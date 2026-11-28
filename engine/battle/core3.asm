@@ -206,6 +206,17 @@ _MoveInfoBox:
 	jr nz, .perfect_accuracy
 	farcall NoGuardCheck
 	jr c, .perfect_accuracy
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_THUNDER
+	jr z, .check_rain_accuracy
+	cp EFFECT_HURRICANE
+	jr nz, .check_perfect_accuracy
+.check_rain_accuracy
+	ld a, [wBattleWeather]
+	cp WEATHER_RAIN
+	jr z, .rain_accuracy
+.check_perfect_accuracy
 	ld a, [wCurSpecies]
 	ld bc, MOVE_LENGTH
 
@@ -234,6 +245,11 @@ _MoveInfoBox:
 	call GetFarByte
 
 	call ConvertPercentages
+	jr .print_accuracy
+
+.rain_accuracy
+	ld a, 100
+.print_accuracy
 	ld [wBuffer1], a
 	ld de, wBuffer1
 	lb bc, 1, 3

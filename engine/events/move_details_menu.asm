@@ -369,6 +369,27 @@ MoveDetailsMenu_PrintMoveDetails:
 	call AddNTimes
 	ld a, BANK(Moves)
 	call GetFarByte
+	cp EFFECT_THUNDER
+	jr z, .check_rain_accuracy
+	cp EFFECT_HURRICANE
+	jr nz, .check_perfect_accuracy
+.check_rain_accuracy
+	ld a, [wBattleMode]
+	and a
+	jr z, .check_perfect_accuracy
+	ld a, [wBattleWeather]
+	cp WEATHER_RAIN
+	jr nz, .check_perfect_accuracy
+	ld a, 100
+	jr .print_accuracy_value
+
+.check_perfect_accuracy
+	ld a, [wMenuSelection]
+	ld bc, MOVE_LENGTH
+	ld hl, (Moves + MOVE_EFFECT) - MOVE_LENGTH
+	call AddNTimes
+	ld a, BANK(Moves)
+	call GetFarByte
 
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
@@ -381,6 +402,7 @@ MoveDetailsMenu_PrintMoveDetails:
 	ld a, BANK(Moves)
 	call GetFarByte
 	call ConvertPercentages
+.print_accuracy_value
 	ld [wBuffer1], a
 	ld de, wBuffer1
 	lb bc, 1, 3
