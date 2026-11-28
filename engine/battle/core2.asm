@@ -1772,6 +1772,8 @@ JoyWaitAorBorDPADInfoTrainer:
 	ld a, [wTrainerInfoPage]
 	and a
 	jr nz, .not_select
+	ld de, SFX_SWITCH_POCKETS
+	call PlaySFX
 	ld hl, wTrainerInfoShowEVs
 	ld a, [hl]
 	xor 1
