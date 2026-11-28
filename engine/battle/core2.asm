@@ -1221,11 +1221,33 @@ StatsInfoBoxLoop:
 	push hl
 	call CoordsBCtoHL
 	push bc
+
+	ld a, [wTrainerInfoShowEVs]
+	and a
+	jr z, .print_stat_value
+	ld a, [de]
+	and a
+	jr nz, .print_stat_value
+	inc de
+	ld a, [de]
+	dec de
+	cp MAX_EV
+	jr nz, .print_stat_value
+	ld de, EVMaxThreeStars
+	inc hl ; shift the stars one tile right without changing the string
+	call PlaceString
+	pop bc
+	pop hl
+	pop de
+	jr .printed_stat_value
+
+.print_stat_value
 	lb bc, 2, 4
 	call PrintNum
 	pop bc
 	pop hl
 	pop de
+.printed_stat_value
 	inc hl
 	inc hl
 	ld a, c
@@ -1255,6 +1277,8 @@ StatsInfoBoxLoop:
 .finish
 	pop hl
 	ret
+
+EVMaxThreeStars: db "<star><star><star>@"
 
 FieldStatusPagesLayout:
 	hlcoord 0, 0
