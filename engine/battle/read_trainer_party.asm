@@ -432,19 +432,32 @@ ReadTrainerPartyPieces:
 	call GetOTPartyMaxLevel
 	ld hl, .TrainerLevelEVValues
 	ld c, a
+	cp 9
+	jr c, .no_scaled_evs ; under level 9, foes have no EVs
 .loop_level_ev
 	ld a, [hli]
 	cp $ff
 	jr z, .got_level_ev_last
 	cp c
-	jr nc, .got_level_ev
+	jr c, .next_level_ev
+	jr z, .next_level_ev
+	jr .got_level_ev
+
 .next_level_ev
 	inc hl
 	jr .loop_level_ev
 .got_level_ev
 	dec hl
+	dec hl
 	ld a, [hl]
 	jr .got_level_ev_done
+
+.no_scaled_evs
+	pop hl
+	pop de
+	xor a
+	jr .write_evs
+
 .got_level_ev_last
 	dec hl
 	dec hl
@@ -1324,7 +1337,7 @@ ReadCopyOfTrainerParty:
 	and a
 	jr z, .effort_values_done
 .copy_effort_values
-	ld c, NUM_STATS * 2
+	ld c, NUM_STATS
 .copy_effort_value_byte
 	ld a, [hli]
 	ld [de], a
@@ -1333,13 +1346,13 @@ ReadCopyOfTrainerParty:
 	jr nz, .copy_effort_value_byte
 	dec b
 	jr z, .effort_values_done
-	ld a, PARTYMON_STRUCT_LENGTH - NUM_STATS * 2
+	ld a, PARTYMON_STRUCT_LENGTH - NUM_STATS
 	add l
 	ld l, a
 	jr nc, .source_next_mon
 	inc h
 .source_next_mon
-	ld a, PARTYMON_STRUCT_LENGTH - NUM_STATS * 2
+	ld a, PARTYMON_STRUCT_LENGTH - NUM_STATS
 	add e
 	ld e, a
 	jr nc, .destination_next_mon
