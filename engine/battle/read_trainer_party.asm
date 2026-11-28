@@ -1314,6 +1314,39 @@ ReadCopyOfTrainerParty:
 	pop bc
 
 	; effort values
+	; The borrowed party was created from wOTParty, so TryAddMonToParty left
+	; its EV fields at zero. Copy the source EVs into the temporary party.
+	ld hl, wOTPartyMon1HPEV
+	ld de, wPartyMon1HPEV
+	ld a, [wPartyCount]
+	ld b, a
+	and a
+	jr z, .effort_values_done
+.copy_effort_values
+	ld c, NUM_STATS * 2
+.copy_effort_value_byte
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .copy_effort_value_byte
+	dec b
+	jr z, .effort_values_done
+	ld a, PARTYMON_STRUCT_LENGTH - NUM_STATS * 2
+	add l
+	ld l, a
+	jr nc, .source_next_mon
+	inc h
+.source_next_mon
+	ld a, PARTYMON_STRUCT_LENGTH - NUM_STATS * 2
+	add e
+	ld e, a
+	jr nc, .destination_next_mon
+	inc d
+.destination_next_mon
+	jr .copy_effort_values
+
+.effort_values_done
 ; First Mon EVs
 	ld a, [wPartyMon1HPEV]
 	ld [wOTPartyMon1HPEV], a
