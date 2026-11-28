@@ -2726,7 +2726,7 @@ wOlivineGym::                                     db
 wCianwoodGym::                                    db
 wMahoganyGym::                                    db
 
-	ds 153
+	ds 154
 
 ; nonzero while the player is on a Grand Gauntlet run
 wGrandGauntletRun:: db
@@ -2761,7 +2761,6 @@ wBattleTowerRandomModeHardModeTrickRoomPoints:: db
 wChartScrollDelay:: db
 
 wMemberCard:: db
-wMemberCardDelay:: db
 
 wBattlePoints:: db
 
