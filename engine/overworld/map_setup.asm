@@ -360,6 +360,7 @@ RerollMapWeather::
 	pop af
 	ld [wFieldWeather], a
 	farcall SetCurrentWeather
+	farcall SelectWeatherObjPalette
 	farcall LoadMapPals
 	farcall MapConnWeatherFade
 .restart
