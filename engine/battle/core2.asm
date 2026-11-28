@@ -605,6 +605,7 @@ TrainerBattleInfo:
 	push bc
 	xor a
 	ld [wTrainerInfoPage], a
+	ld [wTrainerInfoShowEVs], a
 	call UpdatePageText
 	call StatsInfoBox
 	call WaitButtonInfoTrainer
@@ -735,10 +736,13 @@ PrintStatChangeValue: ; Input is hl (either wPlayerStatX or wEnemyStatX) and bc 
 
 StatsInfoBox:
 	hlcoord 0, 0
-	lb bc, 14, 8
+	lb bc, 11, 8
 	call Textbox
-	lb bc, 14, 8
+	lb bc, 11, 8
 	hlcoord 10, 0
+	call Textbox
+	lb bc, 1, SCREEN_WIDTH - 2
+	hlcoord 0, 13
 	call Textbox
 
 	hlcoord 1, 0
@@ -752,7 +756,7 @@ StatsInfoBox:
 	ld a, 1 ; player stats
 	call .CopyStats
 	ld de, StatTexts
-	lb bc, 1, 2
+	lb bc, 1, 1
 	call StatsInfoBoxLoop
 	
 	hlcoord 11, 0
@@ -766,8 +770,16 @@ StatsInfoBox:
 	xor a ; enemy stats
 	call .CopyStats
 	ld de, StatTexts
-	lb bc, 11, 2
-	jmp StatsInfoBoxLoop
+	lb bc, 11, 1
+	call StatsInfoBoxLoop
+	ld a, [wTrainerInfoShowEVs]
+	and a
+	ld de, MainText.sel_effort_values
+	jr z, .place_prompt
+	ld de, MainText.sel_actual_stats
+.place_prompt
+	hlcoord 1, 14
+	jmp PlaceString
 
 .CopyStats:
 ; Copy the max HP and stats at hl to wStringBuffer1, with the boosts the
@@ -777,6 +789,11 @@ StatsInfoBox:
 ; Defense and Sp. Def if the mon can still evolve (item e). a is nonzero for
 ; the player; active weather boosts are applied to the matching type and stat.
 ; Return hl = the copy.
+	push af
+	ld a, [wTrainerInfoShowEVs]
+	and a
+	jmp nz, .CopyEVs
+	pop af
 	push af
 	push de
 	ld de, wStringBuffer1
@@ -853,6 +870,46 @@ StatsInfoBox:
 	ld c, 15
 	call .ScaleStat
 .finished
+	ld hl, wStringBuffer1
+	ret
+
+.CopyEVs
+	pop af
+	push af
+	ld hl, wStringBuffer1
+	ld b, NUM_STATS
+.clear
+	xor a
+	ld [hli], a
+	ld [hli], a
+	dec b
+	jr nz, .clear
+	pop af
+	and a
+	jr z, .enemy_evs
+	ld a, [wCurBattleMon]
+	ld hl, wPartyMon1HPEV
+	call GetPartyLocation
+	jr .copy_evs
+
+.enemy_evs
+	ld a, [wBattleMode]
+	cp TRAINER_BATTLE
+	jr nz, .return_evs
+	ld a, [wCurOTMon]
+	ld hl, wOTPartyMon1HPEV
+	call GetPartyLocation
+.copy_evs
+	ld de, wStringBuffer1 + 1
+	ld b, NUM_STATS
+.copy_loop
+	ld a, [hli]
+	ld [de], a
+	inc de
+	inc de
+	dec b
+	jr nz, .copy_loop
+.return_evs
 	ld hl, wStringBuffer1
 	ret
 
@@ -1149,7 +1206,7 @@ StatsInfoBoxLoop:
 	push hl
 	call CoordsBCtoHL
 	ld a, c
-	cp 14
+	cp 12
 	jr nc, .finish
 	push bc
 	call PlaceString
@@ -1172,13 +1229,13 @@ StatsInfoBoxLoop:
 	inc hl
 	inc hl
 	ld a, c
-	cp 6 ; after Defense, skip Speed for Sp. Atk
+	cp 5 ; after Defense, skip Speed for Sp. Atk
 	jr nz, .not_speed_row
 	inc hl
 	inc hl
 .not_speed_row
 	ld a, c
-	cp 10 ; after Sp. Def, wrap around to Speed
+	cp 9 ; after Sp. Def, wrap around to Speed
 	jr nz, .next_stat
 	dec hl
 	dec hl
@@ -1614,20 +1671,23 @@ FieldInfoBoxPlaceElement: ; input: bc -> coords, hl -> Field text, de -> Count
 	jmp PlaceString
 
 MainText:
-.page1:         db "◀ Page 1/7 ▶@"
-.page1_content: db " Actual Stats @"
-.page2:         db "◀ Page 2/7 ▶@"
-.page2_content: db " Stat Changes @"
-.page3:         db "◀ Page 3/7 ▶@"
-.page3_content: db "Field/Status 1@"
-.page4:         db "◀ Page 4/7 ▶@"
-.page4_content: db "Field/Status 2@"
-.page5:         db "◀ Page 5/7 ▶@"
-.page5_content: db " Player Info  @"
-.page6:         db "◀ Page 6/7 ▶@"
-.page6_content: db " Enemy Details@"
-.page7:         db "◀ Page 7/7 ▶@"
-.page7_content: db "   Ability    @"
+.page1:             db "◀ Page 1/7 ▶@"
+.page1_content:     db " Actual Stats @"
+.page1_evs_content: db " Effort Values@"
+.sel_effort_values: db "Sel: Effort Values@"
+.sel_actual_stats:  db "Sel: Actual Stats@"
+.page2:             db "◀ Page 2/7 ▶@"
+.page2_content:     db " Stat Changes @"
+.page3:             db "◀ Page 3/7 ▶@"
+.page3_content:     db "Field/Status 1@"
+.page4:             db "◀ Page 4/7 ▶@"
+.page4_content:     db "Field/Status 2@"
+.page5:             db "◀ Page 5/7 ▶@"
+.page5_content:     db " Player Info  @"
+.page6:             db "◀ Page 6/7 ▶@"
+.page6_content:     db " Enemy Details@"
+.page7:             db "◀ Page 7/7 ▶@"
+.page7_content:     db "   Ability    @"
 
 .player: db " Player @"
 .enemy:  db " Enemy @"
@@ -1682,6 +1742,19 @@ JoyWaitAorBorDPADInfoTrainer:
 .loop
 	call DelayFrame
 	call GetJoypad
+	ldh a, [hJoyPressed]
+	and SELECT
+	jr z, .not_select
+	ld a, [wTrainerInfoPage]
+	and a
+	jr nz, .not_select
+	ld hl, wTrainerInfoShowEVs
+	ld a, [hl]
+	xor 1
+	ld [hl], a
+	call UpdatePageText
+	call StatsInfoBox
+.not_select
 	ldh a, [hJoyPressed]
 	and A_BUTTON | B_BUTTON
 	ret nz
@@ -1879,6 +1952,10 @@ UpdatePageText:
 	ld de, MainText.page1
 	call PlaceString
 	ld de, MainText.page1_content
+	ld a, [wTrainerInfoShowEVs]
+	and a
+	jr z, .done
+	ld de, MainText.page1_evs_content
 	jr .done
 
 .page_2
@@ -1916,6 +1993,15 @@ UpdatePageText:
 	call PlaceString
 	ld de, MainText.page7_content
 .done
+	ld a, [wTrainerInfoPage]
+	and a
+	jr nz, .regular_content_coord
+	ld a, [wTrainerInfoShowEVs]
+	and a
+	jr z, .regular_content_coord
+	hlcoord 3, 16
+	jmp PlaceString
+.regular_content_coord
 	hlcoord 4, 16
 	jmp PlaceString
 
