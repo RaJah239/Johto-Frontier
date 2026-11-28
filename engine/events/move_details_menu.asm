@@ -548,7 +548,10 @@ MoveDetailsMenu_PreviewMove:
 .PlayOneSide:
 	ld a, [wMenuSelection]
 	cp FLY
+	jr z, .first_phase
+	cp DIG
 	jr nz, .hit
+.first_phase
 	ld a, 1
 	ld [wBattleAnimParam], a
 	call .Animate
