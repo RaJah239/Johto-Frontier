@@ -370,6 +370,10 @@ _RodNothingText::
 	text "Not even a nibble!"
 	prompt
 
+_RodFishAgainText::
+	text "Fish again?"
+	done
+
 _UnusedNothingHereText::
 	text "Looks like there's"
 	line "nothing here."

@@ -1898,33 +1898,36 @@ FishFunction:
 
 Script_NotEvenANibble:
 	scall Script_FishCastRod
-	callasm FishingtItemEncounter
-	iffalse .no_item
-	opentext
-	verbosegiveitem ITEM_FROM_MEM
-	closetext
-	end
-.no_item
+	scall Script_OpenFishRetryText
 	isfieldactionssettoquick
 	iftrue .skip1
 	writetext RodNothingText
 .skip1
-	sjump Script_NotEvenANibble_FallThrough
+	sjump Script_AskFishAgain
 
 Script_NotEvenANibble2:
 	scall Script_FishCastRod
-	callasm FishingtItemEncounter
-	iffalse .no_item
-	opentext
-	verbosegiveitem ITEM_FROM_MEM
-	closetext
-	end
-.no_item
+	scall Script_OpenFishRetryText
 	isfieldactionssettoquick
 	iftrue .skip2
 	writetext RodNothingText
 .skip2
-	; fallthrough
+	sjump Script_AskFishAgain
+
+Script_AskFishAgain:
+	writetext RodFishAgainText
+	yesorno
+	iftrue .again
+	sjump Script_NotEvenANibble_FallThrough
+.again
+	closetext
+	callasm FishAgainFunction
+	iftrue .retry_script
+	loademote EMOTE_SHADOW
+	callasm PutTheRodAway
+	end
+.retry_script
+	memjump wQueuedScriptBank
 
 Script_NotEvenANibble_FallThrough:
 	loademote EMOTE_SHADOW
@@ -1932,8 +1935,16 @@ Script_NotEvenANibble_FallThrough:
 	closetext
 	end
 
+Script_OpenFishRetryText:
+	callasm FishRetryTextNeeded
+	iffalse .done
+	opentext
+.done
+	end
+
 Script_GotABite:
 	scall Script_FishCastRod
+	scall Script_OpenFishRetryText
 	callasm Fishing_CheckFacingUp
 	iffalse .NotFacingUp
 	applymovement PLAYER, .Movement_FacingUp
@@ -2027,6 +2038,39 @@ RodBiteText:
 RodNothingText:
 	text_far _RodNothingText
 	text_end
+
+RodFishAgainText:
+	text_far _RodFishAgainText
+	text_end
+
+FishAgainFunction:
+	ld a, [wFishingRodUsed]
+	ld e, a
+	call FishFunction
+	ld a, [wFieldMoveSucceeded]
+	and a
+	jr z, .done
+	; Mark the queued retry so its result script reopens text after casting.
+	ld hl, wFishingResult
+	set 7, [hl]
+.done
+	ld a, [wFieldMoveSucceeded]
+	ld [wScriptVar], a
+	ret
+
+FishRetryTextNeeded:
+	ld a, [wFishingResult]
+	bit 7, a
+	jr z, .no
+	res 7, a
+	ld [wFishingResult], a
+	ld a, 1
+	jr .done
+.no
+	xor a
+.done
+	ld [wScriptVar], a
+	ret
 
 BikeFunction:
 	call .TryBike
