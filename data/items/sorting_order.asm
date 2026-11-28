@@ -146,7 +146,7 @@ ItemNameOrder:
 
 
 ; NEXT POCKET
-; Battle Pocket - 59 total
+; Battle Pocket - 58 total
 
 ; Battle related Held Items
 	db AMULET_COIN
@@ -208,13 +208,12 @@ ItemNameOrder:
 	db WIDE_LENS
 	db WISE_GLASSES
 	db X_ACCURACY
-	db ITEM_PLACEHOLDER
 	db ZOOM_LENS
 
 
 
 ; NEXT POCKET
-; Loot Items Pocket - 13 total
+; Loot Items Pocket - 14 total
 ; Crystal
 	db CRYSTAL
 
@@ -227,6 +226,7 @@ ItemNameOrder:
 	db BIG_MUSHROOM
 	db PEARL
 	db BIG_PEARL
+	db KARP_SCALE
 	db STARDUST
 	db STAR_PIECE
 	db NUGGET
@@ -380,6 +380,7 @@ ItemAlphaOrder:
 	db ICE_HEAL
 	db IRON
 	db ITEMFINDER
+	db KARP_SCALE
 	db KINGS_ROCK
 	db KINGDRA_CALL
 	db LANTURN_CALL
@@ -498,7 +499,6 @@ ItemAlphaOrder:
 	db WIDE_LENS
 	db WISE_GLASSES
 	db X_ACCURACY
-	db ITEM_PLACEHOLDER
 	db YLW_APRICORN
 	db ZINC
 	db ZOOM_LENS

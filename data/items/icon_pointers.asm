@@ -172,7 +172,7 @@ ItemIconPointers::
 	dba PokeCallIcon ; PIDGEOT_CALL
 	dba SunStoneIcon ; SUN_STONE
 	dba PolkadotBowIcon ; POLKADOT_BOW
-	dba NoItemIcon ; ITEM_PLACEHOLDER
+	dba KarpScaleIcon ; KARP_SCALE
 	dba UpgradeIcon ; UP_GRADE
 	dba OranBerryIcon ; BERRY
 	dba SitrusBerryIcon ; GOLD_BERRY

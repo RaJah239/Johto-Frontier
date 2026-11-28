@@ -171,7 +171,7 @@ ItemDescriptions:
 	dw PidgeotCallDesc
 	dw SunStoneDesc
 	dw PolkadotBowDesc
-	dw PlaceholderDesc
+	dw KarpScaleDesc
 	dw UpGradeDesc
 	dw BerryDesc
 	dw GoldBerryDesc
@@ -492,9 +492,6 @@ HasteHerbDesc:
 	db   "Raises Speed at"
 	next "end of turn 1.@"
 
-PlaceholderDesc:
-	db   "?@"
-
 XAccuracyDesc:
 	db   "Raises accuracy at"
 	next "end of turn 1.@"
@@ -721,6 +718,10 @@ PearlDesc:
 BigPearlDesc:
 	db   "A big, beautiful"
 	next "pearl. Sell high.@"
+
+KarpScaleDesc:
+	db   "A collector's"
+	next "item.@"
 
 EverStoneDesc:
 	db   "Raises DEFENSE of"

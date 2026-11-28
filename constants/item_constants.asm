@@ -176,7 +176,7 @@
 	const PIDGEOT_CALL ; a8
 	const SUN_STONE    ; a9
 	const POLKADOT_BOW ; aa
-	const ITEM_PLACEHOLDER ; ab
+	const KARP_SCALE   ; ab
 	const UP_GRADE     ; ac
 	const BERRY        ; ad
 	const GOLD_BERRY   ; ae

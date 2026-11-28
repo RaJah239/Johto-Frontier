@@ -184,7 +184,7 @@ ItemEffects:
 	dw PidgeotCallEffect   ; PIDGEOT_CALL
 	dw EvoStoneEffect      ; SUN_STONE
 	dw NoEffect            ; POLKADOT_BOW
-	dw NoEffect            ; ITEM_PLACEHOLDER
+	dw NoEffect            ; KARP_SCALE
 	dw NoEffect            ; UP_GRADE
 	dw RestoreHPEffect     ; BERRY
 	dw Restore3RDHPEffect  ; GOLD_BERRY

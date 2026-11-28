@@ -170,7 +170,7 @@ ItemNames::
 	li "Pidgeot Call"
 	li "Sun Stone"
 	li "Polkadot Bow"
-	li "?"
+	li "Karp Scale"
 	li "Up-Grade"
 	li "Berry"
 	li "Gold Berry"
