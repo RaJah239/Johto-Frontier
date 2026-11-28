@@ -85,18 +85,7 @@ MeetRaJaFirstTime:
 
 		para "FREEDOM!"
 		
-		para "Do whatever you"
-		line "want, whenever you"
-		cont "want, if anything"
-		cont "at all!"
-		
-		para "Here's something"
-		line "that's useful here."
-		done
-	promptbutton
-	verbosegiveitem MEMBERS_CARD
-	writethistext
-		text "So, with that in"
+		para "So, with that in"
 		line "mind, feel free to"
 		cont "explore and if you"
 		cont "want, you can drop"

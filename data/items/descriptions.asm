@@ -184,7 +184,7 @@ ItemDescriptions:
 	dw TypeChartDesc
 	dw GripClawDesc
  	dw CatchCharmDesc
-	dw MembersCardDesc
+	dw UnusedItemDesc
 	dw NomadSigilDesc
 	dw ScoreCardDesc
 	dw MusicPlayerDesc
@@ -1037,10 +1037,6 @@ CatchCharmDesc:
 	db   "Doubles catch rate"
 	next "of statused foes.@"
 
-MembersCardDesc:
-	db   "Displays Battle"
-	next "Tower's streaks.@"
-
 NomadSigilDesc:
 	db   "Grants freedom to"
 	next "roam.@"
@@ -1052,6 +1048,7 @@ GauntletBallDesc:
 	db   "Grand Gauntlet"
 	next "keepsake ball.@"
 
+UnusedItemDesc:
 TeruSama26Desc:
 TeruSama27Desc:
 TeruSama28Desc:

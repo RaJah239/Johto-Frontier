@@ -244,7 +244,7 @@ ItemNameOrder:
 	db MUSIC_PLAYER
 	db MOVE_DEX
 	db NOMAD_SIGIL
-	db MEMBERS_CARD
+	db MEMBERS_CARD ; unused
 	db SCORE_CARD
 	db TYPE_CHART
 	db AMBROSIA
@@ -405,7 +405,7 @@ ItemAlphaOrder:
 	db MAX_POTION
 	db MAX_REPEL
 	db MAX_REVIVE
-	db MEMBERS_CARD
+	db MEMBERS_CARD ; unused
 	db METAL_COAT
 	db MINT_BERRY
 	db MIRACLE_SEED

@@ -89,7 +89,6 @@ if DEF(_DEBUG)
 ;	giveitem MUSIC_PLAYER
 	giveitem MOVE_DEX
 	giveitem POCKET_PC
-	giveitem MEMBERS_CARD
 	giveitem TYPE_CHART
 	giveitem SCORE_CARD
 	giveitem BICYCLE

@@ -29,6 +29,16 @@ GameCornerPrizeMonCheckDex:
 	farcall NewPokedexEntry
 	jmp ExitAllMenus
 
+MembersStreakCardSign:
+	call ReanchorMap
+	call FadeToMenu
+	farcall BlankScreen
+	call LoadFontsBattleExtra
+	farcall LoadOW_BGPal7
+	farcall MembersStreakCard
+	call ExitAllMenus
+	jmp CloseText
+
 SetMonAsSeen:
 	ld a, [wScriptVar]
 	dec a

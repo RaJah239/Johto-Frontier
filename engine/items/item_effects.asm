@@ -197,7 +197,7 @@ ItemEffects:
 	dw TypeChartEffect     ; TYPE_CHART
 	dw NoEffect            ; GRIP_CLAW
 	dw NoEffect            ; CATCH_CHARM
-	dw MembersCardEffect   ; MEMBERS_CARD
+	dw NoEffect            ; MEMBERS_CARD
 	dw NomadSigilEffect    ; NOMAD_SIGIL
 	dw ScoreCardEffect     ; SCORE_CARD
 	dw MusicPlayerEffect   ; MUSIC_PLAYER
@@ -3451,20 +3451,6 @@ ItemEffects_GetThirdMaxHP:
 TypeChartEffect:
 	call FadeToMenu
 	farcall _TypeChart
-	call Call_ExitMenu
-	xor a
-	ldh [hBGMapMode], a
-	farcall Pack_InitGFX
-	farcall WaitBGMap_DrawPackGFX
-	farjp Pack_InitColors
-
-MembersCardEffect:
-	call FadeToMenu
-	farcall BlankScreen
-	call LoadFontsBattleExtra
-	farcall LoadOW_BGPal7
-	call FadePalettes
-	farcall MembersStreakCard
 	call Call_ExitMenu
 	xor a
 	ldh [hBGMapMode], a

@@ -6,6 +6,8 @@ MembersStreakCard:
 	ld [wMemberCard], a
 	call UpdateMemberCardPageText
 	call BattleTowerStreakCard
+	call WaitBGMap2
+	farcall FadeInPalettes
 	call WaitButtonMemberCardInfoBox
 	jmp PopBCDEHL
 
@@ -43,7 +45,7 @@ MemberCardMainText:
 .page2:
 	db "◀ Page  2/2  ▶@"
 .page2_content:
-	db "Battle Tower Random@"
+	db "   Battle Factory@"
 
 WaitButtonMemberCardInfoBox:
 	ldh a, [hOAMUpdate]
@@ -345,7 +347,7 @@ BattleTowerRandomModeStreakCard:
 .FacilityString1:
 	db " <physical> Battle Tower <physical>@"
 .FacilityString2:
-	db " <physical> Random <physical>@"
+	db " <physical> Factory <physical>@"
 .RegularModeString:
 	db " - Regular Mode -@"
 .HardModeString:

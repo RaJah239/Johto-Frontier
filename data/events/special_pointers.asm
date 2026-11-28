@@ -50,6 +50,7 @@ SpecialsPointers::
 	add_special CardFlip
 	add_special MemoryGame
 	add_special BattleTowerFade
+	add_special MembersStreakCardSign
 	add_special FadeOutToBlack
 	add_special FadeInFromBlack
 	add_special ReloadSpritesNoPalettes ; bank 0

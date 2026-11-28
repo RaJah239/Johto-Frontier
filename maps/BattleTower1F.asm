@@ -659,7 +659,8 @@ Text_BattleTowerBugCatcher:
 	done
 
 BattleTower1FNoteSign:
-	jumptext Text_BattleTowerExplanation
+	special MembersStreakCardSign
+	end
 
 Text_BattleTowerExplanation:
 	text "Battle Tower is a"

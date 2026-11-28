@@ -183,7 +183,7 @@ ItemNames::
 	li "Type Chart"
 	li "Grip Claw"
 	li "Catch Charm"
-	li "Member's Card"
+	li "Unused"
 	li "Nomad Sigil"
 	li "Score Card"
 	li "Music Player"
