@@ -270,7 +270,7 @@ MoveTable: ; every move, alphabetically by name
 DisplayUsedMoveText:
 	ld a, [wBattleType]
 	cp BATTLETYPE_DEBUG
-	jr nz, .do_it
+	jmp nz, .do_it
 	; play the animations once, then back to a normal battle
 	xor a ; BATTLETYPE_NORMAL
 	ld [wBattleType], a
@@ -307,6 +307,16 @@ DisplayUsedMoveText:
 	push bc
 	farcall UpdateMoveData
 	call .do_it
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
+	cp DIG
+	jr nz, .animate
+	ld a, 1
+	ld [wBattleAnimParam], a
+	farcall AnimateCurrentMove
+	xor a
+	ld [wBattleAnimParam], a
+.animate
 	farcall AnimateCurrentMove
 	call .reset_mons
 	pop bc
