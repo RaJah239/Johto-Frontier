@@ -310,7 +310,10 @@ DisplayUsedMoveText:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	cp DIG
+	jr z, .first_phase
+	cp FLY
 	jr nz, .animate
+.first_phase
 	ld a, 1
 	ld [wBattleAnimParam], a
 	farcall AnimateCurrentMove
