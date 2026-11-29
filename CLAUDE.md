@@ -1,5 +1,10 @@
 # Project Instructions
 
+- Keep responses concise. Avoid unnecessary explanations.
+- No sycophantic openers or closing fluff.
+- No emojis or em-dashes.
+- Read existing files before writing. Don't re-read unless changed.
+- Thorough in reasoning, concise in output.
 - Use `jmp` instead of `jp`. Prefer `jr` whenever safely within range.
 - Preserve native `jp` instructions required by macros or indirect jumps.
 - Optimise `farcall` followed by `ret` to `farjp` whenever safe.
@@ -8,5 +13,4 @@
 - Build and verify changes before committing.
 - Automatically commit each completed, verified change.
 - Keep commit messages short and descriptive.
-- Keep responses concise. Avoid unnecessary explanations.
 - Do not add links, AI attribution, signatures or co-author trailers to code, documentation or commits.
