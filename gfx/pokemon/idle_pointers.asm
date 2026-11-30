@@ -74,7 +74,7 @@ AnimationIdlePointers:
 	dw FlaaffyAnimationIdle
 	dw AmpharosAnimationIdle
 	dw KadabraAnimationIdle
-	dw GolisopodAnimationIdle
+	dw AlakazamAnimationIdle
 	dw MarillAnimationIdle
 	dw AzumarillAnimationIdle
 	dw RhyhornAnimationIdle

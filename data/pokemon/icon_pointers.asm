@@ -76,7 +76,7 @@ IconPointers:
 	dw FlaaffyIcon
 	dw AmpharosIcon
 	dw KadabraIcon
-	dw GolisopodIcon
+	dw AlakazamIcon
 	dw MarillIcon
 	dw AzumarillIcon
 	dw RhyhornIcon

@@ -74,7 +74,7 @@ EvolutionMoves::
    db NO_MOVE      ; FLAAFFY
    db NO_MOVE      ; AMPHAROS
    db NO_MOVE      ; KADABRA
-   db NO_MOVE      ; GOLISOPOD
+   db NO_MOVE      ; ALAKAZAM
    db NO_MOVE      ; MARILL
    db NO_MOVE      ; AZUMARILL
    db NO_MOVE      ; RHYHORN

@@ -101,7 +101,7 @@
 	const FLAAFFY    ; 48
 	const AMPHAROS   ; 49
 	const KADABRA     ; 4a
-	const GOLISOPOD  ; 4b
+	const ALAKAZAM  ; 4b
 	const MARILL     ; 4c
 	const AZUMARILL  ; 4d
 	const RHYHORN    ; 4e

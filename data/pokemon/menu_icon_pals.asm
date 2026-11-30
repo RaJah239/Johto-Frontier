@@ -81,7 +81,7 @@ MonMenuIconPals:
 	icon_pals PINK,   PINK   ; FLAAFFY
 	icon_pals BROWN,  BLUE   ; AMPHAROS
 	icon_pals PINK, BLUE ; KADABRA
-	icon_pals PURPLE, RED    ; GOLISOPOD
+	icon_pals PINK, BLUE ; ALAKAZAM
 	icon_pals BLUE,   GREEN  ; MARILL
 	icon_pals BLUE,   BROWN  ; AZUMARILL
 	icon_pals GRAY,   BROWN  ; RHYHORN

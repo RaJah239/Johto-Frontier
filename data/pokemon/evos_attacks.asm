@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+AlakazamEvosAttacks:
 KadabraEvosAttacks:
 RoseradeEvosAttacks:
 RoseliaEvosAttacks:
@@ -132,7 +133,6 @@ WeepinbellEvosAttacks:
 VictreebelEvosAttacks:
 FlaaffyEvosAttacks:
 AmpharosEvosAttacks:
-GolisopodEvosAttacks:
 MarillEvosAttacks:
 AzumarillEvosAttacks:
 RhyhornEvosAttacks: ; lv 30 evo

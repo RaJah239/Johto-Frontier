@@ -75,7 +75,7 @@ PokedexDataPointerTable:
  	dba FlaaffyPokedexEntry
  	dba AmpharosPokedexEntry
  	dba KadabraPokedexEntry
- 	dba GolisopodPokedexEntry
+ 	dba AlakazamPokedexEntry
  	dba MarillPokedexEntry
  	dba AzumarillPokedexEntry
  	dba RhyhornPokedexEntry

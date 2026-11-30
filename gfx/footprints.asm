@@ -80,7 +80,7 @@ Footprints:
  INCBIN "gfx/footprints/flaaffy.1bpp"
  INCBIN "gfx/footprints/ampharos.1bpp"
  INCBIN "gfx/footprints/kadabra.1bpp" ; KADABRA
- INCBIN "gfx/footprints/golisopod.1bpp"
+ INCBIN "gfx/footprints/alakazam.1bpp" ; ALAKAZAM
  INCBIN "gfx/footprints/marill.1bpp"
  INCBIN "gfx/footprints/azumarill.1bpp" 
  INCBIN "gfx/footprints/rhyhorn.1bpp"

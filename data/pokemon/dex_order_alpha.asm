@@ -84,7 +84,7 @@ AlphabeticalPokedexOrder:
 	db GLIGAR
 	db GLISCOR
 	db GOLBAT
-	db GOLISOPOD
+	db ALAKAZAM
 	db GRANBULL
 	db GRIMER
 	db COTTONEE

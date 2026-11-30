@@ -76,7 +76,7 @@ NewPokedexOrder:
 	db FLAAFFY
 	db AMPHAROS
 	db KADABRA
-	db GOLISOPOD
+	db ALAKAZAM
 	db MARILL
 	db AZUMARILL
 	db RHYHORN

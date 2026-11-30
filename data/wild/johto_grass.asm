@@ -1355,7 +1355,7 @@ JohtoGrassWildMons:
 	db 30, PIDGEOT
 	db 30, BRELOOM
 	db 30, SCYTHER
-	db 30, GOLISOPOD
+	db 30, SCYTHER
 	; day
 	db 30, VICTREEBEL
 	db 30, TANGROWTH
@@ -1363,7 +1363,7 @@ JohtoGrassWildMons:
 	db 30, PIDGEOT
 	db 30, BRELOOM
 	db 30, SCYTHER
-	db 30, GOLISOPOD
+	db 30, SCYTHER
 	; nite
 	db 30, HYPNO
 	db 30, NOCTOWL
@@ -1371,7 +1371,7 @@ JohtoGrassWildMons:
 	db 30, QUAGSIRE
 	db 30, PRIMEAPE
 	db 30, HYPNO
-	db 30, GOLISOPOD
+	db 30, HYPNO
 	end_grass_wildmons
 
 	def_grass_wildmons ICE_PATH_1F
@@ -1519,7 +1519,7 @@ JohtoGrassWildMons:
 	; morn
 	db 32, GABITE
 	db 32, HAXORUS
-	db 32, GOLISOPOD
+	db 32, HAXORUS
 	db 32, ALTARIA
 	db 32, CROBAT
 	db 32, STEELIX
@@ -1527,7 +1527,7 @@ JohtoGrassWildMons:
 	; day
 	db 32, GABITE
 	db 32, HAXORUS
-	db 32, GOLISOPOD
+	db 32, HAXORUS
 	db 32, ALTARIA
 	db 32, CROBAT
 	db 32, STEELIX
@@ -1535,7 +1535,7 @@ JohtoGrassWildMons:
 	; nite
 	db 32, GABITE
 	db 32, HAXORUS
-	db 32, GOLISOPOD
+	db 32, HAXORUS
 	db 32, ALTARIA
 	db 32, CROBAT
 	db 32, STEELIX
@@ -1603,7 +1603,7 @@ JohtoGrassWildMons:
 	; morn
 	db 34, CROBAT
 	db 34, SLOWBRO
-	db 34, GOLISOPOD
+	db 34, SLOWBRO
 	db 34, GLIGAR
 	db 34, EXCADRILL
 	db 34, QUAGSIRE
@@ -1611,7 +1611,7 @@ JohtoGrassWildMons:
 	; day
 	db 34, CROBAT
 	db 34, SLOWBRO
-	db 34, GOLISOPOD
+	db 34, SLOWBRO
 	db 34, GLIGAR
 	db 34, EXCADRILL
 	db 34, QUAGSIRE
@@ -1619,7 +1619,7 @@ JohtoGrassWildMons:
 	; nite
 	db 34, CROBAT
 	db 34, SLOWBRO
-	db 34, GOLISOPOD
+	db 34, SLOWBRO
 	db 34, GLIGAR
 	db 34, EXCADRILL
 	db 34, QUAGSIRE

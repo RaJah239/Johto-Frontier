@@ -76,7 +76,7 @@ EvosAttacksPointers::
 	dw FlaaffyEvosAttacks
 	dw AmpharosEvosAttacks
 	dw KadabraEvosAttacks
-	dw GolisopodEvosAttacks
+	dw AlakazamEvosAttacks
 	dw MarillEvosAttacks
 	dw AzumarillEvosAttacks
 	dw RhyhornEvosAttacks

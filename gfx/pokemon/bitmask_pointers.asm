@@ -74,7 +74,7 @@ BitmasksPointers:
 	dw FlaaffyBitmasks
 	dw AmpharosBitmasks
 	dw KadabraBitmasks
-	dw GolisopodBitmasks
+	dw AlakazamBitmasks
 	dw MarillBitmasks
 	dw AzumarillBitmasks
 	dw RhyhornBitmasks

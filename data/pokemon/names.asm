@@ -74,7 +74,7 @@ PokemonNames::
 	db "Flaaffy@@@"
 	db "Ampharos@@"
 	db "Kadabra@@@"
-	db "Golisopod@"
+	db "Alakazam@@"
 	db "Marill@@@@"
 	db "Azumarill@"
 	db "Rhyhorn@@@"

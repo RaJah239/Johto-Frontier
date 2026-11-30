@@ -74,7 +74,7 @@ AnimationPointers:
 	dw FlaaffyAnimation
 	dw AmpharosAnimation
 	dw KadabraAnimation
-	dw GolisopodAnimation
+	dw AlakazamAnimation
 	dw MarillAnimation
 	dw AzumarillAnimation
 	dw RhyhornAnimation

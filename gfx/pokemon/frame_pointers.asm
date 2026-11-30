@@ -74,7 +74,7 @@ FramesPointers:
 	dw FlaaffyFrames
 	dw AmpharosFrames
 	dw KadabraFrames
-	dw GolisopodFrames
+	dw AlakazamFrames
 	dw MarillFrames
 	dw AzumarillFrames
 	dw RhyhornFrames

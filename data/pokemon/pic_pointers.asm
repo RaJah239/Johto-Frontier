@@ -151,8 +151,8 @@ PokemonPicPointers::
  	dba AmpharosBackpic
  	dba KadabraFrontpic
  	dba KadabraBackpic
- 	dba GolisopodFrontpic
- 	dba GolisopodBackpic
+ 	dba AlakazamFrontpic
+ 	dba AlakazamBackpic
  	dba MarillFrontpic
  	dba MarillBackpic
  	dba AzumarillFrontpic
