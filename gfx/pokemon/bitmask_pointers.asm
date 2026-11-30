@@ -6,7 +6,7 @@ BitmasksPointers:
 	dw PoliwhirlBitmasks
 	dw CroconawBitmasks
 	dw FeraligatrBitmasks
-	dw ChikoritaBitmasks
+	dw PoliwrathBitmasks
 	dw BayleefBitmasks
 	dw MeganiumBitmasks
 	dw TogepiBitmasks

@@ -90,29 +90,29 @@ SwarmGrassWildMons:
 	map_id ROUTE_9
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
+	db 5, PIDGEOTTO
+	db 5, PIDGEOTTO
+	db 5, PIDGEOTTO
+	db 5, PIDGEOTTO
+	db 5, PIDGEOTTO
+	db 5, PIDGEOTTO
+	db 5, PIDGEOTTO
 	; day
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
+	db 5, PIDGEOTTO
+	db 5, PIDGEOTTO
+	db 5, PIDGEOTTO
+	db 5, PIDGEOTTO
+	db 5, PIDGEOTTO
+	db 5, PIDGEOTTO
+	db 5, PIDGEOTTO
 	; nite
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
-	db 5, CHIKORITA
+	db 5, SPINARAK
+	db 5, SPINARAK
+	db 5, SPINARAK
+	db 5, SPINARAK
+	db 5, SPINARAK
+	db 5, SPINARAK
+	db 5, SPINARAK
 
 ; Clefairy swarm
 	map_id MOUNT_MORTAR_1F_OUTSIDE

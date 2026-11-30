@@ -7,7 +7,7 @@ PokedexDataPointerTable:
  	dba PoliwhirlPokedexEntry
  	dba CroconawPokedexEntry
  	dba FeraligatrPokedexEntry
- 	dba ChikoritaPokedexEntry
+ 	dba PoliwrathPokedexEntry
  	dba BayleefPokedexEntry
  	dba MeganiumPokedexEntry
  	dba TogepiPokedexEntry

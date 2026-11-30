@@ -8,7 +8,7 @@ EvosAttacksPointers::
 	dw PoliwhirlEvosAttacks
 	dw CroconawEvosAttacks
 	dw FeraligatrEvosAttacks
-	dw ChikoritaEvosAttacks
+	dw PoliwrathEvosAttacks
 	dw BayleefEvosAttacks
 	dw MeganiumEvosAttacks
 	dw TogepiEvosAttacks

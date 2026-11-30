@@ -64,7 +64,6 @@ PorygonZEvosAttacks:
 BlisseyEvosAttacks:
 CroconawEvosAttacks:
 FeraligatrEvosAttacks:
-ChikoritaEvosAttacks:
 BayleefEvosAttacks:
 MeganiumEvosAttacks:
 TogepiEvosAttacks:
@@ -117,6 +116,7 @@ NoctowlEvosAttacks:
 ZubatEvosAttacks: ; lv 25 evo
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+PoliwrathEvosAttacks:
 PoliwhirlEvosAttacks:
 LeafeonEvosAttacks:
 GlaceonEvosAttacks:

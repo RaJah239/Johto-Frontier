@@ -6,7 +6,7 @@ AnimationIdlePointers:
 	dw PoliwhirlAnimationIdle
 	dw CroconawAnimationIdle
 	dw FeraligatrAnimationIdle
-	dw ChikoritaAnimationIdle
+	dw PoliwrathAnimationIdle
 	dw BayleefAnimationIdle
 	dw MeganiumAnimationIdle
 	dw TogepiAnimationIdle

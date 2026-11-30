@@ -33,7 +33,7 @@
 	const POLIWHIRL   ; 04
 	const CROCONAW   ; 05
 	const FERALIGATR ; 06
-	const CHIKORITA  ; 07
+	const POLIWRATH  ; 07
 	const BAYLEEF    ; 08
 	const MEGANIUM   ; 09
 	const TOGEPI     ; 0a

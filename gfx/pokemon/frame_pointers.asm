@@ -6,7 +6,7 @@ FramesPointers:
 	dw PoliwhirlFrames
 	dw CroconawFrames
 	dw FeraligatrFrames
-	dw ChikoritaFrames
+	dw PoliwrathFrames
 	dw BayleefFrames
 	dw MeganiumFrames
 	dw TogepiFrames

@@ -12,7 +12,7 @@ PokemonCries::
 	mon_cry CRY_MARILL,       -40,  200 ; POLIWHIRL
 	mon_cry CRY_TOTODILE,    1088,   272 ; CROCONAW
 	mon_cry CRY_TOTODILE,    1020,   384 ; FERALIGATR
-	mon_cry CRY_CHIKORITA,    -16,   176 ; CHIKORITA
+	mon_cry CRY_MARILL,      -160,  300 ; POLIWRATH
 	mon_cry CRY_CHIKORITA,    -34,   288 ; BAYLEEF
 	mon_cry CRY_CHIKORITA,   -183,   512 ; MEGANIUM
 	mon_cry CRY_TOGEPI,        16,   256 ; TOGEPI

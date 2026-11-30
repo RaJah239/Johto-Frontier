@@ -8,7 +8,7 @@ IconPointers:
 	dw PoliwhirlIcon
 	dw CroconawIcon
 	dw FeraligatrIcon
-	dw ChikoritaIcon
+	dw PoliwrathIcon
 	dw BayleefIcon
 	dw MeganiumIcon
 	dw TogepiIcon

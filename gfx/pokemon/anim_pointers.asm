@@ -6,7 +6,7 @@ AnimationPointers:
 	dw PoliwhirlAnimation
 	dw CroconawAnimation
 	dw FeraligatrAnimation
-	dw ChikoritaAnimation
+	dw PoliwrathAnimation
 	dw BayleefAnimation
 	dw MeganiumAnimation
 	dw TogepiAnimation

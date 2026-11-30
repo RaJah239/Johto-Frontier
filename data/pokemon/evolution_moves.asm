@@ -6,7 +6,7 @@ EvolutionMoves::
    db NO_MOVE      ; POLIWHIRL
    db NO_MOVE      ; CROCONAW
    db NO_MOVE      ; FERALIGATR
-   db NO_MOVE      ; CHIKORITA
+   db NO_MOVE      ; POLIWRATH
    db NO_MOVE      ; BAYLEEF
    db NO_MOVE      ; MEGANIUM
    db NO_MOVE      ; TOGEPI

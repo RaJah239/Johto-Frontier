@@ -32,7 +32,7 @@ AlphabeticalPokedexOrder:
 	db CHARIZARD
 	db CHARMANDER
 	db CHARMELEON
-	db CHIKORITA
+	db POLIWRATH
 	db CHINCHOU
 	db CLAYDOL
 	db CLEFABLE

@@ -8,7 +8,7 @@ NewPokedexOrder:
 	db POLIWHIRL
 	db CROCONAW
 	db FERALIGATR
-	db CHIKORITA
+	db POLIWRATH
 	db BAYLEEF
 	db MEGANIUM
 	db TOGEPI

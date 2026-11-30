@@ -326,8 +326,8 @@ ChikoritaPokeBallScript:
 	isdialogueminimal
 	iftrue .skipthis6
 	reanchormap
-	pokepic CHIKORITA
-	cry CHIKORITA
+	pokepic BAYLEEF
+	cry BAYLEEF
 	waitbutton
 	closepokepic
 .skipthis6
@@ -340,13 +340,13 @@ ChikoritaPokeBallScript:
 	isdialogueminimal
 	iftrue .skipthis7
 	waitsfx
-	getmonname STRING_BUFFER_3, CHIKORITA
+	getmonname STRING_BUFFER_3, BAYLEEF
 	writetext ReceivedStarterText
 	playsound SFX_CAUGHT_MON
 	waitsfx
 	promptbutton
 .skipthis7
-	givepoke CHIKORITA, 5, BERRY
+	givepoke BAYLEEF, 5, BERRY
 	closetext
 	checkevent EVENT_GOT_CYNDAQUIL_FROM_ELM
 	iffalse .exit_this_scene2
@@ -362,12 +362,12 @@ ChikoritaPokeBallScript:
 
 TakeChikoritaText:
 	text "Elm: So, you like"
-	line "Chikorita, the"
+	line "Bayleef, the"
 	cont "grass #mon?"
 	done
 
 TakeChikoritaTextMin:
-	text "Take Chikorita?"
+	text "Take Bayleef?"
 	done
 
 AfterChikoritaMovement:

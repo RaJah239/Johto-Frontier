@@ -15,8 +15,8 @@ PokemonPicPointers::
  	dba CroconawBackpic
  	dba FeraligatrFrontpic
  	dba FeraligatrBackpic
- 	dba ChikoritaFrontpic
- 	dba ChikoritaBackpic
+ 	dba PoliwrathFrontpic
+ 	dba PoliwrathBackpic
  	dba BayleefFrontpic
  	dba BayleefBackpic
  	dba MeganiumFrontpic

@@ -6,7 +6,7 @@ PokemonNames::
 	db "Poliwhirl@"
 	db "Croconaw@@"
 	db "Feraligatr"
-	db "Chikorita@"
+	db "Poliwrath@"
 	db "Bayleef@@@"
 	db "Meganium@@"
 	db "Togepi@@@@"

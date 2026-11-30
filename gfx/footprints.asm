@@ -12,7 +12,7 @@ Footprints:
  INCBIN "gfx/footprints/poliwhirl.1bpp" ; POLIWHIRL
  INCBIN "gfx/footprints/croconaw.1bpp" 
  INCBIN "gfx/footprints/feraligatr.1bpp"
- INCBIN "gfx/footprints/chikorita.1bpp"
+ INCBIN "gfx/footprints/poliwrath.1bpp" ; POLIWRATH
  INCBIN "gfx/footprints/bayleef.1bpp"
  INCBIN "gfx/footprints/meganium.1bpp"
  INCBIN "gfx/footprints/togepi.1bpp"  
