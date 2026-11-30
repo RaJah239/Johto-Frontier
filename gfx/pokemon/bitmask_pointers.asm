@@ -12,7 +12,7 @@ BitmasksPointers:
 	dw PolitoedBitmasks
 	dw TogeticBitmasks
 	dw TogekissBitmasks
-	dw CharmanderBitmasks
+	dw MawileBitmasks
 	dw CharmeleonBitmasks
 	dw CharizardBitmasks
 	dw SquirtleBitmasks

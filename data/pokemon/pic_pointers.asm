@@ -27,8 +27,8 @@ PokemonPicPointers::
  	dba TogeticBackpic
  	dba TogekissFrontpic
  	dba TogekissBackpic
- 	dba CharmanderFrontpic
- 	dba CharmanderBackpic
+ 	dba MawileFrontpic
+ 	dba MawileBackpic
  	dba CharmeleonFrontpic
  	dba CharmeleonBackpic
  	dba CharizardFrontpic

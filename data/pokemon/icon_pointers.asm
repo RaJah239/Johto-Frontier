@@ -14,7 +14,7 @@ IconPointers:
 	dw PolitoedIcon
 	dw TogeticIcon
 	dw TogekissIcon
-	dw CharmanderIcon
+	dw MawileIcon
 	dw CharmeleonIcon
 	dw CharizardIcon
 	dw SquirtleIcon

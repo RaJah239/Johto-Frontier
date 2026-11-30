@@ -12,7 +12,7 @@ FramesPointers:
 	dw PolitoedFrames
 	dw TogeticFrames
 	dw TogekissFrames
-	dw CharmanderFrames
+	dw MawileFrames
 	dw CharmeleonFrames
 	dw CharizardFrames
 	dw SquirtleFrames

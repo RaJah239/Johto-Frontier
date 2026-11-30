@@ -68,7 +68,6 @@ BayleefEvosAttacks:
 MeganiumEvosAttacks:
 TogeticEvosAttacks:
 TogekissEvosAttacks:
-CharmanderEvosAttacks:
 CharmeleonEvosAttacks:
 CharizardEvosAttacks:
 SquirtleEvosAttacks:
@@ -115,6 +114,7 @@ NoctowlEvosAttacks:
 ZubatEvosAttacks: ; lv 25 evo
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+MawileEvosAttacks:
 PolitoedEvosAttacks:
 PoliwrathEvosAttacks:
 PoliwhirlEvosAttacks:

@@ -34,16 +34,16 @@ BlackthornDragonSpeechHouseGrannyText:
 	done
 
 BlackthornDragonSpeechHouseCharmanderScript:
-	setval CHARMANDER
+	setval CHARMELEON
 	special SetMonAsSeen
 	ispokepicsonoroff
 	iftrue .skipthis
 	reanchormap
-	pokepic CHARMANDER
-	cry CHARMANDER
+	pokepic CHARMELEON
+	cry CHARMELEON
 	waitbutton
 	closepokepic
 .skipthis
 	jumpthistext
-		text "Charmander: Charr!"
+		text "Charmeleon: Charr!"
 		done

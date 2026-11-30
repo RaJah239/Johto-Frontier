@@ -19,7 +19,7 @@ MonMenuIconPals:
 	icon_pals BLUE, TEAL ; POLITOED
 	icon_pals RED,    BLUE   ; TOGETIC
 	icon_pals PINK,   BLUE   ; TOGEKISS
-	icon_pals RED,    BROWN  ; CHARMANDER
+	icon_pals GRAY, BROWN ; MAWILE
 	icon_pals RED,    BROWN  ; CHARMELEON
 	icon_pals RED,    GRAY   ; CHARIZARD
 	icon_pals BLUE,   TEAL   ; SQUIRTLE

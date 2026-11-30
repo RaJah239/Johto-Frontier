@@ -18,7 +18,7 @@ PokemonCries::
 	mon_cry CRY_MARILL,      -100,  260 ; POLITOED
 	mon_cry CRY_TOGETIC,       59,    56 ; TOGETIC
 	mon_cry CRY_TOGETIC,       59,    56 ; TOGEKISS
-	mon_cry CRY_CHARMANDER,    96,   192 ; CHARMANDER
+	mon_cry CRY_CLEFAIRY,     -40,  220 ; MAWILE
 	mon_cry CRY_CHARMANDER,    32,   192 ; CHARMELEON
 	mon_cry CRY_CHARMANDER,     0,   256 ; CHARIZARD
 	mon_cry CRY_SQUIRTLE,      96,   192 ; SQUIRTLE

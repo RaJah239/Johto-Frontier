@@ -14,7 +14,7 @@ EvosAttacksPointers::
 	dw PolitoedEvosAttacks
 	dw TogeticEvosAttacks
 	dw TogekissEvosAttacks
-	dw CharmanderEvosAttacks
+	dw MawileEvosAttacks
 	dw CharmeleonEvosAttacks
 	dw CharizardEvosAttacks
 	dw SquirtleEvosAttacks

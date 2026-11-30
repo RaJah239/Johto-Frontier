@@ -12,7 +12,7 @@ PokemonNames::
 	db "Politoed@@"
 	db "Togetic@@@"
 	db "Togekiss@@"
-	db "Charmander"
+	db "Mawile@@@@"
 	db "Charmeleon"
 	db "Charizard@"
 	db "Squirtle@@"

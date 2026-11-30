@@ -13,7 +13,7 @@ PokedexDataPointerTable:
  	dba PolitoedPokedexEntry
  	dba TogeticPokedexEntry
  	dba TogekissPokedexEntry
- 	dba CharmanderPokedexEntry
+ 	dba MawilePokedexEntry
  	dba CharmeleonPokedexEntry
  	dba CharizardPokedexEntry
  	dba SquirtlePokedexEntry

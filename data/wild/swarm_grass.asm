@@ -62,29 +62,29 @@ SwarmGrassWildMons:
 	map_id BURNED_TOWER_1F
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
 	; day
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
 	; nite
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
-	db 5, CHARMANDER
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
+	db 5, KOFFING
 
 ; Chikorita swarm
 	map_id ROUTE_9

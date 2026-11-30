@@ -18,7 +18,7 @@ Footprints:
  INCBIN "gfx/footprints/politoed.1bpp" ; POLITOED
  INCBIN "gfx/footprints/togetic.1bpp"
  INCBIN "gfx/footprints/togekiss.1bpp"
- INCBIN "gfx/footprints/charmander.1bpp"
+ INCBIN "gfx/footprints/mawile.1bpp" ; MAWILE
  INCBIN "gfx/footprints/charmeleon.1bpp"
  INCBIN "gfx/footprints/charizard.1bpp"
  INCBIN "gfx/footprints/squirtle.1bpp"

@@ -39,7 +39,7 @@
 	const POLITOED     ; 0a
 	const TOGETIC    ; 0b
 	const TOGEKISS   ; 0c
-	const CHARMANDER ; 0d
+	const MAWILE ; 0d
 	const CHARMELEON ; 0e
 	const CHARIZARD  ; 0f
 	const SQUIRTLE   ; 10

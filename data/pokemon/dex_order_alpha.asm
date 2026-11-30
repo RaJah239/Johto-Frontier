@@ -30,7 +30,7 @@ AlphabeticalPokedexOrder:
 	db CHANDELURE
 	db CHANSEY
 	db CHARIZARD
-	db CHARMANDER
+	db MAWILE
 	db CHARMELEON
 	db POLIWRATH
 	db CHINCHOU

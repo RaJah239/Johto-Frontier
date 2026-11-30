@@ -12,7 +12,7 @@ AnimationIdlePointers:
 	dw PolitoedAnimationIdle
 	dw TogeticAnimationIdle
 	dw TogekissAnimationIdle
-	dw CharmanderAnimationIdle
+	dw MawileAnimationIdle
 	dw CharmeleonAnimationIdle
 	dw CharizardAnimationIdle
 	dw SquirtleAnimationIdle

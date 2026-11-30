@@ -12,7 +12,7 @@ AnimationPointers:
 	dw PolitoedAnimation
 	dw TogeticAnimation
 	dw TogekissAnimation
-	dw CharmanderAnimation
+	dw MawileAnimation
 	dw CharmeleonAnimation
 	dw CharizardAnimation
 	dw SquirtleAnimation
