@@ -1095,7 +1095,7 @@ PokegearMap_UpdateLandmarkName:
 
 PokegearRadio_Init:
 	call InitPokegearTilemap
-	depixel 6, 6, 4, 4 ; the tuning scale of the radio display
+	depixel 4, 10, 4, 4
 	ld a, SPRITE_ANIM_OBJ_RADIO_TUNING_KNOB
 	call InitSpriteAnimStruct
 	ld hl, SPRITEANIMSTRUCT_TILE_ID
