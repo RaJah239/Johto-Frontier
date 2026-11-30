@@ -128,7 +128,7 @@ PokedexDataPointerTable:
  	dba LarvestaPokedexEntry
  	dba VolcaronaPokedexEntry
  	dba GoodraPokedexEntry
- 	dba TropiusPokedexEntry
+ 	dba DragapultPokedexEntry
  	dba MankeyPokedexEntry
  	dba PrimeapePokedexEntry
  	dba AnnihilapePokedexEntry

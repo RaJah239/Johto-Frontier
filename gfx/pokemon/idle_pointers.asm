@@ -127,7 +127,7 @@ AnimationIdlePointers:
 	dw LarvestaAnimationIdle
 	dw VolcaronaAnimationIdle
 	dw GoodraAnimationIdle
-	dw TropiusAnimationIdle
+	dw DragapultAnimationIdle
 	dw MankeyAnimationIdle
 	dw PrimeapeAnimationIdle
 	dw AnnihilapeAnimationIdle

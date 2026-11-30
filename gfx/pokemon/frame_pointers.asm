@@ -127,7 +127,7 @@ FramesPointers:
 	dw LarvestaFrames
 	dw VolcaronaFrames
 	dw GoodraFrames
-	dw TropiusFrames
+	dw DragapultFrames
 	dw MankeyFrames
 	dw PrimeapeFrames
 	dw AnnihilapeFrames

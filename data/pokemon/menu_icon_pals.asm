@@ -134,7 +134,7 @@ MonMenuIconPals:
 	icon_pals RED,    GRAY   ; LARVESTA
 	icon_pals RED,    BROWN  ; VOLCARONA
 	icon_pals PURPLE, GREEN ; GOODRA TODOTEXT
-	icon_pals GREEN,  GREEN  ; TROPIUS
+	icon_pals PURPLE, PINK ; DRAGAPULT
 	icon_pals BROWN,  BROWN  ; MANKEY
 	icon_pals BROWN,  GREEN  ; PRIMEAPE
 	icon_pals GRAY,   GRAY   ; ANNIHILAPE

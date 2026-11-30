@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+DragapultEvosAttacks:
 GoodraEvosAttacks:
 HydreigonEvosAttacks:
 DragoniteEvosAttacks:
@@ -183,7 +184,6 @@ SkorupiEvosAttacks:
 DrapionEvosAttacks:
 LarvestaEvosAttacks:
 VolcaronaEvosAttacks:
-TropiusEvosAttacks:
 MankeyEvosAttacks:
 PrimeapeEvosAttacks:
 AnnihilapeEvosAttacks:

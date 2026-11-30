@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (32/57)
+## Completed swaps (33/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -43,11 +43,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - GIBLE -> TYRANTRUM 51a2cfdaf
 - MAKUHITA -> DRAGONITE 058ad9534 : Dragonite sprites from sour
 - HARIYAMA -> HYDREIGON f9e8225d1 : Overworld NPC/doll species -> Primeape
-- IRON_MOTH -> GOODRA  : Iron Moth shared Volcarona's icon: Goodra icon added
+- IRON_MOTH -> GOODRA 64df5df3d : Iron Moth shared Volcarona's icon: Goodra icon added
+- TROPIUS -> DRAGAPULT  : Removed Tropius+Stick crit code
 
 ## Remaining swaps
 
-- TROPIUS -> EELEKTROSS
 - TANGELA -> DHELMISE
 - TANGROWTH -> DRAGALGE
 - LITWICK -> HONCHKROW

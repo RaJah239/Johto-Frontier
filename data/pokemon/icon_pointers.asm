@@ -129,7 +129,7 @@ IconPointers:
 	dw LarvestaIcon
 	dw VolcaronaIcon
 	dw GoodraIcon
-	dw TropiusIcon
+	dw DragapultIcon
 	dw MankeyIcon
 	dw PrimeapeIcon
 	dw AnnihilapeIcon

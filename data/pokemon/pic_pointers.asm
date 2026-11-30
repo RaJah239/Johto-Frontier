@@ -257,8 +257,8 @@ PokemonPicPointers::
  	dba VolcaronaBackpic
  	dba GoodraFrontpic
  	dba GoodraBackpic
- 	dba TropiusFrontpic
- 	dba TropiusBackpic
+ 	dba DragapultFrontpic
+ 	dba DragapultBackpic
  	dba MankeyFrontpic
  	dba MankeyBackpic
  	dba PrimeapeFrontpic

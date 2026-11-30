@@ -133,7 +133,7 @@ PokemonCries::
 	mon_cry CRY_CYNDAQUIL,  -$4c7,  $0f5 ; LARVESTA AzureKeys
 	mon_cry CRY_METAPOD,    -$420,  $1a6 ; VOLCARONA AzureKeys
 	mon_cry CRY_SLOWPOKE,    -150,  420 ; GOODRA
-	mon_cry CRY_TYPHLOSION,  $c00,  $130 ; TROPIUS
+	mon_cry CRY_FEAROW,      -200,  420 ; DRAGAPULT
 	mon_cry CRY_NIDOQUEEN,    221,   224 ; MANKEY
 	mon_cry CRY_NIDOQUEEN,    175,   192 ; PRIMEAPE
 	mon_cry CRY_NIDOQUEEN,   -275,   212 ; ANNIHILAPE

@@ -127,7 +127,7 @@ BitmasksPointers:
 	dw LarvestaBitmasks
 	dw VolcaronaBitmasks
 	dw GoodraBitmasks
-	dw TropiusBitmasks
+	dw DragapultBitmasks
 	dw MankeyBitmasks
 	dw PrimeapeBitmasks
 	dw AnnihilapeBitmasks

@@ -127,7 +127,7 @@ PokemonNames::
 	db "Larvesta@@"
 	db "Volcarona@"
 	db "Goodra@@@@"
-	db "Tropius@@@"
+	db "Dragapult@"
 	db "Mankey@@@@"
 	db "Primeape@@"
 	db "Annihilape"

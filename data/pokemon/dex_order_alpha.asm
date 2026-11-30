@@ -225,7 +225,7 @@ AlphabeticalPokedexOrder:
 	db WHIMSICOTT
 	db TORTERRA
 	db POLIWHIRL
-	db TROPIUS
+	db DRAGAPULT
 	db REUNICLUS
 	db TYPHLOSION
 	db TYRANITAR

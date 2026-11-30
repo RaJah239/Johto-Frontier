@@ -127,7 +127,7 @@ EvolutionMoves::
    db NO_MOVE      ; LARVESTA
    db NO_MOVE      ; VOLCARONA
    db NO_MOVE      ; GOODRA
-   db NO_MOVE      ; TROPIUS
+   db NO_MOVE      ; DRAGAPULT
    db NO_MOVE      ; MANKEY
    db NO_MOVE      ; PRIMEAPE
    db NO_MOVE      ; ANNIHILAPE

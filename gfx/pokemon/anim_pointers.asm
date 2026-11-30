@@ -127,7 +127,7 @@ AnimationPointers:
 	dw LarvestaAnimation
 	dw VolcaronaAnimation
 	dw GoodraAnimation
-	dw TropiusAnimation
+	dw DragapultAnimation
 	dw MankeyAnimation
 	dw PrimeapeAnimation
 	dw AnnihilapeAnimation

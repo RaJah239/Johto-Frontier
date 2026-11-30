@@ -133,7 +133,7 @@ Footprints:
  INCBIN "gfx/footprints/larvesta.1bpp" 
  INCBIN "gfx/footprints/blank.1bpp" ; VOLCARONA
  INCBIN "gfx/footprints/goodra.1bpp" ; GOODRA
- INCBIN "gfx/footprints/tropius.1bpp"
+ INCBIN "gfx/footprints/dragapult.1bpp" ; DRAGAPULT
  INCBIN "gfx/footprints/mankey.1bpp"
  INCBIN "gfx/footprints/primeape.1bpp"
  INCBIN "gfx/footprints/annihilape.1bpp"  

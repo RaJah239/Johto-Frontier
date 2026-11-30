@@ -129,7 +129,7 @@ NewPokedexOrder:
 	db LARVESTA
 	db VOLCARONA
 	db GOODRA
-	db TROPIUS
+	db DRAGAPULT
 	db MANKEY
 	db PRIMEAPE
 	db ANNIHILAPE
