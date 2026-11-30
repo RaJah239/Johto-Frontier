@@ -899,5 +899,26 @@ INCLUDE "gfx/pokegear/pokegear.pal"
 FemalePokegearPals:
 INCLUDE "gfx/pokegear/pokegear_f.pal"
 
+InitPokegearPPSPal:
+; Load the PPS card's palette (the seventh Pokégear palette) into BG palette 6.
+	ld hl, MalePokegearPals palette 6
+	ld a, [wPlayerGender]
+	bit PLAYERGENDER_FEMALE_F, a
+	jr z, .got_pal
+	ld hl, FemalePokegearPals palette 6
+.got_pal
+	ld de, wBGPals1 palette 6
+	ld bc, 1 palettes
+	ld a, BANK(wBGPals1)
+	call FarCopyWRAM
+	ld hl, wBGPals1 palette 6
+	ld de, wBGPals2 palette 6
+	ld bc, 1 palettes
+	ld a, BANK(wBGPals1)
+	call FarCopyWRAM
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
 SlotMachinePals:
 INCLUDE "gfx/slots/slots.pal"
