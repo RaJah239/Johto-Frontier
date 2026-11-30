@@ -797,19 +797,14 @@ PokegearMap_JohtoMap:
 	jr .DPad
 
 .right
-	ld a, [wPokegearFlags]
-	bit POKEGEAR_PHONE_CARD_F, a
-	jr z, .no_phone
-	lb bc, POKEGEARCARD_MENU, POKEGEARSTATE_MENUINIT
-	jr .done
-
-.no_phone
+; Right: Radio, else wrap to Phone / PPS (the first icon), else the Clock.
 	ld a, [wPokegearFlags]
 	bit POKEGEAR_RADIO_CARD_F, a
-	ret z
 	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
-	jr .done
-
+	jr nz, .done
+	bit POKEGEAR_PHONE_CARD_F, a
+	lb bc, POKEGEARCARD_MENU, POKEGEARSTATE_MENUINIT
+	jr nz, .done
 .left
 	lb bc, POKEGEARCARD_CLOCK, POKEGEARSTATE_CLOCKINIT
 .done
