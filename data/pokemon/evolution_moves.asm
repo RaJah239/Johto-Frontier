@@ -38,7 +38,7 @@ EvolutionMoves::
    db NO_MOVE      ; MACHOKE
    db NO_MOVE      ; MACHAMP
    db NO_MOVE      ; SLOWKING
-   db NO_MOVE      ; RALTS
+   db NO_MOVE      ; FOONGUS
    db NO_MOVE      ; KIRLIA
    db NO_MOVE      ; GARDEVOIR
    db NO_MOVE      ; GALLADE

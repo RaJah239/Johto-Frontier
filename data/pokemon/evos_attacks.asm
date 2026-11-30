@@ -85,7 +85,6 @@ CombuskenEvosAttacks:
 BlazikenEvosAttacks:
 FeebasEvosAttacks:
 MiloticEvosAttacks:
-RaltsEvosAttacks:
 KirliaEvosAttacks:
 GardevoirEvosAttacks:
 GalladeEvosAttacks:
@@ -107,6 +106,7 @@ NoctowlEvosAttacks:
 ZubatEvosAttacks: ; lv 25 evo
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+FoongusEvosAttacks:
 SlowkingEvosAttacks:
 MachampEvosAttacks:
 MachokeEvosAttacks:

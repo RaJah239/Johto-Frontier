@@ -44,7 +44,7 @@ PokemonCries::
 	mon_cry CRY_RHYDON,       180,  220 ; MACHOKE Ferropexola
 	mon_cry CRY_RHYDON,        60,  300 ; MACHAMP Ferropexola
 	mon_cry CRY_SLOWKING,       0,  256 ; SLOWKING Ferropexola
-	mon_cry CRY_GLIGAR,      $ffc,  $110 ; RALTS SourApple
+	mon_cry CRY_SHROOMISH,    100,  160 ; FOONGUS SourApple
 	mon_cry CRY_VILEPLUME,   $008,  $100 ; KIRLIA Celadonk
 	mon_cry CRY_VILEPLUME,   $f22,   163 ; GARDEVOIR Celadonk
 	mon_cry CRY_SPEAROW,     $070,  $170 ; GALLADE

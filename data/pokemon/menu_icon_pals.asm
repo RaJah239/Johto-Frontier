@@ -45,7 +45,7 @@ MonMenuIconPals:
 	icon_pals RED,  BROWN ; MACHOKE
 	icon_pals RED,  BROWN ; MACHAMP
 	icon_pals PINK, PURPLE ; SLOWKING
-	icon_pals GREEN,  TEAL   ; RALTS
+	icon_pals GREEN, TEAL ; FOONGUS
 	icon_pals GREEN,  TEAL   ; KIRLIA
 	icon_pals GREEN,  TEAL   ; GARDEVOIR
 	icon_pals GREEN,  TEAL   ; GALLADE

@@ -398,29 +398,29 @@ SwarmGrassWildMons:
 	map_id ROUTE_1
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
 	; day
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
 	; nite
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
-	db 5, RALTS
+	db 5, HOOTHOOT
+	db 5, HOOTHOOT
+	db 5, HOOTHOOT
+	db 5, HOOTHOOT
+	db 5, HOOTHOOT
+	db 5, HOOTHOOT
+	db 5, HOOTHOOT
 
 ; Riolu swarm
 	map_id UNION_CAVE_1F

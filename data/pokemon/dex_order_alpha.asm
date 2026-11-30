@@ -166,7 +166,7 @@ AlphabeticalPokedexOrder:
 	db QUILAVA
 	db RAICHU
 	db RAIKOU
-	db RALTS
+	db FOONGUS
 	db RAPIDASH
 	db REGICE
 	db REGIGIGAS

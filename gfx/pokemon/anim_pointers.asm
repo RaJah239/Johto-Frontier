@@ -38,7 +38,7 @@ AnimationPointers:
 	dw MachokeAnimation
 	dw MachampAnimation
 	dw SlowkingAnimation
-	dw RaltsAnimation
+	dw FoongusAnimation
 	dw KirliaAnimation
 	dw GardevoirAnimation
 	dw GalladeAnimation

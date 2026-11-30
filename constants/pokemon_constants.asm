@@ -65,7 +65,7 @@
 	const MACHOKE     ; 24
 	const MACHAMP    ; 25
 	const SLOWKING  ; 26
-	const RALTS      ; 27
+	const FOONGUS      ; 27
 	const KIRLIA     ; 28
 	const GARDEVOIR  ; 29
 	const GALLADE    ; 2a

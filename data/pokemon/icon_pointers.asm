@@ -40,7 +40,7 @@ IconPointers:
 	dw MachokeIcon
 	dw MachampIcon
 	dw SlowkingIcon
-	dw RaltsIcon
+	dw FoongusIcon
 	dw KirliaIcon
 	dw GardevoirIcon
 	dw GalladeIcon

@@ -40,7 +40,7 @@ NewPokedexOrder:
 	db MACHOKE
 	db MACHAMP
 	db SLOWKING
-	db RALTS
+	db FOONGUS
 	db KIRLIA
 	db GARDEVOIR
 	db GALLADE

@@ -91,8 +91,8 @@ INCBIN "gfx/pokemon/machamp/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/machamp/shiny.pal"
 INCBIN "gfx/pokemon/slowking/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/slowking/shiny.pal"
-INCBIN "gfx/pokemon/ralts/front.gbcpal", middle_colors
-INCLUDE "gfx/pokemon/ralts/shiny.pal"
+INCBIN "gfx/pokemon/foongus/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/foongus/shiny.pal"
 INCBIN "gfx/pokemon/kirlia/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/kirlia/shiny.pal"
 INCBIN "gfx/pokemon/gardevoir/front.gbcpal", middle_colors

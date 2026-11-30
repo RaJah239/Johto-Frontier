@@ -38,7 +38,7 @@ PokemonNames::
 	db "Machoke@@@"
 	db "Machamp@@@"
 	db "Slowking@@"
-	db "Ralts@@@@@"
+	db "Foongus@@@"
 	db "Kirlia@@@@"
 	db "Gardevoir@"
 	db "Gallade@@@"

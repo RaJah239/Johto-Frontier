@@ -10,7 +10,6 @@ SometimesFleeMons:
 	db HOUNDOUR
 	db MEOWTH
 	db PHANPY
-	db RALTS
 	db RIOLU
 	db SMOOCHUM
 	db SNUBBULL

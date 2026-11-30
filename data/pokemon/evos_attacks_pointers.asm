@@ -40,7 +40,7 @@ EvosAttacksPointers::
 	dw MachokeEvosAttacks
 	dw MachampEvosAttacks
 	dw SlowkingEvosAttacks
-	dw RaltsEvosAttacks
+	dw FoongusEvosAttacks
 	dw KirliaEvosAttacks
 	dw GardevoirEvosAttacks
 	dw GalladeEvosAttacks

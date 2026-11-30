@@ -44,7 +44,7 @@ Footprints:
  INCBIN "gfx/footprints/machoke.1bpp" ; MACHOKE
  INCBIN "gfx/footprints/machamp.1bpp" ; MACHAMP
  INCBIN "gfx/footprints/slowking.1bpp" ; SLOWKING
- INCBIN "gfx/footprints/ralts.1bpp" 
+ INCBIN "gfx/footprints/foongus.1bpp" ; FOONGUS
  INCBIN "gfx/footprints/kirlia.1bpp"
  INCBIN "gfx/footprints/gardevoir.1bpp"
  INCBIN "gfx/footprints/gallade.1bpp"

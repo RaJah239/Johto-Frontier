@@ -39,7 +39,7 @@ PokedexDataPointerTable:
  	dba MachokePokedexEntry
  	dba MachampPokedexEntry
  	dba SlowkingPokedexEntry
- 	dba RaltsPokedexEntry
+ 	dba FoongusPokedexEntry
  	dba KirliaPokedexEntry
  	dba GardevoirPokedexEntry
  	dba GalladePokedexEntry

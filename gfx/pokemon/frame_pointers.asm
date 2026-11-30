@@ -38,7 +38,7 @@ FramesPointers:
 	dw MachokeFrames
 	dw MachampFrames
 	dw SlowkingFrames
-	dw RaltsFrames
+	dw FoongusFrames
 	dw KirliaFrames
 	dw GardevoirFrames
 	dw GalladeFrames
