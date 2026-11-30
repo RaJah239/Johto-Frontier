@@ -105,7 +105,7 @@ AnimationIdlePointers:
 	dw TyrantrumAnimationIdle
 	dw GabiteAnimationIdle
 	dw GarchompAnimationIdle
-	dw MakuhitaAnimationIdle
+	dw DragoniteAnimationIdle
 	dw HariyamaAnimationIdle
 	dw DoduoAnimationIdle
 	dw DodrioAnimationIdle

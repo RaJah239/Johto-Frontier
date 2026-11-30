@@ -112,7 +112,7 @@ MonMenuIconPals:
 	icon_pals BROWN, RED ; TYRANTRUM
 	icon_pals BLUE,   BLUE   ; GABITE
 	icon_pals BLUE,   GRAY   ; GARCHOMP
-	icon_pals BROWN,  RED    ; MAKUHITA
+	icon_pals BROWN, GREEN ; DRAGONITE
 	icon_pals BROWN,  RED    ; HARIYAMA
 	icon_pals BROWN,  TEAL   ; DODUO
 	icon_pals BROWN,  TEAL   ; DODRIO

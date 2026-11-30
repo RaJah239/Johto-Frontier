@@ -105,7 +105,7 @@ FramesPointers:
 	dw TyrantrumFrames
 	dw GabiteFrames
 	dw GarchompFrames
-	dw MakuhitaFrames
+	dw DragoniteFrames
 	dw HariyamaFrames
 	dw DoduoFrames
 	dw DodrioFrames

@@ -105,7 +105,7 @@ AnimationPointers:
 	dw TyrantrumAnimation
 	dw GabiteAnimation
 	dw GarchompAnimation
-	dw MakuhitaAnimation
+	dw DragoniteAnimation
 	dw HariyamaAnimation
 	dw DoduoAnimation
 	dw DodrioAnimation

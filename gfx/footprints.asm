@@ -111,7 +111,7 @@ Footprints:
  INCBIN "gfx/footprints/tyrantrum.1bpp" ; TYRANTRUM
  INCBIN "gfx/footprints/gabite.1bpp"
  INCBIN "gfx/footprints/garchomp.1bpp"
- INCBIN "gfx/footprints/makuhita.1bpp"
+ INCBIN "gfx/footprints/dragonite.1bpp" ; DRAGONITE
  INCBIN "gfx/footprints/hariyama.1bpp"
  INCBIN "gfx/footprints/doduo.1bpp"
  INCBIN "gfx/footprints/dodrio.1bpp"

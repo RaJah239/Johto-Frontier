@@ -111,7 +111,7 @@ PokemonCries::
 	mon_cry CRY_RHYDON,      -180,  500 ; TYRANTRUM SourApple
 	mon_cry CRY_NIDORAN_F,   $e15,  $200 ; GABITE SourApple
 	mon_cry CRY_RAICHU,      $f1f,  $130 ; GARCHOMP SourApple
-	mon_cry CRY_MUK,         $02d,  $0a0 ; MAKUHITA SourApple
+	mon_cry CRY_PIDGEOTTO,   -200,  450 ; DRAGONITE SourApple
 	mon_cry CRY_MUK,         $e22,  $1d0 ; HARIYAMA SourApple
 	mon_cry CRY_DIGLETT,      187,   129 ; DODUO
 	mon_cry CRY_DIGLETT,      153,   160 ; DODRIO

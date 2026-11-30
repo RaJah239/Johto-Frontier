@@ -132,7 +132,7 @@
 	const TYRANTRUM      ; 67
 	const GABITE     ; 68
 	const GARCHOMP   ; 69
-	const MAKUHITA   ; 6a
+	const DRAGONITE   ; 6a
 	const HARIYAMA   ; 6b
 	const DODUO      ; 6c
 	const DODRIO     ; 6d

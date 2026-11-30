@@ -107,7 +107,7 @@ NewPokedexOrder:
 	db TYRANTRUM
 	db GABITE
 	db GARCHOMP
-	db MAKUHITA
+	db DRAGONITE
 	db HARIYAMA
 	db DODUO
 	db DODRIO

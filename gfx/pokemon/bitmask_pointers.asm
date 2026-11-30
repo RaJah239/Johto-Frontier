@@ -105,7 +105,7 @@ BitmasksPointers:
 	dw TyrantrumBitmasks
 	dw GabiteBitmasks
 	dw GarchompBitmasks
-	dw MakuhitaBitmasks
+	dw DragoniteBitmasks
 	dw HariyamaBitmasks
 	dw DoduoBitmasks
 	dw DodrioBitmasks

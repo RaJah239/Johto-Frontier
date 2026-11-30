@@ -105,7 +105,7 @@ PokemonNames::
 	db "Tyrantrum@"
 	db "Gabite@@@@"
 	db "Garchomp@@"
-	db "Makuhita@@"
+	db "Dragonite@"
 	db "Hariyama@@"
 	db "Doduo@@@@@"
 	db "Dodrio@@@@"

@@ -396,7 +396,6 @@ PartyKeeperSpeciesList:
 	db HOUNDOUR
 	db WOOPER
 	db GLIGAR
-	db MAKUHITA
 	db DODUO
 	db PONYTA
 	db SLOWPOKE

@@ -107,7 +107,7 @@ IconPointers:
 	dw TyrantrumIcon
 	dw GabiteIcon
 	dw GarchompIcon
-	dw MakuhitaIcon
+	dw DragoniteIcon
 	dw HariyamaIcon
 	dw DoduoIcon
 	dw DodrioIcon

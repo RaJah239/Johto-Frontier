@@ -106,7 +106,7 @@ PokedexDataPointerTable:
  	dba TyrantrumPokedexEntry
  	dba GabitePokedexEntry
  	dba GarchompPokedexEntry
- 	dba MakuhitaPokedexEntry
+ 	dba DragonitePokedexEntry
  	dba HariyamaPokedexEntry
  	dba DoduoPokedexEntry
  	dba DodrioPokedexEntry

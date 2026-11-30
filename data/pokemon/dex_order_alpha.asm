@@ -124,7 +124,7 @@ AlphabeticalPokedexOrder:
 	db MAGNEMITE
 	db MAGNETON
 	db MAGNEZONE
-	db MAKUHITA
+	db DRAGONITE
 	db MAMOSWINE
 	db MANKEY
 	db MANTINE
