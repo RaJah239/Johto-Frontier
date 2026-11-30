@@ -2988,7 +2988,7 @@ MSim_\1Acts:
 	bit MSIM_\3_RECHARGING_F, [hl]
 	jr z, .not_recharging
 	res MSIM_\3_RECHARGING_F, [hl]
-	jmp .residual
+	jp .residual ; has to be `jp`
 .not_recharging
 	ld a, [wMSimFlags3]
 	bit MSIM_\3_HEALS_F, a
