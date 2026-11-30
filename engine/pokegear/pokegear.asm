@@ -255,6 +255,13 @@ InitPokegearTilemap:
 
 .return_from_jumptable
 	call Pokegear_FinishTilemap
+; On the Map card the landmark name goes over the PPS tab.
+	ld a, [wPokegearCard]
+	cp POKEGEARCARD_MAP
+	jr nz, .not_map
+	ld a, [wPokegearMapCursorLandmark]
+	call PokegearMap_UpdateLandmarkName
+.not_map
 	call TownMapPals
 	ld a, [wPokegearCard]
 	cp POKEGEARCARD_PAGER
