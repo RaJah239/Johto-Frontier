@@ -20,7 +20,7 @@ NewPokedexOrder:
 	db DUOSION
 	db WARTORTLE
 	db BLASTOISE
-	db TURTWIG
+	db REUNICLUS
 	db GROTLE
 	db TORTERRA
 	db PIKACHU

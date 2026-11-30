@@ -706,28 +706,28 @@ SwarmGrassWildMons:
 	map_id ROUTE_17
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
-	db 3, TURTWIG
-	db 3, TURTWIG
-	db 2, TURTWIG
-	db 2, TURTWIG
-	db 2, TURTWIG
-	db 4, TURTWIG
-	db 4, TURTWIG
+	db 3, DONPHAN
+	db 3, DONPHAN
+	db 2, DONPHAN
+	db 2, DONPHAN
+	db 2, DONPHAN
+	db 4, DONPHAN
+	db 4, DONPHAN
 	; day
-	db 3, TURTWIG
-	db 3, TURTWIG
-	db 2, TURTWIG
-	db 2, TURTWIG
-	db 2, TURTWIG
-	db 4, TURTWIG
-	db 4, TURTWIG
+	db 3, DONPHAN
+	db 3, DONPHAN
+	db 2, DONPHAN
+	db 2, DONPHAN
+	db 2, DONPHAN
+	db 4, DONPHAN
+	db 4, DONPHAN
 	; nite
-	db 3, TURTWIG
-	db 3, TURTWIG
-	db 2, TURTWIG
-	db 2, TURTWIG
-	db 2, TURTWIG
-	db 4, TURTWIG
-	db 4, TURTWIG
+	db 3, DONPHAN
+	db 3, DONPHAN
+	db 2, DONPHAN
+	db 2, DONPHAN
+	db 2, DONPHAN
+	db 4, DONPHAN
+	db 4, DONPHAN
 
 	db -1 ; end

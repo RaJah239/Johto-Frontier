@@ -25,7 +25,7 @@ MonMenuIconPals:
 	icon_pals PURPLE, PINK ; DUOSION
 	icon_pals BLUE,   TEAL   ; WARTORTLE
 	icon_pals BLUE,   PURPLE ; BLASTOISE
-	icon_pals GREEN,  PURPLE ; TURTWIG
+	icon_pals PURPLE, PINK ; REUNICLUS
 	icon_pals GREEN,  PURPLE ; GROTLE
 	icon_pals GREEN,  PURPLE ; TORTERRA
 	icon_pals RED,    RED    ; PIKACHU

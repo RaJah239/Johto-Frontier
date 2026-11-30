@@ -18,7 +18,7 @@ PokemonNames::
 	db "Duosion@@@"
 	db "Wartortle@"
 	db "Blastoise@"
-	db "Turtwig@@@"
+	db "Reuniclus@"
 	db "Grotle@@@@"
 	db "Torterra@@"
 	db "Pikachu@@@"

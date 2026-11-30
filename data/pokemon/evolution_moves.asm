@@ -18,7 +18,7 @@ EvolutionMoves::
    db NO_MOVE      ; DUOSION
    db NO_MOVE      ; WARTORTLE
    db NO_MOVE      ; BLASTOISE
-   db NO_MOVE      ; TURTWIG
+   db NO_MOVE      ; REUNICLUS
    db NO_MOVE      ; GROTLE
    db NO_MOVE      ; TORTERRA
    db NO_MOVE      ; PIKACHU

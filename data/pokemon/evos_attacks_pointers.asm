@@ -20,7 +20,7 @@ EvosAttacksPointers::
 	dw DuosionEvosAttacks
 	dw WartortleEvosAttacks
 	dw BlastoiseEvosAttacks
-	dw TurtwigEvosAttacks
+	dw ReuniclusEvosAttacks
 	dw GrotleEvosAttacks
 	dw TorterraEvosAttacks
 	dw PikachuEvosAttacks

@@ -18,7 +18,7 @@ AnimationPointers:
 	dw DuosionAnimation
 	dw WartortleAnimation
 	dw BlastoiseAnimation
-	dw TurtwigAnimation
+	dw ReuniclusAnimation
 	dw GrotleAnimation
 	dw TorterraAnimation
 	dw PikachuAnimation

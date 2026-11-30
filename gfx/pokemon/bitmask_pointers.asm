@@ -18,7 +18,7 @@ BitmasksPointers:
 	dw DuosionBitmasks
 	dw WartortleBitmasks
 	dw BlastoiseBitmasks
-	dw TurtwigBitmasks
+	dw ReuniclusBitmasks
 	dw GrotleBitmasks
 	dw TorterraBitmasks
 	dw PikachuBitmasks

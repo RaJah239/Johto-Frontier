@@ -24,7 +24,7 @@ Footprints:
  INCBIN "gfx/footprints/duosion.1bpp" ; DUOSION
  INCBIN "gfx/footprints/wartortle.1bpp"
  INCBIN "gfx/footprints/blastoise.1bpp"
- INCBIN "gfx/footprints/turtwig.1bpp"
+ INCBIN "gfx/footprints/reuniclus.1bpp" ; REUNICLUS
  INCBIN "gfx/footprints/grotle.1bpp"
  INCBIN "gfx/footprints/torterra.1bpp"
  INCBIN "gfx/footprints/pikachu.1bpp" 

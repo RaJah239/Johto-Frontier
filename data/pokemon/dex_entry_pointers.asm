@@ -19,7 +19,7 @@ PokedexDataPointerTable:
  	dba DuosionPokedexEntry
  	dba WartortlePokedexEntry
  	dba BlastoisePokedexEntry
- 	dba TurtwigPokedexEntry
+ 	dba ReuniclusPokedexEntry
  	dba GrotlePokedexEntry
  	dba TorterraPokedexEntry
  	dba PikachuPokedexEntry

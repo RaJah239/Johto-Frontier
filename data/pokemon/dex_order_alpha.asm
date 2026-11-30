@@ -226,7 +226,7 @@ AlphabeticalPokedexOrder:
 	db TORTERRA
 	db POLIWHIRL
 	db TROPIUS
-	db TURTWIG
+	db REUNICLUS
 	db TYPHLOSION
 	db TYRANITAR
 	db UMBREON

@@ -20,7 +20,7 @@ IconPointers:
 	dw DuosionIcon
 	dw WartortleIcon
 	dw BlastoiseIcon
-	dw TurtwigIcon
+	dw ReuniclusIcon
 	dw GrotleIcon
 	dw TorterraIcon
 	dw PikachuIcon

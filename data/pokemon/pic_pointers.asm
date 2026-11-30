@@ -39,8 +39,8 @@ PokemonPicPointers::
  	dba WartortleBackpic
  	dba BlastoiseFrontpic
  	dba BlastoiseBackpic
- 	dba TurtwigFrontpic
- 	dba TurtwigBackpic
+ 	dba ReuniclusFrontpic
+ 	dba ReuniclusBackpic
  	dba GrotleFrontpic
  	dba GrotleBackpic
  	dba TorterraFrontpic

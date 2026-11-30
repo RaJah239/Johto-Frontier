@@ -378,7 +378,6 @@ GrandGauntlet_WalkToQuestGiver:
 ; Keep at least six entries, otherwise the last slots may repeat.
 ; =========================================================================
 PartyKeeperSpeciesList:
-	db TURTWIG
 	db PIKACHU
 	db EEVEE
 	db TORCHIC

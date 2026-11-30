@@ -18,7 +18,7 @@ FramesPointers:
 	dw DuosionFrames
 	dw WartortleFrames
 	dw BlastoiseFrames
-	dw TurtwigFrames
+	dw ReuniclusFrames
 	dw GrotleFrames
 	dw TorterraFrames
 	dw PikachuFrames

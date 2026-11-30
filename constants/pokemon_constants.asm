@@ -45,7 +45,7 @@
 	const DUOSION   ; 10
 	const WARTORTLE  ; 11
 	const BLASTOISE  ; 12
-	const TURTWIG    ; 13
+	const REUNICLUS    ; 13
 	const GROTLE     ; 14
 	const TORTERRA   ; 15
 	const PIKACHU    ; 16
