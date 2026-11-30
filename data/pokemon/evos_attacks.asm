@@ -62,7 +62,6 @@ GyaradosEvosAttacks:
 
 PorygonZEvosAttacks:
 BlisseyEvosAttacks:
-TotodileEvosAttacks:
 CroconawEvosAttacks:
 FeraligatrEvosAttacks:
 ChikoritaEvosAttacks:
@@ -118,6 +117,7 @@ NoctowlEvosAttacks:
 ZubatEvosAttacks: ; lv 25 evo
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+PoliwhirlEvosAttacks:
 LeafeonEvosAttacks:
 GlaceonEvosAttacks:
 TeddiursaEvosAttacks: ; lv 30 evo

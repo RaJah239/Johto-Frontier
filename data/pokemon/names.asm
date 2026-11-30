@@ -3,7 +3,7 @@ PokemonNames::
 	db "Leafeon@@@"
 	db "Quilava@@@"
 	db "Typhlosion"
-	db "Totodile@@"
+	db "Poliwhirl@"
 	db "Croconaw@@"
 	db "Feraligatr"
 	db "Chikorita@"

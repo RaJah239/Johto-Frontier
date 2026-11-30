@@ -3,7 +3,7 @@ AnimationIdlePointers:
 	dw LeafeonAnimationIdle
 	dw QuilavaAnimationIdle
 	dw TyphlosionAnimationIdle
-	dw TotodileAnimationIdle
+	dw PoliwhirlAnimationIdle
 	dw CroconawAnimationIdle
 	dw FeraligatrAnimationIdle
 	dw ChikoritaAnimationIdle

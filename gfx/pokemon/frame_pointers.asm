@@ -3,7 +3,7 @@ FramesPointers:
 	dw LeafeonFrames
 	dw QuilavaFrames
 	dw TyphlosionFrames
-	dw TotodileFrames
+	dw PoliwhirlFrames
 	dw CroconawFrames
 	dw FeraligatrFrames
 	dw ChikoritaFrames

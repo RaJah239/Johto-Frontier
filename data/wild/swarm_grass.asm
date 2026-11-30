@@ -678,29 +678,29 @@ SwarmGrassWildMons:
 	map_id ROUTE_14
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
 	; day
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
 	; nite
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
-	db 5, TOTODILE
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
+	db 5, GLIGAR
 
 ; Turtwig swarm
 	map_id ROUTE_17

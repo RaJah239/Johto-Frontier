@@ -9,7 +9,7 @@ Footprints:
  INCBIN "gfx/footprints/leafeon.1bpp" ; LEAFEON
  INCBIN "gfx/footprints/quilava.1bpp"
  INCBIN "gfx/footprints/typhlosion.1bpp"
- INCBIN "gfx/footprints/totodile.1bpp"
+ INCBIN "gfx/footprints/poliwhirl.1bpp" ; POLIWHIRL
  INCBIN "gfx/footprints/croconaw.1bpp" 
  INCBIN "gfx/footprints/feraligatr.1bpp"
  INCBIN "gfx/footprints/chikorita.1bpp"

@@ -4,7 +4,7 @@ KantoFrames: ; used only for BANK(KantoFrames)
 LeafeonFrames:  INCLUDE "gfx/pokemon/leafeon/frames.asm"
 QuilavaFrames:    INCLUDE "gfx/pokemon/quilava/frames.asm"
 TyphlosionFrames: INCLUDE "gfx/pokemon/typhlosion/frames.asm"
-TotodileFrames:   INCLUDE "gfx/pokemon/totodile/frames.asm"
+PoliwhirlFrames:   INCLUDE "gfx/pokemon/poliwhirl/frames.asm"
 CroconawFrames:   INCLUDE "gfx/pokemon/croconaw/frames.asm"
 FeraligatrFrames: INCLUDE "gfx/pokemon/feraligatr/frames.asm"
 ChikoritaFrames:  INCLUDE "gfx/pokemon/chikorita/frames.asm"

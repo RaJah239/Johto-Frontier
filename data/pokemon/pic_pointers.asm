@@ -9,8 +9,8 @@ PokemonPicPointers::
  	dba QuilavaBackpic
  	dba TyphlosionFrontpic
  	dba TyphlosionBackpic
- 	dba TotodileFrontpic
- 	dba TotodileBackpic
+ 	dba PoliwhirlFrontpic
+ 	dba PoliwhirlBackpic
  	dba CroconawFrontpic
  	dba CroconawBackpic
  	dba FeraligatrFrontpic

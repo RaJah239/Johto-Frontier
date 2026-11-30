@@ -3,7 +3,7 @@ AnimationPointers:
 	dw LeafeonAnimation
 	dw QuilavaAnimation
 	dw TyphlosionAnimation
-	dw TotodileAnimation
+	dw PoliwhirlAnimation
 	dw CroconawAnimation
 	dw FeraligatrAnimation
 	dw ChikoritaAnimation

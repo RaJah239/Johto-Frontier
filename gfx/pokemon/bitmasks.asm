@@ -1,7 +1,7 @@
 LeafeonBitmasks:  INCLUDE "gfx/pokemon/leafeon/bitmask.asm"
 QuilavaBitmasks:    INCLUDE "gfx/pokemon/quilava/bitmask.asm"
 TyphlosionBitmasks: INCLUDE "gfx/pokemon/typhlosion/bitmask.asm"
-TotodileBitmasks:   INCLUDE "gfx/pokemon/totodile/bitmask.asm"
+PoliwhirlBitmasks:   INCLUDE "gfx/pokemon/poliwhirl/bitmask.asm"
 CroconawBitmasks:   INCLUDE "gfx/pokemon/croconaw/bitmask.asm"
 FeraligatrBitmasks: INCLUDE "gfx/pokemon/feraligatr/bitmask.asm"
 ChikoritaBitmasks:  INCLUDE "gfx/pokemon/chikorita/bitmask.asm"

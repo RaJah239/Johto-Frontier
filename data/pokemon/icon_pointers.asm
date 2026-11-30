@@ -5,7 +5,7 @@ IconPointers:
 	dw LeafeonIcon
 	dw QuilavaIcon
 	dw TyphlosionIcon
-	dw TotodileIcon
+	dw PoliwhirlIcon
 	dw CroconawIcon
 	dw FeraligatrIcon
 	dw ChikoritaIcon

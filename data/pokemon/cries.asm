@@ -9,7 +9,7 @@ PokemonCries::
 	mon_cry CRY_VULPIX,        40,  230 ; LEAFEON
 	mon_cry CRY_CYNDAQUIL,    801,   288 ; QUILAVA
 	mon_cry CRY_TYPHLOSION,  3840,   212 ; TYPHLOSION
-	mon_cry CRY_TOTODILE,    1132,   232 ; TOTODILE
+	mon_cry CRY_MARILL,       -40,  200 ; POLIWHIRL
 	mon_cry CRY_TOTODILE,    1088,   272 ; CROCONAW
 	mon_cry CRY_TOTODILE,    1020,   384 ; FERALIGATR
 	mon_cry CRY_CHIKORITA,    -16,   176 ; CHIKORITA

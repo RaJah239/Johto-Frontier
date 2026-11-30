@@ -3,7 +3,7 @@ SECTION "Pokedex Entries 001-064", ROMX
 LeafeonPokedexEntry::  INCLUDE "data/pokemon/dex_entries/leafeon.asm"
 QuilavaPokedexEntry::    INCLUDE "data/pokemon/dex_entries/quilava.asm"
 TyphlosionPokedexEntry:: INCLUDE "data/pokemon/dex_entries/typhlosion.asm"
-TotodilePokedexEntry::   INCLUDE "data/pokemon/dex_entries/totodile.asm"
+PoliwhirlPokedexEntry::   INCLUDE "data/pokemon/dex_entries/poliwhirl.asm"
 CroconawPokedexEntry::   INCLUDE "data/pokemon/dex_entries/croconaw.asm"
 FeraligatrPokedexEntry:: INCLUDE "data/pokemon/dex_entries/feraligatr.asm"
 ChikoritaPokedexEntry::  INCLUDE "data/pokemon/dex_entries/chikorita.asm"

@@ -30,7 +30,7 @@
 	const LEAFEON  ; 01
 	const QUILAVA    ; 02
 	const TYPHLOSION ; 03
-	const TOTODILE   ; 04
+	const POLIWHIRL   ; 04
 	const CROCONAW   ; 05
 	const FERALIGATR ; 06
 	const CHIKORITA  ; 07

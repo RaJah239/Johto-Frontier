@@ -5,7 +5,7 @@ EvosAttacksPointers::
 	dw LeafeonEvosAttacks
 	dw QuilavaEvosAttacks
 	dw TyphlosionEvosAttacks
-	dw TotodileEvosAttacks
+	dw PoliwhirlEvosAttacks
 	dw CroconawEvosAttacks
 	dw FeraligatrEvosAttacks
 	dw ChikoritaEvosAttacks

@@ -270,8 +270,8 @@ TotodilePokeBallScript:
 	isdialogueminimal
 	iftrue .skipthis4
 	reanchormap
-	pokepic TOTODILE
-	cry TOTODILE
+	pokepic CROCONAW
+	cry CROCONAW
 	waitbutton
 	closepokepic
 .skipthis4
@@ -284,13 +284,13 @@ TotodilePokeBallScript:
 	isdialogueminimal
 	iftrue .skipthis5
 	waitsfx
-	getmonname STRING_BUFFER_3, TOTODILE
+	getmonname STRING_BUFFER_3, CROCONAW
 	writetext ReceivedStarterText
 	playsound SFX_CAUGHT_MON
 	waitsfx
 	promptbutton
 .skipthis5
-	givepoke TOTODILE, 5, BERRY
+	givepoke CROCONAW, 5, BERRY
 	closetext
 	checkevent EVENT_GOT_CYNDAQUIL_FROM_ELM
 	iffalse .exit_this_scene2
@@ -306,12 +306,12 @@ TotodilePokeBallScript:
 
 TakeTotodileText:
 	text "Elm: Do you want"
-	line "Totodile, the"
+	line "Croconaw, the"
 	cont "water #mon?"
 	done
 
 TakeTotodileTextMin:
-	text "Take Totodile?"
+	text "Take Croconaw?"
 	done
 
 AfterTotodileMovement:
