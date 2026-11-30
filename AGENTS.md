@@ -1,5 +1,6 @@
 # Project Instructions
 
+- use `/caveman` at the start of all new sessions
 - Keep responses concise. Avoid unnecessary explanations.
 - No sycophantic openers or closing fluff.
 - No emojis or em-dashes.
