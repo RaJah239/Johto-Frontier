@@ -76,8 +76,8 @@ PokeGear:
 .InitTilemap:
 	call .InitScreen
 	xor a
-	ld [wJumptableIndex], a ; POKEGEARSTATE_CLOCKINIT
-	ld [wPokegearCard], a ; POKEGEARCARD_CLOCK
+	ld [wJumptableIndex], a
+	ld [wPokegearCard], a
 	ld [wPokegearMapRegion], a ; draw to vBGMap0 first
 	ld [wUnusedPokegearByte], a
 	ld [wPokegearPhoneScrollPosition], a
@@ -252,9 +252,17 @@ TownMap_InitCursorAndPlayerIconPositions:
 	ret
 
 Pokegear_InitJumptableIndices:
+; Opens on Phone / PPS (the first icon), or on the Clock without the Phone card.
+	ld a, [wPokegearFlags]
+	bit POKEGEAR_PHONE_CARD_F, a
+	ld a, POKEGEARSTATE_MENUINIT
+	ld b, POKEGEARCARD_MENU
+	jr nz, .got_card
 	ld a, POKEGEARSTATE_CLOCKINIT
+	ld b, POKEGEARCARD_CLOCK
+.got_card
 	ld [wJumptableIndex], a
-	xor a ; POKEGEARCARD_CLOCK
+	ld a, b
 	ld [wPokegearCard], a
 	ret
 
