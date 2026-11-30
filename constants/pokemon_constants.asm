@@ -165,7 +165,7 @@
 	const KLEAVOR    ; 88
 	const HERACROSS  ; 89
 	const BAXCALIBUR    ; 8a
-	const TANGROWTH  ; 8b
+	const VOLCANION  ; 8b
 	const MEOWTH     ; 8c
 	const PERSIAN    ; 8d
 	const SNUBBULL   ; 8e

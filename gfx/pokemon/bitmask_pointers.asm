@@ -138,7 +138,7 @@ BitmasksPointers:
 	dw KleavorBitmasks
 	dw HeracrossBitmasks
 	dw BaxcaliburBitmasks
-	dw TangrowthBitmasks
+	dw VolcanionBitmasks
 	dw MeowthBitmasks
 	dw PersianBitmasks
 	dw SnubbullBitmasks

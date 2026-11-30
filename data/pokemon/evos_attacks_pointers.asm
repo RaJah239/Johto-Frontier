@@ -140,7 +140,7 @@ EvosAttacksPointers::
 	dw KleavorEvosAttacks
 	dw HeracrossEvosAttacks
 	dw BaxcaliburEvosAttacks
-	dw TangrowthEvosAttacks
+	dw VolcanionEvosAttacks
 	dw MeowthEvosAttacks
 	dw PersianEvosAttacks
 	dw SnubbullEvosAttacks

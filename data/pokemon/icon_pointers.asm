@@ -140,7 +140,7 @@ IconPointers:
 	dw KleavorIcon
 	dw HeracrossIcon
 	dw BaxcaliburIcon
-	dw TangrowthIcon
+	dw VolcanionIcon
 	dw MeowthIcon
 	dw PersianIcon
 	dw SnubbullIcon

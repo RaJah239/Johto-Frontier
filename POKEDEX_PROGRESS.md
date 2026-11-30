@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (34/57)
+## Completed swaps (35/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -45,33 +45,33 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - HARIYAMA -> HYDREIGON f9e8225d1 : Overworld NPC/doll species -> Primeape
 - IRON_MOTH -> GOODRA 64df5df3d : Iron Moth shared Volcarona's icon: Goodra icon added
 - TROPIUS -> DRAGAPULT 4156e138f : Removed Tropius+Stick crit code
-- TANGELA -> BAXCALIBUR  : Tangela Call is now Roselia Call
+- TANGELA -> BAXCALIBUR 8bbc44dbd : Tangela Call is now Roselia Call
+- TANGROWTH -> VOLCANION 
 
 ## Remaining swaps
 
-- TANGROWTH -> DRAGALGE
-- LITWICK -> HONCHKROW
-- LAMPENT -> MARSHTOMP
-- VOLTORB -> SWAMPERT
-- ELECTRODE -> JUMPLUFF
-- ELEKID -> GROVYLE
-- MAGNEMITE -> SCEPTILE
-- REMORAID -> CRABOMINABLE
-- OCTILLERY -> DONDOZO
-- MANTINE -> CYCLIZAR
-- SEEL -> KROOKODILE
-- DEWGONG -> RHYPERIOR
-- HORSEA -> MIMIKYU
-- STANTLER -> DUGTRIO_A
-- WYRDEER -> MAGMORTAR
-- SMOOCHUM -> PRIMARINA
-- SWINUB -> EXPLOUD
-- RIOLU -> TYRANTRUM
-- NIDOKING -> DRAGONITE
-- REGIROCK -> HYDREIGON
-- REGICE -> GOODRA
-- REGISTEEL -> DRAGAPULT
-- REGIGIGAS -> BAXCALIBUR
+- LITWICK -> VENUSAUR
+- LAMPENT -> SABLEYE
+- VOLTORB -> SHELLDER
+- ELECTRODE -> CLOYSTER
+- ELEKID -> VIKAVOLT
+- MAGNEMITE -> DUSCLOPS
+- REMORAID -> DUSKNOIR
+- OCTILLERY -> EELEKTROSS
+- MANTINE -> DHELMISE
+- SEEL -> DRAGALGE
+- DEWGONG -> HONCHKROW
+- HORSEA -> MARSHTOMP
+- STANTLER -> SWAMPERT
+- WYRDEER -> JUMPLUFF
+- SMOOCHUM -> GROVYLE
+- SWINUB -> SCEPTILE
+- RIOLU -> CRABOMINABLE
+- NIDOKING -> DONDOZO
+- REGIROCK -> CYCLIZAR
+- REGICE -> KROOKODILE
+- REGISTEEL -> RHYPERIOR
+- REGIGIGAS -> MIMIKYU
 - VICTINI -> VOLCANION
 
 ## Issues / flags

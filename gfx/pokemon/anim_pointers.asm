@@ -138,7 +138,7 @@ AnimationPointers:
 	dw KleavorAnimation
 	dw HeracrossAnimation
 	dw BaxcaliburAnimation
-	dw TangrowthAnimation
+	dw VolcanionAnimation
 	dw MeowthAnimation
 	dw PersianAnimation
 	dw SnubbullAnimation

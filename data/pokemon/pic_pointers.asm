@@ -279,8 +279,8 @@ PokemonPicPointers::
  	dba HeracrossBackpic
  	dba BaxcaliburFrontpic
  	dba BaxcaliburBackpic
- 	dba TangrowthFrontpic
- 	dba TangrowthBackpic
+ 	dba VolcanionFrontpic
+ 	dba VolcanionBackpic
  	dba MeowthFrontpic
  	dba MeowthBackpic
  	dba PersianFrontpic

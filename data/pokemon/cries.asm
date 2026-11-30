@@ -144,7 +144,7 @@ PokemonCries::
 	mon_cry CRY_CATERPIE,     -64,   256 ; KLEAVOR
 	mon_cry CRY_AMPHAROS,      53,   224 ; HERACROSS
 	mon_cry CRY_RHYDON,      -220,  520 ; BAXCALIBUR
-	mon_cry CRY_GOLEM,       $100,  $170 ; TANGROWTH
+	mon_cry CRY_ENTEI,        -80,  380 ; VOLCANION
 	mon_cry CRY_CLEFAIRY,     119,   144 ; MEOWTH
 	mon_cry CRY_CLEFAIRY,     153,   383 ; PERSIAN
 	mon_cry CRY_DUNSPARCE,    274,   232 ; SNUBBULL

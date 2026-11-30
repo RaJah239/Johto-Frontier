@@ -144,7 +144,7 @@ Footprints:
  INCBIN "gfx/footprints/kleavor.1bpp" 
  INCBIN "gfx/footprints/heracross.1bpp" 
  INCBIN "gfx/footprints/baxcalibur.1bpp" ; BAXCALIBUR
- INCBIN "gfx/footprints/tangrowth.1bpp" 
+ INCBIN "gfx/footprints/volcanion.1bpp" ; VOLCANION
  INCBIN "gfx/footprints/meowth.1bpp"
  INCBIN "gfx/footprints/persian.1bpp"
  INCBIN "gfx/footprints/snubbull.1bpp" 

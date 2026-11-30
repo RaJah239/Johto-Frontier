@@ -138,7 +138,7 @@ PokemonNames::
 	db "Kleavor@@@"
 	db "Heracross@"
 	db "Baxcalibur"
-	db "Tangrowth@"
+	db "Volcanion@"
 	db "Meowth@@@@"
 	db "Persian@@@"
 	db "Snubbull@@"

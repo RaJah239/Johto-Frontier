@@ -139,7 +139,7 @@ PokedexDataPointerTable:
  	dba KleavorPokedexEntry
  	dba HeracrossPokedexEntry
  	dba BaxcaliburPokedexEntry
- 	dba TangrowthPokedexEntry
+ 	dba VolcanionPokedexEntry
  	dba MeowthPokedexEntry
  	dba PersianPokedexEntry
  	dba SnubbullPokedexEntry

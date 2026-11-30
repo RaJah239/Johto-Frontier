@@ -214,7 +214,7 @@ AlphabeticalPokedexOrder:
 	db SWINUB
 	db SYLVEON
 	db BAXCALIBUR
-	db TANGROWTH
+	db VOLCANION
 	db TAUROS
 	db ROSELIA
 	db TENTACOOL
