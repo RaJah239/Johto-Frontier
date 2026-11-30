@@ -93,7 +93,7 @@ NewPokedexOrder:
 	db SWABLU
 	db ALTARIA
 	db NINETALES_A
-	db KATU
+	db DUGTRIO_A
 	db XATU
 	db SMEARGLE
 	db GROWLITHE

@@ -118,7 +118,7 @@
 	const SWABLU     ; 59
 	const ALTARIA    ; 5a
 	const NINETALES_A       ; 5b
-	const KATU       ; 5c
+	const DUGTRIO_A       ; 5c
 	const XATU       ; 5d
 	const SMEARGLE   ; 5e
 	const GROWLITHE  ; 5f

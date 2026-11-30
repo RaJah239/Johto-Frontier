@@ -91,7 +91,7 @@ AnimationPointers:
 	dw SwabluAnimation
 	dw AltariaAnimation
 	dw NinetalesAAnimation
-	dw KatuAnimation
+	dw DugtrioAAnimation
 	dw XatuAnimation
 	dw SmeargleAnimation
 	dw GrowlitheAnimation

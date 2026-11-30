@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+DugtrioAEvosAttacks:
 NinetalesAEvosAttacks:
 NinetalesEvosAttacks:
 VulpixEvosAttacks:
@@ -147,7 +148,6 @@ HaunterEvosAttacks:
 GengarEvosAttacks:
 SwabluEvosAttacks:
 AltariaEvosAttacks:
-KatuEvosAttacks:
 XatuEvosAttacks:
 SmeargleEvosAttacks:
 GrowlitheEvosAttacks:

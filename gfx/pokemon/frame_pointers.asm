@@ -91,7 +91,7 @@ FramesPointers:
 	dw SwabluFrames
 	dw AltariaFrames
 	dw NinetalesAFrames
-	dw KatuFrames
+	dw DugtrioAFrames
 	dw XatuFrames
 	dw SmeargleFrames
 	dw GrowlitheFrames

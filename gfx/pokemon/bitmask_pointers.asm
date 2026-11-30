@@ -91,7 +91,7 @@ BitmasksPointers:
 	dw SwabluBitmasks
 	dw AltariaBitmasks
 	dw NinetalesABitmasks
-	dw KatuBitmasks
+	dw DugtrioABitmasks
 	dw XatuBitmasks
 	dw SmeargleBitmasks
 	dw GrowlitheBitmasks

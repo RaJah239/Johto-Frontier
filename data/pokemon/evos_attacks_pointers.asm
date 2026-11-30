@@ -93,7 +93,7 @@ EvosAttacksPointers::
 	dw SwabluEvosAttacks
 	dw AltariaEvosAttacks
 	dw NinetalesAEvosAttacks
-	dw KatuEvosAttacks
+	dw DugtrioAEvosAttacks
 	dw XatuEvosAttacks
 	dw SmeargleEvosAttacks
 	dw GrowlitheEvosAttacks

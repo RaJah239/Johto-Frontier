@@ -93,7 +93,7 @@ IconPointers:
 	dw SwabluIcon
 	dw AltariaIcon
 	dw NinetalesAIcon
-	dw KatuIcon
+	dw DugtrioAIcon
 	dw XatuIcon
 	dw SmeargleIcon
 	dw GrowlitheIcon

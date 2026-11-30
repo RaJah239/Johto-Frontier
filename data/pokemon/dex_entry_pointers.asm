@@ -92,7 +92,7 @@ PokedexDataPointerTable:
  	dba SwabluPokedexEntry
  	dba AltariaPokedexEntry
  	dba NinetalesAPokedexEntry
- 	dba KatuPokedexEntry
+ 	dba DugtrioAPokedexEntry
  	dba XatuPokedexEntry
  	dba SmearglePokedexEntry
  	dba GrowlithePokedexEntry

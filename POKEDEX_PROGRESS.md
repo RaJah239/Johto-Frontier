@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (24/57)
+## Completed swaps (25/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -35,11 +35,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - GOLISOPOD -> ALAKAZAM c2d4b1f67 : Bug contest Golisopod slot -> Yanmega; BT entry removed
 - RHYHORN -> VULPIX 8403a2598
 - GASTLY -> NINETALES 425ead5cc : Debug trainer Ping uses Haunter
-- NATU -> NINETALES_A  : Overworld NPC species -> Hoothoot (sprite art unchanged); rebalanced pics
+- NATU -> NINETALES_A b5a98ab96 : Overworld NPC species -> Hoothoot (sprite art unchanged); rebalanced pics
+- KATU -> DUGTRIO_A 
 
 ## Remaining swaps
 
-- KATU -> IVYSAUR
 - XATU -> VENUSAUR
 - GROWLITHE -> SABLEYE
 - ARCANINE -> SHELLDER

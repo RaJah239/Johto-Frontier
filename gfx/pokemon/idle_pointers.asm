@@ -91,7 +91,7 @@ AnimationIdlePointers:
 	dw SwabluAnimationIdle
 	dw AltariaAnimationIdle
 	dw NinetalesAAnimationIdle
-	dw KatuAnimationIdle
+	dw DugtrioAAnimationIdle
 	dw XatuAnimationIdle
 	dw SmeargleAnimationIdle
 	dw GrowlitheAnimationIdle

@@ -91,7 +91,7 @@ PokemonNames::
 	db "Swablu@@@@"
 	db "Altaria@@@"
 	db "NinetalesA"
-	db "Katu@@@@@@"
+	db "Dugtrio A@"
 	db "Xatu@@@@@@"
 	db "Smeargle@@"
 	db "Growlithe@"
