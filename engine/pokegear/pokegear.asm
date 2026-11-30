@@ -496,13 +496,34 @@ PokegearClock_Joypad:
 
 	ld a, [hl]
 	and D_LEFT
- 	jr nz, .left
- 	ld a, [hl]
+	jr nz, .left
+	ld a, [hl]
 	and D_RIGHT
 	ret z
+; Right: Map, else Radio, else Phone / PPS (the first icon).
 	ld a, [wPokegearFlags]
 	bit POKEGEAR_MAP_CARD_F, a
-	jr z, .no_map_card
+	lb bc, POKEGEARCARD_MAP, POKEGEARSTATE_MAPCHECKREGION
+	jr nz, .done
+	bit POKEGEAR_RADIO_CARD_F, a
+	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
+	jr nz, .done
+	bit POKEGEAR_PHONE_CARD_F, a
+	ret z
+	lb bc, POKEGEARCARD_MENU, POKEGEARSTATE_MENUINIT
+	jr .done
+
+.left
+; Left: Phone / PPS, else wrap to the last card there is.
+	ld a, [wPokegearFlags]
+	bit POKEGEAR_PHONE_CARD_F, a
+	lb bc, POKEGEARCARD_MENU, POKEGEARSTATE_MENUINIT
+	jr nz, .done
+	bit POKEGEAR_RADIO_CARD_F, a
+	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
+	jr nz, .done
+	bit POKEGEAR_MAP_CARD_F, a
+	ret z
 	lb bc, POKEGEARCARD_MAP, POKEGEARSTATE_MAPCHECKREGION
 	jr .done
 
@@ -531,30 +552,6 @@ PokegearClock_Joypad:
 .no_buena_radio_reset
 	call InitPokegearTilemap ; needed incase exit without setting the time
 	lb bc, POKEGEARCARD_CLOCK, POKEGEARSTATE_CLOCKINIT
-	jr .done
-
-.no_map_card
-	ld a, [wPokegearFlags]
-	bit POKEGEAR_PHONE_CARD_F, a
-	jr z, .no_phone_card
-	lb bc, POKEGEARCARD_MENU, POKEGEARSTATE_MENUINIT
-	jr .done
-
-.left
- 	; if have radio card, load that, else, load phone
- 	ld a, [wPokegearFlags]
- 	bit POKEGEAR_RADIO_CARD_F, a
-	jr z, .no_map_card
-
- .radio_card
-	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
- 	jr .done
-
-.no_phone_card
-	ld a, [wPokegearFlags]
-	bit POKEGEAR_RADIO_CARD_F, a
-	ret z
-	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
 .done
 	jmp Pokegear_SwitchPage
 
