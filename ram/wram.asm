@@ -3620,10 +3620,10 @@ wStartMenuSavedTextPalette:: ds 1 palettes
 wStartMenuTextPaletteSaved:: db
 
 
-SECTION "Move Stat Badge Tile Backups", WRAMX, BANK[2]
+SECTION "Move Stat Badge Tile Backups", WRAMX
 
 ; Badge state and saved graphics stay outside WRAM0, which is nearly full.
-wMoveStatBadgeTileIds:: ds 9
+wMoveStatBadgeTileIds:: ds 10 ; 9 badge tiles + the contact icon
 wMoveStatBadgeActive:: db
 wMoveStatPalette:: db
 wMoveStatRow:: db
@@ -3634,7 +3634,7 @@ wMoveStatWorkCount:: db
 wMoveStatObjBadgesActive:: db
 wTMHMDisplayedMove:: db ; cached TM Type/Category graphics; 0 after leaving
 align 4
-wMoveStatTileBackup:: ds 9 tiles
+wMoveStatTileBackup:: ds 10 tiles
 wMoveStatObjTileBackup:: ds 9 tiles
 
 

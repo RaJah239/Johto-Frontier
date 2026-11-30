@@ -43,6 +43,11 @@ DEF TMHM_MOVE_ICON_Y EQU 13
 DEF MOVE_STAT_BADGE_WIDTH EQU 3
 DEF MOVE_STAT_BADGE_TILES EQU MOVE_STAT_BADGE_WIDTH * 3
 
+; On BG pages the contact icon is a tenth borrowed tile (the badges' GFX is
+; followed by ContactIconGFX), in the cell after the 6 icon cells: 10 + 6.
+DEF MOVE_STAT_BG_TILES EQU MOVE_STAT_BADGE_TILES + 1
+DEF MOVE_STAT_CONTACT_COL EQU 15 ; relative to the badge block's column
+
 ; The TM pocket has no free BG palette, so its badges use OBJ palette 6
 ; and nine OAM entries immediately before the move icons' last six.
 DEF MOVE_STAT_OBJ_TILE EQU $80
@@ -360,6 +365,7 @@ MoveStatBadges_Stage::
 .ready
 	call MoveStatBadges_LoadPalette
 	call MoveStatBadges_WriteTilemap
+	call MoveStatBadges_WriteContact
 .done
 	pop af
 	ldh [rSVBK], a
@@ -455,7 +461,7 @@ MoveStatBadges_AllocateTiles:
 	ld bc, $55
 	add hl, bc ; keep Move Dex badges above the Smeargle picture tiles
 	ld de, wMoveStatBadgeTileIds
-	ld b, MOVE_STAT_BADGE_TILES
+	ld b, MOVE_STAT_BG_TILES
 	ld c, $55
 .candidate
 	ld a, [hli]
@@ -502,7 +508,7 @@ MoveStatBadges_SaveTiles:
 	ldh [rVBK], a
 	ld hl, wMoveStatTileBackup
 	ld de, wMoveStatBadgeTileIds
-	ld a, MOVE_STAT_BADGE_TILES
+	ld a, MOVE_STAT_BG_TILES
 	ld [wMoveStatWorkCount], a
 .tile
 	ld a, [de]
@@ -550,7 +556,7 @@ MoveStatBadges_CopyTiles:
 	xor a
 	ldh [rVBK], a
 	ld hl, wMoveStatBadgeTileIds
-	ld a, MOVE_STAT_BADGE_TILES
+	ld a, MOVE_STAT_BG_TILES
 	ld [wMoveStatWorkCount], a
 .tile
 	ld a, [hli]
@@ -691,6 +697,51 @@ MoveStatBadges_WriteTilemap:
 	jr nz, .row
 	ret
 
+MoveStatBadges_ContactCell:
+; hl = the tilemap address of the contact cell, after the type icon
+	ld a, [wMoveStatRow]
+	ldh [hMoveIconRow], a
+	ld a, [wMoveStatCol]
+	add MOVE_STAT_CONTACT_COL
+	ldh [hMoveIconCol], a
+	jmp MoveIcons_TilemapAddress
+
+MoveStatBadges_WriteContact:
+; The contact icon for move [wCurSpecies], in the palette of the icons
+; MoveIcons_PrepareBG has just placed; a blank cell for any other move.
+	ld a, [wCurSpecies]
+	ld b, a
+	call MoveIcons_IsContact
+	push af
+	call MoveStatBadges_ContactCell
+	ld bc, wAttrmap - wTilemap
+	add hl, bc
+	dec hl
+	ld a, [hli] ; the type icon's last cell
+	and PALETTE_MASK
+	ld d, a
+	pop af
+	jr c, .contact
+	ld d, PAL_BG_TEXT
+	ld a, " "
+	jr .write
+.contact
+	ld a, [wMoveStatBadgeTileIds + MOVE_STAT_BG_TILES - 1]
+.write
+	ld [hl], d
+	ld bc, wTilemap - wAttrmap
+	add hl, bc
+	ld [hl], a
+	ret
+
+MoveStatBadges_ClearContact:
+	call MoveStatBadges_ContactCell
+	ld [hl], " "
+	ld bc, wAttrmap - wTilemap
+	add hl, bc
+	ld [hl], PAL_BG_TEXT
+	ret
+
 MoveStatBadges_GetCoords:
 ; Use the same coordinates for drawing, visible detachment and cleanup.
 	ld a, [wMoveStatRowsLeft]
@@ -742,6 +793,13 @@ MoveStatBadges_DetachBG:
 	dec a
 	ld [wMoveStatRowsLeft], a
 	jr nz, .row
+	ld a, [wMoveStatRow]
+	ld d, a
+	ld a, [wMoveStatCol]
+	add MOVE_STAT_CONTACT_COL
+	ld e, a
+	ld b, 1
+	call MoveIcons_ClearVisibleCells ; the contact cell
 .done
 	pop af
 	ldh [rSVBK], a
@@ -824,6 +882,7 @@ MoveStatBadges_Hide::
 	dec a
 	ld [wMoveStatRowsLeft], a
 	jr nz, .clear_row
+	call MoveStatBadges_ClearContact
 	call MoveStatBadges_RestoreTiles
 	call MoveStatBadges_RestorePalette
 	xor a
@@ -1072,11 +1131,60 @@ BattleMoveIcons_Draw::
 	scf ; battle updates the visible icon cells immediately
 	call MoveIcons_ShowSprites
 	pop bc
+	ld c, PAL_BATTLE_OB_GRAY
+	lb de, BATTLE_MOVE_ICON_Y, BATTLE_CONTACT_ICON_X
 	; fallthrough
 
-BattleContactIcon_Draw:
-; b = move. Both the tile and the sprite are staged with the icons above,
-; while OAM updates are held, so they appear in the same frame.
+ContactIcon_DrawSprite:
+; b = move, c = OBJ palette, d = row, e = column. Shows the contact icon
+; sprite there if the move makes contact, else hides it. The tile and the
+; sprite are staged with the type icons, so they appear in the same frame.
+	push de
+	push bc
+	call MoveIcons_IsContact
+	pop bc
+	pop de
+	ld hl, wShadowOAMSprite00 + CONTACT_ICON_OAM * OBJ_SIZE
+	jr c, .contact
+	xor a
+	ld [hl], a ; y = 0: hidden
+	ret
+
+.contact
+	push bc
+	push de
+	ld a, BANK(vTiles3)
+	ldh [rVBK], a
+	ld hl, vTiles3 tile CONTACT_ICON_OBJ_TILE
+	ld de, ContactIconGFX
+	lb bc, BANK(ContactIconGFX), 1
+	call Get2bppViaHDMA
+	xor a
+	ldh [rVBK], a
+	pop de
+	pop bc
+	ld hl, wShadowOAMSprite00 + CONTACT_ICON_OAM * OBJ_SIZE
+	ld a, d
+	add 2
+	add a
+	add a
+	add a
+	ld [hli], a ; y = (row + 2) * TILE_WIDTH
+	ld a, e
+	inc a
+	add a
+	add a
+	add a
+	ld [hli], a ; x = (col + 1) * TILE_WIDTH
+	ld a, CONTACT_ICON_OBJ_TILE
+	ld [hli], a
+	ld a, c
+	or VRAM_BANK_1
+	ld [hl], a
+	ret
+
+MoveIcons_IsContact:
+; b = move. Carry if it makes contact.
 	ld a, b
 	push af
 	dec a
@@ -1088,30 +1196,6 @@ BattleContactIcon_Draw:
 	pop bc ; b = move
 	ld c, b
 	newfarcall ContactMoveCheck ; a = type byte (with the category), c = move
-	ld hl, wShadowOAMSprite00 + CONTACT_ICON_OAM * OBJ_SIZE
-	jr c, .contact
-	xor a
-	ld [hl], a ; y = 0: hidden
-	ret
-
-.contact
-	ld a, BANK(vTiles3)
-	ldh [rVBK], a
-	ld hl, vTiles3 tile CONTACT_ICON_OBJ_TILE
-	ld de, ContactIconGFX
-	lb bc, BANK(ContactIconGFX), 1
-	call Get2bppViaHDMA
-	xor a
-	ldh [rVBK], a
-	ld hl, wShadowOAMSprite00 + CONTACT_ICON_OAM * OBJ_SIZE
-	ld a, (BATTLE_MOVE_ICON_Y + 2) * TILE_WIDTH
-	ld [hli], a ; y
-	ld a, (BATTLE_CONTACT_ICON_X + 1) * TILE_WIDTH
-	ld [hli], a ; x
-	ld a, CONTACT_ICON_OBJ_TILE
-	ld [hli], a ; tile
-	ld a, PAL_BATTLE_OB_GRAY | VRAM_BANK_1
-	ld [hl], a ; attributes
 	ret
 
 BattleMoveIcons_Hide::
@@ -1138,8 +1222,12 @@ TMHMMoveIcons_Show::
 	ldh [rSVBK], a
 	ld c, TMHM_MOVE_ICON_OBJ_PAL
 	lb de, TMHM_MOVE_ICON_Y, TMHM_MOVE_ICON_X
+	push bc
 	and a ; the TM pocket commits the icons and page together
-	jr MoveIcons_ShowSprites
+	call MoveIcons_ShowSprites
+	pop bc
+	lb de, TMHM_MOVE_ICON_Y, TMHM_MOVE_ICON_X + MOVE_ICON_TILES
+	jmp ContactIcon_DrawSprite
 .unchanged
 	pop af
 	ldh [rSVBK], a
@@ -1273,8 +1361,8 @@ TMHMMoveIcons_Close::
 ; the next pocket page, without waiting for OAM or rewriting live tiles.
 	xor a
 	ldh [hBGMapMode], a
-	ld hl, wShadowOAMSprite00 + MOVE_STAT_FIRST_OAM * OBJ_SIZE
-	ld bc, (MOVE_STAT_BADGE_TILES + MOVE_ICON_TILES) * OBJ_SIZE
+	ld hl, wShadowOAMSprite00 + CONTACT_ICON_OAM * OBJ_SIZE
+	ld bc, (1 + MOVE_STAT_BADGE_TILES + MOVE_ICON_TILES) * OBJ_SIZE
 	call ByteFill
 	ldh a, [rSVBK]
 	push af
@@ -1596,9 +1684,6 @@ INCBIN "gfx/battle/categories.2bpp"
 MoveTypeIconGFX:
 INCBIN "gfx/battle/types.1bpp"
 
-ContactIconGFX:
-INCBIN "gfx/battle/contact_icon.2bpp"
-
 MoveStatBadgePals:
 	RGB 31, 31, 31 ; white lettering
 	RGB 20, 04, 10 ; POW: wine
@@ -1608,3 +1693,5 @@ MoveStatBadgePals:
 align 4
 MoveStatBadgeGFX:
 INCBIN "gfx/battle/move_stat_badges.2bpp"
+ContactIconGFX: ; right after the badges: the BG pages load it with them
+INCBIN "gfx/battle/contact_icon.2bpp"
