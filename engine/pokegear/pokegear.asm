@@ -582,19 +582,19 @@ GetMapName_hlcoord:
 
 Pokegear_UpdateClock:
 	; makes the grey colored box
-	hlcoord 1, 5
-	lb bc, 6, 18
+	hlcoord 1, 6
+	lb bc, 5, 18
 	call ClearBox
 
 	ldh a, [hHours]
 	ld b, a
 	ldh a, [hMinutes]
 	ld c, a
-	decoord 9, 1
+	decoord 5, 3 ; the time bubble is centered above the box
     ld a, [wOptions]
     bit CLOCK_SECONDS, a
     jr z, .show_time
-	decoord 11, 1
+	decoord 6, 3
 .show_time:
 	push de
 	farcall PrintHoursMins
@@ -619,7 +619,6 @@ Pokegear_UpdateClock:
 	jr nc, .place_ampm
 	ld a, "a"
 .place_ampm:
-	inc hl
 	ld [hli], a
 	ld [hl], "m"
 
@@ -630,16 +629,16 @@ Pokegear_UpdateClock:
 
 	; draw border
 	; ; Fix center Box since i cant find the func that originally drew this one
- 	hlcoord 0, 4
+ 	hlcoord 0, 5
 	ld [hl], $06 ; left upper corner
-	hlcoord 19, 4
+	hlcoord 19, 5
  	ld [hl], $17 ; right upper corner
  	hlcoord 0, 11
 	ld [hl], $26 ; left lower corner
 	hlcoord 19, 11
 	ld [hl], $27 ; right lower corner
 	; draw horizontal bars
-	hlcoord 1, 4
+	hlcoord 1, 5
 	ld a, $07
 	ld bc, 18
 	call ByteFill
@@ -648,13 +647,13 @@ Pokegear_UpdateClock:
 	ld bc, 18
 	call ByteFill
  	
-	hlcoord 0, 5
-	lb bc, 6, 1
+	hlcoord 0, 6
+	lb bc, 5, 1
 	ld a, $16
 	call FillBoxWithByte
  	
-	hlcoord 19, 5
-	lb bc, 6, 1
+	hlcoord 19, 6
+	lb bc, 5, 1
 	ld a, $16
 	call FillBoxWithByte
 
@@ -709,22 +708,7 @@ Pokegear_UpdateClock:
 .got_tod		
 	hlcoord 12, 6
 	call PlaceString
-
-	hlcoord 9, 0 ; hlcoord 11, 0
- 	ld [hl], $30 ; round edge
-	inc hl
-	ld a, $7f
-	ld [hli], a
-	ld [hli], a
-	ld [hl], a
-	hlcoord 9, 2 ; hlcoord 11, 2
- 	ld [hl], $32
- 	inc hl
-	ld a, $7f
-	ld [hli], a
- 	ld [hli], a
- 	ld [hl], a
- 	ret
+	ret
 
 .Morn
 	ld de, .MornStr
@@ -1066,7 +1050,7 @@ PokegearMap_UpdateLandmarkName:
 
 PokegearRadio_Init:
 	call InitPokegearTilemap
-	depixel 4, 10, 4, 4
+	depixel 6, 6, 4, 4 ; the tuning scale of the radio display
 	ld a, SPRITE_ANIM_OBJ_RADIO_TUNING_KNOB
 	call InitSpriteAnimStruct
 	ld hl, SPRITEANIMSTRUCT_TILE_ID
