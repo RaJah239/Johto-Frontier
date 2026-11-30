@@ -140,6 +140,11 @@ DEF MSIM_K_P_DONE    EQU 5
 DEF MSIM_K_E_HELM    EQU 6 ; the item it takes is a Rocky Helmet
 DEF MSIM_K_P_HELM    EQU 7
 
+; wMSimChoice: a Choice Band / Specs boosts a side's strongest move (so Knock Off
+; taking it costs the 1.5x)
+DEF MSIM_CH_E EQU 0
+DEF MSIM_CH_P EQU 1
+
 ; wMSimT1Kind (AI_SimMoveChoice's forced first-turn move)
 DEF MSIM_T1_DAMAGE  EQU 1
 DEF MSIM_T1_STATUS  EQU 2
@@ -1542,6 +1547,8 @@ MSim_ResetPunish:
 	ld hl, wMSimKnock
 	res MSIM_K_E_PENDING, [hl]
 	res MSIM_K_E_HELM, [hl]
+	ld hl, wMSimChoice
+	res MSIM_CH_E, [hl]
 	ld hl, wMSimContact
 	jr .clear
 .player
@@ -1552,6 +1559,8 @@ MSim_ResetPunish:
 	ld hl, wMSimKnock
 	res MSIM_K_P_PENDING, [hl]
 	res MSIM_K_P_HELM, [hl]
+	ld hl, wMSimChoice
+	res MSIM_CH_P, [hl]
 	ld hl, wMSimContact + 4
 .clear
 	xor a
@@ -1636,7 +1645,10 @@ MSim_StoreKindContact:
 	srl a
 	srl a
 	ld e, a
+	push de
 	call MSim_StoreKnockInfo
+	pop de
+	call MSim_StoreChoiceInfo
 .done
 	pop hl
 	pop de
@@ -1717,6 +1729,53 @@ MSim_StoreKnockInfo:
 	bit 0, d
 	ret z
 	set MSIM_K_P_HELM, [hl]
+	ret
+
+MSim_StoreChoiceInfo:
+; e = 0: the enemy's move struct, 1: the player's. Set that side's MSIM_CH_*
+; if it holds a Choice Band and its (strongest) move is physical, or Choice
+; Specs and special. Clobbers a, bc, de, hl.
+	ld a, e
+	and a
+	jr nz, .player
+	ld a, [wEnemyMonItem]
+	ld d, a
+	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+	jr .check
+.player
+	ld a, [wBattleMonItem]
+	ld d, a
+	ld a, [wPlayerMoveStruct + MOVE_TYPE]
+.check
+	and STATUS ; (the category bits)
+	ld c, a
+	ld a, d
+	ld [wNamedObjectIndex], a
+	ld b, a
+	push de
+	push bc
+	callfar GetItemHeldEffect
+	ld a, b
+	pop bc
+	pop de
+	cp HELD_CHOICE_BAND
+	ld b, PHYSICAL
+	jr z, .boosts
+	cp HELD_CHOICE_SPECS
+	ret nz
+	ld b, SPECIAL
+.boosts
+	ld a, b
+	cp c
+	ret nz
+	ld hl, wMSimChoice
+	ld a, e
+	and a
+	jr nz, .set_player
+	set MSIM_CH_E, [hl]
+	ret
+.set_player
+	set MSIM_CH_P, [hl]
 	ret
 
 MSim_TwoThirdsWord:
@@ -1863,7 +1922,29 @@ MSim_\1KnockOff:
 	res MSIM_\3_LEFTOVERS_F, [hl]
 	ld hl, wMSimFlags6
 	res MSIM_\3_SASH_F, [hl]
+	; Unburden raises the target's Speed, and without a Choice Scarf it's slower
+	push bc
+	IF !STRCMP("\1", "Enemy")
+	ld a, 1 ; (the player's mon lost it)
+	ELSE
+	xor a
+	ENDC
+	call MSim_LostItem
+	call MSim_RecheckSpeed
+	pop bc
 	ret
+
+MSim_\1ChoiceTurn:
+; Its strongest move is this turn's hit: if a Choice Band / Specs boosted it
+; and the other side's Knock Off has taken that item, the boost is gone.
+	ld a, [wMSimChoice]
+	bit MSIM_CH_\2, a
+	ret z
+	ld a, [wMSimKnock]
+	bit MSIM_K_\3_DONE, a
+	ret z
+	ld hl, wMSim\1Hit
+	jmp MSim_TwoThirdsWord
 ENDM
 
 	msim_knock_off Enemy, E, P
@@ -2460,6 +2541,7 @@ MSim_ChooseActions:
 	ld de, wMSimEnemyHit
 	call MSim_CopyWord
 	call MSim_EnemyKnockTurn
+	call MSim_EnemyChoiceTurn
 	ld hl, wMSimFlags
 	bit MSIM_E_BEST_PRIO_F, [hl]
 	jr nz, .enemy_best_prio
@@ -2510,6 +2592,7 @@ MSim_ChooseActions:
 	ld de, wMSimPlayerHit
 	call MSim_CopyWord
 	call MSim_PlayerKnockTurn
+	call MSim_PlayerChoiceTurn
 	ld hl, wMSimFlags
 	bit MSIM_P_BEST_PRIO_F, [hl]
 	jr nz, .player_best_prio
@@ -3248,7 +3331,12 @@ MSim_RecheckSpeed:
 ; the stats with them, DoesAIOutSpeedPlayer, then the stats put back.
 	ld a, [wMSimSpeedSteps]
 	and a
+	jr nz, .go
+	; (or an item Knock Off took: no Choice Scarf then)
+	ld a, [wMSimKnock]
+	and 1 << MSIM_K_E_DONE | 1 << MSIM_K_P_DONE
 	ret z
+.go
 	ld de, wMSimSavedSBStats
 	ld hl, wEnemyMonAttack
 	ld c, NUM_BATTLE_STATS * 2
@@ -3269,12 +3357,33 @@ MSim_RecheckSpeed:
 	and $0f
 	ld hl, wPlayerSpdLevel
 	call .add_steps
+	; an item Knock Off took is gone while the stats are worked out
+	ld a, [wEnemyMonItem]
+	push af
+	ld a, [wBattleMonItem]
+	push af
+	ld a, [wMSimKnock]
+	bit MSIM_K_P_DONE, a
+	jr z, .enemy_item_kept
+	xor a
+	ld [wEnemyMonItem], a
+.enemy_item_kept
+	ld a, [wMSimKnock]
+	bit MSIM_K_E_DONE, a
+	jr z, .player_item_kept
+	xor a
+	ld [wBattleMonItem], a
+.player_item_kept
 	ld a, 1
 	ldh [hBattleTurn], a
 	callfar CalcEnemyStats
 	xor a
 	ldh [hBattleTurn], a
 	callfar CalcPlayerStats
+	pop af
+	ld [wBattleMonItem], a
+	pop af
+	ld [wEnemyMonItem], a
 	farcall DoesAIOutSpeedPlayer
 	ld hl, wMSimFlags
 	res MSIM_E_FASTER_F, [hl]

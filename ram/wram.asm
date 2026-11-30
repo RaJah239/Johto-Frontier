@@ -3482,6 +3482,7 @@ wMSimPunish:: db    ; punishers (0-2) a contact hit runs into when each side att
 wMSimContact:: ds 8   ; the contact hits of each kind of hit (MSIM_C_*)
 wMSimHitContact:: ds 3 ; of this turn's hit (MSIM_HC_*)
 wMSimKnock:: db        ; Knock Off as a side's strongest move (MSIM_K_*)
+wMSimChoice:: db       ; a Choice Band / Specs boosts a side's strongest move (MSIM_CH_*)
 
 SECTION "AI Matchup Items", WRAM0
 
