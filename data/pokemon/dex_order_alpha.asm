@@ -110,7 +110,7 @@ AlphabeticalPokedexOrder:
 	db KIRLIA
 	db KLEAVOR
 	db KOFFING
-	db LAMPENT
+	db VENUSAUR
 	db LANTURN
 	db LAPRAS
 	db LARVESTA

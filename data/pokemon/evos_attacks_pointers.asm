@@ -154,7 +154,7 @@ EvosAttacksPointers::
 	dw GrimerEvosAttacks
 	dw MukEvosAttacks
 	dw IvysaurEvosAttacks
-	dw LampentEvosAttacks
+	dw VenusaurEvosAttacks
 	dw ChandelureEvosAttacks
 	dw MiltankEvosAttacks
 	dw TaurosEvosAttacks

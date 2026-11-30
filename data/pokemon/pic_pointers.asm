@@ -307,8 +307,8 @@ PokemonPicPointers::
  	dba MukBackpic
  	dba IvysaurFrontpic
  	dba IvysaurBackpic
- 	dba LampentFrontpic
- 	dba LampentBackpic
+ 	dba VenusaurFrontpic
+ 	dba VenusaurBackpic
  	dba ChandelureFrontpic
  	dba ChandelureBackpic
  	dba MiltankFrontpic

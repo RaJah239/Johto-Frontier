@@ -2,7 +2,7 @@ JohtoFrames: ; used only for BANK(JohtoFrames)
 
 ; 102 mons with eggs last
 IvysaurFrames:    INCLUDE "gfx/pokemon/ivysaur/frames.asm"
-LampentFrames:    INCLUDE "gfx/pokemon/lampent/frames.asm"
+VenusaurFrames:    INCLUDE "gfx/pokemon/venusaur/frames.asm"
 ChandelureFrames: INCLUDE "gfx/pokemon/chandelure/frames.asm"
 MiltankFrames:    INCLUDE "gfx/pokemon/miltank/frames.asm"
 TaurosFrames:     INCLUDE "gfx/pokemon/tauros/frames.asm"

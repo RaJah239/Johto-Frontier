@@ -152,7 +152,7 @@ PokemonNames::
 	db "Grimer@@@@"
 	db "Muk@@@@@@@"
 	db "Ivysaur@@@"
-	db "Lampent@@@"
+	db "Venusaur@@"
 	db "Chandelure"
 	db "Miltank@@@"
 	db "Tauros@@@@"

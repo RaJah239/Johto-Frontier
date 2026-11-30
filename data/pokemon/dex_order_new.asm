@@ -154,7 +154,7 @@ NewPokedexOrder:
 	db GRIMER
 	db MUK
 	db IVYSAUR
-	db LAMPENT
+	db VENUSAUR
 	db CHANDELURE
 	db MILTANK
 	db TAUROS

@@ -159,7 +159,7 @@ MonMenuIconPals:
 	icon_pals PURPLE, GREEN  ; GRIMER
 	icon_pals PURPLE, GREEN  ; MUK
 	icon_pals GREEN, TEAL ; IVYSAUR
-	icon_pals PURPLE, PINK   ; LAMPENT
+	icon_pals GREEN, TEAL ; VENUSAUR
 	icon_pals BLUE,   RED    ; CHANDELURE
 	icon_pals PINK,   BLUE   ; MILTANK
 	icon_pals BROWN,  TEAL   ; TAUROS

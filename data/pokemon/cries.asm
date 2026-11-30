@@ -158,7 +158,7 @@ PokemonCries::
 	mon_cry CRY_GRIMER,         0,   256 ; GRIMER
 	mon_cry CRY_MUK,          239,   383 ; MUK
 	mon_cry CRY_BULBASAUR,    -40,  256 ; IVYSAUR Ax6
-	mon_cry CRY_CLEFAIRY,   -$02e,  $1dd ; LAMPENT Ax6
+	mon_cry CRY_BULBASAUR,   -160,  400 ; VENUSAUR Ax6
 	mon_cry CRY_ENTEI,       $078,  $4c0 ; CHANDELURE Ax6
 	mon_cry CRY_GLIGAR,      -461,   416 ; MILTANK
 	mon_cry CRY_SQUIRTLE,      17,   192 ; TAUROS

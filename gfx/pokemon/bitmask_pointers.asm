@@ -152,7 +152,7 @@ BitmasksPointers:
 	dw GrimerBitmasks
 	dw MukBitmasks
 	dw IvysaurBitmasks
-	dw LampentBitmasks
+	dw VenusaurBitmasks
 	dw ChandelureBitmasks
 	dw MiltankBitmasks
 	dw TaurosBitmasks

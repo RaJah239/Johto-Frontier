@@ -152,7 +152,7 @@ FramesPointers:
 	dw GrimerFrames
 	dw MukFrames
 	dw IvysaurFrames
-	dw LampentFrames
+	dw VenusaurFrames
 	dw ChandelureFrames
 	dw MiltankFrames
 	dw TaurosFrames

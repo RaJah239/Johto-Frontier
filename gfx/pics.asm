@@ -342,7 +342,7 @@ FlaaffyBackpic:      INCBIN "gfx/pokemon/flaaffy/back.2bpp.lz"
 WurmpleFrontpic:     INCBIN "gfx/pokemon/wurmple/front.animated.2bpp.lz"
 TogeticBackpic:      INCBIN "gfx/pokemon/togetic/back.2bpp.lz"
 BugsyPic:            INCBIN "gfx/trainers/bugsy.2bpp.lz"
-LampentBackpic:      INCBIN "gfx/pokemon/lampent/back.2bpp.lz"
+VenusaurBackpic:      INCBIN "gfx/pokemon/venusaur/back.2bpp.lz"
 SnoruntBackpic:      INCBIN "gfx/pokemon/snorunt/back.2bpp.lz"
 ScytherBackpic:      INCBIN "gfx/pokemon/scyther/back.2bpp.lz"
 WyrdeerBackpic:      INCBIN "gfx/pokemon/wyrdeer/back.2bpp.lz"
@@ -360,7 +360,6 @@ SmeargleBackpic:     INCBIN "gfx/pokemon/smeargle/back.2bpp.lz"
 CharizardBackpic:    INCBIN "gfx/pokemon/charizard/back.2bpp.lz"
 MachampBackpic:      INCBIN "gfx/pokemon/machamp/back.2bpp.lz"
 PrimeapeBackpic:     INCBIN "gfx/pokemon/primeape/back.2bpp.lz"
-SilcoonBackpic:      INCBIN "gfx/pokemon/silcoon/back.2bpp.lz"
 WartortleBackpic:    INCBIN "gfx/pokemon/wartortle/back.2bpp.lz"
 KadabraBackpic:       INCBIN "gfx/pokemon/kadabra/back.2bpp.lz"
 RegisteelFrontpic:   INCBIN "gfx/pokemon/registeel/front.animated.2bpp.lz"
@@ -647,6 +646,7 @@ StarmieBackpic:      INCBIN "gfx/pokemon/starmie/back.2bpp.lz"
 SECTION "Pics 21", ROMX
 DipplinFrontpic:      INCBIN "gfx/pokemon/dipplin/front.animated.2bpp.lz"
 RotomBackpic:        INCBIN "gfx/pokemon/rotom/back.2bpp.lz"
+SilcoonBackpic:      INCBIN "gfx/pokemon/silcoon/back.2bpp.lz"
 
 
 SECTION "Pics 22", ROMX
@@ -669,7 +669,7 @@ YanmegaFrontpic:     INCBIN "gfx/pokemon/yanmega/front.animated.2bpp.lz"
 
 SECTION "Pics 25", ROMX
 SolrockFrontpic:     INCBIN "gfx/pokemon/solrock/front.animated.2bpp.lz"
-LampentFrontpic:     INCBIN "gfx/pokemon/lampent/front.animated.2bpp.lz"
+VenusaurFrontpic:     INCBIN "gfx/pokemon/venusaur/front.animated.2bpp.lz"
 FlaaffyFrontpic:     INCBIN "gfx/pokemon/flaaffy/front.animated.2bpp.lz"
 RegigigasFrontpic:   INCBIN "gfx/pokemon/regigigas/front.animated.2bpp.lz"
 RaichuFrontpic:      INCBIN "gfx/pokemon/raichu/front.animated.2bpp.lz"

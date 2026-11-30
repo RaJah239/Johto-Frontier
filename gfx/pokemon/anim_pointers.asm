@@ -152,7 +152,7 @@ AnimationPointers:
 	dw GrimerAnimation
 	dw MukAnimation
 	dw IvysaurAnimation
-	dw LampentAnimation
+	dw VenusaurAnimation
 	dw ChandelureAnimation
 	dw MiltankAnimation
 	dw TaurosAnimation

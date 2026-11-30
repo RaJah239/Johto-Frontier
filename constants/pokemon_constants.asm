@@ -182,7 +182,7 @@
 	; second 101 pokemon
 DEF JOHTO_POKEMON EQU const_value
 	const IVYSAUR    ; 98
-	const LAMPENT    ; 99
+	const VENUSAUR    ; 99
 	const CHANDELURE ; 9a
 	const MILTANK    ; 9b
 	const TAUROS     ; 9c

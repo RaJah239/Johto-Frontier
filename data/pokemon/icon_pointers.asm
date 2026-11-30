@@ -154,7 +154,7 @@ IconPointers:
 	dw GrimerIcon
 	dw MukIcon
 	dw IvysaurIcon
-	dw LampentIcon
+	dw VenusaurIcon
 	dw ChandelureIcon
 	dw MiltankIcon
 	dw TaurosIcon

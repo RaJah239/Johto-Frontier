@@ -152,7 +152,7 @@ AnimationIdlePointers:
 	dw GrimerAnimationIdle
 	dw MukAnimationIdle
 	dw IvysaurAnimationIdle
-	dw LampentAnimationIdle
+	dw VenusaurAnimationIdle
 	dw ChandelureAnimationIdle
 	dw MiltankAnimationIdle
 	dw TaurosAnimationIdle

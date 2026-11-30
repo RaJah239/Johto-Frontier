@@ -153,7 +153,7 @@ PokedexDataPointerTable:
  	dba GrimerPokedexEntry
  	dba MukPokedexEntry
  	dba IvysaurPokedexEntry
- 	dba LampentPokedexEntry
+ 	dba VenusaurPokedexEntry
  	dba ChandelurePokedexEntry
  	dba MiltankPokedexEntry
  	dba TaurosPokedexEntry

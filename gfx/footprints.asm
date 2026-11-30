@@ -158,7 +158,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; GRIMER
  INCBIN "gfx/footprints/blank.1bpp" ; MUK
  INCBIN "gfx/footprints/ivysaur.1bpp" ; IVYSAUR
- INCBIN "gfx/footprints/blank.1bpp" ; LAMPENT  
+ INCBIN "gfx/footprints/venusaur.1bpp" ; VENUSAUR
  INCBIN "gfx/footprints/blank.1bpp" ; CHANDELURE
  INCBIN "gfx/footprints/miltank.1bpp"  
  INCBIN "gfx/footprints/tauros.1bpp" 

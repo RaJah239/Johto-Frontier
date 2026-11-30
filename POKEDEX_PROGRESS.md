@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (36/57)
+## Completed swaps (37/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -47,11 +47,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - TROPIUS -> DRAGAPULT 4156e138f : Removed Tropius+Stick crit code
 - TANGELA -> BAXCALIBUR 8bbc44dbd : Tangela Call is now Roselia Call
 - TANGROWTH -> VOLCANION d58f829f5
-- LITWICK -> IVYSAUR 
+- LITWICK -> IVYSAUR 56db729e6
+- LAMPENT -> VENUSAUR  : rebalanced pics
 
 ## Remaining swaps
 
-- LAMPENT -> VENUSAUR
 - VOLTORB -> SABLEYE
 - ELECTRODE -> SHELLDER
 - ELEKID -> CLOYSTER
