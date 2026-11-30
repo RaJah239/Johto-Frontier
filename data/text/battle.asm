@@ -265,6 +265,12 @@ AftermathBattleText:
 	cont "Aftermath!"
 	prompt
 
+RoughSkinBattleText:
+	text "<USER>"
+	line "was hurt by the"
+	cont "Rough Skin!"
+	prompt
+
 RockyHelmetRecoilText:
 	text "<USER>"
 	line "was hurt by the"

@@ -1,8 +1,9 @@
-; ====================================
-; === Contact recoil: Rocky Helmet ===
-; ====================================
+; ==========================================================
+; === Contact recoil: Rocky Helmet and Ability: Rough Skin ===
+; ==========================================================
 ; A move that makes contact and hurts the target's HP (not its Substitute)
-; costs its user 1/8 of its max HP when the target holds a Rocky Helmet.
+; costs its user 1/8 of its max HP when the target has Rough Skin (its popup
+; shows first) and another 1/8 when it holds a Rocky Helmet.
 ; It's applied from BattleCommand_CheckFaint, right after the hit (text,
 ; then the HP bar), before Life Orb's recoil. A Magic Guard user takes no
 ; damage. If the recoil knocks the user out, the rest of its move is cut off.
@@ -32,22 +33,45 @@ ApplyContactRecoil::
 	call IsInAbilityList
 	jr c, .none
 
+	; Rough Skin (its popup slides over the target; skipped when Neutralizing
+	; Gas suppresses it)
+	call GetOpposingMon
+	ld hl, RoughSkinPokemon
+	call IsInByteArray
+	jr nc, .helmet
+	ldh a, [hBattleTurn]
+	xor 1
+	ld c, a
+	ld b, BANK(@)
+	ld de, RoughSkinText
+	farcall ShowAbilityPopup
+	jr c, .helmet
+	ld hl, RoughSkinBattleText
+	call .damage
+	jr z, .fainted
+
+.helmet
 	farcall GetOpponentItem
 	ld a, b
 	cp HELD_ROCKY_HELMET
 	jr nz, .none
 	ld hl, RockyHelmetRecoilText
-	call StdBattleTextbox
-	farcall GetEighthMaxHP
-	farcall SubtractHPFromUser
-	farcall HasUserFainted
-	ret nz ; (carry clear)
+	call .damage
+	jr nz, .none
+.fainted
 	scf
 	ret
 
 .none
 	and a
 	ret
+
+.damage
+; Print the text at hl, then the user loses 1/8 of its max HP. z if it fainted.
+	call StdBattleTextbox
+	farcall GetEighthMaxHP
+	farcall SubtractHPFromUser
+	farjp HasUserFainted
 
 IsContactMove:
 ; Carry if the move being used makes contact.
@@ -74,6 +98,10 @@ IsContactMove:
 .no
 	and a
 	ret
+
+RoughSkinText: db "Rough Skin@"
+
+INCLUDE "data/abilities/rough_skin_mons.asm"
 
 ; Physical moves that don't touch the target.
 NonContactMoves:
