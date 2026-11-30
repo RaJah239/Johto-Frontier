@@ -126,7 +126,7 @@ PokemonNames::
 	db "Drapion@@@"
 	db "Larvesta@@"
 	db "Volcarona@"
-	db "Iron Moth@"
+	db "Goodra@@@@"
 	db "Tropius@@@"
 	db "Mankey@@@@"
 	db "Primeape@@"

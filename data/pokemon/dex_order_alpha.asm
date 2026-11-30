@@ -100,7 +100,7 @@ AlphabeticalPokedexOrder:
 	db HOUNDOOM
 	db HOUNDOUR
 	db HYPNO
-	db IRON_MOTH
+	db GOODRA
 	db JIRACHI
 	db JOLTEON
 	db JOLTIK

@@ -153,7 +153,7 @@
 	const DRAPION    ; 7c
 	const LARVESTA   ; 7d
 	const VOLCARONA  ; 7e
-	const IRON_MOTH  ; 7f
+	const GOODRA  ; 7f
 	const TROPIUS    ; 80
 	const MANKEY     ; 81
 	const PRIMEAPE   ; 82

@@ -128,7 +128,7 @@ IconPointers:
 	dw DrapionIcon
 	dw LarvestaIcon
 	dw VolcaronaIcon
-	dw VolcaronaIcon ; IronMothIcon
+	dw GoodraIcon
 	dw TropiusIcon
 	dw MankeyIcon
 	dw PrimeapeIcon

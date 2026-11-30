@@ -128,7 +128,7 @@ NewPokedexOrder:
 	db DRAPION
 	db LARVESTA
 	db VOLCARONA
-	db IRON_MOTH
+	db GOODRA
 	db TROPIUS
 	db MANKEY
 	db PRIMEAPE

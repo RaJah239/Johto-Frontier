@@ -255,8 +255,8 @@ PokemonPicPointers::
  	dba LarvestaBackpic
  	dba VolcaronaFrontpic
  	dba VolcaronaBackpic
- 	dba IronMothFrontpic
- 	dba IronMothBackpic
+ 	dba GoodraFrontpic
+ 	dba GoodraBackpic
  	dba TropiusFrontpic
  	dba TropiusBackpic
  	dba MankeyFrontpic

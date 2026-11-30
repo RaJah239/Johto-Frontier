@@ -128,7 +128,7 @@ EvosAttacksPointers::
 	dw DrapionEvosAttacks
 	dw LarvestaEvosAttacks
 	dw VolcaronaEvosAttacks
-	dw IronMothEvosAttacks
+	dw GoodraEvosAttacks
 	dw TropiusEvosAttacks
 	dw MankeyEvosAttacks
 	dw PrimeapeEvosAttacks
