@@ -83,7 +83,7 @@ PokemonCries::
 	mon_cry CRY_DROWZEE,      140,  300 ; ALAKAZAM
 	mon_cry CRY_MARILL,       283,   288 ; MARILL
 	mon_cry CRY_MARILL,       182,   384 ; AZUMARILL
-	mon_cry CRY_CHARMANDER,     0,   256 ; RHYHORN
+	mon_cry CRY_VULPIX,         0,  256 ; VULPIX
 	mon_cry CRY_RHYDON,         0,   256 ; RHYDON
 	mon_cry CRY_TEDDIURSA,  -$018,  $0b3 ; DRILBUR Ax6
 	mon_cry CRY_NIDOQUEEN,  -$108,  $14d ; EXCADRILL Ax6

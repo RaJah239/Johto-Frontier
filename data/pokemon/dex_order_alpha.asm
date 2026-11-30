@@ -174,7 +174,7 @@ AlphabeticalPokedexOrder:
 	db REGISTEEL
 	db REMORAID
 	db RHYDON
-	db RHYHORN
+	db VULPIX
 	db RIOLU
 	db ROTOM
 	db MACHOKE

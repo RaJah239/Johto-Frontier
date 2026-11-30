@@ -84,7 +84,7 @@ MonMenuIconPals:
 	icon_pals PINK, BLUE ; ALAKAZAM
 	icon_pals BLUE,   GREEN  ; MARILL
 	icon_pals BLUE,   BROWN  ; AZUMARILL
-	icon_pals GRAY,   BROWN  ; RHYHORN
+	icon_pals RED,  BROWN ; VULPIX
 	icon_pals GRAY,   BROWN  ; RHYDON
 	icon_pals BLUE,   PINK   ; DRILBUR
 	icon_pals GRAY,   RED    ; EXCADRILL

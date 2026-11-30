@@ -77,7 +77,7 @@ AnimationIdlePointers:
 	dw AlakazamAnimationIdle
 	dw MarillAnimationIdle
 	dw AzumarillAnimationIdle
-	dw RhyhornAnimationIdle
+	dw VulpixAnimationIdle
 	dw RhydonAnimationIdle
 	dw DrilburAnimationIdle
 	dw ExcadrillAnimationIdle

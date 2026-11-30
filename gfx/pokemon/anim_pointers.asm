@@ -77,7 +77,7 @@ AnimationPointers:
 	dw AlakazamAnimation
 	dw MarillAnimation
 	dw AzumarillAnimation
-	dw RhyhornAnimation
+	dw VulpixAnimation
 	dw RhydonAnimation
 	dw DrilburAnimation
 	dw ExcadrillAnimation

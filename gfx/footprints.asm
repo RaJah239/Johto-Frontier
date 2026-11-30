@@ -83,7 +83,7 @@ Footprints:
  INCBIN "gfx/footprints/alakazam.1bpp" ; ALAKAZAM
  INCBIN "gfx/footprints/marill.1bpp"
  INCBIN "gfx/footprints/azumarill.1bpp" 
- INCBIN "gfx/footprints/rhyhorn.1bpp"
+ INCBIN "gfx/footprints/vulpix.1bpp" ; VULPIX
  INCBIN "gfx/footprints/rhydon.1bpp"
  INCBIN "gfx/footprints/drilbur.1bpp"
  INCBIN "gfx/footprints/excadrill.1bpp"

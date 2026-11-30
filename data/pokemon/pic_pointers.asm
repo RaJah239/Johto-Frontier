@@ -157,8 +157,8 @@ PokemonPicPointers::
  	dba MarillBackpic
  	dba AzumarillFrontpic
  	dba AzumarillBackpic
- 	dba RhyhornFrontpic
- 	dba RhyhornBackpic
+ 	dba VulpixFrontpic
+ 	dba VulpixBackpic
  	dba RhydonFrontpic
  	dba RhydonBackpic
  	dba DrilburFrontpic

@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (21/57)
+## Completed swaps (22/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -32,11 +32,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - TEDDIURSA -> ROSELIA bf2cbbc60 : Odd egg Teddiursa -> Ursaring
 - MAREEP -> ROSERADE dc0b93e1c : Mareep Call is now Flaaffy Call (pager, item text, NPC text)
 - WIMPOD -> KADABRA 35161d287 : Bug contest Wimpod slot -> Yanma; rebalanced Pics 5
-- GOLISOPOD -> ALAKAZAM  : Bug contest Golisopod slot -> Yanmega; BT entry removed
+- GOLISOPOD -> ALAKAZAM c2d4b1f67 : Bug contest Golisopod slot -> Yanmega; BT entry removed
+- RHYHORN -> VULPIX 
 
 ## Remaining swaps
 
-- RHYHORN -> VULPIX
 - GASTLY -> NINETALES
 - NATU -> NINETALES_A
 - KATU -> IVYSAUR

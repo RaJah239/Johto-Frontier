@@ -78,7 +78,7 @@ PokedexDataPointerTable:
  	dba AlakazamPokedexEntry
  	dba MarillPokedexEntry
  	dba AzumarillPokedexEntry
- 	dba RhyhornPokedexEntry
+ 	dba VulpixPokedexEntry
  	dba RhydonPokedexEntry
  	dba DrilburPokedexEntry
  	dba ExcadrillPokedexEntry

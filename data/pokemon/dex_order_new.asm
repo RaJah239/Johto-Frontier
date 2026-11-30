@@ -79,7 +79,7 @@ NewPokedexOrder:
 	db ALAKAZAM
 	db MARILL
 	db AZUMARILL
-	db RHYHORN
+	db VULPIX
 	db RHYDON
 	db DRILBUR
 	db EXCADRILL

@@ -79,7 +79,7 @@ EvosAttacksPointers::
 	dw AlakazamEvosAttacks
 	dw MarillEvosAttacks
 	dw AzumarillEvosAttacks
-	dw RhyhornEvosAttacks
+	dw VulpixEvosAttacks
 	dw RhydonEvosAttacks
 	dw DrilburEvosAttacks
 	dw ExcadrillEvosAttacks

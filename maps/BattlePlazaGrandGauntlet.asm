@@ -388,7 +388,6 @@ PartyKeeperSpeciesList:
 	db PHANPY
 	db BELLSPROUT
 	db MARILL
-	db RHYHORN
 	db DRILBUR
 	db ONIX
 	db MAGIKARP

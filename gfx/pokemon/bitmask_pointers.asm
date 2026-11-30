@@ -77,7 +77,7 @@ BitmasksPointers:
 	dw AlakazamBitmasks
 	dw MarillBitmasks
 	dw AzumarillBitmasks
-	dw RhyhornBitmasks
+	dw VulpixBitmasks
 	dw RhydonBitmasks
 	dw DrilburBitmasks
 	dw ExcadrillBitmasks

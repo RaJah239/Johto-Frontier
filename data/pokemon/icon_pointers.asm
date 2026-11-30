@@ -79,7 +79,7 @@ IconPointers:
 	dw AlakazamIcon
 	dw MarillIcon
 	dw AzumarillIcon
-	dw RhyhornIcon
+	dw VulpixIcon
 	dw RhydonIcon
 	dw DrilburIcon
 	dw ExcadrillIcon

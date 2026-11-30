@@ -104,7 +104,7 @@
 	const ALAKAZAM  ; 4b
 	const MARILL     ; 4c
 	const AZUMARILL  ; 4d
-	const RHYHORN    ; 4e
+	const VULPIX    ; 4e
 	const RHYDON     ; 4f
 	const DRILBUR    ; 50
 	const EXCADRILL  ; 51

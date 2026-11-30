@@ -77,7 +77,7 @@ FramesPointers:
 	dw AlakazamFrames
 	dw MarillFrames
 	dw AzumarillFrames
-	dw RhyhornFrames
+	dw VulpixFrames
 	dw RhydonFrames
 	dw DrilburFrames
 	dw ExcadrillFrames

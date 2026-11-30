@@ -77,7 +77,7 @@ PokemonNames::
 	db "Alakazam@@"
 	db "Marill@@@@"
 	db "Azumarill@"
-	db "Rhyhorn@@@"
+	db "Vulpix@@@@"
 	db "Rhydon@@@@"
 	db "Drilbur@@@"
 	db "Excadrill@"
