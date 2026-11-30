@@ -1801,10 +1801,27 @@ PokegearMenu_DrawBox:
 	hlcoord 7, 8
 .got_cursor
 	ld [hl], "▶"
-	ret
+	; the description of the selected option
+	hlcoord 1, 13
+	lb bc, 4, 18
+	call ClearBox
+	ld de, .PPSText
+	ld a, [wPokegearPagerSubmenuCursor]
+	and a
+	jr z, .got_text
+	ld de, .PhoneText
+.got_text
+	hlcoord 1, 14
+	jmp PlaceString
 
 .PPSString: db "PPS@"
 .PhoneString: db "Phone@"
+.PPSText:
+	db   "Call a #mon to"
+	next "use a field move.@"
+.PhoneText:
+	db   "Call the people"
+	next "in your phone.@"
 
 PokegearPager_GetDPad:
 	ld hl, hJoyLast
