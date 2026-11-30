@@ -90,7 +90,7 @@ FramesPointers:
 	dw GengarFrames
 	dw SwabluFrames
 	dw AltariaFrames
-	dw NatuFrames
+	dw NinetalesAFrames
 	dw KatuFrames
 	dw XatuFrames
 	dw SmeargleFrames

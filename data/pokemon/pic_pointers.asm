@@ -183,8 +183,8 @@ PokemonPicPointers::
  	dba SwabluBackpic
  	dba AltariaFrontpic
  	dba AltariaBackpic
- 	dba NatuFrontpic
- 	dba NatuBackpic
+ 	dba NinetalesAFrontpic
+ 	dba NinetalesABackpic
  	dba KatuFrontpic
  	dba KatuBackpic
  	dba XatuFrontpic

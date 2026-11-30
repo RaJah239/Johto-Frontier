@@ -392,7 +392,6 @@ PartyKeeperSpeciesList:
 	db ONIX
 	db MAGIKARP
 	db SWABLU
-	db NATU
 	db SMEARGLE
 	db GROWLITHE
 	db HOUNDOUR

@@ -96,7 +96,7 @@ Footprints:
  INCBIN "gfx/footprints/gengar.1bpp"
  INCBIN "gfx/footprints/swablu.1bpp" 
  INCBIN "gfx/footprints/altaria.1bpp" 
- INCBIN "gfx/footprints/natu.1bpp" 
+ INCBIN "gfx/footprints/ninetales_a.1bpp" ; NINETALES_A
  INCBIN "gfx/footprints/xatu.1bpp"  
  INCBIN "gfx/footprints/katu.1bpp"  
  INCBIN "gfx/footprints/smeargle.1bpp" 

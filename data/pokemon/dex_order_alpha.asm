@@ -142,7 +142,7 @@ AlphabeticalPokedexOrder:
 	db MOLTRES
 	db MR__MIME
 	db MUK
-	db NATU
+	db NINETALES_A
 	db NIDOKING
 	db NOCTOWL
 	db NOWN

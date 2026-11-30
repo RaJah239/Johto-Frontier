@@ -117,7 +117,7 @@
 	const GENGAR     ; 58
 	const SWABLU     ; 59
 	const ALTARIA    ; 5a
-	const NATU       ; 5b
+	const NINETALES_A       ; 5b
 	const KATU       ; 5c
 	const XATU       ; 5d
 	const SMEARGLE   ; 5e

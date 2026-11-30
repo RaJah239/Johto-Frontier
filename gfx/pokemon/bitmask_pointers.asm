@@ -90,7 +90,7 @@ BitmasksPointers:
 	dw GengarBitmasks
 	dw SwabluBitmasks
 	dw AltariaBitmasks
-	dw NatuBitmasks
+	dw NinetalesABitmasks
 	dw KatuBitmasks
 	dw XatuBitmasks
 	dw SmeargleBitmasks

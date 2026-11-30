@@ -92,7 +92,7 @@ NewPokedexOrder:
 	db GENGAR
 	db SWABLU
 	db ALTARIA
-	db NATU
+	db NINETALES_A
 	db KATU
 	db XATU
 	db SMEARGLE

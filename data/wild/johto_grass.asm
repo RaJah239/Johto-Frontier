@@ -145,57 +145,57 @@ JohtoGrassWildMons:
 	def_grass_wildmons SPROUT_TOWER_2F
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
-	db 7, NATU
+	db 7, SPINARAK
 	db 7, SPINARAK
 	db 7, SPINARAK
 	db 7, JOLTIK
 	db 7, LITWICK
 	db 7, VENIPEDE
-	db 7, NATU
+	db 7, VENIPEDE
 	; day
-	db 7, NATU
+	db 7, SPINARAK
 	db 7, SPINARAK
 	db 7, SPINARAK
 	db 7, JOLTIK
 	db 7, LITWICK
 	db 7, VENIPEDE
-	db 7, NATU
+	db 7, VENIPEDE
 	; nite
-	db 7, NATU
+	db 7, SPINARAK
 	db 7, SPINARAK
 	db 7, SPINARAK
 	db 7, JOLTIK
 	db 7, LITWICK
 	db 7, VENIPEDE
-	db 7, NATU
+	db 7, VENIPEDE
 	end_grass_wildmons
 
 	def_grass_wildmons SPROUT_TOWER_3F
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
-	db 7, NATU
+	db 7, SPINARAK
 	db 7, SPINARAK
 	db 7, SPINARAK
 	db 7, JOLTIK
 	db 7, LITWICK
 	db 7, VENIPEDE
-	db 5, NATU
+	db 5, VENIPEDE
 	; day
-	db 7, NATU
+	db 7, SPINARAK
 	db 7, SPINARAK
 	db 7, SPINARAK
 	db 7, JOLTIK
 	db 7, LITWICK
 	db 7, VENIPEDE
-	db 5, NATU
+	db 5, VENIPEDE
 	; nite
-	db 7, NATU
+	db 7, SPINARAK
 	db 7, SPINARAK
 	db 7, SPINARAK
 	db 7, JOLTIK
 	db 7, LITWICK
 	db 7, VENIPEDE
-	db 5, NATU
+	db 5, VENIPEDE
 	end_grass_wildmons
 
 	def_grass_wildmons ROUTE_8

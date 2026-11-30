@@ -90,7 +90,7 @@ PokemonNames::
 	db "Gengar@@@@"
 	db "Swablu@@@@"
 	db "Altaria@@@"
-	db "Natu@@@@@@"
+	db "NinetalesA"
 	db "Katu@@@@@@"
 	db "Xatu@@@@@@"
 	db "Smeargle@@"

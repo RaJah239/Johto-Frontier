@@ -191,8 +191,9 @@ PlayerGotNinetyElevenCrystalsText:
 TeleportGuyScript:
 	faceplayeropentext
 	writethistext
-		text "Want my Natu to"
-		line "Teleport you home?"
+		text "Want my Hoothoot"
+		line "to Teleport you"
+		cont "home?"
 		done
 	yesorno
 	iffalse_endtext
@@ -220,18 +221,18 @@ IndigoPlateauPokecenter1FCooltrainerMText:
 	done
 
 NatuScript:
-	setval NATU
+	setval HOOTHOOT
 	special SetMonAsSeen
 	ispokepicsonoroff
 	iftrue .skipthis
 	reanchormap
-	pokepic NATU
-	cry NATU
+	pokepic HOOTHOOT
+	cry HOOTHOOT
 	waitbutton
 	closepokepic
 .skipthis
 	jumpthistext
-		text "Natu: Natu…"
+		text "Hoothoot: Hoot…"
 		done
 
 IndigoPlateauPokecenter1FPrepareElite4Callback:

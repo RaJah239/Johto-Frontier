@@ -92,7 +92,7 @@ IconPointers:
 	dw GengarIcon
 	dw SwabluIcon
 	dw AltariaIcon
-	dw NatuIcon
+	dw NinetalesAIcon
 	dw KatuIcon
 	dw XatuIcon
 	dw SmeargleIcon

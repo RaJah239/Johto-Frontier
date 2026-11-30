@@ -484,7 +484,6 @@ LarvestaBackpic:     INCBIN "gfx/pokemon/larvesta/back.2bpp.lz"
 KleavorBackpic:      INCBIN "gfx/pokemon/kleavor/back.2bpp.lz"
 TentacoolBackpic:    INCBIN "gfx/pokemon/tentacool/back.2bpp.lz"
 ExecutivefPic:       INCBIN "gfx/trainers/executive_f.2bpp.lz"
-RotomBackpic:        INCBIN "gfx/pokemon/rotom/back.2bpp.lz"
 AbsolBackpic:        INCBIN "gfx/pokemon/absol/back.2bpp.lz"
 RegirockBackpic:     INCBIN "gfx/pokemon/regirock/back.2bpp.lz"
 HoundoomBackpic:     INCBIN "gfx/pokemon/houndoom/back.2bpp.lz"
@@ -504,7 +503,7 @@ DrapionBackpic:      INCBIN "gfx/pokemon/drapion/back.2bpp.lz"
 CradilyBackpic:      INCBIN "gfx/pokemon/cradily/back.2bpp.lz"
 SalamenceBackpic:    INCBIN "gfx/pokemon/salamence/back.2bpp.lz"
 FoongusBackpic:        INCBIN "gfx/pokemon/foongus/back.2bpp.lz"
-NatuFrontpic:        INCBIN "gfx/pokemon/natu/front.animated.2bpp.lz"
+NinetalesAFrontpic:        INCBIN "gfx/pokemon/ninetales_a/front.animated.2bpp.lz"
 UrsaringBackpic:     INCBIN "gfx/pokemon/ursaring/back.2bpp.lz"
 SagePic:             INCBIN "gfx/trainers/sage.2bpp.lz"
 RoseliaBackpic:    INCBIN "gfx/pokemon/roselia/back.2bpp.lz"
@@ -647,6 +646,7 @@ StarmieBackpic:      INCBIN "gfx/pokemon/starmie/back.2bpp.lz"
 
 SECTION "Pics 21", ROMX
 DipplinFrontpic:      INCBIN "gfx/pokemon/dipplin/front.animated.2bpp.lz"
+RotomBackpic:        INCBIN "gfx/pokemon/rotom/back.2bpp.lz"
 
 
 SECTION "Pics 22", ROMX
@@ -658,7 +658,7 @@ MismagiusFrontpic:   INCBIN "gfx/pokemon/mismagius/front.animated.2bpp.lz"
 SECTION "Pics 23", ROMX
 SwinubBackpic:       INCBIN "gfx/pokemon/swinub/back.2bpp.lz"
 XatuFrontpic:        INCBIN "gfx/pokemon/xatu/front.animated.2bpp.lz"
-NatuBackpic:         INCBIN "gfx/pokemon/natu/back.2bpp.lz"
+NinetalesABackpic:         INCBIN "gfx/pokemon/ninetales_a/back.2bpp.lz"
 DonphanFrontpic:     INCBIN "gfx/pokemon/donphan/front.animated.2bpp.lz"
 
 
