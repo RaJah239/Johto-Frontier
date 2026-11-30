@@ -79,7 +79,7 @@ AlphabeticalPokedexOrder:
 	db NINETALES
 	db GENGAR
 	db GHOLDENGO
-	db GIBLE
+	db TYRANTRUM
 	db GLALIE
 	db GLIGAR
 	db GLISCOR

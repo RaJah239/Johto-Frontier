@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (28/57)
+## Completed swaps (29/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -39,11 +39,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - KATU -> DUGTRIO_A 8401dd6f6
 - XATU -> MAGMORTAR de302801d : BT entry removed
 - GROWLITHE -> PRIMARINA 0f2feca48 : Overworld NPC species -> Houndour
-- ARCANINE -> EXPLOUD  : Exploud sprites from chattycrystal; BT entry removed
+- ARCANINE -> EXPLOUD 5f4f0be54 : Exploud sprites from chattycrystal; BT entry removed
+- GIBLE -> TYRANTRUM 
 
 ## Remaining swaps
 
-- GIBLE -> CLOYSTER
 - MAKUHITA -> VIKAVOLT
 - HARIYAMA -> DUSCLOPS
 - IRON_MOTH -> DUSKNOIR

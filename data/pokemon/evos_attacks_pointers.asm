@@ -104,7 +104,7 @@ EvosAttacksPointers::
 	dw QuagsireEvosAttacks
 	dw GligarEvosAttacks
 	dw GliscorEvosAttacks
-	dw GibleEvosAttacks
+	dw TyrantrumEvosAttacks
 	dw GabiteEvosAttacks
 	dw GarchompEvosAttacks
 	dw MakuhitaEvosAttacks

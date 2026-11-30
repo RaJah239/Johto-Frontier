@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+TyrantrumEvosAttacks:
 ExploudEvosAttacks:
 PrimarinaEvosAttacks:
 MagmortarEvosAttacks:
@@ -158,7 +159,6 @@ WooperEvosAttacks: ; lv 25 evo
 QuagsireEvosAttacks:
 GligarEvosAttacks:
 GliscorEvosAttacks:
-GibleEvosAttacks:
 GabiteEvosAttacks:
 GarchompEvosAttacks:
 MakuhitaEvosAttacks:

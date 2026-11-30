@@ -314,7 +314,7 @@ JohtoGrassWildMons:
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
 	db 12, MAKUHITA
-	db 12, GIBLE
+	db 12, DRILBUR
 	db 12, DRILBUR
 	db 12, SWINUB
 	db 12, GLIGAR
@@ -322,7 +322,7 @@ JohtoGrassWildMons:
 	db 5, RIOLU
 	; day
 	db 12, MAKUHITA
-	db 12, GIBLE
+	db 12, DRILBUR
 	db 12, DRILBUR
 	db 12, SWINUB
 	db 12, GLIGAR
@@ -330,7 +330,7 @@ JohtoGrassWildMons:
 	db 5, RIOLU
 	; nite
 	db 12, MAKUHITA
-	db 12, GIBLE
+	db 12, DRILBUR
 	db 12, DRILBUR
 	db 12, SWINUB
 	db 12, GLIGAR

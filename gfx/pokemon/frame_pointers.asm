@@ -102,7 +102,7 @@ FramesPointers:
 	dw QuagsireFrames
 	dw GligarFrames
 	dw GliscorFrames
-	dw GibleFrames
+	dw TyrantrumFrames
 	dw GabiteFrames
 	dw GarchompFrames
 	dw MakuhitaFrames

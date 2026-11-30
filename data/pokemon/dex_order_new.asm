@@ -104,7 +104,7 @@ NewPokedexOrder:
 	db QUAGSIRE
 	db GLIGAR
 	db GLISCOR
-	db GIBLE
+	db TYRANTRUM
 	db GABITE
 	db GARCHOMP
 	db MAKUHITA

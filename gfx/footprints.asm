@@ -108,7 +108,7 @@ Footprints:
  INCBIN "gfx/footprints/quagsire.1bpp"  
  INCBIN "gfx/footprints/gligar.1bpp"  
  INCBIN "gfx/footprints/gliscor.1bpp"
- INCBIN "gfx/footprints/gible.1bpp"
+ INCBIN "gfx/footprints/tyrantrum.1bpp" ; TYRANTRUM
  INCBIN "gfx/footprints/gabite.1bpp"
  INCBIN "gfx/footprints/garchomp.1bpp"
  INCBIN "gfx/footprints/makuhita.1bpp"

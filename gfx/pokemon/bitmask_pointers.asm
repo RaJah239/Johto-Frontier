@@ -102,7 +102,7 @@ BitmasksPointers:
 	dw QuagsireBitmasks
 	dw GligarBitmasks
 	dw GliscorBitmasks
-	dw GibleBitmasks
+	dw TyrantrumBitmasks
 	dw GabiteBitmasks
 	dw GarchompBitmasks
 	dw MakuhitaBitmasks

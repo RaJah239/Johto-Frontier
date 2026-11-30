@@ -129,7 +129,7 @@
 	const QUAGSIRE   ; 64
 	const GLIGAR     ; 65
 	const GLISCOR    ; 66
-	const GIBLE      ; 67
+	const TYRANTRUM      ; 67
 	const GABITE     ; 68
 	const GARCHOMP   ; 69
 	const MAKUHITA   ; 6a

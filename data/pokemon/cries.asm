@@ -108,7 +108,7 @@ PokemonCries::
 	mon_cry CRY_WOOPER,      -198,   320 ; QUAGSIRE
 	mon_cry CRY_GLIGAR,      -258,   256 ; GLIGAR
 	mon_cry CRY_NIDOQUEEN,   $73d,  $1b0 ; GLISCOR AzureKeys
-	mon_cry CRY_NIDORAN_F,   $f26,  $0c0 ; GIBLE SourApple
+	mon_cry CRY_RHYDON,      -180,  500 ; TYRANTRUM SourApple
 	mon_cry CRY_NIDORAN_F,   $e15,  $200 ; GABITE SourApple
 	mon_cry CRY_RAICHU,      $f1f,  $130 ; GARCHOMP SourApple
 	mon_cry CRY_MUK,         $02d,  $0a0 ; MAKUHITA SourApple

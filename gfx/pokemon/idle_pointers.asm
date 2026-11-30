@@ -102,7 +102,7 @@ AnimationIdlePointers:
 	dw QuagsireAnimationIdle
 	dw GligarAnimationIdle
 	dw GliscorAnimationIdle
-	dw GibleAnimationIdle
+	dw TyrantrumAnimationIdle
 	dw GabiteAnimationIdle
 	dw GarchompAnimationIdle
 	dw MakuhitaAnimationIdle

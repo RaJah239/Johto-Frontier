@@ -102,7 +102,7 @@ PokemonNames::
 	db "Quagsire@@"
 	db "Gligar@@@@"
 	db "Gliscor@@@"
-	db "Gible@@@@@"
+	db "Tyrantrum@"
 	db "Gabite@@@@"
 	db "Garchomp@@"
 	db "Makuhita@@"

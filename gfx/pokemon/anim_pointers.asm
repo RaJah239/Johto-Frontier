@@ -102,7 +102,7 @@ AnimationPointers:
 	dw QuagsireAnimation
 	dw GligarAnimation
 	dw GliscorAnimation
-	dw GibleAnimation
+	dw TyrantrumAnimation
 	dw GabiteAnimation
 	dw GarchompAnimation
 	dw MakuhitaAnimation
