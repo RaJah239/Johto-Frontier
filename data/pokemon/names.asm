@@ -95,7 +95,7 @@ PokemonNames::
 	db "Magmortar@"
 	db "Smeargle@@"
 	db "Primarina@"
-	db "Arcanine@@"
+	db "Exploud@@@"
 	db "Houndour@@"
 	db "Houndoom@@"
 	db "Wooper@@@@"

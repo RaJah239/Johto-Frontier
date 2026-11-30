@@ -10,7 +10,7 @@ AlphabeticalPokedexOrder:
 	db ALTARIA
 	db AMPHAROS
 	db ANNIHILAPE
-	db ARCANINE
+	db EXPLOUD
 	db ARIADOS
 	db ARTICUNO
 	db AZUMARILL

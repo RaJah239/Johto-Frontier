@@ -193,8 +193,8 @@ PokemonPicPointers::
  	dba SmeargleBackpic
  	dba PrimarinaFrontpic
  	dba PrimarinaBackpic
- 	dba ArcanineFrontpic
- 	dba ArcanineBackpic
+ 	dba ExploudFrontpic
+ 	dba ExploudBackpic
  	dba HoundourFrontpic
  	dba HoundourBackpic
  	dba HoundoomFrontpic

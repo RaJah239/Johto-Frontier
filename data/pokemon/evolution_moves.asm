@@ -95,7 +95,7 @@ EvolutionMoves::
    db NO_MOVE      ; MAGMORTAR
    db NO_MOVE      ; SMEARGLE
    db NO_MOVE      ; PRIMARINA
-   db NO_MOVE      ; ARCANINE
+   db NO_MOVE      ; EXPLOUD
    db NO_MOVE      ; HOUNDOUR
    db NO_MOVE      ; HOUNDOOM
    db NO_MOVE      ; WOOPER

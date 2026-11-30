@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+ExploudEvosAttacks:
 PrimarinaEvosAttacks:
 MagmortarEvosAttacks:
 DugtrioAEvosAttacks:
@@ -151,7 +152,6 @@ GengarEvosAttacks:
 SwabluEvosAttacks:
 AltariaEvosAttacks:
 SmeargleEvosAttacks:
-ArcanineEvosAttacks:
 HoundourEvosAttacks:
 HoundoomEvosAttacks:
 WooperEvosAttacks: ; lv 25 evo

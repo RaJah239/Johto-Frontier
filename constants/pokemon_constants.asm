@@ -122,7 +122,7 @@
 	const MAGMORTAR       ; 5d
 	const SMEARGLE   ; 5e
 	const PRIMARINA  ; 5f
-	const ARCANINE   ; 60
+	const EXPLOUD   ; 60
 	const HOUNDOUR   ; 61
 	const HOUNDOOM   ; 62
 	const WOOPER     ; 63

@@ -96,7 +96,7 @@ PokedexDataPointerTable:
  	dba MagmortarPokedexEntry
  	dba SmearglePokedexEntry
  	dba PrimarinaPokedexEntry
- 	dba ArcaninePokedexEntry
+ 	dba ExploudPokedexEntry
  	dba HoundourPokedexEntry
  	dba HoundoomPokedexEntry
  	dba WooperPokedexEntry

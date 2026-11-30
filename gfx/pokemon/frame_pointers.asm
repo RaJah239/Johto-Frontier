@@ -95,7 +95,7 @@ FramesPointers:
 	dw MagmortarFrames
 	dw SmeargleFrames
 	dw PrimarinaFrames
-	dw ArcanineFrames
+	dw ExploudFrames
 	dw HoundourFrames
 	dw HoundoomFrames
 	dw WooperFrames

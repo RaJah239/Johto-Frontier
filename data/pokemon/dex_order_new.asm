@@ -97,7 +97,7 @@ NewPokedexOrder:
 	db MAGMORTAR
 	db SMEARGLE
 	db PRIMARINA
-	db ARCANINE
+	db EXPLOUD
 	db HOUNDOUR
 	db HOUNDOOM
 	db WOOPER

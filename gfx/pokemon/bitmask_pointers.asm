@@ -95,7 +95,7 @@ BitmasksPointers:
 	dw MagmortarBitmasks
 	dw SmeargleBitmasks
 	dw PrimarinaBitmasks
-	dw ArcanineBitmasks
+	dw ExploudBitmasks
 	dw HoundourBitmasks
 	dw HoundoomBitmasks
 	dw WooperBitmasks

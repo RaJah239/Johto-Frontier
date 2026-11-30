@@ -102,7 +102,7 @@ MonMenuIconPals:
 	icon_pals RED,  BROWN ; MAGMORTAR
 	icon_pals BROWN,  GREEN  ; SMEARGLE
 	icon_pals BLUE, TEAL ; PRIMARINA
-	icon_pals RED,    BROWN  ; ARCANINE
+	icon_pals BROWN, GRAY ; EXPLOUD
 	icon_pals RED,    BLUE   ; HOUNDOUR
 	icon_pals RED,    BLUE   ; HOUNDOOM
 	icon_pals BLUE,   PINK   ; WOOPER

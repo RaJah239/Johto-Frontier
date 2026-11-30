@@ -97,7 +97,7 @@ IconPointers:
 	dw MagmortarIcon
 	dw SmeargleIcon
 	dw PrimarinaIcon
-	dw ArcanineIcon
+	dw ExploudIcon
 	dw HoundourIcon
 	dw HoundoomIcon
 	dw WooperIcon
