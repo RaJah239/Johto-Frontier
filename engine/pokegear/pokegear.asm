@@ -354,6 +354,12 @@ InitPokegearTilemap:
 	jmp PokegearMap_UpdateLandmarkName
 
 .Menu:
+	ld de, PhoneTilemapRLE
+	call Pokegear_LoadTilemapRLE
+	hlcoord 1, 3
+	lb bc, 9, 18
+	ld a, $4f
+	call FillBoxWithByte ; black around the options box
 	hlcoord 0, 12
 	lb bc, 4, 18
 	call Textbox
