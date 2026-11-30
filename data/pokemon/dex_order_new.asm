@@ -55,7 +55,7 @@ NewPokedexOrder:
 	db AMOONGUSS
 	db BUNEARY
 	db LOPUNNY
-	db PIDGEY
+	db DIPPLIN
 	db PIDGEOTTO
 	db PIDGEOT
 	db HOOTHOOT

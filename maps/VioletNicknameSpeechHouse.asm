@@ -38,13 +38,13 @@ VioletNicknameSpeechHouseTeacherText:
 	done
 
 VioletNicknameSpeechHouseBirdScript:
-	setval PIDGEY
+	setval PIDGEOTTO
 	special SetMonAsSeen
 	ispokepicsonoroff
 	iftrue .skipthis
 	reanchormap
-	pokepic PIDGEY
-	cry PIDGEY
+	pokepic PIDGEOTTO
+	cry PIDGEOTTO
 	waitbutton
 	closepokepic
 .skipthis

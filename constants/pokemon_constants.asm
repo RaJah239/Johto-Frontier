@@ -80,7 +80,7 @@
 	const AMOONGUSS   ; 33
 	const BUNEARY    ; 34
 	const LOPUNNY    ; 35
-	const PIDGEY     ; 36
+	const DIPPLIN     ; 36
 	const PIDGEOTTO  ; 37
 	const PIDGEOT    ; 38
 	const HOOTHOOT   ; 39

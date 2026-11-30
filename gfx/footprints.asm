@@ -59,7 +59,7 @@ Footprints:
  INCBIN "gfx/footprints/amoonguss.1bpp" ; AMOONGUSS
  INCBIN "gfx/footprints/buneary.1bpp"
  INCBIN "gfx/footprints/lopunny.1bpp"
- INCBIN "gfx/footprints/pidgey.1bpp"
+ INCBIN "gfx/footprints/dipplin.1bpp" ; DIPPLIN
  INCBIN "gfx/footprints/pidgeotto.1bpp"
  INCBIN "gfx/footprints/pidgeot.1bpp" 
  INCBIN "gfx/footprints/hoothoot.1bpp"

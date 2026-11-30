@@ -54,7 +54,7 @@ PokedexDataPointerTable:
  	dba AmoongussPokedexEntry
  	dba BunearyPokedexEntry
  	dba LopunnyPokedexEntry
- 	dba PidgeyPokedexEntry
+ 	dba DipplinPokedexEntry
  	dba PidgeottoPokedexEntry
  	dba PidgeotPokedexEntry
  	dba HoothootPokedexEntry

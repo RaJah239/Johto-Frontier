@@ -53,7 +53,7 @@ BitmasksPointers:
 	dw AmoongussBitmasks
 	dw BunearyBitmasks
 	dw LopunnyBitmasks
-	dw PidgeyBitmasks
+	dw DipplinBitmasks
 	dw PidgeottoBitmasks
 	dw PidgeotBitmasks
 	dw HoothootBitmasks

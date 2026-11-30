@@ -53,7 +53,7 @@ FramesPointers:
 	dw AmoongussFrames
 	dw BunearyFrames
 	dw LopunnyFrames
-	dw PidgeyFrames
+	dw DipplinFrames
 	dw PidgeottoFrames
 	dw PidgeotFrames
 	dw HoothootFrames

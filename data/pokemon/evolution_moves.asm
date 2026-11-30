@@ -53,7 +53,7 @@ EvolutionMoves::
    db NO_MOVE      ; AMOONGUSS
    db NO_MOVE      ; BUNEARY
    db NO_MOVE      ; LOPUNNY
-   db NO_MOVE      ; PIDGEY
+   db NO_MOVE      ; DIPPLIN
    db NO_MOVE      ; PIDGEOTTO
    db NO_MOVE      ; PIDGEOT
    db NO_MOVE      ; HOOTHOOT

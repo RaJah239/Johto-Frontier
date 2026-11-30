@@ -55,7 +55,7 @@ EvosAttacksPointers::
 	dw AmoongussEvosAttacks
 	dw BunearyEvosAttacks
 	dw LopunnyEvosAttacks
-	dw PidgeyEvosAttacks
+	dw DipplinEvosAttacks
 	dw PidgeottoEvosAttacks
 	dw PidgeotEvosAttacks
 	dw HoothootEvosAttacks

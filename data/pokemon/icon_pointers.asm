@@ -55,7 +55,7 @@ IconPointers:
 	dw AmoongussIcon
 	dw BunearyIcon
 	dw LopunnyIcon
-	dw PidgeyIcon
+	dw DipplinIcon
 	dw PidgeottoIcon
 	dw PidgeotIcon
 	dw HoothootIcon

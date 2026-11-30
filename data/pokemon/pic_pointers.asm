@@ -109,8 +109,8 @@ PokemonPicPointers::
  	dba BunearyBackpic
  	dba LopunnyFrontpic
  	dba LopunnyBackpic
- 	dba PidgeyFrontpic
- 	dba PidgeyBackpic
+ 	dba DipplinFrontpic
+ 	dba DipplinBackpic
  	dba PidgeottoFrontpic
  	dba PidgeottoBackpic
  	dba PidgeotFrontpic

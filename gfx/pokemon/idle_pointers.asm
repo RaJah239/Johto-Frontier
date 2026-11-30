@@ -53,7 +53,7 @@ AnimationIdlePointers:
 	dw AmoongussAnimationIdle
 	dw BunearyAnimationIdle
 	dw LopunnyAnimationIdle
-	dw PidgeyAnimationIdle
+	dw DipplinAnimationIdle
 	dw PidgeottoAnimationIdle
 	dw PidgeotAnimationIdle
 	dw HoothootAnimationIdle

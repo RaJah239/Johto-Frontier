@@ -53,7 +53,7 @@ PokemonNames::
 	db "Amoonguss@"
 	db "Buneary@@@"
 	db "Lopunny@@@"
-	db "Pidgey@@@@"
+	db "Dipplin@@@"
 	db "Pidgeotto@"
 	db "Pidgeot@@@"
 	db "Hoothoot@@"

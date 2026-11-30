@@ -59,7 +59,7 @@ PokemonCries::
 	mon_cry CRY_BRELOOM,        0,  250 ; AMOONGUSS
 	mon_cry CRY_BUNEARY,    -$012,  $09a ; BUNEARY Ax6
 	mon_cry CRY_VULPIX,     -$00f,  $0a9 ; LOPUNNY Ax6
-	mon_cry CRY_PIDGEY,       223,   132 ; PIDGEY
+	mon_cry CRY_MARILL,       150,  180 ; DIPPLIN
 	mon_cry CRY_PIDGEOTTO,     40,   320 ; PIDGEOTTO
 	mon_cry CRY_PIDGEOTTO,     17,   383 ; PIDGEOT
 	mon_cry CRY_HOOTHOOT,     145,   216 ; HOOTHOOT

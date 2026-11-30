@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (15/57)
+## Completed swaps (16/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -26,11 +26,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - DARTRIX -> MACHAMP de6f5839d
 - DECIDUEYE -> SLOWKING 94cf6ed99 : BT entry removed
 - RALTS -> FOONGUS f995c36f5
-- SUNFLORA -> AMOONGUSS 
+- SUNFLORA -> AMOONGUSS c043cc94c
+- PIDGEY -> DIPPLIN  : Overworld/NPC species -> Pidgeotto; tree mons use Pidgeotto
 
 ## Remaining swaps
 
-- PIDGEY -> DIPPLIN
 - ZUBAT -> HYDRAPPLE
 - TEDDIURSA -> ROSELIA
 - MAREEP -> ROSERADE

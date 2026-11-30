@@ -384,7 +384,6 @@ PartyKeeperSpeciesList:
 	db WURMPLE
 	db YANMA
 	db BUNEARY
-	db PIDGEY
 	db HOOTHOOT
 	db ZUBAT
 	db TEDDIURSA

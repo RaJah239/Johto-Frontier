@@ -53,7 +53,7 @@ AnimationPointers:
 	dw AmoongussAnimation
 	dw BunearyAnimation
 	dw LopunnyAnimation
-	dw PidgeyAnimation
+	dw DipplinAnimation
 	dw PidgeottoAnimation
 	dw PidgeotAnimation
 	dw HoothootAnimation

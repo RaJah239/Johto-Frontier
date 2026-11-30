@@ -97,7 +97,6 @@ YanmaEvosAttacks:
 YanmegaEvosAttacks:
 BunearyEvosAttacks:
 LopunnyEvosAttacks:
-PidgeyEvosAttacks:
 PidgeottoEvosAttacks:
 PidgeotEvosAttacks:
 HoothootEvosAttacks:
@@ -105,6 +104,7 @@ NoctowlEvosAttacks:
 ZubatEvosAttacks: ; lv 25 evo
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+DipplinEvosAttacks:
 AmoongussEvosAttacks:
 FoongusEvosAttacks:
 SlowkingEvosAttacks:
