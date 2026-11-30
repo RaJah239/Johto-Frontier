@@ -97,7 +97,7 @@
 	const BELLSPROUT ; 44
 	const WEEPINBELL ; 45
 	const VICTREEBEL ; 46
-	const MAREEP     ; 47
+	const ROSERADE     ; 47
 	const FLAAFFY    ; 48
 	const AMPHAROS   ; 49
 	const WIMPOD     ; 4a

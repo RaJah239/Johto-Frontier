@@ -201,7 +201,7 @@ _CutNothingText::
 	prompt
 
 _MareepLit::
-	text "Mareep lit the"
+	text "Flaaffy lit the"
 	line "path ahead!@"
 	text_promptbutton
 	text_end

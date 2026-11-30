@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (18/57)
+## Completed swaps (19/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -29,11 +29,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - SUNFLORA -> AMOONGUSS c043cc94c
 - PIDGEY -> DIPPLIN 84a550a25 : Overworld/NPC species -> Pidgeotto; tree mons use Pidgeotto
 - ZUBAT -> HYDRAPPLE 74edb9ab6 : Placeholder trainers use Golbat
-- TEDDIURSA -> ROSELIA  : Odd egg Teddiursa -> Ursaring
+- TEDDIURSA -> ROSELIA bf2cbbc60 : Odd egg Teddiursa -> Ursaring
+- MAREEP -> ROSERADE  : Mareep Call is now Flaaffy Call (pager, item text, NPC text)
 
 ## Remaining swaps
 
-- MAREEP -> ROSERADE
 - WIMPOD -> KADABRA
 - GOLISOPOD -> ALAKAZAM
 - RHYHORN -> VULPIX

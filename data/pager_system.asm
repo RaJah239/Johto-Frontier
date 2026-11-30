@@ -8,7 +8,7 @@ PagerCardNames:
 	db "Scyther Call@"
 	db "Lanturn Call@"
 	db "Donphan Call@"
-	db "Mareep Call@"
+	db "Flaaffy Call@"
 	db "Kingdra Call@"
 	db "Milotic Call@"
 	db "Gallade Call@"
@@ -23,7 +23,7 @@ PagerCardIconSpecies:
 	db SCYTHER
 	db LANTURN
 	db DONPHAN
-	db MAREEP
+	db FLAAFFY
 	db KINGDRA
 	db MILOTIC
 	db GALLADE

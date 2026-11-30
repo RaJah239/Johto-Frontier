@@ -77,9 +77,10 @@ SageLiScript:
 	setflag ENGINE_PAGER_FLASH
 	setevent EVENT_GOT_MAREEP_CALL
 	jumpthisopenedtext
-		text "Mareep Call lights"
-		line "up even the dark-"
-		cont "est of all places."
+		text "Flaaffy Call"
+		line "lights up even the"
+		cont "darkest of all"
+		cont "places."
 		
 		para "Simply press A in"
 		line "any dark area to"
@@ -90,8 +91,9 @@ SageLiScript:
 		cont "Bellsprout Call?"
 		
 		para "Bellsprout needs"
-		line "light while Mareep"
-		cont "provides it."
+		line "light while"
+		cont "Flaaffy provides"
+		cont "it."
 		done
 
 .GotMareepCall:

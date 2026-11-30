@@ -71,7 +71,7 @@ PokedexDataPointerTable:
  	dba BellsproutPokedexEntry
  	dba WeepinbellPokedexEntry
  	dba VictreebelPokedexEntry
- 	dba MareepPokedexEntry
+ 	dba RoseradePokedexEntry
  	dba FlaaffyPokedexEntry
  	dba AmpharosPokedexEntry
  	dba WimpodPokedexEntry

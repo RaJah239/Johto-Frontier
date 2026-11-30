@@ -72,7 +72,7 @@ IconPointers:
 	dw BellsproutIcon
 	dw WeepinbellIcon
 	dw VictreebelIcon
-	dw MareepIcon
+	dw RoseradeIcon
 	dw FlaaffyIcon
 	dw AmpharosIcon
 	dw WimpodIcon

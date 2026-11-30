@@ -553,7 +553,7 @@ MoveDexDesc:
 	next "and their details.@"
 
 MareepCallDesc:
-	db   "Calls a MAREEP"
+	db   "Calls a FLAAFFY"
 	next "to light the way.@"
 
 ClearBellDesc:

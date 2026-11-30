@@ -76,7 +76,7 @@ PokemonCries::
 	mon_cry CRY_PSYDUCK,       85,   129 ; BELLSPROUT
 	mon_cry CRY_WEEPINBELL,    68,   160 ; WEEPINBELL
 	mon_cry CRY_WEEPINBELL,   102,   332 ; VICTREEBEL
-	mon_cry CRY_MAREEP,        34,   216 ; MAREEP
+	mon_cry CRY_WEEPINBELL,    40,  280 ; ROSERADE
 	mon_cry CRY_MAREEP,        -7,   384 ; FLAAFFY
 	mon_cry CRY_AMPHAROS,    -124,   232 ; AMPHAROS
 	mon_cry CRY_SPINARAK,    $450,  $1b3 ; WIMPOD

@@ -70,7 +70,7 @@ FramesPointers:
 	dw BellsproutFrames
 	dw WeepinbellFrames
 	dw VictreebelFrames
-	dw MareepFrames
+	dw RoseradeFrames
 	dw FlaaffyFrames
 	dw AmpharosFrames
 	dw WimpodFrames

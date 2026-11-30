@@ -387,7 +387,6 @@ PartyKeeperSpeciesList:
 	db HOOTHOOT
 	db PHANPY
 	db BELLSPROUT
-	db MAREEP
 	db WIMPOD
 	db MARILL
 	db RHYHORN

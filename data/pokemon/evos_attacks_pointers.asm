@@ -72,7 +72,7 @@ EvosAttacksPointers::
 	dw BellsproutEvosAttacks
 	dw WeepinbellEvosAttacks
 	dw VictreebelEvosAttacks
-	dw MareepEvosAttacks
+	dw RoseradeEvosAttacks
 	dw FlaaffyEvosAttacks
 	dw AmpharosEvosAttacks
 	dw WimpodEvosAttacks

@@ -76,7 +76,7 @@ Footprints:
  INCBIN "gfx/footprints/bellsprout.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; WEEPINBELL
  INCBIN "gfx/footprints/blank.1bpp" ; VICTREEBEL
- INCBIN "gfx/footprints/mareep.1bpp"  
+ INCBIN "gfx/footprints/roserade.1bpp" ; ROSERADE
  INCBIN "gfx/footprints/flaaffy.1bpp"
  INCBIN "gfx/footprints/ampharos.1bpp"
  INCBIN "gfx/footprints/wimpod.1bpp"

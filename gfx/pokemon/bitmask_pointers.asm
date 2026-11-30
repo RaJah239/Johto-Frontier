@@ -70,7 +70,7 @@ BitmasksPointers:
 	dw BellsproutBitmasks
 	dw WeepinbellBitmasks
 	dw VictreebelBitmasks
-	dw MareepBitmasks
+	dw RoseradeBitmasks
 	dw FlaaffyBitmasks
 	dw AmpharosBitmasks
 	dw WimpodBitmasks

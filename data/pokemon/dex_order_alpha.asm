@@ -128,7 +128,7 @@ AlphabeticalPokedexOrder:
 	db MAMOSWINE
 	db MANKEY
 	db MANTINE
-	db MAREEP
+	db ROSERADE
 	db MARILL
 	db MEGANIUM
 	db MEOWTH

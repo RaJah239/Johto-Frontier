@@ -424,8 +424,8 @@ Script_UseFlash:
 	iftrue .skip
 	special UpdateTimePals
 	reanchormap
-	pokepic MAREEP
-	cry MAREEP
+	pokepic FLAAFFY
+	cry FLAAFFY
 	waitsfx
 	closepokepic
 	reanchormap

@@ -143,8 +143,8 @@ PokemonPicPointers::
  	dba WeepinbellBackpic
  	dba VictreebelFrontpic
  	dba VictreebelBackpic
- 	dba MareepFrontpic
- 	dba MareepBackpic
+ 	dba RoseradeFrontpic
+ 	dba RoseradeBackpic
  	dba FlaaffyFrontpic
  	dba FlaaffyBackpic
  	dba AmpharosFrontpic

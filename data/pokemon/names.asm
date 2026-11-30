@@ -70,7 +70,7 @@ PokemonNames::
 	db "Bellsprout"
 	db "Weepinbell"
 	db "Victreebel"
-	db "Mareep@@@@"
+	db "Roserade@@"
 	db "Flaaffy@@@"
 	db "Ampharos@@"
 	db "Wimpod@@@@"
