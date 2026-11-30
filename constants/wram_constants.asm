@@ -282,9 +282,25 @@ DEF NUM_BADGES       EQU NUM_JOHTO_BADGES + NUM_KANTO_BADGES
 	const POKEGEAR_MAP_CARD_F   ; 0
 	const POKEGEAR_RADIO_CARD_F ; 1
 	const POKEGEAR_PHONE_CARD_F ; 2
-	const_skip                  ; 3 (was the EXPN card, for the Kanto radio channels)
-	const ENGINE_START_MENU_WARP_F
+	const POKEGEAR_PAGER_CARD_F ; 3 (was the EXPN card)
+	const ENGINE_START_MENU_WARP_F ; 4
+	const POKEGEAR_PAGER_HEADBUTT_F    ; 5 (PPS row 8)
+	const POKEGEAR_PAGER_SWEET_SCENT_F ; 6 (PPS row 9)
 	const POKEGEAR_OBTAINED_F   ; 7
+
+; wPagerFlags:: (PPS rows 0-7, in list order)
+	const_def
+	const PAGER_CUT_F        ; 0 Scyther Call
+	const PAGER_FLY_F        ; 1 Pidgeot Call
+	const PAGER_SURF_F       ; 2 Lanturn Call
+	const PAGER_STRENGTH_F   ; 3 Donphan Call
+	const PAGER_FLASH_F      ; 4 Mareep Call
+	const PAGER_WHIRLPOOL_F  ; 5 Kingdra Call
+	const PAGER_WATERFALL_F  ; 6 Milotic Call
+	const PAGER_ROCK_SMASH_F ; 7 Gallade Call
+; rows 8 (Tauros Call: Headbutt) and 9 (Tangela Call: Sweet Scent) are bits 5
+; and 6 of wPokegearFlags: wPagerFlags is the only spare saved byte
+DEF NUM_PAGER_ROWS EQU 10
 
 ; registered item slots
 DEF NUM_REGISTERED_ITEMS EQU 4

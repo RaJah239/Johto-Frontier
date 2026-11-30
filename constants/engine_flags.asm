@@ -182,4 +182,17 @@
 ; wSwarmFlags ; can have 8 daily swarm flags which are really daily flags
 	const ENGINE_ALT_SWARM
 	const ENGINE_YANMA_SWARM ; unused
+; wPokegearFlags (PPS card)
+	const ENGINE_PAGER_CARD
+; wPagerFlags
+	const ENGINE_PAGER_CUT
+	const ENGINE_PAGER_FLY
+	const ENGINE_PAGER_SURF
+	const ENGINE_PAGER_STRENGTH
+	const ENGINE_PAGER_FLASH
+	const ENGINE_PAGER_WHIRLPOOL
+	const ENGINE_PAGER_WATERFALL
+	const ENGINE_PAGER_ROCK_SMASH
+	const ENGINE_PAGER_HEADBUTT
+	const ENGINE_PAGER_SWEET_SCENT
 DEF NUM_ENGINE_FLAGS EQU const_value

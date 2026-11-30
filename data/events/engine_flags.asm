@@ -192,4 +192,17 @@ EngineFlags:
 	engine_flag wSwarmFlags, SWARMFLAGS_ALT_SWARM_F
 	engine_flag wSwarmFlags, SWARMFLAGS_YANMA_SWARM_F
 
+	engine_flag wPokegearFlags, POKEGEAR_PAGER_CARD_F
+
+	engine_flag wPagerFlags, PAGER_CUT_F
+	engine_flag wPagerFlags, PAGER_FLY_F
+	engine_flag wPagerFlags, PAGER_SURF_F
+	engine_flag wPagerFlags, PAGER_STRENGTH_F
+	engine_flag wPagerFlags, PAGER_FLASH_F
+	engine_flag wPagerFlags, PAGER_WHIRLPOOL_F
+	engine_flag wPagerFlags, PAGER_WATERFALL_F
+	engine_flag wPagerFlags, PAGER_ROCK_SMASH_F
+	engine_flag wPokegearFlags, POKEGEAR_PAGER_HEADBUTT_F
+	engine_flag wPokegearFlags, POKEGEAR_PAGER_SWEET_SCENT_F
+
 	assert_table_length NUM_ENGINE_FLAGS

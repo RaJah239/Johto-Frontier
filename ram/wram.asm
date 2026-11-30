@@ -684,11 +684,16 @@ endc
 
 NEXTU
 ; pokegear
-wPokegearPhoneDisplayPosition:: db
-wPokegearPhoneCursorPosition:: db
-wPokegearPhoneScrollPosition:: db
-wPokegearPhoneSelectedPerson:: db
-wPokegearPhoneSubmenuCursor:: db
+wPokegearPhoneDisplayPosition::
+wPokegearPagerLoadNameBuffer:: db
+wPokegearPhoneCursorPosition::
+wPokegearPagerCursorPosition:: db
+wPokegearPhoneScrollPosition::
+wPokegearPagerScrollPosition:: db
+wPokegearPhoneSelectedPerson::
+wPokegearPagerSelectedMon:: db
+wPokegearPhoneSubmenuCursor::
+wPokegearPagerSubmenuCursor:: db
 wPokegearMapCursorObjectPointer:: dw
 wPokegearMapCursorLandmark:: db
 wPokegearMapPlayerIconLandmark:: db
@@ -2627,12 +2632,15 @@ wPokegearFlags::
 ; bit 0: map
 ; bit 1: radio
 ; bit 2: phone
-; bit 3: unused (was the EXPN card)
+; bit 3: PPS (pager) card
+; bit 4: start menu warp
+; bit 5: PPS Tauros Call (Headbutt)
+; bit 6: PPS Tangela Call (Sweet Scent)
 ; bit 7: on/off
 	db
 wRadioTuningKnob:: db
 wLastDexMode:: db
-	db ; unused (was the Pokedex color option)
+wPagerFlags:: flag_array 8 ; PPS rows 0-7 (PAGER_*_F; was the Pokedex color option)
 wRegisteredItemSlot1::
 wWhichRegisteredItem:: db
 wRegisteredItemSlot2::
