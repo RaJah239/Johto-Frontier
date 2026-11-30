@@ -1675,7 +1675,7 @@ PokegearPager_Joypad:
 	cp 1
 	jr z, .used
 	ld a, e
-	cp ENGINE_PAGER_FLY - ENGINE_PAGER_CUT
+	and a ; Pidgeot Call is the first row
 	ret nz
 	; the Fly map replaced the Pokégear screen: draw the card again
 	call PokeGear.InitTilemap
@@ -1752,7 +1752,11 @@ PokegearPager_IsRowUnlocked:
 ; e = row. Returns nc if that row's Call is unlocked. Keeps e.
 	push de
 	ld d, 0
-	ld hl, ENGINE_PAGER_CUT
+	ld hl, PagerRowFlags
+	add hl, de
+	ld l, [hl]
+	ld h, 0
+	ld de, ENGINE_PAGER_CUT
 	add hl, de
 	ld d, h
 	ld e, l
