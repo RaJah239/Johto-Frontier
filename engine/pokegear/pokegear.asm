@@ -1095,9 +1095,8 @@ PokegearRadio_Joypad:
 	and D_LEFT
 	jr nz, .left
 	ld a, [hl]
- 	and D_RIGHT ; act like you have no phone and no map going left, takes to clock
- 	; jr nz, .right	
- 	jr nz, .no_map
+	and D_RIGHT
+	jr nz, .right
 	ld a, [wPokegearRadioChannelAddr]
 	ld l, a
 	ld a, [wPokegearRadioChannelAddr + 1]
@@ -1109,21 +1108,20 @@ PokegearRadio_Joypad:
 	ret
 
 .left
-	ld a, [wPokegearFlags]
-	bit POKEGEAR_PHONE_CARD_F, a
-	jr z, .no_phone
-	lb bc, POKEGEARCARD_MENU, POKEGEARSTATE_MENUINIT
-	jr .switch_page
-
-.right
-.no_phone
+; Left: Map, else the Clock.
 	ld a, [wPokegearFlags]
 	bit POKEGEAR_MAP_CARD_F, a
-	jr z, .no_map
 	lb bc, POKEGEARCARD_MAP, POKEGEARSTATE_MAPCHECKREGION
-	jr .switch_page
+	jr nz, .switch_page
+	jr .clock
 
-.no_map
+.right
+; Right wraps to Phone / PPS (the first icon), else the Clock.
+	ld a, [wPokegearFlags]
+	bit POKEGEAR_PHONE_CARD_F, a
+	lb bc, POKEGEARCARD_MENU, POKEGEARSTATE_MENUINIT
+	jr nz, .switch_page
+.clock
 	lb bc, POKEGEARCARD_CLOCK, POKEGEARSTATE_CLOCKINIT
 .switch_page
 	jmp Pokegear_SwitchPage
