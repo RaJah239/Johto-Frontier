@@ -24,6 +24,9 @@ AI_Smart:
 	pop hl
 	push hl
 	call AI_Smart_MagicBounceSecondary
+	pop hl
+	push hl
+	call AI_Smart_ContactRecoil
 
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	ld hl, AI_Smart_EffectHandlers

@@ -9,6 +9,7 @@ INCLUDE "engine/battle/ai/layers/ai_smart_switch.asm"
 INCLUDE "engine/battle/ai/layers/ai_none.asm"
 
 INCLUDE "engine/battle/ai/ability_lists.asm"
+INCLUDE "engine/battle/ai/contact_recoil.asm"
 INCLUDE "data/battle/ai/status_only_effects.asm"
 
 BoostingMoveEffects:

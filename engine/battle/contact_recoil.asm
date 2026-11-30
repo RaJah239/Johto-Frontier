@@ -77,11 +77,19 @@ IsContactMove:
 ; Carry if the move being used makes contact.
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp DRAIN_KISS
-	jr z, .contact
 	ld c, a
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
+	; fallthrough
+
+ContactMoveCheck::
+; c = a move, a = its type byte (the category is in its top bits). Carry if
+; it makes contact. The AI uses it too (farcall).
+	ld b, a
+	ld a, c
+	cp DRAIN_KISS
+	jr z, .contact
+	ld a, b
 	and STATUS ; (the category bits)
 	cp PHYSICAL
 	jr nz, .no
@@ -101,6 +109,7 @@ IsContactMove:
 
 RoughSkinText: db "Rough Skin@"
 
+RoughSkinPokemon:
 INCLUDE "data/abilities/rough_skin_mons.asm"
 
 ; Physical moves that don't touch the target.

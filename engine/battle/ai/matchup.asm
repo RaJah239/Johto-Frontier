@@ -423,6 +423,11 @@ MSim_TryCandidate:
 	call MSim_EnemyEndures
 	call MSim_SubtractEnemyHP
 	jr c, .loses
+	; (a contact hit on it: the player's mon takes the recoil, maybe fainting)
+	call MSim_PlayerContactRecoil
+	jr nc, .fight
+	scf
+	jr .won
 
 .fight
 	call MSim_TryResetFirst
@@ -958,6 +963,10 @@ MSim_ComputeEnemyHits:
 	res MSIM_E_BEST_DRAIN_F, [hl]
 	ld hl, wMSimDrainRates
 	res MSIM_E_DRAIN_KISS_F, [hl]
+	ld hl, wMSimPunish
+	ld a, [hl]
+	and $f0
+	ld [hl], a
 
 	; enemy moves
 	ld de, wEnemyMonMoves
@@ -1025,6 +1034,10 @@ MSim_ComputePlayerHits:
 	res MSIM_P_BEST_DRAIN_F, [hl]
 	ld hl, wMSimDrainRates
 	res MSIM_P_DRAIN_KISS_F, [hl]
+	ld hl, wMSimPunish
+	ld a, [hl]
+	and $0f
+	ld [hl], a
 
 	; player moves
 	ld de, wBattleMonMoves
@@ -1428,6 +1441,7 @@ MSim_KeepBest:
 	ld hl, wMSimDrainRates
 	ld a, [wMSimSide]
 	call MSim_SetFlagCarry
+	call MSim_SetBestPunish
 	pop hl
 .check_prio
 	pop af
@@ -1448,6 +1462,83 @@ MSim_KeepBest:
 	ld [hli], a
 	ld [hl], e
 	ret
+
+MSim_SetBestPunish:
+; The side (wMSimSide) has a new best move: store how many contact punishers
+; (Rocky Helmet, Rough Skin) it runs into (0 if it doesn't make contact, or its
+; user has Magic Guard) in wMSimPunish. Keeps de.
+	push de
+	ld a, [wMSimSide]
+	cp MSIM_E_BEST_DRAIN_F
+	jr z, .enemy
+	ld a, [wPlayerMoveStruct + MOVE_ANIM]
+	ld c, a
+	ld a, [wPlayerMoveStruct + MOVE_TYPE]
+	ld e, 1
+	jr .check
+.enemy
+	ld a, [wEnemyMoveStruct + MOVE_ANIM]
+	ld c, a
+	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+	ld e, 0
+.check
+	push de
+	newfarcall ContactMoveCheck ; engine/battle/contact_recoil.asm
+	pop de
+	ld a, 0
+	jr nc, .store
+	push de
+	newfarcall AI_ContactPunishCount ; engine/battle/ai/contact_recoil.asm
+	pop de
+.store
+	ld b, a
+	ld hl, wMSimPunish
+	ld a, e
+	and a
+	ld a, [hl]
+	jr nz, .player
+	and $f0
+	or b
+	jr .write
+.player
+	and $0f
+	swap b
+	or b
+.write
+	ld [hl], a
+	pop de
+	ret
+
+MACRO msim_contact_recoil
+; \1 = Enemy / Player: this side's mon hit the other with a move that makes
+; contact and takes 1/8 of its max HP per punisher. Carry if that KOs it.
+; Keeps bc.
+MSim_\1ContactRecoil:
+	push bc
+	ld a, [wMSimPunish]
+	IF !STRCMP("\1", "Player")
+	swap a
+	ENDC
+	and $0f
+	jr z, .done
+	ld d, a
+.loop
+	push de
+	ld a, 3
+	call MSim_\1MaxShare
+	call MSim_Subtract\1HP
+	pop de
+	jr c, .done
+	dec d
+	jr nz, .loop
+	and a
+.done
+	pop bc
+	ret
+ENDM
+
+	msim_contact_recoil Enemy
+	msim_contact_recoil Player
 
 MSim_SetFlagCarry:
 ; Set bit a of [hl] if carry, else reset it.
@@ -2362,6 +2453,14 @@ MSim_\1Acts:
 	call MSim_Subtract\2HP
 	pop bc
 	ld a, \4
+	ret c
+	; a contact hit on a Rocky Helmet / Rough Skin mon hurts this side
+	call MSim_\1ContactRecoil
+	IF !STRCMP("\1", "Enemy")
+	ld a, MSIM_PLAYER_WINS
+	ELSE
+	ld a, MSIM_ENEMY_WINS
+	ENDC
 	ret c
 	IF !STRCMP("\1", "Enemy")
 	push bc

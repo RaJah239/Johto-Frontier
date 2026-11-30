@@ -67,6 +67,9 @@ INCLUDE "data/abilities/preempt_zen_headbutt_mons.asm" ; (the battle's list)
 OverdrivePokemon_AI:
 INCLUDE "data/abilities/overdrive_mons.asm" ; (the battle's list)
 
+RoughSkinPokemon_AI:
+INCLUDE "data/abilities/rough_skin_mons.asm" ; (the battle's list)
+
 ; unused at the moment
 UberImmunePokemon_AI:
     db -1 ; end

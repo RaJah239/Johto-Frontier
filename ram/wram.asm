@@ -3475,6 +3475,11 @@ wMSimFlags4:: db ; MSIM_*_TE_*: end-of-turn healing / Hydration / Solar Power
 wMSimFlags5:: db ; Poison Heal, Speed Boost
 wMSimSpeedSteps:: db ; Speed Boost stages gained so far: enemy (low nibble), player (high)
 
+SECTION "AI Matchup Contact", WRAM0
+
+; Rocky Helmet / Rough Skin in the matchup sim (engine/battle/ai/matchup.asm)
+wMSimPunish:: db ; punishers (0-2) its best move runs into when each side attacks: the enemy's in the low nibble, the player's in the high
+
 SECTION "AI Matchup Items", WRAM0
 
 wMSimFlags6:: db ; the matchup sim's held items: Berry, Harvest, Unburden, Focus Sash

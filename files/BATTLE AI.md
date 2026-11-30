@@ -132,6 +132,7 @@ Each kind of move gets its own check. The main ones:
   - Encore only when faster
   - Attract mostly on your Pokémon's first turn, never on Oblivious
   - U-turn and other pivot moves are favoured when you could knock it out in two hits but it can't do the same to you
+- **Rocky Helmet and Rough Skin:** a damaging move that makes contact against your Pokémon with a Rocky Helmet or Rough Skin is discouraged for each of them (once more when its Pokémon is at or below 1/4 HP). Magic Guard Pokémon aren't discouraged, since they take no recoil. The 1-on-1 check counts the recoil too, so it avoids switching into a contact hitter that wins only just, and prefers a Magic Guard or non-contact Pokémon against your punishers.
 - **Flinch moves:** only favoured when it's faster and you're paralyzed, or when it has Serene Grace
 - **Thunderbolt and similar attacks** aren't avoided just because you can't be paralyzed
 - **Priority from abilities:**
@@ -211,6 +212,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
   - a side heals when it can't knock the other out first, the other's next hit (two hits, if it moves second) would knock it out, and the heal is bigger than that hit
   - this applies to both sides, so a Pokémon that can out-heal its attacker can't be worn down
   - a Taunted Pokémon can't heal (see Provocateur below), and Leaf Guard stops Rest in the sun
+- **Rocky Helmet and Rough Skin:** when a side's strongest move makes contact, it loses 1/8 of its max HP after every hit on a Pokémon holding a Rocky Helmet or with Rough Skin (1/4 with both). This counts for both sides and for the hit your Pokémon takes as the AI's Pokémon comes in, and it can knock the attacker out. Magic Guard Pokémon take no recoil.
 - **Draining moves** give back half the damage they deal. Dream Eater only works on a sleeping target.
 - **Sleep:** a sleeping Pokémon skips its turns until it wakes, using the real sleep counter.
 - **Infatuation** (Attract, Allure): an infatuated Pokémon's hits count for half, since it only attacks half the time.
