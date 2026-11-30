@@ -4,6 +4,7 @@
 	const POKEGEARCARD_MAP   ; 1
 	const POKEGEARCARD_PHONE ; 2
 	const POKEGEARCARD_RADIO ; 3
+	const POKEGEARCARD_PAGER ; 4
 DEF NUM_POKEGEAR_CARDS EQU const_value
 
 DEF PHONE_DISPLAY_HEIGHT EQU 4
@@ -21,6 +22,8 @@ DEF PHONE_DISPLAY_HEIGHT EQU 4
 	const POKEGEARSTATE_FINISHPHONECALL ; 8
 	const POKEGEARSTATE_RADIOINIT       ; 9
 	const POKEGEARSTATE_RADIOJOYPAD     ; a
+	const POKEGEARSTATE_PAGERINIT       ; b
+	const POKEGEARSTATE_PAGERJOYPAD     ; c
 
 PokeGear:
 	ld hl, wOptions
@@ -187,6 +190,7 @@ AnimatePokegearModeIndicatorArrow:
 	db $10 ; POKEGEARCARD_MAP
 	db $20 ; POKEGEARCARD_PHONE
 	db $30 ; POKEGEARCARD_RADIO
+	db $40 ; POKEGEARCARD_PAGER
 
 TownMap_GetCurrentLandmark:
 	ld a, [wMapGroup]
@@ -252,6 +256,9 @@ InitPokegearTilemap:
 .return_from_jumptable
 	call Pokegear_FinishTilemap
 	call TownMapPals
+	ld a, [wPokegearCard]
+	cp POKEGEARCARD_PAGER
+	call z, PokegearPager_LogoPals
 ; Draw to vBGMap0 and vBGMap1 in turn (wPokegearMapRegion), showing the one
 ; just drawn, so the screen never shows a half-drawn card.
 	ld a, [wPokegearMapRegion]
@@ -296,6 +303,7 @@ InitPokegearTilemap:
 	dw .Map
 	dw .Phone
 	dw .Radio
+	dw .Pager
 
 .Clock:
 	ld de, ClockTilemapRLE
@@ -317,6 +325,14 @@ InitPokegearTilemap:
 	ld [hl], $17
 	ld a, [wPokegearMapCursorLandmark]
 	jmp PokegearMap_UpdateLandmarkName
+
+.Pager:
+	ld de, PagerTilemapRLE
+	call Pokegear_LoadTilemapRLE
+	hlcoord 0, 12
+	lb bc, 4, 18
+	call Textbox
+	jmp PokegearPager_UpdateDisplayList
 
 .Radio:
 	ld de, RadioTilemapRLE
@@ -369,6 +385,9 @@ Pokegear_FinishTilemap:
 	ld a, [de]
 	bit POKEGEAR_RADIO_CARD_F, a
 	call nz, .PlaceRadioIcon
+	ld a, [de]
+	bit POKEGEAR_PAGER_CARD_F, a
+	call nz, .PlacePagerIcon
 	hlcoord 0, 0
 	ld a, $46
 	jr .PlacePokegearCardIcon
@@ -382,6 +401,21 @@ Pokegear_FinishTilemap:
 	hlcoord 4, 0
 	ld a, $44
 	jr .PlacePokegearCardIcon
+
+.PlacePagerIcon:
+; the PPS tab (tiles $5e $5f / $60 $61) is the fifth, at x = 8
+	hlcoord 8, 0
+	ld a, $5e
+	ld [hli], a
+	inc a
+	ld [hld], a
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	inc a
+	ld [hli], a
+	inc a
+	ld [hl], a
+	ret
 
 .PlaceRadioIcon:
 	hlcoord 6, 0
@@ -414,6 +448,8 @@ PokegearJumptable:
 	dw PokegearPhone_FinishPhoneCall
 	dw PokegearRadio_Init
 	dw PokegearRadio_Joypad
+	dw PokegearPager_Init
+	dw PokegearPager_Joypad
 
 PokegearClock_Init:
 	call InitPokegearTilemap
@@ -481,6 +517,13 @@ PokegearClock_Joypad:
 	jr .done
 
 .left
+	ld a, [wPokegearFlags]
+	bit POKEGEAR_PAGER_CARD_F, a
+	jr z, .no_pager_card
+	lb bc, POKEGEARCARD_PAGER, POKEGEARSTATE_PAGERINIT
+	jr .done
+
+.no_pager_card
  	; if have radio card, load that, else, load phone
  	ld a, [wPokegearFlags]
  	bit POKEGEAR_RADIO_CARD_F, a
@@ -1045,7 +1088,7 @@ PokegearRadio_Joypad:
 	ld a, [hl]
  	and D_RIGHT ; act like you have no phone and no map going left, takes to clock
  	; jr nz, .right	
- 	jr nz, .no_map
+ 	jr nz, .to_pager
 	ld a, [wPokegearRadioChannelAddr]
 	ld l, a
 	ld a, [wPokegearRadioChannelAddr + 1]
@@ -1069,6 +1112,13 @@ PokegearRadio_Joypad:
 	bit POKEGEAR_MAP_CARD_F, a
 	jr z, .no_map
 	lb bc, POKEGEARCARD_MAP, POKEGEARSTATE_MAPCHECKREGION
+	jr .switch_page
+
+.to_pager
+	ld a, [wPokegearFlags]
+	bit POKEGEAR_PAGER_CARD_F, a
+	jr z, .no_map
+	lb bc, POKEGEARCARD_PAGER, POKEGEARSTATE_PAGERINIT
 	jr .switch_page
 
 .no_map
@@ -1549,6 +1599,288 @@ PokegearPhoneContactSubmenu:
 	dw .Call
 	dw .Cancel
 
+PokegearPager_Init:
+	ld hl, wJumptableIndex
+	inc [hl]
+	xor a
+	ld [wPokegearPagerScrollPosition], a
+	ld [wPokegearPagerCursorPosition], a
+	call InitPokegearTilemap
+	call ExitPokegearRadio_HandleMusic
+	farcall InitPokegearPPSPal
+	call PokegearPager_InitRowSprites
+	ld hl, PokegearSelectPagerText
+	jmp PrintText
+
+PokegearPager_Joypad:
+	ld hl, hJoyPressed
+	ld a, [hl]
+	and B_BUTTON
+	jr nz, .quit
+	ld a, [hl]
+	and A_BUTTON
+	jr nz, .a
+	ld hl, hJoyLast
+	ld a, [hl]
+	and D_LEFT
+	jr nz, .left
+	ld a, [hl]
+	and D_RIGHT
+	jr nz, .to_clock
+	jr PokegearPager_GetDPad
+
+.left
+	ld a, [wPokegearFlags]
+	bit POKEGEAR_RADIO_CARD_F, a
+	jr z, .no_radio
+	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
+	jr .switch_page
+
+.no_radio
+	bit POKEGEAR_PHONE_CARD_F, a
+	jr z, .no_phone
+	lb bc, POKEGEARCARD_PHONE, POKEGEARSTATE_PHONEINIT
+	jr .switch_page
+
+.no_phone
+	bit POKEGEAR_MAP_CARD_F, a
+	jr z, .to_clock
+	lb bc, POKEGEARCARD_MAP, POKEGEARSTATE_MAPCHECKREGION
+	jr .switch_page
+
+.to_clock
+	lb bc, POKEGEARCARD_CLOCK, POKEGEARSTATE_CLOCKINIT
+.switch_page
+	jmp Pokegear_SwitchPage
+
+.quit
+	ld hl, wJumptableIndex
+	set 7, [hl]
+	ret
+
+.a
+	ret
+
+PokegearPager_GetDPad:
+	ld hl, hJoyLast
+	ld a, [hl]
+	and D_UP
+	jr nz, .up
+	ld a, [hl]
+	and D_DOWN
+	jr nz, .down
+	ret
+
+.up
+	ld hl, wPokegearPagerCursorPosition
+	ld a, [hl]
+	and a
+	jr z, .scroll_page_up
+	dec [hl]
+	jr .done_joypad_same_page
+
+.scroll_page_up
+	ld hl, wPokegearPagerScrollPosition
+	ld a, [hl]
+	and a
+	ret z
+	dec [hl]
+	jr .done_joypad_update_page
+
+.down
+	ld hl, wPokegearPagerCursorPosition
+	ld a, [hl]
+	cp PHONE_DISPLAY_HEIGHT - 1
+	jr nc, .scroll_page_down
+	inc [hl]
+	jr .done_joypad_same_page
+
+.scroll_page_down
+	ld hl, wPokegearPagerScrollPosition
+	ld a, [hl]
+	cp NUM_PAGER_ROWS - PHONE_DISPLAY_HEIGHT
+	ret nc
+	inc [hl]
+	jr .done_joypad_update_page
+
+.done_joypad_same_page
+	xor a
+	ldh [hBGMapMode], a
+	call PokegearPhone_UpdateCursor ; the cursor variable is shared
+	jmp WaitBGMap
+
+.done_joypad_update_page
+	xor a
+	ldh [hBGMapMode], a
+	call PokegearPager_UpdateDisplayList
+	call PokegearPager_UpdateRowIcons
+	jmp WaitBGMap
+
+PokegearPager_IsRowUnlocked:
+; e = row. Returns nc if that row's Call is unlocked. Keeps e.
+	push de
+	ld d, 0
+	ld hl, ENGINE_PAGER_CUT
+	add hl, de
+	ld d, h
+	ld e, l
+	farcall CheckEngineFlag
+	pop de
+	ret
+
+PokegearPager_UpdateDisplayList:
+	hlcoord 1, 3
+	ld b, PHONE_DISPLAY_HEIGHT * 2 + 1
+	ld a, " "
+.clear_row
+	ld c, SCREEN_WIDTH - 2
+.clear_col
+	ld [hli], a
+	dec c
+	jr nz, .clear_col
+	inc hl
+	inc hl
+	dec b
+	jr nz, .clear_row
+	xor a
+	ld [wPokegearPagerLoadNameBuffer], a
+.loop
+	ld a, [wPokegearPagerScrollPosition]
+	ld hl, wPokegearPagerLoadNameBuffer
+	add [hl]
+	ld e, a ; e = row
+	call PokegearPager_IsRowUnlocked
+	jr c, .locked
+	ld hl, PagerCardNames
+	ld a, e
+	call GetNthString
+	jr .got_name
+
+.locked
+	ld hl, PagerMissingName
+.got_name
+	ld d, h
+	ld e, l
+	hlcoord 5, 4
+	ld a, [wPokegearPagerLoadNameBuffer]
+	ld bc, 2 * SCREEN_WIDTH
+	call AddNTimes
+	call PlaceString
+	ld hl, wPokegearPagerLoadNameBuffer
+	inc [hl]
+	ld a, [hl]
+	cp PHONE_DISPLAY_HEIGHT
+	jr c, .loop
+	jmp PokegearPhone_UpdateCursor ; the cursor variable is shared
+
+PokegearPager_InitRowSprites:
+; One sprite per visible row (the list scrolls, so the icons are reloaded
+; into the same four slots). The first sprite is the mode arrow, which takes
+; OAM slots 0-3; row sprites take 4 slots each from slot 4.
+	xor a
+.loop
+	push af
+	swap a ; row * 16
+	add 52
+	ld d, a
+	ld e, 4 * 8 + 8
+	ld a, SPRITE_ANIM_OBJ_PARTY_MON
+	call InitSpriteAnimStruct
+	ld hl, SPRITEANIMSTRUCT_ANIM_SEQ_ID
+	add hl, bc
+	ld [hl], SPRITE_ANIM_FUNC_NULL
+	pop af
+	push af
+	add a
+	add a
+	add a
+	add $20 ; the row's 8 icon tiles
+	ld hl, SPRITEANIMSTRUCT_TILE_ID
+	add hl, bc
+	ld [hl], a
+	pop af
+	inc a
+	cp PHONE_DISPLAY_HEIGHT
+	jr c, .loop
+	; fallthrough
+
+PokegearPager_UpdateRowIcons:
+; Load the icon of each visible row and show its sprite, or hide the sprite
+; if the Call is still locked.
+	xor a
+	ld [wPokegearPagerLoadNameBuffer], a
+.loop
+	ld a, [wPokegearPagerLoadNameBuffer]
+	ld hl, wSpriteAnim2
+	ld bc, SPRITEANIMSTRUCT_LENGTH
+	call AddNTimes
+	ld bc, SPRITEANIMSTRUCT_YCOORD
+	add hl, bc
+	push hl ; hl = the sprite's y coordinate
+	ld a, [wPokegearPagerScrollPosition]
+	ld hl, wPokegearPagerLoadNameBuffer
+	add [hl]
+	ld e, a ; e = row
+	call PokegearPager_IsRowUnlocked
+	jr c, .hide
+	ld d, 0
+	ld hl, PagerCardIconSpecies
+	add hl, de
+	ld a, [hl]
+	ld [wTempIconSpecies], a
+	ld a, [wPokegearPagerLoadNameBuffer]
+	push af
+	add a
+	add a
+	add a
+	add $20
+	ld e, a ; VRAM tile
+	pop af
+	push af
+	add a
+	add a
+	add 4
+	ld d, a ; first OAM slot
+	farcall LoadPagerMonIcon
+	pop af
+	swap a
+	add 52
+	jr .set_y
+
+.hide
+	xor a ; y = 0 is off screen
+.set_y
+	pop hl
+	ld [hl], a
+	ld hl, wPokegearPagerLoadNameBuffer
+	inc [hl]
+	ld a, [hl]
+	cp PHONE_DISPLAY_HEIGHT
+	jr c, .loop
+	ret
+
+PokegearPager_LogoPals:
+; The PPS logo's tiles ($62-$6e) use BG palette 6.
+	decoord 11, 1, wAttrmap
+	ld b, 2
+.row
+	ld c, 8
+	ld a, 6
+.col
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .col
+	ld a, e
+	add SCREEN_WIDTH - 8
+	ld e, a
+	jr nc, .next_row
+	inc d
+.next_row
+	dec b
+	jr nz, .row
+	ret
+
 Pokegear_SwitchPage:
 	ld de, SFX_READ_TEXT_2
 	call PlaySFX
@@ -1615,6 +1947,10 @@ PokegearAskDeleteText:
 	text_far _PokegearAskDeleteText
 	text_end
 
+PokegearSelectPagerText:
+	text_far _PokegearSelectPagerText
+	text_end
+
 PokegearSpritesGFX:
 INCBIN "gfx/pokegear/pokegear_sprites.2bpp.lz"
 
@@ -1624,6 +1960,8 @@ PhoneTilemapRLE:
 INCBIN "gfx/pokegear/phone.tilemap.rle"
 ClockTilemapRLE:
 INCBIN "gfx/pokegear/clock.tilemap.rle"
+PagerTilemapRLE:
+INCBIN "gfx/pokegear/pager.tilemap.rle"
 
 _UpdateRadioStation:
 	jr UpdateRadioStation

@@ -491,6 +491,37 @@ endr
 	ld h, a
 	ret
 
+	assert LOW(wShadowOAM) == 0 ; LoadPagerMonIcon indexes the OAM within its page
+
+LoadPagerMonIcon:
+; PPS card rows: load wTempIconSpecies's icon into VRAM at tile e, and give
+; the four OAM sprites from slot d its colour (never shiny).
+	push de
+	ld a, [wTempIconSpecies]
+	ld [wCurIcon], a
+	ld [wCurPartySpecies], a
+	ld a, e
+	call GetIcon_a
+	and a
+	call GetMenuMonIconPalette_PredeterminedShininess
+	pop de
+	ld e, a ; palette
+	ld a, d
+	add a
+	add a
+	add LOW(wShadowOAMSprite00Attributes)
+	ld l, a
+	ld h, HIGH(wShadowOAMSprite00Attributes)
+	ld a, e
+	ld c, 4
+	ld de, 4
+.loop
+	ld [hl], a
+	add hl, de
+	dec c
+	jr nz, .loop
+	ret
+
 GetIconBank:
 	ld a, [wCurIcon]
 	cp MANKEY ; first species in "Mon Icons 2"
