@@ -1,6 +1,6 @@
 BitmasksPointers:
 	table_width 2, BitmasksPointers
-	dw CyndaquilBitmasks
+	dw LeafeonBitmasks
 	dw QuilavaBitmasks
 	dw TyphlosionBitmasks
 	dw TotodileBitmasks

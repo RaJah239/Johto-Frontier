@@ -1,6 +1,6 @@
 AnimationIdlePointers:
 	table_width 2, AnimationIdlePointers
-	dw CyndaquilAnimationIdle
+	dw LeafeonAnimationIdle
 	dw QuilavaAnimationIdle
 	dw TyphlosionAnimationIdle
 	dw TotodileAnimationIdle

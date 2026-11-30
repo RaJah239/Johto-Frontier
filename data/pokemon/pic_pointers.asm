@@ -3,8 +3,8 @@
 PokemonPicPointers::
 ; entries correspond to Pokémon species, two apiece
 	table_width 3 * 2, PokemonPicPointers
- 	dba CyndaquilFrontpic
- 	dba CyndaquilBackpic
+ 	dba LeafeonFrontpic
+ 	dba LeafeonBackpic
  	dba QuilavaFrontpic
  	dba QuilavaBackpic
  	dba TyphlosionFrontpic

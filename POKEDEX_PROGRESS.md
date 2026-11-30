@@ -1,0 +1,91 @@
+# Pokedex migration progress
+
+Resume with `.claude-tools/dexmig` (git-excluded; python3). Run from the repo root:
+- `python3 .claude-tools/dexmig/mig.py swap OLD NEW` swaps tables/assets/refs (edits only, no build)
+- fix remaining references by hand (`mig.py remaining OLD`), build (`make -j2`), run tests, commit `[dex] Replace Old with New`
+- `python3 .claude-tools/dexmig/progress.py` regenerates this file from `.claude-tools/dexmig/state.json`
+
+Plan: 57 in-place swaps (removed -> new species in the same ID slot), then Melmetal appended as ID 253, then one atomic
+reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final verification.
+
+## Phase: swaps
+
+## Completed swaps (2/57)
+
+- SUNKERN -> GLACEON 40d427fb6
+- CYNDAQUIL -> LEAFEON  : Elm's Lab starter is Quilava; swarm table uses Flaaffy
+
+## Remaining swaps
+
+- TOTODILE -> POLIWHIRL
+- CHIKORITA -> POLIWRATH
+- TOGEPI -> POLITOED
+- CHARMANDER -> MAWILE
+- SQUIRTLE -> DUOSION
+- TURTWIG -> REUNICLUS
+- GROTLE -> COTTONEE
+- TORCHIC -> WHIMSICOTT
+- ROWLET -> MACHOKE
+- DARTRIX -> MACHAMP
+- DECIDUEYE -> SLOWKING
+- RALTS -> FOONGUS
+- SUNFLORA -> AMOONGUSS
+- PIDGEY -> DIPPLIN
+- ZUBAT -> HYDRAPPLE
+- TEDDIURSA -> ROSELIA
+- MAREEP -> ROSERADE
+- WIMPOD -> KADABRA
+- GOLISOPOD -> ALAKAZAM
+- RHYHORN -> VULPIX
+- GASTLY -> NINETALES
+- NATU -> NINETALES_A
+- KATU -> IVYSAUR
+- XATU -> VENUSAUR
+- GROWLITHE -> SABLEYE
+- ARCANINE -> SHELLDER
+- GIBLE -> CLOYSTER
+- MAKUHITA -> VIKAVOLT
+- HARIYAMA -> DUSCLOPS
+- IRON_MOTH -> DUSKNOIR
+- TROPIUS -> EELEKTROSS
+- TANGELA -> DHELMISE
+- TANGROWTH -> DRAGALGE
+- LITWICK -> HONCHKROW
+- LAMPENT -> MARSHTOMP
+- VOLTORB -> SWAMPERT
+- ELECTRODE -> JUMPLUFF
+- ELEKID -> GROVYLE
+- MAGNEMITE -> SCEPTILE
+- REMORAID -> CRABOMINABLE
+- OCTILLERY -> DONDOZO
+- MANTINE -> CYCLIZAR
+- SEEL -> KROOKODILE
+- DEWGONG -> RHYPERIOR
+- HORSEA -> MIMIKYU
+- STANTLER -> DUGTRIO_A
+- WYRDEER -> MAGMORTAR
+- SMOOCHUM -> PRIMARINA
+- SWINUB -> EXPLOUD
+- RIOLU -> TYRANTRUM
+- NIDOKING -> DRAGONITE
+- REGIROCK -> HYDREIGON
+- REGICE -> GOODRA
+- REGISTEEL -> DRAGAPULT
+- REGIGIGAS -> BAXCALIBUR
+- VICTINI -> VOLCANION
+
+## Issues / flags
+
+- KrisGroup (unused dummy trainer) had only Cyndaquil: now Quilava lv5 so the party is not empty (review)
+- Starters: Elm's Lab now gives Quilava/Croconaw/Bayleef at lv5 (Cyndaquil/Totodile/Chikorita removed)
+
+## Testing
+- Build: rgbds 0.7.0 `make -j2`, EXIT 0, no new warnings per swap.
+- Per swap: quick subset of .claude-tools/romtest tests compared with a baseline run of the original commit; full suite every few swaps.
+- Known baseline failures (unchanged): test_cherry_blossoms 20/21, test_gallade_call 4/5, test_map_blocks (error), test_map_weather.
+- No emulator available: nothing was run in an emulator or on hardware. Graphics were checked only by the build (rgbgfx) and the decompress test.
+
+## Placeholder assets (created, not taken from another repo)
+- Cries: all new species reuse an existing cry ID with custom pitch/length (placeholder, see .claude-tools/dexmig/newdata.py CRY).
+- Dex text, base stats, heights/weights for species not in polishedcrystal/sour were authored from canonical values.
+- Footprints missing in other repos were drawn as simple placeholder shapes (footprints.py).

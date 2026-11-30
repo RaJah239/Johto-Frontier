@@ -27,7 +27,7 @@
 
 	; first 151 pokemon
 	const_def 1
-	const CYNDAQUIL  ; 01
+	const LEAFEON  ; 01
 	const QUILAVA    ; 02
 	const TYPHLOSION ; 03
 	const TOTODILE   ; 04

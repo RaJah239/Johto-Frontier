@@ -1,6 +1,6 @@
 EggMovePointers::
 	table_width 2, EggMovePointers
-	dw CyndaquilEggMoves
+	dw NoEggMoves
 	dw QuilavaEggMoves
 	dw TyphlosionEggMoves
 	dw NoEggMoves

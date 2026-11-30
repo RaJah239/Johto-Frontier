@@ -206,8 +206,8 @@ CyndaquilPokeBallScript:
 	isdialogueminimal
 	iftrue .skipthis2
 	reanchormap
-	pokepic CYNDAQUIL
-	cry CYNDAQUIL
+	pokepic QUILAVA
+	cry QUILAVA
 	waitbutton
 	closepokepic
 .skipthis2
@@ -220,13 +220,13 @@ CyndaquilPokeBallScript:
 	isdialogueminimal
 	iftrue .skipthis3
 	waitsfx
-	getmonname STRING_BUFFER_3, CYNDAQUIL
+	getmonname STRING_BUFFER_3, QUILAVA
 	writetext ReceivedStarterText
 	playsound SFX_CAUGHT_MON
 	waitsfx
 	promptbutton
 .skipthis3
-	givepoke CYNDAQUIL, 5, BERRY
+	givepoke QUILAVA, 5, BERRY
 	closetext
 	checkevent EVENT_GOT_TOTODILE_FROM_ELM
 	iffalse .exit_this_scene2
@@ -244,12 +244,12 @@ CyndaquilPokeBallScript:
 
 TakeCyndaquilText:
 	text "Elm: You'll take"
-	line "Cyndaquil, the"
+	line "Quilava, the"
 	cont "fire #mon?"
 	done
 
 TakeCyndaquilTextMin:
-	text "Take Cyndaquil?"
+	text "Take Quilava?"
 	done
 
 ReceivedStarterText:

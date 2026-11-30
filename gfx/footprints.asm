@@ -6,7 +6,7 @@ Footprints:
 ; Entries correspond to Pokémon species, two apiece, 8 tops then 8 bottoms
 	table_width LEN_1BPP_TILE * 4, Footprints
 
- INCBIN "gfx/footprints/cyndaquil.1bpp" 
+ INCBIN "gfx/footprints/leafeon.1bpp" ; LEAFEON
  INCBIN "gfx/footprints/quilava.1bpp"
  INCBIN "gfx/footprints/typhlosion.1bpp"
  INCBIN "gfx/footprints/totodile.1bpp"

@@ -1,6 +1,6 @@
 PokemonNames::
 	table_width NAME_LENGTH - 1, PokemonNames
-	db "Cyndaquil@"
+	db "Leafeon@@@"
 	db "Quilava@@@"
 	db "Typhlosion"
 	db "Totodile@@"

@@ -42,7 +42,7 @@ AlphabeticalPokedexOrder:
 	db CRADILY
 	db CROBAT
 	db CROCONAW
-	db CYNDAQUIL
+	db LEAFEON
 	db DARKRAI
 	db DARTRIX
 	db DECIDUEYE

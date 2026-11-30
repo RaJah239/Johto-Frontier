@@ -2,7 +2,7 @@
 
 NewPokedexOrder:
 	table_width 1, NewPokedexOrder
-	db CYNDAQUIL
+	db LEAFEON
 	db QUILAVA
 	db TYPHLOSION
 	db TOTODILE

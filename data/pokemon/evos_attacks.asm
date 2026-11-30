@@ -17,8 +17,6 @@ INCLUDE "data/pokemon/evos_attacks_pointers.asm"
 
 EvosAttacks::
 
-CyndaquilEvosAttacks:
-	db EVOLVE_LEVEL, 16, QUILAVA
 QuilavaEvosAttacks:
 	db EVOLVE_LEVEL, 36, TYPHLOSION
 TyphlosionEvosAttacks:
@@ -120,6 +118,7 @@ NoctowlEvosAttacks:
 ZubatEvosAttacks: ; lv 25 evo
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+LeafeonEvosAttacks:
 GlaceonEvosAttacks:
 TeddiursaEvosAttacks: ; lv 30 evo
 UrsaringEvosAttacks:

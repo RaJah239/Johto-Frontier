@@ -1,4 +1,4 @@
-CyndaquilBitmasks:  INCLUDE "gfx/pokemon/cyndaquil/bitmask.asm"
+LeafeonBitmasks:  INCLUDE "gfx/pokemon/leafeon/bitmask.asm"
 QuilavaBitmasks:    INCLUDE "gfx/pokemon/quilava/bitmask.asm"
 TyphlosionBitmasks: INCLUDE "gfx/pokemon/typhlosion/bitmask.asm"
 TotodileBitmasks:   INCLUDE "gfx/pokemon/totodile/bitmask.asm"

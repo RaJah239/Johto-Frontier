@@ -335,7 +335,7 @@ SetAllUnownCaught:
 FillPokedex:
 	ld a, UNOWN_A
 	ld [wFirstUnownSeen], a
-	ld a, CYNDAQUIL
+	ld a, 1
 	ld [wScriptVar], a
 .loop
 	ld a, [wScriptVar]
