@@ -622,29 +622,29 @@ SwarmGrassWildMons:
 	map_id SILVER_CAVE_OUTSIDE
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
+	db 5, SNEASLER
+	db 5, SNEASLER
+	db 5, SNEASLER
+	db 5, SNEASLER
+	db 5, SNEASLER
+	db 5, SNEASLER
+	db 5, SNEASLER
 	; day
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
+	db 5, SNEASLER
+	db 5, SNEASLER
+	db 5, SNEASLER
+	db 5, SNEASLER
+	db 5, SNEASLER
+	db 5, SNEASLER
+	db 5, SNEASLER
 	; nite
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
-	db 5, TOGEPI
+	db 5, HOUNDOOM
+	db 5, HOUNDOOM
+	db 5, HOUNDOOM
+	db 5, HOUNDOOM
+	db 5, HOUNDOOM
+	db 5, HOUNDOOM
+	db 5, HOUNDOOM
 
 ; Torchic swarm
 	map_id ROUTE_10

@@ -11,7 +11,7 @@ EvosAttacksPointers::
 	dw PoliwrathEvosAttacks
 	dw BayleefEvosAttacks
 	dw MeganiumEvosAttacks
-	dw TogepiEvosAttacks
+	dw PolitoedEvosAttacks
 	dw TogeticEvosAttacks
 	dw TogekissEvosAttacks
 	dw CharmanderEvosAttacks

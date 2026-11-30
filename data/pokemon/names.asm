@@ -9,7 +9,7 @@ PokemonNames::
 	db "Poliwrath@"
 	db "Bayleef@@@"
 	db "Meganium@@"
-	db "Togepi@@@@"
+	db "Politoed@@"
 	db "Togetic@@@"
 	db "Togekiss@@"
 	db "Charmander"

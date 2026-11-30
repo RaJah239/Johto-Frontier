@@ -21,8 +21,8 @@ PokemonPicPointers::
  	dba BayleefBackpic
  	dba MeganiumFrontpic
  	dba MeganiumBackpic
- 	dba TogepiFrontpic
- 	dba TogepiBackpic
+ 	dba PolitoedFrontpic
+ 	dba PolitoedBackpic
  	dba TogeticFrontpic
  	dba TogeticBackpic
  	dba TogekissFrontpic

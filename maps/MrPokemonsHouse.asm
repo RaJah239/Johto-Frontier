@@ -51,7 +51,7 @@ MrPokemonsHouse_MrPokemonScript:
 	promptbutton
 	readvar VAR_PARTYCOUNT
 	ifequal PARTY_LENGTH, .PartyFull
-	giveegg TOGEPI, EGG_LEVEL
+	giveegg TOGETIC, EGG_LEVEL
 	callstd ReceiveTogepiEggScript
 	setevent EVENT_MR_POKEMON_TOGEPI_EGG
 .LifeIsDelightful:

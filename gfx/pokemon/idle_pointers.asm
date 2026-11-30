@@ -9,7 +9,7 @@ AnimationIdlePointers:
 	dw PoliwrathAnimationIdle
 	dw BayleefAnimationIdle
 	dw MeganiumAnimationIdle
-	dw TogepiAnimationIdle
+	dw PolitoedAnimationIdle
 	dw TogeticAnimationIdle
 	dw TogekissAnimationIdle
 	dw CharmanderAnimationIdle

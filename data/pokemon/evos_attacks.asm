@@ -66,7 +66,6 @@ CroconawEvosAttacks:
 FeraligatrEvosAttacks:
 BayleefEvosAttacks:
 MeganiumEvosAttacks:
-TogepiEvosAttacks:
 TogeticEvosAttacks:
 TogekissEvosAttacks:
 CharmanderEvosAttacks:
@@ -116,6 +115,7 @@ NoctowlEvosAttacks:
 ZubatEvosAttacks: ; lv 25 evo
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+PolitoedEvosAttacks:
 PoliwrathEvosAttacks:
 PoliwhirlEvosAttacks:
 LeafeonEvosAttacks:

@@ -10,16 +10,16 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (4/57)
+## Completed swaps (5/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
 - TOTODILE -> POLIWHIRL c75958811 : Elm's Lab starter is Croconaw
-- CHIKORITA -> POLIWRATH  : Elm's Lab starter is Bayleef
+- CHIKORITA -> POLIWRATH 9391755d3 : Elm's Lab starter is Bayleef
+- TOGEPI -> POLITOED  : Mr. Pokemon's egg is Togetic
 
 ## Remaining swaps
 
-- TOGEPI -> POLITOED
 - CHARMANDER -> MAWILE
 - SQUIRTLE -> DUOSION
 - TURTWIG -> REUNICLUS

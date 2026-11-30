@@ -9,7 +9,7 @@ AnimationPointers:
 	dw PoliwrathAnimation
 	dw BayleefAnimation
 	dw MeganiumAnimation
-	dw TogepiAnimation
+	dw PolitoedAnimation
 	dw TogeticAnimation
 	dw TogekissAnimation
 	dw CharmanderAnimation

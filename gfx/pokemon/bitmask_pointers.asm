@@ -9,7 +9,7 @@ BitmasksPointers:
 	dw PoliwrathBitmasks
 	dw BayleefBitmasks
 	dw MeganiumBitmasks
-	dw TogepiBitmasks
+	dw PolitoedBitmasks
 	dw TogeticBitmasks
 	dw TogekissBitmasks
 	dw CharmanderBitmasks

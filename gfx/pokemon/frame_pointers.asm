@@ -9,7 +9,7 @@ FramesPointers:
 	dw PoliwrathFrames
 	dw BayleefFrames
 	dw MeganiumFrames
-	dw TogepiFrames
+	dw PolitoedFrames
 	dw TogeticFrames
 	dw TogekissFrames
 	dw CharmanderFrames

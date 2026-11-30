@@ -11,7 +11,7 @@ NewPokedexOrder:
 	db POLIWRATH
 	db BAYLEEF
 	db MEGANIUM
-	db TOGEPI
+	db POLITOED
 	db TOGETIC
 	db TOGEKISS
 	db CHARMANDER

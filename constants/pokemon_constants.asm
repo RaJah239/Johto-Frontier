@@ -36,7 +36,7 @@
 	const POLIWRATH  ; 07
 	const BAYLEEF    ; 08
 	const MEGANIUM   ; 09
-	const TOGEPI     ; 0a
+	const POLITOED     ; 0a
 	const TOGETIC    ; 0b
 	const TOGEKISS   ; 0c
 	const CHARMANDER ; 0d

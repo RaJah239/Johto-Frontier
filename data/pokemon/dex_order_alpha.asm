@@ -220,7 +220,7 @@ AlphabeticalPokedexOrder:
 	db TENTACOOL
 	db TENTACRUEL
 	db TOGEKISS
-	db TOGEPI
+	db POLITOED
 	db TOGETIC
 	db TORCHIC
 	db TORTERRA

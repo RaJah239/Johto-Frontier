@@ -11,7 +11,7 @@ IconPointers:
 	dw PoliwrathIcon
 	dw BayleefIcon
 	dw MeganiumIcon
-	dw TogepiIcon
+	dw PolitoedIcon
 	dw TogeticIcon
 	dw TogekissIcon
 	dw CharmanderIcon

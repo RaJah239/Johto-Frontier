@@ -10,7 +10,7 @@ PokedexDataPointerTable:
  	dba PoliwrathPokedexEntry
  	dba BayleefPokedexEntry
  	dba MeganiumPokedexEntry
- 	dba TogepiPokedexEntry
+ 	dba PolitoedPokedexEntry
  	dba TogeticPokedexEntry
  	dba TogekissPokedexEntry
  	dba CharmanderPokedexEntry

@@ -15,7 +15,7 @@ Footprints:
  INCBIN "gfx/footprints/poliwrath.1bpp" ; POLIWRATH
  INCBIN "gfx/footprints/bayleef.1bpp"
  INCBIN "gfx/footprints/meganium.1bpp"
- INCBIN "gfx/footprints/togepi.1bpp"  
+ INCBIN "gfx/footprints/politoed.1bpp" ; POLITOED
  INCBIN "gfx/footprints/togetic.1bpp"
  INCBIN "gfx/footprints/togekiss.1bpp"
  INCBIN "gfx/footprints/charmander.1bpp"
