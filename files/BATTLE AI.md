@@ -132,7 +132,7 @@ Each kind of move gets its own check. The main ones:
   - Encore only when faster
   - Attract mostly on your Pokémon's first turn, never on Oblivious
   - U-turn and other pivot moves are favoured when you could knock it out in two hits but it can't do the same to you
-- **Rocky Helmet and Rough Skin:** a damaging move that makes contact against your Pokémon with a Rocky Helmet or Rough Skin is discouraged for each of them (once more when its Pokémon is at or below 1/4 HP). Magic Guard Pokémon aren't discouraged, since they take no recoil. The 1-on-1 check counts the recoil too, so it avoids switching into a contact hitter that wins only just, and prefers a Magic Guard or non-contact Pokémon against your punishers.
+- **Rocky Helmet and Rough Skin:** a damaging move that makes contact against your Pokémon with a Rocky Helmet or Rough Skin is discouraged for each of them (once more when its Pokémon is at or below 1/4 HP). Magic Guard Pokémon aren't discouraged, since they take no recoil. See "Playing around Rocky Helmet and Rough Skin" below.
 - **Flinch moves:** only favoured when it's faster and you're paralyzed, or when it has Serene Grace
 - **Thunderbolt and similar attacks** aren't avoided just because you can't be paralyzed
 - **Priority from abilities:**
@@ -363,6 +363,19 @@ After a knock-out, U-turn, Volt Switch, Teleport, Baton Pass or a smart switch, 
    - otherwise, a random one
 
 It won't send in a Pokémon whose entry ability would lower a stat your Contrary Pokémon would then raise to its benefit. Roar and Whirlwind bring in a random Pokémon.
+
+### Playing around Rocky Helmet and Rough Skin
+Your Pokémon punishes a contact move if it holds a Rocky Helmet or has Rough Skin (each hurts the attacker for 1/8 of its max HP, so both together 1/4). Neither works on a Magic Guard attacker. Contact means a physical move that touches the target, plus Drain Kiss; the exceptions are listed in `NonContactMoves` in `engine/battle/contact_recoil.asm`.
+
+**Choosing a move:** a damaging contact move against your punisher gets a worse score for each punisher, and one more when its Pokémon is at or below 1/4 HP, where the recoil hurts most. So it prefers a special or non-contact move that does similar damage. Status moves and non-contact moves are never discouraged, and neither is anything from a Magic Guard Pokémon. It's a nudge, not a ban: other layers can still pick the move.
+
+**The 1-on-1 check and switching:**
+- Whenever a side's strongest move makes contact against a punisher, that side loses the recoil after each of its hits. This applies to both sides, so the AI also counts the recoil your Pokémon takes from its Rocky Helmet or Rough Skin.
+- The recoil can knock the attacker out, which ends the 1-on-1 for it. A Pokémon that would win with 1/8 HP to spare against a punisher loses to one with a Rocky Helmet *and* Rough Skin.
+- The hit your Pokémon deals as the AI's Pokémon comes in counts too, so a punisher it switches into can hurt your Pokémon before the fight starts.
+- So when it picks a Pokémon to send in or decides whether to switch, a Magic Guard Pokémon, or one whose strongest move doesn't make contact, loses less HP against your punisher and is preferred over a physical contact attacker. It can also be the reason a switch is worth it at all.
+
+**What it doesn't model:** the recoil is based on its strongest move, not on a priority move or a Gale Wings hit used instead; a multi-hit move counts as one hit; and it doesn't know to swap your Pokémon's item away or to Knock Off it.
 
 ## Thinking time
 All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans) and decides on a switch after you pick (up to about 0.4 seconds when its Pokémon is losing and it plays out every other Pokémon; usually much less, and none at all when it already found a winning move).
