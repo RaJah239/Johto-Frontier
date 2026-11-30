@@ -1876,7 +1876,7 @@ PokegearPager_InitRowSprites:
 	swap a ; row * 16
 	add 52
 	ld d, a
-	ld e, 4 * 8 + 8
+	ld e, 3 * 8 + 8
 	ld a, SPRITE_ANIM_OBJ_PARTY_MON
 	call InitSpriteAnimStruct
 	ld hl, SPRITEANIMSTRUCT_ANIM_SEQ_ID
