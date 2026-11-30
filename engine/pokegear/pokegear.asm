@@ -277,13 +277,6 @@ InitPokegearTilemap:
 
 .return_from_jumptable
 	call Pokegear_FinishTilemap
-; On the Map card the landmark name goes over the PPS tab.
-	ld a, [wPokegearCard]
-	cp POKEGEARCARD_MAP
-	jr nz, .not_map
-	ld a, [wPokegearMapCursorLandmark]
-	call PokegearMap_UpdateLandmarkName
-.not_map
 	call TownMapPals
 	ld a, [wPokegearCard]
 	cp POKEGEARCARD_PAGER
@@ -414,9 +407,6 @@ Pokegear_FinishTilemap:
 	ld a, [de]
 	bit POKEGEAR_RADIO_CARD_F, a
 	call nz, .PlaceRadioIcon
-	ld a, [de]
-	bit POKEGEAR_PAGER_CARD_F, a
-	call nz, .PlacePagerIcon
 	hlcoord 0, 0
 	ld a, $46
 	jr .PlacePokegearCardIcon
@@ -430,21 +420,6 @@ Pokegear_FinishTilemap:
 	hlcoord 4, 0
 	ld a, $44
 	jr .PlacePokegearCardIcon
-
-.PlacePagerIcon:
-; the PPS tab (tiles $5e $5f / $60 $61) is the fifth, at x = 8
-	hlcoord 8, 0
-	ld a, $5e
-	ld [hli], a
-	inc a
-	ld [hld], a
-	ld bc, SCREEN_WIDTH
-	add hl, bc
-	inc a
-	ld [hli], a
-	inc a
-	ld [hl], a
-	ret
 
 .PlaceRadioIcon:
 	hlcoord 6, 0
@@ -546,13 +521,6 @@ PokegearClock_Joypad:
 	jr .done
 
 .left
-	ld a, [wPokegearFlags]
-	bit POKEGEAR_PAGER_CARD_F, a
-	jr z, .no_pager_card
-	lb bc, POKEGEARCARD_PAGER, POKEGEARSTATE_PAGERINIT
-	jr .done
-
-.no_pager_card
  	; if have radio card, load that, else, load phone
  	ld a, [wPokegearFlags]
  	bit POKEGEAR_RADIO_CARD_F, a
@@ -1117,7 +1085,7 @@ PokegearRadio_Joypad:
 	ld a, [hl]
  	and D_RIGHT ; act like you have no phone and no map going left, takes to clock
  	; jr nz, .right	
- 	jr nz, .to_pager
+ 	jr nz, .no_map
 	ld a, [wPokegearRadioChannelAddr]
 	ld l, a
 	ld a, [wPokegearRadioChannelAddr + 1]
@@ -1141,13 +1109,6 @@ PokegearRadio_Joypad:
 	bit POKEGEAR_MAP_CARD_F, a
 	jr z, .no_map
 	lb bc, POKEGEARCARD_MAP, POKEGEARSTATE_MAPCHECKREGION
-	jr .switch_page
-
-.to_pager
-	ld a, [wPokegearFlags]
-	bit POKEGEAR_PAGER_CARD_F, a
-	jr z, .no_map
-	lb bc, POKEGEARCARD_PAGER, POKEGEARSTATE_PAGERINIT
 	jr .switch_page
 
 .no_map
