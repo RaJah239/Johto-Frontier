@@ -146,7 +146,7 @@ ItemNameOrder:
 
 
 ; NEXT POCKET
-; Battle Pocket - 59 total
+; Battle Pocket - 60 total
 
 ; Battle related Held Items
 	db AMULET_COIN
@@ -189,6 +189,7 @@ ItemNameOrder:
 	db POLAR_FANG
 	db POLKADOT_BOW
 	db POISON_BARB
+	db PROTECT_PADS
 	db QUICK_CLAW
 	db RAIN_SHARD
 	db ROCKY_HELMET
@@ -239,7 +240,7 @@ ItemNameOrder:
 	db ROOT_FOSSIL
 
 ; NEXT POCKET
-; Key Items Pocket - 26 total
+; Key Items Pocket - 25 total
 ; Permanent Key Items
 ; Items that are possibly frequently used
 	db MUSIC_PLAYER
@@ -261,7 +262,6 @@ ItemNameOrder:
 
 ; HM items
 	db MAREEP_CALL
-	db TAUROS_CALL
 	db SCYTHER_CALL
 	db TANGELA_CALL
 	db LANTURN_CALL
@@ -442,6 +442,7 @@ ItemAlphaOrder:
 	db PP_MAX
 	db PP_UP
 	db PREMIER_BALL
+	db PROTECT_PADS
 	db PROTEIN
 	db PRZCUREBERRY
 	db PSNCUREBERRY
@@ -484,7 +485,6 @@ ItemAlphaOrder:
 	db SUPER_ROD
 	db SURF_MAIL
 	db TANGELA_CALL
-	db TAUROS_CALL
 	db THUNDERSTONE
 	db TINYMUSHROOM
 	db TOXIC_ORB

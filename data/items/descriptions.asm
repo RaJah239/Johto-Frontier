@@ -195,7 +195,7 @@ ItemDescriptions:
 	dw ExpCandyLDesc
 	dw ExpCandyXLDesc
 	dw PremierBallDesc
-	dw TaurosCallDesc
+	dw ProtectPadsDesc
 	dw SurfMailDesc
 	dw LiteBlueMailDesc
 	dw PortraitMailDesc
@@ -484,9 +484,9 @@ DonphanCallDesc:
 	db   "Calls a DONPHAN to"
 	next "move boulders.@"
 
-TaurosCallDesc:
-	db   "Calls a Tauros to"
-	next "headbutt trees.@"
+ProtectPadsDesc:
+	db   "Blocks Rough Skin"
+	next "& Rocky Helmet.@"
 
 HasteHerbDesc:
 	db   "Raises Speed at"

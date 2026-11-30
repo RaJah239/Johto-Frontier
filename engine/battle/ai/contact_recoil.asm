@@ -1,11 +1,25 @@
 ; Rocky Helmet / Rough Skin in the AI (the battle side: engine/battle/contact_recoil.asm).
 ; A contact move that really hurts a mon with a punisher costs the attacker 1/8 of
-; its max HP per punisher, unless the attacker has Magic Guard.
+; its max HP per punisher, unless the attacker has Magic Guard or holds Protect Pads.
 
 AI_ContactPunishCount:
 ; e = 0: the enemy's mon attacks the player's, 1: the other way round.
 ; Returns a = the number (0-2) of punishers the defender has (Rough Skin, Rocky
-; Helmet); 0 if the attacker has Magic Guard. Clobbers bc, de, hl.
+; Helmet); 0 if the attacker has Magic Guard or holds Protect Pads. Clobbers bc, de, hl.
+	ld a, e
+	and a
+	ld a, [wEnemyMonItem]
+	jr z, .atk_item
+	ld a, [wBattleMonItem]
+.atk_item
+	ld [wNamedObjectIndex], a
+	ld b, a
+	push de
+	callfar GetItemHeldEffect
+	pop de
+	ld a, b
+	cp HELD_PROTECT_PADS
+	jr z, .none
 	ld a, e
 	and a
 	jr nz, .player_attacks

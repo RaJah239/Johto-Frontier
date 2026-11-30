@@ -194,7 +194,7 @@ ItemNames::
 	li "Exp.Candy L"
 	li "Exp.Candy XL"
 	li "Premier Ball"
-	li "Tauros Call"
+	li "Protect Pads"
 	li "Surf Mail"
 	li "LiteBlueMail"
 	li "PortraitMail"

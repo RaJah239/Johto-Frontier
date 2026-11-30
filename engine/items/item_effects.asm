@@ -208,10 +208,10 @@ ItemEffects:
 	dw ExpCandyEffect      ; EXP_CANDY_L
 	dw ExpCandyEffect      ; EXP_CANDY_XL
 	dw PokeBallEffect      ; PREMIER_BALL
-	dw TaurosCallEffect    ; TAUROS_CALL
-	assert_table_length TAUROS_CALL
+	dw NoEffect            ; PROTECT_PADS
+	assert_table_length PROTECT_PADS
 
-; The items past TAUROS_CALL do not have effect entries:
+; The items past PROTECT_PADS do not have effect entries:
 ;	SURF_MAIL
 ;	LITEBLUEMAIL
 ;	PORTRAITMAIL

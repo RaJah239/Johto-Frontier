@@ -3,7 +3,8 @@
 ; ==========================================================
 ; A move that makes contact and hurts the target's HP (not its Substitute)
 ; costs its user 1/8 of its max HP when the target has Rough Skin (its popup
-; shows first) and another 1/8 when it holds a Rocky Helmet.
+; shows first) and another 1/8 when it holds a Rocky Helmet. A user holding
+; Protect Pads takes neither.
 ; It's applied from BattleCommand_CheckFaint, right after the hit (text,
 ; then the HP bar), before Life Orb's recoil. A Magic Guard user takes no
 ; damage. If the recoil knocks the user out, the rest of its move is cut off.
@@ -32,6 +33,11 @@ ApplyContactRecoil::
 	ld hl, MagicGuardPokemon
 	call IsInAbilityList
 	jr c, .none
+	; Protect Pads: the user takes no recoil
+	farcall GetUserItem
+	ld a, b
+	cp HELD_PROTECT_PADS
+	jr z, .none
 
 	; Rough Skin (its popup slides over the target; skipped when Neutralizing
 	; Gas suppresses it)

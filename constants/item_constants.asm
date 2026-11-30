@@ -200,7 +200,7 @@
  	const EXP_CANDY_L
  	const EXP_CANDY_XL
 	const PREMIER_BALL
- 	const TAUROS_CALL
+ 	const PROTECT_PADS
 ; mail
  	const SURF_MAIL
 	const LITEBLUEMAIL

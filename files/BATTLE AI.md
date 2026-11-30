@@ -132,7 +132,7 @@ Each kind of move gets its own check. The main ones:
   - Encore only when faster
   - Attract mostly on your Pokémon's first turn, never on Oblivious
   - U-turn and other pivot moves are favoured when you could knock it out in two hits but it can't do the same to you
-- **Rocky Helmet and Rough Skin:** a damaging move that makes contact against your Pokémon with a Rocky Helmet or Rough Skin is discouraged for each of them (once more when its Pokémon is at or below 1/4 HP). Magic Guard Pokémon aren't discouraged, since they take no recoil. See "Playing around Rocky Helmet and Rough Skin" below.
+- **Rocky Helmet and Rough Skin:** a damaging move that makes contact against your Pokémon with a Rocky Helmet or Rough Skin is discouraged for each of them (once more when its Pokémon is at or below 1/4 HP). Magic Guard Pokémon and Protect Pads holders aren't discouraged, since they take no recoil. See "Playing around Rocky Helmet and Rough Skin" below.
 - **Flinch moves:** only favoured when it's faster and you're paralyzed, or when it has Serene Grace
 - **Thunderbolt and similar attacks** aren't avoided just because you can't be paralyzed
 - **Priority from abilities:**
@@ -365,7 +365,7 @@ After a knock-out, U-turn, Volt Switch, Teleport, Baton Pass or a smart switch, 
 It won't send in a Pokémon whose entry ability would lower a stat your Contrary Pokémon would then raise to its benefit. Roar and Whirlwind bring in a random Pokémon.
 
 ### Playing around Rocky Helmet and Rough Skin
-Your Pokémon punishes a contact move if it holds a Rocky Helmet or has Rough Skin (each hurts the attacker for 1/8 of its max HP, so both together 1/4). Neither works on a Magic Guard attacker. Contact means a physical move that touches the target, plus Drain Kiss; the exceptions are listed in `NonContactMoves` in `engine/battle/contact_recoil.asm`.
+Your Pokémon punishes a contact move if it holds a Rocky Helmet or has Rough Skin (each hurts the attacker for 1/8 of its max HP, so both together 1/4). Neither works on a Magic Guard attacker or one holding Protect Pads. Contact means a physical move that touches the target, plus Drain Kiss; the exceptions are listed in `NonContactMoves` in `engine/battle/contact_recoil.asm`.
 
 **Choosing a move:** a damaging contact move against your punisher gets a worse score for each punisher, and one more when its Pokémon is at or below 1/4 HP, where the recoil hurts most. So it prefers a special or non-contact move that does similar damage. Status moves and non-contact moves are never discouraged, and neither is anything from a Magic Guard Pokémon. It's a nudge, not a ban: other layers can still pick the move.
 
