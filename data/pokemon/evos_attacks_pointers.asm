@@ -63,7 +63,7 @@ EvosAttacksPointers::
 	dw HydrappleEvosAttacks
 	dw GolbatEvosAttacks
 	dw CrobatEvosAttacks
-	dw TeddiursaEvosAttacks
+	dw RoseliaEvosAttacks
 	dw UrsaringEvosAttacks
 	dw UrsalunaEvosAttacks
 	dw UrsalunaBEvosAttacks

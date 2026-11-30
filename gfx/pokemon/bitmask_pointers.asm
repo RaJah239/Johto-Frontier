@@ -61,7 +61,7 @@ BitmasksPointers:
 	dw HydrappleBitmasks
 	dw GolbatBitmasks
 	dw CrobatBitmasks
-	dw TeddiursaBitmasks
+	dw RoseliaBitmasks
 	dw UrsaringBitmasks
 	dw UrsalunaBitmasks
 	dw UrsalunaBBitmasks

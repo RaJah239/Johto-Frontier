@@ -61,7 +61,7 @@ NoctowlPokedexEntry::    INCLUDE "data/pokemon/dex_entries/noctowl.asm"
 HydrapplePokedexEntry::      INCLUDE "data/pokemon/dex_entries/hydrapple.asm"
 GolbatPokedexEntry::     INCLUDE "data/pokemon/dex_entries/golbat.asm"
 CrobatPokedexEntry::     INCLUDE "data/pokemon/dex_entries/crobat.asm"
-TeddiursaPokedexEntry::  INCLUDE "data/pokemon/dex_entries/teddiursa.asm"
+RoseliaPokedexEntry::  INCLUDE "data/pokemon/dex_entries/roselia.asm"
 UrsaringPokedexEntry::   INCLUDE "data/pokemon/dex_entries/ursaring.asm"
 UrsalunaPokedexEntry::   INCLUDE "data/pokemon/dex_entries/ursaluna.asm"
 

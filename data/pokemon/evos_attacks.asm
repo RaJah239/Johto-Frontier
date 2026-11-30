@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+RoseliaEvosAttacks:
 HydrappleEvosAttacks:
 DipplinEvosAttacks:
 AmoongussEvosAttacks:
@@ -120,7 +121,6 @@ PoliwrathEvosAttacks:
 PoliwhirlEvosAttacks:
 LeafeonEvosAttacks:
 GlaceonEvosAttacks:
-TeddiursaEvosAttacks: ; lv 30 evo
 UrsaringEvosAttacks:
 UrsalunaEvosAttacks:
 UrsalunaBEvosAttacks:

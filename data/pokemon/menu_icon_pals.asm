@@ -68,7 +68,7 @@ MonMenuIconPals:
 	icon_pals GREEN, TEAL ; HYDRAPPLE
 	icon_pals BLUE,   GREEN  ; GOLBAT
 	icon_pals PURPLE, PINK   ; CROBAT
-	icon_pals BROWN,  GREEN  ; TEDDIURSA
+	icon_pals PINK, BLUE ; ROSELIA
 	icon_pals BROWN,  GREEN  ; URSARING
 	icon_pals BROWN,  RED    ; URSALUNA
 	icon_pals BROWN,  RED    ; URSALUNA_B

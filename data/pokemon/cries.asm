@@ -67,7 +67,7 @@ PokemonCries::
 	mon_cry CRY_WEEPINBELL,  -100,  320 ; HYDRAPPLE
 	mon_cry CRY_SQUIRTLE,     250,   256 ; GOLBAT
 	mon_cry CRY_SQUIRTLE,     -16,   320 ; CROBAT
-	mon_cry CRY_TEDDIURSA,   1954,   110 ; TEDDIURSA
+	mon_cry CRY_WEEPINBELL,   120,  200 ; ROSELIA
 	mon_cry CRY_TEDDIURSA,   1600,   216 ; URSARING
 	mon_cry CRY_TEDDIURSA,   $58e,  $0c8 ; URSALUNA
 	mon_cry CRY_TEDDIURSA,   $68c,  $0c8 ; URSALUNA_B

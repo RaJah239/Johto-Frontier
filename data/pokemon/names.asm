@@ -61,7 +61,7 @@ PokemonNames::
 	db "Hydrapple@"
 	db "Golbat@@@@"
 	db "Crobat@@@@"
-	db "Teddiursa@"
+	db "Roselia@@@"
 	db "Ursaring@@"
 	db "Ursaluna@@"
 	db "Ursaluna@@"

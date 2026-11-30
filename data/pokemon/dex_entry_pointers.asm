@@ -62,7 +62,7 @@ PokedexDataPointerTable:
  	dba HydrapplePokedexEntry
  	dba GolbatPokedexEntry
  	dba CrobatPokedexEntry
- 	dba TeddiursaPokedexEntry
+ 	dba RoseliaPokedexEntry
  	dba UrsaringPokedexEntry
  	dba UrsalunaPokedexEntry
  	dba UrsalunaBPokedexEntry

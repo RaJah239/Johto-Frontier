@@ -63,7 +63,7 @@ NewPokedexOrder:
 	db HYDRAPPLE
 	db GOLBAT
 	db CROBAT
-	db TEDDIURSA
+	db ROSELIA
 	db URSARING
 	db URSALUNA
 	db URSALUNA_B

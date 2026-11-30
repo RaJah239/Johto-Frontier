@@ -216,7 +216,7 @@ AlphabeticalPokedexOrder:
 	db TANGELA
 	db TANGROWTH
 	db TAUROS
-	db TEDDIURSA
+	db ROSELIA
 	db TENTACOOL
 	db TENTACRUEL
 	db TOGEKISS

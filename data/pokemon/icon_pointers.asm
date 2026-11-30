@@ -63,7 +63,7 @@ IconPointers:
 	dw HydrappleIcon
 	dw GolbatIcon
 	dw CrobatIcon
-	dw TeddiursaIcon
+	dw RoseliaIcon
 	dw UrsaringIcon
 	dw UrsalunaIcon
 	dw UrsalunaBIcon

@@ -594,29 +594,29 @@ SwarmGrassWildMons:
 	map_id DARK_CAVE_VIOLET_ENTRANCE
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
 	; day
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
 	; nite
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
-	db 5, TEDDIURSA
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
+	db 5, WOOPER
 
 ; Togepi swarm
 	map_id SILVER_CAVE_OUTSIDE

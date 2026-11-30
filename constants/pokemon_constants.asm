@@ -88,7 +88,7 @@
 	const HYDRAPPLE      ; 3b
 	const GOLBAT     ; 3c
 	const CROBAT     ; 3d
-	const TEDDIURSA  ; 3e
+	const ROSELIA  ; 3e
 	const URSARING   ; 3f
 	const URSALUNA   ; 40
 	const URSALUNA_B ; 41

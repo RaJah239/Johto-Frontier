@@ -13,5 +13,4 @@ SometimesFleeMons:
 	db RIOLU
 	db SMOOCHUM
 	db SNUBBULL
-	db TEDDIURSA
 	db -1 ; end

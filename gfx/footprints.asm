@@ -67,7 +67,7 @@ Footprints:
  INCBIN "gfx/footprints/hydrapple.1bpp" ; HYDRAPPLE
  INCBIN "gfx/footprints/golbat.1bpp" 
  INCBIN "gfx/footprints/blank.1bpp" ; CROBAT
- INCBIN "gfx/footprints/teddiursa.1bpp"
+ INCBIN "gfx/footprints/roselia.1bpp" ; ROSELIA
  INCBIN "gfx/footprints/ursaring.1bpp" 
  INCBIN "gfx/footprints/ursaluna.1bpp" ; URSALUNA
  INCBIN "gfx/footprints/ursaluna.1bpp" ; URSALUNA_B

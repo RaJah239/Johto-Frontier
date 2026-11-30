@@ -61,7 +61,7 @@ AnimationIdlePointers:
 	dw HydrappleAnimationIdle
 	dw GolbatAnimationIdle
 	dw CrobatAnimationIdle
-	dw TeddiursaAnimationIdle
+	dw RoseliaAnimationIdle
 	dw UrsaringAnimationIdle
 	dw UrsalunaAnimationIdle
 	dw UrsalunaBAnimationIdle

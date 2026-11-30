@@ -61,7 +61,7 @@ FramesPointers:
 	dw HydrappleFrames
 	dw GolbatFrames
 	dw CrobatFrames
-	dw TeddiursaFrames
+	dw RoseliaFrames
 	dw UrsaringFrames
 	dw UrsalunaFrames
 	dw UrsalunaBFrames

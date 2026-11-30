@@ -61,7 +61,7 @@ AnimationPointers:
 	dw HydrappleAnimation
 	dw GolbatAnimation
 	dw CrobatAnimation
-	dw TeddiursaAnimation
+	dw RoseliaAnimation
 	dw UrsaringAnimation
 	dw UrsalunaAnimation
 	dw UrsalunaBAnimation

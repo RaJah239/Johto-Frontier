@@ -125,8 +125,8 @@ PokemonPicPointers::
  	dba GolbatBackpic
  	dba CrobatFrontpic
  	dba CrobatBackpic
- 	dba TeddiursaFrontpic
- 	dba TeddiursaBackpic
+ 	dba RoseliaFrontpic
+ 	dba RoseliaBackpic
  	dba UrsaringFrontpic
  	dba UrsaringBackpic
  	dba UrsalunaFrontpic
