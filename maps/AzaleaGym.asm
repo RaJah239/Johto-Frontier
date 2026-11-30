@@ -90,6 +90,7 @@ AzaleaGymBugsyScript:
 	reloadmapafterbattle
 	special RestoreMusic
 	setevent EVENT_BEAT_BUGSY
+	setflag ENGINE_PAGER_HEADBUTT ; temporary Tauros Call unlock
 	callasm ScoreAddOne
 	setevent EVENT_BEAT_BUG_CATCHER_AL
 	setevent EVENT_BEAT_BUG_CATCHER_JOSH

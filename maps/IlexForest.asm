@@ -118,7 +118,7 @@ IlexForestCharcoalMasterScript:
 		line "this."
 		done
 	promptbutton
-	verbosegiveitem SCYTHER_CALL
+	setflag ENGINE_PAGER_CUT
 	setevent EVENT_GOT_SCYTHER_CALL
 	setevent EVENT_ILEX_FOREST_SCYTHER
 	setevent EVENT_ILEX_FOREST_APPRENTICE

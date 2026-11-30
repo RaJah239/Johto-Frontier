@@ -74,7 +74,7 @@ SageLiScript:
 		cont "this Call."
 		done
 	promptbutton
-	verbosegiveitem MAREEP_CALL
+	setflag ENGINE_PAGER_FLASH
 	setevent EVENT_GOT_MAREEP_CALL
 	jumpthisopenedtext
 		text "Mareep Call lights"

@@ -40,7 +40,7 @@ OlivineCafeStrengthSailorScript:
 		para "Here, use this!"
 		done
 	promptbutton
-	verbosegiveitem DONPHAN_CALL
+	setflag ENGINE_PAGER_STRENGTH
 	setevent EVENT_GOT_DONPHAN_CALL
 .GotStrength:
 	jumpthisopenedtext

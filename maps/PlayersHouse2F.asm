@@ -81,6 +81,18 @@ if DEF(_DEBUG)
 	setflag ENGINE_PHONE_CARD
 	setflag ENGINE_MAP_CARD
 	setflag ENGINE_RADIO_CARD
+	setflag ENGINE_PAGER_CARD
+	; all PPS calls
+	setflag ENGINE_PAGER_CUT
+	setflag ENGINE_PAGER_FLY
+	setflag ENGINE_PAGER_SURF
+	setflag ENGINE_PAGER_STRENGTH
+	setflag ENGINE_PAGER_FLASH
+	setflag ENGINE_PAGER_WHIRLPOOL
+	setflag ENGINE_PAGER_WATERFALL
+	setflag ENGINE_PAGER_ROCK_SMASH
+	setflag ENGINE_PAGER_HEADBUTT
+	setflag ENGINE_PAGER_SWEET_SCENT
 	setflag ENGINE_START_MENU_WARP
 	; pokedex
 	setflag ENGINE_POKEDEX
@@ -103,16 +115,6 @@ if DEF(_DEBUG)
 	giveitem SUPER_ROD
 	giveitem SHINY_CHARM
 	; overworld calls
-	giveitem TANGELA_CALL
-	giveitem PIDGEOT_CALL
-	giveitem TAUROS_CALL
-	giveitem GALLADE_CALL
-	giveitem MAREEP_CALL
-	giveitem SCYTHER_CALL
-	giveitem DONPHAN_CALL
-	giveitem LANTURN_CALL
-	giveitem KINGDRA_CALL
-	giveitem MILOTIC_CALL
 	giveitem SQUIRTBOTTLE
 	; useful items
 	giveitem RARE_CANDY, MAX_ITEM_STACK

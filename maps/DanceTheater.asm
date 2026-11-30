@@ -190,7 +190,7 @@ DanceTheaterSurfGuy:
 		cont "--take it!"
 		done
 	promptbutton
-	verbosegiveitem LANTURN_CALL
+	setflag ENGINE_PAGER_SURF
 	setevent EVENT_GOT_LANTURN_CALL
 	jumpthisopenedtext
 		text "It's Lanturn Call!"

@@ -64,7 +64,7 @@ Route6IlexForestGateTeacherScript:
 		para "Try using this."
 		done
 	promptbutton
-	verbosegiveitem TANGELA_CALL
+	setflag ENGINE_PAGER_SWEET_SCENT
 	setevent EVENT_GOT_TANGELA_CALL
 .GotTangelaCall:
 	jumpthisopenedtext
