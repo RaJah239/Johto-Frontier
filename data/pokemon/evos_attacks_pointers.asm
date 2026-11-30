@@ -87,7 +87,7 @@ EvosAttacksPointers::
 	dw SteelixEvosAttacks
 	dw MagikarpEvosAttacks
 	dw GyaradosEvosAttacks
-	dw GastlyEvosAttacks
+	dw NinetalesEvosAttacks
 	dw HaunterEvosAttacks
 	dw GengarEvosAttacks
 	dw SwabluEvosAttacks

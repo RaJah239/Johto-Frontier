@@ -86,7 +86,7 @@ PokedexDataPointerTable:
  	dba SteelixPokedexEntry
  	dba MagikarpPokedexEntry
  	dba GyaradosPokedexEntry
- 	dba GastlyPokedexEntry
+ 	dba NinetalesPokedexEntry
  	dba HaunterPokedexEntry
  	dba GengarPokedexEntry
  	dba SwabluPokedexEntry

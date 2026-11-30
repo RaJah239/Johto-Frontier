@@ -85,7 +85,7 @@ FramesPointers:
 	dw SteelixFrames
 	dw MagikarpFrames
 	dw GyaradosFrames
-	dw GastlyFrames
+	dw NinetalesFrames
 	dw HaunterFrames
 	dw GengarFrames
 	dw SwabluFrames

@@ -85,7 +85,7 @@ AnimationPointers:
 	dw SteelixAnimation
 	dw MagikarpAnimation
 	dw GyaradosAnimation
-	dw GastlyAnimation
+	dw NinetalesAnimation
 	dw HaunterAnimation
 	dw GengarAnimation
 	dw SwabluAnimation

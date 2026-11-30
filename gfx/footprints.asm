@@ -91,7 +91,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; STEELIX
  INCBIN "gfx/footprints/blank.1bpp" ; MAGIKARP
  INCBIN "gfx/footprints/blank.1bpp" ; GYARADOS
- INCBIN "gfx/footprints/blank.1bpp" ; GASTLY
+ INCBIN "gfx/footprints/ninetales.1bpp" ; NINETALES
  INCBIN "gfx/footprints/blank.1bpp" ; HAUNTER
  INCBIN "gfx/footprints/gengar.1bpp"
  INCBIN "gfx/footprints/swablu.1bpp" 

@@ -91,7 +91,7 @@ PokemonCries::
 	mon_cry CRY_TYPHLOSION,   239,   247 ; STEELIX
 	mon_cry CRY_EKANS,        128,   128 ; MAGIKARP
 	mon_cry CRY_EKANS,          0,   256 ; GYARADOS
-	mon_cry CRY_METAPOD,        0,   256 ; GASTLY
+	mon_cry CRY_VULPIX,      -120,  360 ; NINETALES
 	mon_cry CRY_METAPOD,       48,   192 ; HAUNTER
 	mon_cry CRY_MUK,            0,   383 ; GENGAR
 	mon_cry CRY_TOGETIC,     $010,  $017 ; SWABLU FrostedGeulleisia

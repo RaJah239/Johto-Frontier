@@ -76,7 +76,7 @@ AlphabeticalPokedexOrder:
 	db GALVANTULA
 	db GARCHOMP
 	db GARDEVOIR
-	db GASTLY
+	db NINETALES
 	db GENGAR
 	db GHOLDENGO
 	db GIBLE

@@ -391,7 +391,6 @@ PartyKeeperSpeciesList:
 	db DRILBUR
 	db ONIX
 	db MAGIKARP
-	db GASTLY
 	db SWABLU
 	db NATU
 	db SMEARGLE

@@ -112,7 +112,7 @@
 	const STEELIX    ; 53
 	const MAGIKARP   ; 54
 	const GYARADOS   ; 55
-	const GASTLY     ; 56
+	const NINETALES     ; 56
 	const HAUNTER    ; 57
 	const GENGAR     ; 58
 	const SWABLU     ; 59

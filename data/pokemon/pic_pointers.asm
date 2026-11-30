@@ -173,8 +173,8 @@ PokemonPicPointers::
  	dba MagikarpBackpic
  	dba GyaradosFrontpic
  	dba GyaradosBackpic
- 	dba GastlyFrontpic
- 	dba GastlyBackpic
+ 	dba NinetalesFrontpic
+ 	dba NinetalesBackpic
  	dba HaunterFrontpic
  	dba HaunterBackpic
  	dba GengarFrontpic

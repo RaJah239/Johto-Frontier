@@ -85,7 +85,7 @@ BitmasksPointers:
 	dw SteelixBitmasks
 	dw MagikarpBitmasks
 	dw GyaradosBitmasks
-	dw GastlyBitmasks
+	dw NinetalesBitmasks
 	dw HaunterBitmasks
 	dw GengarBitmasks
 	dw SwabluBitmasks

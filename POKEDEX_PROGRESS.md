@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (22/57)
+## Completed swaps (23/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -33,11 +33,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - MAREEP -> ROSERADE dc0b93e1c : Mareep Call is now Flaaffy Call (pager, item text, NPC text)
 - WIMPOD -> KADABRA 35161d287 : Bug contest Wimpod slot -> Yanma; rebalanced Pics 5
 - GOLISOPOD -> ALAKAZAM c2d4b1f67 : Bug contest Golisopod slot -> Yanmega; BT entry removed
-- RHYHORN -> VULPIX 
+- RHYHORN -> VULPIX 8403a2598
+- GASTLY -> NINETALES  : Debug trainer Ping uses Haunter
 
 ## Remaining swaps
 
-- GASTLY -> NINETALES
 - NATU -> NINETALES_A
 - KATU -> IVYSAUR
 - XATU -> VENUSAUR
@@ -80,6 +80,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - Starters: Elm's Lab now gives Quilava/Croconaw/Bayleef at lv5 (Cyndaquil/Totodile/Chikorita removed)
 - 30 unused placeholder trainers (`L@`, Scientist/Giovanni/Proton... group chain) were Zubat-only: kept as lv2 Golbat so no party is empty (review)
 - Odd Egg entry for Teddiursa now hatches Ursaring (egg structure/probabilities unchanged)
+- Trainer Ping (debug trainer, 5 Gastly-only teams) keeps Haunter lv1-5 so no party is empty (review)
 
 ## Testing
 - Build: rgbds 0.7.0 `make -j2`, EXIT 0, no new warnings per swap.

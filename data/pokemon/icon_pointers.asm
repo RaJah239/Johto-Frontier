@@ -87,7 +87,7 @@ IconPointers:
 	dw SteelixIcon
 	dw MagikarpIcon
 	dw GyaradosIcon
-	dw GastlyIcon
+	dw NinetalesIcon
 	dw HaunterIcon
 	dw GengarIcon
 	dw SwabluIcon

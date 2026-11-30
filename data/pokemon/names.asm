@@ -85,7 +85,7 @@ PokemonNames::
 	db "Steelix@@@"
 	db "Magikarp@@"
 	db "Gyarados@@"
-	db "Gastly@@@@"
+	db "Ninetales@"
 	db "Haunter@@@"
 	db "Gengar@@@@"
 	db "Swablu@@@@"

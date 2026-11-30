@@ -531,7 +531,7 @@ ReuniclusBackpic:      INCBIN "gfx/pokemon/reuniclus/back.2bpp.lz"
 UnownHFrontpic:      INCBIN "gfx/pokemon/unown_h/front.animated.2bpp.lz"
 RegiceBackpic:       INCBIN "gfx/pokemon/regice/back.2bpp.lz"
 DrowzeeBackpic:      INCBIN "gfx/pokemon/drowzee/back.2bpp.lz"
-GastlyBackpic:       INCBIN "gfx/pokemon/gastly/back.2bpp.lz"
+NinetalesBackpic:       INCBIN "gfx/pokemon/ninetales/back.2bpp.lz"
 
 
 SECTION "Pics 18", ROMX
@@ -692,7 +692,7 @@ BronzorBackpic:      INCBIN "gfx/pokemon/bronzor/back.2bpp.lz"
 
 SECTION "Pics 26", ROMX
 HydrappleFrontpic:       INCBIN "gfx/pokemon/hydrapple/front.animated.2bpp.lz"
-GastlyFrontpic:      INCBIN "gfx/pokemon/gastly/front.animated.2bpp.lz"
+NinetalesFrontpic:      INCBIN "gfx/pokemon/ninetales/front.animated.2bpp.lz"
 OmanyteFrontpic:     INCBIN "gfx/pokemon/omanyte/front.animated.2bpp.lz"
 MagnetonFrontpic:    INCBIN "gfx/pokemon/magneton/front.animated.2bpp.lz"
 LeafeonFrontpic:   INCBIN "gfx/pokemon/leafeon/front.animated.2bpp.lz"

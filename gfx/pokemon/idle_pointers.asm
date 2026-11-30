@@ -85,7 +85,7 @@ AnimationIdlePointers:
 	dw SteelixAnimationIdle
 	dw MagikarpAnimationIdle
 	dw GyaradosAnimationIdle
-	dw GastlyAnimationIdle
+	dw NinetalesAnimationIdle
 	dw HaunterAnimationIdle
 	dw GengarAnimationIdle
 	dw SwabluAnimationIdle
