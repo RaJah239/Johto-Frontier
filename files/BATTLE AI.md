@@ -370,12 +370,13 @@ Your Pokémon punishes a contact move if it holds a Rocky Helmet or has Rough Sk
 **Choosing a move:** a damaging contact move against your punisher gets a worse score for each punisher, and one more when its Pokémon is at or below 1/4 HP, where the recoil hurts most. So it prefers a special or non-contact move that does similar damage. Status moves and non-contact moves are never discouraged, and neither is anything from a Magic Guard Pokémon. It's a nudge, not a ban: other layers can still pick the move.
 
 **The 1-on-1 check and switching:**
-- Whenever a side's strongest move makes contact against a punisher, that side loses the recoil after each of its hits. This applies to both sides, so the AI also counts the recoil your Pokémon takes from its Rocky Helmet or Rough Skin.
+- Whenever a side's hit makes contact against a punisher, that side loses the recoil after it. This applies to both sides, so the AI also counts the recoil your Pokémon takes from its Rocky Helmet or Rough Skin.
+- It checks the hit actually used that turn, not just the strongest move: a priority move that knocks out, a Gale Wings Flying move at full HP, a Hyper Beam or Giga Impact, and a forced first-turn move each count by whether that move makes contact. A strong non-contact move beside a weaker contact priority move only costs recoil on the turns it uses the contact one.
 - The recoil can knock the attacker out, which ends the 1-on-1 for it. A Pokémon that would win with 1/8 HP to spare against a punisher loses to one with a Rocky Helmet *and* Rough Skin.
 - The hit your Pokémon deals as the AI's Pokémon comes in counts too, so a punisher it switches into can hurt your Pokémon before the fight starts.
 - So when it picks a Pokémon to send in or decides whether to switch, a Magic Guard Pokémon, or one whose strongest move doesn't make contact, loses less HP against your punisher and is preferred over a physical contact attacker. It can also be the reason a switch is worth it at all.
 
-**What it doesn't model:** the recoil is based on its strongest move, not on a priority move or a Gale Wings hit used instead; a multi-hit move counts as one hit; and it doesn't know to swap your Pokémon's item away or to Knock Off it.
+**What it doesn't model:** a multi-hit move counts as one hit, and it doesn't know to Knock Off your Pokémon's item.
 
 ## Thinking time
 All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans) and decides on a switch after you pick (up to about 0.4 seconds when its Pokémon is losing and it plays out every other Pokémon; usually much less, and none at all when it already found a winning move).

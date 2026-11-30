@@ -113,6 +113,21 @@ DEF MSIM_P_DRAIN_KISS_F   EQU MSIM_P_BEST_DRAIN_F
 DEF MSIM_SIDE_ENEMY  EQU 0
 DEF MSIM_SIDE_PLAYER EQU 1
 
+; wMSimContact: whether each kind of a side's hit makes contact (Rocky Helmet,
+; Rough Skin): the enemy's in bits 0-3, the player's in bits 4-7
+DEF MSIM_C_E_BEST EQU 0 ; its strongest move
+DEF MSIM_C_E_PRIO EQU 1 ; its best priority move
+DEF MSIM_C_E_GW   EQU 2 ; its best Gale Wings move
+DEF MSIM_C_E_HB   EQU 3 ; its recharge move (Hyper Beam)
+DEF MSIM_C_P_BEST EQU 4
+DEF MSIM_C_P_PRIO EQU 5
+DEF MSIM_C_P_GW   EQU 6
+DEF MSIM_C_P_HB   EQU 7
+; wMSimHitContact: this turn's hit (the kind MSim_ChooseActions picked) makes contact
+DEF MSIM_HC_E_F  EQU 0
+DEF MSIM_HC_P_F  EQU 1
+DEF MSIM_HC_T1_F EQU 2 ; the enemy's forced first-turn attack (AI_SimMoveChoice)
+
 ; wMSimT1Kind (AI_SimMoveChoice's forced first-turn move)
 DEF MSIM_T1_DAMAGE  EQU 1
 DEF MSIM_T1_STATUS  EQU 2
@@ -412,9 +427,15 @@ MSim_TryCandidate:
 	call MSim_PlayerPickRecharge
 	ld hl, wMSimRecharge
 	bit MSIM_P_RECHARGE_THIS_F, [hl]
-	jr z, .entry_hit
+	ld a, MSIM_C_P_BEST
+	jr z, .entry_kind
+	ld a, MSIM_C_P_HB
 	res MSIM_P_RECHARGE_THIS_F, [hl]
 	set MSIM_P_RECHARGING_F, [hl]
+.entry_kind
+	ld hl, wMSimHitContact
+	res MSIM_HC_P_F, [hl]
+	call MSim_UseContactKind
 .entry_hit
 	ld a, [wMSimPlayerHit]
 	ld b, a
@@ -424,6 +445,9 @@ MSim_TryCandidate:
 	call MSim_SubtractEnemyHP
 	jr c, .loses
 	; (a contact hit on it: the player's mon takes the recoil, maybe fainting)
+	ld a, [wMSimHitContact]
+	bit MSIM_HC_P_F, a
+	jr z, .fight
 	call MSim_PlayerContactRecoil
 	jr nc, .fight
 	scf
@@ -963,10 +987,8 @@ MSim_ComputeEnemyHits:
 	res MSIM_E_BEST_DRAIN_F, [hl]
 	ld hl, wMSimDrainRates
 	res MSIM_E_DRAIN_KISS_F, [hl]
-	ld hl, wMSimPunish
-	ld a, [hl]
-	and $f0
-	ld [hl], a
+	ld e, 0
+	call MSim_ResetPunish
 
 	; enemy moves
 	ld de, wEnemyMonMoves
@@ -1034,10 +1056,8 @@ MSim_ComputePlayerHits:
 	res MSIM_P_BEST_DRAIN_F, [hl]
 	ld hl, wMSimDrainRates
 	res MSIM_P_DRAIN_KISS_F, [hl]
-	ld hl, wMSimPunish
-	ld a, [hl]
-	and $0f
-	ld [hl], a
+	ld e, 1
+	call MSim_ResetPunish
 
 	; player moves
 	ld de, wBattleMonMoves
@@ -1152,6 +1172,8 @@ MSim_EnemyMoveDamage:
 	ld d, a
 	ld e, 1 ; enemy
 	ld hl, wMSimEnemyGWDmg
+	ld a, MSIM_C_E_GW
+	ld [wMSimSide], a
 	call MSim_GaleWingsHit
 	; a recharge move (Hyper Beam) is kept apart: MSim_ChooseActions uses it
 	; only when it pays for the turn it then loses
@@ -1160,6 +1182,8 @@ MSim_EnemyMoveDamage:
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	call MSim_MoveRecharges
 	ld hl, wMSimEnemyHBDmg
+	ld a, MSIM_C_E_HB
+	ld [wMSimSide], a
 	jmp c, MSim_KeepBiggerHit
 	ld a, BASE_PRIORITY
 	cp b
@@ -1169,6 +1193,15 @@ MSim_EnemyMoveDamage:
 .capture
 	; (AI_SimMoveChoice) this move's damage and priority for the first turn
 	; (Gale Wings included: that's the mon's HP now)
+	push bc
+	ld a, [wEnemyMoveStruct + MOVE_ANIM]
+	ld c, a
+	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+	newfarcall ContactMoveCheck ; engine/battle/contact_recoil.asm
+	ld hl, wMSimHitContact
+	ld a, MSIM_HC_T1_F
+	call MSim_SetFlagCarry
+	pop bc
 	ld a, BASE_PRIORITY
 	cp b
 	ld a, MSIM_T1_DAMAGE
@@ -1252,18 +1285,22 @@ MSim_PlayerMoveDamage:
 	ld d, a
 	ld e, 0 ; player
 	ld hl, wMSimPlayerGWDmg
+	ld a, MSIM_C_P_GW
+	ld [wMSimSide], a
 	call MSim_GaleWingsHit
 	ld a, [wBattleMonSpecies]
 	ld e, a
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
 	call MSim_MoveRecharges
 	ld hl, wMSimPlayerHBDmg
+	ld a, MSIM_C_P_HB
+	ld [wMSimSide], a
 	jr c, MSim_KeepBiggerHit
 	ld a, BASE_PRIORITY
 	cp b
 	ld hl, wMSimPlayerDmg
 	lb bc, MSIM_P_BEST_PRIO_F, MSIM_P_BEST_DRAIN_F
-	jr MSim_KeepBest
+	jmp MSim_KeepBest
 
 MSim_MoveRecharges:
 ; a = a move's effect, e = its user's species. Carry if the user must
@@ -1300,7 +1337,8 @@ MSim_KeepBiggerHit:
 	ld [hl], e
 	dec hl
 	ld [hl], d
-	ret
+	ld a, [wMSimSide] ; (the kind: the caller set it)
+	jmp MSim_StoreKindContact
 
 MSim_GaleWingsHit:
 ; b = the priority of move c used by species d on side e; hl = that side's
@@ -1330,7 +1368,8 @@ MSim_GaleWingsHit:
 	ld [hli], a
 	ld a, [wCurDamage + 1]
 	ld [hl], a
-	ret
+	ld a, [wMSimSide] ; (the kind: the caller set it)
+	jmp MSim_StoreKindContact
 
 MSim_EnemyGaleWingsTurn:
 ; Carry if the enemy's mon has a Gale Wings hit and is at full HP this turn.
@@ -1441,7 +1480,13 @@ MSim_KeepBest:
 	ld hl, wMSimDrainRates
 	ld a, [wMSimSide]
 	call MSim_SetFlagCarry
-	call MSim_SetBestPunish
+	ld a, [wMSimSide]
+	cp MSIM_E_BEST_DRAIN_F
+	ld a, MSIM_C_E_BEST
+	jr z, .best_kind
+	ld a, MSIM_C_P_BEST
+.best_kind
+	call MSim_StoreKindContact
 	pop hl
 .check_prio
 	pop af
@@ -1461,36 +1506,24 @@ MSim_KeepBest:
 	ld a, d
 	ld [hli], a
 	ld [hl], e
-	ret
-
-MSim_SetBestPunish:
-; The side (wMSimSide) has a new best move: store how many contact punishers
-; (Rocky Helmet, Rough Skin) it runs into (0 if it doesn't make contact, or its
-; user has Magic Guard) in wMSimPunish. Keeps de.
-	push de
 	ld a, [wMSimSide]
 	cp MSIM_E_BEST_DRAIN_F
-	jr z, .enemy
-	ld a, [wPlayerMoveStruct + MOVE_ANIM]
-	ld c, a
-	ld a, [wPlayerMoveStruct + MOVE_TYPE]
-	ld e, 1
-	jr .check
-.enemy
-	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	ld c, a
-	ld a, [wEnemyMoveStruct + MOVE_TYPE]
-	ld e, 0
-.check
+	ld a, MSIM_C_E_PRIO
+	jmp z, MSim_StoreKindContact
+	ld a, MSIM_C_P_PRIO
+	jmp MSim_StoreKindContact
+
+MSim_ResetPunish:
+; e = 0: the enemy's mon attacks / 1: the player's. Store the number of
+; punishers (Rocky Helmet, Rough Skin) its contact hits run into (0 with Magic
+; Guard) in wMSimPunish, and forget which of its hits make contact. Keeps all.
+	push af
+	push bc
 	push de
-	newfarcall ContactMoveCheck ; engine/battle/contact_recoil.asm
-	pop de
-	ld a, 0
-	jr nc, .store
+	push hl
 	push de
 	newfarcall AI_ContactPunishCount ; engine/battle/ai/contact_recoil.asm
 	pop de
-.store
 	ld b, a
 	ld hl, wMSimPunish
 	ld a, e
@@ -1499,14 +1532,82 @@ MSim_SetBestPunish:
 	jr nz, .player
 	and $f0
 	or b
-	jr .write
+	ld [hl], a
+	ld hl, wMSimContact
+	ld a, [hl]
+	and $f0
+	jr .done
 .player
 	and $0f
 	swap b
 	or b
-.write
 	ld [hl], a
+	ld hl, wMSimContact
+	ld a, [hl]
+	and $0f
+.done
+	ld [hl], a
+	pop hl
 	pop de
+	pop bc
+	pop af
+	ret
+
+MSim_StoreKindContact:
+; a = a MSIM_C_* kind of hit: store whether the move now in its side's move
+; struct makes contact. Keeps bc, de and hl.
+	push bc
+	push de
+	push hl
+	ld b, a
+	cp 4
+	jr nc, .player
+	ld a, [wEnemyMoveStruct + MOVE_ANIM]
+	ld c, a
+	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+	jr .check
+.player
+	ld a, [wPlayerMoveStruct + MOVE_ANIM]
+	ld c, a
+	ld a, [wPlayerMoveStruct + MOVE_TYPE]
+.check
+	push bc
+	newfarcall ContactMoveCheck ; engine/battle/contact_recoil.asm
+	pop bc
+	ld a, b
+	ld hl, wMSimContact
+	call MSim_SetFlagCarry
+	pop hl
+	pop de
+	pop bc
+	ret
+
+MSim_UseContactKind:
+; a = a MSIM_C_* kind: this turn's hit is of that kind, so it makes contact if
+; the kind does (wMSimHitContact). Keeps bc, de and hl.
+	push bc
+	push hl
+	ld b, a
+	ld c, a
+	inc c
+	ld a, [wMSimContact]
+.shift
+	srl a
+	dec c
+	jr nz, .shift ; (carry: the kind's bit)
+	sbc a
+	ld c, a
+	ld a, b
+	srl a
+	srl a ; (0: the enemy, 1: the player)
+	ld b, a
+	ld a, c
+	add a
+	ld a, b
+	ld hl, wMSimHitContact
+	call MSim_SetFlagCarry
+	pop hl
+	pop bc
 	ret
 
 MACRO msim_contact_recoil
@@ -2059,6 +2160,9 @@ MSim_ChooseActions:
 	ld hl, wMSimRecharge
 	res MSIM_E_RECHARGE_THIS_F, [hl]
 	res MSIM_P_RECHARGE_THIS_F, [hl]
+	ld hl, wMSimHitContact
+	res MSIM_HC_E_F, [hl]
+	res MSIM_HC_P_F, [hl]
 	; enemy: a forced first-turn move (AI_SimMoveChoice)?
 	ld a, [wMSimT1Kind]
 	and $7f
@@ -2073,6 +2177,11 @@ MSim_ChooseActions:
 	and $7f
 	cp MSIM_T1_DAMAGE
 	jr nz, .t1_no_recharge
+	ld hl, wMSimHitContact
+	bit MSIM_HC_T1_F, [hl]
+	jr z, .t1_no_contact
+	set MSIM_HC_E_F, [hl]
+.t1_no_contact
 	ld hl, wMSimRecharge
 	bit MSIM_T1_RECHARGE_F, [hl]
 	jr z, .t1_no_recharge
@@ -2101,12 +2210,21 @@ MSim_ChooseActions:
 	call MSim_PrioKOs
 	pop hl
 	jr nc, .enemy_best
+	ld a, l
+	cp LOW(wMSimEnemyGWDmg)
+	ld a, MSIM_C_E_PRIO
+	jr nz, .enemy_prio_kind
+	ld a, MSIM_C_E_GW
+.enemy_prio_kind
+	call MSim_UseContactKind
 	ld de, wMSimEnemyHit
 	call MSim_CopyWord
 	ld hl, wMSimFlags
 	set MSIM_E_PRIO_THIS_F, [hl]
 	jr .player
 .enemy_best
+	ld a, MSIM_C_E_BEST
+	call MSim_UseContactKind
 	ld hl, wMSimEnemyDmg
 	ld de, wMSimEnemyHit
 	call MSim_CopyWord
@@ -2141,12 +2259,21 @@ MSim_ChooseActions:
 	call MSim_PrioKOs
 	pop hl
 	jr nc, .player_best
+	ld a, l
+	cp LOW(wMSimPlayerGWDmg)
+	ld a, MSIM_C_P_PRIO
+	jr nz, .player_prio_kind
+	ld a, MSIM_C_P_GW
+.player_prio_kind
+	call MSim_UseContactKind
 	ld de, wMSimPlayerHit
 	call MSim_CopyWord
 	ld hl, wMSimFlags
 	set MSIM_P_PRIO_THIS_F, [hl]
 	jr .heals
 .player_best
+	ld a, MSIM_C_P_BEST
+	call MSim_UseContactKind
 	ld hl, wMSimPlayerDmg
 	ld de, wMSimPlayerHit
 	call MSim_CopyWord
@@ -2285,6 +2412,8 @@ MSim_\1PickRecharge:
 	sbc h
 	ret nc
 .use
+	ld a, MSIM_C_\3_HB
+	call MSim_UseContactKind
 	ld hl, wMSim\1HBDmg
 	ld de, wMSim\1Hit
 	call MSim_CopyWord
@@ -2417,7 +2546,7 @@ MSim_\1Acts:
 	bit MSIM_\3_RECHARGING_F, [hl]
 	jr z, .not_recharging
 	res MSIM_\3_RECHARGING_F, [hl]
-	jr .residual
+	jmp .residual
 .not_recharging
 	ld a, [wMSimFlags3]
 	bit MSIM_\3_HEALS_F, a
@@ -2455,6 +2584,9 @@ MSim_\1Acts:
 	ld a, \4
 	ret c
 	; a contact hit on a Rocky Helmet / Rough Skin mon hurts this side
+	ld a, [wMSimHitContact]
+	bit MSIM_HC_\3_F, a
+	jr z, .no_recoil
 	call MSim_\1ContactRecoil
 	IF !STRCMP("\1", "Enemy")
 	ld a, MSIM_PLAYER_WINS
@@ -2462,6 +2594,7 @@ MSim_\1Acts:
 	ld a, MSIM_ENEMY_WINS
 	ENDC
 	ret c
+.no_recoil
 	IF !STRCMP("\1", "Enemy")
 	push bc
 	call MSim_ApplyInflict
