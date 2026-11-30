@@ -377,11 +377,9 @@ TryFlashOW::
 	jr nz, .quit
 
 	; check if we own the the mareep call
-	ld a, MAREEP_CALL
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-	jr nc, .quit
+	ld de, ENGINE_PAGER_FLASH
+	call CheckEngineFlag
+	jr c, .quit
 
 .yes
 	ld a, BANK(Script_UseFlash)
@@ -665,11 +663,9 @@ endc
 	jr .finish
 
 .check_mon_move
-	ld a, LANTURN_CALL
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-	jr nc, .quit
+	ld de, ENGINE_PAGER_SURF
+	call CheckEngineFlag
+	jr c, .quit
 
 	ld a, PLAYER_SURF
 	ld [wSurfingPlayerState], a
@@ -906,11 +902,9 @@ Script_AutoWaterfall:
 	step_end
 
 TryWaterfallOW::
-	ld a, MILOTIC_CALL
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-	jr nc, .failed
+	ld de, ENGINE_PAGER_WATERFALL
+	call CheckEngineFlag
+	jr c, .failed
 
 	call CheckMapCanWaterfall
 	jr c, .failed
@@ -1267,11 +1261,9 @@ BouldersMayMoveText:
 	text_end
 
 TryStrengthOW:
-	ld a, DONPHAN_CALL
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-	jr nc, .nope
+	ld de, ENGINE_PAGER_STRENGTH
+	call CheckEngineFlag
+	jr c, .nope
 
 	ld hl, wBikeFlags
 	bit BIKEFLAGS_STRENGTH_ACTIVE_F, [hl]
@@ -1419,11 +1411,9 @@ Script_AutoWhirlpool:
 	step_end
 
 TryWhirlpoolOW::
-	ld a, KINGDRA_CALL
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-	jr nc, .failed
+	ld de, ENGINE_PAGER_WHIRLPOOL
+	call CheckEngineFlag
+	jr c, .failed
 
 	call TryWhirlpoolMenu
 	jr c, .failed
@@ -1580,11 +1570,9 @@ TryHeadbuttOW::
 	jr z, .can_use ; cannot learn headbutt
 
 ; Step 3
-	ld a, TAUROS_CALL
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-	jr nc, .no
+	ld de, ENGINE_PAGER_HEADBUTT
+	call CheckEngineFlag
+	jr c, .no
 	ld a, BANK(AskTaurosHeadbuttScript)
 	ld hl, AskTaurosHeadbuttScript
 	call CallScript
@@ -1788,11 +1776,9 @@ HasRockSmash:
 	jr z, .yes
 
 ; Step 4: the Gallade Call lets Gallade do it (script var 2)
-	ld a, GALLADE_CALL
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-	jr nc, .no
+	ld de, ENGINE_PAGER_ROCK_SMASH
+	call CheckEngineFlag
+	jr c, .no
 	ld a, 2
 	jr .done
 
@@ -2227,11 +2213,9 @@ GotOffBikeText:
 	text_end
 
 TryCutOW::
-	ld a, SCYTHER_CALL
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-	jr nc, .cant_cut
+	ld de, ENGINE_PAGER_CUT
+	call CheckEngineFlag
+	jr c, .cant_cut
 
 	ld a, BANK(AskCutScript)
 	ld hl, AskCutScript
