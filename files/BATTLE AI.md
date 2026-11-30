@@ -372,11 +372,12 @@ Your Pokémon punishes a contact move if it holds a Rocky Helmet or has Rough Sk
 **The 1-on-1 check and switching:**
 - Whenever a side's hit makes contact against a punisher, that side loses the recoil after it. This applies to both sides, so the AI also counts the recoil your Pokémon takes from its Rocky Helmet or Rough Skin.
 - It checks the hit actually used that turn, not just the strongest move: a priority move that knocks out, a Gale Wings Flying move at full HP, a Hyper Beam or Giga Impact, and a forced first-turn move each count by whether that move makes contact. A strong non-contact move beside a weaker contact priority move only costs recoil on the turns it uses the contact one.
+- Multi-hit moves take the recoil after every hit: Iron Dukes and two-hit moves count 2, and Multi Hit moves (Fury Strikes, Rock Blast) count the worst case for whoever takes the recoil, so the AI counts 5 hits when it uses one and 2 when your Pokémon does. This only changes the recoil: the damage of a Multi Hit move is still counted as one hit.
 - The recoil can knock the attacker out, which ends the 1-on-1 for it. A Pokémon that would win with 1/8 HP to spare against a punisher loses to one with a Rocky Helmet *and* Rough Skin.
 - The hit your Pokémon deals as the AI's Pokémon comes in counts too, so a punisher it switches into can hurt your Pokémon before the fight starts.
 - So when it picks a Pokémon to send in or decides whether to switch, a Magic Guard Pokémon, or one whose strongest move doesn't make contact, loses less HP against your punisher and is preferred over a physical contact attacker. It can also be the reason a switch is worth it at all.
 
-**What it doesn't model:** a multi-hit move counts as one hit, and it doesn't know to Knock Off your Pokémon's item.
+**What it doesn't model:** it doesn't know to Knock Off your Pokémon's item.
 
 ## Thinking time
 All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans) and decides on a switch after you pick (up to about 0.4 seconds when its Pokémon is losing and it plays out every other Pokémon; usually much less, and none at all when it already found a winning move).

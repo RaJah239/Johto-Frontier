@@ -3479,8 +3479,8 @@ SECTION "AI Matchup Contact", WRAM0
 
 ; Rocky Helmet / Rough Skin in the matchup sim (engine/battle/ai/matchup.asm)
 wMSimPunish:: db    ; punishers (0-2) a contact hit runs into when each side attacks: the enemy's in the low nibble, the player's in the high
-wMSimContact:: db   ; each kind of hit that makes contact (MSIM_C_*)
-wMSimHitContact:: db ; this turn's hit makes contact (MSIM_HC_*)
+wMSimContact:: ds 8   ; the contact hits of each kind of hit (MSIM_C_*)
+wMSimHitContact:: ds 3 ; of this turn's hit (MSIM_HC_*)
 
 SECTION "AI Matchup Items", WRAM0
 
