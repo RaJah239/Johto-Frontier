@@ -113,10 +113,46 @@ MonStatsInit:
 	; fallthrough
 
 StatsScreen_SetJumptableIndex:
+	ld a, h
+	cp 4 ; page change: the pic keeps looping
+	jr z, .set
+	push hl
+	call StatsScreen_StopIdleAnim
+	pop hl
+.set
 	ld a, [wJumptableIndex]
 	and $80
 	or h
 	ld [wJumptableIndex], a
+	ret
+
+; Stop a looping idle (ANIM_MON_MENU) before leaving the mon, so the
+; frontpic is back to its base pic and the next page is not overwritten
+StatsScreen_StopIdleAnim:
+	ld hl, wStatsScreenFlags
+	bit 6, [hl]
+	ret z
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPokeAnimLoopStop)
+	ldh [rSVBK], a
+	ld a, TRUE
+	ld [wPokeAnimLoopStop], a
+	pop af
+	ldh [rSVBK], a
+.loop
+	farcall SetUpPokeAnim
+	jr nc, .loop
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPokeAnimLoopStop)
+	ldh [rSVBK], a
+	xor a
+	ld [wPokeAnimLoopStop], a
+	pop af
+	ldh [rSVBK], a
+	ld hl, wStatsScreenFlags
+	res 6, [hl]
 	ret
 
 EggStatsInit:

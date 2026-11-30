@@ -3049,6 +3049,7 @@ wPokeAnimBitmaskCurBit:: db
 wPokeAnimBitmaskBuffer:: ds 7
 	ds 2
 wPokeAnimStructEnd::
+wPokeAnimLoopStop:: db
 
 
 SECTION "Battle Tower RAM", WRAMX

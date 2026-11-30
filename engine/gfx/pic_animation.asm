@@ -25,7 +25,7 @@ PokeAnims:
 
 .Slow:   pokeanim StereoCry, Setup2, Play
 .Normal: pokeanim StereoCry, Setup, Play
-.Menu:   pokeanim CryNoWait, Setup, Play, SetWait, Wait, Idle, Play
+.Menu:   pokeanim CryNoWait, Setup, Play, SetWait, Wait, Loop
 .Trade:  pokeanim Idle, Play2, Idle, Play, SetWait, Wait, Cry, Setup, Play
 .Evolve: pokeanim Idle, Play, SetWait, Wait, CryNoWait, Setup, Play
 .Hatch:  pokeanim Idle, Play, CryNoWait, Setup, Play, SetWait, Wait, Idle, Play
@@ -117,6 +117,7 @@ PokeAnim_SetupCommands:
 	add_setup_command PokeAnim_CryNoWait
 	add_setup_command PokeAnim_StereoCry
 	add_setup_command PokeAnim_FinishVBank1
+	add_setup_command PokeAnim_Loop
 
 PokeAnim_SetWait:
 	ld a, 18
@@ -193,6 +194,17 @@ PokeAnim_Finish:
 	call PokeAnim_DeinitFrames
 	ld hl, wPokeAnimSceneIndex
 	set 7, [hl]
+	ret
+
+PokeAnim_Loop:
+; Go back to the Setup scene (4 scenes back) until the stop flag is set,
+; then finish like PokeAnim_Finish
+	ld a, [wPokeAnimLoopStop]
+	and a
+	jr nz, PokeAnim_Finish
+	ld a, [wPokeAnimSceneIndex]
+	sub 4
+	ld [wPokeAnimSceneIndex], a
 	ret
 
 PokeAnim_FinishVBank1:
@@ -300,6 +312,8 @@ PokeAnim_InitPicAttributes:
 	pop hl
 	pop de
 	pop bc
+	xor a
+	ld [wPokeAnimLoopStop], a
 
 ; bc contains anim pointer
 	ld a, c
