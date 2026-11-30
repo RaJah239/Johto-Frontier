@@ -393,4 +393,4 @@ This is why a Knock Off user can win a fight against a Rocky Helmet or Focus Sas
 **What it doesn't model:** other items Knock Off takes (only the ones above count), and the freed Choice hit doesn't replace its priority, Gale Wings or recharge hits.
 
 ## Thinking time
-All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans) and decides on a switch after you pick (up to about 0.4 seconds when its Pokémon is losing and it plays out every other Pokémon; usually much less, and none at all when it already found a winning move).
+All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans) and decides on a switch after you pick (usually about 1/4 of a second or less when its Pokémon is losing and it plays out every other Pokémon, and none at all when it already found a winning move).
