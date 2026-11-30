@@ -2050,7 +2050,7 @@ PokegearPager_UpdateRowIcons:
 
 PokegearPager_LogoPals:
 ; The PPS logo's tiles ($62-$6e) use BG palette 6.
-	decoord 11, 1, wAttrmap
+	decoord 10, 1, wAttrmap
 	ld b, 2
 .row
 	ld c, 8
