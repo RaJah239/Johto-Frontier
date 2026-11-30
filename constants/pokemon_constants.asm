@@ -63,7 +63,7 @@
 	const FEEBAS     ; 22
 	const MILOTIC    ; 23
 	const MACHOKE     ; 24
-	const DARTRIX    ; 25
+	const MACHAMP    ; 25
 	const DECIDUEYE  ; 26
 	const RALTS      ; 27
 	const KIRLIA     ; 28

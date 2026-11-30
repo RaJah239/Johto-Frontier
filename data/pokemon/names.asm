@@ -36,7 +36,7 @@ PokemonNames::
 	db "Feebas@@@@"
 	db "Milotic@@@"
 	db "Machoke@@@"
-	db "Dartrix@@@"
+	db "Machamp@@@"
 	db "Decidueye@"
 	db "Ralts@@@@@"
 	db "Kirlia@@@@"

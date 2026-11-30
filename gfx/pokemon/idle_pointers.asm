@@ -36,7 +36,7 @@ AnimationIdlePointers:
 	dw FeebasAnimationIdle
 	dw MiloticAnimationIdle
 	dw MachokeAnimationIdle
-	dw DartrixAnimationIdle
+	dw MachampAnimationIdle
 	dw DecidueyeAnimationIdle
 	dw RaltsAnimationIdle
 	dw KirliaAnimationIdle

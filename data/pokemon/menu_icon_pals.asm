@@ -43,7 +43,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   PURPLE ; FEEBAS
 	icon_pals RED,    BLUE   ; MILOTIC
 	icon_pals RED,  BROWN ; MACHOKE
-	icon_pals GREEN,  TEAL   ; DARTRIX
+	icon_pals RED,  BROWN ; MACHAMP
 	icon_pals GREEN,  TEAL   ; DECIDUEYE
 	icon_pals GREEN,  TEAL   ; RALTS
 	icon_pals GREEN,  TEAL   ; KIRLIA

@@ -36,7 +36,7 @@ AnimationPointers:
 	dw FeebasAnimation
 	dw MiloticAnimation
 	dw MachokeAnimation
-	dw DartrixAnimation
+	dw MachampAnimation
 	dw DecidueyeAnimation
 	dw RaltsAnimation
 	dw KirliaAnimation

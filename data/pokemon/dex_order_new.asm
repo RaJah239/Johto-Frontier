@@ -38,7 +38,7 @@ NewPokedexOrder:
 	db FEEBAS
 	db MILOTIC
 	db MACHOKE
-	db DARTRIX
+	db MACHAMP
 	db DECIDUEYE
 	db RALTS
 	db KIRLIA

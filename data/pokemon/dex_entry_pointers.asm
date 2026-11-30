@@ -37,7 +37,7 @@ PokedexDataPointerTable:
  	dba FeebasPokedexEntry
  	dba MiloticPokedexEntry
  	dba MachokePokedexEntry
- 	dba DartrixPokedexEntry
+ 	dba MachampPokedexEntry
  	dba DecidueyePokedexEntry
  	dba RaltsPokedexEntry
  	dba KirliaPokedexEntry

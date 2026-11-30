@@ -38,7 +38,7 @@ IconPointers:
 	dw FeebasIcon
 	dw MiloticIcon
 	dw MachokeIcon
-	dw DartrixIcon
+	dw MachampIcon
 	dw DecidueyeIcon
 	dw RaltsIcon
 	dw KirliaIcon

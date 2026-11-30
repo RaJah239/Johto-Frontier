@@ -36,7 +36,7 @@ FramesPointers:
 	dw FeebasFrames
 	dw MiloticFrames
 	dw MachokeFrames
-	dw DartrixFrames
+	dw MachampFrames
 	dw DecidueyeFrames
 	dw RaltsFrames
 	dw KirliaFrames

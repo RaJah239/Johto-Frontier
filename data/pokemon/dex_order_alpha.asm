@@ -44,7 +44,7 @@ AlphabeticalPokedexOrder:
 	db CROCONAW
 	db LEAFEON
 	db DARKRAI
-	db DARTRIX
+	db MACHAMP
 	db DECIDUEYE
 	db DELIBIRD
 	db DEWGONG
