@@ -55,7 +55,7 @@ Footprints:
  INCBIN "gfx/footprints/dustox.1bpp"  
  INCBIN "gfx/footprints/yanma.1bpp"  
  INCBIN "gfx/footprints/yanmega.1bpp"
- INCBIN "gfx/footprints/blank.1bpp" ; SUNKERN
+ INCBIN "gfx/footprints/glaceon.1bpp" ; GLACEON
  INCBIN "gfx/footprints/sunflora.1bpp" 
  INCBIN "gfx/footprints/buneary.1bpp"
  INCBIN "gfx/footprints/lopunny.1bpp"

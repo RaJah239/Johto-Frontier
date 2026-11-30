@@ -49,7 +49,7 @@ AnimationPointers:
 	dw DustoxAnimation
 	dw YanmaAnimation
 	dw YanmegaAnimation
-	dw SunkernAnimation
+	dw GlaceonAnimation
 	dw SunfloraAnimation
 	dw BunearyAnimation
 	dw LopunnyAnimation

@@ -51,7 +51,7 @@ IconPointers:
 	dw DustoxIcon
 	dw YanmaIcon
 	dw YanmegaIcon
-	dw SunkernIcon
+	dw GlaceonIcon
 	dw SunfloraIcon
 	dw BunearyIcon
 	dw LopunnyIcon

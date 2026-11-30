@@ -55,7 +55,7 @@ PokemonCries::
 	mon_cry CRY_WEEDLE,      $013,  $081 ; DUSTOX
 	mon_cry CRY_TOTODILE,      49,   200 ; YANMA
 	mon_cry CRY_TOTODILE,   -$16f,  $168 ; YANMEGA AzureKeys
-	mon_cry CRY_MARILL,       299,   184 ; SUNKERN
+	mon_cry CRY_VULPIX,       100,  240 ; GLACEON
 	mon_cry CRY_SUNFLORA,     -32,   384 ; SUNFLORA
 	mon_cry CRY_BUNEARY,    -$012,  $09a ; BUNEARY Ax6
 	mon_cry CRY_VULPIX,     -$00f,  $0a9 ; LOPUNNY Ax6

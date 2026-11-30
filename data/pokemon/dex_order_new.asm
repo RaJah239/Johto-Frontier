@@ -51,7 +51,7 @@ NewPokedexOrder:
 	db DUSTOX
 	db YANMA
 	db YANMEGA
-	db SUNKERN
+	db GLACEON
 	db SUNFLORA
 	db BUNEARY
 	db LOPUNNY

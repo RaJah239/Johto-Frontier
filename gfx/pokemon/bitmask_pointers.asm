@@ -49,7 +49,7 @@ BitmasksPointers:
 	dw DustoxBitmasks
 	dw YanmaBitmasks
 	dw YanmegaBitmasks
-	dw SunkernBitmasks
+	dw GlaceonBitmasks
 	dw SunfloraBitmasks
 	dw BunearyBitmasks
 	dw LopunnyBitmasks

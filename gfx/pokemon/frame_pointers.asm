@@ -49,7 +49,7 @@ FramesPointers:
 	dw DustoxFrames
 	dw YanmaFrames
 	dw YanmegaFrames
-	dw SunkernFrames
+	dw GlaceonFrames
 	dw SunfloraFrames
 	dw BunearyFrames
 	dw LopunnyFrames

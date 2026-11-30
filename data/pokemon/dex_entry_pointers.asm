@@ -50,7 +50,7 @@ PokedexDataPointerTable:
  	dba DustoxPokedexEntry
  	dba YanmaPokedexEntry
  	dba YanmegaPokedexEntry
- 	dba SunkernPokedexEntry
+ 	dba GlaceonPokedexEntry
  	dba SunfloraPokedexEntry
  	dba BunearyPokedexEntry
  	dba LopunnyPokedexEntry

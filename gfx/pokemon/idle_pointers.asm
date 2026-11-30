@@ -49,7 +49,7 @@ AnimationIdlePointers:
 	dw DustoxAnimationIdle
 	dw YanmaAnimationIdle
 	dw YanmegaAnimationIdle
-	dw SunkernAnimationIdle
+	dw GlaceonAnimationIdle
 	dw SunfloraAnimationIdle
 	dw BunearyAnimationIdle
 	dw LopunnyAnimationIdle

@@ -209,7 +209,7 @@ AlphabeticalPokedexOrder:
 	db SUDOWOODO
 	db SUICUNE
 	db SUNFLORA
-	db SUNKERN
+	db GLACEON
 	db SWABLU
 	db SWINUB
 	db SYLVEON

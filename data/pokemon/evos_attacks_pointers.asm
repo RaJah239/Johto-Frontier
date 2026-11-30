@@ -51,7 +51,7 @@ EvosAttacksPointers::
 	dw DustoxEvosAttacks
 	dw YanmaEvosAttacks
 	dw YanmegaEvosAttacks
-	dw SunkernEvosAttacks
+	dw GlaceonEvosAttacks
 	dw SunfloraEvosAttacks
 	dw BunearyEvosAttacks
 	dw LopunnyEvosAttacks

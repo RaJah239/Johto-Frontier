@@ -109,7 +109,6 @@ CascoonEvosAttacks:
 DustoxEvosAttacks:
 YanmaEvosAttacks:
 YanmegaEvosAttacks:
-SunkernEvosAttacks:
 SunfloraEvosAttacks:
 BunearyEvosAttacks:
 LopunnyEvosAttacks:
@@ -121,6 +120,7 @@ NoctowlEvosAttacks:
 ZubatEvosAttacks: ; lv 25 evo
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+GlaceonEvosAttacks:
 TeddiursaEvosAttacks: ; lv 30 evo
 UrsaringEvosAttacks:
 UrsalunaEvosAttacks:

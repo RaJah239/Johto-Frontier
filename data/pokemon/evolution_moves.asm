@@ -49,7 +49,7 @@ EvolutionMoves::
    db NO_MOVE      ; DUSTOX
    db NO_MOVE      ; YANMA
    db NO_MOVE      ; YANMEGA
-   db NO_MOVE      ; SUNKERN
+   db NO_MOVE      ; GLACEON
    db NO_MOVE      ; SUNFLORA
    db NO_MOVE      ; BUNEARY
    db NO_MOVE      ; LOPUNNY

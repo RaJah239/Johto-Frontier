@@ -393,7 +393,6 @@ PartyKeeperSpeciesList:
 	db RALTS
 	db WURMPLE
 	db YANMA
-	db SUNKERN
 	db BUNEARY
 	db PIDGEY
 	db HOOTHOOT

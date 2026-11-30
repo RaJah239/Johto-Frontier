@@ -49,7 +49,7 @@ PokemonNames::
 	db "Dustox@@@@"
 	db "Yanma@@@@@"
 	db "Yanmega@@@"
-	db "Sunkern@@@"
+	db "Glaceon@@@"
 	db "Sunflora@@"
 	db "Buneary@@@"
 	db "Lopunny@@@"
