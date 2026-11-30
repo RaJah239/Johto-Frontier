@@ -60,7 +60,7 @@ NewPokedexOrder:
 	db PIDGEOT
 	db HOOTHOOT
 	db NOCTOWL
-	db ZUBAT
+	db HYDRAPPLE
 	db GOLBAT
 	db CROBAT
 	db TEDDIURSA

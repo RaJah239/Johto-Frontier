@@ -101,9 +101,9 @@ PidgeottoEvosAttacks:
 PidgeotEvosAttacks:
 HoothootEvosAttacks:
 NoctowlEvosAttacks:
-ZubatEvosAttacks: ; lv 25 evo
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+HydrappleEvosAttacks:
 DipplinEvosAttacks:
 AmoongussEvosAttacks:
 FoongusEvosAttacks:

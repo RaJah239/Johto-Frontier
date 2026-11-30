@@ -64,7 +64,7 @@ PokemonCries::
 	mon_cry CRY_PIDGEOTTO,     17,   383 ; PIDGEOT
 	mon_cry CRY_HOOTHOOT,     145,   216 ; HOOTHOOT
 	mon_cry CRY_HOOTHOOT,       0,   416 ; NOCTOWL
-	mon_cry CRY_SQUIRTLE,     224,   256 ; ZUBAT
+	mon_cry CRY_WEEPINBELL,  -100,  320 ; HYDRAPPLE
 	mon_cry CRY_SQUIRTLE,     250,   256 ; GOLBAT
 	mon_cry CRY_SQUIRTLE,     -16,   320 ; CROBAT
 	mon_cry CRY_TEDDIURSA,   1954,   110 ; TEDDIURSA

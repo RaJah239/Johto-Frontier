@@ -85,7 +85,7 @@
 	const PIDGEOT    ; 38
 	const HOOTHOOT   ; 39
 	const NOCTOWL    ; 3a
-	const ZUBAT      ; 3b
+	const HYDRAPPLE      ; 3b
 	const GOLBAT     ; 3c
 	const CROBAT     ; 3d
 	const TEDDIURSA  ; 3e

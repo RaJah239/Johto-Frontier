@@ -60,7 +60,7 @@ IconPointers:
 	dw PidgeotIcon
 	dw HoothootIcon
 	dw NoctowlIcon
-	dw ZubatIcon
+	dw HydrappleIcon
 	dw GolbatIcon
 	dw CrobatIcon
 	dw TeddiursaIcon

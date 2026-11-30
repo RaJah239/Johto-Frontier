@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (16/57)
+## Completed swaps (17/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -27,11 +27,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - DECIDUEYE -> SLOWKING 94cf6ed99 : BT entry removed
 - RALTS -> FOONGUS f995c36f5
 - SUNFLORA -> AMOONGUSS c043cc94c
-- PIDGEY -> DIPPLIN  : Overworld/NPC species -> Pidgeotto; tree mons use Pidgeotto
+- PIDGEY -> DIPPLIN 84a550a25 : Overworld/NPC species -> Pidgeotto; tree mons use Pidgeotto
+- ZUBAT -> HYDRAPPLE  : Placeholder trainers use Golbat
 
 ## Remaining swaps
 
-- ZUBAT -> HYDRAPPLE
 - TEDDIURSA -> ROSELIA
 - MAREEP -> ROSERADE
 - WIMPOD -> KADABRA
@@ -78,6 +78,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 - KrisGroup (unused dummy trainer) had only Cyndaquil: now Quilava lv5 so the party is not empty (review)
 - Starters: Elm's Lab now gives Quilava/Croconaw/Bayleef at lv5 (Cyndaquil/Totodile/Chikorita removed)
+- 30 unused placeholder trainers (`L@`, Scientist/Giovanni/Proton... group chain) were Zubat-only: kept as lv2 Golbat so no party is empty (review)
 
 ## Testing
 - Build: rgbds 0.7.0 `make -j2`, EXIT 0, no new warnings per swap.

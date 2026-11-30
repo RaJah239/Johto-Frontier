@@ -59,7 +59,7 @@ PokedexDataPointerTable:
  	dba PidgeotPokedexEntry
  	dba HoothootPokedexEntry
  	dba NoctowlPokedexEntry
- 	dba ZubatPokedexEntry
+ 	dba HydrapplePokedexEntry
  	dba GolbatPokedexEntry
  	dba CrobatPokedexEntry
  	dba TeddiursaPokedexEntry

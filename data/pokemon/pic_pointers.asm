@@ -119,8 +119,8 @@ PokemonPicPointers::
  	dba HoothootBackpic
  	dba NoctowlFrontpic
  	dba NoctowlBackpic
- 	dba ZubatFrontpic
- 	dba ZubatBackpic
+ 	dba HydrappleFrontpic
+ 	dba HydrappleBackpic
  	dba GolbatFrontpic
  	dba GolbatBackpic
  	dba CrobatFrontpic

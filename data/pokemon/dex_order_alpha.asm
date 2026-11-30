@@ -253,5 +253,5 @@ AlphabeticalPokedexOrder:
 	db YANMA
 	db YANMEGA
 	db ZAPDOS
-	db ZUBAT
+	db HYDRAPPLE
 	assert_table_length NUM_POKEMON

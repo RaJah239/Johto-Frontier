@@ -64,7 +64,7 @@ Footprints:
  INCBIN "gfx/footprints/pidgeot.1bpp" 
  INCBIN "gfx/footprints/hoothoot.1bpp"
  INCBIN "gfx/footprints/noctowl.1bpp"
- INCBIN "gfx/footprints/blank.1bpp" ; ZUBAT
+ INCBIN "gfx/footprints/hydrapple.1bpp" ; HYDRAPPLE
  INCBIN "gfx/footprints/golbat.1bpp" 
  INCBIN "gfx/footprints/blank.1bpp" ; CROBAT
  INCBIN "gfx/footprints/teddiursa.1bpp"

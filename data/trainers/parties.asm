@@ -356,123 +356,123 @@ ArcherGroup:
 LoreleiGroup:
 AgathaGroup:
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 	db "L@", TRAINERTYPE_NORMAL
-	db 2, ZUBAT
+	db 2, GOLBAT
 	db -1 ; end
 
 SkierGroup:

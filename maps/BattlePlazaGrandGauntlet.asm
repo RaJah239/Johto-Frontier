@@ -385,7 +385,6 @@ PartyKeeperSpeciesList:
 	db YANMA
 	db BUNEARY
 	db HOOTHOOT
-	db ZUBAT
 	db TEDDIURSA
 	db PHANPY
 	db BELLSPROUT

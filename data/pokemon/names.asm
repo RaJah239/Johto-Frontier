@@ -58,7 +58,7 @@ PokemonNames::
 	db "Pidgeot@@@"
 	db "Hoothoot@@"
 	db "Noctowl@@@"
-	db "Zubat@@@@@"
+	db "Hydrapple@"
 	db "Golbat@@@@"
 	db "Crobat@@@@"
 	db "Teddiursa@"

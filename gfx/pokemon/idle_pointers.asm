@@ -58,7 +58,7 @@ AnimationIdlePointers:
 	dw PidgeotAnimationIdle
 	dw HoothootAnimationIdle
 	dw NoctowlAnimationIdle
-	dw ZubatAnimationIdle
+	dw HydrappleAnimationIdle
 	dw GolbatAnimationIdle
 	dw CrobatAnimationIdle
 	dw TeddiursaAnimationIdle

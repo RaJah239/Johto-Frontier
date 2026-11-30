@@ -58,7 +58,7 @@ FramesPointers:
 	dw PidgeotFrames
 	dw HoothootFrames
 	dw NoctowlFrames
-	dw ZubatFrames
+	dw HydrappleFrames
 	dw GolbatFrames
 	dw CrobatFrames
 	dw TeddiursaFrames
