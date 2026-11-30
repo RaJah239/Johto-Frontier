@@ -377,7 +377,15 @@ Your Pokémon punishes a contact move if it holds a Rocky Helmet or has Rough Sk
 - The hit your Pokémon deals as the AI's Pokémon comes in counts too, so a punisher it switches into can hurt your Pokémon before the fight starts.
 - So when it picks a Pokémon to send in or decides whether to switch, a Magic Guard Pokémon, or one whose strongest move doesn't make contact, loses less HP against your punisher and is preferred over a physical contact attacker. It can also be the reason a switch is worth it at all.
 
-**What it doesn't model:** it doesn't know to Knock Off your Pokémon's item.
+**Knock Off:** when a side's strongest move is Knock Off and the other Pokémon holds an item that can be taken (not Mail, no Sticky Hold), the 1-on-1 check takes that item on the first hit:
+- a Rocky Helmet is gone before it can punish that hit, and for the rest of the fight
+- Leftovers stops healing and a Focus Sash stops saving its holder
+- the 1.5x Knock Off damage boost only counts on the first hit; later hits do about 2/3 of it
+- this works in both directions, so a Knock Off from your Pokémon also strips the AI's Pokémon
+
+This is why a Knock Off user can win a fight against a Rocky Helmet or Focus Sash holder that other attackers lose, and it's picked as a switch-in for that reason. It's only modelled when Knock Off is that Pokémon's strongest move, and a forced first-turn Knock Off isn't. It doesn't count the Speed gain of an Unburden Pokémon that loses its item (the move scoring still avoids Knock Off on those).
+
+**What it doesn't model:** Choice items lost to Knock Off, and Berries and other items Knock Off takes (only the ones above).
 
 ## Thinking time
 All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans) and decides on a switch after you pick (up to about 0.4 seconds when its Pokémon is losing and it plays out every other Pokémon; usually much less, and none at all when it already found a winning move).

@@ -130,6 +130,16 @@ DEF MSIM_HC_E  EQU 0
 DEF MSIM_HC_P  EQU 1
 DEF MSIM_HC_T1 EQU 2
 
+; wMSimKnock: Knock Off as a side's strongest move (it takes the target's item)
+DEF MSIM_K_E_PENDING EQU 0 ; its strongest move is Knock Off and the target's item can be taken
+DEF MSIM_K_P_PENDING EQU 1
+DEF MSIM_K_E_THIS    EQU 2 ; (per turn) the hit it uses is that Knock Off
+DEF MSIM_K_P_THIS    EQU 3
+DEF MSIM_K_E_DONE    EQU 4 ; (per run) it already took the item
+DEF MSIM_K_P_DONE    EQU 5
+DEF MSIM_K_E_HELM    EQU 6 ; the item it takes is a Rocky Helmet
+DEF MSIM_K_P_HELM    EQU 7
+
 ; wMSimT1Kind (AI_SimMoveChoice's forced first-turn move)
 DEF MSIM_T1_DAMAGE  EQU 1
 DEF MSIM_T1_STATUS  EQU 2
@@ -1529,6 +1539,9 @@ MSim_ResetPunish:
 	and $f0
 	or b
 	ld [hl], a
+	ld hl, wMSimKnock
+	res MSIM_K_E_PENDING, [hl]
+	res MSIM_K_E_HELM, [hl]
 	ld hl, wMSimContact
 	jr .clear
 .player
@@ -1536,6 +1549,9 @@ MSim_ResetPunish:
 	swap b
 	or b
 	ld [hl], a
+	ld hl, wMSimKnock
+	res MSIM_K_P_PENDING, [hl]
+	res MSIM_K_P_HELM, [hl]
 	ld hl, wMSimContact + 4
 .clear
 	xor a
@@ -1612,9 +1628,135 @@ MSim_StoreKindContact:
 	ld b, 0
 	add hl, bc
 	ld [hl], a
+	; its strongest move may be Knock Off
+	ld a, c ; (the kind)
+	and 3
+	jr nz, .done
+	ld a, c
+	srl a
+	srl a
+	ld e, a
+	call MSim_StoreKnockInfo
+.done
 	pop hl
 	pop de
 	pop bc
+	ret
+
+MSim_StoreKnockInfo:
+; e = 0: the enemy's move struct, 1: the player's. Set that side's
+; MSIM_K_*_PENDING if its (strongest) move is Knock Off and the target's item
+; can be taken (not Mail, no Sticky Hold), and MSIM_K_*_HELM if that item is a
+; Rocky Helmet. Clobbers a, bc, de, hl.
+	ld b, e
+	ld hl, wMSimKnock
+	ld a, b
+	and a
+	jr nz, .player
+	res MSIM_K_E_PENDING, [hl]
+	res MSIM_K_E_HELM, [hl]
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	ld c, a
+	ld a, [wBattleMonItem]
+	ld d, a
+	ld a, [wBattleMonSpecies]
+	jr .check
+.player
+	res MSIM_K_P_PENDING, [hl]
+	res MSIM_K_P_HELM, [hl]
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	ld c, a
+	ld a, [wEnemyMonItem]
+	ld d, a
+	ld a, [wEnemyMonSpecies]
+.check
+	ld e, a ; (the target's species)
+	ld a, c
+	cp EFFECT_KNOCK_OFF
+	ret nz
+	ld a, d
+	and a
+	ret z
+	ld [wNamedObjectIndex], a
+	push bc
+	push de
+	farcall ItemIsMail ; (d = the item)
+	pop de
+	pop bc
+	ret c
+	ld a, e
+	push bc
+	push de
+	newfarcall IsStickyHoldSpecies ; engine/abilities/sticky_hold.asm
+	pop de
+	pop bc
+	ret c
+	push bc
+	ld a, d
+	ld [wNamedObjectIndex], a
+	ld b, a
+	callfar GetItemHeldEffect
+	ld a, b
+	pop bc
+	cp HELD_ROCKY_HELMET
+	ld d, 0
+	jr nz, .no_helm
+	inc d
+.no_helm
+	ld hl, wMSimKnock
+	ld a, b
+	and a
+	jr nz, .set_player
+	set MSIM_K_E_PENDING, [hl]
+	bit 0, d
+	ret z
+	set MSIM_K_E_HELM, [hl]
+	ret
+.set_player
+	set MSIM_K_P_PENDING, [hl]
+	bit 0, d
+	ret z
+	set MSIM_K_P_HELM, [hl]
+	ret
+
+MSim_TwoThirdsWord:
+; The big-endian word at hl *= 2/3 (about: 1/2 + 1/8 + 1/32 + 1/128).
+	ld a, [hli]
+	ld b, a
+	ld c, [hl]
+	dec hl
+	push hl
+	ld de, 0
+	srl b
+	rr c
+	call .add
+	rept 2
+	srl b
+	rr c
+	endr
+	call .add
+	rept 2
+	srl b
+	rr c
+	endr
+	call .add
+	rept 2
+	srl b
+	rr c
+	endr
+	call .add
+	pop hl
+	ld a, d
+	ld [hli], a
+	ld [hl], e
+	ret
+.add
+	ld a, e
+	add c
+	ld e, a
+	ld a, d
+	adc b
+	ld d, a
 	ret
 
 MSim_UseContactKind:
@@ -1641,9 +1783,9 @@ MSim_UseContactKind:
 	ret
 
 MACRO msim_contact_recoil
-; \1 = Enemy / Player: this side's mon hit the other with a move that makes
-; contact, a = how many times, and takes 1/8 of its max HP per punisher per hit.
-; Carry if that KOs it. Keeps bc.
+; \1 = Enemy / Player, \2 = E / P: this side's mon hit the other with a move
+; that makes contact, a = how many times, and takes 1/8 of its max HP per
+; punisher per hit. Carry if that KOs it. Keeps bc.
 MSim_\1ContactRecoil:
 	push bc
 	ld e, a
@@ -1652,8 +1794,20 @@ MSim_\1ContactRecoil:
 	swap a
 	ENDC
 	and $0f
-	jr z, .done
 	ld d, a
+	; a Rocky Helmet that Knock Off took is gone
+	ld a, [wMSimKnock]
+	and 1 << MSIM_K_\2_DONE | 1 << MSIM_K_\2_HELM
+	cp 1 << MSIM_K_\2_DONE | 1 << MSIM_K_\2_HELM
+	jr nz, .keep
+	ld a, d
+	and a
+	jr z, .keep
+	dec d
+.keep
+	ld a, d
+	and a
+	jr z, .done
 	xor a
 .total
 	add d
@@ -1675,8 +1829,45 @@ MSim_\1ContactRecoil:
 	ret
 ENDM
 
-	msim_contact_recoil Enemy
-	msim_contact_recoil Player
+	msim_contact_recoil Enemy, E
+	msim_contact_recoil Player, P
+
+MACRO msim_knock_off
+; \1 = this side (Enemy / Player), \2 = E / P, \3 = the other side's E / P
+MSim_\1KnockTurn:
+; Its strongest move is this turn's hit (wMSim\1Hit): if that's a Knock Off,
+; the first hit takes the target's item, and later hits lose the 1.5x boost
+; for a target that has one.
+	ld hl, wMSimKnock
+	bit MSIM_K_\2_PENDING, [hl]
+	ret z
+	bit MSIM_K_\2_DONE, [hl]
+	jr nz, .boost_gone
+	set MSIM_K_\2_THIS, [hl]
+	ret
+.boost_gone
+	ld hl, wMSim\1Hit
+	jmp MSim_TwoThirdsWord
+
+MSim_\1KnockOff:
+; After this side's hit: if it was a Knock Off that takes the target's item,
+; the target loses its Leftovers and Focus Sash (a Rocky Helmet is handled by
+; MSim_\1ContactRecoil). Keeps bc.
+	ld hl, wMSimKnock
+	bit MSIM_K_\2_THIS, [hl]
+	ret z
+	bit MSIM_K_\2_DONE, [hl]
+	ret nz
+	set MSIM_K_\2_DONE, [hl]
+	ld hl, wMSimFlags2
+	res MSIM_\3_LEFTOVERS_F, [hl]
+	ld hl, wMSimFlags6
+	res MSIM_\3_SASH_F, [hl]
+	ret
+ENDM
+
+	msim_knock_off Enemy, E, P
+	msim_knock_off Player, P, E
 
 MSim_SetFlagCarry:
 ; Set bit a of [hl] if carry, else reset it.
@@ -1887,6 +2078,9 @@ MSim_SetupSides:
 	xor a
 	ld [wMSimFlags2], a
 	ld [wMSimFlags3], a
+	ld hl, wMSimKnock
+	res MSIM_K_E_DONE, [hl]
+	res MSIM_K_P_DONE, [hl]
 	ld a, [wEnemyMonItem]
 	ld b, a
 	callfar GetItemHeldEffect
@@ -2200,6 +2394,9 @@ MSim_ChooseActions:
 	xor a
 	ld [wMSimHitContact + MSIM_HC_E], a
 	ld [wMSimHitContact + MSIM_HC_P], a
+	ld hl, wMSimKnock
+	res MSIM_K_E_THIS, [hl]
+	res MSIM_K_P_THIS, [hl]
 	; enemy: a forced first-turn move (AI_SimMoveChoice)?
 	ld a, [wMSimT1Kind]
 	and $7f
@@ -2262,6 +2459,7 @@ MSim_ChooseActions:
 	ld hl, wMSimEnemyDmg
 	ld de, wMSimEnemyHit
 	call MSim_CopyWord
+	call MSim_EnemyKnockTurn
 	ld hl, wMSimFlags
 	bit MSIM_E_BEST_PRIO_F, [hl]
 	jr nz, .enemy_best_prio
@@ -2311,6 +2509,7 @@ MSim_ChooseActions:
 	ld hl, wMSimPlayerDmg
 	ld de, wMSimPlayerHit
 	call MSim_CopyWord
+	call MSim_PlayerKnockTurn
 	ld hl, wMSimFlags
 	bit MSIM_P_BEST_PRIO_F, [hl]
 	jr nz, .player_best_prio
@@ -2446,6 +2645,8 @@ MSim_\1PickRecharge:
 	sbc h
 	ret nc
 .use
+	ld hl, wMSimKnock
+	res MSIM_K_\3_THIS, [hl]
 	ld a, MSIM_C_\3_HB
 	call MSim_UseContactKind
 	ld hl, wMSim\1HBDmg
@@ -2617,6 +2818,7 @@ MSim_\1Acts:
 	pop bc
 	ld a, \4
 	ret c
+	call MSim_\1KnockOff
 	; a contact hit on a Rocky Helmet / Rough Skin mon hurts this side
 	ld a, [wMSimHitContact + MSIM_HC_\3]
 	and a

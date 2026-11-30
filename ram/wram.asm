@@ -3481,6 +3481,7 @@ SECTION "AI Matchup Contact", WRAM0
 wMSimPunish:: db    ; punishers (0-2) a contact hit runs into when each side attacks: the enemy's in the low nibble, the player's in the high
 wMSimContact:: ds 8   ; the contact hits of each kind of hit (MSIM_C_*)
 wMSimHitContact:: ds 3 ; of this turn's hit (MSIM_HC_*)
+wMSimKnock:: db        ; Knock Off as a side's strongest move (MSIM_K_*)
 
 SECTION "AI Matchup Items", WRAM0
 
