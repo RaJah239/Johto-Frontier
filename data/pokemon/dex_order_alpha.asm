@@ -201,7 +201,7 @@ AlphabeticalPokedexOrder:
 	db SNUBBULL
 	db SOLROCK
 	db SPINARAK
-	db SQUIRTLE
+	db DUOSION
 	db STANTLER
 	db STARMIE
 	db STARYU

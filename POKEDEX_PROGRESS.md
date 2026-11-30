@@ -10,18 +10,18 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (6/57)
+## Completed swaps (7/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
 - TOTODILE -> POLIWHIRL c75958811 : Elm's Lab starter is Croconaw
 - CHIKORITA -> POLIWRATH 9391755d3 : Elm's Lab starter is Bayleef
 - TOGEPI -> POLITOED 6c745a86e : Mr. Pokemon's egg is Togetic
-- CHARMANDER -> MAWILE  : Overworld sprite/doll species -> Charmeleon
+- CHARMANDER -> MAWILE 409699d96 : Overworld sprite/doll species -> Charmeleon
+- SQUIRTLE -> DUOSION  : Overworld sprite/doll species -> Wartortle
 
 ## Remaining swaps
 
-- SQUIRTLE -> DUOSION
 - TURTWIG -> REUNICLUS
 - GROTLE -> COTTONEE
 - TORCHIC -> WHIMSICOTT

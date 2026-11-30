@@ -15,7 +15,6 @@ SometimesFleeMons:
 	db ROWLET
 	db SMOOCHUM
 	db SNUBBULL
-	db SQUIRTLE
 	db TEDDIURSA
 	db TORCHIC
 	db TURTWIG

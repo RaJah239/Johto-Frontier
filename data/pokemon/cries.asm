@@ -21,7 +21,7 @@ PokemonCries::
 	mon_cry CRY_CLEFAIRY,     -40,  220 ; MAWILE
 	mon_cry CRY_CHARMANDER,    32,   192 ; CHARMELEON
 	mon_cry CRY_CHARMANDER,     0,   256 ; CHARIZARD
-	mon_cry CRY_SQUIRTLE,      96,   192 ; SQUIRTLE
+	mon_cry CRY_DROWZEE,       80,  200 ; DUOSION
 	mon_cry CRY_SQUIRTLE,      32,   192 ; WARTORTLE
 	mon_cry CRY_BLASTOISE,      0,   256 ; BLASTOISE
 	mon_cry CRY_TOGETIC,     $d00,  $050 ; TURTWIG SourApple

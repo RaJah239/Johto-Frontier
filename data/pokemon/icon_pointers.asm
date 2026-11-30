@@ -17,7 +17,7 @@ IconPointers:
 	dw MawileIcon
 	dw CharmeleonIcon
 	dw CharizardIcon
-	dw SquirtleIcon
+	dw DuosionIcon
 	dw WartortleIcon
 	dw BlastoiseIcon
 	dw TurtwigIcon

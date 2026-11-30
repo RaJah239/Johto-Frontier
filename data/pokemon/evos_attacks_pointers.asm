@@ -17,7 +17,7 @@ EvosAttacksPointers::
 	dw MawileEvosAttacks
 	dw CharmeleonEvosAttacks
 	dw CharizardEvosAttacks
-	dw SquirtleEvosAttacks
+	dw DuosionEvosAttacks
 	dw WartortleEvosAttacks
 	dw BlastoiseEvosAttacks
 	dw TurtwigEvosAttacks

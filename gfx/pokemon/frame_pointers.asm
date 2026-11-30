@@ -15,7 +15,7 @@ FramesPointers:
 	dw MawileFrames
 	dw CharmeleonFrames
 	dw CharizardFrames
-	dw SquirtleFrames
+	dw DuosionFrames
 	dw WartortleFrames
 	dw BlastoiseFrames
 	dw TurtwigFrames

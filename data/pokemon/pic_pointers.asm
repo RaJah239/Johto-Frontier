@@ -33,8 +33,8 @@ PokemonPicPointers::
  	dba CharmeleonBackpic
  	dba CharizardFrontpic
  	dba CharizardBackpic
- 	dba SquirtleFrontpic
- 	dba SquirtleBackpic
+ 	dba DuosionFrontpic
+ 	dba DuosionBackpic
  	dba WartortleFrontpic
  	dba WartortleBackpic
  	dba BlastoiseFrontpic

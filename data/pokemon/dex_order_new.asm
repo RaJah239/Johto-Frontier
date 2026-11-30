@@ -17,7 +17,7 @@ NewPokedexOrder:
 	db MAWILE
 	db CHARMELEON
 	db CHARIZARD
-	db SQUIRTLE
+	db DUOSION
 	db WARTORTLE
 	db BLASTOISE
 	db TURTWIG

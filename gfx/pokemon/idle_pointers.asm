@@ -15,7 +15,7 @@ AnimationIdlePointers:
 	dw MawileAnimationIdle
 	dw CharmeleonAnimationIdle
 	dw CharizardAnimationIdle
-	dw SquirtleAnimationIdle
+	dw DuosionAnimationIdle
 	dw WartortleAnimationIdle
 	dw BlastoiseAnimationIdle
 	dw TurtwigAnimationIdle

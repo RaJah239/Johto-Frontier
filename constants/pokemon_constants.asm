@@ -42,7 +42,7 @@
 	const MAWILE ; 0d
 	const CHARMELEON ; 0e
 	const CHARIZARD  ; 0f
-	const SQUIRTLE   ; 10
+	const DUOSION   ; 10
 	const WARTORTLE  ; 11
 	const BLASTOISE  ; 12
 	const TURTWIG    ; 13

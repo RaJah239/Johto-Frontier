@@ -15,7 +15,7 @@ BitmasksPointers:
 	dw MawileBitmasks
 	dw CharmeleonBitmasks
 	dw CharizardBitmasks
-	dw SquirtleBitmasks
+	dw DuosionBitmasks
 	dw WartortleBitmasks
 	dw BlastoiseBitmasks
 	dw TurtwigBitmasks

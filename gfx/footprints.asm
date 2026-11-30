@@ -21,7 +21,7 @@ Footprints:
  INCBIN "gfx/footprints/mawile.1bpp" ; MAWILE
  INCBIN "gfx/footprints/charmeleon.1bpp"
  INCBIN "gfx/footprints/charizard.1bpp"
- INCBIN "gfx/footprints/squirtle.1bpp"
+ INCBIN "gfx/footprints/duosion.1bpp" ; DUOSION
  INCBIN "gfx/footprints/wartortle.1bpp"
  INCBIN "gfx/footprints/blastoise.1bpp"
  INCBIN "gfx/footprints/turtwig.1bpp"

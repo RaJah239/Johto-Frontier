@@ -70,7 +70,6 @@ TogeticEvosAttacks:
 TogekissEvosAttacks:
 CharmeleonEvosAttacks:
 CharizardEvosAttacks:
-SquirtleEvosAttacks:
 WartortleEvosAttacks:
 BlastoiseEvosAttacks:
 TurtwigEvosAttacks:
@@ -114,6 +113,7 @@ NoctowlEvosAttacks:
 ZubatEvosAttacks: ; lv 25 evo
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+DuosionEvosAttacks:
 MawileEvosAttacks:
 PolitoedEvosAttacks:
 PoliwrathEvosAttacks:

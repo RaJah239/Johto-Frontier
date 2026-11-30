@@ -15,7 +15,7 @@ PokemonNames::
 	db "Mawile@@@@"
 	db "Charmeleon"
 	db "Charizard@"
-	db "Squirtle@@"
+	db "Duosion@@@"
 	db "Wartortle@"
 	db "Blastoise@"
 	db "Turtwig@@@"

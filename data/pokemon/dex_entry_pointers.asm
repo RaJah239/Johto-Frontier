@@ -16,7 +16,7 @@ PokedexDataPointerTable:
  	dba MawilePokedexEntry
  	dba CharmeleonPokedexEntry
  	dba CharizardPokedexEntry
- 	dba SquirtlePokedexEntry
+ 	dba DuosionPokedexEntry
  	dba WartortlePokedexEntry
  	dba BlastoisePokedexEntry
  	dba TurtwigPokedexEntry

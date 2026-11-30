@@ -22,7 +22,7 @@ MonMenuIconPals:
 	icon_pals GRAY, BROWN ; MAWILE
 	icon_pals RED,    BROWN  ; CHARMELEON
 	icon_pals RED,    GRAY   ; CHARIZARD
-	icon_pals BLUE,   TEAL   ; SQUIRTLE
+	icon_pals PURPLE, PINK ; DUOSION
 	icon_pals BLUE,   TEAL   ; WARTORTLE
 	icon_pals BLUE,   PURPLE ; BLASTOISE
 	icon_pals GREEN,  PURPLE ; TURTWIG

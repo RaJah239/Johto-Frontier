@@ -15,7 +15,7 @@ AnimationPointers:
 	dw MawileAnimation
 	dw CharmeleonAnimation
 	dw CharizardAnimation
-	dw SquirtleAnimation
+	dw DuosionAnimation
 	dw WartortleAnimation
 	dw BlastoiseAnimation
 	dw TurtwigAnimation
