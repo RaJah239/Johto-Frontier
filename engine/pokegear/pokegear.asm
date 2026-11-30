@@ -110,8 +110,8 @@ PokeGear:
 	call .InitPals
 	farcall InitPokegearPPSPal
 	call PokegearPager_InitRowSprites
-	ld hl, PokegearSelectPagerText
-	jmp PrintText
+	call PokegearPager_PrintDescription
+	jmp WaitBGMap
 
 .InitScreen:
 ; The LCD goes off right away, so there's no need to wait for the
@@ -1621,8 +1621,8 @@ PokegearPager_Init:
 	call ExitPokegearRadio_HandleMusic
 	farcall InitPokegearPPSPal
 	call PokegearPager_InitRowSprites
-	ld hl, PokegearSelectPagerText
-	jmp PrintText
+	call PokegearPager_PrintDescription
+	jmp WaitBGMap
 
 PokegearPager_Joypad:
 	ld hl, hJoyPressed
@@ -1773,6 +1773,7 @@ PokegearPager_GetDPad:
 	xor a
 	ldh [hBGMapMode], a
 	call PokegearPhone_UpdateCursor ; the cursor variable is shared
+	call PokegearPager_PrintDescription
 	jmp WaitBGMap
 
 .done_joypad_update_page
@@ -1780,7 +1781,29 @@ PokegearPager_GetDPad:
 	ldh [hBGMapMode], a
 	call PokegearPager_UpdateDisplayList
 	call PokegearPager_UpdateRowIcons
+	call PokegearPager_PrintDescription
 	jmp WaitBGMap
+
+PokegearPager_PrintDescription:
+; Show the item description of the selected Call in the text box.
+	hlcoord 1, 13
+	lb bc, 4, 18
+	call ClearBox
+	ld a, [wPokegearPagerScrollPosition]
+	ld hl, wPokegearPagerCursorPosition
+	add [hl]
+	ld e, a ; e = row
+	call PokegearPager_IsRowUnlocked
+	ret c ; still locked
+	ld d, 0
+	ld hl, PagerCallDescriptions
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	hlcoord 1, 14
+	jmp PlaceString
 
 PokegearPager_IsRowUnlocked:
 ; e = row. Returns nc if that row's Call is unlocked. Keeps e.
@@ -2015,10 +2038,6 @@ PokegearPressButtonText:
 
 PokegearAskDeleteText:
 	text_far _PokegearAskDeleteText
-	text_end
-
-PokegearSelectPagerText:
-	text_far _PokegearSelectPagerText
 	text_end
 
 PokegearSpritesGFX:

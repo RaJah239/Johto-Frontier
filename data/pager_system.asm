@@ -54,4 +54,48 @@ PagerRowFlags:
 	db ENGINE_PAGER_ROCK_SMASH - ENGINE_PAGER_CUT
 	db ENGINE_PAGER_HEADBUTT - ENGINE_PAGER_CUT
 
+; what the text box shows for each row's Call
+PagerCallDescriptions:
+	dw .Pidgeot
+	dw .Tangela
+	dw .Scyther
+	dw .Lanturn
+	dw .Donphan
+	dw .Mareep
+	dw .Kingdra
+	dw .Milotic
+	dw .Gallade
+	dw .Tauros
+
+.Pidgeot:
+	db   "Soar to any town"
+	next "you have visited.@"
+.Tangela:
+	db   "Lures wild #mon"
+	next "using sweet scent.@"
+.Scyther:
+	db   "Slashes down thin"
+	next "trees in your way.@"
+.Lanturn:
+	db   "Ride across water"
+	next "on Lanturn.@"
+.Donphan:
+	db   "Pushes heavy"
+	next "boulders aside.@"
+.Mareep:
+	db   "Lights up dark"
+	next "caves with a glow.@"
+.Kingdra:
+	db   "Calms swirling"
+	next "whirlpools.@"
+.Milotic:
+	db   "Climbs waterfalls"
+	next "with Milotic.@"
+.Gallade:
+	db   "Smashes cracked"
+	next "rocks in your way.@"
+.Tauros:
+	db   "Headbutts trees"
+	next "for wild #mon.@"
+
 	assert ENGINE_PAGER_SWEET_SCENT - ENGINE_PAGER_CUT + 1 == NUM_PAGER_ROWS

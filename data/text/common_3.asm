@@ -744,11 +744,6 @@ _PokegearPressButtonText::
 	line "B: Exits #Gear"
 	done
 
-_PokegearSelectPagerText::
-	text "Which #mon do"
-	line "you want to call?"
-	done
-
 _PokegearAskDeleteText::
 	text "Delete this stored"
 	line "phone number?"
