@@ -13,6 +13,12 @@ DEF MOVE_ICON_TILE EQU $79
 DEF BATTLE_MOVE_ICON_X EQU 1
 DEF BATTLE_MOVE_ICON_Y EQU 9
 
+; A contact move also gets a one-tile sprite right after the type icon.
+; It uses OBJ tile $79 (VRAM bank 1, free in battle), the OAM slot before
+; the EFF badge's and the same OBJ palette, so it needs no colors of its own.
+DEF BATTLE_CONTACT_ICON_X EQU BATTLE_MOVE_ICON_X + MOVE_ICON_TILES
+DEF CONTACT_ICON_OBJ_TILE EQU $79
+
 ; The Battle Plaza's TM and tutor menus draw over the map, so they borrow
 ; a map palette that no cell left on screen uses (never the water one,
 ; which the tileset animates), keep it in wMoveIconSavedPalette and give
@@ -42,6 +48,7 @@ DEF MOVE_STAT_BADGE_TILES EQU MOVE_STAT_BADGE_WIDTH * 3
 DEF MOVE_STAT_OBJ_TILE EQU $80
 DEF MOVE_STAT_OBJ_PAL EQU 6
 DEF MOVE_STAT_FIRST_OAM EQU MOVE_ICON_FIRST_OAM - MOVE_STAT_BADGE_TILES
+DEF CONTACT_ICON_OAM EQU MOVE_STAT_FIRST_OAM - 1
 
 ; scratch while drawing
 DEF hMoveIconPalette  EQUS "hMathBuffer"
@@ -1057,14 +1064,60 @@ PlazaMoveIcons_SetCoords:
 	ret
 
 BattleMoveIcons_Draw::
-; Show the type and category icons of move b in the battle move info box.
+; Show the type and category icons of move b in the battle move info box,
+; and the contact icon after them when the move makes contact.
+	push bc
 	ld c, PAL_BATTLE_OB_GRAY
 	lb de, BATTLE_MOVE_ICON_Y, BATTLE_MOVE_ICON_X
 	scf ; battle updates the visible icon cells immediately
-	jr MoveIcons_ShowSprites
+	call MoveIcons_ShowSprites
+	pop bc
+	; fallthrough
+
+BattleContactIcon_Draw:
+; b = move. Both the tile and the sprite are staged with the icons above,
+; while OAM updates are held, so they appear in the same frame.
+	ld a, b
+	push af
+	dec a
+	ld hl, Moves + MOVE_TYPE
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+	ld a, BANK(Moves)
+	call GetFarByte
+	pop bc ; b = move
+	ld c, b
+	newfarcall ContactMoveCheck ; a = type byte (with the category), c = move
+	ld hl, wShadowOAMSprite00 + CONTACT_ICON_OAM * OBJ_SIZE
+	jr c, .contact
+	xor a
+	ld [hl], a ; y = 0: hidden
+	ret
+
+.contact
+	ld a, BANK(vTiles3)
+	ldh [rVBK], a
+	ld hl, vTiles3 tile CONTACT_ICON_OBJ_TILE
+	ld de, ContactIconGFX
+	lb bc, BANK(ContactIconGFX), 1
+	call Get2bppViaHDMA
+	xor a
+	ldh [rVBK], a
+	ld hl, wShadowOAMSprite00 + CONTACT_ICON_OAM * OBJ_SIZE
+	ld a, (BATTLE_MOVE_ICON_Y + 2) * TILE_WIDTH
+	ld [hli], a ; y
+	ld a, (BATTLE_CONTACT_ICON_X + 1) * TILE_WIDTH
+	ld [hli], a ; x
+	ld a, CONTACT_ICON_OBJ_TILE
+	ld [hli], a ; tile
+	ld a, PAL_BATTLE_OB_GRAY | VRAM_BANK_1
+	ld [hl], a ; attributes
+	ret
 
 BattleMoveIcons_Hide::
 ; when the move menu closes, or its box shows "Disabled!"
+	xor a
+	ld [wShadowOAMSprite00 + CONTACT_ICON_OAM * OBJ_SIZE], a
 	ld c, PAL_BATTLE_OB_GRAY
 	jmp MoveIcons_HideSprites
 
@@ -1542,6 +1595,9 @@ INCBIN "gfx/battle/categories.2bpp"
 
 MoveTypeIconGFX:
 INCBIN "gfx/battle/types.1bpp"
+
+ContactIconGFX:
+INCBIN "gfx/battle/contact_icon.2bpp"
 
 MoveStatBadgePals:
 	RGB 31, 31, 31 ; white lettering
