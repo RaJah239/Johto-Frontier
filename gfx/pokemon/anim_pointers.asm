@@ -92,7 +92,7 @@ AnimationPointers:
 	dw AltariaAnimation
 	dw NinetalesAAnimation
 	dw DugtrioAAnimation
-	dw XatuAnimation
+	dw MagmortarAnimation
 	dw SmeargleAnimation
 	dw GrowlitheAnimation
 	dw ArcanineAnimation

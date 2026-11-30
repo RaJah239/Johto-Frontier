@@ -187,8 +187,8 @@ PokemonPicPointers::
  	dba NinetalesABackpic
  	dba DugtrioAFrontpic
  	dba DugtrioABackpic
- 	dba XatuFrontpic
- 	dba XatuBackpic
+ 	dba MagmortarFrontpic
+ 	dba MagmortarBackpic
  	dba SmeargleFrontpic
  	dba SmeargleBackpic
  	dba GrowlitheFrontpic

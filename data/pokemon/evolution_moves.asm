@@ -92,7 +92,7 @@ EvolutionMoves::
    db NO_MOVE      ; ALTARIA
    db NO_MOVE      ; NINETALES_A
    db NO_MOVE      ; DUGTRIO_A
-   db NO_MOVE      ; XATU
+   db NO_MOVE      ; MAGMORTAR
    db NO_MOVE      ; SMEARGLE
    db NO_MOVE      ; GROWLITHE
    db NO_MOVE      ; ARCANINE

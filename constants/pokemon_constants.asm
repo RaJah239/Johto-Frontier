@@ -119,7 +119,7 @@
 	const ALTARIA    ; 5a
 	const NINETALES_A       ; 5b
 	const DUGTRIO_A       ; 5c
-	const XATU       ; 5d
+	const MAGMORTAR       ; 5d
 	const SMEARGLE   ; 5e
 	const GROWLITHE  ; 5f
 	const ARCANINE   ; 60

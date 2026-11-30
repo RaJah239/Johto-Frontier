@@ -99,7 +99,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   BROWN  ; ALTARIA
 	icon_pals PINK, BLUE ; NINETALES_A
 	icon_pals GRAY, BROWN ; DUGTRIO_A
-	icon_pals GREEN,  GREEN  ; XATU
+	icon_pals RED,  BROWN ; MAGMORTAR
 	icon_pals BROWN,  GREEN  ; SMEARGLE
 	icon_pals RED,    BROWN  ; GROWLITHE
 	icon_pals RED,    BROWN  ; ARCANINE

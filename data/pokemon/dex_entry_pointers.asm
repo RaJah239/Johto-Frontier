@@ -93,7 +93,7 @@ PokedexDataPointerTable:
  	dba AltariaPokedexEntry
  	dba NinetalesAPokedexEntry
  	dba DugtrioAPokedexEntry
- 	dba XatuPokedexEntry
+ 	dba MagmortarPokedexEntry
  	dba SmearglePokedexEntry
  	dba GrowlithePokedexEntry
  	dba ArcaninePokedexEntry

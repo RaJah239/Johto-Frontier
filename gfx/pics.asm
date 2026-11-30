@@ -443,7 +443,7 @@ YanmegaBackpic:      INCBIN "gfx/pokemon/yanmega/back.2bpp.lz"
 PolitoedFrontpic:      INCBIN "gfx/pokemon/politoed/front.animated.2bpp.lz"
 SuperNerdPic:        INCBIN "gfx/trainers/super_nerd.2bpp.lz"
 HaunterBackpic:      INCBIN "gfx/pokemon/haunter/back.2bpp.lz"
-XatuBackpic:         INCBIN "gfx/pokemon/xatu/back.2bpp.lz"
+MagmortarBackpic:         INCBIN "gfx/pokemon/magmortar/back.2bpp.lz"
 RedPic:              INCBIN "gfx/trainers/red.2bpp.lz"
 Porygon2Backpic:     INCBIN "gfx/pokemon/porygon2/back.2bpp.lz"
 JasminePic:          INCBIN "gfx/trainers/jasmine.2bpp.lz"
@@ -657,7 +657,7 @@ MismagiusFrontpic:   INCBIN "gfx/pokemon/mismagius/front.animated.2bpp.lz"
 
 SECTION "Pics 23", ROMX
 SwinubBackpic:       INCBIN "gfx/pokemon/swinub/back.2bpp.lz"
-XatuFrontpic:        INCBIN "gfx/pokemon/xatu/front.animated.2bpp.lz"
+MagmortarFrontpic:        INCBIN "gfx/pokemon/magmortar/front.animated.2bpp.lz"
 NinetalesABackpic:         INCBIN "gfx/pokemon/ninetales_a/back.2bpp.lz"
 DonphanFrontpic:     INCBIN "gfx/pokemon/donphan/front.animated.2bpp.lz"
 

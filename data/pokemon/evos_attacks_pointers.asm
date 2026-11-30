@@ -94,7 +94,7 @@ EvosAttacksPointers::
 	dw AltariaEvosAttacks
 	dw NinetalesAEvosAttacks
 	dw DugtrioAEvosAttacks
-	dw XatuEvosAttacks
+	dw MagmortarEvosAttacks
 	dw SmeargleEvosAttacks
 	dw GrowlitheEvosAttacks
 	dw ArcanineEvosAttacks

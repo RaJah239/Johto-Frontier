@@ -94,7 +94,7 @@ IconPointers:
 	dw AltariaIcon
 	dw NinetalesAIcon
 	dw DugtrioAIcon
-	dw XatuIcon
+	dw MagmortarIcon
 	dw SmeargleIcon
 	dw GrowlitheIcon
 	dw ArcanineIcon

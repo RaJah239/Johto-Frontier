@@ -92,7 +92,7 @@ BitmasksPointers:
 	dw AltariaBitmasks
 	dw NinetalesABitmasks
 	dw DugtrioABitmasks
-	dw XatuBitmasks
+	dw MagmortarBitmasks
 	dw SmeargleBitmasks
 	dw GrowlitheBitmasks
 	dw ArcanineBitmasks

@@ -92,7 +92,7 @@ PokemonNames::
 	db "Altaria@@@"
 	db "NinetalesA"
 	db "Dugtrio A@"
-	db "Xatu@@@@@@"
+	db "Magmortar@"
 	db "Smeargle@@"
 	db "Growlithe@"
 	db "Arcanine@@"

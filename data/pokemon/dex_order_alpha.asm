@@ -249,7 +249,7 @@ AlphabeticalPokedexOrder:
 	db WOOPER
 	db WURMPLE
 	db WYRDEER
-	db XATU
+	db MAGMORTAR
 	db YANMA
 	db YANMEGA
 	db ZAPDOS

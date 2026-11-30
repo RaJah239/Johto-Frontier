@@ -197,8 +197,8 @@ INCBIN "gfx/pokemon/altaria/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/altaria/shiny.pal"
 INCBIN "gfx/pokemon/ninetales_a/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/ninetales_a/shiny.pal"
-INCBIN "gfx/pokemon/xatu/front.gbcpal", middle_colors
-INCLUDE "gfx/pokemon/xatu/shiny.pal"
+INCBIN "gfx/pokemon/magmortar/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/magmortar/shiny.pal"
 INCBIN "gfx/pokemon/dugtrio_a/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/dugtrio_a/shiny.pal"
 INCBIN "gfx/pokemon/smeargle/front.gbcpal", middle_colors

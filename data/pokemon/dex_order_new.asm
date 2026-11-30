@@ -94,7 +94,7 @@ NewPokedexOrder:
 	db ALTARIA
 	db NINETALES_A
 	db DUGTRIO_A
-	db XATU
+	db MAGMORTAR
 	db SMEARGLE
 	db GROWLITHE
 	db ARCANINE

@@ -92,7 +92,7 @@ FramesPointers:
 	dw AltariaFrames
 	dw NinetalesAFrames
 	dw DugtrioAFrames
-	dw XatuFrames
+	dw MagmortarFrames
 	dw SmeargleFrames
 	dw GrowlitheFrames
 	dw ArcanineFrames
