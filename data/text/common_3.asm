@@ -745,7 +745,7 @@ _PokegearPressButtonText::
 	done
 
 _PokegearSelectPagerText::
-	text "Which #MON do"
+	text "Which #mon do"
 	line "you want to call?"
 	done
 
