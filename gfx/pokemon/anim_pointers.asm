@@ -151,7 +151,7 @@ AnimationPointers:
 	dw WeezingAnimation
 	dw GrimerAnimation
 	dw MukAnimation
-	dw LitwickAnimation
+	dw IvysaurAnimation
 	dw LampentAnimation
 	dw ChandelureAnimation
 	dw MiltankAnimation

@@ -151,7 +151,7 @@ PokemonNames::
 	db "Weezing@@@"
 	db "Grimer@@@@"
 	db "Muk@@@@@@@"
-	db "Litwick@@@"
+	db "Ivysaur@@@"
 	db "Lampent@@@"
 	db "Chandelure"
 	db "Miltank@@@"

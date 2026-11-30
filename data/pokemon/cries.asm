@@ -157,7 +157,7 @@ PokemonCries::
 	mon_cry CRY_GOLEM,        255,   383 ; WEEZING
 	mon_cry CRY_GRIMER,         0,   256 ; GRIMER
 	mon_cry CRY_MUK,          239,   383 ; MUK
-	mon_cry CRY_WOOPER,      $030,  $0d0 ; LITWICK Ax6
+	mon_cry CRY_BULBASAUR,    -40,  256 ; IVYSAUR Ax6
 	mon_cry CRY_CLEFAIRY,   -$02e,  $1dd ; LAMPENT Ax6
 	mon_cry CRY_ENTEI,       $078,  $4c0 ; CHANDELURE Ax6
 	mon_cry CRY_GLIGAR,      -461,   416 ; MILTANK

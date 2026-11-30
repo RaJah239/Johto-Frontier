@@ -153,7 +153,7 @@ EvosAttacksPointers::
 	dw WeezingEvosAttacks
 	dw GrimerEvosAttacks
 	dw MukEvosAttacks
-	dw LitwickEvosAttacks
+	dw IvysaurEvosAttacks
 	dw LampentEvosAttacks
 	dw ChandelureEvosAttacks
 	dw MiltankEvosAttacks

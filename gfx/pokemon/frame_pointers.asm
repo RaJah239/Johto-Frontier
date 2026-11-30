@@ -151,7 +151,7 @@ FramesPointers:
 	dw WeezingFrames
 	dw GrimerFrames
 	dw MukFrames
-	dw LitwickFrames
+	dw IvysaurFrames
 	dw LampentFrames
 	dw ChandelureFrames
 	dw MiltankFrames

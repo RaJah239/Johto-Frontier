@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+IvysaurEvosAttacks:
 VolcanionEvosAttacks:
 BaxcaliburEvosAttacks:
 DragapultEvosAttacks:
@@ -207,7 +208,6 @@ KoffingEvosAttacks:
 WeezingEvosAttacks:
 GrimerEvosAttacks:
 MukEvosAttacks:
-LitwickEvosAttacks:
 LampentEvosAttacks:
 ChandelureEvosAttacks:
 MiltankEvosAttacks:

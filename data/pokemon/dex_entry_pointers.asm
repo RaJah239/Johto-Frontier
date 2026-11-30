@@ -152,7 +152,7 @@ PokedexDataPointerTable:
  	dba WeezingPokedexEntry
  	dba GrimerPokedexEntry
  	dba MukPokedexEntry
- 	dba LitwickPokedexEntry
+ 	dba IvysaurPokedexEntry
  	dba LampentPokedexEntry
  	dba ChandelurePokedexEntry
  	dba MiltankPokedexEntry

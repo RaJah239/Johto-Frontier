@@ -153,7 +153,7 @@ NewPokedexOrder:
 	db WEEZING
 	db GRIMER
 	db MUK
-	db LITWICK
+	db IVYSAUR
 	db LAMPENT
 	db CHANDELURE
 	db MILTANK

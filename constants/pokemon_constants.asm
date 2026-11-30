@@ -181,7 +181,7 @@
 
 	; second 101 pokemon
 DEF JOHTO_POKEMON EQU const_value
-	const LITWICK    ; 98
+	const IVYSAUR    ; 98
 	const LAMPENT    ; 99
 	const CHANDELURE ; 9a
 	const MILTANK    ; 9b

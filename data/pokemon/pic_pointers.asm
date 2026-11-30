@@ -305,8 +305,8 @@ PokemonPicPointers::
  	dba GrimerBackpic
  	dba MukFrontpic
  	dba MukBackpic
- 	dba LitwickFrontpic
- 	dba LitwickBackpic
+ 	dba IvysaurFrontpic
+ 	dba IvysaurBackpic
  	dba LampentFrontpic
  	dba LampentBackpic
  	dba ChandelureFrontpic

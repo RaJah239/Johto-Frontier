@@ -415,7 +415,6 @@ PartyKeeperSpeciesList:
 	db SUDOWOODO
 	db KOFFING
 	db GRIMER
-	db LITWICK
 	db MILTANK
 	db TAUROS
 	db VOLTORB

@@ -151,7 +151,7 @@ BitmasksPointers:
 	dw WeezingBitmasks
 	dw GrimerBitmasks
 	dw MukBitmasks
-	dw LitwickBitmasks
+	dw IvysaurBitmasks
 	dw LampentBitmasks
 	dw ChandelureBitmasks
 	dw MiltankBitmasks

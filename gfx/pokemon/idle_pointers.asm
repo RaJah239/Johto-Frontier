@@ -151,7 +151,7 @@ AnimationIdlePointers:
 	dw WeezingAnimationIdle
 	dw GrimerAnimationIdle
 	dw MukAnimationIdle
-	dw LitwickAnimationIdle
+	dw IvysaurAnimationIdle
 	dw LampentAnimationIdle
 	dw ChandelureAnimationIdle
 	dw MiltankAnimationIdle

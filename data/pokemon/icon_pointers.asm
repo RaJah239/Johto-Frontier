@@ -153,7 +153,7 @@ IconPointers:
 	dw WeezingIcon
 	dw GrimerIcon
 	dw MukIcon
-	dw LitwickIcon
+	dw IvysaurIcon
 	dw LampentIcon
 	dw ChandelureIcon
 	dw MiltankIcon

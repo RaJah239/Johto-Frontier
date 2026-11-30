@@ -115,7 +115,7 @@ AlphabeticalPokedexOrder:
 	db LAPRAS
 	db LARVESTA
 	db LILEEP
-	db LITWICK
+	db IVYSAUR
 	db LOPUNNY
 	db LUCARIO
 	db LUGIA
