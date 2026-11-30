@@ -29,4 +29,16 @@ PagerCardIconSpecies:
 	db TAUROS
 	db TANGELA
 
+PagerCallEffects:
+	dw ScytherCallEffect
+	dw PidgeotCallEffect
+	dw LanturnCallEffect
+	dw DonphanCallEffect
+	dw MareepCallEffect
+	dw KingdraCallEffect
+	dw MiloticCallEffect
+	dw GalladeCallEffect
+	dw TaurosCallEffect
+	dw TangelaCallEffect
+
 	assert ENGINE_PAGER_SWEET_SCENT - ENGINE_PAGER_CUT + 1 == NUM_PAGER_ROWS

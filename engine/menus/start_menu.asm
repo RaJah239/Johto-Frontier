@@ -903,9 +903,20 @@ StartMenu_Pokedex:
 
 StartMenu_Pokegear:
 	call FadeToMenu
+	xor a
+	ld [wPackUsedItem], a
 	farcall PokeGear
+	ld a, [wPackUsedItem]
+	and a
+	jr nz, .used_call
 	call CloseSubmenu
 	ld a, 0
+	ret
+
+.used_call
+	; a PPS Call queued a script
+	call ExitAllMenus
+	ld a, 4
 	ret
 
 StartMenu_Pack:

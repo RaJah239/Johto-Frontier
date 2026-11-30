@@ -1659,6 +1659,47 @@ PokegearPager_Joypad:
 	ret
 
 .a
+	ld a, [wPokegearPagerScrollPosition]
+	ld hl, wPokegearPagerCursorPosition
+	add [hl]
+	ld e, a ; e = row
+	call PokegearPager_IsRowUnlocked
+	ret c ; still locked
+	ld d, 0
+	ld hl, PagerCallEffects
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	xor a
+	ld [wFieldMoveSucceeded], a
+	push de
+	ld a, BANK(ScytherCallEffect)
+	rst FarCall
+	pop de
+	xor a
+	ld [wUsingHMItem], a
+	ld a, [wFieldMoveSucceeded]
+	cp 1
+	jr z, .used
+	ld a, e
+	cp ENGINE_PAGER_FLY - ENGINE_PAGER_CUT
+	ret nz
+	; the Fly map replaced the Pokégear screen: draw the card again
+	call PokeGear.InitTilemap
+	ld a, POKEGEARSTATE_PAGERINIT
+	ld [wJumptableIndex], a
+	ld a, POKEGEARCARD_PAGER
+	ld [wPokegearCard], a
+	ret
+
+.used
+	; leave the Pokégear and every menu, so the queued script runs
+	ld a, 1
+	ld [wPackUsedItem], a
+	ld hl, wJumptableIndex
+	set 7, [hl]
 	ret
 
 PokegearPager_GetDPad:
