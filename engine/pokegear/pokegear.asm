@@ -5,6 +5,7 @@
 	const POKEGEARCARD_PHONE ; 2
 	const POKEGEARCARD_RADIO ; 3
 	const POKEGEARCARD_PAGER ; 4
+	const POKEGEARCARD_MENU  ; 5
 DEF NUM_POKEGEAR_CARDS EQU const_value
 
 DEF PHONE_DISPLAY_HEIGHT EQU 4
@@ -24,6 +25,8 @@ DEF PHONE_DISPLAY_HEIGHT EQU 4
 	const POKEGEARSTATE_RADIOJOYPAD     ; a
 	const POKEGEARSTATE_PAGERINIT       ; b
 	const POKEGEARSTATE_PAGERJOYPAD     ; c
+	const POKEGEARSTATE_MENUINIT        ; d
+	const POKEGEARSTATE_MENUJOYPAD      ; e
 
 PokeGear:
 	ld hl, wOptions
@@ -212,7 +215,8 @@ AnimatePokegearModeIndicatorArrow:
 	db $10 ; POKEGEARCARD_MAP
 	db $20 ; POKEGEARCARD_PHONE
 	db $30 ; POKEGEARCARD_RADIO
-	db $40 ; POKEGEARCARD_PAGER
+	db $20 ; POKEGEARCARD_PAGER
+	db $20 ; POKEGEARCARD_MENU
 
 TownMap_GetCurrentLandmark:
 	ld a, [wMapGroup]
@@ -326,6 +330,7 @@ InitPokegearTilemap:
 	dw .Phone
 	dw .Radio
 	dw .Pager
+	dw .Menu
 
 .Clock:
 	ld de, ClockTilemapRLE
@@ -347,6 +352,12 @@ InitPokegearTilemap:
 	ld [hl], $17
 	ld a, [wPokegearMapCursorLandmark]
 	jmp PokegearMap_UpdateLandmarkName
+
+.Menu:
+	hlcoord 0, 12
+	lb bc, 4, 18
+	call Textbox
+	jmp PokegearMenu_DrawBox
 
 .Pager:
 	ld de, PagerTilemapRLE
@@ -454,6 +465,8 @@ PokegearJumptable:
 	dw PokegearRadio_Joypad
 	dw PokegearPager_Init
 	dw PokegearPager_Joypad
+	dw PokegearMenu_Init
+	dw PokegearMenu_Joypad
 
 PokegearClock_Init:
 	call InitPokegearTilemap
@@ -517,7 +530,7 @@ PokegearClock_Joypad:
 	ld a, [wPokegearFlags]
 	bit POKEGEAR_PHONE_CARD_F, a
 	jr z, .no_phone_card
-	lb bc, POKEGEARCARD_PHONE, POKEGEARSTATE_PHONEINIT
+	lb bc, POKEGEARCARD_MENU, POKEGEARSTATE_MENUINIT
 	jr .done
 
 .left
@@ -783,7 +796,7 @@ PokegearMap_JohtoMap:
 	ld a, [wPokegearFlags]
 	bit POKEGEAR_PHONE_CARD_F, a
 	jr z, .no_phone
-	lb bc, POKEGEARCARD_PHONE, POKEGEARSTATE_PHONEINIT
+	lb bc, POKEGEARCARD_MENU, POKEGEARSTATE_MENUINIT
 	jr .done
 
 .no_phone
@@ -1100,7 +1113,7 @@ PokegearRadio_Joypad:
 	ld a, [wPokegearFlags]
 	bit POKEGEAR_PHONE_CARD_F, a
 	jr z, .no_phone
-	lb bc, POKEGEARCARD_PHONE, POKEGEARSTATE_PHONEINIT
+	lb bc, POKEGEARCARD_MENU, POKEGEARSTATE_MENUINIT
 	jr .switch_page
 
 .right
@@ -1176,9 +1189,8 @@ PokegearPhone_Joypad:
 	jmp Pokegear_SwitchPage
 
 .b
-	ld hl, wJumptableIndex
-	set 7, [hl]
-	ret
+	lb bc, POKEGEARCARD_MENU, POKEGEARSTATE_MENUINIT
+	jmp Pokegear_SwitchPage
 
 .a
 	ld hl, wPhoneList
@@ -1606,47 +1618,15 @@ PokegearPager_Joypad:
 	ld hl, hJoyPressed
 	ld a, [hl]
 	and B_BUTTON
-	jr nz, .quit
+	jr nz, .back
 	ld a, [hl]
 	and A_BUTTON
 	jr nz, .a
-	ld hl, hJoyLast
-	ld a, [hl]
-	and D_LEFT
-	jr nz, .left
-	ld a, [hl]
-	and D_RIGHT
-	jr nz, .to_clock
 	jmp PokegearPager_GetDPad
 
-.left
-	ld a, [wPokegearFlags]
-	bit POKEGEAR_RADIO_CARD_F, a
-	jr z, .no_radio
-	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
-	jr .switch_page
-
-.no_radio
-	bit POKEGEAR_PHONE_CARD_F, a
-	jr z, .no_phone
-	lb bc, POKEGEARCARD_PHONE, POKEGEARSTATE_PHONEINIT
-	jr .switch_page
-
-.no_phone
-	bit POKEGEAR_MAP_CARD_F, a
-	jr z, .to_clock
-	lb bc, POKEGEARCARD_MAP, POKEGEARSTATE_MAPCHECKREGION
-	jr .switch_page
-
-.to_clock
-	lb bc, POKEGEARCARD_CLOCK, POKEGEARSTATE_CLOCKINIT
-.switch_page
+.back
+	lb bc, POKEGEARCARD_MENU, POKEGEARSTATE_MENUINIT
 	jmp Pokegear_SwitchPage
-
-.quit
-	ld hl, wJumptableIndex
-	set 7, [hl]
-	ret
 
 .a
 	ld a, [wPokegearPagerScrollPosition]
@@ -1704,6 +1684,127 @@ PokegearPager_Joypad:
 	ld hl, wJumptableIndex
 	set 7, [hl]
 	ret
+
+PokegearMenu_Init:
+	ld hl, wJumptableIndex
+	inc [hl]
+	xor a
+	ld [wPokegearPagerSubmenuCursor], a
+	call InitPokegearTilemap
+	jmp ExitPokegearRadio_HandleMusic
+
+PokegearMenu_Joypad:
+	ld hl, hJoyPressed
+	ld a, [hl]
+	and B_BUTTON
+	jr nz, .quit
+	ld a, [hl]
+	and A_BUTTON
+	jr nz, .a
+	ld hl, hJoyLast
+	ld a, [hl]
+	and D_LEFT
+	jr nz, .left
+	ld a, [hl]
+	and D_RIGHT
+	jr nz, .right
+	ld a, [hl]
+	and D_UP | D_DOWN
+	ret z
+	ld hl, wPokegearPagerSubmenuCursor
+	ld a, [hl]
+	xor 1
+	ld [hl], a
+	xor a
+	ldh [hBGMapMode], a
+	call PokegearMenu_DrawBox
+	jmp WaitBGMap
+
+.left
+	ld a, [wPokegearFlags]
+	bit POKEGEAR_MAP_CARD_F, a
+	jr z, .no_map
+	lb bc, POKEGEARCARD_MAP, POKEGEARSTATE_MAPCHECKREGION
+	jr .switch_page
+
+.no_map
+	lb bc, POKEGEARCARD_CLOCK, POKEGEARSTATE_CLOCKINIT
+	jr .switch_page
+
+.right
+	ld a, [wPokegearFlags]
+	bit POKEGEAR_RADIO_CARD_F, a
+	jr z, .no_map
+	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
+	jr .switch_page
+
+.a
+	ld a, [wPokegearPagerSubmenuCursor]
+	and a
+	jr nz, .phone
+	ld a, [wPokegearFlags]
+	bit POKEGEAR_PAGER_CARD_F, a
+	ret z
+	lb bc, POKEGEARCARD_PAGER, POKEGEARSTATE_PAGERINIT
+	jr .switch_page
+
+.phone
+	lb bc, POKEGEARCARD_PHONE, POKEGEARSTATE_PHONEINIT
+.switch_page
+	jmp Pokegear_SwitchPage
+
+.quit
+	ld hl, wJumptableIndex
+	set 7, [hl]
+	ret
+
+PokegearMenu_DrawBox:
+; A grey bordered box in the middle: "PPS" and "Phone", with a cursor.
+	hlcoord 5, 4
+	ld [hl], $06
+	hlcoord 6, 4
+	ld a, $07
+	ld bc, 8
+	call ByteFill
+	hlcoord 14, 4
+	ld [hl], $17
+	hlcoord 5, 5
+	lb bc, 4, 1
+	ld a, $16
+	call FillBoxWithByte
+	hlcoord 14, 5
+	lb bc, 4, 1
+	ld a, $16
+	call FillBoxWithByte
+	hlcoord 6, 5
+	lb bc, 4, 8
+	ld a, $7f
+	call FillBoxWithByte
+	hlcoord 5, 9
+	ld [hl], $26
+	hlcoord 6, 9
+	ld a, $07
+	ld bc, 8
+	call ByteFill
+	hlcoord 14, 9
+	ld [hl], $27
+	hlcoord 8, 6
+	ld de, .PPSString
+	call PlaceString
+	hlcoord 8, 8
+	ld de, .PhoneString
+	call PlaceString
+	hlcoord 7, 6
+	ld a, [wPokegearPagerSubmenuCursor]
+	and a
+	jr z, .got_cursor
+	hlcoord 7, 8
+.got_cursor
+	ld [hl], "▶"
+	ret
+
+.PPSString: db "PPS@"
+.PhoneString: db "Phone@"
 
 PokegearPager_GetDPad:
 	ld hl, hJoyLast
