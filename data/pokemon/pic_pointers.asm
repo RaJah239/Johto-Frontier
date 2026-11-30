@@ -77,8 +77,8 @@ PokemonPicPointers::
  	dba MachokeBackpic
  	dba MachampFrontpic
  	dba MachampBackpic
- 	dba DecidueyeFrontpic
- 	dba DecidueyeBackpic
+ 	dba SlowkingFrontpic
+ 	dba SlowkingBackpic
  	dba RaltsFrontpic
  	dba RaltsBackpic
  	dba KirliaFrontpic

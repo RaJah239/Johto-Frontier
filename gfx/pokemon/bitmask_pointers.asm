@@ -37,7 +37,7 @@ BitmasksPointers:
 	dw MiloticBitmasks
 	dw MachokeBitmasks
 	dw MachampBitmasks
-	dw DecidueyeBitmasks
+	dw SlowkingBitmasks
 	dw RaltsBitmasks
 	dw KirliaBitmasks
 	dw GardevoirBitmasks

@@ -37,7 +37,7 @@ PokemonNames::
 	db "Milotic@@@"
 	db "Machoke@@@"
 	db "Machamp@@@"
-	db "Decidueye@"
+	db "Slowking@@"
 	db "Ralts@@@@@"
 	db "Kirlia@@@@"
 	db "Gardevoir@"

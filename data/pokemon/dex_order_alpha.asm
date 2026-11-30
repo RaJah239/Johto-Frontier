@@ -45,7 +45,7 @@ AlphabeticalPokedexOrder:
 	db LEAFEON
 	db DARKRAI
 	db MACHAMP
-	db DECIDUEYE
+	db SLOWKING
 	db DELIBIRD
 	db DEWGONG
 	db DITTO

@@ -39,7 +39,7 @@ NewPokedexOrder:
 	db MILOTIC
 	db MACHOKE
 	db MACHAMP
-	db DECIDUEYE
+	db SLOWKING
 	db RALTS
 	db KIRLIA
 	db GARDEVOIR

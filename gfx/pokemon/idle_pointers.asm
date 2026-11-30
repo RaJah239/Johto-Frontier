@@ -37,7 +37,7 @@ AnimationIdlePointers:
 	dw MiloticAnimationIdle
 	dw MachokeAnimationIdle
 	dw MachampAnimationIdle
-	dw DecidueyeAnimationIdle
+	dw SlowkingAnimationIdle
 	dw RaltsAnimationIdle
 	dw KirliaAnimationIdle
 	dw GardevoirAnimationIdle

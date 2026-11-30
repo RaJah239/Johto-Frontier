@@ -64,7 +64,7 @@
 	const MILOTIC    ; 23
 	const MACHOKE     ; 24
 	const MACHAMP    ; 25
-	const DECIDUEYE  ; 26
+	const SLOWKING  ; 26
 	const RALTS      ; 27
 	const KIRLIA     ; 28
 	const GARDEVOIR  ; 29

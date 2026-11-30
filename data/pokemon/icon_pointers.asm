@@ -39,7 +39,7 @@ IconPointers:
 	dw MiloticIcon
 	dw MachokeIcon
 	dw MachampIcon
-	dw DecidueyeIcon
+	dw SlowkingIcon
 	dw RaltsIcon
 	dw KirliaIcon
 	dw GardevoirIcon

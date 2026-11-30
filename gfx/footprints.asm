@@ -43,7 +43,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; MILOTIC
  INCBIN "gfx/footprints/machoke.1bpp" ; MACHOKE
  INCBIN "gfx/footprints/machamp.1bpp" ; MACHAMP
- INCBIN "gfx/footprints/rowlet_line.1bpp" ; DECIDUEYE
+ INCBIN "gfx/footprints/slowking.1bpp" ; SLOWKING
  INCBIN "gfx/footprints/ralts.1bpp" 
  INCBIN "gfx/footprints/kirlia.1bpp"
  INCBIN "gfx/footprints/gardevoir.1bpp"

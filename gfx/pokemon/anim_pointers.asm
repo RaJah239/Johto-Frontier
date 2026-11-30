@@ -37,7 +37,7 @@ AnimationPointers:
 	dw MiloticAnimation
 	dw MachokeAnimation
 	dw MachampAnimation
-	dw DecidueyeAnimation
+	dw SlowkingAnimation
 	dw RaltsAnimation
 	dw KirliaAnimation
 	dw GardevoirAnimation

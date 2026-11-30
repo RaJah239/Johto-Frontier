@@ -38,7 +38,7 @@ PokedexDataPointerTable:
  	dba MiloticPokedexEntry
  	dba MachokePokedexEntry
  	dba MachampPokedexEntry
- 	dba DecidueyePokedexEntry
+ 	dba SlowkingPokedexEntry
  	dba RaltsPokedexEntry
  	dba KirliaPokedexEntry
  	dba GardevoirPokedexEntry

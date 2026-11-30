@@ -39,7 +39,7 @@ EvosAttacksPointers::
 	dw MiloticEvosAttacks
 	dw MachokeEvosAttacks
 	dw MachampEvosAttacks
-	dw DecidueyeEvosAttacks
+	dw SlowkingEvosAttacks
 	dw RaltsEvosAttacks
 	dw KirliaEvosAttacks
 	dw GardevoirEvosAttacks
