@@ -71,6 +71,49 @@ PokeGear:
 	jmp ExitPokegearRadio_HandleMusic
 
 .InitTilemap:
+	call .InitScreen
+	xor a
+	ld [wJumptableIndex], a ; POKEGEARSTATE_CLOCKINIT
+	ld [wPokegearCard], a ; POKEGEARCARD_CLOCK
+	ld [wPokegearMapRegion], a ; draw to vBGMap0 first
+	ld [wUnusedPokegearByte], a
+	ld [wPokegearPhoneScrollPosition], a
+	ld [wPokegearPhoneCursorPosition], a
+	ld [wPokegearPhoneSelectedPerson], a
+	ld [wPokegearRadioChannelBank], a
+	ld [wPokegearRadioChannelAddr], a
+	ld [wPokegearRadioChannelAddr + 1], a
+	call Pokegear_InitJumptableIndices
+	call InitPokegearTilemap
+	; fallthrough
+
+.InitPals:
+	ld b, SCGB_POKEGEAR_PALS
+	call GetSGBLayout
+	call SetDefaultBGPAndOBP
+	ldh a, [hCGB]
+	and a
+	ret z
+	ld a, %11100100
+	jmp DmgToCgbObjPal0
+
+.RestorePager:
+; Draw the PPS card again once, after the Fly map replaced the screen.
+	call .InitScreen
+	xor a
+	ld [wPokegearMapRegion], a ; draw to vBGMap0 first
+	ld a, POKEGEARCARD_PAGER
+	ld [wPokegearCard], a
+	ld a, POKEGEARSTATE_PAGERJOYPAD
+	ld [wJumptableIndex], a
+	call InitPokegearTilemap
+	call .InitPals
+	farcall InitPokegearPPSPal
+	call PokegearPager_InitRowSprites
+	ld hl, PokegearSelectPagerText
+	jmp PrintText
+
+.InitScreen:
 ; The LCD goes off right away, so there's no need to wait for the
 ; white palettes and the blank tilemap to be sent first.
 	call ClearPalettes
@@ -92,28 +135,7 @@ PokeGear:
 	call SkipMusic
 	ld a, LCDC_DEFAULT
 	ldh [rLCDC], a
-	call TownMap_InitCursorAndPlayerIconPositions
-	xor a
-	ld [wJumptableIndex], a ; POKEGEARSTATE_CLOCKINIT
-	ld [wPokegearCard], a ; POKEGEARCARD_CLOCK
-	ld [wPokegearMapRegion], a ; draw to vBGMap0 first
-	ld [wUnusedPokegearByte], a
-	ld [wPokegearPhoneScrollPosition], a
-	ld [wPokegearPhoneCursorPosition], a
-	ld [wPokegearPhoneSelectedPerson], a
-	ld [wPokegearRadioChannelBank], a
-	ld [wPokegearRadioChannelAddr], a
-	ld [wPokegearRadioChannelAddr + 1], a
-	call Pokegear_InitJumptableIndices
-	call InitPokegearTilemap
-	ld b, SCGB_POKEGEAR_PALS
-	call GetSGBLayout
-	call SetDefaultBGPAndOBP
-	ldh a, [hCGB]
-	and a
-	ret z
-	ld a, %11100100
-	jmp DmgToCgbObjPal0
+	jmp TownMap_InitCursorAndPlayerIconPositions
 
 Pokegear_LoadGFX:
 	call ClearVBank1
@@ -1618,7 +1640,7 @@ PokegearPager_Joypad:
 	ld a, [hl]
 	and D_RIGHT
 	jr nz, .to_clock
-	jr PokegearPager_GetDPad
+	jmp PokegearPager_GetDPad
 
 .left
 	ld a, [wPokegearFlags]
@@ -1666,6 +1688,20 @@ PokegearPager_Joypad:
 	xor a
 	ld [wFieldMoveSucceeded], a
 	push de
+	ld a, e
+	and a
+	jr nz, .call_effect
+	call GetMapEnvironment
+	call CheckOutdoorMap
+	jr nz, .call_effect
+	; the Fly map draws to vBGMap0 with the window hidden
+	xor a
+	ldh [hBGMapAddress], a
+	ld a, HIGH(vBGMap0)
+	ldh [hBGMapAddress + 1], a
+	ld a, SCREEN_HEIGHT_PX
+	ldh [hWY], a
+.call_effect
 	ld a, BANK(ScytherCallEffect)
 	rst FarCall
 	pop de
@@ -1682,12 +1718,7 @@ PokegearPager_Joypad:
 	call CheckOutdoorMap
 	ret nz
 	; the Fly map replaced the Pokégear screen: draw the card again
-	call PokeGear.InitTilemap
-	ld a, POKEGEARSTATE_PAGERINIT
-	ld [wJumptableIndex], a
-	ld a, POKEGEARCARD_PAGER
-	ld [wPokegearCard], a
-	ret
+	jmp PokeGear.RestorePager
 
 .used
 	; leave the Pokégear and every menu, so the queued script runs
