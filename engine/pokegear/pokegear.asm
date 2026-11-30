@@ -211,12 +211,13 @@ AnimatePokegearModeIndicatorArrow:
 	ret
 
 .XCoords:
-	db $00 ; POKEGEARCARD_CLOCK
-	db $10 ; POKEGEARCARD_MAP
-	db $20 ; POKEGEARCARD_PHONE
+; icon strip order: Phone / PPS, Clock, Map, Radio
+	db $10 ; POKEGEARCARD_CLOCK
+	db $20 ; POKEGEARCARD_MAP
+	db $00 ; POKEGEARCARD_PHONE
 	db $30 ; POKEGEARCARD_RADIO
-	db $20 ; POKEGEARCARD_PAGER
-	db $20 ; POKEGEARCARD_MENU
+	db $00 ; POKEGEARCARD_PAGER
+	db $00 ; POKEGEARCARD_MENU
 
 TownMap_GetCurrentLandmark:
 	ld a, [wMapGroup]
@@ -424,17 +425,17 @@ Pokegear_FinishTilemap:
 	ld a, [de]
 	bit POKEGEAR_RADIO_CARD_F, a
 	call nz, .PlaceRadioIcon
-	hlcoord 0, 0
+	hlcoord 2, 0
 	ld a, $46
 	jr .PlacePokegearCardIcon
 
 .PlaceMapIcon:
-	hlcoord 2, 0
+	hlcoord 4, 0
 	ld a, $40
 	jr .PlacePokegearCardIcon
 
 .PlacePhoneIcon:
-	hlcoord 4, 0
+	hlcoord 0, 0
 	ld a, $44
 	jr .PlacePokegearCardIcon
 
@@ -1163,36 +1164,11 @@ PokegearPhone_Joypad:
 	ld hl, hJoyLast
 	ld a, [hl]
 	and D_LEFT
-	jr nz, .left
+	jmp nz, PokegearFirstSlot_Left
 	ld a, [hl]
 	and D_RIGHT
-	jr nz, .right
+	jmp nz, PokegearFirstSlot_Right
 	jmp PokegearPhone_GetDPad
-
-.left
-	ld a, [wPokegearFlags]
-	bit POKEGEAR_MAP_CARD_F, a
-	jr z, .no_map
-	lb bc, POKEGEARCARD_MAP, POKEGEARSTATE_MAPCHECKREGION
-	jr .switch_page
-
-.no_map
-	lb bc, POKEGEARCARD_CLOCK, POKEGEARSTATE_CLOCKINIT
-	jr .switch_page
-
-.right
-	ld a, [wPokegearFlags]
-	bit POKEGEAR_RADIO_CARD_F, a
-	; ret z
- 	jr z, .no_map ; goes to clock	
- ; .radio
-	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
- 	jr .switch_page
- ; .no_radio ; go to clock
-
-	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
-.switch_page
-	jmp Pokegear_SwitchPage
 
 .b
 	lb bc, POKEGEARCARD_MENU, POKEGEARSTATE_MENUINIT
@@ -1727,22 +1703,10 @@ PokegearMenu_Joypad:
 	jmp WaitBGMap
 
 .left
-	ld a, [wPokegearFlags]
-	bit POKEGEAR_MAP_CARD_F, a
-	jr z, .no_map
-	lb bc, POKEGEARCARD_MAP, POKEGEARSTATE_MAPCHECKREGION
-	jr .switch_page
-
-.no_map
-	lb bc, POKEGEARCARD_CLOCK, POKEGEARSTATE_CLOCKINIT
-	jr .switch_page
+	jr PokegearFirstSlot_Left
 
 .right
-	ld a, [wPokegearFlags]
-	bit POKEGEAR_RADIO_CARD_F, a
-	jr z, .no_map
-	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
-	jr .switch_page
+	jr PokegearFirstSlot_Right
 
 .a
 	ld a, [wPokegearPagerSubmenuCursor]
@@ -1763,6 +1727,23 @@ PokegearMenu_Joypad:
 	ld hl, wJumptableIndex
 	set 7, [hl]
 	ret
+
+PokegearFirstSlot_Left:
+; Left of the first icon (Phone / PPS) wraps to the last card there is.
+	ld a, [wPokegearFlags]
+	bit POKEGEAR_RADIO_CARD_F, a
+	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
+	jr nz, PokegearFirstSlot_Right.switch_page
+	bit POKEGEAR_MAP_CARD_F, a
+	lb bc, POKEGEARCARD_MAP, POKEGEARSTATE_MAPCHECKREGION
+	jr nz, PokegearFirstSlot_Right.switch_page
+	; fallthrough
+
+PokegearFirstSlot_Right:
+; Right of the first icon (Phone / PPS) is the Clock.
+	lb bc, POKEGEARCARD_CLOCK, POKEGEARSTATE_CLOCKINIT
+.switch_page
+	jmp Pokegear_SwitchPage
 
 PokegearMenu_DrawBox:
 ; A grey bordered box in the middle: "PPS" and "Phone", with a cursor.
