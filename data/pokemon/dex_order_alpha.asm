@@ -177,7 +177,7 @@ AlphabeticalPokedexOrder:
 	db RHYHORN
 	db RIOLU
 	db ROTOM
-	db ROWLET
+	db MACHOKE
 	db SALAMENCE
 	db SCIZOR
 	db SCOLIPEDE

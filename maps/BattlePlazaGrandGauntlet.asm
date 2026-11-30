@@ -381,7 +381,6 @@ PartyKeeperSpeciesList:
 	db PIKACHU
 	db EEVEE
 	db FEEBAS
-	db ROWLET
 	db RALTS
 	db WURMPLE
 	db YANMA

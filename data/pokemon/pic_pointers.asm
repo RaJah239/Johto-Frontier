@@ -73,8 +73,8 @@ PokemonPicPointers::
  	dba FeebasBackpic
  	dba MiloticFrontpic
  	dba MiloticBackpic
- 	dba RowletFrontpic
- 	dba RowletBackpic
+ 	dba MachokeFrontpic
+ 	dba MachokeBackpic
  	dba DartrixFrontpic
  	dba DartrixBackpic
  	dba DecidueyeFrontpic

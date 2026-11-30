@@ -12,7 +12,6 @@ SometimesFleeMons:
 	db PHANPY
 	db RALTS
 	db RIOLU
-	db ROWLET
 	db SMOOCHUM
 	db SNUBBULL
 	db TEDDIURSA

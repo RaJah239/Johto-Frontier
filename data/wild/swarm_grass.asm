@@ -454,29 +454,29 @@ SwarmGrassWildMons:
 	map_id ROUTE_2
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
 	; day
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
+	db 5, PIKACHU
 	; nite
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
-	db 5, ROWLET
+	db 5, HOOTHOOT
+	db 5, HOOTHOOT
+	db 5, HOOTHOOT
+	db 5, HOOTHOOT
+	db 5, HOOTHOOT
+	db 5, HOOTHOOT
+	db 5, HOOTHOOT
 
 ; Shroomish swarm
 	map_id ILEX_FOREST

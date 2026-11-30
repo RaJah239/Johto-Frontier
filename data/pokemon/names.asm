@@ -35,7 +35,7 @@ PokemonNames::
 	db "Blaziken@@"
 	db "Feebas@@@@"
 	db "Milotic@@@"
-	db "Rowlet@@@@"
+	db "Machoke@@@"
 	db "Dartrix@@@"
 	db "Decidueye@"
 	db "Ralts@@@@@"

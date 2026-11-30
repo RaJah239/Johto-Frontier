@@ -41,7 +41,7 @@ PokemonCries::
 	mon_cry CRY_TYPHLOSION,  $f43,  $100 ; BLAZIKEN SourApple
 	mon_cry CRY_GRIMER,      $04d,  $0f0 ; FEEBAS SourApple
 	mon_cry CRY_SQUIRTLE,    $084,  $23c ; MILOTIC SourApple
-	mon_cry CRY_PIDGEY,      $740,  $337 ; ROWLET Ferropexola
+	mon_cry CRY_RHYDON,       180,  220 ; MACHOKE Ferropexola
 	mon_cry CRY_PIDGEY,      $840,  $337 ; DARTRIX Ferropexola
 	mon_cry CRY_PIDGEY,      $548,  $407 ; DECIDUEYE Ferropexola
 	mon_cry CRY_GLIGAR,      $ffc,  $110 ; RALTS SourApple

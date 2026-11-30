@@ -37,7 +37,7 @@ IconPointers:
 	dw BlazikenIcon
 	dw FeebasIcon
 	dw MiloticIcon
-	dw RowletIcon
+	dw MachokeIcon
 	dw DartrixIcon
 	dw DecidueyeIcon
 	dw RaltsIcon

@@ -37,7 +37,7 @@ EvosAttacksPointers::
 	dw BlazikenEvosAttacks
 	dw FeebasEvosAttacks
 	dw MiloticEvosAttacks
-	dw RowletEvosAttacks
+	dw MachokeEvosAttacks
 	dw DartrixEvosAttacks
 	dw DecidueyeEvosAttacks
 	dw RaltsEvosAttacks

@@ -35,7 +35,7 @@ AnimationPointers:
 	dw BlazikenAnimation
 	dw FeebasAnimation
 	dw MiloticAnimation
-	dw RowletAnimation
+	dw MachokeAnimation
 	dw DartrixAnimation
 	dw DecidueyeAnimation
 	dw RaltsAnimation

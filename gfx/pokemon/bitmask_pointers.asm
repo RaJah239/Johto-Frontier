@@ -35,7 +35,7 @@ BitmasksPointers:
 	dw BlazikenBitmasks
 	dw FeebasBitmasks
 	dw MiloticBitmasks
-	dw RowletBitmasks
+	dw MachokeBitmasks
 	dw DartrixBitmasks
 	dw DecidueyeBitmasks
 	dw RaltsBitmasks

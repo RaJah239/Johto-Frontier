@@ -37,7 +37,7 @@ NewPokedexOrder:
 	db BLAZIKEN
 	db FEEBAS
 	db MILOTIC
-	db ROWLET
+	db MACHOKE
 	db DARTRIX
 	db DECIDUEYE
 	db RALTS

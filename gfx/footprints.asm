@@ -41,7 +41,7 @@ Footprints:
  INCBIN "gfx/footprints/blaziken.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; FEEBAS
  INCBIN "gfx/footprints/blank.1bpp" ; MILOTIC
- INCBIN "gfx/footprints/rowlet_line.1bpp" ; ROWLET
+ INCBIN "gfx/footprints/machoke.1bpp" ; MACHOKE
  INCBIN "gfx/footprints/rowlet_line.1bpp"  ; DARTRIX
  INCBIN "gfx/footprints/rowlet_line.1bpp" ; DECIDUEYE
  INCBIN "gfx/footprints/ralts.1bpp" 

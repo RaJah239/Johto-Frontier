@@ -35,7 +35,7 @@ FramesPointers:
 	dw BlazikenFrames
 	dw FeebasFrames
 	dw MiloticFrames
-	dw RowletFrames
+	dw MachokeFrames
 	dw DartrixFrames
 	dw DecidueyeFrames
 	dw RaltsFrames
