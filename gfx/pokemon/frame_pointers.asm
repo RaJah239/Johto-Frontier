@@ -156,7 +156,7 @@ FramesPointers:
 	dw ChandelureFrames
 	dw MiltankFrames
 	dw TaurosFrames
-	dw VoltorbFrames
+	dw SableyeFrames
 	dw ElectrodeFrames
 	dw ElekidFrames
 	dw ElectabuzzFrames

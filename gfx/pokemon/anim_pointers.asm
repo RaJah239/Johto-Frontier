@@ -156,7 +156,7 @@ AnimationPointers:
 	dw ChandelureAnimation
 	dw MiltankAnimation
 	dw TaurosAnimation
-	dw VoltorbAnimation
+	dw SableyeAnimation
 	dw ElectrodeAnimation
 	dw ElekidAnimation
 	dw ElectabuzzAnimation

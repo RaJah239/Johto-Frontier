@@ -417,7 +417,6 @@ PartyKeeperSpeciesList:
 	db GRIMER
 	db MILTANK
 	db TAUROS
-	db VOLTORB
 	db ELEKID
 	db MAGNEMITE
 	db SHUCKLE

@@ -162,7 +162,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; CHANDELURE
  INCBIN "gfx/footprints/miltank.1bpp"  
  INCBIN "gfx/footprints/tauros.1bpp" 
- INCBIN "gfx/footprints/blank.1bpp" ; VOLTORB
+ INCBIN "gfx/footprints/sableye.1bpp" ; SABLEYE
  INCBIN "gfx/footprints/blank.1bpp" ; ELECTRODE
  INCBIN "gfx/footprints/elekid.1bpp"
  INCBIN "gfx/footprints/electabuzz.1bpp"

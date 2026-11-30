@@ -158,7 +158,7 @@ NewPokedexOrder:
 	db CHANDELURE
 	db MILTANK
 	db TAUROS
-	db VOLTORB
+	db SABLEYE
 	db ELECTRODE
 	db ELEKID
 	db ELECTABUZZ

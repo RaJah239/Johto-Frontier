@@ -156,7 +156,7 @@ AnimationIdlePointers:
 	dw ChandelureAnimationIdle
 	dw MiltankAnimationIdle
 	dw TaurosAnimationIdle
-	dw VoltorbAnimationIdle
+	dw SableyeAnimationIdle
 	dw ElectrodeAnimationIdle
 	dw ElekidAnimationIdle
 	dw ElectabuzzAnimationIdle

@@ -156,7 +156,7 @@ PokemonNames::
 	db "Chandelure"
 	db "Miltank@@@"
 	db "Tauros@@@@"
-	db "Voltorb@@@"
+	db "Sableye@@@"
 	db "Electrode@"
 	db "Elekid@@@@"
 	db "Electabuzz"

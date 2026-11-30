@@ -163,7 +163,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   RED    ; CHANDELURE
 	icon_pals PINK,   BLUE   ; MILTANK
 	icon_pals BROWN,  TEAL   ; TAUROS
-	icon_pals RED,    GRAY   ; VOLTORB
+	icon_pals PURPLE, PINK ; SABLEYE
 	icon_pals RED,    GRAY   ; ELECTRODE
 	icon_pals BROWN,  GRAY   ; ELEKID
 	icon_pals BROWN,  GRAY   ; ELECTABUZZ

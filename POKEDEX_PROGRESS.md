@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (37/57)
+## Completed swaps (38/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -48,11 +48,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - TANGELA -> BAXCALIBUR 8bbc44dbd : Tangela Call is now Roselia Call
 - TANGROWTH -> VOLCANION d58f829f5
 - LITWICK -> IVYSAUR 56db729e6
-- LAMPENT -> VENUSAUR  : rebalanced pics
+- LAMPENT -> VENUSAUR 979170757 : rebalanced pics
+- VOLTORB -> SABLEYE  : NPC trade and Rocket trap use Magneton; rebalanced pics
 
 ## Remaining swaps
 
-- VOLTORB -> SABLEYE
 - ELECTRODE -> SHELLDER
 - ELEKID -> CLOYSTER
 - MAGNEMITE -> VIKAVOLT

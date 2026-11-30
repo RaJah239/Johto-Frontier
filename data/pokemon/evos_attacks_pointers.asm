@@ -158,7 +158,7 @@ EvosAttacksPointers::
 	dw ChandelureEvosAttacks
 	dw MiltankEvosAttacks
 	dw TaurosEvosAttacks
-	dw VoltorbEvosAttacks
+	dw SableyeEvosAttacks
 	dw ElectrodeEvosAttacks
 	dw ElekidEvosAttacks
 	dw ElectabuzzEvosAttacks

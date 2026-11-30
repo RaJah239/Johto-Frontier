@@ -158,7 +158,7 @@ IconPointers:
 	dw ChandelureIcon
 	dw MiltankIcon
 	dw TaurosIcon
-	dw VoltorbIcon
+	dw SableyeIcon
 	dw ElectrodeIcon
 	dw ElekidIcon
 	dw ElectabuzzIcon

@@ -157,7 +157,7 @@ PokedexDataPointerTable:
  	dba ChandelurePokedexEntry
  	dba MiltankPokedexEntry
  	dba TaurosPokedexEntry
- 	dba VoltorbPokedexEntry
+ 	dba SableyePokedexEntry
  	dba ElectrodePokedexEntry
  	dba ElekidPokedexEntry
  	dba ElectabuzzPokedexEntry

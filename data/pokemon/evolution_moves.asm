@@ -156,7 +156,7 @@ EvolutionMoves::
    db NO_MOVE      ; CHANDELURE
    db NO_MOVE      ; MILTANK
    db NO_MOVE      ; TAUROS
-   db NO_MOVE      ; VOLTORB
+   db NO_MOVE      ; SABLEYE
    db NO_MOVE      ; ELECTRODE
    db NO_MOVE      ; ELEKID
    db NO_MOVE      ; ELECTABUZZ

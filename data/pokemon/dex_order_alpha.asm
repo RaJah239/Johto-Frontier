@@ -239,7 +239,7 @@ AlphabeticalPokedexOrder:
 	db VICTINI
 	db VICTREEBEL
 	db VOLCARONA
-	db VOLTORB
+	db SABLEYE
 	db WARTORTLE
 	db WEAVILE
 	db WEEPINBELL

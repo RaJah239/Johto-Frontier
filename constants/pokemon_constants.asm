@@ -186,7 +186,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const CHANDELURE ; 9a
 	const MILTANK    ; 9b
 	const TAUROS     ; 9c
-	const VOLTORB    ; 9d
+	const SABLEYE    ; 9d
 	const ELECTRODE  ; 9e
 	const ELEKID     ; 9f
 	const ELECTABUZZ ; a0

@@ -233,11 +233,11 @@ ExplodingTrap22:
 VoltorbExplodingTrap:
 	special FadeOutPalettes
 	special LoadMapPalettes
-	cry VOLTORB
+	cry MAGNETON
 	special FadeInPalettes_EnableDynNoApply
 	setlasttalked -1
 	loadvar VAR_BATTLETYPE, BATTLETYPE_TRAP
-	loadwildmon VOLTORB, 27
+	loadwildmon MAGNETON, 27
 	startbattle
 	end
 
