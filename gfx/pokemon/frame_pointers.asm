@@ -73,7 +73,7 @@ FramesPointers:
 	dw RoseradeFrames
 	dw FlaaffyFrames
 	dw AmpharosFrames
-	dw WimpodFrames
+	dw KadabraFrames
 	dw GolisopodFrames
 	dw MarillFrames
 	dw AzumarillFrames

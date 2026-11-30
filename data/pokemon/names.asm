@@ -73,7 +73,7 @@ PokemonNames::
 	db "Roserade@@"
 	db "Flaaffy@@@"
 	db "Ampharos@@"
-	db "Wimpod@@@@"
+	db "Kadabra@@@"
 	db "Golisopod@"
 	db "Marill@@@@"
 	db "Azumarill@"

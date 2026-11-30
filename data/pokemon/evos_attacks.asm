@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+KadabraEvosAttacks:
 RoseradeEvosAttacks:
 RoseliaEvosAttacks:
 HydrappleEvosAttacks:
@@ -131,7 +132,6 @@ WeepinbellEvosAttacks:
 VictreebelEvosAttacks:
 FlaaffyEvosAttacks:
 AmpharosEvosAttacks:
-WimpodEvosAttacks:
 GolisopodEvosAttacks:
 MarillEvosAttacks:
 AzumarillEvosAttacks:

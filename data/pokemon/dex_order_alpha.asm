@@ -245,7 +245,7 @@ AlphabeticalPokedexOrder:
 	db WEEPINBELL
 	db WEEZING
 	db WHIRLIPEDE
-	db WIMPOD
+	db KADABRA
 	db WOOPER
 	db WURMPLE
 	db WYRDEER

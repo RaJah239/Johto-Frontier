@@ -100,7 +100,7 @@
 	const ROSERADE     ; 47
 	const FLAAFFY    ; 48
 	const AMPHAROS   ; 49
-	const WIMPOD     ; 4a
+	const KADABRA     ; 4a
 	const GOLISOPOD  ; 4b
 	const MARILL     ; 4c
 	const AZUMARILL  ; 4d

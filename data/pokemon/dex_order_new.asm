@@ -75,7 +75,7 @@ NewPokedexOrder:
 	db ROSERADE
 	db FLAAFFY
 	db AMPHAROS
-	db WIMPOD
+	db KADABRA
 	db GOLISOPOD
 	db MARILL
 	db AZUMARILL

@@ -73,7 +73,7 @@ AnimationPointers:
 	dw RoseradeAnimation
 	dw FlaaffyAnimation
 	dw AmpharosAnimation
-	dw WimpodAnimation
+	dw KadabraAnimation
 	dw GolisopodAnimation
 	dw MarillAnimation
 	dw AzumarillAnimation

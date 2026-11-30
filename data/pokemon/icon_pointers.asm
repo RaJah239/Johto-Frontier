@@ -75,7 +75,7 @@ IconPointers:
 	dw RoseradeIcon
 	dw FlaaffyIcon
 	dw AmpharosIcon
-	dw WimpodIcon
+	dw KadabraIcon
 	dw GolisopodIcon
 	dw MarillIcon
 	dw AzumarillIcon

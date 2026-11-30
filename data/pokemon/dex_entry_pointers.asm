@@ -74,7 +74,7 @@ PokedexDataPointerTable:
  	dba RoseradePokedexEntry
  	dba FlaaffyPokedexEntry
  	dba AmpharosPokedexEntry
- 	dba WimpodPokedexEntry
+ 	dba KadabraPokedexEntry
  	dba GolisopodPokedexEntry
  	dba MarillPokedexEntry
  	dba AzumarillPokedexEntry

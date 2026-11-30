@@ -89,7 +89,7 @@ SECTION "Pics 5", ROMX
 
 GolbatFrontpic:      INCBIN "gfx/pokemon/golbat/front.animated.2bpp.lz"
 BronzongFrontpic:    INCBIN "gfx/pokemon/bronzong/front.animated.2bpp.lz"
-WimpodFrontpic:      INCBIN "gfx/pokemon/wimpod/front.animated.2bpp.lz"
+KadabraFrontpic:      INCBIN "gfx/pokemon/kadabra/front.animated.2bpp.lz"
 MiloticFrontpic:     INCBIN "gfx/pokemon/milotic/front.animated.2bpp.lz"
 PersianFrontpic:     INCBIN "gfx/pokemon/persian/front.animated.2bpp.lz"
 StantlerFrontpic:    INCBIN "gfx/pokemon/stantler/front.animated.2bpp.lz"
@@ -98,7 +98,6 @@ GalvantulaFrontpic:  INCBIN "gfx/pokemon/galvantula/front.animated.2bpp.lz"
 CradilyFrontpic:     INCBIN "gfx/pokemon/cradily/front.animated.2bpp.lz"
 ElectabuzzFrontpic:  INCBIN "gfx/pokemon/electabuzz/front.animated.2bpp.lz"
 MantineFrontpic:     INCBIN "gfx/pokemon/mantine/front.animated.2bpp.lz"
-YanmegaFrontpic:     INCBIN "gfx/pokemon/yanmega/front.animated.2bpp.lz"
 KingdraFrontpic:     INCBIN "gfx/pokemon/kingdra/front.animated.2bpp.lz"
 CharmeleonFrontpic:  INCBIN "gfx/pokemon/charmeleon/front.animated.2bpp.lz"
 MachampFrontpic:     INCBIN "gfx/pokemon/machamp/front.animated.2bpp.lz"
@@ -363,7 +362,7 @@ MachampBackpic:      INCBIN "gfx/pokemon/machamp/back.2bpp.lz"
 PrimeapeBackpic:     INCBIN "gfx/pokemon/primeape/back.2bpp.lz"
 SilcoonBackpic:      INCBIN "gfx/pokemon/silcoon/back.2bpp.lz"
 WartortleBackpic:    INCBIN "gfx/pokemon/wartortle/back.2bpp.lz"
-WimpodBackpic:       INCBIN "gfx/pokemon/wimpod/back.2bpp.lz"
+KadabraBackpic:       INCBIN "gfx/pokemon/kadabra/back.2bpp.lz"
 RegisteelFrontpic:   INCBIN "gfx/pokemon/registeel/front.animated.2bpp.lz"
 LopunnyBackpic:      INCBIN "gfx/pokemon/lopunny/back.2bpp.lz"
 MakuhitaBackpic:     INCBIN "gfx/pokemon/makuhita/back.2bpp.lz"
@@ -665,6 +664,7 @@ DonphanFrontpic:     INCBIN "gfx/pokemon/donphan/front.animated.2bpp.lz"
 
 SECTION "Pics 24", ROMX
 RotomFrontpic:       INCBIN "gfx/pokemon/rotom/front.animated.2bpp.lz"
+YanmegaFrontpic:     INCBIN "gfx/pokemon/yanmega/front.animated.2bpp.lz"
 
 
 SECTION "Pics 25", ROMX
