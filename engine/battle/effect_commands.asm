@@ -44,6 +44,8 @@ DoTurn:
 	farjp MagicBounceEnd ; engine/abilities/magic_bounce.asm
 
 DoMove:
+	xor a
+	ld [wContactHitPending], a
 ; Get the user's move effect.
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
@@ -1708,6 +1710,13 @@ BattleCommand_ApplyDamage:
 	call CheckSubstituteOpp
 	ret nz
 
+	; a hit on the target's HP: contact recoil may follow (CheckFaint)
+	ld a, [wCurDamage]
+	ld b, a
+	ld a, [wCurDamage + 1]
+	or b
+	ld [wContactHitPending], a
+
 	ld de, wPlayerDamageTaken + 1
 	ldh a, [hBattleTurn]
 	and a
@@ -1915,6 +1924,12 @@ BattleCommand_SuperEffectiveText:
 	jmp StdBattleTextbox
 
 BattleCommand_CheckFaint:
+; contact recoil (Rocky Helmet); if it knocks the user out, the move ends
+	farcall ApplyContactRecoil
+	jr nc, .recoil_done
+	call EndMoveEffect
+	jr .noLifeOrb
+.recoil_done
 ; apply life orb recoil
 	push hl
 	call GetUserItem

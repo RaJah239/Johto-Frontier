@@ -185,7 +185,7 @@ ItemIconPointers::
 	dba TypeChartIcon ; TYPE_CHART
 	dba GripClawIcon ; GRIP_CLAW
 	dba CatchCharmIcon ; CATCH_CHARM
-	dba PassIcon ; MEMBERS_CARD
+	dba RockyHelmetIcon ; ROCKY_HELMET
 	dba NomadSigilIcon ; NOMAD_SIGIL
 	dba ScoreCardIcon ; SCORE_CARD
 	dba MusicPlayerIcon ; MUSIC_PLAYER

@@ -265,6 +265,12 @@ AftermathBattleText:
 	cont "Aftermath!"
 	prompt
 
+RockyHelmetRecoilText:
+	text "<USER>"
+	line "was hurt by the"
+	cont "Rocky Helmet!"
+	prompt
+
 HarvestBattleText:
 	text "Harvested"
 	line "@"

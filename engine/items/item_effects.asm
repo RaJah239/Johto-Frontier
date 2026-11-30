@@ -197,7 +197,7 @@ ItemEffects:
 	dw TypeChartEffect     ; TYPE_CHART
 	dw NoEffect            ; GRIP_CLAW
 	dw NoEffect            ; CATCH_CHARM
-	dw NoEffect            ; MEMBERS_CARD
+	dw NoEffect            ; ROCKY_HELMET
 	dw NomadSigilEffect    ; NOMAD_SIGIL
 	dw ScoreCardEffect     ; SCORE_CARD
 	dw MusicPlayerEffect   ; MUSIC_PLAYER

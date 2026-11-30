@@ -189,7 +189,7 @@
 	const TYPE_CHART   ; be
 	const GRIP_CLAW    ; c3
  	const CATCH_CHARM  ; dc
- 	const MEMBERS_CARD ;   to replace
+	const ROCKY_HELMET
  	const NOMAD_SIGIL
  	const SCORE_CARD
  	const MUSIC_PLAYER

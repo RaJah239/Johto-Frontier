@@ -3454,6 +3454,12 @@ SECTION "Magic Bounce", WRAM0
 wMagicBounceSavedMove:: db
 
 ; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
+SECTION "Contact Recoil", WRAM0
+
+; a hit landed on the target's HP and may trigger contact recoil (engine/battle/contact_recoil.asm)
+wContactHitPending:: db
+
+; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
 SECTION "AI Matchup Entry Sim", WRAM0
 
 ; MSim_EntryEffects: the player's stat stages changed (recompute its stats)

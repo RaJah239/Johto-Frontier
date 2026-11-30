@@ -183,7 +183,7 @@ ItemNames::
 	li "Type Chart"
 	li "Grip Claw"
 	li "Catch Charm"
-	li "Unused"
+	li "Rocky Helmet"
 	li "Nomad Sigil"
 	li "Score Card"
 	li "Music Player"

@@ -184,7 +184,7 @@ ItemDescriptions:
 	dw TypeChartDesc
 	dw GripClawDesc
  	dw CatchCharmDesc
-	dw UnusedItemDesc
+	dw RockyHelmetDesc
 	dw NomadSigilDesc
 	dw ScoreCardDesc
 	dw MusicPlayerDesc
@@ -846,6 +846,10 @@ ChoiceBandDesc:
 ChoiceScarfDesc:
 	db   "50<%> speed boost"
 	next "but lock moves.@"
+
+RockyHelmetDesc:
+	db   "Hurts attackers"
+	next "on contact.@"
 
 MetalCoatDesc:
 	db   "Powers up steel-"

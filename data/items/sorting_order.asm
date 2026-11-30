@@ -146,7 +146,7 @@ ItemNameOrder:
 
 
 ; NEXT POCKET
-; Battle Pocket - 58 total
+; Battle Pocket - 59 total
 
 ; Battle related Held Items
 	db AMULET_COIN
@@ -191,6 +191,7 @@ ItemNameOrder:
 	db POISON_BARB
 	db QUICK_CLAW
 	db RAIN_SHARD
+	db ROCKY_HELMET
 	db SCOPE_LENS
 	db SHARP_BEAK
 	db SILVERPOWDER
@@ -238,13 +239,12 @@ ItemNameOrder:
 	db ROOT_FOSSIL
 
 ; NEXT POCKET
-; Key Items Pocket - 27 total
+; Key Items Pocket - 26 total
 ; Permanent Key Items
 ; Items that are possibly frequently used
 	db MUSIC_PLAYER
 	db MOVE_DEX
 	db NOMAD_SIGIL
-	db MEMBERS_CARD ; unused
 	db SCORE_CARD
 	db TYPE_CHART
 	db AMBROSIA
@@ -405,7 +405,6 @@ ItemAlphaOrder:
 	db MAX_POTION
 	db MAX_REPEL
 	db MAX_REVIVE
-	db MEMBERS_CARD ; unused
 	db METAL_COAT
 	db MINT_BERRY
 	db MIRACLE_SEED
@@ -455,6 +454,7 @@ ItemAlphaOrder:
 	db REPEL
 	db REVIVAL_HERB
 	db REVIVE
+	db ROCKY_HELMET
 	db ROOT_FOSSIL
 	db SACRED_ASH
 	db SAND_SHARD
