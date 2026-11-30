@@ -1769,24 +1769,24 @@ PokegearMenu_DrawBox:
 	hlcoord 14, 4
 	ld [hl], $17
 	hlcoord 5, 5
-	lb bc, 4, 1
+	lb bc, 5, 1
 	ld a, $16
 	call FillBoxWithByte
 	hlcoord 14, 5
-	lb bc, 4, 1
+	lb bc, 5, 1
 	ld a, $16
 	call FillBoxWithByte
 	hlcoord 6, 5
-	lb bc, 4, 8
+	lb bc, 5, 8
 	ld a, $7f
 	call FillBoxWithByte
-	hlcoord 5, 9
+	hlcoord 5, 10
 	ld [hl], $26
-	hlcoord 6, 9
+	hlcoord 6, 10
 	ld a, $07
 	ld bc, 8
 	call ByteFill
-	hlcoord 14, 9
+	hlcoord 14, 10
 	ld [hl], $27
 	hlcoord 8, 6
 	ld de, .PPSString
