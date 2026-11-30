@@ -57,7 +57,7 @@
 	const SYLVEON    ; 1c
 	const UMBREON    ; 1d
 	const VAPOREON   ; 1e
-	const TORCHIC    ; 1f
+	const WHIMSICOTT    ; 1f
 	const COMBUSKEN  ; 20
 	const BLAZIKEN   ; 21
 	const FEEBAS     ; 22

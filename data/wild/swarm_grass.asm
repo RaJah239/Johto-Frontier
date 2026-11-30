@@ -650,29 +650,29 @@ SwarmGrassWildMons:
 	map_id ROUTE_10
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
+	db 5, FLAAFFY
+	db 5, FLAAFFY
+	db 5, FLAAFFY
+	db 5, FLAAFFY
+	db 5, FLAAFFY
+	db 5, FLAAFFY
+	db 5, FLAAFFY
 	; day
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
+	db 5, FLAAFFY
+	db 5, FLAAFFY
+	db 5, FLAAFFY
+	db 5, FLAAFFY
+	db 5, FLAAFFY
+	db 5, FLAAFFY
+	db 5, FLAAFFY
 	; nite
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
-	db 5, TORCHIC
+	db 5, HOUNDOUR
+	db 5, HOUNDOUR
+	db 5, HOUNDOUR
+	db 5, HOUNDOUR
+	db 5, HOUNDOUR
+	db 5, HOUNDOUR
+	db 5, HOUNDOUR
 
 ; Totodile swarm
 	map_id ROUTE_14

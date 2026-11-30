@@ -36,7 +36,7 @@ Footprints:
  INCBIN "gfx/footprints/sylveon.1bpp"
  INCBIN "gfx/footprints/umbreon.1bpp"
  INCBIN "gfx/footprints/vaporeon.1bpp"
- INCBIN "gfx/footprints/torchic.1bpp"
+ INCBIN "gfx/footprints/whimsicott.1bpp" ; WHIMSICOTT
  INCBIN "gfx/footprints/combusken.1bpp"
  INCBIN "gfx/footprints/blaziken.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; FEEBAS

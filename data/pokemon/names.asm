@@ -30,7 +30,7 @@ PokemonNames::
 	db "Sylveon@@@"
 	db "Umbreon@@@"
 	db "Vaporeon@@"
-	db "Torchic@@@"
+	db "Whimsicott"
 	db "Combusken@"
 	db "Blaziken@@"
 	db "Feebas@@@@"

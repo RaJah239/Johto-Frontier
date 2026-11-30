@@ -63,8 +63,8 @@ PokemonPicPointers::
  	dba UmbreonBackpic
  	dba VaporeonFrontpic
  	dba VaporeonBackpic
- 	dba TorchicFrontpic
- 	dba TorchicBackpic
+ 	dba WhimsicottFrontpic
+ 	dba WhimsicottBackpic
  	dba CombuskenFrontpic
  	dba CombuskenBackpic
  	dba BlazikenFrontpic

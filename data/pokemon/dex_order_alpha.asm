@@ -222,7 +222,7 @@ AlphabeticalPokedexOrder:
 	db TOGEKISS
 	db POLITOED
 	db TOGETIC
-	db TORCHIC
+	db WHIMSICOTT
 	db TORTERRA
 	db POLIWHIRL
 	db TROPIUS

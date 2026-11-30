@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (9/57)
+## Completed swaps (10/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -20,11 +20,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - CHARMANDER -> MAWILE 409699d96 : Overworld sprite/doll species -> Charmeleon
 - SQUIRTLE -> DUOSION 73fcee9a6 : Overworld sprite/doll species -> Wartortle
 - TURTWIG -> REUNICLUS a8d514cb7 : Overworld sprite/doll species -> Torterra
-- GROTLE -> COTTONEE 
+- GROTLE -> COTTONEE f7ca7ae0d
+- TORCHIC -> WHIMSICOTT 
 
 ## Remaining swaps
 
-- TORCHIC -> WHIMSICOTT
 - ROWLET -> MACHOKE
 - DARTRIX -> MACHAMP
 - DECIDUEYE -> SLOWKING

@@ -32,7 +32,7 @@ NewPokedexOrder:
 	db SYLVEON
 	db UMBREON
 	db VAPOREON
-	db TORCHIC
+	db WHIMSICOTT
 	db COMBUSKEN
 	db BLAZIKEN
 	db FEEBAS

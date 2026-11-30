@@ -16,5 +16,4 @@ SometimesFleeMons:
 	db SMOOCHUM
 	db SNUBBULL
 	db TEDDIURSA
-	db TORCHIC
 	db -1 ; end

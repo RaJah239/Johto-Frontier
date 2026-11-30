@@ -31,7 +31,7 @@ PokedexDataPointerTable:
  	dba SylveonPokedexEntry
   	dba UmbreonPokedexEntry
    	dba VaporeonPokedexEntry
- 	dba TorchicPokedexEntry
+ 	dba WhimsicottPokedexEntry
  	dba CombuskenPokedexEntry
  	dba BlazikenPokedexEntry
  	dba FeebasPokedexEntry

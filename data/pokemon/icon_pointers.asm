@@ -32,7 +32,7 @@ IconPointers:
 	dw SylveonIcon
 	dw UmbreonIcon
 	dw VaporeonIcon
-	dw TorchicIcon
+	dw WhimsicottIcon
 	dw CombuskenIcon
 	dw BlazikenIcon
 	dw FeebasIcon

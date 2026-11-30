@@ -30,7 +30,7 @@ AnimationIdlePointers:
 	dw SylveonAnimationIdle
 	dw UmbreonAnimationIdle
 	dw VaporeonAnimationIdle
-	dw TorchicAnimationIdle
+	dw WhimsicottAnimationIdle
 	dw CombuskenAnimationIdle
 	dw BlazikenAnimationIdle
 	dw FeebasAnimationIdle

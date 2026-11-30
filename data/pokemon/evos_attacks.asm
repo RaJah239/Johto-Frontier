@@ -81,7 +81,6 @@ FlareonEvosAttacks:
 JolteonEvosAttacks:
 VaporeonEvosAttacks:
 SylveonEvosAttacks:
-TorchicEvosAttacks:
 CombuskenEvosAttacks:
 BlazikenEvosAttacks:
 FeebasEvosAttacks:
@@ -111,6 +110,7 @@ NoctowlEvosAttacks:
 ZubatEvosAttacks: ; lv 25 evo
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+WhimsicottEvosAttacks:
 CottoneeEvosAttacks:
 ReuniclusEvosAttacks:
 DuosionEvosAttacks:

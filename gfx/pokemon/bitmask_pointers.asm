@@ -30,7 +30,7 @@ BitmasksPointers:
 	dw SylveonBitmasks
 	dw UmbreonBitmasks
 	dw VaporeonBitmasks
-	dw TorchicBitmasks
+	dw WhimsicottBitmasks
 	dw CombuskenBitmasks
 	dw BlazikenBitmasks
 	dw FeebasBitmasks

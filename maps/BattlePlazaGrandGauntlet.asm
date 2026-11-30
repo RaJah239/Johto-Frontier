@@ -380,7 +380,6 @@ GrandGauntlet_WalkToQuestGiver:
 PartyKeeperSpeciesList:
 	db PIKACHU
 	db EEVEE
-	db TORCHIC
 	db FEEBAS
 	db ROWLET
 	db RALTS

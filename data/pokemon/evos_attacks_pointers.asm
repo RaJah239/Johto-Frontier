@@ -32,7 +32,7 @@ EvosAttacksPointers::
 	dw SylveonEvosAttacks
 	dw UmbreonEvosAttacks
 	dw VaporeonEvosAttacks
-	dw TorchicEvosAttacks
+	dw WhimsicottEvosAttacks
 	dw CombuskenEvosAttacks
 	dw BlazikenEvosAttacks
 	dw FeebasEvosAttacks

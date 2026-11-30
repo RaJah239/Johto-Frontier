@@ -30,7 +30,7 @@ FramesPointers:
 	dw SylveonFrames
 	dw UmbreonFrames
 	dw VaporeonFrames
-	dw TorchicFrames
+	dw WhimsicottFrames
 	dw CombuskenFrames
 	dw BlazikenFrames
 	dw FeebasFrames
