@@ -1677,6 +1677,10 @@ PokegearPager_Joypad:
 	ld a, e
 	and a ; Pidgeot Call is the first row
 	ret nz
+	; indoors it only said it can't be used: nothing to redraw
+	call GetMapEnvironment
+	call CheckOutdoorMap
+	ret nz
 	; the Fly map replaced the Pokégear screen: draw the card again
 	call PokeGear.InitTilemap
 	ld a, POKEGEARSTATE_PAGERINIT
