@@ -381,14 +381,16 @@ Your Pokémon punishes a contact move if it holds a Rocky Helmet or has Rough Sk
 - a Rocky Helmet is gone before it can punish that hit, and for the rest of the fight
 - Leftovers stops healing and a Focus Sash stops saving its holder
 - the 1.5x Knock Off damage boost only counts on the first hit; later hits do about 2/3 of it
-- a **Choice Band** or **Choice Specs** holder loses its 1.5x boost (when its strongest move is the physical or special one it boosts): from the next turn its hits do about 2/3
+- a **Choice Band** or **Choice Specs** holder loses its 1.5x boost (when its strongest move is the physical or special one it boosts), so its hits do about 2/3. If it hasn't moved yet that turn, even that hit does
+- a Pokémon **locked into one move by a Choice item** is freed when the item goes: it hits with its best move, worked out without the item. The check plays this out for both sides, so it can see that taking the item from a Pokémon stuck on a weak move frees it to hit harder
+- a **Berry** that's taken can't be eaten
 - a **Choice Scarf** holder loses its Speed boost, so the turn order is worked out again without it
 - an **Unburden** Pokémon gets its +1 Speed when its item is taken, and the turn order is worked out again
 - this works in both directions, so a Knock Off from your Pokémon also strips the AI's Pokémon
 
 This is why a Knock Off user can win a fight against a Rocky Helmet or Focus Sash holder that other attackers lose, and it's picked as a switch-in for that reason. It's only modelled when Knock Off is that Pokémon's strongest move, and a forced first-turn Knock Off isn't. The move scoring still avoids Knock Off on an Unburden Pokémon, on top of this.
 
-**What it doesn't model:** a Choice-locked Pokémon being free to use any move once its item is taken (it stays on its locked move in the check), the boost loss on the same turn the item is taken, and Berries and other items Knock Off takes (only the ones above).
+**What it doesn't model:** other items Knock Off takes (only the ones above count), and the freed Choice hit doesn't replace its priority, Gale Wings or recharge hits.
 
 ## Thinking time
 All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans) and decides on a switch after you pick (up to about 0.4 seconds when its Pokémon is losing and it plays out every other Pokémon; usually much less, and none at all when it already found a winning move).

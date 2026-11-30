@@ -3483,6 +3483,8 @@ wMSimContact:: ds 8   ; the contact hits of each kind of hit (MSIM_C_*)
 wMSimHitContact:: ds 3 ; of this turn's hit (MSIM_HC_*)
 wMSimKnock:: db        ; Knock Off as a side's strongest move (MSIM_K_*)
 wMSimChoice:: db       ; a Choice Band / Specs boosts a side's strongest move (MSIM_CH_*)
+wMSimFreeEnemy:: ds 3  ; a Choice-locked side's hit without the item and lock (MSim_ComputeFreeHits)
+wMSimFreePlayer:: ds 3
 
 SECTION "AI Matchup Items", WRAM0
 

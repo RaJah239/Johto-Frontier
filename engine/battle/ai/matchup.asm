@@ -142,8 +142,13 @@ DEF MSIM_K_P_HELM    EQU 7
 
 ; wMSimChoice: a Choice Band / Specs boosts a side's strongest move (so Knock Off
 ; taking it costs the 1.5x)
-DEF MSIM_CH_E EQU 0
-DEF MSIM_CH_P EQU 1
+DEF MSIM_CH_E      EQU 0
+DEF MSIM_CH_P      EQU 1
+DEF MSIM_CH_E_BEST EQU 2 ; (per turn) the enemy's hit is its strongest move
+DEF MSIM_CH_P_BEST EQU 3
+; wMSimFreeEnemy / wMSimFreePlayer: a side locked into a move by a Choice item: its
+; strongest hit (a word) and that hit's contact hits without the item and lock,
+; for when Knock Off takes the item
 
 ; wMSimT1Kind (AI_SimMoveChoice's forced first-turn move)
 DEF MSIM_T1_DAMAGE  EQU 1
@@ -973,6 +978,7 @@ MSim_ComputeHits:
 ; mon, the priority flags, and who is faster.
 	xor a
 	ld [wCriticalHit], a
+	call MSim_ComputeFreeHits
 	call MSim_ComputeEnemyHits
 	call MSim_ComputePlayerHits
 	; fallthrough
@@ -984,6 +990,92 @@ MSim_ComputeSpeed:
 	ret nc
 	ld hl, wMSimFlags
 	set MSIM_E_FASTER_F, [hl]
+	ret
+
+MSim_ComputeFreeHits:
+; For a side locked into one move by a Choice item: its strongest hit and that
+; hit's contact hits as if it were free to use any move and held no item (what
+; it has once Knock Off takes the item). Fills wMSimFreeEnemy / wMSimFreePlayer
+; (0 if it isn't locked that way).
+	ld hl, wMSimFreeEnemy
+	xor a
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_ENCORED, a
+	jr z, .player
+	ld a, [wEnemyMonItem]
+	call MSim_HoldsChoiceItem
+	jr nc, .player
+	ld a, [wEnemyMonItem]
+	push af
+	ld a, [wEnemySubStatus5]
+	push af
+	xor a
+	ld [wEnemyMonItem], a
+	ld hl, wEnemySubStatus5
+	res SUBSTATUS_ENCORED, [hl]
+	call MSim_ComputeEnemyHits
+	ld a, [wMSimEnemyDmg]
+	ld [wMSimFreeEnemy], a
+	ld a, [wMSimEnemyDmg + 1]
+	ld [wMSimFreeEnemy + 1], a
+	ld a, [wMSimContact + MSIM_C_E_BEST]
+	ld [wMSimFreeEnemy + 2], a
+	pop af
+	ld [wEnemySubStatus5], a
+	pop af
+	ld [wEnemyMonItem], a
+.player
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_ENCORED, a
+	ret z
+	ld a, [wBattleMonItem]
+	call MSim_HoldsChoiceItem
+	ret nc
+	ld a, [wBattleMonItem]
+	push af
+	ld a, [wPlayerSubStatus5]
+	push af
+	xor a
+	ld [wBattleMonItem], a
+	ld hl, wPlayerSubStatus5
+	res SUBSTATUS_ENCORED, [hl]
+	call MSim_ComputePlayerHits
+	ld a, [wMSimPlayerDmg]
+	ld [wMSimFreePlayer], a
+	ld a, [wMSimPlayerDmg + 1]
+	ld [wMSimFreePlayer + 1], a
+	ld a, [wMSimContact + MSIM_C_P_BEST]
+	ld [wMSimFreePlayer + 2], a
+	pop af
+	ld [wPlayerSubStatus5], a
+	pop af
+	ld [wBattleMonItem], a
+	ret
+
+MSim_HoldsChoiceItem:
+; Carry if item a is a Choice Band, Specs or Scarf. Clobbers bc, de, hl.
+	and a
+	ret z
+	ld [wNamedObjectIndex], a
+	ld b, a
+	callfar GetItemHeldEffect
+	ld a, b
+	cp HELD_CHOICE_BAND
+	jr z, .yes
+	cp HELD_CHOICE_SPECS
+	jr z, .yes
+	cp HELD_CHOICE_SCARF
+	jr z, .yes
+	and a
+	ret
+.yes
+	scf
 	ret
 
 MSim_ComputeEnemyHits:
@@ -1922,6 +2014,7 @@ MSim_\1KnockOff:
 	res MSIM_\3_LEFTOVERS_F, [hl]
 	ld hl, wMSimFlags6
 	res MSIM_\3_SASH_F, [hl]
+	res MSIM_\3_BERRY_F, [hl]
 	; Unburden raises the target's Speed, and without a Choice Scarf it's slower
 	push bc
 	IF !STRCMP("\1", "Enemy")
@@ -1931,17 +2024,43 @@ MSim_\1KnockOff:
 	ENDC
 	call MSim_LostItem
 	call MSim_RecheckSpeed
+	; if the target hasn't moved yet this turn, its hit loses the Choice boost
+	; (or is free of the Choice lock) now
+	ld a, [wMSimChoice]
+	bit MSIM_CH_\3_BEST, a
+	jr z, .no_target_hit
+	IF !STRCMP("\1", "Enemy")
+	call MSim_PlayerChoiceTurn
+	ELSE
+	call MSim_EnemyChoiceTurn
+	ENDC
+.no_target_hit
 	pop bc
 	ret
 
 MSim_\1ChoiceTurn:
-; Its strongest move is this turn's hit: if a Choice Band / Specs boosted it
-; and the other side's Knock Off has taken that item, the boost is gone.
+; Its strongest move is this turn's hit: once the other side's Knock Off has
+; taken its Choice item, a locked side is free to use its best move (its hit
+; without the item and lock), and a Choice Band / Specs boost is gone.
 	ld a, [wMSimChoice]
-	bit MSIM_CH_\2, a
-	ret z
+	set MSIM_CH_\2_BEST, a
+	ld [wMSimChoice], a
 	ld a, [wMSimKnock]
 	bit MSIM_K_\3_DONE, a
+	ret z
+	ld hl, wMSimFree\1
+	ld a, [hli]
+	or [hl]
+	jr z, .boost
+	dec hl
+	ld de, wMSim\1Hit
+	call MSim_CopyWord
+	ld a, [wMSimFree\1 + 2]
+	ld [wMSimHitContact + MSIM_HC_\2], a
+	ret
+.boost
+	ld a, [wMSimChoice]
+	bit MSIM_CH_\2, a
 	ret z
 	ld hl, wMSim\1Hit
 	jmp MSim_TwoThirdsWord
@@ -2478,6 +2597,9 @@ MSim_ChooseActions:
 	ld hl, wMSimKnock
 	res MSIM_K_E_THIS, [hl]
 	res MSIM_K_P_THIS, [hl]
+	ld hl, wMSimChoice
+	res MSIM_CH_E_BEST, [hl]
+	res MSIM_CH_P_BEST, [hl]
 	; enemy: a forced first-turn move (AI_SimMoveChoice)?
 	ld a, [wMSimT1Kind]
 	and $7f
@@ -2730,6 +2852,8 @@ MSim_\1PickRecharge:
 .use
 	ld hl, wMSimKnock
 	res MSIM_K_\3_THIS, [hl]
+	ld hl, wMSimChoice
+	res MSIM_CH_\3_BEST, [hl]
 	ld a, MSIM_C_\3_HB
 	call MSim_UseContactKind
 	ld hl, wMSim\1HBDmg
