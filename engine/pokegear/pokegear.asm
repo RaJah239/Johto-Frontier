@@ -736,8 +736,7 @@ Pokegear_UpdateClock:
 	ld de, .EveStr
 .got_tod		
 	hlcoord 12, 6
-	call PlaceString
-	ret
+	jmp PlaceString
 
 .Morn
 	ld de, .MornStr
