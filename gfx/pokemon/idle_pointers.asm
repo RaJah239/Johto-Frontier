@@ -94,7 +94,7 @@ AnimationIdlePointers:
 	dw DugtrioAAnimationIdle
 	dw MagmortarAnimationIdle
 	dw SmeargleAnimationIdle
-	dw GrowlitheAnimationIdle
+	dw PrimarinaAnimationIdle
 	dw ArcanineAnimationIdle
 	dw HoundourAnimationIdle
 	dw HoundoomAnimationIdle

@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+PrimarinaEvosAttacks:
 MagmortarEvosAttacks:
 DugtrioAEvosAttacks:
 NinetalesAEvosAttacks:
@@ -150,7 +151,6 @@ GengarEvosAttacks:
 SwabluEvosAttacks:
 AltariaEvosAttacks:
 SmeargleEvosAttacks:
-GrowlitheEvosAttacks:
 ArcanineEvosAttacks:
 HoundourEvosAttacks:
 HoundoomEvosAttacks:

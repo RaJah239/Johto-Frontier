@@ -101,7 +101,7 @@ MonMenuIconPals:
 	icon_pals GRAY, BROWN ; DUGTRIO_A
 	icon_pals RED,  BROWN ; MAGMORTAR
 	icon_pals BROWN,  GREEN  ; SMEARGLE
-	icon_pals RED,    BROWN  ; GROWLITHE
+	icon_pals BLUE, TEAL ; PRIMARINA
 	icon_pals RED,    BROWN  ; ARCANINE
 	icon_pals RED,    BLUE   ; HOUNDOUR
 	icon_pals RED,    BLUE   ; HOUNDOOM

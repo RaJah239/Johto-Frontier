@@ -105,18 +105,18 @@ CeladonMansionManagersSuiteSign:
 		done
 
 GoldenrodMansion1FGrowlithe:
-	setval GROWLITHE
+	setval HOUNDOUR
 	special SetMonAsSeen
 	ispokepicsonoroff
 	iftrue .skipthis
 	reanchormap
-	pokepic GROWLITHE
-	cry GROWLITHE
+	pokepic HOUNDOUR
+	cry HOUNDOUR
 	waitbutton
 	closepokepic
 .skipthis
 	jumpthistext
-		text "Growlithe: Roff!"
+		text "Houndour: Roff!"
 		done
 
 GoldenrodMansion1FClefairy:

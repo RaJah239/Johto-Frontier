@@ -94,7 +94,7 @@ FramesPointers:
 	dw DugtrioAFrames
 	dw MagmortarFrames
 	dw SmeargleFrames
-	dw GrowlitheFrames
+	dw PrimarinaFrames
 	dw ArcanineFrames
 	dw HoundourFrames
 	dw HoundoomFrames

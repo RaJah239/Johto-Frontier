@@ -96,7 +96,7 @@ EvosAttacksPointers::
 	dw DugtrioAEvosAttacks
 	dw MagmortarEvosAttacks
 	dw SmeargleEvosAttacks
-	dw GrowlitheEvosAttacks
+	dw PrimarinaEvosAttacks
 	dw ArcanineEvosAttacks
 	dw HoundourEvosAttacks
 	dw HoundoomEvosAttacks

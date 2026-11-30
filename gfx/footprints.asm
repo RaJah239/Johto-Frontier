@@ -100,7 +100,7 @@ Footprints:
  INCBIN "gfx/footprints/magmortar.1bpp" ; MAGMORTAR
  INCBIN "gfx/footprints/dugtrio_a.1bpp" ; DUGTRIO_A
  INCBIN "gfx/footprints/smeargle.1bpp" 
- INCBIN "gfx/footprints/growlithe.1bpp"
+ INCBIN "gfx/footprints/primarina.1bpp" ; PRIMARINA
  INCBIN "gfx/footprints/arcanine.1bpp"
  INCBIN "gfx/footprints/houndour.1bpp"
  INCBIN "gfx/footprints/houndoom.1bpp"

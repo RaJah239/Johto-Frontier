@@ -393,7 +393,6 @@ PartyKeeperSpeciesList:
 	db MAGIKARP
 	db SWABLU
 	db SMEARGLE
-	db GROWLITHE
 	db HOUNDOUR
 	db WOOPER
 	db GLIGAR

@@ -94,7 +94,7 @@ AnimationPointers:
 	dw DugtrioAAnimation
 	dw MagmortarAnimation
 	dw SmeargleAnimation
-	dw GrowlitheAnimation
+	dw PrimarinaAnimation
 	dw ArcanineAnimation
 	dw HoundourAnimation
 	dw HoundoomAnimation

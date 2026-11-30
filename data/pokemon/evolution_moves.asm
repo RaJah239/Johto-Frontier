@@ -94,7 +94,7 @@ EvolutionMoves::
    db NO_MOVE      ; DUGTRIO_A
    db NO_MOVE      ; MAGMORTAR
    db NO_MOVE      ; SMEARGLE
-   db NO_MOVE      ; GROWLITHE
+   db NO_MOVE      ; PRIMARINA
    db NO_MOVE      ; ARCANINE
    db NO_MOVE      ; HOUNDOUR
    db NO_MOVE      ; HOUNDOOM

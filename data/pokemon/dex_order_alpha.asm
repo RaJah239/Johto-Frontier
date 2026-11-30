@@ -88,7 +88,7 @@ AlphabeticalPokedexOrder:
 	db GRANBULL
 	db GRIMER
 	db COTTONEE
-	db GROWLITHE
+	db PRIMARINA
 	db GYARADOS
 	db HARIYAMA
 	db HAUNTER

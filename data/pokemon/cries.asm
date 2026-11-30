@@ -100,7 +100,7 @@ PokemonCries::
 	mon_cry CRY_DIGLETT,      -80,  260 ; DUGTRIO_A
 	mon_cry CRY_MAGCARGO,     -80,  380 ; MAGMORTAR
 	mon_cry CRY_PICHU,       -538,   496 ; SMEARGLE
-	mon_cry CRY_GROWLITHE,     32,   192 ; GROWLITHE
+	mon_cry CRY_SEEL,        -100,  320 ; PRIMARINA
 	mon_cry CRY_WEEDLE,         0,   256 ; ARCANINE
 	mon_cry CRY_CYNDAQUIL,     57,   320 ; HOUNDOUR
 	mon_cry CRY_TOTODILE,    -266,   256 ; HOUNDOOM

@@ -94,7 +94,7 @@ PokemonNames::
 	db "Dugtrio A@"
 	db "Magmortar@"
 	db "Smeargle@@"
-	db "Growlithe@"
+	db "Primarina@"
 	db "Arcanine@@"
 	db "Houndour@@"
 	db "Houndoom@@"

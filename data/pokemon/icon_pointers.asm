@@ -96,7 +96,7 @@ IconPointers:
 	dw DugtrioAIcon
 	dw MagmortarIcon
 	dw SmeargleIcon
-	dw GrowlitheIcon
+	dw PrimarinaIcon
 	dw ArcanineIcon
 	dw HoundourIcon
 	dw HoundoomIcon

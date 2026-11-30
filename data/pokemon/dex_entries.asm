@@ -98,7 +98,7 @@ NinetalesAPokedexEntry::       INCLUDE "data/pokemon/dex_entries/ninetales_a.asm
 DugtrioAPokedexEntry::       INCLUDE "data/pokemon/dex_entries/dugtrio_a.asm"
 MagmortarPokedexEntry::       INCLUDE "data/pokemon/dex_entries/magmortar.asm"
 SmearglePokedexEntry::   INCLUDE "data/pokemon/dex_entries/smeargle.asm"
-GrowlithePokedexEntry::  INCLUDE "data/pokemon/dex_entries/growlithe.asm"
+PrimarinaPokedexEntry::  INCLUDE "data/pokemon/dex_entries/primarina.asm"
 ArcaninePokedexEntry::   INCLUDE "data/pokemon/dex_entries/arcanine.asm"
 HoundourPokedexEntry::   INCLUDE "data/pokemon/dex_entries/houndour.asm"
 HoundoomPokedexEntry::   INCLUDE "data/pokemon/dex_entries/houndoom.asm"

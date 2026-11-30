@@ -191,8 +191,8 @@ PokemonPicPointers::
  	dba MagmortarBackpic
  	dba SmeargleFrontpic
  	dba SmeargleBackpic
- 	dba GrowlitheFrontpic
- 	dba GrowlitheBackpic
+ 	dba PrimarinaFrontpic
+ 	dba PrimarinaBackpic
  	dba ArcanineFrontpic
  	dba ArcanineBackpic
  	dba HoundourFrontpic
