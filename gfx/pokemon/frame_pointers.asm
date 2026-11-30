@@ -50,7 +50,7 @@ FramesPointers:
 	dw YanmaFrames
 	dw YanmegaFrames
 	dw GlaceonFrames
-	dw SunfloraFrames
+	dw AmoongussFrames
 	dw BunearyFrames
 	dw LopunnyFrames
 	dw PidgeyFrames

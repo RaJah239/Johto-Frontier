@@ -52,7 +52,7 @@ IconPointers:
 	dw YanmaIcon
 	dw YanmegaIcon
 	dw GlaceonIcon
-	dw SunfloraIcon
+	dw AmoongussIcon
 	dw BunearyIcon
 	dw LopunnyIcon
 	dw PidgeyIcon

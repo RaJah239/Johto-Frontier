@@ -50,7 +50,7 @@ BitmasksPointers:
 	dw YanmaBitmasks
 	dw YanmegaBitmasks
 	dw GlaceonBitmasks
-	dw SunfloraBitmasks
+	dw AmoongussBitmasks
 	dw BunearyBitmasks
 	dw LopunnyBitmasks
 	dw PidgeyBitmasks

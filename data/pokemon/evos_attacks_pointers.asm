@@ -52,7 +52,7 @@ EvosAttacksPointers::
 	dw YanmaEvosAttacks
 	dw YanmegaEvosAttacks
 	dw GlaceonEvosAttacks
-	dw SunfloraEvosAttacks
+	dw AmoongussEvosAttacks
 	dw BunearyEvosAttacks
 	dw LopunnyEvosAttacks
 	dw PidgeyEvosAttacks

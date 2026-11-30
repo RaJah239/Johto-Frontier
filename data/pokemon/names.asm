@@ -50,7 +50,7 @@ PokemonNames::
 	db "Yanma@@@@@"
 	db "Yanmega@@@"
 	db "Glaceon@@@"
-	db "Sunflora@@"
+	db "Amoonguss@"
 	db "Buneary@@@"
 	db "Lopunny@@@"
 	db "Pidgey@@@@"

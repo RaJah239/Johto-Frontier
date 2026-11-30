@@ -95,7 +95,6 @@ CascoonEvosAttacks:
 DustoxEvosAttacks:
 YanmaEvosAttacks:
 YanmegaEvosAttacks:
-SunfloraEvosAttacks:
 BunearyEvosAttacks:
 LopunnyEvosAttacks:
 PidgeyEvosAttacks:
@@ -106,6 +105,7 @@ NoctowlEvosAttacks:
 ZubatEvosAttacks: ; lv 25 evo
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+AmoongussEvosAttacks:
 FoongusEvosAttacks:
 SlowkingEvosAttacks:
 MachampEvosAttacks:

@@ -103,8 +103,8 @@ PokemonPicPointers::
  	dba YanmegaBackpic
  	dba GlaceonFrontpic
  	dba GlaceonBackpic
- 	dba SunfloraFrontpic
- 	dba SunfloraBackpic
+ 	dba AmoongussFrontpic
+ 	dba AmoongussBackpic
  	dba BunearyFrontpic
  	dba BunearyBackpic
  	dba LopunnyFrontpic

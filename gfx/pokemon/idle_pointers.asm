@@ -50,7 +50,7 @@ AnimationIdlePointers:
 	dw YanmaAnimationIdle
 	dw YanmegaAnimationIdle
 	dw GlaceonAnimationIdle
-	dw SunfloraAnimationIdle
+	dw AmoongussAnimationIdle
 	dw BunearyAnimationIdle
 	dw LopunnyAnimationIdle
 	dw PidgeyAnimationIdle

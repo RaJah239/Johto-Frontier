@@ -50,7 +50,7 @@ AnimationPointers:
 	dw YanmaAnimation
 	dw YanmegaAnimation
 	dw GlaceonAnimation
-	dw SunfloraAnimation
+	dw AmoongussAnimation
 	dw BunearyAnimation
 	dw LopunnyAnimation
 	dw PidgeyAnimation

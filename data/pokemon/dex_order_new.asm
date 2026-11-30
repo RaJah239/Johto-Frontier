@@ -52,7 +52,7 @@ NewPokedexOrder:
 	db YANMA
 	db YANMEGA
 	db GLACEON
-	db SUNFLORA
+	db AMOONGUSS
 	db BUNEARY
 	db LOPUNNY
 	db PIDGEY

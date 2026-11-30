@@ -77,7 +77,7 @@
 	const YANMA      ; 30
 	const YANMEGA    ; 31
 	const GLACEON    ; 32
-	const SUNFLORA   ; 33
+	const AMOONGUSS   ; 33
 	const BUNEARY    ; 34
 	const LOPUNNY    ; 35
 	const PIDGEY     ; 36

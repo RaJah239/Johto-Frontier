@@ -51,7 +51,7 @@ PokedexDataPointerTable:
  	dba YanmaPokedexEntry
  	dba YanmegaPokedexEntry
  	dba GlaceonPokedexEntry
- 	dba SunfloraPokedexEntry
+ 	dba AmoongussPokedexEntry
  	dba BunearyPokedexEntry
  	dba LopunnyPokedexEntry
  	dba PidgeyPokedexEntry

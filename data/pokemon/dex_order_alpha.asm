@@ -208,7 +208,7 @@ AlphabeticalPokedexOrder:
 	db STEELIX
 	db SUDOWOODO
 	db SUICUNE
-	db SUNFLORA
+	db AMOONGUSS
 	db GLACEON
 	db SWABLU
 	db SWINUB
