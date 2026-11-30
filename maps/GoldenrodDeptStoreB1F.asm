@@ -63,18 +63,18 @@ GoldenrodDeptStoreB1FBlackBelt3Text:
 	done
 
 GoldenrodDeptStoreB1FHariyamaScript:
-	setval HARIYAMA
+	setval PRIMEAPE
 	special SetMonAsSeen
 	ispokepicsonoroff
 	iftrue .skipthis
 	reanchormap
-	pokepic HARIYAMA
-	cry HARIYAMA
+	pokepic PRIMEAPE
+	cry PRIMEAPE
 	waitbutton
 	closepokepic
 .skipthis
 	jumpthistext
-		text "Hariyama: Yaaa!"
+		text "Primeape: Yaaa!"
 		done
 
 GoldenrodDeptStoreB1FMaxEther:

@@ -8,7 +8,6 @@ ThickFatPokemon:
 ;    db MARILL
 ;    db AZUMARILL
 ;    db MILTANK
-;    db HARIYAMA
 ;    db SWINUB
 ;    db PILOSWINE
 ;    db MAMOSWINE

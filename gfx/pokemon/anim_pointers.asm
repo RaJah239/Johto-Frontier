@@ -106,7 +106,7 @@ AnimationPointers:
 	dw GabiteAnimation
 	dw GarchompAnimation
 	dw DragoniteAnimation
-	dw HariyamaAnimation
+	dw HydreigonAnimation
 	dw DoduoAnimation
 	dw DodrioAnimation
 	dw PonytaAnimation

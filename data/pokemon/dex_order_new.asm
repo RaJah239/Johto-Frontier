@@ -108,7 +108,7 @@ NewPokedexOrder:
 	db GABITE
 	db GARCHOMP
 	db DRAGONITE
-	db HARIYAMA
+	db HYDREIGON
 	db DODUO
 	db DODRIO
 	db PONYTA

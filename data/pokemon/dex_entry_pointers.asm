@@ -107,7 +107,7 @@ PokedexDataPointerTable:
  	dba GabitePokedexEntry
  	dba GarchompPokedexEntry
  	dba DragonitePokedexEntry
- 	dba HariyamaPokedexEntry
+ 	dba HydreigonPokedexEntry
  	dba DoduoPokedexEntry
  	dba DodrioPokedexEntry
  	dba PonytaPokedexEntry

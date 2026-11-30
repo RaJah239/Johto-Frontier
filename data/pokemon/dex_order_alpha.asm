@@ -90,7 +90,7 @@ AlphabeticalPokedexOrder:
 	db COTTONEE
 	db PRIMARINA
 	db GYARADOS
-	db HARIYAMA
+	db HYDREIGON
 	db HAUNTER
 	db HAXORUS
 	db HERACROSS

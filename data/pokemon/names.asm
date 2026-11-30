@@ -106,7 +106,7 @@ PokemonNames::
 	db "Gabite@@@@"
 	db "Garchomp@@"
 	db "Dragonite@"
-	db "Hariyama@@"
+	db "Hydreigon@"
 	db "Doduo@@@@@"
 	db "Dodrio@@@@"
 	db "Ponyta@@@@"

@@ -108,7 +108,7 @@ IconPointers:
 	dw GabiteIcon
 	dw GarchompIcon
 	dw DragoniteIcon
-	dw HariyamaIcon
+	dw HydreigonIcon
 	dw DoduoIcon
 	dw DodrioIcon
 	dw PonytaIcon

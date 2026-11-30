@@ -215,8 +215,8 @@ PokemonPicPointers::
  	dba GarchompBackpic
  	dba DragoniteFrontpic
  	dba DragoniteBackpic
- 	dba HariyamaFrontpic
- 	dba HariyamaBackpic
+ 	dba HydreigonFrontpic
+ 	dba HydreigonBackpic
  	dba DoduoFrontpic
  	dba DoduoBackpic
  	dba DodrioFrontpic

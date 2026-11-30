@@ -133,7 +133,7 @@
 	const GABITE     ; 68
 	const GARCHOMP   ; 69
 	const DRAGONITE   ; 6a
-	const HARIYAMA   ; 6b
+	const HYDREIGON   ; 6b
 	const DODUO      ; 6c
 	const DODRIO     ; 6d
 	const PONYTA     ; 6e

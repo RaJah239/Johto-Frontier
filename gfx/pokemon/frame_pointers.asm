@@ -106,7 +106,7 @@ FramesPointers:
 	dw GabiteFrames
 	dw GarchompFrames
 	dw DragoniteFrames
-	dw HariyamaFrames
+	dw HydreigonFrames
 	dw DoduoFrames
 	dw DodrioFrames
 	dw PonytaFrames

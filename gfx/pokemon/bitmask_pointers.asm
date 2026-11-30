@@ -106,7 +106,7 @@ BitmasksPointers:
 	dw GabiteBitmasks
 	dw GarchompBitmasks
 	dw DragoniteBitmasks
-	dw HariyamaBitmasks
+	dw HydreigonBitmasks
 	dw DoduoBitmasks
 	dw DodrioBitmasks
 	dw PonytaBitmasks

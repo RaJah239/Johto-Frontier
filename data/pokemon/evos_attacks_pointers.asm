@@ -108,7 +108,7 @@ EvosAttacksPointers::
 	dw GabiteEvosAttacks
 	dw GarchompEvosAttacks
 	dw DragoniteEvosAttacks
-	dw HariyamaEvosAttacks
+	dw HydreigonEvosAttacks
 	dw DoduoEvosAttacks
 	dw DodrioEvosAttacks
 	dw PonytaEvosAttacks

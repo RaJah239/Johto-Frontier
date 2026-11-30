@@ -112,7 +112,7 @@ Footprints:
  INCBIN "gfx/footprints/gabite.1bpp"
  INCBIN "gfx/footprints/garchomp.1bpp"
  INCBIN "gfx/footprints/dragonite.1bpp" ; DRAGONITE
- INCBIN "gfx/footprints/hariyama.1bpp"
+ INCBIN "gfx/footprints/hydreigon.1bpp" ; HYDREIGON
  INCBIN "gfx/footprints/doduo.1bpp"
  INCBIN "gfx/footprints/dodrio.1bpp"
  INCBIN "gfx/footprints/ponyta.1bpp"

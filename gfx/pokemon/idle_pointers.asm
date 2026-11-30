@@ -106,7 +106,7 @@ AnimationIdlePointers:
 	dw GabiteAnimationIdle
 	dw GarchompAnimationIdle
 	dw DragoniteAnimationIdle
-	dw HariyamaAnimationIdle
+	dw HydreigonAnimationIdle
 	dw DoduoAnimationIdle
 	dw DodrioAnimationIdle
 	dw PonytaAnimationIdle

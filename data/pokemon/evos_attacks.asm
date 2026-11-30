@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+HydreigonEvosAttacks:
 DragoniteEvosAttacks:
 TyrantrumEvosAttacks:
 ExploudEvosAttacks:
@@ -162,7 +163,6 @@ GligarEvosAttacks:
 GliscorEvosAttacks:
 GabiteEvosAttacks:
 GarchompEvosAttacks:
-HariyamaEvosAttacks:
 DoduoEvosAttacks:
 DodrioEvosAttacks:
 PonytaEvosAttacks:
