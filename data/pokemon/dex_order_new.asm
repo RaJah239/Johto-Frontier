@@ -139,7 +139,7 @@ NewPokedexOrder:
 	db SCIZOR
 	db KLEAVOR
 	db HERACROSS
-	db TANGELA
+	db BAXCALIBUR
 	db TANGROWTH
 	db MEOWTH
 	db PERSIAN

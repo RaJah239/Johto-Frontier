@@ -796,7 +796,7 @@ EggTicketDesc:
 	next "rod trade corner.@"
 
 TangelaCallDesc:
-	db   "Calls a TANGELA to"
+	db   "Calls a ROSELIA to"
 	next "ensnare #mon.@"
 
 StardustDesc:

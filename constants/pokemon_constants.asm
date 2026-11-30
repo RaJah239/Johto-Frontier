@@ -164,7 +164,7 @@
 	const SCIZOR     ; 87
 	const KLEAVOR    ; 88
 	const HERACROSS  ; 89
-	const TANGELA    ; 8a
+	const BAXCALIBUR    ; 8a
 	const TANGROWTH  ; 8b
 	const MEOWTH     ; 8c
 	const PERSIAN    ; 8d

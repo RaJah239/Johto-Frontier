@@ -12,7 +12,7 @@ SpriteMons:
 	db MAGIKARP
 	db WARTORTLE
 	db CHANSEY
-	db TANGELA
+	db ROSELIA
 	db FEEBAS
 	db PIKACHU
 	db CLEFAIRY

@@ -139,7 +139,7 @@ IconPointers:
 	dw ScizorIcon
 	dw KleavorIcon
 	dw HeracrossIcon
-	dw TangelaIcon
+	dw BaxcaliburIcon
 	dw TangrowthIcon
 	dw MeowthIcon
 	dw PersianIcon

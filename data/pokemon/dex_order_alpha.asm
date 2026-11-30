@@ -213,7 +213,7 @@ AlphabeticalPokedexOrder:
 	db SWABLU
 	db SWINUB
 	db SYLVEON
-	db TANGELA
+	db BAXCALIBUR
 	db TANGROWTH
 	db TAUROS
 	db ROSELIA

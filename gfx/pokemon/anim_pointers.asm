@@ -137,7 +137,7 @@ AnimationPointers:
 	dw ScizorAnimation
 	dw KleavorAnimation
 	dw HeracrossAnimation
-	dw TangelaAnimation
+	dw BaxcaliburAnimation
 	dw TangrowthAnimation
 	dw MeowthAnimation
 	dw PersianAnimation

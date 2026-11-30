@@ -4,7 +4,7 @@
 
 PagerCardNames:
 	db "Pidgeot Call@"
-	db "Tangela Call@"
+	db "Roselia Call@"
 	db "Scyther Call@"
 	db "Lanturn Call@"
 	db "Donphan Call@"
@@ -19,7 +19,7 @@ PagerMissingName:
 
 PagerCardIconSpecies:
 	db PIDGEOT
-	db TANGELA
+	db ROSELIA
 	db SCYTHER
 	db LANTURN
 	db DONPHAN

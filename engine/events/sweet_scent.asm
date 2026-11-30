@@ -11,8 +11,8 @@ SweetScentFromMenu:
 	ispokepicsonoroff
 	iftrue .skip
 	reanchormap
-	pokepic TANGELA
-	cry TANGELA
+	pokepic ROSELIA
+	cry ROSELIA
 	waitsfx
 	closepokepic
 	refreshmap

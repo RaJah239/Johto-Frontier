@@ -137,7 +137,7 @@ FramesPointers:
 	dw ScizorFrames
 	dw KleavorFrames
 	dw HeracrossFrames
-	dw TangelaFrames
+	dw BaxcaliburFrames
 	dw TangrowthFrames
 	dw MeowthFrames
 	dw PersianFrames

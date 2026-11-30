@@ -68,7 +68,7 @@ Route6IlexForestGateTeacherScript:
 	setevent EVENT_GOT_TANGELA_CALL
 .GotTangelaCall:
 	jumpthisopenedtext
-		text "It's Tangela Call."
+		text "It's Roselia Call."
 
 		para "Use it wherever"
 		line "#mon appear."
@@ -101,13 +101,13 @@ Route6IlexForestGateLassText:
 	done
 
 Route6IlexForestGateTangelaScript:
-	setval TANGELA
+	setval ROSELIA
 	special SetMonAsSeen
 	reanchormap
-	pokepic TANGELA
-	cry TANGELA
+	pokepic ROSELIA
+	cry ROSELIA
 	waitbutton
 	closepokepic
 	jumpthistext
-		text "Tangela: Tan tan!"
+		text "Roselia: Rose!"
 		done

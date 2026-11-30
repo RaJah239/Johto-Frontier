@@ -137,7 +137,7 @@ PokemonNames::
 	db "Scizor@@@@"
 	db "Kleavor@@@"
 	db "Heracross@"
-	db "Tangela@@@"
+	db "Baxcalibur"
 	db "Tangrowth@"
 	db "Meowth@@@@"
 	db "Persian@@@"

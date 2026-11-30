@@ -492,7 +492,7 @@ _PoisonFaintText::
 	prompt
 
 _UseSweetScentText::
-	text "Tangela sends out"
+	text "Roselia sends out"
 	line "a viney lure!"
 	done
 

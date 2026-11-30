@@ -277,8 +277,8 @@ PokemonPicPointers::
  	dba KleavorBackpic
  	dba HeracrossFrontpic
  	dba HeracrossBackpic
- 	dba TangelaFrontpic
- 	dba TangelaBackpic
+ 	dba BaxcaliburFrontpic
+ 	dba BaxcaliburBackpic
  	dba TangrowthFrontpic
  	dba TangrowthBackpic
  	dba MeowthFrontpic

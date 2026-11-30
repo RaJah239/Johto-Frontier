@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+BaxcaliburEvosAttacks:
 DragapultEvosAttacks:
 GoodraEvosAttacks:
 HydreigonEvosAttacks:
@@ -193,7 +194,6 @@ ScytherEvosAttacks:
 ScizorEvosAttacks:
 KleavorEvosAttacks:
 HeracrossEvosAttacks:
-TangelaEvosAttacks:
 TangrowthEvosAttacks:
 MeowthEvosAttacks:
 PersianEvosAttacks:

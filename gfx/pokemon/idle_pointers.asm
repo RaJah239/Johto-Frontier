@@ -137,7 +137,7 @@ AnimationIdlePointers:
 	dw ScizorAnimationIdle
 	dw KleavorAnimationIdle
 	dw HeracrossAnimationIdle
-	dw TangelaAnimationIdle
+	dw BaxcaliburAnimationIdle
 	dw TangrowthAnimationIdle
 	dw MeowthAnimationIdle
 	dw PersianAnimationIdle

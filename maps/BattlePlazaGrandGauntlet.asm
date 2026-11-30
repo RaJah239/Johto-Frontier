@@ -409,7 +409,6 @@ PartyKeeperSpeciesList:
 	db FERROSEED
 	db SCYTHER
 	db HERACROSS
-	db TANGELA
 	db MEOWTH
 	db SNUBBULL
 	db DROWZEE

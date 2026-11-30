@@ -138,7 +138,7 @@ PokedexDataPointerTable:
  	dba ScizorPokedexEntry
  	dba KleavorPokedexEntry
  	dba HeracrossPokedexEntry
- 	dba TangelaPokedexEntry
+ 	dba BaxcaliburPokedexEntry
  	dba TangrowthPokedexEntry
  	dba MeowthPokedexEntry
  	dba PersianPokedexEntry

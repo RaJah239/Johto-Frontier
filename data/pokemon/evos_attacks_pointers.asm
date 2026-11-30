@@ -139,7 +139,7 @@ EvosAttacksPointers::
 	dw ScizorEvosAttacks
 	dw KleavorEvosAttacks
 	dw HeracrossEvosAttacks
-	dw TangelaEvosAttacks
+	dw BaxcaliburEvosAttacks
 	dw TangrowthEvosAttacks
 	dw MeowthEvosAttacks
 	dw PersianEvosAttacks
