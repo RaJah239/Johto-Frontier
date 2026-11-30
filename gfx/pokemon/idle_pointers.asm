@@ -19,7 +19,7 @@ AnimationIdlePointers:
 	dw WartortleAnimationIdle
 	dw BlastoiseAnimationIdle
 	dw ReuniclusAnimationIdle
-	dw GrotleAnimationIdle
+	dw CottoneeAnimationIdle
 	dw TorterraAnimationIdle
 	dw PikachuAnimationIdle
 	dw RaichuAnimationIdle

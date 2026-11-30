@@ -87,7 +87,7 @@ AlphabeticalPokedexOrder:
 	db GOLISOPOD
 	db GRANBULL
 	db GRIMER
-	db GROTLE
+	db COTTONEE
 	db GROWLITHE
 	db GYARADOS
 	db HARIYAMA

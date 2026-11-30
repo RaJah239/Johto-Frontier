@@ -21,7 +21,7 @@ IconPointers:
 	dw WartortleIcon
 	dw BlastoiseIcon
 	dw ReuniclusIcon
-	dw GrotleIcon
+	dw CottoneeIcon
 	dw TorterraIcon
 	dw PikachuIcon
 	dw RaichuIcon

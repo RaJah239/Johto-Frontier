@@ -21,7 +21,7 @@ EvosAttacksPointers::
 	dw WartortleEvosAttacks
 	dw BlastoiseEvosAttacks
 	dw ReuniclusEvosAttacks
-	dw GrotleEvosAttacks
+	dw CottoneeEvosAttacks
 	dw TorterraEvosAttacks
 	dw PikachuEvosAttacks
 	dw RaichuEvosAttacks

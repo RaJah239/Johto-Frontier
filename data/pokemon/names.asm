@@ -19,7 +19,7 @@ PokemonNames::
 	db "Wartortle@"
 	db "Blastoise@"
 	db "Reuniclus@"
-	db "Grotle@@@@"
+	db "Cottonee@@"
 	db "Torterra@@"
 	db "Pikachu@@@"
 	db "Raichu@@@@"

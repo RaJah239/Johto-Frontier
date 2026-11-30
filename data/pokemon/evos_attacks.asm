@@ -72,7 +72,6 @@ CharmeleonEvosAttacks:
 CharizardEvosAttacks:
 WartortleEvosAttacks:
 BlastoiseEvosAttacks:
-GrotleEvosAttacks:
 TorterraEvosAttacks:
 PikachuEvosAttacks:
 RaichuEvosAttacks:
@@ -112,6 +111,7 @@ NoctowlEvosAttacks:
 ZubatEvosAttacks: ; lv 25 evo
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+CottoneeEvosAttacks:
 ReuniclusEvosAttacks:
 DuosionEvosAttacks:
 MawileEvosAttacks:

@@ -46,7 +46,7 @@
 	const WARTORTLE  ; 11
 	const BLASTOISE  ; 12
 	const REUNICLUS    ; 13
-	const GROTLE     ; 14
+	const COTTONEE     ; 14
 	const TORTERRA   ; 15
 	const PIKACHU    ; 16
 	const RAICHU     ; 17

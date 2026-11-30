@@ -25,7 +25,7 @@ Footprints:
  INCBIN "gfx/footprints/wartortle.1bpp"
  INCBIN "gfx/footprints/blastoise.1bpp"
  INCBIN "gfx/footprints/reuniclus.1bpp" ; REUNICLUS
- INCBIN "gfx/footprints/grotle.1bpp"
+ INCBIN "gfx/footprints/cottonee.1bpp" ; COTTONEE
  INCBIN "gfx/footprints/torterra.1bpp"
  INCBIN "gfx/footprints/pikachu.1bpp" 
  INCBIN "gfx/footprints/raichu.1bpp"

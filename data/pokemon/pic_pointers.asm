@@ -41,8 +41,8 @@ PokemonPicPointers::
  	dba BlastoiseBackpic
  	dba ReuniclusFrontpic
  	dba ReuniclusBackpic
- 	dba GrotleFrontpic
- 	dba GrotleBackpic
+ 	dba CottoneeFrontpic
+ 	dba CottoneeBackpic
  	dba TorterraFrontpic
  	dba TorterraBackpic
  	dba PikachuFrontpic

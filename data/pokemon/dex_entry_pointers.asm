@@ -20,7 +20,7 @@ PokedexDataPointerTable:
  	dba WartortlePokedexEntry
  	dba BlastoisePokedexEntry
  	dba ReuniclusPokedexEntry
- 	dba GrotlePokedexEntry
+ 	dba CottoneePokedexEntry
  	dba TorterraPokedexEntry
  	dba PikachuPokedexEntry
  	dba RaichuPokedexEntry

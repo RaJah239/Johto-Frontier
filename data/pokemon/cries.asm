@@ -25,7 +25,7 @@ PokemonCries::
 	mon_cry CRY_SQUIRTLE,      32,   192 ; WARTORTLE
 	mon_cry CRY_BLASTOISE,      0,   256 ; BLASTOISE
 	mon_cry CRY_DROWZEE,      -60,  300 ; REUNICLUS SourApple
-	mon_cry CRY_MARILL,      $eec,  $180 ; GROTLE SourApple
+	mon_cry CRY_SUNFLORA,     120,  180 ; COTTONEE SourApple
 	mon_cry CRY_ENTEI,       $eee,  $270 ; TORTERRA SourApple
 	mon_cry CRY_BULBASAUR,    238,   129 ; PIKACHU
 	mon_cry CRY_RAICHU,       238,   136 ; RAICHU

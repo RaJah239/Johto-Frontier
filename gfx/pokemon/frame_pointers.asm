@@ -19,7 +19,7 @@ FramesPointers:
 	dw WartortleFrames
 	dw BlastoiseFrames
 	dw ReuniclusFrames
-	dw GrotleFrames
+	dw CottoneeFrames
 	dw TorterraFrames
 	dw PikachuFrames
 	dw RaichuFrames

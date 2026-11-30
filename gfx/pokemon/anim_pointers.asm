@@ -19,7 +19,7 @@ AnimationPointers:
 	dw WartortleAnimation
 	dw BlastoiseAnimation
 	dw ReuniclusAnimation
-	dw GrotleAnimation
+	dw CottoneeAnimation
 	dw TorterraAnimation
 	dw PikachuAnimation
 	dw RaichuAnimation

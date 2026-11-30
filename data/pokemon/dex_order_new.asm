@@ -21,7 +21,7 @@ NewPokedexOrder:
 	db WARTORTLE
 	db BLASTOISE
 	db REUNICLUS
-	db GROTLE
+	db COTTONEE
 	db TORTERRA
 	db PIKACHU
 	db RAICHU
