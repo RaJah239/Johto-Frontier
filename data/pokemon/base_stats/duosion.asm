@@ -1,4 +1,4 @@
-	db DUOSION ; 016
+	db DUOSION ; 062
 
 	;   hp  atk  def  spd  sat  sdf ; 370 BST
 	db  65,  40,  50,  30, 125,  60

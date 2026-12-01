@@ -257,6 +257,7 @@ CelebiIcon::     INCBIN "gfx/icons/celebi.2bpp"
 DittoIcon::      INCBIN "gfx/icons/ditto.2bpp"
 MewIcon::        INCBIN "gfx/icons/mew.2bpp"
 MewtwoIcon::     INCBIN "gfx/icons/mewtwo.2bpp"
+MelmetalIcon::     INCBIN "gfx/icons/melmetal.2bpp"
 EggIcon::        INCBIN "gfx/icons/egg.2bpp"
 
 

@@ -32,6 +32,7 @@ AlphabeticalPokedexOrder:
 	db CHARIZARD
 	db MAWILE
 	db CHARMELEON
+	db MELMETAL
 	db POLIWRATH
 	db CHINCHOU
 	db CLAYDOL

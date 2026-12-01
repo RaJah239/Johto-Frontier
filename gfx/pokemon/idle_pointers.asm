@@ -1,44 +1,24 @@
 AnimationIdlePointers:
 	table_width 2, AnimationIdlePointers
-	dw LeafeonAnimationIdle
 	dw QuilavaAnimationIdle
 	dw TyphlosionAnimationIdle
-	dw PoliwhirlAnimationIdle
 	dw CroconawAnimationIdle
 	dw FeraligatrAnimationIdle
-	dw PoliwrathAnimationIdle
 	dw BayleefAnimationIdle
 	dw MeganiumAnimationIdle
-	dw PolitoedAnimationIdle
 	dw TogeticAnimationIdle
 	dw TogekissAnimationIdle
-	dw MawileAnimationIdle
-	dw CharmeleonAnimationIdle
-	dw CharizardAnimationIdle
-	dw DuosionAnimationIdle
-	dw WartortleAnimationIdle
-	dw BlastoiseAnimationIdle
-	dw ReuniclusAnimationIdle
-	dw CottoneeAnimationIdle
-	dw TorterraAnimationIdle
 	dw PikachuAnimationIdle
 	dw RaichuAnimationIdle
 	dw EeveeAnimationIdle
 	dw EspeonAnimationIdle
 	dw FlareonAnimationIdle
+	dw GlaceonAnimationIdle
 	dw JolteonAnimationIdle
+	dw LeafeonAnimationIdle
 	dw SylveonAnimationIdle
 	dw UmbreonAnimationIdle
 	dw VaporeonAnimationIdle
-	dw WhimsicottAnimationIdle
-	dw CombuskenAnimationIdle
-	dw BlazikenAnimationIdle
-	dw FeebasAnimationIdle
-	dw MiloticAnimationIdle
-	dw MachokeAnimationIdle
-	dw MachampAnimationIdle
-	dw SlowkingAnimationIdle
-	dw FoongusAnimationIdle
 	dw KirliaAnimationIdle
 	dw GardevoirAnimationIdle
 	dw GalladeAnimationIdle
@@ -47,98 +27,100 @@ AnimationIdlePointers:
 	dw BeautiflyAnimationIdle
 	dw CascoonAnimationIdle
 	dw DustoxAnimationIdle
-	dw YanmaAnimationIdle
-	dw YanmegaAnimationIdle
-	dw GlaceonAnimationIdle
-	dw AmoongussAnimationIdle
 	dw BunearyAnimationIdle
 	dw LopunnyAnimationIdle
-	dw DipplinAnimationIdle
+	dw JoltikAnimationIdle
+	dw GalvantulaAnimationIdle
 	dw PidgeottoAnimationIdle
 	dw PidgeotAnimationIdle
+	dw SpinarakAnimationIdle
+	dw AriadosAnimationIdle
 	dw HoothootAnimationIdle
 	dw NoctowlAnimationIdle
-	dw HydrappleAnimationIdle
 	dw GolbatAnimationIdle
 	dw CrobatAnimationIdle
-	dw RoseliaAnimationIdle
-	dw UrsaringAnimationIdle
-	dw UrsalunaAnimationIdle
-	dw UrsalunaBAnimationIdle
 	dw PhanpyAnimationIdle
 	dw DonphanAnimationIdle
+	dw BaltoyAnimationIdle
+	dw ClaydolAnimationIdle
+	dw BronzorAnimationIdle
+	dw BronzongAnimationIdle
 	dw BellsproutAnimationIdle
 	dw WeepinbellAnimationIdle
 	dw VictreebelAnimationIdle
-	dw RoseradeAnimationIdle
 	dw FlaaffyAnimationIdle
 	dw AmpharosAnimationIdle
-	dw KadabraAnimationIdle
-	dw AlakazamAnimationIdle
 	dw MarillAnimationIdle
 	dw AzumarillAnimationIdle
-	dw VulpixAnimationIdle
-	dw RhydonAnimationIdle
+	dw PoliwhirlAnimationIdle
+	dw PoliwrathAnimationIdle
+	dw PolitoedAnimationIdle
 	dw DrilburAnimationIdle
 	dw ExcadrillAnimationIdle
-	dw OnixAnimationIdle
-	dw SteelixAnimationIdle
-	dw MagikarpAnimationIdle
-	dw GyaradosAnimationIdle
-	dw NinetalesAnimationIdle
+	dw UrsaringAnimationIdle
+	dw UrsalunaAnimationIdle
+	dw UrsalunaBAnimationIdle
+	dw MawileAnimationIdle
+	dw DuosionAnimationIdle
+	dw ReuniclusAnimationIdle
 	dw HaunterAnimationIdle
 	dw GengarAnimationIdle
+	dw SmeargleAnimationIdle
+	dw CottoneeAnimationIdle
+	dw WhimsicottAnimationIdle
 	dw SwabluAnimationIdle
 	dw AltariaAnimationIdle
-	dw NinetalesAAnimationIdle
-	dw DugtrioAAnimationIdle
-	dw MagmortarAnimationIdle
-	dw SmeargleAnimationIdle
-	dw PrimarinaAnimationIdle
-	dw ExploudAnimationIdle
-	dw HoundourAnimationIdle
-	dw HoundoomAnimationIdle
+	dw YanmaAnimationIdle
+	dw YanmegaAnimationIdle
+	dw SkorupiAnimationIdle
+	dw DrapionAnimationIdle
 	dw WooperAnimationIdle
 	dw QuagsireAnimationIdle
+	dw HoundourAnimationIdle
+	dw HoundoomAnimationIdle
+	dw MagikarpAnimationIdle
+	dw GyaradosAnimationIdle
+	dw FeebasAnimationIdle
+	dw MiloticAnimationIdle
 	dw GligarAnimationIdle
 	dw GliscorAnimationIdle
-	dw TyrantrumAnimationIdle
+	dw MachokeAnimationIdle
+	dw MachampAnimationIdle
 	dw GabiteAnimationIdle
 	dw GarchompAnimationIdle
-	dw DragoniteAnimationIdle
-	dw HydreigonAnimationIdle
+	dw OnixAnimationIdle
+	dw SteelixAnimationIdle
 	dw DoduoAnimationIdle
 	dw DodrioAnimationIdle
 	dw PonytaAnimationIdle
 	dw RapidashAnimationIdle
 	dw SlowpokeAnimationIdle
 	dw SlowbroAnimationIdle
+	dw SlowkingAnimationIdle
 	dw ShroomishAnimationIdle
 	dw BreloomAnimationIdle
-	dw SpinarakAnimationIdle
-	dw AriadosAnimationIdle
+	dw FoongusAnimationIdle
+	dw AmoongussAnimationIdle
 	dw VenipedeAnimationIdle
 	dw WhirlipedeAnimationIdle
 	dw ScolipedeAnimationIdle
-	dw JoltikAnimationIdle
-	dw GalvantulaAnimationIdle
-	dw SkorupiAnimationIdle
-	dw DrapionAnimationIdle
 	dw LarvestaAnimationIdle
 	dw VolcaronaAnimationIdle
-	dw GoodraAnimationIdle
-	dw DragapultAnimationIdle
-	dw MankeyAnimationIdle
-	dw PrimeapeAnimationIdle
-	dw AnnihilapeAnimationIdle
-	dw FerroseedAnimationIdle
-	dw FerrothornAnimationIdle
 	dw ScytherAnimationIdle
 	dw ScizorAnimationIdle
 	dw KleavorAnimationIdle
+	dw MankeyAnimationIdle
+	dw PrimeapeAnimationIdle
+	dw AnnihilapeAnimationIdle
+	dw DipplinAnimationIdle
+	dw HydrappleAnimationIdle
+	dw FerroseedAnimationIdle
+	dw FerrothornAnimationIdle
 	dw HeracrossAnimationIdle
-	dw BaxcaliburAnimationIdle
-	dw VolcanionAnimationIdle
+	dw RoseliaAnimationIdle
+	dw RoseradeAnimationIdle
+	dw KadabraAnimationIdle
+	dw AlakazamAnimationIdle
 	dw MeowthAnimationIdle
 	dw PersianAnimationIdle
 	dw SnubbullAnimationIdle
@@ -146,79 +128,101 @@ AnimationIdlePointers:
 	dw DrowzeeAnimationIdle
 	dw HypnoAnimationIdle
 	dw MrMimeAnimationIdle
+	dw VulpixAnimationIdle
+	dw NinetalesAnimationIdle
+	dw NinetalesAAnimationIdle
+	dw IvysaurAnimationIdle
+	dw VenusaurAnimationIdle
 	dw SudowoodoAnimationIdle
 	dw KoffingAnimationIdle
 	dw WeezingAnimationIdle
 	dw GrimerAnimationIdle
 	dw MukAnimationIdle
-	dw IvysaurAnimationIdle
-	dw VenusaurAnimationIdle
-	dw ChandelureAnimationIdle
+	dw SableyeAnimationIdle
+	dw CharmeleonAnimationIdle
+	dw CharizardAnimationIdle
 	dw MiltankAnimationIdle
 	dw TaurosAnimationIdle
-	dw SableyeAnimationIdle
+	dw CombuskenAnimationIdle
+	dw BlazikenAnimationIdle
+	dw LaprasAnimationIdle
 	dw ShellderAnimationIdle
 	dw CloysterAnimationIdle
-	dw ElectabuzzAnimationIdle
-	dw VikavoltAnimationIdle
-	dw MagnetonAnimationIdle
-	dw MagnezoneAnimationIdle
-	dw ShuckleAnimationIdle
-	dw CorsolaAnimationIdle
 	dw StaryuAnimationIdle
 	dw StarmieAnimationIdle
+	dw VikavoltAnimationIdle
+	dw ElectabuzzAnimationIdle
 	dw DusclopsAnimationIdle
 	dw DusknoirAnimationIdle
+	dw MagnetonAnimationIdle
+	dw MagnezoneAnimationIdle
+	dw EelektrossAnimationIdle
+	dw ShuckleAnimationIdle
+	dw CorsolaAnimationIdle
 	dw ChinchouAnimationIdle
 	dw LanturnAnimationIdle
-	dw EelektrossAnimationIdle
 	dw TentacoolAnimationIdle
 	dw TentacruelAnimationIdle
-	dw DhelmiseAnimationIdle
-	dw DragalgeAnimationIdle
-	dw HonchkrowAnimationIdle
 	dw SeadraAnimationIdle
 	dw KingdraAnimationIdle
-	dw LaprasAnimationIdle
+	dw DhelmiseAnimationIdle
+	dw DragalgeAnimationIdle
 	dw ClefairyAnimationIdle
 	dw ClefableAnimationIdle
 	dw SolrockAnimationIdle
 	dw LunatoneAnimationIdle
+	dw WartortleAnimationIdle
+	dw BlastoiseAnimationIdle
+	dw HonchkrowAnimationIdle
 	dw MarshtompAnimationIdle
 	dw SwampertAnimationIdle
-	dw DelibirdAnimationIdle
 	dw JumpluffAnimationIdle
+	dw SnoverAnimationIdle
+	dw AbomasnowAnimationIdle
+	dw GrovyleAnimationIdle
+	dw SceptileAnimationIdle
+	dw DelibirdAnimationIdle
 	dw JynxAnimationIdle
 	dw SnoruntAnimationIdle
 	dw GlalieAnimationIdle
 	dw FroslassAnimationIdle
-	dw GrovyleAnimationIdle
 	dw PiloswineAnimationIdle
 	dw MamoswineAnimationIdle
 	dw SneaselAnimationIdle
 	dw WeavileAnimationIdle
 	dw SneaslerAnimationIdle
-	dw SnoverAnimationIdle
-	dw AbomasnowAnimationIdle
-	dw BaltoyAnimationIdle
-	dw ClaydolAnimationIdle
-	dw SceptileAnimationIdle
-	dw LucarioAnimationIdle
-	dw BronzorAnimationIdle
-	dw BronzongAnimationIdle
+	dw CrabominableAnimationIdle
+	dw DondozoAnimationIdle
+	dw CyclizarAnimationIdle
+	dw KrookodileAnimationIdle
+	dw RhydonAnimationIdle
+	dw RhyperiorAnimationIdle
 	dw SkarmoryAnimationIdle
+	dw TorterraAnimationIdle
+	dw ChandelureAnimationIdle
+	dw MimikyuAnimationIdle
+	dw DugtrioAAnimationIdle
+	dw LucarioAnimationIdle
 	dw AggronAnimationIdle
 	dw AegislashAnimationIdle
-	dw CrabominableAnimationIdle
 	dw MisdreavusAnimationIdle
 	dw MismagiusAnimationIdle
 	dw ChanseyAnimationIdle
 	dw BlisseyAnimationIdle
+	dw MagmortarAnimationIdle
+	dw PrimarinaAnimationIdle
+	dw ExploudAnimationIdle
 	dw SnorlaxAnimationIdle
+	dw TyrantrumAnimationIdle
+	dw HaxorusAnimationIdle
+	dw DragoniteAnimationIdle
 	dw TyranitarAnimationIdle
 	dw SalamenceAnimationIdle
 	dw MetagrossAnimationIdle
-	dw HaxorusAnimationIdle
+	dw HydreigonAnimationIdle
+	dw GoodraAnimationIdle
+	dw DragapultAnimationIdle
+	dw BaxcaliburAnimationIdle
 	dw PorygonAnimationIdle
 	dw Porygon2AnimationIdle
 	dw PorygonZAnimationIdle
@@ -227,15 +231,13 @@ AnimationIdlePointers:
 	dw LileepAnimationIdle
 	dw CradilyAnimationIdle
 	dw AerodactylAnimationIdle
+	dw DuraludonAnimationIdle
 	dw RotomAnimationIdle
 	dw AbsolAnimationIdle
-	dw DuraludonAnimationIdle
 	dw GholdengoAnimationIdle
+	dw VolcanionAnimationIdle
 	dw DarkraiAnimationIdle
-	dw DondozoAnimationIdle
-	dw CyclizarAnimationIdle
-	dw KrookodileAnimationIdle
-	dw RhyperiorAnimationIdle
+	dw MelmetalAnimationIdle
 	dw ArticunoAnimationIdle
 	dw ZapdosAnimationIdle
 	dw MoltresAnimationIdle
@@ -246,7 +248,6 @@ AnimationIdlePointers:
 	dw HoOhAnimationIdle
 	dw UnownAnimationIdle
 	dw NownAnimationIdle
-	dw MimikyuAnimationIdle
 	dw JirachiAnimationIdle
 	dw CelebiAnimationIdle
 	dw DittoAnimationIdle

@@ -46,6 +46,7 @@ MoltresFrontpic:     INCBIN "gfx/pokemon/moltres/front.animated.2bpp.lz"
 ZapdosFrontpic:      INCBIN "gfx/pokemon/zapdos/front.animated.2bpp.lz"
 DrapionFrontpic:     INCBIN "gfx/pokemon/drapion/front.animated.2bpp.lz"
 MewtwoFrontpic:      INCBIN "gfx/pokemon/mewtwo/front.animated.2bpp.lz"
+MelmetalFrontpic:      INCBIN "gfx/pokemon/melmetal/front.animated.2bpp.lz"
 BreloomFrontpic:     INCBIN "gfx/pokemon/breloom/front.animated.2bpp.lz"
 
 
@@ -381,6 +382,7 @@ JoltikBackpic:       INCBIN "gfx/pokemon/joltik/back.2bpp.lz"
 SECTION "Pics 15", ROMX
 
 MewtwoBackpic:       INCBIN "gfx/pokemon/mewtwo/back.2bpp.lz"
+MelmetalBackpic:       INCBIN "gfx/pokemon/melmetal/back.2bpp.lz"
 PokemonProfPic:      INCBIN "gfx/trainers/oak.2bpp.lz"
 CalPic:              INCBIN "gfx/trainers/cal.2bpp.lz"
 SwimmerfPic:         INCBIN "gfx/trainers/swimmer_f.2bpp.lz"

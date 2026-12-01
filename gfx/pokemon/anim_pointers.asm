@@ -1,44 +1,24 @@
 AnimationPointers:
 	table_width 2, AnimationPointers
-	dw LeafeonAnimation
 	dw QuilavaAnimation
 	dw TyphlosionAnimation
-	dw PoliwhirlAnimation
 	dw CroconawAnimation
 	dw FeraligatrAnimation
-	dw PoliwrathAnimation
 	dw BayleefAnimation
 	dw MeganiumAnimation
-	dw PolitoedAnimation
 	dw TogeticAnimation
 	dw TogekissAnimation
-	dw MawileAnimation
-	dw CharmeleonAnimation
-	dw CharizardAnimation
-	dw DuosionAnimation
-	dw WartortleAnimation
-	dw BlastoiseAnimation
-	dw ReuniclusAnimation
-	dw CottoneeAnimation
-	dw TorterraAnimation
 	dw PikachuAnimation
 	dw RaichuAnimation
 	dw EeveeAnimation
 	dw EspeonAnimation
 	dw FlareonAnimation
+	dw GlaceonAnimation
 	dw JolteonAnimation
+	dw LeafeonAnimation
 	dw SylveonAnimation
 	dw UmbreonAnimation
 	dw VaporeonAnimation
-	dw WhimsicottAnimation
-	dw CombuskenAnimation
-	dw BlazikenAnimation
-	dw FeebasAnimation
-	dw MiloticAnimation
-	dw MachokeAnimation
-	dw MachampAnimation
-	dw SlowkingAnimation
-	dw FoongusAnimation
 	dw KirliaAnimation
 	dw GardevoirAnimation
 	dw GalladeAnimation
@@ -47,98 +27,100 @@ AnimationPointers:
 	dw BeautiflyAnimation
 	dw CascoonAnimation
 	dw DustoxAnimation
-	dw YanmaAnimation
-	dw YanmegaAnimation
-	dw GlaceonAnimation
-	dw AmoongussAnimation
 	dw BunearyAnimation
 	dw LopunnyAnimation
-	dw DipplinAnimation
+	dw JoltikAnimation
+	dw GalvantulaAnimation
 	dw PidgeottoAnimation
 	dw PidgeotAnimation
+	dw SpinarakAnimation
+	dw AriadosAnimation
 	dw HoothootAnimation
 	dw NoctowlAnimation
-	dw HydrappleAnimation
 	dw GolbatAnimation
 	dw CrobatAnimation
-	dw RoseliaAnimation
-	dw UrsaringAnimation
-	dw UrsalunaAnimation
-	dw UrsalunaBAnimation
 	dw PhanpyAnimation
 	dw DonphanAnimation
+	dw BaltoyAnimation
+	dw ClaydolAnimation
+	dw BronzorAnimation
+	dw BronzongAnimation
 	dw BellsproutAnimation
 	dw WeepinbellAnimation
 	dw VictreebelAnimation
-	dw RoseradeAnimation
 	dw FlaaffyAnimation
 	dw AmpharosAnimation
-	dw KadabraAnimation
-	dw AlakazamAnimation
 	dw MarillAnimation
 	dw AzumarillAnimation
-	dw VulpixAnimation
-	dw RhydonAnimation
+	dw PoliwhirlAnimation
+	dw PoliwrathAnimation
+	dw PolitoedAnimation
 	dw DrilburAnimation
 	dw ExcadrillAnimation
-	dw OnixAnimation
-	dw SteelixAnimation
-	dw MagikarpAnimation
-	dw GyaradosAnimation
-	dw NinetalesAnimation
+	dw UrsaringAnimation
+	dw UrsalunaAnimation
+	dw UrsalunaBAnimation
+	dw MawileAnimation
+	dw DuosionAnimation
+	dw ReuniclusAnimation
 	dw HaunterAnimation
 	dw GengarAnimation
+	dw SmeargleAnimation
+	dw CottoneeAnimation
+	dw WhimsicottAnimation
 	dw SwabluAnimation
 	dw AltariaAnimation
-	dw NinetalesAAnimation
-	dw DugtrioAAnimation
-	dw MagmortarAnimation
-	dw SmeargleAnimation
-	dw PrimarinaAnimation
-	dw ExploudAnimation
-	dw HoundourAnimation
-	dw HoundoomAnimation
+	dw YanmaAnimation
+	dw YanmegaAnimation
+	dw SkorupiAnimation
+	dw DrapionAnimation
 	dw WooperAnimation
 	dw QuagsireAnimation
+	dw HoundourAnimation
+	dw HoundoomAnimation
+	dw MagikarpAnimation
+	dw GyaradosAnimation
+	dw FeebasAnimation
+	dw MiloticAnimation
 	dw GligarAnimation
 	dw GliscorAnimation
-	dw TyrantrumAnimation
+	dw MachokeAnimation
+	dw MachampAnimation
 	dw GabiteAnimation
 	dw GarchompAnimation
-	dw DragoniteAnimation
-	dw HydreigonAnimation
+	dw OnixAnimation
+	dw SteelixAnimation
 	dw DoduoAnimation
 	dw DodrioAnimation
 	dw PonytaAnimation
 	dw RapidashAnimation
 	dw SlowpokeAnimation
 	dw SlowbroAnimation
+	dw SlowkingAnimation
 	dw ShroomishAnimation
 	dw BreloomAnimation
-	dw SpinarakAnimation
-	dw AriadosAnimation
+	dw FoongusAnimation
+	dw AmoongussAnimation
 	dw VenipedeAnimation
 	dw WhirlipedeAnimation
 	dw ScolipedeAnimation
-	dw JoltikAnimation
-	dw GalvantulaAnimation
-	dw SkorupiAnimation
-	dw DrapionAnimation
 	dw LarvestaAnimation
 	dw VolcaronaAnimation
-	dw GoodraAnimation
-	dw DragapultAnimation
-	dw MankeyAnimation
-	dw PrimeapeAnimation
-	dw AnnihilapeAnimation
-	dw FerroseedAnimation
-	dw FerrothornAnimation
 	dw ScytherAnimation
 	dw ScizorAnimation
 	dw KleavorAnimation
+	dw MankeyAnimation
+	dw PrimeapeAnimation
+	dw AnnihilapeAnimation
+	dw DipplinAnimation
+	dw HydrappleAnimation
+	dw FerroseedAnimation
+	dw FerrothornAnimation
 	dw HeracrossAnimation
-	dw BaxcaliburAnimation
-	dw VolcanionAnimation
+	dw RoseliaAnimation
+	dw RoseradeAnimation
+	dw KadabraAnimation
+	dw AlakazamAnimation
 	dw MeowthAnimation
 	dw PersianAnimation
 	dw SnubbullAnimation
@@ -146,79 +128,101 @@ AnimationPointers:
 	dw DrowzeeAnimation
 	dw HypnoAnimation
 	dw MrMimeAnimation
+	dw VulpixAnimation
+	dw NinetalesAnimation
+	dw NinetalesAAnimation
+	dw IvysaurAnimation
+	dw VenusaurAnimation
 	dw SudowoodoAnimation
 	dw KoffingAnimation
 	dw WeezingAnimation
 	dw GrimerAnimation
 	dw MukAnimation
-	dw IvysaurAnimation
-	dw VenusaurAnimation
-	dw ChandelureAnimation
+	dw SableyeAnimation
+	dw CharmeleonAnimation
+	dw CharizardAnimation
 	dw MiltankAnimation
 	dw TaurosAnimation
-	dw SableyeAnimation
+	dw CombuskenAnimation
+	dw BlazikenAnimation
+	dw LaprasAnimation
 	dw ShellderAnimation
 	dw CloysterAnimation
-	dw ElectabuzzAnimation
-	dw VikavoltAnimation
-	dw MagnetonAnimation
-	dw MagnezoneAnimation
-	dw ShuckleAnimation
-	dw CorsolaAnimation
 	dw StaryuAnimation
 	dw StarmieAnimation
+	dw VikavoltAnimation
+	dw ElectabuzzAnimation
 	dw DusclopsAnimation
 	dw DusknoirAnimation
+	dw MagnetonAnimation
+	dw MagnezoneAnimation
+	dw EelektrossAnimation
+	dw ShuckleAnimation
+	dw CorsolaAnimation
 	dw ChinchouAnimation
 	dw LanturnAnimation
-	dw EelektrossAnimation
 	dw TentacoolAnimation
 	dw TentacruelAnimation
-	dw DhelmiseAnimation
-	dw DragalgeAnimation
-	dw HonchkrowAnimation
 	dw SeadraAnimation
 	dw KingdraAnimation
-	dw LaprasAnimation
+	dw DhelmiseAnimation
+	dw DragalgeAnimation
 	dw ClefairyAnimation
 	dw ClefableAnimation
 	dw SolrockAnimation
 	dw LunatoneAnimation
+	dw WartortleAnimation
+	dw BlastoiseAnimation
+	dw HonchkrowAnimation
 	dw MarshtompAnimation
 	dw SwampertAnimation
-	dw DelibirdAnimation
 	dw JumpluffAnimation
+	dw SnoverAnimation
+	dw AbomasnowAnimation
+	dw GrovyleAnimation
+	dw SceptileAnimation
+	dw DelibirdAnimation
 	dw JynxAnimation
 	dw SnoruntAnimation
 	dw GlalieAnimation
 	dw FroslassAnimation
-	dw GrovyleAnimation
 	dw PiloswineAnimation
 	dw MamoswineAnimation
 	dw SneaselAnimation
 	dw WeavileAnimation
 	dw SneaslerAnimation
-	dw SnoverAnimation
-	dw AbomasnowAnimation
-	dw BaltoyAnimation
-	dw ClaydolAnimation
-	dw SceptileAnimation
-	dw LucarioAnimation
-	dw BronzorAnimation
-	dw BronzongAnimation
+	dw CrabominableAnimation
+	dw DondozoAnimation
+	dw CyclizarAnimation
+	dw KrookodileAnimation
+	dw RhydonAnimation
+	dw RhyperiorAnimation
 	dw SkarmoryAnimation
+	dw TorterraAnimation
+	dw ChandelureAnimation
+	dw MimikyuAnimation
+	dw DugtrioAAnimation
+	dw LucarioAnimation
 	dw AggronAnimation
 	dw AegislashAnimation
-	dw CrabominableAnimation
 	dw MisdreavusAnimation
 	dw MismagiusAnimation
 	dw ChanseyAnimation
 	dw BlisseyAnimation
+	dw MagmortarAnimation
+	dw PrimarinaAnimation
+	dw ExploudAnimation
 	dw SnorlaxAnimation
+	dw TyrantrumAnimation
+	dw HaxorusAnimation
+	dw DragoniteAnimation
 	dw TyranitarAnimation
 	dw SalamenceAnimation
 	dw MetagrossAnimation
-	dw HaxorusAnimation
+	dw HydreigonAnimation
+	dw GoodraAnimation
+	dw DragapultAnimation
+	dw BaxcaliburAnimation
 	dw PorygonAnimation
 	dw Porygon2Animation
 	dw PorygonZAnimation
@@ -227,15 +231,13 @@ AnimationPointers:
 	dw LileepAnimation
 	dw CradilyAnimation
 	dw AerodactylAnimation
+	dw DuraludonAnimation
 	dw RotomAnimation
 	dw AbsolAnimation
-	dw DuraludonAnimation
 	dw GholdengoAnimation
+	dw VolcanionAnimation
 	dw DarkraiAnimation
-	dw DondozoAnimation
-	dw CyclizarAnimation
-	dw KrookodileAnimation
-	dw RhyperiorAnimation
+	dw MelmetalAnimation
 	dw ArticunoAnimation
 	dw ZapdosAnimation
 	dw MoltresAnimation
@@ -246,7 +248,6 @@ AnimationPointers:
 	dw HoOhAnimation
 	dw UnownAnimation
 	dw NownAnimation
-	dw MimikyuAnimation
 	dw JirachiAnimation
 	dw CelebiAnimation
 	dw DittoAnimation

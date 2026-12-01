@@ -1,4 +1,4 @@
-	db ROSERADE ; 071
+	db ROSERADE ; 119
 
 	;   hp  atk  def  spd  sat  sdf ; 515 BST
 	db  60,  70,  65,  90, 125, 105

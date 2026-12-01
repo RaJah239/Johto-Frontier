@@ -1,4 +1,4 @@
-	db DUSKNOIR ; 169
+	db DUSKNOIR ; 154
 
 	;   hp  atk  def  spd  sat  sdf ; 525 BST
 	db  45, 100, 135,  45,  65, 135

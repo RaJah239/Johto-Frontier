@@ -2,45 +2,25 @@ IconPointers:
 ; entries correspond to ICON_* constants (see constants/icon_constants.asm)
 	table_width 2, IconPointers
 	dw NullIcon
-	dw LeafeonIcon
 	dw QuilavaIcon
 	dw TyphlosionIcon
-	dw PoliwhirlIcon
 	dw CroconawIcon
 	dw FeraligatrIcon
-	dw PoliwrathIcon
 	dw BayleefIcon
 	dw MeganiumIcon
-	dw PolitoedIcon
 	dw TogeticIcon
 	dw TogekissIcon
-	dw MawileIcon
-	dw CharmeleonIcon
-	dw CharizardIcon
-	dw DuosionIcon
-	dw WartortleIcon
-	dw BlastoiseIcon
-	dw ReuniclusIcon
-	dw CottoneeIcon
-	dw TorterraIcon
 	dw PikachuIcon
 	dw RaichuIcon
 	dw EeveeIcon
 	dw EspeonIcon
 	dw FlareonIcon
+	dw GlaceonIcon
 	dw JolteonIcon
+	dw LeafeonIcon
 	dw SylveonIcon
 	dw UmbreonIcon
 	dw VaporeonIcon
-	dw WhimsicottIcon
-	dw CombuskenIcon
-	dw BlazikenIcon
-	dw FeebasIcon
-	dw MiloticIcon
-	dw MachokeIcon
-	dw MachampIcon
-	dw SlowkingIcon
-	dw FoongusIcon
 	dw KirliaIcon
 	dw GardevoirIcon
 	dw GalladeIcon
@@ -49,98 +29,100 @@ IconPointers:
 	dw BeautiflyIcon
 	dw CascoonIcon
 	dw DustoxIcon
-	dw YanmaIcon
-	dw YanmegaIcon
-	dw GlaceonIcon
-	dw AmoongussIcon
 	dw BunearyIcon
 	dw LopunnyIcon
-	dw DipplinIcon
+	dw JoltikIcon
+	dw GalvantulaIcon
 	dw PidgeottoIcon
 	dw PidgeotIcon
+	dw SpinarakIcon
+	dw AriadosIcon
 	dw HoothootIcon
 	dw NoctowlIcon
-	dw HydrappleIcon
 	dw GolbatIcon
 	dw CrobatIcon
-	dw RoseliaIcon
-	dw UrsaringIcon
-	dw UrsalunaIcon
-	dw UrsalunaBIcon
 	dw PhanpyIcon
 	dw DonphanIcon
+	dw BaltoyIcon
+	dw ClaydolIcon
+	dw BronzorIcon
+	dw BronzongIcon
 	dw BellsproutIcon
 	dw WeepinbellIcon
 	dw VictreebelIcon
-	dw RoseradeIcon
 	dw FlaaffyIcon
 	dw AmpharosIcon
-	dw KadabraIcon
-	dw AlakazamIcon
 	dw MarillIcon
 	dw AzumarillIcon
-	dw VulpixIcon
-	dw RhydonIcon
+	dw PoliwhirlIcon
+	dw PoliwrathIcon
+	dw PolitoedIcon
 	dw DrilburIcon
 	dw ExcadrillIcon
-	dw OnixIcon
-	dw SteelixIcon
-	dw MagikarpIcon
-	dw GyaradosIcon
-	dw NinetalesIcon
+	dw UrsaringIcon
+	dw UrsalunaIcon
+	dw UrsalunaBIcon
+	dw MawileIcon
+	dw DuosionIcon
+	dw ReuniclusIcon
 	dw HaunterIcon
 	dw GengarIcon
+	dw SmeargleIcon
+	dw CottoneeIcon
+	dw WhimsicottIcon
 	dw SwabluIcon
 	dw AltariaIcon
-	dw NinetalesAIcon
-	dw DugtrioAIcon
-	dw MagmortarIcon
-	dw SmeargleIcon
-	dw PrimarinaIcon
-	dw ExploudIcon
-	dw HoundourIcon
-	dw HoundoomIcon
+	dw YanmaIcon
+	dw YanmegaIcon
+	dw SkorupiIcon
+	dw DrapionIcon
 	dw WooperIcon
 	dw QuagsireIcon
+	dw HoundourIcon
+	dw HoundoomIcon
+	dw MagikarpIcon
+	dw GyaradosIcon
+	dw FeebasIcon
+	dw MiloticIcon
 	dw GligarIcon
 	dw GliscorIcon
-	dw TyrantrumIcon
+	dw MachokeIcon
+	dw MachampIcon
 	dw GabiteIcon
 	dw GarchompIcon
-	dw DragoniteIcon
-	dw HydreigonIcon
+	dw OnixIcon
+	dw SteelixIcon
 	dw DoduoIcon
 	dw DodrioIcon
 	dw PonytaIcon
 	dw RapidashIcon
 	dw SlowpokeIcon
 	dw SlowbroIcon
+	dw SlowkingIcon
 	dw ShroomishIcon
 	dw BreloomIcon
-	dw SpinarakIcon
-	dw AriadosIcon
+	dw FoongusIcon
+	dw AmoongussIcon
 	dw VenipedeIcon
 	dw WhirlipedeIcon
 	dw ScolipedeIcon
-	dw JoltikIcon
-	dw GalvantulaIcon
-	dw SkorupiIcon
-	dw DrapionIcon
 	dw LarvestaIcon
 	dw VolcaronaIcon
-	dw GoodraIcon
-	dw DragapultIcon
-	dw MankeyIcon
-	dw PrimeapeIcon
-	dw AnnihilapeIcon
-	dw FerroseedIcon
-	dw FerrothornIcon
 	dw ScytherIcon
 	dw ScizorIcon
 	dw KleavorIcon
+	dw MankeyIcon
+	dw PrimeapeIcon
+	dw AnnihilapeIcon
+	dw DipplinIcon
+	dw HydrappleIcon
+	dw FerroseedIcon
+	dw FerrothornIcon
 	dw HeracrossIcon
-	dw BaxcaliburIcon
-	dw VolcanionIcon
+	dw RoseliaIcon
+	dw RoseradeIcon
+	dw KadabraIcon
+	dw AlakazamIcon
 	dw MeowthIcon
 	dw PersianIcon
 	dw SnubbullIcon
@@ -148,79 +130,101 @@ IconPointers:
 	dw DrowzeeIcon
 	dw HypnoIcon
 	dw MrMimeIcon
+	dw VulpixIcon
+	dw NinetalesIcon
+	dw NinetalesAIcon
+	dw IvysaurIcon
+	dw VenusaurIcon
 	dw SudowoodoIcon
 	dw KoffingIcon
 	dw WeezingIcon
 	dw GrimerIcon
 	dw MukIcon
-	dw IvysaurIcon
-	dw VenusaurIcon
-	dw ChandelureIcon
+	dw SableyeIcon
+	dw CharmeleonIcon
+	dw CharizardIcon
 	dw MiltankIcon
 	dw TaurosIcon
-	dw SableyeIcon
+	dw CombuskenIcon
+	dw BlazikenIcon
+	dw LaprasIcon
 	dw ShellderIcon
 	dw CloysterIcon
-	dw ElectabuzzIcon
-	dw VikavoltIcon
-	dw MagnetonIcon
-	dw MagnezoneIcon
-	dw ShuckleIcon
-	dw CorsolaIcon
 	dw StaryuIcon
 	dw StarmieIcon
+	dw VikavoltIcon
+	dw ElectabuzzIcon
 	dw DusclopsIcon
 	dw DusknoirIcon
+	dw MagnetonIcon
+	dw MagnezoneIcon
+	dw EelektrossIcon
+	dw ShuckleIcon
+	dw CorsolaIcon
 	dw ChinchouIcon
 	dw LanturnIcon
-	dw EelektrossIcon
 	dw TentacoolIcon
 	dw TentacruelIcon
-	dw DhelmiseIcon
-	dw DragalgeIcon
-	dw HonchkrowIcon
 	dw SeadraIcon
 	dw KingdraIcon
-	dw LaprasIcon
+	dw DhelmiseIcon
+	dw DragalgeIcon
 	dw ClefairyIcon
 	dw ClefableIcon
 	dw SolrockIcon
 	dw LunatoneIcon
+	dw WartortleIcon
+	dw BlastoiseIcon
+	dw HonchkrowIcon
 	dw MarshtompIcon
 	dw SwampertIcon
-	dw DelibirdIcon
 	dw JumpluffIcon
+	dw SnoverIcon
+	dw AbomasnowIcon
+	dw GrovyleIcon
+	dw SceptileIcon
+	dw DelibirdIcon
 	dw JynxIcon
 	dw SnoruntIcon
 	dw GlalieIcon
 	dw FroslassIcon
-	dw GrovyleIcon
 	dw Piloswine
 	dw MamoswineIcon
 	dw SneaselIcon
 	dw WeavileIcon
 	dw SneaslerIcon
-	dw SnoverIcon
-	dw AbomasnowIcon
-	dw BaltoyIcon
-	dw ClaydolIcon
-	dw SceptileIcon
-	dw LucarioIcon
-	dw BronzorIcon
-	dw BronzongIcon
+	dw CrabominableIcon
+	dw DondozoIcon
+	dw CyclizarIcon
+	dw KrookodileIcon
+	dw RhydonIcon
+	dw RhyperiorIcon
 	dw SkarmoryIcon
+	dw TorterraIcon
+	dw ChandelureIcon
+	dw MimikyuIcon
+	dw DugtrioAIcon
+	dw LucarioIcon
 	dw AggronIcon
 	dw AegislashIcon
-	dw CrabominableIcon
 	dw MisdreavusIcon
 	dw MismagiusIcon
 	dw ChanseyIcon
 	dw BlisseyIcon
+	dw MagmortarIcon
+	dw PrimarinaIcon
+	dw ExploudIcon
 	dw SnorlaxIcon
+	dw TyrantrumIcon
+	dw HaxorusIcon
+	dw DragoniteIcon
 	dw TyranitarIcon
 	dw SalamenceIcon
 	dw MetagrossIcon
-	dw HaxorusIcon
+	dw HydreigonIcon
+	dw GoodraIcon
+	dw DragapultIcon
+	dw BaxcaliburIcon
 	dw PorygonIcon
 	dw Porygon2Icon
 	dw PorygonZIcon
@@ -229,15 +233,13 @@ IconPointers:
 	dw LileepIcon
 	dw CradilyIcon
 	dw AerodactylIcon
+	dw DuraludonIcon
 	dw RotomIcon
 	dw AbsolIcon
-	dw DuraludonIcon
 	dw GholdengoIcon
+	dw VolcanionIcon
 	dw DarkraiIcon
-	dw DondozoIcon
-	dw CyclizarIcon
-	dw KrookodileIcon
-	dw RhyperiorIcon
+	dw MelmetalIcon
 	dw ArticunoIcon
 	dw ZapdosIcon
 	dw MoltresIcon
@@ -248,7 +250,6 @@ IconPointers:
 	dw HoOhIcon
 	dw UnownIcon
 	dw NownIcon
-	dw MimikyuIcon
 	dw JirachiIcon
 	dw CelebiIcon
 	dw DittoIcon

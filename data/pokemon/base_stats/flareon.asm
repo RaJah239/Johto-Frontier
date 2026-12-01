@@ -1,4 +1,4 @@
-	db FLAREON ; 026
+	db FLAREON ; 013
 
 	db  65,  65,  60,  95, 130, 110 ; 525 BST
 	evs  1,   1,   1,   2,   3,   2

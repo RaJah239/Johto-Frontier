@@ -1,4 +1,4 @@
-	db DIPPLIN ; 054
+	db DIPPLIN ; 113
 
 	;   hp  atk  def  spd  sat  sdf ; 485 BST
 	db  80,  80, 110,  40,  95,  80

@@ -1,4 +1,4 @@
-	db CLAYDOL ; 202
+	db CLAYDOL ; 043
 
 	db  80,  50, 105,  50,  95, 120 ; 500 BST
 	evs  1,   0,   2,   0,   2,   3

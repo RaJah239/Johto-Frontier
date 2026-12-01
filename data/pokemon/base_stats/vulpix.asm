@@ -1,4 +1,4 @@
-	db VULPIX ; 078
+	db VULPIX ; 129
 
 	;   hp  atk  def  spd  sat  sdf ; 299 BST
 	db  38,  41,  40,  65,  50,  65

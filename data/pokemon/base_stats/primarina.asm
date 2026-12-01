@@ -1,4 +1,4 @@
-	db PRIMARINA ; 095
+	db PRIMARINA ; 211
 
 	;   hp  atk  def  spd  sat  sdf ; 530 BST
 	db  80,  74,  74,  60, 126, 116

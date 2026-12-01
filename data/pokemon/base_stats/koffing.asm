@@ -1,4 +1,4 @@
-	db KOFFING ; 148
+	db KOFFING ; 135
 
 	db  40,  65,  95,  35,  60,  45 ; 340 BST
 	evs  0,   1,   2,   0,   1,   0

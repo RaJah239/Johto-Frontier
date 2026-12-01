@@ -1,4 +1,4 @@
-	db ROSELIA ; 062
+	db ROSELIA ; 118
 
 	;   hp  atk  def  spd  sat  sdf ; 400 BST
 	db  50,  60,  45,  65, 100,  80

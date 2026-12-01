@@ -1,4 +1,4 @@
-	db TYPHLOSION ; 003
+	db TYPHLOSION ; 002
 
 	;   hp  atk  def  spd  sat  sdf ; 535 BST
 	db  76, 104,  71, 109, 104,  71

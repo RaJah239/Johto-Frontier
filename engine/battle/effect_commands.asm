@@ -2520,6 +2520,10 @@ PolarFangorLightBallBoost:
 	pop hl
 	cp PIKACHU
 	jr z, .lightball
+; not Pikachu: just load the stat value
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
 	jr .done
 
 .lightball

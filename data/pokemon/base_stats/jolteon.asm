@@ -1,4 +1,4 @@
-	db JOLTEON ; 027
+	db JOLTEON ; 015
 
 	db  65,  65,  60, 130, 110,  95 ; 525 BST
 	evs  1,   1,   1,   3,   2,   2

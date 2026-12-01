@@ -1,4 +1,4 @@
-	db TOGEKISS ; 012
+	db TOGEKISS ; 008
 
 	db  85,  40,  95,  80, 120, 115 ; 535 BST
 	evs  0,   0,   0,   0,   2,   1

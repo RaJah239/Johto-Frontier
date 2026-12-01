@@ -1,4 +1,4 @@
-	db CLOYSTER ; 159
+	db CLOYSTER ; 148
 
 	;   hp  atk  def  spd  sat  sdf ; 525 BST
 	db  50,  95, 180,  70,  85,  45

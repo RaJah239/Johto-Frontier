@@ -1,4 +1,4 @@
-	db HERACROSS ; 137
+	db HERACROSS ; 117
 
 	db  80, 130,  75,  85,  40,  95 ; 505 BST
 	evs  1,   3,   1,   1,   0,   2

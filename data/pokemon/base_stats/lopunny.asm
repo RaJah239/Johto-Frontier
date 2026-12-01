@@ -1,4 +1,4 @@
-	db LOPUNNY ; 053
+	db LOPUNNY ; 029
 
 	db  65,  95,  84, 105,  59,  97 ; 505 BST
 	evs  1,   2,   1,   2,   0,   2
