@@ -182,6 +182,7 @@ DEF MSIM_FIELD_COUNTER     EQU $81
 DEF MSIM_FIELD_MIRROR_COAT EQU $82
 DEF MSIM_FIELD_REFLECT      EQU $83
 DEF MSIM_FIELD_LIGHT_SCREEN EQU $84
+DEF MSIM_FIELD_STAT_DROP_F  EQU 6 ; with bit 7: bits 3-5 = the stat (Attack .. Sp. Def), bits 0-2 = stages
 
 ; wMSimInflict / wMSimT1Effect
 DEF MSIM_INF_PSN_F  EQU 0
@@ -6385,6 +6386,8 @@ MSim_ApplyT1Field:
 	jr z, .reflect
 	cp MSIM_FIELD_LIGHT_SCREEN
 	jr z, .light_screen
+	bit MSIM_FIELD_STAT_DROP_F, a
+	jmp nz, MSim_ApplyStatDrop
 .none
 	xor a
 	ret
@@ -6477,7 +6480,8 @@ MSim_ApplyT1Field:
 
 MSim_PlayerHitsSpecial:
 ; a = 1 if the player's mon hits with special moves (its Sp. Atk is above its
-; Attack), else 0 (as MSim_PlayerBoost). Preserves bc.
+; Attack), else 0 (as MSim_PlayerBoost). Preserves bc, de.
+	push de
 	ld a, [wBattleMonSpclAtk]
 	ld d, a
 	ld a, [wBattleMonSpclAtk + 1]
@@ -6486,6 +6490,7 @@ MSim_PlayerHitsSpecial:
 	sub e
 	ld a, [wBattleMonAttack]
 	sbc d
+	pop de
 	ld a, 0
 	rla
 	ret
@@ -6509,9 +6514,53 @@ MSim_T1FieldCode:
 	jr z, .reflect
 	cp EFFECT_LIGHT_SCREEN
 	jr z, .light_screen
+	ld hl, MSim_StatDropEffects
+.drop_loop
+	ld a, [hli]
+	cp -1
+	jr z, .none
+	cp c
+	jr z, .stat_drop
+	inc hl
+	jr .drop_loop
 .none
 	xor a
 	ret
+
+.stat_drop
+	; lowers one of the player's stats: not through a Substitute or Mist,
+	; nor against Contrary or Magic Bounce, nor below -6
+	ld b, [hl] ; stat << 3 | stages
+	ld a, [wPlayerSubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
+	jr nz, .none
+	ld a, [wPlayerScreens]
+	bit SCREENS_MIST, a
+	jr nz, .none
+	push bc
+	ld a, [wBattleMonSpecies]
+	newfarcall IsContrarySpecies
+	pop bc
+	jr c, .none
+	push bc
+	newfarcall AI_MagicBounceBlocksMove
+	pop bc
+	jr c, .none
+	ld a, b
+	rrca
+	rrca
+	rrca
+	and 7
+	ld e, a
+	ld d, 0
+	ld hl, wPlayerStatLevels
+	add hl, de
+	ld a, [hl]
+	cp 2
+	jr c, .none
+	ld a, b
+	or 1 << MSIM_FIELD_F | 1 << MSIM_FIELD_STAT_DROP_F
+	ret ; (nz)
 .reflect
 	ld a, [wEnemyScreens]
 	bit SCREENS_REFLECT, a
@@ -6539,4 +6588,147 @@ MSim_FieldTurnEnd:
 	and MSIM_FIELD_SCREEN_MASK
 	ret nz
 	ld de, 2 << 8 | 1
-	jr MSim_ScalePlayerHits
+	jmp MSim_ScalePlayerHits
+
+MSim_StatDropEffects:
+; effect, then the stat (Attack 0, Defense 1, Speed 2, Sp. Atk 3, Sp. Def 4)
+; << 3 | the stages it drops
+	db EFFECT_ATTACK_DOWN,    0 << 3 | 1
+	db EFFECT_ATTACK_DOWN_2,  0 << 3 | 2
+	db EFFECT_DEFENSE_DOWN,   1 << 3 | 1
+	db EFFECT_DEFENSE_DOWN_2, 1 << 3 | 2
+	db EFFECT_SPEED_DOWN,     2 << 3 | 1
+	db EFFECT_SPEED_DOWN_2,   2 << 3 | 2
+	db EFFECT_SP_ATK_DOWN,    3 << 3 | 1
+	db EFFECT_SP_ATK_DOWN_2,  3 << 3 | 2
+	db EFFECT_SP_DEF_DOWN,    4 << 3 | 1
+	db EFFECT_SP_DEF_DOWN_2,  4 << 3 | 2
+	db -1
+
+MSim_ApplyStatDrop:
+; a = MSIM_FIELD_STAT_DROP code: the player's stat drops for the rest of the
+; run (from its real stage, down to -6). Its hits (Attack / Sp. Atk, the one
+; it hits with), the enemy's hits on it (Defense / Sp. Def, the one the enemy
+; hits) or the turn order (Speed) change by the stage multipliers. a = 0.
+	ld b, a
+	and 7
+	ld c, a ; stages
+	ld a, b
+	rrca
+	rrca
+	rrca
+	and 7
+	push af ; the stat
+	ld e, a
+	ld d, 0
+	ld hl, wPlayerStatLevels
+	add hl, de
+	ld a, [hl] ; its stage now
+	ld b, a
+	sub c
+	jr z, .floor
+	jr nc, .got_new
+.floor
+	ld a, 1
+.got_new
+	ld c, a
+	ld a, b ; old
+	ld b, c ; new
+	call MSim_PlayerBoost.Multipliers ; d / e = m(new) / m(old)
+	pop af
+	and a
+	jr z, .attack
+	dec a
+	jr z, .defense
+	dec a
+	jr z, .speed
+	dec a
+	jr z, .sp_atk
+	; Sp. Def: the enemy's special hits get stronger
+	call MSim_EnemyHitsSpecial
+	and a
+	jr z, .done
+	jr .enemy_hits
+.defense
+	call MSim_EnemyHitsSpecial
+	and a
+	jr nz, .done
+.enemy_hits
+	ld a, d
+	ld d, e
+	ld e, a
+	call MSim_ScaleEnemyHits
+	jr .done
+.attack
+	call MSim_PlayerHitsSpecial
+	and a
+	jr nz, .done
+	jr .player_hits
+.sp_atk
+	call MSim_PlayerHitsSpecial
+	and a
+	jr z, .done
+.player_hits
+	call MSim_ScalePlayerHits
+	jr .done
+.speed
+	; (Trick Room turns it around: not played out)
+	ld a, [wTrickRoomCount]
+	and a
+	jr nz, .done
+	ld a, [wBattleMonSpeed]
+	ld [wCurDamage], a
+	ld a, [wBattleMonSpeed + 1]
+	ld [wCurDamage + 1], a
+	ld hl, wCurDamage
+	call MSim_ScaleWord
+	; the enemy's mon is faster now
+	ld a, [wCurDamage + 1]
+	ld c, a
+	ld a, [wCurDamage]
+	ld b, a
+	ld a, [wEnemyMonSpeed + 1]
+	sub c
+	ld a, [wEnemyMonSpeed]
+	sbc b
+	jr c, .done
+	ld a, [wEnemyMonSpeed + 1]
+	cp c
+	jr nz, .faster
+	ld a, [wEnemyMonSpeed]
+	cp b
+	jr z, .done ; a tie: the player first
+.faster
+	ld hl, wMSimFlags
+	set MSIM_E_FASTER_F, [hl]
+.done
+	xor a
+	ret
+
+MSim_EnemyHitsSpecial:
+; a = 1 if the enemy's mon hits with special moves (its Sp. Atk is above its
+; Attack), else 0. Preserves bc, de.
+	push de
+	ld a, [wEnemyMonSpclAtk]
+	ld d, a
+	ld a, [wEnemyMonSpclAtk + 1]
+	ld e, a
+	ld a, [wEnemyMonAttack + 1]
+	sub e
+	ld a, [wEnemyMonAttack]
+	sbc d
+	pop de
+	ld a, 0
+	rla
+	ret
+
+MSim_ScaleEnemyHits:
+; The enemy's hit words *= d / e.
+	ld hl, wMSimEnemyDmg
+	call MSim_ScaleWord
+	ld hl, wMSimEnemyPrioDmg
+	call MSim_ScaleWord
+	ld hl, wMSimEnemyGWDmg
+	call MSim_ScaleWord
+	ld hl, wMSimEnemyHBDmg
+	jmp MSim_ScaleWord
