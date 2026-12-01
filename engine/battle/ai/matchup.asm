@@ -171,6 +171,11 @@ DEF MSIM_T1_HEAL    EQU 3
 DEF MSIM_T1_CAPTURE EQU 4 ; (MSim_EnemyMoveDamage stores into wMSimT1Dmg)
 DEF MSIM_T1_PRIO_F  EQU 7
 
+; wMSimT1Effect for a first-turn effect that isn't a status (MSim_ApplyT1Field)
+DEF MSIM_FIELD_F EQU 7
+DEF MSIM_FIELD_COUNTER     EQU $81
+DEF MSIM_FIELD_MIRROR_COAT EQU $82
+
 ; wMSimInflict / wMSimT1Effect
 DEF MSIM_INF_PSN_F  EQU 0
 DEF MSIM_INF_TOX_F  EQU 1
@@ -2610,6 +2615,17 @@ MSim_Run:
 
 MSim_PlayTurn:
 ; One turn with the actions MSim_ChooseActions chose. a = 0, or the winner.
+	; a forced Counter / Mirror Coat goes last (priority 0)
+	ld a, [wMSimT1Kind]
+	and $7f
+	cp MSIM_T1_STATUS
+	jr nz, .order
+	ld a, [wMSimT1Effect]
+	cp MSIM_FIELD_COUNTER
+	jr z, .player_first
+	cp MSIM_FIELD_MIRROR_COAT
+	jr z, .player_first
+.order
 	; order: higher priority first, then speed (ties: the player)
 	ld a, [wMSimFlags]
 	ld b, a
@@ -3115,6 +3131,8 @@ MSim_\1Acts:
 	push bc
 	call MSim_ApplyInflict
 	pop bc
+	and a
+	ret nz
 	ENDC
 	IF !STRCMP("\1", "Enemy")
 	; A forced first-turn attack uses that move's drain rate.
@@ -5128,6 +5146,12 @@ MSim_EvalSlot:
 	ld a, [wMSimMode]
 	bit MSIM_MODE_SETUP_F, a
 	jmp nz, .not_simulated ; (1st pass)
+	; Counter / Mirror Coat: they hit back after the player's hit
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_COUNTER
+	jmp z, .counter
+	cp EFFECT_MIRROR_COAT
+	jmp z, .mirror_coat
 
 	; damaging: its own damage and priority on the first turn
 	ld a, MSIM_T1_CAPTURE
@@ -5297,6 +5321,19 @@ MSim_EvalSlot:
 	jmp nc, .not_simulated
 	ld b, 255
 	jmp .lost
+
+.counter
+	ld a, MSIM_FIELD_COUNTER
+	jr .field_run
+.mirror_coat
+	ld a, MSIM_FIELD_MIRROR_COAT
+.field_run
+	; a first-turn effect (MSIM_FIELD_*): MSim_ApplyT1Field when it lands
+	ld [wMSimT1Effect], a
+	ld a, MSIM_T1_STATUS
+	ld [wMSimT1Kind], a
+	call MSim_RunVsSetup
+	jmp .result
 
 .reset_stats
 	; Haze, Roar, Whirlwind (2nd pass): when they'd undo the player's boosts
@@ -5542,11 +5579,21 @@ MSim_T1Inflict:
 	ret
 
 MSim_ApplyInflict:
-; The enemy's first-turn status move lands: add its effect.
+; The enemy's first-turn status move lands: add its effect. a = 0, or the
+; winner (a Counter that knocks the player's mon out).
 	ld a, [wMSimT1Kind]
 	and $7f
 	cp MSIM_T1_STATUS
-	ret nz
+	jr nz, .none
+	ld a, [wMSimT1Effect]
+	bit MSIM_FIELD_F, a
+	jmp nz, MSim_ApplyT1Field
+	call .status
+.none
+	xor a
+	ret
+
+.status
 	ld a, [wMSimT1Effect]
 	ld hl, wMSimInflict
 	or [hl]
@@ -6311,5 +6358,69 @@ MSim_TrapDamage:
 	ld a, MSIM_ENEMY_WINS
 	ret c
 .none
+	xor a
+	ret
+
+MSim_ApplyT1Field:
+; (MSim_ApplyInflict) The enemy's first-turn effect a (MSIM_FIELD_*) happens.
+; a = 0, or the winner.
+	cp MSIM_FIELD_COUNTER
+	jr z, .counter
+	cp MSIM_FIELD_MIRROR_COAT
+	jr z, .mirror_coat
+.none
+	xor a
+	ret
+
+.counter
+	; twice a physical hit back; Ghost types are immune
+	lb bc, GHOST, 0
+	jr .hit_back
+.mirror_coat
+	; twice a special hit back; Dark types are immune
+	lb bc, DARK, 1
+.hit_back
+	ld hl, wBattleMonType1
+	ld a, b
+	cp [hl]
+	jr z, .none
+	inc hl
+	cp [hl]
+	jr z, .none
+	; the player's mon attacked before it (didn't heal or sleep)
+	ld a, [wMSimFlags3]
+	bit MSIM_P_HEALS_F, a
+	jr nz, .none
+	ld a, [wMSimPlayerSleep]
+	and a
+	jr nz, .none
+	; with the right kind of hit: physical when its Attack is at least its
+	; Sp. Atk (as MSim_PlayerBoost)
+	ld a, [wBattleMonSpclAtk]
+	ld d, a
+	ld a, [wBattleMonSpclAtk + 1]
+	ld e, a
+	ld a, [wBattleMonAttack + 1]
+	sub e
+	ld a, [wBattleMonAttack]
+	sbc d
+	ld a, 0
+	rla ; 1: special
+	cp c
+	jr nz, .none
+	ld a, [wMSimPlayerHit]
+	ld b, a
+	ld a, [wMSimPlayerHit + 1]
+	ld c, a
+	or b
+	jr z, .none
+	sla c
+	rl b
+	jr nc, .got
+	ld bc, $ffff
+.got
+	call MSim_SubtractPlayerHP
+	ld a, MSIM_ENEMY_WINS
+	ret c
 	xor a
 	ret
