@@ -12,6 +12,7 @@ INCLUDE "engine/battle/ai/ability_lists.asm"
 INCLUDE "engine/battle/ai/contact_recoil.asm"
 INCLUDE "engine/battle/ai/last_turn.asm"
 INCLUDE "engine/battle/ai/turn_reads.asm"
+INCLUDE "engine/battle/ai/added_effects.asm"
 INCLUDE "data/battle/ai/status_only_effects.asm"
 
 BoostingMoveEffects:

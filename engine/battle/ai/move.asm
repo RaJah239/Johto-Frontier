@@ -126,6 +126,8 @@ AIChooseMove:
 	farcall AI_LastTurn
 	; a player who switches out may do it again: break ties toward its switch-in
 	farcall AI_PredictSwitchIn
+	; then toward an added effect that would work (status, flinch, stat drop)
+	farcall AI_AddedEffectTiebreak
 
 ; Decrement the scores of all moves one by one until one reaches 0.
 .DecrementScores:
