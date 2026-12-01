@@ -2783,10 +2783,17 @@ AI_Smart_Encore:
 	jr z, .weakmove
 
 	push hl
+	ldh a, [hBattleTurn]
+	push af
+	xor a ; the player's move
+	ldh [hBattleTurn], a
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
 	and TYPE_MASK
 	ld hl, wEnemyMonType1
-	predef CheckTypeMatchup
+	; (not predef: that would pass the predef id as the type)
+	newfarcall CheckTypeMatchup
+	pop af
+	ldh [hBattleTurn], a
 
 	pop hl
 	ld a, [wTypeMatchup]
