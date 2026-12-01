@@ -190,7 +190,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const SHELLDER  ; 9e
 	const CLOYSTER     ; 9f
 	const ELECTABUZZ ; a0
-	const MAGNEMITE  ; a1
+	const VIKAVOLT  ; a1
 	const MAGNETON   ; a2
 	const MAGNEZONE  ; a3
 	const SHUCKLE    ; a4

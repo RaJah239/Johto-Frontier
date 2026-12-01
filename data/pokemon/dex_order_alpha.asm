@@ -121,7 +121,7 @@ AlphabeticalPokedexOrder:
 	db LUGIA
 	db LUNATONE
 	db MAGIKARP
-	db MAGNEMITE
+	db VIKAVOLT
 	db MAGNETON
 	db MAGNEZONE
 	db DRAGONITE

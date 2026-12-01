@@ -162,7 +162,7 @@ EvosAttacksPointers::
 	dw ShellderEvosAttacks
 	dw CloysterEvosAttacks
 	dw ElectabuzzEvosAttacks
-	dw MagnemiteEvosAttacks
+	dw VikavoltEvosAttacks
 	dw MagnetonEvosAttacks
 	dw MagnezoneEvosAttacks
 	dw ShuckleEvosAttacks

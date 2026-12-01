@@ -160,7 +160,7 @@ AnimationPointers:
 	dw ShellderAnimation
 	dw CloysterAnimation
 	dw ElectabuzzAnimation
-	dw MagnemiteAnimation
+	dw VikavoltAnimation
 	dw MagnetonAnimation
 	dw MagnezoneAnimation
 	dw ShuckleAnimation

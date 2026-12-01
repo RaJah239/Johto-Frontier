@@ -160,7 +160,7 @@ EvolutionMoves::
    db NO_MOVE      ; SHELLDER
    db NO_MOVE      ; CLOYSTER
    db NO_MOVE      ; ELECTABUZZ
-   db NO_MOVE      ; MAGNEMITE
+   db NO_MOVE      ; VIKAVOLT
    db NO_MOVE      ; MAGNETON
    db NO_MOVE      ; MAGNEZONE
    db NO_MOVE      ; SHUCKLE

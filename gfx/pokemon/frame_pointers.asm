@@ -160,7 +160,7 @@ FramesPointers:
 	dw ShellderFrames
 	dw CloysterFrames
 	dw ElectabuzzFrames
-	dw MagnemiteFrames
+	dw VikavoltFrames
 	dw MagnetonFrames
 	dw MagnezoneFrames
 	dw ShuckleFrames

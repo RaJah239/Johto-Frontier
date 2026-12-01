@@ -160,7 +160,7 @@ BitmasksPointers:
 	dw ShellderBitmasks
 	dw CloysterBitmasks
 	dw ElectabuzzBitmasks
-	dw MagnemiteBitmasks
+	dw VikavoltBitmasks
 	dw MagnetonBitmasks
 	dw MagnezoneBitmasks
 	dw ShuckleBitmasks

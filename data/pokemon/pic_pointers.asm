@@ -323,8 +323,8 @@ PokemonPicPointers::
  	dba CloysterBackpic
  	dba ElectabuzzFrontpic
  	dba ElectabuzzBackpic
- 	dba MagnemiteFrontpic
- 	dba MagnemiteBackpic
+ 	dba VikavoltFrontpic
+ 	dba VikavoltBackpic
  	dba MagnetonFrontpic
  	dba MagnetonBackpic
  	dba MagnezoneFrontpic

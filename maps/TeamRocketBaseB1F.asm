@@ -247,7 +247,7 @@ MagnemiteExplodingTrap:
 	special FadeInPalettes_EnableDynNoApply
 	setlasttalked -1
 	loadvar VAR_BATTLETYPE, BATTLETYPE_TRAP
-	loadwildmon MAGNEMITE, 27
+	loadwildmon MAGNETON, 27
 	startbattle
 	end
 

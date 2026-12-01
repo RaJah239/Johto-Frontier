@@ -160,7 +160,7 @@ AnimationIdlePointers:
 	dw ShellderAnimationIdle
 	dw CloysterAnimationIdle
 	dw ElectabuzzAnimationIdle
-	dw MagnemiteAnimationIdle
+	dw VikavoltAnimationIdle
 	dw MagnetonAnimationIdle
 	dw MagnezoneAnimationIdle
 	dw ShuckleAnimationIdle

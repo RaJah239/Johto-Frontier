@@ -160,7 +160,7 @@ PokemonNames::
 	db "Shellder@@"
 	db "Cloyster@@"
 	db "Electabuzz"
-	db "Magnemite@"
+	db "Vikavolt@@"
 	db "Magneton@@"
 	db "Magnezone@"
 	db "Shuckle@@@"

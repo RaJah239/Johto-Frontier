@@ -166,7 +166,7 @@ Footprints:
  INCBIN "gfx/footprints/shellder.1bpp" ; SHELLDER
  INCBIN "gfx/footprints/cloyster.1bpp" ; CLOYSTER
  INCBIN "gfx/footprints/electabuzz.1bpp"
- INCBIN "gfx/footprints/magnemite.1bpp"
+ INCBIN "gfx/footprints/vikavolt.1bpp" ; VIKAVOLT
  INCBIN "gfx/footprints/magneton.1bpp" 
  INCBIN "gfx/footprints/magneton.1bpp" ; MAGNEZONE
  INCBIN "gfx/footprints/shuckle.1bpp"

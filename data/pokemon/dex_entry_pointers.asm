@@ -161,7 +161,7 @@ PokedexDataPointerTable:
  	dba ShellderPokedexEntry
  	dba CloysterPokedexEntry
  	dba ElectabuzzPokedexEntry
- 	dba MagnemitePokedexEntry
+ 	dba VikavoltPokedexEntry
  	dba MagnetonPokedexEntry
  	dba MagnezonePokedexEntry
  	dba ShucklePokedexEntry

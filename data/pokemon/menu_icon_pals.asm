@@ -167,7 +167,7 @@ MonMenuIconPals:
 	icon_pals BLUE, TEAL ; SHELLDER
 	icon_pals BLUE, TEAL ; CLOYSTER
 	icon_pals BROWN,  GRAY   ; ELECTABUZZ
-	icon_pals GRAY,   GRAY   ; MAGNEMITE
+	icon_pals GREEN, RED ; VIKAVOLT
 	icon_pals GRAY,   GRAY   ; MAGNETON
 	icon_pals BLUE,   GRAY   ; MAGNEZONE
 	icon_pals RED,    BLUE   ; SHUCKLE

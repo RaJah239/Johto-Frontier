@@ -162,7 +162,7 @@ IconPointers:
 	dw ShellderIcon
 	dw CloysterIcon
 	dw ElectabuzzIcon
-	dw MagnemiteIcon
+	dw VikavoltIcon
 	dw MagnetonIcon
 	dw MagnezoneIcon
 	dw ShuckleIcon
