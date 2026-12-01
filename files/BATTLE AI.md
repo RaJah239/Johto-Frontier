@@ -190,6 +190,13 @@ Last of all, the AI plays out every move it was seriously considering: any move 
 
 Attacks and healing moves are played out first. **Boosting, status and anti-boost moves are only played out if no attack wins**: when attacking already wins, setting up only gives you time to heal, switch or set up yourself.
 
+**You setting up:** an attack, heal or status move only counts as a win if your Pokémon couldn't turn the fight around by using its boosting move (Swords Dance, Nasty Plot, Dragon Dance, Calm Mind, Bulk Up, Quiver Dance, Agility, Amnesia, Growth, Mystic Dance or Fury Drive) once or twice first and then attacking. On those turns you boost instead of attacking (unless your hit would already knock it out, or you heal, sleep or recharge), and it hits you every turn, before the boost if it moves first. Each boost changes your hits, its hits on you and the turn order by the usual stat stage multipliers (worked out from your current stages, up to +6). It isn't checked when your Pokémon:
+- is Taunted, Encored, locked into a move by a Choice item, in the middle of Outrage, Thrash, Rollout or a charging move, asleep for more than this turn, or recharging
+- has Contrary
+- faces its Pokémon with Unaware, which ignores your boosts
+
+Its own boosting moves are still played out against you just attacking; the setup race check below covers them.
+
 Then:
 - **If any of those moves wins**, it uses the winning move that leaves it with the most HP, preferring moves that can't miss. This overrides everything above, and it stays in to use it (it won't switch away from a winning plan at the start of the turn).
 - **If none of them wins**, the earlier scores decide, with a small push toward the move that would take the most HP off you.
@@ -243,7 +250,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
   - you get a hit every set-up turn; if you're faster (or use priority) your hit lands before the boost, otherwise after it
   - it stops adding boosts when they'd raise nothing more, or when one more boost leaves you with no less HP at the end than the plan before (more set-up has stopped paying off)
 
-  If attacking straight away or any of these plans wins, that counts as a win. It assumes *you* just attack (or heal).
+  If attacking straight away or any of these plans wins, that counts as a win. It assumes *you* just attack (or heal). For **boss** trainers, attacking straight away only counts as a win if it also holds when you set up first (see "You setting up" in [8. Playing out each move](#8-playing-out-each-move)), so it sends in a Pokémon that can handle your sweeper before you start boosting.
 - A fight that lasts more than 32 turns (for example both sides out-healing each other) doesn't count as a win.
 
 **Its other Pokémon** are played out as if they switched in right now:
@@ -270,7 +277,7 @@ Two more rules stop it being exploited:
 
 **Not played out:**
 - accuracy, critical hits and added effects (paralysis chances, flinching, confusion)
-- you switching or setting up
+- you switching, or setting up (except as described above)
 - Pursuit
 - recoil and held items other than Leftovers, Berries and Focus Sash, beyond their effect on damage
 
@@ -404,4 +411,4 @@ This is why a Knock Off user can win a fight against a Rocky Helmet or Focus Sas
 
 ## Thinking time
 All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans) and decides on a switch after you pick (usually about 1/4 of a second or less when its Pokémon is losing and it plays out every other Pokémon, and none at all when it already found a winning move).
-The checks in [9. After playing out](#9-after-playing-out) add under 1/60 of a second.
+The checks in [9. After playing out](#9-after-playing-out) add under 1/60 of a second. Checking for you setting up adds up to about 1/20 of a second to the move choice when your Pokémon has a boosting move, and a little more to bosses' switch check.
