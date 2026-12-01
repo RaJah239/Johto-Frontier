@@ -232,7 +232,7 @@ BitmasksPointers:
 	dw DuraludonBitmasks
 	dw GholdengoBitmasks
 	dw DarkraiBitmasks
-	dw RegirockBitmasks
+	dw DondozoBitmasks
 	dw RegiceBitmasks
 	dw RegisteelBitmasks
 	dw RegigigasBitmasks

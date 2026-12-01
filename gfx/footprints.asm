@@ -238,7 +238,7 @@ Footprints:
  INCBIN "gfx/footprints/duraludon.1bpp"
  INCBIN "gfx/footprints/gholdengo.1bpp"
  INCBIN "gfx/footprints/darkrai.1bpp"
- INCBIN "gfx/footprints/regirock.1bpp"
+ INCBIN "gfx/footprints/dondozo.1bpp" ; DONDOZO
  INCBIN "gfx/footprints/dot.1bpp" ; REGICE
  INCBIN "gfx/footprints/registeel.1bpp"
  INCBIN "gfx/footprints/regigigas.1bpp"  

@@ -300,14 +300,6 @@ ENDC
 	jr z, .master_ball_fails
 	cp DARKRAI
 	jr z, .master_ball_fails
-	cp REGIROCK
-	jr z, .master_ball_fails
-	cp REGICE
-	jr z, .master_ball_fails
-	cp REGISTEEL
-	jr z, .master_ball_fails
-	cp REGIGIGAS
-	jr z, .master_ball_fails
 	cp ARTICUNO
 	jr z, .master_ball_fails
 	cp ZAPDOS

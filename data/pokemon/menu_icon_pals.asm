@@ -239,7 +239,7 @@ MonMenuIconPals:
 	icon_pals GRAY,   RED    ; DURALUDON
 	icon_pals BROWN,  BLUE   ; GHOLDENGO
 	icon_pals RED,    BLUE   ; DARKRAI
-	icon_pals RED,    BROWN  ; REGIROCK
+	icon_pals BLUE, TEAL ; DONDOZO
 	icon_pals BLUE,   TEAL   ; REGICE
 	icon_pals GRAY,   TEAL   ; REGISTEEL
 	icon_pals GREEN,  RED    ; REGIGIGAS

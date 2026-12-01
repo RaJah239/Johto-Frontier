@@ -234,7 +234,7 @@ EvosAttacksPointers::
 	dw DuraludonEvosAttacks
 	dw GholdengoEvosAttacks
 	dw DarkraiEvosAttacks
-	dw RegirockEvosAttacks
+	dw DondozoEvosAttacks
 	dw RegiceEvosAttacks
 	dw RegisteelEvosAttacks
 	dw RegigigasEvosAttacks

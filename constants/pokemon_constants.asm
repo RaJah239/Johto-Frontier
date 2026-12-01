@@ -262,7 +262,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const DURALUDON  ; e6
 	const GHOLDENGO  ; e7
 	const DARKRAI    ; e8
-	const REGIROCK   ; e9
+	const DONDOZO   ; e9
 	const REGICE     ; ea
 	const REGISTEEL  ; eb
 	const REGIGIGAS  ; ec

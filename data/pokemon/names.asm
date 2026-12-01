@@ -232,7 +232,7 @@ PokemonNames::
 	db "Duraludon@"
 	db "Gholdengo@"
 	db "Darkrai@@@"
-	db "Regirock@@"
+	db "Dondozo@@@"
 	db "Regice@@@@"
 	db "Registeel@"
 	db "Regigigas@"

@@ -467,8 +467,8 @@ PokemonPicPointers::
  	dba GholdengoBackpic
  	dba DarkraiFrontpic
  	dba DarkraiBackpic
- 	dba RegirockFrontpic
- 	dba RegirockBackpic
+ 	dba DondozoFrontpic
+ 	dba DondozoBackpic
  	dba RegiceFrontpic
  	dba RegiceBackpic
  	dba RegisteelFrontpic

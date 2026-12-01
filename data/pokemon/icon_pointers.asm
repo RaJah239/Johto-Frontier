@@ -234,7 +234,7 @@ IconPointers:
 	dw DuraludonIcon
 	dw GholdengoIcon
 	dw DarkraiIcon
-	dw RegirockIcon
+	dw DondozoIcon
 	dw RegiceIcon
 	dw RegisteelIcon
 	dw RegigigasIcon

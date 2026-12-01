@@ -232,7 +232,7 @@ AnimationPointers:
 	dw DuraludonAnimation
 	dw GholdengoAnimation
 	dw DarkraiAnimation
-	dw RegirockAnimation
+	dw DondozoAnimation
 	dw RegiceAnimation
 	dw RegisteelAnimation
 	dw RegigigasAnimation

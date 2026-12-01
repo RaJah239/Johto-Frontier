@@ -170,7 +170,7 @@ AlphabeticalPokedexOrder:
 	db RAPIDASH
 	db REGICE
 	db REGIGIGAS
-	db REGIROCK
+	db DONDOZO
 	db REGISTEEL
 	db DUSCLOPS
 	db RHYDON

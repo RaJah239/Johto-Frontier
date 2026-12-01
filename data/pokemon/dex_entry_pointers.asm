@@ -233,7 +233,7 @@ PokedexDataPointerTable:
  	dba DuraludonPokedexEntry
  	dba GholdengoiPokedexEntry
  	dba DarkraiPokedexEntry
- 	dba RegirockPokedexEntry
+ 	dba DondozoPokedexEntry
  	dba RegicePokedexEntry
  	dba RegisteelPokedexEntry
  	dba RegigigasPokedexEntry
