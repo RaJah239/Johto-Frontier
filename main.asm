@@ -196,6 +196,7 @@ INCLUDE "engine/battle/ai/ability_immunity.asm"
 
 SECTION "AI Matchup", ROMX
 INCLUDE "engine/battle/ai/matchup.asm"
+INCLUDE "engine/battle/ai/player_setup_sim.asm"
 
 SECTION "AI Immune Moves", ROMX
 INCLUDE "engine/battle/ai/immune_moves.asm"

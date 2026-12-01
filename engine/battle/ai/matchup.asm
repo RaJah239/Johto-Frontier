@@ -4203,11 +4203,12 @@ MSim_MultiplyBC:
 
 
 MSim_RunBest:
-; MSim_Run from the current HP. If that loses and the enemy's mon has a
-; usable boosting move, try setting up first (MSim_RunBoost). Carry if
-; either way wins.
+; MSim_Run from the current HP (for bosses, a win must also hold against
+; the player setting up: MSim_RunVsSetupBoss). If that loses and the enemy's
+; mon has a usable boosting move, try setting up first (MSim_RunBoost).
+; Carry if either way wins.
 	call MSim_SaveStart
-	call MSim_Run
+	call MSim_RunVsSetupBoss
 	ret c
 
 	; asleep for more than this turn: it can't boost first
@@ -5161,7 +5162,7 @@ MSim_EvalSlot:
 .recompute
 	call MSim_ComputeDamages
 .status_run
-	call MSim_Run
+	call MSim_RunVsSetup
 	pop de
 	push af
 	ld a, d
@@ -5246,7 +5247,7 @@ MSim_EvalSlot:
 	ld a, MSIM_T1_HEAL
 	ld [wMSimT1Kind], a
 	call MSim_SaveStart
-	call MSim_Run
+	call MSim_RunVsSetup
 	jr c, .result
 	; heal now, then set up (healing again when needed)
 	call MSim_FindBoost
@@ -5257,7 +5258,7 @@ MSim_EvalSlot:
 	pop af
 	jr .result
 .run
-	call MSim_Run
+	call MSim_RunVsSetup
 .result
 	call MSim_EvalKey
 	ld b, a
