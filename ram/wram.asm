@@ -3506,6 +3506,10 @@ SECTION "AI Player Switches", WRAM0
 
 wAIPlayerSwitchCount:: db ; voluntary switches the player made this battle (from the battle menu), at most 255
 
+SECTION "AI Matchup Recoil", WRAM0
+
+wMSimRecoil:: db ; MSIM_*_RECOIL_F
+
 SECTION "AI Switch Prediction RAM", WRAM0
 
 wAIPredictTypes:: ds 2 ; AI_PredictSwitchIn: a player mon's types

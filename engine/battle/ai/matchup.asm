@@ -106,6 +106,11 @@ DEF MSIM_P_UNBURDEN_F     EQU 5
 DEF MSIM_E_SASH_F         EQU 6 ; it holds a Focus Sash (never used up)
 DEF MSIM_P_SASH_F         EQU 7
 
+; wMSimRecoil: recoil moves (1/3 of the damage they deal, not with Rock Head)
+DEF MSIM_E_RECOIL_F  EQU 0 ; the enemy's strongest move recoils
+DEF MSIM_P_RECOIL_F  EQU 1 ; the player's strongest move recoils
+DEF MSIM_T1_RECOIL_F EQU 2 ; AI_SimMoveChoice's forced first-turn attack recoils
+
 ; wMSimDrainRates: each side's best move heals 3/4 rather than 1/2.
 DEF MSIM_E_DRAIN_KISS_F   EQU MSIM_E_BEST_DRAIN_F
 DEF MSIM_P_DRAIN_KISS_F   EQU MSIM_P_BEST_DRAIN_F
@@ -1094,6 +1099,8 @@ MSim_ComputeEnemyHits:
 	res MSIM_E_BEST_DRAIN_F, [hl]
 	ld hl, wMSimDrainRates
 	res MSIM_E_DRAIN_KISS_F, [hl]
+	ld hl, wMSimRecoil
+	res MSIM_E_RECOIL_F, [hl]
 	ld e, 0
 	call MSim_ResetPunish
 
@@ -1163,6 +1170,8 @@ MSim_ComputePlayerHits:
 	res MSIM_P_BEST_DRAIN_F, [hl]
 	ld hl, wMSimDrainRates
 	res MSIM_P_DRAIN_KISS_F, [hl]
+	ld hl, wMSimRecoil
+	res MSIM_P_RECOIL_F, [hl]
 	ld e, 1
 	call MSim_ResetPunish
 
@@ -1324,6 +1333,14 @@ MSim_EnemyMoveDamage:
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
 .save_drain_move
 	ld [wMSimT1Effect], a
+	; a recoil move
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	call MSim_IsRecoilEffect
+	ld hl, wMSimRecoil
+	res MSIM_T1_RECOIL_F, [hl]
+	jr nc, .t1_no_recoil
+	set MSIM_T1_RECOIL_F, [hl]
+.t1_no_recoil
 	; a recharge move: the enemy loses its second turn
 	ld a, [wEnemyMonSpecies]
 	ld e, a
@@ -1590,6 +1607,7 @@ MSim_KeepBest:
 	ld a, MSIM_C_P_BEST
 .best_kind
 	call MSim_StoreKindContact
+	call MSim_StoreBestRecoil
 	pop hl
 .check_prio
 	pop af
@@ -2977,11 +2995,7 @@ MSim_\1Acts:
 	and a
 	jr z, .awake
 	dec [hl]
-	IF !STRCMP("\1", "Enemy")
-	jmp nz, .residual ; (the Enemy side is longer)
-	ELSE
-	jr nz, .residual
-	ENDC
+	jp nz, .residual ; has to be `jp`
 .awake
 	; recharging after Hyper Beam: this action is lost
 	ld hl, wMSimRecharge
@@ -3038,6 +3052,14 @@ MSim_\1Acts:
 	ENDC
 	ret c
 .no_recoil
+	; a recoil move hurts this side
+	call MSim_\1MoveRecoil
+	IF !STRCMP("\1", "Enemy")
+	ld a, MSIM_PLAYER_WINS
+	ELSE
+	ld a, MSIM_ENEMY_WINS
+	ENDC
+	ret c
 	IF !STRCMP("\1", "Enemy")
 	push bc
 	call MSim_ApplyInflict
@@ -5021,6 +5043,8 @@ MSim_EvalSlot:
 	ld [wMSimInflict], a
 	ld [wMSimT1Dmg], a
 	ld [wMSimT1Dmg + 1], a
+	ld hl, wMSimRecoil
+	res MSIM_T1_RECOIL_F, [hl]
 	ld hl, wEnemyMonMoves
 	ld b, 0
 	add hl, bc
@@ -5689,4 +5713,128 @@ MSim_FromSaveBank:
 	inc de
 	dec c
 	jr nz, .loop
+	ret
+
+MSim_IsRecoilEffect:
+; Carry if move effect a costs its user 1/3 of the damage (BattleCommand_Recoil).
+	cp EFFECT_RECOIL_HIT
+	jr z, .yes
+	cp EFFECT_FLARE_BLITZ
+	jr z, .yes
+	cp EFFECT_RECOIL_PARA_HIT
+	jr z, .yes
+	cp EFFECT_RECOIL_DEF_DN_HIT
+	jr z, .yes
+	and a
+	ret
+.yes
+	scf
+	ret
+
+MSim_StoreBestRecoil:
+; (MSim_KeepBest, a new strongest move for side wMSimSide) Note whether it
+; recoils. Preserves de, hl.
+	push hl
+	ld a, [wMSimSide]
+	cp MSIM_E_BEST_DRAIN_F
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	ld b, 1 << MSIM_E_RECOIL_F
+	jr z, .got_side
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	ld b, 1 << MSIM_P_RECOIL_F
+.got_side
+	call MSim_IsRecoilEffect
+	ld hl, wMSimRecoil
+	ld a, b
+	jr c, .set
+	cpl
+	and [hl]
+	jr .store
+.set
+	or [hl]
+.store
+	ld [hl], a
+	pop hl
+	ret
+
+MSim_EnemyMoveRecoil:
+; bc = the hit the enemy's mon just dealt (it didn't KO). A recoil move costs
+; it 1/3 of that (at least 1; not with Rock Head). Carry if that knocks it
+; out. Preserves bc.
+	ld a, [wMSimT1Kind]
+	and $7f
+	jr z, .best
+	cp MSIM_T1_DAMAGE
+	jr nz, MSim_NoRecoil
+	ld a, [wMSimRecoil]
+	bit MSIM_T1_RECOIL_F, a
+	jr z, MSim_NoRecoil
+	jr .recoil
+.best
+	ld a, [wMSimRecoil]
+	bit MSIM_E_RECOIL_F, a
+	jr z, MSim_NoRecoil
+	; (its strongest move only: not a priority move that isn't, or Hyper Beam)
+	ld a, [wMSimRecharge]
+	bit MSIM_E_RECHARGE_THIS_F, a
+	jr nz, MSim_NoRecoil
+	ld a, [wMSimFlags]
+	and 1 << MSIM_E_PRIO_THIS_F | 1 << MSIM_E_BEST_PRIO_F
+	jr z, .recoil
+	cp 1 << MSIM_E_PRIO_THIS_F | 1 << MSIM_E_BEST_PRIO_F
+	jr nz, MSim_NoRecoil
+.recoil
+	ld a, [wEnemyMonSpecies]
+	ld hl, wMSimEnemyHP
+	jr MSim_MoveRecoil
+
+MSim_PlayerMoveRecoil:
+; The same for the player's mon.
+	ld a, [wMSimRecoil]
+	bit MSIM_P_RECOIL_F, a
+	jr z, MSim_NoRecoil
+	ld a, [wMSimRecharge]
+	bit MSIM_P_RECHARGE_THIS_F, a
+	jr nz, MSim_NoRecoil
+	ld a, [wMSimFlags]
+	and 1 << MSIM_P_PRIO_THIS_F | 1 << MSIM_P_BEST_PRIO_F
+	jr z, .recoil
+	cp 1 << MSIM_P_PRIO_THIS_F | 1 << MSIM_P_BEST_PRIO_F
+	jr nz, MSim_NoRecoil
+.recoil
+	ld a, [wBattleMonSpecies]
+	ld hl, wMSimPlayerHP
+	; fallthrough
+
+MSim_MoveRecoil:
+; a = species, hl = its HP, bc = the hit: 1/3 of it off the HP (at least 1),
+; unless it has Rock Head. Carry if that leaves nothing. Preserves bc.
+	push bc
+	push hl
+	ld hl, RockHeadPokemon_AI
+	ld d, BANK(RockHeadPokemon_AI)
+	call MSim_IsInFarAbilityList
+	pop hl
+	jr c, .none
+	pop de
+	push de
+	push hl
+	call MSim_DivDEBy3
+	pop hl
+	ld b, d
+	ld c, e
+	ld a, b
+	or c
+	jr nz, .got
+	inc c
+.got
+	call MSim_SubtractHP
+	pop bc
+	ret
+.none
+	pop bc
+	; fallthrough
+
+MSim_NoRecoil:
+	and a
 	ret
