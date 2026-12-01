@@ -5289,7 +5289,15 @@ MSim_EvalSlot:
 	pop af
 	jr .result
 .run
+	ld a, [wMSimT1Kind]
+	push af
 	call MSim_RunVsSetup
+	pop bc ; b = the first-turn kind (MSim_Run clears it)
+	jr nc, .result
+	; a move that can miss must also win when it misses on the first turn
+	pop af ; accuracy
+	push af
+	call MSim_MissStillWins
 .result
 	call MSim_EvalKey
 	ld b, a
@@ -5931,5 +5939,37 @@ MSim_StanceRatio:
 	sub 2
 	; d / e = multiplier(now) / multiplier(dropped)
 	call MSim_PlayerBoost.Multipliers
+	scf
+	ret
+
+MSim_MissStillWins:
+; (MSim_EvalSlot, a damaging move that won) a = its accuracy, b = its
+; first-turn kind. Carry if it can't miss (100%, a sleeping target, No
+; Guard), or it still wins after missing on the first turn: no damage,
+; contact, drain, recoil or recharge that turn.
+	cp 100 percent
+	jr nc, .sure
+	ld c, a
+	ld a, [wBattleMonStatus]
+	and SLP_MASK
+	jr nz, .sure
+	push bc
+	farcall NoGuardCheck
+	pop bc
+	jr c, .sure
+	push bc
+	call MSim_ResetActive
+	pop bc
+	ld a, b
+	ld [wMSimT1Kind], a
+	xor a
+	ld [wMSimT1Dmg], a
+	ld [wMSimT1Dmg + 1], a
+	ld [wMSimHitContact + MSIM_HC_T1], a
+	ld [wMSimT1Effect], a ; NO_MOVE: no drain
+	ld hl, wMSimRecoil
+	res MSIM_T1_RECOIL_F, [hl]
+	jmp MSim_Run
+.sure
 	scf
 	ret
