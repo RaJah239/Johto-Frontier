@@ -1,4 +1,4 @@
-	db "ELECTRIC FISH@" ; species name
+	db "Electric@" ; species name
 	dw 610, 1805 ; height, weight
 	db   "It crawls on land"
 	feed "to catch prey. It"
