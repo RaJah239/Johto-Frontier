@@ -119,6 +119,8 @@ DEF MSIM_SCREEN_SPECIAL_F EQU 7 ; (per run) the enemy's screen is Light Screen
 ; wMSimFieldTurns: bits 3-5 = turns left of the enemy's new screen (Reflect /
 ; Light Screen, MSim_ApplyT1Field)
 DEF MSIM_FIELD_SCREEN_MASK EQU %00111000
+; bits 6-7 = the player's hits the enemy's Substitute still takes
+DEF MSIM_SUB_MASK EQU %11000000 ; (also wMSimTrapTurns bits 6-7: the player's Substitute)
 
 ; wMSimTrapTurns: bits 0-2 = the enemy's mon's trap damage turns left (1/8
 ; each end of turn), bits 3-5 = the player's mon's
@@ -182,6 +184,7 @@ DEF MSIM_FIELD_COUNTER     EQU $81
 DEF MSIM_FIELD_MIRROR_COAT EQU $82
 DEF MSIM_FIELD_REFLECT      EQU $83
 DEF MSIM_FIELD_LIGHT_SCREEN EQU $84
+DEF MSIM_FIELD_SUBSTITUTE   EQU $86
 DEF MSIM_FIELD_STAT_DROP_F  EQU 6 ; with bit 7: bits 3-5 = the stat (Attack .. Sp. Def), bits 0-2 = stages
 
 ; wMSimInflict / wMSimT1Effect
@@ -2330,8 +2333,7 @@ MSim_SetupSides:
 	res MSIM_E_STANCE_F, [hl]
 	res MSIM_P_STANCE_F, [hl]
 	call MSim_SetupTraps
-	xor a
-	ld [wMSimFieldTurns], a
+	call MSim_SetupSubstitutes
 	; the player's planned boosts (MSim_PlayerSetupTurn), all still to use
 	ld a, [wMSimPlayerBoostTurns]
 	and $f0
@@ -3104,6 +3106,9 @@ MSim_\1Acts:
 	jr z, .hit
 	set MSIM_\3_RECHARGING_F, [hl]
 .hit
+	; a Substitute takes the hit
+	call MSim_\1HitsSubstitute
+	jp c, .residual ; has to be `jp`
 	ld a, [wMSim\1Hit]
 	ld b, a
 	ld a, [wMSim\1Hit + 1]
@@ -6417,6 +6422,8 @@ MSim_ApplyT1Field:
 	jr z, .reflect
 	cp MSIM_FIELD_LIGHT_SCREEN
 	jr z, .light_screen
+	cp MSIM_FIELD_SUBSTITUTE
+	jmp z, MSim_ApplySubstitute
 	bit MSIM_FIELD_STAT_DROP_F, a
 	jmp nz, MSim_ApplyStatDrop
 .none
@@ -6545,6 +6552,8 @@ MSim_T1FieldCode:
 	jr z, .reflect
 	cp EFFECT_LIGHT_SCREEN
 	jr z, .light_screen
+	cp EFFECT_SUBSTITUTE
+	jr z, .substitute
 	ld hl, MSim_StatDropEffects
 .drop_loop
 	ld a, [hli]
@@ -6592,6 +6601,21 @@ MSim_T1FieldCode:
 	ld a, b
 	or 1 << MSIM_FIELD_F | 1 << MSIM_FIELD_STAT_DROP_F
 	ret ; (nz)
+.substitute
+	; not behind one already, and more than 1/4 of its HP to pay for it
+	ld a, [wEnemySubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
+	jr nz, .none
+	ld a, 2
+	call MSim_EnemyMaxShare
+	ld a, [wEnemyMonHP + 1]
+	sub c
+	ld a, [wEnemyMonHP]
+	sbc b
+	jr c, .none
+	ld a, MSIM_FIELD_SUBSTITUTE
+	and a
+	ret
 .reflect
 	ld a, [wEnemyScreens]
 	bit SCREENS_REFLECT, a
@@ -6786,4 +6810,159 @@ MSim_WeatherOfEffect:
 	ret
 .found
 	and a
+	ret
+
+MSim_ApplySubstitute:
+; The enemy's mon puts up a Substitute (1/4 of its max HP, fails if that
+; would leave nothing). It takes the player's next hits until they add up to
+; its HP (at most 3; Infiltrator goes through it). a = 0.
+	ld a, 2
+	call MSim_EnemyMaxShare
+	push bc
+	ld hl, wMSimEnemyHP
+	inc hl
+	ld a, [hld]
+	sub c
+	ld a, [hl]
+	sbc b
+	pop bc
+	jr c, .done
+	jr nz, .pay
+	inc hl
+	ld a, [hld]
+	sub c
+	jr z, .done ; (exactly its HP: it fails)
+.pay
+	push bc
+	call MSim_SubtractEnemyHP
+	pop bc
+	ld a, [wBattleMonSpecies]
+	push bc
+	ld hl, InfiltratorPokemon
+	ld d, BANK(InfiltratorPokemon)
+	call MSim_IsInFarAbilityList
+	pop bc
+	jr c, .done
+	ld hl, wMSimPlayerDmg
+	call MSim_SubHits
+	rrca
+	rrca
+	ld b, a
+	ld a, [wMSimFieldTurns]
+	and ~MSIM_SUB_MASK
+	or b
+	ld [wMSimFieldTurns], a
+.done
+	xor a
+	ret
+
+MSim_SubHits:
+; bc = a Substitute's HP, hl = the attacker's hit: a = how many hits it
+; takes (1-3; 3 if the hit does nothing).
+	ld a, [hli]
+	ld d, a
+	ld e, [hl]
+	or e
+	ld a, 3
+	ret z
+	ld a, 0
+.loop
+	inc a
+	cp 3
+	ret nc
+	; HP -= hit; done when nothing is left
+	push af
+	ld a, c
+	sub e
+	ld c, a
+	ld a, b
+	sbc d
+	ld b, a
+	jr c, .broken
+	or c
+	jr z, .broken
+	pop af
+	jr .loop
+.broken
+	pop af
+	ret
+
+MSim_SetupSubstitutes:
+; (MSim_SetupSides) Substitutes already up in the battle: how many hits each
+; takes. (Clears the rest of wMSimFieldTurns.)
+	xor a
+	ld [wMSimFieldTurns], a
+	ld a, [wEnemySubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
+	jr z, .player
+	ld a, [wBattleMonSpecies]
+	ld hl, InfiltratorPokemon
+	ld d, BANK(InfiltratorPokemon)
+	call MSim_IsInFarAbilityList
+	jr c, .player
+	ld a, [wEnemySubstituteHP]
+	ld c, a
+	ld b, 0
+	ld hl, wMSimPlayerDmg
+	call MSim_SubHits
+	rrca
+	rrca
+	ld [wMSimFieldTurns], a
+.player
+	ld hl, wMSimTrapTurns
+	ld a, [hl]
+	and ~MSIM_SUB_MASK
+	ld [hl], a
+	ld a, [wPlayerSubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
+	ret z
+	ld a, [wEnemyMonSpecies]
+	ld hl, InfiltratorPokemon
+	ld d, BANK(InfiltratorPokemon)
+	call MSim_IsInFarAbilityList
+	ret c
+	ld a, [wPlayerSubstituteHP]
+	ld c, a
+	ld b, 0
+	ld hl, wMSimEnemyDmg
+	call MSim_SubHits
+	rrca
+	rrca
+	ld hl, wMSimTrapTurns
+	or [hl]
+	ld [hl], a
+	ret
+
+MSim_EnemyHitsSubstitute:
+; (the enemy's mon is about to hit) Carry if the player's Substitute takes
+; this hit instead.
+	ld hl, wMSimTrapTurns
+	jr MSim_HitsSubstitute
+
+MSim_PlayerHitsSubstitute:
+; The same for the player's hit and the enemy's Substitute.
+	ld hl, wMSimFieldTurns
+	; fallthrough
+
+MSim_HitsSubstitute:
+	ld a, [hl]
+	and MSIM_SUB_MASK
+	ret z ; (no carry)
+	; (a status move's turn doesn't hit it)
+	ld a, l
+	cp LOW(wMSimTrapTurns)
+	ld de, wMSimEnemyHit
+	jr z, .got_hit
+	ld de, wMSimPlayerHit
+.got_hit
+	ld a, [de]
+	ld b, a
+	inc de
+	ld a, [de]
+	or b
+	ret z ; (no carry)
+	ld a, [hl]
+	sub 1 << 6
+	ld [hl], a
+	scf
 	ret
