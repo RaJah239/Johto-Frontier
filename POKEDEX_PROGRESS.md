@@ -75,13 +75,6 @@ Done: 58 in-place swaps, then one commit adding Melmetal (ID 253) and reordering
 
 
 ## Issues / flags
-
-- Kiyo (Mount Mortar) gift Riolu is now a Mankey; Pokebros swarm NPC and Pokemon Academy lists now name the replacement swarm species
-- Fish tables: Remoraid -> Feebas, Horsea -> Staryu. Wild/swarm/tree/Rocket trap species replaced by retained species of the same area
-- Overworld NPC sprite art is unchanged for removed species; their species fields now point to retained species
-- IDs of all species changed: old saves are not compatible with this ROM (save-compat not preserved)
-- Missing footprint/icon source PNGs were regenerated from the existing .1bpp/.2bpp so a fresh checkout builds; placeholder footprints for new species are original shapes
-- Left on purpose: Voltorb Flip minigame name/graphics, Natu mail graphic and "NATU-print MAIL" description, credits Smoochum GFX file name, dialogue lines that only mention a removed species by name in unrelated flavor text
 - Ursaluna B uses in-game name "Ursaluna B"; Crabominable is "Crabominal"; Ninetales (Alolan) is "NinetalesA" (10 character limit)
 
 ## Testing
