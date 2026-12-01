@@ -235,7 +235,7 @@ IconPointers:
 	dw GholdengoIcon
 	dw DarkraiIcon
 	dw DondozoIcon
-	dw RegiceIcon
+	dw CyclizarIcon
 	dw RegisteelIcon
 	dw RegigigasIcon
 	dw ArticunoIcon

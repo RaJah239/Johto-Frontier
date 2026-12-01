@@ -240,7 +240,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  BLUE   ; GHOLDENGO
 	icon_pals RED,    BLUE   ; DARKRAI
 	icon_pals BLUE, TEAL ; DONDOZO
-	icon_pals BLUE,   TEAL   ; REGICE
+	icon_pals BROWN, GRAY ; CYCLIZAR
 	icon_pals GRAY,   TEAL   ; REGISTEEL
 	icon_pals GREEN,  RED    ; REGIGIGAS
 	icon_pals BLUE,   BLUE   ; ARTICUNO

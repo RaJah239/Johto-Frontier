@@ -233,7 +233,7 @@ EvolutionMoves::
    db NO_MOVE      ; GHOLDENGO
    db NO_MOVE      ; DARKRAI
    db NO_MOVE      ; DONDOZO
-   db NO_MOVE      ; REGICE
+   db NO_MOVE      ; CYCLIZAR
    db NO_MOVE      ; REGISTEEL
    db NO_MOVE      ; REGIGIGAS
    db NO_MOVE      ; ARTICUNO

@@ -481,8 +481,8 @@ INCBIN "gfx/pokemon/darkrai/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/darkrai/shiny.pal"
 INCBIN "gfx/pokemon/dondozo/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/dondozo/shiny.pal"
-INCBIN "gfx/pokemon/regice/front.gbcpal", middle_colors
-INCLUDE "gfx/pokemon/regice/shiny.pal"
+INCBIN "gfx/pokemon/cyclizar/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/cyclizar/shiny.pal"
 INCBIN "gfx/pokemon/registeel/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/registeel/shiny.pal"
 INCBIN "gfx/pokemon/regigigas/front.gbcpal", middle_colors

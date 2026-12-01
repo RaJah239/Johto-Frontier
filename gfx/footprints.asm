@@ -239,7 +239,7 @@ Footprints:
  INCBIN "gfx/footprints/gholdengo.1bpp"
  INCBIN "gfx/footprints/darkrai.1bpp"
  INCBIN "gfx/footprints/dondozo.1bpp" ; DONDOZO
- INCBIN "gfx/footprints/dot.1bpp" ; REGICE
+ INCBIN "gfx/footprints/cyclizar.1bpp" ; CYCLIZAR
  INCBIN "gfx/footprints/registeel.1bpp"
  INCBIN "gfx/footprints/regigigas.1bpp"  
  INCBIN "gfx/footprints/articuno.1bpp"

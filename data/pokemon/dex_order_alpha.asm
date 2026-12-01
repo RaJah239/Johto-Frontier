@@ -168,7 +168,7 @@ AlphabeticalPokedexOrder:
 	db RAIKOU
 	db FOONGUS
 	db RAPIDASH
-	db REGICE
+	db CYCLIZAR
 	db REGIGIGAS
 	db DONDOZO
 	db REGISTEEL

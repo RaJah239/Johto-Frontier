@@ -235,7 +235,7 @@ NewPokedexOrder:
 	db GHOLDENGO
 	db DARKRAI
 	db DONDOZO
-	db REGICE
+	db CYCLIZAR
 	db REGISTEEL
 	db REGIGIGAS
 	db ARTICUNO

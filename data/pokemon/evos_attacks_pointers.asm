@@ -235,7 +235,7 @@ EvosAttacksPointers::
 	dw GholdengoEvosAttacks
 	dw DarkraiEvosAttacks
 	dw DondozoEvosAttacks
-	dw RegiceEvosAttacks
+	dw CyclizarEvosAttacks
 	dw RegisteelEvosAttacks
 	dw RegigigasEvosAttacks
 	dw ArticunoEvosAttacks

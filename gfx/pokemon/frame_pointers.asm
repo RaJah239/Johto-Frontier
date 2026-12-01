@@ -233,7 +233,7 @@ FramesPointers:
 	dw GholdengoFrames
 	dw DarkraiFrames
 	dw DondozoFrames
-	dw RegiceFrames
+	dw CyclizarFrames
 	dw RegisteelFrames
 	dw RegigigasFrames
 	dw ArticunoFrames

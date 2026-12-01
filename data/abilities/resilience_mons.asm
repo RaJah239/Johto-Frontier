@@ -5,7 +5,6 @@
 
 ;	db TENTACOOL
 ;	db TENTACRUEL
-;	db REGICE
 ;	db REGISTEEL
     db METAGROSS
     db -1 ; end

@@ -233,7 +233,7 @@ PokemonNames::
 	db "Gholdengo@"
 	db "Darkrai@@@"
 	db "Dondozo@@@"
-	db "Regice@@@@"
+	db "Cyclizar@@"
 	db "Registeel@"
 	db "Regigigas@"
 	db "Articuno@@"
