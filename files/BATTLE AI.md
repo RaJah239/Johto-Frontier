@@ -102,7 +102,7 @@ Each kind of move gets its own check. The main ones:
   - they're avoided if you have Rapid Spin or Defog
   - Rapid Spin is favoured when it's trapped, seeded or has hazards on its side
   - Defog isn't used when you have one Pokémon left
-- **Protect and King's Shield:** not used twice in a row. A **Speed Boost** Pokémon that's slower than you but would outspeed you after one boost uses Protect first for a free boost.
+- **Protect and King's Shield:** not used twice in a row. When it's slower and you could knock it out, it protects itself rather than chip you with a priority move (Bullet Punch); it uses the priority move when it can't protect (used it last turn, Taunted, or no such move). A **Speed Boost** Pokémon that's slower than you but would outspeed you after one boost uses Protect first for a free boost.
 - **Haze, Roar and Whirlwind:** favoured when your stats are raised (see also [8. Playing out each move](#8-playing-out-each-move)). Roar and Whirlwind aren't used on your last Pokémon or on Suction Cups.
 - **Items:**
   - Knock Off when you hold a useful item, or a Berry your Harvest Pokémon could regrow (Harvest only regrows a Berry that was eaten)
