@@ -76,7 +76,6 @@ Done: 58 in-place swaps, then one commit adding Melmetal (ID 253) and reordering
 
 ## Issues / flags
 
-- Nidoking always-male rule removed; Regi* and Victini entries removed from the Master Ball fail list
 - Kiyo (Mount Mortar) gift Riolu is now a Mankey; Pokebros swarm NPC and Pokemon Academy lists now name the replacement swarm species
 - Fish tables: Remoraid -> Feebas, Horsea -> Staryu. Wild/swarm/tree/Rocket trap species replaced by retained species of the same area
 - Overworld NPC sprite art is unchanged for removed species; their species fields now point to retained species
