@@ -3510,6 +3510,11 @@ SECTION "AI Matchup Recoil", WRAM0
 
 wMSimRecoil:: db ; MSIM_*_RECOIL_F
 
+SECTION "AI Matchup Player Setup", WRAM0
+
+wMSimPlayerBoostPtr:: dw ; the player's boost (MSim_BoostEffects entry)
+wMSimPlayerBoostTurns:: db ; boosts planned (high nibble) / left in this run (low)
+
 SECTION "AI Switch Prediction RAM", WRAM0
 
 wAIPredictTypes:: ds 2 ; AI_PredictSwitchIn: a player mon's types

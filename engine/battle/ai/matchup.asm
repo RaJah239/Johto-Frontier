@@ -2286,6 +2286,13 @@ MSim_SetupSides:
 	ld hl, wMSimRecoil
 	res MSIM_E_STANCE_F, [hl]
 	res MSIM_P_STANCE_F, [hl]
+	; the player's planned boosts (MSim_PlayerSetupTurn), all still to use
+	ld a, [wMSimPlayerBoostTurns]
+	and $f0
+	ld b, a
+	swap a
+	or b
+	ld [wMSimPlayerBoostTurns], a
 	; recharging after Hyper Beam last turn: it loses its first action
 	xor a
 	ld hl, wEnemySubStatus4
@@ -3029,6 +3036,11 @@ MSim_\1Acts:
 	jr .residual
 
 .attack
+	IF !STRCMP("\1", "Player")
+	; it sets up instead (MSim_PlayerSetupBeats, MSim_BoostVsPlayerSetup)
+	call MSim_PlayerSetupTurn
+	jp c, .residual ; has to be `jp`
+	ENDC
 	; a recharge move: it loses its next action
 	ld hl, wMSimRecharge
 	bit MSIM_\3_RECHARGE_THIS_F, [hl]
@@ -4246,7 +4258,18 @@ MSim_RunBest:
 	cp 2
 	jr nc, .no
 	call MSim_FindBoost
-	jr c, MSim_RunBoost
+	jr nc, .no
+	push hl
+	call MSim_RunBoost
+	pop hl
+	ret nc
+	; (bosses) a win must also hold if the player's mon sets up too
+	push hl
+	newfarcall AI_IsBossTrainer
+	pop hl
+	jmp c, MSim_BoostVsPlayerSetup
+	scf
+	ret
 
 .no
 	and a
@@ -5131,7 +5154,11 @@ MSim_EvalSlot:
 	push hl
 	call MSim_SaveStart
 	pop hl
+	push hl
 	call MSim_RunBoost
+	pop hl
+	; a win must also hold if the player's mon sets up too
+	call c, MSim_BoostVsPlayerSetup
 	call MSim_EvalKey
 	push af
 	call MSim_RestoreEnemy

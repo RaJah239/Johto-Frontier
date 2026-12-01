@@ -73,7 +73,7 @@ AI_LastTurn:
 	cp b
 	jr z, .no
 	ld a, b
-	call AI_SetupRace.MoveEffect
+	call .MoveEffect
 	ld hl, .Effects
 .effect_loop
 	ld b, a
@@ -106,6 +106,20 @@ AI_LastTurn:
 .no
 	pop bc
 	and a
+	ret
+
+.MoveEffect:
+; a = move: a = its effect. Preserves bc, de, hl.
+	push hl
+	push bc
+	dec a
+	ld hl, Moves + MOVE_EFFECT
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+	ld a, BANK(Moves)
+	call GetFarByte
+	pop bc
+	pop hl
 	ret
 
 .Effects:

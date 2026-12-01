@@ -1,9 +1,11 @@
 ; The player setting up in the 1-on-1.
 ; MSim_Run assumes the player's mon just attacks (or heals). A run the enemy
 ; wins only counts as a win when the player's mon couldn't turn it around by
-; using its boosting move once or twice first (MSIM_PLAYER_MAX_BOOSTS) and
-; then attacking. The boosts aren't worked out with the damage formula (too
-; slow): the hits are scaled by the stat stage multipliers instead.
+; using its boosting move on its first 1 or 2 actions (MSIM_PLAYER_MAX_BOOSTS)
+; and then attacking. The boosts aren't worked out with the damage formula
+; (too slow): the hits are scaled by the stat stage multipliers instead.
+; wMSimPlayerBoostTurns: high nibble = the boosts planned (0: the player just
+; attacks), low nibble = the ones left in this run (MSim_SetupSides refills it).
 
 DEF MSIM_PLAYER_MAX_BOOSTS EQU 2
 
@@ -31,9 +33,100 @@ MSim_RunVsSetup:
 	and a
 	ret
 
+MSim_BoostVsPlayerSetup:
+; (the enemy's set-up plan with stat changes hl won: MSim_RunBoost) Carry if
+; it still wins when the player's mon sets up too, on its first 1 ..
+; MSIM_PLAYER_MAX_BOOSTS actions. Leaves the enemy's stats raised, as
+; MSim_RunBoost does.
+	push hl
+	call MSim_PlayerSetupFind
+	pop hl
+	jr c, .check
+	scf
+	ret
+.check
+	ld a, 1 << 4
+.plan
+	ld [wMSimPlayerBoostTurns], a
+	; the enemy's stat stages from before its plan
+	push hl
+	ld hl, wMSimSavedBoostLevels
+	ld de, wEnemyStatLevels
+	ld c, MSIM_SAVED_LEVELS_LENGTH
+	call MSim_FromSaveBank
+	ld a, 1
+	ldh [hBattleTurn], a
+	callfar CalcEnemyStats
+	pop hl
+	push hl
+	call MSim_RunBoost
+	pop hl
+	jr nc, MSim_PlayerSetupWon
+	call MSim_NextPlayerPlan
+	jr nz, .plan
+	; fallthrough
+
+MSim_PlayerSetupLost:
+	xor a
+	ld [wMSimPlayerBoostTurns], a
+	scf ; the enemy still wins
+	ret
+
+MSim_PlayerSetupWon:
+	xor a
+	ld [wMSimPlayerBoostTurns], a
+	ret
+
+MSim_NextPlayerPlan:
+; a = wMSimPlayerBoostTurns for one more boost; z if there are no more.
+	ld a, [wMSimPlayerBoostTurns]
+	and $f0
+	cp MSIM_PLAYER_MAX_BOOSTS << 4
+	jr nc, .none
+	add 1 << 4
+	ret ; (nz)
+.none
+	xor a
+	ret
+
+MSim_PlayerSetupBeats:
+; (after MSim_PlayerSetupSave and a run the enemy won) Carry if the player's
+; mon wins (or the enemy no longer wins) when it boosts on its first N
+; actions, for N = 1 .. MSIM_PLAYER_MAX_BOOSTS (MSim_PlayerSetupTurn).
+	ld a, 1 << 4
+.plan
+	ld [wMSimPlayerBoostTurns], a
+	call MSim_PlayerSetupRestore
+	call MSim_Run
+	jr nc, .beaten
+	call MSim_NextPlayerPlan
+	jr nz, .plan
+	xor a
+	ld [wMSimPlayerBoostTurns], a
+	ret ; (no carry)
+.beaten
+	call MSim_PlayerSetupWon
+	scf
+	ret
+
+MSim_PlayerSetupTurn:
+; (MSim_PlayerActs, about to attack) Carry if the player's mon boosts instead:
+; it has boosts left in this run and its hit wouldn't KO now.
+	ld a, [wMSimPlayerBoostTurns]
+	and $0f
+	ret z
+	ld hl, wMSimPlayerHit
+	ld de, wMSimEnemyHP
+	call MSim_WordGE
+	ccf
+	ret nc ; it KOs: it attacks
+	call MSim_PlayerBoost
+	scf
+	ret
+
 MSim_PlayerSetupFind:
-; Carry and wMSimBoostPtr = the stat changes of the player's mon's first
-; boosting move with PP left (MSim_BoostEffects), if it can set up: not
+; Carry and wMSimPlayerBoostPtr = the stat changes of the player's mon's
+; first boosting move with PP left (MSim_BoostEffects), if it can set up: not
 ; Taunted, Encored (or Choice-locked), in a rampage, Rollout or a charging
 ; move, asleep past this turn, or Contrary; and the enemy's mon doesn't have
 ; Unaware (it ignores the boosts).
@@ -97,9 +190,9 @@ MSim_PlayerSetupFind:
 	jr .find
 .found
 	ld a, l
-	ld [wMSimBoostPtr], a
+	ld [wMSimPlayerBoostPtr], a
 	ld a, h
-	ld [wMSimBoostPtr + 1], a
+	ld [wMSimPlayerBoostPtr + 1], a
 	pop bc
 	pop de
 	pop hl
@@ -169,126 +262,21 @@ MSim_PlayerSetupRestore:
 	ld [wMSimT1Kind], a
 	ret
 
-MSim_PlayerSetupBeats:
-; (after MSim_PlayerSetupSave and a run the enemy won) Carry if the player's
-; mon wins (or the enemy no longer wins) when it boosts N times first, for
-; N = 1 .. MSIM_PLAYER_MAX_BOOSTS. On each setup turn it boosts instead of
-; attacking, unless its hit would KO now (then it just fights), or it heals,
-; sleeps or recharges (a plain turn). The enemy's mon hits it every turn,
-; before the boost if it moves first.
-	ld a, 1
-	ld [wMSimBoostsPlanned], a
-.plan
-	call MSim_PlayerSetupRestore
-	ld a, [wMSimBoostsPlanned]
-	ld [wMSimBoostsLeft], a
-	ld a, MSIM_MAX_TURNS
-	ld [wMSimTurns], a
-.setup_turn
-	call MSim_ChooseActions
-	; its hit KOs now: it fights
-	ld hl, wMSimPlayerHit
-	ld de, wMSimEnemyHP
-	call MSim_WordGE
-	jr c, .fight
-	; it heals, or can't act: a plain turn
-	ld a, [wMSimFlags3]
-	bit MSIM_P_HEALS_F, a
-	jr nz, .plain_turn
-	ld a, [wMSimPlayerSleep]
-	and a
-	jr nz, .plain_turn
-	ld a, [wMSimRecharge]
-	bit MSIM_P_RECHARGING_F, a
-	jr nz, .plain_turn
-	; the enemy moves first (priority, or faster): it hits, then the boost
-	ld a, [wMSimFlags]
-	bit MSIM_E_PRIO_THIS_F, a
-	jr nz, .enemy_first
-	bit MSIM_E_FASTER_F, a
-	jr nz, .enemy_first
-	; the boost first: then the enemy hits the boosted mon
-	call MSim_PlayerBoost
-	call MSim_ChooseActions
-	call MSim_EnemyActs
-	and a
-	jr nz, .turn_result
-	jr .residual
-
-.enemy_first
-	call MSim_EnemyActs
-	and a
-	jr nz, .turn_result
-	; put to sleep this turn: no boost
-	ld a, [wMSimPlayerSleep]
-	and a
-	jr z, .boost
-	call MSim_PlayerActs
-	and a
-	jr nz, .turn_result
-	jr .end_of_turn
-.boost
-	call MSim_PlayerBoost
-.residual
-	call MSim_PlayerResidual
-	and a
-	jr nz, .turn_result
-.end_of_turn
-	call MSim_EndOfTurn
-	and a
-	jr nz, .turn_result
-	ld a, [wMSimBoostsLeft]
-	and a
-	jr nz, .next_turn
-	xor a
-	ld [wMSimT1Kind], a
-.fight
-	call MSim_Run
-	jr c, .bigger_plan
-	scf ; the enemy doesn't win any more
-	ret
-
-.plain_turn
-	call MSim_PlayTurn
-	and a
-	jr nz, .turn_result
-.next_turn
-	xor a
-	ld [wMSimT1Kind], a ; (the forced move is only for the first turn)
-	ld hl, wMSimTurns
-	dec [hl]
-	jr nz, .setup_turn
-	; out of turns while setting up: the enemy doesn't win
-	scf
-	ret
-
-.turn_result
-	cp MSIM_ENEMY_WINS
-	jr z, .bigger_plan
-	scf ; the player's mon wins
-	ret
-
-.bigger_plan
-	ld hl, wMSimBoostsPlanned
-	ld a, [hl]
-	cp MSIM_PLAYER_MAX_BOOSTS
-	jr nc, .holds
-	inc [hl]
-	jmp .plan
-.holds
-	and a
-	ret
-
 MSim_PlayerBoost:
-; The player's mon uses its boosting move (wMSimBoostPtr). Its stages are
-; worked out from the real ones (up to +6); its hits, the enemy's hits on it
-; and the turn order change by the stat stage multipliers.
-	ld a, [wMSimBoostsPlanned]
-	ld hl, wMSimBoostsLeft
-	sub [hl]
+; The player's mon uses its boosting move (wMSimPlayerBoostPtr). Its stages
+; are worked out from the real ones (up to +6); its hits, the enemy's hits on
+; it and the turn order change by the stat stage multipliers.
+	ld hl, wMSimPlayerBoostTurns
+	ld a, [hl]
+	and $0f
+	ld b, a ; left
+	ld a, [hl]
+	swap a
+	and $0f
+	sub b
 	ld c, a ; boosts used before this one
 	dec [hl]
-	ld hl, wMSimBoostPtr
+	ld hl, wMSimPlayerBoostPtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -384,21 +372,21 @@ MSim_PlayerBoost:
 	ld b, a ; new stage
 	ld a, e ; real stage
 	call .Multipliers
-	; (wMSimBoostPlayerLeft: free outside the enemy's set-up plans)
+	; (wCurDamage: free scratch while a run is played out)
 	ld a, [wBattleMonSpeed]
-	ld [wMSimBoostPlayerLeft], a
+	ld [wCurDamage], a
 	ld a, [wBattleMonSpeed + 1]
-	ld [wMSimBoostPlayerLeft + 1], a
-	ld hl, wMSimBoostPlayerLeft
+	ld [wCurDamage + 1], a
+	ld hl, wCurDamage
 	call MSim_ScaleWord
 	; as fast as the enemy's mon or faster: it moves first now
 	ld a, [wEnemyMonSpeed + 1]
 	ld c, a
 	ld a, [wEnemyMonSpeed]
 	ld b, a
-	ld a, [wMSimBoostPlayerLeft + 1]
+	ld a, [wCurDamage + 1]
 	sub c
-	ld a, [wMSimBoostPlayerLeft]
+	ld a, [wCurDamage]
 	sbc b
 	ret c
 	ld hl, wMSimFlags
