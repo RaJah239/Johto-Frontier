@@ -128,8 +128,6 @@ AIChooseMove:
 	farcall AI_LastTurn
 	; a player who switches out may do it again: break ties toward its switch-in
 	farcall AI_PredictSwitchIn
-	; regular trainers sometimes take a move one point off the best
-	farcall AI_LooseMoveChoice
 
 ; Decrement the scores of all moves one by one until one reaches 0.
 .DecrementScores:

@@ -36,7 +36,6 @@ DEF BASE_AI_SWITCH_SCORE EQU 10
 DEF AI_BOSS_STAY_CHANCE EQU 10 percent ; AI_MatchupSwitch: chance it stays in anyway
 DEF AI_NONBOSS_STAY_CHANCE EQU 50 percent ; (trainers without AI_BOSS_SWITCH)
 DEF AI_NONBOSS_SWITCH_CAP EQU 5 ; voluntary switches per battle for them
-DEF AI_NONBOSS_LOOSE_CHANCE EQU 25 percent ; AI_LooseMoveChoice: they take a move 1 point off the best too
 DEF AI_SETUP_RACE_PENALTY EQU 2 ; AI_SetupRace: added to its boosting moves
 DEF AI_SACK_CHIP EQU 33 percent ; AI_LastTurn: a doomed mon still attacks if that takes this much
 DEF AI_SACK_BONUS EQU 6 ; AI_LastTurn: taken off its lasting moves' scores
