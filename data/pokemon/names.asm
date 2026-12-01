@@ -192,7 +192,7 @@ PokemonNames::
 	db "Snorunt@@@"
 	db "Glalie@@@@"
 	db "Froslass@@"
-	db "Swinub@@@@"
+	db "Grovyle@@@"
 	db "Piloswine@"
 	db "Mamoswine@"
 	db "Sneasel@@@"

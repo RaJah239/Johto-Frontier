@@ -192,7 +192,7 @@ AnimationIdlePointers:
 	dw SnoruntAnimationIdle
 	dw GlalieAnimationIdle
 	dw FroslassAnimationIdle
-	dw SwinubAnimationIdle
+	dw GrovyleAnimationIdle
 	dw PiloswineAnimationIdle
 	dw MamoswineAnimationIdle
 	dw SneaselAnimationIdle

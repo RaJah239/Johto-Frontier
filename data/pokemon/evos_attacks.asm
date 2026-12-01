@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+GrovyleEvosAttacks:
 JumpluffEvosAttacks:
 SwampertEvosAttacks:
 MarshtompEvosAttacks:
@@ -248,7 +249,6 @@ JynxEvosAttacks:
 SnoruntEvosAttacks:
 GlalieEvosAttacks:
 FroslassEvosAttacks:
-SwinubEvosAttacks:
 PiloswineEvosAttacks:
 MamoswineEvosAttacks:
 SneaselEvosAttacks:

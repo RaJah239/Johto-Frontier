@@ -194,7 +194,7 @@ EvosAttacksPointers::
 	dw SnoruntEvosAttacks
 	dw GlalieEvosAttacks
 	dw FroslassEvosAttacks
-	dw SwinubEvosAttacks
+	dw GrovyleEvosAttacks
 	dw PiloswineEvosAttacks
 	dw MamoswineEvosAttacks
 	dw SneaselEvosAttacks

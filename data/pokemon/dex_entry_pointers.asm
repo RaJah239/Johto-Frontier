@@ -193,7 +193,7 @@ PokedexDataPointerTable:
  	dba SnoruntPokedexEntry
  	dba GlaliePokedexEntry
  	dba FroslassPokedexEntry
- 	dba SwinubPokedexEntry
+ 	dba GrovylePokedexEntry
  	dba PiloswinePokedexEntry
  	dba MamoswinePokedexEntry
  	dba SneaselPokedexEntry

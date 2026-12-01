@@ -194,7 +194,7 @@ NewPokedexOrder:
 	db SNORUNT
 	db GLALIE
 	db FROSLASS
-	db SWINUB
+	db GROVYLE
 	db PILOSWINE
 	db MAMOSWINE
 	db SNEASEL

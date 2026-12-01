@@ -194,7 +194,7 @@ IconPointers:
 	dw SnoruntIcon
 	dw GlalieIcon
 	dw FroslassIcon
-	dw SwinubIcon
+	dw GrovyleIcon
 	dw Piloswine
 	dw MamoswineIcon
 	dw SneaselIcon

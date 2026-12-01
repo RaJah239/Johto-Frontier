@@ -603,7 +603,7 @@ Porygon2Frontpic:    INCBIN "gfx/pokemon/porygon2/front.animated.2bpp.lz"
 BaltoyBackpic:       INCBIN "gfx/pokemon/baltoy/back.2bpp.lz"
 ShellderFrontpic:   INCBIN "gfx/pokemon/shellder/front.animated.2bpp.lz"
 PorygonBackpic:      INCBIN "gfx/pokemon/porygon/back.2bpp.lz"
-SwinubFrontpic:      INCBIN "gfx/pokemon/swinub/front.animated.2bpp.lz"
+GrovyleFrontpic:      INCBIN "gfx/pokemon/grovyle/front.animated.2bpp.lz"
 PrimeapeFrontpic:    INCBIN "gfx/pokemon/primeape/front.animated.2bpp.lz"
 UnownZFrontpic:      INCBIN "gfx/pokemon/unown_z/front.animated.2bpp.lz"
 GardevoirBackpic:    INCBIN "gfx/pokemon/gardevoir/back.2bpp.lz"
@@ -655,7 +655,7 @@ MismagiusFrontpic:   INCBIN "gfx/pokemon/mismagius/front.animated.2bpp.lz"
 
 
 SECTION "Pics 23", ROMX
-SwinubBackpic:       INCBIN "gfx/pokemon/swinub/back.2bpp.lz"
+GrovyleBackpic:       INCBIN "gfx/pokemon/grovyle/back.2bpp.lz"
 MagmortarFrontpic:        INCBIN "gfx/pokemon/magmortar/front.animated.2bpp.lz"
 NinetalesABackpic:         INCBIN "gfx/pokemon/ninetales_a/back.2bpp.lz"
 DonphanFrontpic:     INCBIN "gfx/pokemon/donphan/front.animated.2bpp.lz"

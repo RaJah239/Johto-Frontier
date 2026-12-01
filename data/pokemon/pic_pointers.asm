@@ -387,8 +387,8 @@ PokemonPicPointers::
  	dba GlalieBackpic
  	dba FroslassFrontpic
  	dba FroslassBackpic
- 	dba SwinubFrontpic
- 	dba SwinubBackpic
+ 	dba GrovyleFrontpic
+ 	dba GrovyleBackpic
  	dba PiloswineFrontpic
  	dba PiloswineBackpic
  	dba MamoswineFrontpic

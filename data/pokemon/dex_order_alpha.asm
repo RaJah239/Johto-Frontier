@@ -211,7 +211,7 @@ AlphabeticalPokedexOrder:
 	db AMOONGUSS
 	db GLACEON
 	db SWABLU
-	db SWINUB
+	db GROVYLE
 	db SYLVEON
 	db BAXCALIBUR
 	db VOLCANION

@@ -428,7 +428,6 @@ PartyKeeperSpeciesList:
 	db LUNATONE
 	db DELIBIRD
 	db SNORUNT
-	db SWINUB
 	db SNEASEL
 	db SNOVER
 	db BALTOY

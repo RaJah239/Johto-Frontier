@@ -222,7 +222,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const SNORUNT    ; be
 	const GLALIE     ; bf
 	const FROSLASS   ; c0
-	const SWINUB     ; c1
+	const GROVYLE     ; c1
 	const PILOSWINE  ; c2
 	const MAMOSWINE  ; c3
 	const SNEASEL    ; c4

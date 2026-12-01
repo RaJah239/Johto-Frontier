@@ -192,7 +192,7 @@ FramesPointers:
 	dw SnoruntFrames
 	dw GlalieFrames
 	dw FroslassFrames
-	dw SwinubFrames
+	dw GrovyleFrames
 	dw PiloswineFrames
 	dw MamoswineFrames
 	dw SneaselFrames
