@@ -178,7 +178,7 @@ EvosAttacksPointers::
 	dw TentacruelEvosAttacks
 	dw DhelmiseEvosAttacks
 	dw DragalgeEvosAttacks
-	dw HorseaEvosAttacks
+	dw HonchkrowEvosAttacks
 	dw SeadraEvosAttacks
 	dw KingdraEvosAttacks
 	dw LaprasEvosAttacks

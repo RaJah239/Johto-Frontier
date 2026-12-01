@@ -226,8 +226,8 @@ TimeFishGroups:
 	db GYARADOS,   40,  GYARADOS,   40 ; 15
 	db FEEBAS,    10,  FEEBAS,    10 ; 16
 	db FEEBAS,    10,  FEEBAS,    10 ; 17
-	db HORSEA,     20,  HORSEA,     20 ; 18
-	db HORSEA,     40,  HORSEA,     40 ; 19
+	db STARYU,     20,  STARYU,     20 ; 18
+	db STARYU,     40,  STARYU,     40 ; 19
 	db TENTACOOL,  20,  TENTACOOL,  20 ; 20
 	db TENTACOOL,  40,  TENTACOOL,  40 ; 21
 

@@ -355,8 +355,8 @@ PokemonPicPointers::
  	dba DhelmiseBackpic
  	dba DragalgeFrontpic
  	dba DragalgeBackpic
- 	dba HorseaFrontpic
- 	dba HorseaBackpic
+ 	dba HonchkrowFrontpic
+ 	dba HonchkrowBackpic
  	dba SeadraFrontpic
  	dba SeadraBackpic
  	dba KingdraFrontpic

@@ -96,7 +96,7 @@ AlphabeticalPokedexOrder:
 	db HERACROSS
 	db HO_OH
 	db HOOTHOOT
-	db HORSEA
+	db HONCHKROW
 	db HOUNDOOM
 	db HOUNDOUR
 	db HYPNO

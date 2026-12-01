@@ -178,7 +178,7 @@ NewPokedexOrder:
 	db TENTACRUEL
 	db DHELMISE
 	db DRAGALGE
-	db HORSEA
+	db HONCHKROW
 	db SEADRA
 	db KINGDRA
 	db LAPRAS

@@ -183,7 +183,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   TEAL   ; TENTACRUEL
 	icon_pals PURPLE, PINK ; DHELMISE
 	icon_pals PURPLE, PINK ; DRAGALGE
-	icon_pals BLUE,   TEAL   ; HORSEA
+	icon_pals GRAY, RED ; HONCHKROW
 	icon_pals BLUE,   PURPLE ; SEADRA
 	icon_pals BLUE,   PURPLE ; KINGDRA
 	icon_pals BLUE,   PURPLE ; LAPRAS

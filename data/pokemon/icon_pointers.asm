@@ -178,7 +178,7 @@ IconPointers:
 	dw TentacruelIcon
 	dw DhelmiseIcon
 	dw DragalgeIcon
-	dw HorseaIcon
+	dw HonchkrowIcon
 	dw SeadraIcon
 	dw KingdraIcon
 	dw LaprasIcon

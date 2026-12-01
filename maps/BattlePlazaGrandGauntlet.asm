@@ -422,7 +422,6 @@ PartyKeeperSpeciesList:
 	db STARYU
 	db CHINCHOU
 	db TENTACOOL
-	db HORSEA
 	db LAPRAS
 	db CLEFAIRY
 	db SOLROCK

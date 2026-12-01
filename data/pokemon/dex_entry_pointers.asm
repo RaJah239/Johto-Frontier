@@ -177,7 +177,7 @@ PokedexDataPointerTable:
  	dba TentacruelPokedexEntry
  	dba DhelmisePokedexEntry
  	dba DragalgePokedexEntry
- 	dba HorseaPokedexEntry
+ 	dba HonchkrowPokedexEntry
  	dba SeadraPokedexEntry
  	dba KingdraPokedexEntry
  	dba LaprasPokedexEntry
