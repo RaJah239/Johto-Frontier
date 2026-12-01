@@ -76,10 +76,6 @@ Done: 58 in-place swaps, then one commit adding Melmetal (ID 253) and reordering
 
 ## Issues / flags
 
-- Starters: Elm's Lab now gives Quilava/Croconaw/Bayleef at lv5 (Cyndaquil/Totodile/Chikorita removed)
-- 30 unused placeholder trainers (`L@`, Scientist/Giovanni/Proton... group chain) were Zubat-only: kept as lv2 Golbat so no party is empty (review)
-- Odd Egg entry for Teddiursa now hatches Ursaring (egg structure/probabilities unchanged)
-- Trainer Ping (debug trainer, 5 Gastly-only teams) keeps Haunter lv1-5 so no party is empty (review)
 - Mareep Call is now Flaaffy Call and Tangela Call is now Roselia Call (items, pager, text, flag comments)
 - Seel/Dewgong Polar Fang attack boost and Tropius+Stick crit boost removed with their species; Polar Fang item stays with a "no effect" description
 - Nidoking always-male rule removed; Regi* and Victini entries removed from the Master Ball fail list
