@@ -159,7 +159,7 @@ IconPointers:
 	dw MiltankIcon
 	dw TaurosIcon
 	dw SableyeIcon
-	dw ElectrodeIcon
+	dw ShellderIcon
 	dw ElekidIcon
 	dw ElectabuzzIcon
 	dw MagnemiteIcon

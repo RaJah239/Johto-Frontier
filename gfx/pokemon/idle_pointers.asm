@@ -157,7 +157,7 @@ AnimationIdlePointers:
 	dw MiltankAnimationIdle
 	dw TaurosAnimationIdle
 	dw SableyeAnimationIdle
-	dw ElectrodeAnimationIdle
+	dw ShellderAnimationIdle
 	dw ElekidAnimationIdle
 	dw ElectabuzzAnimationIdle
 	dw MagnemiteAnimationIdle

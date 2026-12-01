@@ -159,7 +159,7 @@ NewPokedexOrder:
 	db MILTANK
 	db TAUROS
 	db SABLEYE
-	db ELECTRODE
+	db SHELLDER
 	db ELEKID
 	db ELECTABUZZ
 	db MAGNEMITE

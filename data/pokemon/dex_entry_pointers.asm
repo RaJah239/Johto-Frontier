@@ -158,7 +158,7 @@ PokedexDataPointerTable:
  	dba MiltankPokedexEntry
  	dba TaurosPokedexEntry
  	dba SableyePokedexEntry
- 	dba ElectrodePokedexEntry
+ 	dba ShellderPokedexEntry
  	dba ElekidPokedexEntry
  	dba ElectabuzzPokedexEntry
  	dba MagnemitePokedexEntry

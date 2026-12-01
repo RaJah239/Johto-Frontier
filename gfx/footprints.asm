@@ -163,7 +163,7 @@ Footprints:
  INCBIN "gfx/footprints/miltank.1bpp"  
  INCBIN "gfx/footprints/tauros.1bpp" 
  INCBIN "gfx/footprints/sableye.1bpp" ; SABLEYE
- INCBIN "gfx/footprints/blank.1bpp" ; ELECTRODE
+ INCBIN "gfx/footprints/shellder.1bpp" ; SHELLDER
  INCBIN "gfx/footprints/elekid.1bpp"
  INCBIN "gfx/footprints/electabuzz.1bpp"
  INCBIN "gfx/footprints/magnemite.1bpp"

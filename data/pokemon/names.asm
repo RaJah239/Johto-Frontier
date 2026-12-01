@@ -157,7 +157,7 @@ PokemonNames::
 	db "Miltank@@@"
 	db "Tauros@@@@"
 	db "Sableye@@@"
-	db "Electrode@"
+	db "Shellder@@"
 	db "Elekid@@@@"
 	db "Electabuzz"
 	db "Magnemite@"

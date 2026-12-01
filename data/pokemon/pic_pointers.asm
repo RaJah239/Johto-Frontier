@@ -317,8 +317,8 @@ PokemonPicPointers::
  	dba TaurosBackpic
  	dba SableyeFrontpic
  	dba SableyeBackpic
- 	dba ElectrodeFrontpic
- 	dba ElectrodeBackpic
+ 	dba ShellderFrontpic
+ 	dba ShellderBackpic
  	dba ElekidFrontpic
  	dba ElekidBackpic
  	dba ElectabuzzFrontpic

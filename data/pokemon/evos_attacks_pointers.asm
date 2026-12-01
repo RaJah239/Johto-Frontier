@@ -159,7 +159,7 @@ EvosAttacksPointers::
 	dw MiltankEvosAttacks
 	dw TaurosEvosAttacks
 	dw SableyeEvosAttacks
-	dw ElectrodeEvosAttacks
+	dw ShellderEvosAttacks
 	dw ElekidEvosAttacks
 	dw ElectabuzzEvosAttacks
 	dw MagnemiteEvosAttacks

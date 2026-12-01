@@ -59,7 +59,7 @@ AlphabeticalPokedexOrder:
 	db DUSTOX
 	db EEVEE
 	db ELECTABUZZ
-	db ELECTRODE
+	db SHELLDER
 	db ELEKID
 	db ENTEI
 	db ESPEON

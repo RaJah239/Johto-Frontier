@@ -27,7 +27,7 @@ SpriteMons:
 	db TENTACOOL
 	db MILTANK ; in use
 	db PRIMEAPE ; in use
-	db ELECTRODE
+	db MAGNETON
 	db LAPRAS
 	db RHYDON ; in use
 	db MOLTRES ; in use

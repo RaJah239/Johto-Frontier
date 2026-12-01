@@ -163,7 +163,7 @@ PokemonCries::
 	mon_cry CRY_GLIGAR,      -461,   416 ; MILTANK
 	mon_cry CRY_SQUIRTLE,      17,   192 ; TAUROS
 	mon_cry CRY_GIRAFARIG,    150,  200 ; SABLEYE
-	mon_cry CRY_VOLTORB,      168,   272 ; ELECTRODE
+	mon_cry CRY_KRABBY,       200,  160 ; SHELLDER
 	mon_cry CRY_SUNFLORA,    -728,   180 ; ELEKID
 	mon_cry CRY_VOLTORB,      143,   383 ; ELECTABUZZ
 	mon_cry CRY_METAPOD,      128,   224 ; MAGNEMITE

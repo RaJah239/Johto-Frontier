@@ -157,7 +157,7 @@ FramesPointers:
 	dw MiltankFrames
 	dw TaurosFrames
 	dw SableyeFrames
-	dw ElectrodeFrames
+	dw ShellderFrames
 	dw ElekidFrames
 	dw ElectabuzzFrames
 	dw MagnemiteFrames

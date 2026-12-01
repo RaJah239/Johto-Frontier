@@ -157,7 +157,7 @@ BitmasksPointers:
 	dw MiltankBitmasks
 	dw TaurosBitmasks
 	dw SableyeBitmasks
-	dw ElectrodeBitmasks
+	dw ShellderBitmasks
 	dw ElekidBitmasks
 	dw ElectabuzzBitmasks
 	dw MagnemiteBitmasks

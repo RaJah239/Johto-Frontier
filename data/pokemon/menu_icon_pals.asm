@@ -164,7 +164,7 @@ MonMenuIconPals:
 	icon_pals PINK,   BLUE   ; MILTANK
 	icon_pals BROWN,  TEAL   ; TAUROS
 	icon_pals PURPLE, PINK ; SABLEYE
-	icon_pals RED,    GRAY   ; ELECTRODE
+	icon_pals BLUE, TEAL ; SHELLDER
 	icon_pals BROWN,  GRAY   ; ELEKID
 	icon_pals BROWN,  GRAY   ; ELECTABUZZ
 	icon_pals GRAY,   GRAY   ; MAGNEMITE

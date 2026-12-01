@@ -157,7 +157,7 @@ EvolutionMoves::
    db NO_MOVE      ; MILTANK
    db NO_MOVE      ; TAUROS
    db NO_MOVE      ; SABLEYE
-   db NO_MOVE      ; ELECTRODE
+   db NO_MOVE      ; SHELLDER
    db NO_MOVE      ; ELEKID
    db NO_MOVE      ; ELECTABUZZ
    db NO_MOVE      ; MAGNEMITE

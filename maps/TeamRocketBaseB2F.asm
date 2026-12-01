@@ -32,15 +32,15 @@ RocketElectrode:
 	ispokepicsonoroff
 	iftrue .skipthis
 	reanchormap
-	wildpokepic ELECTRODE
-	cry ELECTRODE
+	wildpokepic MAGNETON
+	cry MAGNETON
 	waitbutton
 	closepokepic
 .skipthis
 	showthistext
 		text "Electrode: Shzz!"
 		done
-	loadwildmon ELECTRODE, 30
+	loadwildmon MAGNETON, 30
 	loadvar VAR_BATTLETYPE, BATTLETYPE_TRAP
 	startbattle
 	disappear LAST_TALKED
