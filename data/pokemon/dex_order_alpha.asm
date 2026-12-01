@@ -171,7 +171,7 @@ AlphabeticalPokedexOrder:
 	db CYCLIZAR
 	db REGIGIGAS
 	db DONDOZO
-	db REGISTEEL
+	db KROOKODILE
 	db DUSCLOPS
 	db RHYDON
 	db VULPIX

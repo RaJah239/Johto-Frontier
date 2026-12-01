@@ -234,7 +234,7 @@ AnimationIdlePointers:
 	dw DarkraiAnimationIdle
 	dw DondozoAnimationIdle
 	dw CyclizarAnimationIdle
-	dw RegisteelAnimationIdle
+	dw KrookodileAnimationIdle
 	dw RegigigasAnimationIdle
 	dw ArticunoAnimationIdle
 	dw ZapdosAnimationIdle

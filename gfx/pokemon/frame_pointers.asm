@@ -234,7 +234,7 @@ FramesPointers:
 	dw DarkraiFrames
 	dw DondozoFrames
 	dw CyclizarFrames
-	dw RegisteelFrames
+	dw KrookodileFrames
 	dw RegigigasFrames
 	dw ArticunoFrames
 	dw ZapdosFrames

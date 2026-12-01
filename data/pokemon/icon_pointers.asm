@@ -236,7 +236,7 @@ IconPointers:
 	dw DarkraiIcon
 	dw DondozoIcon
 	dw CyclizarIcon
-	dw RegisteelIcon
+	dw KrookodileIcon
 	dw RegigigasIcon
 	dw ArticunoIcon
 	dw ZapdosIcon

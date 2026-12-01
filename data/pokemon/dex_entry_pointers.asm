@@ -235,7 +235,7 @@ PokedexDataPointerTable:
  	dba DarkraiPokedexEntry
  	dba DondozoPokedexEntry
  	dba CyclizarPokedexEntry
- 	dba RegisteelPokedexEntry
+ 	dba KrookodilePokedexEntry
  	dba RegigigasPokedexEntry
  	dba ArticunoPokedexEntry
  	dba ZapdosPokedexEntry

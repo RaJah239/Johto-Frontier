@@ -240,7 +240,7 @@ PokemonCries::
 	mon_cry CRY_RAICHU,     -$1f8,  $0e8 ; DARKRAI Ax6
 	mon_cry CRY_MANTINE,     -200,  500 ; DONDOZO SourApple
 	mon_cry CRY_DUNSPARCE,    100,  280 ; CYCLIZAR SourApple
-	mon_cry CRY_WOOPER,      $e82,  $480 ; REGISTEEL SourApple
+	mon_cry CRY_TOTODILE,    -200,  400 ; KROOKODILE SourApple
 	mon_cry CRY_TEDDIURSA,   $5bf,  $188 ; REGIGIGAS SourApple
 	mon_cry CRY_RAICHU,       128,  192  ; ARTICUNO
 	mon_cry CRY_FEAROW,       255,  256  ; ZAPDOS

@@ -234,7 +234,7 @@ AnimationPointers:
 	dw DarkraiAnimation
 	dw DondozoAnimation
 	dw CyclizarAnimation
-	dw RegisteelAnimation
+	dw KrookodileAnimation
 	dw RegigigasAnimation
 	dw ArticunoAnimation
 	dw ZapdosAnimation

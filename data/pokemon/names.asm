@@ -234,7 +234,7 @@ PokemonNames::
 	db "Darkrai@@@"
 	db "Dondozo@@@"
 	db "Cyclizar@@"
-	db "Registeel@"
+	db "Krookodile"
 	db "Regigigas@"
 	db "Articuno@@"
 	db "Zapdos@@@@"

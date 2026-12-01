@@ -234,7 +234,7 @@ BitmasksPointers:
 	dw DarkraiBitmasks
 	dw DondozoBitmasks
 	dw CyclizarBitmasks
-	dw RegisteelBitmasks
+	dw KrookodileBitmasks
 	dw RegigigasBitmasks
 	dw ArticunoBitmasks
 	dw ZapdosBitmasks
