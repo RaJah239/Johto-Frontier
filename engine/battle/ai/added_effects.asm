@@ -1,7 +1,7 @@
 AI_AddedEffectTiebreak:
 ; Farcalled by AIChooseMove after the move choice. Among the attacks tied for
 ; the best score, the ones whose added effect would work now win the tie, the
-; bigger chance first: a status the player's mon can get (not against Magic
+; bigger chance first (doubled by Blessing): a status the player's mon can get (not against Magic
 ; Bounce), a flinch when the AI's mon moves first, or a stat drop (not
 ; through a Substitute). Nothing changes when no tied attack has one.
 	; d = the lowest score
@@ -142,7 +142,15 @@ AI_AddedEffectTiebreak:
 	bit SUBSTATUS_SUBSTITUTE, a
 	jr nz, .zero
 .works
+	; Blessing doubles the chance
+	ld a, [wEnemyMonSpecies]
+	ld hl, BlessingPokemon_AI
+	call IsInAbilityList
 	ld a, [wEnemyMoveStruct + MOVE_CHANCE]
+	ret nc
+	add a
+	ret nc
+	ld a, 100 percent
 	ret
 
 .zero
