@@ -21,7 +21,6 @@
 	const EVENT_GOT_MAHOGANY_GYM_TM
 	const EVENT_GOT_BLACKTHORN_GYM_TM
 ; HMs items (EVENT_GOT_MILOTIC_CALL is with the Johto itemballs)
-	const EVENT_GOT_MAREEP_CALL
 	const EVENT_GOT_HM01_FLY
 	const EVENT_GOT_SCYTHER_CALL
 	const EVENT_GOT_LANTURN_CALL
@@ -198,7 +197,7 @@
 	const EVENT_UNLOCK_STAT_SCREEN_EFFORT_VALUES
 	const EVENT_NEW_BARK_TOWN_NOMAD_SIGIL
 	const EVENT_TOHJO_FALLS_AMBROSIA
-; Unused: next 12 events
+; Unused: next 13 events
 
 	const_next 200
 ; Kanto story events

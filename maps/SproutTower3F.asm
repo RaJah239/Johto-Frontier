@@ -39,7 +39,7 @@ SproutTower3F_MapScripts:
 
 SageLiScript:
 	faceplayeropentext
-	checkevent EVENT_GOT_MAREEP_CALL
+	checkflag ENGINE_PAGER_FLASH
 	iftrue .GotMareepCall
 	writethistext
 		text "So good of you to"
@@ -68,14 +68,13 @@ SageLiScript:
 	reloadmapafterbattle
 	opentext
 	writethistext
-		text "You and your #-"
+		text "You and your #-" ; TODOTEXT all this about Flaafy call
 		line "mon should have"
 		cont "no problem using"
 		cont "this Call."
 		done
 	promptbutton
 	setflag ENGINE_PAGER_FLASH
-	setevent EVENT_GOT_MAREEP_CALL
 	jumpthisopenedtext
 		text "Flaaffy Call"
 		line "lights up even the"
