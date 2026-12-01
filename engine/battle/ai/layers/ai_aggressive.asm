@@ -50,6 +50,8 @@ AI_Aggressive:
 	jr c, .checkmove
 
 .continue
+	call AI_ExpectedDamage
+
 ; Update current move if damage is highest so far
 	ld a, [wCurDamage + 1]
 	cp e
@@ -106,3 +108,46 @@ AI_Aggressive:
 .discourage
 	inc [hl]
 	jr .checkmove2
+
+AI_ExpectedDamage:
+; wCurDamage = what the hit can actually take off the player (at most its
+; HP), times the move's accuracy: a sure 90 beats a 70% accurate 120, and an
+; overkill hit counts no more than the HP it takes. Preserves bc, de, hl.
+	push hl
+	push de
+	push bc
+	ld a, [wBattleMonHP + 1]
+	ld c, a
+	ld a, [wBattleMonHP]
+	ld b, a
+	ld a, [wCurDamage + 1]
+	sub c
+	ld a, [wCurDamage]
+	sbc b
+	jr c, .capped
+	ld a, b
+	ld [wCurDamage], a
+	ld a, c
+	ld [wCurDamage + 1], a
+.capped
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_ALWAYS_HIT
+	jr z, .done
+	ld a, [wEnemyMoveStruct + MOVE_ACC]
+	inc a
+	jr z, .done ; 100%
+	ldh [hMultiplier], a
+	xor a
+	ldh [hMultiplicand], a
+	ld a, [wCurDamage]
+	ldh [hMultiplicand + 1], a
+	ld a, [wCurDamage + 1]
+	ldh [hMultiplicand + 2], a
+	call Multiply
+	; / 256
+	ldh a, [hProduct + 1]
+	ld [wCurDamage], a
+	ldh a, [hProduct + 2]
+	ld [wCurDamage + 1], a
+.done
+	jmp PopBCDEHL
