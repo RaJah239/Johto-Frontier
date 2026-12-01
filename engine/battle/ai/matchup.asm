@@ -110,6 +110,8 @@ DEF MSIM_P_SASH_F         EQU 7
 DEF MSIM_E_RECOIL_F  EQU 0 ; the enemy's strongest move recoils
 DEF MSIM_P_RECOIL_F  EQU 1 ; the player's strongest move recoils
 DEF MSIM_T1_RECOIL_F EQU 2 ; AI_SimMoveChoice's forced first-turn attack recoils
+DEF MSIM_E_STANCE_F  EQU 3 ; (per run) Aegislash has left Defense Mode
+DEF MSIM_P_STANCE_F  EQU 4
 
 ; wMSimDrainRates: each side's best move heals 3/4 rather than 1/2.
 DEF MSIM_E_DRAIN_KISS_F   EQU MSIM_E_BEST_DRAIN_F
@@ -2280,6 +2282,10 @@ MSim_SetupSides:
 ; Per-side setup for MSim_Run: Leftovers, Magic Guard, turn-end abilities,
 ; Sturdy / Focus Sash, sleep and bad-poison counters, weather turns, heal
 ; moves, recharging.
+	; Aegislash starts each run in the stance it's in now
+	ld hl, wMSimRecoil
+	res MSIM_E_STANCE_F, [hl]
+	res MSIM_P_STANCE_F, [hl]
 	; recharging after Hyper Beam last turn: it loses its first action
 	xor a
 	ld hl, wEnemySubStatus4
@@ -3040,6 +3046,7 @@ MSim_\1Acts:
 	ld a, \4
 	ret c
 	call MSim_\1KnockOff
+	call MSim_\1Stance
 	; a contact hit on a Rocky Helmet / Rough Skin mon hurts this side
 	ld a, [wMSimHitContact + MSIM_HC_\3]
 	and a
@@ -5837,4 +5844,92 @@ MSim_MoveRecoil:
 
 MSim_NoRecoil:
 	and a
+	ret
+
+MSim_EnemyStance:
+; (the enemy's mon just attacked) Aegislash leaves Defense Mode with its first
+; attack: its Defense and Sp. Def drop by 2 (as DisplayUsedMoveText does), so
+; the player's hits on it get stronger for the rest of the run. Preserves bc.
+	ld a, [wEnemyMonSpecies]
+	cp AEGISLASH
+	ret nz
+	ld hl, wMSimRecoil
+	bit MSIM_E_STANCE_F, [hl]
+	ret nz
+	set MSIM_E_STANCE_F, [hl]
+	push bc
+	; the defense the player's hits go against
+	ld a, [wBattleMonSpclAtk]
+	ld d, a
+	ld a, [wBattleMonSpclAtk + 1]
+	ld e, a
+	ld a, [wBattleMonAttack + 1]
+	sub e
+	ld a, [wBattleMonAttack]
+	sbc d
+	ld a, [wEnemyDefLevel]
+	jr nc, .got_level
+	ld a, [wEnemySDefLevel]
+.got_level
+	call MSim_StanceRatio
+	jr nc, .done
+	ld hl, wMSimPlayerDmg
+	call MSim_ScaleWord
+	ld hl, wMSimPlayerPrioDmg
+	call MSim_ScaleWord
+	ld hl, wMSimPlayerGWDmg
+	call MSim_ScaleWord
+	ld hl, wMSimPlayerHBDmg
+	call MSim_ScaleWord
+.done
+	pop bc
+	ret
+
+MSim_PlayerStance:
+; The same for the player's Aegislash.
+	ld a, [wBattleMonSpecies]
+	cp AEGISLASH
+	ret nz
+	ld hl, wMSimRecoil
+	bit MSIM_P_STANCE_F, [hl]
+	ret nz
+	set MSIM_P_STANCE_F, [hl]
+	push bc
+	ld a, [wEnemyMonSpclAtk]
+	ld d, a
+	ld a, [wEnemyMonSpclAtk + 1]
+	ld e, a
+	ld a, [wEnemyMonAttack + 1]
+	sub e
+	ld a, [wEnemyMonAttack]
+	sbc d
+	ld a, [wPlayerDefLevel]
+	jr nc, .got_level
+	ld a, [wPlayerSDefLevel]
+.got_level
+	call MSim_StanceRatio
+	jr nc, .done
+	ld hl, wMSimEnemyDmg
+	call MSim_ScaleWord
+	ld hl, wMSimEnemyPrioDmg
+	call MSim_ScaleWord
+	ld hl, wMSimEnemyGWDmg
+	call MSim_ScaleWord
+	ld hl, wMSimEnemyHBDmg
+	call MSim_ScaleWord
+.done
+	pop bc
+	ret
+
+MSim_StanceRatio:
+; a = a defense stage: carry and d / e = how much harder hits get when it
+; drops by 2 (only from a raised stage, as the stance change).
+	cp BASE_STAT_LEVEL + 1
+	ccf
+	ret nc
+	ld b, a ; the stage now
+	sub 2
+	; d / e = multiplier(now) / multiplier(dropped)
+	call MSim_PlayerBoost.Multipliers
+	scf
 	ret
