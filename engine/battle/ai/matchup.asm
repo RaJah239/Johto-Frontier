@@ -247,6 +247,11 @@ AI_MatchupSwitch:
 	; (or any winner, when staying in to lose costs extra: MSim_EagerSwitch)
 	call MSim_EagerSwitch
 	jr c, .take_best
+	; a winner that comes out almost untouched (immune to the player's
+	; locked-in move, say): take it even when staying in only narrowly loses
+	ld a, [wMSimBestTaken]
+	cp 255 / 8 + 1
+	jr c, .take_best
 	ld a, [wMSimBestTaken]
 	cp 3 * 255 / 4 + 1
 	jr nc, .by_damage
