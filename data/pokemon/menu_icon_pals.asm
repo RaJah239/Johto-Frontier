@@ -192,7 +192,7 @@ MonMenuIconPals:
 	icon_pals RED,    RED    ; SOLROCK
 	icon_pals RED,    BLUE   ; LUNATONE
 	icon_pals BLUE, GREEN ; MARSHTOMP
-	icon_pals GRAY,   GREEN  ; WYRDEER
+	icon_pals BLUE, GREEN ; SWAMPERT
 	icon_pals RED,    PURPLE ; DELIBIRD
 	icon_pals PURPLE, PINK   ; SMOOCHUM
 	icon_pals PINK,   PURPLE ; JYNX

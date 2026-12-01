@@ -185,7 +185,7 @@ PokemonNames::
 	db "Solrock@@@"
 	db "Lunatone@@"
 	db "Marshtomp@"
-	db "Wyrdeer@@@"
+	db "Swampert@@"
 	db "Delibird@@"
 	db "Smoochum@@"
 	db "Jynx@@@@@@"

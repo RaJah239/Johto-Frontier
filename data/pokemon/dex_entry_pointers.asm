@@ -186,7 +186,7 @@ PokedexDataPointerTable:
  	dba SolrockPokedexEntry
  	dba LunatonePokedexEntry
  	dba MarshtompPokedexEntry
- 	dba WyrdeerPokedexEntry
+ 	dba SwampertPokedexEntry
  	dba DelibirdPokedexEntry
  	dba SmoochumPokedexEntry
  	dba JynxPokedexEntry

@@ -187,7 +187,7 @@ EvosAttacksPointers::
 	dw SolrockEvosAttacks
 	dw LunatoneEvosAttacks
 	dw MarshtompEvosAttacks
-	dw WyrdeerEvosAttacks
+	dw SwampertEvosAttacks
 	dw DelibirdEvosAttacks
 	dw SmoochumEvosAttacks
 	dw JynxEvosAttacks

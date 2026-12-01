@@ -185,7 +185,7 @@ FramesPointers:
 	dw SolrockFrames
 	dw LunatoneFrames
 	dw MarshtompFrames
-	dw WyrdeerFrames
+	dw SwampertFrames
 	dw DelibirdFrames
 	dw SmoochumFrames
 	dw JynxFrames

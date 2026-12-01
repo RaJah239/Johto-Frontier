@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (48/57)
+## Completed swaps (49/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -59,11 +59,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - SEEL -> DHELMISE 91fa5a9c4 : drop Seel/Dewgong Polar Fang boost; rebalanced pics
 - DEWGONG -> DRAGALGE 3ae7fcfe6 : swap
 - HORSEA -> HONCHKROW fa841e60f : fish tables use Staryu; rebalanced pics
-- STANTLER -> MARSHTOMP  : swap
+- STANTLER -> MARSHTOMP cdf96b2bd : swap
+- WYRDEER -> SWAMPERT  : swap
 
 ## Remaining swaps
 
-- WYRDEER -> SWAMPERT
 - SMOOCHUM -> JUMPLUFF
 - SWINUB -> GROVYLE
 - RIOLU -> SCEPTILE

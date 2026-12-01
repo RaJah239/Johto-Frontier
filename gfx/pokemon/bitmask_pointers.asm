@@ -185,7 +185,7 @@ BitmasksPointers:
 	dw SolrockBitmasks
 	dw LunatoneBitmasks
 	dw MarshtompBitmasks
-	dw WyrdeerBitmasks
+	dw SwampertBitmasks
 	dw DelibirdBitmasks
 	dw SmoochumBitmasks
 	dw JynxBitmasks

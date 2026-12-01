@@ -191,7 +191,7 @@ PokemonCries::
 	mon_cry CRY_SQUIRTLE,   $ffda,  $097 ; SOLROCK
 	mon_cry CRY_SQUIRTLE,   $feda,  $097 ; LUNATONE
 	mon_cry CRY_WOOPER,       -60,  280 ; MARSHTOMP
-	mon_cry CRY_BLASTOISE,    196,   187 ; WYRDEER
+	mon_cry CRY_WOOPER,      -160,  400 ; SWAMPERT
 	mon_cry CRY_TEDDIURSA,      2,   106 ; DELIBIRD
 	mon_cry CRY_MARILL,       104,   256 ; SMOOCHUM
 	mon_cry CRY_DROWZEE,      255,   383 ; JYNX

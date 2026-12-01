@@ -187,7 +187,7 @@ NewPokedexOrder:
 	db SOLROCK
 	db LUNATONE
 	db MARSHTOMP
-	db WYRDEER
+	db SWAMPERT
 	db DELIBIRD
 	db SMOOCHUM
 	db JYNX

@@ -185,7 +185,7 @@ EvolutionMoves::
    db NO_MOVE      ; SOLROCK
    db NO_MOVE      ; LUNATONE
    db NO_MOVE      ; MARSHTOMP
-   db NO_MOVE      ; WYRDEER
+   db NO_MOVE      ; SWAMPERT
    db NO_MOVE      ; DELIBIRD
    db NO_MOVE      ; SMOOCHUM
    db NO_MOVE      ; JYNX

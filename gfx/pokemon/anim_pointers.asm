@@ -185,7 +185,7 @@ AnimationPointers:
 	dw SolrockAnimation
 	dw LunatoneAnimation
 	dw MarshtompAnimation
-	dw WyrdeerAnimation
+	dw SwampertAnimation
 	dw DelibirdAnimation
 	dw SmoochumAnimation
 	dw JynxAnimation

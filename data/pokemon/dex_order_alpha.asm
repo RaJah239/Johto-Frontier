@@ -248,7 +248,7 @@ AlphabeticalPokedexOrder:
 	db KADABRA
 	db WOOPER
 	db WURMPLE
-	db WYRDEER
+	db SWAMPERT
 	db MAGMORTAR
 	db YANMA
 	db YANMEGA

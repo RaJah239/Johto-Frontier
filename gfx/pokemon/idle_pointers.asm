@@ -185,7 +185,7 @@ AnimationIdlePointers:
 	dw SolrockAnimationIdle
 	dw LunatoneAnimationIdle
 	dw MarshtompAnimationIdle
-	dw WyrdeerAnimationIdle
+	dw SwampertAnimationIdle
 	dw DelibirdAnimationIdle
 	dw SmoochumAnimationIdle
 	dw JynxAnimationIdle

@@ -187,7 +187,7 @@ IconPointers:
 	dw SolrockIcon
 	dw LunatoneIcon
 	dw MarshtompIcon
-	dw WyrdeerIcon
+	dw SwampertIcon
 	dw DelibirdIcon
 	dw SmoochumIcon
 	dw JynxIcon
