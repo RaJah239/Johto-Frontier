@@ -175,7 +175,7 @@ AlphabeticalPokedexOrder:
 	db DUSCLOPS
 	db RHYDON
 	db VULPIX
-	db RIOLU
+	db SCEPTILE
 	db ROTOM
 	db MACHOKE
 	db SALAMENCE

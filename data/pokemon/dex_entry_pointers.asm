@@ -203,7 +203,7 @@ PokedexDataPointerTable:
  	dba AbomasnowPokedexEntry
  	dba BaltoyPokedexEntry
  	dba ClaydolPokedexEntry
- 	dba RioluPokedexEntry
+ 	dba SceptilePokedexEntry
  	dba LucarioPokedexEntry
  	dba BronzorPokedexEntry
  	dba BronzongPokedexEntry

@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+SceptileEvosAttacks:
 GrovyleEvosAttacks:
 JumpluffEvosAttacks:
 SwampertEvosAttacks:
@@ -258,7 +259,6 @@ SnoverEvosAttacks:
 AbomasnowEvosAttacks:
 BaltoyEvosAttacks:
 ClaydolEvosAttacks:
-RioluEvosAttacks:
 LucarioEvosAttacks:
 BronzorEvosAttacks:
 BronzongEvosAttacks:

@@ -232,7 +232,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const ABOMASNOW  ; c8
 	const BALTOY     ; c9
 	const CLAYDOL    ; ca
-	const RIOLU      ; cb
+	const SCEPTILE      ; cb
 	const LUCARIO    ; cc
 	const BRONZOR    ; cd
 	const BRONZONG   ; ce

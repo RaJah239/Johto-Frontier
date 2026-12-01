@@ -204,7 +204,7 @@ NewPokedexOrder:
 	db ABOMASNOW
 	db BALTOY
 	db CLAYDOL
-	db RIOLU
+	db SCEPTILE
 	db LUCARIO
 	db BRONZOR
 	db BRONZONG

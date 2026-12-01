@@ -204,7 +204,7 @@ IconPointers:
 	dw AbomasnowIcon
 	dw BaltoyIcon
 	dw ClaydolIcon
-	dw RioluIcon
+	dw SceptileIcon
 	dw LucarioIcon
 	dw BronzorIcon
 	dw BronzongIcon

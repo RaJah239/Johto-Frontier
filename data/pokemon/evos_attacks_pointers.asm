@@ -204,7 +204,7 @@ EvosAttacksPointers::
 	dw AbomasnowEvosAttacks
 	dw BaltoyEvosAttacks
 	dw ClaydolEvosAttacks
-	dw RioluEvosAttacks
+	dw SceptileEvosAttacks
 	dw LucarioEvosAttacks
 	dw BronzorEvosAttacks
 	dw BronzongEvosAttacks

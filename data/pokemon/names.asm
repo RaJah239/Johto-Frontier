@@ -202,7 +202,7 @@ PokemonNames::
 	db "Abomasnow@"
 	db "Baltoy@@@@"
 	db "Claydol@@@"
-	db "Riolu@@@@@"
+	db "Sceptile@@"
 	db "Lucario@@@"
 	db "Bronzor@@@"
 	db "Bronzong@@"

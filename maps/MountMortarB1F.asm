@@ -79,11 +79,11 @@ MountMortarB1FKiyoScript:
 	ifequal PARTY_LENGTH, .NoRoom
 	writethistext
 		text "<PLAYER> received"
-		line "Riolu."
+		line "Mankey."
 		done
 	playsound SFX_CAUGHT_MON
 	waitsfx
-	givepoke RIOLU, 5
+	givepoke MANKEY, 5
 	setevent EVENT_GOT_RIOLU_FROM_KIYO
 	writetext RioluReceivedText
 	waitendtext
@@ -115,7 +115,7 @@ MountMortarB1FKiyoScript:
 	done
 
 RioluReceivedText:
-	text "Riolu is a"
+	text "Mankey is a"
 	line "fighting-type."
 
 	para "It evolves into a"

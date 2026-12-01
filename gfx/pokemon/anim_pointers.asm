@@ -202,7 +202,7 @@ AnimationPointers:
 	dw AbomasnowAnimation
 	dw BaltoyAnimation
 	dw ClaydolAnimation
-	dw RioluAnimation
+	dw SceptileAnimation
 	dw LucarioAnimation
 	dw BronzorAnimation
 	dw BronzongAnimation

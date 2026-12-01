@@ -202,7 +202,7 @@ BitmasksPointers:
 	dw AbomasnowBitmasks
 	dw BaltoyBitmasks
 	dw ClaydolBitmasks
-	dw RioluBitmasks
+	dw SceptileBitmasks
 	dw LucarioBitmasks
 	dw BronzorBitmasks
 	dw BronzongBitmasks

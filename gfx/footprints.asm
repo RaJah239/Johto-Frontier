@@ -208,7 +208,7 @@ Footprints:
  INCBIN "gfx/footprints/abomasnow.1bpp"
  INCBIN "gfx/footprints/dot.1bpp" ; BALTOY
  INCBIN "gfx/footprints/claydol.1bpp"
- INCBIN "gfx/footprints/riolu.1bpp"
+ INCBIN "gfx/footprints/sceptile.1bpp" ; SCEPTILE
  INCBIN "gfx/footprints/lucario.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; BRONZOR
  INCBIN "gfx/footprints/blank.1bpp" ; BRONZONG

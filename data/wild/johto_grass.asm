@@ -319,7 +319,7 @@ JohtoGrassWildMons:
 	db 12, DRILBUR
 	db 12, GLIGAR
 	db 12, ONIX
-	db 5, RIOLU
+	db 5, ONIX
 	; day
 	db 12, DRILBUR
 	db 12, DRILBUR
@@ -327,7 +327,7 @@ JohtoGrassWildMons:
 	db 12, DRILBUR
 	db 12, GLIGAR
 	db 12, ONIX
-	db 5, RIOLU
+	db 5, ONIX
 	; nite
 	db 12, DRILBUR
 	db 12, DRILBUR
@@ -335,7 +335,7 @@ JohtoGrassWildMons:
 	db 12, DRILBUR
 	db 12, GLIGAR
 	db 12, ONIX
-	db 5, RIOLU
+	db 5, ONIX
 	end_grass_wildmons
 
 	def_grass_wildmons UNION_CAVE_B1F
@@ -347,7 +347,7 @@ JohtoGrassWildMons:
 	db 25, DRILBUR
 	db 25, GLIGAR
 	db 25, ONIX
-	db 5, RIOLU
+	db 5, ONIX
 	; day
 	db 25, GABITE
 	db 25, GABITE
@@ -355,7 +355,7 @@ JohtoGrassWildMons:
 	db 25, DRILBUR
 	db 25, GLIGAR
 	db 25, ONIX
-	db 5, RIOLU
+	db 5, ONIX
 	; nite
 	db 25, GABITE
 	db 25, GABITE
@@ -363,7 +363,7 @@ JohtoGrassWildMons:
 	db 25, DRILBUR
 	db 25, GLIGAR
 	db 25, ONIX
-	db 5, RIOLU
+	db 5, ONIX
 	end_grass_wildmons
 
 	def_grass_wildmons UNION_CAVE_B2F
@@ -375,7 +375,7 @@ JohtoGrassWildMons:
 	db 25, DRILBUR
 	db 25, GLIGAR
 	db 25, ONIX
-	db 5, RIOLU
+	db 5, ONIX
 	; day
 	db 25, GABITE
 	db 25, GABITE
@@ -383,7 +383,7 @@ JohtoGrassWildMons:
 	db 25, DRILBUR
 	db 25, GLIGAR
 	db 25, ONIX
-	db 5, RIOLU
+	db 5, ONIX
 	; nite
 	db 25, GABITE
 	db 25, GABITE
@@ -391,7 +391,7 @@ JohtoGrassWildMons:
 	db 25, DRILBUR
 	db 25, GLIGAR
 	db 25, ONIX
-	db 5, RIOLU
+	db 5, ONIX
 	end_grass_wildmons
 
 	def_grass_wildmons ROUTE_5

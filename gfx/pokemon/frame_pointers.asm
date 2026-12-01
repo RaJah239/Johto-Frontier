@@ -202,7 +202,7 @@ FramesPointers:
 	dw AbomasnowFrames
 	dw BaltoyFrames
 	dw ClaydolFrames
-	dw RioluFrames
+	dw SceptileFrames
 	dw LucarioFrames
 	dw BronzorFrames
 	dw BronzongFrames

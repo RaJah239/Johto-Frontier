@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (51/57)
+## Completed swaps (52/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -62,11 +62,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - STANTLER -> MARSHTOMP cdf96b2bd : swap
 - WYRDEER -> SWAMPERT 49086e23c : swap
 - SMOOCHUM -> JUMPLUFF f78de2cec : swap
-- SWINUB -> GROVYLE  : swap
+- SWINUB -> GROVYLE afaac947c : swap
+- RIOLU -> SCEPTILE  : Kiyo gift and encounter use Mankey
 
 ## Remaining swaps
 
-- RIOLU -> SCEPTILE
 - NIDOKING -> CRABOMINABLE
 - REGIROCK -> DONDOZO
 - REGICE -> CYCLIZAR

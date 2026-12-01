@@ -9,6 +9,5 @@ SometimesFleeMons:
 	db HOUNDOUR
 	db MEOWTH
 	db PHANPY
-	db RIOLU
 	db SNUBBULL
 	db -1 ; end

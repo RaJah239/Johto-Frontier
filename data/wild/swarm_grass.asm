@@ -426,29 +426,29 @@ SwarmGrassWildMons:
 	map_id UNION_CAVE_1F
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
 	; day
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
 	; nite
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
-	db 5, RIOLU
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
+	db 5, DRILBUR
 
 ; Rowlet swarm
 	map_id ROUTE_2

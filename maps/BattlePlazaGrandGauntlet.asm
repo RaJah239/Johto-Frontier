@@ -431,7 +431,6 @@ PartyKeeperSpeciesList:
 	db SNEASEL
 	db SNOVER
 	db BALTOY
-	db RIOLU
 	db BRONZOR
 	db SKARMORY
 	db MISDREAVUS
