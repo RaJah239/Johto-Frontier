@@ -510,29 +510,29 @@ SwarmGrassWildMons:
 	map_id ICE_PATH_B3F
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
 	; day
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
 	; nite
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
-	db 5, SMOOCHUM
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
+	db 5, PILOSWINE
 
 ; Snubbull swarm part 5/5 
 	map_id NATIONAL_PARK

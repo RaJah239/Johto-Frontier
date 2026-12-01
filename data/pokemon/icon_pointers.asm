@@ -189,7 +189,7 @@ IconPointers:
 	dw MarshtompIcon
 	dw SwampertIcon
 	dw DelibirdIcon
-	dw SmoochumIcon
+	dw JumpluffIcon
 	dw JynxIcon
 	dw SnoruntIcon
 	dw GlalieIcon

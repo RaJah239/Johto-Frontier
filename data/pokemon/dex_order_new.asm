@@ -189,7 +189,7 @@ NewPokedexOrder:
 	db MARSHTOMP
 	db SWAMPERT
 	db DELIBIRD
-	db SMOOCHUM
+	db JUMPLUFF
 	db JYNX
 	db SNORUNT
 	db GLALIE

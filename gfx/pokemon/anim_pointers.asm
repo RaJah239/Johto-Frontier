@@ -187,7 +187,7 @@ AnimationPointers:
 	dw MarshtompAnimation
 	dw SwampertAnimation
 	dw DelibirdAnimation
-	dw SmoochumAnimation
+	dw JumpluffAnimation
 	dw JynxAnimation
 	dw SnoruntAnimation
 	dw GlalieAnimation

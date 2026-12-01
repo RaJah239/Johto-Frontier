@@ -187,7 +187,7 @@ PokemonNames::
 	db "Marshtomp@"
 	db "Swampert@@"
 	db "Delibird@@"
-	db "Smoochum@@"
+	db "Jumpluff@@"
 	db "Jynx@@@@@@"
 	db "Snorunt@@@"
 	db "Glalie@@@@"

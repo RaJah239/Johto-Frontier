@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+JumpluffEvosAttacks:
 SwampertEvosAttacks:
 MarshtompEvosAttacks:
 HonchkrowEvosAttacks:
@@ -243,7 +244,6 @@ ClefableEvosAttacks:
 SolrockEvosAttacks:
 LunatoneEvosAttacks:
 DelibirdEvosAttacks:
-SmoochumEvosAttacks:
 JynxEvosAttacks:
 SnoruntEvosAttacks:
 GlalieEvosAttacks:

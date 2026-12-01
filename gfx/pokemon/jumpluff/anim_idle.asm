@@ -1,5 +1,5 @@
 	setrepeat 3
-	frame 0, 06
-	frame 4, 06
+	frame 7, 08
+	frame 0, 08
 	dorepeat 1
 	endanim

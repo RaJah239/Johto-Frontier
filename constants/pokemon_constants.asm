@@ -217,7 +217,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const MARSHTOMP   ; b9
 	const SWAMPERT    ; ba
 	const DELIBIRD   ; bb
-	const SMOOCHUM   ; bc
+	const JUMPLUFF   ; bc
 	const JYNX       ; bd
 	const SNORUNT    ; be
 	const GLALIE     ; bf

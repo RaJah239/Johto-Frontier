@@ -192,7 +192,7 @@ AlphabeticalPokedexOrder:
 	db SLOWBRO
 	db SLOWPOKE
 	db SMEARGLE
-	db SMOOCHUM
+	db JUMPLUFF
 	db SNEASEL
 	db SNEASLER
 	db SNORLAX

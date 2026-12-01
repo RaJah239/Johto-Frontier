@@ -193,7 +193,7 @@ Footprints:
  INCBIN "gfx/footprints/marshtomp.1bpp" ; MARSHTOMP
  INCBIN "gfx/footprints/swampert.1bpp" ; SWAMPERT
  INCBIN "gfx/footprints/delibird.1bpp"
- INCBIN "gfx/footprints/smoochum.1bpp"
+ INCBIN "gfx/footprints/jumpluff.1bpp" ; JUMPLUFF
  INCBIN "gfx/footprints/blank.1bpp" ; JYNX
  INCBIN "gfx/footprints/snorunt.1bpp"  
  INCBIN "gfx/footprints/blank.1bpp" ; GLALIE

@@ -189,7 +189,7 @@ EvosAttacksPointers::
 	dw MarshtompEvosAttacks
 	dw SwampertEvosAttacks
 	dw DelibirdEvosAttacks
-	dw SmoochumEvosAttacks
+	dw JumpluffEvosAttacks
 	dw JynxEvosAttacks
 	dw SnoruntEvosAttacks
 	dw GlalieEvosAttacks

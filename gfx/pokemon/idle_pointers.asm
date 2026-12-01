@@ -187,7 +187,7 @@ AnimationIdlePointers:
 	dw MarshtompAnimationIdle
 	dw SwampertAnimationIdle
 	dw DelibirdAnimationIdle
-	dw SmoochumAnimationIdle
+	dw JumpluffAnimationIdle
 	dw JynxAnimationIdle
 	dw SnoruntAnimationIdle
 	dw GlalieAnimationIdle

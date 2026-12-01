@@ -10,6 +10,5 @@ SometimesFleeMons:
 	db MEOWTH
 	db PHANPY
 	db RIOLU
-	db SMOOCHUM
 	db SNUBBULL
 	db -1 ; end

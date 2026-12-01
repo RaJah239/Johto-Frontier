@@ -377,8 +377,8 @@ PokemonPicPointers::
  	dba SwampertBackpic
  	dba DelibirdFrontpic
  	dba DelibirdBackpic
- 	dba SmoochumFrontpic
- 	dba SmoochumBackpic
+ 	dba JumpluffFrontpic
+ 	dba JumpluffBackpic
  	dba JynxFrontpic
  	dba JynxBackpic
  	dba SnoruntFrontpic

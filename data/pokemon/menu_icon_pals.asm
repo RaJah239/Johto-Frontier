@@ -194,7 +194,7 @@ MonMenuIconPals:
 	icon_pals BLUE, GREEN ; MARSHTOMP
 	icon_pals BLUE, GREEN ; SWAMPERT
 	icon_pals RED,    PURPLE ; DELIBIRD
-	icon_pals PURPLE, PINK   ; SMOOCHUM
+	icon_pals GREEN, TEAL ; JUMPLUFF
 	icon_pals PINK,   PURPLE ; JYNX
 	icon_pals BROWN,  TEAL   ; SNORUNT
 	icon_pals BLUE,   RED    ; GLALIE

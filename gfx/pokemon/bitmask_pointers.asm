@@ -187,7 +187,7 @@ BitmasksPointers:
 	dw MarshtompBitmasks
 	dw SwampertBitmasks
 	dw DelibirdBitmasks
-	dw SmoochumBitmasks
+	dw JumpluffBitmasks
 	dw JynxBitmasks
 	dw SnoruntBitmasks
 	dw GlalieBitmasks

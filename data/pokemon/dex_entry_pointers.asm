@@ -188,7 +188,7 @@ PokedexDataPointerTable:
  	dba MarshtompPokedexEntry
  	dba SwampertPokedexEntry
  	dba DelibirdPokedexEntry
- 	dba SmoochumPokedexEntry
+ 	dba JumpluffPokedexEntry
  	dba JynxPokedexEntry
  	dba SnoruntPokedexEntry
  	dba GlaliePokedexEntry

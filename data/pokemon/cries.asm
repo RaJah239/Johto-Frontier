@@ -193,7 +193,7 @@ PokemonCries::
 	mon_cry CRY_WOOPER,       -60,  280 ; MARSHTOMP
 	mon_cry CRY_WOOPER,      -160,  400 ; SWAMPERT
 	mon_cry CRY_TEDDIURSA,      2,   106 ; DELIBIRD
-	mon_cry CRY_MARILL,       104,   256 ; SMOOCHUM
+	mon_cry CRY_SUNFLORA,      80,  220 ; JUMPLUFF
 	mon_cry CRY_DROWZEE,      255,   383 ; JYNX
 	mon_cry CRY_PIDGEY,      $8a8,  $220 ; SNORUNT
 	mon_cry CRY_BULBASAUR,   $fe0,  $150 ; GLALIE

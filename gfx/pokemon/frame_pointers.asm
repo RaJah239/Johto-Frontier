@@ -187,7 +187,7 @@ FramesPointers:
 	dw MarshtompFrames
 	dw SwampertFrames
 	dw DelibirdFrames
-	dw SmoochumFrames
+	dw JumpluffFrames
 	dw JynxFrames
 	dw SnoruntFrames
 	dw GlalieFrames
