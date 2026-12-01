@@ -96,17 +96,19 @@ AI_TrySwitch:
 	and a
 	ret
 
-AI_PlanTeleport::
-; Before the turn order is worked out (BattleTurn). If the enemy's mon knows
-; Teleport, decide now whether it switches out this turn, since Teleport
-; (priority 0, goes last) has to be its move before the order is set:
-; - it would switch (AI_Smart_Switch asked for it, or AI_MatchupSwitch
-;   finds a mon that does better): a faster U-turn / Volt Switch still hits
-;   and switches first (AI_PivotInsteadOfSwitch); otherwise 90% of the time
-;   it uses Teleport, and 10% it switches as usual, so it isn't predictable;
+AI_PlanSwitch::
+; Before the player's menu opens (BattleTurn, right after AIChooseMove):
+; decide now whether the enemy's mon switches out this turn, against the
+; player's mon that's out at the start of the turn, so the AI never reacts to
+; what the player picks (a move, or a switch of its own). The decision is
+; kept in wAITeleportPlan (and wEnemySwitchMonIndex) for TryEnemySwitch:
+; - it would switch (AI_Smart_Switch asked for it, or AI_MatchupSwitch finds
+;   a mon that does better): a faster U-turn / Volt Switch hits and switches
+;   (AI_PivotInsteadOfSwitch); a mon that knows Teleport uses it 90% of the
+;   time (it has to be its move before the turn order is set) and switches
+;   10%; otherwise it switches;
 ; - otherwise it stays in.
-; The decision is kept in wAITeleportPlan for TryEnemySwitch. Without
-; Teleport (and in wild or link battles) nothing changes.
+; Wild and link battles: no plan (TryEnemySwitch decides as before).
 	xor a ; AI_TELEPORT_PLAN_NONE
 	ld [wAITeleportPlan], a
 	ld a, [wBattleMode]
@@ -115,8 +117,6 @@ AI_PlanTeleport::
 	ld a, [wLinkMode]
 	and a
 	ret nz
-	call AI_FindTeleportSlot
-	ret nc
 	ld a, [wEnemyIsSwitching]
 	and a
 	jr nz, .smart_switch
@@ -136,8 +136,11 @@ AI_PlanTeleport::
 	jr c, .stay
 	farcall AI_MatchupSwitch
 	jr nc, .stay
+.would_switch
 	call AI_PivotInsteadOfSwitch
 	jr c, .use_move ; it hits and switches with its pivot move
+	call AI_FindTeleportSlot
+	jr nc, .switch
 	call Random
 	cp 10 percent
 	jr c, .switch
@@ -152,6 +155,9 @@ AI_PlanTeleport::
 	ld [wAITeleportPlan], a
 	ret
 
+.smart_stay
+	xor a
+	ld [wEnemyIsSwitching], a
 .stay
 	ld a, AI_TELEPORT_PLAN_STAY
 	ld [wAITeleportPlan], a
@@ -159,34 +165,39 @@ AI_PlanTeleport::
 
 .smart_switch
 	; AI_Smart_Switch asked for a switch: only where AI_TrySwitch would make
-	; it (not trapped, not set up)
+	; it (not trapped, not set up, another mon left)
 	call IsEnemyTrapped
-	ret c
+	jr c, .smart_stay
 	call IsEnemyStayInMon
-	ret c
+	jr c, .smart_stay
 	ld a, [wEnemyAtkLevel]
 	cp BASE_STAT_LEVEL + 2
-	ret nc
+	jr nc, .smart_stay
 	ld a, [wEnemySAtkLevel]
 	cp BASE_STAT_LEVEL + 2
-	ret nc
+	jr nc, .smart_stay
 	ld a, [wEnemyDefLevel]
 	cp BASE_STAT_LEVEL + 2
-	ret nc
+	jr nc, .smart_stay
 	ld a, [wEnemySDefLevel]
 	cp BASE_STAT_LEVEL + 2
-	ret nc
-	call Random
-	cp 10 percent
-	ret c ; (no plan) it switches as usual
+	jr nc, .smart_stay
+	farcall FindAliveEnemyMons
+	jr c, .smart_stay
+	; which mon: the switch-in picker, against the player's mon now (it takes
+	; that mon's hit coming in)
+	ld a, 1 ; MSIM_MODE_ENTRY_HIT
+	ld [wMSimMode], a
+	farcall FindForcedReplacementInOTParty
+	inc b
+	ld a, b
+	ld [wEnemySwitchMonIndex], a
 	xor a
-	ld [wEnemyIsSwitching], a
-	call .teleport
-	jr .use_move
+	ld [wEnemyIsSwitching], a ; (AI_Switch sets it again when it switches)
+	jr .would_switch
 
 .teleport
-	; Teleport is its move this turn (find its slot again: the checks above
-	; use bc)
+	; Teleport is its move this turn
 	call AI_FindTeleportSlot
 	ld a, c
 	ld [wCurEnemyMoveNum], a

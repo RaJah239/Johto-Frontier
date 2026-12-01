@@ -156,6 +156,8 @@ BattleTurn:
 
 	call UpdateBattleMonInParty
 	farcall AIChooseMove
+	; and whether it switches out, before the player picks anything
+	farcall AI_PlanSwitch
 
 	farcall CheckPlayerLockedIn
 	jr c, .skip_iteration
@@ -177,9 +179,6 @@ BattleTurn:
 
 	call EnemyTriesToFlee
 	ret c
-
-	; the AI's switch decision, before the turn order: it may Teleport out
-	farcall AI_PlanTeleport
 
 	farcall DetermineMoveOrder
 	jr c, .false
@@ -833,7 +832,7 @@ TryEnemySwitch:
 ; (wEnemyIsSwitching), try it (AI_TrySwitch: not when trapped, set up or
 ; alone; the switch-in picker chooses the mon); otherwise
 ; use AI_TryMatchupSwitch. Return carry if the enemy switched.
-; If AI_PlanTeleport already decided (an enemy that knows Teleport), do that.
+; In trainer battles AI_PlanSwitch decided it before the player's menu: do that.
 	ld a, [wAITeleportPlan]
 	and a ; AI_TELEPORT_PLAN_NONE
 	jr z, .no_plan
