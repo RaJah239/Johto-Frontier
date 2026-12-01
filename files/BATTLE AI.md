@@ -268,6 +268,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 **What it decides:**
 - **Its Pokémon wins:** it stays in.
 - **Its Pokémon loses badly** (you'd keep more than 1/4 of your HP): it switches to the Pokémon that wins **comfortably** (keeps at least 1/4 of its own HP), picking the one that loses the smallest share of its HP.
+- **Another Pokémon would win almost untouched** (losing at most 1/8 of its HP, like a Fairy type against your Pokémon locked into Outrage): it switches to it even if its Pokémon would only narrowly lose.
 - **It switches to any Pokémon that wins**, even narrowly, when staying in to lose would cost extra:
   - your Pokémon has a knock-out ability that would go off (Moxie, Ignis, Flash Step, Blood Lust below +3; Life Drain when hurt; Renewal with a status): it won't hand you the boost
   - its Pokémon has **Regenerator** and is at 2/3 HP or less: switching out heals it a third
