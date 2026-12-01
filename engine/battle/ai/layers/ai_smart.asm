@@ -4302,6 +4302,13 @@ AI_Smart_Pursuit:
 
 	call AICheckPlayerQuarterHP
 	jr nc, .encourage
+
+; a player who keeps switching out (AI_SWITCHY_PLAYER) will likely do it
+; again: Pursuit hits a switching target twice as hard
+	ld a, [wAIPlayerSwitchCount]
+	cp AI_SWITCHY_PLAYER
+	jmp nc, StandardEncourage
+
 	call AI_50_50
 	ret c
 	inc [hl]

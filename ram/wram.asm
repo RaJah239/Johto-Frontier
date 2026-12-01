@@ -3502,6 +3502,10 @@ SECTION "AI Switch Count", WRAM0
 
 wAISwitchCount:: db ; voluntary switches the enemy made this battle (AI_Switch)
 
+SECTION "AI Player Switches", WRAM0
+
+wAIPlayerSwitchCount:: db ; voluntary switches the player made this battle (from the battle menu), at most 255
+
 SECTION "AI Matchup Save", WRAMX, BANK[5]
 
 ; the active enemy mon's battle data while the matchup simulation borrows it

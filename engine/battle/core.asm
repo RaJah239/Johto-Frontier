@@ -8,6 +8,7 @@ DoBattle:
 	ld [wBattlePlayerAction], a
 	ld [wBattleEnded], a
 	ld [wAISwitchCount], a
+	ld [wAIPlayerSwitchCount], a
 	inc a
 	ld [wBattleHasJustStarted], a
 	ld hl, wOTPartyMon1HP
@@ -4857,6 +4858,12 @@ TryPlayerSwitch:
 .try_switch
 	call CheckIfCurPartyMonIsFitToFight
 	jmp z, BattleMenuPKMN_Loop
+	; the AI keeps count of the player's switches (AI_SWITCHY_PLAYER)
+	ld hl, wAIPlayerSwitchCount
+	inc [hl]
+	jr nz, .counted
+	dec [hl]
+.counted
 	ld a, [wCurBattleMon]
 	ld [wLastPlayerMon], a
 	ld a, BATTLEPLAYERACTION_SWITCH
