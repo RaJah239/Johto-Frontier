@@ -1,0 +1,235 @@
+AI_PredictSwitchIn:
+; Farcalled by AIChooseMove after AI_MoveChoiceFinal.
+; When the player's mon is losing (the move choice found a winning move) and
+; the player has switched out before this battle (wAIPlayerSwitchCount), it
+; may switch again. Among the moves tied for the best score, the attacks that
+; its likely switch-in resists (or is immune to) lose the tie, as long as one
+; tied attack hits that mon at least neutrally. The likely switch-in is the
+; healthy benched mon that the tied attacks hit worst (by type).
+	ld a, [wAIPlayerSwitchCount]
+	and a
+	ret z
+	ld a, [wMSimMoveWinsVs]
+	and a
+	ret z
+
+	; d = the lowest score
+	ld hl, wEnemyMonMoves
+	ld de, wEnemyAIMoveScores
+	lb bc, NUM_MOVES, $ff
+.find_min
+	ld a, [hli]
+	and a
+	jr z, .min_next
+	ld a, [de]
+	cp c
+	jr nc, .min_next
+	ld c, a
+.min_next
+	inc de
+	dec b
+	jr nz, .find_min
+	ld d, c
+
+	; b = how many moves share it, e = those that do damage (bit = slot)
+	ld bc, 0
+	ld e, b
+.tie_loop
+	call .SlotMove
+	jr z, .tie_next
+	ld a, [hl]
+	cp d
+	jr nz, .tie_next
+	inc b
+	push bc
+	push de
+	call .SlotMove
+	dec a
+	ld hl, Moves + MOVE_POWER
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+	ld a, BANK(Moves)
+	call GetFarByte
+	pop de
+	pop bc
+	and a
+	jr z, .tie_next
+	call .SlotBit
+	or e
+	ld e, a
+.tie_next
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .tie_loop
+	ld a, b
+	cp 2
+	ret c
+	ld a, e
+	and a
+	ret z
+	ld [wAIPredictMoves], a
+
+	ldh a, [hBattleTurn]
+	push af
+	ld a, 1 ; the enemy's moves hit the player's side
+	ldh [hBattleTurn], a
+
+	; e = the likely switch-in ($ff: none), d = the best matchup of the
+	; tied attacks against it (lower is better for the player)
+	ld de, $ffff
+	ld c, 0
+.mon_loop
+	ld a, [wPartyCount]
+	cp c
+	jr z, .mons_done
+	ld a, [wCurBattleMon]
+	cp c
+	jr z, .mon_next
+	ld hl, wPartySpecies
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	cp EGG
+	jr z, .mon_next
+	push bc
+	push de
+	push af
+	ld hl, wPartyMon1HP
+	ld a, c
+	call GetPartyLocation
+	pop af
+	ld b, a
+	ld a, [hli]
+	or [hl]
+	ld a, b
+	jr z, .fainted
+	call .LoadTypes
+	call .Matchups
+	ld a, b
+	pop de
+	pop bc
+	cp d
+	jr nc, .mon_next
+	ld d, a
+	ld e, c
+	jr .mon_next
+
+.fainted
+	pop de
+	pop bc
+.mon_next
+	inc c
+	jr .mon_loop
+
+.mons_done
+	ld a, e
+	cp $ff
+	jr z, .done
+	ld hl, wPartySpecies
+	ld c, a
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	call .LoadTypes
+	call .Matchups
+	; e = the tied attacks it resists: they lose the tie, unless all do
+	ld a, [wAIPredictMoves]
+	cp e
+	jr z, .done
+	ld c, 0
+.demote
+	srl e
+	jr nc, .demote_next
+	ld hl, wEnemyAIMoveScores
+	ld b, 0
+	add hl, bc
+	inc [hl]
+.demote_next
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .demote
+.done
+	pop af
+	ldh [hBattleTurn], a
+	ret
+
+.SlotMove:
+; c = slot: a = its move, hl = its score; z if the slot is empty.
+	push bc
+	ld b, 0
+	ld hl, wEnemyMonMoves
+	add hl, bc
+	ld a, [hl]
+	ld hl, wEnemyAIMoveScores
+	add hl, bc
+	pop bc
+	and a
+	ret
+
+.SlotBit:
+; a = 1 << c
+	push bc
+	ld a, 1
+	inc c
+.bit_loop
+	dec c
+	jr z, .bit_done
+	add a
+	jr .bit_loop
+.bit_done
+	pop bc
+	ret
+
+.LoadTypes:
+; a = species: wAIPredictTypes = its types.
+	dec a
+	ld hl, BaseData + BASE_TYPES
+	ld bc, BASE_DATA_SIZE
+	call AddNTimes
+	ld de, wAIPredictTypes
+	ld bc, 2
+	ld a, BANK(BaseData)
+	jmp FarCopyBytes
+
+.Matchups:
+; The moves in wAIPredictMoves against the types in wAIPredictTypes:
+; b = the best effectiveness, e = the moves it resists (bit = slot).
+	ld a, [wAIPredictMoves]
+	ld d, a
+	lb bc, 0, 0
+	ld e, b
+.matchup_loop
+	srl d
+	jr nc, .matchup_next
+	push bc
+	push de
+	call .SlotMove
+	dec a
+	ld hl, Moves + MOVE_TYPE
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+	ld a, BANK(Moves)
+	call GetFarByte
+	and TYPE_MASK
+	ld hl, wAIPredictTypes
+	newfarcall CheckTypeMatchup
+	pop de
+	pop bc
+	ld a, [wTypeMatchup]
+	cp b
+	jr c, .not_best
+	ld b, a
+.not_best
+	cp EFFECTIVE
+	jr nc, .matchup_next
+	call .SlotBit
+	or e
+	ld e, a
+.matchup_next
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .matchup_loop
+	ret

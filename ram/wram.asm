@@ -3506,6 +3506,11 @@ SECTION "AI Player Switches", WRAM0
 
 wAIPlayerSwitchCount:: db ; voluntary switches the player made this battle (from the battle menu), at most 255
 
+SECTION "AI Switch Prediction RAM", WRAM0
+
+wAIPredictTypes:: ds 2 ; AI_PredictSwitchIn: a player mon's types
+wAIPredictMoves:: db ; AI_PredictSwitchIn: the tied attacks (bit = move slot)
+
 SECTION "AI Matchup Save", WRAMX, BANK[5]
 
 ; the active enemy mon's battle data while the matchup simulation borrows it

@@ -182,6 +182,9 @@ INCLUDE "engine/battle/ai/switch_in.asm"
 SECTION "AI Damage Race", ROMX
 INCLUDE "engine/battle/ai/damage_race.asm"
 
+SECTION "AI Switch Prediction", ROMX
+INCLUDE "engine/battle/ai/switch_prediction.asm"
+
 SECTION "AI Normalize Scores", ROMX
 INCLUDE "engine/battle/ai/normalize_scores.asm"
 
