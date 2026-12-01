@@ -3513,6 +3513,7 @@ wMSimRecoil:: db ; MSIM_*_RECOIL_F
 SECTION "AI Matchup Traps", WRAM0
 
 wMSimTrapTurns:: db ; trap damage turns left (MSIM_TRAP_*_MASK)
+wMSimFieldTurns:: db ; the enemy's first-turn field effects (MSIM_FIELD_*_MASK)
 
 SECTION "AI Matchup Player Setup", WRAM0
 

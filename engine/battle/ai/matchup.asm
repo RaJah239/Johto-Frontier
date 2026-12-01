@@ -114,6 +114,11 @@ DEF MSIM_E_STANCE_F  EQU 3 ; (per run) Aegislash has left Defense Mode
 DEF MSIM_P_STANCE_F  EQU 4
 DEF MSIM_E_TRAPS_F   EQU 5 ; the enemy's strongest move traps (Wrap, Fire Spin...)
 DEF MSIM_P_TRAPS_F   EQU 6
+DEF MSIM_SCREEN_SPECIAL_F EQU 7 ; (per run) the enemy's screen is Light Screen
+
+; wMSimFieldTurns: bits 3-5 = turns left of the enemy's new screen (Reflect /
+; Light Screen, MSim_ApplyT1Field)
+DEF MSIM_FIELD_SCREEN_MASK EQU %00111000
 
 ; wMSimTrapTurns: bits 0-2 = the enemy's mon's trap damage turns left (1/8
 ; each end of turn), bits 3-5 = the player's mon's
@@ -175,6 +180,8 @@ DEF MSIM_T1_PRIO_F  EQU 7
 DEF MSIM_FIELD_F EQU 7
 DEF MSIM_FIELD_COUNTER     EQU $81
 DEF MSIM_FIELD_MIRROR_COAT EQU $82
+DEF MSIM_FIELD_REFLECT      EQU $83
+DEF MSIM_FIELD_LIGHT_SCREEN EQU $84
 
 ; wMSimInflict / wMSimT1Effect
 DEF MSIM_INF_PSN_F  EQU 0
@@ -2322,6 +2329,8 @@ MSim_SetupSides:
 	res MSIM_E_STANCE_F, [hl]
 	res MSIM_P_STANCE_F, [hl]
 	call MSim_SetupTraps
+	xor a
+	ld [wMSimFieldTurns], a
 	; the player's planned boosts (MSim_PlayerSetupTurn), all still to use
 	ld a, [wMSimPlayerBoostTurns]
 	and $f0
@@ -3423,6 +3432,7 @@ MSim_EndOfTurn:
 	call MSim_TrapDamage
 	and a
 	ret nz
+	call MSim_FieldTurnEnd
 	call MSim_TurnEndAbilities
 	and a
 	ret nz
@@ -5249,6 +5259,9 @@ MSim_EvalSlot:
 	ld a, [wMSimMode]
 	bit MSIM_MODE_SETUP_F, a
 	jmp z, .not_simulated ; (2nd pass)
+	; a first-turn effect that isn't a status (screens...)
+	call MSim_T1FieldCode
+	jmp nz, .field_run
 	call MSim_T1Inflict
 	jmp z, .not_simulated
 	ld [wMSimT1Effect], a
@@ -6368,6 +6381,10 @@ MSim_ApplyT1Field:
 	jr z, .counter
 	cp MSIM_FIELD_MIRROR_COAT
 	jr z, .mirror_coat
+	cp MSIM_FIELD_REFLECT
+	jr z, .reflect
+	cp MSIM_FIELD_LIGHT_SCREEN
+	jr z, .light_screen
 .none
 	xor a
 	ret
@@ -6424,3 +6441,102 @@ MSim_ApplyT1Field:
 	ret c
 	xor a
 	ret
+
+.reflect
+	ld c, 0 ; physical
+	jr .screen
+.light_screen
+	ld c, 1 ; special
+.screen
+	; halves the player's hits of that kind for this turn and 4 more (not
+	; with Infiltrator)
+	push bc
+	ld a, [wBattleMonSpecies]
+	ld hl, InfiltratorPokemon
+	ld d, BANK(InfiltratorPokemon)
+	call MSim_IsInFarAbilityList
+	pop bc
+	jr c, .none
+	call MSim_PlayerHitsSpecial
+	cp c
+	jr nz, .none ; (it doesn't stop the player's hits)
+	ld hl, wMSimRecoil
+	res MSIM_SCREEN_SPECIAL_F, [hl]
+	dec c
+	jr nz, .got_kind
+	set MSIM_SCREEN_SPECIAL_F, [hl]
+.got_kind
+	ld a, [wMSimFieldTurns]
+	and ~MSIM_FIELD_SCREEN_MASK
+	or 4 << 3
+	ld [wMSimFieldTurns], a
+	ld de, 1 << 8 | 2
+	call MSim_ScalePlayerHits
+	xor a
+	ret
+
+MSim_PlayerHitsSpecial:
+; a = 1 if the player's mon hits with special moves (its Sp. Atk is above its
+; Attack), else 0 (as MSim_PlayerBoost). Preserves bc.
+	ld a, [wBattleMonSpclAtk]
+	ld d, a
+	ld a, [wBattleMonSpclAtk + 1]
+	ld e, a
+	ld a, [wBattleMonAttack + 1]
+	sub e
+	ld a, [wBattleMonAttack]
+	sbc d
+	ld a, 0
+	rla
+	ret
+
+MSim_ScalePlayerHits:
+; The player's hit words *= d / e.
+	ld hl, wMSimPlayerDmg
+	call MSim_ScaleWord
+	ld hl, wMSimPlayerPrioDmg
+	call MSim_ScaleWord
+	ld hl, wMSimPlayerGWDmg
+	call MSim_ScaleWord
+	ld hl, wMSimPlayerHBDmg
+	jmp MSim_ScaleWord
+
+MSim_T1FieldCode:
+; c = a status move's effect: a = its MSIM_FIELD_* code when MSim_ApplyT1Field
+; plays it out (nz), or z.
+	ld a, c
+	cp EFFECT_REFLECT
+	jr z, .reflect
+	cp EFFECT_LIGHT_SCREEN
+	jr z, .light_screen
+.none
+	xor a
+	ret
+.reflect
+	ld a, [wEnemyScreens]
+	bit SCREENS_REFLECT, a
+	jr nz, .none
+	ld a, MSIM_FIELD_REFLECT
+	and a
+	ret
+.light_screen
+	ld a, [wEnemyScreens]
+	bit SCREENS_LIGHT_SCREEN, a
+	jr nz, .none
+	ld a, MSIM_FIELD_LIGHT_SCREEN
+	and a
+	ret
+
+MSim_FieldTurnEnd:
+; (MSim_EndOfTurn) The enemy's new screen wears off after its turns.
+	ld hl, wMSimFieldTurns
+	ld a, [hl]
+	and MSIM_FIELD_SCREEN_MASK
+	ret z
+	ld a, [hl]
+	sub 1 << 3
+	ld [hl], a
+	and MSIM_FIELD_SCREEN_MASK
+	ret nz
+	ld de, 2 << 8 | 1
+	jr MSim_ScalePlayerHits
