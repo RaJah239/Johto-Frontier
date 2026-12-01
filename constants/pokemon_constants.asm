@@ -201,7 +201,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const DUSKNOIR  ; a9
 	const CHINCHOU   ; aa
 	const LANTURN    ; ab
-	const MANTINE    ; ac
+	const EELEKTROSS    ; ac
 	const TENTACOOL  ; ad
 	const TENTACRUEL ; ae
 	const SEEL       ; af

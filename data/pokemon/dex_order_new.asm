@@ -173,7 +173,7 @@ NewPokedexOrder:
 	db DUSKNOIR
 	db CHINCHOU
 	db LANTURN
-	db MANTINE
+	db EELEKTROSS
 	db TENTACOOL
 	db TENTACRUEL
 	db SEEL

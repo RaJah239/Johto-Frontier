@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (43/57)
+## Completed swaps (44/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -54,11 +54,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - ELEKID -> CLOYSTER ad645480b : swap
 - MAGNEMITE -> VIKAVOLT 41d2af2b1 : Rocket B1F wildmon uses Magneton
 - REMORAID -> DUSCLOPS 1d50a290a : fish tables use Feebas
-- OCTILLERY -> DUSKNOIR  : swap; rebalanced pics
+- OCTILLERY -> DUSKNOIR d7cf995f8 : swap; rebalanced pics
+- MANTINE -> EELEKTROSS  : swap
 
 ## Remaining swaps
 
-- MANTINE -> EELEKTROSS
 - SEEL -> DHELMISE
 - DEWGONG -> DRAGALGE
 - HORSEA -> HONCHKROW

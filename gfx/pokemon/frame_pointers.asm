@@ -171,7 +171,7 @@ FramesPointers:
 	dw DusknoirFrames
 	dw ChinchouFrames
 	dw LanturnFrames
-	dw MantineFrames
+	dw EelektrossFrames
 	dw TentacoolFrames
 	dw TentacruelFrames
 	dw SeelFrames

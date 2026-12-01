@@ -173,7 +173,7 @@ IconPointers:
 	dw DusknoirIcon
 	dw ChinchouIcon
 	dw LanturnIcon
-	dw MantineIcon
+	dw EelektrossIcon
 	dw TentacoolIcon
 	dw TentacruelIcon
 	dw SeelIcon

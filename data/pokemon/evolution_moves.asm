@@ -171,7 +171,7 @@ EvolutionMoves::
    db NO_MOVE      ; DUSKNOIR
    db NO_MOVE      ; CHINCHOU
    db NO_MOVE      ; LANTURN
-   db NO_MOVE      ; MANTINE
+   db NO_MOVE      ; EELEKTROSS
    db NO_MOVE      ; TENTACOOL
    db NO_MOVE      ; TENTACRUEL
    db NO_MOVE      ; SEEL

@@ -171,7 +171,7 @@ AnimationIdlePointers:
 	dw DusknoirAnimationIdle
 	dw ChinchouAnimationIdle
 	dw LanturnAnimationIdle
-	dw MantineAnimationIdle
+	dw EelektrossAnimationIdle
 	dw TentacoolAnimationIdle
 	dw TentacruelAnimationIdle
 	dw SeelAnimationIdle

@@ -127,7 +127,7 @@ AlphabeticalPokedexOrder:
 	db DRAGONITE
 	db MAMOSWINE
 	db MANKEY
-	db MANTINE
+	db EELEKTROSS
 	db ROSERADE
 	db MARILL
 	db MEGANIUM

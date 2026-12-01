@@ -421,7 +421,6 @@ PartyKeeperSpeciesList:
 	db CORSOLA
 	db STARYU
 	db CHINCHOU
-	db MANTINE
 	db TENTACOOL
 	db SEEL
 	db HORSEA

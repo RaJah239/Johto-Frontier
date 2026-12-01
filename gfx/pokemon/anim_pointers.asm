@@ -171,7 +171,7 @@ AnimationPointers:
 	dw DusknoirAnimation
 	dw ChinchouAnimation
 	dw LanturnAnimation
-	dw MantineAnimation
+	dw EelektrossAnimation
 	dw TentacoolAnimation
 	dw TentacruelAnimation
 	dw SeelAnimation

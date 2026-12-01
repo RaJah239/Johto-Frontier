@@ -178,7 +178,7 @@ MonMenuIconPals:
 	icon_pals PURPLE, PINK ; DUSKNOIR
 	icon_pals BLUE,   BLUE   ; CHINCHOU
 	icon_pals BLUE,   PURPLE ; LANTURN
-	icon_pals BLUE,   TEAL   ; MANTINE
+	icon_pals BROWN, GRAY ; EELEKTROSS
 	icon_pals BLUE,   TEAL   ; TENTACOOL
 	icon_pals BLUE,   TEAL   ; TENTACRUEL
 	icon_pals BLUE,   GRAY   ; SEEL

@@ -177,7 +177,7 @@ PokemonCries::
 	mon_cry CRY_GRIMER,      -140,  400 ; DUSKNOIR
 	mon_cry CRY_CYNDAQUIL,    969,   320 ; CHINCHOU
 	mon_cry CRY_CYNDAQUIL,    720,   272 ; LANTURN
-	mon_cry CRY_MANTINE,     -190,   240 ; MANTINE
+	mon_cry CRY_EKANS,       -140,  400 ; EELEKTROSS
 	mon_cry CRY_VENONAT,        0,   256 ; TENTACOOL
 	mon_cry CRY_VENONAT,      238,   383 ; TENTACRUEL
 	mon_cry CRY_SEEL,         136,   320 ; SEEL

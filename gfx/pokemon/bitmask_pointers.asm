@@ -171,7 +171,7 @@ BitmasksPointers:
 	dw DusknoirBitmasks
 	dw ChinchouBitmasks
 	dw LanturnBitmasks
-	dw MantineBitmasks
+	dw EelektrossBitmasks
 	dw TentacoolBitmasks
 	dw TentacruelBitmasks
 	dw SeelBitmasks

@@ -173,7 +173,7 @@ EvosAttacksPointers::
 	dw DusknoirEvosAttacks
 	dw ChinchouEvosAttacks
 	dw LanturnEvosAttacks
-	dw MantineEvosAttacks
+	dw EelektrossEvosAttacks
 	dw TentacoolEvosAttacks
 	dw TentacruelEvosAttacks
 	dw SeelEvosAttacks

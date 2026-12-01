@@ -177,7 +177,7 @@ Footprints:
  INCBIN "gfx/footprints/dusknoir.1bpp" ; DUSKNOIR
  INCBIN "gfx/footprints/blank.1bpp" ; CHINCHOU
  INCBIN "gfx/footprints/blank.1bpp" ; LANTURN
- INCBIN "gfx/footprints/blank.1bpp" ; MANTINE
+ INCBIN "gfx/footprints/eelektross.1bpp" ; EELEKTROSS
  INCBIN "gfx/footprints/blank.1bpp" ; TENTACOOL
  INCBIN "gfx/footprints/blank.1bpp" ; TENTACRUEL
  INCBIN "gfx/footprints/blank.1bpp" ; SEEL

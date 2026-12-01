@@ -172,7 +172,7 @@ PokedexDataPointerTable:
  	dba DusknoirPokedexEntry
  	dba ChinchouPokedexEntry
  	dba LanturnPokedexEntry
- 	dba MantinePokedexEntry
+ 	dba EelektrossPokedexEntry
  	dba TentacoolPokedexEntry
  	dba TentacruelPokedexEntry
  	dba SeelPokedexEntry

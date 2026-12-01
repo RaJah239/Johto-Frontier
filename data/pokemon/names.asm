@@ -171,7 +171,7 @@ PokemonNames::
 	db "Dusknoir@@"
 	db "Chinchou@@"
 	db "Lanturn@@@"
-	db "Mantine@@@"
+	db "Eelektross"
 	db "Tentacool@"
 	db "Tentacruel"
 	db "Seel@@@@@@"
