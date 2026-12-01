@@ -145,7 +145,7 @@ Each kind of move gets its own check. The main ones:
 When you could knock it out this turn (your strongest roll), it strongly avoids stall moves, so it attacks while it still can: Leer, Growl, Disable, Counter, Leech Seed, Growth, Agility, Screech, Harden, Defense Curl, Light Screen, Haze, Reflect, Focus Energy, Amnesia, Transform, Splash and Substitute.
 
 ### 6. Aggressive
-It finds its single most damaging move against you and slightly avoids every other attack, so it usually uses its strongest hit. It compares *expected* damage: a hit counts for no more than the HP you have left, times the move's accuracy. So a sure Thunderbolt beats a 70% Thunder, and of two moves that would knock you out it prefers the one that can't miss. These moves don't count as its strongest:
+It finds its single most damaging move against you and slightly avoids every other attack, so it usually uses its strongest hit. It compares *expected* damage: a hit counts for no more than the HP you have left, times the move's accuracy. So a sure Thunderbolt beats a 70% Thunder, and of two moves that would knock you out it prefers the one that can't miss. It also counts the average gain from critical hits (1.5x) by the move's critical stage: 1/24 normally, 1/8 at +1, 1/2 at +2, always at +3 or more (Focus Energy +2, high-critical moves like Slash +1, Scope Lens +1, Super Luck +1; none against Crit Guard). Pursuit counts double when you'll likely switch out. These moves don't count as its strongest:
 - Explosion
 - moves your ability makes you immune to
 
@@ -175,6 +175,7 @@ These run after everything above and can override it.
 ### 8. Playing out each move
 Last of all, the AI plays out every move it was seriously considering: any move whose score is close to its favourite's. It asks: "if I use this move now and then fight on as well as I can, do I win?" It uses the same simulation as [the 1-on-1 check](#the-1-on-1-check).
 - **Attacks** hit with their own damage (weakest roll) and priority on the first turn. An attack that would do nothing now (Dream Eater while you're awake, or a move you're immune to) isn't played out, so it can't "win".
+- **Accuracy:** an attack that can miss (below 100%, counting Keen Eye) only wins if it also wins after missing on the first turn. Against a sleeping target or with No Guard it can't miss.
 - **Hyper Beam and Giga Impact** cost the next turn: when it plays one out, its Pokémon does nothing the turn after (unless it has Overdrive). So it no longer thinks "Hyper Beam every turn" wins a fight it would lose, and it will often use a normal attack first and save Hyper Beam for the knock-out.
 - **Boosting moves** start a set-up plan (see [Setting up](#the-1-on-1-check) below): it boosts once, twice or more before attacking, healing in between when it needs to, with you getting a hit every turn. If any number of boosts wins, the boosting move wins. A boost that raises nothing (its stats are all at +6), or any boost with Contrary, isn't played out.
 - **Healing moves** heal on the first turn, but they're only tried when it actually needs to heal: it can't knock you out first, your next hit (two hits, if it's slower) would knock it out, and the heal is bigger than that hit. Otherwise healing early would just waste a turn. If just fighting on after the heal would lose, it also tries healing and then setting up, so a Pokémon that's in knock-out range can heal first and then boost its way to a win.
@@ -187,15 +188,18 @@ Last of all, the AI plays out every move it was seriously considering: any move 
 
   A status can't work if you already have one, are behind a Substitute or Safeguard, have Magic Bounce, Leaf Guard in the sun, or Poison Heal (for poison), or your type is immune (Ground vs Thunder Wave, Poison and Steel vs poison, Fire vs burn, Grass vs Leech Seed).
 - **Haze, Roar and Whirlwind** are played out when they'd undo something: your raised stats (and, for Haze, its own lowered ones). You still get your hit that turn: boosted if you move first (always against Roar and Whirlwind, which go last), otherwise after your stats are back to normal. Then the fight goes on without your boosts. Roar and Whirlwind count as if the Pokémon you'd send in were the same one without its boosts. They aren't played out against your last Pokémon or Suction Cups.
+- **Destiny Bond:** when it moves first and your hit would knock it out this turn (no Sturdy or Focus Sash), your Pokémon goes down with it.
+- **Perish Song:** when your Pokémon can't switch out (its Mean Look or Wrap, or you have nothing to switch to) and isn't perishing already, its Pokémon can switch out (another Pokémon left, not trapped), and it lives through the next 3 turns: your Pokémon perishes.
+
+  Both count like a knock-out while going down: used when nothing wins.
 
 Attacks and healing moves are played out first. **Boosting, status and anti-boost moves are only played out if no attack wins**: when attacking already wins, setting up only gives you time to heal, switch or set up yourself.
 
-**You setting up:** an attack, heal or status move only counts as a win if your Pokémon couldn't turn the fight around by using its boosting move (Swords Dance, Nasty Plot, Dragon Dance, Calm Mind, Bulk Up, Quiver Dance, Agility, Amnesia, Growth, Mystic Dance or Fury Drive) once or twice first and then attacking. On those turns you boost instead of attacking (unless your hit would already knock it out, or you heal, sleep or recharge), and it hits you every turn, before the boost if it moves first. Each boost changes your hits, its hits on you and the turn order by the usual stat stage multipliers (worked out from your current stages, up to +6). It isn't checked when your Pokémon:
+**You setting up:** an attack, heal or status move only counts as a win if your Pokémon couldn't turn the fight around by using its boosting move (Swords Dance, Nasty Plot, Dragon Dance, Calm Mind, Bulk Up, Quiver Dance, Agility, Amnesia, Growth, Mystic Dance or Fury Drive) once or twice first and then attacking. On those turns you boost instead of attacking (unless your hit would already knock it out, or you heal, sleep or recharge), and it hits you every turn, before the boost if it moves first. This also covers its own set-up plans: Swords Dance only wins if it still wins when you boost back. Each boost changes your hits, its hits on you and the turn order by the usual stat stage multipliers (worked out from your current stages, up to +6). It isn't checked when your Pokémon:
 - is Taunted, Encored, locked into a move by a Choice item, in the middle of Outrage, Thrash, Rollout or a charging move, asleep for more than this turn, or recharging
 - has Contrary
 - faces its Pokémon with Unaware, which ignores your boosts
 
-Its own boosting moves are still played out against you just attacking; the setup race check below covers them.
 
 Then:
 - **If any of those moves wins**, it uses the winning move that leaves it with the most HP, preferring moves that can't miss. This overrides everything above, and it stays in to use it (it won't switch away from a winning plan at the start of the turn).
@@ -206,10 +210,9 @@ So it picks Toxic, Thunder Wave, Swords Dance, Recover or Haze because they *win
 
 ### 9. After playing out
 A few more checks cover what the 1-on-1 doesn't:
-- **Setup race:** the 1-on-1 assumes you just attack. If your Pokémon is faster, isn't Taunted or asleep, and has its own boosting move (Swords Dance, Nasty Plot, Calm Mind, Bulk Up, Dragon Dance, Quiver Dance, Mystic Dance, Fury Drive, Growth or Curse) with PP left, your boosts would land first. Its own boosting moves are then avoided (+2), so it attacks instead. A boosting move that is its only winning move is still used.
+- **Added effects:** among the moves tied for its best (several winning attacks, say), the ones whose added effect would work now win the tie, the bigger chance first: a status your Pokémon can get (not against Magic Bounce), a flinch when it moves first, or a stat drop (not through a Substitute).
 - **Last turn:** when no move wins, it moves first but can't survive your next hit (your strongest roll; no Focus Sash or Sturdy, and you have no priority move), and its best attack would take less than a third of your HP, it spends its last move on something that outlasts its Pokémon: Spikes, Stealth Rock, Toxic Spikes or Sticky Web (not up yet, and you have another Pokémon), Reflect or Light Screen (not up yet), a status move (you have no status, Substitute or Safeguard) or Leech Seed (you aren't seeded or behind a Substitute).
 - **Your likely switch-in:** when it has a winning move and you'll likely switch out (you've switched out before this battle, or you're locked into a status move or a move its Pokémon resists), it works out which of your healthy benched Pokémon its best moves hit worst (by type). Among the moves tied for its best, attacks that Pokémon resists or is immune to lose the tie, as long as another tied attack hits it at least neutrally. So with Thunderbolt and Surf both winning, it uses Surf if your Ground type is waiting.
-- **Regular trainers** are a little looser (see [Boss and regular trainers](#boss-and-regular-trainers)): a quarter of the time, a move one point behind its favourite can be picked too. Winning moves are always far ahead, so this never throws a win away.
 
 ## Switching
 
@@ -218,7 +221,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 
 **How a 1-on-1 is played out:**
 - Each side uses its strongest attack every turn. **Hyper Beam and Giga Impact** are only used when they'd knock the other out and the strongest other attack wouldn't, or when they'd do more than twice its damage; the side that uses one then loses its next turn (not with Overdrive, unless Neutralizing Gas stops it). A Pokémon that's already recharging in the real battle loses its first turn too. If you're locked into one move (a Choice item, Encore, or the middle of Outrage, Thrash or Rollout), only that move counts for you, so it will bring in a Pokémon that's immune to it. It uses a priority move instead when that move would knock the other out for sure. Blastoise's Iron Head, Drowzee's and Hypno's Zen Headbutt, and Gale Wings Flying moves at full HP count as priority moves.
-- The AI's attacks use their **weakest** damage roll and yours your **strongest**, so it only counts on what's certain. There are no critical hits and every move hits.
+- The AI's attacks use their **weakest** damage roll and yours your **strongest**, so it only counts on what's certain. There are no critical hits and every move hits (the move choice checks a first-turn miss: see [8. Playing out each move](#8-playing-out-each-move)).
 - Turn order:
   - the higher priority goes first
   - otherwise the faster Pokémon (counting paralysis, Trick Room, Choice Scarf, Stall and weather speed abilities)
@@ -230,6 +233,8 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
   - a Taunted Pokémon can't heal (see Provocateur below), and Leaf Guard stops Rest in the sun
 - **Rocky Helmet and Rough Skin:** when a side's strongest move makes contact, it loses 1/8 of its max HP after every hit on a Pokémon holding a Rocky Helmet or with Rough Skin (1/4 with both). This counts for both sides and for the hit your Pokémon takes as the AI's Pokémon comes in, and it can knock the attacker out. Magic Guard Pokémon take no recoil.
 - **Draining moves** give back half the damage they deal. Dream Eater only works on a sleeping target.
+- **Recoil moves** (Double-Edge, Flare Blitz, Wild Charge, Wood Hammer...) cost their user 1/3 of the damage they deal, which can knock it out (not with Rock Head).
+- **Aegislash** leaves Defense Mode with its first attack: its Defense and Sp. Def drop by 2, so hits on it get stronger for the rest of the fight.
 - **Sleep:** a sleeping Pokémon skips its turns until it wakes, using the real sleep counter.
 - **Infatuation** (Attract, Allure): an infatuated Pokémon's hits count for half, since it only attacks half the time.
 - **Sturdy and Focus Sash:** a Pokémon at full HP survives a hit that would knock it out, with 1 HP (Mold Breaker gets through Sturdy). The Focus Sash is never used up.
@@ -269,17 +274,19 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 - **Otherwise:** it only switches to a Pokémon that would take **at least 1/4 of your max HP more** off you than staying would, even if that one would lose too. A hurt Regenerator Pokémon only needs one that does as much as staying.
 - **Nothing better:** it stays in.
 
-When comparing Pokémon that win, one whose knock-out ability would go off counts as if it kept 1/8 more of its HP (it snowballs), and Chaotic Boost as 1/16 more (its stat is random).
+When comparing Pokémon that win, one whose knock-out ability would go off counts as if it kept 1/8 more of its HP (it snowballs), Chaotic Boost as 1/16 more (its stat is random), and Magic Bounce as 1/8 more against your Pokémon with a status move it would bounce back (status moves, stat drops, hazards; not against Mold Breaker).
 
 Two more rules stop it being exploited:
 - A Pokémon it just switched in always stays for at least one turn, so it won't switch back and forth.
 - It stays in anyway some of the time, so it's never fully predictable: 10% for boss trainers, 50% for everyone else (see [Boss and regular trainers](#boss-and-regular-trainers)).
 
+**Switching ahead of you (bosses):** when its Pokémon beats yours but you'll likely switch out (you switch a lot, or you're stuck with a weak move) to a healthy Pokémon that resists every attack of its Pokémon and wins that 1-on-1, a boss switches at the same time to a Pokémon that beats both that switch-in and your Pokémon that's out now. It plays your switch-in out as if it had just come in (stat stages reset).
+
 **Not played out:**
-- accuracy, critical hits and added effects (paralysis chances, flinching, confusion)
-- you switching, or setting up (except as described above)
-- Pursuit
-- recoil and held items other than Leftovers, Berries and Focus Sash, beyond their effect on damage
+- critical hits and added effects (paralysis chances, flinching, confusion)
+- you switching (except as described above)
+- Pursuit (only the move scoring counts it)
+- held items other than Leftovers, Berries and Focus Sash, beyond their effect on damage
 
 ### Entry abilities and weather shards
 When the AI plays out bringing a Pokémon in (switching, or picking one after a knock-out), that Pokémon's entry ability happens first, then its held weather shard, so it brings in the right Pokémon for the job:
@@ -352,7 +359,7 @@ It never switches out when:
   A Pokémon with Run Away escapes the three abilities, but not the moves.
 - it has no other Pokémon left
 - it's Smeargle: its moves (hazards, Fury Drive…) are what turn the battle, so it stays in and uses them. It's still replaced when it faints.
-- it's a regular (non-boss) trainer who has already switched once this battle (see [Boss and regular trainers](#boss-and-regular-trainers)).
+- it's a regular (non-boss) trainer who has already switched 5 times this battle (see [Boss and regular trainers](#boss-and-regular-trainers)).
 
 Smart switching also doesn't happen at +2 or more in Attack, Sp. Atk, Defense or Sp. Def. The 1-on-1 check doesn't need this rule: it already counts its boosts.
 
@@ -362,13 +369,13 @@ Switching is weaker for regular trainers than for bosses. Bosses are the trainer
 | | Boss | Regular trainer |
 |---|---|---|
 | Stays in anyway instead of a switch the 1-on-1 check wanted | 10% | 50% |
-| Voluntary switches per battle | no limit | 1 |
-| Also picks a move one point behind its favourite | never | 25% of the time |
+| Voluntary switches per battle | no limit | 5 |
+| Switches ahead of your likely switch-in, checks your set-up when switching | yes | no |
 
 - The limit covers every switch the AI chooses (the 1-on-1 check, smart switching, and the 10% Teleport switch). After it, a regular trainer stays in and fights, and also won't use a pivot move or Teleport to leave.
 - Pivot moves (U-turn, Volt Switch) and Teleport don't count toward the limit.
 - Replacing a Pokémon that fainted is never limited.
-- The chances and the limit are the constants `AI_BOSS_STAY_CHANCE`, `AI_NONBOSS_STAY_CHANCE`, `AI_NONBOSS_SWITCH_CAP` and `AI_NONBOSS_LOOSE_CHANCE` in `constants/battle_constants.asm`. To make a trainer class a boss, add `| AI_BOSS_SWITCH` to its line in `data/trainers/attributes.asm`.
+- The chances and the limit are the constants `AI_BOSS_STAY_CHANCE`, `AI_NONBOSS_STAY_CHANCE` and `AI_NONBOSS_SWITCH_CAP` in `constants/battle_constants.asm`. To make a trainer class a boss, add `| AI_BOSS_SWITCH` to its line in `data/trainers/attributes.asm`.
 
 ### Which Pokémon it sends in
 After a knock-out, U-turn, Volt Switch, Teleport, Baton Pass or a smart switch, it plays out the 1-on-1 for each Pokémon it could send in, after entry hazards and its entry ability. It picks:
@@ -411,4 +418,4 @@ This is why a Knock Off user can win a fight against a Rocky Helmet or Focus Sas
 
 ## Thinking time
 All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans) and decides on a switch after you pick (usually about 1/4 of a second or less when its Pokémon is losing and it plays out every other Pokémon, and none at all when it already found a winning move).
-The checks in [9. After playing out](#9-after-playing-out) add under 1/60 of a second. Checking for you setting up adds up to about 1/20 of a second to the move choice when your Pokémon has a boosting move, and a little more to bosses' switch check.
+The checks in [9. After playing out](#9-after-playing-out) add under 1/60 of a second. Checking for you setting up adds up to about 1/20 of a second to the move choice when your Pokémon has a boosting move, and a little more to bosses' switch check. A boss switching ahead of your likely switch-in takes about 1/10 of a second more, only on the turns it plays that out.
