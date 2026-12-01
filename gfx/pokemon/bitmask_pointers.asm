@@ -168,7 +168,7 @@ BitmasksPointers:
 	dw StaryuBitmasks
 	dw StarmieBitmasks
 	dw DusclopsBitmasks
-	dw OctilleryBitmasks
+	dw DusknoirBitmasks
 	dw ChinchouBitmasks
 	dw LanturnBitmasks
 	dw MantineBitmasks

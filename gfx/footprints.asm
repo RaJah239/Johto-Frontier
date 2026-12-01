@@ -174,7 +174,7 @@ Footprints:
  INCBIN "gfx/footprints/dot.1bpp"  
  INCBIN "gfx/footprints/dot.1bpp" ; STARMIE
  INCBIN "gfx/footprints/dusclops.1bpp" ; DUSCLOPS
- INCBIN "gfx/footprints/octillery.1bpp" 
+ INCBIN "gfx/footprints/dusknoir.1bpp" ; DUSKNOIR
  INCBIN "gfx/footprints/blank.1bpp" ; CHINCHOU
  INCBIN "gfx/footprints/blank.1bpp" ; LANTURN
  INCBIN "gfx/footprints/blank.1bpp" ; MANTINE

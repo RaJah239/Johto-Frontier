@@ -168,7 +168,7 @@ FramesPointers:
 	dw StaryuFrames
 	dw StarmieFrames
 	dw DusclopsFrames
-	dw OctilleryFrames
+	dw DusknoirFrames
 	dw ChinchouFrames
 	dw LanturnFrames
 	dw MantineFrames

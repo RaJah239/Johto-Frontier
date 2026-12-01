@@ -168,7 +168,7 @@ AnimationPointers:
 	dw StaryuAnimation
 	dw StarmieAnimation
 	dw DusclopsAnimation
-	dw OctilleryAnimation
+	dw DusknoirAnimation
 	dw ChinchouAnimation
 	dw LanturnAnimation
 	dw MantineAnimation

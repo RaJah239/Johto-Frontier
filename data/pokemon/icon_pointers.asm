@@ -170,7 +170,7 @@ IconPointers:
 	dw StaryuIcon
 	dw StarmieIcon
 	dw DusclopsIcon
-	dw OctilleryIcon
+	dw DusknoirIcon
 	dw ChinchouIcon
 	dw LanturnIcon
 	dw MantineIcon

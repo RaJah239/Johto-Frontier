@@ -146,7 +146,7 @@ AlphabeticalPokedexOrder:
 	db NIDOKING
 	db NOCTOWL
 	db NOWN
-	db OCTILLERY
+	db DUSKNOIR
 	db OMANYTE
 	db OMASTAR
 	db ONIX

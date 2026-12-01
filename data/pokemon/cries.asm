@@ -174,7 +174,7 @@ PokemonCries::
 	mon_cry CRY_PARAS,          2,   160 ; STARYU
 	mon_cry CRY_PARAS,          0,   256 ; STARMIE
 	mon_cry CRY_GRIMER,       -60,  300 ; DUSCLOPS
-	mon_cry CRY_TOTODILE,       0,   384 ; OCTILLERY
+	mon_cry CRY_GRIMER,      -140,  400 ; DUSKNOIR
 	mon_cry CRY_CYNDAQUIL,    969,   320 ; CHINCHOU
 	mon_cry CRY_CYNDAQUIL,    720,   272 ; LANTURN
 	mon_cry CRY_MANTINE,     -190,   240 ; MANTINE

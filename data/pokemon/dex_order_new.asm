@@ -170,7 +170,7 @@ NewPokedexOrder:
 	db STARYU
 	db STARMIE
 	db DUSCLOPS
-	db OCTILLERY
+	db DUSKNOIR
 	db CHINCHOU
 	db LANTURN
 	db MANTINE

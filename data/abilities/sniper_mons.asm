@@ -4,7 +4,6 @@ SniperPokemon:
 ;    db HORSEA
 ;    db SEADRA
 ;    db KINGDRA
-;    db OCTILLERY
 ;    db SKORUPI
 ;    db DRAPION
 ;    db SPINARAK

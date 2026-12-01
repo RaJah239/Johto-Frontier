@@ -168,7 +168,7 @@ EvolutionMoves::
    db NO_MOVE      ; STARYU
    db NO_MOVE      ; STARMIE
    db NO_MOVE      ; DUSCLOPS
-   db NO_MOVE      ; OCTILLERY
+   db NO_MOVE      ; DUSKNOIR
    db NO_MOVE      ; CHINCHOU
    db NO_MOVE      ; LANTURN
    db NO_MOVE      ; MANTINE

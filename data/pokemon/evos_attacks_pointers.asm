@@ -170,7 +170,7 @@ EvosAttacksPointers::
 	dw StaryuEvosAttacks
 	dw StarmieEvosAttacks
 	dw DusclopsEvosAttacks
-	dw OctilleryEvosAttacks
+	dw DusknoirEvosAttacks
 	dw ChinchouEvosAttacks
 	dw LanturnEvosAttacks
 	dw MantineEvosAttacks

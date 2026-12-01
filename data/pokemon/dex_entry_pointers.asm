@@ -169,7 +169,7 @@ PokedexDataPointerTable:
  	dba StaryuPokedexEntry
  	dba StarmiePokedexEntry
  	dba DusclopsPokedexEntry
- 	dba OctilleryPokedexEntry
+ 	dba DusknoirPokedexEntry
  	dba ChinchouPokedexEntry
  	dba LanturnPokedexEntry
  	dba MantinePokedexEntry

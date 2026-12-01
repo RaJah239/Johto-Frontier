@@ -168,7 +168,7 @@ PokemonNames::
 	db "Staryu@@@@"
 	db "Starmie@@@"
 	db "Dusclops@@"
-	db "Octillery@"
+	db "Dusknoir@@"
 	db "Chinchou@@"
 	db "Lanturn@@@"
 	db "Mantine@@@"

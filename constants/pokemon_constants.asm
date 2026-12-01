@@ -198,7 +198,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const STARYU     ; a6
 	const STARMIE    ; a7
 	const DUSCLOPS   ; a8
-	const OCTILLERY  ; a9
+	const DUSKNOIR  ; a9
 	const CHINCHOU   ; aa
 	const LANTURN    ; ab
 	const MANTINE    ; ac
