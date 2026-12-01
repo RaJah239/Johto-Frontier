@@ -76,8 +76,6 @@ Done: 58 in-place swaps, then one commit adding Melmetal (ID 253) and reordering
 
 ## Issues / flags
 
-- Mareep Call is now Flaaffy Call and Tangela Call is now Roselia Call (items, pager, text, flag comments)
-- Seel/Dewgong Polar Fang attack boost and Tropius+Stick crit boost removed with their species; Polar Fang item stays with a "no effect" description
 - Nidoking always-male rule removed; Regi* and Victini entries removed from the Master Ball fail list
 - Kiyo (Mount Mortar) gift Riolu is now a Mankey; Pokebros swarm NPC and Pokemon Academy lists now name the replacement swarm species
 - Fish tables: Remoraid -> Feebas, Horsea -> Staryu. Wild/swarm/tree/Rocket trap species replaced by retained species of the same area
