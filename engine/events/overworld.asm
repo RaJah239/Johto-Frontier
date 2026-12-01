@@ -376,7 +376,7 @@ TryFlashOW::
 	cp DARKNESS_PALSET
 	jr nz, .quit
 
-	; check if we own the the mareep call
+	; check if we own the the flaaffy call
 	ld de, ENGINE_PAGER_FLASH
 	call CheckEngineFlag
 	jr c, .quit

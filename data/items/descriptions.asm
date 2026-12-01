@@ -748,8 +748,8 @@ MiracleSeedDesc:
 	next "type moves.@"
 
 PolarFangDesc:
-	db   "Doubles Dewgong's"
-	next "line Attack.@"
+	db   "Held item. It has"
+	next "no effect now.@"
 
 FocusBandDesc:
 	db   "May prevent faint-"

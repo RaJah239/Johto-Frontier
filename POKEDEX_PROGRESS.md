@@ -5,10 +5,10 @@ Resume with `.claude-tools/dexmig` (git-excluded; python3). Run from the repo ro
 - fix remaining references by hand (`mig.py remaining OLD`), build (`make -j2`), run tests, commit `[dex] Replace Old with New`
 - `python3 .claude-tools/dexmig/progress.py` regenerates this file from `.claude-tools/dexmig/state.json`
 
-Plan: 57 in-place swaps (removed -> new species in the same ID slot), then Melmetal appended as ID 253, then one atomic
-reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final verification.
+Done: 58 in-place swaps, then one commit adding Melmetal (ID 253) and reordering every species-indexed table to POKEDEX_LIST.txt
+(IDs 1-253, EGG 254, JOHTO_POKEMON boundary kept at ID 0x98 with the frames files re-split), then final verification.
 
-## Phase: swaps
+## Phase: complete
 
 ## Completed swaps (58/57)
 
@@ -69,7 +69,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - REGICE -> CYCLIZAR 8f3b9a1ea : swap
 - REGISTEEL -> KROOKODILE 6ca6b9ab4 : swap; rebalanced pics
 - REGIGIGAS -> RHYPERIOR 4d446f8d4 : swap
-- VICTINI -> MIMIKYU  : drop Victini master ball entry
+- VICTINI -> MIMIKYU a30d092bc : drop Victini master ball entry
 
 ## Remaining swaps
 
@@ -81,11 +81,23 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - 30 unused placeholder trainers (`L@`, Scientist/Giovanni/Proton... group chain) were Zubat-only: kept as lv2 Golbat so no party is empty (review)
 - Odd Egg entry for Teddiursa now hatches Ursaring (egg structure/probabilities unchanged)
 - Trainer Ping (debug trainer, 5 Gastly-only teams) keeps Haunter lv1-5 so no party is empty (review)
+- Mareep Call is now Flaaffy Call and Tangela Call is now Roselia Call (items, pager, text, flag comments)
+- Seel/Dewgong Polar Fang attack boost and Tropius+Stick crit boost removed with their species; Polar Fang item stays with a "no effect" description
+- Nidoking always-male rule removed; Regi* and Victini entries removed from the Master Ball fail list
+- Kiyo (Mount Mortar) gift Riolu is now a Mankey; Pokebros swarm NPC and Pokemon Academy lists now name the replacement swarm species
+- Fish tables: Remoraid -> Feebas, Horsea -> Staryu. Wild/swarm/tree/Rocket trap species replaced by retained species of the same area
+- Overworld NPC sprite art is unchanged for removed species; their species fields now point to retained species
+- IDs of all species changed: old saves are not compatible with this ROM (save-compat not preserved)
+- Missing footprint/icon source PNGs were regenerated from the existing .1bpp/.2bpp so a fresh checkout builds; placeholder footprints for new species are original shapes
+- Left on purpose: Voltorb Flip minigame name/graphics, Natu mail graphic and "NATU-print MAIL" description, credits Smoochum GFX file name, dialogue lines that only mention a removed species by name in unrelated flavor text
+- Ursaluna B uses in-game name "Ursaluna B"; Crabominable is "Crabominal"; Ninetales (Alolan) is "NinetalesA" (10 character limit)
 
 ## Testing
 - Build: rgbds 0.7.0 `make -j2`, EXIT 0, no new warnings per swap.
 - Per swap: quick subset of .claude-tools/romtest tests compared with a baseline run of the original commit; full suite every few swaps.
 - Known baseline failures (unchanged): test_cherry_blossoms 20/21, test_gallade_call 4/5, test_map_blocks (error), test_map_weather.
+- Final full suite equals the baseline run of the original commit. Tests that hardcoded removed species were edited (git-excluded); test_gallade_call counts the species ID byte in a script, so it was made ID-independent.
+- Clean build from `git archive HEAD` succeeds (no reliance on untracked generated files).
 - No emulator available: nothing was run in an emulator or on hardware. Graphics were checked only by the build (rgbgfx) and the decompress test.
 
 ## Placeholder assets (created, not taken from another repo)

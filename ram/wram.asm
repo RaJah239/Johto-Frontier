@@ -2635,7 +2635,7 @@ wPokegearFlags::
 ; bit 3: PPS (pager) card
 ; bit 4: start menu warp
 ; bit 5: PPS Tauros Call (Headbutt)
-; bit 6: PPS Tangela Call (Sweet Scent)
+; bit 6: PPS Roselia Call (Sweet Scent)
 ; bit 7: on/off
 	db
 wRadioTuningKnob:: db

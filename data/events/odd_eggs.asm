@@ -18,13 +18,13 @@ DEF prob_total = 0
 ; Igglybuff
 	prob 16
 	prob 3
-; Smoochum
+; Jumpluff
 	prob 14
 	prob 2
 ; Magby
 	prob 10
 	prob 2
-; Elekid
+; Cloyster
 	prob 12
 	prob 2
 ; Tyrogue

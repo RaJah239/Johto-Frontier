@@ -23,7 +23,7 @@ VioletNicknameSpeechHouse_MapScripts:
 	def_callbacks
 
 VioletNicknameSpeechHouseLassText:
-	text "I call my Pidgey"
+	text "I call my Pidgeotto"
 	line "Strawberry!"
 	done
 

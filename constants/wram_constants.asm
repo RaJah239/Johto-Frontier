@@ -294,11 +294,11 @@ DEF NUM_BADGES       EQU NUM_JOHTO_BADGES + NUM_KANTO_BADGES
 	const PAGER_FLY_F        ; 1 Pidgeot Call
 	const PAGER_SURF_F       ; 2 Lanturn Call
 	const PAGER_STRENGTH_F   ; 3 Donphan Call
-	const PAGER_FLASH_F      ; 4 Mareep Call
+	const PAGER_FLASH_F      ; 4 Flaaffy Call
 	const PAGER_WHIRLPOOL_F  ; 5 Kingdra Call
 	const PAGER_WATERFALL_F  ; 6 Milotic Call
 	const PAGER_ROCK_SMASH_F ; 7 Gallade Call
-; rows 8 (Tauros Call: Headbutt) and 9 (Tangela Call: Sweet Scent) are bits 5
+; rows 8 (Tauros Call: Headbutt) and 9 (Roselia Call: Sweet Scent) are bits 5
 ; and 6 of wPokegearFlags: wPagerFlags is the only spare saved byte
 DEF NUM_PAGER_ROWS EQU 10
 

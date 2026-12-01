@@ -259,7 +259,7 @@ FishGroups_Names::
  Group9_Name:  db " Route 17@"
  Group10_Name: db " Whirl@"
  Group11_Name: db " Feebas@"
- Group12_Name: db " Remoraid@"
+ Group12_Name: db " Swarm@"
  Group13_Name: db " Route 15@"
  
  GetFishGroupName:

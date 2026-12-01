@@ -58,7 +58,7 @@ SwarmGrassWildMons:
 	db 4, BELLSPROUT
 	db 4, BELLSPROUT
 
-; Charmander swarm
+; Mawile swarm
 	map_id BURNED_TOWER_1F
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
@@ -86,7 +86,7 @@ SwarmGrassWildMons:
 	db 5, KOFFING
 	db 5, KOFFING
 
-; Chikorita swarm
+; Poliwrath swarm
 	map_id ROUTE_9
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
@@ -142,7 +142,7 @@ SwarmGrassWildMons:
 	db 5, CLEFAIRY
 	db 5, CLEFAIRY
 
-; Cyndaquil swarm
+; Leafeon swarm
 	map_id ROUTE_11
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
@@ -254,7 +254,7 @@ SwarmGrassWildMons:
 	db 5, EEVEE
 	db 5, EEVEE
 
-; Elekid swarm
+; Cloyster swarm
 	map_id POWER_PLANT_OUTSIDE
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
@@ -394,7 +394,7 @@ SwarmGrassWildMons:
 	db 5, PHANPY
 	db 5, PHANPY
 
-; Ralts swarm
+; Foongus swarm
 	map_id ROUTE_1
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
@@ -422,7 +422,7 @@ SwarmGrassWildMons:
 	db 5, HOOTHOOT
 	db 5, HOOTHOOT
 
-; Riolu swarm
+; Sceptile swarm
 	map_id UNION_CAVE_1F
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
@@ -450,7 +450,7 @@ SwarmGrassWildMons:
 	db 5, DRILBUR
 	db 5, DRILBUR
 
-; Rowlet swarm
+; Machoke swarm
 	map_id ROUTE_2
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
@@ -506,7 +506,7 @@ SwarmGrassWildMons:
 	db 5, SHROOMISH
 	db 5, SHROOMISH
 
-; Smoochum swarm
+; Jumpluff swarm
 	map_id ICE_PATH_B3F
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
@@ -562,7 +562,7 @@ SwarmGrassWildMons:
 	db 5, SNUBBULL
 	db 5, SNUBBULL
 
-; Squirtle swarm
+; Duosion swarm
 	map_id ROUTE_15
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
@@ -590,7 +590,7 @@ SwarmGrassWildMons:
 	db 5, NOCTOWL
 	db 5, NOCTOWL
 
-; Teddiursa swarm
+; Roselia swarm
 	map_id DARK_CAVE_VIOLET_ENTRANCE
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
@@ -618,7 +618,7 @@ SwarmGrassWildMons:
 	db 5, WOOPER
 	db 5, WOOPER
 
-; Togepi swarm
+; Politoed swarm
 	map_id SILVER_CAVE_OUTSIDE
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
@@ -646,7 +646,7 @@ SwarmGrassWildMons:
 	db 5, HOUNDOOM
 	db 5, HOUNDOOM
 
-; Torchic swarm
+; Whimsicott swarm
 	map_id ROUTE_10
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
@@ -674,7 +674,7 @@ SwarmGrassWildMons:
 	db 5, HOUNDOUR
 	db 5, HOUNDOUR
 
-; Totodile swarm
+; Poliwhirl swarm
 	map_id ROUTE_14
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
@@ -702,7 +702,7 @@ SwarmGrassWildMons:
 	db 5, GLIGAR
 	db 5, GLIGAR
 
-; Turtwig swarm
+; Reuniclus swarm
 	map_id ROUTE_17
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn

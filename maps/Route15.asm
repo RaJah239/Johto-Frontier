@@ -107,7 +107,7 @@ TrainerPokemaniacRon:
 	done
 
 .BeatenText
-	text "My Nidoking did"
+	text "My Rhydon did"
 	line "pretty right on!"
 	done
 

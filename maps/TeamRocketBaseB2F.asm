@@ -38,7 +38,7 @@ RocketElectrode:
 	closepokepic
 .skipthis
 	showthistext
-		text "Electrode: Shzz!"
+		text "Magneton: Shzz!"
 		done
 	loadwildmon MAGNETON, 30
 	loadvar VAR_BATTLETYPE, BATTLETYPE_TRAP

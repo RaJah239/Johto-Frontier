@@ -90,31 +90,31 @@ SwarmGrampsScript:
 .resample:
 	ifequal  0, .Bagon
 	ifequal  1, .Bellsprout
-	ifequal  2, .Charmander
-	ifequal  3, .Chikorita
+	ifequal  2, .KoffingSwarmCharmander
+	ifequal  3, .PidgeottoSwarmChikorita
 	ifequal  4, .Clefairy
-	ifequal  5, .Cyndaquil
+	ifequal  5, .FlaaffySwarmCyndaquil
 	ifequal  6, .Delibird
 	ifequal  7, .Ditto
 	ifequal  8, .Eevee
-	ifequal  9, .Elekid
+	ifequal  9, .PikachuSwarmElekid
 	ifequal 10, .Feebas
 	ifequal 11, .Houndour
 	ifequal 12, .Larvitar
 	ifequal 13, .Meowth
 	ifequal 14, .Phanpy
-	ifequal 15, .Ralts
-	ifequal 16, .Riolu
-	ifequal 17, .Rowlet
+	ifequal 15, .PikachuSwarmRalts
+	ifequal 16, .DrilburSwarmRiolu
+	ifequal 17, .PikachuSwarmRowlet
 	ifequal 18, .Shroomish
-	ifequal 19, .Smoochum
+	ifequal 19, .PiloswineSwarmSmoochum
 	ifequal 20, .Snubbull
-	ifequal 21, .Squirtle
-	ifequal 22, .Teddiursa
-	ifequal 23, .Togepi
-	ifequal 24, .Torchic
-	ifequal 25, .Totodile
-	ifequal 26, .Turtwig
+	ifequal 21, .AzumarillSwarmSquirtle
+	ifequal 22, .WooperSwarmTeddiursa
+	ifequal 23, .SneaslerSwarmTogepi
+	ifequal 24, .FlaaffySwarmTorchic
+	ifequal 25, .GligarSwarmTotodile
+	ifequal 26, .DonphanSwarmTurtwig
 	sjump .resample
 
 ; second swarm in same route example
@@ -146,21 +146,21 @@ SwarmGrampsScript:
 		cont "Route 3!"
 		done
 
-.Charmander:
+.KoffingSwarmCharmander:
 	setflag ENGINE_SWARM
 	swarm BURNED_TOWER_1F
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Charmander at"
+		line "Koffing at"
 		cont "Burned Tower 1F!"
 		done
 
-.Chikorita:
+.PidgeottoSwarmChikorita:
 	setflag ENGINE_SWARM
 	swarm ROUTE_9
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Chikorita at"
+		line "Pidgeotto at"
 		cont "Route 9!"
 		done
 
@@ -173,12 +173,12 @@ SwarmGrampsScript:
 		cont "Mt.Mortar Outside!"
 		done
 
-.Cyndaquil:
+.FlaaffySwarmCyndaquil:
 	setflag ENGINE_SWARM
 	swarm ROUTE_11
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Cyndaquil at"
+		line "Flaaffy at"
 		cont "Route 11!"
 		done
 
@@ -209,12 +209,12 @@ SwarmGrampsScript:
 		cont "Ruins of Alph!"
 		done
 
-.Elekid:
+.PikachuSwarmElekid:
 	setflag ENGINE_SWARM
 	swarm POWER_PLANT_OUTSIDE
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Elekid at Power"
+		line "Pikachu at Power"
 		cont "Plant Outside!"
 		done
 
@@ -263,30 +263,30 @@ SwarmGrampsScript:
 		cont "Route 18!"
 		done
 
-.Ralts:
+.PikachuSwarmRalts:
 	setflag ENGINE_SWARM
 	swarm ROUTE_1
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Ralts at"
+		line "Pikachu at"
 		cont "Route 1!"
 		done
 
-.Riolu:
+.DrilburSwarmRiolu:
 	setflag ENGINE_SWARM
 	swarm UNION_CAVE_1F
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Riolu at"
+		line "Drilbur at"
 		cont "Union Cave 1F!"
 		done
 
-.Rowlet:
+.PikachuSwarmRowlet:
 	setflag ENGINE_SWARM
 	swarm ROUTE_2
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Rowlet at"
+		line "Pikachu at"
 		cont "Route 2!"
 		done
 
@@ -299,12 +299,12 @@ SwarmGrampsScript:
 		cont "Ilex Forest!"
 		done
 
-.Smoochum:
+.PiloswineSwarmSmoochum:
 	setflag ENGINE_SWARM
 	swarm ICE_PATH_B3F
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Smoochum at"
+		line "Piloswine at"
 		cont "Ice Path B3F!"
 		done
 
@@ -317,57 +317,57 @@ SwarmGrampsScript:
 		cont "National Park!"
 		done
 
-.Squirtle:
+.AzumarillSwarmSquirtle:
 	setflag ENGINE_SWARM
 	swarm ROUTE_15
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Squirtle at"
+		line "Azumarill at"
 		cont "Route 15!"
 		done
 
-.Teddiursa:
+.WooperSwarmTeddiursa:
 	setflag ENGINE_SWARM
 	swarm DARK_CAVE_VIOLET_ENTRANCE
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Teddiursa in"
+		line "Wooper in"
 		cont "Dark Cave, West!"
 		done
 
-.Togepi:
+.SneaslerSwarmTogepi:
 	setflag ENGINE_SWARM
 	swarm SILVER_CAVE_OUTSIDE
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Togepi at Mt."
+		line "Sneasler at Mt."
 		cont "Silver Outside!"
 		done
 
-.Torchic:
+.FlaaffySwarmTorchic:
 	setflag ENGINE_SWARM
 	swarm ROUTE_10
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Torchic at"
+		line "Flaaffy at"
 		cont "Route 10!"
 		done
 
-.Totodile:
+.GligarSwarmTotodile:
 	setflag ENGINE_SWARM
 	swarm ROUTE_14
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Totodile at"
+		line "Gligar at"
 		cont "Route 14!"
 		done
 
-.Turtwig:
+.DonphanSwarmTurtwig:
 	setflag ENGINE_SWARM
 	swarm ROUTE_17
 	jumpthisopenedtext
 		text "There's a swarm of"
-		line "Turtwig at"
+		line "Donphan at"
 		cont "Route 17!"
 		done
 
@@ -418,29 +418,29 @@ GoldenrodPokeBrosHouseSwarmPokemonBook:
 
 		para "Bagon,"
 		line "Bellsprout,"
-		cont "Charmander,"
-		cont "Chikorita"
+		cont "Koffing,"
+		cont "Pidgeotto"
 		cont "Clefairy,"
-		cont "Cyndaquil,"
+		cont "Flaaffy,"
 		cont "Delibird,"
 		cont "Ditto,"
 		cont "Eevee,"
-		cont "Elekid,"
+		cont "Pikachu,"
 		cont "Feebas,"
 		cont "Houndour,"
 		cont "Larvitar,"
 		cont "Meowth,"
 		cont "Phanpy,"
-		cont "Ralts,"
-		cont "Riolu,"
-		cont "Rowlet,"
+		cont "Pikachu,"
+		cont "Drilbur,"
+		cont "Pikachu,"
 		cont "Shroomish,"
-		cont "Smoochum,"
+		cont "Piloswine,"
 		cont "Snubbull,"
-		cont "Squirtle,"
-		cont "Teddiursa,"
-		cont "Togepi,"
-		cont "Torchic,"
-		cont "Totodile and"
-		cont "Turtwig."
+		cont "Azumarill,"
+		cont "Wooper,"
+		cont "Sneasler,"
+		cont "Flaaffy,"
+		cont "Gligar and"
+		cont "Donphan."
 		done

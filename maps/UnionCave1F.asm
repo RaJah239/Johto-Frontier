@@ -122,7 +122,7 @@ TrainerFirebreatherBill:
 	done
 
 .SeenText
-	text "Zubat's Supersonic"
+	text "Golbat's Sonic"
 	line "keeps confusing"
 	cont "my #mon."
 
