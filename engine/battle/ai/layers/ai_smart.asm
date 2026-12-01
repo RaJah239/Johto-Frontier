@@ -3453,6 +3453,23 @@ AI_Smart_PriorityHit:
 	and a
 	ret z
 
+; it can protect itself instead (Protect or King's Shield, not used last
+; turn, not Taunted): that stops the KO, where a priority hit only chips
+; (and King's Shield puts Aegislash back in Defense Mode)
+	ld a, [wEnemyProtectCount]
+	and a
+	jr nz, .encourage
+	ld a, [wEnemyTauntCount]
+	and a
+	jr nz, .encourage
+	ld b, EFFECT_PROTECT
+	call AIHasMoveEffect
+	ret c
+	ld b, EFFECT_KINGS_SHIELD
+	call AIHasMoveEffect
+	ret c
+
+.encourage
 rept 12
 	dec [hl]
 endr
