@@ -181,7 +181,7 @@ MonMenuIconPals:
 	icon_pals BROWN, GRAY ; EELEKTROSS
 	icon_pals BLUE,   TEAL   ; TENTACOOL
 	icon_pals BLUE,   TEAL   ; TENTACRUEL
-	icon_pals BLUE,   GRAY   ; SEEL
+	icon_pals PURPLE, PINK ; DHELMISE
 	icon_pals BLUE,   GRAY   ; DEWGONG
 	icon_pals BLUE,   TEAL   ; HORSEA
 	icon_pals BLUE,   PURPLE ; SEADRA

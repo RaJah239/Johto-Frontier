@@ -2503,8 +2503,7 @@ INCLUDE "data/abilities/unaware_mons.asm"
 PolarFangorLightBallBoost:
 ; Return in hl the stat value at hl.
 
-; If the attacking monster is Seel or Dewgong and
-; it's holding a Meteor Mitts, or if it's Pikachu and
+; If the attacking monster is Pikachu and
 ; it's holding a Light Ball, double it.
 	push bc
 	push de
@@ -2521,9 +2520,6 @@ PolarFangorLightBallBoost:
 	pop hl
 	cp PIKACHU
 	jr z, .lightball
-	lb bc, DEWGONG, SEEL
-	ld d, POLAR_FANG
-	call SpeciesItemBoost
 	jr .done
 
 .lightball

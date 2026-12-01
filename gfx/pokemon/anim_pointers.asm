@@ -174,7 +174,7 @@ AnimationPointers:
 	dw EelektrossAnimation
 	dw TentacoolAnimation
 	dw TentacruelAnimation
-	dw SeelAnimation
+	dw DhelmiseAnimation
 	dw DewgongAnimation
 	dw HorseaAnimation
 	dw SeadraAnimation

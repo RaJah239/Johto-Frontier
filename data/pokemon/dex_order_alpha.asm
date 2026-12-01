@@ -183,7 +183,7 @@ AlphabeticalPokedexOrder:
 	db SCOLIPEDE
 	db SCYTHER
 	db SEADRA
-	db SEEL
+	db DHELMISE
 	db SHROOMISH
 	db SHUCKLE
 	db SILCOON

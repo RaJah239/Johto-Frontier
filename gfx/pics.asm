@@ -145,7 +145,7 @@ OmastarFrontpic:     INCBIN "gfx/pokemon/omastar/front.animated.2bpp.lz"
 
 SECTION "Pics 8", ROMX
 
-SeelFrontpic:        INCBIN "gfx/pokemon/seel/front.animated.2bpp.lz"
+DhelmiseFrontpic:        INCBIN "gfx/pokemon/dhelmise/front.animated.2bpp.lz"
 CrobatFrontpic:      INCBIN "gfx/pokemon/crobat/front.animated.2bpp.lz"
 ChanseyFrontpic:     INCBIN "gfx/pokemon/chansey/front.animated.2bpp.lz"
 BaxcaliburFrontpic:     INCBIN "gfx/pokemon/baxcalibur/front.animated.2bpp.lz"
@@ -161,7 +161,6 @@ PorygonZFrontpic:    INCBIN "gfx/pokemon/porygonz/front.animated.2bpp.lz"
 DusknoirFrontpic:   INCBIN "gfx/pokemon/dusknoir/front.animated.2bpp.lz"
 JynxFrontpic:        INCBIN "gfx/pokemon/jynx/front.animated.2bpp.lz"
 SylveonFrontpic:     INCBIN "gfx/pokemon/sylveon/front.animated.2bpp.lz"
-DelibirdFrontpic:    INCBIN "gfx/pokemon/delibird/front.animated.2bpp.lz"
 
 
 SECTION "Pics 9", ROMX
@@ -447,7 +446,7 @@ Porygon2Backpic:     INCBIN "gfx/pokemon/porygon2/back.2bpp.lz"
 JasminePic:          INCBIN "gfx/trainers/jasmine.2bpp.lz"
 FerrothornBackpic:   INCBIN "gfx/pokemon/ferrothorn/back.2bpp.lz"
 CombuskenFrontpic:   INCBIN "gfx/pokemon/combusken/front.animated.2bpp.lz"
-SeelBackpic:         INCBIN "gfx/pokemon/seel/back.2bpp.lz"
+DhelmiseBackpic:         INCBIN "gfx/pokemon/dhelmise/back.2bpp.lz"
 QuagsireBackpic:     INCBIN "gfx/pokemon/quagsire/back.2bpp.lz"
 WhitneyPic:          INCBIN "gfx/trainers/whitney.2bpp.lz"
 VolcanionBackpic:    INCBIN "gfx/pokemon/volcanion/back.2bpp.lz"
@@ -665,6 +664,7 @@ DonphanFrontpic:     INCBIN "gfx/pokemon/donphan/front.animated.2bpp.lz"
 SECTION "Pics 24", ROMX
 RotomFrontpic:       INCBIN "gfx/pokemon/rotom/front.animated.2bpp.lz"
 YanmegaFrontpic:     INCBIN "gfx/pokemon/yanmega/front.animated.2bpp.lz"
+DelibirdFrontpic:    INCBIN "gfx/pokemon/delibird/front.animated.2bpp.lz"
 
 
 SECTION "Pics 25", ROMX

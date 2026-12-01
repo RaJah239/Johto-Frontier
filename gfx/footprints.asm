@@ -180,7 +180,7 @@ Footprints:
  INCBIN "gfx/footprints/eelektross.1bpp" ; EELEKTROSS
  INCBIN "gfx/footprints/blank.1bpp" ; TENTACOOL
  INCBIN "gfx/footprints/blank.1bpp" ; TENTACRUEL
- INCBIN "gfx/footprints/blank.1bpp" ; SEEL
+ INCBIN "gfx/footprints/dhelmise.1bpp" ; DHELMISE
  INCBIN "gfx/footprints/blank.1bpp" ; DEWGONG
  INCBIN "gfx/footprints/blank.1bpp" ; HORSEA
  INCBIN "gfx/footprints/blank.1bpp" ; SEADRA

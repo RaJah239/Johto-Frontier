@@ -174,7 +174,7 @@ AnimationIdlePointers:
 	dw EelektrossAnimationIdle
 	dw TentacoolAnimationIdle
 	dw TentacruelAnimationIdle
-	dw SeelAnimationIdle
+	dw DhelmiseAnimationIdle
 	dw DewgongAnimationIdle
 	dw HorseaAnimationIdle
 	dw SeadraAnimationIdle

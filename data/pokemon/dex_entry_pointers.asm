@@ -175,7 +175,7 @@ PokedexDataPointerTable:
  	dba EelektrossPokedexEntry
  	dba TentacoolPokedexEntry
  	dba TentacruelPokedexEntry
- 	dba SeelPokedexEntry
+ 	dba DhelmisePokedexEntry
  	dba DewgongPokedexEntry
  	dba HorseaPokedexEntry
  	dba SeadraPokedexEntry

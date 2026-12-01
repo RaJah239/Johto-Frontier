@@ -176,7 +176,7 @@ NewPokedexOrder:
 	db EELEKTROSS
 	db TENTACOOL
 	db TENTACRUEL
-	db SEEL
+	db DHELMISE
 	db DEWGONG
 	db HORSEA
 	db SEADRA

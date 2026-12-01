@@ -174,7 +174,7 @@ FramesPointers:
 	dw EelektrossFrames
 	dw TentacoolFrames
 	dw TentacruelFrames
-	dw SeelFrames
+	dw DhelmiseFrames
 	dw DewgongFrames
 	dw HorseaFrames
 	dw SeadraFrames

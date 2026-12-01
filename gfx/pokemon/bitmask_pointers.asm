@@ -174,7 +174,7 @@ BitmasksPointers:
 	dw EelektrossBitmasks
 	dw TentacoolBitmasks
 	dw TentacruelBitmasks
-	dw SeelBitmasks
+	dw DhelmiseBitmasks
 	dw DewgongBitmasks
 	dw HorseaBitmasks
 	dw SeadraBitmasks

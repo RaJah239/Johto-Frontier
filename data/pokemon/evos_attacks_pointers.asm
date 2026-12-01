@@ -176,7 +176,7 @@ EvosAttacksPointers::
 	dw EelektrossEvosAttacks
 	dw TentacoolEvosAttacks
 	dw TentacruelEvosAttacks
-	dw SeelEvosAttacks
+	dw DhelmiseEvosAttacks
 	dw DewgongEvosAttacks
 	dw HorseaEvosAttacks
 	dw SeadraEvosAttacks

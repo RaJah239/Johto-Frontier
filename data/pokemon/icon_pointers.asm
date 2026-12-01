@@ -176,7 +176,7 @@ IconPointers:
 	dw EelektrossIcon
 	dw TentacoolIcon
 	dw TentacruelIcon
-	dw SeelIcon
+	dw DhelmiseIcon
 	dw DewgongIcon
 	dw HorseaIcon
 	dw SeadraIcon

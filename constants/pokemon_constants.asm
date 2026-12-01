@@ -204,7 +204,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const EELEKTROSS    ; ac
 	const TENTACOOL  ; ad
 	const TENTACRUEL ; ae
-	const SEEL       ; af
+	const DHELMISE       ; af
 	const DEWGONG    ; b0
 	const HORSEA     ; b1
 	const SEADRA     ; b2

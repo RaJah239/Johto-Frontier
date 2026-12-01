@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+DhelmiseEvosAttacks:
 EelektrossEvosAttacks:
 DusknoirEvosAttacks:
 DusclopsEvosAttacks:
@@ -230,7 +231,6 @@ ChinchouEvosAttacks:
 LanturnEvosAttacks:
 TentacoolEvosAttacks:
 TentacruelEvosAttacks:
-SeelEvosAttacks:
 DewgongEvosAttacks:
 HorseaEvosAttacks:
 SeadraEvosAttacks:

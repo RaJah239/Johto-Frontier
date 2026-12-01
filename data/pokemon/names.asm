@@ -174,7 +174,7 @@ PokemonNames::
 	db "Eelektross"
 	db "Tentacool@"
 	db "Tentacruel"
-	db "Seel@@@@@@"
+	db "Dhelmise@@"
 	db "Dewgong@@@"
 	db "Horsea@@@@"
 	db "Seadra@@@@"
