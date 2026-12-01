@@ -4292,7 +4292,9 @@ AI_Smart_BatonPass:
 
 AI_Smart_Pursuit:
 ; 80% chance to discourage this move if the player has only one pokemon remaining
+	push hl
 	call AICheckLastPlayerMon
+	pop hl
 	jr z, .discourage
 
 ; 80% chance to greatly encourage this move if player's hp is below 25%
