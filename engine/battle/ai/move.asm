@@ -122,6 +122,8 @@ AIChooseMove:
 	; never pick a move that can't hit while another works, then play out
 	; each move with the 1-on-1 simulation (engine/battle/ai/matchup.asm)
 	farcall AI_MoveChoiceFinal
+	; don't race a faster player mon that can set up too
+	farcall AI_SetupRace
 	; a player who switches out may do it again: break ties toward its switch-in
 	farcall AI_PredictSwitchIn
 

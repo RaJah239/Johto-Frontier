@@ -10,6 +10,7 @@ INCLUDE "engine/battle/ai/layers/ai_none.asm"
 
 INCLUDE "engine/battle/ai/ability_lists.asm"
 INCLUDE "engine/battle/ai/contact_recoil.asm"
+INCLUDE "engine/battle/ai/setup_race.asm"
 INCLUDE "data/battle/ai/status_only_effects.asm"
 
 BoostingMoveEffects:
