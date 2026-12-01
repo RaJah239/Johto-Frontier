@@ -535,6 +535,16 @@ MSim_TryCandidate:
 	jr nc, .no_chaotic_bonus
 	xor a
 .no_chaotic_bonus
+	; Magic Bounce against a status move user: worth 1/8 of its HP
+	ld b, a
+	ld a, [wEnemyMonSpecies]
+	newfarcall AI_MagicBounceWelcome ; engine/abilities/magic_bounce.asm
+	ld a, b
+	jr nc, .no_bounce_bonus
+	sub 255 / 8
+	jr nc, .no_bounce_bonus
+	xor a
+.no_bounce_bonus
 	scf
 	ret
 

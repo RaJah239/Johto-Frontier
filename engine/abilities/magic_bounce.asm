@@ -205,6 +205,74 @@ AI_PlayerHasMagicBounce::
 .done
 	jmp PopBCDEHL
 
+AI_MagicBounceWelcome::
+; Carry if enemy species a has Magic Bounce and the player's mon has a status
+; move it would bounce (MagicBounceEffects, with PP left), and no Mold
+; Breaker. Use with newfarcall; preserves bc, de and hl.
+	push hl
+	push de
+	push bc
+	ld hl, MagicBouncePokemon
+	call IsInAbilityList
+	jr nc, .done
+	ld a, [wBattleMonSpecies]
+	ld hl, MoldBreakerPokemon
+	call IsInAbilityList
+	ccf
+	jr nc, .done
+	ld hl, wBattleMonMoves
+	ld de, wBattleMonPP
+	ld b, NUM_MOVES
+.loop
+	ld a, [hli]
+	and a
+	jr z, .no
+	ld c, a
+	ld a, [de]
+	inc de
+	and PP_MASK
+	jr z, .next
+	push hl
+	push de
+	push bc
+	ld a, c
+	dec a
+	ld hl, Moves
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+	push hl
+	ld bc, MOVE_POWER
+	add hl, bc
+	ld a, BANK(Moves)
+	call GetFarByte
+	pop hl
+	and a
+	jr nz, .not_status
+	ld bc, MOVE_EFFECT
+	add hl, bc
+	ld a, BANK(Moves)
+	call GetFarByte
+	ld hl, MagicBounceEffects
+	call IsInByteArray
+	jr c, .found
+.not_status
+	pop bc
+	pop de
+	pop hl
+.next
+	dec b
+	jr nz, .loop
+.no
+	and a
+	jr .done
+.found
+	pop bc
+	pop de
+	pop hl
+	scf
+.done
+	jmp PopBCDEHL
+
 MagicBounceIsReflectable:
 ; Carry if the user's move (hBattleTurn) is a status move Magic Bounce
 ; reflects.
