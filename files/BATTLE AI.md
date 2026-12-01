@@ -8,7 +8,7 @@ How opposing trainers decide what to do each turn: which move to use, when to sw
 
 ## What the AI knows
 - It can see all of your Pokémon's moves, held items and abilities.
-- It does **not** see which move you pick this turn. It only knows the last move you used.
+- It does **not** see what you pick this turn. It decides both its move and whether to switch before your menu opens, against the Pokémon you have out at the start of the turn, so it can't react to a move you pick or a switch you make that turn. It only knows the last move you used.
 - It keeps count of how many times you switch out from the battle menu this battle.
 - You can view the opponent's moves and items in the 'Info' tab during trainer battles.
 - Before deciding, it works out:
@@ -21,11 +21,11 @@ How opposing trainers decide what to do each turn: which move to use, when to sw
 
 ## A turn, step by step
 1. **Pick a move.** Every move is scored (see below), then the most promising moves are played out to see which one actually wins (see [8. Playing out each move](#8-playing-out-each-move)). The AI also decides here whether it *should* switch out because something has gone wrong (see [Smart switching](#smart-switching)).
-2. **Switch at the start of the turn.**
+2. **Decide whether to switch** (still before your menu opens; the switch itself happens at the start of the turn).
    - If step 1 found a move that **wins** the fight, it stays in and uses it.
    - If step 1 asked for a switch, it switches (unless it's trapped, set up or alone, see [When it won't switch](#when-it-wont-switch)).
    - Otherwise it plays out the 1-on-1 and switches if it's losing and another Pokémon would do better (see [The 1-on-1 check](#the-1-on-1-check)).
-   - A Pokémon that knows **Teleport** decides this before the turn order is set, since Teleport always goes last (see [Teleport](#teleport)).
+   - A Pokémon that knows **Teleport** uses it instead of a plain switch most of the time, since Teleport always goes last (see [Teleport](#teleport)).
 3. **Attack** with the chosen move if it didn't switch.
 
 ## How the AI picks a move
@@ -135,7 +135,7 @@ Each kind of move gets its own check. The main ones:
   - Attract mostly on your Pokémon's first turn, never on Oblivious
   - U-turn and other pivot moves are favoured when you could knock it out in two hits but it can't do the same to you
 - **Rocky Helmet and Rough Skin:** a damaging move that makes contact against your Pokémon with a Rocky Helmet or Rough Skin is discouraged for each of them (once more when its Pokémon is at or below 1/4 HP). Magic Guard Pokémon and Protect Pads holders aren't discouraged, since they take no recoil. See "Playing around Rocky Helmet and Rough Skin" below.
-- **Flinch moves:** only favoured when it's faster and you're paralyzed, or when it has Serene Grace
+- **Flinch moves:** only favoured when it's faster and you're paralyzed, or when it has Blessing (Serene Grace)
 - **Thunderbolt and similar attacks** aren't avoided just because you can't be paralyzed
 - **Priority from abilities:**
   - Blastoise's Iron Head and Drowzee's and Hypno's Zen Headbutt count as priority moves (Preempt)
@@ -210,7 +210,7 @@ So it picks Toxic, Thunder Wave, Swords Dance, Recover or Haze because they *win
 
 ### 9. After playing out
 A few more checks cover what the 1-on-1 doesn't:
-- **Added effects:** among the moves tied for its best (several winning attacks, say), the ones whose added effect would work now win the tie, the bigger chance first: a status your Pokémon can get (not against Magic Bounce), a flinch when it moves first, or a stat drop (not through a Substitute).
+- **Added effects:** among the moves tied for its best (several winning attacks, say), the ones whose added effect would work now win the tie, the bigger chance first: a status your Pokémon can get (not against Magic Bounce), a flinch when it moves first, or a stat drop (not through a Substitute). Blessing doubles the chance, as in battle.
 - **Last turn:** when no move wins, it moves first but can't survive your next hit (your strongest roll; no Focus Sash or Sturdy, and you have no priority move), and its best attack would take less than a third of your HP, it spends its last move on something that outlasts its Pokémon: Spikes, Stealth Rock, Toxic Spikes or Sticky Web (not up yet, and you have another Pokémon), Reflect or Light Screen (not up yet), a status move (you have no status, Substitute or Safeguard) or Leech Seed (you aren't seeded or behind a Substitute).
 - **Your likely switch-in:** when it has a winning move and you'll likely switch out (you've switched out before this battle, or you're locked into a status move or a move its Pokémon resists), it works out which of your healthy benched Pokémon its best moves hit worst (by type). Among the moves tied for its best, attacks that Pokémon resists or is immune to lose the tie, as long as another tied attack hits it at least neutrally. So with Thunderbolt and Surf both winning, it uses Surf if your Ground type is waiting.
 
@@ -318,7 +318,7 @@ Sanctuary and the hazard-laying abilities (Rock Snare, Caltropper, Venom Field, 
 If so, it uses that move instead of switching. With both, it uses the one that does more damage. The Pokémon that comes in afterwards is picked the same way as after any U-turn.
 
 ### Teleport
-In trainer battles Teleport switches the user out, and it always moves last (priority 0). A Pokémon that knows Teleport decides at the start of the turn, before the turn order is set:
+In trainer battles Teleport switches the user out, and it always moves last (priority 0). A Pokémon that knows Teleport makes its switch decision (before your menu opens, like every switch decision) this way:
 - if it would switch (the 1-on-1 check or smart switching) and a faster U-turn or Volt Switch can't do it, it uses Teleport 90% of the time and switches normally 10% of the time, so it isn't predictable
 - otherwise it stays in
 
@@ -417,5 +417,5 @@ This is why a Knock Off user can win a fight against a Rocky Helmet or Focus Sas
 **What it doesn't model:** other items Knock Off takes (only the ones above count), and the freed Choice hit doesn't replace its priority, Gale Wings or recharge hits.
 
 ## Thinking time
-All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans) and decides on a switch after you pick (usually about 1/4 of a second or less when its Pokémon is losing and it plays out every other Pokémon, and none at all when it already found a winning move).
+All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans), then decides on a switch, also before your menu opens (usually about 1/4 of a second or less when its Pokémon is losing and it plays out every other Pokémon, and none at all when it already found a winning move).
 The checks in [9. After playing out](#9-after-playing-out) add under 1/60 of a second. Checking for you setting up adds up to about 1/20 of a second to the move choice when your Pokémon has a boosting move, and a little more to bosses' switch check. A boss switching ahead of your likely switch-in takes about 1/10 of a second more, only on the turns it plays that out.
