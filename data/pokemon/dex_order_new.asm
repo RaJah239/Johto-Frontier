@@ -248,7 +248,7 @@ NewPokedexOrder:
 	db HO_OH
 	db UNOWN
 	db NOWN
-	db VICTINI
+	db MIMIKYU
 	db JIRACHI
 	db CELEBI
 	db DITTO

@@ -248,7 +248,7 @@ IconPointers:
 	dw HoOhIcon
 	dw UnownIcon
 	dw NownIcon
-	dw VictiniIcon
+	dw MimikyuIcon
 	dw JirachiIcon
 	dw CelebiIcon
 	dw DittoIcon

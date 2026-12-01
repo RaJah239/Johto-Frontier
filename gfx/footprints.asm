@@ -252,7 +252,7 @@ Footprints:
  INCBIN "gfx/footprints/ho_oh.1bpp"  
  INCBIN "gfx/footprints/blank.1bpp" ; UNOWN
  INCBIN "gfx/footprints/blank.1bpp" ; NOWN 
- INCBIN "gfx/footprints/victini.1bpp"
+ INCBIN "gfx/footprints/mimikyu.1bpp" ; MIMIKYU
  INCBIN "gfx/footprints/jirachi.1bpp"
  INCBIN "gfx/footprints/celebi.1bpp"  
  INCBIN "gfx/footprints/blank.1bpp" ; DITTO

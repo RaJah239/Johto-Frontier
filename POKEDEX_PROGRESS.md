@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (57/57)
+## Completed swaps (58/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -68,11 +68,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - REGIROCK -> DONDOZO 08a3cca0d : drop Regi master ball entries
 - REGICE -> CYCLIZAR 8f3b9a1ea : swap
 - REGISTEEL -> KROOKODILE 6ca6b9ab4 : swap; rebalanced pics
-- REGIGIGAS -> RHYPERIOR  : swap
+- REGIGIGAS -> RHYPERIOR 4d446f8d4 : swap
+- VICTINI -> MIMIKYU  : drop Victini master ball entry
 
 ## Remaining swaps
 
-- VICTINI -> MIMIKYU
 
 ## Issues / flags
 

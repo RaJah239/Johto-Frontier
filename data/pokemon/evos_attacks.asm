@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+MimikyuEvosAttacks:
 RhyperiorEvosAttacks:
 KrookodileEvosAttacks:
 CyclizarEvosAttacks:
@@ -296,7 +297,6 @@ EnteiEvosAttacks:
 SuicuneEvosAttacks:
 HoOhEvosAttacks:
 UnownEvosAttacks:
-VictiniEvosAttacks:
 JirachiEvosAttacks:
 CelebiEvosAttacks:
 DittoEvosAttacks:

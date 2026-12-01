@@ -246,7 +246,7 @@ BitmasksPointers:
 	dw HoOhBitmasks
 	dw UnownBitmasks
 	dw NownBitmasks
-	dw VictiniBitmasks
+	dw MimikyuBitmasks
 	dw JirachiBitmasks
 	dw CelebiBitmasks
 	dw DittoBitmasks

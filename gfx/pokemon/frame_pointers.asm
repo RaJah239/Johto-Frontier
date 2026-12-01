@@ -246,7 +246,7 @@ FramesPointers:
 	dw HoOhFrames
 	dw UnownFrames
 	dw NownFrames
-	dw VictiniFrames
+	dw MimikyuFrames
 	dw JirachiFrames
 	dw CelebiFrames
 	dw DittoFrames

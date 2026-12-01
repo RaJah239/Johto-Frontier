@@ -248,7 +248,7 @@ EvosAttacksPointers::
 	dw HoOhEvosAttacks
 	dw UnownEvosAttacks
 	dw NownEvosAttacks
-	dw VictiniEvosAttacks
+	dw MimikyuEvosAttacks
 	dw JirachiEvosAttacks
 	dw CelebiEvosAttacks
 	dw DittoEvosAttacks

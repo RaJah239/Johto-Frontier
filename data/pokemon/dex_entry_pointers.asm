@@ -247,7 +247,7 @@ PokedexDataPointerTable:
  	dba HoOhPokedexEntry
  	dba UnownPokedexEntry
  	dba NownPokedexEntry
- 	dba VictiniPokedexEntry
+ 	dba MimikyuPokedexEntry
  	dba JirachiPokedexEntry
  	dba CelebiPokedexEntry
  	dba DittoPokedexEntry

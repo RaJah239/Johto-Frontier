@@ -498,8 +498,8 @@ PokemonPicPointers::
 
  	dba NownFrontpic
  	dba NownBackpic
- 	dba VictiniFrontpic
- 	dba VictiniBackpic
+ 	dba MimikyuFrontpic
+ 	dba MimikyuBackpic
  	dba JirachiFrontpic
  	dba JirachiBackpic
  	dba CelebiFrontpic

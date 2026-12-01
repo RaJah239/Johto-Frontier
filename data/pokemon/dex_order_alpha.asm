@@ -236,7 +236,7 @@ AlphabeticalPokedexOrder:
 	db URSARING
 	db VAPOREON
 	db VENIPEDE
-	db VICTINI
+	db MIMIKYU
 	db VICTREEBEL
 	db VOLCARONA
 	db SABLEYE

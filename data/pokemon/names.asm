@@ -246,7 +246,7 @@ PokemonNames::
 	db "Ho-oh@@@@@"
 	db "Unown@@@@@"
 	db "Nown@@@@@@"
-	db "Victini@@@"
+	db "Mimikyu@@@"
 	db "Jirachi@@@"
 	db "Celebi@@@@"
 	db "Ditto@@@@@"

@@ -252,7 +252,7 @@ PokemonCries::
 	mon_cry CRY_AIPOM,          0,  384  ; HO_OH
 	mon_cry CRY_HOOTHOOT,     354,  256  ; UNOWN
 	mon_cry CRY_HOOTHOOT,    $172,  $190 ; NOWN
-	mon_cry CRY_AIPOM,       $041,  $0ae ; VICTINI SourApple
+	mon_cry CRY_PICHU,       -100,  160 ; MIMIKYU SourApple
 	mon_cry CRY_CATERPIE,     $a2,   $a1 ; JIRACHI
 	mon_cry CRY_ENTEI,        330,  273  ; CELEBI
 	mon_cry CRY_PIDGEY,       255,  383  ; DITTO

@@ -276,7 +276,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const HO_OH      ; f4
 	const UNOWN      ; f5
 	const NOWN       ; f6
-	const VICTINI    ; f7
+	const MIMIKYU    ; f7
 	const JIRACHI    ; f8
 	const CELEBI     ; f9
 	const DITTO      ; fa

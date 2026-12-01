@@ -507,8 +507,8 @@ INCLUDE "gfx/pokemon/unown/normal.pal" ; not front.gbcpal
 INCLUDE "gfx/pokemon/unown/shiny.pal"
 INCBIN "gfx/pokemon/nown/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/nown/shiny.pal"
-INCBIN "gfx/pokemon/victini/front.gbcpal", middle_colors
-INCLUDE "gfx/pokemon/victini/shiny.pal"
+INCBIN "gfx/pokemon/mimikyu/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/mimikyu/shiny.pal"
 INCBIN "gfx/pokemon/jirachi/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/jirachi/shiny.pal"
 INCBIN "gfx/pokemon/celebi/front.gbcpal", middle_colors
