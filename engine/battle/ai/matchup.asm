@@ -5260,6 +5260,9 @@ MSim_EvalSlot:
 	ld a, [wMSimMode]
 	bit MSIM_MODE_SETUP_F, a
 	jmp z, .not_simulated ; (2nd pass)
+	; a weather move: the weather from the start, then play on
+	call MSim_WeatherOfEffect
+	jmp nz, .weather
 	; a first-turn effect that isn't a status (screens...)
 	call MSim_T1FieldCode
 	jmp nz, .field_run
@@ -5335,6 +5338,34 @@ MSim_EvalSlot:
 	jmp nc, .not_simulated
 	ld b, 255
 	jmp .lost
+
+.weather
+	; (not when that weather is up already)
+	ld b, a
+	ld a, [wBattleWeather]
+	cp b
+	jmp z, .not_simulated
+	ld a, b
+	ld [wBattleWeather], a
+	ld a, [wEnemyMonItem]
+	cp WEATHER_ROCK
+	ld a, 16
+	jr z, .got_weather_turns
+	ld a, 5
+.got_weather_turns
+	ld [wWeatherCount], a
+	call MSim_ComputeDamages
+	ld a, MSIM_T1_STATUS
+	ld [wMSimT1Kind], a
+	xor a
+	ld [wMSimT1Effect], a
+	call MSim_RunVsSetup
+	push af
+	push bc
+	call MSim_RestoreField ; (the real weather back)
+	pop bc
+	pop af
+	jmp .result
 
 .counter
 	ld a, MSIM_FIELD_COUNTER
@@ -6732,3 +6763,27 @@ MSim_ScaleEnemyHits:
 	call MSim_ScaleWord
 	ld hl, wMSimEnemyHBDmg
 	jmp MSim_ScaleWord
+
+MSim_WeatherOfEffect:
+; c = a move effect: a = the weather it sets (nz), or z.
+	ld a, c
+	cp EFFECT_RAIN_DANCE
+	ld a, WEATHER_RAIN
+	jr z, .found
+	ld a, c
+	cp EFFECT_SUNNY_DAY
+	ld a, WEATHER_SUN
+	jr z, .found
+	ld a, c
+	cp EFFECT_SANDSTORM
+	ld a, WEATHER_SANDSTORM
+	jr z, .found
+	ld a, c
+	cp EFFECT_HAIL
+	ld a, WEATHER_HAIL
+	jr z, .found
+	xor a
+	ret
+.found
+	and a
+	ret
