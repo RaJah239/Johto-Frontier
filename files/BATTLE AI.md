@@ -9,6 +9,7 @@ How opposing trainers decide what to do each turn: which move to use, when to sw
 ## What the AI knows
 - It can see all of your Pokémon's moves, held items and abilities.
 - It does **not** see which move you pick this turn. It only knows the last move you used.
+- It keeps count of how many times you switch out from the battle menu this battle.
 - You can view the opponent's moves and items in the 'Info' tab during trainer battles.
 - Before deciding, it works out:
   - how much damage its moves do to you, and yours to it, with the game's real damage formula. So every ability that changes damage counts automatically: Huge Power, Technician, Iron Fist, Strong Jaw, Sharpness, Sheer Force, Guts, Sand Force, Solar Power, Multiscale, Thick Fat, Tinted Lens, Solid Rock, Fur Coat, Unaware, Type Sync, weather, and so on
@@ -119,6 +120,7 @@ Each kind of move gets its own check. The main ones:
   - Gust when you're flying (and it's faster)
 - **Risky moves:**
   - Explosion and Seismic Toss are never used on Ghost types, unless its Pokémon has Scrappy (and it isn't switched off by your Neutralizing Gas)
+  - Explosion is held back while you have Protect, except right after you protected yourself: Protect always fails twice in a row
   - Close Combat is less likely above half HP
   - Flail is held back until 1/4 HP
   - Super Fang is avoided when you're low
@@ -128,7 +130,7 @@ Each kind of move gets its own check. The main ones:
   - Sleep Talk only while asleep
   - Heal Bell only if a teammate has a status
   - Baton Pass only with a teammate to pass to
-  - Pursuit is less likely against your last Pokémon
+  - Pursuit is less likely against your last Pokémon, and favoured when you'll likely switch out: you've switched out twice or more this battle, or you're locked (Choice item or Encore) into a status move or a move its Pokémon resists or is immune to
   - Encore only when faster
   - Attract mostly on your Pokémon's first turn, never on Oblivious
   - U-turn and other pivot moves are favoured when you could knock it out in two hits but it can't do the same to you
@@ -143,7 +145,7 @@ Each kind of move gets its own check. The main ones:
 When you could knock it out this turn (your strongest roll), it strongly avoids stall moves, so it attacks while it still can: Leer, Growl, Disable, Counter, Leech Seed, Growth, Agility, Screech, Harden, Defense Curl, Light Screen, Haze, Reflect, Focus Energy, Amnesia, Transform, Splash and Substitute.
 
 ### 6. Aggressive
-It finds its single most damaging move against you and slightly avoids every other attack, so it usually uses its strongest hit. These moves don't count as its strongest:
+It finds its single most damaging move against you and slightly avoids every other attack, so it usually uses its strongest hit. It compares *expected* damage: a hit counts for no more than the HP you have left, times the move's accuracy. So a sure Thunderbolt beats a 70% Thunder, and of two moves that would knock you out it prefers the one that can't miss. These moves don't count as its strongest:
 - Explosion
 - moves your ability makes you immune to
 
@@ -194,6 +196,13 @@ Then:
 - **Against a set-up sweeper:** if nothing wins, but you're at +2 or more in Attack, Sp. Atk, Speed or evasion and it can live long enough to Haze, Roar or Whirlwind you, it does that rather than throw away a losing attack, so its next Pokémon gets a fair fight. A move that knocks you out as it goes down counts the same.
 
 So it picks Toxic, Thunder Wave, Swords Dance, Recover or Haze because they *win the fight*, not just because a rule favours them. A Pokémon that needs three Swords Dances to win will use the first one, then keep boosting on the next turns until attacking wins (it plays the fight out again every turn), rather than settle for one boost and a Hyper Beam.
+
+### 9. After playing out
+A few more checks cover what the 1-on-1 doesn't:
+- **Setup race:** the 1-on-1 assumes you just attack. If your Pokémon is faster, isn't Taunted or asleep, and has its own boosting move (Swords Dance, Nasty Plot, Calm Mind, Bulk Up, Dragon Dance, Quiver Dance, Mystic Dance, Fury Drive, Growth or Curse) with PP left, your boosts would land first. Its own boosting moves are then avoided (+2), so it attacks instead. A boosting move that is its only winning move is still used.
+- **Last turn:** when no move wins, it moves first but can't survive your next hit (your strongest roll; no Focus Sash or Sturdy, and you have no priority move), and its best attack would take less than a third of your HP, it spends its last move on something that outlasts its Pokémon: Spikes, Stealth Rock, Toxic Spikes or Sticky Web (not up yet, and you have another Pokémon), Reflect or Light Screen (not up yet), a status move (you have no status, Substitute or Safeguard) or Leech Seed (you aren't seeded or behind a Substitute).
+- **Your likely switch-in:** when it has a winning move and you'll likely switch out (you've switched out before this battle, or you're locked into a status move or a move its Pokémon resists), it works out which of your healthy benched Pokémon its best moves hit worst (by type). Among the moves tied for its best, attacks that Pokémon resists or is immune to lose the tie, as long as another tied attack hits it at least neutrally. So with Thunderbolt and Surf both winning, it uses Surf if your Ground type is waiting.
+- **Regular trainers** are a little looser (see [Boss and regular trainers](#boss-and-regular-trainers)): a quarter of the time, a move one point behind its favourite can be picked too. Winning moves are always far ahead, so this never throws a win away.
 
 ## Switching
 
@@ -347,11 +356,12 @@ Switching is weaker for regular trainers than for bosses. Bosses are the trainer
 |---|---|---|
 | Stays in anyway instead of a switch the 1-on-1 check wanted | 10% | 50% |
 | Voluntary switches per battle | no limit | 1 |
+| Also picks a move one point behind its favourite | never | 25% of the time |
 
 - The limit covers every switch the AI chooses (the 1-on-1 check, smart switching, and the 10% Teleport switch). After it, a regular trainer stays in and fights, and also won't use a pivot move or Teleport to leave.
 - Pivot moves (U-turn, Volt Switch) and Teleport don't count toward the limit.
 - Replacing a Pokémon that fainted is never limited.
-- The chances and the limit are the constants `AI_BOSS_STAY_CHANCE`, `AI_NONBOSS_STAY_CHANCE` and `AI_NONBOSS_SWITCH_CAP` in `constants/battle_constants.asm`. To make a trainer class a boss, add `| AI_BOSS_SWITCH` to its line in `data/trainers/attributes.asm`.
+- The chances and the limit are the constants `AI_BOSS_STAY_CHANCE`, `AI_NONBOSS_STAY_CHANCE`, `AI_NONBOSS_SWITCH_CAP` and `AI_NONBOSS_LOOSE_CHANCE` in `constants/battle_constants.asm`. To make a trainer class a boss, add `| AI_BOSS_SWITCH` to its line in `data/trainers/attributes.asm`.
 
 ### Which Pokémon it sends in
 After a knock-out, U-turn, Volt Switch, Teleport, Baton Pass or a smart switch, it plays out the 1-on-1 for each Pokémon it could send in, after entry hazards and its entry ability. It picks:
@@ -394,3 +404,4 @@ This is why a Knock Off user can win a fight against a Rocky Helmet or Focus Sas
 
 ## Thinking time
 All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans) and decides on a switch after you pick (usually about 1/4 of a second or less when its Pokémon is losing and it plays out every other Pokémon, and none at all when it already found a winning move).
+The checks in [9. After playing out](#9-after-playing-out) add under 1/60 of a second.
