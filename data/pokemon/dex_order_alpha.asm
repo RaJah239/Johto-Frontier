@@ -143,7 +143,7 @@ AlphabeticalPokedexOrder:
 	db MR__MIME
 	db MUK
 	db NINETALES_A
-	db NIDOKING
+	db CRABOMINABLE
 	db NOCTOWL
 	db NOWN
 	db DUSKNOIR

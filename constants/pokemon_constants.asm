@@ -239,7 +239,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const SKARMORY   ; cf
 	const AGGRON     ; d0
 	const AEGISLASH  ; d1
-	const NIDOKING   ; d2
+	const CRABOMINABLE   ; d2
 	const MISDREAVUS ; d3
 	const MISMAGIUS  ; d4
 	const CHANSEY    ; d5

@@ -215,7 +215,7 @@ Footprints:
  INCBIN "gfx/footprints/skarmory.1bpp"
  INCBIN "gfx/footprints/aggron.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; AEGISLASH
- INCBIN "gfx/footprints/nidoking.1bpp" 
+ INCBIN "gfx/footprints/crabominable.1bpp" ; CRABOMINABLE
  INCBIN "gfx/footprints/blank.1bpp" ; MISDREAVUS
  INCBIN "gfx/footprints/blank.1bpp" ; MISMAGIUS
  INCBIN "gfx/footprints/chansey.1bpp"  

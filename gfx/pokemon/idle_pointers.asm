@@ -209,7 +209,7 @@ AnimationIdlePointers:
 	dw SkarmoryAnimationIdle
 	dw AggronAnimationIdle
 	dw AegislashAnimationIdle
-	dw NidokingAnimationIdle
+	dw CrabominableAnimationIdle
 	dw MisdreavusAnimationIdle
 	dw MismagiusAnimationIdle
 	dw ChanseyAnimationIdle

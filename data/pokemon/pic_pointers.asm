@@ -421,8 +421,8 @@ PokemonPicPointers::
  	dba AggronBackpic
   	dba AegislashFrontpic
  	dba AegislashBackpic
- 	dba NidokingFrontpic
- 	dba NidokingBackpic
+ 	dba CrabominableFrontpic
+ 	dba CrabominableBackpic
  	dba MisdreavusFrontpic
  	dba MisdreavusBackpic
  	dba MismagiusFrontpic

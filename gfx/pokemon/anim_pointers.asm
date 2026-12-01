@@ -209,7 +209,7 @@ AnimationPointers:
 	dw SkarmoryAnimation
 	dw AggronAnimation
 	dw AegislashAnimation
-	dw NidokingAnimation
+	dw CrabominableAnimation
 	dw MisdreavusAnimation
 	dw MismagiusAnimation
 	dw ChanseyAnimation

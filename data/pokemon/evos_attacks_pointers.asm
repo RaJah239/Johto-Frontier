@@ -211,7 +211,7 @@ EvosAttacksPointers::
 	dw SkarmoryEvosAttacks
 	dw AggronEvosAttacks
 	dw AegislashEvosAttacks
-	dw NidokingEvosAttacks
+	dw CrabominableEvosAttacks
 	dw MisdreavusEvosAttacks
 	dw MismagiusEvosAttacks
 	dw ChanseyEvosAttacks

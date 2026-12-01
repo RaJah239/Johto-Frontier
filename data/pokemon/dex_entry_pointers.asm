@@ -210,7 +210,7 @@ PokedexDataPointerTable:
  	dba SkarmoryPokedexEntry
  	dba AggronPokedexEntry
  	dba AegislashPokedexEntry
-   	dba NidokingPokedexEntry
+   	dba CrabominablePokedexEntry
  	dba MisdreavusPokedexEntry
  	dba MismagiusPokedexEntry
  	dba ChanseyPokedexEntry

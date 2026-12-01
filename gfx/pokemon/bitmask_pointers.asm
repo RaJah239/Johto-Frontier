@@ -209,7 +209,7 @@ BitmasksPointers:
 	dw SkarmoryBitmasks
 	dw AggronBitmasks
 	dw AegislashBitmasks
-	dw NidokingBitmasks
+	dw CrabominableBitmasks
 	dw MisdreavusBitmasks
 	dw MismagiusBitmasks
 	dw ChanseyBitmasks

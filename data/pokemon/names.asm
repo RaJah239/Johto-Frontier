@@ -209,7 +209,7 @@ PokemonNames::
 	db "Skarmory@@"
 	db "Aggron@@@@"
 	db "Aegislash@"
-	db "Nidoking@@"
+	db "Crabominal"
 	db "Misdreavus"
 	db "Mismagius@"
 	db "Chansey@@@"

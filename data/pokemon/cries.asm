@@ -215,7 +215,7 @@ PokemonCries::
 	mon_cry CRY_AMPHAROS,    2217,   384 ; SKARMORY
 	mon_cry CRY_RAICHU,      $100,  $136 ; AGGRON
 	mon_cry CRY_WEEDLE,      $2fe,   $51 ; AEGISLASH
-	mon_cry CRY_RAICHU,         0,   256 ; NIDOKING
+	mon_cry CRY_KRABBY,      -180,  400 ; CRABOMINABLE
 	mon_cry CRY_HOOTHOOT,     304,   232 ; MISDREAVUS
 	mon_cry CRY_HOOTHOOT,    $1b4,  $1e8 ; MISMAGIUS
 	mon_cry CRY_PIDGEOTTO,     10,   320 ; CHANSEY

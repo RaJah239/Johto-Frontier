@@ -211,7 +211,7 @@ IconPointers:
 	dw SkarmoryIcon
 	dw AggronIcon
 	dw AegislashIcon
-	dw NidokingIcon
+	dw CrabominableIcon
 	dw MisdreavusIcon
 	dw MismagiusIcon
 	dw ChanseyIcon

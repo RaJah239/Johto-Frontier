@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+CrabominableEvosAttacks:
 SceptileEvosAttacks:
 GrovyleEvosAttacks:
 JumpluffEvosAttacks:
@@ -265,7 +266,6 @@ BronzongEvosAttacks:
 SkarmoryEvosAttacks:
 AggronEvosAttacks:
 AegislashEvosAttacks:
-NidokingEvosAttacks:
 MisdreavusEvosAttacks:
 MismagiusEvosAttacks:
 SnorlaxEvosAttacks:
