@@ -207,7 +207,7 @@ Footprints:
  INCBIN "gfx/footprints/torterra.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; CHANDELURE
  INCBIN "gfx/footprints/mimikyu.1bpp" ; MIMIKYU
- INCBIN "gfx/footprints/magmortar.1bpp" ; MAGMORTAR
+ INCBIN "gfx/footprints/dugtrio_a.1bpp" ; DUGTRIO_A
  INCBIN "gfx/footprints/lucario.1bpp"
  INCBIN "gfx/footprints/aggron.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; AEGISLASH
@@ -215,7 +215,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; MISMAGIUS
  INCBIN "gfx/footprints/chansey.1bpp"  
  INCBIN "gfx/footprints/blissey.1bpp" 
- INCBIN "gfx/footprints/dugtrio_a.1bpp" ; DUGTRIO_A
+ INCBIN "gfx/footprints/magmortar.1bpp" ; MAGMORTAR
  INCBIN "gfx/footprints/primarina.1bpp" ; PRIMARINA
  INCBIN "gfx/footprints/exploud.1bpp" ; EXPLOUD
  INCBIN "gfx/footprints/snorlax.1bpp" 

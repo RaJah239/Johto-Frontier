@@ -2442,7 +2442,7 @@ DexGrid_LoadIcons:
 	ld a, BANK(IconPointers)
 	call GetFarWord ; hl = icon gfx
 	ld a, [wDexGridCellSpecies]
-	cp MANKEY ; first species in "Mon Icons 2"
+	cp MR__MIME ; first species in "Mon Icons 2"
 	ld a, BANK("Mon Icons 1")
 	jr c, .got_bank
 	ld a, BANK("Mon Icons 2")

@@ -417,8 +417,8 @@ INCBIN "gfx/pokemon/chandelure/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/chandelure/shiny.pal"
 INCBIN "gfx/pokemon/mimikyu/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/mimikyu/shiny.pal"
-INCBIN "gfx/pokemon/magmortar/front.gbcpal", middle_colors
-INCLUDE "gfx/pokemon/magmortar/shiny.pal"
+INCBIN "gfx/pokemon/dugtrio_a/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/dugtrio_a/shiny.pal"
 INCBIN "gfx/pokemon/lucario/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/lucario/shiny.pal"
 INCBIN "gfx/pokemon/aggron/front.gbcpal", middle_colors
@@ -433,8 +433,8 @@ INCBIN "gfx/pokemon/chansey/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/chansey/shiny.pal"
 INCBIN "gfx/pokemon/blissey/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/blissey/shiny.pal"
-INCBIN "gfx/pokemon/dugtrio_a/front.gbcpal", middle_colors
-INCLUDE "gfx/pokemon/dugtrio_a/shiny.pal"
+INCBIN "gfx/pokemon/magmortar/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/magmortar/shiny.pal"
 INCBIN "gfx/pokemon/primarina/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/primarina/shiny.pal"
 INCBIN "gfx/pokemon/exploud/front.gbcpal", middle_colors

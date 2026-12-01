@@ -19,9 +19,9 @@ PokemonCries::
 	mon_cry CRY_VENONAT,      136,   224 ; EEVEE
 	mon_cry CRY_AIPOM,        162,   320 ; ESPEON
 	mon_cry CRY_VENONAT,       16,   160 ; FLAREON
-	mon_cry CRY_VULPIX,       100,  240 ; GLACEON
+	mon_cry CRY_VULPIX,       100,   240 ; GLACEON
 	mon_cry CRY_VENONAT,       61,   256 ; JOLTEON
-	mon_cry CRY_VULPIX,        40,  230 ; LEAFEON
+	mon_cry CRY_VULPIX,        40,   230 ; LEAFEON
 	mon_cry CRY_VENONAT,     $0b0,  $16f ; SYLVEON Polisheddevs
 	mon_cry CRY_VENONAT,     -233,   240 ; UMBREON
 	mon_cry CRY_VENONAT,      170,   383 ; VAPOREON
@@ -58,22 +58,22 @@ PokemonCries::
 	mon_cry CRY_AMPHAROS,    -124,   232 ; AMPHAROS
 	mon_cry CRY_MARILL,       283,   288 ; MARILL
 	mon_cry CRY_MARILL,       182,   384 ; AZUMARILL
-	mon_cry CRY_MARILL,       -40,  200 ; POLIWHIRL
-	mon_cry CRY_MARILL,      -160,  300 ; POLIWRATH
-	mon_cry CRY_MARILL,      -100,  260 ; POLITOED
+	mon_cry CRY_MARILL,       -40,   200 ; POLIWHIRL
+	mon_cry CRY_MARILL,      -160,   300 ; POLIWRATH
+	mon_cry CRY_MARILL,      -100,   260 ; POLITOED
 	mon_cry CRY_TEDDIURSA,  -$018,  $0b3 ; DRILBUR Ax6
 	mon_cry CRY_NIDOQUEEN,  -$108,  $14d ; EXCADRILL Ax6
 	mon_cry CRY_TEDDIURSA,   1600,   216 ; URSARING
 	mon_cry CRY_TEDDIURSA,   $58e,  $0c8 ; URSALUNA
 	mon_cry CRY_TEDDIURSA,   $68c,  $0c8 ; URSALUNA_B
-	mon_cry CRY_CLEFAIRY,     -40,  220 ; MAWILE
-	mon_cry CRY_DROWZEE,       80,  200 ; DUOSION
-	mon_cry CRY_DROWZEE,      -60,  300 ; REUNICLUS SourApple
+	mon_cry CRY_CLEFAIRY,     -40,   220 ; MAWILE
+	mon_cry CRY_DROWZEE,       80,   200 ; DUOSION
+	mon_cry CRY_DROWZEE,      -60,   300 ; REUNICLUS SourApple
 	mon_cry CRY_METAPOD,       48,   192 ; HAUNTER
 	mon_cry CRY_MUK,            0,   383 ; GENGAR
 	mon_cry CRY_PICHU,       -538,   496 ; SMEARGLE
-	mon_cry CRY_SUNFLORA,     120,  180 ; COTTONEE SourApple
-	mon_cry CRY_SUNFLORA,      60,  240 ; WHIMSICOTT Celadonk
+	mon_cry CRY_SUNFLORA,     120,   180 ; COTTONEE SourApple
+	mon_cry CRY_SUNFLORA,      60,   240 ; WHIMSICOTT Celadonk
 	mon_cry CRY_TOGETIC,     $010,  $017 ; SWABLU FrostedGeulleisia
 	mon_cry CRY_NIDORAN_M,   $045,  $155 ; ALTARIA SourApple
 	mon_cry CRY_TOTODILE,      49,   200 ; YANMA
@@ -90,8 +90,8 @@ PokemonCries::
 	mon_cry CRY_SQUIRTLE,    $084,  $23c ; MILOTIC SourApple
 	mon_cry CRY_GLIGAR,      -258,   256 ; GLIGAR
 	mon_cry CRY_NIDOQUEEN,   $73d,  $1b0 ; GLISCOR AzureKeys
-	mon_cry CRY_RHYDON,       180,  220 ; MACHOKE Ferropexola
-	mon_cry CRY_RHYDON,        60,  300 ; MACHAMP Ferropexola
+	mon_cry CRY_RHYDON,       180,   220 ; MACHOKE Ferropexola
+	mon_cry CRY_RHYDON,        60,   300 ; MACHAMP Ferropexola
 	mon_cry CRY_NIDORAN_F,   $e15,  $200 ; GABITE SourApple
 	mon_cry CRY_RAICHU,      $f1f,  $130 ; GARCHOMP SourApple
 	mon_cry CRY_EKANS,        255,   320 ; ONIX
@@ -102,11 +102,11 @@ PokemonCries::
 	mon_cry CRY_WEEPINBELL,    32,   320 ; RAPIDASH
 	mon_cry CRY_SLOWPOKE,       0,   256 ; SLOWPOKE
 	mon_cry CRY_GROWLITHE,      0,   256 ; SLOWBRO
-	mon_cry CRY_SLOWKING,       0,  256 ; SLOWKING Ferropexola
+	mon_cry CRY_SLOWKING,       0,   256 ; SLOWKING Ferropexola
 	mon_cry CRY_SHROOMISH,    255,   112 ; SHROOMISH PiaCRT
 	mon_cry CRY_BRELOOM,       80,   278 ; BRELOOM PiaCRT
-	mon_cry CRY_SHROOMISH,    100,  160 ; FOONGUS SourApple
-	mon_cry CRY_BRELOOM,        0,  250 ; AMOONGUSS
+	mon_cry CRY_SHROOMISH,    100,   160 ; FOONGUS SourApple
+	mon_cry CRY_BRELOOM,        0,   250 ; AMOONGUSS
 	mon_cry CRY_SPINARAK,   -$1c7,  $1b0 ; VENIPEDE AzureKeys
 	mon_cry CRY_TYPHLOSION,  $301,  $095 ; WHIRLIPEDE AzureKeys
 	mon_cry CRY_TYPHLOSION,  $210,  $095 ; SCOLIPEDE AzureKeys
@@ -118,15 +118,15 @@ PokemonCries::
 	mon_cry CRY_NIDOQUEEN,    221,   224 ; MANKEY
 	mon_cry CRY_NIDOQUEEN,    175,   192 ; PRIMEAPE
 	mon_cry CRY_NIDOQUEEN,   -275,   212 ; ANNIHILAPE
-	mon_cry CRY_MARILL,       150,  180 ; DIPPLIN
-	mon_cry CRY_WEEPINBELL,  -100,  320 ; HYDRAPPLE
+	mon_cry CRY_MARILL,       150,   180 ; DIPPLIN
+	mon_cry CRY_WEEPINBELL,  -100,   320 ; HYDRAPPLE
 	mon_cry CRY_MANTINE,     $032,  $080 ; FERROSEED AzureKeys
 	mon_cry CRY_MANTINE,     $184,  $0a0 ; FERROTHORN AzureKeys
 	mon_cry CRY_AMPHAROS,      53,   224 ; HERACROSS
-	mon_cry CRY_WEEPINBELL,   120,  200 ; ROSELIA
-	mon_cry CRY_WEEPINBELL,    40,  280 ; ROSERADE
-	mon_cry CRY_DROWZEE,      200,  220 ; KADABRA
-	mon_cry CRY_DROWZEE,      140,  300 ; ALAKAZAM
+	mon_cry CRY_WEEPINBELL,   120,   200 ; ROSELIA
+	mon_cry CRY_WEEPINBELL,    40,   280 ; ROSERADE
+	mon_cry CRY_DROWZEE,      200,   220 ; KADABRA
+	mon_cry CRY_DROWZEE,      140,   300 ; ALAKAZAM
 	mon_cry CRY_CLEFAIRY,     119,   144 ; MEOWTH
 	mon_cry CRY_CLEFAIRY,     153,   383 ; PERSIAN
 	mon_cry CRY_DUNSPARCE,    274,   232 ; SNUBBULL
@@ -134,17 +134,17 @@ PokemonCries::
 	mon_cry CRY_DROWZEE,      136,   160 ; DROWZEE
 	mon_cry CRY_DROWZEE,      238,   192 ; HYPNO
 	mon_cry CRY_KRABBY,         8,   192 ; MR__MIME
-	mon_cry CRY_VULPIX,         0,  256 ; VULPIX
-	mon_cry CRY_VULPIX,      -120,  360 ; NINETALES
-	mon_cry CRY_VULPIX,       -80,  380 ; NINETALES_A
-	mon_cry CRY_BULBASAUR,    -40,  256 ; IVYSAUR Ax6
-	mon_cry CRY_BULBASAUR,   -160,  400 ; VENUSAUR Ax6
+	mon_cry CRY_VULPIX,         0,   256 ; VULPIX
+	mon_cry CRY_VULPIX,      -120,   360 ; NINETALES
+	mon_cry CRY_VULPIX,       -80,   380 ; NINETALES_A
+	mon_cry CRY_BULBASAUR,    -40,   256 ; IVYSAUR Ax6
+	mon_cry CRY_BULBASAUR,   -160,   400 ; VENUSAUR Ax6
 	mon_cry CRY_CLEFFA,      3904,   384 ; SUDOWOODO
 	mon_cry CRY_GOLEM,        230,   349 ; KOFFING
 	mon_cry CRY_GOLEM,        255,   383 ; WEEZING
 	mon_cry CRY_GRIMER,         0,   256 ; GRIMER
 	mon_cry CRY_MUK,          239,   383 ; MUK
-	mon_cry CRY_GIRAFARIG,    150,  200 ; SABLEYE
+	mon_cry CRY_GIRAFARIG,    150,   200 ; SABLEYE
 	mon_cry CRY_CHARMANDER,    32,   192 ; CHARMELEON
 	mon_cry CRY_CHARMANDER,     0,   256 ; CHARIZARD
 	mon_cry CRY_GLIGAR,      -461,   416 ; MILTANK
@@ -152,17 +152,17 @@ PokemonCries::
 	mon_cry CRY_HOOTHOOT,    $0b9,  $124 ; COMBUSKEN Celadonk
 	mon_cry CRY_TYPHLOSION,  $f43,  $100 ; BLAZIKEN SourApple
 	mon_cry CRY_LAPRAS,         0,   256 ; LAPRAS
-	mon_cry CRY_KRABBY,       200,  160 ; SHELLDER
-	mon_cry CRY_KRABBY,      -100,  300 ; CLOYSTER
+	mon_cry CRY_KRABBY,       200,   160 ; SHELLDER
+	mon_cry CRY_KRABBY,      -100,   300 ; CLOYSTER
 	mon_cry CRY_PARAS,          2,   160 ; STARYU
 	mon_cry CRY_PARAS,          0,   256 ; STARMIE
-	mon_cry CRY_VENONAT,      -60,  300 ; VIKAVOLT
+	mon_cry CRY_VENONAT,      -60,   300 ; VIKAVOLT
 	mon_cry CRY_VOLTORB,      143,   383 ; ELECTABUZZ
-	mon_cry CRY_GRIMER,       -60,  300 ; DUSCLOPS
-	mon_cry CRY_GRIMER,      -140,  400 ; DUSKNOIR
+	mon_cry CRY_GRIMER,       -60,   300 ; DUSCLOPS
+	mon_cry CRY_GRIMER,      -140,   400 ; DUSKNOIR
 	mon_cry CRY_METAPOD,       32,   320 ; MAGNETON
 	mon_cry CRY_METAPOD,      -17,   512 ; MAGNEZONE
-	mon_cry CRY_EKANS,       -140,  400 ; EELEKTROSS
+	mon_cry CRY_EKANS,       -140,   400 ; EELEKTROSS
 	mon_cry CRY_DUNSPARCE,    656,   168 ; SHUCKLE
 	mon_cry CRY_MAGCARGO,     161,   232 ; CORSOLA
 	mon_cry CRY_CYNDAQUIL,    969,   320 ; CHINCHOU
@@ -171,22 +171,22 @@ PokemonCries::
 	mon_cry CRY_VENONAT,      238,   383 ; TENTACRUEL
 	mon_cry CRY_CLEFAIRY,      60,   129 ; SEADRA
 	mon_cry CRY_SLUGMA,       763,   256 ; KINGDRA
-	mon_cry CRY_MUK,         -120,  360 ; DHELMISE
-	mon_cry CRY_EKANS,        -60,  320 ; DRAGALGE
+	mon_cry CRY_MUK,         -120,   360 ; DHELMISE
+	mon_cry CRY_EKANS,        -60,   320 ; DRAGALGE
 	mon_cry CRY_CLEFAIRY,     204,   129 ; CLEFAIRY
 	mon_cry CRY_CLEFAIRY,     170,   160 ; CLEFABLE
 	mon_cry CRY_SQUIRTLE,   $ffda,  $097 ; SOLROCK
 	mon_cry CRY_SQUIRTLE,   $feda,  $097 ; LUNATONE
 	mon_cry CRY_SQUIRTLE,      32,   192 ; WARTORTLE
 	mon_cry CRY_BLASTOISE,      0,   256 ; BLASTOISE
-	mon_cry CRY_FEAROW,       -60,  300 ; HONCHKROW
-	mon_cry CRY_WOOPER,       -60,  280 ; MARSHTOMP
-	mon_cry CRY_WOOPER,      -160,  400 ; SWAMPERT
-	mon_cry CRY_SUNFLORA,      80,  220 ; JUMPLUFF
+	mon_cry CRY_FEAROW,       -60,   300 ; HONCHKROW
+	mon_cry CRY_WOOPER,       -60,   280 ; MARSHTOMP
+	mon_cry CRY_WOOPER,      -160,   400 ; SWAMPERT
+	mon_cry CRY_SUNFLORA,      80,   220 ; JUMPLUFF
 	mon_cry CRY_CYNDAQUIL,   $10e,  $050 ; SNOVER SourApple
 	mon_cry CRY_NATU,        $a5e,  $160 ; ABOMASNOW SourApple
-	mon_cry CRY_CHIKORITA,    100,  200 ; GROVYLE
-	mon_cry CRY_CHIKORITA,    -80,  320 ; SCEPTILE AzureKeys
+	mon_cry CRY_CHIKORITA,    100,   200 ; GROVYLE
+	mon_cry CRY_CHIKORITA,    -80,   320 ; SCEPTILE AzureKeys
 	mon_cry CRY_TEDDIURSA,      2,   106 ; DELIBIRD
 	mon_cry CRY_DROWZEE,      255,   383 ; JYNX
 	mon_cry CRY_PIDGEY,      $8a8,  $220 ; SNORUNT
@@ -197,17 +197,17 @@ PokemonCries::
 	mon_cry CRY_WOOPER,        83,   175 ; SNEASEL
 	mon_cry CRY_WOOPER,      $073,  $151 ; WEAVILE
     mon_cry CRY_SNEASLER,       0,   256 ; SNEASLER PiaCRT
-	mon_cry CRY_KRABBY,      -180,  400 ; CRABOMINABLE
-	mon_cry CRY_MANTINE,     -200,  500 ; DONDOZO SourApple
-	mon_cry CRY_DUNSPARCE,    100,  280 ; CYCLIZAR SourApple
-	mon_cry CRY_TOTODILE,    -200,  400 ; KROOKODILE SourApple
+	mon_cry CRY_KRABBY,      -180,   400 ; CRABOMINABLE
+	mon_cry CRY_MANTINE,     -200,   500 ; DONDOZO SourApple
+	mon_cry CRY_DUNSPARCE,    100,   280 ; CYCLIZAR SourApple
+	mon_cry CRY_TOTODILE,    -200,   400 ; KROOKODILE SourApple
 	mon_cry CRY_RHYDON,         0,   256 ; RHYDON
-	mon_cry CRY_RHYDON,      -120,  450 ; RHYPERIOR SourApple
+	mon_cry CRY_RHYDON,      -120,   450 ; RHYPERIOR SourApple
 	mon_cry CRY_AMPHAROS,    2217,   384 ; SKARMORY
 	mon_cry CRY_ENTEI,       $eee,  $270 ; TORTERRA SourApple
 	mon_cry CRY_ENTEI,       $078,  $4c0 ; CHANDELURE Ax6
-	mon_cry CRY_PICHU,       -100,  160 ; MIMIKYU SourApple
-	mon_cry CRY_DIGLETT,      -80,  260 ; DUGTRIO_A
+	mon_cry CRY_PICHU,       -100,   160 ; MIMIKYU SourApple
+	mon_cry CRY_DIGLETT,      -80,   260 ; DUGTRIO_A
 	mon_cry CRY_SLUGMA,     -$25c,  $0e0 ; LUCARIO AzureKeys
 	mon_cry CRY_RAICHU,      $100,  $136 ; AGGRON
 	mon_cry CRY_WEEDLE,      $2fe,   $51 ; AEGISLASH
@@ -215,20 +215,20 @@ PokemonCries::
 	mon_cry CRY_HOOTHOOT,    $1b4,  $1e8 ; MISMAGIUS
 	mon_cry CRY_PIDGEOTTO,     10,   320 ; CHANSEY
 	mon_cry CRY_SLOWKING,     659,   320 ; BLISSEY
-	mon_cry CRY_MAGCARGO,     -80,  380 ; MAGMORTAR
-	mon_cry CRY_SEEL,        -100,  320 ; PRIMARINA
-	mon_cry CRY_LAPRAS,       100,  360 ; EXPLOUD
+	mon_cry CRY_MAGCARGO,     -80,   380 ; MAGMORTAR
+	mon_cry CRY_SEEL,        -100,   320 ; PRIMARINA
+	mon_cry CRY_LAPRAS,       100,   360 ; EXPLOUD
 	mon_cry CRY_GRIMER,        85,   129 ; SNORLAX
-	mon_cry CRY_RHYDON,      -180,  500 ; TYRANTRUM SourApple
+	mon_cry CRY_RHYDON,      -180,   500 ; TYRANTRUM SourApple
 	mon_cry CRY_EKANS,       $7d8,  $190 ; HAXORUS AzureKeys
-	mon_cry CRY_PIDGEOTTO,   -200,  450 ; DRAGONITE SourApple
+	mon_cry CRY_PIDGEOTTO,   -200,   450 ; DRAGONITE SourApple
 	mon_cry CRY_RAIKOU,      -256,   384 ; TYRANITAR
 	mon_cry CRY_RAICHU,      $f1f,  $130 ; SALAMENCE SourApple
 	mon_cry CRY_METAPOD,     $def,  $25a ; METAGROSS
-	mon_cry CRY_GOLEM,       -200,  450 ; HYDREIGON SourApple
-	mon_cry CRY_SLOWPOKE,    -150,  420 ; GOODRA
-	mon_cry CRY_FEAROW,      -200,  420 ; DRAGAPULT
-	mon_cry CRY_RHYDON,      -220,  520 ; BAXCALIBUR
+	mon_cry CRY_GOLEM,       -200,   450 ; HYDREIGON SourApple
+	mon_cry CRY_SLOWPOKE,    -150,   420 ; GOODRA
+	mon_cry CRY_FEAROW,      -200,   420 ; DRAGAPULT
+	mon_cry CRY_RHYDON,      -220,   520 ; BAXCALIBUR
 	mon_cry CRY_WEEPINBELL,   170,   383 ; PORYGON
 	mon_cry CRY_GIRAFARIG,    115,   576 ; PORYGON2
 	mon_cry CRY_RHYDON,      $050,  $180 ; PORYGON-Z
@@ -241,9 +241,9 @@ PokemonCries::
 	mon_cry CRY_ROTOM,         32,  556  ; ROTOM PiaCRT
 	mon_cry CRY_SPEAROW,     $795,  $0a7 ; ABSOL SourApple
 	mon_cry CRY_CHARMANDER,  $160,  $160 ; GHOLDENGO
-	mon_cry CRY_ENTEI,        -80,  380 ; VOLCANION
+	mon_cry CRY_ENTEI,        -80,   380 ; VOLCANION
 	mon_cry CRY_RAICHU,     -$1f8,  $0e8 ; DARKRAI Ax6
-	mon_cry CRY_GOLEM,       -300,  520 ; MELMETAL
+	mon_cry CRY_GOLEM,       -300,   520 ; MELMETAL
 	mon_cry CRY_RAICHU,       128,  192  ; ARTICUNO
 	mon_cry CRY_FEAROW,       255,  256  ; ZAPDOS
 	mon_cry CRY_RAICHU,       248,  192  ; MOLTRES

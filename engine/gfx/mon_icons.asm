@@ -524,7 +524,7 @@ LoadPagerMonIcon:
 
 GetIconBank:
 	ld a, [wCurIcon]
-	cp MANKEY ; first species in "Mon Icons 2"
+	cp MR__MIME ; first species in "Mon Icons 2"
 	lb bc, BANK("Mon Icons 1"), 8
 	ret c
 	ld b, BANK("Mon Icons 2")
