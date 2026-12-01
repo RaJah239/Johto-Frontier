@@ -181,7 +181,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; TENTACOOL
  INCBIN "gfx/footprints/blank.1bpp" ; TENTACRUEL
  INCBIN "gfx/footprints/dhelmise.1bpp" ; DHELMISE
- INCBIN "gfx/footprints/blank.1bpp" ; DEWGONG
+ INCBIN "gfx/footprints/dragalge.1bpp" ; DRAGALGE
  INCBIN "gfx/footprints/blank.1bpp" ; HORSEA
  INCBIN "gfx/footprints/blank.1bpp" ; SEADRA
  INCBIN "gfx/footprints/blank.1bpp" ; KINGDRA

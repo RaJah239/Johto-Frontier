@@ -353,8 +353,8 @@ PokemonPicPointers::
  	dba TentacruelBackpic
  	dba DhelmiseFrontpic
  	dba DhelmiseBackpic
- 	dba DewgongFrontpic
- 	dba DewgongBackpic
+ 	dba DragalgeFrontpic
+ 	dba DragalgeBackpic
  	dba HorseaFrontpic
  	dba HorseaBackpic
  	dba SeadraFrontpic

@@ -175,7 +175,7 @@ BitmasksPointers:
 	dw TentacoolBitmasks
 	dw TentacruelBitmasks
 	dw DhelmiseBitmasks
-	dw DewgongBitmasks
+	dw DragalgeBitmasks
 	dw HorseaBitmasks
 	dw SeadraBitmasks
 	dw KingdraBitmasks

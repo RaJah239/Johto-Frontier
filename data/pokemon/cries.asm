@@ -181,7 +181,7 @@ PokemonCries::
 	mon_cry CRY_VENONAT,        0,   256 ; TENTACOOL
 	mon_cry CRY_VENONAT,      238,   383 ; TENTACRUEL
 	mon_cry CRY_MUK,         -120,  360 ; DHELMISE
-	mon_cry CRY_SEEL,          35,   383 ; DEWGONG
+	mon_cry CRY_EKANS,        -60,  320 ; DRAGALGE
 	mon_cry CRY_CLEFAIRY,     153,   144 ; HORSEA
 	mon_cry CRY_CLEFAIRY,      60,   129 ; SEADRA
 	mon_cry CRY_SLUGMA,       763,   256 ; KINGDRA

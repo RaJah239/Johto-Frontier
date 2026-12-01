@@ -175,7 +175,7 @@ PokemonNames::
 	db "Tentacool@"
 	db "Tentacruel"
 	db "Dhelmise@@"
-	db "Dewgong@@@"
+	db "Dragalge@@"
 	db "Horsea@@@@"
 	db "Seadra@@@@"
 	db "Kingdra@@@"

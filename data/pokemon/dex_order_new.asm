@@ -177,7 +177,7 @@ NewPokedexOrder:
 	db TENTACOOL
 	db TENTACRUEL
 	db DHELMISE
-	db DEWGONG
+	db DRAGALGE
 	db HORSEA
 	db SEADRA
 	db KINGDRA

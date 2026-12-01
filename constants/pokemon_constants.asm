@@ -205,7 +205,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const TENTACOOL  ; ad
 	const TENTACRUEL ; ae
 	const DHELMISE       ; af
-	const DEWGONG    ; b0
+	const DRAGALGE    ; b0
 	const HORSEA     ; b1
 	const SEADRA     ; b2
 	const KINGDRA    ; b3

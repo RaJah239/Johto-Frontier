@@ -182,7 +182,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   TEAL   ; TENTACOOL
 	icon_pals BLUE,   TEAL   ; TENTACRUEL
 	icon_pals PURPLE, PINK ; DHELMISE
-	icon_pals BLUE,   GRAY   ; DEWGONG
+	icon_pals PURPLE, PINK ; DRAGALGE
 	icon_pals BLUE,   TEAL   ; HORSEA
 	icon_pals BLUE,   PURPLE ; SEADRA
 	icon_pals BLUE,   PURPLE ; KINGDRA

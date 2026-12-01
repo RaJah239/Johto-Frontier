@@ -47,7 +47,7 @@ AlphabeticalPokedexOrder:
 	db MACHAMP
 	db SLOWKING
 	db DELIBIRD
-	db DEWGONG
+	db DRAGALGE
 	db DITTO
 	db DODRIO
 	db DODUO
