@@ -10,7 +10,7 @@ Done: 58 in-place swaps, then one commit adding Melmetal (ID 253) and reordering
 
 ## Phase: complete
 
-## Completed swaps (58/57)
+## Completed swaps (58/58)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
