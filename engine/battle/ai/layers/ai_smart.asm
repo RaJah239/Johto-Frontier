@@ -1710,10 +1710,15 @@ AI_Smart_Explosion:
 	bit SUBSTATUS_SUBSTITUTE, a	;check for substitute bit
 	jr nz, .discourage
 
-; don't use if player has protect
+; don't use if player has protect (unless it protected itself last turn:
+; Protect always fails twice in a row)
+	ld a, [wPlayerProtectCount]
+	and a
+	jr nz, .protect_fails
 	ld b, EFFECT_PROTECT
 	call PlayerHasMoveEffect
 	jr c, .discourage
+.protect_fails
 
 ; don't use if player is faster and has - substitute, fly, dig
 	call DoesAIOutSpeedPlayer
@@ -4303,11 +4308,11 @@ AI_Smart_Pursuit:
 	call AICheckPlayerQuarterHP
 	jr nc, .encourage
 
-; a player who keeps switching out (AI_SWITCHY_PLAYER) will likely do it
-; again: Pursuit hits a switching target twice as hard
-	ld a, [wAIPlayerSwitchCount]
-	cp AI_SWITCHY_PLAYER
-	jmp nc, StandardEncourage
+; a player who keeps switching out (AI_SWITCHY_PLAYER), or is stuck with a
+; move that does little, will likely switch: Pursuit hits a switching target
+; twice as hard
+	call AI_PlayerLikelySwitches
+	jmp c, StandardEncourage
 
 	call AI_50_50
 	ret c

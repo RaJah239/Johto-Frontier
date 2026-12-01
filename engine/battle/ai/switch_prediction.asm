@@ -1,14 +1,18 @@
 AI_PredictSwitchIn:
 ; Farcalled by AIChooseMove after AI_MoveChoiceFinal.
 ; When the player's mon is losing (the move choice found a winning move) and
-; the player has switched out before this battle (wAIPlayerSwitchCount), it
-; may switch again. Among the moves tied for the best score, the attacks that
+; the player has switched out before this battle (wAIPlayerSwitchCount) or
+; is stuck with a move that does little (AI_PlayerLockedIntoWeakMove), it
+; may switch. Among the moves tied for the best score, the attacks that
 ; its likely switch-in resists (or is immune to) lose the tie, as long as one
 ; tied attack hits that mon at least neutrally. The likely switch-in is the
 ; healthy benched mon that the tied attacks hit worst (by type).
 	ld a, [wAIPlayerSwitchCount]
 	and a
-	ret z
+	jr nz, .may_switch
+	farcall AI_PlayerLockedIntoWeakMove
+	ret nc
+.may_switch
 	ld a, [wMSimMoveWinsVs]
 	and a
 	ret z

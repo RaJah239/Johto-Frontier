@@ -13,6 +13,7 @@ INCLUDE "engine/battle/ai/contact_recoil.asm"
 INCLUDE "engine/battle/ai/setup_race.asm"
 INCLUDE "engine/battle/ai/last_turn.asm"
 INCLUDE "engine/battle/ai/loose_pick.asm"
+INCLUDE "engine/battle/ai/turn_reads.asm"
 INCLUDE "data/battle/ai/status_only_effects.asm"
 
 BoostingMoveEffects:
