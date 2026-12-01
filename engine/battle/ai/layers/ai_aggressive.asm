@@ -112,10 +112,25 @@ AI_Aggressive:
 AI_ExpectedDamage:
 ; wCurDamage = what the hit can actually take off the player (at most its
 ; HP), times the move's accuracy: a sure 90 beats a 70% accurate 120, and an
-; overkill hit counts no more than the HP it takes. Preserves bc, de, hl.
+; overkill hit counts no more than the HP it takes. Pursuit counts double
+; when the player will likely switch out. Preserves bc, de, hl.
 	push hl
 	push de
 	push bc
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_PURSUIT
+	jr nz, .not_pursuit
+	call AI_PlayerLikelySwitches
+	jr nc, .not_pursuit
+	ld hl, wCurDamage + 1
+	sla [hl]
+	dec hl
+	rl [hl]
+	jr nc, .not_pursuit
+	ld a, $ff
+	ld [hli], a
+	ld [hl], a
+.not_pursuit
 	ld a, [wBattleMonHP + 1]
 	ld c, a
 	ld a, [wBattleMonHP]

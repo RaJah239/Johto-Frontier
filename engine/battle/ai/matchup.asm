@@ -5187,10 +5187,14 @@ MSim_EvalSlot:
 
 .not_boost
 	ld a, c
+	cp EFFECT_DESTINY_BOND
+	jmp z, .destiny_bond
+	cp EFFECT_PERISH_SONG
+	jmp z, .perish_song
 	cp EFFECT_RESET_STATS
-	jr z, .reset_stats
+	jmp z, .reset_stats
 	cp EFFECT_FORCE_SWITCH
-	jr z, .reset_stats
+	jmp z, .reset_stats
 	cp EFFECT_HEAL
 	jmp z, .heal
 	cp EFFECT_SLACK_OFF
@@ -5250,6 +5254,28 @@ MSim_EvalSlot:
 	ld [wBattleMonSpeed + 1], a
 	pop af
 	jmp .result
+
+.destiny_bond
+	; (2nd pass) it moves first and the player's hit KOs it this turn: the
+	; player's mon goes down with it
+	ld a, [wMSimMode]
+	bit MSIM_MODE_SETUP_F, a
+	jmp z, .not_simulated
+	call MSim_DestinyBondTrade
+	jmp nc, .not_simulated
+	ld b, 255 ; (as a KO while going down)
+	jmp .lost
+
+.perish_song
+	; (2nd pass) the player's mon can't get away and this one lives 3 turns,
+	; then switches out: the player's mon perishes
+	ld a, [wMSimMode]
+	bit MSIM_MODE_SETUP_F, a
+	jmp z, .not_simulated
+	call MSim_PerishSongWins
+	jmp nc, .not_simulated
+	ld b, 255
+	jmp .lost
 
 .reset_stats
 	; Haze, Roar, Whirlwind (2nd pass): when they'd undo the player's boosts
@@ -6013,4 +6039,81 @@ MSim_MissStillWins:
 	jmp MSim_Run
 .sure
 	scf
+	ret
+
+MSim_DestinyBondTrade:
+; (MSim_EvalSlot, after MSim_ResetActive) Carry if the enemy's mon moves
+; before the player's this turn (faster, and the player's hit has no
+; priority) and that hit knocks it out (no Sturdy or Focus Sash to save it).
+	ld a, MSIM_T1_STATUS
+	ld [wMSimT1Kind], a
+	call MSim_ChooseActions
+	xor a
+	ld [wMSimT1Kind], a
+	ld a, [wMSimFlags]
+	bit MSIM_P_PRIO_THIS_F, a
+	jr nz, .no
+	bit MSIM_E_FASTER_F, a
+	jr z, .no
+	ld a, [wMSimPlayerHit]
+	ld b, a
+	ld a, [wMSimPlayerHit + 1]
+	ld c, a
+	call MSim_EnemyEndures
+	jr c, .no
+	ld hl, wMSimPlayerHit
+	ld de, wMSimEnemyHP
+	jmp MSim_WordGE
+.no
+	and a
+	ret
+
+MSim_PerishSongWins:
+; (MSim_EvalSlot, after MSim_ResetActive) Carry if Perish Song would take the
+; player's mon down and not the enemy's: the player's mon can't switch out
+; (trapped, or none left to switch to) and isn't perishing yet, the enemy's
+; mon can switch out (another mon left, not trapped), and it lives through
+; the next 3 turns (or wins in them).
+	ld a, [wPlayerSubStatus1]
+	bit SUBSTATUS_PERISH, a
+	jr nz, .no
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_CANT_RUN, a
+	jr nz, .player_stuck
+	ld a, [wPlayerWrapCount]
+	and a
+	jr nz, .player_stuck
+	call MSim_PlayerHasBench
+	jr c, .no
+.player_stuck
+	farcall FindAliveEnemyMons
+	jr c, .no
+	farcall IsEnemyTrapped
+	jr c, .no
+	; 3 turns, Perish Song's turn first
+	ld a, MSIM_T1_STATUS
+	ld [wMSimT1Kind], a
+	ld a, 3
+.turn
+	push af
+	call MSim_ChooseActions
+	call MSim_PlayTurn
+	ld b, a
+	xor a
+	ld [wMSimT1Kind], a
+	pop af
+	inc b
+	dec b
+	jr nz, .ended
+	dec a
+	jr nz, .turn
+	scf
+	ret
+.ended
+	ld a, b
+	cp MSIM_ENEMY_WINS
+	scf
+	ret z
+.no
+	and a
 	ret

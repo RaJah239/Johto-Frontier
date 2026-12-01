@@ -3859,8 +3859,8 @@ AI_Smart_PerishSong:
 	pop hl
 	jr c, .discourage ; if this is the last enemy mon don't use
 
-	ld a, [wPlayerSubStatus5]
-	bit SUBSTATUS_CANT_RUN, a
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_CANT_RUN, a ; (our Mean Look: the player can't leave)
 	jr nz, .encourage ; if player is trapped then encourage
 
 ; encourage if player has only one pokemon left
