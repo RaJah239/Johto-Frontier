@@ -167,7 +167,7 @@ PokemonNames::
 	db "Corsola@@@"
 	db "Staryu@@@@"
 	db "Starmie@@@"
-	db "Remoraid@@"
+	db "Dusclops@@"
 	db "Octillery@"
 	db "Chinchou@@"
 	db "Lanturn@@@"

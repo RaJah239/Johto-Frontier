@@ -167,7 +167,7 @@ BitmasksPointers:
 	dw CorsolaBitmasks
 	dw StaryuBitmasks
 	dw StarmieBitmasks
-	dw RemoraidBitmasks
+	dw DusclopsBitmasks
 	dw OctilleryBitmasks
 	dw ChinchouBitmasks
 	dw LanturnBitmasks

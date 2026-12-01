@@ -168,7 +168,7 @@ PokedexDataPointerTable:
  	dba CorsolaPokedexEntry
  	dba StaryuPokedexEntry
  	dba StarmiePokedexEntry
- 	dba RemoraidPokedexEntry
+ 	dba DusclopsPokedexEntry
  	dba OctilleryPokedexEntry
  	dba ChinchouPokedexEntry
  	dba LanturnPokedexEntry

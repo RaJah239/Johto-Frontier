@@ -169,7 +169,7 @@ NewPokedexOrder:
 	db CORSOLA
 	db STARYU
 	db STARMIE
-	db REMORAID
+	db DUSCLOPS
 	db OCTILLERY
 	db CHINCHOU
 	db LANTURN

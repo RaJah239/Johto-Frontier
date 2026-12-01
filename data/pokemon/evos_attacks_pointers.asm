@@ -169,7 +169,7 @@ EvosAttacksPointers::
 	dw CorsolaEvosAttacks
 	dw StaryuEvosAttacks
 	dw StarmieEvosAttacks
-	dw RemoraidEvosAttacks
+	dw DusclopsEvosAttacks
 	dw OctilleryEvosAttacks
 	dw ChinchouEvosAttacks
 	dw LanturnEvosAttacks

@@ -420,7 +420,6 @@ PartyKeeperSpeciesList:
 	db SHUCKLE
 	db CORSOLA
 	db STARYU
-	db REMORAID
 	db CHINCHOU
 	db MANTINE
 	db TENTACOOL

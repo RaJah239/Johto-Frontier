@@ -337,8 +337,8 @@ PokemonPicPointers::
  	dba StaryuBackpic
  	dba StarmieFrontpic
  	dba StarmieBackpic
- 	dba RemoraidFrontpic
- 	dba RemoraidBackpic
+ 	dba DusclopsFrontpic
+ 	dba DusclopsBackpic
  	dba OctilleryFrontpic
  	dba OctilleryBackpic
  	dba ChinchouFrontpic

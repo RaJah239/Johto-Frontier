@@ -172,7 +172,7 @@ AlphabeticalPokedexOrder:
 	db REGIGIGAS
 	db REGIROCK
 	db REGISTEEL
-	db REMORAID
+	db DUSCLOPS
 	db RHYDON
 	db VULPIX
 	db RIOLU

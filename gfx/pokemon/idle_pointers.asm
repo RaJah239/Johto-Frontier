@@ -167,7 +167,7 @@ AnimationIdlePointers:
 	dw CorsolaAnimationIdle
 	dw StaryuAnimationIdle
 	dw StarmieAnimationIdle
-	dw RemoraidAnimationIdle
+	dw DusclopsAnimationIdle
 	dw OctilleryAnimationIdle
 	dw ChinchouAnimationIdle
 	dw LanturnAnimationIdle

@@ -169,7 +169,7 @@ IconPointers:
 	dw CorsolaIcon
 	dw StaryuIcon
 	dw StarmieIcon
-	dw RemoraidIcon
+	dw DusclopsIcon
 	dw OctilleryIcon
 	dw ChinchouIcon
 	dw LanturnIcon

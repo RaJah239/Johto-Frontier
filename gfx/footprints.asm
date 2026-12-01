@@ -173,7 +173,7 @@ Footprints:
  INCBIN "gfx/footprints/corsola.1bpp"  
  INCBIN "gfx/footprints/dot.1bpp"  
  INCBIN "gfx/footprints/dot.1bpp" ; STARMIE
- INCBIN "gfx/footprints/blank.1bpp" ; REMORAID
+ INCBIN "gfx/footprints/dusclops.1bpp" ; DUSCLOPS
  INCBIN "gfx/footprints/octillery.1bpp" 
  INCBIN "gfx/footprints/blank.1bpp" ; CHINCHOU
  INCBIN "gfx/footprints/blank.1bpp" ; LANTURN

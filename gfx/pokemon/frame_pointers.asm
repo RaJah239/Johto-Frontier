@@ -167,7 +167,7 @@ FramesPointers:
 	dw CorsolaFrames
 	dw StaryuFrames
 	dw StarmieFrames
-	dw RemoraidFrames
+	dw DusclopsFrames
 	dw OctilleryFrames
 	dw ChinchouFrames
 	dw LanturnFrames

@@ -167,7 +167,7 @@ AnimationPointers:
 	dw CorsolaAnimation
 	dw StaryuAnimation
 	dw StarmieAnimation
-	dw RemoraidAnimation
+	dw DusclopsAnimation
 	dw OctilleryAnimation
 	dw ChinchouAnimation
 	dw LanturnAnimation
