@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+CloysterEvosAttacks:
 ShellderEvosAttacks:
 SableyeEvosAttacks:
 VenusaurEvosAttacks:
@@ -214,7 +215,6 @@ MukEvosAttacks:
 ChandelureEvosAttacks:
 MiltankEvosAttacks:
 TaurosEvosAttacks:
-ElekidEvosAttacks:
 ElectabuzzEvosAttacks:
 MagnemiteEvosAttacks:
 MagnetonEvosAttacks:

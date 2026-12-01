@@ -160,7 +160,7 @@ NewPokedexOrder:
 	db TAUROS
 	db SABLEYE
 	db SHELLDER
-	db ELEKID
+	db CLOYSTER
 	db ELECTABUZZ
 	db MAGNEMITE
 	db MAGNETON

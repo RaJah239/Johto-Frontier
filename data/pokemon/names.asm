@@ -158,7 +158,7 @@ PokemonNames::
 	db "Tauros@@@@"
 	db "Sableye@@@"
 	db "Shellder@@"
-	db "Elekid@@@@"
+	db "Cloyster@@"
 	db "Electabuzz"
 	db "Magnemite@"
 	db "Magneton@@"

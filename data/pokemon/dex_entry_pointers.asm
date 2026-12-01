@@ -159,7 +159,7 @@ PokedexDataPointerTable:
  	dba TaurosPokedexEntry
  	dba SableyePokedexEntry
  	dba ShellderPokedexEntry
- 	dba ElekidPokedexEntry
+ 	dba CloysterPokedexEntry
  	dba ElectabuzzPokedexEntry
  	dba MagnemitePokedexEntry
  	dba MagnetonPokedexEntry

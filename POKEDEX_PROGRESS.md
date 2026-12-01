@@ -10,7 +10,7 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 
 ## Phase: swaps
 
-## Completed swaps (39/57)
+## Completed swaps (40/57)
 
 - SUNKERN -> GLACEON 40d427fb6
 - CYNDAQUIL -> LEAFEON ae37cce6b : Elm's Lab starter is Quilava; swarm table uses Flaaffy
@@ -50,11 +50,11 @@ reorder commit (all species-indexed tables follow POKEDEX_LIST.txt), then final 
 - LITWICK -> IVYSAUR 56db729e6
 - LAMPENT -> VENUSAUR 979170757 : rebalanced pics
 - VOLTORB -> SABLEYE dfcee0d21 : NPC trade and Rocket trap use Magneton; rebalanced pics
-- ELECTRODE -> SHELLDER  : Rocket trap, doll, sprite use Magneton
+- ELECTRODE -> SHELLDER 38978a72d : Rocket trap, doll, sprite use Magneton
+- ELEKID -> CLOYSTER  : swap
 
 ## Remaining swaps
 
-- ELEKID -> CLOYSTER
 - MAGNEMITE -> VIKAVOLT
 - REMORAID -> DUSCLOPS
 - OCTILLERY -> DUSKNOIR

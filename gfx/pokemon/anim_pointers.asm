@@ -158,7 +158,7 @@ AnimationPointers:
 	dw TaurosAnimation
 	dw SableyeAnimation
 	dw ShellderAnimation
-	dw ElekidAnimation
+	dw CloysterAnimation
 	dw ElectabuzzAnimation
 	dw MagnemiteAnimation
 	dw MagnetonAnimation

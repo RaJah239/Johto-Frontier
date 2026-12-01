@@ -164,7 +164,7 @@ Footprints:
  INCBIN "gfx/footprints/tauros.1bpp" 
  INCBIN "gfx/footprints/sableye.1bpp" ; SABLEYE
  INCBIN "gfx/footprints/shellder.1bpp" ; SHELLDER
- INCBIN "gfx/footprints/elekid.1bpp"
+ INCBIN "gfx/footprints/cloyster.1bpp" ; CLOYSTER
  INCBIN "gfx/footprints/electabuzz.1bpp"
  INCBIN "gfx/footprints/magnemite.1bpp"
  INCBIN "gfx/footprints/magneton.1bpp" 

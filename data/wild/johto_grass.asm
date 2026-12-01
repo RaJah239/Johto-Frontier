@@ -291,7 +291,7 @@ JohtoGrassWildMons:
 	db 10, DODUO
 	db 10, MARILL
 	db 10, MARILL
-	db 5, ELEKID
+	db 5, MARILL
 	; day
 	db 10, BUNEARY
 	db 10, BUNEARY
@@ -299,7 +299,7 @@ JohtoGrassWildMons:
 	db 10, DODUO
 	db 10, MARILL
 	db 10, MARILL
-	db 5, ELEKID
+	db 5, MARILL
 	; nite
 	db 10, WOOPER
 	db 10, WOOPER
@@ -307,7 +307,7 @@ JohtoGrassWildMons:
 	db 10, HOOTHOOT
 	db 10, MARILL
 	db 10, SPINARAK
-	db 5, ELEKID
+	db 5, SPINARAK
 	end_grass_wildmons
 
 	def_grass_wildmons UNION_CAVE_1F
@@ -963,7 +963,7 @@ JohtoGrassWildMons:
 	db 24, PIKACHU
 	db 24, YANMA
 	db 24, LOPUNNY
-	db 5, ELEKID
+	db 5, LOPUNNY
 	; day
 	db 24, PIKACHU
 	db 24, MAGNEMITE
@@ -971,7 +971,7 @@ JohtoGrassWildMons:
 	db 24, PIKACHU
 	db 24, YANMA
 	db 24, LOPUNNY
-	db 5, ELEKID
+	db 5, LOPUNNY
 	; nite
 	db 24, PIKACHU
 	db 24, MAGNEMITE
@@ -979,7 +979,7 @@ JohtoGrassWildMons:
 	db 24, PIKACHU
 	db 24, YANMA
 	db 24, LOPUNNY
-	db 5, ELEKID
+	db 5, LOPUNNY
 	end_grass_wildmons
 
 	def_grass_wildmons WHIRL_ISLAND_NW

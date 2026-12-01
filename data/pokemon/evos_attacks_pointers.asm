@@ -160,7 +160,7 @@ EvosAttacksPointers::
 	dw TaurosEvosAttacks
 	dw SableyeEvosAttacks
 	dw ShellderEvosAttacks
-	dw ElekidEvosAttacks
+	dw CloysterEvosAttacks
 	dw ElectabuzzEvosAttacks
 	dw MagnemiteEvosAttacks
 	dw MagnetonEvosAttacks

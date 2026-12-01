@@ -158,7 +158,7 @@ EvolutionMoves::
    db NO_MOVE      ; TAUROS
    db NO_MOVE      ; SABLEYE
    db NO_MOVE      ; SHELLDER
-   db NO_MOVE      ; ELEKID
+   db NO_MOVE      ; CLOYSTER
    db NO_MOVE      ; ELECTABUZZ
    db NO_MOVE      ; MAGNEMITE
    db NO_MOVE      ; MAGNETON

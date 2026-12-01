@@ -165,7 +165,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  TEAL   ; TAUROS
 	icon_pals PURPLE, PINK ; SABLEYE
 	icon_pals BLUE, TEAL ; SHELLDER
-	icon_pals BROWN,  GRAY   ; ELEKID
+	icon_pals BLUE, TEAL ; CLOYSTER
 	icon_pals BROWN,  GRAY   ; ELECTABUZZ
 	icon_pals GRAY,   GRAY   ; MAGNEMITE
 	icon_pals GRAY,   GRAY   ; MAGNETON

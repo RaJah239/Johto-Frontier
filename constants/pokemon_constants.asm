@@ -188,7 +188,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const TAUROS     ; 9c
 	const SABLEYE    ; 9d
 	const SHELLDER  ; 9e
-	const ELEKID     ; 9f
+	const CLOYSTER     ; 9f
 	const ELECTABUZZ ; a0
 	const MAGNEMITE  ; a1
 	const MAGNETON   ; a2

@@ -60,7 +60,7 @@ AlphabeticalPokedexOrder:
 	db EEVEE
 	db ELECTABUZZ
 	db SHELLDER
-	db ELEKID
+	db CLOYSTER
 	db ENTEI
 	db ESPEON
 	db EXCADRILL

@@ -5,7 +5,6 @@ SometimesFleeMons:
 	db CLEFAIRY
 	db DELIBIRD
 	db EEVEE
-	db ELEKID
 	db FEEBAS
 	db HOUNDOUR
 	db MEOWTH

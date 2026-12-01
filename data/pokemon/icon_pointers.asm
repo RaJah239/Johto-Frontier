@@ -160,7 +160,7 @@ IconPointers:
 	dw TaurosIcon
 	dw SableyeIcon
 	dw ShellderIcon
-	dw ElekidIcon
+	dw CloysterIcon
 	dw ElectabuzzIcon
 	dw MagnemiteIcon
 	dw MagnetonIcon
