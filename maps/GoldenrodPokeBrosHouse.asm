@@ -76,7 +76,7 @@ HelpGuyText:
 	line "to help too!"
 	done
 
-SwarmGrampsScript:
+SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 	faceplayeropentext
 	checkflag ENGINE_SWARM
 	iftrue .skiprandomswarm

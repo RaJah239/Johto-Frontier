@@ -84,7 +84,7 @@ MountMortarB1FKiyoScript:
 	playsound SFX_CAUGHT_MON
 	waitsfx
 	givepoke MANKEY, 5
-	setevent EVENT_GOT_RIOLU_FROM_KIYO
+	setevent EVENT_GOT_RIOLU_FROM_KIYO ; TODOTEXT should be a different pokemon and event here
 	writetext RioluReceivedText
 	waitendtext
 

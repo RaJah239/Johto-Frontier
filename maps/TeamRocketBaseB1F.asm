@@ -230,7 +230,7 @@ ExplodingTrap22:
 	setevent EVENT_EXPLODING_TRAP_22
 	end
 
-VoltorbExplodingTrap:
+VoltorbExplodingTrap: ; TODOTEXT ensure pokemon names and scripts here are named correctly
 	special FadeOutPalettes
 	special LoadMapPalettes
 	cry MAGNETON

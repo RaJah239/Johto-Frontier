@@ -416,7 +416,7 @@ FleeMonsNotebook:
 		cont "Pikachu,"
 		cont "Piloswine,"
 		cont "Snubbull,"
-		cont "Azumarill,"
+		cont "Azumarill," ; TODOTEXT check over this list and this file in general
 		cont "Wooper,"
 		cont "Sneasler,"
 		cont "Flaaffy,"
