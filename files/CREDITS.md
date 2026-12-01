@@ -10,7 +10,7 @@ If you see an error or missing credit in this file, please let me know on [Disco
 - vulcandth - overworld weather
 
 # Pokémon Sprites
-- Sour Apple - Aerodactyl, Ampharos, Ariados, Azumarill, Bayleef, Bellsprout, Blissey, Blastoise, Celebi, Chansey, Charizard, Charmeleon, Chinchou, Clefable, Clefairy, Corsola, Crobat, Croconaw, Delibird, Dodrio, Doduo, Donphan, Drowzee, Electabuzz, Entei, Eddiursa, Feraligatr, Gengar, Gligar, Golbat, Granbull, Grimer front sprite, Gyarados' back sprite, Haunter, Heracross, Ho-Oh's front sprite, Hoothoot, Houndoom, Houndour, Jynx, Kingdra, Koffing, Lanturn, Magikarp, Magneton, Mankey front sprite, Marill, Meowth, Meganium, Mewtwo, Miltank, Misdreavus, Omastar's back sprite, Persian, Phanpy, Pidgeot, Pidgeotto, Piloswine, Ponyta, Porygon, Porygon2, Scizor, Scyther, Seadra, Skarmory's back sprite, Slowbro's back sprite, Slowpoke's backs sprite, Smeargle's back sprite, Sneasel's back sprite, Starmie, Staryu, Sunflora's sprites, Tangela's back sprite, Tencruel's front sprite, Togepi's back sprite, Togetic, Tyranitar, Umbreon, Espeon, Flareon, Jolteon, Vaporeon, Mr.Mime, Ursaring, Victreebel, Wartortle, Weepinbell, Weezing, Wooper's front sprite, Yanma
+- Sour Apple - Aerodactyl, Ampharos, Ariados, Azumarill, Bayleef, Bellsprout, Blissey, Blastoise, Celebi, Chansey, Charizard, Charmeleon, Chinchou, Clefable, Clefairy, Corsola, Crobat, Croconaw, Delibird, Dodrio, Doduo, Donphan, Drowzee, Electabuzz, Entei, Feraligatr, Gengar, Gligar, Golbat, Granbull, Grimer front sprite, Gyarados' back sprite, Haunter, Heracross, Ho-Oh's front sprite, Hoothoot, Houndoom, Houndour, Jynx, Kingdra, Koffing, Lanturn, Magikarp, Magneton, Mankey front sprite, Marill, Meowth, Meganium, Mewtwo, Miltank, Misdreavus, Omastar's back sprite, Persian, Phanpy, Pidgeot, Pidgeotto, Piloswine, Ponyta, Porygon, Porygon2, Scizor, Scyther, Seadra, Skarmory's back sprite, Slowbro's back sprite, Slowpoke's backs sprite, Smeargle's back sprite, Sneasel's back sprite, Starmie, Staryu, Tencruel's front sprite, Togetic, Tyranitar, Umbreon, Espeon, Flareon, Jolteon, Vaporeon, Mr.Mime, Ursaring, Victreebel, Wartortle, Weepinbell, Weezing, Wooper's front sprite, Yanma
 
 - ShadowOne333 - Suicune's back sprite, Annihilape
 
@@ -24,7 +24,6 @@ If you see an error or missing credit in this file, please let me know on [Disco
 
 - SageDeoxys - Duraludon, Mamoswine, Aegislash
 
-
 - Prism Team - Shroomish, Breloom, Bronzor, Bronzong, Kirlia, Gardevoir, Gallade, Snorunt, Glalie, Froslass, Absol, Lucario, Skorupi, Drapion, Aggron
 
 - Cure, ShadowOne333, Scarlax - Ursaluna
@@ -36,11 +35,6 @@ If you see an error or missing credit in this file, please let me know on [Disco
 - Blue Emerald - Gabite
 
 - Galenorla - Haxorus
-
-
-
-- Bossy, Enderific - Rowlet line 
-
 
 - CynderQuill - Nown Sprite 
 
@@ -62,11 +56,9 @@ If you see an error or missing credit in this file, please let me know on [Disco
 
 - AzureKeys via BW3G - Ferroseed, Ferrothorn, Drapion, Galvantula, Gliscor, Haxorus, Joltik, Larvesta, Lucario, Mamoswine, Scolipede, Skorupi, Venipede, Volcarona, Whirlipede, Yanmega
 
-
 - FrostedGeulleisia - Swablu
 
 - Celdonk - Combusken, Gardevoir, Kirlia
-
 
 # Trainer sprites
 - ShadowOne333 - Chris' overworld sprite
@@ -159,31 +151,3 @@ If you see an error or missing credit in this file, please let me know on [Disco
 - ErikAnpin - https://github.com/ErikAnpin
 - ShinyDragonHunter - https://github.com/ShinyDragonHunter
 - aaronjeter - https://github.com/aaronjeter
-
-## Pokédex migration sprites (source folder tags)
-- Mimikyu Disguised sage - Mimikyu
-- Sage - Dipplin
-- chatty - Glaceon, Grovyle, Krookodile, Leafeon, Sceptile
-- cloyster - Cloyster
-- cottonee nuuk - Cottonee
-- dragonite - Dragonite
-- exploud - Exploud
-- jl - Roselia, Roserade, Sableye
-- johtolegends - Dusclops, Dusknoir
-- low budget crystal - Primarina
-- mawile johtolegends - Mawile
-- ninetales - Ninetales
-- nyuuk - Dragapult
-- polished - NinetalesA
-- politoed sour - Politoed
-- poliwhirl  sour - Poliwhirl
-- poliwrath  sour - Poliwrath
-- sage - Amoonguss, Baxcalibur, Crabominal, Cyclizar, Dhelmise, Dondozo, Duosion, Eelektross, Foongus, Goodra, Hydrapple, Melmetal, Reuniclus, Vikavolt, Volcanion
-- shattered - Dragalge, Dugtrio A, Tyrantrum
-- shellder - Shellder
-- sour - Alakazam, Ivysaur, Jumpluff, Kadabra, Machamp, Machoke, Slowking, Venusaur, Vulpix
-- temoraljade - Rhyperior
-- temporal jade - Magmortar, Marshtomp, Swampert
-- temporaljade - Hydreigon
-- tim - Honchkrow
-- whimsicott nuuk - Whimsicott
