@@ -76,7 +76,6 @@ Done: 58 in-place swaps, then one commit adding Melmetal (ID 253) and reordering
 
 ## Issues / flags
 
-- KrisGroup (unused dummy trainer) had only Cyndaquil: now Quilava lv5 so the party is not empty (review)
 - Starters: Elm's Lab now gives Quilava/Croconaw/Bayleef at lv5 (Cyndaquil/Totodile/Chikorita removed)
 - 30 unused placeholder trainers (`L@`, Scientist/Giovanni/Proton... group chain) were Zubat-only: kept as lv2 Golbat so no party is empty (review)
 - Odd Egg entry for Teddiursa now hatches Ursaring (egg structure/probabilities unchanged)
