@@ -3510,6 +3510,10 @@ SECTION "AI Matchup Recoil", WRAM0
 
 wMSimRecoil:: db ; MSIM_*_RECOIL_F
 
+SECTION "AI Matchup Traps", WRAM0
+
+wMSimTrapTurns:: db ; trap damage turns left (MSIM_TRAP_*_MASK)
+
 SECTION "AI Matchup Player Setup", WRAM0
 
 wMSimPlayerBoostPtr:: dw ; the player's boost (MSim_BoostEffects entry)

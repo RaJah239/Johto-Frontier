@@ -112,6 +112,13 @@ DEF MSIM_P_RECOIL_F  EQU 1 ; the player's strongest move recoils
 DEF MSIM_T1_RECOIL_F EQU 2 ; AI_SimMoveChoice's forced first-turn attack recoils
 DEF MSIM_E_STANCE_F  EQU 3 ; (per run) Aegislash has left Defense Mode
 DEF MSIM_P_STANCE_F  EQU 4
+DEF MSIM_E_TRAPS_F   EQU 5 ; the enemy's strongest move traps (Wrap, Fire Spin...)
+DEF MSIM_P_TRAPS_F   EQU 6
+
+; wMSimTrapTurns: bits 0-2 = the enemy's mon's trap damage turns left (1/8
+; each end of turn), bits 3-5 = the player's mon's
+DEF MSIM_TRAP_ENEMY_MASK  EQU %00000111
+DEF MSIM_TRAP_PLAYER_MASK EQU %00111000
 
 ; wMSimDrainRates: each side's best move heals 3/4 rather than 1/2.
 DEF MSIM_E_DRAIN_KISS_F   EQU MSIM_E_BEST_DRAIN_F
@@ -1122,6 +1129,7 @@ MSim_ComputeEnemyHits:
 	res MSIM_E_DRAIN_KISS_F, [hl]
 	ld hl, wMSimRecoil
 	res MSIM_E_RECOIL_F, [hl]
+	res MSIM_E_TRAPS_F, [hl]
 	ld e, 0
 	call MSim_ResetPunish
 
@@ -1172,7 +1180,7 @@ MSim_ComputeEnemyHits:
 	ld a, [wEnemySubStatus1]
 	bit SUBSTATUS_IN_LOVE, a
 	ld hl, wMSimEnemyDmg
-	jr nz, MSim_HalveHits
+	jmp nz, MSim_HalveHits
 	ret
 
 MSim_ComputePlayerHits:
@@ -1193,6 +1201,7 @@ MSim_ComputePlayerHits:
 	res MSIM_P_DRAIN_KISS_F, [hl]
 	ld hl, wMSimRecoil
 	res MSIM_P_RECOIL_F, [hl]
+	res MSIM_P_TRAPS_F, [hl]
 	ld e, 1
 	call MSim_ResetPunish
 
@@ -1630,6 +1639,7 @@ MSim_KeepBest:
 .best_kind
 	call MSim_StoreKindContact
 	call MSim_StoreBestRecoil
+	call MSim_StoreBestTraps
 	pop hl
 .check_prio
 	pop af
@@ -2306,6 +2316,7 @@ MSim_SetupSides:
 	ld hl, wMSimRecoil
 	res MSIM_E_STANCE_F, [hl]
 	res MSIM_P_STANCE_F, [hl]
+	call MSim_SetupTraps
 	; the player's planned boosts (MSim_PlayerSetupTurn), all still to use
 	ld a, [wMSimPlayerBoostTurns]
 	and $f0
@@ -3079,6 +3090,7 @@ MSim_\1Acts:
 	ret c
 	call MSim_\1KnockOff
 	call MSim_\1Stance
+	call MSim_\1Traps
 	; a contact hit on a Rocky Helmet / Rough Skin mon hurts this side
 	ld a, [wMSimHitContact + MSIM_HC_\3]
 	and a
@@ -3390,6 +3402,9 @@ MSim_EndOfTurn:
 	ld a, MSIM_PLAYER_WINS
 	ret c
 .leftovers
+	call MSim_TrapDamage
+	and a
+	ret nz
 	call MSim_TurnEndAbilities
 	and a
 	ret nz
@@ -6139,3 +6154,162 @@ MSim_PlayerMultiHit:
 .scale
 	ld hl, wCurDamage
 	jmp MSim_ScaleWord
+
+MSim_StoreBestTraps:
+; (MSim_KeepBest, a new strongest move for side wMSimSide) Note whether it
+; traps (Wrap, Fire Spin, Whirlpool, Sand Tomb...). Preserves de, hl.
+	push hl
+	ld a, [wMSimSide]
+	cp MSIM_E_BEST_DRAIN_F
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	ld b, 1 << MSIM_E_TRAPS_F
+	jr z, .got_side
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	ld b, 1 << MSIM_P_TRAPS_F
+.got_side
+	ld hl, wMSimRecoil
+	cp EFFECT_TRAP_TARGET
+	ld a, b
+	jr z, .set
+	cpl
+	and [hl]
+	jr .store
+.set
+	or [hl]
+.store
+	ld [hl], a
+	pop hl
+	ret
+
+MSim_SetupTraps:
+; (MSim_SetupSides) The trap damage turns from the real battle: each wrap
+; count left hurts once before it runs out (HandleWrap).
+	ld a, [wEnemyWrapCount]
+	call .ticks
+	ld b, a
+	ld a, [wPlayerWrapCount]
+	call .ticks
+	add a
+	add a
+	add a
+	or b
+	ld [wMSimTrapTurns], a
+	ret
+.ticks
+	and a
+	ret z
+	dec a
+	cp 7
+	ret c
+	ld a, 7
+	ret
+
+MSim_EnemyTraps:
+; (the enemy's mon just hit the player's) Its strongest move traps: the
+; player's mon takes 1/8 of its max HP at the end of the next 2 turns (the
+; shortest trap; a Grip Claw: 6), unless trapped already or behind a
+; Substitute. Preserves bc.
+	ld a, [wMSimRecoil]
+	bit MSIM_E_TRAPS_F, a
+	ret z
+	ld a, [wMSimT1Kind]
+	and $7f
+	ret nz ; (a forced first-turn move: not its strongest)
+	ld a, [wMSimFlags]
+	and 1 << MSIM_E_PRIO_THIS_F | 1 << MSIM_E_BEST_PRIO_F
+	jr z, .best
+	cp 1 << MSIM_E_PRIO_THIS_F | 1 << MSIM_E_BEST_PRIO_F
+	ret nz
+.best
+	ld a, [wPlayerSubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
+	ret nz
+	ld a, [wMSimTrapTurns]
+	and MSIM_TRAP_PLAYER_MASK
+	ret nz
+	ld a, [wEnemyMonItem]
+	call .turns
+	add a
+	add a
+	add a
+	ld hl, wMSimTrapTurns
+	or [hl]
+	ld [hl], a
+	ret
+.turns
+; a = the trapper's item: a = how many turns it hurts
+	push bc
+	ld [wNamedObjectIndex], a
+	ld b, a
+	callfar GetItemHeldEffect
+	ld a, b
+	pop bc
+	cp HELD_GRIP_CLAW
+	ld a, 2
+	ret nz
+	ld a, 6
+	ret
+
+MSim_PlayerTraps:
+; The same for the player's mon: the longest trap (5 turns; Grip Claw: 6).
+	ld a, [wMSimRecoil]
+	bit MSIM_P_TRAPS_F, a
+	ret z
+	ld a, [wMSimFlags]
+	and 1 << MSIM_P_PRIO_THIS_F | 1 << MSIM_P_BEST_PRIO_F
+	jr z, .best
+	cp 1 << MSIM_P_PRIO_THIS_F | 1 << MSIM_P_BEST_PRIO_F
+	ret nz
+.best
+	ld a, [wEnemySubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
+	ret nz
+	ld a, [wMSimTrapTurns]
+	and MSIM_TRAP_ENEMY_MASK
+	ret nz
+	ld a, [wBattleMonItem]
+	call MSim_EnemyTraps.turns
+	cp 6
+	jr z, .got
+	ld a, 5
+.got
+	ld hl, wMSimTrapTurns
+	or [hl]
+	ld [hl], a
+	ret
+
+MSim_TrapDamage:
+; (MSim_EndOfTurn) Trapped mons lose 1/8 of their max HP (not with Magic
+; Guard). a = 0, or the winner.
+	ld hl, wMSimTrapTurns
+	ld a, [hl]
+	and MSIM_TRAP_ENEMY_MASK
+	jr z, .player
+	dec [hl]
+	ld a, [wMSimFlags2]
+	bit MSIM_E_MAGIC_GUARD_F, a
+	jr nz, .player
+	ld a, 3
+	call MSim_EnemyMaxShare
+	call MSim_SubtractEnemyHP
+	ld a, MSIM_PLAYER_WINS
+	ret c
+.player
+	ld hl, wMSimTrapTurns
+	ld a, [hl]
+	and MSIM_TRAP_PLAYER_MASK
+	jr z, .none
+	ld a, [hl]
+	sub 1 << 3
+	ld [hl], a
+	ld a, [wMSimFlags2]
+	bit MSIM_P_MAGIC_GUARD_F, a
+	jr nz, .none
+	ld a, 3
+	call MSim_PlayerMaxShare
+	call MSim_SubtractPlayerHP
+	ld a, MSIM_ENEMY_WINS
+	ret c
+.none
+	xor a
+	ret
