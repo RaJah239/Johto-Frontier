@@ -3540,6 +3540,15 @@ SECTION "AI Matchup Save 3", WRAMX, BANK[5]
 wMSimSavedBoostDmg:: ds 8 + 1 + 1 + 4 + 4
 
 
+SECTION "AI Matchup Save Player", WRAMX, BANK[5]
+
+; MSim_DoubleSwitch: the player's mon while its likely switch-in is played out
+wMSimSavedPlayerMon:: ds 33 + NUM_BATTLE_STATS * 2 + 3 ; wBattleMon, wPlayerStats, SubStatus5, Encore, Toxic counts
+
+SECTION "AI Matchup Save Field Copy", WRAMX, BANK[5]
+
+wMSimSavedFieldCopy:: ds 7 + NUM_BATTLE_STATS * 2 + 13 + 4 + 1 + 1 + 1 + 2 ; wMSimSavedField
+
 SECTION "AI Matchup Save 2", WRAMX, BANK[5]
 
 ; the real field while candidates' entry abilities change it (MSim_SaveField)

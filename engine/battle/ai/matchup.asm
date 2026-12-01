@@ -218,10 +218,10 @@ AI_MatchupSwitch:
 	jr z, .no_winning_move
 	ld hl, wBattleMonSpecies
 	cp [hl]
-	jmp z, .stay
+	jmp z, .active_wins
 .no_winning_move
 	farcall FindAliveEnemyMons
-	jr c, .stay ; nobody to switch to
+	jmp c, .stay ; nobody to switch to
 	call MSim_Begin
 
 	; the mon that's out
@@ -295,6 +295,10 @@ AI_MatchupSwitch:
 
 .stay_end
 	call MSim_End
+.active_wins
+	; (bosses) switch ahead of the player's likely switch-in
+	call MSim_DoubleSwitch
+	jr c, .switch
 .stay
 	and a
 	ret

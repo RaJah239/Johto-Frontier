@@ -79,54 +79,7 @@ AI_PredictSwitchIn:
 	ld a, 1 ; the enemy's moves hit the player's side
 	ldh [hBattleTurn], a
 
-	; e = the likely switch-in ($ff: none), d = the best matchup of the
-	; tied attacks against it (lower is better for the player)
-	ld de, $ffff
-	ld c, 0
-.mon_loop
-	ld a, [wPartyCount]
-	cp c
-	jr z, .mons_done
-	ld a, [wCurBattleMon]
-	cp c
-	jr z, .mon_next
-	ld hl, wPartySpecies
-	ld b, 0
-	add hl, bc
-	ld a, [hl]
-	cp EGG
-	jr z, .mon_next
-	push bc
-	push de
-	push af
-	ld hl, wPartyMon1HP
-	ld a, c
-	call GetPartyLocation
-	pop af
-	ld b, a
-	ld a, [hli]
-	or [hl]
-	ld a, b
-	jr z, .fainted
-	call .LoadTypes
-	call .Matchups
-	ld a, b
-	pop de
-	pop bc
-	cp d
-	jr nc, .mon_next
-	ld d, a
-	ld e, c
-	jr .mon_next
-
-.fainted
-	pop de
-	pop bc
-.mon_next
-	inc c
-	jr .mon_loop
-
-.mons_done
+	call AI_FindSwitchIn
 	ld a, e
 	cp $ff
 	jr z, .done
@@ -237,3 +190,100 @@ AI_PredictSwitchIn:
 	cp NUM_MOVES
 	jr nz, .matchup_loop
 	ret
+
+AI_FindSwitchIn:
+; (hBattleTurn = 1) e = the player's healthy benched mon that the moves in
+; wAIPredictMoves hit worst by type ($ff: none), d = the best matchup of
+; those moves against it (lower is better for the player).
+	ld de, $ffff
+	ld c, 0
+.loop
+	ld a, [wPartyCount]
+	cp c
+	ret z
+	ld a, [wCurBattleMon]
+	cp c
+	jr z, .next
+	ld hl, wPartySpecies
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	cp EGG
+	jr z, .next
+	push bc
+	push de
+	push af
+	ld hl, wPartyMon1HP
+	ld a, c
+	call GetPartyLocation
+	pop af
+	ld b, a
+	ld a, [hli]
+	or [hl]
+	ld a, b
+	jr z, .fainted
+	call AI_PredictSwitchIn.LoadTypes
+	call AI_PredictSwitchIn.Matchups
+	ld a, b
+	pop de
+	pop bc
+	cp d
+	jr nc, .next
+	ld d, a
+	ld e, c
+	jr .next
+
+.fainted
+	pop de
+	pop bc
+.next
+	inc c
+	jr .loop
+
+
+AI_WallingSwitchIn::
+; Carry and c = the player's healthy benched mon that resists (or is immune
+; to) every attack of the enemy's mon (by type); the one they hit worst.
+	ld bc, 0
+	ld e, b
+.moves
+	call AI_PredictSwitchIn.SlotMove
+	jr z, .next_move
+	push bc
+	push de
+	dec a
+	ld hl, Moves + MOVE_POWER
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+	ld a, BANK(Moves)
+	call GetFarByte
+	pop de
+	pop bc
+	and a
+	jr z, .next_move
+	call AI_PredictSwitchIn.SlotBit
+	or e
+	ld e, a
+.next_move
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .moves
+	ld a, e
+	and a
+	ret z ; (no carry) no attacks
+	ld [wAIPredictMoves], a
+	ldh a, [hBattleTurn]
+	push af
+	ld a, 1
+	ldh [hBattleTurn], a
+	call AI_FindSwitchIn
+	pop af
+	ldh [hBattleTurn], a
+	ld a, e
+	cp $ff
+	ret z ; (no carry)
+	ld c, a
+	ld a, d
+	cp EFFECTIVE
+	ret ; carry: every attack is resisted
