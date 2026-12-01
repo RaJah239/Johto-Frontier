@@ -8,7 +8,7 @@ PagerCardNames:
 	db "Scyther Call@"
 	db "Lanturn Call@"
 	db "Donphan Call@"
-	db "Flaaffy Call@"
+	db "BellsproutCall@"
 	db "Kingdra Call@"
 	db "Milotic Call@"
 	db "Gallade Call@"
@@ -23,7 +23,7 @@ PagerCardIconSpecies:
 	db SCYTHER
 	db LANTURN
 	db DONPHAN
-	db FLAAFFY
+	db BELLSPROUT
 	db KINGDRA
 	db MILOTIC
 	db GALLADE
@@ -35,7 +35,7 @@ PagerCallEffects:
 	dw ScytherCallEffect
 	dw LanturnCallEffect
 	dw DonphanCallEffect
-	dw MareepCallEffect
+	dw BellsproutCallEffect
 	dw KingdraCallEffect
 	dw MiloticCallEffect
 	dw GalladeCallEffect
@@ -61,7 +61,7 @@ PagerCallDescriptions:
 	dw .Scyther
 	dw .Lanturn
 	dw .Donphan
-	dw .Mareep
+	dw .Bellsprout
 	dw .Kingdra
 	dw .Milotic
 	dw .Gallade
@@ -82,7 +82,7 @@ PagerCallDescriptions:
 .Donphan:
 	db   "Pushes heavy"
 	next "boulders aside.@"
-.Mareep:
+.Bellsprout:
 	db   "Lights up dark"
 	next "caves with a glow.@"
 .Kingdra:

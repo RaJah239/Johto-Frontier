@@ -81,7 +81,7 @@ ItemEffects:
 	dw RestorePPEffect     ; ELIXER
 	dw PocketPCEffect      ; POCKET_PC
 	dw MoveDexEffect       ; MOVE_DEX
-	dw MareepCallEffect    ; MAREEP_CALL
+	dw NoEffect            ; MAREEP_CALL
 	dw AmbrosiaEffect      ; AMBROSIA
 	dw NoEffect            ; CLEAR_BELL
 	dw NoEffect            ; SILVER_WING
@@ -3262,7 +3262,7 @@ DonphanCallEffect:
 	ld [wUsingHMItem], a
 	jmp StrengthFunction
 
-MareepCallEffect:
+BellsproutCallEffect:
 	ld a, 1
 	ld [wUsingHMItem], a
 	jmp FlashFunction
