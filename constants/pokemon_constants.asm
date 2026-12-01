@@ -214,7 +214,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const CLEFABLE   ; b6
 	const SOLROCK    ; b7
 	const LUNATONE   ; b8
-	const STANTLER   ; b9
+	const MARSHTOMP   ; b9
 	const WYRDEER    ; ba
 	const DELIBIRD   ; bb
 	const SMOOCHUM   ; bc

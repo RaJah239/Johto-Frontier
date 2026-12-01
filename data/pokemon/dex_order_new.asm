@@ -186,7 +186,7 @@ NewPokedexOrder:
 	db CLEFABLE
 	db SOLROCK
 	db LUNATONE
-	db STANTLER
+	db MARSHTOMP
 	db WYRDEER
 	db DELIBIRD
 	db SMOOCHUM

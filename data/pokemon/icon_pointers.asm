@@ -186,7 +186,7 @@ IconPointers:
 	dw ClefableIcon
 	dw SolrockIcon
 	dw LunatoneIcon
-	dw StantlerIcon
+	dw MarshtompIcon
 	dw WyrdeerIcon
 	dw DelibirdIcon
 	dw SmoochumIcon

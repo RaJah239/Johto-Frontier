@@ -202,7 +202,7 @@ AlphabeticalPokedexOrder:
 	db SOLROCK
 	db SPINARAK
 	db DUOSION
-	db STANTLER
+	db MARSHTOMP
 	db STARMIE
 	db STARYU
 	db STEELIX

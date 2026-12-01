@@ -190,7 +190,7 @@ Footprints:
  INCBIN "gfx/footprints/clefable.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; SOLROCK
  INCBIN "gfx/footprints/blank.1bpp" ; LUNATONE
- INCBIN "gfx/footprints/stantler.1bpp"
+ INCBIN "gfx/footprints/marshtomp.1bpp" ; MARSHTOMP
  INCBIN "gfx/footprints/wyrdeer.1bpp"
  INCBIN "gfx/footprints/delibird.1bpp"
  INCBIN "gfx/footprints/smoochum.1bpp"

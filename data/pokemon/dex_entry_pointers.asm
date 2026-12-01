@@ -185,7 +185,7 @@ PokedexDataPointerTable:
  	dba ClefablePokedexEntry
  	dba SolrockPokedexEntry
  	dba LunatonePokedexEntry
- 	dba StantlerPokedexEntry
+ 	dba MarshtompPokedexEntry
  	dba WyrdeerPokedexEntry
  	dba DelibirdPokedexEntry
  	dba SmoochumPokedexEntry

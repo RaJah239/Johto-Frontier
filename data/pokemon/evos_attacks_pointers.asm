@@ -186,7 +186,7 @@ EvosAttacksPointers::
 	dw ClefableEvosAttacks
 	dw SolrockEvosAttacks
 	dw LunatoneEvosAttacks
-	dw StantlerEvosAttacks
+	dw MarshtompEvosAttacks
 	dw WyrdeerEvosAttacks
 	dw DelibirdEvosAttacks
 	dw SmoochumEvosAttacks

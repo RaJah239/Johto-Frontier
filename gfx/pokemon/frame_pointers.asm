@@ -184,7 +184,7 @@ FramesPointers:
 	dw ClefableFrames
 	dw SolrockFrames
 	dw LunatoneFrames
-	dw StantlerFrames
+	dw MarshtompFrames
 	dw WyrdeerFrames
 	dw DelibirdFrames
 	dw SmoochumFrames

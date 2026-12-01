@@ -190,7 +190,7 @@ PokemonCries::
 	mon_cry CRY_CLEFAIRY,     170,   160 ; CLEFABLE
 	mon_cry CRY_SQUIRTLE,   $ffda,  $097 ; SOLROCK
 	mon_cry CRY_SQUIRTLE,   $feda,  $097 ; LUNATONE
-	mon_cry CRY_AIPOM,       -352,   384 ; STANTLER
+	mon_cry CRY_WOOPER,       -60,  280 ; MARSHTOMP
 	mon_cry CRY_BLASTOISE,    196,   187 ; WYRDEER
 	mon_cry CRY_TEDDIURSA,      2,   106 ; DELIBIRD
 	mon_cry CRY_MARILL,       104,   256 ; SMOOCHUM

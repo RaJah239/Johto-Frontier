@@ -371,8 +371,8 @@ PokemonPicPointers::
  	dba SolrockBackpic
  	dba LunatoneFrontpic
  	dba LunatoneBackpic
- 	dba StantlerFrontpic
- 	dba StantlerBackpic
+ 	dba MarshtompFrontpic
+ 	dba MarshtompBackpic
  	dba WyrdeerFrontpic
  	dba WyrdeerBackpic
  	dba DelibirdFrontpic

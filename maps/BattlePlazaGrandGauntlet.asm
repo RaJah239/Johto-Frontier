@@ -426,7 +426,6 @@ PartyKeeperSpeciesList:
 	db CLEFAIRY
 	db SOLROCK
 	db LUNATONE
-	db STANTLER
 	db DELIBIRD
 	db SMOOCHUM
 	db SNORUNT

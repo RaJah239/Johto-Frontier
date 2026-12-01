@@ -184,7 +184,7 @@ PokemonNames::
 	db "Clefable@@"
 	db "Solrock@@@"
 	db "Lunatone@@"
-	db "Stantler@@"
+	db "Marshtomp@"
 	db "Wyrdeer@@@"
 	db "Delibird@@"
 	db "Smoochum@@"

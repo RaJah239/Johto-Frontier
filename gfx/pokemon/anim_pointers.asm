@@ -184,7 +184,7 @@ AnimationPointers:
 	dw ClefableAnimation
 	dw SolrockAnimation
 	dw LunatoneAnimation
-	dw StantlerAnimation
+	dw MarshtompAnimation
 	dw WyrdeerAnimation
 	dw DelibirdAnimation
 	dw SmoochumAnimation

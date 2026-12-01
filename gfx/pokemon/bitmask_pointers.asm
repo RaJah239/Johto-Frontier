@@ -184,7 +184,7 @@ BitmasksPointers:
 	dw ClefableBitmasks
 	dw SolrockBitmasks
 	dw LunatoneBitmasks
-	dw StantlerBitmasks
+	dw MarshtompBitmasks
 	dw WyrdeerBitmasks
 	dw DelibirdBitmasks
 	dw SmoochumBitmasks

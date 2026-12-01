@@ -609,7 +609,7 @@ JohtoGrassWildMons:
 	db 20, PONYTA
 	db 5, PONYTA
 	; nite
-	db 20, STANTLER
+	db 20, SPINARAK
 	db 20, SPINARAK
 	db 20, HOOTHOOT
 	db 20, MANKEY
