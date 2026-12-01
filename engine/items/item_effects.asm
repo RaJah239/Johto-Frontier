@@ -287,6 +287,7 @@ ENDC
 	cp MASTER_BALL
 	jr nz, .not_a_master_ball
 
+	; TODOTEXT update comments - also, idea - have Master ball have pokeball catch chance on this list of pokemon?
 	; The Master Ball always fails on Mew, Mewtwo, Lugia and Ho-Oh.
 	; Like a too-strong mon, it bounces off without being consumed.
 	ld a, [wEnemyMonSpecies]

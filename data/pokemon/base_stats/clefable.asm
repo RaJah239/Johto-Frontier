@@ -7,7 +7,7 @@
 	db FAIRY, STEEL ; type
 	db 25 ; catch rate
 	db 220 ; base exp
-	db MYSTERYBERRY, POLAR_FANG ; items
+	db MYSTERYBERRY, GOLD_BERRY ; items
 	db GENDER_F50 ; gender ratio
 	db 10 ; step cycles to hatch
 	INCBIN "gfx/pokemon/clefable/front.dimensions"

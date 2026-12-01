@@ -1,5 +1,5 @@
 ; these numbers must between 0-255
-; 2/256 chance to get a rare candy
+; 5/256 chance to get a rare candy
 
 GrandGauntletItemList:
 	; evolution stones 42
@@ -46,7 +46,6 @@ GrandGauntletItemList:
 	db 3, LUCKY_EGG
 	db 3, MAGNET
 	db 3, METAL_COAT
-	db 3, POLAR_FANG
 	db 3, MIRACLE_SEED
 	db 3, MYSTIC_WATER
 	db 3, NEVERMELTICE

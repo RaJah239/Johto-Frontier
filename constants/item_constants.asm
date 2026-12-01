@@ -110,7 +110,7 @@
 	const BLACKGLASSES ; 66
 	const WIDE_LENS    ; 67
 	const PINK_BOW     ; 68
-	const STICK        ; 69
+	const STICK        ; 69 replace this
 	const SMOKE_BALL   ; 6a
 	const NEVERMELTICE ; 6b
 	const MAGNET       ; 6c
