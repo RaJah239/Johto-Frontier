@@ -235,7 +235,7 @@ PokemonNames::
 	db "Dondozo@@@"
 	db "Cyclizar@@"
 	db "Krookodile"
-	db "Regigigas@"
+	db "Rhyperior@"
 	db "Articuno@@"
 	db "Zapdos@@@@"
 	db "Moltres@@@"

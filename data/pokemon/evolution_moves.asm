@@ -235,7 +235,7 @@ EvolutionMoves::
    db NO_MOVE      ; DONDOZO
    db NO_MOVE      ; CYCLIZAR
    db NO_MOVE      ; KROOKODILE
-   db NO_MOVE      ; REGIGIGAS
+   db NO_MOVE      ; RHYPERIOR
    db NO_MOVE      ; ARTICUNO
    db NO_MOVE      ; ZAPDOS
    db NO_MOVE      ; MOLTRES

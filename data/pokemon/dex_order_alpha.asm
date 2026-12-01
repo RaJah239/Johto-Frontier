@@ -169,7 +169,7 @@ AlphabeticalPokedexOrder:
 	db FOONGUS
 	db RAPIDASH
 	db CYCLIZAR
-	db REGIGIGAS
+	db RHYPERIOR
 	db DONDOZO
 	db KROOKODILE
 	db DUSCLOPS

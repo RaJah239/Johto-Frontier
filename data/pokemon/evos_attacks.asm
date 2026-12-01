@@ -103,6 +103,7 @@ HoothootEvosAttacks:
 NoctowlEvosAttacks:
 GolbatEvosAttacks:
 CrobatEvosAttacks:
+RhyperiorEvosAttacks:
 KrookodileEvosAttacks:
 CyclizarEvosAttacks:
 DondozoEvosAttacks:
@@ -286,7 +287,6 @@ AbsolEvosAttacks:
 DuraludonEvosAttacks:
 GholdengoEvosAttacks:
 DarkraiEvosAttacks:
-RegigigasEvosAttacks:
 ArticunoEvosAttacks:
 ZapdosEvosAttacks:
 MoltresEvosAttacks:

@@ -237,7 +237,7 @@ EvosAttacksPointers::
 	dw DondozoEvosAttacks
 	dw CyclizarEvosAttacks
 	dw KrookodileEvosAttacks
-	dw RegigigasEvosAttacks
+	dw RhyperiorEvosAttacks
 	dw ArticunoEvosAttacks
 	dw ZapdosEvosAttacks
 	dw MoltresEvosAttacks

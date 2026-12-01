@@ -242,7 +242,7 @@ MonMenuIconPals:
 	icon_pals BLUE, TEAL ; DONDOZO
 	icon_pals BROWN, GRAY ; CYCLIZAR
 	icon_pals BROWN, RED ; KROOKODILE
-	icon_pals GREEN,  RED    ; REGIGIGAS
+	icon_pals BROWN, RED ; RHYPERIOR
 	icon_pals BLUE,   BLUE   ; ARTICUNO
 	icon_pals BROWN,  RED    ; ZAPDOS
 	icon_pals RED,    RED    ; MOLTRES

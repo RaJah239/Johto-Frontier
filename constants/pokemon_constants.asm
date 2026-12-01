@@ -265,7 +265,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const DONDOZO   ; e9
 	const CYCLIZAR     ; ea
 	const KROOKODILE  ; eb
-	const REGIGIGAS  ; ec
+	const RHYPERIOR  ; ec
 	const ARTICUNO   ; ed
 	const ZAPDOS     ; ee
 	const MOLTRES    ; ef

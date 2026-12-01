@@ -235,7 +235,7 @@ AnimationIdlePointers:
 	dw DondozoAnimationIdle
 	dw CyclizarAnimationIdle
 	dw KrookodileAnimationIdle
-	dw RegigigasAnimationIdle
+	dw RhyperiorAnimationIdle
 	dw ArticunoAnimationIdle
 	dw ZapdosAnimationIdle
 	dw MoltresAnimationIdle

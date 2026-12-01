@@ -235,7 +235,7 @@ FramesPointers:
 	dw DondozoFrames
 	dw CyclizarFrames
 	dw KrookodileFrames
-	dw RegigigasFrames
+	dw RhyperiorFrames
 	dw ArticunoFrames
 	dw ZapdosFrames
 	dw MoltresFrames

@@ -473,8 +473,8 @@ PokemonPicPointers::
  	dba CyclizarBackpic
  	dba KrookodileFrontpic
  	dba KrookodileBackpic
- 	dba RegigigasFrontpic
- 	dba RegigigasBackpic
+ 	dba RhyperiorFrontpic
+ 	dba RhyperiorBackpic
  	dba ArticunoFrontpic
  	dba ArticunoBackpic
  	dba ZapdosFrontpic

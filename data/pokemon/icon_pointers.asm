@@ -237,7 +237,7 @@ IconPointers:
 	dw DondozoIcon
 	dw CyclizarIcon
 	dw KrookodileIcon
-	dw RegigigasIcon
+	dw RhyperiorIcon
 	dw ArticunoIcon
 	dw ZapdosIcon
 	dw MoltresIcon

@@ -241,7 +241,7 @@ Footprints:
  INCBIN "gfx/footprints/dondozo.1bpp" ; DONDOZO
  INCBIN "gfx/footprints/cyclizar.1bpp" ; CYCLIZAR
  INCBIN "gfx/footprints/krookodile.1bpp" ; KROOKODILE
- INCBIN "gfx/footprints/regigigas.1bpp"  
+ INCBIN "gfx/footprints/rhyperior.1bpp" ; RHYPERIOR
  INCBIN "gfx/footprints/articuno.1bpp"
  INCBIN "gfx/footprints/zapdos.1bpp"  
  INCBIN "gfx/footprints/moltres.1bpp"
