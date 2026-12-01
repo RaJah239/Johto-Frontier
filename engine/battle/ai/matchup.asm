@@ -1401,6 +1401,7 @@ MSim_PlayerMoveDamage:
 	callfar PlayerAttackDamage
 	callfar BattleCommand_DamageCalc
 	callfar BattleCommand_Stab
+	call MSim_PlayerMultiHit
 .got
 	pop bc
 	push bc
@@ -6122,3 +6123,19 @@ MSim_PerishSongWins:
 .no
 	and a
 	ret
+
+MSim_PlayerMultiHit:
+; The player's multi-hit moves: two-hit ones (Iron Dukes, Twineedle-like)
+; x2, 2-5 hit ones (Rock Blast, Fury Strikes) x3 (about their average).
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	ld de, 3 << 8 | 1
+	cp EFFECT_MULTI_HIT
+	jr z, .scale
+	ld d, 2
+	cp EFFECT_POISON_MULTI_HIT
+	jr z, .scale
+	cp EFFECT_DOUBLE_FLINCH_HIT
+	ret nz
+.scale
+	ld hl, wCurDamage
+	jmp MSim_ScaleWord

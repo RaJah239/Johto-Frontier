@@ -98,10 +98,17 @@ AIDamageCalc:
 	; fallthrough
 
 AI_ApplyDoubleHit:
-; Double the enemy's estimated damage for two-hit moves (Iron Dukes).
+; Double the enemy's estimated damage for two-hit moves (Iron Dukes,
+; Twineedle-like), and for 2-5 hit moves (Rock Blast, Fury Strikes: counted
+; at 2 hits, the cautious estimate).
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_DOUBLE_FLINCH_HIT
+	jr z, .double
+	cp EFFECT_POISON_MULTI_HIT
+	jr z, .double
+	cp EFFECT_MULTI_HIT
 	ret nz
+.double
 	push hl
 	ld hl, wCurDamage + 1
 	ld a, [hl]
