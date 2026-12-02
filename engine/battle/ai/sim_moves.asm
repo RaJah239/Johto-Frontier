@@ -536,6 +536,10 @@ AI_LastingValue::
 ;   other mon of its own left (at most 2: the screen's 5 turns)
 ; - Rain Dance / Sunny Day / Sandstorm / Hail (not up yet): 1/8 per other mon
 ;   of its own left that the weather helps (Swift Swim, Rain Dish...)
+; - Toxic, Thunder Wave, sleep (when it lands: MSim_T1Inflict): 1/8 per other
+;   mon of its own left to fight the player's (at most 2); Will-O-Wisp the
+;   same against a physical attacker (half against a special one), Poison
+;   half; times its hit chance
 ; The move worth the most, if that's more, gets AI_SACK_BONUS off its score.
 	ld a, [wMSimMoveWinsVs]
 	and a
@@ -643,6 +647,8 @@ AI_LastingValue::
 	jr .times
 
 .not_hazard
+	call .Status
+	ret c
 	ld a, b
 	cp EFFECT_REFLECT
 	jr z, .reflect
@@ -716,6 +722,96 @@ AI_LastingValue::
 	scf
 	ret
 .none
+	and a
+	ret
+
+.Status:
+; b = effect, c = slot: carry and a = a status move's worth (above). Preserves
+; bc.
+	ld a, b
+	cp EFFECT_TOXIC
+	jr z, .status
+	cp EFFECT_BURN
+	jr z, .status
+	cp EFFECT_PARALYZE
+	jr z, .status
+	cp EFFECT_SLEEP
+	jr z, .status
+	cp EFFECT_POISON
+	jr z, .status
+	and a
+	ret
+.status
+	push bc
+	ld hl, wEnemyMonMoves
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	ld de, wEnemyMoveStruct
+	newfarcall MSim_LoadMove
+	pop bc
+	push bc
+	ld c, b
+	newfarcall MSim_T1Inflict
+	pop bc
+	jr z, .status_none
+	ld d, AI_LASTING_PER_MON
+	ld e, a
+	and 1 << MSIM_INF_PSN_F
+	jr nz, .status_half
+	bit MSIM_INF_BRN_F, e
+	jr z, .status_mons
+	push bc
+	push de
+	newfarcall MSim_PlayerHitsSpecial
+	pop de
+	pop bc
+	and a
+	jr z, .status_mons
+.status_half
+	srl d
+.status_mons
+	push bc
+	push de
+	newfarcall AI_EnemyAliveOthers
+	pop de
+	pop bc
+	cp 3
+	jr c, .status_got
+	ld a, 2
+.status_got
+	call .times
+	ret nc
+	; times its hit chance (a * chance / 256)
+	push bc
+	ld e, a
+	newfarcall AI_EnemyMoveAccuracy
+	inc a
+	jr z, .status_sure
+	ld d, a
+	ld hl, 0
+	ld b, 8
+.status_mul
+	add hl, hl
+	sla d
+	jr nc, .status_no_add
+	ld a, l
+	add e
+	ld l, a
+	jr nc, .status_no_add
+	inc h
+.status_no_add
+	dec b
+	jr nz, .status_mul
+	ld e, h
+.status_sure
+	ld a, e
+	pop bc
+	and a
+	ret z
+	scf
+	ret
+.status_none
 	and a
 	ret
 
