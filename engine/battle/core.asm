@@ -10,6 +10,7 @@ DoBattle:
 	ld [wAISwitchCount], a
 	ld [wAIPlayerSwitchCount], a
 	ld [wAIPlayerSeenMons], a
+	ld [wMSimActiveCached], a
 	inc a
 	ld [wBattleHasJustStarted], a
 	ld hl, wOTPartyMon1HP
@@ -159,6 +160,8 @@ BattleTurn:
 	farcall AIChooseMove
 	; and whether it switches out, before the player picks anything
 	farcall AI_PlanSwitch
+	xor a ; (the hits AI_SimMoveChoice kept are for AI_PlanSwitch only)
+	ld [wMSimActiveCached], a
 
 	farcall CheckPlayerLockedIn
 	jr c, .skip_iteration

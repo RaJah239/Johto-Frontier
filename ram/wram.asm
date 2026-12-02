@@ -3494,6 +3494,8 @@ wMSimMoveWinsVs:: db
 wMSimPlayerBoostTurns:: db
 ; AI_MatchupSwitch counted on a slower U-turn / Volt Switch: AI_PivotInsteadOfSwitch uses it (0 between calls)
 wAISlowPivot:: db
+; AI_SimMoveChoice kept the active mon's hits for AI_MatchupSwitch this turn (cleared after AI_PlanSwitch)
+wMSimActiveCached:: db
 
 ; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
 SECTION "Magic Bounce", WRAM0
@@ -3578,7 +3580,7 @@ SECTION UNION "Pokedex Grid WRAM", WRAMX[$da00], BANK[5]
 ; the 1-on-1 sim's hits per OT party mon, kept for one AI call (MSim_TryCandidate:
 ; MSim_FindBest can run twice); shares space with the grid Pokedex, which
 ; can't be open then
-wMSimHitsCache:: ds 36 * PARTY_LENGTH ; MSIM_HITS_CACHE_SIZE
+wMSimHitsCache:: ds 36 * (PARTY_LENGTH + 1) ; MSIM_HITS_CACHE_SIZE; the last: MSIM_HITS_ACTIVE_SLOT
 
 
 SECTION UNION "Pokedex Grid WRAM", WRAMX[$da00], BANK[5]

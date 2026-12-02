@@ -272,7 +272,7 @@ AI_MatchupSwitch:
 	call MSim_Begin
 
 	; the mon that's out
-	call MSim_SetupActive
+	call MSim_SetupActiveCached
 	call MSim_RunBest
 	jmp c, .stay_end ; it wins: stay in
 	call MSim_PlayerDealtShare
@@ -1194,6 +1194,7 @@ MSim_ComputeDamages:
 	jmp MSim_SetupSides
 
 DEF MSIM_HITS_CACHE_SIZE EQU 8 + 1 + 4 + 4 + 9 + 8 + 2
+DEF MSIM_HITS_ACTIVE_SLOT EQU PARTY_LENGTH ; (the mon that's out, for AI_MatchupSwitch)
 	assert wMSimPlayerPrioDmg + 2 - wMSimEnemyDmg == 8
 	assert wMSimPlayerHBDmg + 2 - wMSimEnemyHBDmg == 4
 	assert wMSimPlayerGWDmg + 2 - wMSimEnemyGWDmg == 4
@@ -1231,6 +1232,37 @@ MSim_CandidateDamages:
 	ld hl, wMSimHitsCached
 	and [hl]
 	jr z, .compute
+	ld a, [wMSimCandIndex]
+	call MSim_HitsLoad
+	jmp MSim_SetupSides
+
+.compute
+	call MSim_ComputeHits
+	ld a, [wMSimCandIndex]
+	call MSim_HitsStore
+	ld a, [wMSimCandIndex]
+	call MSim_CandidateBit
+	ld hl, wMSimHitsCached
+	or [hl]
+	ld [hl], a
+	jmp MSim_SetupSides
+
+MSim_SetupActiveCached:
+; (AI_MatchupSwitch) MSim_SetupActive, with the hits AI_SimMoveChoice worked
+; out for the mon that's out earlier this turn (wMSimActiveCached; nothing
+; happens between AIChooseMove and AI_PlanSwitch).
+	ld hl, wMSimActiveCached
+	ld a, [hl]
+	ld [hl], 0
+	and a
+	jmp z, MSim_SetupActive
+	call MSim_SetActiveHP
+	ld a, MSIM_HITS_ACTIVE_SLOT
+	call MSim_HitsLoad
+	jmp MSim_SetupSides
+
+MSim_HitsLoad:
+; Put back the hits kept in wMSimHitsCache slot a (MSim_HitsStore).
 	call MSim_HitsCacheEntry
 	ld h, d
 	ld l, e
@@ -1256,10 +1288,10 @@ MSim_CandidateDamages:
 .loaded
 	xor a
 	ld [wCriticalHit], a
-	jmp MSim_SetupSides
+	ret
 
-.compute
-	call MSim_ComputeHits
+MSim_HitsStore:
+; Keep what MSim_ComputeHits filled in wMSimHitsCache slot a.
 	call MSim_HitsCacheEntry
 	ld hl, MSim_HitsCacheRanges
 .store
@@ -1268,7 +1300,7 @@ MSim_CandidateDamages:
 	ld a, [hli]
 	ld b, a
 	or c
-	jr z, .stored
+	ret z
 	ld a, [hli]
 	push hl
 	ld h, b
@@ -1277,13 +1309,6 @@ MSim_CandidateDamages:
 	call MSim_ToSaveBank
 	pop hl
 	jr .store
-.stored
-	ld a, [wMSimCandIndex]
-	call MSim_CandidateBit
-	ld hl, wMSimHitsCached
-	or [hl]
-	ld [hl], a
-	jmp MSim_SetupSides
 
 MSim_CandidateBit:
 ; a = party index (0-5): a = 1 << a.
@@ -1297,8 +1322,8 @@ MSim_CandidateBit:
 	ret
 
 MSim_HitsCacheEntry:
-; de = wMSimHitsCache entry of OT party mon wMSimCandIndex.
-	ld a, [wMSimCandIndex]
+; a = slot (an OT party index, or MSIM_HITS_ACTIVE_SLOT): de = its
+; wMSimHitsCache entry.
 	ld hl, wMSimHitsCache
 	ld bc, MSIM_HITS_CACHE_SIZE
 	call AddNTimes
@@ -5449,6 +5474,11 @@ AI_MoveChoiceFinal:
 AI_SimMoveChoice:
 	call MSim_Begin
 	call MSim_SetupActive
+	; (AI_MatchupSwitch reuses these hits this turn: MSim_SetupActiveCached)
+	ld a, MSIM_HITS_ACTIVE_SLOT
+	call MSim_HitsStore
+	ld a, 1
+	ld [wMSimActiveCached], a
 	ld hl, wMSimEnemyDmg
 	ld de, wMSimSavedDmg
 	ld c, 8
