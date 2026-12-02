@@ -89,6 +89,8 @@ MSim_DoubleSwitch:
 	ret
 
 .PutBackPlayer:
+	xor a ; (no hits kept against the other mon)
+	ld [wMSimHitsCached], a
 	ld hl, wMSimSavedPlayerMon
 	ld de, wBattleMonSpecies
 	ld c, MSIM_SAVED_PLAYER_LENGTH

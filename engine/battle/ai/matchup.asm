@@ -613,6 +613,8 @@ MSim_TryCandidate:
 	or [hl]
 	ret z ; fainted (carry clear)
 
+	ld a, b
+	ld [wMSimCandIndex], a
 	call MSim_LoadCandidate
 
 	; hazards on the way in
@@ -620,7 +622,7 @@ MSim_TryCandidate:
 	call MSim_SubtractEnemyHP
 	jmp c, .loses
 
-	call MSim_ComputeDamages
+	call MSim_CandidateDamages
 	; Speed Boost doesn't go off the turn it comes in
 	ld hl, wMSimFlags5
 	bit MSIM_E_SPEED_BOOST_F, [hl]
@@ -1178,6 +1180,116 @@ MSim_ComputeDamages:
 ; MSim_ComputeHits, then the per-side state for a new run (MSim_SetupSides).
 	call MSim_ComputeHits
 	jmp MSim_SetupSides
+
+DEF MSIM_HITS_CACHE_SIZE EQU 8 + 1 + 4 + 4 + 9 + 8 + 2
+	assert wMSimPlayerPrioDmg + 2 - wMSimEnemyDmg == 8
+	assert wMSimPlayerHBDmg + 2 - wMSimEnemyHBDmg == 4
+	assert wMSimPlayerGWDmg + 2 - wMSimEnemyGWDmg == 4
+	assert wMSimContact + 8 - wMSimPunish == 9
+	assert wMSimFreePlayer + 3 - wMSimKnock == 8
+	assert wMSimRecoil + 1 - wMSimDrainRates == 2
+
+MSim_HitsCacheRanges:
+; what MSim_ComputeHits fills: address, length (MSIM_HITS_CACHE_SIZE in all)
+	dw wMSimEnemyDmg ; .. wMSimPlayerPrioDmg
+	db 8
+	dw wMSimFlags
+	db 1
+	dw wMSimEnemyHBDmg ; and wMSimPlayerHBDmg
+	db 4
+	dw wMSimEnemyGWDmg ; and wMSimPlayerGWDmg
+	db 4
+	dw wMSimPunish ; and wMSimContact
+	db 9
+	dw wMSimKnock ; .. wMSimFreePlayer
+	db 8
+	dw wMSimDrainRates ; and wMSimRecoil
+	db 2
+	dw 0
+
+MSim_CandidateDamages:
+; (MSim_TryCandidate) MSim_ComputeDamages for OT party mon wMSimCandIndex,
+; with the hits worked out the first time it was played out since the last
+; MSim_SaveField (they're the same: same player's mon and field).
+	ld a, [wMSimCandIndex]
+	call MSim_CandidateBit
+	ld hl, wMSimHitsCached
+	and [hl]
+	jr z, .compute
+	call MSim_HitsCacheEntry
+	ld h, d
+	ld l, e
+	ld de, MSim_HitsCacheRanges
+.load
+	ld a, [de]
+	ld c, a
+	inc de
+	ld a, [de]
+	ld b, a
+	inc de
+	or c
+	jr z, .loaded
+	ld a, [de]
+	inc de
+	push de
+	ld d, b
+	ld e, c
+	ld c, a
+	call MSim_FromSaveBank
+	pop de
+	jr .load
+.loaded
+	xor a
+	ld [wCriticalHit], a
+	jmp MSim_SetupSides
+
+.compute
+	call MSim_ComputeHits
+	call MSim_HitsCacheEntry
+	ld hl, MSim_HitsCacheRanges
+.store
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	ld b, a
+	or c
+	jr z, .stored
+	ld a, [hli]
+	push hl
+	ld h, b
+	ld l, c
+	ld c, a
+	call MSim_ToSaveBank
+	pop hl
+	jr .store
+.stored
+	ld a, [wMSimCandIndex]
+	call MSim_CandidateBit
+	ld hl, wMSimHitsCached
+	or [hl]
+	ld [hl], a
+	jmp MSim_SetupSides
+
+MSim_CandidateBit:
+; a = party index (0-5): a = 1 << a.
+	ld b, a
+	inc b
+	ld a, $80
+.loop
+	rlca
+	dec b
+	jr nz, .loop
+	ret
+
+MSim_HitsCacheEntry:
+; de = wMSimHitsCache entry of OT party mon wMSimCandIndex.
+	ld a, [wMSimCandIndex]
+	ld hl, wMSimHitsCache
+	ld bc, MSIM_HITS_CACHE_SIZE
+	call AddNTimes
+	ld d, h
+	ld e, l
+	ret
 
 MSim_ComputeHits:
 ; Fill wMSimEnemyDmg / wMSimEnemyPrioDmg (lowest roll) and wMSimPlayerDmg /
@@ -6230,6 +6342,9 @@ DEF MSIM_FIELD_SCREENS_LENGTH EQU 13
 	assert wPlayerTauntCount == wEnemyTauntCount + 1
 
 MSim_SaveField:
+	; (a new player's mon or field: no hits kept from before)
+	xor a
+	ld [wMSimHitsCached], a
 	ld de, wMSimSavedField
 	ld hl, wPlayerAtkLevel
 	ld c, MSIM_SAVED_LEVELS_LENGTH

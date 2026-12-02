@@ -689,6 +689,9 @@ wMSimPlayerBoostPtr:: dw ; the player's boost (MSim_BoostEffects entry)
 
 wAIPredictTypes:: ds 2 ; AI_PredictSwitchIn: a player mon's types
 wAIPredictMoves:: db ; AI_PredictSwitchIn: the tied attacks (bit = move slot)
+
+wMSimHitsCached:: db ; the OT party mons with hits in wMSimHitsCache (bit = index; cleared by MSim_SaveField)
+wMSimCandIndex:: db ; MSim_TryCandidate: the mon it plays out
 wAIScratchEnd::
 ENDU
 
@@ -3568,7 +3571,15 @@ wTextboxIconSavedPals:: ds 2 * 2 * 2
 wTextboxIconPalsSaved:: db
 
 
-SECTION "Pokedex Grid WRAM", WRAMX[$da00], BANK[5]
+SECTION UNION "Pokedex Grid WRAM", WRAMX[$da00], BANK[5]
+
+; the 1-on-1 sim's hits per OT party mon, kept for one AI call (MSim_TryCandidate:
+; MSim_FindBest can run twice); shares space with the grid Pokedex, which
+; can't be open then
+wMSimHitsCache:: ds 36 * PARTY_LENGTH ; MSIM_HITS_CACHE_SIZE
+
+
+SECTION UNION "Pokedex Grid WRAM", WRAMX[$da00], BANK[5]
 
 ; grid Pokedex (engine/pokedex/pokedex_grid.asm); $d800-$d9bf is
 ; wSoundEngineBackup. 16-byte aligned for GDMA.
