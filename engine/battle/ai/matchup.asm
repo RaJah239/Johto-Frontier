@@ -1209,6 +1209,61 @@ MSim_FindResetMove:
 
 DEF MSIM_NEAR_WIN_LEFT EQU 255 / 13 ; (about 7.5%: what average rolls add)
 
+MSim_SpeedTieWin:
+; (AI_SimMoveChoice, before MSim_End) Bosses: no move wins, and its mon ties
+; the player's in Speed (the sim lets the player move first on a tie): the
+; move that does the most damage counts as a win if it wins when its mon
+; moves first (a coin flip in battle). Not under Trick Room.
+	ld a, [wMSimBestMask]
+	and a
+	ret nz
+	ld a, [wMSimDealtIndex]
+	cp $ff
+	ret z
+	ld a, [wTrickRoomCount]
+	and a
+	ret nz
+	ld a, [wEnemyMonSpeed]
+	ld hl, wBattleMonSpeed
+	cp [hl]
+	ret nz
+	ld a, [wEnemyMonSpeed + 1]
+	inc hl
+	cp [hl]
+	ret nz
+	newfarcall AI_IsBossTrainer
+	ret nc
+	; the saved flags (MSim_ResetActive): it moves first
+	ld hl, wMSimSavedDmg + 8
+	ld de, wMSimFlags
+	ld c, 1
+	call MSim_FromSaveBank
+	ld a, [wMSimFlags]
+	push af
+	set MSIM_E_FASTER_F, a
+	ld [wMSimFlags], a
+	ld hl, wMSimFlags
+	ld de, wMSimSavedDmg + 8
+	ld c, 1
+	call MSim_ToSaveBank
+	ld a, [wMSimDealtIndex]
+	ld c, a
+	call MSim_EvalSlot
+	jr nc, .put_back
+	; a win (the lowest key: after any sure one)
+	xor a
+	ld [wMSimBestKey], a
+	ld a, [wMSimDealtIndex]
+	call MSim_CandidateBit
+	ld [wMSimBestMask], a
+.put_back
+	pop af
+	ld [wMSimFlags], a
+	ld hl, wMSimFlags
+	ld de, wMSimSavedDmg + 8
+	ld c, 1
+	jmp MSim_ToSaveBank
+
 MSim_NearWin:
 ; (AI_SimMoveChoice, no move wins) Bosses: the move that does the most damage
 ; counts as a win when, on the weakest rolls for it and the strongest for the
@@ -6043,6 +6098,7 @@ AI_SimMoveChoice:
 .passes_done
 	ld hl, wMSimMode
 	res MSIM_MODE_SETUP_F, [hl]
+	call MSim_SpeedTieWin
 	call MSim_End
 	call MSim_NearWin
 
