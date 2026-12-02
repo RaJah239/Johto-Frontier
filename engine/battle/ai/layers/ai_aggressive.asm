@@ -170,53 +170,15 @@ AI_ExpectedCritDamage:
 ; critical stage: +0 1/24 (49/48), +1 1/8 (17/16), +2 1/2 (5/4), +3 or more
 ; always (3/2). Stages: Focus Energy +2, a high-critical move +1, Scope Lens
 ; +1, Super Luck +1. None against Crit Guard.
-	ld a, [wBattleMonSpecies]
-	ld hl, CritGuardPokemon
-	ld d, BANK(CritGuardPokemon)
-	call AI_CritList
-	ret c
-	ld c, 0
-	ld a, [wEnemySubStatus4]
-	bit SUBSTATUS_FOCUS_ENERGY, a
-	jr z, .no_focus
-	inc c
-	inc c
-.no_focus
-	push bc
-	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	ld hl, CriticalHitMoves
-	ld d, BANK(CriticalHitMoves)
-	call IsInFarByteList
-	pop bc
-	jr nc, .no_high
-	inc c
-.no_high
-	push bc
-	ld a, [wEnemyMonItem]
-	ld [wNamedObjectIndex], a
-	ld b, a
-	callfar GetItemHeldEffect
-	ld a, b
-	pop bc
-	cp HELD_CRITICAL_UP
-	jr nz, .no_lens
-	inc c
-.no_lens
-	push bc
-	ld a, [wEnemyMonSpecies]
-	ld hl, SuperLuckPokemon
-	ld d, BANK(SuperLuckPokemon)
-	call AI_CritList
-	pop bc
-	jr nc, .no_luck
-	inc c
-.no_luck
+; Slash Crits / Leaf Blade Crits always (AI_CritStage).
+	ld a, 1
+	ldh [hBattleTurn], a
+	newfarcall AI_CritStage
+	cp 4
+	ret nc ; it can't crit
+	ld c, a
 	ld hl, .Factors
 	ld a, c
-	cp 3
-	jr c, .got_stage
-	ld a, 3
-.got_stage
 	add a
 	add l
 	ld l, a
@@ -248,11 +210,3 @@ AI_ExpectedCritDamage:
 	db 17, 16
 	db  5,  4
 	db  3,  2
-
-AI_CritList:
-; a = species, d:hl = an ability's species list: carry if it's in it (and
-; Neutralizing Gas doesn't suppress it).
-	call IsSpeciesSuppressed
-	ccf
-	ret nc
-	jmp IsInFarByteList

@@ -2128,7 +2128,12 @@ MSim_EnemyMoveDamage:
 	call MSim_CheckDrain
 	ret z ; Dream Eater on an awake target
 	push bc
+	ld a, 1
+	ldh [hBattleTurn], a
+	newfarcall MSim_SureCrit
 	farcall AIDamageCalc ; (hBattleTurn = 1; handles fixed-damage moves)
+	xor a
+	ld [wCriticalHit], a
 	pop bc
 	push bc
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
@@ -2242,6 +2247,7 @@ MSim_PlayerMoveDamage:
 	push bc
 	xor a
 	ldh [hBattleTurn], a
+	newfarcall MSim_SureCrit
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
 	ld hl, ConstantDamageEffects
 	call MSim_IsInFarList_Bank
@@ -2254,6 +2260,8 @@ MSim_PlayerMoveDamage:
 	callfar BattleCommand_Stab
 	call MSim_PlayerMultiHit
 .got
+	xor a
+	ld [wCriticalHit], a
 	pop bc
 	push bc
 	ld a, [wPlayerMoveStruct + MOVE_TYPE]

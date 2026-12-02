@@ -909,3 +909,16 @@ AI_LockedMoveWalled::
 	ld a, d
 	cp EFFECTIVE
 	ret ; carry: resisted or immune
+
+MSim_SureCrit:
+; (hBattleTurn = the attacker, its move struct loaded) wCriticalHit = 1 if
+; the move always lands a critical hit (AI_CritStage 3: Slash Crits / Leaf
+; Blade Crits, or +3 stages), else 0. Use with newfarcall.
+	newfarcall AI_CritStage
+	cp 3
+	ld a, 1
+	jr z, .set
+	xor a
+.set
+	ld [wCriticalHit], a
+	ret

@@ -717,6 +717,106 @@ AI_EnemyMoveAccuracy::
 	dbw METEOR_MASH, AstralAimPokemon
 	db -1
 
+AI_CritStage::
+; The critical stage of the move in the attacker's move struct (hBattleTurn:
+; 0 the player's, 1 the enemy's), as _BattleCommand_Critical works it out
+; before its roll: a = 0, 1, 2 or 3 (3: it always crits: +3 or more, or Slash
+; Crits / Leaf Blade Crits); a = $ff if it can't crit (no power, or the
+; target has Crit Guard). Use with newfarcall; preserves bc, de, hl.
+	push hl
+	push de
+	push bc
+	call .stage
+	pop bc
+	pop de
+	pop hl
+	ret
+
+.none
+	ld a, $ff
+	ret
+
+.stage
+	ld a, BATTLE_VARS_MOVE_POWER
+	call GetBattleVar
+	and a
+	jr z, .none
+	call GetOpposingMon
+	ld hl, CritGuardPokemon
+	call IsInAbilityList
+	jr c, .none
+	ldh a, [hBattleTurn]
+	and a
+	ld hl, wEnemyMonItem
+	ld a, [wEnemyMonSpecies]
+	jr nz, .got_mon
+	ld hl, wBattleMonItem
+	ld a, [wBattleMonSpecies]
+.got_mon
+	ld c, 0
+	cp CHANSEY
+	jr nz, .focus
+	ld a, [hl]
+	cp LUCKY_PUNCH
+	jr nz, .focus
+	ld c, 2
+.focus
+	ld a, BATTLE_VARS_SUBSTATUS4
+	call GetBattleVar
+	bit SUBSTATUS_FOCUS_ENERGY, a
+	jr z, .lock
+	inc c
+	inc c
+.lock
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
+	ld de, SlashCritsPokemon
+	cp SLASH
+	jr z, .lock_list
+	ld de, LeafBladeCritsPokemon
+	cp LEAF_BLADE
+	jr nz, .luck
+.lock_list
+	push bc
+	call GetCurrentMon
+	ld h, d
+	ld l, e
+	call IsInAbilityList
+	pop bc
+	jr c, .always
+.luck
+	push bc
+	call GetCurrentMon
+	ld hl, SuperLuckPokemon
+	call IsInAbilityList
+	pop bc
+	jr nc, .high
+	inc c
+.high
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
+	ld hl, CriticalHitMoves
+	push bc
+	call IsInByteArray
+	pop bc
+	jr nc, .lens
+	inc c
+.lens
+	push bc
+	newfarcall GetUserItem
+	ld a, b
+	pop bc
+	cp HELD_CRITICAL_UP
+	jr nz, .tally
+	inc c
+.tally
+	ld a, c
+	cp 3
+	ret c
+.always
+	ld a, 3
+	ret
+
 INCLUDE "data/battle/accuracy_multipliers.asm"
 
 ; Input: percentage in B.
