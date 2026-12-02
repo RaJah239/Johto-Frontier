@@ -2667,6 +2667,7 @@ MSim_SetupSides:
 	xor a
 	ld [wMSimFlags2], a
 	ld [wMSimFlags3], a
+	ld [wMSimPStatusThis], a
 	ld hl, wMSimKnock
 	res MSIM_K_E_DONE, [hl]
 	res MSIM_K_P_DONE, [hl]
@@ -3408,6 +3409,9 @@ MSim_\1Acts:
 	IF !STRCMP("\1", "Player")
 	; it sets up instead (MSim_PlayerSetupBeats, MSim_BoostVsPlayerSetup)
 	call MSim_PlayerSetupTurn
+	jp c, .residual ; has to be `jp`
+	; or uses its status move instead (MSim_PlayerStatusBeats)
+	call MSim_PlayerStatusTurn
 	jp c, .residual ; has to be `jp`
 	ENDC
 	; a recharge move: it loses its next action

@@ -694,6 +694,8 @@ wMSimHitsCached:: db ; the OT party mons with hits in wMSimHitsCache (bit = inde
 wMSimCandIndex:: db ; MSim_TryCandidate: the mon it plays out
 wMSimHitsOff:: db ; nonzero: MSim_TryCandidate neither uses nor fills wMSimHitsCache (MSim_IsOnlyAnswer)
 wMSimExclude:: db ; OT party mons MSim_FindBest skips (bit = index; MSim_KeepAnswer)
+wMSimPStatusPlans:: db ; MSIM_PSTATUS_*: statuses the player's mon could give the enemy's (MSim_PlayerStatusFind)
+wMSimPStatusThis:: db ; the one it gives on its first action in this run (0: none; MSim_SetupSides clears it)
 wAIScratchEnd::
 ENDU
 

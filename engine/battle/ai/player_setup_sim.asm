@@ -17,14 +17,27 @@ MSim_RunVsSetupBoss:
 	; fallthrough
 
 MSim_RunVsSetup:
-; MSim_Run, but no win if the player's mon could set up and win instead
-; (then a = MSIM_PLAYER_WINS and the HP are those of that run).
+; MSim_Run, but no win if the player's mon could set up and win instead, or
+; win by giving the enemy's mon a status with its first action (then a =
+; MSIM_PLAYER_WINS and the HP are those of that run).
+	call MSim_PlayerStatusFind
 	call MSim_PlayerSetupFind
-	jmp nc, MSim_Run
+	jr c, .setup
+	ld a, [wMSimPStatusPlans]
+	and a
+	jmp z, MSim_Run
+	call MSim_PlayerSetupSave
+	call MSim_Run
+	ret nc
+	jr .status
+.setup
 	call MSim_PlayerSetupSave
 	call MSim_Run
 	ret nc
 	call MSim_PlayerSetupBeats
+	jr c, .beaten
+.status
+	call MSim_PlayerStatusBeats
 	jr c, .beaten
 	scf
 	ret
@@ -520,4 +533,277 @@ MSim_ScaleWord:
 	pop bc
 	pop de
 	pop hl
+	ret
+
+
+; The player's status moves in the 1-on-1 (MSim_RunVsSetup): a run the enemy
+; wins only counts when the player's mon couldn't turn it around by using a
+; status move on its first action (it's assumed to hit): paralysis (the enemy
+; is slowed to 1/4 Speed), a burn (its physical hits halved, 1/16 a turn), bad
+; poison, or sleep (two turns lost).
+DEF MSIM_PSTATUS_PAR_F EQU 0
+DEF MSIM_PSTATUS_BRN_F EQU 1
+DEF MSIM_PSTATUS_TOX_F EQU 2
+DEF MSIM_PSTATUS_SLP_F EQU 3
+DEF MSIM_PLAYER_SLEEP_TURNS EQU 3 ; the sleep counter: two lost turns (it sleeps 1-3)
+
+MSim_PlayerStatusFind:
+; wMSimPStatusPlans = the statuses (MSIM_PSTATUS_*) the player's mon can give
+; the enemy's mon with a status move it has PP for: not Taunted or locked into
+; a move; the enemy's mon has no status, Substitute, Safeguard, Magic Bounce
+; (without Mold Breaker), Serenity or Leaf Guard in the sun; the move's type
+; affects it; not Electric types for paralysis, Fire for a burn, Poison /
+; Steel or Immunity for bad poison.
+	xor a
+	ld [wMSimPStatusPlans], a
+	ld a, [wPlayerTauntCount]
+	and a
+	ret nz
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_ENCORED, a
+	ret nz
+	ld a, [wPlayerSubStatus3]
+	and 1 << SUBSTATUS_RAMPAGE | 1 << SUBSTATUS_CHARGED
+	ret nz
+	ld a, [wPlayerSubStatus1]
+	bit SUBSTATUS_ROLLOUT, a
+	ret nz
+	ld a, [wEnemyMonStatus]
+	and a
+	ret nz
+	ld a, [wEnemySubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
+	ret nz
+	ld a, [wEnemyScreens]
+	bit SCREENS_SAFEGUARD, a
+	ret nz
+	ld a, [wEnemyMonSpecies]
+	ld hl, MagicBouncePokemon
+	ld d, BANK(MagicBouncePokemon)
+	call MSim_IsInFarAbilityList
+	jr nc, .no_bounce
+	ld a, [wBattleMonSpecies]
+	ld hl, MoldBreakerPokemon
+	ld d, BANK(MoldBreakerPokemon)
+	call MSim_IsInFarAbilityList
+	ret nc
+.no_bounce
+	ldh a, [hBattleTurn]
+	push af
+	ld a, 1 ; (the enemy's mon)
+	ldh [hBattleTurn], a
+	newfarcall UserHasSerenity
+	jr c, .done
+	newfarcall UserHasLeafGuardInSun
+	jr c, .done
+	ld c, 0
+.loop
+	ld hl, wBattleMonMoves
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr z, .done
+	ld b, a
+	ld hl, wBattleMonPP
+	push bc
+	ld b, 0
+	add hl, bc
+	pop bc
+	ld a, [hl]
+	and PP_MASK
+	jr z, .next
+	push bc
+	ld a, b
+	ld de, wPlayerMoveStruct
+	call MSim_LoadMove
+	pop bc
+	call .Kind
+	jr z, .next
+	; the move's type has to affect it
+	push bc
+	push af
+	xor a
+	ldh [hBattleTurn], a
+	callfar BattleCheckTypeMatchup
+	ld a, 1
+	ldh [hBattleTurn], a
+	pop bc ; b = the kind's bit
+	ld a, [wTypeMatchup]
+	and a
+	ld a, b
+	pop bc
+	jr z, .next
+	ld hl, wMSimPStatusPlans
+	or [hl]
+	ld [hl], a
+.next
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .loop
+.done
+	pop af
+	ldh [hBattleTurn], a
+	ret
+
+.Kind:
+; (wPlayerMoveStruct) a = its MSIM_PSTATUS_* bit, or z. Preserves bc.
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	cp EFFECT_PARALYZE
+	jr z, .par
+	cp EFFECT_BURN
+	jr z, .brn
+	cp EFFECT_TOXIC
+	jr z, .tox
+	cp EFFECT_SLEEP
+	jr z, .slp
+.none
+	xor a
+	ret
+.par
+	ld a, ELECTRIC
+	call .HasType
+	jr z, .none
+	ld a, 1 << MSIM_PSTATUS_PAR_F
+	and a
+	ret
+.brn
+	ld a, FIRE
+	call .HasType
+	jr z, .none
+	ld a, 1 << MSIM_PSTATUS_BRN_F
+	and a
+	ret
+.tox
+	ld a, POISON
+	call .HasType
+	jr z, .none
+	ld a, STEEL
+	call .HasType
+	jr z, .none
+	newfarcall UserHasImmunity ; (hBattleTurn = 1)
+	jr c, .none
+	ld a, 1 << MSIM_PSTATUS_TOX_F
+	and a
+	ret
+.slp
+	ld a, 1 << MSIM_PSTATUS_SLP_F
+	and a
+	ret
+
+.HasType:
+; z if the enemy's mon has type a
+	ld hl, wEnemyMonType1
+	cp [hl]
+	ret z
+	inc hl
+	cp [hl]
+	ret
+
+MSim_PlayerStatusBeats:
+; (after MSim_PlayerSetupSave and a run the enemy won) Carry if the player's
+; mon wins (or the enemy no longer wins) when it uses one of its status moves
+; (wMSimPStatusPlans) on its first action.
+	ld b, 1
+.plan
+	ld a, [wMSimPStatusPlans]
+	and b
+	jr z, .next
+	push bc
+	call MSim_PlayerSetupRestore
+	pop bc
+	ld a, b
+	ld [wMSimPStatusThis], a
+	push bc
+	call MSim_Run
+	pop bc
+	jr nc, .beaten
+.next
+	sla b
+	ld a, b
+	cp 1 << (MSIM_PSTATUS_SLP_F + 1)
+	jr nz, .plan
+	xor a
+	ld [wMSimPStatusThis], a
+	ret ; (no carry)
+.beaten
+	xor a
+	ld [wMSimPStatusThis], a
+	scf
+	ret
+
+MSim_PlayerStatusTurn:
+; (MSim_PlayerActs, about to attack) Carry if the player's mon uses its
+; status move (wMSimPStatusThis) instead: once, and not when its hit would KO
+; now. Its effect on the enemy's mon lasts for the rest of the run.
+	ld a, [wMSimPStatusThis]
+	and a
+	ret z
+	ld hl, wMSimPlayerHit
+	ld de, wMSimEnemyHP
+	call MSim_WordGE
+	ccf
+	ret nc ; it KOs: it attacks
+	ld a, [wMSimPStatusThis]
+	ld b, a
+	xor a
+	ld [wMSimPStatusThis], a
+	bit MSIM_PSTATUS_SLP_F, b
+	jr z, .not_sleep
+	ld a, MSIM_PLAYER_SLEEP_TURNS
+	ld [wMSimEnemySleep], a
+	scf
+	ret
+.not_sleep
+	bit MSIM_PSTATUS_PAR_F, b
+	jr z, .orb_like
+	call .Paralyze
+	ld b, 1 << MSIM_E_TOXIC_ORB_F ; (Guts only: no burn)
+	jr .hits
+.orb_like
+	; a burn / bad poison works as an Orb's does (MSim_TurnEndOrbs)
+	ld a, 1 << MSIM_E_FLAME_ORB_F | 1 << MSIM_E_ORB_ON_F
+	bit MSIM_PSTATUS_BRN_F, b
+	ld b, 1 << MSIM_E_FLAME_ORB_F
+	jr nz, .got_orb
+	xor a
+	ld [wMSimEnemyToxic], a
+	ld a, 1 << MSIM_E_TOXIC_ORB_F | 1 << MSIM_E_ORB_ON_F
+	ld b, 1 << MSIM_E_TOXIC_ORB_F
+.got_orb
+	ld hl, wMSimFlags7
+	or [hl]
+	ld [hl], a
+.hits
+	ld c, 0 ; (the enemy)
+	call MSim_TurnEndOrbs.hits
+	scf
+	ret
+
+.Paralyze:
+; Its Speed drops to 1/4: it's slower unless that's still above the player's
+; mon's (not under Trick Room, where being slower is better).
+	ld a, [wTrickRoomCount]
+	and a
+	ret nz
+	ld a, [wMSimFieldTurns]
+	and MSIM_FIELD_TR_MASK
+	ret nz
+	ld a, [wEnemyMonSpeed]
+	ld h, a
+	ld a, [wEnemyMonSpeed + 1]
+	ld l, a
+	srl h
+	rr l
+	srl h
+	rr l
+	; 1/4 > the player's Speed: still faster
+	ld a, [wBattleMonSpeed + 1]
+	sub l
+	ld a, [wBattleMonSpeed]
+	sbc h
+	ret c
+	ld hl, wMSimFlags
+	res MSIM_E_FASTER_F, [hl]
 	ret
