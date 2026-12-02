@@ -1,5 +1,5 @@
 DEF NUM_OPTIONS EQU 37
-DEF OPTIONS_VISIBLE_ROWS EQU 6
+DEF OPTIONS_VISIBLE_ROWS EQU 7
 DEF DESCRIPTION_BOX_Y EQU SCREEN_HEIGHT - 4
 DEF DESCRIPTION_TEXT_Y EQU DESCRIPTION_BOX_Y + 1
 
@@ -103,7 +103,7 @@ OptionsMenu_Redraw:
 	ret
 
 OptionsMenu_DrawLabels:
-	hlcoord 2, 2
+	hlcoord 2, 0
 	ld a, [wOptionsScrollOffset]
 	ld b, a
 	ld c, OPTIONS_VISIBLE_ROWS
@@ -1984,14 +1984,14 @@ OptionsMenu_PlaceValue:
 	ld c, a
 	ld a, b
 	sub c
-	hlcoord 10, 3
+	hlcoord 10, 1
 	ld bc, 2 * SCREEN_WIDTH
 	jmp AddNTimes
 
 Options_UpdateCursorPosition:
-	hlcoord 1, 1
+	hlcoord 1, 0
 	ld de, SCREEN_WIDTH
-; Blank only the option rows (rows 1 to 2 * OPTIONS_VISIBLE_ROWS).
+; Blank only the option rows (rows 0 to 2 * OPTIONS_VISIBLE_ROWS - 1).
 ; The rows below hold the description box, which must not be
 ; erased here.
 	ld c, 2 * OPTIONS_VISIBLE_ROWS
@@ -2006,7 +2006,7 @@ Options_UpdateCursorPosition:
 	ld c, a
 	ld a, b
 	sub c
-	hlcoord 1, 2
+	hlcoord 1, 0
 	ld bc, 2 * SCREEN_WIDTH
 	call AddNTimes
 	ld [hl], "▶"
