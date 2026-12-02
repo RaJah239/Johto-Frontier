@@ -421,17 +421,19 @@ MSim_CopyInSaveBank:
 	ret
 
 DEF MSIM_ANSWER_RUNS EQU 6
+DEF MSIM_CLEAN_WIN EQU 255 / 8 ; (MSim_IsOnlyAnswer) a revenge kill
 
 MSim_IsOnlyAnswer:
 ; (bosses; between MSim_Begin and MSim_End) b = OT party index. Carry if that
 ; mon is the only one of the enemy's that wins the 1-on-1 against one of the
 ; player's other healthy mons the AI has seen (wAIPlayerSeenMons), each coming
-; in for free: it's kept for that mon. Afterwards the player's mon, the field,
+; in for free: it's kept for that mon. Against a weakened mon (half HP or
+; less) only clean wins count (MSIM_CLEAN_WIN): it keeps its revenge killer. Afterwards the player's mon, the field,
 ; wMSimMode and the hits in wMSimHitsCache are as before (the hits against the
 ; other mons aren't cached: wMSimHitsOff). At most MSIM_ANSWER_RUNS fights
 ; are played out (about 3 frames each): past that it isn't kept. Uses
 ; wAIPredictTypes (the mon, the player's mon) and wAIPredictMoves (bit 7: the
-; result; the rest: fights left).
+; result; bit 6: the player's mon is weakened; the rest: fights left).
 	ld a, b
 	ld [wAIPredictTypes], a
 	ld a, [wMSimMode]
@@ -459,12 +461,18 @@ MSim_IsOnlyAnswer:
 	ld [wMSimHitsOff], a
 	xor a
 	ld [wMSimMode], a
+	; a weakened mon (half HP or less): only a clean win counts (a revenge
+	; kill that costs at most 1/8 of the HP), so the mon that does that is
+	; kept for it
+	call .Weakened
 	; does it beat that mon?
 	call .Budget
 	jr z, .done
 	ld a, [wAIPredictTypes]
 	ld b, a
 	call MSim_TryCandidate
+	jr nc, .next_player
+	call .Clean
 	jr nc, .next_player
 	; does another one (the mon that's out included)?
 	ld b, 0
@@ -482,6 +490,8 @@ MSim_IsOnlyAnswer:
 	push bc
 	call MSim_TryCandidate
 	pop bc
+	jr nc, .next_other
+	call .Clean
 	jr c, .next_player
 .next_other
 	inc b
@@ -514,7 +524,38 @@ MSim_IsOnlyAnswer:
 	ld hl, wAIPredictMoves
 	dec [hl]
 	ld a, [hl]
-	and $7f
+	and $3f
+	ret
+
+.Weakened:
+; wAIPredictMoves bit 6 = the player's mon (just loaded) has half its HP or
+; less.
+	ld hl, wAIPredictMoves
+	res 6, [hl]
+	ld a, [wBattleMonHP]
+	ld b, a
+	ld a, [wBattleMonHP + 1]
+	ld c, a
+	sla c
+	rl b ; HP * 2
+	ld a, [wBattleMonMaxHP + 1]
+	sub c
+	ld a, [wBattleMonMaxHP]
+	sbc b
+	ret c ; HP * 2 > max HP
+	set 6, [hl]
+	ret
+
+.Clean:
+; (a win: a = the share of its HP it lost) Carry if it counts: any win, or a
+; clean one against a weakened mon (MSIM_CLEAN_WIN). Preserves bc.
+	cp MSIM_CLEAN_WIN + 1
+	ret c
+	ld a, [wAIPredictMoves]
+	bit 6, a
+	scf
+	ret z
+	ccf
 	ret
 
 .OtherSeenMon:
