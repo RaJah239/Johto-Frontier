@@ -38,7 +38,8 @@
 ;   gone off (it has only just come in, so its boost is still to come).
 ; Chaotic Boost's stat is random: MSim_TryCandidate counts it as a small
 ; bonus instead (IsChaoticBoostActive_Far).
-; Not simulated: hazard layers (they don't matter in a 1-on-1).
+; Hazard layers (Rock Snare...) and Spin Guard don't change a 1-on-1: their
+; worth later in the battle is MSim_TeamValue (engine/battle/ai/matchup.asm).
 
 DEF MSIM_ATK EQU 0 ; (wPlayerStatLevels / wEnemyStatLevels offsets)
 DEF MSIM_DEF EQU 1

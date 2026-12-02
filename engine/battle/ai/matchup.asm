@@ -849,9 +849,25 @@ MSim_TeamValue:
 ; (MSim_TryCandidate) a = what the candidate's entry ability is worth to the
 ; rest of the battle, as a signed share of HP (it counts as dealing that much
 ; more, and losing that much less):
+; - Rock Snare / Caltropper / Venom Field / Silk Snare: +1/8 when that hazard
+;   isn't on the player's side yet and the player has 2+ other healthy mons
+;   (it lays it as it comes in, for the mons that come in later);
 ; - Spin Guard (it clears the hazards on both sides as it comes in): +1/8
 ;   when hazards are on the enemy's side and it has another mon left, -1/8
 ;   when they're on the player's and the player has another healthy mon.
+	call .Setter
+	and a
+	jr z, .spin_guard
+	ld hl, wPlayerScreens
+	and [hl]
+	jr nz, .none ; already up
+	call MSim_PlayerHealthyOthers
+	cp 2
+	jr c, .none
+	ld a, 255 / 8
+	ret
+
+.spin_guard
 	ld a, [wEnemyMonSpecies]
 	ld hl, SpinGuardPokemon
 	ld d, BANK(SpinGuardPokemon)
@@ -880,6 +896,35 @@ MSim_TeamValue:
 	ret
 
 .none
+	xor a
+	ret
+
+.Setter:
+; a = the hazard (SCREENS_* bit) the candidate's entry ability lays, or 0.
+	ld a, [wEnemyMonSpecies]
+	ld hl, RockSnarePokemon
+	ld d, BANK(RockSnarePokemon)
+	call MSim_IsInFarAbilityList
+	ld a, 1 << SCREENS_STEALTH_ROCK
+	ret c
+	ld a, [wEnemyMonSpecies]
+	ld hl, CaltropperPokemon
+	ld d, BANK(CaltropperPokemon)
+	call MSim_IsInFarAbilityList
+	ld a, 1 << SCREENS_SPIKES
+	ret c
+	ld a, [wEnemyMonSpecies]
+	ld hl, VenomFieldPokemon
+	ld d, BANK(VenomFieldPokemon)
+	call MSim_IsInFarAbilityList
+	ld a, 1 << SCREENS_TOXIC_SPIKES
+	ret c
+	ld a, [wEnemyMonSpecies]
+	ld hl, SilkSnarePokemon
+	ld d, BANK(SilkSnarePokemon)
+	call MSim_IsInFarAbilityList
+	ld a, 1 << SCREENS_STICKY_WEB
+	ret c
 	xor a
 	ret
 
