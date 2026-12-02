@@ -196,6 +196,13 @@ Last of all, the AI plays out every move it was seriously considering: any move 
 - **Substitute:** costs 1/4 of its max HP (fails at or below that) and takes your next hits until they add up to its HP (1 to 3 hits; Infiltrator goes through it). If fighting on behind it loses and its Pokémon has a boosting move, it also plays out putting the Substitute up and then setting up behind it. Your hit that turn lands on its Pokémon if you're faster, else on the Substitute.
 - **Baton Pass:** when its Pokémon has raised stats and nothing wins, it plays out each teammate coming in with those stages (after your hit if you're faster; free if it's faster). If one wins, Baton Pass wins, and that teammate is the one it passes to.
 - **Trick Room** (not when it's up already): the turn order flips from the turn it goes up, for that turn and 4 more.
+- **Taunt, Encore and Disable** (only when its Pokémon moves first, so they land before you act; not against Magic Bounce): it spends the first turn on the move, then the fight plays out with your Pokémon held back. They only count as a win if it wins before they wear off:
+  - **Taunt** (not when you're Taunted already, nor against Oblivious): your set-up, healing and status moves stop working; it must win within 3 turns.
+  - **Encore** (not when you're locked already): you're stuck with the last move you used for 3 turns (the shortest Encore). Only an attack, or a status move that changes nothing in the fight (hazards, Safeguard, Mist..., or a status move when its Pokémon has a status already). Not Recover and the like, Protect, Substitute, Counter, Mirror Coat or U-turn.
+  - **Disable:** the last move you used can't be used. Disable lasts 1 to 7 of your turns, so it counts on 4 (about the middle).
+- **Protect and King's Shield** (not used twice in a row: it would fail): your hit that turn does nothing, the end of the turn still happens (your poison, Leech Seed, sandstorm, its Speed Boost...), and the fight plays out. King's Shield also raises its Defense and Sp. Def by 2 (when its Sp. Def is below +2).
+- **Trick** (only when it moves first; not through a Substitute, against Sticky Hold, or when neither holds an item): the items are swapped and the fight plays out with them: a Toxic or Flame Orb on your Pokémon, a Choice Scarf's Speed, and so on. A Choice item locks your Pokémon into attacking: it can't heal, set up or use a status move any more. It plays out Trick even when its own Choice item would otherwise stop it from trying a status move.
+- **Explosion:** its Pokémon faints, so it never wins, but when nothing wins and Explosion knocks your Pokémon out before your Pokémon knocks it out, it counts like a knock-out while going down (a trade). Otherwise it counts as the damage it does. Not with its last Pokémon, nor through a Substitute.
 - **Destiny Bond:** when it moves first and your hit would knock it out this turn (no Sturdy or Focus Sash), your Pokémon goes down with it.
 - **Perish Song:** when your Pokémon can't switch out (its Mean Look or Wrap, or you have nothing to switch to) and isn't perishing already, its Pokémon can switch out (another Pokémon left, not trapped), and it lives through the next 3 turns: your Pokémon perishes.
 
@@ -222,6 +229,8 @@ A few more checks cover what the 1-on-1 doesn't:
 - **Last turn:** when no move wins, it moves first but can't survive your next hit (your strongest roll; no Focus Sash or Sturdy, and you have no priority move), and its best attack would take less than a third of your HP, it spends its last move on something that outlasts its Pokémon: Spikes, Stealth Rock, Toxic Spikes or Sticky Web (not up yet, and you have another Pokémon), Reflect or Light Screen (not up yet), a status move (you have no status, Substitute or Safeguard) or Leech Seed (you aren't seeded or behind a Substitute).
 - **Your likely switch-in:** when it has a winning move and you'll likely switch out (you've switched out before this battle, or you're locked into a status move or a move its Pokémon resists), it works out which of your healthy benched Pokémon its best moves hit worst (by type). It only counts Pokémon you've sent out this battle: it doesn't know the rest of your team. Among the moves tied for its best, the attacks that would do less damage to that Pokémon (worked out with its real stats, types and ability, as it comes in) lose the tie. So with Thunderbolt and Surf both winning, it uses Surf if your Ground type is waiting, and Waterfall over Surf if your waiting Pokémon has high Sp. Def and low Defense.
 - **Something that lasts, for free:** when a move wins anyway and its Pokémon would still win after spending its first turn doing nothing, it uses that turn on something that outlasts the fight: entry hazards (you have two or more other healthy Pokémon), Reflect or Light Screen (it has another Pokémon to pass them to) or a status move (you'll likely switch out: your Pokémon keeps the status when it comes back). Not against Magic Bounce or while Taunted.
+- **Moves that outlast the fight:** when no move wins and its best losing attack would take less off you than a lasting move is worth, it uses the lasting move instead. Each is worth, as a share of your Pokémon's HP: Spikes, Stealth Rock or Toxic Spikes (not up yet; not against Magic Bounce) 1/8 for each of your healthy Pokémon still to come in, Sticky Web 1/16; Reflect or Light Screen (not up, the kind you hit with) 1/8 for each of its other Pokémon (at most 2); Rain Dance, Sunny Day, Sandstorm or Hail (not up) 1/8 for each of its other Pokémon the weather helps (Swift Swim, Rain Dish, Hydration, Chlorophyll, Solar Power, Photosynthesis, Sand Rush, Sand Body, Slush Rush, Ice Body; at most 2).
+- **Pursuit:** when you'll likely switch out (see [Your likely switch-in](#9-after-playing-out)) and have a healthy Pokémon to switch to, Pursuit hits your Pokémon as it leaves at double power. If that would knock it out (weakest roll; no Sturdy or Focus Sash at full HP), it uses Pursuit, even over a winning move.
 - **Clearing hazards:** Rapid Spin and Defog clear the entry hazards on both sides (the Spin Guard ability clears only its own side) (Defog also the screens and the weather). When hazards are on its side, it has other Pokémon to send in, and your side has none (or fewer of your Pokémon would walk into them), it clears them: first, when a move wins anyway and a free turn still wins; or when no move wins and its best attack would take less than a third of your HP. Not Defog while its own Reflect, Light Screen or Safeguard is up.
 
 ## Switching
@@ -238,7 +247,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
   - otherwise the faster Pokémon (counting paralysis, Trick Room, Choice Scarf, Stall and weather speed abilities)
   - on a speed tie, you go first
   - **Speed Boost** raises its Pokémon's Speed at the end of every turn (not the turn it came in, up to +6), and the turn order is worked out again each turn. The same goes for an **Unburden** Pokémon each time it eats its Berry.
-- **Healing moves** (Recover and similar 1/2, Slack Off 1/3 with priority, Healing Light by the weather, Rest to full HP plus 2 turns of sleep that also cure its status):
+- **Healing moves** (Recover and similar 1/2, Slack Off 1/3 with priority, Healing Light by the weather, Rest to full HP plus 2 turns of sleep that also cure its status; not for a side locked into a move by Encore or a Choice item):
   - a side heals when it can't knock the other out first, the other's next hit (two hits, if it moves second) would knock it out, and the heal is bigger than that hit
   - this applies to both sides, so a Pokémon that can out-heal its attacker can't be worn down
   - a Taunted Pokémon can't heal (see Provocateur below), and Leaf Guard stops Rest in the sun
@@ -341,6 +350,7 @@ When the AI plays out bringing a Pokémon in (switching, or picking one after a 
 **Worth later in the battle:** some entry abilities don't change a one-on-one but help the Pokémon that come in after. When it picks a Pokémon, it counts these as a share of HP (as if that Pokémon took that much more off you and lost that much less):
 - **Rock Snare, Caltropper, Venom Field, Silk Snare:** +1/8 when that hazard isn't on your side yet and you have 2 or more other healthy Pokémon.
 - **Spin Guard** (it clears the hazards on its own side as it comes in; your side keeps yours): +1/8 when hazards are on its side and it has another Pokémon left, +1/8+1/16 with two or more kinds of hazard.
+- **Stat drops on entry:** +1/16 when its Intimidate (against a physical attacker), Infernal Howl (against a special attacker) or Stifling Aura lowers your Pokémon's stat as it comes in: the drop stays for its next Pokémon, and it can switch out and come back to do it again.
 - **Weather wars:** +1/16 when the weather it brings (ability or shard) replaces weather that helps your Pokémon (a weather ability, or Water in rain, Fire in sun, Rock in sand, Ice in hail) with one that doesn't, -1/16 the other way round.
 
 ### Pivoting instead of switching
@@ -365,6 +375,7 @@ While picking its move, it also decides to switch out at the start of the turn w
   - does nothing to your Pokémon (type or ability)
   - is not very effective
   - has no PP left
+  - your likely switch-in resists or is immune to (by type): you'll likely switch out and have a healthy Pokémon it has seen that walls the move
 
   This applies at any HP.
 - its Accuracy is at -2 or lower
