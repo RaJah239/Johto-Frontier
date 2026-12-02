@@ -330,6 +330,14 @@ AI_MatchupSwitch:
 	jr c, .regenerator
 	add 255 / 4
 	jr c, .stay
+	; (bosses ahead on healthy mons: 1/2 more; they can afford to trade)
+	ld b, a
+	call MSim_TeamBalance
+	ld a, b
+	jr z, .regenerator
+	jr c, .regenerator
+	add 255 / 4
+	jr c, .stay
 .regenerator
 	ld b, a
 	ld a, [wMSimBestDealt]
@@ -495,12 +503,62 @@ MSim_EagerSwitch:
 ; - the player's mon has a knock-out ability that would go off (Moxie and
 ;   the like): don't hand it the KO;
 ; - the mon that's out has Regenerator and is at 2/3 HP or less: switching
-;   out heals it.
+;   out heals it;
+; - (bosses) it has fewer healthy mons than the player: it can't afford to
+;   lose this one.
 	ld a, [wBattleMonSpecies]
 	ld c, 0
 	newfarcall KOAbilityGain_Far ; engine/abilities/knock_out_abilities.asm
 	ret c
-	; fallthrough
+	call MSim_TeamBalance
+	ret c
+	call MSim_ActiveRegenerates
+	ret
+
+MSim_TeamBalance:
+; Bosses: carry if the enemy has fewer healthy (not fainted) mons than the
+; player, nz (no carry) if it has more; z (no carry) if even, or not a boss.
+; (The player's count is what its party's balls show.) Preserves b.
+	push bc
+	newfarcall AI_IsBossTrainer
+	jr nc, .even
+	ld hl, wOTPartyMon1HP
+	ld a, [wOTPartyCount]
+	call .Count
+	push bc
+	ld hl, wPartyMon1HP
+	ld a, [wPartyCount]
+	call .Count
+	ld a, c
+	pop bc
+	ld b, a ; the player's
+	ld a, c ; the enemy's
+	pop hl ; (b)
+	cp b
+	ld b, h
+	ret
+.even
+	pop bc
+	xor a
+	ret
+
+.Count:
+; hl = the first mon's HP, a = the party count: c = the mons with HP left.
+	ld b, a
+	ld c, 0
+	and a
+	ret z
+	ld de, PARTYMON_STRUCT_LENGTH - 1
+.loop
+	ld a, [hli]
+	or [hl]
+	jr z, .fainted
+	inc c
+.fainted
+	add hl, de
+	dec b
+	jr nz, .loop
+	ret
 
 MSim_ActiveRegenerates:
 ; Carry if the enemy's mon that's out has Regenerator and HP <= 2/3 of its
