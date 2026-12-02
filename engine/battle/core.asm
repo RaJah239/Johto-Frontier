@@ -5657,7 +5657,7 @@ LoadEnemyMon:
 	ld a, [wBaseItem1]
 	jr z, .UpdateItem
 
-; Failing that, it's all up to chance (75% NO_ITEM / 23% Item1 / 2% Item2).
+; Failing that, it's all up to chance (89% NO_ITEM / 10% Item1 / 1% Item2).
 ; _RollWildHeldItem (Crystal Features 1) writes the result to wEnemyMonItem.
 	farcall _RollWildHeldItem
 	jr .ItemSet
