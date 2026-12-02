@@ -119,6 +119,8 @@ DEF MSIM_SCREEN_SPECIAL_F EQU 7 ; (per run) the enemy's screen is Light Screen
 ; wMSimFieldTurns: bits 3-5 = turns left of the enemy's new screen (Reflect /
 ; Light Screen, MSim_ApplyT1Field)
 DEF MSIM_FIELD_SCREEN_MASK EQU %00111000
+; bits 0-2 = turns left of the enemy's new Trick Room
+DEF MSIM_FIELD_TR_MASK EQU %00000111
 ; bits 6-7 = the player's hits the enemy's Substitute still takes
 DEF MSIM_SUB_MASK EQU %11000000 ; (also wMSimTrapTurns bits 6-7: the player's Substitute)
 
@@ -184,6 +186,7 @@ DEF MSIM_FIELD_COUNTER     EQU $81
 DEF MSIM_FIELD_MIRROR_COAT EQU $82
 DEF MSIM_FIELD_REFLECT      EQU $83
 DEF MSIM_FIELD_LIGHT_SCREEN EQU $84
+DEF MSIM_FIELD_TRICK_ROOM   EQU $85
 DEF MSIM_FIELD_SUBSTITUTE   EQU $86
 DEF MSIM_FIELD_STAT_DROP_F  EQU 6 ; with bit 7: bits 3-5 = the stat (Attack .. Sp. Def), bits 0-2 = stages
 
@@ -6424,6 +6427,8 @@ MSim_ApplyT1Field:
 	jr z, .light_screen
 	cp MSIM_FIELD_SUBSTITUTE
 	jmp z, MSim_ApplySubstitute
+	cp MSIM_FIELD_TRICK_ROOM
+	jr z, .trick_room
 	bit MSIM_FIELD_STAT_DROP_F, a
 	jmp nz, MSim_ApplyStatDrop
 .none
@@ -6480,6 +6485,16 @@ MSim_ApplyT1Field:
 	call MSim_SubtractPlayerHP
 	ld a, MSIM_ENEMY_WINS
 	ret c
+	xor a
+	ret
+
+.trick_room
+	; the slower mon moves first for this turn and 4 more
+	ld a, [wMSimFieldTurns]
+	and ~MSIM_FIELD_TR_MASK
+	or 4
+	ld [wMSimFieldTurns], a
+	call MSim_FlipTurnOrder
 	xor a
 	ret
 
@@ -6554,6 +6569,8 @@ MSim_T1FieldCode:
 	jr z, .light_screen
 	cp EFFECT_SUBSTITUTE
 	jr z, .substitute
+	cp EFFECT_TRICK_ROOM
+	jr z, .trick_room
 	ld hl, MSim_StatDropEffects
 .drop_loop
 	ld a, [hli]
@@ -6601,6 +6618,14 @@ MSim_T1FieldCode:
 	ld a, b
 	or 1 << MSIM_FIELD_F | 1 << MSIM_FIELD_STAT_DROP_F
 	ret ; (nz)
+.trick_room
+	; (not when it's up already: it would end it)
+	ld a, [wTrickRoomCount]
+	and a
+	jr nz, .none
+	ld a, MSIM_FIELD_TRICK_ROOM
+	and a
+	ret
 .substitute
 	; not behind one already, and more than 1/4 of its HP to pay for it
 	ld a, [wEnemySubStatus4]
@@ -6632,7 +6657,17 @@ MSim_T1FieldCode:
 	ret
 
 MSim_FieldTurnEnd:
-; (MSim_EndOfTurn) The enemy's new screen wears off after its turns.
+; (MSim_EndOfTurn) The enemy's new Trick Room and screen wear off after their
+; turns.
+	ld hl, wMSimFieldTurns
+	ld a, [hl]
+	and MSIM_FIELD_TR_MASK
+	jr z, .screen
+	dec [hl]
+	ld a, [hl]
+	and MSIM_FIELD_TR_MASK
+	call z, MSim_FlipTurnOrder
+.screen
 	ld hl, wMSimFieldTurns
 	ld a, [hl]
 	and MSIM_FIELD_SCREEN_MASK
@@ -6965,4 +7000,12 @@ MSim_HitsSubstitute:
 	sub 1 << 6
 	ld [hl], a
 	scf
+	ret
+
+MSim_FlipTurnOrder:
+; Trick Room starts or ends: the other mon is the faster one now.
+	ld hl, wMSimFlags
+	ld a, [hl]
+	xor 1 << MSIM_E_FASTER_F
+	ld [hl], a
 	ret
