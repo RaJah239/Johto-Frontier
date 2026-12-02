@@ -844,6 +844,42 @@ MSim_FindResetMove:
 	scf
 	ret
 
+DEF MSIM_NEAR_WIN_LEFT EQU 255 / 13 ; (about 7.5%: what average rolls add)
+
+MSim_NearWin:
+; (AI_SimMoveChoice, no move wins) Bosses: the move that does the most damage
+; counts as a win when, on the weakest rolls for it and the strongest for the
+; player, the player's mon would keep at most MSIM_NEAR_WIN_LEFT of its max HP:
+; on average rolls it would go down first.
+	ld a, [wMSimBestMask]
+	and a
+	ret nz
+	ld a, [wMSimDealtIndex]
+	cp $ff
+	ret z
+	ld a, [wMSimBestDealt]
+	inc a
+	ret z ; (255: it already takes it: AI_SimMoveChoice .take_it)
+	newfarcall AI_IsBossTrainer
+	ret nc
+	; the share of its max HP the player's mon has now
+	ld a, [wBattleMonHP]
+	ld b, a
+	ld a, [wBattleMonHP + 1]
+	ld c, a
+	call MSim_PlayerShare
+	ld b, a
+	ld a, [wMSimBestDealt]
+	add MSIM_NEAR_WIN_LEFT
+	jr c, .near
+	cp b
+	ret c
+.near
+	ld a, [wMSimDealtIndex]
+	call MSim_CandidateBit
+	ld [wMSimBestMask], a
+	ret
+
 MSim_PlayerDealtShare:
 ; a = the share of the player's max HP the last run took off (0-255).
 	ld a, [wMSimPlayerHP + 1]
@@ -5595,6 +5631,7 @@ AI_SimMoveChoice:
 	ld hl, wMSimMode
 	res MSIM_MODE_SETUP_F, [hl]
 	call MSim_End
+	call MSim_NearWin
 
 	; a winning move: tell the start-of-turn switch check (AI_MatchupSwitch)
 	ld a, [wMSimBestMask]
