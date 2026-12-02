@@ -6507,6 +6507,9 @@ MSim_EvalSlotFree:
 	ld a, MSIM_T1_STATUS
 	ld [wMSimT1Kind], a
 	call MSim_RunVsSetup
+	jmp c, .result
+	; a Substitute: or set up behind it
+	call MSim_SubThenBoost
 	jmp .result
 
 .reset_stats
@@ -8165,6 +8168,99 @@ MSim_WeatherOfEffect:
 	ret
 .found
 	and a
+	ret
+
+MSim_SubThenBoost:
+; (MSim_EvalSlot: its Substitute, fighting on straight away, lost) Carry if
+; "put the Substitute up, then set up behind it" wins (MSim_RunBoost), when
+; its mon has a boosting move: the Substitute costs 1/4 of its max HP, and the
+; player's hit that turn lands on it if the player's faster, else on the
+; Substitute. The run's HP stay.
+	ld a, [wMSimT1Effect]
+	cp MSIM_FIELD_SUBSTITUTE
+	jr nz, .no
+	call MSim_FindBoost
+	jr nc, .no
+	push hl
+	call MSim_ResetActive
+	ld a, 2
+	call MSim_EnemyMaxShare ; bc = the Substitute's HP
+	ld a, b
+	and a
+	jr nz, .no_pop ; (over 255: not in a byte)
+	push bc
+	call MSim_SubtractEnemyHP
+	pop bc
+	jr c, .no_pop
+	ld a, [wMSimFlags]
+	bit MSIM_E_FASTER_F, a
+	jr nz, .on_sub
+	; slower: the player's hit lands on its mon first
+	push bc
+	ld a, [wMSimPlayerDmg]
+	ld b, a
+	ld a, [wMSimPlayerDmg + 1]
+	ld c, a
+	call MSim_SubtractEnemyHP
+	pop bc
+	jr c, .no_pop
+	jr .got_sub
+.on_sub
+	; faster: on the Substitute
+	ld a, [wMSimPlayerDmg]
+	and a
+	jr nz, .no_pop
+	ld a, [wMSimPlayerDmg + 1]
+	ld b, a
+	ld a, c
+	sub b
+	jr c, .no_pop
+	jr z, .no_pop
+	ld c, a
+.got_sub
+	; it's up (as if it had been there): MSim_SetupSubstitutes counts its hits
+	ld a, [wEnemySubstituteHP]
+	ld d, a
+	ld a, [wEnemySubStatus4]
+	ld e, a
+	push de
+	ld a, c
+	ld [wEnemySubstituteHP], a
+	ld hl, wEnemySubStatus4
+	set SUBSTATUS_SUBSTITUTE, [hl]
+	call MSim_SaveStart
+	pop de
+	pop hl
+	push de
+	call MSim_RunBoost
+	pop de
+	push af
+	ld a, d
+	ld [wEnemySubstituteHP], a
+	ld a, e
+	ld [wEnemySubStatus4], a
+	call MSim_RestoreEnemyLevels
+	pop af
+	ret
+
+.no_pop
+	pop hl
+.no
+	and a
+	ret
+
+MSim_RestoreEnemyLevels:
+; (after MSim_RunBoost) Its stat stages and stats as before. Preserves af.
+	push af
+	ld hl, wMSimSavedLevels
+	ld de, wEnemyStatLevels
+	ld c, MSIM_SAVED_LEVELS_LENGTH
+	call MSim_FromSaveBank
+	ld hl, wMSimSavedStats
+	ld de, wEnemyStats
+	ld c, NUM_BATTLE_STATS * 2
+	call MSim_FromSaveBank
+	pop af
 	ret
 
 MSim_ApplySubstitute:
