@@ -3504,10 +3504,35 @@ MSim_Run:
 .result
 	cp MSIM_ENEMY_WINS
 	jr z, .enemy_wins
-	and a
-	ret
+	call MSim_DoubleKOWins
+	ret nc
 .enemy_wins
 	scf
+	ret
+
+MSim_DoubleKOWins:
+; (MSim_Run: the player wins) Carry if both mons went down and that ends the
+; battle for the player: its mon was its last one with HP, and the enemy has
+; another left. Otherwise a = MSIM_PLAYER_WINS, carry clear.
+	ld hl, wMSimEnemyHP
+	ld a, [hli]
+	or [hl]
+	jr nz, .no
+	ld hl, wMSimPlayerHP
+	ld a, [hli]
+	or [hl]
+	jr nz, .no
+	call MSim_PlayerHealthyOthers
+	and a
+	jr nz, .no
+	call MSim_EnemyAliveOthers
+	and a
+	jr z, .no
+	scf
+	ret
+.no
+	ld a, MSIM_PLAYER_WINS
+	and a
 	ret
 
 MSim_PlayTurn:
