@@ -6083,10 +6083,11 @@ AI_SimMoveChoice:
 	ld [wMSimBestMask], a
 	ld [wMSimBestDealt], a
 	ld hl, wMSimSlotKeys
+	ld c, 2 * NUM_MOVES ; (and wMSimSlotDealt)
+.clear_slots
 	ld [hli], a
-	ld [hli], a
-	ld [hli], a
-	ld [hl], a
+	dec c
+	jr nz, .clear_slots
 	dec a
 	ld [wMSimDealtIndex], a
 	; 1st pass: attacks (and heals); 2nd pass, only if none of those wins:
@@ -6127,6 +6128,13 @@ AI_SimMoveChoice:
 	ld [hl], a
 	jr .eval_next
 .loses
+	ld hl, wMSimSlotDealt
+	ld b, 0
+	add hl, bc
+	cp [hl]
+	jr c, .dealt_kept ; (the 2nd pass doesn't play attacks out)
+	ld [hl], a
+.dealt_kept
 	ld hl, wMSimBestDealt
 	cp [hl]
 	jr c, .eval_next
@@ -6211,11 +6219,7 @@ AI_SimMoveChoice:
 	ld a, [wMSimBestDealt]
 	inc a
 	jr z, .take_it ; 255: it KOs as it goes down, or it resets a sweeper's boosts
-	ld a, [hl]
-	cp 3
-	ret c
-	sub 2
-	ld [hl], a
+	newfarcall MSim_NudgeNearBest
 	ret
 .take_it
 	ld a, [hl]

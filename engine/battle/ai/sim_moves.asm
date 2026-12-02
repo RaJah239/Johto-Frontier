@@ -1248,3 +1248,49 @@ MSim_NearEqualWinners:
 	ret z
 	ld [wMSimBestMask], a
 	ret
+
+DEF MSIM_NEAR_DEALT EQU 255 / 32 ; losing attacks this close to the best one share its nudge
+
+MSim_NudgeNearBest:
+; (AI_SimMoveChoice, nothing wins) Nudge (-2) the attack that took the most
+; off the player's mon in its losing run, and every one within MSIM_NEAR_DEALT
+; of it: AI_AddedEffectTiebreak then picks the one whose added effect works
+; (a flinch, a status, a stat drop), else AIChooseMove picks at random.
+	ld a, [wMSimBestDealt]
+	sub MSIM_NEAR_DEALT
+	jr nc, .got_floor
+	xor a
+.got_floor
+	ld b, a
+	ld c, 0
+.loop
+	push bc
+	ld b, 0
+	ld hl, wEnemyMonMoves
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr z, .next
+	ld hl, wMSimSlotDealt
+	add hl, bc
+	ld a, [hl]
+	ld hl, wEnemyAIMoveScores
+	add hl, bc
+	pop bc
+	push bc
+	and a
+	jr z, .next
+	cp b
+	jr c, .next
+	ld a, [hl]
+	cp 3
+	jr c, .next
+	sub 2
+	ld [hl], a
+.next
+	pop bc
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .loop
+	ret
