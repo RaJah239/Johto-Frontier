@@ -3262,8 +3262,17 @@ MSim_SetupSides:
 
 MSim_FindHeal:
 ; a = side. Store its usable heal move's HP gain in wMSim*Heal (0 if none)
-; and its Rest / priority flags. (None while it's Taunted.)
+; and its Rest / priority flags. (None while it's Taunted, or locked into a
+; move by Encore or a Choice item.)
 	ld [wMSimSide], a
+	and a
+	ld a, [wEnemySubStatus5]
+	jr z, .got_lock
+	ld a, [wPlayerSubStatus5]
+.got_lock
+	bit SUBSTATUS_ENCORED, a
+	jr nz, .taunted
+	ld a, [wMSimSide]
 	and a
 	ld a, [wEnemyTauntCount]
 	jr z, .got_taunt
@@ -3271,6 +3280,7 @@ MSim_FindHeal:
 .got_taunt
 	and a
 	jr z, .not_taunted
+.taunted
 	ld de, 0
 	jmp .store
 .not_taunted
@@ -6397,6 +6407,11 @@ MSim_EvalSlotFree:
 	ld a, [wMSimMode]
 	bit MSIM_MODE_SETUP_F, a
 	jmp z, .not_simulated ; (2nd pass)
+	; Taunt, Encore, Disable... (engine/battle/ai/sim_moves.asm)
+	push bc
+	newfarcall MSim_SimMoveExtra
+	pop bc
+	jmp nz, .result
 	; a weather move: the weather from the start, then play on
 	call MSim_WeatherOfEffect
 	jmp nz, .weather
