@@ -45,6 +45,7 @@ DEF MSIM_MAX_BOOSTS EQU 6 ; MSim_RunBoost plans up to this many boosts
 DEF MSIM_LUCK_FIRST_F  EQU 0 ; first turn: the player moves first (Quick Claw)
 DEF MSIM_LUCK_FLINCH_F EQU 1 ; first turn: the enemy flinches (King's Rock)
 DEF MSIM_LUCK_FOCUS_F  EQU 2 ; the player's mon lives its next KO hit at 1 HP (Focus Band)
+DEF MSIM_LUCK_ECRIT_F  EQU 3 ; the enemy's next hit is a critical hit (MSim_LuckyWin)
 
 ; wMSimRecharge
 DEF MSIM_E_RECHARGING_F     EQU 0 ; it loses its next action (Hyper Beam)
@@ -3189,6 +3190,7 @@ MSim_SetupSides:
 	ld [wMSimFlags3], a
 	ld [wMSimPStatusThis], a
 	ld [wMSimCritNext], a
+	ld a, [wMSimLuckForce]
 	ld [wMSimLuckNext], a
 	ld hl, wMSimKnock
 	res MSIM_K_E_DONE, [hl]
@@ -3971,6 +3973,8 @@ MSim_\1Acts:
 	call MSim_\1OrbHit
 	IF !STRCMP("\1", "Player")
 	call MSim_PlayerCritHit
+	ELSE
+	call MSim_EnemyCritHit
 	ENDC
 	call MSim_\2Endures
 	push bc
@@ -6138,6 +6142,7 @@ AI_SimMoveChoice:
 	ld hl, wMSimMode
 	res MSIM_MODE_SETUP_F, [hl]
 	call MSim_SpeedTieWin
+	newfarcall MSim_LuckyWin
 	call MSim_End
 	call MSim_NearWin
 
@@ -6148,6 +6153,14 @@ AI_SimMoveChoice:
 	ld a, [wBattleMonSpecies]
 .no_win_noted
 	ld [wMSimMoveWinsVs], a
+	; (not a sure win: MSim_LuckyWin's move only when nothing else wins)
+	ld hl, wMSimBestMask
+	ld a, [hl]
+	and a
+	jr nz, .got_mask
+	ld a, [wMSimLuckyMask]
+	ld [hl], a
+.got_mask
 
 	ld a, [wMSimBestMask]
 	and a
@@ -6913,6 +6926,7 @@ MSim_Begin:
 ; Save what the simulation overwrites.
 	xor a
 	ld [wMSimT1Kind], a
+	ld [wMSimLuckForce], a
 	ld [wMSimInflict], a
 	pop hl ; return address
 	ldh a, [hBattleTurn]
@@ -7515,6 +7529,14 @@ MSim_AllHitChance:
 	jr nz, .loop
 	ret
 
+MSim_EnemyCritHit:
+; bc = the enemy's hit: 1.5x if it's the lucky critical hit of MSim_LuckyWin.
+	ld hl, wMSimLuckNext
+	bit MSIM_LUCK_ECRIT_F, [hl]
+	ret z
+	res MSIM_LUCK_ECRIT_F, [hl]
+	jr MSim_HalfMore
+
 MSim_PlayerCritHit:
 ; bc = the player's hit: 1.5x if it's the critical hit of MSim_BossCritCheck.
 	ld hl, wMSimCritNext
@@ -7522,6 +7544,7 @@ MSim_PlayerCritHit:
 	and a
 	ret z
 	ld [hl], 0
+MSim_HalfMore:
 	ld h, b
 	ld l, c
 	srl h

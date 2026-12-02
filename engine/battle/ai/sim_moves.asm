@@ -992,3 +992,77 @@ MSim_LuckReplays:
 .done
 	pop bc
 	ret
+
+MSim_LuckyWin:
+; (AI_SimMoveChoice, nothing wins, before MSim_End) Desperation: wMSimLuckyMask
+; = the attack that would win if its first hit landed a critical hit, with
+; the best chance of one (AI_CritStage), or 0. Only a 1/8 chance or better,
+; unless it's the last mon (nothing to chip in for), and not when the best
+; losing move already takes the player's mon down with it (255).
+	xor a
+	ld [wMSimLuckyMask], a
+	ld a, [wMSimBestMask]
+	and a
+	ret nz
+	ld a, [wMSimBestDealt]
+	inc a
+	ret z
+	newfarcall AI_EnemyAliveOthers
+	and a
+	ld e, 1 ; (stages below this don't count: +1, a 1/8 chance)
+	jr nz, .got_floor
+	ld e, 0
+.got_floor
+	ld a, 1 << MSIM_LUCK_ECRIT_F
+	ld [wMSimLuckForce], a
+	ld c, 0
+.loop
+	ld hl, wEnemyMonMoves
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr z, .done
+	ld hl, wEnemyAIMoveScores
+	add hl, bc
+	ld a, [hl]
+	cp $fe
+	jr nc, .next
+	push bc
+	push de
+	newfarcall MSim_EvalSlot
+	pop de
+	pop bc
+	jr nc, .next
+	; its critical stage (AI_CritStage: 3 is played out already, $ff can't)
+	push bc
+	push de
+	ld hl, wEnemyMonMoves
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	ld de, wEnemyMoveStruct
+	newfarcall MSim_LoadMove
+	ld a, 1
+	ldh [hBattleTurn], a
+	newfarcall AI_CritStage
+	pop de
+	pop bc
+	cp 3
+	jr nc, .next
+	cp e
+	jr c, .next
+	inc a
+	ld e, a
+	ld a, c
+	newfarcall MSim_CandidateBit
+	ld [wMSimLuckyMask], a
+.next
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .loop
+.done
+	xor a
+	ld [wMSimLuckForce], a
+	ret
