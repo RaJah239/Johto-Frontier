@@ -1475,6 +1475,15 @@ MSim_LoadCandidate:
 	ld a, BASE_STAT_LEVEL
 	ld bc, MSIM_SAVED_LEVELS_LENGTH
 	call ByteFill
+	; (Baton Pass: it gets the stat stages of the mon that's out)
+	ld a, [wAIBatonPass]
+	and a
+	jr z, .no_pass
+	ld hl, wMSimSavedLevels
+	ld de, wEnemyStatLevels
+	ld c, MSIM_SAVED_LEVELS_LENGTH
+	call MSim_FromSaveBank
+.no_pass
 	ld hl, wEnemySubStatus1
 	xor a
 	ld bc, MSIM_SAVED_SUBSTATUS_LENGTH
@@ -6311,6 +6320,19 @@ MSim_EvalSlotFree:
 
 .non_damaging
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_BATON_PASS
+	jr nz, .not_baton_pass
+	ld a, [wMSimMode]
+	bit MSIM_MODE_SETUP_F, a
+	jmp z, .not_simulated ; (1st pass)
+	call MSim_BatonPassWins
+	jmp nc, .not_simulated
+	pop af ; accuracy
+	ld a, 1 ; (the lowest key: after any win that doesn't need it)
+	scf
+	ret
+.not_baton_pass
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	ld c, a
 	; boosting move
 	ld hl, MSim_BoostEffects
@@ -8168,6 +8190,57 @@ MSim_WeatherOfEffect:
 	ret
 .found
 	and a
+	ret
+
+MSim_BatonPassWins:
+; (MSim_EvalSlot, 2nd pass) Baton Pass: carry if its mon has a raised stat
+; stage and a teammate that gets those stages wins the 1-on-1 (coming in to
+; the player's hit when its mon is faster: the player hasn't moved yet). The
+; Baton Pass switch-in pick (AI_MatchupPick with wAIBatonPass) counts the
+; stages too. Puts the mon that's out and the field back.
+	ld hl, wEnemyStatLevels
+	ld c, MSIM_SAVED_LEVELS_LENGTH
+.raised
+	ld a, [hli]
+	cp BASE_STAT_LEVEL + 1
+	jr nc, .has_boost
+	dec c
+	jr nz, .raised
+	and a
+	ret
+.has_boost
+	ld a, [wMSimDealtIndex]
+	ld d, a
+	ld a, [wMSimBestDealt]
+	ld e, a
+	push de
+	ld a, [wMSimMode]
+	push af
+	ld a, 1
+	ld [wAIBatonPass], a
+	ld a, [wMSimFlags]
+	bit MSIM_E_FASTER_F, a
+	ld a, 1 << MSIM_MODE_ENTRY_HIT_F
+	jr nz, .got_mode
+	xor a
+.got_mode
+	ld [wMSimMode], a
+	call MSim_FindBest
+	xor a
+	ld [wAIBatonPass], a
+	pop af
+	ld [wMSimMode], a
+	call MSim_RestoreEnemy
+	call MSim_RestoreField
+	pop de
+	ld a, d
+	ld [wMSimDealtIndex], a
+	ld a, e
+	ld [wMSimBestDealt], a
+	ld a, [wMSimBestIndex]
+	cp $ff
+	ret z ; (no carry)
+	scf
 	ret
 
 MSim_SubThenBoost:

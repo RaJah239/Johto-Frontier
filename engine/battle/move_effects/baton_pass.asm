@@ -43,7 +43,7 @@ BattleCommand_BatonPass:
 ; Wildmons don't have anything to switch to
 	ld a, [wBattleMode]
 	dec a ; WILDMON
-	jr z, FailedBatonPass
+	jmp z, FailedBatonPass
 
 	call CheckAnyOtherAliveEnemyMons
 	jr z, FailedBatonPass
@@ -56,8 +56,13 @@ BattleCommand_BatonPass:
 ; Passed enemy PartyMon entrance
 	xor a
 	ld [wEnemySwitchMonIndex], a
+	; (the switch-in picker counts the stat stages it passes on)
+	ld a, 1
+	ld [wAIBatonPass], a
 	ld hl, EnemySwitch_SetMode
 	call CallBattleCore
+	xor a
+	ld [wAIBatonPass], a
 	ld hl, ResetBattleParticipants
 	call CallBattleCore
 	ld a, TRUE

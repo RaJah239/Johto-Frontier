@@ -11,6 +11,7 @@ DoBattle:
 	ld [wAIPlayerSwitchCount], a
 	ld [wAIPlayerSeenMons], a
 	ld [wMSimActiveCached], a
+	ld [wAIBatonPass], a
 	inc a
 	ld [wBattleHasJustStarted], a
 	ld hl, wOTPartyMon1HP

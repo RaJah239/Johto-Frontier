@@ -3492,6 +3492,7 @@ wBattleAnimParentBank:: db
 SECTION "AI Matchup Kept", WRAM0
 
 ; kept between AI calls (not in wAIScratch)
+wAIBatonPass:: db ; nonzero while the enemy Baton Passes: its switch-ins keep the stat stages (MSim_LoadCandidate)
 wMSimMode:: db ; MSIM_MODE_*: set by the caller of the switch-in picker / sim
 ; AI_SimMoveChoice found a move that wins against this player species (0:
 ; none): AI_MatchupSwitch then keeps the mon in to use it
