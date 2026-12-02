@@ -783,6 +783,9 @@ MSim_SetupActive:
 	jmp MSim_ComputeDamages
 
 MSim_SetActiveHP:
+	; the mon that's out didn't just come in: no Speed Boost skip
+	ld hl, wMSimFlags5
+	res MSIM_E_SB_SKIP_F, [hl]
 	ld a, [wEnemyMonHP]
 	ld [wMSimEnemyHP], a
 	ld a, [wEnemyMonHP + 1]
@@ -4060,6 +4063,12 @@ MSim_SideStatus:
 MSim_SetupTurnEnd:
 ; wMSimFlags4 / wMSimFlags5 for both mons' turn-end abilities (by the
 ; weather now; not while Neutralizing Gas suppresses them).
+	; (clear the last run's bits: they were only ever set; a switch-in's
+	; Speed Boost skip for this run stays)
+	ld hl, wMSimFlags5
+	ld a, [hl]
+	and 1 << MSIM_E_SB_SKIP_F
+	ld [hl], a
 	ld a, [wEnemyMonSpecies]
 	ld c, a
 	call .bits
