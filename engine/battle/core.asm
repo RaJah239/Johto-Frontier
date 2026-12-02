@@ -13,6 +13,7 @@ DoBattle:
 	ld [wAILastWinsVs], a
 	ld [wAIBadSwitched], a
 	ld [wAIBadStayed], a
+	ld [wAIProtectMon], a
 	ld [wMSimActiveCached], a
 	ld [wAIBatonPass], a
 	dec a

@@ -3549,6 +3549,11 @@ wAIBadSwitched:: db ; times the player switched out of a 1-on-1 its mon lost
 wAIBadStayed:: db ; times it stayed in one
 wAIPlayerHabitsEnd::
 
+SECTION "AI Player Protects", WRAM0
+
+wAIProtectMon:: db ; the player's mon (species) wAIProtectHist is for (DoBattle clears)
+wAIProtectHist:: db ; bit n: it protected itself n + 1 turns ago (AI_NotePlayerProtect)
+
 SECTION "AI Player Seen Mons", WRAM0
 
 wAIPlayerSeenMons:: db ; the player's party slots sent out this battle (bit = slot): the AI only predicts switches to these

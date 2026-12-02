@@ -47,6 +47,7 @@ AI_UpdatePlayerHabits:
 ; (AIChooseMove, before the 1-on-1 check) If the player's mon lost last
 ; turn's 1-on-1 (wAILastWinsVs): count whether the player switched it out
 ; from the menu, or stayed in (the same mon still out).
+	call AI_NotePlayerProtect
 	ld a, [wAILastWinsVs]
 	and a
 	ret z
@@ -67,6 +68,40 @@ AI_UpdatePlayerHabits:
 	inc [hl]
 	ret nz
 	dec [hl]
+	ret
+
+AI_NotePlayerProtect:
+; Shift whether the player's mon protected itself last turn (wPlayerProtectCount
+; is still set: only a Protect that worked sets it) into wAIProtectHist. A new
+; mon out starts with nothing known.
+	ld a, [wBattleMonSpecies]
+	ld hl, wAIProtectMon
+	cp [hl]
+	ld [hl], a
+	ld hl, wAIProtectHist
+	jr z, .same
+	ld [hl], 0
+	ret
+.same
+	ld a, [wPlayerProtectCount]
+	cp 1
+	ccf
+	rl [hl]
+	ret
+
+AI_PlayerLikelyProtects:
+; Carry if the player's mon will likely protect itself this turn: it didn't
+; last turn (Protect fails twice in a row), and it did two and four turns ago
+; (every other turn, e.g. to stall out poison or Leftovers turns).
+	ld a, [wPlayerProtectCount]
+	and a
+	ret nz
+	ld a, [wAIProtectHist]
+	and %1011
+	cp %1010
+	scf
+	ret z
+	and a
 	ret
 
 AI_NotePlayerMatchup:

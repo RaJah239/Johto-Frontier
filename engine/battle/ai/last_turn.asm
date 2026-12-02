@@ -203,14 +203,19 @@ AI_FreeLastingMove:
 ; to pass it to), or a status (the player is likely to switch out: it keeps
 ; the status). The first such move that works now (AI_LastTurn.Lasting) is
 ; checked; not against Magic Bounce, or while Taunted.
-	ld a, [wMSimMoveWinsVs]
-	and a
-	ret z
+; The player will likely protect itself (AI_PlayerLikelyProtects): its turn
+; is free, so the first hazard or screen worth it goes first, winner or not.
 	ld a, [wEnemyTauntCount]
 	and a
 	ret nz
 	newfarcall AI_PlayerHasMagicBounce
 	ret c
+	call AI_PlayerLikelyProtects
+	jr c, .vs_protect
+.no_protect
+	ld a, [wMSimMoveWinsVs]
+	and a
+	ret z
 	ld c, 0
 .find
 	call AI_LastTurn.Lasting
@@ -230,6 +235,7 @@ AI_FreeLastingMove:
 	newfarcall MSim_FreeTurnWins
 	pop bc
 	ret nc
+.pick
 	ld hl, wEnemyAIMoveScores
 	ld b, NUM_MOVES
 .demote
@@ -245,6 +251,44 @@ AI_FreeLastingMove:
 	ld b, 0
 	add hl, bc
 	ld [hl], 1
+	ret
+
+.vs_protect
+	ld c, 0
+.protect_find
+	call AI_LastTurn.Lasting
+	jr nc, .protect_next
+	push bc
+	ld hl, wEnemyMonMoves
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	call AI_LastTurn.MoveEffect
+	pop bc
+	call .IsFieldEffect
+	jr nz, .protect_next ; (Protect blocks a status)
+	call .Worth
+	jr c, .pick
+.protect_next
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .protect_find
+	jr .no_protect
+
+.IsFieldEffect:
+; a = effect: z for entry hazards and screens.
+	cp EFFECT_SPIKES
+	ret z
+	cp EFFECT_STEALTH_ROCK
+	ret z
+	cp EFFECT_TOXIC_SPIKES
+	ret z
+	cp EFFECT_STICKY_WEB
+	ret z
+	cp EFFECT_REFLECT
+	ret z
+	cp EFFECT_LIGHT_SCREEN
 	ret
 
 .Worth:
