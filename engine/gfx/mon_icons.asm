@@ -630,22 +630,39 @@ endr
 	add hl, de
 	; fallthrough
 GetStorageIcon:
+; Loads frame 1 of the mini of wCurIcon to hl (4 tiles).
 	push hl
 	ld a, [wCurIcon]
 	cp UNOWN
 	jr z, .unown
-	call _LoadOverworldMonIcon
-	ld c, 4
-	jr .not_unown
+	ld de, MiniIconPointers
+	call GetMiniEntry
+	jr .got_gfx
 
 .unown
-	; storage icons use the Unown form encoded in its DVs
-	; PC only needs one frame of the icon animation
+	; storage minis use the Unown form encoded in its DVs
 	ld hl, wBufferMonDVs
-	call GetUnownIcon
-	ld c, 4
+	call GetUnownMini
 
-.not_unown
+.got_gfx
+	ld c, 4 ; PC only needs one frame of the animation
+	pop hl
+	farjp BillsPC_SafeGet2bpp
+
+GetStorageMask::
+; Loads frame 1 of the mask of wCurIcon's mini to hl (4 tiles).
+; An Unown's letter is the one GetStorageIcon found.
+	push hl
+	ld a, [wCurIcon]
+	cp UNOWN
+	ld de, MiniMaskPointers
+	jr nz, .got_table
+	ld a, [wUnownLetter]
+	dec a
+	ld de, MiniUnownMaskPointers
+.got_table
+	call GetMiniEntry
+	ld c, 4
 	pop hl
 	farjp BillsPC_SafeGet2bpp
 

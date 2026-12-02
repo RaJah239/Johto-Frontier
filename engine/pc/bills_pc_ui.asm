@@ -744,15 +744,7 @@ WriteIconPaletteData:
 	push hl
 	push de
 	push bc
-	ld bc, wBufferMonDVs
-	newfarcall CheckShininess
-	ld a, [wBufferMonAltSpecies]
-	ld c, a
-	ld b, 1
-	jr c, .got_shininess
-	dec b
-.got_shininess
-	newfarcall GetMonPalInBCDE
+	newfarcall GetStorageMonPalInBCDE
 	ld h, b
 	ld l, c
 	pop bc
@@ -775,14 +767,14 @@ BillsPC_HideCursorAndMode:
 	call BillsPC_HideCursor
 	; fallthrough
 BillsPC_HideModeIcon:
-	ld hl, wShadowOAMSprite08
+	ld hl, wShadowOAMSprite12
 	ld bc, 20
 	xor a
 	jmp ByteFill
 
 BillsPC_HideCursor:
 	ld hl, wShadowOAM
-	ld bc, 32
+	ld bc, 48
 	xor a
 	jmp ByteFill
 
@@ -1634,14 +1626,27 @@ BillsPC_CursorPick2:
 	ret ; [hl] is now PCANIM_ANIMATE.
 
 BillsPC_SetIcon:
-; Writes icon tiles to hl depending on species data in de. Assumes vbk1.
+; Writes mini tiles to hl depending on species data in de. Assumes vbk1.
+; If b is -1 (held or quick slot), also writes the mask after the mini.
 	ld a, [de]
 	ld [wCurIcon], a
+	push bc
 	push hl
 	call BillsPC_SetPals
 	call DelayFrame
 	pop hl
-	farjp GetStorageIcon
+	pop bc
+	push bc
+	push hl
+	newfarcall GetStorageIcon
+	pop hl
+	pop bc
+	ld a, b
+	inc a
+	ret nz
+	ld de, 4 tiles
+	add hl, de
+	farjp GetStorageMask
 
 BillsPC_MoveIconData:
 ; Copies icon data from slot bc to slot de, then blanks slot bc.

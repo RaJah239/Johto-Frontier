@@ -652,7 +652,7 @@ SpriteAnimOAMData:
 	dbsprite  1,  0,  4,  0, $53, 1
 
 .OAMData_PCCursor:
-	db 8
+	db 12
 	; cursor
 	dsprite  0,  0,  0,  0, $04, $1 | VRAM_BANK_1
 	dsprite  0,  0,  1,  0, $04, $2 | VRAM_BANK_1 | X_FLIP
@@ -663,6 +663,11 @@ SpriteAnimOAMData:
 	dsprite  1,  2,  1,  0, $09, $3 | VRAM_BANK_1
 	dsprite  2,  2,  0,  0, $0a, $3 | VRAM_BANK_1
 	dsprite  2,  2,  1,  0, $0b, $3 | VRAM_BANK_1
+	; mask behind the mini
+	dsprite  1,  2,  0,  0, $0c, $6 | VRAM_BANK_1
+	dsprite  1,  2,  1,  0, $0d, $6 | VRAM_BANK_1
+	dsprite  2,  2,  0,  0, $0e, $6 | VRAM_BANK_1
+	dsprite  2,  2,  1,  0, $0f, $6 | VRAM_BANK_1
 
 .OAMData_PCCursorItem:
 	db 5
@@ -675,12 +680,17 @@ SpriteAnimOAMData:
 	dsprite  2,  0,  0,  4, $08, $0 | VRAM_BANK_1
 
 .OAMData_PCQuick:
-	db 4
-	; icon or item (only uses 1 sprite with the rest blank)
+	db 8
+	; mini or item (only uses 1 sprite with the rest blank)
 	dsprite  0,  0,  0,  0, $14, $5 | VRAM_BANK_1
 	dsprite  0,  0,  1,  0, $15, $5 | VRAM_BANK_1
 	dsprite  1,  0,  0,  0, $16, $5 | VRAM_BANK_1
 	dsprite  1,  0,  1,  0, $17, $5 | VRAM_BANK_1
+	; mask behind the mini
+	dsprite  0,  0,  0,  0, $18, $6 | VRAM_BANK_1
+	dsprite  0,  0,  1,  0, $19, $6 | VRAM_BANK_1
+	dsprite  1,  0,  0,  0, $1a, $6 | VRAM_BANK_1
+	dsprite  1,  0,  1,  0, $1b, $6 | VRAM_BANK_1
 
 .OAMData_PCMode:
 	db 3

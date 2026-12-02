@@ -451,6 +451,26 @@ InitPartyMenuOBPals:
 	ld a, BANK(wOBPals1)
 	jmp FarCopyWRAM
 
+GetStorageMonPalInBCDE::
+; Returns the normal or shiny (by DVs) colors of wBufferMon in bc and de.
+	ld a, [wBufferMonAltSpecies]
+	ld bc, wBufferMonDVs
+	call GetMonNormalOrShinyPalettePointer
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1) ; palette overrides live in this WRAM bank
+	ldh [rSVBK], a
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld e, a
+	ld d, [hl]
+	pop af
+	ldh [rSVBK], a
+	ret
+
 InitPartyMenuMonPals::
 ; The minis use OBJ palette [party index] + 2: white, the mon's two colors, black.
 	ld a, [wPartyCount]
