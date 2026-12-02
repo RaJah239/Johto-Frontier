@@ -175,6 +175,7 @@ These run after everything above and can override it.
 ### 8. Playing out each move
 Last of all, the AI plays out every move it was seriously considering: any move whose score is close to its favourite's. It asks: "if I use this move now and then fight on as well as I can, do I win?" It uses the same simulation as [the 1-on-1 check](#the-1-on-1-check).
 - **Attacks** hit with their own damage (weakest roll) and priority on the first turn. An attack that would do nothing now (Dream Eater while you're awake, or a move you're immune to) isn't played out, so it can't "win".
+- **Choice items:** a Pokémon holding a Choice Band, Specs or Scarf that isn't locked into a move yet stays locked into the attack it plays out, so it keeps using that attack for the rest of the fight (a weak priority move or a resisted attack rarely wins that way). It never plays out a status move with a Choice item: it would be stuck with it.
 - **Accuracy:** an attack that can miss (below 100%, counting Keen Eye) only wins if it also wins after missing on the first turn. Against a sleeping target or with No Guard it can't miss.
 - **Hyper Beam and Giga Impact** cost the next turn: when it plays one out, its Pokémon does nothing the turn after (unless it has Overdrive). So it no longer thinks "Hyper Beam every turn" wins a fight it would lose, and it will often use a normal attack first and save Hyper Beam for the knock-out.
 - **Boosting moves** start a set-up plan (see [Setting up](#the-1-on-1-check) below): it boosts once, twice or more before attacking, healing in between when it needs to, with you getting a hit every turn. If any number of boosts wins, the boosting move wins. A boost that raises nothing (its stats are all at +6), or any boost with Contrary, isn't played out.
@@ -218,7 +219,7 @@ So it picks Toxic, Thunder Wave, Swords Dance, Recover or Haze because they *win
 A few more checks cover what the 1-on-1 doesn't:
 - **Added effects:** among the moves tied for its best (several winning attacks, say), the ones whose added effect would work now win the tie, the bigger chance first: a status your Pokémon can get (not against Magic Bounce), a flinch when it moves first, or a stat drop (not through a Substitute). Blessing doubles the chance, as in battle.
 - **Last turn:** when no move wins, it moves first but can't survive your next hit (your strongest roll; no Focus Sash or Sturdy, and you have no priority move), and its best attack would take less than a third of your HP, it spends its last move on something that outlasts its Pokémon: Spikes, Stealth Rock, Toxic Spikes or Sticky Web (not up yet, and you have another Pokémon), Reflect or Light Screen (not up yet), a status move (you have no status, Substitute or Safeguard) or Leech Seed (you aren't seeded or behind a Substitute).
-- **Your likely switch-in:** when it has a winning move and you'll likely switch out (you've switched out before this battle, or you're locked into a status move or a move its Pokémon resists), it works out which of your healthy benched Pokémon its best moves hit worst (by type). Among the moves tied for its best, attacks that Pokémon resists or is immune to lose the tie, as long as another tied attack hits it at least neutrally. So with Thunderbolt and Surf both winning, it uses Surf if your Ground type is waiting.
+- **Your likely switch-in:** when it has a winning move and you'll likely switch out (you've switched out before this battle, or you're locked into a status move or a move its Pokémon resists), it works out which of your healthy benched Pokémon its best moves hit worst (by type). It only counts Pokémon you've sent out this battle: it doesn't know the rest of your team. Among the moves tied for its best, attacks that Pokémon resists or is immune to lose the tie, as long as another tied attack hits it at least neutrally. So with Thunderbolt and Surf both winning, it uses Surf if your Ground type is waiting.
 
 ## Switching
 
@@ -243,6 +244,8 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 - **Multi-hit moves:** its own 2-5 hit moves (Rock Blast, Fury Strikes) count as 2 hits, yours as 3; two-hit moves (Iron Dukes, Twineedle) as 2 for both.
 - **Trapping moves** (Wrap, Fire Spin, Whirlpool, Sand Tomb): the trapped Pokémon loses 1/8 of its max HP at the end of each turn, for 2 turns when it traps you (the shortest trap) and 5 when you trap it (the longest; Grip Claw 6). Not through a Substitute or with Magic Guard. Traps already in place count too.
 - **Substitutes** already up, on either side, take hits until those add up to their HP (at most 3; not against Infiltrator).
+- **Life Orb** costs its holder 1/10 of its max HP after each hit it deals (in this game, even with Magic Guard), which can knock it out. Its 1.3x boost is in the damage already.
+- **Toxic Orb and Flame Orb:** at the end of a turn, a holder with no status gets bad poison or a burn (not Poison or Steel types or Immunity for the Toxic Orb, not Fire types for the Flame Orb, not Serenity or Leaf Guard in the sun). The poison or burn damage follows; Poison Heal heals instead. A burn halves a physical attacker's hits (not with Resilience), and **Guts** makes them 1.5x with either Orb.
 - **Recoil moves** (Double-Edge, Flare Blitz, Wild Charge, Wood Hammer...) cost their user 1/3 of the damage they deal, which can knock it out (not with Rock Head).
 - **Aegislash** leaves Defense Mode with its first attack: its Defense and Sp. Def drop by 2, so hits on it get stronger for the rest of the fight.
 - **Sleep:** a sleeping Pokémon skips its turns until it wakes, using the real sleep counter.
@@ -291,13 +294,17 @@ Two more rules stop it being exploited:
 - A Pokémon it just switched in always stays for at least one turn, so it won't switch back and forth.
 - It stays in anyway some of the time, so it's never fully predictable: 10% for boss trainers, 50% for everyone else (see [Boss and regular trainers](#boss-and-regular-trainers)).
 
-**Switching ahead of you (bosses):** when its Pokémon beats yours but you'll likely switch out (you switch a lot, or you're stuck with a weak move) to a healthy Pokémon that resists every attack of its Pokémon and wins that 1-on-1, a boss switches at the same time to a Pokémon that beats both that switch-in and your Pokémon that's out now. It plays your switch-in out as if it had just come in (stat stages reset).
+**A free switch with U-turn or Volt Switch:** when its Pokémon is slower than yours, lives your best hit this turn and has U-turn or Volt Switch that can hit you, it plays out each other Pokémon coming in **without** your hit (it comes in after the pivot move, once you've moved). If that finds a Pokémon to switch to, it uses the pivot move to get there (always, not 90%).
+
+**Sacrificing to keep the winner fresh (bosses):** when no Pokémon would win coming in to your hit, but one would win coming in for free (as it does after a knock-out), a boss stays in and fights to the end instead of dragging that Pokémon in to take a hit. Its winner then comes in for free when the losing Pokémon goes down.
+
+**Switching ahead of you (bosses):** when its Pokémon beats yours but you'll likely switch out (you switch a lot, or you're stuck with a weak move) to a healthy Pokémon you've already sent out this battle that resists every attack of its Pokémon and wins that 1-on-1, a boss switches at the same time to a Pokémon that beats both that switch-in and your Pokémon that's out now. It plays your switch-in out as if it had just come in (stat stages reset).
 
 **Not played out:**
 - critical hits and added effects (paralysis chances, flinching, confusion), and the chance a trap lasts longer than the counted turns
 - you switching (except as described above)
 - Pursuit (only the move scoring counts it)
-- held items other than Leftovers, Berries and Focus Sash, beyond their effect on damage
+- held items other than Leftovers, Berries, Focus Sash, Life Orb, Toxic Orb and Flame Orb, beyond their effect on damage. **Focus Band** isn't counted (it's a 12% chance, like critical hits).
 
 ### Entry abilities and weather shards
 When the AI plays out bringing a Pokémon in (switching, or picking one after a knock-out), that Pokémon's entry ability happens first, then its held weather shard, so it brings in the right Pokémon for the job:
@@ -382,6 +389,7 @@ Switching is weaker for regular trainers than for bosses. Bosses are the trainer
 | Stays in anyway instead of a switch the 1-on-1 check wanted | 10% | 50% |
 | Voluntary switches per battle | no limit | 5 |
 | Switches ahead of your likely switch-in, checks your set-up when switching | yes | no |
+| Stays in to bring a winner in for free after a knock-out | yes | no |
 
 - The limit covers every switch the AI chooses (the 1-on-1 check, smart switching, and the 10% Teleport switch). After it, a regular trainer stays in and fights, and also won't use a pivot move or Teleport to leave.
 - Pivot moves (U-turn, Volt Switch) and Teleport don't count toward the limit.
@@ -428,5 +436,5 @@ This is why a Knock Off user can win a fight against a Rocky Helmet or Focus Sas
 **What it doesn't model:** other items Knock Off takes (only the ones above count), and the freed Choice hit doesn't replace its priority, Gale Wings or recharge hits.
 
 ## Thinking time
-All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans), then decides on a switch, also before your menu opens (usually about 1/4 of a second or less when its Pokémon is losing and it plays out every other Pokémon, and none at all when it already found a winning move).
+All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans), then decides on a switch, also before your menu opens (usually about 1/4 of a second or less when its Pokémon is losing and it plays out every other Pokémon, and none at all when it already found a winning move). Within one decision each Pokémon's damage is worked out once and reused, so a boss checking for a free switch-in as well (sacrificing, above) takes about 1/20 of a second more, not twice as long.
 The checks in [9. After playing out](#9-after-playing-out) add under 1/60 of a second. Checking for you setting up adds up to about 1/20 of a second to the move choice when your Pokémon has a boosting move, and a little more to bosses' switch check. A boss switching ahead of your likely switch-in takes about 1/10 of a second more, only on the turns it plays that out.
