@@ -368,3 +368,113 @@ MSim_AnswerKept:
 	ld a, [wAIPredictTypes]
 	and a
 	ret
+
+MSim_SwitchInDamages::
+; (AI_PredictSwitchIn; use with newfarcall) c = the player's likely switch-in
+; (party index), wAIPredictMoves = the enemy's tied attacks (bit = slot).
+; e = the tied attacks that do less damage to that mon (as it comes in, its
+; stat stages reset) than the best of them. Preserves hBattleTurn.
+	ld a, c
+	ld [wAIPredictTypes], a
+	call MSim_Begin
+	call MSim_SavePlayerMon
+	ld a, [wAIPredictTypes]
+	ld c, a
+	call MSim_LoadPlayerMon
+	call MSim_SaveField
+	; each tied attack's damage (lowest roll) in wMSimContact (a word a slot)
+	ld c, 0
+.damage_loop
+	ld a, [wAIPredictMoves]
+	ld b, c
+	inc b
+.bit
+	rrca
+	dec b
+	jr nz, .bit
+	sbc a
+	ld d, a ; $ff: a tied attack
+	ld hl, wMSimContact
+	ld b, 0
+	add hl, bc
+	add hl, bc
+	xor a
+	ld [hli], a
+	ld [hl], a
+	or d
+	jr z, .next_damage
+	push bc
+	ld hl, wEnemyMonMoves
+	add hl, bc
+	ld b, [hl]
+	ld a, MSIM_T1_CAPTURE
+	ld [wMSimT1Kind], a
+	xor a
+	ld [wMSimT1Dmg], a
+	ld [wMSimT1Dmg + 1], a
+	call MSim_EnemyMoveDamage
+	xor a
+	ld [wMSimT1Kind], a
+	pop bc
+	ld hl, wMSimContact
+	ld b, 0
+	add hl, bc
+	add hl, bc
+	ld a, [wMSimT1Dmg]
+	ld [hli], a
+	ld a, [wMSimT1Dmg + 1]
+	ld [hl], a
+.next_damage
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .damage_loop
+	; de = the best
+	ld hl, wMSimContact
+	ld de, 0
+	ld a, NUM_MOVES
+.best_loop
+	push af
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld c, a
+	sub e
+	ld a, b
+	sbc d
+	jr c, .best_next
+	ld d, b
+	ld e, c
+.best_next
+	pop af
+	dec a
+	jr nz, .best_loop
+	; the tied attacks below it
+	ld hl, wMSimContact
+	ld bc, $0100 ; b = the slot's bit, c = the mask
+.below_loop
+	ld a, [hli]
+	cp d
+	jr c, .is_below
+	jr nz, .not_below
+	ld a, [hl]
+	cp e
+	jr nc, .not_below
+.is_below
+	ld a, c
+	or b
+	ld c, a
+.not_below
+	inc hl
+	sla b
+	ld a, b
+	cp 1 << NUM_MOVES
+	jr nz, .below_loop
+	ld a, [wAIPredictMoves]
+	and c
+	ld [wAIPredictTypes + 1], a
+	call MSim_PutBackPlayer
+	call MSim_End
+	ld a, [wAIPredictTypes + 1]
+	ld e, a
+	ret

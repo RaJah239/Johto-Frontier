@@ -3,10 +3,10 @@ AI_PredictSwitchIn:
 ; When the player's mon is losing (the move choice found a winning move) and
 ; the player has switched out before this battle (wAIPlayerSwitchCount) or
 ; is stuck with a move that does little (AI_PlayerLockedIntoWeakMove), it
-; may switch. Among the moves tied for the best score, the attacks that
-; its likely switch-in resists (or is immune to) lose the tie, as long as one
-; tied attack hits that mon at least neutrally. The likely switch-in is the
-; healthy benched mon that the tied attacks hit worst (by type).
+; may switch. Among the moves tied for the best score, the attacks that do
+; less damage to its likely switch-in than the best one lose the tie
+; (MSim_SwitchInDamages). The likely switch-in is the healthy benched mon
+; it has seen that the tied attacks hit worst (by type).
 	ld a, [wAIPlayerSwitchCount]
 	and a
 	jr nz, .may_switch
@@ -83,16 +83,12 @@ AI_PredictSwitchIn:
 	ld a, e
 	cp $ff
 	jr z, .done
-	ld hl, wPartySpecies
+	; e = the tied attacks that hit that mon for less than the best one
+	; (played out: its stats, abilities and types)
 	ld c, a
-	ld b, 0
-	add hl, bc
-	ld a, [hl]
-	call .LoadTypes
-	call .Matchups
-	; e = the tied attacks it resists: they lose the tie, unless all do
-	ld a, [wAIPredictMoves]
-	cp e
+	newfarcall MSim_SwitchInDamages
+	ld a, e
+	and a
 	jr z, .done
 	ld c, 0
 .demote
