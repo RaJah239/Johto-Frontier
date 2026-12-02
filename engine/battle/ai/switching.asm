@@ -136,6 +136,8 @@ AI_PlanSwitch::
 	jr c, .stay
 	farcall AI_MatchupSwitch
 	jr nc, .stay
+	call AI_SwitchBackLoop
+	jr c, .stay
 .would_switch
 	call AI_PivotInsteadOfSwitch
 	jr c, .use_move ; it hits and switches with its pivot move
@@ -203,6 +205,29 @@ AI_PlanSwitch::
 	ld [wCurEnemyMoveNum], a
 	ld a, TELEPORT
 	ld [wCurEnemyMove], a
+	ret
+
+AI_SwitchBackLoop:
+; Carry if the planned switch (wEnemySwitchMonIndex) sends back the mon that
+; the one out replaced by its last switch, against the same player's mon: no
+; back-and-forth that gives the player free turns.
+	ld a, [wAISwitchedTo]
+	ld hl, wCurOTMon
+	cp [hl]
+	jr nz, .no
+	ld a, [wAISwitchedVs]
+	ld hl, wBattleMonSpecies
+	cp [hl]
+	jr nz, .no
+	ld a, [wEnemySwitchMonIndex]
+	dec a
+	ld hl, wAISwitchedFrom
+	cp [hl]
+	jr nz, .no
+	scf
+	ret
+.no
+	and a
 	ret
 
 AI_FindTeleportSlot:
@@ -512,6 +537,8 @@ AI_Switch:
 	ld hl, wEnemyMonStatus
 	ld bc, MON_MAXHP - MON_STATUS
 	call CopyBytes
+	ld a, [wCurOTMon]
+	ld [wAISwitchedFrom], a
 	pop af
 
 	jr c, .skiptext
@@ -527,6 +554,10 @@ AI_Switch:
 	ld hl, wPlayerSubStatus1
 	res SUBSTATUS_IN_LOVE, [hl]
 	farcall EnemySwitch
+	ld a, [wCurOTMon]
+	ld [wAISwitchedTo], a
+	ld a, [wBattleMonSpecies]
+	ld [wAISwitchedVs], a
 	farcall ResetBattleParticipants
 	xor a
 	ld [wBattleHasJustStarted], a

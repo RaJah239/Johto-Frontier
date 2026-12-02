@@ -15,7 +15,9 @@ DoBattle:
 	ld [wAIBadStayed], a
 	ld [wMSimActiveCached], a
 	ld [wAIBatonPass], a
-	inc a
+	dec a
+	ld [wAISwitchedFrom], a
+	ld a, 1
 	ld [wBattleHasJustStarted], a
 	ld hl, wOTPartyMon1HP
 	ld bc, PARTYMON_STRUCT_LENGTH - 1

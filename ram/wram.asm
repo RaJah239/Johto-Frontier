@@ -3531,6 +3531,13 @@ SECTION "AI Switch Count", WRAM0
 
 wAISwitchCount:: db ; voluntary switches the enemy made this battle (AI_Switch)
 
+SECTION "AI Switch Loop", WRAM0
+
+; the enemy's last voluntary switch (AI_Switch): no switching straight back
+wAISwitchedFrom:: db ; party index of the mon it switched out ($ff: none)
+wAISwitchedTo:: db ; party index of the mon it sent in
+wAISwitchedVs:: db ; the player's mon (species) it switched against
+
 SECTION "AI Player Switches", WRAM0
 
 wAIPlayerSwitchCount:: db ; voluntary switches the player made this battle (from the battle menu), at most 255
