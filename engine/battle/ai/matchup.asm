@@ -289,12 +289,15 @@ AI_MatchupSwitch:
 .got_mode
 	ld [wMSimMode], a
 	call MSim_FindBest
+	call MSim_SacrificeForWinner
 	xor a
 	ld [wMSimMode], a
 	call MSim_End
 
 	; a comfortable winner, and the current mon loses badly?
 	ld a, [wMSimBestIndex]
+	cp MSIM_BEST_SACRIFICE
+	jr z, .stay
 	cp $ff
 	jr z, .by_damage
 	; (or any winner, when staying in to lose costs extra: MSim_EagerSwitch)
@@ -360,6 +363,43 @@ AI_MatchupSwitch:
 .stay
 	xor a ; (no carry)
 	ld [wAISlowPivot], a
+	ret
+
+DEF MSIM_BEST_SACRIFICE EQU $fe ; (wMSimBestIndex) MSim_SacrificeForWinner: stay in
+
+MSim_SacrificeForWinner:
+; (AI_MatchupSwitch, after MSim_FindBest with the player's hit on the way in)
+; Bosses: no mon wins coming in to the player's hit, but one wins coming in
+; for free, as it does after the mon that's out goes down: then the mon
+; that's out stays in and fights to the end, and the winner isn't worn down
+; coming in. wMSimBestIndex = MSIM_BEST_SACRIFICE for that; otherwise the
+; first search's results stay as they were.
+	ld a, [wMSimMode]
+	and a
+	ret z ; (it already came in for free: MSim_SlowPivot)
+	ld a, [wMSimBestIndex]
+	cp $ff
+	ret nz
+	newfarcall AI_IsBossTrainer
+	ret nc
+	ld a, [wMSimDealtIndex]
+	ld b, a
+	ld a, [wMSimBestDealt]
+	ld c, a
+	push bc
+	xor a
+	ld [wMSimMode], a
+	call MSim_FindBest
+	pop bc
+	ld a, b
+	ld [wMSimDealtIndex], a
+	ld a, c
+	ld [wMSimBestDealt], a
+	ld a, [wMSimBestIndex]
+	cp $ff
+	ret z
+	ld a, MSIM_BEST_SACRIFICE
+	ld [wMSimBestIndex], a
 	ret
 
 MSim_SlowPivot:
