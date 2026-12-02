@@ -524,6 +524,31 @@ LoadMiniPalette::
 .White: dw PALRGB_WHITE
 .Black: dw 0
 
+SetMiniMaskPalette::
+; e = OBJ palette. All white, for the masks behind the minis.
+	ld a, e
+	add a
+	add a
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, wOBPals1
+	add hl, de
+	ld e, l
+	ld d, h
+	ld hl, .White
+	ld bc, 1 palettes
+	ld a, BANK(wOBPals1)
+	call FarCopyWRAM
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	jmp ApplyPals
+
+.White:
+rept NUM_PAL_COLORS
+	dw PALRGB_WHITE
+endr
+
 SetFirstOBJPalette::
 ; input: e must contain the offset of the selected palette from PartyMenuOBPals
 	ld hl, PartyMenuOBPals

@@ -157,11 +157,16 @@ SpriteAnimOAMData:
 	dbsprite  0,  0,  0,  0, $03, PAL_OW_RED
 
 .OAMData_TradeMonIcon:
-	db 4
+	db 8
 	dsprite -1,  0, -1,  0, $00, $1
 	dsprite -1,  0,  0,  0, $01, $1
 	dsprite  0,  0, -1,  0, $02, $1
 	dsprite  0,  0,  0,  0, $03, $1
+	; the mask behind the mini ($16 from the mini's tiles = tile $78)
+	dsprite -1,  0, -1,  0, $16, $6
+	dsprite -1,  0,  0,  0, $17, $6
+	dsprite  0,  0, -1,  0, $18, $6
+	dsprite  0,  0,  0,  0, $19, $6
 
 .OAMData_MagnetTrain:
 	db 4

@@ -368,23 +368,21 @@ Pokedex_InitAnimatedMonIcon:
  	ret
 
 Trade_LoadMonIconGFX:
-	; hl = wPlayerTrademonDVs or wOTTrademonDVs
-	ld h, b
-	ld l, c
+	; bc = wPlayerTrademonDVs or wOTTrademonDVs
 	ld a, [wTempIconSpecies]
 	ld [wCurPartySpecies], a
 	ld [wCurIcon], a
-	push hl
-	call GetMenuMonIconPalette
-	add a
-	add a
-	add a
-	ld e, a
-	farcall SetSecondOBJPalette
+	push bc
+	ld e, 1 ; OBJ palette 1
+	farcall SetMiniPalette
+	ld e, 6 ; the mask's palette: all white
+	farcall SetMiniMaskPalette
 	pop hl
 	ld a, $62
 	ld [wCurIconTile], a
-	jr GetIconGFXWithDVs
+	call GetMiniGFXWithDVs
+	ld a, $78 ; the mask: 8 tiles after the mini and its item tiles
+	jmp GetMiniMask_a
 
 GetSpeciesIcon:
 ; Load species icon into VRAM at tile a
