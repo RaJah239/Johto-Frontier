@@ -540,6 +540,11 @@ AI_LastingValue::
 ;   mon of its own left to fight the player's (at most 2); Will-O-Wisp the
 ;   same against a physical attacker (half against a special one), Poison
 ;   half; times its hit chance
+; - Trick Room (not up): 1/8 per other mon of its own left that is slower
+;   than the player's mon (at most 2)
+; - Icy Wind and other Speed-lowering attacks (the player's mon isn't at -6
+;   and isn't likely to switch out; no Trick Room): 1/8 per other mon of its
+;   own left that the drop lets outspeed it (at most 2), plus its damage
 ; The move worth the most, if that's more, gets AI_SACK_BONUS off its score.
 	ld a, [wMSimMoveWinsVs]
 	and a
@@ -725,10 +730,76 @@ AI_LastingValue::
 	and a
 	ret
 
+.trick_room
+	ld a, [wTrickRoomCount]
+	and a
+	jr nz, .none
+	push bc
+	ld hl, wBattleMonSpeed
+	ld a, [hli]
+	ld d, a
+	ld e, [hl]
+	ld bc, 0
+	call .Mates
+	pop bc
+	jr .got_mons
+
+.speed_down
+	ld a, [wTrickRoomCount]
+	and a
+	jr nz, .none
+	ld a, [wPlayerSpdLevel]
+	cp 2
+	jr c, .none
+	farcall AI_PlayerLikelySwitches
+	jr c, .none
+	push bc
+	; mons faster than 2/3 of its Speed (-1), not faster than it now
+	ld hl, wBattleMonSpeed
+	ld a, [hli]
+	ld d, a
+	ld e, [hl]
+	push de
+	sla e
+	rl d
+	ld a, d
+	ldh [hDividend + 0], a
+	ld a, e
+	ldh [hDividend + 1], a
+	ld a, 3
+	ldh [hDivisor], a
+	ld b, 2
+	call Divide
+	pop de
+	inc de
+	ldh a, [hQuotient + 2]
+	ld b, a
+	ldh a, [hQuotient + 3]
+	ld c, a
+	call .Mates
+	pop bc
+	ld d, AI_LASTING_PER_MON
+	call .times
+	ret nc
+	push af
+	call .Dealt
+	ld e, a
+	pop af
+	add e
+	jr nc, .speed_worth
+	ld a, 254
+.speed_worth
+	scf
+	ret
+
 .Status:
-; b = effect, c = slot: carry and a = a status move's worth (above). Preserves
-; bc.
+; b = effect, c = slot: carry and a = a status move's worth (above), or Trick
+; Room's or a Speed-lowering attack's. Preserves bc.
 	ld a, b
+	cp EFFECT_TRICK_ROOM
+	jr z, .trick_room
+	cp EFFECT_SPEED_DOWN_HIT
+	jr z, .speed_down
 	cp EFFECT_TOXIC
 	jr z, .status
 	cp EFFECT_BURN
@@ -813,6 +884,103 @@ AI_LastingValue::
 	ret
 .status_none
 	and a
+	ret
+
+.Mates:
+; bc = above, de = below: a = how many of the enemy's other mons with HP left
+; have a Speed stat above bc and below de (at most 2). Preserves bc, de.
+	xor a
+	ldh [hMathBuffer], a
+	ld a, [wOTPartyCount]
+.mates_loop
+	and a
+	jr z, .mates_done
+	dec a
+	ldh [hMathBuffer + 1], a
+	ld hl, wCurOTMon
+	cp [hl]
+	jr z, .mates_next
+	ld hl, wOTPartyMon1HP
+	push bc
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	ld a, [hli]
+	or [hl]
+	ld bc, MON_SPD - MON_HP - 1
+	add hl, bc
+	pop bc
+	jr z, .mates_next
+	inc hl
+	ld a, c
+	sub [hl]
+	dec hl
+	ld a, b
+	sbc [hl]
+	jr nc, .mates_next
+	inc hl
+	ld a, [hld]
+	sub e
+	ld a, [hl]
+	sbc d
+	jr nc, .mates_next
+	ld hl, hMathBuffer
+	inc [hl]
+.mates_next
+	ldh a, [hMathBuffer + 1]
+	jr .mates_loop
+.mates_done
+	ldh a, [hMathBuffer]
+	cp 3
+	ret c
+	ld a, 2
+	ret
+
+.Dealt:
+; c = slot (a damaging move): a = its damage (lowest roll) as a share of the
+; player's max HP. Preserves c.
+	push bc
+	ld hl, wEnemyMonMoves
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	ld de, wEnemyMoveStruct
+	newfarcall MSim_LoadMove
+	farcall AIDamageCalc
+	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+	and TYPE_MASK
+	ld b, a
+	farcall AI_IsPlayerImmuneByAbility
+	jr c, .dealt_none
+	ld a, [wEnemyMonSpecies]
+	ld d, a
+	ld a, [wBattleMonSpecies]
+	ld e, a
+	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+	newfarcall MSim_DefensiveAbilities
+	newfarcall MSim_LowestRoll
+	ld a, [wCurDamage]
+	ld b, a
+	ld a, [wCurDamage + 1]
+	ld c, a
+	ld hl, wBattleMonMaxHP
+	ld a, [hli]
+	ld d, a
+	ld e, [hl]
+	ld a, c
+	sub e
+	ld a, b
+	sbc d
+	jr c, .dealt_share
+	ld a, 255
+	pop bc
+	ret
+.dealt_share
+	newfarcall MSim_ShareOf
+	pop bc
+	ret
+.dealt_none
+	xor a
+	pop bc
 	ret
 
 .Helped:
