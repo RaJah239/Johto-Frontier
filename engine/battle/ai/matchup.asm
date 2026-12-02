@@ -3114,7 +3114,7 @@ MSim_\1Acts:
 	ld b, a
 	ld c, [hl]
 	call MSim_Heal\1
-	jr .residual
+	jp .residual ; has to be `jp`
 
 .attack
 	IF !STRCMP("\1", "Player")
@@ -3135,6 +3135,7 @@ MSim_\1Acts:
 	ld b, a
 	ld a, [wMSim\1Hit + 1]
 	ld c, a
+	call MSim_\1OrbHit
 	call MSim_\2Endures
 	push bc
 	call MSim_Subtract\2HP
@@ -3342,10 +3343,13 @@ MSim_\1Residual:
 	jr nz, .seed
 	ld a, [\4Status]
 	and 1 << PSN | 1 << BRN | 1 << FRZ
-	IF !STRCMP("\1", "Player")
 	jr nz, .has_status
+	IF !STRCMP("\1", "Player")
 	ld a, [wMSimInflict]
 	and 1 << MSIM_INF_PSN_F | 1 << MSIM_INF_TOX_F | 1 << MSIM_INF_BRN_F
+	ELSE
+	ld a, [wMSimFlags7] ; (its Orb's status)
+	and 1 << MSIM_E_ORB_ON_F
 	ENDC
 	jr z, .seed
 .has_status
@@ -3354,10 +3358,12 @@ MSim_\1Residual:
 	call MSim_\1MaxShare
 	ld a, [\55]
 	bit SUBSTATUS_TOXIC, a
-	IF !STRCMP("\1", "Player")
 	jr nz, .toxic
+	IF !STRCMP("\1", "Player")
 	ld a, [wMSimInflict]
 	bit MSIM_INF_TOX_F, a
+	ELSE
+	call MSim_EnemyOrbToxic
 	ENDC
 	jr z, .status_damage
 .toxic
@@ -3424,6 +3430,8 @@ MSim_EnemyPoisonHeals:
 	ld a, [wEnemyMonStatus]
 	and 1 << PSN
 	ret nz
+	call MSim_EnemyOrbToxic
+	ret nz
 	ld hl, wMSimFlags5
 	res MSIM_E_POISON_HEAL_F, [hl]
 	ret
@@ -3474,6 +3482,7 @@ MSim_EndOfTurn:
 	ret nz
 	call MSim_SpeedBoostTurn
 	call MSim_TurnEndItems
+	call MSim_TurnEndOrbs
 	ld a, [wMSimFlags2]
 	bit MSIM_E_LEFTOVERS_F, a
 	jr z, .player_leftovers
@@ -3858,6 +3867,188 @@ MSim_IsBerryEffect:
 	ret
 .yes
 	scf
+	ret
+
+MSim_EnemyOrbToxic:
+; nz if the enemy's mon is badly poisoned by its Toxic Orb (this run).
+	ld a, [wMSimFlags7]
+	and 1 << MSIM_E_ORB_ON_F | 1 << MSIM_E_TOXIC_ORB_F
+	cp 1 << MSIM_E_ORB_ON_F | 1 << MSIM_E_TOXIC_ORB_F
+	jr nz, .no
+	and a
+	ret
+.no
+	xor a
+	ret
+
+MSim_EnemyOrbHit:
+; bc = the enemy's hit, changed by the status its Orb gave it this run (a
+; burn halves a physical hit; Guts: 1.5x). Preserves de.
+	ld a, [wMSimFlags8]
+	and 1 << MSIM_E_ORB_HALF_F | 1 << MSIM_E_ORB_BOOST_F
+	ret z
+	jr MSim_OrbHit
+
+MSim_PlayerOrbHit:
+	ld a, [wMSimFlags8]
+	and 1 << MSIM_P_ORB_HALF_F | 1 << MSIM_P_ORB_BOOST_F
+	ret z
+	rrca ; (the enemy's positions)
+	; fallthrough
+
+MSim_OrbHit:
+; a = MSIM_E_ORB_HALF_F / MSIM_E_ORB_BOOST_F bits, bc = the hit.
+	ld h, b
+	ld l, c
+	srl h
+	rr l
+	bit MSIM_E_ORB_HALF_F, a
+	jr nz, .got
+	add hl, bc
+.got
+	ld b, h
+	ld c, l
+	ret
+
+MSim_TurnEndOrbs:
+; End of turn: a Toxic / Flame Orb gives its holder bad poison / a burn if it
+; has no status (not Poison / Steel types / Immunity for Toxic, Fire types
+; for Flame; not Serenity or Leaf Guard in the sun). Its physical hits then
+; drop to half from the burn, or get 1.5x with Guts.
+	ld c, 0
+	call .side
+	ld c, 1
+.side
+; c = side (0: enemy, 1: player)
+	ld a, [wMSimFlags7]
+	dec c
+	inc c
+	jr z, .got_bits
+	rrca ; (the enemy's positions)
+.got_bits
+	bit MSIM_E_ORB_ON_F, a
+	ret nz
+	and 1 << MSIM_E_TOXIC_ORB_F | 1 << MSIM_E_FLAME_ORB_F
+	ret z
+	ld b, a ; the Orb
+	; no status now (asleep counts)
+	dec c
+	inc c
+	jr nz, .player_status
+	ld a, [wMSimEnemySleep]
+	and a
+	ret nz
+	ld a, [wEnemyMonStatus]
+	and a
+	ret nz
+	ld hl, wEnemyMonType1
+	ld a, 1 ; hBattleTurn: the enemy
+	jr .got_status
+.player_status
+	ld a, [wMSimPlayerSleep]
+	and a
+	ret nz
+	ld a, [wBattleMonStatus]
+	and a
+	ret nz
+	ld a, [wMSimInflict]
+	and 1 << MSIM_INF_PSN_F | 1 << MSIM_INF_TOX_F | 1 << MSIM_INF_BRN_F | 1 << MSIM_INF_SLP_F | 1 << MSIM_INF_PAR_F
+	ret nz
+	ld hl, wBattleMonType1
+	xor a
+.got_status
+	ldh [hBattleTurn], a
+	; immune types
+	ld d, [hl]
+	inc hl
+	ld e, [hl]
+	ld a, FIRE
+	bit MSIM_E_FLAME_ORB_F, b
+	jr nz, .check_type
+	ld a, POISON
+	cp d
+	ret z
+	cp e
+	ret z
+	ld a, STEEL
+.check_type
+	cp d
+	ret z
+	cp e
+	ret z
+	newfarcall UserHasSerenity
+	ret c
+	newfarcall UserHasLeafGuardInSun
+	ret c
+	bit MSIM_E_FLAME_ORB_F, b
+	jr nz, .status
+	newfarcall UserHasImmunity
+	ret c
+.status
+	; it has the Orb's status from now on
+	ld a, 1 << MSIM_E_ORB_ON_F
+	call MSim_SetupItems.shift
+	ld hl, wMSimFlags7
+	or [hl]
+	ld [hl], a
+	bit MSIM_E_FLAME_ORB_F, b
+	jr nz, .burn
+	; bad poison, counted from 0
+	xor a
+	dec c
+	inc c
+	jr nz, .player_toxic
+	ld [wMSimEnemyToxic], a
+	jr .hits
+.player_toxic
+	ld [wMSimPlayerToxic], a
+	ld hl, wMSimInflict
+	set MSIM_INF_TOX_F, [hl]
+	jr .hits
+.burn
+	dec c
+	inc c
+	jr z, .hits
+	ld hl, wMSimInflict
+	set MSIM_INF_BRN_F, [hl]
+.hits
+	; physical hits only (by its higher attacking stat)
+	ld a, c
+	and a
+	jr nz, .player_special
+	call MSim_EnemyHitsSpecial
+	jr .got_special
+.player_special
+	call MSim_PlayerHitsSpecial
+.got_special
+	and a
+	ret nz
+	ld a, c
+	call MSim_SideSpecies
+	push bc
+	ld hl, GutsPokemon
+	ld d, BANK(GutsPokemon)
+	call MSim_IsInFarAbilityList
+	pop bc
+	ld e, 1 << MSIM_E_ORB_BOOST_F
+	jr c, .got_change
+	bit MSIM_E_FLAME_ORB_F, b
+	ret z ; (poison doesn't change hits)
+	ld a, c
+	call MSim_SideSpecies
+	push bc
+	ld hl, ResiliencePokemon_AI
+	ld d, BANK(ResiliencePokemon_AI)
+	call MSim_IsInFarAbilityList
+	pop bc
+	ret c
+	ld e, 1 << MSIM_E_ORB_HALF_F
+.got_change
+	ld a, e
+	call MSim_SetupItems.shift
+	ld hl, wMSimFlags8
+	or [hl]
+	ld [hl], a
 	ret
 
 MSim_TurnEndItems:
