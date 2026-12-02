@@ -6294,6 +6294,13 @@ MSim_EvalSlotFree:
 	jmp z, .counter
 	cp EFFECT_MIRROR_COAT
 	jmp z, .mirror_coat
+	; Explosion: a trade (engine/battle/ai/sim_moves.asm)
+	cp EFFECT_EXPLOSION
+	jr nz, .not_explosion
+	newfarcall MSim_ExplosionShare
+	ld b, a
+	jmp .lost
+.not_explosion
 
 	; damaging: its own damage and priority on the first turn
 	ld a, MSIM_T1_CAPTURE
