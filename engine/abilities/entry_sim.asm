@@ -519,6 +519,266 @@ MSim_RaiseLevel:
 	ld [hl], a
 	ret
 
+MSim_PlayerEntryAbilities::
+; (MSim_LoadPlayerMon: one of the player's mons played out as coming in) What
+; its entry ability does that changes a 1-on-1, as MSim_EntryAbilities does
+; for the enemy's candidates, with the sides swapped: weather, Natural Cure,
+; Seedfall, its own stat boosts (Defense Mode, Fortify, Battle Stance, Battle
+; Drive, Fade In, Download), Intimidate / Stifling Aura / Infernal Howl and
+; Fog of War on the enemy's mon that's out, Clean Sweep, Light / Reflect
+; Barrier, Sanctuary, Siegebreaker, Chrono Shift, Provocateur.
+; wMSimEntryPlayerStats: bit 0 = the player's stages changed, bit 1 = the
+; enemy's (the caller works the stats out again).
+	xor a
+	ld [wMSimEntryPlayerStats], a
+	ld a, [wNeutralizingGas]
+	and %01
+	ret nz ; (the enemy's Neutralizing Gas)
+
+	ld hl, DrizzlePokemon
+	ld b, WEATHER_RAIN
+	call .weather
+	ld hl, DroughtPokemon
+	ld b, WEATHER_SUN
+	call .weather
+	ld hl, SandStreamPokemon
+	ld b, WEATHER_SANDSTORM
+	call .weather
+	ld hl, SnowWarningPokemon
+	ld b, WEATHER_HAIL
+	call .weather
+
+	ld hl, NaturalCurePokemon
+	call .has
+	jr nc, .no_cure
+	xor a
+	ld [wBattleMonStatus], a
+.no_cure
+	ld hl, SeedfallPokemon
+	call .has
+	jr nc, .no_seed
+	ld a, [wEnemyMonType1]
+	cp GRASS
+	jr z, .no_seed
+	ld a, [wEnemyMonType2]
+	cp GRASS
+	jr z, .no_seed
+	ld hl, wEnemySubStatus4
+	set SUBSTATUS_LEECH_SEED, [hl]
+.no_seed
+
+	; its own stats
+	ld hl, DefenseModePokemon
+	call .has
+	jr nc, .no_defense_mode
+	lb bc, MSIM_DEF, 2
+	call .raise_own
+	lb bc, MSIM_SDF, 2
+	call .raise_own
+.no_defense_mode
+	ld hl, FortifyPokemon
+	call .has
+	jr nc, .no_fortify
+	lb bc, MSIM_DEF, 1
+	call .raise_own
+	lb bc, MSIM_SDF, 1
+	call .raise_own
+.no_fortify
+	ld hl, BattleStancePokemon
+	call .has
+	lb bc, MSIM_DEF, 1
+	call c, .raise_own
+	ld hl, BattleDrivePokemon
+	call .has
+	lb bc, MSIM_ATK, 1
+	call c, .raise_own
+	ld hl, FadeInPokemon
+	call .has
+	lb bc, MSIM_EVA, 1
+	call c, .raise_own
+	ld hl, DownloadPokemon
+	call .has
+	jr nc, .no_download
+	ld hl, wEnemyMonDefense + 1
+	ld a, [wEnemyMonSpclDef + 1]
+	ld c, a
+	ld a, [hld]
+	sub c
+	ld a, [wEnemyMonSpclDef]
+	ld c, a
+	ld a, [hl]
+	sbc c
+	lb bc, MSIM_ATK, 1
+	jr c, .download
+	ld b, MSIM_SAT
+.download
+	call .raise_own
+.no_download
+
+	; the enemy's stats
+	ld hl, IntimidatePokemon
+	call .has
+	jr nc, .no_intimidate
+	ld a, [wEnemyMonSpecies]
+	push af
+	call IsSpeciesSuppressed
+	jr c, .intimidate_works
+	newfarcall IsScrappySpecies
+	jr c, .intimidate_blocked
+.intimidate_works
+	pop af
+	newfarcall IsObliviousSpecies
+	lb bc, MSIM_ATK, 1
+	call nc, .lower_enemy
+	jr .no_intimidate
+.intimidate_blocked
+	pop af
+.no_intimidate
+	ld hl, StiflingAuraPokemon
+	call .has
+	lb bc, MSIM_SPD, 1
+	call c, .lower_enemy
+	ld hl, InfernalHowlPokemon
+	call .has
+	lb bc, MSIM_SAT, 1
+	call c, .lower_enemy
+	ld hl, FogOfWarPokemon
+	call .has
+	jr nc, .no_fog
+	ld hl, wEnemyStatLevels
+	ld c, wEnemyEvaLevel - wEnemyAtkLevel + 1
+.fog
+	ld a, [hl]
+	cp BASE_STAT_LEVEL + 1
+	jr c, .fog_next
+	ld [hl], BASE_STAT_LEVEL
+	ld a, [wMSimEntryPlayerStats]
+	or %10
+	ld [wMSimEntryPlayerStats], a
+.fog_next
+	inc hl
+	dec c
+	jr nz, .fog
+.no_fog
+
+	; the field
+	ld hl, CleanSweepPokemon
+	call .has
+	jr nc, .no_clean_sweep
+	xor a ; WEATHER_NONE
+	ld [wBattleWeather], a
+	ld [wWeatherCount], a
+	ld hl, wPlayerScreens
+	res SCREENS_REFLECT, [hl]
+	res SCREENS_LIGHT_SCREEN, [hl]
+	ld hl, wEnemyScreens
+	res SCREENS_REFLECT, [hl]
+	res SCREENS_LIGHT_SCREEN, [hl]
+.no_clean_sweep
+	ld hl, LightBarrierPokemon
+	call .has
+	jr nc, .no_light_barrier
+	ld hl, wPlayerScreens
+	bit SCREENS_LIGHT_SCREEN, [hl]
+	jr nz, .no_light_barrier
+	set SCREENS_LIGHT_SCREEN, [hl]
+	ld a, 5
+	ld [wPlayerLightScreenCount], a
+.no_light_barrier
+	ld hl, ReflectBarrierPokemon
+	call .has
+	jr nc, .no_reflect_barrier
+	ld hl, wPlayerScreens
+	bit SCREENS_REFLECT, [hl]
+	jr nz, .no_reflect_barrier
+	set SCREENS_REFLECT, [hl]
+	ld a, 5
+	ld [wPlayerReflectCount], a
+.no_reflect_barrier
+	ld hl, SanctuaryPokemon
+	call .has
+	jr nc, .no_sanctuary
+	ld hl, wPlayerScreens
+	bit SCREENS_SAFEGUARD, [hl]
+	jr nz, .no_sanctuary
+	set SCREENS_SAFEGUARD, [hl]
+	ld a, 5
+	ld [wPlayerSafeguardCount], a
+.no_sanctuary
+	ld hl, SiegebreakerPokemon
+	call .has
+	jr nc, .no_siegebreaker
+	ld hl, wEnemyScreens
+	res SCREENS_REFLECT, [hl]
+	res SCREENS_LIGHT_SCREEN, [hl]
+.no_siegebreaker
+	ld hl, ChronoShiftPokemon
+	call .has
+	jr nc, .no_chrono_shift
+	ld a, [wTrickRoomCount]
+	and a
+	jr nz, .no_chrono_shift
+	ld a, 5
+	ld [wTrickRoomCount], a
+.no_chrono_shift
+	ld hl, ProvocateurPokemon
+	call .has
+	ret nc
+	ld a, [wEnemyTauntCount]
+	and a
+	ret nz
+	ld a, 3
+	ld [wEnemyTauntCount], a
+	ret
+
+.has
+; Carry if the player's mon is in ability list hl.
+	ld a, [wBattleMonSpecies]
+	jmp IsInAbilityList
+
+.weather
+	push bc
+	call .has
+	pop bc
+	ret nc
+	ld a, b
+	ld [wBattleWeather], a
+	ld a, 255
+	ld [wWeatherCount], a
+	ret
+
+.raise_own
+	ld a, [wMSimEntryPlayerStats]
+	or %01
+	ld [wMSimEntryPlayerStats], a
+	ld a, [wBattleMonSpecies]
+	newfarcall IsContrarySpecies
+	ld hl, wPlayerStatLevels
+	jmp nc, MSim_RaiseLevel
+	jmp MSim_LowerLevel
+
+.lower_enemy
+; Lower the enemy's stat b by c stages (raised with Contrary), unless it's
+; behind a Substitute or has Resilience.
+	ld a, [wEnemySubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
+	ret nz
+	ld a, [wEnemyMonSpecies]
+	push bc
+	ld hl, ResiliencePokemon
+	ld d, BANK(ResiliencePokemon)
+	call MSim_FarAbilityList
+	pop bc
+	ret c
+	ld a, [wMSimEntryPlayerStats]
+	or %10
+	ld [wMSimEntryPlayerStats], a
+	ld a, [wEnemyMonSpecies]
+	newfarcall IsContrarySpecies
+	ld hl, wEnemyStatLevels
+	jmp c, MSim_RaiseLevel
+	jmp MSim_LowerLevel
+
 MSim_FarAbilityList:
 ; Carry if species a is in the $ff-terminated ability list d:hl (and its
 ; ability isn't suppressed by Neutralizing Gas). Preserves d.

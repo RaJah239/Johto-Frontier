@@ -169,8 +169,238 @@ MSim_LoadPlayerMon:
 	ld [wPlayerEncoreCount], a
 	ld [wPlayerToxicCount], a
 	ld [wPlayerTauntCount], a
+	; as it comes in: its entry ability, the hazards on its side, its weather
+	; shard
+	newfarcall MSim_PlayerEntryAbilities ; engine/abilities/entry_sim.asm
+	call MSim_PlayerHazards
+	call MSim_PlayerShard
+	ld a, [wMSimEntryPlayerStats]
+	bit 1, a
+	jr z, .player_stats
+	ld a, 1
+	ldh [hBattleTurn], a
+	callfar CalcEnemyStats
+	callfar ApplyStatusEffectOnEnemyStats
+.player_stats
+	ld a, [wMSimEntryPlayerStats]
+	bit 0, a
+	jr z, .status
+	xor a
+	ldh [hBattleTurn], a
+	callfar CalcPlayerStats
+.status
 	; paralysis and burn change its stats, as in battle
 	farjp ApplyStatusEffectOnPlayerStats
+
+MSim_PlayerHazards:
+; (MSim_LoadPlayerMon) The hazards on the player's side hit its mon as it comes
+; in, as SpikesDamage does: Spikes 1/8 (not Flying or SpikesImmunePokemon),
+; Stealth Rock by type (not Magic Guard), Toxic Spikes poison (grounded; a
+; Poison type absorbs them; not Steel, a status, Safeguard, Leaf Guard in the
+; sun, Serenity, Immunity), Sticky Web -1 Speed (grounded). Spin Guard clears
+; them first; Hazard Guard and Heavy Boots ignore them. Its HP stay at 1 or
+; more.
+	ld a, [wPlayerScreens]
+	and MSIM_HAZARDS
+	ret z
+	ld a, [wBattleMonSpecies]
+	ld hl, SpinGuardPokemon
+	ld d, BANK(SpinGuardPokemon)
+	call MSim_IsInFarAbilityList
+	jr nc, .no_spin_guard
+	ld hl, wPlayerScreens
+	ld a, [hl]
+	and ~MSIM_HAZARDS
+	ld [hl], a
+	ret
+.no_spin_guard
+	ld a, [wBattleMonSpecies]
+	ld hl, HazardGuardMons
+	ld d, BANK(HazardGuardMons)
+	call MSim_IsInFarAbilityList
+	ret c
+	ld a, [wBattleMonItem]
+	ld b, a
+	callfar GetItemHeldEffect
+	ld a, b
+	cp HELD_HEAVY_BOOTS
+	ret z
+	xor a
+	ldh [hBattleTurn], a
+
+	; Spikes
+	ld a, [wPlayerScreens]
+	bit SCREENS_SPIKES, a
+	jr z, .stealth_rock
+	call .Flying
+	jr z, .stealth_rock
+	ld a, [wBattleMonSpecies]
+	ld hl, SpikesImmunePokemon
+	ld d, BANK(SpikesImmunePokemon)
+	call MSim_IsInFarAbilityList
+	jr c, .stealth_rock
+	ld a, 3
+	call MSim_PlayerMaxShare
+	call .Hurt
+.stealth_rock
+	ld a, [wPlayerScreens]
+	bit SCREENS_STEALTH_ROCK, a
+	jr z, .toxic_spikes
+	ld a, [wBattleMonSpecies]
+	ld hl, MagicGuardPokemon
+	call IsInAbilityList
+	jr c, .toxic_spikes
+	xor a
+	ldh [hBattleTurn], a
+	callfar CheckStealthRockTypeMatchup ; (the player's types)
+	ld a, [wTypeMatchup]
+	cp EFFECTIVE + 1
+	ld a, 2 ; super effective: 1/4
+	jr nc, .rock_share
+	ld a, [wTypeMatchup]
+	cp EFFECTIVE - 1
+	ld a, 3 ; neutral: 1/8
+	jr nc, .rock_share
+	ld a, 4 ; resisted: 1/16
+.rock_share
+	call MSim_PlayerMaxShare
+	call .Hurt
+.toxic_spikes
+	ld a, [wPlayerScreens]
+	bit SCREENS_TOXIC_SPIKES, a
+	jr z, .sticky_web
+	call .Grounded
+	jr nc, .sticky_web
+	ld a, [wBattleMonType1]
+	cp POISON
+	jr z, .absorb
+	ld b, a
+	ld a, [wBattleMonType2]
+	cp POISON
+	jr z, .absorb
+	cp STEEL
+	jr z, .sticky_web
+	ld a, b
+	cp STEEL
+	jr z, .sticky_web
+	ld a, [wBattleMonStatus]
+	and a
+	jr nz, .sticky_web
+	ld a, [wPlayerScreens]
+	bit SCREENS_SAFEGUARD, a
+	jr nz, .sticky_web
+	xor a
+	ldh [hBattleTurn], a
+	newfarcall UserHasLeafGuardInSun
+	jr c, .sticky_web
+	newfarcall UserHasSerenity
+	jr c, .sticky_web
+	newfarcall UserHasImmunity
+	jr c, .sticky_web
+	ld hl, wBattleMonStatus
+	set PSN, [hl]
+	jr .sticky_web
+.absorb
+	ld hl, wPlayerScreens
+	res SCREENS_TOXIC_SPIKES, [hl]
+.sticky_web
+	ld a, [wPlayerScreens]
+	bit SCREENS_STICKY_WEB, a
+	ret z
+	call .Grounded
+	ret nc
+	ld hl, wPlayerSpdLevel
+	dec [hl]
+	ld a, [wMSimEntryPlayerStats]
+	or %01
+	ld [wMSimEntryPlayerStats], a
+	ret
+
+.Flying:
+; z if the player's mon is a Flying type
+	ld a, [wBattleMonType1]
+	cp FLYING
+	ret z
+	ld a, [wBattleMonType2]
+	cp FLYING
+	ret
+
+.Grounded:
+; Carry if it touches the ground: not Flying-type, no Levitate.
+	call .Flying
+	jr z, .air
+	ld a, [wBattleMonSpecies]
+	ld hl, LevitatePokemon
+	call IsInAbilityList
+	ccf
+	ret
+.air
+	and a
+	ret
+
+.Hurt:
+; bc = damage: off its HP, leaving at least 1.
+	ld hl, wBattleMonHP + 1
+	ld a, [hl]
+	sub c
+	ld [hld], a
+	ld a, [hl]
+	sbc b
+	ld [hli], a
+	jr c, .one
+	or [hl]
+	ret nz
+.one
+	ld a, 1
+	ld [hld], a
+	xor a
+	ld [hl], a
+	ret
+
+MSim_PlayerShard:
+; (MSim_LoadPlayerMon) A weather shard the player's mon holds sets its weather
+; for 4 turns unless it's already up, and is used up (an Unburden mon gets +1
+; Speed), as MSim_EntryShard does for the enemy's candidates.
+	ld a, [wBattleMonItem]
+	and a
+	ret z
+	ld b, a
+	callfar GetItemHeldEffect
+	ld a, b
+	ld c, WEATHER_RAIN
+	cp HELD_SET_RAIN
+	jr z, .got_weather
+	ld c, WEATHER_SUN
+	cp HELD_SET_SUN
+	jr z, .got_weather
+	ld c, WEATHER_SANDSTORM
+	cp HELD_SET_SAND
+	jr z, .got_weather
+	ld c, WEATHER_HAIL
+	cp HELD_SET_HAIL
+	ret nz
+.got_weather
+	ld a, [wBattleWeather]
+	cp c
+	ret z
+	ld a, c
+	ld [wBattleWeather], a
+	ld a, 4
+	ld [wWeatherCount], a
+	xor a
+	ld [wBattleMonItem], a
+	ld a, [wNeutralizingGas]
+	and %01
+	ret nz
+	ld a, [wBattleMonSpecies]
+	newfarcall IsUnburdenSpecies
+	ret nc
+	ld hl, wPlayerSpdLevel
+	inc [hl]
+	ld a, [wMSimEntryPlayerStats]
+	or %01
+	ld [wMSimEntryPlayerStats], a
+	ret
 
 MSim_CopyInSaveBank:
 ; Copy c bytes from hl to de, both in the save bank.
