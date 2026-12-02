@@ -179,7 +179,7 @@ Shiny Pokémon — especially stationary: A mon's shininess comes from the DVs r
 - Confusion self-hit chance set to 33% (no longer 50%)
 - Grass type Pokémon are immune to Powder/Spore based moves
 - Sandstorm raises the Special Defense of Rock type Pokémon by 50%
-- Hail raises the Defense of Ice type Pokémon by 50%
+- Hail raises the Defense of Ice type Pokémon by 50% and deals no damage at the end of the turn
 - Can use Protect or King's Shield behind Substitute
 - Music resumes where it left off after a battle
 - While Pokemon are asleep, all moves can't miss and moves' accuracy displays this

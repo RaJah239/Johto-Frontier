@@ -25,7 +25,8 @@
 ; - sleep (turns from the status counter, as CheckEnemyTurn counts them);
 ; - after each side acts: poison / burn / frostbite 1/16, bad poison n/16,
 ;   Leech Seed 1/8 (to the other side), Curse 1/4; Magic Guard ignores them;
-; - end of turn: sandstorm / hail 1/16 while the weather lasts, Leftovers 1/16.
+; - end of turn: sandstorm 1/16 while it lasts (hail does no damage),
+;   Leftovers 1/16.
 ;
 ; The enemy's mon also gets a second try with "set up, then attack" when it
 ; has a boosting move (MSim_RunBest / MSim_RunBoost): boost N times (N = 1 ..
@@ -4253,8 +4254,8 @@ MSim_PlayerPoisonHeals:
 	ret
 
 MSim_EndOfTurn:
-; Sandstorm / hail while it lasts, then Leftovers. a = 0, or the winner
-; (if both go down, the player wins).
+; Sandstorm while it lasts (hail does no damage), then Leftovers. a = 0, or
+; the winner (if both go down, the player wins).
 	ld hl, wMSimWeatherTurns
 	ld a, [hl]
 	and a
@@ -4262,10 +4263,7 @@ MSim_EndOfTurn:
 	dec [hl]
 	ld a, [wBattleWeather]
 	cp WEATHER_SANDSTORM
-	jr z, .weather
-	cp WEATHER_HAIL
 	jr nz, .leftovers
-.weather
 	call MSim_PlayerWeather
 	jr nc, .enemy_weather
 	call MSim_EnemyWeather
@@ -5258,11 +5256,8 @@ MSim_WeatherImmune:
 	ret
 
 MSim_WeatherImmuneTypes:
-; hl = a mon's two types. Carry if they're immune to the weather (sandstorm:
-; Rock, Ground, Steel; hail: Ice).
-	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
-	jr z, .hail
+; hl = a mon's two types. Carry if they're immune to sandstorm (Rock, Ground,
+; Steel).
 	ld a, [hli]
 	call .sand
 	ret c
@@ -5273,15 +5268,6 @@ MSim_WeatherImmuneTypes:
 	cp GROUND
 	jr z, .yes
 	cp STEEL
-	jr z, .yes
-	and a
-	ret
-.hail
-	ld a, [hli]
-	cp ICE
-	jr z, .yes
-	ld a, [hl]
-	cp ICE
 	jr z, .yes
 	and a
 	ret

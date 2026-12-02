@@ -236,11 +236,6 @@ ItStartedToHailText:
 	line "Hail!"
 	prompt
 
-PeltedByHailText:
-	text "<USER>"
-	line "is pelted by Hail!"
-	prompt
-
 IceBodyText:
 	text "<TARGET>"
 	line "heals HP via its"

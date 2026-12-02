@@ -450,7 +450,7 @@ HandleWeather:
 .skip_weather_text
 	ld a, [wBattleWeather]
 	cp WEATHER_SANDSTORM
-	jr nz, .check_hail
+	ret nz ; (hail does no damage: it only raises Ice types' Defense)
 
 	ldh a, [hSerialConnectionStatus]
 	cp USING_EXTERNAL_CLOCK
@@ -508,60 +508,6 @@ HandleWeather:
 	farcall SubtractHPFromUser
 
 	ld hl, SandstormHitsText
-	jmp StdBattleTextbox
-
-.check_hail
-	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
-	ret nz
-	
-	ldh a, [hSerialConnectionStatus]
-	cp USING_EXTERNAL_CLOCK
-	jr z, .enemy_first_hail
-	
-; player first
-	call SetPlayerTurn
-	call .HailDamage
-	call SetEnemyTurn
-	jr .HailDamage
-	
-.enemy_first_hail
-	call SetEnemyTurn
-	call .HailDamage
-	call SetPlayerTurn
-	
-.HailDamage:
-	; Magic Guard and Overcoat pokemon take no hail damage
-	call GetCurrentMon
-	ld hl, MagicGuardPokemon
-	call IsInAbilityList
-	ret c
-	newfarcall UserHasOvercoat
-	ret c
-
-	ld a, BATTLE_VARS_SUBSTATUS3
-	call GetBattleVar
-	bit SUBSTATUS_UNDERGROUND, a
-	ret nz
-	
-	ld hl, wBattleMonType1
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .ok1
-	ld hl, wEnemyMonType1
-.ok1
-	ld a, [hli]
-	cp ICE
-	ret z
-	
-	ld a, [hl]
-	cp ICE
-	ret z
-
-	farcall GetSixteenthMaxHP
-	farcall SubtractHPFromUser
-	
-	ld hl, PeltedByHailText
 	jmp StdBattleTextbox
 
 .PrintWeatherMessage:

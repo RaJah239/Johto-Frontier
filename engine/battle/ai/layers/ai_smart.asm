@@ -4012,30 +4012,31 @@ AI_Smart_Sandstorm:
 	db -1 ; end
 
 AI_Smart_Hail:
+; Hail does no damage in this game: it raises Ice types' Defense and helps
+; Slush Rush, Ice Body, Snow Cloak and Blizzard. Only use it when it helps us.
 ; don't use if already hailing
 	ld a, [wBattleWeather]
 	cp WEATHER_HAIL
 	jr z, .discourage
 
-; Overcoat takes no Hail damage: only use it if we benefit
-	ld a, [wBattleMonSpecies]
-	newfarcall IsOvercoatSpecies
-	jr nc, .no_overcoat
-	call .EnemyBenefits
-	jmp nc, AIDiscourageMove
-
-.no_overcoat
 ; don't use if choice locked
 	call DoesEnemyHaveChoiceItem
 	jr c, .discourage
 
+; not when the weather would help the player's mon (Ice type, Ice Body,
+; Slush Rush, Snow Cloak)
+	call AI_PlayerLikesHail
+	jr c, .discourage
+	ld a, [wBattleMonType1]
+	cp ICE
+	jr z, .discourage
+	ld a, [wBattleMonType2]
+	cp ICE
+	jr z, .discourage
+
 ; even if we benefit from weather, don't use if we will be koed
 	call DoesEnemyHaveIntactFocusSashOrSturdy
 	jr c, .skipKOCheck
-; not when the weather would help the player's mon (Ice Body, Slush Rush)
-	call AI_PlayerLikesHail
-	jr c, .discourage
-
 	call CanPlayerKO
 	jr c, .discourage
 
@@ -4049,54 +4050,21 @@ AI_Smart_Hail:
 	call AI_LeafGuardBlocksOurStatus
 	jr c, .encourage
 
-; encourage if enemy has slush rush ability pokemon
-	ld a, [wEnemyMonSpecies]
-	push hl
-	ld hl, SlushRushPokemon_AI
-	call IsInAbilityList
-	pop hl
+; encourage if we gain from it: Slush Rush, Ice Body, Snow Cloak, Blizzard,
+; or an Ice type's Defense
+	call .EnemyBenefits
 	jr c, .encourage
-
-; encourage if enemy has ice body ability pokemon
-	ld a, [wEnemyMonSpecies]
-	push hl
-	ld hl, IceBodyPokemon_AI
-	call IsInAbilityList
-	pop hl
-	jr c, .encourage
-
-; encourage if hail would give our Snow Cloak its evasion boost
-	call AI_EnemySnowCloakReady
-	jr c, .encourage
-
-; encourage using the move when the weather rock is held
-	ld a, [wEnemyMonItem]
-	cp WEATHER_ROCK
+	ld a, [wEnemyMonType1]
+	cp ICE
+	jr z, .encourage
+	ld a, [wEnemyMonType2]
+	cp ICE
 	jr z, .encourage
 
-; Greatly discourage this move if the player is immune to Hail damage.
-	ld a, [wBattleMonType1]
-	cp ICE
-	jr z, .greatly_discourage
-
-	ld a, [wBattleMonType2]
-	cp ICE
-	jr z, .greatly_discourage
-
-; Discourage this move if player's HP is below 50%.
-	call AICheckPlayerHalfHP
-	jr nc, .discourage
-
-; Encourage move if AI has good Hail moves
-	push hl
-	ld hl, .GoodHailMoves
-	call AIHasMoveInArray
-	pop hl
-	jr c, .encourage
-
-; ...80% chance to greatly encourage this move.
-	call AI_80_20
-	ret c
+; nothing to gain: it would waste the turn
+.discourage
+	inc [hl]
+	ret
 
 .encourage
 	dec [hl]
@@ -4104,15 +4072,9 @@ AI_Smart_Hail:
 	dec [hl]
 	ret
 
-.greatly_discourage
-	inc [hl]
-.discourage
-	inc [hl]
-	ret
-
 .EnemyBenefits:
-; Carry if the enemy's mon gains from Hail (Slush Rush, Ice Body, Weather
-; Rock, Blizzard never missing). Preserves hl.
+; Carry if the enemy's mon gains from Hail (Slush Rush, Ice Body, Snow Cloak,
+; Blizzard never missing). Preserves hl.
 	push hl
 	ld a, [wEnemyMonSpecies]
 	ld hl, SlushRushPokemon_AI
@@ -4126,12 +4088,6 @@ AI_Smart_Hail:
 	jr c, .benefits_done
 	ld hl, .GoodHailMoves
 	call AIHasMoveInArray
-	jr c, .benefits_done
-	ld a, [wEnemyMonItem]
-	cp WEATHER_ROCK
-	scf
-	jr z, .benefits_done
-	and a
 .benefits_done
 	pop hl
 	ret

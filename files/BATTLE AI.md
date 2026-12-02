@@ -92,7 +92,7 @@ Each kind of move gets its own check. The main ones:
   - against Magic Bounce, attacks that may inflict a status (Flamethrower, Thunderbolt…) get no bonus for it, and are slightly avoided if the status would bounce back onto its own Pokémon (more so when the status is certain, like Kindle Flamethrower or Sure Shock Thunderbolt)
 - **Weather:**
   - Rain Dance, Sunny Day, Sandstorm and Hail aren't used when that weather is already up
-  - they're favoured when its own Pokémon gains from them: Swift Swim, Rain Dish and Hydration in rain; Chlorophyll, Solar Power, Photosynthesis, Leaf Guard (against a status user) and Harvest with a Berry in sun; Sand Rush and Sand Body in sand; Slush Rush, Ice Body and Snow Cloak (before its evasion boost has gone off) in hail
+  - they're favoured when its own Pokémon gains from them: Swift Swim, Rain Dish and Hydration in rain; Chlorophyll, Solar Power, Photosynthesis, Leaf Guard (against a status user) and Harvest with a Berry in sun; Sand Rush and Sand Body in sand; Slush Rush, Ice Body, Snow Cloak (before its evasion boost has gone off), Blizzard and Ice types (+50% Defense) in hail. Hail does no damage, so it isn't used when its Pokémon gains nothing from it, nor against an Ice type or a Pokémon that gains from it
   - they're avoided when the weather would help **your** Pokémon instead (the same abilities on your side)
   - when the sun gives your Pokémon Leaf Guard and it has status moves, it uses another weather to end the sun
   - Solar Beam is favoured in sun and avoided in rain
@@ -257,7 +257,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 - **Damage over time:**
   - after each side moves: poison, burn and frostbite 1/16; bad poison 1/16 more each turn; Leech Seed 1/8, which goes to the other side; Curse 1/4
   - **Poison Heal** heals 1/8 from poison instead (with bad poison, the amount it would have lost)
-  - at the end of each turn: sandstorm and hail 1/16 while they last (not for the immune types or Overcoat); Solar Power loses 1/8 in the sun
+  - at the end of each turn: sandstorm 1/16 while it lasts (not for Rock, Ground and Steel types or Overcoat); hail does no damage in this game; Solar Power loses 1/8 in the sun
   - Magic Guard ignores all of this damage
 - **Healing at the end of each turn:**
   - Leftovers 1/16
