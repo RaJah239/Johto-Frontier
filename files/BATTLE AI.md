@@ -298,6 +298,8 @@ Two more rules stop it being exploited:
 
 **Sacrificing to keep the winner fresh (bosses):** when no Pokémon would win coming in to your hit, but one would win coming in for free (as it does after a knock-out), a boss stays in and fights to the end instead of dragging that Pokémon in to take a hit. Its winner then comes in for free when the losing Pokémon goes down.
 
+**Keeping the only answer (bosses):** a boss won't spend a Pokémon that's its only answer to another of your Pokémon. Before it switches in a Pokémon just to hit harder (one that doesn't win), and before it sends one in after a knock-out when none of its Pokémon win, it checks your other healthy Pokémon you've already sent out this battle: if that Pokémon is the only one of its team that beats one of them (each coming in for free), it keeps it back. It stays in instead, or sends in the next hardest hitter as fodder (if none does anything, the answer goes in after all). It plays out at most 6 of these fights per decision.
+
 **Switching ahead of you (bosses):** when its Pokémon beats yours but you'll likely switch out (you switch a lot, or you're stuck with a weak move) to a healthy Pokémon you've already sent out this battle that resists every attack of its Pokémon and wins that 1-on-1, a boss switches at the same time to a Pokémon that beats both that switch-in and your Pokémon that's out now. It plays your switch-in out as if it had just come in (stat stages reset).
 
 **Not played out:**
@@ -390,6 +392,7 @@ Switching is weaker for regular trainers than for bosses. Bosses are the trainer
 | Voluntary switches per battle | no limit | 5 |
 | Switches ahead of your likely switch-in, checks your set-up when switching | yes | no |
 | Stays in to bring a winner in for free after a knock-out | yes | no |
+| Keeps back its only answer to another of your Pokémon | yes | no |
 
 - The limit covers every switch the AI chooses (the 1-on-1 check, smart switching, and the 10% Teleport switch). After it, a regular trainer stays in and fights, and also won't use a pivot move or Teleport to leave.
 - Pivot moves (U-turn, Volt Switch) and Teleport don't count toward the limit.
@@ -436,5 +439,5 @@ This is why a Knock Off user can win a fight against a Rocky Helmet or Focus Sas
 **What it doesn't model:** other items Knock Off takes (only the ones above count), and the freed Choice hit doesn't replace its priority, Gale Wings or recharge hits.
 
 ## Thinking time
-All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans), then decides on a switch, also before your menu opens (usually about 1/4 of a second or less when its Pokémon is losing and it plays out every other Pokémon, and none at all when it already found a winning move). Within one decision each Pokémon's damage is worked out once and reused, so a boss checking for a free switch-in as well (sacrificing, above) takes about 1/20 of a second more, not twice as long.
+All of this runs on the Game Boy while you wait. The AI picks its move before your menu opens (usually about 1/10 of a second; up to about 0.4 seconds when a Pokémon with a boosting move is losing and plays out several set-up plans), then decides on a switch, also before your menu opens (usually about 1/4 of a second or less when its Pokémon is losing and it plays out every other Pokémon, and none at all when it already found a winning move). Within one decision each Pokémon's damage is worked out once and reused, so a boss checking for a free switch-in as well (sacrificing, above) takes about 1/20 of a second more, not twice as long. Keeping the only answer can add up to about 1/3 of a second more, only for bosses on a turn where no Pokémon wins and it would switch or send one in just to hit harder.
 The checks in [9. After playing out](#9-after-playing-out) add under 1/60 of a second. Checking for you setting up adds up to about 1/20 of a second to the move choice when your Pokémon has a boosting move, and a little more to bosses' switch check. A boss switching ahead of your likely switch-in takes about 1/10 of a second more, only on the turns it plays that out.
