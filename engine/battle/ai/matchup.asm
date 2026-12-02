@@ -1134,6 +1134,7 @@ MSim_LoadCandidate:
 	ld a, BASE_STAT_LEVEL - 1
 	ld [wEnemySpdLevel], a
 .stats
+	call MSim_ToxicSpikes
 	ld a, 1
 	ldh [hBattleTurn], a
 	callfar CalcEnemyStats
@@ -1184,6 +1185,49 @@ MSim_Grounded:
 	ret
 .no
 	and a
+	ret
+
+MSim_ToxicSpikes:
+; Toxic Spikes poison the loaded mon as it comes in (as SpikesDamage): not
+; when it ignores hazards, doesn't touch the ground, is a Poison (it absorbs
+; them) or Steel type, has a status, Safeguard (Sanctuary), Leaf Guard in the
+; sun, Serenity or Immunity.
+	ld a, [wEnemyScreens]
+	bit SCREENS_TOXIC_SPIKES, a
+	ret z
+	call MSim_HazardImmune
+	ret c
+	call MSim_Grounded
+	ret nc
+	ld a, [wEnemyMonType1]
+	call .immune_type
+	ret z
+	ld a, [wEnemyMonType2]
+	call .immune_type
+	ret z
+	ld a, [wEnemyMonStatus]
+	and a
+	ret nz
+	ld a, [wEnemyScreens]
+	bit SCREENS_SAFEGUARD, a
+	ret nz
+	ld a, 1
+	ldh [hBattleTurn], a
+	newfarcall UserHasLeafGuardInSun
+	ret c
+	newfarcall UserHasSerenity
+	ret c
+	newfarcall UserHasImmunity
+	ret c
+	ld hl, wEnemyMonStatus
+	set PSN, [hl]
+	ret
+
+.immune_type
+; z if type a is Poison or Steel
+	cp POISON
+	ret z
+	cp STEEL
 	ret
 
 MSim_HazardDamage:
