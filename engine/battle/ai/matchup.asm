@@ -2015,6 +2015,14 @@ MSim_ComputeEnemyHits:
 	jr nz, .enemy_loop
 
 .done
+	; no usable move: Struggle
+	ld hl, wEnemyMonPP
+	ld de, wEnemyMonMoves
+	ld a, [wEnemyDisabledMove]
+	ld c, a
+	call MSim_NoUsableMove
+	ld b, STRUGGLE
+	call c, MSim_EnemyMoveDamage
 	; infatuated: it only gets to attack half the time
 	ld a, [wEnemySubStatus1]
 	bit SUBSTATUS_IN_LOVE, a
@@ -2095,10 +2103,39 @@ MSim_ComputePlayerHits:
 	jr nz, .player_loop
 
 .done
+	; no usable move: Struggle
+	ld hl, wBattleMonPP
+	ld de, wBattleMonMoves
+	ld a, [wDisabledMove]
+	ld c, a
+	call MSim_NoUsableMove
+	ld b, STRUGGLE
+	call c, MSim_PlayerMoveDamage
 	ld a, [wPlayerSubStatus1]
 	bit SUBSTATUS_IN_LOVE, a
 	ld hl, wMSimPlayerDmg
 	jr nz, MSim_HalveHits
+	ret
+
+MSim_NoUsableMove:
+; hl = PP, de = moves, c = Disabled move: carry if none is usable (Struggle).
+	ld b, NUM_MOVES
+.loop
+	ld a, [de]
+	and a
+	jr z, .none
+	cp c
+	jr z, .next
+	ld a, [hl]
+	and PP_MASK
+	ret nz
+.next
+	inc de
+	inc hl
+	dec b
+	jr nz, .loop
+.none
+	scf
 	ret
 
 MSim_HalveHits:
