@@ -6247,6 +6247,10 @@ MSim_ChoiceLockSlot:
 	ld de, wEnemyMoveStruct
 	call MSim_LoadMove
 	pop bc
+	; (Trick gives the item away: played out as usual)
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_TRICK
+	jr z, .usual
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	ld a, 1

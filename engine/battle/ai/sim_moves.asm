@@ -20,6 +20,8 @@ MSim_SimMoveExtra::
 	jmp z, MSim_ProtectWins
 	cp EFFECT_KINGS_SHIELD
 	jmp z, MSim_ProtectWins
+	cp EFFECT_TRICK
+	jmp z, MSim_TrickWins
 MSim_NotPlayedOut:
 	xor a
 	ret
@@ -189,6 +191,54 @@ MSim_ProtectWins:
 .raised
 	ld [hl], a
 	ret
+
+MSim_TrickWins:
+; Trick swaps the two mons' items (not through a Substitute or Sticky Hold,
+; and not when neither holds one), then the fight plays out with them: a
+; Toxic / Flame Orb on the player's mon, a Choice Scarf's Speed, and so on.
+; A Choice item locks the player's mon into its attack: it can't heal, set up
+; or use a status move any more (played out as a Taunt that lasts).
+	ld a, [wPlayerSubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
+	jmp nz, MSim_NotPlayedOut
+	ld a, [wBattleMonItem]
+	ld hl, wEnemyMonItem
+	or [hl]
+	jmp z, MSim_NotPlayedOut
+	ld a, [wBattleMonSpecies]
+	newfarcall IsStickyHoldSpecies
+	jmp c, MSim_NotPlayedOut
+	call MSim_HandicapLands
+	jmp nc, MSim_NotPlayedOut
+	; swap
+	ld a, [wBattleMonItem]
+	ld b, a
+	ld a, [wEnemyMonItem]
+	ld [wBattleMonItem], a
+	ld a, b
+	ld [wEnemyMonItem], a
+	ld a, [wPlayerTauntCount]
+	push af
+	ld a, [wBattleMonItem]
+	newfarcall MSim_HoldsChoiceItem
+	jr nc, .no_lock
+	ld a, $ff
+	ld [wPlayerTauntCount], a
+.no_lock
+	ld b, MSIM_MAX_TURNS
+	call MSim_HandicapRun
+	pop bc
+	push af
+	ld a, b
+	ld [wPlayerTauntCount], a
+	; swap back
+	ld a, [wBattleMonItem]
+	ld b, a
+	ld a, [wEnemyMonItem]
+	ld [wBattleMonItem], a
+	ld a, b
+	ld [wEnemyMonItem], a
+	jmp MSim_HandicapDone
 
 MSim_ApplyProtect::
 ; (MSim_ApplyT1Field, with farjp) Its Protect goes up before the player's mon
