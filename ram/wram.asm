@@ -675,6 +675,8 @@ wMSimFreeEnemy:: ds 3  ; a Choice-locked side's hit without the item and lock (M
 wMSimFreePlayer:: ds 3
 
 wMSimFlags6:: db ; the matchup sim's held items: Berry, Harvest, Unburden, Focus Sash
+wMSimFlags7:: db ; more held items: Life Orb, Toxic / Flame Orb, and their status this run (MSIM_*_ORB_*)
+wMSimFlags8:: db ; how an Orb's status changes a side's hits (MSIM_*_ORB_HALF_F / _BOOST_F)
 
 wMSimDrainRates:: db ; MSIM_*_DRAIN_KISS_F: best hits' 3/4 healing rates
 

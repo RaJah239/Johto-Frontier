@@ -106,6 +106,22 @@ DEF MSIM_P_UNBURDEN_F     EQU 5
 DEF MSIM_E_SASH_F         EQU 6 ; it holds a Focus Sash (never used up)
 DEF MSIM_P_SASH_F         EQU 7
 
+; wMSimFlags7 (set by MSim_SetupItems; the ORB_ON bits per run)
+DEF MSIM_E_LIFE_ORB_F     EQU 0 ; 1/10 of its max HP after each hit it deals
+DEF MSIM_P_LIFE_ORB_F     EQU 1
+DEF MSIM_E_TOXIC_ORB_F    EQU 2 ; badly poisoned at the end of a turn it ends without a status
+DEF MSIM_P_TOXIC_ORB_F    EQU 3
+DEF MSIM_E_FLAME_ORB_F    EQU 4 ; burned the same way
+DEF MSIM_P_FLAME_ORB_F    EQU 5
+DEF MSIM_E_ORB_ON_F       EQU 6 ; (per run) its Orb gave it that status
+DEF MSIM_P_ORB_ON_F       EQU 7
+
+; wMSimFlags8 (per run, from MSim_OrbStatus)
+DEF MSIM_E_ORB_HALF_F     EQU 0 ; its (physical) hits are halved by the Orb's burn
+DEF MSIM_P_ORB_HALF_F     EQU 1
+DEF MSIM_E_ORB_BOOST_F    EQU 2 ; Guts: its (physical) hits get 1.5x from the Orb's status
+DEF MSIM_P_ORB_BOOST_F    EQU 3
+
 ; wMSimRecoil: recoil moves (1/3 of the damage they deal, not with Rock Head)
 DEF MSIM_E_RECOIL_F  EQU 0 ; the enemy's strongest move recoils
 DEF MSIM_P_RECOIL_F  EQU 1 ; the player's strongest move recoils
@@ -3148,6 +3164,14 @@ MSim_\1Acts:
 	ld a, MSIM_ENEMY_WINS
 	ENDC
 	ret c
+	; a Life Orb costs this side 1/10 of its max HP
+	call MSim_\1LifeOrb
+	IF !STRCMP("\1", "Enemy")
+	ld a, MSIM_PLAYER_WINS
+	ELSE
+	ld a, MSIM_ENEMY_WINS
+	ENDC
+	ret c
 	IF !STRCMP("\1", "Enemy")
 	push bc
 	call MSim_ApplyInflict
@@ -3656,6 +3680,8 @@ MSim_SetupItems:
 ; mons (abilities: not while Neutralizing Gas suppresses them).
 	xor a
 	ld [wMSimFlags6], a
+	ld [wMSimFlags7], a
+	ld [wMSimFlags8], a
 	ld c, 0
 	call .side
 	ld c, 1
@@ -3699,6 +3725,7 @@ MSim_SetupItems:
 	jr nz, .not_sash
 	set MSIM_E_SASH_F, b
 .not_sash
+	call .flags7
 	call MSim_IsBerryEffect
 	jr nc, .not_berry
 	set MSIM_E_BERRY_F, b
@@ -3730,6 +3757,31 @@ MSim_SetupItems:
 	ld hl, wMSimFlags6
 	or [hl]
 	ld [hl], a
+	ret
+
+.flags7
+; a = held item effect: its wMSimFlags7 bit (Life Orb, Toxic / Flame Orb).
+; Preserves a, bc, de.
+	push af
+	push bc
+	ld b, 1 << MSIM_E_LIFE_ORB_F
+	cp HELD_LIFE_ORB
+	jr z, .got_flags7
+	ld b, 1 << MSIM_E_TOXIC_ORB_F
+	cp HELD_TOXIC_ORB
+	jr z, .got_flags7
+	ld b, 1 << MSIM_E_FLAME_ORB_F
+	cp HELD_FLAME_ORB
+	jr nz, .flags7_done
+.got_flags7
+	ld a, b
+	call .shift
+	ld hl, wMSimFlags7
+	or [hl]
+	ld [hl], a
+.flags7_done
+	pop bc
+	pop af
 	ret
 
 .shift
@@ -6031,6 +6083,54 @@ MSim_StoreBestRecoil:
 .store
 	ld [hl], a
 	pop hl
+	ret
+
+MSim_EnemyLifeOrb:
+; bc = the hit the enemy's mon just dealt (it didn't KO). A Life Orb costs it
+; 1/10 of its max HP (at least 1; in this game even with Magic Guard). Carry
+; if that knocks it out. Preserves bc.
+	ld a, [wMSimFlags7]
+	and 1 << MSIM_E_LIFE_ORB_F
+	ret z
+	ld hl, wEnemyMonMaxHP
+	ld de, wMSimEnemyHP
+	jr MSim_LifeOrb
+
+MSim_PlayerLifeOrb:
+; The same for the player's mon.
+	ld a, [wMSimFlags7]
+	and 1 << MSIM_P_LIFE_ORB_F
+	ret z
+	ld hl, wBattleMonMaxHP
+	ld de, wMSimPlayerHP
+	; fallthrough
+
+MSim_LifeOrb:
+; hl = max HP, de = HP (big-endian), bc = the hit (0: no Life Orb).
+	ld a, b
+	or c
+	ret z
+	push bc
+	ld a, [hli]
+	ldh [hDividend + 0], a
+	ld a, [hl]
+	ldh [hDividend + 1], a
+	ld a, 10
+	ldh [hDivisor], a
+	push de
+	ld b, 2
+	call Divide
+	pop hl
+	ldh a, [hQuotient + 2]
+	ld b, a
+	ldh a, [hQuotient + 3]
+	ld c, a
+	or b
+	jr nz, .got
+	inc c
+.got
+	call MSim_SubtractHP
+	pop bc
 	ret
 
 MSim_EnemyMoveRecoil:
