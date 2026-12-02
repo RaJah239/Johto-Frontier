@@ -852,9 +852,9 @@ MSim_TeamValue:
 ; - Rock Snare / Caltropper / Venom Field / Silk Snare: +1/8 when that hazard
 ;   isn't on the player's side yet and the player has 2+ other healthy mons
 ;   (it lays it as it comes in, for the mons that come in later);
-; - Spin Guard (it clears the hazards on both sides as it comes in): +1/8
-;   when hazards are on the enemy's side and it has another mon left, -1/8
-;   when they're on the player's and the player has another healthy mon.
+; - Spin Guard (it clears the hazards on its own side as it comes in): +1/8
+;   when hazards are on the enemy's side and it has another mon left (+1/16
+;   more for two or more kinds of hazard).
 	call .Setter
 	and a
 	jr z, .spin_guard
@@ -873,26 +873,19 @@ MSim_TeamValue:
 	ld d, BANK(SpinGuardPokemon)
 	call MSim_IsInFarAbilityList
 	jr nc, .none
-	ld b, 0
-	ld a, [wEnemyScreens]
-	and MSIM_HAZARDS
-	jr z, .player_side
 	call MSim_EnemyAliveOthers
 	and a
-	jr z, .player_side
-	ld b, 255 / 8
-.player_side
-	ld a, [wPlayerScreens]
+	jr z, .none
+	ld a, [wEnemyScreens]
 	and MSIM_HAZARDS
-	jr z, .spin_done
-	call MSim_PlayerHealthyOthers
-	and a
-	jr z, .spin_done
-	ld a, b
-	sub 255 / 8
+	jr z, .none
+	; one kind: a & (a - 1) = 0
 	ld b, a
-.spin_done
-	ld a, b
+	dec a
+	and b
+	ld a, 255 / 8
+	ret z
+	ld a, 255 / 8 + 255 / 16
 	ret
 
 .none

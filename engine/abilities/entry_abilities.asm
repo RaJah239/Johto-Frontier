@@ -466,15 +466,20 @@ PlayEntryWeatherOnSwitch:
 ; ===================
 
 HandleSpinGuard:
+; Clears the entry hazards on its own side as it comes in (not the foe's).
 	ld hl, SpinGuardPokemon
 	call CurMonInList
 	ret nc
-	ld b, HAZARDS_MASK
-	call EitherSideScreens
+	call GetUserScreens
+	ld a, [hl]
+	and HAZARDS_MASK
 	ret z
 	ld de, SpinGuardPopupText
 	call ShowEntryAbilityPopup
-	callfar BattleCommand_ClearHazards
+	call GetUserScreens
+	ld a, [hl]
+	and ~HAZARDS_MASK
+	ld [hl], a
 	ld de, ANIM_SPIN_GUARD
 	jmp PlayEntryAbilityAnim
 
