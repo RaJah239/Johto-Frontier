@@ -877,3 +877,35 @@ MSim_StatDropValue::
 	db 2
 	dba StiflingAuraPokemon
 	db -1
+
+AI_LockedMoveWalled::
+; (newfarcall, AI_Smart_Switch) Its mon is locked into its move (a Choice
+; item, Encore): carry if the player will likely switch out
+; (AI_PlayerLikelySwitches) to a healthy mon it has seen that resists that
+; move or is immune to it (by type). It would then be stuck: switch now.
+	newfarcall AI_PlayerLikelySwitches
+	ret nc
+	ld a, [wCurEnemyMoveNum]
+	ld c, a
+	ld a, 1
+	inc c
+.bit
+	dec c
+	jr z, .got_bit
+	add a
+	jr .bit
+.got_bit
+	ld [wAIPredictMoves], a
+	ldh a, [hBattleTurn]
+	push af
+	ld a, 1
+	ldh [hBattleTurn], a
+	newfarcall AI_FindSwitchIn
+	pop af
+	ldh [hBattleTurn], a
+	ld a, e
+	cp $ff
+	ret z ; (no carry: nobody)
+	ld a, d
+	cp EFFECTIVE
+	ret ; carry: resisted or immune
