@@ -6365,6 +6365,9 @@ MSim_EvalSlotFree:
 	ld a, [wMSimT1Dmg + 1]
 	or b
 	jmp z, .not_simulated
+	; the player's mon is out of reach this turn (Fly / Dig)
+	newfarcall MSim_T1MissesInAir
+	jmp c, .not_simulated
 	; locked into it (a Choice item, MSim_EvalSlot): its only hit from now on
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_ENCORED, a

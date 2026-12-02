@@ -1162,3 +1162,44 @@ MSim_LuckyWin:
 	xor a
 	ld [wMSimLuckForce], a
 	ret
+
+MSim_T1MissesInAir:
+; (MSim_EvalSlotFree, an attack) Carry if the player's mon is in the air (Fly)
+; or underground (Dig) and this attack comes first this turn (faster, or
+; priority), so it misses and isn't played out: Gust / Whirlwind / Thunder /
+; Hurricane still reach a flyer and Earthquake a digger, and No Guard hits
+; anyway. (A slower attack hits once the player's mon comes back.)
+	ld a, [wPlayerSubStatus3]
+	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	ret z
+	ld b, a
+	newfarcall NoGuardCheck
+	jr c, .no
+	ld a, [wMSimT1Kind]
+	bit MSIM_T1_PRIO_F, a
+	jr nz, .first
+	ld a, [wMSimFlags]
+	bit MSIM_E_FASTER_F, a
+	jr z, .no
+.first
+	ld a, [wEnemyMoveStruct + MOVE_ANIM]
+	bit SUBSTATUS_FLYING, b
+	jr z, .underground
+	cp GUST
+	jr z, .no
+	cp WHIRLWIND
+	jr z, .no
+	cp THUNDER
+	jr z, .no
+	cp HURRICANE
+	jr z, .no
+	scf
+	ret
+.underground
+	cp EARTHQUAKE
+	jr z, .no
+	scf
+	ret
+.no
+	and a
+	ret
