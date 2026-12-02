@@ -6491,7 +6491,7 @@ MSim_EvalSlotFree:
 	ld a, b
 .reset_lost
 	ld b, a
-	jr .lost
+	jmp .lost
 
 .reset_won
 	call MSim_EvalKey
@@ -6537,6 +6537,8 @@ MSim_EvalSlotFree:
 	call MSim_RunVsSetup
 	pop bc ; b = the first-turn kind (MSim_Run clears it)
 	jr nc, .result
+	ld a, [wMSimTurns]
+	ld [wMSimRunTurns], a
 	; (bosses) does it also win when the player lands one critical hit?
 	call MSim_BossCritCheck
 	; a move that can miss must also win when it misses on the first turn
@@ -7333,16 +7335,28 @@ MSim_BossCritCheck:
 
 MSim_BossCritKey:
 ; (MSim_EvalSlot, a win) a = its key (bit 7: 100% accurate; the rest: half the
-; share of its HP left). Bosses: a = bit 7 as it was, bit 6 if it also wins
-; against one critical hit (wMSimCritRobust), and a quarter of that share, so
-; such a win comes before one a critical hit would turn.
+; share of its HP left), c = its accuracy. Bosses: a = bit 7 as it was, bit 6
+; if it also wins against one critical hit (wMSimCritRobust), and in the low
+; bits a quarter of that share; for a move that can miss, the chance that it
+; hits every turn of the fight instead (MSim_AllHitChance), so a win that
+; needs fewer risky hits comes first.
+	push bc
 	push af
 	newfarcall AI_IsBossTrainer
 	jr nc, .not_boss
+	pop af
 	pop bc
-	ld a, b
+	ld b, a
+	bit 7, a
+	jr nz, .share
+	call MSim_AllHitChance
+	srl a
+	srl a
+	jr .got_low
+.share
 	and $7f
 	srl a
+.got_low
 	ld c, a
 	ld a, b
 	and $80
@@ -7356,6 +7370,36 @@ MSim_BossCritKey:
 	ret
 .not_boss
 	pop af
+	pop bc
+	ret
+
+MSim_AllHitChance:
+; c = accuracy (0-255): a = the chance it hits on every turn the winning run
+; lasted (accuracy ^ turns, 0-255).
+	ld a, MSIM_MAX_TURNS + 1
+	ld hl, wMSimRunTurns
+	sub [hl]
+	ld b, a
+	ld a, 255
+.loop
+	push bc
+	; a = a * c / 256
+	ld hl, 0
+	ld d, 0
+	ld e, c
+.mul
+	srl a
+	jr nc, .no_add
+	add hl, de
+.no_add
+	sla e
+	rl d
+	and a
+	jr nz, .mul
+	ld a, h
+	pop bc
+	dec b
+	jr nz, .loop
 	ret
 
 MSim_PlayerCritHit:
