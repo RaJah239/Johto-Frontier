@@ -286,36 +286,166 @@ AI_FreeLastingMove:
 
 .hazard
 	; two or more of the player's other mons are healthy
-	push bc
-	ld hl, wPartyMon1HP
-	ld b, 0 ; healthy others
-	ld c, 0
-.party_loop
-	ld a, [wPartyCount]
-	cp c
-	jr z, .counted
-	ld a, [wCurBattleMon]
-	cp c
-	jr z, .party_next
-	ld a, [hli]
-	or [hl]
-	dec hl
-	jr z, .party_next
-	inc b
-.party_next
-	push bc
-	ld bc, PARTYMON_STRUCT_LENGTH
-	add hl, bc
-	pop bc
-	inc c
-	jr .party_loop
-.counted
-	ld a, b
-	pop bc
+	call AI_PlayerHealthyOthers
 	cp 2
 	ccf
 	ret
 
 .no
+	and a
+	ret
+
+AI_PlayerHealthyOthers:
+; a = how many of the player's mons other than the one that's out have HP
+; left. Preserves bc.
+	push bc
+	ld hl, wPartyMon1HP
+	ld b, 0
+	ld c, 0
+.loop
+	ld a, [wPartyCount]
+	cp c
+	jr z, .done
+	ld a, [wCurBattleMon]
+	cp c
+	jr z, .next
+	ld a, [hli]
+	or [hl]
+	dec hl
+	jr z, .next
+	inc b
+.next
+	push bc
+	ld bc, PARTYMON_STRUCT_LENGTH
+	add hl, bc
+	pop bc
+	inc c
+	jr .loop
+.done
+	ld a, b
+	pop bc
+	ret
+
+AI_EnemyAliveOthers:
+; a = how many of the enemy's other mons have HP left. Preserves bc.
+	push bc
+	farcall FindAliveEnemyMons
+	ld a, 0
+	jr c, .done
+	ld b, c
+	ld c, PARTY_LENGTH
+.count
+	srl b
+	adc 0
+	dec c
+	jr nz, .count
+.done
+	pop bc
+	ret
+
+DEF AI_HAZARDS EQU (1 << SCREENS_SPIKES) | (1 << SCREENS_STEALTH_ROCK) | (1 << SCREENS_TOXIC_SPIKES) | (1 << SCREENS_STICKY_WEB)
+
+AI_HazardRemoval:
+; Farcalled by AIChooseMove after AI_FreeLastingMove. Rapid Spin and Defog
+; clear the entry hazards on both sides (Defog also the screens and the
+; weather). Worth it when hazards are on the enemy's side, it has other mons
+; to send in, and the player's side has none or fewer of the player's mons
+; would walk into them (Defog: not while its own screens are up). Then:
+; - a move wins anyway and a free first turn still wins: clear them first;
+; - no move wins and its best attack takes off less than AI_SACK_CHIP: clear
+;   them before it goes down.
+	ld a, [wEnemyScreens]
+	and AI_HAZARDS
+	ret z
+	call AI_EnemyAliveOthers
+	and a
+	ret z
+	ld b, a
+	ld a, [wPlayerScreens]
+	and AI_HAZARDS
+	jr z, .worth
+	call AI_PlayerHealthyOthers
+	cp b
+	ret nc ; (as many of the player's mons would walk into its hazards)
+.worth
+	ld c, 0
+.find
+	call .Remover
+	jr c, .found
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .find
+	ret
+
+.found
+	ld a, [wMSimMoveWinsVs]
+	and a
+	jr z, .losing
+	push bc
+	newfarcall MSim_FreeTurnWins
+	pop bc
+	ret nc
+	ld hl, wEnemyAIMoveScores
+	ld b, NUM_MOVES
+.demote
+	ld a, [hl]
+	cp 1
+	jr nz, .demote_next
+	inc [hl]
+.demote_next
+	inc hl
+	dec b
+	jr nz, .demote
+	jr .use
+
+.losing
+	ld a, [wMSimBestDealt]
+	cp AI_SACK_CHIP
+	ret nc
+.use
+	ld hl, wEnemyAIMoveScores
+	ld b, 0
+	add hl, bc
+	ld [hl], 1
+	ret
+
+.Remover:
+; c = slot: carry if it's Rapid Spin or Defog (with PP, not Disabled; Defog:
+; no Reflect, Light Screen or Safeguard of its own up). Preserves bc.
+	push bc
+	ld b, 0
+	ld hl, wEnemyMonPP
+	add hl, bc
+	ld a, [hl]
+	and PP_MASK
+	jr z, .no
+	ld hl, wEnemyMonMoves
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr z, .no
+	ld b, a
+	ld a, [wEnemyDisabledMove]
+	cp b
+	jr z, .no
+	ld a, b
+	call AI_LastTurn.MoveEffect
+	cp EFFECT_RAPID_SPIN
+	jr z, .yes
+	cp EFFECT_DEFOG
+	jr nz, .no
+	ld a, [wEnemyTauntCount]
+	and a
+	jr nz, .no
+	ld a, [wEnemyScreens]
+	and (1 << SCREENS_REFLECT) | (1 << SCREENS_LIGHT_SCREEN) | (1 << SCREENS_SAFEGUARD)
+	jr nz, .no
+.yes
+	pop bc
+	scf
+	ret
+.no
+	pop bc
 	and a
 	ret
