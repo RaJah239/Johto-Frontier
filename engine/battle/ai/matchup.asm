@@ -205,6 +205,7 @@ DEF MSIM_FIELD_REFLECT      EQU $83
 DEF MSIM_FIELD_LIGHT_SCREEN EQU $84
 DEF MSIM_FIELD_TRICK_ROOM   EQU $85
 DEF MSIM_FIELD_SUBSTITUTE   EQU $86
+DEF MSIM_FIELD_PROTECT      EQU $87 ; (engine/battle/ai/sim_moves.asm)
 DEF MSIM_FIELD_STAT_DROP_F  EQU 6 ; with bit 7: bits 3-5 = the stat (Attack .. Sp. Def), bits 0-2 = stages
 
 ; wMSimInflict / wMSimT1Effect
@@ -7775,6 +7776,10 @@ MSim_ApplyT1Field:
 	jmp z, MSim_ApplySubstitute
 	cp MSIM_FIELD_TRICK_ROOM
 	jr z, .trick_room
+	cp MSIM_FIELD_PROTECT
+	jr nz, .not_protect
+	farjp MSim_ApplyProtect
+.not_protect
 	bit MSIM_FIELD_STAT_DROP_F, a
 	jmp nz, MSim_ApplyStatDrop
 .none

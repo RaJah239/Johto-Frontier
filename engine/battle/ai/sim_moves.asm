@@ -16,6 +16,10 @@ MSim_SimMoveExtra::
 	jr z, MSim_EncoreWins
 	cp EFFECT_DISABLE
 	jr z, MSim_DisableWins
+	cp EFFECT_PROTECT
+	jmp z, MSim_ProtectWins
+	cp EFFECT_KINGS_SHIELD
+	jmp z, MSim_ProtectWins
 MSim_NotPlayedOut:
 	xor a
 	ret
@@ -141,6 +145,63 @@ MSim_HandicapRun:
 	sub [hl] ; the turn it won on
 	dec a
 	cp b ; carry if within b turns
+	ret
+
+MSim_ProtectWins:
+; Protect / King's Shield (priority +4): the player's hit this turn does
+; nothing, the turn's end goes by (poison, Leech Seed, weather, Speed
+; Boost...), then the fight plays out. Not twice in a row (it would fail).
+; King's Shield also raises its Defense and Sp. Def by 2 (below +2 Sp. Def).
+	ld a, [wEnemyProtectCount]
+	and a
+	jmp nz, MSim_NotPlayedOut
+	ld a, c
+	cp EFFECT_KINGS_SHIELD
+	jr nz, .run
+	ld a, [wEnemySDefLevel]
+	cp BASE_STAT_LEVEL + 2
+	jr nc, .run
+	ld hl, wEnemyDefLevel
+	call .raise2
+	ld hl, wEnemySDefLevel
+	call .raise2
+	ld a, 1
+	ldh [hBattleTurn], a
+	callfar CalcEnemyStats
+.run
+	newfarcall MSim_ComputeDamages
+	ld a, MSIM_T1_STATUS | 1 << MSIM_T1_PRIO_F
+	ld [wMSimT1Kind], a
+	ld a, MSIM_FIELD_PROTECT
+	ld [wMSimT1Effect], a
+	newfarcall MSim_RunVsSetup
+	push af
+	; (its stages and stats as before)
+	newfarcall MSim_RestoreEnemyLevels
+	jr MSim_HandicapDone
+
+.raise2
+	ld a, [hl]
+	add 2
+	cp MAX_STAT_LEVEL + 1
+	jr c, .raised
+	ld a, MAX_STAT_LEVEL
+.raised
+	ld [hl], a
+	ret
+
+MSim_ApplyProtect::
+; (MSim_ApplyT1Field, with farjp) Its Protect goes up before the player's mon
+; acts: the player's hit this turn does nothing (no contact, Knock Off or
+; recharge either). a = 0.
+	xor a
+	ld [wMSimPlayerHit], a
+	ld [wMSimPlayerHit + 1], a
+	ld [wMSimHitContact + MSIM_HC_P], a
+	ld hl, wMSimKnock
+	res MSIM_K_P_THIS, [hl]
+	ld hl, wMSimRecharge
+	res MSIM_P_RECHARGE_THIS_F, [hl]
 	ret
 
 MSim_PlayerMoveSlot:
