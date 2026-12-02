@@ -848,7 +848,135 @@ MSim_AddTeamValue:
 MSim_TeamValue:
 ; (MSim_TryCandidate) a = what the candidate's entry ability is worth to the
 ; rest of the battle, as a signed share of HP (it counts as dealing that much
-; more, and losing that much less):
+; more, and losing that much less): MSim_TeamValueHazards + MSim_WeatherValue.
+	call MSim_TeamValueHazards
+	push af
+	call MSim_WeatherValue
+	pop bc
+	add b
+	ret
+
+MSim_WeatherValue:
+; The weather the candidate brings (its ability or shard): +1/16 if it
+; replaces weather that helps the player's side and the new one doesn't
+; (the player's next mons face it too), -1/16 the other way round.
+	ld a, [wMSimWeatherBefore]
+	ld c, a
+	ld a, [wBattleWeather]
+	cp c
+	jr z, .none
+	ld b, a
+	ld a, c
+	call MSim_WeatherHelpsPlayer
+	sbc a
+	ld c, a ; $ff: the old weather helped the player
+	ld a, b
+	call MSim_WeatherHelpsPlayer
+	sbc a ; $ff: the new one does
+	cp c
+	jr z, .none
+	ld a, c
+	and a
+	ld a, 255 / 16
+	ret nz
+	ld a, -(255 / 16)
+	ret
+.none
+	xor a
+	ret
+
+MSim_WeatherHelpsPlayer:
+; a = weather: carry if it helps the player's mon: a weather ability (Swift
+; Swim, Rain Dish, Hydration; Chlorophyll, Solar Power, Photosynthesis; Sand
+; Rush, Sand Body; Slush Rush, Ice Body) or its type (Water in rain, Fire in
+; sun, Rock in a sandstorm, Ice in hail). Preserves bc.
+	push bc
+	cp WEATHER_RAIN
+	jr z, .rain
+	cp WEATHER_SUN
+	jr z, .sun
+	cp WEATHER_SANDSTORM
+	jr z, .sand
+	cp WEATHER_HAIL
+	jr z, .hail
+	pop bc
+	and a
+	ret
+.rain
+	ld a, WATER
+	call .type
+	jr z, .yes
+	ld hl, SwiftSwimPokemon_AI
+	ld d, BANK(SwiftSwimPokemon_AI)
+	call .list
+	jr c, .yes
+	ld hl, RainDishPokemon_AI
+	ld d, BANK(RainDishPokemon_AI)
+	call .list
+	jr c, .yes
+	ld hl, HydrationPokemon_AI
+	ld d, BANK(HydrationPokemon_AI)
+	jr .last
+.sun
+	ld a, FIRE
+	call .type
+	jr z, .yes
+	ld hl, ChlorophyllPokemon_AI
+	ld d, BANK(ChlorophyllPokemon_AI)
+	call .list
+	jr c, .yes
+	ld hl, SolarPowerPokemon_AI
+	ld d, BANK(SolarPowerPokemon_AI)
+	call .list
+	jr c, .yes
+	ld hl, PhotosynthesisPokemon_AI
+	ld d, BANK(PhotosynthesisPokemon_AI)
+	jr .last
+.sand
+	ld a, ROCK
+	call .type
+	jr z, .yes
+	ld hl, SandRushPokemon_AI
+	ld d, BANK(SandRushPokemon_AI)
+	call .list
+	jr c, .yes
+	ld hl, SandBodyPokemon_AI
+	ld d, BANK(SandBodyPokemon_AI)
+	jr .last
+.hail
+	ld a, ICE
+	call .type
+	jr z, .yes
+	ld hl, SlushRushPokemon_AI
+	ld d, BANK(SlushRushPokemon_AI)
+	call .list
+	jr c, .yes
+	ld hl, IceBodyPokemon_AI
+	ld d, BANK(IceBodyPokemon_AI)
+.last
+	call .list
+	pop bc
+	ret
+.yes
+	pop bc
+	scf
+	ret
+
+.type
+; z if the player's mon has type a
+	ld hl, wBattleMonType1
+	cp [hl]
+	ret z
+	inc hl
+	cp [hl]
+	ret
+
+.list
+	ld a, [wBattleMonSpecies]
+	jmp MSim_IsInFarAbilityList
+
+MSim_TeamValueHazards:
+; The candidate's entry ability, for the hazards:
 ; - Rock Snare / Caltropper / Venom Field / Silk Snare: +1/8 when that hazard
 ;   isn't on the player's side yet and the player has 2+ other healthy mons
 ;   (it lays it as it comes in, for the mons that come in later);
@@ -1297,6 +1425,8 @@ MSim_LoadCandidate:
 	call ByteFill
 
 	; its entry ability (first: Neutralizing Gas can switch off Hazard Guard)
+	ld a, [wBattleWeather]
+	ld [wMSimWeatherBefore], a
 	newfarcall MSim_EntryEffects ; engine/abilities/entry_sim.asm
 
 	; Sticky Web: -1 Speed (as for Spikes: not if it's immune to hazards)
