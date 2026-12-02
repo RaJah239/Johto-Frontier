@@ -26,7 +26,8 @@
 ;   player's: not through a Substitute, Resilience, and not Intimidate on
 ;   Scrappy / Oblivious; Contrary turns them around); Fog of War (resets
 ;   the player's raised stats);
-; - Clean Sweep (weather and screens gone), Light / Reflect Barrier,
+; - Clean Sweep (weather and screens gone), Light / Reflect Barrier, Sanctuary
+;   (Safeguard: the player's status moves and Toxic Spikes don't land),
 ;   Siegebreaker (the player's screens gone), Chrono Shift (Trick Room);
 ; - True Sight (Foresight), Disarm (the player's item knocked off: +1 Speed
 ;   for an Unburden mon).
@@ -37,7 +38,7 @@
 ;   gone off (it has only just come in, so its boost is still to come).
 ; Chaotic Boost's stat is random: MSim_TryCandidate counts it as a small
 ; bonus instead (IsChaoticBoostActive_Far).
-; Not simulated: hazard layers (they don't matter in a 1-on-1), Sanctuary.
+; Not simulated: hazard layers (they don't matter in a 1-on-1).
 
 DEF MSIM_ATK EQU 0 ; (wPlayerStatLevels / wEnemyStatLevels offsets)
 DEF MSIM_DEF EQU 1
@@ -289,6 +290,17 @@ MSim_EntryAbilities:
 	ld a, 5
 	ld [wEnemyReflectCount], a
 .no_reflect_barrier
+	; Sanctuary: Safeguard (no status moves or Toxic Spikes on it)
+	ld hl, SanctuaryPokemon
+	call .has
+	jr nc, .no_sanctuary
+	ld hl, wEnemyScreens
+	bit SCREENS_SAFEGUARD, [hl]
+	jr nz, .no_sanctuary
+	set SCREENS_SAFEGUARD, [hl]
+	ld a, 5
+	ld [wEnemySafeguardCount], a
+.no_sanctuary
 	ld hl, TrueSightPokemon
 	call .has
 	jr nc, .no_true_sight
