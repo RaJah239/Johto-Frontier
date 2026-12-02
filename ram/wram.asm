@@ -591,6 +591,7 @@ wSomeoneIsRampaging:: db
 
 wBattleEnd::
 
+UNION
 ; battle-only ability popup (ShowAbilityPopup in engine/battle/ability_popup.asm);
 ; only in use while that routine is on the stack
 wAbilityPopupSavedTiles:: ds ABILITY_SLIDE_TILES ; screen tiles under the popup
@@ -600,6 +601,94 @@ wAbilityPopupNewAttrs:: ds ABILITY_SLIDE_TILES
 wAbilityPkmn:: ds MON_NAME_LENGTH + 1 ; nickname + "'s"
 wAbilityName:: ds ABILITY_POPUP_NAME_LENGTH
 wAbilityPopupSide:: db ; ABILITY_POPUP_PLAYER or ABILITY_POPUP_ENEMY
+
+NEXTU
+; AI scratch (switch-in picker, 1-on-1 matchup sim, switch prediction): only
+; in use while an AI routine runs, and no ability popup shows then. Nothing
+; here is kept from one AI call to the next (those bytes: "AI Matchup Kept").
+wAIScratch::
+; FindForcedReplacementInOTParty keeps the move structs here while the
+; switch-in picker scans the parties
+wSwitchInSavedEnemyMove:: ds MOVE_LENGTH
+wSwitchInSavedPlayerMove:: ds MOVE_LENGTH
+
+; 1-on-1 matchup simulation (engine/battle/ai/matchup.asm); big-endian words
+wMSimEnemyHP:: dw
+wMSimPlayerHP:: dw
+wMSimEnemyDmg:: dw      ; the enemy's best hit (lowest roll)
+wMSimEnemyPrioDmg:: dw  ; its best priority hit
+wMSimPlayerDmg:: dw     ; the player's best hit (highest roll)
+wMSimPlayerPrioDmg:: dw ; its best priority hit
+wMSimEnemyHit:: dw      ; this turn's hits
+wMSimPlayerHit:: dw
+wMSimFlags:: db
+	ds 1 ; (wMSimMode: "AI Matchup Kept")
+wMSimTurns:: db
+wMSimBestIndex:: db
+wMSimBestTaken:: db
+wMSimMoveType:: db
+wMSimSide:: db
+wMSimFlags2:: db
+wMSimFlags3:: db
+wMSimEnemyHeal:: dw     ; HP its heal move restores (0 = none)
+wMSimPlayerHeal:: dw
+wMSimEnemyToxic:: db    ; bad poison counters
+wMSimPlayerToxic:: db
+wMSimEnemySleep:: db    ; sleep counters
+wMSimPlayerSleep:: db
+wMSimWeatherTurns:: db
+wMSimStartHP:: ds 4     ; wMSimEnemyHP and wMSimPlayerHP before a run
+
+; each side's best recharge-move hit (Hyper Beam; big-endian): used only when
+; it pays for the turn it then loses (MSim_*PickRecharge)
+wMSimEnemyHBDmg:: dw
+wMSimPlayerHBDmg:: dw
+wMSimRecharge:: db ; MSIM_*_RECHARGING_F / MSIM_*_RECHARGE_THIS_F / MSIM_T1_RECHARGE_F
+
+; MSim_RunBoost: "boost N times, then fight"
+wMSimBoostPtr:: dw       ; the boost's stat stage changes (MSim_BoostEffects)
+wMSimBoostsPlanned:: db  ; N for the plan being played out
+wMSimBoostsLeft:: db     ; boosts still to use in it
+wMSimStartRecharge:: db  ; wMSimRecharge at the start (with wMSimStartHP)
+wMSimBoostFirstHeal:: db ; the plan heals on the first turn, then boosts
+wMSimBoostPlayerLeft:: dw ; the player's HP left after the last plan's fight (big-endian)
+
+; each side's best Gale Wings hit (big-endian): priority on turns at full HP
+wMSimEnemyGWDmg:: dw
+wMSimPlayerGWDmg:: dw
+
+; MSim_EntryEffects: the player's stat stages changed (recompute its stats)
+wMSimEntryPlayerStats:: db
+
+; the matchup sim's per-side ability flags (MSim_SetupSides)
+wMSimFlags4:: db ; MSIM_*_TE_*: end-of-turn healing / Hydration / Solar Power
+wMSimFlags5:: db ; Poison Heal, Speed Boost
+wMSimSpeedSteps:: db ; Speed Boost stages gained so far: enemy (low nibble), player (high)
+
+; Rocky Helmet / Rough Skin in the matchup sim (engine/battle/ai/matchup.asm)
+wMSimPunish:: db    ; punishers (0-2) a contact hit runs into when each side attacks: the enemy's in the low nibble, the player's in the high
+wMSimContact:: ds 8   ; the contact hits of each kind of hit (MSIM_C_*)
+wMSimHitContact:: ds 3 ; of this turn's hit (MSIM_HC_*)
+wMSimKnock:: db        ; Knock Off as a side's strongest move (MSIM_K_*)
+wMSimChoice:: db       ; a Choice Band / Specs boosts a side's strongest move (MSIM_CH_*)
+wMSimFreeEnemy:: ds 3  ; a Choice-locked side's hit without the item and lock (MSim_ComputeFreeHits)
+wMSimFreePlayer:: ds 3
+
+wMSimFlags6:: db ; the matchup sim's held items: Berry, Harvest, Unburden, Focus Sash
+
+wMSimDrainRates:: db ; MSIM_*_DRAIN_KISS_F: best hits' 3/4 healing rates
+
+wMSimRecoil:: db ; MSIM_*_RECOIL_F
+
+wMSimTrapTurns:: db ; trap damage turns left (MSIM_TRAP_*_MASK)
+wMSimFieldTurns:: db ; the enemy's first-turn field effects (MSIM_FIELD_*_MASK)
+
+wMSimPlayerBoostPtr:: dw ; the player's boost (MSim_BoostEffects entry)
+
+wAIPredictTypes:: ds 2 ; AI_PredictSwitchIn: a player mon's types
+wAIPredictMoves:: db ; AI_PredictSwitchIn: the tied attacks (bit = move slot)
+wAIScratchEnd::
+ENDU
 
 
 SECTION UNION "Miscellaneous", WRAM0
@@ -3387,65 +3476,15 @@ wBattleAnimBank:: db
 wBattleAnimParentBank:: db
 
 
-SECTION "AI Switch-In Save", WRAM0
+SECTION "AI Matchup Kept", WRAM0
 
-; FindForcedReplacementInOTParty keeps the move structs here while the
-; switch-in picker scans the parties
-wSwitchInSavedEnemyMove:: ds MOVE_LENGTH
-wSwitchInSavedPlayerMove:: ds MOVE_LENGTH
-
-
-SECTION "AI Matchup Sim", WRAM0
-
-; 1-on-1 matchup simulation (engine/battle/ai/matchup.asm); big-endian words
-wMSimEnemyHP:: dw
-wMSimPlayerHP:: dw
-wMSimEnemyDmg:: dw      ; the enemy's best hit (lowest roll)
-wMSimEnemyPrioDmg:: dw  ; its best priority hit
-wMSimPlayerDmg:: dw     ; the player's best hit (highest roll)
-wMSimPlayerPrioDmg:: dw ; its best priority hit
-wMSimEnemyHit:: dw      ; this turn's hits
-wMSimPlayerHit:: dw
-wMSimFlags:: db
-wMSimMode:: db
-wMSimTurns:: db
-wMSimBestIndex:: db
-wMSimBestTaken:: db
-wMSimMoveType:: db
-wMSimSide:: db
-wMSimFlags2:: db
-wMSimFlags3:: db
-wMSimEnemyHeal:: dw     ; HP its heal move restores (0 = none)
-wMSimPlayerHeal:: dw
-wMSimEnemyToxic:: db    ; bad poison counters
-wMSimPlayerToxic:: db
-wMSimEnemySleep:: db    ; sleep counters
-wMSimPlayerSleep:: db
-wMSimWeatherTurns:: db
-wMSimStartHP:: ds 4     ; wMSimEnemyHP and wMSimPlayerHP before a run
-
-
-SECTION "AI Matchup Recharge", WRAM0
-; each side's best recharge-move hit (Hyper Beam; big-endian): used only when
-; it pays for the turn it then loses (MSim_*PickRecharge)
-wMSimEnemyHBDmg:: dw
-wMSimPlayerHBDmg:: dw
-wMSimRecharge:: db ; MSIM_*_RECHARGING_F / MSIM_*_RECHARGE_THIS_F / MSIM_T1_RECHARGE_F
-
-SECTION "AI Matchup Boosts", WRAMX, BANK[1]
-; MSim_RunBoost: "boost N times, then fight"
-wMSimBoostPtr:: dw       ; the boost's stat stage changes (MSim_BoostEffects)
-wMSimBoostsPlanned:: db  ; N for the plan being played out
-wMSimBoostsLeft:: db     ; boosts still to use in it
-wMSimStartRecharge:: db  ; wMSimRecharge at the start (with wMSimStartHP)
-wMSimBoostFirstHeal:: db ; the plan heals on the first turn, then boosts
-wMSimBoostPlayerLeft:: dw ; the player's HP left after the last plan's fight (big-endian)
-
-SECTION "AI Matchup Sim Gale Wings", WRAM0
-; each side's best Gale Wings hit (big-endian): priority on turns at full HP
-wMSimEnemyGWDmg:: dw
-wMSimPlayerGWDmg:: dw
-
+; kept between AI calls (not in wAIScratch)
+wMSimMode:: db ; MSIM_MODE_*: set by the caller of the switch-in picker / sim
+; AI_SimMoveChoice found a move that wins against this player species (0:
+; none): AI_MatchupSwitch then keeps the mon in to use it
+wMSimMoveWinsVs:: db
+; the player's boosts planned (high nibble; 0 between runs) / left in this run (low)
+wMSimPlayerBoostTurns:: db
 
 ; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
 SECTION "Magic Bounce", WRAM0
@@ -3460,39 +3499,6 @@ SECTION "Contact Recoil", WRAM0
 wContactHitPending:: db
 
 ; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
-SECTION "AI Matchup Entry Sim", WRAM0
-
-; MSim_EntryEffects: the player's stat stages changed (recompute its stats)
-wMSimEntryPlayerStats:: db
-; AI_SimMoveChoice found a move that wins against this player species (0:
-; none): AI_MatchupSwitch then keeps the mon in to use it
-wMSimMoveWinsVs:: db
-
-SECTION "AI Matchup Turn End", WRAM0
-
-; the matchup sim's per-side ability flags (MSim_SetupSides)
-wMSimFlags4:: db ; MSIM_*_TE_*: end-of-turn healing / Hydration / Solar Power
-wMSimFlags5:: db ; Poison Heal, Speed Boost
-wMSimSpeedSteps:: db ; Speed Boost stages gained so far: enemy (low nibble), player (high)
-
-SECTION "AI Matchup Contact", WRAM0
-
-; Rocky Helmet / Rough Skin in the matchup sim (engine/battle/ai/matchup.asm)
-wMSimPunish:: db    ; punishers (0-2) a contact hit runs into when each side attacks: the enemy's in the low nibble, the player's in the high
-wMSimContact:: ds 8   ; the contact hits of each kind of hit (MSIM_C_*)
-wMSimHitContact:: ds 3 ; of this turn's hit (MSIM_HC_*)
-wMSimKnock:: db        ; Knock Off as a side's strongest move (MSIM_K_*)
-wMSimChoice:: db       ; a Choice Band / Specs boosts a side's strongest move (MSIM_CH_*)
-wMSimFreeEnemy:: ds 3  ; a Choice-locked side's hit without the item and lock (MSim_ComputeFreeHits)
-wMSimFreePlayer:: ds 3
-
-SECTION "AI Matchup Items", WRAM0
-
-wMSimFlags6:: db ; the matchup sim's held items: Berry, Harvest, Unburden, Focus Sash
-
-SECTION "AI Matchup Drain", WRAM0
-
-wMSimDrainRates:: db ; MSIM_*_DRAIN_KISS_F: best hits' 3/4 healing rates
 
 SECTION "AI Teleport Plan", WRAM0
 
@@ -3505,25 +3511,6 @@ wAISwitchCount:: db ; voluntary switches the enemy made this battle (AI_Switch)
 SECTION "AI Player Switches", WRAM0
 
 wAIPlayerSwitchCount:: db ; voluntary switches the player made this battle (from the battle menu), at most 255
-
-SECTION "AI Matchup Recoil", WRAM0
-
-wMSimRecoil:: db ; MSIM_*_RECOIL_F
-
-SECTION "AI Matchup Traps", WRAM0
-
-wMSimTrapTurns:: db ; trap damage turns left (MSIM_TRAP_*_MASK)
-wMSimFieldTurns:: db ; the enemy's first-turn field effects (MSIM_FIELD_*_MASK)
-
-SECTION "AI Matchup Player Setup", WRAM0
-
-wMSimPlayerBoostPtr:: dw ; the player's boost (MSim_BoostEffects entry)
-wMSimPlayerBoostTurns:: db ; boosts planned (high nibble) / left in this run (low)
-
-SECTION "AI Switch Prediction RAM", WRAM0
-
-wAIPredictTypes:: ds 2 ; AI_PredictSwitchIn: a player mon's types
-wAIPredictMoves:: db ; AI_PredictSwitchIn: the tied attacks (bit = move slot)
 
 SECTION "AI Matchup Save", WRAMX, BANK[5]
 
