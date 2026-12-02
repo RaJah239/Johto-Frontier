@@ -2668,6 +2668,7 @@ _FlyMap:
 	call FlyMap
 	ld b, SCGB_POKEGEAR_PALS
 	call GetSGBLayout
+	call FlyMap_SetMiniPalettes
 	call SetDefaultBGPAndOBP
 .loop
 	call JoyTextDelay
@@ -2836,6 +2837,13 @@ GetMapCursorCoordinates:
 	add hl, bc
 	ld [hl], e
 	ld hl, 5
+	add hl, bc
+	ld [hl], d
+; the mask is the next struct
+	ld hl, SPRITEANIMSTRUCT_LENGTH + 4
+	add hl, bc
+	ld [hl], e
+	ld hl, SPRITEANIMSTRUCT_LENGTH + 5
 	add hl, bc
 	ld [hl], d
 	ret
@@ -3219,7 +3227,7 @@ TownMapPals:
 INCLUDE "gfx/pokegear/town_map_palette_map.asm"
 
 TownMapMon:
-; Draw the FlyMon icon at town map location
+; Draw the FlyMon mini at town map location, with its mask behind it.
 
 ; Get FlyMon species
 	ld a, [wCurPartyMon]
@@ -3235,10 +3243,16 @@ TownMapMon:
 
 .got_species
 	ld [wTempIconSpecies], a
-; Get FlyMon icon
-	ld e, $08 ; starting tile in VRAM
-	farcall GetSpeciesIcon
-; Animation/palette
+	ld [wCurIcon], a
+; Get FlyMon mini and mask
+	ld a, MON_DVS
+	call GetPartyParamLocation
+	ld a, $08 ; starting tile in VRAM
+	ld [wCurIconTile], a
+	newfarcall GetMiniGFXWithDVs
+	ld a, $18
+	newfarcall GetMiniMask_a
+; Animation: the mini, then the mask behind it
 	depixel 0, 0
 	ld a, SPRITE_ANIM_OBJ_PARTY_MON
 	call InitSpriteAnimStruct
@@ -3248,6 +3262,48 @@ TownMapMon:
 	ld hl, SPRITEANIMSTRUCT_ANIM_SEQ_ID
 	add hl, bc
 	ld [hl], SPRITE_ANIM_FUNC_NULL
+	push bc
+	depixel 0, 0
+	ld a, SPRITE_ANIM_OBJ_PARTY_MON
+	call InitSpriteAnimStruct
+	ld hl, SPRITEANIMSTRUCT_TILE_ID
+	add hl, bc
+	ld [hl], $18
+	ld hl, SPRITEANIMSTRUCT_ANIM_SEQ_ID
+	add hl, bc
+	ld [hl], SPRITE_ANIM_FUNC_NULL
+	pop bc
+	ret
+
+FlyMap_SetMiniPalettes:
+; OBJ palette 4 for the mini and 5 (all white) for its mask, and their OAM attributes.
+	ld a, [wTempIconSpecies]
+	ld [wCurPartySpecies], a
+	ld a, MON_DVS
+	call GetPartyParamLocation
+	ld c, l
+	ld b, h
+	ld a, [wTempIconSpecies]
+	ld e, 4
+	newfarcall SetMiniPalette
+	ld e, 5
+	farcall SetMiniMaskPalette
+	ld hl, wShadowOAMSprite00Attributes
+	ld de, 4
+	ld c, 4
+	ld a, 4
+.mini
+	ld [hl], a
+	add hl, de
+	dec c
+	jr nz, .mini
+	ld c, 4
+	ld a, 5
+.mask
+	ld [hl], a
+	add hl, de
+	dec c
+	jr nz, .mask
 	ret
 
 TownMapPlayerIcon:

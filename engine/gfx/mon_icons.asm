@@ -41,7 +41,7 @@ SetDexMonMiniColor_NoShiny:
 	inc a
 	ld e, a
 	ld a, [wTempIconSpecies]
-	farcall SetDexMiniPalette_NoShiny
+	newfarcall SetDexMiniPalette_NoShiny
 	jr SetDexMonMiniOAMPalette
 
 SetDexMonMiniColor_SpritePage:
@@ -50,7 +50,7 @@ SetDexMonMiniColor_SpritePage:
 	inc a
 	ld e, a
 	ld a, [wTempIconSpecies]
-	farcall SetDexMiniPalette
+	newfarcall SetDexMiniPalette
 	; fallthrough
 
 SetDexMonMiniOAMPalette:
@@ -265,7 +265,7 @@ NamingScreen_InitAnimatedMonIcon:
 	ld bc, wTempMonDVs
 	ld a, [wTempIconSpecies]
 	ld e, 4 ; OBJ palette 4
-	farcall SetMiniPalette
+	newfarcall SetMiniPalette
 	ld a, 4
 	call SetMenuMonMiniColor
 	ld a, [wTempIconSpecies]
@@ -288,7 +288,7 @@ MoveList_InitAnimatedMonIcon:
 	ld c, l
 	ld a, [wTempIconSpecies]
 	ld e, 1 ; OBJ palette 1
-	farcall SetMiniPalette
+	newfarcall SetMiniPalette
 	ld a, 1
 	call SetMenuMonMiniColor
 	ld a, MON_DVS
@@ -362,7 +362,7 @@ Trade_LoadMonIconGFX:
 	ld [wCurIcon], a
 	push bc
 	ld e, 1 ; OBJ palette 1
-	farcall SetMiniPalette
+	newfarcall SetMiniPalette
 	ld e, 6 ; the mask's palette: all white
 	farcall SetMiniMaskPalette
 	pop hl
