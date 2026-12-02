@@ -13,10 +13,15 @@ _Option:
 	xor a
 	ld [wOptionsScrollOffset], a
 	ld [wJumptableIndex], a
+	call Options_LoadEdgeTiles
 	call OptionsMenu_Redraw
 	call WaitBGMap
-	ld b, SCGB_DIPLOMA
+	ld b, SCGB_PLAIN
 	call GetSGBLayout
+	ld hl, Options_BGPalettes
+	ld de, wBGPals1
+	ld bc, 1 palettes
+	call FarCopyColorWRAM
 	call SetDefaultBGPAndOBP
 
 .joypad_loop
@@ -55,12 +60,41 @@ _Option:
 	ldh [hInMenu], a
 	ret
 
+Options_LoadEdgeTiles:
+	ld hl, .EdgeTiles
+	ld de, vTiles2 tile $00
+	lb bc, BANK(.EdgeTiles), 3
+	jmp DecompressRequest2bpp
+
+.EdgeTiles:
+	INCBIN "gfx/options/edge.2bpp.lz"
+
+Options_BGPalettes:
+	INCLUDE "gfx/options/options_bg.pal"
+
+Options_DrawEdges:
+	hlcoord 0, 0
+	ld a, $01 ; left edge tile
+	ld bc, SCREEN_WIDTH - 2
+	ld d, DESCRIPTION_BOX_Y
+.edge_loop
+	ld [hli], a
+	inc a ; $02 = right edge tile
+	add hl, bc
+	ld [hli], a
+	dec a ; $01 = left edge tile
+	dec d
+	jr nz, .edge_loop
+	ret
+
 OptionsMenu_Redraw:
 	xor a
 	ldh [hBGMapMode], a
 	hlcoord 0, 0
-	lb bc, SCREEN_HEIGHT - 2, SCREEN_WIDTH - 2
-	call Textbox
+	ld a, " "
+	lb bc, DESCRIPTION_BOX_Y, SCREEN_WIDTH
+	call FillBoxWithByte
+	call Options_DrawEdges
 	call OptionsMenu_DrawLabels
 	call OptionsMenu_LoadOptions
 	call Options_UpdateCursorPosition
