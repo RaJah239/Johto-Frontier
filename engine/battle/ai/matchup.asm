@@ -851,10 +851,15 @@ MSim_AddTeamValue:
 MSim_TeamValue:
 ; (MSim_TryCandidate) a = what the candidate's entry ability is worth to the
 ; rest of the battle, as a signed share of HP (it counts as dealing that much
-; more, and losing that much less): MSim_TeamValueHazards + MSim_WeatherValue.
+; more, and losing that much less): MSim_TeamValueHazards + MSim_WeatherValue
+; + MSim_StatDropValue (engine/battle/ai/sim_moves.asm).
 	call MSim_TeamValueHazards
 	push af
 	call MSim_WeatherValue
+	pop bc
+	add b
+	push af
+	newfarcall MSim_StatDropValue
 	pop bc
 	add b
 	ret

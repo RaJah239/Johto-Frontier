@@ -823,3 +823,57 @@ AI_LastingValue::
 	dba SlushRushPokemon_AI
 	dba IceBodyPokemon_AI
 	db -1
+
+MSim_StatDropValue::
+; (newfarcall, MSim_TeamValue) The candidate's entry ability lowered the
+; player's mon's stat as it came in (Intimidate: Attack, Infernal Howl: Sp.
+; Atk, the one it attacks with; Stifling Aura: Speed): +1/16, since the drop
+; stays for the next mons it faces, and the candidate can switch out and come
+; back to do it again. a = the worth (0 if none).
+	ld a, [wMSimEntryPlayerStats]
+	and 1
+	ret z
+	ld a, [wBattleMonSpecies]
+	newfarcall IsContrarySpecies
+	jr c, .none
+	newfarcall MSim_PlayerHitsSpecial
+	ld c, a ; 1: special
+	ld hl, .Lists
+.loop
+	ld a, [hli]
+	cp -1
+	jr z, .none
+	ld b, a ; 0: physical, 1: special, 2: either
+	ld a, [hli]
+	ld d, a
+	ld a, [hli]
+	push hl
+	ld h, [hl]
+	ld l, a
+	ld a, [wEnemyMonSpecies]
+	push bc
+	call IsInFarByteList
+	pop bc
+	pop hl
+	inc hl
+	jr nc, .loop
+	ld a, b
+	cp 2
+	jr z, .worth
+	cp c
+	jr nz, .none
+.worth
+	ld a, 255 / 16
+	ret
+.none
+	xor a
+	ret
+
+.Lists:
+	db 0
+	dba IntimidatePokemon
+	db 1
+	dba InfernalHowlPokemon
+	db 2
+	dba StiflingAuraPokemon
+	db -1
