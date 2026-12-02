@@ -176,7 +176,7 @@ These run after everything above and can override it.
 Last of all, the AI plays out every move it was seriously considering: any move whose score is close to its favourite's. It asks: "if I use this move now and then fight on as well as I can, do I win?" It uses the same simulation as [the 1-on-1 check](#the-1-on-1-check).
 - **Attacks** hit with their own damage (weakest roll) and priority on the first turn. An attack that would do nothing now (Dream Eater while you're awake, or a move you're immune to) isn't played out, so it can't "win".
 - **Choice items:** a Pokémon holding a Choice Band, Specs or Scarf that isn't locked into a move yet stays locked into the attack it plays out, so it keeps using that attack for the rest of the fight (a weak priority move or a resisted attack rarely wins that way). It never plays out a status move with a Choice item: it would be stuck with it.
-- **Accuracy:** an attack that can miss (below 100%, counting Keen Eye) only wins if it also wins after missing on the first turn. Against a sleeping target or with No Guard it can't miss.
+- **Accuracy:** an attack that can miss (below 100%, counting Keen Eye) only wins if it also wins after missing on the first turn. Against a sleeping target or with No Guard it can't miss. Bosses also rank such wins by the chance the move hits on every turn of the winning fight, so a win that needs fewer risky hits comes first.
 - **Hyper Beam and Giga Impact** cost the next turn: when it plays one out, its Pokémon does nothing the turn after (unless it has Overdrive). So it no longer thinks "Hyper Beam every turn" wins a fight it would lose, and it will often use a normal attack first and save Hyper Beam for the knock-out.
 - **Boosting moves** start a set-up plan (see [Setting up](#the-1-on-1-check) below): it boosts once, twice or more before attacking, healing in between when it needs to, with you getting a hit every turn. If any number of boosts wins, the boosting move wins. A boost that raises nothing (its stats are all at +6), or any boost with Contrary, isn't played out.
 - **Healing moves** heal on the first turn, but they're only tried when it actually needs to heal: it can't knock you out first, your next hit (two hits, if it's slower) would knock it out, and the heal is bigger than that hit. Otherwise healing early would just waste a turn. If just fighting on after the heal would lose, it also tries healing and then setting up, so a Pokémon that's in knock-out range can heal first and then boost its way to a win.
@@ -193,7 +193,8 @@ Last of all, the AI plays out every move it was seriously considering: any move 
 - **Reflect and Light Screen** (not when already up): from the turn they go up, your hits of that kind are halved for 5 turns. Not against Infiltrator.
 - **Stat-lowering moves** (Growl, Charm, Screech, Scary Face and the like, 1 or 2 stages, down to -6): from the turn they land, your hits (Attack or Sp. Atk, whichever you hit with), its hits on you (Defense or Sp. Def, whichever it hits) or the turn order (Speed) change by the stage multipliers. Not through a Substitute or Mist, nor against Contrary or Magic Bounce.
 - **Weather moves** (Rain Dance, Sunny Day, Sandstorm, Hail; not when that weather is up): the weather is set for 5 turns (16 with a Weather Rock), damage and speed are worked out again for it, and the fight goes on.
-- **Substitute:** costs 1/4 of its max HP (fails at or below that) and takes your next hits until they add up to its HP (1 to 3 hits; Infiltrator goes through it).
+- **Substitute:** costs 1/4 of its max HP (fails at or below that) and takes your next hits until they add up to its HP (1 to 3 hits; Infiltrator goes through it). If fighting on behind it loses and its Pokémon has a boosting move, it also plays out putting the Substitute up and then setting up behind it. Your hit that turn lands on its Pokémon if you're faster, else on the Substitute.
+- **Baton Pass:** when its Pokémon has raised stats and nothing wins, it plays out each teammate coming in with those stages (after your hit if you're faster; free if it's faster). If one wins, Baton Pass wins, and that teammate is the one it passes to.
 - **Trick Room** (not when it's up already): the turn order flips from the turn it goes up, for that turn and 4 more.
 - **Destiny Bond:** when it moves first and your hit would knock it out this turn (no Sturdy or Focus Sash), your Pokémon goes down with it.
 - **Perish Song:** when your Pokémon can't switch out (its Mean Look or Wrap, or you have nothing to switch to) and isn't perishing already, its Pokémon can switch out (another Pokémon left, not trapped), and it lives through the next 3 turns: your Pokémon perishes.
@@ -221,7 +222,7 @@ A few more checks cover what the 1-on-1 doesn't:
 - **Last turn:** when no move wins, it moves first but can't survive your next hit (your strongest roll; no Focus Sash or Sturdy, and you have no priority move), and its best attack would take less than a third of your HP, it spends its last move on something that outlasts its Pokémon: Spikes, Stealth Rock, Toxic Spikes or Sticky Web (not up yet, and you have another Pokémon), Reflect or Light Screen (not up yet), a status move (you have no status, Substitute or Safeguard) or Leech Seed (you aren't seeded or behind a Substitute).
 - **Your likely switch-in:** when it has a winning move and you'll likely switch out (you've switched out before this battle, or you're locked into a status move or a move its Pokémon resists), it works out which of your healthy benched Pokémon its best moves hit worst (by type). It only counts Pokémon you've sent out this battle: it doesn't know the rest of your team. Among the moves tied for its best, the attacks that would do less damage to that Pokémon (worked out with its real stats, types and ability, as it comes in) lose the tie. So with Thunderbolt and Surf both winning, it uses Surf if your Ground type is waiting, and Waterfall over Surf if your waiting Pokémon has high Sp. Def and low Defense.
 - **Something that lasts, for free:** when a move wins anyway and its Pokémon would still win after spending its first turn doing nothing, it uses that turn on something that outlasts the fight: entry hazards (you have two or more other healthy Pokémon), Reflect or Light Screen (it has another Pokémon to pass them to) or a status move (you'll likely switch out: your Pokémon keeps the status when it comes back). Not against Magic Bounce or while Taunted.
-- **Clearing hazards:** Rapid Spin and Defog clear the entry hazards on both sides (Defog also the screens and the weather). When hazards are on its side, it has other Pokémon to send in, and your side has none (or fewer of your Pokémon would walk into them), it clears them: first, when a move wins anyway and a free turn still wins; or when no move wins and its best attack would take less than a third of your HP. Not Defog while its own Reflect, Light Screen or Safeguard is up.
+- **Clearing hazards:** Rapid Spin and Defog clear the entry hazards on both sides (the Spin Guard ability clears only its own side) (Defog also the screens and the weather). When hazards are on its side, it has other Pokémon to send in, and your side has none (or fewer of your Pokémon would walk into them), it clears them: first, when a move wins anyway and a free turn still wins; or when no move wins and its best attack would take less than a third of your HP. Not Defog while its own Reflect, Light Screen or Safeguard is up.
 
 ## Switching
 
@@ -277,6 +278,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 **Its other Pokémon** are played out as if they switched in right now:
 - they take Spikes and Stealth Rock damage exactly as the battle would (not with Heavy Boots, Hazard Guard or Spin Guard; Spikes not on Flying types)
 - Sticky Web lowers their Speed
+- Toxic Spikes poison them (not when they ignore hazards or don't touch the ground, are Poison or Steel types, already have a status, or have Safeguard, Leaf Guard in the sun, Serenity or Immunity)
 - **their entry ability goes off** (see [Entry abilities](#entry-abilities))
 - they take your strongest hit as they come in (Sturdy and a Focus Sash save them at full HP). If that hit is your Hyper Beam (when it's worth it, as above), you lose your first turn of the 1-on-1 recharging
 - then the 1-on-1 starts, with their stat changes reset. A Pokémon that knows Haze, Roar or Whirlwind is also played out using it first against your boosted Pokémon.
@@ -302,9 +304,11 @@ Two more rules stop it being exploited:
 
 **Sacrificing to keep the winner fresh (bosses):** when no Pokémon would win coming in to your hit, but one would win coming in for free (as it does after a knock-out), a boss stays in and fights to the end instead of dragging that Pokémon in to take a hit. Its winner then comes in for free when the losing Pokémon goes down.
 
-**Keeping the only answer (bosses):** a boss won't spend a Pokémon that's its only answer to another of your Pokémon. Before it switches in a Pokémon just to hit harder (one that doesn't win), and before it sends one in after a knock-out when none of its Pokémon win, it checks your other healthy Pokémon you've already sent out this battle: if that Pokémon is the only one of its team that beats one of them (each coming in for free), it keeps it back. It stays in instead, or sends in the next hardest hitter as fodder (if none does anything, the answer goes in after all). It plays out at most 6 of these fights per decision.
+**Keeping the only answer (bosses):** a boss won't spend a Pokémon that's its only answer to another of your Pokémon. Against one of yours at half HP or less, only a clean win counts (losing at most 1/8 of its HP), so it keeps its revenge killer for it. Before it switches in a Pokémon just to hit harder (one that doesn't win), and before it sends one in after a knock-out when none of its Pokémon win, it checks your other healthy Pokémon you've already sent out this battle: if that Pokémon is the only one of its team that beats one of them (each coming in for free), it keeps it back. It stays in instead, or sends in the next hardest hitter as fodder (if none does anything, the answer goes in after all). It plays out at most 6 of these fights per decision.
 
 **Switching ahead of you (bosses):** when its Pokémon beats yours but you'll likely switch out (you switch a lot, or you're stuck with a weak move) to a healthy Pokémon you've already sent out this battle that resists every attack of its Pokémon and wins that 1-on-1, a boss switches at the same time to a Pokémon that beats both that switch-in and your Pokémon that's out now. It plays your switch-in out as if it had just come in (stat stages reset).
+
+**Sending in a Pokémon ahead of your switch (bosses):** after a knock-out, when you'll likely switch out, the winner it picks should also beat your seen Pokémon that walls it (coming in for free). If it doesn't, it picks the next best winner that does (if any).
 
 **Not played out:**
 - critical hits (except that bosses prefer wins that hold against one, below) and added effects (paralysis chances, flinching, confusion), and the chance a trap lasts longer than the counted turns
@@ -330,7 +334,14 @@ When the AI plays out bringing a Pokémon in (switching, or picking one after a 
 - **Provocateur:** Taunts your Pokémon, so its healing moves stop working
 - Chaotic Boost's stat is random, so it only counts as a small bonus
 
-Sanctuary and the hazard-laying abilities (Rock Snare, Caltropper, Venom Field, Silk Snare) don't change a one-on-one.
+- **Sanctuary:** puts up Safeguard, so your status moves and Toxic Spikes don't land on it
+
+**Your Pokémon coming in** (the ones it predicts you'll switch to) are played out the same way: their entry ability (weather, Natural Cure, Seedfall, their own stat boosts, Intimidate and the like on its Pokémon, Fog of War, Clean Sweep, the Barriers, Sanctuary, Siegebreaker, Chrono Shift, Provocateur), their weather shard, and the hazards on your side.
+
+**Worth later in the battle:** some entry abilities don't change a one-on-one but help the Pokémon that come in after. When it picks a Pokémon, it counts these as a share of HP (as if that Pokémon took that much more off you and lost that much less):
+- **Rock Snare, Caltropper, Venom Field, Silk Snare:** +1/8 when that hazard isn't on your side yet and you have 2 or more other healthy Pokémon.
+- **Spin Guard** (it clears the hazards on its own side as it comes in; your side keeps yours): +1/8 when hazards are on its side and it has another Pokémon left, +1/8+1/16 with two or more kinds of hazard.
+- **Weather wars:** +1/16 when the weather it brings (ability or shard) replaces weather that helps your Pokémon (a weather ability, or Water in rain, Fire in sun, Rock in sand, Ice in hail) with one that doesn't, -1/16 the other way round.
 
 ### Pivoting instead of switching
 90% of the time, whenever it decides to switch (the 1-on-1 check above or [Smart switching](#smart-switching)), it first checks whether it can hit on the way out:
@@ -399,10 +410,14 @@ Switching is weaker for regular trainers than for bosses. Bosses are the trainer
 | Keeps back its only answer to another of your Pokémon | yes | no |
 | Counts a near win on its weakest rolls as a win | yes | no |
 | Prefers wins that hold against one critical hit | yes | no |
+| Ranks risky moves by the chance every hit lands | yes | no |
+| Takes wins that need a Speed tie | yes | no |
+| Picks after a knock-out that also beat your likely switch-in | yes | no |
 | Weighs how many healthy Pokémon each side has when switching | yes | no |
 
 - **Near wins:** when no move wins on its weakest rolls (and your strongest), but the move that does the most damage would leave your Pokémon with at most about 7.5% of its max HP, a boss counts it as a win: on average rolls it would knock you out first.
 - **Critical hits:** for each winning attack, a boss also plays out the fight with your first hit a critical hit (1.5x). A win that holds ranks above one that a critical hit would turn (still below a 100%-accurate win of either kind, if the move can miss).
+- **Speed ties:** when no move wins and its Pokémon ties yours in Speed (not under Trick Room), a boss plays out its strongest attack again with its Pokémon moving first. If that wins, it takes the coin flip (ranked below any sure win).
 
 - The limit covers every switch the AI chooses (the 1-on-1 check, smart switching, and the 10% Teleport switch). After it, a regular trainer stays in and fights, and also won't use a pivot move or Teleport to leave.
 - Pivot moves (U-turn, Volt Switch) and Teleport don't count toward the limit.
