@@ -335,7 +335,10 @@ AI_MatchupSwitch:
 	ld a, [wMSimBestDealt]
 	cp b
 	jr c, .stay
+	; (bosses) not the only answer to another of the player's mons
 	ld a, [wMSimDealtIndex]
+	call MSim_AnswerKept
+	jr c, .stay
 
 .switch
 	push af
@@ -529,6 +532,7 @@ AI_MatchupPick:
 ; entry hit (cleared afterwards).
 	call MSim_Begin
 	call MSim_FindBest
+	call MSim_KeepAnswer
 	call MSim_End
 	xor a
 	ld [wMSimMode], a
@@ -560,6 +564,14 @@ MSim_FindBest:
 	ld a, [wCurOTMon]
 	cp b
 	jr z, .next
+	; (MSim_KeepAnswer) kept for another of the player's mons
+	push bc
+	ld a, b
+	call MSim_CandidateBit
+	ld hl, wMSimExclude
+	and [hl]
+	pop bc
+	jr nz, .next
 	; don't bring in a stat-lowering entry ability that a Contrary
 	; player mon would profit from
 	ld hl, wOTPartySpecies
@@ -1211,6 +1223,9 @@ MSim_CandidateDamages:
 ; (MSim_TryCandidate) MSim_ComputeDamages for OT party mon wMSimCandIndex,
 ; with the hits worked out the first time it was played out since the last
 ; MSim_SaveField (they're the same: same player's mon and field).
+	ld a, [wMSimHitsOff]
+	and a
+	jr nz, MSim_ComputeDamages ; (MSim_IsOnlyAnswer: another player's mon)
 	ld a, [wMSimCandIndex]
 	call MSim_CandidateBit
 	ld hl, wMSimHitsCached
@@ -6345,6 +6360,8 @@ MSim_SaveField:
 	; (a new player's mon or field: no hits kept from before)
 	xor a
 	ld [wMSimHitsCached], a
+	ld [wMSimHitsOff], a
+	ld [wMSimExclude], a
 	ld de, wMSimSavedField
 	ld hl, wPlayerAtkLevel
 	ld c, MSIM_SAVED_LEVELS_LENGTH

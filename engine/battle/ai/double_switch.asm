@@ -25,26 +25,7 @@ MSim_DoubleSwitch:
 	call MSim_Begin
 	; keep the player's mon and the field (MSim_SaveField will hold the
 	; switch-in's)
-	ld hl, wBattleMonSpecies
-	ld de, wMSimSavedPlayerMon
-	ld c, MSIM_SAVED_PLAYER_LENGTH
-	call MSim_ToSaveBank
-	ld hl, wPlayerStats
-	ld c, NUM_BATTLE_STATS * 2
-	call MSim_ToSaveBank
-	ld hl, wPlayerSubStatus5
-	ld c, 1
-	call MSim_ToSaveBank
-	ld hl, wPlayerEncoreCount
-	ld c, 1
-	call MSim_ToSaveBank
-	ld hl, wPlayerToxicCount
-	ld c, 1
-	call MSim_ToSaveBank
-	ld hl, wMSimSavedField
-	ld de, wMSimSavedFieldCopy
-	ld c, MSIM_SAVED_FIELD_LENGTH
-	call MSim_CopyInSaveBank
+	call MSim_SavePlayerMon
 	ld a, [wAIPredictTypes]
 	ld c, a
 	call MSim_LoadPlayerMon
@@ -61,7 +42,7 @@ MSim_DoubleSwitch:
 	cp $ff
 	jr z, .stay
 	ld [wAIPredictTypes + 1], a
-	call .PutBackPlayer
+	call MSim_PutBackPlayer
 	; it must also beat the player's mon that's out now
 	ld a, [wAIPredictTypes + 1]
 	ld b, a
@@ -83,12 +64,36 @@ MSim_DoubleSwitch:
 .stay
 	xor a
 	ld [wMSimMode], a
-	call .PutBackPlayer
+	call MSim_PutBackPlayer
 	call MSim_End
 	and a
 	ret
 
-.PutBackPlayer:
+MSim_SavePlayerMon:
+; Keep the player's mon and the field (MSim_PutBackPlayer puts them back)
+; before MSim_LoadPlayerMon loads another of the player's mons.
+	ld hl, wBattleMonSpecies
+	ld de, wMSimSavedPlayerMon
+	ld c, MSIM_SAVED_PLAYER_LENGTH
+	call MSim_ToSaveBank
+	ld hl, wPlayerStats
+	ld c, NUM_BATTLE_STATS * 2
+	call MSim_ToSaveBank
+	ld hl, wPlayerSubStatus5
+	ld c, 1
+	call MSim_ToSaveBank
+	ld hl, wPlayerEncoreCount
+	ld c, 1
+	call MSim_ToSaveBank
+	ld hl, wPlayerToxicCount
+	ld c, 1
+	call MSim_ToSaveBank
+	ld hl, wMSimSavedField
+	ld de, wMSimSavedFieldCopy
+	ld c, MSIM_SAVED_FIELD_LENGTH
+	jmp MSim_CopyInSaveBank
+
+MSim_PutBackPlayer:
 	xor a ; (no hits kept against the other mon)
 	ld [wMSimHitsCached], a
 	ld hl, wMSimSavedPlayerMon
@@ -183,4 +188,183 @@ MSim_CopyInSaveBank:
 	ld a, b
 	ldh [rSVBK], a
 	ei
+	ret
+
+DEF MSIM_ANSWER_RUNS EQU 6
+
+MSim_IsOnlyAnswer:
+; (bosses; between MSim_Begin and MSim_End) b = OT party index. Carry if that
+; mon is the only one of the enemy's that wins the 1-on-1 against one of the
+; player's other healthy mons the AI has seen (wAIPlayerSeenMons), each coming
+; in for free: it's kept for that mon. Afterwards the player's mon, the field,
+; wMSimMode and the hits in wMSimHitsCache are as before (the hits against the
+; other mons aren't cached: wMSimHitsOff). At most MSIM_ANSWER_RUNS fights
+; are played out (about 3 frames each): past that it isn't kept. Uses
+; wAIPredictTypes (the mon, the player's mon) and wAIPredictMoves (bit 7: the
+; result; the rest: fights left).
+	ld a, b
+	ld [wAIPredictTypes], a
+	ld a, [wMSimMode]
+	push af
+	ld a, [wMSimHitsCached]
+	push af
+	call MSim_SavePlayerMon
+	ld a, MSIM_ANSWER_RUNS + 1
+	ld [wAIPredictMoves], a
+	xor a
+	ld [wAIPredictTypes + 1], a
+.player_loop
+	ld a, [wAIPredictTypes + 1]
+	ld c, a
+	ld a, [wPartyCount]
+	cp c
+	jr z, .done
+	call .OtherSeenMon
+	jr z, .next_player
+	ld a, [wAIPredictTypes + 1]
+	ld c, a
+	call MSim_LoadPlayerMon
+	call MSim_SaveField
+	ld a, 1
+	ld [wMSimHitsOff], a
+	xor a
+	ld [wMSimMode], a
+	; does it beat that mon?
+	call .Budget
+	jr z, .done
+	ld a, [wAIPredictTypes]
+	ld b, a
+	call MSim_TryCandidate
+	jr nc, .next_player
+	; does another one (the mon that's out included)?
+	ld b, 0
+.other_loop
+	ld a, [wOTPartyCount]
+	cp b
+	jr z, .only
+	ld a, [wAIPredictTypes]
+	cp b
+	jr z, .next_other
+	push bc
+	call .Budget
+	pop bc
+	jr z, .done
+	push bc
+	call MSim_TryCandidate
+	pop bc
+	jr c, .next_player
+.next_other
+	inc b
+	jr .other_loop
+
+.only
+	ld hl, wAIPredictMoves
+	set 7, [hl]
+	jr .done
+
+.next_player
+	ld hl, wAIPredictTypes + 1
+	inc [hl]
+	jr .player_loop
+
+.done
+	call MSim_PutBackPlayer
+	xor a
+	ld [wMSimHitsOff], a
+	pop af
+	ld [wMSimHitsCached], a
+	pop af
+	ld [wMSimMode], a
+	ld a, [wAIPredictMoves]
+	rla ; (bit 7: carry)
+	ret
+
+.Budget:
+; z if no more fights may be played out; else one fewer is left.
+	ld hl, wAIPredictMoves
+	dec [hl]
+	ld a, [hl]
+	and $7f
+	ret
+
+.OtherSeenMon:
+; c = player party index: nz if it isn't the mon that's out, the AI has seen
+; it, and it isn't fainted (or an Egg).
+	ld a, [wCurBattleMon]
+	cp c
+	jr z, .no
+	ld a, [wAIPlayerSeenMons]
+	ld b, c
+	inc b
+.seen_bit
+	rrca
+	dec b
+	jr nz, .seen_bit
+	jr nc, .no
+	ld hl, wPartySpecies
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	cp EGG
+	jr z, .no
+	ld hl, wPartyMon1HP
+	ld a, c
+	call GetPartyLocation
+	ld a, [hli]
+	or [hl]
+	ret
+.no
+	xor a
+	ret
+
+MSim_KeepAnswer:
+; (AI_MatchupPick, after MSim_FindBest) Bosses: when no mon wins, the one that
+; does the most damage isn't sent in if it's the only answer to another of the
+; player's mons (MSim_IsOnlyAnswer): the next one by damage instead, if any.
+	ld a, [wMSimBestIndex]
+	cp $ff
+	ret nz
+	ld a, [wMSimDealtIndex]
+	cp $ff
+	ret z
+	newfarcall AI_IsBossTrainer
+	ret nc
+	ld a, [wMSimDealtIndex]
+	ld b, a
+	call MSim_IsOnlyAnswer
+	ret nc
+	ld a, [wMSimDealtIndex]
+	push af
+	call MSim_CandidateBit
+	ld [wMSimExclude], a
+	call MSim_FindBest
+	xor a
+	ld [wMSimExclude], a
+	pop bc
+	ld a, [wMSimDealtIndex]
+	cp $ff
+	ret nz
+	ld a, b ; (nobody else does anything: it goes in after all)
+	ld [wMSimDealtIndex], a
+	ret
+
+MSim_AnswerKept:
+; (AI_MatchupSwitch, a switch only to do more damage) a = OT party index.
+; Bosses: carry if that mon is the only answer to another of the player's
+; mons (MSim_IsOnlyAnswer): it isn't brought in to take hits. a = the index.
+	ld [wAIPredictTypes], a
+	newfarcall AI_IsBossTrainer
+	jr nc, .no
+	call MSim_Begin
+	ld a, [wAIPredictTypes]
+	ld b, a
+	call MSim_IsOnlyAnswer
+	call MSim_End
+	ld a, [wAIPredictMoves]
+	rla ; (bit 7: carry)
+	ld a, [wAIPredictTypes]
+	ret
+.no
+	ld a, [wAIPredictTypes]
+	and a
 	ret

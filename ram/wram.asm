@@ -692,6 +692,8 @@ wAIPredictMoves:: db ; AI_PredictSwitchIn: the tied attacks (bit = move slot)
 
 wMSimHitsCached:: db ; the OT party mons with hits in wMSimHitsCache (bit = index; cleared by MSim_SaveField)
 wMSimCandIndex:: db ; MSim_TryCandidate: the mon it plays out
+wMSimHitsOff:: db ; nonzero: MSim_TryCandidate neither uses nor fills wMSimHitsCache (MSim_IsOnlyAnswer)
+wMSimExclude:: db ; OT party mons MSim_FindBest skips (bit = index; MSim_KeepAnswer)
 wAIScratchEnd::
 ENDU
 
