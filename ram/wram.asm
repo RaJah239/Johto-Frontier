@@ -3532,6 +3532,13 @@ wAISwitchCount:: db ; voluntary switches the enemy made this battle (AI_Switch)
 SECTION "AI Player Switches", WRAM0
 
 wAIPlayerSwitchCount:: db ; voluntary switches the player made this battle (from the battle menu), at most 255
+; the player's habits (AI_UpdatePlayerHabits; DoBattle clears them)
+wAIPlayerHabits::
+wAILastWinsVs:: db ; last turn: the player's mon that lost the 1-on-1 (wMSimMoveWinsVs), or 0
+wAILastSwitchCount:: db ; last turn's wAIPlayerSwitchCount
+wAIBadSwitched:: db ; times the player switched out of a 1-on-1 its mon lost
+wAIBadStayed:: db ; times it stayed in one
+wAIPlayerHabitsEnd::
 
 SECTION "AI Player Seen Mons", WRAM0
 

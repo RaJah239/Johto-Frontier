@@ -10,6 +10,9 @@ DoBattle:
 	ld [wAISwitchCount], a
 	ld [wAIPlayerSwitchCount], a
 	ld [wAIPlayerSeenMons], a
+	ld [wAILastWinsVs], a
+	ld [wAIBadSwitched], a
+	ld [wAIBadStayed], a
 	ld [wMSimActiveCached], a
 	ld [wAIBatonPass], a
 	inc a

@@ -1,11 +1,81 @@
 AI_PlayerLikelySwitches:
-; Carry if the player will likely switch out this turn: it has switched out
-; AI_SWITCHY_PLAYER times this battle, or it is stuck with a move that does
-; little to the AI's mon (AI_PlayerLockedIntoWeakMove). Preserves bc, de, hl.
+; Carry if the player will likely switch out this turn. By its habits this
+; battle (AI_UpdatePlayerHabits): it stayed in losing 1-on-1s 2 more times
+; than it left them: no; it left them at least twice and more often than it
+; stayed, and its mon loses this one (wMSimMoveWinsVs): yes. Otherwise: it has
+; switched out AI_SWITCHY_PLAYER times this battle. Also yes when it is stuck
+; with a move that does little to the AI's mon (AI_PlayerLockedIntoWeakMove).
+; Preserves bc, de, hl.
+	push bc
+	ld a, [wAIBadSwitched]
+	ld c, a
+	ld a, [wAIBadStayed]
+	ld b, a
+	ld a, c
+	add 2
+	jr c, .not_stayer
+	cp b
+	jr z, .stayer
+	jr c, .stayer
+.not_stayer
+	ld a, c
+	cp 2
+	jr c, .by_count
+	cp b
+	jr c, .by_count
+	jr z, .by_count
+	ld a, [wBattleMonSpecies]
+	ld b, a
+	ld a, [wMSimMoveWinsVs]
+	cp b
+	jr nz, .by_count
+	pop bc
+	scf
+	ret
+.stayer
+	pop bc
+	jr AI_PlayerLockedIntoWeakMove
+.by_count
+	pop bc
 	ld a, [wAIPlayerSwitchCount]
 	cp AI_SWITCHY_PLAYER
 	jr c, AI_PlayerLockedIntoWeakMove
 	scf
+	ret
+
+AI_UpdatePlayerHabits:
+; (AIChooseMove, before the 1-on-1 check) If the player's mon lost last
+; turn's 1-on-1 (wAILastWinsVs): count whether the player switched it out
+; from the menu, or stayed in (the same mon still out).
+	ld a, [wAILastWinsVs]
+	and a
+	ret z
+	ld b, a
+	xor a
+	ld [wAILastWinsVs], a
+	ld a, [wAILastSwitchCount]
+	ld c, a
+	ld a, [wAIPlayerSwitchCount]
+	cp c
+	ld hl, wAIBadSwitched
+	jr nz, .count
+	ld a, [wBattleMonSpecies]
+	cp b
+	ret nz ; (it fainted and was replaced)
+	ld hl, wAIBadStayed
+.count
+	inc [hl]
+	ret nz
+	dec [hl]
+	ret
+
+AI_NotePlayerMatchup:
+; (AIChooseMove, after the 1-on-1 check) Keep whether the player's mon loses
+; the 1-on-1 this turn, for AI_UpdatePlayerHabits next turn.
+	ld a, [wMSimMoveWinsVs]
+	ld [wAILastWinsVs], a
+	ld a, [wAIPlayerSwitchCount]
+	ld [wAILastSwitchCount], a
 	ret
 
 AI_PlayerLockedIntoWeakMove:

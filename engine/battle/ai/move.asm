@@ -121,7 +121,9 @@ AIChooseMove:
 	; never pick a move that can't affect the player while another works
 	; never pick a move that can't hit while another works, then play out
 	; each move with the 1-on-1 simulation (engine/battle/ai/matchup.asm)
+	farcall AI_UpdatePlayerHabits
 	farcall AI_MoveChoiceFinal
+	farcall AI_NotePlayerMatchup
 	; a doomed mon spends its last move on something that outlasts it
 	farcall AI_LastTurn
 	farcall AI_FreeLastingMove
