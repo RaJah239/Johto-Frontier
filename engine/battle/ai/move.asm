@@ -124,6 +124,7 @@ AIChooseMove:
 	farcall AI_MoveChoiceFinal
 	; a doomed mon spends its last move on something that outlasts it
 	farcall AI_LastTurn
+	farcall AI_FreeLastingMove
 	; a player who switches out may do it again: break ties toward its switch-in
 	farcall AI_PredictSwitchIn
 	; then toward an added effect that would work (status, flinch, stat drop)

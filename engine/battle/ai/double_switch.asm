@@ -478,3 +478,39 @@ MSim_SwitchInDamages::
 	ld a, [wAIPredictTypes + 1]
 	ld e, a
 	ret
+
+MSim_FreeTurnWins::
+; (AI_FreeLastingMove; use with newfarcall) Carry if the enemy's mon that's out
+; still wins the 1-on-1 when it spends its first action on a move that does
+; nothing in it (entry hazards, a screen for later, a status move that misses).
+	call MSim_Begin
+	ld a, [wMSimActiveCached]
+	and a
+	jr z, .compute
+	call MSim_SetActiveHP
+	ld a, MSIM_HITS_ACTIVE_SLOT
+	call MSim_HitsLoad
+	call MSim_SetupSides
+	jr .run
+.compute
+	call MSim_SetupActive
+.run
+	; (as MSim_EvalSlot sets up a first-turn status move that does nothing)
+	ld a, MSIM_T1_STATUS
+	ld [wMSimT1Kind], a
+	xor a
+	ld [wMSimT1Effect], a
+	ld [wMSimT1Dmg], a
+	ld [wMSimT1Dmg + 1], a
+	ld [wMSimHitContact + MSIM_HC_T1], a
+	ld hl, wMSimRecoil
+	res MSIM_T1_RECOIL_F, [hl]
+	call MSim_RunVsSetup
+	sbc a
+	ld [wAIPredictTypes + 1], a
+	xor a
+	ld [wMSimT1Kind], a
+	call MSim_End
+	ld a, [wAIPredictTypes + 1]
+	rla
+	ret

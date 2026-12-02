@@ -194,3 +194,128 @@ AI_LastTurn:
 	bit SUBSTATUS_LEECH_SEED, a
 	ret nz
 	jr .NoSubstitute
+
+AI_FreeLastingMove:
+; Farcalled by AIChooseMove after AI_LastTurn. A move wins already: if its mon
+; still wins after spending its first action on something that lasts, it does
+; that first (the attacks that win lose the tie): entry hazards (the player
+; has two or more other healthy mons to send in), a screen (it has another mon
+; to pass it to), or a status (the player is likely to switch out: it keeps
+; the status). The first such move that works now (AI_LastTurn.Lasting) is
+; checked; not against Magic Bounce, or while Taunted.
+	ld a, [wMSimMoveWinsVs]
+	and a
+	ret z
+	ld a, [wEnemyTauntCount]
+	and a
+	ret nz
+	newfarcall AI_PlayerHasMagicBounce
+	ret c
+	ld c, 0
+.find
+	call AI_LastTurn.Lasting
+	jr nc, .next
+	call .Worth
+	jr c, .check
+.next
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .find
+	ret
+
+.check
+	; (a free first turn is the same for each of them)
+	push bc
+	newfarcall MSim_FreeTurnWins
+	pop bc
+	ret nc
+	ld hl, wEnemyAIMoveScores
+	ld b, NUM_MOVES
+.demote
+	ld a, [hl]
+	cp 1
+	jr nz, .demote_next
+	inc [hl]
+.demote_next
+	inc hl
+	dec b
+	jr nz, .demote
+	ld hl, wEnemyAIMoveScores
+	ld b, 0
+	add hl, bc
+	ld [hl], 1
+	ret
+
+.Worth:
+; c = slot (a lasting move that works now): carry if it pays off later.
+; Preserves bc.
+	push bc
+	ld hl, wEnemyMonMoves
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	call AI_LastTurn.MoveEffect
+	pop bc
+	cp EFFECT_SPIKES
+	jr z, .hazard
+	cp EFFECT_STEALTH_ROCK
+	jr z, .hazard
+	cp EFFECT_TOXIC_SPIKES
+	jr z, .hazard
+	cp EFFECT_STICKY_WEB
+	jr z, .hazard
+	cp EFFECT_REFLECT
+	jr z, .screen
+	cp EFFECT_LIGHT_SCREEN
+	jr z, .screen
+	cp EFFECT_LEECH_SEED
+	jr z, .no ; (it ends when the player switches)
+	; a status
+	push bc
+	farcall AI_PlayerLikelySwitches
+	pop bc
+	ret
+
+.screen
+	push bc
+	farcall FindAliveEnemyMons
+	pop bc
+	ccf
+	ret
+
+.hazard
+	; two or more of the player's other mons are healthy
+	push bc
+	ld hl, wPartyMon1HP
+	ld b, 0 ; healthy others
+	ld c, 0
+.party_loop
+	ld a, [wPartyCount]
+	cp c
+	jr z, .counted
+	ld a, [wCurBattleMon]
+	cp c
+	jr z, .party_next
+	ld a, [hli]
+	or [hl]
+	dec hl
+	jr z, .party_next
+	inc b
+.party_next
+	push bc
+	ld bc, PARTYMON_STRUCT_LENGTH
+	add hl, bc
+	pop bc
+	inc c
+	jr .party_loop
+.counted
+	ld a, b
+	pop bc
+	cp 2
+	ccf
+	ret
+
+.no
+	and a
+	ret
