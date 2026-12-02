@@ -411,12 +411,9 @@ AI_IsBossTrainer::
 	ret
 
 AI_SwitchStayChance::
-; a = the chance AI_MatchupSwitch stays in anyway: AI_BOSS_STAY_CHANCE for a
-; boss, AI_NONBOSS_STAY_CHANCE for other trainers.
-	call AI_IsBossTrainer
+; a = the chance AI_MatchupSwitch stays in anyway (every trainer: only the
+; switch cap differs).
 	ld a, AI_BOSS_STAY_CHANCE
-	ret c
-	ld a, AI_NONBOSS_STAY_CHANCE
 	ret
 
 StayInPokemon_AI:

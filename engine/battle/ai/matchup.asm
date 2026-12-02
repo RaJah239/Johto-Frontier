@@ -247,7 +247,7 @@ AI_MatchupSwitch:
 ; - Otherwise it switches only to a mon that takes at least 1/4 of the
 ;   player's max HP more off it than staying would.
 ; - Even then, 10% of the time it stays (so it isn't fully predictable;
-;   50% for trainers without AI_BOSS_SWITCH, see AI_SwitchStayChance).
+;   every trainer, see AI_SwitchStayChance).
 ; - A slower mon with U-turn / Volt Switch that lives the player's hit this
 ;   turn goes out with it after that hit (MSim_SlowPivot): the mon that comes
 ;   in takes no hit, and wAISlowPivot tells AI_PivotInsteadOfSwitch.
@@ -332,7 +332,7 @@ AI_MatchupSwitch:
 	jr c, .regenerator
 	add 255 / 4
 	jr c, .stay
-	; (bosses ahead on healthy mons: 1/2 more; they can afford to trade)
+	; (ahead on healthy mons: 1/2 more; they can afford to trade)
 	ld b, a
 	call MSim_TeamBalance
 	ld a, b
@@ -345,14 +345,14 @@ AI_MatchupSwitch:
 	ld a, [wMSimBestDealt]
 	cp b
 	jr c, .stay
-	; (bosses) not the only answer to another of the player's mons
+	; not the only answer to another of the player's mons
 	ld a, [wMSimDealtIndex]
 	call MSim_AnswerKept
 	jr c, .stay
 
 .switch
 	push af
-	newfarcall AI_SwitchStayChance ; a = the chance it stays in (bosses less)
+	newfarcall AI_SwitchStayChance ; a = the chance it stays in
 	push af
 	call Random
 	pop bc ; b = chance
@@ -370,7 +370,7 @@ AI_MatchupSwitch:
 .stay_end
 	call MSim_End
 .active_wins
-	; (bosses) switch ahead of the player's likely switch-in
+	; switch ahead of the player's likely switch-in
 	call MSim_DoubleSwitch
 	jr c, .switch
 .stay
@@ -382,7 +382,7 @@ DEF MSIM_BEST_SACRIFICE EQU $fe ; (wMSimBestIndex) MSim_SacrificeForWinner: stay
 
 MSim_SacrificeForWinner:
 ; (AI_MatchupSwitch, after MSim_FindBest with the player's hit on the way in)
-; Bosses: no mon wins coming in to the player's hit, but one wins coming in
+; no mon wins coming in to the player's hit, but one wins coming in
 ; for free, as it does after the mon that's out goes down: then the mon
 ; that's out stays in and fights to the end, and the winner isn't worn down
 ; coming in. wMSimBestIndex = MSIM_BEST_SACRIFICE for that; otherwise the
@@ -393,8 +393,6 @@ MSim_SacrificeForWinner:
 	ld a, [wMSimBestIndex]
 	cp $ff
 	ret nz
-	newfarcall AI_IsBossTrainer
-	ret nc
 	ld a, [wMSimDealtIndex]
 	ld b, a
 	ld a, [wMSimBestDealt]
@@ -506,7 +504,7 @@ MSim_EagerSwitch:
 ;   the like): don't hand it the KO;
 ; - the mon that's out has Regenerator and is at 2/3 HP or less: switching
 ;   out heals it;
-; - (bosses) it has fewer healthy mons than the player: it can't afford to
+; - it has fewer healthy mons than the player: it can't afford to
 ;   lose this one.
 	ld a, [wBattleMonSpecies]
 	ld c, 0
@@ -518,12 +516,10 @@ MSim_EagerSwitch:
 	ret
 
 MSim_TeamBalance:
-; Bosses: carry if the enemy has fewer healthy (not fainted) mons than the
-; player, nz (no carry) if it has more; z (no carry) if even, or not a boss.
+; carry if the enemy has fewer healthy (not fainted) mons than the
+; player, nz (no carry) if it has more; z (no carry) if even.
 ; (The player's count is what its party's balls show.) Preserves b.
 	push bc
-	newfarcall AI_IsBossTrainer
-	jr nc, .even
 	ld hl, wOTPartyMon1HP
 	ld a, [wOTPartyCount]
 	call .Count
@@ -1217,7 +1213,7 @@ MSim_FindResetMove:
 DEF MSIM_NEAR_WIN_LEFT EQU 255 / 13 ; (about 7.5%: what average rolls add)
 
 MSim_SpeedTieWin:
-; (AI_SimMoveChoice, before MSim_End) Bosses: no move wins, and its mon ties
+; (AI_SimMoveChoice, before MSim_End) no move wins, and its mon ties
 ; the player's in Speed (the sim lets the player move first on a tie): the
 ; move that does the most damage counts as a win if it wins when its mon
 ; moves first (a coin flip in battle). Not under Trick Room.
@@ -1238,8 +1234,6 @@ MSim_SpeedTieWin:
 	inc hl
 	cp [hl]
 	ret nz
-	newfarcall AI_IsBossTrainer
-	ret nc
 	; the saved flags (MSim_ResetActive): it moves first
 	ld hl, wMSimSavedDmg + 8
 	ld de, wMSimFlags
@@ -1272,7 +1266,7 @@ MSim_SpeedTieWin:
 	jmp MSim_ToSaveBank
 
 MSim_NearWin:
-; (AI_SimMoveChoice, no move wins) Bosses: the move that does the most damage
+; (AI_SimMoveChoice, no move wins) the move that does the most damage
 ; counts as a win when, on the weakest rolls for it and the strongest for the
 ; player, the player's mon would keep at most MSIM_NEAR_WIN_LEFT of its max HP:
 ; on average rolls it would go down first.
@@ -1285,8 +1279,6 @@ MSim_NearWin:
 	ld a, [wMSimBestDealt]
 	inc a
 	ret z ; (255: it already takes it: AI_SimMoveChoice .take_it)
-	newfarcall AI_IsBossTrainer
-	ret nc
 	; the share of its max HP the player's mon has now
 	ld a, [wBattleMonHP]
 	ld b, a
@@ -5383,12 +5375,12 @@ MSim_MultiplyBC:
 
 
 MSim_RunBest:
-; MSim_Run from the current HP (for bosses, a win must also hold against
-; the player setting up: MSim_RunVsSetupBoss). If that loses and the enemy's
+; MSim_Run from the current HP (a win must also hold against
+; the player setting up: MSim_RunVsSetup). If that loses and the enemy's
 ; mon has a usable boosting move, try setting up first (MSim_RunBoost).
 ; Carry if either way wins.
 	call MSim_SaveStart
-	call MSim_RunVsSetupBoss
+	call MSim_RunVsSetup
 	ret c
 
 	; asleep for more than this turn: it can't boost first
@@ -5402,13 +5394,8 @@ MSim_RunBest:
 	call MSim_RunBoost
 	pop hl
 	ret nc
-	; (bosses) a win must also hold if the player's mon sets up too
-	push hl
-	newfarcall AI_IsBossTrainer
-	pop hl
-	jmp c, MSim_BoostVsPlayerSetup
-	scf
-	ret
+	; a win must also hold if the player's mon sets up too
+	jmp MSim_BoostVsPlayerSetup
 
 .no
 	and a
@@ -6645,7 +6632,7 @@ MSim_EvalSlotFree:
 	jr nc, .result
 	ld a, [wMSimTurns]
 	ld [wMSimRunTurns], a
-	; (bosses) does it also win when the player lands one critical hit?
+	; does it also win when the player lands one critical hit?
 	call MSim_BossCritCheck
 	; a move that can miss must also win when it misses on the first turn
 	pop af ; accuracy
@@ -7393,13 +7380,9 @@ MSim_MissStillWins:
 	ret
 
 MSim_BossCritCheck:
-; (MSim_EvalSlot, an attack that won) b = its first-turn kind. Bosses:
+; (MSim_EvalSlot, an attack that won) b = its first-turn kind.
 ; wMSimCritRobust = 0 if a replay where the player's first hit is a critical
 ; hit (1.5x) loses. The HP left after the first run are kept. Preserves b.
-	push bc
-	newfarcall AI_IsBossTrainer
-	pop bc
-	ret nc
 	ld hl, wMSimEnemyHP
 	ld a, [hli]
 	ld d, a
@@ -7441,17 +7424,11 @@ MSim_BossCritCheck:
 
 MSim_BossCritKey:
 ; (MSim_EvalSlot, a win) a = its key (bit 7: 100% accurate; the rest: half the
-; share of its HP left), c = its accuracy. Bosses: a = bit 7 as it was, bit 6
+; share of its HP left), c = its accuracy. a = bit 7 as it was, bit 6
 ; if it also wins against one critical hit (wMSimCritRobust), and in the low
 ; bits a quarter of that share; for a move that can miss, the chance that it
 ; hits every turn of the fight instead (MSim_AllHitChance), so a win that
 ; needs fewer risky hits comes first.
-	push bc
-	push af
-	newfarcall AI_IsBossTrainer
-	jr nc, .not_boss
-	pop af
-	pop bc
 	ld b, a
 	bit 7, a
 	jr nz, .share
@@ -7473,10 +7450,6 @@ MSim_BossCritKey:
 	ld a, c
 	ret z
 	or $40
-	ret
-.not_boss
-	pop af
-	pop bc
 	ret
 
 MSim_AllHitChance:

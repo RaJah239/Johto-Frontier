@@ -1,4 +1,4 @@
-; Bosses switching against the player's likely switch-in.
+; Switching against the player's likely switch-in.
 
 DEF MSIM_SAVED_FIELD_LENGTH EQU 7 + NUM_BATTLE_STATS * 2 + 13 + 4 + 1 + 1 + 1 + 2
 	assert wMSimSavedPreReset - wMSimSavedField == MSIM_SAVED_FIELD_LENGTH
@@ -6,15 +6,13 @@ DEF MSIM_SAVED_PLAYER_LENGTH EQU 33 ; wBattleMonSpecies .. wBattleMonStructEnd
 	assert wBattleMonStructEnd - wBattleMonSpecies == MSIM_SAVED_PLAYER_LENGTH
 
 MSim_DoubleSwitch:
-; (AI_MatchupSwitch: the mon that's out beats the player's mon) Bosses only.
+; (AI_MatchupSwitch: the mon that's out beats the player's mon).
 ; The player will likely switch out (AI_PlayerLikelySwitches) and has a
 ; healthy mon that resists every attack of this one (AI_WallingSwitchIn). If
 ; this mon also loses the 1-on-1 to that mon, switch now to one that beats it
 ; (the two switches happen together: no hit on the way in) and also beats the
 ; player's mon that's out now (coming in to its hit, in case it stays).
 ; Return carry and a = the OT party index to switch to.
-	newfarcall AI_IsBossTrainer
-	ret nc
 	farcall AI_PlayerLikelySwitches
 	ret nc
 	farcall AI_WallingSwitchIn ; c = that mon
@@ -424,7 +422,7 @@ DEF MSIM_ANSWER_RUNS EQU 6
 DEF MSIM_CLEAN_WIN EQU 255 / 8 ; (MSim_IsOnlyAnswer) a revenge kill
 
 MSim_IsOnlyAnswer:
-; (bosses; between MSim_Begin and MSim_End) b = OT party index. Carry if that
+; (between MSim_Begin and MSim_End) b = OT party index. Carry if that
 ; mon is the only one of the enemy's that wins the 1-on-1 against one of the
 ; player's other healthy mons the AI has seen (wAIPlayerSeenMons), each coming
 ; in for free: it's kept for that mon. Against a weakened mon (half HP or
@@ -589,7 +587,7 @@ MSim_IsOnlyAnswer:
 	ret
 
 MSim_KeepAnswer:
-; (AI_MatchupPick, after MSim_FindBest) Bosses: when no mon wins, the one that
+; (AI_MatchupPick, after MSim_FindBest) when no mon wins, the one that
 ; does the most damage isn't sent in if it's the only answer to another of the
 ; player's mons (MSim_IsOnlyAnswer): the next one by damage instead, if any.
 	ld a, [wMSimBestIndex]
@@ -598,8 +596,6 @@ MSim_KeepAnswer:
 	ld a, [wMSimDealtIndex]
 	cp $ff
 	ret z
-	newfarcall AI_IsBossTrainer
-	ret nc
 	ld a, [wMSimDealtIndex]
 	ld b, a
 	call MSim_IsOnlyAnswer
@@ -621,11 +617,9 @@ MSim_KeepAnswer:
 
 MSim_AnswerKept:
 ; (AI_MatchupSwitch, a switch only to do more damage) a = OT party index.
-; Bosses: carry if that mon is the only answer to another of the player's
+; carry if that mon is the only answer to another of the player's
 ; mons (MSim_IsOnlyAnswer): it isn't brought in to take hits. a = the index.
 	ld [wAIPredictTypes], a
-	newfarcall AI_IsBossTrainer
-	jr nc, .no
 	call MSim_Begin
 	ld a, [wAIPredictTypes]
 	ld b, a
@@ -787,7 +781,7 @@ MSim_FreeTurnWins::
 	ret
 
 MSim_PickVsSwitchIn:
-; (AI_MatchupPick, after MSim_FindBest) Bosses, when the player is likely to
+; (AI_MatchupPick, after MSim_FindBest) When the player is likely to
 ; switch out (AI_PlayerLikelySwitches): the winner it picked should also beat
 ; the player's seen mon that walls it (AI_WallingSwitchIn), coming in for free
 ; (the player can switch on its next turn). If it doesn't, the next best
@@ -795,8 +789,6 @@ MSim_PickVsSwitchIn:
 	ld a, [wMSimBestIndex]
 	cp $ff
 	ret z
-	newfarcall AI_IsBossTrainer
-	ret nc
 	farcall AI_PlayerLikelySwitches
 	ret nc
 	ld a, [wMSimBestIndex]

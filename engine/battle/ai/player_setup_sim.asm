@@ -9,17 +9,11 @@
 
 DEF MSIM_PLAYER_MAX_BOOSTS EQU 2
 
-MSim_RunVsSetupBoss:
-; MSim_RunVsSetup for boss trainers (AI_BOSS_SWITCH), MSim_Run for the rest:
-; the switch check plays out many fights, so only bosses pay for it.
-	newfarcall AI_IsBossTrainer
-	jmp nc, MSim_Run
-	; fallthrough
-
 MSim_RunVsSetup:
 ; MSim_Run, but no win if the player's mon could set up and win instead, or
 ; win by giving the enemy's mon a status with its first action (then a =
-; MSIM_PLAYER_WINS and the HP are those of that run).
+; MSIM_PLAYER_WINS, the enemy's HP are those of that run, and the player's mon
+; counts as untouched: what it took on the way doesn't make it a near win).
 	call MSim_PlayerStatusFind
 	call MSim_PlayerSetupFind
 	jr c, .setup
@@ -42,6 +36,10 @@ MSim_RunVsSetup:
 	scf
 	ret
 .beaten
+	ld a, [wBattleMonHP]
+	ld [wMSimPlayerHP], a
+	ld a, [wBattleMonHP + 1]
+	ld [wMSimPlayerHP + 1], a
 	ld a, MSIM_PLAYER_WINS
 	and a
 	ret
