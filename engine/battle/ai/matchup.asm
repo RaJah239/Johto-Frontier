@@ -591,6 +591,7 @@ AI_MatchupPick:
 	call MSim_Begin
 	call MSim_FindBest
 	call MSim_KeepAnswer
+	call MSim_PickVsSwitchIn
 	call MSim_End
 	xor a
 	ld [wMSimMode], a

@@ -785,3 +785,80 @@ MSim_FreeTurnWins::
 	ld a, [wAIPredictTypes + 1]
 	rla
 	ret
+
+MSim_PickVsSwitchIn:
+; (AI_MatchupPick, after MSim_FindBest) Bosses, when the player is likely to
+; switch out (AI_PlayerLikelySwitches): the winner it picked should also beat
+; the player's seen mon that walls it (AI_WallingSwitchIn), coming in for free
+; (the player can switch on its next turn). If it doesn't, the next best
+; winner that does is picked instead (if any).
+	ld a, [wMSimBestIndex]
+	cp $ff
+	ret z
+	newfarcall AI_IsBossTrainer
+	ret nc
+	farcall AI_PlayerLikelySwitches
+	ret nc
+	ld a, [wMSimBestIndex]
+	ld b, a
+	call .BeatsSwitchIn
+	ret c
+	ld a, [wMSimBestIndex]
+	push af
+	call MSim_CandidateBit
+	ld [wMSimExclude], a
+	call MSim_FindBest
+	xor a
+	ld [wMSimExclude], a
+	ld a, [wMSimBestIndex]
+	cp $ff
+	jr z, .back
+	ld b, a
+	call .BeatsSwitchIn
+	jr nc, .back
+	pop af
+	ret
+.back
+	pop af
+	ld [wMSimBestIndex], a
+	ret
+
+.BeatsSwitchIn:
+; b = OT party index: carry if it beats the player's mon that walls its
+; attacks (or there's none).
+	ld a, b
+	ld [wAIPredictTypes], a
+	call MSim_LoadCandidate
+	farcall AI_WallingSwitchIn ; c = that mon
+	jr c, .walled
+	scf
+	ret
+.walled
+	ld a, [wMSimMode]
+	push af
+	ld a, [wMSimHitsCached]
+	push af
+	push bc
+	call MSim_SavePlayerMon
+	pop bc
+	call MSim_LoadPlayerMon
+	call MSim_SaveField
+	ld a, 1
+	ld [wMSimHitsOff], a
+	xor a
+	ld [wMSimMode], a
+	ld a, [wAIPredictTypes]
+	ld b, a
+	call MSim_TryCandidate
+	sbc a
+	ld [wAIPredictTypes + 1], a
+	call MSim_PutBackPlayer
+	xor a
+	ld [wMSimHitsOff], a
+	pop af
+	ld [wMSimHitsCached], a
+	pop af
+	ld [wMSimMode], a
+	ld a, [wAIPredictTypes + 1]
+	rla
+	ret
