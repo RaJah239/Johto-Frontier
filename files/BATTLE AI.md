@@ -188,6 +188,12 @@ Last of all, the AI plays out every move it was seriously considering: any move 
 
   A status can't work if you already have one, are behind a Substitute or Safeguard, have Magic Bounce, Leaf Guard in the sun, or Poison Heal (for poison), or your type is immune (Ground vs Thunder Wave, Poison and Steel vs poison, Fire vs burn, Grass vs Leech Seed).
 - **Haze, Roar and Whirlwind** are played out when they'd undo something: your raised stats (and, for Haze, its own lowered ones). You still get your hit that turn: boosted if you move first (always against Roar and Whirlwind, which go last), otherwise after your stats are back to normal. Then the fight goes on without your boosts. Roar and Whirlwind count as if the Pokémon you'd send in were the same one without its boosts. They aren't played out against your last Pokémon or Suction Cups.
+- **Counter and Mirror Coat** go after your hit on the first turn and deal twice it back when it was physical (Counter) or special (Mirror Coat; judged by your higher attacking stat). Ghost types are immune to Counter, Dark types to Mirror Coat.
+- **Reflect and Light Screen** (not when already up): from the turn they go up, your hits of that kind are halved for 5 turns. Not against Infiltrator.
+- **Stat-lowering moves** (Growl, Charm, Screech, Scary Face and the like, 1 or 2 stages, down to -6): from the turn they land, your hits (Attack or Sp. Atk, whichever you hit with), its hits on you (Defense or Sp. Def, whichever it hits) or the turn order (Speed) change by the stage multipliers. Not through a Substitute or Mist, nor against Contrary or Magic Bounce.
+- **Weather moves** (Rain Dance, Sunny Day, Sandstorm, Hail; not when that weather is up): the weather is set for 5 turns (16 with a Weather Rock), damage and speed are worked out again for it, and the fight goes on.
+- **Substitute:** costs 1/4 of its max HP (fails at or below that) and takes your next hits until they add up to its HP (1 to 3 hits; Infiltrator goes through it).
+- **Trick Room** (not when it's up already): the turn order flips from the turn it goes up, for that turn and 4 more.
 - **Destiny Bond:** when it moves first and your hit would knock it out this turn (no Sturdy or Focus Sash), your Pokémon goes down with it.
 - **Perish Song:** when your Pokémon can't switch out (its Mean Look or Wrap, or you have nothing to switch to) and isn't perishing already, its Pokémon can switch out (another Pokémon left, not trapped), and it lives through the next 3 turns: your Pokémon perishes.
 
@@ -233,6 +239,9 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
   - a Taunted Pokémon can't heal (see Provocateur below), and Leaf Guard stops Rest in the sun
 - **Rocky Helmet and Rough Skin:** when a side's strongest move makes contact, it loses 1/8 of its max HP after every hit on a Pokémon holding a Rocky Helmet or with Rough Skin (1/4 with both). This counts for both sides and for the hit your Pokémon takes as the AI's Pokémon comes in, and it can knock the attacker out. Magic Guard Pokémon take no recoil.
 - **Draining moves** give back half the damage they deal. Dream Eater only works on a sleeping target.
+- **Multi-hit moves:** its own 2-5 hit moves (Rock Blast, Fury Strikes) count as 2 hits, yours as 3; two-hit moves (Iron Dukes, Twineedle) as 2 for both.
+- **Trapping moves** (Wrap, Fire Spin, Whirlpool, Sand Tomb): the trapped Pokémon loses 1/8 of its max HP at the end of each turn, for 2 turns when it traps you (the shortest trap) and 5 when you trap it (the longest; Grip Claw 6). Not through a Substitute or with Magic Guard. Traps already in place count too.
+- **Substitutes** already up, on either side, take hits until those add up to their HP (at most 3; not against Infiltrator).
 - **Recoil moves** (Double-Edge, Flare Blitz, Wild Charge, Wood Hammer...) cost their user 1/3 of the damage they deal, which can knock it out (not with Rock Head).
 - **Aegislash** leaves Defense Mode with its first attack: its Defense and Sp. Def drop by 2, so hits on it get stronger for the rest of the fight.
 - **Sleep:** a sleeping Pokémon skips its turns until it wakes, using the real sleep counter.
@@ -284,7 +293,7 @@ Two more rules stop it being exploited:
 **Switching ahead of you (bosses):** when its Pokémon beats yours but you'll likely switch out (you switch a lot, or you're stuck with a weak move) to a healthy Pokémon that resists every attack of its Pokémon and wins that 1-on-1, a boss switches at the same time to a Pokémon that beats both that switch-in and your Pokémon that's out now. It plays your switch-in out as if it had just come in (stat stages reset).
 
 **Not played out:**
-- critical hits and added effects (paralysis chances, flinching, confusion)
+- critical hits and added effects (paralysis chances, flinching, confusion), and the chance a trap lasts longer than the counted turns
 - you switching (except as described above)
 - Pursuit (only the move scoring counts it)
 - held items other than Leftovers, Berries and Focus Sash, beyond their effect on damage
