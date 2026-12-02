@@ -31,7 +31,7 @@ Multiply::
 	push de
 	push bc
 
-	callfar _Multiply
+	call _Multiply
 
 	jmp PopBCDEHL
 
@@ -41,5 +41,5 @@ Divide::
 	push hl
 	push de
 	push bc
-	homecall _Divide
+	call _Divide
 	jmp PopBCDEHL

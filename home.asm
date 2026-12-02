@@ -61,3 +61,7 @@ INCLUDE "data/abilities/defensive_abilities/levitate_mons.asm"
 INCLUDE "home/perfect_accuracy_effects.asm"
 INCLUDE "data/abilities/magic_guard_mons.asm"
 INCLUDE "home/restore_music.asm"
+
+; (in ROM0: no bank switch per Multiply / Divide call)
+SECTION "Math", ROM0
+INCLUDE "engine/math/math.asm"
