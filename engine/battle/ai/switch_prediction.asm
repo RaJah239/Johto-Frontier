@@ -194,7 +194,9 @@ AI_PredictSwitchIn:
 AI_FindSwitchIn:
 ; (hBattleTurn = 1) e = the player's healthy benched mon that the moves in
 ; wAIPredictMoves hit worst by type ($ff: none), d = the best matchup of
-; those moves against it (lower is better for the player).
+; those moves against it (lower is better for the player). Only mons the
+; player has sent out this battle count (wAIPlayerSeenMons): the AI doesn't
+; know the rest of the team.
 	ld de, $ffff
 	ld c, 0
 .loop
@@ -204,6 +206,14 @@ AI_FindSwitchIn:
 	ld a, [wCurBattleMon]
 	cp c
 	jr z, .next
+	ld a, [wAIPlayerSeenMons]
+	ld b, c
+	inc b
+.seen_loop
+	rrca
+	dec b
+	jr nz, .seen_loop
+	jr nc, .next ; (bit c)
 	ld hl, wPartySpecies
 	ld b, 0
 	add hl, bc

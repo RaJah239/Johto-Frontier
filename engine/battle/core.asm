@@ -9,6 +9,7 @@ DoBattle:
 	ld [wBattleEnded], a
 	ld [wAISwitchCount], a
 	ld [wAIPlayerSwitchCount], a
+	ld [wAIPlayerSeenMons], a
 	inc a
 	ld [wBattleHasJustStarted], a
 	ld hl, wOTPartyMon1HP
@@ -3213,11 +3214,27 @@ SetBattleResultAndPlayRunSFX:
 	pop de
 	ret
 
+AI_SetSlotBit:
+; Set bit a (a party slot, 0-5) of [hl].
+	inc a
+	ld b, a
+	ld a, $80
+.loop
+	rlca
+	dec b
+	jr nz, .loop
+	or [hl]
+	ld [hl], a
+	ret
+
 InitBattleMon:
 	farcall PlayerRegenerator ; the mon that's switching out
 	farcall ResetPlayerSendOutPopups ; the incoming mon's popups can show again
 	ld a, [wCurPartyMon]
 	ld [wBattleMonPartySlot], a
+	; the AI has seen this mon now (AI_FindSwitchIn)
+	ld hl, wAIPlayerSeenMons
+	call AI_SetSlotBit
 	ld a, MON_SPECIES
 	call GetPartyParamLocation
 	ld de, wBattleMonSpecies

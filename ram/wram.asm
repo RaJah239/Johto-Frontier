@@ -3516,6 +3516,10 @@ SECTION "AI Player Switches", WRAM0
 
 wAIPlayerSwitchCount:: db ; voluntary switches the player made this battle (from the battle menu), at most 255
 
+SECTION "AI Player Seen Mons", WRAM0
+
+wAIPlayerSeenMons:: db ; the player's party slots sent out this battle (bit = slot): the AI only predicts switches to these
+
 SECTION "AI Matchup Save", WRAMX, BANK[5]
 
 ; the active enemy mon's battle data while the matchup simulation borrows it
