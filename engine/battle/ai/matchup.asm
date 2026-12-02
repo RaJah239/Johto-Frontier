@@ -5146,6 +5146,66 @@ MSim_EvalSlot:
 ; play on". Return carry if that wins, with a = key (100%-accurate: 128 +;
 ; plus half the share of its HP left); else a = the share of the player's
 ; HP it takes off (0 if the move isn't simulated).
+; A Choice holder that isn't locked yet is locked into the move it picks: it
+; keeps using that attack, and a status move isn't played out (it would be
+; stuck using it).
+	call MSim_ChoiceLockSlot
+	and a
+	jr z, MSim_EvalSlotFree
+	dec a
+	jr nz, .locked
+	ret ; a = 0, no carry
+.locked
+	ld a, [wCurEnemyMoveNum]
+	push af
+	ld a, c
+	ld [wCurEnemyMoveNum], a
+	ld hl, wEnemySubStatus5
+	set SUBSTATUS_ENCORED, [hl]
+	call MSim_EvalSlotFree
+	push af
+	ld hl, wEnemySubStatus5
+	res SUBSTATUS_ENCORED, [hl]
+	; its hits free to use any move again (the next slot's run)
+	call MSim_ComputeEnemyHits
+	pop de
+	pop af
+	ld [wCurEnemyMoveNum], a
+	push de
+	pop af
+	ret
+
+MSim_ChoiceLockSlot:
+; c = move slot. a = 0: play it out as usual; 1: don't (a status move would
+; lock the enemy's Choice holder into it); 2: lock it into this attack.
+; Preserves bc.
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_ENCORED, a
+	jr nz, .usual ; (already locked)
+	push bc
+	ld a, [wEnemyMonItem]
+	call MSim_HoldsChoiceItem
+	pop bc
+	jr nc, .usual
+	push bc
+	ld hl, wEnemyMonMoves
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	ld de, wEnemyMoveStruct
+	call MSim_LoadMove
+	pop bc
+	ld a, [wEnemyMoveStruct + MOVE_POWER]
+	and a
+	ld a, 1
+	ret z
+	inc a
+	ret
+.usual
+	xor a
+	ret
+
+MSim_EvalSlotFree:
 	push bc
 	call MSim_ResetActive
 	pop bc
@@ -5195,6 +5255,10 @@ MSim_EvalSlot:
 	ld a, [wMSimT1Dmg + 1]
 	or b
 	jmp z, .not_simulated
+	; locked into it (a Choice item, MSim_EvalSlot): its only hit from now on
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_ENCORED, a
+	call nz, MSim_ComputeEnemyHits
 	jmp .run
 
 .non_damaging
