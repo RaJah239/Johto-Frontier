@@ -387,6 +387,19 @@ _BattleCommand_CheckHit:
 ; ===========================
 	surefire_ability METEOR_MASH, AstralAimPokemon, SEND_OUT_POPUP_ASTRAL_AIM, AstralAimText
 
+	call .FinalAccuracy
+	ld a, b
+	cp -1
+	ret z
+
+	call BattleRandom
+	cp b
+	jr nc, .Miss
+	ret
+
+.FinalAccuracy:
+; b = the move's accuracy after stages, Keen Eye, Wide / Zoom Lens and
+; Bright Powder (also AI_EnemyMoveAccuracy).
 	call .StatModifiers
 
 	ld a, [wPlayerMoveStruct + MOVE_ACC]
@@ -417,14 +430,6 @@ _BattleCommand_CheckHit:
 	ld b, 0
 
 .skip_brightpowder
-	ld a, b
-	cp -1
-	ret z
-
-	call BattleRandom
-	cp b
-	jr nc, .Miss
-.Hit:
 	ret
 
 .Miss:
@@ -602,37 +607,115 @@ INCLUDE "data/abilities/meteor_lock_mons.asm"
 
 INCLUDE "data/abilities/keen_eye_mons.asm"
 
-AI_KeenEyeAccuracy::
-; a = the enemy's move accuracy, times 1.3 (at most 100%) if the enemy's mon
-; has Keen Eye and Neutralizing Gas doesn't suppress it, as in the hit check
-; (accuracy * 77 / 256 is about 0.3x). Use with newfarcall. Preserves bc,
-; de, hl.
+AI_EnemyMoveAccuracy::
+; a = the chance (0-255, 255: it can't miss) that the enemy's move in
+; wEnemyMoveStruct hits the player's mon, as _BattleCommand_CheckHit works it
+; out: No Guard on either side, Thunder / Hurricane in rain, Blizzard in hail,
+; Toxic from a Poison type, X Accuracy, a sleeping target, moves that can't
+; miss, the always-hit abilities (True Horn, Stormbound...), then accuracy /
+; evasion stages, Keen Eye, Wide / Zoom Lens and Bright Powder. Immunities,
+; Protect and Fly / Dig are left to the callers. Use with newfarcall;
+; preserves bc, de, hl.
 	push hl
 	push de
 	push bc
+	ldh a, [hBattleTurn]
 	push af
-	ld a, [wEnemyMonSpecies]
-	ld hl, KeenEyePokemon
-	call IsInAbilityList
-	pop bc ; b = accuracy
+	ld a, 1
+	ldh [hBattleTurn], a
+	ld a, [wEnemyMoveStruct + MOVE_ACC]
+	push af
+	call .chance
+	ld b, a
+	pop af
+	ld [wEnemyMoveStruct + MOVE_ACC], a ; (.FinalAccuracy writes it)
+	pop af
+	ldh [hBattleTurn], a
 	ld a, b
-	jr nc, .done
-	ld hl, 0
-	ld d, 0
-	ld e, b
-	ld c, 77
-.multiply
-	add hl, de
-	dec c
-	jr nz, .multiply
-	add h
-	jr nc, .done
-	ld a, 100 percent
-.done
 	pop bc
 	pop de
 	pop hl
 	ret
+
+.chance
+	newfarcall NoGuardCheck
+	jr c, .sure
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_TOXIC
+	jr z, .toxic
+	ld b, WEATHER_RAIN
+	cp EFFECT_THUNDER
+	jr z, .weather
+	cp EFFECT_HURRICANE
+	jr z, .weather
+	ld b, WEATHER_HAIL
+	cp EFFECT_BLIZZARD
+	jr nz, .no_weather
+.weather
+	ld a, [wBattleWeather]
+	cp b
+	jr z, .sure
+	jr .no_weather
+.toxic
+	ld a, [wEnemyMonType1]
+	cp POISON
+	jr z, .sure
+	ld a, [wEnemyMonType2]
+	cp POISON
+	jr z, .sure
+.no_weather
+	ld a, [wEnemySubStatus4]
+	bit SUBSTATUS_X_ACCURACY, a
+	jr nz, .sure
+	ld a, [wBattleMonStatus]
+	and SLP_MASK
+	jr nz, .sure
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_ALWAYS_HIT
+	jr z, .sure
+	cp EFFECT_FORCE_SWITCH
+	jr z, .sure
+	ld a, [wEnemyMoveStruct + MOVE_ANIM]
+	cp STRUGGLE
+	jr z, .sure
+	; the always-hit abilities
+	ld hl, .SureHitAbilities
+	ld b, a
+.sure_loop
+	ld a, [hli]
+	cp -1
+	jr z, .rolled
+	cp b
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	jr nz, .sure_loop
+	ld h, a
+	ld l, e
+	ld a, [wEnemyMonSpecies]
+	call IsInAbilityList
+	jr c, .sure
+.rolled
+	call _BattleCommand_CheckHit.FinalAccuracy
+	ld a, b
+	ret
+.sure
+	ld a, $ff
+	ret
+
+.SureHitAbilities:
+; the moves that never miss for these species (_BattleCommand_CheckHit)
+	dbw MEGAHORN,    TrueHornPokemon
+	dbw THUNDER,     StormboundPokemon
+	dbw FIRE_BLAST,  TrueFlamePokemon
+	dbw BLIZZARD,    FrostLockPokemon
+	dbw HYDRO_PUMP,  HydroAimPokemon
+	dbw ROCK_SLIDE,  StonefallPokemon
+	dbw STONE_EDGE,  StoneboundPokemon
+	dbw HYPNOSIS,    DreamGazePokemon
+	dbw SING,        DreamSongPokemon
+	dbw METEOR_MASH, AstralAimPokemon
+	db -1
 
 INCLUDE "data/battle/accuracy_multipliers.asm"
 

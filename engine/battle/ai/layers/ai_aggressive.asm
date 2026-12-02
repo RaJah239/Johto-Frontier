@@ -145,10 +145,7 @@ AI_ExpectedDamage:
 	ld a, c
 	ld [wCurDamage + 1], a
 .capped
-	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
-	cp EFFECT_ALWAYS_HIT
-	jr z, .done
-	ld a, [wEnemyMoveStruct + MOVE_ACC]
+	newfarcall AI_EnemyMoveAccuracy
 	inc a
 	jr z, .done ; 100%
 	ldh [hMultiplier], a

@@ -6288,9 +6288,8 @@ MSim_EvalSlotFree:
 	ld de, wEnemyMoveStruct
 	call MSim_LoadMove
 	pop bc
-	ld a, [wEnemyMoveStruct + MOVE_ACC]
-	newfarcall AI_KeenEyeAccuracy
-	push af ; accuracy (with Keen Eye)
+	newfarcall AI_EnemyMoveAccuracy
+	push af ; its hit chance
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jr z, .non_damaging
