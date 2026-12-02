@@ -34,51 +34,39 @@ SetMenuMonIconColor:
 	ld hl, wShadowOAMSprite00Attributes
 	jr _ApplyMenuMonIconColor
 
-SetDexMonIconColor_NoShiny:
- 	push hl
- 	push de
- 	push bc
- 	push af
- 
- 	ld a, [wTempIconSpecies]
- 	ld [wCurPartySpecies], a
- 	and a
- 	call GetMenuMonIconPalette_PredeterminedShininess
- 	ld hl, wShadowOAMSprite00Attributes
- 	push af
- 	ldh a, [hObjectStructIndex]
- 	swap a
- 	ld d, 0
- 	ld e, a
- 	add hl, de
- 	pop af
- 	jr _ApplyMenuMonIconColor
+SetDexMonMiniColor_NoShiny:
+; The mini of OAM sprite struct hObjectStructIndex uses OBJ palette
+; hObjectStructIndex + 1, in the mon's normal colors.
+	ldh a, [hObjectStructIndex]
+	inc a
+	ld e, a
+	ld a, [wTempIconSpecies]
+	farcall SetDexMiniPalette_NoShiny
+	jr SetDexMonMiniOAMPalette
 
- SetDexMonIconColor_SpritePage:
- 	push hl
- 	push de
- 	push bc
- 	push af
- 
- 	ld a, [wTempIconSpecies]
- 	ld [wCurPartySpecies], a
- 	and a
- 	ld hl, wPokedexShinyToggle
- 	bit 0, [hl]
- 	jr z, .not_shiny
- 	scf
+SetDexMonMiniColor_SpritePage:
+; The same, in the colors of the shininess toggle.
+	ldh a, [hObjectStructIndex]
+	inc a
+	ld e, a
+	ld a, [wTempIconSpecies]
+	farcall SetDexMiniPalette
+	; fallthrough
 
- .not_shiny
- 	call GetMenuMonIconPalette_PredeterminedShininess
- 	ld hl, wShadowOAMSprite00Attributes
- 	push af
- 	ldh a, [hObjectStructIndex]
- 	swap a
- 	ld d, 0
- 	ld e, a
- 	add hl, de
- 	pop af
- 	jr _ApplyMenuMonIconColor
+SetDexMonMiniOAMPalette:
+	push hl
+	push de
+	push bc
+	push af
+	ldh a, [hObjectStructIndex]
+	swap a
+	ld d, 0
+	ld e, a
+	ld hl, wShadowOAMSprite00Attributes
+	add hl, de
+	ldh a, [hObjectStructIndex]
+	inc a
+	jr _ApplyMenuMonIconColor
 
 LoadPartyMenuMonIconColors:
 	push hl
@@ -323,11 +311,11 @@ Pokedex_InitAnimatedMonIcon:
  	push af
  	ld a, [wTempSpecies]
  	ld [wCurPartySpecies], a
- 	call SetDexMonIconColor_NoShiny
+ 	call SetDexMonMiniColor_NoShiny
  	
  	ld a, [wTempIconSpecies]
  	ld [wCurIcon], a
- 	call GetMemIconGFX
+ 	call GetMemMiniGFX
  
  	ld a, [wStatsScreenFlags]
  	cp 11

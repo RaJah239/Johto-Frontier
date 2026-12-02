@@ -1106,7 +1106,7 @@ IF USING_INCREASED_SPRITE_ANIMATION == FALSE
  	call Pokedex_toggle_shininess_Pics
  	xor a
  	ldh [hObjectStructIndex], a
- 	farcall SetDexMonIconColor_SpritePage
+ 	farcall SetDexMonMiniColor_SpritePage
  	call WaitBGMap
  	jmp .spritepage_loop
  

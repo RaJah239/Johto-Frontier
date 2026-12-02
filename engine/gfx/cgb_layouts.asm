@@ -568,7 +568,7 @@ ENDC
 	hlcoord 16, 1, wAttrmap
 	ld [hl], PAL_DEXENTRY_BALL
 
-	call InitPartyMenuOBPals
+	call InitPokedexOBPals
 	ld hl, PokedexCursorPalette
 	ld de, wOBPals1 palette 7 ; green cursor palette
 	ld bc, 1 palettes
@@ -681,7 +681,7 @@ ENDC
 	hlcoord 5, 12, wAttrmap
 	ld [hl], a
  
- 	call InitPartyMenuOBPals
+ 	call InitPokedexOBPals
  	call ApplyAttrmap
  	call ApplyPals
  	ld a, TRUE
@@ -789,7 +789,7 @@ IF USING_INCREASED_SPRITE_ANIMATION == FALSE
  	call FillBoxCGB
 ENDC
  
- 	call InitPartyMenuOBPals
+ 	call InitPokedexOBPals
 	call ApplyAttrmap
 	call ApplyPals
 	ld a, TRUE
@@ -937,7 +937,7 @@ _CGB_PokedexUnownMode:
 	lb bc, 7, 7
 	ld a, $1 ; mon palette
 	call FillBoxCGB
-	call InitPartyMenuOBPals
+	call InitPokedexOBPals
 	call ApplyAttrmap
 	call ApplyPals
 	ld a, TRUE

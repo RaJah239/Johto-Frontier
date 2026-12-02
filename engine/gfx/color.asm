@@ -497,6 +497,8 @@ LoadMiniPalette::
 	push de
 	call GetMonNormalOrShinyPalettePointer
 	pop de
+LoadMiniPaletteFromPointer:
+; hl = the mon's two colors, e = OBJ palette.
 	push hl
 	ld a, e
 	add a
@@ -523,6 +525,39 @@ LoadMiniPalette::
 
 .White: dw PALRGB_WHITE
 .Black: dw 0
+
+SetDexMiniPalette::
+; a = species, e = OBJ palette. Shiny if bit 0 of wPokedexShinyToggle is set.
+; Also applies it.
+	push de
+	call GetMonPalettePointer
+	pop de
+	ld a, [wPokedexShinyToggle]
+	bit 0, a
+	jr z, ApplyDexMiniPalette
+rept 4
+	inc hl
+endr
+ApplyDexMiniPalette:
+	call LoadMiniPaletteFromPointer
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	jmp ApplyPals
+
+SetDexMiniPalette_NoShiny::
+; a = species, e = OBJ palette. Also applies it.
+	push de
+	call GetMonPalettePointer
+	pop de
+	jr ApplyDexMiniPalette
+
+InitPokedexOBPals::
+; Only OBJ palette 0: 1-5 hold the minis' colors (SetDexMiniPalette).
+	ld hl, PartyMenuOBPals
+	ld de, wOBPals1
+	ld bc, 1 palettes
+	ld a, BANK(wOBPals1)
+	jmp FarCopyWRAM
 
 SetMiniMaskPalette::
 ; e = OBJ palette. All white, for the masks behind the minis.

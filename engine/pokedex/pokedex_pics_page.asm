@@ -143,7 +143,7 @@ ENDC
 	ld a, BANK(LoadMenuMonIcon)
 	ld e, MONICON_UNUSED
 	rst FarCall
-	farcall SetDexMonIconColor_SpritePage
+	farcall SetDexMonMiniColor_SpritePage
 	pop hl
 	pop de
 	pop bc
