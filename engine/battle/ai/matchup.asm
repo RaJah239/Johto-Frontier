@@ -41,6 +41,10 @@
 
 DEF MSIM_MAX_TURNS EQU 32
 DEF MSIM_MAX_BOOSTS EQU 6 ; MSim_RunBoost plans up to this many boosts
+; wMSimLuckNext (MSim_LuckReplays)
+DEF MSIM_LUCK_FIRST_F  EQU 0 ; first turn: the player moves first (Quick Claw)
+DEF MSIM_LUCK_FLINCH_F EQU 1 ; first turn: the enemy flinches (King's Rock)
+DEF MSIM_LUCK_FOCUS_F  EQU 2 ; the player's mon lives its next KO hit at 1 HP (Focus Band)
 
 ; wMSimRecharge
 DEF MSIM_E_RECHARGING_F     EQU 0 ; it loses its next action (Hyper Beam)
@@ -3185,6 +3189,7 @@ MSim_SetupSides:
 	ld [wMSimFlags3], a
 	ld [wMSimPStatusThis], a
 	ld [wMSimCritNext], a
+	ld [wMSimLuckNext], a
 	ld hl, wMSimKnock
 	res MSIM_K_E_DONE, [hl]
 	res MSIM_K_P_DONE, [hl]
@@ -3449,6 +3454,9 @@ MSim_Run:
 	jr nz, .result
 	xor a
 	ld [wMSimT1Kind], a ; (a forced move is only for the first turn)
+	ld hl, wMSimLuckNext
+	res MSIM_LUCK_FIRST_F, [hl]
+	res MSIM_LUCK_FLINCH_F, [hl]
 	ld hl, wMSimTurns
 	dec [hl]
 	jr nz, .turn
@@ -3487,6 +3495,9 @@ MSim_PlayTurn:
 	jr z, .enemy_first
 	jr .player_first
 .by_speed
+	ld a, [wMSimLuckNext]
+	and 1 << MSIM_LUCK_FIRST_F | 1 << MSIM_LUCK_FLINCH_F
+	jr nz, .player_first
 	bit MSIM_E_FASTER_F, b
 	jr z, .player_first
 .enemy_first
@@ -3501,6 +3512,9 @@ MSim_PlayTurn:
 	call MSim_PlayerActs
 	and a
 	ret nz
+	ld a, [wMSimLuckNext]
+	bit MSIM_LUCK_FLINCH_F, a
+	jmp nz, MSim_EndOfTurn
 	call MSim_EnemyActs
 	and a
 	ret nz
@@ -4056,7 +4070,26 @@ MSim_EnemyEndures:
 	jr MSim_Endures
 
 MSim_PlayerEndures:
-; The same for a hit on the player's mon.
+; The same for a hit on the player's mon (also a Focus Band replay: any HP).
+	ld a, [wMSimLuckNext]
+	bit MSIM_LUCK_FOCUS_F, a
+	jr z, .usual
+	ld hl, wMSimPlayerHP + 1
+	ld a, c
+	sub [hl]
+	dec hl
+	ld a, b
+	sbc [hl]
+	jr c, .usual
+	ld a, [hli]
+	ld b, a
+	ld c, [hl]
+	dec bc
+	ld hl, wMSimLuckNext
+	res MSIM_LUCK_FOCUS_F, [hl]
+	scf
+	ret
+.usual
 	ld a, [wMSimFlags3]
 	and 1 << MSIM_P_ENDURES_F
 	ld a, [wMSimFlags6]
@@ -7420,6 +7453,7 @@ MSim_BossCritCheck:
 	ld a, e
 	ld [hld], a
 	ld [hl], d
+	newfarcall MSim_LuckReplays
 	ret
 
 MSim_BossCritKey:

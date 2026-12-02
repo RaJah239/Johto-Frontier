@@ -697,7 +697,8 @@ wMSimExclude:: db ; OT party mons MSim_FindBest skips (bit = index; MSim_KeepAns
 wMSimPStatusPlans:: db ; MSIM_PSTATUS_*: statuses the player's mon could give the enemy's (MSim_PlayerStatusFind)
 wMSimPStatusThis:: db ; the one it gives on its first action in this run (0: none; MSim_SetupSides clears it)
 wMSimCritNext:: db ; the player's next hit is a critical hit (MSim_BossCritCheck; MSim_SetupSides clears it)
-wMSimCritRobust:: db ; MSim_EvalSlot: the win also holds against one critical hit (bosses)
+wMSimCritRobust:: db ; MSim_EvalSlot: the win also holds against one critical hit and the player's luck items
+wMSimLuckNext:: db ; MSIM_LUCK_*: the player's held item works in this run (MSim_LuckReplays; MSim_SetupSides clears it)
 wMSimWeatherBefore:: db ; MSim_LoadCandidate: the weather before the candidate came in (MSim_WeatherValue)
 wMSimRunTurns:: db ; MSim_EvalSlot: wMSimTurns after the winning run (MSim_AllHitChance)
 wAIScratchEnd::

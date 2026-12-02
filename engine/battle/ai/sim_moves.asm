@@ -922,3 +922,73 @@ MSim_SureCrit:
 .set
 	ld [wCriticalHit], a
 	ret
+
+MSim_LuckReplays:
+; (MSim_BossCritCheck, after its replay) b = the first-turn kind. If the win
+; still holds against a critical hit, wMSimCritRobust = 0 when it loses a
+; replay where the player's held item works: Quick Claw (the player moves
+; first on the first turn), King's Rock (the player, faster, moves first and
+; the enemy flinches), Focus Band (the player's mon lives the knock-out hit
+; at 1 HP). The HP are kept. Preserves bc.
+	ld a, [wMSimCritRobust]
+	and a
+	ret z
+	push bc
+	ld a, [wBattleMonItem]
+	ld b, a
+	callfar GetItemHeldEffect
+	ld a, b
+	ld c, 1 << MSIM_LUCK_FIRST_F
+	cp HELD_QUICK_CLAW
+	jr z, .replay
+	ld c, 1 << MSIM_LUCK_FOCUS_F
+	cp HELD_FOCUS_BAND
+	jr z, .replay
+	cp HELD_FLINCH
+	jr nz, .done
+	ld a, [wMSimFlags]
+	bit MSIM_E_FASTER_F, a
+	jr nz, .done ; (it moves first: no flinch)
+	ld c, 1 << MSIM_LUCK_FLINCH_F
+.replay
+	push bc
+	ld hl, wMSimEnemyHP
+	ld a, [hli]
+	ld d, a
+	ld a, [hli]
+	ld e, a
+	push de
+	ld a, [hli]
+	ld d, a
+	ld e, [hl]
+	push de
+	newfarcall MSim_ResetActive
+	newfarcall MSim_KeepChoiceLock
+	ld hl, sp + 4
+	ld a, [hl] ; c: the luck bits
+	ld [wMSimLuckNext], a
+	ld hl, sp + 7
+	ld a, [hl] ; b: the first-turn kind
+	ld [wMSimT1Kind], a
+	newfarcall MSim_Run
+	jr c, .holds
+	xor a
+	ld [wMSimCritRobust], a
+.holds
+	xor a
+	ld [wMSimT1Kind], a
+	ld [wMSimLuckNext], a
+	pop de
+	ld hl, wMSimPlayerHP + 1
+	ld a, e
+	ld [hld], a
+	ld a, d
+	ld [hld], a
+	pop de
+	ld a, e
+	ld [hld], a
+	ld [hl], d
+	pop bc
+.done
+	pop bc
+	ret
