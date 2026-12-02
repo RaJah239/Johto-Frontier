@@ -1203,3 +1203,48 @@ MSim_T1MissesInAir:
 .no
 	and a
 	ret
+
+DEF MSIM_NEAR_EQUAL_KEY EQU 2 ; winners this close to the best key are picked at random
+
+MSim_NearEqualWinners:
+; (AI_SimMoveChoice, after its passes) So the player can't script the AI: every
+; winner whose key is within MSIM_NEAR_EQUAL_KEY of the best one (the same
+; accuracy and crit / luck class, about 3% more HP left at most) shares the
+; best score, and AIChooseMove picks one at random.
+	ld a, [wMSimBestMask]
+	and a
+	ret z
+	ld a, [wMSimBestKey]
+	sub MSIM_NEAR_EQUAL_KEY
+	jr nc, .got_floor
+	xor a
+.got_floor
+	ld b, a
+	ld a, [wMSimBestKey]
+	and $c0 ; (keep the accuracy and robustness bits)
+	cp b
+	jr c, .floor_ok
+	ld b, a
+.floor_ok
+	ld hl, wMSimSlotKeys
+	ld c, 1
+	ld d, 0
+	ld e, NUM_MOVES
+.loop
+	ld a, [hli]
+	and a
+	jr z, .next
+	cp b
+	jr c, .next
+	ld a, d
+	or c
+	ld d, a
+.next
+	sla c
+	dec e
+	jr nz, .loop
+	ld a, d
+	and a
+	ret z
+	ld [wMSimBestMask], a
+	ret

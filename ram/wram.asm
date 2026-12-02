@@ -701,6 +701,7 @@ wMSimCritRobust:: db ; MSim_EvalSlot: the win also holds against one critical hi
 wMSimLuckNext:: db ; MSIM_LUCK_*: luck in this run (MSim_LuckReplays; MSim_SetupSides sets it to wMSimLuckForce)
 wMSimLuckForce:: db ; MSIM_LUCK_* every run starts with (MSim_LuckyWin; MSim_Begin clears it)
 wMSimLuckyMask:: db ; MSim_LuckyWin: the move that wins with a lucky critical hit (bit = slot)
+wMSimSlotKeys:: ds NUM_MOVES ; AI_SimMoveChoice: each winning move's key (0: not a winner; MSim_NearEqualWinners)
 wMSimWeatherBefore:: db ; MSim_LoadCandidate: the weather before the candidate came in (MSim_WeatherValue)
 wMSimRunTurns:: db ; MSim_EvalSlot: wMSimTurns after the winning run (MSim_AllHitChance)
 wAIScratchEnd::

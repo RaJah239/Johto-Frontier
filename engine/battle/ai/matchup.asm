@@ -6082,6 +6082,11 @@ AI_SimMoveChoice:
 	ld [wMSimBestKey], a
 	ld [wMSimBestMask], a
 	ld [wMSimBestDealt], a
+	ld hl, wMSimSlotKeys
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
 	dec a
 	ld [wMSimDealtIndex], a
 	; 1st pass: attacks (and heals); 2nd pass, only if none of those wins:
@@ -6103,7 +6108,11 @@ AI_SimMoveChoice:
 	pop de
 	pop bc
 	jr nc, .loses
-	; a winner: keep the best key (ties share it)
+	; a winner: keep its key (MSim_NearEqualWinners) and the best one
+	ld hl, wMSimSlotKeys
+	ld b, 0
+	add hl, bc
+	ld [hl], a
 	ld hl, wMSimBestKey
 	cp [hl]
 	jr c, .eval_next
@@ -6141,6 +6150,7 @@ AI_SimMoveChoice:
 .passes_done
 	ld hl, wMSimMode
 	res MSIM_MODE_SETUP_F, [hl]
+	newfarcall MSim_NearEqualWinners
 	call MSim_SpeedTieWin
 	newfarcall MSim_LuckyWin
 	call MSim_End
