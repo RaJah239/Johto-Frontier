@@ -227,6 +227,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 
 **How a 1-on-1 is played out:**
 - Each side uses its strongest attack every turn. **Hyper Beam and Giga Impact** are only used when they'd knock the other out and the strongest other attack wouldn't, or when they'd do more than twice its damage; the side that uses one then loses its next turn (not with Overdrive, unless Neutralizing Gas stops it). A Pokémon that's already recharging in the real battle loses its first turn too. If you're locked into one move (a Choice item, Encore, or the middle of Outrage, Thrash or Rollout), only that move counts for you, so it will bring in a Pokémon that's immune to it. It uses a priority move instead when that move would knock the other out for sure. Blastoise's Iron Head, Drowzee's and Hypno's Zen Headbutt, and Gale Wings Flying moves at full HP count as priority moves.
+- Each fight is played out from scratch: abilities and items (Speed Boost, Poison Heal, Tenacity...) count only for the two Pokémon in it, never for one played out before.
 - The AI's attacks use their **weakest** damage roll and yours your **strongest**, so it only counts on what's certain. There are no critical hits and every move hits (the move choice checks a first-turn miss: see [8. Playing out each move](#8-playing-out-each-move)).
 - Turn order:
   - the higher priority goes first
