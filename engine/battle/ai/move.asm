@@ -126,6 +126,8 @@ AIChooseMove:
 	farcall AI_LastTurn
 	farcall AI_FreeLastingMove
 	farcall AI_HazardRemoval
+	; a player who will likely switch out: Pursuit that KOs it as it leaves
+	farcall AI_PursuitSwitch
 	; a player who switches out may do it again: break ties toward its switch-in
 	farcall AI_PredictSwitchIn
 	; then toward an added effect that would work (status, flinch, stat drop)

@@ -394,3 +394,81 @@ MSim_EncoreMoveOK:
 	db EFFECT_PARALYZE
 	db EFFECT_BURN
 	db -1
+
+AI_PursuitSwitch::
+; (AIChooseMove, after AI_HazardRemoval) The player will likely switch out
+; (AI_PlayerLikelySwitches) and has a healthy mon to switch to: Pursuit hits
+; the leaving mon first at double power. If that knocks it out (lowest roll;
+; no Sturdy or Focus Sash at full HP), Pursuit gets score 1 and the winners
+; +1.
+	farcall AI_PlayerLikelySwitches
+	ret nc
+	newfarcall AI_PlayerHealthyOthers
+	and a
+	ret z
+	; its Pursuit slot (usable: a score below 80)
+	ld hl, wEnemyMonMoves
+	ld de, wEnemyAIMoveScores
+	ld b, NUM_MOVES
+.find
+	ld a, [hli]
+	cp PURSUIT
+	jr z, .found
+	inc de
+	dec b
+	jr nz, .find
+	ret
+.found
+	ld a, [de]
+	cp 80
+	ret nc
+	push de
+	ld a, PURSUIT
+	ld de, wEnemyMoveStruct
+	newfarcall MSim_LoadMove
+	ld hl, wEnemyMoveStruct + MOVE_POWER
+	sla [hl]
+	jr nc, .doubled
+	ld [hl], 255
+.doubled
+	farcall AIDamageCalc
+	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+	and TYPE_MASK
+	ld b, a
+	farcall AI_IsPlayerImmuneByAbility
+	jr c, .no
+	ld a, [wEnemyMonSpecies]
+	ld d, a
+	ld a, [wBattleMonSpecies]
+	ld e, a
+	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+	newfarcall MSim_DefensiveAbilities
+	newfarcall MSim_LowestRoll
+	; a KO?
+	ld a, [wCurDamage + 1]
+	ld hl, wBattleMonHP + 1
+	sub [hl]
+	dec hl
+	ld a, [wCurDamage]
+	sbc [hl]
+	jr c, .no
+	farcall DoesPlayerHaveIntactFocusSashOrSturdy
+	jr c, .no
+	; winners +1, Pursuit 1
+	ld hl, wEnemyAIMoveScores
+	ld b, NUM_MOVES
+.bump
+	ld a, [hl]
+	dec a
+	jr nz, .next
+	inc [hl]
+.next
+	inc hl
+	dec b
+	jr nz, .bump
+	pop hl
+	ld [hl], 1
+	ret
+.no
+	pop de
+	ret
