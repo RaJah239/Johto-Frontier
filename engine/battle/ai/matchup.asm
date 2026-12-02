@@ -2762,6 +2762,7 @@ MSim_SetupSides:
 	ld [wMSimFlags2], a
 	ld [wMSimFlags3], a
 	ld [wMSimPStatusThis], a
+	ld [wMSimCritNext], a
 	ld hl, wMSimKnock
 	res MSIM_K_E_DONE, [hl]
 	res MSIM_K_P_DONE, [hl]
@@ -3522,6 +3523,9 @@ MSim_\1Acts:
 	ld a, [wMSim\1Hit + 1]
 	ld c, a
 	call MSim_\1OrbHit
+	IF !STRCMP("\1", "Player")
+	call MSim_PlayerCritHit
+	ENDC
 	call MSim_\2Endures
 	push bc
 	call MSim_Subtract\2HP
@@ -5841,6 +5845,8 @@ MSim_ChoiceLockSlot:
 	ret
 
 MSim_EvalSlotFree:
+	ld a, 1
+	ld [wMSimCritRobust], a
 	push bc
 	call MSim_ResetActive
 	pop bc
@@ -6180,6 +6186,8 @@ MSim_EvalSlotFree:
 	call MSim_RunVsSetup
 	pop bc ; b = the first-turn kind (MSim_Run clears it)
 	jr nc, .result
+	; (bosses) does it also win when the player lands one critical hit?
+	call MSim_BossCritCheck
 	; a move that can miss must also win when it misses on the first turn
 	pop af ; accuracy
 	push af
@@ -6206,6 +6214,7 @@ MSim_EvalSlotFree:
 	jr c, .key
 	add 128
 .key
+	call MSim_BossCritKey
 	scf
 	ret
 
@@ -6922,6 +6931,96 @@ MSim_MissStillWins:
 	jmp MSim_Run
 .sure
 	scf
+	ret
+
+MSim_BossCritCheck:
+; (MSim_EvalSlot, an attack that won) b = its first-turn kind. Bosses:
+; wMSimCritRobust = 0 if a replay where the player's first hit is a critical
+; hit (1.5x) loses. The HP left after the first run are kept. Preserves b.
+	push bc
+	newfarcall AI_IsBossTrainer
+	pop bc
+	ret nc
+	ld hl, wMSimEnemyHP
+	ld a, [hli]
+	ld d, a
+	ld a, [hli]
+	ld e, a
+	push de
+	ld a, [hli]
+	ld d, a
+	ld e, [hl]
+	push de
+	push bc
+	call MSim_ResetActive
+	call MSim_KeepChoiceLock
+	pop bc
+	push bc
+	ld a, b
+	ld [wMSimT1Kind], a
+	ld a, 1
+	ld [wMSimCritNext], a
+	call MSim_Run
+	sbc a
+	and 1
+	ld [wMSimCritRobust], a
+	xor a
+	ld [wMSimT1Kind], a
+	ld [wMSimCritNext], a
+	pop bc
+	pop de
+	ld hl, wMSimPlayerHP + 1
+	ld a, e
+	ld [hld], a
+	ld a, d
+	ld [hld], a
+	pop de
+	ld a, e
+	ld [hld], a
+	ld [hl], d
+	ret
+
+MSim_BossCritKey:
+; (MSim_EvalSlot, a win) a = its key (bit 7: 100% accurate; the rest: half the
+; share of its HP left). Bosses: a = bit 7 as it was, bit 6 if it also wins
+; against one critical hit (wMSimCritRobust), and a quarter of that share, so
+; such a win comes before one a critical hit would turn.
+	push af
+	newfarcall AI_IsBossTrainer
+	jr nc, .not_boss
+	pop bc
+	ld a, b
+	and $7f
+	srl a
+	ld c, a
+	ld a, b
+	and $80
+	or c
+	ld c, a
+	ld a, [wMSimCritRobust]
+	and a
+	ld a, c
+	ret z
+	or $40
+	ret
+.not_boss
+	pop af
+	ret
+
+MSim_PlayerCritHit:
+; bc = the player's hit: 1.5x if it's the critical hit of MSim_BossCritCheck.
+	ld hl, wMSimCritNext
+	ld a, [hl]
+	and a
+	ret z
+	ld [hl], 0
+	ld h, b
+	ld l, c
+	srl h
+	rr l
+	add hl, bc
+	ld b, h
+	ld c, l
 	ret
 
 MSim_KeepChoiceLock:
