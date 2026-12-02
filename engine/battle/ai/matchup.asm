@@ -729,7 +729,7 @@ MSim_TryCandidate:
 	ld c, a
 	call MSim_EnemyEndures
 	call MSim_SubtractEnemyHP
-	jr c, .loses
+	jmp c, .loses
 	; (a contact hit on it: the player's mon takes the recoil, maybe fainting)
 	ld a, [wMSimHitContact + MSIM_HC_P]
 	and a
@@ -744,10 +744,19 @@ MSim_TryCandidate:
 	call nc, MSim_RunBest
 .won
 	push af
+	; what its entry ability is worth later in the battle (MSim_TeamValue)
+	call MSim_TeamValue
+	push af
 	call MSim_PlayerDealtShare
+	ld b, a
+	pop af
+	ld d, a
+	ld a, b
+	call MSim_AddTeamValue
 	ld [wMSimLastDealt], a
 	pop af
 	ret nc
+	push de
 
 	; share of max HP lost = (max HP - HP left) * 255 / max HP
 	ld a, [wEnemyMonMaxHP]
@@ -800,11 +809,140 @@ MSim_TryCandidate:
 	jr nc, .no_bounce_bonus
 	xor a
 .no_bounce_bonus
+	; and its team value: a share of HP it may lose more (or less)
+	pop de
+	ld e, a
+	ld a, d
+	cpl
+	inc a
+	ld d, a
+	ld a, e
+	call MSim_AddTeamValue
 	scf
 	ret
 
 .loses
 	and a
+	ret
+
+MSim_AddTeamValue:
+; a = a share (0-254, or 255 for "it KOs as it goes down": kept), d = a
+; signed change: a = a + d, from 0 to 254.
+	cp 255
+	ret z
+	bit 7, d
+	jr nz, .minus
+	add d
+	jr c, .cap
+	cp 255
+	ret c
+.cap
+	ld a, 254
+	ret
+.minus
+	add d
+	ret c ; (no borrow past 0)
+	xor a
+	ret
+
+MSim_TeamValue:
+; (MSim_TryCandidate) a = what the candidate's entry ability is worth to the
+; rest of the battle, as a signed share of HP (it counts as dealing that much
+; more, and losing that much less):
+; - Spin Guard (it clears the hazards on both sides as it comes in): +1/8
+;   when hazards are on the enemy's side and it has another mon left, -1/8
+;   when they're on the player's and the player has another healthy mon.
+	ld a, [wEnemyMonSpecies]
+	ld hl, SpinGuardPokemon
+	ld d, BANK(SpinGuardPokemon)
+	call MSim_IsInFarAbilityList
+	jr nc, .none
+	ld b, 0
+	ld a, [wEnemyScreens]
+	and MSIM_HAZARDS
+	jr z, .player_side
+	call MSim_EnemyAliveOthers
+	and a
+	jr z, .player_side
+	ld b, 255 / 8
+.player_side
+	ld a, [wPlayerScreens]
+	and MSIM_HAZARDS
+	jr z, .spin_done
+	call MSim_PlayerHealthyOthers
+	and a
+	jr z, .spin_done
+	ld a, b
+	sub 255 / 8
+	ld b, a
+.spin_done
+	ld a, b
+	ret
+
+.none
+	xor a
+	ret
+
+DEF MSIM_HAZARDS EQU (1 << SCREENS_SPIKES) | (1 << SCREENS_STEALTH_ROCK) | (1 << SCREENS_TOXIC_SPIKES) | (1 << SCREENS_STICKY_WEB)
+
+MSim_PlayerHealthyOthers:
+; a = the player's mons other than the one that's out with HP left.
+; Preserves b.
+	push bc
+	ld hl, wPartyMon1HP
+	lb bc, 0, 0 ; b = count, c = index
+.loop
+	ld a, [wPartyCount]
+	cp c
+	jr z, .done
+	ld a, [wCurBattleMon]
+	cp c
+	jr z, .next
+	ld a, [hli]
+	or [hl]
+	dec hl
+	jr z, .next
+	inc b
+.next
+	push bc
+	ld bc, PARTYMON_STRUCT_LENGTH
+	add hl, bc
+	pop bc
+	inc c
+	jr .loop
+.done
+	ld a, b
+	pop bc
+	ret
+
+MSim_EnemyAliveOthers:
+; a = the enemy's mons other than the one played out (wMSimCandIndex) with HP
+; left (the mon that's out included). Preserves b.
+	push bc
+	ld hl, wOTPartyMon1HP
+	lb bc, 0, 0
+.loop
+	ld a, [wOTPartyCount]
+	cp c
+	jr z, .done
+	ld a, [wMSimCandIndex]
+	cp c
+	jr z, .next
+	ld a, [hli]
+	or [hl]
+	dec hl
+	jr z, .next
+	inc b
+.next
+	push bc
+	ld bc, PARTYMON_STRUCT_LENGTH
+	add hl, bc
+	pop bc
+	inc c
+	jr .loop
+.done
+	ld a, b
+	pop bc
 	ret
 
 MSim_TryResetFirst:
