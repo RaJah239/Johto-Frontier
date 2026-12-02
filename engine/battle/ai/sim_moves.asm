@@ -522,3 +522,304 @@ AI_PursuitSwitch::
 .no
 	pop de
 	ret
+
+DEF AI_LASTING_PER_MON EQU 255 / 8 ; a hazard's worth per player's mon still to come in
+
+AI_LastingValue::
+; (AIChooseMove, after AI_HazardRemoval) No move wins, and its best losing
+; attack doesn't KO as it goes down: a move that lasts past this fight may be
+; worth more than that attack's damage (wMSimBestDealt, a share of the
+; player's max HP). Each is worth, in the same units:
+; - Spikes, Stealth Rock, Toxic Spikes (not up yet): 1/8 per healthy player's
+;   mon still to come in; Sticky Web 1/16 (not against Magic Bounce)
+; - Reflect / Light Screen (not up, the kind the player hits with): 1/8 per
+;   other mon of its own left (at most 2: the screen's 5 turns)
+; - Rain Dance / Sunny Day / Sandstorm / Hail (not up yet): 1/8 per other mon
+;   of its own left that the weather helps (Swift Swim, Rain Dish...)
+; The move worth the most, if that's more, gets AI_SACK_BONUS off its score.
+	ld a, [wMSimMoveWinsVs]
+	and a
+	ret nz
+	ld a, [wEnemyTauntCount]
+	and a
+	ret nz
+	ld a, [wMSimBestDealt]
+	inc a
+	ret z
+	; e = the best worth so far, d = its slot + 1
+	ld de, 0
+	ld c, 0
+.loop
+	push de
+	call .Worth
+	pop de
+	jr nc, .next
+	cp e
+	jr c, .next
+	jr z, .next
+	ld e, a
+	ld d, c
+	inc d
+.next
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .loop
+	ld a, d
+	and a
+	ret z
+	ld a, [wMSimBestDealt]
+	cp e
+	ret nc
+	dec d
+	ld c, d
+	ld b, 0
+	ld hl, wEnemyAIMoveScores
+	add hl, bc
+	ld a, [hl]
+	sub AI_SACK_BONUS
+	jr c, .floor
+	jr nz, .store
+.floor
+	ld a, 1
+.store
+	ld [hl], a
+	ret
+
+.Worth:
+; c = slot: carry and a = its move's worth (above), if it has one. Preserves
+; c.
+	ld b, 0
+	ld hl, wEnemyMonPP
+	add hl, bc
+	ld a, [hl]
+	and PP_MASK
+	ret z
+	ld hl, wEnemyMonMoves
+	add hl, bc
+	ld a, [hl]
+	and a
+	ret z
+	ld b, a
+	ld a, [wEnemyDisabledMove]
+	cp b
+	ret z
+	push bc
+	ld a, b
+	dec a
+	ld hl, Moves + MOVE_EFFECT
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+	ld a, BANK(Moves)
+	call GetFarByte
+	pop bc
+	ld hl, .Hazards
+.hazard_loop
+	ld b, a
+	ld a, [hli]
+	cp -1
+	jr z, .not_hazard
+	cp b
+	ld a, b
+	jr z, .hazard
+	inc hl
+	jr .hazard_loop
+.hazard
+	ld b, [hl] ; its SCREENS_* bit
+	ld a, [wPlayerScreens]
+	and b
+	ret nz
+	push bc
+	newfarcall AI_PlayerHasMagicBounce
+	pop bc
+	jr c, .none
+	push bc
+	newfarcall AI_PlayerHealthyOthers
+	pop bc
+	ld d, AI_LASTING_PER_MON
+	bit SCREENS_STICKY_WEB, b
+	jr z, .times
+	ld d, AI_LASTING_PER_MON / 2
+	jr .times
+
+.not_hazard
+	ld a, b
+	cp EFFECT_REFLECT
+	jr z, .reflect
+	cp EFFECT_LIGHT_SCREEN
+	jr z, .light_screen
+	ld hl, .Weathers
+.weather_loop
+	ld a, [hli]
+	cp -1
+	jr z, .none
+	cp b
+	jr z, .weather
+	inc hl
+	inc hl
+	inc hl
+	jr .weather_loop
+
+.reflect
+	ld b, 1 << SCREENS_REFLECT
+	ld e, 0 ; physical
+	jr .screen
+.light_screen
+	ld b, 1 << SCREENS_LIGHT_SCREEN
+	ld e, 1
+.screen
+	ld a, [wEnemyScreens]
+	and b
+	jr nz, .none
+	newfarcall MSim_PlayerHitsSpecial
+	cp e
+	jr nz, .none
+	newfarcall AI_EnemyAliveOthers
+	cp 3
+	jr c, .got_mons
+	ld a, 2
+.got_mons
+	ld d, AI_LASTING_PER_MON
+	jr .times
+
+.weather
+	; hl = its weather, then the helped list
+	ld a, [hli]
+	ld b, a
+	ld a, [wBattleWeather]
+	cp b
+	jr z, .none
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	call .Helped
+	ld d, AI_LASTING_PER_MON
+	; fallthrough
+
+.times
+; a = mons, d = the worth of each: carry, a = a * d (at most 254)
+	ld e, a
+	and a
+	jr z, .none
+	xor a
+.add
+	add d
+	jr c, .max
+	dec e
+	jr nz, .add
+	cp 255
+	jr c, .done
+.max
+	ld a, 254
+.done
+	and a
+	scf
+	ret
+.none
+	and a
+	ret
+
+.Helped:
+; hl = a list of far ability lists (bank, address; ends with -1): a = how
+; many of the enemy's other mons with HP left are in one of them (at most 2).
+	push bc
+	ld b, 0
+	ld c, 0
+.mon_loop
+	ld a, [wOTPartyCount]
+	cp c
+	jr z, .mons_done
+	ld a, [wCurOTMon]
+	cp c
+	jr z, .mon_next
+	push hl
+	push bc
+	ld a, c
+	ld hl, wOTPartyMon1HP
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	ld a, [hli]
+	or [hl]
+	pop bc
+	pop hl
+	jr z, .mon_next
+	push hl
+	push bc
+	ld b, 0
+	ld hl, wOTPartySpecies
+	add hl, bc
+	ld e, [hl]
+	pop bc
+	pop hl
+	push hl
+.list_loop
+	ld a, [hli]
+	cp -1
+	jr z, .not_helped
+	ld d, a
+	ld a, [hli]
+	push hl
+	ld h, [hl]
+	ld l, a
+	ld a, e
+	push de
+	call IsInFarByteList
+	pop de
+	pop hl
+	inc hl
+	jr nc, .list_loop
+	inc b
+.not_helped
+	pop hl
+.mon_next
+	inc c
+	jr .mon_loop
+.mons_done
+	ld a, b
+	cp 3
+	jr c, .helped_done
+	ld a, 2
+.helped_done
+	pop bc
+	ret
+
+.Hazards:
+	db EFFECT_SPIKES,       1 << SCREENS_SPIKES
+	db EFFECT_STEALTH_ROCK, 1 << SCREENS_STEALTH_ROCK
+	db EFFECT_TOXIC_SPIKES, 1 << SCREENS_TOXIC_SPIKES
+	db EFFECT_STICKY_WEB,   1 << SCREENS_STICKY_WEB
+	db -1
+
+.Weathers:
+	db EFFECT_RAIN_DANCE
+	db WEATHER_RAIN
+	dw .RainLists
+	db EFFECT_SUNNY_DAY
+	db WEATHER_SUN
+	dw .SunLists
+	db EFFECT_SANDSTORM
+	db WEATHER_SANDSTORM
+	dw .SandLists
+	db EFFECT_HAIL
+	db WEATHER_HAIL
+	dw .HailLists
+	db -1
+
+.RainLists:
+	dba SwiftSwimPokemon_AI
+	dba RainDishPokemon_AI
+	dba HydrationPokemon_AI
+	db -1
+.SunLists:
+	dba ChlorophyllPokemon_AI
+	dba SolarPowerPokemon_AI
+	dba PhotosynthesisPokemon_AI
+	db -1
+.SandLists:
+	dba SandRushPokemon_AI
+	dba SandBodyPokemon_AI
+	db -1
+.HailLists:
+	dba SlushRushPokemon_AI
+	dba IceBodyPokemon_AI
+	db -1

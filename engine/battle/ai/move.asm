@@ -126,6 +126,8 @@ AIChooseMove:
 	farcall AI_LastTurn
 	farcall AI_FreeLastingMove
 	farcall AI_HazardRemoval
+	; nothing wins: a move that lasts may be worth more than a losing attack
+	farcall AI_LastingValue
 	; a player who will likely switch out: Pursuit that KOs it as it leaves
 	farcall AI_PursuitSwitch
 	; a player who switches out may do it again: break ties toward its switch-in
