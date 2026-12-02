@@ -251,6 +251,13 @@ AI_PivotInsteadOfSwitch:
 ; With both, the one that does more damage; never one the player's mon is
 ; immune to (Volt Switch into a Ground type or Grounded).
 ; 10% of the time it just switches, so the pivot isn't a sure thing.
+; A slower one whose free switch the 1-on-1 check counted on (wAISlowPivot,
+; MSim_SlowPivot) always uses it: it goes out after the player's hit.
+	ld hl, wAISlowPivot
+	ld a, [hl]
+	ld [hl], 0
+	and a
+	jr nz, .slow
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_ENCORED, a ; Encore or a Choice item: locked into its move
 	jmp nz, .no
@@ -259,6 +266,7 @@ AI_PivotInsteadOfSwitch:
 	jmp c, .no
 	call DoesAIOutSpeedPlayer
 	ret nc
+.slow
 	ld hl, wCurDamage
 	ld a, [hli]
 	ld h, [hl]

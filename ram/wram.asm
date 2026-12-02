@@ -3487,6 +3487,8 @@ wMSimMode:: db ; MSIM_MODE_*: set by the caller of the switch-in picker / sim
 wMSimMoveWinsVs:: db
 ; the player's boosts planned (high nibble; 0 between runs) / left in this run (low)
 wMSimPlayerBoostTurns:: db
+; AI_MatchupSwitch counted on a slower U-turn / Volt Switch: AI_PivotInsteadOfSwitch uses it (0 between calls)
+wAISlowPivot:: db
 
 ; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
 SECTION "Magic Bounce", WRAM0

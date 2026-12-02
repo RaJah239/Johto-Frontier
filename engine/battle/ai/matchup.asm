@@ -246,6 +246,11 @@ AI_MatchupSwitch:
 ;   player's max HP more off it than staying would.
 ; - Even then, 10% of the time it stays (so it isn't fully predictable;
 ;   50% for trainers without AI_BOSS_SWITCH, see AI_SwitchStayChance).
+; - A slower mon with U-turn / Volt Switch that lives the player's hit this
+;   turn goes out with it after that hit (MSim_SlowPivot): the mon that comes
+;   in takes no hit, and wAISlowPivot tells AI_PivotInsteadOfSwitch.
+	xor a
+	ld [wAISlowPivot], a
 	ld hl, wMSimJustSwitched
 	ld a, [hl]
 	ld [hl], 0
@@ -269,13 +274,19 @@ AI_MatchupSwitch:
 	; the mon that's out
 	call MSim_SetupActive
 	call MSim_RunBest
-	jr c, .stay_end ; it wins: stay in
+	jmp c, .stay_end ; it wins: stay in
 	call MSim_PlayerDealtShare
 	ld [wMSimActiveDealt], a
 	call MSim_PlayerLeftShare
 	ld [wMSimActiveLeft], a
 
+	call MSim_SlowPivot
 	ld a, 1 << MSIM_MODE_ENTRY_HIT_F
+	jr nc, .got_mode
+	ld a, 1
+	ld [wAISlowPivot], a
+	xor a ; (no hit coming in)
+.got_mode
 	ld [wMSimMode], a
 	call MSim_FindBest
 	xor a
@@ -347,6 +358,91 @@ AI_MatchupSwitch:
 	call MSim_DoubleSwitch
 	jr c, .switch
 .stay
+	xor a ; (no carry)
+	ld [wAISlowPivot], a
+	ret
+
+MSim_SlowPivot:
+; (AI_MatchupSwitch, the mon that's out loses) Carry if it can go out for
+; free with U-turn / Volt Switch: it's slower than the player's mon, lives
+; the player's best hit this turn, and knows such a move with PP left that
+; isn't Disabled and hits the player's mon (not locked into another move).
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_ENCORED, a
+	jr nz, .no
+	ld a, [wMSimFlags]
+	bit MSIM_E_FASTER_F, a
+	jr nz, .no
+	; its HP now > the player's best hit
+	ld a, [wMSimPlayerDmg]
+	ld b, a
+	ld a, [wMSimPlayerDmg + 1]
+	ld c, a
+	ld a, [wEnemyMonHP + 1]
+	sub c
+	ld e, a
+	ld a, [wEnemyMonHP]
+	sbc b
+	jr c, .no
+	or e
+	jr z, .no
+	ld c, 0
+.loop
+	ld hl, wEnemyMonMoves
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr z, .no
+	ld hl, wEnemyDisabledMove
+	cp [hl]
+	jr z, .next
+	ld b, a
+	push bc
+	ld hl, wEnemyMonPP
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	pop bc
+	and PP_MASK
+	jr z, .next
+	push bc
+	ld a, b
+	ld de, wEnemyMoveStruct
+	call MSim_LoadMove
+	pop bc
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_HIT_AND_SWITCH
+	jr nz, .next
+	; it does damage (not into an immune type or ability)
+	push bc
+	ld a, MSIM_T1_CAPTURE
+	ld [wMSimT1Kind], a
+	xor a
+	ld [wMSimT1Dmg], a
+	ld [wMSimT1Dmg + 1], a
+	call MSim_EnemyMoveDamage
+	ld a, [wMSimT1Kind]
+	ld d, a
+	xor a
+	ld [wMSimT1Kind], a
+	pop bc
+	ld a, d
+	cp MSIM_T1_CAPTURE
+	jr z, .next
+	ld a, [wMSimT1Dmg]
+	ld d, a
+	ld a, [wMSimT1Dmg + 1]
+	or d
+	jr z, .next
+	scf
+	ret
+.next
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .loop
+.no
 	and a
 	ret
 
