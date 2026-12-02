@@ -3,7 +3,7 @@
 
 DEF MSIM_TAUNT_TURNS   EQU 3 ; Taunt lands before the player moves: its next 3 actions
 DEF MSIM_ENCORE_TURNS  EQU 3 ; the shortest Encore (3-6 turns)
-DEF MSIM_DISABLE_TURNS EQU 4 ; Disable lasts 1-7 of the player's turns: about the middle
+DEF MSIM_DISABLE_TURNS EQU 2 ; Disable lasts 1-7 of the player's turns: 2 or more 6 times in 7 (a safe estimate)
 
 MSim_SimMoveExtra::
 ; (newfarcall, MSim_EvalSlotFree's 2nd pass) c = the effect of the enemy's
