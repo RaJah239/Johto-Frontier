@@ -1057,7 +1057,8 @@ _CGB_PartyMenuPals:
 	ld bc, PAL_COLOR_SIZE
 	ld a, BANK(wBGPals1)
 	call FarCopyWRAM
-	jmp InitPartyMenuOBPals
+	call InitPartyMenuOBPals
+	jmp InitPartyMenuMonPals
 
 LoadGenderIconColors:
 ; Colors 1 and 2 at de in wBGPals1: red (female icon) and blue (male icon),

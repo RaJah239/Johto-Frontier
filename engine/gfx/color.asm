@@ -127,6 +127,7 @@ InitPartyMenuPalettes:
 	ld hl, PartyMenuPredefPals
 	call CopyFourPalettes
 	call InitPartyMenuOBPals
+	call InitPartyMenuMonPals
 	jmp WipeAttrmap
 
 ApplyMonOrTrainerPals:
@@ -449,6 +450,79 @@ InitPartyMenuOBPals:
 	ld bc, 8 palettes
 	ld a, BANK(wOBPals1)
 	jmp FarCopyWRAM
+
+InitPartyMenuMonPals::
+; The minis use OBJ palette [party index] + 2: white, the mon's two colors, black.
+	ld a, [wPartyCount]
+	and a
+	ret z
+	ld a, [wCurPartyMon]
+	push af
+	xor a
+	ld [wCurPartyMon], a
+.loop
+	ld a, MON_DVS
+	call GetPartyParamLocation
+	ld b, h
+	ld c, l
+	ld a, [wCurPartyMon]
+	ld e, a
+	ld d, 0
+	ld hl, wPartySpecies
+	add hl, de
+	inc e
+	inc e
+	ld a, [hl]
+	call LoadMiniPalette
+	ld a, [wCurPartyMon]
+	inc a
+	ld [wCurPartyMon], a
+	ld hl, wPartyCount
+	cp [hl]
+	jr c, .loop
+	pop af
+	ld [wCurPartyMon], a
+	ret
+
+SetMiniPalette::
+; a = species, bc = DV pointer, e = OBJ palette. Also applies it.
+	call LoadMiniPalette
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	jmp ApplyPals
+
+LoadMiniPalette::
+; a = species, bc = DV pointer (for shininess), e = OBJ palette.
+; Sets that palette in wOBPals1 to white, the mon's two colors, black.
+	push de
+	call GetMonNormalOrShinyPalettePointer
+	pop de
+	push hl
+	ld a, e
+	add a
+	add a
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, wOBPals1
+	add hl, de
+	ld e, l
+	ld d, h
+	ld hl, .White
+	ld bc, PAL_COLOR_SIZE
+	ld a, BANK(wOBPals1)
+	call FarCopyWRAM
+	pop hl
+	ld bc, 2 * PAL_COLOR_SIZE
+	ld a, BANK(wOBPals1)
+	call FarCopyWRAM
+	ld hl, .Black
+	ld bc, PAL_COLOR_SIZE
+	ld a, BANK(wOBPals1)
+	jmp FarCopyWRAM
+
+.White: dw PALRGB_WHITE
+.Black: dw 0
 
 SetFirstOBJPalette::
 ; input: e must contain the offset of the selected palette from PartyMenuOBPals

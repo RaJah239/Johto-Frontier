@@ -13,6 +13,15 @@ _LoadOverworldMonIcon:
 	ld d, [hl]
 	jmp GetIconBank
 
+SetMenuMonMiniColor:
+; a = OBJ palette for the first mini (OAM sprites 0-3)
+	push hl
+	push de
+	push bc
+	push af
+	ld hl, wShadowOAMSprite00Attributes
+	jr _ApplyMenuMonIconColor
+
 SetMenuMonIconColor:
 	push hl
 	push de
@@ -83,21 +92,13 @@ LoadPartyMenuMonIconColors:
 	ld e, a
 	ld d, 0
 
-	ld hl, wPartySpecies
-	add hl, de
-	ld a, [hl]
-	ld [wCurPartySpecies], a
-	ld a, MON_DVS
-	call GetPartyParamLocation
-	call GetMenuMonIconPalette
-	ld hl, wShadowOAMSprite00Attributes
-	push af
 	ld a, [wCurPartyMon]
 	swap a
-	ld d, 0
 	ld e, a
+	ld hl, wShadowOAMSprite00Attributes
 	add hl, de
-	pop af
+	ld a, [wCurPartyMon]
+	add 2 ; the minis use OBJ palette [wCurPartyMon] + 2 (InitPartyMenuMonPals)
 	; fallthrough
 
 _ApplyMenuMonIconColor:
@@ -220,7 +221,7 @@ InitPartyMenuIcon:
 	ld a, MON_DVS
 	call GetPartyParamLocation
 	ld a, [wCurIconTile]
-	call GetIconGFXWithDVs
+	call GetMiniGFXWithDVs
 	ldh a, [hObjectStructIndex]
 ; y coord
 	add a
@@ -273,12 +274,17 @@ SetPartyMonIconAnimSpeed:
 	db $80 ; HP_RED
 
 NamingScreen_InitAnimatedMonIcon:
-	ld hl, wTempMonDVs
-	call SetMenuMonIconColor
+	ld bc, wTempMonDVs
+	ld a, [wTempIconSpecies]
+	ld e, 4 ; OBJ palette 4
+	farcall SetMiniPalette
+	ld a, 4
+	call SetMenuMonMiniColor
 	ld a, [wTempIconSpecies]
 	ld [wCurIcon], a
+	ld hl, wTempMonDVs
 	xor a
-	call GetIconGFXWithDVs
+	call GetMiniGFXWithDVs
 	depixel 4, 4, 4, 0
 	ld a, SPRITE_ANIM_OBJ_PARTY_MON
 	call _InitSpriteAnimStruct
@@ -290,11 +296,19 @@ NamingScreen_InitAnimatedMonIcon:
 MoveList_InitAnimatedMonIcon:
 	ld a, MON_DVS
 	call GetPartyParamLocation
-	call SetMenuMonIconColor
+	ld b, h
+	ld c, l
+	ld a, [wTempIconSpecies]
+	ld e, 1 ; OBJ palette 1
+	farcall SetMiniPalette
+	ld a, 1
+	call SetMenuMonMiniColor
+	ld a, MON_DVS
+	call GetPartyParamLocation
 	ld a, [wTempIconSpecies]
 	ld [wCurIcon], a
 	xor a
-	call GetIconGFXWithDVs
+	call GetMiniGFXWithDVs
 	ld d, 3 * TILE_WIDTH + 2 ; depixel 3, 4, 2, 4
 	ld e, 4 * TILE_WIDTH + 4
 	ld a, SPRITE_ANIM_OBJ_PARTY_MON
@@ -382,7 +396,7 @@ GetSpeciesIcon:
 	ld [wCurIcon], a
 	pop de
 	ld a, e
-	jr GetIconGFX
+	jmp GetIconGFX
 
 FlyFunction_GetMonIcon:
 	push de
@@ -410,7 +424,7 @@ GetIconGFXWithDVs:
 	ld a, [wCurIcon]
 	cp UNOWN
 	ld a, e
-	jr nz, GetIconGFX
+	jmp nz, GetIconGFX
 	push af
 	call GetUnownIcon
 	pop af
@@ -418,7 +432,89 @@ GetIconGFXWithDVs:
 	ld h, 0
 	call GetIconVRAMAddress
 	call CopyIconGFX
+	jmp LoadIconHeldItemGFX
+
+GetMiniGFXWithDVs:
+; a = destination tile, hl = DVs for the Pokémon in wCurIcon.
+; Like GetIconGFXWithDVs, but loads its mini.
+	ld e, a
+	ld a, [wCurIcon]
+	cp UNOWN
+	ld a, e
+	jr nz, GetMiniGFX
+	push af
+	call GetUnownMini
+	pop af
+	ld l, a
+	ld h, 0
+	call GetIconVRAMAddress
+	call CopyIconGFX
 	jr LoadIconHeldItemGFX
+
+GetUnownMini:
+; hl = Unown's DVs. Return the mini in b:de and the tile count in c.
+; Sets wUnownLetter.
+	predef GetUnownLetter
+	ld a, [wUnownLetter]
+	dec a
+	ld de, MiniUnownPointers
+	jr GetMiniEntry
+
+GetMemMiniGFX:
+	ld a, [wCurIconTile]
+GetMiniGFX:
+; Load the mini for wCurIcon into VRAM at tile a, then the held item tiles.
+	call GetMini_a
+	jr LoadIconHeldItemGFX
+
+GetMini_a:
+; Load the mini for wCurIcon into VRAM starting from tile a. Returns hl = its address.
+	ld l, a
+	ld h, 0
+	call GetIconVRAMAddress
+	push hl
+	ld a, [wCurIcon]
+	ld de, MiniIconPointers
+	call GetMiniEntry
+	pop hl
+	jmp CopyIconGFX
+
+GetMiniEntry:
+; a = index, de = table of 3-byte (bank, pointer) entries.
+; Returns b:de = the graphics and c = 8 tiles.
+	ld l, a
+	ld h, 0
+	ld b, h
+	ld c, l
+	add hl, hl
+	add hl, bc
+	add hl, de
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld e, a
+	ld d, [hl]
+	ld c, 8
+	ret
+
+GetMiniMask_a:
+; Load the mask of wCurIcon's mini into VRAM starting from tile a.
+; An Unown's letter must already be in wUnownLetter (see GetUnownMini).
+	ld l, a
+	ld h, 0
+	call GetIconVRAMAddress
+	push hl
+	ld a, [wCurIcon]
+	cp UNOWN
+	ld de, MiniMaskPointers
+	jr nz, .got_table
+	ld a, [wUnownLetter]
+	dec a
+	ld de, MiniUnownMaskPointers
+.got_table
+	call GetMiniEntry
+	pop hl
+	jr CopyIconGFX
 
 GetUnownIcon:
 ; hl = Unown's DVs. Return the graphics in b:de and the tile count in c.
@@ -657,3 +753,5 @@ INCLUDE "data/pokemon/menu_icon_pals.asm"
 INCLUDE "data/pokemon/icon_pointers.asm"
 
 INCLUDE "data/pokemon/unown_icon_pointers.asm"
+
+INCLUDE "data/pokemon/mini_icon_pointers.asm"
