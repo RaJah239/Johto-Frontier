@@ -6908,6 +6908,7 @@ MSim_MissStillWins:
 	jr c, .sure
 	push bc
 	call MSim_ResetActive
+	call MSim_KeepChoiceLock
 	pop bc
 	ld a, b
 	ld [wMSimT1Kind], a
@@ -6922,6 +6923,14 @@ MSim_MissStillWins:
 .sure
 	scf
 	ret
+
+MSim_KeepChoiceLock:
+; (after MSim_ResetActive, which puts back the hits of a mon free to use any
+; move) A Choice holder MSim_EvalSlot locked into its move: its only hit.
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_ENCORED, a
+	ret z
+	jmp MSim_ComputeEnemyHits
 
 MSim_DestinyBondTrade:
 ; (MSim_EvalSlot, after MSim_ResetActive) Carry if the enemy's mon moves
