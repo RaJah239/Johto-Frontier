@@ -608,6 +608,7 @@ TrainerBattleInfo:
 	ld [wTrainerInfoStatsView], a
 	ld [wTrainerInfoEffectView], a
 	ld [wTrainerInfoShowFoeDetails], a
+	ld [wTrainerInfoShowPlayerMoves], a
 	call UpdatePageText
 	call TrainerStatsInfoBox
 	call WaitButtonInfoTrainer
@@ -920,6 +921,12 @@ StatsInfoBox:
 	and a
 	ret
 
+PlayerInfoBox:
+	ld a, [wTrainerInfoShowPlayerMoves]
+	and a
+	jr nz, BattlerDetailsInfoBox
+	; fallthrough
+
 PlayerInfoPageInfoBox:
 	hlcoord 0, 0
 	lb bc, 14, 18
@@ -968,7 +975,7 @@ FoeInfoBox:
 	jmp z, FoeAbilityPageInfoBox
 	; fallthrough
 
-FoeDetailsPageInfoBox:
+BattlerDetailsInfoBox:
 	hlcoord 0, 0
 	lb bc, 14, 18
 	call Textbox
@@ -979,6 +986,11 @@ FoeDetailsPageInfoBox:
 	call Textbox
 
 	ld de, .FoeItemString
+	ld a, [wTrainerInfoPage]
+	cp 2
+	jr nz, .item_heading
+	ld de, .PlayerItemString
+.item_heading
 	hlcoord 1, 1
 	call PlaceString
 
@@ -986,7 +998,12 @@ FoeDetailsPageInfoBox:
 	ldh [hBGMapMode], a
 	ld [wSwappingMove], a
 
+	ld a, [wTrainerInfoPage]
+	cp 2
 	ld a, [wEnemyMonItem]
+	jr nz, .item
+	ld a, [wBattleMonItem]
+.item
 	and a
 	jr nz, .hasItem
 	ld de, .NoItem
@@ -1001,12 +1018,21 @@ FoeDetailsPageInfoBox:
 	call PlaceString
 
 	ld de, .FoeMovesString
+	ld a, [wTrainerInfoPage]
+	cp 2
+	jr nz, .moves_heading
+	ld de, .PlayerMovesString
+.moves_heading
 	hlcoord 1, 5
 	call PlaceString
 
-	; ListMoves reads its move list from wListMoves_MoveIndicesBuffer,
-	; so fill it with the live enemy battle moves.
+	; Both sides use their live battle moves, including transformed moves.
 	ld hl, wEnemyMonMoves
+	ld a, [wTrainerInfoPage]
+	cp 2
+	jr nz, .moves
+	ld hl, wBattleMonMoves
+.moves
 	ld de, wListMoves_MoveIndicesBuffer
 	ld bc, NUM_MOVES
 	call CopyBytes
@@ -1017,10 +1043,15 @@ FoeDetailsPageInfoBox:
 	hlcoord 15, 7
 	call .ListCurrentMovePP
 
-	ld de, .FoeLastMoveString
+	ld de, .LastMoveString
 	hlcoord 1, 12
 	call PlaceString
+	ld a, [wTrainerInfoPage]
+	cp 2
 	ld a, [wBattleLastEnemyMove]
+	jr nz, .last_move
+	ld a, [wLastPlayerMove]
+.last_move
 	and a
 	jr z, .noLastMove
 	ld [wNamedObjectIndex], a
@@ -1040,6 +1071,11 @@ FoeDetailsPageInfoBox:
 
 .ListCurrentMovePP
 	ld de, wEnemyMonPP
+	ld a, [wTrainerInfoPage]
+	cp 2
+	jr nz, .pp
+	ld de, wBattleMonPP
+.pp
 	ld a, [wNumMoves]
 	inc a
 	ld b, a
@@ -1069,9 +1105,11 @@ FoeDetailsPageInfoBox:
 	ret
 
 .FoeItemString db "Foe's Item:@"
+.PlayerItemString db "Your Item:@"
 .NoItem db "None@"
 .FoeMovesString db "Foe's Moves:@"
-.FoeLastMoveString db "Last Move used:@"
+.PlayerMovesString db "Your Moves:@"
+.LastMoveString db "Last Move used:@"
 
 FoeAbilityPageInfoBox:
 	hlcoord 0, 0
@@ -1518,7 +1556,8 @@ MainText:
 .page2_status:      db "Status/Sel:Other @"
 .page2_other:       db "Other /Sel:Field @"
 .page3:             db "◀ Page 3/4 ▶@"
-.page3_content:     db " Player Info  @"
+.page3_content:     db "Info /Sel:Moves@"
+.page3_moves:       db "Moves/Sel:Info@"
 .page4:             db "◀ Page 4/4 ▶@"
 .page4_content:     db "Ability/Sel:Info@"
 .page4_details:     db "Info /Sel:Ability@"
@@ -1592,6 +1631,8 @@ JoyWaitAorBorDPADInfoTrainer:
 	jr z, .select_stats
 	cp 1
 	jr z, .select_effects
+	cp 2
+	jr z, .select_player
 	cp 3
 	jr nz, .not_select
 	ld de, SFX_SWITCH_POCKETS
@@ -1602,6 +1643,16 @@ JoyWaitAorBorDPADInfoTrainer:
 	ld [hl], a
 	call UpdatePageText
 	call FoeInfoBox
+	jr .not_select
+.select_player
+	ld de, SFX_SWITCH_POCKETS
+	call PlaySFX
+	ld hl, wTrainerInfoShowPlayerMoves
+	ld a, [hl]
+	xor 1
+	ld [hl], a
+	call UpdatePageText
+	call PlayerInfoBox
 	jr .not_select
 .select_effects
 	ld de, SFX_SWITCH_POCKETS
@@ -1641,7 +1692,7 @@ JoyWaitAorBorDPADInfoTrainer:
 	and D_LEFT
 	call nz, InfoBoxLeftPress
 	call UpdateTimeAndPals
-	jr .loop
+	jmp .loop
 
 WaitButtonInfoTrainer:
 	ldh a, [hOAMUpdate]
@@ -1670,7 +1721,7 @@ DrawTrainerInfoPage:
 	dec a
 	jmp z, FieldStatusInfoBox
 	dec a
-	jmp z, PlayerInfoPageInfoBox
+	jmp z, PlayerInfoBox
 	jmp FoeInfoBox
 
 ; ========================
@@ -1718,7 +1769,11 @@ UpdatePageText:
 	ld de, MainText.page3
 	call PlaceString
 	ld de, MainText.page3_content
-	jr .regular
+	ld a, [wTrainerInfoShowPlayerMoves]
+	and a
+	jr z, .view_prompt
+	ld de, MainText.page3_moves
+	jr .view_prompt
 .enemy
 	ld de, MainText.page4
 	call PlaceString
@@ -1728,9 +1783,6 @@ UpdatePageText:
 	jr z, .view_prompt
 	ld de, MainText.page4_details
 	jr .view_prompt
-.regular
-	hlcoord 4, 16
-	jmp PlaceString
 .stats
 	ld de, MainText.page1
 	call PlaceString
