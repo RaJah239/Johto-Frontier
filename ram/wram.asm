@@ -3422,6 +3422,7 @@ NEXTU
 ; staging area; 16-byte aligned for GDMA
 	ds BG_MAP_WIDTH * BG_MAP_HEIGHT * 2
 wDexGridIcons:: ds 15 * 4 tiles
+wDexGridLCDPalsNext:: ds DEXGRID_LCD_CELLS * 2 * PAL_COLOR_SIZE ; (staged for wDexGridLCDPals)
 NEXTU
 ; unidentified uses
 w6_d000:: ds $1000
@@ -3480,6 +3481,16 @@ SECTION "Sun Shimmer Water", WRAMX, BANK[5]
 wSunShimmerWaterActive:: db ; nonzero: AnimateWaterPalette reads wSunShimmerWaterColors
 wSunShimmerWaterColors:: ds 3 * PAL_COLOR_SIZE
 wWaterPalColor:: db ; water palette color AnimateWaterPalette last showed (0-2), -1 = none
+
+SECTION "Pokedex Grid LCD", WRAMX, BANK[2]
+
+; LCDDexGrid (home/lcd.asm): the next palette to set
+wDexGridLCDLine:: db ; on this line's HBlank (or up to DEXGRID_LCD_SLACK later)
+wDexGridLCDOBPI:: db ; rOBPI: its color 1, auto-increment
+wDexGridLCDPtr:: dw ; its colors 1-2 in wDexGridLCDPals
+; colors 1-2 of each cell's mini palette
+wDexGridLCDPals:: ds DEXGRID_LCD_CELLS * 2 * PAL_COLOR_SIZE
+
 
 SECTION "Pokedex Grid WRAM0", WRAM0
 
@@ -3663,7 +3674,6 @@ wDexGridOverlayPal:: ds 5
 wDexGridTmp:: ds 2
 wDexGridMapOffset:: dw
 wDexGridName:: ds MON_NAME_LENGTH
-wDexGridPalKeys:: ds 8 ; per OBJ palette slot (0-6): species, -1 = free; [7]: faded bit per slot
 wDexGridCellMon:: ds 15
 wDexGridCellFlags:: ds 15 ; DEXGRID_SEEN_F, DEXGRID_CAUGHT_F
 wDexGridOldCursorRow:: db

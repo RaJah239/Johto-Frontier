@@ -23,6 +23,8 @@
 DEF DEXGRID_COLS        EQU 5
 DEF DEXGRID_ROWS        EQU 3
 DEF DEXGRID_CELLS       EQU DEXGRID_COLS * DEXGRID_ROWS
+	assert DEXGRID_COLS == DEXGRID_LCD_COLS && DEXGRID_ROWS == DEXGRID_LCD_ROWS
+	assert DEXGRID_LCD_FIRST_LINE + 8 == 72 && DEXGRID_LCD_ROW_H == 24 ; (DexGrid_UpdateOAM)
 DEF DEXGRID_CELL_W      EQU 30 ; pixels, line to line
 DEF DEXGRID_STRIP_W     EQU 19 ; tiles per number row (columns 0-18)
 DEF DEXGRID_TOP_W       EQU 12 ; tiles per top-right canvas row (columns 8-19)
@@ -49,8 +51,7 @@ DEF DEXGRID_REDRAW_UP     EQU 3 ; scrolled up a row
 
 DEF DEXGRID_SEEN_F       EQU 0 ; wDexGridCellFlags
 DEF DEXGRID_CAUGHT_F     EQU 1
-DEF DEXGRID_FADED_F      EQU 7 ; icon palette key: seen but not caught
-DEF DEXGRID_OBJ_PALS     EQU 7 ; OBJ palettes for the icons
+DEF DEXGRID_SCRATCH_OBJ_PAL EQU 5 ; a mini palette is built here first
 DEF DEXGRID_PIC_OBJ_PAL  EQU 7 ; OBJ palette for the picture's left column
 
 ; The picture sits where the dex entry screen shows it: 3 px from the left
@@ -126,6 +127,7 @@ Pokedex_InitGridScreen::
 	ld [wDexGridFullTilemap], a
 	ld a, DEXGRID_REDRAW_ALL
 	call DexGrid_Redraw
+	call DexGrid_StartLCD
 
 	ldh a, [rLCDC]
 	set rLCDC_SPRITE_SIZE, a
@@ -235,6 +237,7 @@ Pokedex_UpdateGridScreen::
 .b
 	; go white at once, icons included (they'd otherwise vanish first and
 	; leave the grid up without them while the Pokedex closes)
+	call DexGrid_StopLCD
 	call ClearPalettes
 	call DelayFrame
 	call DexGrid_Leave
@@ -244,6 +247,7 @@ Pokedex_UpdateGridScreen::
 
 DexGrid_Leave:
 ; Back to 8x8 sprites, no sprites and plain attributes for the other screens.
+	call DexGrid_StopLCD
 	ldh a, [rLCDC]
 	res rLCDC_SPRITE_SIZE, a
 	ldh [rLCDC], a
@@ -678,6 +682,9 @@ DexGrid_Redraw:
 	ldh [hOAMUpdate], a
 .commit
 	call DelayFrame
+	ld a, [wDexGridReloadIcons]
+	and a
+	call nz, DexGrid_CommitLCDPals ; (before the LCD gets to the minis)
 	call DexGrid_CommitGrid
 	ld a, TRUE
 	ld [wDexGridTopPending], a
@@ -2509,17 +2516,8 @@ DexGrid_LoadIcons:
 	ret
 
 DexGrid_UpdateOAM:
-; Two 8x16 sprites per visible seen mon; the rest hidden. Each mini gets an
-; OBJ palette in its species' colors, faded (halfway to white, like Polished
-; Crystal) if the mon is seen but not caught. The palettes are handed out as
-; needed, 7 at most (wDexGridPalKeys: species per slot, faded bits); when they
-; run out, a mon takes one with the same party menu icon color.
-	ld hl, wDexGridPalKeys
-	ld a, -1
-	ld bc, DEXGRID_OBJ_PALS
-	call ByteFill
-	xor a
-	ld [wDexGridPalKeys + DEXGRID_OBJ_PALS], a ; no faded slots
+; Two 8x16 sprites per visible seen mon; the rest hidden. Each column's minis
+; use its OBJ palette (0-4), which LCDDexGrid sets anew for every row.
 	ld hl, wShadowOAM
 	xor a
 .loop
@@ -2527,27 +2525,12 @@ DexGrid_UpdateOAM:
 	call DexGrid_CellInfo
 	bit DEXGRID_SEEN_F, c
 	jr z, .hide
-	ld [wDexGridCellSpecies], a
-	ld a, c
-	ld [wDexGridTmp + 1], a
-	; palette key: species, + faded if only seen
-	ld a, [wDexGridCellSpecies]
-	ld b, a
-	ld a, [wDexGridTmp + 1]
-	ld c, 0
-	bit DEXGRID_CAUGHT_F, a
-	jr nz, .caught
-	inc c
-.caught
-	push hl
-	call DexGrid_GetPalSlot
-	pop hl
-	or VRAM_BANK_1
-	ld [wDexGridTmp], a
 	; y = 24 * row + 72 + 16, x = 30 * col + 1 + 7 + 8
 	ld a, [wDexGridCell]
 	call DexGrid_DivMod5
 	ld [wDexGridCellCol], a
+	or VRAM_BANK_1 ; palette = column
+	ld [wDexGridTmp], a
 	ld a, c
 	add a
 	add c ; 3 * row
@@ -2630,50 +2613,144 @@ DexGrid_UpdateOAM:
 	; fall through
 
 DexGrid_LoadIconPals:
-; Fill the OBJ palettes from wDexGridPalKeys.
+; The palette of each visible seen mon's mini: its species' colors, faded
+; halfway to white if only seen. Colors 1-2 go to wDexGridLCDPalsNext (for
+; LCDDexGrid), and the top row's whole palettes to OBJ palettes 0-4.
 	xor a
 .loop
-	ld [wDexGridTmp], a
-	ld e, a
-	ld d, 0
-	ld hl, wDexGridPalKeys
-	add hl, de
-	ld a, [hl]
-	cp -1
+	ld [wDexGridCell], a
+	call DexGrid_CellInfo
+	bit DEXGRID_SEEN_F, c
 	jr z, .next
-	ld c, a ; species
-	ld d, e ; slot
-	call DexGrid_SlotFaded
-	ld b, a ; faded
 	push bc
-	ld a, [wDexGridTmp]
-	ld e, a
-	ld a, c
+	ld e, DEXGRID_SCRATCH_OBJ_PAL
 	newfarcall LoadDexMiniPalette
 	pop bc
-	; hl = wOBPals1 + slot * 8
-	ld a, [wDexGridTmp]
-	add a
-	add a
-	add a
-	add LOW(wOBPals1)
-	ld l, a
-	ld a, 0
-	adc HIGH(wOBPals1)
-	ld h, a
-	ld a, b
-	and a
-	jr z, .next
+	bit DEXGRID_CAUGHT_F, c
+	jr nz, .caught
+	ld hl, wOBPals1 palette DEXGRID_SCRATCH_OBJ_PAL
 	ld c, NUM_PAL_COLORS
 .fade
 	call DexGrid_FadeColor
 	dec c
 	jr nz, .fade
+.caught
+	; the top row: the whole palette
+	ld a, [wDexGridCell]
+	cp DEXGRID_COLS
+	jr nc, .colors
+	add a
+	add a
+	add a
+	add LOW(wOBPals1)
+	ld e, a
+	ld a, 0
+	adc HIGH(wOBPals1)
+	ld d, a
+	ld hl, wOBPals1 palette DEXGRID_SCRATCH_OBJ_PAL
+	ld bc, 1 palettes
+	call CopyBytes
+.colors
+	; colors 1-2 to wDexGridLCDPalsNext + cell * 4 (WRAM bank 6)
+	ld hl, wOBPals1 palette DEXGRID_SCRATCH_OBJ_PAL + PAL_COLOR_SIZE
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	ld d, a
+	ld e, [hl]
+	ld a, [wDexGridCell]
+	add a
+	add a
+	add LOW(wDexGridLCDPalsNext)
+	ld l, a
+	ld a, 0
+	adc HIGH(wDexGridLCDPalsNext)
+	ld h, a
+	ld a, BANK(wDexGridLCDPalsNext)
+	ldh [rSVBK], a
+	ld [hl], b
+	inc hl
+	ld [hl], c
+	inc hl
+	ld [hl], d
+	inc hl
+	ld [hl], e
+	ld a, BANK(wDexGridIndex)
+	ldh [rSVBK], a
 .next
-	ld a, [wDexGridTmp]
+	ld a, [wDexGridCell]
 	inc a
-	cp DEXGRID_OBJ_PALS
+	cp DEXGRID_CELLS
 	jr c, .loop
+	ret
+
+DexGrid_CommitLCDPals:
+; wDexGridLCDPalsNext (WRAM bank 6) to wDexGridLCDPals (bank 2), 2 bytes at a
+; time. Run just after VBlank, before the LCD gets to the minis.
+	ld hl, wDexGridLCDPalsNext
+	ld de, wDexGridLCDPals
+.loop
+	ld a, BANK(wDexGridLCDPalsNext)
+	ldh [rSVBK], a
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld c, a
+	ld a, BANK(wDexGridLCDPals)
+	ldh [rSVBK], a
+	ld a, b
+	ld [de], a
+	inc de
+	ld a, c
+	ld [de], a
+	inc de
+	ld a, l
+	cp LOW(wDexGridLCDPalsNext + DEXGRID_LCD_CELLS * 2 * PAL_COLOR_SIZE)
+	jr nz, .loop
+	ld a, BANK(wDexGridIndex)
+	ldh [rSVBK], a
+	ret
+
+DexGrid_StartLCD:
+; Show the minis' palettes from the next frame: LCDDexGrid starts at the top row.
+	ld hl, rIE
+	res LCD_STAT, [hl]
+	call DexGrid_CommitLCDPals
+	ld a, BANK(wDexGridLCDLine)
+	ldh [rSVBK], a
+	ld a, DEXGRID_LCD_FIRST_LINE
+	ld [wDexGridLCDLine], a
+	ld a, (1 << rOBPI_AUTO_INCREMENT) | PAL_COLOR_SIZE
+	ld [wDexGridLCDOBPI], a
+	ld a, LOW(wDexGridLCDPals)
+	ld [wDexGridLCDPtr], a
+	ld a, HIGH(wDexGridLCDPals)
+	ld [wDexGridLCDPtr + 1], a
+	ld a, BANK(wDexGridIndex)
+	ldh [rSVBK], a
+	ld a, LOW(LCDDexGrid)
+	ldh [hFunctionTargetLo], a
+	ld a, HIGH(LCDDexGrid)
+	ldh [hFunctionTargetHi], a
+	ld a, JP_INSTRUCTION
+	ldh [hFunctionInstruction], a
+	ld hl, rIE
+	set LCD_STAT, [hl]
+	ret
+
+DexGrid_StopLCD::
+; Back to the default LCD interrupt (as Bill's PC leaves it).
+	ld hl, rIE
+	res LCD_STAT, [hl]
+	ld a, RETI_INSTRUCTION
+	ldh [hFunctionInstruction], a
+	ld a, LOW(LCDGeneric)
+	ldh [hFunctionTargetLo], a
+	ld a, HIGH(LCDGeneric)
+	ldh [hFunctionTargetHi], a
+	set LCD_STAT, [hl]
 	ret
 
 DexGrid_FadeColor:
@@ -2733,112 +2810,6 @@ DexGrid_FadeColor:
 .fade
 	add 32
 	srl a
-	ret
-
-DexGrid_SlotFaded:
-; d = slot -> a = 1 if it is faded, else 0. Preserves bc, de, hl.
-	push bc
-	ld a, [wDexGridPalKeys + DEXGRID_OBJ_PALS]
-	ld c, d
-	inc c
-.shift
-	srl a
-	dec c
-	jr nz, .shift
-	ld a, 0
-	adc 0
-	pop bc
-	ret
-
-DexGrid_GetPalSlot:
-; b = species, c = faded (0 or 1) -> a = its OBJ palette slot (handed out if
-; new; if all are taken, one with the same icon color, else slot 0).
-; Preserves hl.
-	push hl
-	ld hl, wDexGridPalKeys
-	ld d, 0
-.find
-	ld a, [hli]
-	cp -1
-	jr z, .new
-	cp b
-	jr nz, .next
-	call DexGrid_SlotFaded
-	cp c
-	jr z, .found
-.next
-	inc d
-	ld a, d
-	cp DEXGRID_OBJ_PALS
-	jr c, .find
-	call .Nearest
-	pop hl
-	ret
-.new
-	dec hl
-	ld [hl], b
-	ld a, c
-	and a
-	jr z, .found
-	ld e, 1
-	ld a, d
-.bit
-	and a
-	jr z, .bit_done
-	sla e
-	dec a
-	jr .bit
-.bit_done
-	ld a, [wDexGridPalKeys + DEXGRID_OBJ_PALS]
-	or e
-	ld [wDexGridPalKeys + DEXGRID_OBJ_PALS], a
-.found
-	ld a, d
-	pop hl
-	ret
-
-.Nearest:
-	ld a, b
-	call .Class
-	ld e, a
-	ld hl, wDexGridPalKeys
-	ld d, 0
-.near
-	ld a, [hli]
-	call .Class
-	cp e
-	jr nz, .near_next
-	call DexGrid_SlotFaded
-	cp c
-	jr z, .near_found
-.near_next
-	inc d
-	ld a, d
-	cp DEXGRID_OBJ_PALS
-	jr c, .near
-	xor a
-	ret
-.near_found
-	ld a, d
-	ret
-
-.Class:
-; a = species -> a = its party menu icon color. Preserves bc, de, hl.
-	push hl
-	push bc
-	push de
-	dec a
-	ld c, a
-	ld b, 0
-	ld hl, MonMenuIconPals
-	add hl, bc
-	ld a, BANK(MonMenuIconPals)
-	call GetFarByte
-	swap a ; normal palette in the high nibble
-	and $f
-	pop de
-	pop bc
-	pop hl
 	ret
 
 ; ---------------------------------------------------------------------------

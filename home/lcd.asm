@@ -21,6 +21,69 @@ LCDGeneric::
 	pop af
 	reti
 
+LCDDexGrid::
+; Grid Pokedex (engine/pokedex/pokedex_grid.asm): every row of minis has its
+; own colors in OBJ palettes 0-4. On each HBlank from wDexGridLCDLine, set
+; colors 1-2 of the next palette.
+	push af
+	push hl
+	push bc
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wDexGridLCDLine)
+	ldh [rSVBK], a
+	ld hl, wDexGridLCDLine
+	ldh a, [rLY]
+	sub [hl]
+	cp DEXGRID_LCD_SLACK
+	jr nc, .done
+	inc hl
+	ld a, [hli]
+	ldh [rOBPI], a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld c, LOW(rOBPD)
+rept 2 * PAL_COLOR_SIZE
+	ld a, [hli]
+	ldh [c], a
+endr
+	; the next palette: the next column, else the next row, else the top
+	ld b, h
+	ld c, l
+	ld hl, wDexGridLCDOBPI
+	ld a, [hl]
+	add 1 palettes
+	cp (1 << rOBPI_AUTO_INCREMENT) | (DEXGRID_LCD_COLS palettes) | PAL_COLOR_SIZE
+	jr nz, .same_row
+	ld a, (1 << rOBPI_AUTO_INCREMENT) | PAL_COLOR_SIZE
+	ld [hld], a
+	ld a, [hl]
+	add DEXGRID_LCD_ROW_H - (DEXGRID_LCD_COLS - 1)
+	jr .got_line
+.same_row
+	ld [hld], a
+	ld a, [hl]
+	inc a
+.got_line
+	cp DEXGRID_LCD_FIRST_LINE + DEXGRID_LCD_ROWS * DEXGRID_LCD_ROW_H
+	jr c, .store
+	ld a, DEXGRID_LCD_FIRST_LINE
+	ld bc, wDexGridLCDPals
+.store
+	ld [hli], a
+	inc hl
+	ld a, c
+	ld [hli], a
+	ld [hl], b
+.done
+	pop af
+	ldh [rSVBK], a
+	pop bc
+	pop hl
+	pop af
+	reti
+
 LCDBillsPC1::
 	; Write boxmon palettes
 	push af
