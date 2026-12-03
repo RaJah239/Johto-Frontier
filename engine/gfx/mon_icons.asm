@@ -323,24 +323,41 @@ Trade_LoadMonIconGFX:
 	jmp GetMiniMask_a
 
 FlyFunction_GetMonIcon:
+; Load wTempIconSpecies's mini into VRAM at tile e and its mask 8 tiles on.
 	push de
 	ld a, [wTempIconSpecies]
 	ld [wCurIcon], a
 	pop de
 	ld a, e
-	call GetIcon_a
-; todo: made up this label location... fix this!
-; fallthrough
+	push af
+	call GetMini_a
+	pop af
+	add 8
+	call GetMiniMask_a
+	; fallthrough
+
 SetOWFlyMonColor:
-	; Edit the OBJ 0 palette so that the cursor Pokémon has the right colors.
+; The flying mon's mini uses OBJ palette 0 in its colors (Pidgeot Call: never
+; shiny), its mask OBJ palette 1, all white. FlyFunction_RestoreObjPals puts
+; the objects' palettes back.
+	ld a, [wPidgeotCallFlight]
+	and a
+	ld e, 0
+	ld a, [wTempIconSpecies]
+	jr z, .party_mon
+	newfarcall SetDexMiniPalette_NoShiny
+	jr .mask
+.party_mon
+	push af
 	ld a, MON_DVS
 	call GetPartyParamLocation
-	call GetMenuMonIconPalette
-	add a
-	add a
-	add a
-	ld e, a
-	farjp SetFirstOBJPalette
+	ld c, l
+	ld b, h
+	pop af
+	newfarcall SetMiniPalette
+.mask
+	ld e, 1
+	farjp SetMiniMaskPalette
 
 GetIconGFXWithDVs:
 ; a = destination tile, hl = DVs for the Pokémon in wCurIcon.

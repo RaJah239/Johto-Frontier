@@ -1,6 +1,7 @@
 DEF FIELDMOVE_GRASS EQU $80
 DEF FIELDMOVE_TREE  EQU $84
 DEF FIELDMOVE_FLY   EQU $84
+DEF FIELDMOVE_FLY_MASK EQU FIELDMOVE_FLY + 8 ; the mini's mask (8 tiles)
 
 BlindingFlash:
 	call FadeOutPalettes
@@ -292,11 +293,20 @@ FlyFromAnim:
 	ld [wStateFlags], a
 	call FlyFunction_InitGFX
 	depixel 10, 10, 4, 0
-	ld a, SPRITE_ANIM_OBJ_RED_WALK
+	ld a, SPRITE_ANIM_OBJ_RED_WALK ; OBJ palette 0: the mini
 	call InitSpriteAnimStruct
 	ld hl, SPRITEANIMSTRUCT_TILE_ID
 	add hl, bc
 	ld [hl], FIELDMOVE_FLY
+	ld hl, SPRITEANIMSTRUCT_ANIM_SEQ_ID
+	add hl, bc
+	ld [hl], SPRITE_ANIM_FUNC_FLY_FROM
+	depixel 10, 10, 4, 0
+	ld a, SPRITE_ANIM_OBJ_BLUE_WALK ; OBJ palette 1: its mask, behind it
+	call InitSpriteAnimStruct
+	ld hl, SPRITEANIMSTRUCT_TILE_ID
+	add hl, bc
+	ld [hl], FIELDMOVE_FLY_MASK
 	ld hl, SPRITEANIMSTRUCT_ANIM_SEQ_ID
 	add hl, bc
 	ld [hl], SPRITE_ANIM_FUNC_FLY_FROM
@@ -326,11 +336,23 @@ FlyToAnim:
 	ld [wStateFlags], a
 	call FlyFunction_InitGFX
 	depixel 31, 10, 4, 0
-	ld a, SPRITE_ANIM_OBJ_RED_WALK
+	ld a, SPRITE_ANIM_OBJ_RED_WALK ; OBJ palette 0: the mini
 	call InitSpriteAnimStruct
 	ld hl, SPRITEANIMSTRUCT_TILE_ID
 	add hl, bc
 	ld [hl], FIELDMOVE_FLY
+	ld hl, SPRITEANIMSTRUCT_ANIM_SEQ_ID
+	add hl, bc
+	ld [hl], SPRITE_ANIM_FUNC_FLY_TO
+	ld hl, SPRITEANIMSTRUCT_VAR4
+	add hl, bc
+	ld [hl], 11 * TILE_WIDTH
+	depixel 31, 10, 4, 0
+	ld a, SPRITE_ANIM_OBJ_BLUE_WALK ; OBJ palette 1: its mask, behind it
+	call InitSpriteAnimStruct
+	ld hl, SPRITEANIMSTRUCT_TILE_ID
+	add hl, bc
+	ld [hl], FIELDMOVE_FLY_MASK
 	ld hl, SPRITEANIMSTRUCT_ANIM_SEQ_ID
 	add hl, bc
 	ld [hl], SPRITE_ANIM_FUNC_FLY_TO
@@ -353,6 +375,9 @@ FlyToAnim:
 .exit
 	pop af
 	ld [wStateFlags], a
+	; the objects' palettes back (the mini and its mask used OBJ palettes 0-1)
+	newfarcall ClearSavedObjPals
+	newfarcall CheckForUsedObjPals
 	; fallthrough
 
 .RestorePlayerSprite_DespawnLeaves:
@@ -374,7 +399,6 @@ endr
 
 FlyFunction_InitGFX:
 	call ClearSpriteAnims
-	call SetOWFlyMonColor
 	ld de, CutGrassGFX
 	ld hl, vTiles0 tile FIELDMOVE_GRASS
 	lb bc, BANK(CutGrassGFX), 4
