@@ -606,6 +606,7 @@ TrainerBattleInfo:
 	xor a
 	ld [wTrainerInfoPage], a
 	ld [wTrainerInfoShowEVs], a
+	ld [wTrainerInfoShowStatus], a
 	call UpdatePageText
 	call StatsInfoBox
 	call WaitButtonInfoTrainer
@@ -1280,6 +1281,38 @@ StatsInfoBoxLoop:
 
 EVMaxThreeStars: db "<star><star><star>@"
 
+FieldStatusInfoBox:
+	call FieldStatusPagesLayout
+	ld a, [wTrainerInfoShowStatus]
+	and a
+	jr nz, .status
+	call FieldInfoBox1
+	jr .empty_columns
+.status
+	call FieldInfoBox2
+.empty_columns
+	hlcoord 1, 5
+	call .empty_column
+	hlcoord 11, 5
+.empty_column
+; Every effect starts at the left edge of its column on a fixed row.
+	push hl
+	ld de, SCREEN_WIDTH
+	ld b, 10
+.scan
+	ld a, [hl]
+	cp " "
+	jr nz, .pop_return
+	add hl, de
+	dec b
+	jr nz, .scan
+	pop hl
+	ld de, FieldTexts.empty
+	jmp PlaceString
+.pop_return
+	pop hl
+	ret
+
 FieldStatusPagesLayout:
 	hlcoord 0, 0
 	lb bc, 2, 18
@@ -1290,127 +1323,124 @@ FieldStatusPagesLayout:
 	lb bc, 10, 8
 	hlcoord 10, 4
 	call Textbox
-.weather
 	hlcoord 6, 0
 	ld de, FieldTexts.weather
 	call PlaceString
 	ld a, [wBattleWeather]
 	cp WEATHER_SNOW
 	ld de, FieldTexts.snow
-	jr z, .done
+	jr z, .weather_name
 	cp WEATHER_SUN
 	ld de, FieldTexts.sun
-	jr z, .done
+	jr z, .weather_name
 	cp WEATHER_RAIN
 	ld de, FieldTexts.rain
-	jr z, .done
+	jr z, .weather_name
 	cp WEATHER_SANDSTORM
 	ld de, FieldTexts.sand
-	jr z, .done
+	jr z, .weather_name
 	ld de, FieldTexts.none
-.done
+.weather_name
 	hlcoord 1, 1
 	call PlaceString
 	ld a, [wBattleWeather]
-	cp WEATHER_NONE
-	jr z, .skip_weather_turns
-	ld de, wStringBuffer5
+	and a
+	jr z, .trick_room
 	ld a, [wWeatherCount]
-	cp 10
-	ld de, FieldTexts.infinite
-	jr nc, .not_1_turn
+	cp 10 ; Permanent weather has no countdown.
+	jr nc, .trick_room
 	ld de, wWeatherCount
-	ld hl, FieldTexts.infinite
-	lb bc, 1, 1
-	call FieldInfoBoxPlaceElement
-	ld a, [wWeatherCount]
-	cp 1
-	ld de, FieldTexts.turnsleft
-	jr nz, .not_1_turn
-	ld de, FieldTexts.turnleft
-.not_1_turn
-	hlcoord 2, 2
+	hlcoord 1, 2
+	call .turns
+.trick_room
+	ld a, [wTrickRoomCount]
+	and a
+	jr z, .headings
+	ld de, FieldTexts.trickroom
+	hlcoord 11, 1
 	call PlaceString
-.skip_weather_turns
+	ld de, wTrickRoomCount
+	hlcoord 11, 2
+	call .turns
+.headings
 	hlcoord 1, 4
 	ld de, MainText.player
-	call PlaceString	
+	call PlaceString
 	hlcoord 11, 4
 	ld de, MainText.enemy
-	call PlaceString
-	lb bc, 1, 5
-	ret
+	jmp PlaceString
+
+.turns
+	ld a, [de]
+	add "0"
+	ld [hli], a
+	ld a, [de]
+	cp 1
+	ld de, FieldTexts.turns
+	jr nz, .place_turns
+	ld de, FieldTexts.turn
+.place_turns
+	jmp PlaceString
 
 FieldInfoBox1:
-	call FieldStatusPagesLayout
-
-; spikes
 	lb bc, 1, 5
 	ld de, FieldTexts.spikes
 	call FieldInfoBox1Spikes
-
-; toxic spikes
 	lb bc, 1, 6
 	ld de, FieldTexts.toxicspikes
 	call FieldInfoBox1ToxicSpikes
-
-; sticky web
 	lb bc, 1, 7
 	ld de, FieldTexts.stickyweb
 	call FieldInfoBox1StickyWeb
-
-; stealth rock
 	lb bc, 1, 8
 	ld de, FieldTexts.stealthrock
 	call FieldInfoBox1StealthRock
+	lb bc, 1, 10
+	call FieldInfoBox1Reflect
+	lb bc, 1, 11
+	call FieldInfoBox1LScreen
+	lb bc, 1, 12
+	call FieldInfoBox2Safeguard
+	ld de, FieldTexts.mist
+	ld a, [wPlayerMistCount]
+	and a
+	jr z, .enemy_mist
+	lb bc, 1, 13
+	call FieldInfoBoxStatus
+.enemy_mist
+	ld a, [wEnemyMistCount]
+	and a
+	ret z
+	lb bc, 11, 13
+	jmp FieldInfoBoxStatus
 
-; toxic
-.player_toxic
+FieldInfoBox2:
 	ld a, [wPlayerSubStatus5]
 	bit SUBSTATUS_TOXIC, a
 	jr z, .enemy_toxic
-	lb bc, 1, 9
+	lb bc, 1, 5
 	ld de, wPlayerToxicCount
 	call FieldInfoBox1Toxic
 .enemy_toxic
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_TOXIC, a
-	jr z, .handle_reflect
-	lb bc, 11, 9
+	jr z, .confusion
+	lb bc, 11, 5
 	ld de, wEnemyToxicCount
 	call FieldInfoBox1Toxic
-
-.handle_reflect
-; reflect
-	lb bc, 1, 11
-	call FieldInfoBox1Reflect
-; light screen
-	lb bc, 1, 13
-	jmp FieldInfoBox1LScreen
-
-FieldInfoBox2:
-	call FieldStatusPagesLayout
-
-; trick room
-	lb bc, 1, 5
-	call FieldInfoBox2TrickRoom
-
-; safeguard
-	lb bc, 1, 7
-	call FieldInfoBox2Safeguard
-
+.confusion
 ; confused
 	ld de, FieldTexts.confused
 	ld a, [wPlayerSubStatus3]
 	bit SUBSTATUS_CONFUSED, a
 	jr z, .enemy_confuse
-	lb bc, 1, 9
+	lb bc, 1, 6
 	call FieldInfoBoxStatus
 .enemy_confuse
 	ld a, [wEnemySubStatus3]
 	bit SUBSTATUS_CONFUSED, a
 	jr z, .player_encore
-	lb bc, 11, 9
+	lb bc, 11, 6
 	call FieldInfoBoxStatus
 
 ; encored
@@ -1419,13 +1449,13 @@ FieldInfoBox2:
 	ld a, [wPlayerSubStatus5]
 	bit SUBSTATUS_ENCORED, a
 	jr z, .enemy_encore
-	lb bc, 1, 10
+	lb bc, 1, 7
 	call FieldInfoBoxStatus
 .enemy_encore
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_ENCORED, a
 	jr z, .player_disable
-	lb bc, 11, 10
+	lb bc, 11, 7
 	call FieldInfoBoxStatus
 
 ; disabled
@@ -1434,13 +1464,13 @@ FieldInfoBox2:
 	ld a, [wDisabledMove]
 	and a
 	jr z, .enemy_disable
-	lb bc, 1, 11
+	lb bc, 1, 8
 	call FieldInfoBoxStatus
 .enemy_disable
 	ld a, [wEnemyDisabledMove]
 	and a
 	jr z, .player_taunt
-	lb bc, 11, 11
+	lb bc, 11, 8
 	call FieldInfoBoxStatus
 
 ; taunt
@@ -1449,13 +1479,13 @@ FieldInfoBox2:
     ld a, [wPlayerTauntCount]
     and a
     jr z, .enemy_taunt
-    lb bc, 1, 12
+    lb bc, 1, 9
     call FieldInfoBoxStatus
 .enemy_taunt
     ld a, [wEnemyTauntCount]
     and a
 	jr z, .leech_seed
-    lb bc, 11, 12
+    lb bc, 11, 9
     call FieldInfoBoxStatus
 
 ; leech seed
@@ -1464,28 +1494,14 @@ FieldInfoBox2:
 	ld a, [wPlayerSubStatus4]
 	bit SUBSTATUS_LEECH_SEED, a
 	jr z, .enemy_leech_seed
-	lb bc, 1, 13
+	lb bc, 1, 10
 	call FieldInfoBoxStatus
 .enemy_leech_seed
 	ld a, [wEnemySubStatus4]
 	bit SUBSTATUS_LEECH_SEED, a
-	jr z, .player_mist
-	lb bc, 11, 13
-	call FieldInfoBoxStatus
-
-.player_mist
-    ld de, FieldTexts.mist
-    ld a, [wPlayerMistCount]
-    and a
-    jr z, .enemy_mist
-    lb bc, 1, 14
-    call FieldInfoBoxStatus
-.enemy_mist
-    ld a, [wEnemyMistCount]
-    and a
 	ret z
-    lb bc, 11, 14
-    jmp FieldInfoBoxStatus
+	lb bc, 11, 10
+	jmp FieldInfoBoxStatus
 
 FieldInfoBox1Reflect: ; input: bc -> coords
 	ld hl, wPlayerScreens
@@ -1607,23 +1623,6 @@ FieldInfoBox1StealthRock: ; input: bc -> coords
 	call CoordsBCtoHL
 	jmp PlaceString
 
-FieldInfoBox2TrickRoom: ; input: bc -> coords
-	ld de, wTrickRoomCount
-	ld a, [de]
-    and a
-	ret z
-	ld hl, FieldTexts.trickroom
-	push bc
-	call FieldInfoBoxPlaceElement
-	pop bc
-.enemy
-	ld a, b
-	add 10
-	ld b, a
-	ld de, wTrickRoomCount
-	ld hl, FieldTexts.trickroom
-	jr FieldInfoBoxPlaceElement
-
 FieldInfoBox2Safeguard:
 	ld hl, wPlayerScreens
 	ld de, wPlayerSafeguardCount
@@ -1660,7 +1659,8 @@ FieldInfoBox1Toxic: ; input: bc -> coords , de -> count
 	pop hl
 	ret
 	
-FieldInfoBoxPlaceElement: ; input: bc -> coords, hl -> Field text, de -> Count
+FieldInfoBoxPlaceElement: ; bc -> coords, hl -> label, de -> count
+; Reserve the final two tiles of each column for a right-aligned count.
 	push de
 	ld d, h
 	ld e, l
@@ -1668,50 +1668,31 @@ FieldInfoBoxPlaceElement: ; input: bc -> coords, hl -> Field text, de -> Count
 	push bc
 	call PlaceString
 	pop bc
-	inc c
+	ld a, b
+	add 6
+	ld b, a
 	call CoordsBCtoHL
 	pop de
-	push de
-	ld a, [de]
-	ld de, wStringBuffer5
-	add "0"
-	ld [de], a
-	ld a, TX_END
-	inc de
-	ld [de], a
-	dec de
-	push bc
-	call PlaceString
-	pop bc
-	pop de
-	ld a, [de]
-	cp 1
-	ld de, FieldTexts.turns
-	jr nz, .not_1_turn
-	ld de, FieldTexts.turn
-.not_1_turn
-	inc b
-	call CoordsBCtoHL
-	jmp PlaceString
+	lb bc, 1, 2
+	jmp PrintNum
 
 MainText:
-.page1:             db "◀ Page 1/7 ▶@"
+.page1:             db "◀ Page 1/6 ▶@"
 .page1_content:     db " Actual Stats @"
 .page1_evs_content: db " Effort Values@"
 .sel_effort_values: db "Sel: Effort Values@"
 .sel_actual_stats:  db "Sel: Actual Stats@"
-.page2:             db "◀ Page 2/7 ▶@"
+.page2:             db "◀ Page 2/6 ▶@"
 .page2_content:     db " Stat Changes @"
-.page3:             db "◀ Page 3/7 ▶@"
-.page3_content:     db "Field/Status 1@"
-.page4:             db "◀ Page 4/7 ▶@"
-.page4_content:     db "Field/Status 2@"
-.page5:             db "◀ Page 5/7 ▶@"
-.page5_content:     db " Player Info  @"
-.page6:             db "◀ Page 6/7 ▶@"
-.page6_content:     db " Enemy Details@"
-.page7:             db "◀ Page 7/7 ▶@"
-.page7_content:     db "   Ability    @"
+.page3:             db "◀ Page 3/6 ▶@"
+.page3_content:     db "FIELD  Sel:Status@"
+.page3_status:      db "STATUS Sel:Field @"
+.page4:             db "◀ Page 4/6 ▶@"
+.page4_content:     db " Player Info  @"
+.page5:             db "◀ Page 5/6 ▶@"
+.page5_content:     db " Enemy Details@"
+.page6:             db "◀ Page 6/6 ▶@"
+.page6_content:     db "   Ability    @"
 
 .player: db " Player @"
 .enemy:  db " Enemy @"
@@ -1736,6 +1717,7 @@ StatChangeTexts:
 FieldTexts:
 .weather: db " Weather@"
 .none:    db "Normal@"
+.empty:   db "None@"
 .sun:     db "Sunny@"
 .rain:    db "Raining@"
 .sand:    db "Sandstorm@"
@@ -1746,19 +1728,16 @@ FieldTexts:
 .stickyweb:   db "S.Web@"
 .stealthrock: db "S.Rock@"
 .toxic:       db "Toxic@"
-.reflect:     db "Reflect@"
-.lightscreen: db "L.Screen@"
+.reflect:     db "Refl.@"
+.lightscreen: db "L.Scr@"
 .trickroom:   db "T.Room@"
-.safeguard:   db "S.Guard@"
+.safeguard:   db "S.Grd@"
 .mist:        db "Mist@"
 .confused:    db "Confused@"
 .encored:     db "Encored@"
 .disabled:    db "Disabled@"
 .taunt:       db "Taunt@"
 .leech_seed:  db "Seeded@"
-.turnsleft:   db " turns left@"
-.turnleft:    db " turn left@"
-.infinite:    db "@"
 .turns:       db " turns@"
 .turn:        db " turn@"
 
@@ -1771,7 +1750,19 @@ JoyWaitAorBorDPADInfoTrainer:
 	jr z, .not_select
 	ld a, [wTrainerInfoPage]
 	and a
+	jr z, .select_stats
+	cp 2
 	jr nz, .not_select
+	ld de, SFX_SWITCH_POCKETS
+	call PlaySFX
+	ld hl, wTrainerInfoShowStatus
+	ld a, [hl]
+	xor 1
+	ld [hl], a
+	call UpdatePageText
+	call FieldStatusInfoBox
+	jr .not_select
+.select_stats
 	ld de, SFX_SWITCH_POCKETS
 	call PlaySFX
 	ld hl, wTrainerInfoShowEVs
@@ -1804,100 +1795,29 @@ WaitButtonInfoTrainer:
 	ldh [hOAMUpdate], a
 	ret
 	
-; ========================
-; Left button navigation
-; ========================
 InfoBoxLeftPress:
-	; play switching pockets SFX	
-	ld de, SFX_SWITCH_POCKETS
-	call PlaySFX
-
-	ld a, [wTrainerInfoPage]
-	and a
-	jr z, .jump_to_page_6
-	cp 1
-	jr z, .jump_to_page_1
-	cp 2
-	jr z, .jump_to_page_2
-	cp 3
-	jr z, .jump_to_page_3
-	cp 4
-	jr z, .jump_to_page_4
-	cp 5
-	jr z, .jump_to_page_5
-	cp 6
-	jr z, .jump_to_page_7
-	ret
-.jump_to_page_4
 	call DecreasePage
-	call UpdatePageText
-	jmp FieldInfoBox2
+	jr DrawTrainerInfoPage
 
-.jump_to_page_1
-	call DecreasePage
-	call UpdatePageText
-	jmp StatsInfoBox
-
-.jump_to_page_2
-	call DecreasePage
-	call UpdatePageText
-	ld hl, wOptions
-	set NO_TEXT_SCROLL, [hl]
-	push hl
-	call StatChangesInfoBox
-	pop hl
-	res NO_TEXT_SCROLL, [hl]
-	ret
-
-.jump_to_page_3
-	call DecreasePage
-	call UpdatePageText
-	jmp FieldInfoBox1
-
-.jump_to_page_5
-	call DecreasePage
-	call UpdatePageText
-	jmp PlayerInfoPageInfoBox
-
-.jump_to_page_7
-	call DecreasePage
-	call UpdatePageText
-	jmp FoeDetailsPageInfoBox
-
-.jump_to_page_6
-	call DecreasePage
-	call UpdatePageText
-	jmp FoeAbilityPageInfoBox
-
-; ========================
-; Right button navigation
-; ========================
 InfoBoxRightPress:
-	; play switching pockets SFX	
+	call IncreasePage
+DrawTrainerInfoPage:
 	ld de, SFX_SWITCH_POCKETS
 	call PlaySFX
-
+	call UpdatePageText
 	ld a, [wTrainerInfoPage]
 	and a
-	jr z, .jump_to_page_2
-	cp 1
-	jr z, .jump_to_page_3
-	cp 2
-	jr z, .jump_to_page_4
-	cp 3
-	jr z, .jump_to_page_5
-	cp 4
-	jr z, .jump_to_page_6
-	cp 5
-	jr z, .jump_to_page_7
-.jump_to_page_1
-	call IncreasePage
-	call UpdatePageText
-	jmp StatsInfoBox
-
-.jump_to_page_2
-	call IncreasePage
-	call UpdatePageText
+	jmp z, StatsInfoBox
+	dec a
+	jr z, .stat_changes
+	dec a
+	jmp z, FieldStatusInfoBox
+	dec a
+	jmp z, PlayerInfoPageInfoBox
+	dec a
+	jmp z, FoeDetailsPageInfoBox
+	jmp FoeAbilityPageInfoBox
+.stat_changes
 	ld hl, wOptions
 	set NO_TEXT_SCROLL, [hl]
 	push hl
@@ -1905,31 +1825,6 @@ InfoBoxRightPress:
 	pop hl
 	res NO_TEXT_SCROLL, [hl]
 	ret
-
-.jump_to_page_3
-	call IncreasePage
-	call UpdatePageText
-	jmp FieldInfoBox1
-
-.jump_to_page_4
-	call IncreasePage
-	call UpdatePageText
-	jmp FieldInfoBox2
-
-.jump_to_page_5
-	call IncreasePage
-	call UpdatePageText
-	jmp PlayerInfoPageInfoBox
-
-.jump_to_page_6
-	call IncreasePage
-	call UpdatePageText
-	jmp FoeDetailsPageInfoBox
-
-.jump_to_page_7
-	call IncreasePage
-	call UpdatePageText
-	jmp FoeAbilityPageInfoBox
 
 ; ========================
 ; Page counter functions
@@ -1937,7 +1832,7 @@ InfoBoxRightPress:
 IncreasePage:
 	ld a, [wTrainerInfoPage]
 	inc a
-	cp 7                     ; Pages 0..6 (inclusive)
+	cp 6                     ; Pages 0..5 (inclusive)
 	jr c, .store
 	xor a                    ; Wrap to page 0
 .store
@@ -1948,7 +1843,7 @@ DecreasePage:
 	ld a, [wTrainerInfoPage]
 	or a
 	jr nz, .dec
-	ld a, 7                  ; Wrap to last page
+	ld a, 6                  ; Wrap to last page
 .dec
 	dec a
 	ld [wTrainerInfoPage], a
@@ -1958,6 +1853,11 @@ DecreasePage:
 ; Update text for each page
 ; ========================
 UpdatePageText:
+; View prompts are wider than regular page titles. Clear the whole title row.
+	hlcoord 1, 16
+	ld bc, SCREEN_WIDTH - 2
+	ld a, " "
+	call ByteFill
 	hlcoord 4, 17
 	ld a, [wTrainerInfoPage]
 
@@ -1971,8 +1871,6 @@ UpdatePageText:
 	jr z, .page_5
 	cp 5
 	jr z, .page_6
-	cp 6
-	jr z, .page_7
 
 ; Default: page 0
 	ld de, MainText.page1
@@ -1994,6 +1892,10 @@ UpdatePageText:
 	ld de, MainText.page3
 	call PlaceString
 	ld de, MainText.page3_content
+	ld a, [wTrainerInfoShowStatus]
+	and a
+	jr z, .done
+	ld de, MainText.page3_status
 	jr .done
 
 .page_4
@@ -2012,14 +1914,10 @@ UpdatePageText:
 	ld de, MainText.page6
 	call PlaceString
 	ld de, MainText.page6_content
-	jr .done
-
-.page_7
-	ld de, MainText.page7
-	call PlaceString
-	ld de, MainText.page7_content
 .done
 	ld a, [wTrainerInfoPage]
+	cp 2
+	jr z, .field_content_coord
 	and a
 	jr nz, .regular_content_coord
 	ld a, [wTrainerInfoShowEVs]
@@ -2029,6 +1927,9 @@ UpdatePageText:
 	jmp PlaceString
 .regular_content_coord
 	hlcoord 4, 16
+	jmp PlaceString
+.field_content_coord
+	hlcoord 2, 16
 	jmp PlaceString
 
 CoordsBCtoHL:

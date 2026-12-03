@@ -434,6 +434,7 @@ wLinkBattleRNCount::
 
 wTrainerInfoPage:: db
 wTrainerInfoShowEVs:: db
+wTrainerInfoShowStatus:: db
 wTypeChartInBattle:: db
 wCurEnemyMoveNum:: db
 
