@@ -363,6 +363,19 @@ MoveDetailsMenu_PrintMoveDetails:
 	call PlaceString
 
 .print_accuracy
+	; Only the party-mon variants have a species; the Move Dex is generic.
+	ld a, [wMenuDataFlags]
+	bit SCROLLINGMENU_ENABLE_LEFT, a
+	jr nz, .base_accuracy
+	ld a, [wTempMonSpecies]
+	newfarcall SpeciesHasNoGuard
+	jr c, .print_null_accuracy
+	ld a, [wMenuSelection]
+	ld b, a
+	ld a, [wTempMonSpecies]
+	newfarcall SpeciesHasSureHitAbility
+	jr c, .print_null_accuracy
+.base_accuracy
 	ld a, [wMenuSelection]
 	ld bc, MOVE_LENGTH
 	ld hl, (Moves + MOVE_EFFECT) - MOVE_LENGTH

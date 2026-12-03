@@ -26,3 +26,9 @@ NoGuardCheck::
 	ret
 
 INCLUDE "data/abilities/no_guard_mons.asm"
+
+SpeciesHasNoGuard::
+; a = species. Carry if it has No Guard, without battle suppression.
+; Use with newfarcall for party move screens.
+	ld hl, NoGuardPokemon
+	jmp IsInByteArray

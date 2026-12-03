@@ -1284,6 +1284,14 @@ PlaceMoveData:
 .skip_null_chance
 
 ; Print move accuracy
+	ld a, [wTempMonSpecies]
+	newfarcall SpeciesHasNoGuard
+	jr c, .perfect_accuracy
+	ld a, [wCurSpecies]
+	ld b, a
+	ld a, [wTempMonSpecies]
+	newfarcall SpeciesHasSureHitAbility
+	jr c, .perfect_accuracy
 	ld a, [wCurSpecies]
 	ld bc, MOVE_LENGTH
 	ld hl, (Moves + MOVE_EFFECT) - MOVE_LENGTH
@@ -1295,6 +1303,7 @@ PlaceMoveData:
 	call IsInByteArray
 	jr nc, .imperfect
 
+.perfect_accuracy
 	ld de, String_MoveBlank
 	ld bc, 3
 	hlcoord 5, 14

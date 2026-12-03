@@ -206,6 +206,10 @@ _MoveInfoBox:
 	jr nz, .perfect_accuracy
 	farcall NoGuardCheck
 	jr c, .perfect_accuracy
+	ld a, [wPlayerMoveStruct + MOVE_ANIM]
+	ld b, a
+	farcall BattleHasSureHitAbility
+	jr c, .perfect_accuracy
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
 	cp EFFECT_THUNDER

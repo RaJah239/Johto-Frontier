@@ -679,28 +679,47 @@ AI_EnemyMoveAccuracy::
 	cp STRUGGLE
 	jr z, .sure
 	; the always-hit abilities
-	ld hl, .SureHitAbilities
 	ld b, a
-.sure_loop
-	ld a, [hli]
-	cp -1
-	jr z, .rolled
-	cp b
-	ld a, [hli]
-	ld e, a
-	ld a, [hli]
-	jr nz, .sure_loop
-	ld h, a
-	ld l, e
-	ld a, [wEnemyMonSpecies]
-	call IsInAbilityList
+	call BattleHasSureHitAbility
 	jr c, .sure
-.rolled
 	call _BattleCommand_CheckHit.FinalAccuracy
 	ld a, b
 	ret
 .sure
 	ld a, $ff
+	ret
+
+BattleHasSureHitAbility::
+; b = move. Carry if the acting mon's ability makes it never miss.
+	ldh a, [hBattleTurn]
+	call IsSideSuppressed
+	jr nc, .active
+	and a
+	ret
+.active
+	call GetCurrentMon
+	; fallthrough
+
+SpeciesHasSureHitAbility::
+; a = species, b = move. Carry if its ability makes this move never miss.
+; Ignores battle suppression for party move screens. Use with newfarcall.
+	ld c, a
+	ld hl, .SureHitAbilities
+.loop
+	ld a, [hli]
+	cp -1
+	jr z, .absent
+	cp b
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	jr nz, .loop
+	ld h, a
+	ld l, e
+	ld a, c
+	jmp IsInByteArray
+.absent
+	and a
 	ret
 
 .SureHitAbilities:
