@@ -6,6 +6,7 @@ HandleNewMap:
 	ld a, MAPCALLBACK_NEWMAP
 	call RunMapCallback
 HandleContinueMap:
+	call ClearLeagueHardModeLockOutsideLeague
 	xor a
 	ld [wStoneTableAddress], a
 	ld [wStoneTableAddress+1], a
@@ -13,6 +14,21 @@ HandleContinueMap:
 	call RunMapCallback
 	call GetMapTimeOfDay
 	ld [wMapTimeOfDay], a
+	ret
+
+ClearLeagueHardModeLockOutsideLeague:
+; Keep the saved lock across battles, room transitions and Continue.
+	ld a, [wMapGroup]
+	cp GROUP_WILLS_ROOM
+	jr nz, .unlock
+	ld a, [wMapNumber]
+	cp MAP_WILLS_ROOM
+	jr c, .unlock
+	cp MAP_HALL_OF_FAME + 1
+	ret c
+.unlock
+	ld hl, wEventFlags + EVENT_LEAGUE_HARD_MODE_LOCKED / 8
+	res EVENT_LEAGUE_HARD_MODE_LOCKED % 8, [hl]
 	ret
 
 EnterMapConnection:

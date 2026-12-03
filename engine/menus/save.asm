@@ -567,6 +567,9 @@ TryLoadSaveData:
 	ld de, wNumKeyItems
 	ld bc, wNumBalls - wNumKeyItems
 	call CopyBytes
+	; Main-menu Options must honor the saved League difficulty lock.
+	ld a, [sPlayerData + wEventFlags + EVENT_LEAGUE_HARD_MODE_LOCKED / 8 - wPlayerData]
+	ld [wEventFlags + EVENT_LEAGUE_HARD_MODE_LOCKED / 8], a
 	jmp CloseSRAM
 
 .backup
@@ -589,6 +592,8 @@ TryLoadSaveData:
 	ld de, wNumKeyItems
 	ld bc, wNumBalls - wNumKeyItems
 	call CopyBytes
+	ld a, [sBackupPlayerData + wEventFlags + EVENT_LEAGUE_HARD_MODE_LOCKED / 8 - wPlayerData]
+	ld [wEventFlags + EVENT_LEAGUE_HARD_MODE_LOCKED / 8], a
 	jmp CloseSRAM
 
 .corrupt

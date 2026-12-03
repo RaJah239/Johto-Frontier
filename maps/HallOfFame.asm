@@ -77,6 +77,7 @@ HallOfFameEnterScript:
 	setevent EVENT_BEAT_ELITE_FOUR
 	clearevent EVENT_RED_IN_MT_SILVER
 	special HealParty
+	clearevent EVENT_LEAGUE_HARD_MODE_LOCKED
 	halloffame
 	end
 

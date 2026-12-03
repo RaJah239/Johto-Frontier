@@ -39,6 +39,7 @@ WillsRoomDoorsCallback:
 	endcallback
 
 WillsRoomDoorLocksBehindYouScript:
+	setevent EVENT_LEAGUE_HARD_MODE_LOCKED
 	applymovement PLAYER, WillsRoom_EnterMovement
 	reanchormap $86
 	playsound SFX_STRENGTH

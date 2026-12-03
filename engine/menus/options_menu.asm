@@ -555,7 +555,10 @@ Options_SurfMusic:
 .Off: db "On @"
 
 Options_HardMode:
+	ld a, [wEventFlags + EVENT_LEAGUE_HARD_MODE_LOCKED / 8]
+	bit EVENT_LEAGUE_HARD_MODE_LOCKED % 8, a
 	ld hl, wOptions2
+	jr nz, .NonePressed
 	ldh a, [hJoyPressed]
 	bit D_LEFT_F, a
 	jr nz, .LeftPressed

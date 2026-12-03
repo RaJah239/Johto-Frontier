@@ -7,6 +7,7 @@ OverworldWhiteoutScript::
 	callasm OverworldBGMap
 
 Script_Whiteout:
+	clearevent EVENT_LEAGUE_HARD_MODE_LOCKED
 	checkflag ENGINE_BUG_CONTEST_TIMER
 	iftrue .bug_contest
 	callasm LoseWhiteOutMoney

@@ -1004,7 +1004,8 @@
 	const EVENT_MOUNT_MORTAR_B1F_PP_UP
 	const EVENT_RADIO_TOWER_5F_ULTRA_BALL
 	const EVENT_DARK_CAVE_VIOLET_ENTRANCE_RAIN_SHARD
-; Unused: next 87 events
+	const EVENT_LEAGUE_HARD_MODE_LOCKED
+; Unused: next 86 events
 
 	const_next 2048
 DEF NUM_EVENTS EQU const_value ; 800
