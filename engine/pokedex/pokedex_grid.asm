@@ -1141,40 +1141,61 @@ DexGrid_Upload:
 	ret
 
 DexGrid_SafeGet2bpp:
-; Get2bpp, 6 tiles at a time, each only with lines to spare before the next
-; line LCDDexGrid sets a palette on: a GDMA copy runs with interrupts off and
-; would hold it up.
+; Get2bpp in pieces, each with lines to spare before the next line LCDDexGrid
+; sets a palette on (or VBlank): a GDMA copy runs with interrupts off (3
+; tiles per line) and would hold it up.
 .loop
 	ld a, c
 	and a
 	ret z
 	ld a, 4
 	call DexGrid_WaitFreeLines
-	ld a, c
-	cp 6 + 1
-	jmp c, Get2bpp
+	call DexGrid_WaitFreeLines.LinesFree
+	sub 2
+	cp 42 ; 126 tiles at most
+	jr c, .got_lines
+	ld a, 42
+.got_lines
+	push de
+	ld e, a
+	add a
+	add e ; tiles: 3 per line
+	pop de
+	cp c
+	jmp nc, Get2bpp ; the rest fits
 	push bc
+	push af
 	push de
 	push hl
-	ld c, 6
+	ld c, a
 	call Get2bpp
 	pop hl
 	pop de
+	pop af
 	pop bc
+	; de and hl += tiles * 16, c -= tiles
+	push bc
+	swap a
+	ld b, a
+	and $f0
+	ld c, a
+	ld a, b
+	and $0f
+	ld b, a
+	add hl, bc
 	ld a, e
-	add 6 tiles
+	add c
 	ld e, a
-	adc d
-	sub e
+	ld a, d
+	adc b
 	ld d, a
-	ld a, l
-	add 6 tiles
-	ld l, a
-	adc h
-	sub l
-	ld h, a
 	ld a, c
-	sub 6
+	or b
+	swap a ; tiles
+	cpl
+	inc a
+	pop bc
+	add c
 	ld c, a
 	jr .loop
 
@@ -1198,7 +1219,7 @@ DexGrid_WaitFreeLines:
 	ld a, $ff
 	ret nz
 	ldh a, [rLY]
-	FOR DEXGRID_R, DEXGRID_LCD_ROWS
+	FOR DEXGRID_R, 1, DEXGRID_LCD_ROWS
 		cp DEXGRID_LCD_FIRST_LINE + DEXGRID_R * DEXGRID_LCD_ROW_H
 		jr c, .before{d:DEXGRID_R}
 		cp DEXGRID_LCD_FIRST_LINE + DEXGRID_R * DEXGRID_LCD_ROW_H + DEXGRID_LCD_COLS - 1 + DEXGRID_LCD_SLACK
@@ -1212,7 +1233,7 @@ DexGrid_WaitFreeLines:
 .none
 	xor a
 	ret
-	FOR DEXGRID_R, DEXGRID_LCD_ROWS
+	FOR DEXGRID_R, 1, DEXGRID_LCD_ROWS
 .before{d:DEXGRID_R}
 		cpl
 		add DEXGRID_LCD_FIRST_LINE + DEXGRID_R * DEXGRID_LCD_ROW_H + 1
@@ -2796,22 +2817,25 @@ DexGrid_CommitLCDPals:
 	ret
 
 DexGrid_StartLCD:
-; Show the minis' palettes from the next frame: LCDDexGrid starts at the top row.
+; Show the minis' palettes from the next frame: DexGrid_VBlankHook sets the
+; top row's, then LCDDexGrid the others'.
 	ld hl, rIE
 	res LCD_STAT, [hl]
+	xor a
+	ldh [hVBlankHookFunction], a
 	call DexGrid_CommitLCDPals
 	ld a, BANK(wDexGridLCDLine)
 	ldh [rSVBK], a
-	ld a, DEXGRID_LCD_FIRST_LINE
+	ld a, DEXGRID_LCD_IDLE_LINE
 	ld [wDexGridLCDLine], a
-	ld a, (1 << rOBPI_AUTO_INCREMENT) | PAL_COLOR_SIZE
-	ld [wDexGridLCDOBPI], a
-	ld a, LOW(wDexGridLCDPals)
-	ld [wDexGridLCDPtr], a
-	ld a, HIGH(wDexGridLCDPals)
-	ld [wDexGridLCDPtr + 1], a
 	ld a, BANK(wDexGridIndex)
 	ldh [rSVBK], a
+	ld a, LOW(DexGrid_VBlankHook)
+	ldh [hVBlankHookFunction + 1], a
+	ld a, HIGH(DexGrid_VBlankHook)
+	ldh [hVBlankHookFunction + 2], a
+	ld a, JP_INSTRUCTION
+	ldh [hVBlankHookFunction], a
 	ld a, LOW(LCDDexGrid)
 	ldh [hFunctionTargetLo], a
 	ld a, HIGH(LCDDexGrid)
@@ -2823,7 +2847,9 @@ DexGrid_StartLCD:
 	ret
 
 DexGrid_StopLCD::
-; Back to the default LCD interrupt (as Bill's PC leaves it).
+; Back to the default LCD interrupt (as Bill's PC leaves it), no VBlank hook.
+	xor a
+	ldh [hVBlankHookFunction], a
 	ld hl, rIE
 	res LCD_STAT, [hl]
 	ld a, RETI_INSTRUCTION

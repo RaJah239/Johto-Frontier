@@ -80,10 +80,12 @@ DEF SHINY_ICON_COLOR1 EQU 0 ; ShinyIconsGFX tiles
 DEF SHINY_ICON_COLOR2 EQU 1
 
 ; grid Pokedex minis (engine/pokedex/pokedex_grid.asm): each row has its own
-; OBJ palettes 0-4, one set per HBlank by LCDDexGrid (home/lcd.asm)
+; OBJ palettes 0-4: the top row's set in VBlank by DexGrid_VBlankHook, the
+; others one per HBlank by LCDDexGrid (home/lcd.asm)
 DEF DEXGRID_LCD_COLS       EQU 5
 DEF DEXGRID_LCD_ROWS       EQU 3
 DEF DEXGRID_LCD_CELLS      EQU DEXGRID_LCD_COLS * DEXGRID_LCD_ROWS
 DEF DEXGRID_LCD_FIRST_LINE EQU 64 ; 8 lines above the top row of minis (y 72)
 DEF DEXGRID_LCD_ROW_H      EQU 24 ; lines between rows of minis
 DEF DEXGRID_LCD_SLACK      EQU 4  ; lines a late palette may still be set on
+DEF DEXGRID_LCD_IDLE_LINE  EQU 200 ; after the bottom row, until VBlank
