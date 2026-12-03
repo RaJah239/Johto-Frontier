@@ -1752,12 +1752,18 @@ BillsPC_MoveIconData:
 	ld a, 2
 	call .GetAddr
 
-	; If we're blanking held or quick, blank 2x4 instead of 1x4 to include mask.
+	; Clear held/quick masks before their minis so the mask cannot hide the
+	; stationary icon for a frame after the moving mini has been cleared.
 	inc b
-	ld a, 2
-	jr z, .got_blanking_range
-	dec a
-.got_blanking_range
+	jr nz, .blank_icon
+	push hl
+	ld de, 4 tiles
+	add hl, de
+	ld a, 1
+	call BillsPC_BlankTiles
+	pop hl
+.blank_icon
+	ld a, 1
 	call BillsPC_BlankTiles
 
 .done
