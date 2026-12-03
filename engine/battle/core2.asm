@@ -605,42 +605,35 @@ TrainerBattleInfo:
 	push bc
 	xor a
 	ld [wTrainerInfoPage], a
-	ld [wTrainerInfoShowEVs], a
+	ld [wTrainerInfoStatsView], a
 	ld [wTrainerInfoEffectView], a
 	call UpdatePageText
-	call StatsInfoBox
+	call TrainerStatsInfoBox
 	call WaitButtonInfoTrainer
 	jmp PopBCDEHL
 	
+TrainerStatsInfoBox:
+	ld a, [wTrainerInfoStatsView]
+	cp 2
+	jmp nz, StatsInfoBox
+	; fallthrough
+
 StatChangesInfoBox:
-	hlcoord 0, 0
-	lb bc, 14, 8
-	call Textbox
-	lb bc, 14, 8
-	hlcoord 10, 0
-	call Textbox
-	
-	hlcoord 1, 0
-	ld de, MainText.player
-	call PlaceString
+	call TrainerStatsPagesLayout
 	ld de, StatChangeTexts
-	lb bc, 1, 2
+	lb bc, 1, 1
 	ld hl, wPlayerStatLevels
 	call StatChangesInfoBoxLoop
-	
-	hlcoord 11, 0
-	ld de, MainText.enemy
-	call PlaceString
 	ld de, StatChangeTexts
-	lb bc, 11, 2
+	lb bc, 11, 1
 	ld hl, wEnemyStatLevels
 	; fallthrough
-	
+
 StatChangesInfoBoxLoop:
 	push hl
 	call CoordsBCtoHL
 	ld a, c
-	cp 16
+	cp 15
 	jr nc, .finish
 	push bc
 	call PlaceString
@@ -652,19 +645,19 @@ StatChangesInfoBoxLoop:
 	call PrintStatChangeValue
 	inc hl				; advance to the next stat level
 	ld a, c
-	cp 4 ; after Defense, skip Speed for Sp. Atk
+	cp 3 ; after Defense, skip Speed for Sp. Atk
 	jr nz, .not_speed_row
 	inc hl
 .not_speed_row
 	ld a, c
-	cp 8 ; after Sp. Def, move back to Speed
+	cp 7 ; after Sp. Def, move back to Speed
 	jr nz, .next_stat
 	dec hl
 	dec hl
 	dec hl
 .next_stat
 	ld a, c
-	cp 10 ; after Speed, skip Sp. Atk and Sp. Def for Accuracy
+	cp 9 ; after Speed, skip Sp. Atk and Sp. Def for Accuracy
 	jr nz, .next_stat_done
 	inc hl
 	inc hl
@@ -680,75 +673,55 @@ StatChangesInfoBoxLoop:
 	pop hl
 	ret
 
-PrintStatChangeValue: ; Input is hl (either wPlayerStatX or wEnemyStatX) and bc (coords to place text)
+PrintStatChangeValue: ; hl -> stat stage, bc -> tile coordinates
 	push de
 	push hl
-	push bc
-	ld de, wStringBuffer4
-	ld a, TX_START
-	ld [de], a
-	inc de
-	ld a, [hl]  	; Stat
-	ld c, a
-	cp 7			; 7 = no changes
+	ld a, [hl]
+	ld e, a
+	call CoordsBCtoHL
+	ld a, e
+	cp BASE_STAT_LEVEL
 	jr c, .lowered
 	jr z, .same
-	ld a, "▲"
-	ld [de], a
-	inc de
-	ld a, c
-	sub 7			; a = a - 7
-	jr .insert
-
+	ld [hl], "▲"
+	inc hl
+	ld a, e
+	sub BASE_STAT_LEVEL
+	jr .digit
 .same
-	ld a, "▲"
-	ld [de], a
-	inc de
+	ld [hl], " "
+	inc hl
 	xor a
-	jr .insert
-
+	jr .digit
 .lowered
-	ld a, "▼"
-	ld [de], a
-	inc de
-	ld a, 7
-	sub c
-.insert
+	ld [hl], "▼"
+	inc hl
+	ld a, BASE_STAT_LEVEL
+	sub e
+.digit
 	add "0"
-	ld [de], a
-	ld a, TX_END
-	inc de
-	ld [de], a		; Terminate string
-	inc de
-	ld [de], a		; Terminate string
-	ld hl, wStringBuffer4
-	pop bc
-	push bc
-	push hl
-	call CoordsBCtoHL
-	ld b, h
-	ld c, l
-	pop hl
-	call PrintTextboxTextAt
-	pop bc
+	ld [hl], a
 	pop hl
 	pop de
 	ret
 
-StatsInfoBox:
+TrainerStatsPagesLayout:
+; All three stat views share the same panels, headings and footer position.
 	hlcoord 0, 0
-	lb bc, 11, 8
+	lb bc, 14, 8
 	call Textbox
-	lb bc, 11, 8
 	hlcoord 10, 0
+	lb bc, 14, 8
 	call Textbox
-	lb bc, 1, SCREEN_WIDTH - 2
-	hlcoord 0, 13
-	call Textbox
-
 	hlcoord 1, 0
 	ld de, MainText.player
 	call PlaceString
+	hlcoord 11, 0
+	ld de, MainText.enemy
+	jmp PlaceString
+
+StatsInfoBox:
+	call TrainerStatsPagesLayout
 	ld hl, wBattleMonMaxHP
 	ld a, [wBattleMonSpecies]
 	ld d, a
@@ -773,14 +746,7 @@ StatsInfoBox:
 	ld de, StatTexts
 	lb bc, 11, 1
 	call StatsInfoBoxLoop
-	ld a, [wTrainerInfoShowEVs]
-	and a
-	ld de, MainText.sel_effort_values
-	jr z, .place_prompt
-	ld de, MainText.sel_actual_stats
-.place_prompt
-	hlcoord 1, 14
-	jmp PlaceString
+	ret
 
 .CopyStats:
 ; Copy the max HP and stats at hl to wStringBuffer1, with the boosts the
@@ -791,7 +757,7 @@ StatsInfoBox:
 ; the player; active weather boosts are applied to the matching type and stat.
 ; Return hl = the copy.
 	push af
-	ld a, [wTrainerInfoShowEVs]
+	ld a, [wTrainerInfoStatsView]
 	and a
 	jmp nz, .CopyEVs
 	pop af
@@ -1223,7 +1189,7 @@ StatsInfoBoxLoop:
 	call CoordsBCtoHL
 	push bc
 
-	ld a, [wTrainerInfoShowEVs]
+	ld a, [wTrainerInfoStatsView]
 	and a
 	jr z, .print_stat_value
 	ld a, [de]
@@ -1536,23 +1502,20 @@ OtherInfoEffects:
 PURGE battle_info_effect
 
 MainText:
-.page1:             db "◀ Page 1/6 ▶@"
-.page1_content:     db " Actual Stats @"
-.page1_evs_content: db " Effort Values@"
-.sel_effort_values: db "Sel: Effort Values@"
-.sel_actual_stats:  db "Sel: Actual Stats@"
-.page2:             db "◀ Page 2/6 ▶@"
-.page2_content:     db " Stat Changes @"
-.page3:             db "◀ Page 3/6 ▶@"
-.page3_content:     db "Field /Sel:Status@"
-.page3_status:      db "Status/Sel:Other @"
-.page3_other:       db "Other /Sel:Field @"
-.page4:             db "◀ Page 4/6 ▶@"
-.page4_content:     db " Player Info  @"
-.page5:             db "◀ Page 5/6 ▶@"
-.page5_content:     db " Enemy Details@"
-.page6:             db "◀ Page 6/6 ▶@"
-.page6_content:     db "   Ability    @"
+.page1:             db "◀ Page 1/5 ▶@"
+.page1_content:     db "Stats /Sel:EVs@"
+.page1_evs_content: db "EVs /Sel:Changes@"
+.page1_changes:     db "Changes/Sel:Stats@"
+.page2:             db "◀ Page 2/5 ▶@"
+.page2_content:     db "Field /Sel:Status@"
+.page2_status:      db "Status/Sel:Other @"
+.page2_other:       db "Other /Sel:Field @"
+.page3:             db "◀ Page 3/5 ▶@"
+.page3_content:     db " Player Info  @"
+.page4:             db "◀ Page 4/5 ▶@"
+.page4_content:     db " Enemy Details@"
+.page5:             db "◀ Page 5/5 ▶@"
+.page5_content:     db "   Ability    @"
 
 .player: db " Player @"
 .enemy:  db " Enemy @"
@@ -1621,7 +1584,7 @@ JoyWaitAorBorDPADInfoTrainer:
 	ld a, [wTrainerInfoPage]
 	and a
 	jr z, .select_stats
-	cp 2
+	cp 1
 	jr nz, .not_select
 	ld de, SFX_SWITCH_POCKETS
 	call PlaySFX
@@ -1639,12 +1602,16 @@ JoyWaitAorBorDPADInfoTrainer:
 .select_stats
 	ld de, SFX_SWITCH_POCKETS
 	call PlaySFX
-	ld hl, wTrainerInfoShowEVs
+	ld hl, wTrainerInfoStatsView
 	ld a, [hl]
-	xor 1
+	inc a
+	cp 3
+	jr c, .store_stats_view
+	xor a
+.store_stats_view
 	ld [hl], a
 	call UpdatePageText
-	call StatsInfoBox
+	call TrainerStatsInfoBox
 .not_select
 	ldh a, [hJoyPressed]
 	and A_BUTTON | B_BUTTON
@@ -1681,9 +1648,7 @@ DrawTrainerInfoPage:
 	call UpdatePageText
 	ld a, [wTrainerInfoPage]
 	and a
-	jmp z, StatsInfoBox
-	dec a
-	jr z, .stat_changes
+	jmp z, TrainerStatsInfoBox
 	dec a
 	jmp z, FieldStatusInfoBox
 	dec a
@@ -1691,14 +1656,6 @@ DrawTrainerInfoPage:
 	dec a
 	jmp z, FoeDetailsPageInfoBox
 	jmp FoeAbilityPageInfoBox
-.stat_changes
-	ld hl, wOptions
-	set NO_TEXT_SCROLL, [hl]
-	push hl
-	call StatChangesInfoBox
-	pop hl
-	res NO_TEXT_SCROLL, [hl]
-	ret
 
 ; ========================
 ; Page counter functions
@@ -1706,7 +1663,7 @@ DrawTrainerInfoPage:
 IncreasePage:
 	ld a, [wTrainerInfoPage]
 	inc a
-	cp 6                     ; Pages 0..5 (inclusive)
+	cp 5                     ; Pages 0..4 (inclusive)
 	jr c, .store
 	xor a                    ; Wrap to page 0
 .store
@@ -1717,7 +1674,7 @@ DecreasePage:
 	ld a, [wTrainerInfoPage]
 	or a
 	jr nz, .dec
-	ld a, 6                  ; Wrap to last page
+	ld a, 5                  ; Wrap to last page
 .dec
 	dec a
 	ld [wTrainerInfoPage], a
@@ -1734,78 +1691,54 @@ UpdatePageText:
 	call ByteFill
 	hlcoord 4, 17
 	ld a, [wTrainerInfoPage]
-
-	cp 1
-	jr z, .page_2
-	cp 2
-	jr z, .page_3
-	cp 3
-	jr z, .page_4
-	cp 4
-	jr z, .page_5
-	cp 5
-	jr z, .page_6
-
-; Default: page 0
-	ld de, MainText.page1
-	call PlaceString
-	ld de, MainText.page1_content
-	ld a, [wTrainerInfoShowEVs]
 	and a
-	jr z, .done
-	ld de, MainText.page1_evs_content
-	jr .done
-
-.page_2
-	ld de, MainText.page2
-	call PlaceString
-	ld de, MainText.page2_content
-	jr .done
-
-.page_3
-	ld de, MainText.page3
-	call PlaceString
-	ld de, MainText.page3_content
-	ld a, [wTrainerInfoEffectView]
-	and a
-	jr z, .done
-	ld de, MainText.page3_status
+	jr z, .stats
 	dec a
-	jr z, .done
-	ld de, MainText.page3_other
-	jr .done
-
-.page_4
-	ld de, MainText.page4
-	call PlaceString
-	ld de, MainText.page4_content
-	jr .done
-
-.page_5
+	jr z, .effects
+	dec a
+	jr z, .player
+	dec a
+	jr z, .enemy
 	ld de, MainText.page5
 	call PlaceString
 	ld de, MainText.page5_content
-	jr .done
-
-.page_6
-	ld de, MainText.page6
+	jr .regular
+.player
+	ld de, MainText.page3
 	call PlaceString
-	ld de, MainText.page6_content
-.done
-	ld a, [wTrainerInfoPage]
-	cp 2
-	jr z, .field_content_coord
-	and a
-	jr nz, .regular_content_coord
-	ld a, [wTrainerInfoShowEVs]
-	and a
-	jr z, .regular_content_coord
-	hlcoord 3, 16
-	jmp PlaceString
-.regular_content_coord
+	ld de, MainText.page3_content
+	jr .regular
+.enemy
+	ld de, MainText.page4
+	call PlaceString
+	ld de, MainText.page4_content
+.regular
 	hlcoord 4, 16
 	jmp PlaceString
-.field_content_coord
+.stats
+	ld de, MainText.page1
+	call PlaceString
+	ld de, MainText.page1_content
+	ld a, [wTrainerInfoStatsView]
+	and a
+	jr z, .view_prompt
+	ld de, MainText.page1_evs_content
+	dec a
+	jr z, .view_prompt
+	ld de, MainText.page1_changes
+	jr .view_prompt
+.effects
+	ld de, MainText.page2
+	call PlaceString
+	ld de, MainText.page2_content
+	ld a, [wTrainerInfoEffectView]
+	and a
+	jr z, .view_prompt
+	ld de, MainText.page2_status
+	dec a
+	jr z, .view_prompt
+	ld de, MainText.page2_other
+.view_prompt
 	hlcoord 2, 16
 	jmp PlaceString
 

@@ -433,7 +433,7 @@ wLinkBattleRNCount::
 	db
 
 wTrainerInfoPage:: db
-wTrainerInfoShowEVs:: db
+wTrainerInfoStatsView:: db ; 0: Actual Stats, 1: EVs, 2: Stat Changes
 wTrainerInfoEffectView:: db ; 0: Field, 1: Status, 2: Other
 wTypeChartInBattle:: db
 wCurEnemyMoveNum:: db
