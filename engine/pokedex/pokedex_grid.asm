@@ -2422,7 +2422,7 @@ DexGrid_CopyOverlayRow:
 ; ---------------------------------------------------------------------------
 
 DexGrid_LoadIcons:
-; Copy the icons of the visible seen cells (frame 1, reordered for 8x16
+; Copy the minis of the visible seen cells (frame 1, reordered for 8x16
 ; sprites: top-left, bottom-left, top-right, bottom-right) to WRAM bank 6,
 ; then to VRAM bank 1 OBJ tiles (cell n: tiles 4n-4n+3).
 	xor a
@@ -2432,22 +2432,24 @@ DexGrid_LoadIcons:
 	bit DEXGRID_SEEN_F, c
 	jr z, .next
 	ld [wDexGridCellSpecies], a
-	; source
+	; source: the mini (3-byte table entries: bank, pointer)
 	ld a, [wDexGridCellSpecies]
 	ld l, a
 	ld h, 0
+	ld b, h
+	ld c, l
 	add hl, hl
-	ld bc, IconPointers
 	add hl, bc
-	ld a, BANK(IconPointers)
-	call GetFarWord ; hl = icon gfx
-	ld a, [wDexGridCellSpecies]
-	cp MR__MIME ; first species in "Mon Icons 2"
-	ld a, BANK("Mon Icons 1")
-	jr c, .got_bank
-	ld a, BANK("Mon Icons 2")
-.got_bank
+	ld bc, MiniIconPointers
+	add hl, bc
+	ld a, BANK(MiniIconPointers)
+	push hl
+	call GetFarByte
 	ld [wDexGridTmp], a
+	pop hl
+	inc hl
+	ld a, BANK(MiniIconPointers)
+	call GetFarWord ; hl = mini gfx
 	; destination
 	push hl
 	ld a, [wDexGridCell]
@@ -2672,6 +2674,24 @@ DexGrid_LoadIconPals:
 	call FarCopyBytes ; (wOBPals1 is in this WRAM bank)
 	pop hl
 	pop bc
+	; the minis' light color: the body color halfway to white
+	push hl
+	inc hl
+	inc hl
+	ld d, h
+	ld e, l ; de = color 1
+	inc hl
+	inc hl ; hl = color 2
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld a, [hl]
+	ld [de], a
+	dec de
+	ld h, d
+	ld l, e
+	call DexGrid_FadeColor
+	pop hl
 	bit DEXGRID_FADED_F, b
 	jr z, .next
 	ld c, NUM_PAL_COLORS
