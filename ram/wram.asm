@@ -3663,7 +3663,7 @@ wDexGridOverlayPal:: ds 5
 wDexGridTmp:: ds 2
 wDexGridMapOffset:: dw
 wDexGridName:: ds MON_NAME_LENGTH
-wDexGridPalKeys:: ds 8 ; OBJ palette slot -> icon colour (+ faded bit), -1 = free
+wDexGridPalKeys:: ds 8 ; per OBJ palette slot (0-6): species, -1 = free; [7]: faded bit per slot
 wDexGridCellMon:: ds 15
 wDexGridCellFlags:: ds 15 ; DEXGRID_SEEN_F, DEXGRID_CAUGHT_F
 wDexGridOldCursorRow:: db

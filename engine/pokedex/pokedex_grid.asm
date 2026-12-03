@@ -2509,14 +2509,17 @@ DexGrid_LoadIcons:
 	ret
 
 DexGrid_UpdateOAM:
-; Two 8x16 sprites per visible seen mon; the rest hidden. Each icon gets an
-; OBJ palette for its party menu icon colour, faded (halfway to white, like
-; Polished Crystal) if the mon is seen but not caught; the palettes are
-; handed out as needed, 8 at most.
+; Two 8x16 sprites per visible seen mon; the rest hidden. Each mini gets an
+; OBJ palette in its species' colors, faded (halfway to white, like Polished
+; Crystal) if the mon is seen but not caught. The palettes are handed out as
+; needed, 7 at most (wDexGridPalKeys: species per slot, faded bits); when they
+; run out, a mon takes one with the same party menu icon color.
 	ld hl, wDexGridPalKeys
 	ld a, -1
 	ld bc, DEXGRID_OBJ_PALS
 	call ByteFill
+	xor a
+	ld [wDexGridPalKeys + DEXGRID_OBJ_PALS], a ; no faded slots
 	ld hl, wShadowOAM
 	xor a
 .loop
@@ -2527,24 +2530,16 @@ DexGrid_UpdateOAM:
 	ld [wDexGridCellSpecies], a
 	ld a, c
 	ld [wDexGridTmp + 1], a
-	; palette key: icon colour, + faded if only seen
+	; palette key: species, + faded if only seen
 	ld a, [wDexGridCellSpecies]
-	dec a
-	ld c, a
-	ld b, 0
-	push hl
-	ld hl, MonMenuIconPals
-	add hl, bc
-	ld a, BANK(MonMenuIconPals)
-	call GetFarByte
-	swap a ; normal palette in the high nibble
-	and $f
 	ld b, a
 	ld a, [wDexGridTmp + 1]
+	ld c, 0
 	bit DEXGRID_CAUGHT_F, a
 	jr nz, .caught
-	set DEXGRID_FADED_F, b
+	inc c
 .caught
+	push hl
 	call DexGrid_GetPalSlot
 	pop hl
 	or VRAM_BANK_1
@@ -2646,53 +2641,28 @@ DexGrid_LoadIconPals:
 	ld a, [hl]
 	cp -1
 	jr z, .next
-	ld b, a
-	; de = wOBPals1 + slot * 8
-	ld a, e
+	ld c, a ; species
+	ld d, e ; slot
+	call DexGrid_SlotFaded
+	ld b, a ; faded
+	push bc
+	ld a, [wDexGridTmp]
+	ld e, a
+	ld a, c
+	newfarcall LoadDexMiniPalette
+	pop bc
+	; hl = wOBPals1 + slot * 8
+	ld a, [wDexGridTmp]
 	add a
 	add a
 	add a
 	add LOW(wOBPals1)
-	ld e, a
+	ld l, a
 	ld a, 0
 	adc HIGH(wOBPals1)
-	ld d, a
-	push bc
-	push de
-	; hl = PartyMenuOBPals + colour * 8
+	ld h, a
 	ld a, b
-	and %1111
-	ld l, a
-	ld h, 0
-	add hl, hl
-	add hl, hl
-	add hl, hl
-	ld bc, PartyMenuOBPals
-	add hl, bc
-	ld bc, 1 palettes
-	ld a, BANK(PartyMenuOBPals)
-	call FarCopyBytes ; (wOBPals1 is in this WRAM bank)
-	pop hl
-	pop bc
-	; the minis' light color: the body color halfway to white
-	push hl
-	inc hl
-	inc hl
-	ld d, h
-	ld e, l ; de = color 1
-	inc hl
-	inc hl ; hl = color 2
-	ld a, [hli]
-	ld [de], a
-	inc de
-	ld a, [hl]
-	ld [de], a
-	dec de
-	ld h, d
-	ld l, e
-	call DexGrid_FadeColor
-	pop hl
-	bit DEXGRID_FADED_F, b
+	and a
 	jr z, .next
 	ld c, NUM_PAL_COLORS
 .fade
@@ -2765,30 +2735,109 @@ DexGrid_FadeColor:
 	srl a
 	ret
 
+DexGrid_SlotFaded:
+; d = slot -> a = 1 if it is faded, else 0. Preserves bc, de, hl.
+	push bc
+	ld a, [wDexGridPalKeys + DEXGRID_OBJ_PALS]
+	ld c, d
+	inc c
+.shift
+	srl a
+	dec c
+	jr nz, .shift
+	ld a, 0
+	adc 0
+	pop bc
+	ret
+
 DexGrid_GetPalSlot:
-; b = palette key -> a = its OBJ palette slot (handed out if new; slot 0 if
-; all 8 are taken). Preserves hl.
+; b = species, c = faded (0 or 1) -> a = its OBJ palette slot (handed out if
+; new; if all are taken, one with the same icon color, else slot 0).
+; Preserves hl.
 	push hl
 	ld hl, wDexGridPalKeys
-	ld c, 0
+	ld d, 0
 .find
-	ld a, [hl]
-	cp b
-	jr z, .found
+	ld a, [hli]
 	cp -1
 	jr z, .new
-	inc hl
-	inc c
-	ld a, c
+	cp b
+	jr nz, .next
+	call DexGrid_SlotFaded
+	cp c
+	jr z, .found
+.next
+	inc d
+	ld a, d
 	cp DEXGRID_OBJ_PALS
 	jr c, .find
-	xor a
+	call .Nearest
 	pop hl
 	ret
 .new
+	dec hl
 	ld [hl], b
-.found
 	ld a, c
+	and a
+	jr z, .found
+	ld e, 1
+	ld a, d
+.bit
+	and a
+	jr z, .bit_done
+	sla e
+	dec a
+	jr .bit
+.bit_done
+	ld a, [wDexGridPalKeys + DEXGRID_OBJ_PALS]
+	or e
+	ld [wDexGridPalKeys + DEXGRID_OBJ_PALS], a
+.found
+	ld a, d
+	pop hl
+	ret
+
+.Nearest:
+	ld a, b
+	call .Class
+	ld e, a
+	ld hl, wDexGridPalKeys
+	ld d, 0
+.near
+	ld a, [hli]
+	call .Class
+	cp e
+	jr nz, .near_next
+	call DexGrid_SlotFaded
+	cp c
+	jr z, .near_found
+.near_next
+	inc d
+	ld a, d
+	cp DEXGRID_OBJ_PALS
+	jr c, .near
+	xor a
+	ret
+.near_found
+	ld a, d
+	ret
+
+.Class:
+; a = species -> a = its party menu icon color. Preserves bc, de, hl.
+	push hl
+	push bc
+	push de
+	dec a
+	ld c, a
+	ld b, 0
+	ld hl, MonMenuIconPals
+	add hl, bc
+	ld a, BANK(MonMenuIconPals)
+	call GetFarByte
+	swap a ; normal palette in the high nibble
+	and $f
+	pop de
+	pop bc
 	pop hl
 	ret
 

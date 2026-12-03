@@ -571,6 +571,14 @@ SetDexMiniPalette_NoShiny::
 	pop de
 	jr ApplyDexMiniPalette
 
+LoadDexMiniPalette::
+; a = species, e = OBJ palette. Sets it to white, the mon's normal colors,
+; black, without applying it.
+	push de
+	call GetMonPalettePointer
+	pop de
+	jmp LoadMiniPaletteFromPointer
+
 InitPokedexOBPals::
 ; Only OBJ palette 0: 1-5 hold the minis' colors (SetDexMiniPalette).
 	ld hl, PartyMenuOBPals
