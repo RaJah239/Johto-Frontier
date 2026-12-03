@@ -97,6 +97,11 @@ GetMoveIconIndices:
 	jr .got_type
 
 .hidden_power
+	; Check if we've caught all the Unown
+	ld a, [wEventFlags + EVENT_CAUGHT_ALL_UNOWN / 8]
+	bit EVENT_CAUGHT_ALL_UNOWN % 8, a
+	ld a, CURSE_TYPE
+	jr z, .got_type
 	push de
 	farcall GetHiddenPowerTypeInB
 	pop de
