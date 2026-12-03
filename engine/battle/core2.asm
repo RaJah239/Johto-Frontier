@@ -614,10 +614,17 @@ TrainerBattleInfo:
 	call TrainerStatsInfoBox
 	call FinishTrainerInfoPage
 	call WaitButtonInfoTrainer
-	call GetMemSGBLayout ; restore battle colours after the party icon palettes
-	call SetDefaultBGPAndOBP
+	call RestoreTrainerBattleScreen
 	jmp PopBCDEHL
 	
+RestoreTrainerBattleScreen:
+	xor a
+	ldh [hBGMapMode], a
+	ldh [hCGBPalUpdate], a
+	call LoadTempTilemapToTilemap
+	farcall PrepareBattleInfoScreen
+	jmp FinishTrainerInfoPage
+
 TrainerStatsInfoBox:
 	ld a, [wTrainerInfoStatsView]
 	cp 2

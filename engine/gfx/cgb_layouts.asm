@@ -60,6 +60,10 @@ CGBLayoutJumptable:
 	assert_table_length NUM_SCGB_LAYOUTS
 
 _CGB_BattleGrayscale:
+	call PrepareBattleGrayscale
+	jmp _CGB_FinishBattleScreenLayout
+
+PrepareBattleGrayscale:
 	ld hl, BattleGrayscalePredefPals
 	ld de, wBGPals1
 	ld c, 4
@@ -72,7 +76,7 @@ _CGB_BattleGrayscale:
 	ld de, wOBPals1
 	ld c, 2
 	call CopyPalettes
-	jmp _CGB_FinishBattleScreenLayout
+	ret
 
 SetDefaultBattlePalette:
 	ldh a, [rSVBK]
@@ -156,7 +160,7 @@ SetBattlePal_Text:
 	ld a, BANK(wBGPals1)
 	jmp FarCopyWRAM
 
-_CGB_BattleColors:
+PrepareBattleColors:
 	ld de, wBGPals1
 	call SetBattlePal_Player
 	call SetBattlePal_Enemy
@@ -170,8 +174,30 @@ _CGB_BattleColors:
 	call SetBattlePal_Player
 	ld a, SCGB_BATTLE_COLORS
 	ld [wDefaultSGBLayout], a
-	call ApplyPals
+	jmp ApplyPals
+
+_CGB_BattleColors:
+	call PrepareBattleColors
 _CGB_FinishBattleScreenLayout:
+	call PrepareBattleScreenLayout
+	jmp ApplyAttrmap
+
+PrepareBattleInfoScreen::
+; Prepare the battle palettes and attributes without exposing them over Info.
+; The caller publishes the restored battle tiles and attributes together.
+	call CheckCGB
+	ret z
+	call ResetBGPals
+	ld a, [wDefaultSGBLayout]
+	and a ; SCGB_BATTLE_GRAYSCALE
+	jr z, .grayscale
+	call PrepareBattleColors
+	jr PrepareBattleScreenLayout
+.grayscale
+	call PrepareBattleGrayscale
+	; fallthrough
+
+PrepareBattleScreenLayout:
 	call InitPartyMenuBGPal7
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
@@ -244,8 +270,7 @@ _CGB_FinishBattleScreenLayout:
 	ld de, wOBPals2 palette PAL_BATTLE_OB_GRAY
 	ld bc, 6 palettes
 	ld a, BANK(wOBPals2)
-	call FarCopyWRAM
-	jmp ApplyAttrmap
+	jmp FarCopyWRAM
 
 InitPartyMenuBGPal7:
 	ld hl, PartyMenuBGPalette
