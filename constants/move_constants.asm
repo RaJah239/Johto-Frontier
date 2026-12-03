@@ -189,6 +189,7 @@
 	const SEISMIC_TOSS
 	const SHADOW_BALL
 	const SHADOW_PUNCH
+	const SHADOW_SNEAK
 	const SIGNAL_BEAM
 	const SILVER_WIND
 	const SING

@@ -135,6 +135,7 @@
 | Ghost    | Night Shade  | Special  |  ---  | 100% | 20 | 10% chance to drop target's Sp. Def by 1 stage                       |
 | Ghost    | Shadow Ball  | Special  |   90  | 100% | 15 | 20% chance to drop target's Sp. Def by 1 stage                       |
 | Ghost    | Shadow Punch | Physical |   80  | 100% | 15 | This move does not check accuracy                                    |
+| Ghost    | Shadow Sneak | Physical |   40  | 100% | 30 | Priority attack - usually goes first                                 |
 | Ghost    | Spite        | Other    |  ---  | 100% |  5 | Lowers PP of target's last move used                                 |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 

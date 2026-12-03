@@ -183,6 +183,7 @@ MoveNames::
 	li "Seismic Toss"
 	li "Shadow Ball"
 	li "Shadow Punch"
+	li "Shadow Sneak"
 	li "Singal Beam"
 	li "Silver Wind"
 	li "Sing"

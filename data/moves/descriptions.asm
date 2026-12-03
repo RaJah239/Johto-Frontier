@@ -184,6 +184,7 @@ MoveDescriptions::
 	dw SeismicTossDescription
 	dw ShadowBallDescription
 	dw ShadowPunchDescription
+	dw ShadowSneakDescription
 	dw SignalBeamDescription
 	dw SilverWindDescription
 	dw SingDescription
@@ -254,13 +255,11 @@ MoveDescriptions::
 	dw XScissorDescription
 	dw ZenHeadbuttDescription
 	assert_table_length NUM_ATTACKS
-	dw MoveFDDescription
 	dw MoveFEDescription
 	dw MoveFFDescription
 	dw Move00Description
 	assert_table_length $100
 
-MoveFDDescription:
 MoveFEDescription:
 MoveFFDescription:
 Move00Description:
@@ -546,6 +545,7 @@ IceShardDescription:
 BulletPunchDescription:
 AquaJetDescription:
 QuickAttackDescription:
+ShadowSneakDescription:
 	db   "Lets the user get"
 	line "in the first hit.@"
 

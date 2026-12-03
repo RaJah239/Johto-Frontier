@@ -185,6 +185,7 @@ BattleAnimations::
 	dba BattleAnim_SeismicToss
 	dba BattleAnim_ShadowBall
 	dba BattleAnim_ShadowPunch
+	dba BattleAnim_ShadowSneak
 	dba BattleAnim_SignalBeam
 	dba BattleAnim_SilverWind
 	dba BattleAnim_Sing
@@ -255,7 +256,6 @@ BattleAnimations::
 	dba BattleAnim_XScissor
 	dba BattleAnim_ZenHeadbutt
 	assert_table_length NUM_ATTACKS + 1
-	dba BattleAnim_Dummy
 	dba BattleAnim_Dummy
 	dba BattleAnim_AnimBattleMiss
 	assert_table_length $100

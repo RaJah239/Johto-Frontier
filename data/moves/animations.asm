@@ -1157,6 +1157,31 @@ BattleAnim_ShadowPunch:
 	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, $1, $0
 	anim_ret
 
+BattleAnim_ShadowSneak:
+	anim_2gfx BATTLE_ANIM_GFX_HIT, BATTLE_ANIM_GFX_ANGELS
+	anim_bgp $f8
+	anim_obp0 $ef
+	anim_sound 6, 2, SFX_WHIRLWIND
+	anim_obj BATTLE_ANIM_OBJ_DESTINY_BOND, 44, 120, $2
+	anim_wait 48
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $14, $2, $0
+	anim_sound 0, 1, SFX_RAZOR_WIND
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL_YFIX, 120, 38, $0
+	anim_wait 4
+	anim_sound 0, 1, SFX_RAZOR_WIND
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL_YFIX, 148, 46, $0
+	anim_wait 4
+	anim_sound 0, 1, SFX_RAZOR_WIND
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL_YFIX, 114, 54, $0
+	anim_wait 4
+	anim_sound 0, 1, SFX_RAZOR_WIND
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL_YFIX, 124, 42, $0
+	anim_wait 4
+	anim_sound 0, 1, SFX_RAZOR_WIND
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL_YFIX, 134, 58, $0
+	anim_wait 32
+	anim_ret
+
 BattleAnim_IronBash:
 	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_BLUE
 	anim_1gfx BATTLE_ANIM_GFX_REFLECT

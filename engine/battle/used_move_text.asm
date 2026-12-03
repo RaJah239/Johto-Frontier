@@ -196,6 +196,7 @@ MoveTable: ; every move, alphabetically by name
 	db SEISMIC_TOSS  ; Seismic Toss
 	db SHADOW_BALL   ; Shadow Ball
 	db SHADOW_PUNCH  ; Shadow Punch
+	db SHADOW_SNEAK  ; Shadow Sneak
 	db SILVER_WIND   ; Silver Wind
 	db SING          ; Sing
 	db SIGNAL_BEAM   ; Singal Beam
