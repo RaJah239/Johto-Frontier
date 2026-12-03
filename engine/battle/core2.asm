@@ -607,6 +607,7 @@ TrainerBattleInfo:
 	ld [wTrainerInfoPage], a
 	ld [wTrainerInfoStatsView], a
 	ld [wTrainerInfoEffectView], a
+	ld [wTrainerInfoShowFoeDetails], a
 	call UpdatePageText
 	call TrainerStatsInfoBox
 	call WaitButtonInfoTrainer
@@ -959,7 +960,13 @@ PlayerInfoPageInfoBox:
 
 .PlayerItemString db "Your Item:@"
 .NoItem db "None@"
-.PlayerAbilityString db "Ability Info:@"
+.PlayerAbilityString db "Your Ability Info:@"
+
+FoeInfoBox:
+	ld a, [wTrainerInfoShowFoeDetails]
+	and a
+	jmp z, FoeAbilityPageInfoBox
+	; fallthrough
 
 FoeDetailsPageInfoBox:
 	hlcoord 0, 0
@@ -1502,20 +1509,19 @@ OtherInfoEffects:
 PURGE battle_info_effect
 
 MainText:
-.page1:             db "◀ Page 1/5 ▶@"
+.page1:             db "◀ Page 1/4 ▶@"
 .page1_content:     db "Stats /Sel:EVs@"
 .page1_evs_content: db "EVs /Sel:Changes@"
 .page1_changes:     db "Changes/Sel:Stats@"
-.page2:             db "◀ Page 2/5 ▶@"
+.page2:             db "◀ Page 2/4 ▶@"
 .page2_content:     db "Field /Sel:Status@"
 .page2_status:      db "Status/Sel:Other @"
 .page2_other:       db "Other /Sel:Field @"
-.page3:             db "◀ Page 3/5 ▶@"
+.page3:             db "◀ Page 3/4 ▶@"
 .page3_content:     db " Player Info  @"
-.page4:             db "◀ Page 4/5 ▶@"
-.page4_content:     db " Enemy Details@"
-.page5:             db "◀ Page 5/5 ▶@"
-.page5_content:     db "   Ability    @"
+.page4:             db "◀ Page 4/4 ▶@"
+.page4_content:     db "Ability/Sel:Info@"
+.page4_details:     db "Info /Sel:Ability@"
 
 .player: db " Player @"
 .enemy:  db " Enemy @"
@@ -1585,7 +1591,19 @@ JoyWaitAorBorDPADInfoTrainer:
 	and a
 	jr z, .select_stats
 	cp 1
+	jr z, .select_effects
+	cp 3
 	jr nz, .not_select
+	ld de, SFX_SWITCH_POCKETS
+	call PlaySFX
+	ld hl, wTrainerInfoShowFoeDetails
+	ld a, [hl]
+	xor 1
+	ld [hl], a
+	call UpdatePageText
+	call FoeInfoBox
+	jr .not_select
+.select_effects
 	ld de, SFX_SWITCH_POCKETS
 	call PlaySFX
 	ld hl, wTrainerInfoEffectView
@@ -1653,9 +1671,7 @@ DrawTrainerInfoPage:
 	jmp z, FieldStatusInfoBox
 	dec a
 	jmp z, PlayerInfoPageInfoBox
-	dec a
-	jmp z, FoeDetailsPageInfoBox
-	jmp FoeAbilityPageInfoBox
+	jmp FoeInfoBox
 
 ; ========================
 ; Page counter functions
@@ -1663,7 +1679,7 @@ DrawTrainerInfoPage:
 IncreasePage:
 	ld a, [wTrainerInfoPage]
 	inc a
-	cp 5                     ; Pages 0..4 (inclusive)
+	cp 4                     ; Pages 0..3 (inclusive)
 	jr c, .store
 	xor a                    ; Wrap to page 0
 .store
@@ -1674,7 +1690,7 @@ DecreasePage:
 	ld a, [wTrainerInfoPage]
 	or a
 	jr nz, .dec
-	ld a, 5                  ; Wrap to last page
+	ld a, 4                  ; Wrap to last page
 .dec
 	dec a
 	ld [wTrainerInfoPage], a
@@ -1697,12 +1713,7 @@ UpdatePageText:
 	jr z, .effects
 	dec a
 	jr z, .player
-	dec a
-	jr z, .enemy
-	ld de, MainText.page5
-	call PlaceString
-	ld de, MainText.page5_content
-	jr .regular
+	jr .enemy
 .player
 	ld de, MainText.page3
 	call PlaceString
@@ -1712,6 +1723,11 @@ UpdatePageText:
 	ld de, MainText.page4
 	call PlaceString
 	ld de, MainText.page4_content
+	ld a, [wTrainerInfoShowFoeDetails]
+	and a
+	jr z, .view_prompt
+	ld de, MainText.page4_details
+	jr .view_prompt
 .regular
 	hlcoord 4, 16
 	jmp PlaceString
