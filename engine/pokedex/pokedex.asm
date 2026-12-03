@@ -380,13 +380,11 @@ Pokedex_InitDexEntryScreenFromGrid:
 	ldh [hSCX], a
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
+	; the grid's minis' palettes: stop setting them first (the tilemap goes
+	; out in HBlanks that the LCD interrupt would hold up)
+	newfarcall DexGrid_StopLCD
 	ld b, 3 | 1 << 2 ; tiles, attributes, palettes, scroll and OAM in one frame
 	farcall _SafeCopyTilemapAtOnce
-	; the grid's minis' palettes: stop setting them, and put the entry
-	; screen's back (in case they were set again after the switch)
-	newfarcall DexGrid_StopLCD
-	ld a, TRUE
-	ldh [hCGBPalUpdate], a
 	ldh a, [rLCDC]
 	res rLCDC_SPRITE_SIZE, a ; the grid's icons were 8x16
 	ldh [rLCDC], a

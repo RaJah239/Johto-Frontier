@@ -577,7 +577,7 @@ LoadDexMiniPalette::
 	push de
 	call GetMonPalettePointer
 	pop de
-	jmp LoadMiniPaletteFromPointer
+	jr LoadMiniPaletteFromPointer
 
 InitPokedexOBPals::
 ; Only OBJ palette 0: 1-5 hold the minis' colors (SetDexMiniPalette).

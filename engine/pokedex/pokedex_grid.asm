@@ -52,6 +52,7 @@ DEF DEXGRID_REDRAW_UP     EQU 3 ; scrolled up a row
 DEF DEXGRID_SEEN_F       EQU 0 ; wDexGridCellFlags
 DEF DEXGRID_CAUGHT_F     EQU 1
 DEF DEXGRID_SCRATCH_OBJ_PAL EQU 5 ; a mini palette is built here first
+DEF DEXGRID_VBLANK_GUARD    EQU 140 ; HBlank copies stop before this line
 DEF DEXGRID_PIC_OBJ_PAL  EQU 7 ; OBJ palette for the picture's left column
 
 ; The picture sits where the dex entry screen shows it: 3 px from the left
@@ -756,7 +757,7 @@ DexGrid_DrawTopHalf:
 	ld d, a
 	ld hl, vTiles2
 	lb bc, 0, 7 * 7
-	call Get2bpp
+	call DexGrid_SafeGet2bpp
 	ld de, sDexGridPicSprite
 	ld hl, vTiles0 tile DEXGRID_PIC_OBJ_TILE
 	ld c, 2 * DEXGRID_PIC_SPRITES
@@ -873,7 +874,7 @@ DexGrid_CommitEntryPic::
 	call OpenSRAM
 	ld hl, vTiles2
 	lb bc, 0, 7 * 7
-	call Get2bpp
+	call DexGrid_SafeGet2bpp
 	jmp CloseSRAM
 
 DexGrid_PrepareFrontpic:
@@ -1134,10 +1135,89 @@ DexGrid_Upload:
 	ldh [rVBK], a
 	ldh a, [hROMBank]
 	ld b, a
-	call Get2bpp
+	call DexGrid_SafeGet2bpp
 	xor a
 	ldh [rVBK], a
 	ret
+
+DexGrid_SafeGet2bpp:
+; Get2bpp, 6 tiles at a time, each only with lines to spare before the next
+; line LCDDexGrid sets a palette on: a GDMA copy runs with interrupts off and
+; would hold it up.
+.loop
+	ld a, c
+	and a
+	ret z
+	ld a, 4
+	call DexGrid_WaitFreeLines
+	ld a, c
+	cp 6 + 1
+	jmp c, Get2bpp
+	push bc
+	push de
+	push hl
+	ld c, 6
+	call Get2bpp
+	pop hl
+	pop de
+	pop bc
+	ld a, e
+	add 6 tiles
+	ld e, a
+	adc d
+	sub e
+	ld d, a
+	ld a, l
+	add 6 tiles
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, c
+	sub 6
+	ld c, a
+	jr .loop
+
+DexGrid_WaitFreeLines:
+; Wait until the LCD is at least a lines before the next line on which
+; LCDDexGrid may set a palette (or before VBlank). Preserves bc, de, hl.
+	push de
+	ld e, a
+.wait
+	call .LinesFree
+	cp e
+	jr c, .wait
+	pop de
+	ret
+
+.LinesFree:
+; a = lines from rLY to the next such line (0 if on one; $ff if LCDDexGrid
+; isn't running)
+	ldh a, [hFunctionInstruction]
+	cp JP_INSTRUCTION
+	ld a, $ff
+	ret nz
+	ldh a, [rLY]
+	FOR DEXGRID_R, DEXGRID_LCD_ROWS
+		cp DEXGRID_LCD_FIRST_LINE + DEXGRID_R * DEXGRID_LCD_ROW_H
+		jr c, .before{d:DEXGRID_R}
+		cp DEXGRID_LCD_FIRST_LINE + DEXGRID_R * DEXGRID_LCD_ROW_H + DEXGRID_LCD_COLS - 1 + DEXGRID_LCD_SLACK
+		jr c, .none
+	ENDR
+	cp DEXGRID_VBLANK_GUARD
+	jr nc, .none
+	cpl
+	add DEXGRID_VBLANK_GUARD + 1
+	ret
+.none
+	xor a
+	ret
+	FOR DEXGRID_R, DEXGRID_LCD_ROWS
+.before{d:DEXGRID_R}
+		cpl
+		add DEXGRID_LCD_FIRST_LINE + DEXGRID_R * DEXGRID_LCD_ROW_H + 1
+		ret
+	ENDR
 
 DexGrid_SetCanvas:
 ; hl = canvas base, a = width in tiles
@@ -2170,6 +2250,8 @@ DexGrid_PushRow:
 ; 20 bytes from hl to de, 10 per HBlank
 	ld c, SCREEN_WIDTH / 10
 .chunk
+	ld a, 2
+	call DexGrid_WaitFreeLines
 .wait_mode3
 	ldh a, [rSTAT]
 	and %11
@@ -2580,7 +2662,7 @@ DexGrid_UpdateOAM:
 	ld a, [wDexGridCell]
 	inc a
 	cp DEXGRID_CELLS
-	jmp c, .loop
+	jr c, .loop
 	; the picture's left column
 	ld b, 0
 .pic_sprite
