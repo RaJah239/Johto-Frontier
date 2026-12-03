@@ -205,4 +205,4 @@ GaleWingsPopup:
 
 GaleWingsText: db "Gale Wings@"
 
-INCLUDE "data/abilities/gale_wings_mons.asm"
+INCLUDE "data/abilities/speed_abilities/gale_wings_mons.asm"

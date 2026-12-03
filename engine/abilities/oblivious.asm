@@ -45,4 +45,4 @@ ObliviousBlocks::
 	ret
 
 ObliviousText: db "Oblivious@"
-INCLUDE "data/abilities/oblivious_mons.asm"
+INCLUDE "data/abilities/defensive_abilities/oblivious_mons.asm"

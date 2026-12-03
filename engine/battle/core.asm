@@ -713,10 +713,10 @@ GetMovePriority:
 INCLUDE "data/moves/effects_priorities.asm"
 
 PreemptIronHeadPokemon:
-INCLUDE "data/abilities/preempt_iron_head_mons.asm"
+INCLUDE "data/abilities/speed_abilities/preempt_iron_head_mons.asm"
 
 PreemptZenHeadbuttPokemon:
-INCLUDE "data/abilities/preempt_zen_headbutt_mons.asm"
+INCLUDE "data/abilities/speed_abilities/preempt_zen_headbutt_mons.asm"
 
 GetMoveEffect:
 	ld a, b
@@ -1146,7 +1146,7 @@ ResidualDamage:
 BadDreamsText: db "Bad Dreams@"
 
 BadDreamsPokemon:
-INCLUDE "data/abilities/bad_dreams_mons.asm"
+INCLUDE "data/abilities/status_abilities/bad_dreams_mons.asm"
 
 SwitchCoreItemRecoveryAnim:
 	call SwitchTurnCore
@@ -3790,7 +3790,7 @@ SpikesDamage:
 	pop bc
 	ret
 
-INCLUDE "data/abilities/hazard_guard_mons.asm"
+INCLUDE "data/abilities/defensive_abilities/hazard_guard_mons.asm"
 INCLUDE "data/residual_damage/spike_immune_mons.asm"
 
 PursuitSwitch:
@@ -4960,7 +4960,7 @@ PlayerSwitch:
 	ret
 
 RunAwayPokemon:
-INCLUDE "data/abilities/run_away_mons.asm"
+INCLUDE "data/abilities/trapping_abilities/run_away_mons.asm"
 
 TeleportUserTrapped::
 ; Carry if the mon whose turn it is (hBattleTurn) can't leave the battle,
@@ -6380,7 +6380,7 @@ ApplyStallEffectOnSpeed:
 	ld [hl], a
 	ret
 
-INCLUDE "data/abilities/stall_mons.asm"
+INCLUDE "data/abilities/speed_abilities/stall_mons.asm"
 
 ApplyTrickStickEffectOnSpeed:
 ; quarter the holder's Speed while it holds a Trick Stick
@@ -6493,7 +6493,7 @@ DoesMonHaveResilience:
 	ret
 
 Core_ResiliencePokemon:
-INCLUDE "data/abilities/resilience_mons.asm" ; (the battle's list)
+INCLUDE "data/abilities/defensive_abilities/resilience_mons.asm" ; (the battle's list)
 
 DoesMonHaveGuts:
 	push hl
@@ -6513,7 +6513,7 @@ DoesMonHaveGuts:
 	ret
 
 Core_GutsPokemon:
-INCLUDE "data/abilities/guts_mons.asm" ; (the battle's list)
+INCLUDE "data/abilities/attack_boosting_abilities/guts_mons.asm" ; (the battle's list)
 
 ApplyStatLevelMultiplierOnAllStats:
 ; Apply StatLevelMultipliers on all 5 Stats

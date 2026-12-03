@@ -22,4 +22,4 @@ InfiltratorBypass::
 	jmp PopBCDEHL
 
 
-INCLUDE "data/abilities/infiltrator_mons.asm"
+INCLUDE "data/abilities/ability_interactions/infiltrator_mons.asm"

@@ -65,7 +65,7 @@ HandleGuts:
 	jmp FiftyPercentBoost
 
 GutsPokemon:
-INCLUDE "data/abilities/guts_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/guts_mons.asm"
 
 HandleRivalry:
 	call GetCurrentMon
@@ -81,7 +81,7 @@ HandleRivalry:
 	ret c
 	jmp TwentyFivePercentNerf
 
-INCLUDE "data/abilities/rivalry_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/rivalry_mons.asm"
 
 HandleSandForce:
 	; get move type
@@ -133,7 +133,7 @@ HandleSandForce:
 	ret c
 	jmp ThirtyPercentBoost
 
-INCLUDE "data/abilities/sand_force_mons.asm"
+INCLUDE "data/abilities/weather_abilities/sand_force_mons.asm"
 
 HandleTechnician:
 	call GetCurrentMon
@@ -150,7 +150,7 @@ HandleTechnician:
 	ret c
 	jmp FiftyPercentBoost
 
-INCLUDE "data/abilities/technician_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/technician_mons.asm"
 
 HandleAnalytic:
 ; attacks do 1.3x when the user moves after the foe this turn
@@ -169,7 +169,7 @@ HandleAnalytic:
 	ret c
 	jmp ThirtyPercentBoost
 
-INCLUDE "data/abilities/analytic_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/analytic_mons.asm"
 
 HandleSheerForceBoost:
 ; moves with a secondary effect do 1.3x (engine/abilities/sheer_force.asm)
@@ -194,7 +194,7 @@ HandleMultiscale:
 	ret c
 	jmp FiftyPercentNerf
 
-INCLUDE "data/abilities/multiscale_mons.asm"
+INCLUDE "data/abilities/defense_boosting_abilities/multiscale_mons.asm"
 
 HandleThickFat:
 	call GetOpposingMon
@@ -219,7 +219,7 @@ HandleThickFat:
 	ret c
 	jmp FiftyPercentNerf
 
-INCLUDE "data/abilities/thick_fat_mons.asm"
+INCLUDE "data/abilities/defense_boosting_abilities/thick_fat_mons.asm"
 
 ; handle the HP loss in engine/abilities/turn_end_abilities.asm 
 HandleSolarPowerBoost:
@@ -244,7 +244,7 @@ HandleSolarPowerBoost:
 	jmp FiftyPercentBoost
 
 SolarPowerPokemon:
-INCLUDE "data/abilities/solar_power_mons.asm"
+INCLUDE "data/abilities/weather_abilities/solar_power_mons.asm"
 
 HandleIronArm:
 	call GetCurrentMon
@@ -262,7 +262,7 @@ HandleIronArm:
 	ret c
 	jmp FiftyPercentBoost
 
-INCLUDE "data/abilities/iron_arm_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/iron_arm_mons.asm"
 
 HandleZenFocus:
 	call GetCurrentMon
@@ -280,7 +280,7 @@ HandleZenFocus:
 	ret c
 	jmp FiftyPercentBoost
 
-INCLUDE "data/abilities/zen_focus_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/zen_focus_mons.asm"
 
 HandleRainSurge:
 	call GetCurrentMon
@@ -303,7 +303,7 @@ HandleRainSurge:
 	ret c
 	jmp FiftyPercentBoost
 
-INCLUDE "data/abilities/rain_surge_mons.asm"
+INCLUDE "data/abilities/weather_abilities/rain_surge_mons.asm"
 
 HandlePillowFort:
 	call GetOpposingMon
@@ -324,7 +324,7 @@ HandlePillowFort:
 	ret c
 	jmp TwentyFivePercentNerf
 
-INCLUDE "data/abilities/pillow_fort_mons.asm"
+INCLUDE "data/abilities/defense_boosting_abilities/pillow_fort_mons.asm"
 
 HandleChrysalisHide:
 	call GetOpposingMon
@@ -340,7 +340,7 @@ HandleChrysalisHide:
 	ret c
 	jmp FiftyPercentNerf
 
-INCLUDE "data/abilities/chrysalis_hide_mons.asm"
+INCLUDE "data/abilities/defense_boosting_abilities/chrysalis_hide_mons.asm"
 
 HandleMoveEnchancingAbilities:
 	; get move type
@@ -388,7 +388,7 @@ HandleSharpness:
 	ret c
 	jmp FiftyPercentBoost
 
-INCLUDE "data/abilities/sharpness_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/sharpness_mons.asm"
 
 HandleBallistics:
 	call GetCurrentMon
@@ -406,7 +406,7 @@ HandleBallistics:
 	ret c
 	jr FiftyPercentBoost
 
-INCLUDE "data/abilities/ballistics_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/ballistics_mons.asm"
 
 HandleIronFist:
 	call GetCurrentMon
@@ -424,7 +424,7 @@ HandleIronFist:
 	ret c
 	jr TwentyPercentBoost
 
-INCLUDE "data/abilities/iron_fist_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/iron_fist_mons.asm"
 
 HandleStrongJaw:
 	call GetCurrentMon
@@ -442,7 +442,7 @@ HandleStrongJaw:
 	ret c
 	jr FiftyPercentBoost
 
-INCLUDE "data/abilities/strong_jaw_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/strong_jaw_mons.asm"
 
 ; ===========================
 ; === Ability: Huge Power ===
@@ -462,7 +462,7 @@ IsHugePowerSpecies::
 	call IsInAbilityList
 	jmp PopBCDEHL
 
-INCLUDE "data/abilities/huge_power_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/huge_power_mons.asm"
 
 TwentyPercentNerf:
 	ld a, 80

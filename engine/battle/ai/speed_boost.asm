@@ -251,7 +251,7 @@ AI_WeatherMoveHelps:
 ; weather isn't already up, the player's mon doesn't have the same ability,
 ; the enemy isn't paralyzed or at -2 Speed or lower, the player's mon isn't at
 ; +2 Speed or higher, and Trick Room isn't active.
-; Uses the real ability lists (data/abilities/*_mons.asm).
+; Uses the real ability lists (data/abilities/**/*_mons.asm).
 ; Preserves a and bc.
 	push bc
 	push af

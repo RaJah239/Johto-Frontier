@@ -224,4 +224,4 @@ Regenerator:
 	ld [hl], e
 	ret
 
-INCLUDE "data/abilities/regenerator_mons.asm"
+INCLUDE "data/abilities/recovery_abilities/regenerator_mons.asm"

@@ -82,4 +82,4 @@ PressureDeductPP::
 	ret
 
 
-INCLUDE "data/abilities/pressure_mons.asm"
+INCLUDE "data/abilities/ability_interactions/pressure_mons.asm"

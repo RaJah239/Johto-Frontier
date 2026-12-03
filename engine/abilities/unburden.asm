@@ -122,7 +122,7 @@ UnburdenGetBits:
 	ret
 
 UnburdenText: db "Unburden@"
-INCLUDE "data/abilities/unburden_mons.asm"
+INCLUDE "data/abilities/speed_abilities/unburden_mons.asm"
 
 IsUnburdenSpecies::
 ; Carry if species a has Unburden (not suppressed by Neutralizing Gas; for

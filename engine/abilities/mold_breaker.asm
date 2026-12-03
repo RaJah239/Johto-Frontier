@@ -77,4 +77,4 @@ MoldBreakerIgnoresSturdy::
 
 MoldBreakerText: db "Mold Breaker@"
 
-INCLUDE "data/abilities/mold_breaker_mons.asm"
+INCLUDE "data/abilities/ability_interactions/mold_breaker_mons.asm"

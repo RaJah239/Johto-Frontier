@@ -61,4 +61,4 @@ ShowScrappyPopupOnSide::
 
 ScrappyText:: db "Scrappy@"
 
-INCLUDE "data/abilities/scrappy_mons.asm"
+INCLUDE "data/abilities/ability_interactions/scrappy_mons.asm"

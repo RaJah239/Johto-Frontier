@@ -2,7 +2,7 @@
 ; consists of all levitating and magic guard mons
 ; ensure both lists are in this list
 
-; Levitating Pokemon list: data/abilities/ability_mons/levitate_mons.asm
+; Levitating Pokemon list: data/abilities/defensive_abilities/levitate_mons.asm
 
 SpikesImmunePokemon:
 ; levitating pokemon (as in levitate_mons.asm)

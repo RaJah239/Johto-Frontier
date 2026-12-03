@@ -409,7 +409,7 @@ HandleDrizzle:
 	jr PlayEntryWeatherOnSwitch
 
 DrizzlePopupText: db "Drizzle@"
-INCLUDE "data/abilities/drizzle_mons.asm"
+INCLUDE "data/abilities/weather_abilities/drizzle_mons.asm"
 
 HandleDrought:
 	ld hl, DroughtPokemon
@@ -423,7 +423,7 @@ HandleDrought:
 	jr PlayEntryWeatherOnSwitch
 
 DroughtPopupText: db "Drought@"
-INCLUDE "data/abilities/drought_mons.asm"
+INCLUDE "data/abilities/weather_abilities/drought_mons.asm"
 
 HandleSandStream:
 	ld hl, SandStreamPokemon
@@ -437,7 +437,7 @@ HandleSandStream:
 	jr PlayEntryWeatherOnSwitch
 
 SandStreamPopupText: db "Sand Stream@"
-INCLUDE "data/abilities/sand_stream_mons.asm"
+INCLUDE "data/abilities/weather_abilities/sand_stream_mons.asm"
 
 HandleSnowWarning:
 	ld hl, SnowWarningPokemon
@@ -451,7 +451,7 @@ HandleSnowWarning:
 	jr PlayEntryWeatherOnSwitch
 
 SnowWarningPopupText: db "Snow Warning@"
-INCLUDE "data/abilities/snow_warning_mons.asm"
+INCLUDE "data/abilities/weather_abilities/snow_warning_mons.asm"
 
 PlayEntryWeatherOnSwitch:
 ; At battle start, FieldWeather runs after all entry abilities and displays
@@ -484,7 +484,7 @@ HandleSpinGuard:
 	jmp PlayEntryAbilityAnim
 
 SpinGuardPopupText: db "Spin Guard@"
-INCLUDE "data/abilities/spin_guard_mons.asm"
+INCLUDE "data/abilities/entry_abilities/spin_guard_mons.asm"
 
 HandleNaturalCure:
 	ld hl, NaturalCurePokemon
@@ -504,7 +504,7 @@ HandleNaturalCure:
 	farjp CalcPokemonStats
 
 NaturalCurePopupText: db "Natural Cure@"
-INCLUDE "data/abilities/natural_cure_mons.asm"
+INCLUDE "data/abilities/recovery_abilities/natural_cure_mons.asm"
 
 HandleDefenseMode:
 	ld hl, DefenseModePokemon
@@ -518,7 +518,7 @@ HandleDefenseMode:
 	farjp BattleCommand_StatUpMessage
 
 DefenseModePopupText: db "Defense Mode@"
-INCLUDE "data/abilities/defense_mode_mons.asm"
+INCLUDE "data/abilities/defense_boosting_abilities/defense_mode_mons.asm"
 
 HandleBattleStance:
 	ld hl, BattleStancePokemon
@@ -530,7 +530,7 @@ HandleBattleStance:
 	farjp BattleCommand_StatUpMessage
 
 BattleStancePopupText: db "Battle Stance@"
-INCLUDE "data/abilities/battle_stance_mons.asm"
+INCLUDE "data/abilities/defense_boosting_abilities/battle_stance_mons.asm"
 
 HandleBattleDrive:
 	ld hl, BattleDrivePokemon
@@ -542,7 +542,7 @@ HandleBattleDrive:
 	farjp BattleCommand_StatUpMessage
 
 BattleDrivePopupText: db "Battle Drive@"
-INCLUDE "data/abilities/battle_drive_mons.asm"
+INCLUDE "data/abilities/entry_abilities/battle_drive_mons.asm"
 
 HandleFadeIn:
 	ld hl, FadeInPokemon
@@ -554,7 +554,7 @@ HandleFadeIn:
 	farjp BattleCommand_StatUpMessage
 
 FadeInPopupText: db "Fade In@"
-INCLUDE "data/abilities/fade_in_mons.asm"
+INCLUDE "data/abilities/entry_abilities/fade_in_mons.asm"
 
 ; ===========================
 ; === Ability: Snow Cloak ===
@@ -644,7 +644,7 @@ SnowCloakReady::
 	ret
 
 SnowCloakPopupText: db "Snow Cloak@"
-INCLUDE "data/abilities/snow_cloak_mons.asm"
+INCLUDE "data/abilities/weather_abilities/snow_cloak_mons.asm"
 
 HandleDownload:
 ; Raise Attack if the foe's Defense is lower than its Sp. Def,
@@ -683,7 +683,7 @@ HandleDownload:
 	farjp BattleCommand_StatUpMessage
 
 DownloadPopupText: db "Download@"
-INCLUDE "data/abilities/download_mons.asm"
+INCLUDE "data/abilities/entry_abilities/download_mons.asm"
 
 HandleChaoticBoost:
 	ld hl, ChaoticBoostPokemon
@@ -726,7 +726,7 @@ HandleChaoticBoost:
 	farjp BattleCommand_StatUpMessage
 
 ChaoticBoostPopupText: db "Chaotic Boost@"
-INCLUDE "data/abilities/chaotic_boost_mons.asm"
+INCLUDE "data/abilities/entry_abilities/chaotic_boost_mons.asm"
 
 HandleFortify:
 	ld hl, FortifyPokemon
@@ -741,7 +741,7 @@ HandleFortify:
 	jmp EntryAbilityMoveEffect
 
 FortifyPopupText: db "Fortify@"
-INCLUDE "data/abilities/fortify_mons.asm"
+INCLUDE "data/abilities/defense_boosting_abilities/fortify_mons.asm"
 
 HandleImposter:
 	ld hl, ImposterPokemon
@@ -756,7 +756,7 @@ HandleImposter:
 	jmp EntryAbilityMoveEffect
 
 ImposterPopupText: db "Imposter@"
-INCLUDE "data/abilities/imposter_mons.asm"
+INCLUDE "data/abilities/entry_abilities/imposter_mons.asm"
 
 ; ===============
 ; === Screens ===
@@ -777,7 +777,7 @@ HandleReflectBarrier:
 	jmp PlayEntryAbilityAnim
 
 ReflectBarrierPopupText: db "Reflect Barrier@"
-INCLUDE "data/abilities/reflect_barrier_mons.asm"
+INCLUDE "data/abilities/defense_boosting_abilities/reflect_barrier_mons.asm"
 
 HandleLightBarrier:
 	ld hl, LightBarrierPokemon
@@ -794,7 +794,7 @@ HandleLightBarrier:
 	jmp PlayEntryAbilityAnim
 
 LightBarrierPopupText: db "Light Barrier@"
-INCLUDE "data/abilities/light_barrier_mons.asm"
+INCLUDE "data/abilities/defense_boosting_abilities/light_barrier_mons.asm"
 
 SetEntryScreen:
 ; Put up screen mask a on the user's side for 5 turns.
@@ -840,7 +840,7 @@ HandleSanctuary:
 	jmp EntryAbilityMoveEffect
 
 SanctuaryPopupText: db "Sanctuary@"
-INCLUDE "data/abilities/sanctuary_mons.asm"
+INCLUDE "data/abilities/entry_abilities/sanctuary_mons.asm"
 
 HandleSiegebreaker:
 	ld hl, SiegebreakerPokemon
@@ -856,7 +856,7 @@ HandleSiegebreaker:
 	farjp BattleCommand_BreakScreens
 
 SiegebreakerPopupText: db "Siegebreaker@"
-INCLUDE "data/abilities/siegebreaker_mons.asm"
+INCLUDE "data/abilities/entry_abilities/siegebreaker_mons.asm"
 
 HandleCleanSweep:
 	ld hl, CleanSweepPokemon
@@ -885,7 +885,7 @@ HandleCleanSweep:
 	jmp EntryAbilityMoveEffect
 
 CleanSweepPopupText: db "Clean Sweep@"
-INCLUDE "data/abilities/clean_sweep_mons.asm"
+INCLUDE "data/abilities/entry_abilities/clean_sweep_mons.asm"
 
 ; ===============
 ; === Hazards ===
@@ -904,7 +904,7 @@ HandleRockSnare:
 	jmp PlayEntryAbilityAnim
 
 RockSnarePopupText: db "Rock Snare@"
-INCLUDE "data/abilities/rock_snare_mons.asm"
+INCLUDE "data/abilities/entry_abilities/rock_snare_mons.asm"
 
 HandleCaltropper:
 	ld hl, CaltropperPokemon
@@ -919,7 +919,7 @@ HandleCaltropper:
 	jmp PlayEntryAbilityAnim
 
 CaltropperPopupText: db "Caltropper@"
-INCLUDE "data/abilities/caltropper_mons.asm"
+INCLUDE "data/abilities/entry_abilities/caltropper_mons.asm"
 
 HandleVenomField:
 	ld hl, VenomFieldPokemon
@@ -934,7 +934,7 @@ HandleVenomField:
 	jmp PlayEntryAbilityAnim
 
 VenomFieldPopupText: db "Venom Field@"
-INCLUDE "data/abilities/venom_field_mons.asm"
+INCLUDE "data/abilities/entry_abilities/venom_field_mons.asm"
 
 HandleSilkSnare:
 	ld hl, SilkSnarePokemon
@@ -949,7 +949,7 @@ HandleSilkSnare:
 	jmp PlayEntryAbilityAnim
 
 SilkSnarePopupText: db "Silk Snare@"
-INCLUDE "data/abilities/silk_snare_mons.asm"
+INCLUDE "data/abilities/entry_abilities/silk_snare_mons.asm"
 
 SetEntryHazard:
 ; Lay hazard mask b on the target's side. Return z if it was already there.
@@ -1067,7 +1067,7 @@ HandleScrappy:
 	ldh a, [hBattleTurn]
 	farjp ShowScrappyPopupOnSide
 
-INCLUDE "data/abilities/intimidate_mons.asm"
+INCLUDE "data/abilities/entry_abilities/intimidate_mons.asm"
 
 HandleStiflingAura:
 	ld hl, StiflingAuraPokemon
@@ -1081,7 +1081,7 @@ HandleStiflingAura:
 	farjp BattleCommand_StatDownMessage
 
 StiflingAuraPopupText: db "Stifling Aura@"
-INCLUDE "data/abilities/stifling_aura_mons.asm"
+INCLUDE "data/abilities/entry_abilities/stifling_aura_mons.asm"
 
 HandleInfernalHowl:
 	ld hl, InfernalHowlPokemon
@@ -1095,7 +1095,7 @@ HandleInfernalHowl:
 	farjp BattleCommand_StatDownMessage
 
 InfernalHowlPopupText: db "Infernal Howl@"
-INCLUDE "data/abilities/infernal_howl_mons.asm"
+INCLUDE "data/abilities/entry_abilities/infernal_howl_mons.asm"
 
 HandleSeedfall:
 	ld hl, SeedfallPokemon
@@ -1115,7 +1115,7 @@ HandleSeedfall:
 	jmp EntryAbilityMoveEffect
 
 SeedfallPopupText: db "Seedfall@"
-INCLUDE "data/abilities/seedfall_mons.asm"
+INCLUDE "data/abilities/entry_abilities/seedfall_mons.asm"
 
 HandleTrueSight:
 	ld hl, TrueSightPokemon
@@ -1130,7 +1130,7 @@ HandleTrueSight:
 	jmp EntryAbilityMoveEffect
 
 TrueSightPopupText: db "True Sight@"
-INCLUDE "data/abilities/true_sight_mons.asm"
+INCLUDE "data/abilities/entry_abilities/true_sight_mons.asm"
 
 HandleFogOfWar:
 	ld hl, FogOfWarPokemon
@@ -1162,7 +1162,7 @@ HandleFogOfWar:
 	jmp EntryAbilityMoveEffect
 
 FogOfWarPopupText: db "Fog of War@"
-INCLUDE "data/abilities/fog_of_war_mons.asm"
+INCLUDE "data/abilities/entry_abilities/fog_of_war_mons.asm"
 
 HandleChronoShift:
 	ld hl, ChronoShiftPokemon
@@ -1181,7 +1181,7 @@ HandleChronoShift:
 	jmp PlayEntryAbilityAnim
 
 ChronoShiftPopupText: db "Chrono Shift@"
-INCLUDE "data/abilities/chrono_shift_mons.asm"
+INCLUDE "data/abilities/entry_abilities/chrono_shift_mons.asm"
 
 HandleProvocateur:
 	ld hl, ProvocateurPokemon
@@ -1208,7 +1208,7 @@ HandleProvocateur:
 	jmp EntryAbilityMoveEffect
 
 ProvocateurPopupText: db "Provocateur@"
-INCLUDE "data/abilities/provocateur_mons.asm"
+INCLUDE "data/abilities/entry_abilities/provocateur_mons.asm"
 
 HandleDisarm:
 	ld hl, DisarmPokemon
@@ -1233,7 +1233,7 @@ HandleDisarm:
 	farjp BattleCommand_KnockOff
 
 DisarmPopupText: db "Disarm@"
-INCLUDE "data/abilities/disarm_mons.asm"
+INCLUDE "data/abilities/entry_abilities/disarm_mons.asm"
 
 HandleAllure:
 	ld hl, AllurePokemon
@@ -1251,4 +1251,4 @@ HandleAllure:
 	jmp EntryAbilityMoveEffect
 
 AllurePopupText: db "Allure@"
-INCLUDE "data/abilities/allure_mons.asm"
+INCLUDE "data/abilities/entry_abilities/allure_mons.asm"

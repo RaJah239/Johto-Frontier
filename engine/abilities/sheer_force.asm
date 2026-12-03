@@ -50,4 +50,4 @@ SheerForceApplies::
 .done
 	jmp PopBCDEHL
 
-INCLUDE "data/abilities/sheer_force_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/sheer_force_mons.asm"

@@ -431,20 +431,20 @@ TenacityText: db "Tenacity@"
 SolarPowerHPLossText: db "SolarPower@"
 
 SolarPowerHPLossPokemon:
-INCLUDE "data/abilities/solar_power_mons.asm" ; (the battle's list)
+INCLUDE "data/abilities/weather_abilities/solar_power_mons.asm" ; (the battle's list)
 
-INCLUDE "data/abilities/recovery_mons.asm"
-INCLUDE "data/abilities/speed_boost_mons.asm"
+INCLUDE "data/abilities/recovery_abilities/recovery_mons.asm"
+INCLUDE "data/abilities/speed_abilities/speed_boost_mons.asm"
 HydrationPokemon:
-INCLUDE "data/abilities/hydration_mons.asm"
+INCLUDE "data/abilities/weather_abilities/hydration_mons.asm"
 IceBodyPokemon:
-INCLUDE "data/abilities/ice_body_mons.asm"
+INCLUDE "data/abilities/weather_abilities/ice_body_mons.asm"
 RainDishPokemon:
-INCLUDE "data/abilities/rain_dish_mons.asm"
+INCLUDE "data/abilities/weather_abilities/rain_dish_mons.asm"
 SandBodyPokemon:
-INCLUDE "data/abilities/sand_body_mons.asm"
-INCLUDE "data/abilities/tenacity_mons.asm"
+INCLUDE "data/abilities/weather_abilities/sand_body_mons.asm"
+INCLUDE "data/abilities/recovery_abilities/tenacity_mons.asm"
 PhotosynthesisPokemon:
-INCLUDE "data/abilities/photosynthesis_mons.asm"
-INCLUDE "data/abilities/poison_heal_mons.asm"
-INCLUDE "data/abilities/harvest_mons.asm"
+INCLUDE "data/abilities/weather_abilities/photosynthesis_mons.asm"
+INCLUDE "data/abilities/recovery_abilities/poison_heal_mons.asm"
+INCLUDE "data/abilities/recovery_abilities/harvest_mons.asm"

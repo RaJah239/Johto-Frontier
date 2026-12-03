@@ -348,4 +348,4 @@ MagicBounceEffects:
 
 MagicBounceText: db "Magic Bounce@"
 
-INCLUDE "data/abilities/magic_bounce_mons.asm"
+INCLUDE "data/abilities/defensive_abilities/magic_bounce_mons.asm"

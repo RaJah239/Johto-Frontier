@@ -73,4 +73,4 @@ OvercoatBlockedMoves:
 	db POISONPOWDER
 	db -1 ; end
 
-INCLUDE "data/abilities/overcoat_mons.asm"
+INCLUDE "data/abilities/defensive_abilities/overcoat_mons.asm"

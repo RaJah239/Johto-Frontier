@@ -50,4 +50,4 @@ AftermathOnKO::
 
 AftermathText: db "Aftermath@"
 
-INCLUDE "data/abilities/aftermath_mons.asm"
+INCLUDE "data/abilities/knock_out_abilities/aftermath_mons.asm"

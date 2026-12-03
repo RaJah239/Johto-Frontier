@@ -18,7 +18,7 @@ HandleTintedLens:
 	ret c
 	jr Hundred_PercentBoost
 
-INCLUDE "data/abilities/tinted_lens_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/tinted_lens_mons.asm"
 
 HandleSolidRock:
 	call GetOpposingMon
@@ -37,7 +37,7 @@ HandleSolidRock:
 	call Half_Damage
 	jr Half_Damage
 
-INCLUDE "data/abilities/solid_rock_mons.asm"
+INCLUDE "data/abilities/defense_boosting_abilities/solid_rock_mons.asm"
 
 HandleFurCoat:
 	call GetOpposingMon
@@ -51,7 +51,7 @@ HandleFurCoat:
 	ret nc
 	jr Fifty_PercentNerf
 
-INCLUDE "data/abilities/fur_coat_mons.asm"
+INCLUDE "data/abilities/defense_boosting_abilities/fur_coat_mons.asm"
 
 Hundred_PercentBoost:
 	ld a, 100

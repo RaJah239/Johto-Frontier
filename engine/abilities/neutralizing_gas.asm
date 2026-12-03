@@ -184,4 +184,4 @@ NGIgnoresSturdy::
 	scf
 	ret
 
-INCLUDE "data/abilities/neutralizing_gas_mons.asm"
+INCLUDE "data/abilities/ability_interactions/neutralizing_gas_mons.asm"

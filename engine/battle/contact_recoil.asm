@@ -116,6 +116,6 @@ ContactMoveCheck::
 RoughSkinText: db "Rough Skin@"
 
 RoughSkinPokemon:
-INCLUDE "data/abilities/rough_skin_mons.asm"
+INCLUDE "data/abilities/defensive_abilities/rough_skin_mons.asm"
 
 INCLUDE "data/battle/no_contact_physical_moves.asm"

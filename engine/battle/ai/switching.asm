@@ -1,14 +1,14 @@
 ShadowTagPokemon_AI:
-INCLUDE "data/abilities/shadow_tag_mons.asm" ; (the battle's list)
+INCLUDE "data/abilities/trapping_abilities/shadow_tag_mons.asm" ; (the battle's list)
 
 ArenaTrapPokemon_AI:
-INCLUDE "data/abilities/arena_trap_mons.asm" ; (the battle's list)
+INCLUDE "data/abilities/trapping_abilities/arena_trap_mons.asm" ; (the battle's list)
 
 MagnetPullPokemon_AI:
-INCLUDE "data/abilities/magnet_pull_mons.asm" ; (the battle's list)
+INCLUDE "data/abilities/trapping_abilities/magnet_pull_mons.asm" ; (the battle's list)
 
 RunAwayPokemon_AI:
-INCLUDE "data/abilities/run_away_mons.asm" ; (the battle's list)
+INCLUDE "data/abilities/trapping_abilities/run_away_mons.asm" ; (the battle's list)
 
 AI_TryMatchupSwitch:
 ; At the start of a turn, switch out if the mon that's out loses the 1-on-1

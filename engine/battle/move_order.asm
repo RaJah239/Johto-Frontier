@@ -343,15 +343,15 @@ DetermineMoveOrder:
 	and a
 	ret
 
-INCLUDE "data/abilities/quick_draw_mons.asm"
+INCLUDE "data/abilities/speed_abilities/quick_draw_mons.asm"
 
 QuickDrawAbilityText: db "Quick Draw@"
 
 SwiftSwimPokemon:
-INCLUDE "data/abilities/swift_swim_mons.asm"
+INCLUDE "data/abilities/weather_abilities/swift_swim_mons.asm"
 ChlorophyllPokemon:
-INCLUDE "data/abilities/chlorophyll_mons.asm"
+INCLUDE "data/abilities/weather_abilities/chlorophyll_mons.asm"
 SandRushPokemon:
-INCLUDE "data/abilities/sand_rush_mons.asm"
+INCLUDE "data/abilities/weather_abilities/sand_rush_mons.asm"
 SlushRushPokemon:
-INCLUDE "data/abilities/slush_rush_mons.asm"
+INCLUDE "data/abilities/weather_abilities/slush_rush_mons.asm"

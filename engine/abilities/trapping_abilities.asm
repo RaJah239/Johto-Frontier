@@ -11,7 +11,7 @@ ShadowTag:
 	jr TrappedByOpponent
 
 ShadowTagPokemon:
-INCLUDE "data/abilities/shadow_tag_mons.asm"
+INCLUDE "data/abilities/trapping_abilities/shadow_tag_mons.asm"
 
 ArenaTrap:
 	; check if player has a levitating pokemon
@@ -41,7 +41,7 @@ ArenaTrap:
 	jr TrappedByOpponent
 
 ArenaTrapPokemon:
-INCLUDE "data/abilities/arena_trap_mons.asm"
+INCLUDE "data/abilities/trapping_abilities/arena_trap_mons.asm"
 
 MagnetPull:
 	ld a, [wEnemyMonSpecies]
@@ -70,4 +70,4 @@ TrappedByOpponent:
 	ret
 
 MagnetPullPokemon:
-INCLUDE "data/abilities/magnet_pull_mons.asm"
+INCLUDE "data/abilities/trapping_abilities/magnet_pull_mons.asm"

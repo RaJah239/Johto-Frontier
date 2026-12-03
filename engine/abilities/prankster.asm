@@ -56,4 +56,4 @@ PranksterPopup:
 
 PranksterText: db "Prankster@"
 
-INCLUDE "data/abilities/prankster_mons.asm"
+INCLUDE "data/abilities/speed_abilities/prankster_mons.asm"

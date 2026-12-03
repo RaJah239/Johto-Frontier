@@ -66,4 +66,4 @@ SuctionCupsBlocksForceSwitch::
 	ret
 
 SuctionCupsText: db "Suction Cups@"
-INCLUDE "data/abilities/suction_cups_mons.asm"
+INCLUDE "data/abilities/trapping_abilities/suction_cups_mons.asm"

@@ -139,4 +139,4 @@ AI_PlayerHasLeafGuard::
 
 LeafGuardText: db "Leaf Guard@"
 
-INCLUDE "data/abilities/leaf_guard_mons.asm"
+INCLUDE "data/abilities/weather_abilities/leaf_guard_mons.asm"

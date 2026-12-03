@@ -68,10 +68,10 @@ PriorityBattleText_Call:
 PreemptText: db "Preempt@"
 
 PreemptIronHeadPokemon_Popup:
-INCLUDE "data/abilities/preempt_iron_head_mons.asm"
+INCLUDE "data/abilities/speed_abilities/preempt_iron_head_mons.asm"
 
 PreemptZenHeadbuttPokemon_Popup:
-INCLUDE "data/abilities/preempt_zen_headbutt_mons.asm"
+INCLUDE "data/abilities/speed_abilities/preempt_zen_headbutt_mons.asm"
 
 _BattleCommand_Critical:
 ; Determine whether this attack's hit will be critical.
@@ -251,10 +251,10 @@ CritlockText: db "Crit Lock@"
 CritGuardText: db "Crit Guard@"
 
 INCLUDE "data/moves/critical_hit_moves.asm"
-INCLUDE "data/abilities/crit_guard_mons.asm"
-INCLUDE "data/abilities/slash_crits_mons.asm"
-INCLUDE "data/abilities/leaf_blade_crits_mons.asm"
-INCLUDE "data/abilities/super_luck_mons.asm"
+INCLUDE "data/abilities/defensive_abilities/crit_guard_mons.asm"
+INCLUDE "data/abilities/critical_hit_abilities/slash_crits_mons.asm"
+INCLUDE "data/abilities/critical_hit_abilities/leaf_blade_crits_mons.asm"
+INCLUDE "data/abilities/critical_hit_abilities/super_luck_mons.asm"
 
 
 _BattleCommand_CheckHit:
@@ -594,18 +594,18 @@ AccuracyCalc:
 	ld b, 4
 	jmp Divide
 
-INCLUDE "data/abilities/true_horn_mons.asm"
-INCLUDE "data/abilities/stormbound_mons.asm"
-INCLUDE "data/abilities/true_flame_mons.asm"
-INCLUDE "data/abilities/true_blizzard_mons.asm"
-INCLUDE "data/abilities/sure_stream_mons.asm"
-INCLUDE "data/abilities/stonefall_mons.asm"
-INCLUDE "data/abilities/stonebound_mons.asm"
-INCLUDE "data/abilities/hypnotic_aura_mons.asm"
-INCLUDE "data/abilities/lullaby_mastery_mons.asm"
-INCLUDE "data/abilities/meteor_lock_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/true_horn_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/stormbound_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/true_flame_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/true_blizzard_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/sure_stream_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/stonefall_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/stonebound_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/hypnotic_aura_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/lullaby_mastery_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/meteor_lock_mons.asm"
 
-INCLUDE "data/abilities/keen_eye_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/keen_eye_mons.asm"
 
 AI_EnemyMoveAccuracy::
 ; a = the chance (0-255, 255: it can't miss) that the enemy's move in

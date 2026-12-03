@@ -1088,7 +1088,7 @@ BattleCommand_Stab:
 	ld [hl], a
 	ret
 
-INCLUDE "data/abilities/type_sync_mons.asm"
+INCLUDE "data/abilities/attack_boosting_abilities/type_sync_mons.asm"
 
 CheckStealthRockTypeMatchup:
 	ld hl, wBattleMonType1
@@ -1393,7 +1393,7 @@ BattleCommand_EffectChance:
 
 
 BlessingPokemon:
-INCLUDE "data/abilities/blessing_mons.asm"
+INCLUDE "data/abilities/status_abilities/blessing_mons.asm"
 
 BattleCommand_LowerSub:
 	ld a, BATTLE_VARS_SUBSTATUS4
@@ -1745,7 +1745,7 @@ BattleCommand_ApplyDamage:
 SturdyText: db "Sturdy@"
 
 SturdyPokemon:
-INCLUDE "data/abilities/sturdy_mons.asm"
+INCLUDE "data/abilities/defensive_abilities/sturdy_mons.asm"
 
 GetFailureResultText:
 	ld hl, DoesntAffectText
@@ -2495,7 +2495,7 @@ UnawareUserStatLevel:
 	ld a, [hl]
 	ret
 
-INCLUDE "data/abilities/unaware_mons.asm"
+INCLUDE "data/abilities/ability_interactions/unaware_mons.asm"
 
 PolarFangorLightBallBoost:
 ; Return in hl the stat value at hl.
@@ -3153,7 +3153,7 @@ DEF DAMAGE_CAP EQU MAX_DAMAGE - MIN_DAMAGE
 	ld [hl], a
 	ret
 
-INCLUDE "data/abilities/sniper_mons.asm"
+INCLUDE "data/abilities/critical_hit_abilities/sniper_mons.asm"
 INCLUDE "data/types/type_boost_items.asm"
 
 BattleCommand_ConstantDamage:
@@ -3965,7 +3965,7 @@ BattleCommand_BurnTarget:
 
 KindleText: db "Kindle@"
 
-INCLUDE "data/abilities/kindle_mons.asm"
+INCLUDE "data/abilities/status_abilities/kindle_mons.asm"
 
 Defrost:
 	ld a, [hl]
@@ -4129,9 +4129,9 @@ BattleCommand_ParalyzeTarget:
 
 SureShockText: db "Sure Shock@"
 
-INCLUDE "data/abilities/sure_shock_mons.asm"
+INCLUDE "data/abilities/status_abilities/sure_shock_mons.asm"
 SerenityPokemon:
-INCLUDE "data/abilities/serenity_mons.asm"
+INCLUDE "data/abilities/defensive_abilities/serenity_mons.asm"
 
 BattleCommand_AttackUp:
 	ld b, ATTACK
@@ -4508,7 +4508,7 @@ Eff_Comands_AttackedMissed:
 ResilienceText: db "Resilience@"
 
 ResiliencePokemon:
-INCLUDE "data/abilities/resilience_mons.asm"
+INCLUDE "data/abilities/defensive_abilities/resilience_mons.asm"
 
 CheckMist:
 	ld a, BATTLE_VARS_MOVE_EFFECT
@@ -5199,7 +5199,7 @@ BattleCommand_Rampage:
 
 FeralMindText: db "Feral Mind@"
 
-INCLUDE "data/abilities/feral_mind_mons.asm"
+INCLUDE "data/abilities/ability_interactions/feral_mind_mons.asm"
 
 SetBattleDraw:
 	ld a, [wBattleResult]
@@ -5600,7 +5600,7 @@ BattleCommand_FlinchTarget:
 	ret
 
 UnshakenText: db "Unshaken@"
-INCLUDE "data/abilities/unshaken_mons.asm"
+INCLUDE "data/abilities/defensive_abilities/unshaken_mons.asm"
 
 FlinchTarget:
 	farcall BattleFlinchAnimation
@@ -5928,7 +5928,7 @@ BattleCommand_Recoil:
 
 
 RockHeadPokemon:
-INCLUDE "data/abilities/rock_head_mons.asm"
+INCLUDE "data/abilities/defensive_abilities/rock_head_mons.asm"
 
 BattleCommand_ConfuseTarget:
 	ld a, [wEffectFailed]
@@ -6112,7 +6112,7 @@ BattleCommand_RechargeNextTurn:
 OverdriveText: db "Overdrive@"
 
 OverdrivePokemon:
-INCLUDE "data/abilities/overdrive_mons.asm"
+INCLUDE "data/abilities/ability_interactions/overdrive_mons.asm"
 
 EndRechargeOpp:
 	push hl

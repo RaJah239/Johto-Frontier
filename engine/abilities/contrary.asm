@@ -45,4 +45,4 @@ ShowContraryPopupOnSide::
 
 ContraryText: db "Contrary@"
 
-INCLUDE "data/abilities/contrary_mons.asm"
+INCLUDE "data/abilities/ability_interactions/contrary_mons.asm"

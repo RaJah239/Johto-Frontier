@@ -45,4 +45,4 @@ StickyHoldBlocks::
 	ret
 
 StickyHoldText: db "Sticky Hold@"
-INCLUDE "data/abilities/sticky_hold_mons.asm"
+INCLUDE "data/abilities/defensive_abilities/sticky_hold_mons.asm"
