@@ -195,6 +195,7 @@ MiniIconPointers:
 	mini_gfx SnoruntIcon
 	mini_gfx GlalieIcon
 	mini_gfx FroslassIcon
+	mini_gfx PiloswineMini
 	mini_gfx MamoswineMini
 	mini_gfx SneaselMini
 	mini_gfx WeavileMini
@@ -261,7 +262,6 @@ MiniIconPointers:
 	mini_gfx DittoMini
 	mini_gfx MewMini
 	mini_gfx MewtwoMini
-	mini_gfx EggMini
 	assert_table_length NUM_POKEMON + 1
 	mini_gfx EggMini
 	assert_table_length EGG + 1
@@ -455,6 +455,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx PiloswineMiniMask
 	mini_gfx MamoswineMiniMask
 	mini_gfx SneaselMiniMask
 	mini_gfx WeavileMiniMask
@@ -521,7 +522,6 @@ MiniMaskPointers:
 	mini_gfx DittoMiniMask
 	mini_gfx MewMiniMask
 	mini_gfx MewtwoMiniMask
-	mini_gfx EggMiniMask
 	assert_table_length NUM_POKEMON + 1
 	mini_gfx EggMiniMask
 	assert_table_length EGG + 1
