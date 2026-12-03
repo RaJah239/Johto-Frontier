@@ -266,5 +266,4 @@ Moves:
 	move WRAP,         EFFECT_TRAP_TARGET,        40, NORMAL,        PHYSICAL,  95, 20,   0
 	move X_SCISSOR,    EFFECT_NORMAL_HIT,         80, BUG,           PHYSICAL, 100, 15,   0
 	move ZEN_HEADBUTT, EFFECT_FLINCH_HIT,         80, PSYCHIC_TYPE,  PHYSICAL, 100, 15,  30
-	move ANIM_FLINCH,  EFFECT_SPLASH,              0, NORMAL,        STATUS,   100,  1,   0 ; only used for flinch animation
 	assert_table_length NUM_ATTACKS

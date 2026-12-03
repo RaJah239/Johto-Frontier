@@ -258,9 +258,8 @@
 	const WRAP
 	const X_SCISSOR
 	const ZEN_HEADBUTT
-	const ANIM_FLINCH  ; flinch animation, doesn't show up in Move Dex
 DEF NUM_ATTACKS EQU const_value - 1
-DEF NUM_REAL_MOVES EQU NUM_ATTACKS - 1
+DEF NUM_REAL_MOVES EQU NUM_ATTACKS
 
 ; Battle animations use the same constants as the moves up to this point
 	const_next $ff
@@ -289,6 +288,7 @@ DEF NUM_REAL_MOVES EQU NUM_ATTACKS - 1
 	const ANIM_STAT_UP
 	const ANIM_STAT_DOWN
 	const ANIM_SPIN_GUARD
+	const ANIM_FLINCH
 DEF NUM_BATTLE_ANIMS EQU const_value - 1
 
 ; wNumHits uses offsets from ANIM_MISS

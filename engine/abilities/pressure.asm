@@ -49,31 +49,25 @@ PressureDeductPP::
 	dec [hl]
 
 	; ...and in the party, like the PP the move used (not when transformed,
-	; for a wild mon, or for a move learned by Mimic)
+	; or for a wild mon)
 	ld a, BATTLE_VARS_SUBSTATUS5
 	call GetBattleVar
 	bit SUBSTATUS_TRANSFORMED, a
 	ret nz
 	ldh a, [hBattleTurn]
 	and a
-	ld hl, wPartyMon1Moves
+	ld hl, wPartyMon1PP
 	ld a, [wCurBattleMon]
 	jr z, .got_party
 	ld a, [wBattleMode]
 	dec a
 	ret z ; wild
-	ld hl, wOTPartyMon1Moves
+	ld hl, wOTPartyMon1PP
 	ld a, [wCurOTMon]
 .got_party
 	push bc
 	call GetPartyLocation
 	pop bc
-	add hl, bc
-	ld a, BATTLE_VARS_MOVE
-	call GetBattleVar
-	cp [hl]
-	ret nz ; Mimic
-	ld bc, MON_PP - MON_MOVES
 	add hl, bc
 	ld a, [hl]
 	and PP_MASK

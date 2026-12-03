@@ -4097,17 +4097,19 @@ BattleDodgeAnimation:
 	call SwitchTurnCore
 	jmp PopBCDEHL
 
+; must stay in this file
 BattleFlinchAnimation:
 	push hl
 	push de
 	push bc
 	call EmptyBattleTextbox
-	ld a, ANIM_FLINCH
+	ld a, LOW(ANIM_FLINCH)
 	ld [wFXAnimID], a
+	ld a, HIGH(ANIM_FLINCH)
+	ld [wFXAnimID + 1], a
 	call SwitchTurnCore
 	xor a
 	ld [wNumHits], a
-	ld [wFXAnimID + 1], a
 	predef PlayBattleAnim
 	call SwitchTurnCore
 	jmp PopBCDEHL

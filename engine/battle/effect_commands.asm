@@ -819,7 +819,7 @@ DoTurn_PayForMove:
 	ld a, [wCurBattleMon]
 	jr z, .player
 
-; mimic this part entirely if wildbattle
+; Wild opponents keep their original PP separately.
 	ld a, [wBattleMode]
 	dec a
 	jr z, .wild
@@ -829,10 +829,6 @@ DoTurn_PayForMove:
 
 .player
 	call GetPartyLocation
-	push hl
-	call CheckMimicUsed
-	pop hl
-	ret c
 
 .consume_pp
 	ldh a, [hBattleTurn]
@@ -853,21 +849,6 @@ DoTurn_PayForMove:
 	ret
 
 .wild
-	ld hl, wEnemyMonMoves
-	ld a, [wCurEnemyMoveNum]
-	ld c, a
-	ld b, 0
-	add hl, bc
-	ld a, [hl]
-	cp ANIM_FLINCH
-	jr z, .mimic
-	ld hl, wWildMonMoves
-	add hl, bc
-	ld a, [hl]
-	cp ANIM_FLINCH
-	ret z
-
-.mimic
 	ld hl, wWildMonPP
 	jr .consume_pp
 
@@ -896,36 +877,6 @@ DoTurn_PayForMove:
 	db EFFECT_ROLLOUT
 	db EFFECT_RAMPAGE
 	db -1
-
-CheckMimicUsed:
-	ldh a, [hBattleTurn]
-	and a
-	ld a, [wCurMoveNum]
-	jr z, .player
-	ld a, [wCurEnemyMoveNum]
-
-.player
-	ld c, a
-	ld a, MON_MOVES
-	call UserPartyAttr
-
-	ld a, BATTLE_VARS_MOVE
-	call GetBattleVar
-	cp ANIM_FLINCH
-	jr z, .mimic
-
-	ld b, 0
-	add hl, bc
-	ld a, [hl]
-	cp ANIM_FLINCH
-	jr nz, .mimic
-
-	scf
-	ret
-
-.mimic
-	and a
-	ret
 
 BattleCommand_Critical:
 	farjp _BattleCommand_Critical ; engine/battle/effect_commands_far.asm
@@ -6394,7 +6345,6 @@ FailMove:
 	call AnimateFailedMove
 	; fallthrough
 
-FailMimic:
 	ld hl, ButItFailedText ; 'but it failed!'
 	ld de, ItFailedText    ; 'it failed!'
 	jmp FailText_CheckOpponentProtect
@@ -6781,7 +6731,6 @@ PlayOpponentBattleAnim:
 CallBattleCore:
 	ld a, BANK("Battle Core")
 	rst FarCall
-BattleCommand_Mimic:
 	ret
 
 AnimateFailedMove:

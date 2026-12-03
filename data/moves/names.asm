@@ -252,5 +252,4 @@ MoveNames::
 	li "Wrap"
 	li "X-Scissor"
 	li "Zen Headbutt"
-	li " "
 	assert_list_length NUM_ATTACKS

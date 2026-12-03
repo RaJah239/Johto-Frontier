@@ -42,7 +42,6 @@ BattleCommandPointers:
 	dw BattleCommand_Poison
 	dw BattleCommand_Paralyze
 	dw BattleCommand_RechargeNextTurn
-	dw BattleCommand_Mimic
 	dw BattleCommand_Metronome
 	dw BattleCommand_ClearText
 	dw BattleCommand_Charge

@@ -955,13 +955,6 @@ HyperBeam:
 	rechargenextturn
 	endmove
 
-Mimic:
-	usedmovetext
-	doturn
-	checkhit
-	mimic
-	endmove
-
 Metronome:
 	usedmovetext
 	doturn

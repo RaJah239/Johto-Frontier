@@ -42,7 +42,6 @@ ENDM
 	command poison                  ; 2f
 	command paralyze                ; 30
 	command rechargenextturn        ; 32
-	command mimic                   ; 33
 	command metronome               ; 34
 	command cleartext               ; 38
 	command charge                  ; 39

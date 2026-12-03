@@ -254,8 +254,8 @@ BattleAnimations::
 	dba BattleAnim_Wrap
 	dba BattleAnim_XScissor
 	dba BattleAnim_ZenHeadbutt
-	dba BattleAnim_BattleFlinch
 	assert_table_length NUM_ATTACKS + 1
+	dba BattleAnim_Dummy
 	dba BattleAnim_Dummy
 	dba BattleAnim_AnimBattleMiss
 	assert_table_length $100
@@ -283,4 +283,5 @@ BattleAnimations::
 	dba BattleAnim_StatUp
 	dba BattleAnim_StatDown
 	dba BattleAnim_SpinGuard
+	dba BattleAnim_BattleFlinch
 	assert_table_length NUM_BATTLE_ANIMS + 1
