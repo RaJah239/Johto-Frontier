@@ -607,7 +607,7 @@ TrainerBattleInfo:
 	ld [wTrainerInfoPage], a
 	ld [wTrainerInfoStatsView], a
 	ld [wTrainerInfoEffectView], a
-	ld [wTrainerInfoShowFoeDetails], a
+	ld [wTrainerInfoEnemyView], a
 	ld [wTrainerInfoShowPlayerMoves], a
 	call UpdatePageText
 	call TrainerStatsInfoBox
@@ -970,9 +970,11 @@ PlayerInfoPageInfoBox:
 .PlayerAbilityString db "Your Ability Info:@"
 
 FoeInfoBox:
-	ld a, [wTrainerInfoShowFoeDetails]
+	ld a, [wTrainerInfoEnemyView]
 	and a
 	jmp z, FoeAbilityPageInfoBox
+	dec a
+	jmp nz, FoePartyInfoBox
 	; fallthrough
 
 BattlerDetailsInfoBox:
@@ -1114,6 +1116,100 @@ BattlerDetailsInfoBox:
 .PlayerMovesString db "Your Moves:@"
 .PPString db "PP@"
 .LastMoveString db "Last Move used:@"
+
+FoePartyInfoBox:
+	hlcoord 0, 0
+	lb bc, 14, SCREEN_WIDTH - 2
+	call Textbox
+	hlcoord 4, 0
+	ld de, .title
+	call PlaceString
+	hlcoord 2, 1
+	ld de, .columns
+	call PlaceString
+	ld a, [wOTPartyCount]
+	and a
+	ret z
+	ld hl, wOTPartyMon1
+	lb bc, 0, 2 ; party index, name/status row
+.row
+	push hl
+	push bc
+	ld a, [hl]
+	ld [wNamedObjectIndex], a
+	call GetPokemonName
+	pop bc
+	push bc
+	ld b, 2
+	call CoordsBCtoHL
+	call PlaceString
+	pop bc
+	pop hl
+	push hl
+	push bc
+	ld de, MON_STATUS
+	add hl, de
+	ld e, l
+	ld d, h
+	ld a, [wCurOTMon]
+	cp b
+	jr nz, .status
+; The active mon's party HP/status can lag behind its live battle data.
+	ld b, 1
+	call CoordsBCtoHL
+	ld [hl], "▶"
+	ld de, wEnemyMonStatus
+.status
+	push de
+	ld b, 15
+	call CoordsBCtoHL
+	predef PlaceStatusString
+	jr nz, .status_done
+	ld de, .healthy
+	call PlaceString
+.status_done
+	pop de
+	pop bc
+	push bc
+	inc c
+	ld b, 2
+	call CoordsBCtoHL
+	push de
+	push bc
+	ld de, .hp
+	call PlaceString
+	pop bc
+	pop de
+	inc de
+	inc de ; status + 2 -> current HP, for either struct
+	push de
+	ld b, 5
+	call CoordsBCtoHL
+	lb bc, 2, 3
+	call PrintNum
+	ld [hl], "/"
+	inc hl
+	pop de
+	inc de
+	inc de ; current HP + 2 -> max HP
+	lb bc, 2, 3
+	call PrintNum
+	pop bc
+	pop hl
+	ld de, PARTYMON_STRUCT_LENGTH
+	add hl, de
+	inc b
+	inc c
+	inc c
+	ld a, [wOTPartyCount]
+	cp b
+	jr nz, .row
+	ret
+
+.title db " Enemy Party @"
+.columns db "Pokemon    Status@"
+.hp db "HP:@"
+.healthy db "OK@"
 
 FoeAbilityPageInfoBox:
 	hlcoord 0, 0
@@ -1564,7 +1660,8 @@ MainText:
 .page3_moves:       db "Moves/Sel:Info@"
 .page4:             db "◀ Page 4/4 ▶@"
 .page4_content:     db "Ability/Sel:Info@"
-.page4_details:     db "Info /Sel:Ability@"
+.page4_details:     db "Info /Sel:Party@"
+.page4_party:       db "Party/Sel:Ability@"
 
 .player: db " Player @"
 .enemy:  db " Enemy @"
@@ -1641,9 +1738,13 @@ JoyWaitAorBorDPADInfoTrainer:
 	jr nz, .not_select
 	ld de, SFX_SWITCH_POCKETS
 	call PlaySFX
-	ld hl, wTrainerInfoShowFoeDetails
+	ld hl, wTrainerInfoEnemyView
 	ld a, [hl]
-	xor 1
+	inc a
+	cp 3
+	jr c, .store_enemy_view
+	xor a
+.store_enemy_view
 	ld [hl], a
 	call UpdatePageText
 	call FoeInfoBox
@@ -1782,10 +1883,13 @@ UpdatePageText:
 	ld de, MainText.page4
 	call PlaceString
 	ld de, MainText.page4_content
-	ld a, [wTrainerInfoShowFoeDetails]
+	ld a, [wTrainerInfoEnemyView]
 	and a
 	jr z, .view_prompt
 	ld de, MainText.page4_details
+	dec a
+	jr z, .view_prompt
+	ld de, MainText.page4_party
 	jr .view_prompt
 .stats
 	ld de, MainText.page1

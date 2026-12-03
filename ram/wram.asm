@@ -435,7 +435,7 @@ wLinkBattleRNCount::
 wTrainerInfoPage:: db
 wTrainerInfoStatsView:: db ; 0: Actual Stats, 1: EVs, 2: Stat Changes
 wTrainerInfoEffectView:: db ; 0: Field, 1: Status, 2: Other
-wTrainerInfoShowFoeDetails:: db ; 0: Ability (default), 1: Enemy Details
+wTrainerInfoEnemyView:: db ; 0: Ability (default), 1: Details, 2: Party
 wTrainerInfoShowPlayerMoves:: db ; 0: Player Info (default), 1: Moves
 wTypeChartInBattle:: db
 wCurEnemyMoveNum:: db
