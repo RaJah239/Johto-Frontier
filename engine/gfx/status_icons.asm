@@ -264,6 +264,21 @@ LoadBattleStatusIconPals::
 PlacePartyMonStatusIcon::
 ; Draw the status icon of party mon c, whose status is at de, in its
 ; party menu row. Nothing for a healthy mon.
+; the two cells
+	ld a, c
+	add a ; 2 rows per mon
+	add PARTY_STATUS_ICON_Y
+	ld hl, wTilemap + PARTY_STATUS_ICON_X
+	push bc
+	ld bc, SCREEN_WIDTH
+	call AddNTimes
+	pop bc
+	; fallthrough
+
+PlacePartyStatusIconAt::
+; hl = destination, de = status, c = party slot (0-5).
+; Reuse the party menu's tiles and palettes at another screen position.
+	push hl
 	ld h, d
 	ld l, e
 	inc hl
@@ -277,16 +292,8 @@ PlacePartyMonStatusIcon::
 	call GetStatusIconIndex
 .got_icon
 	ld b, a
+	pop hl
 
-; the two cells
-	ld a, c
-	add a ; 2 rows per mon
-	add PARTY_STATUS_ICON_Y
-	ld hl, wTilemap + PARTY_STATUS_ICON_X
-	push bc
-	ld bc, SCREEN_WIDTH
-	call AddNTimes
-	pop bc
 	ld a, b
 	and a
 	jr z, .healthy

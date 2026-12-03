@@ -604,6 +604,7 @@ TrainerBattleInfo:
 	push de
 	push bc
 	xor a
+	ldh [hBGMapMode], a
 	ld [wTrainerInfoPage], a
 	ld [wTrainerInfoStatsView], a
 	ld [wTrainerInfoEffectView], a
@@ -611,7 +612,10 @@ TrainerBattleInfo:
 	ld [wTrainerInfoShowPlayerMoves], a
 	call UpdatePageText
 	call TrainerStatsInfoBox
+	call FinishTrainerInfoPage
 	call WaitButtonInfoTrainer
+	call GetMemSGBLayout ; restore battle colours after the party icon palettes
+	call SetDefaultBGPAndOBP
 	jmp PopBCDEHL
 	
 TrainerStatsInfoBox:
@@ -962,8 +966,7 @@ PlayerInfoPageInfoBox:
 	call PlaceString
 
 .doneItem
-	call WaitBGMap
-	jmp SetDefaultBGPAndOBP
+	ret
 
 .PlayerItemString db "Your Item:@"
 .NoItem db "None@"
@@ -1071,8 +1074,7 @@ BattlerDetailsInfoBox:
 	call PlaceString
 
 .doneLastMove
-	call WaitBGMap
-	jmp SetDefaultBGPAndOBP
+	ret
 
 .ListCurrentMovePP
 	ld de, wEnemyMonPP
@@ -1118,6 +1120,7 @@ BattlerDetailsInfoBox:
 .LastMoveString db "Last Move used:@"
 
 FoePartyInfoBox:
+	farcall LoadPartyStatusIconPals
 	hlcoord 0, 0
 	lb bc, 14, SCREEN_WIDTH - 2
 	call Textbox
@@ -1169,14 +1172,16 @@ FoePartyInfoBox:
 	ld [hl], "▶"
 	ld de, wEnemyMonStatus
 .status
+	pop bc
+	push bc
 	push de
+	ld a, b
+	push af
 	ld b, 15
 	call CoordsBCtoHL
-	predef PlaceStatusString
-	jr nz, .status_done
-	ld de, .healthy
-	call PlaceString
-.status_done
+	pop af
+	ld c, a
+	newfarcall PlacePartyStatusIconAt
 	pop de
 	pop bc
 	push bc
@@ -1219,7 +1224,6 @@ FoePartyInfoBox:
 .title db " Enemy Party @"
 .columns db "Pokemon    Status@"
 .hp db "HP:@"
-.healthy db "OK@"
 
 FoeAbilityPageInfoBox:
 	hlcoord 0, 0
@@ -1737,6 +1741,8 @@ JoyWaitAorBorDPADInfoTrainer:
 	ldh a, [hJoyPressed]
 	and SELECT
 	jr z, .not_select
+	xor a
+	ldh [hBGMapMode], a
 	ld a, [wTrainerInfoPage]
 	and a
 	jr z, .select_stats
@@ -1758,7 +1764,7 @@ JoyWaitAorBorDPADInfoTrainer:
 	ld [hl], a
 	call UpdatePageText
 	call FoeInfoBox
-	jr .not_select
+	jr .apply
 .select_player
 	ld de, SFX_SWITCH_POCKETS
 	call PlaySFX
@@ -1768,7 +1774,7 @@ JoyWaitAorBorDPADInfoTrainer:
 	ld [hl], a
 	call UpdatePageText
 	call PlayerInfoBox
-	jr .not_select
+	jr .apply
 .select_effects
 	ld de, SFX_SWITCH_POCKETS
 	call PlaySFX
@@ -1782,7 +1788,7 @@ JoyWaitAorBorDPADInfoTrainer:
 	ld [hl], a
 	call UpdatePageText
 	call FieldStatusInfoBox
-	jr .not_select
+	jr .apply
 .select_stats
 	ld de, SFX_SWITCH_POCKETS
 	call PlaySFX
@@ -1796,6 +1802,8 @@ JoyWaitAorBorDPADInfoTrainer:
 	ld [hl], a
 	call UpdatePageText
 	call TrainerStatsInfoBox
+.apply
+	call FinishTrainerInfoPage
 .not_select
 	ldh a, [hJoyPressed]
 	and A_BUTTON | B_BUTTON
@@ -1827,9 +1835,19 @@ InfoBoxLeftPress:
 InfoBoxRightPress:
 	call IncreasePage
 DrawTrainerInfoPage:
+	xor a
+	ldh [hBGMapMode], a
 	ld de, SFX_SWITCH_POCKETS
 	call PlaySFX
 	call UpdatePageText
+	call .draw
+	; fallthrough
+
+FinishTrainerInfoPage:
+	call SetDefaultBGPAndOBP
+	farjp ApplyPartyMenuTilemap
+
+DrawTrainerInfoPage.draw:
 	ld a, [wTrainerInfoPage]
 	and a
 	jmp z, TrainerStatsInfoBox
