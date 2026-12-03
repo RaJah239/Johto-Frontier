@@ -104,7 +104,7 @@ ItemNames::
 	li "BlackGlasses"
 	li "Wide Lens"
 	li "Pink Bow"
-	li "Stick"
+	li "Ice Stone"
 	li "Smoke Ball"
 	li "NeverMeltIce"
 	li "Magnet"

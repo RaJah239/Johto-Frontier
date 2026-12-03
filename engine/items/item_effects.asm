@@ -118,7 +118,7 @@ ItemEffects:
 	dw NoEffect            ; BLACKGLASSES
 	dw NoEffect            ; WIDE_LENS
 	dw NoEffect            ; PINK_BOW
-	dw NoEffect            ; STICK
+	dw EvoStoneEffect      ; ICE_STONE
 	dw NoEffect            ; SMOKE_BALL
 	dw NoEffect            ; NEVERMELTICE
 	dw NoEffect            ; MAGNET

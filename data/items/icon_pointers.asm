@@ -106,7 +106,7 @@ ItemIconPointers::
 	dba BlackglassesIcon ; BLACKGLASSES
 	dba WideLensIcon ; WIDE_LENS
 	dba PinkBowIcon ; PINK_BOW
-	dba StickIcon ; STICK
+	dba IceStoneIcon ; ICE_STONE
 	dba SmokeBallIcon ; SMOKE_BALL
 	dba NevermelticeIcon ; NEVERMELTICE
 	dba MagnetIcon ; MAGNET

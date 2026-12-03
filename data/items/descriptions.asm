@@ -105,7 +105,7 @@ ItemDescriptions:
 	dw BlackGlassesDesc
 	dw WideLensDesc
 	dw PinkBowDesc
-	dw StickDesc
+	dw IceStoneDesc
 	dw SmokeBallDesc
 	dw NeverMeltIceDesc
 	dw MagnetDesc
@@ -691,9 +691,9 @@ PinkBowDesc:
 	db   "Powers up normal-"
 	next "type moves.@"
 
-StickDesc:
-	db   "An ordinary stick."
-	next "Sell low.@"
+IceStoneDesc:
+	db   "Evolves certain"
+	next "kinds of #mon.@"
 
 SmokeBallDesc:
 	db   "Escape from wild"

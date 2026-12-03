@@ -9,7 +9,7 @@ ItemNameOrder:
 
 
 
-; Item Pocket - 65 total
+; Item Pocket - 66 total
 ; Vitamins
 	db RARE_CANDY
 	db EXP_CANDY_XS
@@ -32,6 +32,7 @@ ItemNameOrder:
 	db WATER_STONE
 	db LEAF_STONE
 	db THUNDERSTONE
+	db ICE_STONE
 	db DRAGON_SCALE
 	db SUN_STONE
 	db MOON_STONE
@@ -146,7 +147,7 @@ ItemNameOrder:
 
 
 ; NEXT POCKET
-; Battle Pocket - 60 total
+; Battle Pocket - 59 total
 
 ; Battle related Held Items
 	db AMULET_COIN
@@ -199,7 +200,6 @@ ItemNameOrder:
 	db SMOKE_BALL
 	db SOFT_SAND
 	db SPELL_TAG
-	db STICK
 	db SAND_SHARD
 	db SUN_SHARD
 	db TOXIC_ORB
@@ -378,6 +378,7 @@ ItemAlphaOrder:
 	db HYPER_POTION
 	db ICE_BERRY
 	db ICE_HEAL
+	db ICE_STONE
 	db IRON
 	db ITEMFINDER
 	db KARP_SCALE
@@ -477,7 +478,6 @@ ItemAlphaOrder:
 	db SQUIRTBOTTLE
 	db STAR_PIECE
 	db STARDUST
-	db STICK
 	db SUN_SHARD
 	db SUN_STONE
 	db SUPER_POTION

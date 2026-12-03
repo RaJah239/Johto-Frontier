@@ -10,7 +10,6 @@
 	const CLEAR_BELL   ; 46
 	const SILVER_WING  ; 47
 	const CLEANSE_TAG  ; 5e
-	const STICK        ; 69
 	const SMOKE_BALL   ; 6a
 	const PEARL        ; 6e
 	const BIG_PEARL    ; 6f

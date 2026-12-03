@@ -56,6 +56,12 @@ ChanseyEvosAttacks:
 	db 1, SPLASH
 	db 0 ; no more level-up moves
 
+VulpixEvosAttacks:
+	db EVOLVE_ITEM, ICE_STONE, NINETALES_A
+	db 0 ; no more evolutions
+	db 1, PAIN_SPLIT
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	db EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:
@@ -139,7 +145,6 @@ MagmortarEvosAttacks:
 DugtrioAEvosAttacks:
 NinetalesAEvosAttacks:
 NinetalesEvosAttacks:
-VulpixEvosAttacks:
 AlakazamEvosAttacks:
 KadabraEvosAttacks:
 RoseradeEvosAttacks:
