@@ -584,6 +584,8 @@ MoveDetailsMenu_PreviewMove:
 	ld a, [wMenuSelection]
 	cp FLY
 	jr z, .first_phase
+	cp EXPLOSION
+	jr z, .first_phase
 	cp DIG
 	jr nz, .hit
 .first_phase
@@ -593,6 +595,13 @@ MoveDetailsMenu_PreviewMove:
 .hit
 	xor a
 	ld [wBattleAnimParam], a
+	call .Animate
+	ld a, [wMenuSelection]
+	cp EXPLOSION
+	ret nz
+	; The opening blast hides the user. Restore it for the opposite side.
+	farjp AppearUser
+
 .Animate
 	xor a
 	ld [wNumHits], a
@@ -600,8 +609,7 @@ MoveDetailsMenu_PreviewMove:
 	ld [wFXAnimID + 1], a
 	ld a, [wMenuSelection]
 	ld [wFXAnimID], a
-	farcall PlayMoveDexBattleAnim
-	ret
+	farjp PlayMoveDexBattleAnim
 
 .ClearBouncePadding:
 ; Bounce Down scrolls the battler over the hidden rows of the BG map.

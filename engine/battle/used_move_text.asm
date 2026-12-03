@@ -312,6 +312,8 @@ DisplayUsedMoveText:
 	call GetBattleVar
 	cp DIG
 	jr z, .first_phase
+	cp EXPLOSION
+	jr z, .first_phase
 	cp FLY
 	jr nz, .animate
 .first_phase
