@@ -5,7 +5,7 @@ AI_UseSpeedBoostBeforeKO:
 ; to outspeed the player's mon, make that move the clear pick. It boosts now
 ; and KOs next turn, and stays faster than whatever the player sends in next.
 ; Speed boosters: Agility (+2), Dragon Dance, Quiver Dance, Flame Charge (+1).
-; Weather moves count too: Rain Dance / Sunny Day / Sandstorm / Hail when the
+; Weather moves count too: Rain Dance / Sunny Day / Sandstorm / Snow when the
 ; enemy has Swift Swim / Chlorophyll / Sand Rush / Slush Rush, since those
 ; abilities make it move first in their weather (see AI_WeatherMoveHelps).
 ; Exception: if a priority move (e.g. ExtremeSpeed) KOs right now even at its
@@ -245,7 +245,7 @@ AI_FasterAfterSpeedBoost:
 AI_WeatherMoveHelps:
 ; a = move effect. Return carry if it's a weather move whose weather turns on
 ; the enemy's weather speed ability (Rain Dance + Swift Swim, Sunny Day +
-; Chlorophyll, Sandstorm + Sand Rush, Hail + Slush Rush), so the enemy moves
+; Chlorophyll, Sandstorm + Sand Rush, Snow + Slush Rush), so the enemy moves
 ; first from next turn, and it can still KO the player's mon in that weather.
 ; Follows the engine's rules for these abilities (DetermineMoveOrder): the
 ; weather isn't already up, the player's mon doesn't have the same ability,
@@ -281,9 +281,9 @@ AI_WeatherMoveHelps:
 	ld hl, SandRushPokemon
 	cp EFFECT_SANDSTORM
 	jr z, .got_weather
-	ld b, WEATHER_HAIL
+	ld b, WEATHER_SNOW
 	ld hl, SlushRushPokemon
-	cp EFFECT_HAIL
+	cp EFFECT_SNOW
 	jr z, .got_weather
 	and a
 	ret

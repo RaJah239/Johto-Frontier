@@ -119,7 +119,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_SOLARBEAM,        AI_Smart_Solarbeam
 	dbw EFFECT_THUNDER,          AI_Smart_Thunder
 	dbw EFFECT_FLY,              AI_Smart_Fly
-	dbw EFFECT_HAIL,             AI_Smart_Hail
+	dbw EFFECT_SNOW,             AI_Smart_Snow
 	dbw EFFECT_FACADE,           AI_Smart_Facade
 	dbw EFFECT_HEX,              AI_Smart_Hex
 	dbw EFFECT_HURRICANE,        AI_Smart_Hurricane
@@ -339,8 +339,8 @@ AI_ProtectGetsRecovery:
 	ld a, [wBattleWeather]
 	cp WEATHER_RAIN
 	jr z, .rain
-	cp WEATHER_HAIL
-	jr z, .hail
+	cp WEATHER_SNOW
+	jr z, .snow
 	cp WEATHER_SANDSTORM
 	jr z, .sand
 	cp WEATHER_SUN
@@ -352,7 +352,7 @@ AI_ProtectGetsRecovery:
 	ld hl, RainDishPokemon
 	ld d, BANK(RainDishPokemon)
 	jr .weather_ability
-.hail
+.snow
 	ld hl, IceBodyPokemon
 	ld d, BANK(IceBodyPokemon)
 	jr .weather_ability
@@ -4011,12 +4011,12 @@ AI_Smart_Sandstorm:
 	db STEEL
 	db -1 ; end
 
-AI_Smart_Hail:
-; Hail does no damage in this game: it raises Ice types' Defense and helps
+AI_Smart_Snow:
+; Snow does no damage in this game: it raises Ice types' Defense and helps
 ; Slush Rush, Ice Body, Snow Cloak and Blizzard. Only use it when it helps us.
-; don't use if already hailing
+; don't use if already snowing
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	jr z, .discourage
 
 ; don't use if choice locked
@@ -4025,7 +4025,7 @@ AI_Smart_Hail:
 
 ; not when the weather would help the player's mon (Ice type, Ice Body,
 ; Slush Rush, Snow Cloak)
-	call AI_PlayerLikesHail
+	call AI_PlayerLikesSnow
 	jr c, .discourage
 	ld a, [wBattleMonType1]
 	cp ICE
@@ -4073,7 +4073,7 @@ AI_Smart_Hail:
 	ret
 
 .EnemyBenefits:
-; Carry if the enemy's mon gains from Hail (Slush Rush, Ice Body, Snow Cloak,
+; Carry if the enemy's mon gains from Snow (Slush Rush, Ice Body, Snow Cloak,
 ; Blizzard never missing). Preserves hl.
 	push hl
 	ld a, [wEnemyMonSpecies]
@@ -4086,13 +4086,13 @@ AI_Smart_Hail:
 	jr c, .benefits_done
 	call AI_EnemySnowCloakReady
 	jr c, .benefits_done
-	ld hl, .GoodHailMoves
+	ld hl, .GoodSnowMoves
 	call AIHasMoveInArray
 .benefits_done
 	pop hl
 	ret
 
-.GoodHailMoves
+.GoodSnowMoves
 	db BLIZZARD
 	db -1 ; end
 
@@ -4401,8 +4401,8 @@ AI_PlayerLikesSand:
 	ld hl, SandRushPokemon_AI
 	jr AI_PlayerLikes_Last
 
-AI_PlayerLikesHail:
-; (Snow Cloak: hail would raise the player's evasion)
+AI_PlayerLikesSnow:
+; (Snow Cloak: snow would raise the player's evasion)
 	ld a, 0 ; player
 	call AI_SnowCloakReady
 	ret c
@@ -4423,7 +4423,7 @@ AI_EnemySnowCloakReady:
 
 AI_SnowCloakReady:
 ; Carry if side a's mon has Snow Cloak (not suppressed) that hasn't raised
-; its evasion since it came in: hail would set it off. Preserves hl.
+; its evasion since it came in: snow would set it off. Preserves hl.
 	push hl
 	push bc
 	ld c, a

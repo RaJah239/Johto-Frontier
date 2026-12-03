@@ -25,7 +25,7 @@
 ; - sleep (turns from the status counter, as CheckEnemyTurn counts them);
 ; - after each side acts: poison / burn / frostbite 1/16, bad poison n/16,
 ;   Leech Seed 1/8 (to the other side), Curse 1/4; Magic Guard ignores them;
-; - end of turn: sandstorm 1/16 while it lasts (hail does no damage),
+; - end of turn: sandstorm 1/16 while it lasts (snow does no damage),
 ;   Leftovers 1/16.
 ;
 ; The enemy's mon also gets a second try with "set up, then attack" when it
@@ -898,7 +898,7 @@ MSim_WeatherHelpsPlayer:
 ; a = weather: carry if it helps the player's mon: a weather ability (Swift
 ; Swim, Rain Dish, Hydration; Chlorophyll, Solar Power, Photosynthesis; Sand
 ; Rush, Sand Body; Slush Rush, Ice Body) or its type (Water in rain, Fire in
-; sun, Rock in a sandstorm, Ice in hail). Preserves bc.
+; sun, Rock in a sandstorm, Ice in snow). Preserves bc.
 	push bc
 	cp WEATHER_RAIN
 	jr z, .rain
@@ -906,8 +906,8 @@ MSim_WeatherHelpsPlayer:
 	jr z, .sun
 	cp WEATHER_SANDSTORM
 	jr z, .sand
-	cp WEATHER_HAIL
-	jr z, .hail
+	cp WEATHER_SNOW
+	jr z, .snow
 	pop bc
 	and a
 	ret
@@ -952,7 +952,7 @@ MSim_WeatherHelpsPlayer:
 	ld hl, SandBodyPokemon_AI
 	ld d, BANK(SandBodyPokemon_AI)
 	jr .last
-.hail
+.snow
 	ld a, ICE
 	call .type
 	jr z, .yes
@@ -4369,7 +4369,7 @@ MSim_PlayerPoisonHeals:
 	ret
 
 MSim_EndOfTurn:
-; Sandstorm while it lasts (hail does no damage), then Leftovers. a = 0, or
+; Sandstorm while it lasts (snow does no damage), then Leftovers. a = 0, or
 ; the winner (if both go down, the player wins).
 	ld hl, wMSimWeatherTurns
 	ld a, [hl]
@@ -5287,8 +5287,8 @@ MSim_SetupTurnEnd:
 	ld a, [wBattleWeather]
 	cp WEATHER_RAIN
 	jr z, .rain
-	cp WEATHER_HAIL
-	jr z, .hail
+	cp WEATHER_SNOW
+	jr z, .snow
 	cp WEATHER_SANDSTORM
 	jr z, .sand
 	cp WEATHER_SUN
@@ -5312,7 +5312,7 @@ MSim_SetupTurnEnd:
 	ld hl, RainDishPokemon
 	ld d, BANK(RainDishPokemon)
 	jr .weather_heal
-.hail
+.snow
 	ld a, c
 	ld hl, IceBodyPokemon
 	ld d, BANK(IceBodyPokemon)
@@ -8321,8 +8321,8 @@ MSim_WeatherOfEffect:
 	ld a, WEATHER_SANDSTORM
 	jr z, .found
 	ld a, c
-	cp EFFECT_HAIL
-	ld a, WEATHER_HAIL
+	cp EFFECT_SNOW
+	ld a, WEATHER_SNOW
 	jr z, .found
 	xor a
 	ret

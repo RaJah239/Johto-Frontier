@@ -179,7 +179,7 @@ DetermineMoveOrder:
 ; ==========================
 	ld a, [wBattleWeather]
 	cp WEATHER_SANDSTORM
-	jr nz, .check_hail
+	jr nz, .check_snow
 
 	ld a, [wEnemyMonSpecies]
 	ld hl, SandRushPokemon
@@ -191,18 +191,18 @@ DetermineMoveOrder:
 	call IsInAbilityList
 	jmp c, .SimulatePlayerDoubleSpeed
 
-.check_hail
+.check_snow
 ; ===========================
 ; === Ability: Slush Rush ===
 ; ===========================
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	jmp nz, .continue
 
 	ld a, [wEnemyMonSpecies]
 	ld hl, SlushRushPokemon
 	call IsInAbilityList
-	jr c, .check_other_player_hail
+	jr c, .check_other_player_snow
 
 	ld a, [wBattleMonSpecies]
 	ld hl, SlushRushPokemon
@@ -234,7 +234,7 @@ DetermineMoveOrder:
 	jr c, .continue
 	jr .SimulateEnemyDoubleSpeed
 
-.check_other_player_hail
+.check_other_player_snow
 	ld a, [wBattleMonSpecies]
 	ld hl, SlushRushPokemon
 	call IsInAbilityList

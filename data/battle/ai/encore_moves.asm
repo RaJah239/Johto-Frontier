@@ -54,7 +54,7 @@ EncoreMoves:
 	db QUIVER_DANCE
 	db ENCORE
 	db WILL_O_WISP
-	db HAIL
+	db SNOW
 	db RAIN_DANCE
 	db SUNNY_DAY
 	db MIRROR_COAT

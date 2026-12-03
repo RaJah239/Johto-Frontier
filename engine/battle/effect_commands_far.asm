@@ -292,7 +292,7 @@ _BattleCommand_CheckHit:
 	farcall ToxicPoison
 	ret z
 
-	farcall BlizzardHail
+	farcall BlizzardSnow
 	ret z
 
 	farcall HurricaneRain
@@ -610,7 +610,7 @@ INCLUDE "data/abilities/keen_eye_mons.asm"
 AI_EnemyMoveAccuracy::
 ; a = the chance (0-255, 255: it can't miss) that the enemy's move in
 ; wEnemyMoveStruct hits the player's mon, as _BattleCommand_CheckHit works it
-; out: No Guard on either side, Thunder / Hurricane in rain, Blizzard in hail,
+; out: No Guard on either side, Thunder / Hurricane in rain, Blizzard in snow,
 ; Toxic from a Poison type, X Accuracy, a sleeping target, moves that can't
 ; miss, the always-hit abilities (True Horn, Stormbound...), then accuracy /
 ; evasion stages, Keen Eye, Wide / Zoom Lens and Bright Powder. Immunities,
@@ -648,7 +648,7 @@ AI_EnemyMoveAccuracy::
 	jr z, .weather
 	cp EFFECT_HURRICANE
 	jr z, .weather
-	ld b, WEATHER_HAIL
+	ld b, WEATHER_SNOW
 	cp EFFECT_BLIZZARD
 	jr nz, .no_weather
 .weather

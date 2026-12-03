@@ -2,7 +2,7 @@ FarTurnEndEffects:
 	call HandleMysteryberry
 	call HandleStatBoostingHeldItems
 	call HandleWeatherItem
-	farcall SnowCloakCheck ; (hail from the field, a shard, or a mon that lost its Neutralizing Gas foe)
+	farcall SnowCloakCheck ; (snow from the field, a shard, or a mon that lost its Neutralizing Gas foe)
 	call HandleSafeguard
 	call HandleMist
 	call HandleScreens
@@ -266,8 +266,8 @@ HandleWeatherItem:
 	jr z, .SunAnim
 	cp WEATHER_SANDSTORM
 	jr z, .SandstormAnim
-	cp WEATHER_HAIL
-	jr z, .HailAnim
+	cp WEATHER_SNOW
+	jr z, .SnowAnim
 
 ;.RainAnim
 	ld a, RAIN_DANCE
@@ -283,10 +283,10 @@ HandleWeatherItem:
 	call StdBattleTextbox
 	jr .FinishAnim
 
-.HailAnim
-	ld a, HAIL
+.SnowAnim
+	ld a, SNOW
 	call BattleItemAnimCommon
-	ld hl, ItStartedToHailText
+	ld hl, ItStartedToSnowText
 	call StdBattleTextbox
 	jr .FinishAnim
 
@@ -316,13 +316,13 @@ HandleWeatherItem:
 	ld c, WEATHER_SANDSTORM
 	cp HELD_SET_SAND
 	ret z
-	ld c, WEATHER_HAIL
+	ld c, WEATHER_SNOW
 	ret
 
 	assert BANK(StartWeatherItem) == BANK(BattleCommand_ItemRain) && \
 		BANK(StartWeatherItem) == BANK(BattleCommand_ItemSun) && \
 		BANK(StartWeatherItem) == BANK(BattleCommand_ItemSandstorm) && \
-		BANK(StartWeatherItem) == BANK(BattleCommand_ItemHail), \
+		BANK(StartWeatherItem) == BANK(BattleCommand_ItemSnow), \
 		"weather shard routines must share a bank"
 
 BattleItemAnimCommon:

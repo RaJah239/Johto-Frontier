@@ -40,7 +40,7 @@ AI_Redundant:
 	dbw EFFECT_TELEPORT,     .Teleport
 	dbw EFFECT_WEATHER_HEAL, .Heal
 	dbw EFFECT_SWAGGER,      .Swagger
-	dbw EFFECT_HAIL,         .Hail
+	dbw EFFECT_SNOW,         .Snow
 	dbw EFFECT_TRICK,        .Trick
 	db -1
 
@@ -53,9 +53,9 @@ AI_Redundant:
 	jmp z, .Redundant
 	jmp .NotRedundant
 
-.Hail:
+.Snow:
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	jmp z, .Redundant
 	jmp .NotRedundant
 

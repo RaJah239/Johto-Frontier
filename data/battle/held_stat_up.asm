@@ -7,5 +7,5 @@ HeldWeatherItems:
 	dbw HELD_SET_RAIN,		BattleCommand_ItemRain
 	dbw HELD_SET_SUN,       BattleCommand_ItemSun
 	dbw HELD_SET_SAND, 		BattleCommand_ItemSandstorm
-	dbw HELD_SET_HAIL, 		BattleCommand_ItemHail
+	dbw HELD_SET_SNOW, 		BattleCommand_ItemSnow
 	db -1 ; end

@@ -450,7 +450,7 @@ HandleWeather:
 .skip_weather_text
 	ld a, [wBattleWeather]
 	cp WEATHER_SANDSTORM
-	ret nz ; (hail does no damage: it only raises Ice types' Defense)
+	ret nz ; (snow does no damage: it only raises Ice types' Defense)
 
 	ldh a, [hSerialConnectionStatus]
 	cp USING_EXTERNAL_CLOCK
@@ -527,11 +527,11 @@ HandleWeather:
 	dw BattleText_RainContinuesToFall
 	dw BattleText_TheSunlightContinuesToShine
 	dw BattleText_TheSandstormRages
-	dw BattleText_HailContinuesToFall
+	dw BattleText_SnowContinuesToFall
 
 .WeatherEndedMessages:
 ; entries correspond to WEATHER_* constants
 	dw BattleText_TheRainStopped
 	dw BattleText_TheSunlightFaded
 	dw BattleText_TheSandstormSubsided
-	dw BattleText_TheHailStopped
+	dw BattleText_TheSnowStopped

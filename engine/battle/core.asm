@@ -631,7 +631,7 @@ GetMovePriority:
 	jr z, .check_rock
 	cp SANDSTORM
 	jr z, .check_rock
-	cp HAIL
+	cp SNOW
 	jr z, .check_rock
 
 	; check if Trick Room was used

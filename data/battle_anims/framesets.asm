@@ -156,7 +156,7 @@ BattleAnimFrameData:
 	dw .Frameset_EnemyFeet2Row       ; BATTLE_ANIM_FRAMESET_ENEMYFEET_2ROW
 	dw .Frameset_PlayerHead2Row      ; BATTLE_ANIM_FRAMESET_PLAYERHEAD_2ROW
 	dw .Frameset_PowerGem            ; BATTLEANIMFRAMESET_POWER_GEM
-	dw .Frameset_Hail                ; BATTLEANIMFRAMESET_HAIL
+	dw .Frameset_Snow                ; BATTLEANIMFRAMESET_SNOW
 	dw .Frameset_DragonPulse         ; BATTLE_ANIM_FRAMESET_DRAGON_PULSE
 	dw .Frameset_SmallGlow           ; BATTLE_ANIM_FRAMESET_SMALL_GLOW
 	dw .Frameset_WaterBall           ; BATTLE_ANIM_FRAMESET_WATER_BALL
@@ -1140,8 +1140,8 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET_54, 8
 	oamend
 
-.Frameset_Hail:
-	oamframe BATTLEANIMOAMSET_HAIL, 32
+.Frameset_Snow:
+	oamframe BATTLEANIMOAMSET_SNOW, 32
 	oamend
 
 .Frameset_DragonPulse:

@@ -88,7 +88,7 @@ BattleAnimations::
 	dba BattleAnim_Growth
 	dba BattleAnim_GunkShot
 	dba BattleAnim_Gust
-	dba BattleAnim_Hail
+	dba BattleAnim_Snow
 	dba BattleAnim_Harden
 	dba BattleAnim_Haze
 	dba BattleAnim_Headbutt
@@ -279,7 +279,7 @@ BattleAnimations::
 	dba BattleAnim_PlayerDamage
 	dba BattleAnim_Shake
 	dba BattleAnim_HitConfusion
-	dba BattleAnim_InHail
+	dba BattleAnim_InSnow
 	dba BattleAnim_StatUp
 	dba BattleAnim_StatDown
 	dba BattleAnim_SpinGuard

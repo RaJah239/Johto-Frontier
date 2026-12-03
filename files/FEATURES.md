@@ -3,7 +3,7 @@
 - Nayru62's Super Pokédex: Base stats and info, Move Info (Lvl-Up Moves -> TM -> Move Tutor -> Egg Moves), Detailed area info, Evolution chart, and sprite page showing animated sprites (shiny toggle too!)
 - Dex Nav - in Pokédex, press Start and then "Area Search" to find all Pokémon in the area at that present time
 - 60 fps overworld
-- Overworld weather with particles (rain, sun, hail, sandstorm and cherry blossoms) that changes every 10 minutes
+- Overworld weather with particles (rain, sun, snow, sandstorm and cherry blossoms) that changes every 10 minutes
 - Can't run past spinning Trainers
 - Smooth fading added throughout the game
 - Unique Pokémon party icons
@@ -179,7 +179,7 @@ Shiny Pokémon — especially stationary: A mon's shininess comes from the DVs r
 - Confusion self-hit chance set to 33% (no longer 50%)
 - Grass type Pokémon are immune to Powder/Spore based moves
 - Sandstorm raises the Special Defense of Rock type Pokémon by 50%
-- Hail raises the Defense of Ice type Pokémon by 50% and deals no damage at the end of the turn
+- Snow raises the Defense of Ice type Pokémon by 50% and deals no damage at the end of the turn
 - Can use Protect or King's Shield behind Substitute
 - Music resumes where it left off after a battle
 - While Pokemon are asleep, all moves can't miss and moves' accuracy displays this

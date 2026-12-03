@@ -1,4 +1,4 @@
-; Overworld rain, snow/hail, sandstorm and cherry blossom particles
+; Overworld rain, snow, sandstorm and cherry blossom particles
 ; Weather uses free OAM entries from the end so map objects keep priority.
 
 UpdateOverworldWeatherFrame::
@@ -171,7 +171,7 @@ GetOverworldWeatherType::
 TranslateFieldWeatherToOverworld:
 	cp WEATHER_CHERRY_BLOSSOMS
 	jr z, .blossoms
-	cp WEATHER_HAIL + 1
+	cp WEATHER_SNOW + 1
 	jr nc, .none
 	push hl
 	push de
@@ -199,8 +199,8 @@ TranslateFieldWeatherToOverworld:
 	db OVERWORLD_WEATHER_RAIN      ; WEATHER_RAIN
 	db OVERWORLD_WEATHER_NONE      ; WEATHER_SUN
 	db OVERWORLD_WEATHER_SANDSTORM ; WEATHER_SANDSTORM
-	db OVERWORLD_WEATHER_SNOW      ; WEATHER_HAIL
-	assert_table_length WEATHER_HAIL + 1
+	db OVERWORLD_WEATHER_SNOW      ; WEATHER_SNOW
+	assert_table_length WEATHER_SNOW + 1
 
 NoOverworldWeather:
 	xor a ; OVERWORLD_WEATHER_NONE
@@ -212,7 +212,7 @@ GetWeatherTint::
 	bit OW_WEATHER_OFF_F, a
 	jr nz, .none
 	ld a, [wFieldWeather]
-	cp WEATHER_HAIL + 1
+	cp WEATHER_SNOW + 1
 	jr nc, .none
 	push hl
 	push de
@@ -235,8 +235,8 @@ GetWeatherTint::
 	db WEATHER_TINT_RAIN      ; WEATHER_RAIN
 	db WEATHER_TINT_SUN       ; WEATHER_SUN
 	db WEATHER_TINT_SANDSTORM ; WEATHER_SANDSTORM
-	db WEATHER_TINT_SNOW      ; WEATHER_HAIL
-	assert_table_length WEATHER_HAIL + 1
+	db WEATHER_TINT_SNOW      ; WEATHER_SNOW
+	assert_table_length WEATHER_SNOW + 1
 
 ; Map setup
 
@@ -610,7 +610,7 @@ WeatherObjectPalettes:
 	RGB 27, 31, 27, 21, 21, 31, 16, 22, 31, 00, 00, 00 ; day
 	RGB 15, 14, 24, 16, 14, 19, 16, 16, 31, 00, 00, 00 ; nite
 	RGB 31, 21, 14, 16, 14, 19, 16, 16, 31, 00, 00, 00 ; eve
-; snow/hail
+; snow
 	RGB 28, 31, 16, 31, 31, 31, 31, 31, 31, 00, 00, 00 ; morn
 	RGB 27, 31, 27, 31, 31, 31, 31, 31, 31, 00, 00, 00 ; day
 	RGB 15, 14, 24, 24, 24, 31, 24, 24, 31, 00, 00, 00 ; nite

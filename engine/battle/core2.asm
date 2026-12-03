@@ -257,15 +257,15 @@ ThunderRain:
 	cp WEATHER_RAIN
 	ret
 
-BlizzardHail:
-; Return z if the current mova always hits in hail, and it is hailing
+BlizzardSnow:
+; Return z if the current mova always hits in snow, and it is snowing
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
 	cp EFFECT_BLIZZARD
 	ret nz
 	
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	ret
 
 FlyDigMovesMiss:
@@ -410,7 +410,7 @@ GetWeatherImage:
 	ld b, PAL_BATTLE_OB_BROWN
 	dec a
 	jr z, .done
-	ld de, HailWeatherImage
+	ld de, SnowWeatherImage
 	ld b, PAL_BATTLE_OB_BLUE
 	dec a
 	ret nz
@@ -456,7 +456,7 @@ FieldWeather:
 	ld a, 255
 	ld [wWeatherCount], a
 	ld a, [wFieldWeather]
-	cp WEATHER_HAIL + 1
+	cp WEATHER_SNOW + 1
 	jr c, .got_field_weather
 	xor a ; map-only weather (cherry blossoms) is no battle weather
 .got_field_weather
@@ -468,13 +468,13 @@ FieldWeather:
 	jr z, .sun
 	cp WEATHER_SANDSTORM
 	jr z, .sand
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	ret nz
 
-.hail
-	ld de, ANIM_IN_HAIL
+.snow
+	ld de, ANIM_IN_SNOW
 	farcall Call_PlayBattleAnim
-	ld hl, ItStartedToHailText
+	ld hl, ItStartedToSnowText
 	jmp StdBattleTextbox
 
 .sand
@@ -845,15 +845,15 @@ StatsInfoBox:
 	ld a, [wBattleWeather]
 	cp WEATHER_SANDSTORM
 	jr z, .sandstorm
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	jr nz, .finished
 	ld a, [hli]
 	cp ICE
-	jr z, .hail_defense
+	jr z, .snow_defense
 	ld a, [hl]
 	cp ICE
 	jr nz, .finished
-.hail_defense
+.snow_defense
 	ld hl, wStringBuffer1 + 4 ; Defense
 	jr .scale_weather_stat
 
@@ -1295,8 +1295,8 @@ FieldStatusPagesLayout:
 	ld de, FieldTexts.weather
 	call PlaceString
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
-	ld de, FieldTexts.hail
+	cp WEATHER_SNOW
+	ld de, FieldTexts.snow
 	jr z, .done
 	cp WEATHER_SUN
 	ld de, FieldTexts.sun
@@ -1739,7 +1739,7 @@ FieldTexts:
 .sun:     db "Sunny@"
 .rain:    db "Raining@"
 .sand:    db "Sandstorm@"
-.hail:    db "Hail@"
+.snow:    db "Snow@"
 	
 .spikes:      db "Spikes@"
 .toxicspikes: db "T.Spikes@"

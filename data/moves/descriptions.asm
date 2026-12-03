@@ -87,7 +87,7 @@ MoveDescriptions::
 	dw GrowthDescription
 	dw GunkShotDescription
 	dw GustDescription
-	dw HailDescription
+	dw SnowDescription
 	dw HardenDescription
 	dw HazeDescription
 	dw HeadbuttDescription
@@ -934,9 +934,12 @@ SunnyDayDescription:
 	line "moves for 5 turns.@"
 
 SandstormDescription:
-HailDescription:
 	db   "Inflicts damage"
 	line "for 5 turns.@"
+
+SnowDescription:
+	db   "Boosts ICE-types'"
+	line "DEF for 5 turns.@"
 
 MirrorCoatDescription:
 	db   "Counters a SPCL."

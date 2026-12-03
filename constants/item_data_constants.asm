@@ -98,7 +98,7 @@ DEF MAIL_STRUCT_LENGTH    EQU $2f ; mailmsg struct
 	const HELD_SET_RAIN
 	const HELD_SET_SUN
 	const HELD_SET_SAND
-	const HELD_SET_HAIL
+	const HELD_SET_SNOW
 
 	const_next 30
 	const HELD_MUSCLE_BAND

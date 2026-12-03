@@ -534,7 +534,7 @@ AI_LastingValue::
 ;   mon still to come in; Sticky Web 1/16 (not against Magic Bounce)
 ; - Reflect / Light Screen (not up, the kind the player hits with): 1/8 per
 ;   other mon of its own left (at most 2: the screen's 5 turns)
-; - Rain Dance / Sunny Day / Sandstorm / Hail (not up yet): 1/8 per other mon
+; - Rain Dance / Sunny Day / Sandstorm / Snow (not up yet): 1/8 per other mon
 ;   of its own left that the weather helps (Swift Swim, Rain Dish...)
 ; - Toxic, Thunder Wave, sleep (when it lands: MSim_T1Inflict): 1/8 per other
 ;   mon of its own left to fight the player's (at most 2); Will-O-Wisp the
@@ -1064,9 +1064,9 @@ AI_LastingValue::
 	db EFFECT_SANDSTORM
 	db WEATHER_SANDSTORM
 	dw .SandLists
-	db EFFECT_HAIL
-	db WEATHER_HAIL
-	dw .HailLists
+	db EFFECT_SNOW
+	db WEATHER_SNOW
+	dw .SnowLists
 	db -1
 
 .RainLists:
@@ -1083,7 +1083,7 @@ AI_LastingValue::
 	dba SandRushPokemon_AI
 	dba SandBodyPokemon_AI
 	db -1
-.HailLists:
+.SnowLists:
 	dba SlushRushPokemon_AI
 	dba IceBodyPokemon_AI
 	db -1

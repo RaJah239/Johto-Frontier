@@ -23,7 +23,7 @@ FarCommand_BattleCommands:
 	dbw EFFECT_THIEF, 			BattleCommand_Thief
 	dbw EFFECT_TOXIC_SPIKES,	BattleCommand_ToxicSpikes
 	dbw EFFECT_THUNDER,			BattleCommand_ThunderAccuracy
-	dbw EFFECT_HAIL,			BattleCommand_StartHail
+	dbw EFFECT_SNOW,			BattleCommand_StartSnow
 	dbw EFFECT_FORESIGHT,       BattleCommand_Foresight
 	dbw EFFECT_SUCKER_PUNCH,    BattleCommand_SuckerPunch
 	dbw EFFECT_AVALANCHE,       BattleCommand_Avalanche

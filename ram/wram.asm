@@ -2770,7 +2770,7 @@ wFieldWeather::
 ; 01 rain
 ; 02 sun
 ; 03 sandstorm
-; 04 hail
+; 04 snow
 	db
 
 ; used to skip rematches of select trainers

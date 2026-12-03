@@ -34,7 +34,7 @@
 ; - Provocateur (Taunt: the player's heal moves don't count), Allure
 ;   (infatuated: the player's hits count half), Imposter (a copy of the
 ;   player's mon: species, moves, types, stats and stat stages).
-; - Snow Cloak: +1 evasion if hail is up once its ability and shard have
+; - Snow Cloak: +1 evasion if snow is up once its ability and shard have
 ;   gone off (it has only just come in, so its boost is still to come).
 ; Chaotic Boost's stat is random: MSim_TryCandidate counts it as a small
 ; bonus instead (IsChaoticBoostActive_Far).
@@ -58,9 +58,9 @@ MSim_EntryEffects::
 	; fallthrough
 
 MSim_EntrySnowCloak:
-; +1 evasion if it has Snow Cloak (not suppressed) and hail is up.
+; +1 evasion if it has Snow Cloak (not suppressed) and snow is up.
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	ret nz
 	ld a, [wEnemyMonSpecies]
 	ld hl, SnowCloakPokemon
@@ -88,8 +88,8 @@ MSim_EntryShard:
 	ld c, WEATHER_SANDSTORM
 	cp HELD_SET_SAND
 	jr z, .got_weather
-	ld c, WEATHER_HAIL
-	cp HELD_SET_HAIL
+	ld c, WEATHER_SNOW
+	cp HELD_SET_SNOW
 	ret nz
 .got_weather
 	ld a, [wBattleWeather]
@@ -146,7 +146,7 @@ MSim_EntryAbilities:
 	ld b, WEATHER_SANDSTORM
 	call .weather
 	ld hl, SnowWarningPokemon
-	ld b, WEATHER_HAIL
+	ld b, WEATHER_SNOW
 	call .weather
 
 	; Natural Cure
@@ -545,7 +545,7 @@ MSim_PlayerEntryAbilities::
 	ld b, WEATHER_SANDSTORM
 	call .weather
 	ld hl, SnowWarningPokemon
-	ld b, WEATHER_HAIL
+	ld b, WEATHER_SNOW
 	call .weather
 
 	ld hl, NaturalCurePokemon

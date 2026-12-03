@@ -231,9 +231,9 @@ SandstormHitsText:
 	line "<USER>!"
 	prompt
 
-ItStartedToHailText:
+ItStartedToSnowText:
 	text "It started to"
-	line "Hail!"
+	line "Snow!"
 	prompt
 
 IceBodyText:
@@ -357,8 +357,8 @@ BattleText_TheSandstormRages:
 	line "rages."
 	prompt
 
-BattleText_HailContinuesToFall:
-	text "Hail continues to"
+BattleText_SnowContinuesToFall:
+	text "Snow continues to"
 	line "fall."
 	prompt
 
@@ -376,8 +376,8 @@ BattleText_TheSandstormSubsided:
 	line "subsided."
 	prompt
 
-BattleText_TheHailStopped:
-	text "The Hail stopped."
+BattleText_TheSnowStopped:
+	text "The Snow stopped."
 	prompt
 
 BattleText_EnemyMonFainted:

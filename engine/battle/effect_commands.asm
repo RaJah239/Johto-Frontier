@@ -2130,7 +2130,7 @@ PlayerAttackDamage:
 	ld b, a
 	ld c, [hl]
 
-	call HailDefenseBoost
+	call SnowDefenseBoost
 
 	ld a, [wCriticalHit]
 	and a
@@ -2638,7 +2638,7 @@ EnemyAttackDamage:
 	ld b, a
 	ld c, [hl]
 
-	call HailDefenseBoost
+	call SnowDefenseBoost
 
 	ld a, [wCriticalHit]
 	and a
@@ -6926,10 +6926,10 @@ SpDefBoost:
 	ld c, l
 	ret
 
-HailDefenseBoost: 
-; First, check if Hail is active.
+SnowDefenseBoost:
+; First, check if Snow is active.
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	ret nz
 
 ; Then, check the opponent's types.
@@ -7003,8 +7003,8 @@ BattleCommand_ItemSandstorm:
 	ld a, WEATHER_SANDSTORM
 	jr StartWeatherItem
 
-BattleCommand_ItemHail:
-	ld a, WEATHER_HAIL
+BattleCommand_ItemSnow:
+	ld a, WEATHER_SNOW
 	; fallthrough
 
 StartWeatherItem:

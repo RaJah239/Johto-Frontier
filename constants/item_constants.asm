@@ -347,7 +347,7 @@ DEF MT01 EQU const_value
 	add_mt SUNNY_DAY
 	add_mt RAIN_DANCE
 	add_mt SANDSTORM
-	add_mt HAIL
+	add_mt SNOW
 ; newbark town free tutor
 	add_mt FALSE_SWIPE
 ; single tutor

@@ -99,7 +99,7 @@ MoveTable: ; every move, alphabetically by name
 	db GROWTH        ; Growth
 	db GUNK_SHOT     ; Gunk Shot
 	db GUST          ; Gust
-	db HAIL          ; Hail
+	db SNOW          ; Snow
 	db HARDEN        ; Harden
 	db HAZE          ; Haze
 	db HEADBUTT      ; Headbutt

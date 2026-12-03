@@ -63,7 +63,7 @@ RunPendingEntryAbilities:
 	lb bc, ENTRY_ABILITIES_PLAYER_F, ENTRY_ABILITIES_ENEMY_F
 	ld de, RunEntryAbilities
 	call RunPendingEntrySides
-	; a mon that just came in (or got its ability back) into hail
+	; a mon that just came in (or got its ability back) into snow
 	jmp SnowCloakCheck
 
 RunPendingEntrySides:
@@ -443,7 +443,7 @@ HandleSnowWarning:
 	ld hl, SnowWarningPokemon
 	call CurMonInList
 	ret nc
-	ld a, WEATHER_HAIL
+	ld a, WEATHER_SNOW
 	call SetEntryWeather
 	ret z
 	ld de, SnowWarningPopupText
@@ -559,15 +559,15 @@ INCLUDE "data/abilities/fade_in_mons.asm"
 ; ===========================
 ; === Ability: Snow Cloak ===
 ; ===========================
-; +1 evasion the first time its mon is out in hail (once per send-out;
-; not while Neutralizing Gas suppresses it). Checked whenever hail can
+; +1 evasion the first time its mon is out in snow (once per send-out;
+; not while Neutralizing Gas suppresses it). Checked whenever snow can
 ; start or a mon can come in: at the start of the battle, after entry
-; abilities and entry items, after Hail, and at the end of each turn.
+; abilities and entry items, after Snow, and at the end of each turn.
 
 SnowCloakCheck::
 ; Both sides, in link battle order.
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	ret nz
 	; once both sides have a mon out, as the entry abilities
 	ld hl, wBattleMonHP
@@ -618,7 +618,7 @@ SnowCloakCheck::
 SnowCloakReady::
 ; Carry if the hBattleTurn side's mon is out, has Snow Cloak (not
 ; suppressed) and hasn't had its boost since it came in. (The weather
-; isn't checked: the AI asks before setting up hail.)
+; isn't checked: the AI asks before setting up snow.)
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	jr c, .no
@@ -864,7 +864,7 @@ HandleCleanSweep:
 	ret nc
 	; any weather or any screen/hazard on either side
 	ld a, [wFieldWeather]
-	cp WEATHER_HAIL + 1
+	cp WEATHER_SNOW + 1
 	jr c, .got_field_weather
 	xor a ; map-only weather (cherry blossoms) isn't weather
 .got_field_weather

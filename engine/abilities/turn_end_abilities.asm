@@ -20,7 +20,7 @@ TurnEndAbilities:
 	turn_end_ability RecoveryPokemon,       ANY_WEATHER,       Recovery_Activate
 	turn_end_ability SpeedBoostPokemon,     ANY_WEATHER,       SpeedBoost_Activate
 	turn_end_ability HydrationPokemon,      WEATHER_RAIN,      Hydration_Activate, SILENT
-	turn_end_ability IceBodyPokemon,        WEATHER_HAIL,      IceBody_Activate, SILENT
+	turn_end_ability IceBodyPokemon,        WEATHER_SNOW,      IceBody_Activate, SILENT
 	turn_end_ability RainDishPokemon,       WEATHER_RAIN,      RainDish_Activate, SILENT
 	turn_end_ability SandBodyPokemon,       WEATHER_SANDSTORM, SandBody_Activate, SILENT
 	turn_end_ability TenacityPokemon,       ANY_WEATHER,       Tenacity_Activate

@@ -744,7 +744,7 @@ DEF START_MENU_ICON_WIDTH EQU 3
 	ret
 
 .WeatherBadgeIndex:
-; a = 0 rain, 1 sun, 2 sandstorm, 3 hail, 4 clear
+; a = 0 rain, 1 sun, 2 sandstorm, 3 snow, 4 clear
 	ld a, [wFieldWeather]
 	ld c, 0
 	cp WEATHER_RAIN
@@ -756,7 +756,7 @@ DEF START_MENU_ICON_WIDTH EQU 3
 	cp WEATHER_SANDSTORM
 	jr z, .got_weather
 	inc c
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	jr z, .got_weather
 	inc c
 .got_weather
@@ -1179,7 +1179,7 @@ WeatherColors:
 	RGB 03, 05, 21 ; rain      (battle dark blue)
 	RGB 31, 16, 01 ; sun       (battle orange)
 	RGB 20, 15, 03 ; sandstorm (battle brown)
-	RGB 01, 04, 31 ; hail      (battle blue)
+	RGB 01, 04, 31 ; snow      (battle blue)
 	RGB 08, 12, 31 ; clear     (battle sky blue)
 
 StartMenu_LoadOrder:

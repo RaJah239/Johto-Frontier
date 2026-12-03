@@ -1464,7 +1464,7 @@ DefenseCurl:
 	statupfailtext
 	endmove
 
-Hail:
+Snow:
 	usedmovetext
 	doturn
 	farcommand

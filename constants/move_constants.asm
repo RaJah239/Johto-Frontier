@@ -92,7 +92,7 @@
 	const GROWTH
 	const GUNK_SHOT
 	const GUST
-	const HAIL
+	const SNOW
 	const HARDEN
 	const HAZE
 	const HEADBUTT
@@ -285,7 +285,7 @@ DEF NUM_REAL_MOVES EQU NUM_ATTACKS - 1
 	const ANIM_PLAYER_DAMAGE
 	const ANIM_SHAKE
 	const ANIM_HIT_CONFUSION
-	const ANIM_IN_HAIL
+	const ANIM_IN_SNOW
 	const ANIM_STAT_UP
 	const ANIM_STAT_DOWN
 	const ANIM_SPIN_GUARD

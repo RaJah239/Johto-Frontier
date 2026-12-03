@@ -2,7 +2,7 @@
 ; === Ability: Overcoat ===
 ; =========================
 ; Immune to powder moves (Spore, Sleep Powder, Stun Spore, Poison Powder)
-; and to Sandstorm and Hail damage. Its popup only slides in when it
+; and to Sandstorm and Snow damage. Its popup only slides in when it
 ; blocks a powder move.
 ; BattleCommand_CheckPowder (effect_commands.asm) and HandleWeather
 ; (core3.asm) check it; the AI avoids powder moves against it and knows it

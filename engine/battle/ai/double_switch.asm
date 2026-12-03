@@ -374,8 +374,8 @@ MSim_PlayerShard:
 	ld c, WEATHER_SANDSTORM
 	cp HELD_SET_SAND
 	jr z, .got_weather
-	ld c, WEATHER_HAIL
-	cp HELD_SET_HAIL
+	ld c, WEATHER_SNOW
+	cp HELD_SET_SNOW
 	ret nz
 .got_weather
 	ld a, [wBattleWeather]

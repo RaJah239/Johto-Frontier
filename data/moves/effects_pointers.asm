@@ -122,7 +122,7 @@ MoveEffectsPointers:
 	dw Fly
 	dw DefenseCurl
 	dw FreezeHit ; Blizzard
-	dw Hail
+	dw Snow
 	dw StealthRock
 	dw ToxicSpikes
 	dw StickyWeb

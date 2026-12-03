@@ -209,7 +209,7 @@ BattleAnimOAMData:
 	battleanimoam $00,  6, .OAMData_d5 ; BATTLE_ANIM_OAMSET_D5
 	battleanimoam $00, 14, .OAMData_d6 ; BATTLE_ANIM_OAMSET_D6
 	battleanimoam $00, 12, .OAMData_d7 ; BATTLE_ANIM_OAMSET_D7
-	battleanimoam $00, 13, .OAMData_Hail ; BATTLEANIMOAMSET_HAIL
+	battleanimoam $00, 13, .OAMData_Snow ; BATTLEANIMOAMSET_SNOW
 	battleanimoam $02,  2, .OAMData_StoneEdge ; BATTLE_ANIM_OAMSET_STONE_EDGE
 	battleanimoam $00, 18, .OAMData_Hurricane ; BATTLE_ANIM_OAMSET_HURRICANE
 	battleanimoam $00, 18, .OAMData_BulkUp  ; BATTLE_ANIM_OAMSET_BULK_UP1
@@ -1123,7 +1123,7 @@ endr
 	dbsprite   8,  -4, 4, 0, $00, $0
 	dbsprite  10,  -2, 4, 0, $00, $0
 
-.OAMData_Hail:
+.OAMData_Snow:
 	dbsprite -13,  -2, 4, 0, $04, $0
 	dbsprite -11,  -4, 4, 0, $04, $0
 	dbsprite  -9,  -1, 4, 0, $04, $0

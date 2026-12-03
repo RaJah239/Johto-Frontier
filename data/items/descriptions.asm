@@ -478,7 +478,7 @@ SandShardDesc:
 
 FrostShardDesc:
 	db   "EOT: Sets 8 turn"
-	next "Hail.@"
+	next "Snow.@"
 
 DonphanCallDesc:
 	db   "Calls a DONPHAN to"

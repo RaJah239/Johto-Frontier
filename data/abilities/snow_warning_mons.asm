@@ -1,4 +1,4 @@
-; List of all Pokemon that sets hail when its switched in
+; List of all Pokemon that sets snow when its switched in
 
 SnowWarningPokemon:
 ;    db ABOMASNOW

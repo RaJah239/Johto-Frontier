@@ -427,7 +427,7 @@ DoesAIOutSpeedPlayer:
 .check_sand
 	ld a, [wBattleWeather]
 	cp WEATHER_SANDSTORM
-	jr nz, .check_hail
+	jr nz, .check_snow
 	ld a, [wEnemyMonSpecies]
 	push hl
 	push de
@@ -439,9 +439,9 @@ DoesAIOutSpeedPlayer:
 	pop hl
 	jmp c, .yes
 
-.check_hail
+.check_snow
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	jr nz, .check_player
 	ld a, [wEnemyMonSpecies]
 	push hl
@@ -495,7 +495,7 @@ DoesAIOutSpeedPlayer:
 .check_sand_player
 	ld a, [wBattleWeather]
 	cp WEATHER_SANDSTORM
-	jr nz, .check_hail_player
+	jr nz, .check_snow_player
 	ld a, [wBattleMonSpecies]
 	push hl
 	push de
@@ -507,9 +507,9 @@ DoesAIOutSpeedPlayer:
 	pop hl
 	jr c, .no
 
-.check_hail_player
+.check_snow_player
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	jr nz, .speed_check
 	ld a, [wBattleMonSpecies]
 	push hl

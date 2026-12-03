@@ -86,7 +86,7 @@ MoveNames::
 	li "Growth"
 	li "Gunk Shot"
 	li "Gust"
-	li "Hail"
+	li "Snow"
 	li "Harden"
 	li "Haze"
 	li "Headbutt"

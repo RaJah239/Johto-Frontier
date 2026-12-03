@@ -4283,15 +4283,16 @@ BattleAnim_Spite:
 	anim_wait 96
 	anim_ret
 
-BattleAnim_PowderSnow:
+BattleAnim_Snow:
+BattleAnim_InSnow:
 	anim_1gfx BATTLE_ANIM_GFX_POWDER
 	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_OBPALS_GRAY_AND_YELLOW, $0, $2, $0
 	anim_bgeffect BATTLE_BG_EFFECT_WHITE_HUES, $0, $8, $0
-	anim_obj BATTLE_ANIM_OBJ_HAIL, 11, 0,  0, 0, $0
+	anim_obj BATTLE_ANIM_OBJ_SNOW, 11, 0,  0, 0, $0
 	anim_wait 8
-	anim_obj BATTLE_ANIM_OBJ_HAIL,  9, 0,  0, 0, $1
+	anim_obj BATTLE_ANIM_OBJ_SNOW,  9, 0,  0, 0, $1
 	anim_wait 8
-	anim_obj BATTLE_ANIM_OBJ_HAIL,  7, 0,  0, 0, $2
+	anim_obj BATTLE_ANIM_OBJ_SNOW,  7, 0,  0, 0, $2
 .loop
 	anim_sound 0, 1, SFX_SHINE
 	anim_wait 4
@@ -5232,15 +5233,14 @@ BattleAnim_Sandstorm:
 	anim_wait 8
 	anim_ret
 
-BattleAnim_Hail:
-BattleAnim_InHail:
+BattleAnim_PowderSnow:
 	anim_1gfx BATTLE_ANIM_GFX_ICE
 	anim_bgeffect BATTLE_BG_EFFECT_WHITE_HUES, $0, $8, $0
-	anim_obj ANIM_OBJ_HAIL, 88, 0, $0
+	anim_obj ANIM_OBJ_SNOW, 88, 0, $0
 	anim_wait 8
-	anim_obj ANIM_OBJ_HAIL, 72, 0, $1
+	anim_obj ANIM_OBJ_SNOW, 72, 0, $1
 	anim_wait 8
-	anim_obj ANIM_OBJ_HAIL, 56, 0, $2
+	anim_obj ANIM_OBJ_SNOW, 56, 0, $2
 .loop
 	anim_sound 0, 1, SFX_SHINE
 	anim_wait 8
