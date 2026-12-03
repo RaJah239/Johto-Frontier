@@ -512,16 +512,26 @@ endr
 	assert LOW(wShadowOAM) == 0 ; LoadPagerMonIcon indexes the OAM within its page
 
 LoadPagerMonIcon:
-; PPS card rows: load wTempIconSpecies's icon into VRAM at tile e, and give
-; the four OAM sprites from slot d its colour (never shiny).
+; PPS card rows: load wTempIconSpecies's mini into VRAM at tile e, and give
+; the four OAM sprites from slot d (4, 8, 12, 16 for rows 0-3) OBJ palette
+; 4-7 in its colors (never shiny).
 	push de
 	ld a, [wTempIconSpecies]
 	ld [wCurIcon], a
 	ld [wCurPartySpecies], a
 	ld a, e
-	call GetIcon_a
-	and a
-	call GetMenuMonIconPalette_PredeterminedShininess
+	call GetMini_a
+	pop de
+	ld a, d
+	srl a
+	srl a
+	add 3 ; palette
+	push de
+	push af
+	ld e, a
+	ld a, [wTempIconSpecies]
+	newfarcall SetDexMiniPalette_NoShiny
+	pop af
 	pop de
 	ld e, a ; palette
 	ld a, d
