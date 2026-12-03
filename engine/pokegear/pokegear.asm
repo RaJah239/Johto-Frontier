@@ -908,6 +908,7 @@ PokegearMap_InitPlayerIcon:
 	ret
 
 DEF POKEGEAR_SWARM_ICON_TILE EQU $60
+DEF POKEGEAR_SWARM_OBJ_PAL   EQU 6
 
 PokegearMap_InitSwarmIcon:
 ; While a swarm is in progress, show the swarming species' icon on the
@@ -923,11 +924,11 @@ PokegearMap_InitSwarmIcon:
 	ret z
 	ld e, a ; e = landmark
 	push de
-; load the icon graphics
+; load the mini
 	ld a, d
 	ld [wCurIcon], a
-	ld de, POKEGEAR_SWARM_ICON_TILE
-	farcall GetIcon_de
+	ld a, POKEGEAR_SWARM_ICON_TILE
+	newfarcall GetMini_a
 ; create the sprite
 	depixel 0, 0
 	ld a, SPRITE_ANIM_OBJ_PARTY_MON
@@ -949,18 +950,13 @@ PokegearMap_InitSwarmIcon:
 	ld hl, SPRITEANIMSTRUCT_YCOORD
 	add hl, bc
 	ld [hl], d
-; set the species' menu icon colour (the icon OAM data keeps attributes)
+; the species' colors in OBJ palette POKEGEAR_SWARM_OBJ_PAL (the icon OAM data
+; keeps attributes)
 	pop de
 	ld a, d
-	dec a
-	ld c, a
-	ld b, 0
-	ld hl, MonMenuIconPals
-	add hl, bc
-	ld a, BANK(MonMenuIconPals)
-	call GetFarByte
-	swap a
-	and $f
+	ld e, POKEGEAR_SWARM_OBJ_PAL
+	newfarcall SetDexMiniPalette_NoShiny
+	ld a, POKEGEAR_SWARM_OBJ_PAL
 	ld hl, wShadowOAMSprite08Attributes
 	ld c, 4
 	ld de, OBJ_SIZE
