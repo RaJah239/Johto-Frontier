@@ -2723,6 +2723,13 @@ DexGrid_LoadIconPals:
 ; The palette of each visible seen mon's mini: its species' colors, faded
 ; halfway to white if only seen. Colors 1-2 go to wDexGridLCDPalsNext (for
 ; LCDDexGrid), and the top row's whole palettes to OBJ palettes 0-4.
+	; LCDDexGrid only changes colors 1-2. Give every column a black outline
+	; even when its top cell is unseen and does not load a palette below.
+	assert BANK(wOBPals1) == BANK(wDexGridIndex)
+	xor a
+	ld hl, wOBPals1
+	ld bc, DEXGRID_COLS palettes
+	call ByteFill
 	xor a
 .loop
 	ld [wDexGridCell], a
@@ -2735,8 +2742,9 @@ DexGrid_LoadIconPals:
 	pop bc
 	bit DEXGRID_CAUGHT_F, c
 	jr nz, .caught
-	ld hl, wOBPals1 palette DEXGRID_SCRATCH_OBJ_PAL
-	ld c, NUM_PAL_COLORS
+	; Color 3 is shared by all rows in this column, including caught minis.
+	ld hl, wOBPals1 palette DEXGRID_SCRATCH_OBJ_PAL + PAL_COLOR_SIZE
+	ld c, 2
 .fade
 	call DexGrid_FadeColor
 	dec c
