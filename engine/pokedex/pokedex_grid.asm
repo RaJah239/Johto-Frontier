@@ -696,6 +696,10 @@ DexGrid_Redraw:
 ; grid's tilemap goes to the BG map: the grid's palettes and OAM wait to go
 ; out in the same frame, so the previous screen never shows in the grid's
 ; colours (its green background would turn red).
+	; LCDDexGrid isn't running yet: take the minis' colors now, before
+	; DexGrid_DrawTopHalf decompresses the frontpic over their staging (WRAM
+	; bank 6 scratch; a big pic like Darkrai's reaches it)
+	call DexGrid_CommitLCDPals
 	ld a, TRUE
 	call DexGrid_BuildTilemap
 	call DexGrid_CommitGrid
@@ -2791,7 +2795,8 @@ DexGrid_LoadIconPals:
 
 DexGrid_CommitLCDPals:
 ; wDexGridLCDPalsNext (WRAM bank 6) to wDexGridLCDPals (bank 2), 2 bytes at a
-; time. Run just after VBlank, before the LCD gets to the minis.
+; time. Run just after VBlank, before the LCD gets to the minis, and before
+; anything else uses the bank 6 scratch (a frontpic decompression).
 	ld hl, wDexGridLCDPalsNext
 	ld de, wDexGridLCDPals
 .loop
@@ -2818,12 +2823,12 @@ DexGrid_CommitLCDPals:
 
 DexGrid_StartLCD:
 ; Show the minis' palettes from the next frame: DexGrid_VBlankHook sets the
-; top row's, then LCDDexGrid the others'.
+; top row's, then LCDDexGrid the others'. Run after DexGrid_Redraw (all).
 	ld hl, rIE
 	res LCD_STAT, [hl]
 	xor a
 	ldh [hVBlankHookFunction], a
-	call DexGrid_CommitLCDPals
+	; (DexGrid_Redraw has taken the minis' colors)
 	ld a, BANK(wDexGridLCDLine)
 	ldh [rSVBK], a
 	ld a, DEXGRID_LCD_IDLE_LINE
