@@ -22,18 +22,6 @@ SetMenuMonMiniColor:
 	ld hl, wShadowOAMSprite00Attributes
 	jr _ApplyMenuMonIconColor
 
-SetMenuMonIconColor:
-	push hl
-	push de
-	push bc
-	push af
-
-	ld a, [wTempIconSpecies]
-	ld [wCurPartySpecies], a
-	call GetMenuMonIconPalette
-	ld hl, wShadowOAMSprite00Attributes
-	jr _ApplyMenuMonIconColor
-
 SetDexMonMiniColor_NoShiny:
 ; The mini of OAM sprite struct hObjectStructIndex uses OBJ palette
 ; hObjectStructIndex + 1, in the mon's normal colors.
@@ -97,45 +85,7 @@ _ApplyMenuMonIconColor:
 	add hl, de
 	dec c
 	jr nz, .loop
-	; fallthrough
-
-_FinishMenuMonIconColor:
 	jmp PopAFBCDEHL
-
-GetMonPalInBCDE:
-; Sets BCDE to mon icon palette.
-; Input: c = species, b = shininess (1=true, 0=false)
-	ld hl, MonMenuIconPals
-	dec c
-
-	; This sets z if mon is shiny.
-	dec b
-	ld b, 0
-	add hl, bc
-	ld a, [hl]
-	jr z, .shiny
-	swap a
-.shiny
-	and $f
-
-	; Now we have the target color. Get the palette (+ 2 to avoid white).
-	ld hl, PartyMenuOBPals + 2
-	ld bc, 1 palettes
-	call AddNTimes
-
-	push hl
-	ld a, BANK(PartyMenuOBPals)
-	call GetFarWord
-	ld b, h
-	ld c, l
-	pop hl
-	inc hl
-	inc hl
-	ld a, BANK(PartyMenuOBPals)
-	call GetFarWord
-	ld d, h
-	ld e, l
-	ret
 
 GetMenuMonIconPalette:
 	ld a, [wPidgeotCallFlight]
@@ -372,18 +322,6 @@ Trade_LoadMonIconGFX:
 	ld a, $78 ; the mask: 8 tiles after the mini and its item tiles
 	jmp GetMiniMask_a
 
-GetSpeciesIcon:
-; Load species icon into VRAM at tile a
-	push de
-	ld a, MON_DVS
-	call GetPartyParamLocation
-	call SetMenuMonIconColor
-	ld a, [wTempIconSpecies]
-	ld [wCurIcon], a
-	pop de
-	ld a, e
-	jmp GetIconGFX
-
 FlyFunction_GetMonIcon:
 	push de
 	ld a, [wTempIconSpecies]
@@ -518,8 +456,6 @@ GetUnownIcon:
 	lb bc, BANK("Unown Icons"), 8
 	ret
 
-GetMemIconGFX:
-	ld a, [wCurIconTile]
 GetIconGFX:
 	call GetIcon_a
 LoadIconHeldItemGFX:
