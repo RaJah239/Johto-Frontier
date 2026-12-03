@@ -117,7 +117,6 @@ ENDM
 	command curl                    ; af
 	command burn                    ; bb
 	command farcommand              ; c0
-	command checkcontact
 	command checksubstitute
 	command hitandswitch
 DEF NUM_EFFECT_COMMANDS EQU const_value - 1

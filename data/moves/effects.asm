@@ -17,7 +17,6 @@ NormalHit:
 	criticaltext
 	supereffectivetext
 	checkfaint
-	checkcontact
 	kingsrock
 	endmove
 

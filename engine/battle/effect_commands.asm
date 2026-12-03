@@ -2027,9 +2027,6 @@ BattleCommand_CheckFaint:
 .finish
 	jr EndMoveEffect
 
-BattleCommand_CheckContact:
-	ret
-
 EndMoveEffect:
 	ld a, [wBattleScriptBufferAddress]
 	ld l, a
