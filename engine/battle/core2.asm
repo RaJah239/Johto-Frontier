@@ -606,7 +606,7 @@ TrainerBattleInfo:
 	xor a
 	ld [wTrainerInfoPage], a
 	ld [wTrainerInfoShowEVs], a
-	ld [wTrainerInfoShowStatus], a
+	ld [wTrainerInfoEffectView], a
 	call UpdatePageText
 	call StatsInfoBox
 	call WaitButtonInfoTrainer
@@ -1283,14 +1283,19 @@ EVMaxThreeStars: db "<star><star><star>@"
 
 FieldStatusInfoBox:
 	call FieldStatusPagesLayout
-	ld a, [wTrainerInfoShowStatus]
+	ld a, [wTrainerInfoEffectView]
+	ld hl, FieldInfoEffects
 	and a
-	jr nz, .status
-	call FieldInfoBox1
-	jr .empty_columns
-.status
-	call FieldInfoBox2
-.empty_columns
+	jr z, .draw
+	ld hl, StatusInfoEffects
+	dec a
+	jr z, .draw
+	ld hl, OtherInfoEffects
+.draw
+	lb bc, 1, 5
+	call BattleInfoEffectColumn
+	lb bc, 11, 5
+	call BattleInfoEffectColumn
 	hlcoord 1, 5
 	call .empty_column
 	hlcoord 11, 5
@@ -1310,6 +1315,75 @@ FieldStatusInfoBox:
 	ld de, FieldTexts.empty
 	jmp PlaceString
 .pop_return
+	pop hl
+	ret
+
+BattleInfoEffectColumn:
+; hl -> effect table, bc -> column/row. Return hl -> next side's table.
+	ld a, [hli]
+	and a
+	ret z
+	push bc
+	ld b, a ; active bit mask, or $ff for a nonzero timer
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	ld a, [de]
+	and b
+	pop bc
+	jr z, .inactive
+	call .draw
+	jr .next
+.inactive
+	ld de, 5 ; skip label, counter pointer and format
+	add hl, de
+.next
+	inc c
+	jr BattleInfoEffectColumn
+
+.draw
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	push hl
+	push bc
+	call CoordsBCtoHL
+	call PlaceString
+	pop bc
+	pop hl
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	ld a, [hli] ; 0: label only; 2/3: digits; $82: packed Disable timer
+	and a
+	ret z
+	push hl
+	push bc
+	bit 7, a
+	jr z, .counter
+	ld a, [de]
+	and $f ; the high nybble is the disabled move slot
+	ld [wStringBuffer5], a
+	ld de, wStringBuffer5
+	ld a, 2
+.counter
+	push af
+	cp 3
+	ld a, 6
+	jr nz, .offset
+	dec a
+.offset
+	add b
+	ld b, a
+	call CoordsBCtoHL
+	pop af
+	ld c, a
+	ld b, 1
+	call PrintNum
+	pop bc
 	pop hl
 	ret
 
@@ -1382,299 +1456,84 @@ FieldStatusPagesLayout:
 .place_turns
 	jmp PlaceString
 
-FieldInfoBox1:
-	lb bc, 1, 5
-	ld de, FieldTexts.spikes
-	call FieldInfoBox1Spikes
-	lb bc, 1, 6
-	ld de, FieldTexts.toxicspikes
-	call FieldInfoBox1ToxicSpikes
-	lb bc, 1, 7
-	ld de, FieldTexts.stickyweb
-	call FieldInfoBox1StickyWeb
-	lb bc, 1, 8
-	ld de, FieldTexts.stealthrock
-	call FieldInfoBox1StealthRock
-	lb bc, 1, 10
-	call FieldInfoBox1Reflect
-	lb bc, 1, 11
-	call FieldInfoBox1LScreen
-	lb bc, 1, 12
-	call FieldInfoBox2Safeguard
-	ld de, FieldTexts.mist
-	ld a, [wPlayerMistCount]
-	and a
-	jr z, .enemy_mist
-	lb bc, 1, 13
-	call FieldInfoBoxStatus
-.enemy_mist
-	ld a, [wEnemyMistCount]
-	and a
-	ret z
-	lb bc, 11, 13
-	jmp FieldInfoBoxStatus
+; Fixed rows are ordered by battle impact, then persistence: knockout threats,
+; lasting damage/control, and shorter effects. Hazards persist until removed.
+; Counter formats reserve the rightmost two or three tiles; $82 masks Disable.
+MACRO battle_info_effect
+	db \1
+	dw \2, FieldTexts.\3, \4
+	db \5
+ENDM
 
-FieldInfoBox2:
-	ld a, [wPlayerSubStatus5]
-	bit SUBSTATUS_TOXIC, a
-	jr z, .enemy_toxic
-	lb bc, 1, 5
-	ld de, wPlayerToxicCount
-	call FieldInfoBox1Toxic
-.enemy_toxic
-	ld a, [wEnemySubStatus5]
-	bit SUBSTATUS_TOXIC, a
-	jr z, .confusion
-	lb bc, 11, 5
-	ld de, wEnemyToxicCount
-	call FieldInfoBox1Toxic
-.confusion
-; confused
-	ld de, FieldTexts.confused
-	ld a, [wPlayerSubStatus3]
-	bit SUBSTATUS_CONFUSED, a
-	jr z, .enemy_confuse
-	lb bc, 1, 6
-	call FieldInfoBoxStatus
-.enemy_confuse
-	ld a, [wEnemySubStatus3]
-	bit SUBSTATUS_CONFUSED, a
-	jr z, .player_encore
-	lb bc, 11, 6
-	call FieldInfoBoxStatus
+FieldInfoEffects:
+; Player
+	battle_info_effect 1 << SCREENS_STEALTH_ROCK, wPlayerScreens, stealthrock, 0, 0
+	battle_info_effect 1 << SCREENS_SPIKES, wPlayerScreens, spikes, 0, 0
+	battle_info_effect 1 << SCREENS_TOXIC_SPIKES, wPlayerScreens, toxicspikes, 0, 0
+	battle_info_effect 1 << SCREENS_STICKY_WEB, wPlayerScreens, stickyweb, 0, 0
+	battle_info_effect 1 << SCREENS_REFLECT, wPlayerScreens, reflect, wPlayerReflectCount, 2
+	battle_info_effect 1 << SCREENS_LIGHT_SCREEN, wPlayerScreens, lightscreen, wPlayerLightScreenCount, 2
+	battle_info_effect 1 << SCREENS_SAFEGUARD, wPlayerScreens, safeguard, wPlayerSafeguardCount, 2
+	battle_info_effect 1 << SCREENS_MIST, wPlayerScreens, mist, wPlayerMistCount, 2
+	db 0
+; Enemy
+	battle_info_effect 1 << SCREENS_STEALTH_ROCK, wEnemyScreens, stealthrock, 0, 0
+	battle_info_effect 1 << SCREENS_SPIKES, wEnemyScreens, spikes, 0, 0
+	battle_info_effect 1 << SCREENS_TOXIC_SPIKES, wEnemyScreens, toxicspikes, 0, 0
+	battle_info_effect 1 << SCREENS_STICKY_WEB, wEnemyScreens, stickyweb, 0, 0
+	battle_info_effect 1 << SCREENS_REFLECT, wEnemyScreens, reflect, wEnemyReflectCount, 2
+	battle_info_effect 1 << SCREENS_LIGHT_SCREEN, wEnemyScreens, lightscreen, wEnemyLightScreenCount, 2
+	battle_info_effect 1 << SCREENS_SAFEGUARD, wEnemyScreens, safeguard, wEnemySafeguardCount, 2
+	battle_info_effect 1 << SCREENS_MIST, wEnemyScreens, mist, wEnemyMistCount, 2
+	db 0
 
-; encored
-.player_encore
-	ld de, FieldTexts.encored
-	ld a, [wPlayerSubStatus5]
-	bit SUBSTATUS_ENCORED, a
-	jr z, .enemy_encore
-	lb bc, 1, 7
-	call FieldInfoBoxStatus
-.enemy_encore
-	ld a, [wEnemySubStatus5]
-	bit SUBSTATUS_ENCORED, a
-	jr z, .player_disable
-	lb bc, 11, 7
-	call FieldInfoBoxStatus
+StatusInfoEffects:
+; Player
+	battle_info_effect 1 << SUBSTATUS_PERISH, wPlayerSubStatus1, perish, wPlayerPerishCount, 2
+	battle_info_effect 1 << SUBSTATUS_CURSE, wPlayerSubStatus1, curse, 0, 0
+	battle_info_effect 1 << SUBSTATUS_TOXIC, wPlayerSubStatus5, toxic, wPlayerToxicCount, 3
+	battle_info_effect 1 << SUBSTATUS_LEECH_SEED, wPlayerSubStatus4, leech_seed, 0, 0
+	battle_info_effect 1 << SUBSTATUS_IN_LOVE, wPlayerSubStatus1, in_love, 0, 0
+	battle_info_effect 1 << SUBSTATUS_ENCORED, wPlayerSubStatus5, encored, wPlayerEncoreCount, 2
+	battle_info_effect $ff, wPlayerTauntCount, taunt, wPlayerTauntCount, 2
+	battle_info_effect $ff, wDisabledMove, disabled, wPlayerDisableCount, $82
+	battle_info_effect 1 << SUBSTATUS_CONFUSED, wPlayerSubStatus3, confused, wPlayerConfuseCount, 2
+	db 0
+; Enemy
+	battle_info_effect 1 << SUBSTATUS_PERISH, wEnemySubStatus1, perish, wEnemyPerishCount, 2
+	battle_info_effect 1 << SUBSTATUS_CURSE, wEnemySubStatus1, curse, 0, 0
+	battle_info_effect 1 << SUBSTATUS_TOXIC, wEnemySubStatus5, toxic, wEnemyToxicCount, 3
+	battle_info_effect 1 << SUBSTATUS_LEECH_SEED, wEnemySubStatus4, leech_seed, 0, 0
+	battle_info_effect 1 << SUBSTATUS_IN_LOVE, wEnemySubStatus1, in_love, 0, 0
+	battle_info_effect 1 << SUBSTATUS_ENCORED, wEnemySubStatus5, encored, wEnemyEncoreCount, 2
+	battle_info_effect $ff, wEnemyTauntCount, taunt, wEnemyTauntCount, 2
+	battle_info_effect $ff, wEnemyDisabledMove, disabled, wEnemyDisableCount, $82
+	battle_info_effect 1 << SUBSTATUS_CONFUSED, wEnemySubStatus3, confused, wEnemyConfuseCount, 2
+	db 0
 
-; disabled
-.player_disable
-	ld de, FieldTexts.disabled
-	ld a, [wDisabledMove]
-	and a
-	jr z, .enemy_disable
-	lb bc, 1, 8
-	call FieldInfoBoxStatus
-.enemy_disable
-	ld a, [wEnemyDisabledMove]
-	and a
-	jr z, .player_taunt
-	lb bc, 11, 8
-	call FieldInfoBoxStatus
+OtherInfoEffects:
+; Player
+; Trapping is recorded on the opponent, not on the affected mon.
+	battle_info_effect 1 << SUBSTATUS_DESTINY_BOND, wPlayerSubStatus5, destiny_bond, 0, 0
+	battle_info_effect 1 << SUBSTATUS_CANT_RUN, wEnemySubStatus5, trapped, 0, 0
+	battle_info_effect $ff, wPlayerWrapCount, bound, wPlayerWrapCount, 2
+	battle_info_effect 1 << SUBSTATUS_SUBSTITUTE, wPlayerSubStatus4, sub_hp, wPlayerSubstituteHP, 3
+	battle_info_effect 1 << SUBSTATUS_FOCUS_ENERGY, wPlayerSubStatus4, focus, 0, 0
+	battle_info_effect 1 << SUBSTATUS_IDENTIFIED, wPlayerSubStatus1, identified, 0, 0
+	battle_info_effect 1 << SUBSTATUS_CURLED, wPlayerSubStatus2, curled, 0, 0
+	db 0
+; Enemy
+; Trapping is recorded on the opponent, not on the affected mon.
+	battle_info_effect 1 << SUBSTATUS_DESTINY_BOND, wEnemySubStatus5, destiny_bond, 0, 0
+	battle_info_effect 1 << SUBSTATUS_CANT_RUN, wPlayerSubStatus5, trapped, 0, 0
+	battle_info_effect $ff, wEnemyWrapCount, bound, wEnemyWrapCount, 2
+	battle_info_effect 1 << SUBSTATUS_SUBSTITUTE, wEnemySubStatus4, sub_hp, wEnemySubstituteHP, 3
+	battle_info_effect 1 << SUBSTATUS_FOCUS_ENERGY, wEnemySubStatus4, focus, 0, 0
+	battle_info_effect 1 << SUBSTATUS_IDENTIFIED, wEnemySubStatus1, identified, 0, 0
+	battle_info_effect 1 << SUBSTATUS_CURLED, wEnemySubStatus2, curled, 0, 0
+	db 0
 
-; taunt
-.player_taunt
-    ld de, FieldTexts.taunt
-    ld a, [wPlayerTauntCount]
-    and a
-    jr z, .enemy_taunt
-    lb bc, 1, 9
-    call FieldInfoBoxStatus
-.enemy_taunt
-    ld a, [wEnemyTauntCount]
-    and a
-	jr z, .leech_seed
-    lb bc, 11, 9
-    call FieldInfoBoxStatus
-
-; leech seed
-.leech_seed
-	ld de, FieldTexts.leech_seed
-	ld a, [wPlayerSubStatus4]
-	bit SUBSTATUS_LEECH_SEED, a
-	jr z, .enemy_leech_seed
-	lb bc, 1, 10
-	call FieldInfoBoxStatus
-.enemy_leech_seed
-	ld a, [wEnemySubStatus4]
-	bit SUBSTATUS_LEECH_SEED, a
-	ret z
-	lb bc, 11, 10
-	jmp FieldInfoBoxStatus
-
-FieldInfoBox1Reflect: ; input: bc -> coords
-	ld hl, wPlayerScreens
-	ld de, wPlayerReflectCount
-	bit 4, [hl]
-	jr z, .enemy
-	ld hl, FieldTexts.reflect
-	push bc
-	call FieldInfoBoxPlaceElement
-	pop bc
-.enemy
-	ld hl, wEnemyScreens
-	ld de, wEnemyReflectCount
-	bit 4, [hl]
-	ret z
-	ld a, b
-	add 10
-	ld b, a
-	ld hl, FieldTexts.reflect
-	jmp FieldInfoBoxPlaceElement
-	
-FieldInfoBox1LScreen: ; input: bc -> coords
-	ld hl, wPlayerScreens
-	ld de, wPlayerLightScreenCount
-	bit 3, [hl]
-	jr z, .enemy
-	ld hl, FieldTexts.lightscreen
-	push bc
-	call FieldInfoBoxPlaceElement
-	pop bc
-.enemy
-	ld hl, wEnemyScreens
-	ld de, wEnemyLightScreenCount
-	bit 3, [hl]
-	ret z
-	ld a, b
-	add 10
-	ld b, a
-	ld hl, FieldTexts.lightscreen
-	jmp FieldInfoBoxPlaceElement
-
-FieldInfoBox1Spikes: ; input: bc -> coords
-	ld hl, wPlayerScreens
-	bit 0, [hl]
-	jr z, .enemy
-	push de
-	call CoordsBCtoHL
-	push bc
-	call PlaceString
-	pop bc
-	pop de
-.enemy
-	ld hl, wEnemyScreens
-	bit 0, [hl]
-	ret z
-	ld a, b
-	add 10
-	ld b, a
-	call CoordsBCtoHL
-	jmp PlaceString
-
-FieldInfoBox1ToxicSpikes: ; input: bc -> coords
-	ld hl, wPlayerScreens
-	bit 6, [hl]
-	jr z, .enemy
-	push de
-	call CoordsBCtoHL
-	push bc
-	call PlaceString
-	pop bc
-	pop de
-.enemy
-	ld hl, wEnemyScreens
-	bit 6, [hl]
-	ret z
-	ld a, b
-	add 10
-	ld b, a
-	call CoordsBCtoHL
-	jmp PlaceString
-
-FieldInfoBox1StickyWeb: ; input: bc -> coords
-	ld hl, wPlayerScreens
-	bit 7, [hl]
-	jr z, .enemy
-	push de
-	call CoordsBCtoHL
-	push bc
-	call PlaceString
-	pop bc
-	pop de
-.enemy
-	ld hl, wEnemyScreens
-	bit 7, [hl]
-	ret z
-	ld a, b
-	add 10
-	ld b, a
-	call CoordsBCtoHL
-	jmp PlaceString
-
-FieldInfoBox1StealthRock: ; input: bc -> coords
-	ld hl, wPlayerScreens
-	bit 5, [hl]
-	jr z, .enemy
-	push de
-	call CoordsBCtoHL
-	push bc
-	call PlaceString
-	pop bc
-	pop de
-.enemy
-	ld hl, wEnemyScreens
-	bit 5, [hl]
-	ret z
-	ld a, b
-	add 10
-	ld b, a
-	call CoordsBCtoHL
-	jmp PlaceString
-
-FieldInfoBox2Safeguard:
-	ld hl, wPlayerScreens
-	ld de, wPlayerSafeguardCount
-	bit 2, [hl]
-	jr z, .enemy
-	ld hl, FieldTexts.safeguard
-	push bc
-	call FieldInfoBoxPlaceElement
-	pop bc
-.enemy
-	ld hl, wEnemyScreens
-	ld de, wEnemySafeguardCount
-	bit 2, [hl]
-	ret z
-	ld a, b
-	add 10
-	ld b, a
-	ld hl, FieldTexts.safeguard
-	jr FieldInfoBoxPlaceElement
-
-FieldInfoBoxStatus: ; input: bc -> coords, de -> text
-	push de
-	call CoordsBCtoHL
-	call PlaceString
-	pop de
-	ret
-	
-FieldInfoBox1Toxic: ; input: bc -> coords , de -> count
-	ld hl, FieldTexts.toxic
-	push hl
-	push bc
-	call FieldInfoBoxPlaceElement
-	pop bc
-	pop hl
-	ret
-	
-FieldInfoBoxPlaceElement: ; bc -> coords, hl -> label, de -> count
-; Reserve the final two tiles of each column for a right-aligned count.
-	push de
-	ld d, h
-	ld e, l
-	call CoordsBCtoHL
-	push bc
-	call PlaceString
-	pop bc
-	ld a, b
-	add 6
-	ld b, a
-	call CoordsBCtoHL
-	pop de
-	lb bc, 1, 2
-	jmp PrintNum
+PURGE battle_info_effect
 
 MainText:
 .page1:             db "◀ Page 1/6 ▶@"
@@ -1685,8 +1544,9 @@ MainText:
 .page2:             db "◀ Page 2/6 ▶@"
 .page2_content:     db " Stat Changes @"
 .page3:             db "◀ Page 3/6 ▶@"
-.page3_content:     db "FIELD  Sel:Status@"
-.page3_status:      db "STATUS Sel:Field @"
+.page3_content:     db "Field /Sel:Status@"
+.page3_status:      db "Status/Sel:Other @"
+.page3_other:       db "Other /Sel:Field @"
 .page4:             db "◀ Page 4/6 ▶@"
 .page4_content:     db " Player Info  @"
 .page5:             db "◀ Page 5/6 ▶@"
@@ -1733,11 +1593,21 @@ FieldTexts:
 .trickroom:   db "T.Room@"
 .safeguard:   db "S.Grd@"
 .mist:        db "Mist@"
-.confused:    db "Confused@"
-.encored:     db "Encored@"
-.disabled:    db "Disabled@"
+.confused:    db "Conf.@"
+.encored:     db "Encor@"
+.disabled:    db "Disab@"
 .taunt:       db "Taunt@"
 .leech_seed:  db "Seeded@"
+.perish:      db "Perish@"
+.curse:       db "Cursed@"
+.in_love:     db "In Love@"
+.destiny_bond: db "D.Bond@"
+.trapped:     db "Trapped@"
+.bound:       db "Bound@"
+.sub_hp:      db "SubHP@"
+.focus:       db "Focus@"
+.identified:  db "Ident.@"
+.curled:      db "Curled@"
 .turns:       db " turns@"
 .turn:        db " turn@"
 
@@ -1755,9 +1625,13 @@ JoyWaitAorBorDPADInfoTrainer:
 	jr nz, .not_select
 	ld de, SFX_SWITCH_POCKETS
 	call PlaySFX
-	ld hl, wTrainerInfoShowStatus
+	ld hl, wTrainerInfoEffectView
 	ld a, [hl]
-	xor 1
+	inc a
+	cp 3
+	jr c, .store_view
+	xor a
+.store_view
 	ld [hl], a
 	call UpdatePageText
 	call FieldStatusInfoBox
@@ -1892,10 +1766,13 @@ UpdatePageText:
 	ld de, MainText.page3
 	call PlaceString
 	ld de, MainText.page3_content
-	ld a, [wTrainerInfoShowStatus]
+	ld a, [wTrainerInfoEffectView]
 	and a
 	jr z, .done
 	ld de, MainText.page3_status
+	dec a
+	jr z, .done
+	ld de, MainText.page3_other
 	jr .done
 
 .page_4
