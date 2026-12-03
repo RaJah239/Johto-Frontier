@@ -1446,7 +1446,8 @@ wJoypadDisable::
 ; bit 7: soft reset in progress
 	db
 
-	ds 1
+; Options Menu description page (0 or 1).
+wOptionsDescriptionPage:: db
 
 wInBattleTowerBattle::
 ; 0 not in BattleTower-Battle

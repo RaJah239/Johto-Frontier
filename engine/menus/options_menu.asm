@@ -31,6 +31,19 @@ _Option:
 	ldh a, [hJoyPressed]
 	and START | B_BUTTON
 	jr nz, .ExitOptions
+	ldh a, [hJoyPressed]
+	and A_BUTTON
+	jr z, .not_a
+	ld a, [wJumptableIndex]
+	cp NUM_OPTIONS - 1 ; A on Done still exits.
+	jr z, .ExitOptions
+	ld a, [wOptionsDescriptionPage]
+	xor 1
+	ld [wOptionsDescriptionPage], a
+	call OptionsMenu_DrawDescription
+	jr .wait
+
+.not_a
 	call OptionsControl
 	jr c, .dpad
 	call GetOptionPointer
@@ -1992,6 +2005,8 @@ OptionsMenu_PlaceValue:
 	jmp AddNTimes
 
 Options_UpdateCursorPosition:
+	xor a
+	ld [wOptionsDescriptionPage], a
 	hlcoord 1, 0
 	ld de, SCREEN_WIDTH
 ; Blank only the option rows (rows 0 to 2 * OPTIONS_VISIBLE_ROWS - 1).
@@ -2020,14 +2035,37 @@ OptionsMenu_DrawDescription:
 	lb bc, 2, SCREEN_WIDTH - 2
 	call Textbox
 	ld a, [wJumptableIndex]
+	cp NUM_OPTIONS - 1
+	jr z, .lookup
+	hlcoord 13, SCREEN_HEIGHT - 1
+	ld de, .PageIndicator
+	call PlaceString
+	ld a, [wOptionsDescriptionPage]
+	add "1"
+	hlcoord 15, SCREEN_HEIGHT - 1
+	ld [hl], a
+.lookup
+	ld a, [wJumptableIndex]
 	ld hl, .Descriptions
 	ld bc, 2
 	call AddNTimes
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
+	ld a, [wOptionsDescriptionPage]
+	and a
+	jr z, .place
+; Each description stores two consecutive @-terminated pages.
+.next_page
+	ld a, [de]
+	inc de
+	cp "@"
+	jr nz, .next_page
+.place
 	hlcoord TEXTBOX_INNERX, DESCRIPTION_TEXT_Y
 	jmp PlaceString
+
+.PageIndicator: db "A:1/2@"
 
 .Descriptions:
 ; One entry per option, in the same order as .Labels and .Pointers.
@@ -2072,39 +2110,75 @@ OptionsMenu_DrawDescription:
 	assert_table_length NUM_OPTIONS
 
 .DescTextSpeed:       db "Adjust the text<LF>speed.@"
+	db "Fast: Type text.<LF>Instant: no delay.@"
 .DescBattleScene:     db "Turn On or Off<LF>Battle Animations.@"
+	db "Off: Skip move<LF>animations.@"
 .DescSound:           db "Music/BGB Audio:<LF>Mono, Stereo, Off.@"
+	db "Off: Stop music.<LF>Sound FX remain.@"
 .DescRealTimeClock:   db "Off: time runs on-<LF>ly while playing.@"
+	db "Off: 6x speed.<LF>On: real time.@"
 .DescRunningShoes:    db "Set default to<LF>run or walk.@"
+	db "Hold B to use the<LF>other walk speed.@"
 .DescScaledExp:       db "Scaled or Zero;<LF>Normal post-Champ.@"
+	db "Zero: No EXP gain.<LF>Gauntlet: Scaled.@"
 .DescQuickNurse:      db "#mon Center<LF>fast or slow heal.@"
+	db "Quick: Shorten<LF>the healing visit.@"
 .DescWeatherText:     db "Weather lingers or<LF>ends text.@"
+	db "Off: Skip weather<LF>update messages.@"
 .DescWeatherEffects:  db "Overworld rain,<LF>snow, sand & sun.@"
+	db "Off: Hide weather<LF>visual effects.@"
 .DescIntrosOutros:    db "Encounter & Battle<LF>intros & outros.@"
+	db "Off: Skip these<LF>battle sequences.@"
 .DescMonCries:        db "Also disables<LF>Knockout Flair.@"
+	db "Off: Skip #mon<LF>cries in battle.@"
 .DescDamageInfo:      db "Damage range and<LF>foe's HP numbers.@"
+	db "On: See damage in<LF>the move info box.@"
 .DescRematchPrompt:   db "Which comes first:<LF>'Yes' or 'No'.@"
+	db "Choose the first<LF>rematch answer.@"
 .DescPokepics:        db "Viewing overworld<LF>#pics.@"
+	db "Off: Skip #mon<LF>picture displays.@"
 .DescFieldActions:    db "Normal or Quick<LF>Field Actions.@"
+	db "Quick: Shorten<LF>field move scenes.@"
 .DescStatSkipMessages:db "Stat Up or Down<LF>messages.@"
+	db "Skip: Hide stat<LF>change messages.@"
 .DescEffectiveText:   db "Show Effectiveness<LF>text or not.@"
+	db "Off: Hide move<LF>effectiveness text@"
 .DescStatusText:      db "Status text in<LF>battles.@"
+	db "Off: Skip battle<LF>status messages.@"
 .DescFieldHazardsText:db "S.Rock, Spikes and<LF>T.Spikes text.@"
+	db "Off: Skip hazard<LF>battle messages.@"
 .DescRecoilText:      db "Set battle recoil<LF>text On or Off.@"
-.DescKnockoutFlair:   db "Foe's animate<LF>after knockout.@"
+	db "Off: Hide recoil<LF>damage messages.@"
+.DescKnockoutFlair:   db "Foes animate<LF>after knockout.@"
+	db "On: Animate foes<LF>after a knockout.@"
 .DescAbilityBanners:  db "Display ability<LF>activation banner.@"
+	db "No: Hide ability<LF>banners in battle.@"
 .DescExpShare:        db "Share Experience<LF>with the party.@"
+	db "Gauntlet runs keep<LF>Exp.Share On.@"
 .DescExpNLvUp:        db "EXP Gain, Level Up<LF>and Stat Gains.@"
+	db "Skip: Hide EXP and<LF>level-up messages.@"
 .DescNicknaming:      db "Nickname hatched<LF>or caught #mon.@"
+	db "Off: Skip asking<LF>for a nickname.@"
 .DescMinimalDialogue: db "Removes or reduces<LF>all NPC text.@"
+	db "Normal: Keep the<LF>full NPC dialogue.@"
 .DescTurboAButton:    db "Hold 'A' briefly<LF>to rapid-fire 'A'.@"
+	db "Off: Each A press<LF>is a single input.@"
 .DescTurboBButton:    db "Hold 'B' to rapid-<LF>'B'.@"
+	db "Off: Each B press<LF>is a single input.@"
 .DescQuickSave:       db "Long press 'Start'<LF>to save the game.@"
+	db "Off: Use Save in<LF>the menu instead.@"
 .DescFastBoot:        db "Intro, Main Menu,<LF>or In Game.@"
+	db "Choose where the<LF>game starts up.@"
 .DescHardMode:        db "20<%> trainer boost<LF>Sp/Atk & Sp/Def.@"
+	db "Locked during the<LF>League challenge.@"
 .DescAutoBicycle:     db "Automount Bicycle<LF>when outdoors.@"
+	db "Off: Mount the<LF>Bicycle manually.@"
 .DescBikeTurning:     db "Slow Bicycle<LF>turning speed.@"
+	db "Normal: Keep the<LF>usual turn speed.@"
 .DescBicycleMusic:    db "Skip Bicycle Music<LF>when riding.@"
+	db "Off: Keep playing<LF>the map's music.@"
 .DescSurfMusic:       db "Skip Surfing Music<LF>when surfing.@"
+	db "Off: Keep playing<LF>the map's music.@"
 .DescFrame:           db "Select your border<LF>of textboxes.@"
+	db "Left or Right:<LF>preview borders.@"
 .DescDone:            db "Save and Exit.<LF>@"
