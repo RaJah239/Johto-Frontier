@@ -1025,6 +1025,9 @@ BattlerDetailsInfoBox:
 .moves_heading
 	hlcoord 1, 5
 	call PlaceString
+	hlcoord 15, 5
+	ld de, .PPString
+	call PlaceString
 
 	; Both sides use their live battle moves, including transformed moves.
 	ld hl, wEnemyMonMoves
@@ -1109,6 +1112,7 @@ BattlerDetailsInfoBox:
 .NoItem db "None@"
 .FoeMovesString db "Foe's Moves:@"
 .PlayerMovesString db "Your Moves:@"
+.PPString db "PP@"
 .LastMoveString db "Last Move used:@"
 
 FoeAbilityPageInfoBox:
