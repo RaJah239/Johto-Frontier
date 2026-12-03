@@ -10,6 +10,7 @@ DoBattle:
 	ld [wAISwitchCount], a
 	ld [wAIPlayerSwitchCount], a
 	ld [wAIPlayerSeenMons], a
+	ld [wTrainerInfoSeenEnemyMons], a
 	ld [wAILastWinsVs], a
 	ld [wAIBadSwitched], a
 	ld [wAIBadStayed], a
@@ -2643,6 +2644,10 @@ LoadEnemyMonToSwitchTo:
 	ld [wTempEnemyMonSpecies], a
 	ld [wCurPartySpecies], a
 	call LoadEnemyMon
+	; This slot has been committed to the send-out, including forced switches.
+	ld a, [wCurOTMon]
+	ld hl, wTrainerInfoSeenEnemyMons
+	call AI_SetSlotBit
 	call MaybePlayFinalPokemonMusic
 
 	ld a, [wCurPartySpecies]

@@ -1131,8 +1131,17 @@ FoePartyInfoBox:
 	and a
 	ret z
 	ld hl, wOTPartyMon1
-	lb bc, 0, 2 ; party index, name/status row
+	lb bc, 0, 3 ; party index, name/status row
 .row
+	push bc
+	ld a, [wTrainerInfoSeenEnemyMons]
+	inc b
+.seen_bit
+	rrca
+	dec b
+	jr nz, .seen_bit
+	pop bc
+	jr nc, .next_slot
 	push hl
 	push bc
 	ld a, [hl]
@@ -1196,14 +1205,15 @@ FoePartyInfoBox:
 	call PrintNum
 	pop bc
 	pop hl
+	inc c
+	inc c
+.next_slot
 	ld de, PARTYMON_STRUCT_LENGTH
 	add hl, de
 	inc b
-	inc c
-	inc c
 	ld a, [wOTPartyCount]
 	cp b
-	jr nz, .row
+	jmp nz, .row
 	ret
 
 .title db " Enemy Party @"
