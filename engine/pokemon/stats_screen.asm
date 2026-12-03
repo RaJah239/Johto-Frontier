@@ -826,7 +826,7 @@ LoadOrangePage:
 	call EventFlagAction
 	ld a, c
 	and a
-	jr nz, StatsScreen_PrintEVs
+	jmp nz, StatsScreen_PrintEVs
 	ret
 
 .print_default_screen:
@@ -879,9 +879,50 @@ StatsScreen_Print_HiddenPow_Info:
 .done
     ld [wNamedObjectIndex], a
 	farcall GetTypeName
+	; Only the current type's letters are needed. Tiles $42-$49 are free
+	; between the page graphics ($31-$41) and EXP bar ($55-$5e).
+	ld a, BANK(sScratch)
+	call OpenSRAM
+	ld hl, wStringBuffer1
+	ld de, sScratch
+	ld c, 0
+.unown_letter
+	ld a, [hl]
+	cp "@"
+	jr z, .load_font
+	and %11011111 ; uppercase
+	sub "A"
+	push hl
+	push bc
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	ld bc, UnownFont
+	add hl, bc
+	ld bc, 1 tiles
+	ld a, BANK(UnownFont)
+	call FarCopyBytes
+	pop bc
+	pop hl
+	ld a, c
+	add $42
+	ld [hli], a
+	inc c
+	jr .unown_letter
+
+.load_font
+	; Keep color 0 as the page background and color 3 as black ink.
+	ld de, sScratch
+	ld hl, vTiles2 tile $42
+	ld b, BANK(StatsScreen_Print_HiddenPow_Info)
+	call Request2bpp
+	call CloseSRAM
 	ld de, wStringBuffer1
 	hlcoord 2, 17
-	jmp PlaceString
+	jmp PlaceTileString
 
 HiddenPowerTypeString: db "Core Trait:@"
 
