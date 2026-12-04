@@ -80,7 +80,7 @@ BlackthornGymClairScript:
 	reloadmapafterbattle
 	setevent EVENT_BEAT_CLAIR
 	callasm ScoreAddOne
-	setevent EVENT_UNLOCK_STAT_SCREEN_EFFORT_VALUES
+	setevent EVENT_UNLOCK_STAT_SCREEN_EFFORT_VALUES ; TODOTEXT have clair explain about your effort
 	opentext
 	writethistext
 		text "<PLAYER> received"
