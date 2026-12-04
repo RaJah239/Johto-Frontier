@@ -179,6 +179,10 @@ StepPartyFollower::
 	ld a, [wPlayerState]
 	cp PLAYER_BIKE
 	jmp z, .bike
+	cp PLAYER_SURF
+	ret z
+	cp PLAYER_SURF_PIKA
+	ret z
 	ld a, [wFollowerStowed]
 	and a
 	ret nz
@@ -378,7 +382,7 @@ StepPartyFollower::
 	ld [wFollowerBallTimer], a
 	ret
 
-RecallPartyFollowerForBike::
+RecallPartyFollowerForRide::
 	call RecallPartyFollower
 	xor a
 	ld [wFollowerStowed], a

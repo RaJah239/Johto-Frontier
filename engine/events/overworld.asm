@@ -538,6 +538,7 @@ UsedSurfScript:
 	; fallthrough
 
 AutoSurfScript:
+	callasm RecallPartyFollowerForRide
 	readmem wSurfingPlayerState
 	writevar VAR_MOVEMENT
 
@@ -2158,7 +2159,7 @@ BikeFunction:
 Script_GetOnBike:
 	refreshmap
 	special UpdateTimePals
-	callasm RecallPartyFollowerForBike
+	callasm RecallPartyFollowerForRide
 	loadvar VAR_MOVEMENT, PLAYER_BIKE
 	isfieldactionssettoquick
 	iftrue .skip
@@ -2170,7 +2171,7 @@ Script_GetOnBike:
 	end
 
 Script_GetOnBike_Register:
-	callasm RecallPartyFollowerForBike
+	callasm RecallPartyFollowerForRide
 	loadvar VAR_MOVEMENT, PLAYER_BIKE
 	closetext
 	special UpdatePlayerSprite
