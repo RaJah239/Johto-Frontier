@@ -1,4 +1,4 @@
-MoveDeletersHouse_MapEvents:
+TutorHouse_MapEvents:
 	def_warp_events
 	warp_event  2,  7, BLACKTHORN_CITY, 6
 	warp_event  3,  7, BLACKTHORN_CITY, 6
@@ -15,11 +15,11 @@ MoveDeletersHouse_MapEvents:
 	object_event  5,  4, SPRITE_BEAUTY, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, BlackthornTutor1Script, -1
 
 	object_const_def
-	const MOVEDELETERSHOUSE_SUPER_NERD
-	const MOVEDELETERSHOUSE_EGG_TUTOR
-	const MOVEDELETERSHOUSE_OFFENSE_TUTOR
+	const TUTORHOUSE_SUPER_NERD
+	const TUTORHOUSE_EGG_TUTOR
+	const TUTORHOUSE_OFFENSE_TUTOR
 
-MoveDeletersHouse_MapScripts:
+TutorHouse_MapScripts:
 	def_scene_scripts
 
 	def_callbacks
@@ -28,7 +28,7 @@ MoveDeleter:
 	faceplayeropentext
 	special MoveDeletion
 	waitclosetext
-	turnobject MOVEDELETERSHOUSE_SUPER_NERD, UP
+	turnobject TUTORHOUSE_SUPER_NERD, UP
 	end
 
 EggTutorScript:
@@ -64,7 +64,7 @@ EggTutorScript:
 .WantToTeachAnEggMoveAfterIntro:
 	special EggMaster
 	waitclosetext
-	turnobject MOVEDELETERSHOUSE_EGG_TUTOR, RIGHT
+	turnobject TUTORHOUSE_EGG_TUTOR, RIGHT
 	end
 
 BlackthornTutor1Script:
@@ -100,7 +100,7 @@ BlackthornTutor1Script:
 		text "Maybe next time?"
 		done
 	waitclosetext
-	turnobject MOVEDELETERSHOUSE_OFFENSE_TUTOR, LEFT
+	turnobject TUTORHOUSE_OFFENSE_TUTOR, LEFT
 	end
 
 .RockSlide:
@@ -130,7 +130,7 @@ BlackthornTutor1Script:
 		line "change your mind."
 		done
 	waitclosetext
-	turnobject MOVEDELETERSHOUSE_OFFENSE_TUTOR, LEFT
+	turnobject TUTORHOUSE_OFFENSE_TUTOR, LEFT
 	end
 	
 .NotEnoughMoney:
@@ -139,7 +139,7 @@ BlackthornTutor1Script:
 		line "enough coins…"
 		done
 	waitclosetext
-	turnobject MOVEDELETERSHOUSE_OFFENSE_TUTOR, LEFT
+	turnobject TUTORHOUSE_OFFENSE_TUTOR, LEFT
 	end
 
 .TeachMove:
@@ -152,7 +152,7 @@ BlackthornTutor1Script:
 		line "as you want."
 		done
 	waitclosetext
-	turnobject MOVEDELETERSHOUSE_OFFENSE_TUTOR, LEFT
+	turnobject TUTORHOUSE_OFFENSE_TUTOR, LEFT
 	end 
 	
 .MoveMenuHeader:

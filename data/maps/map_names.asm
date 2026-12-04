@@ -305,7 +305,7 @@ Blackthorn_Map_Names: ; newgroup BLACKTHORN
 	dw Blackthorn_Map_Name4  ; map_const BLACKTHORN_EMYS_HOUSE
 	dw Blackthorn_Map_Name5  ; map_const BLACKTHORN_MART
 	dw Blackthorn_Map_Name6  ; map_const BLACKTHORN_POKECENTER_1F
-	dw Blackthorn_Map_Name7  ; map_const MOVE_DELETERS_HOUSE
+	dw Blackthorn_Map_Name7  ; map_const TUTOR_HOUSE
 	dw Blackthorn_Map_Name8  ; map_const ROUTE_17
 	dw Blackthorn_Map_Name9  ; map_const ROUTE_18
 	dw Blackthorn_Map_Name10 ; map_const BLACKTHORN_CITY
