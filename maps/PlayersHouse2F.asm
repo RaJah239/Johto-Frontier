@@ -107,6 +107,7 @@ if DEF(_DEBUG)
 	clearflag ENGINE_BIKE_SHOP_CALL_ENABLED
 	setevent EVENT_GOT_BICYCLE
 	setmapscene DAY_CARE, SCENE_DAYCARE_NOOP
+	setmapscene ROUTE_19, SCENE_ROUTE19_NOOP
 	giveitem COIN_CASE
 	givecoins MAX_COINS
 	; all rods
