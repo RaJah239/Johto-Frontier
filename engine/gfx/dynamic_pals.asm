@@ -35,7 +35,28 @@ EnableDynPalUpdates::
 	ld hl, wPalFlags
 	res DISABLE_DYN_PAL_F, [hl]
 	pop hl
-	; fallthrough to manually run CheckForUsedObjPals
+	jr CheckForUsedObjPals
+
+ReloadMapObjectPals::
+	; OAM still references the previous slot until the next sprite update.
+	; Seed it without reserving it, so NPCs can still take priority.
+	ldh a, [hMapEntryMethod]
+	cp MAPSETUP_CONNECTION
+	jr nz, CheckForUsedObjPals
+	ld a, [wFollowerVisible]
+	and a
+	jr z, CheckForUsedObjPals
+	ld a, [wFollowerPalette]
+	ld hl, wWeatherPalSlot
+	cp [hl]
+	jr z, CheckForUsedObjPals
+	; LoadMapPals applies the completed set once, after the scan.
+	ld hl, wPalFlags
+	set NO_DYN_PAL_APPLY_F, [hl]
+	ld c, a
+	ld a, [wFollowerPalIndex]
+	ld [wNeededPalIndex], a
+	call MarkUsedPal.LoadSlot
 
 CheckForUsedObjPals::
 	push hl
@@ -224,20 +245,8 @@ MarkUsedPal:
 	; Save and remember what pal is loaded where
 	ld c, a
 	ld a, b
-	ld b, 0
-	ld hl, wLoadedObjPal0
-	add hl, bc
-	ld [hl], a
-
-	; Copy the needed pal
 	push bc
-	ld a, c
-	ld bc, 1 palettes
-	ld hl, wOBPals1
-	call AddNTimes
-	ld d, h
-	ld e, l
-	call CopySpritePal
+	call .LoadSlot
 	pop bc
 
 	; Set the corresponding bit in wUsedObjectPals
@@ -261,3 +270,17 @@ MarkUsedPal:
 	scf
 .done
 	jmp PopBCDEHL
+
+.LoadSlot
+	; a = palette index, c = physical OBJ slot
+	ld b, 0
+	ld hl, wLoadedObjPal0
+	add hl, bc
+	ld [hl], a
+	ld a, c
+	ld bc, 1 palettes
+	ld hl, wOBPals1
+	call AddNTimes
+	ld d, h
+	ld e, l
+	jmp CopySpritePal

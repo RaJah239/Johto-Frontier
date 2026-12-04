@@ -914,10 +914,7 @@ LoadMapPals:
 	ld bc, 8 palettes
 	ld a, $ff
 	call ByteFill
-	ld hl, wOBPals2
-	ld bc, 8 palettes
-	ld a, $ff
-	call ByteFill
+	; Keep the displayed palettes intact until the whole set is ready.
 	pop af
 	ldh [rSVBK], a
 	farcall ClearSavedObjPals
@@ -955,7 +952,7 @@ LoadMapPals:
 .finish
 	farcall ApplyMapWeatherPalettes
 	; Reload object palettes after the map tint, so each one is tinted once.
-	farcall CheckForUsedObjPals
+	farcall ReloadMapObjectPals
 	farcall ApplyOBPals
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
