@@ -1,5 +1,7 @@
 DEF NUM_OPTIONS EQU 37
 DEF OPTIONS_VISIBLE_ROWS EQU 7
+DEF EXPERIENCE_OPTION EQU 22
+DEF EXPERIENCE_DESCRIPTION_PAGES EQU 5
 DEF DESCRIPTION_BOX_Y EQU SCREEN_HEIGHT - 4
 DEF DESCRIPTION_TEXT_Y EQU DESCRIPTION_BOX_Y + 1
 
@@ -37,8 +39,14 @@ _Option:
 	ld a, [wJumptableIndex]
 	cp NUM_OPTIONS - 1 ; A on Done still exits.
 	jr z, .ExitOptions
+	call OptionsMenu_DescriptionPageCount
+	ld b, a
 	ld a, [wOptionsDescriptionPage]
-	xor 1
+	inc a
+	cp b
+	jr c, .save_description_page
+	xor a
+.save_description_page
 	ld [wOptionsDescriptionPage], a
 	call OptionsMenu_DrawDescription
 	jr .wait
@@ -164,6 +172,7 @@ OptionsMenu_DrawLabels:
 	dw .RecoilText
 	dw .KnockoutFlair
 	dw .ScaledExp
+	assert (@ - .Labels) / 2 == EXPERIENCE_OPTION
 	dw .ExpShare
 	dw .ExpNLvUp
 	dw .Nicknaming
@@ -203,7 +212,7 @@ OptionsMenu_DrawLabels:
 .RecoilText:       db "Recoil Text@"
 .KnockoutFlair:    db "Knockout Flair@"
 .ScaledExp:        db "Experience Gain@"
-.ExpShare:         db "Exp.Share@"
+.ExpShare:         db "Experience@"
 .ExpNLvUp:         db "Exp & Level Up@"
 .Nicknaming:       db "Nicknaming@"
 .RematchPrompt:    db "Rematch Prompt@"
@@ -435,12 +444,14 @@ Options_ExpShare:
 
 .Display:
 	call OptionsMenu_PlaceValue
+	ld bc, -4 ; Both values fit on the second row starting at column 6.
+	add hl, bc
 	call PlaceString
 	and a
 	ret
 
-.Off: db "Off@"
-.On:  db "On @"
+.Off: db "Participants@"
+.On:  db "Party-wide  @"
 
 Options_RunningShoes:
 	ld hl, wOptions2
@@ -2004,6 +2015,14 @@ OptionsMenu_PlaceValue:
 	ld bc, 2 * SCREEN_WIDTH
 	jmp AddNTimes
 
+OptionsMenu_DescriptionPageCount:
+	ld a, [wJumptableIndex]
+	cp EXPERIENCE_OPTION
+	ld a, EXPERIENCE_DESCRIPTION_PAGES
+	ret z
+	ld a, 2
+	ret
+
 Options_UpdateCursorPosition:
 	xor a
 	ld [wOptionsDescriptionPage], a
@@ -2040,6 +2059,10 @@ OptionsMenu_DrawDescription:
 	hlcoord 13, SCREEN_HEIGHT - 1
 	ld de, .PageIndicator
 	call PlaceString
+	call OptionsMenu_DescriptionPageCount
+	add "0"
+	hlcoord 17, SCREEN_HEIGHT - 1
+	ld [hl], a
 	ld a, [wOptionsDescriptionPage]
 	add "1"
 	hlcoord 15, SCREEN_HEIGHT - 1
@@ -2055,11 +2078,14 @@ OptionsMenu_DrawDescription:
 	ld a, [wOptionsDescriptionPage]
 	and a
 	jr z, .place
-; Each description stores two consecutive @-terminated pages.
+	ld b, a
+; Skip each preceding @-terminated page.
 .next_page
 	ld a, [de]
 	inc de
 	cp "@"
+	jr nz, .next_page
+	dec b
 	jr nz, .next_page
 .place
 	hlcoord TEXTBOX_INNERX, DESCRIPTION_TEXT_Y
@@ -2198,8 +2224,11 @@ OptionsMenu_DrawDescription:
 	db "No: Hide ability<LF>banners in battle.@"
 
 .DescExpShare:
-	db "Share Experience<LF>with the party.@"
-	db "Gauntlet runs keep<LF>Exp.Share On.@"
+	db "Party-wide:<LF>Non-participants:@"
+	db "Before 8 badges:<LF>Gain 50<%> EXP.@"
+	db "With 8 badges:<LF>Gain 100<%> EXP.@"
+	db "Participants only<LF>earn EXP.@"
+	db "Gauntlet locks<LF>Party-wide mode.@"
 
 .DescExpNLvUp:
 	db "EXP Gain, Level Up<LF>and Stat Gains.@"
