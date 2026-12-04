@@ -93,6 +93,7 @@ BattleCommand_KnockOff:
 	ld hl, wPlayerSubStatus5
 	res SUBSTATUS_ENCORED, [hl]
 .continue
+	call RecalculateOpponentItemStats
 	call GetItemName
 	ld hl, KnockOffText
 	jmp StdBattleTextbox

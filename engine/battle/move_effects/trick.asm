@@ -88,6 +88,7 @@ BattleCommand_Trick:
 	ld [de], a
 
 ; Print Trick text
+	call RecalculateBothItemStats
 	farcall AnimateCurrentMove
 	ld hl, TrickText
 	call StdBattleTextbox
