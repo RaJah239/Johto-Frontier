@@ -188,6 +188,9 @@ StepPartyFollower::
 	and a
 	call z, HidePartyFollower
 .step
+	ld a, [wFollowerTrailActive]
+	and a
+	jmp nz, StepFollowerTrail
 	ld a, [wPlayerStepFlags]
 	bit PLAYERSTEP_CONTINUE_F, a
 	jmp z, .stationary
@@ -197,15 +200,19 @@ StepPartyFollower::
 	and a
 	ret z
 
-; Play the player's ledge sound once when the follower takes off.
 	ld a, [wPlayerStepFlags]
 	bit PLAYERSTEP_START_F, a
 	jr z, .move
 	ld a, [wFollowerDistance]
 	cp 2
 	jr nz, .move
+	ld a, 1
+	ld [wFollowerTrailActive], a
+	ld a, 32
+	ld [wFollowerTrailLength], a
 	ld de, SFX_JUMP_OVER_LEDGE
 	call PlaySFX
+	jmp StepFollowerTrail.player_stop
 .move
 ; Move toward the player's previous tile at the player's pixel speed.
 ; During the second half of a ledge jump stay on the takeoff tile.
@@ -234,10 +241,9 @@ StepPartyFollower::
 	ld a, [wFollowerDistance]
 	and a
 	jr z, .finish
-	cp 2
-	jr nz, .speed
-	sla b
-.speed
+	call .move_axis
+	jr .finish
+.move_axis
 	ld a, [wFollowerDirection]
 	ld hl, wFollowerOffsetY
 	cp LEFT
@@ -256,6 +262,7 @@ StepPartyFollower::
 	ld a, [hl]
 	add b
 	ld [hl], a
+	ret
 .finish
 	ld a, [wPlayerStepFlags]
 	bit PLAYERSTEP_STOP_F, a
@@ -383,6 +390,168 @@ StepPartyFollower::
 	ld a, 12
 	ld [wFollowerBallTimer], a
 	ret
+
+; A ledge takes the same 32 ticks and one pixel per tick as the player.
+; Queue completed player steps while airborne so turns are replayed in
+; order. Once landed, walk faster through the backlog, then resume sync.
+StepFollowerTrail:
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_START_F, a
+	jr z, .player_stop
+	call StepPartyFollower.start
+	ld a, [wFollowerVisible]
+	and a
+	ret z
+	ld a, [wFollowerPendingDistance]
+	and a
+	jr z, .player_stop
+	ld b, a
+	ld a, [wFollowerTrailCount]
+	cp 8
+	jmp nc, HidePartyFollower
+	ld c, a
+	ld hl, wFollowerTrailCount
+	inc [hl]
+	ld a, [wFollowerTrailRead]
+	add c
+	and 7
+	ld c, a
+	ld a, b
+	dec a
+	add a
+	add a
+	ld hl, wFollowerPendingDirection
+	or [hl]
+	ld b, 0
+	ld hl, wFollowerTrail
+	add hl, bc
+	ld [hl], a
+	xor a
+	ld [wFollowerPendingDistance], a
+.player_stop
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_STOP_F, a
+	jr z, .scroll
+	bit PLAYERSTEP_MIDAIR_F, a
+	jr z, .player_landed
+	ld a, 1
+	ld [wFollowerJump], a
+	xor a
+	jr .pending
+.player_landed
+	ld a, [wFollowerJump]
+	inc a
+	ld b, a
+	xor a
+	ld [wFollowerJump], a
+	ld a, b
+.pending
+	ld [wFollowerPendingDistance], a
+	ld a, [wPlayerStepDirection]
+	ld [wFollowerPendingDirection], a
+.scroll
+	ld a, [wPlayerStepVectorX]
+	ld hl, wFollowerOffsetX
+	ld b, a
+	ld a, [hl]
+	sub b
+	ld [hli], a
+	ld a, [wPlayerStepVectorY]
+	ld b, a
+	ld a, [hl]
+	sub b
+	ld [hl], a
+	ld a, [wFollowerTrailLength]
+	and a
+	jr nz, .advance
+	ld hl, wFollowerTrailCount
+	ld a, [hl]
+	and a
+	jr z, .idle
+	dec [hl]
+	ld a, [wFollowerTrailRead]
+	ld c, a
+	inc a
+	and 7
+	ld [wFollowerTrailRead], a
+	ld b, 0
+	ld hl, wFollowerTrail
+	add hl, bc
+	ld a, [hl]
+	and 3
+	ld [wFollowerDirection], a
+	bit 2, [hl]
+	ld a, 16
+	ld b, 3 ; walking through the backlog, not ready for interaction
+	jr z, .begin
+	ld de, SFX_JUMP_OVER_LEDGE
+	call PlaySFX
+	ld a, 32
+	ld b, 2
+.begin
+	ld [wFollowerTrailLength], a
+	ld a, b
+	ld [wFollowerDistance], a
+.advance
+	ld b, 1
+	ld a, [wFollowerDistance]
+	cp 2
+	jr z, .progress
+; Catch up at least two pixels per tick, or at the player's faster speed.
+	ld a, [wPlayerStepVectorX]
+	ld hl, wPlayerStepVectorY
+	or [hl]
+	bit 7, a
+	jr z, .speed
+	cpl
+	inc a
+.speed
+	cp 2
+	jr nc, .walk_speed
+	ld a, 2
+.walk_speed
+	ld b, a
+	ld a, [wFollowerTrailLength]
+	ld hl, wFollowerProgress
+	sub [hl]
+	cp b
+	jr nc, .progress
+	ld b, a
+.progress
+	ld hl, wFollowerProgress
+	ld a, [hl]
+	add b
+	ld [hl], a
+	call StepPartyFollower.move_axis
+	ld a, [wFollowerTrailLength]
+	ld hl, wFollowerProgress
+	cp [hl]
+	ret nz
+	xor a
+	ld [hl], a
+	ld [wFollowerTrailLength], a
+	ld [wFollowerDistance], a
+.idle
+	ld a, [wFollowerTrailCount]
+	and a
+	ret nz
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_CONTINUE_F, a
+	jr z, .handoff
+	bit PLAYERSTEP_STOP_F, a
+	ret z
+.handoff
+	ld a, [wFollowerPendingDistance]
+	and a
+	ret z
+	ld [wFollowerDistance], a
+	ld a, [wFollowerPendingDirection]
+	ld [wFollowerDirection], a
+	xor a
+	ld hl, wFollowerTrailActive
+	ld bc, wPartyFollowerEnd - wFollowerTrailActive
+	call ByteFill
+	jmp StepPartyFollower.check_npc
 
 RecallPartyFollowerForRide::
 	call RecallPartyFollower
@@ -515,6 +684,7 @@ DrawPartyFollower::
 	call .shadow
 	pop de
 	ld a, [wFollowerProgress]
+	dec a
 	ld c, a
 	ld b, 0
 	ld hl, .JumpYOffsets
@@ -690,8 +860,7 @@ DrawPartyFollower::
 	scf
 	ret
 
-; Sample the player's ledge arc at double speed for the two-tile catch-up.
-; Progress is zero before takeoff and resets to zero on landing.
+; The player's full ledge arc, indexed by pixels traveled since takeoff.
 .JumpYOffsets:
-	db 0, -4, -6, -8, -10, -11, -12, -12
-	db -12, -11, -10, -9, -8, -7, -5, -4
+	db -4, -5, -6, -7, -8, -9, -10, -11, -11, -12, -12, -12, -12, -12, -12, -12
+	db -11, -11, -10, -10, -9, -9, -8, -7, -7, -6, -5, -5, -4, -2, -1, 0
