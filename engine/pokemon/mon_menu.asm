@@ -210,6 +210,9 @@ SwitchPartyMons:
 
 	farcall LoadPartyMenuGFX
 	farcall InitPartyMenuWithCancel
+	; Apply the new icon colours before loading their tiles across frames.
+	lb de, %11100100, %11100100
+	call DmgToCgbObjPals
 	farcall InitPartyMenuGFX
 
 	ld a, 1
