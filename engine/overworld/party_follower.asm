@@ -29,7 +29,8 @@ InitPartyFollower::
 	ret
 
 ; Return the selected conscious non-Egg in a, its zero-based slot in c
-; and its party struct in de. No automatic fallback to another party member.
+; and its party struct in de. Set z if none, nz if found.
+; No automatic fallback to another party member.
 FindPartyFollower::
 	ld a, [wSelectedFollower]
 	and a
@@ -62,6 +63,7 @@ FindPartyFollower::
 	dec a
 	ld c, a
 	ld a, [de]
+	and a
 	ret
 .none
 	xor a
