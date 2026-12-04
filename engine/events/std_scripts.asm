@@ -196,11 +196,13 @@ ChanseyPokeCenterScript:
 
 ChanseyHealsOWScript:
 	scall ChanseyPokeCenterScript
+	callasm RecallPartyFollower
 	special FadeOutPalettes
 	special LoadMapPalettes
 	playsound SFX_FULL_HEAL
 	special HealParty
 	special FadeInPalettes_EnableDynNoApply
+	callasm ReleasePartyFollower
 	end
 
 PokecenterNurseScript:
@@ -272,6 +274,7 @@ PokecenterNurseScript:
 	iffalse .done
 .QuickNurse
 	farwritetext NurseTakePokemonText
+	callasm RecallPartyFollower
 	pause 20
 	turnobject LAST_TALKED, LEFT
 	pause 10
@@ -282,6 +285,7 @@ PokecenterNurseScript:
 	special HealMachineAnim
 	pause 10
 	special RestoreMusic
+	callasm ReleasePartyFollower
 	turnobject LAST_TALKED, DOWN
 	pause 10
 

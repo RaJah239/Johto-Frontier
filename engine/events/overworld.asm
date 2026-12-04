@@ -796,6 +796,7 @@ FlyFunction:
 	ret
 
 .FlyScript:
+	callasm HidePartyFollower
 	ispokepicsonoroff
 	iftrue .skip
 	refreshmap

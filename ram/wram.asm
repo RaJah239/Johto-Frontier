@@ -3736,3 +3736,28 @@ wSendOutPopupsShown:: ds 2 * SEND_OUT_POPUP_BYTES
 SECTION "Harvest Berries", WRAMX, BANK[1]
 wHarvestBerries:: ds 2
 wNeutralizingGas:: db
+
+
+; Transient overworld state. Outside the saved map and object arrays.
+SECTION "Party Follower State", WRAM0
+
+wPartyFollower::
+wFollowerSpecies:: db
+wFollowerPartyIndex:: db
+wFollowerPalIndex:: db
+wFollowerPalette:: db
+wFollowerStowed:: db
+wFollowerInBall:: db
+wFollowerBallTimer:: db
+wFollowerVisible:: db
+wFollowerDirection:: db
+wFollowerOffsetX:: db
+wFollowerOffsetY:: db
+wFollowerDistance:: db
+wFollowerProgress:: db
+wFollowerGrass:: db
+wFollowerJump:: db
+wFollowerHopHeight:: db
+wFollowerEmote:: db
+wFollowerCheckNPC:: db
+wPartyFollowerEnd::

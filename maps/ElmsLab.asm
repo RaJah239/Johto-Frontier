@@ -228,6 +228,7 @@ QuilavaPokeBallScript:
 .skipthis3
 	givepoke QUILAVA, 5, BERRY
 	closetext
+	callasm ShowStarterFollower
 	checkevent EVENT_GOT_CROCONAW_FROM_ELM
 	iffalse .exit_this_scene2
 	checkevent EVENT_GOT_BAYLEEF_FROM_ELM
@@ -292,6 +293,7 @@ CroconawPokeBallScript:
 .skipthis5
 	givepoke CROCONAW, 5, BERRY
 	closetext
+	callasm ShowStarterFollower
 	checkevent EVENT_GOT_QUILAVA_FROM_ELM
 	iffalse .exit_this_scene2
 	checkevent EVENT_GOT_BAYLEEF_FROM_ELM
@@ -348,6 +350,7 @@ BayleefPokeBallScript:
 .skipthis7
 	givepoke BAYLEEF, 5, BERRY
 	closetext
+	callasm ShowStarterFollower
 	checkevent EVENT_GOT_QUILAVA_FROM_ELM
 	iffalse .exit_this_scene2
 	checkevent EVENT_GOT_CROCONAW_FROM_ELM
@@ -561,6 +564,7 @@ ElmsLabHealingMachine:
 	endtext
 
 ElmsLabHealingMachine_HealParty:
+	callasm RecallPartyFollower
 	special HealParty
 	special SaveMusic
 	playmusic MUSIC_NONE
@@ -568,6 +572,7 @@ ElmsLabHealingMachine_HealParty:
 	special HealMachineAnim
 	pause 30
 	special RestoreMusic
+	callasm ReleasePartyFollower
 	endtext
 
 AideScript_WalkBalls1:

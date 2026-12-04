@@ -24,6 +24,7 @@ RefreshSprites::
 	xor a
 	ldh [hUsedSpriteIndex], a
 	call ReloadSpriteIndex
+	newfarcall LoadPartyFollower
 	call LoadMiscTiles
 	pop bc
 	pop de

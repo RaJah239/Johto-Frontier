@@ -1,0 +1,631 @@
+; Keep the trailing Pokémon independent of map object IDs, NPC follow
+; scripts and saved object structs. VRAM bank 0 starts with the last
+; three NPC graphics slots. The weather tiles live above this range.
+DEF FOLLOWER_TILE EQU (NUM_OBJECT_STRUCTS - FIRST_VRAM1_OBJECT_STRUCT) * 12
+DEF FOLLOWER_BALL_TILE EQU FOLLOWER_TILE + 24
+assert FOLLOWER_BALL_TILE + 12 <= OVERWORLD_WEATHER_TILE
+DEF FOLLOWER_BUFFER EQUS "wDecompressScratch + 2 * BG_MAP_WIDTH * BG_MAP_HEIGHT"
+
+InitPartyFollower::
+	ldh a, [hMapEntryMethod]
+	cp MAPSETUP_CONNECTION
+	ret z
+	cp MAPSETUP_RELOADMAP
+	ret z
+	cp MAPSETUP_SUBMENU
+	ret z
+	xor a
+	ld hl, wPartyFollower
+	ld bc, wPartyFollowerEnd - wPartyFollower
+	call ByteFill
+	ldh a, [hMapEntryMethod]
+	cp MAPSETUP_FLY
+	jr z, .in_ball
+	cp MAPSETUP_FALL
+	ret nz
+.in_ball
+	ld a, 1
+	ld [wFollowerInBall], a
+	ret
+
+; Return the first conscious non-Egg in a, its zero-based slot in c
+; and its party struct in de. The species list identifies Eggs.
+FindPartyFollower::
+	ld a, [wPartyCount]
+	and a
+	ret z
+	cp PARTY_LENGTH + 1
+	jr nc, .none
+	ld b, a
+	ld c, 0
+	ld de, wPartyMon1
+.loop
+	ld hl, wPartySpecies
+	ld a, l
+	add c
+	ld l, a
+	jr nc, .check
+	inc h
+.check
+	ld a, [hl]
+	dec a
+	cp NUM_POKEMON
+	jr nc, .next
+	ld hl, MON_HP
+	add hl, de
+	ld a, [hli]
+	or [hl]
+	jr nz, .found
+.next
+	ld hl, PARTYMON_STRUCT_LENGTH
+	add hl, de
+	ld d, h
+	ld e, l
+	inc c
+	dec b
+	jr nz, .loop
+.none
+	xor a
+	ret
+.found
+	ld a, [de]
+	dec a
+	cp NUM_POKEMON
+	jr nc, .none
+	inc a
+	ret
+
+; Map graphics and menu returns can both replace the object tiles.
+LoadPartyFollower::
+	call FindPartyFollower
+	ld [wFollowerSpecies], a
+	and a
+	jmp z, HidePartyFollower
+	ld a, c
+	ld [wFollowerPartyIndex], a
+	push de
+	ld hl, MON_DVS
+	add hl, de
+	ld b, h
+	ld c, l
+	farcall CheckShininess
+	pop de
+	push af
+	ld a, [wFollowerSpecies]
+	dec a
+	ld c, a
+	ld b, 0
+	ld hl, MonMenuIconPals
+	add hl, bc
+	ld a, BANK(MonMenuIconPals)
+	call GetFarByte
+	ld c, a
+	pop af
+	ld a, c
+	jr c, .shiny
+	swap a
+.shiny
+	and $f
+	ld c, a
+	ld hl, MonMenuIconPalToNPCPalTable
+	add hl, bc
+	ld a, BANK(MonMenuIconPalToNPCPalTable)
+	call GetFarByte
+	ld [wFollowerPalIndex], a
+
+	ld a, [wFollowerSpecies]
+	ld hl, FollowerGraphics
+	cp UNOWN
+	jr nz, .normal
+	ld hl, MON_UNOWN_FORM
+	add hl, de
+	ld a, [hl]
+	cp NUM_UNOWN
+	jr c, .letter
+	xor a
+.letter
+	ld hl, UnownFollowerGraphics
+	jr .lookup
+.normal
+	dec a
+.lookup
+	ld e, a
+	ld d, 0
+	add hl, de
+	add hl, de
+	add hl, de
+	ldh a, [rVBK]
+	push af
+	xor a
+	ldh [rVBK], a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wDecompressScratch)
+	ldh [rSVBK], a
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, b
+	ld de, FOLLOWER_BUFFER
+	call FarDecompress
+	ld de, FOLLOWER_BUFFER
+	ld hl, vTiles0 tile FOLLOWER_TILE
+	lb bc, BANK(LoadPartyFollower), 24
+	call Get2bpp
+	pop af
+	ldh [rSVBK], a
+	ld de, .Ball
+	ld hl, vTiles0 tile FOLLOWER_BALL_TILE
+	lb bc, BANK(LoadPartyFollower), 12
+	call Get2bpp
+	pop af
+	ldh [rVBK], a
+	farjp CheckForUsedObjPals
+
+	align 4
+.Ball:
+	INCBIN "gfx/followers/ball.2bpp"
+
+HidePartyFollower::
+	xor a
+	ld hl, wFollowerBallTimer
+	ld bc, wPartyFollowerEnd - wFollowerBallTimer
+	jmp ByteFill
+
+; Advance once per overworld tick, never during extra menu redraws.
+StepPartyFollower::
+	ld a, [wPlayerState]
+	cp PLAYER_BIKE
+	jmp z, .bike
+	ld a, [wFollowerStowed]
+	and a
+	ret nz
+	ld hl, wFollowerBallTimer
+	ld a, [hl]
+	and a
+	jr z, .step
+	dec [hl]
+	jr nz, .step
+	ld a, [wFollowerVisible]
+	and a
+	call z, HidePartyFollower
+.step
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_CONTINUE_F, a
+	jmp z, .stationary
+	bit PLAYERSTEP_START_F, a
+	call nz, .start
+	ld a, [wFollowerVisible]
+	and a
+	ret z
+
+; Move toward the player's previous tile at the player's pixel speed.
+; During the second half of a ledge jump stay on the takeoff tile.
+	ld a, [wPlayerStepVectorX]
+	ld b, a
+	ld hl, wFollowerOffsetX
+	ld a, [hl]
+	sub b
+	ld [hli], a
+	ld a, [wPlayerStepVectorY]
+	ld c, a
+	ld a, [hl]
+	sub c
+	ld [hl], a
+	ld a, b
+	or c
+	bit 7, a
+	jr z, .positive
+	cpl
+	inc a
+.positive
+	ld b, a
+	ld hl, wFollowerProgress
+	add [hl]
+	ld [hl], a
+	ld a, [wFollowerDistance]
+	and a
+	jr z, .finish
+	cp 2
+	jr nz, .speed
+	sla b
+.speed
+	ld a, [wFollowerDirection]
+	ld hl, wFollowerOffsetY
+	cp LEFT
+	jr c, .axis
+	dec hl
+.axis
+	cp UP
+	jr z, .negative
+	cp LEFT
+	jr nz, .apply
+.negative
+	xor a
+	sub b
+	ld b, a
+.apply
+	ld a, [hl]
+	add b
+	ld [hl], a
+.finish
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_STOP_F, a
+	ret z
+	xor a
+	ld [wFollowerProgress], a
+	ld a, [wPlayerStepDirection]
+	ld [wFollowerDirection], a
+	ld hl, wFollowerJump
+	ld a, [hl]
+	and a
+	ld [hl], 0
+	jr z, .landed
+	ld a, 2
+	jr .save
+.landed
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_MIDAIR_F, a
+	jr z, .normal
+	ld [hl], 1
+	xor a
+	jr .save
+.normal
+	ld a, 1
+.save
+	ld [wFollowerDistance], a
+	jr .check_npc
+
+.bike
+	ld a, [wFollowerVisible]
+	ld hl, wFollowerBallTimer
+	or [hl]
+	ret z
+	jmp HidePartyFollower
+
+.stationary
+	ld a, [wFollowerVisible]
+	and a
+	ret z
+	ld a, [wFollowerCheckNPC]
+	and a
+	ret z
+.check_npc
+	xor a
+	ld [wFollowerCheckNPC], a
+	ldh [hMapObjectIndex], a
+	ld a, [wFollowerOffsetX]
+	swap a
+	ld hl, wPlayerMapX
+	call .coordinate
+	ld d, a
+	ld a, [wFollowerOffsetY]
+	swap a
+	inc hl
+	call .coordinate
+	ld e, a
+	farcall IsNPCAtCoord
+	ret nc
+	jmp HidePartyFollower
+
+.coordinate
+	and $f
+	cp 8
+	jr c, .offset
+	or $f0
+.offset
+	add [hl]
+	ret
+
+.start
+	ld a, [wFollowerJump]
+	and a
+	ret nz
+	call FindPartyFollower
+	ld hl, wFollowerSpecies
+	cp [hl]
+	call nz, LoadPartyFollower
+	ld a, [wFollowerSpecies]
+	and a
+	ret z
+	ld a, [wPlayerLastTile]
+	call GetTilePermission
+	cp WATER_TILE
+	jr z, .water
+	ld a, [wPlayerLastTile]
+	call CheckSuperTallGrassTile
+	jr z, .grass
+	call CheckGrassTile
+	ld a, 0
+	jr c, .ground
+.grass
+	ld a, PRIORITY
+.ground
+	ld b, a
+	ld a, [wFollowerVisible]
+	and a
+	ld a, b
+	ld [wFollowerGrass], a
+	ret nz
+	push af
+	call HidePartyFollower
+	pop af
+	ld [wFollowerGrass], a
+	ld hl, wFollowerInBall
+	ld a, [hl]
+	and a
+	jr z, .appear
+	ld [hl], 0
+	ld a, 12
+	ld [wFollowerBallTimer], a
+.appear
+	ld a, [wPlayerStepDirection]
+	ld [wFollowerDirection], a
+	ld a, 1
+	ld [wFollowerVisible], a
+	farjp CheckForUsedObjPals
+.water
+	ld a, 1
+	ld [wFollowerInBall], a
+	ld a, [wFollowerVisible]
+	and a
+	ret z
+	xor a
+	ld [wFollowerVisible], a
+	ld a, 12
+	ld [wFollowerBallTimer], a
+	ret
+
+; The ball sheet is open, half-open, closed. Reverse it for recalls.
+RecallPartyFollower::
+	ld a, [wFollowerVisible]
+	and a
+	ret z
+	xor a
+	ld [wFollowerVisible], a
+	inc a
+	ld [wFollowerStowed], a
+	jr AnimateFollowerBall
+
+ReleasePartyFollower::
+	call LoadPartyFollower
+	ld a, [wFollowerStowed]
+	and a
+	ret z
+	xor a
+	ld [wFollowerStowed], a
+	ld a, [wFollowerSpecies]
+	and a
+	ret z
+	jr OpenFollowerBall
+
+ShowStarterFollower::
+	ld a, [wPartyCount]
+	cp 1
+	ret nz
+	call LoadPartyFollower
+	call HidePartyFollower
+	ld a, [wPlayerDirection]
+	rrca
+	rrca
+	and 3
+	xor 1
+	ld [wFollowerDirection], a
+	ld hl, wFollowerOffsetY
+	cp LEFT
+	jr c, .axis
+	dec hl
+.axis
+	cp UP
+	jr z, .positive
+	cp LEFT
+	jr z, .positive
+	ld [hl], -16
+	jr .done
+.positive
+	ld [hl], 16
+.done
+	ld a, 1
+	ld [wFollowerDistance], a
+OpenFollowerBall:
+	ld a, 1
+	ld [wFollowerVisible], a
+AnimateFollowerBall:
+	ld a, 12
+	ld [wFollowerBallTimer], a
+.loop
+	call UpdateSprites
+	call DelayFrame
+	ld hl, wFollowerBallTimer
+	dec [hl]
+	jr nz, .loop
+	jmp UpdateSprites
+
+; Draw immediately after the player so it has priority during overlaps.
+; Each frame occupies four consecutive 8x8 tiles, in row-major order.
+DrawPartyFollower::
+	ld a, [wPlayerState]
+	cp PLAYER_BIKE
+	ret z
+	ld a, [wPlayerFacing]
+	cp STANDING
+	ret z
+	ld a, [wFollowerBallTimer]
+	ld hl, wFollowerVisible
+	or [hl]
+	ret z
+	ld a, [wPlayerBGMapOffsetX]
+	ld hl, wPlayerSpriteX
+	add [hl]
+	ld hl, wFollowerOffsetX
+	add [hl]
+	add 8
+	ld d, a
+	ld a, [wPlayerBGMapOffsetY]
+	ld hl, wPlayerSpriteY
+	add [hl]
+	ld hl, wFollowerOffsetY
+	add [hl]
+	add 12
+	ld e, a
+
+	ld a, [wWindowStackSize]
+	and a
+	call nz, .covered
+	ret c
+	ld a, [wFollowerBallTimer]
+	and a
+	jr nz, .ball
+	ld a, [wFollowerEmote]
+	and a
+	jr z, .no_emote
+	push de
+	ld a, e
+	sub 16
+	ld e, a
+	ld b, VRAM_BANK_1
+	ld a, $f8
+	call .draw
+	pop de
+.no_emote
+	ld a, [wFollowerDistance]
+	cp 2
+	jr nz, .pose
+	ld a, [wFollowerProgress]
+	cp 8
+	jr c, .jump
+	cpl
+	add 17
+.jump
+	ld b, a
+	ld a, e
+	sub b
+	ld e, a
+.pose
+	ld hl, wFollowerHopHeight
+	ld a, e
+	sub [hl]
+	ld e, a
+	ld a, [wFollowerPalette]
+	ld b, a
+	ld a, [wFollowerDirection]
+	cp RIGHT
+	jr nz, .facing
+	set OAM_X_FLIP, b
+	ld a, LEFT
+.facing
+	add a
+	add a
+	add a
+	add FOLLOWER_TILE
+	ld hl, wFollowerProgress
+	bit 3, [hl]
+	jr z, .draw
+	add 4
+	jr .draw
+.ball
+	dec a
+	and $c
+	ld hl, wFollowerVisible
+	bit 0, [hl]
+	jr nz, .opening
+	cpl
+	add 9
+.opening
+	add FOLLOWER_BALL_TILE
+	ld c, a
+	ld hl, wLoadedObjPal0
+	ld b, 0
+.find_red
+	ld a, [hli]
+	cp PAL_OW_RED
+	jr z, .ball_color
+	inc b
+	bit 3, b
+	jr z, .find_red
+	ld a, [wFollowerPalette]
+	ld b, a
+.ball_color
+	ld a, c
+.draw
+	ld c, a
+	ldh a, [hUsedSpriteIndex]
+	cp LOW(wShadowOAMEnd) - 4 * SPRITEOAMSTRUCT_LENGTH + 1
+	ret nc
+	ld l, a
+	ld h, HIGH(wShadowOAM)
+	call .row
+	ld a, e
+	add 8
+	ld e, a
+	ld a, [wFollowerGrass]
+	or b
+	ld b, a
+	call .row
+	ld a, l
+	ldh [hUsedSpriteIndex], a
+	ret
+.row
+	ld a, e
+	ld [hli], a
+	ld a, d
+	ld [hli], a
+	ld a, c
+	bit OAM_X_FLIP, b
+	jr z, .left
+	inc a
+.left
+	ld [hli], a
+	ld a, b
+	ld [hli], a
+	ld a, e
+	ld [hli], a
+	ld a, d
+	add 8
+	ld [hli], a
+	ld a, c
+	bit OAM_X_FLIP, b
+	jr nz, .right
+	inc a
+.right
+	ld [hli], a
+	ld a, b
+	ld [hli], a
+	inc c
+	inc c
+	ret
+
+.covered
+	ld a, d
+	sub 8
+	srl a
+	srl a
+	srl a
+	ld c, a
+	ld a, e
+	sub 12
+	srl a
+	srl a
+	srl a
+	ld b, a
+	call Coord2Tile
+	ld bc, SCREEN_WIDTH - 1
+	ld a, [hli]
+	cp FIRST_REGULAR_TEXT_CHAR
+	jr nc, .hide
+	ld a, [hl]
+	cp FIRST_REGULAR_TEXT_CHAR
+	jr nc, .hide
+	add hl, bc
+	ld a, [hli]
+	cp FIRST_REGULAR_TEXT_CHAR
+	jr nc, .hide
+	ld a, [hl]
+	cp FIRST_REGULAR_TEXT_CHAR
+	ccf
+	ret
+.hide
+	scf
+	ret

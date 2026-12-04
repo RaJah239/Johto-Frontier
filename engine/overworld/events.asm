@@ -438,6 +438,8 @@ CheckAPressOW:
 	ret z
 	call TryObjectEvent
 	ret c
+	newfarcall TryTalkToFollower
+	ret c
 	call TryBGEvent
 	ret c
 	call TryTileCollisionEvent

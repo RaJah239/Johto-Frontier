@@ -543,6 +543,13 @@ SECTION "Battle Tower Text", ROMX
 INCLUDE "data/battle_tower/trainer_text.asm"
 
 
+SECTION "Party Follower", ROMX
+INCLUDE "engine/overworld/party_follower.asm"
+INCLUDE "data/pokemon/followers.asm"
+
+SECTION "Follower Interactions", ROMX
+INCLUDE "engine/events/follower.asm"
+
 SECTION "Overworld Weather", ROMX
 
 INCLUDE "engine/overworld/weather.asm"

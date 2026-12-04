@@ -91,6 +91,7 @@ CheckForUsedObjPals::
 	ld hl, wPalFlags
 	res SCAN_OBJECTS_FIRST_F, [hl]
 	call ScanObjectStructPals
+	call AllocateFollowerPalette
 
 	; If this flag was set, it's time to reset it
 	ld hl, wPalFlags
@@ -99,6 +100,40 @@ CheckForUsedObjPals::
 	pop af
 	ldh [rSVBK], a
 	jmp PopAFBCDEHL
+
+; Give map objects and weather first choice. Reuse a matching palette
+; even on a full map, but never evict an NPC to draw the follower.
+AllocateFollowerPalette:
+	ld a, [wFollowerSpecies]
+	and a
+	ret z
+	ld a, [wPlayerState]
+	and a
+	ret nz
+	ld a, [wFollowerPalIndex]
+	ld [wNeededPalIndex], a
+	ld hl, wUsedObjectPals
+	ld a, [hl]
+	cp $ff
+	jr nz, .load
+	ld hl, wLoadedObjPal0
+	ld b, NUM_OVERWORLD_OBJ_PALETTES
+	ld a, [wFollowerPalIndex]
+.loop
+	cp [hl]
+	jr z, .load
+	inc hl
+	dec b
+	jr nz, .loop
+	ld a, [wPlayerPalette]
+	jr .save
+.load
+	ld a, [wFollowerPalIndex]
+	call MarkUsedPal
+.save
+	and PALETTE_MASK
+	ld [wFollowerPalette], a
+	ret
 
 ScanObjectStructPals:
 	ld de, wObjectStructs

@@ -14,6 +14,7 @@ rom_obj := \
 	data/pokemon/evos_attacks.o \
 	engine/movie/credits.o \
 	engine/overworld/events.o \
+	gfx/followers.o \
 	gfx/icons.o \
 	gfx/minis_icons.o \
 	gfx/misc.o \
