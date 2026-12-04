@@ -207,6 +207,15 @@ RockItemEncounter:
 	db -1
 
 HeadbuttItemEncounter:
+	ld a, [wBattleResult]
+	and ~BATTLERESULT_BITMASK
+	cp WIN
+	jr nz, .no_item
+	ld a, [wEnemyMonHP]
+	ld hl, wEnemyMonHP + 1
+	or [hl]
+	jr nz, .no_item
+
 	ld hl, .HeadbuttItems
 	call Random
 .loop
@@ -222,6 +231,11 @@ HeadbuttItemEncounter:
 	jr z, .done
 	ld a, [hli]
 .done
+	ld [wScriptVar], a
+	ret
+
+.no_item
+	xor a
 	ld [wScriptVar], a
 	ret
 	

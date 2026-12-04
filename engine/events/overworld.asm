@@ -1495,12 +1495,11 @@ AutoHeadbuttScript:
 	iftrue .no_item
 
 	callasm TreeMonEncounter
-	iffalse .no_battle
+	iffalse .no_item
 	closetext
 	randomwildmon
 	startbattle
 	reloadmapafterbattle
-.no_battle
 	callasm HeadbuttItemEncounter
 	iffalse .no_item
 	opentext
