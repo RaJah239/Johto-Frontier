@@ -1,3 +1,4 @@
+DEF PARTY_MENU_FOLLOWER_TILE EQU $5d
 DEF PARTY_MENU_MAIL_TILE EQU $5e
 DEF PARTY_MENU_ITEM_TILE EQU $5f
 DEF PARTY_MENU_HELD_ITEM_PAL EQU HP_RED + 1
@@ -10,7 +11,14 @@ LoadPartyMenuHeldItemIconGFX:
 	ld de, PartyMenuItemIconGFX
 	ld hl, vTiles2 tile PARTY_MENU_ITEM_TILE
 	lb bc, BANK(PartyMenuItemIconGFX), 1
+	call Request2bpp
+	ld de, PartyMenuFollowerIconGFX
+	ld hl, vTiles2 tile PARTY_MENU_FOLLOWER_TILE
+	lb bc, BANK(PartyMenuFollowerIconGFX), 1
 	jmp Request2bpp
+
+PartyMenuFollowerIconGFX:
+	INCBIN "gfx/stats/follower.2bpp"
 
 PartyMenuMailIconGFX:
 	INCBIN "gfx/stats/mail.2bpp"

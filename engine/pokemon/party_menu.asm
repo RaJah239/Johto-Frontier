@@ -157,6 +157,7 @@ WritePartyMenuTilemap:
 	pop hl
 	jr .loop
 .end
+	call PlacePartyMenuFollowerIcon
 	; Held-item markers are background tiles so they stay fixed while
 	; the party sprites move and bob.
 	farcall PlacePartyMenuHeldItemIcons
@@ -174,6 +175,46 @@ WritePartyMenuTilemap:
 	dw PlacePartyMonTMHMCompatibility
 	dw PlacePartyMonEvoStoneCompatibility
 	dw PlacePartyMonGender
+
+PlacePartyMenuFollowerIcon:
+	; Place the marker immediately left of the nickname at column 3.
+	; Clear every possible marker before placing the current selection.
+	hlcoord 2, 1
+	ld de, 2 * SCREEN_WIDTH
+	ld c, PARTY_LENGTH
+.clear
+	ld [hl], " "
+	push hl
+	push de
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld [hl], 0
+	pop de
+	pop hl
+	add hl, de
+	dec c
+	jr nz, .clear
+
+	ld a, [wSelectedFollower]
+	and a
+	ret z
+	cp PARTY_LENGTH + 1
+	ret nc
+	ld b, a
+	ld a, [wPartyCount]
+	cp b
+	ret c
+	ld a, b
+	dec a
+	hlcoord 2, 1
+	ld bc, 2 * SCREEN_WIDTH
+	call AddNTimes
+	ld [hl], PARTY_MENU_FOLLOWER_TILE
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	; Use the text palette's blue, above the animated mon sprite.
+	ld [hl], PAL_BG_TEXT | PRIORITY
+	ret
 
 ApplyPartyMenuTilemap::
 ; Keep tiles and attributes in the same visible frame when covering/restoring
@@ -773,6 +814,7 @@ PartyMenuSelect:
 	bit START_F, a
 	jr z, .selection
 	call TogglePartyMenuFollower
+	call PlacePartyMenuFollowerIcon
 	call PlacePartyMenuText
 	call ApplyPartyMenuTilemap
 	jr .skip_select_input
