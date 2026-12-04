@@ -9,7 +9,7 @@ ItemNameOrder:
 
 
 
-; Item Pocket - 66 total
+; Item Pocket - 67 total
 ; Vitamins
 	db RARE_CANDY
 	db EXP_CANDY_XS
@@ -43,6 +43,7 @@ ItemNameOrder:
 	db MAX_REPEL
 	db POKE_DOLL
 	db ESCAPE_ROPE
+	db MULCH
 
 ; Best restorative item in the game
 	db SACRED_ASH
@@ -281,13 +282,6 @@ ItemNameOrder:
 	db GS_BALL
 	db SQUIRTBOTTLE
 
-
-
-; UNUSED ITEMS
-; Unused Items - 2 total
-	db EGG_TICKET
-
-
 	assert_table_length NUM_ITEMS + 1
 	db -1 ; end
 
@@ -333,7 +327,6 @@ ItemAlphaOrder:
 	db DONPHAN_CALL
 	db DRAGON_FANG
 	db DRAGON_SCALE
-	db EGG_TICKET
 	db ELIXER
 	db ENERGY_ROOT
 	db ENERGYPOWDER
@@ -416,6 +409,7 @@ ItemAlphaOrder:
 	db MOON_STONE
 	db MORPH_MAIL
 	db MOVE_DEX
+	db MULCH
 	db MUSCLE_BAND
 	db MUSIC_MAIL
 	db MUSIC_PLAYER

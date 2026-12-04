@@ -134,7 +134,7 @@
 	const LUCKY_EGG    ; 7e
 	const GAUNTLET_BALL; 7f
 	const HEAVY_BOOTS  ; 80
-	const EGG_TICKET   ; 81 ; replace this
+	const MULCH        ; 81
 	const TANGELA_CALL ; 82
 	const STARDUST     ; 83
 	const STAR_PIECE   ; 84

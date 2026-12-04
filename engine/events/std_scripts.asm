@@ -125,7 +125,93 @@ NoBerryOrFruitScript:
 	farwritetext _FruitBearingTreeText
 	promptbutton
 	farwritetext _NothingHereText
+	waitbutton
+	callasm CanRegrowFruitTree
+	iffalse .Done
+	writethistext
+		text "Use Mulch to grow"
+		line "another fruit?"
+		done
+	yesorno
+	iffalse .Done
+	checkitem MULCH
+	iffalse .NoMulch
+	takeitem MULCH
+	callasm RegrowFruitTree
+	writethistext
+		text "The fruit grew"
+		line "back!"
+		done
 	waitendtext
+.NoMulch
+	writethistext
+		text "You don't have"
+		line "any Mulch."
+		done
+	waitendtext
+.Done
+	endtext
+
+CanRegrowFruitTree:
+	call FindFacingFruitTree
+	ld a, FALSE
+	jr nc, .StoreResult
+	ld a, TRUE
+.StoreResult
+	ld [wScriptVar], a
+	ret
+
+RegrowFruitTree:
+	call FindFacingFruitTree
+	ret nc
+	call UnmaskCopyMapObjectStruct
+	ldh a, [hMapObjectIndex]
+	call GetMapObject
+	ld hl, MAPOBJECT_EVENT_FLAG
+	add hl, bc
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
+	ld b, RESET_FLAG
+	call EventFlagAction
+	farjp _UpdateSprites
+
+FindFacingFruitTree:
+	call GetFacingTileCoord
+	ld hl, wMap1Object + MAPOBJECT_SPRITE
+	lb bc, NUM_OBJECTS - 1, 1
+.Loop
+	push hl
+	ld a, [hli]
+	cp SPRITE_BERRY
+	jr z, .CheckCoords
+	cp SPRITE_APRICORN
+	jr nz, .Next
+.CheckCoords
+	ld a, e
+	cp [hl]
+	jr nz, .Next
+	inc hl
+	ld a, d
+	cp [hl]
+	jr nz, .Next
+	pop hl
+	ld a, c
+	scf
+	ret
+.Next
+	pop hl
+	ld a, l
+	add MAPOBJECT_LENGTH
+	ld l, a
+	jr nc, .NoCarry
+	inc h
+.NoCarry
+	inc c
+	dec b
+	jr nz, .Loop
+	and a
+	ret
 
 WanderingOddEggNPCScript:
 	faceplayeropentext

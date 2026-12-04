@@ -14,7 +14,6 @@
 	const PEARL        ; 6e
 	const BIG_PEARL    ; 6f
 	const RAGECANDYBAR ; 72
-	const EGG_TICKET   ; 81
 	const BASEMENT_KEY ; 85 ; to replace
 	const ITEM_PLACEHOLDER ; ab
 	const SQUIRTBOTTLE ; af

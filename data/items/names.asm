@@ -128,7 +128,7 @@ ItemNames::
 	li "Lucky Egg"
 	li "GauntletBall"
 	li "Heavy Boots"
-	li "Egg Ticket"
+	li "Mulch"
 	li "Roselia Call"
 	li "Stardust"
 	li "Star Piece"
