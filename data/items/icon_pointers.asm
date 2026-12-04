@@ -130,7 +130,7 @@ ItemIconPointers::
 	dba LuckyEggIcon ; LUCKY_EGG
 	dba GauntletBallIcon ; GAUNTLET_BALL
 	dba HeavyBootsIcon ; HEAVY_BOOTS
-	dba EggticketIcon ; EGG_TICKET
+	dba MulchIcon ; MULCH
 	dba PokeCallIcon ; TANGELA_CALL
 	dba SandIcon ; STARDUST
 	dba StarPieceIcon ; STAR_PIECE

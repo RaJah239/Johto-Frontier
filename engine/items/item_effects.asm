@@ -142,7 +142,7 @@ ItemEffects:
 	dw NoEffect            ; LUCKY_EGG
 	dw PokeBallEffect      ; GAUNTLET_BALL
 	dw NoEffect            ; HEAVY_BOOTS
-	dw NoEffect            ; EGG_TICKET
+	dw NoEffect            ; MULCH
 	dw TangelaCallEffect   ; TANGELA_CALL
 	dw NoEffect            ; STARDUST
 	dw NoEffect            ; STAR_PIECE

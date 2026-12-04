@@ -129,7 +129,7 @@ ItemDescriptions:
 	dw LuckyEggDesc
 	dw GauntletBallDesc
 	dw HeavyBootsDesc
-	dw EggTicketDesc
+	dw MulchDesc
 	dw TangelaCallDesc
 	dw StardustDesc
 	dw StarPieceDesc
@@ -791,9 +791,9 @@ HeavyBootsDesc:
 	db   "Grants immunity"
 	next "to field hazards.@"
 
-EggTicketDesc:
-	db   "May use at Golden-"
-	next "rod trade corner.@"
+MulchDesc:
+	db   "Makes a picked"
+	next "tree grow again.@"
 
 TangelaCallDesc:
 	db   "Calls a ROSELIA to"
