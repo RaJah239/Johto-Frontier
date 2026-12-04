@@ -200,18 +200,16 @@ StepPartyFollower::
 	and a
 	ret z
 
+	call TryEarlyFollowerJump
+	jr c, .jumping
 	ld a, [wPlayerStepFlags]
 	bit PLAYERSTEP_START_F, a
 	jr z, .move
 	ld a, [wFollowerDistance]
 	cp 2
 	jr nz, .move
-	ld a, 1
-	ld [wFollowerTrailActive], a
-	ld a, 32
-	ld [wFollowerTrailLength], a
-	ld de, SFX_JUMP_OVER_LEDGE
-	call PlaySFX
+	call StartFollowerJump
+.jumping
 	jmp StepFollowerTrail.player_stop
 .move
 ; Move toward the player's previous tile at the player's pixel speed.
@@ -391,7 +389,7 @@ StepPartyFollower::
 	ld [wFollowerBallTimer], a
 	ret
 
-; A ledge takes the same 32 ticks and one pixel per tick as the player.
+; Walking ledges take 32 ticks; running ledges take 16 without snapping.
 ; Queue completed player steps while airborne so turns are replayed in
 ; order. Once landed, walk faster through the backlog, then resume sync.
 StepFollowerTrail:
@@ -440,11 +438,17 @@ StepFollowerTrail:
 	jr .pending
 .player_landed
 	ld a, [wFollowerJump]
+	cp 2 ; the follower already started this ledge during the descent
+	jr z, .early_landed
 	inc a
 	ld b, a
 	xor a
 	ld [wFollowerJump], a
 	ld a, b
+	jr .pending
+.early_landed
+	xor a
+	ld [wFollowerJump], a
 .pending
 	ld [wFollowerPendingDistance], a
 	ld a, [wPlayerStepDirection]
@@ -467,7 +471,12 @@ StepFollowerTrail:
 	ld hl, wFollowerTrailCount
 	ld a, [hl]
 	and a
-	jr z, .idle
+	jr nz, .dequeue
+	call TryEarlyFollowerJump
+	jr c, .advance
+	jr .idle
+.dequeue
+	ld hl, wFollowerTrailCount
 	dec [hl]
 	ld a, [wFollowerTrailRead]
 	ld c, a
@@ -484,16 +493,15 @@ StepFollowerTrail:
 	ld a, 16
 	ld b, 3 ; walking through the backlog, not ready for interaction
 	jr z, .begin
-	ld de, SFX_JUMP_OVER_LEDGE
-	call PlaySFX
-	ld a, 32
-	ld b, 2
+	call StartFollowerJump
+	jr .advance
 .begin
 	ld [wFollowerTrailLength], a
 	ld a, b
 	ld [wFollowerDistance], a
 .advance
-	ld b, 1
+	ld a, [wFollowerJumpSpeed]
+	ld b, a
 	ld a, [wFollowerDistance]
 	cp 2
 	jr z, .progress
@@ -552,6 +560,48 @@ StepFollowerTrail:
 	ld bc, wPartyFollowerEnd - wFollowerTrailActive
 	call ByteFill
 	jmp StepPartyFollower.check_npc
+
+; Keep the chosen speed for the entire arc, even if running is released.
+StartFollowerJump:
+	ld a, 1
+	ld [wFollowerTrailActive], a
+	ld a, [wPlayerRunning]
+	and a
+	ld a, 1
+	jr z, .speed
+	inc a
+.speed
+	ld [wFollowerJumpSpeed], a
+	ld a, 32
+	ld [wFollowerTrailLength], a
+	ld a, 2
+	ld [wFollowerDistance], a
+	xor a
+	ld [wFollowerProgress], a
+	ld de, SFX_JUMP_OVER_LEDGE
+	jmp PlaySFX
+
+; Start eight ticks into the descent, with eight player ticks remaining.
+; The follower lands one running step after the player lands.
+; wFollowerJump = 2 prevents queuing the same ledge again on landing.
+TryEarlyFollowerJump:
+	ld a, [wPlayerRunning]
+	and a
+	jr z, .no
+	ld a, [wFollowerJump]
+	cp 1
+	jr nz, .no
+	ld a, [wPlayerJumpHeight]
+	cp 50 ; UpdateJumpPosition advances this by two per pixel
+	jr c, .no
+	ld a, 2
+	ld [wFollowerJump], a
+	call StartFollowerJump
+	scf
+	ret
+.no
+	and a
+	ret
 
 RecallPartyFollowerForRide::
 	call RecallPartyFollower

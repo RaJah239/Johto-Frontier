@@ -3769,4 +3769,5 @@ wFollowerPendingDirection:: db
 wFollowerTrailRead:: db
 wFollowerTrailCount:: db
 wFollowerTrail:: ds 8 ; direction, with bit 2 set for a ledge jump
+wFollowerJumpSpeed:: db
 wPartyFollowerEnd::
