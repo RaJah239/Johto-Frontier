@@ -108,11 +108,32 @@ TryTalkToFollower::
 	ret
 
 FollowerGreeting:
+	ld a, [wOptions4]
+	bit POKE_PICS, a
+	jr nz, .nickname
+	call ReanchorMap
+	ld a, [wFollowerPartyIndex]
+	ld hl, wPartyMon1DVs
+	call GetPartyLocation
+	push hl
+	ld b, h
+	ld c, l
+	farcall CheckShininess
+	ld a, 0
+	adc a, 0
+	ld [wPokepicShiny], a
+	pop hl
+	predef GetUnownLetter
+	ld a, [wFollowerSpecies]
+	ld [wCurPartySpecies], a
+	farcall Pokepic
+	ld a, [wFollowerSpecies]
+	call PlayMonCry
+	farcall ClosePokepic
+.nickname
 	ld a, [wFollowerPartyIndex]
 	ld hl, wPartyMonNicknames
-	call GetNickname
-	ld a, [wFollowerSpecies]
-	jmp PlayMonCry
+	jmp GetNickname
 
 ShowFollowerEmote:
 	ld a, 1
@@ -303,16 +324,17 @@ DancingHappilyText:
 	done
 
 DefaultInteraction:
-	opentext
 	callasm FollowerGreeting
 	random 50
 	ifequal 1, .give_item
 	callasm FollowerHop
+	opentext
 	writetext .text
 	waitclosetext
 	end
 
 .give_item
+	opentext
 	writetext .found_item
 	yesorno
 	iffalse .done
@@ -342,8 +364,8 @@ DefaultInteraction:
 SleepInteraction:
 	loademote EMOTE_SLEEP
 	callasm ShowFollowerEmote
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .text
 	waitclosetext
 	end
@@ -359,8 +381,8 @@ SleepInteraction:
 PoisonInteraction:
 	loademote EMOTE_SAD
 	callasm ShowFollowerEmote
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .text
 	waitclosetext
 	end
@@ -375,8 +397,8 @@ PoisonInteraction:
 BurnInteraction:
 	loademote EMOTE_SHOCK
 	callasm ShowFollowerEmote
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .text
 	waitclosetext
 	end
@@ -392,8 +414,8 @@ BurnInteraction:
 FrozenInteraction:
 	loademote EMOTE_SHOCK
 	callasm ShowFollowerEmote
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .text
 	waitclosetext
 	end
@@ -408,8 +430,8 @@ FrozenInteraction:
 ParalyzeInteraction:
 	loademote EMOTE_BOLT
 	callasm ShowFollowerEmote
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .text
 	waitclosetext
 	end
@@ -423,15 +445,16 @@ ParalyzeInteraction:
 	done
 
 BayleefRoute1Interaction:
-	opentext
 	callasm FollowerGreeting
 	random 2
 	iftrue .interaction2
+	opentext
 	writetext .waving_leaf
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext .leaf_twitch
 	waitclosetext
 	end
@@ -453,15 +476,16 @@ BayleefRoute1Interaction:
 	done
 
 CroconawRoute2Interaction:
-	opentext
 	callasm FollowerGreeting
 	random 2
 	iftrue .interaction2
+	opentext
 	writetext .moving_jaw
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext .open_close_mouth
 	waitclosetext
 	end
@@ -482,15 +506,16 @@ CroconawRoute2Interaction:
 	done
 
 QuilavaRoute3Interaction:
-	opentext
 	callasm FollowerGreeting
 	random 2
 	iftrue .interaction2
+	opentext
 	writetext .blew_couple_fireballs
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext .blew_a_fireball
 	waitclosetext
 	end
@@ -511,8 +536,8 @@ QuilavaRoute3Interaction:
 	done
 
 DarkCaveInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .DarkCaveText
 	waitclosetext
 	end
@@ -526,15 +551,16 @@ DarkCaveInteraction:
 	done
 
 BellsproutSproutTowerInteraction:
-	opentext
 	callasm FollowerGreeting
 	random 2
 	iftrue .interaction2
+	opentext
 	writetext .danced_as_pleased
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext .danced_strange_manner
 	waitclosetext
 	end
@@ -556,34 +582,38 @@ BellsproutSproutTowerInteraction:
 	done
 
 UnownRuinsOfAlphInteraction:
-	opentext
 	callasm FollowerGreeting
 	random 5
 	ifequal 1, .interaction2
 	ifequal 2, .interaction3
 	ifequal 3, .interaction4
 	ifequal 4, .interaction5
+	opentext
 	writetext .StrangeSoundText
 	waitclosetext
 	end
 
 .interaction2
 	callasm FollowerSpin
+	opentext
 	writetext .StartedSpinningText
 	waitclosetext
 	end
 
 .interaction3
+	opentext
 	writetext .GrowlingText
 	waitclosetext
 	end
 
 .interaction4
+	opentext
 	writetext .NotMovingText
 	waitclosetext
 	end
 
 .interaction5
+	opentext
 	writetext .SingingText
 	waitclosetext
 	end
@@ -626,8 +656,8 @@ UnownRuinsOfAlphInteraction:
 	done
 
 AzaleaTownInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .AzaleaTownText
 	waitclosetext
 	end
@@ -639,22 +669,23 @@ AzaleaTownInteraction:
 	done
 
 SlowPokeWellInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext SeemsVeryHappyText
 	waitclosetext
 	end
 
 SlowPokeWellFireMonInteraction:
-	opentext
 	callasm FollowerGreeting
 	random 2
 	iftrue .interaction2
+	opentext
 	writetext .SlowPokeFireMonText1
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext .SlowPokeFireMonText2
 	waitclosetext
 	end
@@ -676,8 +707,8 @@ SlowPokeWellFireMonInteraction:
 	done
 
 SlowPokeWellWaterMonInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .SlowPokeWellWaterMonText
 	waitclosetext
 	end
@@ -691,15 +722,16 @@ SlowPokeWellWaterMonInteraction:
 	done
 
 IlexForestCelebiInteraction:
-	opentext
 	callasm FollowerGreeting
 	random 2
 	iftrue .interaction2
+	opentext
 	writetext .Text1
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext .Text2
 	waitclosetext
 	end
@@ -720,8 +752,8 @@ IlexForestCelebiInteraction:
 	done
 
 HeracrossInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -735,8 +767,8 @@ HeracrossInteraction:
 	done
 
 Route8Interaction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -753,15 +785,16 @@ Route8Interaction:
 	done
 
 GoldenrodGymInteraction:
-	opentext
 	callasm FollowerGreeting
 	random 2
 	iftrue .interaction2
+	opentext
 	writetext SeemsVeryHappyText
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext .Text2
 	waitclosetext
 	end
@@ -775,8 +808,8 @@ GoldenrodGymInteraction:
 	done
 
 RadioTowerElectricInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -792,8 +825,8 @@ RadioTowerElectricInteraction:
 	done
 
 RadioTowerGhostInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -809,8 +842,8 @@ RadioTowerGhostInteraction:
 	done
 
 NationalParkInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -823,8 +856,8 @@ NationalParkInteraction:
 	done
 
 DanceTheaterPikachuInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -838,36 +871,38 @@ DanceTheaterPikachuInteraction:
 	done
 
 BurnedTowerLegendaryDogInteraction:
-	opentext
 	callasm FollowerGreeting
 	random 2
 	iftrue .interaction2
+	opentext
 	writetext ShookTheTowerText
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext HowledLoudlyText
 	waitclosetext
 	end
 
 BurnedTowerHoOhInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext ShookTheTowerText
 	waitclosetext
 	end
 
 TinTowerInteraction:
-	opentext
 	callasm FollowerGreeting
 	random 2
 	iftrue .interaction2
+	opentext
 	writetext ShookTheTowerText
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext .LookingToSkyText
 	waitclosetext
 	end
@@ -881,8 +916,8 @@ TinTowerInteraction:
 	done
 
 Route11TaurosInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -894,15 +929,16 @@ Route11TaurosInteraction:
 	done
 
 Route11MiltankInteraction:
-	opentext
 	callasm FollowerGreeting
 	random 2
 	iftrue .interaction2
+	opentext
 	writetext .Text1
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext SeemsVeryHappyText
 	waitclosetext
 	end
@@ -918,8 +954,8 @@ Route11MiltankInteraction:
 	done
 
 LighthouseInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -935,8 +971,8 @@ LighthouseInteraction:
 	done
 
 PoliwhirlInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -949,8 +985,8 @@ PoliwhirlInteraction:
 	done
 
 WhirlIslandsLugiaInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -966,8 +1002,8 @@ WhirlIslandsLugiaInteraction:
 	done
 
 WhirlIslandsWaterMonInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -981,8 +1017,8 @@ WhirlIslandsWaterMonInteraction:
 	done
 
 Route14Interaction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -999,8 +1035,8 @@ Route14Interaction:
 	done
 
 Route15DittoInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -1013,8 +1049,8 @@ Route15DittoInteraction:
 	done
 
 Route18FlyingInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -1028,8 +1064,8 @@ Route18FlyingInteraction:
 	done
 
 LakeOfRageMagikarpInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -1043,34 +1079,37 @@ LakeOfRageMagikarpInteraction:
 	done
 
 LakeOfRageGyradosInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext HowledLoudlyText
 	waitclosetext
 	end
 
 ColdIceMonInteraction:
-	opentext
 	callasm FollowerGreeting
 	random 4
 	ifequal 1, .interaction2
 	ifequal 2, .interaction3
 	ifequal 3, .interaction4
+	opentext
 	writetext .ColdWindText
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext .CheerfulColdText
 	waitclosetext
 	end
 
 .interaction3
+	opentext
 	writetext .CheeringHappyText
 	waitclosetext
 	end
 
 .interaction4
+	opentext
 	writetext SeemsVeryHappyText
 	waitclosetext
 	end
@@ -1102,15 +1141,16 @@ ColdIceMonInteraction:
 	done
 
 ColdGrassMonInteraction:
-	opentext
 	callasm FollowerGreeting
 	random 2
 	iftrue .interaction2
+	opentext
 	writetext .Text1
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext .Text2
 	waitclosetext
 	end
@@ -1135,33 +1175,37 @@ ColdGrassMonInteraction:
 	done
 
 DragonsDenInteraction:
-	opentext
 	callasm FollowerGreeting
 	random 5
 	ifequal 1, .interaction2
 	ifequal 2, .interaction3
 	ifequal 3, .interaction4
 	ifequal 4, .interaction5
+	opentext
 	writetext .SuddenlyBarkedText
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext .LooksExcitedText
 	waitclosetext
 	end
 
 .interaction3
+	opentext
 	writetext .SuddenlyHowled
 	waitclosetext
 	end
 
 .interaction4
+	opentext
 	writetext .StaringText
 	waitclosetext
 	end
 
 .interaction5
+	opentext
 	writetext .GrowlingText
 	waitclosetext
 	end
@@ -1200,8 +1244,8 @@ DragonsDenInteraction:
 	done
 
 VictoryRoadMeganiumInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -1217,8 +1261,8 @@ VictoryRoadMeganiumInteraction:
 	done
 
 VictoryRoadTyphlosionInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -1231,8 +1275,8 @@ VictoryRoadTyphlosionInteraction:
 	done
 
 VictoryRoadFeraligatrInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -1248,15 +1292,16 @@ VictoryRoadFeraligatrInteraction:
 	done
 
 Route1Interaction:
-	opentext
 	callasm FollowerGreeting
 	random 2
 	iftrue .interaction2
+	opentext
 	writetext .Text1
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext .Text2
 	waitclosetext
 	end
@@ -1274,8 +1319,8 @@ Route1Interaction:
 	done
 
 Route2CharmeleonInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -1288,15 +1333,15 @@ Route2CharmeleonInteraction:
 	done
 
 Route2PikachuInteraction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext DancingHappilyText
 	waitclosetext
 	end
 
 Route3Interaction:
-	opentext
 	callasm FollowerGreeting
+	opentext
 	writetext .Text
 	waitclosetext
 	end
@@ -1310,21 +1355,23 @@ Route3Interaction:
 	done
 
 PowerPlantPikachuInteraction:
-	opentext
 	callasm FollowerGreeting
 	random 3
 	ifequal 1, .interaction2
 	ifequal 2, .interaction3
+	opentext
 	writetext SeemsVeryHappyText
 	waitclosetext
 	end
 
 .interaction2
+	opentext
 	writetext .HadFunDancingText
 	waitclosetext
 	end
 
 .interaction3
+	opentext
 	writetext .IsSoHappyDanceText
 	waitclosetext
 	end
