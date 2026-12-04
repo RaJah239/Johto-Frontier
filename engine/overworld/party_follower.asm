@@ -197,6 +197,16 @@ StepPartyFollower::
 	and a
 	ret z
 
+; Play the player's ledge sound once when the follower takes off.
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_START_F, a
+	jr z, .move
+	ld a, [wFollowerDistance]
+	cp 2
+	jr nz, .move
+	ld de, SFX_JUMP_OVER_LEDGE
+	call PlaySFX
+.move
 ; Move toward the player's previous tile at the player's pixel speed.
 ; During the second half of a ledge jump stay on the takeoff tile.
 	ld a, [wPlayerStepVectorX]
@@ -499,6 +509,12 @@ DrawPartyFollower::
 	cp 2
 	jr nz, .pose
 	ld a, [wFollowerProgress]
+	and a
+	jr z, .pose
+	push de
+	call .shadow
+	pop de
+	ld a, [wFollowerProgress]
 	ld c, a
 	ld b, 0
 	ld hl, .JumpYOffsets
@@ -598,6 +614,47 @@ DrawPartyFollower::
 	ld [hli], a
 	inc c
 	inc c
+	ret
+
+; Use the player's mirrored shadow tile at ground level. Its only opaque
+; color is black, so it can share the follower's palette.
+.shadow
+	ldh a, [hUsedSpriteIndex]
+; Leave enough OAM for the follower's four tiles as well as the shadow.
+	cp LOW(wShadowOAMEnd) - 6 * SPRITEOAMSTRUCT_LENGTH + 1
+	ret nc
+	ld l, a
+	ld h, HIGH(wShadowOAM)
+	ld a, [wFollowerDirection]
+	cp LEFT
+	ld a, 14
+	jr c, .shadow_y
+	ld a, 12
+.shadow_y
+	add e
+	ld e, a
+	ld a, [wFollowerPalette]
+	or VRAM_BANK_1
+	ld b, a
+	ld c, 2
+.shadow_tile
+	ld a, e
+	ld [hli], a
+	ld a, d
+	ld [hli], a
+	ld [hl], $fc
+	inc hl
+	ld a, b
+	ld [hli], a
+	xor X_FLIP
+	ld b, a
+	ld a, d
+	add 8
+	ld d, a
+	dec c
+	jr nz, .shadow_tile
+	ld a, l
+	ldh [hUsedSpriteIndex], a
 	ret
 
 .covered
