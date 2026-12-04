@@ -46,15 +46,6 @@ _GiveOddEgg:
 	ld bc, PARTYMON_STRUCT_LENGTH
 	call CopyBytes
 
-	ld a, EGG_TICKET
-	ld [wCurItem], a
-	ld a, 1
-	ld [wItemQuantityChange], a
-	ld a, -1
-	ld [wCurItemQuantity], a
-	ld hl, wNumItems
-	call TossItem
-
 	ld hl, wPartyCount
 	ld a, [hl]
 	ld [wCurPartyMon], a
