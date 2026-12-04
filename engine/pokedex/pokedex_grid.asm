@@ -130,10 +130,6 @@ Pokedex_InitGridScreen::
 	call DexGrid_Redraw
 	call DexGrid_StartLCD
 
-	ldh a, [rLCDC]
-	set rLCDC_SPRITE_SIZE, a
-	ldh [rLCDC], a
-
 	ld hl, wJumptableIndex
 	inc [hl]
 	ret
@@ -710,6 +706,11 @@ DexGrid_Redraw:
 	call DmgToCgbObjPals
 	xor a
 	ldh [hSCX], a ; (the dex entry screen scrolls by POKEDEX_SCX)
+	; Enable 8x16 sprites before the new OAM reaches the screen. Doing this
+	; after the tilemap copy leaves the picture's left edge in 8x8 for a frame.
+	ldh a, [rLCDC]
+	set rLCDC_SPRITE_SIZE, a
+	ldh [rLCDC], a
 	ld b, 3 | 1 << 2 ; tiles, attributes, palettes, scroll and OAM in one frame
 	newfarcall _SafeCopyTilemapAtOnce
 	xor a
