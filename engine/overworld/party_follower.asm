@@ -499,14 +499,12 @@ DrawPartyFollower::
 	cp 2
 	jr nz, .pose
 	ld a, [wFollowerProgress]
-	cp 8
-	jr c, .jump
-	cpl
-	add 17
-.jump
-	ld b, a
+	ld c, a
+	ld b, 0
+	ld hl, .JumpYOffsets
+	add hl, bc
 	ld a, e
-	sub b
+	add [hl]
 	ld e, a
 .pose
 	ld hl, wFollowerHopHeight
@@ -634,3 +632,9 @@ DrawPartyFollower::
 .hide
 	scf
 	ret
+
+; Sample the player's ledge arc at double speed for the two-tile catch-up.
+; Progress is zero before takeoff and resets to zero on landing.
+.JumpYOffsets:
+	db 0, -4, -6, -8, -10, -11, -12, -12
+	db -12, -11, -10, -9, -8, -7, -5, -4
