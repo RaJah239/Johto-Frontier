@@ -266,6 +266,18 @@ SwapPartyMons:
 	push hl
 	push de
 	push bc
+	ld a, [wSelectedFollower]
+	cp c
+	jr z, .follower_from
+	cp e
+	jr nz, .follower_done
+	ld a, c
+	jr .save_follower
+.follower_from
+	ld a, e
+.save_follower
+	ld [wSelectedFollower], a
+.follower_done
 	dec c
 	dec e
 	ld d, c

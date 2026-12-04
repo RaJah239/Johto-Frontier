@@ -2901,7 +2901,9 @@ wPokepicWildSpecies:: db
 wPokepicWildDVs:: dw
 wPokepicShiny:: db
 
-	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 4
+; Selected follower, 1-based party slot; 0 means none. Uses saved padding.
+wSelectedFollower:: db
+	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 5
 
 wCelebiEvent::
 ; bit 2: forest is restless

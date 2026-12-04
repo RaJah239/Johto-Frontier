@@ -975,6 +975,17 @@ RemoveMonFromParty:
 	jmp CloseSRAM
 
 RemoveMonFromPartyPartial:
+	ld a, [wCurPartyMon]
+	inc a
+	ld hl, wSelectedFollower
+	cp [hl]
+	jr c, .shift_follower
+	jr nz, .follower_done
+	ld [hl], 0
+	jr .follower_done
+.shift_follower
+	dec [hl]
+.follower_done
 	ld hl, wPartyCount
 
 	ld a, [hl]

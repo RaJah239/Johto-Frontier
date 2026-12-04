@@ -28,51 +28,43 @@ InitPartyFollower::
 	ld [wFollowerInBall], a
 	ret
 
-; Return the first conscious non-Egg in a, its zero-based slot in c
-; and its party struct in de. The species list identifies Eggs.
+; Return the selected conscious non-Egg in a, its zero-based slot in c
+; and its party struct in de. No automatic fallback to another party member.
 FindPartyFollower::
-	ld a, [wPartyCount]
+	ld a, [wSelectedFollower]
 	and a
 	ret z
-	cp PARTY_LENGTH + 1
-	jr nc, .none
-	ld b, a
-	ld c, 0
-	ld de, wPartyMon1
-.loop
+	dec a
+	ld c, a
+	ld a, [wPartyCount]
+	cp c
+	jr z, .none
+	jr c, .none
+	ld b, 0
 	ld hl, wPartySpecies
-	ld a, l
-	add c
-	ld l, a
-	jr nc, .check
-	inc h
-.check
+	add hl, bc
 	ld a, [hl]
 	dec a
 	cp NUM_POKEMON
-	jr nc, .next
-	ld hl, MON_HP
-	add hl, de
-	ld a, [hli]
-	or [hl]
-	jr nz, .found
-.next
-	ld hl, PARTYMON_STRUCT_LENGTH
-	add hl, de
+	jr nc, .none
+	ld a, c
+	ld hl, wPartyMon1
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
 	ld d, h
 	ld e, l
-	inc c
-	dec b
-	jr nz, .loop
+	ld bc, MON_HP
+	add hl, bc
+	ld a, [hli]
+	or [hl]
+	jr z, .none
+	ld a, [wSelectedFollower]
+	dec a
+	ld c, a
+	ld a, [de]
+	ret
 .none
 	xor a
-	ret
-.found
-	ld a, [de]
-	dec a
-	cp NUM_POKEMON
-	jr nc, .none
-	inc a
 	ret
 
 ; Map graphics and menu returns can both replace the object tiles.
@@ -417,6 +409,7 @@ ShowStarterFollower::
 	ld a, [wPartyCount]
 	cp 1
 	ret nz
+	ld [wSelectedFollower], a
 	call LoadPartyFollower
 	call HidePartyFollower
 	ld a, [wPlayerDirection]
