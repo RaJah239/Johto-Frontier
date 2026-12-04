@@ -1491,6 +1491,8 @@ HeadbuttScript:
 AutoHeadbuttScript:
 	closetext
 	callasm ShakeHeadbuttTree
+	callasm IsHeadbuttTown
+	iftrue .no_item
 
 	callasm TreeMonEncounter
 	iffalse .no_battle
@@ -1506,6 +1508,47 @@ AutoHeadbuttScript:
 	closetext
 .no_item
 	end
+
+IsHeadbuttTown:
+	ld a, [wMapNumber]
+	ld e, a
+	ld a, [wMapGroup]
+	ld d, a
+	ld hl, .towns
+.loop
+	ld a, [hli]
+	cp -1
+	jr z, .not_town
+	cp d
+	jr nz, .skip
+	ld a, [hli]
+	cp e
+	jr z, .town
+	jr .loop
+.skip
+	inc hl
+	jr .loop
+.town
+	ld a, 1
+	ld [wScriptVar], a
+	ret
+.not_town
+	xor a
+	ld [wScriptVar], a
+	ret
+
+.towns
+	map_id NEW_BARK_TOWN
+	map_id CHERRYGROVE_CITY
+	map_id VIOLET_CITY
+	map_id AZALEA_TOWN
+	map_id CIANWOOD_CITY
+	map_id GOLDENROD_CITY
+	map_id OLIVINE_CITY
+	map_id ECRUTEAK_CITY
+	map_id MAHOGANY_TOWN
+	map_id BLACKTHORN_CITY
+	db -1 ; end
 
 TaurosCallFunction:
 ; Tauros Call: Headbutt from the pack, without a party Pokemon.
