@@ -1,3 +1,4 @@
+AnimObjBerryGFX:     INCBIN "gfx/battle_anims/berry.2bpp.lz"
 AnimObj00GFX:
 AnimObjCutGFX:       INCBIN "gfx/battle_anims/cut.2bpp.lz"
 AnimObjFireGFX:      INCBIN "gfx/battle_anims/fire.2bpp.lz"

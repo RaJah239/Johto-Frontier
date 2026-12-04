@@ -284,4 +284,5 @@ BattleAnimations::
 	dba BattleAnim_StatDown
 	dba BattleAnim_SpinGuard
 	dba BattleAnim_BattleFlinch
+	dba BattleAnim_HeldItemTrigger
 	assert_table_length NUM_BATTLE_ANIMS + 1

@@ -209,9 +209,16 @@ BattleAnimFrameData:
 	dw .Frameset_DropletR            ; BATTLE_ANIM_FRAMESET_DROPLET_R
 	dw .Frameset_DropletL            ; BATTLE_ANIM_FRAMESET_DROPLET_L
 	dw .Frameset_MidGlowShrinking    ; BATTLE_ANIM_FRAMESET_MID_GLOW_SHRINKING
+	dw .Frameset_Berry               ; BATTLE_ANIM_FRAMESET_BERRY
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	assert_table_length NUM_BATTLE_ANIM_FRAMESETS
+
+.Frameset_Berry:
+	oamframe BATTLE_ANIM_OAMSET_1B, 48
+	oamframe BATTLE_ANIM_OAMSET_94, 24
+	oamframe BATTLE_ANIM_OAMSET_7F, 24
+	oamdelete
 
 .Frameset_StatUp:
 	oamframe BATTLE_ANIM_OAMSET_STAT, 16
