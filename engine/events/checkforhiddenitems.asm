@@ -211,10 +211,6 @@ HeadbuttItemEncounter:
 	and ~BATTLERESULT_BITMASK
 	cp WIN
 	jr nz, .no_item
-	ld a, [wEnemyMonHP]
-	ld hl, wEnemyMonHP + 1
-	or [hl]
-	jr nz, .no_item
 
 	ld hl, .HeadbuttItems
 	call Random
