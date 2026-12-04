@@ -627,7 +627,9 @@ RestoreTrainerBattleScreen:
 
 TrainerStatsInfoBox:
 	ld a, [wTrainerInfoStatsView]
-	cp 2
+	and a
+	jmp z, StatsInfoBox
+	cp 1
 	jmp nz, StatsInfoBox
 	; fallthrough
 
@@ -1670,8 +1672,8 @@ PURGE battle_info_effect
 MainText:
 .page1:             db "◀ Page 1/4 ▶@"
 .page1_content:     db "Stats    <se><le><ct>:1/3@"
-.page1_evs_content: db "EVs      <se><le><ct>:2/3@"
-.page1_changes:     db "Changes  <se><le><ct>:3/3@"
+.page1_evs_content: db "EVs      <se><le><ct>:3/3@"
+.page1_changes:     db "Changes  <se><le><ct>:2/3@"
 .page2:             db "◀ Page 2/4 ▶@"
 .page2_content:     db "Field    <se><le><ct>:1/3@"
 .page2_status:      db "Status   <se><le><ct>:2/3@"
@@ -1933,10 +1935,10 @@ UpdatePageText:
 	ld a, [wTrainerInfoStatsView]
 	and a
 	jr z, .view_prompt
-	ld de, MainText.page1_evs_content
+	ld de, MainText.page1_changes
 	dec a
 	jr z, .view_prompt
-	ld de, MainText.page1_changes
+	ld de, MainText.page1_evs_content
 	jr .view_prompt
 .effects
 	ld de, MainText.page2
