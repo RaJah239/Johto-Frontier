@@ -759,6 +759,7 @@ PartyMenuSelect:
 	farcall SwitchPartyMons
 	call WritePartyMenuTilemap
 	call PlacePartyMenuText
+	call SetDefaultBGPAndOBP
 	pop hl
 	jr PartyMenuSelect
 
