@@ -1,9 +1,4 @@
-BattleAnim_HeldItemTrigger:
-; wBattleAnimParam: 1 = berry (eating animation), else default Recover
-	anim_if_param_equal 1, .berry
-	anim_jump BattleAnim_Recover
-
-.berry
+BattleAnim_EatBerry:
 	anim_setobjpal PAL_BATTLE_OB_BROWN, PAL_BTLCUSTOM_BERRY
 	anim_3gfx BATTLE_ANIM_GFX_BERRY, BATTLE_ANIM_GFX_BUBBLE, BATTLE_ANIM_GFX_SHINE
 	anim_sound 0, 0, SFX_SWITCH_POKEMON
@@ -16,19 +11,9 @@ BattleAnim_HeldItemTrigger:
 	anim_sound 0, 0, SFX_BITE
 	anim_wait 16
 	anim_sound 0, 0, SFX_FULL_HEAL
-	anim_bgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING, $0, BG_EFFECT_USER, $40
-	anim_obj BATTLE_ANIM_OBJ_RECOVER, 44, 88, $30
-	anim_obj BATTLE_ANIM_OBJ_RECOVER, 44, 88, $31
-	anim_obj BATTLE_ANIM_OBJ_RECOVER, 44, 88, $32
-	anim_obj BATTLE_ANIM_OBJ_RECOVER, 44, 88, $33
-	anim_obj BATTLE_ANIM_OBJ_RECOVER, 44, 88, $34
-	anim_obj BATTLE_ANIM_OBJ_RECOVER, 44, 88, $35
-	anim_obj BATTLE_ANIM_OBJ_RECOVER, 44, 88, $36
-	anim_obj BATTLE_ANIM_OBJ_RECOVER, 44, 88, $37
-	anim_wait 64
-	anim_incbgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING
-	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_OBPALS_GRAY_AND_YELLOW, $0, $0, $0
-	anim_jump BattleAnimSub_Glimmer2
+	anim_call BattleAnimSub_RecoveryParticles
+	anim_wait 96
+	anim_jump BattleAnimSub_RecoveryGlimmer
 
 BattleAnim_Miss:
 BattleAnim_Dummy:
@@ -1920,6 +1905,15 @@ BattleAnim_SlackOff:
 BattleAnim_Recover:
 	anim_2gfx BATTLE_ANIM_GFX_BUBBLE, BATTLE_ANIM_GFX_SHINE
 	anim_sound 0, 0, SFX_SHARPEN
+	anim_call BattleAnimSub_RecoveryParticles
+	anim_wait 96
+BattleAnimSub_RecoveryGlimmer:
+	anim_incbgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING
+	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_MID_OBPALS_GRAY_AND_YELLOW, $0, $0, $0
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GREEN
+	anim_jump BattleAnimSub_Glimmer2
+
+BattleAnimSub_RecoveryParticles:
 	anim_bgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING, $0, BG_EFFECT_USER, $40
 	anim_obj BATTLE_ANIM_OBJ_RECOVER, 44, 88, $30
 	anim_obj BATTLE_ANIM_OBJ_RECOVER, 44, 88, $31
@@ -1929,11 +1923,6 @@ BattleAnim_Recover:
 	anim_obj BATTLE_ANIM_OBJ_RECOVER, 44, 88, $35
 	anim_obj BATTLE_ANIM_OBJ_RECOVER, 44, 88, $36
 	anim_obj BATTLE_ANIM_OBJ_RECOVER, 44, 88, $37
-	anim_wait 96
-	anim_incbgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING
-	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_MID_OBPALS_GRAY_AND_YELLOW, $0, $0, $0
-	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GREEN
-	anim_call BattleAnimSub_Glimmer2
 	anim_ret
 
 BattleAnimSub_Glimmer2:
@@ -3412,8 +3401,7 @@ BattleAnim_LeechLife:
 	anim_wait 28
 	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_YELLOW
 	anim_1gfx BATTLE_ANIM_GFX_SHINE
-	anim_call BattleAnimSub_Glimmer2
-	anim_ret
+	anim_jump BattleAnimSub_Glimmer2
 
 BattleAnim_Harden:
 	anim_1gfx BATTLE_ANIM_GFX_REFLECT

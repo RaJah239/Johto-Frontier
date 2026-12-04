@@ -4088,25 +4088,22 @@ ItemRecoveryAnim:
 	callfar CheckItemPocket
 	pop af
 	ld [wCurItem], a
-; wBattleAnimParam = 1 for berries (eating animation)
+; Select the eating animation only for berries.
 	ld a, [wItemAttributeValue]
 	cp FRUITS
-	ld a, 0
-	jr nz, .got_param
-	inc a
-.got_param
-	ld [wBattleAnimParam], a
-	ld a, LOW(ANIM_HELD_ITEM_TRIGGER)
+	ld de, RECOVER
+	jr nz, .got_anim
+	ld de, ANIM_EAT_BERRY
+.got_anim
+	ld a, e
 	ld [wFXAnimID], a
-	ld a, HIGH(ANIM_HELD_ITEM_TRIGGER)
+	ld a, d
 	ld [wFXAnimID + 1], a
 	call SwitchTurnCore
 	xor a
 	ld [wNumHits], a
 	predef PlayBattleAnim
 	call SwitchTurnCore
-	xor a
-	ld [wBattleAnimParam], a
 	jmp PopBCDEHL
 
 BattleDodgeAnimation:
