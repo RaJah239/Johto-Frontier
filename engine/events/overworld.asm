@@ -2158,6 +2158,7 @@ BikeFunction:
 Script_GetOnBike:
 	refreshmap
 	special UpdateTimePals
+	callasm RecallPartyFollowerForBike
 	loadvar VAR_MOVEMENT, PLAYER_BIKE
 	isfieldactionssettoquick
 	iftrue .skip
@@ -2169,6 +2170,7 @@ Script_GetOnBike:
 	end
 
 Script_GetOnBike_Register:
+	callasm RecallPartyFollowerForBike
 	loadvar VAR_MOVEMENT, PLAYER_BIKE
 	closetext
 	special UpdatePlayerSprite

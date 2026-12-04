@@ -378,6 +378,14 @@ StepPartyFollower::
 	ld [wFollowerBallTimer], a
 	ret
 
+RecallPartyFollowerForBike::
+	call RecallPartyFollower
+	xor a
+	ld [wFollowerStowed], a
+	inc a
+	ld [wFollowerInBall], a
+	ret
+
 ; The ball sheet is open, half-open, closed. Reverse it for recalls.
 RecallPartyFollower::
 	ld a, [wFollowerVisible]
