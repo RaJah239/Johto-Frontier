@@ -115,7 +115,7 @@ GetTableMapWeather:
 
 .found
 	ld a, [wTimeOfDay]
-	cp EVE_F
+	cp NITE_F
 	jr c, .pick ; morning/day list first
 	call .SkipList
 .pick
@@ -236,7 +236,7 @@ HandleMapDefaultWeather:
 	cp MAP_TIN_TOWER_ROOF
 	jr nz, .cherrygrove
 	ld a, [wTimeOfDay]
-	cp EVE_F
+	cp NITE_F
 	jr nc, .normal_roll
 	ld a, WEATHER_SUN
 	jr .save_group
@@ -278,13 +278,16 @@ HandleMapDefaultWeather:
 	jr .save_group
 
 .sun
+	ld a, [wTimeOfDay]
+	cp NITE_F
+	jr nc, .RollMapWeather
 	ld a, WEATHER_SUN
 .save_group
 	ld [wGroupWeather], a
 	ret
 
 .same_map_weather
-; Apply the map's weather; sun becomes clear at night.
+; Apply the map's weather; replace sun with an allowed nighttime roll.
 	call .GetGroupWeather
 	jr .done_weather
 
@@ -292,15 +295,11 @@ HandleMapDefaultWeather:
 	ld a, [wGroupWeather]
 	cp WEATHER_SUN
 	ret nz
-; Sun becomes clear weather in the evening and at night.
+; Replace stored sun in the evening and at night, including after building visits.
 	ld a, [wTimeOfDay]
-	cp EVE_F
-	jr nc, .clear
+	cp NITE_F
+	jr nc, .RollMapWeather
 	ld a, WEATHER_SUN
-	ret
-
-.clear
-	ld a, WEATHER_NONE
 	ret
 
 .done_weather

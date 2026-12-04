@@ -248,12 +248,12 @@ ClearSunAtNight::
 	ret nz
 	ld a, [wTimeOfDay]
 	cp NITE_F
-	jr z, .clear
-	cp EVE_F
-	ret nz
-.clear
-	ld a, WEATHER_NONE
+	ret c
+	farcall HandleMapDefaultWeather.RollMapWeather
+	ld a, [wGroupWeather]
 	ld [wFieldWeather], a
+	call SetCurrentWeather
+	call SelectWeatherObjPalette
 	; the map palettes still have the sun tint; make the palette change
 	; reload them
 	ld a, $ff
