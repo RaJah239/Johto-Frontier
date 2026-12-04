@@ -178,10 +178,13 @@ WritePartyMenuTilemap:
 
 PlacePartyMenuFollowerIcon:
 	; Place the marker immediately left of the nickname at column 3.
-	; Clear every possible marker before placing the current selection.
+	; Clear only occupied rows so the Cancel label keeps its "a".
+	ld a, [wPartyCount]
+	and a
+	ret z
+	ld c, a
 	hlcoord 2, 1
 	ld de, 2 * SCREEN_WIDTH
-	ld c, PARTY_LENGTH
 .clear
 	ld [hl], " "
 	push hl
