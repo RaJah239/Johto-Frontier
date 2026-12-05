@@ -118,3 +118,33 @@ def test_mystic_dance_raises_special_attack_and_speed(town_state):
                    limit=5000, button="a")
         assert game.read("wPlayerSpdLevel") == b"\x08"
         assert game.read("wPlayerSAtkLevel") == b"\x08"
+
+
+def test_protect_blocks_once_and_fails_when_repeated(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", b"\xde\xde\xde\xde")  # TACKLE
+        game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
+        game.write("wPlayerSpeed", b"\xff\xff")
+        game.write("wEnemySpeed", b"\x01\x00")
+        assert game.read("wBattleMonMoves", 1) == b"\x97"
+        game.hits.discard("BattleMenu")
+
+        def use_protect():
+            game.press("a", 2, 30)  # Fight
+            game.press("a", 2, 30)  # Protect
+            game.until(lambda: "BattleMenu" in game.hits,
+                       limit=5000, button="a")
+            game.hits.discard("BattleMenu")
+
+        initial_hp = int.from_bytes(game.read("wBattleMonHP", 2), "big")
+        use_protect()
+        assert int.from_bytes(game.read("wBattleMonHP", 2), "big") == initial_hp
+        assert game.read("wPlayerProtectCount") == b"\x01"
+
+        use_protect()
+        assert int.from_bytes(game.read("wBattleMonHP", 2), "big") < initial_hp
+        assert game.read("wPlayerProtectCount") == b"\x00"
