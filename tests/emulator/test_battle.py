@@ -464,6 +464,30 @@ def test_sticky_web_lowers_speed_on_switch_in(town_state):
         assert game.read("wPlayerSpdLevel") == b"\x06"
 
 
+def test_stealth_rock_damage_matches_switching_mon_types(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        party_species = bytearray(game.read("wPartySpecies", 7))
+        party_species[1] = 0x0d  # FLAREON, pure Fire
+        game.write("wPartySpecies", bytes(party_species))
+        game.write("wPartyMon2Species", b"\x0d")
+
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.write("wPlayerScreens", b"\x20")  # Stealth Rock
+        max_hp = int.from_bytes(game.read("wPartyMon2MaxHP", 2), "big")
+        starting_hp = int.from_bytes(game.read("wPartyMon2HP", 2), "big")
+        game.hook("SpikesDamage")
+        game.hits.discard("BattleMenu")
+
+        switch_to_second_party_member(game)
+        remaining_hp = int.from_bytes(game.read("wBattleMonHP", 2), "big")
+        expected_damage = max(1, max_hp // 4)  # Rock is super effective vs Fire
+        assert starting_hp - remaining_hp == expected_damage, (
+            starting_hp, remaining_hp, max_hp)
+
+
 def test_stealth_rock_sets_hazard_on_opponents_side(town_state):
     with Game() as game:
         game.load_state(town_state)
