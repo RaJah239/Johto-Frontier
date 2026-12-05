@@ -281,6 +281,23 @@ def test_frostbite_stats_and_residual(town_state):
         assert before - after == max(1, maximum // 16), (before, after)
 
 
+def test_resilience_blocks_frostbite_special_attack_drop(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartySpecies", b"\xdb\xff")  # METAGROSS, Resilience
+        game.write("wPartyMon1Species", b"\xdb")
+        game.write("wPartyMon1Status", b"\x20")  # FRZ / frostbite
+        expected_sp_atk = int.from_bytes(game.read("wPartyMon1SpclAtk", 2), "big")
+        start_wild_battle(game)
+
+        assert game.read("wBattleMonSpecies") == b"\xdb"
+        assert game.read("wBattleMonStatus") == b"\x20"
+        assert int.from_bytes(game.read("wBattleMonSpclAtk", 2), "big") == expected_sp_atk
+        before, after = residual_hp_pair(game)
+        maximum = int.from_bytes(game.read("wBattleMonMaxHP", 2), "big")
+        assert before - after == max(1, maximum // 16)
+
+
 def test_sand_stream_on_enemy_entry(town_state):
     with Game() as game:
         game.load_state(town_state)

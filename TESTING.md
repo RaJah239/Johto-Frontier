@@ -55,6 +55,8 @@ timer decrements. Trick Room, Mystic Dance, and Protect are given to the lead
 mon in fixtures and selected through the battle menu; tests verify the
 five-turn counter, Special Attack/Speed stage increases, and Protect's first
 use block and consecutive-use failure against a controlled damaging move. The
+Resilience case verifies that frostbite remains inflicted and deals residual
+damage while its Special Attack drop is suppressed. The
 Intimidate case replaces the wild opponent with Salamence and verifies the
 player Attack stage falls by one on entry. The
 capture case throws a fixture-provided Master Ball in a real wild battle and
