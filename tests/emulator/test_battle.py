@@ -158,6 +158,9 @@ def test_master_ball_capture_adds_mon_to_party(town_state):
         game.write("wBalls", b"\x01\x01")  # one Master Ball
         start_wild_battle(game)
         wild_species = game.read("wEnemyMonSpecies")[0]
+        caught_start = game.symbol("wPokedexCaught")[1]
+        caught_end = game.symbol("wEndPokedexCaught")[1]
+        caught_before = bytes(game.gb.memory[1, caught_start:caught_end])
         game.write("wEnemyMonHP", b"\x00\x01")
         game.hook("BattlePack.BallsPocketMenu")
         game.hook("PokeBallEffect.ThrowBallAnim")
@@ -175,3 +178,4 @@ def test_master_ball_capture_adds_mon_to_party(town_state):
 
         assert game.read("wPartyCount")[0] == initial_party_count + 1
         assert wild_species in game.read("wPartySpecies", 7)
+        assert bytes(game.gb.memory[1, caught_start:caught_end]) != caught_before

@@ -56,7 +56,7 @@ mon in fixtures and selected through the battle menu; tests verify the
 five-turn counter, Special Attack/Speed stage increases, and Protect's first
 use block and consecutive-use failure against a controlled damaging move. The
 capture case throws a fixture-provided Master Ball in a real wild battle and
-checks party registration.
+checks party and Pokédex registration.
 
 The current batch does not test frostbite infliction odds or immunities,
 weather duration across many turns, corrupt save recovery, other maps or
