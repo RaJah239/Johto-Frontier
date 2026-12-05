@@ -3,12 +3,8 @@
 from opening import advance_text
 
 
-def start_wild_battle(game, *, enemy_species=None):
-    """Visit Mom, walk into Route 1 grass, and reach the first battle menu.
-
-    An optional species is substituted at StartBattle, before BattleIntro
-    initializes the wild opponent. The battle itself runs normally.
-    """
+def enter_route1_grass(game):
+    """Visit Mom and reach the first grass patch on Route 1."""
     assert game.read("wMapGroup", 2) == bytes((15, 4))
     for button, frames in (("down", 16), ("right", 100), ("down", 18),
                            ("right", 18), ("up", 45)):
@@ -23,6 +19,10 @@ def start_wild_battle(game, *, enemy_species=None):
                            ("left", 90)):
         game.press(button, frames, 30)
     assert game.read("wMapGroup", 2) == bytes((15, 3))  # Route 1
+
+
+def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True):
+    """Force the encounter rate and traverse grass; return whether battle began."""
 
     def on_start(_):
         game.hits.add("StartBattle")
@@ -42,9 +42,19 @@ def start_wild_battle(game, *, enemy_species=None):
         if "StartBattle" in game.hits:
             break
         game.press("up" if attempt % 2 == 0 else "down", 16, 5)
+    if not expect_encounter:
+        assert "StartBattle" not in game.hits
+        return False
     assert "StartBattle" in game.hits, (
         f"no grass battle near Route 1 x={game.read('wXCoord').hex()} "
         f"y={game.read('wYCoord').hex()}")
     game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
     assert game.read("wBattleMode") == b"\x01"  # wild battle
     assert game.read("wEnemyMonSpecies") != b"\x00"
+    return True
+
+
+def start_wild_battle(game, *, enemy_species=None):
+    """Visit Mom, walk into Route 1 grass, and reach the first battle menu."""
+    enter_route1_grass(game)
+    traverse_route1_grass(game, enemy_species=enemy_species)

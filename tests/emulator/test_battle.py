@@ -2,7 +2,7 @@
 
 import pytest
 
-from battle_setup import start_wild_battle
+from battle_setup import enter_route1_grass, start_wild_battle, traverse_route1_grass
 from harness import Game
 from opening import reach_town
 
@@ -40,6 +40,14 @@ def test_real_wild_battle_damages_enemy(town_state):
         game.until(lambda: int.from_bytes(game.read("wEnemyMonHP", 2), "big")
                    < enemy_hp, limit=5000, button="a")
         assert game.read("wBattleTurnCount", 2) != b"\x00\x00"
+
+
+def test_no_wild_encounters_flag_suppresses_grass_battles(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        enter_route1_grass(game)
+        game.write("wStatusFlags", bytes((game.read("wStatusFlags")[0] | 0x20,)))
+        assert not traverse_route1_grass(game, expect_encounter=False)
 
 
 def test_frostbite_stats_and_residual(town_state):
