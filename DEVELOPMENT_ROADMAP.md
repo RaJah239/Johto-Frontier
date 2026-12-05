@@ -1,34 +1,49 @@
 # Development infrastructure roadmap
 
-Work on one requested phase at a time. All tools must run locally in the existing WSL repository. Do not change gameplay to accommodate tests. Preserve personal saves. Do not begin the 16-bit migration as part of this project.
+Work on one requested phase at a time. Run locally under WSL, preserve personal
+saves, and do not change gameplay to accommodate tests.
 
 | Phase | Specification | Status |
 |---|---|---|
 | 1 | PHASE_1_EMULATOR.md | Complete |
-| 2 | PHASE_2_TESTS.md | Complete; requested coverage backlog verified |
+| 2 | PHASE_2_TESTS.md | Reliability audit complete; coverage limits documented |
 | 3 | PHASE_3_BENCHMARKS.md | Not started |
 | 4 | PHASE_4_TOOLS.md | Not started |
 | 5 | PHASE_5_LOCAL_AI.md | Not started (optional) |
 
 ## Handoff
-Update this file at each verified milestone with status, commit hash, commands, actual test results, blockers and next concrete action. Keep only a concise current summary; Git holds history. Never claim a test ran if it did not. Stop at the requested phase boundary. If interrupted, the next agent should inspect Git status and resume the first unfinished milestone in the requested phase, without redoing verified work.
 
-Current milestone: Phase 2 coverage backlog verified and closed in `a062b41ea` (Resilience/frostbite), `ddac1d2f7` (statistical encounter rate and Grand Gauntlet route), `86f258648` (Choice Scarf intended-order regression), `fa599ea85` (AI switch target), and `233672a5e` (Choice lock reset), building on the previously recorded battle, item, encounter, save, scaling, data-boundary, Battle Tower, and Grand Gauntlet entry/exit batches. No gameplay source changed; no Phase 3 work started.
+The previous completion report overstated the evidence. The Choice Scarf
+expected failure and Master Ball consumption report were invalid; both reports
+are withdrawn. Abomasnow's disabled Snow Warning entry is intentional.
 
-Final verification: `PIP_NO_INDEX=1 make test` passed 2 tests in 20.60s. `PIP_NO_INDEX=1 make test-regression` passed 55 tests and reported 1 strict expected failure in 285.53s. Regression coverage includes actual battle effects and turn order, item interactions, AI decisions, save recovery, capture, party/PC/dex, encounter and EXP settings, trainer scaling, Battle Tower arrivals, the 50-room Grand Gauntlet map chain and entry/finish/give-up paths, and all valid species/move table entries and high-ID execution. No gameplay code changed. The documented Choice Scarf speed failure remains an expected failure pending gameplay work; the 150-trainer Gauntlet has not been run as one end-to-end endurance scenario.
+Current audit corrects post-initialization Speed overwrites, premature capture
+and ability observations, stale Python hook hits after state restore, repeated
+helper hooks, incomplete PC/AI party fixtures, cached-Speed writes, implicit
+encounter inputs and an inaccurate EXP Share test name. See TESTING.md for
+actual coverage and limits of routine probes, synthetic AI fixtures and source
+validation. No gameplay code changed; Phase 3 remains not started.
 
-Known gameplay findings to hand off separately: Choice Scarf's 50% speed boost is absent from battle turn order; a successful Master Ball throw leaves its stack quantity at 1; Snow Warning's species list is empty, so Abomasnow does not set snow on entry; successful Grand Gauntlet completion restores the bag but leaves Scaled EXP and Exp. Share enabled. The 150-trainer Gauntlet was not run end to end; its entry, finish/give-up paths, all 50 route links, and final exit are individually covered. Phase 2 is complete; Phase 3 remains not started.
+Choice Scarf's paired control demonstrates player/enemy Speed 100/120 without
+an item and 150/120 with Scarf, with actual turn order reversed. Master Ball
+checks wait until capture dialogs and battle exit finish, checking both stack
+decrement and last-ball removal. Grounded checks a completed turn and spent PP.
 
-Latest focused verification: `PIP_NO_INDEX=1 .venv/bin/python -m pytest -q tests/emulator/test_battle.py -k resilience_blocks_frostbite_special_attack_drop` passed 1 test in 24.25s.
-Full suite verification: `PIP_NO_INDEX=1 make test` passed 2 tests in 20.60s; `PIP_NO_INDEX=1 make test-regression` passed 55 tests and reported 1 strict expected failure in 285.53s.
-Encounter-rate sampling: `PIP_NO_INDEX=1 .venv/bin/python -m pytest -q tests/emulator/test_battle.py -k wild_encounter_rate_has_expected_statistical_frequency` passed 1 test in 20.53s.
-Grand Gauntlet map-chain verification: `PIP_NO_INDEX=1 .venv/bin/python -m pytest -q tests/emulator/test_battle.py -k grand_gauntlet_room_chain` passed 1 test in 1.42s; this is source/map validation, not an end-to-end 150-trainer run.
-Choice Scarf order: `PIP_NO_INDEX=1 .venv/bin/python -m pytest -q tests/emulator/test_battle.py -k choice_scarf_changes_move_order` reported 1 expected failure in 24.60s, confirming the known speed boost bug.
-AI target planning: `PIP_NO_INDEX=1 .venv/bin/python -m pytest -q tests/emulator/test_battle.py -k trainer_ai_switches_to_live_party_slot` passed 1 test in 23.92s.
-Choice lock clearing on switch: `PIP_NO_INDEX=1 .venv/bin/python -m pytest -q tests/emulator/test_battle.py -k switching_clears_choice_item_move_lock` passed 1 test in 25.18s.
-`PIP_NO_INDEX=1 .venv/bin/python -m pytest -q tests/emulator/test_battle.py -k repel_checks_lead` passed 2 tests in 30.59s.
-AI speed-down scoring: `PIP_NO_INDEX=1 .venv/bin/python -m pytest -q tests/emulator/test_battle.py -k speed_down_score` passed 1 test in 23.94s.
-Grand Gauntlet entry, finish cleanup, and give-up paths: `PIP_NO_INDEX=1 .venv/bin/python -m pytest -q tests/emulator/test_battle.py -k grand_gauntlet_entry` passed 1 test in 20.00s. Completion option restoration is a separate recorded gameplay finding.
-Cleanse Tag rate: `PIP_NO_INDEX=1 .venv/bin/python -m pytest -q tests/emulator/test_battle.py -k cleanse_tag_halves` passed 1 test in 20.07s.
-AI switch request: `PIP_NO_INDEX=1 .venv/bin/python -m pytest -q tests/emulator/test_battle.py -k requests_switch_after` passed 1 test in 23.84s.
-AI, held-item, and encounter modifier focused checks: `PIP_NO_INDEX=1 .venv/bin/python -m pytest -q tests/emulator/test_battle.py -k "speed_down_score or requests_switch_after or cleanse_tag_halves or encounter_rate_movement"` passed 4 tests in 28.72s.
+Gauntlet settings are reproduced through accepted-team entry, actual floor-50
+map loading, crystal execution, lobby callbacks and resumed PlayerEvents.
+Completion retains forced settings (Scaled EXP 128, Share 64); give-up restores
+them. A strict expected failure applies only to the final restoration defect.
+The 150 battles are skipped. This is exit-path evidence, not a full run.
+
+Verification under WSL (existing ROM; no rebuild or gameplay changes):
+- `PIP_NO_INDEX=1 make test`: 2 passed in 21.48s.
+- `PIP_NO_INDEX=1 make test-regression`: 58 passed, 1 strict expected failure
+  (Gauntlet completion settings only) in 292.41s.
+- `PIP_NO_INDEX=1 .venv/bin/python tools/test_tower_arrival.py johtofrontier.gbc`:
+  all three arrivals passed, 143 frames each.
+- `git diff --check`: clean.
+
+Earlier 55-pass/Scarf-xfail results are superseded by this audit and must not
+be cited as proof of the withdrawn bug reports. The corrected Scarf, capture,
+Grounded, state restore, party and encounter fixtures passed in the full suite.
+Commit this audit as one correction batch. Phase 3 remains not started.

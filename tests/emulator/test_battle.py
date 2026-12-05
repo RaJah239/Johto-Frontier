@@ -3,7 +3,7 @@
 from pathlib import Path
 import pytest
 
-from battle_setup import enter_route1_grass, start_wild_battle, traverse_route1_grass
+from battle_setup import enter_route1_grass, start_wild_battle, traverse_route1_grass, queue_script, queue_warp
 from harness import Game
 from opening import reach_town
 
@@ -31,7 +31,10 @@ def residual_hp_pair(game):
 
 
 def call_rom_routine(game, name, *, a=None, bc=None, de=None, hl=None, wram_bank=1):
-    """Call a ROM routine with the idle cartridge header as its return loop."""
+    """Isolated routine probe; destroys execution context. Reload before gameplay.
+
+    This is unit-level coverage, not evidence of the normal caller path.
+    """
     gb = game.gb
     bank, address = game.symbol(name)
     stack_top = game.symbol("wStackTop")[1]
@@ -62,6 +65,8 @@ def call_rom_routine(game, name, *, a=None, bc=None, de=None, hl=None, wram_bank
 
 
 def switch_to_second_party_member(game):
+    game.hits.discard("SpikesDamage")
+    game.hits.discard("BattleMenu")
     game.press("down", 2, 30)  # Pokemon
     game.press("a", 2, 30)
     game.press("down", 2, 30)  # second party member
@@ -134,18 +139,21 @@ def test_encounter_rate_movement_and_music_modifiers(town_state):
 
         game.write("wMapMusic", b"\x46")  # MUSIC_POKEMON_LULLABY
         assert game.read("wMapMusic") == b"\x46"
-        call_rom_routine(game, "ApplyMusicEffectOnEncounterRate", bc=0x6400,
-                         wram_bank=0)
+        call_rom_routine(game, "ApplyMusicEffectOnEncounterRate", bc=0x6400)
         assert game.gb.register_file.B == 50
         game.write("wMapMusic", b"\x47")  # MUSIC_POKEMON_MARCH
-        call_rom_routine(game, "ApplyMusicEffectOnEncounterRate", bc=0x6400,
-                         wram_bank=0)
+        call_rom_routine(game, "ApplyMusicEffectOnEncounterRate", bc=0x6400)
         assert game.gb.register_file.B == 200
 
 
 def test_wild_encounter_rate_has_expected_statistical_frequency(town_state):
     with Game() as game:
         game.load_state(town_state)
+        game.write("wPlayerState", b"\x00")
+        game.write("wPlayerTileCollision", b"\x00")
+        game.write("wTimeOfDay", b"\x01")
+        for slot in range(1, game.read("wPartyCount")[0] + 1):
+            game.write(f"wPartyMon{slot}Item", b"\x00")
         for name in ("wMornEncounterRate", "wDayEncounterRate", "wNiteEncounterRate"):
             game.write(name, b"\x40")
         game.write("wMapMusic", b"\x00")
@@ -228,6 +236,53 @@ def test_grand_gauntlet_room_chain_covers_all_fifty_floors():
     assert "givemoney YOUR_MONEY, MAX_MONEY" in final_room
     assert "callasm FinishGrandGauntlet" in final_room
     assert "warp BATTLE_PLAZA_GRAND_GAUNTLET, 3, 13" in final_room
+
+
+class GauntletSettingsNotRestored(AssertionError):
+    """Only the reproduced restoration defect may be an expected failure."""
+
+
+@pytest.mark.parametrize("exit_script", [
+    pytest.param("GGR50Crystal", marks=pytest.mark.xfail(
+        strict=True, raises=GauntletSettingsNotRestored,
+        reason="Floor-50 crystal/lobby script path leaves forced EXP settings enabled")),
+    "GrandGauntletGiveUpScript",
+])
+def test_gauntlet_settings_through_entry_and_exit_scripts(town_state, exit_script):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wOptions2", bytes((game.read("wOptions2")[0] & 0x7f,)))
+        game.write("wTextboxFlags", bytes((game.read("wTextboxFlags")[0] & ~4,)))
+        game.write("wExpShareToggle", b"\x00")
+        game.hook("PlayerEvents")
+        # Start at the receptionist's accepted-team script. All subsequent
+        # callbacks, fades, warps and lobby scripts execute in the game loop.
+        queue_script(game, "BattlePlazaGrandGauntletReceptionistScript.KeepTeam")
+        game.until(lambda: game.read("wGrandGauntletRun") == b"\x01",
+                   limit=10000, button="a")
+        game.hits.clear()
+        game.until(lambda: "PlayerEvents" in game.hits, limit=3000)
+        assert game.read("wOptions2")[0] & 0x80
+        assert game.read("wExpShareToggle")[0] & 0x40
+        assert game.read("wGrandGauntletPrevExpMode") == b"\x00"
+        assert game.read("wGrandGauntletPrevExpShare") == b"\x00"
+        if exit_script == "GGR50Crystal":
+            # Floors are contiguous; the route test checks their chain. Skip
+            # the battles, but load the real final map before its crystal.
+            final_floor = game.read("wMapNumber")[0] + 49
+            queue_warp(game, game.read("wMapGroup")[0], final_floor, 2, 5)
+            game.until(lambda: game.read("wMapNumber")[0] == final_floor, limit=4000)
+            game.hits.clear()
+            game.until(lambda: "PlayerEvents" in game.hits, limit=4000)
+        queue_script(game, exit_script)
+        game.until(lambda: game.read("wGrandGauntletRun") == b"\x00",
+                   limit=10000, button="a")
+        game.hits.clear()
+        game.until(lambda: "PlayerEvents" in game.hits, limit=4000, button="b")
+        assert game.read("wMapNumber") == b"\x0d"  # Gauntlet lobby
+        restored = (game.read("wOptions2")[0] & 0x80, game.read("wExpShareToggle")[0])
+        if restored != (0, 0):
+            raise GauntletSettingsNotRestored(restored)
 
 
 def test_falkner_scaled_party_tracks_players_highest_level(town_state):
@@ -355,33 +410,40 @@ def test_swift_swim_changes_move_order_in_rain(town_state):
         assert rain_order[0] == "enemy"  # Swift Swim
 
 
-@pytest.mark.xfail(strict=True, reason="Known gameplay bug: Choice Scarf speed is missing in turn order")
 def test_choice_scarf_changes_move_order(town_state):
     with Game() as game:
-        game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\x53\x00\x00\x00")  # GROWL
-        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
-        game.write("wPartyMon1Item", b"\xbc")  # CHOICE_SCARF
-        start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
-        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
-        game.write("wBattleMonSpeed", b"\x00\x64")
-        game.write("wEnemyMonSpeed", b"\x00\x78")
-        menu_state = game.save_state()
         order = []
         game.gb.hook_register(*game.symbol("Battle_EnemyFirst"),
                               lambda _: order.append("enemy"), None)
         game.gb.hook_register(*game.symbol("Battle_PlayerFirst"),
                               lambda _: order.append("player"), None)
 
-        game.load_state(menu_state)
-        game.hits.discard("BattleMenu")
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Growl, equal priority
-        game.until(lambda: "BattleMenu" in game.hits,
-                   limit=5000, button="a")
+        # Supply the unmodified enemy Speed immediately before the game's
+        # status/item initialization, rather than overwrite its final result.
+        def enemy_speed(_):
+            game.write("wEnemyMonSpeed", (120).to_bytes(2, "big"))
 
-        assert order[0] == "player"
+        game.gb.hook_register(*game.symbol("ApplyStatusEffectOnEnemyStats"),
+                              enemy_speed, None)
+        for item, speed, first in ((0, 100, "enemy"), (0xbc, 150, "player")):
+            game.load_state(town_state)
+            game.write("wPartyMon1Speed", (100).to_bytes(2, "big"))
+            game.write("wPartyMon1Status", b"\x00")
+            game.write("wPartyMon1Item", bytes((item,)))
+            game.write("wPartyMon1Moves", b"\x53\x00\x00\x00")
+            game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
+            start_wild_battle(game)
+            assert int.from_bytes(game.read("wBattleMonSpeed", 2), "big") == speed
+            assert int.from_bytes(game.read("wEnemyMonSpeed", 2), "big") == 120
+            game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")
+            game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+            game.hits.discard("BattleMenu")
+            order.clear()
+            game.press("a", 2, 30)
+            game.press("a", 2, 30)
+            game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+            assert order == [first], (item, order)
+
 
 
 def test_salamence_intimidate_lowers_players_attack_on_entry(town_state):
@@ -411,8 +473,10 @@ def test_grounded_ability_blocks_electric_attack(town_state):
 
         game.press("a", 2, 30)  # Fight
         game.press("a", 2, 30)  # Thunderbolt
-        game.until(lambda: "HandleGrounded" in game.hits,
+        game.until(lambda: "BattleMenu" in game.hits,
                    limit=5000, button="a")
+        assert "HandleGrounded" in game.hits
+        assert game.read("wBattleMonPP")[0] == 14
         assert game.read("wEnemyMonHP", 2) == enemy_hp
 
 
@@ -467,7 +531,7 @@ def test_snow_move_sets_and_advances_weather_duration(town_state, item, remainin
         start_wild_battle(game)
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
-        game.write("wPlayerSpeed", b"\xff\xff")
+        game.write("wBattleMonSpeed", b"\xff\xff")
         game.hits.discard("BattleMenu")
 
         game.press("a", 2, 30)  # Fight
@@ -506,8 +570,8 @@ def test_protect_blocks_once_and_fails_when_repeated(town_state):
         start_wild_battle(game)
         game.write("wEnemyMonMoves", b"\xde\xde\xde\xde")  # TACKLE
         game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
-        game.write("wPlayerSpeed", b"\xff\xff")
-        game.write("wEnemySpeed", b"\x01\x00")
+        game.write("wBattleMonSpeed", b"\xff\xff")
+        game.write("wEnemyMonSpeed", b"\x01\x00")
         assert game.read("wBattleMonMoves", 1) == b"\x97"
         game.hits.discard("BattleMenu")
 
@@ -528,12 +592,13 @@ def test_protect_blocks_once_and_fails_when_repeated(town_state):
         assert game.read("wPlayerProtectCount") == b"\x00"
 
 
-def test_master_ball_capture_adds_mon_to_party(town_state):
+@pytest.mark.parametrize("quantity", [1, 2], ids=["last-ball", "remaining-stack"])
+def test_master_ball_capture_adds_mon_to_party(town_state, quantity):
     with Game() as game:
         game.load_state(town_state)
         initial_party_count = game.read("wPartyCount")[0]
         game.write("wNumBalls", b"\x01")
-        game.write("wBalls", b"\x01\x01")  # one Master Ball
+        game.write("wBalls", bytes((1, quantity, 0xff)))
         start_wild_battle(game)
         wild_species = game.read("wEnemyMonSpecies")[0]
         caught_start = game.symbol("wPokedexCaught")[1]
@@ -553,6 +618,14 @@ def test_master_ball_capture_adds_mon_to_party(town_state):
                    limit=2000, button="a")
         game.until(lambda: game.read("wPartyCount")[0] > initial_party_count,
                    limit=5000, button="a")
+        # Registration precedes the nickname prompt and inventory decrement.
+        game.until(lambda: game.read("wBattleMode") == b"\x00",
+                   limit=6000, button="b")
+        assert game.read("wNumBalls")[0] == (quantity > 1)
+        if quantity == 1:
+            assert game.read("wBalls") == b"\xff"
+        else:
+            assert game.read("wBalls", 3) == bytes((1, quantity - 1, 0xff))
 
         assert game.read("wPartyCount")[0] == initial_party_count + 1
         assert wild_species in game.read("wPartySpecies", 7)
@@ -567,6 +640,14 @@ def test_full_party_capture_stores_mon_in_pc(town_state):
         party = game.read("wPartySpecies", 3)
         game.write("wPartySpecies", party + party)
         game.write("wPartyCount", b"\x06")
+        # Populate every declared slot, not just the species list.
+        struct_length = (game.symbol("wPartyMon2Species")[1]
+                         - game.symbol("wPartyMon1Species")[1])
+        for slot in range(4, 7):
+            original = slot - 3
+            game.write(f"wPartyMon{slot}Species",
+                       game.read(f"wPartyMon{original}Species", struct_length))
+        game.write("wPartySpecies", party + party + b"\xff")
         initial_box = game.read("sNewBox1Entries", 20)
         start_wild_battle(game)
         wild_species = game.read("wEnemyMonSpecies")[0]
@@ -585,6 +666,8 @@ def test_full_party_capture_stores_mon_in_pc(town_state):
                    limit=2000, button="a")
         game.until(lambda: "UpdateStorageBoxMonFromTemp" in game.hits,
                    limit=5000, button="a")
+        game.until(lambda: game.read("wBattleMode") == b"\x00",
+                   limit=6000, button="b")
 
         assert game.read("wPartyCount") == b"\x06"
         assert game.read("sNewBox1Entries", 20) != initial_box
@@ -714,14 +797,17 @@ def test_trainer_ai_switches_to_live_party_slot(town_state):
         second = game.symbol("wOTPartyMon2Species")
         assert first[0] == second[0]
         struct_length = second[1] - first[1]
-        first_mon = game.read("wOTPartyMon1Species", struct_length)
+        # Wild battles have no initialized opponent party. Use a complete,
+        # living party struct for this isolated planner probe.
+        first_mon = game.read("wPartyMon1Species", struct_length)
+        game.write("wOTPartyMon1Species", first_mon)
         game.write("wOTPartyMon2Species", first_mon)
-        game.write("wOTPartyMon2Species", b"\x0f")  # JOLTEON
         game.write("wOTPartyMon2HP", b"\x00\x10")
         species = bytearray(game.read("wOTPartySpecies", 7))
-        species[1:3] = b"\x0f\xff"
+        species[:3] = first_mon[:1] * 2 + b"\xff"
         game.write("wOTPartySpecies", bytes(species))
         game.write("wOTPartyCount", b"\x02")
+        game.write("wCurOTMon", b"\x00")
         game.write("wEnemyAccLevel", b"\x05")  # -2 Accuracy requests a switch
         game.write("wEnemyIsSwitching", b"\x00")
 
@@ -730,7 +816,7 @@ def test_trainer_ai_switches_to_live_party_slot(town_state):
         assert game.read("wEnemyIsSwitching") == b"\x01"
         call_rom_routine(game, "AI_PlanSwitch")
         assert game.read("wEnemySwitchMonIndex") == b"\x02"
-        assert game.read("wOTPartyMon2Species") == b"\x0f"
+        assert game.read("wOTPartyMon2Species") == first_mon[:1]
 
 
 def test_spikes_sets_hazard_on_opponents_side(town_state):
@@ -910,8 +996,8 @@ def test_focus_sash_leaves_full_hp_target_at_one_hp(town_state):
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonAttack", b"\x03\xe7")
         game.write("wEnemyMonDefense", b"\x00\x01")
-        game.write("wPlayerSpeed", b"\xff\xff")
-        game.write("wEnemySpeed", b"\x01\x00")
+        game.write("wBattleMonSpeed", b"\xff\xff")
+        game.write("wEnemyMonSpeed", b"\x01\x00")
         maximum = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
         assert maximum == int.from_bytes(game.read("wEnemyMonMaxHP", 2), "big")
 
@@ -979,7 +1065,7 @@ def test_choice_items_boost_matching_damage(town_state, item, move):
         start_wild_battle(game)
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
-        game.write("wPlayerSpeed", b"\xff\xff")
+        game.write("wBattleMonSpeed", b"\xff\xff")
         game.hits.discard("BattleMenu")
         battle_state = game.save_state()
         initial_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
@@ -1028,8 +1114,8 @@ def test_highest_species_and_move_ids_load_and_execute(town_state):
         assert game.read("wBattleMonMoves") == b"\xfd"
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
-        game.write("wPlayerSpeed", b"\xff\xff")
-        game.write("wEnemySpeed", b"\x01\x00")
+        game.write("wBattleMonSpeed", b"\xff\xff")
+        game.write("wEnemyMonSpeed", b"\x01\x00")
         enemy_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
 
         game.press("a", 2, 30)  # Fight
@@ -1085,12 +1171,12 @@ def test_scaled_experience_reduces_gain_from_lower_level_enemy(town_state):
         assert 0 < scaled_gain < normal_gain, (scaled_gain, normal_gain)
 
 
-def test_exp_share_gives_nonparticipant_half_experience(town_state):
+def test_exp_share_awards_less_experience_to_nonparticipant(town_state):
     with Game() as game:
         game.load_state(town_state)
         game.write("wPartyMon1Moves", b"\xde\x00\x00\x00")  # TACKLE
         game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
-        game.write("wExpShareToggle", b"\x01")
+        game.write("wExpShareToggle", b"\x40")
         active_before = int.from_bytes(game.read("wPartyMon1Exp", 3), "big")
         reserve_before = int.from_bytes(game.read("wPartyMon2Exp", 3), "big")
         start_wild_battle(game)

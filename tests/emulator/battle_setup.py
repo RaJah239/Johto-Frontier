@@ -3,6 +3,27 @@
 from opening import advance_text
 
 
+def queue_script(game, name):
+    """Schedule a real script through the overworld event dispatcher."""
+    bank, address = game.symbol(name)
+    game.write("wMapReentryScriptQueueFlag",
+               bytes((1, bank, address & 0xff, address >> 8)))
+
+
+def queue_warp(game, group, number, x, y):
+    """Reuse the Tower arrival fixture's real warp-opcode setup."""
+    bank, address = game.symbol("ScriptCommandTable")
+    dispatch = bytes(game.gb.memory[bank, address:address + 512])
+
+    def opcode(name):
+        pointer = game.symbol("Script_" + name)[1].to_bytes(2, "little")
+        return next(i // 2 for i in range(0, len(dispatch), 2)
+                    if dispatch[i:i + 2] == pointer)
+
+    game.gb.memory[0, 0x104:0x10a] = [opcode("warp"), group, number, x, y, opcode("end")]
+    game.write("wMapReentryScriptQueueFlag", bytes((1, 1, 4, 1)))
+
+
 def enter_route1_grass(game):
     """Visit Mom and reach the first grass patch on Route 1."""
     assert game.read("wMapGroup", 2) == bytes((15, 4))
@@ -29,7 +50,12 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True):
         if enemy_species is not None:
             game.write("wTempWildMonSpecies", bytes((enemy_species,)))
 
+    if getattr(game, "_wild_start_hook", False):
+        game.gb.hook_deregister(*game.symbol("StartBattle"))
     game.gb.hook_register(*game.symbol("StartBattle"), on_start, None)
+    game._wild_start_hook = True
+    game.hits.discard("StartBattle")
+    game.hits.discard("BattleMenu")
     game.hook("BattleMenu")
     # Force the encounter rate, not the encounter result. Grass collision and
     # the game's wild encounter script still decide when a battle starts.

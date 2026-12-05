@@ -18,8 +18,12 @@ def test_banked_memory_and_state():
         assert game.read("wPokeAnimSceneIndex") == b"\x42"
         assert game.gb.memory[1, 0xD168] != 0x42
         saved = game.save_state()
+        game.hits.add("observation-after-snapshot")
         game.write("wPokeAnimSceneIndex", b"\x24")
         game.load_state(saved)
+        assert not game.hits
+        game.hook("_TitleScreen")
+        game.hook("_TitleScreen")  # helper registration is idempotent
         assert game.read("wPokeAnimSceneIndex") == b"\x42"
         with TemporaryDirectory() as artifacts:
             screenshot = Path(artifacts) / "screen.png"

@@ -60,7 +60,9 @@ damage while its Special Attack drop is suppressed. The
 Intimidate case replaces the wild opponent with Salamence and verifies the
 player Attack stage falls by one on entry. The
 capture case throws a fixture-provided Master Ball in a real wild battle and
-checks party and Pokédex registration. A full-party capture case checks the
+checks party and Pokédex registration. It waits through the nickname prompt
+and battle exit, then verifies a two-ball stack becomes one and the last ball
+is removed. A full-party capture case checks the
 stored box entry while the party remains full. A boundary case loads Mewtwo and
 executes Zen Headbutt, the highest valid species and move IDs. The held-item
 case gives the lead mon
@@ -68,14 +70,16 @@ Leftovers at partial HP, protects while the opponent uses Growl, and checks the
 1/16 max-HP recovery after the turn. The Life Orb case gives the lead mon
 Tackle, keeps the opponent to Growl, and checks the 1/10 max-HP recoil after a
 successful hit. The No Guard case gives the lead mon
-Tyranitar and verifies Tackle hits an underground target. The Choice Scarf case
+Tyranitar and verifies Tackle hits an underground target.
 Choice Band, Choice Specs, and Choice Scarf cases use Tackle and verify each
 item locks its user to the move used, and a real switch verifies the Choice
 lock clears for the replacement Pokémon. A matched battle-state comparison also
 verifies that Choice Band and Choice Specs boost physical and special damage,
-respectively. A real equal-priority turn-order check for Choice Scarf is marked
-as a strict expected failure because the gameplay speed boost is currently
-missing. A shiny-DV wild battle
+respectively. Choice Scarf is tested from the same town snapshot with and
+without the item. Party Speed is set to 100 before battle initialization, and
+enemy Speed to 120 at its pre-status/item initialization hook. The engine
+produces Speed 100 or 150 and reverses actual equal-priority turn order. The
+test never overwrites the resulting Scarf-adjusted Speed. A shiny-DV wild battle
 checks that the Run command leaves the encounter active. The trainer AI case
 uses the final-attack scoring layer and a fixed tie-break to verify it chooses
 Tackle over Growl when the player can KO the enemy.
@@ -166,3 +170,51 @@ requirements. `until` raises with map, coordinates and hook hits on timeout.
 Hooks apply to executable routines; do not place one on data. The initial
 compatibility probe is required before the gameplay tests because unsupported
 mapper, ROM size, or hook behavior invalidates their results.
+
+## Reliability audit
+
+Earlier Choice Scarf and Master Ball bug reports were test errors and are
+withdrawn. Scarf's adjusted Speed had been overwritten after initialization;
+ball quantity had been observed before the capture routine reached TossItem.
+Abomasnow's commented Snow Warning entry is intentional and is not a bug.
+
+State restore now clears Python hook observations. Named hook registration is
+idempotent, encounter/switch helpers clear their own prior observations, and
+repeated battle setup replaces its StartBattle callback. Snapshots are made
+from the current ROM in each run; no persisted emulator states are used.
+Banked reads/writes and state restoration are exercised by the harness test.
+WRAM bank register zero aliases bank one on CGB; it is not a separate bank for
+wMapMusic, which resides in fixed WRAM. Music probes now use bank one normally.
+
+Grounded now waits for a completed turn and verifies PP was spent, rather than
+checking unchanged HP at the ability routine's entry. Full-party capture has
+six complete party structs and waits for battle exit before checking storage.
+The AI switch planner has a complete living opponent party instead of copying
+uninitialized wild-battle opponent-party RAM. Tests that control turn order
+write active battle Speed, not the cached unmodified wPlayerSpeed/wEnemySpeed.
+The encounter-rate probe initializes terrain, time, movement and held items.
+EXP Share uses the option's canonical bit; its test claims only the measured
+relative gain, not an exact half multiplier under all EXP settings.
+
+The Gauntlet integration test schedules the existing accepted-team script,
+loads floor 1 normally, warps to the actual floor-50 map, executes its crystal
+script, and waits for PlayerEvents in the returned lobby. It retains the real
+CPU, stack, interrupts, callbacks and script dispatcher. Starting from Normal
+EXP/Share off, completion leaves Scaled EXP/Share on (128, 64); give-up restores
+both. Only that specific final restoration assertion is a strict expected
+failure. Initialization, map and timing failures are not masked. This is a
+reproduction of the exit script path; team selection and the 150 battles are
+skipped, so it is not a complete Gauntlet playthrough. Gameplay code is unchanged.
+
+Coverage limits: call_rom_routine deliberately replaces the CPU stack, PC,
+ROM bank and interrupt state, and is used only for isolated routine probes.
+It does not establish that ordinary gameplay calls that routine correctly;
+reload a gameplay snapshot before resuming play. AI scoring tests that set
+trainer mode in a wild encounter are synthetic score-layer checks, not complete
+trainer battles. Encounter sampling tests the threshold routine with interrupts
+disabled, not independent real walking encounters. Species substitutions reuse
+fixture stats unless a test explicitly controls them; they test ability/type
+behavior, not species stat generation. The Gauntlet chain check validates source
+text, not script execution or battle progression. Green results do not establish
+comprehensive coverage, full weather expiry, infliction probabilities, complete
+facility runs, or overall AI strength.

@@ -22,6 +22,7 @@ class Game:
                         log_level="ERROR")
         self.gb.set_emulation_speed(0)
         self.hits = set()
+        self._hooks = set()
         self.closed = False
 
     def __enter__(self):
@@ -44,7 +45,9 @@ class Game:
         self.gb.memory[bank, address:address + len(data)] = data
 
     def hook(self, name):
-        self.gb.hook_register(*self.symbol(name), self.hits.add, name)
+        if name not in self._hooks:
+            self.gb.hook_register(*self.symbol(name), self.hits.add, name)
+            self._hooks.add(name)
 
     def tick(self, frames):
         if not 0 <= frames <= 20_000:
@@ -88,6 +91,8 @@ class Game:
 
     def load_state(self, data):
         self.gb.load_state(BytesIO(data))
+        # Python-side observations are not restored by PyBoy's state loader.
+        self.hits.clear()
 
     def export_cartridge(self):
         """Close and return disposable in-memory cartridge RAM and RTC images."""
