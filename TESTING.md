@@ -79,9 +79,9 @@ less than the active mon.
 The save regression now corrupts the primary checksum and verifies backup
 recovery. The current batch does not test frostbite infliction odds or
 immunities, weather duration across many turns, Stealth Rock damage on entry,
-Toxic Spikes or Sticky Web status/speed effects on entry, or the remaining
-Phase 2 backlog. Toxic Spikes and Sticky Web placement flags are
-covered by separate real-turn cases. Route 1 traversal also verifies that the
+or the remaining Phase 2 backlog. All four hazard placement flags are covered,
+and Spikes damage, Toxic Spikes poisoning, and Sticky Web's Speed drop are
+verified on actual switch-ins. Route 1 traversal also verifies that the
 no-wild-encounters flag suppresses battles even with the encounter rate forced.
 The Grand Gauntlet bag test calls its existing entry and exit routines to
 confirm dungeon items are discarded and the saved player bag is restored.
