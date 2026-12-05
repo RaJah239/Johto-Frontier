@@ -42,7 +42,7 @@ make test-regression
 This longer command builds the current ROM if needed, reruns the compatibility
 probe, then tests save/reload,
 one genuine Route 1 wild battle, frostbite, Tyranitar's Sand Stream, Trick Room,
-Mystic Dance, Protect, capture, No Guard, Spikes, and trainer AI. The
+Mystic Dance, Protect, capture, No Guard, Spikes, EXP options, and trainer AI. The
 opening and Route 1 setup are shared in `tests/emulator/opening.py` and
 `tests/emulator/battle_setup.py`. The encounter rate is forced in the fixture
 to avoid a random wait; grass collision and the game's battle script still
@@ -61,7 +61,8 @@ Tyranitar and verifies Tackle hits an underground target. The trainer AI case
 uses the final-attack scoring layer and a fixed tie-break to verify it chooses
 Tackle over Growl when the player can KO the enemy.
 The Spikes case uses the move in a real battle and checks that the opponent's
-hazard state is set.
+hazard state is set. EXP cases verify that the Zero option leaves party EXP
+unchanged and Scaled EXP reduces gain for a lower-level wild enemy.
 
 The current batch does not test frostbite infliction odds or immunities,
 weather duration across many turns, corrupt save recovery, other maps or

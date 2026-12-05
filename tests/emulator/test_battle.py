@@ -233,3 +233,49 @@ def test_spikes_sets_hazard_on_opponents_side(town_state):
         game.until(lambda: game.read("wEnemyScreens")[0] & 1 != 0,
                    limit=5000, button="a")
         assert game.read("wEnemyScreens")[0] & 1
+
+
+def test_zero_experience_option_awards_no_exp(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\xde\x00\x00\x00")  # TACKLE
+        game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
+        game.write("wTextboxFlags", bytes((game.read("wTextboxFlags")[0] | 4,)))
+        experience_before = game.read("wPartyMon1Exp", 3)
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", b"\x53\x53\x53\x53")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
+        game.write("wEnemyMonHP", b"\x00\x01")
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Tackle
+        game.until(lambda: game.read("wBattleMode") == b"\x00",
+                   limit=6000, button="a")
+        assert game.read("wPartyMon1Exp", 3) == experience_before
+
+
+def test_scaled_experience_reduces_gain_from_lower_level_enemy(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\xde\x00\x00\x00")  # TACKLE
+        game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
+        options = game.read("wOptions2")[0] | 0x80  # SCALED_EXP
+        game.write("wOptions2", bytes((options,)))
+        experience_before = int.from_bytes(game.read("wPartyMon1Exp", 3), "big")
+        player_level = game.read("wPartyMon1Level")[0]
+        start_wild_battle(game)
+        enemy_level = game.read("wEnemyMonLevel")[0]
+        enemy_base_exp = game.read("wEnemyMonBaseExp")[0]
+        normal_gain = enemy_base_exp * enemy_level // 7
+        game.write("wEnemyMonMoves", b"\x53\x53\x53\x53")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
+        game.write("wEnemyMonHP", b"\x00\x01")
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Tackle
+        game.until(lambda: game.read("wBattleMode") == b"\x00",
+                   limit=6000, button="a")
+        experience_after = int.from_bytes(game.read("wPartyMon1Exp", 3), "big")
+        scaled_gain = experience_after - experience_before
+        assert player_level > enemy_level
+        assert 0 < scaled_gain < normal_gain, (scaled_gain, normal_gain)
