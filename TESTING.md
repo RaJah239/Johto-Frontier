@@ -72,18 +72,19 @@ checks that the Run command leaves the encounter active. The trainer AI case
 uses the final-attack scoring layer and a fixed tie-break to verify it chooses
 Tackle over Growl when the player can KO the enemy.
 The Spikes case uses the move in a real battle and checks that the opponent's
-hazard state is set, and a separate switch-in case checks 1/8 max-HP Spikes
-damage to a newly active party member. Stealth Rock is also used in a real turn
-and checked in the opponent's hazard flags. EXP cases verify that Zero awards no EXP, Scaled EXP
+hazard state is set, and separate switch-in cases check 1/8 max-HP Spikes damage
+and super-effective 1/4 max-HP Stealth Rock damage to a newly active party
+member. Stealth Rock is also used in a real turn and checked in the opponent's
+hazard flags. EXP cases verify that Zero awards no EXP, Scaled EXP
 reduces gain for a lower-level wild enemy, and EXP Share awards a nonparticipant
 less than the active mon.
 
 The save regression now corrupts the primary checksum and verifies backup
 recovery. The current batch does not test frostbite infliction odds or
-immunities, weather duration across many turns, Stealth Rock damage on entry,
-or the remaining Phase 2 backlog. All four hazard placement flags are covered,
-and Spikes damage, Toxic Spikes poisoning, and Sticky Web's Speed drop are
-verified on actual switch-ins. Route 1 traversal also verifies that the
+immunities, weather duration across many turns, or the remaining Phase 2
+backlog. All four hazard placement flags and switch-in effects are now covered:
+Spikes damage, super-effective Stealth Rock damage, Toxic Spikes poisoning, and
+Sticky Web's Speed drop. Route 1 traversal also verifies that the
 no-wild-encounters flag suppresses battles even with the encounter rate forced.
 The Grand Gauntlet bag test calls its existing entry and exit routines to
 confirm dungeon items are discarded and the saved player bag is restored.
