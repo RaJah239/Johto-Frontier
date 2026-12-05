@@ -71,11 +71,12 @@ opponent's hazard flags. EXP cases verify that Zero awards no EXP, Scaled EXP
 reduces gain for a lower-level wild enemy, and EXP Share awards a nonparticipant
 less than the active mon.
 
-The current batch does not test frostbite infliction odds or immunities,
-weather duration across many turns, Stealth Rock damage on entry, Toxic Spikes
-or Sticky Web status/speed effects on entry, corrupt save recovery, PC storage,
-or the remaining Phase 2 backlog. Toxic Spikes and Sticky Web placement flags
-are covered by separate real-turn cases.
+The save regression now corrupts the primary checksum and verifies backup
+recovery. The current batch does not test frostbite infliction odds or
+immunities, weather duration across many turns, Stealth Rock damage on entry,
+Toxic Spikes or Sticky Web status/speed effects on entry, PC storage, or the
+remaining Phase 2 backlog. Toxic Spikes and Sticky Web placement flags are
+covered by separate real-turn cases.
 
 The harness in `tests/emulator/harness.py` provides `press`, `tick`, `until`,
 `read`, `write`, `symbol`, `hook`, `save_state`, `load_state`, and `screenshot`.
