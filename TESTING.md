@@ -94,6 +94,8 @@ backlog. All four hazard placement flags and switch-in effects are now covered:
 Spikes damage, super-effective Stealth Rock damage, Toxic Spikes poisoning, and
 Sticky Web's Speed drop. Route 1 traversal also verifies that the
 no-wild-encounters flag suppresses battles even with the encounter rate forced.
+Repel traversal cases also verify that a higher-level lead suppresses lower
+level wild battles while a level-1 lead still encounters higher-level wilds.
 The Grand Gauntlet test runs its entry and give-up routines to verify EXP and
 Exp. Share locks, bag isolation, prior-setting restoration, and the documented
 Feebas penalty.

@@ -86,6 +86,17 @@ def test_no_wild_encounters_flag_suppresses_grass_battles(town_state):
         assert not traverse_route1_grass(game, expect_encounter=False)
 
 
+@pytest.mark.parametrize("party_level, expect_encounter", [(50, False), (1, True)],
+                         ids=["repel-suppresses-lower-wild", "repel-allows-higher-wild"])
+def test_repel_checks_lead_level_against_wild(town_state, party_level, expect_encounter):
+    with Game() as game:
+        game.load_state(town_state)
+        enter_route1_grass(game)
+        game.write("wPartyMon1Level", bytes((party_level,)))
+        game.write("wRepelEffect", b"\x64")
+        assert traverse_route1_grass(game, expect_encounter=expect_encounter) is expect_encounter
+
+
 def test_grand_gauntlet_entry_locks_settings_and_give_up_restores_state(town_state):
     with Game() as game:
         game.load_state(town_state)
