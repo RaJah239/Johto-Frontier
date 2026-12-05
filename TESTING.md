@@ -1,4 +1,4 @@
-# Emulator smoke tests
+# Emulator tests
 
 Run these commands in this repository under WSL. The existing RGBDS 0.7.0
 toolchain and Python 3.12 are used; no emulator binary or system packages are
@@ -26,12 +26,33 @@ PYTHONPATH=/tmp/ja-virtualenv-bootstrap python3 -m virtualenv .venv
 make test
 ```
 
-This builds `johtofrontier.gbc` and its matching `.sym` file, checks the actual
-2 MiB MBC3 ROM with `tests/emulator/probe.py`, then runs the two Phase 1 tests.
-After setup, `make test` needs no network access. The probe checks the top ROM
-bank, symbol lookup, a title hook, and save-state support. The tests exercise
+This fast command builds `johtofrontier.gbc` and its matching `.sym` file,
+checks the actual 2 MiB MBC3 ROM with `tests/emulator/probe.py`, then runs the
+two Phase 1 smoke tests. After setup, it needs no network access. The probe
+checks the top ROM bank, symbol lookup, a title hook, and save-state support. The tests exercise
 banked ROM and WRAM reads, WRAM writes, state restore, a PNG screenshot, the
 opening, all three starters, and outdoor movement.
+
+## Initial Phase 2 regressions
+
+```sh
+make test-regression
+```
+
+This longer command builds the current ROM if needed, reruns the compatibility
+probe, then tests save/reload,
+one genuine Route 1 wild battle, frostbite, and Tyranitar's Sand Stream. The
+opening and Route 1 setup are shared in `tests/emulator/opening.py` and
+`tests/emulator/battle_setup.py`. The encounter rate is forced in the fixture
+to avoid a random wait; grass collision and the game's battle script still
+start the battle. For Sand Stream, the enemy species is replaced at
+`StartBattle` before BattleIntro initializes it. Frostbite is set on the party
+mon before battle initialization. The assertions inspect the battle engine's
+resulting stats, HP and weather.
+
+The current batch does not test frostbite infliction odds or immunities,
+weather duration across many turns, corrupt save recovery, other maps or
+trainers, or the remaining Phase 2 backlog.
 
 The harness in `tests/emulator/harness.py` provides `press`, `tick`, `until`,
 `read`, `write`, `symbol`, `hook`, `save_state`, `load_state`, and `screenshot`.
@@ -47,9 +68,10 @@ with Game() as game:
     print(game.read("wMapGroup", 2))
 ```
 
-Every instance loads the ROM from memory, runs without a display or throttling,
-and closes without saving. No `.sav` or `.rtc` beside the ROM is read or written.
-Save states are byte strings in memory. For optional screenshots, call
+Every instance loads the ROM from memory and runs without a display or
+throttling. No `.sav` or `.rtc` beside the ROM is read or written. Save states
+are byte strings in memory; `export_cartridge()` returns disposable RAM and
+RTC images for a `Game(ram=..., rtc=...)` reload. For optional screenshots, call
 `game.screenshot("/tmp/johto-screen.png")`; Pillow is included in the pinned
 requirements. `until` raises with map, coordinates and hook hits on timeout.
 Hooks apply to executable routines; do not place one on data. The initial
