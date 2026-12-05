@@ -573,6 +573,21 @@ def test_ai_speed_down_score_tracks_relative_speed(town_state):
         assert faster_ai_score == 0x32
 
 
+def test_trainer_ai_requests_switch_after_accuracy_falls(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleMode", b"\x02")  # trainer AI
+        game.write("wEnemyAccLevel", b"\x07")
+        game.write("wEnemyIsSwitching", b"\x00")
+        call_rom_routine(game, "AI_Smart_Switch")
+        assert game.read("wEnemyIsSwitching") == b"\x00"
+
+        game.write("wEnemyAccLevel", b"\x05")  # -2 Accuracy
+        call_rom_routine(game, "AI_Smart_Switch")
+        assert game.read("wEnemyIsSwitching") == b"\x01"
+
+
 def test_spikes_sets_hazard_on_opponents_side(town_state):
     with Game() as game:
         game.load_state(town_state)
