@@ -70,8 +70,9 @@ checks that the Run command leaves the encounter active. The trainer AI case
 uses the final-attack scoring layer and a fixed tie-break to verify it chooses
 Tackle over Growl when the player can KO the enemy.
 The Spikes case uses the move in a real battle and checks that the opponent's
-hazard state is set. Stealth Rock is also used in a real turn and checked in the
-opponent's hazard flags. EXP cases verify that Zero awards no EXP, Scaled EXP
+hazard state is set, and a separate switch-in case checks 1/8 max-HP Spikes
+damage to a newly active party member. Stealth Rock is also used in a real turn
+and checked in the opponent's hazard flags. EXP cases verify that Zero awards no EXP, Scaled EXP
 reduces gain for a lower-level wild enemy, and EXP Share awards a nonparticipant
 less than the active mon.
 
