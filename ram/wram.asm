@@ -3182,10 +3182,49 @@ wBT_OTTrainer:: battle_tower_struct wBT_OT
 wBT_TrainerTextIndex:: db
 	ds 1
 w3_d202:: battle_tower_struct w3_d202
-w3_d2e2:: battle_tower_struct w3_d2e2
-w3_d3c2:: battle_tower_struct w3_d3c2
-w3_d4a2:: battle_tower_struct w3_d4a2
-w3_d582:: battle_tower_struct w3_d582
+; The six-mon copy is longer than the three-mon named structure.
+; Keep its complete $d100..$d290 span and all following live addresses.
+w3_d2e2:: ds $1e
+
+; Dormant M2a reservation. No gameplay code reads these fields yet.
+wIndexInfrastructure::
+wPokemonIndexTable::
+wPokemonIndexTableUsedSlots:: db
+wPokemonIndexTableLastAllocatedIndex:: db
+wPokemonIndexTableEntries:: ds 2 * 100
+wPokemonIndexTableEntryCache:: ds 16
+wPokemonIndexTableLockedEntries:: ds 30
+wPokemonIndexTableLastAllocated:: ds 8
+wPokemonIndexTableEnd::
+wMoveIndexTable::
+wMoveIndexTableUsedSlots:: db
+wMoveIndexTableLastAllocatedIndex:: db
+wMoveIndexTableEntries:: ds 2 * 230
+wMoveIndexTableEntryCache:: ds 16
+wMoveIndexTableLockedEntries:: ds 18
+wMoveIndexTableLastAllocated:: ds 16
+wMoveIndexTableEnd::
+wConversionTableBitmap:: ds $20
+wIndexLoopCounter:: db
+wIndexActiveTables:: db
+wIndexCollectionGuard:: db
+wIndexInfrastructureEnd::
+
+assert BANK(wIndexInfrastructure) == 3
+assert wIndexInfrastructure == $d300
+assert wPokemonIndexTableEnd - wPokemonIndexTable == $100
+assert wMoveIndexTable == $d400
+assert wMoveIndexTableEnd - wMoveIndexTable == $200
+assert LOW(wPokemonIndexTable) == 0 && LOW(wMoveIndexTable) == 0
+assert wConversionTableBitmap == $d600
+assert LOW(wConversionTableBitmap) + $20 <= $100
+assert wIndexInfrastructureEnd == $d623
+assert wIndexInfrastructureEnd - wIndexInfrastructure == 803
+assert wBT_OTTrainer == $d100
+assert wBT_OTTrainer + BATTLE_TOWER_STRUCT_LENGTH == $d291
+assert wBT_OTTrainer + BATTLE_TOWER_STRUCT_LENGTH <= wIndexInfrastructure
+; Leave the remaining legacy reservation and its addresses intact.
+	ds $3f ; $d623..$d661
 w3_d662:: battle_tower_struct w3_d662
 
 UNION

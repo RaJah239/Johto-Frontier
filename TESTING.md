@@ -270,3 +270,15 @@ checkout used with the dependency-checked ROM; hashes identify the actual binary
 Comparison output shows median frame deltas; use the same emulator/scenario.
 ROM hashes may differ intentionally when comparing game revisions. These four
 scenarios are representative baselines, not a claim about all moves or AI teams.
+
+
+## M2a dormant memory reservation
+
+Run make test-migration for the bank-3 layout and canary tests. This
+separate target preserves the existing regression count. The tests use
+disposable PyBoy instances and private ROM patches, with no release probe
+or SRAM format change. They include bank/register/stack checks, deliberate
+overlap detection, six-mon Tower and Factory paths, grid and metatile
+routines, real Tower arrivals, Factory nested summary, opening and
+primary/backup save recovery. Bulk-copy/fill hooks check destination
+ranges, while canaries detect changes at each frame boundary.

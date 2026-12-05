@@ -28,11 +28,14 @@ def prepare_room(rom):
     return state
 
 
-def arrival(rom, state, previous):
+def arrival(rom, state, previous, observer=None):
     game = Game(rom)
     gb = game.gb
     state.seek(0)
     gb.load_state(state)
+    if observer is not None:
+        observer(game)
+        gb = game.gb
     streak = len(previous)
     game.write("sNrOfBeatenBattleTowerTrainers", bytes([streak]))
     game.write("sBTTrainers", bytes(previous + [255] * (7 - streak)))

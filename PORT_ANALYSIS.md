@@ -236,3 +236,96 @@ Accept M2a only when all of the following have evidence recorded in PORT_PROGRES
 M2b then implements the dormant converters under the 803-byte budget, explicit initialization and banked bitmap contract. Accept only with independent known-answer round trips, high-word collisions, cache/ring wrap, locks, bitmap reset per domain, freed-slot reuse, sole-root coverage, bounded full-table failure and bank/register preservation. A successful M2a does not authorize live conversion without these tests. Reassess capacities against a counted root inventory before activation.
 
 M1 has established an implementable core placement and a buildable first checkpoint. Runtime safety of that placement and the final persistent codec remain explicit later-phase gates. No engine or memory optimisation has been implemented in M1.
+
+## M2a implementation and audit
+
+The approved $D300–$D622 reservation is implemented in ram/wram.asm.
+It names both table layouts, bitmap and three control bytes inside the old
+Tower reservation. No allocator, converter, initialization call or save
+format change is installed. The release ROM remains byte-identical to M1.
+
+The complete six-mon copy from $D100 for $191 bytes ends at $D291
+exclusive and is asserted. The original three named mons, trainer data,
+text index, $D202 alias, $D662 reservation and all later live symbols keep
+their addresses. Obsolete unused structure aliases overlapping the new
+block are removed. Table sizes, bank, page starts, bitmap boundary and
+exclusive end $D623 are checked by link assertions.
+
+Targeted source audit covered the following accesses.
+
+- home/init.asm ClearWRAM fills every switchable bank during boot. Its only
+  caller is startup, before any future live-table initialization.
+  ClearsScratch writes SRAM $A000–$A01F, not bank-3 WRAM.
+- load_trainer.asm zeroes BATTLE_TOWER_STRUCT_LENGTH bytes, builds six
+  NICKNAMED_MON_STRUCT_LENGTH records through a computed cursor and writes
+  trainer data. All stay within $D100–$D290. Its species uniqueness loop
+  walks by the same record stride.
+- battle_tower.asm copies the full $191 bytes to the WRAM0 union and reads
+  $D090. Factory_CopyOpponentParty iterates all six source records,
+  including slots 4–6, through bank-safe WRAM0 staging.
+- Factory_SaveParty/LoadParty use FarCopyWRAM with the party bank and SRAM
+  templates. Offer-copy and simultaneous exchange operate on those
+  templates and WRAM0 staging. They never target the dormant block.
+- room_menu.asm uses $D800. ClearWindowData initializes bank-7 window
+  state. DecompressMetatiles uses banks 4 and 2, while graphics scratch
+  uses bank 6. Grid and palette buffers remain in bank 5.
+- Searches for old overlapping labels outside declarations and literal
+  $D300–$D6xx accesses found no active consumers. Computed ranges were
+  checked separately above. Preserve this audit when adding future users.
+
+make test-migration runs tests/emulator/test_m2a.py. The private CPU probe
+writes and reads the entire 803-byte allocation with external sentinels.
+It verifies registers, WRAM/ROM bank and SP restoration. A synthetic ISR
+measures 22 bytes below stack top, comprising a two-byte return address,
+ten bytes of probe pushes, two-byte interrupt entry and eight ISR pushes.
+This measures the test probe's stack requirement. Actual future converter
+and production VBlank call depth still require measurement in M2b.
+
+The Guard observer checks all 803 patterned canary bytes after every
+emulated frame, and hooks CopyBytes/ByteFill entry to reject overlapping
+bank-3 destination ranges before bulk writes, including same-value writes.
+A deliberate bad fill verifies detection. These are software range
+watchpoints and frame-level canaries, not a CPU bus watchpoint on every
+instruction. Transient direct stores restored within one frame are covered
+by source/range audit rather than claimed as exhaustively observed.
+The Tower arrival utility accepts an optional observer so the existing
+three real arrival/battle routes also run under this guard.
+
+Fixtures distinguish routine-level tests from normal game-loop coverage.
+The grid probe enables VBlank because rendering waits for it. Factory
+generation, six-record copying, successful exchange and template reload
+are routine probes. Factory start and nested summary run through a real
+queued callasm. Save/reload coverage follows opening, quick-save, Continue
+and damaged-primary backup recovery. Boot clearing is tested separately
+and allowed only before live infrastructure.
+
+### Persistent storage direction
+
+The user rejected the M1 byte-sized persistent dictionary as the final
+storage solution. The completed migration must support more than 255
+ordinary species and moves. M1's dictionary paragraphs are historical
+alternatives only and are superseded by this decision. Investigate the
+packed 12-bit, 47-byte codec at the later storage-design checkpoint,
+including limits, all metadata, checksum protection, backup recovery and
+capacity-preserving round trips. M2a keeps the existing save format.
+
+
+### M2a verification outcome
+
+Clean RGBDS 0.7.0 build passed from an isolated archive with the patch
+applied. Its ROM matches the working ROM and M1 SHA-256. All 55,184
+retained baseline symbols have identical addresses. Only 487 unused
+overlay aliases under the four replaced legacy struct prefixes disappear.
+All bank allocation totals equal the M1 ledger, including WRAMX bank 3
+at 4,096 allocated / 0 free. The 803 bytes are reclassified allocation,
+not additional physical usage. PC remains 16 boxes with 174 records per
+bank, the header remains mapper $10, size code 6 and RAM code 3.
+
+make test passed 2 tests, test-regression passed 58 with the same Gauntlet
+EXP expected failure, test-migration passed 15, test-tools passed 3 and
+base-stat validation passed. Three Tower arrivals passed normally and
+again under canaries. Five benchmark repeats all matched 27 / 8 / 8 / 199
+frames. No production failure or benchmark regression was found. Initial
+test fixture failures were corrected, including a probe branch offset,
+HRAM access mode, grid interrupt setup and harness interface usage.
+M2b and dynamic conversion remain disabled. Stop for M2a review.

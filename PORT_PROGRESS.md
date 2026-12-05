@@ -12,14 +12,14 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last verified commit: c543b0a3a (engine and artifacts match tested M0 snapshot)
+Last verified commit: 4e844839f (parent of the verified M2a changes recorded here)
 
 ## Current Status
 
-Phase: M1
-Status: Baseline and memory plan complete, awaiting user review
-Last completed task: M1 baseline, exact bank ledger and M2 acceptance plan
-Build status: Clean WSL release build passed on the M0 snapshot
+Phase: M2a
+Status: M2a complete, awaiting user review
+Last completed task: Dormant bank-3 layout, computed-access audit and canary validation
+Build status: Clean WSL RGBDS 0.7.0 M2a build passed, ROM identical to baseline
 
 ## Preparatory Work
 
@@ -62,57 +62,66 @@ of PORT_ANALYSIS.md. Baseline free space in bytes
 
 ## Latest Verification
 
-Reused checks from the isolated git archive of 59979fd7e. M1 verified
-that only PORT documentation differs at c543b0a3a and that retained
-ROM, symbols and map match the working artifacts byte for byte.
-No tests were rerun in M1. WSL RGBDS 0.7.0, Python 3.12.3, PyBoy 2.9.0.
+M2a verified the working build and an isolated clean archive build.
+The release ROM SHA-256 remains
+190ba582a96c2bb933e08d0d6a68b01c4a2a87f05a47ca54817bdb06713ae542.
 
-- Clean make -j4 passed with RGBDS 0.7.0.
-- make test passed the PyBoy probe and both smoke tests.
-- make test-regression recorded 58 passes and one expected failure on the floor-50 Gauntlet EXP settings path.
-- Five benchmark repeats matched 27 / 8 / 8 / 199 frames.
-- make test-tools passed all three tests. Base-stat validation passed.
-- All three Battle Tower arrivals passed. Manual gameplay was not tested.
+- make test passed both smoke tests and the PyBoy probe.
+- make test-regression passed 58 tests with the existing Gauntlet EXP xfail.
+- make test-migration passed 15 new targeted tests.
+- make test-tools passed 3 tests. Base-stat validation passed.
+- All 3 normal Tower arrivals and their canary-observed repetitions passed.
+- Five benchmark repeats remained 27 / 8 / 8 / 199 frames, zero deltas.
+- All 55,184 retained baseline symbols keep their addresses.
+- Every bank's used/free allocation remains equal to the M1 ledger.
+- 803 bytes of previously allocated legacy bank-3 reservation are now named.
+- No manual hardware/emulator play session was performed. Coverage includes
+  automated normal script/menu routes and separately labelled routine probes.
 
 ## Architectural Decisions
 
-M1 proposals for review in PORT_ANALYSIS.md
+M2a decisions and follow-up gates in PORT_ANALYSIS.md
 
 - Shared infrastructure, then species and validation, then moves and validation.
 - Stable global words, separate live byte IDs and unchanged byte items.
 - Activate each domain only with its roots, save recovery and readers ready.
-- Reserve 803 bytes in bank 3 at $D300–$D622 for dormant M2 core state.
+- Reserved 803 bytes in bank 3 at $D300–$D622 for dormant M2 core state.
 - Bank the collector bitmap and restore the source bank around marking.
 - No new SRAM is needed for dormant M2. Full-map save copies do not fit.
-- Consider versioned ROM storage dictionaries for the current fixed roster.
-  This preserves capacity but needs another codec for a larger roster.
+- The final migration must support more than 255 species and moves.
+  Byte-sized persistent dictionaries are rejected as the final solution.
+  Investigate packed 12-bit storage in the later storage-design checkpoint.
 
 ## Completed Work
 
 M0 documented source commits, memory limits, custom conflicts, atomic
 changes and tests. M1 created the migration branch, verified baseline
 equivalence, recorded every bank and quantified the memory plan.
-No engine, content, memory layout or reference changes.
+M2a names the dormant memory layout and adds assertions and emulator
+tests. ROM bytes, gameplay IDs, saves, all live addresses and PC capacity
+are unchanged. M2b has not begun.
 
 ## Unresolved Issues
 
-Prove bank-3 placement with computed-write audits and canaries in M2a.
-Select and test the persistent codec before M3 activation. Dictionary
-storage is limited by token count. Packed $0FFF storage limits index
-range. Preserve 47-byte records and all existing storage capacity.
-Count peak live roots before activation. Resolve move GC initialization,
-full-table behavior, Tower copy extents and link compatibility before the relevant activation.
+Re-audit the bank-3 ranges when adding new users. Count peak live roots
+before conversion. Implement and test collection initialization, bounded
+full-table behavior and bank restoration in M2b. Select a lossless packed
+codec supporting a roster above 255 before persistence activation.
+Preserve 47-byte records and all existing storage capacity. Resolve link
+compatibility before its activation. The canaries sample every frame,
+with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+4e844839f — M1 baseline and memory plan
 c543b0a3a — M0 documentation and M1 baseline
 59979fd7e — source snapshot built and tested in M0
 
 ## Next Task
 
-Stop for M1 review. After approval, inspect status and recent commits,
-then begin M2a from the recorded M1 plan. Reserve dormant bank-3 core
-state with boundary assertions and a canary probe. Audit all Tower
-computed accesses and six-mon copy extents. Keep gameplay IDs and saves
-unchanged. Meet the M2a build, tests, watchpoints and zero-frame-delta
-acceptance criteria in PORT_ANALYSIS.md before committing.
+Stop for M2a review. After approval, inspect status and recent commits,
+then begin M2b with the reserved layouts. Implement dormant converters,
+explicit initialization, bank-safe bitmap marking, independent GC reset,
+locks and bounded exhaustion. Run M2b known-answer, high-index, root,
+reuse and bank/register tests in PORT_ANALYSIS.md. Keep dynamic gameplay
+activation disabled and leave the persistent codec for later design.
