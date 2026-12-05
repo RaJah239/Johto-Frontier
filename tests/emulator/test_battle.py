@@ -1,5 +1,6 @@
 """Initial Phase 2 battle regressions on disposable emulator instances."""
 
+from pathlib import Path
 import pytest
 
 from battle_setup import enter_route1_grass, start_wild_battle, traverse_route1_grass
@@ -142,6 +143,26 @@ def test_encounter_rate_movement_and_music_modifiers(town_state):
         assert game.gb.register_file.B == 200
 
 
+def test_wild_encounter_rate_has_expected_statistical_frequency(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        for name in ("wMornEncounterRate", "wDayEncounterRate", "wNiteEncounterRate"):
+            game.write(name, b"\x40")
+        game.write("wMapMusic", b"\x00")
+        game.write("wPlayerRunning", b"\x00")
+        game.write("wPartyMon1Item", b"\x00")
+        encounters = 0
+        samples = 512
+
+        for _ in range(samples):
+            call_rom_routine(game, "TryWildEncounter.EncounterRate")
+            encounters += bool(game.gb.register_file.F & 0x10)
+
+        # A 64/256 encounter threshold over 512 rolls has mean 128; this wide
+        # fixed bound tolerates RNG variance while catching major rate errors.
+        assert 88 <= encounters <= 168, encounters
+
+
 def test_grand_gauntlet_entry_locks_settings_and_give_up_restores_state(town_state):
     with Game() as game:
         game.load_state(town_state)
@@ -184,6 +205,29 @@ def test_grand_gauntlet_entry_locks_settings_and_give_up_restores_state(town_sta
         assert game.read("wPartyMon1Level") == b"\x32"  # level 50
         assert game.read("wTMsHMs", bag_length) == player_bag
         assert game.read("wGGBagStashCheck") == b"\x00"
+
+
+def test_grand_gauntlet_room_chain_covers_all_fifty_floors():
+    root = Path(__file__).resolve().parents[2]
+    rooms = root / "maps/areas/BattlePlaza/asm"
+    lobby = (rooms / "BattlePlazaGrandGauntlet.asm").read_text()
+    assert "warp BATTLE_PLAZA_GRAND_GAUNTLET_BATTLE_ROOM_1, 2, 5" in lobby
+
+    for floor in range(1, 50):
+        source = (rooms / f"BattlePlazaGrandGauntletBattleRoom{floor}.asm").read_text()
+        trainer_macros = [line for line in source.splitlines()
+                          if line.strip().startswith("gg_trainer")]
+        assert len(trainer_macros) == 3, floor
+        assert source.count("gg_room_crystal ") == 1, floor
+        assert (f"BATTLE_PLAZA_GRAND_GAUNTLET_BATTLE_ROOM_{floor + 1},"
+                in source), floor
+
+    final_room = (rooms / "BattlePlazaGrandGauntletBattleRoom50.asm").read_text()
+    assert len([line for line in final_room.splitlines()
+                if line.strip().startswith("gg_trainer")]) == 3
+    assert "givemoney YOUR_MONEY, MAX_MONEY" in final_room
+    assert "callasm FinishGrandGauntlet" in final_room
+    assert "warp BATTLE_PLAZA_GRAND_GAUNTLET, 3, 13" in final_room
 
 
 def test_falkner_scaled_party_tracks_players_highest_level(town_state):

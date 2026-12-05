@@ -103,6 +103,11 @@ Cleanse Tag's encounter-rate routine is checked with and without the held item
 at a fixed rate of 100.
 Movement and music encounter modifiers also check walking, running, biking,
 Pokémon Lullaby, and Pokémon March at a fixed base rate.
+The production encounter threshold is sampled 512 times at a 64/256 rate and
+checked against a broad statistical interval. Grand Gauntlet source validation
+checks the lobby entry, all 49 linked floor transitions with three trainers
+each, and the floor-50 prize/exit path; this verifies map routing data, not a
+full 150-trainer playthrough.
 The Grand Gauntlet test runs entry, successful completion cleanup, and give-up
 to verify EXP and Exp. Share locks, bag isolation and restoration, preserved
 party on completion, and the documented Feebas penalty.
