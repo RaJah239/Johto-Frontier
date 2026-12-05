@@ -29,7 +29,7 @@ def residual_hp_pair(game):
             next(hp for stage, hp in samples if stage == "after"))
 
 
-def call_rom_routine(game, name, *, a=None, de=None, hl=None):
+def call_rom_routine(game, name, *, a=None, bc=None, de=None, hl=None):
     """Call a ROM routine with the idle cartridge header as its return loop."""
     gb = game.gb
     bank, address = game.symbol(name)
@@ -44,6 +44,9 @@ def call_rom_routine(game, name, *, a=None, de=None, hl=None):
     gb.register_file.PC = address
     if a is not None:
         gb.register_file.A = a
+    if bc is not None:
+        gb.register_file.B = bc >> 8
+        gb.register_file.C = bc & 0xFF
     if de is not None:
         gb.register_file.D = de >> 8
         gb.register_file.E = de & 0xFF
@@ -97,6 +100,19 @@ def test_repel_checks_lead_level_against_wild(town_state, party_level, expect_en
         game.write("wPartyMon1Level", bytes((party_level,)))
         game.write("wRepelEffect", b"\x64")
         assert traverse_route1_grass(game, expect_encounter=expect_encounter) is expect_encounter
+
+
+def test_cleanse_tag_halves_encounter_rate(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyCount", b"\x01")
+        game.write("wPartyMon1Item", b"\x00")
+        call_rom_routine(game, "ApplyCleanseTagEffectOnEncounterRate", bc=0x6400)
+        assert game.gb.register_file.B == 100
+
+        game.write("wPartyMon1Item", b"\x5e")  # CLEANSE_TAG
+        call_rom_routine(game, "ApplyCleanseTagEffectOnEncounterRate", bc=0x6400)
+        assert game.gb.register_file.B == 50
 
 
 def test_grand_gauntlet_entry_locks_settings_and_give_up_restores_state(town_state):
