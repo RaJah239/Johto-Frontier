@@ -267,6 +267,29 @@ def test_other_entry_hazards_set_opponents_side(town_state, move, screen):
         assert game.read("wEnemyScreens")[0] & screen
 
 
+def test_leftovers_recovers_one_sixteenth_after_turn(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        game.write("wPartyMon1Item", b"\x92")  # LEFTOVERS
+        max_hp = int.from_bytes(game.read("wPartyMon1MaxHP", 2), "big")
+        starting_hp = max_hp - 8
+        game.write("wPartyMon1HP", starting_hp.to_bytes(2, "big"))
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        assert int.from_bytes(game.read("wBattleMonHP", 2), "big") == starting_hp
+        game.hits.discard("BattleMenu")
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Protect
+        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+        healed_hp = int.from_bytes(game.read("wBattleMonHP", 2), "big")
+        assert healed_hp - starting_hp == max(1, max_hp // 16), (
+            starting_hp, healed_hp, max_hp)
+
+
 def test_zero_experience_option_awards_no_exp(town_state):
     with Game() as game:
         game.load_state(town_state)
