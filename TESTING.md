@@ -58,7 +58,9 @@ use block and consecutive-use failure against a controlled damaging move. The
 capture case throws a fixture-provided Master Ball in a real wild battle and
 checks party and Pokédex registration. The held-item case gives the lead mon
 Leftovers at partial HP, protects while the opponent uses Growl, and checks the
-1/16 max-HP recovery after the turn. The No Guard case gives the lead mon
+1/16 max-HP recovery after the turn. The Life Orb case gives the lead mon
+Tackle, keeps the opponent to Growl, and checks the 1/10 max-HP recoil after a
+successful hit. The No Guard case gives the lead mon
 Tyranitar and verifies Tackle hits an underground target. The trainer AI case
 uses the final-attack scoring layer and a fixed tie-break to verify it chooses
 Tackle over Growl when the player can KO the enemy.
