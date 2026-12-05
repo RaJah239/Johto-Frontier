@@ -48,7 +48,8 @@ to avoid a random wait; grass collision and the game's battle script still
 start the battle. For Sand Stream, the enemy species is replaced at
 `StartBattle` before BattleIntro initializes it. Frostbite is set on the party
 mon before battle initialization. The assertions inspect the battle engine's
-resulting stats, HP and weather.
+resulting stats, HP and weather. The Sand Stream case also completes a turn
+and checks that sand remains active while its 255-turn entry timer decrements.
 
 The current batch does not test frostbite infliction odds or immunities,
 weather duration across many turns, corrupt save recovery, other maps or

@@ -71,3 +71,13 @@ def test_sand_stream_on_enemy_entry(town_state):
         assert "HandleSandStream" in game.hits
         assert game.read("wBattleWeather") == b"\x03"  # SANDSTORM
         assert game.read("wWeatherCount") == b"\xff"
+
+        # Entry weather persists through the first completed battle turn, then
+        # its turn counter advances instead of immediately expiring.
+        game.hook("HandleWeather")
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # first move
+        game.until(lambda: "HandleWeather" in game.hits
+                   and game.read("wWeatherCount") == b"\xfe",
+                   limit=5000, button="a")
+        assert game.read("wBattleWeather") == b"\x03"
