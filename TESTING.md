@@ -92,7 +92,8 @@ and 11, checking the expected one-mon and three-mon teams.
 The data validation case looks up every valid species base-data ID and every
 move-data ID from 1 through 253 and checks the returned entry identity.
 Trainer AI has a KO-range check that chooses Tackle over Growl and another that
-chooses Tackle over Swords Dance setup when the opponent can be finished.
+chooses Tackle over Swords Dance setup when the opponent can be finished. At
+critical HP, its score for Recover is lower than its score for Tackle.
 
 ## Facility regression
 
