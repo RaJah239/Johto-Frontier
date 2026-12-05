@@ -319,6 +319,25 @@ def test_trainer_ai_chooses_attack_when_player_can_ko(town_state):
         assert game.read("wCurEnemyMove") == b"\xde"  # TACKLE, not GROWL
 
 
+def test_trainer_ai_attacks_instead_of_setting_up_before_ko(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        start_wild_battle(game)
+        game.write("wBattleMode", b"\x02")  # trainer AI for next turn
+        game.write("wTrainerClass", b"\x01")
+        game.write("wEnemyMonMoves", b"\xde\xdd\x00\x00")  # TACKLE, SWORDS_DANCE
+        game.write("wEnemyMonPP", b"\x20\x20\x00\x00")
+        game.write("wEnemyMonHP", b"\x00\x01")
+        game.hits.discard("BattleMenu")
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Protect
+        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+        assert game.read("wCurEnemyMove") == b"\xde"  # TACKLE, not setup
+
+
 def test_spikes_sets_hazard_on_opponents_side(town_state):
     with Game() as game:
         game.load_state(town_state)
