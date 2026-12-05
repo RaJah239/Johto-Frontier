@@ -83,6 +83,17 @@ Phase 2 backlog. Toxic Spikes and Sticky Web placement flags are
 covered by separate real-turn cases. Route 1 traversal also verifies that the
 no-wild-encounters flag suppresses battles even with the encounter rate forced.
 
+## Facility regression
+
+```sh
+.venv/bin/python tools/test_tower_arrival.py johtofrontier.gbc
+```
+
+This standalone Battle Tower check saves one prepared room state, then restores
+it for three seeded arrivals. It verifies distinct trainer selection, sprite
+loading timing, and arrival animation timing; it passed three arrivals at 143
+frames each on revision `e45eabdf2`.
+
 The harness in `tests/emulator/harness.py` provides `press`, `tick`, `until`,
 `read`, `write`, `symbol`, `hook`, `save_state`, `load_state`, and `screenshot`.
 Use `Game()` as a context manager. `read` and `write` use the symbol's bank;
