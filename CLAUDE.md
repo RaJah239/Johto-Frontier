@@ -1,12 +1,23 @@
-# Johto Frontier — Development Rules
+# Repository Rules
 
-- Follow existing conventions. Use `jmp` instead of `jp`; optimise to `jr` where valid. Replace `farcall` + `ret` with `farjp` where safe.
-- Prioritise correctness, speed and ROM/WRAM efficiency. Preserve unrelated behaviour and edits.
-- Inspect relevant files only; avoid unnecessary refactoring and dependencies.
-- Build and verify changes before committing. Consult TESTING.md when available and relevant.
-- Run relevant tests; add regression tests for fixes and tests for new mechanics. Run the full suite after significant engine changes. Never weaken tests to pass. Report failures and untested behaviour.
-- Make small verified Git commits with concise messages, no AI attribution or links. Do not push unless requested.
-- Keep output concise. Ask only for consequential decisions or blockers.
-- Read TESTING.md and TOOLS.md only when relevant.
-- Do not read archived development plans unless requested.
-- Run relevant tests before committing changes.
+- Use `jmp` instead of `jp` for ordinary direct jumps.
+- Optimise to `jr` where possible.
+- Optimise `farcall` + `ret` to `farjp` where safe.
+- Prioritise speed and memory efficiency.
+- Preserve existing custom features.
+- Avoid unrelated changes.
+- Build and test changes before committing.
+- Make logical Git commits.
+- Keep responses concise.
+- Do not include links or AI attribution in commits.
+
+For 16-bit migration tasks, read PORT_16BIT.md and
+PORT_PROGRESS.md.
+
+Consult relevant sections of PORT_ANALYSIS.md.
+
+Maintain PORT_PROGRESS.md and resume from its
+recorded next task.
+
+Do not read migration or historical phase documents
+for unrelated tasks.
