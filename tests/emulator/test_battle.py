@@ -29,7 +29,7 @@ def residual_hp_pair(game):
             next(hp for stage, hp in samples if stage == "after"))
 
 
-def call_rom_routine(game, name, *, a=None, de=None):
+def call_rom_routine(game, name, *, a=None, de=None, hl=None):
     """Call a ROM routine with the idle cartridge header as its return loop."""
     gb = game.gb
     bank, address = game.symbol(name)
@@ -47,6 +47,8 @@ def call_rom_routine(game, name, *, a=None, de=None):
     if de is not None:
         gb.register_file.D = de >> 8
         gb.register_file.E = de & 0xFF
+    if hl is not None:
+        gb.register_file.HL = hl
     for _ in range(200):
         gb.tick(1, False)
         if gb.register_file.PC == 0x100:
@@ -525,6 +527,25 @@ def test_trainer_ai_favors_recovery_at_critical_hp(town_state):
         assert "AI_Smart_Heal" in game.hits
         recover_score, tackle_score = game.read("wEnemyAIMoveScores", 2)
         assert recover_score < tackle_score, (recover_score, tackle_score)
+
+
+def test_ai_speed_down_score_tracks_relative_speed(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        score_address = game.symbol("wEnemyAIMoveScores")[1]
+        game.write("wBattleMonSpeed", b"\x00\x64")
+        game.write("wEnemyMonSpeed", b"\x00\x32")
+        game.write("wEnemyAIMoveScores", b"\x32\x32\x32\x32")
+        call_rom_routine(game, "AI_Smart_SpeedDownHit", hl=score_address)
+        slower_ai_score = game.read("wEnemyAIMoveScores", 1)[0]
+        assert slower_ai_score < 0x32
+
+        game.write("wEnemyMonSpeed", b"\x00\xc8")
+        game.write("wEnemyAIMoveScores", b"\x32\x32\x32\x32")
+        call_rom_routine(game, "AI_Smart_SpeedDownHit", hl=score_address)
+        faster_ai_score = game.read("wEnemyAIMoveScores", 1)[0]
+        assert faster_ai_score == 0x32
 
 
 def test_spikes_sets_hazard_on_opponents_side(town_state):

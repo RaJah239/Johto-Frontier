@@ -106,6 +106,9 @@ the defensive ability hook leaves its HP unchanged. A matching Mold Breaker
 case uses Haxorus to bypass Grounded and damage Jolteon.
 The trainer-scaling case reads Falkner's actual bracket data at party levels 5
 and 11, checking the expected one-mon and three-mon teams.
+The AI speed-down scoring case calls the real score layer against the seeded
+battle state: it encourages a speed drop when the AI is slower and leaves the
+score unchanged when the AI is already faster.
 The data validation case looks up every valid species base-data ID and every
 move-data ID from 1 through 253 and checks the returned entry identity.
 Trainer AI has a KO-range check that chooses Tackle over Growl and another that
