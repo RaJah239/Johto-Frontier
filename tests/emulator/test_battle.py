@@ -373,6 +373,33 @@ def test_spikes_sets_hazard_on_opponents_side(town_state):
         assert game.read("wEnemyScreens")[0] & 1
 
 
+def test_spikes_damage_on_actual_switch_in(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.write("wPlayerScreens", b"\x01")  # one layer of Spikes
+        max_hp = int.from_bytes(game.read("wPartyMon2MaxHP", 2), "big")
+        starting_hp = int.from_bytes(game.read("wPartyMon2HP", 2), "big")
+        second_species = game.read("wPartyMon2Species")
+        game.hook("SpikesDamage")
+        game.hits.discard("BattleMenu")
+
+        game.press("down", 2, 30)  # Pokemon
+        game.press("a", 2, 30)
+        game.press("down", 2, 30)  # second party member
+        game.press("a", 2, 30)
+        game.press("a", 2, 30)  # Switch
+        game.until(lambda: "SpikesDamage" in game.hits, limit=5000, button="a")
+        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+
+        assert game.read("wBattleMonSpecies") == second_species
+        remaining_hp = int.from_bytes(game.read("wBattleMonHP", 2), "big")
+        assert starting_hp - remaining_hp == max(1, max_hp // 8), (
+            starting_hp, remaining_hp, max_hp)
+
+
 def test_stealth_rock_sets_hazard_on_opponents_side(town_state):
     with Game() as game:
         game.load_state(town_state)
