@@ -179,3 +179,21 @@ def test_master_ball_capture_adds_mon_to_party(town_state):
         assert game.read("wPartyCount")[0] == initial_party_count + 1
         assert wild_species in game.read("wPartySpecies", 7)
         assert bytes(game.gb.memory[1, caught_start:caught_end]) != caught_before
+
+
+def test_tyranitar_no_guard_hits_underground_target(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartySpecies", b"\xd9")
+        game.write("wPartyMon1Species", b"\xd9")  # TYRANITAR
+        game.write("wPartyMon1Moves", b"\xde\x00\x00\x00")  # TACKLE
+        game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
+        start_wild_battle(game)
+        game.write("wEnemySubStatus3", b"\x40")  # SUBSTATUS_UNDERGROUND
+        enemy_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Tackle
+        game.until(lambda: int.from_bytes(game.read("wEnemyMonHP", 2), "big")
+                   < enemy_hp, limit=5000, button="a")
+        assert int.from_bytes(game.read("wEnemyMonHP", 2), "big") < enemy_hp

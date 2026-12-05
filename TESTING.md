@@ -42,7 +42,7 @@ make test-regression
 This longer command builds the current ROM if needed, reruns the compatibility
 probe, then tests save/reload,
 one genuine Route 1 wild battle, frostbite, Tyranitar's Sand Stream, Trick Room,
-Mystic Dance, Protect, and capture. The
+Mystic Dance, Protect, capture, and No Guard. The
 opening and Route 1 setup are shared in `tests/emulator/opening.py` and
 `tests/emulator/battle_setup.py`. The encounter rate is forced in the fixture
 to avoid a random wait; grass collision and the game's battle script still
@@ -56,7 +56,8 @@ mon in fixtures and selected through the battle menu; tests verify the
 five-turn counter, Special Attack/Speed stage increases, and Protect's first
 use block and consecutive-use failure against a controlled damaging move. The
 capture case throws a fixture-provided Master Ball in a real wild battle and
-checks party and Pokédex registration.
+checks party and Pokédex registration. The No Guard case gives the lead mon
+Tyranitar and verifies Tackle hits an underground target.
 
 The current batch does not test frostbite infliction odds or immunities,
 weather duration across many turns, corrupt save recovery, other maps or
