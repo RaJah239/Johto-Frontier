@@ -193,6 +193,42 @@ def test_sand_stream_on_enemy_entry(town_state):
         assert game.read("wBattleWeather") == b"\x03"
 
 
+def test_swift_swim_changes_move_order_in_rain(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\x53\x00\x00\x00")  # GROWL
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        start_wild_battle(game, enemy_species=0xe4)  # OMASTAR, Swift Swim
+        assert game.read("wEnemyMonSpecies") == b"\xe4"
+        game.write("wEnemyMonMoves", b"\xde\x00\x00\x00")  # TACKLE only
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.write("wBattleMonSpeed", b"\x00\x64")
+        game.write("wEnemyMonSpeed", b"\x00\x4b")
+        menu_state = game.save_state()
+        order = []
+        game.gb.hook_register(*game.symbol("Battle_EnemyFirst"),
+                              lambda _: order.append("enemy"), None)
+        game.gb.hook_register(*game.symbol("Battle_PlayerFirst"),
+                              lambda _: order.append("player"), None)
+
+        def first_action(weather):
+            game.load_state(menu_state)
+            game.write("wBattleWeather", bytes((weather,)))
+            game.write("wWeatherCount", b"\x05")
+            game.hits.discard("BattleMenu")
+            order.clear()
+            game.press("a", 2, 30)  # Fight
+            game.press("a", 2, 30)  # Growl, same priority as Tackle
+            game.until(lambda: "BattleMenu" in game.hits,
+                       limit=5000, button="a")
+            return order.copy()
+
+        clear_weather_order = first_action(0)
+        rain_order = first_action(1)
+        assert clear_weather_order[0] == "player"
+        assert rain_order[0] == "enemy"  # Swift Swim
+
+
 def test_salamence_intimidate_lowers_players_attack_on_entry(town_state):
     with Game() as game:
         game.load_state(town_state)

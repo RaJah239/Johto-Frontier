@@ -97,6 +97,8 @@ no-wild-encounters flag suppresses battles even with the encounter rate forced.
 The Grand Gauntlet test runs its entry and give-up routines to verify EXP and
 Exp. Share locks, bag isolation, prior-setting restoration, and the documented
 Feebas penalty.
+The Swift Swim case restores the same battle-menu state with and without rain
+and checks that Omastar moves first only under rain, using equal-priority moves.
 The trainer-scaling case reads Falkner's actual bracket data at party levels 5
 and 11, checking the expected one-mon and three-mon teams.
 The data validation case looks up every valid species base-data ID and every
