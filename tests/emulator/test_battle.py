@@ -239,6 +239,28 @@ def test_salamence_intimidate_lowers_players_attack_on_entry(town_state):
         assert game.read("wPlayerAtkLevel") == b"\x06"
 
 
+def test_grounded_ability_blocks_electric_attack(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\xe6\x00\x00\x00")  # THUNDERBOLT
+        game.write("wPartyMon1PP", b"\x0f\x00\x00\x00")
+        start_wild_battle(game, enemy_species=0x0f)  # JOLTEON, Grounded
+        assert game.read("wEnemyMonSpecies") == b"\x0f"
+        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.write("wBattleMonSpeed", b"\xff\xff")
+        game.write("wEnemyMonSpeed", b"\x00\x01")
+        game.hook("HandleGrounded")
+        game.hits.discard("BattleMenu")
+        enemy_hp = game.read("wEnemyMonHP", 2)
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Thunderbolt
+        game.until(lambda: "HandleGrounded" in game.hits,
+                   limit=5000, button="a")
+        assert game.read("wEnemyMonHP", 2) == enemy_hp
+
+
 def test_trick_room_sets_five_turn_counter(town_state):
     with Game() as game:
         game.load_state(town_state)
