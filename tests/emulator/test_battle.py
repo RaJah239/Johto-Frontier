@@ -148,3 +148,30 @@ def test_protect_blocks_once_and_fails_when_repeated(town_state):
         use_protect()
         assert int.from_bytes(game.read("wBattleMonHP", 2), "big") < initial_hp
         assert game.read("wPlayerProtectCount") == b"\x00"
+
+
+def test_master_ball_capture_adds_mon_to_party(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        initial_party_count = game.read("wPartyCount")[0]
+        game.write("wNumBalls", b"\x01")
+        game.write("wBalls", b"\x01\x01")  # one Master Ball
+        start_wild_battle(game)
+        wild_species = game.read("wEnemyMonSpecies")[0]
+        game.write("wEnemyMonHP", b"\x00\x01")
+        game.hook("BattlePack.BallsPocketMenu")
+        game.hook("PokeBallEffect.ThrowBallAnim")
+
+        game.press("right", 2, 30)  # Pack
+        game.press("a", 2, 30)
+        game.until(lambda: "BattlePack.BallsPocketMenu" in game.hits,
+                   limit=2000)
+        game.press("a", 2, 30)  # Master Ball
+        game.press("a", 2, 30)  # Use
+        game.until(lambda: "PokeBallEffect.ThrowBallAnim" in game.hits,
+                   limit=2000, button="a")
+        game.until(lambda: game.read("wPartyCount")[0] > initial_party_count,
+                   limit=5000, button="a")
+
+        assert game.read("wPartyCount")[0] == initial_party_count + 1
+        assert wild_species in game.read("wPartySpecies", 7)
