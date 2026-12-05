@@ -61,13 +61,15 @@ Tyranitar and verifies Tackle hits an underground target. The trainer AI case
 uses the final-attack scoring layer and a fixed tie-break to verify it chooses
 Tackle over Growl when the player can KO the enemy.
 The Spikes case uses the move in a real battle and checks that the opponent's
-hazard state is set. EXP cases verify that Zero awards no EXP, Scaled EXP
+hazard state is set. Stealth Rock is also used in a real turn and checked in the
+opponent's hazard flags. EXP cases verify that Zero awards no EXP, Scaled EXP
 reduces gain for a lower-level wild enemy, and EXP Share awards a nonparticipant
 less than the active mon.
 
 The current batch does not test frostbite infliction odds or immunities,
-weather duration across many turns, corrupt save recovery, other maps or
-trainers, or the remaining Phase 2 backlog.
+weather duration across many turns, Stealth Rock damage on entry, Toxic Spikes
+or Sticky Web, corrupt save recovery, PC storage, or the remaining Phase 2
+backlog.
 
 The harness in `tests/emulator/harness.py` provides `press`, `tick`, `until`,
 `read`, `write`, `symbol`, `hook`, `save_state`, `load_state`, and `screenshot`.
