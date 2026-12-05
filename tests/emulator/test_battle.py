@@ -197,3 +197,24 @@ def test_tyranitar_no_guard_hits_underground_target(town_state):
         game.until(lambda: int.from_bytes(game.read("wEnemyMonHP", 2), "big")
                    < enemy_hp, limit=5000, button="a")
         assert int.from_bytes(game.read("wEnemyMonHP", 2), "big") < enemy_hp
+
+
+def test_trainer_ai_chooses_attack_when_player_can_ko(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        start_wild_battle(game)
+        game.write("wBattleMode", b"\x02")  # trainer AI for next turn
+        game.write("wTrainerClass", b"\x01")  # first class enables AI_FINAL_ATTACK
+        # Put the stall move in the seeded random tie-break slot. The final
+        # attack layer must raise its score so TACKLE wins instead.
+        game.write("wEnemyMonMoves", b"\xde\x53\x00\x00")  # TACKLE, GROWL
+        game.write("wEnemyMonPP", b"\x20\x20\x00\x00")
+        game.write("wEnemyMonHP", b"\x00\x01")
+        game.hits.discard("BattleMenu")
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Protect, so the foe remains at KO range
+        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+        assert game.read("wCurEnemyMove") == b"\xde"  # TACKLE, not GROWL
