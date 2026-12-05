@@ -29,6 +29,27 @@ def residual_hp_pair(game):
             next(hp for stage, hp in samples if stage == "after"))
 
 
+def call_rom_routine(game, name):
+    """Call a ROM routine with the idle cartridge header as its return loop."""
+    gb = game.gb
+    bank, address = game.symbol(name)
+    stack_top = game.symbol("wStackTop")[1]
+    gb.memory[0xFFFF] = 0
+    gb.memory[0xFF70] = 1
+    gb.memory[0x2000] = bank
+    gb.memory[game.symbol("hROMBank")[1]] = bank
+    gb.memory[0, 0x100:0x102] = [0x18, 0xFE]
+    gb.memory[stack_top - 2:stack_top] = [0, 1]
+    gb.register_file.SP = stack_top - 2
+    gb.register_file.PC = address
+    for _ in range(200):
+        gb.tick(1, False)
+        if gb.register_file.PC == 0x100:
+            assert gb.register_file.SP == stack_top, name
+            return
+    raise AssertionError(f"{name} failed to return")
+
+
 def test_real_wild_battle_damages_enemy(town_state):
     with Game() as game:
         game.load_state(town_state)
@@ -48,6 +69,28 @@ def test_no_wild_encounters_flag_suppresses_grass_battles(town_state):
         enter_route1_grass(game)
         game.write("wStatusFlags", bytes((game.read("wStatusFlags")[0] | 0x20,)))
         assert not traverse_route1_grass(game, expect_encounter=False)
+
+
+def test_grand_gauntlet_restores_players_bag_after_run(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wNumItems", b"\x01")
+        game.write("wItems", b"\x12\x03\xff")
+        bag_start = game.symbol("wTMsHMs")
+        bag_end = game.symbol("wNumPCItems")
+        assert bag_start[0] == bag_end[0]
+        bag_length = bag_end[1] - bag_start[1]
+        player_bag = game.read("wTMsHMs", bag_length)
+
+        call_rom_routine(game, "GGDungeonBag_Enter")
+        assert game.read("wGGBagStashCheck") == b"\x63"
+        assert game.read("wItems", 1) == b"\xff"
+        game.write("wNumItems", b"\x01")
+        game.write("wItems", b"\x13\x01\xff")  # loot collected in the run
+
+        call_rom_routine(game, "GGDungeonBag_Exit")
+        assert game.read("wTMsHMs", bag_length) == player_bag
+        assert game.read("wGGBagStashCheck") == b"\x00"
 
 
 def test_frostbite_stats_and_residual(town_state):
