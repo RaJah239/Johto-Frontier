@@ -86,8 +86,9 @@ backlog. All four hazard placement flags and switch-in effects are now covered:
 Spikes damage, super-effective Stealth Rock damage, Toxic Spikes poisoning, and
 Sticky Web's Speed drop. Route 1 traversal also verifies that the
 no-wild-encounters flag suppresses battles even with the encounter rate forced.
-The Grand Gauntlet bag test calls its existing entry and exit routines to
-confirm dungeon items are discarded and the saved player bag is restored.
+The Grand Gauntlet test runs its entry and give-up routines to verify EXP and
+Exp. Share locks, bag isolation, prior-setting restoration, and the documented
+Feebas penalty.
 The trainer-scaling case reads Falkner's actual bracket data at party levels 5
 and 11, checking the expected one-mon and three-mon teams.
 The data validation case looks up every valid species base-data ID and every
