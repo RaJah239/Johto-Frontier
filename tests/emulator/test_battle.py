@@ -86,24 +86,37 @@ def test_no_wild_encounters_flag_suppresses_grass_battles(town_state):
         assert not traverse_route1_grass(game, expect_encounter=False)
 
 
-def test_grand_gauntlet_restores_players_bag_after_run(town_state):
+def test_grand_gauntlet_entry_locks_settings_and_give_up_restores_state(town_state):
     with Game() as game:
         game.load_state(town_state)
         game.write("wNumItems", b"\x01")
         game.write("wItems", b"\x12\x03\xff")
+        game.write("wOptions2", bytes((game.read("wOptions2")[0] & 0x7f,)))
+        game.write("wTextboxFlags", bytes((game.read("wTextboxFlags")[0] & 0xfb,)))
+        game.write("wExpShareToggle", b"\x00")
+        game.write("wGrandGauntletRun", b"\x00")
         bag_start = game.symbol("wTMsHMs")
         bag_end = game.symbol("wNumPCItems")
         assert bag_start[0] == bag_end[0]
         bag_length = bag_end[1] - bag_start[1]
         player_bag = game.read("wTMsHMs", bag_length)
 
-        call_rom_routine(game, "GGDungeonBag_Enter")
+        call_rom_routine(game, "SetGrandGauntletRun")
+        assert game.read("wGrandGauntletRun") == b"\x01"
+        assert game.read("wOptions2")[0] & 0x80
+        assert game.read("wExpShareToggle")[0] & 0x40
         assert game.read("wGGBagStashCheck") == b"\x63"
         assert game.read("wItems", 1) == b"\xff"
         game.write("wNumItems", b"\x01")
         game.write("wItems", b"\x13\x01\xff")  # loot collected in the run
 
-        call_rom_routine(game, "GGDungeonBag_Exit")
+        call_rom_routine(game, "GrandGauntletGiveUpPenalty")
+        assert game.read("wGrandGauntletRun") == b"\x00"
+        assert game.read("wOptions2")[0] & 0x80 == 0
+        assert game.read("wExpShareToggle")[0] & 0x40 == 0
+        assert game.read("wPartyCount") == b"\x01"
+        assert game.read("wPartyMon1Species") == b"\x51"  # FEEBAS penalty
+        assert game.read("wPartyMon1Level") == b"\x32"  # level 50
         assert game.read("wTMsHMs", bag_length) == player_bag
         assert game.read("wGGBagStashCheck") == b"\x00"
 
