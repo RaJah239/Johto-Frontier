@@ -11,21 +11,26 @@ ROM = ROOT / "johtofrontier.gbc"
 
 
 class Game:
-    def __init__(self, rom=ROM):
+    def __init__(self, rom=ROM, *, ram=None, rtc=None):
         self.rom = Path(rom)
         # A stream prevents PyBoy from reading or creating adjacent personal saves.
         self.gb = PyBoy(BytesIO(self.rom.read_bytes()),
                         symbols=str(self.rom.with_suffix(".sym")),
+                        ram_file=BytesIO(ram) if ram is not None else None,
+                        rtc_file=BytesIO(rtc) if rtc is not None else None,
                         window="null", cgb=True, fast_mode=False,
                         log_level="ERROR")
         self.gb.set_emulation_speed(0)
         self.hits = set()
+        self.closed = False
 
     def __enter__(self):
         return self
 
     def __exit__(self, *_):
-        self.gb.stop(save=False)
+        if not self.closed:
+            self.gb.stop(save=False)
+            self.closed = True
 
     def symbol(self, name):
         return self.gb.symbol_lookup(name)
@@ -83,3 +88,10 @@ class Game:
 
     def load_state(self, data):
         self.gb.load_state(BytesIO(data))
+
+    def export_cartridge(self):
+        """Close and return disposable in-memory cartridge RAM and RTC images."""
+        ram, rtc = BytesIO(), BytesIO()
+        self.gb.stop(ram_file=ram, rtc_file=rtc)
+        self.closed = True
+        return ram.getvalue(), rtc.getvalue()
