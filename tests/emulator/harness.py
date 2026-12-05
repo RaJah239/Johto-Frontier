@@ -60,10 +60,11 @@ class Game:
         for elapsed in range(0, limit, step):
             if predicate():
                 return elapsed
+            width = min(step, limit - elapsed)
             if button:
-                self.press(button, min(2, step), max(0, step - 2))
+                self.press(button, min(2, width), max(0, width - 2))
             else:
-                self.tick(min(step, limit - elapsed))
+                self.tick(width)
         if predicate():
             return limit
         raise AssertionError(f"condition not reached after {limit} frames; "
@@ -72,6 +73,7 @@ class Game:
                              f"hits={sorted(self.hits)}")
 
     def screenshot(self, path):
+        self.gb.tick(1, True)
         self.gb.screen.image.save(path)
 
     def save_state(self):

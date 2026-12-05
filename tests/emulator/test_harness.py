@@ -1,5 +1,8 @@
 """Exercise bank selection and reversible state in the reusable harness."""
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 from harness import Game
 
 
@@ -18,3 +21,7 @@ def test_banked_memory_and_state():
         game.write("wPokeAnimSceneIndex", b"\x24")
         game.load_state(saved)
         assert game.read("wPokeAnimSceneIndex") == b"\x42"
+        with TemporaryDirectory() as artifacts:
+            screenshot = Path(artifacts) / "screen.png"
+            game.screenshot(screenshot)
+            assert screenshot.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
