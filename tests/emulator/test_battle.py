@@ -55,6 +55,16 @@ def call_rom_routine(game, name, *, a=None, de=None):
     raise AssertionError(f"{name} failed to return")
 
 
+def switch_to_second_party_member(game):
+    game.press("down", 2, 30)  # Pokemon
+    game.press("a", 2, 30)
+    game.press("down", 2, 30)  # second party member
+    game.press("a", 2, 30)
+    game.press("a", 2, 30)  # Switch
+    game.until(lambda: "SpikesDamage" in game.hits, limit=5000, button="a")
+    game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+
+
 def test_real_wild_battle_damages_enemy(town_state):
     with Game() as game:
         game.load_state(town_state)
@@ -386,18 +396,40 @@ def test_spikes_damage_on_actual_switch_in(town_state):
         game.hook("SpikesDamage")
         game.hits.discard("BattleMenu")
 
-        game.press("down", 2, 30)  # Pokemon
-        game.press("a", 2, 30)
-        game.press("down", 2, 30)  # second party member
-        game.press("a", 2, 30)
-        game.press("a", 2, 30)  # Switch
-        game.until(lambda: "SpikesDamage" in game.hits, limit=5000, button="a")
-        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+        switch_to_second_party_member(game)
 
         assert game.read("wBattleMonSpecies") == second_species
         remaining_hp = int.from_bytes(game.read("wBattleMonHP", 2), "big")
         assert starting_hp - remaining_hp == max(1, max_hp // 8), (
             starting_hp, remaining_hp, max_hp)
+
+
+def test_toxic_spikes_poison_switching_party_member(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.write("wPlayerScreens", b"\x40")  # one layer Toxic Spikes
+        game.hook("SpikesDamage")
+        game.hits.discard("BattleMenu")
+
+        switch_to_second_party_member(game)
+        assert game.read("wBattleMonStatus")[0] & 0x08  # PSN
+
+
+def test_sticky_web_lowers_speed_on_switch_in(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.write("wPlayerScreens", b"\x80")  # Sticky Web
+        game.hook("SpikesDamage")
+        game.hits.discard("BattleMenu")
+
+        switch_to_second_party_member(game)
+        assert game.read("wPlayerSpdLevel") == b"\x06"
 
 
 def test_stealth_rock_sets_hazard_on_opponents_side(town_state):
