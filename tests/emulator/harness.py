@@ -1,0 +1,83 @@
+"""Small deterministic PyBoy harness for the built Johto Frontier ROM."""
+
+from io import BytesIO
+from pathlib import Path
+
+from pyboy import PyBoy
+
+
+ROOT = Path(__file__).resolve().parents[2]
+ROM = ROOT / "johtofrontier.gbc"
+
+
+class Game:
+    def __init__(self, rom=ROM):
+        self.rom = Path(rom)
+        # A stream prevents PyBoy from reading or creating adjacent personal saves.
+        self.gb = PyBoy(BytesIO(self.rom.read_bytes()),
+                        symbols=str(self.rom.with_suffix(".sym")),
+                        window="null", cgb=True, fast_mode=False,
+                        log_level="ERROR")
+        self.gb.set_emulation_speed(0)
+        self.hits = set()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.gb.stop(save=False)
+
+    def symbol(self, name):
+        return self.gb.symbol_lookup(name)
+
+    def read(self, name, length=1):
+        bank, address = self.symbol(name)
+        return bytes(self.gb.memory[bank, address:address + length])
+
+    def write(self, name, data):
+        bank, address = self.symbol(name)
+        self.gb.memory[bank, address:address + len(data)] = data
+
+    def hook(self, name):
+        self.gb.hook_register(*self.symbol(name), self.hits.add, name)
+
+    def tick(self, frames):
+        if not 0 <= frames <= 20_000:
+            raise ValueError("frame count must be bounded to 20,000")
+        self.gb.tick(frames, False)
+
+    def press(self, button, frames=2, settle=0):
+        self.gb.button_press(button)
+        try:
+            self.tick(frames)
+        finally:
+            self.gb.button_release(button)
+        self.tick(settle)
+
+    def until(self, predicate, *, limit, button=None, step=24):
+        if not 0 < limit <= 20_000 or not 0 < step <= limit:
+            raise ValueError("invalid frame bound")
+        for elapsed in range(0, limit, step):
+            if predicate():
+                return elapsed
+            if button:
+                self.press(button, min(2, step), max(0, step - 2))
+            else:
+                self.tick(min(step, limit - elapsed))
+        if predicate():
+            return limit
+        raise AssertionError(f"condition not reached after {limit} frames; "
+                             f"map={self.read('wMapGroup', 2).hex()} "
+                             f"xy={self.read('wXCoord').hex()},{self.read('wYCoord').hex()} "
+                             f"hits={sorted(self.hits)}")
+
+    def screenshot(self, path):
+        self.gb.screen.image.save(path)
+
+    def save_state(self):
+        state = BytesIO()
+        self.gb.save_state(state)
+        return state.getvalue()
+
+    def load_state(self, data):
+        self.gb.load_state(BytesIO(data))
