@@ -290,6 +290,29 @@ def test_leftovers_recovers_one_sixteenth_after_turn(town_state):
             starting_hp, healed_hp, max_hp)
 
 
+def test_life_orb_recoils_one_tenth_after_successful_hit(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\xde\x00\x00\x00")  # TACKLE
+        game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
+        game.write("wPartyMon1Item", b"\x8d")  # LIFE_ORB
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        player_max_hp = int.from_bytes(game.read("wBattleMonMaxHP", 2), "big")
+        player_hp = int.from_bytes(game.read("wBattleMonHP", 2), "big")
+        enemy_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
+        game.hits.discard("BattleMenu")
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Tackle
+        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+        assert int.from_bytes(game.read("wEnemyMonHP", 2), "big") < enemy_hp
+        remaining_hp = int.from_bytes(game.read("wBattleMonHP", 2), "big")
+        assert player_hp - remaining_hp == max(1, player_max_hp // 10), (
+            player_hp, remaining_hp, player_max_hp)
+
+
 def test_zero_experience_option_awards_no_exp(town_state):
     with Game() as game:
         game.load_state(town_state)
