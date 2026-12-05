@@ -61,8 +61,9 @@ Tyranitar and verifies Tackle hits an underground target. The trainer AI case
 uses the final-attack scoring layer and a fixed tie-break to verify it chooses
 Tackle over Growl when the player can KO the enemy.
 The Spikes case uses the move in a real battle and checks that the opponent's
-hazard state is set. EXP cases verify that the Zero option leaves party EXP
-unchanged and Scaled EXP reduces gain for a lower-level wild enemy.
+hazard state is set. EXP cases verify that Zero awards no EXP, Scaled EXP
+reduces gain for a lower-level wild enemy, and EXP Share awards a nonparticipant
+less than the active mon.
 
 The current batch does not test frostbite infliction odds or immunities,
 weather duration across many turns, corrupt save recovery, other maps or

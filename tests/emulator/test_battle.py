@@ -279,3 +279,25 @@ def test_scaled_experience_reduces_gain_from_lower_level_enemy(town_state):
         scaled_gain = experience_after - experience_before
         assert player_level > enemy_level
         assert 0 < scaled_gain < normal_gain, (scaled_gain, normal_gain)
+
+
+def test_exp_share_gives_nonparticipant_half_experience(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\xde\x00\x00\x00")  # TACKLE
+        game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
+        game.write("wExpShareToggle", b"\x01")
+        active_before = int.from_bytes(game.read("wPartyMon1Exp", 3), "big")
+        reserve_before = int.from_bytes(game.read("wPartyMon2Exp", 3), "big")
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", b"\x53\x53\x53\x53")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
+        game.write("wEnemyMonHP", b"\x00\x01")
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Tackle
+        game.until(lambda: game.read("wBattleMode") == b"\x00",
+                   limit=6000, button="a")
+        active_gain = int.from_bytes(game.read("wPartyMon1Exp", 3), "big") - active_before
+        reserve_gain = int.from_bytes(game.read("wPartyMon2Exp", 3), "big") - reserve_before
+        assert 0 < reserve_gain < active_gain, (reserve_gain, active_gain)
