@@ -92,6 +92,12 @@ test-regression: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py
 	$(TEST_PYTHON) -m pytest -q tests/emulator/test_save_reload.py tests/emulator/test_battle.py
 
+.PHONY: benchmark
+BENCHMARK_ARGS ?= --repeats 5
+benchmark: johtofrontier.gbc
+	$(TEST_PYTHON) tests/emulator/probe.py
+	$(TEST_PYTHON) tools/benchmark.py $(BENCHMARK_ARGS)
+
 all:
 	tools/free_space.awk BANK=all johtofrontier.map
 

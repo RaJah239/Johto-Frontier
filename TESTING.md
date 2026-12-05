@@ -218,3 +218,55 @@ behavior, not species stat generation. The Gauntlet chain check validates source
 text, not script execution or battle progression. Green results do not establish
 comprehensive coverage, full weather expiry, infliction probabilities, complete
 facility runs, or overall AI strength.
+
+## Phase 3 performance benchmarks
+
+Run under WSL using the same environment as the emulator tests:
+
+```sh
+PIP_NO_INDEX=1 make benchmark
+PIP_NO_INDEX=1 make benchmark BENCHMARK_ARGS="--repeats 5 --output /tmp/johto-benchmark.json --compare benchmarks/baseline.json"
+```
+
+The target checks the ROM dependencies and compatibility probe first. The
+benchmark regenerates town and real Battle Tower battle fixtures from the
+current ROM once per process, then restores them before each repetition.
+It uses disposable cartridge RAM, the existing opening and warp helpers,
+level group 1, Protect on the lead, fixture Speed 1000, and the recorded
+23/83 battle RNG seed. The RTC is locked before boot with PyBoy's rtc_lock_experimental(True);
+host elapsed time cannot advance game time between restores. Raw snapshot
+hashes still contain serialized host RTC timestamps and need not match between
+processes. It preserves normal battle calls and interrupts.
+No CPU/stack injection is used. Setup and state restoration are untimed.
+
+| Scenario | Emulated boundary | Initial baseline frames (all five repetitions) |
+|---|---|---|
+| Overworld step startup | Right input to first coordinate change | 27 |
+| Battle turn startup | Next BattleTurn.loop entry to BattleMenu entry | 8 |
+| Trainer AI decision | AIChooseMove entry to its actual return | 8 |
+| Protect execution | DoPlayerTurn entry to its actual return | 199 |
+
+Battle startup is measured on the next turn after Protect, excluding menu input.
+The AI sample is also the next turn's decision, against a fully initialized
+Tower trainer. Protect includes text/animation waits. Replay presses A for two
+frames every 24 frames after the initial two menu presses; overworld movement
+uses held Right and single-frame polling. Coordinates change before the step
+animation finishes, so the movement result is startup latency, not walk speed.
+
+Hook timestamps use PyBoy's public frame_count, validated with three ticks
+advancing three frames. CALL return addresses come from the live stack;
+return hooks require the expected stack depth. Missing boundaries, mismatched
+repetitions, or incompatible comparison scenarios fail the command. There are
+no performance pass/fail thresholds. Frame timestamps are quantized: short
+routines may measure zero, and these are not CPU-cycle measurements. No
+validated public cycle counter is used. Host seconds time the entire replay
+driver (including input and lead-in), not the isolated hooked routine; host
+load and Python/hook overhead affect them.
+
+Tracked baseline/verification JSON files record raw repetitions, host times,
+fixture and ROM/symbol hashes, source checkout commit, PyBoy/Python/host versions,
+seed, scenario and boundaries. The rom_commit field identifies the source
+checkout used with the dependency-checked ROM; hashes identify the actual binary.
+Comparison output shows median frame deltas; use the same emulator/scenario.
+ROM hashes may differ intentionally when comparing game revisions. These four
+scenarios are representative baselines, not a claim about all moves or AI teams.

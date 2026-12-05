@@ -7,11 +7,47 @@ saves, and do not change gameplay to accommodate tests.
 |---|---|---|
 | 1 | PHASE_1_EMULATOR.md | Complete |
 | 2 | PHASE_2_TESTS.md | Reliability audit complete; coverage limits documented |
-| 3 | PHASE_3_BENCHMARKS.md | Not started |
+| 3 | PHASE_3_BENCHMARKS.md | Complete; reproducible baselines recorded |
 | 4 | PHASE_4_TOOLS.md | Not started |
 | 5 | PHASE_5_LOCAL_AI.md | Not started (optional) |
 
-## Handoff
+## Phase 3 handoff
+
+Implemented tools/benchmark.py and make benchmark. Existing helpers build one
+town and one real Tower battle snapshot per process. Five restored-state
+repetitions per scenario are deterministic. Normal input/call paths run with
+interrupts enabled. Routine-return hooks validate stack depth; frame-counter
+instrumentation was checked against three single-frame ticks. CPU cycles are
+unavailable; host replay seconds are separate from emulated frame spans.
+
+Actual baseline and an independent fresh-process verification are committed in
+benchmarks/baseline.json and benchmarks/verification.json. Both used source
+checkout a99d6e382, PyBoy 2.9.0, Python 3.12.3, and ROM SHA-256
+190ba582a96c2bb933e08d0d6a68b01c4a2a87f05a47ca54817bdb06713ae542.
+Each scenario returned the same frame count in all ten measurements:
+
+| Scenario | Frames | Verification delta |
+|---|---:|---:|
+| Right input to first coordinate change | 27 | 0 |
+| BattleTurn.loop to BattleMenu | 8 | 0 |
+| AIChooseMove entry to return | 8 | 0 |
+| DoPlayerTurn (Protect) entry to return | 199 | 0 |
+
+Verified under WSL:
+- `PIP_NO_INDEX=1 make benchmark BENCHMARK_ARGS="--repeats 5 --output benchmarks/baseline.json"`
+- `PIP_NO_INDEX=1 make benchmark BENCHMARK_ARGS="--repeats 5 --compare benchmarks/baseline.json --output benchmarks/verification.json"`
+- Both ROM compatibility probes passed; no ROM rebuild was needed.
+- Raw fixture hashes include PyBoy host RTC timestamps and differ between
+  processes; use the recorded scenario/seed/ROM for comparisons, not hash equality.
+  The RTC is locked before boot; all measured frame deltas are zero.
+- `git diff --check` passed.
+
+TESTING.md documents commands, seeds, boundaries, coarse frame resolution,
+whole-replay host timing, and scenario limitations. No performance thresholds
+or game optimizations were introduced. Phase 3 is complete; stop here.
+Phase 4 remains not started.
+
+## Phase 2 audit history
 
 The previous completion report overstated the evidence. The Choice Scarf
 expected failure and Master Ball consumption report were invalid; both reports
@@ -22,7 +58,7 @@ and ability observations, stale Python hook hits after state restore, repeated
 helper hooks, incomplete PC/AI party fixtures, cached-Speed writes, implicit
 encounter inputs and an inaccurate EXP Share test name. See TESTING.md for
 actual coverage and limits of routine probes, synthetic AI fixtures and source
-validation. No gameplay code changed; Phase 3 remains not started.
+validation. No gameplay code changed in the Phase 2 audit.
 
 Choice Scarf's paired control demonstrates player/enemy Speed 100/120 without
 an item and 150/120 with Scarf, with actual turn order reversed. Master Ball
@@ -46,4 +82,4 @@ Verification under WSL (existing ROM; no rebuild or gameplay changes):
 Earlier 55-pass/Scarf-xfail results are superseded by this audit and must not
 be cited as proof of the withdrawn bug reports. The corrected Scarf, capture,
 Grounded, state restore, party and encounter fixtures passed in the full suite.
-Commit this audit as one correction batch. Phase 3 remains not started.
+Phase 2 audit committed as a99d6e382.

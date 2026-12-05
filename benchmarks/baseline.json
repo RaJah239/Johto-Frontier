@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "rom_commit": "a99d6e382240a67ce10faa2126ee39544d427474",
+  "rom_sha256": "190ba582a96c2bb933e08d0d6a68b01c4a2a87f05a47ca54817bdb06713ae542",
+  "symbols_sha256": "b55b2bd063a982cfa48bdfb2d6d5320cb71e6c35246806f2fccd00be2a7a38b2",
+  "pyboy": "2.9.0",
+  "python": "3.12.3",
+  "host": "Linux-4.4.0-19041-Microsoft-x86_64-with-glibc2.39",
+  "repeats": 5,
+  "battle_rng_seed": {
+    "hRandomAdd": 23,
+    "hRandomSub": 83
+  },
+  "rtc": "locked before boot via rtc_lock_experimental(True)",
+  "scenario": "Tower level-group 1, first battle, starter lead with Protect and fixture Speed 1000",
+  "units": "emulated frames (quantized to frame boundaries); host seconds separate",
+  "cpu_cycles": "unavailable: no validated public cycle counter used",
+  "results": {
+    "overworld_step_start": {
+      "frames": [
+        27,
+        27,
+        27,
+        27,
+        27
+      ],
+      "median_frames": 27,
+      "host_seconds": [
+        0.029458299999532755,
+        0.030001099999935832,
+        0.029869000001781387,
+        0.029964099998323945,
+        0.02933100000154809
+      ],
+      "fixture_sha256": "8ceeb42245470ad53538e2d3c3f6feacf0567ac867f7dc9663d0f7112c9d42ce",
+      "boundary": "right input to first coordinate change (not animation completion)"
+    },
+    "battle_turn_startup": {
+      "frames": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "median_frames": 8,
+      "host_seconds": [
+        0.36810239999977057,
+        0.3829239000006055,
+        0.3793460999986564,
+        0.37096139999994193,
+        0.37412769999718876
+      ],
+      "fixture_sha256": "86eceeafcd61dbc3ded7a98ca662da6d4a8d96a3f0d94876e85776099c93d41c",
+      "boundary": "BattleTurn.loop entry to BattleMenu entry"
+    },
+    "trainer_ai_decision": {
+      "frames": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "median_frames": 8,
+      "host_seconds": [
+        0.39117549999718904,
+        0.3698566999992181,
+        0.38607670000055805,
+        0.38722450000204844,
+        0.3676560000021709
+      ],
+      "fixture_sha256": "86eceeafcd61dbc3ded7a98ca662da6d4a8d96a3f0d94876e85776099c93d41c",
+      "boundary": "AIChooseMove entry to stack-validated return"
+    },
+    "protect_execution": {
+      "frames": [
+        199,
+        199,
+        199,
+        199,
+        199
+      ],
+      "median_frames": 199,
+      "host_seconds": [
+        0.2527308000026096,
+        0.25243870000122115,
+        0.2823291999993671,
+        0.2592570999986492,
+        0.3372070999976131
+      ],
+      "fixture_sha256": "86eceeafcd61dbc3ded7a98ca662da6d4a8d96a3f0d94876e85776099c93d41c",
+      "boundary": "DoPlayerTurn entry to stack-validated return"
+    }
+  }
+}
