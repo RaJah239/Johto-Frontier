@@ -97,3 +97,142 @@ Before each implementation commit run `make`, `make test`, `make test-regression
 ## Review decision
 
 Proceed to M1 only after review. M2 must establish a feasible RAM layout, a lossless storage budget, bounded collection and a tested root inventory before enabling dynamic IDs. The exact packing, peak live counts and link compatibility policy remain open. No mapper change, capacity reduction or permanent content expansion is assumed.
+
+## M1 baseline and memory plan
+
+M1 completed on 2026-12-05. This section supersedes the M0 request to reproduce tests in M1 and refines the provisional memory placement. No memory layout has been implemented.
+
+### Git and verification
+
+- Dedicated branch created from clean HEAD as `codex/16bit-migration`.
+- Baseline commit is `c543b0a3a8995047968e9d00cb8e1174d725341b`.
+- The M0 tested commit `59979fd7ed785f898c224b9e4316fb2ea49be341` remains available. Its diff to the baseline contains only the three PORT documents. The preparatory commit now appearing as `162df4205` does not indicate an engine change. No engine, data, tools or tests differ from the tested snapshot.
+- The working ROM, symbols and map match the retained clean M0 build in `/tmp/tmp.Rm98OGlk63` byte for byte. Reused the completed clean build, PyBoy probe, 2 smoke passes, 58 regression passes and 1 expected failure, 3 content-tool passes, valid base-stat table and 3 Tower arrivals. No suite was rerun in M1. The expected failure is the floor-50 crystal/lobby path leaving forced Gauntlet EXP settings enabled. Manual gameplay remains untested.
+- WSL RGBDS 0.7.0, Python 3.12.3, PyBoy 2.9.0 and Linux 4.4.0-19041-Microsoft / glibc 2.39. Rechecked versions and hashes in M1.
+- SHA-256 ROM `190ba582a96c2bb933e08d0d6a68b01c4a2a87f05a47ca54817bdb06713ae542`.
+- SHA-256 symbols `b55b2bd063a982cfa48bdfb2d6d5320cb71e6c35246806f2fccd00be2a7a38b2`.
+- SHA-256 release map `0d6881245a9d41493414e43c39af39fa518c063352a9ba2a59c4c3015b6c77d1`.
+
+Reused performance results, five identical frame measurements per scenario. Movement startup 27, battle turn startup 8, AI decision 8 and Protect execution 199. All deltas to `benchmarks/baseline.json` were zero. M0 host medians were 0.0317, 0.4059, 0.4444 and 0.3061 seconds respectively. RTC was locked, battle RNG was 23/83, using the Tower level-group-1 starter/Protect fixture with Speed 1000. Frames are the acceptance comparison. Host timings are contextual. The JSON's older source label is not the migration baseline commit, although its ROM and symbol hashes match.
+
+### Exact release bank ledger
+
+All numbers below are decimal bytes except hexadecimal ROM bank labels. Taken from the verified release map, counting section allocations and unions as the linker does. Allocated padding counts as used. Empty ROM banks $76 and $7A each contain 0 used and 16,384 free bytes and have no map section listing. Totals are ROM0 16,310 / 74, ROMX 1,561,422 / 519,346, WRAM0 4,069 / 27, WRAMX 28,628 / 44, SRAM 32,155 / 613 and HRAM 127 / 0, written as used / free. ROM remains 128 × 16 KiB, SRAM 4 × 8 KiB, mapper $10 MBC3 with timer, RAM and battery.
+| Bank | Used | Free | Bank | Used | Free | Bank | Used | Free |
+|---|---:|---:|---|---:|---:|---|---:|---:|
+| ROM0 $00 | 16310 | 74 | ROMX $01 | 16374 | 10 | ROMX $02 | 16381 | 3 |
+| ROMX $03 | 16376 | 8 | ROMX $04 | 16383 | 1 | ROMX $05 | 16376 | 8 |
+| ROMX $06 | 16383 | 1 | ROMX $07 | 16383 | 1 | ROMX $08 | 16368 | 16 |
+| ROMX $09 | 16381 | 3 | ROMX $0A | 16383 | 1 | ROMX $0B | 16382 | 2 |
+| ROMX $0C | 16370 | 14 | ROMX $0D | 16378 | 6 | ROMX $0E | 16384 | 0 |
+| ROMX $0F | 16366 | 18 | ROMX $10 | 16372 | 12 | ROMX $11 | 16380 | 4 |
+| ROMX $12 | 16384 | 0 | ROMX $13 | 16364 | 20 | ROMX $14 | 16339 | 45 |
+| ROMX $15 | 16384 | 0 | ROMX $16 | 16378 | 6 | ROMX $17 | 16352 | 32 |
+| ROMX $18 | 16383 | 1 | ROMX $19 | 16384 | 0 | ROMX $1A | 16383 | 1 |
+| ROMX $1B | 16383 | 1 | ROMX $1C | 16361 | 23 | ROMX $1D | 16376 | 8 |
+| ROMX $1E | 16325 | 59 | ROMX $1F | 16378 | 6 | ROMX $20 | 16367 | 17 |
+| ROMX $21 | 16382 | 2 | ROMX $22 | 16362 | 22 | ROMX $23 | 16380 | 4 |
+| ROMX $24 | 16365 | 19 | ROMX $25 | 16381 | 3 | ROMX $26 | 16370 | 14 |
+| ROMX $27 | 16384 | 0 | ROMX $28 | 16379 | 5 | ROMX $29 | 16306 | 78 |
+| ROMX $2A | 16384 | 0 | ROMX $2B | 16362 | 22 | ROMX $2C | 16324 | 60 |
+| ROMX $2D | 16384 | 0 | ROMX $2E | 16335 | 49 | ROMX $2F | 16384 | 0 |
+| ROMX $30 | 16384 | 0 | ROMX $31 | 16384 | 0 | ROMX $32 | 16384 | 0 |
+| ROMX $33 | 16384 | 0 | ROMX $34 | 16384 | 0 | ROMX $35 | 16297 | 87 |
+| ROMX $36 | 16384 | 0 | ROMX $37 | 16381 | 3 | ROMX $38 | 16341 | 43 |
+| ROMX $39 | 16384 | 0 | ROMX $3A | 16336 | 48 | ROMX $3B | 16383 | 1 |
+| ROMX $3C | 16382 | 2 | ROMX $3D | 16315 | 69 | ROMX $3E | 16306 | 78 |
+| ROMX $3F | 16298 | 86 | ROMX $40 | 16350 | 34 | ROMX $41 | 10013 | 6371 |
+| ROMX $42 | 8601 | 7783 | ROMX $43 | 3020 | 13364 | ROMX $44 | 412 | 15972 |
+| ROMX $45 | 5517 | 10867 | ROMX $46 | 133 | 16251 | ROMX $47 | 3330 | 13054 |
+| ROMX $48 | 14818 | 1566 | ROMX $49 | 14590 | 1794 | ROMX $4A | 15105 | 1279 |
+| ROMX $4B | 15188 | 1196 | ROMX $4C | 16005 | 379 | ROMX $4D | 13041 | 3343 |
+| ROMX $4E | 15613 | 771 | ROMX $4F | 15918 | 466 | ROMX $50 | 15204 | 1180 |
+| ROMX $51 | 16294 | 90 | ROMX $52 | 15460 | 924 | ROMX $53 | 14190 | 2194 |
+| ROMX $54 | 14914 | 1470 | ROMX $55 | 16212 | 172 | ROMX $56 | 15031 | 1353 |
+| ROMX $57 | 16243 | 141 | ROMX $58 | 16130 | 254 | ROMX $59 | 11277 | 5107 |
+| ROMX $5A | 15891 | 493 | ROMX $5B | 11063 | 5321 | ROMX $5C | 1857 | 14527 |
+| ROMX $5D | 1685 | 14699 | ROMX $5E | 9150 | 7234 | ROMX $5F | 1922 | 14462 |
+| ROMX $60 | 11228 | 5156 | ROMX $61 | 4237 | 12147 | ROMX $62 | 4310 | 12074 |
+| ROMX $63 | 8870 | 7514 | ROMX $64 | 3545 | 12839 | ROMX $65 | 6843 | 9541 |
+| ROMX $66 | 8362 | 8022 | ROMX $67 | 6127 | 10257 | ROMX $68 | 5203 | 11181 |
+| ROMX $69 | 8137 | 8247 | ROMX $6A | 4202 | 12182 | ROMX $6B | 2365 | 14019 |
+| ROMX $6C | 2262 | 14122 | ROMX $6D | 1261 | 15123 | ROMX $6E | 6668 | 9716 |
+| ROMX $6F | 3924 | 12460 | ROMX $70 | 5448 | 10936 | ROMX $71 | 4273 | 12111 |
+| ROMX $72 | 11575 | 4809 | ROMX $73 | 6775 | 9609 | ROMX $74 | 5750 | 10634 |
+| ROMX $75 | 256 | 16128 | ROMX $77 | 5172 | 11212 | ROMX $78 | 1160 | 15224 |
+| ROMX $79 | 357 | 16027 | ROMX $7B | 7673 | 8711 | ROMX $7C | 2667 | 13717 |
+| ROMX $7D | 5263 | 11121 | ROMX $7E | 11966 | 4418 | ROMX $7F | 14196 | 2188 |
+
+| Region / bank | Used | Free |
+|---|---:|---:|
+| SRAM 0 | 7648 | 544 |
+| SRAM 1 | 8151 | 41 |
+| SRAM 2 | 8178 | 14 |
+| SRAM 3 | 8178 | 14 |
+| WRAM0 0 | 4069 | 27 |
+| WRAMX 1 | 4088 | 8 |
+| WRAMX 2 | 4094 | 2 |
+| WRAMX 3 | 4096 | 0 |
+| WRAMX 4 | 4096 | 0 |
+| WRAMX 5 | 4062 | 34 |
+| WRAMX 6 | 4096 | 0 |
+| WRAMX 7 | 4096 | 0 |
+| HRAM 0 | 127 | 0 |
+
+### Infrastructure budget and accommodation
+
+| Component | Bytes | Proposed location or action |
+|---|---:|---|
+| Species table, 100 slots | 256 | Bank 3 $D300–$D3FF |
+| Move table, 230 slots | 512 | Bank 3 $D400–$D5FF |
+| Shared collector bitmap | 32 | Bank 3 $D600–$D61F |
+| Loop counter, active-table mask, collection guard | 3 | Bank 3 $D620–$D622 |
+| Banked infrastructure total | 803 | Reclassify part of Tower reservations, with assertions and canaries |
+| Permanent SRAM for dormant M2 | 0 | Tables initialized explicitly, gameplay still uses existing IDs |
+| HRAM additions | 0 | Preserve full HRAM |
+| ROMX initial planning envelope | 4096 | Existing bank $75 after its $100-byte End section |
+| ROM0 | 0 target, 74 maximum existing slack | Prefer existing farcall convention and banked entry points |
+
+The table sizes follow the reference formula. Species payload is 2 header + 200 entries + 30 locks + 8 recent + 16 cache = 256. Moves are 2 + 460 + 18 + 16 + 16 = 512. These configurations need no additional internal padding. Preserve the page layout and account for padding if capacities change. The 803-byte allocation is the exact proposed core budget, not a measured implementation size or a bound for later menus, dex and persistence. The three control bytes are an explicit target design allowance. Call depth and preserved registers consume stack space too and must be measured in M2.
+
+The reference has $C01 bytes of banked code including items and later features. A $1000 ROMX envelope leaves room for the two tables' code and adaptations, with 12,032 bytes still free in bank $75 if that envelope is fully used. This is a reservation estimate until assembled. The reference six existing species/move home wrappers span $3D5F–$3DB9, 90 bytes, and indirection spans $3D0F–$3D5E, 80 bytes. Simply adding these already exceeds ROM0 slack by 96 bytes, before missing move lock helpers. Keep entry points in ROMX through existing bank-call machinery and test the register/result contract. If that cannot work for a caller, identify a concrete Home routine that can be moved and retest its complete call graph before approving that relocation. No ROM0 relocation is yet selected or required for the first checkpoint.
+
+The bitmap moves out of the reference's fixed WRAM0 location. A marking callback must save the current WRAM bank, select bank 3, update its bitmap and restore the source bank before the next root read. Table operations, sweep and bitmap reset can run with bank 3 selected. Keep the loop counter accessible under the same contract. This trades bank-switch cost for preserving WRAM0 and avoids relocating the follower, audio or AI. Collection must be non-reentrant, must not allocate from interrupts, and must restore rSVBK on every exit.
+
+Bank 3 $D300–$D622 is allocated today inside the legacy Tower reservations. Direct searches found only declarations for the overlapping old trainer labels. The active six-record $191-byte copy beginning at $D100 ends at $D290, leaving $6F before the candidate block. The compact loader builds six records even though the macro names only three. Preserve the full six-record span and all its GC roots. Do not change BATTLE_TOWER_STRUCT_LENGTH merely to match the shorter macro. The known $D800 menu state and $D090 field remain outside the block. Absence of label references is static evidence only. Computed writes, clearing routines and alias ranges require M2 watchpoints and exact-span assertions. Extend that audit to new-game clearing and Factory exchange before the tables become live.
+
+No need to borrow bank 6 decompression, bank 7 window stack, bank 4 metatiles or bank 5 grid/AI/palette storage. Keep the existing fixed addresses, feature state and storage capacities. This is a concrete candidate allocation whose runtime safety still needs proof.
+
+### SRAM and persistent indexes
+
+Copying the reference's full maps twice would need 1,536 bytes plus integrity/version fields. Against 613 bytes free that is a shortfall of at least 923 bytes. Allocated padding offers another 473 candidate bytes without deleting features, subject to auditing bulk writes and checksums.
+
+- SRAM bank 0 has 126 bytes from the anonymous 78 + $30 reservation.
+- Primary and backup each retain 48 bytes between Options5 end ($ACD8 / $BED8) and checksum ($AD08 / $BF08).
+- Box metadata has 255 bytes after sWritingBackup.
+
+Even if all 473 bytes were reclaimed, free space would be 1,086 bytes, still 450 short of full-map copies before checksums. Therefore raw reference save maps are unsuitable. M2's dormant infrastructure does not depend on a permanent map. Choose a durable representation before M3 activation and restore handles before reading saved runtime fields.
+
+A capacity-preserving option for the current fixed roster is a versioned ROM dictionary of stable storage tokens to full global words. Each domain currently has 253 entries, so ordinary identities fit in one byte, with empty/egg/terminator semantics handled by field context. The two dictionaries cost 506 bytes each, 1,012 ROM bytes total, and need no extra per-PC-record SRAM. Store tokens in persistent species/move fields, resolve tokens to words and then allocate runtime handles on load. Explicitly reject unknown tokens and mismatched save versions. Update primary/backup data, Day Care, roamers, Hall of Fame, palette keys, prior-Tower-species history and both Factory snapshots coherently. Each copy is self-contained against immutable ROM dictionaries and never relies on a later-mutated live map.
+
+This dictionary option supports full 16-bit global values, including high-index temporary fixtures, without truncation. It limits the number of distinct ordinary durable identities per domain to the token range. It preserves all 16 boxes, 320 visible slots, 348 physical records, existing fields and all current content. It is a proposal for the fixed-roster migration, not approval to constrain future roster expansion. Before adopting it, confirm the future content requirement during M3 design. A roster exceeding the token range needs another codec.
+
+The alternative M0 packed-PC proposal allows ordinary species and moves through $0FFF in a 47-byte record using two padding bytes and reconstructed AltSpecies/egg state. That is 21 required extra bits in 24 candidate bits. It does not represent all 16-bit values, nor the reference's $3FFF move maximum. Full high bytes for five identities instead add 1,740 bytes across 348 records and cannot fit directly. Do not present either packed or dictionary storage as an unrestricted larger-roster solution. Lossless round trips, field preservation and explicit limits are mandatory.
+
+No SRAM reorganisation is needed for the first M2 checkpoint. Reclaiming save padding, expanding Hall of Fame entries or palette keys, or persisting maps remains deferred until a codec is selected. With byte storage tokens those fields retain their widths, so the previously estimated +180 Hall of Fame and +64 palette bytes are avoided. In-memory values remain typed separately from storage tokens.
+
+### First buildable M2 checkpoint and acceptance
+
+M2a will reserve the proposed bank-3 block by splitting the existing Tower reservation, define the two aligned table layouts and collector workspace, add boundary assertions, and add a test-only write/read probe with canaries. Keep the game on the existing IDs. This commit changes no persistent format and adds no allocation path to gameplay. Do not add unrelated memory optimisations. The earlier M0 suggestion to reclaim Home space is optional follow-up work only if necessary.
+
+Accept M2a only when all of the following have evidence recorded in PORT_PROGRESS.md.
+
+1. RGBDS 0.7.0 clean release build fits 2 MiB, header remains $10 / RAM code 3, all original assets and 16 boxes / 174 records per PC bank remain. Inspect all banks and symbols, not just aggregate free space. The two tables have the stated sizes and page boundaries, bitmap does not cross its required boundary, active six-mon Tower range ends below $D300, and no overlapping active allocation exists.
+2. Static callers and bulk ranges plus PyBoy watchpoints show new game, Tower arrivals, all six opponents, Factory start/exchange/resume, nested menus, saves, decompression and grid redraw do not overwrite the reserved block. Seed distinct canaries after global initialization and check them through these routes. A blanket RAM reset before explicit table initialization is expected. No reset after initialization may destroy a live table. Manual paths beyond existing automation need new targeted tests.
+3. The probe restores ROM bank, WRAM bank, registers promised by its ABI and stack pointer. No writes escape the block. Measure maximum extra stack depth, including interrupt entry. Do not infer safety from an unchanged frame benchmark alone.
+4. Run make test, make test-regression, tool tests, content validation, Tower arrivals and five-repeat benchmarks. Preserve 58 passes and the named expected failure unless a documented intentional fixture change explains a count change. Require zero frame delta for this dormant reservation checkpoint and investigate any gameplay, graphics or save difference. Host-time differences alone are not failures.
+5. Review the diff and map, record exact resulting usage, commit only the coherent checkpoint, and leave activation disabled.
+
+M2b then implements the dormant converters under the 803-byte budget, explicit initialization and banked bitmap contract. Accept only with independent known-answer round trips, high-word collisions, cache/ring wrap, locks, bitmap reset per domain, freed-slot reuse, sole-root coverage, bounded full-table failure and bank/register preservation. A successful M2a does not authorize live conversion without these tests. Reassess capacities against a counted root inventory before activation.
+
+M1 has established an implementable core placement and a buildable first checkpoint. Runtime safety of that placement and the final persistent codec remain explicit later-phase gates. No engine or memory optimisation has been implemented in M1.
