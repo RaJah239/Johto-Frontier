@@ -181,6 +181,38 @@ def test_master_ball_capture_adds_mon_to_party(town_state):
         assert bytes(game.gb.memory[1, caught_start:caught_end]) != caught_before
 
 
+def test_full_party_capture_stores_mon_in_pc(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wNumBalls", b"\x01")
+        game.write("wBalls", b"\x01\x01")  # one Master Ball
+        party = game.read("wPartySpecies", 3)
+        game.write("wPartySpecies", party + party)
+        game.write("wPartyCount", b"\x06")
+        initial_box = game.read("sNewBox1Entries", 20)
+        start_wild_battle(game)
+        wild_species = game.read("wEnemyMonSpecies")[0]
+        game.write("wEnemyMonHP", b"\x00\x01")
+        game.hook("BattlePack.BallsPocketMenu")
+        game.hook("PokeBallEffect.ThrowBallAnim")
+        game.hook("UpdateStorageBoxMonFromTemp")
+
+        game.press("right", 2, 30)  # Pack
+        game.press("a", 2, 30)
+        game.until(lambda: "BattlePack.BallsPocketMenu" in game.hits,
+                   limit=2000)
+        game.press("a", 2, 30)  # Master Ball
+        game.press("a", 2, 30)  # Use
+        game.until(lambda: "PokeBallEffect.ThrowBallAnim" in game.hits,
+                   limit=2000, button="a")
+        game.until(lambda: "UpdateStorageBoxMonFromTemp" in game.hits,
+                   limit=5000, button="a")
+
+        assert game.read("wPartyCount") == b"\x06"
+        assert game.read("sNewBox1Entries", 20) != initial_box
+        assert game.read("wBufferMonSpecies") == bytes((wild_species,))
+
+
 def test_tyranitar_no_guard_hits_underground_target(town_state):
     with Game() as game:
         game.load_state(town_state)
