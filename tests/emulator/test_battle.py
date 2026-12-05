@@ -313,6 +313,24 @@ def test_life_orb_recoils_one_tenth_after_successful_hit(town_state):
             player_hp, remaining_hp, player_max_hp)
 
 
+def test_choice_scarf_locks_user_to_move_used(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\xde\x53\x00\x00")  # TACKLE, GROWL
+        game.write("wPartyMon1PP", b"\x20\x20\x00\x00")
+        game.write("wPartyMon1Item", b"\xbc")  # CHOICE_SCARF
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.hits.discard("BattleMenu")
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Tackle
+        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+        assert game.read("wLastPlayerMove") == b"\xde"
+        assert game.read("wPlayerSubStatus5")[0] & 0x10  # SUBSTATUS_ENCORED
+
+
 def test_zero_experience_option_awards_no_exp(town_state):
     with Game() as game:
         game.load_state(town_state)
