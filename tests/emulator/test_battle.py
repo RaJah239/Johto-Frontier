@@ -363,6 +363,23 @@ def test_choice_scarf_locks_user_to_move_used(town_state):
         assert game.read("wPlayerSubStatus5")[0] & 0x10  # SUBSTATUS_ENCORED
 
 
+def test_shiny_wild_mon_cannot_be_escaped(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wEnemyMonDVs", b"\xff\xff")
+        game.hook("BattleCheckEnemyShininess")
+        game.hits.discard("BattleMenu")
+
+        game.press("right", 2, 30)  # Pack
+        game.press("down", 2, 30)  # Run
+        game.press("a", 2, 30)
+        game.until(lambda: "BattleMenu" in game.hits,
+                   limit=5000, button="a")
+        assert "BattleCheckEnemyShininess" in game.hits
+        assert game.read("wBattleMode") == b"\x01"
+
+
 def test_zero_experience_option_awards_no_exp(town_state):
     with Game() as game:
         game.load_state(town_state)
