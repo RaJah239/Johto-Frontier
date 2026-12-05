@@ -218,3 +218,18 @@ def test_trainer_ai_chooses_attack_when_player_can_ko(town_state):
         game.press("a", 2, 30)  # Protect, so the foe remains at KO range
         game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
         assert game.read("wCurEnemyMove") == b"\xde"  # TACKLE, not GROWL
+
+
+def test_spikes_sets_hazard_on_opponents_side(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\xc9\x00\x00\x00")  # SPIKES
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        start_wild_battle(game)
+        assert game.read("wEnemyScreens")[0] & 1 == 0
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Spikes
+        game.until(lambda: game.read("wEnemyScreens")[0] & 1 != 0,
+                   limit=5000, button="a")
+        assert game.read("wEnemyScreens")[0] & 1
