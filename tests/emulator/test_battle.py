@@ -235,6 +235,21 @@ def test_spikes_sets_hazard_on_opponents_side(town_state):
         assert game.read("wEnemyScreens")[0] & 1
 
 
+def test_stealth_rock_sets_hazard_on_opponents_side(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\xcd\x00\x00\x00")  # STEALTH_ROCK
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        start_wild_battle(game)
+        assert game.read("wEnemyScreens")[0] & 0x20 == 0
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Stealth Rock
+        game.until(lambda: game.read("wEnemyScreens")[0] & 0x20 != 0,
+                   limit=5000, button="a")
+        assert game.read("wEnemyScreens")[0] & 0x20
+
+
 def test_zero_experience_option_awards_no_exp(town_state):
     with Game() as game:
         game.load_state(town_state)
@@ -301,3 +316,5 @@ def test_exp_share_gives_nonparticipant_half_experience(town_state):
         active_gain = int.from_bytes(game.read("wPartyMon1Exp", 3), "big") - active_before
         reserve_gain = int.from_bytes(game.read("wPartyMon2Exp", 3), "big") - reserve_before
         assert 0 < reserve_gain < active_gain, (reserve_gain, active_gain)
+
+
