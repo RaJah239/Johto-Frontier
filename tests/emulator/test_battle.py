@@ -622,6 +622,32 @@ def test_choice_item_locks_user_to_move_used(town_state, item):
         assert game.read("wPlayerSubStatus5")[0] & 0x10  # SUBSTATUS_ENCORED
 
 
+def test_choice_band_boosts_physical_damage(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.write("wPlayerSpeed", b"\xff\xff")
+        game.hits.discard("BattleMenu")
+        battle_state = game.save_state()
+        initial_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
+
+        def tackle_damage():
+            game.press("a", 2, 30)  # Fight
+            game.press("a", 2, 30)  # Tackle
+            game.until(lambda: "BattleMenu" in game.hits,
+                       limit=5000, button="a")
+            return initial_hp - int.from_bytes(game.read("wEnemyMonHP", 2), "big")
+
+        unboosted_damage = tackle_damage()
+        game.load_state(battle_state)
+        game.write("wBattleMonItem", b"\x8e")  # CHOICE_BAND
+        game.hits.discard("BattleMenu")
+        boosted_damage = tackle_damage()
+        assert boosted_damage > unboosted_damage, (unboosted_damage, boosted_damage)
+
+
 def test_shiny_wild_mon_cannot_be_escaped(town_state):
     with Game() as game:
         game.load_state(town_state)
