@@ -81,3 +81,20 @@ def test_sand_stream_on_enemy_entry(town_state):
                    and game.read("wWeatherCount") == b"\xfe",
                    limit=5000, button="a")
         assert game.read("wBattleWeather") == b"\x03"
+
+
+def test_trick_room_sets_five_turn_counter(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        # Give the lead mon a usable Trick Room as a deterministic battle fixture.
+        game.write("wPartyMon1Moves", b"\xee\x00\x00\x00")  # TRICK_ROOM
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        start_wild_battle(game)
+        assert game.read("wBattleMonMoves", 1) == b"\xee"
+        assert game.read("wTrickRoomCount") == b"\x00"
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Trick Room
+        game.until(lambda: game.read("wTrickRoomCount") == b"\x05",
+                   limit=5000, button="a")
+        assert game.read("wTrickRoomCount") == b"\x05"
