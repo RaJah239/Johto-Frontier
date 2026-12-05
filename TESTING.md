@@ -98,6 +98,8 @@ Repel traversal cases also verify that a higher-level lead suppresses lower
 level wild battles while a level-1 lead still encounters higher-level wilds.
 Cleanse Tag's encounter-rate routine is checked with and without the held item
 at a fixed rate of 100.
+Movement and music encounter modifiers also check walking, running, biking,
+Pokémon Lullaby, and Pokémon March at a fixed base rate.
 The Grand Gauntlet test runs entry, successful completion cleanup, and give-up
 to verify EXP and Exp. Share locks, bag isolation and restoration, preserved
 party on completion, and the documented Feebas penalty.

@@ -29,13 +29,13 @@ def residual_hp_pair(game):
             next(hp for stage, hp in samples if stage == "after"))
 
 
-def call_rom_routine(game, name, *, a=None, bc=None, de=None, hl=None):
+def call_rom_routine(game, name, *, a=None, bc=None, de=None, hl=None, wram_bank=1):
     """Call a ROM routine with the idle cartridge header as its return loop."""
     gb = game.gb
     bank, address = game.symbol(name)
     stack_top = game.symbol("wStackTop")[1]
     gb.memory[0xFFFF] = 0
-    gb.memory[0xFF70] = 1
+    gb.memory[0xFF70] = wram_bank
     gb.memory[0x2000] = bank
     gb.memory[game.symbol("hROMBank")[1]] = bank
     gb.memory[0, 0x100:0x102] = [0x18, 0xFE]
@@ -113,6 +113,33 @@ def test_cleanse_tag_halves_encounter_rate(town_state):
         game.write("wPartyMon1Item", b"\x5e")  # CLEANSE_TAG
         call_rom_routine(game, "ApplyCleanseTagEffectOnEncounterRate", bc=0x6400)
         assert game.gb.register_file.B == 50
+
+
+def test_encounter_rate_movement_and_music_modifiers(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPlayerState", b"\x00")  # on foot
+        game.write("wPlayerRunning", b"\x00")
+        call_rom_routine(game, "ApplyMovementEffectOnEncounterRate", bc=0x6400)
+        assert game.gb.register_file.B == 100
+
+        game.write("wPlayerState", b"\x01")  # bike doubles the rate
+        call_rom_routine(game, "ApplyMovementEffectOnEncounterRate", bc=0x6400)
+        assert game.gb.register_file.B == 200
+        game.write("wPlayerState", b"\x00")
+        game.write("wPlayerRunning", b"\x01")
+        call_rom_routine(game, "ApplyMovementEffectOnEncounterRate", bc=0x6400)
+        assert game.gb.register_file.B == 200
+
+        game.write("wMapMusic", b"\x46")  # MUSIC_POKEMON_LULLABY
+        assert game.read("wMapMusic") == b"\x46"
+        call_rom_routine(game, "ApplyMusicEffectOnEncounterRate", bc=0x6400,
+                         wram_bank=0)
+        assert game.gb.register_file.B == 50
+        game.write("wMapMusic", b"\x47")  # MUSIC_POKEMON_MARCH
+        call_rom_routine(game, "ApplyMusicEffectOnEncounterRate", bc=0x6400,
+                         wram_bank=0)
+        assert game.gb.register_file.B == 200
 
 
 def test_grand_gauntlet_entry_locks_settings_and_give_up_restores_state(town_state):
