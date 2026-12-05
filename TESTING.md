@@ -57,7 +57,9 @@ five-turn counter, Special Attack/Speed stage increases, and Protect's first
 use block and consecutive-use failure against a controlled damaging move. The
 capture case throws a fixture-provided Master Ball in a real wild battle and
 checks party and Pokédex registration. A full-party capture case checks the
-stored box entry while the party remains full. The held-item case gives the lead mon
+stored box entry while the party remains full. A boundary case loads Mewtwo and
+executes Zen Headbutt, the highest valid species and move IDs. The held-item
+case gives the lead mon
 Leftovers at partial HP, protects while the opponent uses Growl, and checks the
 1/16 max-HP recovery after the turn. The Life Orb case gives the lead mon
 Tackle, keeps the opponent to Growl, and checks the 1/10 max-HP recoil after a
