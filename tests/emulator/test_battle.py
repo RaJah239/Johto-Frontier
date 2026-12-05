@@ -122,6 +122,15 @@ def test_grand_gauntlet_entry_locks_settings_and_give_up_restores_state(town_sta
         assert game.read("wItems", 1) == b"\xff"
         game.write("wNumItems", b"\x01")
         game.write("wItems", b"\x13\x01\xff")  # loot collected in the run
+        run_with_loot = game.save_state()
+        party_before_finish = game.read("wPartySpecies", 7)
+
+        call_rom_routine(game, "FinishGrandGauntlet")
+        assert game.read("wGrandGauntletRun") == b"\x00"
+        assert game.read("wTMsHMs", bag_length) == player_bag
+        assert game.read("wPartySpecies", 7) == party_before_finish
+
+        game.load_state(run_with_loot)
 
         call_rom_routine(game, "GrandGauntletGiveUpPenalty")
         assert game.read("wGrandGauntletRun") == b"\x00"

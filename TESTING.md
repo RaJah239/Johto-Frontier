@@ -96,9 +96,9 @@ Sticky Web's Speed drop. Route 1 traversal also verifies that the
 no-wild-encounters flag suppresses battles even with the encounter rate forced.
 Repel traversal cases also verify that a higher-level lead suppresses lower
 level wild battles while a level-1 lead still encounters higher-level wilds.
-The Grand Gauntlet test runs its entry and give-up routines to verify EXP and
-Exp. Share locks, bag isolation, prior-setting restoration, and the documented
-Feebas penalty.
+The Grand Gauntlet test runs entry, successful completion cleanup, and give-up
+to verify EXP and Exp. Share locks, bag isolation and restoration, preserved
+party on completion, and the documented Feebas penalty.
 The Swift Swim case restores the same battle-menu state with and without rain
 and checks that Omastar moves first only under rain, using equal-priority moves.
 The Grounded ability case gives Jolteon a real Thunderbolt target and verifies
