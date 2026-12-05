@@ -98,3 +98,23 @@ def test_trick_room_sets_five_turn_counter(town_state):
         game.until(lambda: game.read("wTrickRoomCount") == b"\x05",
                    limit=5000, button="a")
         assert game.read("wTrickRoomCount") == b"\x05"
+
+
+def test_mystic_dance_raises_special_attack_and_speed(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        # Give the lead mon a usable Mystic Dance as a deterministic fixture.
+        game.write("wPartyMon1Moves", b"\x87\x00\x00\x00")  # MYSTIC_DANCE
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        start_wild_battle(game)
+        assert game.read("wBattleMonMoves", 1) == b"\x87"
+        assert game.read("wPlayerSpdLevel") == b"\x07"
+        assert game.read("wPlayerSAtkLevel") == b"\x07"
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Mystic Dance
+        game.until(lambda: game.read("wPlayerSpdLevel") == b"\x08"
+                   and game.read("wPlayerSAtkLevel") == b"\x08",
+                   limit=5000, button="a")
+        assert game.read("wPlayerSpdLevel") == b"\x08"
+        assert game.read("wPlayerSAtkLevel") == b"\x08"

@@ -41,8 +41,8 @@ make test-regression
 
 This longer command builds the current ROM if needed, reruns the compatibility
 probe, then tests save/reload,
-one genuine Route 1 wild battle, frostbite, Tyranitar's Sand Stream, and
-Trick Room. The
+one genuine Route 1 wild battle, frostbite, Tyranitar's Sand Stream, Trick Room,
+and Mystic Dance. The
 opening and Route 1 setup are shared in `tests/emulator/opening.py` and
 `tests/emulator/battle_setup.py`. The encounter rate is forced in the fixture
 to avoid a random wait; grass collision and the game's battle script still
@@ -51,8 +51,9 @@ start the battle. For Sand Stream, the enemy species is replaced at
 mon before battle initialization. The assertions inspect the battle engine's
 resulting stats, HP, weather, and Trick Room counter. The Sand Stream case also
 completes a turn and checks that sand remains active while its 255-turn entry
-timer decrements. Trick Room is given to the lead mon in a fixture and selected
-through the battle menu; the test verifies its five-turn counter.
+timer decrements. Trick Room and Mystic Dance are given to the lead mon in
+fixtures and selected through the battle menu; tests verify the five-turn
+counter and the Special Attack/Speed stage increases.
 
 The current batch does not test frostbite infliction odds or immunities,
 weather duration across many turns, corrupt save recovery, other maps or
