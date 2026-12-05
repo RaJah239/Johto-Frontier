@@ -1,91 +1,99 @@
+# Johto Frontier — Phase M0 analysis
 
-# Johto Frontier — Migration Analysis
+**Recommendation for review** — Keep Johto Frontier as the base. Introduce shared lookup infrastructure, activate species first, validate it, then activate moves. Keep items byte-sized. The first design gate is a memory plan that preserves storage capacity, save recovery and live IDs. No engine changes are part of M0.
 
-## Repository Versions
+## Source anchors
 
-Target repository:
-Target commit:
-Reference repository:
-Reference commit:
-Relevant reference commits:
-RGBDS version:
+- Target `000-Johto-Frontier` at `59979fd7ed785f898c224b9e4316fb2ea49be341`. WSL `rgbasm v0.7.0` matches the target minimum. Retain it and check macro syntax, bank calls and section placement against it.
+- Read-only reference `C:\cygwin64\home\RaJah239\aaron`, branch `LevelScaling`, HEAD `1086a11b566aa9d29adbf6be4c8853f6065652e8`. Its minimum is RGBDS 0.9.0. Five pre-existing script mode differences were left alone. The tip includes later items, new storage, doubles and save changes.
+- Reference history below gives specific revisions to inspect with `git -C ../aaron show <hash>`. Use the earlier diffs for intent and compare current readers before adapting them.
 
-## Reference Architecture
+| Area | Reference commits |
+|---|---|
+| Generic machinery | `89ef80d48` WRAM, `39e953116` operations, `d41a39d05` home calls, `4182403f5` indirection, `c8f63bbdd` table adoption |
+| Species | `9cd8a11f6` layout, `6140abe4e` conversions, `86c8d83aa` data, `11bdce768` pictures, `a009e45a9` names/palettes, `50f939ee2` cries/dex, `eeb87ed95` egg, `0131caa86` base identity |
+| Species consumers | `352a199cd` trainers, `4238b3541` scripts, `7ea53a5ee` wild, `761319eb3` dex, `27472cf7b` Tower, `5bc7ae985` save, `4689fd9f6` old boxes, `c28d0102d` Hall of Fame, `a87fa115f` link |
+| Moves | `cb34a07b5` layout, `4b05f19af` functions, `69774ce66` text, `e92c62af7` learning, `fe9f2ffb5` attributes, `4a1d0d3b2` animations, `526ad6de0` trainers, `8e21797f9` comparisons |
+| Persistence and divergence | `dc20db5f8` forced collection, `878b6483a` move save, `0e802355b` old boxes, `f4c5b2f41` move link, `f54acb152` items, `008aae811` Newbox, `99345b183` old box root removal, `fe03dd60a` PC items, `4a554935d` doubles |
 
-### Pokémon indexes
+**Independence.** The species-only stage precedes `cb34a07b5`. Both conversions exist at `f4c5b2f41`, the direct parent of the item conversion. The two tables have separate namespaces, roots and lifetimes. Either domain can use words while the other still uses bytes if every mixed record has an explicit schema. Species first follows the proven ordering. Neither conversion requires a third table. Omit item wrappers, locks, GC, SRAM copies and item-high fields. Keep held items, wild drops, evolution stones, bags, rewards and TM item numbers as bytes. Convert the move *returned* by a TM lookup and the species *tested* by an item. Keep TM compatibility bits keyed by TM position.
 
-Pending.
+## Representation and lifetime
 
-### Move indexes
+- Constants, ROM identities, dex positions and durable external identities use stable words. Preserve existing order. Both enums currently run from 1 through 253 (MEWTWO and ZEN_HEADBUTT). Runtime party, battle and menu fields can retain one-byte handles. Compare two live handles only within one table and generation. Resolve once to a word for constant comparisons, ordering, range checks, ROM indexing and persistent keys. Avoid allocation in hot comparison loops.
+- In `home/16bit.asm`, `GetPokemonIndexFromID` and `GetMoveIndexFromID` take A and return HL. The inverse functions take HL and return A, potentially collecting. Follow the code and signatures over the reversed macro header comments. Preserve BC/DE, ROM bank and rSVBK. Save banked inputs before switching. Adapt the target's call conventions. Keep allocation out of interrupts and nested collection.
+- `macros/indirection.asm` and `home/indirection.asm` encode stride and zero/one origin, then runs of up to 255 records with bank and pointer. `LoadIndirectPointer` takes BC and A:HL, returns A:HL with Z for null. Use double indirection for pointer lists. Check bounds, nulls, bank ends, word arithmetic and the origin of each table. A longer index alone cannot make a near pointer cross banks.
+- Zero maps to zero. In the reference, species bytes $FD–$FF map directly to $FFFD–$FFFF (EGG = -3), move $FF to $FFFF. Unallocated slots and the gap below reserved IDs read as zero. The store path does not validate roster membership. Validate words before allocation. Treat list terminators, empty slots and eggs according to field context. **Target EGG is $FE** by enumeration despite the stale comment. Prefer preserving $FE ↔ $FFFE and $FF ↔ $FFFF with an explicit target threshold and egg constant. Global $00FD remains Mewtwo, $00FE and $00FF can be ordinary future indexes. Never dispatch on a word's low byte.
+- `constants/16_bit_translation_constants.asm`, `macros/wram_16bit.asm` and `engine/16/macros.asm` use a word per slot, used count, ring cursor, optional power-of-two cache, explicit locks and recent allocations. Validate cache hits against both bytes, scan on miss, reuse or allocate, then collect and retry on exhaustion. Locks protect long-lived values across calls. Recent allocations only buy a few further allocations. Release locks on cancel, map exit, failure and normal completion.
+- `engine/16/table_functions.asm` marks roots in a bitmap then sweeps unused slots without renumbering survivors. **Two hazards** — at this tip `MoveTableGarbageCollection` lacks the bitmap initialization that clears marks and seeds locks/recent IDs. The move lock routine also lacks a matching public home wrapper. Give each collector independent initialization and usable protection. The allocator's `.no_room` retries forever if all slots are live. Prove the live bound including one pending result, provide bounded failure and test it. Never substitute a different ID.
 
-Pending.
+### Root inventory for activation
 
-### Runtime index translation
+For each field in `ram/wram.asm`, `macros/ram.asm` and `ram/sram.asm`, classify it as a stable word, traced handle, explicitly pinned temporary, or unrelated byte. Record its bank, union owner and lifetime. Trace both sides of copies until ownership transfers. Registers, the CPU stack and script scratch survive calls only with explicit protection or a retained word.
 
-Pending.
+| Lifetime | Values to cover beyond the reference scan |
+|---|---|
+| Party and world | Both party lists and structs, Day Care parents, actual egg species and moves, roamers, contest winners and swapped party, odd egg, wild, buffer/temp/contest mons, evolution old/new, naming, base species, script variable and callbacks, link staging. Distinguish egg marker from underlying species. |
+| Display and menus | Follower species, overworld pictures, icon/animation temps, dex selection and 15 grid cells, PC preview, selected TM, tutor/relearner lists, named object aliases, move info and cached badge display. Use words for long lists or recompute on demand. Keep palette keys stable across reuse. |
+| Combat | Both active mons and move arrays, wild/used moves, current, last, counter, trapping, disabled, Choice and Encore state where IDs occur, move struct identity, transformed/copied moves, `wBattleLastEnemyMove`, `wMagicBounceSavedMove`. Preserve slot numbers, effect codes, counts and masks separately. |
+| AI and facilities | `wMSimMoveWinsVs`, `wAILastWinsVs`, bank 5 `wMSimSavedStruct` and `wMSimSavedPlayerMon`, switch-in saved move structs, temporary trainer parties, bank 3 Tower teams, Factory team/offers and exchanges. Trace hidden originals during simulation or prohibit allocating calls throughout a proven critical section. Seen-party bitsets are slots. |
+| Persistence | Serialize stable words for PC records, Hall of Fame, palette overrides, independent rental snapshots and link payloads. Any saved handles must travel with the exact corresponding map. Avoid tracing arbitrary inactive union bytes or pinning the entire PC. |
 
-### Allocation and garbage collection
+## Memory gate
 
-Pending.
+Target release map, bytes. Recheck per-bank holes and placement in M1. Reference map figures are indicative only.
 
-### Reserved values and capacity limits
+| Region | Used | Free | Consequence |
+|---|---:|---:|---|
+| ROM0 | 16,310 | 74 | Bank most code and reclaim space for minimal entry points. |
+| ROMX | 1,561,422 | 519,346 | 127 banks. Reference `16-bit ID stuff` occupies $C01 including later features. Budget widened records separately by count and split far tables at bank boundaries. |
+| WRAM0 / HRAM | 4,069 / 127 | 27 / 0 | Reference $20 bitmap aligned to $20 already exceeds free WRAM0. Find dedicated space or prove safe relocation. |
+| WRAMX | 28,628 | 44 | Banks 1–7 free 8, 2, 0, 0, 34, 0, 0. No spare page. |
+| SRAM | 32,155 | 613 | Banks 0–3 free 544, 41, 14, 14. Bank 0 holes are split. MBC3, 2 MiB ROM, 32 KiB SRAM. |
 
-Pending.
+- Reference species has 100 slots, 30 locks, 8 recent and 16 cache bytes. Moves have 230, 18, 16 and 16 respectively. With two header bytes each the totals are 256 and 512 bytes. Preserve page alignment and low-byte loop assumptions. Combined need is 768 banked bytes plus 32 fixed bytes before helpers, dex or buffers. These are starting sizes, not proven live bounds.
+- Reference placement at bank 2 $D200 conflicts with target attributes. Investigate bank 3 $D300–$D5FF first. This aligned range lies within legacy trainer reservations with no direct label references found outside declarations. Verify computed offsets, bulk fills and bank clears with watchpoints before reuse. Measure worst nested window stack depth before reclaiming space. Bank 6 decompression can span $1000. Bank 5 AI, grid and palettes have fixed addresses. Never overlay persistent maps with scratch, animations or menus. Check bank changes under LCD activity. Budget `wPokedexOrder` ($100 today) separately or stream ordered words. Seen/caught cost twice ceil(N/8), 64 bytes today and 66 at 257, repeated in both saves. Reference reserves 640 species and enforces a 999 display limit.
+- Copying both tables twice needs 1,536 SRAM bytes, **923 over** total slack before checksums or other growth. Even entries alone twice cost 1,320. Prefer serializing only durable identities and reconstructing handles before use, or save bounded slot/word mappings per copy with integrity and capacity checks. Quantify the actual worst case first. Keep primary and backup independently recoverable, including partial saves. Do not rely on reference map banks 4/5 with the target header.
+- Target PokeDB uses 174 × 47 bytes per bank, 16 × 20 visible slots and minimum slack 10. One extra byte per record already exceeds each bank by 160. Naively adding five high bytes costs 1,740 bytes across both banks. In `engine/pc/bills_pc.asm` audit repurposing redundant AltSpecies with a separate egg bit and lossless packing of move highs. Preserve caught ball, Unown form, six EVs in the legacy StatExp area, DVs, PP Ups, Pokérus, OT/nickname encoding and checksum. The reference has only 160 entries per bank and 15 boxes. It packs PP Ups into move high bytes ($3FFF maximum), uses species format bits and an EXP egg bit, and has different EV/ability/item fields. Any packed limit must be enforced on input and at assembly time. No silent masking.
+- Also budget up to 180 extra Hall of Fame species bytes (30 × 6), 32 extra palette key bytes per save copy, and rental records. Preserve both Gauntlet stashes and backup metadata. Require a bank-by-bank ledger and round-trip proof before activation. If no lossless layout fits, stop for review before reducing capacity or changing hardware.
 
-## Dependency Analysis
+### Target-specific layout checks
 
-Can Pokémon and moves be migrated independently?
+- In `macros/ram.asm:box_struct` two padding bytes sit between caught ball and Unown form. Together with AltSpecies they offer 24 candidate bits per encoded record. For example, five high nibbles plus an egg flag need 21 bits. This would support ordinary indexes through $0FFF only. Evaluate as a bounded codec with explicit rejection above its limit, never as general 16-bit storage. Prove the padding is disposable, AltSpecies is reconstructible, and checksums include the packed fields. Keep full words through conversion and use a different codec if larger valid indexes are required.
+- `constants/battle_tower_constants.asm` and `macros/ram.asm:battle_tower_struct` disagree in extent. Three named mons give $E0 bytes, while `BATTLE_TOWER_STRUCT_LENGTH` copies six ($191 bytes). From $D100 this reaches $D290 inclusive, past `w3_d202`. Preserve the six original opponents for `BattleFactory_CopyOpponentParty` and cover all six during GC. Check the corresponding WRAM0 union at `wBT_OTTemp` before interpreting any aliases. Test slots 4–6 and canaries around the real copy span.
+- `data/battle_tower/parties.asm:bt_mon` changes from 6 to 7 to 11 ROM bytes with items fixed at one. In `load_trainer.asm` the pool offset explicitly multiplies by six. `ExpandBattleTowerCompactMonToTemp` copies that many bytes straight into a party struct and clears the remainder. Update the multiplier, pool counts, fallback, decode and clear length together. The decoded prefix stays six bytes. Replace `CheckBTMonMovesForErrors` range checks on handles with resolved-word validation.
 
-Are 16-bit items required?
+## Buildable checkpoints and required tests
 
-Which changes must be atomic?
+These are proposed commit boundaries. Each row depends on earlier rows. Keep the old byte path functional while preparing word readers. A temporary identity adapter may range-check and translate the **current** roster only. Reject unsupported words before conversion. Never allow mixed meanings in a live field. Change a record's writer, readers, skippers, strides, terminators, assertions and fixtures together. Where adapters cannot isolate consumers, combine the changes into the domain activation commit.
 
-Which buildable checkpoints are possible?
+Before each implementation commit run `make`, `make test`, `make test-regression`, the row's tests and a diff/map review. Run `make test-tools` and `.venv/bin/python tools/content_tools.py validate` on format/tool changes. At boundaries and after relevant engine changes run the complete suite and `make benchmark BENCHMARK_ARGS="--repeats 5 --compare benchmarks/baseline.json"`. Preserve the existing Gauntlet EXP expected failure and investigate any change in outcome. Stop for review at each phase.
 
-## Memory Impact
+| Phase and risk | Buildable scope and reference adaptation | Additional evidence required |
+|---|---|---|
+| M1 · low | Create dedicated branch after review. Record exact commit, clean WSL build, matching ROM/symbol hashes, versions, bank map and benchmark environment. | Reproduce reported counts and timings, inspect expected failure, run `tools/test_tower_arrival.py johtofrontier.gbc` with the venv. Record deviations. |
+| M2a · critical | Reclaim measured space in `layout.link` and RAM sections independently. Add assertions, indirection and test-only probes before use. | Check packed bank ends, nested menus, decompression, Tower, LCD grid, audio, canaries, null pointers and runs crossing 255. |
+| M2b · critical | Add dormant species and move converters, explicit root walkers, locks and new-game reset. Keep forced GC scoped to initialized tables. No gameplay IDs change. | PyBoy round trips, cache collisions, ring wrap, lock/unlock, invalid handles, alternating collectors with dirty bitmap, stale cache, full-live failure, freed-slot reuse and register/bank restoration. Force collection with each sole root live and after release. |
+| M3a · high | Prepare species readers in `home/pokemon.asm:GetBaseData`, `home/names.asm`, `data/pokemon` and graphics. Replace redundant ROM dex byte with derived runtime identity. Adapt reference indirection to target names, icons, minis, pictures, cries, palettes, footprints, forms, animations and follower art. | Compare all 253 records and asset pointers against baseline. Check eggs, Unown, shiny overrides, follower stow/restore, ability lookup and species-specific held item effects. |
+| M3b · critical | Convert one ROM family at a time. Pair wild/fishing tables with `engine/overworld/wildmons.asm` and fishing readers, map macros with script commands, trainer data with `engine/battle/read_trainer_party.asm` and Tower loaders. In `data/pokemon/evos_attacks.asm` widen only evolution targets and update all skip logic. Keep level/move pairs byte-sized here. | Check time/area encounters, fishing, gifts, trades, eggs, callbacks, evolution methods, breeding, trainer scaling thresholds, random and copied parties, nickname/DV/EV/item flags and shuffle. Replace raw $FF scans in random trainer selection before any payload can contain $FF. Test the next record. |
+| M3c · high | Prepare global dex ordering and flag access in `engine/pokedex/pokedex_grid.asm` and related menus. Widen counts, cursors, searches, number formatting and list termination. Update `engine/events/mon_palette_editor.asm` keys. | Compare seen/caught, search, sorting, last page, grid redraw, species selection, palette edit and reload after handle reuse. |
+| M3d · critical | Activate dynamic species only with complete comparisons, roots, PC codec, new game, main/backup save, Hall of Fame, rentals and link conversion. Use `engine/menus/save.asm`, `engine/pc/bills_pc.asm`, `engine/events/battle_tower/factory.asm` and `engine/link`. Version new saves, reject incompatible data, restore maps before dereferencing, checksum matching copies. | Cold boot, save twice, corrupt primary and recover backup, interrupt writes, full-party capture, every box boundary, move/swap/release, hatch, Day Care, Hall of Fame and Factory exchange/resume. Test peers with different handle assignments and safe incompatible-peer handling. |
+| M4 · critical | Isolated test build with temporary valid species records and all dependent assets. Keep release order and roster unchanged. | Exercise $00FD, $00FE, $00FF, $0100, $0101 and a same-low-byte pair through encounter, capture, dex, evolution, battle, graphics, PC and cold reload. Separately test zero, reserved words, holes and first out-of-range. Force GC between steps. |
+| M5a · high | Prepare text, descriptions and attributes. Target `engine/battle/effect_commands.asm:GetMoveData` takes a zero-based offset. Reference `home/moves.asm` takes a live ID, synthesizes byte zero, copies MOVE_LENGTH − 1 ROM bytes and adjusts attribute offsets. Change all direct `Moves` users and callers together. | Compare every move's name, description, PP, power, accuracy, type/category, effect and chance. Verify first/last entries, AI scoring and `engine/battle/move_info.asm:ShowBattleMoveInfo` including enemy info, badges and contact icons. |
+| M5b · critical | Widen learnset moves, egg lists, TM/HM results, tutor and reminder lists, trainer moves and Tower sets by family. Update evolution skips again, `engine/events/move_relearner.asm:GetRemindableMoves`, field moves, PP restoration and restrictions. Preserve byte items and slots. | Level up, inherit, relearn, deduplicate, cancel, overwrite, forget, teach TM/HM, use field move, validate trainer PP, depleted PP and Struggle. Include a low $FF payload and next-list alignment. |
+| M5c · critical | Separate move identity from animation dispatch before activation. Target `data/moves/moves.asm` embeds an animation byte and `constants/move_constants.asm` starts specials at $FF. Map resolved move words to animation pointers and reserve disjoint special codes (reference uses negatives). Keep `wFXAnimID` word, custom bank/parent handling, effect opcodes and animation object IDs distinct. | Check move and special animations on/off, miss, send-out, nested bank return, custom palettes, Protect, Mystic Dance, snow, hazards, damage and secondary effects. |
+| M5d · critical | Activate move handles together with remaining comparisons/lists, GC, PC move codec, both saves, rentals and link. Audit `engine/battle/ai/{matchup,sim_moves,switch_in,switch_prediction}.asm`, `engine/abilities` and move effects. Keep simulation struct lengths asserted. | Force collection during copy/restore, Magic Bounce, Choice, Disable, Encore, Transform, U-turn/Volt Switch and AI prediction. Compare selected slot, switch, damage, restored state, PP and PP Ups after PC/save/link round trips. |
+| M6 · critical | Temporary complete move fixtures using the M4 boundary set, including $00FF versus special animation and $FFFF. | Repeat learning, restrictions, execution, effects, AI, enemy display, reuse and cold reload. Reject invalid and packed-limit overflow separately. Verify unchanged release roster. |
+| M7 · high | Audit both domains together. Search byte comparisons, `db`, immediate loads, low-byte arithmetic, decrement/index patterns, fixed lengths, raw copies, RNG ranges and sentinels. Classify each hit. | Cross high species and moves in scaled teams, normal/inverse/Trick Room and random Tower modes, Factory offers, Gauntlet entry/exit and bag restoration, follower, palette, items, abilities and link. Run facility script and manual routes beyond pytest coverage. |
+| M8 · high | Compare each bank and repeat identical benchmark scenarios. Measure conversion hits, misses, worst GC and menu/AI latency separately. | Compare frame distributions and worst cases, inspect bank restores and stack and buffer boundaries. Recheck parity after any optimization. |
+| M9 · high | Remove temporary content, clean release build, review roster order, save format and remaining limits. | Repeat complete suite, benchmark, temporary boundary build separately, manual playthrough checks and release diff. Record evidence and outstanding limitations. |
 
-### ROM
+## Test harness and tooling
 
-Pending.
+- Reuse `tests/emulator` symbol access, `Game`, state restore and `call_rom_routine`. Extend helpers to pass/inspect word registers or use a test-only trampoline. Seed by global index through the allocator, root immediately and resolve back for assertions. Rebuild states for each ROM. Keep independent expected data so a symmetric conversion bug cannot pass.
+- In `test_battle.py`, `test_species_and_move_tables_resolve_all_valid_ids` assumes 1..253 are resident, checks `wBaseDexNo` and passes move minus one. `test_highest_species_and_move_ids_load_and_execute` writes $FD directly. Replace these assumptions at activation, retain exhaustive coverage, and audit raw writes in smoke, save, battle, facility and benchmark fixtures. Compare gameplay outcomes under different allocation orders.
+- `tools/content_tools.py` parses constants before `DEF NUM_POKEMON` and requires `db SYMBOL ; number` before six stats. Update validator, stat editor and `tools/test_content_tools.py` together when removing the byte. Retain order, missing/duplicate and stat-range checks. Add independent move and mixed-record validation, including wrong widths, truncated words and terminator collisions. The current validator covers base stats only.
 
-### WRAM
+## Review decision
 
-Pending.
-
-### SRAM
-
-Pending.
-
-## Affected Subsystems
-
-Record each subsystem with:
-- Relevant source files and symbols
-- Reference implementation
-- Johto Frontier differences
-- Migration dependencies
-- Required tests
-- Risk level
-
-## Custom Feature Conflicts
-
-Pending.
-
-## Testing Infrastructure Changes
-
-Pending.
-
-## Proposed Implementation Order
-
-Pending.
-
-## Risks and Unresolved Questions
-
-Pending.
-
-## Recommendation
-
-Pending user review.
-
-## Analysis Status
-
-Not started.
+Proceed to M1 only after review. M2 must establish a feasible RAM layout, a lossless storage budget, bounded collection and a tested root inventory before enabling dynamic IDs. The exact packing, peak live counts and link compatibility policy remain open. No mapper change, capacity reduction or permanent content expansion is assumed.
