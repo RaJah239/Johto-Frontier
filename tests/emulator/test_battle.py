@@ -250,6 +250,23 @@ def test_stealth_rock_sets_hazard_on_opponents_side(town_state):
         assert game.read("wEnemyScreens")[0] & 0x20
 
 
+@pytest.mark.parametrize("move,screen", [(0xea, 0x40), (0xcf, 0x80)],
+                         ids=["toxic-spikes", "sticky-web"])
+def test_other_entry_hazards_set_opponents_side(town_state, move, screen):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", bytes((move, 0, 0, 0)))
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        start_wild_battle(game)
+        assert game.read("wEnemyScreens")[0] & screen == 0
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Set hazard
+        game.until(lambda: game.read("wEnemyScreens")[0] & screen != 0,
+                   limit=5000, button="a")
+        assert game.read("wEnemyScreens")[0] & screen
+
+
 def test_zero_experience_option_awards_no_exp(town_state):
     with Game() as game:
         game.load_state(town_state)
