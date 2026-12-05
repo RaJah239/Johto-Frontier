@@ -25,3 +25,43 @@ def test_real_wild_battle_damages_enemy(town_state):
         game.until(lambda: int.from_bytes(game.read("wEnemyMonHP", 2), "big")
                    < enemy_hp, limit=5000, button="a")
         assert game.read("wBattleTurnCount", 2) != b"\x00\x00"
+
+
+def test_frostbite_stats_and_residual(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        normal_sp_atk = int.from_bytes(game.read("wBattleMonSpclAtk", 2), "big")
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Status", b"\x20")  # FRZ bit means frostbite
+        start_wild_battle(game)
+        assert game.read("wBattleMonStatus") == b"\x20"
+        frost_sp_atk = int.from_bytes(game.read("wBattleMonSpclAtk", 2), "big")
+        assert frost_sp_atk == max(1, normal_sp_atk // 2)
+
+        samples = []
+
+        def record(stage):
+            if game.gb.memory[game.symbol("hBattleTurn")[1]] == 0:
+                samples.append((stage, int.from_bytes(game.read("wBattleMonHP", 2), "big")))
+
+        game.gb.hook_register(*game.symbol("ResidualDamage"), record, "before")
+        game.gb.hook_register(*game.symbol("ResidualDamage.did_psn_brn"), record, "after")
+        game.until(lambda: any(stage == "after" for stage, _ in samples),
+                   limit=5000, button="a")
+        before = next(hp for stage, hp in samples if stage == "before")
+        after = next(hp for stage, hp in samples if stage == "after")
+        maximum = int.from_bytes(game.read("wBattleMonMaxHP", 2), "big")
+        assert before - after == max(1, maximum // 16), samples
+
+
+def test_sand_stream_on_enemy_entry(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.hook("HandleSandStream")
+        start_wild_battle(game, enemy_species=0xD9)  # TYRANITAR
+        assert game.read("wEnemyMonSpecies") == b"\xd9"
+        assert "HandleSandStream" in game.hits
+        assert game.read("wBattleWeather") == b"\x03"  # SANDSTORM
+        assert game.read("wWeatherCount") == b"\xff"
