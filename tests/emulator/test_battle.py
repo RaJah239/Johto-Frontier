@@ -378,6 +378,28 @@ def test_trainer_ai_attacks_instead_of_setting_up_before_ko(town_state):
         assert game.read("wCurEnemyMove") == b"\xde"  # TACKLE, not setup
 
 
+def test_trainer_ai_favors_recovery_at_critical_hp(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        start_wild_battle(game)
+        game.write("wBattleMode", b"\x02")  # trainer AI
+        game.write("wTrainerClass", b"\x01")
+        game.write("wEnemyMonMoves", b"\xa1\xde\x00\x00")  # RECOVER, TACKLE
+        game.write("wEnemyMonPP", b"\x20\x20\x00\x00")
+        game.write("wEnemyMonHP", b"\x00\x01")
+        game.hook("AI_Smart_Heal")
+        game.hits.discard("BattleMenu")
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Protect
+        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+        assert "AI_Smart_Heal" in game.hits
+        recover_score, tackle_score = game.read("wEnemyAIMoveScores", 2)
+        assert recover_score < tackle_score, (recover_score, tackle_score)
+
+
 def test_spikes_sets_hazard_on_opponents_side(town_state):
     with Game() as game:
         game.load_state(town_state)
