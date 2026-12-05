@@ -44,7 +44,7 @@ RGBLINK ?= $(RGBDS)rgblink
 ### Build targets
 
 .SUFFIXES:
-.PHONY: all crystal clean tidy compare tools test test-regression
+.PHONY: all crystal clean tidy compare tools test test-regression test-tools
 .SECONDEXPANSION:
 .PRECIOUS:
 .SECONDARY:
@@ -91,6 +91,9 @@ test: johtofrontier.gbc
 test-regression: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py
 	$(TEST_PYTHON) -m pytest -q tests/emulator/test_save_reload.py tests/emulator/test_battle.py
+
+test-tools:
+	$(TEST_PYTHON) tools/test_content_tools.py
 
 .PHONY: benchmark
 BENCHMARK_ARGS ?= --repeats 5

@@ -8,7 +8,7 @@ saves, and do not change gameplay to accommodate tests.
 | 1 | PHASE_1_EMULATOR.md | Complete |
 | 2 | PHASE_2_TESTS.md | Reliability audit complete; coverage limits documented |
 | 3 | PHASE_3_BENCHMARKS.md | Complete; reproducible baselines recorded |
-| 4 | PHASE_4_TOOLS.md | Not started |
+| 4 | PHASE_4_TOOLS.md | Initial offline validator and base-stat editor complete |
 | 5 | PHASE_5_LOCAL_AI.md | Not started (optional) |
 
 ## Phase 3 handoff
@@ -45,7 +45,17 @@ Verified under WSL:
 TESTING.md documents commands, seeds, boundaries, coarse frame resolution,
 whole-replay host timing, and scenario limitations. No performance thresholds
 or game optimizations were introduced. Phase 3 is complete; stop here.
-Phase 4 remains not started.
+Phase 4 initial tools are recorded below.
+
+## Phase 4 initial tools
+
+Added `tools/content_tools.py` with a read-only base-stat/species validator
+and a single-stat editor that previews a diff unless `--apply` is explicit.
+The validator reuses `tools/consts.py`; both tools validate species IDs and
+assembly byte/EV bounds. `TOOLS.md` documents use and fixture checks. The
+fixture suite covers valid and invalid data, dry-run behavior, formatting
+preservation and rejected ambiguous or out-of-range edits. No gameplay or
+content data changed. Later Phase 4 tools remain out of scope until requested.
 
 ## Phase 2 audit history
 

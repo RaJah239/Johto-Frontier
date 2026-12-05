@@ -1,0 +1,50 @@
+# Offline content tools
+
+The initial Phase 4 tools validate the species/base-stat table and safely edit
+one base stat. They run locally, require no network, and do not rebuild the
+ROM. The editor previews a unified diff by default; `--apply` writes it.
+
+## Validate species base data
+
+From the repository root:
+
+```sh
+.venv/bin/python tools/content_tools.py validate
+```
+
+The validator reuses `tools/consts.py` to read the species enum. It checks that
+each base-stat include exists exactly once, every species file declares the
+matching constant and numeric ID, the included IDs match the species enum,
+base stats fit the `db` byte range (0–255), and the six EV yields satisfy the
+`evs` macro's 0–3 limit. Unsupported include syntax and ambiguous declarations
+are reported as errors rather than guessed.
+
+## Edit one base stat
+
+Preview a change:
+
+```sh
+.venv/bin/python tools/content_tools.py stat data/pokemon/base_stats/jolteon.asm JOLTEON speed 131
+```
+
+Apply the displayed change:
+
+```sh
+.venv/bin/python tools/content_tools.py stat data/pokemon/base_stats/jolteon.asm JOLTEON speed 131 --apply
+```
+
+The editor checks the species constant and declared ID, requires exactly one
+matching species declaration and one six-decimal-value base-stat row, limits
+the new value to 0–255, and changes only that value while preserving the row's
+spacing, comment, line endings and other file contents. Pass `--root PATH` when
+running from outside the repository root.
+
+## Fixture checks
+
+```sh
+.venv/bin/python tools/test_content_tools.py
+make test-tools
+```
+
+These tests use temporary fixture trees for validation errors, dry-run safety,
+application, formatting preservation and out-of-range/ambiguous input.
