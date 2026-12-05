@@ -44,7 +44,7 @@ RGBLINK ?= $(RGBDS)rgblink
 ### Build targets
 
 .SUFFIXES:
-.PHONY: all crystal clean tidy compare tools
+.PHONY: all crystal clean tidy compare tools test
 .SECONDEXPANSION:
 .PRECIOUS:
 .SECONDARY:
@@ -81,6 +81,12 @@ compare: $(roms)
 
 tools:
 	$(MAKE) -C tools/
+
+TEST_PYTHON ?= .venv/bin/python
+
+test: johtofrontier.gbc
+	$(TEST_PYTHON) tests/emulator/probe.py
+	$(TEST_PYTHON) -m pytest -q tests/emulator
 
 all:
 	tools/free_space.awk BANK=all johtofrontier.map

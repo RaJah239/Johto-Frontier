@@ -1,3 +1,10 @@
-pyboy==2.9.0
-pytest==8.4.2
+iniconfig==2.3.1
+numpy==2.5.5
+packaging==26.4
 Pillow==12.1.0
+pluggy==1.7.0
+pyboy==2.9.0
+Pygments==2.21.0
+PySDL2==0.9.17
+pysdl2-dll==2.32.10
+pytest==8.4.2
