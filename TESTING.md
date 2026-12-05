@@ -82,6 +82,8 @@ Toxic Spikes or Sticky Web status/speed effects on entry, or the remaining
 Phase 2 backlog. Toxic Spikes and Sticky Web placement flags are
 covered by separate real-turn cases. Route 1 traversal also verifies that the
 no-wild-encounters flag suppresses battles even with the encounter rate forced.
+The Grand Gauntlet bag test calls its existing entry and exit routines to
+confirm dungeon items are discarded and the saved player bag is restored.
 
 ## Facility regression
 
