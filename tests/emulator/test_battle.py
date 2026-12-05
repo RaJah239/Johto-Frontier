@@ -29,7 +29,7 @@ def residual_hp_pair(game):
             next(hp for stage, hp in samples if stage == "after"))
 
 
-def call_rom_routine(game, name):
+def call_rom_routine(game, name, *, a=None, de=None):
     """Call a ROM routine with the idle cartridge header as its return loop."""
     gb = game.gb
     bank, address = game.symbol(name)
@@ -42,6 +42,11 @@ def call_rom_routine(game, name):
     gb.memory[stack_top - 2:stack_top] = [0, 1]
     gb.register_file.SP = stack_top - 2
     gb.register_file.PC = address
+    if a is not None:
+        gb.register_file.A = a
+    if de is not None:
+        gb.register_file.D = de >> 8
+        gb.register_file.E = de & 0xFF
     for _ in range(200):
         gb.tick(1, False)
         if gb.register_file.PC == 0x100:
@@ -107,6 +112,21 @@ def test_falkner_scaled_party_tracks_players_highest_level(town_state):
         call_rom_routine(game, "ReadTrainerParty")
         high_level_party_count = game.read("wOTPartyCount")[0]
         assert high_level_party_count == 3
+
+
+def test_species_and_move_tables_resolve_all_valid_ids(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        move_dest = game.symbol("wPlayerMoveStruct")[1]
+        for species in range(1, 0xfe):  # 1..253; 0xfe is EGG
+            game.write("wCurSpecies", bytes((species,)))
+            call_rom_routine(game, "GetBaseData")
+            assert game.read("wBaseDexNo") == bytes((species,)), species
+            assert game.read("wBaseHP")[0] > 0, species
+
+        for move in range(1, 0xfe):  # 1..253; IDs are contiguous through ZEN_HEADBUTT
+            call_rom_routine(game, "GetMoveData", a=move - 1, de=move_dest)
+            assert game.read("wPlayerMoveStruct") == bytes((move,)), move
 
 
 def test_frostbite_stats_and_residual(town_state):
