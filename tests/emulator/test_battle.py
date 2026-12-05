@@ -622,9 +622,15 @@ def test_choice_item_locks_user_to_move_used(town_state, item):
         assert game.read("wPlayerSubStatus5")[0] & 0x10  # SUBSTATUS_ENCORED
 
 
-def test_choice_band_boosts_physical_damage(town_state):
+@pytest.mark.parametrize("item, move", [
+    (0x8e, 0xde),  # CHOICE_BAND, TACKLE
+    (0x23, 0x3a),  # CHOICE_SPECS, EMBER
+], ids=["physical", "special"])
+def test_choice_items_boost_matching_damage(town_state, item, move):
     with Game() as game:
         game.load_state(town_state)
+        game.write("wPartyMon1Moves", bytes((move, 0, 0, 0)))
+        game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
         start_wild_battle(game)
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
@@ -633,18 +639,18 @@ def test_choice_band_boosts_physical_damage(town_state):
         battle_state = game.save_state()
         initial_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
 
-        def tackle_damage():
+        def matching_move_damage():
             game.press("a", 2, 30)  # Fight
-            game.press("a", 2, 30)  # Tackle
+            game.press("a", 2, 30)  # configured attack
             game.until(lambda: "BattleMenu" in game.hits,
                        limit=5000, button="a")
             return initial_hp - int.from_bytes(game.read("wEnemyMonHP", 2), "big")
 
-        unboosted_damage = tackle_damage()
+        unboosted_damage = matching_move_damage()
         game.load_state(battle_state)
-        game.write("wBattleMonItem", b"\x8e")  # CHOICE_BAND
+        game.write("wBattleMonItem", bytes((item,)))
         game.hits.discard("BattleMenu")
-        boosted_damage = tackle_damage()
+        boosted_damage = matching_move_damage()
         assert boosted_damage > unboosted_damage, (unboosted_damage, boosted_damage)
 
 
