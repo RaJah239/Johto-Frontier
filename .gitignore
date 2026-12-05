@@ -30,6 +30,8 @@ gfx/pokemon/*/frames.asm
 # precompiled python
 *.pyc
 *$py.class
+.venv/
+.pytest_cache/
 
 # compare.sh
 baserom.txt
