@@ -18,12 +18,6 @@ Read DEVELOPMENT_ROADMAP.md, TESTING.md and PHASE_3_BENCHMARKS.md. Implement rep
 ## Phase 4 — Luna High / Sonnet Medium
 Read DEVELOPMENT_ROADMAP.md and PHASE_4_TOOLS.md. Implement the initial offline content tools only. Reuse existing scripts, verify on fixtures, document, commit and update the roadmap.
 
-## Phase 5 — Sol High / Opus Medium
-; +==========================================================================================================+
-; | This phase is optional. You may find that the offline development scripts alone meet many of your needs. |
-; +==========================================================================================================+
-Read DEVELOPMENT_ROADMAP.md and PHASE_5_LOCAL_AI.md. Evaluate local AI compatibility and propose a minimal pilot. Ask before large downloads or new runtime installation. Verify offline operation and report limitations.
-
 ## Resume with either agent
 Read DEVELOPMENT_ROADMAP.md and the specification for the active phase. Inspect Git status and recent relevant commits. Resume the next unfinished milestone without repeating verified work. Run relevant tests, commit verified changes and update the roadmap. Stop at the requested phase boundary.
 
