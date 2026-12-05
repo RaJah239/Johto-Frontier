@@ -56,7 +56,8 @@ mon in fixtures and selected through the battle menu; tests verify the
 five-turn counter, Special Attack/Speed stage increases, and Protect's first
 use block and consecutive-use failure against a controlled damaging move. The
 capture case throws a fixture-provided Master Ball in a real wild battle and
-checks party and Pokédex registration. The held-item case gives the lead mon
+checks party and Pokédex registration. A full-party capture case checks the
+stored box entry while the party remains full. The held-item case gives the lead mon
 Leftovers at partial HP, protects while the opponent uses Growl, and checks the
 1/16 max-HP recovery after the turn. The Life Orb case gives the lead mon
 Tackle, keeps the opponent to Growl, and checks the 1/10 max-HP recoil after a
@@ -74,8 +75,8 @@ less than the active mon.
 The save regression now corrupts the primary checksum and verifies backup
 recovery. The current batch does not test frostbite infliction odds or
 immunities, weather duration across many turns, Stealth Rock damage on entry,
-Toxic Spikes or Sticky Web status/speed effects on entry, PC storage, or the
-remaining Phase 2 backlog. Toxic Spikes and Sticky Web placement flags are
+Toxic Spikes or Sticky Web status/speed effects on entry, or the remaining
+Phase 2 backlog. Toxic Spikes and Sticky Web placement flags are
 covered by separate real-turn cases.
 
 The harness in `tests/emulator/harness.py` provides `press`, `tick`, `until`,
