@@ -603,12 +603,13 @@ def test_focus_sash_leaves_full_hp_target_at_one_hp(town_state):
         assert game.read("wEnemyMonHP", 2) == b"\x00\x01"
 
 
-def test_choice_scarf_locks_user_to_move_used(town_state):
+@pytest.mark.parametrize("item", [0x23, 0x8e, 0xbc], ids=["specs", "band", "scarf"])
+def test_choice_item_locks_user_to_move_used(town_state, item):
     with Game() as game:
         game.load_state(town_state)
         game.write("wPartyMon1Moves", b"\xde\x53\x00\x00")  # TACKLE, GROWL
         game.write("wPartyMon1PP", b"\x20\x20\x00\x00")
-        game.write("wPartyMon1Item", b"\xbc")  # CHOICE_SCARF
+        game.write("wPartyMon1Item", bytes((item,)))
         start_wild_battle(game)
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
