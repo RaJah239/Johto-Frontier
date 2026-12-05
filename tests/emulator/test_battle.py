@@ -615,6 +615,34 @@ def test_trainer_ai_requests_switch_after_accuracy_falls(town_state):
         assert game.read("wEnemyIsSwitching") == b"\x01"
 
 
+def test_trainer_ai_switches_to_live_party_slot(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleMode", b"\x02")  # trainer AI
+        first = game.symbol("wOTPartyMon1Species")
+        second = game.symbol("wOTPartyMon2Species")
+        assert first[0] == second[0]
+        struct_length = second[1] - first[1]
+        first_mon = game.read("wOTPartyMon1Species", struct_length)
+        game.write("wOTPartyMon2Species", first_mon)
+        game.write("wOTPartyMon2Species", b"\x0f")  # JOLTEON
+        game.write("wOTPartyMon2HP", b"\x00\x10")
+        species = bytearray(game.read("wOTPartySpecies", 7))
+        species[1:3] = b"\x0f\xff"
+        game.write("wOTPartySpecies", bytes(species))
+        game.write("wOTPartyCount", b"\x02")
+        game.write("wEnemyAccLevel", b"\x05")  # -2 Accuracy requests a switch
+        game.write("wEnemyIsSwitching", b"\x00")
+
+        call_rom_routine(game, "AI_Smart_Switch")
+
+        assert game.read("wEnemyIsSwitching") == b"\x01"
+        call_rom_routine(game, "AI_PlanSwitch")
+        assert game.read("wEnemySwitchMonIndex") == b"\x02"
+        assert game.read("wOTPartyMon2Species") == b"\x0f"
+
+
 def test_spikes_sets_hazard_on_opponents_side(town_state):
     with Game() as game:
         game.load_state(town_state)
