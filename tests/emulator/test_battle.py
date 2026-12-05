@@ -380,6 +380,29 @@ def test_shiny_wild_mon_cannot_be_escaped(town_state):
         assert game.read("wBattleMode") == b"\x01"
 
 
+def test_highest_species_and_move_ids_load_and_execute(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartySpecies", b"\xfd")  # MEWTWO, highest species ID
+        game.write("wPartyMon1Species", b"\xfd")
+        game.write("wPartyMon1Moves", b"\xfd\x00\x00\x00")  # ZEN_HEADBUTT
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        start_wild_battle(game)
+        assert game.read("wBattleMonSpecies") == b"\xfd"
+        assert game.read("wBattleMonMoves") == b"\xfd"
+        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.write("wPlayerSpeed", b"\xff\xff")
+        game.write("wEnemySpeed", b"\x01\x00")
+        enemy_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Zen Headbutt
+        game.until(lambda: int.from_bytes(game.read("wEnemyMonHP", 2), "big")
+                   < enemy_hp, limit=5000, button="a")
+        assert game.read("wLastPlayerMove") == b"\xfd"
+
+
 def test_zero_experience_option_awards_no_exp(town_state):
     with Game() as game:
         game.load_state(town_state)
