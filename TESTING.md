@@ -77,7 +77,8 @@ Tackle over Growl when the player can KO the enemy.
 The Focus Sash case gives the lead mon a full-HP Focus Sash and verifies it
 survives a lethal hit at 1 HP.
 Snow's move case uses it in a real battle and checks that snow remains active
-after the first turn with the five-turn weather timer decremented once. The
+after the first turn. It checks the five-turn timer normally and the 16-turn
+extension from Weather Rock. The
 Spikes case uses the move in a real battle and checks that the opponent's
 hazard state is set, and separate switch-in cases check 1/8 max-HP Spikes damage
 and super-effective 1/4 max-HP Stealth Rock damage to a newly active party

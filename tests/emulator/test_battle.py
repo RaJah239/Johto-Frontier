@@ -220,11 +220,14 @@ def test_trick_room_sets_five_turn_counter(town_state):
         assert game.read("wTrickRoomCount") == b"\x05"
 
 
-def test_snow_move_sets_and_advances_weather_duration(town_state):
+@pytest.mark.parametrize("item, remaining_turns", [(0, 4), (0xa2, 15)],
+                         ids=["normal", "weather-rock"])
+def test_snow_move_sets_and_advances_weather_duration(town_state, item, remaining_turns):
     with Game() as game:
         game.load_state(town_state)
         game.write("wPartyMon1Moves", b"\x57\x00\x00\x00")  # SNOW
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        game.write("wPartyMon1Item", bytes((item,)))
         start_wild_battle(game)
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
@@ -236,7 +239,7 @@ def test_snow_move_sets_and_advances_weather_duration(town_state):
         game.until(lambda: "BattleMenu" in game.hits,
                    limit=5000, button="a")
         assert game.read("wBattleWeather") == b"\x04"  # WEATHER_SNOW
-        assert game.read("wWeatherCount") == b"\x04"  # five turns, one elapsed
+        assert game.read("wWeatherCount") == bytes((remaining_turns,))
 
 
 def test_mystic_dance_raises_special_attack_and_speed(town_state):
