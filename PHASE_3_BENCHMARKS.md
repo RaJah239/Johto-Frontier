@@ -1,0 +1,3 @@
+# Phase 3 — Performance benchmarks
+
+Prerequisite: working emulator harness. Establish reproducible scenarios for battle turn startup, AI decision, move execution and overworld movement. Use emulated frames or CPU cycles if reliably exposed; distinguish these from host wall-clock time. Validate instrumentation and routine boundaries; report unavailable metrics rather than inventing them. Use fixed fixtures/RNG and repeated measurements; record ROM commit, emulator version, scenario and units. Provide concise baseline and comparison output, with optional machine-readable results. Do not optimise game code in this phase. Avoid brittle thresholds until variability is understood. Document commands in TESTING.md and commit verified work. Update roadmap and stop.

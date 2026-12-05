@@ -1,19 +1,10 @@
-# Project Instructions
+# Johto Frontier — Development Rules
 
-- use `/caveman` at the start of all new sessions.
-- You have permission to fully read and edit my repo or view any repo or folder linked in my messages.
-- Keep responses concise. Avoid unnecessary explanations.
-- No sycophantic openers or closing fluff.
-- No emojis or em-dashes.
-- Read existing files before writing. Don't re-read unless changed.
-- Thorough in reasoning, concise in output.
-- Use `jmp` instead of `jp`. Prefer `jr` whenever safely within range.
-- Preserve native `jp` instructions required by macros or indirect jumps.
-- Optimise `farcall` followed by `ret` to `farjp` whenever safe.
-- Prioritise correctness, execution speed and ROM efficiency.
-- Keep changes focused. Avoid unnecessary scans and unrelated refactoring.
-- Build and verify changes before committing.
-- Automatically commit each completed, verified change. 
-- Do not commit any tools/python files created while doing work.
-- Keep commit messages short and descriptive.
-- Do not add links, AI attribution, signatures or co-author trailers to code, documentation or commits.
+- Follow existing conventions. Use `jmp` instead of `jp`; optimise to `jr` where valid. Replace `farcall` + `ret` with `farjp` where safe.
+- Prioritise correctness, speed and ROM/WRAM efficiency. Preserve unrelated behaviour and edits.
+- Inspect relevant files only; avoid unnecessary refactoring and dependencies.
+- Build and verify changes before committing. Consult TESTING.md when available and relevant.
+- Run relevant tests; add regression tests for fixes and tests for new mechanics. Run the full suite after significant engine changes. Never weaken tests to pass. Report failures and untested behaviour.
+- Make small verified Git commits with concise messages, no AI attribution or links. Do not push unless requested.
+- Keep output concise. Ask only for consequential decisions or blockers.
+- Read DEVELOPMENT_ROADMAP.md only when working on the infrastructure project. Read only the active phase file.
