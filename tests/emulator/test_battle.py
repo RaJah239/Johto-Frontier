@@ -93,6 +93,22 @@ def test_grand_gauntlet_restores_players_bag_after_run(town_state):
         assert game.read("wGGBagStashCheck") == b"\x00"
 
 
+def test_falkner_scaled_party_tracks_players_highest_level(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wOtherTrainerClass", b"\x01")  # FALKNER
+        game.write("wOtherTrainerID", b"\x01")  # first Falkner fight
+        game.write("wPartyMon1Level", b"\x05")
+        call_rom_routine(game, "ReadTrainerParty")
+        low_level_party_count = game.read("wOTPartyCount")[0]
+        assert low_level_party_count == 1
+
+        game.write("wPartyMon1Level", b"\x0b")
+        call_rom_routine(game, "ReadTrainerParty")
+        high_level_party_count = game.read("wOTPartyCount")[0]
+        assert high_level_party_count == 3
+
+
 def test_frostbite_stats_and_residual(town_state):
     with Game() as game:
         game.load_state(town_state)
