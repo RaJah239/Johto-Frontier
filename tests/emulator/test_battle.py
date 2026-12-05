@@ -261,6 +261,29 @@ def test_grounded_ability_blocks_electric_attack(town_state):
         assert game.read("wEnemyMonHP", 2) == enemy_hp
 
 
+def test_mold_breaker_bypasses_grounded_immunity(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartySpecies", b"\xd7")  # HAXORUS, Mold Breaker
+        game.write("wPartyMon1Species", b"\xd7")
+        game.write("wPartyMon1Moves", b"\xe6\x00\x00\x00")  # THUNDERBOLT
+        game.write("wPartyMon1PP", b"\x0f\x00\x00\x00")
+        start_wild_battle(game, enemy_species=0x0f)  # JOLTEON, Grounded
+        assert game.read("wBattleMonSpecies") == b"\xd7"
+        assert game.read("wEnemyMonSpecies") == b"\x0f"
+        game.write("wBattleMonSpeed", b"\xff\xff")
+        game.write("wEnemyMonSpeed", b"\x00\x01")
+        game.hook("HandleGrounded")
+        game.hits.discard("BattleMenu")
+        enemy_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Thunderbolt
+        game.until(lambda: int.from_bytes(game.read("wEnemyMonHP", 2), "big") < enemy_hp,
+                   limit=5000, button="a")
+        assert "HandleGrounded" in game.hits
+
+
 def test_trick_room_sets_five_turn_counter(town_state):
     with Game() as game:
         game.load_state(town_state)

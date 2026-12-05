@@ -100,7 +100,8 @@ Feebas penalty.
 The Swift Swim case restores the same battle-menu state with and without rain
 and checks that Omastar moves first only under rain, using equal-priority moves.
 The Grounded ability case gives Jolteon a real Thunderbolt target and verifies
-the defensive ability hook leaves its HP unchanged.
+the defensive ability hook leaves its HP unchanged. A matching Mold Breaker
+case uses Haxorus to bypass Grounded and damage Jolteon.
 The trainer-scaling case reads Falkner's actual bracket data at party levels 5
 and 11, checking the expected one-mon and three-mon teams.
 The data validation case looks up every valid species base-data ID and every
