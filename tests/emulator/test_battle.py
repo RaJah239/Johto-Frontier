@@ -180,6 +180,16 @@ def test_sand_stream_on_enemy_entry(town_state):
         assert game.read("wBattleWeather") == b"\x03"
 
 
+def test_salamence_intimidate_lowers_players_attack_on_entry(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.hook("HandleIntimidate")
+        start_wild_battle(game, enemy_species=0xda)  # SALAMENCE
+        assert game.read("wEnemyMonSpecies") == b"\xda"
+        assert "HandleIntimidate" in game.hits
+        assert game.read("wPlayerAtkLevel") == b"\x06"
+
+
 def test_trick_room_sets_five_turn_counter(town_state):
     with Game() as game:
         game.load_state(town_state)
