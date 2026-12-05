@@ -294,6 +294,35 @@ def test_swift_swim_changes_move_order_in_rain(town_state):
         assert rain_order[0] == "enemy"  # Swift Swim
 
 
+@pytest.mark.xfail(strict=True, reason="Known gameplay bug: Choice Scarf speed is missing in turn order")
+def test_choice_scarf_changes_move_order(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\x53\x00\x00\x00")  # GROWL
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        game.write("wPartyMon1Item", b"\xbc")  # CHOICE_SCARF
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.write("wBattleMonSpeed", b"\x00\x64")
+        game.write("wEnemyMonSpeed", b"\x00\x78")
+        menu_state = game.save_state()
+        order = []
+        game.gb.hook_register(*game.symbol("Battle_EnemyFirst"),
+                              lambda _: order.append("enemy"), None)
+        game.gb.hook_register(*game.symbol("Battle_PlayerFirst"),
+                              lambda _: order.append("player"), None)
+
+        game.load_state(menu_state)
+        game.hits.discard("BattleMenu")
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Growl, equal priority
+        game.until(lambda: "BattleMenu" in game.hits,
+                   limit=5000, button="a")
+
+        assert order[0] == "player"
+
+
 def test_salamence_intimidate_lowers_players_attack_on_entry(town_state):
     with Game() as game:
         game.load_state(town_state)

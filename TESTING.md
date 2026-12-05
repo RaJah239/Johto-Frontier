@@ -71,7 +71,9 @@ Choice Band, Choice Specs, and Choice Scarf cases use Tackle and verify each
 item locks its user to the move used, and a real switch verifies the Choice
 lock clears for the replacement Pokémon. A matched battle-state comparison also
 verifies that Choice Band and Choice Specs boost physical and special damage,
-respectively. A shiny-DV wild battle
+respectively. A real equal-priority turn-order check for Choice Scarf is marked
+as a strict expected failure because the gameplay speed boost is currently
+missing. A shiny-DV wild battle
 checks that the Run command leaves the encounter active. The trainer AI case
 uses the final-attack scoring layer and a fixed tie-break to verify it chooses
 Tackle over Growl when the player can KO the enemy.
