@@ -824,6 +824,31 @@ def test_choice_item_locks_user_to_move_used(town_state, item):
         assert game.read("wPlayerSubStatus5")[0] & 0x10  # SUBSTATUS_ENCORED
 
 
+def test_switching_clears_choice_item_move_lock(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\xde\x53\x00\x00")  # TACKLE, GROWL
+        game.write("wPartyMon1PP", b"\x20\x20\x00\x00")
+        game.write("wPartyMon1Item", b"\xbc")  # CHOICE_SCARF
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.hits.discard("BattleMenu")
+
+        game.press("a", 2, 30)  # Fight
+        game.press("a", 2, 30)  # Tackle
+        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+        assert game.read("wPlayerSubStatus5")[0] & 0x10
+
+        second_species = game.read("wPartyMon2Species")
+        game.hook("SpikesDamage")
+        game.hits.discard("BattleMenu")
+        switch_to_second_party_member(game)
+
+        assert game.read("wBattleMonSpecies") == second_species
+        assert game.read("wPlayerSubStatus5")[0] & 0x10 == 0
+
+
 @pytest.mark.parametrize("item, move", [
     (0x8e, 0xde),  # CHOICE_BAND, TACKLE
     (0x23, 0x3a),  # CHOICE_SPECS, EMBER

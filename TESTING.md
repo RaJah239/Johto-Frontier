@@ -68,7 +68,8 @@ Tackle, keeps the opponent to Growl, and checks the 1/10 max-HP recoil after a
 successful hit. The No Guard case gives the lead mon
 Tyranitar and verifies Tackle hits an underground target. The Choice Scarf case
 Choice Band, Choice Specs, and Choice Scarf cases use Tackle and verify each
-item locks its user to the move used. A matched battle-state comparison also
+item locks its user to the move used, and a real switch verifies the Choice
+lock clears for the replacement Pokémon. A matched battle-state comparison also
 verifies that Choice Band and Choice Specs boost physical and special damage,
 respectively. A shiny-DV wild battle
 checks that the Run command leaves the encounter active. The trainer AI case
