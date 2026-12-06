@@ -39,16 +39,6 @@ DexIndexFlagAction::
 	scf
 	ret
 
-; Legacy public flag callers supply a zero-based STATIC byte enum in C.
-; This adapter stays static until M3d, so it needs no allocation or IE mask.
-PokedexByteFlagAction::
-	ld a, b
-	ld e, c
-	ld d, 0
-	inc de
-	ld bc, NUM_POKEMON
-	jr DexIndexFlagAction
-
 ; BC = number of meaningful bits, HL = array -> DE = count (word).
 ; Ignore padding bits; BC=0 is safe. No WRAM scratch or allocation.
 CountDexFlags::

@@ -929,7 +929,7 @@ their interface, tile layout or graphics.
 `DexIndexFlagAction` accepts a one-based global word, explicit word bit limit
 and array pointer; it bounds checks before touching memory and rejects empty
 and reserved values. `CountDexFlags` counts meaningful bits into a word and
-ignores padding. Seen/caught wrappers restore BC/DE/HL, ROM/WRAM banks and
+ignores padding. Global seen/caught query wrappers restore BC/DE/HL, ROM/WRAM banks and
 stack without allocation or interrupt masking. Legacy setters/checkers and
 Egg rollback are static adapters until M3d. Grid counts, trainer-card and
 continue-menu counts and Oak rating buffers/thresholds use words. Oak's last
@@ -946,7 +946,7 @@ layout reuses:
 | Word order list, 512 entries + zero sentinel | 1,026 | bank 3 $DBFC–$DFFD, unused legacy Tower tail |
 | Word cursor/count/selection/cell state | 52 | original 256-byte wPokedexOrder scratch |
 | Palette word keys, 32 entries | 64 | original 254-byte wMonPalOverrideSlots reservation |
-| Palette editor stable selection | 2 | existing exclusive debug-color map-union arm, after its 1,024-byte color table |
+| Palette editor stable selection | 2 | unused padding after the 64 word-key bytes in the original bank-5 lookup reservation |
 | Oak word count buffers | 4 | existing Miscellaneous WRAM 1 union arm |
 
 The Tower RAM section uses explicit union arms to retain its original full
@@ -969,7 +969,10 @@ the new list workspace. New-entry registration does not initialize the full
 dex list or disturb its bank-3 reservation.
 
 Palette runtime lookup compares stable word keys in a bounded 32-entry
-sidecar, independent of runtime handle assignment. Editor entry captures a
+sidecar, independent of runtime handle assignment. Its temporary editor
+selection uses two padding bytes in the same bank-5 reservation, so entry
+allocation does not touch map blocks; a full 1,300-byte map canary verifies
+this boundary. Editor entry captures a
 stable selection once; variant loading and commit use that word rather than
 rereading a possibly reassigned live ID. ROM defaults use the M3a global
 palette reader. Rebuild/compaction reconstruct keys from the current static
@@ -1019,18 +1022,39 @@ by the unchanged roster; their activation audit must preserve custom effects.
 The 512-entry workspace and existing 999 display limit are explicit UI bounds,
 not a promise of unlimited roster storage. No M3d work or activation is begun.
 
+### Final query and compatibility integration
+
+After verified core commit `1d3eefebe`, selected-entry, grid-cell and grid
+cursor seen/caught queries now pass their stored global word directly.
+They no longer index flags using a cached byte ID. Six private remapping
+cases distinguish 1 from 257 with different flag bits, vary the cached byte
+ID without changing identity, and reject an unavailable live/art boundary.
+No dynamic ID allocation or live roster activation is used by these probes.
+
+The final contract audit retains the original SmallFarFlagAction semantics
+for static public callers: HL/B/E are preserved, D is zero, and A/C return
+the checked bit or the updated whole byte for writes. Three new contract
+cases cover reset/set/check, byte boundaries and the last valid species;
+invalid byte indexes fail explicitly before writing. The byte path directly
+calls the existing routine while word menu queries use the new bounded
+helpers. This also removes an observed two-frame registration slowdown
+from an intermediate compatibility wrapper; the original 18-frame bound
+and all visual assertions are retained. A cold six-byte rejection routine sits at ROM0 $0021–$0026; Home
+ends at $3FFF and the remaining ROM0 gaps are fragmented. No general flag
+routine behavior or item representation changes.
+
 ### Linked memory and clean-build ledger
 
-The working and isolated clean archive builds produce identical ROM,
+The working and isolated archive builds produce identical final ROM,
 symbol and map artifacts under RGBDS 0.7.0. Mapper/header bytes remain
 $10/$06/$03: 2 MiB MBC3 with 32 KiB SRAM. Every one of the 16,636 original
 symbol entries at RAM addresses $A000 and above is retained. Net ROM
-increase from M3b is 1,548 bytes (ROM0 -6, ROMX +1,554).
+increase from M3b is 1,589 bytes (ROM0 +11, ROMX +1,578).
 
 | Region | Used bytes | Free bytes |
 | --- | ---: | ---: |
-| ROM0 | 16,324 | 60 |
-| ROMX | 1,571,442 | 509,326 |
+| ROM0 | 16,341 | 43 |
+| ROMX | 1,587,850 | 474,346 |
 | WRAM0 | 4,069 | 27 |
 | WRAMX | 28,628 | 44 |
 | SRAM | 32,155 | 613 |
@@ -1041,16 +1065,16 @@ the approved M3b ledger. Floating sections repack within the same ROM.
 
 | Region / bank (hex) | M3b used/free | M3c used/free |
 | --- | ---: | ---: |
-| ROM0 $00 | 16,330 / 54 | 16,324 / 60 |
+| ROM0 $00 | 16,330 / 54 | 16,341 / 43 |
 | ROMX $03 | 16,377 / 7 | 16,384 / 0 |
 | ROMX $09 | 16,383 / 1 | 16,384 / 0 |
-| ROMX $10 | 16,366 / 18 | 16,349 / 35 |
+| ROMX $10 | 16,366 / 18 | 16,365 / 19 |
 | ROMX $1E | 16,336 / 48 | 16,366 / 18 |
-| ROMX $20 | 16,367 / 17 | 16,326 / 58 |
+| ROMX $20 | 16,367 / 17 | 16,327 / 57 |
 | ROMX $21 | 16,382 / 2 | 16,377 / 7 |
 | ROMX $25 | 16,302 / 82 | 16,366 / 18 |
 | ROMX $26 | 16,383 / 1 | 16,352 / 32 |
-| ROMX $2A | 16,384 / 0 | 16,320 / 64 |
+| ROMX $2A | 16,384 / 0 | 16,337 / 47 |
 | ROMX $2C | 16,383 / 1 | 16,299 / 85 |
 | ROMX $2D | 16,298 / 86 | 16,384 / 0 |
 | ROMX $2F | 16,327 / 57 | 16,343 / 41 |
@@ -1066,7 +1090,7 @@ the approved M3b ledger. Floating sections repack within the same ROM.
 | ROMX $3E | 16,384 / 0 | 16,383 / 1 |
 | ROMX $3F | 16,382 / 2 | 16,312 / 72 |
 | ROMX $41 | 13,087 / 3,297 | 14,692 / 1,692 |
-| ROMX $75 | 5,473 / 10,911 | 5,608 / 10,776 |
+| ROMX $75 | 5,473 / 10,911 | 5,598 / 10,786 |
 
 All RAM bank totals are unchanged:
 
@@ -1090,15 +1114,64 @@ Artifact SHA-256:
 
 | Artifact | SHA-256 |
 | --- | --- |
-| ROM | `93f74902c644d30146072efdcc0a67b3196cb2908a786985ae083d0ab336ac50` |
-| Symbols | `49d1f771f1f3784956b9ef127981a80f02c5eb464f4a784db290640ca389867d` |
-| Map | `3e6b72f8c35453f42a039e2d7c221d68dda902c78e474813ab75330ba44f8d00` |
+| ROM | `9e7b386098e2bd51857268b0a4d91d9db6290ded310f5b5547eb3c8b3423eb16` |
+| Symbols | `faf78a16e29154f56e4db76ac19b6012089ca8d8917ef31137f0f73a3cc493b9` |
+| Map | `32b69f3499efd2d837acd458feae5e423b26fd9cf19bb4f496929e2167095118` |
 
-The twelve existing PNG warnings match the M3b clean build after removing
+The existing PNG warnings match the prior clean build after removing
 interleaved parallel-build command output; there are no assembler/linker
-warnings. No ROM or RAM capacity, mapper, toolchain, save field or permanent
-roster change is introduced.
+warnings. An isolated parallel build encountered an EINVAL launch error
+for pokemon_animation_graphics. The generated ELF tool ran normally
+unchanged; a serial retry regenerated the remaining assets successfully.
+The final assembly/link artifacts were rebuilt and match the working
+build exactly. No tool source change was needed.
+
+No ROM or RAM capacity, mapper, toolchain, save field or permanent roster
+change is introduced. No active map-block data, window stack space, PC
+capacity, six-mon Tower region or M2 state is borrowed by the dex list.
 
 ### Verification record
 
-Final full-suite, content, Tower arrival and benchmark acceptance pending.
+M3c final acceptance passes on the final ROM above:
+
+- `make test`: 2 smoke tests and the PyBoy compatibility probe pass.
+- `make test-regression`: 58 pass; the existing Gauntlet EXP expected failure
+  is unchanged. No new expected failure is introduced.
+- `make test-migration`: 210 pass, comprising the original 123 cases and
+  87 M3c cases. Original assertions remain; only the M3a palette fixture's
+  obsolete dense-lookup setup changes to use the rebuilt word-key store.
+- `make test-tools`: 4 pass. `tools/content_tools.py validate` reports a
+  valid base-stat table. All 3 `tools/test_tower_arrival.py` normal arrivals
+  pass, checking 143 frames each.
+- `make benchmark`: five repeats per scenario remain movement 27, battle
+  startup 8, AI decision 8 and Protect 199 frames; every baseline delta is zero.
+- All 253 species/data/assets remain covered by the existing M3a assertions.
+  Frozen approved-M3b fixtures compare both complete ROM orders, type-search
+  results, nine grid buffer/OAM renders, the entry header and registration.
+  Word number formatting, empty/partial lists, last pages, all D-pad moves
+  through the 512-entry boundary, whole-word deduplication, high-index valid
+  base-data fixtures, independent flags/counts and palette key collisions pass.
+- Menu order/grid latency does not exceed M3b: old/new order has a 1-frame
+  ceiling, alphabetical 3, tested grid entries 12–13, header 7 and registration
+  18. The one-frame grid and intermediate two-frame registration regressions
+  were resolved without relaxing these assertions.
+- Reset/set/check ABI cases preserve legacy A/C results, HL/B/E and D=0.
+  Word queries preserve registers/banks/stack and remain independent of a
+  reassigned cached byte ID. Unsupported live boundaries remain unavailable.
+  Primary/backup palette round trips retain all existing entry bytes/widths.
+- Layout assertions, canaries and bulk hooks protect both the new tail and
+  the complete original six-mon Tower copy/M2 reservation. Palette allocation
+  preserves all 1,300 map-block bytes; the normal pause/grid/entry/search/exit
+  route preserves an explicit map edit.
+
+Private UI probes use an entry interrupt precondition and a DI return trap:
+plain frame-boundary polling can repeatedly sample an audio ISR after a
+routine has returned. This fixture issue was diagnosed independently on
+M3b; neither the original assertions nor game interrupt control is weakened.
+High-index ROM/flag patches remain in disposable emulator instances and are
+absent from release data. No manual hardware session is claimed.
+
+No unresolved build, test or benchmark regression remains. The final query,
+compatibility and memory results complete core checkpoint `1d3eefebe`.
+M3c is complete and stops for review. M3d, live dynamic IDs, persistence
+conversion, roster expansion and move/item conversion have not begun.

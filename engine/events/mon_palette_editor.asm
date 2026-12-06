@@ -854,12 +854,13 @@ MonPalEdit_EnsureEntry:
 	jr z, .full
 	cp NUM_POKEMON + 1
 	jr nc, .full
-	ld [wMonPalEditSpeciesIndex], a
 	ld b, a
-	xor a
-	ld [wMonPalEditSpeciesIndex + 1], a
 	ld a, BANK(wMonPalOverrideSlots)
 	ldh [rSVBK], a
+	ld a, b
+	ld [wMonPalEditSpeciesIndex], a
+	xor a
+	ld [wMonPalEditSpeciesIndex + 1], a
 	ld a, b
 	call MonPalEdit_EntryPtr
 	jr nc, .done

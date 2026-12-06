@@ -2293,28 +2293,26 @@ Pokedex_GetSelectedMon:
 	ld b, h
 	ld c, l
 	call Pokedex_ReadOrderWord
-	jr Pokedex_SetSelectedIndex
+	jmp Pokedex_SetSelectedIndex
 
 Pokedex_CheckCaught:
-	push de
-	push hl
-	ld a, [wTempSpecies]
-	dec a
-	call CheckCaughtMon
-	pop hl
-	pop de
+	ld a, [wTempSpecies] ; unsupported static/live boundary stays unavailable
+	and a
+	ret z
+	push bc
+	ld_word bc, wDexSelectedIndex
+	newfarcall CheckDexCaughtIndex
+	pop bc
 	ret
 
 Pokedex_CheckSeen:
-	push de
-	push hl
 	ld a, [wTempSpecies]
-	dec a
-	call CheckSeenMon
-	; ld a, 1 ; DEBUG, to unlock all unseen mon
- 	; and a ; DEBUG, to unlock all unseen mon
-	pop hl
-	pop de
+	and a
+	ret z
+	push bc
+	ld_word bc, wDexSelectedIndex
+	newfarcall CheckDexSeenIndex
+	pop bc
 	ret
 
 INCLUDE "engine/pokedex/word_list.asm"

@@ -206,7 +206,10 @@ Pokedex_UpdateGridScreen::
 	and a
 	ret z
 	ld b, a
+	push bc
+	ld_word bc, wDexGridSpeciesIndex
 	call DexGrid_IsSeen
+	pop bc
 	ret z
 	ld a, BANK(wCurPartySpecies)
 	ldh [rSVBK], a
@@ -487,35 +490,13 @@ DexGrid_StaticIDFromWord:
 	scf
 	ret
 
-DexGrid_IsSeen:
-; nz if species a is seen. Preserves bc, de, hl.
-	push hl
-	ld hl, CheckSeenMon
-	jr DexGrid_CheckFlag
+DexGrid_IsSeen::
+; BC = stable word, NZ if seen; preserve BC/DE/HL and banks.
+	farjp CheckDexSeenIndex
 
-DexGrid_IsCaught:
-; nz if species a is caught. Preserves bc, de, hl.
-	push hl
-	ld hl, CheckCaughtMon
-DexGrid_CheckFlag:
-	push de
-	push bc
-	dec a
-	ld c, a
-	ldh a, [rSVBK]
-	ld b, a
-	ld a, BANK(wPokedexSeen)
-	ldh [rSVBK], a
-	ld a, c
-	push bc
-	call _hl_
-	pop bc
-	ld a, b
-	ldh [rSVBK], a ; (ld and ldh leave the flags alone)
-	pop bc
-	pop de
-	pop hl
-	ret
+DexGrid_IsCaught::
+; BC = stable word, NZ if caught; preserve BC/DE/HL and banks.
+	farjp CheckDexCaughtIndex
 
 DexGrid_CountFlags:
 ; HL=array in bank 1 -> HL=word count, WRAM bank restored.
@@ -1115,11 +1096,16 @@ DexGrid_BuildCellCache:
 	ld c, 0
 	and a
 	jr z, .store
+	push bc
+	ld_word bc, wDexGridCellIndexScratch
 	call DexGrid_IsSeen
+	pop bc
 	jr z, .store
 	set DEXGRID_SEEN_F, c
-	ld a, b
+	push bc
+	ld_word bc, wDexGridCellIndexScratch
 	call DexGrid_IsCaught
+	pop bc
 	jr z, .store
 	set DEXGRID_CAUGHT_F, c
 .store
@@ -1903,11 +1889,14 @@ DexGrid_UnseenName:
 	db "?????@"
 
 DexGrid_IsCursorSeen:
-; nz if the cursor is on a seen mon.
-	ld a, [wDexGridSpecies]
+	ld a, [wDexGridSpecies] ; unavailable live/art boundary must stay hidden
 	and a
 	ret z
-	jmp DexGrid_IsSeen
+	push bc
+	ld_word bc, wDexGridSpeciesIndex
+	call DexGrid_IsSeen
+	pop bc
+	ret
 
 DexGrid_DrawTypeLabel:
 ; Draw type label a (4 tiles of the gfx at hl, in BANK(TypeLightIconGFX)) on

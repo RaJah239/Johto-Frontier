@@ -58,4 +58,23 @@ CheckSeenMon::
 	; fallthrough
 
 PokedexFlagAction::
-	farjp PokedexByteFlagAction
+; Dormant activation: zero-based static byte, original HL/B/E and A/C results.
+	ld a, c
+	cp NUM_POKEMON
+	jmp nc, PokedexFlagInvalid
+	ld d, 0
+	newfarcall SmallFarFlagAction
+	ld a, c
+	and a
+	ret
+
+; Keep the cold failure path out of the nearly full Home section.
+PUSHS
+SECTION "Dex Flag Failure", ROM0
+PokedexFlagInvalid:
+	xor a
+	ld c, a
+	ld d, 0
+	scf
+	ret
+POPS

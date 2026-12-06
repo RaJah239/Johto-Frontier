@@ -75,6 +75,8 @@ def test_word_flag_indexing_high_byte_collisions_and_canaries(game):
     for index in (1,2,255,256,257,258,512):
         call(g, 'DexIndexFlagAction', a=2, bc=512, de=index, hl=base)
         assert bool(g.gb.register_file.A) == (index in (1,255,256,257,512))
+    call(g,'DexIndexFlagAction',a=0,bc=512,de=257,hl=base)
+    assert bytes(g.gb.memory[base:base+64])==(expected & ~(1 << 256)).to_bytes(64,'little')
     assert (g.gb.memory[base-1],g.gb.memory[base+64]) == (0xA5,0x5A)
 
 @pytest.mark.parametrize('bits', [0, 1, 253, 255, 256, 257, 512])
@@ -275,18 +277,24 @@ def test_word_state_reuses_old_dex_scratch_without_growth(game):
     call(g,'Pokedex_InitWordState')
     assert g.read('wIndexInfrastructure',803)==before
 
-def test_type_search_uses_valid_high_index_fixture_and_word_flags(game):
-    g=game;init_dex(g)
-    # Private extended flag array and two-run base-data descriptor. Release
-    # flags, roster and saves stay at 253; every patch dies with this emulator.
+def private_word_flag_arrays(g):
+    # Private 512-bit arrays fit unused padding in the old 256-byte dex scratch.
+    # No release flag array, save layout, translation map or roster is expanded.
     flag=g.symbol('wPokedexOrder')[1]+128
-    g.gb.memory[flag:flag+64]=[0]*64
-    g.gb.memory[flag]=1;g.gb.memory[flag+32]=1
-    bank,ptr=g.symbol('CheckDexSeenIndex')
-    g.gb.memory[bank,ptr+2:ptr+4]=list(flag.to_bytes(2,'little'))
+    g.gb.memory[flag:flag+128]=[0]*128
+    for name,address in [('CheckDexSeenIndex',flag),('CheckDexCaughtIndex',flag+64)]:
+        bank,ptr=g.symbol(name)
+        g.gb.memory[bank,ptr+2:ptr+4]=list(address.to_bytes(2,'little'))
     bank,ptr=g.symbol('CheckDexIndexFlag')
     raw=bytes(g.gb.memory[bank,ptr:ptr+40]);offset=raw.index(bytes([1,253,0]))
     g.gb.memory[bank,ptr+offset+1:ptr+offset+3]=[0,2]
+    return flag
+
+
+def test_type_search_uses_valid_high_index_fixture_and_word_flags(game):
+    g=game;init_dex(g)
+    flag=private_word_flag_arrays(g)
+    g.gb.memory[flag]=1;g.gb.memory[flag+32]=1
     record=bytes.fromhex(json.loads((Path(__file__).parent/'fixtures/m3a_baseline.json').read_text())['species'][0]['BaseData'])[1:]
     stride=len(record);bank,ptr=g.symbol('SpeciesBaseDataTable')
     g.gb.memory[bank,ptr:ptr+11]=[stride,128,255,6,0,0x40,2,7,0,0x40,0]
@@ -493,3 +501,70 @@ def test_grid_word_cache_and_high_numbers_do_not_alias_live_ids(game):
     call(g,'DexGrid_GetIndexSpecies',wram_bank=5)
     assert g.gb.register_file.A==0
     assert word(g,'wDexGridSpeciesIndex')==257
+
+
+@pytest.mark.parametrize('name,bank,caught',[
+    ('Pokedex_CheckSeen',1,False),('Pokedex_CheckCaught',1,True),
+    ('DexGrid_IsSeen',5,False),('DexGrid_IsCaught',5,True),
+    ('DexGrid_IsCursorSeen',5,False)])
+def test_menu_flag_queries_use_word_identity_after_handle_reassignment(game,name,bank,caught):
+    g=game;init_dex(g);flag=private_word_flag_arrays(g)+(64 if caught else 0)
+    word(g,'wDexSelectedIndex',257);word(g,'wDexGridSpeciesIndex',257)
+    g.write('wTempSpecies',b'\x01');g.write('wDexGridSpecies',b'\x01')
+    before=g.read('wIndexInfrastructure',803)
+    # Same low byte: seeing species 1 must not make global index 257 seen.
+    g.gb.memory[flag]=1;g.gb.memory[flag+32]=0
+    for low,high,expected in [(1,0,False),(0,1,True),(1,1,True)]:
+        g.gb.memory[flag]=low;g.gb.memory[flag+32]=high
+        for handle in (1,2):
+            g.write('wTempSpecies',bytes([handle]));g.write('wDexGridSpecies',bytes([handle]))
+            call(g,name,bc=257,de=0x4321,hl=0xA123,wram_bank=bank)
+            r=g.gb.register_file
+            assert bool(r.A)==expected
+            assert (r.B,r.C,r.D,r.E,r.HL)==(1,1,0x43,0x21,0xA123)
+            assert g.gb.memory[0xFF70]&7==bank
+    assert g.read('wIndexInfrastructure',803)==before
+
+
+def test_unavailable_live_boundary_stays_unselectable_with_extended_word_flags(game):
+    g=game;init_dex(g);flag=private_word_flag_arrays(g)
+    g.gb.memory[flag+32]=1;g.gb.memory[flag+64+32]=1
+    word(g,'wDexSelectedIndex',257);word(g,'wDexGridSpeciesIndex',257)
+    g.write('wTempSpecies',b'\0');g.write('wDexGridSpecies',b'\0')
+    for name,bank in [('Pokedex_CheckSeen',1),('Pokedex_CheckCaught',1),('DexGrid_IsCursorSeen',5)]:
+        call(g,name,wram_bank=bank)
+        assert g.gb.register_file.A==0 and g.gb.register_file.F&128
+
+
+@pytest.mark.parametrize('action',[0,1,2],ids=['reset','set','check'])
+def test_legacy_flag_action_preserves_original_register_and_result_contract(game,action):
+    g=game;base=g.symbol('wPokedexSeen')[1]
+    for index in (0,1,7,8,252):
+        g.write('wPokedexSeen',bytes([0xA5])*32)
+        mask=1 << (index&7)
+        expected=[0xA5&~mask,0xA5|mask,0xA5&mask][action]
+        call(g,'PokedexFlagAction',bc=action<<8|index,de=0x4321,hl=base)
+        r=g.gb.register_file
+        assert (r.A,r.B,r.C,r.D,r.E,r.HL)==(expected,action,expected,0,0x21,base)
+        assert bool(r.F&128)==(expected==0) and not r.F&16
+        assert g.read('wPokedexSeen',32)[index//8]==(expected if action!=2 else 0xA5)
+    before=g.read('wPokedexSeen',33)
+    call(g,'PokedexFlagAction',bc=action<<8|255,de=0x4321,hl=base)
+    r=g.gb.register_file
+    assert (r.A,r.B,r.C,r.D,r.E,r.HL)==(0,action,0,0,0x21,base)
+    assert r.F&16
+    assert g.read('wPokedexSeen',33)==before
+
+
+def test_palette_selection_cache_does_not_borrow_map_block_data(game):
+    g=game
+    original=bytes((n*17+31)&255 for n in range(1300))
+    g.write('wOverworldMapBlocks',original)
+    g.write('wCurPartySpecies',b'\x01');g.write('wMonPalOverrideCount',b'\0')
+    call(g,'MonPalEdit_EnsureEntry')
+    assert not g.gb.register_file.F&16
+    assert word(g,'wMonPalEditSpeciesIndex')==1
+    assert g.symbol('wMonPalEditSpeciesIndex')[0]==5
+    assert g.symbol('wMonPalOverrideSlots')[1]<=g.symbol('wMonPalEditSpeciesIndex')[1]
+    assert g.symbol('wMonPalEditSpeciesIndex')[1]+2<=g.symbol('wMonPalOverrideEntries')[1]
+    assert g.read('wOverworldMapBlocks',1300)==original

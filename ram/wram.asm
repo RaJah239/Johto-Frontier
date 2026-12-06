@@ -1015,7 +1015,6 @@ SECTION UNION "Overworld Map", WRAM0
 
 ; debug color picker
 wDebugOriginalColors:: ds 256 * 4
-wMonPalEditSpeciesIndex:: dw ; stable key, editor owns this map-union arm
 
 
 SECTION UNION "Overworld Map", WRAM0
@@ -3534,9 +3533,11 @@ wMonPalOverrideCount:: db
 ; Stable word keys for the 32 runtime override entries. The old dense
 ; byte lookup reservation is retained, so later symbols do not move.
 ; Serialized ten-byte entries remain unchanged until the storage checkpoint.
-assert MAX_MON_PAL_OVERRIDES * 2 <= NUM_POKEMON + 1
+assert MAX_MON_PAL_OVERRIDES * 2 + 2 <= NUM_POKEMON + 1
 wMonPalOverrideIndexKeys::
-wMonPalOverrideSlots:: ds NUM_POKEMON + 1
+wMonPalOverrideSlots:: ds MAX_MON_PAL_OVERRIDES * 2
+wMonPalEditSpeciesIndex:: dw ; editor-owned stable word in unused lookup padding
+	ds NUM_POKEMON + 1 - MAX_MON_PAL_OVERRIDES * 2 - 2
 ; Each entry: species, flags, normal palette (4 bytes), shiny palette (4 bytes).
 wMonPalOverrideEntries:: ds MAX_MON_PAL_OVERRIDES * MON_PAL_OVERRIDE_SIZE
 

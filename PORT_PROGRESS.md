@@ -12,23 +12,22 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last verified commit: 90dde06a6 (approved M3b)
+Last verified commit: 1d3eefebe (verified M3c core; approved M3b parent 90dde06a6)
 
 ## Current Status
 
 Phase: M3c
-Status: In progress; word dex/menu/palette integration, activation disabled
-Last completed task: Verified word-list, cursor, bounded-flag and palette core checkpoint
-Build status: Working/isolated clean builds and core full suite pass; final query integration pending
+Status: Complete; awaiting review, dynamic activation disabled
+Last completed task: Global-word dex/menu flag queries, stable palette keys and final acceptance
+Build status: RGBDS 0.7.0 working and isolated archive builds passed
 
-The branch began clean at approved M3b 90dde06a6. Source ordering and
-rendered grid expectations are frozen from that approved ROM. The new
-word list reuses bank 3 $DBFC–$DFFD; all existing RAM addresses and totals
-are retained. The core checkpoint passes 200 migration tests, 58 regressions plus the
-existing expected failure, both smoke tests, four tool tests and content
-validation. Five benchmark repeats remain 27 / 8 / 8 / 199 frames.
-The remaining M3c work is direct global-word queries at the menu flag
-call sites, remapping fixtures and final acceptance. Do not activate dynamic IDs or begin M3d.
+The branch began clean at approved M3b 90dde06a6. Core checkpoint 1d3eefebe
+was verified before the final query/contract integration. All 210 migration
+tests, 58 regressions plus the unchanged expected failure, 2 smoke tests,
+4 tool tests, content validation and 3 Tower arrivals pass. Five benchmark
+repeats remain 27 / 8 / 8 / 199 frames. Existing RAM addresses and totals,
+all six facility records, saves and gameplay IDs are unchanged.
+Stop here for review; M3d and live activation have not begun.
 
 ## Preparatory Work
 
@@ -71,27 +70,35 @@ of PORT_ANALYSIS.md. Baseline free space in bytes
 
 ## Latest Verification
 
-M3b verified the working build and an isolated clean archive build;
-ROM, symbol and map files match exactly. Release ROM SHA-256:
-188941fdbc19e8ea9d589b60ab1e1d6c9e2b9555a4522475b29d2592aefe578b.
+M3c verifies the working ROM and an isolated archive build; ROM, symbols
+and map match exactly. Release ROM SHA-256:
+9e7b386098e2bd51857268b0a4d91d9db6290ded310f5b5547eb3c8b3423eb16.
 
-- make test: both smoke tests and the PyBoy compatibility probe pass.
+- make test: 2 smoke tests and the PyBoy compatibility probe pass.
 - make test-regression: 58 pass, existing Gauntlet EXP xfail unchanged.
-- make test-migration: 123 pass (83 existing plus 40 M3b cases).
-- make test-tools: all 4 pass; content/base-stat validation passes.
+- make test-migration: 210 pass (123 existing plus 87 M3c cases).
+- make test-tools: 4 pass; content/base-stat validation passes.
 - All 3 normal Tower arrivals pass, each checking 143 frames.
-- Existing Tower/Factory/menu, six-record copy and canary coverage passes.
+- Existing six-record Tower/Factory, menu and canary coverage passes.
 - Five benchmark repeats remain 27 / 8 / 8 / 199 frames, zero deltas.
-- ROM0: 16,330 used / 54 free; ROMX: 1,569,888 used / 510,880 free.
-- Net ROM growth from M3a is 3,568 bytes. ROM remains 2 MiB/MBC3.
+- Frozen M3b order/search/grid/header/registration expectations pass.
+  Menu latency ceilings are unchanged; registration remains within 18 frames.
+- Explicit flag reset/set/check result/register contracts and same-low-byte
+  remapping fixtures pass. No original assertion or expected failure is weakened.
+- ROM0: 16,341 used / 43 free; ROMX: 1,571,466 used / 509,302 free.
+- Net ROM growth from M3b is 1,589 bytes; ROM remains 2 MiB/MBC3.
 - WRAM0: 4,069 used / 27 free; WRAMX: 28,628 used / 44 free.
 - SRAM: 32,155 used / 613 free; HRAM: 127 used / 0 free.
-- Every existing RAM symbol retains its address; no new RAM is allocated.
-- M2 translation state remains exactly 803 bytes, inactive and untouched.
-- Original assertions and the expected failure remain; baseline PNG warnings
-  are identical, with no assembler/linker warnings or unresolved regression.
-- No manual hardware/emulator play session was performed. Coverage includes
-  automated normal script/menu routes and separately labelled routine probes.
+- All original RAM symbols retain their addresses and all bank totals match M3b.
+- Word list: 1,026 reused bytes at 3:$DBFC–$DFFD. Word state: 52 bytes
+  inside the old dex buffer. Palette keys/editor word: 66 bytes inside
+  the old 254-byte bank-5 lookup reservation. No new linked RAM is allocated.
+- The 803-byte index state remains dormant and intact; no allocator or
+  initialization is activated. No persistent storage format changes occur.
+- No unresolved regression remains. The transient clean-build tool launch
+  error and intermediate latency/contract issues are investigated in analysis.
+- No manual hardware/emulator play session was performed; automated normal
+  menu/capture routes and separately labelled private routine probes are used.
 
 ## Architectural Decisions
 
@@ -131,6 +138,14 @@ evolution conditions, gifts, trades and all six facility slots. Move/item
 fields and live/persistent record formats retain their existing widths.
 Nonallocating static conversion rejects unavailable words explicitly.
 
+M3c stores global word dex orders, selection and cell identities, word counts
+and absolute cursors. Bounded global seen/caught access, word formatting,
+search compaction and stable palette keys are integrated with the custom
+interface. Static live/art boundaries and save fields remain unchanged.
+Palette editor identity capture uses its existing bank-5 padding, with a
+map-buffer canary. The final byte flag path preserves legacy register and
+result contracts; menu queries use their global words independently of IDs.
+
 ## Unresolved Issues
 
 Re-audit bank-3 ranges when adding users. Gate conservative union roots,
@@ -146,6 +161,8 @@ with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+1d3eefebe — verified M3c word-list/cursor/flag/palette core checkpoint
+90dde06a6 — approved M3b data-family conversion and final acceptance
 2d54fb694 — M3b script operands, NPC trade fields and Odd Egg decoding
 8f3e51587 — M3b word evolution targets and method-aware breeding/learnset skips
 218438f95 — M3b word Tower/Factory source records and six-slot decoding
@@ -160,8 +177,9 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Complete direct global-word seen/caught menu queries and remapping fixtures,
-then run final M3c acceptance, update results, commit and stop for review.
-Do not begin M3d or activate dynamic IDs. Preserve storage formats and capacity.
-Investigate packed 12-bit storage at the subsequent storage-design checkpoint;
-do not adopt byte-sized persistent dictionaries.
+Stop for M3c review. Do not begin M3d or activate dynamic IDs.
+After approval, complete the documented storage-design and activation gates:
+capacity-preserving packed storage supporting more than 255 species/moves,
+global flags and palette persistence, live byte adapters, root/union lifetimes,
+interrupt-safe call sites and link compatibility. Investigate the requested
+packed 12-bit approach; do not adopt a byte dictionary as final storage.
