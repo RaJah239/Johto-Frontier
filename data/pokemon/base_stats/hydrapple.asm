@@ -1,4 +1,4 @@
-	db HYDRAPPLE ; 114
+	base_species HYDRAPPLE ; 114
 
 	;   hp  atk  def  spd  sat  sdf ; 540 BST
 	db 106,  80, 110,  44, 120,  80

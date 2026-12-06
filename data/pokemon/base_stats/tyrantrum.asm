@@ -1,4 +1,4 @@
-	db TYRANTRUM ; 214
+	base_species TYRANTRUM ; 214
 
 	;   hp  atk  def  spd  sat  sdf ; 521 BST
 	db  82, 121, 119,  71,  69,  59

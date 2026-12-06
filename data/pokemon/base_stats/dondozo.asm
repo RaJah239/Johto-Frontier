@@ -1,4 +1,4 @@
-	db DONDOZO ; 193
+	base_species DONDOZO ; 193
 
 	;   hp  atk  def  spd  sat  sdf ; 530 BST
 	db 150, 100, 115,  35,  65,  65

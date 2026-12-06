@@ -1,4 +1,4 @@
-	db POLIWHIRL ; 053
+	base_species POLIWHIRL ; 053
 
 	;   hp  atk  def  spd  sat  sdf ; 385 BST
 	db  65,  65,  65,  90,  50,  50

@@ -1,4 +1,4 @@
-	db PONYTA ; 093
+	base_species PONYTA ; 093
 
 	db  70,  90,  45,  50,  15,  45 ; 315 BST
 	evs  1,   2,   0,   0,   0,   0

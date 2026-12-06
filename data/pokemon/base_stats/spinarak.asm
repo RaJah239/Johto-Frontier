@@ -1,4 +1,4 @@
-	db SPINARAK ; 034
+	base_species SPINARAK ; 034
 
 	db  45,  60,  45,  60,  45,  45 ; 300 BST
 	evs  0,   1,   0,   1,   0,   0

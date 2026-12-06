@@ -1,4 +1,4 @@
-	db DONPHAN ; 041
+	base_species DONPHAN ; 041
 
 	db  90, 120, 100,  45,  50, 100 ; 505 BST
 	evs  2,   3,   2,   0,   0,   2

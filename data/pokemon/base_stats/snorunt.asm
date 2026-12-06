@@ -1,4 +1,4 @@
-	db SNORUNT ; 184
+	base_species SNORUNT ; 184
 
 	db  60,  40,  50,  50,  50,  50 ; 300 BST
 	evs  1,   0,   0,   0,   0,   0

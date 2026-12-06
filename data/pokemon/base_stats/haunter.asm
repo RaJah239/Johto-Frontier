@@ -1,4 +1,4 @@
-	db HAUNTER ; 064
+	base_species HAUNTER ; 064
 
 	db  45,  50,  45,  95, 115,  55 ; 405 BST
 	evs  0,   0,   0,   2,   2,   0

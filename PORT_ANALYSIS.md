@@ -484,3 +484,125 @@ atomic buildable M2b commit; splitting those interfaces would leave an
 untested or incomplete API. Gameplay IDs, features, storage capacity,
 save format, items, roster, mapper and ROM size remain unchanged.
 Stop after M2b for review; do not begin M3 or activate dynamic conversion.
+
+## M3a — Species data and graphics readers
+
+Implemented on the clean migration branch after approval of `2c7fb8825`.
+M3a prepares word-based ROM access while the live species namespace is
+still the existing byte enum. No translation allocations or activation
+hooks were added. Existing hot-path byte adapters remain until M3d can
+resolve dynamic handles with complete roots and persistence support.
+
+### Interfaces and representation
+
+`engine/index/species.asm` adapts the reference indirection run format:
+stride/origin word, runs of count/bank/address, zero terminator. Counts
+are bounded to 255 per run; subtracting runs uses the complete BC index.
+The banked descriptor reader executes alongside its descriptors in bank
+$75, so it never switches its own executing code out of ROM. Unlike the
+reference home reader, its descriptor HL must belong to that bank. Asset
+reads use existing Home far-byte/word routines, which restore ROM banking.
+Assembly assertions prevent runs crossing $8000, including offset rows.
+
+The public `GetSpecies*Pointer` APIs take a stable global word in BC and
+return A:HL, carry clear, or A=HL=0/carry set on failure. DE is preserved;
+BC/AF/HL are clobbered. Use `newfarcall` for cross-bank calls. Form-aware
+readers take E=1..26 for Unown; all other ordinary species ignore E.
+Every comparison uses the complete species word. These readers perform
+no allocation, WRAM writes, interrupt masking or translation-table access.
+They are mainline ROM readers using the existing far-read scratch
+contract; they are not approved as new ISR entry points. M2b's masked
+interrupt requirement still applies to translation APIs, not these
+nonallocating readers. No production ISR was modified.
+
+Interfaces cover packed base data, fixed-width names, cries, normal/shiny
+ROM palettes, footprints, front/back pictures, icons, minis and masks,
+normal/idle animations, frames, bitmasks and follower art. Existing far
+tables are reused. Explicit far rows are added for icons and frames to
+replace byte-threshold bank inference in the word interface. Unown has
+separate form runs. Zero, holes, unsupported reserved words and out-of-
+range indexes fail explicitly. $FFFE denotes Egg only in supported
+families; $00FE remains an ordinary out-of-roster index, not an Egg alias.
+Egg has no base data, cry, footprint, back picture or follower art here.
+The existing Nown missing front/back-art sentinel remains in the data;
+the word API reports failure rather than returning an executable $FFFF
+pointer. Its other assets remain available.
+
+The public pointer is a ROM source, not a new rendering/copying API.
+Palette overrides remain in the established live-ID lookup path; the
+word palette interface returns the underlying normal/shiny ROM pair.
+Future activation must translate override keys and every byte adapter,
+including forms, renderers and ability/held-item comparisons, together.
+No claim is made that an expanded species can already play or render
+through the current byte-ID game loop.
+
+### Packed base records and preservation
+
+Each ROM base record loses its redundant species byte: 30 bytes become
+29. `base_species` retains a compile-time declaration and asserts table
+position against the unchanged enum, without emitting a byte. WRAM's
+30-byte structure and every address remain unchanged. `GetBaseData`
+copies the 29-byte payload at wCurBaseData+1 and derives wBaseDexNo from
+the live caller identity. Egg's existing size-only behavior is preserved.
+The word base-data pointer refers to the payload starting with HP; its
+consumer must supply its own runtime identity, never truncate BC.
+
+All direct BaseData readers were converted atomically: gender and the
+four AI type readers use the packed stride and field offset minus one.
+The content validator/editor accepts compile-time identities and keeps
+its existing legacy-fixture assertions. A new tool test validates and
+edits packed declarations and still rejects mismatched identities.
+
+All 253 base payloads, names, cries and both palettes, including custom
+stats, types, items and TM compatibility, compare exactly with the approved
+M2b ROM. All ten asset families compare all 253 species and all 26 Unown
+forms by returned symbol/bank and baseline payload hash. Existing art
+source changes only export symbols required by the word tables; no image,
+animation or sound content is changed. Ability lists, effects and
+species-specific held-item behavior retain their existing byte-ID paths.
+The established regression suite still covers custom ability behavior.
+
+`tools/m3a_baseline.py` freezes expectations from an explicitly supplied
+approved M2b ROM/map/symbol directory, guarded by its SHA-256. It uses
+legacy table origins, the icon bank split at $80 and frame split at $98.
+Payload hash ranges stop at the next symbol or containing section end,
+excluding free padding. The committed JSON fixture can be regenerated
+independently; it is never derived from the converted readers. High-index
+fixtures patch disposable emulator ROMs only, with runs crossing 255,
+distinct valid assets at 256/257, null runs and a record ending exactly
+at $8000. The permanent roster remains 253 species.
+
+### Allocation and verification
+
+The new section occupies 2,486 bytes in bank $75 at $4B7D–$5532. Packing
+base records saves 253 ROM bytes, for net growth of 2,233. ROM0 remains
+16,310 used / 74 free; ROMX is 1,566,340 used / 514,428 free. All WRAM,
+SRAM and HRAM totals and all existing RAM symbol addresses match M2b.
+The dormant translation allocation remains exactly 803 bytes. Mapper,
+ROM size, SRAM size and RGBDS 0.7.0 are unchanged.
+
+Working and clean archive builds pass without assembler warnings and
+produce identical ROM, map and symbols. Release ROM SHA-256:
+`f9ce2e1aaa43732b93c4d29a60ada24827762c04876ecd50f4e31389998bb278`.
+Symbol SHA-256:
+`5b7a157f8aed00bd844a84cc2e5acf8efe10a4fb4e31607466f836b071259f26`.
+
+Smoke tests pass (2), regressions pass (58 plus the unchanged Gauntlet EXP
+expected failure), content tools pass (4), base-stat validation passes and
+all three Tower arrivals pass. The final `make test-migration` run passes
+83 tests: the original 38 M2a/M2b tests and 45 M3a tests. Original
+M2a/M2b assertions are preserved.
+M3a adds baseline comparisons, invalid/reserved and high-word collision
+tests, cross-bank/run boundaries, register/bank/stack restoration, dormant
+state preservation, derived identity and Egg checks. Additional probes
+verify normal/shiny override selection and canary-observed follower
+recall/release through queued game scripts without changing party records.
+Benchmarks retain 27 / 8 / 8 / 199 frames over five repeats.
+
+Targeted fixture failures were investigated and corrected: the base ROM
+stride is 30, asset spans must exclude section padding, single-byte PyBoy
+slices need explicit handling, and legacy WRAM base/shininess routines
+require their caller's correct source bank. No production regression
+remains. No manual hardware session is claimed. Stop for M3a review;
+M3b encounter/trainer/evolution conversion and live activation remain
+separate checkpoints.

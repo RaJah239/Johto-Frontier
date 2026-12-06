@@ -375,8 +375,8 @@ GetGender:
 	push hl
 	ld a, [wCurPartySpecies]
 	dec a
-	ld hl, BaseData + BASE_GENDER
-	ld bc, BASE_DATA_SIZE
+	ld hl, BaseData + BASE_GENDER - 1
+	ld bc, BASE_DATA_ROM_SIZE
 	call AddNTimes
 	ld a, BANK(BaseData)
 	call GetFarByte

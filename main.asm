@@ -759,3 +759,6 @@ INCLUDE "engine/gfx/status_icons.asm"
 
 SECTION "Dormant Index Tables", ROMX, BANK[$75]
 INCLUDE "engine/index/tables.asm"
+
+SECTION "Species Word Readers", ROMX, BANK[$75]
+INCLUDE "engine/index/species.asm"

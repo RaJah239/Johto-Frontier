@@ -1,4 +1,4 @@
-	db JYNX ; 183
+	base_species JYNX ; 183
 
 	db  65,  65,  60,  95, 125,  95 ; 505 BST
 	evs  0,   0,   0,   0,   2,   0

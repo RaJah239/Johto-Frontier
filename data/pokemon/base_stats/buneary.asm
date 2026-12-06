@@ -1,4 +1,4 @@
-	db BUNEARY ; 028
+	base_species BUNEARY ; 028
 
 	db  55,  66,  44,  85,  44,  56 ; 350 BST
 	evs  0,   1,   0,   1,   0,   0

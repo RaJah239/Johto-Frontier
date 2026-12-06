@@ -1,4 +1,4 @@
-	db UMBREON ; 018
+	base_species UMBREON ; 018
 
 	db  95,  65, 110,  65,  60, 130 ; 525 BST
 	evs  2,   1,   2,   1,   1,   3

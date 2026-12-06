@@ -29,8 +29,13 @@ MACRO tmhm
 	endr
 ENDM
 
+; Compile-time identity; runtime identity is derived by the caller.
+MACRO base_species
+ assert (@ - BaseData) / BASE_DATA_ROM_SIZE + 1 == \1
+ENDM
+
 BaseData::
-	table_width BASE_DATA_SIZE, BaseData
+	table_width BASE_DATA_ROM_SIZE, BaseData
 
 INCLUDE "data/pokemon/base_stats/quilava.asm"
 INCLUDE "data/pokemon/base_stats/typhlosion.asm"

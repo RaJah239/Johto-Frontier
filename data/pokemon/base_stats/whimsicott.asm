@@ -1,4 +1,4 @@
-	db WHIMSICOTT ; 068
+	base_species WHIMSICOTT ; 068
 
 	;   hp  atk  def  spd  sat  sdf ; 480 BST
 	db  60,  67,  85, 116,  77,  75

@@ -1,4 +1,4 @@
-	db GENGAR ; 065
+	base_species GENGAR ; 065
 
 	db  65,  60,  60, 110, 135,  75 ; 505 BST
 	evs  1,   1,   1,   2,   3,   1

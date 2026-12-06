@@ -71,6 +71,19 @@ class ContentToolTests(unittest.TestCase):
             self.assertIn("db  10,  11,  12,  99,  14,  15 ; stats", updated)
             self.assertIn("evs 0, 1, 2, 3, 0, 1", updated)
 
+    def test_packed_base_identity_validation_and_editing(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture_root(root, "base_species ALPHA ; 001\n\tdb 10, 11, 12, 13, 14, 15\n\tevs 0, 1, 2, 3, 0, 1\n")
+            self.assertEqual(content_tools.validate(root), [])
+            path = root / "data/pokemon/base_stats/alpha.asm"
+            with contextlib.redirect_stdout(io.StringIO()):
+                content_tools.edit_stat(path, "ALPHA", "speed", 99, True, root)
+            self.assertIn("base_species ALPHA ; 001", path.read_text())
+            self.assertIn("10, 11, 12, 99, 14, 15", path.read_text())
+            path.write_text(path.read_text().replace("ALPHA ; 001", "ALPHA ; 002"))
+            self.assertTrue(any("ALPHA is ID 1" in e for e in content_tools.validate(root)))
+
     def test_stat_editor_refuses_ambiguous_rows_and_out_of_range_value(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

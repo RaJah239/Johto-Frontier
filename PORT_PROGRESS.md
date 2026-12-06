@@ -12,14 +12,14 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last verified commit: fe90182cc (approved M2a parent of the M2b changes recorded here)
+Last verified commit: 2c7fb8825 (approved M2b parent of the M3a changes recorded here)
 
 ## Current Status
 
-Phase: M2b
-Status: M2b complete, awaiting user review; dynamic conversion remains disabled
-Last completed task: Dormant translation APIs, root walkers and targeted tests
-Build status: Clean WSL RGBDS 0.7.0 M2b build matches working ROM, symbols and map
+Phase: M3a
+Status: M3a complete, awaiting review; dynamic conversion remains disabled
+Last completed task: Word species/asset readers, packed base records and baseline comparisons
+Build status: Clean WSL RGBDS 0.7.0 M3a build matches working ROM, symbols and map
 
 ## Preparatory Work
 
@@ -62,20 +62,21 @@ of PORT_ANALYSIS.md. Baseline free space in bytes
 
 ## Latest Verification
 
-M2b verified the working build and an isolated clean archive build.
+M3a verified the working build and an isolated clean archive build.
 The release ROM SHA-256 is
-6d54fa2feb33f5ae25eb31b62b73b66b5aa7b4f0068c616d9d29ae476d07a61b.
+f9ce2e1aaa43732b93c4d29a60ada24827762c04876ecd50f4e31389998bb278.
 
 - make test passed both smoke tests and the PyBoy probe.
 - make test-regression passed 58 tests with the existing Gauntlet EXP xfail.
 - Base-stat validation and all 3 normal Tower arrivals passed.
-- make test-migration passed 38 tests: original 15 M2a plus 23 M2b tests.
-- make test-tools passed 3 tests.
+- make test-migration passed 83 tests: original 38 plus 45 M3a tests.
+- make test-tools passed 4 tests, retaining the original 3.
 - M2a Tower/Factory/menu, six-record copy and canary coverage still passes.
 - Five benchmark repeats remained 27 / 8 / 8 / 199 frames, zero deltas.
-- All 55,206 M2a symbols keep their addresses.
-- Only ROMX bank $75 grows: 2,685 bytes; 13,443 bytes remain free there.
-- All other banks match the M1 ledger. State remains exactly 803 bytes.
+- All existing RAM symbol addresses and memory totals match M2b.
+- Word readers use 2,486 ROM bytes; packed base records save 253 bytes.
+- Net ROM growth is 2,233 bytes; ROMX has 514,428 bytes free.
+- The M2 translation state remains exactly 803 bytes.
 - Forced full-table collection uses 42 stack bytes in the tested API path.
 - No manual hardware/emulator play session was performed. Coverage includes
   automated normal script/menu routes and separately labelled routine probes.
@@ -105,6 +106,11 @@ are unchanged. M2b implements dormant lookup/allocation, caches, rings,
 locks, explicit reset, independent bitmap initialization, bank-safe root
 walking, bounded exhaustion and reentrancy/interrupt-source rejection.
 No production call site activates the infrastructure.
+M3a adds nonallocating global-word readers for all identified species
+data/art families, explicit form/egg handling and bank-safe indirection.
+All 253 records/assets and all 26 Unown forms compare against frozen
+approved M2b expectations. Packed ROM base records derive their live
+identity in the existing adapter. Gameplay remains on the byte enum.
 
 ## Unresolved Issues
 
@@ -120,6 +126,7 @@ with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+2c7fb8825 — approved dormant M2b index infrastructure
 fe90182cc — approved M2a memory layout and isolation tests
 4e844839f — M1 baseline and memory plan
 c543b0a3a — M0 documentation and M1 baseline
@@ -127,9 +134,9 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Stop for M2b review. The commit containing this update is the verified M2b unit.
-Do not begin M3 or activate dynamic IDs without the next checkpoint's
-authorization. Before later activation, complete the root/lifetime,
+Stop for M3a review. The commit containing this update is the verified M3a unit.
+Do not begin M3b or activate dynamic IDs without the next checkpoint's
+authorization. Before later activation, complete byte-adapter conversion and the root/lifetime,
 capacity, interrupt and storage gates recorded in PORT_ANALYSIS.md.
 Investigate packed 12-bit storage at the subsequent storage-design
 checkpoint; do not adopt byte-sized persistent dictionaries.

@@ -13,7 +13,7 @@ from pathlib import Path
 
 STATS = ("hp", "attack", "defense", "speed", "special_attack", "special_defense")
 INCLUDE_RE = re.compile(r'^\s*INCLUDE\s+"(data/pokemon/base_stats/[^"\\]+\.asm)"\s*(?:;.*)?$', re.I)
-IDENTITY_RE = re.compile(r"^\s*db\s+([A-Za-z_][A-Za-z0-9_]*)\s*;\s*(\d+)\s*$", re.I)
+IDENTITY_RE = re.compile(r"^\s*(?:db|base_species)\s+([A-Za-z_][A-Za-z0-9_]*)\s*;\s*(\d+)\s*$", re.I)
 DB_RE = re.compile(r"^\s*db\s+(.+?)(?:\s*;.*)?$", re.I)
 EVS_RE = re.compile(r"^\s*evs\s+(.+?)(?:\s*;.*)?$", re.I)
 
@@ -77,7 +77,7 @@ def validate(root: Path) -> list[str]:
         lines = path.read_text(encoding="utf-8").splitlines()
         declarations = [(i, IDENTITY_RE.match(line)) for i, line in enumerate(lines) if IDENTITY_RE.match(line)]
         if len(declarations) != 1:
-            errors.append(f"{relative}: expected exactly one `db SPECIES ; id` declaration")
+            errors.append(f"{relative}: expected exactly one `db/base_species SPECIES ; id` declaration")
             continue
         identity_line, identity = declarations[0]
         assert identity is not None

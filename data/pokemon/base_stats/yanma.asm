@@ -1,4 +1,4 @@
-	db YANMA ; 071
+	base_species YANMA ; 071
 
 	db  65,  65,  45,  95,  75,  45 ; 390 BST
 	evs  1,   1,   0,   2,   1,   0

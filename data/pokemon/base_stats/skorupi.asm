@@ -1,4 +1,4 @@
-	db SKORUPI ; 073
+	base_species SKORUPI ; 073
 
 	db  40,  50,  90,  65,  30,  55 ; 330 BST
 	evs  0,   0,   2,   1,   0,   0

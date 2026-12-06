@@ -233,11 +233,11 @@ GetBaseData::
 
 ; Get BaseData
 	dec a
-	ld bc, BASE_DATA_SIZE
+	ld bc, BASE_DATA_ROM_SIZE
 	ld hl, BaseData
 	call AddNTimes
-	ld de, wCurBaseData
-	ld bc, BASE_DATA_SIZE
+	ld de, wCurBaseData + 1
+	ld bc, BASE_DATA_ROM_SIZE
 	call CopyBytes
 	jr .end
 
