@@ -250,7 +250,13 @@ ComputeAIContestantScores:
 	add hl, bc
 	add hl, bc
 	add hl, bc
-	ld a, [hli]
+	add hl, bc
+	read_species
+	jr c, .done
+	and a
+	jr z, .done
+	cp NUM_POKEMON + 1
+	jr nc, .done
 	ld [wBugContestTempMon], a
 	ld a, [hli]
 	ld h, [hl]

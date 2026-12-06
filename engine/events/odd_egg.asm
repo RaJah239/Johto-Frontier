@@ -94,7 +94,7 @@ INCLUDE "data/events/odd_eggs.asm"
 
 ; HL = ROM record in current bank; unavailable species fails before writing.
 DecodeOddEgg::
-	call ReadSpeciesID
+	read_species
 	ret c
 	and a
 	jr z, .invalid

@@ -1,0 +1,101 @@
+{
+  "TreeMonSet_City": [
+    "05170f04180f041a0f031919031b1901750f05240f02251905200f02200f01210f05260f02260f01270f043a0f023a0f013b0f03530f01540f05220f01230f051e0f011f0f04660f02670f01680f04490f014a0f04690f016a0f046e0f016f0f01700f04730f01740f046b0f016c0f016d0fff",
+    "05170f04180f041a0f031919031b1901750f05240f02251905200f02200f01210f05260f02260f01270f043a0f023a0f013b0f03530f01540f05220f01230f051e0f011f0f04660f02670f01680f04490f014a0f04690f016a0f046e0f016f0f01700f04730f01740f046b0f016c0f016d0fff"
+  ],
+  "TreeMonSet_Rock": [
+    "5a750f0a9e0fff"
+  ],
+  "ContestMons": [
+    "071707120618071205190712061a0712051b0712054707120148071207470712024807120722071202230712076607120567071202680712071e0712031f071207690712016a0712056b0712056c0712056d0712ff"
+  ],
+  "contestants": [
+    "2510f32c01f41d01f5e200",
+    "2510f32c01f41d01f5e200",
+    "2501f32c01f41d01f5e200",
+    "1c04f32c01f41d01f5e200",
+    "3c01f32c01f41d01f5e200",
+    "2506f32c01f41d01f5e200",
+    "3701f32c01f41d01f5e200",
+    "3604f32c01f41d01f5e200",
+    "2512f32c01f41d01f5e200",
+    "1705f32c01f41d01f5e200",
+    "1803f32c01f41d01f5e200"
+  ],
+  "CasinoMons": "091342611e80b822e00f27ff",
+  "EventWildMons": [
+    {
+      "fields": "92ffff0327",
+      "hint": "FridayLapras_Str",
+      "text": "80afafa4a0b1b27fa4b5a4b1b84e859188838098621b1cab720d4ea7a8a3a3057f3a69a2a045e850"
+    },
+    {
+      "fields": "9bffff0332",
+      "hint": "Trap_Electrode_Str",
+      "text": "82809493888e8d9c4e826b1779a30fa6b40f7d4ea0336b7f107ee850"
+    },
+    {
+      "fields": "8623000803",
+      "hint": "SudowoodoEvent_Str",
+      "text": "94ada0b2b2b4aca8ada67fa5a0aaa44eb3307b7f9505a6a4a5b411a8a54e46b3067d638b958b7ff8f6e850"
+    },
+    {
+      "fields": "500b070706",
+      "hint": "ShinyGyarados_Str",
+      "text": "94ada8b0b4a47fb1a0acafa0a6a8ada64e917d7f8698809180838e92e84e8b958b7ff9f6e850"
+    },
+    {
+      "fields": "d523000706",
+      "hint": "SnorlaxEvent_Str",
+      "text": "86b4a0b1a0adb3a4a4a37fb3ae7fa1a44ea728a30d098b8485938e95849192e84e8b958b7ffbf6e850"
+    },
+    {
+      "fields": "f5cf020304",
+      "hint": "SuicuneEvent_Str",
+      "text": "828b8480917f81848b8b7fa8b27fb3a7a44eaaa472410279a742b3e84e8b958b7ffaf6e850"
+    },
+    {
+      "fields": "fa30000334",
+      "hint": "CelebiEvent_Str",
+      "text": "86927f81808b8bf47fa3a4a4afabb84ea143a87d7f0d7f9194888d92e84e8ea5a5067f417f928791888d84e850"
+    },
+    {
+      "fields": "f2fc060349",
+      "hint": "LugiaEvent_Str",
+      "text": "92888b9584917f96888d86f47fa3b4abab4e8f84969384917f3ba405638c0fe34eaf12a27d0433ac7e0541e850"
+    },
+    {
+      "fields": "f6fb060a05",
+      "hint": "HoOhEvent_Str",
+      "text": "9180888d818e967f96888d867fa1a4b2b3e34e2d7d7f417f932f0d06b24ea0a5b3067f858e94917fb331a0ab3450"
+    }
+  ],
+  "GiftMons": [
+    {
+      "fields": "9e38000e04",
+      "hint": "ShuckieEvent_Str",
+      "text": "87a0afafa8ada4b2b27faeb5a4b17ff7fbf64eaca0720db2af0e79766ba6a44e277fa77cb1b362a52ba445b1e850"
+    },
+    {
+      "fields": "093f00080e",
+      "hint": "KenyaEvent_Str",
+      "text": "92a2b1a0afafb87fa1a8b1a14ea26cb1b80d09aca0a8ab4ea52b7f918e9493847ff9f7e850"
+    },
+    {
+      "fields": "4fa8000352",
+      "hint": "ExtremespeedDratini_Str",
+      "text": "84979391848c84928f8484837fa8b24e3046b1a37d043369b3b1b4a44eb50eb3b47930a513a2402ae850"
+    },
+    {
+      "fields": "0b3e000906",
+      "hint": "BillsEevee_Str",
+      "text": "8b958b7ff8f67fe37f82b4b3a44e548c8e8d7f483e7f42e34e19ac107d7fafaeb30540a0abe850"
+    },
+    {
+      "fields": "6e51000339",
+      "hint": "TyrogueEvent_Str",
+      "text": "86a8a5b37fa5b1aeac7f8a88988ef44e8a6c6d7984b7af06b3f44e932f0d0d09a01b1ce850"
+    }
+  ],
+  "ContestFallback": "ff6d010a"
+}

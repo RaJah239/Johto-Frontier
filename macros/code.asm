@@ -94,3 +94,22 @@ if _NARG == 0
 	sine_table 32
 endc
 ENDM
+
+; Current-bank species cursor; saves a ROM0 entry and an extra call/return.
+MACRO read_species
+	ldh a, [hROMBank]
+	call GetFarSpeciesID
+	inc hl
+	inc hl
+ENDM
+
+; Z only for the full reserved terminator word $ffff; source cursor unchanged.
+MACRO far_species_end
+	push hl
+	ld a, \1
+	call GetFarWord
+	ld a, h
+	and l
+	inc a
+	pop hl
+ENDM

@@ -607,7 +607,7 @@ remains. No manual hardware session is claimed. Stop for M3a review;
 M3b encounter/trainer/evolution conversion and live activation remain
 separate checkpoints.
 
-## M3b — Family checkpoints (in progress)
+## M3b — Family checkpoints (complete; awaiting review)
 
 Started from approved M3a `f1fcaf63d` with a clean migration branch.
 The first coherent family converts grass/surf/swarm records to level
@@ -778,3 +778,117 @@ with unchanged offer fields. Fixtures were corrected to use the actual
 48-byte party stride and the town fixture's existing three-member party;
 these were test assumptions, not engine regressions. Macro fixture commands
 also need RGBDS indentation. Original tests/assertions remain unchanged.
+
+
+### Remaining encounters and location metadata
+
+Tree/rock rows now contain chance byte, species word and level byte;
+contest rows contain chance byte, species word and two level-limit bytes.
+The fallback contest row uses the same five-byte schema. Tree rare-set
+selection skips complete four-byte records before reading the one-byte
+chance-boundary terminator. No species or level payload is searched for
+$FF. Native area summation retains one ROM bank switch, preserves DE,
+checks both species bytes and advances the complete record. Contest
+selection rejects unavailable/empty/Egg identities before the repel path.
+
+Contest NPC score rows widen species only (word species + word score);
+class/ID headers and the live scoreboard retain their format. Judging's
+multiplier is four. Casino records are four bytes and event/gift location
+records eight bytes. Both now end with the full reserved word $FFFF.
+Their readers check the whole terminator and advance by named record
+lengths; $00FF payload cannot terminate a list. Coin words, event flags,
+map IDs, hint text and hint pointers retain their meanings. Trade-page
+iteration uses NPCTRADE_GETMON instead of the old literal offset. These
+are dependent source readers, not the deferred M3c dex identity/flag work.
+
+The final current-bank cursor reader is the inline `read_species` macro,
+which replaces the earlier eight-byte ROM0 cursor bridge. It has identical
+word consumption and AF/BC/DE semantics, avoids the extra call/return, and
+keeps scarce ROM0 gaps available. The 10-byte GetFarSpeciesID bridge remains
+at $00F5–$00FE; GetStaticSpeciesID remains in bank $75. The final ROM0 total
+below supersedes the first-family interim figures.
+
+Eight remaining-family cases compare all original tree/rock/contest rows,
+all contestant score records and location fields/text. They cover all 100
+contest probability rolls, tree selection/rare skipping, high-word
+rejection, full-word low-$FF metadata scans and judging score/ordering.
+The fishing tests additionally exercise daytime, night and evening
+word rows. New emulator modules reuse the existing town snapshot helpers
+with independent disposable Game instances; assertions are preserved.
+No existing migration/regression assertion was removed or relaxed.
+
+### Final M3b acceptance
+
+The migration branch remains `codex/16bit-migration`, starting clean from
+approved M3a `f1fcaf63d`. Verified family commits are `7c5f8bdfb`
+(encounters/fishing), `f300577c4` (trainers), `218438f95` (facilities),
+`8f3e51587` (evolution/breeding) and `2d54fb694` (scripts/trades/gifts).
+The final commit completes the remaining encounter/metadata family and
+records the final acceptance below; earlier outstanding-family statements
+in this section describe their individual checkpoints.
+
+- Working build and isolated clean archive build pass under RGBDS 0.7.0.
+  ROM, symbol and map artifacts compare byte-for-byte. The twelve distinct
+  existing PNG warning lines match the M3a clean build; no assembler/linker
+  warning was introduced.
+- `make test`: 2 smoke tests and the PyBoy compatibility probe pass.
+- `make test-regression`: 58 pass and the existing Gauntlet EXP expected
+  failure remains unchanged.
+- `make test-migration`: 123 pass, comprising the original 83 M2/M3a cases
+  and 40 M3b cases. Source expectations are frozen from approved M3a,
+  independently of the new word writers. Existing M3a asset assertions
+  remain unchanged, including the pinned Unown animation pointer bytes.
+- `make test-tools`: 4 pass. `tools/content_tools.py validate` reports a
+  valid base-stat table. `tools/test_tower_arrival.py` passes all three
+  normal arrivals, checking 143 frames each.
+- `make benchmark`: five repeats each remain movement 27, battle startup 8,
+  AI decision 8 and Protect 199 frames; every baseline delta is zero.
+- Six live facility records, the full 401-byte Tower copy, existing menu
+  routes, canaries and bank/register/stack restoration checks pass.
+  Targeted probes also exercise invalid/high-word failure paths and
+  record alignment. No unresolved test or benchmark regression remains.
+
+Final linked memory, used/free bytes:
+
+| Region | Used | Free | Change from M3a used |
+| --- | ---: | ---: | ---: |
+| ROM0 | 16,330 | 54 | +20 |
+| ROMX | 1,569,888 | 510,880 | +3,548 |
+| WRAM0 | 4,069 | 27 | 0 |
+| WRAMX | 28,628 | 44 | 0 |
+| SRAM | 32,155 | 613 | 0 |
+| HRAM | 127 | 0 | 0 |
+
+Net ROM growth is 3,568 bytes relative to approved M3a. Every preexisting
+RAM symbol address is retained, not only symbols with w/s/h prefixes.
+There is no new WRAM/SRAM/HRAM allocation; the dormant 803-byte state at
+bank 3 $D300–$D622 is unchanged. ROM remains 2 MiB, header mapper/ROM/RAM
+bytes $10/$06/$03 (MBC3, 32 KiB SRAM). No storage capacity is reduced.
+
+Artifact SHA-256:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| ROM | `188941fdbc19e8ea9d589b60ab1e1d6c9e2b9555a4522475b29d2592aefe578b` |
+| Symbols | `7643db7656738ef0e971f317c3779705425fc608c09ecbf7bb142fc88eb27001` |
+| Map | `9fa44ff58e6ec7e77c678a45f11101119d077c51a62a1e0f14cb325e184c92de` |
+
+Live gameplay continues to use the existing 253-species byte enumeration.
+Static input validation accepts existing identities and the explicit Egg
+sentinel where permitted; high-index fixtures prove word parsing and
+bounded rejection without aliases, not playable roster expansion. No
+runtime table initialization, allocation or dynamic activation call was
+added. No ISR allocation path, move/item widening, persistent format,
+mapper, ROM capacity or toolchain change is introduced. Full six-Pokémon
+Tower/Factory structures, 48-byte live party records and 47-byte persistent
+records retain their existing layout and behavior.
+
+Before activation, finish global dex/flag/menu work (M3c), remaining live
+byte adapters and hardcoded comparisons, root/union ownership and lifetime
+integration, peak-live-capacity proof, safe interrupt call sites and link
+compatibility. The translation APIs retain the M2 mainline/interrupt
+contract; these static source readers do not allocate. Persistent species
+and move storage must support a roster above 255; investigate packed
+12-bit storage at its later design checkpoint. No byte dictionary is
+adopted as the final storage design here. No manual hardware session is
+claimed. M3b is complete and stops for review; M3c has not begun.

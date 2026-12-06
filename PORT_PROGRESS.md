@@ -12,34 +12,21 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last verified commit: 8f3e51587 (verified M3b evolution/breeding family)
+Last verified commit: 2d54fb694 (script/trade/gift family; final M3b commit follows this record)
 
 ## Current Status
 
 Phase: M3b
-Status: In progress; scripts, trades and gifts converted, activation disabled
-Last completed task: Word script operands, NPC trade source attributes and Odd Egg decoder
-Build status: RGBDS 0.7.0 script/trade/gift-family build passed
+Status: Complete; awaiting review, dynamic activation disabled
+Last completed task: Remaining encounter/location sources and final M3b acceptance
+Build status: RGBDS 0.7.0 working and isolated clean builds passed
 
-M3b first family: 93 migration tests, 2 smoke tests, 58 regressions with
-the unchanged expected failure, 4 tool tests and content validation pass.
-Five benchmark repeats remain 27 / 8 / 8 / 199. Unown frame placement is
-pinned to retain the original embedded pointer bytes and assertions.
-M3b remains in progress; this is a buildable family checkpoint.
-Trainer family: six new tests pass, covering 215 baseline records,
-all optional-field flag combinations, random teams, scaling boundaries
-and high-word rejection. The existing Falkner scaling regression passes.
-Smoke verification is completed before the trainer-family commit.
-Facility family: every pool record and decoded prefix compares against
-M3a; invalid word rejection is atomic. Existing six-slot Factory exchange,
-resume and nested-menu checks pass, as do all three Tower arrivals.
-Evolution family: five tests pass, comparing all 253 evolution/learnset
-entries and checking method skips, thresholds, pre-evolution matching
-and inheritance through the actual breeding reader.
-Script/trade/gift family: seven tests pass, covering command serialization,
-alignment, optional names/items, actual trades, Odd Eggs and explicit
-unavailable-word failure. Remaining encounters/metadata and final M3b
-acceptance are still outstanding.
+All M3b source families are converted with matching readers, strides,
+structured skips and terminators. Gameplay retains the existing byte IDs.
+All 123 migration tests, 58 regressions plus the unchanged expected failure,
+2 smoke tests, 4 tool tests, content validation and 3 Tower arrivals pass.
+Five benchmark repeats remain 27 / 8 / 8 / 199 frames with zero deltas.
+Stop here for review; M3c and live activation have not begun.
 
 ## Preparatory Work
 
@@ -82,22 +69,25 @@ of PORT_ANALYSIS.md. Baseline free space in bytes
 
 ## Latest Verification
 
-M3a verified the working build and an isolated clean archive build.
-The release ROM SHA-256 is
-f9ce2e1aaa43732b93c4d29a60ada24827762c04876ecd50f4e31389998bb278.
+M3b verified the working build and an isolated clean archive build;
+ROM, symbol and map files match exactly. Release ROM SHA-256:
+188941fdbc19e8ea9d589b60ab1e1d6c9e2b9555a4522475b29d2592aefe578b.
 
-- make test passed both smoke tests and the PyBoy probe.
-- make test-regression passed 58 tests with the existing Gauntlet EXP xfail.
-- Base-stat validation and all 3 normal Tower arrivals passed.
-- make test-migration passed 83 tests: original 38 plus 45 M3a tests.
-- make test-tools passed 4 tests, retaining the original 3.
-- M2a Tower/Factory/menu, six-record copy and canary coverage still passes.
-- Five benchmark repeats remained 27 / 8 / 8 / 199 frames, zero deltas.
-- All existing RAM symbol addresses and memory totals match M2b.
-- Word readers use 2,486 ROM bytes; packed base records save 253 bytes.
-- Net ROM growth is 2,233 bytes; ROMX has 514,428 bytes free.
-- The M2 translation state remains exactly 803 bytes.
-- Forced full-table collection uses 42 stack bytes in the tested API path.
+- make test: both smoke tests and the PyBoy compatibility probe pass.
+- make test-regression: 58 pass, existing Gauntlet EXP xfail unchanged.
+- make test-migration: 123 pass (83 existing plus 40 M3b cases).
+- make test-tools: all 4 pass; content/base-stat validation passes.
+- All 3 normal Tower arrivals pass, each checking 143 frames.
+- Existing Tower/Factory/menu, six-record copy and canary coverage passes.
+- Five benchmark repeats remain 27 / 8 / 8 / 199 frames, zero deltas.
+- ROM0: 16,330 used / 54 free; ROMX: 1,569,888 used / 510,880 free.
+- Net ROM growth from M3a is 3,568 bytes. ROM remains 2 MiB/MBC3.
+- WRAM0: 4,069 used / 27 free; WRAMX: 28,628 used / 44 free.
+- SRAM: 32,155 used / 613 free; HRAM: 127 used / 0 free.
+- Every existing RAM symbol retains its address; no new RAM is allocated.
+- M2 translation state remains exactly 803 bytes, inactive and untouched.
+- Original assertions and the expected failure remain; baseline PNG warnings
+  are identical, with no assembler/linker warnings or unresolved regression.
 - No manual hardware/emulator play session was performed. Coverage includes
   automated normal script/menu routes and separately labelled routine probes.
 
@@ -132,13 +122,21 @@ All 253 records/assets and all 26 Unown forms compare against frozen
 approved M2b expectations. Packed ROM base records derive their live
 identity in the existing adapter. Gameplay remains on the byte enum.
 
+M3b widens encounter/fishing, trainer/facility, evolution, script/trade/gift,
+tree/rock/contest and location-metadata ROM species fields. Frozen M3a
+fixtures preserve source ordering, probabilities, trainer flags/scaling,
+evolution conditions, gifts, trades and all six facility slots. Move/item
+fields and live/persistent record formats retain their existing widths.
+Nonallocating static conversion rejects unavailable words explicitly.
+
 ## Unresolved Issues
 
 Re-audit bank-3 ranges when adding users. Gate conservative union roots,
 integrate remaining script/menu/temporary and persistent lifetimes, and
 prove peak live distinct identities fit the runtime tables before conversion.
-Public APIs require mainline calls with rIE=0; no ISR may mask interrupts
-and call them. Establish safe call sites and measure masking/stack costs.
+Translation APIs require mainline calls with rIE=0; no ISR may mask interrupts
+and call them. Static M3 readers do not allocate. Establish safe call sites
+and measure masking/stack costs.
 Select a lossless packed codec supporting a roster above 255 before persistence activation.
 Preserve 47-byte records and all existing storage capacity. Resolve link
 compatibility before its activation. The canaries sample every frame,
@@ -146,6 +144,7 @@ with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+2d54fb694 — M3b script operands, NPC trade fields and Odd Egg decoding
 8f3e51587 — M3b word evolution targets and method-aware breeding/learnset skips
 218438f95 — M3b word Tower/Factory source records and six-slot decoding
 f300577c4 — M3b trainer words, structured skips and random pools
@@ -159,9 +158,8 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Continue M3b after the script/trade/gift-family commit: remaining encounter
-and location-metadata families. Add targeted fixtures and run final M3b
-acceptance, then stop for review. Do not begin M3c or activate dynamic IDs.
+Stop for M3b review. Do not begin M3c or activate dynamic IDs.
+After approval, resume the documented M3c dex ordering/flags/menu checkpoint.
 Before later activation, complete byte-adapter conversion and the root/lifetime,
 capacity, interrupt and storage gates recorded in PORT_ANALYSIS.md.
 Investigate packed 12-bit storage at the subsequent storage-design

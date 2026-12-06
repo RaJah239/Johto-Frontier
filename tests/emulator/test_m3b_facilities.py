@@ -1,4 +1,5 @@
 """Seven-byte ROM facility records decode into unchanged six-byte prefixes."""
+import pytest
 import json
 from pathlib import Path
 from harness import Game
@@ -9,9 +10,9 @@ from test_m2a import Guard
 BASE=json.loads((Path(__file__).parent/'fixtures/m3b_tower_baseline.json').read_text())
 
 
-def test_all_tower_pool_records_and_decoded_fields():
+def test_all_tower_pool_records_and_decoded_fields(town_state):
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         guard=Guard(g)
         for label,hexdata in BASE.items():
             old=bytes.fromhex(hexdata)
@@ -27,9 +28,9 @@ def test_all_tower_pool_records_and_decoded_fields():
         guard.check()
 
 
-def test_high_word_decode_rejection_is_atomic():
+def test_high_word_decode_rejection_is_atomic(town_state):
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         before=bytes([0x96])*60
         g.write('wBT_OTTempMon1',before)
         for index in [0,0x101,0x1ff,0xfffe,0xffff]:
@@ -41,9 +42,9 @@ def test_high_word_decode_rejection_is_atomic():
             assert g.gb.memory[0xFF70]&7==5
 
 
-def test_success_flags_and_all_six_opponent_records():
+def test_success_flags_and_all_six_opponent_records(town_state):
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         g.write('wBTChoiceOfLvlGroup',b'\x01')
         g.write('sBTTrainers',b'\xff'*7)
         g.write('sNrOfBeatenBattleTowerTrainers',b'\x00')
@@ -56,3 +57,10 @@ def test_success_flags_and_all_six_opponent_records():
         for slot in range(6):
             assert 0<g.gb.memory[3,base+slot*stride]<254
         guard.check()
+
+
+@pytest.fixture(scope="module")
+def town_state():
+    with Game() as snapshot:
+        reach_town(snapshot)
+        return snapshot.save_state()

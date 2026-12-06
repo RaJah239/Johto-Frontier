@@ -120,3 +120,18 @@ MACRO species_word
 		dw \1
 	endc
 ENDM
+
+; Chance and level limits stay byte-sized.
+MACRO encounter_mon
+	db \1
+	species_word \2
+	shift 2
+	rept _NARG
+		db \1
+		shift
+	endr
+ENDM
+MACRO contest_result
+	species_word \1
+	dw \2
+ENDM

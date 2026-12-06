@@ -157,7 +157,12 @@ GetTreeMon:
 .skip
 	ld a, [hli]
 	cp -1
-	jr nz, .skip
+	jr z, .skipped_common
+	inc hl
+	inc hl
+	inc hl
+	jr .skip
+.skipped_common
 	jr SelectTreeMon
 
 GetRockMons:
@@ -195,6 +200,7 @@ SelectTreeMon:
 	inc hl
 	inc hl
 	inc hl
+	inc hl
 	jr .loop
 
 .ok
@@ -202,7 +208,12 @@ SelectTreeMon:
 	cp -1
 	jr z, NoTreeMon
 
-	ld a, [hli]
+	read_species
+	jr c, NoTreeMon
+	and a
+	jr z, NoTreeMon
+	cp NUM_POKEMON + 1
+	jr nc, NoTreeMon
 	ld [wTempWildMonSpecies], a
 	ld a, [hl]
 	ld [wCurPartyLevel], a

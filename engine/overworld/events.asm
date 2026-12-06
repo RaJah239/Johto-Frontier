@@ -1279,6 +1279,7 @@ _TryWildEncounter_BugContest:
 	call TryWildEncounter_BugContest
 	ret nc
 	call ChooseWildEncounter_BugContest
+	ret nz
 	farjp CheckRepelEffect
 
 ChooseWildEncounter_BugContest::
@@ -1291,7 +1292,7 @@ ChooseWildEncounter_BugContest::
 	srl a
 
 	ld hl, ContestMons
-	ld de, 4
+	ld de, 5
 .CheckMon:
 	sub [hl]
 	jr c, .GotMon
@@ -1302,7 +1303,12 @@ ChooseWildEncounter_BugContest::
 	inc hl
 
 ; Species
-	ld a, [hli]
+	read_species
+	jr c, .invalid_mon
+	and a
+	jr z, .invalid_mon
+	cp NUM_POKEMON + 1
+	jr nc, .invalid_mon
 	ld [wTempWildMonSpecies], a
 
 ; Min level
@@ -1332,6 +1338,14 @@ ChooseWildEncounter_BugContest::
 	ld [wCurPartyLevel], a
 
 	xor a
+	ret
+
+.invalid_mon
+	xor a
+	ld [wTempWildMonSpecies], a
+	ld [wCurPartyLevel], a
+	inc a
+	and a
 	ret
 
 TryWildEncounter_BugContest:

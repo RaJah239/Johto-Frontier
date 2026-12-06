@@ -18,9 +18,9 @@ def test_all_trainer_and_scaled_records_preserve_every_field():
             assert actual==expected,name
 
 
-def test_skippers_respect_word_ff_fe_and_optional_fields():
+def test_skippers_respect_word_ff_fe_and_optional_fields(town_state):
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         # Name, all ordinary flags, LV, species=01ff, nickname, DVs, EVs,
         # item, moves, terminator. Delimiters inside payload must be ignored.
         raw=bytes([0x80,0x50,31,50,255,1,0x81,0x50]+[255,254]+[255]*6+[254]+[255,254,1,2]+[255])
@@ -39,9 +39,9 @@ def test_skippers_respect_word_ff_fe_and_optional_fields():
             assert g.gb.register_file.HL==0x4000+len(payload),flags
 
 
-def test_random_pool_pointer_selection_bounds():
+def test_random_pool_pointer_selection_bounds(town_state):
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         for index in range(3):
             call_rom_routine(g,'SelectRandomTrainerPool',a=index)
             assert not g.gb.register_file.F&16
@@ -54,9 +54,9 @@ def test_random_pool_pointer_selection_bounds():
             assert g.read('wTrainerGroupBank')==before
 
 
-def test_falkner_scaling_all_bracket_boundaries():
+def test_falkner_scaling_all_bracket_boundaries(town_state):
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         g.write('wOtherTrainerClass',b'\x01')
         g.write('wOtherTrainerID',b'\x01')
         g.write('wInBattleTowerBattle',b'\x00')
@@ -69,11 +69,11 @@ def test_falkner_scaling_all_bracket_boundaries():
             assert g.read('wOTPartyMon1Level')[0]==min(level,50)
 
 
-def test_random_teams_load_all_requested_members():
+def test_random_teams_load_all_requested_members(town_state):
     import re
     labels=re.findall(r'^\s*dba\s+(\w+)',(Path(__file__).parents[2]/'data/trainers/party_pointers.asm').read_text(),re.M)
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         for label,tid,count in [('RedGroup',1,1),('RedGroup',2,1),('MaximaGroup',1,6)]:
             g.write('wOtherTrainerClass',bytes([labels.index(label)+1]))
             g.write('wOtherTrainerID',bytes([tid]))
@@ -84,9 +84,9 @@ def test_random_teams_load_all_requested_members():
             assert all(0<x<254 for x in members)
 
 
-def test_unavailable_high_species_fails_before_party_insertion():
+def test_unavailable_high_species_fails_before_party_insertion(town_state):
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         g.write('wOTPartyCount',b'\x00')
         g.write('wOtherTrainerType',b'\x00')
         g.write('wTrainerGroupBank',b'\x06')
@@ -94,3 +94,10 @@ def test_unavailable_high_species_fails_before_party_insertion():
         call_rom_routine(g,'ReadTrainerPartyPieces',a=0,de=0x4000)
         assert g.gb.register_file.F&16
         assert g.read('wOTPartyCount')==b'\x00'
+
+
+@pytest.fixture(scope="module")
+def town_state():
+    with Game() as snapshot:
+        reach_town(snapshot)
+        return snapshot.save_state()

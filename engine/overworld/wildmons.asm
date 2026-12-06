@@ -104,7 +104,7 @@ FindNest:
 	inc hl
 .ScanMapLoop:
 	push af
-	call ReadSpeciesID
+	read_species
 	jr c, .next_species
 	ld a, [wNamedObjectIndex]
 	dec hl
@@ -311,7 +311,7 @@ ChooseWildEncounter:
 .ok
 	ld a, b
 	ld [wCurPartyLevel], a
-	call ReadSpeciesID
+	read_species
 	jr c, .nowildbattle
 	ld b, a
 	call ValidateTempWildMonSpecies

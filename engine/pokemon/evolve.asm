@@ -695,7 +695,7 @@ GetPreEvolution:
 	inc hl ; stat comparison
 .not_tyrogue
 	inc hl ; method parameter
-	call ReadSpeciesID ; HL advances past the complete target
+	read_species ; HL advances past the complete target
 	jr c, .loop2
 	push bc
 	ld b, a

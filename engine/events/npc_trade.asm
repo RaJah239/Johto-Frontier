@@ -310,7 +310,7 @@ DoNPCTrade:
 
 GetTradeSpecies::
 	call GetTradeAttr
-	call ReadSpeciesID
+	read_species
 	ret
 
 GetTradeAttr:

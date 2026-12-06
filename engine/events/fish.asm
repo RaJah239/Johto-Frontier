@@ -64,7 +64,7 @@ endr
 	inc hl
 
 	; Species 0 reads from a time-based encounter table.
-	call ReadSpeciesID
+	read_species
 	jr c, .no_bite
 	ld d, a
 	and a
@@ -95,7 +95,7 @@ endr
 	inc hl
 
 .time_species
-	call ReadSpeciesID
+	read_species
 	ld d, a
 	ret
 

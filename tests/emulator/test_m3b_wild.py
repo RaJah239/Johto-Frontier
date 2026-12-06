@@ -22,9 +22,9 @@ def test_every_encounter_slot_preserves_map_rates_levels_and_species(label):
         assert g.read(label,len(expected))==expected
 
 
-def test_static_bridge_word_validation_and_no_allocations():
+def test_static_bridge_word_validation_and_no_allocations(town_state):
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         before=g.read('wIndexInfrastructure',803)
         for index in [0,1,253,254,255,256,257,0x1ff,0xfffd,0xfffe,0xffff]:
             call_rom_routine(g,'GetStaticSpeciesID',hl=index)
@@ -37,9 +37,9 @@ def test_static_bridge_word_validation_and_no_allocations():
         assert g.read('wIndexInfrastructure',803)==before
 
 
-def test_area_slot_scanner_does_not_alias_high_byte_or_scan_payload_ff():
+def test_area_slot_scanner_does_not_alias_high_byte_or_scan_payload_ff(town_state):
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         g.write('wCurSpecies',b'\x01')
         # Species word, next level, species word, next level.
         g.gb.memory[6,0x4000:0x4006]=[1,1,255,255,1,1]
@@ -70,9 +70,9 @@ def test_all_fishing_rod_rows_and_time_records():
         assert g.read('TimeFishGroups',len(expected))==expected
 
 
-def test_fishing_runtime_decodes_word_species_and_level():
+def test_fishing_runtime_decodes_word_species_and_level(town_state):
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         bank,address=g.symbol('Random')
         saved=bytes(g.gb.memory[bank,address:address+3])
         g.gb.memory[bank,address:address+3]=[0x3e,0,0xc9]
@@ -86,3 +86,33 @@ def test_fishing_runtime_decodes_word_species_and_level():
                 assert (g.gb.register_file.D,g.gb.register_file.E)==(row[1],row[2])
         finally:
             g.gb.memory[bank,address:address+3]=saved
+
+
+@pytest.fixture(scope="module")
+def town_state():
+    with Game() as snapshot:
+        reach_town(snapshot)
+        return snapshot.save_state()
+
+
+def test_time_fishing_day_night_and_evening_use_word_rows(town_state):
+    spec=json.loads((Path(__file__).parent/'fixtures/m3b_fish_baseline.json').read_text())
+    old=bytes.fromhex(spec['rods']['FishGroups.Shore_Good'])
+    rows=[old[n:n+3] for n in range(0,len(old),3)]
+    idx=next(i for i,r in enumerate(rows) if r[1]==0)
+    roll=(rows[idx-1][0]+1) if idx else 0
+    row=rows[idx];time=bytes.fromhex(spec['time'])[row[2]*4:row[2]*4+4]
+    with Game() as g:
+        g.load_state(town_state)
+        bank,addr=g.symbol('PartyHasSuctionCups');saved=bytes(g.gb.memory[bank,addr:addr+2])
+        rb,ra=g.symbol('Random');random_saved=bytes(g.gb.memory[rb,ra:ra+3])
+        g.gb.memory[bank,addr:addr+2]=[0x37,0xc9]
+        g.gb.memory[rb,ra:ra+3]=[0x3e,roll,0xc9]
+        try:
+            for tod,offset in [(0,0),(2,2),(3,2)]:
+                g.write('wTimeOfDay',bytes([tod]))
+                call_rom_routine(g,'Fish',de=(1<<8)|1)
+                assert (g.gb.register_file.D,g.gb.register_file.E)==tuple(time[offset:offset+2])
+        finally:
+            g.gb.memory[bank,addr:addr+2]=saved
+            g.gb.memory[rb,ra:ra+3]=random_saved

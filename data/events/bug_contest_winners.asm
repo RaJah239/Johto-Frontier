@@ -21,60 +21,60 @@ BugContestantPointers:
 
 BugContestant_BugCatcherDon:
 	db BUG_CATCHER, DON
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	contest_result RAIKOU,     300
+	contest_result ENTEI,      285
+	contest_result SUICUNE,    226
 
 BugContestant_BugCatcherEd:
 	db BUG_CATCHER, JOSH1
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	contest_result RAIKOU,     300
+	contest_result ENTEI,      285
+	contest_result SUICUNE,    226
 
 BugContestant_CooltrainerMNick:
 	db COOLTRAINERM, NICK
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	contest_result RAIKOU,     300
+	contest_result ENTEI,      285
+	contest_result SUICUNE,    226
 
 BugContestant_PokefanMWilliam:
 	db POKEFANM, WILLIAM
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	contest_result RAIKOU,     300
+	contest_result ENTEI,      285
+	contest_result SUICUNE,    226
 
 BugContestant_BugCatcherBenny:
 	db BUG_CATCHER, BENNY1
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	contest_result RAIKOU,     300
+	contest_result ENTEI,      285
+	contest_result SUICUNE,    226
 
 BugContestant_CamperBarry:
 	db CAMPER, ROLAND
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	contest_result RAIKOU,     300
+	contest_result ENTEI,      285
+	contest_result SUICUNE,    226
 
 BugContestant_PicnickerCindy:
 	db PICNICKER, KIM
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	contest_result RAIKOU,     300
+	contest_result ENTEI,      285
+	contest_result SUICUNE,    226
 
 BugContestant_BugCatcherJosh:
 	db BUG_CATCHER, ARNIE
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	contest_result RAIKOU,     300
+	contest_result ENTEI,      285
+	contest_result SUICUNE,    226
 
 BugContestant_YoungsterSamuel:
 	db YOUNGSTER, SAMUEL
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	contest_result RAIKOU,     300
+	contest_result ENTEI,      285
+	contest_result SUICUNE,    226
 
 BugContestant_SchoolboyKipp:
 	db SCHOOLBOY, CHAD
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	contest_result RAIKOU,     300
+	contest_result ENTEI,      285
+	contest_result SUICUNE,    226

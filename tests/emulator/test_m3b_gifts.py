@@ -1,4 +1,5 @@
 """Script word operands and ROM gift/trade source schemas."""
+import pytest
 from pathlib import Path
 import json
 from harness import Game
@@ -18,9 +19,9 @@ def script_operand(g,raw):
     g.write('wScriptStackSize',b'\x02')
 
 
-def test_script_species_full_word_reserved_and_explicit_stop():
+def test_script_species_full_word_reserved_and_explicit_stop(town_state):
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         for value in [0,1,253,254,255,256,257,0x1ff,0xfffe,0xffff]:
             script_operand(g,[value&255,value>>8,0xaa])
             before=g.read('wIndexInfrastructure',803)
@@ -38,9 +39,9 @@ def test_script_species_full_word_reserved_and_explicit_stop():
                 assert g.read('wScriptStackSize')==b'\x00'
 
 
-def test_script_encounter_name_and_query_record_alignment():
+def test_script_encounter_name_and_query_record_alignment(town_state):
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         script_operand(g,[1,0,33,0xaa])
         call_rom_routine(g,'Script_loadwildmon')
         assert g.read('wTempWildMonSpecies')==b'\x01'
@@ -57,11 +58,11 @@ def test_script_encounter_name_and_query_record_alignment():
         assert g.read('wScriptPos',2)==b'\x02\x40'
 
 
-def test_trade_source_fields_and_word_attributes():
+def test_trade_source_fields_and_word_attributes(town_state):
     old=bytes.fromhex(BASE['NPCTrades'])
     expected=bytes(v for n in range(0,len(old),32) for v in (old[n],old[n+1],0,old[n+2],0,*old[n+3:n+32]))
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         assert g.read('NPCTrades',len(expected))==expected
         for index in range(4):
             g.write('wJumptableIndex',bytes([index]))
@@ -77,12 +78,12 @@ def test_trade_source_fields_and_word_attributes():
         assert g.gb.register_file.F&16 and g.gb.register_file.A==0
 
 
-def test_every_odd_egg_record_and_decoder_preserves_live_layout():
+def test_every_odd_egg_record_and_decoder_preserves_live_layout(town_state):
     old=bytes.fromhex(BASE['OddEggs'])
     size=BASE['party_length']
     expected=bytes(v for n in range(0,len(old),size) for v in (old[n],0,*old[n+1:n+size]))
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         assert g.read('OddEggs',len(expected))==expected
         assert g.read('OddEggProbabilities',28)==bytes.fromhex(BASE['OddEggProbabilities'])
         bank,address=g.symbol('OddEggs')
@@ -97,9 +98,9 @@ def test_every_odd_egg_record_and_decoder_preserves_live_layout():
         assert g.read('wOddEgg',size)==before
 
 
-def test_givepoke_optional_names_and_giveegg_consume_complete_records():
+def test_givepoke_optional_names_and_giveegg_consume_complete_records(town_state):
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         count=g.read('wPartyCount')[0]
         nickname=bytes.fromhex(json.loads((Path(__file__).parent/'fixtures/m3a_baseline.json').read_text())['species'][0]['Name'])+b'\x50'
         ot=g.read('wPlayerName',11)
@@ -149,10 +150,10 @@ def test_script_macros_emit_word_species_and_byte_other_fields(tmp_path):
     assert rom.read_bytes()[:len(expected)]==expected
 
 
-def test_actual_trade_replaces_selected_mon_with_unchanged_offer_fields():
+def test_actual_trade_replaces_selected_mon_with_unchanged_offer_fields(town_state):
     old=bytes.fromhex(BASE['NPCTrades'])
     with Game() as g:
-        reach_town(g)
+        g.load_state(town_state)
         count=g.read('wPartyCount')[0]
         for index in range(4):
             row=old[index*32:index*32+32]
@@ -167,3 +168,10 @@ def test_actual_trade_replaces_selected_mon_with_unchanged_offer_fields():
             assert g.read('wPartySpecies',count)[count-1]==row[2]
             assert g.read('wPartyMon'+str(count)+'Item')[0]==row[16]
             assert g.read('wPartyMonNicknames',count*11)[(count-1)*11:count*11]==row[3:14]
+
+
+@pytest.fixture(scope="module")
+def town_state():
+    with Game() as snapshot:
+        reach_town(snapshot)
+        return snapshot.save_state()

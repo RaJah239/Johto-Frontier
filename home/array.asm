@@ -95,7 +95,7 @@ FarFindCurSpeciesInSlots::
 	ret
 
 FarSumCurSpeciesChances::
-; a:hl = (chance, species, level) entries ending in -1 (TreeMons sets): b =
+; a:hl = (chance byte, species word, level byte) entries ending in -1 (TreeMons sets): b =
 ; the sum of the chances of the entries with [wCurSpecies]; hl = just past
 ; the -1. One bank switch for the whole list. Keeps de.
 	push de
@@ -113,12 +113,17 @@ FarSumCurSpeciesChances::
 	jr z, .done
 	ld d, a ; chance
 	ld a, [hli]
-	inc hl
 	cp c
-	jr nz, .loop
+	jr nz, .next
+	ld a, [hl]
+	and a
+	jr nz, .next
 	ld a, b
 	add d
 	ld b, a
+.next
+	inc hl ; species high
+	inc hl ; level
 	jr .loop
 .done
 	pop af
