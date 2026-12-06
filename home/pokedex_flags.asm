@@ -58,8 +58,4 @@ CheckSeenMon::
 	; fallthrough
 
 PokedexFlagAction::
-	ld d, 0
-	predef SmallFarFlagAction
-	ld a, c
-	and a
-	ret
+	farjp PokedexByteFlagAction

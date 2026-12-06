@@ -12,21 +12,23 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last verified commit: 2d54fb694 (script/trade/gift family; final M3b commit follows this record)
+Last verified commit: 90dde06a6 (approved M3b)
 
 ## Current Status
 
-Phase: M3b
-Status: Complete; awaiting review, dynamic activation disabled
-Last completed task: Remaining encounter/location sources and final M3b acceptance
-Build status: RGBDS 0.7.0 working and isolated clean builds passed
+Phase: M3c
+Status: In progress; word dex/menu/palette integration, activation disabled
+Last completed task: Verified word-list, cursor, bounded-flag and palette core checkpoint
+Build status: Working/isolated clean builds and core full suite pass; final query integration pending
 
-All M3b source families are converted with matching readers, strides,
-structured skips and terminators. Gameplay retains the existing byte IDs.
-All 123 migration tests, 58 regressions plus the unchanged expected failure,
-2 smoke tests, 4 tool tests, content validation and 3 Tower arrivals pass.
-Five benchmark repeats remain 27 / 8 / 8 / 199 frames with zero deltas.
-Stop here for review; M3c and live activation have not begun.
+The branch began clean at approved M3b 90dde06a6. Source ordering and
+rendered grid expectations are frozen from that approved ROM. The new
+word list reuses bank 3 $DBFC–$DFFD; all existing RAM addresses and totals
+are retained. The core checkpoint passes 200 migration tests, 58 regressions plus the
+existing expected failure, both smoke tests, four tool tests and content
+validation. Five benchmark repeats remain 27 / 8 / 8 / 199 frames.
+The remaining M3c work is direct global-word queries at the menu flag
+call sites, remapping fixtures and final acceptance. Do not activate dynamic IDs or begin M3d.
 
 ## Preparatory Work
 
@@ -158,9 +160,8 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Stop for M3b review. Do not begin M3c or activate dynamic IDs.
-After approval, resume the documented M3c dex ordering/flags/menu checkpoint.
-Before later activation, complete byte-adapter conversion and the root/lifetime,
-capacity, interrupt and storage gates recorded in PORT_ANALYSIS.md.
-Investigate packed 12-bit storage at the subsequent storage-design
-checkpoint; do not adopt byte-sized persistent dictionaries.
+Complete direct global-word seen/caught menu queries and remapping fixtures,
+then run final M3c acceptance, update results, commit and stop for review.
+Do not begin M3d or activate dynamic IDs. Preserve storage formats and capacity.
+Investigate packed 12-bit storage at the subsequent storage-design checkpoint;
+do not adopt byte-sized persistent dictionaries.

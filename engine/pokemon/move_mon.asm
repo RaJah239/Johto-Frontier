@@ -902,7 +902,7 @@ GiveEgg::
 	ld d, $0
 	ld hl, wPokedexCaught
 	ld b, RESET_FLAG
-	predef SmallFarFlagAction
+	call PokedexFlagAction
 
 .skip_caught_flag
 ; If we haven't seen this Pokemon before receiving
@@ -918,7 +918,7 @@ GiveEgg::
 	ld d, $0
 	ld hl, wPokedexSeen
 	ld b, RESET_FLAG
-	predef SmallFarFlagAction
+	call PokedexFlagAction
 
 .skip_seen_flag
 	pop af

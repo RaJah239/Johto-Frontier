@@ -693,7 +693,7 @@ MonPalOverrides_Clear:
 	ld bc, NUM_POKEMON + 1
 	jmp ByteFill
 
-; Rebuild the species -> entry lookup from the entries. Requires SVBK =
+; Rebuild stable word keys from unchanged static save keys. Requires SVBK =
 ; BANK(wMonPalOverrideCount).
 MonPalOverrides_RebuildSlots:
 	xor a
@@ -703,26 +703,23 @@ MonPalOverrides_RebuildSlots:
 	ld a, [wMonPalOverrideCount]
 	and a
 	ret z
-	ld c, a
-	ld b, 0
+	cp MAX_MON_PAL_OVERRIDES + 1
+	ret nc
+	ld b, a
 	ld hl, wMonPalOverrideEntries
+	ld de, wMonPalOverrideIndexKeys
 .loop
-	push bc
-	ld a, [hl]
-	ld e, a
-	ld d, 0
-	push hl
-	ld hl, wMonPalOverrideSlots
-	add hl, de
-	ld a, b
-	inc a
-	ld [hl], a
-	pop hl
+	ld a, [hl] ; unchanged persistent static key, NOT a runtime handle
+	ld [de], a
+	inc de
+	xor a
+	ld [de], a
+	inc de
+	push de
 	ld de, MON_PAL_OVERRIDE_SIZE
 	add hl, de
-	pop bc
-	inc b
-	dec c
+	pop de
+	dec b
 	jr nz, .loop
 	ret
 
@@ -778,21 +775,55 @@ MonPalOverrides_RemoveMarked:
 ; Runtime store access
 ; ----------------------------------------------------------------------
 
-; Input: a = species. Requires SVBK = BANK(wMonPalOverrideSlots).
-; Output: carry set and no valid hl if the species has no entry, else
-; hl = pointer to its entry.
+; Static gameplay adapter; BC (including editor variant) is preserved.
 MonPalEdit_EntryPtr:
-	cp NUM_POKEMON + 1
+	push bc
+	ld c, a
+	ld b, 0
+	call MonPalEdit_IndexEntryPtr
+	pop bc
+	ret
+
+; BC = stable global key. Bank 5 selected. Never allocate or resolve handles.
+; Carry if absent; otherwise HL = unchanged ten-byte entry. BC preserved.
+MonPalEdit_IndexEntryPtr::
+	ld a, b
+	or c
+	jr z, .none
+	ld a, b
+	cp $ff
+	jr nz, .ordinary
+	ld a, c
+	cp $fe
+	jr nc, .none
+.ordinary
+	ld a, [wMonPalOverrideCount]
+	and a
+	jr z, .none
+	cp MAX_MON_PAL_OVERRIDES + 1
 	jr nc, .none
 	ld e, a
 	ld d, 0
-	ld hl, wMonPalOverrideSlots
-	add hl, de
-	ld a, [hl]
-	and a
-	jr z, .none
-	dec a
-	ld l, a
+	ld hl, wMonPalOverrideIndexKeys
+.loop
+	ld a, [hli]
+	cp c
+	jr nz, .skip_high
+	ld a, [hli]
+	cp b
+	jr z, .found
+	jr .next
+.skip_high
+	inc hl
+.next
+	inc d
+	dec e
+	jr nz, .loop
+.none
+	scf
+	ret
+.found
+	ld l, d
 	ld h, 0
 	add hl, hl
 	ld d, h
@@ -805,8 +836,12 @@ MonPalEdit_EntryPtr:
 	and a
 	ret
 
-.none
-	scf
+; BC (editor picture ID and variant) preserved; the key itself is global.
+MonPalEdit_CurrentEntryPtr:
+	push bc
+	ld_word bc, wMonPalEditSpeciesIndex
+	call MonPalEdit_IndexEntryPtr
+	pop bc
 	ret
 
 ; Create an entry for wCurPartySpecies if it does not have one. Returns
@@ -815,7 +850,14 @@ MonPalEdit_EnsureEntry:
 	ldh a, [rSVBK]
 	push af
 	ld a, [wCurPartySpecies]
+	and a
+	jr z, .full
+	cp NUM_POKEMON + 1
+	jr nc, .full
+	ld [wMonPalEditSpeciesIndex], a
 	ld b, a
+	xor a
+	ld [wMonPalEditSpeciesIndex + 1], a
 	ld a, BANK(wMonPalOverrideSlots)
 	ldh [rSVBK], a
 	ld a, b
@@ -848,38 +890,32 @@ MonPalEdit_EnsureEntry:
 	ld d, h
 	ld e, l
 	push bc
-	ld a, b
-	ld l, a
-	ld h, 0
-	add hl, hl
-	add hl, hl
-	add hl, hl
-	ld bc, PokemonPalettes
-	add hl, bc
-	ld b, 2 * PAL_COLOR_SIZE * 2 ; normal and shiny
-.rom_loop
-	ld a, BANK(PokemonPalettes)
-	call GetFarByte
-	ld [de], a
-	inc hl
-	inc de
-	dec b
-	jr nz, .rom_loop
+	ld c, b
+	ld b, 0
+	newfarcall GetSpeciesPalettePointer
+	jr c, .bad_palette
+	ld bc, 2 * PAL_COLOR_SIZE * 2
+	call FarCopyBytes
 	pop bc
-	; point the lookup at the new entry
-	ld e, b
+	; Stable word key sidecar; persistent entry bytes retain their format.
+	ld e, c
 	ld d, 0
-	ld hl, wMonPalOverrideSlots
+	ld hl, wMonPalOverrideIndexKeys
 	add hl, de
-	ld a, c
-	inc a
-	ld [hl], a
+	add hl, de
+	ld [hl], b
+	inc hl
+	ld [hl], 0
 .done
 	pop af
 	ldh [rSVBK], a
 	and a
 	ret
 
+.bad_palette
+	pop bc
+	ld hl, wMonPalOverrideCount
+	dec [hl]
 .full
 	pop af
 	ldh [rSVBK], a
@@ -898,7 +934,7 @@ MonPalEdit_LoadVariant:
 	ld a, BANK(wMonPalOverrideSlots)
 	ldh [rSVBK], a
 	ld a, b
-	call MonPalEdit_EntryPtr
+	call MonPalEdit_CurrentEntryPtr
 	jr c, .done
 	; hl = entry; add 2 (species, flags) + variant
 	ld a, c
@@ -942,7 +978,7 @@ MonPalEdit_Commit:
 	ld a, BANK(wMonPalOverrideSlots)
 	ldh [rSVBK], a
 	ld a, b
-	call MonPalEdit_EntryPtr
+	call MonPalEdit_CurrentEntryPtr
 	jr c, .done
 	; set the flag for the current variant
 	inc hl

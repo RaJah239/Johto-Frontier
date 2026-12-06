@@ -114,11 +114,23 @@ Pokedex_InitGridScreen::
 
 	; the selected index is the listing position (the dex entry screen's
 	; up/down may have moved it)
-	ld a, [wDexListingScrollOffset]
-	ld hl, wDexListingCursor
-	add [hl]
-	call DexGrid_ClampIndex
-	ld [wDexGridIndex], a
+	; A standalone probe may not have initialized the dex workspace yet.
+	ld a, [wDexWordStateMagic]
+	cp $d3
+	jr nz, .init_words
+	ld a, [wDexWordStateMagic + 1]
+	cp $16
+	jr z, .words_ready
+.init_words
+	newfarcall Pokedex_InitWordState
+.words_ready
+	ld_word hl, wDexListingScrollOffset16
+	ld a, [wDexListingCursor]
+	ld c, a
+	ld b, 0
+	add hl, bc
+	call DexGrid_ClampWordIndex
+	st_word wDexGridIndex16, hl
 	call DexGrid_ScrollToIndex
 
 	call DexGrid_LoadStaticGFX
@@ -258,16 +270,45 @@ DexGrid_Leave:
 ; Cursor and list position
 ; ---------------------------------------------------------------------------
 
-DexGrid_ClampIndex:
-; a = index -> a = index clamped to the list (0 if the list is empty).
-	ld b, a
-	ld a, [wDexListingEnd]
-	and a
-	ret z
-	dec a
-	cp b
-	ret c ; past the end: last entry
-	ld a, b
+DexGrid_ClampWordIndex::
+; HL position -> HL clamped to the counted list; empty -> 0. BC preserved.
+	push de
+	ld_word de, wDexListingEnd16
+	ld a, d
+	or e
+	jr z, .empty
+	dec de
+	ld a, e
+	sub l
+	ld a, d
+	sbc h
+	jr nc, .done
+	ld h, d
+	ld l, e
+.done
+	pop de
+	ret
+.empty
+	ld hl, 0
+	pop de
+	ret
+
+DexGrid_DivMod5Word::
+; HL <= DEX_ORDER_CAPACITY+4 -> C quotient, A remainder. HL/B/DE preserved.
+	push hl
+	ld c, -1
+.loop
+	inc c
+	ld a, l
+	sub 5
+	ld l, a
+	ld a, h
+	sbc 0
+	ld h, a
+	jr nc, .loop
+	ld a, l
+	add 5
+	pop hl
 	ret
 
 DexGrid_DivMod5:
@@ -281,18 +322,19 @@ DexGrid_DivMod5:
 	ret
 
 DexGrid_NumRows:
-; a = rows in the list (at least 1). Preserves b, de, hl.
-	ld a, [wDexListingEnd]
-	add DEXGRID_COLS - 1
-	jr c, .big
-	call DexGrid_DivMod5
+; Bounded row counts fit a byte, while list positions/counts are words.
+	push hl
+	push bc
+	ld_word hl, wDexListingEnd16
+	ld bc, DEXGRID_COLS - 1
+	add hl, bc
+	call DexGrid_DivMod5Word
 	ld a, c
+	pop bc
+	pop hl
 	and a
 	ret nz
 	inc a
-	ret
-.big
-	ld a, (255 + DEXGRID_COLS - 1) / DEXGRID_COLS
 	ret
 
 DexGrid_MaxTopRow:
@@ -305,8 +347,8 @@ DexGrid_MaxTopRow:
 
 DexGrid_ScrollToIndex:
 ; Make the row of wDexGridIndex visible, keeping the top row if it already is.
-	ld a, [wDexGridIndex]
-	call DexGrid_DivMod5 ; c = row
+	ld_word hl, wDexGridIndex16
+	call DexGrid_DivMod5Word ; c = row
 	ld hl, wDexGridTopRow
 	ld a, c
 	cp [hl]
@@ -327,145 +369,122 @@ DexGrid_ScrollToIndex:
 	ld [hl], a
 	ret
 
-DexGrid_HandleDPad:
-; Move the cursor with the D-pad (with key repeat). Carry if it moved.
-	ld a, [wDexListingEnd]
-	and a
+DexGrid_HandleDPad::
+; Word list cursor; screen row/column counts are bounded by the workspace.
+	ld_word hl, wDexListingEnd16
+	ld a, h
+	or l
 	ret z
-	ld a, [wDexGridIndex]
-	ld d, a
-	call DexGrid_DivMod5
-	ld e, a ; column
-	ld b, c ; row
-	ld hl, hJoyLast
-	ld a, [hl]
-	and D_RIGHT
+	ld_word hl, wDexGridIndex16
+	call DexGrid_DivMod5Word
+	ld e, a
+	ld b, c
+	ldh a, [hJoyLast]
+	bit D_RIGHT_F, a
 	jr nz, .right
-	ld a, [hl]
-	and D_LEFT
+	bit D_LEFT_F, a
 	jr nz, .left
-	ld a, [hl]
-	and D_UP
+	bit D_UP_F, a
 	jr nz, .up
-	ld a, [hl]
-	and D_DOWN
+	bit D_DOWN_F, a
 	jr nz, .down
 	and a
 	ret
-
 .right
 	ld a, e
 	cp DEXGRID_COLS - 1
 	jr nc, .no
-	ld a, d
-	inc a
-	ld hl, wDexListingEnd
-	cp [hl]
+	inc hl
+	ld_word de, wDexListingEnd16
+	ld a, l
+	sub e
+	ld a, h
+	sbc d
 	jr nc, .no
 	jr .moved
-
 .left
 	ld a, e
 	and a
 	jr z, .no
-	ld a, d
-	dec a
+	dec hl
 	jr .moved
-
 .up
-	ld a, d
+	ld a, l
 	sub DEXGRID_COLS
+	ld e, a
+	ld a, h
+	sbc 0
 	jr c, .no
+	ld h, a
+	ld l, e
 	jr .moved
-
 .down
-	; the next row, or its last entry if it is shorter
 	call DexGrid_NumRows
 	dec a
 	cp b
 	jr z, .no
 	jr c, .no
-	ld a, d
-	add DEXGRID_COLS
-	call DexGrid_ClampIndex
-	; fallthrough
-
+	ld de, DEXGRID_COLS
+	add hl, de
+	call DexGrid_ClampWordIndex
 .moved
-	ld [wDexGridIndex], a
+	st_word wDexGridIndex16, hl
 	call DexGrid_ScrollToIndex
 	scf
 	ret
-
 .no
 	and a
 	ret
 
 DexGrid_SetListingFromIndex:
-; Keep wDexListingScrollOffset + wDexListingCursor = wDexGridIndex, in the
-; form the listing code (and the dex entry screen's up/down) expects.
-	ld a, [wDexListingEnd]
-	ld c, a
-	ld a, [wDexGridIndex]
-	ld b, a
-	ld a, c
-	cp 8
-	jr c, .one_page
-	sub 7 ; highest scroll offset
-	cp b
-	jr c, .near_end
-	ld a, b
-	ld [wDexListingScrollOffset], a
-	xor a
-	ld [wDexListingCursor], a
-	ret
-
-.near_end
-	ld [wDexListingScrollOffset], a
-	ld c, a
-	ld a, b
-	sub c
-	ld [wDexListingCursor], a
-	ret
-
-.one_page
-	xor a
-	ld [wDexListingScrollOffset], a
-	ld a, b
-	ld [wDexListingCursor], a
+	ld_word hl, wDexGridIndex16
+	newfarcall Pokedex_SetListingPosition
 	ret
 
 DexGrid_GetIndexSpecies:
-; a = the species at wDexGridIndex (0 if none).
-	ld a, [wDexGridIndex]
-	; fallthrough
-
-DexGrid_GetListSpecies:
-; a = list index -> a = species there (0 past the end). Preserves bc.
-	ld hl, wDexListingEnd
-	cp [hl]
-	jr nc, .none
-	ld e, a
-	ld d, 0
-	ld hl, wPokedexOrder
-	add hl, de
-	ld a, [hl]
-	ret
-
-.none
-	xor a
+	push bc
+	ld_word bc, wDexGridIndex16
+	newfarcall Pokedex_ReadOrderWord
+	st_word wDexGridSpeciesIndex, bc
+	call DexGrid_StaticIDFromWord
+	pop bc
 	ret
 
 DexGrid_GetCellSpecies:
-; a = cell (0-14) -> a = species shown there (0 if none). Preserves b.
+; A=screen cell -> static live ID (or 0); retain full identity separately.
+	push bc
 	ld c, a
+	ld b, 0
 	ld a, [wDexGridTopRow]
-	ld e, a
-	add a
-	add a
-	add e ; top row * 5
-	add c
-	jr nc, DexGrid_GetListSpecies
+	ld l, a
+	ld h, 0
+	ld e, l
+	ld d, h
+	add hl, hl
+	add hl, hl
+	add hl, de
+	add hl, bc
+	ld b, h
+	ld c, l
+	newfarcall Pokedex_ReadOrderWord
+	st_word wDexGridCellIndexScratch, bc
+	call DexGrid_StaticIDFromWord
+	pop bc
+	ret
+
+DexGrid_StaticIDFromWord:
+; BC global -> static gameplay ID, no allocation; reject unavailable words.
+	ld a, b
+	and a
+	jr nz, .invalid
+	ld a, c
+	cp NUM_POKEMON + 1
+	jr nc, .invalid
+	and a
+	ret
+.invalid
 	xor a
+	scf
 	ret
 
 DexGrid_IsSeen:
@@ -499,16 +518,17 @@ DexGrid_CheckFlag:
 	ret
 
 DexGrid_CountFlags:
-; a = number of set bits in the b bytes at hl (WRAM bank 1).
+; HL=array in bank 1 -> HL=word count, WRAM bank restored.
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wPokedexSeen)
 	ldh [rSVBK], a
-	call CountSetBits
-	ld b, a
+	ld bc, NUM_POKEMON
+	newfarcall CountDexFlags
 	pop af
 	ldh [rSVBK], a
-	ld a, b
+	ld h, d
+	ld l, e
 	ret
 
 DexGrid_GetName:
@@ -1109,6 +1129,17 @@ DexGrid_BuildCellCache:
 	ld hl, wDexGridCellMon
 	add hl, de
 	ld [hl], b
+	push bc
+	push de
+	ld_word bc, wDexGridCellIndexScratch
+	ld hl, wDexGridCellIndexes
+	add hl, de
+	add hl, de
+	ld [hl], c
+	inc hl
+	ld [hl], b
+	pop de
+	pop bc
 	ld hl, wDexGridCellFlags
 	add hl, de
 	ld [hl], c
@@ -1644,26 +1675,82 @@ DexGrid_LoadVWFGlyph:
 	jmp GetFarByte
 
 DexGrid_NumberString:
-; a = number -> wDexGridNumBuf = 3 digits with leading zeros + "@"
+	ld l, a
+	ld h, 0
+DexGrid_NumberStringWord::
+; HL=full number, 000..999; explicit ??? on overflow. Bank 5 selected.
+; Existing byte-range numbers retain the original fast formatter.
+	ld a, h
+	and a
+	jr nz, .word
+	ld a, l
 	ld hl, wDexGridNumBuf
 	ld c, 100
-	call .digit
+	call .byte_digit
 	ld c, 10
-	call .digit
+	call .byte_digit
 	add "0"
 	ld [hli], a
 	ld [hl], "@"
 	ret
-
-.digit
+.byte_digit
 	ld b, "0" - 1
-.digit_loop
+.byte_loop
 	inc b
 	sub c
-	jr nc, .digit_loop
+	jr nc, .byte_loop
 	add c
 	ld [hl], b
 	inc hl
+	ret
+.word
+	ld a, l
+	sub LOW(1000)
+	ld a, h
+	sbc HIGH(1000)
+	jr nc, .overflow
+	push de
+	ld b, h
+	ld c, l
+	ld hl, wDexGridNumBuf
+	ld e, 100
+	call .word_digit
+	ld e, 10
+	call .word_digit
+	ld a, c
+	add "0"
+	ld [hli], a
+	ld [hl], "@"
+	pop de
+	ret
+.word_digit
+	ld d, "0" - 1
+.word_loop
+	inc d
+	ld a, c
+	sub e
+	ld c, a
+	ld a, b
+	sbc 0
+	ld b, a
+	jr nc, .word_loop
+	ld a, c
+	add e
+	ld c, a
+	ld a, b
+	adc 0
+	ld b, a
+	ld [hl], d
+	inc hl
+	ret
+.overflow
+	ld hl, wDexGridNumBuf
+	ld a, "?"
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], "@"
+	scf
 	ret
 
 DexGrid_DrawVWFNumber:
@@ -1724,8 +1811,8 @@ DexGrid_DrawTop:
 	ld hl, wDexGridHeader
 	ld a, DEXGRID_TOP_W
 	call DexGrid_SetCanvas
-	ld a, [wDexGridSpecies]
-	call DexGrid_NumberString
+	ld_word hl, wDexGridSpeciesIndex
+	call DexGrid_NumberStringWord
 	ld hl, wDexGridNumBuf
 	lb de, 92 - DEXGRID_TOP_X, 0
 	ld c, 3
@@ -1794,7 +1881,7 @@ DexGrid_DrawCounts:
 .count
 ; a = count, right-aligned in a 3-digit field from x = d
 	push de
-	call DexGrid_NumberString
+	call DexGrid_NumberStringWord
 	pop de
 	ld hl, wDexGridNumBuf
 	ld c, 2 ; the last digit always shows
@@ -1944,9 +2031,19 @@ DexGrid_RenderStrips:
 	add a
 	add c ; row * 5
 	add b
+	ld [wDexGridCell], a
 	call DexGrid_CellInfo
-	and a
+	ld b, a
+	ld a, [wDexGridCell]
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, wDexGridCellIndexes
+	add hl, de
+	ld a, [hli]
+	or [hl]
 	jr z, .next_col
+	ld a, b
 	ld [wDexGridCellSpecies], a
 	ld b, 1 ; gray
 	bit DEXGRID_SEEN_F, c
@@ -1962,8 +2059,23 @@ DexGrid_RenderStrips:
 .got_color
 	ld a, b
 	ld [wDexGridColor], a
-	ld a, [wDexGridCellSpecies]
-	call DexGrid_NumberString
+	ld a, [wDexGridStripRow]
+	ld e, a
+	add a
+	add a
+	add e
+	ld e, a
+	ld a, [wDexGridCellCol]
+	add e
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, wDexGridCellIndexes
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	call DexGrid_NumberStringWord
 	call DexGrid_CellLeft
 	add 28
 	ld d, a
@@ -2017,7 +2129,7 @@ DexGrid_CursorCell:
 	add a
 	add b
 	ld b, a
-	ld a, [wDexGridIndex]
+	ld a, [wDexGridIndex16]
 	sub b
 	ret
 

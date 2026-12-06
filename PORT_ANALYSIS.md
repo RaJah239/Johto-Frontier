@@ -892,3 +892,213 @@ and move storage must support a roster above 255; investigate packed
 12-bit storage at its later design checkpoint. No byte dictionary is
 adopted as the final storage design here. No manual hardware session is
 claimed. M3b is complete and stops for review; M3c has not begun.
+
+
+## M3c — Pokédex, menu and palette integration
+
+Started clean from approved M3b `90dde06a6` on `codex/16bit-migration`.
+M3b acceptance results are reused as the comparison baseline. This checkpoint
+changes the identity representation of the coupled dex list, cursor, search,
+flags and palette consumers together; splitting a word-list writer from its
+readers/skippers would leave an unbuildable or misaligned intermediate state.
+Dynamic translation remains dormant throughout.
+
+### Word lists, navigation and flags
+
+Both New/Johto and alphabetical ROM order tables contain stable words, with
+unchanged species ordering. Natural order generates words directly. Counts
+and absolute positions, search counts, scroll offsets and their backups are
+words. The seven/four-row listing cursor and five-column grid row/column
+coordinates remain screen-local bytes with explicit capacity assertions.
+The counted list holds 512 word entries plus a zero word sentinel; readers
+validate both the count and capacity and reject zero/$FFFE/$FFFF as species.
+A low byte $FF alone is never a terminator. Search compacts complete words;
+current-area insertion deduplicates whole indexes while retaining grass-
+then-surf encounter order. Type search uses the global base-data reader,
+not a temporary live ID or allocation.
+
+The selected global identity and fifteen grid cell identities are words.
+Existing byte art/menu fields remain static adapters while activation is
+disabled: unavailable words yield zero/failure and cannot alias a low ID.
+The word identity survives selection and number display independently.
+Number formatting handles 0..999 and emits explicit ??? above the existing
+three-digit interface limit. Grid byte-range numbers retain a specialized
+fast path. New-entry screens use a word formatting boundary without changing
+their interface, tile layout or graphics.
+
+`DexIndexFlagAction` accepts a one-based global word, explicit word bit limit
+and array pointer; it bounds checks before touching memory and rejects empty
+and reserved values. `CountDexFlags` counts meaningful bits into a word and
+ignores padding. Seen/caught wrappers restore BC/DE/HL, ROM/WRAM banks and
+stack without allocation or interrupt masking. Legacy setters/checkers and
+Egg rollback are static adapters until M3d. Grid counts, trainer-card and
+continue-menu counts and Oak rating buffers/thresholds use words. Oak's last
+rating now has a full-word maximum, with unchanged current-roster thresholds,
+text and sounds.
+
+### Memory ownership and palette keys
+
+No linked RAM allocation grows and no existing RAM symbol moves. The final
+layout reuses:
+
+| Owner | Bytes | Existing reservation |
+| --- | ---: | --- |
+| Word order list, 512 entries + zero sentinel | 1,026 | bank 3 $DBFC–$DFFD, unused legacy Tower tail |
+| Word cursor/count/selection/cell state | 52 | original 256-byte wPokedexOrder scratch |
+| Palette word keys, 32 entries | 64 | original 254-byte wMonPalOverrideSlots reservation |
+| Palette editor stable selection | 2 | existing exclusive debug-color map-union arm, after its 1,024-byte color table |
+| Oak word count buffers | 4 | existing Miscellaneous WRAM 1 union arm |
+
+The Tower RAM section uses explicit union arms to retain its original full
+4 KiB size and all legacy addresses. Assertions put the new list beyond the
+full six-Pokémon copy, the dormant 803-byte state and the old $D800 menu
+map; its final two legacy bytes remain outside the list. Targeted searches
+find no live consumers of the old tail labels or literal tail addresses.
+Bulk-write hooks and canaries must verify normal Tower, Factory, save,
+decompression and window routes at acceptance. A new game can clear this
+scratch before menu ownership; no active list is relied on across gameplay.
+Each list API switches to bank 3 for its bounded operation, then restores
+the caller bank and result flags, including early returns.
+
+The initial map-union list candidate was rejected during the return-path
+audit: CloseSubmenu redraws from existing map blocks. The final dex list and
+state do not overwrite those blocks, preserving temporary map edits exactly.
+The LCD/VBlank grid handlers continue to consume their existing fixed
+palette/OAM buffers; no ISR allocates, searches a translation table or uses
+the new list workspace. New-entry registration does not initialize the full
+dex list or disturb its bank-3 reservation.
+
+Palette runtime lookup compares stable word keys in a bounded 32-entry
+sidecar, independent of runtime handle assignment. Editor entry captures a
+stable selection once; variant loading and commit use that word rather than
+rereading a possibly reassigned live ID. ROM defaults use the M3a global
+palette reader. Rebuild/compaction reconstruct keys from the current static
+serialized identifiers; primary and backup serializers retain exactly their
+original 322-byte format and all 32 overrides. The existing M3a palette test
+now initializes count/entries through RebuildSlots instead of writing the
+removed dense byte lookup; every original assertion is retained.
+
+### Initial buildable checkpoint
+
+The word-list/cursor/flag API/palette core builds and passes 200 migration
+cases, 58 regressions plus the unchanged Gauntlet EXP expected failure,
+2 smoke tests, 4 tool tests, content validation and five-repeat gameplay
+benchmarks (27/8/8/199). Its isolated clean build matches ROM/symbol/map
+artifacts. A one-frame first-grid-page regression was investigated and
+removed with the original fast byte-range number formatter and a local
+static-ID boundary; all nine grid render/latency comparisons now pass.
+
+The remaining M3c task is to feed the selected/cell global words directly
+into menu seen/caught queries. Some core call sites still use static-byte
+flag adapters at this initial checkpoint. Convert them and add explicit
+handle-remapping fixtures before declaring M3c complete; general gameplay
+adapters and dynamic activation remain M3d gates.
+
+### Storage and activation gates
+
+Release seen/caught arrays remain 32 bytes each for 253 ordinary species,
+and all saves, previous-entry bytes, party/PC/Day Care records and palette
+entry formats remain unchanged. High-index tests use private emulator ROM
+runs and separate flag buffers with explicit bounds, never release roster
+or save expansion. A 257-species flag layout would need two extra WRAM bytes
+and four extra SRAM bytes across primary/backup; 512 species would need 64
+extra WRAM and 128 extra SRAM bytes. Serialized word palette keys would
+add 32 bytes per copy (64 total) if stored without a packed codec. None of
+these persistence allocations are implemented here.
+
+Before M3d activation, choose and prove capacity-preserving packed storage
+supporting more than 255 species and moves; investigate the requested
+12-bit approach at that design checkpoint. Grow/map global flags with the
+chosen roster, version/checksum both save copies and palette keys, and
+resolve previous-entry persistence, link compatibility, all live byte
+adapters/comparisons and root/union ownership. Global word lists/keys are
+not GC roots; the existing live icon/selection handle caches still require
+owner/lifetime gating before collection is enabled. Legacy script count
+results and critical-capture count thresholds remain byte consumers bounded
+by the unchanged roster; their activation audit must preserve custom effects.
+The 512-entry workspace and existing 999 display limit are explicit UI bounds,
+not a promise of unlimited roster storage. No M3d work or activation is begun.
+
+### Linked memory and clean-build ledger
+
+The working and isolated clean archive builds produce identical ROM,
+symbol and map artifacts under RGBDS 0.7.0. Mapper/header bytes remain
+$10/$06/$03: 2 MiB MBC3 with 32 KiB SRAM. Every one of the 16,636 original
+symbol entries at RAM addresses $A000 and above is retained. Net ROM
+increase from M3b is 1,548 bytes (ROM0 -6, ROMX +1,554).
+
+| Region | Used bytes | Free bytes |
+| --- | ---: | ---: |
+| ROM0 | 16,324 | 60 |
+| ROMX | 1,571,442 | 509,326 |
+| WRAM0 | 4,069 | 27 |
+| WRAMX | 28,628 | 44 |
+| SRAM | 32,155 | 613 |
+| HRAM | 127 | 0 |
+
+Changed ROM bank totals, used/free in bytes; all other bank totals retain
+the approved M3b ledger. Floating sections repack within the same ROM.
+
+| Region / bank (hex) | M3b used/free | M3c used/free |
+| --- | ---: | ---: |
+| ROM0 $00 | 16,330 / 54 | 16,324 / 60 |
+| ROMX $03 | 16,377 / 7 | 16,384 / 0 |
+| ROMX $09 | 16,383 / 1 | 16,384 / 0 |
+| ROMX $10 | 16,366 / 18 | 16,349 / 35 |
+| ROMX $1E | 16,336 / 48 | 16,366 / 18 |
+| ROMX $20 | 16,367 / 17 | 16,326 / 58 |
+| ROMX $21 | 16,382 / 2 | 16,377 / 7 |
+| ROMX $25 | 16,302 / 82 | 16,366 / 18 |
+| ROMX $26 | 16,383 / 1 | 16,352 / 32 |
+| ROMX $2A | 16,384 / 0 | 16,320 / 64 |
+| ROMX $2C | 16,383 / 1 | 16,299 / 85 |
+| ROMX $2D | 16,298 / 86 | 16,384 / 0 |
+| ROMX $2F | 16,327 / 57 | 16,343 / 41 |
+| ROMX $30 | 16,382 / 2 | 16,380 / 4 |
+| ROMX $32 | 16,307 / 77 | 16,384 / 0 |
+| ROMX $34 | 16,383 / 1 | 16,384 / 0 |
+| ROMX $37 | 16,384 / 0 | 16,296 / 88 |
+| ROMX $38 | 16,384 / 0 | 16,327 / 57 |
+| ROMX $39 | 16,369 / 15 | 16,383 / 1 |
+| ROMX $3B | 16,330 / 54 | 16,384 / 0 |
+| ROMX $3C | 16,382 / 2 | 16,295 / 89 |
+| ROMX $3D | 16,373 / 11 | 16,384 / 0 |
+| ROMX $3E | 16,384 / 0 | 16,383 / 1 |
+| ROMX $3F | 16,382 / 2 | 16,312 / 72 |
+| ROMX $41 | 13,087 / 3,297 | 14,692 / 1,692 |
+| ROMX $75 | 5,473 / 10,911 | 5,608 / 10,776 |
+
+All RAM bank totals are unchanged:
+
+| Region / bank (hex) | Used bytes | Free bytes |
+| --- | ---: | ---: |
+| SRAM $00 | 7,648 | 544 |
+| SRAM $01 | 8,151 | 41 |
+| SRAM $02 | 8,178 | 14 |
+| SRAM $03 | 8,178 | 14 |
+| WRAM0 $00 | 4,069 | 27 |
+| WRAMX $01 | 4,088 | 8 |
+| WRAMX $02 | 4,094 | 2 |
+| WRAMX $03 | 4,096 | 0 |
+| WRAMX $04 | 4,096 | 0 |
+| WRAMX $05 | 4,062 | 34 |
+| WRAMX $06 | 4,096 | 0 |
+| WRAMX $07 | 4,096 | 0 |
+| HRAM $00 | 127 | 0 |
+
+Artifact SHA-256:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| ROM | `93f74902c644d30146072efdcc0a67b3196cb2908a786985ae083d0ab336ac50` |
+| Symbols | `49d1f771f1f3784956b9ef127981a80f02c5eb464f4a784db290640ca389867d` |
+| Map | `3e6b72f8c35453f42a039e2d7c221d68dda902c78e474813ab75330ba44f8d00` |
+
+The twelve existing PNG warnings match the M3b clean build after removing
+interleaved parallel-build command output; there are no assembler/linker
+warnings. No ROM or RAM capacity, mapper, toolchain, save field or permanent
+roster change is introduced.
+
+### Verification record
+
+Final full-suite, content, Tower arrival and benchmark acceptance pending.

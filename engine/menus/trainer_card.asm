@@ -226,12 +226,11 @@ TrainerCard_Page1_PrintDexCaught_GameTime:
 	ld de, .Badges
 	call PlaceString
 	ld hl, wPokedexCaught
-	ld b, wEndPokedexCaught - wPokedexCaught
-	call CountSetBits
-	ld de, wNumSetBits
+	ld bc, NUM_POKEMON
+	newfarcall CountDexFlags
 	hlcoord 15, 10
-	lb bc, 1, 3
-	call PrintNum
+	lb bc, 2, 3
+	newfarcall PrintDexCountDE
 
 ; Check if Battle Points have been unlocked, else skip
 	ld de, EVENT_BATTLE_POINTS_UNLOCKED

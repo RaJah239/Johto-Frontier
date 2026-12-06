@@ -292,3 +292,8 @@ DEF PARTY_LV EQU 220
 
 DEF CASINO_MON_LENGTH EQU 4
 DEF SPECIAL_ENCOUNTER_LENGTH EQU 8
+
+; Bounded word-list workspace, not a permanent roster expansion.
+DEF DEX_ORDER_CAPACITY EQU 512
+assert NUM_POKEMON <= DEX_ORDER_CAPACITY
+assert (DEX_ORDER_CAPACITY + 4) / 5 < 256 ; grid rows stay bounded bytes

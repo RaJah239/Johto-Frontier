@@ -155,15 +155,16 @@ def test_existing_shiny_and_palette_overrides():
     with Game() as g:
         reach_town(g)
         bank, slots = g.symbol('wMonPalOverrideSlots')
-        g.gb.memory[bank, slots + 1] = 1
+        g.write('wMonPalOverrideCount', b'\x01')
         g.write('wMonPalOverrideEntries', bytes([1, 3, 1, 2, 3, 4, 5, 6, 7, 8]))
+        call_rom_routine(g, 'MonPalOverrides_RebuildSlots', wram_bank=5)
         for dvs, offset in [(b'\x00\x00', 2), (b'\xff\xff', 6)]:
             g.write('wTempMonDVs', dvs)
             call_rom_routine(g, 'GetMonNormalOrShinyPalettePointer', a=1,
                              bc=g.symbol('wTempMonDVs')[1], wram_bank=1)
             assert g.gb.register_file.HL == g.symbol('wMonPalOverrideEntries')[1] + offset
             assert g.gb.memory[0xFF70] & 7 == 1
-        g.gb.memory[bank, slots + 1] = 0
+        g.write('wMonPalOverrideCount', b'\x00')
         call_rom_routine(g, 'GetMonPalettePointer', a=1, wram_bank=1)
         assert g.gb.register_file.HL == g.symbol('PokemonPalettes')[1] + 8
 

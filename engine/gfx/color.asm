@@ -676,7 +676,7 @@ GetPlayerOrMonPalettePointer:
 
 GetFrontpicPalettePointer:
 	and a
-	jmp nz, GetMonNormalOrShinyPalettePointer
+	jr nz, GetMonNormalOrShinyPalettePointer
 	ld a, [wTrainerClass]
 
 GetTrainerPalettePointer:
@@ -712,31 +712,11 @@ _GetMonPalettePointer:
 	push af
 	ld a, BANK(wMonPalOverrideSlots)
 	ldh [rSVBK], a
-	; Species past the override table (e.g. EGG) have no entry; fall
-	; back to the ROM palette instead of reading out of bounds.
-	ld a, c
-	cp NUM_POKEMON + 1
-	jr nc, .no_override
-	ld a, c
-	ld e, a
-	ld d, 0
-	ld hl, wMonPalOverrideSlots
-	add hl, de
-	ld a, [hl]
-	and a
-	jr z, .no_override
-	; a = entry index + 1
-	dec a
-	ld l, a
-	ld h, 0
-	add hl, hl               ; * 2
-	ld d, h
-	ld e, l
-	add hl, hl               ; * 4
-	add hl, hl               ; * 8
-	add hl, de               ; * 10
-	ld de, wMonPalOverrideEntries + 2 ; skip species and flags
-	add hl, de
+	ld a, c ; static live adapter, independent of the dormant runtime map
+	newfarcall MonPalEdit_EntryPtr
+	jr c, .no_override
+	inc hl ; persistent species key
+	inc hl ; variant flags
 	pop af
 	ldh [rSVBK], a
 	ld a, c

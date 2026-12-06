@@ -121,7 +121,8 @@ Pokedex_DirectEntry::
 	ld [wPrevDexEntryJumptableIndex], a
 
 	xor a
-	ld [wDexListingScrollOffset], a
+	ld [wDexListingScrollOffset16], a
+	ld [wDexListingScrollOffset16 + 1], a
 	ld [wDexListingCursor], a
 
 	ld a, [wCurPartySpecies]
@@ -160,6 +161,9 @@ InitPokedex:
 	ld a, [wLastDexMode]
 	ld [wCurDexMode], a
 
+	call Pokedex_InitWordState
+	ld a, 7
+	ld [wDexListingHeight], a
 	call Pokedex_OrderMonsByMode
 	call Pokedex_InitCursorPosition
 	call Pokedex_GetLandmark
@@ -181,46 +185,36 @@ Pokedex_CheckUnlockedUnownMode:
 	ret
 
 Pokedex_InitCursorPosition:
-	ld hl, wPokedexOrder
-	ld a, [wPrevDexEntry]
+	ld a, [wPrevDexEntry] ; persistent previous-entry byte is still static
 	and a
 	ret z
-	cp NUM_POKEMON + 1
-	ret nc
-
-	ld b, a
-	ld a, [wDexListingEnd]
-	cp $8
-	jr c, .only_one_page
-
-	sub $7
-	ld c, a
-.loop1
+	ld d, a
+	ld e, 0
+	ld bc, 0
+.loop
+	push bc
+	push de
+	call Pokedex_ReadOrderWord
+	pop de
+	jr c, .absent
 	ld a, b
-	cp [hl]
-	ret z
-	inc hl
-	ld a, [wDexListingScrollOffset]
-	inc a
-	ld [wDexListingScrollOffset], a
-	dec c
-	jr nz, .loop1
-
-.only_one_page
-	ld c, $7
-.loop2
-	ld a, b
-	cp [hl]
-	ret z
-	inc hl
-	ld a, [wDexListingCursor]
-	inc a
-	ld [wDexListingCursor], a
-	dec c
-	jr nz, .loop2
-
-.done
+	and a
+	jr nz, .next
+	ld a, c
+	cp d
+	jr z, .found
+.next
+	pop bc
+	inc bc
+	jr .loop
+.absent
+	pop bc
 	ret
+.found
+	pop bc
+	ld h, b
+	ld l, c
+	jmp Pokedex_SetListingPosition
 
 Pokedex_GetLandmark:
 	ld a, [wMapGroup]
@@ -1211,7 +1205,8 @@ Pokedex_UpdateOptionScreen:
 	call Pokedex_OrderMonsByMode
 	call Pokedex_DisplayChangingModesMessage
 	xor a
-	ld [wDexListingScrollOffset], a
+	ld [wDexListingScrollOffset16], a
+	ld [wDexListingScrollOffset16 + 1], a
 	ld [wDexListingCursor], a
 	call Pokedex_InitCursorPosition
 
@@ -1294,8 +1289,9 @@ Pokedex_UpdateSearchScreen:
 	ld a, DEXSEARCH_SOURCE_TYPE
 	ld [wDexConvertedMonType], a
 	call Pokedex_SearchForMons
-	ld a, [wDexSearchResultCount]
-	and a
+	ld_word hl, wDexSearchResultCount16
+	ld a, h
+	or l
 	jr nz, .show_search_results
 
 ; No mon with matching types was found.
@@ -1312,8 +1308,9 @@ Pokedex_UpdateSearchScreen:
 	call Pokedex_SearchCurrentAreaMons
 	ld a, DEXSEARCH_SOURCE_CURRENT_AREA
 	ld [wDexConvertedMonType], a
-	ld a, [wDexSearchResultCount]
-	and a
+	ld_word hl, wDexSearchResultCount16
+	ld a, h
+	or l
 	jr nz, .show_search_results
 
 ; No mon in the current area was found.
@@ -1327,15 +1324,17 @@ Pokedex_UpdateSearchScreen:
 	jmp WaitBGMap
 
 .show_search_results
-	ld [wDexListingEnd], a
-	ld a, [wDexListingScrollOffset]
-	ld [wDexListingScrollOffsetBackup], a
+	ld_word hl, wDexSearchResultCount16
+	st_word wDexListingEnd16, hl
+	ld_word hl, wDexListingScrollOffset16
+	st_word wDexListingScrollOffsetBackup16, hl
 	ld a, [wDexListingCursor]
 	ld [wDexListingCursorBackup], a
 	ld a, [wPrevDexEntry]
 	ld [wPrevDexEntryBackup], a
 	xor a
-	ld [wDexListingScrollOffset], a
+	ld [wDexListingScrollOffset16], a
+	ld [wDexListingScrollOffset16 + 1], a
 	ld [wDexListingCursor], a
 	call Pokedex_BlackOutBG
 	ld a, DEXSTATE_SEARCH_RESULTS_SCR
@@ -1414,8 +1413,8 @@ Pokedex_UpdateSearchResultsScreen:
 	ret
 
 .return_to_search_screen
-	ld a, [wDexListingScrollOffsetBackup]
-	ld [wDexListingScrollOffset], a
+	ld_word hl, wDexListingScrollOffsetBackup16
+	st_word wDexListingScrollOffset16, hl
 	ld a, [wDexListingCursorBackup]
 	ld [wDexListingCursor], a
 	ld a, [wPrevDexEntryBackup]
@@ -1568,8 +1567,8 @@ Pokedex_NextOrPreviousDexEntry:
 	ret nz ; (nc) opened from the party menu: stay on this entry
 	ld a, [wDexListingCursor]
 	ld [wBackupDexListingCursor], a
-	ld a, [wDexListingScrollOffset]
-	ld [wBackupDexListingPage], a
+	ld_word hl, wDexListingScrollOffset16
+	st_word wBackupDexListingPage16, hl
 	ld hl, hJoyLast
 	ld a, [hl]
 	and D_UP
@@ -1581,10 +1580,6 @@ Pokedex_NextOrPreviousDexEntry:
 	ret
 
 .up
-	ld a, [wDexListingHeight]
-	ld d, a
-	ld a, [wDexListingEnd]
-	ld e, a
 	call Pokedex_ListingMoveCursorUp
 	jr nc, .nope
 	call Pokedex_GetSelectedMon
@@ -1593,10 +1588,6 @@ Pokedex_NextOrPreviousDexEntry:
 	jr .up
 
 .down
-	ld a, [wDexListingHeight]
-	ld d, a
-	ld a, [wDexListingEnd]
-	ld e, a
 	call Pokedex_ListingMoveCursorDown
 	jr nc, .nope
 	call Pokedex_GetSelectedMon
@@ -1610,111 +1601,12 @@ Pokedex_NextOrPreviousDexEntry:
 .nope
 	ld a, [wBackupDexListingCursor]
 	ld [wDexListingCursor], a
-	ld a, [wBackupDexListingPage]
-	ld [wDexListingScrollOffset], a
+	ld_word hl, wBackupDexListingPage16
+	st_word wDexListingScrollOffset16, hl
 	and a
 	ret
 
-Pokedex_ListingHandleDPadInput:
-; Handles D-pad input for a list of Pokémon.
-	ld a, [wDexListingHeight]
-	ld d, a
-	ld a, [wDexListingEnd]
-	ld e, a
-	ld hl, hJoyLast
-	ld a, [hl]
-	and D_UP
-	jr nz, Pokedex_ListingMoveCursorUp
-	ld a, [hl]
-	and D_DOWN
-	jr nz, Pokedex_ListingMoveCursorDown
-	ld a, d
-	cp e
-	jr nc, Pokedex_ListingPosStayedSame
-	ld a, [hl]
-	and D_LEFT
-	jr nz, Pokedex_ListingMoveUpOnePage
-	ld a, [hl]
-	and D_RIGHT
-	jr nz, Pokedex_ListingMoveDownOnePage
-	jr Pokedex_ListingPosStayedSame
-
-Pokedex_ListingMoveCursorUp:
-	ld hl, wDexListingCursor
-	ld a, [hl]
-	and a
-	jr z, .try_scrolling
-	dec [hl]
-	jr Pokedex_ListingPosChanged
-.try_scrolling
-	ld hl, wDexListingScrollOffset
-	ld a, [hl]
-	and a
-	jr z, Pokedex_ListingPosStayedSame
-	dec [hl]
-	jr Pokedex_ListingPosChanged
-
-Pokedex_ListingMoveCursorDown:
-	ld hl, wDexListingCursor
-	ld a, [hl]
-	inc a
-	cp e
-	jr nc, Pokedex_ListingPosStayedSame
-	cp d
-	jr nc, .try_scrolling
-	inc [hl]
-	jr Pokedex_ListingPosChanged
-.try_scrolling
-	ld hl, wDexListingScrollOffset
-	add [hl]
-	cp e
-	jr nc, Pokedex_ListingPosStayedSame
-	inc [hl]
-	jr Pokedex_ListingPosChanged
-
-Pokedex_ListingMoveUpOnePage:
-	ld hl, wDexListingScrollOffset
-	ld a, [hl]
-	and a
-	jr z, Pokedex_ListingPosStayedSame
-	cp d
-	jr nc, .not_near_top
-; If we're already less than page away from the top, go to the top.
-	xor a
-	ld [hl], a
-	jr Pokedex_ListingPosChanged
-.not_near_top
-	sub d
-	ld [hl], a
-	jr Pokedex_ListingPosChanged
-
-Pokedex_ListingMoveDownOnePage:
-; When moving down a page, the return value always report a change in position.
-	ld hl, wDexListingScrollOffset
-	ld a, d
-	add a
-	add [hl]
-	jr c, .near_bottom
-	cp e
-	jr c, .not_near_bottom
-.near_bottom
-	ld a, e
-	sub d
-	ld [hl], a
-	jr Pokedex_ListingPosChanged
-.not_near_bottom
-	ld a, [hl]
-	add d
-	ld [hl], a
-	jr Pokedex_ListingPosChanged
-
-Pokedex_ListingPosStayedSame:
-	and a
-	ret
-
-Pokedex_ListingPosChanged:
-	scf
-	ret
+INCLUDE "engine/pokedex/word_cursor.asm"
 
 Pokedex_FillColumn:
 ; Fills a column starting at hl, going downwards.
@@ -1801,9 +1693,11 @@ Pokedex_DrawDexEntryScreenBG:
  	ld [hli], a
  	ld a, $e8 ; .
  	ld [hli], a
- 	ld de, wTempSpecies
- 	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
- 	call PrintNum
+	ld a, [wTempSpecies] ; static live boundary, dynamic activation disabled
+	ld e, a
+	ld d, 0
+	lb bc, PRINTNUM_LEADINGZEROS | 2, 3
+	newfarcall PrintDexCountDE
  ; up/down arrow indicators (none when opened from the party menu)
  	ldh a, [hDexDirectEntry]
  	and a
@@ -1981,10 +1875,9 @@ Pokedex_DrawSearchResultsScreenBG:
 	ld de, .AreaTimeLabel
 	call PlaceString
 .print_count
-	ld de, wDexSearchResultCount
+	ld de, wDexSearchResultCount16
 	hlcoord 1, 16
-	lb bc, 1, 3
-	call PrintNum
+	call Pokedex_PrintWordNumber
 	hlcoord 8, 0
 	ld [hl], $59
 	hlcoord 8, 1
@@ -2292,29 +2185,23 @@ Pokedex_PrintListing:
 	ld a, " "
 	call Pokedex_FillBox
 
-; Load de with wPokedexOrder + [wDexListingScrollOffset]
-	ld a, [wDexListingScrollOffset]
-	ld e, a
-	ld d, 0
-	ld hl, wPokedexOrder
-	add hl, de
-	ld e, l
-	ld d, h
+	ld_word bc, wDexListingScrollOffset16
 	hlcoord 0, 2
 	ld a, [wDexListingHeight]
 .loop
 	push af
-	ld a, [de]
-	ld [wTempSpecies], a ; also sets wNamedObjectIndex
-	assert wTempSpecies == wNamedObjectIndex
-	push de
+	push bc
+	push hl
+	call Pokedex_ReadOrderWord
+	call Pokedex_SetSelectedIndex
+	pop hl
 	push hl
 	call .PrintEntry
 	pop hl
 	ld de, 2 * SCREEN_WIDTH
 	add hl, de
-	pop de
-	inc de
+	pop bc
+	inc bc
 	pop af
 	dec a
 	jr nz, .loop
@@ -2342,9 +2229,8 @@ Pokedex_PrintNumberIfOldMode:
 	push hl
 	ld de, -SCREEN_WIDTH
 	add hl, de
-	ld de, wTempSpecies
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
-	call PrintNum
+	ld de, wDexSelectedIndex
+	call Pokedex_PrintWordNumber
 	pop hl
 	ret
 
@@ -2399,19 +2285,15 @@ Pokedex_DrawFootprint:
 	ret
 
 Pokedex_GetSelectedMon:
-; Gets the species of the currently selected Pokémon. This corresponds to the
-; position of the cursor in the main listing, but this function can be used
-; on all Pokédex screens.
+	ld_word hl, wDexListingScrollOffset16
 	ld a, [wDexListingCursor]
-	ld hl, wDexListingScrollOffset
-	add [hl]
-	ld e, a
-	ld d, 0
-	ld hl, wPokedexOrder
-	add hl, de
-	ld a, [hl]
-	ld [wTempSpecies], a
-	ret
+	ld c, a
+	ld b, 0
+	add hl, bc
+	ld b, h
+	ld c, l
+	call Pokedex_ReadOrderWord
+	jr Pokedex_SetSelectedIndex
 
 Pokedex_CheckCaught:
 	push de
@@ -2435,93 +2317,94 @@ Pokedex_CheckSeen:
 	pop de
 	ret
 
+INCLUDE "engine/pokedex/word_list.asm"
+
 Pokedex_OrderMonsByMode:
-	ld hl, wPokedexOrder
-	ld bc, wPokedexOrderEnd - wPokedexOrder
+	dex_list_call .Order
+.Order
+	ld hl, wDexOrderWords
+	ld bc, wDexOrderWordsEnd - wDexOrderWords
 	xor a
 	call ByteFill
+	ld [wDexListingEnd16], a
+	ld [wDexListingEnd16 + 1], a
 	ld a, [wCurDexMode]
-	ld hl, .Jumptable
-	call Pokedex_LoadPointer
-	jp hl
-
-.Jumptable:
-	dw .NewMode
-	dw .OldMode
-	dw Pokedex_ABCMode
-
-.NewMode:
-	ld de, NewPokedexOrder
-	ld hl, wPokedexOrder
-	ld c, NUM_POKEMON
-.loopnew
-	ld a, [de]
-	inc de
-	ld [hli], a
-	dec c
-	jr nz, .loopnew
-	jr .FindLastSeen
-
-.OldMode:
-	ld hl, wPokedexOrder
-	ld a, $1
-	ld c, NUM_POKEMON
-.loopold
-	ld [hli], a
-	inc a
-	dec c
-	jr nz, .loopold
-	; fallthrough
-
-.FindLastSeen:
-	ld hl, wPokedexOrder + NUM_POKEMON - 1
-	ld d, NUM_POKEMON
-	ld e, d
-.loopfindend
-	ld a, [hld]
-	ld [wTempSpecies], a
-	call Pokedex_CheckSeen
-	jr nz, .foundend
-	dec d
-	dec e
-	jr nz, .loopfindend
-.foundend
+	cp DEXMODE_ABC
+	jr z, Pokedex_ABCMode
+	cp DEXMODE_OLD
+	jr z, .old
+	ld hl, NewPokedexOrder
+	ld de, wDexOrderWords
+	ld bc, NUM_POKEMON * 2
+	call CopyBytes
+	jr .find_last
+.old
+	ld hl, wDexOrderWords
+	ld bc, 1
+.loop_old
+	ld [hl], c
+	inc hl
+	ld [hl], b
+	inc hl
+	inc bc
+	ld a, c
+	cp LOW(NUM_POKEMON + 1)
+	jr nz, .loop_old
+	ld a, b
+	cp HIGH(NUM_POKEMON + 1)
+	jr nz, .loop_old
+.find_last
+	ld de, NUM_POKEMON
+	ld hl, wDexOrderWords + (NUM_POKEMON - 1) * 2
+.loop_last
+	ld c, [hl]
+	inc hl
+	ld b, [hl]
+	dec hl
+	newfarcall CheckDexSeenIndex
+	jr nz, .found
+	dec hl
+	dec hl
+	dec de
 	ld a, d
-	ld [wDexListingEnd], a
+	or e
+	jr nz, .loop_last
+.found
+	st_word wDexListingEnd16, de
 	ret
 
 Pokedex_ABCMode:
-	xor a
-	ld [wDexListingEnd], a
-	ld hl, wPokedexOrder
-	ld de, AlphabeticalPokedexOrder
-	ld c, NUM_POKEMON
-.loop1abc
+	dex_list_call .ABC
+.ABC
+	ld hl, AlphabeticalPokedexOrder
+	ld de, wDexOrderWords
+	ld bc, NUM_POKEMON
+.loop
 	push bc
-	ld a, [de]
-	ld [wTempSpecies], a
-	call Pokedex_CheckSeen
-	jr z, .skipabc
-	ld a, [wTempSpecies]
-	ld [hli], a
-	ld a, [wDexListingEnd]
-	inc a
-	ld [wDexListingEnd], a
-
-.skipabc
-	inc de
-	pop bc
-	dec c
-	jr nz, .loop1abc
-	ld a, [wDexListingEnd]
-	ld c, 0
-.loop2abc
-	cp NUM_POKEMON
-	ret z
-	ld [hl], c
+	ld c, [hl]
 	inc hl
-	inc a
-	jr .loop2abc
+	ld b, [hl]
+	inc hl
+	newfarcall CheckDexSeenIndex
+	jr z, .skip
+	ld a, c
+	ld [de], a
+	inc de
+	ld a, b
+	ld [de], a
+	inc de
+	push hl
+	ld_word hl, wDexListingEnd16
+	inc hl
+	st_word wDexListingEnd16, hl
+	pop hl
+.skip
+	pop bc
+	dec bc
+	ld a, b
+	or c
+	jr nz, .loop
+	ret
 
 INCLUDE "data/pokemon/dex_order_alpha.asm"
 
@@ -2748,70 +2631,94 @@ Pokedex_SearchForMons:
 	add hl, de
 	ld a, [hl]
 	ld [wDexConvertedMonType], a
-	ld hl, wPokedexOrder
-	ld de, wPokedexOrder
-	ld c, NUM_POKEMON
+	dex_list_call .Filter
+.Filter
+	ld hl, wDexOrderWords
+	ld de, wDexOrderWords
+	ld_word bc, wDexListingEnd16
 	xor a
-	ld [wDexSearchResultCount], a
+	ld [wDexSearchResultCount16], a
+	ld [wDexSearchResultCount16 + 1], a
 .loop
+	ld a, b
+	or c
+	jr z, Pokedex_ClearRemainingSearchResults
 	push bc
-	ld a, [hl]
-	and a
-	jr z, .next_mon
-	ld [wTempSpecies], a
-	ld [wCurSpecies], a
-	; call Pokedex_CheckCaught
-	call Pokedex_CheckSeen
+	ld c, [hl]
+	inc hl
+	ld b, [hl]
+	inc hl
+	newfarcall CheckDexSeenIndex
 	jr z, .next_mon
 	push hl
 	push de
-	call GetBaseData
+	push bc
+	newfarcall GetSpeciesBaseDataPointer
+	jr c, .no_type
+	ld de, BASE_TYPE_1 - 1 ; packed ROM records omit the dex byte
+	add hl, de
+	push af
+	call GetFarByte
+	ld c, a
+	ld a, [wDexConvertedMonType]
+	cp c
+	jr z, .type_found
+	pop af
+	inc hl
+	call GetFarByte
+	ld c, a
+	ld a, [wDexConvertedMonType]
+	cp c
+	jr .type_done
+.type_found
+	pop af
+	xor a
+	jr .type_done
+.no_type
+	ld a, 1
+	and a
+.type_done
+	pop bc
 	pop de
 	pop hl
-	ld a, [wDexConvertedMonType]
-	ld b, a
-	ld a, [wBaseType1]
-	cp b
-	jr z, .match_found
-	ld a, [wBaseType2]
-	cp b
 	jr nz, .next_mon
-
-.match_found
-	ld a, [wTempSpecies]
+	ld a, c
 	ld [de], a
 	inc de
-	ld a, [wDexSearchResultCount]
-	inc a
-	ld [wDexSearchResultCount], a
-
-.next_mon
+	ld a, b
+	ld [de], a
+	inc de
+	push hl
+	ld_word hl, wDexSearchResultCount16
 	inc hl
+	st_word wDexSearchResultCount16, hl
+	pop hl
+.next_mon
 	pop bc
-	dec c
-	jr nz, .loop
-
-	; fallthrough
+	dec bc
+	jr .loop
 
 Pokedex_ClearRemainingSearchResults:
-	ld a, [wDexSearchResultCount]
-	ld e, a
-	ld d, 0
-	ld hl, wPokedexOrder
+	dex_list_call .Clear
+.Clear
+	ld_word hl, wDexSearchResultCount16
+	st_word wDexListingEnd16, hl
+	add hl, hl
+	ld de, wDexOrderWords
 	add hl, de
-	ld c, 0
-
-.zero_remaining_mons
-	cp NUM_POKEMON
-	ret z
-	ld [hl], c
-	inc hl
-	inc a
-	jr .zero_remaining_mons
+	ld a, LOW(wDexOrderWordsEnd)
+	sub l
+	ld c, a
+	ld a, HIGH(wDexOrderWordsEnd)
+	sbc h
+	ld b, a
+	xor a
+	jmp ByteFill
 
 Pokedex_SearchCurrentAreaMons:
 	xor a
-	ld [wDexSearchResultCount], a
+	ld [wDexSearchResultCount16], a
+	ld [wDexSearchResultCount16 + 1], a
 	call Pokedex_SearchCurrentArea_GetSectionFlags
 	bit 0, a
 	call nz, .AddGrassMons
@@ -2838,11 +2745,13 @@ Pokedex_SearchCurrentAreaMons:
 	ld b, NUM_GRASSMON
 .next_grass_mon
 	inc hl
-	ld a, BANK(JohtoGrassWildMons)
-	call GetFarSpeciesID
 	push hl
 	push bc
-	call nc, Pokedex_AddSearchResult
+	ld a, BANK(JohtoGrassWildMons)
+	call GetFarWord
+	ld b, h
+	ld c, l
+	call Pokedex_AppendSearchIndex
 	pop bc
 	pop hl
 	inc hl
@@ -2859,11 +2768,13 @@ Pokedex_SearchCurrentAreaMons:
 	ld b, NUM_WATERMON
 .next_surf_mon
 	inc hl
-	ld a, BANK(JohtoWaterWildMons)
-	call GetFarSpeciesID
 	push hl
 	push bc
-	call nc, Pokedex_AddSearchResult
+	ld a, BANK(JohtoWaterWildMons)
+	call GetFarWord
+	ld b, h
+	ld c, l
+	call Pokedex_AppendSearchIndex
 	pop bc
 	pop hl
 	inc hl
@@ -2872,28 +2783,11 @@ Pokedex_SearchCurrentAreaMons:
 	jr nz, .next_surf_mon
 	ret
 
+; Legacy static-byte caller boundary, kept for existing callers.
 Pokedex_AddSearchResult:
-	ld e, a
-	ld hl, wPokedexOrder
-	ld a, [wDexSearchResultCount]
-	ld b, a
-.loop
-	ld a, b
-	and a
-	jr z, .append
-	ld a, [hli]
-	cp e
-	ret z
-	dec b
-	jr .loop
-
-.append
-	ld a, e
-	ld [hl], a
-	ld a, [wDexSearchResultCount]
-	inc a
-	ld [wDexSearchResultCount], a
-	ret
+	ld c, a
+	ld b, 0
+	jmp Pokedex_AppendSearchIndex
 
 Pokedex_SearchCurrentArea_GetSectionFlags:
 ; bit 0 = grass, bit 1 = surf

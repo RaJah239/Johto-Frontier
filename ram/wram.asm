@@ -761,7 +761,23 @@ ENDU
 UNION
 ; pokedex
 wPokedexDataStart::
-wPokedexOrder:: ds $100 ; >= NUM_POKEMON
+wPokedexOrder:: ; retained reservation and addresses; identity list is banked
+wDexWordState::
+wDexListingScrollOffset16:: dw
+wDexListingEnd16:: dw
+wDexSearchResultCount16:: dw
+wDexListingScrollOffsetBackup16:: dw
+wBackupDexListingPage16:: dw
+wDexGridIndex16:: dw
+wDexSelectedIndex:: dw
+wDexGridSpeciesIndex:: dw
+wDexGridCellIndexScratch:: dw
+wDexGridCellIndexes:: ds 15 * 2
+wDexDisplayNumber:: dw ; big endian, PrintNum boundary only
+wDexWordStateMagic:: dw
+wDexWordStateEnd::
+	ds $100 - (@ - wPokedexOrder)
+assert @ - wPokedexOrder == $100
 wPokedexOrderEnd::
 wDexListingScrollOffset:: db ; offset of the first displayed entry from the start
 wDexListingCursor:: db ; Dex cursor
@@ -999,6 +1015,7 @@ SECTION UNION "Overworld Map", WRAM0
 
 ; debug color picker
 wDebugOriginalColors:: ds 256 * 4
+wMonPalEditSpeciesIndex:: dw ; stable key, editor owns this map-union arm
 
 
 SECTION UNION "Overworld Map", WRAM0
@@ -1748,6 +1765,8 @@ SECTION UNION "Miscellaneous WRAM 1", WRAMX
 ; prof. oak's pc
 wTempPokedexSeenCount:: db
 wTempPokedexCaughtCount:: db
+wTempPokedexSeenCount16:: dw ; big-endian display words, same exclusive union
+wTempPokedexCaughtCount16:: dw
 
 
 SECTION UNION "Miscellaneous WRAM 1", WRAMX
@@ -3166,7 +3185,7 @@ wPokeAnimStructEnd::
 wPokeAnimLoopStop:: db
 
 
-SECTION "Battle Tower RAM", WRAMX
+SECTION UNION "Battle Tower RAM", WRAMX
 
 	ds 1
 w3_d001:: ds 1
@@ -3283,6 +3302,18 @@ NEXTU
 	ds $98
 w3_de00:: ds $200
 ENDU
+
+
+SECTION UNION "Battle Tower RAM", WRAMX
+
+; Unreferenced legacy tail, beyond the active six-mon copy, M2 state,
+; room-choice byte and old menu tilemap. This list contains global words.
+	ds $bfc
+wDexOrderWords:: ds 2 * (DEX_ORDER_CAPACITY + 1)
+wDexOrderWordsEnd::
+assert wDexOrderWords == $dbfc && wDexOrderWordsEnd == $dffe
+assert wDexOrderWords >= w3_d800 + BG_MAP_WIDTH * SCREEN_HEIGHT
+assert wDexOrderWords > wIndexInfrastructureEnd
 
 
 SECTION "Metatiles", WRAMX
@@ -3500,8 +3531,11 @@ SECTION "Mon Palette Overrides", WRAMX[$d462], BANK[5]
 ; bank as wBGPals1 (bank 5) because the palette loaders select that bank
 ; before dereferencing the pointers returned by _GetMonPalettePointer.
 wMonPalOverrideCount:: db
-; wMonPalOverrideSlots[species] is (entry index + 1), or 0 if the species
-; has no override.
+; Stable word keys for the 32 runtime override entries. The old dense
+; byte lookup reservation is retained, so later symbols do not move.
+; Serialized ten-byte entries remain unchanged until the storage checkpoint.
+assert MAX_MON_PAL_OVERRIDES * 2 <= NUM_POKEMON + 1
+wMonPalOverrideIndexKeys::
 wMonPalOverrideSlots:: ds NUM_POKEMON + 1
 ; Each entry: species, flags, normal palette (4 bytes), shiny palette (4 bytes).
 wMonPalOverrideEntries:: ds MAX_MON_PAL_OVERRIDES * MON_PAL_OVERRIDE_SIZE

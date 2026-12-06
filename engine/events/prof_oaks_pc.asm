@@ -26,22 +26,31 @@ ProfOaksPCRating:
 Rate:
 ; calculate Seen/Owned
 	ld hl, wPokedexSeen
-	ld b, wEndPokedexSeen - wPokedexSeen
-	call CountSetBits
-	ld [wTempPokedexSeenCount], a
+	ld bc, NUM_POKEMON
+	newfarcall CountDexFlags
+	ld a, d
+	ld [wTempPokedexSeenCount16], a
+	ld a, e
+	ld [wTempPokedexSeenCount16 + 1], a
 	ld hl, wPokedexCaught
-	ld b, wEndPokedexCaught - wPokedexCaught
-	call CountSetBits
-	ld [wTempPokedexCaughtCount], a
+	ld bc, NUM_POKEMON
+	newfarcall CountDexFlags
+	ld a, d
+	ld [wTempPokedexCaughtCount16], a
+	ld a, e
+	ld [wTempPokedexCaughtCount16 + 1], a
 
 ; print appropriate rating
 	call .UpdateRatingBuffers
 	ld hl, OakPCText3
 	call PrintText
 	call JoyWaitAorB
-	ld a, [wTempPokedexCaughtCount]
+	ld a, [wTempPokedexCaughtCount16]
+	ld b, a
+	ld a, [wTempPokedexCaughtCount16 + 1]
+	ld c, a
 	ld hl, OakRatings
-	call FindOakRating
+	call FindOakRatingWord
 	push de
 	call PrintText
 	pop de
@@ -49,10 +58,10 @@ Rate:
 
 .UpdateRatingBuffers:
 	ld hl, wStringBuffer3
-	ld de, wTempPokedexSeenCount
+	ld de, wTempPokedexSeenCount16
 	call .UpdateRatingBuffer
 	ld hl, wStringBuffer4
-	ld de, wTempPokedexCaughtCount
+	ld de, wTempPokedexCaughtCount16
 	; fallthrough
 
 .UpdateRatingBuffer:
@@ -61,23 +70,28 @@ Rate:
 	ld bc, ITEM_NAME_LENGTH
 	call ByteFill
 	pop hl
-	lb bc, PRINTNUM_LEFTALIGN | 1, 3
+	lb bc, PRINTNUM_LEFTALIGN | 2, 3
 	jmp PrintNum
 
 FindOakRating:
-; return sound effect in de
-; return text pointer in hl
-	nop
 	ld c, a
+	ld b, 0
+FindOakRatingWord::
+; BC = word count. Thresholds are word fields, final threshold $ffff.
 .loop
-	ld a, [hli]
-	cp c
-	jr nc, .match
-rept 4
+	ld e, [hl]
 	inc hl
-endr
+	ld d, [hl]
+	inc hl
+	ld a, e
+	sub c
+	ld a, d
+	sbc b
+	jr nc, .match
+	rept 4
+		inc hl
+	endr
 	jr .loop
-
 .match
 	ld a, [hli]
 	ld e, a

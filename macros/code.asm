@@ -113,3 +113,60 @@ MACRO far_species_end
 	inc a
 	pop hl
 ENDM
+
+; Word state is little endian; PrintNum's big-endian boundary is explicit.
+MACRO ld_word
+	if STRCMP("\1", "hl") == 0
+		ld a, [\2]
+		ld l, a
+		ld a, [\2 + 1]
+		ld h, a
+	elif STRCMP("\1", "bc") == 0
+		ld a, [\2]
+		ld c, a
+		ld a, [\2 + 1]
+		ld b, a
+	elif STRCMP("\1", "de") == 0
+		ld a, [\2]
+		ld e, a
+		ld a, [\2 + 1]
+		ld d, a
+	else
+		fail "Unsupported word register"
+	endc
+ENDM
+MACRO st_word
+	if STRCMP("\2", "hl") == 0
+		ld a, l
+		ld [\1], a
+		ld a, h
+	elif STRCMP("\2", "bc") == 0
+		ld a, c
+		ld [\1], a
+		ld a, b
+	elif STRCMP("\2", "de") == 0
+		ld a, e
+		ld [\1], a
+		ld a, d
+	else
+		fail "Unsupported word register"
+	endc
+	ld [\1 + 1], a
+ENDM
+
+; Wrapper for mainline dex routines with no HL return contract.
+; No A input. Every early return restores SVBK; callee AF/BC/DE results survive.
+MACRO dex_list_call
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wDexOrderWords)
+	ldh [rSVBK], a
+	call \1
+	push af
+	pop hl
+	pop af
+	ldh [rSVBK], a
+	push hl
+	pop af
+	ret
+ENDM

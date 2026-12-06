@@ -99,7 +99,7 @@ test-migration: johtofrontier.gbc
 		tests/emulator/test_m3a.py tests/emulator/test_m3b_wild.py \
 		tests/emulator/test_m3b_trainers.py tests/emulator/test_m3b_facilities.py \
 		tests/emulator/test_m3b_evolutions.py tests/emulator/test_m3b_gifts.py \
-		tests/emulator/test_m3b_remaining.py
+		tests/emulator/test_m3b_remaining.py tests/emulator/test_m3c.py
 
 test-tools:
 	$(TEST_PYTHON) tools/test_content_tools.py

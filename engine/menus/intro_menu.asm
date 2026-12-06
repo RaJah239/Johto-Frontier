@@ -506,16 +506,11 @@ Continue_DisplayPokedexNumCaught:
 	ret z
 	push hl
 	ld hl, wPokedexCaught
-if NUM_POKEMON % 8
-	ld b, NUM_POKEMON / 8 + 1
-else
-	ld b, NUM_POKEMON / 8
-endc
-	call CountSetBits
+	ld bc, NUM_POKEMON
+	newfarcall CountDexFlags
 	pop hl
-	ld de, wNumSetBits
-	lb bc, 1, 3
-	jmp PrintNum
+	lb bc, 2, 3
+	farjp PrintDexCountDE
 
 Continue_DisplayGameTime:
 	ld de, wGameTimeHours
