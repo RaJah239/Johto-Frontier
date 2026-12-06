@@ -130,10 +130,33 @@ _\1TableGarbageCollection:
 	push de
 	___conversion_bitmap_initialize w\1IndexTable, \2_TABLE, .mark
 	ld hl, \1IndexRoots
+	if !STRCMP("\1", "Pokemon")
+		; Guard 1 selects the raw test API. Scoped calls install owner + 1
+		; only after entering the same non-reentrant critical section.
+		ld a, [wIndexCollectionGuard]
+		dec a
+		jr z, .descriptor
+		dec a
+		add a
+		ld e, a
+		ld d, 0
+		ld hl, SpeciesOwnerPointers
+		add hl, de
+		ld a, [hli]
+		ld h, [hl]
+		ld l, a
+	endc
 .descriptor
 	ld a, [hli]
 	cp $ff
 	jr z, .sweep
+	if !STRCMP("\1", "Pokemon")
+		cp $fe
+		jr nz, .bank
+		ld hl, SpeciesCommonRoots
+		jr .descriptor
+	.bank
+	endc
 	ldh [rSVBK], a
 	ld a, [hli]
 	ld e, a
@@ -247,3 +270,4 @@ MACRO index_roots
 ENDM
 
 INCLUDE "engine/index/roots.asm"
+INCLUDE "engine/index/runtime_species.asm"

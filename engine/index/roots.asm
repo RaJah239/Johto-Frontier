@@ -49,6 +49,25 @@ PokemonIndexRoots::
 	index_roots wLinkTradeGetmonSpecies, 1, 1
 	index_roots wOverworldMoveSpecies, 1, 1
 	index_roots wBT_OTTempMon1Species, 6, NICKNAMED_MON_STRUCT_LENGTH
+	; Raw diagnostic scan also covers the scoped runtime inventory. It
+	; deliberately sees mutually exclusive owners and may exhaust slots.
+	index_roots wBillsPC_PartyList, 28, 1
+	index_roots wBufferMonAltSpecies, 1, 1
+	index_roots wTempMailSpecies, 1, 1
+	index_roots wAISwitchedVs, 1, 1
+	index_roots wAIProtectMon, 1, 1
+	index_roots wWildMon, 1, 1
+	index_roots wCurIcon, 1, 1
+	index_roots wScriptVar, 1, 1
+	index_roots wDebugColorCurMon, 1, 1
+	index_roots wPrevDexEntry, 1, 1
+	index_roots wPrevDexEntryBackup, 1, 1
+	index_roots wLinkPartySpecies, 6, 1
+	index_roots wLinkPlayerPartyMon1Species, 6, PARTYMON_STRUCT_LENGTH
+	index_roots wPlayerTrademonSpecies, 1, 1
+	index_roots wOTTrademonSpecies, 1, 1
+	index_roots wHallOfFamePokemonListMon1Species, 6, HOF_MON_LENGTH
+	index_roots wHallOfFameTempMon1Species, 6, HOF_MON_LENGTH
 	db $ff
 MoveIndexRoots::
 	index_roots wPartyMon1Moves, 6, PARTYMON_STRUCT_LENGTH, 0

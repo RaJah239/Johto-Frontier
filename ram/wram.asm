@@ -3197,12 +3197,13 @@ w3_d090:: ds $70
 w3_d100::
 wBT_OTTrainer:: battle_tower_struct wBT_OT
 	ds $20
-wBT_TrainerTextIndex:: db
-	ds 1
+	ds 2 ; $d200 is inside the fifth opponent's EXP
 w3_d202:: battle_tower_struct w3_d202
 ; The six-mon copy is longer than the three-mon named structure.
 ; Keep its complete $d100..$d290 span and all following live addresses.
-w3_d2e2:: ds $1e
+w3_d2e2::
+wBT_TrainerTextIndex:: db ; intro through result, outside all six records
+	ds $1d
 
 ; Dormant M2a reservation. No gameplay code reads these fields yet.
 wIndexInfrastructure::
@@ -3250,6 +3251,8 @@ assert HIGH(wPokemonIndexTableEntryCache) == HIGH(wPokemonIndexTableLockedEntrie
 assert HIGH(wMoveIndexTableEntryCache) == HIGH(wMoveIndexTableLockedEntries - 1)
 assert wBT_OTTrainer == $d100
 assert wBT_OTTrainer + BATTLE_TOWER_STRUCT_LENGTH == $d291
+assert wBT_TrainerTextIndex >= wBT_OTTrainer + BATTLE_TOWER_STRUCT_LENGTH
+assert wBT_TrainerTextIndex < wIndexInfrastructure
 assert wBT_OTTrainer + BATTLE_TOWER_STRUCT_LENGTH <= wIndexInfrastructure
 ; Leave the remaining legacy reservation and its addresses intact.
 	ds $3f ; $d623..$d661
