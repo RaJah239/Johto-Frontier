@@ -1,5 +1,5 @@
 MACRO bt_mon
-	db \1 ; species
+	dw \1 ; global species
 	db \2 ; item
 	db \3, \4, \5, \6 ; moves
 ENDM
@@ -25,7 +25,7 @@ ENDM
 ;
 ; Pools hold 16-bit mon counts (see BATTLETOWER_CHALLENGE_POOL_ENTRY_LENGTH),
 ; and each pool lives in its own ROMX bank (see the SECTIONs below), so a
-; single pool can hold as many bt_mon records as fit in one bank (~2730).
+; single pool can hold as many bt_mon records as fit in one bank (~2340).
 ; A challenge's pools are treated as one concatenated list, so to store
 ; more mons than one bank allows, just declare another pool section and
 ; list it in that challenge's record in BattleTowerChallengePools below;

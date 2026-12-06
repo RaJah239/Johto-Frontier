@@ -691,3 +691,28 @@ Final M3b-wide regression/benchmark acceptance remains required after all
 families. The old trainer-preview fragment after the unconditional returns
 in ValidateTempWildMonSpecies is unreachable and has no external callers;
 its raw scans are historical dead code, not an active trainer reader.
+
+### Tower/Factory family
+
+`bt_mon` emits word species + byte item + four byte moves, seven ROM
+bytes. Pool divisibility/count assertions and selection's multiplier now
+use seven; the decoded prefix is explicitly six bytes. Decode validates
+the complete species before writing, then writes the existing byte ID and
+copies the remaining five fields. Clear length uses the decoded prefix,
+not the wider ROM stride. Empty, Egg and unsupported identities fail
+atomically. Pool selection propagates failure and the top-level party
+generators unwind their bank/stack/SRAM context without substituting an ID.
+
+No live party record, template, six-slot loop, 401-byte Tower copy region,
+SRAM record or previous-team history changes format. Current static IDs
+remain the history keys until the later storage/activation gate. Both
+normal Tower opponents and Factory player/offers use the same decoder.
+Frozen M3a data checks every pool field and every decoded prefix. New
+sentinel tests prove invalid words cannot partially overwrite scratch.
+Success flags are cleared explicitly before returning from generation,
+independently of Champ-selection branches and the caller's saved flags.
+Three facility probes plus the existing six-slot Factory exchange/resume
+and queued Factory/nested-menu tests pass; all three real Tower arrivals
+pass. The six-slot success probe computes slots 4–6 from the actual stride,
+because the legacy struct only names slots 1–3. Final M3b-wide verification
+remains required after the other families.

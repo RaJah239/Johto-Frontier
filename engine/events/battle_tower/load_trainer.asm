@@ -62,6 +62,13 @@ LoadOpponentTrainerAndPokemon:
 	call CopyBytes
 
 	call LoadRandomBattleTowerMon
+	jr nc, .loaded_party
+	pop af ; trainer index
+	pop af ; caller WRAM bank
+	ldh [rSVBK], a
+	scf
+	ret
+.loaded_party
 	pop af
 
 	ld hl, BattleTowerTrainerData
@@ -81,6 +88,7 @@ LoadOpponentTrainerAndPokemon:
 
 	pop af
 	ldh [rSVBK], a
+	and a ; success independent of the incoming caller flags
 
 	ret
 
@@ -95,6 +103,7 @@ LoadRandomBattleTowerMon:
 .FindARandomBattleTowerMon:
 	; Pick a compact mon from the pools of the selected challenge.
 	call PickRandomBattleTowerCompactMon
+	jr c, .invalid_pool
 	ld c, a ; selected species
 
 	; Ensure species uniqueness across the current generated team.
@@ -174,7 +183,14 @@ LoadRandomBattleTowerMon:
 	ld [sBTMonPrevTrainer2], a
 	ld a, [wBT_OTMon3]
 	ld [sBTMonPrevTrainer3], a
+	and a ; explicit success for the caller
 	jmp CloseSRAM
+
+.invalid_pool
+	pop bc
+	call CloseSRAM
+	scf
+	ret
 
 MaybeForceChampFinalMewtwo:
 ; The final battle of a Champ challenge always includes a Mewtwo,
@@ -311,6 +327,7 @@ PickRandomBattleTowerCompactMon:
 	ld c, e
 	add hl, bc ; x5
 	add hl, bc ; x6
+	add hl, bc ; x7
 	pop de ; de -> the pool entry
 ; hl += the pool's base address
 	ld a, [de]
@@ -325,8 +342,18 @@ PickRandomBattleTowerCompactMon:
 	ld h, a
 
 	ld a, b
-	call GetFarByte
+	call GetFarSpeciesID
 	pop de
+	ret c
+	and a
+	jr z, .invalid_species
+	cp NUM_POKEMON + 1
+	jr nc, .invalid_species
+	and a
+	ret
+.invalid_species
+	xor a
+	scf
 	ret
 
 BattleTowerRandomLessThanDE:
@@ -423,6 +450,7 @@ ExpandBattleTowerCompactMon:
 	push de
 	call ExpandBattleTowerCompactMonToTemp
 	pop de
+	ret c
 	ld hl, wBT_OTTempMon1
 	ld bc, NICKNAMED_MON_STRUCT_LENGTH
 	jmp CopyBytes
@@ -431,8 +459,24 @@ ExpandBattleTowerCompactMonToTemp:
 ; Materialize compact species/item/moves from b:hl in wBT_OTTempMon1.
 ; Stats are generated in WRAM0 scratch so CalcMonStats can read the
 ; bank-1 base data while writing the Battle Tower mon.
+	ld a, b
+	call GetFarSpeciesID
+	ret c ; reject before the first write; never truncate the global word
+	and a
+	jr z, .invalid_species
+	cp NUM_POKEMON + 1
+	jr c, .valid_species
+.invalid_species
+	xor a
+	scf
+	ret
+.valid_species
 	ld de, wBT_OTTempMon1
-	ld c, BATTLETOWER_MON_STRUCT_LENGTH
+	ld [de], a
+	inc de
+	inc hl
+	inc hl
+	ld c, BATTLETOWER_MON_DECODED_PREFIX_LENGTH - 1
 .copy_compact_mon_loop
 	ld a, b
 	call GetFarByte
@@ -445,7 +489,7 @@ ExpandBattleTowerCompactMonToTemp:
 	ld h, d
 	ld l, e
 	xor a
-	ld bc, PARTYMON_STRUCT_LENGTH - BATTLETOWER_MON_STRUCT_LENGTH
+	ld bc, PARTYMON_STRUCT_LENGTH - BATTLETOWER_MON_DECODED_PREFIX_LENGTH
 	call ByteFill
 
 	call GetBattleTowerChallengeLevel
@@ -523,6 +567,7 @@ ExpandBattleTowerCompactMonToTemp:
 
 	pop af
 	ldh [rSVBK], a
+	and a
 	ret
 
 BattleTower_GenerateRandomPlayerParty:
@@ -551,6 +596,7 @@ BattleTower_GenerateRandomPlayerParty:
 	push bc
 .find_unique_mon
 	call PickRandomBattleTowerCompactMon
+	jr c, .invalid_pool
 	ld c, a ; selected species
 	call .SelectedSpeciesAlreadyInPlayerTeam
 	jr c, .find_unique_mon
@@ -604,6 +650,19 @@ BattleTower_GenerateRandomPlayerParty:
 
 	pop af
 	ldh [rSVBK], a
+	and a
+	ret
+
+.invalid_pool
+	pop bc ; loop count
+	pop af ; initial party size
+	xor a
+	ld [wPartyCount], a
+	dec a
+	ld [wPartySpecies], a
+	pop af ; original WRAM bank
+	ldh [rSVBK], a
+	scf
 	ret
 
 .SelectedSpeciesAlreadyInPlayerTeam:
