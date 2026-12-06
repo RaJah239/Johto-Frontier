@@ -1,0 +1,14 @@
+{
+  "description": "M3d-1 layout known answer, species 512, egg, moves 4095/256/257/empty. Decimal byte offsets and legacy checksum weights.",
+  "indexes": [
+    512,
+    4095,
+    256,
+    257,
+    0
+  ],
+  "egg": 1,
+  "raw": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1cfe00507f8081c5c9ffe0e1e2e3e4e5e6e7e8",
+  "wire": "0001ff000100060708090a0b0c0d0e0f10111f011415161718191a1b1c12484746000145c9ff60e16263e465e6e768",
+  "checksum": 843
+}

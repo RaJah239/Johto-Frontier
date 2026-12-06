@@ -772,3 +772,6 @@ INCLUDE "engine/pokedex/index_flags.asm"
 
 SECTION "Evolution Word Helpers", ROMX, BANK[$75]
 INCLUDE "engine/index/evolutions.asm"
+
+SECTION "Dormant PC Codec", ROMX, BANK[$75]
+INCLUDE "engine/pc/packed_codec.asm"

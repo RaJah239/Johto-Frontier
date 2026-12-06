@@ -1659,3 +1659,160 @@ compatibility. In particular, confirm first/latest Hall behavior and all
 facility durability points before repurposing SRAM. No engine build,
 new emulator run, live activation or format change was made for this
 documentation-only checkpoint. Stop for M3d-1 review.
+
+## M3d-2 — Dormant packed PC codec
+
+Implemented from approved design commit 6f91637ab. PackedPC_Encode and
+PackedPC_Decode in engine/pc/packed_codec.asm are banked, allocation-free
+record helpers. There are no production callers or SRAM writes. The current
+save layout, runtime records, roster, mapper and cartridge size are retained.
+No image serializer, CRC, parity, commit/recovery writer or M3d-3 target
+is introduced. Those components belong to the next approved checkpoint.
+
+### Staging contract and validation
+
+HL points to 58 caller-owned bytes in one WRAM window, separate from the
+active stack and other owners. The first 47 have the existing savemon
+metadata offsets with raw name characters. Bytes 47–56 hold five explicit
+little-endian words, species first and then four moves. Byte 57 is an egg
+boolean. Input byte 29 is an explicit staging list tag, the species low byte
+for a normal mon or $FE for an egg. It is checked against the word and egg
+flag, never resolved as a handle. Thus ordinary global $00FE and an egg are
+distinguished even when their tag bytes match. A future live adapter must
+resolve the source list and struct under the same owned translation table,
+checking full identities before constructing this staging tag.
+
+Encoding validates the complete input before changing it. Species must be
+1–512, moves 0–4095, egg 0/1 and the tag consistent. It rejects reserved
+words, overflow and raw characters outside the reversible legacy alphabet.
+It packs the five high nibbles, egg bit and PP Up metadata exactly as
+specified in M3d-1. The caller supplies the already packed PP Up byte at
+offset 23. Current PP is deliberately absent from the PC wire record.
+All other metadata bytes and all 17 decoded character bytes round-trip.
+Identity lows are regenerated from the explicit words, so they cannot
+silently replace a word. Unallocated/empty directory entries have no record.
+A zero underlying species is rejected, including an all-zero record.
+
+Decoding verifies the weighted checksum and its seventeenth zero padding
+bit without changing the source. It then rejects nonzero reserved bits in
+byte 29 and an invalid species, before producing words, egg and raw text.
+It clears the two live padding bytes and reconstructs the staging list tag.
+The source must be a staging copy, never the committed SRAM record itself.
+Decode followed by encode is canonical. No Bad Egg substitution occurs in
+these helpers. ROM roster membership, non-null assets, valid game metadata,
+directory references and live handle acquisition are additional validation
+at the image/owner boundary, not inferred from structural codec success.
+High-index tests exercise isolated word buffers without extending release
+ROM tables. The legacy static save paths remain separate.
+
+Both public entries preserve BC, DE, HL, stack, all bank selections and
+interrupt state. A is 0 with carry clear on success. With carry set, A is
+1 for a buffer crossing a WRAM window or outside WRAM, 2 for an index,
+3 for egg state, 4 for text, 5 for checksum, 6 for reserved format bits
+and 7 for inconsistent list tag. Failure leaves all 58 bytes unchanged.
+The helpers do not use DI/EI, allocate, collect or touch translation state.
+Interrupts may remain enabled when the caller exclusively owns the buffer.
+They must not be called by an ISR sharing mainline staging.
+
+### Actual allocation
+
+The codec occupies 807 bytes at ROM bank $75:$5533–$5859. ROM0 remains
+16,341 used / 43 free. ROMX is 1,572,273 used / 508,495 free.
+Bank $75 is 6,405 used / 9,979 free. The linker places the existing small
+dex, evolution and static bridge helpers after the new section and updates
+their references. This is normal ROM relocation, with no live RAM changes.
+
+No WRAM or SRAM reservation is assigned or enlarged. Tests temporarily
+own the proposed bank-5 staging address $D4A7 in disposable emulator state.
+Production palette clear/rebuild routines still own that padding, so no
+production caller may use it until their lengths are narrowed at cutover.
+All 16,656 existing RAM symbols match the approved M3c artifacts.
+
+| Region/bank | Used / free |
+|---|---:|
+| SRAM 0, 1 | 7,648 / 544 and 8,151 / 41 |
+| SRAM 2, 3 | 8,178 / 14 each |
+| SRAM total | 32,155 / 613 |
+| WRAM0 | 4,069 / 27 |
+| WRAMX 1, 2 | 4,088 / 8 and 4,094 / 2 |
+| WRAMX 3, 4 | 4,096 / 0 each |
+| WRAMX 5 | 4,062 / 34 |
+| WRAMX 6, 7 | 4,096 / 0 each |
+| WRAMX total | 28,628 / 44 |
+| HRAM | 127 / 0 |
+
+The proposed two-image SRAM layout remains the M3d-1 design. Its 6,222-byte
+images and 134 total free bytes are not the active allocation at M3d-2.
+There is no new persistent dictionary or translation map.
+
+### Verification and remaining gates
+
+RGBDS 0.7.0 working and isolated archive builds succeeded. The latter
+rebuilt assets and assembly in a separate temporary directory and produced
+identical ROM, symbols and map. The original RAM symbols all match.
+An initial audit expecting unchanged ROM symbol locations was corrected
+after identifying normal section-size-based linker placement. Only RAM
+address stability is asserted. The small-ROM-helper relocation is covered
+by the full suites and unchanged frame benchmarks.
+
+- make test passed both smoke tests and the compatibility probe.
+- make test-regression passed 58 tests with the existing Gauntlet EXP
+  expected failure. No original assertion or expected failure was changed.
+- make test-migration passed all 273 collected cases, including the first
+  63 new codec cases. Three additional capture/deposit, trade-constructor
+  and contest/egg-step probes were then added and passed in a targeted
+  four-case run including the existing padding/healing probe. Thus all
+  210 prior migration cases and all 66 new cases have passed.
+- make test-tools passed all four tool tests. Content validation reports
+  the base-stat table valid. All three Tower arrivals pass, each checking
+  143 frames, including the existing six-member facility coverage.
+- make benchmark ran five repetitions with frames 27 / 8 / 8 / 199 in
+  every repetition. No gameplay benchmark delta.
+
+The independent host oracle and frozen m3d2_codec.json known answer
+exercise the actual assembly through newfarcall. Coverage includes all
+253 current species/move identities, boundary and shared-low-byte words,
+every move-high-nibble and PP Up byte pattern, byte-value sweeps across
+numeric metadata, all raw character values, canonical
+round trips, all 376 single wire-bit corruptions, checksum-valid invalid
+structure, reserved/zero/overflow words, divergent tags, invalid eggs
+and WRAM-window boundaries. Both legacy ChecksumBufferMon assembly and
+the frozen vector agree with the host checksum. Failures preserve the
+entire staging area. Register, bank, IE, stack and buffer canaries pass
+in all seven WRAM banks. The valid encode probe measured 22 bytes of
+stack including newfarcall, and the general watermark guard bounds each
+isolated call to 64 bytes. A private EI/ISR probe permits interrupts,
+preserves the encoded result and leaves all 803 index-state bytes intact.
+
+Legacy PC healing is compared with zero and poisoned padding. Stats, HP,
+status and restored PP match while the old padding is retained. Capture
+and deposit entry hooks observe zero padding and the expected list tag.
+All four real NPC trades clear poisoned constructor padding. Contest
+mask/restore retains a hidden egg and poisoned padding, and the egg-step
+path updates the hatch counter without disturbing them. The full animated
+hatching interface was not separately replayed in this checkpoint.
+This codec remains outside every such production path.
+
+The first build failed on five out-of-range JR branches. They now use
+jmp, retaining JR elsewhere. The initial boundary fixture attempted a
+banked PyBoy slice extending into echo RAM and failed before entering
+assembly. Using the CPU-visible window fixed the fixture. Neither failure
+required weakening an assertion or changing the accepted format.
+
+| Artifact | SHA-256 |
+|---|---|
+| ROM | 8dc2045d8f8849b5de00a2aeb758b4720d52c3d6c6bf0d784298e8fe29529a8b |
+| Symbols | cb0ab7a37965f1aca0bfb6fbeded933c86022f98007a01bafd4918e49c320d05 |
+| Map | e3d48601869e0f3de290a76b4c46e9ecbf2fc5fb656c91370195ab032a3d6bc6 |
+
+Remaining work follows M3d-3 through M3d-5 above. Implement images,
+checks, reference validation, copy-on-write, parity and reset recovery
+only in the subsequent isolated target. At cutover, validate installed
+membership and all live/list/egg identities before staging, supply PP Ups
+from live fields, preserve session ownership and narrow palette clears.
+The generic codec accepts structurally representable word fixtures
+independently of installed ROM membership. It does not certify that a
+mon can be instantiated in the current release. Party and Factory
+snapshots must use their own exact-PP/HP adapters, never the PC healing
+decoder. No production caller, persistent format change, dynamic ID
+activation or M3d-3 implementation is included. Stop for M3d-2 review.

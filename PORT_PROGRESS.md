@@ -12,19 +12,19 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last verified commit: efa40cd8d (approved M3c)
+Last verified commit: 6f91637ab (approved M3d-1 design, M3c engine baseline)
 
 ## Current Status
 
-Phase: M3d-1
-Status: Design complete, awaiting review. Dynamic activation remains disabled.
-Last completed task: Packed storage, bank budgets, recovery and M3d-2–5 gates
-Build status: Approved M3c RGBDS 0.7.0 build unchanged
+Phase: M3d-2
+Status: Complete, awaiting review. Dynamic activation remains disabled.
+Last completed task: Dormant packed PC codec and assembly/oracle verification
+Build status: RGBDS 0.7.0 working and isolated builds match exactly
 
-Started clean at efa40cd8d. Documentation only. The proposed version 1
-layout keeps 16 boxes, 320 visible slots, 348 physical 47-byte records
-and the existing first/latest Hall of Fame behavior. It supports up to
-512 species and 4,095 moves in storage. No implementation has begun.
+Started clean at approved 6f91637ab. The isolated codec supports species
+1–512, moves 0–4,095 and explicit eggs in 47-byte records. All 16 boxes,
+320 visible slots and 348 physical records remain. No production caller
+or active save-format change. M3d-3 has not begun.
 
 ## Preparatory Work
 
@@ -67,11 +67,25 @@ of PORT_ANALYSIS.md. Baseline free space in bytes
 
 ## Latest Verification
 
-M3d-1 checked the M3c symbol hash and 13 layout spans. In-memory models
-checked 40,960 field/egg combinations, 320 known single-record erasures
-and 12,446 interrupted write prefixes across commit and mirror. These
-are design checks. No builds or emulator suites were repeated. The
-following results are the approved M3c baseline.
+M3d-2 builds pass and isolated ROM/symbol/map outputs match exactly.
+The full suite passed 273 migration cases, 58 regressions plus the
+unchanged expected failure, 2 smoke tests and 4 tool tests. Three late
+lifecycle probes also pass, completing all 66 new cases and 210 existing
+migration cases. Content validation and all three 143-frame Tower arrivals
+pass. Five benchmark repeats remain 27 / 8 / 8 / 199 frames.
+
+The new codec uses 807 ROMX bytes, no new RAM. All 16,656 prior RAM symbols
+retain their addresses. ROM0 remains 16,341/43 used/free. ROMX is now
+1,572,273/508,495. All RAM bank totals below remain current. The staging
+buffer is caller-owned, isolated from live palette owners until cutover.
+The generic codec checks representation, checksum and index bounds.
+Installed membership and live-owner adapters remain integration gates.
+The new tests cover actual assembly, all metadata, high indexes, checksum
+corruption, failure atomicity, interrupts and bank/register/stack canaries.
+ROM SHA-256 is
+8dc2045d8f8849b5de00a2aeb758b4720d52c3d6c6bf0d784298e8fe29529a8b.
+
+The following results are retained as the approved M3c baseline.
 
 M3c verifies the working ROM and an isolated archive build; ROM, symbols
 and map match exactly. Release ROM SHA-256:
@@ -157,6 +171,12 @@ Total 32,634/134, up 479 used. No linked WRAM growth. Reuse 119 bytes
 in bank 1 and 188 in bank 5. PORT_ANALYSIS.md contains the field layout,
 ownership rules, recovery protocol, test matrix and buildable checkpoints.
 
+M3d-2 implements the dormant 58-byte staging API, packing/unpacking words
+and egg state into the approved 47-byte PC format. Checksum/text validation
+matches the legacy assembly and an independent frozen host vector. All
+failure paths retain the input. Legacy capture/deposit, trade, contest
+and egg-step padding probes pass. Full animated hatching was not replayed.
+
 ## Unresolved Issues
 
 Re-audit bank-3 ranges when adding users. Gate conservative union roots,
@@ -174,6 +194,7 @@ with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+6f91637ab — approved packed PC and two-image persistent storage design
 efa40cd8d — approved M3c integration and final verification
 1d3eefebe — verified M3c word-list/cursor/flag/palette core checkpoint
 90dde06a6 — approved M3b data-family conversion and final acceptance
@@ -191,7 +212,7 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Stop for M3d-1 review. After approval, begin M3d-2 only, proving dormant
-record codecs against an independent oracle and isolated fixtures.
-Keep release saves and IDs unchanged at that checkpoint. No M3d-2 work
-or activation is authorized by this design.
+Stop for M3d-2 review. After approval, begin M3d-3 in the documented
+alternate test-only target. Prove full images, copy-on-write, reference
+checks, parity, commit and interrupted-write recovery there. Keep release
+saves and IDs unchanged. No M3d-3 work or activation has begun.
