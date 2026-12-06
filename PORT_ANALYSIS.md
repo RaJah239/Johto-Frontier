@@ -329,3 +329,158 @@ frames. No production failure or benchmark regression was found. Initial
 test fixture failures were corrected, including a probe branch offset,
 HRAM access mode, grid interrupt setup and harness interface usage.
 M2b and dynamic conversion remain disabled. Stop for M2a review.
+
+## M2b — Dormant translation infrastructure
+
+Implemented after approval of M2a at `fe90182cc`, on
+`codex/16bit-migration`, starting with a clean worktree. M0/M1 memory
+and reference findings were reused. This section supersedes the earlier
+M2b planning text; gameplay conversion and M3 have not started.
+
+### Implementation and call contract
+
+`engine/index/table_macros.asm` adapts the reference
+`engine/16/macros.asm` at `1086a11b566aa9d29adbf6be4c8853f6065652e8`:
+word slots, low/high-byte cache verification, unrolled lookup, recent
+allocation ring, explicit locks and bitmap mark/sweep. Each collector
+clears all 32 bitmap bytes and seeds its own locks/recent entries before
+walking roots. The allocator performs at most one collection, recounts
+occupied slots and fails explicitly if all slots remain live. Survivors
+retain their handles; a freed slot can be reused. Stale cache entries
+are validated against the slot's complete word before use.
+
+`engine/index/tables.asm` supplies public wrappers for both namespaces,
+including the missing reference move-lock interface. Invalid positions,
+gap handles and unallocated handles fail with carry set and A=HL=0.
+Successful calls clear carry. Zero is a successful empty value. Pokémon
+$FE/$FF map to $FFFE/$FFFF; move $FF maps to $FFFF. Other nonzero words,
+including $00FE, $00FF and indexes above 255, are ordinary infrastructure
+values. Roster membership validation remains the eventual caller's duty.
+
+Call using existing `newfarcall`, not ordinary `farcall` (which destroys
+A/HL inputs). Get*IndexFromID takes A and returns HL; Get*IDFromIndex
+takes HL and returns A. Lock*ID takes A and lock position L, with A=0
+unlocking; GetLocked*ID takes L and returns A. BC, DE, rSVBK, rIE and
+stack balance are preserved, and `newfarcall` restores the caller's ROM
+bank. AF/HL are otherwise clobbered except documented outputs. Failure
+must be checked before storing or interpreting any returned handle.
+
+All entry points require mainline execution with rIE=0 throughout the
+call. They reject rIE!=0 before any WRAM mutation and never change IME
+or rIE. The CPU cannot read IME or identify arbitrary interrupt context;
+an ISR must never mask rIE and invoke these APIs. A shared guard rejects
+reentrant public calls, including collection and reset. Actual nested
+calls during marking and an actual enabled interrupt attempting an
+allocation are tested. This contract avoids modifying production ISRs
+or adding dormant gameplay timing cost. Activation must establish safe
+call sites and measure the effect of interrupt masking; it is not yet
+approved for general gameplay use.
+
+`InitIndexTables` explicitly clears both maps, bitmap and helper bytes,
+sets readiness to $A3 and releases the guard on return. Other APIs reject
+an uninitialized block. No boot, new-game, save/load or gameplay hook
+calls it. Explicit reset discards all prior handle identities, so future
+callers must rebuild roots/maps in the proper lifecycle order.
+
+### Root walker and remaining activation gates
+
+Each five-byte descriptor records WRAM bank, address, count and stride;
+$FF ends the list. Marking switches to bank 3 and restores the source
+bank before reading its next root. No fixed-WRAM bitmap or new scratch
+is used. The current lists have 47 Pokémon descriptors (91 byte visits)
+and 50 move descriptors (172 byte visits), including party and opponent
+records, both six-record Tower buffers, Day Care/eggs, roamers, contest,
+battle and move state, AI simulation snapshots, dex grid, follower,
+animation, link and shared naming temporaries. Tests make every described
+position the sole live root, then release it and collect again.
+
+These are conservative dormant lists, not a claim of activation-ready
+root completeness. Union aliases, unused party slots and shared named
+object bytes can pin unrelated handles. Before activation:
+
+- Classify and gate every union by owner/lifetime and count actual live
+  records. Prove peak live distinct identities plus a pending allocation
+  fit 100 Pokémon / 230 move slots, including conservative retention.
+- Integrate or explicitly pin script variables/callback scratch,
+  registers/stack temporaries, menu/tutor/relearner lists, PC previews,
+  facility transfer intermediates and all newly converted readers.
+  Audit copy ownership and AI hidden originals across allocating calls.
+- Serialize persistent identities for PC, both saves, Hall of Fame,
+  palette keys, Factory SRAM rentals/snapshots and link payloads. There
+  is deliberately no SRAM root scan or persisted translation map here.
+- Integrate reset/restore ordering, recoverable allocation-failure paths,
+  source-bank-safe inputs and interrupt masking at every public call site.
+  Measure production stack/timing with actual callers before activation.
+
+The final storage design must support a roster exceeding 255 Pokémon and
+moves without reducing capacity. The rejected byte-sized persistent
+dictionary is not adopted. Packed 12-bit storage remains a subsequent
+design checkpoint; existing 47-byte records and save formats are unchanged.
+
+### Actual allocation and invariants
+
+The complete state remains bank 3 $D300–$D622, exactly 803 bytes: Pokémon
+table 256, move table 512, bitmap 32, reserved loop byte 1 (unused by this
+walker), readiness byte 1 and guard byte 1. The complete six-Pokémon Tower
+copy still ends at $D291 exclusive. All existing addresses and M2a layout
+assertions remain; new assertions protect page-local cache/lock layouts.
+
+ROMX bank $75 gains 2,685 bytes at $4100–$4B7C, including wrappers and
+root descriptors. Its used/free totals change from 256/16,128 to
+2,941/13,443. Every other bank's allocation equals the M1/M2a ledger:
+
+| Region | Used bytes | Free bytes |
+|---|---:|---:|
+| ROM0 | 16,310 | 74 |
+| ROMX, 127 banks | 1,564,107 | 516,661 |
+| WRAM0 | 4,069 | 27 |
+| WRAMX, 7 banks | 28,628 | 44 |
+| SRAM, 4 banks | 32,155 | 613 |
+| HRAM | 127 | 0 |
+
+No physical RAM growth, extra SRAM, memory optimization, mapper change
+or ROM expansion occurs. Header remains $10/$06/$03 (2 MiB MBC3,
+32 KiB SRAM). All 55,206 M2a symbols retain their addresses. Relative to
+M2a, changed ROM bytes lie only in the new section, global checksum and
+generated Stadium checksum data ($1FFDFE/F, $1FFFD4, $1FFFFF).
+
+Forced full-table collection reaches 42 stack bytes below the test
+caller's SP, including `newfarcall` and the collector path. Watermark and
+hook tests verify this bound and unchanged memory below it, all other
+switchable WRAM banks and both adjacent bank-3 regions. This is the
+measured dormant API path, not a future whole-game stack-depth guarantee.
+
+### M2b verification outcome
+
+Working and isolated clean archive builds pass with RGBDS 0.7.0 and no
+assembler warnings. ROM, symbols and map match byte for byte. Final ROM
+SHA-256 is `6d54fa2feb33f5ae25eb31b62b73b66b5aa7b4f0068c616d9d29ae476d07a61b`;
+symbol SHA-256 is `efa8a994bbb7eb0d06c80371e2ea987782a6ddd9b5a7e85549aa51c598220a78`.
+The source-call-site audit finds no production references to the new APIs.
+
+- `make test`: PyBoy compatibility probe and 2 tests pass.
+- `make test-regression`: 58 pass, unchanged Gauntlet EXP expected failure.
+- `make test-migration`: 38 pass (15 unchanged M2a assertions/systems tests
+  plus 23 M2b parameterized tests). Includes high-word known answers,
+  reserved/invalid/unallocated handles, high-byte and cache collisions,
+  stale entries, ring wrap, locks/unlocks, independently dirty bitmaps,
+  every sole root, live-table exhaustion, freed-slot reuse, seeded model,
+  actual nested/interrupt rejection, banks/registers/stack and canaries.
+- `make test-tools`: 3 pass. `tools/content_tools.py validate`: passes.
+- `tools/test_tower_arrival.py johtofrontier.gbc`: all 3 arrivals pass;
+  M2a's canary-observed repetitions also pass in the migration suite.
+- `make benchmark`, five repeats: movement 27, turn startup 8, AI 8,
+  Protect 199 frames in every repeat, zero deltas from baseline.
+
+Initial targeted harness failures were investigated: a pre-boot snapshot
+still intercepted the RST trampoline, so probes now use the existing town
+snapshot; PyBoy rejects a banked slice with exclusive endpoint $E000, so
+the boundary test reads through $DFFE and reads $DFFF separately. The
+full original assertions were retained. No game regression or benchmark
+regression remains. No manual play/hardware session is claimed.
+
+The converter, wrapper, root walker and verification changes form one
+atomic buildable M2b commit; splitting those interfaces would leave an
+untested or incomplete API. Gameplay IDs, features, storage capacity,
+save format, items, roster, mapper and ROM size remain unchanged.
+Stop after M2b for review; do not begin M3 or activate dynamic conversion.

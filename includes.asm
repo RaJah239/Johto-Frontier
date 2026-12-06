@@ -69,3 +69,5 @@ INCLUDE "constants/trainer_data_constants.asm"
 INCLUDE "constants/type_constants.asm"
 INCLUDE "constants/battle_tower_constants.asm"
 INCLUDE "engine/pokedex/pokedex_options.asm"
+
+INCLUDE "constants/index_tables.asm"

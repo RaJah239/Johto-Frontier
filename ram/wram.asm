@@ -3191,18 +3191,20 @@ wIndexInfrastructure::
 wPokemonIndexTable::
 wPokemonIndexTableUsedSlots:: db
 wPokemonIndexTableLastAllocatedIndex:: db
-wPokemonIndexTableEntries:: ds 2 * 100
-wPokemonIndexTableEntryCache:: ds 16
-wPokemonIndexTableLockedEntries:: ds 30
-wPokemonIndexTableLastAllocated:: ds 8
+wPokemonIndexTableEntries:: ds 2 * MON_TABLE_ENTRIES
+wPokemonIndexTableEntriesEnd::
+wPokemonIndexTableEntryCache:: ds MON_TABLE_CACHE_SIZE
+wPokemonIndexTableLockedEntries:: ds MON_TABLE_LOCKED_ENTRIES
+wPokemonIndexTableLastAllocated:: ds MON_TABLE_SAVED_RECENT_INDEXES
 wPokemonIndexTableEnd::
 wMoveIndexTable::
 wMoveIndexTableUsedSlots:: db
 wMoveIndexTableLastAllocatedIndex:: db
-wMoveIndexTableEntries:: ds 2 * 230
-wMoveIndexTableEntryCache:: ds 16
-wMoveIndexTableLockedEntries:: ds 18
-wMoveIndexTableLastAllocated:: ds 16
+wMoveIndexTableEntries:: ds 2 * MOVE_TABLE_ENTRIES
+wMoveIndexTableEntriesEnd::
+wMoveIndexTableEntryCache:: ds MOVE_TABLE_CACHE_SIZE
+wMoveIndexTableLockedEntries:: ds MOVE_TABLE_LOCKED_ENTRIES
+wMoveIndexTableLastAllocated:: ds MOVE_TABLE_SAVED_RECENT_INDEXES
 wMoveIndexTableEnd::
 wConversionTableBitmap:: ds $20
 wIndexLoopCounter:: db
@@ -3220,6 +3222,14 @@ assert wConversionTableBitmap == $d600
 assert LOW(wConversionTableBitmap) + $20 <= $100
 assert wIndexInfrastructureEnd == $d623
 assert wIndexInfrastructureEnd - wIndexInfrastructure == 803
+; Fast lookup and marking depend on these page-local layouts.
+assert wPokemonIndexTableEntries == wPokemonIndexTable + 2
+assert wMoveIndexTableEntries == wMoveIndexTable + 2
+assert LOW(wPokemonIndexTableEnd) == 0 && LOW(wMoveIndexTableEnd) == 0
+assert HIGH(wPokemonIndexTableLockedEntries) == HIGH(wPokemonIndexTableEnd - 1)
+assert HIGH(wMoveIndexTableLockedEntries) == HIGH(wMoveIndexTableEnd - 1)
+assert HIGH(wPokemonIndexTableEntryCache) == HIGH(wPokemonIndexTableLockedEntries - 1)
+assert HIGH(wMoveIndexTableEntryCache) == HIGH(wMoveIndexTableLockedEntries - 1)
 assert wBT_OTTrainer == $d100
 assert wBT_OTTrainer + BATTLE_TOWER_STRUCT_LENGTH == $d291
 assert wBT_OTTrainer + BATTLE_TOWER_STRUCT_LENGTH <= wIndexInfrastructure
