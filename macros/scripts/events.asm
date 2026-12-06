@@ -297,13 +297,13 @@ ENDM
 	const checkpoke_command ; $2c
 MACRO checkpoke
 	db checkpoke_command
-	db \1 ; pkmn
+	species_word \1 ; pkmn
 ENDM
 
 	const checkpokelevel_command ; $2d
 MACRO checkpokelevel
 	db checkpokelevel_command
-	db \1 ; pkmn
+	species_word \1 ; pkmn
 	db \2 ; level
 ENDM
 
@@ -317,7 +317,7 @@ MACRO givepoke
 		givepoke \1, \2, \3, TRUE, \4, \5
 	else
 		db givepoke_command
-		db \1 ; pokemon
+		species_word \1 ; pokemon
 		db \2 ; level
 		db \3 ; item
 		db \4 ; trainer
@@ -331,7 +331,7 @@ ENDM
 	const giveegg_command ; $2f
 MACRO giveegg
 	db giveegg_command
-	db \1 ; pkmn
+	species_word \1 ; pkmn
 	db \2 ; level
 ENDM
 
@@ -460,7 +460,7 @@ ENDM
 	const getmonname_command ; $41
 MACRO getmonname
 	db getmonname_command
-	db \2 ; pokemon
+	species_word \2 ; pokemon
 	db \1 ; string_buffer
 ENDM
 
@@ -594,7 +594,7 @@ ENDM
 	const pokepic_command ; $57
 MACRO pokepic
 	db pokepic_command
-	db \1 ; pokemon
+	species_word \1 ; pokemon
 ENDM
 
 	const closepokepic_command ; $58
@@ -630,7 +630,7 @@ ENDM
 	const loadwildmon_command ; $5e
 MACRO loadwildmon
 	db loadwildmon_command
-	db \1 ; pokemon
+	species_word \1 ; pokemon
 	db \2 ; level
 ENDM
 
@@ -867,7 +867,7 @@ ENDM
 	const cry_command ; $85
 MACRO cry
 	db cry_command
-	dw \1 ; cry_id
+	species_word \1 ; cry_id
 ENDM
 
 	const playsound_command ; $86

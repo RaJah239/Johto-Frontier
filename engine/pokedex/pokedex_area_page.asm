@@ -1434,13 +1434,15 @@ Dex_Check_npctrades:
 	jr z, .notfound
 
 	ld a, BANK(NPCTrades)
-	call GetFarByte
+	call GetFarSpeciesID
+	jr c, .next_trade
 	
 	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
 	ld a, [wCurSpecies] ; current pokedex entry species
 	cp c
 	jr z, .found
 	
+	.next_trade
 	; species didnt match, inc hl by NPCTRADE_STRUCT_LENGTH
 	ld de, NPCTRADE_STRUCT_LENGTH ; size of npctrade entry, NPCTRADE_STRUCT_LENGTH ; see constants\npc_trade_constants.asm
 	add hl, de
@@ -1484,7 +1486,8 @@ Pokedex_DetailedArea_npctrades:
 	jr z, .donedone
 
 	ld a, BANK(NPCTrades)
-	call GetFarByte
+	call GetFarSpeciesID
+	jr c, .return
 	
 	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
 	ld a, [wCurSpecies] ; current pokedex entry species
@@ -1569,12 +1572,14 @@ Dex_Print_TradeMon_Info:
 	ld a, [wTempSpecies]
 	push af ; real current mon species
 	ld a, BANK(NPCTrades)
-	call GetFarByte
+	call GetFarSpeciesID
+	jr c, .missing_trade_species
 	ld [wCurSpecies], a
 	ld [wTempSpecies], a
 	call GetPokemonName
 	hlcoord 8, 14
 	call PlaceString
+	.missing_trade_species
 	pop af ; real species
 	ld [wCurSpecies], a
 	ld [wTempSpecies], a

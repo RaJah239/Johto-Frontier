@@ -34,9 +34,9 @@ DEF prob_total = 0
 	assert prob_total == 100, "OddEggProbabilities do not sum to 100%!"
 
 OddEggs:
-	table_width PARTYMON_STRUCT_LENGTH, OddEggs
+	table_width PARTYMON_STRUCT_LENGTH + 1, OddEggs
 
-	db PIKACHU
+	species_word PIKACHU
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 02048 ; OT ID
@@ -57,7 +57,7 @@ OddEggs:
 	bigdw 8 ; SAtk
 	bigdw 8 ; SDef
 
-	db RAIKOU
+	species_word RAIKOU
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 00256 ; OT ID
@@ -78,7 +78,7 @@ OddEggs:
 	bigdw 9 ; SAtk
 	bigdw 9 ; SDef
 
-	db RAICHU
+	species_word RAICHU
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 04096 ; OT ID
@@ -99,7 +99,7 @@ OddEggs:
 	bigdw 9 ; SAtk
 	bigdw 10 ; SDef
 
-	db CHANSEY
+	species_word CHANSEY
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 00768 ; OT ID
@@ -120,7 +120,7 @@ OddEggs:
 	bigdw 10 ; SAtk
 	bigdw 11 ; SDef
 
-	db BLISSEY
+	species_word BLISSEY
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 04096 ; OT ID
@@ -141,7 +141,7 @@ OddEggs:
 	bigdw 9 ; SAtk
 	bigdw 7 ; SDef
 
-	db SNORLAX
+	species_word SNORLAX
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 00768 ; OT ID
@@ -162,7 +162,7 @@ OddEggs:
 	bigdw 10 ; SAtk
 	bigdw 8 ; SDef
 
-	db MEW
+	species_word MEW
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 03584 ; OT ID
@@ -183,7 +183,7 @@ OddEggs:
 	bigdw 13 ; SAtk
 	bigdw 11 ; SDef
 
-	db MEWTWO
+	species_word MEWTWO
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 00512 ; OT ID
@@ -204,7 +204,7 @@ OddEggs:
 	bigdw 14 ; SAtk
 	bigdw 12 ; SDef
 
-	db TENTACOOL
+	species_word TENTACOOL
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 02560 ; OT ID
@@ -225,7 +225,7 @@ OddEggs:
 	bigdw 12 ; SAtk
 	bigdw 10 ; SDef
 
-	db TENTACRUEL
+	species_word TENTACRUEL
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 00512 ; OT ID
@@ -246,7 +246,7 @@ OddEggs:
 	bigdw 13 ; SAtk
 	bigdw 11 ; SDef
 
-	db URSARING
+	species_word URSARING
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 03072 ; OT ID
@@ -267,7 +267,7 @@ OddEggs:
 	bigdw 11 ; SAtk
 	bigdw 10 ; SDef
 
-	db LAPRAS
+	species_word LAPRAS
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 00512 ; OT ID
@@ -288,7 +288,7 @@ OddEggs:
 	bigdw 12 ; SAtk
 	bigdw 11 ; SDef
 
-	db RAIKOU
+	species_word RAIKOU
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 02560 ; OT ID
@@ -309,7 +309,7 @@ OddEggs:
 	bigdw 8 ; SAtk
 	bigdw 8 ; SDef
 
-	db MR__MIME
+	species_word MR__MIME
 	db NO_ITEM
 	db SPLASH, 0, 0, 0
 	dw 00256 ; OT ID

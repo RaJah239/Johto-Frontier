@@ -38,13 +38,12 @@ _GiveOddEgg:
 .done
 
 	ld hl, OddEggs
-	ld a, PARTYMON_STRUCT_LENGTH
+	ld a, PARTYMON_STRUCT_LENGTH + 1
 	call AddNTimes
 
-	; Writes to wOddEgg
-	ld de, wOddEgg
-	ld bc, PARTYMON_STRUCT_LENGTH
-	call CopyBytes
+	; Decode the word identity before modifying the live gift record.
+	call DecodeOddEgg
+	ret c
 
 	ld hl, wPartyCount
 	ld a, [hl]
@@ -92,3 +91,24 @@ _GiveOddEgg:
 
 
 INCLUDE "data/events/odd_eggs.asm"
+
+; HL = ROM record in current bank; unavailable species fails before writing.
+DecodeOddEgg::
+	call ReadSpeciesID
+	ret c
+	and a
+	jr z, .invalid
+	cp NUM_POKEMON + 1
+	jr c, .valid
+.invalid
+	xor a
+	scf
+	ret
+.valid
+	ld de, wOddEgg
+	ld [de], a
+	inc de
+	ld bc, PARTYMON_STRUCT_LENGTH - 1
+	call CopyBytes
+	and a
+	ret

@@ -743,3 +743,38 @@ breeding level-up inheritance. The inheritance probe forces an empty
 egg-move list in private emulator ROM, then observes the common skipper
 and unchanged parent moves. No move IDs, learnsets, evolution conditions,
 live mon records, Day Care persistence or permanent roster changes occur.
+
+### Scripts, trades and gifts
+
+Species operands in checkpoke/checkpokelevel, givepoke/giveegg, getmonname,
+pokepic, loadwildmon and cry are words. Other operands retain their existing
+widths, including item, level, flags, string-buffer number and optional
+name pointers. Command IDs are unchanged. `GetScriptSpecies` consumes both
+bytes and performs nonallocating static conversion, preserving HL/BC/DE.
+An unavailable word clears the result and script stack and stops the script
+explicitly; it cannot continue by interpreting the remaining operand as
+an opcode. Zero retains each command's existing empty/script-variable
+semantics. The `species_word` macro normalizes symbolic EGG to $FFFE while
+literal $00FE remains an ordinary word, ready for the later enum split.
+
+NPC trade ROM sources grow from 32 to 34 bytes for their two species words.
+GetTradeAttr uses the new stride while preserving BC, and species access
+uses whole-word validation. All nickname, DV, item, ID, OT, gender and ball
+fields retain their byte-for-byte source data and their computed offsets.
+Requested/offered identities are checked before committing a trade flag.
+Dependent location-page readers use the new field offsets and word reads.
+
+Odd Egg ROM records grow from 48 to 49 bytes. Only the source identity
+widens: `DecodeOddEgg` validates it before writing the unchanged 48-byte
+live party record. Probability words, ordering, DVs, stats, moves and PP
+are preserved. Persistent 47-byte save records and all storage formats
+remain unchanged. No runtime translation maps or allocation are activated.
+
+Seven targeted tests pass: assembler-level command bytes (including high
+indexes and Egg), parser bank/register/stack integrity and failure, record
+alignment, all four trade records/attributes, all fourteen Odd Egg records,
+optional gift names/items and Egg insertion, and actual trade replacement
+with unchanged offer fields. Fixtures were corrected to use the actual
+48-byte party stride and the town fixture's existing three-member party;
+these were test assumptions, not engine regressions. Macro fixture commands
+also need RGBDS indentation. Original tests/assertions remain unchanged.

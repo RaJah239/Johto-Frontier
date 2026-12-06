@@ -94,7 +94,7 @@ test-regression: johtofrontier.gbc
 
 .PHONY: test-migration
 test-migration: johtofrontier.gbc
-	$(TEST_PYTHON) -m pytest -q tests/emulator/test_m2a.py tests/emulator/test_m2b.py tests/emulator/test_m3a.py tests/emulator/test_m3b_wild.py tests/emulator/test_m3b_trainers.py tests/emulator/test_m3b_facilities.py tests/emulator/test_m3b_evolutions.py
+	$(TEST_PYTHON) -m pytest -q tests/emulator/test_m2a.py tests/emulator/test_m2b.py tests/emulator/test_m3a.py tests/emulator/test_m3b_wild.py tests/emulator/test_m3b_trainers.py tests/emulator/test_m3b_facilities.py tests/emulator/test_m3b_evolutions.py tests/emulator/test_m3b_gifts.py
 
 test-tools:
 	$(TEST_PYTHON) tools/test_content_tools.py

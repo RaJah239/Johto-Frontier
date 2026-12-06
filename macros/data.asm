@@ -111,3 +111,12 @@ MACRO trainer_mon
 		shift
 	endr
 ENDM
+
+; Keep the current byte enum's symbolic Egg marker distinct from index $00fe.
+MACRO species_word
+	if STRCMP("\1", "EGG") == 0
+		dw $fffe
+	else
+		dw \1
+	endc
+ENDM

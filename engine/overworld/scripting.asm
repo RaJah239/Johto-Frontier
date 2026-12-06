@@ -629,7 +629,8 @@ Script_closewindow:
 	jmp UpdateSprites
 
 Script_pokepic:
-	call GetScriptByte
+	call GetScriptSpecies
+	ret c
 	and a
 	jr nz, .ok
 	ld a, [wScriptVar]
@@ -1017,10 +1018,8 @@ Script_warpsound:
 	jmp PlaySFX
 
 Script_cry:
-	call GetScriptByte
-	push af
-	call GetScriptByte
-	pop af
+	call GetScriptSpecies
+	ret c
 	and a
 	jr nz, .ok
 	ld a, [wScriptVar]
@@ -1357,10 +1356,11 @@ Script_loadtemptrainer:
 	ret
 
 Script_loadwildmon:
+	call GetScriptSpecies
+	ret c
+	ld [wTempWildMonSpecies], a
 	ld a, (1 << 7)
 	ld [wBattleScriptFlags], a
-	call GetScriptByte
-	ld [wTempWildMonSpecies], a
 	call GetScriptByte
 	ld [wCurPartyLevel], a
 	ret
@@ -1783,7 +1783,8 @@ Script_checkver:
 	db GS_VERSION
 
 Script_getmonname:
-	call GetScriptByte
+	call GetScriptSpecies
+	ret c
 	and a
 	jr nz, .gotit
 	ld a, [wScriptVar]
@@ -2066,10 +2067,35 @@ Script_checktime:
 	ld [wScriptVar], a
 	ret
 
+; Consume one complete global species operand, preserving caller HL/BC/DE.
+; Static conversion only; high unavailable words stop the script explicitly.
+GetScriptSpecies::
+	push hl
+	call GetScriptByte
+	ld l, a
+	call GetScriptByte
+	ld h, a
+	newfarcall GetStaticSpeciesID
+	pop hl
+	ret nc
+	push af
+	push hl
+	xor a
+	ld [wScriptVar], a
+	ld [wScriptRunning], a
+	ld [wScriptStackSize], a
+	ld a, SCRIPT_OFF
+	ld [wScriptMode], a
+	call StopScript
+	pop hl
+	pop af
+	ret
+
 Script_checkpoke:
 	xor a
 	ld [wScriptVar], a
-	call GetScriptByte
+	call GetScriptSpecies
+	ret c
 	ld hl, wPartySpecies
 	call IsInByteArray
 	ret nc
@@ -2080,7 +2106,8 @@ Script_checkpoke:
 Script_checkpokelevel:
 	xor a
 	ld [wScriptVar], a
-	call GetScriptByte
+	call GetScriptSpecies
+	ret c
 	ld c, a ; species
 	call GetScriptByte
 	ld d, a ; min level
@@ -2166,7 +2193,8 @@ Script_checkphonecall:
 	ret
 
 Script_givepoke:
-	call GetScriptByte
+	call GetScriptSpecies
+	ret c
 	ld [wCurPartySpecies], a
 	call GetScriptByte
 	ld [wCurPartyLevel], a
@@ -2196,7 +2224,8 @@ Script_giveegg:
 	xor a ; PARTYMON
 	ld [wScriptVar], a
 	ld [wMonType], a
-	call GetScriptByte
+	call GetScriptSpecies
+	ret c
 	ld [wCurPartySpecies], a
 	call GetScriptByte
 	ld [wCurPartyLevel], a

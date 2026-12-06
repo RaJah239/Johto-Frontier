@@ -1,6 +1,9 @@
 MACRO npctrade
 ; dialog set, requested mon, offered mon, nickname, dvs, item, OT ID, OT name, gender requested, ball
-	db \1, \2, \3, \4, \5, \6, \7
+	db \1
+	species_word \2
+	species_word \3
+	db \4, \5, \6, \7
 	dw \8
 	db \9, \<10>, \<11>
 ENDM

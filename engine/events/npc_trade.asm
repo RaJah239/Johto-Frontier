@@ -21,9 +21,12 @@ NPCTrade::
 	jr c, .done
 
 	ld e, NPCTRADE_GIVEMON
-	call GetTradeAttr
+	call GetTradeSpecies
+	ld b, a
+	ld a, TRADE_DIALOG_WRONG
+	jr c, .done
 	ld a, [wCurPartySpecies]
-	cp [hl]
+	cp b
 	ld a, TRADE_DIALOG_WRONG
 	jr nz, .done
 
@@ -31,6 +34,10 @@ NPCTrade::
 	ld a, TRADE_DIALOG_WRONG
 	jr c, .done
 
+	ld e, NPCTRADE_GETMON
+	call GetTradeSpecies
+	ld a, TRADE_DIALOG_WRONG
+	jr c, .done
 	ld b, SET_FLAG
 	call TradeFlagAction
 
@@ -111,13 +118,13 @@ Trade_GetDialog:
 
 DoNPCTrade:
 	ld e, NPCTRADE_GIVEMON
-	call GetTradeAttr
-	ld a, [hl]
+	call GetTradeSpecies
+	ret c
 	ld [wPlayerTrademonSpecies], a
 
 	ld e, NPCTRADE_GETMON
-	call GetTradeAttr
-	ld a, [hl]
+	call GetTradeSpecies
+	ret c
 	ld [wOTTrademonSpecies], a
 
 	ld a, [wPlayerTrademonSpecies]
@@ -301,19 +308,23 @@ DoNPCTrade:
 	pop af
 	ret
 
+GetTradeSpecies::
+	call GetTradeAttr
+	call ReadSpeciesID
+	ret
+
 GetTradeAttr:
+	push bc
 	ld d, 0
 	push de
 	ld a, [wJumptableIndex]
 	and $f
-	swap a
-	ld e, a
-	ld d, 0
 	ld hl, NPCTrades
-	add hl, de
-	add hl, de
+	ld bc, NPCTRADE_STRUCT_LENGTH
+	call AddNTimes
 	pop de
 	add hl, de
+	pop bc
 	ret
 
 Trade_GetAttributeOfCurrentPartymon:
@@ -358,16 +369,16 @@ Trade_CopyTwoBytesReverseEndian:
 
 GetTradeMonNames:
 	ld e, NPCTRADE_GETMON
-	call GetTradeAttr
-	ld a, [hl]
+	call GetTradeSpecies
+	ret c
 	call GetTradeMonName
 
 	ld de, wStringBuffer2
 	call CopyTradeName
 
 	ld e, NPCTRADE_GIVEMON
-	call GetTradeAttr
-	ld a, [hl]
+	call GetTradeSpecies
+	ret c
 	call GetTradeMonName
 
 	ld de, wMonOrItemNameBuffer
