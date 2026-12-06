@@ -432,7 +432,8 @@ SECTION "Pic Animations 3", ROMX
 INCLUDE "gfx/pokemon/johto_frames.asm"
 
 
-SECTION "Unown Animations", ROMX
+; Frame records embed near pointers; keep their approved placement.
+SECTION "Unown Animations", ROMX[$7afd], BANK[$31]
 INCLUDE "gfx/pokemon/unown_frame_pointers.asm"
 INCLUDE "gfx/pokemon/unown_frames.asm"
 INCLUDE "gfx/pokemon/unown_bitmask_pointers.asm"
@@ -762,3 +763,6 @@ INCLUDE "engine/index/tables.asm"
 
 SECTION "Species Word Readers", ROMX, BANK[$75]
 INCLUDE "engine/index/species.asm"
+
+SECTION "Static Species Bridge", ROMX, BANK[$75]
+INCLUDE "engine/index/static_species.asm"

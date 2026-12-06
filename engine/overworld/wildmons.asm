@@ -104,10 +104,16 @@ FindNest:
 	inc hl
 .ScanMapLoop:
 	push af
+	call ReadSpeciesID
+	jr c, .next_species
 	ld a, [wNamedObjectIndex]
+	dec hl
+	dec hl
 	cp [hl]
-	jr z, .found
 	inc hl
+	inc hl
+	jr z, .found
+.next_species
 	inc hl
 	pop af
 	dec a
@@ -259,7 +265,7 @@ ChooseWildEncounter:
 	inc hl
 	inc hl
 	call GetTimeOfDayNotEve
-	ld bc, NUM_GRASSMON * 2
+	ld bc, NUM_GRASSMON * 3
 	call AddNTimes
 	ld de, GrassMonProbTable
 
@@ -305,8 +311,9 @@ ChooseWildEncounter:
 .ok
 	ld a, b
 	ld [wCurPartyLevel], a
-	ld b, [hl]
-	ld a, b
+	call ReadSpeciesID
+	jr c, .nowildbattle
+	ld b, a
 	call ValidateTempWildMonSpecies
 	jr c, .nowildbattle
 

@@ -606,3 +606,52 @@ require their caller's correct source bank. No production regression
 remains. No manual hardware session is claimed. Stop for M3a review;
 M3b encounter/trainer/evolution conversion and live activation remain
 separate checkpoints.
+
+## M3b — Family checkpoints (in progress)
+
+Started from approved M3a `f1fcaf63d` with a clean migration branch.
+The first coherent family converts grass/surf/swarm records to level
+byte + global species word, preserving every map header, rate, slot,
+level and species. Fishing rod entries are chance byte + species word +
+level/index byte; time rows contain two word-species/byte-level entries.
+Probability thresholds and time-group selection are unchanged. The live
+byte-ID boundary validates complete words without allocating: zero is
+empty, 1..253 retain their existing IDs, $FFFE is Egg, and unsupported
+words fail with carry/A=0 instead of truncating or substituting an ID.
+Dynamic IDs remain disabled; high words are parseable but are not yet
+admitted into live byte gameplay fields.
+
+Updated consumers include encounter selection, map strides and probability
+offsets, nest scans, radio, active-swarm reporting, current-area searches,
+detailed grass/surf percentages and fishing day/night listings. The Home
+slot scanner tests the high byte and advances three bytes; it cannot match
+$0101 to species 1 or treat payload $FF as an entry terminator. Fishing
+uses zero only at the complete-word field, never as an unvalidated low byte.
+
+ROM0's 74 spare bytes were fragmented into gaps of at most 15 bytes.
+The nonallocating static bridge is banked in $75; its 10-byte far-word
+wrapper occupies $00F5–$00FE and its 8-byte cursor wrapper $3FF6–$3FFD.
+Together with the slot scanner, ROM0 grows 23 bytes (51 remain free).
+Grass growth exhausted the bank-$0A packing that also held Trainer
+Backpics. That independent section now floats within the existing ROM;
+all consumers use BANK(ChrisBackpic)/BANK(DudeBackpic), so no pointer
+assumes its former bank. No mapper, ROM capacity, RAM or storage changes
+are involved. The first-family map has ROMX 1,568,666 used / 512,102 free;
+all RAM totals and existing RAM addresses remain unchanged.
+
+Frozen M3a fixtures compare every converted land/water map slot and all
+rod/time rows. Targeted tests check high-byte rejection, empty/reserved
+values, probability boundaries, full-word area matching and real rod
+decoding. Initial scanner-fixture failure was a wrong byte patched in the
+fixture; the expected low/high word was corrected. Build, smoke (2),
+regressions (58 plus unchanged Gauntlet EXP xfail), targeted tests (10)
+and five-repeat benchmarks (27/8/8/199) pass. The complete migration suite
+passes 93 tests and content tools pass 4; base-stat validation passes.
+The first suite exposed changed embedded near-pointer bytes after Unown's
+animation section floated to a different address. Its approved placement
+is now explicit at bank $31:$7AFD; the original asset assertions pass
+unchanged. No gameplay regression or benchmark regression remains.
+
+Trainer, facility, evolution/breeding, gift/trade/script and remaining
+encounter families still require conversion and final M3b acceptance.
+This family commit is not completion of M3b and does not authorize M3c.

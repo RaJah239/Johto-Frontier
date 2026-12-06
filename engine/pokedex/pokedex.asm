@@ -2839,12 +2839,13 @@ Pokedex_SearchCurrentAreaMons:
 .next_grass_mon
 	inc hl
 	ld a, BANK(JohtoGrassWildMons)
-	call GetFarByte
+	call GetFarSpeciesID
 	push hl
 	push bc
-	call Pokedex_AddSearchResult
+	call nc, Pokedex_AddSearchResult
 	pop bc
 	pop hl
+	inc hl
 	inc hl
 	dec b
 	jr nz, .next_grass_mon
@@ -2859,12 +2860,13 @@ Pokedex_SearchCurrentAreaMons:
 .next_surf_mon
 	inc hl
 	ld a, BANK(JohtoWaterWildMons)
-	call GetFarByte
+	call GetFarSpeciesID
 	push hl
 	push bc
-	call Pokedex_AddSearchResult
+	call nc, Pokedex_AddSearchResult
 	pop bc
 	pop hl
+	inc hl
 	inc hl
 	dec b
 	jr nz, .next_surf_mon

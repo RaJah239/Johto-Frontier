@@ -73,9 +73,14 @@ FarFindCurSpeciesInSlots::
 	ld b, a
 .loop
 	ld a, [hli]
-	inc hl
 	cp b
+	jr nz, .next
+	ld a, [hl]
+	and a
 	jr z, .found
+.next
+	inc hl
+	inc hl
 	dec c
 	jr nz, .loop
 	ld b, 1

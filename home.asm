@@ -65,3 +65,5 @@ INCLUDE "home/restore_music.asm"
 ; (in ROM0: no bank switch per Multiply / Divide call)
 SECTION "Math", ROM0
 INCLUDE "engine/math/math.asm"
+
+INCLUDE "home/species_index.asm"

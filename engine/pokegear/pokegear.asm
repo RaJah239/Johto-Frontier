@@ -1028,7 +1028,8 @@ GetActiveSwarmSpeciesAndMap:
 	sub l
 	ld h, a
 	ld a, d
-	call GetFarByte
+	call GetFarSpeciesID
+	jr c, .not_found
 	ld d, a
 	ld a, [wSwarmMapGroup]
 	ld b, a

@@ -12,7 +12,7 @@ INCLUDE "data/wild/non_wildmon_locations.asm"
 ; DEF WATER_WILDDATA_LENGTH EQU 2 + 1 + NUM_WATERMON * 2 ; only 1 time of day
 ; DEF FISHGROUP_DATA_LENGTH EQU 1 + 2 * 3
  
-DEF AREA_ENTRY_SIZE_BYTES EQU 2 ; vanilla is 2 bytes, 1 byte for lvl, 1 for species index. pk 16, species is 2 bytes
+DEF AREA_ENTRY_SIZE_BYTES EQU 3 ; vanilla is 2 bytes, 1 byte for lvl, 1 for species index. pk 16, species is 2 bytes
 DEF AREA_ENTRY_SKIP_ENCOUNTER_RATES EQU 6 ; see the wild data: db 2 percent, 2 percent, 2 percent ; encounter rates: morn/day/nite
 DEF AREA_ENTRY_TIMEOFDAY_PRINT_SPACING EQU 6
  
@@ -530,8 +530,9 @@ Pokedex_Parse_grass:
 	push bc ; % and NUM_GRASSMON
 .map_loop
 	ld a, BANK(JohtoGrassWildMons)
-	call GetFarByte ; bkup hl and change to getfarword for pk16?
+	call GetFarSpeciesID ; complete species word, static adapter
 	; a is species
+	inc hl ; species high byte
 	inc hl ; pointing to next mon lvl
 	inc hl ; pointing to next mon species
 	; a is mon species 
@@ -761,8 +762,9 @@ Pokedex_Parse_surf:
 	push bc ; % and NUM_WATERMON
 .map_loop
 	ld a, BANK(JohtoWaterWildMons)
-	call GetFarByte ; bkup hl and change to getfarword for pk16?
+	call GetFarSpeciesID ; complete species word, static adapter
 	; a is species
+	inc hl ; species high byte
 	inc hl ; pointing to next mon lvl
 	inc hl ; pointing to next mon species
 	; a is mon species 

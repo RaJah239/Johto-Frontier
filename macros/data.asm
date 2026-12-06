@@ -94,3 +94,9 @@ MACRO sine_table
 		dw sin(x * 0.5 / (\1))
 	endr
 ENDM
+
+; Encounter slot: level byte, stable global species word.
+MACRO wild_mon
+	db \1
+	dw \2
+ENDM

@@ -12,14 +12,20 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last verified commit: 2c7fb8825 (approved M2b parent of the M3a changes recorded here)
+Last verified commit: f1fcaf63d (approved M3a parent of M3b)
 
 ## Current Status
 
-Phase: M3a
-Status: M3a complete, awaiting review; dynamic conversion remains disabled
-Last completed task: Word species/asset readers, packed base records and baseline comparisons
-Build status: Clean WSL RGBDS 0.7.0 M3a build matches working ROM, symbols and map
+Phase: M3b
+Status: In progress; grass/surf and fishing family converted, activation disabled
+Last completed task: Word encounter slots, reader strides and static boundary checks
+Build status: RGBDS 0.7.0 encounter-family build passed
+
+M3b first family: 93 migration tests, 2 smoke tests, 58 regressions with
+the unchanged expected failure, 4 tool tests and content validation pass.
+Five benchmark repeats remain 27 / 8 / 8 / 199. Unown frame placement is
+pinned to retain the original embedded pointer bytes and assertions.
+M3b remains in progress; this is a buildable family checkpoint.
 
 ## Preparatory Work
 
@@ -126,6 +132,7 @@ with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+f1fcaf63d — approved M3a species data and graphics readers
 2c7fb8825 — approved dormant M2b index infrastructure
 fe90182cc — approved M2a memory layout and isolation tests
 4e844839f — M1 baseline and memory plan
@@ -134,9 +141,12 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Stop for M3a review. The commit containing this update is the verified M3a unit.
-Do not begin M3b or activate dynamic IDs without the next checkpoint's
-authorization. Before later activation, complete byte-adapter conversion and the root/lifetime,
+Continue M3b after the encounter-family commit: trainer/scaling/random
+records and structured skippers, six-slot Tower/Factory source records,
+evolution/breeding and every dependent skip, gifts/trades/scripts and
+remaining encounter families. Add targeted fixtures and run final M3b
+acceptance, then stop for review. Do not begin M3c or activate dynamic IDs.
+Before later activation, complete byte-adapter conversion and the root/lifetime,
 capacity, interrupt and storage gates recorded in PORT_ANALYSIS.md.
 Investigate packed 12-bit storage at the subsequent storage-design
 checkpoint; do not adopt byte-sized persistent dictionaries.
