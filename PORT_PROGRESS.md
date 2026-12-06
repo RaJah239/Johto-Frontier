@@ -12,19 +12,19 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last verified commit: 6f91637ab (approved M3d-1 design, M3c engine baseline)
+Last verified commit: 3ee601409 (M3d-3 runtime and tests)
 
 ## Current Status
 
-Phase: M3d-2
-Status: Complete, awaiting review. Dynamic activation remains disabled.
-Last completed task: Dormant packed PC codec and assembly/oracle verification
+Phase: M3d-3
+Status: Scoped runtime checks complete, awaiting review. Dynamic activation remains disabled.
+Last completed task: Scoped species collection, capacity and ownership probes
 Build status: RGBDS 0.7.0 working and isolated builds match exactly
 
-Started clean at approved 6f91637ab. The isolated codec supports species
-1–512, moves 0–4,095 and explicit eggs in 47-byte records. All 16 boxes,
-320 visible slots and 348 physical records remain. No production caller
-or active save-format change. M3d-3 has not begun.
+Started clean at approved f4195a5e7. The requested M3d-3 scope is runtime
+safety. The originally proposed full-image and recovery target remains
+deferred. No production translation calls or active save-format changes.
+All 16 boxes, 320 visible slots and 348 physical records remain.
 
 ## Preparatory Work
 
@@ -66,6 +66,24 @@ of PORT_ANALYSIS.md. Baseline free space in bytes
 - SRAM 613 across four banks
 
 ## Latest Verification
+
+M3d-3 working and clean builds match for ROM, map and symbols. ROM0 is
+16,341/43 used/free and ROMX is 1,573,396/507,372 (+1,123 bytes).
+No RAM growth. Of 16,656 RAM symbols, only wBT_TrainerTextIndex moved,
+from the fifth opponent's EXP byte at 3:$D200 to unused 3:$D2E2.
+The intro overwrite was reproduced and the corrected intro and both
+outcomes preserve all 401 bytes. The translation block stays at
+3:$D300–$D622. ROM SHA-256 is
+`c8f0aaa951c5ceac72ed7e8eb7697761f3eabb41ddd792428d6956eab2736689`.
+
+All 325 migration tests passed, including 49 new cases. All 49 passed
+again with strengthened assertions. Two smoke and four tool tests passed.
+Regression results were 58 passes and the expected Gauntlet EXP failure.
+Content validation and all three 143-frame Tower arrivals passed.
+The archive lacked Git metadata for the benchmark report. The identical
+checkout ROM passed five repeats at 27 / 8 / 8 / 199 frames.
+
+For the approved M3d-2 baseline the results were as follows.
 
 M3d-2 builds pass and isolated ROM/symbol/map outputs match exactly.
 The full suite passed 273 migration cases, 58 regressions plus the
@@ -177,14 +195,24 @@ matches the legacy assembly and an independent frozen host vector. All
 failure paths retain the input. Legacy capture/deposit, trade, contest
 and egg-step padding probes pass. Full animated hatching was not replayed.
 
+M3d-3 adds 14 explicit species root profiles and checked acquisition,
+binding and independent pins. The tight bound is 61 scanned bytes plus
+30 pins, eight recent and one pending identity. Both PC and Battle reach
+100 in the adversarial tests. The raw diagnostic scan can exhaust all
+slots. AI originals, both six-member facility buffers, borrowed values
+and owner transitions are covered in PORT_ANALYSIS.md. The longest
+sampled mask is 68,208 double-speed CPU cycles, including 57,528 through
+collection and retry entry. Peak measured caller stack use is 52 bytes.
+
 ## Unresolved Issues
 
-Re-audit bank-3 ranges when adding users. Gate conservative union roots,
-integrate remaining script/menu/temporary and persistent lifetimes, and
-prove peak live distinct identities fit the runtime tables before conversion.
-Translation APIs require mainline calls with rIE=0; no ISR may mask interrupts
-and call them. Static M3 readers do not allocate. Establish safe call sites
-and measure masking/stack costs.
+Activation is blocked outside the proven owner and pin contract. Require
+each future caller to preserve hidden references before allocation and
+check failure before publication. No collection in redraw, audio, link
+or interrupt paths. The measured mask exceeds VBlank. Use quiescent
+mainline boundaries with IE zero and measure full call chains at cutover.
+No ISR may clear IE to enter the APIs. M5 needs an independent move bound
+and timing proof. Recheck bank-3 ownership when adding users.
 Prove padding, AltSpecies, first/latest Hall ownership, palette clear
 bounds and all partial writers before switching formats. Validate reset
 recovery, stack, save latency and link compatibility. Both images rely
@@ -194,6 +222,8 @@ with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+3ee601409 — scoped species collection, Tower ownership fix and runtime probes
+f4195a5e7 — approved M3d-2 dormant packed PC codec
 6f91637ab — approved packed PC and two-image persistent storage design
 efa40cd8d — approved M3c integration and final verification
 1d3eefebe — verified M3c word-list/cursor/flag/palette core checkpoint
@@ -212,7 +242,7 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Stop for M3d-2 review. After approval, begin M3d-3 in the documented
-alternate test-only target. Prove full images, copy-on-write, reference
-checks, parity, commit and interrupted-write recovery there. Keep release
-saves and IDs unchanged. No M3d-3 work or activation has begun.
+Stop for M3d-3 review. The separate test-only image, reference,
+copy-on-write, parity, commit and interrupted-write recovery proof
+remains required before any storage cutover. No M3d-4 work or dynamic
+activation has begun.

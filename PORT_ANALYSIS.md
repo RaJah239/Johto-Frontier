@@ -1816,3 +1816,252 @@ mon can be instantiated in the current release. Party and Factory
 snapshots must use their own exact-PP/HP adapters, never the PC healing
 decoder. No production caller, persistent format change, dynamic ID
 activation or M3d-3 implementation is included. Stop for M3d-2 review.
+
+## M3d-3 — Runtime species ownership and capacity
+
+The requested checkpoint supersedes the earlier numbering. The isolated
+image/recovery work listed under M3d-3 in the design is deferred and
+still precedes any cutover. The starting point was approved f4195a5e7.
+The release still uses static IDs and the existing save format. No boot,
+gameplay or interrupt path calls the dormant tables. No items, moves,
+roster entries, box slots or save writers changed.
+
+### What fits
+
+The raw M2b diagnostic inventory now covers 155 visits to 153 distinct
+addresses. A private test fills 100 of those addresses with different
+handles and demonstrates bounded failure. Scanning all aliases cannot
+guarantee progress. The runtime collector takes one explicit owner.
+Each list chains once into 31 common byte roots. RGBDS counts every
+visit, including duplicate species, unused slots, eggs and stale scalar
+aliases. The bound makes no assumption that a party list agrees with its
+records, that rental teams coincide, or that stale values are zero.
+
+| Owner in constants/index_tables.asm | Additional handle locations | Visits including common | Upper bound including 30 pins, 8 recent and 1 pending |
+| --- | --- | ---: | ---: |
+| Field | Wild candidate, field move, old/new evolution, enemy and player temporaries | 37 | 76 |
+| PC | Party 6, box 20, held and quick icons, decoded record and alternate species | 61 | 100 |
+| Dex | 15 rendered cells, grid species, cell scratch, previous-entry backup | 49 | 88 |
+| Battle | OT list and structures, combat set, six Tower originals | 61 | 100 |
+| Facility | OT list and structures, both six-member Tower buffers | 55 | 94 |
+| Link | OT list and structures, outbound list and structures, both trade records and send/receive scalars | 59 | 98 |
+| Hall | Six listed and six temporary Hall records | 43 | 82 |
+| Contest | Three placings, temporary ranking and temporary enemy | 36 | 75 |
+| Mail | Decoded temporary mail species | 32 | 71 |
+| OddEgg | Generated egg record | 32 | 71 |
+| Capture | OT list and structures, combat set, both decoded buffer species | 57 | 96 |
+| Palette | Editor selection and temporary enemy | 33 | 72 |
+| Tutorial | Combat set without the OT union | 43 | 82 |
+| Preview | Both decoded buffer species and both temporary battlers | 35 | 74 |
+
+Common roots are six player list bytes plus six structures even during
+contest hiding, two parents, egg, three roamers, contest catch, hidden
+second party species, Poképic, current species, current party species,
+temporary mon, base dex number, named object, current icon, follower,
+script variable, previous dex entry and animation species. The shared
+named object byte also covers temporary species and temporary icon.
+The script stack holds banked return addresses. The script variable
+may outlive a command or contain a number. Mark it conservatively.
+Menu commands, party positions, item/move selections, trainer slots,
+seen bitsets, scene IDs, forms and pointers are not species. Preserve
+the source animation species until picture teardown. The derived
+SpeciesOrUnown value can be a letter. Stable order, grid, flag and
+palette words need no handle. Legacy previous-entry and palette save
+fields still require conversion at cutover.
+
+The combat set comprises both active structures, wild and temporary
+wild species, both temporary battlers, matchup and last-win opponents,
+switch-against and Protect histories, and the two bank-5 simulation
+originals. In matchup.asm, MSim_Begin saves the enemy at $D6A1 and
+leaves eight words on the stack. In double_switch.asm, MSim_SavePlayerMon
+saves the player at $D9C0. The extra field copy contains battle state,
+not another party structure. A test runs both real saves, replaces both
+active species, forces allocation and collection, then runs
+MSim_PutBackPlayer and MSim_End on the original stack. All four distinct
+handles and the pending fifth survive. Switched-from/to and turn-start
+positions are slots.
+
+### Borrowing and owner transitions
+
+Use newfarcall with the M2b register contract. AcquireSpeciesHandle takes
+the owner in A and an ordinary word in HL. CollectSpeciesForOwner takes
+the same owner. Zero and out-of-range owners fail. The acquired guard
+holds owner + 1 only inside the protected call. Guard 1 retains the raw
+diagnostic path. The mark routine restores the source WRAM bank after
+each byte. A full table permits one sweep and retry. Carry set with
+A = HL = 0 stops the operation before publication. Never turn failure
+into an empty slot, an egg or a fallback species. Stage updates, roll
+back any pins on failure and leave the prior visible record intact.
+
+Membership requires an ordinary word in 1–512, a matching dense base
+data run and an entire record in ROMX $4000–$7FFF, bank 1–127.
+The installed runs cover 1–253. Private extensions distinguish 1
+and 257, accept 512 and reject even a mapped 513. Empty, egg ($FFFE),
+terminator ($FFFF) and script-specific
+sentinels must be handled by the field decoder before this API. The
+raw table can deliberately represent uninstalled test words. It must
+never bypass membership at a live input boundary.
+
+CheckSpeciesBinding compares A with an expected stable HL word, including
+after handle reuse. A handle alone cannot detect recycling. PinSpeciesHandle
+checks the binding, reserves a free lock and returns A and the zero-based
+position in HL. UnpinSpeciesHandle requires that pair. Nested borrowers
+take separate pins. Release once, after publication or abandonment.
+Discard the token after release. A full lock set, wrong slot or wrong
+binding fails explicitly. The raw indexed lock setter can overwrite a
+lock and is unsuitable for independent borrowers.
+
+* Publish each successful result into a scanned byte or pin it before
+  the next possible allocation, including cache hits. The ring is
+  retention, never ownership. No batching of unrooted results.
+* Before suspending an owner, finish any destructive union operation.
+  Save needed data separately, retain stable words or pin displaced
+  handles, including common scalars about to be overwritten. Pins keep
+  identities alive but cannot restore overwritten structures. Reinstall
+  the bytes before releasing pins. One complete owner has at most 30
+  extra bytes. The test evacuates all 30 battle roots, fills all 61 PC
+  bytes with other handles, retains eight recent IDs and obtains slot
+  100. If other borrowers leave too few locks, defer the operation or
+  use stable words. Never drop a root to make room.
+* No allocations inside a party swap via wSwitchMonBuffer, encoded PC
+  conversion, link serialization, AI scratch replacement, animation,
+  or menu redraw. In move_details_menu.asm four species are pushed
+  before substitution. entry_sim.asm saves an original across the
+  gender check. Tower expansion saves wNamedObjectIndex around naming.
+  These calls must stay nonallocating or acquire pins **before** the
+  pushes. The collector does not scan register values or arbitrary
+  stack bytes. Script results in A, trainer candidates in registers,
+  pushed cursors and temporary copies obey the same rule.
+* A suspended battle still needs its histories and Tower originals.
+  Use Battle through combat, Facility for generation/copy/exchange,
+  Capture for wild storage, and Preview only for a standalone preview.
+  Do not infer ownership from a map, count, sprite or battle flag.
+  No allocation while selectively rebuilding party/list pairs or
+  while a foreign owner still needs unprotected data. PC traversal
+  streams stable records. Factory snapshots, Gauntlet, mailbox, link
+  payloads and persistent Hall data need stable identities at cutover.
+  SRAM and encoded bytes are never scanned as live handles.
+
+This establishes a tight **100** maximum for admitted calls. It does
+not establish that arbitrary existing static readers can be switched
+to allocating calls. A valid but wrong owner can discard the only copy
+of a live handle. The inactive-owner tests demonstrate exactly that
+boundary. Production activation remains blocked until each actual
+caller proves its owner, suspended references, error path and timing.
+
+### Memory ownership
+
+WRAM0 $C608–$C798 is the complete 401-byte Tower temporary. It overlaps
+battle data, Odd Egg, trade, Hall and dex scratch ($C670–$C6A3).
+The PC icons at $C890–$C8AB share the overworld region with other
+menu/link owners. WRAM1 $D002 is shared by decoded/encoded buffer,
+swap, mail and contest work. Only the decoded alternate at $D032 is
+a second PC handle. The enemy and OT regions also carry link or tutorial
+data. Finish each copy before changing owners. The bank-5 dex grid,
+palette and AI regions retain their existing addresses.
+
+Bank 3 has a genuine pre-existing collision. The intro in
+BattleTowerBattleRoom.asm runs after generation and before battle.
+The fifth record starts at $D10B + 4 × 59 = $D1F7. BattleTowerText
+wrote its selection at $D200, the middle byte of that record's EXP.
+BattleFactory_CopyOpponentParty can subsequently copy the damaged
+record. The new test observed $A5 becoming $08 at offset 256 before
+the fix. Move only wBT_TrainerTextIndex to $D2E2 inside the unused
+30-byte tail. Assert separation and run intro, loss and win with just
+the text renderer stubbed. All 401 bytes must remain identical.
+
+The complete $D100–$D290 originals, $D202 legacy alias, translation
+state $D300–$D622, unused later trainer reservations, room map
+$D800–$DA3F and dex words $DBFC–$DFFD remain separate from the changed
+byte. Never use $D202 as a second independent trainer. No new bulk
+clear or copy is introduced. M2a and M3c guards still apply. The table
+block stays 803 bytes including both namespaces, 32-byte bitmap and
+three control bytes. There is no new RAM allocation.
+
+### Interrupt and stack measurements
+
+The APIs reject any nonzero IE before switching WRAM, also reject
+uninitialized or busy tables and never change IME, IE or IF. They
+preserve BC, DE, SVBK and SP. Use newfarcall to preserve the caller
+ROM bank. A VBlank vector with an ordinary installed input fails with
+carry and unchanged table bytes. IME cannot be read. An ISR that first
+clears IE would violate the contract and evade the source-mask check.
+There are no callers outside engine/index. Keep VBlank, LCD, timer,
+serial, audio, DMA and nested interrupt handlers allocation-free.
+
+In home/init.asm, after ClearWRAM, stack setup and ROM bank setup but
+before LCD enable, InitIndexTables would have exclusive mainline ownership.
+Any reset requires invalidating every outstanding byte and token first.
+For reconstruction or collection, use a quiescent loading boundary with
+display and time-sensitive services stopped and no link transfer. Save
+and clear IE in mainline, keep the mask across the entire banked call,
+restore it after banks and result flags are safe, and leave pending IF
+alone. Never unconditionally enable interrupts on return. A script read,
+PC icon loop or dex redraw is not a safe place to assume a short hit.
+Prepare identities in advance or keep stable words there. Dispatch
+errors before storing the result, particularly at the existing dex byte
+store which assumes a static reader.
+
+The test redirects only the static call operand in two production routines
+inside disposable PyBoy instances. A wrapper preserves HL and AF, changes
+IE from $1F to zero and back, with IME off to isolate timing. Hooks sample
+CPU T-cycles from just after zeroing IE through restoration. The GC column
+runs from collector entry to the retry label, including the occupancy
+check. Stack depth is relative to $C0FF, measured with a poison fill,
+including the test call, real caller, far dispatch and wrapper. CGB
+double speed was confirmed. The Battle row is a pressure test using
+the script caller with the largest combat profile.
+
+| Caller and owner | Hit mask | Forced mask | GC to retry | Stack hit / forced, bytes |
+| --- | ---: | ---: | ---: | ---: |
+| GetScriptSpecies, Field | 1,580 | 52,116 | 44,412 | 36 / 52 |
+| Pokedex_SetSelectedIndex, Dex | 1,580 | 58,344 | 50,064 | 34 / 50 |
+| GetScriptSpecies, Battle | 1,580 | 68,208 | 57,528 | 36 / 52 |
+
+At 8,388,608 Hz the longest observed mask was 8.13 ms, including
+6.86 ms to collect and reach retry. That exceeds a 9,120-cycle VBlank.
+Even the measured hit spans more than one scanline. These figures
+describe the sampled inputs. Do not budget a universal worst case from
+them. Reserve at least the measured extra depth for those callers and
+remeasure the entire real chain from its existing SP before wiring it.
+The test bounds the injected probes at 64 bytes and one double-speed
+frame. The separate M2b raw stack assertion remains intact.
+
+### Verification and remaining gates
+
+Working and isolated RGBDS 0.7.0 builds match for ROM, symbols and map.
+The $75 dormant tables section grew from $0A7D to $0EE0 bytes
+(+1,123). ROM0 used/free is 16,341/43 and ROMX 1,573,396/507,372.
+All 16,656 existing RAM symbols remain, with only the dialogue byte
+relocated. WRAM0, WRAMX, HRAM and SRAM used/free remain 4,069/27,
+28,628/44, 127/0 and 32,155/613 respectively. ROM size is 2 MiB,
+header $10/$06/$03. SHA-256 is
+`c8f0aaa951c5ceac72ed7e8eb7697761f3eabb41ddd792428d6956eab2736689`.
+
+Verified implementation 3ee601409. The clean build passed make test
+(compatibility probe and two smoke cases), make test-regression (58
+passes and the unchanged Gauntlet EXP expected failure), make
+test-migration (276 existing and 49 new cases) and make test-tools
+(four passes). The 49 cases also passed separately after tightening
+inventory, ceiling, interrupt and script failure checks. In a private
+full-table fixture Script_loadwildmon stopped after its two-byte operand
+without consuming the level or changing the encounter. No prior test
+or expected failure was edited. Content validation and all three Tower
+arrivals passed, each over 143 frames.
+
+The benchmark reporter requires git rev-parse HEAD, which failed in
+the source archive with no .git directory. Running make benchmark in
+the checkout with the byte-identical ROM completed all five repeats.
+Movement, battle startup, AI and Protect stayed at 27/8/8/199 frames.
+The timing probes above measure dormant code only. These unchanged
+gameplay frames do not predict performance after activation.
+
+M5 must independently bound the 230-slot move table. Four moves per
+record, both facility copies, both simulation originals, move structs
+and switch-in saves, transformed moves, disabled/last/counter/trapping
+and used moves, Choice, Encore, Magic Bounce, TM/tutor/relearner and
+menu buffers require typed review. Distinguish move positions, PP bits,
+effects and animation numbers. Budget 18 locks, 16 recent and pending
+allocations, validate installed move runs, force reuse and remeasure
+latency and stack. Serialize stable move words and rebuild after reset.
+The shared bitmap and guard forbid cross-domain nested collection.
