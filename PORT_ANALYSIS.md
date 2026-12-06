@@ -655,3 +655,39 @@ unchanged. No gameplay regression or benchmark regression remains.
 Trainer, facility, evolution/breeding, gift/trade/script and remaining
 encounter families still require conversion and final M3b acceptance.
 This family commit is not completion of M3b and does not authorize M3c.
+
+### Trainer family
+
+Trainer and scaled-team declarations now emit level byte + species word;
+nickname, DVs, EVs, item and moves retain their original representations.
+Frozen approved-M3a records compare 215 trainer entries across 50 distinct
+group/team regions; aliases continue to share their existing data.
+`SkipTrainerMon` handles all 32 ordinary optional-field combinations;
+`SkipTrainerEntry` recognizes names, type headers and level-boundary end
+markers. Names and copy-party selection use this structured skip instead
+of scanning arbitrary payload for $FF. Random pools are selected through
+explicit far pointers, and individual candidates are skipped by schema
+before consuming their $FE delimiters. Embedded $FE/$FF in a species word,
+DVs, EVs, items or moves cannot terminate either scan early.
+
+Species decoding checks the full word before inserting a live mon.
+Unsupported high words return carry before insertion, including proper
+unwinding of the saved random-pool cursor. Normal completion clears carry
+explicitly. No allocation, table initialization or persistent changes
+are introduced. Shuffling retains its existing complete-record routine.
+
+The battle-transition level reader also used an obsolete two-byte group
+pointer and raw terminator scan. It now honors the existing three-byte
+far group table and the same structured skipper. Bracket thresholds and
+level rules are unchanged, including MAX_LEVEL=50 and last-bracket
+fallback. Tests cover every Falkner bracket boundary and levels above
+the cap, random one/six-member teams and explicit unavailable-word failure.
+Initial test-fixture failures were PyBoy's exclusive $8000 endpoint and
+an incorrect expectation that level 100 would bypass the existing cap;
+both were corrected without changing existing assertions.
+
+Six targeted tests and the existing Falkner scaling regression pass.
+Final M3b-wide regression/benchmark acceptance remains required after all
+families. The old trainer-preview fragment after the unconditional returns
+in ValidateTempWildMonSpecies is unreachable and has no external callers;
+its raw scans are historical dead code, not an active trainer reader.

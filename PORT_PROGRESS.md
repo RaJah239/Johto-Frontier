@@ -12,20 +12,24 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last verified commit: f1fcaf63d (approved M3a parent of M3b)
+Last verified commit: 7c5f8bdfb (verified M3b encounter family)
 
 ## Current Status
 
 Phase: M3b
-Status: In progress; grass/surf and fishing family converted, activation disabled
-Last completed task: Word encounter slots, reader strides and static boundary checks
-Build status: RGBDS 0.7.0 encounter-family build passed
+Status: In progress; encounters and trainer families converted, activation disabled
+Last completed task: Trainer words, structured skips, random pool pointers and scaling tests
+Build status: RGBDS 0.7.0 trainer-family build passed
 
 M3b first family: 93 migration tests, 2 smoke tests, 58 regressions with
 the unchanged expected failure, 4 tool tests and content validation pass.
 Five benchmark repeats remain 27 / 8 / 8 / 199. Unown frame placement is
 pinned to retain the original embedded pointer bytes and assertions.
 M3b remains in progress; this is a buildable family checkpoint.
+Trainer family: six new tests pass, covering 215 baseline records,
+all optional-field flag combinations, random teams, scaling boundaries
+and high-word rejection. The existing Falkner scaling regression passes.
+Smoke verification is completed before the trainer-family commit.
 
 ## Preparatory Work
 
@@ -132,6 +136,7 @@ with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+7c5f8bdfb — M3b land/water/fishing encounter words and consumers
 f1fcaf63d — approved M3a species data and graphics readers
 2c7fb8825 — approved dormant M2b index infrastructure
 fe90182cc — approved M2a memory layout and isolation tests
@@ -141,8 +146,7 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Continue M3b after the encounter-family commit: trainer/scaling/random
-records and structured skippers, six-slot Tower/Factory source records,
+Continue M3b after the trainer-family commit: six-slot Tower/Factory source records,
 evolution/breeding and every dependent skip, gifts/trades/scripts and
 remaining encounter families. Add targeted fixtures and run final M3b
 acceptance, then stop for review. Do not begin M3c or activate dynamic IDs.

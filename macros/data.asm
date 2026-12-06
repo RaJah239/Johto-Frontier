@@ -100,3 +100,14 @@ MACRO wild_mon
 	db \1
 	dw \2
 ENDM
+
+; Trainer record: level byte, species word, remaining fields byte-sized.
+MACRO trainer_mon
+	db \1
+	dw \2
+	shift 2
+	rept _NARG
+		db \1
+		shift
+	endr
+ENDM

@@ -21,4 +21,3 @@ GetStaticSpeciesID::
 	xor a
 	scf
 	ret
-
