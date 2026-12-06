@@ -211,8 +211,15 @@ CheckHowToEvolve:
 	jr z, .dont_evolve_3
 
 .proceed
-	ld a, [hl]
+	ldh a, [hROMBank]
+	call GetFarSpeciesID
+	jr c, .invalid_target
+	cp NUM_POKEMON + 1
+	jr nc, .invalid_target
 	and a
+	ret
+.invalid_target
+	xor a
 	ret
 
 .dont_evolve_1
@@ -220,6 +227,7 @@ CheckHowToEvolve:
 .dont_evolve_2
 	inc hl
 .dont_evolve_3
+	inc hl
 	inc hl
 	jmp .loop
 
@@ -232,7 +240,18 @@ TryToEvolve:
 
 	push hl
 
-	ld a, [hl]
+	ldh a, [hROMBank]
+	call GetFarSpeciesID
+	jr c, .invalid_evolution_target
+	and a
+	jr z, .invalid_evolution_target
+	cp NUM_POKEMON + 1
+	jr c, .valid_target
+.invalid_evolution_target
+	pop hl
+	scf
+	ret
+.valid_target
 	ld [wEvolutionNewSpecies], a
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMonNicknames
@@ -271,7 +290,8 @@ TryToEvolve:
 
 	pop hl
 
-	ld a, [hl]
+	ldh a, [hROMBank]
+	call GetFarSpeciesID
 	ld [wCurSpecies], a
 	ld [wTempMonSpecies], a
 	ld [wEvolutionNewSpecies], a
@@ -479,9 +499,8 @@ LearnLevelMoves:
 	ld l, a
 
 .skip_evos
-	ld a, [hli]
-	and a
-	jr nz, .skip_evos
+	ld a, BANK("Evolutions and Attacks")
+	newfarcall SkipSpeciesEvolutions
 
 .find_move
 	ld a, [hli]
@@ -547,9 +566,8 @@ FillMoves:
 	ld h, [hl]
 	ld l, a
 .GoToAttacks:
-	ld a, [hli]
-	and a
-	jr nz, .GoToAttacks
+	ld a, BANK("Evolutions and Attacks")
+	newfarcall SkipSpeciesEvolutions
 	jr .GetLevel
 
 .NextMove:
@@ -674,17 +692,18 @@ GetPreEvolution:
 	jr z, .no_evolve ; If we jump, this Pokemon does not evolve into wCurPartySpecies.
 	cp EVOLVE_STAT ; This evolution type has the extra parameter of stat comparison.
 	jr nz, .not_tyrogue
-	inc hl
-
+	inc hl ; stat comparison
 .not_tyrogue
-	inc hl
+	inc hl ; method parameter
+	call ReadSpeciesID ; HL advances past the complete target
+	jr c, .loop2
+	push bc
+	ld b, a
 	ld a, [wCurPartySpecies]
-	cp [hl]
+	cp b
+	pop bc
 	jr z, .found_preevo
-	inc hl
-	ld a, [hl]
-	and a
-	jr nz, .loop2
+	jr .loop2
 
 .no_evolve
 	inc c

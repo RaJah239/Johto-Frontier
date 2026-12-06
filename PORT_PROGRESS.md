@@ -12,14 +12,14 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last verified commit: f300577c4 (verified M3b trainer family)
+Last verified commit: 218438f95 (verified M3b Tower/Factory family)
 
 ## Current Status
 
 Phase: M3b
-Status: In progress; encounter, trainer and facility sources converted, activation disabled
-Last completed task: Seven-byte facility records and unchanged six-slot live decoding
-Build status: RGBDS 0.7.0 facility-family build passed
+Status: In progress; evolution/breeding readers converted, activation disabled
+Last completed task: Word evolution targets, method-boundary skips and inheritance tests
+Build status: RGBDS 0.7.0 evolution-family build passed
 
 M3b first family: 93 migration tests, 2 smoke tests, 58 regressions with
 the unchanged expected failure, 4 tool tests and content validation pass.
@@ -33,6 +33,9 @@ Smoke verification is completed before the trainer-family commit.
 Facility family: every pool record and decoded prefix compares against
 M3a; invalid word rejection is atomic. Existing six-slot Factory exchange,
 resume and nested-menu checks pass, as do all three Tower arrivals.
+Evolution family: five tests pass, comparing all 253 evolution/learnset
+entries and checking method skips, thresholds, pre-evolution matching
+and inheritance through the actual breeding reader.
 
 ## Preparatory Work
 
@@ -139,6 +142,7 @@ with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+218438f95 — M3b word Tower/Factory source records and six-slot decoding
 f300577c4 — M3b trainer words, structured skips and random pools
 7c5f8bdfb — M3b land/water/fishing encounter words and consumers
 f1fcaf63d — approved M3a species data and graphics readers
@@ -150,8 +154,7 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Continue M3b after the facility-family commit: evolution/breeding and
-every dependent skip, gifts/trades/scripts and
+Continue M3b after the evolution-family commit: gifts/trades/scripts and
 remaining encounter families. Add targeted fixtures and run final M3b
 acceptance, then stop for review. Do not begin M3c or activate dynamic IDs.
 Before later activation, complete byte-adapter conversion and the root/lifetime,

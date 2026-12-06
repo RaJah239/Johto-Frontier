@@ -176,19 +176,9 @@ OW_CheckLvlUpMoves:
 	ret
 
 OW_SkipEvolutions:
-; Receives a pointer to the evos and attacks, and skips to the attacks.
 	ld a, b
-	call GetFarByte
-	inc hl
-	and a
-	ret z
-	cp EVOLVE_STAT
-	jr nz, .no_extra_skip
-	inc hl
-.no_extra_skip
-	inc hl
-	inc hl
-	jr OW_SkipEvolutions
+	newfarcall SkipSpeciesEvolutions
+	ret
 
 OW_GetNextEvoAttackByte:
 	ld a, BANK(EvosAttacksPointers)

@@ -237,10 +237,7 @@ GetRemindableMoves:
 ; table. This is "db 0 ; no more evolutions".
 .skip_evos
 	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
-	inc hl
-	and a
-	jr nz, .skip_evos
+	newfarcall SkipSpeciesEvolutions
 
 ; Loops through the move list until it reaches
 ; the end of the "EvosAttacksPointers" table

@@ -1,12 +1,21 @@
+; Evolution methods/parameters remain bytes; only the target is a word.
+MACRO evolution
+	rept _NARG - 1
+		db \1
+		shift
+	endr
+	dw \1
+ENDM
+
 SECTION "Evolutions and Attacks", ROMX
 
 ; Evos+attacks data structure:
 ; - Evolution methods:
-;    * db EVOLVE_LEVEL, level, species
-;    * db EVOLVE_ITEM, used item, species
-;    * db EVOLVE_TRADE, held item (or -1 for none), species
-;    * db EVOLVE_HAPPINESS, TR_* constant (ANYTIME, MORNDAY, EVENITE), species
-;    * db EVOLVE_STAT, level, ATK_*_DEF constant (LT, GT, EQ), species
+;    * evolution EVOLVE_LEVEL, level, species
+;    * evolution EVOLVE_ITEM, used item, species
+;    * evolution EVOLVE_TRADE, held item (or -1 for none), species
+;    * evolution EVOLVE_HAPPINESS, TR_* constant (ANYTIME, MORNDAY, EVENITE), species
+;    * evolution EVOLVE_STAT, level, ATK_*_DEF constant (LT, GT, EQ), species
 ; - db 0 ; no more evolutions
 ; - Learnset (in increasing level order):
 ;    * db level, move
@@ -18,7 +27,7 @@ INCLUDE "data/pokemon/evos_attacks_pointers.asm"
 EvosAttacks::
 
 QuilavaEvosAttacks:
-	db EVOLVE_LEVEL, 36, TYPHLOSION
+	evolution EVOLVE_LEVEL, 36, TYPHLOSION
 TyphlosionEvosAttacks:
 	db 0 ; no more evolutions
 	db 1, TACKLE
@@ -39,31 +48,31 @@ TyphlosionEvosAttacks:
 ; (each of these ends its own evolution list, so it doesn't pick up the
 ; next family's evolutions; the learnset is the shared default below)
 PorygonEvosAttacks:
-	db EVOLVE_TRADE, UP_GRADE, PORYGON2
+	evolution EVOLVE_TRADE, UP_GRADE, PORYGON2
 	db 0 ; no more evolutions
 	db 1, SPLASH
 	db 0 ; no more level-up moves
 
 Porygon2EvosAttacks:
-	db EVOLVE_HAPPINESS, TR_ANYTIME, PORYGONZ
+	evolution EVOLVE_HAPPINESS, TR_ANYTIME, PORYGONZ
 	db 0 ; no more evolutions
 	db 1, SPLASH
 	db 0 ; no more level-up moves
 
 ChanseyEvosAttacks:
-	db EVOLVE_HAPPINESS, TR_ANYTIME, BLISSEY
+	evolution EVOLVE_HAPPINESS, TR_ANYTIME, BLISSEY
 	db 0 ; no more evolutions
 	db 1, SPLASH
 	db 0 ; no more level-up moves
 
 VulpixEvosAttacks:
-	db EVOLVE_ITEM, ICE_STONE, NINETALES_A
+	evolution EVOLVE_ITEM, ICE_STONE, NINETALES_A
 	db 0 ; no more evolutions
 	db 1, PAIN_SPLIT
 	db 0 ; no more level-up moves
 
 MagikarpEvosAttacks:
-	db EVOLVE_LEVEL, 20, GYARADOS
+	evolution EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:
 
 PorygonZEvosAttacks:

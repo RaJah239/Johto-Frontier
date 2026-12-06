@@ -766,3 +766,6 @@ INCLUDE "engine/index/species.asm"
 
 SECTION "Static Species Bridge", ROMX, BANK[$75]
 INCLUDE "engine/index/static_species.asm"
+
+SECTION "Evolution Word Helpers", ROMX, BANK[$75]
+INCLUDE "engine/index/evolutions.asm"

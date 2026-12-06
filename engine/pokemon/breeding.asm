@@ -510,10 +510,7 @@ GetEggMove:
 	call GetFarWord
 .loop3
 	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
-	inc hl
-	and a
-	jr nz, .loop3
+	newfarcall SkipSpeciesEvolutions
 .loop4
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte

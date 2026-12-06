@@ -314,19 +314,9 @@ CheckLvlUpMoves:
 	ret
 
 MonSubMenu_SkipEvolutions:
-; Receives a pointer to the evos and attacks for a mon in b:hl, and skips to the attacks.
 	ld a, b
-	call GetFarByte
-	inc hl
-	and a
-	ret z
-	cp EVOLVE_STAT
-	jr nz, .no_extra_skip
-	inc hl
-.no_extra_skip
-	inc hl
-	inc hl
-	jr MonSubMenu_SkipEvolutions
+	newfarcall SkipSpeciesEvolutions
+	ret
 
 MonSubMenu_GetNextEvoAttackByte:
 	ld a, BANK(EvosAttacksPointers)

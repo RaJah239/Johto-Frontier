@@ -716,3 +716,30 @@ and queued Factory/nested-menu tests pass; all three real Tower arrivals
 pass. The six-slot success probe computes slots 4–6 from the actual stride,
 because the legacy struct only names slots 1–3. Final M3b-wide verification
 remains required after the other families.
+
+### Evolution/breeding family
+
+Only evolution targets widen: method/requirements stay bytes, target is
+a word, method zero ends evolutions, and level/move pairs remain bytes.
+The `evolution` macro emits that schema. Frozen M3a expectations compare
+all 253 entries and every following learnset byte. Methods are skipped
+at record boundaries, including the extra stat-comparison parameter;
+zero parameters and target high bytes cannot masquerade as terminators.
+
+The nonallocating banked skipper serves level-up learning, initial move
+filling, breeding inheritance, the relearner and both field-move readers.
+Evolution checks/readback and pre-evolution matching validate whole words.
+Unavailable targets fail without inserting an incorrect species or
+starting an invalid evolution. The detailed evolution page advances over
+both target bytes. Party-item compatibility walks ROM records directly,
+eliminating its fixed-size scratch copy of variable evolution records.
+Eviolite's first-method check needs no format change. The legacy Moon Ball
+next-record check advances four bytes now, preserving its existing field
+selection rather than introducing an unrelated capture-effect change.
+
+Five targeted tests pass: all records/skips, zero/high-word payloads,
+level threshold/target, pre-evolution high-byte non-aliasing, and actual
+breeding level-up inheritance. The inheritance probe forces an empty
+egg-move list in private emulator ROM, then observes the common skipper
+and unchanged parent moves. No move IDs, learnsets, evolution conditions,
+live mon records, Day Care persistence or permanent roster changes occur.

@@ -562,38 +562,33 @@ PlacePartyMonEvoStoneCompatibility:
 	ret
 
 .DetermineCompatibility:
-	ld de, wStringBuffer1
 	ld a, BANK(EvosAttacksPointers)
-	ld bc, 2
-	call FarCopyBytes
-	ld hl, wStringBuffer1
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld de, wStringBuffer1
-	ld a, BANK("Evolutions and Attacks")
-	ld bc, STRING_BUFFER_LENGTH
-	call FarCopyBytes
-	ld hl, wStringBuffer1
+	call GetFarWord
 .loop2
-	ld a, [hli]
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	inc hl
 	and a
 	jr z, .nope
-	cp EVOLVE_STAT
- 	jr nz, .not_four_bytes
- 	inc hl
- .not_four_bytes	
-	inc hl
-	inc hl
 	cp EVOLVE_ITEM
-	jr nz, .loop2
-	dec hl
-	dec hl
+	jr nz, .skip_other
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	ld b, a
 	ld a, [wCurItem]
-	cp [hl]
+	cp b
+	jr z, .able
+	jr .ordinary
+.skip_other
+	cp EVOLVE_STAT
+	jr nz, .ordinary
+	inc hl
+.ordinary
 	inc hl
 	inc hl
-	jr nz, .loop2
+	inc hl
+	jr .loop2
+.able
 	ld de, .string_able
 	ret
 
