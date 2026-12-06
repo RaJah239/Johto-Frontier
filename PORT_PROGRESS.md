@@ -12,22 +12,19 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last verified commit: 1d3eefebe (verified M3c core; approved M3b parent 90dde06a6)
+Last verified commit: efa40cd8d (approved M3c)
 
 ## Current Status
 
-Phase: M3c
-Status: Complete; awaiting review, dynamic activation disabled
-Last completed task: Global-word dex/menu flag queries, stable palette keys and final acceptance
-Build status: RGBDS 0.7.0 working and isolated archive builds passed
+Phase: M3d-1
+Status: Design complete, awaiting review. Dynamic activation remains disabled.
+Last completed task: Packed storage, bank budgets, recovery and M3d-2–5 gates
+Build status: Approved M3c RGBDS 0.7.0 build unchanged
 
-The branch began clean at approved M3b 90dde06a6. Core checkpoint 1d3eefebe
-was verified before the final query/contract integration. All 210 migration
-tests, 58 regressions plus the unchanged expected failure, 2 smoke tests,
-4 tool tests, content validation and 3 Tower arrivals pass. Five benchmark
-repeats remain 27 / 8 / 8 / 199 frames. Existing RAM addresses and totals,
-all six facility records, saves and gameplay IDs are unchanged.
-Stop here for review; M3d and live activation have not begun.
+Started clean at efa40cd8d. Documentation only. The proposed version 1
+layout keeps 16 boxes, 320 visible slots, 348 physical 47-byte records
+and the existing first/latest Hall of Fame behavior. It supports up to
+512 species and 4,095 moves in storage. No implementation has begun.
 
 ## Preparatory Work
 
@@ -69,6 +66,12 @@ of PORT_ANALYSIS.md. Baseline free space in bytes
 - SRAM 613 across four banks
 
 ## Latest Verification
+
+M3d-1 checked the M3c symbol hash and 13 layout spans. In-memory models
+checked 40,960 field/egg combinations, 320 known single-record erasures
+and 12,446 interrupted write prefixes across commit and mirror. These
+are design checks. No builds or emulator suites were repeated. The
+following results are the approved M3c baseline.
 
 M3c verifies the working ROM and an isolated archive build; ROM, symbols
 and map match exactly. Release ROM SHA-256:
@@ -112,7 +115,8 @@ M2a/M2b decisions and follow-up gates in PORT_ANALYSIS.md
 - No new SRAM is needed for dormant M2. Full-map save copies do not fit.
 - The final migration must support more than 255 species and moves.
   Byte-sized persistent dictionaries are rejected as the final solution.
-  Investigate packed 12-bit storage in the later storage-design checkpoint.
+  M3d-1 proposes packed 12-bit PC records and stable global identities
+  for both domains from the first new-format save.
 
 ## Completed Work
 
@@ -146,6 +150,13 @@ Palette editor identity capture uses its existing bank-5 padding, with a
 map-buffer canary. The final byte flag path preserves legacy register and
 result contracts; menu queries use their global words independently of IDs.
 
+M3d-1 specifies two versioned 6,222-byte save images with separate working
+data, copy-on-write PC records and per-image checks and parity. Proposed
+SRAM used/free by bank is 8,186/6, 8,092/100, 8,178/14 and 8,178/14.
+Total 32,634/134, up 479 used. No linked WRAM growth. Reuse 119 bytes
+in bank 1 and 188 in bank 5. PORT_ANALYSIS.md contains the field layout,
+ownership rules, recovery protocol, test matrix and buildable checkpoints.
+
 ## Unresolved Issues
 
 Re-audit bank-3 ranges when adding users. Gate conservative union roots,
@@ -154,13 +165,16 @@ prove peak live distinct identities fit the runtime tables before conversion.
 Translation APIs require mainline calls with rIE=0; no ISR may mask interrupts
 and call them. Static M3 readers do not allocate. Establish safe call sites
 and measure masking/stack costs.
-Select a lossless packed codec supporting a roster above 255 before persistence activation.
-Preserve 47-byte records and all existing storage capacity. Resolve link
-compatibility before its activation. The canaries sample every frame,
+Prove padding, AltSpecies, first/latest Hall ownership, palette clear
+bounds and all partial writers before switching formats. Validate reset
+recovery, stack, save latency and link compatibility. Both images rely
+on shared immutable PC records. One erasure per pool is recoverable by
+design, arbitrary common damage is not. The canaries sample every frame,
 with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+efa40cd8d — approved M3c integration and final verification
 1d3eefebe — verified M3c word-list/cursor/flag/palette core checkpoint
 90dde06a6 — approved M3b data-family conversion and final acceptance
 2d54fb694 — M3b script operands, NPC trade fields and Odd Egg decoding
@@ -177,9 +191,7 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Stop for M3c review. Do not begin M3d or activate dynamic IDs.
-After approval, complete the documented storage-design and activation gates:
-capacity-preserving packed storage supporting more than 255 species/moves,
-global flags and palette persistence, live byte adapters, root/union lifetimes,
-interrupt-safe call sites and link compatibility. Investigate the requested
-packed 12-bit approach; do not adopt a byte dictionary as final storage.
+Stop for M3d-1 review. After approval, begin M3d-2 only, proving dormant
+record codecs against an independent oracle and isolated fixtures.
+Keep release saves and IDs unchanged at that checkpoint. No M3d-2 work
+or activation is authorized by this design.

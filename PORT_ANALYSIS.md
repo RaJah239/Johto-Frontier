@@ -1175,3 +1175,487 @@ No unresolved build, test or benchmark regression remains. The final query,
 compatibility and memory results complete core checkpoint `1d3eefebe`.
 M3c is complete and stops for review. M3d, live dynamic IDs, persistence
 conversion, roster expansion and move/item conversion have not begun.
+
+## M3d-1 — Persistent identity and recovery design
+
+Design for approved M3c `efa40cd8d`. This supersedes the M1 dictionary option.
+No format, code, roster or active allocation changes in this checkpoint.
+All proposed addresses below are inclusive, all offsets hexadecimal unless
+labelled decimal. Sizes are bytes. Existing evidence comes from the M3c
+symbols/map and targeted reads of the writers as well as their consumers.
+
+### Decision and bounds
+
+Use a versioned pair of complete save images with separate working data,
+copy-on-write PC records and one parity record per PC bank **in each image**.
+Keep the 2 MiB MBC3 cartridge, 32 KiB SRAM, 16 × 20 visible slots, both
+174-record pools and the 47-byte stride. Stable indexes go on disk from the
+first new-format save, including moves. No saved handle tables or byte
+dictionaries. M5 changes the live move adapter without changing this layout.
+
+- Global APIs use unsigned words. Store ordinary species 1–512 ($0200)
+  and moves 1–4095 ($0FFF), subject to actual ROM membership and non-null
+  data. The bit codec can express 4095 in either field. The dex workspace
+  and flags cap species at 512. These are storage limits, not a claim that
+  ROM, battle animations, scripts or link protocols already support them.
+  Both release enums still end at 253. Make the build fail for out-of-range
+  constants, incompatible tables or strides. A future change to existing
+  index meanings requires a new identity schema or explicit migration.
+- Zero is absence only where defined (empty move, inactive optional field,
+  unused record). A referenced PC mon always has a real underlying species.
+  Runtime species $FE and $FF mean egg and end ($FFFE and $FFFF globally).
+  Move $FF means $FFFF where a terminator is legal. None is an ordinary
+  packed identity. Test $00FD, $00FE, $00FF, $0100, $0101, $01FF and $0200
+  as full words. Separate the egg constant from the growing species enum
+  and the $FF animation namespace from move constants before expansion.
+  Reject $1000 and larger before packing, invalid holes, stale handles,
+  missing mappings and illegal markers. Never mask to make a value fit.
+- Resolve each owned live byte once under its current table. While dormant,
+  use validated static adapters and reject unavailable words at the live
+  boundary. No allocation to scan boxes, validate saves or compare keys.
+  Decode only after validation, then acquire and root each live result before
+  the next allocation. No ISR, nested GC or allocation with rIE enabled.
+  Keep interrupts available during bulk I/O and CRC work. Preserve registers,
+  stack, ROM, rSVBK and SRAM selection/enable state across banked calls.
+  A failed conversion must leave the original owner intact or abort an
+  unpublished load. No fallback to a low byte, different mon or move.
+
+### PC codec and field evidence
+
+`macros/ram.asm` (box_struct, savemon_struct), the constants in
+`constants/pokemon_data_constants.asm` and the linked wEncodedBufferMon
+agree. Use this wire layout (offsets **decimal**, relative to record start).
+
+| Bytes | Stored value |
+|---|---|
+| 0, 1, 2–5 | Species low, unchanged item, move lows in slot order |
+| 6–7, 8–10 | Original trainer ID and full EXP, existing byte order |
+| 11–16, 17 | HP/Atk/Def/Speed/SpAtk/SpDef EVs and caught ball |
+| 18, 19 | Move high nibbles for 1/2 and 3/4 respectively, earlier slot in bits 0–3 |
+| 20, 21–22 | Unown form and both DV bytes |
+| 23 | Four PP Up pairs, slot 1 in bits 0–1 through slot 4 in bits 6–7 |
+| 24, 25, 26–27, 28 | Happiness/hatch counter, Pokérus, caught time/level and gender/location, level |
+| 29 | Species bits 8–11 in bits 0–3, egg in bit 4, bits 5–7 must be zero |
+| 30–39, 40–46 | Ten nickname and seven OT characters with implicit terminators and checksum bits |
+
+The ten-byte legacy StatExp span is fully accounted for. The two padding
+bytes are explicitly named between ball and form. Both initialization paths
+in `engine/pokemon/move_mon.asm` clear through form minus one. Battle and AI
+copies skip this span or copy the struct, and the targeted offset/alias
+audit found no separate semantic consumer of bytes 18–19. Use them **only
+in encoded records**, restore zero in live buffers and prove this with
+poisoned padding and computed-write probes before switching writers.
+
+`CopyBetweenPartyAndTemp` in `engine/pc/bills_pc.asm` copies the list byte
+to AltSpecies. Capture and contest-to-box writers set it from the current
+species. Egg creation in move_mon writes the hatch species to the struct
+and EGG to the list. Thus 20 high bits plus one egg bit fit in 24 bits
+for valid records. Encode only if the list agrees with the real species
+or is a legal egg. Reject any other divergence, including corruption
+placeholders. Rebuild the normal list byte from the resolved struct handle,
+or $FE for an egg. Never infer egg state from name, HP, EXP, level or form.
+
+Preserve the existing PC semantics in EncodeBufferMon, DecodeBufferMon and
+SetTempPartyMonData. PC withdrawal recomputes stats, restores PP from the
+resolved moves and PP Ups, clears status, restores full HP except zero for
+eggs. Party and rental snapshots retain current PP, HP, status and stats.
+Do not run the PC healing path on them. Stage the packed bytes before
+overlapping shifts and extract the high fields before reverse copies.
+Retain the existing reversible character set (space, @ and START escapes
+$46/$47/$48), implicit terminators and ChecksumBufferMon weighting including
+seed 127 and the skipped multiplier at the name boundary. Cover bytes
+0–29 and the 17 low-seven-bit characters. The first 16 character high bits
+carry the checksum MSB first and the last must be zero. Verify on scratch
+before any lookup, never write the checker's normalized result to source
+SRAM. Reject unencodable character collisions instead of silently losing
+text. Keep the Bad Egg display/error path separate from valid save data.
+The extra image CRCs below cover even checksum-preserving substitutions.
+
+### Save image and persistent owners
+
+A and B have identical $184E-byte layouts. New integer fields are little
+endian. Preserve the byte order of existing opaque data. Relative offsets
+are the same in both banks. The body CRC covers every payload byte.
+
+| Offset | Size | Contents |
+|---|---:|---|
+| 0000–001F | 32 | Version, generation, integrity and commit header |
+| 0020–0026 | 7 | Options with existing normalization |
+| 0027–0B9C | 2,934 | Player 2,084 + map 49 + Pokémon 801, transformed as below |
+| 0B9D–0BA0 | 4 | PRNG snapshot |
+| 0BA1–0D02 | 354 | Palette count/check and 32 × (word key, flags, four normal and four shiny bytes) |
+| 0D03–0D14, 0D15–0D16 | 18 + 2 | Bag cursors and Options5 including their checks |
+| 0D17–0E1B | 261 | Full Grand Gauntlet bag stash including validity byte |
+| 0E1C–102B | 528 | 16 × (20 entry numbers, 3 bank-bit bytes, 9 name bytes, theme) |
+| 102C–132C | 769 | Six party mail, mailbox count and ten mailbox records, 48 bytes per message |
+| 132D–1690 | 868 | Factory team 428, offers 428, check and 11 menu/control bytes |
+| 1691–16A4 | 20 | Eight Tower state/trainer/reward bytes and six word history keys |
+| 16A5–1780 | 220 | Latest and first Hall of Fame teams, 110 each |
+| 1781–17E0 | 96 | Link totals and five trainer records |
+| 17E1–17E9, 17EA–17EF | 9 + 6 | Crystal data with both GS flags, RTC status and five fake-clock bytes |
+| 17F0–184D | 94 | Two 47-byte XOR parity records, SRAM bank 2 then 3 |
+
+**Game block.** Keep the existing boundaries from wPlayerData to
+wPokemonDataEnd. Replace the 119 anonymous bytes following wSelectedFollower
+with 64 seen bytes and 55 high bytes. Use both old 32-byte dex arrays as
+one 64-byte caught array. For N species each set needs ceil(N/8), so two
+sets cost 64 at 253, 66 at 257 and 128 at 512. Reserve 128 now, +64 live
+and +128 over two saves inside existing reservations. Use bit (index − 1)
+LSB first. Require unused bits zero for the installed roster. Convert every
+clear, count, copy, preview, egg flag undo and partial load that assumes
+adjacency, 32 bytes or an eight-bit count. Keep the M3c word count path,
+check script consumers and preserve critical-capture thresholds.
+
+The 55 high bytes are in this fixed order, zero-based decimal slots.
+The old identity fields hold **global lows** on disk. Store a complete
+high byte per field and check the width and membership on read.
+
+- 0–29 cover the six party structs, 30–34 and 35–39 the two Day Care
+  parents, 40–44 wEggMon and 45–49 wContestMon. Each group of five is
+  species then four moves. Preserve all other party/box bytes, OT and
+  nickname arrays, item backups, breeding state, steps and hatch data.
+  Retain generated eggs even before pickup. Use actual ownership flags
+  and valid pending states, including partially populated Day Care.
+- 50–52 are the three roamer species, preserving their level, map, HP
+  and DVs. 53 is wBugContestSecondPartySpecies and 54 wPokepicWildSpecies
+  with its existing roll, shiny state and DVs. Preserve contextual zero,
+  egg or end as full words where legal. Clear unused identity slots,
+  never resolve stale handles from an inactive record.
+- Encode the six party list bytes as tags (0 unused, 1 normal, 2 egg,
+  $FF end), retaining the seventh end position. Validate against count,
+  underlying species, list end and context. `ContestDropOffMons` in
+  `engine/events/bug_contest/contest_2.asm` masks slots 2–6 with count 1
+  and a temporary end. Use the saved second byte and remaining list to
+  recover the real length bounded by six, including an egg in slot 2
+  or a one-member party. Preserve and root every hidden member until
+  ContestReturnMons. Never clear the tail based on visible count alone.
+- wSelectedFollower and wPlayerMonSelection are slots. Sprites, trade
+  flags, Unown letters, last dex mode, object state, item IDs and TM/HM
+  inventory counts retain their own domains. wPokedexEvoStage2/3 are UI
+  coordinates/counters. Bug contest ranking scratch is outside the save.
+  M3c's wPrevDexEntry is at 0:$C2D7 outside both game and options copies.
+  Preserve its session lifetime with a stable word, no new save field.
+  Rebuild derived caches on reload. No enemy, AI, menu or link scratch
+  becomes a durable handle.
+
+**Other owners.** Serialize palette keys from the M3c word array. Reject
+duplicates, zero active keys, illegal flags and counts above 32. Compact,
+delete and rebuild by whole key, including keys with low byte zero. Preserve
+the nine payload bytes. Mail has a species even after leaving its owner.
+Keep the 47-byte message layout plus a trailing species high byte per SRAM
+message. Update write, draw, transfer, delete, swap, clear and mailbox
+strides in mail.asm, mail_2.asm, party and PC paths. Keep live/wire mail
+buffers separate with explicit conversion. Link records contain trainers,
+not species. A negotiated link codec and rejection of unrepresentable peers
+before trade remain gates. Never send runtime handles or silently widen
+the existing serial buffers. The Gauntlet stash in gg_dungeon_bag.asm is
+a bag, TM/HM quantities and pocket cursors, not another party. Both the
+current dungeon inventory and the original stash must come from one image.
+
+Factory uses `1 + 7 + 6 × (48 + 11 + 11) = 428` per snapshot. Keep all
+six original OTs, nicknames and full party stats in each. Apply the PC
+move-nibble rule to offsets 18/19 of each struct, with the corresponding
+list byte carrying species high nibble and egg bit like PC byte 29. Enforce
+six normal rentals when active, no egg, explicit empty snapshot when
+inactive, seventh byte $FF for a full team. Keep the existing check,
+phase, cursor, counts, slot pairs, offer kind, message and move slot
+(the latter is a position). Decode individual offers too. Validate unique
+species for a committed team and legal selections at each exchange phase.
+The live player party must never be overwritten on disk by a rental.
+`LoadPokemonData` after battles, menu exchange or link operations needs
+a selected-image decoder including the associated high bytes and flags.
+Tower history in load_trainer.asm intentionally remembers 3 + 3 species.
+Compare and shift whole words without changing that rule or either six-mon
+battle buffer. Preserve challenge interruption, reward and anti-reset logic.
+
+**Space recovered from actual Hall of Fame behavior.** ram/sram.asm
+reserves 30 × 104 = 3,120. AddHallOfFameEntry in engine/menus/save.asm
+explicitly keeps the first and latest only, clearing the later slots.
+GetHallOfFameParty skips eggs. Retain both teams per image, latest first,
+first in slot 1 after the second induction. Store win count, six 18-byte
+records (word species, ID, form, DVs, level, ten nickname bytes) and
+member count in the former end byte. Zero unused entries and use count,
+never scan a low byte. Decode back to the existing 104-byte display
+buffer, restoring its terminator. Bound LoadHOFTeam to two and report
+later requests absent. Stage induction with the Champion save instead of
+calling the writer after SaveGameData. Copy unchanged history from the
+selected image for other commits. This replaces 3,120 with 440 bytes
+across both images, saving 2,680. It depends on retaining the current
+two-team policy. Thirty independently populated teams per copy would
+add 6,160 and cannot fit this plan. No legacy save import is assumed.
+
+### Exact bank plan
+
+Proposed SRAM placement. The working sections are disposable between
+boots. No working bytes participate in validation of either image.
+
+| Bank | Allocation | Used / free | Change from M3c |
+|---|---|---:|---:|
+| 0 | A000–A5FF graphics scratch, A600–BE4D B, BE4E–BFF9 working Factory team | 8,186 / 6 | +538 |
+| 1 | A000–B84D A, B84E–BA5D working PC directory, BA5E–BD5E working mail | | |
+| 1 continued | BD5F–BF0A working offers, BF0B–BF16 Factory controls, BF17–BF2A Tower, BF2B–BF8A link, BF8B–BF93 Crystal, BF94–BF99 RTC, BF9A–BF9B stack diagnostic | 8,092 / 100 | −59 |
+| 2 | A000–BFF1 PC records 1–174 in first pool | 8,178 / 14 | 0 |
+| 3 | A000–BFF1 PC records 1–174 in second pool | 8,178 / 14 | 0 |
+| Total | 2 × 6,222 images + 3,834 other bank 0/1 bytes + 16,356 PC | 32,634 / 134 | +479 |
+
+Explicitly change layout.link, section assertions and all bank selectors
+together at cutover. Scratch stays put, including grid and GDMA alignment.
+Check decompression extents. BattleFactory_SaveParty, BattleFactory_LoadParty,
+BattleFactory_ReadByte and BattleFactory_WriteByte currently assume
+BANK(sBattleFactoryTeam) for offers and controls.
+Use explicit bank/address pairs for these, direct menu writes, RTC and all
+A/B access. Do not treat the working directory and either saved directory
+as adjacent. Remove the old sWritingBackup phase byte, old validation
+markers, additive game checksums and padding arithmetic as one format change.
+
+| WRAM bank | M3c and proposed used / free | Ownership in the proposal |
+|---|---:|---|
+| 0 | 4,069 / 27 | No new fixed globals. Reuse existing Hall display buffers in their own context. |
+| 1 | 4,088 / 8 | DB85–DBC4 seen, DBC5–DBFB high bytes, DE99–DED8 caught. Existing buffer at D002 remains a union. |
+| 2 | 4,094 / 2 | D1D2–D1FD existing two 22-byte PC allocation bitmaps, DDB8–DEBC existing Gauntlet stash. |
+| 3 | 4,096 / 0 | Preserve D100–D290 six-mon copy, D300–D622 translation core and DBFC–DFFD dex list. |
+| 4 | 4,096 / 0 | No change |
+| 5 | 4,062 / 34 | D4A5–D560, 188 bytes inside the old palette lookup reservation, detailed below |
+| 6 | 4,096 / 0 | No borrowing decompression memory |
+| 7 | 4,096 / 0 | No borrowing window stack |
+| WRAMX | 28,628 / 44 | Zero linked growth. HRAM also unchanged at 127 / 0. |
+
+Bank 1 high bytes are serialization space, never an authoritative map
+paired with mutable handles. Generate them from the same frozen owners,
+consume before publishing a load and clear after use. Preserve the
+selected follower at DB84 and Celebi event at DBFC. Check ResetWRAM,
+start-menu packing, all fills and save ranges. Pin the bank-5 reservation
+to **254 bytes**, independent of NUM_POKEMON. Keep D463–D4A2 keys and
+D4A3–D4A4 editor identity. Narrow both MonPalOverrides_Clear and
+RebuildSlots (currently NUM_POKEMON + 1 bytes) before assigning the tail.
+
+- D4A5–D4A6 holds the session dex word. D4A7–D4E6 is a 64-byte staging
+  buffer for one 47/48-byte record plus identity words or chunked I/O.
+- D4E7–D515 is one 47-byte parity accumulator, reused per pool. D516–D541
+  is a separate 44-byte duplicate/reference bitmap, one bit per physical
+  record rounded up separately in each bank.
+- D542–D560 reserves 31 bytes for generation (4), running and expected
+  CRCs (8), two bank/address cursors (6), lengths/counters (4), two
+  bank/entry pairs (4) and control/status (5). Stream the header, validate
+  pools serially and reread where needed. No whole-image WRAM copy.
+  These are proposed budgets, not measured call-stack headroom. Save and
+  PC scratch must be non-reentrant. Use registers to bridge WRAM banks,
+  never dereference a switched-out pointer. Prove nesting, stack high-water
+  and canaries before use. No ROM expansion is budgeted. M3c has only
+  43 fragmented ROM0 bytes, so bank the new code and measure placement.
+
+### Transaction, integrity and recovery
+
+Today VerifyChecksum covers only sGameData through sGameDataEnd. The
+storage and mail backups, palette, PRNG, extras and rentals are outside
+that sum. TryLoadSaveData trusts check bytes early, SaveAfterLinkTrade
+writes both copies separately, and TryLoadSaveFile can write back before
+all associated state is restored. A shared phase byte cannot establish
+which external data belonged to a valid generation.
+
+**Header contract** (offsets hexadecimal). 00–03 ASCII JF16, 04–05 format
+1, 06–07 image size $184E, 08–0B unsigned generation, 0C–0F immutable
+identity schema ID (initially 1), 10–13 CRC32 of 0020–184D, 14–17 and
+18–1B CRC32 of the referenced records for pools 2 and 3 respectively,
+1C–1D CRC16 of 00–1B, 1E guard $5A, 1F commit $A5 (invalid $00).
+Use CRC-32/ISO-HDLC (reflected $EDB88320, initial and final XOR $FFFFFFFF)
+and CRC-16/CCITT-FALSE ($1021, initial $FFFF, no reflection or final XOR).
+Check vectors for ASCII 123456789 are $CBF43926 and $29B1. The directory
+is protected by the body CRC. For each pool visit referenced entries in
+ascending physical order, feeding the one-byte entry number then all 47
+encoded bytes to its CRC, XORing just the records column-wise into initially
+zero parity. Empty pools have zero CRC32 and zero parity. Unreferenced
+records are excluded so unsaved writes cannot invalidate a good image.
+
+**PC ownership.** Entry 0 is empty with a canonical clear bank bit.
+Entries 1–174 select pool 2 or 3 via the directory bit. Reject out-of-range
+entries, nonzero unused bits, duplicate physical pointers within an image,
+invalid themes/names and bad records before pointer arithmetic. Sharing
+between images is intentional. Replace FlushStorageSystem's contiguous
+32-box walk with separate bounded scans of A, B and working directories.
+Use the union of valid references plus reservations for allocation, and
+the independent bitmap for per-image uniqueness. No PC record is a GC root.
+
+Preflight all required entries before edits. Write and read-verify new
+records before switching working pointers, releasing old ones only when
+unreferenced. A failed edit must preserve the prior record, party, mail
+and pointers. Replace the clear-first path in UpdateStorageBoxMonFromTemp
+and occupied-entry spin in AddStorageMon. Repeated edits may reuse an
+exclusively working record after complete staging and reversible validation.
+Retain the existing space prompt/cancel semantics and MIN_MONDB_SLACK 10.
+After mirroring, 348 − 320 = 28 spare even at full capacity. Different
+dirty records can consume these before a save. Force a normal save at
+the existing thresholds or refuse the edit cleanly. Never overwrite a
+committed record for space. New game initialization must protect the old
+save until authorized overwrite, including its PC references. No sanitizing
+a committed directory in place.
+
+**Save protocol.** Assume ordered SRAM writes with power loss possible
+between any two stores, including mid-field. A corrupt marker alone can
+never certify a body. Keep one validated immutable source throughout.
+
+1. Pause mutation and stage a consistent clock, PRNG, owners and working
+   data. Preflight identities, tags, directory, records and bounds. For a
+   partial save stream unchanged fields from the selected valid image and
+   explicitly overlay only the requested consistency group. Never persist
+   unrelated unsaved play, rental WRAM or a mixed party/mail generation.
+2. Pick the invalid/older slot, B first for identical valid mirrors and
+   A for an empty cartridge. Invalidate its commit byte and read back
+   before writing anything else there. Stream payload, parity and header
+   with generation + 1 modulo 2^32, then guard. Re-read and validate all
+   bytes, references and checks while still invalid. Write $A5 **last**
+   and verify. On pre-commit failure leave the other source untouched.
+3. Once committed, the new generation wins. Invalidate the other slot,
+   mirror the exact verified bytes with the same generation and commit it
+   last. Do not resample live state. If interrupted here the new copy
+   stands alone. Do not reclaim old PC references until their owner is
+   invalidated. After a mirror failure report degraded redundancy, retry
+   repair before allowing more PC writes and never report a failed save
+   as successful. No destructive first-save erase pass.
+4. At boot validate both independently including schema, header, body,
+   bounds, graph, per-record checksums, CRCs and parity **before** trusting
+   options, difficulty, ID or preview. Choose a sole valid image or the
+   newer generation using unsigned distance in 1..$7FFFFFFF. Require
+   equal generations to match exactly. Half-range ambiguity or unequal
+   same-generation images require explicit recovery, never a merge.
+   Reject unknown versions without auto-overwrite. If neither is usable,
+   distinguish blank, interrupted first save and corruption where possible.
+   Show the error and require explicit overwrite for unrecognized data.
+5. Restore disposable working sections from the winner and rebuild allocation
+   state. Repair the other image from validated serialized bytes only.
+   A reset while restoring working data simply repeats selection. After
+   semantic preflight, initialize translation state only at a future
+   activation gate, decode into owned live fields, restore banked extras
+   and rebuild caches before letting gameplay run. Failure to allocate is
+   a recoverable load error, never grounds to rewrite a good save. A partial
+   in-session reload must retain the live tables and other owners.
+
+**Shared-media limit.** Each image can be validated and loaded without
+the other image, working state or any translation map. Two physically
+disjoint sets of 320 × 47 would cost 30,080 bytes for mons alone. The
+two images therefore share immutable PC data. With a valid image body,
+one known bad record per pool can be reconstructed by XORing the other
+referenced records with that image's parity. Verify the reconstructed
+checksum, full bank CRC, identities and parity before accepting it. If
+the checksum does not locate the fault, try each possible single erasure
+at most once, accepting only a unique fully verified solution. Prefer a
+healthy mirror. Stage repaired bytes in free entries and commit a corrected
+directory before reclaiming damaged entries. If no safe space exists,
+keep recovery read-only and report it. No speculative in-place repair.
+Two damaged shared records in one pool, loss of a PC bank or correlated
+corruption can defeat both copies. Fail closed and preserve evidence.
+Checksums detect accidental damage, not malicious changes. Physical
+duplication against arbitrary common-mode loss is infeasible on this mapper.
+
+**All writers must join the transaction.** Replace CheckSave, both
+preview/check paths, CompareLoadedAndSavedPlayerID, normal, quick, forced,
+new-game, overwrite and backup repair paths together. Include these cases.
+
+- Link trade commits Pokémon data, the corresponding high fields, both
+  flag sets, associated mail and staged time together. Preserve other
+  saved player/map data. Test both endpoints and interruption around the
+  trade acknowledgement. Local atomicity alone cannot make two separate
+  cartridges atomic.
+- Route Tower SaveOptions, challenge/quit/reward changes and durable
+  Factory team/offer transitions through scoped commits at the original
+  persistence boundaries. Keep tentative menu selections in working SRAM.
+  Atomically publish the completed exchange, offer kind and challenge
+  state before exposing success. Never save a half swap, reroll an offer
+  on recovery or restore a claimed reward twice. Preserve actual timing
+  of anti-reset writes. Include link battle totals and independently
+  written Crystal/RTC state where they currently become durable.
+- Save the fake clock from staged hRTC bytes in the same image, preserve
+  reset/status semantics and reconcile the independent hardware RTC on
+  load. Hardware clock writes cannot be rolled back. Test RTC off/on and
+  day rollover. Preserve the Gauntlet validity marker and active bag as
+  a pair. No bulk reset, graphics scratch or direct SRAM writer may
+  mutate an image outside the protocol.
+
+
+### Buildable checkpoints and acceptance gates
+
+Each step must independently assemble and link with RGBDS 0.7.0. Keep
+release readers and writers paired. Use disposable ROMs and SRAM for
+future indexes and power cuts. Preserve all existing assertions including
+the Gauntlet EXP xfail. Run make, test, test-regression and test-migration
+at each step, test-tools and content validation for layouts/fixtures,
+and the full suite, Tower arrivals and benchmark at each boundary.
+Compare against M3c's 27 / 8 / 8 / 199 frames. Also measure cold boot,
+full-box save/restore, worst-case parity recovery, forced save, menu and
+exchange latency, skipped interrupts, bank restoration and peak stack.
+Investigate regressions before committing.
+
+1. **M3d-2 — Prove codecs in isolation.** Freeze byte fixtures and build
+   an independent host oracle, constant/offset assertions and banked,
+   dormant record helpers. No release SRAM writer change. Compare all
+   253 current identities, mixed high/low slots, same-low-byte pairs,
+   255/256/257/511/512 and 4095/4096, absent moves, zero, eggs and reserved
+   values. Exercise each PP Up combination, all EVs, DVs, balls, forms,
+   Pokérus, caught metadata, maximum text, special escapes and checksum
+   padding. Require canonical encode/decode/encode equality, corrupted
+   bit rejection, bank/stack and overlap canaries. Verify live PC healing
+   separately from exact party/Factory PP and HP. Reject malformed
+   AltSpecies and probe padding writers in capture, contest, hatch,
+   trade and deposit paths. Stop if a legitimate third state is found.
+2. **M3d-3 — Prove full images and recovery off the release path.**
+   Build alternate test-only sections/targets for the proposed map,
+   keeping legacy and new layouts mutually exclusive. Verify both maps
+   and every boundary. Implement the serializer, selected-image loader,
+   copy-on-write allocator, CRCs, parity and commit/repair in that target.
+   Replay all byte cuts in a host model, then reset PyBoy at actual
+   writes across each phase, PC edit, partial save, mirror and recovery.
+   Cold boot with either bank independently invalid, both invalid, stale
+   work bytes, bad schema, generation wrap/ties, torn markers, bad CRCs,
+   valid-checksum wrong records, duplicate/dangling pointers, free-slot
+   garbage, single and multiple erasures. Assert only a complete old or
+   new generation is visible. Check all 320 slots, 174/174 physical
+   boundaries, full-party capture, move/swap/release, repeat edits,
+   exhaustion, refusal, forced save and interrupted new-game overwrite.
+3. **M3d-4 — Atomic storage cutover with static IDs.** Switch layout,
+   flags, palette clear lengths, every writer, preview, loader, PC,
+   mailbox, Hall, Tower, Factory, Gauntlet, clock and link save adapter
+   together only after the alternate target passes. No mixed-format
+   intermediate ROM. Validate new game, two saves, complete primary
+   and backup recovery and reload after working-state destruction.
+   Exercise six members including hidden contest eggs, both parents,
+   ready/unready egg, hatch, contest catch, roamers, flags 1/257/512,
+   all 32 palettes, 6 + 10 messages, Hall wins 1/2/3 and cap, all six
+   rentals/offers, reorder, invalid and double exchange, resume, reward,
+   anti-reset, stash/unstash and trade. Check no party, PP, progress,
+   inventory or unrelated partial-save drift. Keep dynamic IDs disabled.
+4. **M3d-5 — Live species readiness and separate activation gate.**
+   Prove every byte comparison, union owner, script, menu, transient,
+   partial restore and link boundary first. The ten game structs alone
+   need at most ten species and forty moves before scalar fields. This
+   is not a whole-game live bound. Demonstrate peak distinct live roots
+   plus pending allocations fit 100/230, including locked/recent slots,
+   sim originals and both six-mon buffers. Force GC and exhaustion at
+   each acquisition, reset tables between save and load, permute handles,
+   test two peers with distinct maps and reject incompatible exchanges
+   safely. Prove timing and interrupt discipline. Only after approval
+   and all gates pass may species activation be considered. Keep moves
+   static until M5 and use the identical save codec then. If a gate
+   fails, retain the buildable static checkpoint and report the blocker.
+
+### M3d-1 verification and limitations
+
+Reused the approved build and tests. The local symbol SHA-256 matched
+the M3c ledger. A read-only arithmetic check verified 13 linked spans,
+the 6,222-byte image sum, per-bank capacities and the proposed offsets.
+An in-memory field model checked 4,096 bit patterns in each of five
+positions with either egg bit (40,960 cases, including raw patterns
+which semantic validation must reject). A synthetic full directory split
+174/146 recovered all 320 individually identified single erasures by XOR.
+A two-image model started with identical generation $FFFFFFFF copies and
+wrote generation 0. It found a complete expected old/new image at each
+of 12,446 store prefixes (invalidate, 6,190 body bytes, 31 header bytes,
+commit, repeated for the mirror). This tested marker ordering, body CRC32
+and byte equality, not production code, boot selection or hardware faults.
+
+The unproven gates are computed padding and buffer ownership, exact banked
+code and stack fit, timing of repeated CRC scans and partial commits,
+power-cut behavior on the actual writer, runtime root pressure and link
+compatibility. In particular, confirm first/latest Hall behavior and all
+facility durability points before repurposing SRAM. No engine build,
+new emulator run, live activation or format change was made for this
+documentation-only checkpoint. Stop for M3d-1 review.
