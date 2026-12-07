@@ -2395,3 +2395,126 @@ Gauntlet EXP failure remains. The isolated benchmark runner required
 Git metadata, so the identical checkout build supplied the five repeats
 at 27/8/8/199. Content validation and three 143-frame Tower arrivals
 passed. Stop for review. Production activation remains blocked.
+## M3d-4b.1 — Partial production checkpoint and backing-storage blocker
+
+Started clean at reviewed 024dbab3b on codex/16bit-migration. Consulted
+the existing reference at pinned 1086a11b566aa9d29adbf6be4c8853f6065652e8,
+without using its moved checkout tip or changing the reference. This is
+an incomplete checkpoint for architectural review, not M3d-4b.1 acceptance.
+
+### Production changes
+
+* ReadTrainerParty preflights every complete stable species word before
+  clearing the OT party or changing live levels/type/nicknames. Fixed
+  teams are bounded to six; random parties validate the requested size,
+  pool and every candidate before consuming randomness. Existing structured
+  skips preserve delimiters inside names, DVs, EVs, items and moves.
+  Empty, egg, terminator and unavailable species cannot become party mons.
+  Preflight preserves BC/DE/HL and restores the source bank on all exits.
+  Direct ReadTrainerPartyPieces entry also preflights. These are static,
+  nonallocating checks, not six-member dynamic acquisition or an assertion
+  that all upstream battle-entry callers now handle failure.
+* TryToEvolve validates before publishing its level/attempt flag, then
+  commits wEvolutionNewSpecies after animation. It no longer rereads or
+  reacquires the ROM target after the animation has selected an identity.
+  The ordinary old/new species representation remains static. A complete
+  evolution routine test invalidates the source after animation and still
+  commits the validated target; its EI entry trampoline is an isolated
+  routine test, not a naturally triggered gameplay evolution.
+* BattleFactory_Start retains its first complete generated team in the
+  existing OT-party buffer before generating offers. Initial room entry
+  has no opponent owner. Both generations must finish before either SRAM
+  snapshot is written. The 428-byte production backing span is bank 1
+  $D28B-$D436, separate from the party at $DCD4-$DE7F, WRAM0 temporary
+  $C608-$C798 and six bank-3 originals. Assembly asserts cover each record
+  array offset and the entire extent. No allocation occurs during copying.
+  Facility already traces its list and six structures; staging needs no
+  independent pin, new owner profile or additional RAM. This handoff is
+  specific to initial entry, not permission to overwrite a suspended OT
+  party at exchange, during battle or under another union owner.
+
+### Verified rollback, timing and memory
+
+The new 60 focused cases cover all 32 optional trainer-field combinations,
+late rejection without any original-party/type/level/species mutation,
+whole-pool validation without random draws, invalid evolution preflight,
+the retained animation target, Factory staging and the persistence gate.
+No previous test expectation or Gauntlet EXP expected failure was changed.
+
+During test development, the new fixtures initially selected WRAM bank 5
+for bank-1 trainer scratch, named a nonexistent OT end symbol and used
+the wrong synthetic pool-byte offset. Those fixture errors were corrected.
+A full run collected an earlier Factory observer registering SaveOffers
+twice: 457 passed and five observer-registration failures. The duplicate
+hook was removed and all 60 final focused cases passed together. These
+were harness errors, not accepted gameplay failures or new expected fails.
+The final make test-migration rerun passed all 463 cases together in
+564.13 seconds. make test passed two smoke cases and the compatibility
+probe; make test-regression passed 58 with the unchanged Gauntlet EXP
+expected failure; make test-tools passed four. Content validation passed.
+All three Tower arrivals checked 143 frames each. make benchmark passed
+five repeats at 27 / 8 / 8 / 199 frames, with no frame regression. Dynamic
+production-chain performance remains unmeasured and is an activation gate.
+
+Factory tests enter through the actual saved-game/warp/room script without
+patching calls. Failures injected at decoded members 1, 6, 7 and 12 preserve
+both entire snapshots, marker, offer kind, original player party and points;
+no menu, battle or partial snapshot publication occurs. Success writes
+both complete teams and restores the first from production OT backing,
+with canaries around that span. Host copies are assertion expectations
+only; they are never written back to restore emulator state.
+
+The successful static initial-entry chain measured 3,201,732 double-speed
+CPU cycles to the menu observation, including fades and both generations.
+Its sampled stack watermark was 86 bytes from $C0FF, including interrupts;
+22 observed VBlank entries were all on LY 144. This is not a dynamic
+caller-chain measurement or a new bound on arbitrary interrupt work.
+The interruptible API and its exact eligibility gate are unchanged.
+
+Working and isolated clean RGBDS 0.7.0 builds match for ROM, symbols and
+map. A rebuilt reviewed HEAD comparison preserves all 16,656 RAM symbol
+bank/address pairs. ROM0 remains 16,341/43 used/free. ROMX is now
+1,574,203/506,565, up 169 bytes. WRAM/SRAM/HRAM, the 803-byte reservation,
+100-slot/30-pin bound, all 16 boxes and 320 visible slots are unchanged.
+ROM SHA-256: 0981acf7a441604a21a88909515520e28c4d94ce532586733324edecd26401cd.
+
+### Specific blocker and resumption boundary
+
+The initial-entry backing problem above is resolved. Long-lived Factory
+rentals/offers and the saved original player still depend on legacy SRAM
+snapshots. BattleFactory_SaveParty copies 428 bytes verbatim from live
+party fields; LoadParty copies them back without a stable word or matching
+map. The new characterization test runs actual SaveTeam and LoadTeam:
+raw global 257 acquires handle 1, SaveTeam writes that byte, live roots and
+recent retention are cleared, Field collection reclaims it, global 258
+reuses handle 1, and LoadTeam restores species 258 instead of 257. Raw
+high-word bindings bypass membership deliberately; this is a storage
+diagnostic, with no installed high-index assets or dynamic gameplay claim.
+
+Pins protect bindings only while retained and cannot provide reset-safe
+snapshot identities. The existing Battle profile can consume all 30 pins
+before an independent borrower; SRAM records are not collector roots.
+Scanning them as arbitrary handles or relying on recent retention would
+violate the approved contract. Retaining an additional full team in an
+inactive union would need a proved owner and restoration lifetime, not
+just another pointer to the same overwritten bytes. Initial OT staging
+cannot also stand for all long-lived templates and the saved player.
+
+No safe stable-word backing/serialization and rollback design across these
+owners was established within this checkpoint. Reinterpreting legacy
+snapshot fields as word halves would change writer/reader formats; the
+persistent writer cutover and cross-image transaction belong to deferred
+M3d-4b.2. No claim is made that a solution is impossible. Review must decide
+how M3d-4b.1 can retain stable identities through those production owners
+without that cutover, additional linked WRAM or breaking the 100-slot
+bound. Do not blindly replace the facility static bridge with allocation.
+
+Global activation, new save formats and M5 remain disabled/unstarted.
+Remaining stable-identity consumer conversions, scripts/encounters/trades,
+team acquisition/publication, suspended Battle/Preview/PC/Dex lifetimes,
+atomic menu selection and integrated nonidentity/high-index dynamic builds
+are not complete. The unchanged legacy release never creates dynamic
+handles, so these writers remain compatible only under that static gate.
+Do not certify them as safe dynamic persistence. Resume from this blocker
+with a stronger architectural review; do not repeat the completed audits
+or redesign the approved table/interrupt infrastructure speculatively.

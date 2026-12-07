@@ -8,12 +8,21 @@ BattleFactory_Start::
 	farcall BattleTower_GenerateRandomPlayerParty
 	jr c, .failed
 	call BattleFactory_SetRentalOTs
-	call BattleFactory_SaveTeam
+	; Entry owns no opponent yet. Retain the complete first team in the
+	; Facility profile's OT roots while generating the six fresh offers.
+	; Neither legacy snapshot changes until both generations succeed.
+	ld hl, wPartyCount
+	ld de, wOTPartyCount
+	call BattleFactory_CopyInitialTeam
 	; Generate exactly one fresh set of six. Revisiting Exchange never rerolls it.
 	farcall BattleTower_GenerateRandomPlayerParty
 	jr c, .failed
 	call BattleFactory_SetRentalOTs
 	call BattleFactory_SaveOffers
+	ld hl, wOTPartyCount
+	ld de, wPartyCount
+	call BattleFactory_CopyInitialTeam
+	call BattleFactory_SaveTeam
 	xor a
 	ld hl, sFactoryOfferKind
 	call BattleFactory_WriteByte
@@ -25,6 +34,25 @@ BattleFactory_Start::
 	call BattleFactory_RestorePlayer
 	xor a
 	ld [wScriptVar], a
+	ret
+
+; Only initial entry, before any opponent or menu owns the OT union.
+; Copy complete count/list/records/OTs/nicknames with no allocating gap.
+; The generator's WRAM0 temporary and bank-3 originals do not alias it.
+assert BANK(wPartyCount) == BANK(wOTPartyCount)
+assert wOTPartyMons - wOTPartyCount == wPartyMons - wPartyCount
+assert wOTPartyMonOTs - wOTPartyCount == wPartyMonOTs - wPartyCount
+assert wOTPartyMonNicknames - wOTPartyCount == wPartyMonNicknames - wPartyCount
+assert wOTPartyDataEnd - wOTPartyCount == BATTLE_FACTORY_PARTY_DATA_LENGTH
+BattleFactory_CopyInitialTeam:
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPartyCount)
+	ldh [rSVBK], a
+	ld bc, BATTLE_FACTORY_PARTY_DATA_LENGTH
+	call CopyBytes
+	pop af
+	ldh [rSVBK], a
 	ret
 
 BattleFactory_ExchangeDefeatedTeam::

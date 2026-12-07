@@ -233,11 +233,6 @@ CheckHowToEvolve:
 
 TryToEvolve:
 ; CheckHowToEvolve prepared wTempMon and hl. Return carry if cancelled.
-	ld a, [wTempMonLevel]
-	ld [wCurPartyLevel], a
-	ld a, $1
-	ld [wMonTriedToEvolve], a
-
 	push hl
 
 	ldh a, [hROMBank]
@@ -253,6 +248,10 @@ TryToEvolve:
 	ret
 .valid_target
 	ld [wEvolutionNewSpecies], a
+	ld a, [wTempMonLevel]
+	ld [wCurPartyLevel], a
+	ld a, $1
+	ld [wMonTriedToEvolve], a
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMonNicknames
 	call GetNickname
@@ -290,8 +289,9 @@ TryToEvolve:
 
 	pop hl
 
-	ldh a, [hROMBank]
-	call GetFarSpeciesID
+	; The animation used this validated, rooted target. Never reacquire or
+	; reread the source after the animation has committed to that identity.
+	ld a, [wEvolutionNewSpecies]
 	ld [wCurSpecies], a
 	ld [wTempMonSpecies], a
 	ld [wEvolutionNewSpecies], a

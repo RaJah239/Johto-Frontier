@@ -116,17 +116,6 @@ ReadTrainerParty:
 
 	call SetTeamMaxLevel
 
-	ld hl, wOTPartyCount
-	xor a
-	ld [hli], a
-	dec a
-	ld [hl], a
-
-	ld hl, wOTPartyMons
-	ld bc, PARTYMON_STRUCT_LENGTH * PARTY_LENGTH
-	xor a
-	call ByteFill
-
 	ld a, [wOtherTrainerClass]
 
 	dec a
@@ -159,10 +148,30 @@ ReadTrainerParty:
 	jr nz, .skip_trainer_name ; Skip name.
 
 	call GetNextTrainerDataByte
+	push af
+	call PreflightTrainerSpecies
+	jr nc, .valid_team
+	pop bc ; discard type without clearing carry
+	ret
+.valid_team
+	; No party bytes, levels, nicknames or random choices change until
+	; every fixed member (or every possible random candidate) is valid.
+	push hl
+	ld hl, wOTPartyCount
+	xor a
+	ld [hli], a
+	dec a
+	ld [hl], a
+	ld hl, wOTPartyMons
+	ld bc, PARTYMON_STRUCT_LENGTH * PARTY_LENGTH
+	xor a
+	call ByteFill
+	pop hl
+	pop af
 	ld [wOtherTrainerType], a
 	ld d, h
 	ld e, l
-	call ReadTrainerPartyPieces
+	call ReadValidatedTrainerPartyPieces
 	ret c
 	call MaximizeOTPartyPP
 	jmp ComputeTrainerReward
@@ -344,7 +353,91 @@ rept NUM_MOVES
 endr
 	ret
 
+; A = type, HL = first level (or random size/pool). Nonallocating release
+; preflight: validate whole words before destructive party publication.
+; Preserve BC/DE/HL and the source bank, including random-pool rejection.
+; This is not dynamic team acquisition: that needs six retained bindings.
+PreflightTrainerSpecies:
+	push bc
+	push de
+	push hl
+	ld b, a
+	ld a, [wTrainerGroupBank]
+	push af
+	ld c, PARTY_LENGTH + 1
+	bit TRAINERTYPE_RANDOM_F, b
+	jr z, .loop
+	call GetNextTrainerDataByte
+	and a
+	jr z, .invalid
+	cp PARTY_LENGTH + 1
+	jr nc, .invalid
+	ld d, a
+	call GetNextTrainerDataByte
+	call SelectRandomTrainerPool
+	jr c, .invalid
+	call GetNextTrainerDataByte
+	cp d
+	jr c, .invalid
+	ld c, a
+.loop
+	call GetNextTrainerDataByte
+	cp $ff
+	jr z, .end
+	bit TRAINERTYPE_RANDOM_F, b
+	jr nz, .species
+	dec c
+	jr z, .invalid
+.species
+	ld a, [wTrainerGroupBank]
+	call GetFarSpeciesID
+	jr c, .invalid
+	and a
+	jr z, .invalid
+	cp EGG
+	jr nc, .invalid
+	dec hl ; level, for the existing method-aware record skipper
+	ld a, b
+	call SkipTrainerMon
+	bit TRAINERTYPE_RANDOM_F, b
+	jr z, .loop
+	call GetNextTrainerDataByte
+	cp $fe ; only a record boundary is a random-pool delimiter
+	jr nz, .invalid
+	dec c
+	jr nz, .loop
+	call GetNextTrainerDataByte
+	cp $ff
+	jr nz, .invalid
+	jr .success
+.end
+	bit TRAINERTYPE_RANDOM_F, b
+	jr nz, .invalid
+.success
+	and a
+	jr .done
+.invalid
+	scf
+.done
+	pop de ; original source bank
+	ld a, d
+	ld [wTrainerGroupBank], a
+	pop hl
+	pop de
+	pop bc
+	ret
+
 ReadTrainerPartyPieces:
+	ld h, d
+	ld l, e
+	push af
+	call PreflightTrainerSpecies
+	jr nc, .valid
+	pop bc
+	ret
+.valid
+	pop af
+ReadValidatedTrainerPartyPieces:
 	ld h, d
 	ld l, e
 ; Random?

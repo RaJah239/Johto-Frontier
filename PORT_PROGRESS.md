@@ -12,18 +12,19 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last reviewed baseline: a005727e5 and 2731fab1b (M3d-4a)
+Last reviewed baseline: 024dbab3b (M3d-4a-R)
 Last verified commit: 06bf22fcd (M3d-4a-R runtime and tests)
 
 ## Current Status
 
-Phase: M3d-4a-R
-Status: Normal VBlank timing verified. Production ownership remains blocked.
-Last completed task: Interruptible species calls, ownership pressure and real handler tests
+Phase: M3d-4b.1 (partial checkpoint)
+Status: Production preflight fixes implemented; dynamic snapshot ownership requires review.
+Last completed task: Trainer word preflight, retained evolution target and Factory initial-team staging
 Build status: RGBDS 0.7.0 working and isolated builds match exactly
 
-Started clean at reviewed a005727e5. The proposed full-image and recovery
-target remains deferred. No production translation calls or active save-format changes.
+Started clean at reviewed 024dbab3b. Production trainer/evolution/Factory
+preflight fixes are included. Full-image recovery remains deferred, with
+no allocating production translation calls or active save-format changes.
 All 16 boxes, 320 visible slots and 348 physical records remain.
 
 ## Preparatory Work
@@ -66,6 +67,19 @@ of PORT_ANALYSIS.md. Baseline free space in bytes
 - SRAM 613 across four banks
 
 ## Latest Verification
+
+M3d-4b.1 partial checkpoint: clean and normal RGBDS 0.7.0 ROM/map/symbol
+outputs match. ROMX grows 169 bytes; all 16,656 RAM addresses are unchanged.
+All 463 migration cases pass together, including 60 new cases covering
+actual Factory entry and late failure rollback. Two smoke, 58 regression
+and four tool cases pass; the Gauntlet
+EXP expected failure is unchanged. Content validation, all three 143-frame
+Tower arrivals and five benchmark repeats at 27/8/8/199 pass. Static Factory
+startup measured 86 stack bytes and 22 VBlank entries on LY 144. Full
+migration results and the precise dynamic snapshot blocker are recorded
+in the M3d-4b.1 analysis section. This is not dynamic integration acceptance.
+
+### M3d-4a-R verification
 
 M3d-4a-R working and isolated ROM, map and symbols match. ROMX grew
 456 bytes. ROM0 usage and all 16,656 RAM addresses are unchanged.
@@ -242,6 +256,16 @@ read eleven cancelled without changing party or history.
 
 ## Unresolved Issues
 
+M3d-4b.1 stops at the Factory suspended-party persistence boundary.
+Actual SaveTeam/LoadTeam copy live byte identities without a stable word
+or matching map. A disposable raw-table diagnostic saved handle 1 for
+257, collected it after clearing live roots/recent retention, rebound
+1 to 258 and restored the wrong identity through the production loader.
+Initial-team staging now uses the existing 428-byte OT-party buffer,
+but this does not solve long-lived rental/offer and original-player
+snapshots. See the M3d-4b.1 analysis record. No dynamic caller activation,
+save-format change or additional linked RAM is included.
+
 The legacy masked calls still exceed display deadlines. Check the new
 mode before changing ROM banks. Preload before PC/Dex LCD hooks or link
 activity. A suspended Battle can consume all 30 pins. Prove backing
@@ -288,7 +312,14 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Stop for M3d-4a-R review. The separate test-only image, reference,
-copy-on-write, parity, commit and interrupted-write recovery proof
-remains required before any storage cutover. No M3d-4b work or dynamic
-activation has begun.
+Resume M3d-4b.1 with architectural review of stable Factory rental/offer
+and saved-player backing storage before any dynamic facility caller.
+Use the recorded recycling diagnostic; do not repeat the earlier audits.
+Resolve how stable words survive these owners within the existing RAM
+budget while persistent writer cutover remains deferred to M3d-4b.2.
+Then complete the remaining caller/identity integration, suspended-owner
+transitions, atomic Dex/menu selection and dynamic production-path tests.
+The new trainer preflight is nonallocating and static; dynamic team
+acquisition still needs complete retained bindings and failure propagation
+through battle entry. Keep activation disabled. Do not begin M3d-4b.2
+or M5. The isolated image/recovery proof still precedes storage cutover.
