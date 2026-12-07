@@ -16,7 +16,7 @@ StorageCheckWorkingEdit:
 	ld a, [STORAGE_ALLOCATION_STATUS]
 	bit 7, a
 	jmp z, StorageReferenceFailure
-	jmp StorageCheckVisibleSlot
+	jr StorageCheckVisibleSlot
 
 StorageReleaseWorkingSlot::
 	call StorageCheckWorkingEdit
@@ -69,7 +69,7 @@ StorageSwapWorkingSlots::
 	ld a, [STORAGE_STAGE + 59]
 	ld e, a
 	ld a, [STORAGE_STAGE + 58]
-	jmp StoragePublishWorkingPointer
+	jr StoragePublishWorkingPointer
 .first_slot
 	ld a, [STORAGE_SOURCE_PTR]
 	ld c, a

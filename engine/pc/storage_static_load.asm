@@ -3,6 +3,7 @@
 StorageCheckStaticImage:
 	call StorageCheckImage
 	ret c
+StorageCheckStaticPayload:
 	ld c, 0
 .game_word
 	call StorageReadGameWord
@@ -123,11 +124,14 @@ StorageCheckStaticWords:
 	ret
 
 StorageLoadSelectedStatic::
+	xor a
+	ld [STORAGE_ALLOCATION_STATUS], a
 	call StorageSelectCommittedImage
 	ret c
-	call StorageCheckStaticImage
+	call StorageCheckStaticPayload
 	ret c ; a valid unavailable image must never be rewritten for load failure
-	call StorageRecoverCommitted
+	ld a, [STORAGE_TARGET]
+	call StorageRestoreSelectedCommitted
 	ret c
 	ld a, 1
 	call StorageLoadGame
@@ -136,4 +140,4 @@ StorageLoadSelectedStatic::
 	call StorageLoadPalettes
 	ret c
 	ld a, 1
-	jmp StorageLoadExtras
+	jmp StorageTransferExtras ; full image and static publication already admitted

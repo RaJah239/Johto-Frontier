@@ -13,18 +13,18 @@ Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
 Last reviewed baseline: 611d769c9 (approved partial M3d-4b.2a implementation)
-Last verified commit: b195be3da (stable Factory snapshots and frozen game owners)
+Last verified commit: 58c38d850 (complete owners, isolated transactions and durable COW repair)
 
 ## Current Status
 
-Phase: M3d-4b.2a (implementation in progress)
-Status: Complete owner adapters and isolated commit/load/COW repair paths implemented; final acceptance and completion checks in progress.
-Last completed task: Full admission, scoped transactions, first-save/static reload, durable repair and interrupted-store proof
-Build status: RGBDS 0.7.0 isolated target passes; normal release hash remains unchanged
+Phase: M3d-4b.2a (complete, awaiting review)
+Status: Isolated persistent owners, COW, parity, commit/load and recovery acceptance verified
+Last completed task: Final fault/overwrite matrix, interrupt/canary/latency checks and complete verification suite
+Build status: Clean RGBDS 0.7.0 builds pass; normal release remains byte-identical
 
-Started clean at reviewed 024dbab3b. Production trainer/evolution/Factory
-preflight fixes are included. Full-image recovery remains deferred, with
-no allocating production translation calls or active save-format changes.
+Resumed the accepted 3df5652d5 / 611d769c9 checkpoint. Complete image
+storage/recovery now exists only in the mutually exclusive storage-test
+target. Release SRAM and gameplay IDs retain their existing static format.
 All 16 boxes, 320 visible slots and 348 physical records remain.
 
 ## Preparatory Work
@@ -288,6 +288,9 @@ with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+58c38d850 — complete owners, transactions, durable repair and interruption proof
+b195be3da — frozen game owners and complete stable Factory snapshots
+1533590f2 — PC CRC/parity, unique erasure proof and protected COW edits
 3df5652d5 — stable Factory member codec and bounded PC references (75 tests)
 742dd08c3 — isolated mirror ordering and modular generations
 e9d614e09 — exclusive SRAM layout, codec reuse and envelope integrity
@@ -317,40 +320,32 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Implement M3d-4b.2a only. The reviewed sequence is isolated persistent
-storage/recovery proof, M3d-4b.2b atomic production cutover with static IDs,
-completion of M3d-4b.1, then M3d-4b.3 activation. Do not redesign M3d-1.
-The storage-test target now proves the exact isolated SRAM map, codec reuse,
-CRC32/CRC16, envelope integrity, generation ordering and mirror copying
-(275 tests), including pool CRC/parity, read-only erasure proof, protected
-COW allocation/record publication, the approved Factory member encoding and
-bounded per-image pointer validation. Implemented commits e9d614e09 and
-742dd08c3 and 3df5652d5; this remains intermediate implementation, not M3d-4b.2a review.
-The installed-identity gate reuses the production base-data membership
-predicate. Complete Factory snapshots capture all six stable words, exact
-party stats and names, validate menu controls and support checked static
-publication. Reset/recycled-table tests preserve the original global words.
-1533590f2 contains the verified PC pool/COW increment. SRAM remains
-32,634 used / 134 free with no linked RAM growth; release ROM is unchanged.
-Envelope integrity alone never authorizes load or commit. Full-image
-admission now checks every owner, directory metadata, graph, records, CRCs
-and parity. New generations commit last, mirror exact bytes, and disable
-allocation on degraded redundancy. Selection rejects ambiguous generations,
-unequal ties and committed future versions/schemas without overwriting them.
-Game owners include all
-55 high-byte slots, hidden contest parties/eggs, partially owned Day Care,
-pending eggs, roamers, optional scalars and full-word dex flags. Capture
-does not mutate live owners; static load preflights before publication.
-Palettes, 6+10 mail, six Tower history words, first/latest Hall, options,
-PRNG, paired Gauntlet stash, link/Crystal/RTC and all working sections now
-have stable adapters. Static publication preflights all owners before load.
-Scoped options, Pokemon/mail/time, Tower/Factory and link groups preserve
-unrelated serialized state. Unique erasures publish fresh PC records and
-a new committed directory; two erasures fail read-only. Capacity, repeated
-edits, working moves/swaps/releases and real production handle recycling pass.
-Every executed store was replayed for normal/first save, scoped saves,
-capacity save and repair, with fresh reset cuts across their phases.
-Next finish the remaining fault injections, interrupt/stack/canary/latency
-measurements, full acceptance sweep and required normal verification suite.
-No architectural blocker has been established. Completion checks remain due.
-Keep release SRAM, gameplay IDs and moves static; no production cutover.
+Stop for M3d-4b.2a review. No architectural blocker remains in this isolated
+phase. Do not start M3d-4b.2b or dynamic gameplay IDs without review approval.
+The subsequent sequence remains atomic production cutover with static IDs,
+completion of M3d-4b.1, then M3d-4b.3 activation; moves remain static.
+
+Verified: 297 storage tests; 463 migration; 2 smoke; 58 regression plus the
+unchanged Gauntlet EXP xfail; 4 tools; valid content; 3 Tower arrivals at
+143 frames each. Five benchmark repetitions remain 27 / 8 / 8 / 199.
+SRAM: 32,634 used / 134 free; no linked WRAM/HRAM growth or address changes.
+All 16 boxes / 320 visible slots / 348 physical records remain. Release SHA:
+0981acf7a441604a21a88909515520e28c4d94ce532586733324edecd26401cd.
+
+The final adapters include hidden contest/egg and partial Day Care owners,
+all 32 palettes, 6+10 mail, all Factory templates/controls, six Tower words,
+first/latest Hall with its actual 200-win cap, opaque extras and working
+restore. Options clock-mode changes include staged clock/status; rewards
+include inventory/points; the Gauntlet bag/stash remain paired. Authorized
+new-game reset retains a compatible old source, clears all target owners
+and never erases shared PC media. Real collector/recycled-handle proof passes.
+
+Every tested transaction store prefix exposes only a complete old/new image
+under the approved guarantees, including first save, overwrite, scoped saves,
+full-PC edits and repair. Actual fresh resets cover write/commit/mirror,
+pointer publication and recovery. Precommit/mirror faults disable allocation.
+One erasure per pool is recoverable; multiple shared erasures can defeat both
+images by design and fail closed. Corrupt-media recovery remains slow but
+bounded: full-PC two-pool repair measured 7,008 single-speed frames with
+interrupts, 38 stack bytes, preserved canaries and ISR service on LY144.
+See PORT_ANALYSIS.md for the acceptance matrix and other latency measurements.

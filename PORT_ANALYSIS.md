@@ -2759,3 +2759,91 @@ all other original full words under the resulting recycled table.
 SRAM remains 32,634 used / 134 free. No linked WRAM/HRAM/address changes or
 normal ROM changes are introduced. Final fault, timing/canary and complete
 verification checks remain due; M3d-4b.2a is not yet marked complete.
+
+### M3d-4b.2a completion and recovery acceptance
+
+58c38d850 contains the complete transaction/repair increment. Final changes
+finish scoped inventory/reward and clock-mode consistency, bounded Hall
+induction/first-team retention with the existing HOF_MASTER_COUNT=200 cap,
+and authorized new-game reset. An explicit overwrite preserves a compatible
+complete source even beside an unsupported peer; only its invalid target
+is cleared. Hall and other new-game owners cannot leak from the old body.
+Generation continuity and shared PC records are retained. The early invalid
+signature identifies interrupted first saves where possible. Normal begin
+still rejects unsupported committed formats/schemas without any overwrite.
+
+Options-only saves retain unrelated clock/PRNG state. Changing NO_RTC pairs
+the option with staged fake-clock/status bytes, including the 255-to-256-day
+rollover; it retains the serialized PRNG. Facility and Pokemon/mail groups
+include their frozen clock/PRNG snapshots. Reward flags, resulting inventory
+and points are staged together, without capturing live rentals as the player.
+Current bag, TM/HM quantities, cursors and the full original Gauntlet stash
+are a single inventory group. Hardware RTC reconciliation and production
+writer dispatch remain part of the later atomic cutover, not this target.
+
+The isolated checksum uses the same codec/seed/weights and wire format with
+six-bit shift/add for larger weights. Independent vectors cover all 253
+static species, high packed moves, egg state and byte equality; normal ROM
+keeps its original emitted checksum bytes. Within a frozen transaction,
+already-established complete admission is reused after marker readback and
+exact mirror verification. Allocation then rescans admitted reference graphs
+without repeating record checks. Untrusted entry points still fully check
+records/CRCs. No proof is cached across PC/owner mutation or boot, and no new RAM is
+allocated. Repair no longer mirrors an already-mirrored corrected body twice.
+
+| Acceptance area | Actual assembly evidence |
+|---|---|
+| Complete owners | All 55 game high slots, hidden six-member contest party/egg, one-member hidden case, independent parents and ready/unready egg, roamers/scalars/flags; 32 palettes; 16 mail; six rentals and six offers; Tower histories; first/latest Hall |
+| Stable identity | Reset/permuted mappings; actual production collection/rebinding makes the legacy saved handle change 257 to 258 while the new snapshot retains all six original full words |
+| Admission/selection | Invalid/version/schema/marker/header/body/owner cases; unused flags, names/themes, duplicate/dangling PC pointers; equal-generation byte equality, half-range rejection and generation wrap |
+| COW/capacity | All 320 slots preserved; physical 174/174 boundaries; 18 dirty edits at full capacity, clean refusal, save/restored capacity, 32 repeated modifications, move/swap/release and a naturally saturated 348-record image union |
+| Integrity/repair | Generated per-pool CRC/parity, checksum-preserving wrong records, unique single-erasure proof, one erasure per pool with all 320 slots occupied, fresh-entry repair publication; two erasures in one pool retain every cartridge byte |
+| Interrupted writes | Trace replay equals the actual final 32-KiB cartridge. Every store prefix accepts only complete expected old/new serialized images; fresh emulator resets discard stale working state across body, pointer, marker, mirror and repair phases |
+| Failure behavior | Precommit and mirror readback faults preserve a usable source and disable PC writes; redundancy retry succeeds without resampling owners. Unavailable static identities fail before options/player publication |
+| New game/partial groups | First save and authorized overwrite cuts, compatible source beside future peer, no shared-PC erase, scoped player/map preservation, paired inventory/stash/reward, clock off/on and rollover |
+| Memory/interrupts | Existing linked addresses, exact SRAM sum, entire WRAM5 outside the declared scratch/loaded palette ranges, allocation-map borders, SRAM tails, stack and unchanged translation-state canaries; bank-independent VBlank ISR runs on LY144 |
+
+The normal-save trace has 12,869 stores/28 freshly replayed reset cuts;
+first save and overwrite each have 18,734/41. Scoped options, Pokemon/mail,
+inventory/reward and clock-mode traces replay all their store prefixes and
+selected fresh cuts. Full-PC COW/forced save has 15,746 stores; durable repair
+has 17,258 with 28 freshly replayed reset cuts. Working-only edits preserve
+the committed image throughout. The shared-media guarantee remains exactly
+M3d-1: one erasure per pool can be recovered, arbitrary common damage cannot.
+
+Measurements use the isolated single-speed cartridge, frame-polled calls,
+no hooks during interrupt stress, and the existing fixed-RAM ISR counter.
+Observed cycle intervals include frame-poll granularity; these are not
+production gameplay timings or a claim about the full production ISR chain.
+
+| Operation, full 320-slot fixture unless noted | Frames | Observed cycles | Stack bytes | VBlanks on LY144 |
+|---|---:|---:|---:|---:|
+| Cold static selection/load | 574 | 40,238,540 | 32 | 572 |
+| Frozen full save/commit/mirror | 1,052 | 73,805,640 | 34 | 1,050 |
+| Selected working restore | 238 | 16,643,216 | 28 | 236 |
+| Forced options save | 1,036 | 72,682,056 | 34 | 1,033 |
+| Two-pool durable repair | 7,008 | 492,059,760 | 38 | 7,006 |
+
+Completed facility exchange persistence measured 1,039 frames / 72,892,728
+observed cycles, with individual offer read bounded by one polled frame.
+Full save fell from 2,259 to 1,052 frames and cold static load from 2,873 to
+574 by removing redundant scans and accelerating the isolated checksum.
+Corrupt-media recovery remains slow but bounded and interruptible. No
+kernel interrupt mask or out-of-range canary write was observed.
+
+Final verification: clean RGBDS 0.7.0 normal/isolated builds; 297 isolated
+tests; 463 migration; 2 smoke; 58 regression plus the unchanged Gauntlet EXP
+xfail; 4 tool tests; valid base-stat content; all three Tower arrivals at
+143 frames each. Five repeats of each normal benchmark remain movement 27,
+battle startup 8, AI 8 and Protect 199 frames. Normal ROM is byte-identical:
+0981acf7a441604a21a88909515520e28c4d94ce532586733324edecd26401cd,
+with unchanged 506,608 free ROM bytes. SRAM is exactly 32,634 used / 134 free;
+WRAM/HRAM linked addresses/allocations are unchanged. The isolated kernel
+occupies $2e78 bytes in its test-only ROM bank, with no ROM-size expansion.
+
+M3d-4b.2a is complete and stops for review with no remaining architectural
+blocker in the isolated phase. M3d-4b.2b, production bank/owner/partial-writer
+cutover and its full caller/ISR timing checks have not begun. Dynamic species
+activation, live move conversion, negotiated link codec and legacy save
+import remain outside this checkpoint. Keep the normal release format and
+static gameplay IDs until the next reviewed atomic phase.

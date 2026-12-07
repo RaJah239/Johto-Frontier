@@ -89,7 +89,7 @@ TEST_PYTHON ?= .venv/bin/python
 
 # Standalone disposable cartridge: no legacy code or SRAM object is linked.
 .PHONY: storage-test
-storage-test: tests/storage/storage.gbc
+storage-test: johtofrontier.gbc tests/storage/storage.gbc
 	$(TEST_PYTHON) -m pytest -q tests/emulator/test_storage_images.py
 
 tests/storage/ram.o: ram/storage_test.asm ram/storage_images.asm ram/wram.asm ram/vram.asm ram/hram.asm

@@ -5,6 +5,17 @@ StorageCaptureOptions::
 	ret c
 	call StorageRequireInvalidImage
 	ret c
+	; Switching clock mode makes the staged fake clock/status part of this
+	; group. Other option saves retain the selected serialized clock/PRNG.
+	ld hl, wOptions5
+	call StorageReadLiveByte
+	ld b, a
+	ld de, $d15
+	call StorageOffsetPointer
+	ld a, [hl]
+	xor b
+	and 1 << NO_RTC
+	ld [STORAGE_GAME_CONTEXT], a
 	xor a
 	ld [STORAGE_STAGE + 9], a
 	ld hl, StorageExtraSpans
@@ -25,8 +36,11 @@ StorageCaptureOptions::
 	xor OPTIONS5_CHECK
 .write_options5
 	ld [hl], a
+	ld a, [STORAGE_GAME_CONTEXT]
 	and a
-	ret
+	ret z
+	ld a, [STORAGE_TARGET]
+	jr StorageCaptureClock
 
 StorageCaptureClockAndRandom::
 	call StorageSelectImage
@@ -38,6 +52,12 @@ StorageCaptureClockAndRandom::
 	ld hl, StorageExtraSpans + 7
 	ld a, 1
 	call StorageTransferExtraSpans
+	ld a, [STORAGE_TARGET]
+StorageCaptureClock::
+	call StorageSelectImage
+	ret c
+	call StorageRequireInvalidImage
+	ret c
 	xor a
 	ld [STORAGE_STAGE + 9], a
 	ld hl, StorageExtraSpans + 5 * 7
@@ -67,6 +87,63 @@ StorageCaptureLinkGroup::
 	ld a, 1
 	jmp StorageTransferWorkingSpans
 
+; Inventory and original Gauntlet stash are one consistency group.
+; Item IDs/quantities retain their byte format, including all TM/HM counts.
+StorageCaptureInventoryGroup::
+	call StorageSelectImage
+	ret c
+	call StorageRequireInvalidImage
+	ret c
+	ld hl, wTMsHMs
+	call StorageGamePointer
+	ld d, h
+	ld e, l
+	ld hl, wTMsHMs
+	ld bc, GG_BAG_LENGTH
+.bag
+	call StorageReadLiveByte
+.write_bag
+	ld [de], a
+	inc de
+	inc hl
+	dec bc
+	ld a, b
+	or c
+	jr nz, .bag
+	xor a
+	ld [STORAGE_STAGE + 9], a
+	ld hl, StorageExtraSpans + 4 * 7
+	ld a, 1
+	call StorageTransferExtraSpans
+	xor a
+	ld [STORAGE_STAGE + 9], a
+	ld hl, StorageExtraSpans + 2 * 7
+	ld a, 1
+	call StorageTransferExtraSpans
+	ld de, $d03
+	call StorageOffsetPointer
+.write_cursor_check
+	ld [hl], SAVE_CHECK_VALUE_1
+	and a
+	ret
+
+; Pair durable reward/challenge state with its resulting items/points.
+; The live rental party is never captured as the saved player party.
+StorageCaptureTowerRewardGroup::
+	call StorageCaptureTowerFactoryGroup
+	ret c
+	ld a, [STORAGE_TARGET]
+	call StorageCaptureInventoryGroup
+	ret c
+	ld hl, wBattlePoints
+	call StorageReadLiveByte
+	ld b, a
+	call StorageGamePointer
+.write_points
+	ld [hl], b
+	and a
+	ret
+
 ; Canonical six-member templates + all menu controls + Tower state/history.
 ; The player game, PC, mail, inventory and Hall remain serialized source.
 StorageCaptureTowerFactoryGroup::
@@ -80,7 +157,7 @@ StorageCaptureTowerFactoryGroup::
 	ld a, 4
 	call StorageTransferWorkingSpans
 	ld a, [STORAGE_TARGET]
-	jr StorageCaptureClockAndRandom
+	jmp StorageCaptureClockAndRandom
 
 ; Link-trade local transaction: Pokemon block, its high fields and both
 ; flag sets, mail, staged clock and PRNG. Player/map bytes (including the

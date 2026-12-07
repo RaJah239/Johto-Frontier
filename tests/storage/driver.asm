@@ -31,6 +31,7 @@ StorageTestVBlank::
 	reti
 
 SECTION "Storage Test Code", ROMX[$4000], BANK[$75]
+DEF ISOLATED_STORAGE EQU 1
 INCLUDE "engine/pc/packed_codec.asm"
 INCLUDE "engine/pc/storage_integrity.asm"
 INCLUDE "engine/pc/storage_mirror.asm"
@@ -61,6 +62,40 @@ INCLUDE "engine/pc/storage_repair.asm"
 INCLUDE "engine/pc/storage_static_load.asm"
 INCLUDE "engine/pc/storage_scoped.asm"
 INCLUDE "engine/pc/storage_edits.asm"
+
+; Composite static probes exercise complete frozen save/consistency groups
+; in one interruptible call. Production dispatch remains unchanged.
+StorageTestSaveFrozenAll::
+	call StorageBeginTransaction
+	ret c
+	call StorageCaptureWorking
+	ret c
+	ld a, [STORAGE_TARGET]
+	ld bc, 0
+	call StorageCaptureGame
+	ret c
+	ld a, [STORAGE_TARGET]
+	call StorageCapturePalettes
+	ret c
+	ld a, [STORAGE_TARGET]
+	call StorageCaptureExtras
+	ret c
+	ld a, [STORAGE_TARGET]
+	jmp StorageCommitDraft
+StorageTestCommitFacility::
+	call StorageBeginTransaction
+	ret c
+	call StorageCaptureTowerFactoryGroup
+	ret c
+	ld a, [STORAGE_TARGET]
+	jmp StorageCommitDraft
+StorageTestForcedOptions::
+	call StorageBeginTransaction
+	ret c
+	call StorageCaptureOptions
+	ret c
+	ld a, [STORAGE_TARGET]
+	jmp StorageCommitDraft
 
 SECTION "Storage Pointer Failure", ROM0[$300]
 IndexFailure:

@@ -255,10 +255,30 @@ PackedPC_Checksum:
 .sum
 	push bc
 	ld b, a
+IF DEF(ISOLATED_STORAGE)
+	; Same exact weighted sum; six bits cover every weight (1..48).
+	; Keep the reviewed release bytes unchanged until storage cutover.
+	cp 16
+	jr c, .add
+FOR pc_sum_bit, 0, 6
+	srl b
+	jr nc, .skip_sum{d:pc_sum_bit}
+	add hl, de
+.skip_sum{d:pc_sum_bit}
+	IF pc_sum_bit < 5
+		sla e
+		rl d
+	ENDC
+ENDR
+	jr .summed
+ENDC
 .add
 	add hl, de
 	dec b
 	jr nz, .add
+IF DEF(ISOLATED_STORAGE)
+.summed
+ENDC
 	pop bc
 	pop de
 	inc c

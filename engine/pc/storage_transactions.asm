@@ -53,8 +53,9 @@ StoragePreparePoolSource:
 	ld [STORAGE_SOURCE_PTR + 1], a
 	ret
 
-; Select only fully valid images. Carry/A: 1 neither usable, 2 ambiguous
-; generations or unequal same-generation bytes. Selection itself is read
+; Select only fully valid images. Carry/A: 2 ambiguous generations/ties,
+; 3 blank, 4 recognized interruption, 5 unsupported, 6 corrupt/unrecognized.
+; Selection itself is read
 ; only and never trusts disposable working bytes or translation tables.
 ; Success A=bank, selected. Identical mirrors select A, so B is next draft.
 StorageSelectCommittedImage::
@@ -219,14 +220,34 @@ StorageCopySelectedToDraft:
 	and a
 	ret
 
-; Explicit first-save/overwrite entry. Authorization is supplied by the
-; caller, never inferred from an invalid/unknown image. Prefer the normal
-; source-preserving transaction whenever any complete source is usable.
+; Explicit first-save/new-game overwrite. Authorization is supplied by
+; the caller. Retain any compatible complete source even if its peer is
+; unsupported or generations are ambiguous; reset only the invalid target.
+; All new-game owners (including Hall) start empty, with source generation
+; retained for the normal +1 commit. No erase of PC media or both images.
 StorageInitializeAuthorizedDraft::
 	call StorageSelectCommittedImage
-	jr nc, StorageCopySelectedToDraft
+	jr nc, .source
 	ld a, 1
+	call StorageCheckImage
+	ld a, 1
+	jr nc, .source
+	xor a
+	call StorageCheckImage
+	ld a, 0
+	jr nc, .source
+	ld a, $ff
+.source
+	ld [STORAGE_SOURCE], a
+	inc a
+	ld a, 1
+	jr z, .target
+	ld a, [STORAGE_SOURCE]
+	xor 1
+.target
 	call StorageSelectImage
+	xor a
+	ld [STORAGE_ALLOCATION_STATUS], a
 	call StorageImageBase
 	ld de, $1f
 	add hl, de
@@ -245,18 +266,58 @@ StorageInitializeAuthorizedDraft::
 	ld a, b
 	or c
 	jr nz, .clear
+	; Identify an interrupted first save as soon as its signature exists.
+	call StorageImageBase
+	ld de, StorageHeaderPrefix
+	ld b, 8
+.prefix
+	ld a, [de]
+.write_prefix
+	ld [hli], a
+	inc de
+	dec b
+	jr nz, .prefix
+	ld a, [STORAGE_SOURCE]
+	cp $ff
+	jr z, .first_generation
+	call StorageImageBase
+	ld de, 8
+	add hl, de
+	push hl
+	ld a, [STORAGE_SOURCE]
+	and a
+	ld hl, $a008
+	jr nz, .source_generation
+	ld hl, $a608
+.source_generation
+	pop de
+	ld b, 4
+.copy_generation
+	ld a, [STORAGE_SOURCE]
+	ld [MBC3SRamBank], a
+	ld a, [hli]
+	push af
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	pop af
+.write_generation
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .copy_generation
+	jr .done
+.first_generation
 	call StorageImageBase
 	ld de, 8
 	add hl, de
 	ld b, 4
-	ld a, $ff ; first committed generation wraps to zero
+	ld a, $ff
 .generation
 	ld [hli], a
 	dec b
 	jr nz, .generation
-	xor a
-	ld [STORAGE_ALLOCATION_STATUS], a
-	ld a, 1
+.done
+	ld a, [STORAGE_TARGET]
 	and a
 	ret
 
@@ -398,16 +459,15 @@ StorageCommitDraft::
 	ld [hl], a
 	cp [hl]
 	jr nz, .precommit_failure
-	ld a, [STORAGE_TARGET]
-	call StorageCheckImage
-	jr c, .precommit_failure
+	; The complete invalid image was just reread/admitted. Only its marker
+	; changed, and readback succeeded. Keep that proof within this freeze.
 	ld a, [STORAGE_TARGET]
 	call StorageMirrorVerifiedImage
 	jr c, .degraded
 	ld a, 1
 	call StorageSelectImage
 	ld a, 3
-	call StorageBuildAllocationMap
+	call StorageBuildAdmittedAllocationMap
 	jr c, .degraded
 	ld a, 1
 	and a
@@ -428,13 +488,20 @@ StorageRecoverCommitted::
 	ld [STORAGE_ALLOCATION_STATUS], a
 	call StorageSelectCommittedImage
 	ret c
+StorageRestoreSelectedCommitted:
+	push af
+	xor a
+	ld [STORAGE_ALLOCATION_STATUS], a
+	pop af
 	call StorageMirrorVerifiedImage
 	ret c
 	ld a, 1
-	call StorageRestoreWorking
+	call StorageSelectImage
+	ld a, 1
+	call StorageTransferWorking
 	ret c
 	ld a, 3
-	call StorageBuildAllocationMap
+	call StorageBuildAdmittedAllocationMap
 	ret c
 	ld a, 1
 	and a

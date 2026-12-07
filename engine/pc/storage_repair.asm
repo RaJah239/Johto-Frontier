@@ -158,9 +158,10 @@ StorageRepairAndRecover::
 	jr c, .failure
 	ld a, [STORAGE_TARGET]
 	call StorageCommitDraft
-	ret c
-	; Normal recovery restores/rebuilds only the fully committed result.
-	jmp StorageRecoverCommitted
+	; Working owners came from the proven virtual source; COW changed only
+	; this directory. That exact working body is now committed and mirrored,
+	; and CommitDraft rebuilt its allocation map. Do not rewrite it again.
+	ret
 .failure
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a

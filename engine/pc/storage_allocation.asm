@@ -8,6 +8,15 @@ DEF STORAGE_ALLOCATION_STATUS EQU $d560
 StorageBuildAllocationMap::
 	cp 4
 	jmp nc, StorageReferenceFailure
+	jr StorageBuildAllocationMapCommon
+; Internal frozen-operation fast path. Both image bodies/graphs/records
+; have ALREADY passed complete admission, and immutable PC media has not
+; changed since. Never use this entry for boot selection or untrusted data.
+StorageBuildAdmittedAllocationMap:
+	cp 4
+	jmp nc, StorageReferenceFailure
+	or $40
+StorageBuildAllocationMapCommon:
 	ld [STORAGE_ALLOCATION_STATUS], a
 	ld a, 2
 	ldh [rSVBK], a
@@ -26,7 +35,7 @@ StorageBuildAllocationMap::
 	xor a
 	ld [MBC3SRamBank], a
 	ld hl, $a600
-	call StorageCheckPCIntegrity
+	call StorageCheckAllocationImage
 	jr c, .failure
 	call StorageMergeAllocationBitmap
 .a
@@ -36,7 +45,7 @@ StorageBuildAllocationMap::
 	ld a, 1
 	ld [MBC3SRamBank], a
 	ld hl, $a000
-	call StorageCheckPCIntegrity
+	call StorageCheckAllocationImage
 	jr c, .failure
 	call StorageMergeAllocationBitmap
 .working
@@ -47,6 +56,7 @@ StorageBuildAllocationMap::
 	jr c, .failure
 	call StorageMergeAllocationBitmap
 	ld hl, STORAGE_ALLOCATION_STATUS
+	res 6, [hl]
 	set 7, [hl]
 	and a
 	ret
@@ -55,6 +65,19 @@ StorageBuildAllocationMap::
 	ld [MBC3SRamBank], a
 	scf
 	ret
+
+StorageCheckAllocationImage:
+	push af
+	ld a, [STORAGE_ALLOCATION_STATUS]
+	bit 6, a
+	jr nz, .admitted
+	pop af
+	jmp StorageCheckPCIntegrity
+.admitted
+	pop af
+	ld de, $e1c
+	add hl, de
+	jmp StorageCheckReferences
 
 StorageMergeAllocationBitmap:
 	ld hl, STORAGE_BITMAP

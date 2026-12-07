@@ -276,6 +276,8 @@ StorageCheckGame::
 	ld a, b
 	ld [STORAGE_GAME_COUNT], a
 .fields
+	call StorageCheckDayCareState
+	ret c
 	xor a
 	ld [STORAGE_GAME_INDEX], a
 .field
@@ -606,6 +608,21 @@ StorageCheckName11:
 	jr nz, .character
 	scf
 	ret
+.valid
+	and a
+	ret
+
+StorageCheckDayCareState:
+	ld hl, wDayCareMan
+	call StorageGamePointer
+	bit 5, [hl]
+	jr z, .valid
+	bit 0, [hl]
+	jmp z, StorageReferenceFailure
+	ld hl, wDayCareLady
+	call StorageGamePointer
+	bit 0, [hl]
+	jmp z, StorageReferenceFailure
 .valid
 	and a
 	ret

@@ -24,7 +24,23 @@ StorageCheckHall::
 	call StorageCheckHallTeam
 	ret c
 	ld c, 1
-	jr StorageCheckHallTeam
+	call StorageCheckHallTeam
+	ret c
+	ld de, $16a5
+	call StorageOffsetPointer
+	ld a, [hl]
+	cp 2
+	ld b, 0
+	jr c, .first
+	inc b
+.first
+	ld de, $1713
+	call StorageOffsetPointer
+	ld a, [hl]
+	cp b
+	jmp nz, StorageReferenceFailure
+	and a
+	ret
 StorageCheckHallTeam:
 	call StorageHallPointer
 	ret c
@@ -40,6 +56,8 @@ StorageCheckHallTeam:
 	jr nz, .zero
 	ret
 .active
+	cp HOF_MASTER_COUNT + 1
+	jmp nc, StorageReferenceFailure
 	ld de, 109
 	add hl, de
 	ld a, [hl]
@@ -291,3 +309,54 @@ StorageLoadHallTeam::
 	call StorageWriteLiveByte
 	and a
 	ret
+
+; Stage an induction in the same invalid image as the Champion game save.
+; Preserve the first serialized team on the second induction, then keep it
+; verbatim forever. The source image remains immutable until normal commit.
+StorageStageHallInduction::
+	ld hl, 104
+	call StorageCheckLiveBuffer
+	ret c
+	call StorageSelectImage
+	ret c
+	ld a, b
+	ld [STORAGE_OWNER_MODE], a
+	ld a, e
+	ld [STORAGE_OWNER_LIVE], a
+	ld a, d
+	ld [STORAGE_OWNER_LIVE + 1], a
+	call StorageRequireInvalidImage
+	ret c
+	call StorageFactoryLivePointer
+	call StorageReadLiveByte
+	and a
+	jmp z, StorageReferenceFailure
+	ld c, 1
+	call StorageHallPointer
+	ld a, [hl]
+	and a
+	jr nz, .latest
+	push hl
+	ld c, 0
+	call StorageHallPointer
+	ld a, [hl]
+	and a
+	pop de
+	jr z, .latest
+	ld b, 110
+.first
+	ld a, [hli]
+.write_first
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .first
+.latest
+	call StorageFactoryLivePointer
+	ld d, h
+	ld e, l
+	ld a, [STORAGE_OWNER_MODE]
+	ld b, a
+	ld c, 0
+	ld a, [STORAGE_TARGET]
+	jmp StorageCaptureHallTeam
