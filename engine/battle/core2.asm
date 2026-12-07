@@ -938,7 +938,7 @@ StatsInfoBox:
 PlayerInfoBox:
 	ld a, [wTrainerInfoShowPlayerMoves]
 	and a
-	jr nz, BattlerDetailsInfoBox
+	jmp nz, BattlerDetailsInfoBox
 	; fallthrough
 
 PlayerInfoPageInfoBox:
@@ -953,34 +953,63 @@ PlayerInfoPageInfoBox:
 
 	farcall DisplayPlayerNameAndAbility
 
-	ld de, .PlayerItemString
+	; clear the species name DisplayPlayerNameAndAbility left on row 2
+	hlcoord 1, 2
+	lb bc, 1, 16
+	call ClearBox
+
+	ld de, .PlayerCountString
 	hlcoord 1, 1
+	call PlaceString
+	call CountPlayerMonsRemaining   ; A = 0-6
+	add "0"
+	hlcoord 15, 1
+	ld [hl], a
+
+	ld de, .PlayerString
+	hlcoord 1, 2
+	call PlaceString
+	ld a, [wBattleMonSpecies]
+	ld [wNamedObjectIndex], a
+	call GetPokemonName
+	hlcoord 9, 2
 	call PlaceString
 
 	ld de, .PlayerAbilityString
 	hlcoord 1, 5
-	call PlaceString
+	jmp PlaceString
 
-	ld de, .NoItem
-	hlcoord 2, 2
-	ld a, [wBattleMonItem]
-	and a
-	jr z, .printItemName
-	ld [wNamedObjectIndex], a
-	call GetItemName
-	hlcoord 2, 2
-	call PlaceString
-	jr .doneItem
-
-.printItemName
-	call PlaceString
-
-.doneItem
-	ret
-
-.PlayerItemString db "Your Item:@"
-.NoItem db "None@"
+.PlayerCountString db "Player Count:@"
+.PlayerString db "Player:@"
 .PlayerAbilityString db "Your Ability Info:@"
+
+CountPlayerMonsRemaining:
+; A = number of party mon that are not fainted
+	xor a
+	ld b, a
+	ld a, [wPartyCount]
+	ld c, a
+	and a
+	jr z, .done
+	ld hl, wPartyMon1HP
+
+.loop
+	ld a, [hli]        ; HP low
+	or [hl]            ; OR with HP high
+	jr z, .fainted
+
+	inc b
+
+.fainted
+	inc hl
+	ld de, PARTYMON_STRUCT_LENGTH - 2
+	add hl, de
+
+	dec c
+	jr nz, .loop
+.done
+	ld a, b
+	ret
 
 FoeInfoBox:
 	ld a, [wTrainerInfoEnemyView]
