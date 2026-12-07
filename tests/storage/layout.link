@@ -1,0 +1,54 @@
+ROM0
+	org $0100
+	"Storage Test Header"
+ROMX $75
+	"Storage Test Code"
+WRAM0
+	"Stack"
+	"Audio RAM"
+	"WRAM"
+	align 8
+	"wSpriteAnims"
+	align 8
+	"Sprites"
+	"Tilemap"
+	"Miscellaneous"
+;	"Unused Map Buffer" used to be here	
+	align 8
+	"Overworld Map"
+	align 4
+	"Video"
+WRAMX 1
+	"WRAM 1"
+	"Miscellaneous WRAM 1"
+	"More WRAM 1"
+	"Enemy Party"
+	"Party"
+WRAMX 2
+	"Pic Animations"
+	org $d200
+	"Attributes"
+WRAMX 3
+	"Battle Tower RAM"
+WRAMX 4
+	org $d000
+	"Metatiles"
+WRAMX 5
+	align 8
+	"GBC Video"
+	org $d300
+	"Battle Animations"
+	org $d700
+	"Weather Fade Start Palettes"
+	org $d800
+WRAMX 6
+	"Scratch RAM"
+WRAMX 7
+	"Stack RAM"
+VRAM $00
+	"VRAM0"
+VRAM $01
+	"VRAM1"
+HRAM
+	"OAM DMA"
+	"HRAM"

@@ -2523,3 +2523,33 @@ Verified runtime/tests/checkpoint record: 7dd07e547. Reviewed starting
 commit: 024dbab3b. The following documentation-only update records that
 verified commit for resumption; M3d-4b.1 remains incomplete and stopped
 for review at the specific stable snapshot backing-storage boundary.
+## M3d-4b.2a — Isolated storage implementation (in progress)
+
+The user approved 7dd07e547/ca3536c2e and revised the sequence: isolated
+storage/recovery proof, atomic static-ID production cutover, complete
+M3d-4b.1, then dynamic activation. The M3d-1 architecture remains unchanged.
+
+The storage-test target links its own SRAM object and standalone driver,
+never legacy ram.o or legacy save code. Both versioned image layouts and
+all working regions match the approved boundaries: 32,634 SRAM bytes used,
+134 free, 174 records per pool and 320 visible slots. It links the existing
+WRAM/HRAM declarations at their release addresses, with no added linked
+WRAM. Tests compare every live RAM symbol against the release symbols.
+The isolated test cartridge is not a playable replacement for the release.
+
+Existing PackedPC_Encode/Decode are included unchanged. New banked CRC32
+and CRC16 routines pass independent ISO-HDLC/CCITT-FALSE vectors. Envelope
+checking verifies magic, version, size, schema, header CRC, guard, commit
+state and complete body CRC without any SRAM stores. A separate invalid-
+marker check supports later precommit verification. These functions do
+not validate directory graphs, records, parity or owner semantics and
+cannot certify a load or authorize reclamation/commit. SRAM is already
+open/selected and WRAM bank 5 is exclusively owned by the test caller;
+the routines do not switch banks or mask interrupts.
+
+31 isolated assembly tests pass, including corruption at both image banks,
+header/body boundaries and distinction between precommit and committed
+envelopes. Zero-length PyBoy writes, the isolated OAM label reservation
+and map parsing were corrected during fixture development. Release build
+remains on the approved format; no production include references new code.
+This is an intermediate implementation commit, not recovery acceptance.

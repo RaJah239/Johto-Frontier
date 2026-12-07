@@ -17,9 +17,9 @@ Last verified commit: 7dd07e547 (M3d-4b.1 partial runtime checkpoint and tests)
 
 ## Current Status
 
-Phase: M3d-4b.1 (partial checkpoint)
-Status: Production preflight fixes implemented; dynamic snapshot ownership requires review.
-Last completed task: Trainer word preflight, retained evolution target and Factory initial-team staging
+Phase: M3d-4b.2a (implementation in progress)
+Status: Isolated SRAM layout and envelope integrity primitives verified; recovery not implemented.
+Last completed task: Exclusive storage cartridge, packed codec reuse and CRC/header integrity tests
 Build status: RGBDS 0.7.0 working and isolated builds match exactly
 
 Started clean at reviewed 024dbab3b. Production trainer/evolution/Factory
@@ -314,14 +314,13 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Resume M3d-4b.1 with architectural review of stable Factory rental/offer
-and saved-player backing storage before any dynamic facility caller.
-Use the recorded recycling diagnostic; do not repeat the earlier audits.
-Resolve how stable words survive these owners within the existing RAM
-budget while persistent writer cutover remains deferred to M3d-4b.2.
-Then complete the remaining caller/identity integration, suspended-owner
-transitions, atomic Dex/menu selection and dynamic production-path tests.
-The new trainer preflight is nonallocating and static; dynamic team
-acquisition still needs complete retained bindings and failure propagation
-through battle entry. Keep activation disabled. Do not begin M3d-4b.2
-or M5. The isolated image/recovery proof still precedes storage cutover.
+Implement M3d-4b.2a only. The reviewed sequence is isolated persistent
+storage/recovery proof, M3d-4b.2b atomic production cutover with static IDs,
+completion of M3d-4b.1, then M3d-4b.3 activation. Do not redesign M3d-1.
+The storage-test target now proves the exact isolated SRAM map, codec reuse,
+CRC32/CRC16 and committed/uncommitted envelope integrity (31 tests).
+Envelope integrity is NOT semantic image validation and must not authorize
+load, reclamation or commit. Next implement persistent-owner serialization,
+graph/record validation, COW allocation, parity, generation/commit/repair and
+the complete M3d-1 power-cut acceptance matrix. No recovery proof exists yet.
+Keep release SRAM, gameplay IDs and moves static; no production cutover.
