@@ -13,7 +13,7 @@ Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
 Last reviewed baseline: a005727e5 and 2731fab1b (M3d-4a)
-Last verified commit before this checkpoint: a005727e5
+Last verified commit: 06bf22fcd (M3d-4a-R runtime and tests)
 
 ## Current Status
 
@@ -264,6 +264,7 @@ with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+06bf22fcd — interruptible species translation and ownership probes
 a005727e5 — reviewed M3d-4a timing and ownership gates
 2731fab1b — deferred collection, facility failure handling and timing probes
 fe960fc14 — reviewed M3d-3 proof and gates

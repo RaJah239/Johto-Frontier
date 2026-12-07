@@ -2234,3 +2234,164 @@ directly and HRAM uses the unbanked address. Existing assertions stand.
 Two smoke, 58 regression and four tool tests passed with the unchanged
 Gauntlet EXP expected failure. Content validation and three 143-frame
 Tower arrivals passed. All five benchmark repeats matched 27/8/8/199.
+
+## M3d-4a-R — Interruptible species translation
+
+Reviewed base a005727e5 and 2731fab1b. This revises the M3d-4a timing
+decision for one audited mode. The release has no dynamic callers.
+
+### Reference and interrupt ownership
+
+At 1086a11b5, aaron's home/16bit.asm saves the ROM bank on the stack
+and uses Bankswitch. Its table code selects and restores SVBK without
+masking IE. engine/16/macros.asm checks both bytes on a cache hit, scans
+for a binding or free slot and collects on exhaustion. Its retry can
+repeat indefinitely. The reference VBlank saves registers and restores
+the interrupted ROM bank. This explains why translation itself need
+not mask IRQs. It does not establish safety for Frontier's extra handlers.
+Keep Frontier's checked locks, separate bitmap initialization, scoped
+roots, membership checks and single bounded collection/retry.
+
+The six Mainline entries in engine/index/runtime_species.asm require
+mainline ownership, enabled VBlank, mode 0, no VBlank hook, RETI LCD
+dispatch, idle DMA and tile requests, no link or serial transfer and
+disconnected serial status. Check these conditions **before** dispatch
+at a loading boundary. A banked callee cannot rescue a pending transfer
+that already read through the wrong bank during newfarcall. The second
+check in index_api fails closed before selecting WRAM. IME cannot be
+read. A successful gate does not authorize ISR calls or prove EI.
+Reset, raw, move and legacy masked entries retain the IE-zero contract.
+
+* The $40 handler saves AF/BC/DE/HL. VBlank0 backs up hROMBank and
+  restores it after sound. Bankswitch writes the mirror first. If the
+  interrupt falls between writes, its return selects the intended bank
+  and the interrupted store repeats it. The audited paths do not borrow
+  hTempBank or hFarCallSavedA/HL from newfarcall.
+* Palette, tileset animation, music fade and GameTimer save and restore
+  their WRAM selections. BG transfer uses fixed WRAM and temporarily
+  redirects SP, restoring it before return. Turbo B was reading $D238
+  through the interrupted bank. UpdateJoypad now selects bank 1 for
+  wBattleMode then restores SVBK. Shared release/disabled counter resets
+  and bit tests keep the fixed home section the same size.
+* $48 must dispatch RETI. LCDGeneric indexes wLYOverrides assuming
+  bank 5. Grid and PC palette handlers, hooks and other VBlank modes
+  have different timing or interrupt contracts. Preload before installing
+  them. Timer and joypad vectors return. The serial ISR uses transfer
+  registers and HRAM. Live serial sessions remain excluded.
+* No audited interrupt allocates, walks the table, publishes species or
+  changes the owner. Root bytes must stay stable until return. The guard
+  rejects nesting. No translation instruction changes IME, IE or IF.
+  There is no shared table mutation requiring a critical section in
+  this mode. A synchronous sweep avoids a scheduler, incremental mark
+  barriers and retention of mutable roots across mainline calls.
+
+### Ownership and failure
+
+MainlineSpeciesIndex takes A and returns the installed ordinary word in
+HL. MainlineAcquireSpecies takes A = owner and HL = word. Immediately
+publish its result into a scanned cell before another allocation, or use
+MainlineBorrowSpecies instead. Borrow first proves a lock is available,
+then acquires and pins under the same guard, returning A = handle and
+HL = lock position. MainlinePinSpecies checks a preexisting handle
+against its expected word. MainlineUnpinSpecies checks both token fields.
+MainlineCollectSpecies takes the current owner. Failure returns carry
+with A and HL zero. An invalid borrow initially restored its input HL
+on failure. The new rollback test caught this and the failure path now
+clears both outputs.
+
+All 14 profiles rejected a borrow with 30 occupied locks without changing
+any table byte. With 24 occupied, six staged borrows survived intervening
+sweeps. An invalid sixth word unwound the five independent pins in reverse
+order. This rolls back ownership and leaves the destination untouched.
+The table can retain unused bindings until collection. Capacity remains
+61 visits + 30 locks + 8 recent + 1 pending = 100. Staging consumes the
+existing lock budget. No extra capacity may be inferred from duplicates.
+
+Private transitions suspended Field into each other profile, Facility
+into Battle and Battle into Preview. Tests saved the profile-private
+bytes outside the emulator, pinned them before overlay, forced allocation
+and collection under the destination, restored the bytes before release
+and collected again. This proves binding survival. It supplies no
+production backing store for overwritten values. In particular Battle
+can have 30 private bytes. Suspending all 30 leaves zero independent
+pins for another borrower. Finish the simulation or restore its owner
+first, publish directly to a proven destination or reject before mutation.
+Never evict an original, depend on the recent ring or scan two union arms.
+
+### Real callers and remaining production work
+
+The M3d-4a caller inventory still applies. test_m3d4ar.py exercises the
+following isolated boundaries without redirecting release calls.
+
+* Script_loadwildmon → GetScriptSpecies → checked Field acquisition
+  publishes a remapped handle for word 200 and level 42. The only
+  intervening work before wTempWildMonSpecies is the return sequence.
+  An interrupt landed inside collection at two different offsets.
+* Tower entry naturally reached the bridge with IE $0F, SVBK 3 and
+  every gate satisfied. Selection and expansion read 17, 48, 82, 228,
+  74 and 88 twice each. A private trampoline borrowed under Facility,
+  resolved and checked both bytes and released each pin before returning
+  the stable result to the unchanged static consumers. From 100 occupied
+  slots it swept once at read seven. The same team reached battle.
+  Rejecting word 513 on read eleven reached cancellation with the
+  original party and six history bytes intact, zero outstanding pins and
+  a clear guard. No attempt was made to persist a temporary handle.
+  Between observed bridge entries the stack watermark grew from 104 to
+  118 bytes out of 255, including VBlank during translation. Its tiles,
+  BG, input and audio calls began on lines 144, 145, 146 and 147.
+* This establishes a safe timing window for the sampled Tower loader.
+  Passing the remapped handle straight to GetBaseData would still index
+  the wrong record. Tower uniqueness, forced Mewtwo and SRAM comparisons
+  still consume static bytes. Factory team and offer writes are separate.
+  Before activation, keep stable words through selection, validate all
+  six records before publication and prove rollback across both writes.
+* The other profiles are pressure fixtures. Their production callers
+  cannot be certified by picking a profile alone. PC/Dex must finish
+  staging before LCD installation and commit selection only on success.
+  Pokedex_SetSelectedIndex currently writes the word before conversion.
+  Trainer scaling and trade need complete team/pair preflight before
+  mutating parties or flags. Preserve the original roll for fishing and
+  contest retries and the old/new target across evolution. Keep queries
+  on words. Do not allocate in AI snapshots, redraw, live link or an ISR.
+  The M3d-4a storage, asset membership and byte-consumer gates remain.
+
+### Timing and verification
+
+PyBoy double-speed T-cycles for complete newfarcall dispatch, including
+restoration. The first column starts on LY 20. The second includes a
+real VBlank with active music, animation, a 180-tile BG copy and B held.
+
+| Operation | Uninterrupted cycles | Interrupted cycles | Peak sampled stack bytes |
+| --- | ---: | ---: | ---: |
+| Handle to installed word | 2,156 | 15,408 | 34 |
+| Cached acquisition | 2,520 | 15,724 | 34 |
+| Last free slot | 12,108 | 25,360 | 50 |
+| Battle collection alone | 62,120 | 75,372 | 52 |
+| Full Battle miss with collection and retry | 72,872 | 86,112 | 44 |
+| Script_loadwildmon with Field collection | — | 71,116 | 78 |
+
+The 8.13 ms masked interval from M3d-3 is eliminated for these entries.
+The longest sampled operation still occupies 10.27 ms including service.
+Use loading boundaries for expensive work. Every synchronized interrupt
+entered $40 on LY 144. The measured upper bounds were 64–80 cycles
+(at most 9.54 microseconds), allowing 72 cycles for LY polling phase
+against 912 cycles per scanline. The VBlank label followed the vector
+by 16 cycles. Animation ran on 145, BG on 146, input on 150 and sound
+on 151. GameTimer followed on visible line 4. Both ends of the VRAM
+copy, half toggle, animation advance and Turbo B suppression were checked.
+No missed display update was observed. These are sampled handler
+deadlines, not proof of audio fidelity or arbitrary LCD workloads.
+
+Working and isolated builds matched byte for byte for ROM, map and
+symbols. Bank $75 grew 456 bytes. ROMX used/free is 1,574,034/506,734
+and ROM0 remains 16,341/43. The same 16,656 RAM symbols, 803-byte
+reservation, 2 MiB MBC3 ROM and active save format remain. SHA-256
+`5d46383dbcdc480767f7a51537c4982ef0e4c4329943306cccab60a3a9fdadcd`.
+
+The corrected build passed 397 migration cases in the full run and
+all 46 focused cases after adding six more probes (403 distinct).
+Two smoke, 58 regression and four tool cases passed. The expected
+Gauntlet EXP failure remains. The isolated benchmark runner required
+Git metadata, so the identical checkout build supplied the five repeats
+at 27/8/8/199. Content validation and three 143-frame Tower arrivals
+passed. Stop for review. Production activation remains blocked.
