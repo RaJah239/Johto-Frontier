@@ -18,8 +18,8 @@ Last verified commit: 7dd07e547 (M3d-4b.1 partial runtime checkpoint and tests)
 ## Current Status
 
 Phase: M3d-4b.2a (implementation in progress)
-Status: Isolated SRAM layout and envelope integrity primitives verified; recovery not implemented.
-Last completed task: Exclusive storage cartridge, packed codec reuse and CRC/header integrity tests
+Status: Layout, envelope integrity, generation ordering and mirror primitives verified; full recovery not implemented.
+Last completed task: Mirror store-boundary restart tests and unsigned generation ordering
 Build status: RGBDS 0.7.0 working and isolated builds match exactly
 
 Started clean at reviewed 024dbab3b. Production trainer/evolution/Factory
@@ -318,7 +318,8 @@ Implement M3d-4b.2a only. The reviewed sequence is isolated persistent
 storage/recovery proof, M3d-4b.2b atomic production cutover with static IDs,
 completion of M3d-4b.1, then M3d-4b.3 activation. Do not redesign M3d-1.
 The storage-test target now proves the exact isolated SRAM map, codec reuse,
-CRC32/CRC16 and committed/uncommitted envelope integrity (31 tests).
+CRC32/CRC16, envelope integrity, generation ordering and mirror copying
+(55 tests). First isolated implementation commit: e9d614e09.
 Envelope integrity is NOT semantic image validation and must not authorize
 load, reclamation or commit. Next implement persistent-owner serialization,
 graph/record validation, COW allocation, parity, generation/commit/repair and

@@ -11,7 +11,7 @@ from test_m3d2 import raw, staging, pack
 ROM = ROOT / 'tests/storage/storage.gbc'
 
 
-def invoke(g, name, data, *, hl=0xd600):
+def invoke(g, name, data, *, hl=0xd600, a=0, de=0):
     m, r = g.gb.memory, g.gb.register_file
     bank, address = g.symbol(name)
     m[0xffff] = 0
@@ -23,13 +23,15 @@ def invoke(g, name, data, *, hl=0xd600):
     m[0xc0fd:0xc0ff] = [0x80, 1]
     r.PC, r.SP, r.HL = address, 0xc0fd, hl
     r.B, r.C = len(data) >> 8, len(data) & 255
+    r.A = a
+    r.D, r.E = de >> 8, de & 255
     for _ in range(200):
         g.tick(1)
         if r.PC == 0x180:
             assert r.SP == 0xc0ff
             assert m[0xff70] & 7 == 5 and m[0xffff] == 0
             return
-    pytest.fail(name + ' did not return')
+    pytest.fail(f'{name} did not return: PC={r.PC:04x} SP={r.SP:04x} BC={r.B:02x}{r.C:02x} HL={r.HL:04x}')
 
 
 @pytest.mark.parametrize('data', [b'', b'123456789', bytes(range(256)), bytes(512)])
@@ -83,7 +85,7 @@ def test_isolated_target_reuses_packed_codec():
 
 
 def envelope(generation=0):
-    body = bytes((i * 17 + i // 256) & 255 for i in range(0x182e))
+    body = bytes((i * 17 + i // 256 + generation) & 255 for i in range(0x182e))
     header = bytearray(b'JF16\x01\x00\x4e\x18')
     header += generation.to_bytes(4, 'little') + (1).to_bytes(4, 'little')
     header += zlib.crc32(body).to_bytes(4, 'little') + bytes(8)
@@ -118,3 +120,76 @@ def test_uncommitted_envelope_is_only_precommit_validation():
         assert g.gb.register_file.F & 16
         invoke(g, 'StorageCheckUncommittedEnvelope', b'', hl=0xa000)
         assert not g.gb.register_file.F & 16
+
+
+@pytest.mark.parametrize('bank', [0, 1])
+def test_mirror_copies_frozen_envelope_and_commits_last(bank):
+    with Game(ROM) as g:
+        m = g.gb.memory
+        source, dest = (0xa600, 0xa000) if bank == 0 else (0xa000, 0xa600)
+        data = envelope(123)
+        m[bank, source:source + len(data)] = data
+        m[bank ^ 1, dest:dest + len(data)] = bytes([0xcc]) * len(data)
+        m[0], m[0x4000] = 0x0a, bank
+        writes = []
+        def record(label):
+            writes.append(label)
+            assert bytes(m[bank, source:source + len(data)]) == data
+            assert m[bank ^ 1, dest + 31] == (0xcc if label == 'invalidate' else 0)
+        for label in ('invalidate', 'write', 'commit'):
+            g.gb.hook_register(*g.symbol('StorageMirrorVerifiedImage.' + label), record, label)
+        invoke(g, 'StorageMirrorVerifiedImage', b'', a=bank)
+        assert not g.gb.register_file.F & 16
+        assert writes == ['invalidate'] + ['write'] * 6221 + ['commit']
+        assert bytes(m[bank ^ 1, dest:dest + len(data)]) == data
+        # The function restored source selection, not merely its bytes.
+        assert m[source + 31] == 0xa5
+
+
+@pytest.mark.parametrize('cut', [1, 2, 31, 32, 33, 1000, 6190, 6222, 6223])
+def test_mirror_actual_store_cuts_leave_source_and_no_torn_committed_envelope(cut):
+    source, previous = envelope(1), envelope(0)
+    with Game(ROM) as g:
+        m = g.gb.memory
+        m[1, 0xa000:0xb84e] = source
+        m[0, 0xa600:0xbe4e] = previous
+        m[0], m[0x4000] = 0x0a, 1
+        seen, snapshots = [], []
+        def stop(_):
+            seen.append(1)
+            if len(seen) == cut:
+                # CPU execution is paused inside this callback. Capture the
+                # actual cartridge at this store boundary, before later writes.
+                snapshots.append(b''.join(bytes(m[b, 0xa000:0xbfff]) + bytes([m[b, 0xbfff]])
+                                          for b in range(4)))
+        for phase in ('invalidate', 'write', 'commit'):
+            g.gb.hook_register(*g.symbol('StorageMirrorVerifiedImage.' + phase), stop, None)
+        invoke(g, 'StorageMirrorVerifiedImage', b'', a=1)
+        assert len(snapshots) == 1
+        cartridge = snapshots[0]
+    # A fresh emulator instance has no prior registers, stack or work RAM.
+    # This tests envelope copying only; full recovery/selection is separate.
+    with Game(ROM, ram=cartridge) as fresh:
+        m = fresh.gb.memory
+        assert bytes(m[1, 0xa000:0xb84e]) == source
+        m[0], m[0x4000] = 0x0a, 1
+        invoke(fresh, 'StorageCheckEnvelope', b'', hl=0xa000)
+        assert not fresh.gb.register_file.F & 16
+        m[0x4000] = 0
+        invoke(fresh, 'StorageCheckEnvelope', b'', hl=0xa600)
+        if not fresh.gb.register_file.F & 16:
+            assert bytes(m[0, 0xa600:0xbe4e]) in (source, previous)
+
+
+@pytest.mark.parametrize('first,second', [(0, 0), (1, 0), (0, 1),
+    (0, 0xffffffff), (0xffffffff, 0), (0x80000000, 0), (0, 0x80000000),
+    (0x7fffffff, 0), (0x80000001, 0), (0x80000080, 0), (0x80800000, 0),
+    (0xffffffff, 0xffffffff), (0, 0x7fffffff)])
+def test_unsigned_generation_wrap_and_half_range(first, second):
+    with Game(ROM) as g:
+        data = first.to_bytes(4, 'little') + second.to_bytes(4, 'little')
+        invoke(g, 'StorageCompareGenerations', data, de=0xd604)
+        delta = (first - second) & 0xffffffff
+        assert bool(g.gb.register_file.F & 16) == (delta == 0x80000000)
+        if delta != 0x80000000:
+            assert g.gb.register_file.A == (0 if not delta else 1 if delta < 0x80000000 else 2)

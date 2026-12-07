@@ -8,9 +8,11 @@ StorageTestIdle::
 .loop
 	jr .loop
 
-SECTION "Storage Test Code", ROMX, BANK[$75]
+SECTION "Storage Test Code", ROMX[$4000], BANK[$75]
 INCLUDE "engine/pc/packed_codec.asm"
 INCLUDE "engine/pc/storage_integrity.asm"
+INCLUDE "engine/pc/storage_mirror.asm"
+INCLUDE "engine/pc/storage_generation.asm"
 
 SECTION "OAM DMA", HRAM
 hTransferShadowOAM::

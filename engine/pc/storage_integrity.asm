@@ -14,35 +14,20 @@ StorageCRC32::
 	jr z, .finish
 	ld a, [hli]
 	push hl
-	ld hl, STORAGE_CRC
-	xor [hl]
-	ld [hl], a
-	ld d, 8
-.bit
-	ld hl, STORAGE_CRC + 3
-	srl [hl]
-	dec hl
-	rr [hl]
-	dec hl
-	rr [hl]
-	dec hl
-	rr [hl]
-	jr nc, .next
+	ld e, a
+	ld a, [STORAGE_CRC]
+	xor e
+	ld l, a
+	ld h, HIGH(StorageCRC32Table)
+FOR storage_byte, 0, 3
+	ld e, [hl]
+	ld a, [STORAGE_CRC + storage_byte + 1]
+	xor e
+	ld [STORAGE_CRC + storage_byte], a
+	inc h
+ENDR
 	ld a, [hl]
-	xor $20
-	ld [hli], a
-	ld a, [hl]
-	xor $83
-	ld [hli], a
-	ld a, [hl]
-	xor $b8
-	ld [hli], a
-	ld a, [hl]
-	xor $ed
-	ld [hl], a
-.next
-	dec d
-	jr nz, .bit
+	ld [STORAGE_CRC + 3], a
 	pop hl
 	dec bc
 	jr .byte
@@ -165,3 +150,28 @@ StorageCheckEnvelopeMarker:
 	ret
 StorageHeaderPrefix:
 	db $4a, $46, $31, $36, 1, 0, $4e, $18
+
+; Four aligned byte planes avoid a multiply and any banked table dispatch.
+	ds (-@) & $ff, 0
+StorageCRC32Table:
+FOR storage_plane, 0, 4
+FOR storage_index, 0, 256
+	DEF storage_low = storage_index
+	DEF storage_high = 0
+	REPT 8
+		IF storage_low & 1
+			REDEF storage_low = ((storage_low >> 1) | ((storage_high & 1) << 15)) ^ $8320
+			REDEF storage_high = (storage_high >> 1) ^ $edb8
+		ELSE
+			REDEF storage_low = (storage_low >> 1) | ((storage_high & 1) << 15)
+			REDEF storage_high = storage_high >> 1
+		ENDC
+	ENDR
+	IF storage_plane < 2
+		db (storage_low >> (storage_plane * 8)) & $ff
+	ELSE
+		db (storage_high >> ((storage_plane - 2) * 8)) & $ff
+	ENDC
+	PURGE storage_low, storage_high
+ENDR
+ENDR
