@@ -938,8 +938,10 @@ StatsInfoBox:
 PlayerInfoBox:
 	ld a, [wTrainerInfoShowPlayerMoves]
 	and a
-	jmp nz, BattlerDetailsInfoBox
-	; fallthrough
+	jr z, PlayerInfoPageInfoBox
+	dec a
+	jmp z, BattlerDetailsInfoBox
+	jmp PartyInfoBox
 
 PlayerInfoPageInfoBox:
 	hlcoord 0, 0
@@ -1016,7 +1018,7 @@ FoeInfoBox:
 	and a
 	jmp z, FoeAbilityPageInfoBox
 	dec a
-	jmp nz, FoePartyInfoBox
+	jmp nz, PartyInfoBox
 	; fallthrough
 
 BattlerDetailsInfoBox:
@@ -1169,25 +1171,32 @@ ClearInfoPageBalls:
 	jr nz, .loop
 	ret
 
-FoePartyInfoBox:
+PartyInfoBox:
+; Enemy party on the foe page, player party on the player page.
 	farcall LoadPartyStatusIconPals
 	farcall LoadInfoHPBarPals
 	hlcoord 0, 0
 	lb bc, 14, SCREEN_WIDTH - 2
 	call Textbox
+	ld de, .enemy_title
+	call .CheckPlayerSide
+	jr nz, .got_title
+	ld de, .player_title
+.got_title
 	hlcoord 4, 0
-	ld de, .title
 	call PlaceString
 	hlcoord 2, 1
 	ld de, .columns
 	call PlaceString
-	farcall ShowInfoPageFoeBalls
-	ld a, [wOTPartyCount]
+	farcall ShowInfoPageBalls
+	call .GetPartyCount
 	and a
 	ret z
-	ld hl, wOTPartyMon1
+	call .GetPartyBase
 	lb bc, 0, 3 ; party index, name/status row
 .row
+	call .CheckPlayerSide
+	jr z, .listed ; the whole player party is listed
 	push bc
 	ld a, [wTrainerInfoSeenEnemyMons]
 	inc b
@@ -1196,12 +1205,11 @@ FoePartyInfoBox:
 	dec b
 	jr nz, .seen_bit
 	pop bc
-	jr nc, .next_slot
+	jmp nc, .next_slot
+.listed
 	push hl
 	push bc
-	ld a, [hl]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	call .GetName
 	pop bc
 	push bc
 	ld b, 2
@@ -1215,7 +1223,11 @@ FoePartyInfoBox:
 	add hl, de
 	ld e, l
 	ld d, h
+	call .CheckPlayerSide
 	ld a, [wCurOTMon]
+	jr nz, .got_active
+	ld a, [wCurBattleMon]
+.got_active
 	cp b
 	jr nz, .status
 ; The active mon's party HP/status can lag behind its live battle data.
@@ -1223,6 +1235,9 @@ FoePartyInfoBox:
 	call CoordsBCtoHL
 	ld [hl], "▶"
 	ld de, wEnemyMonStatus
+	call .CheckPlayerSide
+	jr nz, .status
+	ld de, wBattleMonStatus
 .status
 	pop bc
 	push bc
@@ -1280,12 +1295,59 @@ FoePartyInfoBox:
 	ld de, PARTYMON_STRUCT_LENGTH
 	add hl, de
 	inc b
-	ld a, [wOTPartyCount]
+	call .GetPartyCount
 	cp b
 	jmp nz, .row
 	ret
 
-.title db " Enemy Party @"
+.CheckPlayerSide
+; z = player page (page 3), nz = foe page
+	ld a, [wTrainerInfoPage]
+	cp 2
+	ret
+
+.GetPartyCount
+	call .CheckPlayerSide
+	ld a, [wPartyCount]
+	ret z
+	ld a, [wOTPartyCount]
+	ret
+
+.GetPartyBase
+	call .CheckPlayerSide
+	ld hl, wPartyMon1
+	ret z
+	ld hl, wOTPartyMon1
+	ret
+
+.GetName
+; hl = party struct, b = slot -> de = name (nickname if it has one)
+	call .CheckPlayerSide
+	ld de, wPartyMonNicknames
+	jr z, .nickname
+	ld a, [wBattleMode]
+	dec a ; wild mons have no nickname
+	jr z, .species
+	ld a, [wOtherTrainerType]
+	bit TRAINERTYPE_NICKNAME_F, a
+	jr z, .species
+	ld de, wOTPartyMonNicknames
+.nickname
+	ld h, d
+	ld l, e
+	ld a, b
+	ld bc, MON_NAME_LENGTH
+	call AddNTimes
+	ld d, h
+	ld e, l
+	ret
+.species
+	ld a, [hl]
+	ld [wNamedObjectIndex], a
+	jmp GetPokemonName
+
+.enemy_title db " Enemy Party @"
+.player_title db " Your Party @"
 .columns db "  Pokemon@"
 
 FoeAbilityPageInfoBox:
@@ -1733,8 +1795,9 @@ MainText:
 .page2_status:      db "Status   <se><le><ct>:2/3@"
 .page2_other:       db "Other    <se><le><ct>:3/3@"
 .page3:             db "◀ Page 3/4 ▶@"
-.page3_content:     db "Info     <se><le><ct>:1/2@"
-.page3_moves:       db "Moves    <se><le><ct>:2/2@"
+.page3_content:     db "Ability  <se><le><ct>:1/3@"
+.page3_moves:       db "Info     <se><le><ct>:2/3@"
+.page3_party:       db "Party    <se><le><ct>:3/3@"
 .page4:             db "◀ Page 4/4 ▶@"
 .page4_content:     db "Ability  <se><le><ct>:1/3@"
 .page4_details:     db "Info     <se><le><ct>:2/3@"
@@ -1833,7 +1896,11 @@ JoyWaitAorBorDPADInfoTrainer:
 	call PlaySFX
 	ld hl, wTrainerInfoShowPlayerMoves
 	ld a, [hl]
-	xor 1
+	inc a
+	cp 3
+	jr c, .store_player_view
+	xor a
+.store_player_view
 	ld [hl], a
 	call UpdatePageText
 	call PlayerInfoBox
@@ -1970,6 +2037,9 @@ UpdatePageText:
 	and a
 	jr z, .view_prompt
 	ld de, MainText.page3_moves
+	dec a
+	jr z, .view_prompt
+	ld de, MainText.page3_party
 	jr .view_prompt
 .enemy
 	ld de, MainText.page4
