@@ -936,6 +936,14 @@ StatsInfoBox:
 	ret
 
 PlayerInfoBox:
+	call .DrawView
+	hlcoord 3, 0
+	ld de, .title
+	jmp PlaceString
+
+.title db " Player Info @"
+
+.DrawView
 	ld a, [wTrainerInfoShowPlayerMoves]
 	and a
 	jr z, PlayerInfoPageInfoBox
@@ -1014,6 +1022,14 @@ CountPlayerMonsRemaining:
 	ret
 
 FoeInfoBox:
+	call .DrawView
+	hlcoord 4, 0
+	ld de, .title
+	jmp PlaceString
+
+.title db " Enemy Info @"
+
+.DrawView
 	ld a, [wTrainerInfoEnemyView]
 	and a
 	jmp z, FoeAbilityPageInfoBox
@@ -1178,13 +1194,6 @@ PartyInfoBox:
 	hlcoord 0, 0
 	lb bc, 14, SCREEN_WIDTH - 2
 	call Textbox
-	ld de, .enemy_title
-	call .CheckPlayerSide
-	jr nz, .got_title
-	ld de, .player_title
-.got_title
-	hlcoord 4, 0
-	call PlaceString
 	hlcoord 2, 1
 	ld de, .columns
 	call PlaceString
@@ -1346,8 +1355,6 @@ PartyInfoBox:
 	ld [wNamedObjectIndex], a
 	jmp GetPokemonName
 
-.enemy_title db " Enemy Party @"
-.player_title db " Your Party @"
 .columns db "  Pokemon@"
 
 FoeAbilityPageInfoBox:
