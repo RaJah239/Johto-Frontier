@@ -74,6 +74,7 @@ tidy:
 	      $(johtofrontier_obj) \
 	      $(johtofrontier_debug_obj) \
 	      tests/storage/ram.o tests/storage/driver.o \
+	      tests/storage/base_data.o \
 	      tests/storage/storage.gbc tests/storage/storage.sym tests/storage/storage.map \
 	      rgbdscheck.o
 	$(MAKE) clean -C tools/
@@ -94,13 +95,16 @@ storage-test: tests/storage/storage.gbc
 tests/storage/ram.o: ram/storage_test.asm ram/storage_images.asm ram/wram.asm ram/vram.asm ram/hram.asm
 	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
 
-tests/storage/ram.o tests/storage/driver.o: $$(preinclude_deps) | rgbdscheck.o
+tests/storage/ram.o tests/storage/driver.o tests/storage/base_data.o: $$(preinclude_deps) | rgbdscheck.o
 
 tests/storage/driver.o: tests/storage/driver.asm $$(shell tools/scan_includes tests/storage/driver.asm)
 	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
 
-tests/storage/storage.gbc: tests/storage/ram.o tests/storage/driver.o tests/storage/layout.link
-	$(RGBLINK) -n $(@:.gbc=.sym) -m $(@:.gbc=.map) -l tests/storage/layout.link -o $@ tests/storage/ram.o tests/storage/driver.o
+tests/storage/base_data.o: tests/storage/base_data.asm $$(shell tools/scan_includes tests/storage/base_data.asm)
+	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
+
+tests/storage/storage.gbc: tests/storage/ram.o tests/storage/driver.o tests/storage/base_data.o tests/storage/layout.link
+	$(RGBLINK) -n $(@:.gbc=.sym) -m $(@:.gbc=.map) -l tests/storage/layout.link -o $@ tests/storage/ram.o tests/storage/driver.o tests/storage/base_data.o
 	$(RGBFIX) -Cjv -t JF_STORAGE_TEST -m 0x10 -r 3 -p 0 $@
 
 test: johtofrontier.gbc

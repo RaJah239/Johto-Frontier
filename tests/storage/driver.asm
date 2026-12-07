@@ -42,6 +42,26 @@ INCLUDE "engine/pc/storage_recovery.asm"
 INCLUDE "engine/pc/storage_allocation.asm"
 INCLUDE "engine/pc/storage_cow.asm"
 
+; Reuse the production nonallocating installed-data predicate and lookup.
+INCLUDE "home/add_n_times.asm"
+INCLUDE "macros/species_tables.asm"
+INCLUDE "engine/index/species_indirect.asm"
+INCLUDE "engine/index/species_base_pointer.asm"
+	ds 16, 0 ; disposable fixtures can install high-index dense runs
+INCLUDE "engine/index/species_membership.asm"
+INCLUDE "engine/index/table_macros.asm"
+INCLUDE "engine/pc/storage_identities.asm"
+INCLUDE "engine/pc/storage_factory_snapshots.asm"
+INCLUDE "engine/pc/storage_game.asm"
+
+SECTION "Storage Pointer Failure", ROM0[$300]
+IndexFailure:
+SpeciesPointerFailure:
+	ld hl, 0
+	xor a
+	scf
+	ret
+
 SECTION "OAM DMA", HRAM
 hTransferShadowOAM::
 	ds 6

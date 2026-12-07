@@ -1,0 +1,105 @@
+; Nonallocating storage identity adapters. These are isolated-only; the
+; normal release still uses static IDs. An owner freezes its live fields
+; and table for the entire capture. No ISR may use the shared stage.
+DEF STORAGE_OWNER_MODE EQU $d54f ; 0 static byte species, 1 frozen mapped IDs
+
+; A live byte -> HL stable species/empty/egg/end word. BC/DE and banks
+; preserved. Callers decide which contextual sentinels are legal.
+StorageResolveSpeciesID::
+	push bc
+	push de
+	ld c, a
+	ld a, [STORAGE_OWNER_MODE]
+	cp 2
+	jr nc, .bad
+	ld b, a
+	ld a, c
+	and a
+	jr z, .empty
+	cp EGG
+	jr z, .egg
+	cp $ff
+	jr z, .end
+	ld a, b
+	and a
+	jr nz, .mapped
+	ld l, c
+	ld h, 0
+	jr .ordinary
+.mapped
+	ld a, c
+	cp MON_TABLE_ENTRIES + 1
+	jr nc, .bad
+	ldh a, [rSVBK]
+	push af
+	ld a, 3
+	ldh [rSVBK], a
+	ld a, [wIndexActiveTables]
+	cp INDEX_TABLES_READY
+	jr nz, .bank_bad
+	ld a, [wIndexCollectionGuard]
+	and a
+	jr nz, .bank_bad
+	ld a, c
+	call StorageLoadMappedSpecies
+	pop af
+	ldh [rSVBK], a
+.ordinary
+	call SpeciesCheckMembership
+	jr c, .bad
+	jr .success
+.empty
+	ld hl, 0
+	jr .success
+.egg
+	ld hl, $fffe
+	jr .success
+.end
+	ld hl, $ffff
+.success
+	xor a
+	jr .done
+.bank_bad
+	pop af
+	ldh [rSVBK], a
+.bad
+	ld hl, 0
+	xor a
+	scf
+.done
+	pop de
+	pop bc
+	ret
+
+StorageLoadMappedSpecies:
+	___conversion_table_load wPokemonIndexTable, MON_TABLE
+
+; Static live move IDs retain their global values in format 1. The wire
+; codec keeps 12-bit packing; uninstalled future moves are not admitted.
+StorageCheckMoveWord:
+	ld a, h
+	and a
+	jmp nz, IndexFailure
+	ld a, l
+	cp NUM_ATTACKS + 1
+	jmp nc, IndexFailure
+	and a
+	ret
+
+StorageCheckStagedPCIdentities:
+	ld a, [STORAGE_STAGE + 47]
+	ld l, a
+	ld a, [STORAGE_STAGE + 48]
+	ld h, a
+	call SpeciesCheckMembership
+	ret c
+FOR storage_identity_slot, 0, 4
+	ld a, [STORAGE_STAGE + 49 + storage_identity_slot * 2]
+	ld l, a
+	ld a, [STORAGE_STAGE + 50 + storage_identity_slot * 2]
+	ld h, a
+	call StorageCheckMoveWord
+	ret c
+ENDR
+	xor a
+	ret

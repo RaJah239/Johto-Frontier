@@ -607,3 +607,366 @@ def test_cow_failure_retains_old_pointer_record_and_allocation_ownership(failure
         assert bytes(m[1, 0xb84e:0xba5e]) == work
         assert bytes(m[1, 0xa000:0xb84e]) == image
         assert bytes(m[2, 0xa000:0xa02f]) == old
+
+
+def install_storage_catalog(g):
+    # Disposable dense runs, with actual installed base-data records cloned
+    # into otherwise unused ROM banks. No release roster/table is modified.
+    bank, address = g.symbol('SpeciesBaseDataTable')
+    original = bytes(g.gb.memory[bank, address:address + 7])
+    stride = int.from_bytes(original[:2], 'little') & 0x7fff
+    base_bank, base = g.symbol('BaseData')
+    record = bytes(g.gb.memory[base_bank, base:base + stride])
+    g.gb.memory[2, 0x4000:0x4000 + stride * 255] = record * 255
+    g.gb.memory[3, 0x4000:0x4000 + stride * 4] = record * 4
+    table = original[:6] + bytes([255, 2, 0, 0x40, 4, 3, 0, 0x40, 0])
+    g.gb.memory[bank, address:address + len(table)] = table
+
+
+@pytest.mark.parametrize('species', [1, 253, 254, 255, 256, 257, 511, 512, 513])
+@pytest.mark.parametrize('extended', [False, True])
+def test_pc_admission_uses_actual_shared_installed_data_predicate(species, extended):
+    with Game(ROM) as g:
+        if extended:
+            install_storage_catalog(g)
+        source = staging(raw(), (species, 1, 253, 0, 42))
+        invoke(g, 'PackedPC_Encode', source)
+        if species == 513:
+            assert g.gb.register_file.F & 16
+            return
+        encoded = bytes(g.gb.memory[0xd600:0xd63a])
+        invoke(g, 'PackedPC_Decode', encoded)
+        decoded = bytes(g.gb.memory[0xd600:0xd63a])
+        invoke(g, 'StorageCheckStagedPCIdentities', decoded, hl=0xd4a7)
+        assert bool(g.gb.register_file.F & 16) == (species > (512 if extended else 253))
+
+
+@pytest.mark.parametrize('mode', [0, 1])
+@pytest.mark.parametrize('live', [0, 1, 7, 100, 101, 253, 254, 255])
+def test_species_capture_resolves_nonidentity_bindings_without_allocation(mode, live):
+    with Game(ROM) as g:
+        install_storage_catalog(g)
+        g.write('wIndexInfrastructure', bytes(803))
+        g.write('wIndexActiveTables', b'\xa3')
+        entries = bytearray(200)
+        for handle, word in [(1, 257), (7, 512), (100, 1)]:
+            entries[2*handle - 2:2*handle] = word.to_bytes(2, 'little')
+        g.write('wPokemonIndexTableEntries', entries)
+        g.gb.memory[5, 0xd54f] = mode
+        before = g.read('wIndexInfrastructure', 803)
+        invoke(g, 'StorageResolveSpeciesID', b'', a=live, bc=0x1357, de=0x2468)
+        if live in (0, 254, 255):
+            expected = {0: 0, 254: 65534, 255: 65535}[live]
+        else:
+            expected = live if not mode else {1: 257, 7: 512, 100: 1}.get(live)
+        assert bool(g.gb.register_file.F & 16) == (expected is None)
+        assert g.gb.register_file.HL == (expected or 0)
+        r = g.gb.register_file
+        assert (r.B, r.C, r.D, r.E) == (0x13, 0x57, 0x24, 0x68)
+        assert g.read('wIndexInfrastructure', 803) == before
+
+
+def live_factory_party(ids):
+    data = bytearray(428)
+    data[:8] = bytes([6, *ids, 255])
+    for n, species in enumerate(ids):
+        start = 8 + n * 48
+        data[start:start + 48] = bytes((n * 31 + i * 7) & 255 for i in range(48))
+        data[start] = species
+        data[start + 2:start + 6] = bytes([1, 42, 253, 0])
+        data[start + 18:start + 20] = b'\xa5\x5a'
+    for n in range(12):
+        data[296 + n * 11:296 + (n + 1) * 11] = bytes([0x80 + n]) * 10 + b'\x50'
+    return data
+
+
+def set_species_bindings(g, words):
+    g.write('wIndexInfrastructure', bytes(803))
+    g.write('wIndexActiveTables', b'\xa3')
+    g.write('wPokemonIndexTableEntries', b''.join(n.to_bytes(2, 'little') for n in words))
+
+
+@pytest.mark.parametrize('bank,kind', [(0, 0), (0, 1), (1, 0), (1, 1)])
+@pytest.mark.parametrize('mode,source_name', [(0, 'wPartyCount'), (0, 'wOTPartyCount'),
+                                           (1, 'wPartyCount'), (1, 'wOTPartyCount')])
+def test_complete_factory_snapshot_capture_and_word_restore(bank, kind, mode, source_name):
+    ids = list(range(1, 7))
+    words = [1, 257, 254, 255, 256, 512] if mode else ids
+    live = live_factory_party(ids)
+    expected = bytearray(live)
+    for n, word in enumerate(words):
+        expected[n + 1] = word >> 8
+        expected[8 + n * 48] = word & 255
+        expected[8 + n * 48 + 18:8 + n * 48 + 20] = bytes(2)
+    with Game(ROM) as g:
+        install_storage_catalog(g)
+        set_species_bindings(g, words)
+        g.write(source_name, live)
+        base = 0xa600 if bank == 0 else 0xa000
+        target = base + 0x132d + kind * 428
+        m = g.gb.memory
+        original_image = bytearray([0x96]) * 6222
+        original_image[31] = 0
+        m[bank, base:base + 6222] = original_image
+        m[0], m[0x4000] = 0x0a, bank
+        before_map = g.read('wIndexInfrastructure', 803)
+        invoke(g, 'StorageCaptureFactorySnapshot', b'', a=bank, bc=mode * 256 + kind,
+               de=g.symbol(source_name)[1], limit=1000)
+        assert not g.gb.register_file.F & 16
+        original_image[0x132d + kind * 428:0x132d + (kind + 1) * 428] = expected
+        assert bytes(m[bank, base:base + 6222]) == original_image
+        assert g.read(source_name, 428) == live
+        assert g.read('wIndexInfrastructure', 803) == before_map
+        # Reset/recycle all translation bindings before querying the snapshot.
+        set_species_bindings(g, [200, 201, 202, 203, 204, 205])
+        invoke(g, 'StorageCheckFactorySnapshot', b'', a=bank, bc=kind)
+        assert not g.gb.register_file.F & 16
+        for n, word in enumerate(words):
+            invoke(g, 'StorageReadFactoryMember', b'', a=bank, bc=kind, de=n)
+            assert not g.gb.register_file.F & 16
+            assert bytes(m[0xd4d7:0xd4d9]) == word.to_bytes(2, 'little')
+            assert bytes(m[0xd4a7:0xd4d7]) == expected[8 + n * 48:8 + (n + 1) * 48]
+        assert bytes(m[bank, target + 296:target + 428]) == live[296:428]
+
+
+@pytest.mark.parametrize('failure', ['count', 'end', 'egg', 'duplicate', 'move', 'name', 'committed'])
+def test_factory_capture_rejects_whole_source_before_destination_store(failure):
+    live = live_factory_party(list(range(1, 7)))
+    if failure == 'count':
+        live[0] = 5
+    elif failure == 'end':
+        live[7] = 0
+    elif failure == 'egg':
+        live[6] = live[8 + 5 * 48] = 254
+    elif failure == 'duplicate':
+        live[6] = live[8 + 5 * 48] = 1
+    elif failure == 'move':
+        live[8 + 5 * 48 + 5] = 255
+    elif failure == 'name':
+        live[417:428] = bytes([0x80]) * 11
+    with Game(ROM) as g:
+        m = g.gb.memory
+        g.write('wPartyCount', live)
+        before = bytearray([0x69]) * 6222
+        before[31] = 0xa5 if failure == 'committed' else 0
+        m[1, 0xa000:0xb84e] = before
+        m[0], m[0x4000] = 0x0a, 1
+        invoke(g, 'StorageCaptureFactorySnapshot', b'', a=1, de=g.symbol('wPartyCount')[1])
+        assert g.gb.register_file.F & 16
+        assert bytes(m[1, 0xa000:0xb84e]) == before
+        assert g.read('wPartyCount', 428) == live
+
+
+@pytest.mark.parametrize('bank,kind,destination', [(0, 0, 'wPartyCount'), (1, 1, 'wOTPartyCount')])
+@pytest.mark.parametrize('high', [False, True])
+def test_factory_static_publication_preflights_all_words(bank, kind, destination, high):
+    with Game(ROM) as g:
+        install_storage_catalog(g)
+        words = [1, 2, 3, 4, 5, 257 if high else 6]
+        set_species_bindings(g, words)
+        live = live_factory_party(list(range(1, 7)))
+        g.write('wPartyCount', live)
+        m = g.gb.memory
+        base = 0xa600 if bank == 0 else 0xa000
+        m[bank, base:base + 6222] = bytes(6222)
+        m[0], m[0x4000] = 0x0a, bank
+        invoke(g, 'StorageCaptureFactorySnapshot', b'', a=bank, bc=256 + kind,
+               de=g.symbol('wPartyCount')[1])
+        assert not g.gb.register_file.F & 16
+        before = bytes([0x69]) * 428
+        g.write(destination, before)
+        set_species_bindings(g, [200, 201, 202, 203, 204, 205])
+        invoke(g, 'StorageLoadFactorySnapshot', b'', a=bank, bc=kind,
+               de=g.symbol(destination)[1])
+        assert bool(g.gb.register_file.F & 16) == high
+        expected = bytearray(live)
+        for n in range(6):
+            expected[8 + 48*n + 18:8 + 48*n + 20] = bytes(2)
+        assert g.read(destination, 428) == (before if high else expected)
+
+
+@pytest.mark.parametrize('phase,outgoing,incoming', [(0, 0, 0), (1, 0, 0), (1, 2, 0),
+                                                     (2, 1, 0), (2, 1, 2), (3, 0, 0)])
+def test_factory_controls_keep_legal_tentative_states(phase, outgoing, incoming):
+    with Game(ROM) as g:
+        m = g.gb.memory
+        g.write('wPartyCount', live_factory_party(list(range(1, 7))))
+        m[1, 0xa000:0xb84e] = bytes(6222)
+        m[0], m[0x4000] = 0x0a, 1
+        for kind in (0, 1):
+            invoke(g, 'StorageCaptureFactorySnapshot', b'', a=1, bc=kind,
+                   de=g.symbol('wPartyCount')[1])
+            assert not g.gb.register_file.F & 16
+        controls = bytes([0xbf, phase, 6, outgoing, incoming, 0, 5, 1, 4, 1, 3, 255])
+        m[1, 0xb685:0xb691] = controls
+        invoke(g, 'StorageCheckFactoryOwners', b'', a=1)
+        assert not g.gb.register_file.F & 16
+        # Every control field with a bounded domain is independently checked.
+        for offset, bad in [(0, 1), (1, 4), (2, 8), (3, 3), (4, 3), (9, 2), (10, 4), (11, 6)]:
+            m[1, 0xb685 + offset] = bad
+            invoke(g, 'StorageCheckFactoryOwners', b'', a=1)
+            assert g.gb.register_file.F & 16, offset
+            m[1, 0xb685 + offset] = controls[offset]
+
+
+def test_factory_inactive_ownership_is_canonical():
+    with Game(ROM) as g:
+        m = g.gb.memory
+        m[0], m[0x4000] = 0x0a, 1
+        m[1, 0xb32d:0xb691] = bytes(868)
+        invoke(g, 'StorageCheckFactoryOwners', b'', a=1)
+        assert not g.gb.register_file.F & 16
+        m[1, 0xb686] = 1
+        invoke(g, 'StorageCheckFactoryOwners', b'', a=1)
+        assert g.gb.register_file.F & 16
+
+
+def game_owner_fixture(g, *, count=6, hidden=0, mode=0, daycare=0x61, lady=1):
+    g.write('wPlayerData', bytes(2934))
+    party = live_factory_party(list(range(1, 7)))
+    party[0] = 1 if hidden else count
+    party[1:8] = bytes([*range(1, 7), 255])
+    if hidden:
+        party[2] = 255
+        if hidden < 6:
+            party[1 + hidden] = 255
+    elif count < 6:
+        party[1 + count] = 255
+    g.write('wPartyCount', party)
+    g.write('wBugContestSecondPartySpecies', bytes([2 if hidden > 1 else 255]))
+    g.write('wDayCareMan', bytes([daycare]))
+    g.write('wDayCareLady', bytes([lady]))
+    for n, name in enumerate(['wBreedMon1', 'wBreedMon2', 'wEggMon', 'wContestMon']):
+        record = bytearray(48)
+        record[0], record[1] = 7 + n, 255
+        record[2:6] = bytes([253, 42, 0, 1])
+        g.write(name, record[:32] if n < 3 else record)
+        if n < 3:
+            g.gb.memory[1, g.symbol(name)[1] - 22:g.symbol(name)[1]] = bytes([0x50]) * 22
+    for n, name in enumerate(['wRoamMon1Species', 'wRoamMon2Species', 'wRoamMon3Species',
+                              'wPokepicWildSpecies']):
+        g.write(name, bytes([11 + n]))
+    words = [1, 257, 254, 255, 256, 512, 511, 256, 257, 1, 254, 255, 256, 512]
+    set_species_bindings(g, words)
+    return words if mode else list(range(1, 15))
+
+
+def game_fields(g):
+    addresses = []
+    for n in range(6):
+        base = g.symbol('wPartyMon1')[1] + 48 * n
+        addresses += [base, *range(base + 2, base + 6)]
+    for name in ['wBreedMon1', 'wBreedMon2', 'wEggMon', 'wContestMon']:
+        base = g.symbol(name)[1]
+        addresses += [base, *range(base + 2, base + 6)]
+    addresses += [g.symbol(name)[1] for name in ['wRoamMon1Species', 'wRoamMon2Species',
+                                               'wRoamMon3Species', 'wBugContestSecondPartySpecies',
+                                               'wPokepicWildSpecies']]
+    return addresses
+
+
+@pytest.mark.parametrize('mode', [0, 1])
+@pytest.mark.parametrize('count,hidden,daycare,lady', [(6, 0, 0x61, 1), (1, 0, 0, 0),
+                                                    (1, 1, 0x40, 0), (1, 2, 0x21, 1),
+                                                    (1, 6, 1, 0), (0, 0, 0, 1)])
+def test_game_owner_capture_and_restore_with_hidden_and_pending_owners(mode, count, hidden, daycare, lady):
+    with Game(ROM) as g:
+        install_storage_catalog(g)
+        words = game_owner_fixture(g, count=count, hidden=hidden, mode=mode, daycare=daycare, lady=lady)
+        before = g.read('wPlayerData', 2934)
+        m = g.gb.memory
+        m[1, 0xa000:0xb84e] = bytes(6222)
+        m[0], m[0x4000] = 0x0a, 1
+        invoke(g, 'StorageCaptureGame', b'', a=1, bc=mode * 256 + hidden, limit=1000)
+        assert not g.gb.register_file.F & 16
+        assert g.read('wPlayerData', 2934) == before
+        fields = game_fields(g)
+        base = g.symbol('wPlayerData')[1]
+        serialized = bytes(m[1, 0xa027:0xab9d])
+        actual = hidden or count
+        for index, address in enumerate(fields):
+            got = serialized[address - base] | serialized[0xdbc5 - base + index] << 8
+            if index < 30:
+                expected = words[index // 5] if index % 5 == 0 else [1, 42, 253, 0][index % 5 - 1]
+                if index // 5 >= actual:
+                    expected = 0
+            elif index < 50:
+                n, part = divmod(index - 30, 5)
+                owned = [daycare & 1, lady & 1, daycare & 0x60, True][n]
+                expected = (words[6 + n] if part == 0 else [253, 42, 0, 1][part - 1]) if owned else 0
+            elif index == 53:
+                expected = 0 if not hidden else (words[1] if hidden > 1 else 65535)
+            else:
+                expected = words[10 + (index - 50 if index < 53 else 3)]
+            assert got == expected, (index, got, expected)
+        set_species_bindings(g, [200] * 14)
+        invoke(g, 'StorageCheckGame', b'', a=1, limit=1000)
+        assert not g.gb.register_file.F & 16
+        g.write('wPlayerData', bytes([0x69]) * 2934)
+        invoke(g, 'StorageLoadGame', b'', a=1, limit=1000)
+        assert bool(g.gb.register_file.F & 16) == bool(mode)
+        if mode:
+            assert g.read('wPlayerData', 2934) == bytes([0x69]) * 2934
+        else:
+            restored = g.read('wPlayerData', 2934)
+            for index, address in enumerate(fields):
+                assert restored[address - base] == serialized[address - base], index
+            live_list = g.read('wPartySpecies', 7)
+            assert live_list[:actual] == bytes([1, *([255] if hidden > 1 else [2]), 3, 4, 5, 6][:actual])
+
+
+def test_game_hidden_egg_and_full_word_dex_flags():
+    with Game(ROM) as g:
+        install_storage_catalog(g)
+        game_owner_fixture(g, hidden=2, mode=1)
+        g.write('wBugContestSecondPartySpecies', b'\xfe')
+        flags = bytearray(64)
+        for species in (1, 257, 512):
+            flags[(species - 1) // 8] |= 1 << ((species - 1) % 8)
+        g.gb.memory[1, 0xdb85:0xdbc5] = flags
+        g.gb.memory[1, 0xde99:0xded9] = flags
+        m = g.gb.memory
+        m[0], m[0x4000] = 0x0a, 1
+        m[1, 0xa01f] = 0
+        invoke(g, 'StorageCaptureGame', b'', a=1, bc=258, limit=1000)
+        assert not g.gb.register_file.F & 16
+        invoke(g, 'StorageReadGameWord', b'', bc=53)
+        assert g.gb.register_file.HL == 65534
+        game_base = g.symbol('wPlayerData')[1]
+        for address in (0xdb85, 0xde99):
+            assert bytes(m[1, 0xa027 + address - game_base:0xa027 + address - game_base + 64]) == flags
+        # The same flag sets fail against the actual smaller release catalog.
+        bank, address = g.symbol('SpeciesBaseDataTable')
+        m[bank, address + 6] = 0
+        invoke(g, 'StorageCheckGame', b'', a=1, limit=1000)
+        assert g.gb.register_file.F & 16
+
+
+@pytest.mark.parametrize('damage', ['inactive', 'species', 'move', 'tag', 'count', 'end',
+                                   'second', 'name', 'flag'])
+def test_game_preflight_rejects_invalid_owners_before_live_publication(damage):
+    with Game(ROM) as g:
+        game_owner_fixture(g, count=1, daycare=0, lady=0)
+        m = g.gb.memory
+        m[0], m[0x4000] = 0x0a, 1
+        m[1, 0xa01f] = 0
+        invoke(g, 'StorageCaptureGame', b'', a=1, limit=1000)
+        assert not g.gb.register_file.F & 16
+        base = g.symbol('wPlayerData')[1]
+        address, value = {
+            'inactive': (game_fields(g)[5], 1),
+            'species': (game_fields(g)[0], 254),
+            'move': (game_fields(g)[1], 254),
+            'tag': (g.symbol('wPartySpecies')[1], 0),
+            'count': (g.symbol('wPartyCount')[1], 7),
+            'end': (g.symbol('wPartySpecies')[1] + 1, 1),
+            'second': (g.symbol('wBugContestSecondPartySpecies')[1], 1),
+            'name': (g.symbol('wPartyMon1Nickname')[1] + 10, 0x80),
+            'flag': (0xdb85 + 31, 0x80),
+        }[damage]
+        m[1, 0xa027 + address - base] = value
+        sentinel = bytes([0x69]) * 2934
+        g.write('wPlayerData', sentinel)
+        invoke(g, 'StorageLoadGame', b'', a=1, limit=1000)
+        assert g.gb.register_file.F & 16
+        assert g.read('wPlayerData', 2934) == sentinel

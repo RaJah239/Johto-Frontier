@@ -6,68 +6,7 @@
 ; Descriptor reader takes HL in this bank, BC word index; Z denotes null.
 ; Adapted from pokecrystal16 home/indirection.asm at the M0 reference.
 
-LoadSpeciesIndirectPointer::
-	; in: a:hl: indirect table, bc: index
-	; out: a:hl: pointer to element, b: copy of a, c: clobbered, de: preserved, zero flag: set if pointer is null
-	push de
-	ld a, [hli]
-	ld e, a
-	ld a, [hli]
-	ld d, a
-	add a
-	jr nc, .loop
-	res 7, d
-	dec bc
-	ld a, b
-	and c
-	inc a
-	jr nz, .loop
-.null
-	ld hl, 0
-	ld b, h
-.done
-	pop de
-	ld a, h
-	or l
-	ld a, b
-	ret
-
-.next
-	inc hl
-	inc hl
-	inc hl
-	cpl
-	inc a
-	add c
-	ld c, a
-	jr c, .loop ;subtracting by addition has the carry flipped
-	dec b
-.loop
-	ld a, [hli]
-	and a
-	jr z, .null
-	inc b
-	dec b
-	jr nz, .next
-	cp c
-	jr c, .next
-	jr z, .next
-
-	ld a, [hli]
-	ld b, a
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	or h
-	jr z, .done ;no point in setting them to zero if they already are
-	ld a, c
-	ld c, e
-	ld e, b
-	ld b, d
-	call AddNTimes
-	ld b, e
-	jr .done
-
+INCLUDE "engine/index/species_indirect.asm"
 
 SpeciesPointerFailure:
 	ld hl, 0
@@ -102,27 +41,8 @@ SpeciesNearEntry:
 	and a
 	ret
 
-; Same run format as pokecrystal16: stride/origin word, count/bank/pointer,
-; terminated by zero. Each run stays in one bank and has at most 255 records.
-MACRO species_table
-	dw (\1) | $8000 ; one-based global indexes
-ENDM
-MACRO species_run
-	assert \1 > 0 && \1 <= 255
-	assert (\2) >= $4000
-	if _NARG == 4
-		assert (\2) + (\1 - 1) * (\3) + \4 + (\3) <= $8000
-	else
-		assert (\2) + (\1) * (\3) <= $8000
-	endc
-	db \1
-	db BANK(\2)
-	if _NARG == 4
-	 dw \2 + \4
-	else
-	 dw \2
-	endc
-ENDM
+INCLUDE "macros/species_tables.asm"
+
 GetSpeciesFrontpicPointer::
 	ld a, b
 	cp $ff
@@ -1039,16 +959,8 @@ SpeciesUnownFollowerTable:
 	species_run NUM_UNOWN, UnownFollowerGraphics, 3, 0
 	db 0
 
-GetSpeciesBaseDataPointer::
-	ld hl, SpeciesBaseDataTable
-	call LoadSpeciesIndirectPointer
-	jmp z, SpeciesPointerFailure
-	and a
-	ret
-SpeciesBaseDataTable:
-	species_table BASE_DATA_ROM_SIZE
-	species_run NUM_POKEMON, BaseData, BASE_DATA_ROM_SIZE
-	db 0
+INCLUDE "engine/index/species_base_pointer.asm"
+
 GetSpeciesNamePointer::
 	ld a, b
 	cp $ff

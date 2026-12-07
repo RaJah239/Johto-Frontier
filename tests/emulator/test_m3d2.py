@@ -209,8 +209,16 @@ def test_no_production_callers_or_memory_allocation():
     root=Path(__file__).resolve().parents[2]
     for path in [*root.glob('engine/**/*.asm'),*root.glob('home/**/*.asm')]:
         if path.name=='packed_codec.asm': continue
+        # The mutually exclusive storage-test driver exercises this codec.
+        # Its adapters must remain absent from the normal link, below.
+        if path.parent.name == 'pc' and path.name.startswith('storage_'): continue
         text=path.read_text()
         assert 'PackedPC_' not in text
+        assert 'INCLUDE "engine/pc/storage_' not in text
+    release=(root/'johtofrontier.sym').read_text()
+    for symbol in ('StorageCRC32', 'StorageCOWPutRecord', 'StorageCaptureGame',
+                   'StorageCaptureFactorySnapshot'):
+        assert symbol not in release
     text=(root/'engine/pc/packed_codec.asm').read_text()
     for line in text.splitlines():
         instruction=line.split(';')[0].strip().lower()

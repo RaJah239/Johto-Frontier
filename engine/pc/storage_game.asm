@@ -1,0 +1,829 @@
+; Frozen saved-player owner adapter, isolated target only. Never call a
+; full capture while WRAM1 contains Factory rentals. Scoped transactions
+; copy the selected game's serialized bytes instead. No live mutation on
+; capture. All offsets derive from the unchanged production RAM symbols.
+DEF STORAGE_GAME_CONTEXT EQU $d559 ; 0 normal, 1..6 hidden contest length
+DEF STORAGE_GAME_COUNT EQU $d55a
+DEF STORAGE_GAME_INDEX EQU $d55b
+DEF STORAGE_GAME_SEEN EQU $db85
+DEF STORAGE_GAME_HIGHS EQU STORAGE_GAME_SEEN + 64
+assert wSelectedFollower + 1 == STORAGE_GAME_SEEN
+assert STORAGE_GAME_HIGHS + 55 == $dbfc
+assert wPokemonDataEnd - wPlayerData == 2934
+
+; A target image, B species mode, C explicit frozen contest context.
+; The target must already be invalidated. Any failure leaves it invalid.
+StorageCaptureGame::
+	call StorageSelectImage
+	ret c
+	ld a, b
+	cp 2
+	jmp nc, StorageReferenceFailure
+	ld [STORAGE_OWNER_MODE], a
+	ld a, c
+	cp 7
+	jmp nc, StorageReferenceFailure
+	ld [STORAGE_GAME_CONTEXT], a
+	call StorageRequireInvalidImage
+	ret c
+	ld hl, wPlayerData
+	call StorageGamePointer
+	ld d, h
+	ld e, l
+	ld hl, wPlayerData
+	ld bc, 2934
+.copy
+	call StorageReadLiveByte
+	ld [de], a
+	inc hl
+	inc de
+	dec bc
+	ld a, b
+	or c
+	jr nz, .copy
+	ld hl, STORAGE_GAME_HIGHS
+	call StorageGamePointer
+	ld b, 55
+	call .zero
+	ld hl, wPartyCount
+	call StorageReadLiveByte
+	cp 7
+	jmp nc, StorageReferenceFailure
+	ld b, a
+	ld a, [STORAGE_GAME_CONTEXT]
+	and a
+	jr z, .normal
+	ld a, b
+	cp 1
+	jmp nz, StorageReferenceFailure
+	ld a, [STORAGE_GAME_CONTEXT]
+	jr .count
+.normal
+	ld a, b
+.count
+	ld [STORAGE_GAME_COUNT], a
+	xor a
+	ld [STORAGE_GAME_INDEX], a
+.field
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	call StorageGameFieldOwned
+	ld de, 0
+	jr z, .write
+	call StorageGameLiveFieldPointer
+	call StorageReadLiveByte
+	ld b, a
+	ld a, c
+	cp 50
+	jr nc, .species
+	call StorageGameFieldIsMove
+	jr z, .species
+	ld a, b
+	cp NUM_ATTACKS + 1
+	jmp nc, StorageReferenceFailure
+	ld e, b
+	ld d, 0
+	jr .write
+.species
+	ld a, b
+	call StorageResolveSpeciesID
+	ret c
+	ld d, h
+	ld e, l
+.write
+	call StorageWriteGameWord
+	ld hl, STORAGE_GAME_INDEX
+	inc [hl]
+	ld a, [hl]
+	cp 55
+	jr c, .field
+	; Tags are derived from the frozen list/struct relation, not species
+	; low bytes. The temporary contest end never discards hidden members.
+	xor a
+	ld [STORAGE_GAME_INDEX], a
+.tag
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	ld a, [STORAGE_GAME_COUNT]
+	cp c
+	ld b, 0
+	jr c, .write_tag
+	ld b, $ff
+	jr z, .check_end
+	ld hl, wPartySpecies
+	ld e, c
+	ld d, 0
+	add hl, de
+	call StorageReadLiveByte
+	ld b, a
+	ld a, [STORAGE_GAME_CONTEXT]
+	and a
+	jr z, .check_list
+	ld a, c
+	cp 1
+	jr nz, .check_list
+	ld a, b
+	cp $ff
+	jmp nz, StorageReferenceFailure
+	ld hl, wBugContestSecondPartySpecies
+	call StorageReadLiveByte
+	ld b, a
+.check_list
+	ld a, c
+	ld hl, wPartyMon1Species
+	push bc
+	ld bc, 48
+	call AddNTimes
+	pop bc
+	call StorageReadLiveByte
+	cp b
+	ld b, 1
+	jr z, .tag_ready
+	; An egg list tag is legal with an ordinary underlying species.
+	ld hl, wPartySpecies
+	ld e, c
+	ld d, 0
+	add hl, de
+	ld a, [STORAGE_GAME_CONTEXT]
+	and a
+	jr z, .egg_list
+	ld a, c
+	cp 1
+	jr nz, .egg_list
+	ld hl, wBugContestSecondPartySpecies
+.egg_list
+	call StorageReadLiveByte
+	cp EGG
+	jmp nz, StorageReferenceFailure
+	ld b, 2
+.tag_ready
+	ld a, [STORAGE_GAME_CONTEXT]
+	and a
+	jr z, .write_tag
+	ld a, c
+	cp 1
+	jr nz, .write_tag
+	ld b, $ff
+	jr .write_tag
+.check_end
+	ld hl, wPartySpecies
+	ld e, c
+	ld d, 0
+	add hl, de
+	call StorageReadLiveByte
+	cp $ff
+	jmp nz, StorageReferenceFailure
+.write_tag
+	ld a, c
+	cp 6
+	jr nz, .store_tag
+	ld b, $ff
+.store_tag
+	ld hl, wPartySpecies
+	ld e, c
+	ld d, 0
+	add hl, de
+	call StorageGamePointer
+	ld [hl], b
+	ld hl, STORAGE_GAME_INDEX
+	inc [hl]
+	ld a, [hl]
+	cp 7
+	jmp c, .tag
+	; Static source has the legacy 32-byte sets. Mapped fixtures use the
+	; approved 64-byte sets already present in the serialization reservation.
+	ld a, [STORAGE_OWNER_MODE]
+	and a
+	jr nz, .check
+	ld hl, STORAGE_GAME_SEEN
+	call StorageGamePointer
+	ld d, h
+	ld e, l
+	ld hl, wPokedexSeen
+	ld b, 32
+.seen
+	call StorageReadLiveByte
+	ld [de], a
+	inc de
+	inc hl
+	dec b
+	jr nz, .seen
+	ld h, d
+	ld l, e
+	ld b, 32
+	call .zero
+	ld hl, wPokedexCaught + 32
+	call StorageGamePointer
+	ld b, 32
+	call .zero
+.check
+	ld a, [STORAGE_TARGET]
+	jr StorageCheckGame
+.zero
+	xor a
+.zero_loop
+	ld [hli], a
+	dec b
+	jr nz, .zero_loop
+	ret
+
+; A selected image; complete semantic preflight. No SRAM/live writes.
+StorageCheckGame::
+	call StorageSelectImage
+	ret c
+	ld c, 53
+	call StorageReadGameWord
+	ld a, h
+	or l
+	ld [STORAGE_GAME_CONTEXT], a ; zero/nonzero; never a runtime handle
+	ld hl, wPartyCount
+	call StorageGamePointer
+	ld a, [hl]
+	cp 7
+	jmp nc, StorageReferenceFailure
+	ld [STORAGE_GAME_COUNT], a
+	ld b, a
+	ld a, [STORAGE_GAME_CONTEXT]
+	and a
+	jr z, .fields
+	ld a, b
+	cp 1
+	jmp nz, StorageReferenceFailure
+	ld c, 53
+	call StorageReadGameWord
+	ld a, h
+	and l
+	inc a ; ffff is a hidden one-member party
+	jr z, .fields
+	ld b, 2
+.hidden_length
+	ld hl, wPartySpecies
+	ld e, b
+	ld d, 0
+	add hl, de
+	call StorageGamePointer
+	ld a, [hl]
+	cp $ff
+	jr z, .hidden_count
+	inc b
+	ld a, b
+	cp 6
+	jr c, .hidden_length
+.hidden_count
+	ld a, b
+	ld [STORAGE_GAME_COUNT], a
+.fields
+	xor a
+	ld [STORAGE_GAME_INDEX], a
+.field
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	call StorageGameFieldOwned
+	push af
+	call StorageReadGameWord
+	pop af
+	jr nz, .owned
+	ld a, h
+	or l
+	jmp nz, StorageReferenceFailure
+	jr .next
+.owned
+	ld a, c
+	cp 50
+	jr nc, .scalar
+	call StorageGameFieldIsMove
+	jr z, .ordinary
+	call StorageCheckMoveWord
+	ret c
+	jr .next
+.scalar
+	cp 53
+	jr z, .second
+	ld a, h
+	or l
+	jr z, .next ; optional contest/roamer/pokepic absence
+	jr .ordinary
+.second
+	ld a, h
+	cp $ff
+	jr nz, .ordinary
+	ld a, l
+	cp $fe
+	jr z, .next
+	inc a
+	jmp nz, StorageReferenceFailure
+	ld a, [STORAGE_GAME_COUNT]
+	cp 1
+	jmp nz, StorageReferenceFailure
+	jr .next
+.ordinary
+	ld a, c
+	cp 45
+	jr c, .required
+	cp 50
+	jr nc, .required
+	ld a, h
+	or l
+	jr z, .next
+.required
+	push bc
+	call SpeciesCheckMembership
+	pop bc
+	ret c
+.next
+	ld hl, STORAGE_GAME_INDEX
+	inc [hl]
+	ld a, [hl]
+	cp 55
+	jr c, .field
+	xor a
+	ld [STORAGE_GAME_INDEX], a
+.tag
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	ld hl, wPartySpecies
+	ld e, c
+	ld d, 0
+	add hl, de
+	call StorageGamePointer
+	ld b, [hl]
+	ld a, c
+	cp 6
+	jr z, .end
+	ld a, [STORAGE_GAME_COUNT]
+	cp c
+	jr c, .unused
+	jr z, .end
+	ld a, [STORAGE_GAME_CONTEXT]
+	and a
+	jr z, .normal_tag
+	ld a, c
+	cp 1
+	jr nz, .normal_tag
+	ld a, b
+	cp $ff
+	jmp nz, StorageReferenceFailure
+	; The second scalar must agree with the hidden underlying word or egg.
+	ld c, 53
+	call StorageReadGameWord
+	ld a, h
+	cp $ff
+	jr nz, .compare_second
+	ld a, l
+	cp $fe
+	jmp nz, StorageReferenceFailure
+	jr .next_tag
+.compare_second
+	push hl
+	ld c, 5
+	call StorageReadGameWord
+	pop de
+	ld a, l
+	cp e
+	jmp nz, StorageReferenceFailure
+	ld a, h
+	cp d
+	jmp nz, StorageReferenceFailure
+	jr .next_tag
+.normal_tag
+	ld a, b
+	dec a
+	cp 2
+	jmp nc, StorageReferenceFailure
+	jr .next_tag
+.unused
+	ld a, b
+	and a
+	jmp nz, StorageReferenceFailure
+	jr .next_tag
+.end
+	ld a, b
+	cp $ff
+	jmp nz, StorageReferenceFailure
+.next_tag
+	ld hl, STORAGE_GAME_INDEX
+	inc [hl]
+	ld a, [hl]
+	cp 7
+	jr c, .tag
+	call StorageCheckGameNames
+	ret c
+	ld hl, STORAGE_GAME_SEEN
+	call StorageGamePointer
+	call StorageCheckDexSet
+	ret c
+	ld hl, wPokedexCaught
+	call StorageGamePointer
+	jr StorageCheckDexSet
+
+; Species flags have no implicit byte/table interpretation. Check each set
+; bit against the installed catalog, including holes, using full words.
+StorageCheckDexSet:
+	ld de, 1
+	ld c, 64
+.byte
+	ld b, [hl]
+	push hl
+	ld l, 8
+.bit
+	srl b
+	jr nc, .advance
+	push bc
+	push de
+	push hl
+	ld h, d
+	ld l, e
+	call SpeciesCheckMembership
+	pop hl
+	pop de
+	pop bc
+	jr c, .bad
+.advance
+	inc de
+	dec l
+	jr nz, .bit
+	pop hl
+	inc hl
+	dec c
+	jr nz, .byte
+	and a
+	ret
+.bad
+	pop hl
+	scf
+	ret
+
+; Static load preflights the complete game and every live identity before
+; copying any byte. It neither resets nor reads mutable translation maps.
+StorageLoadGame::
+	call StorageCheckGame
+	ret c
+	ld hl, STORAGE_GAME_SEEN
+	call StorageGamePointer
+	call StorageCheckStaticDexSet
+	ret c
+	ld hl, wPokedexCaught
+	call StorageGamePointer
+	call StorageCheckStaticDexSet
+	ret c
+	ld c, 0
+.preflight
+	call StorageReadGameWord
+	ld a, h
+	and a
+	jr z, .low
+	cp $ff
+	jmp nz, StorageReferenceFailure
+	ld a, l
+	cp $fe
+	jmp c, StorageReferenceFailure
+	jr .next
+.low
+	ld a, l
+	cp EGG
+	jmp nc, StorageReferenceFailure
+.next
+	inc c
+	ld a, c
+	cp 55
+	jr c, .preflight
+	ld hl, wPlayerData
+	call StorageGamePointer
+	ld de, wPlayerData
+	ld bc, 2934
+.copy
+	ld a, [hli]
+	call StorageWriteLiveByte
+	inc de
+	dec bc
+	ld a, b
+	or c
+	jr nz, .copy
+	; Restore ordinary byte list entries, retaining the hidden second end.
+	xor a
+	ld [STORAGE_GAME_INDEX], a
+.list
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	ld a, [STORAGE_GAME_COUNT]
+	cp c
+	jr z, .lists_done
+	ld hl, wPartySpecies
+	ld e, c
+	ld d, 0
+	add hl, de
+	call StorageGamePointer
+	ld a, [hl]
+	ld b, a
+	cp 1
+	jr nz, .list_value
+	ld a, c
+	add a
+	add a
+	add c
+	ld c, a
+	call StorageReadGameWord
+	ld b, l
+	jr .store_list
+.list_value
+	cp 2
+	jr nz, .store_list
+	ld b, EGG
+.store_list
+	ld a, [STORAGE_GAME_INDEX]
+	ld e, a
+	ld d, 0
+	ld hl, wPartySpecies
+	add hl, de
+	ld d, h
+	ld e, l
+	ld a, b
+	call StorageWriteLiveByte
+	ld hl, STORAGE_GAME_INDEX
+	inc [hl]
+	jr .list
+.lists_done
+	; Scalar sentinels use their existing byte values. Ordinary lows were
+	; copied verbatim; high bytes are disposable serialization workspace.
+	ld hl, STORAGE_GAME_SEEN
+	call StorageGamePointer
+	ld de, wPokedexSeen
+	ld b, 32
+.seen
+	ld a, [hli]
+	call StorageWriteLiveByte
+	inc de
+	dec b
+	jr nz, .seen
+	ld de, STORAGE_GAME_HIGHS
+	ld b, 55
+.clear_highs
+	xor a
+	call StorageWriteLiveByte
+	inc de
+	dec b
+	jr nz, .clear_highs
+	and a
+	ret
+
+StorageWriteLiveByte:
+	push bc
+	ld c, a
+	ld a, 1
+	ldh [rSVBK], a
+	ld a, c
+	ld [de], a
+	ld a, 5
+	ldh [rSVBK], a
+	pop bc
+	ret
+
+StorageCheckStaticDexSet:
+	ld de, 31
+	add hl, de
+	ld a, [hli]
+	and $e0 ; static catalog ends at 253
+	jmp nz, StorageReferenceFailure
+	ld b, 32
+.upper
+	ld a, [hli]
+	and a
+	jmp nz, StorageReferenceFailure
+	dec b
+	jr nz, .upper
+	ret
+
+StorageCheckName11:
+	ld b, 11
+.character
+	ld a, [hli]
+	cp "@"
+	jr z, .valid
+	dec b
+	jr nz, .character
+	scf
+	ret
+.valid
+	and a
+	ret
+
+StorageCheckGameNames:
+	xor a
+	ld [STORAGE_GAME_INDEX], a
+.party
+	ld a, [STORAGE_GAME_INDEX]
+	ld b, a
+	ld a, [STORAGE_GAME_COUNT]
+	cp b
+	jr z, .parents
+	ld hl, wPartyMonOTs
+	call .party_name
+	ret c
+	ld hl, wPartyMonNicknames
+	call .party_name
+	ret c
+	ld hl, STORAGE_GAME_INDEX
+	inc [hl]
+	jr .party
+.parents
+FOR game_name_parent, 0, 3
+	ld c, 30 + game_name_parent * 5
+	call StorageGameFieldOwned
+	jr z, .skip_parent{d:game_name_parent}
+	IF game_name_parent == 0
+		ld hl, wBreedMon1Nickname
+	ELIF game_name_parent == 1
+		ld hl, wBreedMon2Nickname
+	ELSE
+		ld hl, wEggMonNickname
+	ENDC
+	call StorageGamePointer
+	push hl
+	call StorageCheckName11
+	pop hl
+	ret c
+	ld de, 11
+	add hl, de
+	call StorageCheckName11
+	ret c
+.skip_parent{d:game_name_parent}
+ENDR
+	and a
+	ret
+.party_name
+	ld a, [STORAGE_GAME_INDEX]
+	ld bc, 11
+	call AddNTimes
+	call StorageGamePointer
+	jmp StorageCheckName11
+
+; Image helpers preserve BC/DE. Every caller derives the canonical base
+; from its bank rather than accepting an unchecked SRAM pointer.
+StorageSelectImage:
+	cp 2
+	jmp nc, StorageReferenceFailure
+	ld [STORAGE_TARGET], a
+	ld [MBC3SRamBank], a
+	and a
+	ret
+StorageImageBase:
+	ld hl, $a000
+	ld a, [STORAGE_TARGET]
+	and a
+	ret nz
+	ld hl, $a600
+	ret
+StorageRequireInvalidImage:
+	call StorageImageBase
+	push de
+	ld de, $1f
+	add hl, de
+	pop de
+	ld a, [hl]
+	and a
+	jmp nz, StorageReferenceFailure
+	ret
+StorageGamePointer:
+	push de
+	ld de, ($27 - wPlayerData) & $ffff
+	add hl, de
+	ld a, [STORAGE_TARGET]
+	and a
+	ld de, $a000
+	jr nz, .add
+	ld de, $a600
+.add
+	add hl, de
+	pop de
+	ret
+StorageGameLiveFieldPointer:
+	ld l, c
+	ld h, 0
+	add hl, hl
+	push de
+	ld de, StorageGameFields
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	pop de
+	ret
+StorageReadGameWord::
+	call StorageGameLiveFieldPointer
+	call StorageGamePointer
+	ld a, [hl]
+	push af
+	ld hl, STORAGE_GAME_HIGHS
+	push de
+	ld e, c
+	ld d, 0
+	add hl, de
+	pop de
+	call StorageGamePointer
+	ld h, [hl]
+	pop af
+	ld l, a
+	ret
+StorageWriteGameWord:
+	call StorageGameLiveFieldPointer
+	call StorageGamePointer
+	ld [hl], e
+	push de
+	ld hl, STORAGE_GAME_HIGHS
+	ld e, c
+	ld d, 0
+	add hl, de
+	pop de
+	call StorageGamePointer
+	ld [hl], d
+	ret
+StorageGameFieldIsMove:
+	ld a, c
+.mod
+	sub 5
+	jr nc, .mod
+	add 5
+	ret
+StorageGameFieldOwned:
+	ld a, c
+	cp 30
+	jr nc, .parents
+	ld b, 0
+.divide
+	inc b
+	sub 5
+	jr nc, .divide
+	ld a, [STORAGE_GAME_COUNT]
+	cp b
+	jr c, .no
+	jr .yes
+.parents
+	cp 35
+	ld hl, wDayCareMan
+	jr c, .parent
+	cp 40
+	ld hl, wDayCareLady
+	jr c, .parent
+	cp 45
+	jr nc, .other
+	ld hl, wDayCareMan
+	call StorageGamePointer
+	ld a, [hl]
+	and $60 ; compatible OR ready; ready survives a parent withdrawal
+	ret
+.parent
+	call StorageGamePointer
+	bit 0, [hl]
+	ret
+.other
+	cp 50
+	jr nc, .scalar
+	; A zero contest species means no owned contest record. During capture
+	; the copied low is still the original frozen source identity.
+	ld c, 45
+	call StorageReadGameWord
+	ld a, h
+	or l
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	ret
+.scalar
+	cp 53
+	jr nz, .yes
+	ld a, [STORAGE_GAME_CONTEXT]
+	and a
+	ret
+.no
+	xor a
+	ret
+.yes
+	ld a, 1
+	and a
+	ret
+
+StorageGameFields:
+FOR game_member, 0, 6
+	dw wPartyMon1 + game_member * 48
+FOR game_move, 0, 4
+	dw wPartyMon1Moves + game_member * 48 + game_move
+ENDR
+ENDR
+FOR game_struct, 0, 4
+	IF game_struct == 0
+		DEF game_base EQUS "wBreedMon1"
+	ELIF game_struct == 1
+		DEF game_base EQUS "wBreedMon2"
+	ELIF game_struct == 2
+		DEF game_base EQUS "wEggMon"
+	ELSE
+		DEF game_base EQUS "wContestMon"
+	ENDC
+	dw game_base
+FOR game_move, 0, 4
+	dw game_base + MON_MOVES + game_move
+ENDR
+	PURGE game_base
+ENDR
+	dw wRoamMon1Species, wRoamMon2Species, wRoamMon3Species
+	dw wBugContestSecondPartySpecies, wPokepicWildSpecies
+assert @ - StorageGameFields == 55 * 2

@@ -2,7 +2,7 @@
 ; enabled, A is its selected image bank, E is pool bit (0/1). Exclusive
 ; WRAM5 scratch. Scan immutable referenced records in physical order.
 ; Output: finalized CRC32 at d542, XOR parity at d4e7. Structural codec
-; failure rejects; caller still checks installed membership/owner semantics.
+; failure or uninstalled identity rejects; caller still admits owner metadata.
 ; No SRAM stores. Restore selected image bank on success or failure.
 DEF STORAGE_PARITY EQU $d4e7
 DEF STORAGE_STAGE EQU $d4a7
@@ -92,6 +92,8 @@ StorageScanPoolCommon:
 .decode
 	ld hl, STORAGE_STAGE
 	call PackedPC_Decode
+	jr c, .failure
+	call StorageCheckStagedPCIdentities
 	jr c, .failure
 .advance
 	ld hl, STORAGE_POOL_SLOT
@@ -219,7 +221,7 @@ StorageSourcePointer:
 	ld h, a
 	ret
 
-; PC integrity only. Does not admit owners, names/themes or roster holes.
+; PC integrity only. Does not admit other owners or directory names/themes.
 ; A = selected image bank 0/1, HL = its base; WRAM5/SRAM owned by caller.
 StorageCheckPCIntegrity::
 	cp 2

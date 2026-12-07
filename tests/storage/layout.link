@@ -5,6 +5,10 @@ ROM0
 	"Storage Test Header"
 	org $0200
 	"Storage Test VBlank Handler"
+	org $0300
+	"Storage Pointer Failure"
+ROMX $01
+	"Storage Installed Base Data"
 ROMX $75
 	"Storage Test Code"
 WRAM0

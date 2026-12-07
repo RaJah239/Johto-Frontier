@@ -97,6 +97,9 @@ StorageReconstructCandidate:
 	ld hl, STORAGE_STAGE
 	call PackedPC_Decode
 	ret c
+	call StorageCheckStagedPCIdentities
+	ret c
+	ld hl, STORAGE_STAGE
 	call PackedPC_Encode
 	ret
 

@@ -2656,3 +2656,52 @@ Release SHA-256 remains 0981acf7a441604a21a88909515520e28c4d94ce532586733324edec
 Owner serialization, installed-identity/metadata admission, end-to-end
 selection/commit/load/repair and completion-wide acceptance remain work
 in progress. No architectural blocker or phase completion is claimed.
+
+### Installed identities and complete Factory snapshot increment
+
+The isolated target now uses the exact production base-data membership
+predicate and installed table. Shared emitted bodies were moved into includes;
+the normal ROM remains byte-identical. Disposable extended ROM descriptors
+exercise 254/255/256/257/511/512 without extending the release roster.
+PC admission, erasure candidates and COW edits reject uninstalled species
+and moves. Move words remain static 0..253; the packed codec remains 12-bit.
+
+Factory capture freezes each of six species once under a static or mapped
+adapter, then writes the approved 428-byte snapshot into an invalid image.
+It preflights count, list/struct agreement, names, unique full-word species
+and static moves before its first data store. Both party/OT source buffers
+and both team/offer image destinations are covered. Exact current PP, HP,
+status, stats, item bytes and all 132 name bytes survive; no PC healing runs.
+After resetting/recycling every handle binding, readers still return the
+original global words. Static publication preflights all six words before
+touching the destination and rejects an unavailable high word unchanged.
+Factory ownership validation covers canonical inactive snapshots and all
+menu controls, including legal tentative unequal replacement counts.
+
+All 191 isolated tests pass. SRAM stays 32,634/134 and linked WRAM/HRAM
+addresses match release. Release SHA-256 remains
+0981acf7a441604a21a88909515520e28c4d94ce532586733324edecd26401cd.
+This is another buildable increment within M3d-4b.2a; the remaining owners
+and complete transaction/recovery coordinator are still required.
+
+The game adapter now streams the unchanged 2,934-byte game span and uses
+exactly the approved 55 high slots and two 64-byte flag sets. Capture
+resolves owned species once, leaves live owners untouched, clears inactive
+identity fields and converts party list bytes to contextual tags. An explicit
+frozen contest length preserves hidden members (including a second-slot
+egg and a hidden one-member party), rather than trusting a stale return
+scalar. Day Care parent ownership follows bit 0 independently; generated
+egg ownership follows compatibility OR ready, including a ready egg after
+parent withdrawal. Roamers, contest catch and Pokepic identities retain
+their separate optional domains. Names and each set dex bit are checked.
+Static load validates every owner and unrepresentable word/flag before any
+live copy and restores ordinary byte lists without consulting a handle map.
+
+The combined run passed 213 isolated tests and all 66 M3d-2 codec tests.
+The normal intermediate run passed smoke (2), regression (58 + existing
+Gauntlet xfail), and 462 migration tests; its sole failure was the old
+source guard forbidding even isolated codec calls. That guard now permits
+the mutually exclusive storage adapters and asserts their absence from
+the normal link; its updated test passes in the 66-test codec run. Complete
+suite repetition is due after the remaining implementation. Memory and
+normal ROM hash remain unchanged. No phase completion is claimed.

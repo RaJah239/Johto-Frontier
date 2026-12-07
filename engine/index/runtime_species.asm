@@ -194,37 +194,7 @@ _UnpinSpeciesHandle:
 
 ; Ordinary roster only. The installed dense base-data runs define membership.
 ; The wire limit is independent of the number of installed records.
-SpeciesCheckMembership:
-	ld a, h
-	cp 2
-	jr c, .lookup
-	jmp nz, IndexFailure
-	ld a, l
-	and a
-	jmp nz, IndexFailure
-.lookup
-	push hl
-	ld b, h
-	ld c, l
-	call GetSpeciesBaseDataPointer
-	jr c, .bad
-	and a
-	jr z, .bad
-	cp $80
-	jr nc, .bad
-	ld a, h
-	cp $40
-	jr c, .bad
-	ld de, BASE_DATA_ROM_SIZE - 1
-	add hl, de
-	bit 7, h
-	jr nz, .bad
-	pop hl
-	and a
-	ret
-.bad
-	pop hl
-	jmp IndexFailure
+INCLUDE "engine/index/species_membership.asm"
 
 ; Count every byte even when unused, duplicated or stale. $fe chains to
 ; common roots. $ff ends the scan. No stack data or unrelated union arms.

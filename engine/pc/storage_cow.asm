@@ -17,6 +17,9 @@ StorageCOWPutRecord::
 	ld hl, STORAGE_STAGE
 	call PackedPC_Decode
 	jmp c, .invalid
+	call StorageCheckStagedPCIdentities
+	jmp c, .invalid
+	ld hl, STORAGE_STAGE
 	call PackedPC_Encode
 	jmp c, .invalid
 	call StorageReserveCOWEntry
