@@ -2601,3 +2601,10 @@ in progress. Full owner serialization, COW, parity reconstruction,
 transaction commit/selection/recovery and the full acceptance matrix
 remain required; no architectural impossibility or completed recovery
 proof is claimed, and the completion-wide checks have not been rerun.
+
+Factory member/reference increment: 3df5652d5, with all 75 isolated tests
+passing together after its final source changes. No genuine architectural
+blocker has been established. The remaining work is unfinished
+implementation and verification, not an approved change to the sequence
+or a reason to certify M3d-4b.2a complete. Resume the recorded next task;
+do not start M3d-4b.2b or activation from these partial primitives.

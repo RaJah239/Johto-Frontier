@@ -13,7 +13,7 @@ Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
 Last reviewed baseline: ca3536c2e (approved M3d-4b.1 partial checkpoint)
-Last verified commit: 742dd08c3 (isolated envelope/mirror/generation primitives)
+Last verified commit: 3df5652d5 (isolated storage primitives, Factory members and reference bounds)
 
 ## Current Status
 
@@ -288,6 +288,9 @@ with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+3df5652d5 — stable Factory member codec and bounded PC references (75 tests)
+742dd08c3 — isolated mirror ordering and modular generations
+e9d614e09 — exclusive SRAM layout, codec reuse and envelope integrity
 7dd07e547 — trainer preflight, retained evolution target and Factory entry staging
 024dbab3b — reviewed M3d-4a-R measurements and ownership gates
 06bf22fcd — interruptible species translation and ownership probes
@@ -321,7 +324,7 @@ The storage-test target now proves the exact isolated SRAM map, codec reuse,
 CRC32/CRC16, envelope integrity, generation ordering and mirror copying
 (75 tests), including the approved Factory member wire encoding and
 bounded per-image pointer validation. Implemented commits e9d614e09 and
-742dd08c3; this remains intermediate implementation, not M3d-4b.2a review.
+742dd08c3 and 3df5652d5; this remains intermediate implementation, not M3d-4b.2a review.
 Envelope integrity and reference structure are NOT full semantic image validation and must not authorize
 load, reclamation or commit. Next implement persistent-owner serialization,
 graph/record validation, COW allocation, parity, generation/commit/repair and
