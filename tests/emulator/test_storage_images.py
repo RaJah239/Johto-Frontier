@@ -6,6 +6,7 @@ import zlib
 import pytest
 from harness import Game, ROOT
 from test_m3d2 import raw, staging, pack
+from test_m2b import DOMAINS, p, state
 
 ROM = ROOT / 'tests/storage/storage.gbc'
 
@@ -970,3 +971,750 @@ def test_game_preflight_rejects_invalid_owners_before_live_publication(damage):
         invoke(g, 'StorageLoadGame', b'', a=1, limit=1000)
         assert g.gb.register_file.F & 16
         assert g.read('wPlayerData', 2934) == sentinel
+
+
+@pytest.mark.parametrize('high', [False, True])
+def test_all_32_stable_palette_records_and_static_load_boundary(high):
+    words = [1, 257, 256, 254, 255, 511, 512, *range(2, 27)] if high else list(range(1, 33))
+    with Game(ROM) as g:
+        install_storage_catalog(g)
+        m = g.gb.memory
+        m[0], m[0x4000] = 0x0a, 1
+        m[1, 0xa01f] = 0
+        g.write('wMonPalOverrideCount', bytes([32]))
+        keys = b''.join(n.to_bytes(2, 'little') for n in words)
+        g.write('wMonPalOverrideIndexKeys', keys)
+        entries = b''.join(bytes([word & 255, n % 4]) + bytes(range(n, n + 8)) for n, word in enumerate(words))
+        g.write('wMonPalOverrideEntries', entries)
+        invoke(g, 'StorageCapturePalettes', b'', a=1)
+        assert not g.gb.register_file.F & 16
+        wire = bytes(m[1, 0xaba1:0xad03])
+        assert wire[0] == 32
+        assert wire[2:] == b''.join(word.to_bytes(2, 'little') + entries[n*10 + 1:(n+1)*10]
+                                    for n, word in enumerate(words))
+        before = bytes([0x69]) * 320
+        g.write('wMonPalOverrideEntries', before)
+        g.write('wMonPalOverrideIndexKeys', bytes(64))
+        invoke(g, 'StorageLoadPalettes', b'', a=1)
+        assert bool(g.gb.register_file.F & 16) == high
+        assert g.read('wMonPalOverrideEntries', 320) == (before if high else entries)
+        assert g.read('wMonPalOverrideIndexKeys', 64) == (bytes(64) if high else keys)
+        # A duplicate full key is rejected while equal-low keys above passed.
+        m[1, 0xabae:0xabb0] = wire[2:4]
+        invoke(g, 'StorageCheckPalettes', b'', a=1)
+        assert g.gb.register_file.F & 16
+
+
+@pytest.mark.parametrize('slot', [0, 5, 6, 15])
+@pytest.mark.parametrize('mode', [0, 1])
+def test_mail_species_survives_independent_owner_and_table_reset(slot, mode):
+    with Game(ROM) as g:
+        install_storage_catalog(g)
+        set_species_bindings(g, [256])
+        m = g.gb.memory
+        m[0], m[0x4000] = 0x0a, 1
+        m[1, 0xa01f], m[1, 0xb14c] = 0, 10
+        source = bytearray(range(47))
+        source[32], source[40], source[45], source[46] = 0x50, 0x50, 1, 0x9e
+        m[1, 0xd000:0xd02f] = source
+        invoke(g, 'StorageCaptureMailMessage', b'', a=1, bc=mode*256 + slot, de=0xd000)
+        assert not g.gb.register_file.F & 16
+        address = 0xb02c + 48 * slot + (slot >= 6)
+        expected = bytearray(source + bytes([mode]))
+        expected[45] = 0 if mode else 1
+        assert bytes(m[1, address:address + 48]) == expected
+        set_species_bindings(g, [200])
+        m[1, 0xd000:0xd02f] = bytes([0x69])*47
+        invoke(g, 'StorageLoadMailMessage', b'', a=1, bc=slot, de=0xd000)
+        assert bool(g.gb.register_file.F & 16) == bool(mode)
+        assert bytes(m[1, 0xd000:0xd02f]) == (bytes([0x69])*47 if mode else source)
+        if slot >= 6:
+            m[1, 0xb14c] = slot - 6
+            invoke(g, 'StorageCheckMail', b'', a=1)
+            assert g.gb.register_file.F & 16
+
+
+@pytest.mark.parametrize('mode', [0, 1])
+def test_tower_retains_all_eight_controls_and_six_history_words(mode):
+    with Game(ROM) as g:
+        install_storage_catalog(g)
+        words = [1, 257, 256, 512, 511, 254] if mode else list(range(1, 7))
+        set_species_bindings(g, words)
+        source = bytes([2, 3, 1, 40, 69, 0xa5, 0x5a, 255, 1, 2, 3, 4, 5, 6])
+        m = g.gb.memory
+        m[0], m[0x4000] = 0x0a, 1
+        m[1, 0xa01f] = 0
+        m[1, 0xd000:0xd00e] = source
+        invoke(g, 'StorageCaptureTower', b'', a=1, bc=mode*256, de=0xd000)
+        assert not g.gb.register_file.F & 16
+        assert bytes(m[1, 0xb691:0xb6a5]) == source[:8] + b''.join(n.to_bytes(2, 'little') for n in words)
+        set_species_bindings(g, [200]*6)
+        m[1, 0xd000:0xd00e] = bytes([0x69])*14
+        invoke(g, 'StorageLoadTower', b'', a=1, de=0xd000)
+        assert bool(g.gb.register_file.F & 16) == bool(mode)
+        assert bytes(m[1, 0xd000:0xd00e]) == (bytes([0x69])*14 if mode else source)
+
+
+@pytest.mark.parametrize('mode', [0, 1])
+@pytest.mark.parametrize('team,count,win', [(0, 1, 1), (1, 6, 2), (0, 6, 255)])
+def test_hall_first_latest_word_records_and_display_restore(mode, team, count, win):
+    with Game(ROM) as g:
+        install_storage_catalog(g)
+        words = [1, 257, 256, 512, 511, 254] if mode else list(range(1, 7))
+        set_species_bindings(g, words)
+        source = bytearray(104)
+        source[0] = win
+        for n in range(count):
+            source[1 + 17*n:18 + 17*n] = bytes([n + 1]) + bytes(range(n + 1, n + 17))
+        source[1 + 17*count] = 255
+        m = g.gb.memory
+        m[0], m[0x4000] = 0x0a, 1
+        m[1, 0xa01f] = 0
+        m[1, 0xd000:0xd068] = source
+        invoke(g, 'StorageCaptureHallTeam', b'', a=1, bc=mode*256 + team, de=0xd000)
+        assert not g.gb.register_file.F & 16
+        address = 0xb6a5 + 110*team
+        expected = bytes([win]) + b''.join(words[n].to_bytes(2, 'little') + source[2 + 17*n:18 + 17*n]
+                                          for n in range(count)) + bytes(18*(6-count)) + bytes([count])
+        assert bytes(m[1, address:address + 110]) == expected
+        set_species_bindings(g, [200]*6)
+        m[1, 0xd000:0xd068] = bytes([0x69])*104
+        invoke(g, 'StorageLoadHallTeam', b'', a=1, bc=team, de=0xd000)
+        assert bool(g.gb.register_file.F & 16) == (mode and count > 1)
+        assert bytes(m[1, 0xd000:0xd068]) == (bytes([0x69])*104 if mode and count > 1 else source)
+
+
+def complete_image(generation=0, records=None):
+    records = records or {}
+    data = pc_image(records)
+    data[32:0x17f0] = bytes(0x17f0 - 32)
+    data[8:12] = generation.to_bytes(4, 'little')
+    syms = symbols(ROM.with_suffix('.sym'))
+    game = 0x27 - syms['wPlayerData'][1]
+    party = game + syms['wPartySpecies'][1]
+    data[party], data[party + 6] = 255, 255
+    data[0xba2], data[0xd03], data[0xd16] = 99, 99, 0xa5
+    data[0xe1c:0x102c] = directory(list(records))
+    for box in range(16):
+        data[0xe1c + 33*box + 23] = 0x50
+    return seal_image(data)
+
+
+def install_image(g, bank, data):
+    base = 0xa600 if bank == 0 else 0xa000
+    g.gb.memory[bank, base:base + 6222] = data
+    g.gb.memory[0], g.gb.memory[0x4000] = 0x0a, bank
+
+
+@pytest.mark.parametrize('bank', [0, 1])
+def test_full_image_admission_and_disposable_working_restore(bank):
+    with Game(ROM) as g:
+        image = complete_image(42)
+        # Fill opaque fields with distinct bytes; they must not drift.
+        image[0x1781:0x17f0] = bytes(range(111))
+        image = seal_image(image)
+        install_image(g, bank, image)
+        invoke(g, 'StorageCheckImage', b'', a=bank, limit=2000)
+        assert not g.gb.register_file.F & 16
+        invoke(g, 'StorageRestoreWorking', b'', a=bank, limit=2000)
+        assert not g.gb.register_file.F & 16
+        m = g.gb.memory
+        for offset, wb, address, length in [(0xe1c, 1, 0xb84e, 528), (0x102c, 1, 0xba5e, 769),
+                                            (0x132d, 0, 0xbe4e, 428), (0x14d9, 1, 0xbd5f, 428),
+                                            (0x1685, 1, 0xbf0b, 12), (0x1691, 1, 0xbf17, 20),
+                                            (0x1781, 1, 0xbf2b, 96), (0x17e1, 1, 0xbf8b, 9),
+                                            (0x17ea, 1, 0xbf94, 6)]:
+            assert bytes(m[wb, address:address + length]) == image[offset:offset + length]
+        draft = bytearray(image)
+        draft[31] = 0
+        install_image(g, bank ^ 1, draft)
+        invoke(g, 'StorageCaptureWorking', b'', a=bank ^ 1, limit=2000)
+        assert not g.gb.register_file.F & 16
+        base = 0xa600 if bank ^ 1 == 0 else 0xa000
+        assert bytes(m[bank ^ 1, base:base + 6222]) == draft
+
+
+@pytest.mark.parametrize('generations,damage,expected', [((0, 0), None, 1), ((0xffffffff, 0), None, 1),
+                                                       ((0, 0xffffffff), None, 0), ((40, 39), None, 0),
+                                                       ((1, 2), 0, 1), ((1, 2), 1, 0),
+                                                       ((0, 0x80000000), None, 2), ((4, 4), 'unequal', 2)])
+def test_complete_selection_generation_wrap_and_ambiguity(generations, damage, expected):
+    with Game(ROM) as g:
+        for bank in (0, 1):
+            image = complete_image(generations[bank])
+            if damage == bank:
+                image[31] = 0x5a
+            if damage == 'unequal' and bank == 0:
+                image[0x20] = 0x20
+                seal_image(image)
+            install_image(g, bank, image)
+        before = bytes(g.gb.memory[1, 0xb84e:0xbf9c])
+        invoke(g, 'StorageSelectCommittedImage', b'', limit=2000)
+        r = g.gb.register_file
+        assert bool(r.F & 16) == (expected == 2)
+        assert r.A == expected
+        assert bytes(g.gb.memory[1, 0xb84e:0xbf9c]) == before
+
+
+@pytest.mark.parametrize('generation', [0, 0xffffffff])
+def test_end_to_end_scoped_save_commits_new_generation_and_identical_mirror(generation):
+    with Game(ROM) as g:
+        old = complete_image(generation)
+        for bank in (0, 1):
+            install_image(g, bank, old)
+        invoke(g, 'StorageRestoreWorking', b'', a=1, limit=2000)
+        invoke(g, 'StorageBeginTransaction', b'', limit=2000)
+        assert not g.gb.register_file.F & 16
+        assert g.gb.register_file.A == 0  # equal mirrors choose B for draft
+        draft = bytearray(old)
+        draft[31] = 0
+        assert bytes(g.gb.memory[0, 0xa600:0xbe4e]) == draft
+        # An options-only consistency group retains game, party, mail, stash,
+        # histories and rentals from the selected immutable serialized source.
+        g.gb.memory[0, 0xa620] = 0x20
+        invoke(g, 'StorageCommitDraft', b'', a=0, limit=3000)
+        assert not g.gb.register_file.F & 16
+        expected = bytearray(old)
+        expected[0x20] = 0x20
+        expected[8:12] = ((generation + 1) & 0xffffffff).to_bytes(4, 'little')
+        seal_image(expected)
+        assert bytes(g.gb.memory[0, 0xa600:0xbe4e]) == expected
+        assert bytes(g.gb.memory[1, 0xa000:0xb84e]) == expected
+        assert g.gb.memory[5, 0xd560] == 0x83
+
+
+@pytest.mark.parametrize('damage,value', [(0x4, 2), (0xc, 2), (0x1f, 0x7f), (0xe1c + 23, 0),
+                                         (0xe1c + 32, 24), (0xba2, 0), (0xd16, 0), (0x102c + 288, 11)])
+def test_envelope_valid_but_invalid_complete_image_never_authorizes_load(damage, value):
+    with Game(ROM) as g:
+        image = complete_image(1)
+        if damage == 0xe1c + 23:
+            image[damage:damage + 9] = bytes(9)
+        else:
+            image[damage] = value
+        seal_image(image)
+        install_image(g, 1, image)
+        before = bytes([0x69]) * 7
+        g.write('wOptions', before)
+        invoke(g, 'StorageLoadExtras', b'', a=1, limit=2000)
+        assert g.gb.register_file.F & 16
+        assert g.read('wOptions', 7) == before
+
+
+def install_pc_records(g, records):
+    for (pool, entry), data in records.items():
+        address = 0xa000 + 47*(entry - 1)
+        g.gb.memory[pool + 2, address:address + 47] = data
+
+
+def read_slot_record(g, bank, slot):
+    base = 0xa600 if bank == 0 else 0xa000
+    box, offset = divmod(slot, 20)
+    entry = g.gb.memory[bank, base + 0xe1c + 33*box + offset]
+    pool = (g.gb.memory[bank, base + 0xe1c + 33*box + 20 + offset//8] >> (offset % 8)) & 1
+    address = 0xa000 + 47*(entry - 1)
+    return bytes(g.gb.memory[pool + 2, address:address + 47]), (pool, entry)
+
+
+@pytest.mark.parametrize('count,damaged', [(1, [(0, 1)]), (2, [(0, 174), (1, 174)]),
+                                         (320, [(0, 1)]), (320, [(0, 174), (1, 146)])])
+def test_recovery_publishes_unique_erasures_via_fresh_records_and_new_commit(count, damaged):
+    if count == 1:
+        pairs = [(0, 1)]
+    elif count == 2:
+        pairs = [(0, 174), (1, 174)]
+    else:
+        pairs = [(0, n) for n in range(1, 175)] + [(1, n) for n in range(1, 147)]
+    records = {pair: pack(raw(n), ((n % 253) + 1, 1, 42, 253, 0), n % 2)
+               for n, pair in enumerate(pairs)}
+    with Game(ROM) as g:
+        image = complete_image(42, records)
+        for bank in (0, 1):
+            install_image(g, bank, image)
+        install_pc_records(g, records)
+        bad = {}
+        for pool, entry in damaged:
+            address = 0xa000 + 47*(entry - 1)
+            g.gb.memory[pool + 2, address] ^= 1
+            bad[pool, entry] = bytes(g.gb.memory[pool + 2, address:address + 47])
+        frames = invoke(g, 'StorageRepairAndRecover', b'', limit=16000)
+        assert not g.gb.register_file.F & 16
+        assert bytes(g.gb.memory[0, 0xa600:0xbe4e]) == bytes(g.gb.memory[1, 0xa000:0xb84e])
+        assert bytes(g.gb.memory[1, 0xa008:0xa00c]) == (43).to_bytes(4, 'little')
+        for slot, (pair, record) in enumerate(records.items()):
+            actual, pointer = read_slot_record(g, 1, slot)
+            assert actual == record
+            assert (pointer != pair) == (pair in damaged)
+        for (pool, entry), damaged_bytes in bad.items():
+            address = 0xa000 + 47*(entry - 1)
+            assert bytes(g.gb.memory[pool + 2, address:address + 47]) == damaged_bytes
+        for bank in (0, 1):
+            invoke(g, 'StorageCheckImage', b'', a=bank, limit=2000)
+            assert not g.gb.register_file.F & 16
+        print('durable repair', count, damaged, frames, 'single-speed frames')
+
+
+def test_two_erasure_failure_preserves_every_cartridge_byte():
+    records = {(0, n): pack(raw(n), (n, 1, 42, 253, 0), 0) for n in range(1, 4)}
+    with Game(ROM) as g:
+        for bank in (0, 1):
+            install_image(g, bank, complete_image(5, records))
+        install_pc_records(g, records)
+        g.gb.memory[2, 0xa000] ^= 1
+        g.gb.memory[2, 0xa02f] ^= 2
+        before = b''.join(bytes(g.gb.memory[b, 0xa000:0xbfff]) + bytes([g.gb.memory[b, 0xbfff]]) for b in range(4))
+        invoke(g, 'StorageRepairAndRecover', b'', limit=3000)
+        assert g.gb.register_file.F & 16
+        after = b''.join(bytes(g.gb.memory[b, 0xa000:0xbfff]) + bytes([g.gb.memory[b, 0xbfff]]) for b in range(4))
+        assert after == before
+
+
+@pytest.mark.parametrize('kind,code', [('zero', 3), ('ff', 3), ('interrupted', 4), ('garbage', 6), ('future', 5)])
+def test_unusable_media_diagnostics_and_no_automatic_overwrite(kind, code):
+    with Game(ROM) as g:
+        data = bytes([255 if kind == 'ff' else 0]) * 6222
+        install_image(g, 0, data)
+        install_image(g, 1, data)
+        if kind in ('interrupted', 'future'):
+            image = complete_image(1)
+            image[31 if kind == 'interrupted' else 4] = 0 if kind == 'interrupted' else 2
+            install_image(g, 1, image)
+        elif kind == 'garbage':
+            g.gb.memory[0, 0xa620] = 42
+        before = bytes(g.gb.memory[0, 0xa600:0xbe4e]) + bytes(g.gb.memory[1, 0xa000:0xb84e])
+        invoke(g, 'StorageBeginTransaction', b'', limit=2000)
+        assert g.gb.register_file.F & 16
+        assert g.gb.register_file.A == code
+        assert bytes(g.gb.memory[0, 0xa600:0xbe4e]) + bytes(g.gb.memory[1, 0xa000:0xb84e]) == before
+
+
+def test_future_committed_mirror_is_preserved_even_with_a_healthy_supported_image():
+    with Game(ROM) as g:
+        install_image(g, 0, complete_image(1))
+        future = complete_image(2)
+        future[4] = 2
+        seal_image(future)
+        install_image(g, 1, future)
+        before = bytes(g.gb.memory[0, 0xa600:0xbe4e]) + bytes(g.gb.memory[1, 0xa000:0xb84e])
+        for entry in ('StorageBeginTransaction', 'StorageRepairAndRecover', 'StorageLoadSelectedStatic'):
+            invoke(g, entry, b'', limit=2000)
+            assert g.gb.register_file.F & 16
+            assert g.gb.register_file.A == 5
+            assert bytes(g.gb.memory[0, 0xa600:0xbe4e]) + bytes(g.gb.memory[1, 0xa000:0xb84e]) == before
+
+
+def test_first_save_from_explicit_authorized_draft_and_full_static_reload():
+    with Game(ROM) as g:
+        m = g.gb.memory
+        m[0], m[0x4000] = 0x0a, 1
+        game_owner_fixture(g, count=1, daycare=0, lady=0)
+        g.write('wMonPalOverrideCount', b'\0')
+        g.write('wGGBagStash', bytes(261))
+        g.write('wOptions', bytes([0x30, 1, 2, 3, 4, 5, 6]))
+        g.write('wOptions5', b'\x5a')
+        clock = bytes([1, 1, 0, 0, 0])
+        addr = g.symbol('hRTCDayHi')[1]
+        m[addr:addr + 5] = clock
+        invoke(g, 'StorageInitializeAuthorizedDraft', b'', limit=2000)
+        assert not g.gb.register_file.F & 16
+        invoke(g, 'StorageInitializeWorking', b'')
+        invoke(g, 'StorageCaptureWorking', b'', a=1, limit=2000)
+        invoke(g, 'StorageCaptureGame', b'', a=1, limit=2000)
+        assert not g.gb.register_file.F & 16
+        invoke(g, 'StorageCapturePalettes', b'', a=1)
+        invoke(g, 'StorageCaptureExtras', b'', a=1, limit=2000)
+        assert not g.gb.register_file.F & 16
+        invoke(g, 'StorageCommitDraft', b'', a=1, limit=3000)
+        assert not g.gb.register_file.F & 16
+        image = bytes(m[1, 0xa000:0xb84e])
+        assert image[8:12] == bytes(4)
+        assert image[0x20] == 0x20
+        assert image[0x17eb:0x17f0] == clock
+        g.write('wPlayerData', bytes([0x69]) * 2934)
+        g.write('wOptions', bytes([0x69]) * 7)
+        m[1, 0xb84e:0xbf9a] = bytes([0x69]) * (0xbf9a - 0xb84e)
+        m[0, 0xbe4e:0xbffa] = bytes([0x69]) * 428
+        invoke(g, 'StorageLoadSelectedStatic', b'', limit=4000)
+        assert not g.gb.register_file.F & 16
+        assert g.read('wPartyCount') == b'\1'
+        assert g.read('wPartySpecies', 2) == b'\1\xff'
+        assert g.read('wOptions', 7) == bytes([0x20, 1, 2, 3, 4, 5, 6])
+        assert g.read('wOptions5') == b'\x5a'
+        assert bytes(m[addr:addr + 5]) == clock
+        assert bytes(m[1, 0xb84e:0xba5e]) == image[0xe1c:0x102c]
+
+
+def test_committed_factory_words_outlive_recycled_handles_without_replacing_saved_player():
+    with Game(ROM) as g:
+        install_storage_catalog(g)
+        image = complete_image(7)
+        image[31] = 0
+        install_image(g, 1, image)
+        g.write('wPartyCount', live_factory_party(list(range(1, 7))))
+        words = [257, 1, 256, 254, 255, 512]
+        set_species_bindings(g, words)
+        for kind in (0, 1):
+            invoke(g, 'StorageCaptureFactorySnapshot', b'', a=1, bc=256 + kind,
+                   de=g.symbol('wPartyCount')[1])
+            assert not g.gb.register_file.F & 16
+        g.gb.memory[1, 0xb685:0xb691] = bytes([0xbf, 0, 6, 0, 0, 255, 255, 255, 255, 0, 0, 255])
+        invoke(g, 'StorageCommitDraft', b'', a=1, limit=3000)
+        assert not g.gb.register_file.F & 16
+        set_species_bindings(g, [258, 2, 3, 4, 5, 6])
+        before = bytes(g.gb.memory[1, 0xa000:0xb84e])
+        invoke(g, 'StorageSelectCommittedImage', b'', limit=2000)
+        assert not g.gb.register_file.F & 16
+        invoke(g, 'StorageReadFactoryMember', b'', a=1, bc=0, de=0)
+        assert bytes(g.gb.memory[0xd4d7:0xd4d9]) == (257).to_bytes(2, 'little')
+        sentinel = bytes([0x69]) * 2934
+        g.write('wPlayerData', sentinel)
+        invoke(g, 'StorageLoadSelectedStatic', b'', limit=3000)
+        assert g.gb.register_file.F & 16
+        assert g.read('wPlayerData', 2934) == sentinel
+        assert bytes(g.gb.memory[1, 0xa000:0xb84e]) == before
+        # The saved player remains the original empty party, even though
+        # all live party records held rentals at commit time.
+        party_offset = 0x27 + g.symbol('wPartyCount')[1] - g.symbol('wPlayerData')[1]
+        assert before[party_offset] == 0
+
+
+def cartridge(g):
+    m = g.gb.memory
+    return b''.join(bytes(m[b, 0xa000:0xbfff]) + bytes([m[b, 0xbfff]]) for b in range(4))
+
+
+class StoreTrace:
+    """Trace real SRAM stores; replay coverage is checked against all 32KiB."""
+    def __init__(self, g):
+        self.g, self.initial, self.writes, self.cuts = g, cartridge(g), [], {}
+        target = lambda: g.gb.memory[5, 0xd547]
+        working = lambda: g.gb.memory[5, 0xd4af]
+        pool = lambda: g.gb.memory[5, 0xd552] + 2
+        specs = {
+            'StorageCopySelectedToDraft.invalidate': ('HL', 'A', target),
+            'StorageCopySelectedToDraft.write': ('DE', 'A', target),
+            'StorageInitializeAuthorizedDraft.invalidate': ('HL', 'A', target),
+            'StorageInitializeAuthorizedDraft.write': ('HL', 'A', target),
+            'StorageInitializeAuthorizedDraft.generation': ('HL', 'A', target),
+            'StorageTransferExtraSpans.write_capture': ('HL', 'A', target),
+            'StorageCaptureExtras.normalize': ('HL', 'normalize', target),
+            'StorageCaptureExtras.cursor_check': ('HL', 99, target),
+            'StorageCaptureExtras.options5_check': ('HL', 'A', target),
+            'StorageGeneratePoolMetadata.write_crc': ('HL', 'A', target),
+            'StorageGeneratePoolMetadata.write_parity': ('HL', 'A', target),
+            'StorageSealDraft.write_prefix': ('HL', 'A', target),
+            'StorageSealDraft.increment': ('HL', 'increment', target),
+            'StorageSealDraft.write_schema': ('HL', 1, target),
+            'StorageSealDraft.schema_zero': ('HL', 'A', target),
+            'StorageSealDraft.write_body_crc': ('HL', 'A', target),
+            'StorageSealDraft.write_header_crc_low': ('HL', 'E', target),
+            'StorageSealDraft.write_header_crc_high': ('HL', 'D', target),
+            'StorageSealDraft.write_guard': ('HL', 0x5a, target),
+            'StorageCommitDraft.commit': ('HL', 'A', target),
+            'StorageMirrorVerifiedImage.invalidate': ('HL', 'A', target),
+            'StorageMirrorVerifiedImage.write': ('DE', 'A', target),
+            'StorageMirrorVerifiedImage.commit': ('HL', 'A', target),
+            'StorageCOWPutRecord.write_record': ('HL', 'A', pool),
+            'StorageCOWPutRecord.publish_entry': ('HL', 'A', lambda: 1),
+            'StorageCOWPutRecord.publish_selector': ('HL', 'A', lambda: 1),
+            'StorageTransferWorkingSpans.write': ('HL', 'A', working),
+            'StorageCaptureGame.write_game': ('DE', 'A', target),
+            'StorageCaptureGame.write_tag_value': ('HL', 'B', target),
+            'StorageCaptureGame.write_seen': ('DE', 'A', target),
+            'StorageCaptureGame.zero_loop': ('HL', 'A', target),
+            'StorageWriteGameWord.write_low': ('HL', 'E', target),
+            'StorageWriteGameWord.write_high': ('HL', 'D', target),
+            'StorageCapturePalettes.zero': ('HL', 'A', target),
+        }
+        # The zero-palette first-save fixture only writes count/check once.
+        # The two instructions are observed below through named labels.
+        specs['StorageCapturePalettes.write_count'] = ('HL', 'A', target)
+        specs['StorageCapturePalettes.write_check'] = ('HL', 99, target)
+        specs['StorageCaptureOptions.write_options'] = ('HL', 'normalize', target)
+        specs['StorageCaptureOptions.write_options5'] = ('HL', 'A', target)
+        specs['StorageCaptureClockAndRandom.write_status'] = ('HL', 'B', target)
+        specs['StorageCapturePokemonMailGroup.write'] = ('DE', 'A', target)
+        specs['StoragePublishWorkingPointer.publish_entry'] = ('HL', 'A', lambda: 1)
+        specs['StoragePublishWorkingPointer.publish_selector'] = ('HL', 'A', lambda: 1)
+        for label, (register, value, bank) in specs.items():
+            def before(_, label=label, register=register, value=value, bank=bank):
+                r, m = g.gb.register_file, g.gb.memory
+                address = (r.D << 8 | r.E) if register == 'DE' else r.HL
+                b = bank()
+                if not 0xa000 <= address < 0xc000:
+                    return
+                v = getattr(r, value) if isinstance(value, str) and value not in ('increment', 'normalize') else value
+                if value == 'increment':
+                    v = (m[b, address] + 1) & 255
+                elif value == 'normalize':
+                    v = m[b, address] & ~16
+                n = len(self.writes)
+                if label not in self.cuts or n in (1, 2, 46, 47, 48, 6220, 6221, 6222, 12444):
+                    self.cuts.setdefault(label if label not in self.cuts else f'prefix{n}', cartridge(g))
+                self.writes.append((b, address, v))
+            g.gb.hook_register(*g.symbol(label), before, None)
+
+    def verify_coverage(self):
+        result = bytearray(self.initial)
+        for bank, address, value in self.writes:
+            result[bank*8192 + address - 0xa000] = value
+        assert result == cartridge(self.g), 'untraced or incorrectly observed SRAM store'
+        self.cuts['finished'] = cartridge(self.g)
+
+
+def valid_envelope_host(data):
+    return (data[:8] == b'JF16\x01\0N\x18' and data[12:16] == b'\1\0\0\0'
+            and data[30:32] == b'\x5a\xa5'
+            and data[28:30] == binascii.crc_hqx(data[:28], 0xffff).to_bytes(2, 'little')
+            and data[16:20] == zlib.crc32(data[32:]).to_bytes(4, 'little'))
+
+
+def assert_every_prefix_exposes_complete_images(trace, allowed, *, empty_allowed=False):
+    model = bytearray(trace.initial)
+    for n, (bank, address, value) in enumerate(trace.writes):
+        model[bank*8192 + address - 0xa000] = value
+        valid = [bytes(model[start:start + 6222]) for start in (0x600, 8192)
+                 if valid_envelope_host(model[start:start + 6222])]
+        assert valid or empty_allowed, n
+        assert all(image in allowed for image in valid), n
+    print('actual assembly store prefixes', len(trace.writes), 'fresh-reset cuts', len(trace.cuts))
+
+
+@pytest.mark.parametrize('first', [False, True])
+def test_all_actual_store_prefixes_and_fresh_resets_across_save_phases(first):
+    with Game(ROM) as g:
+        m = g.gb.memory
+        old = complete_image(0xffffffff)
+        if not first:
+            for bank in (0, 1):
+                install_image(g, bank, old)
+            invoke(g, 'StorageRestoreWorking', b'', a=1, limit=2000)
+        else:
+            m[0], m[0x4000] = 0x0a, 1
+            invoke(g, 'StorageInitializeWorking', b'')
+            g.write('wPlayerData', bytes(2934))
+            g.write('wPartySpecies', b'\xff\0\0\0\0\0\xff')
+            g.write('wMonPalOverrideCount', b'\0')
+        g.write('wOptions', bytes([0x30, 1, 2, 3, 4, 5, 6]))
+        g.write('wOptions5', b'\x5a')
+        g.write('wGGBagStash', bytes(261))
+        trace = StoreTrace(g)
+        invoke(g, 'StorageInitializeAuthorizedDraft' if first else 'StorageBeginTransaction', b'', limit=2000)
+        assert not g.gb.register_file.F & 16
+        target = g.gb.register_file.A
+        if first:
+            for operation in ('StorageCaptureWorking', 'StorageCaptureGame', 'StorageCapturePalettes'):
+                invoke(g, operation, b'', a=target, limit=2000)
+                assert not g.gb.register_file.F & 16
+        invoke(g, 'StorageCaptureExtras', b'', a=target, limit=2000)
+        assert not g.gb.register_file.F & 16
+        invoke(g, 'StorageCommitDraft', b'', a=target, limit=3000)
+        assert not g.gb.register_file.F & 16
+        new = bytes(m[1, 0xa000:0xb84e])
+        trace.verify_coverage()
+        assert_every_prefix_exposes_complete_images(trace, (old, new), empty_allowed=first)
+        cuts = list(trace.cuts.items())
+    for label, media in cuts:
+        with Game(ROM, ram=media) as fresh:
+            before = cartridge(fresh)
+            fresh.gb.memory[0] = 0x0a
+            invoke(fresh, 'StorageSelectCommittedImage', b'', limit=3000)
+            if fresh.gb.register_file.F & 16:
+                assert first, label
+            else:
+                bank = fresh.gb.register_file.A
+                base = 0xa600 if bank == 0 else 0xa000
+                assert bytes(fresh.gb.memory[bank, base:base + 6222]) in (old, new), label
+            assert cartridge(fresh) == before
+
+
+def test_options_only_transaction_never_resamples_other_opaque_or_game_owners():
+    with Game(ROM) as g:
+        old = complete_image(4)
+        for bank in (0, 1):
+            install_image(g, bank, old)
+        g.write('wPlayerData', bytes([0x69]) * 2934)
+        g.write('wGGBagStash', bytes([0x69]) * 261)
+        g.write('wOptions', bytes([0x30, 1, 2, 3, 4, 5, 6]))
+        g.write('wOptions5', b'\x5a')
+        trace = StoreTrace(g)
+        invoke(g, 'StorageBeginTransaction', b'', limit=2000)
+        invoke(g, 'StorageCaptureOptions', b'', a=0)
+        assert not g.gb.register_file.F & 16
+        invoke(g, 'StorageCommitDraft', b'', a=0, limit=3000)
+        assert not g.gb.register_file.F & 16
+        expected = bytearray(old)
+        expected[8:12] = (5).to_bytes(4, 'little')
+        expected[0x20:0x27] = bytes([0x20, 1, 2, 3, 4, 5, 6])
+        expected[0xd15:0xd17] = b'\x5a\xff'
+        seal_image(expected)
+        assert bytes(g.gb.memory[1, 0xa000:0xb84e]) == expected
+        trace.verify_coverage()
+        assert_every_prefix_exposes_complete_images(trace, (old, bytes(expected)))
+
+
+def test_pokemon_mail_scope_preserves_player_map_and_independent_pokepic_owner():
+    with Game(ROM) as g:
+        old = complete_image(6)
+        money = 0x27 + g.symbol('wMoney')[1] - g.symbol('wPlayerData')[1]
+        old[money:money + 3] = b'\1\2\3'
+        seal_image(old)
+        for bank in (0, 1):
+            install_image(g, bank, old)
+        invoke(g, 'StorageRestoreWorking', b'', a=1, limit=2000)
+        game_owner_fixture(g, count=1, daycare=0, lady=0)
+        g.write('wMoney', b'\4\5\6')
+        trace = StoreTrace(g)
+        invoke(g, 'StorageBeginTransaction', b'', limit=2000)
+        invoke(g, 'StorageCapturePokemonMailGroup', b'', a=0, limit=3000)
+        assert not g.gb.register_file.F & 16
+        invoke(g, 'StorageCommitDraft', b'', a=0, limit=3000)
+        assert not g.gb.register_file.F & 16
+        new = bytes(g.gb.memory[1, 0xa000:0xb84e])
+        base = g.symbol('wPlayerData')[1]
+        game_start = 0x27
+        seen_start = game_start + 0xdb85 - base
+        reserve_end = game_start + 0xdbfc - base
+        pokemon = game_start + g.symbol('wPokemonData')[1] - base
+        assert new[game_start:seen_start] == old[game_start:seen_start]
+        assert new[reserve_end:pokemon] == old[reserve_end:pokemon]
+        assert new[reserve_end - 1] == old[reserve_end - 1]
+        assert new[pokemon] == 1
+        trace.verify_coverage()
+        assert_every_prefix_exposes_complete_images(trace, (old, new))
+
+
+@pytest.mark.parametrize('first,second', [(0, 319), (19, 20), (255, 256), (319, 319)])
+def test_working_move_swap_release_and_invalid_slot_are_bounded(first, second):
+    records = {(0, 174): pack(raw(1), (1, 1, 42, 253, 0), 0),
+               (1, 174): pack(raw(2), (2, 1, 42, 253, 0), 0)}
+    with Game(ROM) as g:
+        image = complete_image(8, records)
+        for bank in (0, 1):
+            install_image(g, bank, image)
+        install_pc_records(g, records)
+        invoke(g, 'StorageRestoreWorking', b'', a=1, limit=2000)
+        invoke(g, 'StorageBuildAllocationMap', b'', a=3, limit=2000)
+        before = bytearray(g.gb.memory[1, 0xb84e:0xba5e])
+        trace = StoreTrace(g)
+        invoke(g, 'StorageSwapWorkingSlots', b'', bc=first, de=second)
+        assert not g.gb.register_file.F & 16
+        invoke(g, 'StorageReleaseWorkingSlot', b'', bc=second)
+        assert not g.gb.register_file.F & 16
+        invoke(g, 'StorageCheckReferences', b'', hl=0xb84e)
+        assert not g.gb.register_file.F & 16
+        working = bytes(g.gb.memory[1, 0xb84e:0xba5e])
+        invoke(g, 'StorageSwapWorkingSlots', b'', bc=0, de=320)
+        assert g.gb.register_file.F & 16
+        assert bytes(g.gb.memory[1, 0xb84e:0xba5e]) == working
+        assert bytes(g.gb.memory[1, 0xa000:0xb84e]) == image
+        trace.verify_coverage()
+        assert_every_prefix_exposes_complete_images(trace, (bytes(image),))
+
+
+def full_pc_fixture(g):
+    pairs = [(0, n) for n in range(1, 175)] + [(1, n) for n in range(1, 147)]
+    records = {pair: pack(raw(n), ((n % 253) + 1, 1, 42, 253, 0), n % 2)
+               for n, pair in enumerate(pairs)}
+    image = complete_image(10, records)
+    for bank in (0, 1):
+        install_image(g, bank, image)
+    install_pc_records(g, records)
+    invoke(g, 'StorageRestoreWorking', b'', a=1, limit=2000)
+    invoke(g, 'StorageBuildAllocationMap', b'', a=3, limit=2000)
+    assert not g.gb.register_file.F & 16
+    return image, records
+
+
+def test_full_pc_dirty_exhaustion_forced_save_and_repeated_modifications():
+    with Game(ROM) as g:
+        old, records = full_pc_fixture(g)
+        expected = list(records.values())
+        trace = StoreTrace(g)
+        for slot in range(18):
+            expected[slot] = pack(raw(500 + slot), (42, 1, 42, 253, 0), 0)
+            invoke(g, 'StorageCOWPutRecord', expected[slot], hl=0xd4a7, bc=slot)
+            assert not g.gb.register_file.F & 16
+        before = cartridge(g)
+        invoke(g, 'StorageCOWPutRecord', expected[0], hl=0xd4a7, bc=18)
+        assert g.gb.register_file.F & 16 and g.gb.register_file.A == 1
+        assert cartridge(g) == before
+        invoke(g, 'StorageBeginTransaction', b'', limit=3000)
+        invoke(g, 'StorageCaptureWorking', b'', a=0, limit=2000)
+        invoke(g, 'StorageCommitDraft', b'', a=0, limit=4000)
+        assert not g.gb.register_file.F & 16
+        new = bytes(g.gb.memory[1, 0xa000:0xb84e])
+        for slot, record in enumerate(expected):
+            assert read_slot_record(g, 1, slot)[0] == record
+        trace.verify_coverage()
+        assert_every_prefix_exposes_complete_images(trace, (bytes(old), new))
+        # Reclaim only exclusively working records after each complete
+        # handoff. Repeated changes fit without overwriting committed roots.
+        for n in range(32):
+            record = pack(raw(1000 + n), (43, 1, 42, 253, 0), 0)
+            invoke(g, 'StorageCOWPutRecord', record, hl=0xd4a7, bc=319)
+            assert not g.gb.register_file.F & 16
+            invoke(g, 'StorageBuildAllocationMap', b'', a=3, limit=2000)
+            assert not g.gb.register_file.F & 16
+        assert bytes(g.gb.memory[1, 0xa000:0xb84e]) == new
+        assert bytes(g.gb.memory[0, 0xa600:0xbe4e]) == new
+
+
+def test_fresh_reset_during_repair_restarts_from_complete_virtual_or_new_image():
+    records = {(0, 174): pack(raw(1), (1, 1, 42, 253, 0), 0),
+               (1, 174): pack(raw(2), (2, 1, 42, 253, 0), 0)}
+    with Game(ROM) as g:
+        old = complete_image(40, records)
+        for bank in (0, 1):
+            install_image(g, bank, old)
+        install_pc_records(g, records)
+        for pool in (0, 1):
+            g.gb.memory[pool + 2, 0xa000 + 173*47] ^= 1
+        trace = StoreTrace(g)
+        invoke(g, 'StorageRepairAndRecover', b'', limit=4000)
+        assert not g.gb.register_file.F & 16
+        new = bytes(g.gb.memory[1, 0xa000:0xb84e])
+        trace.verify_coverage()
+        assert_every_prefix_exposes_complete_images(trace, (bytes(old), new))
+        cuts = list(trace.cuts.items())
+    for label, media in cuts:
+        with Game(ROM, ram=media) as fresh:
+            fresh.gb.memory[0] = 0x0a
+            invoke(fresh, 'StorageRepairAndRecover', b'', limit=4000)
+            assert not fresh.gb.register_file.F & 16, label
+            for slot, record in enumerate(records.values()):
+                assert read_slot_record(fresh, 1, slot)[0] == record, label
+            assert bytes(fresh.gb.memory[1, 0xa008:0xa00c]) == (41).to_bytes(4, 'little'), label
+
+
+def test_real_production_factory_handle_recycling_cannot_change_new_snapshot_identity(p):
+    from test_battle import call_rom_routine
+    p.init()
+    words = [257, 1, 256, 254, 255, 512]
+    handles = [p.alloc(DOMAINS[0], word) for word in words]
+    live = live_factory_party(handles)
+    p.game.write('wPartyCount', live)
+    call_rom_routine(p.game, 'BattleFactory_SaveTeam')
+    original_table = p.game.read('wIndexInfrastructure', 803)
+    with Game(ROM) as g:
+        install_storage_catalog(g)
+        image = complete_image(7)
+        image[31] = 0
+        install_image(g, 1, image)
+        g.write('wPartyCount', live)
+        g.write('wIndexInfrastructure', original_table)
+        invoke(g, 'StorageCaptureFactorySnapshot', b'', a=1, bc=256,
+               de=g.symbol('wPartyCount')[1])
+        assert not g.gb.register_file.F & 16
+        p.game.write('wPartyCount', bytes(428))
+        p.forget_recent(DOMAINS[0])
+        assert not p.call('CollectSpeciesForOwner', a=1)[2]
+        assert [p.alloc(DOMAINS[0], 258 + n) for n in range(6)] == handles
+        call_rom_routine(p.game, 'BattleFactory_LoadTeam')
+        assert p.resolve(DOMAINS[0], handles[0]) == 258  # demonstrated legacy failure
+        g.write('wIndexInfrastructure', p.game.read('wIndexInfrastructure', 803))
+        invoke(g, 'StorageCheckFactorySnapshot', b'', a=1, bc=0)
+        assert not g.gb.register_file.F & 16
+        for n, word in enumerate(words):
+            invoke(g, 'StorageReadFactoryMember', b'', a=1, bc=0, de=n)
+            assert bytes(g.gb.memory[0xd4d7:0xd4d9]) == word.to_bytes(2, 'little')

@@ -34,6 +34,7 @@ StorageCaptureGame::
 	ld bc, 2934
 .copy
 	call StorageReadLiveByte
+.write_game
 	ld [de], a
 	inc hl
 	inc de
@@ -184,6 +185,7 @@ StorageCaptureGame::
 	ld d, 0
 	add hl, de
 	call StorageGamePointer
+.write_tag_value
 	ld [hl], b
 	ld hl, STORAGE_GAME_INDEX
 	inc [hl]
@@ -203,6 +205,7 @@ StorageCaptureGame::
 	ld b, 32
 .seen
 	call StorageReadLiveByte
+.write_seen
 	ld [de], a
 	inc de
 	inc hl
@@ -727,6 +730,7 @@ StorageReadGameWord::
 StorageWriteGameWord:
 	call StorageGameLiveFieldPointer
 	call StorageGamePointer
+.write_low
 	ld [hl], e
 	push de
 	ld hl, STORAGE_GAME_HIGHS
@@ -735,6 +739,7 @@ StorageWriteGameWord:
 	add hl, de
 	pop de
 	call StorageGamePointer
+.write_high
 	ld [hl], d
 	ret
 StorageGameFieldIsMove:

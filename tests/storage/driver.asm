@@ -53,6 +53,14 @@ INCLUDE "engine/index/table_macros.asm"
 INCLUDE "engine/pc/storage_identities.asm"
 INCLUDE "engine/pc/storage_factory_snapshots.asm"
 INCLUDE "engine/pc/storage_game.asm"
+INCLUDE "engine/pc/storage_other_owners.asm"
+INCLUDE "engine/pc/storage_hall.asm"
+INCLUDE "engine/pc/storage_working.asm"
+INCLUDE "engine/pc/storage_transactions.asm"
+INCLUDE "engine/pc/storage_repair.asm"
+INCLUDE "engine/pc/storage_static_load.asm"
+INCLUDE "engine/pc/storage_scoped.asm"
+INCLUDE "engine/pc/storage_edits.asm"
 
 SECTION "Storage Pointer Failure", ROM0[$300]
 IndexFailure:

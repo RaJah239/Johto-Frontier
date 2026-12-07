@@ -233,6 +233,7 @@ StorageCheckPCIntegrity::
 	ld [STORAGE_SOURCE_PTR + 1], a
 	call StorageCheckEnvelope
 	ret c
+StorageCheckPCPayload:
 	call StorageSourcePointer
 	ld de, $e1c
 	add hl, de

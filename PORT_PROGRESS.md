@@ -13,13 +13,13 @@ Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
 Last reviewed baseline: 611d769c9 (approved partial M3d-4b.2a implementation)
-Last verified commit: 1533590f2 (PC integrity, parity proof and protected COW edits)
+Last verified commit: b195be3da (stable Factory snapshots and frozen game owners)
 
 ## Current Status
 
 Phase: M3d-4b.2a (implementation in progress)
-Status: PC integrity/COW, installed identities, full Factory snapshots and game owners verified; transaction/remaining owner integration in progress.
-Last completed task: Factory snapshots and frozen game owner capture, validation and checked static load
+Status: Complete owner adapters and isolated commit/load/COW repair paths implemented; final acceptance and completion checks in progress.
+Last completed task: Full admission, scoped transactions, first-save/static reload, durable repair and interrupted-store proof
 Build status: RGBDS 0.7.0 isolated target passes; normal release hash remains unchanged
 
 Started clean at reviewed 024dbab3b. Production trainer/evolution/Factory
@@ -322,7 +322,7 @@ storage/recovery proof, M3d-4b.2b atomic production cutover with static IDs,
 completion of M3d-4b.1, then M3d-4b.3 activation. Do not redesign M3d-1.
 The storage-test target now proves the exact isolated SRAM map, codec reuse,
 CRC32/CRC16, envelope integrity, generation ordering and mirror copying
-(213 tests), including pool CRC/parity, read-only erasure proof, protected
+(275 tests), including pool CRC/parity, read-only erasure proof, protected
 COW allocation/record publication, the approved Factory member encoding and
 bounded per-image pointer validation. Implemented commits e9d614e09 and
 742dd08c3 and 3df5652d5; this remains intermediate implementation, not M3d-4b.2a review.
@@ -332,14 +332,25 @@ party stats and names, validate menu controls and support checked static
 publication. Reset/recycled-table tests preserve the original global words.
 1533590f2 contains the verified PC pool/COW increment. SRAM remains
 32,634 used / 134 free with no linked RAM growth; release ROM is unchanged.
-Envelope integrity and reference structure are NOT full semantic image validation and must not authorize
-load or commit. Next implement persistent-owner serialization/validation,
-selected-image loading, new-generation commit and COW-based repair publication,
-the complete M3d-1 power-cut acceptance matrix. Game owners now include all
+Envelope integrity alone never authorizes load or commit. Full-image
+admission now checks every owner, directory metadata, graph, records, CRCs
+and parity. New generations commit last, mirror exact bytes, and disable
+allocation on degraded redundancy. Selection rejects ambiguous generations,
+unequal ties and committed future versions/schemas without overwriting them.
+Game owners include all
 55 high-byte slots, hidden contest parties/eggs, partially owned Day Care,
 pending eggs, roamers, optional scalars and full-word dex flags. Capture
 does not mutate live owners; static load preflights before publication.
-Remaining owners include palettes, mail, Tower and Hall, plus extras and
-working-section restore. No architectural blocker has been established.
-No complete recovery proof exists yet. Full completion checks remain due.
+Palettes, 6+10 mail, six Tower history words, first/latest Hall, options,
+PRNG, paired Gauntlet stash, link/Crystal/RTC and all working sections now
+have stable adapters. Static publication preflights all owners before load.
+Scoped options, Pokemon/mail/time, Tower/Factory and link groups preserve
+unrelated serialized state. Unique erasures publish fresh PC records and
+a new committed directory; two erasures fail read-only. Capacity, repeated
+edits, working moves/swaps/releases and real production handle recycling pass.
+Every executed store was replayed for normal/first save, scoped saves,
+capacity save and repair, with fresh reset cuts across their phases.
+Next finish the remaining fault injections, interrupt/stack/canary/latency
+measurements, full acceptance sweep and required normal verification suite.
+No architectural blocker has been established. Completion checks remain due.
 Keep release SRAM, gameplay IDs and moves static; no production cutover.

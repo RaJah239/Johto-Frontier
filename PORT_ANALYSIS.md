@@ -2705,3 +2705,57 @@ the mutually exclusive storage adapters and asserts their absence from
 the normal link; its updated test passes in the 66-test codec run. Complete
 suite repetition is due after the remaining implementation. Memory and
 normal ROM hash remain unchanged. No phase completion is claimed.
+
+### Complete owners and transaction/repair increment
+
+b195be3da contains the frozen game/Factory increment. The next buildable
+increment implements palette keys/payloads, all sixteen mail records,
+eight Tower control bytes plus six words, and both 110-byte Hall teams.
+Inactive owners are canonical; live static adapters reject unavailable words
+before publication. The loader preflights all durable owners before touching
+options or the player. Frozen opaque spans cover options normalization,
+PRNG, bag cursors/Options5 checks, the full Gauntlet stash, link, Crystal and
+staged RTC bytes. Working SRAM is restored separately and is never evidence
+for image validity. Explicit groups preserve unrelated serialized player/map,
+PC, mail, facility and inventory state. The Pokemon/mail group retains the
+independent Pokepic low/high pair along with unchanged player/map bytes.
+
+The coordinator derives image bases from checked bank IDs. It fully validates
+both candidates, applies modular generation ordering, rejects unequal ties
+and half-range ambiguity, and preserves recognized committed future formats
+or schemas even when the other image is compatible. Neither-invalid status
+distinguishes blank, recognized interrupted and corrupt/unrecognized media.
+Initialization/overwrite requires an explicit authorized entry; normal begin
+never silently clears an unknown cartridge. Commit generates both referenced
+pool CRCs/parities, header/body CRCs and guard, rereads the invalid image,
+commits last, then mirrors exact verified bytes without resampling owners.
+Allocation is disabled during transactions and after degraded redundancy.
+
+Repair prefers a healthy image. Otherwise both candidates are independently
+proved read-only, trying each erasure candidate once per pool. The chosen
+recipes are rematerialized without repeating a search, written/read-verified
+into fresh COW entries, and published by a corrected directory/new generation.
+No damaged source record is overwritten. At 320 visible mons, one erasure
+in each pool succeeds; two in one pool preserve every cartridge byte. Full
+durable repair measured 7,045 single-speed frames for one erasure and 10,193
+for one in each pool in these fixtures. This slow corrupt-media path remains
+bounded; final interrupt/stack measurements follow. Full capacity permits
+18 dirty edits before clean save-required refusal, then a verified save
+restores capacity. Thirty-two repeat edits with completed-handoff map rebuilds
+preserve committed records. Working move/swap/release never edits image roots.
+
+The 268-test integrated run and seven subsequent capacity/recycling tests
+pass (275 total). Store traces replay actual SRAM writes against all 32 KiB,
+checking that replay exactly equals the real final cartridge. Every prefix
+admits only a complete expected old/new serialized image: normal save 12,869
+stores and first save 18,726 stores before the later scoped tests. Fresh
+emulators reset at 28/40 cuts respectively, plus repair cuts including COW
+record and working-pointer publication. Interrupted repair repeats from a
+complete virtual source or the committed corrected generation. The Factory
+proof now runs the real release collector/rebinding sequence: legacy handle
+1 changes 257 to 258, while the new canonical snapshot still returns 257 and
+all other original full words under the resulting recycled table.
+
+SRAM remains 32,634 used / 134 free. No linked WRAM/HRAM/address changes or
+normal ROM changes are introduced. Final fault, timing/canary and complete
+verification checks remain due; M3d-4b.2a is not yet marked complete.

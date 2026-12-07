@@ -1,0 +1,139 @@
+; Static publication is a separate gate from wire/catalog validity. Check
+; every durable owner before any option, identity or gameplay byte is exposed.
+StorageCheckStaticImage:
+	call StorageCheckImage
+	ret c
+	ld c, 0
+.game_word
+	call StorageReadGameWord
+	ld a, h
+	cp $ff ; only contextual game sentinels, already semantically admitted
+	jr z, .next_game
+	and a
+	jmp nz, StorageReferenceFailure
+	ld a, l
+	cp EGG
+	jmp nc, StorageReferenceFailure
+.next_game
+	inc c
+	ld a, c
+	cp 55
+	jr c, .game_word
+	ld hl, STORAGE_GAME_SEEN
+	call StorageGamePointer
+	call StorageCheckStaticDexSet
+	ret c
+	ld hl, wPokedexCaught
+	call StorageGamePointer
+	call StorageCheckStaticDexSet
+	ret c
+	ld de, $ba3
+	call StorageOffsetPointer
+	ld b, 32
+	ld c, 11
+	call StorageCheckStaticWords
+	ret c
+	ld de, $1699
+	call StorageOffsetPointer
+	ld b, 6
+	ld c, 2
+	call StorageCheckStaticWords
+	ret c
+	ld de, $16a6
+	call StorageOffsetPointer
+	ld b, 6
+	ld c, 18
+	call StorageCheckStaticWords
+	ret c
+	ld de, $1714
+	call StorageOffsetPointer
+	ld b, 6
+	ld c, 18
+	call StorageCheckStaticWords
+	ret c
+	ld c, 0
+.mail
+	call StorageMailPointer
+	ret c
+	ld de, 45
+	add hl, de
+	ld a, [hli]
+	cp EGG
+	jmp nc, StorageReferenceFailure
+	inc hl
+	ld a, [hl]
+	and a
+	jmp nz, StorageReferenceFailure
+	ld a, [STORAGE_OWNER_INDEX]
+	inc a
+	ld c, a
+	cp 16
+	jr c, .mail
+	ld c, 0
+.snapshot
+	ld a, [STORAGE_TARGET]
+	call StorageFactorySnapshotPointer
+	ret c
+	ld a, [hl]
+	and a
+	jr z, .next_snapshot
+	xor a
+	ld [STORAGE_OWNER_INDEX], a
+.member
+	ld a, [STORAGE_OWNER_KIND]
+	ld c, a
+	ld a, [STORAGE_OWNER_INDEX]
+	ld e, a
+	ld a, [STORAGE_TARGET]
+	call StorageReadFactoryMember
+	ret c
+	ld a, [STORAGE_STAGE + 49]
+	and a
+	jmp nz, StorageReferenceFailure
+	ld a, [STORAGE_STAGE + 48]
+	cp EGG
+	jmp nc, StorageReferenceFailure
+	ld hl, STORAGE_OWNER_INDEX
+	inc [hl]
+	ld a, [hl]
+	cp 6
+	jr c, .member
+.next_snapshot
+	ld a, [STORAGE_OWNER_KIND]
+	and a
+	ret nz
+	ld c, 1
+	jr .snapshot
+
+StorageCheckStaticWords:
+.word
+	ld a, [hli]
+	cp EGG
+	jmp nc, StorageReferenceFailure
+	ld a, [hl]
+	and a
+	jmp nz, StorageReferenceFailure
+	ld e, c
+	ld d, 0
+	dec e
+	add hl, de
+	dec b
+	jr nz, .word
+	and a
+	ret
+
+StorageLoadSelectedStatic::
+	call StorageSelectCommittedImage
+	ret c
+	call StorageCheckStaticImage
+	ret c ; a valid unavailable image must never be rewritten for load failure
+	call StorageRecoverCommitted
+	ret c
+	ld a, 1
+	call StorageLoadGame
+	ret c
+	ld a, 1
+	call StorageLoadPalettes
+	ret c
+	ld a, 1
+	jmp StorageLoadExtras
