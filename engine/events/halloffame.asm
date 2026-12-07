@@ -23,9 +23,8 @@ HallOfFame::
 	jr nc, .ok
 	inc [hl]
 .ok
-	farcall SaveGameData
 	call GetHallOfFameParty
-	farcall AddHallOfFameEntry
+	farcall SaveHallOfFameGame
 
 	xor a
 	ld [wGameLogicPaused], a
@@ -393,29 +392,17 @@ _HallOfFamePC:
 	db "    -Time Famer@"
 
 LoadHOFTeam:
+; Team wJumptableIndex (0 latest, 1 first) of the committed image into
+; wHallOfFameTemp. Returns c when there is none.
 	ld a, [wJumptableIndex]
-	cp NUM_HOF_TEAMS
-	jr nc, .invalid
-	ld hl, sHallOfFame
-	ld bc, wHallOfFameTempEnd - wHallOfFameTemp + 1
-	call AddNTimes
-	ld a, BANK(sHallOfFame)
-	call OpenSRAM
-	ld a, [hl]
-	and a
-	jr z, .absent
+	ld c, a
+	newfarcall StorageProdLoadHallTeam
+	ret c
+	ld hl, wOTPartyMons
 	ld de, wHallOfFameTemp
 	ld bc, wHallOfFameTempEnd - wHallOfFameTemp + 1
 	call CopyBytes
-	call CloseSRAM
 	and a
-	ret
-
-.absent
-	call CloseSRAM
-
-.invalid
-	scf
 	ret
 
 DisplayHOFMon:

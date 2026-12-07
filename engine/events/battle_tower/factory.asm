@@ -78,8 +78,10 @@ BattleFactory_LoadBattleParty::
 	call BattleFactory_ReadByte
 	cp BATTLE_FACTORY_CHECK
 	jr nz, .initialize
-	ld hl, sBattleFactoryTeam
-	call BattleFactory_ReadByte
+	ld a, BANK(sBattleFactoryTeam)
+	call OpenSRAM
+	ld a, [sBattleFactoryTeam]
+	call CloseSRAM
 	cp PARTY_LENGTH
 	jr z, .load
 .initialize
@@ -96,40 +98,70 @@ BattleFactory_LoadBattleParty::
 
 BattleFactory_SaveTeam::
 	ld de, sBattleFactoryTeam
+	ld a, BANK(sBattleFactoryTeam)
 	call BattleFactory_SaveParty
 	ld a, BATTLE_FACTORY_CHECK
 	ld hl, sBattleFactoryCheck
-	jr BattleFactory_WriteByte
+	call BattleFactory_WriteByte
+	farjp StorageProdSaveTowerFactory
 
 BattleFactory_SaveOffers::
 	ld de, sBattleFactoryOffers
+	ld a, BANK(sBattleFactoryOffers)
 BattleFactory_SaveParty:
-	ld a, BANK(sBattleFactoryTeam)
+; The stored list holds species high bytes (zero); records keep the low byte.
 	call OpenSRAM
+	push de
 	ld hl, wPartyCount
 	ld bc, BATTLE_FACTORY_PARTY_DATA_LENGTH
 	ld a, BANK(wPartyCount)
 	call FarCopyWRAM
+	pop hl
+	inc hl
+	ld b, PARTY_LENGTH
+	xor a
+.high
+	ld [hli], a
+	dec b
+	jr nz, .high
 	jmp CloseSRAM
 
 BattleFactory_LoadTeam::
 	ld hl, sBattleFactoryTeam
+	ld a, BANK(sBattleFactoryTeam)
 	jr BattleFactory_LoadParty
 
 BattleFactory_LoadOffers::
 	ld hl, sBattleFactoryOffers
+	ld a, BANK(sBattleFactoryOffers)
 BattleFactory_LoadParty:
-	ld a, BANK(sBattleFactoryTeam)
 	call OpenSRAM
 	ld de, wPartyCount
 	ld bc, BATTLE_FACTORY_PARTY_DATA_LENGTH
 	ld a, BANK(wPartyCount)
 	call FarCopyWRAM
-	jmp CloseSRAM
+	call CloseSRAM
+; Rebuild the live species list from the records.
+	ld hl, wPartyMons
+	ld de, wPartySpecies
+	ld b, PARTY_LENGTH
+.list
+	ld a, [hl]
+	ld [de], a
+	inc de
+	ld a, l
+	add PARTYMON_STRUCT_LENGTH
+	ld l, a
+	jr nc, .next
+	inc h
+.next
+	dec b
+	jr nz, .list
+	ret
 
 BattleFactory_ReadByte::
 ; Read SRAM byte hl; preserve the other registers and WRAM bank.
-	ld a, BANK(sBattleFactoryTeam)
+	ld a, BANK(sBattleFactoryCheck)
 	call OpenSRAM
 	ld a, [hl]
 	jmp CloseSRAM
@@ -137,7 +169,7 @@ BattleFactory_ReadByte::
 BattleFactory_WriteByte::
 ; Write a to SRAM byte hl.
 	push af
-	ld a, BANK(sBattleFactoryTeam)
+	ld a, BANK(sBattleFactoryCheck)
 	call OpenSRAM
 	pop af
 	ld [hl], a

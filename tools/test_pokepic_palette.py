@@ -10,6 +10,10 @@ def check(rom):
     game = Game(rom)
     gb = game.gb
     game.boot("NewGame")
+    # Route 12's wandering objects, and so the dynamic object palette order,
+    # follow the PRNG, whose boot seed varies with start-up timing. Pin it.
+    seed = gb.symbol_lookup("hRandomState")[1]
+    gb.memory[seed:seed + 4] = (305419896).to_bytes(4, "little")
     gb.tick(90, False)
 
     bank, address = gb.symbol_lookup("ScriptCommandTable")

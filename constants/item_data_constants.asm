@@ -69,6 +69,7 @@ DEF MAIL_LINE_LENGTH      EQU $10
 DEF MAIL_MSG_LENGTH       EQU $20
 DEF MAILBOX_CAPACITY      EQU 10
 DEF MAIL_STRUCT_LENGTH    EQU $2f ; mailmsg struct
+DEF MAIL_SRAM_STRUCT_LENGTH EQU MAIL_STRUCT_LENGTH + 1 ; plus the species high byte
 
 ; held item effects
 	const_def

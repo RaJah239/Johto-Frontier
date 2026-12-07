@@ -358,26 +358,6 @@ VRAM $00
 	"VRAM0"
 VRAM $01
 	"VRAM1"
-SRAM $00
-	"Scratch"
-	org $a600
-	"SRAM Bank 0"
-	"GG Bag Stash Backup"
-	"Battle Factory Rentals"
-	org $b200
-	"Backup Save"
-SRAM $01
-	"Save"
-	"Box Metadata"
-	"Link Battle Data"
-	"SRAM Hall of Fame"
-	"SRAM Crystal Data"
-	"SRAM Battle Tower"
-	"GG Bag Stash Save"
-SRAM $02
-	"PokeDB Bank 1"
-SRAM $03
-	"PokeDB Bank 2"
 HRAM
 	"OAM DMA"
 	"HRAM"

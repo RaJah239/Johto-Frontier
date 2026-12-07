@@ -232,6 +232,8 @@ CopyBTTrainer_FromBT_OT_TowBT_OTTemp:
 	ld hl, sNrOfBeatenBattleTowerTrainers
 	inc [hl]
 	call CloseSRAM
+	; The challenge must stay interrupted across a reset, so commit it now.
+	farjp StorageProdSaveTowerFactory
 SkipBattleTowerTrainer:
 	ret
 
@@ -273,7 +275,8 @@ ResetBattleTowerTrainersSRAM:
 	xor a
 	ld [sNrOfBeatenBattleTowerTrainers], a
 
-	jmp CloseSRAM
+	call CloseSRAM
+	farjp StorageProdSaveTowerFactory
 
 
 BattleTower_GiveReward:
@@ -310,14 +313,17 @@ BattleTowerAction_1C:
 	call OpenSRAM
 	ld a, BATTLETOWER_WON_CHALLENGE
 	ld [sBattleTowerChallengeState], a
-	jmp CloseSRAM
+	call CloseSRAM
+	farjp StorageProdSaveTowerFactory
 
 BattleTowerAction_1D:
 	ld a, BANK(sBattleTowerChallengeState)
 	call OpenSRAM
 	ld a, BATTLETOWER_RECEIVED_REWARD
 	ld [sBattleTowerChallengeState], a
-	jmp CloseSRAM
+	call CloseSRAM
+	; The reward and its items and points are one consistency group.
+	farjp StorageProdSaveTowerReward
 
 BattleTower_SaveOptions:
 	farjp SaveOptions
@@ -382,7 +388,8 @@ SetBattleTowerChallengeState:
 	call OpenSRAM
 	ld a, c
 	ld [sBattleTowerChallengeState], a
-	jmp CloseSRAM
+	call CloseSRAM
+	farjp StorageProdSaveTowerFactory
 
 SaveBattleTowerLevelGroup:
 	ld a, BANK(sBTChoiceOfLevelGroup)

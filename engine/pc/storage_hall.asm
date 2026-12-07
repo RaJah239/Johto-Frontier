@@ -79,7 +79,7 @@ StorageCheckHallTeam:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	call SpeciesCheckMembership
+	call StorageMemberCheck
 	ret c
 	jr .next
 .unused
@@ -181,7 +181,7 @@ StorageCaptureHallTeam::
 	call StorageReadLiveByte
 	call StorageResolveSpeciesID
 	jr c, .reject
-	call SpeciesCheckMembership
+	call StorageMemberCheck
 	jr c, .reject
 	pop de
 	ld a, l

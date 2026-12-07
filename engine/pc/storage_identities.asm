@@ -3,6 +3,15 @@
 ; and table for the entire capture. No ISR may use the shared stage.
 DEF STORAGE_OWNER_MODE EQU $d54f ; 0 static byte species, 1 frozen mapped IDs
 
+; The predicate lives in the dormant index bank in production. Both helpers
+; preserve the stable carry/A/HL failure contract of IndexFailure.
+IF DEF(STORAGE_MAPPED_IDS)
+StorageMemberCheck:
+	jr SpeciesCheckMembership
+ELSE
+StorageMemberCheck:
+	farjp SpeciesCheckMembership
+ENDC
 ; A live byte -> HL stable species/empty/egg/end word. BC/DE and banks
 ; preserved. Callers decide which contextual sentinels are legal.
 StorageResolveSpeciesID::
@@ -27,6 +36,7 @@ StorageResolveSpeciesID::
 	ld h, 0
 	jr .ordinary
 .mapped
+IF DEF(STORAGE_MAPPED_IDS)
 	ld a, c
 	cp MON_TABLE_ENTRIES + 1
 	jr nc, .bad
@@ -44,8 +54,11 @@ StorageResolveSpeciesID::
 	call StorageLoadMappedSpecies
 	pop af
 	ldh [rSVBK], a
+ELSE
+	jr .bad ; production gameplay IDs are static until activation is approved
+ENDC
 .ordinary
-	call SpeciesCheckMembership
+	call StorageMemberCheck
 	jr c, .bad
 	jr .success
 .empty
@@ -71,18 +84,26 @@ StorageResolveSpeciesID::
 	pop bc
 	ret
 
+IF DEF(STORAGE_MAPPED_IDS)
 StorageLoadMappedSpecies:
 	___conversion_table_load wPokemonIndexTable, MON_TABLE
+ENDC
+
+StorageIndexFailure:
+	ld hl, 0
+	xor a
+	scf
+	ret
 
 ; Static live move IDs retain their global values in format 1. The wire
 ; codec keeps 12-bit packing; uninstalled future moves are not admitted.
 StorageCheckMoveWord:
 	ld a, h
 	and a
-	jmp nz, IndexFailure
+	jr nz, StorageIndexFailure
 	ld a, l
 	cp NUM_ATTACKS + 1
-	jmp nc, IndexFailure
+	jr nc, StorageIndexFailure
 	and a
 	ret
 
@@ -91,7 +112,7 @@ StorageCheckStagedPCIdentities:
 	ld l, a
 	ld a, [STORAGE_STAGE + 48]
 	ld h, a
-	call SpeciesCheckMembership
+	call StorageMemberCheck
 	ret c
 FOR storage_identity_slot, 0, 4
 	ld a, [STORAGE_STAGE + 49 + storage_identity_slot * 2]

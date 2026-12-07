@@ -1062,7 +1062,7 @@ RemoveMonFromPartyPartial:
 	ret z
 	; Shift our mail messages up.
 	ld hl, sPartyMail
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call AddNTimes
 	push hl
 	add hl, bc
@@ -1072,11 +1072,11 @@ RemoveMonFromPartyPartial:
 .loop2
 	push bc
 	push hl
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call CopyBytes
 	pop hl
 	push hl
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	add hl, bc
 	pop de
 	pop bc

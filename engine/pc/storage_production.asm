@@ -1,0 +1,605 @@
+; Production adapter for the approved M3d-1 storage kernel. It shares the
+; kernel's ROM bank, so private kernel labels are called directly. Every
+; public entry opens SRAM bank 1, selects WRAM bank 5 for the kernel scratch
+; and restores both. Gameplay IDs remain static (owner mode 0).
+
+DEF STORAGE_MODE_STATIC EQU 0
+
+; HL = routine in this bank. Returns its carry and A. Clobbers B, C, D, E, H, L.
+StorageBracket:
+	ldh a, [rSVBK]
+	push af
+	ld a, 5
+	ldh [rSVBK], a
+	push hl
+	ld a, 1
+	call OpenSRAM
+	pop hl
+	call _hl_
+	ld b, a
+	sbc a
+	ld c, a
+	call CloseSRAM
+	pop af
+	ldh [rSVBK], a
+	ld a, c
+	add a
+	ld a, b
+	ret
+
+; Frozen contest context for StorageCaptureGame (C): zero outside the Bug
+; Contest, otherwise the real party length hidden by ContestDropOffMons.
+; The party lives in WRAM bank 1, so it is read through StorageReadLiveByte.
+StorageContestContext:
+	ld hl, wStatusFlags2
+	call StorageReadLiveByte
+	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, a
+	jr z, .none
+	ld hl, wPartyCount
+	call StorageReadLiveByte
+	cp 1
+	jr nz, .none
+	ld hl, wBugContestSecondPartySpecies
+	call StorageReadLiveByte
+	ld c, 1
+	cp -1
+	ret z
+	inc c
+	ld hl, wPartySpecies + 2
+.scan
+	push bc
+	call StorageReadLiveByte
+	pop bc
+	cp -1
+	ret z
+	inc hl
+	inc c
+	ld a, c
+	cp PARTY_LENGTH
+	jr c, .scan
+	ret
+.none
+	ld c, 0
+	ret
+
+; Boot preview: admit a complete image, then expose only options and the
+; few menu fields. Success returns the selected bank; failure the kernel
+; code (2 ambiguous, 3 blank, 4 interrupted, 5 unsupported, 6 corrupt).
+StorageProdPreview::
+	ld hl, .body
+	jr StorageBracket
+.body
+	xor a
+	ld [STORAGE_ALLOCATION_STATUS], a
+	call StorageSelectCommittedImage
+	ret c
+	call StorageSelectImage
+	ld de, $20
+	ld hl, wOptions
+	ld bc, 7
+	call StorageLiveIn
+	ld de, $d15
+	ld hl, wOptions5
+	ld bc, 1
+	call StorageLiveIn
+	ld de, $27 + wStartDay - wPlayerData
+	ld hl, wStartDay
+	ld bc, 8
+	call StorageLiveIn
+	ld de, $27 + wStatusFlags - wPlayerData
+	ld hl, wStatusFlags
+	ld bc, 1
+	call StorageLiveIn
+	ld de, $27 + wNumKeyItems - wPlayerData
+	ld hl, wNumKeyItems
+	ld bc, wNumBalls - wNumKeyItems
+	call StorageLiveIn
+	ld de, $27 + wEventFlags + EVENT_LEAGUE_HARD_MODE_LOCKED / 8 - wPlayerData
+	ld hl, wEventFlags + EVENT_LEAGUE_HARD_MODE_LOCKED / 8
+	ld bc, 1
+	call StorageLiveIn
+	and a
+	ret
+
+; DE image offset, HL live WRAM destination (bank 0 or 1), BC length. The
+; SRAM image is STORAGE_TARGET. Clobbers all registers. Returns nc.
+StorageLiveIn:
+	push hl
+	push bc
+	call StorageOffsetPointer
+	pop bc
+	pop de
+.byte
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	ld a, [hli]
+	push af
+	ld a, 1
+	ldh [rSVBK], a
+	pop af
+	ld [de], a
+	inc de
+	ld a, 5
+	ldh [rSVBK], a
+	dec bc
+	ld a, b
+	or c
+	jr nz, .byte
+	and a
+	ret
+
+; Complete load. Healthy selection restores working data and mirrors the
+; peer; corrupt or interrupted media is repaired once, but media whose
+; owners are merely unavailable is never rewritten. Live state changes only
+; after complete preflight.
+StorageProdLoad::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	call StorageBootClockFlags
+	push af
+	call .load
+	pop bc
+	ret c
+	jmp StorageMergeClockFlags
+.load
+	xor a
+	ld [STORAGE_ALLOCATION_STATUS], a
+	call StorageSelectCommittedImage
+	jr nc, .selected
+	cp 4
+	jr z, .repair
+	cp 6
+	jr z, .repair
+	scf
+	ret
+.selected
+	call StorageCheckStaticPayload
+	ret c
+	ld a, [STORAGE_TARGET]
+	call StorageRestoreSelectedCommitted
+	ret c
+	jr .live
+.repair
+	call StorageRepairAndRecover
+	ret c
+	call StorageCheckStaticPayload
+	ret c
+.live
+	call StorageLoadRestoredStatic
+	ret c
+	; A challenge saved in the received-reward state resumes as won.
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld a, [sBattleTowerChallengeState]
+	cp BATTLETOWER_RECEIVED_REWARD
+	jr nz, .done
+	ld a, BATTLETOWER_WON_CHALLENGE
+	ld [sBattleTowerChallengeState], a
+.done
+	and a
+	ret
+
+; Full atomic save. Anything but SAVE_FILE_VALID is a new game or media
+; the caller has already authorized overwriting: the explicit initialization.
+; Otherwise a complete committed source is required. Hall of Fame is
+; retained from the source image.
+StorageProdSaveFull::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	ld a, [wSaveFileExists]
+	cp SAVE_FILE_VALID
+	jr nz, .authorized
+	call StorageBeginTransaction
+	jr .begun
+.authorized
+	call StorageInitializeAuthorizedDraft
+.begun
+	ret c
+	call StorageSaveBody
+	jmp c, StorageAbortTransaction
+	jmp StorageScopedCommit
+
+; Everything but the commit. Shared with the Hall of Fame induction save.
+StorageSaveBody:
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld a, [sBattleTowerChallengeState]
+	cp BATTLETOWER_RECEIVED_REWARD
+	jr nz, .tower_ok
+	xor a
+	ld [sBattleTowerChallengeState], a
+.tower_ok
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	call StorageCaptureWorking
+	ret c
+	call StorageContestContext
+	ld b, STORAGE_MODE_STATIC
+	ld a, [STORAGE_TARGET]
+	call StorageCaptureGame
+	ret c
+	ld a, [STORAGE_TARGET]
+	call StorageCapturePalettes
+	ret c
+	ld a, [STORAGE_TARGET]
+	jmp StorageCaptureExtras
+
+; Champion save: the induction is staged in the same invalid image. The
+; caller has copied the 104-byte display team into wOTPartyMons (WRAM 1).
+StorageProdSaveHall::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	call StorageBeginTransaction
+	ret c
+	call StorageSaveBody
+	jr c, StorageAbortTransaction
+	ld de, wOTPartyMons
+	ld b, STORAGE_MODE_STATIC
+	ld a, [STORAGE_TARGET]
+	call StorageStageHallInduction
+	jr c, StorageAbortTransaction
+	jr StorageScopedCommit
+
+; One consistency group, committed atomically over the selected image.
+; Options, clock and PRNG, link records, inventory, Tower rewards, Tower
+; and Factory state, palettes, and the link-trade Pokemon and mail block.
+MACRO storage_scoped_entry
+\1::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	ld hl, \2
+	jr StorageScopedGroup
+ENDM
+
+	storage_scoped_entry StorageProdSaveOptions, StorageCaptureOptions
+	storage_scoped_entry StorageProdSaveClock, StorageCaptureClockAndRandom
+	storage_scoped_entry StorageProdSaveLink, StorageCaptureLinkGroup
+	storage_scoped_entry StorageProdSaveInventory, StorageCaptureInventoryGroup
+
+; HL = capture routine taking the draft bank in A and B/C = species mode and
+; context. A precommit failure restores the committed pair; a committed but
+; degraded result (A=2) is reported without recovery.
+StorageScopedGroup:
+	push hl
+	call StorageBeginTransaction
+	pop hl
+	ret c
+	ld bc, STORAGE_MODE_STATIC << 8
+	ld a, [STORAGE_TARGET]
+	call _hl_
+	jr c, StorageAbortTransaction
+StorageScopedCommit:
+	ld a, [STORAGE_TARGET]
+	call StorageCommitDraft
+	ret nc
+	cp 2
+	ret z
+	; fallthrough
+StorageAbortTransaction:
+	push af
+	call StorageRecoverCommitted
+	pop af
+	scf
+	ret
+
+	storage_scoped_entry StorageProdSaveTowerReward, StorageCaptureTowerRewardGroup
+	storage_scoped_entry StorageProdSaveTowerFactory, StorageCaptureTowerFactoryGroup
+	storage_scoped_entry StorageProdSaveTrade, StorageCapturePokemonMailGroup
+	storage_scoped_entry StorageProdSavePalettes, StorageCapturePalettes
+
+; Bank of the committed image the live game was admitted from. Carry when
+; no complete image is held: a new game before its first save.
+StorageCommittedBank:
+	ld a, [STORAGE_ALLOCATION_STATUS]
+	bit 7, a
+	jr z, .none
+	and 3
+	jr z, .none
+	cp 1
+	ld a, 1
+	jr nz, .done
+	xor a
+.done
+	and a
+	ret
+.none
+	scf
+	ret
+
+; Nc when the saved player ID equals the live one.
+StorageProdCompareID::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	call StorageCommittedBank
+	ret c
+	call StorageSelectImage
+	ret c
+	call StorageImageBase
+	ld de, $27 + wPlayerID - wPlayerData
+	add hl, de
+	ld a, [hli]
+	ld d, a
+	ld e, [hl]
+	ld hl, wPlayerID
+	call StorageReadLiveByte
+	cp d
+	jr nz, .different
+	ld hl, wPlayerID + 1
+	call StorageReadLiveByte
+	cp e
+	ret z
+.different
+	scf
+	ret
+
+; Saved party after a Tower, Factory or link flow.
+StorageProdLoadPokemonData::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	call StorageCommittedBank
+	ret c
+	call StorageSelectImage
+	ret c
+	jmp StorageLoadPartyOnly
+
+; New game: disposable working state is cleared, and every complete image
+; still on the cartridge keeps owning its PC records until the first save.
+StorageProdNewGame::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	call StorageBootClockFlags
+	push af
+	call .init
+	pop bc
+	ret c
+	jr StorageMergeClockFlags
+.init
+	call StorageInitializeWorking
+	ret c
+	; Committed-image mask: bit 0 image B, bit 1 image A.
+	xor a
+	call StorageCheckImage
+	sbc a
+	inc a
+	push af
+	ld a, 1
+	call StorageCheckImage
+	sbc a
+	inc a
+	add a
+	pop bc
+	or b
+	jmp StorageBuildAdmittedAllocationMap
+
+; Day-count flags recorded since this boot began survive the restore.
+StorageBootClockFlags:
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld a, [sRTCStatusFlags]
+	and $e0
+	ret
+StorageMergeClockFlags:
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld a, [sRTCStatusFlags]
+	or b
+	ld [sRTCStatusFlags], a
+	and a
+	ret
+
+; PC record access. DE = pool (1..2) and entry (1..174).
+; Decodes into wEncodedBufferMon (47 raw savemon bytes). Carry on failure.
+StorageProdReadRecord::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	ld a, d
+	inc a
+	ld [MBC3SRamBank], a
+	ld hl, $a000
+	ld bc, 47
+	ld a, e
+	dec a
+	call AddNTimes
+	ld de, STORAGE_STAGE
+	ld bc, 47
+	call CopyBytes
+	ld hl, STORAGE_STAGE
+	call PackedPC_Decode
+	ret c
+	ld hl, STORAGE_STAGE
+	ld de, wEncodedBufferMon
+	ld b, 47
+.copy
+	ld a, [hli]
+	ld c, a
+	ld a, 1
+	ldh [rSVBK], a
+	ld a, c
+	ld [de], a
+	ld a, 5
+	ldh [rSVBK], a
+	inc de
+	dec b
+	jr nz, .copy
+	and a
+	ret
+
+; BC = zero-based visible slot. The 47 raw bytes in wEncodedBufferMon are
+; checked, packed and published copy-on-write. Carry with A=1 when a save
+; is needed to free entries, A=2 when none can be freed. A rebuilt map
+; then releases the entry the slot no longer references.
+StorageProdWriteRecord::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	push bc
+	ld hl, wEncodedBufferMon
+	ld de, STORAGE_STAGE
+	ld b, 47
+.copy
+	ld a, 1
+	ldh [rSVBK], a
+	ld a, [hli]
+	ld c, a
+	ld a, 5
+	ldh [rSVBK], a
+	ld a, c
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .copy
+	ld hl, STORAGE_STAGE
+	ld a, [hl]
+	ld [STORAGE_STAGE + 47], a
+	ld a, [STORAGE_STAGE + 2]
+	ld [STORAGE_STAGE + 49], a
+	ld a, [STORAGE_STAGE + 3]
+	ld [STORAGE_STAGE + 51], a
+	ld a, [STORAGE_STAGE + 4]
+	ld [STORAGE_STAGE + 53], a
+	ld a, [STORAGE_STAGE + 5]
+	ld [STORAGE_STAGE + 55], a
+	xor a
+	ld [STORAGE_STAGE + 48], a
+	ld [STORAGE_STAGE + 50], a
+	ld [STORAGE_STAGE + 52], a
+	ld [STORAGE_STAGE + 54], a
+	ld [STORAGE_STAGE + 56], a
+	ld a, [STORAGE_STAGE + 29]
+	sub EGG
+	jr z, .egg
+	ld a, 1
+.egg
+	; a = 0 for an egg, 1 for a normal mon
+	xor 1
+	ld [STORAGE_STAGE + 57], a
+	ld hl, STORAGE_STAGE
+	call PackedPC_Encode
+	jr c, .fail
+	pop bc
+	call StorageCOWPutRecord
+	ret c
+	jr StorageRebuildMap
+.fail
+	pop bc
+	ret
+
+; Release or swap visible slots, then drop references that vanished.
+StorageProdReleaseSlot::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	call StorageReleaseWorkingSlot
+	ret c
+	jr StorageRebuildMap
+
+StorageProdSwapSlots::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	jmp StorageSwapWorkingSlots
+
+; Rebuild the allocation map from the committed images and the working
+; directory, with the mask the live game was admitted with.
+StorageRebuildMap:
+	ld a, [STORAGE_ALLOCATION_STATUS]
+	bit 7, a
+	jr z, .unavailable
+	and 3
+	jmp StorageBuildAdmittedAllocationMap
+.unavailable
+	and a
+	ret
+
+; Preserves BC, DE and HL.
+StorageProdRebuildMap::
+	push hl
+	push de
+	push bc
+	ld hl, StorageRebuildMap
+	call StorageBracket
+	pop bc
+	pop de
+	pop hl
+	ret
+
+; A = unreserved entries beyond the safety slack, saturated at 255. Zero
+; while allocation is unavailable. Preserves BC, DE and HL.
+StorageProdFreeEntries::
+	push hl
+	push de
+	push bc
+	ld hl, .body
+	call StorageBracket
+	pop bc
+	pop de
+	pop hl
+	ret
+.body
+	ld a, [STORAGE_ALLOCATION_STATUS]
+	bit 7, a
+	jr z, .none
+	ld a, 2
+	ldh [rSVBK], a
+	ld hl, STORAGE_ALLOCATION
+	ld b, 22
+	call StorageCountBits
+	ld c, a
+	ld b, 22
+	call StorageCountBits
+	ld b, a
+	ld a, 5
+	ldh [rSVBK], a
+	; free = 348 - (used1 + used2); each pool contributes 174 - used.
+	ld a, MONDB_ENTRIES
+	sub c
+	ld c, a
+	ld a, MONDB_ENTRIES
+	sub b
+	add c
+	jr nc, .slack
+	ld a, 255
+.slack
+	sub MIN_MONDB_SLACK
+	ret nc
+.none
+	xor a
+	and a
+	ret
+
+; HL bitmap, B bytes -> A set bits (WRAM bank selected by the caller).
+StorageCountBits:
+	ld e, 0
+.byte
+	ld a, [hli]
+	ld d, 8
+.bit
+	rra
+	jr nc, .clear
+	inc e
+.clear
+	dec d
+	jr nz, .bit
+	dec b
+	jr nz, .byte
+	ld a, e
+	ret
+
+; Saved Hall of Fame team C (0 latest, 1 first) into wOTPartyMons as the
+; 104-byte display team. Carry when absent.
+StorageProdLoadHallTeam::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	call StorageCommittedBank
+	ret c
+	ld de, wOTPartyMons
+	jmp StorageLoadHallTeam

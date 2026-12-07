@@ -106,6 +106,11 @@ _SavedTheGameText::
 	line "the game."
 	done
 
+_CouldntSaveTheGameText::
+	text "Couldn't save!"
+	line "Nothing changed."
+	prompt
+
 _AnotherSaveFileText::
 	text "Another save file"
 	line "exists! Overwrite?"

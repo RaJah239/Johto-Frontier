@@ -74,14 +74,20 @@ SaveRTC:
 	jmp CloseSRAM
 
 StartClock::
+	; Status flags recorded from here on belong to this boot alone.
+	ld a, BANK(sRTCStatusFlags)
+	call OpenSRAM
+	xor a
+	ld [sRTCStatusFlags], a
+	call CloseSRAM
 	call GetClock
 	call _FixDays
 	call FixDays
-	jr nc, StartRTC
+	jmp nc, StartRTC
 	; bit 5: Day count exceeds 139
 	; bit 6: Day count exceeds 255
 	call RecordRTCStatus ; set flag on sRTCStatusFlags
-	jr StartRTC
+	jmp StartRTC
 
 _FixDays:
 	ld hl, hRTCDayHi

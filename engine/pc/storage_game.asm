@@ -332,7 +332,7 @@ StorageCheckGame::
 	jr z, .next
 .required
 	push bc
-	call SpeciesCheckMembership
+	call StorageMemberCheck
 	pop bc
 	ret c
 .next
@@ -438,7 +438,7 @@ StorageCheckDexSet:
 	push hl
 	ld h, d
 	ld l, e
-	call SpeciesCheckMembership
+	call StorageMemberCheck
 	pop hl
 	pop de
 	pop bc
@@ -471,6 +471,36 @@ StorageLoadGame::
 	call StorageGamePointer
 	call StorageCheckStaticDexSet
 	ret c
+	call StorageLoadPreflight
+	ret c
+	ld hl, wPlayerData
+	call StorageGamePointer
+	ld de, wPlayerData
+	ld bc, 2934
+	call StorageLoadGameBytes
+	call StorageRestoreList
+	jmp StorageLoadGameTail
+
+; Party block only: the player's saved party after a Tower, Factory or
+; link flow. Everything else in the live game is left untouched.
+StorageLoadPartyOnly::
+	call StorageCheckGame
+	ret c
+	ld a, [STORAGE_GAME_CONTEXT]
+	and a
+	jmp nz, StorageReferenceFailure
+	call StorageLoadPreflight
+	ret c
+	ld hl, wPokemonData
+	call StorageGamePointer
+	ld de, wPokemonData
+	ld bc, wPokemonDataEnd - wPokemonData
+	call StorageLoadGameBytes
+	call StorageRestoreList
+	and a
+	ret
+
+StorageLoadPreflight:
 	ld c, 0
 .preflight
 	call StorageReadGameWord
@@ -492,10 +522,10 @@ StorageLoadGame::
 	ld a, c
 	cp 55
 	jr c, .preflight
-	ld hl, wPlayerData
-	call StorageGamePointer
-	ld de, wPlayerData
-	ld bc, 2934
+	and a
+	ret
+
+StorageLoadGameBytes:
 .copy
 	ld a, [hli]
 	call StorageWriteLiveByte
@@ -504,7 +534,10 @@ StorageLoadGame::
 	ld a, b
 	or c
 	jr nz, .copy
-	; Restore ordinary byte list entries, retaining the hidden second end.
+	ret
+
+; Restore ordinary byte list entries, retaining the hidden second end.
+StorageRestoreList:
 	xor a
 	ld [STORAGE_GAME_INDEX], a
 .list
@@ -548,6 +581,9 @@ StorageLoadGame::
 	inc [hl]
 	jr .list
 .lists_done
+	ret
+
+StorageLoadGameTail:
 	; Scalar sentinels use their existing byte values. Ordinary lows were
 	; copied verbatim; high bytes are disposable serialization workspace.
 	ld hl, STORAGE_GAME_SEEN

@@ -132,6 +132,13 @@ def test_tower_loading_context(state, p, trial):
     # as the stable result is back. Do not change IE or the display mode.
     with Game() as g:
         g.load_state(state)
+        # The Tower flow's sweep must straddle a frame boundary for the IRQ
+        # observation below; the species sequence follows the PRNG, whose
+        # boot seed varies with start-up timing. Pin it, and the list's
+        # hidden second end, which the storage restore writes canonically.
+        seed = g.symbol('hRandomState')[1]
+        g.gb.memory[seed:seed + 4] = (305419896).to_bytes(4, 'little')
+        g.write('wPartyEnd', b'\xff')
         m, r = g.gb.memory, g.gb.register_file
         seen, sweeps, sp, interrupts, service = [], [], [], [], []
         if trial != 'observe':

@@ -31,7 +31,9 @@ StorageTestVBlank::
 	reti
 
 SECTION "Storage Test Code", ROMX[$4000], BANK[$75]
-DEF ISOLATED_STORAGE EQU 1
+DEF STORAGE_FIXED_SECTION EQU 1
+DEF STORAGE_FAST_CHECKSUM EQU 1
+DEF STORAGE_MAPPED_IDS EQU 1
 INCLUDE "engine/pc/packed_codec.asm"
 INCLUDE "engine/pc/storage_integrity.asm"
 INCLUDE "engine/pc/storage_mirror.asm"

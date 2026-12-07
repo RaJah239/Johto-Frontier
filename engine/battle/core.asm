@@ -8247,6 +8247,8 @@ DisplayLinkBattleResult:
 
 	call CloseSRAM
 
+	; The record is committed with its own group, not at the next save.
+	farcall StorageProdSaveLink
 	call WaitPressAorB_BlinkCursor
 	jmp ClearTilemap
 

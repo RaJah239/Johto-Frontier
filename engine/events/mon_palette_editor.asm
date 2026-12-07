@@ -602,89 +602,6 @@ INCBIN "gfx/debug/color_test.2bpp"
 ; Save/load
 ; ----------------------------------------------------------------------
 
-; Copy the runtime store to the main save slot. The caller must have the
-; "Save" SRAM bank open.
-SaveMonPalOverridesToSRAM::
-	ld hl, sMonPalOverrides
-	jr _SaveMonPalOverrides
-
-; Copy the runtime store to the backup save slot. The caller must have
-; the "Backup Save" SRAM bank open.
-SaveBackupMonPalOverridesToSRAM::
-	ld hl, sBackupMonPalOverrides
-	; fallthrough
-
-_SaveMonPalOverrides:
-; hl = destination struct (count, check, entries)
-	ld d, h
-	ld e, l
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wMonPalOverrideCount)
-	ldh [rSVBK], a
-	ld a, [wMonPalOverrideCount]
-	ld [de], a
-	inc de
-	ld a, SAVE_CHECK_VALUE_1
-	ld [de], a
-	inc de
-	ld hl, wMonPalOverrideEntries
-	ld bc, MAX_MON_PAL_OVERRIDES * MON_PAL_OVERRIDE_SIZE
-	call CopyBytes
-	pop af
-	ldh [rSVBK], a
-	ret
-
-; Restore the runtime store from the main save slot.
-LoadMonPalOverridesFromSRAM::
-	ld hl, sMonPalOverrides
-	jr _LoadMonPalOverrides
-
-; Restore the runtime store from the backup save slot.
-LoadBackupMonPalOverridesFromSRAM::
-	ld hl, sBackupMonPalOverrides
-	; fallthrough
-
-_LoadMonPalOverrides:
-; hl = source struct (count, check, entries)
-	ld d, h
-	ld e, l
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wMonPalOverrideCount)
-	ldh [rSVBK], a
-	ld a, [de]
-	ld b, a
-	inc de
-	ld a, [de]
-	cp SAVE_CHECK_VALUE_1
-	jr nz, .invalid
-	inc de
-	ld a, b
-	cp MAX_MON_PAL_OVERRIDES + 1
-	jr c, .count_ok
-	ld a, MAX_MON_PAL_OVERRIDES
-.count_ok
-	ld [wMonPalOverrideCount], a
-	; CopyBytes goes hl -> de, so the SRAM cursor (currently in de,
-	; already advanced past count and check) must be the source and the
-	; WRAM store the destination. de covers both the main and backup
-	; slots, since they share this routine.
-	ld h, d
-	ld l, e
-	ld de, wMonPalOverrideEntries
-	ld bc, MAX_MON_PAL_OVERRIDES * MON_PAL_OVERRIDE_SIZE
-	call CopyBytes
-	call MonPalOverrides_RebuildSlots
-	pop af
-	ldh [rSVBK], a
-	ret
-.invalid
-	call MonPalOverrides_Clear
-	pop af
-	ldh [rSVBK], a
-	ret
-
 ; Clear the runtime store. Requires SVBK = BANK(wMonPalOverrideCount).
 MonPalOverrides_Clear:
 	xor a
@@ -1176,10 +1093,8 @@ MonPalEdit_ToggleShiny:
 	ret
 
 MonPalEdit_SaveToSRAM:
-	ld a, BANK(sMonPalOverrides)
-	call OpenSRAM
-	call SaveMonPalOverridesToSRAM
-	jmp CloseSRAM
+; The palette group is committed atomically over the saved game.
+	farjp StorageProdSavePalettes
 
 ; ----------------------------------------------------------------------
 ; Reset to default

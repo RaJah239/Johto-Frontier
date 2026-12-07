@@ -158,7 +158,11 @@ StorageHeaderPrefix:
 	db $4a, $46, $31, $36, 1, 0, $4e, $18
 
 ; Four aligned byte planes avoid a multiply and any banked table dispatch.
+IF DEF(STORAGE_FIXED_SECTION)
 	ds (-@) & $ff, 0
+ELSE
+	ALIGN 8
+ENDC
 StorageCRC32Table:
 FOR storage_plane, 0, 4
 FOR storage_index, 0, 256

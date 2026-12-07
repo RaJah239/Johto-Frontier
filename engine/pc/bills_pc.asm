@@ -172,39 +172,37 @@ SwapStorageBoxSlots:
 	ret
 
 .not_last_healthy
+	pop bc ; party slot
+	pop hl ; box slot
+	push hl
+	push bc
+	ld b, h
+	ld c, l
+	call GetStorageBoxPointer ; de = the box slot's current pointer
 	pop bc
-
-	; Try to allocate a new pokedb pointer, unless the party slot was empty.
-	ld de, 0 ; in case we're blanking the box slot
+	pop hl
+	push de ; previous pointer
+	push bc ; party slot
+	ld b, h
+	ld c, l ; box slot
 	ld a, [wBufferMonSlot]
 	and a
-	call nz, NewStoragePointer
-	jr nc, .found_new_pokedb
-
-	; The pokedb is full, we need to save first.
+	jr z, .empty_party_slot
+	; Copy the party mon into the box slot copy-on-write. Nothing changes if
+	; this fails, and the box mon stays where it is.
+	call StoreBufferMonInBox
+	jr nc, .stored
+	pop bc
 	pop de
 	ld a, 1
 	ret
 
-.found_new_pokedb
-	call AddStorageMon
-
-	; Get the current pokedb pointer in the box slot for writing to party.
-	pop hl ; Box slot
-	push bc ; Party slot
-	ld b, h
-	ld c, l
-	push de ; New pokedb pointer
-	call GetStorageBoxPointer
-	ld h, d
-	ld l, e
-	pop de
-	push hl ; Previous pokedb pointer
-	call SetStorageBoxPointer
-
-	; Now, write previous pointer to party, then we're done.
-	pop de
+.empty_party_slot
+	call ReleaseBoxSlot
+.stored
+	; Now write the previous box mon to the party, then we're done.
 	pop bc
+	pop de
 	call SetStorageBoxPointer
 	xor a
 	ret
@@ -227,28 +225,57 @@ SwapStorageBoxSlots:
 	ret
 
 .box_swap
-	; Swaps 2 box pointers between box slot A in bc and slot B in de
+	; Swaps box slot A in bc and box slot B in de.
+	call BoxSlotToVirtual
+	push bc
+	ld b, d
+	ld c, e
+	call BoxSlotToVirtual
+	ld d, b
+	ld e, c
+	pop bc
+	newfarcall StorageProdSwapSlots
+	sbc a
+	and 1 ; save required if the directory refused
+	ret
 
-	push de ; Slot B
-	call GetStorageBoxPointer ; de = A's pointer
-	pop hl ; hl = Slot B
-
-	push bc ; Slot A
+BoxSlotToVirtual:
+; Converts box b (1-based) slot c (1-based) in bc to the zero-based visible
+; slot 0-319. Preserves de.
+	push de
+	ld e, c
+	dec e
+	ld d, 0
+	ld a, b
+	dec a
+	ld hl, 0
+	ld bc, MONS_PER_BOX
+	call AddNTimes
+	add hl, de
 	ld b, h
-	ld c, l ; bc = Slot B
-	push de ; A's pointer
-	call GetStorageBoxPointer ; de = B's pointer
-	ld h, d
-	ld l, e ; hl = B's pointer
-	pop de ; de = A's pointer
-	push hl
-	call SetStorageBoxPointer ; Set Slot B (bc) to have A's pointer (de)
-	pop de ; de = B's pointer
-	pop bc ; bc = Slot A
-	call SetStorageBoxPointer ; Set Slot A (bc) to have B's pointer (de)
+	ld c, l
+	pop de
+	ret
 
-	; We're done
-	xor a
+ReleaseBoxSlot:
+; Empties box b slot c. Preserves bc.
+	push bc
+	call BoxSlotToVirtual
+	newfarcall StorageProdReleaseSlot
+	pop bc
+	ret
+
+StoreBufferMonInBox:
+; Writes wBufferMon to box b slot c copy-on-write. Returns c on failure with
+; nothing changed. Leaves wBufferMon decoded as it found it.
+	push bc
+	call EncodeBufferMonLayout
+	pop bc
+	call BoxSlotToVirtual
+	newfarcall StorageProdWriteRecord
+	push af
+	call DecodeBufferMonLayout
+	pop af
 	ret
 
 SwapPartyMonMail:
@@ -308,7 +335,7 @@ DoMailSwap:
 	ld a, BANK(sPartyMon1Mail)
 	call OpenSRAM
 	ld hl, sPartyMon1Mail
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call DoPartySwap
 	call CloseSRAM
 	jmp PopBCDEHL
@@ -407,74 +434,25 @@ NewStorageBoxPointer:
 	ret
 
 NewStoragePointer:
-; Sets de to an unused pokedb entry. Returns c if none was found.
+; Returns c if no entry can be reserved: a save is needed to free some.
 ; Preserves wBufferMon.
-	; Try twice, flushing the database if the first one failed.
-	call .GetStorage
-	ret nc
+	call _CheckFreeDatabaseEntries
+	and a
+	jr nz, .found
 	call FlushStorageSystem
-	; fallthrough
-.GetStorage:
-	ld d, 1
-.outer_loop
-	ld e, 1
-.inner_loop
-	call IsStorageUsed
-	jr z, .found_free_space
-	inc e
-	ld a, e
-	cp MONDB_ENTRIES + 1
-	jr nz, .inner_loop
-	inc d
-	ld a, d
-	cp 3
-	ccf
-	jr nc, .outer_loop
+	call _CheckFreeDatabaseEntries
+	and a
+	jr nz, .found
+	ld a, 1
+	scf
 	ret
-.found_free_space
+.found
 	xor a
 	ret
 
 FlushStorageSystem:
-; Frees up orphaned pokedb entries and reallocates used entries. Beware of soft-
-; resets and make sure this process completes before loading up a game.
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wPokeDB1UsedEntries)
-	ldh [rSVBK], a
-	call .Function
-	pop af
-	ldh [rSVBK], a
-	ret
-
-.Function:
-	push hl
-	push de
-	push bc
-
-	; Clear used pokedb entries.
-	xor a
-	ld hl, wPokeDBUsedEntries
-	ld bc, wPokeDBUsedEntriesEnd - wPokeDBUsedEntries
-	call ByteFill
-
-	; Now, set flags as per box usage.
-	ld b, 1
-.outer_loop
-	ld c, 1
-.inner_loop
-	call GetStorageBoxPointer
-	; If e==0 (null entry), this will not set any flag.
-	call SetStorageAllocationFlag
-	ld a, c
-	inc c
-	cp MONS_PER_BOX
-	jr nz, .inner_loop
-	ld a, b
-	inc b
-	cp NUM_BOXES * 2 ; current + backup
-	jr nz, .outer_loop
-	jmp PopBCDEHL
+; Drops references that no longer exist.
+	farjp StorageProdRebuildMap
 
 GetStorageBoxPointer:
 ; Returns the pokedb bank+entry in de for box b, slot c.
@@ -518,96 +496,33 @@ GetStorageBoxPointer:
 
 UpdateStorageBoxMonFromTemp:
 ; Updates storage pointed to by wBufferMonBox+wBufferMonSlot with content in
-; wBufferMon. If this is part of a Box, this allocates a new entry.
-; Returns z if successful.
-	; Just run a simple copy if we're updating the party.
+; wBufferMon. Boxes are written copy-on-write. Returns z if successful.
 	ld a, [wBufferMonSlot]
 	ld c, a
 	ld a, [wBufferMonBox]
 	ld b, a
 	and a
-	jmp z, CopyBetweenPartyAndTemp
-
-	; Otherwise, we need to allocate a new box entry.
-	; Erase the current entry before trying to find a new one.
-	; This code exists to gurantee that should the storage commit work once,
-	; it will always continue to work for the same tempmon session without an
-	; enforced save inbetween. Without it, the code could use up the last entry
-	; the first write, then fail to reuse the same entry later.
-	call GetStorageBoxPointer
-	push de
-	ld e, 0
-	call SetStorageBoxPointer
-	push bc
-	call NewStoragePointer
-	pop bc
-	jr nc, .found_entry
-	pop de
-
-	; We failed to find a new entry. Restore the current box pointer.
-	call SetStorageBoxPointer
-	or 1
-	ret
-
-.found_entry
-	call AddStorageMon
-	call SetStorageBoxPointer
-	pop de
-	xor a
+	jr z, CopyBetweenPartyAndTemp
+	call StoreBufferMonInBox
+	sbc a
+	and 1
 	ret
 
 RemoveStorageBoxMon:
-; Erases box b slot c. Done by simply just setting it to a null entry.
+; Erases box b slot c.
+	ld a, b
+	and a
+	jmp nz, ReleaseBoxSlot
 	ld e, 0
 	; fallthrough
 SetStorageBoxPointer:
-; Sets box b slot c to have storage pointer de. If bc is a party slot, will
-; fill it with the pokedb entry in de, or empty the slot (potentially shifting
-; later party members upwards) if de is a null slot.
+; Sets party slot c to have storage pointer de, or empties the slot
+; (shifting later party members upwards) if de is a null slot.
 	push hl
 	push de
 	push bc
 
-	; Are we dealing with a party slot?
-	ld a, b
-	and a
-	jr z, .party
-
-	; We're dealing with a box, so set box pointer appropriately.
-	ld a, BANK(sNewBox1)
-	call OpenSRAM
-
-	; Get the correct box.
-	ld a, b
-	ld hl, sNewBox1Entries - (sNewBox2 - sNewBox1)
-	ld bc, sNewBox2 - sNewBox1
-	call AddNTimes
-	pop bc
-	push bc
-
-	; Get the corret slot and write the db entry to it.
-	dec c
-	ld b, 0
-	push hl
-	add hl, bc
-	ld [hl], e
-	pop hl
-
-	; Write the db bank.
-	ld a, c
-	ld c, sNewBox1Banks - sNewBox1Entries
-	add hl, bc
-	ld c, a
-	ld b, RESET_FLAG
-	dec d
-	jr z, .got_flag_action
-	ld b, SET_FLAG
-.got_flag_action
-	predef SmallFarFlagAction
-	jr .done
-
-.party
-	; Get the mon from the pokedb for party writing.
+	; Get the mon from storage for party writing.
 	call GetStorageMon
 	jr nz, .not_empty
 
@@ -623,7 +538,7 @@ SetStorageBoxPointer:
 	ld hl, wPartySpecies
 	add hl, bc
 	ld [hl], -1
-	jr .done
+	jmp PopBCDEHL
 
 .not_empty
 	; If this slot was previously empty, we'll append it to the party end.
@@ -637,8 +552,6 @@ SetStorageBoxPointer:
 .partyslot_not_empty
 	; b is 0 from earlier, from referencing the party.
 	call CopyBetweenPartyAndTemp
-.done
-	call CloseSRAM
 	jmp PopBCDEHL
 
 ShiftPartySlotToEnd:
@@ -702,85 +615,8 @@ CopyBetweenPartyAndTemp:
 	pop bc
 	ret
 
-AddStorageMon:
-; Adds wBufferMon to storage pointed to with de. Does nothing if e is 0, meaning
-; a null entry. Returns a fatal error (crash) if the entry is occupied.
-	; Do nothing if we're pointing towards null storage.
-	ld a, e
-	and a
-	ret z
-
-	; Allocate the entry. Return a fatal error if the entry was already set.
-	call AllocateStorageFlag
-.crash
-	jr nz, .crash
-	push hl
-	push de
-	push bc
-
-	; Encode the tempmon for adding, but decode it afterwards to leave it in
-	; the same state.
-	push de
-	call EncodeBufferMon
-	pop de
-	call OpenPokeDB
-
-	ld d, h
-	ld e, l
-	ld hl, wEncodedBufferMon
-	ld bc, SAVEMON_STRUCT_LENGTH
-	call CopyBytes
-
-	call DecodeBufferMon
-	call CloseSRAM
-	jmp PopBCDEHL
-
-OpenPokeDB:
-; Opens pokedb bank and sets hl to relevant entry in de.
-	push bc
-	ld a, d
-	dec a
-	ld hl, .Bank1Pointers
-	jr z, .got_bank
-	ld hl, .Bank2Pointers
-.got_bank
-	ld a, e
-	dec a
-.loop
-	ld c, a
-	sub [hl]
-	inc hl
-	jr c, .found_table
-	inc hl
-	inc hl
-	inc hl
-	jr .loop
-.found_table
-	ld a, [hli]
-	call OpenSRAM
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld b, 0
-	ld a, SAVEMON_STRUCT_LENGTH
-	call AddNTimes
-	pop bc
-	ret
-
-MACRO pokedb_section
-	; TODO: ideally the game should check that each of the tables' cumulative
-	; section sizes match MONDB_ENTRIES
-	db (\1End - \1Mons) / SAVEMON_STRUCT_LENGTH
-	dba \1
-ENDM
-
-.Bank1Pointers:
-	pokedb_section sNewBoxMons1
-.Bank2Pointers:
-	pokedb_section sNewBoxMons2
-
-EncodeBufferMon:
-; Encodes party_struct wBufferMon in-place to savemon_struct wEncodedBufferMon.
+EncodeBufferMonLayout:
+; Lays party_struct wBufferMon out in-place as savemon_struct wEncodedBufferMon.
 ; Bytes identical to both structs do not need encoding.
 
 	; Convert 4 PP bytes to 1 PP Up byte.
@@ -818,127 +654,10 @@ EncodeBufferMon:
 	ld bc, PLAYER_NAME_LENGTH - 1
 	call CopyBytes
 
-	; Convert nickname+OT characters into reversible 7bit.
-	ld hl, wEncodedBufferMonNickname
-	ld b, wEncodedBufferMonEnd - wEncodedBufferMonNickname
-.charmap_loop
-	ld a, [hl]
-	; " " ($7f) -> $46
-	ld c, $46 | ~%01111111
-	cp " "
-	jr z, .replace
-	; "@" ($50) -> $47
-	inc c
-	cp "@"
-	jr z, .replace
-	; "<START>" ($00) -> $48
-	inc c
-	and a ; cp "<START>"
-	jr nz, .removebit
-.replace
-	ld a, c
-.removebit
-	and %01111111
-	ld [hli], a
-	dec b
-	jr nz, .charmap_loop
-	; fallthrough
-ChecksumBufferMon:
-; Calculate and write a checksum and to BufferMon. Use a nonzero baseline to
-; avoid a complete null content from having 0 as a checksum.
-; Returns z if an existing checksum is identical to the written checksum.
-	; savemon struct except for nickname
-	ld bc, wEncodedBufferMon
-	ld hl, 127
-	lb de, SAVEMON_NICKNAME, 0
-	call .DoChecksum
-
-	; nickname + OT. This skips one CRC multiplier due to a double-increase.
-	; Counterintuitive but harmless (originally a mistake, but fixing would
-	; needlessly break saves...).
-	ld bc, wEncodedBufferMonNickname
-	ld d, $80 | (SAVEMON_STRUCT_LENGTH - SAVEMON_NICKNAME)
-	call .DoChecksum
-
-	; Compare and write the result
-	ld d, h
-	ld e, l
-
-	; Checksum is 16bit, further ones are padded with zeroes.
-	; The padding being nonzero is also counted as invalid.
-	ld b, 0 ; used for checksum error detection
-	ld hl, wEncodedBufferMonNickname
-	ld c, SAVEMON_STRUCT_LENGTH - SAVEMON_NICKNAME
-.WriteChecksum:
-	ld a, [hl]
-	and %01111111
-	sla e
-	rl d
-	jr nc, .not_set
-	or %10000000
-.not_set
-	cp [hl]
-	ld [hli], a
-	jr z, .checksum_valid
-	inc b
-.checksum_valid
-	dec c
-	jr nz, .WriteChecksum
-	ld a, b
-	and a
 	ret
 
-.DoChecksum:
-	inc e
-	dec d
-	bit 6, d
-	ret nz
-	ld a, [bc]
-	inc bc
-	bit 7, d
-	jr z, .not_7bit
-	and %01111111
-.not_7bit
-	push bc
-	ld b, 0
-	ld c, a
-	ld a, e
-	call AddNTimes
-	pop bc
-	jr .DoChecksum
-
-DecodeBufferMon:
-; Decodes BufferMon. Returns nz. Sets carry in case of invalid checksum.
-	; First, run a checksum check. Don't use the result until we've done
-	; character replacements back to their original state
-	call ChecksumBufferMon
-	push af
-
-	; Reverse the 7bit character encoding back to its original state.
-	ld hl, wEncodedBufferMonNickname
-	ld b, wEncodedBufferMonEnd - wEncodedBufferMonNickname
-.charmap_loop
-	ld a, [hl]
-	or $80
-	sub $c6
-	ld c, " "
-	jr z, .replace
-	dec a
-	ld c, "@"
-	jr z, .replace
-	dec a
-	jr z, .replace_a ; a is "<START>" ($00) iff the zero flag is set
-
-	; Reverse the previous decrements
-	add $c8
-.replace_a
-	ld c, a
-.replace
-	ld [hl], c
-	inc hl
-	dec b
-	jr nz, .charmap_loop
-
+DecodeBufferMonLayout:
+; Lays savemon_struct wEncodedBufferMon out as party_struct wBufferMon. Returns nz.
 	; Copy nickname and OT back to its original place. We need to do this backwards
 	; due to overlap between wEncodedBufferMon(Nickname|OT) and wBufferMon(Nickname|OT).
 	ld hl, wEncodedBufferMonOT + PLAYER_NAME_LENGTH - 2
@@ -990,16 +709,7 @@ DecodeBufferMon:
 	dec b
 	jr nz, .pp_loop
 
-	pop af
-	jr z, SetTempPartyMonData
-
-	ld hl, BadEgg
-	ld de, wBufferMon
-	ld bc, BadEggEnd - BadEgg
-	call CopyBytes
-	call SetTempPartyMonData
-	scf
-	ret
+	jr SetTempPartyMonData
 
 INCLUDE "data/pc/bad_egg.asm"
 
@@ -1045,12 +755,11 @@ SetTempPartyMonData:
 	ret
 
 EnsureStorageSpace:
-; Returns z if we have at least a unallocated pokedb entries left. This exists
-; because flushing incurs a significant performance penalty, so this function
-; avoids it when checking storage if we can get away with it.
+; Returns z if we have at least a unallocated storage entries left. This
+; exists because rebuilding the map costs time, so we avoid it if we can.
 	ld b, a
 
-	; First, check if we have enough entries without flushing.
+	; First, check if we have enough entries without rebuilding.
 	push bc
 	call _CheckFreeDatabaseEntries
 	pop bc
@@ -1058,7 +767,7 @@ EnsureStorageSpace:
 	sbc a
 	ret z
 
-	; Try again, this time with flushing.
+	; Try again, this time with a rebuilt map.
 	push bc
 	call CheckFreeDatabaseEntries
 	pop bc
@@ -1067,45 +776,12 @@ EnsureStorageSpace:
 	ret
 
 CheckFreeDatabaseEntries:
-; Returns amount of unused database entries left, or 255 if 255+. We don't
+; Returns amount of unused storage entries left, or 255 if 255+. We don't
 ; really care if we have 255 or 314 entries left, only if we're running low.
-	; Flush the storage system of duplicate entries.
 	call FlushStorageSystem
 	; fallthrough
 _CheckFreeDatabaseEntries:
-	; Now, count used entries.
-	ldh a, [rSVBK]
-	push bc
-	push af
-	ld a, BANK(wPokeDB1UsedEntries)
-	ldh [rSVBK], a
-	call .Function
-	ld c, a
-	pop af
-	ldh [rSVBK], a
-	ld a, c
-	pop bc
-	ret
-
-.Function:
-	ld hl, wPokeDB1UsedEntries
-	call .CountEntries
-	push bc
-	ld hl, wPokeDB2UsedEntries
-	call .CountEntries
-	pop bc
-	add c
-	ret nc
-	ld a, 255
-	ret
-
-.CountEntries:
-	ld b, (MONDB_ENTRIES + 7) / 8
-	call CountSetBits
-	cpl
-	add MONDB_ENTRIES + 1
-	ld c, a
-	ret
+	farjp StorageProdFreeEntries
 
 InitializeBoxes:
 ; Initializes the Storage System boxes as empty with default names and themes.
@@ -1142,31 +818,6 @@ InitializeBoxes:
 	dec b
 	jr nz, .name_loop
 
-	; Sanity check backup boxes. We want to leave them alone for the most part
-	; in case the player chose to start a new game, at least until they save.
-	; However, if this is a brand new game, the SRAM might be filled with
-	; garbage data. Ensure that box slots don't reference entries past
-	; MONDB_ENTRIES since that would lead to odd behaviour when trying to check
-	; flags in FlushStorageSystem (which needs to care about both active and
-	; backup boxes).
-	ld b, NUM_BOXES
-	ld hl, sBackupNewBox1Entries
-.outer_backup_loop
-	ld c, MONS_PER_BOX
-.inner_backup_loop
-	ld a, [hl]
-	cp MONDB_ENTRIES + 1
-	jr c, .valid_entry
-	xor a
-.valid_entry
-	ld [hli], a
-	dec c
-	jr nz, .inner_backup_loop
-	ld de, sBackupNewBox2 - sBackupNewBox1 - MONS_PER_BOX
-	add hl, de
-	dec b
-	jr nz, .outer_backup_loop
-
 	ld de, BillsPC_DefaultBoxThemes
 	ld hl, sNewBox1Theme
 .theme_loop
@@ -1180,11 +831,7 @@ InitializeBoxes:
 	add hl, bc
 	jr .theme_loop
 .done
-	call CloseSRAM
-
-	; In case we reset the game mid-flush and then chose to start a new game,
-	; ensure that all entries are allocated properly.
-	jmp FlushStorageSystem
+	jmp CloseSRAM
 .Box:
 	db "BOX @"
 
@@ -1355,88 +1002,26 @@ GetStorageBoxMon:
 	jmp PopBCDEHL
 
 GetStorageMon:
-; Reads storage bank d, entry e and put it in wBufferMon.
+; Reads storage pool d, entry e and put it in wBufferMon.
 ; If there is a checksum error, put Bad Egg data in wBufferMon instead.
 ; Returns c in case of a Bad Egg, z if the requested mon doesn't exist,
 ; nz|nc otherwise.
 	push hl
 	push de
 	push bc
-	call IsStorageUsed
-	jr z, .done ; entry not found
-
-	call OpenPokeDB
-
-	; Write to wEncodedBufferMon and then decode it.
-	ld de, wEncodedBufferMon
-	ld bc, SAVEMON_STRUCT_LENGTH
-	call CopyBytes
-
-	; Decode the result. This also returns a Bad Egg failsafe on a checksum
-	; error.
-	call DecodeBufferMon
-.done
-	call CloseSRAM
-	jmp PopBCDEHL
-
-AllocateStorageFlag:
-; Allocates the given storage flag. Returns nz if storage is already in use.
-	call IsStorageUsed
-	ret nz
-	call SetStorageAllocationFlag
-	xor a
-	ret
-
-IsStorageUsed:
-; Returns z if the given storage slot is unused. Preserves wBufferMon.
-	ld a, CHECK_FLAG
-	jr StorageFlagAction
-SetStorageAllocationFlag:
-	ld a, SET_FLAG
-	; fallthrough
-StorageFlagAction:
-; Performs flag action a on storage entry in de.
-	; If we're dealing with a null entry (e=0), do nothing but pretend the
-	; entry is unused if asked. Don't optimize away the xor a, since we
-	; want to mimic the normal behaviour of the function.
-	inc e
-	dec e
-	jr nz, .not_null
-	xor a
-	ret
-
-.not_null
-	push hl
-	push de
-	push bc
-	ld b, a
-
-	call .do_it
-	; Stack call doesn't preserve flags.
+	ld a, e
 	and a
+	jr z, .done ; null entry
+	newfarcall StorageProdReadRecord
+	jr c, .bad_egg
+	call DecodeBufferMonLayout
+	jr .done
+.bad_egg
+	ld hl, BadEgg
+	ld de, wBufferMon
+	ld bc, BadEggEnd - BadEgg
+	call CopyBytes
+	call SetTempPartyMonData
+	scf
+.done
 	jmp PopBCDEHL
-
-.do_it
-	ldh a, [rSVBK]
-	push bc
-	push af
-	ld a, BANK(wPokeDB1UsedEntries)
-	ldh [rSVBK], a
-	call .Function
-	pop af
-	ldh [rSVBK], a
-	ld a, c
-	pop bc
-	ret
-
-.Function:
-	ld a, d
-	dec a
-	ld hl, wPokeDB1UsedEntries
-	jr z, .got_entries
-	ld hl, wPokeDB2UsedEntries
-.got_entries
-	ld c, e
-	dec c
-	ld d, 0
-	predef_jump SmallFarFlagAction

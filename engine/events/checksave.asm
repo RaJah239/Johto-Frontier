@@ -1,20 +1,8 @@
 CheckSave::
-	ld a, BANK(sCheckValue1) ; aka BANK(sCheckValue2)
-	call OpenSRAM
-	ld a, [sCheckValue1]
-	ld b, a
-	ld a, [sCheckValue2]
-	ld c, a
-	call CloseSRAM
-	ld a, b
-	cp SAVE_CHECK_VALUE_1
-	jr nz, .ok
-	ld a, c
-	cp SAVE_CHECK_VALUE_2
-	jr nz, .ok
-	ld c, $1
-	ret
-
-.ok
+; c = 1 if the cartridge holds a save file that can still be used.
+	ld a, [wSaveFileExists]
+	and a
 	ld c, $0
+	ret z
+	ld c, $1
 	ret

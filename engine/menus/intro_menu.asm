@@ -145,7 +145,15 @@ _ResetWRAM:
 	ld [wCurBox], a
 	ld [wSavedAtLeastOnce], a
 
+	newfarcall StorageProdNewGame
 	newfarcall InitializeBoxes
+	; The first save of this game replaces whatever is on the cartridge.
+	ld a, [wSaveFileExists]
+	and a
+	jr z, .no_overwrite
+	ld a, SAVE_FILE_NEW_GAME
+	ld [wSaveFileExists], a
+.no_overwrite
 
 	ld hl, wNumItems
 	call .InitList

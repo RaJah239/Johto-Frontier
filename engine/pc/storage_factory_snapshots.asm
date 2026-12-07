@@ -78,7 +78,7 @@ StorageCaptureFactorySnapshot::
 	jmp nz, StorageReferenceFailure
 	call StorageResolveSpeciesID
 	ret c
-	call SpeciesCheckMembership ; ordinary members, never empty/egg/end
+	call StorageMemberCheck ; ordinary members, never empty/egg/end
 	ret c
 	call StorageFactoryRememberSpecies
 	ret c
@@ -243,7 +243,7 @@ StorageReadFactoryMember::
 	ld l, a
 	ld a, [STORAGE_STAGE + 49]
 	ld h, a
-	call SpeciesCheckMembership
+	call StorageMemberCheck
 	ret c
 FOR storage_factory_move, 0, 4
 	ld a, [STORAGE_STAGE + 50 + storage_factory_move * 2]

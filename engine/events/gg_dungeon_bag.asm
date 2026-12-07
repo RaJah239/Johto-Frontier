@@ -7,8 +7,8 @@
 ; Chart, Score Card), whether or not the player owns them. Whatever is
 ; picked up during the run lands in that dungeon bag. Finishing floor 50
 ; or giving up puts the player's own bag back and the dungeon bag is
-; gone. The stash is saved with the game (sGGBagStash), so a run saved
-; and reloaded still gives the right bag back.
+; gone. The stash is saved with the game, so a run saved and reloaded
+; still gives the right bag back.
 
 GGDungeonBag_Enter::
 ; Stash the player's bag and start the run with an empty one.
@@ -168,29 +168,4 @@ GGBag_CopyFromStash:
 	ld a, b
 	or c
 	jr nz, .loop
-	ret
-
-GGBagStash_SaveToSRAM::
-; Copy wGGBagStash to the save slot at de. The slot's SRAM bank must be
-; open.
-	ld hl, wGGBagStash
-	jr GGBagStash_CopyBank2
-
-GGBagStash_LoadFromSRAM::
-; Copy the save slot at de to wGGBagStash. The slot's SRAM bank must be
-; open. (farcall uses hl, so the address comes in de.)
-	ld h, d
-	ld l, e
-	ld de, wGGBagStash
-	; fallthrough
-
-GGBagStash_CopyBank2:
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wGGBagStash)
-	ldh [rSVBK], a
-	ld bc, GG_BAG_STASH_LENGTH
-	call CopyBytes
-	pop af
-	ldh [rSVBK], a
 	ret

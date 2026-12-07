@@ -7,23 +7,23 @@ SendMailToPC:
 	call GetMailboxCount
 	cp MAILBOX_CAPACITY
 	jr nc, .full
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	ld hl, sMailboxes
 	call AddNTimes
 	ld d, h
 	ld e, l
 	ld a, [wCurPartyMon]
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	ld hl, sPartyMail
 	call AddNTimes
 	push hl
 	ld a, BANK(sMailboxCount)
 	call OpenSRAM
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call CopyBytes
 	pop hl
 	xor a
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call ByteFill
 	ld a, MON_ITEM
 	call GetPartyParamLocation
@@ -45,7 +45,7 @@ DeleteMailFromPC:
 	ld a, b
 	push bc
 	ld hl, sMailboxes
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call AddNTimes
 	push hl
 	add hl, bc
@@ -56,7 +56,7 @@ DeleteMailFromPC:
 	cp MAILBOX_CAPACITY - 1
 	jr z, .done
 	push bc
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call CopyBytes
 	pop bc
 	inc b
@@ -65,7 +65,7 @@ DeleteMailFromPC:
 	ld h, d
 	ld l, e
 	xor a
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call ByteFill
 	ld hl, sMailboxCount
 	dec [hl]
@@ -74,7 +74,7 @@ DeleteMailFromPC:
 ReadMailMessage:
 	ld a, b
 	ld hl, sMailboxes
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call AddNTimes
 	ld d, h
 	ld e, l
@@ -85,19 +85,19 @@ MoveMailFromPCToParty:
 	call OpenSRAM
 	push bc
 	ld a, b
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	ld hl, sMailboxes
 	call AddNTimes
 	push hl
 	ld a, [wCurPartyMon]
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	ld hl, sPartyMail
 	call AddNTimes
 	ld d, h
 	ld e, l
 	pop hl
 	push hl
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call CopyBytes
 	pop hl
 	ld de, PARTYMON_STRUCT_LENGTH - MON_MOVES
@@ -139,7 +139,7 @@ CheckPokeMail::
 	call OpenSRAM
 	ld a, [wCurPartyMon]
 	ld hl, sPartyMail
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call AddNTimes
 	ld d, h
 	ld e, l
@@ -201,7 +201,7 @@ GivePokeMail::
 	push bc
 	push af
 	ld hl, sPartyMail
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call AddNTimes
 	ld d, h
 	ld e, l
@@ -233,32 +233,9 @@ GivePokeMail::
 	pop bc
 	ld a, b
 	ld [de], a
-	jmp CloseSRAM
-
-BackupPartyMonMail:
-	ld a, BANK(sPartyMail)
-	call OpenSRAM
-	ld hl, sPartyMail
-	ld de, sPartyMailBackup
-	ld bc, PARTY_LENGTH * MAIL_STRUCT_LENGTH
-	call CopyBytes
-	ld hl, sMailboxCount
-	ld de, sMailboxCountBackup
-	ld bc, 1 + MAILBOX_CAPACITY * MAIL_STRUCT_LENGTH
-	call CopyBytes
-	jmp CloseSRAM
-
-RestorePartyMonMail:
-	ld a, BANK(sPartyMail)
-	call OpenSRAM
-	ld hl, sPartyMailBackup
-	ld de, sPartyMail
-	ld bc, PARTY_LENGTH * MAIL_STRUCT_LENGTH
-	call CopyBytes
-	ld hl, sMailboxCountBackup
-	ld de, sMailboxCount
-	ld bc, 1 + MAILBOX_CAPACITY * MAIL_STRUCT_LENGTH
-	call CopyBytes
+	inc de
+	xor a ; species high byte
+	ld [de], a
 	jmp CloseSRAM
 
 DeletePartyMonMail:
@@ -266,11 +243,11 @@ DeletePartyMonMail:
 	call OpenSRAM
 	xor a
 	ld hl, sPartyMail
-	ld bc, PARTY_LENGTH * MAIL_STRUCT_LENGTH
+	ld bc, PARTY_LENGTH * MAIL_SRAM_STRUCT_LENGTH
 	call ByteFill
 	xor a
 	ld hl, sMailboxCount
-	ld bc, 1 + MAILBOX_CAPACITY * MAIL_STRUCT_LENGTH
+	ld bc, 1 + MAILBOX_CAPACITY * MAIL_SRAM_STRUCT_LENGTH
 	call ByteFill
 	jmp CloseSRAM
 
@@ -322,7 +299,7 @@ InitMail:
 MailboxPC_GetMailAuthor:
 	dec a
 	ld hl, sMailbox1Author
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call AddNTimes
 	ld a, BANK(sMailboxCount)
 	call OpenSRAM
@@ -446,7 +423,7 @@ MailboxPC:
 	call OpenSRAM
 	pop af
 	ld hl, sMailbox1Type
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call AddNTimes
 	ld a, [hl]
 	ld [wCurItem], a

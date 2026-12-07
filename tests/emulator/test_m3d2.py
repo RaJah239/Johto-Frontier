@@ -185,14 +185,6 @@ def test_window_boundary(game,address):
     assert carry==(address!=0xDFC6)
     if carry: assert status==1 and result==data
 
-def test_checksum_matches_legacy_assembly(game):
-    data=staging(raw(),(253,1,2,3,4),0)
-    wire=pack(data,(253,1,2,3,4),0)
-    game.write('wEncodedBufferMon',wire)
-    call_rom_routine(game,'ChecksumBufferMon')
-    assert game.gb.register_file.F&0x80
-    assert game.read('wEncodedBufferMon',47)==wire
-
 def test_frozen_design_vector(game):
     v=json.loads((Path(__file__).parent/'fixtures/m3d2_codec.json').read_text())
     data=staging(bytes.fromhex(v['raw']),v['indexes'],v['egg'])
@@ -204,21 +196,22 @@ def test_frozen_design_vector(game):
     assert game.codec_depth<=64
     print('codec stack watermark including newfarcall',game.codec_depth)
 
-def test_no_production_callers_or_memory_allocation():
+def test_codec_is_only_reached_through_the_storage_adapters_and_stays_interrupt_safe():
     from pathlib import Path
     root=Path(__file__).resolve().parents[2]
     for path in [*root.glob('engine/**/*.asm'),*root.glob('home/**/*.asm')]:
-        if path.name=='packed_codec.asm': continue
-        # The mutually exclusive storage-test driver exercises this codec.
-        # Its adapters must remain absent from the normal link, below.
-        if path.parent.name == 'pc' and path.name.startswith('storage_'): continue
-        text=path.read_text()
-        assert 'PackedPC_' not in text
-        assert 'INCLUDE "engine/pc/storage_' not in text
+        if path.name=='packed_codec.asm' or (path.parent.name=='pc' and path.name.startswith('storage_')):
+            continue
+        # The production adapter in engine/pc owns every codec call.
+        assert 'PackedPC_' not in path.read_text(), path
     release=(root/'johtofrontier.sym').read_text()
     for symbol in ('StorageCRC32', 'StorageCOWPutRecord', 'StorageCaptureGame',
-                   'StorageCaptureFactorySnapshot'):
-        assert symbol not in release
+                   'StorageCaptureFactorySnapshot', 'StorageProdLoad',
+                   'StorageProdSaveFull', 'StorageProdWriteRecord'):
+        assert symbol in release, symbol
+    for legacy in ('ChecksumBufferMon', 'EncodeBufferMon', 'DecodeBufferMon',
+                   'VerifyChecksum', 'SaveBackupData'):
+        assert ' '+legacy+'\n' not in release, legacy
     text=(root/'engine/pc/packed_codec.asm').read_text()
     for line in text.splitlines():
         instruction=line.split(';')[0].strip().lower()
@@ -267,8 +260,8 @@ def test_legacy_pc_healing_is_independent_of_padding(game):
         g.write('wBufferMonPP',bytes([0xC1])*4)
         g.write('wBufferMonStatus',b'\xff')
         g.write('wBufferMonHP',bytes(2))
-        call_rom_routine(g,'EncodeBufferMon')
-        call_rom_routine(g,'DecodeBufferMon')
+        call_rom_routine(g,'EncodeBufferMonLayout')
+        call_rom_routine(g,'DecodeBufferMonLayout')
         assert not g.gb.register_file.F&16
         assert g.read('wBufferMonStatus')==b'\x00'
         assert g.read('wBufferMonHP',2)==g.read('wBufferMonMaxHP',2)
@@ -289,7 +282,7 @@ def test_capture_and_deposit_padding_writers(town,monkeypatch):
                 tag=self.read('wBufferMonAltSpecies')[0]
                 padding=self.read('wBufferMonPadding',2)
                 observations.append((species,tag,padding))
-            self.gb.hook_register(*self.symbol('EncodeBufferMon'),encoded,None)
+            self.gb.hook_register(*self.symbol('EncodeBufferMonLayout'),encoded,None)
     monkeypatch.setattr(battle,'Game',WatchedGame)
     battle.test_full_party_capture_stores_mon_in_pc(town)
     assert observations

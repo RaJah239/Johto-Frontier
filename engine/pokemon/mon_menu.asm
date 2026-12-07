@@ -508,7 +508,7 @@ ComposeMailMessage:
 	ld [de], a
 	ld a, [wCurPartyMon]
 	ld hl, sPartyMail
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call AddNTimes
 	ld d, h
 	ld e, l
@@ -517,6 +517,8 @@ ComposeMailMessage:
 	ld a, BANK(sPartyMail)
 	call OpenSRAM
 	call CopyBytes
+	xor a ; species high byte
+	ld [de], a
 	jmp CloseSRAM
 
 TakePartyItem:

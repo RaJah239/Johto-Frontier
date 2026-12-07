@@ -16,7 +16,7 @@ DEF NUM_MAIL EQU const_value
 ReadPartyMonMail:
 	ld a, [wCurPartyMon]
 	ld hl, sPartyMail
-	ld bc, MAIL_STRUCT_LENGTH
+	ld bc, MAIL_SRAM_STRUCT_LENGTH
 	call AddNTimes
 	ld d, h
 	ld e, l

@@ -1,9 +1,9 @@
 ; Static publication is a separate gate from wire/catalog validity. Check
 ; every durable owner before any option, identity or gameplay byte is exposed.
-StorageCheckStaticImage:
+StorageCheckStaticImage::
 	call StorageCheckImage
 	ret c
-StorageCheckStaticPayload:
+StorageCheckStaticPayload::
 	ld c, 0
 .game_word
 	call StorageReadGameWord
@@ -133,6 +133,7 @@ StorageLoadSelectedStatic::
 	ld a, [STORAGE_TARGET]
 	call StorageRestoreSelectedCommitted
 	ret c
+StorageLoadRestoredStatic::
 	ld a, 1
 	call StorageLoadGame
 	ret c

@@ -67,7 +67,10 @@ def test_exclusive_layout_and_unchanged_live_ram():
     for name, (bank, address) in old.items():
         if 0xc000 <= address < 0xe000 or 0xff80 <= address <= 0xfffe:
             assert new[name] == (bank, address), name
-    assert not {'sGameData', 'sBattleFactoryTeam', 'sNewBoxMons1'}.intersection(new)
+    assert not {'sGameData', 'sNewBoxMons1'}.intersection(new)
+    # The Factory team now lives in the first working-data slot, shared with
+    # the party staging area of the production cutover.
+    assert new['sBattleFactoryTeam'] == (0, 0xbe4e)
     assert new['sImageA'] == (1, 0xa000)
     assert new['sImageB'] == (0, 0xa600)
     assert new['sImageAEnd'] == (1, 0xb84e)

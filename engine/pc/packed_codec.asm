@@ -255,7 +255,7 @@ PackedPC_Checksum:
 .sum
 	push bc
 	ld b, a
-IF DEF(ISOLATED_STORAGE)
+IF DEF(STORAGE_FAST_CHECKSUM)
 	; Same exact weighted sum; six bits cover every weight (1..48).
 	; Keep the reviewed release bytes unchanged until storage cutover.
 	cp 16
@@ -276,7 +276,7 @@ ENDC
 	add hl, de
 	dec b
 	jr nz, .add
-IF DEF(ISOLATED_STORAGE)
+IF DEF(STORAGE_FAST_CHECKSUM)
 .summed
 ENDC
 	pop bc

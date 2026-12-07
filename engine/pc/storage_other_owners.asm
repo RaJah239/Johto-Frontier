@@ -142,7 +142,7 @@ StorageCheckPalettes::
 	push de
 	ld h, d
 	ld l, e
-	call SpeciesCheckMembership
+	call StorageMemberCheck
 	pop de
 	ret c
 	; Compare whole keys, including a low zero and equal-low pairs.
@@ -347,7 +347,7 @@ StorageCheckMailMessage:
 	inc hl
 	ld h, [hl]
 	ld l, e
-	call SpeciesCheckMembership
+	call StorageMemberCheck
 	jr c, .bad
 	pop hl
 	push hl
@@ -381,7 +381,7 @@ StorageCheckMailMessage:
 	and a
 	ret
 StorageMailItems:
-	INCLUDE "data/items/mail_items.asm"
+	INCLUDE "data/items/mail_item_list.asm"
 
 ; A image, B species mode, C message, DE frozen 47-byte live buffer.
 StorageCaptureMailMessage::
@@ -427,7 +427,7 @@ StorageCaptureMailMessage::
 	or l
 	jr z, .resolved
 	push de
-	call SpeciesCheckMembership
+	call StorageMemberCheck
 	pop de
 	jr c, .reject
 .resolved
@@ -528,7 +528,7 @@ StorageCheckTower::
 	ld a, h
 	or l
 	jr z, .empty
-	call SpeciesCheckMembership
+	call StorageMemberCheck
 .empty
 	pop bc
 	pop hl

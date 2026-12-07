@@ -1,4 +1,7 @@
 """Production preflight fixes and explicit, still-unresolved activation gates."""
+import json
+from pathlib import Path
+
 import pytest
 
 from harness import Game
@@ -7,6 +10,19 @@ from test_battle import call_rom_routine as call
 from test_m2b import DOMAINS, p, state
 from test_m3c import ui_interrupt_entry
 from test_m3d4a import count_calls
+
+
+# Canonical team/offers snapshots produced by the production generator and
+# saver. The scoped commits at the Tower start validate them completely, so
+# arbitrary sentinel bytes can no longer sit in the working rental slots.
+TEMPLATES = json.loads((Path(__file__).parent / 'fixtures/m3d4b1_factory_templates.json').read_text())
+
+
+def snapshot(party):
+    # The stored list holds species high bytes; the records keep the low.
+    data = bytearray(party)
+    data[1:7] = bytes(6)
+    return bytes(data)
 
 
 def record(flags, species=1):
@@ -169,12 +185,14 @@ def test_factory_entry_stages_both_teams_before_snapshots(state, failure):
         g.write('wBattleFactoryMode', b'\x01')
         g.write('wBattleTowerNormalPoints', bytes(range(10, 22)))
         length = g.symbol('wPartyMonNicknamesEnd')[1] - g.symbol('wPartyCount')[1]
+        g.write('wPartyEnd', b'\xff')  # the storage restore writes this canonically
         original = g.read('wPartyCount', length)
-        team, offers = bytes([0x69]) * length, bytes([0x96]) * length
+        team, offers = bytes.fromhex(TEMPLATES['team']), bytes.fromhex(TEMPLATES['offers'])
+        assert len(team) == len(offers) == length
         g.write('sBattleFactoryTeam', team)
         g.write('sBattleFactoryOffers', offers)
-        g.write('sBattleFactoryCheck', b'\xa5')
-        g.write('sFactoryOfferKind', b'\x5a')
+        g.write('sBattleFactoryCheck', b'\xbf')
+        g.write('sFactoryOfferKind', b'\x01')
         counts = count_calls(g, ['BattleFactory_SaveTeam',
                                 'BattleFactory_Menu', 'BattleTowerBattle',
                                 'BattleTowerAction_SetByteToCancelChallenge', 'Script_warpfacing'])
@@ -237,15 +255,15 @@ def test_factory_entry_stages_both_teams_before_snapshots(state, failure):
             assert counts['BattleTowerAction_SetByteToCancelChallenge'] == 1
             assert g.read('sBattleFactoryTeam', length) == team
             assert g.read('sBattleFactoryOffers', length) == offers
-            assert g.read('sBattleFactoryCheck') == b'\xa5'
-            assert g.read('sFactoryOfferKind') == b'\x5a'
+            assert g.read('sBattleFactoryCheck') == b'\xbf'
+            assert g.read('sFactoryOfferKind') == b'\x01'
             assert g.read('wPartyCount', length) == original
             assert g.read('wBattleTowerNormalPoints', 12) == bytes(range(10, 22))
         else:
             assert len(expansions) == 12
             assert counts['BattleFactory_SaveTeam'] == counts['BattleFactory_SaveOffers'] == 1
-            assert g.read('sBattleFactoryTeam', length) == staged[0]
-            assert g.read('sBattleFactoryOffers', length) == saves[0]
+            assert g.read('sBattleFactoryTeam', length) == snapshot(staged[0])
+            assert g.read('sBattleFactoryOffers', length) == snapshot(saves[0])
             assert g.read('wOTPartyCount', length) == staged[0]
             assert m[1, g.symbol('wOTPartyCount')[1] - 1] == 0x3c
             assert m[1, g.symbol('wOTPartyDataEnd')[1]] == 0xc3
@@ -255,10 +273,10 @@ def test_factory_entry_stages_both_teams_before_snapshots(state, failure):
                   'stack bytes;', len(interrupt_lines), 'VBlanks on LY 144')
 
 
-def test_factory_legacy_snapshot_requires_static_gate(p):
-    # Characterize the unresolved persistence gate, not a live dynamic path.
-    # Raw high words deliberately bypass installed asset membership here.
-    # Release source guards in test_m3d4a/test_m3d4ar forbid activating it.
+def test_factory_snapshot_is_static_and_independent_of_lookups(p):
+    # The persistence gate is resolved by static gameplay IDs: the saved list
+    # holds the zero high word and the restore reads the record, never a
+    # handle, a stable word or a lookup map. Rebinding the handle is harmless.
     p.init()
     h = p.alloc(DOMAINS[0], 257)
     g = p.game
@@ -267,9 +285,7 @@ def test_factory_legacy_snapshot_requires_static_gate(p):
     g.write('wPartyCount', bytes([1, h, 255]))
     g.write('wPartyMon1Species', bytes([h]))
     call(g, 'BattleFactory_SaveTeam')
-    assert g.read('sBattleFactoryTeam', 3) == bytes([1, h, 255])
-    # Actual production restore reads the saved handle, not a stable word or
-    # a corresponding map. Once unrooted it can acquire another binding.
+    assert g.read('sBattleFactoryTeam', 3) == bytes([1, 0, 0])
     g.write('wPartyCount', bytes(length))
     p.forget_recent(DOMAINS[0])
     assert not p.call('CollectSpeciesForOwner', a=1)[2]

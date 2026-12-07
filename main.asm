@@ -773,5 +773,27 @@ INCLUDE "engine/pokedex/index_flags.asm"
 SECTION "Evolution Word Helpers", ROMX, BANK[$75]
 INCLUDE "engine/index/evolutions.asm"
 
-SECTION "Dormant PC Codec", ROMX, BANK[$75]
+SECTION "Storage Kernel", ROMX
+DEF STORAGE_FAST_CHECKSUM EQU 1
 INCLUDE "engine/pc/packed_codec.asm"
+INCLUDE "engine/pc/storage_integrity.asm"
+INCLUDE "engine/pc/storage_mirror.asm"
+INCLUDE "engine/pc/storage_generation.asm"
+INCLUDE "engine/pc/storage_factory.asm"
+INCLUDE "engine/pc/storage_references.asm"
+INCLUDE "engine/pc/storage_pools.asm"
+INCLUDE "engine/pc/storage_recovery.asm"
+INCLUDE "engine/pc/storage_allocation.asm"
+INCLUDE "engine/pc/storage_cow.asm"
+INCLUDE "engine/pc/storage_identities.asm"
+INCLUDE "engine/pc/storage_factory_snapshots.asm"
+INCLUDE "engine/pc/storage_game.asm"
+INCLUDE "engine/pc/storage_other_owners.asm"
+INCLUDE "engine/pc/storage_hall.asm"
+INCLUDE "engine/pc/storage_working.asm"
+INCLUDE "engine/pc/storage_transactions.asm"
+INCLUDE "engine/pc/storage_repair.asm"
+INCLUDE "engine/pc/storage_static_load.asm"
+INCLUDE "engine/pc/storage_scoped.asm"
+INCLUDE "engine/pc/storage_edits.asm"
+INCLUDE "engine/pc/storage_production.asm"

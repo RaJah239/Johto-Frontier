@@ -368,6 +368,7 @@ def test_real_vblank_service_at_scanline_boundary(p, api):
 def test_failed_generation_cancels_without_loss_or_partial_rentals(state, factory):
     with Game() as g:
         g.load_state(state)
+        g.write('wPartyEnd', b'\xff')  # the storage restore writes this canonically
         g.write('wBTChoiceOfLvlGroup', b'\x01')
         g.write('wBattleFactoryMode', bytes([factory]))
         points = bytes(range(10, 22))

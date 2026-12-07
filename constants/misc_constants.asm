@@ -21,7 +21,13 @@ DEF NO_RTC_SPEEDUP EQU 6
 
 ; save file corruption check values
 DEF SAVE_CHECK_VALUE_1 EQU 99
-DEF OPTIONS5_CHECK EQU $a5 ; wOptions5 is saved with (value xor this) as its check byte
+DEF OPTIONS5_CHECK EQU $a5 ; check byte for options stored outside the storage image
+
+; wSaveFileExists
+DEF SAVE_FILE_NONE      EQU 0
+DEF SAVE_FILE_VALID     EQU 1
+DEF SAVE_FILE_NEW_GAME  EQU 2 ; authorized overwrite is pending its first commit
+DEF SAVE_FILE_UNUSABLE  EQU 3 ; non-blank media that needs recovery or an overwrite
 DEF BAG_CURSORS_LENGTH EQU 17 ; wBagCursorsEnd - wBagCursors (saved as sBagCursorData)
 DEF SAVE_CHECK_VALUE_2 EQU 127
 
