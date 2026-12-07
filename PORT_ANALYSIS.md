@@ -2847,3 +2847,20 @@ cutover and its full caller/ISR timing checks have not begun. Dynamic species
 activation, live move conversion, negotiated link codec and legacy save
 import remain outside this checkpoint. Keep the normal release format and
 static gameplay IDs until the next reviewed atomic phase.
+
+## M3d-4b.2b production cutover
+
+Production adapter engine/pc/storage_production.asm (StorageBracket opens SRAM
+bank 1 and WRAM5 scratch; wrappers preserve registers) replaces all legacy
+SRAM readers/writers: full/hall/scoped saves, load, PC, party, Day Care, eggs,
+contest, roamers, palettes, mail, Hall of Fame, Tower, Factory, Gauntlet,
+rewards, options and RTC. Scoped groups run BeginTransaction, Capture,
+CommitDraft; failure runs StorageRecoverCommitted. Factory snapshots keep the
+canonical list/record format with owner/control checks. Legacy saves are not
+imported. Incompatible link exchanges stay disabled.
+
+Verification: m2a 15, m3d2 65, m3d4a 32, m3d4ar 46, m3d4b1 60, storage_images
+297, save_reload 1 pass; clean build, 23.68% free ROM.
+Benchmark: unpinned run gave 27/14/13/199 vs HEAD 27/8/8/199 because the Tower
+opponent differs per build (boot RNG phase). With the opponent pinned in both
+builds: HEAD 27/8/8/199, cutover 27/9/8/199.
