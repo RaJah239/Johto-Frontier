@@ -94,8 +94,7 @@ endr
 	bit TURBO_A_BUTTON, a
 	jr z, .a_disabled
 
-	ld a, b
-	and A_BUTTON
+	bit A_BUTTON_F, b
 	jr z, .a_released
 	ldh a, [hAHoldFrames]
 	cp 30
@@ -112,10 +111,6 @@ endr
 	jr .no_turbo_a
 
 .a_released
-	xor a
-	ldh [hAHoldFrames], a
-	jr .no_turbo_a
-
 .a_disabled
 ; Option is off: keep the hold counter at zero so enabling it
 ; mid-hold still starts with 4 normal frames.
@@ -127,7 +122,16 @@ endr
 ; and after that B is toggled on for 4 frames and off for 4 frames.
 ; This is only active while the Turbo B Button option is on.
 ; Keep B from autorepeating on the main wild/trainer battle menu.
+	; VBlank may interrupt a mainline operation in another WRAM bank.
+	ldh a, [rSVBK]
+	ld c, a
+	ld a, BANK(wBattleMode)
+	ldh [rSVBK], a
 	ld a, [wBattleMode]
+	ld d, a
+	ld a, c
+	ldh [rSVBK], a
+	ld a, d
 	cp WILD_BATTLE
 	jr z, .battle_menu
 	cp TRAINER_BATTLE
@@ -140,8 +144,7 @@ endr
 	ld a, [wOptions3]
 	bit TURBO_B_BUTTON, a
 	jr z, .b_disabled
-	ld a, b
-	and B_BUTTON
+	bit B_BUTTON_F, b
 	jr z, .b_released
 	ldh a, [hBHoldFrames]
 	cp 4
@@ -158,10 +161,6 @@ endr
 	jr .no_turbo_b
 
 .b_released
-	xor a
-	ldh [hBHoldFrames], a
-	jr .no_turbo_b
-
 .b_disabled
 ; Option is off: keep the hold counter at zero so enabling it
 ; mid-hold still starts with 4 normal frames.

@@ -12,17 +12,17 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last reviewed baseline: fe960fc14 and 3ee601409 (M3d-3)
-Last verified commit: 2731fab1b (M3d-4a runtime and tests)
+Last reviewed baseline: a005727e5 and 2731fab1b (M3d-4a)
+Last verified commit before this checkpoint: a005727e5
 
 ## Current Status
 
-Phase: M3d-4a
-Status: Caller and timing review complete. Production activation remains blocked.
-Last completed task: No-sweep acquisition, facility failure handling and interrupt probes
+Phase: M3d-4a-R
+Status: Normal VBlank timing verified. Production ownership remains blocked.
+Last completed task: Interruptible species calls, ownership pressure and real handler tests
 Build status: RGBDS 0.7.0 working and isolated builds match exactly
 
-Started clean at reviewed fe960fc14. The proposed full-image and recovery
+Started clean at reviewed a005727e5. The proposed full-image and recovery
 target remains deferred. No production translation calls or active save-format changes.
 All 16 boxes, 320 visible slots and 348 physical records remain.
 
@@ -67,6 +67,16 @@ of PORT_ANALYSIS.md. Baseline free space in bytes
 
 ## Latest Verification
 
+M3d-4a-R working and isolated ROM, map and symbols match. ROMX grew
+456 bytes. ROM0 usage and all 16,656 RAM addresses are unchanged.
+397 migration cases passed together, followed by 46 focused passes
+including six additions (403 distinct). Two smoke, 58 regression and
+four tool cases passed with the existing Gauntlet EXP expected failure.
+Content validation, three 143-frame Tower arrivals and all five benchmark
+repeats at 27/8/8/199 passed. See PORT_ANALYSIS.md for the timing table.
+
+### Earlier verification
+
 M3d-4a working and isolated builds match. ROMX used/free is
 1,573,578/507,190 (+182 bytes). ROM0 and all 16,656 RAM addresses are
 unchanged. The migration run passed 352 tests. Five later probes passed
@@ -75,8 +85,6 @@ mask probes passed together. Two smoke, 58 regression and four tool tests
 passed with the existing Gauntlet EXP expected failure. Content validation,
 three 143-frame Tower arrivals and five 27 / 8 / 8 / 199 benchmark repeats
 passed. The complete timing tables and ROM digest are in PORT_ANALYSIS.md.
-
-### Earlier verification
 
 M3d-3 working and clean builds match for ROM, map and symbols. ROM0 is
 16,341/43 used/free and ROMX is 1,573,396/507,372 (+1,123 bytes).
@@ -223,20 +231,29 @@ unwind, rejected partial facility teams before publication and corrected
 the nest comparison. Injected generation failures cancelled without
 starting battle, replacing the party or losing points.
 
+M3d-4a-R allows interruptible species operations in hook-free VBlank0
+with idle transfers and RETI LCD dispatch. Turbo B now reads bank 1.
+All 14 profiles passed pin preflight and rollback. Fifteen suspended
+owner transitions preserved bindings in fixtures. Script and Tower
+probes serviced VBlank on LY 144. Sampled vector latency was bounded
+by 80 cycles with no translation masking or missed BG copy. The Tower
+round trip used 118 stack bytes and one sweep from full. Failure at
+read eleven cancelled without changing party or history.
+
 ## Unresolved Issues
 
-The largest measured caller mask remains 8.13 ms. A last-slot allocation
-alone took 11,212 cycles. Deferral still skipped a background update in
-the LY 143 probe. Require a proven quiescent scheduler, caller-specific
-preflight, rollback, pinning and stable word readers before activation.
-The release still has no live allocation path.
+The legacy masked calls still exceed display deadlines. Check the new
+mode before changing ROM banks. Preload before PC/Dex LCD hooks or link
+activity. A suspended Battle can consume all 30 pins. Prove backing
+storage and handoff before any nested borrow. The tests use host copies
+for overwritten union bytes. Team/trade preflight, cursor rollback,
+static consumers and persistent identities still block live activation.
 
 Activation is blocked outside the proven owner and pin contract. Require
 each future caller to preserve hidden references before allocation and
 check failure before publication. No collection in redraw, audio, link
-or interrupt paths. The measured mask exceeds VBlank. Use quiescent
-mainline boundaries with IE zero and measure full call chains at cutover.
-No ISR may clear IE to enter the APIs. M5 needs an independent move bound
+or interrupt paths. Measure full call chains at cutover.
+No ISR may use either API. M5 needs an independent move bound
 and timing proof. Recheck bank-3 ownership when adding users.
 Prove padding, AltSpecies, first/latest Hall ownership, palette clear
 bounds and all partial writers before switching formats. Validate reset
@@ -247,6 +264,7 @@ with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+a005727e5 — reviewed M3d-4a timing and ownership gates
 2731fab1b — deferred collection, facility failure handling and timing probes
 fe960fc14 — reviewed M3d-3 proof and gates
 3ee601409 — scoped species collection, Tower ownership fix and runtime probes
@@ -269,7 +287,7 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Stop for M3d-4a review. The separate test-only image, reference,
+Stop for M3d-4a-R review. The separate test-only image, reference,
 copy-on-write, parity, commit and interrupted-write recovery proof
 remains required before any storage cutover. No M3d-4b work or dynamic
 activation has begun.

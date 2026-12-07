@@ -1,10 +1,9 @@
 ; Dormant API. There are deliberately no gameplay callers.
 ; Call through newfarcall (ordinary farcall destroys A and HL inputs).
-; Preconditions: mainline only, rIE == 0 for the entire call.
+; Preconditions: mainline only. Except for the explicitly gated Mainline*
+; species entries in runtime_species.asm, rIE == 0 for the entire call.
 ; IME is not readable on the CPU. These routines never execute di/ei or
-; modify rIE. A caller must mask interrupt sources before using the API.
-; Ordinary interrupt-context calls (rIE != 0) fail before touching WRAM.
-; No ISR may mask rIE and call this API. Audit that rule before activation.
+; modify rIE. No ISR may call either API. The mode gate cannot detect IME.
 ;
 ; All public calls preserve BC, DE, rSVBK, rIE and stack balance.
 ; newfarcall additionally restores the caller's ROM bank.
@@ -24,8 +23,12 @@ MACRO index_api
 	push bc
 	push de
 	ld b, a
-	ldh a, [rIE]
-	and a
+	if _NARG == 4
+		call \4
+	else
+		ldh a, [rIE]
+		and a
+	endc
 	jr nz, .reject_without_bank
 	ldh a, [rSVBK]
 	push af

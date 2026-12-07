@@ -9,6 +9,77 @@
 	index_api PinSpeciesHandle, _PinSpeciesHandle, 0
 	index_api UnpinSpeciesHandle, _UnpinSpeciesHandle, 0
 
+; Interruptible mainline only. The caller owns all roots and must not be
+; in an ISR. No interrupt reads or writes the tables in this mode.
+; Keep the original masked entry points for reset and exclusive contexts.
+	index_api MainlineSpeciesIndex, .resolve, 0, SpeciesMainlineMode
+.resolve
+	call _GetPokemonIndexFromID
+	jmp SpeciesCheckMembership
+	index_api MainlineAcquireSpecies, _AcquireSpeciesHandle, 0, SpeciesMainlineMode
+	index_api MainlineCollectSpecies, _CollectSpeciesForOwner, 0, SpeciesMainlineMode
+	index_api MainlinePinSpecies, _PinSpeciesHandle, 0, SpeciesMainlineMode
+	index_api MainlineUnpinSpecies, _UnpinSpeciesHandle, 0, SpeciesMainlineMode
+	index_api MainlineBorrowSpecies, .borrow, 0, SpeciesMainlineMode
+.borrow
+	; Preflight a free pin before changing the table. Reserve no slot for
+	; a failed request. No second mainline borrower can interleave.
+	ld de, wPokemonIndexTableLockedEntries
+	ld c, MON_TABLE_LOCKED_ENTRIES
+.next
+	ld a, [de]
+	and a
+	jr z, .available
+	inc de
+	dec c
+	jr nz, .next
+	jmp IndexFailure
+.available
+	push hl
+	ld a, b
+	call _AcquireSpeciesHandle
+	pop hl
+	jmp c, IndexFailure
+	jmp _PinSpeciesHandle
+
+; Z only for normal, hook-free VBlank0 with no bank-dependent transfers.
+; LCDGeneric assumes bank 5. Never select a table bank under that handler.
+; Check these same preconditions before dispatch from a banked caller.
+SpeciesMainlineMode:
+	ldh a, [rIE]
+	and 1 << VBLANK
+	jr z, .reject
+	ldh a, [hVBlank]
+	and a
+	ret nz
+	ldh a, [hVBlankHookFunction]
+	and a
+	ret nz
+	ldh a, [hFunctionInstruction]
+	cp RETI_INSTRUCTION
+	ret nz
+	ldh a, [hDMATransfer]
+	and a
+	ret nz
+	ld a, [wRequested1bppSize]
+	and a
+	ret nz
+	ld a, [wRequested2bppSize]
+	and a
+	ret nz
+	ld a, [wLinkMode]
+	and a
+	ret nz
+	ldh a, [rSC]
+	and 1 << rSC_ON
+	ret nz
+	ldh a, [hSerialConnectionStatus]
+	cp CONNECTION_NOT_ESTABLISHED
+	ret
+.reject
+	inc a
+	ret
+
 ; Selector is transient. The enclosing index_api clears the guard on return.
 SpeciesSetOwner:
 	and a
