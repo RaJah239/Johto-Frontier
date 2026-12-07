@@ -618,6 +618,7 @@ TrainerBattleInfo:
 	jmp PopBCDEHL
 	
 RestoreTrainerBattleScreen:
+	call ClearInfoPageBalls
 	xor a
 	ldh [hBGMapMode], a
 	ldh [hCGBPalUpdate], a
@@ -1128,8 +1129,20 @@ BattlerDetailsInfoBox:
 .PPString db "PP@"
 .LastMoveString db "Last Move used:@"
 
+ClearInfoPageBalls:
+; hide the foe ball sprites (OAM slots 30-35) used by the party page
+	ld hl, wShadowOAMSprite00 + 30 * SPRITEOAMSTRUCT_LENGTH
+	ld c, PARTY_LENGTH * SPRITEOAMSTRUCT_LENGTH
+	xor a
+.loop
+	ld [hli], a
+	dec c
+	jr nz, .loop
+	ret
+
 FoePartyInfoBox:
 	farcall LoadPartyStatusIconPals
+	farcall LoadInfoHPBarPals
 	hlcoord 0, 0
 	lb bc, 14, SCREEN_WIDTH - 2
 	call Textbox
@@ -1139,6 +1152,7 @@ FoePartyInfoBox:
 	hlcoord 2, 1
 	ld de, .columns
 	call PlaceString
+	farcall ShowInfoPageFoeBalls
 	ld a, [wOTPartyCount]
 	and a
 	ret z
@@ -1186,7 +1200,8 @@ FoePartyInfoBox:
 	push de
 	ld a, b
 	push af
-	ld b, 15
+	inc c
+	ld b, 11 ; right of the HP bar
 	call CoordsBCtoHL
 	pop af
 	ld c, a
@@ -1196,27 +1211,38 @@ FoePartyInfoBox:
 	push bc
 	inc c
 	ld b, 2
-	call CoordsBCtoHL
-	push de
-	push bc
-	ld de, .hp
-	call PlaceString
-	pop bc
-	pop de
+	call CoordsBCtoHL ; hl = HP row, under the name's first letter
+	push hl
 	inc de
 	inc de ; status + 2 -> current HP, for either struct
-	push de
-	ld b, 5
-	call CoordsBCtoHL
-	lb bc, 2, 3
-	call PrintNum
-	ld [hl], "/"
-	inc hl
-	pop de
+	ld a, [de]
+	ld b, a
 	inc de
-	inc de ; current HP + 2 -> max HP
-	lb bc, 2, 3
-	call PrintNum
+	ld a, [de]
+	ld c, a ; bc = current HP
+	inc de
+	ld a, [de]
+	push af
+	inc de
+	ld a, [de]
+	ld e, a
+	pop af
+	ld d, a ; de = max HP
+	ld a, b
+	or c
+	jr z, .fainted
+	predef ComputeHPBarPixels ; e = bar pixels
+	ld c, HP_BAR_LENGTH
+	jr .draw_bar
+.fainted
+	ld e, 0
+	ld c, 0
+.draw_bar
+	ld d, HP_BAR_LENGTH
+	ld b, 0
+	pop hl
+	call DrawBattleHPBar ; same bar as the battle HUD; keeps hl and e
+	newfarcall SetInfoHPBarAttr
 	pop bc
 	pop hl
 	inc c
@@ -1231,8 +1257,7 @@ FoePartyInfoBox:
 	ret
 
 .title db " Enemy Party @"
-.columns db "Pokemon    Status@"
-.hp db "HP:@"
+.columns db "  Pokemon@"
 
 FoeAbilityPageInfoBox:
 	hlcoord 0, 0
@@ -1893,6 +1918,7 @@ DecreasePage:
 ; Update text for each page
 ; ========================
 UpdatePageText:
+	call ClearInfoPageBalls
 ; View prompts are wider than regular page titles. Clear the whole title row.
 	hlcoord 1, 16
 	ld bc, SCREEN_WIDTH - 2

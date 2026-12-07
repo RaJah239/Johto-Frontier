@@ -286,6 +286,37 @@ InitPartyMenuBGPal0:
 	ld a, BANK(wBGPals1)
 	jmp FarCopyWRAM
 
+LoadInfoHPBarPals::
+; The foe party page of the battle Info screen: BG palettes 0, 1 and 3 hold
+; the green, yellow and red HP bars (all keep white and black for text).
+	call CheckCGB
+	ret z
+	ld hl, HPBarPals
+	ld de, wBGPals1 palette 0
+	call LoadPalette_White_Col1_Col2_Black
+	ld hl, HPBarPals + 4
+	ld de, wBGPals1 palette 1
+	call LoadPalette_White_Col1_Col2_Black
+	ld hl, HPBarPals + 8
+	ld de, wBGPals1 palette 3
+	jmp LoadPalette_White_Col1_Col2_Black
+
+SetInfoHPBarAttr::
+; hl = first tile of an HP bar in wTilemap, e = its length in pixels.
+; Colors its tiles with the palette LoadInfoHPBarPals made for that HP.
+	call CheckCGB
+	ret z
+	call GetHPPal ; d = HP_GREEN / HP_YELLOW / HP_RED
+	ld a, d
+	cp HP_RED
+	jr nz, .got_pal
+	ld a, 3
+.got_pal
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	lb bc, 1, 2 + HP_BAR_LENGTH + 1 ; "HP:", the bar, its end cap
+	jmp FillBoxCGB
+
 _CGB_PokegearPals:
 	ld a, [wPlayerGender]
 	bit PLAYERGENDER_FEMALE_F, a

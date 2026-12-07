@@ -23,6 +23,23 @@ ShowPlayerMonsRemaining:
 	ld hl, wShadowOAMSprite00
 	jmp LoadTrainerHudOAM
 
+ShowInfoPageFoeBalls::
+; Foe ball tray without the border, right of "Pokemon" on the info party page.
+	ld a, $e4
+	ldh [rOBP0], a
+	call LoadBallIconGFX
+	ld hl, wOTPartyMon1HP
+	ld de, wOTPartyCount
+	call StageBallTilesData
+	ld hl, wPlaceBallsX
+	ld a, 13 * TILE_WIDTH
+	ld [hli], a
+	ld [hl], 3 * TILE_WIDTH
+	ld a, TILE_WIDTH
+	ld [wPlaceBallsDirection], a
+	ld hl, wShadowOAMSprite00 + 30 * SPRITEOAMSTRUCT_LENGTH
+	jmp LoadTrainerHudOAM
+
 EnemySwitch_TrainerHud:
 	ld a, $e4
 	ldh [rOBP0], a

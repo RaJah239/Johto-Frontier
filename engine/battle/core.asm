@@ -1648,6 +1648,7 @@ FaintEnemyPokemon:
 	hlcoord 1, 0
 	lb bc, 4, 10
 	call ClearBox
+	call RedrawFoeTray
 
 	; Skip foe mon fainted text
 	call CheckIntrosOutros
@@ -2029,7 +2030,21 @@ HandlePlayerMonFaint:
 	call CheckPlayerPartyForFitMon
 	ld a, d
 	and a
-	jmp z, LostBattle
+	jr nz, .not_lost
+	ld a, [wBattleMode]
+	dec a
+	jr z, .lost
+	hlcoord 1, 0
+	lb bc, 4, 10
+	call ClearBox
+	farcall EnemySwitch_TrainerHud
+	call WaitBGMap
+	ld c, 120
+	call DelayFrames
+.lost
+	jmp LostBattle
+
+.not_lost
 	ld hl, wEnemyMonHP
 	ld a, [hli]
 	or [hl]
@@ -2292,6 +2307,14 @@ ForcePickSwitchMonInBattle:
 	xor a
 	ret
 
+RedrawFoeTray:
+; redraw foe ball tray border wiped by the loss ClearBox
+	ld a, [wShadowOAMSprite00 + PARTY_LENGTH * SPRITEOAMSTRUCT_LENGTH]
+	and a
+	ret z
+	farcall EnemySwitch_TrainerHud
+	jmp WaitBGMap
+
 LostBattle:
 	ld a, 1
 	ld [wBattleEnded], a
@@ -2308,6 +2331,7 @@ LostBattle:
 	hlcoord 0, 0
 	lb bc, 8, 21
 	call ClearBox
+	call RedrawFoeTray
 	call BattleWinSlideInEnemyTrainerFrontpic
 
 	jmp PrintWinLossText
@@ -2317,6 +2341,7 @@ LostBattle:
 	hlcoord 0, 0
 	lb bc, 8, 21
 	call ClearBox
+	call RedrawFoeTray
 	call BattleWinSlideInEnemyTrainerFrontpic
 
 	call EmptyBattleTextbox
@@ -2344,6 +2369,7 @@ LostBattle:
 	hlcoord 0, 0
 	lb bc, 8, 21
 	call ClearBox
+	call RedrawFoeTray
 	call BattleWinSlideInEnemyTrainerFrontpic
 
 	ld c, 40
