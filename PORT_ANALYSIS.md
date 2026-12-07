@@ -2608,3 +2608,51 @@ blocker has been established. The remaining work is unfinished
 implementation and verification, not an approved change to the sequence
 or a reason to certify M3d-4b.2a complete. Resume the recorded next task;
 do not start M3d-4b.2b or activation from these partial primitives.
+
+### Continued physical-record implementation after accepted 611d769c9
+
+123 isolated tests now pass together. Incremental CRC32, per-image pool
+scanning and PC integrity combine the envelope, bounded reference graph,
+every referenced packed-codec check, ascending entry/record CRCs and XOR
+parity. Free garbage is excluded. These are PC integrity checks, not full
+owner/roster/name/theme admission. Record addressing uses bounded 47*n
+arithmetic instead of repeated additions in each erasure trial.
+
+Read-only recovery reconstructs a candidate using stored parity and other
+referenced records, validates its codec and full pool CRC/parity, and
+searches each referenced erasure at most once. It accepts only a unique
+solution, then checks every virtual member using the production staging
+and parity buffers. Reconstructing the proven winner for output does not
+repeat a candidate trial. Checksum-detectable damage, valid-checksum wrong
+records, wrong candidates and two erasures are tested in both pools. No
+SRAM byte is repaired in place; durable repair publication remains pending.
+
+Allocation unions admitted A/B references with the working directory in
+the existing bank-2 44-byte maps. Reservation never overwrites roots and
+distinguishes save-required slack from unavailable capacity. At 320 live
+references it admits 18 reservations and leaves MIN_MONDB_SLACK=10. A
+checked COW edit validates the staged packed record, reserves a fresh
+entry, writes/read-verifies all 47 bytes, then publishes its working
+pointer under exclusive SRAM ownership. Readback failure releases only
+the fresh reservation and preserves the old directory/record. Tests cover
+virtual slots 0/19/20/255/256/319 and every admission-mask combination.
+Rebuild allocation only with no unpublished reservations; doing so can
+reclaim exclusively working records after a completed pointer handoff.
+
+Full 174-reference unknown-erasure searches at entries 1 and 174 measured
+1,659 single-speed frames (116,501,620/116,501,612 CPU cycles) without
+interrupts. With the isolated bank-independent VBlank counter they measured
+1,664/1,665 frames (116,785,632/116,855,860 cycles), 1,662 interrupts, no
+service outside LY144 and sampled stack watermarks of 30/28 bytes. This is
+a bounded but slow corrupt-media path, not normal gameplay or production
+VBlank/audio timing. The first interrupt fixture left the CGB boot ROM
+mapped: the CPU entered boot code, and host hooks could reenter without
+cycle progress. Direct probes now unmap FF50 before enabling interrupts.
+Interrupt observation uses existing WRAM0/HRAM counters, separate from
+hook-based trial tracing; no emulator timing bypass is used.
+
+The approved SRAM allocation and all linked RAM addresses remain intact.
+Release SHA-256 remains 0981acf7a441604a21a88909515520e28c4d94ce532586733324edecd26401cd.
+Owner serialization, installed-identity/metadata admission, end-to-end
+selection/commit/load/repair and completion-wide acceptance remain work
+in progress. No architectural blocker or phase completion is claimed.

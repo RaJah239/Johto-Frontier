@@ -12,15 +12,15 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last reviewed baseline: ca3536c2e (approved M3d-4b.1 partial checkpoint)
+Last reviewed baseline: 611d769c9 (approved partial M3d-4b.2a implementation)
 Last verified commit: 3df5652d5 (isolated storage primitives, Factory members and reference bounds)
 
 ## Current Status
 
 Phase: M3d-4b.2a (implementation in progress)
-Status: Layout, envelope integrity, generation ordering and mirror primitives verified; full recovery not implemented.
-Last completed task: Factory member wire codec and bounded per-image reference bitmap
-Build status: RGBDS 0.7.0 working and isolated builds match exactly
+Status: Physical PC integrity, read-only erasure recovery and checked COW edits verified; transaction/owner integration in progress.
+Last completed task: Pool CRC/parity, unique erasure search, protected allocation and verified pointer handoff
+Build status: RGBDS 0.7.0 isolated target passes; normal release hash remains unchanged
 
 Started clean at reviewed 024dbab3b. Production trainer/evolution/Factory
 preflight fixes are included. Full-image recovery remains deferred, with
@@ -322,12 +322,13 @@ storage/recovery proof, M3d-4b.2b atomic production cutover with static IDs,
 completion of M3d-4b.1, then M3d-4b.3 activation. Do not redesign M3d-1.
 The storage-test target now proves the exact isolated SRAM map, codec reuse,
 CRC32/CRC16, envelope integrity, generation ordering and mirror copying
-(75 tests), including the approved Factory member wire encoding and
+(123 tests), including pool CRC/parity, read-only erasure proof, protected
+COW allocation/record publication, the approved Factory member encoding and
 bounded per-image pointer validation. Implemented commits e9d614e09 and
 742dd08c3 and 3df5652d5; this remains intermediate implementation, not M3d-4b.2a review.
 Envelope integrity and reference structure are NOT full semantic image validation and must not authorize
-load, reclamation or commit. Next implement persistent-owner serialization,
-graph/record validation, COW allocation, parity, generation/commit/repair and
+load or commit. Next implement persistent-owner serialization/validation,
+selected-image loading, new-generation commit and COW-based repair publication,
 the complete M3d-1 power-cut acceptance matrix. Factory currently has only
 a single-member structural codec, not the complete snapshot/owner adapter.
 No complete recovery proof exists yet. Full completion checks remain due.

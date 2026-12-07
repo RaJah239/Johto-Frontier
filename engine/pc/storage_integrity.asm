@@ -3,15 +3,21 @@
 ; CRC32 result is little endian there; HL/DE clobbered, BC becomes zero.
 DEF STORAGE_CRC EQU $d542
 StorageCRC32::
+	call StorageCRC32Init
+	call StorageCRC32Update
+	jr StorageCRC32Finish
+StorageCRC32Init::
 	ld a, $ff
 	ld [STORAGE_CRC], a
 	ld [STORAGE_CRC + 1], a
 	ld [STORAGE_CRC + 2], a
 	ld [STORAGE_CRC + 3], a
+	ret
+StorageCRC32Update::
 .byte
 	ld a, b
 	or c
-	jr z, .finish
+	ret z
 	ld a, [hli]
 	push hl
 	ld e, a
@@ -31,7 +37,7 @@ ENDR
 	pop hl
 	dec bc
 	jr .byte
-.finish
+StorageCRC32Finish::
 	ld hl, STORAGE_CRC
 	ld d, 4
 .invert
@@ -175,3 +181,25 @@ FOR storage_index, 0, 256
 	PURGE storage_low, storage_high
 ENDR
 ENDR
+
+; A byte into an initialized (not finalized) CRC, preserving BC/DE/HL.
+StorageCRC32Byte:
+	push hl
+	push de
+	ld e, a
+	ld a, [STORAGE_CRC]
+	xor e
+	ld l, a
+	ld h, HIGH(StorageCRC32Table)
+FOR storage_byte, 0, 3
+	ld e, [hl]
+	ld a, [STORAGE_CRC + storage_byte + 1]
+	xor e
+	ld [STORAGE_CRC + storage_byte], a
+	inc h
+ENDR
+	ld a, [hl]
+	ld [STORAGE_CRC + 3], a
+	pop de
+	pop hl
+	ret

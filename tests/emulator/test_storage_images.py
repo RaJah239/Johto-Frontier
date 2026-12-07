@@ -10,10 +10,11 @@ from test_m3d2 import raw, staging, pack
 ROM = ROOT / 'tests/storage/storage.gbc'
 
 
-def invoke(g, name, data, *, hl=0xd600, a=0, de=0):
+def invoke(g, name, data, *, hl=0xd600, a=0, de=0, bc=None, limit=200, ie=0):
     m, r = g.gb.memory, g.gb.register_file
     bank, address = g.symbol(name)
-    m[0xffff] = 0
+    m[0xff50] = 1  # direct probes must fetch our vectors, not the CGB boot ROM
+    m[0xffff] = ie
     m[0xff70] = 5
     m[0x2000] = bank
     if data:
@@ -21,15 +22,22 @@ def invoke(g, name, data, *, hl=0xd600, a=0, de=0):
     m[0, 0x180:0x182] = [0x18, 0xfe]
     m[0xc0fd:0xc0ff] = [0x80, 1]
     r.PC, r.SP, r.HL = address, 0xc0fd, hl
-    r.B, r.C = len(data) >> 8, len(data) & 255
+    if ie:
+        m[0, 0x190:0x195] = [0xfb, 0, 0xc3, address & 255, address >> 8]
+        m[0, 0x180:0x184] = [0xf3, 0xc3, 0x80, 1]
+        m[0xff0f] = 0
+        m[0xff40] = 0x91
+        r.PC = 0x190
+    value = len(data) if bc is None else bc
+    r.B, r.C = value >> 8, value & 255
     r.A = a
     r.D, r.E = de >> 8, de & 255
-    for _ in range(200):
+    for _ in range(limit):
         g.tick(1)
         if r.PC == 0x180:
             assert r.SP == 0xc0ff
-            assert m[0xff70] & 7 == 5 and m[0xffff] == 0
-            return
+            assert m[0xff70] & 7 == 5 and m[0xffff] == ie
+            return _ + 1
     pytest.fail(f'{name} did not return: PC={r.PC:04x} SP={r.SP:04x} BC={r.B:02x}{r.C:02x} HL={r.HL:04x}')
 
 
@@ -264,3 +272,338 @@ def test_directory_reference_bounds_and_uniqueness(kind):
             assert bytes(m[0xd516:0xd542]) == b'\xff' * 21 + b'\x3f' + b'\xff' * 18 + b'\x03\0\0\0'
         elif kind == 'empty':
             assert bytes(m[0xd516:0xd542]) == bytes(44)
+
+
+def test_incremental_crc_matches_single_stream():
+    with Game(ROM) as g:
+        invoke(g, 'StorageCRC32Init', b'')
+        chunks = [b'123', b'', b'456', b'789']
+        for chunk in chunks:
+            invoke(g, 'StorageCRC32Update', chunk)
+        invoke(g, 'StorageCRC32Finish', b'')
+        assert bytes(g.gb.memory[0xd542:0xd546]) == zlib.crc32(b''.join(chunks)).to_bytes(4, 'little')
+
+
+@pytest.mark.parametrize('pool,count', [(0, 0), (1, 0), (0, 1), (1, 1), (0, 174), (1, 174)])
+def test_pool_crc_parity_and_codec_validation_in_physical_order(pool, count):
+    entries = [(pool, n) for n in reversed(range(1, count + 1))]
+    with Game(ROM) as g:
+        m = g.gb.memory
+        data = directory(entries)
+        m[1, 0xb84e:0xba5e] = data
+        m[0], m[0x4000] = 0x0a, 1
+        invoke(g, 'StorageCheckReferences', b'', hl=0xb84e)
+        assert not g.gb.register_file.F & 16
+        stream, parity = bytearray(), bytearray(47)
+        for n in range(1, count + 1):
+            record = pack(raw(n), ((n % 253) + 1, 1, 42, 253, 0), n % 2)
+            address = 0xa000 + (n - 1) * 47
+            m[pool + 2, address:address + 47] = record
+            stream += bytes([n]) + record
+            for i, value in enumerate(record):
+                parity[i] ^= value
+        if count < 174:
+            address = 0xa000 + count * 47
+            m[pool + 2, address:address + 47] = bytes([0xff]) * 47
+        invoke(g, 'StorageScanPool', b'', a=1, de=pool)
+        assert not g.gb.register_file.F & 16
+        assert bytes(m[0xd542:0xd546]) == zlib.crc32(stream).to_bytes(4, 'little')
+        assert bytes(m[0xd4e7:0xd516]) == parity
+        assert bytes(m[0xb84e:0xba5e]) == data  # image bank restored
+        if count:
+            m[pool + 2, 0xa000] ^= 1
+            invoke(g, 'StorageScanPool', b'', a=1, de=pool)
+            assert g.gb.register_file.F & 16
+
+
+def seal_image(data):
+    data[16:20] = zlib.crc32(data[32:]).to_bytes(4, 'little')
+    data[28:30] = binascii.crc_hqx(data[:28], 0xffff).to_bytes(2, 'little')
+    return data
+
+
+def pc_image(records):
+    data = envelope(7)
+    data[0xe1c:0x102c] = directory(list(records))
+    for pool in (0, 1):
+        stream, parity = bytearray(), bytearray(47)
+        for (p, entry), record in sorted(records.items()):
+            if p != pool:
+                continue
+            stream += bytes([entry]) + record
+            for i, byte in enumerate(record):
+                parity[i] ^= byte
+        data[20 + pool * 4:24 + pool * 4] = zlib.crc32(stream).to_bytes(4, 'little')
+        data[0x17f0 + pool * 47:0x17f0 + (pool + 1) * 47] = parity
+    return seal_image(data)
+
+
+@pytest.mark.parametrize('damage', ['none', 'checksum', 'valid-wrong-record', 'parity', 'duplicate', 'dangling'])
+def test_pc_integrity_combines_envelope_graph_and_both_pools(damage):
+    records = {(0, 1): pack(raw(1), (1, 1, 42, 0, 253), 0),
+               (0, 174): pack(raw(2), (253, 1, 42, 0, 253), 1),
+               (1, 174): pack(raw(3), (42, 1, 42, 0, 253), 0)}
+    image = pc_image(records)
+    if damage == 'checksum':
+        records[0, 1][0] ^= 1
+    elif damage == 'valid-wrong-record':
+        records[0, 1] = pack(raw(4), (2, 1, 42, 0, 253), 0)
+    elif damage == 'parity':
+        image[0x17f0] ^= 1
+        seal_image(image)
+    elif damage == 'duplicate':
+        image[0xe1c + 1] = image[0xe1c]
+        seal_image(image)
+    elif damage == 'dangling':
+        image[0xe1c + 1] = 173
+        seal_image(image)
+    with Game(ROM) as g:
+        m = g.gb.memory
+        m[1, 0xa000:0xb84e] = image
+        for (pool, entry), record in records.items():
+            ptr = 0xa000 + (entry - 1) * 47
+            m[pool + 2, ptr:ptr + 47] = record
+        m[0], m[0x4000] = 0x0a, 1
+        invoke(g, 'StorageCheckPCIntegrity', b'', a=1, hl=0xa000)
+        assert bool(g.gb.register_file.F & 16) == (damage != 'none')
+        assert bytes(m[1, 0xa000:0xb84e]) == image
+
+
+@pytest.mark.parametrize('pool', [0, 1])
+@pytest.mark.parametrize('kind', ['checksum', 'valid-wrong-record', 'wrong-candidate', 'two-erasures'])
+def test_read_only_candidate_reconstruction_verifies_crc_and_parity(pool, kind):
+    originals = {(pool, n): pack(raw(n), (n % 253 + 1, 1, 42, 0, 253), n % 2)
+                 for n in (1, 80, 174)}
+    image = pc_image(originals)
+    corrupted = {key: bytearray(value) for key, value in originals.items()}
+    if kind == 'valid-wrong-record':
+        corrupted[pool, 174] = pack(raw(99), (5, 1, 42, 0, 253), 0)
+    else:
+        corrupted[pool, 174][0] ^= 1
+    if kind == 'two-erasures':
+        corrupted[pool, 80][2] ^= 2
+    with Game(ROM) as g:
+        m = g.gb.memory
+        m[1, 0xa000:0xb84e] = image
+        for (p, entry), record in corrupted.items():
+            ptr = 0xa000 + (entry - 1) * 47
+            m[p + 2, ptr:ptr + 47] = record
+        m[0], m[0x4000] = 0x0a, 1
+        candidate = 1 if kind == 'wrong-candidate' else 174
+        invoke(g, 'StorageRecoverPoolCandidate', b'', a=1, de=pool, hl=0xa000, bc=candidate)
+        assert bool(g.gb.register_file.F & 16) == (kind in ('wrong-candidate', 'two-erasures'))
+        if kind not in ('wrong-candidate', 'two-erasures'):
+            assert bytes(m[0xd4a7:0xd4d6]) == originals[pool, 174]
+        assert bytes(m[1, 0xa000:0xb84e]) == image
+        for (p, entry), record in corrupted.items():
+            ptr = 0xa000 + (entry - 1) * 47
+            assert bytes(m[p + 2, ptr:ptr + 47]) == record
+
+
+@pytest.mark.parametrize('pool', [0, 1])
+@pytest.mark.parametrize('kind', ['checksum', 'valid-wrong-record', 'two-erasures'])
+def test_unique_erasure_search_uses_production_scratch_and_checks_every_member(pool, kind):
+    originals = {(pool, n): pack(raw(n), (n % 253 + 1, 1, 42, 0, 253), n % 2)
+                 for n in (1, 80, 174)}
+    image = pc_image(originals)
+    corrupted = {key: bytearray(value) for key, value in originals.items()}
+    if kind == 'valid-wrong-record':
+        corrupted[pool, 174] = pack(raw(99), (5, 1, 42, 0, 253), 0)
+    else:
+        corrupted[pool, 174][0] ^= 1
+    if kind == 'two-erasures':
+        corrupted[pool, 80][2] ^= 2
+    with Game(ROM) as g:
+        m = g.gb.memory
+        m[1, 0xa000:0xb84e] = image
+        for (p, entry), record in corrupted.items():
+            ptr = 0xa000 + (entry - 1) * 47
+            m[p + 2, ptr:ptr + 47] = record
+        m[0], m[0x4000] = 0x0a, 1
+        invoke(g, 'StorageCheckPCIntegrity', b'', a=1, hl=0xa000)
+        assert g.gb.register_file.F & 16
+        trials = []
+        g.gb.hook_register(*g.symbol('StorageVerifyCandidate'),
+                           lambda _: trials.append(m[0xd553]), None)
+        invoke(g, 'StorageRecoverPoolUnique', b'', limit=2000)
+        assert bool(g.gb.register_file.F & 16) == (kind == 'two-erasures')
+        assert trials == [1, 80, 174]
+        if kind != 'two-erasures':
+            assert g.gb.register_file.A == 174
+            assert bytes(m[0xd4a7:0xd4d6]) == originals[pool, 174]
+        assert bytes(m[1, 0xa000:0xb84e]) == image
+        for (p, entry), record in corrupted.items():
+            ptr = 0xa000 + (entry - 1) * 47
+            assert bytes(m[p + 2, ptr:ptr + 47]) == record
+
+
+@pytest.mark.parametrize('bad_entry', [1, 174])
+@pytest.mark.parametrize('ie', [0, 1])
+def test_full_pool_unknown_erasure_with_interrupts_and_stack_canary(bad_entry, ie):
+    originals = {(0, n): pack(raw(n), (n % 253 + 1, 1, 42, 0, 253), n % 2)
+                 for n in range(1, 175)}
+    image = pc_image(originals)
+    with Game(ROM) as g:
+        m = g.gb.memory
+        m[1, 0xa000:0xb84e] = image
+        for (_, n), record in originals.items():
+            ptr = 0xa000 + (n - 1) * 47
+            m[2, ptr:ptr + 47] = record
+        ptr = 0xa000 + (bad_entry - 1) * 47
+        # Replacement has its own valid checksum: no checksum locator.
+        replacement = pack(raw(199), (200, 1, 42, 0, 253), 0)
+        m[2, ptr:ptr + 47] = replacement
+        m[0], m[0x4000] = 0x0a, 1
+        invoke(g, 'StorageCheckPCIntegrity', b'', a=1, hl=0xa000)
+        assert g.gb.register_file.F & 16
+        trials = []
+        if not ie:
+            g.gb.hook_register(*g.symbol('StorageVerifyCandidate'),
+                               lambda _: trials.append(m[0xd553]), None)
+        g.write('wFrameCounter', bytes(2))
+        late_flag = g.symbol('hDelayFrameLY')[1]
+        m[late_flag] = 0
+        m[0xc000:0xc0fd] = [0xa5] * 253
+        start = g.gb._cycles()
+        frames = invoke(g, 'StorageRecoverPoolUnique', b'', limit=20000, ie=ie)
+        elapsed = g.gb._cycles() - start
+        assert not g.gb.register_file.F & 16
+        assert g.gb.register_file.A == bad_entry
+        assert bytes(m[0xd4a7:0xd4d6]) == originals[0, bad_entry]
+        if not ie:
+            assert trials == list(range(1, 175))
+        else:
+            assert m[0xd554] == 175
+        interrupts = int.from_bytes(g.read('wFrameCounter', 2), 'little')
+        assert bool(interrupts) == bool(ie)
+        assert m[late_flag] == 0
+        depth = 255 - next(i for i, value in enumerate(m[0xc000:0xc0ff]) if value != 0xa5)
+        assert depth < 128
+        assert bytes(m[1, 0xa000:0xb84e]) == image
+        assert bytes(m[2, ptr:ptr + 47]) == replacement
+        print('unknown erasure', bad_entry, frames, 'frames', elapsed, 'cycles', depth,
+              'stack bytes', interrupts, 'VBlanks on LY 144', 'IE', ie, flush=True)
+
+
+def allocation_bits(entries):
+    result = bytearray(44)
+    for pool, entry in entries:
+        index = pool * 22 + (entry - 1) // 8
+        result[index] |= 1 << ((entry - 1) % 8)
+    return result
+
+
+@pytest.mark.parametrize('used', [[], [(0, n) for n in range(1, 175)] +
+                                  [(1, n) for n in range(1, 147)]])
+def test_cow_reservation_never_uses_roots_and_retains_slack(used):
+    with Game(ROM) as g:
+        m = g.gb.memory
+        bits = allocation_bits(used)
+        m[2, 0xd1d1] = 0x69
+        m[2, 0xd1fe] = 0x96
+        m[2, 0xd1d2:0xd1fe] = bits
+        m[5, 0xd560] = 0x80  # private already-built allocation-map fixture
+        reserved = []
+        for _ in range(348 - len(used) - 10):
+            invoke(g, 'StorageReserveCOWEntry', b'')
+            assert not g.gb.register_file.F & 16
+            pair = (g.gb.register_file.E, g.gb.register_file.A)
+            assert pair not in used and pair not in reserved
+            reserved.append(pair)
+        before = bytes(m[2, 0xd1d2:0xd1fe])
+        invoke(g, 'StorageReserveCOWEntry', b'')
+        assert g.gb.register_file.F & 16 and g.gb.register_file.A == 1
+        assert bytes(m[2, 0xd1d2:0xd1fe]) == before
+        assert before == allocation_bits(used + reserved)
+        assert m[2, 0xd1d1] == 0x69 and m[2, 0xd1fe] == 0x96
+
+
+@pytest.mark.parametrize('valid', [False, True])
+def test_cow_reservation_rejects_unbuilt_or_full_map_without_mutation(valid):
+    with Game(ROM) as g:
+        m = g.gb.memory
+        bits = allocation_bits([(pool, n) for pool in (0, 1) for n in range(1, 175)])
+        m[2, 0xd1d2:0xd1fe] = bits
+        m[5, 0xd560] = 0x80 if valid else 0
+        invoke(g, 'StorageReserveCOWEntry', b'')
+        assert g.gb.register_file.F & 16 and g.gb.register_file.A == 2
+        assert bytes(m[2, 0xd1d2:0xd1fe]) == bits
+
+
+@pytest.mark.parametrize('mask', [0, 1, 2, 3])
+def test_allocation_union_includes_both_admitted_images_and_working(mask):
+    a_records = {(0, 1): pack(raw(1), (1, 1, 42, 0, 253), 0)}
+    b_records = {(1, 1): pack(raw(2), (2, 1, 42, 0, 253), 0)}
+    work_entries = [(0, 174)]
+    with Game(ROM) as g:
+        m = g.gb.memory
+        m[1, 0xa000:0xb84e] = pc_image(a_records)
+        m[0, 0xa600:0xbe4e] = pc_image(b_records)
+        for (pool, n), record in {**a_records, **b_records}.items():
+            ptr = 0xa000 + (n - 1) * 47
+            m[pool + 2, ptr:ptr + 47] = record
+        m[1, 0xb84e:0xba5e] = directory(work_entries)
+        m[0], m[0x4000] = 0x0a, 1
+        invoke(g, 'StorageBuildAllocationMap', b'', a=mask, limit=2000)
+        assert not g.gb.register_file.F & 16
+        expected = work_entries + (list(a_records) if mask & 2 else []) + (list(b_records) if mask & 1 else [])
+        assert bytes(m[2, 0xd1d2:0xd1fe]) == allocation_bits(expected)
+        assert bytes(m[0xb84e:0xba5e]) == directory(work_entries)
+
+
+@pytest.mark.parametrize('slot', [0, 19, 20, 255, 256, 319])
+def test_cow_record_is_verified_before_working_pointer_publication(slot):
+    old = pack(raw(1), (1, 1, 42, 0, 253), 0)
+    new = pack(raw(2), (2, 1, 42, 0, 253), 0)
+    image = pc_image({(0, 1): old})
+    entries = [(0, 0)] * 320
+    entries[slot] = (0, 1)
+    work = directory(entries)
+    with Game(ROM) as g:
+        m = g.gb.memory
+        m[1, 0xa000:0xb84e] = image
+        m[2, 0xa000:0xa02f] = old
+        m[1, 0xb84e:0xba5e] = work
+        m[0], m[0x4000] = 0x0a, 1
+        invoke(g, 'StorageBuildAllocationMap', b'', a=2, limit=2000)
+        assert not g.gb.register_file.F & 16
+        published = []
+        def before_publish(_):
+            published.append(1)
+            assert bytes(m[2, 0xa02f:0xa05e]) == new
+            assert bytes(m[1, 0xb84e:0xba5e]) == work
+        g.gb.hook_register(*g.symbol('StorageCOWPutRecord.publish_entry'), before_publish, None)
+        invoke(g, 'StorageCOWPutRecord', new, hl=0xd4a7, bc=slot)
+        assert not g.gb.register_file.F & 16
+        assert (g.gb.register_file.E, g.gb.register_file.A) == (0, 2)
+        assert published == [1]
+        entries[slot] = (0, 2)
+        assert bytes(m[0xb84e:0xba5e]) == directory(entries)
+        assert bytes(m[1, 0xa000:0xb84e]) == image
+        assert bytes(m[2, 0xa000:0xa02f]) == old
+
+
+@pytest.mark.parametrize('failure', ['invalid-record', 'bad-slot', 'verify'])
+def test_cow_failure_retains_old_pointer_record_and_allocation_ownership(failure):
+    old = pack(raw(1), (1, 1, 42, 0, 253), 0)
+    new = bytearray(pack(raw(2), (2, 1, 42, 0, 253), 0))
+    image, work = pc_image({(0, 1): old}), directory([(0, 1)])
+    with Game(ROM) as g:
+        m = g.gb.memory
+        m[1, 0xa000:0xb84e] = image
+        m[2, 0xa000:0xa02f] = old
+        m[1, 0xb84e:0xba5e] = work
+        m[0], m[0x4000] = 0x0a, 1
+        invoke(g, 'StorageBuildAllocationMap', b'', a=2, limit=2000)
+        before = bytes(m[2, 0xd1d2:0xd1fe])
+        if failure == 'invalid-record':
+            new[0] ^= 1
+        elif failure == 'verify':
+            g.gb.hook_register(*g.symbol('StorageCOWPutRecord.verify_record'),
+                               lambda _: m.__setitem__((2, 0xa02f), m[2, 0xa02f] ^ 1), None)
+        invoke(g, 'StorageCOWPutRecord', new, hl=0xd4a7, bc=320 if failure == 'bad-slot' else 0)
+        assert g.gb.register_file.F & 16
+        assert bytes(m[2, 0xd1d2:0xd1fe]) == before
+        assert bytes(m[1, 0xb84e:0xba5e]) == work
+        assert bytes(m[1, 0xa000:0xb84e]) == image
+        assert bytes(m[2, 0xa000:0xa02f]) == old

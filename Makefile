@@ -96,7 +96,7 @@ tests/storage/ram.o: ram/storage_test.asm ram/storage_images.asm ram/wram.asm ra
 
 tests/storage/ram.o tests/storage/driver.o: $$(preinclude_deps) | rgbdscheck.o
 
-tests/storage/driver.o: tests/storage/driver.asm engine/pc/packed_codec.asm engine/pc/storage_integrity.asm engine/pc/storage_mirror.asm engine/pc/storage_generation.asm engine/pc/storage_factory.asm engine/pc/storage_references.asm
+tests/storage/driver.o: tests/storage/driver.asm $$(shell tools/scan_includes tests/storage/driver.asm)
 	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
 
 tests/storage/storage.gbc: tests/storage/ram.o tests/storage/driver.o tests/storage/layout.link

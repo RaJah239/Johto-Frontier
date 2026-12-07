@@ -8,6 +8,28 @@ StorageTestIdle::
 .loop
 	jr .loop
 
+SECTION "Storage Test VBlank Vector", ROM0[$40]
+	jmp StorageTestVBlank
+SECTION "Storage Test VBlank Handler", ROM0[$200]
+StorageTestVBlank::
+	push af
+	push hl
+	ld hl, wFrameCounter ; existing WRAM0 byte, no bank-dependent ISR data
+	inc [hl]
+	jr nz, .line
+	inc hl
+	inc [hl] ; existing wFrameCounter2, 16-bit observed interrupt count
+.line
+	ldh a, [rLY]
+	cp 144
+	jr z, .done
+	ld a, 1
+	ldh [hDelayFrameLY], a ; existing HRAM scratch: late-service evidence
+.done
+	pop hl
+	pop af
+	reti
+
 SECTION "Storage Test Code", ROMX[$4000], BANK[$75]
 INCLUDE "engine/pc/packed_codec.asm"
 INCLUDE "engine/pc/storage_integrity.asm"
@@ -15,6 +37,10 @@ INCLUDE "engine/pc/storage_mirror.asm"
 INCLUDE "engine/pc/storage_generation.asm"
 INCLUDE "engine/pc/storage_factory.asm"
 INCLUDE "engine/pc/storage_references.asm"
+INCLUDE "engine/pc/storage_pools.asm"
+INCLUDE "engine/pc/storage_recovery.asm"
+INCLUDE "engine/pc/storage_allocation.asm"
+INCLUDE "engine/pc/storage_cow.asm"
 
 SECTION "OAM DMA", HRAM
 hTransferShadowOAM::

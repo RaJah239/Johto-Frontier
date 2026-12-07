@@ -1,6 +1,10 @@
 ROM0
+	org $0040
+	"Storage Test VBlank Vector"
 	org $0100
 	"Storage Test Header"
+	org $0200
+	"Storage Test VBlank Handler"
 ROMX $75
 	"Storage Test Code"
 WRAM0
