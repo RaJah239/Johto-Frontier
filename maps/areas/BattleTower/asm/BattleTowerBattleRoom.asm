@@ -21,10 +21,12 @@ Script_BattleRoom:
 	readmem wBattleFactoryMode
 	iffalse Script_BattleRoomLoop
 	callasm BattleFactory_Start
+	iffalse Script_BattleRoomGenerationFailed
 ; beat all 3 opponents in a row
 Script_BattleRoomLoop:
 	setval BATTLETOWERBATTLEROOM_YOUNGSTER
 	special LoadOpponentTrainerAndPokemonWithOTSprite
+	iffalse Script_BattleRoomGenerationFailed
 	appear BATTLETOWERBATTLEROOM_YOUNGSTER
 	warpsound
 	waitsfx
@@ -47,6 +49,7 @@ Script_BattleRoomLoop:
 	special BattleTowerBattle ; predef StartBattle
 	special FadeOutPalettes
 	reloadmap
+	ifequal $ff, Script_BattleRoomGenerationFailed
 	ifnotequal $0, Script_FailedBattleTowerChallenge
 	readmem wNrOfBeatenBattleTowerTrainers
 	ifequal BATTLETOWER_STREAK_LENGTH, Script_BeatenAllTrainers
@@ -115,6 +118,17 @@ Script_DontSaveAndEndTheSession:
 	setval BATTLETOWERACTION_CHALLENGECANCELED
 	special BattleTowerAction
 	closetext
+	special FadeOutPalettes
+	warpfacing UP, BATTLE_TOWER_1F, 7, 7
+	opentext
+	sjump Script_BattleTowerHopeToServeYouAgain
+
+Script_BattleRoomGenerationFailed:
+	; Reject a partial team without awarding a win or resetting points.
+	setval 0
+	writemem wCopyEnemyParty
+	setval BATTLETOWERACTION_CHALLENGECANCELED
+	special BattleTowerAction
 	special FadeOutPalettes
 	warpfacing UP, BATTLE_TOWER_1F, 7, 7
 	opentext

@@ -277,6 +277,13 @@ MACRO ___conversion_table_store
 	jr nz, .allocation_loop
 
 .no_room
+	if !STRCMP("\2", "MON_TABLE")
+		; TryAcquireSpeciesHandle forbids an implicit sweep. Only a
+		; confirmed miss reaches here, so even a full table allows hits.
+		ld a, [wIndexCollectionGuard]
+		add a ; bit 7 into carry
+		ret c
+	endc
 	; One collection only. The sweep recounts occupied slots, including
 	; conservatively retained roots. Fail explicitly if no slot was freed.
 	call .collect_garbage

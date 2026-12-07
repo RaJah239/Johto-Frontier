@@ -51,6 +51,7 @@ RunBattleTowerTrainer:
 	and a
 	jr z, .skip_random_team
 	farcall BattleFactory_LoadBattleParty
+	jr c, .invalid_team
 .skip_random_team
 	call ReadBTTrainerParty
 
@@ -82,6 +83,11 @@ RunBattleTowerTrainer:
 	ld a, TRUE
 	ld [wBattleTowerBattleEnded], a
 	ret
+.invalid_team
+	farcall LoadPokemonData
+	ld a, $ff ; generation failure, never a battle loss
+	ld [wScriptVar], a
+	jr .lost
 
 ReadBTTrainerParty:
 ; Initialise the BattleTower-Trainer and his mon
@@ -469,6 +475,7 @@ BattleTowerAction_15:
 
 LoadOpponentTrainerAndPokemonWithOTSprite:
 	farcall LoadOpponentTrainerAndPokemon
+	jr c, .invalid_team
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBT_OTTrainerClass)
@@ -496,6 +503,10 @@ LoadOpponentTrainerAndPokemonWithOTSprite:
 	add hl, bc
 	ld a, [wBTTempOTSprite]
 	ld [hl], a
+	ret
+.invalid_team
+	xor a
+	ld [wScriptVar], a
 	ret
 
 CheckBTMonMovesForErrors:

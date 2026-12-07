@@ -164,12 +164,14 @@ LoadRandomBattleTowerMon:
 	jr z, .FindARandomBattleTowerMon
 
 	call ExpandBattleTowerCompactMon
+	jr c, .invalid_pool
 	pop bc
 	dec c
 	jr nz, .loop
 
 	; Champ's final battle must feature a Mewtwo somewhere in the team.
 	call MaybeForceChampFinalMewtwo
+	jr c, .close_failed
 
 	ld a, [sBTMonPrevTrainer1]
 	ld [sBTMonPrevPrevTrainer1], a
@@ -188,6 +190,7 @@ LoadRandomBattleTowerMon:
 
 .invalid_pool
 	pop bc
+.close_failed
 	call CloseSRAM
 	scf
 	ret
@@ -239,7 +242,10 @@ MaybeForceChampFinalMewtwo:
 	pop hl
 	ld b, BANK(BattleTowerMon_Mewtwo)
 	call ExpandBattleTowerCompactMon
+	jr c, .failed
 .done
+	and a
+.failed
 	pop de
 	ret
 
@@ -602,6 +608,7 @@ BattleTower_GenerateRandomPlayerParty:
 	jr c, .find_unique_mon
 
 	call ExpandBattleTowerCompactMonToTemp
+	jr c, .invalid_pool
 
 	ld hl, wPartySpecies
 	ld a, [wCurPartyMon]
@@ -655,7 +662,7 @@ BattleTower_GenerateRandomPlayerParty:
 
 .invalid_pool
 	pop bc ; loop count
-	pop af ; initial party size
+	; The initial party size was popped before .party_loop.
 	xor a
 	ld [wPartyCount], a
 	dec a

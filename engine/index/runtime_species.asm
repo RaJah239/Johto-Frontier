@@ -3,6 +3,7 @@
 ; Never infer the owner from map/battle flags. Caller must root the result
 ; before another allocating call, including on a cache hit.
 	index_api AcquireSpeciesHandle, _AcquireSpeciesHandle, 0
+	index_api TryAcquireSpeciesHandle, _TryAcquireSpeciesHandle, 0
 	index_api CollectSpeciesForOwner, _CollectSpeciesForOwner, 0
 	index_api CheckSpeciesBinding, _CheckSpeciesBinding, 0
 	index_api PinSpeciesHandle, _PinSpeciesHandle, 0
@@ -30,6 +31,28 @@ _AcquireSpeciesHandle:
 	call SpeciesCheckMembership
 	ret c
 	jmp _CheckedGetPokemonIDFromIndex
+
+; Same inputs and masking rules as AcquireSpeciesHandle, never collects.
+; C + Z = rejected. C + NZ = no slot, leave the operation unpublished.
+; Retain the stable word, collect with the then-current owner at a safe
+; boundary and retry once. A hit still needs rooting before another call.
+assert NUM_SPECIES_OWNERS + 1 < $80
+_TryAcquireSpeciesHandle:
+	call SpeciesSetOwner
+	ret c
+	call SpeciesCheckMembership
+	ret c
+	ld a, [wIndexCollectionGuard]
+	set 7, a
+	ld [wIndexCollectionGuard], a
+	call _GetPokemonIDFromIndex
+	ret nc
+	ld hl, 0
+	ld a, 1
+	and a
+	ld a, 0
+	scf
+	ret
 
 ; A = borrowed handle, HL = expected stable word. Never accept a freed
 ; handle or a reallocated slot with a different identity. No allocation.

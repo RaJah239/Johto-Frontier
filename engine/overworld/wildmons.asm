@@ -106,12 +106,11 @@ FindNest:
 	push af
 	read_species
 	jr c, .next_species
-	ld a, [wNamedObjectIndex]
-	dec hl
-	dec hl
+	; Compare the decoded identity, never the low byte of the ROM word.
+	push hl
+	ld hl, wNamedObjectIndex
 	cp [hl]
-	inc hl
-	inc hl
+	pop hl
 	jr z, .found
 .next_species
 	inc hl

@@ -6,16 +6,26 @@ BattleFactory_Start::
 	call ReanchorMap
 	call FadeToMenu
 	farcall BattleTower_GenerateRandomPlayerParty
+	jr c, .failed
 	call BattleFactory_SetRentalOTs
 	call BattleFactory_SaveTeam
 	; Generate exactly one fresh set of six. Revisiting Exchange never rerolls it.
 	farcall BattleTower_GenerateRandomPlayerParty
+	jr c, .failed
 	call BattleFactory_SetRentalOTs
 	call BattleFactory_SaveOffers
 	xor a
 	ld hl, sFactoryOfferKind
 	call BattleFactory_WriteByte
-	jr BattleFactory_RunExchange
+	call BattleFactory_RunExchange
+	ld a, TRUE
+	ld [wScriptVar], a
+	ret
+.failed
+	call BattleFactory_RestorePlayer
+	xor a
+	ld [wScriptVar], a
+	ret
 
 BattleFactory_ExchangeDefeatedTeam::
 	call ReanchorMap
@@ -28,6 +38,7 @@ BattleFactory_ExchangeDefeatedTeam::
 BattleFactory_RunExchange:
 	call BattleFactory_LoadTeam
 	farcall BattleFactory_Menu
+BattleFactory_RestorePlayer:
 	; Rentals are only live during battles and this menu, never on the map/save.
 	farcall LoadPokemonData
 	call CloseSubmenu
@@ -45,12 +56,15 @@ BattleFactory_LoadBattleParty::
 	jr z, .load
 .initialize
 	farcall BattleTower_GenerateRandomPlayerParty
+	ret c
 	call BattleFactory_SetRentalOTs
 	call BattleFactory_SaveTeam
 .load
 	call BattleFactory_LoadTeam
 	farcall HealParty
-	farjp MaximizePlayerPartyPP
+	farcall MaximizePlayerPartyPP
+	and a
+	ret
 
 BattleFactory_SaveTeam::
 	ld de, sBattleFactoryTeam
