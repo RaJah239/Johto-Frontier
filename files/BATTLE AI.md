@@ -425,7 +425,7 @@ Every trainer uses the full AI described here. The only difference: a regular tr
 - **Speed ties:** when no move wins and its Pokémon ties yours in Speed (not under Trick Room), it plays out its strongest attack again with its Pokémon moving first. If that wins, it takes the coin flip (ranked below any sure win).
 - **You setting up:** a win only counts if it also holds when you set up first (see "You setting up" in [8. Playing out each move](#8-playing-out-each-move)); a fight you win by setting up never counts as a near win.
 
-- The limit covers every switch the AI chooses (the 1-on-1 check, smart switching, and the 10% Teleport switch). After it, a regular trainer stays in and fights, and also won't use a pivot move or Teleport to leave.
+- The limit covers every switch the AI chooses (the 1-on-1 check, smart switching, and the 10% Teleport switch). After it, a regular trainer stays in and fights.
 - Pivot moves (U-turn, Volt Switch) and Teleport don't count toward the limit.
 - Replacing a Pokémon that fainted is never limited.
 - The chance and the limit are the constants `AI_BOSS_STAY_CHANCE` and `AI_NONBOSS_SWITCH_CAP` in `constants/battle_constants.asm`. To lift the limit for a trainer class, add `| AI_BOSS_SWITCH` to its line in `data/trainers/attributes.asm`.
