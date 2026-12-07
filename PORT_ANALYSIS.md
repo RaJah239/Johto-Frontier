@@ -2518,3 +2518,8 @@ handles, so these writers remain compatible only under that static gate.
 Do not certify them as safe dynamic persistence. Resume from this blocker
 with a stronger architectural review; do not repeat the completed audits
 or redesign the approved table/interrupt infrastructure speculatively.
+
+Verified runtime/tests/checkpoint record: 7dd07e547. Reviewed starting
+commit: 024dbab3b. The following documentation-only update records that
+verified commit for resumption; M3d-4b.1 remains incomplete and stopped
+for review at the specific stable snapshot backing-storage boundary.
