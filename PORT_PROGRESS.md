@@ -12,18 +12,18 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last verified commit: 3ee601409 (M3d-3 runtime and tests)
+Last reviewed baseline: fe960fc14 and 3ee601409 (M3d-3)
+Last verified commit: 2731fab1b (M3d-4a runtime and tests)
 
 ## Current Status
 
-Phase: M3d-3
-Status: Scoped runtime checks complete, awaiting review. Dynamic activation remains disabled.
-Last completed task: Scoped species collection, capacity and ownership probes
+Phase: M3d-4a
+Status: Caller and timing review complete. Production activation remains blocked.
+Last completed task: No-sweep acquisition, facility failure handling and interrupt probes
 Build status: RGBDS 0.7.0 working and isolated builds match exactly
 
-Started clean at approved f4195a5e7. The requested M3d-3 scope is runtime
-safety. The originally proposed full-image and recovery target remains
-deferred. No production translation calls or active save-format changes.
+Started clean at reviewed fe960fc14. The proposed full-image and recovery
+target remains deferred. No production translation calls or active save-format changes.
 All 16 boxes, 320 visible slots and 348 physical records remain.
 
 ## Preparatory Work
@@ -66,6 +66,17 @@ of PORT_ANALYSIS.md. Baseline free space in bytes
 - SRAM 613 across four banks
 
 ## Latest Verification
+
+M3d-4a working and isolated builds match. ROMX used/free is
+1,573,578/507,190 (+182 bytes). ROM0 and all 16,656 RAM addresses are
+unchanged. The migration run passed 352 tests. Five later probes passed
+separately, covering 357 cases in total. All 32 new tests and six prior
+mask probes passed together. Two smoke, 58 regression and four tool tests
+passed with the existing Gauntlet EXP expected failure. Content validation,
+three 143-frame Tower arrivals and five 27 / 8 / 8 / 199 benchmark repeats
+passed. The complete timing tables and ROM digest are in PORT_ANALYSIS.md.
+
+### Earlier verification
 
 M3d-3 working and clean builds match for ROM, map and symbols. ROM0 is
 16,341/43 used/free and ROMX is 1,573,396/507,372 (+1,123 bytes).
@@ -204,7 +215,21 @@ and owner transitions are covered in PORT_ANALYSIS.md. The longest
 sampled mask is 68,208 double-speed CPU cycles, including 57,528 through
 collection and retry entry. Peak measured caller stack use is 52 bytes.
 
+M3d-4a adds dormant TryAcquireSpeciesHandle and distinguishes deferral
+from rejection. All 14 scoped profiles fit 100, with no spare slot at
+peak. Tower replay used zero sweeps from empty and one from full. Both
+sequential PC and dex workloads swept twice. Fixed the Factory stack
+unwind, rejected partial facility teams before publication and corrected
+the nest comparison. Injected generation failures cancelled without
+starting battle, replacing the party or losing points.
+
 ## Unresolved Issues
+
+The largest measured caller mask remains 8.13 ms. A last-slot allocation
+alone took 11,212 cycles. Deferral still skipped a background update in
+the LY 143 probe. Require a proven quiescent scheduler, caller-specific
+preflight, rollback, pinning and stable word readers before activation.
+The release still has no live allocation path.
 
 Activation is blocked outside the proven owner and pin contract. Require
 each future caller to preserve hidden references before allocation and
@@ -222,6 +247,8 @@ with pre-write range checks for bulk copies/fills, not every CPU store.
 
 ## Recent Commits
 
+2731fab1b — deferred collection, facility failure handling and timing probes
+fe960fc14 — reviewed M3d-3 proof and gates
 3ee601409 — scoped species collection, Tower ownership fix and runtime probes
 f4195a5e7 — approved M3d-2 dormant packed PC codec
 6f91637ab — approved packed PC and two-image persistent storage design
@@ -242,7 +269,7 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Stop for M3d-3 review. The separate test-only image, reference,
+Stop for M3d-4a review. The separate test-only image, reference,
 copy-on-write, parity, commit and interrupted-write recovery proof
-remains required before any storage cutover. No M3d-4 work or dynamic
+remains required before any storage cutover. No M3d-4b work or dynamic
 activation has begun.

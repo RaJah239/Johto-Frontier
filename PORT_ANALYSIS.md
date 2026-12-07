@@ -2065,3 +2065,172 @@ effects and animation numbers. Budget 18 locks, 16 recent and pending
 allocations, validate installed move runs, force reuse and remeasure
 latency and stack. Serialize stable move words and rebuild after reset.
 The shared bitmap and guard forbid cross-domain nested collection.
+
+## M3d-4a — Production caller and interrupt audit
+
+Reviewed base 3ee601409 / fe960fc14. **Activation remains blocked.**
+The release has zero live translation calls. The new dormant API can
+defer a sweep, but an ordinary allocation can itself exceed VBlank.
+The ownership proof below applies only to callers satisfying the M3d-3
+contract. There is no proof for a wholesale replacement of static IDs.
+
+### Caller inventory and publication rules
+
+The source check in test_m3d4a.py covers engine and home outside the
+index implementation. The three direct GetStaticSpeciesID paths are
+GetFarSpeciesID, GetScriptSpecies and Pokedex_SetSelectedIndex. The
+following inventory accounts for 25 direct far reads, 10 read_species
+expansions, eight script reads and two dex selection calls. The source
+check guards counts and named API use. Indirect dispatch, aliases,
+hardcoded enums and future writers still require semantic review.
+
+| Sites | Live ownership, failure handling and required changes |
+| --- | --- |
+| scripting.asm, 8 | Field for loadwildmon, givepoke and giveegg. All eight return on carry. The reader stops the script and clears the stack and variable. A full miss was injected before the level byte with no encounter publication. For a resumable operation preflight before advancing the script cursor. Keep checkpoke, checkpokelevel, name, cry and picture queries nonallocating. Zero can redirect to wScriptVar. Preserve C across the level read and root a picture before drawing. |
+| wildmons.asm, 2 | Field. Validate the candidate in B, then publish wTempWildMonSpecies. The level has already been generated. Retain the same roll if deferring. FindNest now compares the decoded result, fixing a second read of just the low ROM byte. The remapped 257 fixture rejects a false match with handle 1. Use word comparisons for scans. |
+| fish.asm, 2 and treemons.asm, 1 | Field. Zero selects the time table on the first rod read. D holds the result while E gets the level. The time subreader needs an explicit failure exit before use. Do not reinterpret temporary exhaustion as no bite or reroll a tree. |
+| events.asm and bug_contest/judging.asm, 1 each | Contest. Wild selection and judging check carry. Keep the hidden party, placements and current candidate rooted. A skip or aborted roll cannot serve as a retry. |
+| odd_egg.asm and npc_trade.asm, 1 each | OddEgg decodes before writing. Keep underlying species separate from the egg marker. The trade reader serves six calls including queries, flags, two records and naming. Use Link for trade scratch. Validate both words before the first flag or record write. Retain the first handle through the second acquisition. |
+| read_trainer_party.asm, 1 | Battle. The reader unwinds the random-pool cursor on error. It publishes wCurPartySpecies ahead of TryAddMonToParty. Retain OT list and structures, party and source cursor. Preflight all six before level, nickname, shuffle or team mutation. A failed later read cannot leave a partial team. |
+| battle_tower/load_trainer.asm, 2 | Facility for selection and expansion, Battle for combat. Preserve all six originals, all six WRAM0 copies while owned and OT records. Pick and expand the same stable word without an allocating gap. Compare uniqueness, forced Mewtwo and SRAM history by stable identity. Never collect while transferring a record or changing union owners. |
+| evolve.asm, 3 far and 1 local | Field. Checks read the target, TryToEvolve publishes wEvolutionNewSpecies before animation and rereads without checking carry after animation. Reuse the rooted validated target at activation. Keep old/new and hidden originals through cancellation. Breeding, pre-evolution and learnset cursors must resolve stable words without allocating during scans. |
+| pokegear.asm and radio.asm, 1 each | Presentation only. Overflow and missing branches exist. D or named-object scratch can be displaced. Query the word directly, keeping the enclosing owner. |
+| pokedex_area_page.asm, 11, fishing page, 3, evolution page, 3 | Dex. Compare words without allocating across land, water, contest, casino, trade, event and time scans. Some reads ignore carry. The fishing pair retains D over another read, and evolution pages decrement a byte for pointer arithmetic. Resolve both before rendering and use word table readers. |
+| pokedex.asm, 2 | Dex. Pokedex_SetSelectedIndex writes the word before conversion and stores A unconditionally. DexGrid_StaticIDFromWord also rejects high bytes. Keep the word authoritative and preflight the live cache before any visible change. The existing unavailable-entry behavior cannot act as a capacity fallback. |
+
+PC, Hall, Mail, Preview, Palette, Tutorial, Capture and suspended menus
+have no allocating bridge today. Use their exact M3d-3 owners when
+decoding. Never scan encoded PC data, link wire bytes or saved copies.
+Do not switch from Battle to a preview while an unpinned simulation
+original, stack value or history is still needed. Save both the value
+and its binding before overwriting a union. Never allocate inside AI,
+sprite/animation callbacks, redraw, swap, ISR or link transfer. Pins
+preserve identity only. Release on every error and successful handoff.
+
+### Failure handling and capacity
+
+TryAcquireSpeciesHandle accepts the same owner and ordinary HL word as
+AcquireSpeciesHandle. It validates the installed base-data run and ROM
+range first. Guard bit 7 suppresses implicit GC only for that operation.
+An existing binding still succeeds at capacity. Carry with Z means
+rejection, carry with NZ means no slot. Both return A = HL = 0.
+The latter leaves all 803 bytes unchanged. Retain the word externally,
+return to a quiescent boundary, revalidate the then-current owner,
+collect explicitly and retry once. Abort if still unsuccessful. Never
+spin, blindly advance a cursor, substitute zero or evict a live entry.
+The original allocating API remains available only for controlled use.
+
+The Factory failure branch popped the already-consumed party size and
+could return through the wrong stack word. It now restores the actual
+saved bank. Selection, expansion and forced replacement propagate errors.
+Failed teams cannot reach copying, snapshot publication or battle entry.
+The room cancels instead of counting a defeat. Private failures during
+Tower and Factory entry reached cancellation with the original party,
+all 12 point counters intact, no battle and no new team/offer writes.
+This does not make separate valid snapshot writes atomic. A failure
+after a successful first save still needs the planned recovery protocol.
+
+All 14 profiles passed full-table hit, nonmutating deferral, explicit
+sweep and retry. PC and Battle can require exactly 100 slots across
+61 visits, 30 pins, eight recent and one pending. There is no margin for another unpublished
+handle. The script and facility probes reject before publishing. Real
+Tower entry reached battle with 12 bridge calls for six identities.
+The sampled turn through the next menu had zero bridge calls, two AI
+entries across the trace and three animation calls. Release collections
+were zero. Replaying the Tower words against the actual dormant API
+with each distinct result pinned required zero sweeps from empty and
+one from full. Sequential 1–253 replacement with 20 PC or 15 dex cells
+required two sweeps each, at requests 101/181 and 101/186 respectively.
+These are isolated workload measurements. They are not a whole-game
+collection rate or a proof for arbitrary suspended profiles.
+
+### Timing and interrupt experiments
+
+Double-speed PyBoy CPU T-cycles from dispatch through return, including
+newfarcall. Stack bytes below $C0FF include dispatch. The fixtures use
+installed words and the saturated Battle profile where applicable.
+
+| Operation | Cycles | Stack bytes |
+| --- | ---: | ---: |
+| Check binding | 1,896 | 28 |
+| Cached acquisition | 2,104 | 26 |
+| Last-slot linear hit | 6,040 | 28 |
+| First allocation | 5,992 | 26 |
+| Allocation into final free slot | 11,212 | 28 |
+| Full miss without collection | 6,188 | 28 |
+| Standalone collection | 58,572 | 30 |
+| Retry after collection | 6,860 | 28 |
+| Inline forced collection and allocation | 68,748 | 42 |
+
+The original caller mask probes reproduced 1,580 on hits and
+52,144/58,372/68,236 on Field/Dex/Battle forced misses, 28 cycles
+above the prior forced measurements for the added guard check.
+The largest mask is still 8.13 ms. Collector entry to retry remains
+57,528 cycles there. The difference from standalone timing is the
+measurement boundary. The largest measured caller depth remains 52.
+BC, DE, stack balance, guard, ROM and WRAM banks and IE were checked.
+Simultaneous queued VBlank and STAT requests entered in priority order
+after bank restoration. First service took 6,252 cycles on deferral
+versus 68,812 inline. Repeated STAT edges can coalesce in IF.
+
+Starting on LY 143 with the real VBlank0 handler gave the following
+scanlines. These private probes isolate timing, with no live save changes.
+
+| Path | VBlank entry | Tileset animation | Background update | Joypad | Sound |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Control | 144 | 144 | 146 | 147 | 147 |
+| Deferred miss | 149 | 150 | skipped | 152 | 0 |
+| Inline sweep | 64 | 65 | 66 | 67 | 68 |
+
+Inline work pushed display operations into visible lines. Joypad and
+sound entry moved from 3,632/4,292 to 71,488/72,148 cycles after the
+probe start. This shows service jitter, not a measured audible glitch.
+Even deferral lost a background update. The final free-slot allocation
+alone exceeds the 9,120-cycle VBlank. Shortening only the sweep cannot
+make unscheduled masking safe.
+
+### Activation decision
+
+1. Use a quiescent mainline loading boundary after ownership is fixed,
+   with LCD, audio deadlines and link activity stopped. Keep IE zero
+   over bank changes and restore the caller's mask without clearing IF
+   or blindly enabling IME. No general in-frame window was established.
+   Prepare page and team identities ahead of use. Incremental collection
+   needs a write barrier or immutable roots and an atomic sweep. Simply
+   unmasking between descriptors would permit premature reclamation.
+2. Prove complete production transitions, including suspended owners,
+   bounded pins, rollback, full-chain SP and retry deadlines, under
+   forced pressure. Exercise both sides of each transition with
+   permuted handles. Recheck real LCD modes, sound and input deadlines
+   and battle frames with the eventual scheduler. Current measurements
+   are sampled maxima, not CPU worst-case bounds.
+3. Replace remaining byte arithmetic and enum comparisons before live
+   use. Examples include GetBaseData, GetCryIndex, names, forms, icons,
+   follower graphics, palette, abilities, held items and breeding.
+   Membership currently covers installed 1–253 within the 512 limit.
+   Check all required assets as well as the base run. Decode zero,
+   $FFFE egg and $FFFF terminator only in the correct field context.
+4. Prove stable primary/backup, party, Day Care, eggs, roamers, Hall,
+   mail, PC, palette, Tower history, Factory and Gauntlet identities,
+   interrupted writes and two-peer link translation before cutover.
+   Never persist handles or restore them across a table reset. The
+   approved packed codec, 16 boxes and 320 slots are unchanged. The
+   isolated save-image proof is still pending. No M3d-4b work began.
+
+### Verification
+
+Working and isolated builds matched for ROM, symbols and map. ROM0
+used/free remains 16,341/43. ROMX is 1,573,578/507,190 (+182 bytes,
+97 for the dormant API and guard). All 16,656 RAM symbols match M3d-3.
+The ROM SHA-256 is
+`d4c2488c3f5cc854536044a3bd81614ad08d7cd417af1665b54a2b578a9bf900`.
+
+The final engine passed 352 migration cases in the full run. Five
+additional real-handler and cancellation probes passed separately.
+The final focused rerun passed all 32 new cases and six M3d-3 mask
+probes. Initial probe failures came from a zero-length PyBoy write
+and using banked reads on HRAM. Empty fixtures now call initialization
+directly and HRAM uses the unbanked address. Existing assertions stand.
+Two smoke, 58 regression and four tool tests passed with the unchanged
+Gauntlet EXP expected failure. Content validation and three 143-frame
+Tower arrivals passed. All five benchmark repeats matched 27/8/8/199.
