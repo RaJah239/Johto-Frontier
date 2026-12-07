@@ -73,6 +73,8 @@ tidy:
 	      $(roms:.gbc=.map) \
 	      $(johtofrontier_obj) \
 	      $(johtofrontier_debug_obj) \
+	      tests/storage/ram.o tests/storage/driver.o \
+	      tests/storage/storage.gbc tests/storage/storage.sym tests/storage/storage.map \
 	      rgbdscheck.o
 	$(MAKE) clean -C tools/
 
@@ -92,7 +94,9 @@ storage-test: tests/storage/storage.gbc
 tests/storage/ram.o: ram/storage_test.asm ram/storage_images.asm ram/wram.asm ram/vram.asm ram/hram.asm
 	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
 
-tests/storage/driver.o: tests/storage/driver.asm engine/pc/packed_codec.asm engine/pc/storage_integrity.asm engine/pc/storage_mirror.asm engine/pc/storage_generation.asm
+tests/storage/ram.o tests/storage/driver.o: $$(preinclude_deps) | rgbdscheck.o
+
+tests/storage/driver.o: tests/storage/driver.asm engine/pc/packed_codec.asm engine/pc/storage_integrity.asm engine/pc/storage_mirror.asm engine/pc/storage_generation.asm engine/pc/storage_factory.asm engine/pc/storage_references.asm
 	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
 
 tests/storage/storage.gbc: tests/storage/ram.o tests/storage/driver.o tests/storage/layout.link

@@ -13,6 +13,8 @@ INCLUDE "engine/pc/packed_codec.asm"
 INCLUDE "engine/pc/storage_integrity.asm"
 INCLUDE "engine/pc/storage_mirror.asm"
 INCLUDE "engine/pc/storage_generation.asm"
+INCLUDE "engine/pc/storage_factory.asm"
+INCLUDE "engine/pc/storage_references.asm"
 
 SECTION "OAM DMA", HRAM
 hTransferShadowOAM::

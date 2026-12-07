@@ -2574,3 +2574,30 @@ remains unchanged. This is mirror-envelope testing, not full-image recovery.
 Hook exceptions cannot stop PyBoy safely; store-boundary media snapshots
 replace that attempted fixture. End-exclusive SRAM reads at $C000 were
 also corrected. These fixture issues do not weaken any recovery guarantee.
+
+Second verified increment: 742dd08c3. The next increment adds the approved
+Factory member layout (48-byte struct, snapshot list byte containing the
+species high nibble, move nibbles at 18/19). Caller-owned stable words are
+authoritative; current HP/PP/status/stats and byte items are preserved,
+without PC healing. Decoding returns words and clears live padding. This
+is not yet the six-member snapshot/control validator or live-owner adapter.
+Tests cover 1/253/254/255/256/257/511/512, four move words up to 4095,
+metadata preservation, table-independent decoding and atomic rejection.
+
+StorageCheckReferences bounds a 528-byte directory before traversal,
+rejects pointers outside 1..174, duplicate physical references, bank bits
+on empty entries and unused selector bits. It builds the independent
+44-byte bitmap in the approved bank-5 scratch. A 174/146 full-PC fixture
+retains all 320 distinct entries. No source SRAM bytes change. This is
+reference structure only, not record validation, names/themes, installed
+identity membership, pool CRC/parity or COW allocation. No routine yet
+combines these helpers into an acceptable committed-image validator.
+
+All 75 isolated tests pass together. The release ROM retains SHA-256
+0981acf7a441604a21a88909515520e28c4d94ce532586733324edecd26401cd;
+new code is linked only by the isolated target. SRAM remains 32,634/134
+used/free, with identical linked WRAM/HRAM. This is still implementation
+in progress. Full owner serialization, COW, parity reconstruction,
+transaction commit/selection/recovery and the full acceptance matrix
+remain required; no architectural impossibility or completed recovery
+proof is claimed, and the completion-wide checks have not been rerun.

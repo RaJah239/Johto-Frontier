@@ -1,6 +1,5 @@
 """Actual isolated storage assembly, using disposable cartridge RAM only."""
 import binascii
-from pathlib import Path
 import re
 import zlib
 
@@ -18,7 +17,7 @@ def invoke(g, name, data, *, hl=0xd600, a=0, de=0):
     m[0xff70] = 5
     m[0x2000] = bank
     if data:
-        m[0xd600:0xd600 + len(data)] = data
+        m[hl:hl + len(data)] = data
     m[0, 0x180:0x182] = [0x18, 0xfe]
     m[0xc0fd:0xc0ff] = [0x80, 1]
     r.PC, r.SP, r.HL = address, 0xc0fd, hl
@@ -193,3 +192,75 @@ def test_unsigned_generation_wrap_and_half_range(first, second):
         assert bool(g.gb.register_file.F & 16) == (delta == 0x80000000)
         if delta != 0x80000000:
             assert g.gb.register_file.A == (0 if not delta else 1 if delta < 0x80000000 else 2)
+
+
+@pytest.mark.parametrize('species', [1, 253, 254, 255, 256, 257, 511, 512])
+def test_factory_member_stable_words_and_exact_stats(species):
+    with Game(ROM) as g:
+        original = bytearray((i * 19 + 3) & 255 for i in range(48))
+        original[18:20] = bytes(2)
+        ids = [species, 1, 253, 0, 4095]
+        source = original + b''.join(n.to_bytes(2, 'little') for n in ids) + b'\0'
+        invoke(g, 'StorageFactoryEncodeMember', source, hl=0xd4a7)
+        assert not g.gb.register_file.F & 16
+        wire = bytearray(g.gb.memory[0xd4a7:0xd4e2])
+        assert wire[0] == species & 255 and wire[58] == species >> 8
+        assert wire[2:6] == bytes([1, 253, 0, 255])
+        assert wire[18:20] == bytes([0, 0xf0])
+        untouched = set(range(48)) - {0, 2, 3, 4, 5, 18, 19}
+        assert all(wire[n] == original[n] for n in untouched)
+        # Serialized bytes are independent of transient table contents.
+        g.write('wIndexInfrastructure', bytes([0x96]) * 803)
+        invoke(g, 'StorageFactoryDecodeMember', wire, hl=0xd4a7)
+        assert not g.gb.register_file.F & 16
+        decoded = bytes(g.gb.memory[0xd4a7:0xd4e2])
+        assert decoded[48:58] == source[48:58]
+        assert decoded[18:20] == bytes(2)
+        assert all(decoded[n] == original[n] for n in untouched)
+
+
+@pytest.mark.parametrize('species,move', [(0, 1), (513, 1), (65534, 1), (65535, 1),
+                                       (1, 4096), (1, 65535)])
+def test_factory_member_rejection_is_atomic(species, move):
+    with Game(ROM) as g:
+        data = bytes(range(48)) + b''.join(n.to_bytes(2, 'little')
+                                         for n in (species, move, 0, 0, 0)) + b'\xa5'
+        invoke(g, 'StorageFactoryEncodeMember', data, hl=0xd4a7)
+        assert g.gb.register_file.F & 16
+        assert bytes(g.gb.memory[0xd4a7:0xd4e2]) == data
+
+
+def directory(entries):
+    data = bytearray(528)
+    for slot, (pool, entry) in enumerate(entries):
+        box, offset = divmod(slot, 20)
+        data[box * 33 + offset] = entry
+        data[box * 33 + 20 + offset // 8] |= pool << (offset % 8)
+    return data
+
+
+@pytest.mark.parametrize('kind', ['full', 'empty', 'duplicate', 'range', 'empty-bank', 'unused-bits'])
+def test_directory_reference_bounds_and_uniqueness(kind):
+    entries = [(0, n) for n in range(1, 175)] + [(1, n) for n in range(1, 147)]
+    if kind == 'empty':
+        entries = []
+    elif kind == 'duplicate':
+        entries[-1] = entries[0]
+    elif kind == 'range':
+        entries[-1] = (1, 175)
+    elif kind == 'empty-bank':
+        entries[-1] = (1, 0)
+    data = directory(entries)
+    if kind == 'unused-bits':
+        data[-11] |= 0x80
+    with Game(ROM) as g:
+        m = g.gb.memory
+        m[1, 0xb84e:0xba5e] = data
+        m[0], m[0x4000] = 0x0a, 1
+        invoke(g, 'StorageCheckReferences', b'', hl=0xb84e)
+        assert bool(g.gb.register_file.F & 16) == (kind not in ('full', 'empty'))
+        assert bytes(m[1, 0xb84e:0xba5e]) == data
+        if kind == 'full':
+            assert bytes(m[0xd516:0xd542]) == b'\xff' * 21 + b'\x3f' + b'\xff' * 18 + b'\x03\0\0\0'
+        elif kind == 'empty':
+            assert bytes(m[0xd516:0xd542]) == bytes(44)

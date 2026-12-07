@@ -12,14 +12,14 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last reviewed baseline: 024dbab3b (M3d-4a-R)
-Last verified commit: 7dd07e547 (M3d-4b.1 partial runtime checkpoint and tests)
+Last reviewed baseline: ca3536c2e (approved M3d-4b.1 partial checkpoint)
+Last verified commit: 742dd08c3 (isolated envelope/mirror/generation primitives)
 
 ## Current Status
 
 Phase: M3d-4b.2a (implementation in progress)
 Status: Layout, envelope integrity, generation ordering and mirror primitives verified; full recovery not implemented.
-Last completed task: Mirror store-boundary restart tests and unsigned generation ordering
+Last completed task: Factory member wire codec and bounded per-image reference bitmap
 Build status: RGBDS 0.7.0 working and isolated builds match exactly
 
 Started clean at reviewed 024dbab3b. Production trainer/evolution/Factory
@@ -319,9 +319,13 @@ storage/recovery proof, M3d-4b.2b atomic production cutover with static IDs,
 completion of M3d-4b.1, then M3d-4b.3 activation. Do not redesign M3d-1.
 The storage-test target now proves the exact isolated SRAM map, codec reuse,
 CRC32/CRC16, envelope integrity, generation ordering and mirror copying
-(55 tests). First isolated implementation commit: e9d614e09.
-Envelope integrity is NOT semantic image validation and must not authorize
+(75 tests), including the approved Factory member wire encoding and
+bounded per-image pointer validation. Implemented commits e9d614e09 and
+742dd08c3; this remains intermediate implementation, not M3d-4b.2a review.
+Envelope integrity and reference structure are NOT full semantic image validation and must not authorize
 load, reclamation or commit. Next implement persistent-owner serialization,
 graph/record validation, COW allocation, parity, generation/commit/repair and
-the complete M3d-1 power-cut acceptance matrix. No recovery proof exists yet.
+the complete M3d-1 power-cut acceptance matrix. Factory currently has only
+a single-member structural codec, not the complete snapshot/owner adapter.
+No complete recovery proof exists yet. Full completion checks remain due.
 Keep release SRAM, gameplay IDs and moves static; no production cutover.
