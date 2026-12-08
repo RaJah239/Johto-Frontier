@@ -408,7 +408,7 @@ BattleFactory_LiveToStored:
 	ld a, [de]
 	inc de
 	push bc
-	call SpeciesLiveWord ; preserves DE/HL
+	newfarcall SpeciesLiveWord ; preserves DE/HL
 	ld a, b
 	jr nc, .h
 	xor a
@@ -424,7 +424,7 @@ BattleFactory_LiveToStored:
 	ld a, [de]
 	inc de
 	push bc
-	call SpeciesLiveWord
+	newfarcall SpeciesLiveWord
 	ld a, c
 	jr nc, .l
 	xor a
@@ -476,7 +476,7 @@ BattleFactory_StoredToLive:
 		ld a, 0
 		jr z, .set\@
 		ld b, SPECIES_OWNER_FIELD
-		call DynAcquireWord
+		newfarcall DynAcquireWord
 .set\@
 		pop hl
 		pop de

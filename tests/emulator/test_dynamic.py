@@ -742,3 +742,81 @@ def test_real_wild_battle_with_a_lead_above_255(word):
         assert g.read('wBattleMonSpecies') == bytes([41])
         assert g.read('wEnemyMonHP', 2) != enemy_hp or g.read('wPlayerMoveStruct', 1) != b'\x00'
         assert table_word(g, 41) == word
+
+
+# Forced collection: every acquisition finds the table full, so each producer
+# must root what it already holds (its owner's roots plus the common roots).
+
+def test_forced_collection_factory_load_keeps_every_member():
+    words = [25, 256, 100, 257, 260, 150]
+    with Game() as g:
+        _six_member_party(g, words)
+        call_rom_routine(g, 'BattleFactory_SaveTeam')
+        g.write('wPartySpecies', bytes(7))
+        call_rom_routine(g, 'InitIndexTables', wram_bank=5)
+        fill_table(g, set())
+        call_rom_routine(g, 'BattleFactory_LoadTeam', frames=2000, wake=True)
+        handles = g.read('wPartySpecies', 6)
+        assert [table_word(g, h) for h in handles] == words
+
+
+def test_forced_collection_link_receive_keeps_every_member():
+    words = [25, 100, 150, 200, 50, 75]
+    with Game() as g:
+        _six_member_party(g, words)
+        _, count = g.symbol('wPartyCount')
+        _, mon1 = g.symbol('wPartyMon1')
+        call_rom_routine(g, 'DynLinkWireConvert', bc=0, hl=count, de=mon1)
+        fill_table(g, set())
+        call_rom_routine(g, 'DynLinkWireConvert', bc=0x0100, hl=count, de=mon1)
+        assert not g.gb.register_file.F & 0x10
+        assert [table_word(g, h) for h in g.read('wPartySpecies', 6)] == words
+
+
+def test_forced_collection_mail_load_keeps_the_party():
+    words = [25, 100, 150, 200, 50, 75]
+    with Game() as g:
+        handles = _six_member_party(g, words)
+        _, addr = g.symbol('wTempMailSpecies')
+        g.write('wTempMailSpecies', bytes([99, 3, 1]))  # word 257 stored as 1:1
+        g.write('wTempMailSpecies', bytes([1, 3, 1]))
+        fill_table(g, set(handles))
+        call_rom_routine(g, 'DynMailLoadSpecies', hl=addr)
+        r = g.gb.register_file
+        assert not r.F & 0x10 and table_word(g, r.A) == 257
+        assert [table_word(g, h) for h in g.read('wPartySpecies', 6)] == words
+
+
+def test_forced_collection_dex_grid_cells_keep_each_other():
+    words = [25, 100, 150, 200, 50, 75, 130, 131, 132, 133, 134, 135, 136, 137, 138]
+    with Game() as g:
+        from opening import reach_town
+        reach_town(g)
+        fill_table(g, set())
+        cells = []
+        for n, word in enumerate(words):
+            call_rom_routine(g, 'DexGrid_StaticIDFromWord', bc=word, wram_bank=5)
+            assert not g.gb.register_file.F & 0x10
+            handle = g.gb.register_file.A
+            cells.append(handle)
+            g.gb.memory[5, g.symbol('wDexGridCellMon')[1] + n] = handle
+        assert [table_word(g, h) for h in cells] == words
+
+
+def test_forced_collection_tower_generation_keeps_party_and_opponents():
+    from opening import reach_town
+    with Game() as g:
+        reach_town(g)
+        starter = g.read('wPartySpecies')[0]
+        word = table_word(g, starter)
+        g.write('wBTChoiceOfLvlGroup', b'\x01')
+        g.write('sBTTrainers', b'\xff' * 7)
+        g.write('sNrOfBeatenBattleTowerTrainers', b'\x00')
+        fill_table(g, {starter})
+        call_rom_routine(g, 'LoadOpponentTrainerAndPokemon')
+        assert not g.gb.register_file.F & 0x10
+        assert table_word(g, g.read('wPartySpecies')[0]) == word
+        _, base = g.symbol('wBT_OTMon1')
+        stride = g.symbol('wBT_OTMon2')[1] - base
+        words = [table_word(g, g.gb.memory[3, base + n * stride]) for n in range(6)]
+        assert all(0 < w < 252 for w in words) and len(set(words)) == 6
