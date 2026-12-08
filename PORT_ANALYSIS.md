@@ -3039,3 +3039,17 @@ Gameplay checks cover encounter, capture, trainer, evolution, breeding,
 hatching, assets, abilities, AI, Tower history, Factory, collection and
 fail-closed acquisition. Limits unchanged: static link wire, M7 immediates, M8
 speed. Ready for M5 after review.
+
+## M5a — Move readers and capacity
+
+Stable-word move readers (engine/index/move_words.asm) sit beside the species
+readers and allocate nothing. Zero is absence, $ffff a terminator, 1..4095
+identities; installed membership is the production roster 1..253, plus a
+disposable fixtures-only set (254, 255, 256, 257, 511, 512, 4095). Holes,
+4096 and low-byte aliases are rejected, never truncated. The existing
+translation table, roots, collector and guard are reused unchanged. The
+independent inventory gives 172 root slots (168 distinct) and a worst-case
+bound of 207 of 230 handles including 18 locks, 16 recent and one pending
+acquisition. Link staging stays outside the roots (boundary conversion) and the
+Move Reminder list must hold stable words. Gameplay ownership proofs wait for
+M5d. Consumers stay static until M5b; benchmark 27 / 11 / 11 / 191 is unchanged.

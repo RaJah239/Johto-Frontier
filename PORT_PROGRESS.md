@@ -18,7 +18,7 @@ Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified com
 
 ## Current Status
 
-Phase: M5a (move readers and capacity assessment, in progress)
+Phase: M5a (move readers and capacity assessment, awaiting review)
 Status: M0-M4 are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
 Last completed task: M4 extended species validation (approved at 1d3d308e2)
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
@@ -647,3 +647,61 @@ Remaining limits: link wire stays static-ID only (incompatible exchanges are
 refused safely); words 261..330 and 332..511 have no data; static immediate
 species loads outside readers are the M7 audit; handle-path speed is M8.
 Ready for M5 after review.
+
+## M5a — Move word readers and capacity assessment
+
+Result: complete. Dynamic moves are NOT enabled; production moves and items
+stay static 8-bit IDs. No allocator, save format or RAM layout was added.
+
+Implemented (engine/index/move_words.asm, bank $75, call via newfarcall):
+GetMoveWordInstalled, GetMoveWordData, GetMoveWordField, GetMoveWordName,
+GetMoveWordDescription, GetStaticMoveID and GetMoveWordFromStaticID. They take
+a stable word (0 none, $ffff terminator, 1..4095), never allocate, never
+truncate to a byte and never substitute another move. Failure is carry with
+A = 0 (none), 1 (not installed or malformed) or 2 (terminator); nothing is
+written. BC, DE, HL, banks and the stack are preserved except documented
+outputs. Production installs words 1..253. The fixtures ROM alone installs
+254, 255, 256, 257, 511, 512 and 4095 (FixtureMove* tables); holes, 4096 and
+$ffff are rejected. The animation byte and the Moves record layout are
+untouched; the animation namespace is M5c.
+Existing consumers (GetMoveData with its zero-based offset, the 201 direct
+Moves/MoveNames/MoveDescriptions users in battle, AI, menus and TM/item code)
+are unchanged and still static. GetMoveData is verified equal to the word
+reader for the tested IDs. Converting those consumers belongs to M5b/M5d
+because it must be done together with handle activation; doing it now would
+only add cost to the battle path (benchmark unchanged).
+
+Capacity (independent inventory of the current source): 50 MoveIndexRoots
+descriptors cover 172 identity slots (168 distinct; four are listed twice).
+By owner: party 24, opponent party 24, Tower originals 24, Tower generation
+temp 24, Day Care parents 8, egg 4, box/temp/buffer mons 8, contest 4, Odd Egg
+4, active battle mons 8, wild 4, used moves 4, move list buffer 4, AI saved
+structs 8, scalar move fields 20. Not identities: wAIPredictMoves (mask),
+wCurMoveNum and wSwappingMove (positions), wEnemyAIMoveScores, wMSimMoveType,
+PP and effect IDs; the 7-byte wSwitchIn*Move copies are identified by their
+rooted first byte. Outside the roots: wLinkPlayerPartyMon1..6 (24 slots; the
+wire stays static, convert at the boundary in M5d) and the Move Reminder
+list (must hold stable words, acquire on selection).
+Bound = 172 roots + 18 locks + 16 recent + 1 pending = 207 of 230 handles (23
+spare). Counting a link battle instead gives 183. Binding a 64-entry relearn
+list on top of all stale roots would give 271, so that rule is required.
+Proven now (test_m5a.py, test_m2b.py): root layout and counts, the 207 bound,
+all 172 slots plus 18 locks plus a full recent ring still allow a pending
+acquisition and 100 recycled ones with every root and lock intact, exhaustion
+at 230 fails bounded, nested collection is rejected by the shared guard.
+Outstanding until M5d gameplay tests: stale-root clearing between battles,
+suspended-owner pins, Factory and Tower generation with real handles, link
+boundary conversion, TM/tutor/relearner lists. No capacity blocker found.
+
+Verification: production 627 (migration, battle, save/reload, harness), 444
+other production, fixtures 251, static 626, content tools 9, probe pass.
+Benchmark five repeats 27 / 11 / 11 / 191, identical to the approved baseline.
+Clean builds of production, fixtures, static and debug, no warnings.
+Memory: ROM size 2 MiB; ROMX bank $75 free 9,051 -> 8,834 (-217 bytes) in
+production (fixtures -620, static -217); ROM0, WRAM, HRAM and SRAM free space
+unchanged; all 5,878 RAM symbols keep their addresses; 32 KiB SRAM and all 320
+PC slots untouched; save format unchanged. Eleven other banks change only by
+relocated bank-$75 pointers.
+
+Limits: consumers not converted (M5b/M5d), no handles active, link wire static,
+animation namespace M5c. Next: M5b after review.
