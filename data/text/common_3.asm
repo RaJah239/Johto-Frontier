@@ -78,6 +78,14 @@ _LinkTimeoutText::
 	cont "try again."
 	prompt
 
+IF DEF(DYNAMIC_SPECIES)
+_LinkUnsupportedPartyText::
+	text "The link can't"
+	line "carry that party."
+	cont "Please try again."
+	prompt
+ENDC
+
 _LinkTradeCantBattleText::
 	text "If you trade that"
 	line "#mon, you won't"

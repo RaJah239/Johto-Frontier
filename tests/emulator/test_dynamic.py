@@ -501,6 +501,17 @@ def test_factory_team_stores_words_and_reacquires_handles():
             assert g.read(f'wPartyMon{n + 1}Species') == bytes([h])
 
 
+@pytest.mark.parametrize('words', [[255, 256, 300, 511, 512, 1], [512, 25, 100, 150, 200, 50]])
+def test_factory_team_keeps_every_word_up_to_the_flag_capacity(words):
+    with Game() as g:
+        _six_member_party(g, words)
+        call_rom_routine(g, 'BattleFactory_SaveTeam')
+        bank, addr = g.symbol('sBattleFactoryTeam')
+        assert bytes(g.gb.memory[bank, addr + 1:addr + 7]) == bytes(w >> 8 for w in words)
+        lows = g.read('wPartyMon1Species') + g.read('wPartyMon2Species')  # live handles stay live
+        assert all(1 <= b <= 100 for b in lows)
+
+
 def test_tower_generation_remembers_static_ids_never_handles():
     from opening import reach_town
     with Game() as g:
@@ -537,6 +548,21 @@ def test_mail_species_is_stored_as_word_and_reacquired(word):
         r = g.gb.register_file
         assert not r.F & 0x10 and 0 < r.A <= 100
         assert table_word(g, r.A) == word
+
+
+@pytest.mark.parametrize('words,refused', [([25, 100, 150, 200, 50, 75], False), ([25, 256, 150, 200, 50, 75], True)])
+def test_link_start_refuses_an_unrepresentable_party_before_sending(words, refused):
+    with Game() as g:
+        _six_member_party(g, words)
+        for name in ('LinkUnsupportedParty', 'FixDataForLinkTransfer'):
+            g.hook(name)
+        try:  # the routine ends in the link wait or the failure screen, never returning
+            call_rom_routine(g, 'Gen2ToGen2LinkComms', wram_bank=1, frames=400)
+        except AssertionError as error:
+            assert 'failed to return' in str(error)
+        assert ('LinkUnsupportedParty' in g.hits) == refused
+        # Refused: nothing was prepared for the wire. Accepted: it proceeds.
+        assert ('FixDataForLinkTransfer' in g.hits) == (not refused)
 
 
 def test_link_wire_carries_static_ids_and_refuses_unrepresentable():

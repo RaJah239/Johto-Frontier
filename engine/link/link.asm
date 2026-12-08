@@ -39,7 +39,7 @@ IF DEF(DYNAMIC_SPECIES)
 	ld de, wLinkData + SERIAL_PREAMBLE_LENGTH + NAME_LENGTH + 1 + PARTY_LENGTH + 1 + 2
 	ld b, 0
 	newfarcall DynLinkWireConvert ; the wire carries static IDs
-	jmp c, LinkTimeout
+	jmp c, LinkUnsupportedParty
 ENDC
 	call FixDataForLinkTransfer
 	call CheckLinkTimeout_Gen2
@@ -260,7 +260,7 @@ IF DEF(DYNAMIC_SPECIES)
 	ld de, wOTPartyMons
 	ld b, 1
 	newfarcall DynLinkWireConvert ; static IDs become live handles
-	jmp c, LinkTimeout
+	jmp c, LinkUnsupportedParty
 ENDC
 
 	ld e, MUSIC_NONE
@@ -336,7 +336,8 @@ ENDC
 	jmp InitTradeMenuDisplay
 
 LinkTimeout:
-	ld de, .LinkTimeoutText
+	ld de, LinkTimeoutText
+LinkShowText:
 	ld b, 10
 .loop
 	call DelayFrame
@@ -365,9 +366,21 @@ LinkTimeout:
 	call GetSGBLayout
 	jmp WaitBGMap2
 
-.LinkTimeoutText:
+LinkTimeoutText:
 	text_far _LinkTimeoutText
 	text_end
+
+IF DEF(DYNAMIC_SPECIES)
+; A party member has no static wire form (or no live handle could be given).
+; Nothing was sent; say so instead of letting the peer time out silently.
+LinkUnsupportedParty:
+	ld de, LinkUnsupportedPartyText
+	jr LinkShowText
+
+LinkUnsupportedPartyText:
+	text_far _LinkUnsupportedPartyText
+	text_end
+ENDC
 
 ExchangeBytes:
 ; This is similar to Serial_ExchangeBytes,
