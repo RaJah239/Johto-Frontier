@@ -640,3 +640,79 @@ def test_installed_words_above_253_have_complete_assets(boot, word):
         hi = (g.gb.register_file.A, g.gb.register_file.HL)
         call_rom_routine(g, 'DynGetBackpicPointer', bc=42 << 8, wram_bank=1)
         assert hi == (g.gb.register_file.A, g.gb.register_file.HL)
+
+
+def test_pre_evolution_search_returns_a_handle_for_the_pre_evolved_word():
+    from opening import reach_town
+    with Game() as g:
+        reach_town(g)
+        bind(g, 2, 77)  # Ivysaur
+        g.write('wCurPartySpecies', bytes([77]))
+        call_rom_routine(g, 'GetPreEvolution', wram_bank=1)
+        assert g.gb.register_file.F & 0x10
+        handle = g.read('wCurPartySpecies')[0]
+        assert handle != 77 and table_word(g, handle) == 1  # Bulbasaur
+        call_rom_routine(g, 'GetPreEvolution', wram_bank=1)
+        assert not g.gb.register_file.F & 0x10
+        assert g.read('wCurPartySpecies') == bytes([handle])
+
+
+def _party_with_egg(g, word, direct):
+    """Starter in handle 77 and an egg of stable word in handle 41."""
+    from opening import reach_town
+    reach_town(g)
+    first = g.read('wPartySpecies')[0]
+    bind(g, table_word(g, first), 77)
+    bind(g, word, 41)
+    struct = bytearray(g.read('wPartyMon1', 48))
+    struct[0] = 77
+    g.write('wPartyMon1', bytes(struct))
+    g.write('wPartyCount', b'\x01')
+    g.write('wPartySpecies', bytes([77, 0xff]))
+    egg = bytearray(struct)
+    egg[0] = 41
+    g.write('wEggMon', bytes(egg[:32]))
+    g.write('wEggMonNickname', g.read('wPartyMon1Nickname', 11))
+    g.write('wEggMonOT', g.read('wPartyMon1OT', 11))
+    g.write('wEggMonLevel', b'\x01')
+    off = g.symbol('wPartyMon1Happiness')[1] - g.symbol('wPartyMon1')[1]
+    if direct:
+        egg[off] = 1
+        g.write('wPartyMon2', bytes(egg))
+        g.write('wPartyMon2OT', g.read('wPartyMon1OT', 11))
+        g.write('wPartyMon2Nickname', b'EGG@@@@@@@@')
+        g.write('wPartyCount', b'\x02')
+        g.write('wPartySpecies', bytes([77, 0xfe, 0xff]))
+
+
+@pytest.mark.parametrize('word', [172, 257])
+def test_day_care_egg_enters_the_party_with_its_species_handle(word):
+    with Game() as g:
+        _party_with_egg(g, word, direct=False)
+        call_rom_routine(g, 'DayCare_GiveEgg', wram_bank=1)
+        assert not g.gb.register_file.F & 0x10
+        assert g.read('wPartyCount') == b'\x02'
+        assert g.read('wPartySpecies', 3) == bytes([77, 0xfe, 0xff])
+        assert g.read('wPartyMon2Species') == bytes([41])
+        assert table_word(g, 41) == word
+
+
+@pytest.mark.parametrize('word', [172, 257])
+def test_egg_hatches_in_the_overworld_with_its_stable_identity(word):
+    with Game() as g:
+        _party_with_egg(g, word, direct=True)
+        g.hook('OverworldHatchEgg')
+        g.write('wStepCount', bytes([0x7f]))
+        for i in range(40):
+            g.press(['down', 'up', 'left', 'right'][i % 4], 10, 10)
+            if 'OverworldHatchEgg' in g.hits:
+                break
+        assert 'OverworldHatchEgg' in g.hits
+        for _ in range(60):
+            g.tick(30)
+            g.press('a', 4, 20)
+            if g.read('wPartySpecies', 3)[1] != 0xfe:
+                break
+        handle = g.read('wPartySpecies', 3)[1]
+        assert 0 < handle <= 100 and table_word(g, handle) == word
+        assert g.read('wPartyMon2Species') == bytes([handle])
