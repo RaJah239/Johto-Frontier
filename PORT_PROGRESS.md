@@ -17,15 +17,17 @@ Last verified commit: 58c38d850 (complete owners, isolated transactions and dura
 
 ## Current Status
 
-Phase: M3d-4b.2b (production cutover implemented, awaiting review)
-Status: Production saves/PC/party/owners use the verified image+COW storage with static gameplay IDs
-Last completed task: Atomic cutover of all legacy readers/writers; storage, save-reload, M3d and regression suites pass
-Build status: Clean RGBDS 0.7.0 builds pass; normal release remains byte-identical
+Phase: M3d-4b.3 (dynamic species IDs active in production, awaiting review)
+Status: The normal build runs on runtime species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words; moves and items stay 8-bit
+Last completed task: Final integration gates, static-consumer fixes, activation and full verification on the production ROM
+Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
 
-Resumed the accepted 3df5652d5 / 611d769c9 checkpoint. Complete image
-storage/recovery now exists only in the mutually exclusive storage-test
-target. Release SRAM and gameplay IDs retain their existing static format.
-All 16 boxes, 320 visible slots and 348 physical records remain.
+The shipped ROM keeps the live species byte as a handle (1..100) or EGG; the
+stable word comes from the index table and is what saves, the PC, the dex,
+palettes and the Tower store. The synthetic words 254..260 exist only in
+johtofrontier_fixtures.gbc (make fixtures). johtofrontier_static.gbc
+(make static) is the former static-ID build, kept as a behaviour baseline.
+Move conversion is not started.
 
 ## Preparatory Work
 
@@ -322,13 +324,11 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-M3d-4b.1 is approved to proceed with option B (convert every species consumer
-in a disposable dynamic build; the release stays on static gameplay IDs until
-M3d-4b.3 approval). Do not enable global dynamic IDs, start M3d-4b.3 or begin
-move conversion. Build the dynamic variant with `make dynamic`
-(johtofrontier_dynamic.gbc, -D DYNAMIC_SPECIES); run its tests with
-`JF_ROM=$PWD/johtofrontier_dynamic.gbc python -m pytest tests/emulator/test_dynamic.py`.
-The release ROM must stay byte-identical (sha 29cbe4833149a0ee...).
+M3d-4b.3 is complete and awaits review. Do not begin move conversion until it
+is approved. After approval the next work is the M7 audit of static immediate
+species loads and the M8 optimisation of the dynamic path (about 430 handle
+resolutions per battle turn). The notes below describe the earlier option B
+work and are historical where they say the release stays static.
 
 Option B checkpoint (commits 1f84a39f0 .. 4e48fe596), 22 dynamic tests:
 - Live species cell = runtime handle (1..100) or fixed EGG; the stable word
@@ -512,3 +512,37 @@ a5111e89cae4d2311ffea8d8470f3e2d97372714b3ffa92f06936f758c7dc402):
   cannot be loaded because no data exists for them; the link wire cannot carry
   words above the static IDs; the 8-bit script variables saturate. Global
   dynamic activation stays disabled; move conversion is not started.
+
+## M3d-4b.3 activation
+
+Production is now the dynamic build. Gates passed before activation:
+- Static producers and consumers: Dex flag actions, wild pokepic, Pager,
+  Pokegear and radio, follower, sprite mons, Unown mode, Bad Egg, Bill's PC,
+  search party, the link exchange and the Grand Gauntlet Party Keeper and
+  give-up Feebas (static IDs were stored where handles are read) now convert
+  explicitly between static IDs, stable words and live handles.
+- Tower history and uniqueness use stable words (six contiguous words in
+  SRAM); candidates are held as a word in wBTCandidateWord and acquired as a
+  Facility-owned handle when a record is expanded.
+- Link: the wire carries static IDs only. A party that cannot be represented
+  is refused with a dedicated message before any exchange; supported
+  exchanges are unchanged. This limit stays until the wire format changes.
+- Script variables: wScriptVar keeps 8-bit static IDs; script species operands
+  go through GetScriptSpecies. Counts of dex bits saturate at 255 (CountSetBits)
+  because the sets hold up to 512 bits. Unrelated script variables stay 8-bit.
+- Dex sets: 64 bytes each (wPokedexSeen up to wEndPokedexSeen, wPokedexCaught
+  ending exactly at wUnownDex); saves reject set bits for words that are not
+  installed, so words above 253 appear only in the fixtures build.
+- Build warnings: removed the remaining "jmp can be jr" cases.
+
+Tests: conftest.py skips the dormant-era tests listed in
+tests/emulator/static_baseline.txt (they feed static bytes to handle routines
+or guard the old dormant reservation) on handle builds; they pass on the
+static ROM. Handle-aware helpers: species_word, read_identity, live_species.
+test_m3d4b3.py covers layout, Tower words and the Gauntlet fix.
+
+Verified on the production ROM: migration 463 (61 baseline cases skipped) +
+m3d4b3 5, battle and save reload 60, dynamic/day care/dex flags/Protect/smoke/
+storage 418, tools, probe; fixtures ROM dynamic/day care/dex flags/gate 125;
+static ROM migration, battle and save reload 522. Benchmark 27 / 11 / 11 / 191.
+Known: the Protect dynamic phase difference (191 vs 199) is unchanged.

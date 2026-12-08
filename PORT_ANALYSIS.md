@@ -2988,3 +2988,19 @@ GetPreEvolution calls, which only follow the evolution rows that exist in this
 roster. Link: DynLinkWireConvert failure ends before any data is sent.
 Protect: identical events, results and counter on both builds; the frame count
 varies with the input phase (dynamic 191 or 199, release 199).
+
+## M3d-4b.3 — Activation
+
+Global dynamic species IDs are enabled in the normal build (Makefile: production
+and debug use -D DYNAMIC_SPECIES; make fixtures adds SPECIES_FIXTURES; make
+static builds without it). Findings during the gates:
+- Several static producers and consumers misread handles (listed in
+  PORT_PROGRESS.md). The Grand Gauntlet Party Keeper stored static IDs in
+  wCurPartySpecies and compared them with party handles; it now converts with
+  static_to_live and live_to_static.
+- Handles are runtime values: a reload renumbers them, so tests compare stable
+  words (read_identity, species_word).
+- The dormant-index canary tests and tests that pass static bytes to handle
+  routines cannot run on a handle build; they remain as the static baseline.
+- Remaining limits: link wire is static-only; words 261..512 have no data;
+  one-byte script variables saturate at 255; optimisation is M8.
