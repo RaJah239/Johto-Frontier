@@ -330,7 +330,7 @@ move conversion. Build the dynamic variant with `make dynamic`
 `JF_ROM=$PWD/johtofrontier_dynamic.gbc python -m pytest tests/emulator/test_dynamic.py`.
 The release ROM must stay byte-identical (sha 29cbe4833149a0ee...).
 
-Option B checkpoint (commits 1f84a39f0 .. af01a7f97), 19 dynamic tests:
+Option B checkpoint (commits 1f84a39f0 .. 4e48fe596), 22 dynamic tests:
 - Live species cell = runtime handle (1..100) or fixed EGG; the stable word
   is resolved without allocation by SpeciesLiveWord (engine/index/species_live.asm).
 - Converted adapters (all word-resolved, unavailable identity falls back to a
@@ -345,13 +345,24 @@ Option B checkpoint (commits 1f84a39f0 .. af01a7f97), 19 dynamic tests:
 - 78 species compares use cp_species; chains use live_to_static once.
 - Dex flags take live handles and use the stable word (PokedexFlagAction).
 - Producers converted: script species (GetScriptSpecies), wild encounters,
-  tree/rock mons, fishing, bug contest, NPC trade, loadpikachudata, radio.
+  tree/rock mons, fishing, bug contest, NPC trade, loadpikachudata, radio,
+  trainer parties, evolution targets, odd egg, intro/starter producers.
+- DynStaticToLive lazily runs InitIndexTables when the tables are not READY
+  and retries once after a collection (word kept on the stack).
+- Species lists (abilities, IsInAbilityList/NG, CurMonInList), BaseData
+  pointers (base_data_field_ptr) and dex flags resolve stable words.
+- Tests inject species via harness live_species(); real new game, starters
+  and a wild battle run on the dynamic ROM and pass.
+- Release re-verified at 4e48fe596: sha unchanged, storage 297, gifts 7,
+  battle spot checks, benchmark 27 / 8 / 8 / 199.
 
 Remaining for M3d-4b.1 (in order): species producers still writing static
-bytes (trainer/facility parties, starters/gifts/intro_menu, odd egg, daycare
-and egg creation, evolution target 215/239/250/698, hall of fame, link/mail,
-`ld a, CONST` sites listed by grep over pokemon_constants), InitIndexTables at
-New Game/Continue, storage dynamic restore (word -> handle) and save capture
+bytes (facility parties, remaining gifts, daycare
+and egg creation, hall of fame, link/mail,
+`ld a, CONST` sites listed by grep over pokemon_constants: search_owned,
+view_unown_stamps, shuckle, move_details_menu, field_moves, pokegear,
+cgb_layouts, pokedex), save/load and PC box deposit/withdraw handle<->static
+conversion, storage dynamic restore (word -> handle) and save capture
 for party/boxes, per-owner suspend/resume, preflight/rollback and atomic menu
 selection (Pokedex_SetSelectedIndex), mon palette editor and dex grid
 iterators that walk static numbers, high-index fixtures (extra species_run

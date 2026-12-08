@@ -2922,6 +2922,8 @@ Central design points that hold for later work:
 - Producers use static_to_live OWNER or read_species_live OWNER; the owner is
   always explicit. DynStaticToLive tries, collects for that owner once, then
   retries; callers must have rooted every handle they hold.
+- Lazy table init lives in DynStaticToLive; trainer party, evolution, odd egg
+  and intro producers are converted.
 - Not yet done and tracked in PORT_PROGRESS.md: remaining static producers,
-  table init, storage restore, suspended owners, atomic menu selection,
+  save/load and PC conversion, storage restore, suspended owners, atomic menu selection,
   integrated gameplay verification and performance measurement.
