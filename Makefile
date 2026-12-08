@@ -24,6 +24,8 @@ rom_obj := \
 
 johtofrontier_obj       := $(rom_obj:.o=.o)
 johtofrontier_debug_obj := $(rom_obj:.o=_debug.o)
+# Disposable build for the not-yet-activated dynamic species namespace.
+johtofrontier_dynamic_obj := $(rom_obj:.o=_dynamic.o)
 
 
 ### Build tools
@@ -52,6 +54,7 @@ RGBLINK ?= $(RGBDS)rgblink
 all: crystal
 crystal:         johtofrontier.gbc
 d:               johtofrontier_debug.gbc
+dynamic:         johtofrontier_dynamic.gbc
 
 clean: tidy
 	find gfx \
@@ -73,6 +76,8 @@ tidy:
 	      $(roms:.gbc=.map) \
 	      $(johtofrontier_obj) \
 	      $(johtofrontier_debug_obj) \
+	      $(johtofrontier_dynamic_obj) \
+	      johtofrontier_dynamic.gbc johtofrontier_dynamic.sym johtofrontier_dynamic.map \
 	      tests/storage/ram.o tests/storage/driver.o \
 	      tests/storage/base_data.o \
 	      tests/storage/storage.gbc tests/storage/storage.sym tests/storage/storage.map \
@@ -151,6 +156,7 @@ endif
 
 $(johtofrontier_obj):         RGBASMFLAGS +=
 $(johtofrontier_debug_obj):   RGBASMFLAGS += -D _DEBUG
+$(johtofrontier_dynamic_obj): RGBASMFLAGS += -D DYNAMIC_SPECIES
 
 rgbdscheck.o: rgbdscheck.asm
 	$(RGBASM) -o $@ $<
@@ -173,6 +179,7 @@ endef
 # Dependencies for shared objects objects
 $(foreach obj, $(johtofrontier_obj), $(eval $(call DEP,$(obj),$(obj:.o=.asm))))
 $(foreach obj, $(johtofrontier_debug_obj), $(eval $(call DEP,$(obj),$(obj:_debug.o=.asm))))
+$(foreach obj, $(johtofrontier_dynamic_obj), $(eval $(call DEP,$(obj),$(obj:_dynamic.o=.asm))))
 
 # Dependencies for VC files that need to run scan_includes
 %.constants.sym: %.constants.asm $(shell tools/scan_includes %.constants.asm) $(preinclude_deps) | rgbdscheck.o
@@ -182,6 +189,7 @@ endif
 
 
 johtofrontier_opt         = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
+johtofrontier_dynamic_opt = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
 johtofrontier_debug_opt   = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
 
 %.gbc: $$(%_obj) layout.link

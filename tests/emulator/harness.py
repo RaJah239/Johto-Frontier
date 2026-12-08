@@ -1,13 +1,15 @@
 """Small deterministic PyBoy harness for the built Johto Frontier ROM."""
 
 from io import BytesIO
+import os
 from pathlib import Path
 
 from pyboy import PyBoy
 
 
 ROOT = Path(__file__).resolve().parents[2]
-ROM = ROOT / "johtofrontier.gbc"
+# JF_ROM selects a disposable build such as johtofrontier_dynamic.gbc.
+ROM = Path(os.environ.get("JF_ROM", ROOT / "johtofrontier.gbc"))
 
 
 class Game:

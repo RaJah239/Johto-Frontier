@@ -119,6 +119,9 @@ _GetFrontpic:
 	ret
 
 GetFrontpicPointer:
+IF DEF(DYNAMIC_SPECIES)
+	farjp DynGetFrontpicPointer
+ELSE
 	ld a, [wCurPartySpecies]
 	cp UNOWN
 	jr z, .unown
@@ -142,6 +145,7 @@ GetFrontpicPointer:
 	call GetFarWord
 	pop bc
 	ret
+ENDC
 
 GetAnimatedEnemyFrontpic:
 	push hl
@@ -244,6 +248,11 @@ GetMonBackpic:
 	ldh [rSVBK], a
 	push de
 
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetBackpicPointer
+	ld de, wDecompressScratch
+	call FarDecompress
+ELSE
 	ld hl, PokemonPicPointers
 	ld a, b
 	ld d, BANK(PokemonPicPointers)
@@ -267,6 +276,7 @@ GetMonBackpic:
 	ld de, wDecompressScratch
 	pop af
 	call FarDecompress
+ENDC
 	ld hl, wDecompressScratch
 	ld c, 6 * 6
 	call FixBackpicAlignment

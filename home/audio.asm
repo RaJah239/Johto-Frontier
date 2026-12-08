@@ -127,7 +127,7 @@ PlayCry::
 	ld [MBC3RomBank], a
 
 	ld hl, PokemonCries
-rept MON_CRY_LENGTH
+rept CRY_TOKEN_STRIDE
 	add hl, de
 endr
 

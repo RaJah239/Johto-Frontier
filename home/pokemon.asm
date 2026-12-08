@@ -154,7 +154,7 @@ LoadCry::
 	rst Bankswitch
 
 	ld hl, PokemonCries
-rept MON_CRY_LENGTH
+rept CRY_TOKEN_STRIDE
 	add hl, bc
 endr
 
@@ -178,6 +178,9 @@ endr
 	ret
 
 GetCryIndex::
+IF DEF(DYNAMIC_SPECIES)
+	farjp DynGetCryIndex
+ELSE
 	and a
 	jr z, .no
 	cp NUM_POKEMON + 1
@@ -192,6 +195,7 @@ GetCryIndex::
 .no
 	scf
 	ret
+ENDC
 
 PrintLevel::
 ; Print wTempMonLevel at hl
@@ -218,6 +222,9 @@ Print8BitNumLeftAlign::
 	jmp PrintNum
 
 GetBaseData::
+IF DEF(DYNAMIC_SPECIES)
+	farjp DynGetBaseData
+ELSE
 	push hl
 	push de
 	push bc
@@ -256,6 +263,7 @@ GetBaseData::
 	pop af
 	rst Bankswitch
 	jmp PopBCDEHL
+ENDC
 
 GetCurNickname::
 	ld a, [wCurPartyMon]

@@ -171,6 +171,12 @@ DEF CAUGHT_BY_BOY     EQU 2
 DEF CAUGHT_EGG_LEVEL EQU 1
 
 DEF MON_CRY_LENGTH EQU 6
+; PlayCry/LoadCry scale an index by this; the dynamic build passes byte offsets.
+IF DEF(DYNAMIC_SPECIES)
+DEF CRY_TOKEN_STRIDE EQU 1
+ELSE
+DEF CRY_TOKEN_STRIDE EQU MON_CRY_LENGTH
+ENDC
 
 ; maximum number of party pokemon
 DEF PARTY_LENGTH EQU 6

@@ -101,6 +101,9 @@ GetBasePokemonName::
 	ret
 
 GetPokemonName::
+IF DEF(DYNAMIC_SPECIES)
+	farjp DynGetPokemonName
+ELSE
 ; Get Pokemon name for wNamedObjectIndex.
 
 	ldh a, [hROMBank]
@@ -136,6 +139,7 @@ GetPokemonName::
 	pop af
 	rst Bankswitch
 	ret
+ENDC
 
 GetItemName::
 ; Get item name for wNamedObjectIndex.
