@@ -518,3 +518,22 @@ def test_tower_generation_remembers_static_ids_never_handles():
         prev = [g.read(f'sBTMonPrevTrainer{n}')[0] for n in (1, 2, 3)]
         assert prev == words[:3]  # static IDs, not the handles
         assert prev != party[:3]
+
+
+@pytest.mark.parametrize('word', [25, 200, 256, 259])
+def test_mail_species_is_stored_as_word_and_reacquired(word):
+    from opening import reach_town
+    with Game() as g:
+        reach_town(g)
+        bind(g, word, 41)
+        _, addr = g.symbol('wTempMailSpecies')
+        # Store: the live handle sits at Species; the word lands in low/high.
+        g.write('wTempMailSpecies', bytes([41, 3, 0]))
+        call_rom_routine(g, 'DynMailStoreWord', a=41, de=addr + 2)
+        assert g.read('wTempMailSpecies', 3) == bytes([word & 255, 3, word >> 8])
+        # Load: a fresh table, so the handle must be acquired for the word.
+        call_rom_routine(g, 'InitIndexTables', wram_bank=5)
+        call_rom_routine(g, 'DynMailLoadSpecies', hl=addr)
+        r = g.gb.register_file
+        assert not r.F & 0x10 and 0 < r.A <= 100
+        assert table_word(g, r.A) == word

@@ -517,8 +517,13 @@ ComposeMailMessage:
 	ld a, BANK(sPartyMail)
 	call OpenSRAM
 	call CopyBytes
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wTempMailSpecies]
+	newfarcall DynMailStoreWord
+ELSE
 	xor a ; species high byte
 	ld [de], a
+ENDC
 	jmp CloseSRAM
 
 TakePartyItem:

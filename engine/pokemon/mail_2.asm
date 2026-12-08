@@ -80,7 +80,12 @@ ReadAnyMail:
 	ld [wCurMailAuthorID], a
 	ld a, [hli]
 	ld [wCurMailAuthorID + 1], a
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynMailLoadSpecies ; the stored word becomes a live handle
+	inc hl
+ELSE
 	ld a, [hli] ; species
+ENDC
 	ld [wCurPartySpecies], a
 	ld b, [hl] ; type
 	call CloseSRAM
@@ -689,6 +694,12 @@ MailGFX_PlaceMessage:
 	ld a, BANK(sPartyMail)
 	call OpenSRAM
 	call CopyBytes
+IF DEF(DYNAMIC_SPECIES)
+	dec hl
+	dec hl ; Species in the SRAM struct; hl was left at SpeciesHigh
+	newfarcall DynMailLoadSpecies
+	ld [wTempMailSpecies], a
+ENDC
 	call CloseSRAM
 	ld hl, wTempMailAuthor
 	ld de, wMonOrItemNameBuffer

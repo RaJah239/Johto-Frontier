@@ -234,8 +234,13 @@ GivePokeMail::
 	ld a, b
 	ld [de], a
 	inc de
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wCurPartySpecies]
+	newfarcall DynMailStoreWord
+ELSE
 	xor a ; species high byte
 	ld [de], a
+ENDC
 	jmp CloseSRAM
 
 DeletePartyMonMail:

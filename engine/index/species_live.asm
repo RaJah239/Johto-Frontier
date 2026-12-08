@@ -673,3 +673,55 @@ DynGetBaseDataPtr::
 	pop de
 	pop bc
 	ret
+
+; Mail in SRAM holds the stable word: Species = low byte, SpeciesHigh = high.
+; In: A = live species, DE = address of SpeciesHigh (SRAM open), the live byte
+; already copied to DE-2. Writes both halves of the word. DE/HL preserved.
+DynMailStoreWord::
+	call SpeciesLiveWord
+	jr nc, .ok
+	ld bc, 0
+.ok
+	ld a, b
+	ld [de], a
+	dec de
+	dec de
+	ld a, c
+	ld [de], a
+	inc de
+	inc de
+	ret
+
+; In: HL = address of Species in an SRAM mail struct (SRAM open). Out: A =
+; live handle (EGG for the egg word), carry and A = 0 when none is available.
+; DE/HL preserved.
+DynMailLoadSpecies::
+	push hl
+	ld a, [hli]
+	inc hl
+	ld h, [hl]
+	ld l, a
+	ld a, h
+	or l
+	jr z, .none
+	ld a, h
+	inc a
+	jr nz, .ordinary
+	ld a, l
+	cp $fe
+	jr nz, .ordinary
+	ld a, EGG
+	jr .done
+.ordinary
+	ld b, SPECIES_OWNER_MAIL
+	call DynAcquireWord
+	jr .out
+.none
+	xor a
+	scf
+	jr .out
+.done
+	and a
+.out
+	pop hl
+	ret
