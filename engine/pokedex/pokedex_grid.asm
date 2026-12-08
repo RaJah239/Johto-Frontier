@@ -476,6 +476,27 @@ DexGrid_GetCellSpecies:
 	ret
 
 DexGrid_StaticIDFromWord:
+IF DEF(DYNAMIC_SPECIES)
+; BC global word -> live handle held for the Dex owner (a cell or the cursor
+; roots it before the next call); carry and A = 0 for an unavailable word.
+	push hl
+	push de
+	ld h, b
+	ld l, c
+	ld a, h
+	or l
+	jr z, .none
+	ld b, SPECIES_OWNER_DEX
+	newfarcall DynAcquireWord
+	jr .out
+.none
+	xor a
+	scf
+.out
+	pop de
+	pop hl
+	ret
+ELSE
 ; BC global -> static gameplay ID, no allocation; reject unavailable words.
 	ld a, b
 	and a
@@ -489,6 +510,7 @@ DexGrid_StaticIDFromWord:
 	xor a
 	scf
 	ret
+ENDC
 
 DexGrid_IsSeen::
 ; BC = stable word, NZ if seen; preserve BC/DE/HL and banks.
@@ -2649,6 +2671,13 @@ DexGrid_LoadIcons:
 	jr z, .next
 	ld [wDexGridCellSpecies], a
 	; source: the mini (3-byte table entries: bank, pointer)
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetMiniGfx ; the cell holds a live handle
+	ld a, b
+	ld [wDexGridTmp], a
+	ld h, d
+	ld l, e
+ELSE
 	ld a, [wDexGridCellSpecies]
 	ld l, a
 	ld h, 0
@@ -2666,6 +2695,7 @@ DexGrid_LoadIcons:
 	inc hl
 	ld a, BANK(MiniIconPointers)
 	call GetFarWord ; hl = mini gfx
+ENDC
 	; destination
 	push hl
 	ld a, [wDexGridCell]

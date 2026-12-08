@@ -582,3 +582,61 @@ def test_palette_override_keys_are_static_ids_not_handles(word, ok):
             assert g.gb.memory[5, entries] == word  # the persistent key
             call_rom_routine(g, 'MonPalEdit_Begin')
             assert g.read('wDebugColorCurMon') == bytes([word - 1])
+
+
+@pytest.mark.parametrize('word', [25, 251, 257])
+def test_dex_grid_cells_hold_live_handles_for_words(word):
+    from opening import reach_town
+    with Game() as g:
+        reach_town(g)
+        call_rom_routine(g, 'DexGrid_StaticIDFromWord', bc=word, wram_bank=5)
+        r = g.gb.register_file
+        assert not r.F & 0x10
+        assert 0 < r.A <= 100 and table_word(g, r.A) == word
+        call_rom_routine(g, 'DexGrid_StaticIDFromWord', bc=0, wram_bank=5)
+        assert g.gb.register_file.F & 0x10
+
+
+@pytest.mark.parametrize('word', [254, 257, 260])
+def test_installed_words_above_253_have_complete_assets(boot, word):
+    """Each fixture word reuses record word-253's assets (not the egg
+    fallback) and has its own name and cry."""
+    real = word - 253
+    with Game() as g:
+        g.load_state(boot)
+        call_rom_routine(g, 'InitIndexTables', wram_bank=5)
+        bind(g, word, 41)
+        bind(g, real, 42)
+
+        def run(name, handle, **kw):
+            call_rom_routine(g, name, wram_bank=1, **kw)
+            r = g.gb.register_file
+            return r.A, r.B, r.C, r.D, r.E, r.HL, bool(r.F & 0x10)
+
+        g.write('wNamedObjectIndex', bytes([41]))
+        call_rom_routine(g, 'DynGetPokemonName', wram_bank=1)
+        assert g.read('wStringBuffer1', 10) == rom_bytes(g, 'FixtureNames', (word - 254) * 10, 10)
+        assert g.read('wStringBuffer1', 10) != rom_bytes(g, 'PokemonNames', (real - 1) * 10, 10)
+        for name in ('DynGetMiniGfx', 'DynGetMiniMaskGfx', 'DynLoadOverworldIcon',
+                     'DynGetIconPalByte', 'DynGetFootprint', 'DynGetEvosAttacks',
+                     'DynGetEggMoves', 'DynGetDexEntry', 'DynGetMonPalettePointer'):
+            hi = run(name, 41, a=41)
+            lo = run(name, 42, a=42)
+            assert not hi[-1], name
+            want = tuple(x if not isinstance(x, int) or x not in (41, 42) else 0 for x in lo)
+            got = tuple(x if not isinstance(x, int) or x not in (41, 42) else 0 for x in hi)
+            if name == 'DynGetMonPalettePointer':
+                got, want = (hi[-2], hi[-1]), (lo[-2], lo[-1])  # BC holds scratch
+            assert got == want, name
+        call_rom_routine(g, 'DynGetCryIndex', a=41, wram_bank=1)
+        assert not g.gb.register_file.F & 0x10
+        g.write('wCurPartySpecies', bytes([41]))
+        call_rom_routine(g, 'GetFrontpicPointer', wram_bank=1)
+        hi = (g.gb.register_file.B, g.gb.register_file.HL)
+        g.write('wCurPartySpecies', bytes([42]))
+        call_rom_routine(g, 'GetFrontpicPointer', wram_bank=1)
+        assert hi == (g.gb.register_file.B, g.gb.register_file.HL)
+        call_rom_routine(g, 'DynGetBackpicPointer', bc=41 << 8, wram_bank=1)
+        hi = (g.gb.register_file.A, g.gb.register_file.HL)
+        call_rom_routine(g, 'DynGetBackpicPointer', bc=42 << 8, wram_bank=1)
+        assert hi == (g.gb.register_file.A, g.gb.register_file.HL)
