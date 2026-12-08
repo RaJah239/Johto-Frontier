@@ -404,6 +404,27 @@ ENDC
 	dec hl ; level, for the existing method-aware record skipper
 	ld a, b
 	call SkipTrainerMon
+	bit TRAINERTYPE_MOVES_F, b
+	jr z, .moves_ok
+	; The explicit moves are the member's last four words: each must be a
+	; static identity, or the whole party is refused before any insertion.
+	push hl
+	ld de, -2 * NUM_MOVES
+	add hl, de
+	ld e, NUM_MOVES
+.check_move
+	call GetNextTrainerDataByte ; low byte
+	ld d, a
+	call GetNextTrainerDataByte ; high byte
+	and a
+	jr nz, .bad_move
+	ld a, d
+	cp NUM_ATTACKS + 1
+	jr nc, .bad_move
+	dec e
+	jr nz, .check_move
+	pop hl
+.moves_ok
 	bit TRAINERTYPE_RANDOM_F, b
 	jr z, .loop
 	call GetNextTrainerDataByte
@@ -415,6 +436,9 @@ ENDC
 	cp $ff
 	jr nz, .invalid
 	jr .success
+.bad_move
+	pop hl
+	jr .invalid
 .end
 	bit TRAINERTYPE_RANDOM_F, b
 	jr nz, .invalid

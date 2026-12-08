@@ -245,12 +245,15 @@ def test_trainer_explicit_moves_are_read_as_words_with_pp(town):
         assert party_moves_and_pp(g)[0] == [0, 0, 0, 0]
 
 
-def test_trainer_extended_move_words_leave_an_empty_slot_not_a_substitute(town):
+def test_trainer_extended_move_words_refuse_the_whole_party_before_insertion(town):
     with Game() as g:
         g.load_state(town)
         for bad in (254, 255, 256, 257, 511, 512, 4095, 0x1000, 0xffff):
-            regs, n = trainer_party(g, [TACKLE, bad, GROWL, LEER])
-            moves, pp = party_moves_and_pp(g)
-            assert moves == [TACKLE, 0, GROWL, LEER], bad
-            assert pp[0] and pp[2] and pp[3], (bad, pp)  # slots after the refused word keep their PP
-            assert regs.HL == 0x4000 + n, bad  # the record is parsed to its end
+            for slot in range(4):
+                moves = [TACKLE, GROWL, LEER, TACKLE]
+                moves[slot] = bad
+                g.write('wOTPartyMon1Moves', b'\x07\x07\x07\x07')
+                regs, n = trainer_party(g, moves)
+                assert regs.F & 16, (bad, slot)
+                assert g.read('wOTPartyCount') == b'\x00', (bad, slot)
+                assert list(g.read('wOTPartyMon1Moves', 4)) == [7, 7, 7, 7], (bad, slot)  # nothing was written
