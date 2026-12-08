@@ -194,9 +194,11 @@ StorageCaptureGame::
 	jmp c, .tag
 	; Static source has the legacy 32-byte sets. Mapped fixtures use the
 	; approved 64-byte sets already present in the serialization reservation.
+IF !DEF(DYNAMIC_SPECIES)
 	ld a, [STORAGE_OWNER_MODE]
 	and a
 	jr nz, .check
+ENDC
 	ld hl, STORAGE_GAME_SEEN
 	call StorageGamePointer
 	ld d, h
@@ -460,6 +462,175 @@ StorageCheckDexSet:
 
 ; Static load preflights the complete game and every live identity before
 ; copying any byte. It neither resets nor reads mutable translation maps.
+IF DEF(DYNAMIC_SPECIES)
+StorageLoadGame::
+	call StorageCheckGame
+	ret c
+	ld hl, STORAGE_GAME_SEEN
+	call StorageGamePointer
+	call StorageCheckStaticDexSet
+	ret c
+	ld hl, wPokedexCaught
+	call StorageGamePointer
+	call StorageCheckStaticDexSet
+	ret c
+	xor a
+	ld [STORAGE_OWNER_KIND], a
+	call StorageDynAcquireFields
+	ret c
+	ld hl, wPlayerData
+	call StorageGamePointer
+	ld de, wPlayerData
+	ld bc, 2934
+	call StorageLoadGameBytes
+	call StorageDynWriteHandles
+	call StorageRestoreList
+	call StorageDynReleasePins
+	jmp StorageLoadGameTail
+
+StorageLoadPartyOnly::
+	call StorageCheckGame
+	ret c
+	ld a, [STORAGE_GAME_CONTEXT]
+	and a
+	jmp nz, StorageReferenceFailure
+	ld a, 1
+	ld [STORAGE_OWNER_KIND], a
+	call StorageDynAcquireFields
+	ret c
+	ld hl, wPokemonData
+	call StorageGamePointer
+	ld de, wPokemonData
+	ld bc, wPokemonDataEnd - wPokemonData
+	call StorageLoadGameBytes
+	call StorageDynWriteHandles
+	call StorageRestoreList
+	call StorageDynReleasePins
+	and a
+	ret
+
+; Z when the field takes part in this load (STORAGE_OWNER_KIND 1 = the
+; party block only). C = field. Preserves BC.
+StorageDynFieldInScope:
+	ld a, [STORAGE_OWNER_KIND]
+	and a
+	ret z
+	ld a, c
+	cp 50
+	jr c, .in
+	cp 53
+	jr z, .in
+	or 1 ; NZ
+	ret
+.in
+	xor a
+	ret
+
+; Z when the field is an owned species field this load must resolve.
+StorageDynFieldIsSpecies:
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	call StorageDynFieldInScope
+	ret nz
+	call StorageGameFieldOwned
+	jr z, .no
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	cp 50
+	jr nc, .yes
+	call StorageGameFieldIsMove
+	ret
+.yes
+	xor a
+	ret
+.no
+	or 1
+	ret
+
+; Acquire and pin every ordinary identity the image owns before any live
+; byte changes. Any failure unpins everything and leaves the live game as it
+; was. Pins are only taken when none are held, so one clear releases all.
+StorageDynAcquireFields:
+	newfarcall DynPinsFree
+	jmp c, StorageReferenceFailure
+	xor a
+	ld [STORAGE_GAME_INDEX], a
+.field
+	call StorageDynFieldIsSpecies
+	jr nz, .next
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	call StorageReadGameWord
+	call StorageDynOrdinary
+	jr nz, .next
+	ld b, SPECIES_OWNER_FIELD
+	newfarcall DynWordToLivePinned
+	jr nc, .next
+	call StorageDynReleasePins
+	jmp StorageReferenceFailure
+.next
+	ld hl, STORAGE_GAME_INDEX
+	inc [hl]
+	ld a, [hl]
+	cp 55
+	jr c, .field
+	and a
+	ret
+
+; NZ for an empty, egg or end word. Preserves HL.
+StorageDynOrdinary:
+	ld a, h
+	and a
+	jr nz, .sentinel_or_high
+	ld a, l
+	and a
+	jr z, .sentinel
+	xor a
+	ret
+.sentinel_or_high
+	cp $ff
+	jr z, .sentinel
+	xor a
+	ret
+.sentinel
+	or 1
+	ret
+
+; The pinned handles become live bytes. Ordinary cells only; empty, egg and
+; end sentinels were copied as their own low bytes.
+StorageDynWriteHandles:
+	xor a
+	ld [STORAGE_GAME_INDEX], a
+.field
+	call StorageDynFieldIsSpecies
+	jr nz, .next
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	call StorageReadGameWord
+	call StorageDynOrdinary
+	jr nz, .next
+	ld b, SPECIES_OWNER_FIELD
+	newfarcall DynAcquireWord ; bound and pinned: no allocation
+	ld b, a
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	call StorageGameLiveFieldPointer
+	ld d, h
+	ld e, l
+	ld a, b
+	call StorageWriteLiveByte
+.next
+	ld hl, STORAGE_GAME_INDEX
+	inc [hl]
+	ld a, [hl]
+	cp 55
+	jr c, .field
+	ret
+
+StorageDynReleasePins:
+	newfarcall DynClearPins
+	ret
+ELSE
 StorageLoadGame::
 	call StorageCheckGame
 	ret c
@@ -499,6 +670,8 @@ StorageLoadPartyOnly::
 	call StorageRestoreList
 	and a
 	ret
+
+ENDC
 
 StorageLoadPreflight:
 	ld c, 0
@@ -560,8 +733,14 @@ StorageRestoreList:
 	add a
 	add c
 	ld c, a
+IF DEF(DYNAMIC_SPECIES)
+	call StorageGameLiveFieldPointer ; the handle written for this member
+	call StorageReadLiveByte
+	ld b, a
+ELSE
 	call StorageReadGameWord
 	ld b, l
+ENDC
 	jr .store_list
 .list_value
 	cp 2

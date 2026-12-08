@@ -2,6 +2,9 @@
 ; normal release still uses static IDs. An owner freezes its live fields
 ; and table for the entire capture. No ISR may use the shared stage.
 DEF STORAGE_OWNER_MODE EQU $d54f ; 0 static byte species, 1 frozen mapped IDs
+IF DEF(DYNAMIC_SPECIES)
+DEF STORAGE_LIVE_MAPPED EQU 1 ; the dynamic build's live cells are handles
+ENDC
 
 ; The predicate lives in the dormant index bank in production. Both helpers
 ; preserve the stable carry/A/HL failure contract of IndexFailure.
@@ -36,7 +39,7 @@ StorageResolveSpeciesID::
 	ld h, 0
 	jr .ordinary
 .mapped
-IF DEF(STORAGE_MAPPED_IDS)
+IF DEF(STORAGE_MAPPED_IDS) || DEF(STORAGE_LIVE_MAPPED)
 	ld a, c
 	cp MON_TABLE_ENTRIES + 1
 	jr nc, .bad
@@ -84,7 +87,7 @@ ENDC
 	pop bc
 	ret
 
-IF DEF(STORAGE_MAPPED_IDS)
+IF DEF(STORAGE_MAPPED_IDS) || DEF(STORAGE_LIVE_MAPPED)
 StorageLoadMappedSpecies:
 	___conversion_table_load wPokemonIndexTable, MON_TABLE
 ENDC

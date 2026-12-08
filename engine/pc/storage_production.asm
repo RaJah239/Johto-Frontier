@@ -4,6 +4,11 @@
 ; and restores both. Gameplay IDs remain static (owner mode 0).
 
 DEF STORAGE_MODE_STATIC EQU 0
+IF DEF(DYNAMIC_SPECIES)
+DEF STORAGE_MODE_LIVE EQU 1 ; live species cells are handles: save stable words
+ELSE
+DEF STORAGE_MODE_LIVE EQU STORAGE_MODE_STATIC
+ENDC
 
 ; HL = routine in this bank. Returns its carry and A. Clobbers B, C, D, E, H, L.
 StorageBracket:
@@ -216,7 +221,7 @@ StorageSaveBody:
 	call StorageCaptureWorking
 	ret c
 	call StorageContestContext
-	ld b, STORAGE_MODE_STATIC
+	ld b, STORAGE_MODE_LIVE
 	ld a, [STORAGE_TARGET]
 	call StorageCaptureGame
 	ret c
@@ -237,7 +242,7 @@ StorageProdSaveHall::
 	call StorageSaveBody
 	jr c, StorageAbortTransaction
 	ld de, wOTPartyMons
-	ld b, STORAGE_MODE_STATIC
+	ld b, STORAGE_MODE_LIVE
 	ld a, [STORAGE_TARGET]
 	call StorageStageHallInduction
 	jr c, StorageAbortTransaction
@@ -268,7 +273,7 @@ StorageScopedGroup:
 	call StorageBeginTransaction
 	pop hl
 	ret c
-	ld bc, STORAGE_MODE_STATIC << 8
+	ld bc, STORAGE_MODE_LIVE << 8
 	ld a, [STORAGE_TARGET]
 	call _hl_
 	jr c, StorageAbortTransaction
@@ -414,6 +419,18 @@ StorageProdReadRecord::
 	ld hl, STORAGE_STAGE
 	call PackedPC_Decode
 	ret c
+IF DEF(DYNAMIC_SPECIES)
+	; The record keeps a full stable word: bind it to a live handle (the PC
+	; buffer owner) before anything is published to the caller's buffer.
+	ld a, [STORAGE_STAGE + 47]
+	ld l, a
+	ld a, [STORAGE_STAGE + 48]
+	ld h, a
+	ld b, SPECIES_OWNER_PC
+	newfarcall DynAcquireWord
+	ret c
+	ld [STORAGE_STAGE], a
+ENDC
 	ld hl, STORAGE_STAGE
 	ld de, wEncodedBufferMon
 	ld b, 47
@@ -457,8 +474,21 @@ StorageProdWriteRecord::
 	dec b
 	jr nz, .copy
 	ld hl, STORAGE_STAGE
+IF DEF(DYNAMIC_SPECIES)
+	; The live byte is a handle: store the stable word, never the handle.
+	ld a, 1
+	ld [STORAGE_OWNER_MODE], a
+	ld a, [hl]
+	call StorageResolveSpeciesID
+	jr c, .fail
+	ld a, l
+	ld [STORAGE_STAGE + 47], a
+	ld a, h
+	ld [STORAGE_STAGE + 48], a
+ELSE
 	ld a, [hl]
 	ld [STORAGE_STAGE + 47], a
+ENDC
 	ld a, [STORAGE_STAGE + 2]
 	ld [STORAGE_STAGE + 49], a
 	ld a, [STORAGE_STAGE + 3]
@@ -468,7 +498,9 @@ StorageProdWriteRecord::
 	ld a, [STORAGE_STAGE + 5]
 	ld [STORAGE_STAGE + 55], a
 	xor a
+IF !DEF(DYNAMIC_SPECIES)
 	ld [STORAGE_STAGE + 48], a
+ENDC
 	ld [STORAGE_STAGE + 50], a
 	ld [STORAGE_STAGE + 52], a
 	ld [STORAGE_STAGE + 54], a

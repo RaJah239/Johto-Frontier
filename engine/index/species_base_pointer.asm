@@ -7,4 +7,9 @@ GetSpeciesBaseDataPointer::
 SpeciesBaseDataTable:
 	species_table BASE_DATA_ROM_SIZE
 	species_run NUM_POKEMON, BaseData, BASE_DATA_ROM_SIZE
+IF DEF(DYNAMIC_SPECIES)
+	; Fixture: words 254..260 reuse records 1..7 so installed identities
+	; above 255 exist in the disposable build. Other tables reject them.
+	species_run 7, BaseData, BASE_DATA_ROM_SIZE
+ENDC
 	db 0

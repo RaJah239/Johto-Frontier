@@ -299,3 +299,67 @@ def test_trainer_party_species_are_handles_for_the_static_species():
         assert n == 3 and all(1 <= w <= 251 for w in got)
         mon = g.read('wOTPartyMon1Species')[0]
         assert mon == handles[0]
+
+
+def table_word(g, handle):
+    raw = g.read('wPokemonIndexTableEntries', 2 * 100)
+    return raw[2 * handle - 2] | raw[2 * handle - 1] << 8
+
+
+def bind(g, word, handle):
+    """Make handle (1..100) bind word by a memory edit; extends UsedSlots."""
+    raw = bytearray(g.read('wPokemonIndexTableEntries', 200))
+    raw[2 * handle - 2:2 * handle] = word.to_bytes(2, 'little')
+    g.write('wPokemonIndexTableEntries', bytes(raw))
+    n = g.read('wPokemonIndexTableUsedSlots')[0]
+    g.write('wPokemonIndexTableUsedSlots', bytes([max(n, handle)]))
+
+
+def _two_member_party(g, high_word):
+    """Starter in handle 77, a second member of stable word high_word in 41."""
+    from opening import reach_town
+    reach_town(g)
+    first = g.read('wPartySpecies')[0]
+    word = table_word(g, first)
+    bind(g, word, 77)
+    bind(g, high_word, 41)
+    struct = bytearray(g.read('wPartyMon1', 48))
+    struct[0] = 77
+    g.write('wPartyMon1', bytes(struct))
+    second = bytearray(struct)
+    second[0] = 41
+    g.write('wPartyMon2', bytes(second))
+    g.write('wPartyMon2OT', g.read('wPartyMon1OT', 11))
+    g.write('wPartyMon2Nickname', g.read('wPartyMon1Nickname', 11))
+    g.write('wPartyCount', bytes([2]))
+    g.write('wPartySpecies', bytes([77, 41, 0xff]))
+    return word
+
+
+@pytest.mark.parametrize('high', [256, 257, 260])
+def test_save_reload_keeps_stable_words_and_never_handles(high):
+    from test_save_reload import _continue
+    with Game() as g:
+        word = _two_member_party(g, high)
+        g.hook('SaveGameData')
+        g.hook('StorageCommitDraft')
+        g.write('wOptions3', bytes((g.read('wOptions3')[0] | 8,)))
+        g.press('start', 60, 100)
+        g.until(lambda: 'StorageCommitDraft' in g.hits, limit=4000, button='a')
+        g.tick(120)
+        assert g.read('wSaveFileExists') == b'\x01'
+        ram, rtc = g.export_cartridge()
+    # The persisted party carries words, not handles 77 and 41.
+    image = ram[0x2000:0x4000]
+    assert (high & 255).to_bytes(1, 'little') + (high >> 8).to_bytes(1, 'little') in image
+    with Game(ram=ram, rtc=rtc) as g:
+        _continue(g)
+        assert g.read('wPartyCount') == b'\x02'
+        handles = g.read('wPartySpecies', 3)
+        assert handles[2] == 0xff and 0 < handles[0] <= 100 and 0 < handles[1] <= 100
+        assert handles[:2] != bytes([77, 41])  # fresh bindings, not saved handles
+        assert table_word(g, handles[0]) == word
+        assert table_word(g, handles[1]) == high
+        assert g.read('wPartyMon1Species') == handles[:1]
+        assert g.read('wPartyMon2Species') == handles[1:2]
+        assert g.read('wLockedPins' if False else 'wPokemonIndexTableLockedEntries', 30) == bytes(30)

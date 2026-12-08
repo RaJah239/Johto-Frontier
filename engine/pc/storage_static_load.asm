@@ -4,6 +4,9 @@ StorageCheckStaticImage::
 	call StorageCheckImage
 	ret c
 StorageCheckStaticPayload::
+IF DEF(DYNAMIC_SPECIES)
+	jr .game_done ; live game words are full stable words
+ENDC
 	ld c, 0
 .game_word
 	call StorageReadGameWord
@@ -20,6 +23,7 @@ StorageCheckStaticPayload::
 	ld a, c
 	cp 55
 	jr c, .game_word
+.game_done
 	ld hl, STORAGE_GAME_SEEN
 	call StorageGamePointer
 	call StorageCheckStaticDexSet
@@ -44,13 +48,21 @@ StorageCheckStaticPayload::
 	call StorageOffsetPointer
 	ld b, 6
 	ld c, 18
+IF DEF(DYNAMIC_SPECIES)
+	call StorageCheckMemberWords
+ELSE
 	call StorageCheckStaticWords
+ENDC
 	ret c
 	ld de, $1714
 	call StorageOffsetPointer
 	ld b, 6
 	ld c, 18
+IF DEF(DYNAMIC_SPECIES)
+	call StorageCheckMemberWords
+ELSE
 	call StorageCheckStaticWords
+ENDC
 	ret c
 	ld c, 0
 .mail
@@ -122,6 +134,38 @@ StorageCheckStaticWords:
 	jr nz, .word
 	and a
 	ret
+
+IF DEF(DYNAMIC_SPECIES)
+; Hall members are full stable words; zero is an unused member.
+StorageCheckMemberWords:
+.word
+	push bc
+	ld a, [hli]
+	ld e, a
+	ld a, [hl]
+	ld d, a
+	or e
+	jr z, .next
+	push hl
+	ld h, d
+	ld l, e
+	call StorageMemberCheck
+	pop hl
+	jr c, .bad
+.next
+	pop bc
+	ld e, c
+	ld d, 0
+	dec e
+	add hl, de
+	dec b
+	jr nz, .word
+	and a
+	ret
+.bad
+	pop bc
+	jmp StorageReferenceFailure
+ENDC
 
 StorageLoadSelectedStatic::
 	xor a

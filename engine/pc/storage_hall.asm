@@ -245,6 +245,34 @@ StorageLoadHallTeam::
 .active
 	xor a
 	ld [STORAGE_OWNER_INDEX], a
+IF DEF(DYNAMIC_SPECIES)
+	; Acquire and pin every member before any live byte changes.
+	newfarcall DynPinsFree
+	jmp c, StorageReferenceFailure
+.preflight
+	ld a, [STORAGE_GAME_COUNT]
+	ld b, a
+	ld a, [STORAGE_OWNER_INDEX]
+	cp b
+	jr nc, .preflight_done
+	call StorageHallMemberPointer
+	ld a, [hli]
+	ld e, a
+	ld h, [hl]
+	ld l, e
+	ld b, SPECIES_OWNER_HALL
+	newfarcall DynWordToLivePinned
+	jr nc, .preflight_next
+	newfarcall DynClearPins
+	jmp StorageReferenceFailure
+.preflight_next
+	ld hl, STORAGE_OWNER_INDEX
+	inc [hl]
+	jr .preflight
+.preflight_done
+	xor a
+	ld [STORAGE_OWNER_INDEX], a
+ELSE
 .preflight
 	call StorageHallMemberPointer
 	ld a, [hli]
@@ -258,6 +286,7 @@ StorageLoadHallTeam::
 	ld a, [hl]
 	cp 6
 	jr c, .preflight
+ENDC
 	call StorageFactoryLivePointer
 	ld d, h
 	ld e, l
@@ -287,8 +316,20 @@ StorageLoadHallTeam::
 	ld d, h
 	ld e, l
 	pop hl
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	push hl
+	ld h, a
+	ld l, c
+	ld b, SPECIES_OWNER_HALL
+	newfarcall DynAcquireWord ; bound and pinned: no allocation
+	pop hl
+ELSE
 	ld a, [hli]
 	inc hl
+ENDC
 	call StorageWriteLiveByte
 	inc de
 	ld b, 16
@@ -307,6 +348,9 @@ StorageLoadHallTeam::
 	ld e, l
 	ld a, $ff
 	call StorageWriteLiveByte
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynClearPins
+ENDC
 	and a
 	ret
 

@@ -450,10 +450,18 @@ DynStaticToLive::
 	ret z
 	and a
 	ret z
-	push de
 	push hl
 	ld l, a
 	ld h, 0
+	call DynAcquireWord
+	pop hl
+	ret
+
+; In: B = owner, HL = ordinary stable word. Out: A = handle, HL = the
+; word, nc; carry and A = 0 on failure. DE preserved. Retries once after a
+; collection for that owner and builds the tables on first use.
+DynAcquireWord::
+	push de
 	push hl ; the word survives a failed attempt, which zeroes HL
 	ld c, 2 ; attempts: acquire, collect, acquire
 	ldh a, [rIE]
@@ -496,8 +504,92 @@ DynStaticToLive::
 	ldh [rIE], a
 	ld a, e
 	pop hl ; the word
+	pop de
+	ret
+
+; In: B = owner, HL = stable word. Acquire and pin. Out: A = handle, nc.
+; Pins are released together by DynClearPins; the caller owns every pin.
+DynWordToLivePinned::
+	push de
+	ldh a, [rIE]
+	push af
+	xor a
+	ldh [rIE], a
+	call DynAcquireWord
+	jr c, .out
+	newfarcall PinSpeciesHandle
+.out
+	ld b, a
+	sbc a
+	ld c, a
+	pop af
+	ldh [rIE], a
+	ld a, c
+	add a
+	ld a, b
+	pop de
+	ret
+
+; Nc when no pin is held. Registers other than A and carry preserved.
+DynPinsFree::
+	push de
+	push hl
+	push bc
+	ldh a, [rIE]
+	ld b, a
+	xor a
+	ldh [rIE], a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPokemonIndexTableLockedEntries)
+	ldh [rSVBK], a
+	ld hl, wPokemonIndexTableLockedEntries
+	ld c, MON_TABLE_LOCKED_ENTRIES
+	ld d, 0
+.scan
+	ld a, [hli]
+	or d
+	ld d, a
+	dec c
+	jr nz, .scan
+	pop af
+	ldh [rSVBK], a
+	ld a, b
+	ldh [rIE], a
+	ld a, d
+	add $ff ; carry when any pin is held
+	pop bc
 	pop hl
 	pop de
+	ret
+
+; Release every pin taken by DynWordToLivePinned. Only called when
+; DynPinsFree held at entry, so no foreign pin exists.
+DynClearPins::
+	push hl
+	push bc
+	ldh a, [rIE]
+	ld b, a
+	xor a
+	ldh [rIE], a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPokemonIndexTableLockedEntries)
+	ldh [rSVBK], a
+	ld hl, wPokemonIndexTableLockedEntries
+	ld c, MON_TABLE_LOCKED_ENTRIES
+	xor a
+.clear
+	ld [hli], a
+	dec c
+	jr nz, .clear
+	pop af
+	ldh [rSVBK], a
+	ld a, b
+	ldh [rIE], a
+	pop bc
+	pop hl
+	and a
 	ret
 
 ; Follower graphics. In: A = live species byte, DE = party mon struct (the
