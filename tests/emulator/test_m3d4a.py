@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from battle_setup import queue_warp
-from harness import Game
+from harness import Game, IS_DYNAMIC
 from test_battle import call_rom_routine
 from test_m2b import p, state
 from test_m3d3 import ACQUIRE, CHECK, COLLECT, fill, saturate
@@ -222,12 +222,12 @@ def test_real_decoders_do_not_publish_on_deferral(p, script):
     api_bank, api = g.symbol(TRY)
     assert bank == api_bank
     # Preserve the original bridge HL contract and force a miss.
-    if script:
+    if script and IS_DYNAMIC:
         # The script reader acquires directly (static_to_live or DynAcquireWord),
         # so refuse every acquisition instead of stubbing the decoder.
         g.write('wIndexCollectionGuard', b'\x01')
     else:
-        m[bank, static:static + 8] = [0xe5, 0x3e, 5, 0xcd,
+        m[bank, static:static + 8] = [0xe5, 0x3e, 1 if script else 5, 0xcd,
                                      api & 255, api >> 8, 0xe1, 0xc9]
     before = p.state()
     if script:

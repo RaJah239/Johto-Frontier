@@ -17,9 +17,9 @@ Last verified commit: 58c38d850 (complete owners, isolated transactions and dura
 
 ## Current Status
 
-Phase: M3d-5 (integrated persistence and gameplay verification, awaiting review)
+Phase: M4 (extended species validation, awaiting review)
 Status: The normal build runs on runtime species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words; moves and items stay 8-bit
-Last completed task: M3d-5 gameplay and persistence verification on the production ROM; four handle regressions fixed
+Last completed task: M4 reader conversions, list adapters, extended fixtures, content tool and gameplay verification
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
 
 The shipped ROM keeps the live species byte as a handle (1..100) or EGG; the
@@ -43,7 +43,7 @@ Move conversion is not started.
 - [x] M1 — Baseline verification
 - [x] M2 — Dormant index infrastructure (M2a/M2b; activation gates remain)
 - [ ] M3 — Pokémon conversion
-- [ ] M4 — Pokémon validation
+- [x] M4 — Pokémon validation (awaiting review)
 - [ ] M5 — Move conversion
 - [ ] M6 — Move validation
 - [ ] M7 — Integration audit
@@ -324,8 +324,8 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-M3d-5 is complete and awaits review. Do not begin move conversion until it
-is approved. After approval the next work is the M7 audit of static immediate
+M4 is complete and awaits review. Do not begin move conversion (M5) until it
+is approved. Remaining species work is the M7 audit of static immediate
 species loads and the M8 optimisation of the dynamic path (about 430 handle
 resolutions per battle turn). The notes below describe the earlier option B
 work and are historical where they say the release stays static.
@@ -592,3 +592,55 @@ fixtures, static and debug have no warnings.
 Remaining limits: evolution and trainer/wild readers handle static IDs up to
 253 only (M7); link wire static-only; words 261..512 have no data; handle
 path optimisation is M8.
+
+## M4 — Extended species validation
+
+Result: complete. The 253-species limits in the evolution, trainer and wild
+readers are gone; installed words up to 512 keep their own identity through
+readers, ability and AI lists, assets and persistence. Production roster
+(253), the 512-bit dex, all 320 PC slots, memory limits and mechanics are
+unchanged. Moves and items stay 8-bit. M5 not started.
+
+Readers (all take the full ROM word and acquire a handle, or fail closed):
+- New banked helpers in engine/index/species_live.asm: GetFarSpeciesLive
+  (acquire), GetFarSpeciesInstalled (non-allocating check), CpFarSpeciesWordLive
+  (full-word compare), IsLiveInListWord / IsExtendedWordInList.
+- Wild scan and encounter selection, trainer parties and preflight, level
+  evolution targets, TryToEvolve, pre-evolution search (scans words up to
+  SPECIES_WORD_SCAN_MAX: 253 production, 512 fixtures), fishing, tree, contest,
+  Odd Egg and script species (GetScriptSpecies).
+Lists: about 65 ability, AI and battle sites use is_live_in_list. Static IDs
+scan the byte list as before; an extended word matches only its own entry in
+ExtendedSpeciesLists (data/pokemon/extended_lists.asm, empty in production).
+Identity compares (LUGIA, SMEARGLE, ROTOM and similar) stay strict, so an
+extended word is never mistaken for a static species.
+
+Fixtures ROM (make fixtures, never production): words 254..260, 331 and 512
+(331 evolves from static 8 at level 50, 512 from 331 at level 10); 261..330 and
+332..511 stay unavailable.
+
+Content tool: tools/content_tools.py species accepts roster constants and
+words, and extended words only when named installed; it rejects unavailable
+(not installed), out-of-range and malformed identities.
+
+Tests: tests/emulator/test_m4.py (in make test-migration) covers list identity,
+real grass encounters, capture, trainer party members, trainer-mode AI,
+level evolution and the pre-evolution chain, Tower history full-word store and
+compare, Factory exchange, forced collection and fail-closed acquisition.
+Existing save/reload, PC, asset, breeding, hatching, battle and Factory tests
+now also run words 331 and 512. Test edits for the intentional reader changes:
+evolution call counts (Installed + Live instead of two GetFarSpeciesID) and the
+script deferral probe (acquisition refused through the guard); static ROM
+keeps the original expectations. No assertion was dropped. The raw save-image
+byte search runs only for words below 300 (packed layout; reload is checked for
+all).
+
+Verification: production 593 (544 plus new) migration/battle/save/harness and
+444 daycare/dex/dynamic/smoke/protect/storage cases; fixtures 217; static ROM
+592; tools 9; probe passes. Benchmark 27/11/11/191 frames. Clean builds of
+production, fixtures, static and debug, no warnings.
+
+Remaining limits: link wire stays static-ID only (incompatible exchanges are
+refused safely); words 261..330 and 332..511 have no data; static immediate
+species loads outside readers are the M7 audit; handle-path speed is M8.
+Ready for M5 after review.

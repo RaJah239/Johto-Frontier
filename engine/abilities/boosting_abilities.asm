@@ -370,7 +370,7 @@ HandleMoveEnchancingAbilities:
 	call HandleSharpness
 	call HandleBallistics
 	call HandleIronFist
-	jmp HandleStrongJaw
+	jr_dyn HandleStrongJaw
 
 HandleSharpness:
 	call GetCurrentMon

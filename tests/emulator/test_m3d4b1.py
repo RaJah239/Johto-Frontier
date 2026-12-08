@@ -153,7 +153,8 @@ def test_evolution_commits_animated_target_without_a_second_read(state):
         for name in ('wCurPartyMon', 'wLinkMode', 'wBattleMode', 'wForceEvolution'):
             g.write(name, b'\0')
         bank, target = g.symbol('QuilavaEvosAttacks')
-        counts = count_calls(g, ['GetFarSpeciesInstalled', 'GetFarSpeciesLive', 'EvolutionAnimation'])
+        names = (['GetFarSpeciesInstalled', 'GetFarSpeciesLive'] if IS_DYNAMIC else ['GetFarSpeciesID'])
+        counts = count_calls(g, names + ['EvolutionAnimation'])
         # Inject a source failure after animation. Committing must use the
         # already validated root, not turn a later failed read into species 0.
         def invalidate(_):
@@ -181,7 +182,10 @@ def test_evolution_commits_animated_target_without_a_second_read(state):
             pytest.fail('evolution failed to return')
         assert r.SP == top
         # one non-allocating validation, one acquisition of the root, one animation
-        assert counts == {'GetFarSpeciesInstalled': 1, 'GetFarSpeciesLive': 1, 'EvolutionAnimation': 1}
+        if IS_DYNAMIC:
+            assert counts == {'GetFarSpeciesInstalled': 1, 'GetFarSpeciesLive': 1, 'EvolutionAnimation': 1}
+        else:
+            assert counts == {'GetFarSpeciesID': 2, 'EvolutionAnimation': 1}
         assert g.read('wPartySpecies', 2)[1] == 0xff
         assert species_word(g, g.read('wPartySpecies')[0]) == 2
         assert species_word(g, g.read('wPartyMon1Species')[0]) == 2

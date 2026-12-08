@@ -3019,3 +3019,21 @@ variables and Critical Capture saturate at 255 by design. Link exchanges with
 unrepresentable species remain safely refused. Limits carried forward: M7
 static immediates for species above 253, static-only link wire, M8
 optimisation.
+
+## M4 — Extended species validation
+
+Readers now resolve the full ROM word: wild, trainer, evolution, pre-evolution,
+fishing, tree, contest, Odd Egg and script species either acquire a handle
+(owner field, battle, contest or Odd Egg) or fail closed with no substitution.
+The pre-evolution scan covers 1..SPECIES_WORD_SCAN_MAX (253 production, 512
+fixtures). Ability, AI and battle lists use one classification: an ordinary
+static ID scans the caller's byte list; an extended word matches only its own
+entry in a separate word table, which is empty in production. The helpers live
+in the bank, not ROM0, because ROM0 is full. Identity-specific compares remain
+strict. Fixtures install 254..260, 331 and 512 with reused assets (record 8 and
+9) and custom evolutions; they never enter the production roster. The content
+tool resolves constants and words and rejects unavailable or malformed ones.
+Gameplay checks cover encounter, capture, trainer, evolution, breeding,
+hatching, assets, abilities, AI, Tower history, Factory, collection and
+fail-closed acquisition. Limits unchanged: static link wire, M7 immediates, M8
+speed. Ready for M5 after review.
