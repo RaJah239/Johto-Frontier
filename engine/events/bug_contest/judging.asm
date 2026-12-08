@@ -255,9 +255,17 @@ ComputeAIContestantScores:
 	jr c, .done
 	and a
 	jr z, .done
+IF DEF(DYNAMIC_SPECIES)
+	cp NUM_POKEMON + 1
+	jr nc, .done
+	static_to_live SPECIES_OWNER_CONTEST
+	jr c, .done
+	ld [wBugContestTempMon], a
+ELSE
 	cp NUM_POKEMON + 1
 	jr nc, .done
 	ld [wBugContestTempMon], a
+ENDC
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a

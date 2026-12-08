@@ -366,7 +366,7 @@ TryToEvolve:
 	call SetSeenAndCaughtMon
 
 	ld a, [wTempSpecies]
-	cp UNOWN
+	cp_species UNOWN
 	jr nz, .skip_unown
 
 	ld hl, wTempMonDVs

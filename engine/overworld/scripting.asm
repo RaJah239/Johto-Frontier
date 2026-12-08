@@ -1335,8 +1335,14 @@ EarthquakeMovement:
 .End
 
 Script_loadpikachudata:
+IF DEF(DYNAMIC_SPECIES)
+	ld a, PIKACHU
+	static_to_live SPECIES_OWNER_FIELD
+	ld [wTempWildMonSpecies], a
+ELSE
 	ld a, PIKACHU
 	ld [wTempWildMonSpecies], a
+ENDC
 	ld a, 5
 	ld [wCurPartyLevel], a
 	ret
@@ -2076,6 +2082,11 @@ GetScriptSpecies::
 	call GetScriptByte
 	ld h, a
 	newfarcall GetStaticSpeciesID
+IF DEF(DYNAMIC_SPECIES)
+	jr c, .resolved
+	static_to_live SPECIES_OWNER_FIELD
+.resolved
+ENDC
 	pop hl
 	ret nc
 	push af

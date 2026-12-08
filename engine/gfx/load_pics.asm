@@ -123,7 +123,7 @@ IF DEF(DYNAMIC_SPECIES)
 	farjp DynGetFrontpicPointer
 ELSE
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	cp_species UNOWN
 	jr z, .unown
 	ld hl, PokemonPicPointers
 	ld a, [wCurPartySpecies]
@@ -256,7 +256,7 @@ ELSE
 	ld hl, PokemonPicPointers
 	ld a, b
 	ld d, BANK(PokemonPicPointers)
-	cp UNOWN
+	cp_species UNOWN
 	jr nz, .ok
 	ld hl, UnownPicPointers
 	ld a, c

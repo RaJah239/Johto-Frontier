@@ -212,10 +212,19 @@ SelectTreeMon:
 	jr c, NoTreeMon
 	and a
 	jr z, NoTreeMon
+IF DEF(DYNAMIC_SPECIES)
+	cp NUM_POKEMON + 1
+	jr nc, NoTreeMon
+	static_to_live SPECIES_OWNER_FIELD
+	jr c, NoTreeMon
+	ld [wTempWildMonSpecies], a
+	ld a, [hl]
+ELSE
 	cp NUM_POKEMON + 1
 	jr nc, NoTreeMon
 	ld [wTempWildMonSpecies], a
 	ld a, [hl]
+ENDC
 	ld [wCurPartyLevel], a
 	scf
 	ret

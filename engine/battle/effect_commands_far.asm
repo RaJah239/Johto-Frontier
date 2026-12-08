@@ -94,7 +94,7 @@ _BattleCommand_Critical:
 .Item:
 	ld c, 0
 
-	cp CHANSEY
+	cp_species CHANSEY
 	jr nz, .FocusEnergy
 	ld a, [hl]
 	cp LUCKY_PUNCH
@@ -773,7 +773,7 @@ AI_CritStage::
 	ld a, [wBattleMonSpecies]
 .got_mon
 	ld c, 0
-	cp CHANSEY
+	cp_species CHANSEY
 	jr nz, .focus
 	ld a, [hl]
 	cp LUCKY_PUNCH

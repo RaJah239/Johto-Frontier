@@ -209,3 +209,25 @@ IF DEF(DYNAMIC_SPECIES)
 	pop bc
 ENDC
 ENDM
+
+; jr in the release; jmp in the dynamic build, where the species adapters
+; stretch some branches beyond jr range.
+MACRO jr_dyn
+IF DEF(DYNAMIC_SPECIES)
+	jmp \#
+ELSE
+	jr \#
+ENDC
+ENDM
+
+; read_species, then (dynamic build) turn a successful static result into a
+; live handle held for owner \1. A failed read keeps its carry. Release: same
+; as read_species.
+MACRO read_species_live
+	read_species
+IF DEF(DYNAMIC_SPECIES)
+	jr c, .done\@
+	static_to_live \1
+.done\@
+ENDC
+ENDM

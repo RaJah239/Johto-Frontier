@@ -451,7 +451,7 @@ endr
 	and $f
 	jr nz, .done
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	cp_species UNOWN
 	jr nz, .done
 	ld hl, wPartyMon1DVs
 	ld a, [wPartyCount]
@@ -560,7 +560,7 @@ AddTempmonToParty:
 .egg
 
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	cp_species UNOWN
 	jr nz, .done
 	ld hl, wPartyMon1DVs
 	ld a, [wPartyCount]
@@ -850,7 +850,7 @@ SendMonIntoBox:
 	dec a
 	call SetSeenAndCaughtMon
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	cp_species UNOWN
 	jr nz, .not_unown
 	ld hl, wBufferMonDVs
 	predef GetUnownLetter
@@ -1098,7 +1098,7 @@ GenerateUnownForm:
 ; Roll the Unown letter (0-25) of a Pokemon given to the player; 0 if it
 ; isn't an Unown. Returns it in a. Preserves bc, de and hl.
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	cp_species UNOWN
 	ld a, 0
 	ret nz
 	push hl

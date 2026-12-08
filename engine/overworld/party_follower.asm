@@ -120,7 +120,7 @@ IF DEF(DYNAMIC_SPECIES)
 ELSE
 	ld a, [wFollowerSpecies]
 	ld hl, FollowerGraphics
-	cp UNOWN
+	cp_species UNOWN
 	jr nz, .normal
 	ld hl, MON_UNOWN_FORM
 	add hl, de

@@ -698,7 +698,7 @@ BattleCommand_UsedMoveText:
 
 ; is this Aegislash
 .checkAegislash
-	cp AEGISLASH
+	cp_species AEGISLASH
 	jr nz, .noStance
 
 ; is defense already at base
@@ -2472,7 +2472,7 @@ PolarFangorLightBallBoost:
 	ld a, [wTempEnemyMonSpecies]
 .checkpikachu:
 	pop hl
-	cp PIKACHU
+	cp_species PIKACHU
 	jr z, .lightball
 ; not Pikachu: just load the stat value
 	ld a, [hli]

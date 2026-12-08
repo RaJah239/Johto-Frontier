@@ -2025,6 +2025,7 @@ AI_Smart_Heal:
 
 	; If player has Smeargle, just attack it
 	ld a, [wBattleMonSpecies]
+	live_to_static
 	cp SMEARGLE
 	jmp z, .discourage
 
@@ -2065,6 +2066,7 @@ AI_Smart_Heal:
 
 	; --- Legendary-specific logic first (different thresholds) ---
 	ld a, [wEnemyMonSpecies]
+	live_to_static
 	cp LUGIA
 	jr z, .legendary_heal_check
 	cp HO_OH
@@ -2111,6 +2113,7 @@ AI_Smart_Heal:
 .encourage
 	; Legendary: big encourage
 	ld a, [wEnemyMonSpecies]
+	live_to_static
 	cp LUGIA
 	jr z, .big_encourage
 	cp HO_OH

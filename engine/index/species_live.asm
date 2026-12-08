@@ -512,3 +512,22 @@ DynGetFollowerGfx::
 .done
 	pop de
 	ret
+
+; A = static species ID, HL = a live species cell. Z when the cell holds a
+; handle (or EGG) of the same stable word; NZ otherwise. A/BC/DE/HL preserved
+; on Z, A clobbered on NZ.
+DynCpStaticLiveHL::
+	push bc
+	ld c, a
+	ld a, [hl]
+	call DynLiveToStatic
+	jr c, .different
+	cp c
+	ld a, c
+	pop bc
+	ret
+.different
+	ld a, c
+	or 1 ; NZ
+	pop bc
+	ret

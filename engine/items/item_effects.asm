@@ -291,6 +291,7 @@ ENDC
 	; The Master Ball always fails on Mew, Mewtwo, Lugia and Ho-Oh.
 	; Like a too-strong mon, it bounces off without being consumed.
 	ld a, [wEnemyMonSpecies]
+	live_to_static
 	cp ROTOM
 	jr z, .master_ball_fails
 	cp ABSOL

@@ -308,10 +308,17 @@ DoNPCTrade:
 	pop af
 	ret
 
+IF DEF(DYNAMIC_SPECIES)
+GetTradeSpecies::
+	call GetTradeAttr
+	read_species_live SPECIES_OWNER_FIELD
+	ret
+ELSE
 GetTradeSpecies::
 	call GetTradeAttr
 	read_species
 	ret
+ENDC
 
 GetTradeAttr:
 	push bc

@@ -107,10 +107,17 @@ FindNest:
 	read_species
 	jr c, .next_species
 	; Compare the decoded identity, never the low byte of the ROM word.
+IF DEF(DYNAMIC_SPECIES)
+	push hl
+	ld hl, wNamedObjectIndex
+	newfarcall DynCpStaticLiveHL
+	pop hl
+ELSE
 	push hl
 	ld hl, wNamedObjectIndex
 	cp [hl]
 	pop hl
+ENDC
 	jr z, .found
 .next_species
 	inc hl
@@ -332,9 +339,17 @@ ChooseWildEncounter:
 	and a
 	ret
 
+IF DEF(DYNAMIC_SPECIES)
+.loadwildmon
+	ld a, b
+	static_to_live SPECIES_OWNER_FIELD
+	jr c, .nowildbattle
+	ld [wTempWildMonSpecies], a
+ELSE
 .loadwildmon
 	ld a, b
 	ld [wTempWildMonSpecies], a
+ENDC
 
 .startwildbattle
 	xor a

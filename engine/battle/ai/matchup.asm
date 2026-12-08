@@ -7389,7 +7389,7 @@ MSim_EnemyStance:
 ; attack: its Defense and Sp. Def drop by 2 (as DisplayUsedMoveText does), so
 ; the player's hits on it get stronger for the rest of the run. Preserves bc.
 	ld a, [wEnemyMonSpecies]
-	cp AEGISLASH
+	cp_species AEGISLASH
 	ret nz
 	ld hl, wMSimRecoil
 	bit MSIM_E_STANCE_F, [hl]
@@ -7426,7 +7426,7 @@ MSim_EnemyStance:
 MSim_PlayerStance:
 ; The same for the player's Aegislash.
 	ld a, [wBattleMonSpecies]
-	cp AEGISLASH
+	cp_species AEGISLASH
 	ret nz
 	ld hl, wMSimRecoil
 	bit MSIM_P_STANCE_F, [hl]

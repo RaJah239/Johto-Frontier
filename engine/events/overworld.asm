@@ -569,7 +569,7 @@ GetSurfType:
 	add hl, de
 
 	ld a, [hl]
-	cp PIKACHU
+	cp_species PIKACHU
 	jr nz, .not_pikachu
 
 	; Pikachu is our surfer
@@ -1879,11 +1879,21 @@ FishFunction:
 	ld a, [wFishingRodUsed]
 	ld e, a
 	farcall Fish
+IF DEF(DYNAMIC_SPECIES)
+	ld a, d
+	and a
+	jr z, .nonibble
+	static_to_live SPECIES_OWNER_FIELD
+	jr c, .nonibble
+	ld [wTempWildMonSpecies], a
+	ld a, e
+ELSE
 	ld a, d
 	and a
 	jr z, .nonibble
 	ld [wTempWildMonSpecies], a
 	ld a, e
+ENDC
 	ld [wCurPartyLevel], a
 	ld a, BATTLETYPE_FISH
 	ld [wBattleType], a

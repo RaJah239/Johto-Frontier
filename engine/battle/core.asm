@@ -2651,7 +2651,7 @@ LoadEnemyMonToSwitchTo:
 	call MaybePlayFinalPokemonMusic
 
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	cp_species UNOWN
 	jr nz, .skip_unown
 	ld a, [wFirstUnownSeen]
 	and a
@@ -5802,13 +5802,13 @@ endr
 ; We've still got more to do if we're dealing with a wild monster
 	ld a, [wBattleMode]
 	dec a
-	jr nz, .Happiness
+	jr_dyn nz, .Happiness
 
 ; Species-specfic:
 
 ; Unown
 	ld a, [wTempEnemyMonSpecies]
-	cp UNOWN
+	cp_species UNOWN
 	jr nz, .Magikarp
 
 ; The letter is rolled on its own (it isn't part of the DVs), so a shiny
@@ -5835,7 +5835,7 @@ endr
 ; After the conversion to feet, it is unable to target any,
 ; since the largest possible Magikarp is 5'3", and $0503 = 1283 mm.
 	ld a, [wTempEnemyMonSpecies]
-	cp MAGIKARP
+	cp_species MAGIKARP
 	jr nz, .Happiness
 
 ; Get Magikarp's length
@@ -6914,9 +6914,9 @@ GiveExperiencePoints:
 	; even when Experience Gain is set to Scaled. They are the classic
 	; EXP-training targets, so the level-scaling penalty is skipped.
 	ld a, [wEnemyMonSpecies]
-	cp CHANSEY
+	cp_species CHANSEY
 	jr z, .skip_exp_scaling
-	cp BLISSEY
+	cp_species BLISSEY
 	jr z, .skip_exp_scaling
 
 	; Get player mon's level
@@ -8136,7 +8136,7 @@ InitEnemy:
 	ld hl, wEnemyMonDVs
 	predef GetUnownLetter
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	cp_species UNOWN
 	jr nz, .skip_unown
 	ld a, [wFirstUnownSeen]
 	and a

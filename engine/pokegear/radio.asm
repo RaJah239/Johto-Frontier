@@ -588,6 +588,19 @@ PokedexShow1:
 	call Random
 	cp NUM_POKEMON
 	jr nc, .loop
+IF DEF(DYNAMIC_SPECIES)
+	ld c, a
+	push bc
+	ld b, 0
+	inc c ; the stable one-based index
+	newfarcall CheckDexCaughtIndex
+	pop bc
+	jr z, .loop
+	inc c
+	ld a, c
+	static_to_live SPECIES_OWNER_FIELD
+	jr c, .loop
+ELSE
 	ld c, a
 	push bc
 	ld a, c
@@ -596,6 +609,7 @@ PokedexShow1:
 	jr z, .loop
 	inc c
 	ld a, c
+ENDC
 	ld [wCurPartySpecies], a
 	ld [wNamedObjectIndex], a
 	call GetPokemonName

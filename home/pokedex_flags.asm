@@ -59,6 +59,15 @@ CheckSeenMon::
 
 PokedexFlagAction::
 ; Dormant activation: zero-based static byte, original HL/B/E and A/C results.
+IF DEF(DYNAMIC_SPECIES)
+; C = live species byte - 1: flags are kept per stable word.
+	ld a, c
+	inc a
+	newfarcall DynLiveToStatic
+	jmp c, PokedexFlagInvalid
+	dec a
+	ld c, a
+ENDC
 	ld a, c
 	cp NUM_POKEMON
 	jmp nc, PokedexFlagInvalid
