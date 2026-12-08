@@ -323,3 +323,40 @@ def test_dratini_gift_movesets_are_unchanged_words(town):
             moves = list(g.read('wPartyMon1Moves', 4))
             assert moves == [ids[n] for n in names], var
             assert all(g.read('wPartyMon1PP', 4)), var
+
+
+def inherits(g, handle, parent_moves, move):
+    """GetEggMove with the parent knowing parent_moves; carry = the egg can inherit move."""
+    g.write('wEggMonSpecies', bytes([handle]))
+    for label in ('wBreedMon1Species', 'wBreedMon2Species', 'wBreedMotherOrNonDitto'):
+        g.write(label, b'\x00')
+    g.write('wBreedMon1Moves', bytes(list(parent_moves) + [0] * (4 - len(parent_moves))))
+    addr = g.symbol('wStringBuffer2')[1]
+    g.write('wStringBuffer2', bytes([move]))
+    call(g, 'GetEggMove', de=addr, wram_bank=1, frames=6000)
+    return carry(g)
+
+
+def test_level_up_inheritance_walks_three_byte_entries_for_every_baseline_learnset(town):
+    with Game() as g:
+        g.load_state(town)
+        for index, spec in enumerate(BASE):
+            static = index + 1
+            if HAS_FIXTURES and static == 8:
+                continue
+            bind(g, static, 60)
+            for _, move in old_learnset(spec)[:6]:
+                assert inherits(g, 60, [move], move), (static, move)
+            assert not inherits(g, 60, [0], 0), static  # an empty parent slot is never inherited
+
+
+@needs_fixtures
+def test_level_up_inheritance_parses_entries_after_extended_words(town):
+    with Game() as g:
+        g.load_state(town)
+        bind(g, 331, 60)  # learnset: TACKLE, extended words, GROWL, LEER
+        for move in (TACKLE, GROWL, LEER):
+            assert inherits(g, 60, [move], move), move
+        # Word 257 ($0101) has low byte 1: it must not make static move 1 inheritable.
+        if 1 not in tmhm_old_table():
+            assert not inherits(g, 60, [1], 1)
