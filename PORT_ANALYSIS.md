@@ -2943,8 +2943,32 @@ live member cells and the pins released. Hall teams do the same for the six
 members (owner Hall). Box records carry the word on the wire; the list tag
 follows it, and a read binds the word to a PC-owner handle before publishing.
 
-Limits: SRAM-resident owners (Tower history, Factory templates, mail) stay
-static bytes, so their writers must reject words above 255. Words above 255
-exist only through the dynamic base-data fixture; names, pictures and other
-tables fail safe for them. Link exchange is not converted. Suspended-owner
-safety is by owner choice at each producer, not proven per caller.
+SRAM-resident owners store stable words, never handles. Factory: list entry
+= word high byte, record species = low byte (the image encoder accepts words
+up to $200). Mail: Species = low, SpeciesHigh = high. Tower history and the
+Tower team keep static IDs, converted with live_to_static at the compare and
+store. All reacquire handles under their owner on read.
+
+Producer owners and what each relies on (all forced-collection tested with a
+full table): Factory load, Field (party list and records are common roots, each
+handle is published before the next acquisition); Tower generation, Facility
+(wBT_OT/OT roots plus the party); mail, Mail (wTempMailSpecies; the party is a
+common root); link receive, Link (OT party and link buffers; party common);
+dex grid, Dex (15 cell bytes plus cursor); palette picker, Palette (common
+roots only). A wrong owner can discard the only copy of a live handle, so each
+site must keep its held handles inside the owner's roots; this is argued per
+producer, not proven globally.
+
+Link wire: static IDs. Outgoing wLinkData is converted after
+Link_PrepPartyData_Gen2, the received party after the OT copy. A word above the
+static IDs, or no handle, abandons the link (LinkTimeout path).
+
+Fixtures: words 254..260 reuse records 1..7 in every species table, with
+distinct names (FixtureNames) and cries (FixtureCries directly after the
+ordinary cry table, so the cry token stays an offset from PokemonCries).
+
+Known open points: dex flags for words above 251 do not exist (the static
+32-byte sets); the Day Care egg species register bug (EGG_LEVEL) predates this
+work and affects the release; the dynamic Protect timing (191 against 199
+frames) is unattributed; the dynamic hot path (about 430 resolutions per turn)
+is left for M8.

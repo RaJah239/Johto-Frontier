@@ -391,14 +391,58 @@ and 1 failure, test_choice_items_boost_matching_damage[special], which depends
 on the host clock (time-of-day wild table) and fails the same way with the
 previous opening.py; benchmark 27 / 8 / 8 / 199; dynamic 31.
 
-Remaining for M3d-4b.1: SRAM-resident owners keep static bytes (Tower, Factory,
-mail; their producers must refuse words above 255, not truncate), link-cable
-party exchange, daycare/egg creation and hatch (consumers converted, no
-gameplay test), remaining Tower/Factory/Gauntlet generation paths,
-suspended-owner proofs per caller, mon palette editor and dex grid
-iterators over static numbers, extra tables for installed words above 255,
-and attribution of the dynamic frame deltas. Table init, storage restore,
-preflight/rollback and atomic dex selection are done above.
+Integration checkpoint (fbcc49091 .. HEAD), dynamic build only, release sha
+29cbe483... unchanged:
+- Factory: the working team stores stable words (list = high bytes, record =
+  low byte) and LoadTeam/LoadOffers reacquire handles (owner Field); an
+  unobtainable handle fails closed to an empty party. The saved image format
+  already carries words up to $200.
+- Tower: team uniqueness and the remembered opponents (sBTMonPrev*) compare and
+  store static IDs, never handles. Gauntlet has no species producer beyond the
+  converted trainer parties and the stable-word party stash.
+- Mail: SRAM mail holds the word (Species = low, SpeciesHigh = high); readers
+  acquire a Mail-owner handle (DynMailStoreWord / DynMailLoadSpecies).
+- Link: Gen2 link exchange converts the wire party to static IDs before the
+  send and the received party to Link-owner handles (DynLinkWireConvert); a
+  word above the static IDs abandons the link through LinkTimeout.
+- Palette editor: override keys stay persistent static IDs; the picker acquires
+  a Palette handle per screen. A word above 255 gets the store-full message.
+  wDebugColorCurMon stays a Palette species root (static - 1: harmless
+  over-retention; removing it would change the release tables).
+- Dex grid: cell and cursor species are Dex handles acquired from the word
+  (DexGrid_StaticIDFromWord); icons resolve through DynGetMiniGfx.
+- Day Care: egg entry, hatching in the overworld and the pre-evolution search
+  run through handles. DayCare_InitBreeding loads EGG_LEVEL (1) into the species
+  register before .GotEggSpecies, so every egg is species 1 in the release as
+  well; the line that read wCurPartySpecies was lost with the Nidoran code.
+  Not fixed here (it would change the release ROM); the new tests start from a
+  pending egg. Needs a decision.
+- Fixtures: words 254..260 now have names (HIGHMON254..260), cries and every
+  art, icon, palette and data table entry (records 1..7), so a real battle turn
+  with a lead of 256 or 260, hatching and PC/save/reload work above 255.
+- Forced collection (table full before each acquisition) passes for Factory
+  load, link receive, mail, dex grid cells and Tower generation.
+- Choice item tests pass on the dynamic ROM as well. The host-clock-dependent
+  fixture was fixed earlier (fixed enemy HP).
+- Performance: SpeciesLiveWord reads the frozen table directly instead of
+  farcalling the index API. Dynamic 27 / 11 / 11 / 191 against release
+  27 / 8 / 8 / 199 (was 27 / 15 / 15 / 190). Startup/AI overhead: about 430
+  handle resolutions per battle turn, mostly DynLiveToStatic in ability-list
+  checks. Gameplay was confirmed equivalent (same words, moves, HP). Further
+  optimisation is deferred to M8. OUTSTANDING: the protect_execution frame
+  count is 8 lower than the release and is not attributed.
+
+Verified: dynamic 60, battle 58 (release, 1 unchanged xfail), m3d4a/smoke/harness
+34, Choice item tests on the dynamic ROM 7, benchmark release 27 / 8 / 8 / 199.
+The release ROM is byte-identical to the build that passed storage 297 and
+migration 463.
+
+Still gated (not restrictions on species above 255, only on today's formats):
+dex seen/caught flags stay static 32-byte sets (no flags for words above 251),
+the link wire, the palette override keys and the Factory image ($200) carry
+bounded words and refuse larger ones, and suspended-owner safety is by owner
+choice per producer with forced-collection tests, not a formal per-caller proof.
+The static immediate species loads are the M7 audit.
 
 Clean RGBDS 0.7.0 build verified byte-identical to the incremental build
 (ROM SHA-256 29cbe4833149a0ee013c696cb3b4a6770f067f38341dafc5a3191d49140b6102); gfx warnings only.
