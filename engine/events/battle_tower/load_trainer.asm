@@ -353,17 +353,18 @@ PickRandomBattleTowerCompactMon:
 	dec hl
 	dec hl
 	dec hl ; -> the pool entry
-; hl = de * BATTLETOWER_MON_STRUCT_LENGTH
+; hl = de * BATTLETOWER_MON_STRUCT_LENGTH (11)
 	push hl
 	ld h, d
 	ld l, e
 	add hl, hl ; x2
 	add hl, hl ; x4
+	add hl, hl ; x8
 	ld b, d
 	ld c, e
-	add hl, bc ; x5
-	add hl, bc ; x6
-	add hl, bc ; x7
+	add hl, bc ; x9
+	add hl, bc ; x10
+	add hl, bc ; x11
 	pop de ; de -> the pool entry
 ; hl += the pool's base address
 	ld a, [de]
@@ -529,6 +530,36 @@ ExpandBattleTowerCompactMonToTemp:
 ; Materialize compact species/item/moves from b:hl in wBT_OTTempMon1.
 ; Stats are generated in WRAM0 scratch so CalcMonStats can read the
 ; bank-1 base data while writing the Battle Tower mon.
+	; Every move word must be a static identity before anything is acquired
+	; or written: otherwise the whole mon is refused (never truncated).
+	push hl
+	inc hl
+	inc hl
+	inc hl ; first move word, past the species word and item
+	ld c, NUM_MOVES
+.check_compact_moves
+	ld a, b
+	call GetFarByte ; low byte
+	ld d, a
+	inc hl
+	ld a, b
+	call GetFarByte ; high byte
+	inc hl
+	and a
+	jr nz, .invalid_move
+	ld a, d
+	cp NUM_ATTACKS + 1
+	jr nc, .invalid_move
+	dec c
+	jr nz, .check_compact_moves
+	pop hl
+	jr .moves_valid
+.invalid_move
+	pop hl
+	xor a
+	scf
+	ret
+.moves_valid
 IF DEF(DYNAMIC_SPECIES)
 	; Bind the complete stable word to a handle for the facility. An
 	; unavailable word fails before the first write; it is never narrowed.
@@ -566,13 +597,19 @@ ENDC
 	ld [de], a
 	inc de
 	inc hl
-	inc hl
-	ld c, BATTLETOWER_MON_DECODED_PREFIX_LENGTH - 1
-.copy_compact_mon_loop
+	inc hl ; the item byte follows the species word
 	ld a, b
-	call GetFarByte
+	call GetFarByte ; item
 	ld [de], a
 	inc hl
+	inc de
+	ld c, NUM_MOVES
+.copy_compact_mon_loop
+	ld a, b
+	call GetFarByte ; low byte of the move word
+	ld [de], a
+	inc hl
+	inc hl ; skip the (zero) high byte
 	inc de
 	dec c
 	jr nz, .copy_compact_mon_loop

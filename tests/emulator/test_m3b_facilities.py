@@ -1,4 +1,4 @@
-"""Seven-byte ROM facility records decode into unchanged six-byte prefixes."""
+"""Eleven-byte ROM facility records (word species, item, four move words) decode into unchanged six-byte prefixes."""
 import pytest
 import json
 from pathlib import Path
@@ -16,12 +16,12 @@ def test_all_tower_pool_records_and_decoded_fields(town_state):
         guard=None if IS_DYNAMIC else Guard(g)  # the table is live on handle builds
         for label,hexdata in BASE.items():
             old=bytes.fromhex(hexdata)
-            expected=bytes(v for n in range(0,len(old),6) for v in (old[n],0,*old[n+1:n+6]))
+            expected=bytes(v for n in range(0,len(old),6) for v in (old[n],0,old[n+1],*(x for m in old[n+2:n+6] for x in (m,0))))
             assert g.read(label,len(expected))==expected
             bank,address=g.symbol(label)
             for n in range(0,len(old),6):
                 call_rom_routine(g,'ExpandBattleTowerCompactMonToTemp',bc=bank<<8,
-                                 hl=address+(n//6)*7,wram_bank=5)
+                                 hl=address+(n//6)*11,wram_bank=5)
                 assert not g.gb.register_file.F&16
                 got=g.read('wBT_OTTempMon1',6)
                 assert (species_word(g,got[0]),)+tuple(got[1:])==tuple(old[n:n+6])
@@ -35,11 +35,29 @@ def test_high_word_decode_rejection_is_atomic(town_state):
         before=bytes([0x96])*60
         g.write('wBT_OTTempMon1',before)
         for index in [0,0x101,0x1ff,0xfffe,0xffff]:
-            g.gb.memory[6,0x4000:0x4007]=[index&255,index>>8,7,1,2,3,4]
+            g.gb.memory[6,0x4000:0x400b]=[index&255,index>>8,7,1,0,2,0,3,0,4,0]
             call_rom_routine(g,'ExpandBattleTowerCompactMonToTemp',bc=6<<8,
                              hl=0x4000,wram_bank=5)
             assert g.gb.register_file.F&16
             assert g.read('wBT_OTTempMon1',60)==before
+            assert g.gb.memory[0xFF70]&7==5
+
+
+@pytest.mark.parametrize('bad',[254,255,256,257,511,512,4095,0x1000,0xffff])
+def test_non_static_move_words_refuse_the_whole_record_atomically(town_state,bad):
+    with Game() as g:
+        g.load_state(town_state)
+        before=bytes([0x96])*60
+        for slot in range(4):
+            words=[1,2,3,4]
+            words[slot]=bad
+            g.write('wBT_OTTempMon1',before)
+            used=g.read('wPokemonIndexTableUsedSlots')
+            g.gb.memory[6,0x4000:0x400b]=[1,0,7,*(x for w in words for x in (w&255,w>>8))]
+            call_rom_routine(g,'ExpandBattleTowerCompactMonToTemp',bc=6<<8,hl=0x4000,wram_bank=5)
+            assert g.gb.register_file.F&16,(bad,slot)
+            assert g.read('wBT_OTTempMon1',60)==before
+            assert g.read('wPokemonIndexTableUsedSlots')==used  # no handle was acquired
             assert g.gb.memory[0xFF70]&7==5
 
 

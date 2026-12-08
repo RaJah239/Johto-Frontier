@@ -1,7 +1,7 @@
 MACRO bt_mon
 	dw \1 ; global species
 	db \2 ; item
-	db \3, \4, \5, \6 ; moves
+	dw \3, \4, \5, \6 ; move words
 ENDM
 
 MACRO assert_bt_pool
