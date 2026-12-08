@@ -1,15 +1,16 @@
-"""Day Care breeding, egg generation and hatching on the release and dynamic ROMs.
+"""Day Care breeding, egg generation and hatching.
 
-Runs on whichever ROM JF_ROM selects. Species are stable words; on the
-dynamic build they are bound to handles first.
+Runs on whichever ROM JF_ROM selects (production, fixtures or static). Species
+are stable words; on dynamic builds they are bound to handles first, and the
+words above 253 need the fixtures build.
 """
 import pytest
 
-from harness import Game, ROM
+from harness import Game, ROM, IS_DYNAMIC, HAS_FIXTURES
 from opening import reach_town
 from test_battle import call_rom_routine
 
-DYN = 'dynamic' in ROM.name
+DYN = IS_DYNAMIC
 DITTO = 251  # static species ID of this repository's numbering
 
 
@@ -89,8 +90,8 @@ def test_egg_is_the_basic_form_of_the_mother(town, mother, egg):
 
 @pytest.mark.parametrize('word', [254, 256, 257, 260])
 def test_breeding_above_255(town, word):
-    if not DYN:
-        pytest.skip('words above 253 exist only in the dynamic build')
+    if not HAS_FIXTURES:
+        pytest.skip('words above 253 exist only in the fixtures build')
     with Game() as g:
         for pair in ((DITTO, word), (word, DITTO)):
             g.load_state(town)
@@ -159,12 +160,12 @@ def test_bred_egg_hatches(town, mother, egg):
 
 @pytest.mark.parametrize('word', [256, 257])
 def test_bred_egg_above_255_hatches(town, word):
-    if not DYN:
-        pytest.skip('dynamic build only')
+    if not HAS_FIXTURES:
+        pytest.skip('words above 253 exist only in the fixtures build')
     _hatch(town, word, word)
 
 
-@pytest.mark.parametrize('mother,egg', [(2, 1)] + ([(257, 257)] if DYN else []))
+@pytest.mark.parametrize('mother,egg', [(2, 1)] + ([(257, 257)] if HAS_FIXTURES else []))
 def test_bred_egg_enters_the_party(town, mother, egg):
     with Game() as g:
         g.load_state(town)

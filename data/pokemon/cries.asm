@@ -263,7 +263,7 @@ PokemonCries::
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 254
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 255
 	assert_table_length $ff
-IF DEF(DYNAMIC_SPECIES)
+IF DEF(SPECIES_FIXTURES)
 ; Disposable fixture: cries of words 254..260 repeat the first seven real cries.
 FixtureCries::
 	mon_cry CRY_CYNDAQUIL,    801,   288 ; QUILAVA

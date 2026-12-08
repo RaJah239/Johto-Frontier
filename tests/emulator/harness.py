@@ -8,8 +8,36 @@ from pyboy import PyBoy
 
 
 ROOT = Path(__file__).resolve().parents[2]
-# JF_ROM selects a disposable build such as johtofrontier_dynamic.gbc.
+# JF_ROM selects another build: johtofrontier_fixtures.gbc (production code plus
+# the synthetic species words 254..260) or johtofrontier_static.gbc (the former
+# static-ID build, a behaviour baseline). Default: the production ROM.
 ROM = Path(os.environ.get("JF_ROM", ROOT / "johtofrontier.gbc"))
+PRODUCTION = ROOT / "johtofrontier.gbc"
+FIXTURES = ROOT / "johtofrontier_fixtures.gbc"
+STATIC = ROOT / "johtofrontier_static.gbc"
+
+
+def rom_has_symbol(rom, name):
+    """Whether the build defines a label (read from its .sym file)."""
+    try:
+        text = Path(rom).with_suffix(".sym").read_text()
+    except OSError:
+        return False
+    return any(line.endswith(" " + name) for line in text.splitlines())
+
+
+def rom_is_dynamic(rom):
+    """Live species bytes are runtime handles in this build."""
+    return rom_has_symbol(rom, "SpeciesLiveWord")
+
+
+def rom_has_fixtures(rom):
+    """The build installs the synthetic species words 254..260."""
+    return rom_has_symbol(rom, "FixtureNames")
+
+
+IS_DYNAMIC = rom_is_dynamic(ROM)
+HAS_FIXTURES = rom_has_fixtures(ROM)
 
 
 class Game:
@@ -107,10 +135,10 @@ class Game:
 def live_species(game, static):
     """Static species ID -> live byte for the ROM under test.
 
-    Release ROM: the ID itself. Dynamic ROM: the handle bound to that stable
-    word, appended to the index table when absent (pure memory edit, safe in
-    emulator hooks). EGG and zero pass through."""
-    if 'dynamic' not in ROM.name or static in (0, 0xfe):
+    Static build: the ID itself. Dynamic builds (the production ROM too): the
+    handle bound to that stable word, appended to the index table when absent
+    (pure memory edit, safe in emulator hooks). EGG and zero pass through."""
+    if not rom_is_dynamic(game.rom) or static in (0, 0xfe):
         return static
     n = game.read('wPokemonIndexTableUsedSlots')[0]
     raw = game.read('wPokemonIndexTableEntries', 2 * n)
@@ -121,3 +149,21 @@ def live_species(game, static):
     game.write('wPokemonIndexTableEntries', raw + static.to_bytes(2, 'little'))
     game.write('wPokemonIndexTableUsedSlots', bytes([n + 1]))
     return n + 1
+
+
+def species_word(game, live):
+    """Live species byte -> stable word (inverse of live_species). EGG, zero and
+    static-build bytes pass through."""
+    if not rom_is_dynamic(game.rom) or live in (0, 0xfe, 0xff):
+        return live
+    raw = game.read('wPokemonIndexTableEntries', 2 * live)
+    return raw[2 * live - 2] | raw[2 * live - 1] << 8
+
+
+def read_identity(game, name, size):
+    """Read a field; a species-byte list (wPartySpecies) is returned as stable
+    words, because handles are runtime values that a reload may renumber."""
+    data = game.read(name, size)
+    if name == "wPartySpecies":
+        return tuple(species_word(game, b) for b in data)
+    return data

@@ -1,15 +1,15 @@
 """Seen/caught sets: 64 bytes each, one bit per stable word 1..512, LSB first.
 
-Runs on the release and the dynamic ROM. Words above the static roster exist
-only in the dynamic build (live handles resolved to their words)."""
+Runs on any build. Words above the static roster need a dynamic build (live
+handles resolved to their words)."""
 import pytest
 
-from harness import Game, ROM
+from harness import Game, ROM, IS_DYNAMIC, HAS_FIXTURES
 from opening import reach_town
 from test_battle import call_rom_routine
 from test_save_reload import IMAGE_A, IMAGE_B, _continue
 
-DYN = 'dynamic' in ROM.name
+DYN = IS_DYNAMIC
 CAPACITY = 512
 
 
@@ -113,7 +113,7 @@ def test_count_saturates_at_255():
 
 
 def test_flags_survive_a_real_save_and_reload():
-    words = [1, 100, 252, 253] + ([254, 256, 257, 260] if DYN else [])
+    words = [1, 100, 252, 253] + ([254, 256, 257, 260] if HAS_FIXTURES else [])
     with Game() as game:
         reach_town(game)
         game.write('wOptions3', bytes((game.read('wOptions3')[0] | 8,)))

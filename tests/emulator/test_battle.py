@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from battle_setup import enter_route1_grass, start_wild_battle, traverse_route1_grass, queue_script, queue_warp
-from harness import live_species, Game
+from harness import IS_DYNAMIC, live_species, species_word, Game
 from opening import reach_town
 
 
@@ -212,7 +212,7 @@ def test_grand_gauntlet_entry_locks_settings_and_give_up_restores_state(town_sta
         assert game.read("wOptions2")[0] & 0x80 == 0
         assert game.read("wExpShareToggle")[0] & 0x40 == 0
         assert game.read("wPartyCount") == b"\x01"
-        assert game.read("wPartyMon1Species") == b"\x51"  # FEEBAS penalty
+        assert species_word(game, game.read("wPartyMon1Species")[0]) == 0x51  # FEEBAS penalty
         assert game.read("wPartyMon1Level") == b"\x32"  # level 50
         assert game.read("wTMsHMs", bag_length) == player_bag
         assert game.read("wGGBagStashCheck") == b"\x00"
@@ -309,9 +309,15 @@ def test_species_and_move_tables_resolve_all_valid_ids(town_state):
         game.load_state(town_state)
         move_dest = game.symbol("wPlayerMoveStruct")[1]
         for species in range(1, 0xfe):  # 1..253; 0xfe is EGG
-            game.write("wCurSpecies", bytes((species,)))
+            # One reusable handle: the 100-handle table cannot hold 253 words.
+            if IS_DYNAMIC:
+                game.write("wPokemonIndexTableEntries", species.to_bytes(2, "little"))
+                game.write("wPokemonIndexTableUsedSlots", b"\x01")
+                game.write("wCurSpecies", b"\x01")
+            else:
+                game.write("wCurSpecies", bytes((species,)))
             call_rom_routine(game, "GetBaseData")
-            assert game.read("wBaseDexNo") == bytes((species,)), species
+            assert game.read("wBaseDexNo") == bytes((1 if IS_DYNAMIC else species,)), species
             assert game.read("wBaseHP")[0] > 0, species
 
         for move in range(1, 0xfe):  # 1..253; IDs are contiguous through ZEN_HEADBUTT
@@ -890,9 +896,10 @@ def test_stealth_rock_damage_matches_switching_mon_types(town_state):
     with Game() as game:
         game.load_state(town_state)
         party_species = bytearray(game.read("wPartySpecies", 7))
-        party_species[1] = 0x0d  # FLAREON, pure Fire
+        flareon = live_species(game, 0x0d)  # FLAREON, pure Fire
+        party_species[1] = flareon
         game.write("wPartySpecies", bytes(party_species))
-        game.write("wPartyMon2Species", b"\x0d")
+        game.write("wPartyMon2Species", bytes((flareon,)))
 
         start_wild_battle(game)
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
@@ -1113,12 +1120,13 @@ def test_shiny_wild_mon_cannot_be_escaped(town_state):
 def test_highest_species_and_move_ids_load_and_execute(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartySpecies", b"\xfd")  # MEWTWO, highest species ID
-        game.write("wPartyMon1Species", b"\xfd")
+        mewtwo = live_species(game, 0xfd)  # MEWTWO, highest species ID
+        game.write("wPartySpecies", bytes((mewtwo,)))
+        game.write("wPartyMon1Species", bytes((mewtwo,)))
         game.write("wPartyMon1Moves", b"\xfd\x00\x00\x00")  # ZEN_HEADBUTT
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
-        assert game.read("wBattleMonSpecies") == b"\xfd"
+        assert game.read("wBattleMonSpecies") == bytes((mewtwo,))
         assert game.read("wBattleMonMoves") == b"\xfd"
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")

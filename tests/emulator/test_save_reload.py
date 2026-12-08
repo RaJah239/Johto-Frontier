@@ -3,7 +3,7 @@
 Exercises the production storage: an atomic save into the older image, then a
 cold load, and recovery when one complete image is damaged."""
 
-from harness import Game
+from harness import Game, read_identity
 from opening import reach_town
 
 IMAGE_A = 1 * 0x2000
@@ -39,7 +39,7 @@ def test_save_reload():
         assert "SaveGameData" in game.hits
         game.tick(120)
         assert game.read("wSaveFileExists") == b"\x01"
-        expected = {name: game.read(name, size) for name, size in EXPECTED_FIELDS}
+        expected = {name: read_identity(game, name, size) for name, size in EXPECTED_FIELDS}
         ram, rtc = game.export_cartridge()
     assert len(ram) == 4 * 0x2000
     assert rtc
@@ -52,7 +52,7 @@ def test_save_reload():
         assert "StorageProdLoad" in game.hits
         assert "StorageRepairAndRecover" not in game.hits
         for name, value in expected.items():
-            assert game.read(name, len(value)) == value, name
+            assert read_identity(game, name, len(value)) == value, name
 
     # Damage the primary image body: the identical peer must carry the load.
     damaged = bytearray(ram)
@@ -60,4 +60,4 @@ def test_save_reload():
     with Game(ram=bytes(damaged), rtc=rtc) as game:
         _continue(game)
         for name, value in expected.items():
-            assert game.read(name, len(value)) == value, name
+            assert read_identity(game, name, len(value)) == value, name

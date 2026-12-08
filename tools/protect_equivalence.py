@@ -16,7 +16,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests/emulator"))
-from harness import Game, ROM
+from harness import Game, ROM, rom_is_dynamic
 from opening import reach_town
 from battle_setup import queue_warp
 
@@ -98,7 +98,7 @@ def run(phases=(0, 7, 15)):
         # same complete battle data so builds are compared under equivalent conditions.
         for label, data in json.loads((ROOT / "tests/emulator/fixtures/bench_battle.json").read_text()).items():
             game.write(label, bytes.fromhex(data))
-        if "dynamic" in ROM.name:
+        if rom_is_dynamic(ROM):
             # The fixture holds static IDs; the dynamic build keeps handles.
             from harness import live_species
             for label in ("wBattleMonSpecies", "wEnemyMonSpecies"):

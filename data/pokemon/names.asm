@@ -260,7 +260,7 @@ PokemonNames::
 	db "?????@@@@@"
 	assert_table_length $100
 
-IF DEF(DYNAMIC_SPECIES)
+IF DEF(SPECIES_FIXTURES)
 ; Disposable fixture: names of the installed words 254..260.
 FixtureNames::
 	db "HIGHMON254"

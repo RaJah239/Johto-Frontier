@@ -6,7 +6,7 @@ import importlib.util
 import sys
 
 import pytest
-from harness import Game, ROOT
+from harness import Game, ROM, ROOT
 from opening import reach_town
 from test_battle import call_rom_routine
 from battle_setup import queue_warp
@@ -190,10 +190,10 @@ def test_tower_arrivals_with_canaries():
     spec = importlib.util.spec_from_file_location("m2a_tower", ROOT / "tools/test_tower_arrival.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    state = mod.prepare_room(ROOT / "johtofrontier.gbc")
+    state = mod.prepare_room(ROM)
     previous = []
     for _ in range(3):
-        previous.append(mod.arrival(ROOT / "johtofrontier.gbc", state, previous,
+        previous.append(mod.arrival(ROM, state, previous,
                                     observer=Guard))
 
 

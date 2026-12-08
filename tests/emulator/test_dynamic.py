@@ -1,7 +1,8 @@
-"""Disposable dynamic-species build (JF_ROM=johtofrontier_dynamic.gbc).
+"""Dynamic species on the fixtures build (JF_ROM=johtofrontier_fixtures.gbc).
 
 Live species bytes are permuted runtime handles; adapters must resolve the
-stable global word. Skipped against the normal release.
+stable global word. The fixtures build adds the synthetic words 254..260 to the
+production code; skipped on builds without them.
 """
 import os
 import random
@@ -10,13 +11,13 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-DYN = ROOT / 'johtofrontier_dynamic.gbc'
+DYN = ROOT / 'johtofrontier_fixtures.gbc'
 os.environ.setdefault('JF_ROM', str(DYN))
 
-from harness import Game, ROM  # noqa: E402
+from harness import Game, ROM, HAS_FIXTURES, STATIC  # noqa: E402
 from test_battle import call_rom_routine  # noqa: E402
 
-pytestmark = pytest.mark.skipif('dynamic' not in ROM.name, reason='needs the dynamic build')
+pytestmark = pytest.mark.skipif(not HAS_FIXTURES, reason='needs the fixtures build')
 
 
 @pytest.fixture(scope='module')
@@ -256,7 +257,7 @@ def test_new_game_starters_are_handles_for_the_static_species(tmp_path):
         handles = list(g.read('wPartySpecies', 3))
         words = table_words(g)
         dyn_words = [words[h - 1] for h in handles]
-    static_rom = ROOT / 'johtofrontier.gbc'
+    static_rom = STATIC
     with Game(rom=static_rom) as g:
         reach_town(g)
         static_ids = list(g.read('wPartySpecies', 3))
