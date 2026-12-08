@@ -1066,6 +1066,11 @@ def test_choice_items_boost_matching_damage(town_state, item, move):
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonSpeed", b"\xff\xff")
+        # The wild opponent depends on the host clock (time-of-day tables),
+        # and a weak one is knocked out by the boosted hit. Give it fixed,
+        # ample HP so both measured hits always land on a surviving target.
+        game.write("wEnemyMonMaxHP", (999).to_bytes(2, "big"))
+        game.write("wEnemyMonHP", (999).to_bytes(2, "big"))
         game.hits.discard("BattleMenu")
         battle_state = game.save_state()
         initial_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
