@@ -292,3 +292,34 @@ def test_evolution_move_table_is_the_baseline_widened_and_refuses_extended_words
             call(g, 'LearnEvolutionMove', wram_bank=1, frames=4000)
             assert list(g.read('wPartyMon1Moves', 4)) == [TACKLE, 0, 0, 0], bad
             assert g.read('wPutativeTMHMMove') == b'\x00', bad  # no teach was attempted
+
+
+def move_ids():
+    import re
+    ids, n = {}, 0
+    for line in (Path(__file__).parents[2] / 'constants/move_constants.asm').read_text().splitlines():
+        if line.strip() == 'const_def':
+            n = 0
+        m = re.match(r'\s*const (\w+)', line)
+        if m:
+            ids[m.group(1)] = n
+            n += 1
+    return ids
+
+
+def test_dratini_gift_movesets_are_unchanged_words(town):
+    ids = move_ids()
+    want = {0: ['WRAP', 'THUNDER_WAVE', 'TACKLE', 'EXTREMESPEED'], 1: ['WRAP', 'LEER', 'THUNDER_WAVE', 'TACKLE']}
+    with Game() as g:
+        g.load_state(town)
+        magikarp = live_species(g, 0x4f)  # the gift moves go to the last MAGIKARP in the party
+        for var, names in want.items():
+            g.write('wPartyCount', b'\x01')
+            g.write('wPartyMon1Species', bytes([magikarp]))
+            g.write('wPartyMon1Moves', b'\x00' * 4)
+            g.write('wPartyMon1PP', b'\x00' * 4)
+            g.write('wScriptVar', bytes([var]))
+            call(g, 'GiveDratini', wram_bank=1, frames=4000)
+            moves = list(g.read('wPartyMon1Moves', 4))
+            assert moves == [ids[n] for n in names], var
+            assert all(g.read('wPartyMon1PP', 4)), var

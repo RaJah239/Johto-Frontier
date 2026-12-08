@@ -41,9 +41,16 @@ GiveDratini:
 	inc de
 
 .GiveMoves:
-	ld a, [hl]
+	ld a, [hli]
+	ld b, a ; low byte of the move word
+	ld a, [hli]
+	and a
+	ret nz ; an extended word has no static live byte: stop here
+	ld a, b
 	and a ; is the move 00?
 	ret z ; if so, we're done here
+	cp NUM_ATTACKS + 1
+	ret nc
 
 	push hl
 	push de
@@ -65,24 +72,23 @@ GiveDratini:
 	pop de
 	pop hl
 	inc de
-	inc hl
 	jr .GiveMoves
 
 .Movesets:
 .Moveset0:
 ; Dratini does not normally learn Extremespeed. This is a special gift.
-	db WRAP
-	db THUNDER_WAVE
-	db TACKLE
-	db EXTREMESPEED
-	db 0
+	dw WRAP
+	dw THUNDER_WAVE
+	dw TACKLE
+	dw EXTREMESPEED
+	dw 0
 .Moveset1:
 ; This is the normal moveset of a level 15 Dratini
-	db WRAP
-	db LEER
-	db THUNDER_WAVE
-	db TACKLE
-	db 0
+	dw WRAP
+	dw LEER
+	dw THUNDER_WAVE
+	dw TACKLE
+	dw 0
 
 .GetNthPartyMon:
 ; inputs:
