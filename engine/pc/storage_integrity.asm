@@ -13,30 +13,59 @@ StorageCRC32Init::
 	ld [STORAGE_CRC + 2], a
 	ld [STORAGE_CRC + 3], a
 	ret
+; HL source, BC length. The running CRC lives in memory only between bytes
+; of c1..c3; c0, the source pointer and the pass counters stay in registers.
+; No stack use beyond one transient word, no interrupt mask. HL = source end,
+; BC = 0, DE clobbered on return.
 StorageCRC32Update::
-.byte
 	ld a, b
 	or c
 	ret z
-	ld a, [hli]
-	push hl
-	ld e, a
+	ld d, h
+	ld e, l
+	ld a, b
+	inc c
+	dec c
+	jr z, .passes
+	inc a
+.passes
+	push af
 	ld a, [STORAGE_CRC]
-	xor e
+	ld b, a
+.byte
+	ld a, [de]
+	inc de
+	xor b
 	ld l, a
 	ld h, HIGH(StorageCRC32Table)
-FOR storage_byte, 0, 3
-	ld e, [hl]
-	ld a, [STORAGE_CRC + storage_byte + 1]
-	xor e
-	ld [STORAGE_CRC + storage_byte], a
+	ld a, [STORAGE_CRC + 1]
+	xor [hl]
+	ld b, a
 	inc h
-ENDR
+	ld a, [STORAGE_CRC + 2]
+	xor [hl]
+	ld [STORAGE_CRC + 1], a
+	inc h
+	ld a, [STORAGE_CRC + 3]
+	xor [hl]
+	ld [STORAGE_CRC + 2], a
+	inc h
 	ld a, [hl]
 	ld [STORAGE_CRC + 3], a
-	pop hl
-	dec bc
+	dec c
+	jr nz, .byte
+	pop af
+	dec a
+	jr z, .done
+	push af
 	jr .byte
+.done
+	ld a, b
+	ld [STORAGE_CRC], a
+	ld b, c
+	ld h, d
+	ld l, e
+	ret
 StorageCRC32Finish::
 	ld hl, STORAGE_CRC
 	ld d, 4
