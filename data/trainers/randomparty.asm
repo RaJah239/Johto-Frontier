@@ -37,14 +37,14 @@ RandomPartyList0:
 			db $EA, $AA		; DVs - atk|def dv, spd|spc dv
 			ds 6, MAX_EV	; EVs - hp, atk, def, spd, sat, sdf 
 			db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-			db SLEEP_POWDER, LEECH_SEED, GIGA_DRAIN, ROCK_SLIDE ; Moveset - NO_MOVE is a thing
+			dw SLEEP_POWDER, LEECH_SEED, GIGA_DRAIN, ROCK_SLIDE ; Moveset - NO_MOVE is a thing
 			db $fe ; End of Pokemon
 	trainer_mon 1, CHARIZARD
 			db "ZARD@"		; Nickname
 			db $DD, $DD		; DVs - atk|def dv, spd|spc dv
 			ds 6, MAX_EV	; EVs - hp, atk, def, spd, sat, sdf 
 			db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-			db SLEEP_POWDER, LEECH_SEED, GIGA_DRAIN, ROCK_SLIDE ; Moveset - NO_MOVE is a thing
+			dw SLEEP_POWDER, LEECH_SEED, GIGA_DRAIN, ROCK_SLIDE ; Moveset - NO_MOVE is a thing
 			db $fe ; End of Pokemon
 	db -1 ; end
 
@@ -55,7 +55,7 @@ RandomPartyList1:
 			db "Lax@"		; Nickname
 			db $EA, $AA		; DVs - atk|def dv, spd|spc dv
 			db NO_ITEM	; ITEM/ NO_ITEM is a thing
-			db SPLASH, NO_MOVE, NO_MOVE, NO_MOVE ; Moveset - NO_MOVE is a thing
+			dw SPLASH, NO_MOVE, NO_MOVE, NO_MOVE ; Moveset - NO_MOVE is a thing
 			db $fe ; End of Pokemon
 	db -1 ; end
 
@@ -71,61 +71,61 @@ RandomPartyList2:
 			db "Don@"		; Nickname
 			db $EA, $AA		; DVs - atk|def dv, spd|spc dv
 			db FOCUS_SASH	; ITEM/ NO_ITEM is a thing
-			db EARTHQUAKE, DRAGON_DANCE, STONE_EDGE, DRAIN_PUNCH ; Moveset - NO_MOVE is a thing
+			dw EARTHQUAKE, DRAGON_DANCE, STONE_EDGE, DRAIN_PUNCH ; Moveset - NO_MOVE is a thing
 			db $fe ; End of Pokemon
 	trainer_mon 50, MEWTWO
 			db "Mewtwo@"		; Nickname
 			db $EA, $AA		; DVs - atk|def dv, spd|spc dv
 			db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-			db CALM_MIND, PSYBLAST, AURA_SPHERE, RECOVER ; Moveset - NO_MOVE is a thing
+			dw CALM_MIND, PSYBLAST, AURA_SPHERE, RECOVER ; Moveset - NO_MOVE is a thing
 			db $fe ; End of Pokemon
 	trainer_mon 50, HAXORUS
 			db "Dino@"		; Nickname
 			db $EA, $AA		; DVs - atk|def dv, spd|spc dv
 			db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-			db DRAGON_DANCE, OUTRAGE, EARTHQUAKE, ROCK_SLIDE ; Moveset - NO_MOVE is a thing
+			dw DRAGON_DANCE, OUTRAGE, EARTHQUAKE, ROCK_SLIDE ; Moveset - NO_MOVE is a thing
 			db $fe ; End of Pokemon
 	trainer_mon 50, HO_OH
 			db "Rainbow@"		; Nickname
 			db $DD, $DD		; DVs - atk|def dv, spd|spc dv
 			db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-			db BULK_UP, RECOVER, SACRED_FIRE, SKY_ATTACK ; Moveset - NO_MOVE is a thing
+			dw BULK_UP, RECOVER, SACRED_FIRE, SKY_ATTACK ; Moveset - NO_MOVE is a thing
 			db $fe ; End of Pokemon
 	trainer_mon 50, CHARIZARD
 			db "Zard@"		; Nickname
 			db $DD, $DD		; DVs - atk|def dv, spd|spc dv
 			db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-			db DRAGON_CLAW, FLARE_BLITZ, DRAGON_DANCE, ROOST ; Moveset - NO_MOVE is a thing
+			dw DRAGON_CLAW, FLARE_BLITZ, DRAGON_DANCE, ROOST ; Moveset - NO_MOVE is a thing
 			db $fe ; End of Pokemon
 	trainer_mon 50, MOLTRES
 			db "Moltres@"		; Nickname
 			db $DD, $DD		; DVs - atk|def dv, spd|spc dv
 			db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-			db FLAMETHROWER, SOLARBEAM, ROOST, SKY_ATTACK ; Moveset - NO_MOVE is a thing
+			dw FLAMETHROWER, SOLARBEAM, ROOST, SKY_ATTACK ; Moveset - NO_MOVE is a thing
 			db $fe ; End of Pokemon
 	trainer_mon 50, SUDOWOODO
 			db "Sudowoodo@"		; Nickname
 			db $DD, $DD		; DVs - atk|def dv, spd|spc dv
 			db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-			db STONE_EDGE, DRAIN_PUNCH, EARTHQUAKE, SEED_BOMB ; Moveset - NO_MOVE is a thing
+			dw STONE_EDGE, DRAIN_PUNCH, EARTHQUAKE, SEED_BOMB ; Moveset - NO_MOVE is a thing
 			db $fe ; End of Pokemon
 	trainer_mon 50, LUGIA
 			db "Silver@"	; Nickname
 			db $DD, $DD		; DVs - atk|def dv, spd|spc dv
 			db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-			db CALM_MIND, RECOVER, AEROBLAST, SCALD ; Moveset - NO_MOVE is a thing
+			dw CALM_MIND, RECOVER, AEROBLAST, SCALD ; Moveset - NO_MOVE is a thing
 			db $fe ; End of Pokemon
 	trainer_mon 50, GARCHOMP
 			db "Chomp@"		; Nickname
 			db $DD, $DD		; DVs - atk|def dv, spd|spc dv
 			db LIFE_ORB	; ITEM/ NO_ITEM is a thing
-			db IRON_HEAD, OUTRAGE, EARTHQUAKE, FIRE_FANG ; Moveset - NO_MOVE is a thing
+			dw IRON_HEAD, OUTRAGE, EARTHQUAKE, FIRE_FANG ; Moveset - NO_MOVE is a thing
 			db $fe ; End of Pokemon
 	trainer_mon 50, GARDEVOIR
 			db "Tulpa@"		; Nickname
 			db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 			db ZOOM_LENS	; ITEM/ NO_ITEM is a thing
-			db HYPNOSIS, DREAM_EATER, MOONBLAST, AURA_SPHERE ; Moveset - NO_MOVE is a thing
+			dw HYPNOSIS, DREAM_EATER, MOONBLAST, AURA_SPHERE ; Moveset - NO_MOVE is a thing
 			db $fe ; End of Pokemon
 	db -1 ; end
 

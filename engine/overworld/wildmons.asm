@@ -545,10 +545,10 @@ ValidateTempWildMonSpecies:
 	jr z, .no_item
 	inc c
 .no_item
-; TRAINERTYPE_MOVES uses NUM_MOVES (4) more bytes
+; TRAINERTYPE_MOVES uses NUM_MOVES (4) more words
 	bit TRAINERTYPE_MOVES_F, b
 	jr z, .no_moves
-	ld a, NUM_MOVES
+	ld a, 2 * NUM_MOVES
 	add c
 	ld c, a
 .no_moves

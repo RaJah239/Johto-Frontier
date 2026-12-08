@@ -216,3 +216,41 @@ def test_can_learn_tmhm_matches_the_species_flags_and_refuses_non_static_bytes(t
                 g.write('wPutativeTMHMMove', bytes([bad]))
                 call(g, 'CanLearnTMHMMove', wram_bank=1, frames=3000)
                 assert g.gb.register_file.C == 0, bad
+
+
+def trainer_party(g, moves):
+    """One ITEM_MOVES member (level 50, species word 1, no item) with four explicit move words."""
+    g.write('wOTPartyCount', b'\x00')
+    g.write('wOtherTrainerType', b'\x03')
+    g.write('wTrainerGroupBank', b'\x06')
+    raw = bytes([50, 1, 0, 0]) + b''.join(m.to_bytes(2, 'little') for m in moves) + b'\xff'
+    g.gb.memory[6, 0x4000:0x4000 + len(raw)] = list(raw)
+    call(g, 'ReadTrainerPartyPieces', a=3, de=0x4000, wram_bank=1, frames=6000)
+    return g.gb.register_file, len(raw)
+
+
+def party_moves_and_pp(g):
+    return list(g.read('wOTPartyMon1Moves', 4)), list(g.read('wOTPartyMon1PP', 4))
+
+
+def test_trainer_explicit_moves_are_read_as_words_with_pp(town):
+    with Game() as g:
+        g.load_state(town)
+        regs, n = trainer_party(g, [TACKLE, GROWL, LEER, 0])
+        assert not regs.F & 16 and regs.HL == 0x4000 + n
+        moves, pp = party_moves_and_pp(g)
+        assert moves == [TACKLE, GROWL, LEER, 0]
+        assert all(pp[:3])  # an empty slot keeps its legacy PP byte; it can never be used
+        trainer_party(g, [0, 0, 0, 0])
+        assert party_moves_and_pp(g)[0] == [0, 0, 0, 0]
+
+
+def test_trainer_extended_move_words_leave_an_empty_slot_not_a_substitute(town):
+    with Game() as g:
+        g.load_state(town)
+        for bad in (254, 255, 256, 257, 511, 512, 4095, 0x1000, 0xffff):
+            regs, n = trainer_party(g, [TACKLE, bad, GROWL, LEER])
+            moves, pp = party_moves_and_pp(g)
+            assert moves == [TACKLE, 0, GROWL, LEER], bad
+            assert pp[0] and pp[2] and pp[3], (bad, pp)  # slots after the refused word keep their PP
+            assert regs.HL == 0x4000 + n, bad  # the record is parsed to its end

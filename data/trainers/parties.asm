@@ -1122,32 +1122,32 @@ InsafGroup:
 		db "Feraligatr@"		; Nickname
 		db $FF, $FF ; dvs - atk|def dv, spd|spc dv
 		db FOCUS_SASH	; ITEM/ NO_ITEM is a thing
-		db FURY_DRIVE, WATERFALL, ROCK_SLIDE, EARTHQUAKE ; Moveset - NO_MOVE is a thing
+		dw FURY_DRIVE, WATERFALL, ROCK_SLIDE, EARTHQUAKE ; Moveset - NO_MOVE is a thing
 	trainer_mon 50, TAUROS
 		db "Tauros@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db GOLD_BERRY	; ITEM/ NO_ITEM is a thing
-		db THRASH, EARTHQUAKE, IRON_HEAD, EXTREMESPEED ; Moveset - NO_MOVE is a thing
+		dw THRASH, EARTHQUAKE, IRON_HEAD, EXTREMESPEED ; Moveset - NO_MOVE is a thing
 	trainer_mon 50, ZAPDOS
 		db "Zapdos@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-		db THUNDERBOLT, SKY_ATTACK, ROOST, TOXIC ; Moveset - NO_MOVE is a thing
+		dw THUNDERBOLT, SKY_ATTACK, ROOST, TOXIC ; Moveset - NO_MOVE is a thing
 	trainer_mon 50, ENTEI
 		db "Entei@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db LIFE_ORB	; ITEM/ NO_ITEM is a thing
-		db EARTHQUAKE, ROCK_SLIDE, FLARE_BLITZ, EXTREMESPEED ; Moveset - NO_MOVE is a thing
+		dw EARTHQUAKE, ROCK_SLIDE, FLARE_BLITZ, EXTREMESPEED ; Moveset - NO_MOVE is a thing
 	trainer_mon 50, CELEBI
 		db "Celebi@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-		db RECOVER, LEECH_SEED, CALM_MIND, GIGA_DRAIN ; Moveset - NO_MOVE is a thing
+		dw RECOVER, LEECH_SEED, CALM_MIND, GIGA_DRAIN ; Moveset - NO_MOVE is a thing
 	trainer_mon 50, MEW
 		db "Mew@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-		db BULK_UP, ZEN_HEADBUTT, RECOVER, DRAIN_PUNCH ; Moveset - NO_MOVE is a thing
+		dw BULK_UP, ZEN_HEADBUTT, RECOVER, DRAIN_PUNCH ; Moveset - NO_MOVE is a thing
 	db -1 ; end
 
 GreenGroup:
@@ -1157,25 +1157,25 @@ GreenGroup:
 		db "Torterra@"		; Nickname
 		db $FF, $FF ; dvs - atk|def dv, spd|spc dv
 		db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-		db EARTHQUAKE, ROCK_SLIDE, WOOD_BASH, HEALING_LIGHT ; Moveset - NO_MOVE is a thing
+		dw EARTHQUAKE, ROCK_SLIDE, WOOD_BASH, HEALING_LIGHT ; Moveset - NO_MOVE is a thing
 	trainer_mon 50, GYARADOS
 		db "Tauros@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db FOCUS_SASH	; ITEM/ NO_ITEM is a thing
-		db DRAGON_DANCE, EARTHQUAKE, DIVE_BOMB, WATERFALL ; Moveset - NO_MOVE is a thing
+		dw DRAGON_DANCE, EARTHQUAKE, DIVE_BOMB, WATERFALL ; Moveset - NO_MOVE is a thing
 	trainer_mon 50, ARTICUNO
 		db "Articuno@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-		db ICE_BEAM, SKY_ATTACK, ROOST, TOXIC ; Moveset - NO_MOVE is a thing
+		dw ICE_BEAM, SKY_ATTACK, ROOST, TOXIC ; Moveset - NO_MOVE is a thing
 	trainer_mon 50, BRONZONG
 		db "Celebi@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db TRICK_STICK	; ITEM/ NO_ITEM is a thing
-		db TRICK_ROOM, ZEN_HEADBUTT, IRON_BASH, EARTHQUAKE ; Moveset - NO_MOVE is a thing
+		dw TRICK_ROOM, ZEN_HEADBUTT, IRON_BASH, EARTHQUAKE ; Moveset - NO_MOVE is a thing
 	trainer_mon 50, MEW
 		db "Mew@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db LEFTOVERS	; ITEM/ NO_ITEM is a thing
-		db BULK_UP, ZEN_HEADBUTT, RECOVER, DRAIN_PUNCH ; Moveset - NO_MOVE is a thing
+		dw BULK_UP, ZEN_HEADBUTT, RECOVER, DRAIN_PUNCH ; Moveset - NO_MOVE is a thing
 	db -1 ; end

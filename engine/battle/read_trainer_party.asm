@@ -38,7 +38,7 @@ SkipTrainerMon::
 	bit TRAINERTYPE_MOVES_F, b
 	jr z, .advance
 	ld a, c
-	add NUM_MOVES
+	add 2 * NUM_MOVES ; move words
 	ld c, a
 .advance
 	ld b, 0
@@ -715,7 +715,17 @@ ENDC
 
 	ld b, NUM_MOVES
 .copy_moves
-	call GetNextTrainerDataByte
+	call GetNextTrainerDataByte ; low byte of the move word
+	ld c, a
+	call GetNextTrainerDataByte ; high byte
+	and a
+	jr nz, .refuse_move ; an extended word has no static live byte
+	ld a, c
+	cp NUM_ATTACKS + 1
+	jr c, .store_move
+.refuse_move
+	xor a ; empty slot: never truncated, substituted or published
+.store_move
 	ld [de], a
 	inc de
 	dec b
@@ -741,7 +751,12 @@ ENDC
 .copy_pp
 	ld a, [hli]
 	and a
-	jr z, .copied_pp
+	jr nz, .has_move
+	inc de ; empty slot (also a refused word): no PP, later slots still get theirs
+	dec b
+	jr nz, .copy_pp
+	jr .copied_pp
+.has_move
 
 	push hl
 	push bc

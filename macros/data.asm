@@ -102,12 +102,17 @@ MACRO wild_mon
 ENDM
 
 ; Trainer record: level byte, species word, remaining fields byte-sized.
+; level, species word, then optionally an item byte and four move words.
 MACRO trainer_mon
 	db \1
 	dw \2
 	shift 2
-	rept _NARG
+	if _NARG == 5 || _NARG == 1
 		db \1
+		shift
+	endc
+	rept _NARG
+		dw \1
 		shift
 	endr
 ENDM
