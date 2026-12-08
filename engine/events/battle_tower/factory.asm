@@ -119,12 +119,19 @@ BattleFactory_SaveParty:
 	pop hl
 	inc hl
 	ld b, PARTY_LENGTH
+IF DEF(DYNAMIC_SPECIES)
+; Stored list = word high bytes, record = word low: stable global words, never handles.
+	dec hl
+	call BattleFactory_LiveToStored
+	jmp CloseSRAM
+ELSE
 	xor a
 .high
 	ld [hli], a
 	dec b
 	jr nz, .high
 	jmp CloseSRAM
+ENDC
 
 BattleFactory_LoadTeam::
 	ld hl, sBattleFactoryTeam
@@ -141,6 +148,9 @@ BattleFactory_LoadParty:
 	ld a, BANK(wPartyCount)
 	call FarCopyWRAM
 	call CloseSRAM
+IF DEF(DYNAMIC_SPECIES)
+	call BattleFactory_StoredToLive
+ENDC
 ; Rebuild the live species list from the records.
 	ld hl, wPartyMons
 	ld de, wPartySpecies
@@ -386,3 +396,95 @@ BattleFactory_CheckUniqueSpecies::
 	pop hl
 	scf
 	ret
+
+IF DEF(DYNAMIC_SPECIES)
+; HL = stored count byte, SRAM open, the live image just copied there. The
+; copied handles are replaced by the stable word: list = high, record = low.
+BattleFactory_LiveToStored:
+	inc hl
+	ld de, wPartySpecies
+	ld b, PARTY_LENGTH
+.high
+	ld a, [de]
+	inc de
+	push bc
+	call SpeciesLiveWord ; preserves DE/HL
+	ld a, b
+	jr nc, .h
+	xor a
+.h
+	pop bc
+	ld [hli], a
+	dec b
+	jr nz, .high
+	inc hl ; wPartyEnd
+	ld de, wPartySpecies
+	ld b, PARTY_LENGTH
+.low
+	ld a, [de]
+	inc de
+	push bc
+	call SpeciesLiveWord
+	ld a, c
+	jr nc, .l
+	xor a
+.l
+	pop bc
+	ld [hl], a
+	ld a, l
+	add PARTYMON_STRUCT_LENGTH
+	ld l, a
+	jr nc, .n
+	inc h
+.n
+	dec b
+	jr nz, .low
+	ret
+
+; The stored image was just copied to WRAM: list = word high bytes, record =
+; low byte. Acquire a handle per member and write it to both places.
+BattleFactory_StoredToLive:
+	ld hl, wPartyMons
+	ld de, wPartySpecies
+	rept PARTY_LENGTH
+		ld a, [de]
+		ld b, a
+		ld a, [hl]
+		ld c, a
+		push bc
+		xor a
+		ld [de], a
+		ld [hl], a
+		inc de
+		ld a, l
+		add PARTYMON_STRUCT_LENGTH
+		ld l, a
+		ld a, h
+		adc 0
+		ld h, a
+	endr
+	ld hl, wPartyMons + (PARTY_LENGTH - 1) * PARTYMON_STRUCT_LENGTH
+	ld de, wPartySpecies + PARTY_LENGTH - 1
+	rept PARTY_LENGTH
+		pop bc
+		push de
+		push hl
+		ld h, b
+		ld l, c
+		ld a, h
+		or l
+		ld a, 0
+		jr z, .set\@
+		ld b, SPECIES_OWNER_FIELD
+		call DynAcquireWord
+.set\@
+		pop hl
+		pop de
+		ld [hl], a
+		ld [de], a
+		dec de
+		ld bc, -PARTYMON_STRUCT_LENGTH
+		add hl, bc
+	endr
+	ret
+ENDC

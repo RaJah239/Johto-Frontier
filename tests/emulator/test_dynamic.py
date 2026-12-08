@@ -462,3 +462,40 @@ def test_dex_selection_publishes_cursor_and_handle_together():
             handle = g.read('wTempSpecies')[0]
             assert sel == word
             assert 0 < handle <= 100 and table_word(g, handle) == word
+
+
+def _six_member_party(g, words):
+    """Six distinct stable words in scattered handles of a copied starter."""
+    from opening import reach_town
+    reach_town(g)
+    struct = bytes(g.read('wPartyMon1', 48))
+    handles = [90, 11, 63, 5, 38, 72]
+    for n, (word, handle) in enumerate(zip(words, handles)):
+        bind(g, word, handle)
+        rec = bytearray(struct)
+        rec[0] = handle
+        g.write(f'wPartyMon{n + 1}', bytes(rec))
+        g.write(f'wPartyMon{n + 1}OT', g.read('wPartyMon1OT', 11))
+        g.write(f'wPartyMon{n + 1}Nickname', g.read('wPartyMon1Nickname', 11))
+    g.write('wPartyCount', bytes([6]))
+    g.write('wPartySpecies', bytes(handles) + b'\xff')
+    return handles
+
+
+def test_factory_team_stores_words_and_reacquires_handles():
+    words = [25, 256, 100, 257, 260, 150]
+    with Game() as g:
+        _six_member_party(g, words)
+        call_rom_routine(g, 'BattleFactory_SaveTeam')
+        # The stored list is the high bytes; records hold the low bytes.
+        bank, addr = g.symbol('sBattleFactoryTeam')
+        stored = bytes(g.gb.memory[bank, addr + 1:addr + 7])
+        assert stored == bytes(w >> 8 for w in words)
+        # Scramble the table, then load the template back.
+        call_rom_routine(g, 'InitIndexTables', wram_bank=5)
+        g.write('wPartySpecies', bytes(7))
+        call_rom_routine(g, 'BattleFactory_LoadTeam')
+        handles = g.read('wPartySpecies', 6)
+        assert [table_word(g, h) for h in handles] == words
+        for n, h in enumerate(handles):
+            assert g.read(f'wPartyMon{n + 1}Species') == bytes([h])
