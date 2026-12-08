@@ -291,8 +291,8 @@ def private_word_flag_arrays(g):
         bank,ptr=g.symbol(name)
         g.gb.memory[bank,ptr+2:ptr+4]=list(address.to_bytes(2,'little'))
     bank,ptr=g.symbol('CheckDexIndexFlag')
-    raw=bytes(g.gb.memory[bank,ptr:ptr+40]);offset=raw.index(bytes([1,253,0]))
-    g.gb.memory[bank,ptr+offset+1:ptr+offset+3]=[0,2]
+    raw=bytes(g.gb.memory[bank,ptr:ptr+40])
+    assert bytes([1,0,2]) in raw  # the live capacity is the 512-bit set
     return flag
 
 
