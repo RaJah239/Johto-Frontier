@@ -2972,3 +2972,19 @@ Known open points: dex flags for words above 251 do not exist (the static
 work and affects the release; the dynamic Protect timing (191 against 199
 frames) is unattributed; the dynamic hot path (about 430 resolutions per turn)
 is left for M8.
+
+M3d-4b.1 acceptance notes. Dex sets: 512 bits, 64 bytes each, LSB first, bit
+word-1. WRAM: wPokedexCaught = the old caught + seen bytes; wPokedexSeen =
+wSelectedFollower + 1 ($db85, the image seen position), then 55 workspace
+bytes. The captured 2,934-byte block therefore already holds both sets in the
+image layout. The dynamic PokedexFlagAction resolves SpeciesLiveWord and calls
+DexIndexFlagAction with the 512 capacity; the release path keeps the static
+byte index below NUM_POKEMON. CountSetBits saturates at 255 in the dynamic
+build only (the release cannot reach 256 bits). Palette: entries keep the
+ten-byte format (byte 0 = low key byte, compatibility only); the word key array
+is authoritative, so zero in byte 0 means nothing. Removal swaps the last entry
+into the hole. Day Care: the egg takes the mother's species through two
+GetPreEvolution calls, which only follow the evolution rows that exist in this
+roster. Link: DynLinkWireConvert failure ends before any data is sent.
+Protect: identical events, results and counter on both builds; the frame count
+varies with the input phase (dynamic 191 or 199, release 199).

@@ -404,19 +404,13 @@ Integration checkpoint (fbcc49091 .. HEAD), dynamic build only, release sha
   acquire a Mail-owner handle (DynMailStoreWord / DynMailLoadSpecies).
 - Link: Gen2 link exchange converts the wire party to static IDs before the
   send and the received party to Link-owner handles (DynLinkWireConvert); a
-  word above the static IDs abandons the link through LinkTimeout.
-- Palette editor: override keys stay persistent static IDs; the picker acquires
-  a Palette handle per screen. A word above 255 gets the store-full message.
-  wDebugColorCurMon stays a Palette species root (static - 1: harmless
-  over-retention; removing it would change the release tables).
+  word above the static IDs abandons the link (see the acceptance checkpoint).
+- Palette editor: superseded below; keys are stable words.
 - Dex grid: cell and cursor species are Dex handles acquired from the word
   (DexGrid_StaticIDFromWord); icons resolve through DynGetMiniGfx.
 - Day Care: egg entry, hatching in the overworld and the pre-evolution search
-  run through handles. DayCare_InitBreeding loads EGG_LEVEL (1) into the species
-  register before .GotEggSpecies, so every egg is species 1 in the release as
-  well; the line that read wCurPartySpecies was lost with the Nidoran code.
-  Not fixed here (it would change the release ROM); the new tests start from a
-  pending egg. Needs a decision.
+  run through handles. DayCare_InitBreeding loaded EGG_LEVEL into the species
+  register, so every egg was species 1 in the release too; fixed below.
 - Fixtures: words 254..260 now have names (HIGHMON254..260), cries and every
   art, icon, palette and data table entry (records 1..7), so a real battle turn
   with a lead of 256 or 260, hatching and PC/save/reload work above 255.
@@ -429,20 +423,16 @@ Integration checkpoint (fbcc49091 .. HEAD), dynamic build only, release sha
   27 / 8 / 8 / 199 (was 27 / 15 / 15 / 190). Startup/AI overhead: about 430
   handle resolutions per battle turn, mostly DynLiveToStatic in ability-list
   checks. Gameplay was confirmed equivalent (same words, moves, HP). Further
-  optimisation is deferred to M8. OUTSTANDING: the protect_execution frame
-  count is 8 lower than the release and is not attributed.
+  optimisation is deferred to M8. The protect_execution difference is resolved
+  below (input-phase quantization, not behaviour).
 
 Verified: dynamic 60, battle 58 (release, 1 unchanged xfail), m3d4a/smoke/harness
 34, Choice item tests on the dynamic ROM 7, benchmark release 27 / 8 / 8 / 199.
 The release ROM is byte-identical to the build that passed storage 297 and
 migration 463.
 
-Still gated (not restrictions on species above 255, only on today's formats):
-dex seen/caught flags stay static 32-byte sets (no flags for words above 251),
-the link wire, the palette override keys and the Factory image ($200) carry
-bounded words and refuse larger ones, and suspended-owner safety is by owner
-choice per producer with forced-collection tests, not a formal per-caller proof.
-The static immediate species loads are the M7 audit.
+Superseded by the acceptance checkpoint below (dex flags, palette keys, link
+message, Day Care). The static immediate species loads remain the M7 audit.
 
 Clean RGBDS 0.7.0 build verified byte-identical to the incremental build
 (ROM SHA-256 29cbe4833149a0ee013c696cb3b4a6770f067f38341dafc5a3191d49140b6102); gfx warnings only.
@@ -475,3 +465,50 @@ Verified: storage 297; smoke/harness 2; save_reload 1; battle 57 + 1
 unchanged xfail; m2a 15, m2b 23, m3a 45, m3b 40, m3c 86, m3d2 65, m3d3 49,
 m3d4a 32, m3d4ar 46, m3d4b1 60, m3d4b2 2; tools and content pass; Tower
 arrival 143 frames; benchmark 27 / 8 / 8 / 199.
+
+M3d-4b.1 acceptance checkpoint (release ROM changed, approved; SHA-256
+a5111e89cae4d2311ffea8d8470f3e2d97372714b3ffa92f06936f758c7dc402):
+- Day Care: DayCare_InitBreeding keeps the mother's pre-evolved species through
+  .GotEggSpecies (it was overwritten by EGG_LEVEL, so every egg was species 1).
+  test_daycare.py breeds (Ditto in either slot), checks egg species, fields,
+  hatching in the overworld and GiveEgg on both ROMs, and words 254..260 in the
+  dynamic ROM; a full table with the parents rooted still yields the egg.
+- Dex flags: seen and caught are 512-bit sets, 64 bytes each (DEX_FLAG_CAPACITY).
+  wPokedexCaught absorbs the old caught+seen WRAM; wPokedexSeen sits at
+  wSelectedFollower + 1, the image's seen position, so the 2,934-byte game
+  block copies both verbatim and the storage capture/load special cases for
+  the old 32-byte set are gone (images were already 64+64, so saves are
+  unchanged). Release stays limited to IDs below 253 by the static checks. The
+  dynamic flag action resolves the stable word (1..512); counts saturate at 255
+  in the dynamic build (one-byte script variables). Mapped images are admitted
+  per word, not by the static catalog.
+- Palette overrides: the editor derives its key from the live species through
+  the word adapter (static ID in the release), shows the word (two-byte print),
+  acquires a Palette handle per screen and removes an entry by moving the last
+  entry and key into its place (removal no longer relies on a zero species
+  byte, which is a legal low byte for words 256 and 512). wDebugColorCurMonHigh
+  holds bit 8 of word-1; the picker slot is the low byte.
+- Link: a party that cannot be sent (no static wire form, or no handle on
+  receipt) stops before any exchange and shows a dedicated message in the
+  dynamic build instead of the generic timeout. Identities are never truncated.
+- Mail, Factory: word range checked up to 512 on save; load acquires a handle
+  and fails closed when the word is not installed or no handle can be given.
+- Pressure and rollback: Day Care breeding with a full table, link receive and
+  mail load without a handle (no mutation, no pins left) join the earlier
+  forced-collection, foreign-pin and Factory fail-closed tests.
+- Protect: the dynamic benchmark is 191 for input phases 0-6 and 199 for 7-23 of
+  the 24-frame A period; the release is 199 for every phase. The event sequence
+  (37 events, strings included), HP and Protect counter are identical, so the
+  difference is one text-wait quantum from a one-frame shift (WaitSFX 119 vs
+  120), not behaviour. tools/protect_equivalence.py and
+  test_protect_equivalence.py (both ROMs) keep it checked. No optimisation.
+- Verified on clean builds: release and dynamic; storage 297; migration 463
+  (four m3c cases updated for the 512-bit capacity); battle 58 (one expected
+  xfail); dynamic 77 + day care 22 + dex flags 21 + Protect 1; smoke, harness,
+  save reload and probe; tools (content, tower arrival, save compat, border
+  music, pokepic palette); benchmark release 27 / 8 / 8 / 199, dynamic
+  27 / 11 / 11 / 191.
+- Still open: mail and Factory words above the installed catalog (261..512)
+  cannot be loaded because no data exists for them; the link wire cannot carry
+  words above the static IDs; the 8-bit script variables saturate. Global
+  dynamic activation stays disabled; move conversion is not started.
