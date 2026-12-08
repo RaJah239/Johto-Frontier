@@ -413,6 +413,7 @@ FlyFunction_InitGFX:
 	ld a, [hl]
 	jr z, .got_species
 	ld a, PIDGEOT
+	static_to_live SPECIES_OWNER_FIELD
 	ld [wCurPartySpecies], a ; the icon colour comes from it
 
 .got_species

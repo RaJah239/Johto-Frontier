@@ -502,6 +502,7 @@ MoveDetailsMenu_PreviewMove:
 	ld a, WILD_BATTLE
 	ld [wBattleMode], a
 	ld a, SMEARGLE
+	static_to_live SPECIES_OWNER_FIELD
 	ld [wBattleMonSpecies], a
 	ld [wEnemyMonSpecies], a
 	ld [wTempBattleMonSpecies], a

@@ -7,6 +7,7 @@ GiveShuckle:
 
 ; Level 15 Shuckle.
 	ld a, SHUCKLE
+	static_to_live SPECIES_OWNER_FIELD
 	ld [wCurPartySpecies], a
 	ld a, 15
 	ld [wCurPartyLevel], a

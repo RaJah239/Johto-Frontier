@@ -7,9 +7,25 @@ def advance_text(game, count):
 
 
 def reach_town(game):
+    """The starter route depends on boot timing, which a rebuild can shift:
+    retry from the pristine state with a small title-screen skew."""
+    base = game.save_state()
+    failure = None
+    for skew in (0, 37, 11, 23, 53, 71):
+        try:
+            return _reach_town(game, skew)
+        except AssertionError as error:
+            failure = error
+            game.load_state(base)
+            game.hits.clear()
+    raise failure
+
+
+def _reach_town(game, skew):
     for name in ("_TitleScreen", "MainMenuJoypadLoop", "NewGame", "PlayerEvents"):
         game.hook(name)
     game.until(lambda: "_TitleScreen" in game.hits, limit=4000, button="a")
+    game.tick(skew)
     game.until(lambda: "MainMenuJoypadLoop" in game.hits, limit=2000,
                button="start")
     game.until(lambda: "NewGame" in game.hits, limit=2000, button="a")

@@ -59,12 +59,30 @@ Pokedex_ReadOrderWord::
 
 ; BC = full global index -> display/live boundary. No dynamic allocation.
 Pokedex_SetSelectedIndex:
+IF DEF(DYNAMIC_SPECIES)
+	; Bind the word to a live handle first. The cursor word and the live
+	; cell are published together; an unavailable word publishes cell 0, as
+	; the static bridge does.
+	push bc
+	ld h, b
+	ld l, c
+	ld b, SPECIES_OWNER_DEX
+	newfarcall DynAcquireWord
+	jr nc, .bound
+	xor a
+.bound
+	pop bc
+	ld [wTempSpecies], a
+	st_word wDexSelectedIndex, bc
+	ret
+ELSE
 	st_word wDexSelectedIndex, bc
 	ld h, b
 	ld l, c
 	newfarcall GetStaticSpeciesID
 	ld [wTempSpecies], a
 	ret
+ENDC
 
 ; Print a little-endian word at DE with the original three-digit interface.
 ; A word above 999 is explicit overflow (???), not a truncated number.

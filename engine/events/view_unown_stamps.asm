@@ -57,6 +57,7 @@ _ViewUnown:
 	call WaitBGMap
 
 	ld a, UNOWN
+	static_to_live SPECIES_OWNER_DEX
 	ld [wCurPartySpecies], a
 	xor a
 	ld [wTempMonDVs], a
@@ -125,6 +126,7 @@ _ViewUnown:
 	inc a
 	ld [wUnownLetter], a
 	ld a, UNOWN
+	static_to_live SPECIES_OWNER_DEX
 	ld [wCurPartySpecies], a
 	xor a
 	ld [wBoxAlignment], a

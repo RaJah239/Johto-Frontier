@@ -1183,6 +1183,7 @@ PrepareOverworldMove:
 	ld a, [hl]
 	jr z, .got_species
 	ld a, PIDGEOT
+	static_to_live SPECIES_OWNER_FIELD
 
 .got_species
 	ld [wOverworldMoveSpecies], a

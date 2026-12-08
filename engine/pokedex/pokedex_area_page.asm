@@ -530,7 +530,7 @@ Pokedex_Parse_grass:
 	push bc ; % and NUM_GRASSMON
 .map_loop
 	ld a, BANK(JohtoGrassWildMons)
-	call GetFarSpeciesID ; complete species word, static adapter
+	call_far_species_live ; complete species word, static adapter
 	; a is species
 	inc hl ; species high byte
 	inc hl ; pointing to next mon lvl
@@ -762,7 +762,7 @@ Pokedex_Parse_surf:
 	push bc ; % and NUM_WATERMON
 .map_loop
 	ld a, BANK(JohtoWaterWildMons)
-	call GetFarSpeciesID ; complete species word, static adapter
+	call_far_species_live ; complete species word, static adapter
 	; a is species
 	inc hl ; species high byte
 	inc hl ; pointing to next mon lvl
@@ -972,7 +972,7 @@ Dex_Check_bugcontest:
 	; we arent at the end, so increment ptr by 1 and check species, that's all we care about
 	inc hl
 	ld a, BANK(ContestMons)
-	call GetFarSpeciesID ; complete species
+	call_far_species_live ; complete species
 	ld c, a ; pokemon species of entry in ContestMons
 	ld a, [wCurSpecies] ; current pokedex entry species
 	cp c
@@ -1028,7 +1028,7 @@ Pokedex_DetailedArea_bugcontest:
 	; we arent at the end, so increment ptr by 1 and check species, that's all we care about
 	inc hl
 	ld a, BANK(ContestMons)
-	call GetFarSpeciesID ; complete species
+	call_far_species_live ; complete species
 	ld c, a ; pokemon species of entry in ContestMons
 	ld a, [wCurSpecies] ; current pokedex entry species
 	cp c
@@ -1286,7 +1286,7 @@ Dex_Check_casino:
 	far_species_end BANK(CasinoMons)
 	jr z, .notfound
 	ld a, BANK(CasinoMons)
-	call GetFarSpeciesID
+	call_far_species_live
 	jr c, .loop_b
 	; we arent at the end yet, so this byte is the species
 	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
@@ -1326,7 +1326,7 @@ Pokedex_DetailedArea_casino:
 	far_species_end BANK(CasinoMons)
 	jr z, .donedone
 	ld a, BANK(CasinoMons)
-	call GetFarSpeciesID
+	call_far_species_live
 	jr c, .next_casino
 	; we arent at the end yet, so this byte is the species
 	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
@@ -1440,7 +1440,7 @@ Dex_Check_npctrades:
 	jr z, .notfound
 
 	ld a, BANK(NPCTrades)
-	call GetFarSpeciesID
+	call_far_species_live
 	jr c, .next_trade
 	
 	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
@@ -1492,7 +1492,7 @@ Pokedex_DetailedArea_npctrades:
 	jr z, .donedone
 
 	ld a, BANK(NPCTrades)
-	call GetFarSpeciesID
+	call_far_species_live
 	jr c, .return
 	
 	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
@@ -1578,7 +1578,7 @@ Dex_Print_TradeMon_Info:
 	ld a, [wTempSpecies]
 	push af ; real current mon species
 	ld a, BANK(NPCTrades)
-	call GetFarSpeciesID
+	call_far_species_live
 	jr c, .missing_trade_species
 	ld [wCurSpecies], a
 	ld [wTempSpecies], a
@@ -1673,7 +1673,7 @@ Dex_Check_eventmons:
 	far_species_end BANK(EventWildMons)
 	jr z, .notfound
 	ld a, BANK(EventWildMons)
-	call GetFarSpeciesID
+	call_far_species_live
 	jr c, .next_event
 	; we arent at the end yet, so this byte is the species
 	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
@@ -1701,7 +1701,7 @@ Pokedex_DetailedArea_eventmons:
 	far_species_end BANK(EventWildMons)
 	jr z, .donedone
 	ld a, BANK(EventWildMons)
-	call GetFarSpeciesID
+	call_far_species_live
 	jr c, .notfound
 
 	ld c, a ; pokemon species of entry in EventWildMons/GiftMons

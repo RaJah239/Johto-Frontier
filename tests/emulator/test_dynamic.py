@@ -388,3 +388,77 @@ def test_pc_deposit_withdraw_by_stable_word(high):
         assert 0 < handle <= 100 and handle != 41
         assert table_word(g, handle) == high
         assert g.read('wBufferMonAltSpecies') == bytes([handle])
+
+
+def fill_table(g, keep):
+    """Bind 100 distinct words; handles in keep stay as they are."""
+    raw = bytearray(g.read('wPokemonIndexTableEntries', 200))
+    used = {raw[2 * h - 2] | raw[2 * h - 1] << 8 for h in keep}
+    free = [w for w in range(1, 252) if w not in used]
+    random.Random(9).shuffle(free)
+    for h in range(1, 101):
+        if h in keep:
+            continue
+        raw[2 * h - 2:2 * h] = free.pop().to_bytes(2, 'little')
+    g.write('wPokemonIndexTableEntries', bytes(raw))
+    g.write('wPokemonIndexTableUsedSlots', bytes([100]))
+
+
+def test_forced_collection_in_real_wild_battle():
+    from opening import reach_town
+    from battle_setup import start_wild_battle
+    with Game() as g:
+        reach_town(g)
+        starter = g.read('wPartySpecies')[0]
+        word = table_word(g, starter)
+        fill_table(g, {starter})
+        assert g.read('wPokemonIndexTableUsedSlots') == bytes([100])
+        start_wild_battle(g)
+        wild = g.read('wEnemyMonSpecies')[0]
+        assert 0 < wild <= 100
+        # The starter binding survived the collection; the wild one resolves.
+        assert table_word(g, g.read('wPartySpecies')[0]) == word
+        assert 0 < table_word(g, wild) < 252
+
+
+def test_load_refused_without_mutation_when_pins_are_held():
+    """A foreign pin makes the load fail closed: the live party is untouched."""
+    from test_save_reload import _continue
+    with Game() as g:
+        _two_member_party(g, 256)
+        g.hook('StorageCommitDraft')
+        g.write('wOptions3', bytes((g.read('wOptions3')[0] | 8,)))
+        g.press('start', 60, 100)
+        g.until(lambda: 'StorageCommitDraft' in g.hits, limit=4000, button='a')
+        g.tick(120)
+        ram, rtc = g.export_cartridge()
+    with Game(ram=ram, rtc=rtc) as g:
+        _continue(g)
+        party = g.read('wPartySpecies', 3)
+        mon1 = g.read('wPartyMon1', 48)
+        # Hold one pin, then reload the saved game over the live one.
+        g.write('wPokemonIndexTableLockedEntries', bytes([party[0]]))
+        call_rom_routine(g, 'StorageProdLoadPokemonData', wram_bank=1)
+        r = g.gb.register_file
+        assert r.F & 0x10, 'load must fail with a foreign pin held'
+        assert g.read('wPartySpecies', 3) == party
+        assert g.read('wPartyMon1', 48) == mon1
+        assert g.read('wPokemonIndexTableLockedEntries', 30)[0] == party[0]
+        # Release the pin: the same load now succeeds and holds no pins.
+        g.write('wPokemonIndexTableLockedEntries', bytes(30))
+        call_rom_routine(g, 'StorageProdLoadPokemonData', wram_bank=1)
+        assert not g.gb.register_file.F & 0x10
+        assert g.read('wPokemonIndexTableLockedEntries', 30) == bytes(30)
+        assert table_word(g, g.read('wPartySpecies', 3)[1]) == 256
+
+
+def test_dex_selection_publishes_cursor_and_handle_together():
+    from opening import reach_town
+    with Game() as g:
+        reach_town(g)
+        for word in (1, 5, 150, 256):
+            call_rom_routine(g, 'Pokedex_SetSelectedIndex', bc=word, wram_bank=1)
+            sel = int.from_bytes(g.read('wDexSelectedIndex', 2), 'little')
+            handle = g.read('wTempSpecies')[0]
+            assert sel == word
+            assert 0 < handle <= 100 and table_word(g, handle) == word

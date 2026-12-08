@@ -477,6 +477,10 @@ ExpandBattleTowerCompactMonToTemp:
 	scf
 	ret
 .valid_species
+IF DEF(DYNAMIC_SPECIES)
+	static_to_live SPECIES_OWNER_FACILITY
+	jmp c, .invalid_species
+ENDC
 	ld de, wBT_OTTempMon1
 	ld [de], a
 	inc de

@@ -102,6 +102,17 @@ def main():
         # same complete battle data so builds are compared under equivalent conditions.
         for label, data in json.loads((ROOT / "tests/emulator/fixtures/bench_battle.json").read_text()).items():
             game.write(label, bytes.fromhex(data))
+        if "dynamic" in ROM.name:
+            # The fixture holds static IDs; the dynamic build keeps handles.
+            from harness import live_species
+            for label in ("wBattleMonSpecies", "wEnemyMonSpecies"):
+                game.write(label, bytes((live_species(game, game.read(label)[0]),)))
+            for label in ("wPartyCount", "wOTPartyCount"):
+                base = game.symbol(label)[1]
+                for offset in [1 + i for i in range(6)] + [8 + 48 * i for i in range(6)]:
+                    cell = game.gb.memory[1, base + offset]
+                    if cell not in (0, 0xff):
+                        game.gb.memory[1, base + offset] = live_species(game, cell)
         battle = game.save_state()
 
         # The startup endpoint must be a hook rather than Game.hook's observer.

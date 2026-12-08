@@ -61,10 +61,21 @@ CheckOwnMonAnywhere:
 	jr z, .next
 
 	; Check if the species is correct
+IF DEF(DYNAMIC_SPECIES)
+	; The buffer holds a live handle; wScriptVar a static ID. A species with
+	; no static ID cannot match one.
+	ld a, [wBufferMonAltSpecies]
+	live_to_static
+	ld d, a ; B and C hold the box and slot counters
+	ld a, [wScriptVar]
+	cp d
+	jr nz, .next
+ELSE
 	ld hl, wBufferMonAltSpecies
 	ld a, [wScriptVar]
 	cp [hl]
 	jr nz, .next
+ENDC
 
 	; Verify ID
 	ld hl, wBufferMonID

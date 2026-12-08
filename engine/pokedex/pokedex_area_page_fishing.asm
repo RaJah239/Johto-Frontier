@@ -382,7 +382,7 @@ Check_this_rod:
 	
 	inc hl
 	ld a, BANK(FishGroups)
-	call GetFarSpeciesID ; complete word in the rod table
+	call_far_species_live ; complete word in the rod table
 	jr c, .invalid_species
 	ld d, a
 	ld e, a
@@ -461,13 +461,13 @@ Dex_FishTimeGroupsGet:
 	add hl, bc
 	add hl, bc
 	ld a, BANK(TimeFishGroups)
-	call GetFarSpeciesID
+	call_far_species_live
 	ld d, a ; species 1
 	inc hl
 	inc hl
 	inc hl
 	ld a, BANK(TimeFishGroups)
-	call GetFarSpeciesID
+	call_far_species_live
 	ld e, a ; species 2
 .done	
 	pop af

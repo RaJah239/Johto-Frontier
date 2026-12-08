@@ -246,3 +246,14 @@ ELSE
 	call AddNTimes
 ENDC
 ENDM
+
+; ROM species word -> species byte for the dex pages. Release: the static ID.
+; Dynamic build: a live handle acquired for the dex owner, so the result
+; compares with and indexes like every other live species cell.
+MACRO call_far_species_live
+IF DEF(DYNAMIC_SPECIES)
+	call GetFarSpeciesIDLive
+ELSE
+	call GetFarSpeciesID
+ENDC
+ENDM

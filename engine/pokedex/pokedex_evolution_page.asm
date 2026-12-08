@@ -152,7 +152,7 @@ ENDC
 .no_extra_1
 	inc hl ; species byte
 	ld a, BANK("Evolutions and Attacks")
-	call GetFarSpeciesID ; complete species word
+	call_far_species_live ; complete species word
 	ld [wNamedObjectIndex], a
 
 	; will be overwritten if we havent seen mon, and the option is enabled
@@ -290,7 +290,7 @@ IF DEF(EVOLVE_HELD)
 	inc hl
 	inc hl ; species byte
 	ld a, BANK("Evolutions and Attacks")
-	call GetFarSpeciesID ; complete stage 2 species word
+	call_far_species_live ; complete stage 2 species word
 	dec a
 	ld b, 0
 	ld c, a
@@ -1030,7 +1030,7 @@ EVO_set_multi_page_ptr:
 	inc hl
 	inc hl ; species byte
 	ld a, BANK("Evolutions and Attacks")
-	call GetFarSpeciesID ; complete stage 2 species word
+	call_far_species_live ; complete stage 2 species word
 	dec a
 	ld b, 0
 	ld c, a
