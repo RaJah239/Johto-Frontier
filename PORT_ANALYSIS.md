@@ -2861,6 +2861,14 @@ imported. Incompatible link exchanges stay disabled.
 
 Verification: m2a 15, m3d2 65, m3d4a 32, m3d4ar 46, m3d4b1 60, storage_images
 297, save_reload 1 pass; clean build, 23.68% free ROM.
-Benchmark: unpinned run gave 27/14/13/199 vs HEAD 27/8/8/199 because the Tower
-opponent differs per build (boot RNG phase). With the opponent pinned in both
-builds: HEAD 27/8/8/199, cutover 27/9/8/199.
+Benchmark: unpinned runs differed (14/13, later 9) because boot RNG gave each
+build different player IDs/DVs and opponent stats. With the complete battle
+data fixed (bench_battle.json) HEAD and cutover both read 27/8/8/199.
+
+Follow-up: a Factory scoped-commit failure injected at capture and at commit
+in the real entry flow restores the committed image, continues to the menu
+and never resets (test_m3d4b2.py). No reverted adversarial test could be
+found; related tests pass. Latency profile of a scoped commit (frames):
+committed-image selection 34 (two CRC32), draft copy 8, seal 26, mirror 27,
+map 5. A register-based CRC32 loop cut scoped commit 125 -> 101 and first
+save 89 -> 74; load measures 75. Integrity checks and recovery are unchanged.

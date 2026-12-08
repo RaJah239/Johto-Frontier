@@ -12,7 +12,7 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last reviewed baseline: 09240299e (approved M3d-4b.2a)
+Last reviewed baseline: 09240299e (approved M3d-4b.2a); M3d-4b.2b checkpoint 6130c3434
 Last verified commit: 58c38d850 (complete owners, isolated transactions and durable COW repair)
 
 ## Current Status
@@ -320,11 +320,29 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Stop for M3d-4b.2b review. Do not start dynamic activation (M3d-4b.3) or move
-conversion without approval. Open items for review: (1) production latency
-for scoped Tower/Factory/link commits (~56 frames each) is measured but not
-yet optimised; (2) benchmark battle_turn_startup reads 9 vs 8 baseline once the
-opponent is pinned (1-frame quantisation; unpinned runs differed by opponent,
-not storage cost); (3) one unexplained reset to Init was seen after a failed
-scoped commit in a Factory flow; not reproduced.
-Gameplay IDs stay static; 16 boxes / 320 visible slots / 348 records retained.
+Stop for M3d-4b.2b review. Do not start dynamic activation (M3d-4b.3), dynamic
+Pokemon IDs or move conversion without approval. Gameplay IDs stay static;
+16 boxes / 320 visible slots / 348 records retained.
+
+Acceptance follow-up (all verified on the final build):
+- Factory failed scoped commit: capture and commit failures injected into the
+  real Factory entry flow (test_m3d4b2.py) recover the committed image, keep
+  the Menu flow running and never reset. The single earlier reset was seen
+  only in an isolated routine probe (execution context destroyed) and could
+  not be reproduced in any real flow.
+- Adversarial test: no reverted test exists in history, stash or docs; the
+  adversarial M3d-3 owner test and all timing-sensitive tests pass. Nothing
+  unresolved was found.
+- Battle startup 8 vs 9: not a regression. Build-specific boot RNG gave
+  different player IDs/DVs and opponent stats. The benchmark now loads one
+  fixed battle fixture (tests/emulator/fixtures/bench_battle.json); both HEAD
+  and the cutover read 27 / 8 / 8 / 199 over five repeats.
+- Latency: CRC32 byte loop moved to registers (about 30% fewer cycles, same
+  results). Scoped commit 125 -> 101 frames, full overwrite 127 -> 103,
+  first save 89 -> 74, load 75 (small test save, single speed).
+  Remaining cost is four CRC passes plus byte copies; integrity checks kept.
+
+Verified: storage 297; smoke/harness 2; save_reload 1; battle 57 + 1
+unchanged xfail; m2a 15, m2b 23, m3a 45, m3b 40, m3c 86, m3d2 65, m3d3 49,
+m3d4a 32, m3d4ar 46, m3d4b1 60, m3d4b2 2; tools and content pass; Tower
+arrival 143 frames; benchmark 27 / 8 / 8 / 199.
