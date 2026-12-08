@@ -499,3 +499,22 @@ def test_factory_team_stores_words_and_reacquires_handles():
         assert [table_word(g, h) for h in handles] == words
         for n, h in enumerate(handles):
             assert g.read(f'wPartyMon{n + 1}Species') == bytes([h])
+
+
+def test_tower_generation_remembers_static_ids_never_handles():
+    from opening import reach_town
+    with Game() as g:
+        reach_town(g)
+        g.write('wBTChoiceOfLvlGroup', b'\x01')
+        g.write('sBTTrainers', b'\xff' * 7)
+        g.write('sNrOfBeatenBattleTowerTrainers', b'\x00')
+        call_rom_routine(g, 'LoadOpponentTrainerAndPokemon')
+        assert not g.gb.register_file.F & 0x10
+        _, base = g.symbol('wBT_OTMon1')
+        stride = g.symbol('wBT_OTMon2')[1] - base
+        party = [g.gb.memory[3, base + n * stride] for n in range(6)]
+        words = [table_word(g, h) for h in party]
+        assert all(0 < w < 252 for w in words) and len(set(words)) == 6
+        prev = [g.read(f'sBTMonPrevTrainer{n}')[0] for n in (1, 2, 3)]
+        assert prev == words[:3]  # static IDs, not the handles
+        assert prev != party[:3]

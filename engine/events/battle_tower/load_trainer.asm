@@ -103,7 +103,7 @@ LoadRandomBattleTowerMon:
 .FindARandomBattleTowerMon:
 	; Pick a compact mon from the pools of the selected challenge.
 	call PickRandomBattleTowerCompactMon
-	jr c, .invalid_pool
+	jr_dyn c, .invalid_pool
 	ld c, a ; selected species
 
 	; Ensure species uniqueness across the current generated team.
@@ -120,6 +120,7 @@ LoadRandomBattleTowerMon:
 
 .check_current_team_species
 	ld a, [hl]
+	live_to_static ; the team holds live species; c is a static ID
 	cp c
 	jr z, .current_team_duplicate
 	push bc
@@ -180,10 +181,13 @@ LoadRandomBattleTowerMon:
 	ld a, [sBTMonPrevTrainer3]
 	ld [sBTMonPrevPrevTrainer3], a
 	ld a, [wBT_OTMon1]
+	live_to_static ; the remembered opponents are persistent static IDs
 	ld [sBTMonPrevTrainer1], a
 	ld a, [wBT_OTMon2]
+	live_to_static ; the remembered opponents are persistent static IDs
 	ld [sBTMonPrevTrainer2], a
 	ld a, [wBT_OTMon3]
+	live_to_static ; the remembered opponents are persistent static IDs
 	ld [sBTMonPrevTrainer3], a
 	and a ; explicit success for the caller
 	jmp CloseSRAM
@@ -606,7 +610,7 @@ BattleTower_GenerateRandomPlayerParty:
 	push bc
 .find_unique_mon
 	call PickRandomBattleTowerCompactMon
-	jr c, .invalid_pool
+	jr_dyn c, .invalid_pool
 	ld c, a ; selected species
 	call .SelectedSpeciesAlreadyInPlayerTeam
 	jr c, .find_unique_mon
@@ -688,6 +692,7 @@ BattleTower_GenerateRandomPlayerParty:
 
 .current_team_loop
 	ld a, [hli]
+	live_to_static
 	cp c
 	jr z, .found
 	dec b
