@@ -222,3 +222,245 @@ def test_master_ball_captures_an_extended_species(town, word):
         assert species_word(g, g.read(f'wPartyMon{before + 1}Species')[0]) == word
         caught = g.read('wPokedexCaught', 64)
         assert caught[(word - 1) // 8] >> ((word - 1) % 8) & 1
+
+
+# --- trainer parties -------------------------------------------------------
+
+def trainer_pieces(g, word, level=50):
+    g.write('wOTPartyCount', b'\x00')
+    g.write('wOtherTrainerType', b'\x00')
+    g.write('wTrainerGroupBank', b'\x06')
+    g.gb.memory[6, 0x4000:0x4004] = [level, word & 255, word >> 8, 255]
+    call(g, 'ReadTrainerPartyPieces', a=0, de=0x4000)
+    return bool(g.gb.register_file.F & 0x10)
+
+
+@needs_fixtures
+@pytest.mark.parametrize('word', EXTENDED)
+def test_trainer_party_member_of_an_extended_species(town, word):
+    with Game() as g:
+        g.load_state(town)
+        assert not trainer_pieces(g, word)
+        assert g.read('wOTPartyCount') == b'\x01'
+        handle = g.read('wOTPartySpecies')[0]
+        assert 0 < handle <= 100 and table_word(g, handle) == word
+        assert g.read('wOTPartyMon1Species') == bytes([handle])
+        assert g.read('wOTPartyMon1Level') == b'\x32'
+
+
+@needs_fixtures
+@pytest.mark.parametrize('word', [332, 261, 330, 511, 513])
+def test_trainer_party_refuses_unavailable_words_without_substitution(town, word):
+    with Game() as g:
+        g.load_state(town)
+        assert trainer_pieces(g, word)
+        assert g.read('wOTPartyCount') == b'\x00'
+
+
+@needs_fixtures
+@pytest.mark.parametrize('word', [331, 512])
+def test_trainer_battle_ai_keeps_the_extended_identity(town, word):
+    """Trainer-mode AI turn against an extended enemy: it still is that word."""
+    from battle_setup import start_wild_battle
+    with Game() as g:
+        g.load_state(town)
+        start_wild_battle(g, enemy_species=word)
+        g.write('wBattleMode', b'\x02')
+        g.write('wTrainerClass', b'\x01')
+        g.write('wEnemyMonMoves', b'\xde\x53\x00\x00')
+        g.write('wEnemyMonPP', b'\x20\x20\x00\x00')
+        g.hits.discard('BattleMenu')
+        g.press('a', 2, 30)
+        g.press('a', 2, 30)
+        g.until(lambda: 'BattleMenu' in g.hits, limit=5000, button='a')
+        assert species_word(g, g.read('wEnemyMonSpecies')[0]) == word
+
+
+# --- evolution and pre-evolution --------------------------------------------
+
+@needs_fixtures
+@pytest.mark.parametrize('source,target,level', [(8, 331, 50), (331, 512, 10)])
+def test_level_evolution_into_an_extended_word(town, source, target, level):
+    with Game() as g:
+        g.load_state(town)
+        bind(g, source, 77)
+        g.write('wCurPartyMon', b'\x00')
+        g.write('wEvolutionOldSpecies', b'\x4d')
+        g.write('wPartyMon1Species', b'\x4d')
+        g.write('wPartyMon1Item', b'\x00')
+        g.write('wForceEvolution', b'\x00')
+        g.write('wLinkMode', b'\x00')
+        g.write('wPartyMon1Level', bytes([level - 1]))
+        call(g, 'CheckHowToEvolve')
+        assert g.gb.register_file.F & 0x80  # not eligible below the level
+    with Game() as g:
+        g.load_state(town)
+        bind(g, source, 77)
+        g.write('wCurPartyMon', b'\x00')
+        g.write('wEvolutionOldSpecies', b'\x4d')
+        g.write('wPartyMon1Species', b'\x4d')
+        g.write('wPartyMon1Item', b'\x00')
+        g.write('wForceEvolution', b'\x00')
+        g.write('wLinkMode', b'\x00')
+        g.write('wPartyMon1Level', bytes([level]))
+        call(g, 'CheckHowToEvolve')
+        assert not g.gb.register_file.F & 0x80
+        assert g.gb.register_file.A == ((target & 255) | (target >> 8))
+
+
+@needs_fixtures
+def test_pre_evolution_chain_walks_extended_words_down_to_the_basic_form(town):
+    with Game() as g:
+        g.load_state(town)
+        bind(g, 512, 77)
+        g.write('wCurPartySpecies', b'\x4d')
+        call(g, 'GetPreEvolution')
+        assert g.gb.register_file.F & 0x10
+        h = g.read('wCurPartySpecies')[0]
+        assert table_word(g, h) == 331
+    with Game() as g:
+        g.load_state(town)
+        bind(g, 331, 77)
+        g.write('wCurPartySpecies', b'\x4d')
+        call(g, 'GetPreEvolution')
+        assert g.gb.register_file.F & 0x10
+        assert table_word(g, g.read('wCurPartySpecies')[0]) == 8
+    with Game() as g:
+        g.load_state(town)
+        bind(g, 8, 77)
+        g.write('wCurPartySpecies', b'\x4d')
+        call(g, 'GetPreEvolution')
+        assert not g.gb.register_file.F & 0x10  # basic form
+
+
+# --- Tower history, Factory, rollback ---------------------------------------
+
+def history_words(g):
+    bank, addr = g.symbol('sBTMonPrevTrainer1')
+    raw = bytes(g.gb.memory[bank, addr:addr + 12])
+    return [raw[i] | raw[i + 1] << 8 for i in range(0, 12, 2)]
+
+
+@needs_fixtures
+def test_tower_history_stores_and_compares_complete_words(town):
+    with Game() as g:
+        g.load_state(town)
+        bind(g, 331, 60)
+        bind(g, 512, 61)
+        bind(g, 75, 62)
+        bank, addr = g.symbol('sBTMonPrevTrainer1')
+        g.gb.memory[bank, addr:addr + 12] = [0] * 12
+        call(g, 'OpenSRAM', a=bank)
+        for n, handle in enumerate((60, 61, 62)):
+            call(g, 'BattleTowerStoreHistoryWord', a=handle, hl=addr + 2 * n)
+        assert history_words(g)[:3] == [331, 512, 75]
+    bwank = None
+    for cand, want in ((331, True), (75, True), (512, True), (587, False), (843, False),
+                       (76, False)):
+        with Game() as g:
+            g.load_state(town)
+            bank, addr = g.symbol('sBTMonPrevTrainer1')
+            g.gb.memory[bank, addr:addr + 12] = [75, 1, 0, 2, 75, 0, 0, 0, 0, 0, 0, 0]
+            cb, ca = g.symbol('wBTCandidateWord')
+            g.gb.memory[cb, ca:ca + 2] = [cand & 255, cand >> 8]
+            call(g, 'OpenSRAM', a=bank)
+            call(g, 'BattleTowerCandidateInHistory', wram_bank=cb)
+            assert bool(g.gb.register_file.F & 0x10) == want, cand
+
+
+@needs_fixtures
+def test_factory_exchange_brings_in_an_extended_offer():
+    from test_dynamic import _six_member_party
+    team = [25, 100, 150, 200, 50, 60]
+    offers = [10, 11, 331, 512, 14, 256]
+    with Game() as g:
+        handles = _six_member_party(g, team)
+        call(g, 'BattleFactory_SaveTeam')
+        for word, handle in zip(offers, handles):
+            bind(g, word, handle)
+        call(g, 'BattleFactory_SaveOffers')
+        g.write('sFactoryOutCount', b'\x01')
+        g.write('sFactoryInCount', b'\x01')
+        g.write('sFactoryOutSlots', b'\x02')
+        g.write('sFactoryInSlots', b'\x03')
+        call(g, 'BattleFactory_CommitExchange')
+        assert not g.gb.register_file.F & 0x10
+        want = list(team)
+        want[2] = 512
+        got = [species_word(g, b) for b in g.read('wPartySpecies', 6)]
+        assert got == want
+
+
+@needs_fixtures
+@pytest.mark.parametrize('word', [331, 512])
+def test_forced_collection_in_a_wild_battle_with_an_extended_species(town, word):
+    from battle_setup import start_wild_battle
+    from test_dynamic import fill_table
+    with Game() as g:
+        g.load_state(town)
+        starter = g.read('wPartySpecies')[0]
+        start_word = table_word(g, starter)
+        fill_table(g, {starter})
+        patch_route1_grass(g, word)
+        start_wild_battle(g)
+        enemy = g.read('wEnemyMonSpecies')[0]
+        assert species_word(g, enemy) == word
+        assert table_word(g, g.read('wPartySpecies')[0]) == start_word
+
+
+@needs_fixtures
+@pytest.mark.parametrize('word', [331, 512])
+def test_forced_collection_for_an_extended_trainer_member_keeps_the_party(town, word):
+    from test_dynamic import fill_table
+    with Game() as g:
+        g.load_state(town)
+        starter = g.read('wPartySpecies')[0]
+        start_word = table_word(g, starter)
+        fill_table(g, {starter})
+        assert not trainer_pieces(g, word)
+        handle = g.read('wOTPartySpecies')[0]
+        assert table_word(g, handle) == word
+        assert table_word(g, g.read('wPartySpecies')[0]) == start_word
+
+
+@needs_fixtures
+def test_extended_trainer_member_fails_closed_when_no_handle_can_be_acquired(town):
+    with Game() as g:
+        g.load_state(town)
+        starter = g.read('wPartySpecies')[0]
+        start_word = table_word(g, starter)
+        g.write('wIndexCollectionGuard', b'\x01')
+        from test_dynamic import fill_table
+        fill_table(g, {starter})
+        assert trainer_pieces(g, 331)
+        assert g.read('wOTPartyCount') == b'\x00'
+        assert table_word(g, g.read('wPartySpecies')[0]) == start_word
+
+
+@needs_fixtures
+def test_pre_evolution_search_fails_closed_without_a_handle_and_never_substitutes(town):
+    from test_dynamic import fill_table
+    with Game() as g:
+        g.load_state(town)
+        bind(g, 512, 77)
+        fill_table(g, {77})
+        bind(g, 512, 77)
+        g.write('wIndexCollectionGuard', b'\x01')
+        g.write('wCurPartySpecies', b'\x4d')
+        call(g, 'GetPreEvolution')
+        assert not g.gb.register_file.F & 0x10
+        assert g.read('wCurPartySpecies') == b'\x4d'
+        assert g.read('wPokemonIndexTableLockedEntries', 30) == bytes(30)
+
+
+@needs_fixtures
+def test_acquiring_the_same_extended_word_twice_returns_one_handle(town):
+    with Game() as g:
+        g.load_state(town)
+        got = []
+        for _ in range(2):
+            call(g, 'DynAcquireWord', bc=0x0100 | 1, hl=331, wram_bank=5)
+            r = g.gb.register_file
+            assert not r.F & 0x10
+            got.append(r.A)
+        assert got[0] == got[1] and table_word(g, got[0]) == 331

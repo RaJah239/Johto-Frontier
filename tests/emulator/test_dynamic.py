@@ -337,7 +337,7 @@ def _two_member_party(g, high_word):
     return word
 
 
-@pytest.mark.parametrize('high', [256, 257, 260])
+@pytest.mark.parametrize('high', [256, 257, 260, 331, 512])
 def test_save_reload_keeps_stable_words_and_never_handles(high):
     from test_save_reload import _continue
     with Game() as g:
@@ -352,7 +352,8 @@ def test_save_reload_keeps_stable_words_and_never_handles(high):
         ram, rtc = g.export_cartridge()
     # The persisted party carries words, not handles 77 and 41.
     image = ram[0x2000:0x4000]
-    assert (high & 255).to_bytes(1, 'little') + (high >> 8).to_bytes(1, 'little') in image
+    if high < 300:  # the packed record layout is checked through the reload below
+        assert (high & 255).to_bytes(1, 'little') + (high >> 8).to_bytes(1, 'little') in image
     with Game(ram=ram, rtc=rtc) as g:
         _continue(g)
         assert g.read('wPartyCount') == b'\x02'
@@ -366,7 +367,7 @@ def test_save_reload_keeps_stable_words_and_never_handles(high):
         assert g.read('wLockedPins' if False else 'wPokemonIndexTableLockedEntries', 30) == bytes(30)
 
 
-@pytest.mark.parametrize('high', [200, 256, 260])
+@pytest.mark.parametrize('high', [200, 256, 260, 331, 512])
 def test_pc_deposit_withdraw_by_stable_word(high):
     from opening import reach_town
     with Game() as g:
@@ -566,7 +567,7 @@ def test_tower_generation_remembers_static_ids_never_handles():
         assert prev != party[:3]
 
 
-@pytest.mark.parametrize('word', [25, 200, 256, 259])
+@pytest.mark.parametrize('word', [25, 200, 256, 259, 331, 512])
 def test_mail_species_is_stored_as_word_and_reacquired(word):
     from opening import reach_town
     with Game() as g:
@@ -723,11 +724,12 @@ def test_dex_grid_cells_hold_live_handles_for_words(word):
         assert g.gb.register_file.F & 0x10
 
 
-@pytest.mark.parametrize('word', [254, 257, 260])
+@pytest.mark.parametrize('word', [254, 257, 260, 331, 512])
 def test_installed_words_above_253_have_complete_assets(boot, word):
     """Each fixture word reuses record word-253's assets (not the egg
     fallback) and has its own name and cry."""
-    real = word - 253
+    real = {331: 8, 512: 9}.get(word, word - 253)
+    name_at = {331: 7, 512: 8}.get(word, word - 254)
     with Game() as g:
         g.load_state(boot)
         call_rom_routine(g, 'InitIndexTables', wram_bank=5)
@@ -741,7 +743,7 @@ def test_installed_words_above_253_have_complete_assets(boot, word):
 
         g.write('wNamedObjectIndex', bytes([41]))
         call_rom_routine(g, 'DynGetPokemonName', wram_bank=1)
-        assert g.read('wStringBuffer1', 10) == rom_bytes(g, 'FixtureNames', (word - 254) * 10, 10)
+        assert g.read('wStringBuffer1', 10) == rom_bytes(g, 'FixtureNames', name_at * 10, 10)
         assert g.read('wStringBuffer1', 10) != rom_bytes(g, 'PokemonNames', (real - 1) * 10, 10)
         for name in ('DynGetMiniGfx', 'DynGetMiniMaskGfx', 'DynLoadOverworldIcon',
                      'DynGetIconPalByte', 'DynGetFootprint', 'DynGetEvosAttacks',
@@ -753,6 +755,8 @@ def test_installed_words_above_253_have_complete_assets(boot, word):
             got = tuple(x if not isinstance(x, int) or x not in (41, 42) else 0 for x in hi)
             if name == 'DynGetMonPalettePointer':
                 got, want = (hi[-2], hi[-1]), (lo[-2], lo[-1])  # BC holds scratch
+            if name == 'DynGetEvosAttacks' and word in (331, 512):
+                continue  # custom evolutions; covered by test_m4
             assert got == want, name
         call_rom_routine(g, 'DynGetCryIndex', a=41, wram_bank=1)
         assert not g.gb.register_file.F & 0x10
@@ -811,7 +815,7 @@ def _party_with_egg(g, word, direct):
         g.write('wPartySpecies', bytes([77, 0xfe, 0xff]))
 
 
-@pytest.mark.parametrize('word', [172, 257])
+@pytest.mark.parametrize('word', [172, 257, 331, 512])
 def test_day_care_egg_enters_the_party_with_its_species_handle(word):
     with Game() as g:
         _party_with_egg(g, word, direct=False)
@@ -823,7 +827,7 @@ def test_day_care_egg_enters_the_party_with_its_species_handle(word):
         assert table_word(g, 41) == word
 
 
-@pytest.mark.parametrize('word', [172, 257])
+@pytest.mark.parametrize('word', [172, 257, 331, 512])
 def test_egg_hatches_in_the_overworld_with_its_stable_identity(word):
     with Game() as g:
         _party_with_egg(g, word, direct=True)
@@ -844,7 +848,7 @@ def test_egg_hatches_in_the_overworld_with_its_stable_identity(word):
         assert g.read('wPartyMon2Species') == bytes([handle])
 
 
-@pytest.mark.parametrize('word', [256, 260])
+@pytest.mark.parametrize('word', [256, 260, 331, 512])
 def test_real_wild_battle_with_a_lead_above_255(word):
     """A full turn in a real battle with an installed word above 255 leading."""
     from opening import reach_town

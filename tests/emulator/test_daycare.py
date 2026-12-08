@@ -165,7 +165,7 @@ def test_bred_egg_above_255_hatches(town, word):
     _hatch(town, word, word)
 
 
-@pytest.mark.parametrize('mother,egg', [(2, 1)] + ([(257, 257)] if HAS_FIXTURES else []))
+@pytest.mark.parametrize('mother,egg', [(2, 1)] + ([(257, 257), (512, 8)] if HAS_FIXTURES else []))
 def test_bred_egg_enters_the_party(town, mother, egg):
     with Game() as g:
         g.load_state(town)
@@ -208,3 +208,21 @@ def test_breeding_with_a_full_table_keeps_the_parents_and_roots_the_egg(town, mo
         assert word_of(g, g.read('wBreedMon1Species')[0]) == DITTO
         assert word_of(g, g.read('wBreedMon2Species')[0]) == mother
         assert word_of(g, g.read('wPartySpecies')[0]) == word_of(g, 77)
+
+
+@pytest.mark.parametrize('mother,egg', [(331, 8), (512, 8)])
+def test_breeding_extended_evolved_forms_yields_the_basic_word(town, mother, egg):
+    if not HAS_FIXTURES:
+        pytest.skip('words above 253 exist only in the fixtures build')
+    with Game() as g:
+        for pair in ((DITTO, mother), (mother, DITTO)):
+            g.load_state(town)
+            setup_pair(g, *pair)
+            assert word_of(g, init_breeding(g)) == egg
+
+
+@pytest.mark.parametrize('mother,egg', [(331, 8), (512, 8)])
+def test_bred_extended_evolved_egg_hatches(town, mother, egg):
+    if not HAS_FIXTURES:
+        pytest.skip('words above 253 exist only in the fixtures build')
+    _hatch(town, mother, egg)
