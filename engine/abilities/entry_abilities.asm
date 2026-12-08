@@ -628,6 +628,7 @@ SnowCloakReady::
 	or [hl]
 	jr z, .no_pop
 	pop af
+	live_to_static
 	ld hl, SnowCloakPokemon
 	call IsInByteArray
 	ret nc

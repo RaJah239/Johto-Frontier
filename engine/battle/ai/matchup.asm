@@ -1463,10 +1463,7 @@ MSim_LoadCandidate:
 
 	; types
 	ld a, [wEnemyMonSpecies]
-	dec a
-	ld hl, BaseData + BASE_TYPES - 1
-	ld bc, BASE_DATA_ROM_SIZE
-	call AddNTimes
+	base_data_field_ptr BASE_TYPES
 	ld a, BANK(BaseData)
 	call GetFarWord
 	ld a, l

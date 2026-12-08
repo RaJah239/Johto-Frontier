@@ -19,6 +19,7 @@ IsObliviousSpeciesRaw:
 	push hl
 	push de
 	push bc
+	live_to_static
 	ld hl, ObliviousPokemon
 	call IsInByteArray
 	jmp PopBCDEHL

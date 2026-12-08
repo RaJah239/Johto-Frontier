@@ -14,6 +14,7 @@ HandleWaterproof:
 	ret nz
 
 	call GetDefensiveSpecies
+	live_to_static
 	ld hl, WaterproofPokemon
 	call IsInByteArray
 	ret nc
@@ -41,6 +42,7 @@ HandleFlameWard:
 	ret nz
 
 	call GetDefensiveSpecies
+	live_to_static
 	ld hl, FlameWardPokemon
 	call IsInByteArray
 	ret nc
@@ -68,6 +70,7 @@ HandleGrounded:
 	ret nz
 
 	call GetDefensiveSpecies
+	live_to_static
 	ld hl, GroundedPokemon
 	call IsInByteArray
 	ret nc
@@ -95,6 +98,7 @@ HandleImmunity:
 	ret nz
 
 	call GetDefensiveSpecies
+	live_to_static
 	ld hl, ImmunityPokemon
 	call IsInByteArray
 	ret nc
@@ -134,6 +138,7 @@ HandleLevitate:
 	ret nz
 
 	call GetDefensiveSpecies
+	live_to_static
 	ld hl, LevitatePokemon
 	call IsInByteArray
 	ret nc

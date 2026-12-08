@@ -261,3 +261,21 @@ def test_new_game_starters_are_handles_for_the_static_species(tmp_path):
         reach_town(g)
         static_ids = list(g.read('wPartySpecies', 3))
     assert dyn_words == static_ids
+
+
+def test_real_wild_battle_uses_handles_for_party_and_enemy():
+    from opening import reach_town
+    from battle_setup import start_wild_battle
+    with Game() as g:
+        reach_town(g)
+        start_wild_battle(g)
+        words = table_words(g)
+        player = g.read('wBattleMonSpecies')[0]
+        enemy = g.read('wEnemyMonSpecies')[0]
+        assert 1 <= player <= len(words) and 1 <= enemy <= len(words)
+        pw, ew = words[player - 1], words[enemy - 1]
+        assert 1 <= pw <= 251 and 1 <= ew <= 251
+        seen = g.read('wPokedexSeen', 32)
+        assert seen[(ew - 1) // 8] >> ((ew - 1) % 8) & 1, 'enemy not marked seen by word'
+        assert int.from_bytes(g.read('wEnemyMonMaxHP', 2), 'big') > 0
+        assert g.read('wEnemyMonLevel')[0] > 0

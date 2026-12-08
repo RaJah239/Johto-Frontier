@@ -21,6 +21,7 @@ IsSuctionCupsSpeciesRaw:
 	push hl
 	push de
 	push bc
+	live_to_static
 	ld hl, SuctionCupsPokemon
 	call IsInByteArray
 	jmp PopBCDEHL
@@ -39,6 +40,7 @@ PartyHasSuctionCups::
 	ld a, [hli]
 	push hl
 	push bc
+	live_to_static
 	ld hl, SuctionCupsPokemon
 	call IsInByteArray
 	pop bc

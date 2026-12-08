@@ -526,6 +526,7 @@ TryEnemyFlee:
 
 	push bc
 	ld a, [wTempEnemyMonSpecies]
+	live_to_static
 	ld hl, SometimesFleeMons
 	call IsInByteArray
 	pop bc
@@ -1075,6 +1076,7 @@ ResidualDamage:
 ; ==== Ability: Bad Dreams ====
 ; =============================
 	call GetOpposingMon
+	live_to_static
 	ld hl, BadDreamsPokemon
 	call IsInByteArray
 	jr nc, .not_nightmare
@@ -6074,12 +6076,18 @@ endr
 	call CopyBytes
 
 ; Saw this mon
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wTempEnemyMonSpecies]
+	dec a
+	call SetSeenMon
+ELSE
 	ld a, [wTempEnemyMonSpecies]
 	dec a
 	ld c, a
 	ld b, SET_FLAG
 	ld hl, wPokedexSeen
 	predef SmallFarFlagAction
+ENDC
 
 	ld hl, wEnemyMonStats
 	ld de, wEnemyStats

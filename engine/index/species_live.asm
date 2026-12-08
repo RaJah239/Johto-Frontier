@@ -546,3 +546,19 @@ DynCpStaticLiveHL::
 	or 1 ; NZ
 	pop bc
 	ret
+
+; A = live species byte -> HL = ROM address of its BaseData record. An
+; unavailable identity yields the first record. BC/DE preserved.
+DynGetBaseDataPtr::
+	push bc
+	push de
+	call SpeciesLiveWord
+	jr c, .first
+	newfarcall GetSpeciesBaseDataPointer
+	jr nc, .done
+.first
+	ld hl, BaseData
+.done
+	pop de
+	pop bc
+	ret

@@ -8,6 +8,7 @@
 
 PressureDeductPP::
 	call GetOpposingMon
+	live_to_static
 	ld hl, PressurePokemon
 	call IsInByteArray
 	ret nc

@@ -137,10 +137,7 @@ AI_PredictSwitchIn:
 
 .LoadTypes:
 ; a = species: wAIPredictTypes = its types.
-	dec a
-	ld hl, BaseData + BASE_TYPES - 1
-	ld bc, BASE_DATA_ROM_SIZE
-	call AddNTimes
+	base_data_field_ptr BASE_TYPES
 	ld de, wAIPredictTypes
 	ld bc, 2
 	ld a, BANK(BaseData)

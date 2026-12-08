@@ -231,3 +231,18 @@ IF DEF(DYNAMIC_SPECIES)
 .done\@
 ENDC
 ENDM
+
+; A = species -> HL = ROM address of field \1 (a BASE_* offset) in its BaseData
+; record, like the release's dec a / AddNTimes sequence. Clobbers A, BC.
+MACRO base_data_field_ptr
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetBaseDataPtr
+	ld bc, \1 - 1
+	add hl, bc
+ELSE
+	dec a
+	ld hl, BaseData + \1 - 1
+	ld bc, BASE_DATA_ROM_SIZE
+	call AddNTimes
+ENDC
+ENDM

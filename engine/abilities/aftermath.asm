@@ -19,6 +19,7 @@ AftermathOnKO::
 	ret z
 
 	call GetOpposingMon
+	live_to_static
 	ld hl, AftermathPokemon
 	call IsInByteArray
 	ret nc

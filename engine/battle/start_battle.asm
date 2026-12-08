@@ -47,7 +47,7 @@ PlayBattleMusic:
 	ld a, [wPersistentBattleMusicOverride]
 	ld e, a
 	or d
-	jr nz, .done
+	jr_dyn nz, .done
 
 ; Tower and Factory battles use their facility themes,
 ; regardless of the sampled trainer class
@@ -68,6 +68,7 @@ PlayBattleMusic:
 	jr nz, .trainermusic
 
 	ld a, [wTempEnemyMonSpecies]
+	live_to_static
 	ld hl, BattleMusic_Legendaries
 	call .loadfromarray
 	jr c, .done

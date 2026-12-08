@@ -23,6 +23,7 @@ IsOvercoatSpeciesRaw:
 	push hl
 	push de
 	push bc
+	live_to_static
 	ld hl, OvercoatPokemon
 	call IsInByteArray
 	jmp PopBCDEHL

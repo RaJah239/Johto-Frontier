@@ -170,10 +170,7 @@ AreThePlayerMonMovesEffectiveAgainstOTMon:
 	ld b, 0
 	add hl, bc ; increment hl to to current enemy mon in the loop
 	ld a, [hl] ; a is the current enemy mon
-	dec a
-	ld hl, BaseData + BASE_TYPES - 1
-	ld bc, BASE_DATA_ROM_SIZE
-	call AddNTimes ; increment hl to the current enemy mon type
+	base_data_field_ptr BASE_TYPES ; increment hl to the current enemy mon type
 	ld de, wEnemyMonType
 	ld bc, BASE_CATCH_RATE - BASE_TYPES
 	ld a, BANK(BaseData)

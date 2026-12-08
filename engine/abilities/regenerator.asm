@@ -53,6 +53,7 @@ RegeneratorShow:
 .Show:
 	call GetCurrentMon ; a = species, hl = its HP (then max HP)
 	push hl
+	live_to_static
 	ld hl, RegeneratorPokemon
 	call IsInByteArray
 	pop hl

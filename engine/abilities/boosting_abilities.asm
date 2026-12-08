@@ -47,6 +47,7 @@ CheckIfHardModeAndBoost:
 
 HandleGuts:
 	call GetCurrentMon
+	live_to_static
 	ld hl, GutsPokemon
 	call IsInByteArray
 	ret nc
@@ -69,6 +70,7 @@ INCLUDE "data/abilities/attack_boosting_abilities/guts_mons.asm"
 
 HandleRivalry:
 	call GetCurrentMon
+	live_to_static
 	ld hl, RivalryPokemon
 	call IsInByteArray
 	ret nc
@@ -109,6 +111,7 @@ HandleSandForce:
 
 	; boost damage of non stab moves that fit
 	call GetCurrentMon
+	live_to_static
 	ld hl, SandForcePokemon
 	call IsInByteArray
 	ret nc
@@ -137,6 +140,7 @@ INCLUDE "data/abilities/weather_abilities/sand_force_mons.asm"
 
 HandleTechnician:
 	call GetCurrentMon
+	live_to_static
 	ld hl, TechnicianPokemon
 	call IsInByteArray
 	ret nc
@@ -155,6 +159,7 @@ INCLUDE "data/abilities/attack_boosting_abilities/technician_mons.asm"
 HandleAnalytic:
 ; attacks do 1.3x when the user moves after the foe this turn
 	call GetCurrentMon
+	live_to_static
 	ld hl, AnalyticPokemon
 	call IsInByteArray
 	ret nc
@@ -179,6 +184,7 @@ HandleSheerForceBoost:
 
 HandleMultiscale:
 	call GetOpposingMon
+	live_to_static
 	ld hl, MultiscalePokemon
 	call IsInByteArray
 	ret nc
@@ -198,6 +204,7 @@ INCLUDE "data/abilities/defense_boosting_abilities/multiscale_mons.asm"
 
 HandleThickFat:
 	call GetOpposingMon
+	live_to_static
 	ld hl, ThickFatPokemon
 	call IsInByteArray
 	ret nc
@@ -224,6 +231,7 @@ INCLUDE "data/abilities/defense_boosting_abilities/thick_fat_mons.asm"
 ; handle the HP loss in engine/abilities/turn_end_abilities.asm 
 HandleSolarPowerBoost:
 	call GetCurrentMon
+	live_to_static
 	ld hl, SolarPowerPokemon
 	call IsInByteArray
 	ret nc
@@ -248,6 +256,7 @@ INCLUDE "data/abilities/weather_abilities/solar_power_mons.asm"
 
 HandleIronArm:
 	call GetCurrentMon
+	live_to_static
 	ld hl, IronArmPokemon
 	call IsInByteArray
 	ret nc
@@ -266,6 +275,7 @@ INCLUDE "data/abilities/attack_boosting_abilities/iron_arm_mons.asm"
 
 HandleZenFocus:
 	call GetCurrentMon
+	live_to_static
 	ld hl, ZenFocusPokemon
 	call IsInByteArray
 	ret nc
@@ -284,6 +294,7 @@ INCLUDE "data/abilities/attack_boosting_abilities/zen_focus_mons.asm"
 
 HandleRainSurge:
 	call GetCurrentMon
+	live_to_static
 	ld hl, RainSurgePokemon
 	call IsInByteArray
 	ret nc
@@ -307,6 +318,7 @@ INCLUDE "data/abilities/weather_abilities/rain_surge_mons.asm"
 
 HandlePillowFort:
 	call GetOpposingMon
+	live_to_static
 	ld hl, PillowFortPokemon
 	call IsInByteArray
 	ret nc
@@ -374,6 +386,7 @@ HandleMoveEnchancingAbilities:
 
 HandleSharpness:
 	call GetCurrentMon
+	live_to_static
 	ld hl, SharpnessPokemon
 	call IsInByteArray
 	ret nc
@@ -392,6 +405,7 @@ INCLUDE "data/abilities/attack_boosting_abilities/sharpness_mons.asm"
 
 HandleBallistics:
 	call GetCurrentMon
+	live_to_static
 	ld hl, BallisticsPokemon
 	call IsInByteArray
 	ret nc
@@ -404,12 +418,13 @@ HandleBallistics:
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ret c
-	jr FiftyPercentBoost
+	jr_dyn FiftyPercentBoost
 
 INCLUDE "data/abilities/attack_boosting_abilities/ballistics_mons.asm"
 
 HandleIronFist:
 	call GetCurrentMon
+	live_to_static
 	ld hl, IronFistPokemon
 	call IsInByteArray
 	ret nc
@@ -428,6 +443,7 @@ INCLUDE "data/abilities/attack_boosting_abilities/iron_fist_mons.asm"
 
 HandleStrongJaw:
 	call GetCurrentMon
+	live_to_static
 	ld hl, StrongJawPokemon
 	call IsInByteArray
 	ret nc

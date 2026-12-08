@@ -78,6 +78,7 @@ CheckUnburdenSide::
 	or [hl]
 	ret z ; fainted
 	ld a, b
+	live_to_static
 	ld hl, UnburdenPokemon
 	call IsInByteArray
 	ret nc

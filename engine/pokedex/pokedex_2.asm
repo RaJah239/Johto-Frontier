@@ -415,6 +415,7 @@ IF USE_GEN3_STYLE_TYPE_GFX == TRUE
  	ldh [rVBK], a
 .check_floatmon
 	ld a, [wCurSpecies]
+	live_to_static
 	ld hl, LevitatePokemon
 	call IsInByteArray
 	ret nc

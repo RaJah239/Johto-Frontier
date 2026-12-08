@@ -440,6 +440,7 @@ StatsScreen_InitUpperHalf:
 
 	; Place float icon if user levitates
 	ld a, [wCurPartySpecies]
+	live_to_static
 	ld hl, LevitatePokemon
 	call IsInByteArray
 	ret nc

@@ -413,6 +413,7 @@ IsEnemyStayInMon:
 	ret
 .not_capped
 	ld a, [wEnemyMonSpecies]
+	live_to_static
 	ld hl, StayInPokemon_AI
 	jmp IsInByteArray
 

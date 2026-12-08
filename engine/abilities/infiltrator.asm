@@ -12,6 +12,7 @@ InfiltratorBypass::
 	push de
 	push bc
 	call GetCurrentMon
+	live_to_static
 	ld hl, InfiltratorPokemon
 	call IsInByteArray
 	jr nc, .done

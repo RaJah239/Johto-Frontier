@@ -138,10 +138,7 @@ MSim_LoadPlayerMon:
 	ld bc, PARTYMON_STRUCT_LENGTH - MON_LEVEL
 	call CopyBytes
 	ld a, [wBattleMonSpecies]
-	dec a
-	ld hl, BaseData + BASE_TYPES - 1
-	ld bc, BASE_DATA_ROM_SIZE
-	call AddNTimes
+	base_data_field_ptr BASE_TYPES
 	ld de, wBattleMonType1
 	ld bc, 2
 	ld a, BANK(BaseData)

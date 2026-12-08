@@ -11,6 +11,7 @@ IsScrappySpecies::
 	push hl
 	push de
 	push bc
+	live_to_static
 	ld hl, ScrappyPokemon
 	call IsInByteArray
 	jmp PopBCDEHL

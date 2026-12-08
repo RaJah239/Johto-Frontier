@@ -17,31 +17,37 @@ KOBoost:
 .cont
 	ld a, b
 	pop bc
+	live_to_static
 	ld hl, MoxiePokemon
 	call IsInByteArray
 	jr c, .moxie
 
 	call GetCurrentMon
+	live_to_static
 	ld hl, IgnisPokemon
 	call IsInByteArray
 	jmp c, .ignis
 
 	call GetCurrentMon
+	live_to_static
 	ld hl, FlashStepPokemon
 	call IsInByteArray
 	jr c, .flash_step
 
 	call GetCurrentMon
+	live_to_static
 	ld hl, LifeDrainPokemon
 	call IsInByteArray
 	jmp c, .life_drain
 
 	call GetCurrentMon
+	live_to_static
 	ld hl, RenewalPokemon
 	call IsInByteArray
 	jmp c, .renewal
 
 	call GetCurrentMon
+	live_to_static
 	ld hl, BloodlustPokemon
 	call IsInByteArray
 	jmp c, .bloodlust

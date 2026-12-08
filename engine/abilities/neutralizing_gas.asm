@@ -25,6 +25,7 @@ IsNeutralizingGasSpecies::
 	push hl
 	push de
 	push bc
+	live_to_static
 	ld hl, NeutralizingGasPokemon
 	call IsInByteArray
 	jmp PopBCDEHL

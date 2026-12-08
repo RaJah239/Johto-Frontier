@@ -374,10 +374,7 @@ GetGender:
 ; itself is ignored.
 	push hl
 	ld a, [wCurPartySpecies]
-	dec a
-	ld hl, BaseData + BASE_GENDER - 1
-	ld bc, BASE_DATA_ROM_SIZE
-	call AddNTimes
+	base_data_field_ptr BASE_GENDER
 	ld a, BANK(BaseData)
 	call GetFarByte
 	pop hl
