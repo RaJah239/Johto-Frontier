@@ -3439,6 +3439,13 @@ Pokedex_LoadCurrentFootprint:
 	call Pokedex_GetSelectedMon
 
 Pokedex_LoadAnyFootprint:
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wTempSpecies]
+	newfarcall DynGetFootprint
+	ld hl, vTiles2 tile $6d
+	ld c, 4
+	jmp Request1bpp
+ELSE
 	ld a, [wTempSpecies]
 	dec a
 	and %11111000
@@ -3463,6 +3470,7 @@ Pokedex_LoadAnyFootprint:
 	ld hl, vTiles2 tile $6d ; $62 is vanilla location for footprints
 	lb bc, BANK(Footprints), 4
 	jmp Request1bpp
+ENDC
 
 Pokedex_LoadAllGFX:
 	call DisableLCD

@@ -299,3 +299,188 @@ DynLoadOverworldIcon::
 	ld e, l
 	ld c, 8
 	ret
+
+; Pokemon picture animation pointers, resolved from wPokeAnimSpecies. An
+; unavailable identity falls back to the egg data, as the Egg branch does.
+; \1 reader, \2 egg data, \3 bank var, \4 addr var
+MACRO dyn_poke_anim_body
+	ld a, [wPokeAnimSpecies]
+	call SpeciesLiveWord
+	jr c, .egg\@
+	ld a, [wPokeAnimUnownLetter]
+	ld e, a
+	newfarcall \1
+	jr nc, .got\@
+.egg\@
+	ld hl, \2
+	ld a, BANK(\2)
+.got\@
+	ld [\3], a
+	ld a, l
+	ld [\4], a
+	ld a, h
+	ld [\4 + 1], a
+	ret
+ENDM
+
+DynGetMonAnimPointer::
+	ld a, [wPokeAnimIdleFlag]
+	and a
+	jr nz, DynGetMonIdleAnimPointer
+	dyn_poke_anim_body GetSpeciesAnimationPointer, EggAnimation, wPokeAnimPointerBank, wPokeAnimPointerAddr
+DynGetMonIdleAnimPointer:
+	dyn_poke_anim_body GetSpeciesIdleAnimationPointer, EggAnimationIdle, wPokeAnimPointerBank, wPokeAnimPointerAddr
+DynGetMonFramesPointer::
+	dyn_poke_anim_body GetSpeciesFramesPointer, EggFrames, wPokeAnimFramesBank, wPokeAnimFramesAddr
+DynGetMonBitmaskPointer::
+	dyn_poke_anim_body GetSpeciesBitmaskPointer, EggBitmasks, wPokeAnimBitmaskBank, wPokeAnimBitmaskAddr
+
+; In: A = live species byte. Out: DE = footprint (4 tiles of 1bpp), B = bank.
+; An unavailable identity yields the first footprint, never stale data.
+DynGetFootprint::
+	call SpeciesLiveWord
+	jr c, .first
+	newfarcall GetSpeciesFootprintPointer
+	jr nc, .got
+.first
+	ld hl, Footprints
+	ld a, BANK(Footprints)
+.got
+	ld b, a
+	ld d, h
+	ld e, l
+	ret
+
+; In: A = live species byte. Out: HL = near pointer into the Evolutions and
+; Attacks bank; carry set (HL = 0) when unavailable. BC/DE preserved.
+DynGetEvosAttacks::
+	push bc
+	push de
+	call SpeciesLiveWord
+	jr c, .fail
+	newfarcall GetSpeciesEvosAttacksPointer
+	jr c, .fail
+	pop de
+	pop bc
+	and a
+	ret
+.fail
+	pop de
+	pop bc
+	ld hl, 0
+	scf
+	ret
+
+; Same for the egg move list; HL points into the EggMovePointers bank.
+DynGetEggMoves::
+	push bc
+	push de
+	call SpeciesLiveWord
+	jr c, .fail
+	newfarcall GetSpeciesEggMovePointer
+	jr c, .fail
+	pop de
+	pop bc
+	and a
+	ret
+.fail
+	pop de
+	pop bc
+	ld hl, 0
+	scf
+	ret
+
+; Pokedex entry: A = live species byte -> B = bank, DE = pointer (carry on
+; failure, BC = DE = 0). HL preserved.
+DynGetDexEntry::
+	push hl
+	call SpeciesLiveWord
+	jr c, .fail
+	newfarcall GetSpeciesDexEntryPointer
+	jr c, .fail
+	ld b, a
+	ld d, h
+	ld e, l
+	pop hl
+	and a
+	ret
+.fail
+	pop hl
+	ld bc, 0
+	ld d, b
+	ld e, b
+	scf
+	ret
+
+; A = live species byte -> A = static ID (the word, when ordinary); EGG stays
+; EGG. Carry and A = 0 when unresolved or not a static ID. BC/DE/HL preserved.
+DynLiveToStatic::
+	cp EGG
+	ret z
+	push bc
+	push de
+	push hl
+	call SpeciesLiveWord
+	jr c, .fail
+	ld a, b
+	and a
+	jr nz, .fail
+	ld a, c
+	cp NUM_POKEMON + 1
+	jr nc, .fail
+	pop hl
+	pop de
+	pop bc
+	and a
+	ret
+.fail
+	pop hl
+	pop de
+	pop bc
+	xor a
+	scf
+	ret
+
+; A = static species ID, B = SPECIES_OWNER_*. -> A = live byte. EGG and 0 pass
+; through. Carry and A = 0 when the ID is not ordinary or no slot can be found
+; even after one collection for the owner. BC/DE/HL preserved except B/C
+; (the macro saves BC).
+DynStaticToLive::
+	cp EGG
+	ret z
+	and a
+	ret z
+	push de
+	push hl
+	ld l, a
+	ld h, 0
+	push hl ; the word survives a failed attempt, which zeroes HL
+	ld c, 2 ; attempts: acquire, collect, acquire
+	ldh a, [rIE]
+	ld d, a
+	xor a
+	ldh [rIE], a
+.retry
+	pop hl
+	push hl
+	ld a, b
+	newfarcall TryAcquireSpeciesHandle
+	jr nc, .done
+	jr z, .fail ; rejected, not merely full
+	dec c
+	jr z, .fail
+	ld a, b
+	newfarcall CollectSpeciesForOwner
+	jr .retry
+.fail
+	xor a
+	scf
+.done
+	ld e, a
+	ld a, d
+	ldh [rIE], a
+	ld a, e
+	pop hl ; the word
+	pop hl
+	pop de
+	ret

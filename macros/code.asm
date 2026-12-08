@@ -186,3 +186,26 @@ ELSE
 	cp \1
 ENDC
 ENDM
+
+; Live species byte -> static species ID (A). Dynamic build: resolve the handle
+; to its stable word and keep it only when it is an ordinary static ID; carry
+; and A = 0 otherwise. Release: nothing. Preserves BC/DE/HL.
+MACRO live_to_static
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynLiveToStatic
+ENDC
+ENDM
+
+; Static species ID (A) -> live species byte for \1 (a SPECIES_OWNER_*
+; constant). Dynamic build: acquire a handle under that owner, collecting once
+; for that owner when the table is full; carry and A = 0 on failure. The
+; caller must have rooted every live handle it holds. Release: nothing.
+; Preserves BC/DE/HL.
+MACRO static_to_live
+IF DEF(DYNAMIC_SPECIES)
+	push bc
+	ld b, \1
+	newfarcall DynStaticToLive
+	pop bc
+ENDC
+ENDM

@@ -1036,4 +1036,25 @@ SpeciesIconPalTable:
 	species_table 1
 	species_run NUM_POKEMON, MonMenuIconPals, 1
 	db 0
+GetSpeciesDexEntryPointer::
+	ld hl, SpeciesDexEntryTable
+	jmp SpeciesFarEntry
+SpeciesDexEntryTable:
+	species_table 3
+	species_run NUM_POKEMON, PokedexDataPointerTable, 3
+	db 0
+GetSpeciesEvosAttacksPointer::
+	ld hl, SpeciesEvosAttacksTable
+	jmp SpeciesNearEntry
+SpeciesEvosAttacksTable:
+	species_table 2
+	species_run NUM_POKEMON, EvosAttacksPointers, 2
+	db 0
+GetSpeciesEggMovePointer::
+	ld hl, SpeciesEggMoveTable
+	jmp SpeciesNearEntry
+SpeciesEggMoveTable:
+	species_table 2
+	species_run NUM_POKEMON, EggMovePointers, 2
+	db 0
 ENDC

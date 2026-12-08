@@ -155,3 +155,63 @@ def test_icon_and_mini_resolve_permuted_handles(boot, seed):
             a, b, c, de, hl, f = regs(g)
             ptr = int.from_bytes(rom_bytes(g, 'IconPointers', word * 2, 2), 'little')
             assert de == ptr and c == 8
+
+
+@pytest.mark.parametrize('seed', [14, 15])
+def test_pic_animation_pointers_resolve_permuted_handles(boot, seed):
+    with Game() as g:
+        g.load_state(boot)
+        words = permute(g, seed)
+        sym = g.symbol
+        johto = None
+        for handle in (5, 31, 64, 99):
+            word = words[handle - 1]
+            g.write('wPokeAnimSpecies', bytes([handle]))
+            g.write('wPokeAnimUnownLetter', b'\x01')
+            for idle, table, dyn, var in ((0, 'AnimationPointers', 'DynGetMonAnimPointer', 'wPokeAnimPointer'),
+                                          (1, 'AnimationIdlePointers', 'DynGetMonAnimPointer', 'wPokeAnimPointer'),
+                                          (0, 'BitmasksPointers', 'DynGetMonBitmaskPointer', 'wPokeAnimBitmask'),
+                                          (0, 'FramesPointers', 'DynGetMonFramesPointer', 'wPokeAnimFrames')):
+                g.write('wPokeAnimIdleFlag', bytes([idle]))
+                call_rom_routine(g, dyn, wram_bank=g.symbol(var + 'Addr')[0])
+                want = int.from_bytes(rom_bytes(g, table, (word - 1) * 2, 2), 'little')
+                got = int.from_bytes(g.read(var + 'Addr', 2), 'little')
+                assert got == want, (handle, word, table)
+
+
+def static_to_live(g, static, owner=1):
+    call_rom_routine(g, 'DynStaticToLive', a=static, bc=owner << 8, wram_bank=1)
+    r = g.gb.register_file
+    return r.A, bool(r.F & 0x10)
+
+
+def live_to_static(g, live):
+    call_rom_routine(g, 'DynLiveToStatic', a=live, wram_bank=1)
+    r = g.gb.register_file
+    return r.A, bool(r.F & 0x10)
+
+
+@pytest.mark.parametrize('seed', [16, 17])
+def test_static_live_round_trip_and_collection(boot, seed):
+    with Game() as g:
+        g.load_state(boot)
+        words = permute(g, seed, count=60)
+        # an existing identity maps back to the same handle
+        want = words[9]
+        live, carry = static_to_live(g, want)
+        assert not carry and live == 10
+        assert live_to_static(g, live) == (want, False)
+        # a new identity gets a fresh handle and round-trips
+        absent = next(w for w in range(1, 252) if w not in words)
+        live, carry = static_to_live(g, absent)
+        assert not carry and live > 60
+        assert live_to_static(g, live) == (absent, False)
+        # EGG and zero pass through; garbage fails
+        assert static_to_live(g, 0xfe) == (0xfe, False)
+        assert live_to_static(g, 0)[1]
+        # full table: acquiring a new species forces a collection and succeeds
+        words = permute(g, seed + 100, count=100)
+        absent = next(w for w in range(1, 252) if w not in words)
+        live, carry = static_to_live(g, absent)
+        assert not carry
+        assert live_to_static(g, live) == (absent, False)

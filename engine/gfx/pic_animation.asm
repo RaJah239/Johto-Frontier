@@ -471,7 +471,7 @@ PokeAnim_StopWaitAnim:
 
 PokeAnim_IsUnown:
 	ld a, [wPokeAnimSpecies]
-	cp UNOWN
+	cp_species UNOWN
 	ret
 
 PokeAnim_IsEgg:
@@ -898,6 +898,9 @@ PokeAnim_GetAttrmapCoord:
 GetMonAnimPointer:
 	call PokeAnim_IsEgg
 	jr z, .egg
+IF DEF(DYNAMIC_SPECIES)
+	farjp DynGetMonAnimPointer
+ENDC
 
 	ld c, BANK(UnownAnimationPointers) ; aka BANK(UnownAnimationIdlePointers)
 	ld hl, UnownAnimationPointers
@@ -967,6 +970,9 @@ PokeAnim_GetFrontpicDims:
 GetMonFramesPointer:
 	call PokeAnim_IsEgg
 	jr z, .egg
+IF DEF(DYNAMIC_SPECIES)
+	farjp DynGetMonFramesPointer
+ENDC
 
 	call PokeAnim_IsUnown
 	lb bc, BANK(UnownFramesPointers), BANK(UnownsFrames)
@@ -1010,6 +1016,9 @@ GetMonFramesPointer:
 GetMonBitmaskPointer:
 	call PokeAnim_IsEgg
 	jr z, .egg
+IF DEF(DYNAMIC_SPECIES)
+	farjp DynGetMonBitmaskPointer
+ENDC
 
 	call PokeAnim_IsUnown
 	ld a, BANK(UnownBitmasksPointers)
