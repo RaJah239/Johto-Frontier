@@ -1028,7 +1028,7 @@ GetActiveSwarmSpeciesAndMap:
 	sub l
 	ld h, a
 	ld a, d
-	call GetFarSpeciesID
+	call_far_species_live ; the icon code takes a live species
 	jr c, .not_found
 	ld d, a
 	ld a, [wSwarmMapGroup]
@@ -1999,6 +1999,10 @@ PokegearPager_UpdateRowIcons:
 	ld hl, PagerCardIconSpecies
 	add hl, de
 	ld a, [hl]
+IF DEF(DYNAMIC_SPECIES)
+	static_to_live SPECIES_OWNER_FIELD
+	jr c, .hide
+ENDC
 	ld [wTempIconSpecies], a
 	ld a, [wPokegearPagerLoadNameBuffer]
 	push af
@@ -3237,6 +3241,7 @@ TownMapMon:
 	ld a, [hl]
 	jr z, .got_species
 	ld a, PIDGEOT
+	static_to_live SPECIES_OWNER_FIELD
 
 .got_species
 	ld [wTempIconSpecies], a

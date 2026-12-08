@@ -3666,6 +3666,10 @@ Pokedex_LoadUnownFrontpicTiles:
 	inc a
 	ld [wUnownLetter], a
 	ld a, UNOWN
+IF DEF(DYNAMIC_SPECIES)
+	static_to_live SPECIES_OWNER_DEX
+	jr c, .no_show
+ENDC
 	ld [wCurPartySpecies], a
 	call GetBaseData
 	ld de, vTiles2 tile $00

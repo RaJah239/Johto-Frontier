@@ -206,6 +206,7 @@ GrandGauntletGiveUpPenalty:
 	; 1. one level-50 Feebas in slot 1 and nothing else
 	call ResetPartyToEmpty
 	ld a, FEEBAS
+	static_to_live SPECIES_OWNER_FIELD
 	ld [wCurPartySpecies], a
 	ld a, GG_GIVE_UP_FEEBAS_LEVEL
 	ld [wCurPartyLevel], a
@@ -504,7 +505,8 @@ RerollPartyKeeperTeam:
 	ld b, PARTY_LENGTH
 .fill
 	push bc
-	call PickPartyKeeperSpecies
+	call PickPartyKeeperSpecies ; static ID
+	static_to_live SPECIES_OWNER_FIELD
 	ld [wCurPartySpecies], a
 	ld a, PARTY_ROLLER_LEVEL
 	ld [wCurPartyLevel], a
@@ -624,8 +626,17 @@ PickPartyKeeperSpecies:
 	ld b, a
 	ld hl, wPartySpecies
 .scan
+IF DEF(DYNAMIC_SPECIES)
+	; the party holds live handles, the candidate is a static ID
+	ld a, [wCurPartySpecies]
+	ld e, a
+	ld a, [hl]
+	live_to_static
+	cp e
+ELSE
 	ld a, [wCurPartySpecies]
 	cp [hl]
+ENDC
 	jr z, .duplicate
 	inc hl
 	dec b

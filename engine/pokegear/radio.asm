@@ -193,7 +193,7 @@ endr
 	add hl, de
 	inc hl ; skip level
 	ld a, BANK(JohtoGrassWildMons)
-	call GetFarSpeciesID
+	call_far_species_live ; the name and picture readers take a live species
 	jr c, .overflow
 	ld [wNamedObjectIndex], a
 	ld [wCurPartySpecies], a

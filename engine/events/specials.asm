@@ -16,16 +16,20 @@ Special::
 INCLUDE "data/events/special_pointers.asm"
 
 GameCornerPrizeMonCheckDex:
+; wScriptVar: static species ID. The Pokedex works on the live species.
 	ld a, [wScriptVar]
+IF DEF(DYNAMIC_SPECIES)
+	static_to_live SPECIES_OWNER_DEX
+	ret c
+ENDC
+	ld [wNamedObjectIndex], a
 	dec a
 	call CheckCaughtMon
 	ret nz
-	ld a, [wScriptVar]
+	ld a, [wNamedObjectIndex]
 	dec a
 	call SetSeenAndCaughtMon
 	call FadeToMenu
-	ld a, [wScriptVar]
-	ld [wNamedObjectIndex], a
 	farcall NewPokedexEntry
 	jmp ExitAllMenus
 
@@ -40,7 +44,12 @@ MembersStreakCardSign:
 	jmp CloseText
 
 SetMonAsSeen:
+; wScriptVar: static species ID. The flag routines take the live species.
 	ld a, [wScriptVar]
+IF DEF(DYNAMIC_SPECIES)
+	static_to_live SPECIES_OWNER_DEX
+	ret c
+ENDC
 	dec a
 	jmp SetSeenMon
 
@@ -339,8 +348,13 @@ FillPokedex:
 	ld [wScriptVar], a
 .loop
 	ld a, [wScriptVar]
+IF DEF(DYNAMIC_SPECIES)
+	static_to_live SPECIES_OWNER_DEX
+	jr c, .next
+ENDC
 	dec a
 	call SetSeenAndCaughtMon
+.next
 	ld a, [wScriptVar]
 	inc a
 	cp EGG

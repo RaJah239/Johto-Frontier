@@ -57,6 +57,11 @@ PrerollWildPokepic::
 ; DVs now, as its battle would, so the picture shows whether it's shiny.
 ; LoadEnemyMon then uses them. Species in wScriptVar.
 	ld a, [wScriptVar]
+IF DEF(DYNAMIC_SPECIES)
+	; The script held a static ID; pokepic 0 and the battle take the live one.
+	static_to_live SPECIES_OWNER_FIELD
+	ld [wScriptVar], a
+ENDC
 	ld [wPokepicWildSpecies], a
 	ld a, [wBattleType]
 	cp BATTLETYPE_FORCESHINY

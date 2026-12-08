@@ -10,6 +10,7 @@ _FindPartyMonThatSpecies::
 	cp -1
 	ret z
 	inc c
+	live_to_static ; the party holds live species; b is a static ID
 	cp b
 	jr nz, .loop
 	ld a, $1

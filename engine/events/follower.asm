@@ -75,6 +75,7 @@ TryTalkToFollower::
 	jr z, .type
 	ld b, a
 	ld a, [wFollowerSpecies]
+	live_to_static ; the table holds static IDs, the follower a live species
 	cp b
 	jr z, .match
 	dec hl

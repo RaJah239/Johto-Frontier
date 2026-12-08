@@ -198,7 +198,7 @@ IsInAbilityList::
 ; ability Neutralizing Gas suppresses.
 	call IsSpeciesSuppressed
 IF DEF(DYNAMIC_SPECIES)
-	jmp c, .suppressed
+	jr c, .suppressed
 	live_to_static
 	jmp IsInByteArray
 .suppressed
@@ -215,7 +215,7 @@ IsInAbilityListNG::
 ; but suppressed, Neutralizing Gas's popup shows (over the other side).
 	call IsSpeciesSuppressed
 IF DEF(DYNAMIC_SPECIES)
-	jmp c, .suppressed
+	jr c, .suppressed
 	live_to_static
 	jmp IsInByteArray
 .suppressed

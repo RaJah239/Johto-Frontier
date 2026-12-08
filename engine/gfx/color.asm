@@ -660,7 +660,11 @@ GetEnemyFrontpicPalettePointer:
 
 GetPlayerOrMonPalettePointer:
 	and a
+IF DEF(DYNAMIC_SPECIES)
+	jr nz, GetMonNormalOrShinyPalettePointer
+ELSE
 	jmp nz, GetMonNormalOrShinyPalettePointer
+ENDC
 	ld a, [wPlayerSpriteSetupFlags]
 	bit PLAYERSPRITESETUP_FEMALE_TO_MALE_F, a
 	jr nz, .male

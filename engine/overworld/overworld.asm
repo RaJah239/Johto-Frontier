@@ -194,6 +194,9 @@ GetMonSprite:
 	ld hl, SpriteMons
 	add hl, de
 	ld a, [hl]
+IF DEF(DYNAMIC_SPECIES)
+	static_to_live SPECIES_OWNER_FIELD ; the table holds static IDs
+ENDC
 	jr .Mon
 
 .BreedMon1

@@ -1021,6 +1021,14 @@ GetStorageMon:
 	ld de, wBufferMon
 	ld bc, BadEggEnd - BadEgg
 	call CopyBytes
+IF DEF(DYNAMIC_SPECIES)
+	ld a, DITTO ; the record holds a static ID
+	static_to_live SPECIES_OWNER_PC
+	jr nc, .bad_egg_species
+	ld a, EGG ; no handle: stay a plain Egg
+.bad_egg_species
+	ld [wBufferMonSpecies], a
+ENDC
 	call SetTempPartyMonData
 	scf
 .done

@@ -103,8 +103,10 @@ LoadRandomBattleTowerMon:
 .FindARandomBattleTowerMon:
 	; Pick a compact mon from the pools of the selected challenge.
 	call PickRandomBattleTowerCompactMon
-	jr_dyn c, .invalid_pool
+	jr c, .invalid_pool
+IF !DEF(DYNAMIC_SPECIES)
 	ld c, a ; selected species
+ENDC
 
 	; Ensure species uniqueness across the current generated team.
 	push hl
@@ -120,8 +122,11 @@ LoadRandomBattleTowerMon:
 
 .check_current_team_species
 	ld a, [hl]
-	live_to_static ; the team holds live species; c is a static ID
+IF DEF(DYNAMIC_SPECIES)
+	call BattleTowerLiveIsCandidate ; compares stable words, never a byte
+ELSE
 	cp c
+ENDC
 	jr z, .current_team_duplicate
 	push bc
 	ld bc, NICKNAMED_MON_STRUCT_LENGTH
@@ -140,6 +145,10 @@ LoadRandomBattleTowerMon:
 
 	; Also avoid species from the two previous trainer teams
 	; (three tracked species each).
+IF DEF(DYNAMIC_SPECIES)
+	call BattleTowerCandidateInHistory ; the six remembered stable words
+	jr c, .FindARandomBattleTowerMon
+ELSE
 	ld a, [sBTMonPrevTrainer1]
 	cp c
 	jr z, .FindARandomBattleTowerMon
@@ -163,6 +172,7 @@ LoadRandomBattleTowerMon:
 	ld a, [sBTMonPrevPrevTrainer3]
 	cp c
 	jr z, .FindARandomBattleTowerMon
+ENDC
 
 	call ExpandBattleTowerCompactMon
 	jr c, .invalid_pool
@@ -174,6 +184,21 @@ LoadRandomBattleTowerMon:
 	call MaybeForceChampFinalMewtwo
 	jr c, .close_failed
 
+IF DEF(DYNAMIC_SPECIES)
+	; Three stable words move to the older slot; the first three opponents
+	; are remembered by their complete words.
+	ld hl, sBTMonPrevTrainer1
+	ld de, sBTMonPrevPrevTrainer1
+	ld bc, 3 * 2
+	call CopyBytes
+	ld hl, sBTMonPrevTrainer1
+	ld a, [wBT_OTMon1]
+	call BattleTowerStoreHistoryWord
+	ld a, [wBT_OTMon2]
+	call BattleTowerStoreHistoryWord
+	ld a, [wBT_OTMon3]
+	call BattleTowerStoreHistoryWord
+ELSE
 	ld a, [sBTMonPrevTrainer1]
 	ld [sBTMonPrevPrevTrainer1], a
 	ld a, [sBTMonPrevTrainer2]
@@ -189,6 +214,7 @@ LoadRandomBattleTowerMon:
 	ld a, [wBT_OTMon3]
 	live_to_static ; the remembered opponents are persistent static IDs
 	ld [sBTMonPrevTrainer3], a
+ENDC
 	and a ; explicit success for the caller
 	jmp CloseSRAM
 
@@ -351,6 +377,39 @@ PickRandomBattleTowerCompactMon:
 	adc h
 	ld h, a
 
+IF DEF(DYNAMIC_SPECIES)
+	; Keep the complete stable word as the candidate: nothing here ever
+	; narrows it to a byte. Availability is decided at expansion.
+	ld a, b
+	push hl
+	call GetFarWord
+	dec hl
+	ld a, h
+	cp (DEX_FLAG_CAPACITY + 255) / 256 ; word 1..DEX_FLAG_CAPACITY
+	jr nc, .invalid_species
+	inc hl
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBTCandidateWord)
+	ldh [rSVBK], a
+	ld a, l
+	ld [wBTCandidateWord], a
+	ld a, h
+	ld [wBTCandidateWord + 1], a
+	pop af
+	ldh [rSVBK], a
+	pop hl
+	pop de
+	ld a, 1
+	and a
+	ret
+.invalid_species
+	pop hl
+	pop de
+	xor a
+	scf
+	ret
+ELSE
 	ld a, b
 	call GetFarSpeciesID
 	pop de
@@ -365,6 +424,7 @@ PickRandomBattleTowerCompactMon:
 	xor a
 	scf
 	ret
+ENDC
 
 BattleTowerRandomLessThanDE:
 ; Return a random 16-bit value in [0, de). Input de must be nonzero.
@@ -469,6 +529,26 @@ ExpandBattleTowerCompactMonToTemp:
 ; Materialize compact species/item/moves from b:hl in wBT_OTTempMon1.
 ; Stats are generated in WRAM0 scratch so CalcMonStats can read the
 ; bank-1 base data while writing the Battle Tower mon.
+IF DEF(DYNAMIC_SPECIES)
+	; Bind the complete stable word to a handle for the facility. An
+	; unavailable word fails before the first write; it is never narrowed.
+	push hl
+	push bc
+	ld a, b
+	call GetFarWord
+	ld b, SPECIES_OWNER_FACILITY
+	newfarcall DynAcquireWord
+	pop bc
+	pop hl
+	jr c, .invalid_species
+	and a
+	jr nz, .valid_species
+.invalid_species
+	xor a
+	scf
+	ret
+.valid_species
+ELSE
 	ld a, b
 	call GetFarSpeciesID
 	ret c ; reject before the first write; never truncate the global word
@@ -481,9 +561,6 @@ ExpandBattleTowerCompactMonToTemp:
 	scf
 	ret
 .valid_species
-IF DEF(DYNAMIC_SPECIES)
-	static_to_live SPECIES_OWNER_FACILITY
-	jmp c, .invalid_species
 ENDC
 	ld de, wBT_OTTempMon1
 	ld [de], a
@@ -610,8 +687,10 @@ BattleTower_GenerateRandomPlayerParty:
 	push bc
 .find_unique_mon
 	call PickRandomBattleTowerCompactMon
-	jr_dyn c, .invalid_pool
+	jr c, .invalid_pool
+IF !DEF(DYNAMIC_SPECIES)
 	ld c, a ; selected species
+ENDC
 	call .SelectedSpeciesAlreadyInPlayerTeam
 	jr c, .find_unique_mon
 
@@ -692,8 +771,11 @@ BattleTower_GenerateRandomPlayerParty:
 
 .current_team_loop
 	ld a, [hli]
-	live_to_static
+IF DEF(DYNAMIC_SPECIES)
+	call BattleTowerLiveIsCandidate
+ELSE
 	cp c
+ENDC
 	jr z, .found
 	dec b
 	jr nz, .current_team_loop
@@ -709,6 +791,88 @@ BattleTower_GenerateRandomPlayerParty:
 	pop bc
 	pop hl
 	ret
+
+IF DEF(DYNAMIC_SPECIES)
+BattleTowerLiveIsCandidate:
+; A = live species byte. Z when its stable word is the candidate word kept by
+; PickRandomBattleTowerCompactMon. Preserves BC/DE/HL.
+	push de
+	push bc
+	push af
+	call BattleTowerGetCandidate
+	pop af
+	newfarcall SpeciesLiveWord
+	jr c, .no
+	ld a, c
+	cp e
+	jr nz, .done
+	ld a, b
+	cp d
+	jr .done
+.no
+	ld a, 1
+	and a
+.done
+	pop bc
+	pop de
+	ret
+
+BattleTowerCandidateInHistory:
+; Carry when the candidate word is one of the six remembered words (SRAM open).
+; Preserves BC/DE/HL.
+	push de
+	push bc
+	push hl
+	call BattleTowerGetCandidate
+	ld hl, sBTMonPrevTrainer1
+	ld b, 6
+.loop
+	ld a, [hli]
+	cp e
+	ld a, [hli]
+	jr nz, .next
+	cp d
+	jr z, .found
+.next
+	dec b
+	jr nz, .loop
+	and a
+	jr .done
+.found
+	scf
+.done
+	pop hl
+	pop bc
+	pop de
+	ret
+
+BattleTowerStoreHistoryWord:
+; A = live species byte, HL = SRAM word slot. Stores its stable word (0 when it
+; has none) and leaves HL at the next slot. Preserves DE.
+	newfarcall SpeciesLiveWord
+	jr nc, .store
+	ld bc, 0
+.store
+	ld a, c
+	ld [hli], a
+	ld a, b
+	ld [hli], a
+	ret
+
+BattleTowerGetCandidate:
+; DE = the candidate word. Preserves BC/HL.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBTCandidateWord)
+	ldh [rSVBK], a
+	ld a, [wBTCandidateWord]
+	ld e, a
+	ld a, [wBTCandidateWord + 1]
+	ld d, a
+	pop af
+	ldh [rSVBK], a
+	ret
+ENDC
 
 INCLUDE "data/battle_tower/classes.asm"
 INCLUDE "data/battle_tower/parties.asm"
