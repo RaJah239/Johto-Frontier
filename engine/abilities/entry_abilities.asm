@@ -270,10 +270,18 @@ EntryAbilityHandlers:
 ; ===============
 CurMonInList:
 ; Return carry if the hBattleTurn side's mon is in species list hl.
+IF DEF(DYNAMIC_SPECIES)
+	push hl
+	call GetCurrentMon
+	pop hl
+	live_to_static
+	jmp IsInByteArray
+ELSE
 	push hl
 	call GetCurrentMon
 	pop hl
 	jmp IsInByteArray
+ENDC
 
 ShowEntryAbilityPopup:
 ; Clear the text box (of the previous ability's text), then slide in ability

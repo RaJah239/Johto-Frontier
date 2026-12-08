@@ -197,14 +197,38 @@ IsInAbilityList::
 ; IsInByteArray for an ability's species list: no match for a mon whose
 ; ability Neutralizing Gas suppresses.
 	call IsSpeciesSuppressed
+IF DEF(DYNAMIC_SPECIES)
+	jmp c, .suppressed
+	live_to_static
+	jmp IsInByteArray
+.suppressed
+	and a
+	ret
+ELSE
 	jmp nc, IsInByteArray
 	and a
 	ret
+ENDC
 
 IsInAbilityListNG::
 ; IsInAbilityList where the ability would act right now: if it's in list hl
 ; but suppressed, Neutralizing Gas's popup shows (over the other side).
 	call IsSpeciesSuppressed
+IF DEF(DYNAMIC_SPECIES)
+	jmp c, .suppressed
+	live_to_static
+	jmp IsInByteArray
+.suppressed
+	push hl
+	push de
+	push bc
+	ld b, a ; the live species
+	live_to_static
+	call IsInByteArray
+	jr nc, .done
+	ld a, [wBattleMonSpecies]
+	cp b
+ELSE
 	jmp nc, IsInByteArray
 	push hl
 	push de
@@ -215,6 +239,7 @@ IsInAbilityListNG::
 	ld c, a
 	ld a, [wBattleMonSpecies]
 	cp c
+ENDC
 	ld c, 0
 	jr z, .got_side
 	inc c

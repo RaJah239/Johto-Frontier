@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from battle_setup import enter_route1_grass, start_wild_battle, traverse_route1_grass, queue_script, queue_warp
-from harness import Game
+from harness import live_species, Game
 from opening import reach_town
 
 
@@ -339,13 +339,13 @@ def test_frostbite_stats_and_residual(town_state):
 def test_resilience_blocks_frostbite_special_attack_drop(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartySpecies", b"\xdb\xff")  # METAGROSS, Resilience
-        game.write("wPartyMon1Species", b"\xdb")
+        game.write("wPartySpecies", bytes((live_species(game, 0xdb),)) + b"\xff")  # METAGROSS, Resilience
+        game.write("wPartyMon1Species", bytes((live_species(game, 0xdb),)))
         game.write("wPartyMon1Status", b"\x20")  # FRZ / frostbite
         expected_sp_atk = int.from_bytes(game.read("wPartyMon1SpclAtk", 2), "big")
         start_wild_battle(game)
 
-        assert game.read("wBattleMonSpecies") == b"\xdb"
+        assert game.read("wBattleMonSpecies") == bytes((live_species(game, 0xdb),))
         assert game.read("wBattleMonStatus") == b"\x20"
         assert int.from_bytes(game.read("wBattleMonSpclAtk", 2), "big") == expected_sp_atk
         before, after = residual_hp_pair(game)
@@ -358,7 +358,7 @@ def test_sand_stream_on_enemy_entry(town_state):
         game.load_state(town_state)
         game.hook("HandleSandStream")
         start_wild_battle(game, enemy_species=0xD9)  # TYRANITAR
-        assert game.read("wEnemyMonSpecies") == b"\xd9"
+        assert game.read("wEnemyMonSpecies") == bytes((live_species(game, 0xd9),))
         assert "HandleSandStream" in game.hits
         assert game.read("wBattleWeather") == b"\x03"  # SANDSTORM
         assert game.read("wWeatherCount") == b"\xff"
@@ -380,7 +380,7 @@ def test_swift_swim_changes_move_order_in_rain(town_state):
         game.write("wPartyMon1Moves", b"\x53\x00\x00\x00")  # GROWL
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game, enemy_species=0xe4)  # OMASTAR, Swift Swim
-        assert game.read("wEnemyMonSpecies") == b"\xe4"
+        assert game.read("wEnemyMonSpecies") == bytes((live_species(game, 0xe4),))
         game.write("wEnemyMonMoves", b"\xde\x00\x00\x00")  # TACKLE only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonSpeed", b"\x00\x64")
@@ -451,7 +451,7 @@ def test_salamence_intimidate_lowers_players_attack_on_entry(town_state):
         game.load_state(town_state)
         game.hook("HandleIntimidate")
         start_wild_battle(game, enemy_species=0xda)  # SALAMENCE
-        assert game.read("wEnemyMonSpecies") == b"\xda"
+        assert game.read("wEnemyMonSpecies") == bytes((live_species(game, 0xda),))
         assert "HandleIntimidate" in game.hits
         assert game.read("wPlayerAtkLevel") == b"\x06"
 
@@ -462,7 +462,7 @@ def test_grounded_ability_blocks_electric_attack(town_state):
         game.write("wPartyMon1Moves", b"\xe6\x00\x00\x00")  # THUNDERBOLT
         game.write("wPartyMon1PP", b"\x0f\x00\x00\x00")
         start_wild_battle(game, enemy_species=0x0f)  # JOLTEON, Grounded
-        assert game.read("wEnemyMonSpecies") == b"\x0f"
+        assert game.read("wEnemyMonSpecies") == bytes((live_species(game, 0x0f),))
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonSpeed", b"\xff\xff")
@@ -483,13 +483,13 @@ def test_grounded_ability_blocks_electric_attack(town_state):
 def test_mold_breaker_bypasses_grounded_immunity(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartySpecies", b"\xd7")  # HAXORUS, Mold Breaker
-        game.write("wPartyMon1Species", b"\xd7")
+        game.write("wPartySpecies", bytes((live_species(game, 0xd7),)))  # HAXORUS, Mold Breaker
+        game.write("wPartyMon1Species", bytes((live_species(game, 0xd7),)))
         game.write("wPartyMon1Moves", b"\xe6\x00\x00\x00")  # THUNDERBOLT
         game.write("wPartyMon1PP", b"\x0f\x00\x00\x00")
         start_wild_battle(game, enemy_species=0x0f)  # JOLTEON, Grounded
-        assert game.read("wBattleMonSpecies") == b"\xd7"
-        assert game.read("wEnemyMonSpecies") == b"\x0f"
+        assert game.read("wBattleMonSpecies") == bytes((live_species(game, 0xd7),))
+        assert game.read("wEnemyMonSpecies") == bytes((live_species(game, 0x0f),))
         game.write("wBattleMonSpeed", b"\xff\xff")
         game.write("wEnemyMonSpeed", b"\x00\x01")
         game.hook("HandleGrounded")
@@ -677,8 +677,8 @@ def test_full_party_capture_stores_mon_in_pc(town_state):
 def test_tyranitar_no_guard_hits_underground_target(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartySpecies", b"\xd9")
-        game.write("wPartyMon1Species", b"\xd9")  # TYRANITAR
+        game.write("wPartySpecies", bytes((live_species(game, 0xd9),)))
+        game.write("wPartyMon1Species", bytes((live_species(game, 0xd9),)))  # TYRANITAR
         game.write("wPartyMon1Moves", b"\xde\x00\x00\x00")  # TACKLE
         game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
         start_wild_battle(game)

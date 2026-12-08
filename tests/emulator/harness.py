@@ -102,3 +102,22 @@ class Game:
         self.gb.stop(ram_file=ram, rtc_file=rtc)
         self.closed = True
         return ram.getvalue(), rtc.getvalue()
+
+
+def live_species(game, static):
+    """Static species ID -> live byte for the ROM under test.
+
+    Release ROM: the ID itself. Dynamic ROM: the handle bound to that stable
+    word, appended to the index table when absent (pure memory edit, safe in
+    emulator hooks). EGG and zero pass through."""
+    if 'dynamic' not in ROM.name or static in (0, 0xfe):
+        return static
+    n = game.read('wPokemonIndexTableUsedSlots')[0]
+    raw = game.read('wPokemonIndexTableEntries', 2 * n)
+    for i in range(n):
+        if raw[2 * i] | raw[2 * i + 1] << 8 == static:
+            return i + 1
+    assert n < 100, 'handle table full'
+    game.write('wPokemonIndexTableEntries', raw + static.to_bytes(2, 'little'))
+    game.write('wPokemonIndexTableUsedSlots', bytes([n + 1]))
+    return n + 1

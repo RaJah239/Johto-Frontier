@@ -1,5 +1,6 @@
 """Normal-play route and small fixtures for Route 1 wild battles."""
 
+from harness import live_species
 from opening import advance_text
 
 
@@ -48,7 +49,7 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True):
     def on_start(_):
         game.hits.add("StartBattle")
         if enemy_species is not None:
-            game.write("wTempWildMonSpecies", bytes((enemy_species,)))
+            game.write("wTempWildMonSpecies", bytes((live_species(game, enemy_species),)))
 
     if getattr(game, "_wild_start_hook", False):
         game.gb.hook_deregister(*game.symbol("StartBattle"))
