@@ -2081,13 +2081,18 @@ GetScriptSpecies::
 	ld l, a
 	call GetScriptByte
 	ld h, a
+	newfarcall GetStaticSpeciesID
 IF DEF(DYNAMIC_SPECIES)
+	jr c, .extended
+	static_to_live SPECIES_OWNER_FIELD
+	jr .resolved
+.extended
+	; Not an ordinary static ID (or empty/Egg): any installed word binds.
 	push bc
 	ld b, SPECIES_OWNER_FIELD
-	newfarcall DynAcquireWord ; any installed word, not only static IDs
+	newfarcall DynAcquireWord
 	pop bc
-ELSE
-	newfarcall GetStaticSpeciesID
+.resolved
 ENDC
 	pop hl
 	ret nc

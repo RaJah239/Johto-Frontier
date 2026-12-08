@@ -20,6 +20,8 @@ IF DEF(SPECIES_FIXTURES)
 	extended_list RoughSkinPokemon_AI, FixtureSturdyWords
 	extended_list LevitatePokemon, FixtureLevitateWords
 	extended_list StayInPokemon_AI, FixtureStayInWords
+	extended_list GroundedPokemon, FixtureGroundedWords
+	extended_list GroundedPokemon_AI, FixtureGroundedWords
 ENDC
 	db $ff
 
@@ -30,4 +32,6 @@ FixtureLevitateWords:
 	dw 512, 0
 FixtureStayInWords:
 	dw 331, 0
+FixtureGroundedWords:
+	dw 256, 0
 ENDC
