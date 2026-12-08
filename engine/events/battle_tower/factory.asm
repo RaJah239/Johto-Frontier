@@ -486,5 +486,24 @@ BattleFactory_StoredToLive:
 		ld bc, -PARTYMON_STRUCT_LENGTH
 		add hl, bc
 	endr
+; Fail closed: a member without a handle leaves no half-built team.
+	ld a, [wPartyCount]
+	and a
+	ret z
+	ld b, a
+	ld hl, wPartySpecies
+.check
+	ld a, [hli]
+	and a
+	jr z, .failed
+	dec b
+	jr nz, .check
+	ret
+.failed
+	xor a
+	ld [wPartyCount], a
+	dec a
+	ld [wPartySpecies], a
+	ld [wPartyMon1Species], a ; the list is rebuilt from the records
 	ret
 ENDC

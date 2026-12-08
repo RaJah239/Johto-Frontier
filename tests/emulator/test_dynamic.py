@@ -820,3 +820,15 @@ def test_forced_collection_tower_generation_keeps_party_and_opponents():
         stride = g.symbol('wBT_OTMon2')[1] - base
         words = [table_word(g, g.gb.memory[3, base + n * stride]) for n in range(6)]
         assert all(0 < w < 252 for w in words) and len(set(words)) == 6
+
+
+def test_factory_load_fails_closed_when_no_handle_can_be_acquired():
+    words = [25, 100, 150, 200, 50, 75]
+    with Game() as g:
+        _six_member_party(g, words)
+        call_rom_routine(g, 'BattleFactory_SaveTeam')
+        call_rom_routine(g, 'InitIndexTables', wram_bank=5)
+        g.write('wIndexCollectionGuard', b'\x01')  # every acquisition is refused
+        call_rom_routine(g, 'BattleFactory_LoadTeam', frames=2000)
+        assert g.read('wPartyCount') == b'\x00'
+        assert g.read('wPartySpecies') == b'\xff'
