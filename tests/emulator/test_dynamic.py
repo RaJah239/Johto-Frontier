@@ -512,6 +512,40 @@ def test_factory_team_keeps_every_word_up_to_the_flag_capacity(words):
         assert all(1 <= b <= 100 for b in lows)
 
 
+def test_link_receive_without_a_handle_fails_and_leaves_the_player_party_untouched():
+    words = [25, 100, 150, 200, 50, 75]
+    with Game() as g:
+        handles = _six_member_party(g, words)
+        party = g.read('wPartySpecies', 7)
+        mons = g.read('wPartyMon1', 6 * 48)
+        _, ot_count = g.symbol('wOTPartyCount')
+        _, ot_mons = g.symbol('wOTPartyMons')
+        g.write('wOTPartyCount', b'\x02')
+        g.write('wOTPartySpecies', bytes([25, 100, 0xff]))
+        g.write('wOTPartyMon1Species', b'\x19')
+        g.write('wOTPartyMon2Species', b'\x64')
+        g.write('wIndexCollectionGuard', b'\x01')  # no acquisition can succeed
+        call_rom_routine(g, 'DynLinkWireConvert', bc=0x0100, hl=ot_count, de=ot_mons)
+        assert g.gb.register_file.F & 0x10
+        assert g.read('wPartySpecies', 7) == party
+        assert g.read('wPartyMon1', 6 * 48) == mons
+        assert g.read('wPokemonIndexTableLockedEntries', 30) == bytes(30)
+
+
+def test_mail_load_without_a_handle_fails_with_no_pin_or_binding_left():
+    from opening import reach_town
+    with Game() as g:
+        reach_town(g)
+        _, addr = g.symbol('wTempMailSpecies')
+        g.write('wTempMailSpecies', (257 & 255).to_bytes(1, 'little') + b'\x03' + (257 >> 8).to_bytes(1, 'little'))
+        before = g.read('wPokemonIndexTableEntries', 200), g.read('wPokemonIndexTableUsedSlots')
+        g.write('wIndexCollectionGuard', b'\x01')
+        call_rom_routine(g, 'DynMailLoadSpecies', hl=addr)
+        assert g.gb.register_file.F & 0x10 and g.gb.register_file.A == 0
+        assert (g.read('wPokemonIndexTableEntries', 200), g.read('wPokemonIndexTableUsedSlots')) == before
+        assert g.read('wPokemonIndexTableLockedEntries', 30) == bytes(30)
+
+
 def test_tower_generation_remembers_static_ids_never_handles():
     from opening import reach_town
     with Game() as g:

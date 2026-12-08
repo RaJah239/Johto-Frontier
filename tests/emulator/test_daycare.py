@@ -175,3 +175,35 @@ def test_bred_egg_enters_the_party(town, mother, egg):
         assert g.read('wPartyCount') == b'\x02'
         assert g.read('wPartySpecies', 3)[1] == 0xfe
         assert word_of(g, g.read('wPartyMon2Species')[0]) == egg
+
+
+def _fill_table(g, keep, avoid):
+    """Bind all 100 handles; handles in keep stay, avoid words are never bound."""
+    import random
+    raw = bytearray(g.read('wPokemonIndexTableEntries', 200))
+    used = {raw[2 * h - 2] | raw[2 * h - 1] << 8 for h in keep} | set(avoid)
+    free = [w for w in range(1, 252) if w not in used]
+    random.Random(3).shuffle(free)
+    for h in range(1, 101):
+        if h not in keep:
+            raw[2 * h - 2:2 * h] = free.pop().to_bytes(2, 'little')
+    g.write('wPokemonIndexTableEntries', bytes(raw))
+    g.write('wPokemonIndexTableUsedSlots', bytes([100]))
+
+
+@pytest.mark.parametrize('mother,egg', [(2, 1), (80, 79)])
+def test_breeding_with_a_full_table_keeps_the_parents_and_roots_the_egg(town, mother, egg):
+    """The pre-evolution needs a new handle while the table is full: the
+    collection must keep both Day Care parents and the party."""
+    if not DYN:
+        pytest.skip('handles exist only in the dynamic build')
+    with Game() as g:
+        g.load_state(town)
+        setup_pair(g, DITTO, mother)
+        _fill_table(g, keep={77, 41, 42}, avoid={egg})
+        assert word_of(g, g.read('wBreedMon1Species')[0]) == DITTO
+        live_egg = init_breeding(g)
+        assert word_of(g, live_egg) == egg
+        assert word_of(g, g.read('wBreedMon1Species')[0]) == DITTO
+        assert word_of(g, g.read('wBreedMon2Species')[0]) == mother
+        assert word_of(g, g.read('wPartySpecies')[0]) == word_of(g, 77)
