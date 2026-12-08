@@ -557,9 +557,17 @@ ENDC
 	ld a, BANK(TMHMMoves)
 	call GetFarByte
 	inc hl
+	ld b, a ; low byte of the move word
+	ld a, BANK(TMHMMoves)
+	call GetFarByte
+	inc hl
+	ld c, a ; high byte
+	and b
+	inc a
+	jr z, .done ; $ffff terminator
+	ld a, c
 	and a
-	jr z, .done
-	ld b, a
+	jr nz, .loop5 ; an extended word never matches a static live move
 	ld a, [de]
 	cp b
 	jr nz, .loop5

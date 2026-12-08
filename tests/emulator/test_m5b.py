@@ -165,3 +165,54 @@ def test_egg_move_list_is_found_in_order_across_extended_words(town):
             assert egg_move_known(g, move), move
         assert egg_remind(g) == EGG_LIST
         assert egg_remind(g, (FIRE_SPIN, THRASH)) == [EXTREMESPEED, FLARE_BLITZ, PLAY_ROUGH, PURSUIT]
+
+
+def tmhm_old_table():
+    """The pre-M5b byte table (one move per TM/HM/tutor slot) from the baseline build."""
+    sym = {}
+    for line in Path('/tmp/base/johtofrontier.sym').read_text().splitlines():
+        if line and not line.startswith(';'):
+            addr, name = line.split()[:2]
+            sym[name] = addr
+    bank, addr = (int(x, 16) for x in sym['TMHMMoves'].split(':'))
+    rom = Path('/tmp/base/johtofrontier.gbc').read_bytes()
+    off = bank * 0x4000 + addr - 0x4000
+    out = []
+    while rom[off]:
+        out.append(rom[off])
+        off += 1
+    return out
+
+
+def test_tmhm_word_table_matches_the_baseline_and_lookups_agree(town):
+    old = tmhm_old_table()
+    from test_dynamic import rom_bytes
+    with Game() as g:
+        g.load_state(town)
+        raw = rom_bytes(g, 'TMHMMoves', 0, 2 * len(old) + 2)
+        words = [raw[i] | raw[i + 1] << 8 for i in range(0, 2 * len(old), 2)]
+        assert words == old
+        assert raw[-2:] == b'\xff\xff'
+        for n, move in enumerate(old, 1):
+            g.write('wTempTMHM', bytes([n]))
+            call(g, 'GetTMHMMove', wram_bank=1, frames=400)
+            assert g.read('wTempTMHM')[0] == move, n
+
+
+def test_can_learn_tmhm_matches_the_species_flags_and_refuses_non_static_bytes(town):
+    old = tmhm_old_table()
+    with Game() as g:
+        g.load_state(town)
+        for species in (1, 25, 100, 200):
+            bind(g, species, 60)
+            g.write('wCurPartySpecies', bytes([60]))
+            for n, move in enumerate(old, 1):
+                g.write('wPutativeTMHMMove', bytes([move]))
+                call(g, 'CanLearnTMHMMove', wram_bank=1, frames=3000)
+                flags = bytes(g.read('wBaseTMHM', (len(old) + 7) // 8))
+                want = bool(flags[(n - 1) // 8] >> ((n - 1) % 8) & 1)
+                assert (g.gb.register_file.C != 0) == want, (species, n)
+            for bad in (0, 254, 255):
+                g.write('wPutativeTMHMMove', bytes([bad]))
+                call(g, 'CanLearnTMHMMove', wram_bank=1, frames=3000)
+                assert g.gb.register_file.C == 0, bad
