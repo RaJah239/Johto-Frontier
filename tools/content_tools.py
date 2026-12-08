@@ -129,6 +129,34 @@ def validate(root: Path) -> list[str]:
     return errors
 
 
+DEX_CAPACITY = 512
+
+
+def resolve_species(root: Path, token: str, extended: frozenset[int] = frozenset()) -> int:
+    """Stable word for a species constant or decimal word.
+
+    Words up to NUM_POKEMON are the production roster. A word above it is valid
+    only when the build installs it (`extended`, a test or future roster), never
+    just because it fits the 512-bit dex. Unavailable or malformed identities
+    raise ValueError; nothing is rounded, truncated or substituted.
+    """
+    token = token.strip()
+    constants = pokemon_constants(root)
+    count = max(constants.values())
+    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", token):
+        if token.upper() not in constants:
+            raise ValueError(f"unknown species constant {token}")
+        return constants[token.upper()]
+    if not re.fullmatch(r"[0-9]+", token):
+        raise ValueError(f"malformed species identity {token!r}")
+    word = int(token)
+    if not 1 <= word <= DEX_CAPACITY:
+        raise ValueError(f"species word {word} is outside 1..{DEX_CAPACITY}")
+    if word <= count or word in extended:
+        return word
+    raise ValueError(f"species word {word} is not installed in this build")
+
+
 def edit_stat(path: Path, species: str, stat: str, value: int, apply: bool, root: Path) -> int:
     if stat not in STATS:
         raise ValueError(f"unknown stat {stat!r}; choose one of {', '.join(STATS)}")
@@ -187,6 +215,10 @@ def main(argv: list[str] | None = None) -> int:
     subparsers = parser.add_subparsers(dest="command", required=True)
     check = subparsers.add_parser("validate", help="validate the base-stat table and species references")
     check.add_argument("--root", type=Path, default=Path.cwd(), help="repository root (default: current directory)")
+    ident = subparsers.add_parser("species", help="resolve a species constant or stable word, rejecting unavailable or malformed identities")
+    ident.add_argument("identity")
+    ident.add_argument("--extended", default="", help="comma-separated installed words above the production roster")
+    ident.add_argument("--root", type=Path, default=Path.cwd(), help="repository root (default: current directory)")
     edit = subparsers.add_parser("stat", help="edit one base stat; dry-run unless --apply is specified")
     edit.add_argument("file", type=Path)
     edit.add_argument("species")
@@ -202,6 +234,10 @@ def main(argv: list[str] | None = None) -> int:
                 print("\n".join(errors), file=sys.stderr)
                 return 1
             print("Base-stat table valid.")
+            return 0
+        if args.command == "species":
+            installed = frozenset(int(w) for w in args.extended.split(",") if w.strip())
+            print(resolve_species(args.root, args.identity, installed))
             return 0
         return edit_stat(args.file, args.species, args.stat, args.value, args.apply, args.root)
     except (OSError, subprocess.CalledProcessError, ValueError) as exc:

@@ -222,8 +222,13 @@ def test_real_decoders_do_not_publish_on_deferral(p, script):
     api_bank, api = g.symbol(TRY)
     assert bank == api_bank
     # Preserve the original bridge HL contract and force a miss.
-    m[bank, static:static + 8] = [0xe5, 0x3e, 1 if script else 5, 0xcd,
-                                 api & 255, api >> 8, 0xe1, 0xc9]
+    if script:
+        # The script reader acquires directly (static_to_live or DynAcquireWord),
+        # so refuse every acquisition instead of stubbing the decoder.
+        g.write('wIndexCollectionGuard', b'\x01')
+    else:
+        m[bank, static:static + 8] = [0xe5, 0x3e, 5, 0xcd,
+                                     api & 255, api >> 8, 0xe1, 0xc9]
     before = p.state()
     if script:
         script_operand(g, [200, 0, 33])
