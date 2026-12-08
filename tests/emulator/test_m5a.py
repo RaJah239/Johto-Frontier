@@ -214,3 +214,93 @@ def test_fixture_holes_and_markers_are_rejected(town, word):
         a, carry, data = run_data(g, word)
         assert carry and data == b'\xa5' * MOVE_LENGTH
         assert a == (2 if word == 0xffff else 0 if word == 0 else 1)
+
+
+# --- runtime capacity: the proposed root layout against the existing table ----
+# Inventory (independent of the reference): the 50 MoveIndexRoots descriptors
+# cover 172 identity slots. Link staging (wLinkPlayerPartyMon1..6, 24 slots) is
+# deliberately outside the roots: the link wire stays static-ID and is converted
+# at the boundary (M5d). The Move Reminder candidate list is a list of stable
+# words, not handles. wAIPredictMoves is a bit mask, wCurMoveNum and
+# wSwappingMove are positions, wEnemyAIMoveScores are scores, wMSimMoveType is
+# a type, wSwitchIn*Move are 7-byte copies whose only identity is the first
+# byte already rooted: none of them needs a handle.
+MOVE_ENTRIES, MOVE_LOCKS, MOVE_RECENT, PENDING = 230, 18, 16, 1
+EXPECTED_ROOT_SLOTS = 172  # counted per descriptor, the conservative figure
+DISTINCT_ROOT_SLOTS = 168  # four slots are aliased by two descriptors
+OWNER_SLOTS = {
+    'party': 24, 'opponent party': 24, 'tower opponent originals': 24,
+    'tower generation temp': 24, 'day care parents': 8, 'egg': 4,
+    'box, temp and buffer mons': 8, 'contest mon': 4, 'odd egg': 4,
+    'active battle mons': 8, 'wild mon': 4, 'player used moves': 4,
+    'move list buffer': 4, 'AI saved structs': 8, 'scalar move fields': 20,
+}
+
+
+def parse_roots(g):
+    bank, addr = g.symbol('MoveIndexRoots')
+    out = []
+    while g.gb.memory[bank, addr] != 255:
+        b, lo, hi, count, stride = g.gb.memory[bank, addr:addr + 5]
+        out.append((b, lo | hi << 8, count, stride))
+        addr += 5
+    return out
+
+
+def test_root_layout_matches_the_owner_inventory(town):
+    with Game() as g:
+        g.load_state(town)
+        roots = parse_roots(g)
+        slots = sum(count for _, _, count, _ in roots)
+        assert len(roots) == 50 and slots == EXPECTED_ROOT_SLOTS
+        assert sum(OWNER_SLOTS.values()) == EXPECTED_ROOT_SLOTS
+        for bank, addr, count, stride in roots:
+            assert 0 < count <= 255 and 0 < stride <= 255 and bank <= 7
+            assert 0xC000 <= addr and addr + (count - 1) * stride < 0xE000, hex(addr)
+
+
+def test_worst_case_simultaneous_live_bound_fits_the_move_table():
+    retained = EXPECTED_ROOT_SLOTS + MOVE_LOCKS + MOVE_RECENT + PENDING
+    assert retained == 207
+    assert retained + 23 == MOVE_ENTRIES  # 23 spare handles after the worst case
+    # Counting every link slot as well would still fit while the link wire is
+    # converted at the boundary and no battle, Tower or relearn list is live.
+    assert EXPECTED_ROOT_SLOTS - OWNER_SLOTS['tower opponent originals'] \
+        - OWNER_SLOTS['tower generation temp'] + 24 + MOVE_LOCKS + MOVE_RECENT + PENDING < MOVE_ENTRIES
+    # Binding a 64-entry relearn list on top of every stale root would not fit,
+    # so that list must stay stable words (acquire on selection only).
+    assert retained + 64 > MOVE_ENTRIES
+
+
+def test_all_root_slots_locks_and_recent_ring_leave_room_for_a_pending_acquisition(town):
+    from test_m2b import DOMAINS, Probe
+    d = DOMAINS[1]
+    p = Probe(town)
+    try:
+        p.init()
+        raw = [(b, a + i * s) for b, a, c, s in p.roots(d) for i in range(c)]
+        slots = list(dict.fromkeys(raw))  # four slots are listed twice (aliases)
+        assert len(raw) == EXPECTED_ROOT_SLOTS and len(slots) == DISTINCT_ROOT_SLOTS
+        words = [0x0100 + i for i in range(len(slots))]
+        handles = [p.alloc(d, w) for w in words]
+        assert len(set(handles)) == len(slots)
+        for (bank, addr), h in zip(slots, handles):
+            p.gb.memory[bank, addr] = h
+        locked = [p.alloc(d, 0x0800 + i) for i in range(MOVE_LOCKS)]
+        for pos, h in enumerate(locked):
+            assert not p.call('LockMoveID', a=h, hl=pos)[2]
+        for i in range(MOVE_RECENT):
+            p.alloc(d, 0x0900 + i)
+        # Worst case reached: a pending acquisition succeeds, then 100 more
+        # unrooted acquisitions recycle without disturbing any root or lock.
+        pending = p.alloc(d, 0x0A00)
+        assert pending not in handles and pending not in locked
+        for i in range(100):
+            p.alloc(d, 0x0B00 + i)
+        for h, w in zip(handles, words):
+            assert p.resolve(d, h) == w
+        for h, i in zip(locked, range(MOVE_LOCKS)):
+            assert p.resolve(d, h) == 0x0800 + i
+        assert p.game.read('wIndexCollectionGuard') == b'\x00'
+    finally:
+        p.game.__exit__()
