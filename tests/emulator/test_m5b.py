@@ -360,3 +360,44 @@ def test_level_up_inheritance_parses_entries_after_extended_words(town):
         # Word 257 ($0101) has low byte 1: it must not make static move 1 inheritable.
         if 1 not in tmhm_old_table():
             assert not inherits(g, 60, [1], 1)
+
+
+def lvlup_has(g, handle, move, routine='CheckLvlUpMoves'):
+    g.write('wCurPartySpecies', bytes([handle]))
+    call(g, routine, a=move, wram_bank=1, frames=6000)
+    return not carry(g)
+
+
+def test_check_lvl_up_moves_matches_the_baseline_learnsets(town):
+    with Game() as g:
+        g.load_state(town)
+        for index, spec in enumerate(BASE):
+            static = index + 1
+            if HAS_FIXTURES and static == 8:
+                continue
+            bind(g, static, 60)
+            learnt = {m for _, m in old_learnset(spec)}
+            for move in sorted(learnt)[:5]:
+                assert lvlup_has(g, 60, move), (static, move)
+            for move in (m for m in (1, 2, 3, 4, 5, 6, 7, 8) if m not in learnt):
+                assert not lvlup_has(g, 60, move), (static, move)
+                break
+
+
+@needs_fixtures
+def test_check_lvl_up_moves_skips_extended_words_and_finds_later_entries(town):
+    with Game() as g:
+        g.load_state(town)
+        bind(g, 331, 60)
+        assert all(lvlup_has(g, 60, m) for m in (TACKLE, GROWL, LEER))
+        for low in (0, 1, 0xff):  # low bytes of the words $0100, $0101 and $00ff (above NUM_ATTACKS)
+            assert not lvlup_has(g, 60, low)
+
+
+def test_overworld_level_up_check_agrees_with_the_menu_check(town):
+    with Game() as g:
+        g.load_state(town)
+        for static in (1, 25, 100, 200):
+            bind(g, static, 60)
+            for move in range(0, 256):
+                assert lvlup_has(g, 60, move, 'OW_CheckLvlUpMoves') == lvlup_has(g, 60, move), (static, move)

@@ -548,7 +548,10 @@ ENDC
 	jr nz, .loop4
 	ld a, c
 	and a
-	jr z, .done_carry ; same word: high byte zero for a static move
+	jr nz, .loop4
+	ld a, b
+	cp NUM_ATTACKS + 1
+	jr c, .done_carry ; same word: a static move
 	jr .loop4
 
 .inherit_tmhm

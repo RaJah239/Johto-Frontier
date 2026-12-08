@@ -282,6 +282,8 @@ CheckMonKnowsMove:
 CheckLvlUpMoves:
 ; move looking for in a
 	ld d, a
+	cp NUM_ATTACKS + 1
+	jr nc, .notfound ; never a static identity: no word can match it
 IF DEF(DYNAMIC_SPECIES)
 	ld a, [wCurPartySpecies]
 	newfarcall DynGetEvosAttacks
