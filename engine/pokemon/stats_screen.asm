@@ -406,17 +406,32 @@ StatsScreen_InitUpperHalf:
 	xor a
 	ldh [hBGMapMode], a
 	ld a, [wBaseDexNo]
+IF !DEF(DYNAMIC_SPECIES)
 	ld [wTextDecimalByte], a
+ENDC
 	ld [wCurSpecies], a
 	hlcoord 8, 0
 	ld [hl], "№"
 	inc hl
 	ld [hl], "."
 	inc hl
+IF DEF(DYNAMIC_SPECIES)
+	; the number is the stable word, not the live handle
+	newfarcall SpeciesLiveWord
+	ld d, b
+	ld e, c
+	jr nc, .got_number
+	ld de, 0
+.got_number
+	hlcoord 10, 0
+	lb bc, PRINTNUM_LEADINGZEROS | 2, 3
+	newfarcall PrintDexCountDE
+ELSE
 	hlcoord 10, 0
 	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
 	ld de, wTextDecimalByte
 	call PrintNum
+ENDC
 	hlcoord 14, 0
 	call PrintLevel
 	ld hl, .NicknamePointers

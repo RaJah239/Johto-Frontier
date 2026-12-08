@@ -334,6 +334,9 @@ BattleFactory_CommitExchange::
 	call BattleFactory_ReadByte
 	ld c, a
 	call BattleFactory_CopyOfferToParty
+IF DEF(DYNAMIC_SPECIES)
+	jr c, .no_offer_handle
+ENDC
 	pop bc
 	inc c
 	dec b
@@ -346,6 +349,10 @@ BattleFactory_CommitExchange::
 	call BattleFactory_SaveTeam
 	and a
 	ret
+IF DEF(DYNAMIC_SPECIES)
+.no_offer_handle
+	pop bc
+ENDC
 .invalid
 	call BattleFactory_LoadOffers
 	scf
@@ -364,6 +371,17 @@ BattleFactory_CopyOfferToParty:
 	ld bc, PARTYMON_STRUCT_LENGTH
 	call CopyBytes
 	pop bc
+IF DEF(DYNAMIC_SPECIES)
+; The stored offer holds the stable word (list = high byte, record = low),
+; not a handle: keep the high byte for the acquisition below.
+	push bc
+	ld b, 0
+	ld hl, sBattleFactoryOffers + 1
+	add hl, bc
+	ld a, [hl]
+	pop bc
+	push af
+ENDC
 	ld a, c
 	ld hl, sBattleFactoryOffers + (wPartyMonNicknames - wPartyCount)
 	call SkipNames
@@ -371,7 +389,26 @@ BattleFactory_CopyOfferToParty:
 	ld bc, MON_NAME_LENGTH
 	call CopyBytes
 	call CloseSRAM
+IF DEF(DYNAMIC_SPECIES)
+	pop af
+	ld h, a
+	ld a, [wBT_OTTempMon1]
+	ld l, a
+	ld b, SPECIES_OWNER_FIELD
+	newfarcall DynAcquireWord
+	jr c, .no_handle
+	and a
+	jr z, .no_handle
+	ld [wBT_OTTempMon1], a
+	call BattleFactory_CopyTempToParty
+	and a ; success
+	ret
+.no_handle
+	scf
+	ret
+ELSE
 	jmp BattleFactory_CopyTempToParty
+ENDC
 
 BattleFactory_CheckUniqueSpecies::
 ; Preserve the Factory's six-distinct-species rule after simultaneous trades.

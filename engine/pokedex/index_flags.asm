@@ -22,7 +22,9 @@ DexIndexFlagAction::
 	jr nc, .invalid
 	pop af
 	ld b, a
+	push hl ; the array pointer survives, as in the original adapter
 	call FlagAction
+	pop hl
 	ld a, b
 	cp CHECK_FLAG
 	ld a, 0

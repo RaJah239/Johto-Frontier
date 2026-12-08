@@ -1693,9 +1693,19 @@ Pokedex_DrawDexEntryScreenBG:
  	ld [hli], a
  	ld a, $e8 ; .
  	ld [hli], a
-	ld a, [wTempSpecies] ; static live boundary, dynamic activation disabled
+	ld a, [wTempSpecies]
+IF DEF(DYNAMIC_SPECIES)
+	; the number is the stable word, not the live handle
+	newfarcall SpeciesLiveWord
+	ld d, b
+	ld e, c
+	jr nc, .got_number
+	ld de, 0
+.got_number
+ELSE
 	ld e, a
 	ld d, 0
+ENDC
 	lb bc, PRINTNUM_LEADINGZEROS | 2, 3
 	newfarcall PrintDexCountDE
  ; up/down arrow indicators (none when opened from the party menu)
