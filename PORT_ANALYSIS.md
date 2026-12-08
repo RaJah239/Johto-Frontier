@@ -2872,3 +2872,33 @@ found; related tests pass. Latency profile of a scoped commit (frames):
 committed-image selection 34 (two CRC32), draft copy 8, seal 26, mirror 27,
 map 5. A register-based CRC32 loop cut scoped commit 125 -> 101 and first
 save 89 -> 74; load measures 75. Integrity checks and recovery are unchanged.
+
+## M3d-4b.1 resumption assessment
+
+Clean `make` after `make clean` (RGBDS 0.7.0) gives ROM, symbol and map files
+byte-identical to the incremental build; the only warnings come from rgbgfx
+PNG metadata. The long-lived identity blocker is resolved: Factory snapshots,
+the saved player party, Tower history and other owners persist as stable
+words in the production storage, with no temporary format.
+
+Scoping the remaining species-caller integration found no production caller of
+any acquisition API: every site converts a ROM word through the single static
+bridge GetStaticSpeciesID, which is the documented activation replacement
+point. Behaviour with a permuted runtime handle cannot be exercised through
+real gameplay in the current tree: GetBaseData and the other byte adapters
+index their tables by the live species byte (GetBaseData does dec a / AddNTimes
+on wCurSpecies), and M3a states that an expanded species cannot yet play
+through the byte-ID loop. Returning a permuted handle from the bridge would
+make Tower, Factory, scripts and encounters read the wrong base data, names,
+cries and graphics. Existing tests therefore use boundary trampolines that
+round-trip words and hand static bytes to unchanged consumers.
+
+Decision needed: either (a) keep M3d-4b.1 at boundary-trampoline level and
+convert the remaining word-readers piecemeal, or (b) convert the byte adapters
+(base data, names, cries, palettes, icons, forms, abilities, held items,
+breeding) to handle-aware readers first, which is the activation prerequisite
+listed in M3d-4a. Choosing (b) changes hot paths and is closer to M3d-4b.3.
+No code was changed for M3d-4b.1 in this checkpoint.
+
+Full-PC production latency (single speed, 320 identical valid records):
+first save 300, overwrite 494, load 272 frames. Empty-PC: 74 / 103 / 75.

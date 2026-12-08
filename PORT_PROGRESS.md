@@ -12,7 +12,7 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last reviewed baseline: 09240299e (approved M3d-4b.2a); M3d-4b.2b checkpoint 6130c3434
+Last reviewed baseline: c24737a7d (M3d-4b.2b, provisionally approved; clean build verified)
 Last verified commit: 58c38d850 (complete owners, isolated transactions and durable COW repair)
 
 ## Current Status
@@ -256,15 +256,17 @@ read eleven cancelled without changing party or history.
 
 ## Unresolved Issues
 
-M3d-4b.1 stops at the Factory suspended-party persistence boundary.
-Actual SaveTeam/LoadTeam copy live byte identities without a stable word
-or matching map. A disposable raw-table diagnostic saved handle 1 for
-257, collected it after clearing live roots/recent retention, rebound
-1 to 258 and restored the wrong identity through the production loader.
-Initial-team staging now uses the existing 428-byte OT-party buffer,
-but this does not solve long-lived rental/offer and original-player
-snapshots. See the M3d-4b.1 analysis record. No dynamic caller activation,
-save-format change or additional linked RAM is included.
+Factory rentals/offers, the saved player party and Tower history now persist
+as stable words in the production image storage (M3d-4b.2b); the old
+SaveTeam/LoadTeam handle-reuse blocker is resolved for the static gate.
+Known limitations kept from M3d-4b.2b: one Factory reset after a failed scoped
+commit was seen once in an isolated routine probe and could not be reproduced
+in the real flow with injected capture/commit failures (test_m3d4b2.py); no
+reverted adversarial test exists in history, stash or docs, and related
+tests pass. Neither claim is a proof of absence.
+
+M3d-4b.1 cannot be completed inside the current gates: see Next Task and the
+M3d-4b.1 resumption assessment in PORT_ANALYSIS.md.
 
 The legacy masked calls still exceed display deadlines. Check the new
 mode before changing ROM banks. Preload before PC/Dex LCD hooks or link
@@ -320,9 +322,17 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Stop for M3d-4b.2b review. Do not start dynamic activation (M3d-4b.3), dynamic
-Pokemon IDs or move conversion without approval. Gameplay IDs stay static;
-16 boxes / 320 visible slots / 348 records retained.
+Review decision needed for M3d-4b.1 (see PORT_ANALYSIS.md, resumption
+assessment). Do not start M3d-4b.3, dynamic Pokemon IDs or move conversion.
+
+Clean RGBDS 0.7.0 build verified byte-identical to the incremental build
+(ROM SHA-256 29cbe4833149a0ee013c696cb3b4a6770f067f38341dafc5a3191d49140b6102); gfx warnings only.
+Test counts reconcile with 09240299e: m3c 87->86 (two legacy palette
+main/backup cases became one production save/reload case) and m3d2 66->65
+(legacy ChecksumBufferMon comparison removed with the routine; the host
+oracle and frozen vectors remain); plus 2 new m3d4b2 cases = 463 migration.
+Production full-PC (320 identical records, single speed) for later M8:
+first save 300, overwrite 494, load 272 frames (empty PC: 74 / 103 / 75).
 
 Acceptance follow-up (all verified on the final build):
 - Factory failed scoped commit: capture and commit failures injected into the
