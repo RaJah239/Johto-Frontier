@@ -562,3 +562,23 @@ def test_link_wire_carries_static_ids_and_refuses_unrepresentable():
         _, mon1 = g.symbol('wPartyMon1')
         call_rom_routine(g, 'DynLinkWireConvert', bc=0x0000, hl=count, de=mon1)
         assert g.gb.register_file.F & 0x10  # 256 has no static wire form
+
+
+@pytest.mark.parametrize('word,ok', [(25, True), (200, True), (256, False)])
+def test_palette_override_keys_are_static_ids_not_handles(word, ok):
+    from opening import reach_town
+    with Game() as g:
+        reach_town(g)
+        bind(g, word, 41)
+        g.write('wCurPartySpecies', bytes([41]))
+        call_rom_routine(g, 'MonPalEdit_EnsureEntry')
+        failed = bool(g.gb.register_file.F & 0x10)
+        assert failed == (not ok)
+        if ok:
+            g.gb.memory[0xFF70] = 5
+            _, count = g.symbol('wMonPalOverrideCount')
+            assert g.gb.memory[5, count] == 1
+            _, entries = g.symbol('wMonPalOverrideEntries')
+            assert g.gb.memory[5, entries] == word  # the persistent key
+            call_rom_routine(g, 'MonPalEdit_Begin')
+            assert g.read('wDebugColorCurMon') == bytes([word - 1])

@@ -175,6 +175,10 @@ DebugColor_InitScreen:
 	inc a
 	ld [wCurPartySpecies], a
 	ld [wTextDecimalByte], a
+	static_to_live SPECIES_OWNER_PALETTE ; the picker counts static IDs
+IF DEF(DYNAMIC_SPECIES)
+	ld [wCurPartySpecies], a
+ENDC
 	hlcoord 0, 1
 	ld de, wTextDecimalByte
 	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
@@ -767,6 +771,7 @@ MonPalEdit_EnsureEntry:
 	ldh a, [rSVBK]
 	push af
 	ld a, [wCurPartySpecies]
+	live_to_static ; override keys are persistent static IDs; others are refused
 	and a
 	jr z, .full
 	cp NUM_POKEMON + 1
@@ -846,6 +851,7 @@ MonPalEdit_LoadVariant:
 	ldh a, [rSVBK]
 	push af
 	ld a, [wCurPartySpecies]
+	live_to_static
 	ld b, a
 	ld a, [wDebugColorIsShiny]
 	ld c, a
@@ -890,6 +896,7 @@ MonPalEdit_Commit:
 	ldh a, [rSVBK]
 	push af
 	ld a, [wCurPartySpecies]
+	live_to_static
 	ld b, a
 	ld a, [wDebugColorIsShiny]
 	ld c, a
@@ -1030,6 +1037,7 @@ MonPaletteEditor::
 ; palette as the starting point.
 MonPalEdit_Begin:
 	ld a, [wCurPartySpecies]
+	live_to_static
 	dec a
 	ld [wDebugColorCurMon], a
 	xor a
@@ -1126,6 +1134,7 @@ MonPaletteReset::
 .not_egg
 	; Capture state before touching SVBK.
 	ld a, [wCurPartySpecies]
+	live_to_static
 	ld b, a
 	ldh a, [rSVBK]
 	push af
