@@ -9,6 +9,17 @@ from test_battle import call_rom_routine
 BASE=json.loads((Path(__file__).parent/'fixtures/m3b_evos_baseline.json').read_text())
 
 
+def wordify_learnset(raw,skip):
+    """Baseline (e2c61bd37) learnsets are level,move byte pairs; M5b stores the
+    move as a word. Evolutions and the terminators are unchanged."""
+    out=bytearray(raw[:skip]);i=skip
+    while raw[i]:
+        out+=bytes([raw[i],raw[i+1],0]);i+=2
+    out.append(0)
+    assert i+1==len(raw),'baseline record must end at its terminator'
+    return bytes(out)
+
+
 def test_all_evolution_targets_and_learnsets_and_skips(town_state):
     with Game() as g:
         g.load_state(town_state)
@@ -16,7 +27,7 @@ def test_all_evolution_targets_and_learnsets_and_skips(town_state):
         for i,spec in enumerate(BASE):
             data=bytes(g.gb.memory[bank,base+i*2:base+i*2+2])
             address=int.from_bytes(data,'little')
-            expected=bytes.fromhex(spec['data'])
+            expected=wordify_learnset(bytes.fromhex(spec['data']),spec['skip'])
             assert bytes(g.gb.memory[bank,address:address+len(expected)])==expected,i+1
             call_rom_routine(g,'SkipSpeciesEvolutions',a=bank,hl=address,bc=0x1357,de=0x2468,wram_bank=5)
             assert g.gb.register_file.HL==address+spec['skip']

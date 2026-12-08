@@ -1,0 +1,129 @@
+"""M5b: move source records as words (learnsets, ...) and the Move Reminder list.
+
+Production moves stay static. A word above NUM_ATTACKS must be parsed and
+validated but refused at the static live boundary: never truncated, never
+substituted, never published. Extended words exist only in the fixtures build.
+"""
+import json
+from pathlib import Path
+
+import pytest
+
+from harness import Game, HAS_FIXTURES, live_species
+from opening import reach_town
+from test_battle import call_rom_routine as call
+from test_dynamic import bind
+
+BASE = json.loads((Path(__file__).parent / 'fixtures/m3b_evos_baseline.json').read_text())
+NUM_ATTACKS = 253
+TACKLE, GROWL, LEER = 0xde, 0x53, 0x75
+needs_fixtures = pytest.mark.skipif(not HAS_FIXTURES, reason='needs the fixtures build')
+
+
+@pytest.fixture(scope='module')
+def town():
+    with Game() as g:
+        reach_town(g)
+        return g.save_state()
+
+
+def old_learnset(spec):
+    """(level, move) pairs from a baseline record (byte pairs after the evolutions)."""
+    raw = bytes.fromhex(spec['data'])
+    i, out = spec['skip'], []
+    while raw[i]:
+        out.append((raw[i], raw[i + 1]))
+        i += 2
+    return out
+
+
+def model_fill(pairs, level, known=()):
+    """Crystal FillMoves with an empty skip flag: fill, else shift out the first."""
+    moves = list(known) + [0] * (4 - len(known))
+    for lv, mv in pairs:
+        if lv > level:
+            break
+        if mv in moves:
+            continue
+        if 0 in moves:
+            moves[moves.index(0)] = mv
+        else:
+            moves = moves[1:] + [mv]
+    return moves
+
+
+def fill(g, handle, level, dest=None):
+    dest = dest or g.symbol('wStringBuffer2')[1]
+    g.write('wStringBuffer2', bytes(4))
+    g.write('wCurPartySpecies', bytes([handle]))
+    g.write('wCurPartyLevel', bytes([level]))
+    g.write('wSkipMovesBeforeLevelUp', b'\x00')
+    g.write('wEvolutionOldSpecies', b'\x00')
+    call(g, 'FillMoves', de=dest, wram_bank=1, frames=2000)
+    return list(g.read('wStringBuffer2', 4))
+
+
+@pytest.mark.parametrize('level', [5, 100])
+def test_fill_moves_matches_the_baseline_learnsets(town, level):
+    with Game() as g:
+        g.load_state(town)
+        for index, spec in enumerate(BASE):
+            static = index + 1
+            if HAS_FIXTURES and static == 8:
+                continue  # the fixtures build replaces record 8 (extended evolutions)
+            bind(g, static, 60)
+            got = fill(g, 60, level)
+            assert got == model_fill(old_learnset(spec), level), (static, level)
+
+
+@needs_fixtures
+def test_fill_moves_skips_extended_words_without_truncating_or_losing_later_entries(town):
+    """Fixture record 331: TACKLE, words 255, 256, 257, 512 and 4095 (skipped), GROWL, LEER."""
+    with Game() as g:
+        g.load_state(town)
+        bind(g, 331, 60)
+        assert fill(g, 60, 20) == [TACKLE, GROWL, LEER, 0]
+        assert fill(g, 60, 1) == [TACKLE, 0, 0, 0]
+
+
+def remind(g, handle, level, known=()):
+    """Run GetRemindableMoves on party member 0; returns the published byte list."""
+    g.write('wCurPartyMon', b'\x00')
+    g.write('wPartyMon1Species', bytes([handle]))
+    g.write('wPartyMon1Level', bytes([level]))
+    g.write('wPartyMon1Moves', bytes(list(known) + [0] * (4 - len(known))))
+    call(g, 'GetRemindableMoves', wram_bank=1, frames=6000)
+    lst = bytes(g.read('wd002', 20))
+    n = lst[0]
+    assert lst[1 + n] == 0xff
+    return list(lst[1:1 + n])
+
+
+def test_reminder_matches_a_python_model_for_production_species(town):
+    with Game() as g:
+        g.load_state(town)
+        for index, spec in enumerate(BASE):
+            static = index + 1
+            if HAS_FIXTURES and static == 8:
+                continue
+            bind(g, static, 60)
+            pairs = old_learnset(spec)
+            for level in (5, 30, 100):
+                for known in ((), (TACKLE,), (pairs[0][1],) if pairs else ()):
+                    want, seen = [], set(known)
+                    for lv, mv in pairs:
+                        if lv <= level and mv not in seen and len(want) < 16:
+                            seen.add(mv)
+                            want.append(mv)
+                    assert remind(g, 60, level, known) == want, (static, level, known)
+
+
+@needs_fixtures
+def test_reminder_never_publishes_extended_words_and_dedupes_by_full_word(town):
+    with Game() as g:
+        g.load_state(town)
+        bind(g, 331, 60)
+        # 255..4095 are refused at the static boundary; TACKLE, GROWL, LEER remain, in order.
+        assert remind(g, 60, 20) == [TACKLE, GROWL, LEER]
+        assert remind(g, 60, 20, (TACKLE,)) == [GROWL, LEER]
+        assert remind(g, 60, 6) == [TACKLE, LEER]

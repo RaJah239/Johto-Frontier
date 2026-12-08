@@ -172,6 +172,11 @@ ENDC
 	and a
 	jr z, .notfound ; end of mon's lvl up learnset
 	call OW_GetNextEvoAttackByte
+	ld e, a ; low byte of the move word
+	call OW_GetNextEvoAttackByte
+	and a
+	jr nz, .find_move ; high byte set: not a static move
+	ld a, e
 	cp d
 	jr nz, .find_move
 .found

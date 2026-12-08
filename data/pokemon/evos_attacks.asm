@@ -7,6 +7,15 @@ MACRO evolution
 	dw \1
 ENDM
 
+; Level-up learnset entry: the level (1..100) and the stable move word.
+; Level 0 ends the list, so a word never doubles as a terminator.
+MACRO learn
+	assert \1 >= 1 && \1 <= 100, "learn level"
+	assert \2 >= 1 && \2 <= MOVE_WORD_MAX, "learn move word"
+	db \1
+	dw \2
+ENDM
+
 SECTION "Evolutions and Attacks", ROMX
 
 ; Evos+attacks data structure:
@@ -18,7 +27,7 @@ SECTION "Evolutions and Attacks", ROMX
 ;    * evolution EVOLVE_STAT, level, ATK_*_DEF constant (LT, GT, EQ), species
 ; - db 0 ; no more evolutions
 ; - Learnset (in increasing level order):
-;    * db level, move
+;    * learn level, move (a level byte and a move word)
 ; - db 0 ; no more level-up moves
 
 INCLUDE "data/pokemon/evolution_moves.asm"
@@ -30,19 +39,19 @@ QuilavaEvosAttacks:
 	evolution EVOLVE_LEVEL, 36, TYPHLOSION
 TyphlosionEvosAttacks:
 	db 0 ; no more evolutions
-	db 1, TACKLE
-	db 1, LEER
-	db 6, EMBER
-	db 6, MUD_SLAP
-	db 9, SMOKESCREEN
-	db 12, FURY_STRIKES
-	db 16, SPARK
-	db 20, QUICK_ATTACK
-	db 24, FLAME_CHARGE
-	db 27, ROLLOUT
-	db 31, FLAMETHROWER
-	db 31, EARTH_POWER
-	db 36, DOUBLE_EDGE
+	learn 1, TACKLE
+	learn 1, LEER
+	learn 6, EMBER
+	learn 6, MUD_SLAP
+	learn 9, SMOKESCREEN
+	learn 12, FURY_STRIKES
+	learn 16, SPARK
+	learn 20, QUICK_ATTACK
+	learn 24, FLAME_CHARGE
+	learn 27, ROLLOUT
+	learn 31, FLAMETHROWER
+	learn 31, EARTH_POWER
+	learn 36, DOUBLE_EDGE
 	db 0 ; no more level-up moves
 
 ; (each of these ends its own evolution list, so it doesn't pick up the
@@ -50,25 +59,25 @@ TyphlosionEvosAttacks:
 PorygonEvosAttacks:
 	evolution EVOLVE_TRADE, UP_GRADE, PORYGON2
 	db 0 ; no more evolutions
-	db 1, SPLASH
+	learn 1, SPLASH
 	db 0 ; no more level-up moves
 
 Porygon2EvosAttacks:
 	evolution EVOLVE_HAPPINESS, TR_ANYTIME, PORYGONZ
 	db 0 ; no more evolutions
-	db 1, SPLASH
+	learn 1, SPLASH
 	db 0 ; no more level-up moves
 
 ChanseyEvosAttacks:
 	evolution EVOLVE_HAPPINESS, TR_ANYTIME, BLISSEY
 	db 0 ; no more evolutions
-	db 1, SPLASH
+	learn 1, SPLASH
 	db 0 ; no more level-up moves
 
 VulpixEvosAttacks:
 	evolution EVOLVE_ITEM, ICE_STONE, NINETALES_A
 	db 0 ; no more evolutions
-	db 1, PAIN_SPLIT
+	learn 1, PAIN_SPLIT
 	db 0 ; no more level-up moves
 
 MagikarpEvosAttacks:
@@ -318,29 +327,29 @@ MewEvosAttacks:
 MewtwoEvosAttacks:
 MelmetalEvosAttacks:
 	db 0 ; no more evolutions
-	db 1, SPLASH
+	learn 1, SPLASH
 	db 0 ; no more level-up moves
 
 ; to redo
 DonphanEvosAttacks:
 	db 0 ; no more evolutions
-	db 1, BRICK_BREAK
-	db 1, BODY_PRESS
-	db 1, BULK_UP
-	db 1, COUNTER
-	db 1, CLOSE_COMBAT
+	learn 1, BRICK_BREAK
+	learn 1, BODY_PRESS
+	learn 1, BULK_UP
+	learn 1, COUNTER
+	learn 1, CLOSE_COMBAT
 	db 0 ; no more level-up moves
 
 NownEvosAttacks:
 	db 0 ; no more evolutions
-	db 1, HIDDEN_POWER
-	db 1, HIDDEN_FORCE
-	db 1, RUNIC_POWER
+	learn 1, HIDDEN_POWER
+	learn 1, HIDDEN_FORCE
+	learn 1, RUNIC_POWER
 	db 0 ; no more level-up moves
 
 UmbreonEvosAttacks:
 	db 0 ; no more evolutions
-	db 1, PAIN_SPLIT
+	learn 1, PAIN_SPLIT
 	db 0 ; no more level-up moves
 
 IF DEF(DYNAMIC_SPECIES)
@@ -357,17 +366,24 @@ FixtureEvosPointers::
 FixtureTogekissEvosAttacks:
 	evolution EVOLVE_LEVEL, 50, 331
 	db 0 ; no more evolutions
-	db 1, TACKLE
+	learn 1, TACKLE
 	db 0 ; no more level-up moves
 Fixture331EvosAttacks:
 	evolution EVOLVE_LEVEL, 10, 512
 	db 0 ; no more evolutions
-	db 1, TACKLE
-	db 5, LEER
+	learn 1, TACKLE
+	; Extended words (fixtures only): $00ff, $0100, $0101, $0200 and $0fff.
+	learn 2, 255
+	learn 3, 256
+	learn 4, 257
+	learn 5, 512
+	learn 6, 4095
+	learn 7, GROWL
+	learn 5, LEER
 	db 0 ; no more level-up moves
 Fixture512EvosAttacks:
 	db 0 ; no more evolutions
-	db 1, TACKLE
-	db 9, LEER
+	learn 1, TACKLE
+	learn 9, LEER
 	db 0 ; no more level-up moves
 ENDC

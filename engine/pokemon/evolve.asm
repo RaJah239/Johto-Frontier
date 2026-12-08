@@ -539,10 +539,21 @@ ENDC
 	jr z, .done
 
 	ld b, a
+	ld a, [hli]
+	ld d, a ; low byte of the move word
+	ld a, [hli]
+	ld c, a ; high byte of the move word
 	ld a, [wCurPartyLevel]
 	cp b
-	ld a, [hli]
 	jr nz, .find_move
+	; Static live boundary: a word above NUM_ATTACKS has no one-byte form, so
+	; it is refused (skipped) rather than truncated.
+	ld a, c
+	and a
+	jr nz, .find_move
+	ld a, d
+	cp NUM_ATTACKS + 1
+	jr nc, .find_move
 
 	push hl
 	ld d, a
@@ -609,6 +620,7 @@ ENDC
 .NextMove:
 	pop de
 .GetMove:
+	inc hl ; the entry's move word is two bytes
 	inc hl
 .GetLevel:
 	ld a, [hli]
@@ -626,6 +638,14 @@ ENDC
 	jr nc, .GetMove
 
 .CheckMove:
+	; Static live boundary: refuse (skip) a word that is not a static ID.
+	inc hl
+	ld a, [hld]
+	and a
+	jr nz, .GetMove
+	ld a, [hl]
+	cp NUM_ATTACKS + 1
+	jr nc, .GetMove
 	push de
 	ld c, NUM_MOVES
 .CheckRepeat:

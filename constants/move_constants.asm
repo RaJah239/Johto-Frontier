@@ -307,3 +307,6 @@ DEF NUM_BATTLE_ANIMS EQU const_value - 1
 ; engine/index/move_words.asm). Capacity of the word space is not membership.
 DEF MOVE_WORD_LIMIT EQU $1000
 DEF MOVE_WORD_MAX EQU MOVE_WORD_LIMIT - 1
+
+; Move Reminder bounded stable-word candidate list length.
+DEF REMIND_MAX EQU 16

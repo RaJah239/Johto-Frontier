@@ -186,6 +186,12 @@ CheckCostAgainstPlayerMoney:
 MoveCost:
 	dt 9800
 
+; Bounded stable-word candidate list. The scrolling menu still lists one-byte
+; static IDs at wd002; each candidate is first kept as a full word here so that
+; duplicates are compared by word and no handle is ever allocated. The list is
+; REMIND_MAX words plus one scratch slot, inside wd002's 54-byte extent
+; (wRemindWordCount and wRemindWords in ram/wram.asm).
+
 ; Checks for moves that can be learned and returns
 ; a zero flag if there are none.
 GetRemindableMoves:
@@ -196,6 +202,7 @@ GetRemindableMoves:
 	xor a
 	ld [hli], a
 	ld [hl], $ff
+	ld [wRemindWordCount], a
 
 	; Retrieves and stores the species of
 	; the currently selected Pokémon.
@@ -260,24 +267,31 @@ ENDC
 	inc hl
 	and a
 	jr z, .done
-	ld c, a
-	ld a, [wCurPartyLevel]
-	cp c
+	ld c, a ; level
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte
 	inc hl
+	ld b, a ; low byte of the move word
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	inc hl ; A = high byte; HL is the next entry
+	call RemindStoreCandidate
+	ld a, [wCurPartyLevel]
+	cp c
 	jr c, .loop_moves
-
-	; Checks if the move is already in the
-	; move list or already learned by the
-	; Pokémon. If both are false, then the
-	; move will be added to the move list.
-	ld c, a
-	call CheckAlreadyInList
+	ld a, [wRemindWordCount]
+	cp REMIND_MAX
+	jr nc, .loop_moves ; the bounded word list is full
+	; Full-word duplicate and known-move checks on the stable word.
+	call RemindCandidateKnown
 	jr c, .loop_moves
-	call CheckPokemonAlreadyKnowsMove
+	ld a, [wRemindWordCount]
+	inc a
+	ld [wRemindWordCount], a
+	; Only a static move can reach the one-byte menu list; any other word
+	; stays a stable word (counted for duplicates) and is never published.
+	call RemindCandidateStaticID
 	jr c, .loop_moves
-	ld a, c
 	ld [de], a
 	inc de
 	ld a, $ff
@@ -340,6 +354,115 @@ CheckPokemonAlreadyKnowsMove:
 	and a
 	ret
 .yes
+	pop bc
+	pop hl
+	scf
+	ret
+
+; B = low byte, A = high byte of a candidate word. Stores it in the next free
+; slot (index wRemindWordCount, at most REMIND_MAX). Preserves BC, DE and HL.
+RemindStoreCandidate:
+	push hl
+	push de
+	push af
+	ld a, [wRemindWordCount]
+	call RemindSlotPointer
+	ld [hl], b
+	inc hl
+	pop af
+	ld [hl], a
+	pop de
+	pop hl
+	ret
+
+; A = slot index. HL = its address. Preserves BC and DE.
+RemindSlotPointer:
+	push de
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, wRemindWords
+	add hl, de
+	pop de
+	ret
+
+; Carry if the candidate (slot wRemindWordCount) equals a listed word or a move
+; the selected Pokemon knows. Preserves BC, DE and HL.
+RemindCandidateKnown:
+	push hl
+	push bc
+	push de
+	ld a, [wRemindWordCount]
+	ld c, a
+	call RemindSlotPointer
+	ld a, [hli]
+	ld e, a
+	ld d, [hl] ; DE = candidate word
+	ld a, c
+	and a
+	jr z, .known_moves
+	ld b, a
+	ld hl, wRemindWords
+.compare
+	ld a, [hli]
+	cp e
+	jr nz, .next_low
+	ld a, [hli]
+	cp d
+	jr z, .yes
+	jr .next
+.next_low
+	inc hl
+.next
+	dec b
+	jr nz, .compare
+.known_moves
+	ld a, d
+	and a
+	jr nz, .no ; only a static word can equal a one-byte move
+	ld a, MON_MOVES
+	call GetPartyParamLocation
+	ld b, NUM_MOVES
+.known
+	ld a, [hli]
+	cp e
+	jr z, .yes
+	dec b
+	jr nz, .known
+.no
+	pop de
+	pop bc
+	pop hl
+	and a
+	ret
+.yes
+	pop de
+	pop bc
+	pop hl
+	scf
+	ret
+
+; A = the static ID of the last stored word (carry clear), or carry set when
+; the word is not a static move. Preserves BC, DE and HL.
+RemindCandidateStaticID:
+	push hl
+	push bc
+	ld a, [wRemindWordCount]
+	dec a ; the candidate was just counted
+	call RemindSlotPointer
+	ld a, [hli]
+	ld b, a
+	ld a, [hl]
+	and a
+	ld a, b
+	jr nz, .not_static
+	cp NUM_ATTACKS + 1
+	jr nc, .not_static
+	pop bc
+	pop hl
+	and a
+	ret
+.not_static
 	pop bc
 	pop hl
 	scf

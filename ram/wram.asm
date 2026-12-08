@@ -1825,7 +1825,12 @@ SECTION UNION "Miscellaneous WRAM 1", WRAMX
 ; Move selection scratch and the gender selection menu cursor.
 wd002:: db
 wd003:: db
-	ds $34
+	ds REMIND_MAX
+; Move Reminder: the stable-word candidate list (see move_relearner.asm).
+wRemindWordCount:: db
+wRemindWords:: ds 2 * (REMIND_MAX + 1)
+assert wRemindWordCount - wd002 == REMIND_MAX + 2
+assert wRemindWords + 2 * (REMIND_MAX + 1) - wd002 <= 2 + $34, "union member size must not grow"
 
 
 SECTION UNION "Miscellaneous WRAM 1", WRAMX

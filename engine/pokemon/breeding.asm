@@ -529,11 +529,18 @@ ENDC
 	inc hl
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte
-	ld b, a
+	ld b, a ; low byte of the move word
+	inc hl
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	ld c, a ; high byte
+	inc hl
 	ld a, [de]
 	cp b
-	jr z, .done_carry
-	inc hl
+	jr nz, .loop4
+	ld a, c
+	and a
+	jr z, .done_carry ; same word: high byte zero for a static move
 	jr .loop4
 
 .inherit_tmhm
