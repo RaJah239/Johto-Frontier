@@ -98,9 +98,10 @@ def main():
         game.gb.hook_deregister(*game.symbol("BattleMenu"))
         game.gb.memory[game.symbol("hRandomAdd")[1]] = 23
         game.gb.memory[game.symbol("hRandomSub")[1]] = 83
-        # Pin the opponent: Tower team selection depends on boot-time RNG phase, which differs between builds.
-        game.write("wEnemyMonSpecies", b"\x11"); game.write("wEnemyMonMoves", bytes.fromhex("859b1c5c"))
-        game.write("wOTPartyMon1Species", b"\x11"); game.write("wOTPartyMon1Moves", bytes.fromhex("859b1c5c"))
+        # Boot RNG phase gives each build different IDs, DVs and opponent stats; load the
+        # same complete battle data so builds are compared under equivalent conditions.
+        for label, data in json.loads((ROOT / "tests/emulator/fixtures/bench_battle.json").read_text()).items():
+            game.write(label, bytes.fromhex(data))
         battle = game.save_state()
 
         # The startup endpoint must be a hook rather than Game.hook's observer.
