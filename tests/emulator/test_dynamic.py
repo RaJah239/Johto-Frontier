@@ -716,3 +716,29 @@ def test_egg_hatches_in_the_overworld_with_its_stable_identity(word):
         handle = g.read('wPartySpecies', 3)[1]
         assert 0 < handle <= 100 and table_word(g, handle) == word
         assert g.read('wPartyMon2Species') == bytes([handle])
+
+
+@pytest.mark.parametrize('word', [256, 260])
+def test_real_wild_battle_with_a_lead_above_255(word):
+    """A full turn in a real battle with an installed word above 255 leading."""
+    from opening import reach_town
+    from battle_setup import start_wild_battle
+    with Game() as g:
+        reach_town(g)
+        first = g.read('wPartySpecies')[0]
+        bind(g, word, 41)
+        struct = bytearray(g.read('wPartyMon1', 48))
+        struct[0] = 41
+        g.write('wPartyMon1', bytes(struct))
+        g.write('wPartySpecies', bytes([41, 0xff]))
+        start_wild_battle(g)
+        assert g.read('wBattleMonSpecies') == bytes([41])
+        assert table_word(g, 41) == word
+        enemy_hp = g.read('wEnemyMonHP', 2)
+        g.hits.discard('BattleMenu')
+        g.press('a', 4, 30)  # Fight
+        g.press('a', 4, 30)  # first move
+        g.until(lambda: 'BattleMenu' in g.hits, limit=4000, button='a')
+        assert g.read('wBattleMonSpecies') == bytes([41])
+        assert g.read('wEnemyMonHP', 2) != enemy_hp or g.read('wPlayerMoveStruct', 1) != b'\x00'
+        assert table_word(g, 41) == word
