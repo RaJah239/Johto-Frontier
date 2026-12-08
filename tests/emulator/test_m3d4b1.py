@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from harness import Game
+from harness import Game, IS_DYNAMIC, live_species, species_word
 from battle_setup import queue_warp
 from test_battle import call_rom_routine as call
 from test_m2b import DOMAINS, p, state
@@ -18,10 +18,19 @@ from test_m3d4a import count_calls
 TEMPLATES = json.loads((Path(__file__).parent / 'fixtures/m3d4b1_factory_templates.json').read_text())
 
 
-def snapshot(party):
+def snapshot(party, g=None):
     # The stored list holds species high bytes; the records keep the low.
+    # Handle builds store the stable word of each live handle.
     data = bytearray(party)
     data[1:7] = bytes(6)
+    if IS_DYNAMIC:
+        record_size = g.symbol('wPartyMon2')[1] - g.symbol('wPartyMon1')[1]
+        base = g.symbol('wPartyMon1')[1] - g.symbol('wPartyCount')[1]
+        for i in range(6):
+            live = party[1 + i]
+            word = species_word(g, live) if 0 < live < 0xfe else 0
+            data[1 + i] = word >> 8
+            data[base + i * record_size] = word & 255
     return bytes(data)
 
 
@@ -136,8 +145,9 @@ def test_evolution_commits_animated_target_without_a_second_read(state):
     with Game() as g:
         g.load_state(state)
         g.write('wPartyCount', b'\x01')
-        g.write('wPartySpecies', b'\x01\xff')
-        g.write('wPartyMon1Species', b'\x01')
+        one = live_species(g, 1)
+        g.write('wPartySpecies', bytes((one, 0xff)))
+        g.write('wPartyMon1Species', bytes((one,)))
         g.write('wPartyMon1Level', b'\x24')
         g.write('wPartyMon1Item', b'\0')
         for name in ('wCurPartyMon', 'wLinkMode', 'wBattleMode', 'wForceEvolution'):
@@ -171,9 +181,10 @@ def test_evolution_commits_animated_target_without_a_second_read(state):
             pytest.fail('evolution failed to return')
         assert r.SP == top
         assert counts == {'GetFarSpeciesID': 2, 'EvolutionAnimation': 1}
-        assert g.read('wPartySpecies', 2) == b'\x02\xff'
-        assert g.read('wPartyMon1Species') == b'\x02'
-        assert g.read('wEvolutionNewSpecies') == b'\x02'
+        assert g.read('wPartySpecies', 2)[1] == 0xff
+        assert species_word(g, g.read('wPartySpecies')[0]) == 2
+        assert species_word(g, g.read('wPartyMon1Species')[0]) == 2
+        assert species_word(g, g.read('wEvolutionNewSpecies')[0]) == 2
 
 
 @pytest.mark.parametrize('failure', [None, 1, 6, 7, 12])
@@ -262,12 +273,15 @@ def test_factory_entry_stages_both_teams_before_snapshots(state, failure):
         else:
             assert len(expansions) == 12
             assert counts['BattleFactory_SaveTeam'] == counts['BattleFactory_SaveOffers'] == 1
-            assert g.read('sBattleFactoryTeam', length) == snapshot(staged[0])
-            assert g.read('sBattleFactoryOffers', length) == snapshot(saves[0])
+            assert g.read('sBattleFactoryTeam', length) == snapshot(staged[0], g)
+            assert g.read('sBattleFactoryOffers', length) == snapshot(saves[0], g)
             assert g.read('wOTPartyCount', length) == staged[0]
             assert m[1, g.symbol('wOTPartyCount')[1] - 1] == 0x3c
             assert m[1, g.symbol('wOTPartyDataEnd')[1]] == 0xc3
-            assert interrupt_lines and set(interrupt_lines) == {144}
+            # Handle acquisition masks interrupts briefly, so a handler may start a
+            # few lines late; it must still run inside the VBlank period.
+            assert interrupt_lines and (set(interrupt_lines) == {144} if not IS_DYNAMIC
+                                        else all(144 <= n <= 148 for n in interrupt_lines))
             depth = 255 - next(i for i, value in enumerate(m[0xc000:0xc0ff]) if value != 0xa5)
             print('Factory initial teams', g.gb._cycles() - timings[0], 'cycles;', depth,
                   'stack bytes;', len(interrupt_lines), 'VBlanks on LY 144')

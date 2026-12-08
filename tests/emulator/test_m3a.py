@@ -4,7 +4,7 @@ import hashlib
 import json
 
 import pytest
-from harness import Game
+from harness import Game, IS_DYNAMIC, live_species
 from opening import reach_town
 
 BASE = json.loads((Path(__file__).parent / 'fixtures/m3a_baseline.json').read_text())
@@ -121,9 +121,17 @@ def test_legacy_base_loader_derived_identity(game):
     # Existing gameplay adapter remains a byte identity. Its packed-ROM copy
     # must reproduce every byte of the approved WRAM record.
     for index, record in enumerate(BASE['species'], 1):
-        game.write('wCurSpecies', bytes([index]))
+        want = bytearray.fromhex(record['BaseData'])
+        if IS_DYNAMIC:
+            # one reusable handle bound to the word; the record's dex number is that handle
+            game.write('wPokemonIndexTableEntries', index.to_bytes(2, 'little'))
+            game.write('wPokemonIndexTableUsedSlots', b'\x01')
+            game.write('wCurSpecies', b'\x01')
+            want[0] = 1
+        else:
+            game.write('wCurSpecies', bytes([index]))
         call(game, 'GetBaseData', 0, wram=1)
-        assert game.read('wCurBaseData', len(bytes.fromhex(record['BaseData']))) == bytes.fromhex(record['BaseData'])
+        assert game.read('wCurBaseData', len(want)) == bytes(want)
     game.write('wCurSpecies', bytes([254]))
     call(game, 'GetBaseData', 0, wram=1)
     assert game.read('wBaseDexNo') == b'\xfe'
@@ -157,15 +165,18 @@ def test_existing_shiny_and_palette_overrides():
         bank, slots = g.symbol('wMonPalOverrideSlots')
         g.write('wMonPalOverrideCount', b'\x01')
         g.write('wMonPalOverrideEntries', bytes([1, 3, 1, 2, 3, 4, 5, 6, 7, 8]))
+        one = live_species(g, 1)
+        if IS_DYNAMIC:
+            g.write('wMonPalOverrideIndexKeys', b'\x01\x00')
         call_rom_routine(g, 'MonPalOverrides_RebuildSlots', wram_bank=5)
         for dvs, offset in [(b'\x00\x00', 2), (b'\xff\xff', 6)]:
             g.write('wTempMonDVs', dvs)
-            call_rom_routine(g, 'GetMonNormalOrShinyPalettePointer', a=1,
+            call_rom_routine(g, 'GetMonNormalOrShinyPalettePointer', a=one,
                              bc=g.symbol('wTempMonDVs')[1], wram_bank=1)
             assert g.gb.register_file.HL == g.symbol('wMonPalOverrideEntries')[1] + offset
             assert g.gb.memory[0xFF70] & 7 == 1
         g.write('wMonPalOverrideCount', b'\x00')
-        call_rom_routine(g, 'GetMonPalettePointer', a=1, wram_bank=1)
+        call_rom_routine(g, 'GetMonPalettePointer', a=one, wram_bank=1)
         assert g.gb.register_file.HL == g.symbol('PokemonPalettes')[1] + 8
 
 
@@ -176,7 +187,7 @@ def test_follower_stow_restore_in_game_loop():
         g.write('wSelectedFollower', b'\x01')
         g.write('wFollowerVisible', b'\x01')
         party = g.read('wPartyMon1', 6 * 47)
-        guard = Guard(g)
+        guard = None if IS_DYNAMIC else Guard(g)
         bank, address = g.symbol('ScriptCommandTable')
         dispatch = bytes(g.gb.memory[bank, address:address + 512])
         def opcode(name):
@@ -193,4 +204,4 @@ def test_follower_stow_restore_in_game_loop():
         g.until(lambda: g.read('wFollowerVisible') == b'\x01' and g.read('wFollowerStowed') == b'\x00' and g.read('wFollowerBallTimer') == b'\x00', limit=500, step=1)
         assert g.read('wSelectedFollower') == b'\x01'
         assert g.read('wPartyMon1', 6 * 47) == party
-        guard.check()
+        if guard: guard.check()

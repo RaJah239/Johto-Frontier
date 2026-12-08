@@ -6,7 +6,7 @@ import importlib.util
 import sys
 
 import pytest
-from harness import Game, ROM, ROOT
+from harness import Game, IS_DYNAMIC, ROM, ROOT, live_species, species_word
 from opening import reach_town
 from test_battle import call_rom_routine
 from battle_setup import queue_warp
@@ -18,8 +18,12 @@ PATTERN = bytes((i * 73 + (i >> 8) * 19 + 0x35) & 255
 
 class Guard:
     def __init__(self, game):
+        # Handle builds use the reservation as the live index tables, which
+        # legitimately rewrite it (and re-initialise it when the pattern
+        # makes it invalid): the canary only applies to the static build.
         self.game, self.raw = game, game.gb
-        self.raw.memory[3, START:END] = PATTERN
+        if not IS_DYNAMIC:
+            self.raw.memory[3, START:END] = PATTERN
         self.bulk_checks = 0
         self.overlaps = []
         self.interrupts = False
@@ -35,11 +39,13 @@ class Guard:
         address = r.HL if dest == "HL" else (r.D << 8 | r.E)
         length = r.B << 8 | r.C
         self.bulk_checks += 1
-        if (self.raw.memory[0xFF70] & 7) == 3:
+        if not IS_DYNAMIC and (self.raw.memory[0xFF70] & 7) == 3:
             if address < END and address + length > START:
                 self.overlaps.append((dest, hex(address), length))
 
     def check(self):
+        if IS_DYNAMIC:
+            return
         assert not self.overlaps, self.overlaps
         actual = bytes(self.raw.memory[3, START:END])
         assert actual == PATTERN, next(
@@ -111,6 +117,7 @@ def test_layout_and_private_probe(town):
         assert min(depths) == stack - 22
 
 
+@pytest.mark.skipif(IS_DYNAMIC, reason='the canary guard only applies to the dormant static reservation')
 def test_bulk_watchpoint_detects_overlap(town):
     with Game() as game:
         game.load_state(town)
@@ -153,10 +160,10 @@ def test_factory_six_records_exchange_and_resume(town):
         party_len = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
         for slot in range(6):
             record = bytearray(game.read("wPartyMon1", party_len))
-            record[0] = slot + 1
+            record[0] = live_species(game, slot + 1)
             game.gb.memory[3, base + slot * stride:base + slot * stride + party_len] = record
         call_rom_routine(game, "BattleFactory_CopyOpponentParty")
-        assert game.read("wPartySpecies", 6) == bytes(range(1, 7))
+        assert [species_word(game, b) for b in game.read("wPartySpecies", 6)] == list(range(1, 7))
         call_rom_routine(game, "BattleFactory_SaveOffers")
         game.write("sFactoryOutCount", b"\x01")
         game.write("sFactoryInCount", b"\x01")
@@ -167,7 +174,7 @@ def test_factory_six_records_exchange_and_resume(town):
         call_rom_routine(game, "BattleFactory_CommitExchange")
         assert not game.gb.register_file.F & 0x10
         call_rom_routine(game, "BattleFactory_LoadBattleParty")
-        assert game.read("wPartySpecies", 6) == bytes(range(1, 7))
+        assert [species_word(game, b) for b in game.read("wPartySpecies", 6)] == list(range(1, 7))
         guard.check()
         assert guard.bulk_checks > 0
 

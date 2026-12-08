@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 import pytest
-from harness import Game
+from harness import Game, live_species, species_word
 from opening import reach_town
 from test_battle import call_rom_routine
 
@@ -70,7 +70,7 @@ def test_location_scanner_does_not_stop_at_low_ff(town_state):
         # then ffff. Must advance 4 bytes rather than stop at the first ff.
         g.gb.memory[bank,addr+2:addr+12]=[255,0,1,0,1,0,2,0,255,255]
         try:
-            g.write('wCurSpecies',b'\x01')
+            g.write('wCurSpecies',bytes([live_species(g,1)]))
             call_rom_routine(g,'Dex_Check_casino')
             assert g.gb.register_file.A==0
         finally:g.gb.memory[bank,addr:addr+16]=saved
@@ -97,7 +97,7 @@ def test_contest_selection_preserves_all_probability_rolls(town_state):
                     n-=row[0]
                     if n<0:break
                 call_rom_routine(g,'ChooseWildEncounter_BugContest')
-                assert g.read('wTempWildMonSpecies')[0]==row[1]
+                assert species_word(g,g.read('wTempWildMonSpecies')[0])==row[1]
                 assert row[2]<=g.read('wCurPartyLevel')[0]<=row[3]
         finally:g.gb.memory[bank,ptr:ptr+3]=saved
 
@@ -119,7 +119,7 @@ def test_contest_judging_decodes_word_species_and_original_scores(town_state):
             for n in range(2,11,3):
                 for delta in range(8):allowed.add((row[n],int.from_bytes(row[n+1:n+3],'little')+delta))
         for place in ['First','Second','Third']:
-            species=g.read('wBugContest'+place+'PlaceMon')[0]
+            species=species_word(g,g.read('wBugContest'+place+'PlaceMon')[0])
             score=int.from_bytes(g.read('wBugContest'+place+'PlaceScore',2),'big')
             assert (species,score) in allowed
 
@@ -141,14 +141,14 @@ def test_all_tree_selection_rolls_and_rare_skip_ignore_species_ff(town_state):
                         if n<0:break
                     call_rom_routine(g,'SelectTreeMon',hl=address)
                     assert g.gb.register_file.F&16
-                    assert (g.read('wTempWildMonSpecies')[0],g.read('wCurPartyLevel')[0])==tuple(row[1:])
+                    assert (species_word(g,g.read('wTempWildMonSpecies')[0]),g.read('wCurPartyLevel')[0])==tuple(row[1:])
             bank,entry=g.symbol('TreeMonSet_City')
             saved_data=bytes(g.gb.memory[bank,entry:entry+10])
             g.gb.memory[bank,entry:entry+10]=[100,255,0,15,255,100,1,0,20,255]
             g.gb.memory[rb,ra:ra+3]=[0x3e,0,0xc9]
             call_rom_routine(g,'GetTreeMon.skip',hl=entry)
             assert g.gb.register_file.F&16
-            assert g.read('wTempWildMonSpecies')==b'\x01'
+            assert species_word(g,g.read('wTempWildMonSpecies')[0])==1
             assert g.read('wCurPartyLevel')==b'\x14'
             g.gb.memory[bank,entry:entry+10]=saved_data
         finally:g.gb.memory[rb,ra:ra+3]=saved

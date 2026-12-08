@@ -2,7 +2,7 @@
 import pytest
 from pathlib import Path
 import json
-from harness import Game
+from harness import Game, live_species, species_word
 from opening import reach_town
 from test_battle import call_rom_routine
 
@@ -40,8 +40,8 @@ def test_level_evolution_threshold_and_target_word(town_state):
     with Game() as g:
         g.load_state(town_state)
         g.write('wCurPartyMon',b'\x00')
-        g.write('wEvolutionOldSpecies',b'\x01')
-        g.write('wPartyMon1Species',b'\x01')
+        g.write('wEvolutionOldSpecies',bytes([live_species(g,1)]))
+        g.write('wPartyMon1Species',bytes([live_species(g,1)]))
         g.write('wPartyMon1Item',b'\x00')
         g.write('wForceEvolution',b'\x00')
         g.write('wLinkMode',b'\x00')
@@ -49,33 +49,34 @@ def test_level_evolution_threshold_and_target_word(town_state):
             g.write('wPartyMon1Level',bytes([level]))
             call_rom_routine(g,'CheckHowToEvolve')
             assert bool(g.gb.register_file.F&0x80)!=eligible
-            if eligible:assert g.gb.register_file.A==2
+            if eligible:assert g.gb.register_file.A==2  # low byte of the target word, not a handle
 
 
 def test_preevolution_breeding_lookup_and_no_high_byte_alias(town_state):
     with Game() as g:
         g.load_state(town_state)
-        g.write('wCurPartySpecies',b'\x02')
+        g.write('wCurPartySpecies',bytes([live_species(g,2)]))
         call_rom_routine(g,'GetPreEvolution')
         assert g.gb.register_file.F&16
-        assert g.read('wCurPartySpecies')==b'\x01'
+        assert species_word(g,g.read('wCurPartySpecies')[0])==1
         bank,address=g.symbol('QuilavaEvosAttacks')
         old=bytes(g.gb.memory[bank,address+2:address+4])
         g.gb.memory[bank,address+2:address+4]=[2,1]
         try:
-            g.write('wCurPartySpecies',b'\x02')
+            g.write('wCurPartySpecies',bytes([live_species(g,2)]))
             call_rom_routine(g,'GetPreEvolution')
             assert not g.gb.register_file.F&16
-            assert g.read('wCurPartySpecies')==b'\x02'
+            assert species_word(g,g.read('wCurPartySpecies')[0])==2
         finally:g.gb.memory[bank,address+2:address+4]=old
 
 
 def test_breeding_levelup_inheritance_walks_word_evolutions(town_state):
     with Game() as g:
         g.load_state(town_state)
-        g.write('wEggMonSpecies',b'\x01')
-        g.write('wBreedMon1Species',b'\x01')
-        g.write('wBreedMon2Species',b'\x01')
+        one=bytes([live_species(g,1)])
+        g.write('wEggMonSpecies',one)
+        g.write('wBreedMon1Species',one)
+        g.write('wBreedMon2Species',one)
         g.write('wBreedMotherOrNonDitto',b'\x00')
         g.write('wBreedMon1Moves',b'\xde\x00\x00\x00')
         g.write('wBreedMon2Moves',b'\xde\x00\x00\x00')

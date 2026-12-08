@@ -6,6 +6,7 @@ reservation as untouched. They remain the behaviour baseline for the static
 build (make static, JF_ROM=johtofrontier_static.gbc); the production build is
 covered by test_dynamic, test_m3d4b3 and the suites that already use handles.
 """
+import os
 from pathlib import Path
 
 import pytest
@@ -16,7 +17,7 @@ _LIST = {l.strip() for l in (Path(__file__).with_name("static_baseline.txt")).re
 
 
 def pytest_collection_modifyitems(config, items):
-    if not IS_DYNAMIC:
+    if not IS_DYNAMIC or os.environ.get("JF_RUN_BASELINE"):
         return
     skip = pytest.mark.skip(reason="static-ID baseline test; runs on the static build")
     for item in items:

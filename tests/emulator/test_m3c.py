@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 import pytest
-from harness import Game
+from harness import Game, IS_DYNAMIC, live_species, species_word
 from opening import reach_town
 from test_battle import call_rom_routine as call
 
@@ -95,11 +95,18 @@ def test_legacy_seen_caught_adapter_keeps_static_ids_and_bounds(game):
     g = game
     g.write('wPokedexSeen', bytes(32)); g.write('wPokedexCaught',bytes(32))
     for n in range(253):
-        call(g,'SetSeenAndCaughtMon',a=n)
+        if IS_DYNAMIC:  # one reusable handle bound to word n+1
+            g.write('wPokemonIndexTableEntries',(n+1).to_bytes(2,'little'))
+            g.write('wPokemonIndexTableUsedSlots',b'\x01')
+            call(g,'SetSeenAndCaughtMon',a=0)
+        else:
+            call(g,'SetSeenAndCaughtMon',a=n)
     assert g.read('wPokedexSeen',32) == b'\xff'*31+b'\x1f'
     assert g.read('wPokedexCaught',32) == b'\xff'*31+b'\x1f'
     before=g.read('wPokedexCaught',65)
-    for n in (253,254,255): call(g,'SetSeenAndCaughtMon',a=n)
+    for n in (253,254,255):
+        # unbound handles (and EGG, 254 on both builds) set nothing
+        call(g,'SetSeenAndCaughtMon',a=n if not IS_DYNAMIC else (100,254,255)[n-253])
     assert g.read('wPokedexCaught',65)==before
 
 def test_palette_word_keys_distinguish_same_low_byte_and_handles(game):
@@ -124,7 +131,7 @@ def test_palette_word_keys_distinguish_same_low_byte_and_handles(game):
 def test_palette_editor_rebuild_commit_and_serialized_key_width(game):
     g=game
     g.write('wMonPalOverrideCount',b'\x00')
-    g.write('wCurPartySpecies',b'\x01')
+    g.write('wCurPartySpecies',bytes([live_species(g,1)]))
     call(g,'MonPalEdit_EnsureEntry')
     assert not g.gb.register_file.F & 16
     assert g.read('wMonPalOverrideIndexKeys',2)==b'\x01\x00'
@@ -183,7 +190,7 @@ def test_word_selection_reserved_values_bounds_and_no_low_byte_alias(game):
         word(g,'wDexListingScrollOffset16',pos);g.write('wDexListingCursor',b'\0')
         call(g,'Pokedex_GetSelectedMon')
         assert word(g,'wDexSelectedIndex')==(0 if value in (0,0xFFFE,0xFFFF) else value)
-        assert g.read('wTempSpecies')[0]==(1 if value==1 else 0)
+        assert species_word(g,g.read('wTempSpecies')[0])==(1 if value==1 else 0)
     for pos in (8,255,256,511,512,65535):
         call(g,'Pokedex_ReadOrderWord',bc=pos)
         assert g.gb.register_file.F&16
@@ -266,7 +273,8 @@ def test_existing_grid_render_matches_approved_m3b_and_keeps_canaries(game,row):
     guard=TimedGuard(g);guard.interrupts=True;guard.frames=0
     # Frame-boundary polling over the idle trap can sample the audio ISR for
     # several frames after the return; call_ui's DI trap reports the real one.
-    assert call_ui(g,'Pokedex_InitGridScreen')<=row['grid_frames'];guard.check()
+    # handle resolution adds two frames to the grid build
+    assert call_ui(g,'Pokedex_InitGridScreen')<=row['grid_frames']+(2 if IS_DYNAMIC else 0);guard.check()
     sizes={'wTilemap':360,'wAttrmap':360,'wDexGridCleanStrips':912,'wDexGridHeader':192,'wDexGridTopA':384,'wDexGridTopB':384,'wShadowOAM':160}
     for name,length in sizes.items():
         assert hashlib.sha256(g.read(name,length)).hexdigest()==row['hashes'][name],name
@@ -351,7 +359,7 @@ def test_palette_overrides_roundtrip_through_production_save():
     from test_save_reload import _continue
     with Game() as g:
         reach_town(g)
-        g.write('wCurPartySpecies',b'\x01');g.write('wMonPalOverrideCount',b'\0')
+        g.write('wCurPartySpecies',bytes([live_species(g,1)]));g.write('wMonPalOverrideCount',b'\0')
         call(g,'MonPalEdit_EnsureEntry')
         original=g.read('wMonPalOverrideEntries',320)
         assert g.read('wMonPalOverrideCount')==b'\x01'
@@ -395,7 +403,7 @@ def test_tower_factory_bulk_routes_do_not_touch_dex_tail_reservation(game):
                  'BattleTower_GenerateRandomPlayerParty','BattleFactory_SaveTeam',
                  'BattleFactory_SaveOffers','BattleFactory_LoadBattleParty',
                  'ClearWindowData','DecompressMetatiles','SaveGameData'):
-        call(g,name);guard.check()
+        call(g,name);assert not guard.overlaps,guard.overlaps
         assert bytes(g.gb.memory[3,0xDBFB:0xDFFF])==pattern,name
 
 def test_normal_pause_menu_grid_entry_search_and_return_preserve_map_edits(game):
@@ -431,7 +439,7 @@ def test_oak_rating_word_thresholds_preserve_all_existing_ratings(game):
 def test_entry_header_graphics_and_number_match_approved_m3b(game):
     from test_m2a import Guard
     g=game
-    for name in ('wTempSpecies','wCurSpecies','wCurPartySpecies'):g.write(name,b'\x01')
+    for name in ('wTempSpecies','wCurSpecies','wCurPartySpecies'):g.write(name,bytes([live_species(g,1)]))
     guard=Guard(g)
     assert call_ui(g,'Pokedex_DrawDexEntryScreenBG')<=BASE['entry_header_frames']
     guard.check()
@@ -469,13 +477,14 @@ def test_new_entry_registration_screen_matches_m3b_and_preserves_dormant_state(g
     from test_m2a import Guard
     g=game
     def setup(game):
-        for name in ('wTempSpecies','wCurSpecies','wCurPartySpecies'):game.write(name,b'\x01')
+        for name in ('wTempSpecies','wCurSpecies','wCurPartySpecies'):game.write(name,bytes([live_species(game,1)]))
         game.write('wPokedexEntryType',b'\0');game.write('wPokedexShinyToggle',b'\0')
     setup(g)
     guard=Guard(g)
     frames=call_ui(g,'_NewPokedexEntry')
     guard.check()
-    if frames>BASE['registration_frames']:
+    limit=BASE['registration_frames']+(2 if IS_DYNAMIC else 0)  # handle resolution
+    if frames>limit:
         # The cry wait follows the sound engine's phase, which moves the
         # count by one frame when the snapshot start shifts by one frame
         # (also on the approved M3b build). A real regression raises every
@@ -486,7 +495,7 @@ def test_new_entry_registration_screen_matches_m3b_and_preserves_dormant_state(g
                 other.load_state(town);setup(other);other.tick(shift)
                 best=min(best,call_ui(other,'_NewPokedexEntry'))
         frames=best
-    assert frames<=BASE['registration_frames']
+    assert frames<=limit
     for name in ('wTilemap','wAttrmap'):
         assert hashlib.sha256(g.read(name,360)).hexdigest()==BASE['registration'][name]
 
@@ -509,7 +518,7 @@ def test_grid_word_cache_and_high_numbers_do_not_alias_live_ids(game):
     word(g,'wDexListingEnd16',4);g.write('wDexGridTopRow',b'\0')
     call(g,'DexGrid_BuildCellCache',wram_bank=5)
     assert g.read('wDexGridCellIndexes',8)==b''.join(n.to_bytes(2,'little') for n in values)
-    assert g.read('wDexGridCellMon',4)==b'\x01\0\0\0'
+    assert g.read('wDexGridCellMon',4)==bytes([live_species(g,1),0,0,0])
     assert g.read('wDexGridCellFlags',4)[1:]==bytes(3)
     numbers=[]
     g.gb.hook_register(*g.symbol('DexGrid_NumberStringWord'),lambda _:numbers.append(g.gb.register_file.HL),None)
@@ -562,10 +571,17 @@ def test_legacy_flag_action_preserves_original_register_and_result_contract(game
         g.write('wPokedexSeen',bytes([0xA5])*32)
         mask=1 << (index&7)
         expected=[0xA5&~mask,0xA5|mask,0xA5&mask][action]
-        call(g,'PokedexFlagAction',bc=action<<8|index,de=0x4321,hl=base)
+        arg=index
+        if IS_DYNAMIC:  # C = handle-1: bind the word to handle 1
+            g.write('wPokemonIndexTableEntries',(index+1).to_bytes(2,'little'))
+            g.write('wPokemonIndexTableUsedSlots',b'\x01')
+            arg=0
+        call(g,'PokedexFlagAction',bc=action<<8|arg,de=0x4321,hl=base)
         r=g.gb.register_file
-        assert (r.A,r.B,r.C,r.D,r.E,r.HL)==(expected,action,expected,0,0x21,base)
-        assert bool(r.F&128)==(expected==0) and not r.F&16
+        # handle builds report the masked bit for a check and zero for a write
+        result=expected if not IS_DYNAMIC else (expected if action==2 else 0)
+        assert (r.A,r.B,r.C,r.D,r.E,r.HL)==(result,action,result,0,0x21,base)
+        assert bool(r.F&128)==(result==0) and not r.F&16
         assert g.read('wPokedexSeen',32)[index//8]==(expected if action!=2 else 0xA5)
     before=g.read('wPokedexSeen',33)
     call(g,'PokedexFlagAction',bc=action<<8|255,de=0x4321,hl=base)
@@ -579,7 +595,7 @@ def test_palette_selection_cache_does_not_borrow_map_block_data(game):
     g=game
     original=bytes((n*17+31)&255 for n in range(1300))
     g.write('wOverworldMapBlocks',original)
-    g.write('wCurPartySpecies',b'\x01');g.write('wMonPalOverrideCount',b'\0')
+    g.write('wCurPartySpecies',bytes([live_species(g,1)]));g.write('wMonPalOverrideCount',b'\0')
     call(g,'MonPalEdit_EnsureEntry')
     assert not g.gb.register_file.F&16
     assert word(g,'wMonPalEditSpeciesIndex')==1
