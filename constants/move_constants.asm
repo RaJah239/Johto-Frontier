@@ -300,3 +300,10 @@ DEF NUM_BATTLE_ANIMS EQU const_value - 1
 	const BATTLEANIM_PLAYER_DAMAGE
 	const BATTLEANIM_SHAKE
 	const BATTLEANIM_HIT_CONFUSION
+
+; Stable move words: 0 is "no move", $ffff is a list terminator, 1..MOVE_WORD_MAX
+; are identities. Production installs 1..NUM_ATTACKS (the static IDs); the
+; fixtures build installs a few disposable words above that (see
+; engine/index/move_words.asm). Capacity of the word space is not membership.
+DEF MOVE_WORD_LIMIT EQU $1000
+DEF MOVE_WORD_MAX EQU MOVE_WORD_LIMIT - 1

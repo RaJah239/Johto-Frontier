@@ -773,6 +773,9 @@ INCLUDE "engine/pokedex/index_flags.asm"
 SECTION "Evolution Word Helpers", ROMX, BANK[$75]
 INCLUDE "engine/index/evolutions.asm"
 
+SECTION "Move Word Readers", ROMX, BANK[$75]
+INCLUDE "engine/index/move_words.asm"
+
 IF DEF(DYNAMIC_SPECIES)
 SECTION "Dynamic Species Adapters", ROMX
 INCLUDE "engine/index/species_live.asm"
