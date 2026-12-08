@@ -45,7 +45,7 @@ def record(flags, species=1):
     if flags & 2:
         data += b'\xfe'
     if flags & 1:
-        data += b'\xff\xfe\x01\x02'
+        data += b'\x01\x00\x02\x00\x03\x00\x00\x00'  # four static move words (M5b); delimiters sit in the other fields
     return data
 
 

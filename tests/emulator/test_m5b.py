@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from harness import Game, HAS_FIXTURES, live_species
+from harness import Game, HAS_FIXTURES, IS_DYNAMIC, live_species
 from opening import reach_town
 from test_battle import call_rom_routine as call
 from test_dynamic import bind
@@ -25,6 +25,14 @@ def town():
     with Game() as g:
         reach_town(g)
         return g.save_state()
+
+
+def sp(g, static):
+    """Live byte for a static species: a bound handle (60) on handle builds, the ID itself otherwise."""
+    if not IS_DYNAMIC:
+        return static
+    bind(g, static, 60)
+    return 60
 
 
 def old_learnset(spec):
@@ -71,8 +79,8 @@ def test_fill_moves_matches_the_baseline_learnsets(town, level):
             static = index + 1
             if HAS_FIXTURES and static == 8:
                 continue  # the fixtures build replaces record 8 (extended evolutions)
-            bind(g, static, 60)
-            got = fill(g, 60, level)
+            h = sp(g, static)
+            got = fill(g, h, level)
             assert got == model_fill(old_learnset(spec), level), (static, level)
 
 
@@ -81,9 +89,9 @@ def test_fill_moves_skips_extended_words_without_truncating_or_losing_later_entr
     """Fixture record 331: TACKLE, words 255, 256, 257, 512 and 4095 (skipped), GROWL, LEER."""
     with Game() as g:
         g.load_state(town)
-        bind(g, 331, 60)
-        assert fill(g, 60, 20) == [TACKLE, GROWL, LEER, 0]
-        assert fill(g, 60, 1) == [TACKLE, 0, 0, 0]
+        h = sp(g, 331)
+        assert fill(g, h, 20) == [TACKLE, GROWL, LEER, 0]
+        assert fill(g, h, 1) == [TACKLE, 0, 0, 0]
 
 
 def remind(g, handle, level, known=()):
@@ -106,7 +114,7 @@ def test_reminder_matches_a_python_model_for_production_species(town):
             static = index + 1
             if HAS_FIXTURES and static == 8:
                 continue
-            bind(g, static, 60)
+            h = sp(g, static)
             pairs = old_learnset(spec)
             for level in (5, 30, 100):
                 for known in ((), (TACKLE,), (pairs[0][1],) if pairs else ()):
@@ -115,18 +123,18 @@ def test_reminder_matches_a_python_model_for_production_species(town):
                         if lv <= level and mv not in seen and len(want) < 16:
                             seen.add(mv)
                             want.append(mv)
-                    assert remind(g, 60, level, known) == want, (static, level, known)
+                    assert remind(g, h, level, known) == want, (static, level, known)
 
 
 @needs_fixtures
 def test_reminder_never_publishes_extended_words_and_dedupes_by_full_word(town):
     with Game() as g:
         g.load_state(town)
-        bind(g, 331, 60)
+        h = sp(g, 331)
         # 255..4095 are refused at the static boundary; TACKLE, GROWL, LEER remain, in order.
-        assert remind(g, 60, 20) == [TACKLE, GROWL, LEER]
-        assert remind(g, 60, 20, (TACKLE,)) == [GROWL, LEER]
-        assert remind(g, 60, 6) == [TACKLE, LEER]
+        assert remind(g, h, 20) == [TACKLE, GROWL, LEER]
+        assert remind(g, h, 20, (TACKLE,)) == [GROWL, LEER]
+        assert remind(g, h, 6) == [TACKLE, LEER]
 
 
 EXTREMESPEED, FIRE_SPIN, FLARE_BLITZ, PLAY_ROUGH, PURSUIT, THRASH = 61, 68, 72, 144, 156, 225
@@ -140,8 +148,7 @@ def carry(g):
 
 def egg_move_known(g, move):
     """GetEggMove for a parent move byte; True when it is in the species' egg list."""
-    bind(g, QUILAVA, 60)
-    g.write('wEggMonSpecies', bytes([60]))
+    g.write('wEggMonSpecies', bytes([sp(g, QUILAVA)]))
     addr = g.symbol('wStringBuffer2')[1]
     g.write('wStringBuffer2', bytes([move]))
     call(g, 'GetEggMove', de=addr, wram_bank=1, frames=4000)
@@ -204,8 +211,8 @@ def test_can_learn_tmhm_matches_the_species_flags_and_refuses_non_static_bytes(t
     with Game() as g:
         g.load_state(town)
         for species in (1, 25, 100, 200):
-            bind(g, species, 60)
-            g.write('wCurPartySpecies', bytes([60]))
+            h = sp(g, species)
+            g.write('wCurPartySpecies', bytes([h]))
             for n, move in enumerate(old, 1):
                 g.write('wPutativeTMHMMove', bytes([move]))
                 call(g, 'CanLearnTMHMMove', wram_bank=1, frames=3000)
@@ -344,22 +351,22 @@ def test_level_up_inheritance_walks_three_byte_entries_for_every_baseline_learns
             static = index + 1
             if HAS_FIXTURES and static == 8:
                 continue
-            bind(g, static, 60)
+            h = sp(g, static)
             for _, move in old_learnset(spec)[:6]:
-                assert inherits(g, 60, [move], move), (static, move)
-            assert not inherits(g, 60, [0], 0), static  # an empty parent slot is never inherited
+                assert inherits(g, h, [move], move), (static, move)
+            assert not inherits(g, h, [0], 0), static  # an empty parent slot is never inherited
 
 
 @needs_fixtures
 def test_level_up_inheritance_parses_entries_after_extended_words(town):
     with Game() as g:
         g.load_state(town)
-        bind(g, 331, 60)  # learnset: TACKLE, extended words, GROWL, LEER
+        h = sp(g, 331)  # learnset: TACKLE, extended words, GROWL, LEER
         for move in (TACKLE, GROWL, LEER):
-            assert inherits(g, 60, [move], move), move
+            assert inherits(g, h, [move], move), move
         # Word 257 ($0101) has low byte 1: it must not make static move 1 inheritable.
         if 1 not in tmhm_old_table():
-            assert not inherits(g, 60, [1], 1)
+            assert not inherits(g, h, [1], 1)
 
 
 def lvlup_has(g, handle, move, routine='CheckLvlUpMoves'):
@@ -375,12 +382,12 @@ def test_check_lvl_up_moves_matches_the_baseline_learnsets(town):
             static = index + 1
             if HAS_FIXTURES and static == 8:
                 continue
-            bind(g, static, 60)
+            h = sp(g, static)
             learnt = {m for _, m in old_learnset(spec)}
             for move in sorted(learnt)[:5]:
-                assert lvlup_has(g, 60, move), (static, move)
+                assert lvlup_has(g, h, move), (static, move)
             for move in (m for m in (1, 2, 3, 4, 5, 6, 7, 8) if m not in learnt):
-                assert not lvlup_has(g, 60, move), (static, move)
+                assert not lvlup_has(g, h, move), (static, move)
                 break
 
 
@@ -388,16 +395,16 @@ def test_check_lvl_up_moves_matches_the_baseline_learnsets(town):
 def test_check_lvl_up_moves_skips_extended_words_and_finds_later_entries(town):
     with Game() as g:
         g.load_state(town)
-        bind(g, 331, 60)
-        assert all(lvlup_has(g, 60, m) for m in (TACKLE, GROWL, LEER))
+        h = sp(g, 331)
+        assert all(lvlup_has(g, h, m) for m in (TACKLE, GROWL, LEER))
         for low in (0, 1, 0xff):  # low bytes of the words $0100, $0101 and $00ff (above NUM_ATTACKS)
-            assert not lvlup_has(g, 60, low)
+            assert not lvlup_has(g, h, low)
 
 
 def test_overworld_level_up_check_agrees_with_the_menu_check(town):
     with Game() as g:
         g.load_state(town)
         for static in (1, 25, 100, 200):
-            bind(g, static, 60)
+            h = sp(g, static)
             for move in range(0, 256):
-                assert lvlup_has(g, 60, move, 'OW_CheckLvlUpMoves') == lvlup_has(g, 60, move), (static, move)
+                assert lvlup_has(g, h, move, 'OW_CheckLvlUpMoves') == lvlup_has(g, h, move), (static, move)
