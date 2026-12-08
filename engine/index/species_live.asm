@@ -466,12 +466,27 @@ DynStaticToLive::
 	ld a, b
 	newfarcall TryAcquireSpeciesHandle
 	jr nc, .done
-	jr z, .fail ; rejected, not merely full
+	jr z, .rejected ; not merely full
 	dec c
 	jr z, .fail
 	ld a, b
 	newfarcall CollectSpeciesForOwner
 	jr .retry
+.rejected
+	; The tables are reset with the rest of WRAM and never initialised on
+	; boot: build them on first use, then retry the same attempt.
+	ldh a, [rSVBK]
+	ld e, a
+	ld a, BANK(wIndexActiveTables)
+	ldh [rSVBK], a
+	ld a, [wIndexActiveTables]
+	cp INDEX_TABLES_READY
+	ld a, e
+	ldh [rSVBK], a
+	jr z, .fail
+	xor a
+	newfarcall InitIndexTables
+	jr nc, .retry
 .fail
 	xor a
 	scf

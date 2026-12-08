@@ -15,8 +15,14 @@ AboutSpeech:
 	; prepare for sprite display
 	ld c, 15
 	call FadeToWhite
+IF DEF(DYNAMIC_SPECIES)
+	ld a, SMEARGLE ; change this to show a different pokemon
+	static_to_live SPECIES_OWNER_PREVIEW
+	ld [wCurSpecies], a
+ELSE
 	ld a, SMEARGLE ; change this to show a different pokemon
 	ld [wCurSpecies], a
+ENDC
 	ld [wCurPartySpecies], a
 	call GetBaseData
 	hlcoord 6, 4
@@ -569,8 +575,14 @@ else
 	call FadeToWhite
 	call ClearTilemap
 
+IF DEF(DYNAMIC_SPECIES)
+	ld a, WOOPER
+	static_to_live SPECIES_OWNER_PREVIEW
+	ld [wCurSpecies], a
+ELSE
 	ld a, WOOPER
 	ld [wCurSpecies], a
+ENDC
 	ld [wCurPartySpecies], a
 	call GetBaseData
 
@@ -659,8 +671,14 @@ OakText1Min:
 OakText2:
 	text_far _OakText2
 	text_asm
+IF DEF(DYNAMIC_SPECIES)
+	ld a, WOOPER
+	static_to_live SPECIES_OWNER_PREVIEW
+	call PlayMonCry
+ELSE
 	ld a, WOOPER
 	call PlayMonCry
+ENDC
 	call WaitSFX
 	ld hl, OakText3
 	ret
@@ -668,8 +686,14 @@ OakText2:
 OakText2Min:
 	text_far _OakText2Min
 	text_asm
+IF DEF(DYNAMIC_SPECIES)
+	ld a, WOOPER
+	static_to_live SPECIES_OWNER_PREVIEW
+	call PlayMonCry
+ELSE
 	ld a, WOOPER
 	call PlayMonCry
+ENDC
 	call WaitSFX
 	ld hl, OakText3
 	ret

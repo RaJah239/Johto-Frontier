@@ -239,3 +239,25 @@ def test_evo_dex_eggmove_footprint_pointers(boot, seed):
         call_rom_routine(g, 'DynGetEvosAttacks', a=0, wram_bank=1)
         r = g.gb.register_file
         assert r.F & 0x10 and r.HL == g.symbol('DynEmptyEvosAttacks')[1]
+
+
+def table_words(g):
+    n = g.read('wPokemonIndexTableUsedSlots')[0]
+    raw = g.read('wPokemonIndexTableEntries', 2 * n)
+    return [raw[i] | raw[i + 1] << 8 for i in range(0, 2 * n, 2)]
+
+
+def test_new_game_starters_are_handles_for_the_static_species(tmp_path):
+    from opening import reach_town
+    import importlib
+    with Game() as g:
+        reach_town(g)
+        assert g.read('wIndexActiveTables') == b'\xa3'
+        handles = list(g.read('wPartySpecies', 3))
+        words = table_words(g)
+        dyn_words = [words[h - 1] for h in handles]
+    static_rom = ROOT / 'johtofrontier.gbc'
+    with Game(rom=static_rom) as g:
+        reach_town(g)
+        static_ids = list(g.read('wPartySpecies', 3))
+    assert dyn_words == static_ids
