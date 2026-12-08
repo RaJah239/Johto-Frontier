@@ -2927,3 +2927,24 @@ Central design points that hold for later work:
 - Not yet done and tracked in PORT_PROGRESS.md: remaining static producers,
   save/load and PC conversion, storage restore, suspended owners, atomic menu selection,
   integrated gameplay verification and performance measurement.
+
+### Dynamic persistence and PC (option B, continued)
+
+The kernel already stores full words, so the dynamic build only changes the
+live boundary. Capture runs in mode 1: StorageResolveSpeciesID reads the frozen
+handle table (bank 3, guard and READY checked) and rejects an unbound handle.
+Load never decodes through a byte: StorageDynAcquireFields walks the same 55
+field table as capture, acquires each ordinary word with DynAcquireWord (one
+collect-and-retry, lazy table init) and pins it. Pins are only taken when the
+lock table is empty, so a single clear is an exact rollback; a held foreign
+pin refuses the load before any mutation. Only then are the low bytes copied,
+handles written over the owned species cells, the party list rebuilt from the
+live member cells and the pins released. Hall teams do the same for the six
+members (owner Hall). Box records carry the word on the wire; the list tag
+follows it, and a read binds the word to a PC-owner handle before publishing.
+
+Limits: SRAM-resident owners (Tower history, Factory templates, mail) stay
+static bytes, so their writers must reject words above 255. Words above 255
+exist only through the dynamic base-data fixture; names, pictures and other
+tables fail safe for them. Link exchange is not converted. Suspended-owner
+safety is by owner choice at each producer, not proven per caller.

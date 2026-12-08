@@ -42,7 +42,10 @@ def test_release_call_inventory():
                            'GetStaticSpeciesID', 'Pokedex_SetSelectedIndex'):
                     if op in words:
                         calls[op] += 1
-    assert calls == dict(read_species=10, GetFarSpeciesID=25, GetScriptSpecies=8,
+                if 'call_far_species_live' in words:  # the dex pages' macro
+                    calls['GetFarSpeciesID'] += 1
+    # 25 release sites plus the dynamic-only GetFarSpeciesIDLive bridge call.
+    assert calls == dict(read_species=10, GetFarSpeciesID=26, GetScriptSpecies=8,
                          GetStaticSpeciesID=3, Pokedex_SetSelectedIndex=2)
 
 

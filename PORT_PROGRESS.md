@@ -356,19 +356,49 @@ Option B checkpoint (commits 1f84a39f0 .. 4e48fe596), 22 dynamic tests:
 - Release re-verified at 4e48fe596: sha unchanged, storage 297, gifts 7,
   battle spot checks, benchmark 27 / 8 / 8 / 199.
 
-Remaining for M3d-4b.1 (in order): species producers still writing static
-bytes (facility parties, remaining gifts, daycare
-and egg creation, hall of fame, link/mail,
-`ld a, CONST` sites listed by grep over pokemon_constants: search_owned,
-view_unown_stamps, shuckle, move_details_menu, field_moves, pokegear,
-cgb_layouts, pokedex), save/load and PC box deposit/withdraw handle<->static
-conversion, storage dynamic restore (word -> handle) and save capture
-for party/boxes, per-owner suspend/resume, preflight/rollback and atomic menu
-selection (Pokedex_SetSelectedIndex), mon palette editor and dex grid
-iterators that walk static numbers, high-index fixtures (extra species_run
-entries), integrated tests (new game -> starter -> wild battle -> party/PC ->
-save/load with permuted handles, forced collection, pin exhaustion), then
-performance measurement and a full verification run.
+Persistence checkpoint (72af74d85 .. HEAD), dynamic build only:
+- Save: STORAGE_MODE_LIVE (1) resolves handles to full stable words
+  (StorageCaptureGame, Hall induction, link-trade group). Words above 255 are
+  stored as words; a handle is never persisted or truncated. Dex flags keep
+  the static 32-byte sets.
+- Load (StorageLoadGame, StorageLoadPartyOnly, StorageLoadHallTeam): the whole
+  image is admitted first, then every owned ordinary identity is acquired and
+  pinned (owner Field or Hall) before any live byte changes; a failure unpins
+  everything and leaves the live game untouched. The load requires zero held
+  pins on entry (DynPinsFree) and refuses otherwise; a clear releases only the
+  pins it took. Handles are published, then the pins released.
+- PC records: StorageProdWriteRecord stores the resolved word (tag follows the
+  word); StorageProdReadRecord binds the word to a PC-owner handle before the
+  buffer is touched.
+- Pokedex_SetSelectedIndex publishes cursor word and live cell together; dex
+  pages read ROM words as dex-owner handles (call_far_species_live). Battle
+  Tower compact mons bind a Facility handle. Producers added: search_owned,
+  unown stamps, Shuckle, move details, fly icon.
+- Dynamic fixture: base-data run for words 254..260 (records 1..7) so
+  installed identities above 255 exist; other tables reject them.
+- Tests: save/reload with permuted handles and words 256/257/260, box
+  deposit/withdraw with a fresh table, forced collection in a real wild
+  battle, load refusal under a held pin, dex selection (31 dynamic tests).
+  reach_town retries with a title skew because build layout shifts boot timing.
+- Dynamic benchmark (same fixture mapped to handles): 27 / 15 / 15 / 190 frames
+  against the release 27 / 8 / 8 / 199. Startup and AI decision cost +7 frames
+  from the word adapters; protect execution differs and was not attributed.
+
+Verified at this checkpoint (release sha 29cbe483... unchanged): storage 297,
+migration 463 (test_release_call_inventory now counts the dex-page macro as
+GetFarSpeciesID), smoke/harness 2, save_reload 1, tools 4, battle 57 passed
+and 1 failure, test_choice_items_boost_matching_damage[special], which depends
+on the host clock (time-of-day wild table) and fails the same way with the
+previous opening.py; benchmark 27 / 8 / 8 / 199; dynamic 31.
+
+Remaining for M3d-4b.1: SRAM-resident owners keep static bytes (Tower, Factory,
+mail; their producers must refuse words above 255, not truncate), link-cable
+party exchange, daycare/egg creation and hatch (consumers converted, no
+gameplay test), remaining Tower/Factory/Gauntlet generation paths,
+suspended-owner proofs per caller, mon palette editor and dex grid
+iterators over static numbers, extra tables for installed words above 255,
+and attribution of the dynamic frame deltas. Table init, storage restore,
+preflight/rollback and atomic dex selection are done above.
 
 Clean RGBDS 0.7.0 build verified byte-identical to the incremental build
 (ROM SHA-256 29cbe4833149a0ee013c696cb3b4a6770f067f38341dafc5a3191d49140b6102); gfx warnings only.
