@@ -257,3 +257,38 @@ def test_trainer_extended_move_words_refuse_the_whole_party_before_insertion(tow
                 assert regs.F & 16, (bad, slot)
                 assert g.read('wOTPartyCount') == b'\x00', (bad, slot)
                 assert list(g.read('wOTPartyMon1Moves', 4)) == [7, 7, 7, 7], (bad, slot)  # nothing was written
+
+
+def baseline_table(label, width=1):
+    """Entries of a pre-M5b byte table from the baseline build, until its symbol's successor."""
+    sym = {}
+    for line in Path('/tmp/base/johtofrontier.sym').read_text().splitlines():
+        if line and not line.startswith(';'):
+            addr, name = line.split()[:2]
+            sym[name] = addr
+    bank, addr = (int(x, 16) for x in sym[label].split(':'))
+    rom = Path('/tmp/base/johtofrontier.gbc').read_bytes()
+    off = bank * 0x4000 + addr - 0x4000
+    return rom, off
+
+
+def test_evolution_move_table_is_the_baseline_widened_and_refuses_extended_words(town):
+    from test_dynamic import rom_bytes
+    rom, off = baseline_table('EvolutionMoves')
+    old = list(rom[off:off + 252])  # one entry per static species
+    with Game() as g:
+        g.load_state(town)
+        raw = rom_bytes(g, 'EvolutionMoves', 0, 2 * 252)
+        words = [raw[i] | raw[i + 1] << 8 for i in range(0, len(raw), 2)]
+        assert words == old[:252]
+        assert all(w == 0 or w <= NUM_ATTACKS for w in words)
+        bank, addr = g.symbol('EvolutionMoves')
+        for bad in (254, 255, 256, 511, 4095, 0x1000):
+            g.gb.memory[bank, addr:addr + 2] = [bad & 255, bad >> 8]  # species 1
+            g.write('wTempSpecies', b'\x01')
+            g.write('wCurPartyMon', b'\x00')
+            g.write('wPartyMon1Moves', bytes([TACKLE, 0, 0, 0]))
+            g.write('wPutativeTMHMMove', b'\x00')
+            call(g, 'LearnEvolutionMove', wram_bank=1, frames=4000)
+            assert list(g.read('wPartyMon1Moves', 4)) == [TACKLE, 0, 0, 0], bad
+            assert g.read('wPutativeTMHMMove') == b'\x00', bad  # no teach was attempted

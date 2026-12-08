@@ -416,12 +416,19 @@ LearnEvolutionMove:
 	ld b, 0
 	ld hl, EvolutionMoves
 	add hl, bc
-	ld a, [hl]
+	add hl, bc
+	ld a, [hli]
+	ld d, a ; low byte of the move word
+	ld a, [hld]
+	and a
+	ret nz ; an extended word is never taught: refused at the static boundary
+	ld a, d
 	and a
 	ret z
+	cp NUM_ATTACKS + 1
+	ret nc
 
 	push hl
-	ld d, a
 	ld hl, wPartyMon1Moves
 	ld a, [wCurPartyMon]
 	ld bc, PARTYMON_STRUCT_LENGTH
