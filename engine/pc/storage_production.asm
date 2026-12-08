@@ -430,6 +430,13 @@ IF DEF(DYNAMIC_SPECIES)
 	newfarcall DynAcquireWord
 	ret c
 	ld [STORAGE_STAGE], a
+	ld b, a
+	ld a, [STORAGE_STAGE + 29]
+	cp EGG
+	jr z, .tag_done
+	ld a, b ; the list tag mirrors the live species byte
+	ld [STORAGE_STAGE + 29], a
+.tag_done
 ENDC
 	ld hl, STORAGE_STAGE
 	ld de, wEncodedBufferMon
@@ -485,6 +492,13 @@ IF DEF(DYNAMIC_SPECIES)
 	ld [STORAGE_STAGE + 47], a
 	ld a, h
 	ld [STORAGE_STAGE + 48], a
+	; The list tag mirrors the species; on the wire it follows the word.
+	ld a, [STORAGE_STAGE + 29]
+	cp EGG
+	jr z, .tag_done
+	ld a, l
+	ld [STORAGE_STAGE + 29], a
+.tag_done
 ELSE
 	ld a, [hl]
 	ld [STORAGE_STAGE + 47], a

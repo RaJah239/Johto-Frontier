@@ -363,3 +363,28 @@ def test_save_reload_keeps_stable_words_and_never_handles(high):
         assert g.read('wPartyMon1Species') == handles[:1]
         assert g.read('wPartyMon2Species') == handles[1:2]
         assert g.read('wLockedPins' if False else 'wPokemonIndexTableLockedEntries', 30) == bytes(30)
+
+
+@pytest.mark.parametrize('high', [200, 256, 260])
+def test_pc_deposit_withdraw_by_stable_word(high):
+    from opening import reach_town
+    with Game() as g:
+        reach_town(g)
+        bind(g, high, 41)
+        call_rom_routine(g, 'CopyBetweenPartyAndTemp', bc=0x0101)
+        g.write('wBufferMonSpecies', bytes([41]))
+        g.write('wBufferMonAltSpecies', bytes([41]))
+        g.write('wBufferMonBox', bytes([1]))
+        g.write('wBufferMonSlot', bytes([3]))
+        call_rom_routine(g, 'UpdateStorageBoxMonFromTemp')
+        assert not g.gb.register_file.F & 0x10
+        # The stored record never holds the handle: rebuild a fresh table.
+        call_rom_routine(g, 'InitIndexTables', wram_bank=5)
+        g.write('wBufferMonSpecies', bytes([0]))
+        call_rom_routine(g, 'GetStorageBoxMon', bc=0x0103)
+        r = g.gb.register_file
+        assert not r.F & 0x10 and r.F & 0x80 == 0  # nz|nc: a mon exists
+        handle = g.read('wBufferMonSpecies')[0]
+        assert 0 < handle <= 100 and handle != 41
+        assert table_word(g, handle) == high
+        assert g.read('wBufferMonAltSpecies') == bytes([handle])
