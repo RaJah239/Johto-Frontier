@@ -86,17 +86,25 @@ _GetVarAction::
 .CountCaughtMons:
 ; Caught mons.
 	ld hl, wPokedexCaught
-	ld b, wEndPokedexCaught - wPokedexCaught
-	call CountSetBits
-	ld a, [wNumSetBits]
+	call .CountDexSet
 	jmp .loadstringbuffer2
+
+.CountDexSet:
+; hl = dex set -> a = its count, saturated to 255: a script variable is one
+; byte, the displays use the exact 16-bit count.
+	ld bc, DEX_FLAG_CAPACITY
+	newfarcall CountDexFlags
+	ld a, d
+	and a
+	ld a, e
+	ret z
+	ld a, $ff
+	ret
 
 .CountSeenMons:
 ; Seen mons.
 	ld hl, wPokedexSeen
-	ld b, wEndPokedexSeen - wPokedexSeen
-	call CountSetBits
-	ld a, [wNumSetBits]
+	call .CountDexSet
 	jmp .loadstringbuffer2
 
 .CountBadges:

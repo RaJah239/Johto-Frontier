@@ -1,23 +1,13 @@
 CountSetBits::
 ; Count the number of set bits in b bytes starting from hl.
-; Return in a, c and [wNumSetBits].
+; Return in a, c and [wNumSetBits]. One byte: for badge-sized arrays only;
+; Pokédex sets use CountDexFlags (16-bit).
 	ld c, 0
 .next
 	ld a, [hli]
 	ld e, a
 	ld d, 8
 
-IF DEF(DYNAMIC_SPECIES)
-.count
-	srl e
-	jr nc, .next_bit
-	inc c
-	jr nz, .next_bit
-	dec c ; saturate: the count is one byte, the sets hold up to 512 bits
-.next_bit
-	dec d
-	jr nz, .count
-ELSE
 .count
 	srl e
 	ld a, 0
@@ -25,7 +15,6 @@ ELSE
 	ld c, a
 	dec d
 	jr nz, .count
-ENDC
 
 	dec b
 	jr nz, .next

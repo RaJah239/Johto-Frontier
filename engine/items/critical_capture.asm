@@ -2,8 +2,14 @@ CheckCriticalCapture::
 ; Polished Crystal's Pokédex-based trigger, adapted to the held Catch Charm.
 ; Carry selects a critical throw, whose success uses one shake check.
 	ld hl, wPokedexCaught
-	ld b, wEndPokedexCaught - wPokedexCaught
-	call CountSetBits
+	ld bc, DEX_FLAG_CAPACITY
+	newfarcall CountDexFlags
+	ld a, d
+	and a
+	ld a, e
+	jr z, .counted
+	ld a, $ff ; every limit below is one byte
+.counted
 	ld hl, .caught_limits
 	ld d, 0
 .count

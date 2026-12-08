@@ -100,16 +100,35 @@ def test_release_rejects_ids_past_the_roster():
         assert call(g, 'SetSeenMon', 253)[2]  # static ID 254 does not exist
 
 
-@pytest.mark.skipif(not DYN, reason='saturation exists only where 512 bits can be set')
-def test_count_saturates_at_255():
+@pytest.mark.parametrize('bits', [0, 1, 252, 253, 255, 256, 300, 512])
+def test_dex_counts_are_exact_and_script_vars_saturate(bits):
+    """Displays count exactly through 512 (16-bit); the one-byte script
+    variables saturate at 255; badge counting stays one byte."""
     with Game() as g:
         reach_town(g)
-        g.write('wPokedexCaught', b'\xff' * 64)
-        call_rom_routine(g, 'CountSetBits', wram_bank=1, hl=g.symbol('wPokedexCaught')[1], bc=64 << 8)
-        assert g.read('wNumSetBits') == b'\xff'
-        g.write('wPokedexCaught', b'\x00' * 63 + b'\x7f')
-        call_rom_routine(g, 'CountSetBits', wram_bank=1, hl=g.symbol('wPokedexCaught')[1], bc=64 << 8)
-        assert g.read('wNumSetBits') == b'\x07'
+        flags = ((1 << bits) - 1).to_bytes(64, 'little')
+        g.write('wPokedexCaught', flags)
+        g.write('wPokedexSeen', flags)
+        for var, size_name in ((5, 'caught'), (6, 'seen')):
+            g.write('wPokedexCaught', flags)
+            g.write('wPokedexSeen', flags)
+            call_rom_routine(g, '_GetVarAction', wram_bank=1, bc=var)
+            assert g.gb.register_file.A == min(bits, 255), size_name
+        g.write('wPokedexCaught', flags)
+        call_rom_routine(g, 'CountDexFlags', wram_bank=1,
+                         hl=g.symbol('wPokedexCaught')[1], bc=512)
+        r = g.gb.register_file
+        assert (r.D << 8 | r.E) == bits
+
+
+def test_count_set_bits_is_one_byte_for_badges():
+    with Game() as g:
+        reach_town(g)
+        g.write('wBadges', b'\xff\x03')
+        call_rom_routine(g, 'CountSetBits', wram_bank=1,
+                         hl=g.symbol('wBadges')[1], bc=2 << 8)
+        assert g.read('wNumSetBits') == b'\x0a'
+
 
 
 def test_flags_survive_a_real_save_and_reload():
