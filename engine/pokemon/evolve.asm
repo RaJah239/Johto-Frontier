@@ -251,8 +251,10 @@ TryToEvolve:
 	scf
 	ret
 .valid_target
+IF DEF(DYNAMIC_SPECIES)
 	static_to_live SPECIES_OWNER_FIELD
 	jr c, .invalid_evolution_target
+ENDC
 	ld [wEvolutionNewSpecies], a
 	ld a, [wTempMonLevel]
 	ld [wCurPartyLevel], a
