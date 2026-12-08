@@ -12,22 +12,25 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last reviewed baseline: 717b91c46 (M3d-4b.3 activation, provisionally accepted)
-Last verified commit: 58c38d850 (complete owners, isolated transactions and durable COW repair)
+Last approved baseline: 1d3d308e2 (M0-M4 completed and approved)
+Current checkpoint: M5a (16-bit move readers and runtime capacity assessment)
+Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M4 (extended species validation, awaiting review)
-Status: The normal build runs on runtime species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words; moves and items stay 8-bit
-Last completed task: M4 reader conversions, list adapters, extended fixtures, content tool and gameplay verification
+Phase: M5a (move readers and capacity assessment, in progress)
+Status: M0-M4 are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
+Last completed task: M4 extended species validation (approved at 1d3d308e2)
+Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
+PC expansion: postponed until after M9; all 320 PC slots are preserved
 
 The shipped ROM keeps the live species byte as a handle (1..100) or EGG; the
 stable word comes from the index table and is what saves, the PC, the dex,
 palettes and the Tower store. The synthetic words 254..260 exist only in
 johtofrontier_fixtures.gbc (make fixtures). johtofrontier_static.gbc
 (make static) is the former static-ID build, kept as a behaviour baseline.
-Move conversion is not started.
+Move conversion: M5a only; dynamic moves are not active.
 
 ## Preparatory Work
 
@@ -42,9 +45,9 @@ Move conversion is not started.
 - [x] M0 — Reference analysis
 - [x] M1 — Baseline verification
 - [x] M2 — Dormant index infrastructure (M2a/M2b; activation gates remain)
-- [ ] M3 — Pokémon conversion
-- [x] M4 — Pokémon validation (awaiting review)
-- [ ] M5 — Move conversion
+- [x] M3 — Pokémon conversion (approved)
+- [x] M4 — Pokémon validation (approved)
+- [ ] M5 — Move conversion (M5a in progress)
 - [ ] M6 — Move validation
 - [ ] M7 — Integration audit
 - [ ] M8 — Performance and memory
@@ -324,8 +327,8 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-M4 is complete and awaits review. Do not begin move conversion (M5) until it
-is approved. Remaining species work is the M7 audit of static immediate
+M4 is approved. M5a (move readers and capacity) is the current checkpoint; M5b
+starts only after M5a review. Remaining species work is the M7 audit of static immediate
 species loads and the M8 optimisation of the dynamic path (about 430 handle
 resolutions per battle turn). The notes below describe the earlier option B
 work and are historical where they say the release stays static.

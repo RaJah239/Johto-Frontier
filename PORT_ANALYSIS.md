@@ -1,5 +1,7 @@
 # Johto Frontier — Phase M0 analysis
 
+**Current status (M5a checkpoint).** M0-M4 are completed and approved; last approved baseline `1d3d308e2`. Production uses dynamic species handles (installed words through 512). Dynamic moves are not enabled; moves and items stay static 8-bit IDs. Current production benchmarks are 27 / 11 / 11 / 191 frames; the original 27 / 8 / 8 / 199 figures below are historical. PC expansion is postponed until after M9. Statements below that say species conversion is pending, or that M4 is open, are superseded history, not current blockers. The sections that follow are the original M0 text and later dated records; their test counts are not rewritten.
+
 **Recommendation for review** — Keep Johto Frontier as the base. Introduce shared lookup infrastructure, activate species first, validate it, then activate moves. Keep items byte-sized. The first design gate is a memory plan that preserves storage capacity, save recovery and live IDs. No engine changes are part of M0.
 
 ## Source anchors
