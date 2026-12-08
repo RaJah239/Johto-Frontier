@@ -99,9 +99,10 @@ Pokedex_Calc_LvlMovesPtr:
 	call Pokedex_PrintPageNum ; page num is also returned in a
 	ld c, MAX_NUM_MOVES
 	call SimpleMultiply 
-	; double this num and add to first byte after Evo's 0
+	; triple this num (level byte plus move word) and add to first byte after Evo's 0
 	ld b, 0
 	ld c, a
+	add hl, bc
 	add hl, bc
 	add hl, bc
 	ret
@@ -115,8 +116,10 @@ Pokedex_Print_NextLvlMoves:
 	call GetFarByte
 	and a
 	jr z, .FoundEnd
-	push hl
 	ld [wTextDecimalByte], a
+	call Pokedex_LvlWordStatic
+	jr c, .skip_entry ; not a static move: its row stays blank
+	push hl
 	hlcoord 2, 9
 	call DexEntry_adjusthlcoord
 	ld [hl], "<DEX_LV>"
@@ -141,6 +144,13 @@ Pokedex_Print_NextLvlMoves:
 	pop bc
 	pop hl
 	inc hl
+	inc hl ; past the move word
+	jr .counted
+.skip_entry
+	inc hl
+	inc hl
+	inc hl
+.counted
 	inc bc
 	ld a, MAX_NUM_MOVES
 	cp c
@@ -378,11 +388,10 @@ Pokedex_Calc_EggMovesPtr:
 	ld a, BANK(EggMovePointers)
 	call GetFarWord
 .check_if_any
-	ld a, BANK("Egg Moves")
-	call GetFarByte ; a will be -1 if no egg moves
 	pop bc
 	add hl, bc
-	cp -1
+	add hl, bc ; words
+	call Pokedex_EggWordIsEnd ; Z if no egg moves
 	ret nz
 	; if we reach here, the mon has no egg moves at all
 	; will not call Pokedex_Print_Egg_moves
@@ -401,11 +410,12 @@ Pokedex_Print_Egg_moves:
 	ld c, 0 ; our move counter, max of MAX_NUM_MOVES - 1 for MAX_NUM_MOVES moves
 	; our adjusted pointer based on page num is in hl
 .Egg_loop
-	ld a, BANK("Egg Moves")
-	call GetFarByte ; EGG Move, or -1 for end
-	cp -1
+	call Pokedex_EggWordIsEnd
 	jr z, .FoundEnd
-	inc hl ; Moves HL to next Byte
+	call Pokedex_EggWordStatic ; a = low byte; carry if not a static move
+	inc hl
+	inc hl ; next word
+	jr c, .counted ; its row stays blank
 	push hl
 	ld [wNamedObjectIndex], a ; all the "Name" Funcs use this 
 	call GetMoveName ; returns the string pointer in de
@@ -415,6 +425,7 @@ Pokedex_Print_Egg_moves:
 	call PlaceString ; places Move Name
 	pop bc
 	pop hl
+.counted
 	ld a, MAX_NUM_MOVES - 1 ; means we just printed last move on page
 	cp c
 	jr z, .MaxedPage
@@ -422,10 +433,8 @@ Pokedex_Print_Egg_moves:
 	jr .Egg_loop
 
 .MaxedPage ; Printed MAX_NUM_MOVES moves. Moves are still left. Inc the Page counter
-; CheckNextByte, we don't want blank screen if we just printed last move
-	ld a, BANK("Egg Moves")
-	call GetFarByte ; Move # returned in "a"
-	cp -1
+; CheckNextWord, we don't want blank screen if we just printed last move
+	call Pokedex_EggWordIsEnd
 	jr z, .FoundEnd
 	call DexEntry_IncPageNum
 	ld a, [wCurPartySpecies]
@@ -443,5 +452,66 @@ Pokedex_Print_Egg_moves:
 	ld [wTempMonSpecies], a
 	ret
  
+; Z if the egg move word at hl is the $ffff terminator. Preserves hl and de.
+Pokedex_EggWordIsEnd:
+	push de
+	ld a, BANK("Egg Moves")
+	call GetFarByte
+	ld e, a
+	inc hl
+	ld a, BANK("Egg Moves")
+	call GetFarByte
+	dec hl
+	and e
+	inc a
+	pop de
+	ret
+
+; The egg move word at hl: a = low byte, carry unless it is a static identity
+; (high byte 0, low byte 1..NUM_ATTACKS). Preserves hl and de.
+Pokedex_EggWordStatic:
+	push de
+	ld a, BANK("Egg Moves")
+	call GetFarByte
+	ld e, a
+	inc hl
+	ld a, BANK("Egg Moves")
+	call GetFarByte
+	dec hl
+	jr Pokedex_WordStaticTail
+
+; The learnset entry at hl (level byte, then the word). Carry unless the move
+; word is a static identity. Preserves hl and de.
+Pokedex_LvlWordStatic:
+	push de
+	inc hl
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	ld e, a
+	inc hl
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	dec hl
+	dec hl
+	; fall into the shared tail (a = high byte, e = low byte)
+
+Pokedex_WordStaticTail:
+	; a = high byte, e = low byte
+	and a
+	jr nz, .refuse
+	ld a, e
+	and a
+	jr z, .refuse
+	cp NUM_ATTACKS + 1
+	jr nc, .refuse
+	and a ; clears carry; a = the move
+	pop de
+	ret
+.refuse
+	ld a, e
+	scf
+	pop de
+	ret
+
 DexEntry_NONE_text:
 	db "None@"

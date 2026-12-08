@@ -408,3 +408,92 @@ def test_overworld_level_up_check_agrees_with_the_menu_check(town):
             h = sp(g, static)
             for move in range(0, 256):
                 assert lvlup_has(g, h, move, 'OW_CheckLvlUpMoves') == lvlup_has(g, h, move), (static, move)
+
+
+BASE_ROM = Path('/tmp/base/johtofrontier.gbc')
+DEX_LVLUP, DEX_EGG, DEX_TMS, DEX_MTS = 2, 4, 5, 7
+
+
+def dex_move_pages(rom, species_list):
+    """Screen tiles and cursor state of every reachable Pokedex moves page, by species and category.
+
+    Pages are walked the way the UI does: the next page exists only while the
+    routine advances the page number and stays in the same category."""
+    out = {}
+    with Game(rom) as g:
+        reach_town(g)
+        state = g.save_state()
+        for species in species_list:
+            for category in (DEX_LVLUP, DEX_EGG, DEX_TMS, DEX_MTS):
+                page, status = 0, 0
+                while page < 12:
+                    g.load_state(state)
+                    g.write('wTempSpecies', bytes([species]))
+                    g.write('wPokedexEntryType', bytes([category]))
+                    g.write('wPokedexEntryPageNum', bytes([page]))
+                    g.write('wPokedexStatus', bytes([status]))
+                    call(g, 'DisplayDexMonMoves', wram_bank=1, frames=60000)
+                    after = (bytes(g.read('wPokedexEntryType', 1)), bytes(g.read('wPokedexEntryPageNum', 1)),
+                             bytes(g.read('wPokedexStatus', 1)))
+                    out[(species, category, page)] = (bytes(g.read('wTilemap', 360)),) + after
+                    if after[0][0] != category or after[1][0] != page + 1:
+                        break
+                    page, status = page + 1, after[2][0]
+    return out
+
+
+@pytest.mark.skipif(not BASE_ROM.exists() or HAS_FIXTURES or not IS_DYNAMIC, reason='needs the production ROM and the baseline build')
+def test_pokedex_move_pages_are_identical_to_the_baseline():
+    sample = [1, 2, 9, 25, 100, 150, 200, 252]
+    now = dex_move_pages(str(Path(__file__).parents[2] / 'johtofrontier.gbc'), sample)
+    old = dex_move_pages(str(BASE_ROM), sample)
+    assert now.keys() == old.keys()
+    for key in old:
+        assert now[key] == old[key], key
+
+
+def dex_page_with_patch(patch, category):
+    """Page 0 for static species 2 (Typhlosion) after `patch(g)` edited the ROM image in memory."""
+    with Game() as g:
+        reach_town(g)
+        patch(g)
+        g.write('wTempSpecies', b'\x02')
+        g.write('wPokedexEntryType', bytes([category]))
+        g.write('wPokedexEntryPageNum', b'\x00')
+        g.write('wPokedexStatus', b'\x00')
+        call(g, 'DisplayDexMonMoves', wram_bank=1, frames=60000)
+        tiles = bytes(g.read('wTilemap', 360))
+        return [tiles[i:i + 20] for i in range(0, 360, 20)], bytes(g.read('wPokedexEntryPageNum', 1))
+
+
+def first_learn_entry(g):
+    bank, addr = g.symbol('TyphlosionEvosAttacks')  # no evolutions: a zero byte, then the learnset
+    return bank, addr + 1
+
+
+@pytest.mark.skipif(not IS_DYNAMIC or HAS_FIXTURES, reason='production patch test')
+def test_pokedex_learnset_row_for_an_extended_word_stays_blank_and_paging_is_unchanged():
+    def patch(g):
+        bank, i = first_learn_entry(g)
+        g.gb.memory[bank, i + 2] = 1  # word $01xx: not a static move
+
+    base, base_page = dex_page_with_patch(lambda g: None, DEX_LVLUP)
+    got, got_page = dex_page_with_patch(patch, DEX_LVLUP)
+    assert got_page == base_page
+    differing = [i for i in range(18) if got[i] != base[i]]
+    assert differing and all(9 <= i <= 10 for i in differing), differing  # only the first entry's row changed
+    assert [got[i] for i in range(11, 18)] == [base[i] for i in range(11, 18)]
+
+
+@pytest.mark.skipif(not IS_DYNAMIC or HAS_FIXTURES, reason='production patch test')
+def test_pokedex_egg_row_for_an_extended_word_stays_blank_and_later_rows_print():
+    def patch(g):
+        bank, addr = g.symbol('QuilavaEggMoves')
+        g.gb.memory[bank, addr + 1] = 1  # first word becomes $01xx
+
+    base, base_page = dex_page_with_patch(lambda g: None, DEX_EGG)
+    got, got_page = dex_page_with_patch(patch, DEX_EGG)
+    assert got_page == base_page
+    differing = [i for i in range(18) if got[i] != base[i]]
+    assert differing and all(9 <= i <= 10 for i in differing), differing
+    assert [got[i] for i in range(11, 18)] == [base[i] for i in range(11, 18)]
