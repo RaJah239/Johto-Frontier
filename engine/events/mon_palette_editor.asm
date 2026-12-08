@@ -171,18 +171,33 @@ DebugColor_InitScreen:
 	call DebugColor_FillBoxWithByte
 	call DebugColor_LoadRGBMeter
 	call DebugColor_SetRGBMeter
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wDebugColorCurMon]
+	ld l, a
+	ld a, [wDebugColorCurMonHigh]
+	ld h, a
+	inc hl ; the stable word being edited
+	ld a, h
+	ld [wStringBuffer2], a
+	ld a, l
+	ld [wStringBuffer2 + 1], a
+	ld b, SPECIES_OWNER_PALETTE
+	newfarcall DynAcquireWord
+	ld [wCurPartySpecies], a
+	hlcoord 0, 1
+	ld de, wStringBuffer2
+	lb bc, PRINTNUM_LEADINGZEROS | 2, 3
+	call PrintNum
+ELSE
 	ld a, [wDebugColorCurMon]
 	inc a
 	ld [wCurPartySpecies], a
 	ld [wTextDecimalByte], a
-	static_to_live SPECIES_OWNER_PALETTE ; the picker counts static IDs
-IF DEF(DYNAMIC_SPECIES)
-	ld [wCurPartySpecies], a
-ENDC
 	hlcoord 0, 1
 	ld de, wTextDecimalByte
 	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
 	call PrintNum
+ENDC
 	ld a, [wDebugColorIsTrainer]
 	and a
 	jr nz, .trainer
@@ -644,53 +659,96 @@ MonPalOverrides_RebuildSlots:
 	jr nz, .loop
 	ret
 
-; Drop every entry whose species byte is 0. Callers mark an entry for
-; removal by zeroing that byte, since species 0 never occurs in a real
-; entry. Compacts the array, updates the count and rebuilds the lookup.
-; Requires SVBK = BANK(wMonPalOverrideEntries).
-MonPalOverrides_RemoveMarked:
+; BC = stable key. Requires SVBK = BANK(wMonPalOverrideEntries). Drop the
+; entry with that key by moving the last entry and its key word into its
+; place (the order of the store carries no meaning), then clear the last slot.
+; An absent key changes nothing.
+MonPalOverrides_RemoveKey:
 	ld a, [wMonPalOverrideCount]
-	ld b, a
-	ld c, 0
-	ld hl, wMonPalOverrideEntries
-	ld de, wMonPalOverrideEntries
-.loop
-	ld a, b
 	and a
-	jr z, .done
-	ld a, [hl]
-	and a
-	jr z, .drop
-	; keep this entry: copy it down to the write position
-	push bc
-	ld c, MON_PAL_OVERRIDE_SIZE
-.keep
+	ret z
+	cp MAX_MON_PAL_OVERRIDES + 1
+	ret nc
+	ld e, a
+	ld d, 0 ; slot
+	ld hl, wMonPalOverrideIndexKeys
+.find
 	ld a, [hli]
-	ld [de], a
-	inc de
-	dec c
-	jr nz, .keep
-	pop bc
-	inc c
+	cp c
+	jr nz, .skip_high
+	ld a, [hli]
+	cp b
+	jr z, .found
 	jr .next
-
-.drop
-	; marked for removal: just step over it
-	push bc
-	ld c, MON_PAL_OVERRIDE_SIZE
-.skip
+.skip_high
 	inc hl
-	dec c
-	jr nz, .skip
-	pop bc
 .next
-	dec b
-	jr .loop
-
-.done
-	ld a, c
+	inc d
+	dec e
+	jr nz, .find
+	ret
+.found
+	ld a, [wMonPalOverrideCount]
+	dec a
 	ld [wMonPalOverrideCount], a
-	jr MonPalOverrides_RebuildSlots
+	ld e, a ; last slot
+	ld a, d
+	cp e
+	jr z, .clear_last
+	push de
+	ld hl, wMonPalOverrideIndexKeys
+	ld d, 0
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld c, a
+	ld b, [hl] ; BC = key of the last entry
+	pop de
+	push de
+	ld hl, wMonPalOverrideIndexKeys
+	ld e, d
+	ld d, 0
+	add hl, de
+	add hl, de
+	ld [hl], c
+	inc hl
+	ld [hl], b
+	pop de
+	push de
+	ld hl, wMonPalOverrideEntries
+	ld bc, MON_PAL_OVERRIDE_SIZE
+	ld a, e
+	call AddNTimes
+	push hl ; the last entry
+	ld hl, wMonPalOverrideEntries
+	ld bc, MON_PAL_OVERRIDE_SIZE
+	ld a, d
+	call AddNTimes
+	ld d, h
+	ld e, l
+	pop hl
+	ld bc, MON_PAL_OVERRIDE_SIZE
+	call CopyBytes
+	pop de
+.clear_last
+	ld hl, wMonPalOverrideIndexKeys
+	ld d, 0
+	add hl, de
+	add hl, de
+	xor a
+	ld [hli], a
+	ld [hl], a
+	ld hl, wMonPalOverrideEntries
+	ld bc, MON_PAL_OVERRIDE_SIZE
+	ld a, e
+	call AddNTimes
+	ld b, MON_PAL_OVERRIDE_SIZE
+	xor a
+.zero
+	ld [hli], a
+	dec b
+	jr nz, .zero
+	ret
 
 ; ----------------------------------------------------------------------
 ; Runtime store access
@@ -765,35 +823,61 @@ MonPalEdit_CurrentEntryPtr:
 	pop bc
 	ret
 
+; BC = the stable key of wCurPartySpecies (1..DEX_FLAG_CAPACITY), carry when it
+; has none (empty, Egg, unresolved or out of range). Static IDs in the release.
+MonPalEdit_PartyKey:
+	ld a, [wCurPartySpecies]
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall SpeciesLiveWord
+	ret c
+	dec bc
+	ld a, b
+	cp HIGH(DEX_FLAG_CAPACITY)
+	jr nc, .bad
+	inc bc
+	and a
+	ret
+.bad
+	scf
+	ret
+ELSE
+	and a
+	jr z, .bad
+	cp NUM_POKEMON + 1
+	jr nc, .bad
+	ld c, a
+	ld b, 0
+	and a
+	ret
+.bad
+	scf
+	ret
+ENDC
+
 ; Create an entry for wCurPartySpecies if it does not have one. Returns
 ; carry if the store is full and the species is new.
 MonPalEdit_EnsureEntry:
 	ldh a, [rSVBK]
 	push af
-	ld a, [wCurPartySpecies]
-	live_to_static ; override keys are persistent static IDs; others are refused
-	and a
-	jr z, .full
-	cp NUM_POKEMON + 1
-	jr nc, .full
-	ld b, a
+	call MonPalEdit_PartyKey
+	jr c, .full
 	ld a, BANK(wMonPalOverrideSlots)
 	ldh [rSVBK], a
-	ld a, b
+	ld a, c
 	ld [wMonPalEditSpeciesIndex], a
-	xor a
-	ld [wMonPalEditSpeciesIndex + 1], a
 	ld a, b
-	call MonPalEdit_EntryPtr
+	ld [wMonPalEditSpeciesIndex + 1], a
+	call MonPalEdit_IndexEntryPtr
 	jr nc, .done
 	ld a, [wMonPalOverrideCount]
 	cp MAX_MON_PAL_OVERRIDES
 	jr nc, .full
-	ld c, a
+	push af ; slot
 	inc a
 	ld [wMonPalOverrideCount], a
-	; hl = wMonPalOverrideEntries + c * MON_PAL_OVERRIDE_SIZE
-	ld a, c
+	pop af
+	push af
+	; hl = wMonPalOverrideEntries + slot * MON_PAL_OVERRIDE_SIZE
 	ld l, a
 	ld h, 0
 	add hl, hl
@@ -804,8 +888,8 @@ MonPalEdit_EnsureEntry:
 	add hl, de
 	ld de, wMonPalOverrideEntries
 	add hl, de
-	; species and flags
-	ld a, b
+	; compatibility byte (low key byte) and flags
+	ld a, c
 	ld [hli], a
 	xor a
 	ld [hli], a
@@ -813,22 +897,21 @@ MonPalEdit_EnsureEntry:
 	ld d, h
 	ld e, l
 	push bc
-	ld c, b
-	ld b, 0
 	newfarcall GetSpeciesPalettePointer
 	jr c, .bad_palette
 	ld bc, 2 * PAL_COLOR_SIZE * 2
 	call FarCopyBytes
 	pop bc
-	; Stable word key sidecar; persistent entry bytes retain their format.
-	ld e, c
+	pop af
+	; Stable word key; persistent entry bytes retain their format.
+	ld e, a
 	ld d, 0
 	ld hl, wMonPalOverrideIndexKeys
 	add hl, de
 	add hl, de
-	ld [hl], b
+	ld [hl], c
 	inc hl
-	ld [hl], 0
+	ld [hl], b
 .done
 	pop af
 	ldh [rSVBK], a
@@ -837,6 +920,7 @@ MonPalEdit_EnsureEntry:
 
 .bad_palette
 	pop bc
+	pop af
 	ld hl, wMonPalOverrideCount
 	dec [hl]
 .full
@@ -850,14 +934,12 @@ MonPalEdit_EnsureEntry:
 MonPalEdit_LoadVariant:
 	ldh a, [rSVBK]
 	push af
-	ld a, [wCurPartySpecies]
-	live_to_static
-	ld b, a
 	ld a, [wDebugColorIsShiny]
 	ld c, a
 	ld a, BANK(wMonPalOverrideSlots)
 	ldh [rSVBK], a
-	ld a, b
+	ld a, [wMonPalEditSpeciesIndex] ; the picker slot is the low key byte
+	ld b, a
 	call MonPalEdit_CurrentEntryPtr
 	jr c, .done
 	; hl = entry; add 2 (species, flags) + variant
@@ -895,14 +977,10 @@ MonPalEdit_LoadVariant:
 MonPalEdit_Commit:
 	ldh a, [rSVBK]
 	push af
-	ld a, [wCurPartySpecies]
-	live_to_static
-	ld b, a
 	ld a, [wDebugColorIsShiny]
 	ld c, a
 	ld a, BANK(wMonPalOverrideSlots)
 	ldh [rSVBK], a
-	ld a, b
 	call MonPalEdit_CurrentEntryPtr
 	jr c, .done
 	; set the flag for the current variant
@@ -1036,10 +1114,12 @@ MonPaletteEditor::
 ; Point the shared picker at the chosen species and load its normal
 ; palette as the starting point.
 MonPalEdit_Begin:
-	ld a, [wCurPartySpecies]
-	live_to_static
-	dec a
+	call MonPalEdit_PartyKey
+	dec bc
+	ld a, c
 	ld [wDebugColorCurMon], a
+	ld a, b
+	ld [wDebugColorCurMonHigh], a
 	xor a
 	ld [wDebugColorIsTrainer], a
 	ld [wDebugColorIsShiny], a
@@ -1133,20 +1213,16 @@ MonPaletteReset::
 
 .not_egg
 	; Capture state before touching SVBK.
-	ld a, [wCurPartySpecies]
-	live_to_static
-	ld b, a
+	call MonPalEdit_PartyKey
+	jr c, .no_key
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wMonPalOverrideSlots)
 	ldh [rSVBK], a
-	ld a, b
-	call MonPalEdit_EntryPtr
+	call MonPalEdit_IndexEntryPtr
 	jr c, .at_default
-	; Mark the entry for removal and compact the store.
-	xor a
-	ld [hl], a
-	call MonPalOverrides_RemoveMarked
+	; Drop the entry and compact the store.
+	call MonPalOverrides_RemoveKey
 	pop af
 	ldh [rSVBK], a
 	call MonPalEdit_SaveToSRAM
@@ -1157,6 +1233,7 @@ MonPaletteReset::
 .at_default
 	pop af
 	ldh [rSVBK], a
+.no_key
 	ld a, 2
 	ld [wScriptVar], a
 	ret

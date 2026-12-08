@@ -564,24 +564,89 @@ def test_link_wire_carries_static_ids_and_refuses_unrepresentable():
         assert g.gb.register_file.F & 0x10  # 256 has no static wire form
 
 
-@pytest.mark.parametrize('word,ok', [(25, True), (200, True), (256, False)])
-def test_palette_override_keys_are_static_ids_not_handles(word, ok):
+def _bank5(g, name, length=1):
+    bank, address = g.symbol(name)
+    return bytes(g.gb.memory[5, address:address + length])
+
+
+@pytest.mark.parametrize('word', [25, 200, 255, 256, 257, 260])
+def test_palette_override_keys_are_stable_words_not_handles(word):
     from opening import reach_town
     with Game() as g:
         reach_town(g)
         bind(g, word, 41)
         g.write('wCurPartySpecies', bytes([41]))
         call_rom_routine(g, 'MonPalEdit_EnsureEntry')
-        failed = bool(g.gb.register_file.F & 0x10)
-        assert failed == (not ok)
-        if ok:
-            g.gb.memory[0xFF70] = 5
-            _, count = g.symbol('wMonPalOverrideCount')
-            assert g.gb.memory[5, count] == 1
-            _, entries = g.symbol('wMonPalOverrideEntries')
-            assert g.gb.memory[5, entries] == word  # the persistent key
-            call_rom_routine(g, 'MonPalEdit_Begin')
-            assert g.read('wDebugColorCurMon') == bytes([word - 1])
+        assert not g.gb.register_file.F & 0x10
+        assert _bank5(g, 'wMonPalOverrideCount') == b'\x01'
+        assert _bank5(g, 'wMonPalOverrideEntries')[0] == word & 0xff  # compatibility byte
+        assert _bank5(g, 'wMonPalOverrideIndexKeys', 2) == word.to_bytes(2, 'little')
+        call_rom_routine(g, 'MonPalEdit_Begin')
+        cur = g.read('wDebugColorCurMon')[0] | g.read('wDebugColorCurMonHigh')[0] << 8
+        assert cur == word - 1
+
+
+def test_palette_editor_refuses_eggs_and_words_beyond_the_range():
+    from opening import reach_town
+    with Game() as g:
+        reach_town(g)
+        for live in (0, 0xfe):
+            g.write('wCurPartySpecies', bytes([live]))
+            call_rom_routine(g, 'MonPalEdit_EnsureEntry')
+            assert g.gb.register_file.F & 0x10
+        bind(g, 513, 41)
+        g.write('wCurPartySpecies', bytes([41]))
+        call_rom_routine(g, 'MonPalEdit_EnsureEntry')
+        assert g.gb.register_file.F & 0x10
+        assert _bank5(g, 'wMonPalOverrideCount') == b'\x00'
+
+
+@pytest.mark.parametrize('word', [25, 256, 257, 260])
+def test_palette_editor_screen_shows_the_edited_word(word):
+    from opening import reach_town
+    with Game() as g:
+        reach_town(g)
+        index = word - 1
+        g.write('wDebugColorCurMon', bytes([index & 0xff]))
+        g.write('wDebugColorCurMonHigh', bytes([index >> 8]))
+        call_rom_routine(g, 'DebugColor_InitScreen', wram_bank=1, frames=600)
+        handle = g.read('wCurPartySpecies')[0]
+        assert 0 < handle <= 100 and table_word(g, handle) == word
+        row = g.read('wTilemap', 40)[20:23]
+        assert row == bytes(0xf6 + int(d) for d in f'{word:03d}')
+
+
+def _store(g, words):
+    from opening import reach_town
+    reach_town(g)
+    for handle, word in enumerate(words, start=41):
+        bind(g, word, handle)
+        g.write('wCurPartySpecies', bytes([handle]))
+        call_rom_routine(g, 'MonPalEdit_EnsureEntry')
+        assert not g.gb.register_file.F & 0x10
+
+
+@pytest.mark.parametrize('drop', [0, 1, 2])
+def test_palette_remove_key_moves_the_last_entry_and_key(drop):
+    words = [25, 256, 260]
+    with Game() as g:
+        _store(g, words)
+        size = 10
+        before = [_bank5(g, 'wMonPalOverrideEntries', 30)[i * size:(i + 1) * size] for i in range(3)]
+        call_rom_routine(g, 'MonPalOverrides_RemoveKey', bc=words[drop], wram_bank=5)
+        assert _bank5(g, 'wMonPalOverrideCount') == b'\x02'
+        keys = _bank5(g, 'wMonPalOverrideIndexKeys', 6)
+        left = [w for i, w in enumerate(words) if i != drop]
+        assert sorted(int.from_bytes(keys[i:i + 2], 'little') for i in (0, 2)) == sorted(left)
+        assert keys[4:6] == b'\x00\x00'
+        entries = _bank5(g, 'wMonPalOverrideEntries', 30)
+        for slot in (0, 1):
+            word = int.from_bytes(keys[slot * 2:slot * 2 + 2], 'little')
+            assert entries[slot * size:(slot + 1) * size] == before[words.index(word)]
+        assert entries[20:30] == bytes(10)
+        # an absent key is a no-op
+        call_rom_routine(g, 'MonPalOverrides_RemoveKey', bc=300, wram_bank=5)
+        assert _bank5(g, 'wMonPalOverrideCount') == b'\x02'
 
 
 @pytest.mark.parametrize('word', [25, 251, 257])

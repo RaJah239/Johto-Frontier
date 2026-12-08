@@ -1310,6 +1310,7 @@ NEXTU
 wDebugColorRGBJumptableIndex:: db
 wDebugColorCurColor:: db
 wDebugColorCurMon:: db
+wDebugColorCurMonHigh:: db ; bit 8 of the stable word - 1
 
 NEXTU
 ; debug tileset color picker
