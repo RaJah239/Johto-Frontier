@@ -1307,9 +1307,8 @@ BattleCommand_EffectChance:
 	push bc
 	push de
 	push hl
-	live_to_static
 	ld hl, BlessingPokemon
-	call IsInByteArray
+	is_live_in_list
 	pop hl
 	pop de
 	pop bc
@@ -1574,9 +1573,8 @@ BattleCommand_ApplyDamage:
 ; === Ability: Sturdy ===
 ; =======================
 	call GetOpposingMon
-	live_to_static
 	ld hl, SturdyPokemon
-	call IsInByteArray
+	is_live_in_list
 	jr nc, .no_sturdy
 	newfarcall NGIgnoresSturdy ; (Neutralizing Gas)
 	jr c, .no_sturdy
@@ -3874,9 +3872,8 @@ BattleCommand_BurnTarget:
 	
 	; check user species
 	call GetCurrentMon
-	live_to_static
 	ld hl, KindlePokemon
-	call IsInByteArray
+	is_live_in_list
 	jr nc, .done
 
 	; 100% burn foe
@@ -4039,9 +4036,8 @@ BattleCommand_ParalyzeTarget:
 	
 	; check user species
 	call GetCurrentMon
-	live_to_static
 	ld hl, SureShockPokemon
-	call IsInByteArray
+	is_live_in_list
 	jr nc, .done
 
 	; 100% paralyze foe
@@ -5130,9 +5126,8 @@ BattleCommand_Rampage:
 ; ===========================
 	; freely use rapage moves
 	call GetCurrentMon
-	live_to_static
 	ld hl, FeralMindPokemon
-	call IsInByteArray
+	is_live_in_list
 	jr nc, .feral_mind_done
 
 	ShowOncePerSendOutPopup SEND_OUT_POPUP_FERAL_MIND, FeralMindText, KEEP
@@ -5801,9 +5796,8 @@ BattleCommand_Recoil:
 	push bc
 	push de
 	push hl
-	live_to_static
 	ld hl, RockHeadPokemon
-	call IsInByteArray
+	is_live_in_list
 	pop hl
 	pop de
 	pop bc
@@ -6057,9 +6051,8 @@ BattleCommand_RechargeNextTurn:
 ; === Ability: Overdrive ===
 ; ==========================
 	call GetCurrentMon
-	live_to_static
 	ld hl, OverdrivePokemon
-	call IsInByteArray
+	is_live_in_list
 	jr nc, .overdrive_done
 
 	ShowOncePerSendOutPopup SEND_OUT_POPUP_OVERDRIVE, OverdriveText, KEEP
@@ -7022,9 +7015,8 @@ TypeSyncMessage:
 
 .stab
 	ld a, b
-	live_to_static
 	ld hl, TypeSyncPokemon
-	call IsInByteArray
+	is_live_in_list
 	ret nc
 
 	ldh a, [hBattleTurn]

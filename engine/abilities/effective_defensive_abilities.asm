@@ -5,9 +5,8 @@ EffectiveDefensiveAbilities:
 
 HandleTintedLens:
 	call GetCurrentMon
-	live_to_static
 	ld hl, TintedLensPokemon
-	call IsInByteArray
+	is_live_in_list
 	ret nc
 
 	ld a, [wTypeModifier]

@@ -273,4 +273,6 @@ FixtureCries::
 	mon_cry CRY_CHIKORITA,    -34,   288 ; BAYLEEF
 	mon_cry CRY_CHIKORITA,   -183,   512 ; MEGANIUM
 	mon_cry CRY_TOGETIC,       59,    56 ; TOGETIC
+	mon_cry CRY_TOGETIC,       59,    56 ; word 331 (TOGEKISS)
+	mon_cry CRY_BULBASAUR,    238,   129 ; word 512 (PIKACHU)
 ENDC

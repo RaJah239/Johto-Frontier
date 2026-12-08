@@ -2074,18 +2074,20 @@ Script_checktime:
 	ret
 
 ; Consume one complete global species operand, preserving caller HL/BC/DE.
-; Static conversion only; high unavailable words stop the script explicitly.
+; Any installed word binds to a live handle; unavailable words stop the script.
 GetScriptSpecies::
 	push hl
 	call GetScriptByte
 	ld l, a
 	call GetScriptByte
 	ld h, a
-	newfarcall GetStaticSpeciesID
 IF DEF(DYNAMIC_SPECIES)
-	jr c, .resolved
-	static_to_live SPECIES_OWNER_FIELD
-.resolved
+	push bc
+	ld b, SPECIES_OWNER_FIELD
+	newfarcall DynAcquireWord ; any installed word, not only static IDs
+	pop bc
+ELSE
+	newfarcall GetStaticSpeciesID
 ENDC
 	pop hl
 	ret nc

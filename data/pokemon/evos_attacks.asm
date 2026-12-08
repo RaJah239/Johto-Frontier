@@ -348,3 +348,26 @@ IF DEF(DYNAMIC_SPECIES)
 DynEmptyEvosAttacks::
 	db 0, 0
 ENDC
+
+IF DEF(SPECIES_FIXTURES)
+; Disposable fixtures: static 8 evolves into word 331, which evolves into 512.
+FixtureEvosPointers::
+	dw Fixture331EvosAttacks
+	dw Fixture512EvosAttacks
+FixtureTogekissEvosAttacks:
+	evolution EVOLVE_LEVEL, 50, 331
+	db 0 ; no more evolutions
+	db 1, TACKLE
+	db 0 ; no more level-up moves
+Fixture331EvosAttacks:
+	evolution EVOLVE_LEVEL, 10, 512
+	db 0 ; no more evolutions
+	db 1, TACKLE
+	db 5, LEER
+	db 0 ; no more level-up moves
+Fixture512EvosAttacks:
+	db 0 ; no more evolutions
+	db 1, TACKLE
+	db 9, LEER
+	db 0 ; no more level-up moves
+ENDC

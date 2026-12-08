@@ -12,9 +12,8 @@ InfiltratorBypass::
 	push de
 	push bc
 	call GetCurrentMon
-	live_to_static
 	ld hl, InfiltratorPokemon
-	call IsInByteArray
+	is_live_in_list
 	jr nc, .done
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed

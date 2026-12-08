@@ -390,12 +390,17 @@ PreflightTrainerSpecies:
 	jr z, .invalid
 .species
 	ld a, [wTrainerGroupBank]
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall GetFarSpeciesInstalled
+	jr c, .invalid
+ELSE
 	call GetFarSpeciesID
 	jr c, .invalid
 	and a
 	jr z, .invalid
 	cp EGG
 	jr nc, .invalid
+ENDC
 	dec hl ; level, for the existing method-aware record skipper
 	ld a, b
 	call SkipTrainerMon
@@ -495,18 +500,22 @@ ReadValidatedTrainerPartyPieces:
 	ld [wCurPartyLevel], a
 
 ; word species, converted only at the live-ID boundary
-	ld a, [wTrainerGroupBank]
-	call GetFarSpeciesID
-	jmp c, .invalid_species
 IF DEF(DYNAMIC_SPECIES)
-	inc hl
-	inc hl
-	static_to_live SPECIES_OWNER_BATTLE
+	push bc
+	ld b, SPECIES_OWNER_BATTLE
+	ld a, [wTrainerGroupBank]
+	newfarcall GetFarSpeciesLive
+	pop bc
 	jmp c, .invalid_species
+	inc hl
+	inc hl
 	ld [wCurPartySpecies], a
 
 ; add to party
 ELSE
+	ld a, [wTrainerGroupBank]
+	call GetFarSpeciesID
+	jmp c, .invalid_species
 	inc hl
 	inc hl
 	ld [wCurPartySpecies], a

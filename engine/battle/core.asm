@@ -526,9 +526,8 @@ TryEnemyFlee:
 
 	push bc
 	ld a, [wTempEnemyMonSpecies]
-	live_to_static
 	ld hl, SometimesFleeMons
-	call IsInByteArray
+	is_live_in_list
 	pop bc
 	jr c, .Flee
 
@@ -1076,9 +1075,8 @@ ResidualDamage:
 ; ==== Ability: Bad Dreams ====
 ; =============================
 	call GetOpposingMon
-	live_to_static
 	ld hl, BadDreamsPokemon
-	call IsInByteArray
+	is_live_in_list
 	jr nc, .not_nightmare
 
 .check_if_asleep

@@ -199,8 +199,8 @@ IsInAbilityList::
 	call IsSpeciesSuppressed
 IF DEF(DYNAMIC_SPECIES)
 	jr c, .suppressed
-	live_to_static
-	jmp IsInByteArray
+	is_live_in_list
+	ret
 .suppressed
 	and a
 	ret
@@ -216,15 +216,15 @@ IsInAbilityListNG::
 	call IsSpeciesSuppressed
 IF DEF(DYNAMIC_SPECIES)
 	jr c, .suppressed
-	live_to_static
-	jmp IsInByteArray
+	is_live_in_list
+	ret
 .suppressed
 	push hl
 	push de
 	push bc
-	ld b, a ; the live species
-	live_to_static
-	call IsInByteArray
+	push af ; the live species survives the list scan
+	is_live_in_list
+	pop bc ; B = the live species; pop keeps the carry
 	jr nc, .done
 	ld a, [wBattleMonSpecies]
 	cp b

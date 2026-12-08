@@ -455,9 +455,8 @@ ENDC
 
 	; Place float icon if user levitates
 	ld a, [wCurPartySpecies]
-	live_to_static
 	ld hl, LevitatePokemon
-	call IsInByteArray
+	is_live_in_list
 	ret nc
 	hlcoord 7, 2
 	ld [hl], "<float>"

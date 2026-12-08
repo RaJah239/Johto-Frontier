@@ -143,9 +143,8 @@ _BattleCommand_Critical:
 .AbilityMon:
 	pop af
 	push af ; (the species again, for Super Luck: IsInByteArray leaves a = -1)
-	live_to_static
 	push bc
-	call IsInByteArray
+	is_live_in_list
 	pop bc
 	jr nc, .SuperLuck
 	pop af
@@ -157,9 +156,8 @@ _BattleCommand_Critical:
 .SuperLuck:
 	pop af
 	push bc
-	live_to_static
 	ld hl, SuperLuckPokemon
-	call IsInByteArray
+	is_live_in_list
 	pop bc
 	jr nc, .continue
 
@@ -551,9 +549,8 @@ _BattleCommand_CheckHit:
 	call IsSideSuppressed
 	jr c, .skip_keen_eye
 	call GetCurrentMon
-	live_to_static
 	ld hl, KeenEyePokemon
-	call IsInByteArray
+	is_live_in_list
 	jr nc, .skip_keen_eye
 	ld a, 130
 	call AccuracyCalc

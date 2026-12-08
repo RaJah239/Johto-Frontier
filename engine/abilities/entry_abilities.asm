@@ -274,8 +274,8 @@ IF DEF(DYNAMIC_SPECIES)
 	push hl
 	call GetCurrentMon
 	pop hl
-	live_to_static
-	jmp IsInByteArray
+	is_live_in_list
+	ret
 ELSE
 	push hl
 	call GetCurrentMon
@@ -636,9 +636,8 @@ SnowCloakReady::
 	or [hl]
 	jr z, .no_pop
 	pop af
-	live_to_static
 	ld hl, SnowCloakPokemon
-	call IsInByteArray
+	is_live_in_list
 	ret nc
 	ld c, SEND_OUT_POPUP_SNOW_CLOAK
 	newfarcall CheckSendOutPopupShown

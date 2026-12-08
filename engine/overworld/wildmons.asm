@@ -104,15 +104,19 @@ FindNest:
 	inc hl
 .ScanMapLoop:
 	push af
+IF DEF(DYNAMIC_SPECIES)
+	; Compare the full stable word; extended species are valid encounters.
+	push de
+	ld de, wNamedObjectIndex
+	ldh a, [hROMBank]
+	newfarcall CpFarSpeciesWordLive
+	pop de
+	inc hl
+	inc hl
+ELSE
 	read_species
 	jr c, .next_species
 	; Compare the decoded identity, never the low byte of the ROM word.
-IF DEF(DYNAMIC_SPECIES)
-	push hl
-	ld hl, wNamedObjectIndex
-	newfarcall DynCpStaticLiveHL
-	pop hl
-ELSE
 	push hl
 	ld hl, wNamedObjectIndex
 	cp [hl]
@@ -317,6 +321,14 @@ ChooseWildEncounter:
 .ok
 	ld a, b
 	ld [wCurPartyLevel], a
+IF DEF(DYNAMIC_SPECIES)
+	; Any installed word is a valid encounter; the handle is already bound.
+	read_species_live SPECIES_OWNER_FIELD
+	jr c, .nowildbattle
+	ld b, a
+	cp_species UNOWN
+	jr nz, .loadwildmon
+ELSE
 	read_species
 	jr c, .nowildbattle
 	ld b, a
@@ -326,6 +338,7 @@ ChooseWildEncounter:
 	ld a, b
 	cp UNOWN
 	jr nz, .loadwildmon
+ENDC
 
 	ld a, [wUnlockedUnowns]
 	and a
@@ -339,17 +352,9 @@ ChooseWildEncounter:
 	and a
 	ret
 
-IF DEF(DYNAMIC_SPECIES)
-.loadwildmon
-	ld a, b
-	static_to_live SPECIES_OWNER_FIELD
-	jr c, .nowildbattle
-	ld [wTempWildMonSpecies], a
-ELSE
 .loadwildmon
 	ld a, b
 	ld [wTempWildMonSpecies], a
-ENDC
 
 .startwildbattle
 	xor a

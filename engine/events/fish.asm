@@ -64,6 +64,24 @@ endr
 	inc hl
 
 	; Species 0 reads from a time-based encounter table.
+IF DEF(DYNAMIC_SPECIES)
+	; D is returned as a live handle (any installed word), 0 for no bite.
+	ld a, [hli]
+	or [hl]
+	dec hl
+	jr z, .time_species_entry
+	read_species_live SPECIES_OWNER_FIELD
+	jr c, .no_bite
+	ld d, a
+	ld e, [hl]
+	ret
+
+.time_species_entry
+	call .TimeEncounter
+	jr c, .no_bite
+	ld e, [hl]
+	ret
+ELSE
 	read_species
 	jr c, .no_bite
 	ld d, a
@@ -72,6 +90,7 @@ endr
 
 	ld e, [hl]
 	ret
+ENDC
 
 .no_bite
 	ld de, 0
@@ -95,7 +114,11 @@ endr
 	inc hl
 
 .time_species
+IF DEF(DYNAMIC_SPECIES)
+	read_species_live SPECIES_OWNER_FIELD
+ELSE
 	read_species
+ENDC
 	ld d, a
 	ret
 

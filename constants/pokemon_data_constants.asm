@@ -307,3 +307,11 @@ assert (DEX_ORDER_CAPACITY + 4) / 5 < 256 ; grid rows stay bounded bytes
 ; Seen/caught sets hold one bit per stable word 1..DEX_FLAG_CAPACITY, LSB first.
 DEF DEX_FLAG_CAPACITY EQU 512
 assert NUM_POKEMON <= DEX_FLAG_CAPACITY
+; Highest stable word that can carry data in this build. Scans over every
+; installed word (pre-evolution search) stop here; the production roster ends
+; at NUM_POKEMON, the disposable fixtures build installs words up to 512.
+IF DEF(SPECIES_FIXTURES)
+DEF SPECIES_WORD_SCAN_MAX EQU DEX_FLAG_CAPACITY
+ELSE
+DEF SPECIES_WORD_SCAN_MAX EQU NUM_POKEMON
+ENDC

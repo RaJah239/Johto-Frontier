@@ -77,6 +77,7 @@ SpeciesFrontpicTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, PokemonPicPointers, 6, 0
+	species_fixture_high PokemonPicPointers, 8, PokemonPicPointers, 9, 6, 0
 ENDC
 	db 0
 SpeciesUnownFrontpicTable:
@@ -98,19 +99,20 @@ GetSpeciesBackpicPointer::
 	jr nz, .lookup
 	ld a, e
 	and a
-	jr z, SpeciesPointerFailure
+	jr_fix z, SpeciesPointerFailure
 	cp NUM_UNOWN + 1
-	jr nc, SpeciesPointerFailure
+	jr_fix nc, SpeciesPointerFailure
 	ld c, a
 	ld hl, SpeciesUnownBackpicTable
 .lookup
-	jr SpeciesFarEntry
+	jr_fix SpeciesFarEntry
 SpeciesBackpicTable:
 	species_table 6
 	species_run NUM_POKEMON, PokemonPicPointers, 6, 3
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, PokemonPicPointers, 6, 3
+	species_fixture_high PokemonPicPointers, 8, PokemonPicPointers, 9, 6, 3
 ENDC
 	db 0
 SpeciesUnownBackpicTable:
@@ -152,6 +154,7 @@ SpeciesIconTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, SpeciesIconEntries, 3
+	species_fixture_high SpeciesIconEntries, 8, SpeciesIconEntries, 9, 3, 0
 ENDC
 	db 0
 SpeciesIconEntries:
@@ -473,6 +476,7 @@ SpeciesMiniTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, MiniIconPointers, 3, 3
+	species_fixture_high MiniIconPointers, 8, MiniIconPointers, 9, 3, 3
 ENDC
 	db 0
 SpeciesUnownMiniTable:
@@ -514,6 +518,7 @@ SpeciesMiniMaskTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, MiniMaskPointers, 3, 3
+	species_fixture_high MiniMaskPointers, 8, MiniMaskPointers, 9, 3, 3
 ENDC
 	db 0
 SpeciesUnownMiniMaskTable:
@@ -555,6 +560,7 @@ SpeciesAnimationTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, AnimationPointers, 2, 0
+	species_fixture_high AnimationPointers, 8, AnimationPointers, 9, 2, 0
 ENDC
 	db 0
 SpeciesUnownAnimationTable:
@@ -596,6 +602,7 @@ SpeciesIdleAnimationTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, AnimationIdlePointers, 2, 0
+	species_fixture_high AnimationIdlePointers, 8, AnimationIdlePointers, 9, 2, 0
 ENDC
 	db 0
 SpeciesUnownIdleAnimationTable:
@@ -637,6 +644,7 @@ SpeciesFramesTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, SpeciesFramesEntries, 3
+	species_fixture_high SpeciesFramesEntries, 8, SpeciesFramesEntries, 9, 3, 0
 ENDC
 	db 0
 SpeciesFramesEntries:
@@ -958,6 +966,7 @@ SpeciesBitmaskTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, BitmasksPointers, 2, 0
+	species_fixture_high BitmasksPointers, 8, BitmasksPointers, 9, 2, 0
 ENDC
 	db 0
 SpeciesUnownBitmaskTable:
@@ -992,6 +1001,7 @@ SpeciesFollowerTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, FollowerGraphics, 3, 0
+	species_fixture_high FollowerGraphics, 8, FollowerGraphics, 9, 3, 0
 ENDC
 	db 0
 SpeciesUnownFollowerTable:
@@ -1024,6 +1034,7 @@ SpeciesNameTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, FixtureNames, MON_NAME_LENGTH - 1
+	species_fixture_high FixtureNames, 8, FixtureNames, 9, MON_NAME_LENGTH - 1, 0
 ENDC
 	db 0
 GetSpeciesCryPointer::
@@ -1038,6 +1049,7 @@ SpeciesCryTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, FixtureCries, MON_CRY_LENGTH
+	species_fixture_high FixtureCries, 8, FixtureCries, 9, MON_CRY_LENGTH, 0
 ENDC
 	db 0
 GetSpeciesPalettePointer::
@@ -1063,6 +1075,7 @@ SpeciesPaletteTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, PokemonPalettes, 8, 8
+	species_fixture_high PokemonPalettes, 8, PokemonPalettes, 9, 8, 8
 ENDC
 	db 0
 GetSpeciesFootprintPointer::
@@ -1077,6 +1090,7 @@ SpeciesFootprintTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, Footprints, 32
+	species_fixture_high Footprints, 8, Footprints, 9, 32, 0
 ENDC
 	db 0
 
@@ -1094,6 +1108,7 @@ SpeciesIconPalTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, MonMenuIconPals, 1
+	species_fixture_high MonMenuIconPals, 8, MonMenuIconPals, 9, 1, 0
 ENDC
 	db 0
 GetSpeciesDexEntryPointer::
@@ -1105,6 +1120,7 @@ SpeciesDexEntryTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, PokedexDataPointerTable, 3
+	species_fixture_high PokedexDataPointerTable, 8, PokedexDataPointerTable, 9, 3, 0
 ENDC
 	db 0
 GetSpeciesEvosAttacksPointer::
@@ -1116,6 +1132,7 @@ SpeciesEvosAttacksTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, EvosAttacksPointers, 2
+	species_fixture_high FixtureEvosPointers, 1, FixtureEvosPointers, 2, 2, 0
 ENDC
 	db 0
 GetSpeciesEggMovePointer::
@@ -1127,6 +1144,7 @@ SpeciesEggMoveTable:
 IF DEF(SPECIES_FIXTURES)
 	; Fixture: words 254..260 reuse records 1..7 so they have complete assets
 	species_run 7, EggMovePointers, 2
+	species_fixture_high EggMovePointers, 8, EggMovePointers, 9, 2, 0
 ENDC
 	db 0
 ENDC

@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 import pytest
-from harness import Game
+from harness import Game, IS_DYNAMIC, species_word
 from opening import reach_town
 from test_battle import call_rom_routine
 
@@ -70,6 +70,12 @@ def test_all_fishing_rod_rows_and_time_records():
         assert g.read('TimeFishGroups',len(expected))==expected
 
 
+def fish_word(g):
+    # Fish returns a live handle on handle builds; compare the stable word.
+    d=g.gb.register_file.D
+    return species_word(g,d) if d and IS_DYNAMIC else d
+
+
 def test_fishing_runtime_decodes_word_species_and_level(town_state):
     with Game() as g:
         g.load_state(town_state)
@@ -83,7 +89,7 @@ def test_fishing_runtime_decodes_word_species_and_level(town_state):
                 label=('FishGroups.Shore_Old','FishGroups.Shore_Good','FishGroups.Shore_Super')[rod]
                 old=json.loads((Path(__file__).parent/'fixtures/m3b_fish_baseline.json').read_text())
                 row=bytes.fromhex(old['rods'][label])[:3]
-                assert (g.gb.register_file.D,g.gb.register_file.E)==(row[1],row[2])
+                assert (fish_word(g),g.gb.register_file.E)==(row[1],row[2])
         finally:
             g.gb.memory[bank,address:address+3]=saved
 
@@ -112,7 +118,7 @@ def test_time_fishing_day_night_and_evening_use_word_rows(town_state):
             for tod,offset in [(0,0),(2,2),(3,2)]:
                 g.write('wTimeOfDay',bytes([tod]))
                 call_rom_routine(g,'Fish',de=(1<<8)|1)
-                assert (g.gb.register_file.D,g.gb.register_file.E)==tuple(time[offset:offset+2])
+                assert (fish_word(g),g.gb.register_file.E)==tuple(time[offset:offset+2])
         finally:
             g.gb.memory[bank,addr:addr+2]=saved
             g.gb.memory[rb,ra:ra+3]=random_saved

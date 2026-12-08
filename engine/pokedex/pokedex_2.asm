@@ -415,9 +415,8 @@ IF USE_GEN3_STYLE_TYPE_GFX == TRUE
  	ldh [rVBK], a
 .check_floatmon
 	ld a, [wCurSpecies]
-	live_to_static
 	ld hl, LevitatePokemon
-	call IsInByteArray
+	is_live_in_list
 	ret nc
 	hlcoord 17, 3
 	ld [hl], "<float>"

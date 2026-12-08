@@ -19,9 +19,8 @@ IsStickyHoldSpeciesRaw:
 	push hl
 	push de
 	push bc
-	live_to_static
 	ld hl, StickyHoldPokemon
-	call IsInByteArray
+	is_live_in_list
 	jmp PopBCDEHL
 
 StickyHoldBlocks::

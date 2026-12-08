@@ -220,15 +220,41 @@ ELSE
 ENDC
 ENDM
 
-; read_species, then (dynamic build) turn a successful static result into a
-; live handle held for owner \1. A failed read keeps its carry. Release: same
-; as read_species.
-MACRO read_species_live
-	read_species
+; A = live species, HL = species list (ROM0 or this bank). Carry when listed.
+; Release: IsInByteArray on the static ID. Dynamic build: static IDs are
+; scanned in the caller's bank, words above NUM_POKEMON are matched in
+; ExtendedSpeciesLists. Clobbers like IsInByteArray (A, BC, DE, HL).
+MACRO is_live_in_list
 IF DEF(DYNAMIC_SPECIES)
+	ld c, a
+	ldh a, [hROMBank]
+	ld b, a
+	ld a, c
+	newfarcall IsLiveInListWord
 	jr c, .done\@
-	static_to_live \1
+	and a
+	jr z, .done\@
+	call IsInByteArray
 .done\@
+ELSE
+	call IsInByteArray
+ENDC
+ENDM
+
+; Read a ROM species word and (dynamic build) bind any installed word, static
+; or extended, to a live handle held for owner \1. A failed read keeps its
+; carry. Release: same as read_species.
+MACRO read_species_live
+IF DEF(DYNAMIC_SPECIES)
+	push bc
+	ld b, \1
+	ldh a, [hROMBank]
+	newfarcall GetFarSpeciesLive
+	pop bc
+	inc hl
+	inc hl
+ELSE
+	read_species
 ENDC
 ENDM
 
@@ -255,5 +281,15 @@ IF DEF(DYNAMIC_SPECIES)
 	call GetFarSpeciesIDLive
 ELSE
 	call GetFarSpeciesID
+ENDC
+ENDM
+
+; jr in the production build; jmp in the fixtures build, whose extra table
+; runs push a few species-table branches beyond jr range.
+MACRO jr_fix
+IF DEF(SPECIES_FIXTURES)
+	jmp \#
+ELSE
+	jr \#
 ENDC
 ENDM

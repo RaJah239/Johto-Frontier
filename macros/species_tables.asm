@@ -19,3 +19,24 @@ MACRO species_run
 	 dw \2
 	endc
 ENDM
+
+; Disposable fixtures only: a run of unused words (holes), then single records.
+MACRO species_gap
+	assert \1 > 0 && \1 <= 255
+	db \1, 0
+	dw 0
+ENDM
+MACRO species_run_rec ; label, record (1-based), stride, origin
+	assert (\1) + ((\2) - 1) * (\3) + (\4) + (\3) <= $8000
+	db 1
+	db BANK(\1)
+	dw \1 + ((\2) - 1) * (\3) + (\4)
+ENDM
+; Installs words 331 and 512 after the 254..260 run: holes 261..330 and
+; 332..511 stay unavailable.
+MACRO species_fixture_high ; label331, record, label512, record, stride, origin
+	species_gap 70
+	species_run_rec \1, \2, \5, \6
+	species_gap 180
+	species_run_rec \3, \4, \5, \6
+ENDM

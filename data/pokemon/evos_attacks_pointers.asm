@@ -9,7 +9,11 @@ EvosAttacksPointers::
 	dw BayleefEvosAttacks
 	dw MeganiumEvosAttacks
 	dw TogeticEvosAttacks
+IF DEF(SPECIES_FIXTURES)
+	dw FixtureTogekissEvosAttacks ; evolves into the installed word 331
+ELSE
 	dw TogekissEvosAttacks
+ENDC
 	dw PikachuEvosAttacks
 	dw RaichuEvosAttacks
 	dw EeveeEvosAttacks

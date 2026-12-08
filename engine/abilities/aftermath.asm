@@ -19,9 +19,8 @@ AftermathOnKO::
 	ret z
 
 	call GetOpposingMon
-	live_to_static
 	ld hl, AftermathPokemon
-	call IsInByteArray
+	is_live_in_list
 	ret nc
 
 	; the user must still be standing (Explosion, recoil, Life Orb...)

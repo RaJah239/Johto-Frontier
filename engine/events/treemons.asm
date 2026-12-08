@@ -208,18 +208,16 @@ SelectTreeMon:
 	cp -1
 	jr z, NoTreeMon
 
-	read_species
-	jr c, NoTreeMon
-	and a
-	jr z, NoTreeMon
 IF DEF(DYNAMIC_SPECIES)
-	cp NUM_POKEMON + 1
-	jr nc, NoTreeMon
-	static_to_live SPECIES_OWNER_FIELD
+	read_species_live SPECIES_OWNER_FIELD
 	jr c, NoTreeMon
 	ld [wTempWildMonSpecies], a
 	ld a, [hl]
 ELSE
+	read_species
+	jr c, NoTreeMon
+	and a
+	jr z, NoTreeMon
 	cp NUM_POKEMON + 1
 	jr nc, NoTreeMon
 	ld [wTempWildMonSpecies], a

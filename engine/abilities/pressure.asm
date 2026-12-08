@@ -8,9 +8,8 @@
 
 PressureDeductPP::
 	call GetOpposingMon
-	live_to_static
 	ld hl, PressurePokemon
-	call IsInByteArray
+	is_live_in_list
 	ret nc
 
 	; not for Struggle, or the later turns of a rampage / looping move

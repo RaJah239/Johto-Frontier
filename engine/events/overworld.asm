@@ -1884,8 +1884,6 @@ IF DEF(DYNAMIC_SPECIES)
 	ld a, d
 	and a
 	jr z, .nonibble
-	static_to_live SPECIES_OWNER_FIELD
-	jr c, .nonibble
 	ld [wTempWildMonSpecies], a
 	ld a, e
 ELSE

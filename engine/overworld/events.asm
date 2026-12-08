@@ -1303,17 +1303,15 @@ ChooseWildEncounter_BugContest::
 	inc hl
 
 ; Species
+IF DEF(DYNAMIC_SPECIES)
+	read_species_live SPECIES_OWNER_FIELD
+	jr c, .invalid_mon
+	ld [wTempWildMonSpecies], a
+ELSE
 	read_species
 	jr c, .invalid_mon
 	and a
 	jr z, .invalid_mon
-IF DEF(DYNAMIC_SPECIES)
-	cp NUM_POKEMON + 1
-	jr nc, .invalid_mon
-	static_to_live SPECIES_OWNER_FIELD
-	jr c, .invalid_mon
-	ld [wTempWildMonSpecies], a
-ELSE
 	cp NUM_POKEMON + 1
 	jr nc, .invalid_mon
 	ld [wTempWildMonSpecies], a

@@ -78,9 +78,8 @@ CheckUnburdenSide::
 	or [hl]
 	ret z ; fainted
 	ld a, b
-	live_to_static
 	ld hl, UnburdenPokemon
-	call IsInByteArray
+	is_live_in_list
 	ret nc
 	; (keep the move's results for whatever comes next)
 	ld a, [wAttackMissed]

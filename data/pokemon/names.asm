@@ -261,7 +261,7 @@ PokemonNames::
 	assert_table_length $100
 
 IF DEF(SPECIES_FIXTURES)
-; Disposable fixture: names of the installed words 254..260.
+; Disposable fixture: names of the installed words 254..260, 331 and 512.
 FixtureNames::
 	db "HIGHMON254"
 	db "HIGHMON255"
@@ -270,4 +270,6 @@ FixtureNames::
 	db "HIGHMON258"
 	db "HIGHMON259"
 	db "HIGHMON260"
+	db "HIGHMON331"
+	db "HIGHMON512"
 ENDC

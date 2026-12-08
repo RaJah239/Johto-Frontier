@@ -216,12 +216,22 @@ ENDC
 
 .proceed
 	ldh a, [hROMBank]
+IF DEF(DYNAMIC_SPECIES)
+	; Any installed target word evolves; A = low | high byte, never zero.
+	newfarcall GetFarSpeciesInstalled
+	jr c, .invalid_target
+	ld a, [hli]
+	or [hl]
+	dec hl
+	ret
+ELSE
 	call GetFarSpeciesID
 	jr c, .invalid_target
 	cp NUM_POKEMON + 1
 	jr nc, .invalid_target
 	and a
 	ret
+ENDC
 .invalid_target
 	xor a
 	ret
@@ -239,6 +249,18 @@ TryToEvolve:
 ; CheckHowToEvolve prepared wTempMon and hl. Return carry if cancelled.
 	push hl
 
+IF DEF(DYNAMIC_SPECIES)
+	ld b, SPECIES_OWNER_FIELD
+	ldh a, [hROMBank]
+	newfarcall GetFarSpeciesLive
+	jr c, .invalid_evolution_target
+	jr .valid_target
+.invalid_evolution_target
+	pop hl
+	scf
+	ret
+.valid_target
+ELSE
 	ldh a, [hROMBank]
 	call GetFarSpeciesID
 	jr c, .invalid_evolution_target
@@ -251,9 +273,6 @@ TryToEvolve:
 	scf
 	ret
 .valid_target
-IF DEF(DYNAMIC_SPECIES)
-	static_to_live SPECIES_OWNER_FIELD
-	jr c, .invalid_evolution_target
 ENDC
 	ld [wEvolutionNewSpecies], a
 	ld a, [wTempMonLevel]
@@ -694,6 +713,69 @@ GetPreEvolution:
 ; Return carry and the new species in wCurPartySpecies
 ; if a pre-evolution is found.
 
+IF DEF(DYNAMIC_SPECIES)
+; Scan every installed stable word (static or extended) and compare complete
+; target words; the stack keeps the target word, DE the candidate word.
+	ld a, [wCurPartySpecies]
+	newfarcall SpeciesLiveWord
+	jr nc, .resolved
+	and a
+	ret
+.resolved
+	push bc
+	ld de, 0
+.loop
+	inc de
+	ld a, e
+	cp LOW(SPECIES_WORD_SCAN_MAX + 1)
+	ld a, d
+	sbc HIGH(SPECIES_WORD_SCAN_MAX + 1)
+	jr nc, .not_found
+	ld b, d
+	ld c, e
+	newfarcall GetSpeciesEvosAttacksPointer
+	jr c, .loop ; a hole between installed words
+.loop2 ; For each evolution...
+	ld a, [hli]
+	and a
+	jr z, .loop
+	cp EVOLVE_STAT
+	jr nz, .not_tyrogue
+	inc hl ; stat comparison
+.not_tyrogue
+	inc hl ; method parameter
+	push hl
+	ld hl, sp + 2 ; the target word below the saved cursor
+	ld a, [hli]
+	ld c, a
+	ld b, [hl]
+	pop hl
+	ld a, [hli]
+	cp c
+	jr nz, .next_target
+	ld a, [hli]
+	cp b
+	jr nz, .loop2
+	pop bc
+	push de
+	pop hl
+	ld b, SPECIES_OWNER_FIELD
+	newfarcall DynAcquireWord
+	jr c, .acquire_failed
+	ld [wCurPartySpecies], a
+	scf
+	ret
+.next_target
+	inc hl ; skip the target's high byte
+	jr .loop2
+.acquire_failed
+	and a
+	ret
+.not_found
+	pop bc
+	and a
+	ret
+ELSE
 	ld c, 0
 .loop ; For each Pokemon...
 	ld hl, EvosAttacksPointers
@@ -714,21 +796,11 @@ GetPreEvolution:
 	inc hl ; method parameter
 	read_species ; HL advances past the complete target
 	jr c, .loop2
-	push bc
-IF DEF(DYNAMIC_SPECIES)
-	ld b, a
-	ld a, [wCurPartySpecies]
-	live_to_static
-	cp b
-	pop bc
-	jr z, .found_preevo
-ELSE
 	ld b, a
 	ld a, [wCurPartySpecies]
 	cp b
-	pop bc
+	ld b, 0
 	jr z, .found_preevo
-ENDC
 	jr .loop2
 
 .no_evolve
@@ -739,19 +811,6 @@ ENDC
 	and a
 	ret
 
-IF DEF(DYNAMIC_SPECIES)
-.found_preevo
-	inc c
-	ld a, c
-	static_to_live SPECIES_OWNER_FIELD
-	jr nc, .preevo_live
-	and a
-	ret
-.preevo_live
-	ld [wCurPartySpecies], a
-	scf
-	ret
-ELSE
 .found_preevo
 	inc c
 	ld a, c

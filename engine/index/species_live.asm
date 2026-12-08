@@ -768,3 +768,156 @@ DynLinkWireConvert::
 .fail
 	scf
 	ret
+
+; A = bank of the caller's list, HL = list address (ROM0 or that bank),
+; BC = stable word. Carry when the word is registered for that exact list in
+; ExtendedSpeciesLists. Nothing is ever substituted: a word matches only its
+; own entry, never a static ID that shares its low byte. Clobbers A, BC, DE, HL.
+IsExtendedWordInList::
+	push bc
+	ld d, a
+	ld a, h
+	cp $40
+	jr nc, .keyed
+	ld d, 0 ; ROM0 lists have a bank-independent key
+.keyed
+	ld b, h
+	ld c, l
+	ld hl, ExtendedSpeciesLists
+.next
+	ld a, [hli]
+	inc a
+	jr z, .absent ; $ff ends the table
+	dec a
+	cp d
+	jr nz, .skip4
+	ld a, [hli]
+	cp c
+	jr nz, .skip3
+	ld a, [hli]
+	cp b
+	jr nz, .skip2
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	pop bc
+.scan
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	or e
+	jr z, .none ; the word list ends with a zero word
+	ld a, e
+	cp c
+	jr nz, .scan
+	ld a, d
+	cp b
+	jr nz, .scan
+	scf
+	ret
+.none
+	and a
+	ret
+.skip4
+	inc hl
+.skip3
+	inc hl
+.skip2
+	inc hl
+	inc hl
+	jr .next
+.absent
+	pop bc
+	and a
+	ret
+
+INCLUDE "data/pokemon/extended_lists.asm"
+
+; A = bank, HL = ROM species word, B = SPECIES_OWNER_*. Binds any installed
+; word (not only static IDs) to a live handle for that owner. A = handle; carry
+; and A = 0 when the word is zero, reserved, not installed or no handle is
+; free. Source HL unchanged; B clobbered.
+GetFarSpeciesLive::
+	push hl
+	call GetFarWord
+	call DynAcquireWord
+	pop hl
+	ret
+
+; A = bank, HL = ROM word, DE = a live species cell. Z when the cell holds a
+; handle of that exact stable word; NZ otherwise. Allocates nothing.
+; Preserves BC, DE and HL.
+CpFarSpeciesWordLive::
+	push bc
+	push hl
+	call GetFarWord
+	push hl
+	ld a, [de]
+	call SpeciesLiveWord ; preserves DE/HL
+	pop hl
+	jr c, .different
+	ld a, h
+	cp b
+	jr nz, .out
+	ld a, l
+	cp c
+	jr .out
+.different
+	or 1
+.out
+	pop hl
+	pop bc
+	ret
+
+; A = bank, HL = ROM word. Nc when it is an installed ordinary stable word
+; (any value up to the dex capacity, not only static IDs); carry otherwise.
+; Allocates nothing. HL, BC and DE preserved; A clobbered.
+GetFarSpeciesInstalled::
+	push bc
+	push hl
+	call GetFarWord
+	ld b, h
+	ld c, l
+	newfarcall GetSpeciesBaseDataPointer
+	pop hl
+	pop bc
+	ret
+
+; A = live species byte, B = bank of the caller's list, HL = list in ROM0 or
+; that bank. The byte list itself is scanned by the caller (it is only mapped in
+; the caller's bank); this decides which identities need that scan.
+; Out: ordinary static ID: nc, A = the static ID (nonzero) -> caller scans.
+;      extended word: carry when its own ExtendedSpeciesLists entry for the
+;      list contains it; never a static ID with the same low byte.
+;      Egg or unavailable identity: nc, A = 0 (in no list).
+; HL preserved; BC, DE clobbered.
+IsLiveInListWord::
+	push hl
+	push bc
+	call SpeciesLiveWord ; BC = word, carry when unavailable
+	jr c, .absent
+	ld a, b
+	and a
+	jr nz, .extended
+	ld a, c
+	cp NUM_POKEMON + 1
+	jr nc, .extended
+	pop bc
+	pop hl
+	and a
+	ret ; nc, A = static ID (never zero for an installed ordinary word)
+.extended
+	pop de ; D = caller bank
+	ld a, d
+	pop hl
+	push hl
+	call IsExtendedWordInList
+	pop hl
+	ld a, 0
+	ret
+.absent
+	pop bc
+	pop hl
+	xor a
+	ret

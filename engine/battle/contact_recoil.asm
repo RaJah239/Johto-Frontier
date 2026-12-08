@@ -42,9 +42,8 @@ ApplyContactRecoil::
 	; Rough Skin (its popup slides over the target; skipped when Neutralizing
 	; Gas suppresses it)
 	call GetOpposingMon
-	live_to_static
 	ld hl, RoughSkinPokemon
-	call IsInByteArray
+	is_live_in_list
 	jr nc, .helmet
 	ldh a, [hBattleTurn]
 	xor 1

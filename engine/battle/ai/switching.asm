@@ -413,9 +413,9 @@ IsEnemyStayInMon:
 	ret
 .not_capped
 	ld a, [wEnemyMonSpecies]
-	live_to_static
 	ld hl, StayInPokemon_AI
-	jmp IsInByteArray
+	is_live_in_list
+	ret
 
 AI_IsBossTrainer::
 ; Carry if the trainer's class has AI_BOSS_SWITCH (data/trainers/attributes.asm;
