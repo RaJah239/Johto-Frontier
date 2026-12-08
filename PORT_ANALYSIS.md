@@ -3004,3 +3004,18 @@ static builds without it). Findings during the gates:
   routines cannot run on a handle build; they remain as the static baseline.
 - Remaining limits: link wire is static-only; words 261..512 have no data;
   one-byte script variables saturate at 255; optimisation is M8.
+
+
+## M3d-5 — Integrated verification
+
+Production gameplay and persistence were verified on the activated handle
+build. 49 of 61 static-only tests were ported; 12 stay on the static baseline
+because they test the dormant reservation or static byte contracts. Four real
+regressions were fixed: Factory exchange handle acquisition, dex entry number,
+party summary number (now 16-bit, three digits) and HL preservation in
+DexIndexFlagAction. Interrupted saves recover at every tested cut point and
+both old and new saves load. Dex displays count exactly to 512; script
+variables and Critical Capture saturate at 255 by design. Link exchanges with
+unrepresentable species remain safely refused. Limits carried forward: M7
+static immediates for species above 253, static-only link wire, M8
+optimisation.

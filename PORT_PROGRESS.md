@@ -12,14 +12,14 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last reviewed baseline: c24737a7d (M3d-4b.2b, provisionally approved; clean build verified)
+Last reviewed baseline: 717b91c46 (M3d-4b.3 activation, provisionally accepted)
 Last verified commit: 58c38d850 (complete owners, isolated transactions and durable COW repair)
 
 ## Current Status
 
-Phase: M3d-4b.3 (dynamic species IDs active in production, awaiting review)
+Phase: M3d-5 (integrated persistence and gameplay verification, awaiting review)
 Status: The normal build runs on runtime species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words; moves and items stay 8-bit
-Last completed task: Final integration gates, static-consumer fixes, activation and full verification on the production ROM
+Last completed task: M3d-5 gameplay and persistence verification on the production ROM; four handle regressions fixed
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
 
 The shipped ROM keeps the live species byte as a handle (1..100) or EGG; the
@@ -324,7 +324,7 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-M3d-4b.3 is complete and awaits review. Do not begin move conversion until it
+M3d-5 is complete and awaits review. Do not begin move conversion until it
 is approved. After approval the next work is the M7 audit of static immediate
 species loads and the M8 optimisation of the dynamic path (about 430 handle
 resolutions per battle turn). The notes below describe the earlier option B
@@ -546,3 +546,49 @@ m3d4b3 5, battle and save reload 60, dynamic/day care/dex flags/Protect/smoke/
 storage 418, tools, probe; fixtures ROM dynamic/day care/dex flags/gate 125;
 static ROM migration, battle and save reload 522. Benchmark 27 / 11 / 11 / 191.
 Known: the Protect dynamic phase difference (191 vs 199) is unchanged.
+
+
+## M3d-5 — Integrated persistence and gameplay verification
+
+Result: complete on the production ROM (handles, roster 253, 512 dex bits,
+all 320 PC slots, memory limits unchanged).
+
+Tests:
+- Of the 61 static-only tests, 49 were ported to handles (stable words via
+  live_species/species_word/read_identity). 12 remain on the static baseline
+  (tests/emulator/static_baseline.txt): dormant-index canary, raw static
+  bytes passed to handle routines, and static-wire layouts. conftest.py skips
+  them on handle builds; JF_RUN_BASELINE=1 forces them.
+- tests/emulator/test_m3d5.py (16 cases, in make test-migration): Factory
+  exchange with valid and unavailable offers, dex number on entry and party
+  summary, Party Keeper with a full handle table, power cuts at eight points
+  of a real save, old and new saves loading.
+- Existing suites already cover new game, continue, capture, evolution,
+  breeding, hatching, PC, save/reload, Tower, Factory, Gauntlet, suspended
+  owners, forced collection, pin exhaustion and rollback on production.
+
+Regressions found and fixed:
+1. Factory exchange copied the offer low byte as a species; it now acquires a
+   handle (SPECIES_OWNER_FIELD) and rejects the offer if none is available.
+2. Pokedex entry number was read from the handle; now from SpeciesLiveWord.
+3. Party summary number had the same fault and a one-byte display; now a
+   3-digit 16-bit PrintDexCountDE.
+4. DexIndexFlagAction lost HL across FlagAction.
+
+Dex counts: CountDexFlags is 16-bit and exact through 512 for displays.
+Script variables (.CountCaughtMons/.CountSeenMons) and Critical Capture clamp
+at 255 so unrelated 8-bit variables stay 8-bit. CountSetBits is the plain
+8-bit loop again (badge-sized arrays only).
+
+Link: the wire carries static IDs only; parties with unrepresentable species
+are still refused safely.
+
+Verification (production): 544 migration/battle/save_reload/harness cases and
+426 daycare/dex/dynamic/smoke/protect/storage cases pass; fixtures ROM 149
+(dynamic, daycare, dex_flags, m3d4b3, m3d5); static ROM 543; four tool cases
+and probe pass. Benchmark 27/11/11/191 frames. Clean builds of production,
+fixtures, static and debug have no warnings.
+
+Remaining limits: evolution and trainer/wild readers handle static IDs up to
+253 only (M7); link wire static-only; words 261..512 have no data; handle
+path optimisation is M8.
