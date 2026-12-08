@@ -10,19 +10,42 @@ SpeciesLiveWord::
 	jr z, .egg
 	and a
 	jr z, .fail_plain
+	cp MON_TABLE_ENTRIES + 1
+	jr nc, .fail_plain
+	; Direct read of the frozen binding: no allocation, so none of the
+	; index_api bookkeeping (guard, farcall, cache ring) is needed. IE stays
+	; masked while the table bank is selected, as the LCD handler assumes bank 5.
 	push de
 	push hl
 	ld e, a
 	ldh a, [rIE]
-	push af
+	ld d, a
 	xor a
 	ldh [rIE], a
-	ld a, e
-	newfarcall GetPokemonIndexFromID
-	jr c, .fail
-	ld b, h
-	ld c, l
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wIndexActiveTables)
+	ldh [rSVBK], a
+	ld a, [wIndexActiveTables]
+	cp INDEX_TABLES_READY
+	jr nz, .fail
+	ld a, [wIndexCollectionGuard]
+	and a
+	jr nz, .fail
+	ld l, e
+	ld h, 0
+	dec hl
+	add hl, hl
+	ld bc, wPokemonIndexTableEntries
+	add hl, bc
+	ld a, [hli]
+	ld c, a
+	ld b, [hl]
+	or b
+	jr z, .fail ; unbound or freed
 	pop af
+	ldh [rSVBK], a
+	ld a, d
 	ldh [rIE], a
 	pop hl
 	pop de
@@ -30,6 +53,8 @@ SpeciesLiveWord::
 	ret
 .fail
 	pop af
+	ldh [rSVBK], a
+	ld a, d
 	ldh [rIE], a
 	pop hl
 	pop de
@@ -418,9 +443,7 @@ DynLiveToStatic::
 	cp EGG
 	ret z
 	push bc
-	push de
-	push hl
-	call SpeciesLiveWord
+	call SpeciesLiveWord ; preserves DE/HL
 	jr c, .fail
 	ld a, b
 	and a
@@ -428,14 +451,10 @@ DynLiveToStatic::
 	ld a, c
 	cp NUM_POKEMON + 1
 	jr nc, .fail
-	pop hl
-	pop de
 	pop bc
 	and a
 	ret
 .fail
-	pop hl
-	pop de
 	pop bc
 	xor a
 	scf
