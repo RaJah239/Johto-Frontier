@@ -695,6 +695,9 @@ BattleObjectPals:
 INCLUDE "gfx/battle_anims/battle_anims.pal"
 
 _GetMonPalettePointer:
+IF DEF(DYNAMIC_SPECIES)
+	farjp DynGetMonPalettePointer
+ELSE
 	; Input: a = species. Output: hl = pointer to a 4-byte normal palette
 	; followed immediately by a 4-byte shiny palette, plus a (species).
 	; Preserves de. Clobbers bc, hl.
@@ -730,6 +733,7 @@ _GetMonPalettePointer:
 	pop hl
 	pop de
 	ret
+ENDC
 
 GetMonNormalOrShinyPalettePointer:
 	push bc

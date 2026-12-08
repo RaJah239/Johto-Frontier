@@ -170,3 +170,19 @@ MACRO dex_list_call
 	pop af
 	ret
 ENDM
+
+
+; cp against a species constant. Release: a plain cp of the static ID. Dynamic
+; build: A is a live handle (or EGG); compare its stable global word instead.
+; Z/C follow cp (word >= 256 is greater, an unresolved handle is neither).
+; Preserves A, BC, DE, HL.
+MACRO cp_species
+IF DEF(DYNAMIC_SPECIES)
+	push hl
+	ld hl, \1
+	newfarcall DynCpSpecies
+	pop hl
+ELSE
+	cp \1
+ENDC
+ENDM

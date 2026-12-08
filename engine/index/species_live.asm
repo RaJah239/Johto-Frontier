@@ -152,3 +152,150 @@ DynGetBackpicPointer::
 .done
 	pop de
 	ret
+
+; In: A = live species byte. Out: A = packed icon palette byte (normal in the
+; high nibble, shiny in the low), carry set when unavailable. BC/DE/HL preserved.
+DynGetIconPalByte::
+	push bc
+	push de
+	push hl
+	call SpeciesLiveWord
+	jr c, .fail
+	newfarcall GetSpeciesIconPalPointer
+	jr c, .fail
+	call GetFarByte
+	pop hl
+	pop de
+	pop bc
+	and a
+	ret
+.fail
+	pop hl
+	pop de
+	pop bc
+	xor a
+	scf
+	ret
+
+; In: A = live species byte. Out: HL = palette entry (4 bytes normal, 4 shiny;
+; an override slot when one exists), A = the species byte. DE preserved.
+DynGetMonPalettePointer::
+	push de
+	push af
+	call SpeciesLiveWord
+	jr nc, .have
+	ld bc, $fffe
+.have
+	push bc
+	newfarcall GetSpeciesPalettePointer
+	pop bc
+	push hl
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wMonPalOverrideSlots)
+	ldh [rSVBK], a
+	newfarcall MonPalEdit_IndexEntryPtr
+	jr c, .none
+	inc hl ; persistent species key
+	inc hl ; variant flags
+	pop af
+	ldh [rSVBK], a
+	pop bc ; discard the ROM pointer
+	pop af
+	pop de
+	ret
+.none
+	pop af
+	ldh [rSVBK], a
+	pop hl
+	pop af
+	pop de
+	ret
+
+; cp_species backend. In: A = live species byte, L = constant. Out: flags of
+; cp (word vs constant). A/BC/DE preserved; HL clobbered.
+DynCpSpecies::
+	push bc
+	push de
+	push af
+	ld d, l
+	call SpeciesLiveWord
+	ld e, 0 ; neither equal nor less
+	jr c, .store
+	ld a, b
+	and a
+	jr nz, .store
+	ld a, c
+	cp d
+	push af
+	pop de ; E = flags
+.store
+	ld hl, sp + 0
+	ld [hl], e ; patch the saved F
+	pop af
+	pop de
+	pop bc
+	ret
+
+; In: A = live species byte. Out: B = bank, DE = pointer, C = 8 tiles, like
+; GetMiniEntry. HL clobbered. An unavailable identity gets the egg mini.
+DynGetMiniGfx::
+	call SpeciesLiveWord
+	jr c, .egg
+	ld e, 1 ; a form-less lookup of Unown uses the first form
+	newfarcall GetSpeciesMiniPointer
+	jr nc, .got
+.egg
+	ld hl, EggMini
+	ld a, BANK(EggMini)
+.got
+	ld b, a
+	ld d, h
+	ld e, l
+	ld c, 8
+	ret
+
+; Same, for the mask; an Unown uses wUnownLetter.
+DynGetMiniMaskGfx::
+	call SpeciesLiveWord
+	jr c, .egg
+	ld a, [wUnownLetter]
+	ld e, a
+	newfarcall GetSpeciesMiniMaskPointer
+	jr nc, .got
+.egg
+	ld bc, $fffe
+	ld e, 0
+	newfarcall GetSpeciesMiniMaskPointer
+	jr nc, .got
+	ld hl, EggMini
+	ld a, BANK(EggMini)
+.got
+	ld b, a
+	ld d, h
+	ld e, l
+	ld c, 8
+	ret
+
+; Overworld icon: A = live species byte (Unown: wUnownLetter, else form 1).
+; Out: DE = pointer, B = bank, C = 8 tiles. HL clobbered.
+DynLoadOverworldIcon::
+	call SpeciesLiveWord
+	jr c, .egg
+	ld a, [wUnownLetter]
+	and a
+	jr nz, .letter
+	inc a
+.letter
+	ld e, a
+	newfarcall GetSpeciesIconPointer
+	jr nc, .got
+.egg
+	ld hl, EggIcon
+	ld a, BANK(EggIcon)
+.got
+	ld b, a
+	ld d, h
+	ld e, l
+	ld c, 8
+	ret

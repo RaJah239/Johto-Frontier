@@ -296,6 +296,10 @@ _GetSpritePalette::
 	jr z, .got_species
 	ld a, [wBreedMon2Species]
 .got_species
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetIconPalByte
+	ld d, a
+ELSE
 	dec a
 	ld h, 0
 	ld l, a
@@ -304,6 +308,7 @@ _GetSpritePalette::
 	ld a, BANK(MonMenuIconPals)
 	call GetFarByte
 	ld d, a
+ENDC
 	ld a, c
 	cp SPRITE_DAY_CARE_MON_1
 	ld bc, wBreedMon1DVs

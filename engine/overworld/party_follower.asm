@@ -85,6 +85,11 @@ LoadPartyFollower::
 	farcall CheckShininess
 	pop de
 	push af
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wFollowerSpecies]
+	newfarcall DynGetIconPalByte
+	ld c, a
+ELSE
 	ld a, [wFollowerSpecies]
 	dec a
 	ld c, a
@@ -94,6 +99,7 @@ LoadPartyFollower::
 	ld a, BANK(MonMenuIconPals)
 	call GetFarByte
 	ld c, a
+ENDC
 	pop af
 	ld a, c
 	jr c, .shiny

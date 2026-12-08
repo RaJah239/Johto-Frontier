@@ -100,3 +100,58 @@ def test_pic_pointers_resolve_permuted_handles(boot, seed):
             call_rom_routine(g, 'DynGetBackpicPointer', bc=handle << 8, wram_bank=1)
             r = g.gb.register_file
             assert (r.A, r.HL) == pic_entry(g, 'PokemonPicPointers', word, 3)
+
+
+@pytest.mark.parametrize('seed', [8, 9])
+def test_palettes_and_icon_pals_resolve_permuted_handles(boot, seed):
+    with Game() as g:
+        g.load_state(boot)
+        words = permute(g, seed)
+        for handle in (1, 12, 77, 100):
+            word = words[handle - 1]
+            call_rom_routine(g, 'DynGetMonPalettePointer', a=handle, wram_bank=1)
+            r = g.gb.register_file
+            assert bytes(g.gb.memory[r.HL:r.HL + 8]) != b''
+            assert (r.HL, r.A) == (g.symbol('PokemonPalettes')[1] + word * 8, handle)
+            call_rom_routine(g, 'DynGetIconPalByte', a=handle, wram_bank=1)
+            assert g.gb.register_file.A == rom_bytes(g, 'MonMenuIconPals', word - 1, 1)[0]
+        call_rom_routine(g, 'DynGetIconPalByte', a=0, wram_bank=1)
+        assert g.gb.register_file.F & 0x10
+
+
+def regs(g):
+    r = g.gb.register_file
+    return r.A, r.B, r.C, r.D << 8 | r.E, r.HL, r.F
+
+
+@pytest.mark.parametrize('seed', [10, 11])
+def test_cp_species_compares_word(boot, seed):
+    with Game() as g:
+        g.load_state(boot)
+        words = permute(g, seed)
+        for handle in (1, 40, 100):
+            word = words[handle - 1]
+            for const in (word, word - 1, word + 1):
+                call_rom_routine(g, 'DynCpSpecies', a=handle, hl=const & 0xff, wram_bank=1)
+                a, b, c, de, hl, f = regs(g)
+                assert a == handle
+                assert bool(f & 0x80) == (const == word)
+                assert bool(f & 0x10) == (word < const)
+
+
+@pytest.mark.parametrize('seed', [12, 13])
+def test_icon_and_mini_resolve_permuted_handles(boot, seed):
+    with Game() as g:
+        g.load_state(boot)
+        words = permute(g, seed)
+        for handle in (3, 29, 88):
+            word = words[handle - 1]
+            call_rom_routine(g, 'DynGetMiniGfx', a=handle, wram_bank=1)
+            a, b, c, de, hl, f = regs(g)
+            raw = rom_bytes(g, 'MiniIconPointers', word * 3, 3)
+            bank, ptr = raw[0], raw[1] | raw[2] << 8
+            assert (b, de, c) == (bank, ptr, 8)
+            call_rom_routine(g, 'DynLoadOverworldIcon', a=handle, wram_bank=1)
+            a, b, c, de, hl, f = regs(g)
+            ptr = int.from_bytes(rom_bytes(g, 'IconPointers', word * 2, 2), 'little')
+            assert de == ptr and c == 8

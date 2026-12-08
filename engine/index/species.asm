@@ -1023,3 +1023,17 @@ SpeciesFootprintTable:
 	species_table 32
 	species_run NUM_POKEMON, Footprints, 32
 	db 0
+
+IF DEF(DYNAMIC_SPECIES)
+; Dynamic-build readers for tables the release reads by static index.
+GetSpeciesIconPalPointer::
+	ld hl, SpeciesIconPalTable
+	call LoadSpeciesIndirectPointer
+	jmp z, SpeciesPointerFailure
+	and a
+	ret
+SpeciesIconPalTable:
+	species_table 1
+	species_run NUM_POKEMON, MonMenuIconPals, 1
+	db 0
+ENDC

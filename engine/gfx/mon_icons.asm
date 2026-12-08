@@ -3,6 +3,9 @@ LoadOverworldMonIcon:
 	ld [wCurIcon], a
 	; fallthrough
 _LoadOverworldMonIcon:
+IF DEF(DYNAMIC_SPECIES)
+	farjp DynLoadOverworldIcon
+ELSE
 	ld l, a
 	ld h, 0
 	add hl, hl
@@ -12,6 +15,7 @@ _LoadOverworldMonIcon:
 	ld e, a
 	ld d, [hl]
 	jmp GetIconBank
+ENDC
 
 SetMenuMonMiniColor:
 ; a = OBJ palette for the first mini (OAM sprites 0-3)
@@ -100,6 +104,11 @@ GetMenuMonIconPalette:
 	farcall CheckShininess
 GetMenuMonIconPalette_PredeterminedShininess:
 	push af
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wCurPartySpecies]
+	newfarcall DynGetIconPalByte
+	ld e, a
+ELSE
 	ld a, [wCurPartySpecies]
 	dec a
 	ld c, a
@@ -107,6 +116,7 @@ GetMenuMonIconPalette_PredeterminedShininess:
 	ld hl, MonMenuIconPals
 	add hl, bc
 	ld e, [hl]
+ENDC
 	pop af
 	ld a, e
 	jr c, .shiny
@@ -363,7 +373,7 @@ GetIconGFXWithDVs:
 ; a = destination tile, hl = DVs for the Pokémon in wCurIcon.
 	ld e, a
 	ld a, [wCurIcon]
-	cp UNOWN
+	cp_species UNOWN
 	ld a, e
 	jmp nz, GetIconGFX
 	push af
@@ -380,7 +390,7 @@ GetMiniGFXWithDVs:
 ; Like GetIconGFXWithDVs, but loads its mini.
 	ld e, a
 	ld a, [wCurIcon]
-	cp UNOWN
+	cp_species UNOWN
 	ld a, e
 	jr nz, GetMiniGFX
 	push af
@@ -415,8 +425,12 @@ GetMini_a:
 	call GetIconVRAMAddress
 	push hl
 	ld a, [wCurIcon]
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetMiniGfx
+ELSE
 	ld de, MiniIconPointers
 	call GetMiniEntry
+ENDC
 	pop hl
 	jmp CopyIconGFX
 
@@ -446,7 +460,10 @@ GetMiniMask_a:
 	call GetIconVRAMAddress
 	push hl
 	ld a, [wCurIcon]
-	cp UNOWN
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetMiniMaskGfx
+ELSE
+	cp_species UNOWN
 	ld de, MiniMaskPointers
 	jr nz, .got_table
 	ld a, [wUnownLetter]
@@ -454,6 +471,7 @@ GetMiniMask_a:
 	ld de, MiniUnownMaskPointers
 .got_table
 	call GetMiniEntry
+ENDC
 	pop hl
 	jr CopyIconGFX
 
@@ -596,10 +614,14 @@ GetStorageIcon:
 ; Loads frame 1 of the mini of wCurIcon to hl (4 tiles).
 	push hl
 	ld a, [wCurIcon]
-	cp UNOWN
+	cp_species UNOWN
 	jr z, .unown
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetMiniGfx
+ELSE
 	ld de, MiniIconPointers
 	call GetMiniEntry
+ENDC
 	jr .got_gfx
 
 .unown
@@ -617,7 +639,10 @@ GetStorageMask::
 ; An Unown's letter is the one GetStorageIcon found.
 	push hl
 	ld a, [wCurIcon]
-	cp UNOWN
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetMiniMaskGfx
+ELSE
+	cp_species UNOWN
 	ld de, MiniMaskPointers
 	jr nz, .got_table
 	ld a, [wUnownLetter]
@@ -625,6 +650,7 @@ GetStorageMask::
 	ld de, MiniUnownMaskPointers
 .got_table
 	call GetMiniEntry
+ENDC
 	ld c, 4
 	pop hl
 	farjp BillsPC_SafeGet2bpp
