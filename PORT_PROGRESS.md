@@ -322,8 +322,42 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-Review decision needed for M3d-4b.1 (see PORT_ANALYSIS.md, resumption
-assessment). Do not start M3d-4b.3, dynamic Pokemon IDs or move conversion.
+M3d-4b.1 is approved to proceed with option B (convert every species consumer
+in a disposable dynamic build; the release stays on static gameplay IDs until
+M3d-4b.3 approval). Do not enable global dynamic IDs, start M3d-4b.3 or begin
+move conversion. Build the dynamic variant with `make dynamic`
+(johtofrontier_dynamic.gbc, -D DYNAMIC_SPECIES); run its tests with
+`JF_ROM=$PWD/johtofrontier_dynamic.gbc python -m pytest tests/emulator/test_dynamic.py`.
+The release ROM must stay byte-identical (sha 29cbe4833149a0ee...).
+
+Option B checkpoint (commits 1f84a39f0 .. af01a7f97), 19 dynamic tests:
+- Live species cell = runtime handle (1..100) or fixed EGG; the stable word
+  is resolved without allocation by SpeciesLiveWord (engine/index/species_live.asm).
+- Converted adapters (all word-resolved, unavailable identity falls back to a
+  benign egg/empty record): base data, names, cries, front/back pics,
+  palettes (+override lookup), icon palettes, overworld icons, minis, masks,
+  pic animation/idle/frames/bitmask, footprints, followers, dex entries,
+  evolution/attack lists, egg moves. Readers added under IF DEF(DYNAMIC_SPECIES)
+  in engine/index/species.asm.
+- Macros (macros/code.asm), no-ops/plain `cp` in the release: cp_species,
+  live_to_static, static_to_live OWNER (acquire with one collect-and-retry
+  for that owner), read_species_live OWNER, jr_dyn.
+- 78 species compares use cp_species; chains use live_to_static once.
+- Dex flags take live handles and use the stable word (PokedexFlagAction).
+- Producers converted: script species (GetScriptSpecies), wild encounters,
+  tree/rock mons, fishing, bug contest, NPC trade, loadpikachudata, radio.
+
+Remaining for M3d-4b.1 (in order): species producers still writing static
+bytes (trainer/facility parties, starters/gifts/intro_menu, odd egg, daycare
+and egg creation, evolution target 215/239/250/698, hall of fame, link/mail,
+`ld a, CONST` sites listed by grep over pokemon_constants), InitIndexTables at
+New Game/Continue, storage dynamic restore (word -> handle) and save capture
+for party/boxes, per-owner suspend/resume, preflight/rollback and atomic menu
+selection (Pokedex_SetSelectedIndex), mon palette editor and dex grid
+iterators that walk static numbers, high-index fixtures (extra species_run
+entries), integrated tests (new game -> starter -> wild battle -> party/PC ->
+save/load with permuted handles, forced collection, pin exhaustion), then
+performance measurement and a full verification run.
 
 Clean RGBDS 0.7.0 build verified byte-identical to the incremental build
 (ROM SHA-256 29cbe4833149a0ee013c696cb3b4a6770f067f38341dafc5a3191d49140b6102); gfx warnings only.

@@ -2902,3 +2902,26 @@ No code was changed for M3d-4b.1 in this checkpoint.
 
 Full-PC production latency (single speed, 320 identical valid records):
 first save 300, overwrite 494, load 272 frames. Empty-PC: 74 / 103 / 75.
+
+
+## M3d-4b.1 option B progress (dynamic build)
+
+Option B was approved from bf46b5ec0. The dynamic variant defines
+DYNAMIC_SPECIES; every live species byte is a runtime handle or EGG.
+Central design points that hold for later work:
+
+- Resolution never allocates: SpeciesLiveWord masks IE, calls
+  GetPokemonIndexFromID and returns the stable word in BC (EGG = $fffe).
+  Existing M3a word readers do the asset lookup; DynGet* adapters wrap them
+  with the callers' register contracts. Unavailable identities degrade to egg
+  graphics or an empty evolution/egg-move record (DynEmptyEvosAttacks,
+  NoEggMoves), never stale data.
+- Comparisons use cp_species (word compare, cp flags, all registers
+  preserved); long chains resolve once with live_to_static. Branch ranges the
+  adapters stretch use jr_dyn.
+- Producers use static_to_live OWNER or read_species_live OWNER; the owner is
+  always explicit. DynStaticToLive tries, collects for that owner once, then
+  retries; callers must have rooted every handle they hold.
+- Not yet done and tracked in PORT_PROGRESS.md: remaining static producers,
+  table init, storage restore, suspended owners, atomic menu selection,
+  integrated gameplay verification and performance measurement.
