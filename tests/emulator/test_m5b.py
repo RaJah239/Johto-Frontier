@@ -127,3 +127,41 @@ def test_reminder_never_publishes_extended_words_and_dedupes_by_full_word(town):
         assert remind(g, 60, 20) == [TACKLE, GROWL, LEER]
         assert remind(g, 60, 20, (TACKLE,)) == [GROWL, LEER]
         assert remind(g, 60, 6) == [TACKLE, LEER]
+
+
+EXTREMESPEED, FIRE_SPIN, FLARE_BLITZ, PLAY_ROUGH, PURSUIT, THRASH = 61, 68, 72, 144, 156, 225
+QUILAVA = 1
+EGG_LIST = [EXTREMESPEED, FIRE_SPIN, FLARE_BLITZ, PLAY_ROUGH, PURSUIT, THRASH]
+
+
+def carry(g):
+    return bool(g.gb.register_file.F & 0x10)
+
+
+def egg_move_known(g, move):
+    """GetEggMove for a parent move byte; True when it is in the species' egg list."""
+    bind(g, QUILAVA, 60)
+    g.write('wEggMonSpecies', bytes([60]))
+    addr = g.symbol('wStringBuffer2')[1]
+    g.write('wStringBuffer2', bytes([move]))
+    call(g, 'GetEggMove', de=addr, wram_bank=1, frames=4000)
+    return carry(g)
+
+
+def egg_remind(g, known=()):
+    g.write('wCurPartyMon', b'\x00')
+    g.write('wPartyMon1Species', bytes([QUILAVA]))  # EggMovePointers here is indexed statically
+    g.write('wPartyMon1Moves', bytes(list(known) + [0] * (4 - len(known))))
+    call(g, 'GetRemindableEggMoves', wram_bank=1, frames=6000)
+    lst = bytes(g.read('wd002', 20))
+    assert lst[1 + lst[0]] == 0xff
+    return list(lst[1:1 + lst[0]])
+
+
+def test_egg_move_list_is_found_in_order_across_extended_words(town):
+    with Game() as g:
+        g.load_state(town)
+        for move in EGG_LIST:  # PLAY_ROUGH, PURSUIT and THRASH follow extended words in the fixtures
+            assert egg_move_known(g, move), move
+        assert egg_remind(g) == EGG_LIST
+        assert egg_remind(g, (FIRE_SPIN, THRASH)) == [EXTREMESPEED, FLARE_BLITZ, PLAY_ROUGH, PURSUIT]

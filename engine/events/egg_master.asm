@@ -138,9 +138,20 @@ GetRemindableEggMoves:
     ld a, BANK("Egg Moves")
     call GetFarByte
     inc hl
-    cp -1
-    jr z, .done
-    ld c, a
+    ld c, a ; low byte of the move word
+    ld a, BANK("Egg Moves")
+    call GetFarByte
+    inc hl
+    ld b, a ; high byte (the list count is on the stack)
+    and c
+    inc a
+    jr z, .done ; $ffff terminator
+    ld a, b
+    and a
+    jr nz, .loop_moves ; extended word: refused at the static boundary
+    ld a, c
+    cp NUM_ATTACKS + 1
+    jr nc, .loop_moves
     call CheckAlreadyInList
     jr c, .loop_moves
     call CheckPokemonAlreadyKnowsMove

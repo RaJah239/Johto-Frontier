@@ -482,14 +482,22 @@ ENDC
 .loop
 	ld a, BANK("Egg Moves")
 	call GetFarByte
-	cp -1
-	jr z, .reached_end
-	ld b, a
+	inc hl
+	ld b, a ; low byte of the move word
+	ld a, BANK("Egg Moves")
+	call GetFarByte
+	inc hl
+	ld c, a ; high byte
+	and b
+	inc a
+	jr z, .reached_end ; $ffff terminator
+	ld a, c
+	and a
+	jr nz, .loop ; an extended word never matches a static live move
 	ld a, [de]
 	cp b
-	jr z, .done_carry
-	inc hl
-	jr .loop
+	jr nz, .loop
+	jr .done_carry
 
 .reached_end
 	call GetBreedmonMovePointer

@@ -11,14 +11,20 @@ SECTION "Egg Moves", ROMX
 INCLUDE "data/pokemon/egg_move_pointers.asm"
 
 NoEggMoves::
-	db -1 ; end
+	dw -1 ; end
 
 QuilavaEggMoves:
 TyphlosionEggMoves:
-	db EXTREMESPEED
-	db FIRE_SPIN
-	db FLARE_BLITZ
-	db PLAY_ROUGH
-	db PURSUIT
-	db THRASH
-	db -1 ; end
+	dw EXTREMESPEED
+	dw FIRE_SPIN
+IF DEF(SPECIES_FIXTURES)
+	; Extended words (fixtures only) between static moves.
+	dw 255
+	dw 256
+	dw 4095
+ENDC
+	dw FLARE_BLITZ
+	dw PLAY_ROUGH
+	dw PURSUIT
+	dw THRASH
+	dw -1 ; end
