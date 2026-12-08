@@ -526,7 +526,7 @@ DexGrid_CountFlags:
 	push af
 	ld a, BANK(wPokedexSeen)
 	ldh [rSVBK], a
-	ld bc, NUM_POKEMON
+	ld bc, DEX_FLAG_CAPACITY
 	newfarcall CountDexFlags
 	pop af
 	ldh [rSVBK], a

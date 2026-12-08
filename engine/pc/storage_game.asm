@@ -42,6 +42,15 @@ StorageCaptureGame::
 	ld a, b
 	or c
 	jr nz, .copy
+	jr .highs
+.zero
+	xor a
+.zero_loop
+	ld [hli], a
+	dec b
+	jr nz, .zero_loop
+	ret
+.highs
 	ld hl, STORAGE_GAME_HIGHS
 	call StorageGamePointer
 	ld b, 55
@@ -192,45 +201,10 @@ StorageCaptureGame::
 	ld a, [hl]
 	cp 7
 	jmp c, .tag
-	; Static source has the legacy 32-byte sets. Mapped fixtures use the
-	; approved 64-byte sets already present in the serialization reservation.
-IF !DEF(DYNAMIC_SPECIES)
-	ld a, [STORAGE_OWNER_MODE]
-	and a
-	jr nz, .check
-ENDC
-	ld hl, STORAGE_GAME_SEEN
-	call StorageGamePointer
-	ld d, h
-	ld e, l
-	ld hl, wPokedexSeen
-	ld b, 32
-.seen
-	call StorageReadLiveByte
-.write_seen
-	ld [de], a
-	inc de
-	inc hl
-	dec b
-	jr nz, .seen
-	ld h, d
-	ld l, e
-	ld b, 32
-	call .zero
-	ld hl, wPokedexCaught + 32
-	call StorageGamePointer
-	ld b, 32
-	call .zero
+	; The live seen/caught sets are the 64-byte image sets, copied verbatim.
 .check
 	ld a, [STORAGE_TARGET]
 	jr StorageCheckGame
-.zero
-	xor a
-.zero_loop
-	ld [hli], a
-	dec b
-	jr nz, .zero_loop
-	ret
 
 ; A selected image; complete semantic preflight. No SRAM/live writes.
 StorageCheckGame::
@@ -464,15 +438,8 @@ StorageCheckDexSet:
 ; copying any byte. It neither resets nor reads mutable translation maps.
 IF DEF(DYNAMIC_SPECIES)
 StorageLoadGame::
+	; StorageCheckGame admits every set bit by its stable word.
 	call StorageCheckGame
-	ret c
-	ld hl, STORAGE_GAME_SEEN
-	call StorageGamePointer
-	call StorageCheckStaticDexSet
-	ret c
-	ld hl, wPokedexCaught
-	call StorageGamePointer
-	call StorageCheckStaticDexSet
 	ret c
 	xor a
 	ld [STORAGE_OWNER_KIND], a
@@ -764,17 +731,8 @@ ENDC
 
 StorageLoadGameTail:
 	; Scalar sentinels use their existing byte values. Ordinary lows were
-	; copied verbatim; high bytes are disposable serialization workspace.
-	ld hl, STORAGE_GAME_SEEN
-	call StorageGamePointer
-	ld de, wPokedexSeen
-	ld b, 32
-.seen
-	ld a, [hli]
-	call StorageWriteLiveByte
-	inc de
-	dec b
-	jr nz, .seen
+	; copied verbatim, as were both 64-byte dex sets; high bytes are
+	; disposable serialization workspace.
 	ld de, STORAGE_GAME_HIGHS
 	ld b, 55
 .clear_highs

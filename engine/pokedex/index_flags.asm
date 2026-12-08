@@ -86,7 +86,7 @@ CheckDexIndexFlag:
 	ldh [rSVBK], a
 	ld d, b
 	ld e, c
-	ld bc, NUM_POKEMON
+	ld bc, DEX_FLAG_CAPACITY
 	ld a, CHECK_FLAG
 	call DexIndexFlagAction
 	ld b, a

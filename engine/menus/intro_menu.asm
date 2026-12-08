@@ -520,7 +520,7 @@ Continue_DisplayPokedexNumCaught:
 	ret z
 	push hl
 	ld hl, wPokedexCaught
-	ld bc, NUM_POKEMON
+	ld bc, DEX_FLAG_CAPACITY
 	newfarcall CountDexFlags
 	pop hl
 	lb bc, 2, 3

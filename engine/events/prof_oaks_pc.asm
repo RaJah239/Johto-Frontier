@@ -26,14 +26,14 @@ ProfOaksPCRating:
 Rate:
 ; calculate Seen/Owned
 	ld hl, wPokedexSeen
-	ld bc, NUM_POKEMON
+	ld bc, DEX_FLAG_CAPACITY
 	newfarcall CountDexFlags
 	ld a, d
 	ld [wTempPokedexSeenCount16], a
 	ld a, e
 	ld [wTempPokedexSeenCount16 + 1], a
 	ld hl, wPokedexCaught
-	ld bc, NUM_POKEMON
+	ld bc, DEX_FLAG_CAPACITY
 	newfarcall CountDexFlags
 	ld a, d
 	ld [wTempPokedexCaughtCount16], a

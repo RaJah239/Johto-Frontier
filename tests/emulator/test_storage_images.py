@@ -1425,7 +1425,6 @@ class StoreTrace:
             'StorageTransferWorkingSpans.write': ('HL', 'A', working),
             'StorageCaptureGame.write_game': ('DE', 'A', target),
             'StorageCaptureGame.write_tag_value': ('HL', 'B', target),
-            'StorageCaptureGame.write_seen': ('DE', 'A', target),
             'StorageCaptureGame.zero_loop': ('HL', 'A', target),
             'StorageWriteGameWord.write_low': ('HL', 'E', target),
             'StorageWriteGameWord.write_high': ('HL', 'D', target),

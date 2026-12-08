@@ -226,7 +226,7 @@ TrainerCard_Page1_PrintDexCaught_GameTime:
 	ld de, .Badges
 	call PlaceString
 	ld hl, wPokedexCaught
-	ld bc, NUM_POKEMON
+	ld bc, DEX_FLAG_CAPACITY
 	newfarcall CountDexFlags
 	hlcoord 15, 10
 	lb bc, 2, 3

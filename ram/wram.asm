@@ -2921,7 +2921,11 @@ wPokepicShiny:: db
 
 ; Selected follower, 1-based party slot; 0 means none. Uses saved padding.
 wSelectedFollower:: db
-	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 5
+; Seen set (64 bytes) at the start of the old saved padding; the rest is the
+; serialization workspace (see STORAGE_GAME_HIGHS).
+wPokedexSeen:: flag_array DEX_FLAG_CAPACITY
+wEndPokedexSeen::
+	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 5 - (DEX_FLAG_CAPACITY + 7) / 8
 
 wCelebiEvent::
 ; bit 2: forest is restless
@@ -3078,11 +3082,8 @@ wPartyMonNicknamesEnd::
 
 wPartyMonItemBackup:: ds PARTY_LENGTH
 
-wPokedexCaught:: flag_array NUM_POKEMON
+wPokedexCaught:: flag_array DEX_FLAG_CAPACITY
 wEndPokedexCaught::
-
-wPokedexSeen:: flag_array NUM_POKEMON
-wEndPokedexSeen::
 
 wUnownDex:: ds NUM_UNOWN
 wUnlockedUnowns:: db

@@ -303,3 +303,7 @@ DEF SPECIAL_ENCOUNTER_LENGTH EQU 8
 DEF DEX_ORDER_CAPACITY EQU 512
 assert NUM_POKEMON <= DEX_ORDER_CAPACITY
 assert (DEX_ORDER_CAPACITY + 4) / 5 < 256 ; grid rows stay bounded bytes
+
+; Seen/caught sets hold one bit per stable word 1..DEX_FLAG_CAPACITY, LSB first.
+DEF DEX_FLAG_CAPACITY EQU 512
+assert NUM_POKEMON <= DEX_FLAG_CAPACITY

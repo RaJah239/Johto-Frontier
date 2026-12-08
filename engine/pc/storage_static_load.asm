@@ -24,6 +24,7 @@ ENDC
 	cp 55
 	jr c, .game_word
 .game_done
+IF !DEF(DYNAMIC_SPECIES) ; mapped images were admitted by word per bit
 	ld hl, STORAGE_GAME_SEEN
 	call StorageGamePointer
 	call StorageCheckStaticDexSet
@@ -32,6 +33,7 @@ ENDC
 	call StorageGamePointer
 	call StorageCheckStaticDexSet
 	ret c
+ENDC
 	ld de, $ba3
 	call StorageOffsetPointer
 	ld b, 32
