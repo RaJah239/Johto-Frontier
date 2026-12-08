@@ -113,6 +113,11 @@ ENDC
 	call GetFarByte
 	ld [wFollowerPalIndex], a
 
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wFollowerSpecies]
+	newfarcall DynGetFollowerGfx
+	ld b, a
+ELSE
 	ld a, [wFollowerSpecies]
 	ld hl, FollowerGraphics
 	cp UNOWN
@@ -134,6 +139,7 @@ ENDC
 	add hl, de
 	add hl, de
 	add hl, de
+ENDC
 	ldh a, [rVBK]
 	push af
 	xor a
@@ -142,6 +148,10 @@ ENDC
 	push af
 	ld a, BANK(wDecompressScratch)
 	ldh [rSVBK], a
+IF DEF(DYNAMIC_SPECIES)
+	ld a, b
+	ld de, FOLLOWER_BUFFER
+ELSE
 	ld a, [hli]
 	ld b, a
 	ld a, [hli]
@@ -149,6 +159,7 @@ ENDC
 	ld l, a
 	ld a, b
 	ld de, FOLLOWER_BUFFER
+ENDC
 	call FarDecompress
 	ld de, FOLLOWER_BUFFER
 	ld hl, vTiles0 tile FOLLOWER_TILE

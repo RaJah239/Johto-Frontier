@@ -2002,6 +2002,11 @@ UnevolvedEviolite:
 .got_species
 ; check if the defender has any evolutions
 ; hl := EvosAttacksPointers + (species - 1) * 2
+IF DEF(DYNAMIC_SPECIES)
+	push hl
+	push bc
+	newfarcall DynGetEvosAttacks
+ELSE
 	dec a
 	push hl
 	push bc
@@ -2013,6 +2018,7 @@ UnevolvedEviolite:
 ; hl := the species' entry from EvosAttacksPointers
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
+ENDC
 ; a := the first byte of the species' *EvosAttacks data
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte

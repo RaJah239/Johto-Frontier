@@ -144,6 +144,11 @@ CheckPartyCanLearnMove:
 OW_CheckLvlUpMoves:
 ; move looking for in a
 	ld d, a
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wCurPartySpecies]
+	newfarcall DynGetEvosAttacks
+	ld b, BANK(EvosAttacksPointers)
+ELSE
 	ld a, [wCurPartySpecies]
 	dec a
 	ld b, 0
@@ -154,6 +159,7 @@ OW_CheckLvlUpMoves:
 	ld a, BANK(EvosAttacksPointers)
 	ld b, a
 	call GetFarWord
+ENDC
 	ld a, b
 	call GetFarByte
 	inc hl

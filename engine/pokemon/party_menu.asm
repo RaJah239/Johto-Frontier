@@ -541,6 +541,11 @@ PlacePartyMonEvoStoneCompatibility:
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld hl, wPartyMon1Species
 	call AddNTimes
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [hl]
+	newfarcall DynGetEvosAttacks
+	call .DetermineCompatibilityAt
+ELSE
 	ld a, [hl]
 	dec a
 	ld e, a
@@ -549,6 +554,7 @@ PlacePartyMonEvoStoneCompatibility:
 	add hl, de
 	add hl, de
 	call .DetermineCompatibility
+ENDC
 	pop hl
 	call PlaceString
 .next
@@ -564,6 +570,7 @@ PlacePartyMonEvoStoneCompatibility:
 .DetermineCompatibility:
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
+.DetermineCompatibilityAt:
 .loop2
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte

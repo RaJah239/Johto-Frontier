@@ -66,6 +66,9 @@ CheckHowToEvolve:
 ; wCurPartyMon / wEvolutionOldSpecies identify the mon. Return z if it
 ; cannot evolve; otherwise hl points to its evolution's target species.
 	ld a, [wEvolutionOldSpecies]
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetEvosAttacks
+ELSE
 	dec a
 	ld b, 0
 	ld c, a
@@ -75,6 +78,7 @@ CheckHowToEvolve:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+ENDC
 
 	push hl
 	xor a
@@ -488,6 +492,9 @@ EvolvingText:
 LearnLevelMoves:
 	ld a, [wTempSpecies]
 	ld [wCurPartySpecies], a
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetEvosAttacks
+ELSE
 	dec a
 	ld b, 0
 	ld c, a
@@ -497,6 +504,7 @@ LearnLevelMoves:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+ENDC
 
 .skip_evos
 	ld a, BANK("Evolutions and Attacks")
@@ -554,6 +562,10 @@ FillMoves:
 	push hl
 	push de
 	push bc
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wCurPartySpecies]
+	newfarcall DynGetEvosAttacks
+ELSE
 	ld hl, EvosAttacksPointers
 	ld b, 0
 	ld a, [wCurPartySpecies]
@@ -565,6 +577,7 @@ FillMoves:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+ENDC
 .GoToAttacks:
 	ld a, BANK("Evolutions and Attacks")
 	newfarcall SkipSpeciesEvolutions

@@ -920,6 +920,10 @@ StatsInfoBox:
 
 .CanEvolve:
 ; nz if species d has an evolution (like UnevolvedEviolite).
+IF DEF(DYNAMIC_SPECIES)
+	ld a, d
+	newfarcall DynGetEvosAttacks
+ELSE
 	ld a, d
 	dec a
 	ld c, a
@@ -929,6 +933,7 @@ StatsInfoBox:
 	add hl, bc
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
+ENDC
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte
 	and a

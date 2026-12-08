@@ -222,6 +222,11 @@ GetRemindableMoves:
 	; and attack address from the "EvosAttacksPointers"
 	; table that is located in another bank. This is the
 	; list of evolutions and learnset of every Pokémon.
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wCurPartySpecies]
+	push bc
+	newfarcall DynGetEvosAttacks
+ELSE
 	ld a, [wCurPartySpecies]
 	dec a
 	push bc
@@ -231,6 +236,7 @@ GetRemindableMoves:
 	add hl, bc
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
+ENDC
 
 ; Skips the evolution data to start at the learnset for the
 ; currently selected Pokémon in the "EvosAttacksPointers"

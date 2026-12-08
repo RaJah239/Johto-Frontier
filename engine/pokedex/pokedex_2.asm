@@ -310,6 +310,10 @@ DisplayPlayerNameAndAbility:
 
 GetDexEntryPointer:
 ; return dex entry pointer b:de
+IF DEF(DYNAMIC_SPECIES)
+	ld a, b
+	farjp DynGetDexEntry
+ELSE
 	push hl
 	ld hl, PokedexDataPointerTable
 	ld a, b
@@ -328,6 +332,7 @@ GetDexEntryPointer:
  	ld d, [hl]
 	pop hl
 	ret
+ENDC
 
 DisplayDexMonType_CustomGFX:
  	call GetBaseData

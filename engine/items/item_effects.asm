@@ -1038,6 +1038,13 @@ HeavyBallMultiplier:
 ; else add 20 to catch rate if weight < 307.2 kg
 ; else add 30 to catch rate if weight < 409.6 kg
 ; else add 40 to catch rate
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wEnemyMonSpecies]
+	newfarcall DynGetDexEntry
+	ld h, d
+	ld l, e
+	ld d, b
+ELSE
 	ld a, [wEnemyMonSpecies]
 	ld hl, PokedexDataPointerTable
 	dec a
@@ -1054,6 +1061,7 @@ HeavyBallMultiplier:
 	ld a, BANK(PokedexDataPointerTable)
 	call GetFarWord
 	pop de
+ENDC
 
 .SkipText:
 	ld a, d
@@ -1156,6 +1164,10 @@ LureBallMultiplier:
 
 MoonBallMultiplier:
 	push bc
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wTempEnemyMonSpecies]
+	newfarcall DynGetEvosAttacks
+ELSE
 	ld a, [wTempEnemyMonSpecies]
 	dec a
 	ld c, a
@@ -1165,6 +1177,7 @@ MoonBallMultiplier:
 	add hl, bc
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
+ENDC
 	pop bc
 
 	push bc

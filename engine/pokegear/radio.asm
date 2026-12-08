@@ -604,6 +604,12 @@ PokedexShow1:
 	jmp NextRadioLine
 
 PokedexShow2:
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wCurPartySpecies]
+	newfarcall DynGetDexEntry
+	ld h, d
+	ld l, e
+ELSE
 	ld a, [wCurPartySpecies]
 	dec a
 	ld hl, PokedexDataPointerTable
@@ -620,6 +626,7 @@ PokedexShow2:
  	; hl = address
 	ld a, BANK(PokedexDataPointerTable)
 	call GetFarWord
+ENDC
 	ld a, b
 	push af
 	push hl

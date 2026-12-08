@@ -215,3 +215,27 @@ def test_static_live_round_trip_and_collection(boot, seed):
         live, carry = static_to_live(g, absent)
         assert not carry
         assert live_to_static(g, live) == (absent, False)
+
+
+@pytest.mark.parametrize('seed', [18, 19])
+def test_evo_dex_eggmove_footprint_pointers(boot, seed):
+    with Game() as g:
+        g.load_state(boot)
+        words = permute(g, seed)
+        for handle in (4, 36, 91):
+            word = words[handle - 1]
+            call_rom_routine(g, 'DynGetEvosAttacks', a=handle, wram_bank=1)
+            assert g.gb.register_file.HL == int.from_bytes(rom_bytes(g, 'EvosAttacksPointers', (word - 1) * 2, 2), 'little')
+            call_rom_routine(g, 'DynGetEggMoves', a=handle, wram_bank=1)
+            assert g.gb.register_file.HL == int.from_bytes(rom_bytes(g, 'EggMovePointers', (word - 1) * 2, 2), 'little')
+            call_rom_routine(g, 'DynGetDexEntry', a=handle, wram_bank=1)
+            a, b, c, de, hl, f = regs(g)
+            raw = rom_bytes(g, 'PokedexDataPointerTable', (word - 1) * 3, 3)
+            assert (b, de) == (raw[0], raw[1] | raw[2] << 8)
+            call_rom_routine(g, 'DynGetFootprint', a=handle, wram_bank=1)
+            a, b, c, de, hl, f = regs(g)
+            assert de == g.symbol('Footprints')[1] + (word - 1) * 32
+        # failure yields benign records
+        call_rom_routine(g, 'DynGetEvosAttacks', a=0, wram_bank=1)
+        r = g.gb.register_file
+        assert r.F & 0x10 and r.HL == g.symbol('DynEmptyEvosAttacks')[1]

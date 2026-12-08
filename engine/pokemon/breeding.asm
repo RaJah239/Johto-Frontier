@@ -465,6 +465,10 @@ InitEggMoves:
 
 GetEggMove:
 	push bc
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wEggMonSpecies]
+	newfarcall DynGetEggMoves
+ELSE
 	ld a, [wEggMonSpecies]
 	dec a
 	ld c, a
@@ -474,6 +478,7 @@ GetEggMove:
 	add hl, bc
 	ld a, BANK(EggMovePointers)
 	call GetFarWord
+ENDC
 .loop
 	ld a, BANK("Egg Moves")
 	call GetFarByte
@@ -499,6 +504,10 @@ GetEggMove:
 	jr .loop2
 
 .found_eggmove
+IF DEF(DYNAMIC_SPECIES)
+	ld a, [wEggMonSpecies]
+	newfarcall DynGetEvosAttacks
+ELSE
 	ld a, [wEggMonSpecies]
 	dec a
 	ld c, a
@@ -508,6 +517,7 @@ GetEggMove:
 	add hl, bc
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
+ENDC
 .loop3
 	ld a, BANK("Evolutions and Attacks")
 	newfarcall SkipSpeciesEvolutions

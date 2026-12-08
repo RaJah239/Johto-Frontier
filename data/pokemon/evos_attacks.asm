@@ -342,3 +342,9 @@ UmbreonEvosAttacks:
 	db 0 ; no more evolutions
 	db 1, PAIN_SPLIT
 	db 0 ; no more level-up moves
+
+IF DEF(DYNAMIC_SPECIES)
+; Failure record of DynGetEvosAttacks: no evolutions, no level-up moves.
+DynEmptyEvosAttacks::
+	db 0, 0
+ENDC

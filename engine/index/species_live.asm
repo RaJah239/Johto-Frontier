@@ -367,7 +367,7 @@ DynGetEvosAttacks::
 .fail
 	pop de
 	pop bc
-	ld hl, 0
+	ld hl, DynEmptyEvosAttacks
 	scf
 	ret
 
@@ -386,7 +386,7 @@ DynGetEggMoves::
 .fail
 	pop de
 	pop bc
-	ld hl, 0
+	ld hl, NoEggMoves
 	scf
 	ret
 
@@ -482,5 +482,33 @@ DynStaticToLive::
 	ld a, e
 	pop hl ; the word
 	pop hl
+	pop de
+	ret
+
+; Follower graphics. In: A = live species byte, DE = party mon struct (the
+; Unown form lives in MON_UNOWN_FORM). Out: A = bank, HL = pointer; an
+; unavailable identity gets the first follower. DE preserved.
+DynGetFollowerGfx::
+	push de
+	ld c, a
+	ld hl, MON_UNOWN_FORM
+	add hl, de
+	ld a, [hl]
+	cp NUM_UNOWN
+	jr c, .letter
+	xor a
+.letter
+	inc a
+	ld l, a ; form 1..26 survives SpeciesLiveWord
+	ld a, c
+	call SpeciesLiveWord
+	jr c, .first
+	ld e, l
+	newfarcall GetSpeciesFollowerPointer
+	jr nc, .done
+.first
+	ld hl, FollowerGraphics
+	ld a, BANK(FollowerGraphics)
+.done
 	pop de
 	ret
