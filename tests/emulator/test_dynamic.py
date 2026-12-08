@@ -537,3 +537,28 @@ def test_mail_species_is_stored_as_word_and_reacquired(word):
         r = g.gb.register_file
         assert not r.F & 0x10 and 0 < r.A <= 100
         assert table_word(g, r.A) == word
+
+
+def test_link_wire_carries_static_ids_and_refuses_unrepresentable():
+    words = [25, 100, 150, 200, 50, 75]
+    with Game() as g:
+        _six_member_party(g, words)
+        _, count = g.symbol('wPartyCount')
+        _, mon1 = g.symbol('wPartyMon1')
+        call_rom_routine(g, 'DynLinkWireConvert', bc=0x0000, hl=count, de=mon1)
+        assert not g.gb.register_file.F & 0x10
+        assert g.read('wPartySpecies', 6) == bytes(words)
+        assert [g.read(f'wPartyMon{n + 1}Species')[0] for n in range(6)] == words
+        # Receiving: static IDs become fresh live handles for the same words.
+        call_rom_routine(g, 'InitIndexTables', wram_bank=5)
+        call_rom_routine(g, 'DynLinkWireConvert', bc=0x0100, hl=count, de=mon1)
+        assert not g.gb.register_file.F & 0x10
+        handles = g.read('wPartySpecies', 6)
+        assert [table_word(g, h) for h in handles] == words
+        assert [g.read(f'wPartyMon{n + 1}Species')[0] for n in range(6)] == list(handles)
+    with Game() as g:
+        _six_member_party(g, [25, 256, 150, 200, 50, 75])
+        _, count = g.symbol('wPartyCount')
+        _, mon1 = g.symbol('wPartyMon1')
+        call_rom_routine(g, 'DynLinkWireConvert', bc=0x0000, hl=count, de=mon1)
+        assert g.gb.register_file.F & 0x10  # 256 has no static wire form

@@ -725,3 +725,46 @@ DynMailLoadSpecies::
 .out
 	pop hl
 	ret
+
+; Link wire boundary: the cable carries static IDs, never handles. In: HL =
+; the party count byte of a wire party (list follows), DE = its first mon
+; struct, B = 0 live -> static, 1 static -> live (owner LINK). Both the list
+; entry and the struct species are rewritten. Carry when a species cannot be
+; represented (a word above the static IDs) or no handle is available; the
+; caller abandons the link.
+DynLinkWireConvert::
+	ld a, [hli]
+	cp PARTY_LENGTH + 1
+	jr nc, .fail
+	and a
+	ret z
+	ld c, a
+.loop
+	push bc
+	ld a, b
+	and a
+	ld a, [hl]
+	jr nz, .live
+	call DynLiveToStatic
+	jr .have
+.live
+	ld b, SPECIES_OWNER_LINK
+	call DynStaticToLive
+.have
+	pop bc
+	jr c, .fail
+	ld [hli], a
+	ld [de], a
+	push hl
+	ld hl, PARTYMON_STRUCT_LENGTH
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	dec c
+	jr nz, .loop
+	and a
+	ret
+.fail
+	scf
+	ret

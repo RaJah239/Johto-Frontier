@@ -34,6 +34,13 @@ LinkCommunications:
 Gen2ToGen2LinkComms:
 	call ClearLinkData
 	call Link_PrepPartyData_Gen2
+IF DEF(DYNAMIC_SPECIES)
+	ld hl, wLinkData + SERIAL_PREAMBLE_LENGTH + NAME_LENGTH
+	ld de, wLinkData + SERIAL_PREAMBLE_LENGTH + NAME_LENGTH + 1 + PARTY_LENGTH + 1 + 2
+	ld b, 0
+	newfarcall DynLinkWireConvert ; the wire carries static IDs
+	jmp c, LinkTimeout
+ENDC
 	call FixDataForLinkTransfer
 	call CheckLinkTimeout_Gen2
 	ld a, [wScriptVar]
@@ -248,6 +255,13 @@ Gen2ToGen2LinkComms:
 	ld de, wOTPartyMons
 	ld bc, wOTPartyDataEnd - wOTPartyMons
 	call CopyBytes
+IF DEF(DYNAMIC_SPECIES)
+	ld hl, wOTPartyCount
+	ld de, wOTPartyMons
+	ld b, 1
+	newfarcall DynLinkWireConvert ; static IDs become live handles
+	jmp c, LinkTimeout
+ENDC
 
 	ld e, MUSIC_NONE
 	call PlayMusic
