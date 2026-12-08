@@ -279,3 +279,23 @@ def test_real_wild_battle_uses_handles_for_party_and_enemy():
         assert seen[(ew - 1) // 8] >> ((ew - 1) % 8) & 1, 'enemy not marked seen by word'
         assert int.from_bytes(g.read('wEnemyMonMaxHP', 2), 'big') > 0
         assert g.read('wEnemyMonLevel')[0] > 0
+
+
+def test_trainer_party_species_are_handles_for_the_static_species():
+    from opening import reach_town
+    with Game() as g:
+        reach_town(g)
+        base = g.save_state()
+    with Game() as g:
+        g.load_state(base)
+        g.write('wOtherTrainerClass', b'\x01')
+        g.write('wOtherTrainerID', b'\x01')
+        g.write('wPartyMon1Level', b'\x0b')
+        call_rom_routine(g, 'ReadTrainerParty')
+        n = g.read('wOTPartyCount')[0]
+        handles = list(g.read('wOTPartySpecies', n))
+        words = table_words(g)
+        got = [words[h - 1] for h in handles]
+        assert n == 3 and all(1 <= w <= 251 for w in got)
+        mon = g.read('wOTPartyMon1Species')[0]
+        assert mon == handles[0]

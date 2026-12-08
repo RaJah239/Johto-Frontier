@@ -104,8 +104,15 @@ DecodeOddEgg::
 	xor a
 	scf
 	ret
+IF DEF(DYNAMIC_SPECIES)
+.valid
+	static_to_live SPECIES_OWNER_ODDEGG
+	jr c, .invalid
+	ld de, wOddEgg
+ELSE
 .valid
 	ld de, wOddEgg
+ENDC
 	ld [de], a
 	inc de
 	ld bc, PARTYMON_STRUCT_LENGTH - 1

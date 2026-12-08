@@ -498,11 +498,21 @@ ReadValidatedTrainerPartyPieces:
 	ld a, [wTrainerGroupBank]
 	call GetFarSpeciesID
 	jmp c, .invalid_species
+IF DEF(DYNAMIC_SPECIES)
+	inc hl
+	inc hl
+	static_to_live SPECIES_OWNER_BATTLE
+	jmp c, .invalid_species
+	ld [wCurPartySpecies], a
+
+; add to party
+ELSE
 	inc hl
 	inc hl
 	ld [wCurPartySpecies], a
 
 ; add to party
+ENDC
 	ld a, OTPARTYMON
 	ld [wMonType], a
 	push hl

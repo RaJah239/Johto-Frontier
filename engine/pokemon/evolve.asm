@@ -251,6 +251,8 @@ TryToEvolve:
 	scf
 	ret
 .valid_target
+	static_to_live SPECIES_OWNER_FIELD
+	jr c, .invalid_evolution_target
 	ld [wEvolutionNewSpecies], a
 	ld a, [wTempMonLevel]
 	ld [wCurPartyLevel], a
@@ -711,11 +713,20 @@ GetPreEvolution:
 	read_species ; HL advances past the complete target
 	jr c, .loop2
 	push bc
+IF DEF(DYNAMIC_SPECIES)
+	ld b, a
+	ld a, [wCurPartySpecies]
+	live_to_static
+	cp b
+	pop bc
+	jr z, .found_preevo
+ELSE
 	ld b, a
 	ld a, [wCurPartySpecies]
 	cp b
 	pop bc
 	jr z, .found_preevo
+ENDC
 	jr .loop2
 
 .no_evolve
@@ -726,9 +737,23 @@ GetPreEvolution:
 	and a
 	ret
 
+IF DEF(DYNAMIC_SPECIES)
+.found_preevo
+	inc c
+	ld a, c
+	static_to_live SPECIES_OWNER_FIELD
+	jr nc, .preevo_live
+	and a
+	ret
+.preevo_live
+	ld [wCurPartySpecies], a
+	scf
+	ret
+ELSE
 .found_preevo
 	inc c
 	ld a, c
 	ld [wCurPartySpecies], a
 	scf
 	ret
+ENDC
