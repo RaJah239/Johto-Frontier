@@ -304,7 +304,6 @@ def test_falkner_scaled_party_tracks_players_highest_level(town_state):
         assert high_level_party_count == 3
 
 
-@pytest.mark.skipif(HAS_MOVES, reason="GetMoveData takes a live handle in the DYNAMIC_MOVES build; test_m5d1 covers the reads")
 def test_species_and_move_tables_resolve_all_valid_ids(town_state):
     with Game() as game:
         game.load_state(town_state)
@@ -322,7 +321,14 @@ def test_species_and_move_tables_resolve_all_valid_ids(town_state):
             assert game.read("wBaseHP")[0] > 0, species
 
         for move in range(1, 0xfe):  # 1..253; IDs are contiguous through ZEN_HEADBUTT
-            call_rom_routine(game, "GetMoveData", a=move - 1, de=move_dest)
+            if HAS_MOVES:
+                # GetMoveData takes a live handle: one reusable handle, rebound per word.
+                game.write("wIndexActiveTables", b"\xa3")
+                game.write("wMoveIndexTableEntries", move.to_bytes(2, "little"))
+                game.write("wMoveIndexTableUsedSlots", b"\x01")
+                call_rom_routine(game, "GetMoveData", a=0, de=move_dest)
+            else:
+                call_rom_routine(game, "GetMoveData", a=move - 1, de=move_dest)
             assert game.read("wPlayerMoveStruct") == bytes((move,)), move
 
 
