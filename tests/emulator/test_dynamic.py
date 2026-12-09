@@ -960,6 +960,11 @@ def test_factory_load_fails_closed_when_no_handle_can_be_acquired():
         call_rom_routine(g, 'BattleFactory_SaveTeam')
         call_rom_routine(g, 'InitIndexTables', wram_bank=5)
         g.write('wIndexCollectionGuard', b'\x01')  # every acquisition is refused
+        before = g.read('wPartyCount', 428)
         call_rom_routine(g, 'BattleFactory_LoadTeam', frames=2000)
+        if HAS_MOVES:  # M5d-2d: species handles are acquired before the first write; a refusal keeps the party
+            assert g.gb.register_file.F & 0x10
+            assert g.read('wPartyCount', 428) == before
+            return
         assert g.read('wPartyCount') == b'\x00'
         assert g.read('wPartySpecies') == b'\xff'

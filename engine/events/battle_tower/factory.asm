@@ -167,19 +167,60 @@ IF DEF(DYNAMIC_MOVES)
 	push hl
 	call BattleFactory_ReserveStoredMoves
 	pop hl
+	jr c, .moves_refused
+	; Acquire the six species handles too, into the live species list (a root, with
+	; the originals saved), before the first write. Nothing after this can fail.
+	push hl
+	call BattleFactory_AcquireStoredSpecies
+	pop hl
 	jr nc, .moves_installed
 .moves_refused
 	call CloseSRAM
 	scf
 	ret
 .moves_installed
+	ld d, h
+	ld e, l
+	ld hl, wPartySpecies
+	rept 3
+		ld a, [hli]
+		ld c, a
+		ld a, [hli]
+		ld b, a
+		push bc ; the new handles survive the image copy
+	endr
+	ld h, d
+	ld l, e
 ENDC
 	ld de, wPartyCount
 	ld bc, BATTLE_FACTORY_PARTY_DATA_LENGTH
 	ld a, BANK(wPartyCount)
 	call FarCopyWRAM
 	call CloseSRAM
-IF DEF(DYNAMIC_SPECIES)
+IF DEF(DYNAMIC_MOVES)
+	ld hl, wPartySpecies + PARTY_LENGTH - 1
+	rept 3
+		pop bc
+		ld a, b
+		ld [hld], a
+		ld a, c
+		ld [hld], a
+	endr
+	ld hl, wPartyMons
+	ld de, wPartySpecies
+	rept PARTY_LENGTH
+		ld a, [de]
+		ld [hl], a ; the record's species byte is the handle
+		inc de
+		ld a, l
+		add PARTYMON_STRUCT_LENGTH
+		ld l, a
+		ld a, h
+		adc 0
+		ld h, a
+	endr
+	call BattleFactory_StoredMovesToLive
+ELIF DEF(DYNAMIC_SPECIES)
 	call BattleFactory_StoredToLive
 ENDC
 ; Rebuild the live species list from the records.
@@ -199,7 +240,10 @@ ENDC
 	dec b
 	jr nz, .list
 IF DEF(DYNAMIC_MOVES)
-	and a
+	ld a, [wPartyCount]
+	and a ; a bind failure emptied the party (reserved up front: not reachable)
+	ret nz
+	scf
 ENDC
 	ret
 
@@ -633,7 +677,7 @@ BattleFactory_StoredToLive:
 	dec b
 	jr nz, .check
 IF DEF(DYNAMIC_MOVES)
-	jr BattleFactory_StoredMovesToLive
+	jmp BattleFactory_StoredMovesToLive
 ELSE
 	ret
 ENDC
@@ -724,6 +768,84 @@ BattleFactory_ReserveStoredMoves:
 	newfarcall DynReserveMoves
 	ret
 
+; HL = stored count byte, SRAM open. Acquire a species handle for each stored
+; member (list = word high bytes, record = low byte) into wPartySpecies, which roots
+; it. The original list is kept on the stack: any refusal restores it and returns
+; carry with nothing else touched; success drops it. Members past the stored count
+; may be refused (they stay empty).
+BattleFactory_AcquireStoredSpecies:
+	ld d, h
+	ld e, l
+	ld hl, wPartySpecies
+	rept 3
+		ld a, [hli]
+		ld c, a
+		ld a, [hli]
+		ld b, a
+		push bc
+	endr
+	ld c, 0 ; member index
+.member
+	ld b, 0
+	ld hl, 1
+	add hl, bc
+	add hl, de
+	ld a, [hl] ; word high byte (the list)
+	push af
+	push bc
+	ld hl, 1 + PARTY_LENGTH + 1
+	add hl, de
+	ld a, c
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	pop bc
+	ld a, [hl] ; word low byte (the record)
+	ld l, a
+	pop af
+	ld h, a
+	or l
+	jr z, .refused
+	push bc
+	push de
+	ld b, SPECIES_OWNER_FIELD
+	newfarcall DynAcquireWord
+	pop de
+	pop bc
+	jr c, .refused
+	and a
+	jr nz, .store
+.refused
+	ld a, c
+	inc a
+	ld b, a
+	ld a, [de]
+	cp b
+	jr nc, .restore ; a stored member without a handle
+	xor a
+.store
+	ld b, 0
+	ld hl, wPartySpecies
+	add hl, bc
+	ld [hl], a
+	inc c
+	ld a, c
+	cp PARTY_LENGTH
+	jr c, .member
+	add sp, 6
+	and a
+	ret
+.restore
+	ld hl, wPartySpecies + PARTY_LENGTH - 1
+	rept 3
+		pop bc
+		ld a, b
+		ld [hld], a
+		ld a, c
+		ld [hld], a
+	endr
+	scf
+	ret
+
 ; Bind every member's stored move words to handles, one member at a time; a
 ; member that cannot be bound leaves no half-built team.
 BattleFactory_StoredMovesToLive:
@@ -733,7 +855,7 @@ BattleFactory_StoredMovesToLive:
 	push bc
 	call BattleFactory_BindMemberMoves
 	pop bc
-	jr c, BattleFactory_StoredToLive.failed
+	jmp c, BattleFactory_StoredToLive.failed
 	ld hl, PARTYMON_STRUCT_LENGTH
 	add hl, de
 	ld d, h

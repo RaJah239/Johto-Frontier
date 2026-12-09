@@ -126,7 +126,26 @@ def remind(g, handle, level, known=()):
     lst = bytes(g.read('wd002', 20))
     n = lst[0]
     assert lst[1 + n] == 0xff
-    return list(lst[1:1 + n])
+    out = list(lst[1:1 + n])
+    if HAS_MOVES:  # M5d-2b: the list holds 1-based learnset ordinals
+        out = [ordinal_word(g, 'learn', handle, o) for o in out]
+    return out
+
+
+def ordinal_word(g, kind, species_handle, ordinal):
+    """The move word of a Reminder (learnset entry) or Egg Master (egg list) ordinal."""
+    if kind == 'learn':
+        _call(g, 'DynGetEvosAttacks', a=species_handle, wram_bank=1, frames=400)
+        bank = g.symbol('EvosAttacksPointers')[0]
+        _call(g, 'SkipSpeciesEvolutions', a=bank, hl=g.gb.register_file.HL, wram_bank=1, frames=400)
+        ptr = g.gb.register_file.HL
+        e = bytes(g.gb.memory[bank, ptr + 3 * (ordinal - 1):ptr + 3 * ordinal])
+        return e[1] | e[2] << 8
+    _call(g, 'DynGetEggMoves', a=species_handle, wram_bank=1, frames=400)
+    ptr, bank = g.gb.register_file.HL, g.symbol('EggMovePointers')[0]
+    n = ordinal & 0x7f
+    e = bytes(g.gb.memory[bank, ptr + 2 * (n - 1):ptr + 2 * n])
+    return e[0] | e[1] << 8
 
 
 def test_reminder_matches_a_python_model_for_production_species(town):
@@ -153,6 +172,12 @@ def test_reminder_never_publishes_extended_words_and_dedupes_by_full_word(town):
     with Game() as g:
         g.load_state(town)
         h = sp(g, 331)
+        if HAS_MOVES:
+            # M5d-2b: installed extended words are offered, in source order, deduplicated by full word.
+            assert remind(g, h, 20) == [TACKLE, 255, 256, 257, 512, 4095, GROWL, LEER]
+            assert remind(g, h, 20, (TACKLE,)) == [255, 256, 257, 512, 4095, GROWL, LEER]
+            assert remind(g, h, 6) == [TACKLE, 255, 256, 257, 512, 4095, LEER]
+            return
         # 255..4095 are refused at the static boundary; TACKLE, GROWL, LEER remain, in order.
         assert remind(g, h, 20) == [TACKLE, GROWL, LEER]
         assert remind(g, h, 20, (TACKLE,)) == [GROWL, LEER]
@@ -179,12 +204,16 @@ def egg_move_known(g, move):
 
 def egg_remind(g, known=()):
     g.write('wCurPartyMon', b'\x00')
-    g.write('wPartyMon1Species', bytes([QUILAVA]))  # EggMovePointers here is indexed statically
+    # EggMovePointers is indexed statically here; the development build reads a handle
+    g.write('wPartyMon1Species', bytes([sp(g, QUILAVA) if HAS_MOVES else QUILAVA]))
     g.write('wPartyMon1Moves', bytes(list(known) + [0] * (4 - len(known))))
     call(g, 'GetRemindableEggMoves', wram_bank=1, frames=6000)
     lst = bytes(g.read('wd002', 20))
     assert lst[1 + lst[0]] == 0xff
-    return list(lst[1:1 + lst[0]])
+    out = list(lst[1:1 + lst[0]])
+    if HAS_MOVES:  # M5d-2b: egg ordinals, bit 7 set
+        out = [ordinal_word(g, 'egg', sp(g, QUILAVA), o) for o in out]
+    return out
 
 
 def test_egg_move_list_is_found_in_order_across_extended_words(town):
@@ -192,6 +221,10 @@ def test_egg_move_list_is_found_in_order_across_extended_words(town):
         g.load_state(town)
         for move in EGG_LIST:  # PLAY_ROUGH, PURSUIT and THRASH follow extended words in the fixtures
             assert egg_move_known(g, move), move
+        if HAS_MOVES:  # M5d-2b: the installed fixture words 255, 256 and 4095 are offered in source order
+            assert egg_remind(g) == [EXTREMESPEED, FIRE_SPIN, 255, 256, 4095, FLARE_BLITZ, PLAY_ROUGH, PURSUIT, THRASH]
+            assert egg_remind(g, (FIRE_SPIN, THRASH)) == [EXTREMESPEED, 255, 256, 4095, FLARE_BLITZ, PLAY_ROUGH, PURSUIT]
+            return
         assert egg_remind(g) == EGG_LIST
         assert egg_remind(g, (FIRE_SPIN, THRASH)) == [EXTREMESPEED, FLARE_BLITZ, PLAY_ROUGH, PURSUIT]
 
@@ -539,7 +572,9 @@ def test_refused_tm_word_offers_and_teaches_nothing(town, tmp_path):
     with Game() as g:
         g.load_state(town)
         bank, addr = g.symbol('TMHMMoves')
-        for bad in (254, 256, 4095, 0xffff):
+        # M5d-2b: the development build installs the fixture words, so they are offered;
+        # only uninstalled identities are refused there.
+        for bad in ((258, 1000, 3000, 0xffff) if HAS_MOVES else (254, 256, 4095, 0xffff)):
             g.gb.memory[bank, addr:addr + 2] = [bad & 255, bad >> 8]  # TM01
             g.write('wCurItem', bytes([tm01]))
             g.write('wOptions', b'\x01')

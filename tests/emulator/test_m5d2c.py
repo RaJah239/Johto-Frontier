@@ -370,3 +370,129 @@ def test_move_struct_holds_the_animation_byte_never_a_handle(town):
             prep(g, town, {move: 150 + 7 * k})
             call(g, 'GetMoveData', a=150 + 7 * k - 1, de=dest, wram_bank=1)
             assert g.read('wStringBuffer2', 1)[0] == move != 150 + 7 * k
+
+
+# ---- M5d-2d: species acquisition in the Factory load, reservation protection, locks ----
+
+def fail_at_species_call(g, n):
+    """Make the n-th DynAcquireWord call (0-based) see a busy table: it fails."""
+    calls = []
+
+    def hook(_):
+        calls.append(1)
+        if len(calls) == n + 1:
+            g.gb.memory[3, g.symbol('wIndexCollectionGuard')[1]] = 1
+
+    g.gb.hook_register(*g.symbol('DynAcquireWord'), hook, None)
+    return calls
+
+
+@pytest.mark.parametrize('member', range(6))
+@pytest.mark.parametrize('routine,sram', [('BattleFactory_LoadOffers', 'sBattleFactoryOffers'),
+                                          ('BattleFactory_LoadTeam', 'sBattleFactoryTeam')])
+def test_factory_species_failure_keeps_party_rentals_offers_and_storage(town, routine, sram, member):
+    with Game() as g:
+        prep(g, town, {})
+        scatter(g, FULL)
+        first = stored_image(g, FULL)
+        g.write(sram, first)
+        call(g, routine, ie=1)
+        assert not g.gb.register_file.F & CF
+        party = g.read('wPartyCount', 428)
+        table, used = g.read('wMoveIndexTableEntries', 460), g.read('wMoveIndexTableUsedSlots')
+        other = bytes(g.read('sBattleFactoryOffers' if sram == 'sBattleFactoryTeam' else 'sBattleFactoryTeam', 428))
+        second = stored_image(g, [[511, 512, 255, 256]] * 6)
+        g.write(sram, second)
+        calls = fail_at_species_call(g, member)
+        call(g, routine, ie=1)
+        assert len(calls) >= member + 1 and g.gb.register_file.F & CF
+        g.write('wIndexCollectionGuard', bytes([0]))
+        assert g.read('wPartyCount', 428) == party  # list, records, names: all as before
+        assert g.read('wMoveIndexTableEntries', 460) == table
+        assert g.read('wMoveIndexTableUsedSlots') == used
+        assert g.read(sram, len(second)) == second
+        assert bytes(g.read('sBattleFactoryOffers' if sram == 'sBattleFactoryTeam' else 'sBattleFactoryTeam', 428)) == other
+        assert live_words(g) == FULL
+        call(g, routine, ie=1)  # and the retry works
+        assert not g.gb.register_file.F & CF
+        assert live_words(g) == [[511, 512, 255, 256]] * 6
+
+
+@pytest.mark.parametrize('member', [0, 3, 5])
+def test_factory_uninstalled_species_word_is_refused_before_any_write(town, member):
+    with Game() as g:
+        prep(g, town, {})
+        scatter(g, FULL)
+        g.write('sBattleFactoryOffers', stored_image(g, FULL))
+        call(g, 'BattleFactory_LoadOffers', ie=1)
+        party, table = g.read('wPartyCount', 428), g.read('wMoveIndexTableEntries', 460)
+        img = bytearray(stored_image(g, FULL))
+        img[1 + member] = 3  # word 0x3xx, not an installed species
+        img[MEMBER + member * STRIDE] = 0xee
+        g.write('sBattleFactoryOffers', bytes(img))
+        call(g, 'BattleFactory_LoadOffers', ie=1)
+        assert g.gb.register_file.F & CF
+        assert g.read('wPartyCount', 428) == party and g.read('wMoveIndexTableEntries', 460) == table
+        assert g.read('sBattleFactoryOffers', len(img)) == bytes(img)
+
+
+def test_species_phase_never_touches_the_reserved_move_handles(town):
+    """Between the reservation and the bindings only the species table is used."""
+    with Game() as g:
+        prep(g, town, {})
+        g.write('sBattleFactoryOffers', stored_image(g, PEAK))
+        snaps = []
+
+        def snap(_):
+            snaps.append((g.read('wMoveIndexTableEntries', 460), g.read('wMoveIndexTableUsedSlots')))
+
+        g.gb.hook_register(*g.symbol('BattleFactory_AcquireStoredSpecies'), snap, None)
+        g.gb.hook_register(*g.symbol('BattleFactory_StoredMovesToLive'), snap, None)
+        gcs = []
+        g.gb.hook_register(*g.symbol('_MoveTableGarbageCollection'), lambda _: gcs.append(1), None)
+        call(g, 'BattleFactory_LoadOffers', ie=1)
+        assert len(snaps) == 2 and snaps[0] == snaps[1]
+        assert not gcs  # no collection between the reservation and publication
+        assert live_words(g) == PEAK
+
+
+def test_exact_fit_reservation_binds_24_distinct_words_with_no_collection(town):
+    with Game() as g:
+        prep(g, town, {})
+        g.write('wMoveIndexTableEntries', bytes(460))
+        for h in range(1, 207):  # 206 bound: exactly 24 free
+            bind(g, 1000 + h, h)
+        g.write('wMoveIndexTableUsedSlots', bytes([206]))
+        g.write('sBattleFactoryOffers', stored_image(g, PEAK))
+        gcs = []
+        g.gb.hook_register(*g.symbol('_MoveTableGarbageCollection'), lambda _: gcs.append(1), None)
+        call(g, 'BattleFactory_LoadOffers', ie=1)
+        assert not g.gb.register_file.F & CF and not gcs
+        assert live_words(g) == PEAK and bound(g) == 230
+
+
+def test_all_18_locks_occupied_then_a_19th_is_refused_and_nothing_changes(town):
+    with Game() as g:
+        prep(g, town, {})
+        fill_table(g, set(range(1, 19)), 19)
+        for pos in range(18):
+            call(g, 'LockMoveID', a=pos + 1, hl=pos, ie=0)
+            assert not g.gb.register_file.F & CF
+        lock = g.symbol('wMoveIndexTableLockedEntries')[1]
+        assert list(g.gb.memory[3, lock:lock + 18]) == list(range(1, 19))
+        table = g.read('wMoveIndexTableEntries', 460)
+        call(g, 'LockMoveID', a=19, hl=18, ie=0)
+        assert g.gb.register_file.F & CF
+        call(g, 'LockMoveID', a=231, hl=0, ie=0)  # not a handle
+        assert g.gb.register_file.F & CF
+        call(g, 'LockMoveID', a=200, hl=0, ie=0)  # a handle with no word bound to it is refused too
+        assert g.read('wMoveIndexTableEntries', 460) == table
+        assert list(g.gb.memory[3, lock:lock + 18])[1:] == list(range(2, 19))
+        # Locked handles survive a collection, the rest is freed.
+        g.write('wMoveIndexTableUsedSlots', bytes([230]))
+        call(g, 'DynReserveMoves', a=1, ie=0)
+        t = table_words(g)
+        assert {h for h, w in t.items() if w} == reachable(g)
+        assert all(t[h] for h in range(2, 19))
+        call(g, 'LockMoveID', a=0, hl=17, ie=0)  # zero unlocks, then the slot is free again
+        assert not g.gb.register_file.F & CF and g.gb.memory[3, lock + 17] == 0
