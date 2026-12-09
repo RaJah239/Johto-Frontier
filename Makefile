@@ -138,7 +138,8 @@ test-migration: johtofrontier.gbc
 		tests/emulator/test_m3d3.py tests/emulator/test_m3d4a.py \
 		tests/emulator/test_m3d4ar.py tests/emulator/test_m3d4b1.py \
 		tests/emulator/test_m3d4b2.py tests/emulator/test_m3d4b3.py tests/emulator/test_m3d5.py \
-		tests/emulator/test_m4.py tests/emulator/test_m5a.py tests/emulator/test_m5b.py
+		tests/emulator/test_m4.py tests/emulator/test_m5a.py tests/emulator/test_m5b.py \
+		tests/emulator/test_m5c.py
 
 test-tools:
 	$(TEST_PYTHON) tools/test_content_tools.py

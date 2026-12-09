@@ -4111,12 +4111,13 @@ BattleDodgeAnimation:
 	push de
 	push bc
 	call EmptyBattleTextbox
-	ld a, ANIM_BATTLE_MISS
+	ld a, LOW(ANIM_BATTLE_MISS)
 	ld [wFXAnimID], a
+	ld a, HIGH(ANIM_BATTLE_MISS)
+	ld [wFXAnimID + 1], a
 	call SwitchTurnCore
 	xor a
 	ld [wNumHits], a
-	ld [wFXAnimID + 1], a
 	predef PlayBattleAnim
 	call SwitchTurnCore
 	jmp PopBCDEHL

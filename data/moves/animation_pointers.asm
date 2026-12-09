@@ -1,5 +1,5 @@
 BattleAnimations::
-; entries correspond to constants/move_constants.asm
+; entries 0..NUM_ATTACKS are static move IDs; the rest are ANIM_* ids (see ResolveBattleAnimIndex)
 	table_width 3, BattleAnimations ; bank, address: scripts can be in any bank
 	dba BattleAnim_Dummy
 	dba BattleAnim_Absorb
@@ -256,10 +256,8 @@ BattleAnimations::
 	dba BattleAnim_XScissor
 	dba BattleAnim_ZenHeadbutt
 	assert_table_length NUM_ATTACKS + 1
-	dba BattleAnim_Dummy
+; special animation identifiers, indexed from ANIM_SPECIAL_BASE
 	dba BattleAnim_AnimBattleMiss
-	assert_table_length $100
-; $100
 	dba BattleAnim_ThrowPokeBall
 	dba BattleAnim_SendOutMon
 	dba BattleAnim_ReturnMon
@@ -285,4 +283,4 @@ BattleAnimations::
 	dba BattleAnim_SpinGuard
 	dba BattleAnim_BattleFlinch
 	dba BattleAnim_EatBerry
-	assert_table_length NUM_BATTLE_ANIMS + 1
+	assert_table_length NUM_ATTACKS + 1 + NUM_BATTLE_ANIMS

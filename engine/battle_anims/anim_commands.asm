@@ -79,9 +79,16 @@ _PlayBattleAnim:
 	jmp WaitSFX
 
 BattleAnimRunScript:
+; Moves and ANIM_BATTLE_MISS take the full scene setup; other special ids
+; ($f001 and up) just run their script.
 	ld a, [wFXAnimID + 1]
-	and a
+	cp HIGH(ANIM_SPECIAL_BASE)
+	jr c, .first_pass
 	jr nz, .hi_byte
+	ld a, [wFXAnimID]
+	and a ; LOW(ANIM_BATTLE_MISS)
+	jr nz, .hi_byte
+.first_pass
 
 	farcall CheckBattleScene
 	jr c, .disabled
@@ -1377,6 +1384,7 @@ ClearBattleAnims::
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
+	call ResolveBattleAnimIndex
 	ld hl, BattleAnimations ; (3-byte entries: bank, address)
 	add hl, de
 	add hl, de
@@ -1384,6 +1392,34 @@ ClearBattleAnims::
 	call GetBattleAnimPointer
 	call BattleAnimAssignPals
 	jmp DelayFrame
+
+ResolveBattleAnimIndex:
+; de = wFXAnimID (a stable move word or an ANIM_* special id).
+; Returns de = BattleAnimations index. Only static moves (1..NUM_ATTACKS) and
+; ANIM_* ids dispatch; any other word (extended, unavailable, 0, 4096+) gets
+; BattleAnim_Dummy (index 0) and is never truncated to its low byte.
+	ld a, d
+	and a
+	jr z, .move
+	cp HIGH(ANIM_SPECIAL_BASE)
+	jr nz, .none
+	ld a, e
+	cp NUM_BATTLE_ANIMS
+	jr nc, .none
+	ld d, 0
+	ld hl, NUM_ATTACKS + 1
+	add hl, de
+	ld d, h
+	ld e, l
+	ret
+
+.move
+	ld a, e
+	cp NUM_ATTACKS + 1
+	ret c
+.none
+	ld de, 0
+	ret
 
 BattleAnim_RestoreCustomPals:
 ; Restore every palette slot that the current animation script overrode.

@@ -262,8 +262,11 @@
 DEF NUM_ATTACKS EQU const_value - 1
 DEF NUM_REAL_MOVES EQU NUM_ATTACKS
 
-; Battle animations use the same constants as the moves up to this point
-	const_next $ff
+; Special animation identifiers live in their own reserved word range, far above
+; MOVE_WORD_MAX, so they can never equal a stable move word. wFXAnimID holds
+; either a move word (resolved through the move's static ID) or one of these.
+DEF ANIM_SPECIAL_BASE EQU $f000
+	const_next ANIM_SPECIAL_BASE
 	const ANIM_BATTLE_MISS
 	const ANIM_THROW_POKE_BALL
 	const ANIM_SEND_OUT_MON
@@ -291,7 +294,8 @@ DEF NUM_REAL_MOVES EQU NUM_ATTACKS
 	const ANIM_SPIN_GUARD
 	const ANIM_FLINCH
 	const ANIM_EAT_BERRY
-DEF NUM_BATTLE_ANIMS EQU const_value - 1
+DEF NUM_BATTLE_ANIMS EQU const_value - ANIM_SPECIAL_BASE
+assert ANIM_BATTLE_MISS == ANIM_SPECIAL_BASE && ANIM_SPECIAL_BASE > $0fff && const_value < $ffff
 
 ; wNumHits uses offsets from ANIM_MISS
 	const_def
