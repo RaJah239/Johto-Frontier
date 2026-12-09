@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from harness import Game, IS_DYNAMIC, live_species, species_word
+from harness import Game, IS_DYNAMIC, HAS_FIXTURES, live_species, species_word
 from battle_setup import queue_warp
 from test_battle import call_rom_routine as call
 from test_m2b import DOMAINS, p, state
@@ -61,7 +61,7 @@ def test_trainer_preflight_skips_payload_delimiters_and_preserves_cursor(state, 
             call(g, 'PreflightTrainerSpecies', a=flags, hl=0x4000,
                  bc=0x1357, de=0x2468)
             r = g.gb.register_file
-            assert bool(r.F & 16) == (species not in (1, 253))
+            assert bool(r.F & 16) == (species not in (1, 253) and not (HAS_FIXTURES and species == 257))
             assert (r.B, r.C, r.D, r.E, r.HL) == (0x13, 0x57, 0x24, 0x68, 0x4000)
             assert g.read('wTrainerGroupBank') == b'\x06'
             assert g.gb.memory[0xff70] & 7 == 1
@@ -69,7 +69,7 @@ def test_trainer_preflight_skips_payload_delimiters_and_preserves_cursor(state, 
 
 
 @pytest.mark.parametrize('flags', [0, 31, 64])
-@pytest.mark.parametrize('species', [0, 257, 0xfffe, 0xffff])
+@pytest.mark.parametrize('species', [0, 257 if not HAS_FIXTURES else 0x1ff, 0xfffe, 0xffff])
 def test_late_invalid_trainer_preserves_complete_original_party(state, flags, species):
     with Game() as g:
         g.load_state(state)
@@ -123,7 +123,7 @@ def test_random_preflight_checks_whole_pool_without_consuming_randomness(state, 
         assert bool(g.gb.register_file.F & 16) == (size not in (1, 2))
 
 
-@pytest.mark.parametrize('species', [0, 257, 0xfffe, 0xffff])
+@pytest.mark.parametrize('species', [0, 257 if not HAS_FIXTURES else 0x1ff, 0xfffe, 0xffff])
 def test_invalid_evolution_does_not_publish_level_or_attempt(state, species):
     with Game() as g:
         g.load_state(state)
