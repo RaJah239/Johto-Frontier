@@ -3093,3 +3093,15 @@ objects, palettes, sounds, graphics and the engine are untouched; the
 Rollout and Softboiled/Milk Drink checks already test the high byte first.
 Extended fixture moves have no animation art yet and play the dummy script;
 real animations for them belong to M5d. Table order is unchanged.
+
+## M5d-1 — Handle-aware move engine and consumers
+
+The development build (make movedev) turns every live move byte into a handle.
+Nonallocating adapters resolve a handle to its stable word for compares, record
+and name reads and animation dispatch; only producers (level-up, trainer, Tower,
+gifts, Metronome, Struggle, Teleport, TM/tutor/Reminder selection) acquire
+handles, always before the first write. Static-id flows (TM tables, tutor, dex,
+menus, MOVE_ANIM bytes) use static variants so redraws never allocate. Animation
+playback is verified frame by frame against production. Remaining paths and the
+ownership assumptions (207/230 bound, 18 locks, unproven capacity) are listed in
+PORT_PROGRESS.md and belong to M5d-2.

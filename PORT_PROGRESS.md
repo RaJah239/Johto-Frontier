@@ -18,9 +18,9 @@ Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified com
 
 ## Current Status
 
-Phase: M5c (move animation namespace, awaiting review)
-Status: M0-M5b are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
-Last completed task: M5a move readers and capacity assessment (approved at e2c61bd37)
+Phase: M5d-1 (handle-aware move engine and consumers, awaiting review)
+Status: M0-M5c are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
+Last completed task: M5c move animation namespace (approved at bade368d5); M5d-1 done, awaiting review
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
 PC expansion: postponed until after M9; all 320 PC slots are preserved
@@ -30,7 +30,7 @@ stable word comes from the index table and is what saves, the PC, the dex,
 palettes and the Tower store. The synthetic words 254..260 exist only in
 johtofrontier_fixtures.gbc (make fixtures). johtofrontier_static.gbc
 (make static) is the former static-ID build, kept as a behaviour baseline.
-Move conversion: M5a readers and M5b ROM move source records; dynamic moves are not active.
+Move conversion: M5a readers, M5b ROM move source records, M5c animation namespace and M5d-1 handle-aware adapters (development build only, make movedev); dynamic moves are not active in production.
 
 ## Preparatory Work
 
@@ -327,8 +327,8 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-M5c is awaiting review; M5d (consumer conversion and activation) starts only after
-it. Earlier: M4 is approved. Remaining species work is the M7 audit of static immediate
+M5d-1 is awaiting review. Next: M5d-2 (ownership, collection, persistence, facility
+integration), then M5d-3 (production activation, integrated verification). Do not start M5d-2 before review. Earlier: M4 is approved. Remaining species work is the M7 audit of static immediate
 species loads and the M8 optimisation of the dynamic path (about 430 handle
 resolutions per battle turn). The notes below describe the earlier option B
 work and are historical where they say the release stays static.
@@ -840,3 +840,59 @@ that still store the static byte (move selection, BATTLE_VARS_MOVE_ANIM users,
 move-dex animate, residual-move announcer), and the remaining M5b consumer list.
 
 Next: M5d after review. Do not start it.
+
+
+## M5d-1 — Handle-aware move engine and consumers
+
+Scope: development build only (make movedev: -D DYNAMIC_SPECIES -D SPECIES_FIXTURES
+-D DYNAMIC_MOVES). Production stays static 8-bit moves; its ROM changes only by 4
+bytes (wFXAnimID high byte cleared before move selection). WRAM, HRAM, SRAM
+symbols, save format and the 320 PC slots are unchanged.
+
+API (engine/index/move_live.asm bank $75, runtime_moves.asm, macros/code.asm).
+Live move byte = handle 1..230, 0 = none. Nonallocating: MoveLiveWord (A live ->
+BC word, carry on 0/unbound/unavailable), DynCpMove/cp_move (A live vs static
+constant), cp_move_b/c/d, DynLiveEqWord/DynLiveEqValue, DynLiveMoveToStatic,
+DynGetMoveField/DynGetMoveData/GetMoveName/PrintMoveDescription (live) and the
+Static variants (static ids, for TM/tutor/dex/menu values, no allocation in
+redraws), DynSetFXAnimMove (live -> wFXAnimID word), DynGetStaticMoveData.
+Allocating (producers only): MainlineAcquireMove / word_to_live_move (HL word ->
+A handle, carry on failure), DynStaticMoveToLive / static_move_to_live,
+acquire_putative_move. Release macro expansions are identical to the original code.
+
+Converted: all move readers and 73 identity compares; AI register-argument
+helpers; list membership (Stall, Encore, Useful, AIHasMoveInArray); record copies
+(MSim_LoadMove, new MSim_LoadStaticMove for Pursuit); core3 trapping animation;
+FillMoves, level-up and evolution moves, trainer parties, Battle Tower, Dratini
+gift (all handles acquired before any write), Metronome, forced Struggle and
+Teleport, TM/HM/tutor teaching, Reminder and Egg Master selection (acquire only
+on selection), egg inheritance, field-move checks, forget menu (shows static
+identities). Animation byte (MOVE_ANIM) values are static identities and compare
+with plain cp. TM/HM table assertions allow installed words in the dynamic build.
+CanLearnTMHMMove takes a static id by contract.
+
+Verification: test_m5d1.py (adapters, permuted handles, same-low-byte words,
+fixtures 254..4095, FillMoves, Reminder list bound 54 bytes without a cap and
+no table writes, Dratini all-or-nothing, egg inheritance equal to production),
+test_m5d1_anim.py (actual playback: per-animation distinct OAM snapshots for
+physical, special, status, miss, Protect, Mystic Dance, Spikes, send-out/recall,
+animation disabled, extended words, compared with production),
+test_m5d1_battle.py (Mystic Dance, Protect, forced Struggle). JF_MOVE_TRANSLATE=1
+runs test_battle.py unchanged on movedev through a handle-translating harness:
+57 of 58 pass, one is skipped as handle-incompatible. Baseline: make baseline
+(tools/build_baseline.sh builds e2c61bd37 into build/baseline; test_m5b reads it).
+Suites: production 665 (only test_no_release_dispatch failed before its allowlist
+fix, passes), static 665, fixtures 198 (dynamic, daycare, dex, m3d4b3, m3d5, m5b,
+m5c), other production 445, movedev 41, content tools 9, probe pass. Benchmark five
+repeats 27 / 11 / 11 / 191. The full set on movedev adds 14 failures that read raw
+move bytes (m5a/m5b unit tests) or exercise Tower/Factory and nested collection
+with move ownership; they belong to M5d-2.
+
+Not converted (deferred): handle persistence and ownership roots for Struggle,
+Teleport, Metronome, Reminder and facility moves (M5d-2); the forget menu and
+Reminder cannot list extended words (static list); Battle Tower and trainer
+records still refuse extended words; storage_* NUM_ATTACKS checks; bad egg
+template; link boundary. Ownership assumptions carried forward: provisional
+207 of 230 bound and 18 locks; capacity is not proven until M5d-2.
+Memory: production ROMX bank 127 free 2117 -> 2113; development build uses about
+510 bytes more than the fixtures build.
