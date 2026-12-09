@@ -113,6 +113,16 @@ def main():
                     cell = game.gb.memory[1, base + offset]
                     if cell not in (0, 0xff):
                         game.gb.memory[1, base + offset] = live_species(game, cell)
+        if rom_is_dynamic(ROM):
+            from harness import HAS_MOVES
+            if HAS_MOVES:  # bind the fixture's static move IDs to live handles
+                for label in ("wBattleMonMoves", "wEnemyMonMoves"):
+                    game.write_raw(label, bytes(game._move_handle(m) for m in game.read_raw(label, 4)))
+                for label in ("wPartyCount", "wOTPartyCount"):
+                    base = game.symbol(label)[1]
+                    for i in range(6):
+                        at = base + 8 + 48 * i + 2
+                        game.gb.memory[1, at:at + 4] = [game._move_handle(m) for m in game.gb.memory[1, at:at + 4]]
         battle = game.save_state()
 
         # The startup endpoint must be a hook rather than Game.hook's observer.
