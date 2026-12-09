@@ -12,15 +12,15 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: 1d3d308e2 (M0-M4 completed and approved)
-Current checkpoint: M5a (16-bit move readers and runtime capacity assessment)
+Last approved baseline: e2c61bd37 (M0-M5a completed and approved)
+Current checkpoint: M5b (move source records and producers, awaiting review)
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M5a (move readers and capacity assessment, awaiting review)
-Status: M0-M4 are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
-Last completed task: M4 extended species validation (approved at 1d3d308e2)
+Phase: M5b (move source records and producers, awaiting review)
+Status: M0-M5a are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
+Last completed task: M5a move readers and capacity assessment (approved at e2c61bd37)
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
 PC expansion: postponed until after M9; all 320 PC slots are preserved
@@ -30,7 +30,7 @@ stable word comes from the index table and is what saves, the PC, the dex,
 palettes and the Tower store. The synthetic words 254..260 exist only in
 johtofrontier_fixtures.gbc (make fixtures). johtofrontier_static.gbc
 (make static) is the former static-ID build, kept as a behaviour baseline.
-Move conversion: M5a only; dynamic moves are not active.
+Move conversion: M5a readers and M5b ROM move source records; dynamic moves are not active.
 
 ## Preparatory Work
 
@@ -47,7 +47,7 @@ Move conversion: M5a only; dynamic moves are not active.
 - [x] M2 — Dormant index infrastructure (M2a/M2b; activation gates remain)
 - [x] M3 — Pokémon conversion (approved)
 - [x] M4 — Pokémon validation (approved)
-- [ ] M5 — Move conversion (M5a in progress)
+- [ ] M5 — Move conversion (M5a approved; M5b awaiting review)
 - [ ] M6 — Move validation
 - [ ] M7 — Integration audit
 - [ ] M8 — Performance and memory
@@ -705,3 +705,101 @@ relocated bank-$75 pointers.
 
 Limits: consumers not converted (M5b/M5d), no handles active, link wire static,
 animation namespace M5c. Next: M5b after review.
+
+## M5b — Move source records and producers
+
+Result: complete, awaiting review. Dynamic moves are NOT enabled: live moves,
+items, the Moves table, battle and AI stay static 8-bit IDs. ROM move records
+are now stable words (0 absent, $ffff terminator, 1..4095); each reader
+validates the full word at the static live boundary (high byte 0 and low byte
+at most NUM_ATTACKS) and refuses anything else. A word is never truncated,
+substituted or published as a live byte. Production installs words 1..253, so
+production behaviour is unchanged; fixture-only extended words (255, 256, 257,
+512, 4095) exercise every parser.
+
+Converted families (one commit each, base e2c61bd37):
+- Level-up learnsets (88aff8ef0): `learn level, MOVE` is a level byte plus a
+  word, three bytes per entry, level 0 ends the list. LearnLevelMoves and
+  FillMoves skip extended entries without losing later ones or the replacement
+  order; breeding level-up inheritance, CheckLvlUpMoves and
+  OW_CheckLvlUpMoves read three-byte entries. The M4 pre-evolution readers
+  were checked and need no change (they walk evolution entries, not moves).
+- Move Reminder (same commit): GetRemindableMoves keeps a bounded list of stable
+  words in the existing wd002 union member (REMIND_MAX 16 plus one scratch
+  slot = 34 bytes; the member is 53 of 54 bytes, size-asserted at link time).
+  Dedupe and the known-move test compare the full word. Only a static identity
+  reaches the one-byte menu list, so ordering, scrolling, cancel, teaching,
+  replacement, PP and PP Ups run through the unchanged menu code. No handle is
+  allocated and no WRAM is added, so the 207 of 230 handle bound is unchanged.
+- Egg moves (ef6e9fdaf): lists are words ending in $ffff; GetEggMove (breeding)
+  and the egg tutor's GetRemindableEggMoves skip extended words and parse the
+  entries after them.
+- TM/HM/tutor table (0971bc659): TMHMMoves is words ($ffff end);
+  CanLearnTMHMMove, GetTMHMMove and the breeding TM inheritance read words.
+  A live byte above NUM_ATTACKS is refused; GetTMHMMove returns 0 (absent) for
+  an extended word.
+- Trainer explicit moves (696885779, 6d31ae371): the item stays a byte, the four
+  moves are words. SkipTrainerMon, the random-party length calculation and the
+  loader use 2 * NUM_MOVES. PreflightTrainerSpecies now also validates every
+  move word, so a party with a non-static word is refused whole, before any
+  insertion; the loader keeps a defensive empty-slot fallback and gives later
+  slots their PP.
+- Battle Tower and Factory compact records (dad307688): 11 bytes (species word,
+  item byte, four move words). The expander validates all four words before it
+  acquires a species handle or writes the temp mon, so a refusal is atomic and
+  leaves the handle table untouched. The Factory reuses the same pools and its
+  full records stay byte-based. All six members, generation and the final
+  Mewtwo override were tested.
+- Evolution move table (ded074152) and Dratini gift movesets (59bc42ba3).
+- Pokedex moves pages (9a37f21ef): the level-up and egg pages used two-byte and
+  one-byte strides. They now read three-byte and word entries; a non-static
+  word leaves its row blank but still counts in the page, so paging is
+  unchanged. Compared screen by screen with the baseline for eight species
+  (all reachable pages). The TM and tutor pages go through GetTMHMMove.
+- Key guards (e8fd90329): CheckLvlUpMoves, OW_CheckLvlUpMoves and inheritance
+  refuse a live key above NUM_ATTACKS.
+
+Remaining unconverted consumers (tracked for M5d, before activation): the
+201 direct Moves/MoveNames/MoveDescriptions users, battle and AI move bytes,
+PutativeTMHMMove and the other byte roots, the Learn/LearnMove and Move Deleter
+paths, field-move menu values (MonMenuOptions), tutor script values
+(setval MTnn_MOVE into wScriptVar), the metronome exception list, the bad egg
+template, the egg tutor's static species pointer lookup, Tower and Factory live
+structs, and the link wire. None is touched here. GetTMHMMove callers do not
+test a refusal; with production words that cannot occur, and M5d must add the
+check when it activates handles.
+
+Deferred gameplay tests (need M5d handles): on-screen Reminder, tutor and egg
+tutor navigation with extended moves, real-handle ownership of Reminder and
+Tower lists, link boundary conversion, Factory generation with real handles.
+
+Verification against e2c61bd37 (baseline ROMs rebuilt in /tmp/base): baseline
+learnsets, TM table and evolution moves compared entry by entry; trainer and
+Tower records compared byte for byte after widening. New tests (test_m5b.py,
+20 cases; 13 run on production and static, 17 on fixtures, plus three
+production-only Pokedex page tests) cover FillMoves,
+Reminder order, dedupe and bound, egg moves, TM/HM compatibility, inheritance,
+level-up checks, trainer words and refusal, Tower refusal, evolution moves,
+Dratini and the Pokedex pages. Existing trainer, facility and preflight tests were updated for word
+moves without weakening them. Clean builds of production, fixtures, static and
+debug have no warnings. Suites on the final production build: production 656
+(migration, battle, save/reload, harness: 564 passed, 90 skipped, 1 expected
+failure, the Gauntlet EXP setting), other production 444. Fixtures (268 cases)
+and static (652) ran in full before the last commit (the Pokedex pages);
+afterwards test_m5b, trainer and facility tests were re-run on both. Content
+tools 9, probe pass. Five benchmark repeats give 27 / 11 / 11 / 191, identical
+to the baseline.
+Caveats: the unavailable-species tests in test_m3b_trainers and
+test_m3b_facilities (word 257 must be unavailable) are production and static
+only and fail on the fixtures ROM, as at the baseline; they are not in the
+fixtures suite. test_m3b_gifts macro test shells out to rgbasm and reports a
+failure only when the runner lacks rgbasm on PATH (it passes with it).
+
+Memory: ROM stays 2 MiB. ROMX free space production 492,929 -> 490,280
+(-2,649 bytes), fixtures 491,913 -> 489,235 (-2,678), static 496,330 ->
+493,681 (-2,649). ROM0, WRAM, HRAM and SRAM free space are unchanged. The 5,878
+RAM symbols keep their addresses; two labels (wRemindWordCount, wRemindWords)
+were added inside the wd002 union. 32 KiB SRAM, all 320 PC slots and the save
+format are unchanged.
+
+Next: M5c after review (animation conversion). Do not activate dynamic moves.

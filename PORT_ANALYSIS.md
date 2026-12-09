@@ -1,6 +1,6 @@
 # Johto Frontier — Phase M0 analysis
 
-**Current status (M5a checkpoint).** M0-M4 are completed and approved; last approved baseline `1d3d308e2`. Production uses dynamic species handles (installed words through 512). Dynamic moves are not enabled; moves and items stay static 8-bit IDs. Current production benchmarks are 27 / 11 / 11 / 191 frames; the original 27 / 8 / 8 / 199 figures below are historical. PC expansion is postponed until after M9. Statements below that say species conversion is pending, or that M4 is open, are superseded history, not current blockers. The sections that follow are the original M0 text and later dated records; their test counts are not rewritten.
+**Current status (M5b checkpoint).** M0-M5a are completed and approved; last approved baseline `e2c61bd37`. Production uses dynamic species handles (installed words through 512). Dynamic moves are not enabled; moves and items stay static 8-bit IDs. Current production benchmarks are 27 / 11 / 11 / 191 frames; the original 27 / 8 / 8 / 199 figures below are historical. PC expansion is postponed until after M9. Statements below that say species conversion is pending, or that M4 is open, are superseded history, not current blockers. The sections that follow are the original M0 text and later dated records; their test counts are not rewritten.
 
 **Recommendation for review** — Keep Johto Frontier as the base. Introduce shared lookup infrastructure, activate species first, validate it, then activate moves. Keep items byte-sized. The first design gate is a memory plan that preserves storage capacity, save recovery and live IDs. No engine changes are part of M0.
 
@@ -3053,3 +3053,23 @@ bound of 207 of 230 handles including 18 locks, 16 recent and one pending
 acquisition. Link staging stays outside the roots (boundary conversion) and the
 Move Reminder list must hold stable words. Gameplay ownership proofs wait for
 M5d. Consumers stay static until M5b; benchmark 27 / 11 / 11 / 191 is unchanged.
+
+## M5b — Move source records and producers
+
+ROM move records are stable words: level-up learnsets (level byte plus word,
+level 0 ends), egg move lists, the TM/HM/tutor table, explicit trainer party
+moves (item byte, then four words), Battle Tower compact records (11 bytes),
+the evolution move table, the Dratini gift movesets and the Pokedex level-up and egg pages. Every reader validates
+the full word at the static live boundary and refuses an extended word rather
+than truncating or substituting it; learnset-style readers skip it and keep
+parsing, trainer parties are refused whole before insertion, and a Tower record
+is refused before any species handle is acquired. The Move Reminder keeps a
+bounded list of 16 stable words (plus a scratch slot) inside the existing wd002
+union member (53 of 54 bytes, link-time asserted), deduplicates by full word
+and publishes only static IDs to the unchanged byte menu, so no handle is
+allocated and the 207 of 230 bound from M5a is unchanged. Dynamic moves stay
+inactive. Remaining static consumers (Moves users, battle, AI, byte roots,
+field-move menu values, tutor script values, metronome list, link wire) are
+tracked in PORT_PROGRESS.md for M5d. Benchmarks 27 / 11 / 11 / 191 are
+unchanged; ROMX free space falls by about 2.6 KiB (2,649 bytes in production); WRAM, SRAM, the save format
+and all 320 PC slots are unchanged.
