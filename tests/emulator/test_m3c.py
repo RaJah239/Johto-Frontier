@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 import pytest
-from harness import Game, IS_DYNAMIC, live_species, species_word
+from harness import Game, IS_DYNAMIC, HAS_FIXTURES, live_species, species_word
 from opening import reach_town
 from test_battle import call_rom_routine as call
 
@@ -190,7 +190,7 @@ def test_word_selection_reserved_values_bounds_and_no_low_byte_alias(game):
         word(g,'wDexListingScrollOffset16',pos);g.write('wDexListingCursor',b'\0')
         call(g,'Pokedex_GetSelectedMon')
         assert word(g,'wDexSelectedIndex')==(0 if value in (0,0xFFFE,0xFFFF) else value)
-        assert species_word(g,g.read('wTempSpecies')[0])==(1 if value==1 else 0)
+        assert species_word(g,g.read('wTempSpecies')[0])==(value if value==1 or (HAS_FIXTURES and value in (255,256,257)) else 0)
     for pos in (8,255,256,511,512,65535):
         call(g,'Pokedex_ReadOrderWord',bc=pos)
         assert g.gb.register_file.F&16
@@ -518,7 +518,8 @@ def test_grid_word_cache_and_high_numbers_do_not_alias_live_ids(game):
     word(g,'wDexListingEnd16',4);g.write('wDexGridTopRow',b'\0')
     call(g,'DexGrid_BuildCellCache',wram_bank=5)
     assert g.read('wDexGridCellIndexes',8)==b''.join(n.to_bytes(2,'little') for n in values)
-    assert g.read('wDexGridCellMon',4)==bytes([live_species(g,1),0,0,0])
+    cells=[1]+[v for v in values[1:] if HAS_FIXTURES and v in (255,256,257)]
+    assert g.read('wDexGridCellMon',4)==bytes([live_species(g,v) for v in cells]+[0]*(4-len(cells)))
     assert g.read('wDexGridCellFlags',4)[1:]==bytes(3)
     numbers=[]
     g.gb.hook_register(*g.symbol('DexGrid_NumberStringWord'),lambda _:numbers.append(g.gb.register_file.HL),None)
@@ -527,7 +528,7 @@ def test_grid_word_cache_and_high_numbers_do_not_alias_live_ids(game):
     assert numbers==values
     word(g,'wDexGridIndex16',1)
     call(g,'DexGrid_GetIndexSpecies',wram_bank=5)
-    assert g.gb.register_file.A==0
+    assert g.gb.register_file.A==(live_species(g,257) if HAS_FIXTURES and IS_DYNAMIC else 0)
     assert word(g,'wDexGridSpeciesIndex')==257
 
 
