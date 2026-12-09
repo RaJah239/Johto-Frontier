@@ -122,7 +122,14 @@ BattleFactory_SaveParty:
 IF DEF(DYNAMIC_SPECIES)
 ; Stored list = word high bytes, record = word low: stable global words, never handles.
 	dec hl
+	push hl
 	call BattleFactory_LiveToStored
+IF DEF(DYNAMIC_MOVES)
+	pop hl
+	call BattleFactory_MovesToStored
+ELSE
+	pop hl
+ENDC
 	jmp CloseSRAM
 ELSE
 	xor a
@@ -478,6 +485,40 @@ BattleFactory_LiveToStored:
 	jr nz, .low
 	ret
 
+IF DEF(DYNAMIC_MOVES)
+; HL = stored count byte (SRAM open). Records follow the count, the six-byte
+; list and the end byte. Live move handles become one-byte static IDs; a move
+; without one is cleared rather than ever persisting a handle.
+BattleFactory_MovesToStored:
+	ld de, 1 + PARTY_LENGTH + 1
+	add hl, de
+	ld d, h
+	ld e, l
+	ld c, PARTY_LENGTH
+.record
+	push bc
+	push de
+	ld b, 0
+	newfarcall DynLinkMoves
+	pop de
+	jr nc, .ok
+	ld hl, MON_MOVES
+	add hl, de
+	xor a
+	rept NUM_MOVES
+		ld [hli], a
+	endr
+.ok
+	ld hl, PARTYMON_STRUCT_LENGTH
+	add hl, de
+	ld d, h
+	ld e, l
+	pop bc
+	dec c
+	jr nz, .record
+	ret
+ENDC
+
 ; The stored image was just copied to WRAM: list = word high bytes, record =
 ; low byte. Acquire a handle per member and write it to both places.
 BattleFactory_StoredToLive:
@@ -535,7 +576,11 @@ BattleFactory_StoredToLive:
 	jr z, .failed
 	dec b
 	jr nz, .check
+IF DEF(DYNAMIC_MOVES)
+	jr BattleFactory_StoredMovesToLive
+ELSE
 	ret
+ENDC
 .failed
 	xor a
 	ld [wPartyCount], a
@@ -543,4 +588,51 @@ BattleFactory_StoredToLive:
 	ld [wPartySpecies], a
 	ld [wPartyMon1Species], a ; the list is rebuilt from the records
 	ret
+
+IF DEF(DYNAMIC_MOVES)
+; The stored records hold one-byte static move IDs, never handles. Reserve the
+; handles for every move first (at most one collection), then bind them in
+; place; a member that cannot be bound leaves no half-built team.
+BattleFactory_StoredMovesToLive:
+	ld hl, wPartyMons + MON_MOVES
+	ld bc, PARTYMON_STRUCT_LENGTH
+	ld d, PARTY_LENGTH
+	ld e, 0
+.count
+	push hl
+	rept NUM_MOVES
+		ld a, [hli]
+		and a
+		jr z, .empty\@
+		inc e
+.empty\@
+	endr
+	pop hl
+	add hl, bc
+	dec d
+	jr nz, .count
+	ld a, e
+	and a
+	jr z, .moves_done
+	newfarcall DynReserveMoves
+	jr c, BattleFactory_StoredToLive.failed
+.moves_done
+	ld de, wPartyMons
+	ld c, PARTY_LENGTH
+.bind
+	push bc
+	push de
+	ld b, 1
+	newfarcall DynLinkMoves
+	pop de
+	pop bc
+	jr c, BattleFactory_StoredToLive.failed
+	ld hl, PARTYMON_STRUCT_LENGTH
+	add hl, de
+	ld d, h
+	ld e, l
+	dec c
+	jr nz, .bind
+	ret
+ENDC
 ENDC

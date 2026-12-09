@@ -206,3 +206,25 @@ def test_pc_read_failure_publishes_no_partial_moveset(town):
         # Only the Bad Egg template's own Tackle is bound: none of the record's words.
         assert stored_words(g) == [TACKLE, 0, 0, 0]
         assert table_words(g)[1] == TACKLE and g.read('wMoveIndexTableUsedSlots')[0] == 1
+
+
+def test_factory_sram_stores_static_moves_never_handles(town):
+    from test_m3d4b1 import TEMPLATES
+    offers = bytes.fromhex(TEMPLATES['offers'])
+    with Game() as g:
+        prep(g, town, {})
+        # Pre-bind the template's moves at scattered handles so a handle that
+        # leaked into SRAM could not equal the static ID it stands for.
+        for i, move in enumerate(sorted({m for n in range(6) for m in offers[9 + n * 48 + 1:9 + n * 48 + 5] if m})):
+            bind_move(g, move, 200 - 13 * i)
+        g.write('sBattleFactoryOffers', offers)
+        before = g.read('wMoveIndexTableUsedSlots')[0]
+        call(g, 'BattleFactory_LoadOffers', ie=1)
+        assert not g.gb.register_file.F & 0x10
+        live = [m for n in range(6) for m in g.read('wPartyMon%dMoves' % (n + 1), 4)]
+        assert all(h == 0 or 1 <= h <= 230 for h in live)
+        assert [m for n in range(6) for m in offers[9 + n * 48 + 1:9 + n * 48 + 5]] != live
+        g.write('sBattleFactoryOffers', bytes(len(offers)))
+        call(g, 'BattleFactory_SaveOffers', ie=1)
+        assert g.read('sBattleFactoryOffers', len(offers)) == offers
+        assert g.read('wMoveIndexTableUsedSlots')[0] >= before

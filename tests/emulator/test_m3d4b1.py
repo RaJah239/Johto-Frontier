@@ -106,7 +106,7 @@ def test_random_preflight_checks_whole_pool_without_consuming_randomness(state, 
         bank, addr = g.symbol('RandomTrainerPools')
         g.gb.memory[bank, addr:addr + 3] = [7, 0, 0x40]
         g.gb.memory[6, 0x4000:0x4003] = [size, 0, 255]
-        raw = b'\x02' + record(0) + b'\xfe' + record(0, 257) + b'\xfe\xff'
+        raw = b'\x02' + record(0) + b'\xfe' + record(0, 0x1ff if HAS_FIXTURES else 257) + b'\xfe\xff'
         g.gb.memory[7, 0x4000:0x4000 + len(raw)] = raw
         g.write('wTrainerGroupBank', b'\x06')
         counts = count_calls(g, ['RandomRange', 'TryAddMonToParty'])
