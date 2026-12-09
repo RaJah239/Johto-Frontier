@@ -58,11 +58,7 @@ GiveDratini:
 
 	; get the PP of the new move
 	dec a
-	ld hl, Moves + MOVE_PP
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_PP
 
 	; get the address of the move's PP and update the PP
 	ld hl, MON_PP - MON_MOVES

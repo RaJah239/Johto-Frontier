@@ -262,7 +262,7 @@ MoveDetailsMenu_PrintMoveName:
 	push de
 	ld a, [wMenuSelection]
 	ld [wNamedObjectIndex], a
-	call GetMoveName
+	call GetStaticMoveName
 	pop hl
 	jmp PlaceString
 
@@ -278,11 +278,7 @@ MoveDetailsMenu_PrintPP:
 	push de
 
 	ld a, [wMenuSelection]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_PP) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field_1 MOVE_PP
 	ld [wBuffer1], a
 	ld hl, wStringBuffer1 + 9
 	ld de, wBuffer1
@@ -326,7 +322,7 @@ MoveDetailsMenu_PrintMoveDetails:
 	dec a
 	ld [wCurSpecies], a
 	hlcoord 1, 15
-	predef PrintMoveDescription
+	predef_static_move_desc
 
 	ld a, [wCurSpecies]
 	ld b, a
@@ -340,11 +336,7 @@ MoveDetailsMenu_PrintMoveDetails:
 	farcall MoveStatBadges_Stage
 
 	ld a, [wMenuSelection]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_CHANCE) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field_1 MOVE_CHANCE
 	cp 1
 	jr c, .print_null_chance
 	call ConvertPercentages
@@ -377,11 +369,7 @@ MoveDetailsMenu_PrintMoveDetails:
 	jr c, .print_null_accuracy
 .base_accuracy
 	ld a, [wMenuSelection]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_EFFECT) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field_1 MOVE_EFFECT
 	cp EFFECT_THUNDER
 	jr z, .check_rain_accuracy
 	cp EFFECT_HURRICANE
@@ -398,22 +386,14 @@ MoveDetailsMenu_PrintMoveDetails:
 
 .check_perfect_accuracy
 	ld a, [wMenuSelection]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_EFFECT) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field_1 MOVE_EFFECT
 
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
 	jr c, .print_null_accuracy
 
 	ld a, [wMenuSelection]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_ACC) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field_1 MOVE_ACC
 	call ConvertPercentages
 .print_accuracy_value
 	ld [wBuffer1], a
@@ -432,11 +412,7 @@ MoveDetailsMenu_PrintMoveDetails:
 
 .print_power
 	ld a, [wMenuSelection]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_POWER) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field_1 MOVE_POWER
 	cp 2
 	jr c, .print_null_power
 	ld [wBuffer1], a
@@ -524,13 +500,13 @@ MoveDetailsMenu_PreviewMove:
 	predef PlaceGraphic
 	ld a, [wMenuSelection]
 	ld [wNamedObjectIndex], a
-	call GetMoveName
+	call GetStaticMoveName
 	hlcoord 1, 13
 	call PlaceString
 	ld a, [wMenuSelection]
 	ld [wCurSpecies], a
 	hlcoord 1, 15
-	predef PrintMoveDescription
+	predef_static_move_desc
 	ldh a, [hCGB]
 	and a
 	jr z, .copy_preview

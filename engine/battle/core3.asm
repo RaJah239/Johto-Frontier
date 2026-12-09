@@ -222,12 +222,7 @@ _MoveInfoBox:
 	jr z, .rain_accuracy
 .check_perfect_accuracy
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-
-	ld hl, (Moves + MOVE_EFFECT) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field_1 MOVE_EFFECT
 
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
@@ -241,12 +236,7 @@ _MoveInfoBox:
 
 .imperfect
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-
-	ld hl, (Moves + MOVE_ACC) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field_1 MOVE_ACC
 
 	call ConvertPercentages
 	jr .print_accuracy

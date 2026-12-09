@@ -136,7 +136,7 @@ Pokedex_Print_NextLvlMoves:
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte
 	ld [wNamedObjectIndex], a
-	call GetMoveName
+	call GetStaticMoveName
 	hlcoord 7, 9
 	call DexEntry_adjusthlcoord
 	push bc
@@ -186,7 +186,7 @@ Pokedex_PrintTMs:
 	pop bc
 	and a
 	jr z, .notcompatible
-	call GetMoveName
+	call GetStaticMoveName
 	push bc ; our count is in c
 	hlcoord 7, 9
 	call DexEntry_adjusthlcoord
@@ -289,7 +289,7 @@ Pokedex_PrintMTs:
 	pop bc
 	and a
 	jr z, .notcompatible
-	call GetMoveName
+	call GetStaticMoveName
 	push bc ; our count is in c
 	hlcoord 3, 9
 	call DexEntry_adjusthlcoord
@@ -418,7 +418,7 @@ Pokedex_Print_Egg_moves:
 	jr c, .counted ; its row stays blank
 	push hl
 	ld [wNamedObjectIndex], a ; all the "Name" Funcs use this 
-	call GetMoveName ; returns the string pointer in de
+	call GetStaticMoveName ; returns the string pointer in de
 	hlcoord 3, 9
 	call DexEntry_adjusthlcoord
 	push bc

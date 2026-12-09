@@ -16,11 +16,7 @@ ShowBattleMoveInfo:
 	farcall BattleMoveStatEffBadge_Show
 
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_CHANCE) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field_1 MOVE_CHANCE
 	cp 1
 	jr c, .no_eff
 	call ConvertPercentages

@@ -93,11 +93,7 @@ AIDrain_HasDrainMove:
 	push hl
 	push bc
 	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_EFFECT
 	pop bc
 	pop hl
 	cp EFFECT_LEECH_HIT
@@ -185,12 +181,9 @@ AIDrain_CheckSlot:
 	push bc
 	ld a, b
 	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
+	move_record_begin
 	ld de, wEnemyMoveStruct
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	move_record_end
 	pop bc
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a

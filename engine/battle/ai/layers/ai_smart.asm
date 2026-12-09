@@ -2508,12 +2508,9 @@ AI_Smart_Paralyze:
 	push hl
 	push bc
 	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
+	move_record_begin
 	ld de, wEnemyMoveStruct
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	move_record_end
 	pop bc
 	pop hl
 	ld a, [wEnemyMoveStruct + MOVE_POWER]

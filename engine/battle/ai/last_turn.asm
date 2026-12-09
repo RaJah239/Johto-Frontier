@@ -113,11 +113,7 @@ AI_LastTurn:
 	push hl
 	push bc
 	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_EFFECT
 	pop bc
 	pop hl
 	ret

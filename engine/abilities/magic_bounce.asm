@@ -237,9 +237,15 @@ AI_MagicBounceWelcome::
 	push bc
 	ld a, c
 	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
+IF DEF(DYNAMIC_MOVES)
+	ld d, a
+	move_field MOVE_POWER
+	and a
+	jr nz, .not_status
+	ld a, d
+	move_field MOVE_EFFECT
+ELSE
+	move_record_begin
 	push hl
 	ld bc, MOVE_POWER
 	add hl, bc
@@ -252,6 +258,7 @@ AI_MagicBounceWelcome::
 	add hl, bc
 	ld a, BANK(Moves)
 	call GetFarByte
+ENDC
 	ld hl, MagicBounceEffects
 	call IsInByteArray
 	jr c, .found

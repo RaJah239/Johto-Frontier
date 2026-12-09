@@ -106,12 +106,9 @@ EnemyMoveSlotHasNoEffect:
 	add hl, bc
 	ld a, [hl]
 	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
+	move_record_begin
 	ld de, wEnemyMoveStruct
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	move_record_end
 	pop bc
 
 ; status moves aimed at a Magic Bounce player mon bounce back

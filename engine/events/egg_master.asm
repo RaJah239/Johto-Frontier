@@ -29,7 +29,7 @@ EggMaster:
     jr c, .loop_party_menu
     ld a, [wMenuSelection]
     ld [wNamedObjectIndex], a
-    call GetMoveName
+    call GetStaticMoveName
     call CopyName1
     predef LearnMove
     ld a, b

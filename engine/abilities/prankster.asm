@@ -27,11 +27,7 @@ PranksterIsStatusMove:
 ; z if move a is a status move. Preserves bc.
 	push bc
 	dec a
-	ld hl, Moves + MOVE_TYPE
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_TYPE
 	pop bc
 	and ~TYPE_MASK
 	cp STATUS

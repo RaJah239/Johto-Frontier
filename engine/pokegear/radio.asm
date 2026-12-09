@@ -992,7 +992,7 @@ GetBuenasPassword:
 
 .Move:
 	call .GetTheIndex
-	jmp GetMoveName
+	jmp GetStaticMoveName
 
 .GetTheIndex:
 	ld h, 0

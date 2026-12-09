@@ -19,6 +19,16 @@ CheckPlayerMoveTypeMatchups:
 	jr z, .exit
 	push hl
 	dec a
+IF DEF(DYNAMIC_MOVES)
+	push bc
+	ld b, a
+	move_field MOVE_POWER
+	and a
+	jr z, .no_power
+	ld a, b
+	move_field MOVE_TYPE
+	pop bc
+ELSE
 	ld hl, Moves + MOVE_POWER
 	newfarcall GetMoveAttr
 	and a
@@ -26,6 +36,7 @@ CheckPlayerMoveTypeMatchups:
 
 	inc hl
 	newfarcall GetMoveByte
+ENDC
 	ld hl, wEnemyMonType
 	newfarcall CheckTypeMatchup
 	ld a, [wTypeMatchup]
@@ -52,6 +63,10 @@ CheckPlayerMoveTypeMatchups:
 	pop hl
 	jr .done
 
+IF DEF(DYNAMIC_MOVES)
+.no_power
+	pop bc
+ENDC
 .next
 	pop hl
 	dec d

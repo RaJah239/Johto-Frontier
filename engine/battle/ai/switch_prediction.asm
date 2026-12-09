@@ -49,11 +49,7 @@ AI_PredictSwitchIn:
 	push de
 	call .SlotMove
 	dec a
-	ld hl, Moves + MOVE_POWER
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_POWER
 	pop de
 	pop bc
 	and a
@@ -157,11 +153,7 @@ AI_PredictSwitchIn:
 	push de
 	call .SlotMove
 	dec a
-	ld hl, Moves + MOVE_TYPE
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_TYPE
 	and TYPE_MASK
 	ld hl, wAIPredictTypes
 	newfarcall CheckTypeMatchup
@@ -255,11 +247,7 @@ AI_WallingSwitchIn::
 	push bc
 	push de
 	dec a
-	ld hl, Moves + MOVE_POWER
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_POWER
 	pop de
 	pop bc
 	and a

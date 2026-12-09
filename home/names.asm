@@ -246,6 +246,17 @@ GetTMHMName::
 INCLUDE "home/hm_moves.asm"
 
 GetMoveName::
+; wNamedObjectIndex = a live move byte (a static ID except in the DYNAMIC_MOVES
+; development build, where it is a handle).
+IF DEF(DYNAMIC_MOVES)
+	push hl
+	newfarcall DynGetMoveName
+	pop hl
+	ret
+ENDC
+
+GetStaticMoveName::
+; wNamedObjectIndex = a static move ID (a table or menu value, never a handle).
 	push hl
 
 	ld a, MOVE_NAME

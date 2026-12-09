@@ -76,11 +76,20 @@ GaleWingsMoveByte:
 ; a = the byte of move a at hl (Moves + MOVE_*). Preserves bc and de.
 	push bc
 	push de
+IF DEF(DYNAMIC_MOVES)
+	ld b, a
+	ld a, l
+	sub LOW(Moves)
+	ld c, a
+	ld a, b
+	newfarcall DynGetMoveField
+ELSE
 	dec a
 	ld bc, MOVE_LENGTH
 	call AddNTimes
 	ld a, BANK(Moves)
 	call GetFarByte
+ENDC
 	pop de
 	pop bc
 	ret

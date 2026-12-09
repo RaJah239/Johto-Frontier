@@ -17,7 +17,7 @@ AppendTMHMMoveName::
 	ld a, [wTempTMHM]
 ; wStringBuffer1 = move name
 	ld [wNamedObjectIndex], a
-	call GetMoveName
+	call GetStaticMoveName
 ; hl = item name buffer
 	pop hl
 ; append wStringBuffer1 to item name buffer

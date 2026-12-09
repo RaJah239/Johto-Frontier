@@ -12,7 +12,7 @@ MoveTutor:
 	ld [wPutativeTMHMMove], a
 
 .Continue: ; ref'd by MoveTutor2
-	call GetMoveName
+	call GetStaticMoveName
 	call CopyName1
 	farcall ChooseMonToLearnTMHM
 	jr c, .cancel

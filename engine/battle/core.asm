@@ -721,11 +721,7 @@ INCLUDE "data/abilities/speed_abilities/preempt_zen_headbutt_mons.asm"
 GetMoveEffect:
 	ld a, b
 	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_EFFECT
 	ld b, a
 	ret
 

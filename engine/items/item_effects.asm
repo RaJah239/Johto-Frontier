@@ -3212,11 +3212,7 @@ GetMaxPPOfMove:
 	dec a
 
 	push hl
-	ld hl, Moves + MOVE_PP
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_PP
 	ld b, a
 	ld de, wStringBuffer1
 	ld [de], a

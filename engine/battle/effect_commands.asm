@@ -6768,11 +6768,8 @@ GetMoveAttr:
 
 GetMoveData:
 ; Copy move struct a to de.
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	jmp FarCopyBytes
+	move_record_begin
+	move_record_tail
 
 GetMoveByte:
 	ld a, BANK(Moves)

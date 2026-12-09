@@ -476,12 +476,9 @@ FillPP:
 	push hl
 	push de
 	push bc
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
+	move_record_begin
 	ld de, wStringBuffer1
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	move_record_end
 	pop bc
 	pop de
 	pop hl

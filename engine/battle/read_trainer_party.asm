@@ -320,11 +320,7 @@ rept NUM_MOVES
 .got_move\@
 	push hl
 	dec a
-	ld hl, Moves + MOVE_PP
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte ; a = base PP
+	move_field MOVE_PP
 	pop hl
 	ld c, a ; c = base PP
 ; each PP-Up adds base/5 PP (per-up amount capped at 7), as in ComputeMaxPP
@@ -785,11 +781,7 @@ ENDC
 	push hl
 	push bc
 	dec a
-	ld hl, Moves + MOVE_PP
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_PP
 	pop bc
 	pop hl
 

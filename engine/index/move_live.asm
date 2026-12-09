@@ -233,3 +233,41 @@ DynStaticMoveToLive::
 	pop de
 	pop bc
 	ret
+
+; A = static move ID (1..NUM_ATTACKS), C = MOVE_* offset -> A = field byte. For
+; values that come from static tables and menus and are not handles. 0 or an ID
+; above NUM_ATTACKS (including the fixture words 254 and 255) gives carry and
+; A = 0. Preserves BC, DE, HL.
+DynStaticMoveField::
+	and a
+	jr z, .fail_plain
+	cp NUM_ATTACKS + 1
+	jr nc, .fail_plain
+	push bc
+	push de
+	push hl
+	ld l, a
+	ld h, 0
+	call GetMoveWordField
+	pop hl
+	pop de
+	pop bc
+	ret
+.fail_plain
+	xor a
+	scf
+	ret
+
+; A = static move ID -> DE = description, B = bank. 0 or an ID above NUM_ATTACKS
+; gets the first description. Clobbers A, BC, DE, HL.
+DynGetStaticMoveDescription::
+	ld l, a
+	ld h, 0
+	and a
+	jr z, .first
+	cp NUM_ATTACKS + 1
+	jr c, .go
+.first
+	ld l, 1
+.go
+	jmp GetMoveWordDescription

@@ -445,7 +445,7 @@ LearnEvolutionMove:
 	ld a, d
 	ld [wPutativeTMHMMove], a
 	ld [wNamedObjectIndex], a
-	call GetMoveName
+	call GetStaticMoveName
 	call CopyName1
 	predef LearnMove
 	ld a, [wCurPartySpecies]
@@ -586,7 +586,7 @@ ENDC
 	ld a, d
 	ld [wPutativeTMHMMove], a
 	ld [wNamedObjectIndex], a
-	call GetMoveName
+	call GetStaticMoveName
 	call CopyName1
 	predef LearnMove
 	pop hl
@@ -704,11 +704,7 @@ ENDC
 	add hl, de
 	push hl
 	dec a
-	ld hl, Moves + MOVE_PP
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_PP
 	pop hl
 	ld [hl], a
 	pop hl

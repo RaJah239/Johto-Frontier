@@ -1268,11 +1268,7 @@ PlaceMoveData:
 
 ; Print move effect chance
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_CHANCE) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field_1 MOVE_CHANCE
 	cp 1
 	jr c, .if_null_chance
 	call ConvertPercentages
@@ -1303,11 +1299,7 @@ PlaceMoveData:
 	newfarcall SpeciesHasSureHitAbility
 	jr c, .perfect_accuracy
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_EFFECT) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field_1 MOVE_EFFECT
 
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
@@ -1322,11 +1314,7 @@ PlaceMoveData:
 
 .imperfect
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_ACC) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field_1 MOVE_ACC
 
 	Call ConvertPercentages
 	ld [wBuffer1], a
@@ -1338,8 +1326,9 @@ PlaceMoveData:
 	hlcoord 7, 8
 
 .done_accuracy:
-; Show the move's category and type icons
+; Show the move's category and type icons (the icon code reads static IDs)
 	ld a, [wCurSpecies]
+	live_move_to_static
 	ld b, a
 	ld c, MOVE_SCREEN_ICON_PAL
 	lb de, 13, 10
@@ -1352,11 +1341,7 @@ PlaceMoveData:
 ; Print move power
 	ld a, [wCurSpecies]
 	dec a
-	ld hl, Moves + MOVE_POWER
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_POWER
 	hlcoord 5, 13
 	cp 2
 	jr c, .no_power

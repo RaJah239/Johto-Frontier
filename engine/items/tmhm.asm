@@ -63,7 +63,7 @@ AskTeachTMHM:
 	jr .NotTMHM
 .known_move
 	ld [wPutativeTMHMMove], a
-	call GetMoveName
+	call GetStaticMoveName
 	call CopyName1
 
 ; The standard speech box replaces the move details directly.
@@ -276,11 +276,7 @@ TMHM_ShowTMMoveDescription:
 
 ; Print move effect chance
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_CHANCE) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field_1 MOVE_CHANCE
 	cp 1
 	jr c, .if_null_chance
 	call ConvertPercentages
@@ -302,11 +298,7 @@ TMHM_ShowTMMoveDescription:
 .skip_null_chance
 ; Print move accuracy
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_EFFECT) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field_1 MOVE_EFFECT
 
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
@@ -320,11 +312,7 @@ TMHM_ShowTMMoveDescription:
 
 .imperfect
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_ACC) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field_1 MOVE_ACC
 
 	Call ConvertPercentages
 	ld [wBuffer1], a
@@ -345,11 +333,7 @@ TMHM_ShowTMMoveDescription:
 ; Print move power
 	ld a, [wCurSpecies]
 	dec a
-	ld hl, Moves + MOVE_POWER
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field MOVE_POWER
 	hlcoord 5, 13
 	cp 2
 	jr c, .no_power
@@ -366,7 +350,7 @@ TMHM_ShowTMMoveDescription:
 ; Print move description
 .description
 	hlcoord 1, 15
-	predef PrintMoveDescription
+	predef_static_move_desc
 	farcall LoadTMHMIconPalette
 	jr .commit
 
@@ -574,7 +558,7 @@ TMHM_DisplayPocketItems:
 	predef GetTMHMMove
 	ld a, [wNamedObjectIndex]
 	ld [wPutativeTMHMMove], a
-	call GetMoveName
+	call GetStaticMoveName
 	pop hl
 	ld bc, 3
 	add hl, bc

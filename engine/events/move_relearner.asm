@@ -67,7 +67,7 @@ MoveRelearner:
 	; name in some of the text boxes while learning a move.
 	ld a, [wMenuSelection]
 	ld [wNamedObjectIndex], a
-	call GetMoveName
+	call GetStaticMoveName
 	call CopyName1
 
 ; Begins the process of learning a move.

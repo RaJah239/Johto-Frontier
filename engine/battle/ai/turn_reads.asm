@@ -127,9 +127,15 @@ AI_PlayerLockedIntoWeakMove:
 	push de
 	push bc
 	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
+IF DEF(DYNAMIC_MOVES)
+	ld d, a
+	move_field MOVE_POWER
+	and a
+	jr z, .yes ; a status move
+	ld a, d
+	move_field MOVE_TYPE
+ELSE
+	move_record_begin
 	push hl
 	ld bc, MOVE_POWER
 	add hl, bc
@@ -142,6 +148,7 @@ AI_PlayerLockedIntoWeakMove:
 	add hl, bc
 	ld a, BANK(Moves)
 	call GetFarByte
+ENDC
 	and TYPE_MASK
 	ld b, a
 	ldh a, [hBattleTurn]

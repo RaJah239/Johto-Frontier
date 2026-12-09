@@ -65,11 +65,7 @@ LearnMove:
 	push hl
 	push de
 	dec a
-	ld hl, Moves + MOVE_PP
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_PP
 	pop de
 	pop hl
 

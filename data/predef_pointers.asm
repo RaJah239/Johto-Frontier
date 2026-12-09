@@ -59,3 +59,6 @@ PredefPointers::
 	add_predef GetMonTypeIndex
 	add_predef PrintEnemyMonTypes
 	add_predef PrintTempMonLevelUpStats
+IF DEF(DYNAMIC_MOVES)
+	add_predef PrintStaticMoveDescription
+ENDC

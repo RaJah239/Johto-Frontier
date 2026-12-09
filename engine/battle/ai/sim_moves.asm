@@ -375,9 +375,14 @@ MSim_EncoreMoveOK:
 	cp ENCORE
 	jr z, .no
 	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
+IF DEF(DYNAMIC_MOVES)
+	push af
+	move_field MOVE_EFFECT
+	ld e, a
+	pop af
+	move_field MOVE_POWER
+ELSE
+	move_record_begin
 	push hl
 	ld bc, MOVE_EFFECT
 	add hl, bc
@@ -389,6 +394,7 @@ MSim_EncoreMoveOK:
 	add hl, bc
 	ld a, BANK(Moves)
 	call GetFarByte
+ENDC
 	and a
 	ld a, e
 	jr z, .status
@@ -616,11 +622,7 @@ AI_LastingValue::
 	push bc
 	ld a, b
 	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_EFFECT
 	pop bc
 	ld hl, .Hazards
 .hazard_loop

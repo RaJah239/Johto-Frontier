@@ -336,16 +336,18 @@ ELSE
 ENDC
 ENDM
 
-; A = live move, C = MOVE_* offset -> A = field byte. Release: the original
-; dec a / AddNTimes / GetFarByte sequence. Clobbers like that sequence (A, BC, HL).
-MACRO get_move_field
+; A = zero-based move index (the live move byte minus one, as every caller
+; loads it) -> A = field \1 (a MOVE_* offset). Release: the original
+; AddNTimes / GetFarByte sequence (clobbers A, BC, HL). Dynamic moves: the live
+; byte is resolved to its word; an unresolved move returns carry and A = 0
+; (clobbers A, C).
+MACRO move_field
 IF DEF(DYNAMIC_MOVES)
+	inc a
+	ld c, \1
 	newfarcall DynGetMoveField
 ELSE
-	dec a
-	ld hl, Moves
-	ld b, 0
-	add hl, bc
+	ld hl, Moves + \1
 	ld bc, MOVE_LENGTH
 	call AddNTimes
 	ld a, BANK(Moves)
@@ -390,5 +392,108 @@ IF DEF(DYNAMIC_MOVES)
 	newfarcall MainlineAcquireMove
 ELSE
 	ld a, l
+ENDC
+ENDM
+
+; Like move_field, for a static move ID (a table or menu value that is not a
+; handle). A = zero-based static ID. Release: identical to move_field.
+MACRO static_move_field
+IF DEF(DYNAMIC_MOVES)
+	inc a
+	ld c, \1
+	newfarcall DynStaticMoveField
+ELSE
+	ld hl, Moves + \1
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+	ld a, BANK(Moves)
+	call GetFarByte
+ENDC
+ENDM
+
+; Copy a move record (MOVE_LENGTH bytes) to DE: A = zero-based live move index,
+; DE loaded after move_record_begin and before move_record_end. Release: the
+; original AddNTimes / FarCopyBytes sequence. Dynamic moves: the live byte is
+; resolved to its word and the record copied (an unresolved move zero-fills).
+MACRO move_record_begin
+IF DEF(DYNAMIC_MOVES)
+	inc a
+ELSE
+	ld hl, Moves
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+ENDC
+ENDM
+
+MACRO move_record_end
+IF DEF(DYNAMIC_MOVES)
+	newfarcall DynGetMoveData
+ELSE
+	ld a, BANK(Moves)
+	call FarCopyBytes
+ENDC
+ENDM
+
+; The tail-call form (the original ends in jmp FarCopyBytes).
+MACRO move_record_tail
+IF DEF(DYNAMIC_MOVES)
+	farjp DynGetMoveData
+ELSE
+	ld a, BANK(Moves)
+	jmp FarCopyBytes
+ENDC
+ENDM
+
+; jmp in the release, jr in the development move build, whose smaller move readers
+; bring some targets within jr range (the jmp macro warns when jr would do).
+MACRO jmp_mv
+IF DEF(DYNAMIC_MOVES)
+	jr \#
+ELSE
+	jmp \#
+ENDC
+ENDM
+
+; One-based forms of move_field / static_move_field: A = the move itself.
+MACRO move_field_1
+IF DEF(DYNAMIC_MOVES)
+	ld c, \1
+	newfarcall DynGetMoveField
+ELSE
+	ld bc, MOVE_LENGTH
+	ld hl, (Moves + \1) - MOVE_LENGTH
+	call AddNTimes
+	ld a, BANK(Moves)
+	call GetFarByte
+ENDC
+ENDM
+
+MACRO static_move_field_1
+IF DEF(DYNAMIC_MOVES)
+	ld c, \1
+	newfarcall DynStaticMoveField
+ELSE
+	ld bc, MOVE_LENGTH
+	ld hl, (Moves + \1) - MOVE_LENGTH
+	call AddNTimes
+	ld a, BANK(Moves)
+	call GetFarByte
+ENDC
+ENDM
+
+; predef PrintMoveDescription for a static move ID (a table or menu value).
+MACRO predef_static_move_desc
+IF DEF(DYNAMIC_MOVES)
+	predef PrintStaticMoveDescription
+ELSE
+	predef PrintMoveDescription
+ENDC
+ENDM
+
+MACRO predef_jump_static_move_desc
+IF DEF(DYNAMIC_MOVES)
+	predef_jump PrintStaticMoveDescription
+ELSE
+	predef_jump PrintMoveDescription
 ENDC
 ENDM

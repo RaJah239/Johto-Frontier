@@ -402,11 +402,7 @@ DrawMoveInfoBox::
 
 ; ...its effect chance...
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_CHANCE) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field_1 MOVE_CHANCE
 	cp 1
 	jr c, .null_chance
 	call ConvertPercentages
@@ -426,11 +422,7 @@ DrawMoveInfoBox::
 
 ; ...its accuracy, or --- for the perfect-accuracy effects...
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_EFFECT) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field_1 MOVE_EFFECT
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
 	jr nc, .imperfect
@@ -442,11 +434,7 @@ DrawMoveInfoBox::
 
 .imperfect
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_ACC) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field_1 MOVE_ACC
 	call ConvertPercentages
 	ld [wBuffer1], a
 	ld de, wBuffer1
@@ -459,11 +447,7 @@ DrawMoveInfoBox::
 ; ...its power (status moves have none)...
 	ld a, [wCurSpecies]
 	dec a
-	ld hl, Moves + MOVE_POWER
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field MOVE_POWER
 	hlcoord 5, 13
 	cp 2
 	jr c, .no_power
@@ -480,7 +464,7 @@ DrawMoveInfoBox::
 ; ...and its description in the pocket's rows 15-16, flush against
 ; the bottom border with no spare interior row left over.
 	hlcoord 1, 15
-	predef_jump PrintMoveDescription
+	predef_jump_static_move_desc
 
 .BlankString db "---@"
 

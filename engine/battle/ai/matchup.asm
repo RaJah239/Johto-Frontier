@@ -1193,11 +1193,7 @@ MSim_FindResetMove:
 	push bc
 	ld a, b
 	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_EFFECT
 	pop bc
 	pop de
 	pop hl
@@ -3038,13 +3034,10 @@ MSim_LoadMove:
 	res MSIM_DMG_CONSTANT_F, [hl]
 	pop af
 	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
+	move_record_begin
 	pop de
 	push de
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	move_record_end
 	pop hl
 	inc hl ; MOVE_EFFECT
 	ld b, [hl]
@@ -3354,11 +3347,7 @@ MSim_FindHeal:
 	push bc
 	ld a, c
 	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_EFFECT
 	pop bc
 	pop de
 	pop hl
@@ -6013,11 +6002,7 @@ MSim_FindBoost:
 	push bc
 	ld a, c
 	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_EFFECT
 	ld c, a
 	ld hl, MSim_BoostEffects
 .find

@@ -148,13 +148,10 @@ DamageRace_LoadMove:
 ; Returns z to skip it: no power, Explosion, or a two-turn (Solar Beam) move.
 	push de
 	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
+	move_record_begin
 	pop de
 	push de
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	move_record_end
 	pop hl
 	inc hl ; MOVE_EFFECT
 	ld b, [hl]
@@ -322,11 +319,7 @@ DamageRace_CheckHealMove:
 ; attacker, set DAMAGE_RACE_CAN_HEAL_F and keep the biggest heal amount.
 	push af
 	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	move_field MOVE_EFFECT
 	ld l, a ; effect
 	pop af
 	ld h, a ; move
@@ -472,8 +465,5 @@ DamageRace_ReloadMoveStructs:
 	ld de, wEnemyMoveStruct
 .copy
 	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	jmp FarCopyBytes
+	move_record_begin
+	move_record_tail

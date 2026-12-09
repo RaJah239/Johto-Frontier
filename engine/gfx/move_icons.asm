@@ -67,11 +67,7 @@ GetMoveIconIndices:
 	ld a, b
 	push af
 	dec a
-	ld hl, Moves + MOVE_TYPE
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field MOVE_TYPE
 	ld d, a
 	pop af
 	ld b, a ; move
@@ -1193,11 +1189,7 @@ MoveIcons_IsContact:
 	ld a, b
 	push af
 	dec a
-	ld hl, Moves + MOVE_TYPE
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	static_move_field MOVE_TYPE
 	pop bc ; b = move
 	ld c, b
 	newfarcall ContactMoveCheck ; a = type byte (with the category), c = move
@@ -1232,7 +1224,7 @@ TMHMMoveIcons_Show::
 	call MoveIcons_ShowSprites
 	pop bc
 	lb de, TMHM_MOVE_ICON_Y, TMHM_MOVE_ICON_X + MOVE_ICON_TILES
-	jmp ContactIcon_DrawSprite
+	jmp_mv ContactIcon_DrawSprite
 .unchanged
 	pop af
 	ldh [rSVBK], a
