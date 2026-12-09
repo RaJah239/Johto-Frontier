@@ -179,3 +179,30 @@ def test_link_rejects_unrepresentable_move_identities(town, word):
         assert not ok.F & 0x10  # the static word alone converts
         r = _link(g, 0, 1, [dict(species=1, moves=[10, 9, 0, 0])])
         assert r.F & 0x10  # nothing above NUM_ATTACKS reaches the wire
+
+
+def test_pc_read_failure_publishes_no_partial_moveset(town):
+    with Game() as g:
+        prep(g, town, {})
+        bind_species(g, 41, 41)
+        for w, h in ((TACKLE, 5), (4095, 6), (254, 7)):
+            bind_move(g, w, h)
+        call(g, 'CopyBetweenPartyAndTemp', bc=0x0101)
+        g.write('wBufferMonSpecies', bytes([41]))
+        g.write('wBufferMonAltSpecies', bytes([41]))
+        g.write('wBufferMonBox', bytes([1]))
+        g.write('wBufferMonSlot', bytes([3]))
+        g.write('wBufferMonMoves', bytes([5, 6, 7, 0]))
+        call(g, 'UpdateStorageBoxMonFromTemp')
+        assert not g.gb.register_file.F & 0x10
+        # An unusable table: no handle can be reserved. The read fails as a Bad
+        # Egg and the moveset carries no partial handles.
+        call(g, 'InitIndexTables', wram_bank=5)
+        g.write('wIndexActiveTables', bytes([0]))
+        g.write('wBufferMonMoves', b'\xee' * 4)
+        call(g, 'GetStorageBoxMon', bc=0x0103)
+        assert g.gb.register_file.F & 0x10  # Bad Egg
+        assert list(g.read('wBufferMonMoves', 4))[1:] == [0, 0, 0]
+        # Only the Bad Egg template's own Tackle is bound: none of the record's words.
+        assert stored_words(g) == [TACKLE, 0, 0, 0]
+        assert table_words(g)[1] == TACKLE and g.read('wMoveIndexTableUsedSlots')[0] == 1
