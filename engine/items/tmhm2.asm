@@ -69,4 +69,73 @@ GetTMHMMove:
 	ld [wTempTMHM], a
 	ret
 
+IF DEF(DYNAMIC_MOVES)
+CanLearnTMHMLive::
+; The teaching flows' form of CanLearnTMHMMove: wPutativeTMHMMove is a live
+; handle, matched by its full stable word against TMHMMoves (a word above 255 is
+; never truncated). c = 1 if wCurPartySpecies can learn it, else 0.
+	ld a, [wCurPartySpecies]
+	ld [wCurSpecies], a
+	call GetBaseData
+	ld a, [wPutativeTMHMMove]
+	newfarcall MoveLiveWord
+	jr c, .fail
+	push de
+	ld d, b
+	ld e, c
+	ld c, 0
+	ld hl, TMHMMoves
+.loop
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	cp d
+	jr nz, .diff
+	ld a, b
+	cp e
+	jr z, .found
+.next
+	inc c
+	jr .loop
+.diff
+	and b
+	inc a
+	jr nz, .next ; not the $ffff terminator
+	pop de
+.fail
+	ld c, 0
+	ret
+
+.found
+	ld hl, wBaseTMHM
+	ld b, CHECK_FLAG
+	ld d, 0
+	predef SmallFarFlagAction
+	pop de
+	ret
+
+; wTempTMHM = a TM/HM/tutor number -> HL = its stable word; carry when the
+; number is out of range or the word is not installed.
+GetTMHMWord::
+	ld a, [wTempTMHM]
+	dec a
+	cp NUM_TM_HM_TUTOR
+	jr nc, .fail
+	ld hl, TMHMMoves
+	ld b, 0
+	ld c, a
+	add hl, bc
+	add hl, bc
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	newfarcall GetMoveWordInstalled
+	ret
+.fail
+	ld hl, 0
+	scf
+	ret
+
+ENDC
+
 INCLUDE "data/moves/tmhm_moves.asm"

@@ -95,11 +95,21 @@ MoveDetailsMenu_Run:
 	cp A_BUTTON
 	jr nz, .choose_move
 	ld a, [wMenuDataFlags]
+IF DEF(DYNAMIC_MOVES)
+	; The flag is a mask: `bit` with it tests the DISPLAY_ARROWS bit, which the
+	; Move Reminder and Egg Master lists also set, so A previewed instead of choosing.
+	and SCROLLINGMENU_ENABLE_LEFT
+ELSE
 	bit SCROLLINGMENU_ENABLE_LEFT, a
+ENDC
 	jr nz, .view_move
 .choose_move
+IF DEF(DYNAMIC_MOVES)
+	ld a, [wMenuSelection] ; a handle, an ordinal or a static ID by menu: never a root
+ELSE
 	ld a, [wMenuSelection]
 	ld [wPutativeTMHMMove], a
+ENDC
 	and a
 	push af
 	farcall PartyMoveIcons_Close
@@ -258,11 +268,97 @@ for x, NUM_REAL_MOVES
 endr
 	db -1
 
+IF DEF(DYNAMIC_MOVES)
+; The menu item byte is a stable-word reference whose kind depends on the menu:
+; the Move Dex list a static ID (equal to its word), the Reminder and Egg Master
+; lists a MoveList ordinal, the replace list a live handle. Every reader below
+; resolves it to the word and uses the word readers, so no handle is acquired to
+; draw a row and a word above 255 is never truncated.
+MoveDetailsMenu_SelWord:
+; wMenuSelection -> HL = the word, carry when it does not resolve. Clobbers A, BC, DE.
+	ld a, [wMenuSelection]
+	ld b, a
+	ld a, [wMenuDataFlags]
+	ld c, a
+	and SCROLLINGMENU_ENABLE_LEFT
+	jr z, .not_dex
+	ld l, b
+	ld h, 0
+	and a
+	ret
+.not_dex
+	ld a, c
+	and SCROLLINGMENU_DISPLAY_ARROWS
+	ld a, b
+	jr nz, .ordinal
+	newfarcall MoveLiveWord
+	jr .got_word
+.ordinal
+	call MoveList_OrdinalWord
+.got_word
+	ld h, b
+	ld l, c
+	ret
+
+MoveDetailsMenu_SelStatic:
+; wMenuSelection -> A = its static move ID, 0 when extended or unresolved (the
+; icon and sure-hit code read static IDs). Clobbers BC, DE, HL.
+	call MoveDetailsMenu_SelWord
+	jr c, .none
+	newfarcall GetStaticMoveID
+	ret nc
+.none
+	xor a
+	ret
+
+MoveDetailsMenu_Field:
+; wMenuSelection's MOVE_* field C -> A (0 when unresolved). Clobbers BC, DE, HL.
+	push bc
+	call MoveDetailsMenu_SelWord
+	pop bc
+	jr c, .none
+	newfarcall GetMoveWordField
+	ret nc
+.none
+	xor a
+	ret
+
+MoveDetailsMenu_PlaceDescription:
+; HL = destination: the selected move's description.
+	push hl
+	call MoveDetailsMenu_SelWord
+	jr c, .none
+	newfarcall GetMoveWordDescription
+	pop hl
+	ld a, b
+	jmp PlaceFarString
+.none
+	pop hl
+	ret
+
+MACRO menu_move_field
+	ld c, \1
+	call MoveDetailsMenu_Field
+ENDM
+
+MoveDetailsMenuUnknownString: db "?????@"
+ENDC
+
 MoveDetailsMenu_PrintMoveName:
 	push de
+IF DEF(DYNAMIC_MOVES)
+	call MoveDetailsMenu_SelWord
+	ld de, MoveDetailsMenuUnknownString
+	jr c, .have_name
+	newfarcall GetMoveWordName
+	jr c, .have_name
+	ld de, wStringBuffer1
+.have_name
+ELSE
 	ld a, [wMenuSelection]
 	ld [wNamedObjectIndex], a
 	call GetStaticMoveName
+ENDC
 	pop hl
 	jmp PlaceString
 
@@ -277,8 +373,12 @@ MoveDetailsMenu_PrintPP:
 	dec a
 	push de
 
+IF DEF(DYNAMIC_MOVES)
+	menu_move_field MOVE_PP
+ELSE
 	ld a, [wMenuSelection]
 	static_move_field_1 MOVE_PP
+ENDC
 	ld [wBuffer1], a
 	ld hl, wStringBuffer1 + 9
 	ld de, wBuffer1
@@ -320,11 +420,17 @@ MoveDetailsMenu_PrintMoveDetails:
 	pop de
 	ret z
 	dec a
+IF DEF(DYNAMIC_MOVES)
+	hlcoord 1, 15
+	call MoveDetailsMenu_PlaceDescription
+	call MoveDetailsMenu_SelStatic
+ELSE
 	ld [wCurSpecies], a
 	hlcoord 1, 15
 	predef_static_move_desc
 
 	ld a, [wCurSpecies]
+ENDC
 	ld b, a
 	ld c, MOVE_DETAILS_ICON_PAL
 	lb de, 13, 10
@@ -335,8 +441,12 @@ MoveDetailsMenu_PrintMoveDetails:
 	ld c, 5 ; palette 5 is free on this screen
 	farcall MoveStatBadges_Stage
 
+IF DEF(DYNAMIC_MOVES)
+	menu_move_field MOVE_CHANCE
+ELSE
 	ld a, [wMenuSelection]
 	static_move_field_1 MOVE_CHANCE
+ENDC
 	cp 1
 	jr c, .print_null_chance
 	call ConvertPercentages
@@ -362,14 +472,22 @@ MoveDetailsMenu_PrintMoveDetails:
 	ld a, [wTempMonSpecies]
 	newfarcall SpeciesHasNoGuard
 	jr c, .print_null_accuracy
+IF DEF(DYNAMIC_MOVES)
+	call MoveDetailsMenu_SelStatic
+ELSE
 	ld a, [wMenuSelection]
+ENDC
 	ld b, a
 	ld a, [wTempMonSpecies]
 	newfarcall SpeciesHasSureHitAbility
 	jr c, .print_null_accuracy
 .base_accuracy
+IF DEF(DYNAMIC_MOVES)
+	menu_move_field MOVE_EFFECT
+ELSE
 	ld a, [wMenuSelection]
 	static_move_field_1 MOVE_EFFECT
+ENDC
 	cp EFFECT_THUNDER
 	jr z, .check_rain_accuracy
 	cp EFFECT_HURRICANE
@@ -385,15 +503,23 @@ MoveDetailsMenu_PrintMoveDetails:
 	jr .print_accuracy_value
 
 .check_perfect_accuracy
+IF DEF(DYNAMIC_MOVES)
+	menu_move_field MOVE_EFFECT
+ELSE
 	ld a, [wMenuSelection]
 	static_move_field_1 MOVE_EFFECT
+ENDC
 
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
 	jr c, .print_null_accuracy
 
+IF DEF(DYNAMIC_MOVES)
+	menu_move_field MOVE_ACC
+ELSE
 	ld a, [wMenuSelection]
 	static_move_field_1 MOVE_ACC
+ENDC
 	call ConvertPercentages
 .print_accuracy_value
 	ld [wBuffer1], a
@@ -411,8 +537,12 @@ MoveDetailsMenu_PrintMoveDetails:
 	call PlaceString
 
 .print_power
+IF DEF(DYNAMIC_MOVES)
+	menu_move_field MOVE_POWER
+ELSE
 	ld a, [wMenuSelection]
 	static_move_field_1 MOVE_POWER
+ENDC
 	cp 2
 	jr c, .print_null_power
 	ld [wBuffer1], a

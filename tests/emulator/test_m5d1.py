@@ -302,6 +302,9 @@ def test_reminder_list_is_bounded_static_and_skips_known_moves(town, level):
             call(g, 'GetRemindableMoves', wram_bank=1, frames=6000, ie=1)
             n = g.read('wd002')[0]
             got = list(g.read('wd002', 1 + n + 1)[1:1 + n])
+            # M5d-2b: the list holds 1-based learnset ordinals; resolve them to moves.
+            pairs = old_learnset(spec)
+            got = [pairs[o - 1][1] for o in got]
             want = model_remindable(old_learnset(spec), level, known)
             assert got == want, (static, level)
             assert g.read('wd002', 2 + n)[-1] == 0xff

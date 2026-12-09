@@ -8,12 +8,21 @@ MoveTutor:
 	xor a
 	ld [wItemAttributeValue], a
 	call .GetMoveTutorMove
+IF DEF(DYNAMIC_MOVES)
+	ld l, a
+	ld h, 0
+	jmp MoveTutorWord.Start
+ELSE
 	ld [wNamedObjectIndex], a
 	ld [wPutativeTMHMMove], a
 
 .Continue: ; ref'd by MoveTutor2
 	call GetStaticMoveName
 	call CopyName1
+ENDC
+IF DEF(DYNAMIC_MOVES)
+.Continue
+ENDC
 	farcall ChooseMonToLearnTMHM
 	jr c, .cancel
 	jr .enter_loop
@@ -42,7 +51,11 @@ CheckCanLearnMoveTutorMove:
 	ld hl, .MenuHeader
 	call LoadMenuHeader
 
+IF DEF(DYNAMIC_MOVES)
+	farcall CanLearnTMHMLive
+ELSE
 	predef CanLearnTMHMMove
+ENDC
 
 	push bc
 	ld a, [wCurPartyMon]
@@ -70,7 +83,9 @@ CheckCanLearnMoveTutorMove:
 	callfar KnowsMove
 	jr c, .didnt_learn
 
+IF !DEF(DYNAMIC_MOVES) ; the dev build acquired the handle when the tutor began
 	acquire_putative_move .didnt_learn
+ENDC
 	predef LearnMove
 	ld a, b
 	and a
@@ -99,6 +114,46 @@ MoveTutor2:
 	call GetSGBLayout
 	xor a
 	ld [wItemAttributeValue], a
+IF DEF(DYNAMIC_MOVES)
+	ld a, [wNamedObjectIndex]
+	ld l, a
+	ld h, 0
+	jr MoveTutorWord.Start
+ELSE
 	ld a, [wNamedObjectIndex]
 	ld [wPutativeTMHMMove], a
 	jmp MoveTutor.Continue
+ENDC
+
+IF DEF(DYNAMIC_MOVES)
+MoveTutorWord::
+; The development build's tutor entry: HL = the tutor move's stable word (a
+; script value is a static byte, widened by the callers above). The word must be
+; installed and a handle must be available, or the tutor is cancelled before
+; anything changes.
+	push hl
+	call FadeToMenu
+	call ClearBGPalettes
+	call ClearScreen
+	call DelayFrame
+	ld b, SCGB_PACKPALS
+	call GetSGBLayout
+	xor a
+	ld [wItemAttributeValue], a
+	pop hl
+.Start
+	newfarcall GetMoveWordInstalled
+	jr c, .refused
+	word_to_live_move
+	jr c, .refused
+	ld [wPutativeTMHMMove], a
+	ld [wNamedObjectIndex], a
+	call GetMoveName
+	call CopyName1
+	jmp MoveTutor.Continue
+
+.refused
+	ld a, -1
+	ld [wScriptVar], a
+	jmp CloseSubmenu
+ENDC

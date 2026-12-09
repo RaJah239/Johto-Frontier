@@ -598,10 +598,17 @@ ListMoves:
 	push de
 	push hl
 	push hl
+IF DEF(DYNAMIC_MOVES)
+	ld [wNamedObjectIndex], a ; a live handle: its word names it
+	push bc
+	call GetMoveName
+	pop bc
+ELSE
 	ld [wCurSpecies], a
 	ld a, MOVE_NAME
 	ld [wNamedObjectType], a
 	call GetName
+ENDC
 	ld de, wStringBuffer1
 	pop hl
 	push bc

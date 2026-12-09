@@ -27,11 +27,19 @@ EggMaster:
 .loop_move_menu
     call ChooseMoveToLearn
     jr c, .loop_party_menu
+IF DEF(DYNAMIC_MOVES)
+    ld a, [wMenuSelection]
+    call MoveList_OrdinalWord
+    jr c, .recheck_for_moves ; the list no longer resolves: rebuild it
+    call MoveList_AcquireAndName
+    jr c, .loop_move_menu ; no handle: nothing is taught or charged
+ELSE
     ld a, [wMenuSelection]
     ld [wNamedObjectIndex], a
     call GetStaticMoveName
     call CopyName1
     acquire_putative_move .loop_move_menu
+ENDC
     predef LearnMove
     ld a, b
     dec a
@@ -113,6 +121,12 @@ CalculateCostAgainstPlayerMoney:
 EggMoveCost:
     dt 500000
 
+IF DEF(DYNAMIC_MOVES)
+GetRemindableEggMoves:
+    ld d, MOVE_LIST_EGG
+    jmp MoveList_Build
+
+ELSE
 GetRemindableEggMoves:
     ld hl, wd002
     xor a
@@ -175,6 +189,7 @@ GetRemindableEggMoves:
     ld [wd002], a
     and a
     ret
+ENDC
 
 ; This is the text that displays if the player
 ; does not have enough money to learn a move.

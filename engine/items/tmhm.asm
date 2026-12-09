@@ -1,3 +1,11 @@
+IF DEF(DYNAMIC_MOVES)
+; A MOVE_* field of the move behind wTempTMHM (a TM number): see TMHM_WordField.
+MACRO tm_field
+	ld c, \1
+	call TMHM_WordField
+ENDM
+ENDC
+
 ; Show five TM/HM entries (rows 2-11), with move details in the normal
 ; pack description box starting on row 12.
 DEF TMHM_POCKET_ROWS EQU 5
@@ -55,6 +63,30 @@ AskTeachTMHM:
 	ld a, [wCurItem]
 	cp TM01
 	jr c, .NotTMHM
+IF DEF(DYNAMIC_MOVES)
+	call ConvertCurItemIntoCurTMHM
+	farcall GetTMHMWord
+	jr c, .refused ; an uninstalled word: nothing is offered or taught
+	push hl
+	newfarcall GetMoveWordName ; no handle is acquired to show the name
+	call CopyName1
+; The standard speech box replaces the move details directly.
+	ld hl, ContainedMoveText
+	call PrintText
+	call YesNoBox
+	pop hl
+	jr c, .NotTMHM
+	; Acquire the handle only once the player has accepted. A failure leaves
+	; the TM, the party and every move untouched.
+	word_to_live_move
+	jr c, .refused
+	ld [wPutativeTMHMMove], a
+	and a
+	jr .NotTMHM
+.refused
+	scf
+	jr .NotTMHM
+ELSE
 	call GetTMHMItemMove
 	ld a, [wTempTMHM]
 	and a
@@ -70,6 +102,7 @@ AskTeachTMHM:
 	ld hl, ContainedMoveText
 	call PrintText
 	call YesNoBox
+ENDC
 .NotTMHM:
 	pop bc
 	ld a, b
@@ -125,7 +158,11 @@ ChooseMonToLearnTMHM_NoRefresh:
 	jr .loopback
 
 TeachTMHM:
+IF DEF(DYNAMIC_MOVES)
+	farcall CanLearnTMHMLive
+ELSE
 	predef CanLearnTMHMMove
+ENDC
 
 	push bc
 	ld a, [wCurPartyMon]
@@ -148,7 +185,9 @@ TeachTMHM:
 	callfar KnowsMove
 	jr c, .nope
 
+IF !DEF(DYNAMIC_MOVES) ; the dev build acquired the handle in AskTeachTMHM
 	acquire_putative_move .nope
+ENDC
 	predef LearnMove
 	ld a, b
 	and a
@@ -273,11 +312,19 @@ TMHM_ShowTMMoveDescription:
 	ld [wTempTMHM], a
 	predef GetTMHMMove
 	ld a, [wTempTMHM]
-	ld [wCurSpecies], a
+	ld [wCurSpecies], a ; the icons read a static ID (0 for an extended word)
+IF DEF(DYNAMIC_MOVES)
+	ld a, [wCurItem]
+	ld [wTempTMHM], a ; the TM number: the field readers below resolve its word
+ENDC
 
 ; Print move effect chance
+IF DEF(DYNAMIC_MOVES)
+	tm_field MOVE_CHANCE
+ELSE
 	ld a, [wCurSpecies]
 	static_move_field_1 MOVE_CHANCE
+ENDC
 	cp 1
 	jr c, .if_null_chance
 	call ConvertPercentages
@@ -298,8 +345,12 @@ TMHM_ShowTMMoveDescription:
 
 .skip_null_chance
 ; Print move accuracy
+IF DEF(DYNAMIC_MOVES)
+	tm_field MOVE_EFFECT
+ELSE
 	ld a, [wCurSpecies]
 	static_move_field_1 MOVE_EFFECT
+ENDC
 
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
@@ -312,8 +363,12 @@ TMHM_ShowTMMoveDescription:
 	jr .done_accuracy
 
 .imperfect
+IF DEF(DYNAMIC_MOVES)
+	tm_field MOVE_ACC
+ELSE
 	ld a, [wCurSpecies]
 	static_move_field_1 MOVE_ACC
+ENDC
 
 	Call ConvertPercentages
 	ld [wBuffer1], a
@@ -332,9 +387,13 @@ TMHM_ShowTMMoveDescription:
 	farcall TMHM_MoveStatBadges_Show
 
 ; Print move power
+IF DEF(DYNAMIC_MOVES)
+	tm_field MOVE_POWER
+ELSE
 	ld a, [wCurSpecies]
 	dec a
 	static_move_field MOVE_POWER
+ENDC
 	hlcoord 5, 13
 	cp 2
 	jr c, .no_power
@@ -351,7 +410,13 @@ TMHM_ShowTMMoveDescription:
 ; Print move description
 .description
 	hlcoord 1, 15
+IF DEF(DYNAMIC_MOVES)
+	ld a, [wCurItem]
+	ld [wTempTMHM], a ; printing the power reused this byte as its number buffer
+	call TMHM_PlaceWordDescription
+ELSE
 	predef_static_move_desc
+ENDC
 	farcall LoadTMHMIconPalette
 	jr .commit
 
@@ -556,10 +621,19 @@ TMHM_DisplayPocketItems:
 	pop af
 	ld [wTempTMHM], a
 .okay
+IF DEF(DYNAMIC_MOVES)
+	farcall GetTMHMWord
+	ld de, TMHM_UnknownMoveString
+	jr c, .have_name
+	newfarcall GetMoveWordName ; the name only: no handle is acquired to list a TM
+	ld de, wStringBuffer1
+.have_name
+ELSE
 	predef GetTMHMMove
 	ld a, [wNamedObjectIndex]
 	ld [wPutativeTMHMMove], a
 	call GetStaticMoveName
+ENDC
 	pop hl
 	ld bc, 3
 	add hl, bc
@@ -686,3 +760,33 @@ CountTMsHMs:
 	ld a, b
 	ld [wTempTMHM], a
 	ret
+
+IF DEF(DYNAMIC_MOVES)
+TMHM_UnknownMoveString: db "?????@"
+
+TMHM_WordField:
+; wTempTMHM = a TM/HM/tutor number, C = MOVE_* field -> A (0 when unresolved).
+; Clobbers BC, DE, HL.
+	push bc
+	farcall GetTMHMWord
+	pop bc
+	jr c, .none
+	newfarcall GetMoveWordField
+	ret nc
+.none
+	xor a
+	ret
+
+TMHM_PlaceWordDescription:
+; wTempTMHM = a TM/HM/tutor number, HL = destination: its move's description.
+	push hl
+	farcall GetTMHMWord
+	jr c, .none
+	newfarcall GetMoveWordDescription
+	pop hl
+	ld a, b
+	jmp PlaceFarString
+.none
+	pop hl
+	ret
+ENDC

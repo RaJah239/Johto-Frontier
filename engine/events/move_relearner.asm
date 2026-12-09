@@ -65,11 +65,19 @@ MoveRelearner:
 	; If the player selects a move, load the move's name and copy
 	; it for later. This is used for displaying the move's
 	; name in some of the text boxes while learning a move.
+IF DEF(DYNAMIC_MOVES)
+	ld a, [wMenuSelection]
+	call MoveList_OrdinalWord
+	jr c, .recheck_for_moves ; the list no longer resolves: rebuild it
+	call MoveList_AcquireAndName
+	jr c, .loop_move_menu ; no handle: nothing is taught or charged
+ELSE
 	ld a, [wMenuSelection]
 	ld [wNamedObjectIndex], a
 	call GetStaticMoveName
 	call CopyName1
 	acquire_putative_move .loop_move_menu
+ENDC
 
 ; Begins the process of learning a move.
 
@@ -189,6 +197,12 @@ MoveCost:
 
 ; Checks for moves that can be learned and returns
 ; a zero flag if there are none.
+IF DEF(DYNAMIC_MOVES)
+GetRemindableMoves:
+	ld d, 0 ; the level-up learnset
+	jmp MoveList_Build
+
+ELSE
 GetRemindableMoves:
 
 	; The "wd002" wram label is being used to store
@@ -312,6 +326,8 @@ ENDC
 	ld [wd002], a
 	and a
 	ret
+
+ENDC
 
 ; Checks if there is a move already placed
 ; in the move list. This prevents
@@ -449,3 +465,258 @@ MoveReminderPaymentReceivedText:
 	line "business with"
 	cont "you!"
 	prompt
+
+IF DEF(DYNAMIC_MOVES)
+; ---- Stable-word move lists (development build) ----
+; The Move Reminder and Egg Master lists in wd002 hold one byte per offered move:
+; the 1-based ordinal of its entry in the species' level-up learnset (D = 0), or
+; MOVE_LIST_EGG | ordinal for its egg-move list. A word is read from the source
+; only when it is shown or chosen, so no handle is held for browsing and a word
+; above 255 is never truncated. wd002 holds the count, up to MOVE_LIST_CAP
+; entries and the $ff terminator.
+DEF MOVE_LIST_EGG EQU $80
+DEF MOVE_LIST_MAX EQU 126
+DEF MOVE_LIST_CAP EQU 52
+	assert MOVE_LIST_CAP + 2 <= $36
+
+MoveList_Start:
+; D = list kind. wCurPartyMon's source -> HL = its first entry. Preserves BC, DE.
+	push bc
+	push de
+	ld a, MON_SPECIES
+	call GetPartyParamLocation
+	ld a, [hl]
+	pop de
+	push de
+	ld b, a
+	ld a, d
+	and a
+	ld a, b
+	jr nz, .egg
+	newfarcall DynGetEvosAttacks
+	ld a, BANK("Evolutions and Attacks")
+	newfarcall SkipSpeciesEvolutions
+	jr .done
+.egg
+	newfarcall DynGetEggMoves
+.done
+	pop de
+	pop bc
+	ret
+
+MoveList_ReadEntry:
+; HL = cursor in the source of kind D: level then word for the learnset, a word
+; for the egg list. BC = the word, HL = past the entry, A = 0 when the entry is
+; offered at the Pokemon's level (an egg move always is), else 1. Carry and
+; BC = 0 at the end of the list. Preserves D, E.
+	ld a, d
+	and a
+	jr nz, .egg
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	inc hl
+	and a
+	jr z, .end
+	push af
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	inc hl
+	ld c, a
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	inc hl
+	ld b, a
+	pop af
+	push hl
+	ld hl, wCurPartyLevel
+	cp [hl]
+	pop hl
+	ld a, 0
+	jr c, .done
+	jr z, .done
+	inc a
+.done
+	and a
+	ret
+
+.egg
+	ld a, BANK("Egg Moves")
+	call GetFarByte
+	inc hl
+	ld c, a
+	ld a, BANK("Egg Moves")
+	call GetFarByte
+	inc hl
+	ld b, a
+	and c
+	inc a
+	jr z, .end ; $ffff terminator
+	xor a
+	ret
+
+.end
+	ld bc, 0
+	scf
+	ret
+
+MoveList_OrdinalWord:
+; A = a list byte -> BC = its word. Carry and BC = 0 when it no longer resolves.
+	ld e, a
+	and MOVE_LIST_EGG
+	ld d, a
+	ld a, e
+	and MOVE_LIST_EGG - 1
+	ld e, a
+	jr z, .none
+	call MoveList_Start
+.next
+	call MoveList_ReadEntry
+	jr c, .none
+	dec e
+	jr nz, .next
+	and a
+	ret
+.none
+	ld bc, 0
+	scf
+	ret
+
+MoveList_AcquireAndName:
+; BC = an installed word -> its name in wNamedObjectIndex's place (CopyName1) and
+; wPutativeTMHMMove = a live handle (allocating, checked). Carry when no handle
+; is available: nothing has changed then.
+	ld h, b
+	ld l, c
+	push hl
+	newfarcall GetMoveWordName
+	call CopyName1
+	pop hl
+	word_to_live_move
+	ret c
+	ld [wPutativeTMHMMove], a
+	ret
+
+MoveList_PartyKnows:
+; BC = a word. Carry when wCurPartyMon knows it. Preserves BC, DE, HL.
+	push hl
+	push de
+	ld a, MON_MOVES
+	call GetPartyParamLocation
+	ld d, NUM_MOVES
+.loop
+	ld a, [hli]
+	push hl
+	ld h, b
+	ld l, c
+	newfarcall DynLiveEqValue
+	pop hl
+	jr z, .yes
+	dec d
+	jr nz, .loop
+	pop de
+	pop hl
+	and a
+	ret
+.yes
+	pop de
+	pop hl
+	scf
+	ret
+
+MoveList_EarlierSame:
+; D = kind, E = an entry's ordinal, wStringBuffer1 = its word; the list start is
+; on the stack above the caller's return address and one pushed word. Carry when
+; an earlier offered entry has the same word. Preserves DE.
+	ld hl, sp + 4
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	push de
+	dec e
+.next
+	ld a, e
+	and a
+	jr z, .none
+	call MoveList_ReadEntry
+	jr c, .none
+	dec e
+	and a
+	jr nz, .next ; not offered at this level: no duplicate
+	ld a, [wStringBuffer1]
+	cp c
+	jr nz, .next
+	ld a, [wStringBuffer1 + 1]
+	cp b
+	jr nz, .next
+	pop de
+	scf
+	ret
+.none
+	pop de
+	and a
+	ret
+
+MoveList_Build:
+; D = kind. Builds the list for wCurPartyMon in wd002: the source entries at or
+; below its level that are installed, not known and not repeated, in source order.
+; Z when nothing is offered.
+	ld hl, wd002
+	xor a
+	ld [hli], a
+	ld [hl], $ff
+	ld a, MON_LEVEL
+	call GetPartyParamLocation
+	ld a, [hl]
+	ld [wCurPartyLevel], a
+	call MoveList_Start
+	push hl ; the source start
+	ld e, 0
+.loop
+	ld a, e
+	cp MOVE_LIST_MAX
+	jr nc, .done
+	call MoveList_ReadEntry
+	jr c, .done
+	inc e
+	and a
+	jr nz, .loop ; not learnable yet
+	ld a, c
+	ld [wStringBuffer1], a
+	ld a, b
+	ld [wStringBuffer1 + 1], a
+	push hl
+	push de
+	ld h, b
+	ld l, c
+	newfarcall GetMoveWordInstalled
+	pop de
+	pop hl
+	jr c, .loop ; an uninstalled word is never offered
+	call MoveList_PartyKnows
+	jr c, .loop
+	push hl
+	call MoveList_EarlierSame
+	pop hl
+	jr c, .loop
+	ld a, [wd002]
+	cp MOVE_LIST_CAP
+	jr nc, .done
+	push hl
+	ld c, a
+	inc a
+	ld [wd002], a
+	ld b, 0
+	ld hl, wd002 + 1
+	add hl, bc
+	ld a, e
+	or d
+	ld [hli], a
+	ld [hl], $ff
+	pop hl
+	jr .loop
+.done
+	pop hl
+	ld a, [wd002]
+	and a
+	ret
+ENDC

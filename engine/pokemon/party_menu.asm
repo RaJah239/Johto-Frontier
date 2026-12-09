@@ -462,7 +462,11 @@ PlacePartyMonTMHMCompatibility:
 	ld [wCurPartySpecies], a
 	ld a, b
 	ld [wCurPartyMon], a
+IF DEF(DYNAMIC_MOVES)
+	farcall CanLearnTMHMLive ; wPutativeTMHMMove is a live handle here
+ELSE
 	predef CanLearnTMHMMove
+ENDC
 	pop hl
 	call .PlaceAbleNotAble
 	call PlaceString
