@@ -266,7 +266,7 @@ CheckMonKnowsMove:
 	ld a, [de]
 	and a
 	jr z, .next
-	cp b
+	cp_move_b ; b is a static identity (a field move)
 	jr z, .found ; knows move
 .next
 	inc de

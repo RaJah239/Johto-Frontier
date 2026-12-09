@@ -71,7 +71,7 @@ CheckPartyMove:
 	ld b, NUM_MOVES
 .check
 	ld a, [hli]
-	cp d
+	cp_move_d ; d is a static identity (a field move)
 	jr z, .yes
 	dec b
 	jr nz, .check

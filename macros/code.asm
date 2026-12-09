@@ -325,6 +325,18 @@ ELSE
 ENDC
 ENDM
 
+; The same with the static identity in register d.
+MACRO cp_move_d
+IF DEF(DYNAMIC_MOVES)
+	push hl
+	ld l, d
+	newfarcall DynCpMove
+	pop hl
+ELSE
+	cp d
+ENDC
+ENDM
+
 ; The same with the static identity in register c.
 MACRO cp_move_c
 IF DEF(DYNAMIC_MOVES)
