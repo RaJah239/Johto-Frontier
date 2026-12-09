@@ -175,10 +175,19 @@ ChooseMoveToForget:
 	jr z, .cancel
 
 	ld a, [wMenuSelection]
+IF DEF(DYNAMIC_MOVES)
+	; The menu lists static identities: compare them with the live moves.
+	ld d, a
+	ld a, [wPutativeTMHMMove]
+	live_move_to_static
+	cp d
+	jr z, .cancel ; the move being learned, so declining it
+ELSE
 	ld hl, wPutativeTMHMMove
 	cp [hl]
 	jr z, .cancel ; the move being learned, so declining it
-	ld d, a ; the chosen move, in d: ld bc below would wipe b
+	ld d, a
+ENDC ; the chosen move, in d: ld bc below would wipe b
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMon1Moves
 	ld bc, PARTYMON_STRUCT_LENGTH
@@ -186,6 +195,7 @@ ChooseMoveToForget:
 	ld c, NUM_MOVES
 .find_slot
 	ld a, [hl]
+	live_move_to_static
 	cp d
 	jr z, .found_slot
 	inc hl
@@ -218,9 +228,23 @@ ChooseMoveToForget:
 	ld bc, PARTYMON_STRUCT_LENGTH
 	call AddNTimes
 	ld de, wd002 + 1
+IF DEF(DYNAMIC_MOVES)
+	; The menu shows static identities (no handle is allocated to draw it).
+	ld c, NUM_MOVES
+.static_list
+	ld a, [hli]
+	live_move_to_static
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .static_list
+	ld a, [wPutativeTMHMMove]
+	live_move_to_static
+ELSE
 	ld bc, NUM_MOVES
 	call CopyBytes
 	ld a, [wPutativeTMHMMove]
+ENDC
 	ld [de], a
 	inc de
 	xor a

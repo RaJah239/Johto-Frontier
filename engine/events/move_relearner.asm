@@ -69,6 +69,7 @@ MoveRelearner:
 	ld [wNamedObjectIndex], a
 	call GetStaticMoveName
 	call CopyName1
+	acquire_putative_move .loop_move_menu
 
 ; Begins the process of learning a move.
 
@@ -344,7 +345,7 @@ CheckPokemonAlreadyKnowsMove:
 	ld b, 4
 .loop
 	ld a, [hli]
-	cp c
+	cp_move_c
 	jr z, .yes
 	dec b
 	jr nz, .loop

@@ -31,6 +31,7 @@ EggMaster:
     ld [wNamedObjectIndex], a
     call GetStaticMoveName
     call CopyName1
+    acquire_putative_move .loop_move_menu
     predef LearnMove
     ld a, b
     dec a

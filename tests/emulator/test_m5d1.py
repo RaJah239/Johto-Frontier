@@ -268,3 +268,50 @@ def test_fill_moves_acquires_handles_for_the_baseline_learnsets(town, level):
             got = list(g.read('wStringBuffer2', 4))
             assert all(b == 0 or 1 <= b <= 230 for b in got)
             assert words_of(g, got) == model_fill(old_learnset(spec), level), (static, level)
+
+
+def model_remindable(pairs, level, known):
+    out = []
+    for lv, mv in pairs:
+        if lv > level:
+            break
+        if mv and mv not in out and mv not in known:
+            out.append(mv)
+    return out
+
+
+@pytest.mark.parametrize('level', [20, 100])
+def test_reminder_list_is_bounded_static_and_skips_known_moves(town, level):
+    """The Reminder lists every learnable move (no cap), as static identities. No
+    handle is allocated while it is built, and moves the mon already holds, held as
+    handles, are left out."""
+    from test_m5b import BASE as EVOS, old_learnset, sp
+    known = [IDS['TACKLE'], IDS['GROWL']]
+    with Game() as g:
+        longest = 0
+        for index, spec in enumerate(EVOS):
+            static = index + 1
+            if static == 8:
+                continue
+            prep(g, town, {known[0]: 150, known[1]: 151, 4095: 8})
+            before = g.read('wMoveIndexTableEntries', 460)
+            g.write('wPartyMon1Species', bytes([sp(g, static)]))
+            g.write('wPartyMon1Level', bytes([level]))
+            g.write('wPartyMon1Moves', bytes([150, 151, 0, 0]))
+            g.write('wCurPartyMon', b'\x00')
+            call(g, 'GetRemindableMoves', wram_bank=1, frames=6000, ie=1)
+            n = g.read('wd002')[0]
+            got = list(g.read('wd002', 1 + n + 1)[1:1 + n])
+            want = model_remindable(old_learnset(spec), level, known)
+            assert got == want, (static, level)
+            assert g.read('wd002', 2 + n)[-1] == 0xff
+            longest = max(longest, n)
+            after = g.read('wMoveIndexTableEntries', 460)
+            before_b = bytearray(before)
+            assert after[:2 * 151] == bytes(before_b[:2 * 151]), 'building the list must not touch the handle table'
+        # There is no fixed 16-entry cap: the list is bounded by the largest learnset
+        # and wd002's 54 bytes (count, entries, terminator).
+        biggest = max(len(model_remindable(old_learnset(sp_), 100, [])) for sp_ in EVOS)
+        assert biggest + 2 <= 54
+        if level == 100:
+            assert longest >= biggest - len(known)

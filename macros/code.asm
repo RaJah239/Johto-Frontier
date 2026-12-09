@@ -325,11 +325,35 @@ ELSE
 ENDC
 ENDM
 
+; The same with the static identity in register c.
+MACRO cp_move_c
+IF DEF(DYNAMIC_MOVES)
+	push hl
+	ld l, c
+	newfarcall DynCpMove
+	pop hl
+ELSE
+	cp c
+ENDC
+ENDM
+
 ; Live move byte (A) -> static move ID (A); carry and A = 0 when the move is
 ; extended or unresolved. Release: nothing. Preserves BC, DE, HL.
 MACRO live_move_to_static
 IF DEF(DYNAMIC_MOVES)
 	newfarcall DynLiveMoveToStatic
+ENDC
+ENDM
+
+; wPutativeTMHMMove holds a static move chosen from a menu: replace it with a live
+; handle for LearnMove (allocating), or jump to \1 when no handle is available so
+; nothing is learned. Release: nothing.
+MACRO acquire_putative_move
+IF DEF(DYNAMIC_MOVES)
+	ld a, [wPutativeTMHMMove]
+	newfarcall DynStaticMoveToLive
+	ld [wPutativeTMHMMove], a
+	jr c, \1
 ENDC
 ENDM
 
