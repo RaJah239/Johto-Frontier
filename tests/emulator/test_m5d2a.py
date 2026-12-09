@@ -101,32 +101,28 @@ def test_factory_save_reload_keeps_extended_moves(town):
         assert live_words(g) == SETS
 
 
-def test_factory_load_collects_between_members_without_losing_built_members(town):
+def test_factory_load_collects_once_before_the_party_is_touched(town):
     with Game() as g:
         prep(g, town, {})
         g.write('wMoveIndexTableEntries', bytes(460))
-        # 226 unrooted bindings leave four free handles: member 1 fits, member 2
-        # forces a collection while member 1 is built and members 3..6 are raw.
+        # 226 unrooted bindings leave four free handles: the up-front reserve of the
+        # whole team (M5d-2c) collects once, before any member is written.
         for h in range(1, 227):
             bind_move(g, 1 + (h * 7) % 250, h)
         g.write('sBattleFactoryOffers', stored_image(g, SETS))
         seen = []
         base = g.symbol('wPartyMon1Moves')[1]
         stride = g.symbol('wPartyMon2Moves')[1] - base
+        before = bytes(g.gb.memory[1, base:base + 6 * stride])
 
         def collected(_):
-            raw = g.gb.memory[1, base:base + 2 * stride]
-            seen.append([list(raw[:4]), list(raw[stride:stride + 4])])
+            seen.append(bytes(g.gb.memory[1, base:base + 6 * stride]))
 
         g.gb.hook_register(*g.symbol('_MoveTableGarbageCollection'), collected, None)
         call(g, 'BattleFactory_LoadOffers', ie=1)
-        assert seen, 'a collection was forced'
+        assert len(seen) == 1 and seen[0] == before  # party untouched at the collection
         assert g.read('wPartyCount')[0] == 6
         assert live_words(g) == SETS
-        assert len(seen) == 1
-        # At the collection member 1 held four bound handles and member 2 still
-        # held raw stored low bytes; both survived it.
-        assert all(1 <= h <= 230 for h in seen[0][0]) and seen[0][1] == [255, 1, 255, 254]
 
 
 @pytest.mark.parametrize('bad', [258, 1000, 3000])

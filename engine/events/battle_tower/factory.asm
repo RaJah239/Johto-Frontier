@@ -157,11 +157,18 @@ BattleFactory_LoadOffers::
 BattleFactory_LoadParty:
 	call OpenSRAM
 IF DEF(DYNAMIC_MOVES)
-	; Every stored move word must be installed before the live party is touched.
+	; Every stored move word must be installed, and a handle for each reserved
+	; (one collection at most), before the live party is touched. The per-member
+	; binding below then cannot fail, so a refusal leaves the party as it was.
 	push hl
 	call BattleFactory_CheckStoredMoves
 	pop hl
+	jr c, .moves_refused
+	push hl
+	call BattleFactory_ReserveStoredMoves
+	pop hl
 	jr nc, .moves_installed
+.moves_refused
 	call CloseSRAM
 	scf
 	ret
@@ -678,6 +685,43 @@ BattleFactory_CheckStoredMoves:
 .bad
 	pop af
 	scf
+	ret
+
+; HL = stored count byte, SRAM open. Reserve one handle per stored move word of
+; the whole team (at most PARTY_LENGTH * NUM_MOVES, within the free handles that
+; one collection guarantees) before anything is written. Carry when short.
+BattleFactory_ReserveStoredMoves:
+	ld de, 1 + PARTY_LENGTH + 1
+	add hl, de
+	ld d, h
+	ld e, l
+	ld bc, PARTY_LENGTH ; B = words counted, C = members left
+.member
+	push bc
+	ld bc, 0
+.slot
+	call BattleFactory_StoredMoveWord
+	ld a, h
+	or l
+	jr z, .empty
+	ld hl, sp + 1
+	inc [hl] ; the pushed B
+.empty
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr c, .slot
+	ld hl, PARTYMON_STRUCT_LENGTH
+	add hl, de
+	ld d, h
+	ld e, l
+	pop bc
+	dec c
+	jr nz, .member
+	ld a, b
+	and a
+	ret z
+	newfarcall DynReserveMoves
 	ret
 
 ; Bind every member's stored move words to handles, one member at a time; a
