@@ -604,6 +604,40 @@ ENDC
 	inc hl
 	inc de
 	ld c, NUM_MOVES
+IF DEF(DYNAMIC_MOVES)
+.copy_compact_mon_loop
+	; Each move word gets a handle; a failure refuses the whole mon (the scratch
+	; mon is never published) and nothing is truncated.
+	push bc
+	push de
+	push hl
+	ld a, b
+	call GetFarWord
+	ld a, h
+	or l
+	jr z, .move_ready ; an empty slot stays empty
+	newfarcall MainlineAcquireMove
+	jr c, .move_failed
+.move_ready
+	pop hl
+	pop de
+	pop bc
+	ld [de], a
+	inc hl
+	inc hl
+	inc de
+	dec c
+	jr nz, .copy_compact_mon_loop
+	jr .moves_copied
+.move_failed
+	pop hl
+	pop de
+	pop bc
+	xor a
+	scf
+	ret
+.moves_copied
+ELSE
 .copy_compact_mon_loop
 	ld a, b
 	call GetFarByte ; low byte of the move word
@@ -613,6 +647,7 @@ ENDC
 	inc de
 	dec c
 	jr nz, .copy_compact_mon_loop
+ENDC
 
 	ld h, d
 	ld l, e

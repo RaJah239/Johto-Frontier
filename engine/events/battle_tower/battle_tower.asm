@@ -523,10 +523,19 @@ CheckBTMonMovesForErrors:
 .loop
 	push hl
 	ld a, [hl]
+IF DEF(DYNAMIC_MOVES)
+	; live bytes are handles here
+	cp MOVE_TABLE_ENTRIES + 1
+	jr c, .okay
+	ld a, TACKLE
+	static_move_to_live
+	ld [hl], a
+ELSE
 	cp NUM_ATTACKS + 1
 	jr c, .okay
 	ld a, TACKLE
 	ld [hl], a
+ENDC
 .okay
 	inc hl
 	ld b, NUM_MOVES - 1
@@ -534,7 +543,11 @@ CheckBTMonMovesForErrors:
 	ld a, [hl]
 	and a
 	jr z, .loop3
+IF DEF(DYNAMIC_MOVES)
+	cp MOVE_TABLE_ENTRIES + 1
+ELSE
 	cp NUM_ATTACKS + 1
+ENDC
 	jr c, .next
 .loop3
 	xor a
