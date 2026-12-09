@@ -155,7 +155,8 @@ baseline:
 .PHONY: test-movedev
 test-movedev: johtofrontier.gbc johtofrontier_movedev.gbc
 	JF_ROM=johtofrontier_movedev.gbc $(TEST_PYTHON) -m pytest -q \
-		tests/emulator/test_m5d1.py tests/emulator/test_m5d1_anim.py
+		tests/emulator/test_m5d1.py tests/emulator/test_m5d1_anim.py \
+		tests/emulator/test_m5d1_battle.py
 
 test-tools:
 	$(TEST_PYTHON) tools/test_content_tools.py
