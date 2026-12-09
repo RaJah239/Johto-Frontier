@@ -3132,3 +3132,12 @@ Teaching paths read stable words and acquire a handle only when a move is actual
 learned. Long lists stay as ordinals into ROM learnsets/egg lists (wd002 is 54 bytes,
 so the cap is 52 and ordinals stay below 127; egg ordinals use bit 7). Production
 keeps static IDs, so none of this is built there.
+
+## M5d-2c — Move ownership and rollback
+
+Reachable handles after any collection: distinct root addresses (166 of 170 slots)
+plus 18 locks and 16 recents = 200, so 30 are free; a pending unrooted result is the
+request, not an extra retained handle. Factory load reserves for the whole team
+before writing, so binding cannot fail halfway; species acquisition remains a
+separate, unproven-by-reachability failure. See PORT_PROGRESS.md.
+

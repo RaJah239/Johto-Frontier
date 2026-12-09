@@ -18,9 +18,9 @@ Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified com
 
 ## Current Status
 
-Phase: M5d-2b (extended move teaching and menus, awaiting review; M5d-2c..d follow)
+Phase: M5d-2c (move ownership and rollback, awaiting review; M5d-2d follows)
 Status: M0-M5d-1 are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
-Last completed task: M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b done, awaiting review (next: M5d-2c, carrying the Factory post-validation binding-failure rollback)
+Last completed task: M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done, awaiting review (next: M5d-2d full verification)
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
 PC expansion: postponed until after M9; all 320 PC slots are preserved
@@ -1031,3 +1031,49 @@ Movedev only (all code under IF DEF(DYNAMIC_MOVES)); production ROM unchanged
 - Found: the move-details A-button test used `bit MASK` (pre-existing production bug);
   fixed dev-only, recommend a separate production fix.
 - Carry to M5d-2c: Factory post-validation binding-failure rollback.
+
+## M5d-2c — Move ownership and rollback
+
+Movedev only; production ROM unchanged (sha256 8381055e...). No WRAM, HRAM, SRAM
+or save-format change. Movedev ROM +47 bytes (BattleFactory_ReserveStoredMoves).
+
+- Factory rollback: a team load (LoadTeam, LoadOffers, LoadBattleParty) now checks
+  every stored word is installed and reserves a handle for every stored word of the
+  whole team (at most 24, one collection) before the first write. The per-member
+  binding afterwards cannot fail, so a refusal leaves the party, table, rentals,
+  offers and SRAM exactly as they were. Previously a late binding failure emptied
+  the party. The single-offer copy already failed before publishing.
+- Handle bound, reconciled: MoveIndexRoots is 48 descriptors / 170 slots, but only
+  166 distinct addresses (two union aliases appear twice). A collection also marks
+  the 18 locks and 16 recent entries (34 bytes at the end of the table page; the
+  entry cache is not scanned). So at most 166 + 34 = 200 handles survive a
+  collection, leaving 30 free. The earlier "+1 pending" is not additional: a result
+  not yet rooted is freed by the next collection by contract, so it is the handle
+  being requested, not a retained one. Old figure 170 + 35 = 205 (25 free) was a safe
+  over-count; the proven margin is 30. A 24-word reserve fits with 6 to spare, 31
+  fails. Peak measured: 200 reachable + 24 distinct new words = 224 bound handles
+  (test), and a team of repeated words binds fewer, since a word has one handle.
+- Tests (test_m5d2c.py, 12): root count/aliases; collection keeps exactly roots,
+  locks and recents; stale roots and unrooted handles freed and reused with the new
+  word; lock position 18 rejected; Factory load at the peak; reserve refusal keeps
+  party, table, SRAM and a retry succeeds (LoadOffers, LoadTeam, offer copy); game
+  load with a full table collects and restores moves; battle turns with witnesses in
+  every single-move root (Magic Bounce, Disable, switch-in saved moves, MSim saved
+  structs) survive a real in-turn collection (forced Struggle, Metronome, and
+  Struggle after Transform). Choice lock and Encore use the encore substatus and
+  wLastPlayerMove, both rooted. The m5d2a collection test now expects one collection
+  before the party is touched.
+- M5d-1 allowlist: since M5d-1 the only inventory change is dropping the
+  wPlayerMoveStruct and wEnemyMoveStruct roots (172 to 170 slots). Byte 0 is the data
+  record's static animation id (written by GetMoveData or zeroed), never a handle;
+  a test checks it. The test_m5a bound assertion now counts 205 and was not weakened
+  (it is superseded by the 200/30 figures above).
+- Animation palette and nested-bank tests (test_m5d1_anim.py, 14) pass when run
+  alone. Overlapping pytest runs stalled or flaked them (timing), so run them
+  serially.
+- Not proven: completeness of the root inventory for handles held only in a register
+  or stack across an allocating call (callers must root results before the next
+  call); species acquisition failure in the Factory load still empties the party
+  (separate table, 100 handles, not reachable within its bound); moves have no pins
+  (only locks), so pin exhaustion is species-only and covered by M3d tests.
+
