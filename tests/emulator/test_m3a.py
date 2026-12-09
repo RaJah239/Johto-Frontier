@@ -4,7 +4,7 @@ import hashlib
 import json
 
 import pytest
-from harness import Game, IS_DYNAMIC, live_species
+from harness import Game, IS_DYNAMIC, live_species, HAS_FIXTURES, HAS_MOVES
 from opening import reach_town
 
 BASE = json.loads((Path(__file__).parent / 'fixtures/m3a_baseline.json').read_text())
@@ -91,7 +91,11 @@ def test_all_26_unown_forms(game, kind):
 
 @pytest.mark.parametrize('kind', DIRECT + ASSETS)
 def test_reserved_invalid_and_high_word_no_alias(game, kind):
+    # The fixture species words 254..257 are installed in the fixtures and move builds.
+    fixtures = HAS_FIXTURES or HAS_MOVES
     for invalid in (0, 254, 255, 256, 257, 0x101, 0x1F7, 0xFFFD, 0xFFFF):
+        if fixtures and invalid in (254, 255, 256, 257):
+            continue
         assert call(game, 'GetSpecies' + kind + 'Pointer', invalid) == (0, 0, True)
     egg_supported = kind in ('Name', 'Palette', 'Frontpic', 'Icon', 'Mini', 'MiniMask',
                              'Animation', 'IdleAnimation', 'Frames', 'Bitmask')
