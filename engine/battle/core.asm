@@ -457,6 +457,8 @@ ParsePlayerAction:
 	ld [wMoveSelectionMenuType], a
 	inc a ; POUND
 	ld [wFXAnimID], a
+	dec a
+	ld [wFXAnimID + 1], a ; wFXAnimID is a word
 	call MoveSelectionScreen
 	push af
 	call SafeLoadTempTilemapToTilemap
