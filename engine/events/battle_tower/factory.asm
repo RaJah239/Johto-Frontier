@@ -122,13 +122,13 @@ BattleFactory_SaveParty:
 IF DEF(DYNAMIC_SPECIES)
 ; Stored list = word high bytes, record = word low: stable global words, never handles.
 	dec hl
+IF DEF(DYNAMIC_MOVES)
 	push hl
 	call BattleFactory_LiveToStored
-IF DEF(DYNAMIC_MOVES)
 	pop hl
 	call BattleFactory_MovesToStored
 ELSE
-	pop hl
+	call BattleFactory_LiveToStored
 ENDC
 	jmp CloseSRAM
 ELSE
