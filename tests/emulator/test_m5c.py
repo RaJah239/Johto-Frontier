@@ -20,6 +20,25 @@ SPECIAL = 0xf000
 NUM_SPECIAL = len(BASE['special'])
 DUMMY = BASE['moves']['0']
 EXTENDED = [254, 255, 256, 257, 511, 512, 4095]
+
+
+def static_ids():
+    ids, n, on = {}, 0, False
+    for line in (Path(__file__).parents[2] / 'constants/move_constants.asm').read_text().splitlines():
+        t = line.split(';')[0].split()
+        if t[:1] == ['const'] and t[1] == 'NO_MOVE':
+            on = True
+        elif on and t[:1] == ['const']:
+            n += 1
+            ids[t[1]] = n
+        elif on and 'NUM_ATTACKS' in line:
+            break
+    return ids
+
+
+# Fixture records animate with these existing static animations (move_words.asm).
+FIXTURE_ANIM = dict(zip(EXTENDED, [static_ids()[n] for n in (
+    'TACKLE', 'FLAMETHROWER', 'SURF', 'SOLARBEAM', 'THUNDERBOLT', 'ICE_BEAM', 'SHADOW_BALL')]))
 needs_fixtures = pytest.mark.skipif(not HAS_FIXTURES, reason='needs the fixtures build')
 
 
@@ -80,9 +99,9 @@ def test_special_ids_resolve_to_baseline_scripts(town):
 
 def test_invalid_and_unavailable_words_are_dummy_not_truncated(town):
     words = [0, 0x1000, 0x1001, 0x0f00, 0xefff, SPECIAL + NUM_SPECIAL, 0xf0ff, 0xf100, 0xfffe, 0xffff]
-    words += [0x0100 + m for m in (1, 0x53, 0xde, NUM_ATTACKS)]  # same low byte as a real move
+    words += [0x0300 + m for m in (1, 0x53, 0xde, NUM_ATTACKS)]  # same low byte as a real move
     words += [0x0800 | m for m in (1, 0x53, 0xde)]
-    words += [0x0100, 0x0200]
+    words += [0x0300, 0x0400]
     with Game() as g:
         g.load_state(town)
         for w in words:
@@ -94,7 +113,8 @@ def test_extended_words_never_alias_static_moves_or_specials(town):
     with Game() as g:
         g.load_state(town)
         for w in EXTENDED + [4096]:
-            assert resolve(g, w) == 0, w
+            want = FIXTURE_ANIM[w] if HAS_FIXTURES and w in FIXTURE_ANIM else 0
+            assert resolve(g, w) == want, w
         # their low bytes name real moves/specials; the resolver must not follow them
         assert {w & 0xff for w in EXTENDED} & set(range(1, NUM_ATTACKS + 1))
 
@@ -109,17 +129,20 @@ def test_move_ids_and_special_ids_do_not_overlap(town):
 
 
 @needs_fixtures
-def test_fixture_extended_moves_resolve_to_dummy_without_truncation(town):
+def test_fixture_extended_moves_use_their_records_animation_without_truncation(town):
     with Game() as g:
         g.load_state(town)
         for w in EXTENDED:
             i = resolve(g, w)
-            assert i == 0 and script(g, i) == DUMMY, w
+            assert i == FIXTURE_ANIM[w] and script(g, i) == BASE['moves'][str(FIXTURE_ANIM[w])], w
+        # same low byte as a fixture word, but not installed: dummy, not the fixture's script
+        for w in (0x0301, 0x0aff, 0x0eff, 0x0ffe, 4096):
+            assert resolve(g, w) == 0, hex(w)
 
 
 def test_clear_battle_anims_selects_script_by_word(town):
     cases = [(0xde, BASE['moves']['222']), (SPECIAL, BASE['special'][0]), (SPECIAL + 3, BASE['special'][3]),
-             (0x01de, DUMMY), (4096, DUMMY), (0xffff, DUMMY)]
+             (0x03de, DUMMY), (4096, DUMMY), (0xffff, DUMMY)]
     names = labels()
     with Game() as g:
         for word, name in cases:

@@ -274,3 +274,6 @@ ENDM
 
 INCLUDE "engine/index/roots.asm"
 INCLUDE "engine/index/runtime_species.asm"
+IF DEF(DYNAMIC_MOVES)
+INCLUDE "engine/index/runtime_moves.asm"
+ENDC

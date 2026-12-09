@@ -30,7 +30,7 @@ def residual_hp_pair(game):
             next(hp for stage, hp in samples if stage == "after"))
 
 
-def call_rom_routine(game, name, *, a=None, bc=None, de=None, hl=None, wram_bank=1, frames=200, wake=False):
+def call_rom_routine(game, name, *, a=None, bc=None, de=None, hl=None, wram_bank=1, frames=200, wake=False, ie=0):
     """Isolated routine probe; destroys execution context. Reload before gameplay.
 
     This is unit-level coverage, not evidence of the normal caller path.
@@ -41,7 +41,7 @@ def call_rom_routine(game, name, *, a=None, bc=None, de=None, hl=None, wram_bank
         gb.tick(1, False)
     bank, address = game.symbol(name)
     stack_top = game.symbol("wStackTop")[1]
-    gb.memory[0xFFFF] = 0
+    gb.memory[0xFFFF] = ie
     gb.memory[0xFF70] = wram_bank
     gb.memory[0x2000] = bank
     gb.memory[game.symbol("hROMBank")[1]] = bank

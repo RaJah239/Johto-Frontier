@@ -302,14 +302,14 @@ FixtureMoveWords:
 	dw 254, 255, 256, 257, 511, 512, 4095
 
 FixtureMoveData:
-	; animation, effect, power, type|category, accuracy, PP, effect chance
-	move ABSORB, EFFECT_NORMAL_HIT, 91, NORMAL,   PHYSICAL, 100, 10,  0
-	move ABSORB, EFFECT_NORMAL_HIT, 92, FIRE,     SPECIAL,   95, 15, 10
-	move ABSORB, EFFECT_NORMAL_HIT, 93, WATER,    SPECIAL,   90, 20, 20
-	move ABSORB, EFFECT_NORMAL_HIT, 94, GRASS,    PHYSICAL,  85, 25, 30
-	move ABSORB, EFFECT_NORMAL_HIT, 95, ELECTRIC, SPECIAL,   80, 30, 40
-	move ABSORB, EFFECT_NORMAL_HIT, 96, ICE,      PHYSICAL,  75, 35, 50
-	move ABSORB, EFFECT_NORMAL_HIT, 97, DARK,     SPECIAL,   70, 40, 60
+	; animation (an existing static animation), effect, power, type|category, accuracy, PP, effect chance
+	move TACKLE, EFFECT_NORMAL_HIT, 91, NORMAL,   PHYSICAL, 100, 10,  0
+	move FLAMETHROWER, EFFECT_NORMAL_HIT, 92, FIRE,     SPECIAL,   95, 15, 10
+	move SURF, EFFECT_NORMAL_HIT, 93, WATER,    SPECIAL,   90, 20, 20
+	move SOLARBEAM, EFFECT_NORMAL_HIT, 94, GRASS,    PHYSICAL,  85, 25, 30
+	move THUNDERBOLT, EFFECT_NORMAL_HIT, 95, ELECTRIC, SPECIAL,   80, 30, 40
+	move ICE_BEAM, EFFECT_NORMAL_HIT, 96, ICE,      PHYSICAL,  75, 35, 50
+	move SHADOW_BALL, EFFECT_NORMAL_HIT, 97, DARK,     SPECIAL,   70, 40, 60
 
 MACRO fixture_move_name
 	db \1

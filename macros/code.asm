@@ -293,3 +293,102 @@ ELSE
 	jr \#
 ENDC
 ENDM
+
+; ---- Handle-aware moves (DYNAMIC_MOVES development build) ----
+; Release and the normal dynamic-species build: moves are static 8-bit IDs and
+; every macro below expands to the original code. DYNAMIC_MOVES: a live move
+; byte is a handle; the macros resolve it to its stable word first.
+
+; cp against a static move constant. A = live move. Flags follow cp (an
+; extended word is greater; an unresolved handle is neither). Preserves A, BC,
+; DE, HL.
+MACRO cp_move
+IF DEF(DYNAMIC_MOVES)
+	push hl
+	ld l, \1
+	newfarcall DynCpMove
+	pop hl
+ELSE
+	cp \1
+ENDC
+ENDM
+
+; Live move byte (A) -> static move ID (A); carry and A = 0 when the move is
+; extended or unresolved. Release: nothing. Preserves BC, DE, HL.
+MACRO live_move_to_static
+IF DEF(DYNAMIC_MOVES)
+	newfarcall DynLiveMoveToStatic
+ENDC
+ENDM
+
+; A = live move -> wFXAnimID (a word). Dynamic moves store the stable word and
+; ResolveBattleAnimIndex dispatches it. Release: the move ID in the low byte and
+; a zero high byte. Preserves A, BC, DE, HL.
+MACRO set_fx_anim_move
+IF DEF(DYNAMIC_MOVES)
+	newfarcall DynSetFXAnimMove
+ELSE
+	ld [wFXAnimID], a
+	push af
+	xor a
+	ld [wFXAnimID + 1], a
+	pop af
+ENDC
+ENDM
+
+; A = live move, C = MOVE_* offset -> A = field byte. Release: the original
+; dec a / AddNTimes / GetFarByte sequence. Clobbers like that sequence (A, BC, HL).
+MACRO get_move_field
+IF DEF(DYNAMIC_MOVES)
+	newfarcall DynGetMoveField
+ELSE
+	dec a
+	ld hl, Moves
+	ld b, 0
+	add hl, bc
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+	ld a, BANK(Moves)
+	call GetFarByte
+ENDC
+ENDM
+
+; A = live move, DE = destination: copy the move record (MOVE_LENGTH bytes).
+MACRO get_move_record
+IF DEF(DYNAMIC_MOVES)
+	newfarcall DynGetMoveData
+ELSE
+	call GetMoveData
+ENDC
+ENDM
+
+; A = live move -> carry when it is in a list of static move IDs at HL (like
+; IsInByteArray). An extended or unresolved move is never listed.
+MACRO is_move_in_list
+IF DEF(DYNAMIC_MOVES)
+	live_move_to_static
+	jr c, .not_listed\@
+	call IsInByteArray
+.not_listed\@
+ELSE
+	call IsInByteArray
+ENDC
+ENDM
+
+; Static move ID (A) -> live handle (A); carry and A = 0 on failure. 0 stays 0.
+; Release: nothing. Dynamic moves allocate: the caller must have rooted every
+; live move handle it holds and roots the result before another acquisition.
+MACRO static_move_to_live
+IF DEF(DYNAMIC_MOVES)
+	newfarcall DynStaticMoveToLive
+ENDC
+ENDM
+
+; HL = ROM stable move word -> A = live handle (allocating, checked).
+MACRO word_to_live_move
+IF DEF(DYNAMIC_MOVES)
+	newfarcall MainlineAcquireMove
+ELSE
+	ld a, l
+ENDC
+ENDM

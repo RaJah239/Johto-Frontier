@@ -1,0 +1,235 @@
+; Development build only (DYNAMIC_MOVES). A live move byte is a runtime handle
+; (1..MOVE_TABLE_ENTRIES) or 0 for no move. These adapters resolve it to its
+; stable word without allocating and then use the M5a word readers. Resolution
+; masks IE for the table read only and leaves IF and IME untouched. A word is
+; never truncated and an unbound handle never substitutes another move.
+; Failure is carry; outputs are zero.
+
+; A = live move byte -> BC = word. Preserves A, DE, HL. Carry and BC = 0 for 0,
+; an out-of-range handle or an unbound or freed slot.
+MoveLiveWord::
+	and a
+	jr z, .fail_plain
+	cp MOVE_TABLE_ENTRIES + 1
+	jr nc, .fail_plain
+	push de
+	push hl
+	ld e, a
+	ldh a, [rIE]
+	ld d, a
+	xor a
+	ldh [rIE], a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wIndexActiveTables)
+	ldh [rSVBK], a
+	ld a, [wIndexActiveTables]
+	cp INDEX_TABLES_READY
+	jr nz, .fail
+	ld a, [wIndexCollectionGuard]
+	and a
+	jr nz, .fail
+	ld l, e
+	ld h, 0
+	dec hl
+	add hl, hl
+	ld bc, wMoveIndexTableEntries
+	add hl, bc
+	ld a, [hli]
+	ld c, a
+	ld b, [hl]
+	or b
+	jr z, .fail
+	pop af
+	ldh [rSVBK], a
+	ld a, d
+	ldh [rIE], a
+	ld a, e
+	pop hl
+	pop de
+	and a
+	ret
+
+.fail
+	pop af
+	ldh [rSVBK], a
+	ld a, d
+	ldh [rIE], a
+	ld a, e
+	pop hl
+	pop de
+.fail_plain
+	ld bc, 0
+	scf
+	ret
+
+; cp_move backend. In: A = live move byte, L = static constant. Out: flags of
+; cp (word vs constant; an unresolved handle is neither). A/BC/DE preserved.
+DynCpMove::
+	push bc
+	push de
+	push af
+	ld d, l
+	call MoveLiveWord
+	ld e, 0
+	jr c, .store
+	ld a, b
+	and a
+	jr nz, .store
+	ld a, c
+	cp d
+	push af
+	pop de
+.store
+	ld hl, sp + 0
+	ld [hl], e
+	pop af
+	pop de
+	pop bc
+	ret
+
+; A = live move byte -> A = static ID (1..NUM_ATTACKS), nc. An extended, absent or
+; unresolved move gives carry and A = 0. Preserves BC, DE, HL.
+DynLiveMoveToStatic::
+	push bc
+	call MoveLiveWord
+	jr c, .none
+	ld a, b
+	and a
+	jr nz, .none
+	ld a, c
+	and a
+	jr z, .none
+	cp NUM_ATTACKS + 1
+	jr nc, .none
+	pop bc
+	and a
+	ret
+.none
+	xor a
+	pop bc
+	scf
+	ret
+
+; A = live move byte, C = MOVE_* offset -> A = field byte. Carry and A = 0 on an
+; unresolved move. Preserves BC, DE, HL.
+DynGetMoveField::
+	push bc
+	push de
+	push hl
+	push bc
+	call MoveLiveWord
+	ld h, b
+	ld l, c
+	pop bc
+	jr c, .fail
+	call GetMoveWordField
+	jr nc, .done
+.fail
+	xor a
+	scf
+.done
+	pop hl
+	pop de
+	pop bc
+	ret
+
+; A = live move byte, DE = destination. Copies MOVE_LENGTH record bytes; an
+; unresolved move zero-fills them and sets carry. Preserves BC, DE, HL.
+DynGetMoveData::
+	push bc
+	push de
+	push hl
+	call MoveLiveWord
+	ld h, b
+	ld l, c
+	jr c, .zero
+	call GetMoveWordData
+	jr nc, .done
+.zero
+	ld b, MOVE_LENGTH
+	xor a
+.fill
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .fill
+	scf
+.done
+	pop hl
+	pop de
+	pop bc
+	ret
+
+; GetMoveName backend: wNamedObjectIndex = live move byte. Name in
+; wStringBuffer1, DE = wStringBuffer1. An unresolved move gives "?????".
+DynGetMoveName::
+	ld a, [wNamedObjectIndex]
+	call MoveLiveWord
+	ld h, b
+	ld l, c
+	jr c, .unknown
+	call GetMoveWordName
+	ret nc
+.unknown
+	ld hl, .text
+	ld de, wStringBuffer1
+	ld bc, .text_end - .text
+	call CopyBytes
+	ld de, wStringBuffer1
+	scf
+	ret
+
+.text
+	db "?????@"
+.text_end
+
+; A = live move byte -> DE = description, B = bank. Unresolved: the first
+; description string and carry.
+DynGetMoveDescription::
+	call MoveLiveWord
+	ld h, b
+	ld l, c
+	jr nc, .ok
+	ld hl, 1
+.ok
+	call GetMoveWordDescription
+	ret
+
+; A = live move byte -> wFXAnimID = its stable word. ResolveBattleAnimIndex then
+; picks the script: a static move animates as itself, a fixture move through its
+; record's animation byte, anything else BattleAnim_Dummy. An unresolved move
+; stores 0 (the dummy). Preserves A, BC, DE, HL.
+DynSetFXAnimMove::
+	push bc
+	call MoveLiveWord
+	ld a, c
+	ld [wFXAnimID], a
+	ld a, b
+	ld [wFXAnimID + 1], a
+	pop bc
+	ret
+
+; A = static move ID -> A = live handle (allocating). 0 stays 0 without carry.
+; An ID above NUM_ATTACKS fails. Preserves BC, DE, HL. Rooting rules as
+; MainlineAcquireMove.
+DynStaticMoveToLive::
+	and a
+	ret z
+	push bc
+	push de
+	push hl
+	ld l, a
+	ld h, 0
+	cp NUM_ATTACKS + 1
+	jr nc, .fail
+	call MainlineAcquireMove
+	jr nc, .done
+.fail
+	xor a
+	scf
+.done
+	pop hl
+	pop de
+	pop bc
+	ret

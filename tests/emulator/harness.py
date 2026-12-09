@@ -38,6 +38,7 @@ def rom_has_fixtures(rom):
 
 IS_DYNAMIC = rom_is_dynamic(ROM)
 HAS_FIXTURES = rom_has_fixtures(ROM)
+HAS_MOVES = rom_has_symbol(ROM, "DynCpMove")  # the DYNAMIC_MOVES development build
 
 
 class Game:

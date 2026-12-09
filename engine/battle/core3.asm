@@ -393,7 +393,11 @@ HandleWrap:
 
 	ld a, [de]
 	ld [wNamedObjectIndex], a
+IF DEF(DYNAMIC_MOVES)
+	newfarcall DynSetFXAnimMove
+ELSE
 	ld [wFXAnimID], a
+ENDC
 	call GetMoveName
 	dec [hl]
 	jr z, .release_from_bounds
@@ -406,7 +410,9 @@ HandleWrap:
 	farcall SwitchTurnCore
 	xor a
 	ld [wNumHits], a
+IF !DEF(DYNAMIC_MOVES)
 	ld [wFXAnimID + 1], a
+ENDC
 	predef PlayBattleAnim
 	farcall SwitchTurnCore
 

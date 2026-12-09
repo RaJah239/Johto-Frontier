@@ -781,6 +781,11 @@ SECTION "Dynamic Species Adapters", ROMX
 INCLUDE "engine/index/species_live.asm"
 ENDC
 
+IF DEF(DYNAMIC_MOVES)
+SECTION "Dynamic Move Adapters", ROMX, BANK[$75]
+INCLUDE "engine/index/move_live.asm"
+ENDC
+
 SECTION "Storage Kernel", ROMX
 DEF STORAGE_FAST_CHECKSUM EQU 1
 INCLUDE "engine/pc/packed_codec.asm"

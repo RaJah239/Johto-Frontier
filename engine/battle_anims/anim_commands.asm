@@ -1402,7 +1402,7 @@ ResolveBattleAnimIndex:
 	and a
 	jr z, .move
 	cp HIGH(ANIM_SPECIAL_BASE)
-	jr nz, .none
+	jr nz, .extended
 	ld a, e
 	cp NUM_BATTLE_ANIMS
 	jr nc, .none
@@ -1417,6 +1417,22 @@ ResolveBattleAnimIndex:
 	ld a, e
 	cp NUM_ATTACKS + 1
 	ret c
+.extended
+IF DEF(SPECIES_FIXTURES)
+; Fixtures only: an installed extended move animates through its record's
+; animation byte, which names an existing static animation. The production ROM
+; has no extended moves.
+	ld h, d
+	ld l, e
+	ld c, MOVE_ANIM
+	newfarcall GetMoveWordField
+	jr c, .none
+	cp NUM_ATTACKS + 1
+	jr nc, .none
+	ld e, a
+	ld d, 0
+	ret
+ENDC
 .none
 	ld de, 0
 	ret

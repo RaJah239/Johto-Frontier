@@ -30,6 +30,9 @@ johtofrontier_debug_obj := $(rom_obj:.o=_debug.o)
 # baseline. Neither is a product.
 johtofrontier_fixtures_obj := $(rom_obj:.o=_fixtures.o)
 johtofrontier_static_obj   := $(rom_obj:.o=_static.o)
+# Development build of the handle-aware move engine (DYNAMIC_MOVES): fixtures plus
+# live move handles. Incomplete until M5d-3; never shipped.
+johtofrontier_movedev_obj  := $(rom_obj:.o=_movedev.o)
 
 
 ### Build tools
@@ -60,6 +63,7 @@ crystal:         johtofrontier.gbc
 d:               johtofrontier_debug.gbc
 fixtures:        johtofrontier_fixtures.gbc
 static:          johtofrontier_static.gbc
+movedev:         johtofrontier_movedev.gbc
 
 clean: tidy
 	find gfx \
@@ -81,7 +85,8 @@ tidy:
 	      $(roms:.gbc=.map) \
 	      $(johtofrontier_obj) \
 	      $(johtofrontier_debug_obj) \
-	      $(johtofrontier_fixtures_obj) $(johtofrontier_static_obj) \
+	      $(johtofrontier_fixtures_obj) $(johtofrontier_static_obj) $(johtofrontier_movedev_obj) \
+	      johtofrontier_movedev.gbc johtofrontier_movedev.sym johtofrontier_movedev.map \
 	      johtofrontier_fixtures.gbc johtofrontier_fixtures.sym johtofrontier_fixtures.map \
 	      johtofrontier_static.gbc johtofrontier_static.sym johtofrontier_static.map \
 	      tests/storage/ram.o tests/storage/driver.o \
@@ -166,6 +171,7 @@ $(johtofrontier_obj):          RGBASMFLAGS += -D DYNAMIC_SPECIES
 $(johtofrontier_debug_obj):    RGBASMFLAGS += -D _DEBUG -D DYNAMIC_SPECIES
 $(johtofrontier_fixtures_obj): RGBASMFLAGS += -D DYNAMIC_SPECIES -D SPECIES_FIXTURES
 $(johtofrontier_static_obj):   RGBASMFLAGS +=
+$(johtofrontier_movedev_obj):  RGBASMFLAGS += -D DYNAMIC_SPECIES -D SPECIES_FIXTURES -D DYNAMIC_MOVES
 
 rgbdscheck.o: rgbdscheck.asm
 	$(RGBASM) -o $@ $<
@@ -190,6 +196,7 @@ $(foreach obj, $(johtofrontier_obj), $(eval $(call DEP,$(obj),$(obj:.o=.asm))))
 $(foreach obj, $(johtofrontier_debug_obj), $(eval $(call DEP,$(obj),$(obj:_debug.o=.asm))))
 $(foreach obj, $(johtofrontier_fixtures_obj), $(eval $(call DEP,$(obj),$(obj:_fixtures.o=.asm))))
 $(foreach obj, $(johtofrontier_static_obj), $(eval $(call DEP,$(obj),$(obj:_static.o=.asm))))
+$(foreach obj, $(johtofrontier_movedev_obj), $(eval $(call DEP,$(obj),$(obj:_movedev.o=.asm))))
 
 # Dependencies for VC files that need to run scan_includes
 %.constants.sym: %.constants.asm $(shell tools/scan_includes %.constants.asm) $(preinclude_deps) | rgbdscheck.o
@@ -200,6 +207,7 @@ endif
 
 johtofrontier_opt         = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
 johtofrontier_fixtures_opt = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
+johtofrontier_movedev_opt = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
 johtofrontier_static_opt  = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
 johtofrontier_debug_opt   = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
 
