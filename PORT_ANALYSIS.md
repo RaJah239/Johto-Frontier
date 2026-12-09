@@ -3063,13 +3063,33 @@ the evolution move table, the Dratini gift movesets and the Pokedex level-up and
 the full word at the static live boundary and refuses an extended word rather
 than truncating or substituting it; learnset-style readers skip it and keep
 parsing, trainer parties are refused whole before insertion, and a Tower record
-is refused before any species handle is acquired. The Move Reminder keeps a
-bounded list of 16 stable words (plus a scratch slot) inside the existing wd002
-union member (53 of 54 bytes, link-time asserted), deduplicates by full word
-and publishes only static IDs to the unchanged byte menu, so no handle is
-allocated and the 207 of 230 bound from M5a is unchanged. Dynamic moves stay
+is refused before any species handle is acquired. The Move Reminder keeps the
+original byte list and its original capacity (limited only by the wd002 union
+member), skips non-static words while reading the three-byte learnset entries,
+and adds no WRAM; no handle is allocated and the 207 of 230 bound from M5a is
+unchanged. TM table entries are asserted at build time to be static, and
+AskTeachTMHM refuses a zero GetTMHMMove result before offering or teaching. Dynamic moves stay
 inactive. Remaining static consumers (Moves users, battle, AI, byte roots,
 field-move menu values, tutor script values, metronome list, link wire) are
 tracked in PORT_PROGRESS.md for M5d. Benchmarks 27 / 11 / 11 / 191 are
 unchanged; ROMX free space falls by about 2.6 KiB (2,649 bytes in production); WRAM, SRAM, the save format
 and all 320 PC slots are unchanged.
+
+## M5c — Move animation namespace
+
+wFXAnimID (a word) held move IDs and special animation ids in one enum; the
+specials started at $ff, so they collided with extended move words 254 and 255.
+Special ids (ANIM_BATTLE_MISS .. ANIM_EAT_BERRY, NUM_BATTLE_ANIMS = 26) now start
+at ANIM_SPECIAL_BASE = $f000, above MOVE_WORD_MAX and below the $ffff
+terminator, with a build-time assert. ClearBattleAnims calls
+ResolveBattleAnimIndex (bank 126): a word with high byte 0 and low byte
+1..NUM_ATTACKS indexes BattleAnimations directly; $f000..$f000+25 index entries
+NUM_ATTACKS+1.. in the same table; every other word (0, extended, unavailable,
+4096 and above, other high bytes, $ffff) resolves to BattleAnim_Dummy and is never
+truncated to its low byte. BattleAnimRunScript keeps its old grouping: moves
+and ANIM_BATTLE_MISS take the scene setup, other specials run their script
+only. BattleDodgeAnimation now writes the full word. Animation scripts,
+objects, palettes, sounds, graphics and the engine are untouched; the
+Rollout and Softboiled/Milk Drink checks already test the high byte first.
+Extended fixture moves have no animation art yet and play the dummy script;
+real animations for them belong to M5d. Table order is unchanged.

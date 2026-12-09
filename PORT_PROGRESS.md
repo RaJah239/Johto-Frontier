@@ -13,13 +13,13 @@ Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
 Last approved baseline: e2c61bd37 (M0-M5a completed and approved)
-Current checkpoint: M5b (move source records and producers, awaiting review)
+Current checkpoint: M5c (move animation namespace, awaiting review)
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M5b (move source records and producers, awaiting review)
-Status: M0-M5a are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
+Phase: M5c (move animation namespace, awaiting review)
+Status: M0-M5b are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
 Last completed task: M5a move readers and capacity assessment (approved at e2c61bd37)
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
@@ -327,8 +327,8 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-M4 is approved. M5a (move readers and capacity) is the current checkpoint; M5b
-starts only after M5a review. Remaining species work is the M7 audit of static immediate
+M5c is awaiting review; M5d (consumer conversion and activation) starts only after
+it. Earlier: M4 is approved. Remaining species work is the M7 audit of static immediate
 species loads and the M8 optimisation of the dynamic path (about 430 handle
 resolutions per battle turn). The notes below describe the earlier option B
 work and are historical where they say the release stays static.
@@ -708,7 +708,7 @@ animation namespace M5c. Next: M5b after review.
 
 ## M5b — Move source records and producers
 
-Result: complete, awaiting review. Dynamic moves are NOT enabled: live moves,
+Result: complete and approved (closure checks done in M5c). Dynamic moves are NOT enabled: live moves,
 items, the Moves table, battle and AI stay static 8-bit IDs. ROM move records
 are now stable words (0 absent, $ffff terminator, 1..4095); each reader
 validates the full word at the static live boundary (high byte 0 and low byte
@@ -724,13 +724,12 @@ Converted families (one commit each, base e2c61bd37):
   order; breeding level-up inheritance, CheckLvlUpMoves and
   OW_CheckLvlUpMoves read three-byte entries. The M4 pre-evolution readers
   were checked and need no change (they walk evolution entries, not moves).
-- Move Reminder (same commit): GetRemindableMoves keeps a bounded list of stable
-  words in the existing wd002 union member (REMIND_MAX 16 plus one scratch
-  slot = 34 bytes; the member is 53 of 54 bytes, size-asserted at link time).
-  Dedupe and the known-move test compare the full word. Only a static identity
-  reaches the one-byte menu list, so ordering, scrolling, cancel, teaching,
-  replacement, PP and PP Ups run through the unchanged menu code. No handle is
-  allocated and no WRAM is added, so the 207 of 230 handle bound is unchanged.
+- Move Reminder (ee66ff2e1 restores the original capacity): GetRemindableMoves
+  keeps the original byte list (no 16-entry cap; the original had none, only
+  the wd002 member size), reads the three-byte learnset entries and skips
+  non-static words. Ordering, scrolling, cancel, teaching, replacement, PP and
+  PP Ups run through the unchanged menu code. No handle is allocated and no WRAM
+  is added, so the 207 of 230 handle bound is unchanged.
 - Egg moves (ef6e9fdaf): lists are words ending in $ffff; GetEggMove (breeding)
   and the egg tutor's GetRemindableEggMoves skip extended words and parse the
   entries after them.
@@ -765,9 +764,9 @@ PutativeTMHMMove and the other byte roots, the Learn/LearnMove and Move Deleter
 paths, field-move menu values (MonMenuOptions), tutor script values
 (setval MTnn_MOVE into wScriptVar), the metronome exception list, the bad egg
 template, the egg tutor's static species pointer lookup, Tower and Factory live
-structs, and the link wire. None is touched here. GetTMHMMove callers do not
-test a refusal; with production words that cannot occur, and M5d must add the
-check when it activates handles.
+structs, and the link wire. None is touched here. TMHMMoves entries are
+asserted static at build time and AskTeachTMHM refuses a zero result before
+offering or teaching, so no refused word can reach teaching, PP or state.
 
 Deferred gameplay tests (need M5d handles): on-screen Reminder, tutor and egg
 tutor navigation with extended moves, real-handle ownership of Reminder and
@@ -793,13 +792,51 @@ Caveats: the unavailable-species tests in test_m3b_trainers and
 test_m3b_facilities (word 257 must be unavailable) are production and static
 only and fail on the fixtures ROM, as at the baseline; they are not in the
 fixtures suite. test_m3b_gifts macro test shells out to rgbasm and reports a
-failure only when the runner lacks rgbasm on PATH (it passes with it).
+failure only when the runner lacks rgbasm on PATH (it passes with it; not a race).
 
-Memory: ROM stays 2 MiB. ROMX free space production 492,929 -> 490,280
+Memory (before the Reminder restore; it adds no WRAM and the two Remind labels are gone): ROM stays 2 MiB. ROMX free space production 492,929 -> 490,280
 (-2,649 bytes), fixtures 491,913 -> 489,235 (-2,678), static 496,330 ->
 493,681 (-2,649). ROM0, WRAM, HRAM and SRAM free space are unchanged. The 5,878
 RAM symbols keep their addresses; two labels (wRemindWordCount, wRemindWords)
 were added inside the wd002 union. 32 KiB SRAM, all 320 PC slots and the save
 format are unchanged.
 
-Next: M5c after review (animation conversion). Do not activate dynamic moves.
+Next: M5c (done below). Do not activate dynamic moves.
+
+## M5c — Move animation namespace
+
+Result: complete, awaiting review. Dynamic moves are NOT enabled. Commit 14ef1fa5c
+(base ee66ff2e1). Special animation ids (26, ANIM_BATTLE_MISS first) moved from
+$ff.. to $f000.. (ANIM_SPECIAL_BASE), disjoint from move words 1..$0fff and from
+the $ffff terminator; build-time assert. ClearBattleAnims resolves wFXAnimID via
+ResolveBattleAnimIndex: static move words and special ids dispatch, anything
+else plays BattleAnim_Dummy, never truncated. BattleAnimRunScript keeps moves
+and ANIM_BATTLE_MISS on the full scene path and other specials on the direct
+path. BattleDodgeAnimation writes the full word. wFXAnimID stays a word; no
+scripts, art, engine or object ids changed. Extended fixture moves (254, 255,
+256, 257, 511, 512, 4095) resolve to the dummy script until M5d gives them
+animations.
+
+M5b closure: Reminder capacity restored, TM refusal guarded, macro test passes
+with rgbasm on PATH, fixture test_dex_flags 29/29, M5b marked approved.
+
+Verification: tests/emulator/test_m5c.py (9 cases; 8 run on production and static,
+fixture-only one adds the extended words) compares the script for all 253
+production moves and 26 specials against the ee66ff2e1 baseline
+(fixtures/m5c_anim_baseline.json), tests resolver output for static, extended,
+same-low-byte, 4096, special-out-of-range and $ffff words, namespace
+disjointness, and ClearBattleAnims' selected script. test_m5b needs /tmp/base
+(a build of e2c61bd37). Suites: migration 606 (515 passed, 91 skipped), battle and
+save/reload 68 (66 passed, 1 skipped, 1 expected Gauntlet failure), fixtures
+m5b+m5c 30 (27 passed), static 30, fixture dex flags 29, content tools 9,
+debug probe pass. Clean builds of all four ROMs without warnings. Benchmarks
+27 / 11 / 11 / 191 x5, identical. Memory: ROM bank 50 +3 free, bank 126 -36,
+bank 127 -2 (total -41 bytes); WRAM, SRAM, HRAM symbols, save format and 320 PC
+slots unchanged.
+
+Deferred (M5d): animation art and mapping for extended moves, gameplay tests of
+extended moves through real handles, conversion of move writers into wFXAnimID
+that still store the static byte (move selection, BATTLE_VARS_MOVE_ANIM users,
+move-dex animate, residual-move announcer), and the remaining M5b consumer list.
+
+Next: M5d after review. Do not start it.
