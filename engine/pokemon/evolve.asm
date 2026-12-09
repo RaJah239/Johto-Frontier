@@ -553,6 +553,52 @@ ENDC
 	ld a, [wCurPartyLevel]
 	cp b
 	jr nz, .find_move
+IF DEF(DYNAMIC_MOVES)
+	; hl is past the word. Refuse an uninstalled word; skip a known move; else
+	; acquire a handle for the word and learn it.
+	push hl
+	dec hl
+	dec hl
+	push hl
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	newfarcall GetMoveWordInstalled
+	pop hl ; the word
+	jr c, .has_move
+	ld d, h
+	ld e, l
+	ld hl, wPartyMon1Moves
+	ld a, [wCurPartyMon]
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	ld b, NUM_MOVES
+.check_move
+	ld a, [hli]
+	push hl
+	ld h, d
+	ld l, e
+	newfarcall DynLiveEqWord
+	pop hl
+	jr z, .has_move
+	dec b
+	jr nz, .check_move
+	ld h, d
+	ld l, e
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	newfarcall MainlineAcquireMove
+	jr c, .has_move
+	ld [wPutativeTMHMMove], a
+	ld [wNamedObjectIndex], a
+	call GetMoveName
+	call CopyName1
+	predef LearnMove
+.has_move
+	pop hl
+	jr .find_move
+ELSE
 	; Static live boundary: a word above NUM_ATTACKS has no one-byte form, so
 	; it is refused (skipped) rather than truncated.
 	ld a, c
@@ -591,6 +637,8 @@ ENDC
 	predef LearnMove
 	pop hl
 	jr .find_move
+
+ENDC
 
 .done
 	ld a, [wCurPartySpecies]
