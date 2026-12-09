@@ -3125,3 +3125,10 @@ slot, high nibble in spare bytes 18/19. The working SRAM copy now uses it, so no
 format or RAM change is needed. Zero nibbles read as the old static form.
 Binding is per member after an all-words-installed preflight; protection comes from
 MoveIndexRoots, not the lock entries.
+
+## M5d-2b — Extended move teaching and menus
+
+Teaching paths read stable words and acquire a handle only when a move is actually
+learned. Long lists stay as ordinals into ROM learnsets/egg lists (wd002 is 54 bytes,
+so the cap is 52 and ordinals stay below 127; egg ordinals use bit 7). Production
+keeps static IDs, so none of this is built there.

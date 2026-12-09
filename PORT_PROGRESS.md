@@ -18,9 +18,9 @@ Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified com
 
 ## Current Status
 
-Phase: M5d-2a (trainer and facility move identities, awaiting review; M5d-2b..d follow)
+Phase: M5d-2b (extended move teaching and menus, awaiting review; M5d-2c..d follow)
 Status: M0-M5d-1 are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
-Last completed task: M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done, awaiting review
+Last completed task: M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b done, awaiting review (next: M5d-2c, carrying the Factory post-validation binding-failure rollback)
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
 PC expansion: postponed until after M9; all 320 PC slots are preserved
@@ -1011,3 +1011,23 @@ Factory code (checked against the map).
 - Blocker: none. A load that exhausts handles after the preflight (not reachable
   within the 205 bound) still fails closed with an empty party, as before.
 - Not done (later): tutors, Reminder, forget, Move Deleter, TM/HM, Egg Master.
+
+## M5d-2b — Extended move teaching and menus
+
+Movedev only (all code under IF DEF(DYNAMIC_MOVES)); production ROM unchanged
+(sha256 8381055e...). No new WRAM, HRAM or SRAM, same save format.
+
+- TM/HM: CanLearnTMHMLive/GetTMHMWord read the TM's stable word; pack rows, details
+  and descriptions show the word's name, power, accuracy, PP and text. A handle is
+  acquired only after the player confirms, so declining or failing keeps everything.
+- Tutors: MoveTutorWord takes a word; script tutors still pass static bytes.
+- Reminder/Egg Master: lists hold 1-based learnset/egg ordinals (cap 52, wd002), the
+  word is read from ROM on demand; order, dedupe and scrolling are unchanged.
+- Replace/forget menu, Deleter and the move-details renderer use word readers; PP
+  and PP Ups are untouched. Acquisition failure leaves moves, items and money alone.
+- Tests: tests/emulator/test_m5d2b.py (51). Regressions: m5d1, m5d1_battle, m5d2,
+  m5d2a subsets pass; test_m5d1 Reminder test now resolves ordinals.
+- Limitation: icons for extended moves fall back to static ID 0.
+- Found: the move-details A-button test used `bit MASK` (pre-existing production bug);
+  fixed dev-only, recommend a separate production fix.
+- Carry to M5d-2c: Factory post-validation binding-failure rollback.
