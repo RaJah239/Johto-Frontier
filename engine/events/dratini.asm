@@ -41,6 +41,57 @@ GiveDratini:
 	inc de
 
 .GiveMoves:
+IF DEF(DYNAMIC_MOVES)
+	; Acquire every handle first so a failure leaves the moveset untouched.
+	push de ; the first move slot
+	ld de, wStringBuffer2
+.acquire
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	ld b, a
+	or c
+	jr z, .acquired
+	push hl
+	push de
+	ld h, b
+	ld l, c
+	newfarcall MainlineAcquireMove
+	pop de
+	pop hl
+	jr c, .fail
+	ld [de], a
+	inc de
+	jr .acquire
+
+.acquired
+	ld [de], a ; a = 0 terminates the list
+	pop de
+	ld hl, wStringBuffer2
+.write
+	ld a, [hli]
+	and a
+	ret z
+	ld [de], a
+	push hl
+	push de
+	dec a
+	move_field MOVE_PP
+	ld hl, MON_PP - MON_MOVES
+	pop de
+	push de
+	add hl, de
+	ld [hl], a
+	pop de
+	pop hl
+	inc de
+	jr .write
+
+.fail
+	pop de
+	ret
+
+ELSE
 	ld a, [hli]
 	ld b, a ; low byte of the move word
 	ld a, [hli]
@@ -69,6 +120,8 @@ GiveDratini:
 	pop hl
 	inc de
 	jr .GiveMoves
+
+ENDC
 
 .Movesets:
 .Moveset0:

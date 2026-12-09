@@ -315,3 +315,34 @@ def test_reminder_list_is_bounded_static_and_skips_known_moves(town, level):
         assert biggest + 2 <= 54
         if level == 100:
             assert longest >= biggest - len(known)
+
+
+def test_dratini_gift_acquires_handles_atomically(town):
+    from harness import live_species
+    want = {0: ['WRAP', 'THUNDER_WAVE', 'TACKLE', 'EXTREMESPEED'], 1: ['WRAP', 'LEER', 'THUNDER_WAVE', 'TACKLE']}
+    with Game() as g:
+        for var, names in want.items():
+            prep(g, town, {IDS['LEER']: 9, 4095: 10})
+            magikarp = live_species(g, 0x4f)
+            g.write('wPartyCount', b'\x01')
+            g.write('wPartyMon1Species', bytes([magikarp]))
+            g.write('wPartyMon1Moves', b'\x00' * 4)
+            g.write('wPartyMon1PP', b'\x00' * 4)
+            g.write('wScriptVar', bytes([var]))
+            run_ie(g, 'GiveDratini', frames=6000)
+            got = list(g.read('wPartyMon1Moves', 4))
+            assert words_of(g, got) == [IDS[n] for n in names], var
+            assert all(g.read('wPartyMon1PP', 4)), var
+        # Every handle is taken: the gift fails as a whole and changes nothing.
+        prep(g, town, {})
+        for h in range(1, 231):
+            bind(g, 0x0200 + h, h)
+        g.write('wIndexCollectionGuard', b'\x01')  # a full table cannot collect: acquisition fails
+        g.write('wPartyCount', b'\x01')
+        g.write('wPartyMon1Species', bytes([live_species(g, 0x4f)]))
+        g.write('wPartyMon1Moves', bytes([5, 6, 0, 0]))
+        g.write('wPartyMon1PP', bytes([1, 2, 0, 0]))
+        g.write('wScriptVar', b'\x00')
+        run_ie(g, 'GiveDratini', frames=6000)
+        assert list(g.read('wPartyMon1Moves', 4)) == [5, 6, 0, 0]
+        assert list(g.read('wPartyMon1PP', 4)) == [1, 2, 0, 0]

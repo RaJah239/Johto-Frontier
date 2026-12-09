@@ -6406,7 +6406,7 @@ CheckUserMove:
 .loop
 	ld a, [de]
 	inc de
-	cp b
+	cp_move_b ; b is a static identity here
 	ret z
 
 	dec c

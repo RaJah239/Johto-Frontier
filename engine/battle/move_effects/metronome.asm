@@ -34,6 +34,12 @@ BattleCommand_Metronome:
 
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVarAddr
+IF DEF(DYNAMIC_MOVES)
+	ld a, b
+	static_move_to_live ; producer: a handle for the chosen move, rooted by the battle move
+	jr c, .GetMove
+	ld b, a
+ENDC
 	ld [hl], b
 	call UpdateMoveData
 	jr ResetTurn
