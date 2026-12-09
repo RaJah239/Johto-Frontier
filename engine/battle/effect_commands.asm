@@ -374,9 +374,9 @@ CantMove:
 
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp_move FLY
+	cp FLY
 	jr z, .fly_dig
-	cp_move DIG
+	cp DIG
 	ret nz
 
 .fly_dig
@@ -885,7 +885,7 @@ BattleCommand_Stab:
 ; STAB = Same Type Attack Bonus
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp_move STRUGGLE
+	cp STRUGGLE
 	ret z
 
 	ld hl, wBattleMonType1
@@ -1443,9 +1443,9 @@ BattleCommand_MoveAnimNoSub:
 
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp_move FLY
+	cp FLY
 	jr z, .clear_sprite
-	cp_move DIG
+	cp DIG
 	ret nz
 .clear_sprite
 	jmp AppearUserLowerSub
@@ -1540,9 +1540,9 @@ BattleCommand_FailureText:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVarAddr
 
-	cp_move FLY
+	cp FLY
 	jr z, .fly_dig
-	cp_move DIG
+	cp DIG
 	jr z, .fly_dig
 
 ; Move effect:
@@ -3867,7 +3867,7 @@ BattleCommand_BurnTarget:
 	; check move
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp_move FLAMETHROWER
+	cp FLAMETHROWER
 	jr nz, .done
 	
 	; check user species
@@ -4031,7 +4031,7 @@ BattleCommand_ParalyzeTarget:
 	; check move
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp_move THUNDERBOLT
+	cp THUNDERBOLT
 	jr nz, .done
 	
 	; check user species
@@ -5396,7 +5396,7 @@ BattleCommand_ForceSwitch:
 	pop af
 
 	ld hl, FledInFearText
-	cp_move ROAR
+	cp ROAR
 	jr z, .do_text
 	ld hl, BlownAwayText
 .do_text
@@ -5640,9 +5640,9 @@ BattleCommand_Charge:
 	call LoadMoveAnim
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp_move FLY
+	cp FLY
 	jr z, .flying
-	cp_move DIG
+	cp DIG
 	jr z, .flying
 	call BattleCommand_RaiseSub
 	jr .not_flying
@@ -5655,9 +5655,9 @@ BattleCommand_Charge:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld b, a
-	cp_move FLY
+	cp FLY
 	jr z, .set_flying
-	cp_move DIG
+	cp DIG
 	jr nz, .dont_set_digging
 	set SUBSTATUS_UNDERGROUND, [hl]
 	jr .dont_set_digging
@@ -5686,15 +5686,15 @@ BattleCommand_Charge:
 	text_asm
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp_move SOLARBEAM
+	cp SOLARBEAM
 	ld hl, .BattleTookSunlightText
 	ret z
 
-	cp_move FLY
+	cp FLY
 	ld hl, .BattleFlewText
 	ret z
 
-	cp_move DIG
+	cp DIG
 	ld hl, .BattleDugText
 	ret
 
@@ -6156,16 +6156,16 @@ BattleCommand_Heal:
 	pop bc
 	pop de
 	pop hl
-	jr_mv z, .hp_full
+	jr z, .hp_full
 	ld a, b
-	cp_move REST
+	cp REST
 	jr nz, .not_rest
 
 	; Leaf Guard: no Rest in the sun (popup)
 	newfarcall LeafGuardRest ; engine/abilities/leaf_guard.asm
-	jr_mv c, BattleEffect_ButItFailed
+	jr c, BattleEffect_ButItFailed
 	ld a, b
-	cp_move REST ; (z for .not_rest below)
+	cp REST ; (z for .not_rest below)
 
 	push hl
 	push de
@@ -6200,7 +6200,7 @@ BattleCommand_Heal:
 .not_rest
 	jr z, .restore_full_hp
 	ld a, b
-	cp_move SLACK_OFF
+	cp SLACK_OFF
 	jr nz, .not_slack_off
 	ld hl, GetThirdMaxHP
 	call CallBattleCore

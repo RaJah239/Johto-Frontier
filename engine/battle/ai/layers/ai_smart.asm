@@ -270,7 +270,7 @@ AI_ShouldSetSubBeforeProtect:
 	ret
 
 AI_HasUsableMove:
-; a = move; carry if the enemy knows it and has PP. Preserve bc, de, hl.
+; a = static move identity; carry if the enemy knows it and has PP. Preserve bc, de, hl.
 	push hl
 	push de
 	push bc
@@ -280,10 +280,10 @@ AI_HasUsableMove:
 	ld c, NUM_MOVES
 .loop
 	ld a, [hli]
-	cp b
+	cp_move_b
 	jr nz, .next
 	ld a, [wEnemyDisabledMove]
-	cp b
+	cp_move_b
 	jr z, .next
 	ld a, [de]
 	and PP_MASK
@@ -380,7 +380,7 @@ AI_ProtectGetsRecovery:
 AI_Smart_StaticDamage:
 ; don't use Seismic Toss on Ghost-types
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp_move SEISMIC_TOSS
+	cp SEISMIC_TOSS
 	ret nz
 
 	; unless it has Scrappy
@@ -415,7 +415,7 @@ AI_Smart_HitAndSwitch:
 	ret z
 
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp_move VOLT_SWITCH
+	cp VOLT_SWITCH
 	jr nz, .check_damage_race
 
 ; do not volt switch into ground-types
@@ -1447,7 +1447,7 @@ AI_Smart_BurnTarget:
 
 	; check move
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp_move FLAMETHROWER
+	cp FLAMETHROWER
 	ret nz
 
 	; strongly encourage if enemy is physical
@@ -1509,7 +1509,7 @@ AI_Smart_ParalyzeTarget:
 
 	; check move
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp_move THUNDERBOLT
+	cp THUNDERBOLT
 	ret nz
 
 	; if slower
@@ -1537,9 +1537,9 @@ AI_Smart_BrickBreak:
 
 	; Load the player's field conditions
 	ld a, [wPlayerMoveStruct + MOVE_ANIM]
-	cp_move LIGHT_SCREEN
+	cp LIGHT_SCREEN
 	call z, .encourage
-	cp_move REFLECT
+	cp REFLECT
 	ret nz
 	; fallthrough
 
@@ -1646,7 +1646,7 @@ AI_Smart_Sleep:
 
 ; check if the move is Lovely Kiss
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp_move LOVELY_KISS
+	cp LOVELY_KISS
 	jr z, .useMove
 
 .notLovelyKiss
@@ -2031,7 +2031,7 @@ AI_Smart_Heal:
 
 	; Rest needs special handling
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp_move REST
+	cp REST
 	jr nz, .not_rest_heal
 
 	; Don't Rest if player can 3HKO from max HP
@@ -2485,7 +2485,7 @@ AI_Smart_Paralyze:
 
 ; never use Thunder Wave against Ground types
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp_move THUNDER_WAVE
+	cp THUNDER_WAVE
 	jr nz, .not_thunder_wave
 	ld a, [wBattleMonType1]
 	cp GROUND

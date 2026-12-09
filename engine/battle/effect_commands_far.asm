@@ -122,9 +122,9 @@ _BattleCommand_Critical:
 	push af
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp_move SLASH
+	cp SLASH
 	jr z, .SlashCrits
-	cp_move LEAF_BLADE
+	cp LEAF_BLADE
 	jr nz, .SuperLuck
 
 ; =================================
@@ -334,7 +334,7 @@ _BattleCommand_CheckHit:
 	ret z
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp_move STRUGGLE
+	cp STRUGGLE
 	ret z
 
 ; ==========================
@@ -676,7 +676,7 @@ AI_EnemyMoveAccuracy::
 	cp EFFECT_FORCE_SWITCH
 	jr z, .sure
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp_move STRUGGLE
+	cp STRUGGLE
 	jr z, .sure
 	; the always-hit abilities
 	ld b, a
@@ -790,10 +790,10 @@ AI_CritStage::
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld de, SlashCritsPokemon
-	cp_move SLASH
+	cp SLASH
 	jr z, .lock_list
 	ld de, LeafBladeCritsPokemon
-	cp_move LEAF_BLADE
+	cp LEAF_BLADE
 	jr nz, .luck
 .lock_list
 	push bc

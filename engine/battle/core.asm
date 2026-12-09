@@ -5434,6 +5434,7 @@ MoveSelectionScreen:
 
 CheckPlayerHasUsableMoves:
 	ld a, STRUGGLE
+	static_move_to_live ; producer: a handle for Struggle, rooted by wCurPlayerMove
 	ld [wCurPlayerMove], a
 	ld a, [wPlayerDisableCount]
 	and a
@@ -5528,7 +5529,7 @@ ParseEnemyAction:
 
 .skip_encore
 	call CheckEnemyLockedIn
-	jr nz, ResetVarsForSubstatusRage
+	jr_mv nz, ResetVarsForSubstatusRage
 .continue
 	ld hl, wEnemyMonMoves
 	ld de, wEnemyMonPP
@@ -5550,6 +5551,7 @@ ParseEnemyAction:
 	jr nz, .loop
 .struggle
 	ld a, STRUGGLE
+	static_move_to_live ; producer: a handle for Struggle, rooted by wCurEnemyMove
 	jr .finish
 
 .skip_turn

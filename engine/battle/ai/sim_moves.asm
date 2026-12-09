@@ -481,7 +481,11 @@ AI_PursuitSwitch::
 	push de
 	ld a, PURSUIT
 	ld de, wEnemyMoveStruct
+IF DEF(DYNAMIC_MOVES)
+	newfarcall MSim_LoadStaticMove
+ELSE
 	newfarcall MSim_LoadMove
+ENDC
 	ld hl, wEnemyMoveStruct + MOVE_POWER
 	sla [hl]
 	jr nc, .doubled
@@ -1355,11 +1359,11 @@ MSim_T1MissesInAir:
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
 	bit SUBSTATUS_FLYING, b
 	jr z, .underground
-	cp_move GUST
+	cp GUST
 	jr z, .no
-	cp_move WHIRLWIND
+	cp WHIRLWIND
 	jr z, .no
-	cp_move THUNDER
+	cp THUNDER
 	jr z, .no
 	cp HURRICANE
 	jr z, .no

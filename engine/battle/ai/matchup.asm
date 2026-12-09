@@ -3024,6 +3024,19 @@ MSim_IsInFarList_Bank:
 	ld d, BANK(ConstantDamageEffects)
 	jmp MSim_IsInFarList
 
+IF DEF(DYNAMIC_MOVES)
+MSim_LoadStaticMove:
+; MSim_LoadMove for a static move constant in a: nothing is allocated.
+	push de
+	push af
+	ld hl, wMSimFlags
+	res MSIM_DMG_CONSTANT_F, [hl]
+	pop af
+	newfarcall DynGetStaticMoveData
+	pop hl
+	jr MSim_LoadMoveTail
+ENDC
+
 MSim_LoadMove:
 ; Copy move a into the move struct at de. Return z to skip it: no power,
 ; Explosion, or a two-turn (Solar Beam) move. Sets MSIM_DMG_CONSTANT_F for
@@ -3039,6 +3052,7 @@ MSim_LoadMove:
 	push de
 	move_record_end
 	pop hl
+MSim_LoadMoveTail:
 	inc hl ; MOVE_EFFECT
 	ld b, [hl]
 	inc hl ; MOVE_POWER

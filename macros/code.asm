@@ -313,6 +313,18 @@ ELSE
 ENDC
 ENDM
 
+; cp_move with the static identity in register b (a live move in A). Release: cp b.
+MACRO cp_move_b
+IF DEF(DYNAMIC_MOVES)
+	push hl
+	ld l, b
+	newfarcall DynCpMove
+	pop hl
+ELSE
+	cp b
+ENDC
+ENDM
+
 ; Live move byte (A) -> static move ID (A); carry and A = 0 when the move is
 ; extended or unresolved. Release: nothing. Preserves BC, DE, HL.
 MACRO live_move_to_static

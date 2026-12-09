@@ -70,7 +70,7 @@ ResetDamage::
 GetDrainHealingAmount::
 ; a = move, bc = damage dealt. Return bc = healing, rounded down (at least
 ; 1 HP): Drain Kiss heals 3/4, other draining moves heal 1/2. Preserves de, hl.
-	cp_move DRAIN_KISS
+	cp DRAIN_KISS ; a is a static animation id (MOVE_ANIM), not a live move
 	jr z, .three_quarters
 	srl b
 	rr c

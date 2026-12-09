@@ -272,6 +272,36 @@ DynGetStaticMoveDescription::
 .go
 	jmp GetMoveWordDescription
 
+; A = static move ID (1..NUM_ATTACKS), DE = destination. Copies MOVE_LENGTH
+; record bytes without allocating; an ID outside the range zero-fills and sets
+; carry. Preserves BC, DE, HL.
+DynGetStaticMoveData::
+	push bc
+	push de
+	push hl
+	and a
+	jr z, .zero
+	cp NUM_ATTACKS + 1
+	jr nc, .zero
+	ld l, a
+	ld h, 0
+	call GetMoveWordData
+	jr nc, .done
+.zero
+	ld b, MOVE_LENGTH
+	xor a
+.fill
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .fill
+	scf
+.done
+	pop hl
+	pop de
+	pop bc
+	ret
+
 ; A = live move byte, HL -> a ROM or RAM stable word (low, high). Z when the live
 ; move resolves and its word equals it; NZ otherwise (an empty or unresolved slot
 ; never matches). Preserves BC, DE, HL.

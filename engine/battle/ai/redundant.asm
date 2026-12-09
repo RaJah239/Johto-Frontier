@@ -188,7 +188,7 @@ AI_Redundant:
 .Heal:
 	; Leaf Guard: Rest fails in the sun
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp_move REST
+	cp REST
 	jr nz, .heal_not_rest
 	ld a, [wEnemyMonSpecies]
 	newfarcall LeafGuardActive_Far ; engine/abilities/leaf_guard.asm

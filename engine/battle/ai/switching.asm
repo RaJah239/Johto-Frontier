@@ -204,6 +204,7 @@ AI_PlanSwitch::
 	ld a, c
 	ld [wCurEnemyMoveNum], a
 	ld a, TELEPORT
+	static_move_to_live ; producer: a handle for Teleport, rooted by wCurEnemyMove
 	ld [wCurEnemyMove], a
 	ret
 

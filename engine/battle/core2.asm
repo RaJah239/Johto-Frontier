@@ -279,9 +279,9 @@ FlyDigMovesMiss:
 	ret z
 	cp WHIRLWIND
 	ret z
-	cp_move THUNDER
+	cp THUNDER
 	ret z
-	cp_move HURRICANE
+	cp HURRICANE
 	ret z
 	ret
 
