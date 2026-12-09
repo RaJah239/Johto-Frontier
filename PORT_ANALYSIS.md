@@ -3141,3 +3141,11 @@ request, not an extra retained handle. Factory load reserves for the whole team
 before writing, so binding cannot fail halfway; species acquisition remains a
 separate, unproven-by-reachability failure. See PORT_PROGRESS.md.
 
+## M5d-2d — Ownership closure and final verification
+
+The Factory load order in the move-handle build is: check stored moves, reserve handles for
+every stored move word (one collection at most), acquire species handles (species table
+only), then write. A species failure restores the original species list and refuses with
+carry before any write, so no state changes. Retained handles after a collection are 200
+(30 free); the 24-word reserve plus 24 distinct new words peaks at 224 bound. No handle is
+held across an allocating call unprotected. See PORT_PROGRESS.md for counts and benchmarks.

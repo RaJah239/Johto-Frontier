@@ -18,9 +18,9 @@ Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified com
 
 ## Current Status
 
-Phase: M5d-2c (move ownership and rollback, awaiting review; M5d-2d follows)
+Phase: M5d-2d (ownership closure and final verification, awaiting review)
 Status: M0-M5d-1 are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
-Last completed task: M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done, awaiting review (next: M5d-2d full verification)
+Last completed task: M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done; M5d-2d done, awaiting review (next: after review, M5e dynamic-move activation planning; production stays static)
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
 PC expansion: postponed until after M9; all 320 PC slots are preserved
@@ -1077,3 +1077,42 @@ or save-format change. Movedev ROM +47 bytes (BattleFactory_ReserveStoredMoves).
   (separate table, 100 handles, not reachable within its bound); moves have no pins
   (only locks), so pin exhaustion is species-only and covered by M3d tests.
 
+## M5d-2d — Ownership closure and final verification
+
+Movedev only; production ROM unchanged (sha256 8381055e...). No WRAM, HRAM, SRAM or
+save-format change. Movedev ROM is full size (2 MiB); Factory species acquisition
+added a small routine to BattleFactory_LoadParty.
+
+- Safety correction: in the move-handle build, Factory team loading now acquires species
+  handles for the stored team (after the whole-team move reservation) before the party is
+  touched. If any member lacks a handle the original species list is restored and the
+  load returns with carry set, so the party, rentals, offers and committed storage are
+  unchanged. Failure before restoration (uninstalled word) and during it (any member)
+  are both tested for LoadTeam, LoadOffers and LoadBattleParty. The species phase uses
+  only the species table, so it cannot collect moves or disturb the reservation.
+- Reservation protection: tests show no collection and an unchanged move table between
+  reserving and binding, and an exact-fit 206-handle reservation succeeds.
+- Register and stack references: inspection found no handle held across an allocating call
+  without a root or lock; no code change needed.
+- Capacity: 166 distinct root addresses + 18 locks + 16 recents = 200 retained, 30 free;
+  a 24-word reserve fits with 6 spare; peak 224 bound with 24 distinct new words.
+  Lock exhaustion: 18 locks held, the 19th is refused safely.
+- Dev-only test expectations updated (test_m5b, test_dynamic) for intended M5d-2b and
+  M5d-2d behaviour; no assertion weakened.
+- Results (serial, resumable, ROM/test dependencies unchanged within a run):
+  production 915 passed / 1 xfailed / 195 skipped / 1 failed / 0 not run (1112); the one
+  failure is the rgbasm PATH artefact and passes with rgbds on PATH. Fixtures 167 / 0 / 1 /
+  0 / 0 (168). Static 567 / 1 / 99 / 0 / 0 (667). Movedev 128 / 0 / 0 / 0 / 0 (128).
+  Movedev with move translation 1086 passed / 1 xfailed / 26 skipped / 0 failed / 0 not
+  run (1114; the one test_dynamic failure was fixed and its Factory tests re-run: 5 pass).
+  Tools tests 9 pass. The Gauntlet EXP xfail is preserved.
+- Animation file (14): 12 pass in one process; 4095-SHADOW_BALL and the palette test fail
+  only after earlier animation tests in the same process, and both pass when run alone
+  (2 passed). The same order-dependent failure reproduces on the 6a53700e4 ROM, so it
+  predates M5d-2c and 2d; cause not found (likely emulator state carried between tests).
+  Not counted as a pass for the full run.
+- Benchmarks, five identical repeats each: production 27/11/11/191 and movedev
+  27/13/13/198 frames. Measured on the d4885710f ROMs; 2d changes only the Factory load
+  path, which these scenarios do not execute.
+- Remaining: production Factory species failure still empties the party (static build,
+  unchanged; fix separately); animation order dependence above.
