@@ -8,7 +8,7 @@ cut. Everything runs through the real routines and menus.
 import pytest
 
 from harness import Game, HAS_MOVES, HAS_FIXTURES, reminder_ordinals
-from test_m5d2b import (town, start, done, press, reminder_world, put_learnset, put_eggs,
+from test_m5d2b import (town, start, done, press, world, reminder_world, put_learnset, put_eggs,
                         open_reminder, leave_menus, after_learn, party_words, party_pp, money,
                         on_screen, fix_name, FIX_PP, TACKLE)
 
@@ -246,4 +246,322 @@ def test_each_extended_word_is_taught_as_itself(town, word):
         press(g, 'a')
         after_learn(g)
         assert party_words(g) == [TACKLE, word, 0, 0]
+        leave_menus(g)
+
+
+# ---- battle: an extended word executes with its own record ----
+
+from battle_setup import start_wild_battle  # noqa: E402
+from test_m5a import FIX  # noqa: E402
+from test_m5d1 import prep  # noqa: E402
+from test_m6a import EXPECT  # noqa: E402
+
+HANDLE = {254: 9, 255: 200, 256: 3, 257: 111, 511: 12, 512: 13, 4095: 229, TACKLE: 5}  # never equal to the word
+BATTLE_WORDS = [255, 256, 257, 511, 512, 4095]
+
+
+def battle(g, town, player=(), enemy=(), *, enemy_pp=0x20):
+    prep(g, town, HANDLE)
+    g.write('wPartyMon1Moves', bytes([HANDLE[w] for w in player] + [0] * (4 - len(player))))
+    g.write('wPartyMon1PP', bytes([FIX_PP.get(w, 35) for w in player] + [0] * (4 - len(player))))
+    start_wild_battle(g)
+    for side in ('Enemy', 'Battle'):  # both sides survive any number of hits
+        g.write(f'w{side}MonHP', (999).to_bytes(2, 'big'))
+        g.write(f'w{side}MonMaxHP', (999).to_bytes(2, 'big'))
+    if enemy:
+        g.write('wEnemyMonMoves', bytes([HANDLE[w] for w in enemy] + [0] * (4 - len(enemy))))
+        g.write('wEnemyMonPP', bytes([enemy_pp] * len(enemy) + [0] * (4 - len(enemy))))
+
+
+def next_menu(g, steps=('a', 'a')):
+    g.hook('BattleMenu')
+    g.hits.discard('BattleMenu')
+    for button in steps:
+        g.press(button, 2, 30)
+    g.until(lambda: 'BattleMenu' in g.hits, limit=8000, button='a')
+
+
+def struct(g, side):
+    power, type_, accuracy, pp = g.read(f'w{side}MoveStructPower', 4)
+    return power, type_, accuracy, pp
+
+
+@pytest.mark.parametrize('word', BATTLE_WORDS)
+@needs_fixtures
+def test_player_extended_move_executes_with_its_own_record(town, word):
+    with Game() as g:
+        battle(g, town, [word, TACKLE], [TACKLE])
+        g.write('wBattleMonSpeed', b'\xff\xff')
+        pp = g.read('wBattleMonPP', 1)[0]
+        next_menu(g)
+        assert g.read('wCurPlayerMove')[0] == HANDLE[word]
+        power, type_, acc, _ = struct(g, 'Player')
+        assert (power, type_) == (FIX[word][0], EXPECT[word][0])  # its own power and type|category, not a neighbour's
+        assert acc == EXPECT[word][1] * 255 // 100
+        assert g.read('wBattleMonPP', 1)[0] == pp - 1
+        assert g.read('wPartyMon1PP', 1)[0] == pp - 1
+
+
+@pytest.mark.parametrize('word', BATTLE_WORDS)
+@needs_fixtures
+def test_enemy_extended_move_executes_with_its_own_record(town, word):
+    with Game() as g:
+        battle(g, town, [TACKLE], [word])
+        g.write('wEnemyMonSpeed', b'\xff\xff')
+        next_menu(g)
+        assert g.read('wCurEnemyMove')[0] == HANDLE[word]
+        power, type_, _, _ = struct(g, 'Enemy')
+        assert (power, type_) == (FIX[word][0], EXPECT[word][0])
+
+
+@pytest.mark.parametrize('first, second', [(256, 512), (255, 511), (511, 4095)])
+@needs_fixtures
+def test_same_low_byte_words_deal_their_own_power_in_one_battle(town, first, second):
+    """The same attacker uses each word in turn: the move struct follows the word chosen."""
+    with Game() as g:
+        battle(g, town, [first, second], [TACKLE])
+        g.write('wBattleMonSpeed', b'\xff\xff')
+        seen = []
+        for slot in (0, 1):
+            g.hook('BattleMenu')
+            g.hits.discard('BattleMenu')
+            g.press('a', 2, 30)
+            g.press('down', 2, 30) if slot else None
+            g.press('a', 2, 30)
+            g.until(lambda: 'BattleMenu' in g.hits, limit=8000, button='a')
+            seen.append(struct(g, 'Player')[:2])
+        assert seen == [(FIX[w][0], EXPECT[w][0]) for w in (first, second)] and seen[0] != seen[1]
+
+
+# ---- trainer AI: slots are chosen by PP and identity, never by a neighbour's low byte ----
+
+@pytest.mark.parametrize('slots, usable', [((256, 512), 1), ((512, 256), 1), ((255, 511, 4095), 2)])
+@needs_fixtures
+def test_trainer_ai_only_picks_a_move_with_pp_among_same_low_byte_words(town, slots, usable):
+    with Game() as g:
+        battle(g, town, [TACKLE], [])
+        g.write('wBattleMode', b'\x02')  # trainer AI for next turn
+        g.write('wTrainerClass', b'\x01')
+        g.write('wEnemyMonMoves', bytes([HANDLE[w] for w in slots] + [0] * (4 - len(slots))))
+        pp = [0] * 4
+        pp[usable] = 0x20  # one usable move; every other slot is out of PP
+        g.write('wEnemyMonPP', bytes(pp))
+        g.write('wEnemyMonSpeed', b'\xff\xff')
+        next_menu(g)
+        assert g.read('wCurEnemyMove')[0] == HANDLE[slots[usable]]
+        assert struct(g, 'Enemy')[0] == FIX[slots[usable]][0]
+
+
+# ---- restrictions: a disabled move is found by its handle, whatever its neighbours' low bytes ----
+
+@pytest.mark.parametrize('disabled, other', [(256, 512), (512, 256), (255, 511), (511, 255)])
+@needs_fixtures
+def test_trainer_ai_skips_the_disabled_extended_move(town, disabled, other):
+    with Game() as g:
+        battle(g, town, [TACKLE], [])
+        g.write('wBattleMode', b'\x02')
+        g.write('wTrainerClass', b'\x01')
+        g.write('wEnemyMonMoves', bytes([HANDLE[disabled], HANDLE[other], 0, 0]))
+        g.write('wEnemyMonPP', bytes([0x20, 0x20, 0, 0]))
+        g.write('wBattleMonType', b'\x00\x00')  # NORMAL: no extended move is resisted or super effective
+        g.write('wEnemyDisabledMove', bytes([HANDLE[disabled]]))
+        g.write('wEnemyDisableCount', b'\x15')
+        g.write('wEnemyMonSpeed', b'\xff\xff')
+        next_menu(g)
+        assert g.read('wCurEnemyMove')[0] == HANDLE[other]
+        assert struct(g, 'Enemy')[0] == FIX[other][0]
+
+
+@pytest.mark.parametrize('disabled, other', [(256, 512), (4095, 255)])
+@needs_fixtures
+def test_player_cannot_use_a_disabled_extended_move_but_can_use_its_neighbour(town, disabled, other):
+    with Game() as g:
+        battle(g, town, [disabled, other], [TACKLE])
+        g.write('wBattleMonSpeed', b'\xff\xff')
+        g.write('wDisabledMove', bytes([HANDLE[disabled]]))
+        g.write('wPlayerDisableCount', b'\x15')  # the disabled slot (1, in the high nibble) and 5 turns
+        pp = bytes(g.read('wBattleMonPP', 2))
+        g.hook('BattleMenu')
+        g.hits.discard('BattleMenu')
+        g.press('a', 2, 30)  # Fight
+        g.press('a', 2, 30)  # the disabled first move: refused, the list stays
+        g.tick(90)
+        g.press('a', 2, 60)  # dismiss the text
+        assert g.read('wBattleMonPP', 2) == pp and g.read('wPlayerDisableCount')[0] == 0x15  # no turn was spent
+        g.press('down', 2, 30)
+        g.press('a', 2, 30)
+        g.until(lambda: 'BattleMenu' in g.hits, limit=8000, button='a')
+        assert g.read('wCurPlayerMove')[0] == HANDLE[other]
+        assert struct(g, 'Player')[0] == FIX[other][0]
+        now = bytes(g.read('wBattleMonPP', 2))
+        assert now[0] == pp[0] and now[1] == pp[1] - 1
+
+
+# ---- level-up learning, forgetting and PP restoration through item routes ----
+
+import re  # noqa: E402
+from pathlib import Path  # noqa: E402
+from test_m5d2b import finish, until, tm_world, ask_tm, patch_tm, mew_positions, tm_count, FLAMETHROWER, GROWL  # noqa: E402
+
+
+def item_id(name):
+    for line in (Path(__file__).parents[2] / 'constants/item_constants.asm').read_text().splitlines():
+        m = re.match(r'\s*const (\w+)\s*; ([0-9A-Fa-f]+)', line)
+        if m and m.group(1) == name:
+            return int(m.group(2), 16)
+    raise KeyError(name)
+
+
+def give_item(g, name, count=1):
+    g.write('wNumItems', bytes([1]))
+    g.write('wItems', bytes([item_id(name), count, 0xff]))
+    g.write('wCurItem', bytes([item_id(name)]))
+    g.write('wItemQuantity', bytes([count]))
+
+
+def use_item(g, effect, *keys):
+    """Run an item effect routine, choosing the first party member and pressing `keys`."""
+    start(g, effect)
+    for _ in range(80):
+        if done(g):
+            return g.ret
+        g.press('a', 4, 40)
+    raise AssertionError(effect + ' did not finish')
+
+
+@needs_fixtures
+def test_rare_candy_learns_extended_words_and_forgets_through_the_menu(town):
+    with Game() as g:
+        reminder_world(g, town, known=[TACKLE], level=40)  # MAX_LEVEL is 50
+        put_learnset(g, [(41, 256), (41, 512), (41, 257), (42, 4095), (42, 255)])
+        give_item(g, 'RARE_CANDY', 2)
+        use_item(g, 'RareCandyEffect')
+        assert g.read('wPartyMon1Level')[0] == 41
+        assert party_words(g) == [TACKLE, 256, 512, 257]  # same-low-byte 256 and 512 side by side
+        assert party_pp(g)[1:] == [FIX_PP[256], FIX_PP[512], FIX_PP[257]]
+        give_item(g, 'RARE_CANDY', 1)
+        start(g, 'RareCandyEffect')
+        until(g, 'MoveDetailsMenu_Run')  # the set is full: "make it forget?" then the replace list
+        g.tick(90)
+        assert on_screen(g, fix_name(256)) and on_screen(g, fix_name(257)) and on_screen(g, fix_name(4095))
+        press(g, 'down', 'down', 'a')  # replace slot 2 (512) with 4095
+        until(g, 'MoveDetailsMenu_Run')  # 255 is next at the same level: asked again
+        g.tick(90)
+        assert on_screen(g, fix_name(4095)) and on_screen(g, fix_name(257))
+        press(g, 'down', 'down', 'down', 'a')  # replace slot 3 (257) with 255
+        finish(g)
+        assert g.read('wPartyMon1Level')[0] == 42
+        assert party_words(g) == [TACKLE, 256, 4095, 255]
+        assert party_pp(g)[1:] == [FIX_PP[256], FIX_PP[4095], FIX_PP[255]]
+
+
+ITEM_PP = {'MAX_ELIXER': None, 'ELIXER': 10}
+
+
+@pytest.mark.parametrize('item', ['MAX_ELIXER', 'ELIXER'])
+@needs_fixtures
+def test_elixers_restore_extended_words_to_their_own_maximum(town, item):
+    words4 = [255, 256, 512, 4095]
+    with Game() as g:
+        world(g, town, words4)
+        # one PP Up on 4095 and two on 256: the maximum follows the word's record
+        g.write('wPartyMon1PP', bytes([1, 0x80 | 2, 3, 0x40 | 1]))
+        give_item(g, item)
+        use_item(g, 'RestorePPEffect')
+        pp = party_pp(g)
+        base = [FIX_PP[w] for w in words4]
+        ups = [0, 2, 0, 1]
+        peak = [b + ups[i] * min(b // 5, 7) for i, b in enumerate(base)]  # a PP Up adds at most 7
+        want = peak if item == 'MAX_ELIXER' else [min(p, cur + 10) for p, cur in zip(peak, (1, 2, 3, 1))]
+        assert [p & 0x3f for p in pp] == want
+        assert [p >> 6 for p in pp] == ups  # PP Up counts are kept
+
+
+# ---- egg inheritance: a parent's extended move is inherited exactly when the baby's lists hold that word ----
+
+from test_m5b import sp as species_handle  # noqa: E402
+
+
+def inherits(g, baby, word):
+    """GetEggMove with a parent that knows `word` (as a scattered handle): can the baby inherit it?"""
+    g.write('wEggMonSpecies', bytes([baby]))
+    for label in ('wBreedMon1Species', 'wBreedMon2Species', 'wBreedMotherOrNonDitto'):
+        g.write(label, b'\x00')
+    g.write('wBreedMon1Moves', bytes([HANDLE[word], 0, 0, 0]))
+    g.write('wCurPartySpecies', bytes([baby]))
+    g.write('wStringBuffer2', bytes([HANDLE[word]]))
+    start(g, 'GetEggMove')
+    addr = g.symbol('wStringBuffer2')[1]
+    g.gb.register_file.D, g.gb.register_file.E = addr >> 8, addr & 255
+    for _ in range(300):
+        if done(g):
+            return g.ret['carry']
+        g.tick(10)
+    raise AssertionError('GetEggMove did not return')
+
+
+@needs_fixtures
+def test_egg_inheritance_separates_same_low_byte_words_in_every_list(town):
+    with Game() as g:
+        prep(g, town, HANDLE)
+        baby = species_handle(g, 1)
+        put_eggs(g, [256])  # the egg-move list
+        put_learnset(g, [(5, TACKLE)])
+        assert inherits(g, baby, 256) and not inherits(g, baby, 512) and not inherits(g, baby, 254)
+        put_eggs(g, [])
+        put_learnset(g, [(10, 257), (20, 511)])  # the level-up list
+        assert inherits(g, baby, 257) and inherits(g, baby, 511)
+        assert not inherits(g, baby, 255) and not inherits(g, baby, 4095)  # 511's low byte is 255's
+        mew = species_handle(g, 252)  # the TM/HM/tutor list: a flagged position holding a word above 255
+        patch_tm(g, mew_positions(g)[1], 4095)
+        assert inherits(g, mew, 4095)
+        assert not inherits(g, mew, 255) and not inherits(g, mew, 511)
+
+
+# ---- TM/HM teaching: a known move is matched by its whole word ----
+
+@pytest.mark.parametrize('word, known', [(257, [1]), (511, [255]), (512, [256, TACKLE]), (4095, [511, 255]), (255, [511])])
+@needs_fixtures
+def test_tm_word_is_taught_beside_a_known_move_with_the_same_low_byte(town, word, known):
+    with Game() as g:
+        pos, _ = tm_world(g, town, word, known=known)
+        ask_tm(g)
+        start(g, 'TeachTMHM')
+        ret = finish(g)
+        assert ret['carry'] and tm_count(g, pos) == 0  # not mistaken for the known move: taught and used up
+        assert party_words(g) == known + [word] + [0] * (3 - len(known))
+        assert party_pp(g)[len(known)] == FIX_PP[word]
+
+
+# ---- handle reuse and collection through a real teaching route ----
+
+from test_m5d1 import bind, table_words  # noqa: E402
+
+
+@needs_fixtures
+def test_a_full_handle_table_is_collected_by_the_reminder_and_a_freed_handle_is_reused(town):
+    with Game() as g:
+        reminder_world(g, town, known=[256, 512])
+        put_learnset(g, [(1, 4095)])
+        kept = list(g.read('wPartyMon1Moves', 2))
+        garbage = {}
+        for h in range(1, 231):
+            if h not in kept:
+                garbage[h] = 1 + (h * 7) % 250  # unrooted words: nothing holds these handles
+                bind(g, garbage[h], h)
+        g.write('wMoveIndexTableUsedSlots', bytes([230]))
+        runs = []
+        g.gb.hook_register(*g.symbol('_MoveTableGarbageCollection'), lambda _: runs.append(1), None)
+        m0 = money(g)
+        open_reminder(g)
+        press(g, 'a')
+        after_learn(g)
+        assert runs, 'the full table was collected for the acquisition'
+        assert party_words(g) == [256, 512, 4095, 0] and m0 - money(g) == 9800
+        moves = list(g.read('wPartyMon1Moves', 3))
+        assert moves[:2] == kept  # the neighbours keep their own handles
+        table = table_words(g)
+        assert table[moves[2]] == 4095 and moves[2] in garbage  # a freed handle now reads the new word
+        assert garbage[moves[2]] != 4095
+        assert sum(1 for w in table.values() if w) < 20  # the garbage is gone
         leave_menus(g)
