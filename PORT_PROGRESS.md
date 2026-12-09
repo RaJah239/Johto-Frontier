@@ -18,9 +18,9 @@ Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified com
 
 ## Current Status
 
-Phase: M5d-2d (ownership closure and final verification, awaiting review)
+Phase: M5d-3 (dynamic moves active in production, awaiting review)
 Status: M0-M5d-1 are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
-Last completed task: M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done; M5d-2d done, awaiting review (next: after review, M5e dynamic-move activation planning; production stays static)
+Last completed task: M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done; M5d-2d approved conditionally; M5d-3 done, awaiting review (M6 and M8 not started)
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
 PC expansion: postponed until after M9; all 320 PC slots are preserved
@@ -1116,3 +1116,42 @@ added a small routine to BattleFactory_LoadParty.
   path, which these scenarios do not execute.
 - Remaining: production Factory species failure still empties the party (static build,
   unchanged; fix separately); animation order dependence above.
+
+## M5d-3 — Dynamic moves active in production
+
+- Builds: the normal and debug builds assemble with DYNAMIC_MOVES. `make staticmoves`
+  builds the former production (dynamic species, static move bytes); its sha256 is
+  8381055e..., identical to the approved pre-activation ROM. Fixtures and movedev keep the
+  synthetic extended words (254..260 species and moves, words up to 4095); production has
+  the 253-move roster only and refuses every other word. Changing a build's flags does not
+  rebuild its objects: delete the build's .o files (or `make clean`) after such a change.
+- Factory: the whole-team move reservation, species acquisition before the first write and
+  full rollback are active in production (test_m5d2c runs there with roster words).
+- Saves: test_m5d3 writes a save with the pre-activation ROM (party moves above 100, PP and
+  PP Ups) and loads it in production: move identities, PP and PP Ups are unchanged.
+  Storage record round trips and the existing storage-image suite pass.
+- Animation tests: not gameplay. The wild encounter followed the wall clock; at some times
+  the enemy was Normal-type and Shadow Ball had no effect, so no animation played. The tests
+  now lock the RTC, set the enemy type, and compare with the static-move baseline; the
+  palette test allows idle holds over 100 frames to differ by up to 3 frames (one-frame
+  skew between builds) and keeps every distinct palette state, its order and every short
+  run exact. Harness: move translation is per game and on by default for the product build
+  (RAW_MOVES modules opt out); fixture-only expectations use HAS_FIXTURES.
+- Results (passed / xfailed / skipped / failed / not run): production 916 / 1 / 195 / 0 / 0
+  of 1112; production handle suites (m5d*, m5d3) 67 / 0 / 65 / 0 / 0 of 132 (the skips are
+  extended-word cases that run on movedev); movedev handle suites 128 / 0 / 4 / 0 / 0 of 132
+  (the 4 skips are production-only); movedev with move translation 1087 / 1 / 26 / 0 / 0 of
+  1114; fixtures 167 / 0 / 1 / 0 / 0 and static 567 / 1 / 99 / 0 / 0 of 667 (ROMs byte-identical
+  to the earlier runs); tools tests 9; probe passes on production and debug. Animation: 14 of
+  14 on movedev (two serial processes, including the previously failing order), 11 pass and
+  3 fixture-only skip on production. The Gauntlet EXP xfail is preserved.
+- Benchmarks (five identical repeats; overworld step, battle turn start, trainer AI, Protect):
+  production 27/13/13/199; static-move baseline 27/11/11/191; movedev 27/13/13/198.
+- Memory: ROM free space 490440 -> 488229 bytes (-2211); ROM0 +7 bytes; WRAM, HRAM, SRAM
+  section sizes unchanged; 2 MiB ROM, 32 KiB SRAM, 230 handles, 8-bit items unchanged.
+- Limitations: the four edited migration files (m3a, m3d3, m3b_evolutions, m3b_facilities)
+  were not re-run on the static ROM; their edits do not change what runs on it. Production
+  Factory species failure in the static-ID build still empties the party (unchanged). The
+  animation tests run in two serial processes because a single run exceeds the tool's time
+  limit. The 4095 word is exercised on movedev only, since production installs no word
+  above 253.

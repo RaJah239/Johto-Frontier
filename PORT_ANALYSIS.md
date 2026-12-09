@@ -3149,3 +3149,13 @@ only), then write. A species failure restores the original species list and refu
 carry before any write, so no state changes. Retained handles after a collection are 200
 (30 free); the 24-word reserve plus 24 distinct new words peaks at 224 bound. No handle is
 held across an allocating call unprotected. See PORT_PROGRESS.md for counts and benchmarks.
+
+## M5d-3 — Dynamic moves active in production
+
+Production now builds with DYNAMIC_SPECIES and DYNAMIC_MOVES: live move bytes are handles
+1..230 resolving to stable words; the roster is the 253 existing moves and installed words
+up to 4095 are supported by the tables. Synthetic words exist only with SPECIES_FIXTURES.
+The static-move baseline (`make staticmoves`) is the pre-activation production. Cost: about
+2.2 KB of ROM and 2 to 8 frames on battle startup and Protect; no RAM change. Wall-clock
+dependent encounters were the cause of the order-dependent animation tests. See
+PORT_PROGRESS.md for counts and limitations.
