@@ -120,7 +120,7 @@ def test_reminder_matches_a_python_model_for_production_species(town):
                 for known in ((), (TACKLE,), (pairs[0][1],) if pairs else ()):
                     want, seen = [], set(known)
                     for lv, mv in pairs:
-                        if lv <= level and mv not in seen and len(want) < 16:
+                        if lv <= level and mv not in seen:
                             seen.add(mv)
                             want.append(mv)
                     assert remind(g, h, level, known) == want, (static, level, known)
@@ -497,3 +497,32 @@ def test_pokedex_egg_row_for_an_extended_word_stays_blank_and_later_rows_print()
     differing = [i for i in range(18) if got[i] != base[i]]
     assert differing and all(9 <= i <= 10 for i in differing), differing
     assert [got[i] for i in range(11, 18)] == [base[i] for i in range(11, 18)]
+
+
+def tm01_id(tmp_path):
+    import subprocess
+    from harness import ROOT
+    src = tmp_path / 'tm.asm'
+    src.write_text('SECTION "tm", ROM0\n\tdb TM01\n')
+    subprocess.run(['rgbasm', '-P', 'includes.asm', '-o', str(tmp_path / 'tm.o'), str(src)], cwd=ROOT, check=True, capture_output=True)
+    subprocess.run(['rgblink', '-o', str(tmp_path / 'tm.gb'), str(tmp_path / 'tm.o')], cwd=ROOT, check=True, capture_output=True)
+    return (tmp_path / 'tm.gb').read_bytes()[0]
+
+
+def test_refused_tm_word_offers_and_teaches_nothing(town, tmp_path):
+    tm01 = tm01_id(tmp_path)
+    with Game() as g:
+        g.load_state(town)
+        bank, addr = g.symbol('TMHMMoves')
+        for bad in (254, 256, 4095, 0xffff):
+            g.gb.memory[bank, addr:addr + 2] = [bad & 255, bad >> 8]  # TM01
+            g.write('wCurItem', bytes([tm01]))
+            g.write('wOptions', b'\x01')
+            g.write('wPutativeTMHMMove', b'\x7f')
+            call(g, 'AskTeachTMHM', wram_bank=1, frames=4000)
+            assert carry(g), bad  # cancelled: no prompt
+            assert g.read('wPutativeTMHMMove') == b'\x7f', bad  # nothing was offered
+            assert g.read('wOptions') == b'\x01'
+            g.write('wTempTMHM', b'\x01')
+            call(g, 'GetTMHMMove', wram_bank=1, frames=400)
+            assert g.read('wTempTMHM') == b'\x00', bad

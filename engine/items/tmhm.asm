@@ -57,6 +57,11 @@ AskTeachTMHM:
 	jr c, .NotTMHM
 	call GetTMHMItemMove
 	ld a, [wTempTMHM]
+	and a
+	jr nz, .known_move
+	scf ; a refused (non-static) move: nothing is offered or taught
+	jr .NotTMHM
+.known_move
 	ld [wPutativeTMHMMove], a
 	call GetMoveName
 	call CopyName1
