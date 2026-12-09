@@ -8,7 +8,8 @@ CanLearnTMHMMove:
 	ld a, [wPutativeTMHMMove]
 	ld b, a
 	ld c, 0
-	; A live move byte above NUM_ATTACKS is never a static identity: refuse it.
+	; wPutativeTMHMMove is a static identity here (TM/tutor/dex/menu values),
+	; never a live handle, so nothing is allocated. Above NUM_ATTACKS: refuse.
 	cp NUM_ATTACKS + 1
 	jr nc, .end
 	ld hl, TMHMMoves
