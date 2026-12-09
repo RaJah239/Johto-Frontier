@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from harness import Game, IS_DYNAMIC, HAS_FIXTURES, live_species, species_word
+from harness import Game, IS_DYNAMIC, HAS_FIXTURES, HAS_MOVES, live_species, species_word
 from battle_setup import queue_warp
 from test_battle import call_rom_routine as call
 from test_m2b import DOMAINS, p, state
@@ -31,6 +31,9 @@ def snapshot(party, g=None):
             word = species_word(g, live) if 0 < live < 0xfe else 0
             data[1 + i] = word >> 8
             data[base + i * record_size] = word & 255
+            if HAS_MOVES:  # moves are stored as static IDs, never handles
+                at = base + i * record_size + 2
+                data[at:at + 4] = bytes(g._move_static(m) for m in data[at:at + 4])
     return bytes(data)
 
 
