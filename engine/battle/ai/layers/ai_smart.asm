@@ -2809,7 +2809,7 @@ AI_Smart_Encore:
 	push hl
 	ld a, [wLastPlayerCounterMove]
 	ld hl, EncoreMoves
-	call IsInByteArray
+	is_move_in_list
 	pop hl
 	jr nc, .discourage
 
@@ -3485,7 +3485,7 @@ AI_Smart_Disable:
 	push hl
 	ld a, [wLastPlayerCounterMove]
 	ld hl, UsefulMoves
-	call IsInByteArray
+	is_move_in_list
 	pop hl
 	jr nc, .notencourage
 	dec [hl]

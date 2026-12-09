@@ -21,7 +21,7 @@ AI_Final_Attack:
 	push de
 	push bc
 	ld hl, StallMoves
-	call IsInByteArray
+	is_move_in_list
 
 	pop bc
 	pop de

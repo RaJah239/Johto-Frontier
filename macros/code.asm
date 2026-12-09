@@ -405,7 +405,10 @@ ENDM
 MACRO is_move_in_list
 IF DEF(DYNAMIC_MOVES)
 	live_move_to_static
-	jr c, .not_listed\@
+	jr nc, .listable\@
+	and a ; never listed: carry clear
+	jr .not_listed\@
+.listable\@
 	call IsInByteArray
 .not_listed\@
 ELSE

@@ -345,7 +345,7 @@ AIHasMoveInArray:
 
 	ld a, [de]
 	inc de
-	cp b
+	cp_move_b ; b is a static identity from the list
 	jr nz, .check
 
 	scf
