@@ -7,6 +7,10 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
+from harness import HAS_MOVES
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 
@@ -15,6 +19,7 @@ import protect_equivalence  # noqa: E402
 EXPECTED = json.loads((Path(__file__).parent / 'fixtures' / 'protect_events.json').read_text())
 
 
+@pytest.mark.skipif(HAS_MOVES, reason='the benchmark fixture writes static move IDs; test_m5d1_battle covers Protect through handles')
 def test_protect_turn_events_results_and_counter_are_equivalent():
     report = protect_equivalence.run(phases=(0, 7, 15))
     assert report['events'] == EXPECTED['events']

@@ -2,6 +2,7 @@
 
 from io import BytesIO
 import os
+import re
 from pathlib import Path
 
 from pyboy import PyBoy
@@ -41,6 +42,12 @@ HAS_FIXTURES = rom_has_fixtures(ROM)
 HAS_MOVES = rom_has_symbol(ROM, "DynCpMove")  # the DYNAMIC_MOVES development build
 
 
+TRANSLATE_MOVES = HAS_MOVES and os.environ.get("JF_MOVE_TRANSLATE") == "1"
+MOVE_LABELS = (r"w(BattleMon|EnemyMon|PartyMon[1-6]|OTPartyMon[1-6]|TempMon|WildMon|EggMon|Breed(Mon[12]))Moves"
+               r"|w(Cur(Player|Enemy)Move|CurMove|Last(Player|Enemy)(Counter)?Move|BattleLastEnemyMove"
+               r"|(Enemy)?DisabledMove|PutativeTMHMMove|(Player|Enemy)TrappingMove)")
+
+
 class Game:
     def __init__(self, rom=ROM, *, ram=None, rtc=None):
         self.rom = Path(rom)
@@ -69,11 +76,53 @@ class Game:
 
     def read(self, name, length=1):
         bank, address = self.symbol(name)
-        return bytes(self.gb.memory[bank, address:address + length])
+        raw = bytes(self.gb.memory[bank, address:address + length])
+        if TRANSLATE_MOVES and re.fullmatch(MOVE_LABELS, name):
+            return bytes(self._move_static(b) for b in raw)
+        return raw
 
     def write(self, name, data):
         bank, address = self.symbol(name)
+        if TRANSLATE_MOVES and re.fullmatch(MOVE_LABELS, name):
+            data = bytes(self._move_handle(b) for b in data)
         self.gb.memory[bank, address:address + len(data)] = data
+
+    # JF_MOVE_TRANSLATE=1 lets the static battle tests run on the DYNAMIC_MOVES
+    # build: moves they write are static IDs, and live moves there are handles. A
+    # write binds a free handle (an unused, permuted slot) to the static word and a
+    # read maps a handle back to its static ID, so the test body is unchanged.
+    def _table(self):
+        raw = self.read_raw("wMoveIndexTableEntries", 460)
+        return [int.from_bytes(raw[i:i + 2], "little") for i in range(0, 460, 2)]
+
+    def read_raw(self, name, length=1):
+        bank, address = self.symbol(name)
+        return bytes(self.gb.memory[bank, address:address + length])
+
+    def _move_handle(self, word):
+        if word == 0 or word == 0xff:
+            return word
+        table = self._table()
+        if word in table:
+            return table.index(word) + 1
+        # ready the table the first time (ROM states may not have bound anything yet)
+        self.gb.memory[self.symbol("wIndexActiveTables")[0], self.symbol("wIndexActiveTables")[1]] = 0xa3
+        for step in range(230):
+            handle = (17 + 7 * step) % 230 + 1
+            if table[handle - 1] == 0:
+                bank, address = self.symbol("wMoveIndexTableEntries")
+                self.gb.memory[bank, address + 2 * handle - 2:address + 2 * handle] = word.to_bytes(2, "little")
+                used = self.symbol("wMoveIndexTableUsedSlots")
+                if self.gb.memory[used[0], used[1]] < handle:
+                    self.gb.memory[used[0], used[1]] = handle
+                return handle
+        raise AssertionError("no free move handle")
+
+    def _move_static(self, handle):
+        if handle == 0 or handle == 0xff or handle > 230:
+            return handle
+        word = self._table()[handle - 1]
+        return word if word else handle
 
     def hook(self, name):
         if name not in self._hooks:

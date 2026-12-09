@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from battle_setup import enter_route1_grass, start_wild_battle, traverse_route1_grass, queue_script, queue_warp
-from harness import IS_DYNAMIC, live_species, species_word, Game
+from harness import HAS_MOVES, IS_DYNAMIC, live_species, species_word, Game
 from opening import reach_town
 
 
@@ -304,6 +304,7 @@ def test_falkner_scaled_party_tracks_players_highest_level(town_state):
         assert high_level_party_count == 3
 
 
+@pytest.mark.skipif(HAS_MOVES, reason="GetMoveData takes a live handle in the DYNAMIC_MOVES build; test_m5d1 covers the reads")
 def test_species_and_move_tables_resolve_all_valid_ids(town_state):
     with Game() as game:
         game.load_state(town_state)
