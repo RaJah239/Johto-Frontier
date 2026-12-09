@@ -271,3 +271,30 @@ DynGetStaticMoveDescription::
 	ld l, 1
 .go
 	jmp GetMoveWordDescription
+
+; A = live move byte, HL -> a ROM or RAM stable word (low, high). Z when the live
+; move resolves and its word equals it; NZ otherwise (an empty or unresolved slot
+; never matches). Preserves BC, DE, HL.
+DynLiveEqWord::
+	push bc
+	push de
+	push hl
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
+	call MoveLiveWord
+	jr c, .ne
+	ld a, c
+	cp e
+	jr nz, .done
+	ld a, b
+	cp d
+	jr .done
+.ne
+	ld a, 1
+	and a
+.done
+	pop hl
+	pop de
+	pop bc
+	ret

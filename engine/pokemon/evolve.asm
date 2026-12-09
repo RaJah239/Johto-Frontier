@@ -645,6 +645,23 @@ ENDC
 	jr nc, .GetMove
 
 .CheckMove:
+IF DEF(DYNAMIC_MOVES)
+	; Any installed word is learnable; an uninstalled one is skipped.
+	push hl
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	newfarcall GetMoveWordInstalled
+	pop hl
+	jr c, .GetMove
+	push de
+	ld c, NUM_MOVES
+.CheckRepeat:
+	ld a, [de]
+	inc de
+	newfarcall DynLiveEqWord
+	jr z, .NextMove
+ELSE
 	; Static live boundary: refuse (skip) a word that is not a static ID.
 	inc hl
 	ld a, [hld]
@@ -660,6 +677,7 @@ ENDC
 	inc de
 	cp [hl]
 	jr z, .NextMove
+ENDC
 	dec c
 	jr nz, .CheckRepeat
 	pop de
@@ -693,6 +711,35 @@ ENDC
 	pop hl
 
 .LearnMove:
+IF DEF(DYNAMIC_MOVES)
+	; Acquire a handle for the word; the slot roots it the moment it is stored.
+	push hl
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	push de
+	newfarcall MainlineAcquireMove
+	pop de
+	pop hl
+	jr nc, .acquired
+	xor a
+.acquired
+	ld [de], a
+	ld a, [wEvolutionOldSpecies]
+	and a
+	jr z, .NextMove
+	push hl
+	ld a, [de]
+	ld hl, MON_PP - MON_MOVES
+	add hl, de
+	push hl
+	dec a
+	move_field MOVE_PP
+	pop hl
+	ld [hl], a
+	pop hl
+	jr_mv .NextMove
+ELSE
 	ld a, [hl]
 	ld [de], a
 	ld a, [wEvolutionOldSpecies]
@@ -709,6 +756,7 @@ ENDC
 	ld [hl], a
 	pop hl
 	jr .NextMove
+ENDC
 
 .done
 	jmp PopBCDEHL

@@ -412,11 +412,25 @@ ENDC
 	call GetNextTrainerDataByte ; low byte
 	ld d, a
 	call GetNextTrainerDataByte ; high byte
+IF DEF(DYNAMIC_MOVES)
+	push hl
+	ld h, a
+	ld l, d
+	or d
+	jr z, .move_ok ; an empty slot
+	newfarcall GetMoveWordInstalled
+	jr nc, .move_ok
+	pop hl
+	jr .bad_move
+.move_ok
+	pop hl
+ELSE
 	and a
 	jr nz, .bad_move
 	ld a, d
 	cp NUM_ATTACKS + 1
 	jr nc, .bad_move
+ENDC
 	dec e
 	jr nz, .check_move
 	pop hl
@@ -738,6 +752,21 @@ ENDC
 	call GetNextTrainerDataByte ; low byte of the move word
 	ld c, a
 	call GetNextTrainerDataByte ; high byte
+IF DEF(DYNAMIC_MOVES)
+	; Acquire a handle for the checked word. The slot is rooted by the party
+	; struct the moment it is stored; a refused word leaves the slot empty.
+	push hl
+	ld h, a
+	ld l, c
+	or c
+	jr z, .store_move_hl ; empty slot
+	newfarcall MainlineAcquireMove
+	jr nc, .store_move_hl
+	xor a
+.store_move_hl
+	pop hl
+	jr .store_move
+ENDC
 	and a
 	jr nz, .refuse_move ; an extended word has no static live byte
 	ld a, c

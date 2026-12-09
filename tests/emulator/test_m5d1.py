@@ -233,3 +233,38 @@ def test_mainline_static_acquisition_through_the_gate(town):
         assert run(g, 'MoveLiveWord', a=r['A'])['BC'] == GROWL
         assert run(g, 'DynStaticMoveToLive', a=0, ie=1)['A'] == 0
         assert run(g, 'DynStaticMoveToLive', a=NUM_ATTACKS + 1, ie=1)['carry']
+
+
+def table_words(g):
+    raw = g.read('wMoveIndexTableEntries', 460)
+    return {h: int.from_bytes(raw[2 * h - 2:2 * h], 'little') for h in range(1, 231)}
+
+
+def words_of(g, handles):
+    t = table_words(g)
+    return [t[h] if h else 0 for h in handles]
+
+
+def run_ie(g, name, **kw):
+    return run(g, name, ie=1, **kw)
+
+
+@pytest.mark.parametrize('level', [5, 100])
+def test_fill_moves_acquires_handles_for_the_baseline_learnsets(town, level):
+    from test_m5b import BASE as EVOS, old_learnset, model_fill, sp
+    with Game() as g:
+        for index, spec in enumerate(EVOS):
+            static = index + 1
+            if static == 8:
+                continue  # the fixtures build replaces record 8 (extended evolutions)
+            prep(g, town, {255: 200, 511: 7, 4095: 8})  # occupied handles: numbering is not the static ID
+            h = sp(g, static)
+            g.write('wStringBuffer2', bytes(4))
+            g.write('wCurPartySpecies', bytes([h]))
+            g.write('wCurPartyLevel', bytes([level]))
+            g.write('wSkipMovesBeforeLevelUp', b'\x00')
+            g.write('wEvolutionOldSpecies', b'\x00')
+            call(g, 'FillMoves', de=g.symbol('wStringBuffer2')[1], wram_bank=1, frames=4000, ie=1)
+            got = list(g.read('wStringBuffer2', 4))
+            assert all(b == 0 or 1 <= b <= 230 for b in got)
+            assert words_of(g, got) == model_fill(old_learnset(spec), level), (static, level)
