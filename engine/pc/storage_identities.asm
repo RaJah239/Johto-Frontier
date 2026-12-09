@@ -101,6 +101,18 @@ StorageIndexFailure:
 ; Static live move IDs retain their global values in format 1. The wire
 ; codec keeps 12-bit packing; uninstalled future moves are not admitted.
 StorageCheckMoveWord:
+IF DEF(DYNAMIC_MOVES)
+	; Any installed stable word up to MOVE_WORD_MAX; zero is absence.
+	ld a, h
+	or l
+	ret z
+	push hl
+	newfarcall GetMoveWordInstalled
+	pop hl
+	jr c, StorageIndexFailure
+	and a
+	ret
+ENDC
 	ld a, h
 	and a
 	jr nz, StorageIndexFailure

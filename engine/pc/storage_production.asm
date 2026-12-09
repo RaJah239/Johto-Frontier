@@ -399,6 +399,50 @@ StorageMergeClockFlags:
 	and a
 	ret
 
+IF DEF(DYNAMIC_MOVES)
+; Staged live move byte -> staged stable word (slot \1). Carry on an unbound
+; handle. Handles are never persisted.
+MACRO storage_move_to_word
+	ld bc, 0
+	ld a, [STORAGE_STAGE + 2 + \1]
+	and a
+	jr z, .store\@
+	newfarcall MoveLiveWord
+	jr c, .move_fail
+.store\@
+	ld a, c
+	ld [STORAGE_STAGE + 49 + \1 * 2], a
+	ld a, b
+	ld [STORAGE_STAGE + 50 + \1 * 2], a
+ENDM
+
+; Staged stable word (slot \1) -> staged live handle. Carry on rejection.
+MACRO storage_word_to_move
+	ld a, [STORAGE_STAGE + 49 + \1 * 2]
+	ld l, a
+	ld a, [STORAGE_STAGE + 50 + \1 * 2]
+	ld h, a
+	or l
+	ld a, 0
+	jr z, .put\@
+	newfarcall DynAcquireMoveWord
+	ret c
+.put\@
+	ld [STORAGE_STAGE + 2 + \1], a
+ENDM
+
+; Count the nonzero staged move words in C.
+MACRO storage_count_move
+	ld a, [STORAGE_STAGE + 49 + \1 * 2]
+	ld b, a
+	ld a, [STORAGE_STAGE + 50 + \1 * 2]
+	or b
+	jr z, .skip\@
+	inc c
+.skip\@
+ENDM
+ENDC
+
 ; PC record access. DE = pool (1..2) and entry (1..174).
 ; Decodes into wEncodedBufferMon (47 raw savemon bytes). Carry on failure.
 StorageProdReadRecord::
@@ -419,6 +463,23 @@ StorageProdReadRecord::
 	ld hl, STORAGE_STAGE
 	call PackedPC_Decode
 	ret c
+IF DEF(DYNAMIC_MOVES)
+	; Reserve every handle first so the acquisitions cannot collect and a
+	; failure publishes nothing.
+	ld c, 0
+FOR storage_slot, 4
+	storage_count_move storage_slot
+ENDR
+	ld a, c
+	and a
+	jr z, .moves_acquire
+	newfarcall DynReserveMoves
+	ret c
+.moves_acquire
+FOR storage_slot, 4
+	storage_word_to_move storage_slot
+ENDR
+ENDC
 IF DEF(DYNAMIC_SPECIES)
 	; The record keeps a full stable word: bind it to a live handle (the PC
 	; buffer owner) before anything is published to the caller's buffer.
@@ -487,7 +548,11 @@ IF DEF(DYNAMIC_SPECIES)
 	ld [STORAGE_OWNER_MODE], a
 	ld a, [hl]
 	call StorageResolveSpeciesID
+IF DEF(DYNAMIC_MOVES)
+	jmp c, .fail
+ELSE
 	jr c, .fail
+ENDC
 	ld a, l
 	ld [STORAGE_STAGE + 47], a
 	ld a, h
@@ -503,6 +568,16 @@ ELSE
 	ld a, [hl]
 	ld [STORAGE_STAGE + 47], a
 ENDC
+IF DEF(DYNAMIC_MOVES)
+	; Live move bytes are handles: store the stable words, never handles.
+FOR storage_slot, 4
+	storage_move_to_word storage_slot
+ENDR
+	jr .moves_done
+.move_fail
+	jr .fail
+.moves_done
+ELSE
 	ld a, [STORAGE_STAGE + 2]
 	ld [STORAGE_STAGE + 49], a
 	ld a, [STORAGE_STAGE + 3]
@@ -512,13 +587,15 @@ ENDC
 	ld a, [STORAGE_STAGE + 5]
 	ld [STORAGE_STAGE + 55], a
 	xor a
-IF !DEF(DYNAMIC_SPECIES)
-	ld [STORAGE_STAGE + 48], a
-ENDC
 	ld [STORAGE_STAGE + 50], a
 	ld [STORAGE_STAGE + 52], a
 	ld [STORAGE_STAGE + 54], a
 	ld [STORAGE_STAGE + 56], a
+ENDC
+IF !DEF(DYNAMIC_SPECIES)
+	xor a
+	ld [STORAGE_STAGE + 48], a
+ENDC
 	ld a, [STORAGE_STAGE + 29]
 	sub EGG
 	jr z, .egg

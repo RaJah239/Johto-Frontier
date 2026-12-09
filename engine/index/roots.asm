@@ -86,6 +86,7 @@ MoveIndexRoots::
 	index_roots wBreedMon2Moves, 4, 1
 	index_roots wEggMonMoves, 4, 1
 	index_roots wBufferMonMoves, 4, 1
+	index_roots wEncodedBufferMonMoves, 4, 1
 	index_roots wTempMonMoves, 4, 1
 	index_roots wContestMonMoves, 4, 1
 	index_roots wBattleMonMoves, 4, 1
@@ -108,8 +109,6 @@ MoveIndexRoots::
 	index_roots wMagicBounceSavedMove, 1, 1
 	index_roots wPutativeTMHMMove, 1, 1
 	index_roots wTMHMDisplayedMove, 1, 1
-	index_roots wPlayerMoveStruct, 1, 1
-	index_roots wEnemyMoveStruct, 1, 1
 	index_roots wSwitchInSavedEnemyMove, 1, 1
 	index_roots wSwitchInSavedPlayerMove, 1, 1
 	index_roots wMSimSavedStruct, 4, 1, wBattleMonMoves - wBattleMonSpecies

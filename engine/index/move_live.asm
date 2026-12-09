@@ -351,3 +351,33 @@ DynLiveEqWord::
 	pop de
 	pop bc
 	ret
+
+; Storage-context acquisition (the PC and save adapters run in any interrupt
+; state, as the species ones do): IE is masked for the table call only. The
+; reserve guarantees A free handles with at most one collection; the acquire
+; takes HL = installed word -> A = handle. Carry on failure. Preserve BC, DE.
+DynReserveMoves::
+	push de
+	ld e, a
+	ldh a, [rIE]
+	ld d, a
+	xor a
+	ldh [rIE], a
+	ld a, e
+	newfarcall ReserveMoveHandles
+	jr DynMaskedMoveReturn
+
+DynAcquireMoveWord::
+	push de
+	ldh a, [rIE]
+	ld d, a
+	xor a
+	ldh [rIE], a
+	newfarcall AcquireMoveHandle
+DynMaskedMoveReturn:
+	push af
+	ld a, d
+	ldh [rIE], a
+	pop af
+	pop de
+	ret

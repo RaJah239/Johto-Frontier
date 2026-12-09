@@ -88,12 +88,27 @@ StorageCaptureGame::
 	jr nc, .species
 	call StorageGameFieldIsMove
 	jr z, .species
+IF DEF(DYNAMIC_MOVES)
+	; A live move byte is a handle: persist its stable word, never the handle.
+	ld de, 0
+	ld a, b
+	and a
+	jr z, .write
+	push bc
+	newfarcall MoveLiveWord
+	ld d, b
+	ld e, c
+	pop bc
+	jmp c, StorageReferenceFailure
+	jr .write
+ELSE
 	ld a, b
 	cp NUM_ATTACKS + 1
 	jmp nc, StorageReferenceFailure
 	ld e, b
 	ld d, 0
 	jr .write
+ENDC
 .species
 	ld a, b
 	call StorageResolveSpeciesID
@@ -451,6 +466,9 @@ StorageLoadGame::
 	ld bc, 2934
 	call StorageLoadGameBytes
 	call StorageDynWriteHandles
+IF DEF(DYNAMIC_MOVES)
+	call StorageDynWriteMoveHandles
+ENDC
 	call StorageRestoreList
 	call StorageDynReleasePins
 	jmp StorageLoadGameTail
@@ -471,6 +489,9 @@ StorageLoadPartyOnly::
 	ld bc, wPokemonDataEnd - wPokemonData
 	call StorageLoadGameBytes
 	call StorageDynWriteHandles
+IF DEF(DYNAMIC_MOVES)
+	call StorageDynWriteMoveHandles
+ENDC
 	call StorageRestoreList
 	call StorageDynReleasePins
 	and a
@@ -541,8 +562,76 @@ StorageDynAcquireFields:
 	ld a, [hl]
 	cp 55
 	jr c, .field
+IF DEF(DYNAMIC_MOVES)
+	call StorageDynReserveMoves
+	ret nc
+	call StorageDynReleasePins
+	jmp StorageReferenceFailure
+ELSE
 	and a
 	ret
+ENDC
+
+IF DEF(DYNAMIC_MOVES)
+; Z when the field is an owned move field this load must restore.
+StorageDynFieldIsMove:
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	call StorageDynFieldInScope
+	ret nz
+	call StorageGameFieldOwned
+	jr z, .no
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	cp 50
+	jr nc, .no
+	call StorageGameFieldIsMove
+	jr z, .no ; a species field
+	xor a
+	ret
+.no
+	or 1
+	ret
+
+; Validate every owned move word and reserve that many free handles, with at
+; most one collection, before any live byte changes. The later acquisitions
+; therefore cannot collect or fail. Carry on rejection (stack balanced).
+StorageDynReserveMoves:
+	ld de, 0
+	push de ; the count
+	xor a
+	ld [STORAGE_GAME_INDEX], a
+.field
+	call StorageDynFieldIsMove
+	jr nz, .next
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	call StorageReadGameWord
+	ld a, h
+	or l
+	jr z, .next
+	call StorageCheckMoveWord
+	jr c, .bad
+	pop de
+	inc e
+	push de
+.next
+	ld hl, STORAGE_GAME_INDEX
+	inc [hl]
+	ld a, [hl]
+	cp 55
+	jr c, .field
+	pop de
+	ld a, e
+	and a
+	ret z
+	newfarcall DynReserveMoves
+	ret
+.bad
+	pop de
+	scf
+	ret
+ENDC
 
 ; NZ for an empty, egg or end word. Preserves HL.
 StorageDynOrdinary:
@@ -593,6 +682,38 @@ StorageDynWriteHandles:
 	cp 55
 	jr c, .field
 	ret
+
+IF DEF(DYNAMIC_MOVES)
+; Move cells: each word was validated and its handle reserved up front.
+StorageDynWriteMoveHandles:
+	xor a
+	ld [STORAGE_GAME_INDEX], a
+.field
+	call StorageDynFieldIsMove
+	jr nz, .next
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	call StorageReadGameWord
+	ld a, h
+	or l
+	jr z, .next
+	newfarcall DynAcquireMoveWord
+	ld b, a
+	ld a, [STORAGE_GAME_INDEX]
+	ld c, a
+	call StorageGameLiveFieldPointer
+	ld d, h
+	ld e, l
+	ld a, b
+	call StorageWriteLiveByte
+.next
+	ld hl, STORAGE_GAME_INDEX
+	inc [hl]
+	ld a, [hl]
+	cp 55
+	jr c, .field
+	ret
+ENDC
 
 StorageDynReleasePins:
 	newfarcall DynClearPins

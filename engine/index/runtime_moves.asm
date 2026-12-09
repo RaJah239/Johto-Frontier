@@ -16,3 +16,23 @@ _AcquireMoveHandle:
 	pop hl
 	jmp c, IndexFailure
 	jmp _CheckedGetMoveIDFromIndex
+
+; Guarantee A free handles before an atomic restore. One collection against
+; MoveIndexRoots at most; carry when still short. The restore then acquires
+; with no further collection possible, so a failure never leaves a partial set.
+	index_api MainlineReserveMoves, _ReserveMoves, 0, SpeciesMainlineMode
+	index_api ReserveMoveHandles, _ReserveMoves, 0
+
+_ReserveMoves:
+	ld c, a
+	call .short
+	ret nc
+	push bc
+	call _MoveTableGarbageCollection
+	pop bc
+.short
+	ld a, MOVE_TABLE_ENTRIES
+	ld hl, wMoveIndexTableUsedSlots
+	sub [hl]
+	cp c ; carry when fewer than C are free
+	ret

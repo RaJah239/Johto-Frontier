@@ -44,7 +44,16 @@ GiveDratini:
 IF DEF(DYNAMIC_MOVES)
 	; Acquire every handle first so a failure leaves the moveset untouched.
 	push de ; the first move slot
-	ld de, wStringBuffer2
+	ld de, wListMoves_MoveIndicesBuffer ; rooted staging
+	xor a
+	ld [de], a
+	inc de
+	ld [de], a
+	inc de
+	ld [de], a
+	inc de
+	ld [de], a
+	ld de, wListMoves_MoveIndicesBuffer ; zeroed: a short list ends in 0
 .acquire
 	ld a, [hli]
 	ld c, a
@@ -65,9 +74,9 @@ IF DEF(DYNAMIC_MOVES)
 	jr .acquire
 
 .acquired
-	ld [de], a ; a = 0 terminates the list
 	pop de
-	ld hl, wStringBuffer2
+	ld hl, wListMoves_MoveIndicesBuffer
+	ld b, NUM_MOVES
 .write
 	ld a, [hli]
 	and a
@@ -85,7 +94,9 @@ IF DEF(DYNAMIC_MOVES)
 	pop de
 	pop hl
 	inc de
-	jr .write
+	dec b
+	jr nz, .write
+	ret
 
 .fail
 	pop de
