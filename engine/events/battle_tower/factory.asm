@@ -65,6 +65,9 @@ BattleFactory_ExchangeDefeatedTeam::
 	call BattleFactory_WriteByte
 BattleFactory_RunExchange:
 	call BattleFactory_LoadTeam
+IF DEF(DYNAMIC_MOVES)
+	ret c
+ENDC
 	farcall BattleFactory_Menu
 BattleFactory_RestorePlayer:
 	; Rentals are only live during battles and this menu, never on the map/save.
@@ -91,6 +94,9 @@ BattleFactory_LoadBattleParty::
 	call BattleFactory_SaveTeam
 .load
 	call BattleFactory_LoadTeam
+IF DEF(DYNAMIC_MOVES)
+	ret c
+ENDC
 	farcall HealParty
 	farcall MaximizePlayerPartyPP
 	and a
@@ -150,6 +156,17 @@ BattleFactory_LoadOffers::
 	ld a, BANK(sBattleFactoryOffers)
 BattleFactory_LoadParty:
 	call OpenSRAM
+IF DEF(DYNAMIC_MOVES)
+	; Every stored move word must be installed before the live party is touched.
+	push hl
+	call BattleFactory_CheckStoredMoves
+	pop hl
+	jr nc, .moves_installed
+	call CloseSRAM
+	scf
+	ret
+.moves_installed
+ENDC
 	ld de, wPartyCount
 	ld bc, BATTLE_FACTORY_PARTY_DATA_LENGTH
 	ld a, BANK(wPartyCount)
@@ -174,6 +191,9 @@ ENDC
 .next
 	dec b
 	jr nz, .list
+IF DEF(DYNAMIC_MOVES)
+	and a
+ENDC
 	ret
 
 BattleFactory_ReadByte::
@@ -325,6 +345,9 @@ BattleFactory_CommitExchange::
 	cp b
 	jr nz, .invalid
 	call BattleFactory_LoadTeam
+IF DEF(DYNAMIC_MOVES)
+	jr c, .invalid
+ENDC
 	ld hl, sFactoryOutCount
 	call BattleFactory_ReadByte
 	ld b, a
@@ -407,6 +430,11 @@ IF DEF(DYNAMIC_SPECIES)
 	and a
 	jr z, .no_handle
 	ld [wBT_OTTempMon1], a
+IF DEF(DYNAMIC_MOVES)
+	ld de, wBT_OTTempMon1
+	call BattleFactory_BindMemberMoves
+	jr c, .no_handle
+ENDC
 	call BattleFactory_CopyTempToParty
 	and a ; success
 	ret
@@ -487,8 +515,10 @@ BattleFactory_LiveToStored:
 
 IF DEF(DYNAMIC_MOVES)
 ; HL = stored count byte (SRAM open). Records follow the count, the six-byte
-; list and the end byte. Live move handles become one-byte static IDs; a move
-; without one is cleared rather than ever persisting a handle.
+; list and the end byte. Each live move handle becomes its stable word in the
+; existing Factory member form (storage_factory.asm): the low byte stays in the
+; move slot, the high nibble goes to the spare bytes 18 and 19. A move without a
+; word is cleared rather than ever persisting a handle.
 BattleFactory_MovesToStored:
 	ld de, 1 + PARTY_LENGTH + 1
 	add hl, de
@@ -497,25 +527,44 @@ BattleFactory_MovesToStored:
 	ld c, PARTY_LENGTH
 .record
 	push bc
-	push de
-	ld b, 0
-	newfarcall DynLinkMoves
-	pop de
-	jr nc, .ok
-	ld hl, MON_MOVES
+	ld hl, 18
 	add hl, de
 	xor a
-	rept NUM_MOVES
-		ld [hli], a
-	endr
-.ok
+	ld [hli], a
+	ld [hl], a
+FOR factory_move, 0, NUM_MOVES
+	ld bc, 0
+	ld hl, MON_MOVES + factory_move
+	add hl, de
+	ld a, [hl]
+	and a
+	jr z, .store\@
+	push hl
+	push de
+	newfarcall MoveLiveWord
+	pop de
+	pop hl
+	jr nc, .store\@
+	ld bc, 0
+.store\@
+	ld [hl], c
+	ld hl, 18 + factory_move / 2
+	add hl, de
+	ld a, b
+	and $f
+IF factory_move & 1
+	swap a
+ENDC
+	or [hl]
+	ld [hl], a
+ENDR
 	ld hl, PARTYMON_STRUCT_LENGTH
 	add hl, de
 	ld d, h
 	ld e, l
 	pop bc
 	dec c
-	jr nz, .record
+	jmp nz, .record
 	ret
 ENDC
 
@@ -590,41 +639,55 @@ ENDC
 	ret
 
 IF DEF(DYNAMIC_MOVES)
-; The stored records hold one-byte static move IDs, never handles. Reserve the
-; handles for every move first (at most one collection), then bind them in
-; place; a member that cannot be bound leaves no half-built team.
-BattleFactory_StoredMovesToLive:
-	ld hl, wPartyMons + MON_MOVES
-	ld bc, PARTYMON_STRUCT_LENGTH
-	ld d, PARTY_LENGTH
-	ld e, 0
-.count
-	push hl
-	rept NUM_MOVES
-		ld a, [hli]
-		and a
-		jr z, .empty\@
-		inc e
-.empty\@
-	endr
-	pop hl
-	add hl, bc
-	dec d
-	jr nz, .count
-	ld a, e
+; HL = stored count byte, SRAM open. Carry when a stored move word is not an
+; installed identity; nothing is written.
+BattleFactory_CheckStoredMoves:
+	ld de, 1 + PARTY_LENGTH + 1
+	add hl, de
+	ld d, h
+	ld e, l
+	ld a, PARTY_LENGTH
+.member
+	push af
+	ld bc, 0
+.slot
+	call BattleFactory_StoredMoveWord
+	ld a, h
+	or l
+	jr z, .installed
+	push bc
+	push de
+	newfarcall GetMoveWordInstalled
+	pop de
+	pop bc
+	jr c, .bad
+.installed
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr c, .slot
+	ld hl, PARTYMON_STRUCT_LENGTH
+	add hl, de
+	ld d, h
+	ld e, l
+	pop af
+	dec a
+	jr nz, .member
 	and a
-	jr z, .moves_done
-	newfarcall DynReserveMoves
-	jr c, BattleFactory_StoredToLive.failed
-.moves_done
+	ret
+.bad
+	pop af
+	scf
+	ret
+
+; Bind every member's stored move words to handles, one member at a time; a
+; member that cannot be bound leaves no half-built team.
+BattleFactory_StoredMovesToLive:
 	ld de, wPartyMons
 	ld c, PARTY_LENGTH
 .bind
 	push bc
-	push de
-	ld b, 1
-	newfarcall DynLinkMoves
-	pop de
+	call BattleFactory_BindMemberMoves
 	pop bc
 	jr c, BattleFactory_StoredToLive.failed
 	ld hl, PARTYMON_STRUCT_LENGTH
@@ -633,6 +696,87 @@ BattleFactory_StoredMovesToLive:
 	ld e, l
 	dec c
 	jr nz, .bind
+	ret
+
+; DE = member record in the current WRAM bank, moves in the stored form. The
+; handles for its moves are reserved first (at most one collection, so no later
+; acquisition can collect), then bound in place. Records already built hold
+; rooted handles; this one holds raw low bytes until it is bound. Carry on
+; failure. Preserves DE.
+BattleFactory_BindMemberMoves:
+	ld bc, 0
+.count
+	call BattleFactory_StoredMoveWord
+	ld a, h
+	or l
+	jr z, .counted
+	inc b
+.counted
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr c, .count
+	ld a, b
+	and a
+	jr z, .clear
+	newfarcall DynReserveMoves
+	ret c
+	ld bc, 0
+.next
+	call BattleFactory_StoredMoveWord
+	ld a, h
+	or l
+	jr z, .skip
+	push bc
+	push de
+	newfarcall DynAcquireMoveWord
+	pop de
+	pop bc
+	ret c
+	ld hl, MON_MOVES
+	add hl, de
+	add hl, bc
+	ld [hl], a
+.skip
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr c, .next
+.clear
+	ld hl, 18
+	add hl, de
+	xor a
+	ld [hli], a
+	ld [hl], a
+	ret
+
+; DE = member record, C = move slot (B = 0) -> HL = stored word. Preserves BC, DE.
+BattleFactory_StoredMoveWord:
+	push bc
+	push de
+	ld hl, MON_MOVES
+	add hl, de
+	add hl, bc
+	ld a, [hl]
+	push af
+	ld hl, 18
+	add hl, de
+	ld a, c
+	srl a
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld a, [hl]
+	bit 0, c
+	jr z, .low_nibble
+	swap a
+.low_nibble
+	and $f
+	ld h, a
+	pop af
+	ld l, a
+	pop de
+	pop bc
 	ret
 ENDC
 ENDC

@@ -45,8 +45,13 @@ def test_high_word_decode_rejection_is_atomic(town_state):
             assert g.gb.memory[0xFF70]&7==5
 
 
-@pytest.mark.parametrize('bad',[254,255,256,257,511,512,4095,0x1000,0xffff])
+INSTALLED_FIXTURE_MOVES=(254,255,256,257,511,512,4095)
+
+
+@pytest.mark.parametrize('bad',[254,255,256,257,511,512,4095,258,1000,0x1000,0xffff])
 def test_non_static_move_words_refuse_the_whole_record_atomically(town_state,bad):
+    if HAS_MOVES and bad in INSTALLED_FIXTURE_MOVES:
+        pytest.skip('an installed word is admitted on the move build')
     with Game() as g:
         g.load_state(town_state)
         before=bytes([0x96])*60

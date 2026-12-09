@@ -545,11 +545,27 @@ ExpandBattleTowerCompactMonToTemp:
 	ld a, b
 	call GetFarByte ; high byte
 	inc hl
+IF DEF(DYNAMIC_MOVES)
+	; Any installed stable word (zero is an empty slot) is admitted here.
+	ld e, a
+	or d
+	jr z, .move_checked
+	push hl
+	push bc
+	ld h, e
+	ld l, d
+	newfarcall GetMoveWordInstalled
+	pop bc
+	pop hl
+	jr c, .invalid_move
+.move_checked
+ELSE
 	and a
 	jr nz, .invalid_move
 	ld a, d
 	cp NUM_ATTACKS + 1
 	jr nc, .invalid_move
+ENDC
 	dec c
 	jr nz, .check_compact_moves
 	pop hl
