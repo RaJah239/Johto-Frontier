@@ -109,7 +109,8 @@ def set_flying(g, phase):
 
 def max_accuracy(g, phase):
     if phase == 'battle':
-        g.write('wPlayerAccLevel', bytes([13]))
+        g.write('wPlayerAccLevel', bytes([13]))  # accuracy x3 and evasion x3 always hit
+        g.write('wEnemyEvaLevel', bytes([1]))
 
 
 def disable_animations(g, phase):
