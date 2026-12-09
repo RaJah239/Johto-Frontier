@@ -87,3 +87,95 @@ def test_pc_read_collects_garbage_to_reserve_handles(town):
         call(g, 'GetStorageBoxMon', bc=0x0103)
         assert not g.gb.register_file.F & 0x10
         assert stored_words(g)[:2] == [4095, 511]
+
+
+def _save(g):
+    g.hook('StorageCommitDraft')
+    g.write('wOptions3', bytes((g.read('wOptions3')[0] | 8,)))
+    g.press('start', 60, 100)
+    g.until(lambda: 'StorageCommitDraft' in g.hits, limit=4000, button='a')
+    g.tick(120)
+    return g.export_cartridge()
+
+
+def _continue(g):
+    from test_save_reload import _continue as cont
+    cont(g)
+
+
+def _party_words(g):
+    t = table_words(g)
+    return [[t[h] if h else 0 for h in g.read('wPartyMon%dMoves' % m, 4)] for m in (1, 2)]
+
+
+SAVE_SETS = [
+    [TACKLE, 254, 255, 256],
+    [257, 511, 512, 4095],
+]
+
+
+def test_game_save_reload_stores_words_and_rebinds_handles(town):
+    with Game() as g:
+        g.load_state(town)
+        g.write('wIndexActiveTables', bytes([0xa3]))
+        n = g.read('wPartyCount')[0]
+        handles = [[(60 + 13 * i + 41 * m) % 230 + 1 for i in range(4)] for m in range(2)]
+        for m, words in enumerate(SAVE_SETS):
+            if m >= n:
+                pytest.skip('town party has fewer than two mons')
+            for w, h in zip(words, handles[m]):
+                bind_move(g, w, h)
+            g.write('wPartyMon%dMoves' % (m + 1), bytes(handles[m]))
+        ram, rtc = _save(g)
+        saved = [list(handles[0]), list(handles[1])]
+    assert not any(bytes(h) in ram for h in saved if any(h))  # handles never persisted verbatim
+    with Game(ram=ram, rtc=rtc) as g:
+        _continue(g)
+        assert _party_words(g) == SAVE_SETS
+        got = [list(g.read('wPartyMon%dMoves' % m, 4)) for m in (1, 2)]
+        assert got != saved
+
+
+def _link(g, b, count, structs):
+    """Run DynLinkWireConvert on the OT party area (HL list, DE structs)."""
+    g.write('wOTPartyCount', bytes([count]) + bytes(7))
+    for i, st in enumerate(structs):
+        g.write('wOTPartyMon%dSpecies' % (i + 1), bytes([st['species']]))
+        g.write('wOTPartyMon%dMoves' % (i + 1), bytes(st['moves']))
+    g.write('wOTPartySpecies', bytes(st['species'] for st in structs) + b'\xff')
+    call(g, 'DynLinkWireConvert', hl=g.symbol('wOTPartyCount')[1], de=g.symbol('wOTPartyMons')[1], bc=b << 8, wram_bank=1, ie=0)
+    return g.gb.register_file
+
+
+def test_link_wire_converts_moves_at_the_boundary(town):
+    with Game() as g:
+        prep(g, town, {})
+        g.write('wIndexActiveTables', bytes([0xa3]))
+        # incoming: static identities become fresh handles bound to those words
+        r = _link(g, 1, 2, [dict(species=1, moves=[TACKLE, GROWL, 0, 0]), dict(species=4, moves=[GROWL, 0, 0, 0])])
+        assert not r.F & 0x10
+        t = table_words(g)
+        m1 = list(g.read('wOTPartyMon1Moves', 4))
+        m2 = list(g.read('wOTPartyMon2Moves', 4))
+        assert [t[h] if h else 0 for h in m1] == [TACKLE, GROWL, 0, 0]
+        assert [t[h] if h else 0 for h in m2] == [GROWL, 0, 0, 0]
+        assert m1[1] == m2[0]  # one word, one handle
+        # outgoing: handles resolve back to the static identities, in place
+        r = _link(g, 0, 2, [dict(species=g.read('wOTPartyMon1Species')[0], moves=m1), dict(species=g.read('wOTPartyMon2Species')[0], moves=m2)])
+        assert not r.F & 0x10
+        assert list(g.read('wOTPartyMon1Moves', 4)) == [TACKLE, GROWL, 0, 0]
+        assert list(g.read('wOTPartyMon2Moves', 4)) == [GROWL, 0, 0, 0]
+
+
+@pytest.mark.parametrize('word', [254, 511, 4095])
+def test_link_rejects_unrepresentable_move_identities(town, word):
+    with Game() as g:
+        prep(g, town, {})
+        g.write('wIndexActiveTables', bytes([0xa3]))
+        bind_move(g, word, 9)
+        bind_move(g, TACKLE, 10)
+        bind_species(g, 1, 1)
+        ok = _link(g, 0, 1, [dict(species=1, moves=[10, 0, 0, 0])])
+        assert not ok.F & 0x10  # the static word alone converts
+        r = _link(g, 0, 1, [dict(species=1, moves=[10, 9, 0, 0])])
+        assert r.F & 0x10  # nothing above NUM_ATTACKS reaches the wire

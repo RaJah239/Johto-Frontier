@@ -755,6 +755,17 @@ DynLinkWireConvert::
 	jr c, .fail
 	ld [hli], a
 	ld [de], a
+IF DEF(DYNAMIC_MOVES)
+	; The member's moves cross the same boundary: B = direction.
+	push hl
+	push bc
+	push de
+	newfarcall DynLinkMoves
+	pop de
+	pop bc
+	pop hl
+	jr c, .fail
+ENDC
 	push hl
 	ld hl, PARTYMON_STRUCT_LENGTH
 	add hl, de

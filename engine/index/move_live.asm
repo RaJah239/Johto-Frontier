@@ -381,3 +381,56 @@ DynMaskedMoveReturn:
 	pop af
 	pop de
 	ret
+
+; Link boundary. The wire keeps the static-compatible one-byte move identities.
+; DE = party struct, B = 0 outgoing (live handle -> static ID, in place in the
+; send buffer) or nonzero incoming (static ID -> live handle, acquired here).
+; Carry when a move has no static identity (a word above NUM_ATTACKS) or no
+; handle could be acquired; the caller abandons the link before anything is
+; published. Handles are never transmitted.
+DynLinkMoves::
+	ld hl, MON_MOVES
+	add hl, de
+	ld d, b
+	ld c, NUM_MOVES
+.loop
+	ld a, [hl]
+	and a
+	jr z, .next
+	push hl
+	push bc
+	ld a, d
+	and a
+	ld a, [hl]
+	jr nz, .incoming
+	newfarcall MoveLiveWord
+	jr c, .bad
+	ld a, b
+	and a
+	jr nz, .bad
+	ld a, c
+	cp NUM_ATTACKS + 1
+	jr nc, .bad
+	jr .store
+.incoming
+	cp NUM_ATTACKS + 1
+	jr nc, .bad
+	ld h, 0
+	ld l, a
+	newfarcall DynAcquireMoveWord
+	jr c, .bad
+.store
+	pop bc
+	pop hl
+	ld [hl], a
+.next
+	inc hl
+	dec c
+	jr nz, .loop
+	and a
+	ret
+.bad
+	pop bc
+	pop hl
+	scf
+	ret
