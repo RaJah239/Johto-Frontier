@@ -198,6 +198,17 @@ class MoveValidationTests(unittest.TestCase):
         errors = content_tools.validate_moves(self.root)
         self.assertTrue(any("terminator" in e for e in errors), errors)
 
+    def test_learnsets_and_egg_lists_beyond_the_menu_capacity_are_rejected(self):
+        full = "\n".join("\tlearn 5, TACKLE" for _ in range(content_tools.MOVE_LIST_MAX))
+        self.edit("data/pokemon/evos_attacks.asm", "IF DEF(DYNAMIC_SPECIES)", full + "\nIF DEF(DYNAMIC_SPECIES)")
+        self.assertTrue(any("more than 250 learnset entries" in e for e in content_tools.validate_moves(self.root)))
+        self.setUp()
+        egg = (self.root / "data/pokemon/egg_moves.asm").read_text(encoding="utf-8")
+        label = next(line for line in egg.splitlines() if line.endswith("EggMoves:"))
+        body = "\n".join("\tdw TACKLE" for _ in range(content_tools.MOVE_LIST_MAX + 1))
+        self.edit("data/pokemon/egg_moves.asm", label, "DummyEggMoves:\n" + body + "\n\tdw -1\n" + label)
+        self.assertTrue(any("more than 250 entries" in e for e in content_tools.validate_moves(self.root)))
+
     def test_record_and_table_counts_are_checked(self):
         self.edit("data/moves/descriptions.asm", "\tassert_table_length NUM_ATTACKS", "\tdw MoveFEDescription\n\tassert_table_length NUM_ATTACKS")
         self.assertTrue(any("descriptions" in e for e in content_tools.validate_moves(self.root)))

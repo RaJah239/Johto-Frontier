@@ -172,6 +172,9 @@ CONST_NAME = r"[A-Za-z_][A-Za-z0-9_]*"
 MOVE_ROW_RE = re.compile(r"^\s*move\s+(.+?)\s*(?:;.*)?$")
 LEARN_RE = re.compile(r"^\s*learn\s+(.+?)\s*(?:;.*)?$")
 DW_RE = re.compile(r"^\s*dw\s+(.+?)\s*(?:;.*)?$")
+# The Move Reminder and Egg Master show a source of at most this many entries whole and
+# refuse a longer one (engine/events/move_relearner.asm, MOVE_LIST_MAX).
+MOVE_LIST_MAX = 250
 LABEL_RE = re.compile(r"^(" + CONST_NAME + r")::?\s*(?:;.*)?$")
 ADD_MOVE_RE = re.compile(r"^\s*add_(?:tm|hm|mt)\s+(" + CONST_NAME + r")\s*(?:;.*)?$")
 BT_MON_RE = re.compile(r"^\s*bt_mon\s+(.+?)\s*(?:;.*)?$")
@@ -357,7 +360,11 @@ def validate_moves(root: Path, extended: frozenset[int] = frozenset()) -> list[s
 
     learnsets = root / "data/pokemon/evos_attacks.asm"
     if learnsets.is_file():
+        learn_label, learn_count = "?", 0
         for number, line in code_lines(learnsets):
+            label_match = LABEL_RE.match(line)
+            if label_match:
+                learn_label, learn_count = label_match.group(1), 0
             match = LEARN_RE.match(line)
             if match and not line.lstrip().startswith("MACRO"):
                 args = [a.strip() for a in match.group(1).split(",")]
@@ -367,6 +374,9 @@ def validate_moves(root: Path, extended: frozenset[int] = frozenset()) -> list[s
                 if not re.fullmatch(r"[0-9]+", args[0]) or not 1 <= int(args[0]) <= 100:
                     errors.append(f"{rel(learnsets)}:{number}: learn level {args[0]!r} must be 1..100 (level 0 ends the list)")
                 operand(learnsets, number, args[1])
+                learn_count += 1
+                if learn_count == MOVE_LIST_MAX + 1:
+                    errors.append(f"{rel(learnsets)}:{number}: {learn_label} has more than {MOVE_LIST_MAX} learnset entries (the Move Reminder limit)")
 
     evolution_moves = root / "data/pokemon/evolution_moves.asm"
     if evolution_moves.is_file():
@@ -400,6 +410,8 @@ def validate_moves(root: Path, extended: frozenset[int] = frozenset()) -> list[s
                 errors.append(f"{rel(egg)}:{number}: egg move after the list terminator")
             operand(egg, number, token)
             entries += 1
+            if entries == MOVE_LIST_MAX + 1:
+                errors.append(f"{rel(egg)}:{number}: egg move list {label if 'label' in locals() else '?'} has more than {MOVE_LIST_MAX} entries (the Egg Master limit)")
             if not closed:
                 pending = (number, label if "label" in locals() else "?")
         if pending is not None:
