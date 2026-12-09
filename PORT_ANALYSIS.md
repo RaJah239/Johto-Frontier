@@ -3117,3 +3117,11 @@ Handles are rooted through MoveIndexRoots (48 descriptors, 170 slots); with the
 hidden references the bound limit is about 205 of 230. A pointer to banked ROM
 passed to a farcall is read in the callee's bank, so word compares read the word
 on the caller side (live_eq_word). Details and results are in PORT_PROGRESS.md.
+
+## M5d-2a — Factory move words
+
+The Factory member form already carries 12-bit move words: low byte in the move
+slot, high nibble in spare bytes 18/19. The working SRAM copy now uses it, so no
+format or RAM change is needed. Zero nibbles read as the old static form.
+Binding is per member after an all-words-installed preflight; protection comes from
+MoveIndexRoots, not the lock entries.

@@ -18,9 +18,9 @@ Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified com
 
 ## Current Status
 
-Phase: M5d-2 (move ownership, collection and persistent integration, awaiting review)
+Phase: M5d-2a (trainer and facility move identities, awaiting review; M5d-2b..d follow)
 Status: M0-M5d-1 are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
-Last completed task: M5d-1 (approved at 7b515a1a8); M5d-2 done, awaiting review
+Last completed task: M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done, awaiting review
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
 PC expansion: postponed until after M9; all 320 PC slots are preserved
@@ -973,3 +973,41 @@ Outstanding for M5d-3 and M8:
   near-instant saving, Battle Tower battle startup, Factory generation and
   exchange, ordinary battle startup and save/load with empty, partial and full PCs.
 - Facilities and the Tower still refuse extended move words in their records.
+
+## M5d-2a — Trainer and facility move identities
+
+Movedev only; the production ROM is byte-identical to b420e0285. WRAM, HRAM, SRAM
+and the save format are unchanged; movedev ROM free space is lower by the new
+Factory code (checked against the map).
+
+- Producers: trainer parties already took installed words. The Battle Tower
+  decoder (load_trainer.asm) now admits any installed word through
+  GetMoveWordInstalled instead of NUM_ATTACKS; Factory generation uses it. A
+  refused word still fails before the first write.
+- Factory persistence reuses the existing packed member form (storage_factory.asm):
+  the stored move keeps its low byte in the move slot and the high nibble goes to
+  the spare bytes 18/19 of the 48-byte record, so words through 4095 survive
+  rental, offer, exchange, save and reload with no new bytes. Records with zero
+  nibbles are the old static form, so older saves load unchanged.
+  BattleFactory_MovesToStored (save) and BattleFactory_BindMemberMoves (load,
+  offer copy) replace the one-byte conversion of M5d-2.
+- Load order: every stored word is checked installed first
+  (BattleFactory_CheckStoredMoves) before the live party is touched; carry is
+  returned and propagated from LoadBattleParty, RunExchange and CommitExchange.
+  Binding then reserves handles per member (at most four, one collection) and binds
+  in place.
+- Lock question: the 18 explicit lock entries are not what protects a team. Built
+  members live in MoveIndexRoots slots (wPartyMon, wOTPartyMon, wBT_OTMon and
+  temp), so a collection keeps them; members not yet bound hold raw stored bytes
+  that are only conservatively marked. Reservation is per member, so the largest
+  reserve is 4, not 24, and the bound limit of 205 of 230 is unchanged.
+- Tests (tests/emulator/test_m5d2a.py, 16 pass): six members with words 254, 255,
+  256, 257, 511, 512, 4095 and scattered handles; PP and PP Ups; order; the stored
+  image after save equals the seed; save, reload and re-load on a real cartridge;
+  a collection forced between member 1 and 2 of a Factory load (member 1 bound,
+  member 2 raw, both survive); a six-mon Tower team and a six-mon trainer party
+  built through forced collection; one-word decode and exchange copy; uninstalled
+  word 258/1000/3000 leaves party, table, offers and team unchanged.
+- Blocker: none. A load that exhausts handles after the preflight (not reachable
+  within the 205 bound) still fails closed with an empty party, as before.
+- Not done (later): tutors, Reminder, forget, Move Deleter, TM/HM, Egg Master.
