@@ -3170,3 +3170,22 @@ tree were these four, now replaced by an acquisition routine that roots each han
 slot before the next acquisition. No storage, capture or recovery code changed. See
 PORT_PROGRESS.md for the route and the test.
 
+## M6a - icons, validator, build-flag stamps
+
+Icons: the move, type and contact icon routines now take the stable word in HL instead of a
+low byte, so an extended word resolves its own record (no static-ID-0 fallback) and the lookup
+uses the stable-word table without allocating, which keeps redraws allocation-free.
+
+Validator: conditional blocks are tracked by a small stack in `_code_lines`. Only
+`IF DEF(SPECIES_FIXTURES)` and its negation are decided; the production run skips fixture
+blocks and the fixtures run (`--extended-moves`) includes them. Production validation is not
+weakened: every line production assembles is still checked, and an uninstalled word outside the
+fixture blocks fails in both modes.
+
+Build flags: GNU make does not see changes in per-target variables, so the objects of a build
+did not notice new flags. Each build now has a stamp file (`.build-flags/<build>`) that a FORCE
+rule rewrites only when the recorded flags differ; make re-stats the file after the recipe, so
+dependents rebuild only on a real change. The assembler flags the stamp records are those of
+the build's own target-specific variables, duplicated in the STAMP calls: keep both in step when
+a build's flags change.
+

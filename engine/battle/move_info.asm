@@ -5,8 +5,15 @@ ShowBattleMoveInfo:
 	call ClearSprites
 	; ClearSprites took the type and category icons too
 	ld a, [wCurPlayerMove]
+IF DEF(DYNAMIC_MOVES)
+	newfarcall MoveLiveWord
+	ld h, b
+	ld l, c
+	newfarcall BattleMoveIcons_Draw
+ELSE
 	ld b, a
 	farcall BattleMoveIcons_Draw
+ENDC
 	xor a
 	ldh [hBGMapMode], a
 	hlcoord 0, 12

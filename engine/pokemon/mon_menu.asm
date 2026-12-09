@@ -1326,13 +1326,21 @@ PlaceMoveData:
 	hlcoord 7, 8
 
 .done_accuracy:
-; Show the move's category and type icons (the icon code reads static IDs)
+; Show the move's category and type icons
 	ld a, [wCurSpecies]
-	live_move_to_static
+IF DEF(DYNAMIC_MOVES)
+	newfarcall MoveLiveWord ; the stable word, nothing allocated
+	ld h, b
+	ld l, c
+	ld c, MOVE_SCREEN_ICON_PAL
+	lb de, 13, 10
+	newfarcall MoveIcons_Stage ; (preserves hl)
+ELSE
 	ld b, a
 	ld c, MOVE_SCREEN_ICON_PAL
 	lb de, 13, 10
 	farcall MoveIcons_Stage
+ENDC
 	ld d, 13
 	ld e, 1
 	ld c, 3 ; palette 3 is unused on the move list screen

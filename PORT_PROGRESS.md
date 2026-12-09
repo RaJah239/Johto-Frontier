@@ -12,13 +12,13 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: 38d64c82f (M0-M5 completed and approved)
-Current checkpoint: M5 reopened for the debug radio save fix (awaiting review); M6a paused, work stashed
+Last approved baseline: dee8b51c0 (M0-M5 completed and approved, including the debug radio save fix)
+Current checkpoint: M6a (extended move data, icons, validator, build-flag stamps), awaiting review
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M5 reopened (debug gift save fix, awaiting review; M6a paused)
+Phase: M6a complete, awaiting review; next task M6b (move menu capacity)
 Status: M0-M5 approved at 38d64c82f. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
 Last completed task: debug radio gift save fix (see Save failure after the debug radio gift); earlier M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done; M5d-2d approved conditionally; M5d-3 done, awaiting review (M6 and M8 not started)
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
@@ -1178,3 +1178,40 @@ Test: tests/emulator/test_debug_gift_save.py (first save before any Pokemon, rad
 repeated save, cold reload; species word, moves, PP and level compared). Verified: that test on the
 debug ROM; test_save_reload and test_m3d4b2 on production (3 passed); storage images 297 passed.
 M6a work (icons, test_m6a.py, validator move checks) is kept in a git stash, not committed.
+
+## M6a - Extended move data, icons, validator and build flags
+
+- Icons: move icon, type icon and contact icon routines take the stable word (HL) and look it
+  up without allocating, so words above the roster (254, 255, 256, 257, 511, 512, 4095) no
+  longer fall back to static ID 0. Callers in mon_menu, move_details_menu, core3 and move_info
+  pass the word. Roster icons and rendering are unchanged.
+- Tests: tests/emulator/test_m6a.py (23, movedev build): full-word readers, membership,
+  names, descriptions, attributes, animation dispatch, same-low-byte separation, rejects of
+  holes, 0, $ffff and values above 4095, icons for extended words. The four static migration
+  files had passed (113) before this work and were not rerun.
+- Capture saves (production, real route): tests/emulator/test_capture_save.py saves at the
+  start, catches four wild Pokemon on Route 1 with thrown balls, saves after each (the fourth
+  goes to the PC with a full party), saves again, cold reloads through Continue and compares
+  party species words, moves, PP and the box. Passes; the production starter and capture saves
+  never failed. The only reproduced save failure remains the debug radio fix above.
+- Validator (tools/content_tools.py): checks move constants, ROM records, names, descriptions,
+  animations, learnsets, egg moves, evolution moves, item TM/HM moves, tower and trainer
+  moves. Operands may be constants, decimals or $hex; 0, $ffff/-1, values above 4095, holes
+  and malformed text are rejected. Lines inside IF DEF(SPECIES_FIXTURES) are skipped in the
+  production run and checked against the installed extended words when --extended-moves is
+  given, so fixture-only words no longer fail production validation while a bad word outside
+  those blocks fails in both modes. Description counting stops at assert_table_length (the
+  rest only pads the table). 7 new tests in tools/test_content_tools.py (16 pass).
+- Build flags (was scheduled for M7): each build has a stamp in .build-flags/ holding its
+  assembler flags (the shared flags, DEBUG=1 and its -D options). A stamp is rewritten only if
+  the text changes, and the build's objects depend on it. Verified: a no-op make rebuilds 0
+  objects, DEBUG=1 rebuilds the static build's 18 objects and returning rebuilds them again;
+  the six builds (product, debug, fixtures, static, movedev, staticmoves) rebuilt together from
+  the stamps with correct symbols (DebugSetFirstMonMoves only in debug, DynStaticMoveToLive only
+  in the move-handle builds). `make clean` also removes .build-flags. This supersedes the
+  "delete the .o files" note in M5d-3.
+- Verified: test_m6a 23 (movedev), test_m5d2b 11 (production) and 51 (movedev), test_m3a 45
+  (static), test_capture_save, test_debug_gift_save, validator CLI in both modes.
+- Not changed: save format, integrity, recovery, 320 PC slots, 2 MiB ROM, 32 KiB SRAM, roster
+  order, 512 species indexes, 4095 move indexes, 100 species and 230 move handles, 8-bit items.
+- Deferred: menu capacity (M6b), tutor script operands (M7), performance (M8).

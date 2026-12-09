@@ -423,18 +423,21 @@ MoveDetailsMenu_PrintMoveDetails:
 IF DEF(DYNAMIC_MOVES)
 	hlcoord 1, 15
 	call MoveDetailsMenu_PlaceDescription
-	call MoveDetailsMenu_SelStatic
+	call MoveDetailsMenu_SelWord ; hl = the stable word (0 when it does not resolve)
+	ld c, MOVE_DETAILS_ICON_PAL
+	lb de, 13, 10
+	newfarcall MoveIcons_Stage ; (preserves hl)
 ELSE
 	ld [wCurSpecies], a
 	hlcoord 1, 15
 	predef_static_move_desc
 
 	ld a, [wCurSpecies]
-ENDC
 	ld b, a
 	ld c, MOVE_DETAILS_ICON_PAL
 	lb de, 13, 10
 	farcall MoveIcons_Stage
+ENDC
 
 	ld d, 13
 	ld e, 1

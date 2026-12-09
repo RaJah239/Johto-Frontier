@@ -25,9 +25,17 @@ MoveInfoBox:
 	jmp z, ApplyTilemap ; "Disabled!": no icons
 
 .not_disabled
+IF DEF(DYNAMIC_MOVES)
+	ld a, [wCurPlayerMove] ; the live move: its word, not its animation byte
+	newfarcall MoveLiveWord
+	ld h, b
+	ld l, c
+	newfarcall BattleMoveIcons_Draw
+ELSE
 	ld a, [wPlayerMoveStruct + MOVE_ANIM]
 	ld b, a
 	farcall BattleMoveIcons_Draw
+ENDC
 	jmp ApplyTilemap
 
 _MoveInfoBox:

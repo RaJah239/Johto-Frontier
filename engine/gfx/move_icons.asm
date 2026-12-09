@@ -63,6 +63,24 @@ DEF hMoveIconType     EQUS "hMathBuffer + 3"
 DEF hMoveIconCategory EQUS "hMathBuffer + 4"
 
 GetMoveIconIndices:
+IF DEF(DYNAMIC_MOVES)
+; hl = stable move word (0 = none). Returns c = type icon index, e = category
+; icon index. Reads the word's own record, allocates nothing and never maps an
+; extended word to a static ID; clobbers hl.
+	ld c, MOVE_TYPE
+	newfarcall GetMoveWordField
+	jr nc, .got_field
+	xor a ; absent or unresolved: the same fallback record 0 gave before
+.got_field
+	ld d, a
+	ld b, 0 ; an extended word has no static ID, so it is never Hidden Power
+	ld a, h
+	and a
+	jr nz, .got_move
+	ld b, l
+.got_move
+	ld a, d
+ELSE
 ; b = move. Returns c = type icon index, e = category icon index.
 	ld a, b
 	push af
@@ -72,6 +90,7 @@ GetMoveIconIndices:
 	pop af
 	ld b, a ; move
 	ld a, d
+ENDC
 
 ; category: PHYSICAL/SPECIAL/STATUS in bits 6-7 -> 0/1/2
 	rlca
@@ -1029,7 +1048,12 @@ PlazaMoveIcons_Stage::
 	and PALETTE_MASK
 	ld c, a
 	ld a, [wCurSpecies]
+IF DEF(DYNAMIC_MOVES)
+	ld l, a ; a static ID: its word
+	ld h, 0
+ELSE
 	ld b, a
+ENDC
 	lb de, PLAZA_MOVE_ICON_Y, PLAZA_MOVE_ICON_X
 	jmp MoveIcons_Stage
 
@@ -1124,14 +1148,23 @@ PlazaMoveIcons_SetCoords:
 	ret
 
 BattleMoveIcons_Draw::
-; Show the type and category icons of move b in the battle move info box,
-; and the contact icon after them when the move makes contact.
+; Show the type and category icons of move b (hl, the stable word, in the move
+; build) in the battle move info box, and the contact icon after them when the
+; move makes contact.
+IF DEF(DYNAMIC_MOVES)
+	push hl
+ELSE
 	push bc
+ENDC
 	ld c, PAL_BATTLE_OB_GRAY
 	lb de, BATTLE_MOVE_ICON_Y, BATTLE_MOVE_ICON_X
 	scf ; battle updates the visible icon cells immediately
 	call MoveIcons_ShowSprites
+IF DEF(DYNAMIC_MOVES)
+	pop hl
+ELSE
 	pop bc
+ENDC
 	ld c, PAL_BATTLE_OB_GRAY
 	lb de, BATTLE_MOVE_ICON_Y, BATTLE_CONTACT_ICON_X
 	; fallthrough
@@ -1185,6 +1218,25 @@ ContactIcon_DrawSprite:
 	ret
 
 MoveIcons_IsContact:
+IF DEF(DYNAMIC_MOVES)
+; hl = stable move word. Carry if it makes contact. An extended word has no
+; static ID (c = 0), so no static list can exclude it.
+	ld c, MOVE_TYPE
+	newfarcall GetMoveWordField
+	jr nc, .got_field
+	xor a
+.got_field
+	ld b, a
+	ld c, 0
+	ld a, h
+	and a
+	ld a, b
+	jr nz, .check
+	ld c, l
+.check
+	newfarcall ContactMoveCheck ; a = type byte (with the category), c = move
+	ret
+ELSE
 ; b = move. Carry if it makes contact.
 	ld a, b
 	push af
@@ -1194,6 +1246,7 @@ MoveIcons_IsContact:
 	ld c, b
 	newfarcall ContactMoveCheck ; a = type byte (with the category), c = move
 	ret
+ENDC
 
 BattleMoveIcons_Hide::
 ; when the move menu closes, or its box shows "Disabled!"
@@ -1219,12 +1272,20 @@ TMHMMoveIcons_Show::
 	ldh [rSVBK], a
 	ld c, TMHM_MOVE_ICON_OBJ_PAL
 	lb de, TMHM_MOVE_ICON_Y, TMHM_MOVE_ICON_X
+IF DEF(DYNAMIC_MOVES)
+	ld l, b ; a TM/HM table move is a static ID: its word
+	ld h, 0
+	push hl
+ENDC
 	push bc
 	and a ; the TM pocket commits the icons and page together
 	call MoveIcons_ShowSprites
 	pop bc
+IF DEF(DYNAMIC_MOVES)
+	pop hl
+ENDC
 	lb de, TMHM_MOVE_ICON_Y, TMHM_MOVE_ICON_X + MOVE_ICON_TILES
-	jmp_mv ContactIcon_DrawSprite
+	jmp ContactIcon_DrawSprite
 .unchanged
 	pop af
 	ldh [rSVBK], a

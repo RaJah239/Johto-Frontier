@@ -8,6 +8,7 @@ import difflib
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -157,6 +158,284 @@ def resolve_species(root: Path, token: str, extended: frozenset[int] = frozenset
     raise ValueError(f"species word {word} is not installed in this build")
 
 
+# --- moves --------------------------------------------------------------------
+#
+# A stable move word is 1..MOVE_WORD_MAX. 0 is "no move" and $ffff ends a list; neither
+# is ever an identity, and nothing is rounded, truncated or substituted. Production
+# installs 1..NUM_ATTACKS; a word above that is valid only when the build installs it.
+
+MOVE_WORD_LIMIT = 0x1000
+MOVE_WORD_MAX = MOVE_WORD_LIMIT - 1
+MOVE_TERMINATOR = 0xFFFF
+MOVE_PP_MAX = 40
+CONST_NAME = r"[A-Za-z_][A-Za-z0-9_]*"
+MOVE_ROW_RE = re.compile(r"^\s*move\s+(.+?)\s*(?:;.*)?$")
+LEARN_RE = re.compile(r"^\s*learn\s+(.+?)\s*(?:;.*)?$")
+DW_RE = re.compile(r"^\s*dw\s+(.+?)\s*(?:;.*)?$")
+LABEL_RE = re.compile(r"^(" + CONST_NAME + r")::?\s*(?:;.*)?$")
+ADD_MOVE_RE = re.compile(r"^\s*add_(?:tm|hm|mt)\s+(" + CONST_NAME + r")\s*(?:;.*)?$")
+BT_MON_RE = re.compile(r"^\s*bt_mon\s+(.+?)\s*(?:;.*)?$")
+TRAINER_MON_RE = re.compile(r"^\s*trainer_mon\s+(.+?)\s*(?:;.*)?$")
+
+
+def move_constants(root: Path) -> dict[str, int]:
+    """Move identity constants (NO_MOVE = 0 .. NUM_ATTACKS), via the repository's consts.py.
+
+    The animation ids after DEF NUM_ATTACKS use const_next with a symbol, which consts.py
+    does not evaluate, so only the identity section is parsed.
+    """
+    root = root.resolve()
+    source = (root / "constants/move_constants.asm").read_text(encoding="utf-8")
+    if "DEF NUM_ATTACKS" not in source:
+        raise ValueError("constants/move_constants.asm has no DEF NUM_ATTACKS")
+    section = source.split("DEF NUM_ATTACKS", 1)[0]
+    with tempfile.TemporaryDirectory() as scratch:
+        part = Path(scratch) / "move_identities.asm"
+        part.write_text(section, encoding="utf-8")
+        result = subprocess.run([sys.executable, str(root / "tools/consts.py"), str(part)],
+                                check=True, capture_output=True, text=True)
+    constants: dict[str, int] = {}
+    for line in result.stdout.splitlines():
+        match = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_@#]*) == (\d+) == \$[0-9a-f]+", line)
+        if match:
+            constants[match.group(1)] = int(match.group(2))
+    if not constants:
+        raise ValueError("no move constants parsed from constants/move_constants.asm")
+    return constants
+
+
+def check_move_operand(token: str, constants: dict[str, int], installed: frozenset[int] | set[int],
+                       allow_none: bool = False) -> tuple[int | None, str | None]:
+    """(word, None) for a valid operand, else (None, reason). Operands are constants, decimals or $hex words."""
+    token = token.strip()
+    if re.fullmatch(CONST_NAME, token):
+        if token not in constants:
+            return None, f"unknown move constant {token}"
+        word = constants[token]
+    elif re.fullmatch(r"-?[0-9]+", token):
+        word = int(token)
+        if word == -1:
+            return None, "-1 ($ffff) is the list terminator, not a move"
+        if word < 0:
+            return None, f"negative move word {token}"
+    elif re.fullmatch(r"\$[0-9a-fA-F]{1,4}", token):
+        word = int(token[1:], 16)
+    else:
+        return None, f"malformed move operand {token!r}"
+    if word == 0:
+        return (0, None) if allow_none else (None, "0 is no move here")
+    if word == MOVE_TERMINATOR:
+        return None, "$ffff is the list terminator, not a move"
+    if word > MOVE_WORD_MAX:
+        return None, f"move word {word} is above {MOVE_WORD_MAX}"
+    if word not in installed:
+        return None, f"move word {word} is not installed"
+    return word, None
+
+
+FIXTURE_IF_RE = re.compile(r"^\s*IF\s+(!?)\s*DEF\(\s*SPECIES_FIXTURES\s*\)", re.I)
+COND_RE = re.compile(r"^\s*(IF|ELIF|ELSE|ENDC)\b", re.I)
+
+
+def _code_lines(path: Path, fixtures: bool = True):
+    """(line number, text) pairs. With fixtures=False the lines assembled only into the
+    fixtures builds (IF DEF(SPECIES_FIXTURES) ... ENDC) are skipped: production never sees them."""
+    stack: list[bool | None] = []  # per open IF: whether the current branch is assembled; None = not a fixtures IF
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        cond = COND_RE.match(line)
+        if cond:
+            word = cond.group(1).upper()
+            if word == "IF":
+                fixture = FIXTURE_IF_RE.match(line)
+                stack.append(None if not fixture else (fixtures != bool(fixture.group(1))))
+            elif word == "ELSE" and stack and stack[-1] is not None:
+                stack[-1] = not stack[-1]
+            elif word == "ENDC" and stack:
+                stack.pop()
+        if any(branch is False for branch in stack):
+            continue
+        yield number, line
+
+
+def resolve_move(root: Path, token: str, extended: frozenset[int] = frozenset()) -> int:
+    """Stable word for a move constant or decimal word; unavailable or malformed raises ValueError."""
+    constants = move_constants(root)
+    installed = set(range(1, max(constants.values()) + 1)) | set(extended)
+    word, reason = check_move_operand(token, constants, installed)
+    if word is None:
+        raise ValueError(reason)
+    return word
+
+
+def validate_moves(root: Path, extended: frozenset[int] = frozenset()) -> list[str]:
+    """Check the move constants, the installed ROM records and every word operand in the data."""
+    root = root.resolve()
+    errors: list[str] = []
+    rel = lambda path: path.relative_to(root)
+    # Production checks skip the fixtures-only blocks; the fixtures run (extended words) checks them.
+    code_lines = lambda path: _code_lines(path, fixtures=bool(extended))
+    try:
+        constants = move_constants(root)
+    except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+        return [f"move constants: {exc}"]
+    source = (root / "constants/move_constants.asm").read_text(encoding="utf-8")
+
+    # constants: NO_MOVE = 0, then 1..N contiguous and unique, inside the word space
+    if constants.get("NO_MOVE") != 0:
+        errors.append("constants/move_constants.asm: NO_MOVE must be 0")
+    ids = sorted(value for name, value in constants.items() if name != "NO_MOVE")
+    count = len(ids)
+    if ids != list(range(1, count + 1)):
+        errors.append("constants/move_constants.asm: move identities must be unique and contiguous from 1")
+    if count > MOVE_WORD_MAX:
+        errors.append(f"constants/move_constants.asm: {count} moves exceed the word space 1..{MOVE_WORD_MAX}")
+    limit = re.search(r"DEF\s+MOVE_WORD_LIMIT\s+EQU\s+\$([0-9a-fA-F]+)", source)
+    if limit and int(limit.group(1), 16) != MOVE_WORD_LIMIT:
+        errors.append(f"constants/move_constants.asm: MOVE_WORD_LIMIT is ${limit.group(1)}, expected $1000")
+    base = re.search(r"DEF\s+ANIM_SPECIAL_BASE\s+EQU\s+\$([0-9a-fA-F]+)", source)
+    if base:
+        specials = len(re.findall(r"^\s*const\s+ANIM_", source.split("ANIM_SPECIAL_BASE", 1)[1], re.M))
+        first = int(base.group(1), 16)
+        if first < MOVE_WORD_LIMIT or first + specials >= MOVE_TERMINATOR:
+            errors.append("constants/move_constants.asm: special animation ids must sit above the move words and below $ffff")
+    installed = set(range(1, count + 1)) | set(extended)
+    for word in sorted(extended):
+        if not 1 <= word <= MOVE_WORD_MAX:
+            errors.append(f"extended move word {word} is outside 1..{MOVE_WORD_MAX}")
+    if any(not 1 <= w <= MOVE_WORD_MAX for w in extended):
+        installed = {w for w in installed if 1 <= w <= MOVE_WORD_MAX}
+
+    # installed records: one move row, name, description and animation per identity
+    records = root / "data/moves/moves.asm"
+    rows = 0
+    for number, line in code_lines(records):
+        match = MOVE_ROW_RE.match(line)
+        if not match or line.lstrip().startswith("MACRO"):
+            continue
+        rows += 1
+        args = [a.strip() for a in match.group(1).split(",")]
+        where = f"{rel(records)}:{number}"
+        if len(args) != 8:
+            errors.append(f"{where}: a move record has 8 operands, found {len(args)}")
+            continue
+        anim, effect, power, mtype, category, accuracy, pp, chance = args
+        if anim not in constants or anim == "NO_MOVE":
+            errors.append(f"{where}: unknown animation move {anim}")
+        for label, value, high in (("power", power, 255), ("accuracy", accuracy, 100), ("PP", pp, MOVE_PP_MAX),
+                                   ("effect chance", chance, 100)):
+            if not re.fullmatch(r"[0-9]+", value) or int(value) > high:
+                errors.append(f"{where}: {label} {value!r} must be an integer in 0..{high}")
+        if category not in ("PHYSICAL", "SPECIAL", "STATUS"):
+            errors.append(f"{where}: unknown move category {category}")
+    if rows != count:
+        errors.append(f"{rel(records)}: {rows} move records for {count} move constants")
+
+    for path, pattern, label in (("data/moves/names.asm", re.compile(r'^\s*li\s+"'), "names"),
+                                 ("data/moves/descriptions.asm", re.compile(r"^\s*dw\s+" + CONST_NAME), "descriptions"),
+                                 ("data/moves/animation_pointers.asm", re.compile(r"^\s*dba\s+BattleAnim_" + CONST_NAME), "animations")):
+        listing = root / path
+        if not listing.is_file():
+            errors.append(f"{path}: missing")
+            continue
+        found = 0
+        for _, line in code_lines(listing):
+            if label == "descriptions" and line.lstrip().startswith("assert_table_length"):
+                break  # entries after it only pad the table to its fixed size
+            found += bool(pattern.match(line))
+        want = count
+        if label == "animations":
+            want = count + 1 + len(re.findall(r"^\s*const\s+ANIM_", source.split("ANIM_SPECIAL_BASE", 1)[1], re.M)) if base else None
+        if want is not None and found != want:
+            errors.append(f"{path}: {found} {label} for {want} expected")
+
+    # word operands
+    def operand(path: Path, number: int, token: str, allow_none: bool = False) -> int | None:
+        word, reason = check_move_operand(token, constants, installed, allow_none)
+        if reason:
+            errors.append(f"{rel(path)}:{number}: {reason}")
+        return word
+
+    learnsets = root / "data/pokemon/evos_attacks.asm"
+    if learnsets.is_file():
+        for number, line in code_lines(learnsets):
+            match = LEARN_RE.match(line)
+            if match and not line.lstrip().startswith("MACRO"):
+                args = [a.strip() for a in match.group(1).split(",")]
+                if len(args) != 2:
+                    errors.append(f"{rel(learnsets)}:{number}: learn takes a level and a move word")
+                    continue
+                if not re.fullmatch(r"[0-9]+", args[0]) or not 1 <= int(args[0]) <= 100:
+                    errors.append(f"{rel(learnsets)}:{number}: learn level {args[0]!r} must be 1..100 (level 0 ends the list)")
+                operand(learnsets, number, args[1])
+
+    evolution_moves = root / "data/pokemon/evolution_moves.asm"
+    if evolution_moves.is_file():
+        for number, line in code_lines(evolution_moves):
+            match = DW_RE.match(line)
+            if match:
+                operand(evolution_moves, number, match.group(1), allow_none=True)
+
+    egg = root / "data/pokemon/egg_moves.asm"
+    if egg.is_file():
+        pending: tuple[int, str] | None = None  # a list with entries and no terminator yet
+        closed = False
+        entries = 0
+        for number, line in code_lines(egg):
+            if LABEL_RE.match(line):
+                if pending is not None:
+                    errors.append(f"{rel(egg)}:{pending[0]}: egg move list {pending[1]} has no $ffff terminator")
+                pending, closed, entries = None, False, 0
+                label = LABEL_RE.match(line).group(1)
+                continue
+            match = DW_RE.match(line)
+            if not match:
+                continue
+            token = match.group(1).strip()
+            if token in ("-1", "$ffff", "$FFFF"):
+                if closed:
+                    errors.append(f"{rel(egg)}:{number}: second terminator in one egg move list")
+                closed, pending = True, None
+                continue
+            if closed:
+                errors.append(f"{rel(egg)}:{number}: egg move after the list terminator")
+            operand(egg, number, token)
+            entries += 1
+            if not closed:
+                pending = (number, label if "label" in locals() else "?")
+        if pending is not None:
+            errors.append(f"{rel(egg)}:{pending[0]}: egg move list {pending[1]} has no $ffff terminator")
+
+    items = root / "constants/item_constants.asm"
+    if items.is_file():
+        for number, line in code_lines(items):
+            match = ADD_MOVE_RE.match(line)
+            if match:
+                operand(items, number, match.group(1))
+
+    tower = root / "data/battle_tower/parties.asm"
+    if tower.is_file():
+        for number, line in code_lines(tower):
+            match = BT_MON_RE.match(line)
+            if match:
+                args = [a.strip() for a in match.group(1).split(",")]
+                if len(args) != 6:
+                    errors.append(f"{rel(tower)}:{number}: bt_mon takes species, item and four moves")
+                    continue
+                for token in args[2:]:
+                    operand(tower, number, token)
+
+    parties = root / "data/trainers/parties.asm"
+    if parties.is_file():
+        for number, line in code_lines(parties):
+            match = TRAINER_MON_RE.match(line)
+            if match and not line.lstrip().startswith("MACRO"):
+                args = [a.strip() for a in match.group(1).split(",")]
+                if len(args) in (6, 7):  # level, species, [item,] four moves
+                    for token in args[len(args) - 4:]:
+                        operand(parties, number, token, allow_none=True)
+    return errors
+
+
 def edit_stat(path: Path, species: str, stat: str, value: int, apply: bool, root: Path) -> int:
     if stat not in STATS:
         raise ValueError(f"unknown stat {stat!r}; choose one of {', '.join(STATS)}")
@@ -215,10 +494,15 @@ def main(argv: list[str] | None = None) -> int:
     subparsers = parser.add_subparsers(dest="command", required=True)
     check = subparsers.add_parser("validate", help="validate the base-stat table and species references")
     check.add_argument("--root", type=Path, default=Path.cwd(), help="repository root (default: current directory)")
+    check.add_argument("--extended-moves", default="", help="comma-separated installed move words above the roster (fixtures)")
     ident = subparsers.add_parser("species", help="resolve a species constant or stable word, rejecting unavailable or malformed identities")
     ident.add_argument("identity")
     ident.add_argument("--extended", default="", help="comma-separated installed words above the production roster")
     ident.add_argument("--root", type=Path, default=Path.cwd(), help="repository root (default: current directory)")
+    mover = subparsers.add_parser("move", help="resolve a move constant or stable word, rejecting unavailable, terminator or malformed identities")
+    mover.add_argument("identity")
+    mover.add_argument("--extended", default="", help="comma-separated installed words above the production roster")
+    mover.add_argument("--root", type=Path, default=Path.cwd(), help="repository root (default: current directory)")
     edit = subparsers.add_parser("stat", help="edit one base stat; dry-run unless --apply is specified")
     edit.add_argument("file", type=Path)
     edit.add_argument("species")
@@ -230,10 +514,18 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "validate":
             errors = validate(args.root)
+            moves = (args.root / "constants/move_constants.asm").is_file()
+            if moves:
+                extended = frozenset(int(w) for w in args.extended_moves.split(",") if w.strip())
+                errors += validate_moves(args.root, extended)
             if errors:
                 print("\n".join(errors), file=sys.stderr)
                 return 1
-            print("Base-stat table valid.")
+            print("Base-stat table valid." + (" Move constants, records and operands valid." if moves else ""))
+            return 0
+        if args.command == "move":
+            installed = frozenset(int(w) for w in args.extended.split(",") if w.strip())
+            print(resolve_move(args.root, args.identity, installed))
             return 0
         if args.command == "species":
             installed = frozenset(int(w) for w in args.extended.split(",") if w.strip())

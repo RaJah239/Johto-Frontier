@@ -135,3 +135,76 @@ class SpeciesIdentityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+MOVE_FILES = (
+    "tools/consts.py", "constants/move_constants.asm", "constants/item_constants.asm",
+    "data/moves/moves.asm", "data/moves/names.asm", "data/moves/descriptions.asm",
+    "data/moves/animation_pointers.asm", "data/pokemon/evos_attacks.asm",
+    "data/pokemon/egg_moves.asm", "data/pokemon/evolution_moves.asm",
+    "data/battle_tower/parties.asm", "data/trainers/parties.asm",
+)
+EXTENDED = frozenset((254, 255, 256, 257, 511, 512, 4095))
+
+
+class MoveValidationTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        for name in MOVE_FILES:
+            if (REPO / name).is_file():
+                (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(REPO / name, self.root / name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def edit(self, name, old, new):
+        path = self.root / name
+        text = path.read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+    def test_production_and_fixtures_data_both_validate(self):
+        # fixture-only blocks are skipped in production, checked against the extended words
+        self.assertEqual(content_tools.validate_moves(self.root), [])
+        self.assertEqual(content_tools.validate_moves(self.root, EXTENDED), [])
+
+    def test_fixture_words_are_still_rejected_in_production_data(self):
+        egg = "data/pokemon/egg_moves.asm"
+        self.edit(egg, "IF DEF(SPECIES_FIXTURES)", "IF !DEF(SPECIES_FIXTURES)")
+        errors = content_tools.validate_moves(self.root)
+        self.assertTrue(any("not installed" in e for e in errors), errors)
+
+    def test_unlisted_word_outside_fixture_block_fails_both_modes(self):
+        self.edit("data/pokemon/evos_attacks.asm", "IF DEF(DYNAMIC_SPECIES)", "learn 5, 4095\nIF DEF(DYNAMIC_SPECIES)")
+        for extended in (frozenset(), frozenset((255, 256, 257, 512))):
+            errors = content_tools.validate_moves(self.root, extended)
+            self.assertTrue(any("move word 4095 is not installed" in e for e in errors), errors)
+
+    def test_bounds_terminator_and_malformed_operands_are_rejected(self):
+        for token, text in (("4096", "above 4095"), ("$ffff", "terminator"), ("0x10", None), ("-3", None)):
+            self.setUp()
+            self.edit("data/pokemon/evos_attacks.asm", "IF DEF(DYNAMIC_SPECIES)", f"learn 5, {token}\nIF DEF(DYNAMIC_SPECIES)")
+            errors = content_tools.validate_moves(self.root, EXTENDED)
+            self.assertTrue(errors, token)
+            if text:
+                self.assertTrue(any(text in e for e in errors), (token, errors))
+
+    def test_egg_list_without_terminator_is_rejected(self):
+        egg = (self.root / "data/pokemon/egg_moves.asm").read_text(encoding="utf-8")
+        label = next(line for line in egg.splitlines() if line.endswith("EggMoves:"))
+        self.edit("data/pokemon/egg_moves.asm", label, "DummyEggMoves:\n\tdw ABSORB\n" + label)
+        errors = content_tools.validate_moves(self.root)
+        self.assertTrue(any("terminator" in e for e in errors), errors)
+
+    def test_record_and_table_counts_are_checked(self):
+        self.edit("data/moves/descriptions.asm", "\tassert_table_length NUM_ATTACKS", "\tdw MoveFEDescription\n\tassert_table_length NUM_ATTACKS")
+        self.assertTrue(any("descriptions" in e for e in content_tools.validate_moves(self.root)))
+
+    def test_resolve_move_words(self):
+        self.assertEqual(content_tools.resolve_move(self.root, "ABSORB"), 1)
+        self.assertEqual(content_tools.resolve_move(self.root, "4095", EXTENDED), 4095)
+        for token in ("4095", "$ffff", "0", "4096", "ZZZ"):
+            with self.assertRaises(ValueError):
+                content_tools.resolve_move(self.root, token)

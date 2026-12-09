@@ -99,6 +99,7 @@ tidy:
 	      tests/storage/base_data.o \
 	      tests/storage/storage.gbc tests/storage/storage.sym tests/storage/storage.map \
 	      rgbdscheck.o
+	$(RM) -r .build-flags
 	$(MAKE) clean -C tools/
 
 compare: $(roms)
@@ -214,18 +215,37 @@ $(info $(shell $(MAKE) -C tools))
 # As a side effect, they're evaluated immediately instead of when the rule is invoked.
 # It doesn't look like $(shell) can be deferred so there might not be a better way.
 preinclude_deps := includes.asm $(shell tools/scan_includes includes.asm)
+# $3 names the build's flag stamp: the objects are rebuilt when its assembler flags change.
 define DEP
-$1: $2 $$(shell tools/scan_includes $2) $(preinclude_deps) | rgbdscheck.o
+$1: $2 $$(shell tools/scan_includes $2) $(preinclude_deps) $(flagdir)/$3 | rgbdscheck.o
 	$$(RGBASM) $$(RGBASMFLAGS) -o $$@ $$<
 endef
 
+# Flag stamps. A stamp is rewritten only when the flags it records differ, so a build is
+# redone exactly when its own flags (or DEBUG=1) change. The flags are the same text the
+# target-specific RGBASMFLAGS lines above give each build's objects.
+flagdir := .build-flags
+.PHONY: FORCE
+FORCE:
+define STAMP
+$(flagdir)/$1: FORCE
+	@mkdir -p $(flagdir)
+	@printf '%s\n' '$$(RGBASMFLAGS) $2' | cmp -s - $$@ || printf '%s\n' '$$(RGBASMFLAGS) $2' > $$@
+endef
+$(eval $(call STAMP,product,-D DYNAMIC_SPECIES -D DYNAMIC_MOVES))
+$(eval $(call STAMP,debug,-D _DEBUG -D DYNAMIC_SPECIES -D DYNAMIC_MOVES))
+$(eval $(call STAMP,fixtures,-D DYNAMIC_SPECIES -D SPECIES_FIXTURES))
+$(eval $(call STAMP,static,))
+$(eval $(call STAMP,movedev,-D DYNAMIC_SPECIES -D SPECIES_FIXTURES -D DYNAMIC_MOVES))
+$(eval $(call STAMP,staticmoves,-D DYNAMIC_SPECIES))
+
 # Dependencies for shared objects objects
-$(foreach obj, $(johtofrontier_obj), $(eval $(call DEP,$(obj),$(obj:.o=.asm))))
-$(foreach obj, $(johtofrontier_debug_obj), $(eval $(call DEP,$(obj),$(obj:_debug.o=.asm))))
-$(foreach obj, $(johtofrontier_fixtures_obj), $(eval $(call DEP,$(obj),$(obj:_fixtures.o=.asm))))
-$(foreach obj, $(johtofrontier_static_obj), $(eval $(call DEP,$(obj),$(obj:_static.o=.asm))))
-$(foreach obj, $(johtofrontier_movedev_obj), $(eval $(call DEP,$(obj),$(obj:_movedev.o=.asm))))
-$(foreach obj, $(johtofrontier_staticmoves_obj), $(eval $(call DEP,$(obj),$(obj:_staticmoves.o=.asm))))
+$(foreach obj, $(johtofrontier_obj), $(eval $(call DEP,$(obj),$(obj:.o=.asm),product)))
+$(foreach obj, $(johtofrontier_debug_obj), $(eval $(call DEP,$(obj),$(obj:_debug.o=.asm),debug)))
+$(foreach obj, $(johtofrontier_fixtures_obj), $(eval $(call DEP,$(obj),$(obj:_fixtures.o=.asm),fixtures)))
+$(foreach obj, $(johtofrontier_static_obj), $(eval $(call DEP,$(obj),$(obj:_static.o=.asm),static)))
+$(foreach obj, $(johtofrontier_movedev_obj), $(eval $(call DEP,$(obj),$(obj:_movedev.o=.asm),movedev)))
+$(foreach obj, $(johtofrontier_staticmoves_obj), $(eval $(call DEP,$(obj),$(obj:_staticmoves.o=.asm),staticmoves)))
 
 # Dependencies for VC files that need to run scan_includes
 %.constants.sym: %.constants.asm $(shell tools/scan_includes %.constants.asm) $(preinclude_deps) | rgbdscheck.o
