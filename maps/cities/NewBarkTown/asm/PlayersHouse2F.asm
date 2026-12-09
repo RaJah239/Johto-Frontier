@@ -48,11 +48,8 @@ if DEF(_DEBUG)
 	opentext
 	; party
 	givepoke MAGIKARP, 49
-	; 1st mon moves
-	loadmem wPartyMon1Moves+0, ZEN_HEADBUTT
-	loadmem wPartyMon1Moves+1, SPLASH
-	loadmem wPartyMon1Moves+2, LOVELY_KISS
-	loadmem wPartyMon1Moves+3, EXTREMESPEED
+	; 1st mon moves (live move handles, never raw static IDs)
+	callasm DebugSetFirstMonMoves
 	closetext
 	; tms
 	callasm DebugGiveTenOfEachTM
@@ -225,6 +222,48 @@ else
 endc
 
 if DEF(_DEBUG)
+DebugSetFirstMonMoves:
+; A live move byte is a handle in the move-handle builds, so each static move is
+; acquired and stored before the next acquisition (the party slot is a root).
+; The PP of the new moves is set to their maximum.
+	ld hl, wPartyMon1Moves
+	ld de, .Moves
+	ld b, NUM_MOVES
+.loop
+	ld a, [de]
+	inc de
+	static_move_to_live
+	ld [hli], a
+	dec b
+	jr nz, .loop
+	ld hl, wPartyMon1PP
+	ld de, wPartyMon1Moves
+	ld b, NUM_MOVES
+.pp
+	ld a, [de]
+	inc de
+	push bc
+	push de
+	push hl
+	and a
+	jr z, .no_move
+	dec a
+	move_field MOVE_PP
+	jr .got_pp
+.no_move
+	xor a
+.got_pp
+	pop hl
+	ld [hli], a
+	pop de
+	pop bc
+	dec b
+	jr nz, .pp
+	ret
+
+.Moves:
+	db ZEN_HEADBUTT, SPLASH, LOVELY_KISS, EXTREMESPEED
+
 DebugGiveTenOfEachTM:
 ; wTMsHMs is a count per TM/HM, TMs first.
 	ld hl, wTMsHMs

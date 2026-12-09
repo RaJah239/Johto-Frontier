@@ -3159,3 +3159,14 @@ The static-move baseline (`make staticmoves`) is the pre-activation production. 
 2.2 KB of ROM and 2 to 8 frames on battle startup and Protect; no RAM change. Wall-clock
 dependent encounters were the cause of the order-dependent animation tests. See
 PORT_PROGRESS.md for counts and limitations.
+
+## M5 reopened — debug radio gift save failure
+
+The debug radio script wrote static move IDs with `loadmem` into wPartyMon1Moves. In the
+move-handle builds those bytes are handles, so the save's party capture found unbound handles and
+refused the whole transaction (the committed image is restored, nothing changes). Any script that
+writes a species or move byte directly must use the handle producers; the only such writes in the
+tree were these four, now replaced by an acquisition routine that roots each handle in the party
+slot before the next acquisition. No storage, capture or recovery code changed. See
+PORT_PROGRESS.md for the route and the test.
+

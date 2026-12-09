@@ -12,15 +12,15 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: e2c61bd37 (M0-M5a completed and approved)
-Current checkpoint: M5c (move animation namespace, awaiting review)
+Last approved baseline: 38d64c82f (M0-M5 completed and approved)
+Current checkpoint: M5 reopened for the debug radio save fix (awaiting review); M6a paused, work stashed
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M5d-3 (dynamic moves active in production, awaiting review)
-Status: M0-M5d-1 are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
-Last completed task: M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done; M5d-2d approved conditionally; M5d-3 done, awaiting review (M6 and M8 not started)
+Phase: M5 reopened (debug gift save fix, awaiting review; M6a paused)
+Status: M0-M5 approved at 38d64c82f. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
+Last completed task: debug radio gift save fix (see Save failure after the debug radio gift); earlier M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done; M5d-2d approved conditionally; M5d-3 done, awaiting review (M6 and M8 not started)
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
 PC expansion: postponed until after M9; all 320 PC slots are preserved
@@ -30,7 +30,7 @@ stable word comes from the index table and is what saves, the PC, the dex,
 palettes and the Tower store. The synthetic words 254..260 exist only in
 johtofrontier_fixtures.gbc (make fixtures). johtofrontier_static.gbc
 (make static) is the former static-ID build, kept as a behaviour baseline.
-Move conversion: M5a readers, M5b ROM move source records, M5c animation namespace and M5d-1 handle-aware adapters (development build only, make movedev); dynamic moves are not active in production.
+Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and debug builds (`make staticmoves` keeps the pre-activation baseline).
 
 ## Preparatory Work
 
@@ -1155,3 +1155,26 @@ added a small routine to BattleFactory_LoadParty.
   animation tests run in two serial processes because a single run exceeds the tool's time
   limit. The 4095 word is exercised on movedev only, since production installs no word
   above 253.
+
+## Save failure after the debug radio gift
+
+Symptom: "Couldn't save! Nothing changed." after taking the Pokemon from the player's room.
+Reproduced through the real route on the debug ROM (new game, first save before any Pokemon
+succeeds, face the radio at (3,2)/(3,1), press A, Start > Save): `StorageProdSaveFull` ->
+`StorageSaveBody` -> capture refuses, `StorageAbortTransaction` restores the committed pair.
+Root cause: `PlayersHouseRadioScript` (`_DEBUG` only) followed `givepoke MAGIKARP, 49` with four
+`loadmem wPartyMon1Moves+n, <static ID>`. Live move bytes are handles in the move-handle builds,
+so the party held raw static IDs (`fd cb 78 3d`) that were unbound handles, and PP stayed the
+old moves' values (0 for the new set). The save correctly rejects an unresolvable move handle.
+Fix: `DebugSetFirstMonMoves` (same file) acquires each static move with `static_move_to_live`,
+storing it into the rooted party slot before the next acquisition, then sets PP from the move
+records. Validation, save format, parity, recovery and the 320 PC slots are untouched.
+Other gifts: this was the only `loadmem` of a move or species byte in maps/ and engine/; every
+`givepoke`, `giveegg` and the debug battle objects go through the handle producers. The repo has
+no production bookshelf gift: bookshelves in this tree are text-only. The production ROM was
+checked separately with the real route (starter save, save after capture) and did not fail,
+and its code is unchanged.
+Test: tests/emulator/test_debug_gift_save.py (first save before any Pokemon, radio gift, save,
+repeated save, cold reload; species word, moves, PP and level compared). Verified: that test on the
+debug ROM; test_save_reload and test_m3d4b2 on production (3 passed); storage images 297 passed.
+M6a work (icons, test_m6a.py, validator move checks) is kept in a git stash, not committed.
