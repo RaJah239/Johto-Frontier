@@ -325,7 +325,7 @@ DynLiveEqValue::
 	pop bc
 	ret
 
-; A = live move byte, HL -> a ROM or RAM stable word (low, high). Z when the live
+; A = live move byte, HL -> a stable word in RAM or ROM0 (low, high; never banked ROM: use live_eq_word). Z when the live
 ; move resolves and its word equals it; NZ otherwise (an empty or unresolved slot
 ; never matches). Preserves BC, DE, HL.
 DynLiveEqWord::

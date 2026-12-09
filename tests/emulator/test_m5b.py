@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from harness import Game, HAS_FIXTURES, IS_DYNAMIC, live_species
+from harness import Game, HAS_FIXTURES, HAS_MOVES, TRANSLATE_MOVES, IS_DYNAMIC, live_species
 from opening import reach_town
-from test_battle import call_rom_routine as call
+from test_battle import call_rom_routine as _call
 from test_dynamic import bind
 
 # The approved baseline ROM is built by tools/build_baseline.sh (make baseline).
@@ -20,6 +20,23 @@ BASE_DIR = Path(os.environ.get('JF_BASELINE_DIR', Path(__file__).parents[2] / 'b
 BASE = json.loads((Path(__file__).parent / 'fixtures/m3b_evos_baseline.json').read_text())
 NUM_ATTACKS = 253
 TACKLE, GROWL, LEER = 0xde, 0x53, 0x75
+
+
+call = _call
+
+
+def mcall(g, name, **kw):
+    # The development move build acquires handles through the mainline gate.
+    if HAS_MOVES:
+        kw.setdefault('ie', 1)
+    return _call(g, name, **kw)
+
+
+def static_moves(g, raw):
+    """Live move bytes as static words (handles resolve through the table)."""
+    return [g._move_static(b) for b in raw] if HAS_MOVES else list(raw)
+
+
 needs_fixtures = pytest.mark.skipif(not HAS_FIXTURES, reason='needs the fixtures build')
 
 
@@ -70,8 +87,8 @@ def fill(g, handle, level, dest=None):
     g.write('wCurPartyLevel', bytes([level]))
     g.write('wSkipMovesBeforeLevelUp', b'\x00')
     g.write('wEvolutionOldSpecies', b'\x00')
-    call(g, 'FillMoves', de=dest, wram_bank=1, frames=2000)
-    return list(g.read('wStringBuffer2', 4))
+    mcall(g, 'FillMoves', de=dest, wram_bank=1, frames=2000)
+    return static_moves(g, g.read('wStringBuffer2', 4))
 
 
 @pytest.mark.parametrize('level', [5, 100])
@@ -93,7 +110,9 @@ def test_fill_moves_skips_extended_words_without_truncating_or_losing_later_entr
     with Game() as g:
         g.load_state(town)
         h = sp(g, 331)
-        assert fill(g, h, 20) == [TACKLE, GROWL, LEER, 0]
+        # The development build installs the fixture words: nothing is skipped,
+        # the last four learned words remain, in order.
+        assert fill(g, h, 20) == ([512, 4095, GROWL, LEER] if HAS_MOVES else [TACKLE, GROWL, LEER, 0])
         assert fill(g, h, 1) == [TACKLE, 0, 0, 0]
 
 
@@ -153,7 +172,7 @@ def egg_move_known(g, move):
     """GetEggMove for a parent move byte; True when it is in the species' egg list."""
     g.write('wEggMonSpecies', bytes([sp(g, QUILAVA)]))
     addr = g.symbol('wStringBuffer2')[1]
-    g.write('wStringBuffer2', bytes([move]))
+    g.write('wStringBuffer2', bytes([g._move_handle(move) if TRANSLATE_MOVES else move]))
     call(g, 'GetEggMove', de=addr, wram_bank=1, frames=4000)
     return carry(g)
 
@@ -235,7 +254,7 @@ def trainer_party(g, moves):
     g.write('wTrainerGroupBank', b'\x06')
     raw = bytes([50, 1, 0, 0]) + b''.join(m.to_bytes(2, 'little') for m in moves) + b'\xff'
     g.gb.memory[6, 0x4000:0x4000 + len(raw)] = list(raw)
-    call(g, 'ReadTrainerPartyPieces', a=3, de=0x4000, wram_bank=1, frames=6000)
+    mcall(g, 'ReadTrainerPartyPieces', a=3, de=0x4000, wram_bank=1, frames=6000)
     return g.gb.register_file, len(raw)
 
 
@@ -258,7 +277,10 @@ def test_trainer_explicit_moves_are_read_as_words_with_pp(town):
 def test_trainer_extended_move_words_refuse_the_whole_party_before_insertion(town):
     with Game() as g:
         g.load_state(town)
-        for bad in (254, 255, 256, 257, 511, 512, 4095, 0x1000, 0xffff):
+        # The development build installs the fixture words: only an
+        # uninstalled or out of range word is refused there.
+        refused = (258, 0x1000, 0xffff) if HAS_MOVES else (254, 255, 256, 257, 511, 512, 4095, 0x1000, 0xffff)
+        for bad in refused:
             for slot in range(4):
                 moves = [TACKLE, GROWL, LEER, TACKLE]
                 moves[slot] = bad
@@ -329,7 +351,7 @@ def test_dratini_gift_movesets_are_unchanged_words(town):
             g.write('wPartyMon1Moves', b'\x00' * 4)
             g.write('wPartyMon1PP', b'\x00' * 4)
             g.write('wScriptVar', bytes([var]))
-            call(g, 'GiveDratini', wram_bank=1, frames=4000)
+            mcall(g, 'GiveDratini', wram_bank=1, frames=4000)
             moves = list(g.read('wPartyMon1Moves', 4))
             assert moves == [ids[n] for n in names], var
             assert all(g.read('wPartyMon1PP', 4)), var
@@ -342,7 +364,7 @@ def inherits(g, handle, parent_moves, move):
         g.write(label, b'\x00')
     g.write('wBreedMon1Moves', bytes(list(parent_moves) + [0] * (4 - len(parent_moves))))
     addr = g.symbol('wStringBuffer2')[1]
-    g.write('wStringBuffer2', bytes([move]))
+    g.write('wStringBuffer2', bytes([g._move_handle(move) if TRANSLATE_MOVES else move]))
     call(g, 'GetEggMove', de=addr, wram_bank=1, frames=6000)
     return carry(g)
 

@@ -349,6 +349,22 @@ ELSE
 ENDC
 ENDM
 
+; A = live move byte, HL -> a stable word in the caller's bank (ROM or RAM). The
+; word is read here, before the bank switch: DynLiveEqWord would read the callee's
+; bank. Z when the live move resolves to that word. Preserves BC, DE, HL. Release: nothing.
+MACRO live_eq_word
+	push hl
+	push bc
+	ld b, a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, b
+	newfarcall DynLiveEqValue
+	pop bc
+	pop hl
+ENDM
+
 ; Live move byte (A) -> static move ID (A); carry and A = 0 when the move is
 ; extended or unresolved. Release: nothing. Preserves BC, DE, HL.
 MACRO live_move_to_static

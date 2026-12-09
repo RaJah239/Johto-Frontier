@@ -491,6 +491,16 @@ ENDC
 	and b
 	inc a
 	jr z, .reached_end ; $ffff terminator
+IF DEF(DYNAMIC_MOVES)
+	ld a, [de] ; a live handle: compare it with the full egg move word
+	push hl
+	ld h, c
+	ld l, b
+	newfarcall DynLiveEqValue
+	pop hl
+	jr nz, .loop
+	jr .done_carry
+ELSE
 	ld a, c
 	and a
 	jr nz, .loop ; an extended word never matches a static live move
@@ -498,6 +508,7 @@ ENDC
 	cp b
 	jr nz, .loop
 	jr .done_carry
+ENDC
 
 .reached_end
 	call GetBreedmonMovePointer

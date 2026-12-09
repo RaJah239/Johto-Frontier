@@ -436,7 +436,7 @@ IF DEF(DYNAMIC_MOVES)
 	push hl
 	ld h, d
 	ld l, e
-	newfarcall DynLiveEqWord
+	live_eq_word
 	pop hl
 	jr z, .has_move
 	dec b
@@ -631,7 +631,7 @@ IF DEF(DYNAMIC_MOVES)
 	push hl
 	ld h, d
 	ld l, e
-	newfarcall DynLiveEqWord
+	live_eq_word
 	pop hl
 	jr z, .has_move
 	dec b
@@ -733,7 +733,7 @@ ENDC
 .GetLevel:
 	ld a, [hli]
 	and a
-	jr z, .done
+	jr_mv z, .done
 	ld b, a
 	ld a, [wCurPartyLevel]
 	cp b
@@ -760,7 +760,7 @@ IF DEF(DYNAMIC_MOVES)
 .CheckRepeat:
 	ld a, [de]
 	inc de
-	newfarcall DynLiveEqWord
+	live_eq_word
 	jr z, .NextMove
 ELSE
 	; Static live boundary: refuse (skip) a word that is not a static ID.
