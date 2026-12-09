@@ -6,7 +6,7 @@ KnowsMove:
 	ld c, NUM_MOVES
 .loop
 	ld a, [hli]
-	cp b
+	cp_move_b ; wPutativeTMHMMove is a static identity here
 	jr z, .knows_move
 	dec c
 	jr nz, .loop

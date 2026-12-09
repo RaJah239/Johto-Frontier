@@ -409,6 +409,57 @@ ENDC
 	ret
 
 LearnEvolutionMove:
+IF DEF(DYNAMIC_MOVES)
+	ld a, [wTempSpecies]
+	ld [wCurPartySpecies], a
+	dec a
+	ld c, a
+	ld b, 0
+	ld hl, EvolutionMoves
+	add hl, bc
+	add hl, bc
+	push hl ; the move word
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	newfarcall GetMoveWordInstalled
+	pop de ; the move word
+	ret c ; absent or not installed: nothing is taught
+	push de
+	ld hl, wPartyMon1Moves
+	ld a, [wCurPartyMon]
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	ld b, NUM_MOVES
+.check_move
+	ld a, [hli]
+	push hl
+	ld h, d
+	ld l, e
+	newfarcall DynLiveEqWord
+	pop hl
+	jr z, .has_move
+	dec b
+	jr nz, .check_move
+	ld h, d
+	ld l, e
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	newfarcall MainlineAcquireMove
+	jr c, .has_move ; no handle: nothing is published
+	ld [wPutativeTMHMMove], a
+	ld [wNamedObjectIndex], a
+	call GetMoveName
+	call CopyName1
+	predef LearnMove
+	ld a, [wCurPartySpecies]
+	ld [wTempSpecies], a
+.has_move
+	pop hl
+	ret
+
+ELSE
 	ld a, [wTempSpecies]
 	ld [wCurPartySpecies], a
 	dec a
@@ -454,6 +505,8 @@ LearnEvolutionMove:
 .has_move
 	pop hl
 	ret
+
+ENDC
 
 UpdateSpeciesNameIfNotNicknamed:
 	ld a, [wCurSpecies]

@@ -70,6 +70,7 @@ CheckCanLearnMoveTutorMove:
 	callfar KnowsMove
 	jr c, .didnt_learn
 
+	acquire_putative_move .didnt_learn
 	predef LearnMove
 	ld a, b
 	and a

@@ -148,6 +148,7 @@ TeachTMHM:
 	callfar KnowsMove
 	jr c, .nope
 
+	acquire_putative_move .nope
 	predef LearnMove
 	ld a, b
 	and a
