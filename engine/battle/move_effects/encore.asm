@@ -11,9 +11,9 @@ BattleCommand_Encore:
 	call GetBattleVar
 	and a
 	jmp z, .failed
-	cp STRUGGLE
+	cp_move STRUGGLE
 	jmp z, .failed
-	cp ENCORE
+	cp_move ENCORE
 	jmp z, .failed
 	ld b, a
 

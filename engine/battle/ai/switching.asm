@@ -243,7 +243,7 @@ AI_FindTeleportSlot:
 	ld b, 0
 	add hl, bc
 	ld a, [hl]
-	cp TELEPORT
+	cp_move TELEPORT
 	jr z, .found
 	inc c
 	ld a, c
@@ -255,7 +255,7 @@ AI_FindTeleportSlot:
 
 .found
 	ld a, [wEnemyDisabledMove]
-	cp TELEPORT
+	cp_move TELEPORT
 	jr z, .no
 	ld hl, wEnemyMonPP
 	add hl, bc

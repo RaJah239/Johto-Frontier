@@ -30,7 +30,7 @@ PriorityAbilityPopup:
 	; a = user's species, c = move being used
 	ld b, a
 	ld a, c
-	cp IRON_HEAD
+	cp_move IRON_HEAD
 	jr nz, .not_iron_head
 	ld a, b
 	ld hl, PreemptIronHeadPokemon_Popup
@@ -122,9 +122,9 @@ _BattleCommand_Critical:
 	push af
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp SLASH
+	cp_move SLASH
 	jr z, .SlashCrits
-	cp LEAF_BLADE
+	cp_move LEAF_BLADE
 	jr nz, .SuperLuck
 
 ; =================================
@@ -334,7 +334,7 @@ _BattleCommand_CheckHit:
 	ret z
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp STRUGGLE
+	cp_move STRUGGLE
 	ret z
 
 ; ==========================
@@ -676,7 +676,7 @@ AI_EnemyMoveAccuracy::
 	cp EFFECT_FORCE_SWITCH
 	jr z, .sure
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp STRUGGLE
+	cp_move STRUGGLE
 	jr z, .sure
 	; the always-hit abilities
 	ld b, a
@@ -790,10 +790,10 @@ AI_CritStage::
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld de, SlashCritsPokemon
-	cp SLASH
+	cp_move SLASH
 	jr z, .lock_list
 	ld de, LeafBladeCritsPokemon
-	cp LEAF_BLADE
+	cp_move LEAF_BLADE
 	jr nz, .luck
 .lock_list
 	push bc

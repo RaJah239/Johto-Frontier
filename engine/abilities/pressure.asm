@@ -16,7 +16,7 @@ PressureDeductPP::
 	; (their PP was only taken on the first turn)
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
-	cp STRUGGLE
+	cp_move STRUGGLE
 	ret z
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVar

@@ -93,7 +93,7 @@ ContactMoveCheck::
 ; it makes contact. The AI uses it too (farcall).
 	ld b, a
 	ld a, c
-	cp DRAIN_KISS
+	cp_move DRAIN_KISS
 	jr z, .contact
 	ld a, b
 	and STATUS ; (the category bits)

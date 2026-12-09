@@ -497,3 +497,13 @@ ELSE
 	predef_jump PrintMoveDescription
 ENDC
 ENDM
+
+; jr in the release; jmp in the development move build, where the handle-aware
+; compares stretch some branches beyond jr range.
+MACRO jr_mv
+IF DEF(DYNAMIC_MOVES)
+	jmp \#
+ELSE
+	jr \#
+ENDC
+ENDM

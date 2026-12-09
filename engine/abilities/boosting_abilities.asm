@@ -569,7 +569,7 @@ KnockOffBoost:
 	; only apply to knock off
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp KNOCK_OFF
+	cp_move KNOCK_OFF
 	ret nz
 
 	; check turn

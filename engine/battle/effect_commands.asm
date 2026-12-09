@@ -189,7 +189,7 @@ BattleCommand_CheckTurn:
 .skip_fast_asleep_text
 	; Sleep Talk bypass sleep.
 	ld a, [wCurPlayerMove]
-	cp SLEEP_TALK
+	cp_move SLEEP_TALK
 	jr z, .not_asleep
 
 	call CantMove
@@ -374,9 +374,9 @@ CantMove:
 
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp FLY
+	cp_move FLY
 	jr z, .fly_dig
-	cp DIG
+	cp_move DIG
 	ret nz
 
 .fly_dig
@@ -441,7 +441,7 @@ CheckEnemyTurn:
 .fast_asleep
 	; Sleep Talk bypass sleep.
 	ld a, [wCurEnemyMove]
-	cp SLEEP_TALK
+	cp_move SLEEP_TALK
 	jr z, .not_asleep
 	call CantMove
 	jmp EndTurn
@@ -792,7 +792,7 @@ DoTurn_PayForMove:
 
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
-	cp STRUGGLE
+	cp_move STRUGGLE
 	ret z
 
 	ld a, [de]
@@ -885,7 +885,7 @@ BattleCommand_Stab:
 ; STAB = Same Type Attack Bonus
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp STRUGGLE
+	cp_move STRUGGLE
 	ret z
 
 	ld hl, wBattleMonType1
@@ -981,7 +981,7 @@ BattleCommand_Stab:
 	ld b, a
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
-	cp FALSE_SWIPE
+	cp_move FALSE_SWIPE
 	ld c, 0
 	jr nz, .get_type_chart
 	inc c
@@ -1080,7 +1080,7 @@ BattleCheckTypeMatchup:
 	push af
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
-	cp FALSE_SWIPE
+	cp_move FALSE_SWIPE
 	ld e, 0
 	jr nz, .move_checked
 	inc e
@@ -1443,9 +1443,9 @@ BattleCommand_MoveAnimNoSub:
 
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp FLY
+	cp_move FLY
 	jr z, .clear_sprite
-	cp DIG
+	cp_move DIG
 	ret nz
 .clear_sprite
 	jmp AppearUserLowerSub
@@ -1540,9 +1540,9 @@ BattleCommand_FailureText:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVarAddr
 
-	cp FLY
+	cp_move FLY
 	jr z, .fly_dig
-	cp DIG
+	cp_move DIG
 	jr z, .fly_dig
 
 ; Move effect:
@@ -3867,7 +3867,7 @@ BattleCommand_BurnTarget:
 	; check move
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp FLAMETHROWER
+	cp_move FLAMETHROWER
 	jr nz, .done
 	
 	; check user species
@@ -4031,7 +4031,7 @@ BattleCommand_ParalyzeTarget:
 	; check move
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp THUNDERBOLT
+	cp_move THUNDERBOLT
 	jr nz, .done
 	
 	; check user species
@@ -5396,7 +5396,7 @@ BattleCommand_ForceSwitch:
 	pop af
 
 	ld hl, FledInFearText
-	cp ROAR
+	cp_move ROAR
 	jr z, .do_text
 	ld hl, BlownAwayText
 .do_text
@@ -5640,9 +5640,9 @@ BattleCommand_Charge:
 	call LoadMoveAnim
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp FLY
+	cp_move FLY
 	jr z, .flying
-	cp DIG
+	cp_move DIG
 	jr z, .flying
 	call BattleCommand_RaiseSub
 	jr .not_flying
@@ -5655,9 +5655,9 @@ BattleCommand_Charge:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld b, a
-	cp FLY
+	cp_move FLY
 	jr z, .set_flying
-	cp DIG
+	cp_move DIG
 	jr nz, .dont_set_digging
 	set SUBSTATUS_UNDERGROUND, [hl]
 	jr .dont_set_digging
@@ -5686,15 +5686,15 @@ BattleCommand_Charge:
 	text_asm
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp SOLARBEAM
+	cp_move SOLARBEAM
 	ld hl, .BattleTookSunlightText
 	ret z
 
-	cp FLY
+	cp_move FLY
 	ld hl, .BattleFlewText
 	ret z
 
-	cp DIG
+	cp_move DIG
 	ld hl, .BattleDugText
 	ret
 
@@ -6156,16 +6156,16 @@ BattleCommand_Heal:
 	pop bc
 	pop de
 	pop hl
-	jr z, .hp_full
+	jr_mv z, .hp_full
 	ld a, b
-	cp REST
+	cp_move REST
 	jr nz, .not_rest
 
 	; Leaf Guard: no Rest in the sun (popup)
 	newfarcall LeafGuardRest ; engine/abilities/leaf_guard.asm
-	jr c, BattleEffect_ButItFailed
+	jr_mv c, BattleEffect_ButItFailed
 	ld a, b
-	cp REST ; (z for .not_rest below)
+	cp_move REST ; (z for .not_rest below)
 
 	push hl
 	push de
@@ -6200,7 +6200,7 @@ BattleCommand_Heal:
 .not_rest
 	jr z, .restore_full_hp
 	ld a, b
-	cp SLACK_OFF
+	cp_move SLACK_OFF
 	jr nz, .not_slack_off
 	ld hl, GetThirdMaxHP
 	call CallBattleCore

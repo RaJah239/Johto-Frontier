@@ -84,7 +84,7 @@ MSim_DisableWins:
 	and a
 	jr nz, MSim_NotPlayedOut
 	ld a, [wLastPlayerCounterMove]
-	cp STRUGGLE
+	cp_move STRUGGLE
 	jr z, MSim_NotPlayedOut
 	call MSim_PlayerMoveSlot
 	jr nc, MSim_NotPlayedOut
@@ -372,7 +372,7 @@ MSim_EncoreMoveOK:
 	ld b, 0
 	add hl, bc
 	ld a, [hl]
-	cp ENCORE
+	cp_move ENCORE
 	jr z, .no
 	dec a
 IF DEF(DYNAMIC_MOVES)
@@ -1355,11 +1355,11 @@ MSim_T1MissesInAir:
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
 	bit SUBSTATUS_FLYING, b
 	jr z, .underground
-	cp GUST
+	cp_move GUST
 	jr z, .no
-	cp WHIRLWIND
+	cp_move WHIRLWIND
 	jr z, .no
-	cp THUNDER
+	cp_move THUNDER
 	jr z, .no
 	cp HURRICANE
 	jr z, .no

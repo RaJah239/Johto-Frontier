@@ -463,7 +463,7 @@ ParsePlayerAction:
 	farcall BattleMoveIcons_Hide
 	call UpdateBattleHuds
 	ld a, [wCurPlayerMove]
-	cp STRUGGLE
+	cp_move STRUGGLE
 	call nz, PlayClickSFX
 
 .struggle
@@ -620,23 +620,23 @@ GetMovePriority:
 ;	ret z
 
 	; check move
-	cp IRON_HEAD
+	cp_move IRON_HEAD
 	jr z, .mon_check
 	cp ZEN_HEADBUTT
 	jr z, .mon_check3
 
 	; check if a Weather move was used
-	cp SUNNY_DAY
+	cp_move SUNNY_DAY
 	jr z, .check_rock
-	cp RAIN_DANCE
+	cp_move RAIN_DANCE
 	jr z, .check_rock
-	cp SANDSTORM
+	cp_move SANDSTORM
 	jr z, .check_rock
-	cp SNOW
+	cp_move SNOW
 	jr z, .check_rock
 
 	; check if Trick Room was used
-	cp TRICK_ROOM
+	cp_move TRICK_ROOM
 	jr z, .check_trick_stick
 
 	; standard priority
