@@ -18,9 +18,9 @@ Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified com
 
 ## Current Status
 
-Phase: M5d-1 (handle-aware move engine and consumers, awaiting review)
-Status: M0-M5c are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
-Last completed task: M5c move animation namespace (approved at bade368d5); M5d-1 done, awaiting review
+Phase: M5d-2 (move ownership, collection and persistent integration, awaiting review)
+Status: M0-M5d-1 are completed and approved. Production runs dynamic species handles (-D DYNAMIC_SPECIES); roster 253, capacity 512 words. Dynamic moves are NOT enabled: moves and items stay static 8-bit IDs
+Last completed task: M5d-1 (approved at 7b515a1a8); M5d-2 done, awaiting review
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
 PC expansion: postponed until after M9; all 320 PC slots are preserved
@@ -327,8 +327,7 @@ c543b0a3a — M0 documentation and M1 baseline
 
 ## Next Task
 
-M5d-1 is awaiting review. Next: M5d-2 (ownership, collection, persistence, facility
-integration), then M5d-3 (production activation, integrated verification). Do not start M5d-2 before review. Earlier: M4 is approved. Remaining species work is the M7 audit of static immediate
+M5d-2 is awaiting review. Next: M5d-3 (production activation, integrated verification). Do not start M5d-3 before review. Earlier: M4 is approved. Remaining species work is the M7 audit of static immediate
 species loads and the M8 optimisation of the dynamic path (about 430 handle
 resolutions per battle turn). The notes below describe the earlier option B
 work and are historical where they say the release stays static.
@@ -896,3 +895,81 @@ template; link boundary. Ownership assumptions carried forward: provisional
 207 of 230 bound and 18 locks; capacity is not proven until M5d-2.
 Memory: production ROMX bank 127 free 2117 -> 2113; development build uses about
 510 bytes more than the fixtures build.
+
+## M5d-2 — Move ownership, collection and persistent integration
+
+Scope: development build only (make movedev). Production moves stay static 8-bit
+IDs. Production ROM differs from M5d-1 only by two removed unused root
+descriptors (10 bytes of bank 75 data, free 8834 -> 8844); WRAM, HRAM, SRAM
+symbols and sizes are identical in production and movedev; movedev ROM free
+space is 845 bytes lower. Save format and the 320 PC slots are unchanged.
+
+Ownership. MoveIndexRoots has 48 descriptors / 170 slots: party, OT party,
+battle/enemy mons, boxes in use, Tower/Factory temps, saved/last/curr moves and
+the Dratini, evolution and Reminder staging buffers. The MoveStruct roots were
+removed (the struct is rebuilt from the live move) and the duplicate
+wEncodedBufferMonMoves root (a union alias) was dropped. Bound limit assumed: 170
+root slots plus 35 hidden references = 205 of 230 handles, so at least 25 are free
+after one collection. Producers that acquire several handles first call
+DynReserveMoves (count the nonzero words, at most one collection, carry if short)
+and then DynAcquireMoveWord, which cannot collect, so a failure leaves nothing
+half built. Both mask IE for the table call, so storage and link code run in any
+interrupt state; mainline producers use the gated Mainline* variants (tests pass
+ie=1). Measured peak: 24 handles reserved in one call (a full Factory team); the
+largest single PC or save restore needs 4. These are derived from the inventory and
+the tests, not from an instrumented run of a long play session.
+
+Persistent adapters (handles are never stored): PC records, box and party
+save, Day Care, Hall of Fame and Tower/Factory snapshots store the stable word via
+MoveLiveWord and rebind on read after validating installed membership, so a bad
+word fails before the first write. The Factory team and offers in SRAM now hold
+one-byte static IDs (a move without one is cleared rather than leaking a handle);
+loading reserves, then binds, and fails closed. The Bad Egg template acquires its
+own Tackle. Tower decode refuses non-static words before any write.
+
+Link boundary: the wire keeps the static one-byte move. DynLinkMoves converts at
+the boundary (handle to static on send, static to a new handle on receive) and
+rejects words above NUM_ATTACKS; handles are never transmitted.
+
+The 14 movedev failures left by M5d-1 were classified. Two were real M5d-1 bugs
+(DynLiveEqWord read the callee's bank, so FillMoves dropped 512; the egg-move list
+compared static bytes); both are fixed (live_eq_word macro, DynLiveEqValue in
+GetEggMove). The rest were fixtures that wrote raw bytes or ran mainline
+producers with IE masked, or installed fixture words 254..257 that the tests
+treated as unavailable (the tests now pass ie=1, translate moves, and use the
+uninstalled word 511). The M5d-1 allowlist change is the Factory/Tower root
+inventory above. The skipped battle identity test and Protect handle equivalence
+now run (tools/protect_equivalence.py), and the animation palette and nested-bank
+tests are deterministic.
+
+Verification (all at the final commit unless noted):
+- Clean builds of production, fixtures, static, debug and movedev, no warnings.
+- Production: harness, smoke, save_reload, battle: 60 passed, 1 xfail (the
+  Gauntlet EXP expected failure), 0 failed.
+- Movedev, JF_MOVE_TRANSLATE=1: m3b*, m3c, m3d4*, m3d5, m4, smoke, storage_images
+  635 passed, 8 skipped, 0 failed; m5a/m5b/m5c, protect equivalence,
+  save_reload 63 passed, 3 skipped, 0 failed; battle/daycare/dex/dynamic/m2a/m2b/
+  m3a/m3d2/m3d3/harness 162 passed, 1 xfail, 1 skipped, 0 failed, with 239 of
+  those 403 not rerun at the final commit (an earlier full pass preceded the
+  Factory change, which no production-reachable code touches).
+- Movedev without translation: m5d1, m5d1_anim, m5d1_battle, m5d2 45 passed.
+- Not rerun at the final commit: fixtures, static and debug suites, and the
+  production m2a..m5c migration set; the production ROM is the M5d-1 build except
+  for the 10 bytes of root data.
+- Forced collection in a real path: PC read with a full table of unrooted
+  handles. Allocation failure: PC read with an unusable table (Bad Egg, no partial
+  moveset) and link rejects. Handle reuse: permuted handles and words
+  254/255/256/257/511/512/4095 across PC, game save/reload, Factory SRAM.
+- Benchmarks, five deterministic repeats: production 27 / 11 / 11 / 191 (equal to
+  the baseline); movedev 27 / 13 / 13 / 198 (handle cost, reported separately).
+
+Outstanding for M5d-3 and M8:
+- Extended TM/HM/tutor/Reminder/forget identities (those lists are static), Egg
+  Master (engine/events/egg_master.asm static cp), Move Deleter.
+- Not tested: game-load forced collection (covered only in the PC path),
+  stale-root clearing, suspended owners, pin exhaustion; a long-play peak
+  measurement of bound handles.
+- M8 latency work, to compare with the original pre-migration ROM: restoring
+  near-instant saving, Battle Tower battle startup, Factory generation and
+  exchange, ordinary battle startup and save/load with empty, partial and full PCs.
+- Facilities and the Tower still refuse extended move words in their records.

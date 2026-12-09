@@ -3105,3 +3105,15 @@ menus, MOVE_ANIM bytes) use static variants so redraws never allocate. Animation
 playback is verified frame by frame against production. Remaining paths and the
 ownership assumptions (207/230 bound, 18 locks, unproven capacity) are listed in
 PORT_PROGRESS.md and belong to M5d-2.
+
+## M5d-2 — Move ownership and persistence
+
+Handles are a runtime cache of stable words: every store (PC records, game save,
+Day Care, Hall of Fame, Tower and Factory SRAM) writes the word and rebinds on
+read; the link wire keeps static one-byte moves and converts at the boundary.
+Acquisition is reserve-then-bind: DynReserveMoves frees handles with at most one
+collection, then DynAcquireMoveWord cannot collect, so restores are atomic.
+Handles are rooted through MoveIndexRoots (48 descriptors, 170 slots); with the
+hidden references the bound limit is about 205 of 230. A pointer to banked ROM
+passed to a farcall is read in the callee's bank, so word compares read the word
+on the caller side (live_eq_word). Details and results are in PORT_PROGRESS.md.
