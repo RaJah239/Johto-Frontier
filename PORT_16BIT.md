@@ -98,7 +98,7 @@ Convert all relevant move-related subsystems:
 - Constants and global indexes
 - Move data, names and descriptions
 - Movesets and learnsets
-- TMs, HMs, tutors and Move Reminder
+- TMs, HMs, tutors and Move Reminder (the Reminder streams up to 250 offered moves from ROM and refuses a longer source whole; see PORT_PROGRESS.md M6b)
 - Battle move selection and PP handling
 - Move effects and animations
 - Battle AI and switching AI

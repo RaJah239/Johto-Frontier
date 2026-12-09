@@ -13,12 +13,12 @@ Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
 Last approved baseline: dee8b51c0 (M0-M5 completed and approved, including the debug radio save fix)
-Current checkpoint: M6b in progress (Move Reminder capacity done; gameplay coverage open). M6a approved at d16d30348
+Current checkpoint: M6b done, awaiting review. M6a approved at d16d30348
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M6b in progress; see the M6b section at the end
+Phase: M6b done, awaiting review; see the M6b section at the end
 Status: M0-M5 approved at 38d64c82f. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
 Last completed task: debug radio gift save fix (see Save failure after the debug radio gift); earlier M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done; M5d-2d approved conditionally; M5d-3 done, awaiting review (M6 and M8 not started)
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
@@ -1216,7 +1216,7 @@ M6a work (icons, test_m6a.py, validator move checks) is kept in a git stash, not
   order, 512 species indexes, 4095 move indexes, 100 species and 230 move handles, 8-bit items.
 - Deferred: menu capacity (M6b), tutor script operands (M7), performance (M8).
 
-## M6b - Menu capacity and extended move gameplay (in progress)
+## M6b - Menu capacity and extended move gameplay (done, awaiting review)
 
 - Move Reminder / Egg Master capacity: the 52-entry byte list is replaced by a streamed
   list. wd002 holds the offered count, the source kind and a 32-byte bitmap of the offered
@@ -1224,3 +1224,21 @@ M6a work (icons, test_m6a.py, validator move checks) is kept in a git stash, not
   is N, and the word of item N is read from ROM when shown or chosen. Capacity is 250
   source entries (250 offered moves); a longer source is refused whole, never cut, and the
   validator rejects one. No WRAM added (34 of the existing 54 wd002 bytes), no save change.
+
+- Egg inheritance fix: under DYNAMIC_MOVES the level-up and TM branches of the inheritance
+  scan in engine/pokemon/breeding.asm compared low bytes only, so an extended word could
+  not be inherited. Level-up now matches any word (any listed move is inherited) and the TM
+  branch asks CanLearnTMHMLive about the full word. The static path is unchanged.
+- Gameplay coverage (tests/emulator/test_m6b.py, movedev fixtures 254, 255, 256, 257, 511,
+  512, 4095): battle execution for player and enemy, same-low-byte pairs in one battle,
+  trainer AI PP choice, AI skipping a disabled move, a disabled move refused for the player
+  while its neighbour works, Rare Candy learn and forget, Elixer and Max Elixer PP restore,
+  egg inheritance separation, a TM word with a known same-low-byte move, and handle reuse
+  after forced collection through the Reminder.
+- Measured: no WRAM change; movedev ROMX +78 bytes for the streamed list.
+- Remaining notes: the Reminder list build is O(n squared) (about 270 frames at 250 entries,
+  left for M8); fixtures use only EFFECT_NORMAL_HIT, so custom effects are not covered by
+  extended words; enemy PP decrement is not asserted; the AI simulation can pick a disabled
+  move when matchups favour it (seen with fixtures, not checked on the static baseline);
+  tutor script operands stay with M7; m5b and m5d1 baseline tests need `make baseline`.
+- Next task: stop for review, then M6c.
