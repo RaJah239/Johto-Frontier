@@ -9,12 +9,14 @@ import re
 
 import pytest
 
-from harness import Game, HAS_MOVES
+from harness import Game, HAS_MOVES, HAS_FIXTURES
 from opening import reach_town
 from test_m5c import static_ids
 from test_m5b import sp
 from test_m5d1 import prep, table_words
 
+needs_fixtures = pytest.mark.skipif(not HAS_FIXTURES, reason='needs the synthetic extended words (make movedev)')
+RAW_MOVES = True  # these tests write live handles themselves (conftest)
 pytestmark = pytest.mark.skipif(not HAS_MOVES, reason='needs the DYNAMIC_MOVES build (make movedev)')
 IDS = static_ids()
 TACKLE, GROWL, FLAMETHROWER = IDS['TACKLE'], IDS['GROWL'], IDS['FLAMETHROWER']
@@ -233,6 +235,7 @@ def ask_tm(g, button='a'):
 
 
 @pytest.mark.parametrize('word', [FLAMETHROWER] + EXTENDED)
+@needs_fixtures
 def test_tm_teaches_into_a_free_slot_and_consumes_the_tm(town, word):
     with Game() as g:
         pos, _ = tm_world(g, town, word, known=[TACKLE])
@@ -287,6 +290,7 @@ def test_tm_acquisition_failure_leaves_everything_untouched(town, word):
         assert handle_for(g, word) == 0
 
 
+@needs_fixtures
 def test_tm_incompatible_pokemon_is_refused(town):
     with Game() as g:
         t = tm_table(g)
@@ -301,6 +305,7 @@ def test_tm_incompatible_pokemon_is_refused(town):
 
 
 @pytest.mark.parametrize('word', [255, 4095])
+@needs_fixtures
 def test_tm_already_known_is_refused(town, word):
     with Game() as g:
         pos, _ = tm_world(g, town, word, known=[GROWL, word])
@@ -325,6 +330,7 @@ def replace_flow(g, town, word, slot, *, button='a'):
 
 
 @pytest.mark.parametrize('word,slot', [(FLAMETHROWER, 0), (255, 1), (256, 2), (512, 3), (4095, 0)])
+@needs_fixtures
 def test_replace_menu_lists_all_five_and_replaces_the_chosen_move(town, word, slot):
     with Game() as g:
         known, pos, handles = replace_flow(g, town, word, slot)
@@ -346,6 +352,7 @@ def test_replace_menu_lists_all_five_and_replaces_the_chosen_move(town, word, sl
 
 
 @pytest.mark.parametrize('word,how', [(256, 'b'), (4095, 'candidate')])
+@needs_fixtures
 def test_replace_menu_cancel_and_declining_the_new_move_change_nothing(town, word, how):
     with Game() as g:
         known, pos, handles = replace_flow(g, town, word, 0)
@@ -393,6 +400,7 @@ def run_tutor(g, word, *, keys=('a',), static=None, entry='MoveTutorWord', end='
 
 
 @pytest.mark.parametrize('word', EXTENDED)
+@needs_fixtures
 def test_extended_tutor_teaches_the_word(town, word):
     with Game() as g:
         pos, _ = tutor_world(g, town, word, known=[TACKLE])
@@ -501,6 +509,7 @@ def build_list(g, entry):
     return n, list(g.read('wd002', 2 + n))[1:], g.ret
 
 
+@needs_fixtures
 def test_reminder_list_orders_filters_and_resolves_words(town):
     with Game() as g:
         reminder_world(g, town)
@@ -517,6 +526,7 @@ def test_reminder_list_orders_filters_and_resolves_words(town):
         assert words == OFFERED
 
 
+@needs_fixtures
 def test_reminder_level_gates_the_list_and_empty_is_reported(town):
     with Game() as g:
         reminder_world(g, town, level=3)
@@ -561,6 +571,7 @@ def after_learn(g):
 
 
 @pytest.mark.parametrize('index', range(5))
+@needs_fixtures
 def test_reminder_teaches_each_offered_word_and_charges_once(town, index):
     with Game() as g:
         reminder_world(g, town)
@@ -607,6 +618,7 @@ def test_reminder_cancel_and_acquisition_failure_cost_nothing(town):
 
 
 @pytest.mark.parametrize('slot', [0, 2])
+@needs_fixtures
 def test_reminder_replaces_a_full_set_and_declining_costs_nothing(town, slot):
     with Game() as g:
         known = [TACKLE, GROWL, 257, 511]
@@ -651,6 +663,7 @@ def egg_world(g, town, known=(TACKLE,)):
     put_eggs(g, EGGS)
 
 
+@needs_fixtures
 def test_egg_list_orders_filters_and_resolves_words(town):
     with Game() as g:
         egg_world(g, town)
@@ -671,6 +684,7 @@ def test_egg_list_orders_filters_and_resolves_words(town):
 
 
 @pytest.mark.parametrize('index', [0, 2, 4])
+@needs_fixtures
 def test_egg_master_teaches_each_word_and_charges_once(town, index):
     with Game() as g:
         egg_world(g, town)
@@ -724,6 +738,7 @@ def open_deleter(g):
 
 
 @pytest.mark.parametrize('slot', [0, 1, 3])
+@needs_fixtures
 def test_move_deleter_removes_the_chosen_slot_and_shifts_the_rest(town, slot):
     with Game() as g:
         known = [255, 4095, 256, 512]
@@ -772,6 +787,7 @@ def test_move_deleter_cancel_and_single_move_leave_moves_alone(town):
 # ---- the TM pocket lists the word's name and details without acquiring a handle ----
 
 @pytest.mark.parametrize('word', [FLAMETHROWER] + EXTENDED)
+@needs_fixtures
 def test_tm_pocket_shows_the_word_name_and_details_without_a_handle(town, word):
     with Game() as g:
         pos, _ = tm_world(g, town, word, known=[TACKLE])

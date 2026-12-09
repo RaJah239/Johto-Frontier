@@ -147,7 +147,7 @@ def test_installed_membership_owner_and_interrupt_rejection(p):
     p.init()
     # The fixture species words (254..260, 331, 512) are installed in the
     # fixtures and development move builds: only the others are invalid there.
-    fixtures = HAS_FIXTURES or HAS_MOVES
+    fixtures = HAS_FIXTURES
     for invalid in (0, 254, 255, 256, 257, 512, 513, 0xfffd, 0xfffe, 0xffff):
         if fixtures and invalid in (254, 255, 256, 257, 512):
             continue

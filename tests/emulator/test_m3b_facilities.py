@@ -2,7 +2,7 @@
 import pytest
 import json
 from pathlib import Path
-from harness import Game, IS_DYNAMIC, HAS_MOVES, species_word
+from harness import Game, IS_DYNAMIC, HAS_MOVES, HAS_FIXTURES, species_word
 from opening import reach_town
 from test_battle import call_rom_routine
 from test_m2a import Guard
@@ -50,7 +50,7 @@ INSTALLED_FIXTURE_MOVES=(254,255,256,257,511,512,4095)
 
 @pytest.mark.parametrize('bad',[254,255,256,257,511,512,4095,258,1000,0x1000,0xffff])
 def test_non_static_move_words_refuse_the_whole_record_atomically(town_state,bad):
-    if HAS_MOVES and bad in INSTALLED_FIXTURE_MOVES:
+    if HAS_MOVES and HAS_FIXTURES and bad in INSTALLED_FIXTURE_MOVES:
         pytest.skip('an installed word is admitted on the move build')
     with Game() as g:
         g.load_state(town_state)

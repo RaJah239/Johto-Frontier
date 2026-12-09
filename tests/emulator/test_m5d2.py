@@ -1,12 +1,14 @@
 """M5d-2: move ownership and persistent adapters (movedev build only)."""
 import pytest
 
-from harness import Game, HAS_MOVES
+from harness import Game, HAS_MOVES, HAS_FIXTURES
 from opening import reach_town
 from test_battle import call_rom_routine as call
 from test_m5c import static_ids
 from test_m5d1 import bind as bind_move, prep, table_words, regs
 
+needs_fixtures = pytest.mark.skipif(not HAS_FIXTURES, reason='needs the synthetic extended words (make movedev)')
+RAW_MOVES = True  # these tests write live handles themselves (conftest)
 pytestmark = pytest.mark.skipif(not HAS_MOVES, reason='needs the DYNAMIC_MOVES build (make movedev)')
 IDS = static_ids()
 TACKLE, GROWL = IDS['TACKLE'], IDS['GROWL']
@@ -38,7 +40,7 @@ def stored_words(g):
     return [t[h] if h else 0 for h in g.read('wBufferMonMoves', 4)]
 
 
-@pytest.mark.parametrize('words', WORD_SETS)
+@pytest.mark.parametrize('words', [WORD_SETS[0]] + [pytest.param(w, marks=needs_fixtures) for w in WORD_SETS[1:]])
 def test_pc_record_round_trip_stores_words_not_handles(town, words):
     with Game() as g:
         prep(g, town, {})
@@ -66,6 +68,7 @@ def test_pc_record_round_trip_stores_words_not_handles(town, words):
         assert got != handles or not any(words)
 
 
+@needs_fixtures
 def test_pc_read_collects_garbage_to_reserve_handles(town):
     with Game() as g:
         prep(g, town, {})
@@ -114,6 +117,7 @@ SAVE_SETS = [
 ]
 
 
+@needs_fixtures
 def test_game_save_reload_stores_words_and_rebinds_handles(town):
     with Game() as g:
         g.load_state(town)
@@ -181,6 +185,7 @@ def test_link_rejects_unrepresentable_move_identities(town, word):
         assert r.F & 0x10  # nothing above NUM_ATTACKS reaches the wire
 
 
+@needs_fixtures
 def test_pc_read_failure_publishes_no_partial_moveset(town):
     with Game() as g:
         prep(g, town, {})

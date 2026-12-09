@@ -37,6 +37,8 @@ def static_moves(g, raw):
     return [g._move_static(b) for b in raw] if HAS_MOVES else list(raw)
 
 
+# The synthetic extended words are installed only in the fixture builds.
+DEV_WORDS = HAS_MOVES and HAS_FIXTURES
 needs_fixtures = pytest.mark.skipif(not HAS_FIXTURES, reason='needs the fixtures build')
 
 
@@ -112,7 +114,7 @@ def test_fill_moves_skips_extended_words_without_truncating_or_losing_later_entr
         h = sp(g, 331)
         # The development build installs the fixture words: nothing is skipped,
         # the last four learned words remain, in order.
-        assert fill(g, h, 20) == ([512, 4095, GROWL, LEER] if HAS_MOVES else [TACKLE, GROWL, LEER, 0])
+        assert fill(g, h, 20) == ([512, 4095, GROWL, LEER] if DEV_WORDS else [TACKLE, GROWL, LEER, 0])
         assert fill(g, h, 1) == [TACKLE, 0, 0, 0]
 
 
@@ -221,7 +223,7 @@ def test_egg_move_list_is_found_in_order_across_extended_words(town):
         g.load_state(town)
         for move in EGG_LIST:  # PLAY_ROUGH, PURSUIT and THRASH follow extended words in the fixtures
             assert egg_move_known(g, move), move
-        if HAS_MOVES:  # M5d-2b: the installed fixture words 255, 256 and 4095 are offered in source order
+        if DEV_WORDS:  # M5d-2b: the installed fixture words 255, 256 and 4095 are offered in source order
             assert egg_remind(g) == [EXTREMESPEED, FIRE_SPIN, 255, 256, 4095, FLARE_BLITZ, PLAY_ROUGH, PURSUIT, THRASH]
             assert egg_remind(g, (FIRE_SPIN, THRASH)) == [EXTREMESPEED, 255, 256, 4095, FLARE_BLITZ, PLAY_ROUGH, PURSUIT]
             return
@@ -312,7 +314,7 @@ def test_trainer_extended_move_words_refuse_the_whole_party_before_insertion(tow
         g.load_state(town)
         # The development build installs the fixture words: only an
         # uninstalled or out of range word is refused there.
-        refused = (258, 0x1000, 0xffff) if HAS_MOVES else (254, 255, 256, 257, 511, 512, 4095, 0x1000, 0xffff)
+        refused = (258, 0x1000, 0xffff) if DEV_WORDS else (254, 255, 256, 257, 511, 512, 4095, 0x1000, 0xffff)
         for bad in refused:
             for slot in range(4):
                 moves = [TACKLE, GROWL, LEER, TACKLE]
@@ -574,7 +576,7 @@ def test_refused_tm_word_offers_and_teaches_nothing(town, tmp_path):
         bank, addr = g.symbol('TMHMMoves')
         # M5d-2b: the development build installs the fixture words, so they are offered;
         # only uninstalled identities are refused there.
-        for bad in ((258, 1000, 3000, 0xffff) if HAS_MOVES else (254, 256, 4095, 0xffff)):
+        for bad in ((258, 1000, 3000, 0xffff) if DEV_WORDS else (254, 256, 4095, 0xffff)):
             g.gb.memory[bank, addr:addr + 2] = [bad & 255, bad >> 8]  # TM01
             g.write('wCurItem', bytes([tm01]))
             g.write('wOptions', b'\x01')

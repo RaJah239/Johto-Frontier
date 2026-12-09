@@ -42,7 +42,10 @@ HAS_FIXTURES = rom_has_fixtures(ROM)
 HAS_MOVES = rom_has_symbol(ROM, "DynCpMove")  # the DYNAMIC_MOVES development build
 
 
-TRANSLATE_MOVES = HAS_MOVES and os.environ.get("JF_MOVE_TRANSLATE") == "1"
+# Tests written against static move IDs run through the handle adapters on the product
+# build (JF_MOVE_TRANSLATE=0 turns that off). The extended-move fixture build keeps raw
+# access unless JF_MOVE_TRANSLATE=1, because its tests drive handles directly.
+TRANSLATE_MOVES = HAS_MOVES and os.environ.get("JF_MOVE_TRANSLATE", "0" if HAS_FIXTURES else "1") == "1"
 MOVE_LABELS = (r"w(BattleMon|EnemyMon|PartyMon[1-6]|OTPartyMon[1-6]|TempMon|WildMon|EggMon|Breed(Mon[12]))Moves"
                r"|w(Cur(Player|Enemy)Move|CurMove|Last(Player|Enemy)(Counter)?Move|BattleLastEnemyMove"
                r"|(Enemy)?DisabledMove|PutativeTMHMMove|(Player|Enemy)TrappingMove)")
@@ -59,6 +62,9 @@ class Game:
                         window="null", cgb=True, fast_mode=False,
                         log_level="ERROR")
         self.gb.set_emulation_speed(0)
+        # Translation follows this Game's ROM, so a static-move baseline Game opened next to a
+        # handle build gets raw move bytes.
+        self.translate = TRANSLATE_MOVES and rom_has_symbol(self.rom, "DynCpMove")
         self.hits = set()
         self._hooks = set()
         self.closed = False
@@ -82,13 +88,13 @@ class Game:
             raw = raw[:length]
         else:
             raw = bytes(self.gb.memory[bank, address:address + length])
-        if TRANSLATE_MOVES and re.fullmatch(MOVE_LABELS, name):
+        if self.translate and re.fullmatch(MOVE_LABELS, name):
             return bytes(self._move_static(b) for b in raw)
         return raw
 
     def write(self, name, data):
         bank, address = self.symbol(name)
-        if TRANSLATE_MOVES and re.fullmatch(MOVE_LABELS, name):
+        if self.translate and re.fullmatch(MOVE_LABELS, name):
             data = bytes(self._move_handle(b) for b in data)
         self.gb.memory[bank, address:address + len(data)] = data
 

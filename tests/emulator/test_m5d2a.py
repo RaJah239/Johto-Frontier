@@ -1,7 +1,7 @@
 """M5d-2a: trainer, Battle Tower and Battle Factory move identities (movedev build)."""
 import pytest
 
-from harness import Game, HAS_MOVES
+from harness import Game, HAS_MOVES, HAS_FIXTURES
 from opening import reach_town
 from test_battle import call_rom_routine as call
 from test_m3d4a import count_calls
@@ -9,6 +9,8 @@ from test_m3d4b1 import TEMPLATES
 from test_m5c import static_ids
 from test_m5d1 import bind as bind_move, prep, table_words
 
+needs_fixtures = pytest.mark.skipif(not HAS_FIXTURES, reason='needs the synthetic extended words (make movedev)')
+RAW_MOVES = True  # these tests write live handles themselves (conftest)
 pytestmark = pytest.mark.skipif(not HAS_MOVES, reason='needs the DYNAMIC_MOVES build (make movedev)')
 IDS = static_ids()
 TACKLE, GROWL = IDS['TACKLE'], IDS['GROWL']
@@ -61,6 +63,7 @@ def scatter(g, sets):
         bind_move(g, w, 229 - 11 * i)
 
 
+@needs_fixtures
 def test_factory_stored_words_round_trip_all_members(town):
     with Game() as g:
         prep(g, town, {})
@@ -82,6 +85,7 @@ def test_factory_stored_words_round_trip_all_members(town):
         assert g.read('sBattleFactoryOffers', len(img)) == img  # words, never handles
 
 
+@needs_fixtures
 def test_factory_save_reload_keeps_extended_moves(town):
     from test_m5d2 import _continue, _save
     with Game() as g:
@@ -101,6 +105,7 @@ def test_factory_save_reload_keeps_extended_moves(town):
         assert live_words(g) == SETS
 
 
+@needs_fixtures
 def test_factory_load_collects_once_before_the_party_is_touched(town):
     with Game() as g:
         prep(g, town, {})
@@ -149,6 +154,7 @@ def test_factory_load_with_an_uninstalled_word_changes_nothing(town, bad):
 
 
 @pytest.mark.parametrize('bad', [258, 1000, 3000])
+@needs_fixtures
 def test_factory_offer_with_an_uninstalled_word_leaves_the_party_unchanged(town, bad):
     with Game() as g:
         prep(g, town, {})
@@ -185,6 +191,7 @@ def mon_moves(g, label, n, stride):
     return [[t[h] if h else 0 for h in g.gb.memory[bank, base + i * stride:base + i * stride + 4]] for i in range(n)]
 
 
+@needs_fixtures
 def test_tower_opponent_team_carries_extended_words_through_collection(town):
     with Game() as g:
         prep(g, town, {})
@@ -209,6 +216,7 @@ def test_tower_opponent_team_carries_extended_words_through_collection(town):
 
 
 @pytest.mark.parametrize('word', [255, 256, 512, 4095])
+@needs_fixtures
 def test_tower_decode_keeps_each_extended_word_and_move_order(town, word):
     with Game() as g:
         prep(g, town, {})
@@ -221,6 +229,7 @@ def test_tower_decode_keeps_each_extended_word_and_move_order(town, word):
         assert got == [TACKLE, word, GROWL, 0]
 
 
+@needs_fixtures
 def test_trainer_party_of_six_carries_extended_words_through_collection(town):
     with Game() as g:
         prep(g, town, {})
@@ -240,6 +249,7 @@ def test_trainer_party_of_six_carries_extended_words_through_collection(town):
         assert mon_moves(g, 'wOTPartyMon1Moves', 6, stride) == SETS
 
 
+@needs_fixtures
 def test_factory_exchange_copies_an_extended_offer_into_the_team(town):
     with Game() as g:
         prep(g, town, {})

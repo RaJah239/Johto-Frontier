@@ -23,3 +23,15 @@ def pytest_collection_modifyitems(config, items):
     for item in items:
         if item.nodeid.split("/", 2)[-1] in _LIST:
             item.add_marker(skip)
+
+
+@pytest.fixture(autouse=True)
+def _raw_move_bytes(request):
+    """A module with RAW_MOVES = True drives live move handles itself, so the adapters that
+    translate static move IDs (the default on the product build) are off for its tests."""
+    import harness
+    saved = harness.TRANSLATE_MOVES
+    if getattr(request.module, "RAW_MOVES", False):
+        harness.TRANSLATE_MOVES = False
+    yield
+    harness.TRANSLATE_MOVES = saved

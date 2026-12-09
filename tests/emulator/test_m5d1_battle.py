@@ -12,6 +12,7 @@ from battle_setup import start_wild_battle
 from test_m5c import static_ids
 from test_m5d1 import prep
 
+RAW_MOVES = True  # these tests write live handles themselves (conftest)
 pytestmark = pytest.mark.skipif(not HAS_MOVES, reason='needs the DYNAMIC_MOVES build (make movedev)')
 IDS = static_ids()
 H = {name: 17 + 11 * i for i, name in enumerate(['MYSTIC_DANCE', 'PROTECT', 'TACKLE', 'STRUGGLE'])}

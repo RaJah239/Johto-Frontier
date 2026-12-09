@@ -92,7 +92,7 @@ def test_all_26_unown_forms(game, kind):
 @pytest.mark.parametrize('kind', DIRECT + ASSETS)
 def test_reserved_invalid_and_high_word_no_alias(game, kind):
     # The fixture species words 254..257 are installed in the fixtures and move builds.
-    fixtures = HAS_FIXTURES or HAS_MOVES
+    fixtures = HAS_FIXTURES
     for invalid in (0, 254, 255, 256, 257, 0x101, 0x1F7, 0xFFFD, 0xFFFF):
         if fixtures and invalid in (254, 255, 256, 257):
             continue

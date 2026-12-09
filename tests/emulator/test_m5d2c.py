@@ -1,7 +1,7 @@
 """M5d-2c: move ownership, collection and rollback (movedev build)."""
 import pytest
 
-from harness import Game, HAS_MOVES
+from harness import Game, HAS_MOVES, HAS_FIXTURES
 from opening import reach_town
 from battle_setup import start_wild_battle
 from test_battle import call_rom_routine as call
@@ -9,11 +9,20 @@ from test_m5c import static_ids
 from test_m5d1 import bind, prep, table_words
 from test_m5d2a import MEMBER, STRIDE, stored_image, live_words, scatter
 
+RAW_MOVES = True  # these tests write live handles themselves (conftest)
 pytestmark = pytest.mark.skipif(not HAS_MOVES, reason='needs the DYNAMIC_MOVES build (make movedev)')
 IDS = static_ids()
 CF = 0x10
-FULL = [[255, 256, 512, 4095], [254, 257, 511, 255], [4095, 512, 256, 254],
-        [511, 257, 255, 256], [512, 254, 4095, 257], [255, 511, 256, 512]]  # 24 words
+# 24 words with repeats (a word has one handle). The fixtures build uses synthetic extended
+# words; the product build uses roster moves.
+if HAS_FIXTURES:
+    FULL = [[255, 256, 512, 4095], [254, 257, 511, 255], [4095, 512, 256, 254],
+            [511, 257, 255, 256], [512, 254, 4095, 257], [255, 511, 256, 512]]
+    SECOND, EXT = [[511, 512, 255, 256]] * 6, 512
+else:
+    FULL = [[200, 201, 202, 203], [204, 205, 200, 201], [203, 202, 206, 204],
+            [205, 201, 200, 202], [206, 204, 203, 205], [200, 205, 202, 206]]
+    SECOND, EXT = [[207, 208, 209, 210]] * 6, 211
 
 PEAK = [[40 + 4 * m + k for k in range(4)] for m in range(6)]  # 24 distinct ordinary moves
 
@@ -110,20 +119,20 @@ def test_unrooted_and_stale_handles_are_freed_and_reuse_reads_the_new_word(town)
         prep(g, town, {})
         fill_table(g, set(), 0)
         g.write('wBattleMonMoves', bytes([10, 0, 0, 0]))
-        bind(g, 4095, 10)
+        bind(g, EXT, 10)
         call(g, 'DynReserveMoves', a=1, ie=0)
         t = table_words(g)
         keep = reachable(g)
-        assert 10 in keep and t[10] == 4095
+        assert 10 in keep and t[10] == EXT
         assert {h for h, w in t.items() if w} == keep  # exactly the rooted handles
         g.write('wBattleMonMoves', bytes(4))  # the root goes stale
         g.write('wMoveIndexTableUsedSlots', bytes([230]))  # a full table collects again
         call(g, 'DynReserveMoves', a=1, ie=0)
         t = table_words(g)
         assert not t[10] and {h for h, w in t.items() if w} == reachable(g)
-        call(g, 'DynAcquireMoveWord', hl=512, ie=0)
+        call(g, 'DynAcquireMoveWord', hl=EXT, ie=0)
         h = g.gb.register_file.A
-        assert 1 <= h <= 230 and table_words(g)[h] == 512 and not g.gb.register_file.F & CF
+        assert 1 <= h <= 230 and table_words(g)[h] == EXT and not g.gb.register_file.F & CF
 
 
 def test_locks_and_recents_protect_handles_and_position_18_is_rejected(town):
@@ -177,7 +186,7 @@ def test_factory_reserve_failure_preserves_party_table_and_storage(town):
             party, table = g.read('wPartyCount', 428), g.read('wMoveIndexTableEntries', 460)
             used = g.read('wMoveIndexTableUsedSlots')
             other = [[1, 2, 3, 4]] * 6
-            second = stored_image(g, [[511, 512, 255, 256]] * 6)
+            second = stored_image(g, SECOND)
             g.write(sram, second)
             g.write('wIndexCollectionGuard', bytes([1]))  # the table refuses every call
             call(g, routine, ie=1)
@@ -190,7 +199,7 @@ def test_factory_reserve_failure_preserves_party_table_and_storage(town):
             g.write('wIndexCollectionGuard', bytes([0]))  # and a retry then succeeds
             call(g, routine, ie=1)
             assert not g.gb.register_file.F & CF
-            assert live_words(g) == [[511, 512, 255, 256]] * 6
+            assert live_words(g) == SECOND
 
 
 def test_factory_offer_copy_failure_keeps_party_and_offers(town):
@@ -200,7 +209,7 @@ def test_factory_offer_copy_failure_keeps_party_and_offers(town):
         g.write('sBattleFactoryTeam', stored_image(g, FULL))
         call(g, 'BattleFactory_LoadTeam', ie=1)
         party, table = g.read('wPartyCount', 428), g.read('wMoveIndexTableEntries', 460)
-        img = stored_image(g, [[511, 512, 255, 256]] * 6)
+        img = stored_image(g, SECOND)
         g.write('sBattleFactoryOffers', img)
         g.write('wCurPartyMon', b'\x00')
         g.write('wIndexCollectionGuard', bytes([1]))
@@ -227,6 +236,7 @@ def _saved_game(town):
         return _save(g)
 
 
+@pytest.mark.skipif(not HAS_FIXTURES, reason='the saved sets hold synthetic extended words')
 def test_game_load_forces_a_collection_and_restores_every_move(town):
     from test_m5d2 import _continue, _party_words, SAVE_SETS
     ram, rtc = _saved_game(town)
@@ -401,7 +411,7 @@ def test_factory_species_failure_keeps_party_rentals_offers_and_storage(town, ro
         party = g.read('wPartyCount', 428)
         table, used = g.read('wMoveIndexTableEntries', 460), g.read('wMoveIndexTableUsedSlots')
         other = bytes(g.read('sBattleFactoryOffers' if sram == 'sBattleFactoryTeam' else 'sBattleFactoryTeam', 428))
-        second = stored_image(g, [[511, 512, 255, 256]] * 6)
+        second = stored_image(g, SECOND)
         g.write(sram, second)
         calls = fail_at_species_call(g, member)
         call(g, routine, ie=1)
@@ -415,7 +425,7 @@ def test_factory_species_failure_keeps_party_rentals_offers_and_storage(town, ro
         assert live_words(g) == FULL
         call(g, routine, ie=1)  # and the retry works
         assert not g.gb.register_file.F & CF
-        assert live_words(g) == [[511, 512, 255, 256]] * 6
+        assert live_words(g) == SECOND
 
 
 @pytest.mark.parametrize('member', [0, 3, 5])

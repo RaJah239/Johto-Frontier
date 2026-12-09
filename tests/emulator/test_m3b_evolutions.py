@@ -25,7 +25,7 @@ def test_all_evolution_targets_and_learnsets_and_skips(town_state):
         g.load_state(town_state)
         bank,base=g.symbol('EvosAttacksPointers')
         for i,spec in enumerate(BASE):
-            if (HAS_FIXTURES or HAS_MOVES) and i+1==8:
+            if HAS_FIXTURES and i+1==8:
                 continue  # the fixture builds replace record 8 (extended evolutions)
             data=bytes(g.gb.memory[bank,base+i*2:base+i*2+2])
             address=int.from_bytes(data,'little')

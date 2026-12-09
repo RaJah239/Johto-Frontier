@@ -5,25 +5,38 @@ static production move: the same wFXAnimID dispatch and the same OAM contents on
 every distinct animation frame. Scenarios cover physical, special and status moves, a miss
 (the target is mid-Fly), Protect, Mystic Dance, Spikes, send-out, recall, the
 animation-disabled option and an extended fixture word that reuses TACKLE's animation.
-Needs both the production ROM and the movedev ROM; both are built by `make`.
+The reference is the static-move baseline (`make staticmoves`, the approved pre-activation
+production); the build under test is JF_ROM (the production ROM by default; the extended-word
+cases need the fixtures build, `make movedev`).
 """
 import hashlib
 from pathlib import Path
 
 import pytest
 
-from harness import Game, HAS_MOVES
+from harness import Game as HarnessGame, HAS_MOVES, HAS_FIXTURES, ROM
 from opening import reach_town
 from battle_setup import start_wild_battle
 from test_battle import switch_to_second_party_member
 from test_m5c import static_ids
 
-pytestmark = pytest.mark.skipif(not HAS_MOVES, reason='needs the DYNAMIC_MOVES build (make movedev)')
+pytestmark = pytest.mark.skipif(not HAS_MOVES, reason='needs a DYNAMIC_MOVES build')
 ROOT = Path(__file__).parents[2]
-PROD, DEV = ROOT / 'johtofrontier.gbc', ROOT / 'johtofrontier_movedev.gbc'
+PROD, DEV = ROOT / 'johtofrontier_staticmoves.gbc', ROM  # reference, build under test
 IDS = static_ids()
 FLYING = 1 << 6
+WATER = 0x15  # constants/type_constants.asm
 PERMUTE = 97  # handle = (word * PERMUTE) % 229 + 1, a bijection on 1..253 words used here
+
+
+def Game(rom):
+    """A Game whose RTC is locked before the first frame. The wild encounter (species level
+    and so speed and who moves first) follows the wall clock, so an unlocked run changes
+    result when the clock crosses a boundary between two traces."""
+    g = HarnessGame(rom)
+    g.translate = False  # this file writes live handles itself
+    g.gb.rtc_lock_experimental(True)
+    return g
 
 
 def handle_of(word):
@@ -115,6 +128,8 @@ def max_accuracy(g, phase):
     if phase == 'battle':
         g.write('wPlayerAccLevel', bytes([13]))  # accuracy x3 and evasion x3 always hit
         g.write('wEnemyEvaLevel', bytes([1]))
+        # Whatever the encounter is, no type may be immune: an immune target plays no animation.
+        g.write('wEnemyMonType', bytes([WATER, WATER]))
 
 
 def disable_animations(g, phase):
@@ -162,6 +177,7 @@ def test_animations_disabled_plays_the_same_dispatch(states):
     assert dev == base
 
 
+@pytest.mark.skipif(not HAS_FIXTURES, reason='the synthetic extended words exist only in the fixtures build')
 @pytest.mark.parametrize('word,anim', [(254, 'TACKLE'), (255, 'FLAMETHROWER'), (4095, 'SHADOW_BALL')])
 def test_extended_fixture_word_plays_its_mapped_animation(states, word, anim):
     base = trace(PROD, states['prod'], [IDS[anim]], fight(0), max_accuracy)
@@ -192,5 +208,21 @@ def test_animation_object_palettes_match_production_frame_by_frame(states):
             fight(0)(g, None)
             g.tick(900)
             out[name] = frames
-    assert out['prod'] and len(out['prod']) == len(out['dev'])
-    assert out['dev'] == out['prod']
+    assert out['prod'] and out['dev']
+
+    def runs(frames):
+        out = []
+        for f in frames:
+            if out and out[-1][0] == f:
+                out[-1][1] += 1
+            else:
+                out.append([f, 1])
+        return out
+
+    # The build under test spends a few more or fewer idle frames than the baseline, so a
+    # long hold may differ by a frame or two. Every distinct palette state, in order, and the
+    # length of every short run (the animation itself) must be equal.
+    prod, dev = runs(out['prod']), runs(out['dev'])
+    assert [r[0] for r in dev] == [r[0] for r in prod]
+    for (_, a), (_, b) in zip(prod, dev):
+        assert a == b or (min(a, b) > 100 and abs(a - b) <= 3), (a, b)

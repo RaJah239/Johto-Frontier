@@ -10,11 +10,13 @@ from pathlib import Path
 
 import pytest
 
-from harness import Game, HAS_MOVES
+from harness import Game, HAS_MOVES, HAS_FIXTURES
 from opening import reach_town
 from test_battle import call_rom_routine as call
 from test_m5c import static_ids, FIXTURE_ANIM, EXTENDED
 
+needs_fixtures = pytest.mark.skipif(not HAS_FIXTURES, reason='needs the synthetic extended words (make movedev)')
+RAW_MOVES = True  # these tests write live handles themselves (conftest)
 pytestmark = pytest.mark.skipif(not HAS_MOVES, reason='needs the DYNAMIC_MOVES build (make movedev)')
 IDS = static_ids()
 NUM_ATTACKS = 253
@@ -144,6 +146,7 @@ def check_records(g, ms):
             assert not r['carry'] and g.read('wStringBuffer2', 7) == moves_rom(g, m), m
 
 
+@needs_fixtures
 def test_extended_records_and_unresolved_zero_fill(town):
     with Game() as g:
         prep(g, town, PERM)
@@ -168,6 +171,7 @@ def name_of(g, handle):
     return raw
 
 
+@needs_fixtures
 def test_names_and_descriptions(town):
     with Game() as g:
         prep(g, town, PERM)
@@ -186,6 +190,7 @@ def test_names_and_descriptions(town):
         assert r['DE'] == d['DE'] and r['BC'] >> 8 == d['BC'] >> 8
 
 
+@needs_fixtures
 def test_set_fx_anim_move_and_dispatch(town):
     from test_m5c import resolve, script, BASE
     with Game() as g:
@@ -205,6 +210,7 @@ def test_set_fx_anim_move_and_dispatch(town):
             assert resolve(g, w) < NUM_ATTACKS + 1
 
 
+@needs_fixtures
 def test_static_to_live_acquisition_is_checked_and_stable(town):
     with Game() as g:
         prep(g, town, {})
@@ -374,9 +380,10 @@ def egg_matrix(g, state, dev):
     return out
 
 
+@needs_fixtures
 def test_egg_move_inheritance_matches_production(town):
     from pathlib import Path
-    prod = Path(__file__).parents[2] / 'johtofrontier.gbc'
+    prod = Path(__file__).parents[2] / 'johtofrontier_staticmoves.gbc'
     with Game(prod) as g:
         reach_town(g)
         base = egg_matrix(g, g.save_state(), False)
