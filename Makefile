@@ -22,7 +22,8 @@ rom_obj := \
 	gfx/sprites.o \
 	gfx/tilesets.o \
 
-# The normal builds use dynamic species handles (DYNAMIC_SPECIES).
+# The normal builds use dynamic species handles (DYNAMIC_SPECIES) and live move
+# handles (DYNAMIC_MOVES).
 johtofrontier_obj       := $(rom_obj:.o=.o)
 johtofrontier_debug_obj := $(rom_obj:.o=_debug.o)
 # Test-only builds: the dynamic build with synthetic species words 254..260
@@ -30,9 +31,12 @@ johtofrontier_debug_obj := $(rom_obj:.o=_debug.o)
 # baseline. Neither is a product.
 johtofrontier_fixtures_obj := $(rom_obj:.o=_fixtures.o)
 johtofrontier_static_obj   := $(rom_obj:.o=_static.o)
-# Development build of the handle-aware move engine (DYNAMIC_MOVES): fixtures plus
-# live move handles. Incomplete until M5d-3; never shipped.
+# Fixtures plus live move handles: the extended-move test build (synthetic words
+# 254..260 for species and moves). Never shipped.
 johtofrontier_movedev_obj  := $(rom_obj:.o=_movedev.o)
+# The approved pre-activation production (dynamic species, static move bytes), kept as
+# the static-move baseline for comparison. Never shipped.
+johtofrontier_staticmoves_obj := $(rom_obj:.o=_staticmoves.o)
 
 
 ### Build tools
@@ -64,6 +68,7 @@ d:               johtofrontier_debug.gbc
 fixtures:        johtofrontier_fixtures.gbc
 static:          johtofrontier_static.gbc
 movedev:         johtofrontier_movedev.gbc
+staticmoves:     johtofrontier_staticmoves.gbc
 
 clean: tidy
 	find gfx \
@@ -85,8 +90,9 @@ tidy:
 	      $(roms:.gbc=.map) \
 	      $(johtofrontier_obj) \
 	      $(johtofrontier_debug_obj) \
-	      $(johtofrontier_fixtures_obj) $(johtofrontier_static_obj) $(johtofrontier_movedev_obj) \
+	      $(johtofrontier_fixtures_obj) $(johtofrontier_static_obj) $(johtofrontier_movedev_obj) $(johtofrontier_staticmoves_obj) \
 	      johtofrontier_movedev.gbc johtofrontier_movedev.sym johtofrontier_movedev.map \
+	      johtofrontier_staticmoves.gbc johtofrontier_staticmoves.sym johtofrontier_staticmoves.map \
 	      johtofrontier_fixtures.gbc johtofrontier_fixtures.sym johtofrontier_fixtures.map \
 	      johtofrontier_static.gbc johtofrontier_static.sym johtofrontier_static.map \
 	      tests/storage/ram.o tests/storage/driver.o \
@@ -151,12 +157,21 @@ test-migration: johtofrontier.gbc baseline
 baseline:
 	tools/build_baseline.sh
 
-# Development move build: adapters and the playback comparison against production.
-.PHONY: test-movedev
-test-movedev: johtofrontier.gbc johtofrontier_movedev.gbc
+# Handle-aware move engine. test-moves runs it on the product build (static roster words,
+# against the static-move baseline); test-movedev runs the extended-word cases on the
+# fixtures build (synthetic words up to 4095).
+.PHONY: test-moves test-movedev
+test-moves: johtofrontier.gbc johtofrontier_staticmoves.gbc
+	$(TEST_PYTHON) -m pytest -q tests/emulator/test_m5d3.py \
+		tests/emulator/test_m5d1.py tests/emulator/test_m5d1_anim.py \
+		tests/emulator/test_m5d1_battle.py tests/emulator/test_m5d2.py \
+		tests/emulator/test_m5d2a.py tests/emulator/test_m5d2b.py tests/emulator/test_m5d2c.py
+
+test-movedev: johtofrontier_staticmoves.gbc johtofrontier_movedev.gbc
 	JF_ROM=johtofrontier_movedev.gbc $(TEST_PYTHON) -m pytest -q \
 		tests/emulator/test_m5d1.py tests/emulator/test_m5d1_anim.py \
-		tests/emulator/test_m5d1_battle.py tests/emulator/test_m5d2.py
+		tests/emulator/test_m5d1_battle.py tests/emulator/test_m5d2.py \
+		tests/emulator/test_m5d2a.py tests/emulator/test_m5d2b.py tests/emulator/test_m5d2c.py
 
 test-tools:
 	$(TEST_PYTHON) tools/test_content_tools.py
@@ -179,11 +194,12 @@ ifeq ($(DEBUG),1)
 RGBASMFLAGS += -E
 endif
 
-$(johtofrontier_obj):          RGBASMFLAGS += -D DYNAMIC_SPECIES
-$(johtofrontier_debug_obj):    RGBASMFLAGS += -D _DEBUG -D DYNAMIC_SPECIES
+$(johtofrontier_obj):          RGBASMFLAGS += -D DYNAMIC_SPECIES -D DYNAMIC_MOVES
+$(johtofrontier_debug_obj):    RGBASMFLAGS += -D _DEBUG -D DYNAMIC_SPECIES -D DYNAMIC_MOVES
 $(johtofrontier_fixtures_obj): RGBASMFLAGS += -D DYNAMIC_SPECIES -D SPECIES_FIXTURES
 $(johtofrontier_static_obj):   RGBASMFLAGS +=
 $(johtofrontier_movedev_obj):  RGBASMFLAGS += -D DYNAMIC_SPECIES -D SPECIES_FIXTURES -D DYNAMIC_MOVES
+$(johtofrontier_staticmoves_obj): RGBASMFLAGS += -D DYNAMIC_SPECIES
 
 rgbdscheck.o: rgbdscheck.asm
 	$(RGBASM) -o $@ $<
@@ -209,6 +225,7 @@ $(foreach obj, $(johtofrontier_debug_obj), $(eval $(call DEP,$(obj),$(obj:_debug
 $(foreach obj, $(johtofrontier_fixtures_obj), $(eval $(call DEP,$(obj),$(obj:_fixtures.o=.asm))))
 $(foreach obj, $(johtofrontier_static_obj), $(eval $(call DEP,$(obj),$(obj:_static.o=.asm))))
 $(foreach obj, $(johtofrontier_movedev_obj), $(eval $(call DEP,$(obj),$(obj:_movedev.o=.asm))))
+$(foreach obj, $(johtofrontier_staticmoves_obj), $(eval $(call DEP,$(obj),$(obj:_staticmoves.o=.asm))))
 
 # Dependencies for VC files that need to run scan_includes
 %.constants.sym: %.constants.asm $(shell tools/scan_includes %.constants.asm) $(preinclude_deps) | rgbdscheck.o
@@ -220,6 +237,7 @@ endif
 johtofrontier_opt         = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
 johtofrontier_fixtures_opt = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
 johtofrontier_movedev_opt = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
+johtofrontier_staticmoves_opt = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
 johtofrontier_static_opt  = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
 johtofrontier_debug_opt   = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x10 -r 3 -p 0
 
