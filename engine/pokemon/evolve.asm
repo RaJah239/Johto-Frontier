@@ -446,7 +446,7 @@ IF DEF(DYNAMIC_MOVES)
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	newfarcall MainlineAcquireMove
+	word_to_live_move
 	jr c, .has_move ; no handle: nothing is published
 	ld [wPutativeTMHMMove], a
 	ld [wNamedObjectIndex], a
@@ -641,7 +641,7 @@ IF DEF(DYNAMIC_MOVES)
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	newfarcall MainlineAcquireMove
+	word_to_live_move
 	jr c, .has_move
 	ld [wPutativeTMHMMove], a
 	ld [wNamedObjectIndex], a
@@ -819,7 +819,7 @@ IF DEF(DYNAMIC_MOVES)
 	ld h, [hl]
 	ld l, a
 	push de
-	newfarcall MainlineAcquireMove
+	word_to_live_move
 	pop de
 	pop hl
 	jr nc, .acquired

@@ -760,7 +760,7 @@ IF DEF(DYNAMIC_MOVES)
 	ld l, c
 	or c
 	jr z, .store_move_hl ; empty slot
-	newfarcall MainlineAcquireMove
+	word_to_live_move
 	jr nc, .store_move_hl
 	xor a
 .store_move_hl

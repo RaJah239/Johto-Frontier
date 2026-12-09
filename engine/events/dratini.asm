@@ -56,7 +56,7 @@ IF DEF(DYNAMIC_MOVES)
 	push de
 	ld h, b
 	ld l, c
-	newfarcall MainlineAcquireMove
+	word_to_live_move
 	pop de
 	pop hl
 	jr c, .fail

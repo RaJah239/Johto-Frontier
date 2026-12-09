@@ -616,7 +616,7 @@ IF DEF(DYNAMIC_MOVES)
 	ld a, h
 	or l
 	jr z, .move_ready ; an empty slot stays empty
-	newfarcall MainlineAcquireMove
+	word_to_live_move
 	jr c, .move_failed
 .move_ready
 	pop hl

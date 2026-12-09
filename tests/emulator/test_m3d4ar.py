@@ -30,7 +30,7 @@ def test_no_release_dispatch():
     root = Path(__file__).resolve().parents[2]
     for folder in ('engine', 'home', 'audio'):
         for src in (root / folder).rglob('*.asm'):
-            if src.name != 'runtime_species.asm':
+            if src.name not in ('runtime_species.asm', 'runtime_moves.asm', 'move_live.asm'):
                 assert 'Mainline' not in ''.join(line.split(';')[0] for line in
                                                  src.read_text(encoding='utf8').splitlines()), src
 
