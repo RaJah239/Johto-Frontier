@@ -132,7 +132,7 @@ test-regression: johtofrontier.gbc
 	$(TEST_PYTHON) -m pytest -q tests/emulator/test_save_reload.py tests/emulator/test_battle.py
 
 .PHONY: test-migration
-test-migration: johtofrontier.gbc
+test-migration: johtofrontier.gbc baseline
 	$(TEST_PYTHON) -m pytest -q \
 		tests/emulator/test_m2a.py tests/emulator/test_m2b.py \
 		tests/emulator/test_m3a.py tests/emulator/test_m3b_wild.py \
@@ -145,6 +145,17 @@ test-migration: johtofrontier.gbc
 		tests/emulator/test_m3d4b2.py tests/emulator/test_m3d4b3.py tests/emulator/test_m3d5.py \
 		tests/emulator/test_m4.py tests/emulator/test_m5a.py tests/emulator/test_m5b.py \
 		tests/emulator/test_m5c.py
+
+# The approved static-move baseline that test_m5b compares against.
+.PHONY: baseline
+baseline:
+	tools/build_baseline.sh
+
+# Development move build: adapters and the playback comparison against production.
+.PHONY: test-movedev
+test-movedev: johtofrontier.gbc johtofrontier_movedev.gbc
+	JF_ROM=johtofrontier_movedev.gbc $(TEST_PYTHON) -m pytest -q \
+		tests/emulator/test_m5d1.py tests/emulator/test_m5d1_anim.py
 
 test-tools:
 	$(TEST_PYTHON) tools/test_content_tools.py

@@ -5,6 +5,7 @@ validated but refused at the static live boundary: never truncated, never
 substituted, never published. Extended words exist only in the fixtures build.
 """
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -14,6 +15,8 @@ from opening import reach_town
 from test_battle import call_rom_routine as call
 from test_dynamic import bind
 
+# The approved baseline ROM is built by tools/build_baseline.sh (make baseline).
+BASE_DIR = Path(os.environ.get('JF_BASELINE_DIR', Path(__file__).parents[2] / 'build/baseline'))
 BASE = json.loads((Path(__file__).parent / 'fixtures/m3b_evos_baseline.json').read_text())
 NUM_ATTACKS = 253
 TACKLE, GROWL, LEER = 0xde, 0x53, 0x75
@@ -177,12 +180,12 @@ def test_egg_move_list_is_found_in_order_across_extended_words(town):
 def tmhm_old_table():
     """The pre-M5b byte table (one move per TM/HM/tutor slot) from the baseline build."""
     sym = {}
-    for line in Path('/tmp/base/johtofrontier.sym').read_text().splitlines():
+    for line in (BASE_DIR / 'johtofrontier.sym').read_text().splitlines():
         if line and not line.startswith(';'):
             addr, name = line.split()[:2]
             sym[name] = addr
     bank, addr = (int(x, 16) for x in sym['TMHMMoves'].split(':'))
-    rom = Path('/tmp/base/johtofrontier.gbc').read_bytes()
+    rom = (BASE_DIR / 'johtofrontier.gbc').read_bytes()
     off = bank * 0x4000 + addr - 0x4000
     out = []
     while rom[off]:
@@ -269,12 +272,12 @@ def test_trainer_extended_move_words_refuse_the_whole_party_before_insertion(tow
 def baseline_table(label, width=1):
     """Entries of a pre-M5b byte table from the baseline build, until its symbol's successor."""
     sym = {}
-    for line in Path('/tmp/base/johtofrontier.sym').read_text().splitlines():
+    for line in (BASE_DIR / 'johtofrontier.sym').read_text().splitlines():
         if line and not line.startswith(';'):
             addr, name = line.split()[:2]
             sym[name] = addr
     bank, addr = (int(x, 16) for x in sym[label].split(':'))
-    rom = Path('/tmp/base/johtofrontier.gbc').read_bytes()
+    rom = (BASE_DIR / 'johtofrontier.gbc').read_bytes()
     off = bank * 0x4000 + addr - 0x4000
     return rom, off
 
@@ -410,7 +413,7 @@ def test_overworld_level_up_check_agrees_with_the_menu_check(town):
                 assert lvlup_has(g, h, move, 'OW_CheckLvlUpMoves') == lvlup_has(g, h, move), (static, move)
 
 
-BASE_ROM = Path('/tmp/base/johtofrontier.gbc')
+BASE_ROM = BASE_DIR / 'johtofrontier.gbc'
 DEX_LVLUP, DEX_EGG, DEX_TMS, DEX_MTS = 2, 4, 5, 7
 
 
