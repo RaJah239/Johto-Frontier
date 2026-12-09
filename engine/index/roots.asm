@@ -86,7 +86,6 @@ MoveIndexRoots::
 	index_roots wBreedMon2Moves, 4, 1
 	index_roots wEggMonMoves, 4, 1
 	index_roots wBufferMonMoves, 4, 1
-	index_roots wEncodedBufferMonMoves, 4, 1
 	index_roots wTempMonMoves, 4, 1
 	index_roots wContestMonMoves, 4, 1
 	index_roots wBattleMonMoves, 4, 1

@@ -1029,6 +1029,15 @@ IF DEF(DYNAMIC_SPECIES)
 .bad_egg_species
 	ld [wBufferMonSpecies], a
 ENDC
+IF DEF(DYNAMIC_MOVES)
+	; The template's one move is a static ID: give it a live handle.
+	ld hl, TACKLE
+	newfarcall DynAcquireMoveWord
+	jr nc, .bad_egg_move
+	xor a ; no handle: the Bad Egg knows no move
+.bad_egg_move
+	ld [wBufferMonMoves], a
+ENDC
 	call SetTempPartyMonData
 	scf
 .done

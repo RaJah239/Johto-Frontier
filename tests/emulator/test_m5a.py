@@ -84,7 +84,7 @@ def test_names_and_descriptions_match_the_existing_tables(town):
         g.load_state(town)
         bank, table = g.symbol('MoveDescriptions')
         for move_id in range(1, NUM_ATTACKS + 1):
-            g.write('wNamedObjectIndex', bytes([move_id]))
+            g.write('wNamedObjectIndex', bytes([live_move(g, move_id)]))
             call(g, 'GetMoveName', wram_bank=1)
             want = bytes(g.read('wStringBuffer1', NAME_LENGTH))
             g.write('wStringBuffer1', b'\x00' * NAME_LENGTH)
@@ -149,7 +149,7 @@ def test_existing_get_move_data_offset_contract_is_unchanged(town):
         dest = g.symbol('wStringBuffer2')[1]
         for move_id in (1, 99, NUM_ATTACKS):
             g.write('wStringBuffer2', b'\x00' * MOVE_LENGTH)
-            call(g, 'GetMoveData', a=move_id - 1, de=dest, wram_bank=1)
+            call(g, 'GetMoveData', a=live_move(g, move_id) - 1, de=dest, wram_bank=1)
             assert bytes(g.read('wStringBuffer2', MOVE_LENGTH)) == moves_row(g, move_id)
 
 
@@ -226,15 +226,26 @@ def test_fixture_holes_and_markers_are_rejected(town, word):
 # a type, wSwitchIn*Move are 7-byte copies whose only identity is the first
 # byte already rooted: none of them needs a handle.
 MOVE_ENTRIES, MOVE_LOCKS, MOVE_RECENT, PENDING = 230, 18, 16, 1
-EXPECTED_ROOT_SLOTS = 172  # counted per descriptor, the conservative figure
-DISTINCT_ROOT_SLOTS = 168  # four slots are aliased by two descriptors
+EXPECTED_ROOT_SLOTS = 170  # counted per descriptor, the conservative figure
+DISTINCT_ROOT_SLOTS = 166  # four slots are aliased by two descriptors
 OWNER_SLOTS = {
     'party': 24, 'opponent party': 24, 'tower opponent originals': 24,
     'tower generation temp': 24, 'day care parents': 8, 'egg': 4,
     'box, temp and buffer mons': 8, 'contest mon': 4, 'odd egg': 4,
     'active battle mons': 8, 'wild mon': 4, 'player used moves': 4,
-    'move list buffer': 4, 'AI saved structs': 8, 'scalar move fields': 20,
+    'move list buffer': 4, 'AI saved structs': 8, 'scalar move fields': 18,
 }
+
+
+def live_move(g, move_id):
+    """The live byte for a static move: itself, or a handle bound to it (movedev)."""
+    from harness import HAS_MOVES
+    if not HAS_MOVES:
+        return move_id
+    from test_m5d1 import bind
+    g.write('wIndexActiveTables', bytes([0xa3]))
+    bind(g, move_id, 1)
+    return 1
 
 
 def parse_roots(g):
@@ -252,7 +263,7 @@ def test_root_layout_matches_the_owner_inventory(town):
         g.load_state(town)
         roots = parse_roots(g)
         slots = sum(count for _, _, count, _ in roots)
-        assert len(roots) == 50 and slots == EXPECTED_ROOT_SLOTS
+        assert len(roots) == 48 and slots == EXPECTED_ROOT_SLOTS
         assert sum(OWNER_SLOTS.values()) == EXPECTED_ROOT_SLOTS
         for bank, addr, count, stride in roots:
             assert 0 < count <= 255 and 0 < stride <= 255 and bank <= 7
@@ -261,8 +272,8 @@ def test_root_layout_matches_the_owner_inventory(town):
 
 def test_worst_case_simultaneous_live_bound_fits_the_move_table():
     retained = EXPECTED_ROOT_SLOTS + MOVE_LOCKS + MOVE_RECENT + PENDING
-    assert retained == 207
-    assert retained + 23 == MOVE_ENTRIES  # 23 spare handles after the worst case
+    assert retained == 205
+    assert retained + 25 == MOVE_ENTRIES  # 25 spare handles after the worst case
     # Counting every link slot as well would still fit while the link wire is
     # converted at the boundary and no battle, Tower or relearn list is live.
     assert EXPECTED_ROOT_SLOTS - OWNER_SLOTS['tower opponent originals'] \
