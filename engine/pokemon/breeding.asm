@@ -543,9 +543,19 @@ ENDC
 	call GetFarByte
 	ld c, a ; high byte
 	inc hl
+IF DEF(DYNAMIC_MOVES)
+	ld a, [de] ; a live handle: compare it with the learnset word
+	push hl
+	ld h, c
+	ld l, b
+	newfarcall DynLiveEqValue
+	pop hl
+	jr nz, .loop4
+ELSE
 	ld a, [de]
 	cp b
 	jr nz, .loop4
+ENDC
 	ld a, c
 	and a
 	jr nz, .loop4
@@ -571,9 +581,20 @@ ENDC
 	ld a, c
 	and a
 	jr nz, .loop5 ; an extended word never matches a static live move
+IF DEF(DYNAMIC_MOVES)
+	ld a, [de] ; a live handle: compare it with the TM/HM/tutor word
+	push hl
+	ld h, c
+	ld l, b
+	newfarcall DynLiveEqValue
+	pop hl
+	jr nz, .loop5
+	ld a, b ; the static identity: CanLearnTMHMMove takes no handle
+ELSE
 	ld a, [de]
 	cp b
 	jr nz, .loop5
+ENDC
 	ld [wPutativeTMHMMove], a
 	predef CanLearnTMHMMove
 	ld a, c

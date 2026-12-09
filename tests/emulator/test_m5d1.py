@@ -346,3 +346,37 @@ def test_dratini_gift_acquires_handles_atomically(town):
         run_ie(g, 'GiveDratini', frames=6000)
         assert list(g.read('wPartyMon1Moves', 4)) == [5, 6, 0, 0]
         assert list(g.read('wPartyMon1PP', 4)) == [1, 2, 0, 0]
+
+
+def egg_matrix(g, state, dev):
+    """GetEggMove carry for (species, parent move) over the baseline learnsets and TM list."""
+    from test_m5b import BASE as EVOS, old_learnset, sp, tmhm_old_table, inherits
+    tm = sorted(tmhm_old_table())
+    out = {}
+    for index, spec in enumerate(EVOS):
+        static = index + 1
+        if static == 8 or static % 4:
+            continue
+        g.load_state(state)
+        if dev:
+            prep(g, state, {})
+        h = sp(g, static)
+        learnset = [m for _, m in old_learnset(spec)]
+        for move in learnset[:4] + tm[:4] + [0]:
+            handle = move
+            if dev and move:
+                handle = 100 + move % 100
+                bind(g, move, handle)
+            out[(static, move)] = inherits(g, h, [handle], handle)
+    return out
+
+
+def test_egg_move_inheritance_matches_production(town):
+    from pathlib import Path
+    prod = Path(__file__).parents[2] / 'johtofrontier.gbc'
+    with Game(prod) as g:
+        reach_town(g)
+        base = egg_matrix(g, g.save_state(), False)
+    with Game() as g:
+        got = egg_matrix(g, town, True)
+    assert any(base.values()) and base == got

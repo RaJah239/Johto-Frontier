@@ -302,6 +302,29 @@ DynGetStaticMoveData::
 	pop bc
 	ret
 
+; A = live move byte, HL = a stable word value. Z when the live move resolves and its
+; word equals HL; NZ otherwise (an empty or unresolved slot never matches). Preserves
+; BC, DE, HL.
+DynLiveEqValue::
+	push bc
+	push de
+	push hl
+	call MoveLiveWord
+	jr c, .different
+	ld a, b
+	cp h
+	jr nz, .different
+	ld a, c
+	cp l
+	jr .done
+.different
+	or 1
+.done
+	pop hl
+	pop de
+	pop bc
+	ret
+
 ; A = live move byte, HL -> a ROM or RAM stable word (low, high). Z when the live
 ; move resolves and its word equals it; NZ otherwise (an empty or unresolved slot
 ; never matches). Preserves BC, DE, HL.
