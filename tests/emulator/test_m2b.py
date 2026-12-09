@@ -304,8 +304,8 @@ def test_seeded_random_reference_model(p, d):
 def test_nested_api_rejected_during_collection(p, d):
     p.init()
     h = p.alloc(d, 0x4321)
-    p.game.write("wPartyMon1Species" if d.name == "Pokemon" else "wPartyMon1Moves",
-                 bytes([h]))
+    p.game.write_raw("wPartyMon1Species" if d.name == "Pokemon" else "wPartyMon1Moves",
+                     bytes([h]))  # a live handle, never translated
     bank, mark = p.game.symbol("_" + d.name + "TableGarbageCollection.mark")
     original = bytes(p.gb.memory[bank, mark:mark + 4])
     assert original == bytes.fromhex("d5 5f f0 70")

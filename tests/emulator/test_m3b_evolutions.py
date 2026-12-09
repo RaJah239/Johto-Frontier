@@ -2,7 +2,7 @@
 import pytest
 from pathlib import Path
 import json
-from harness import Game, live_species, species_word
+from harness import Game, live_species, species_word, HAS_FIXTURES, HAS_MOVES
 from opening import reach_town
 from test_battle import call_rom_routine
 
@@ -25,6 +25,8 @@ def test_all_evolution_targets_and_learnsets_and_skips(town_state):
         g.load_state(town_state)
         bank,base=g.symbol('EvosAttacksPointers')
         for i,spec in enumerate(BASE):
+            if (HAS_FIXTURES or HAS_MOVES) and i+1==8:
+                continue  # the fixture builds replace record 8 (extended evolutions)
             data=bytes(g.gb.memory[bank,base+i*2:base+i*2+2])
             address=int.from_bytes(data,'little')
             expected=wordify_learnset(bytes.fromhex(spec['data']),spec['skip'])

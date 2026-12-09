@@ -95,6 +95,11 @@ class Game:
         raw = self.read_raw("wMoveIndexTableEntries", 460)
         return [int.from_bytes(raw[i:i + 2], "little") for i in range(0, 460, 2)]
 
+    def write_raw(self, name, data):
+        """Write bytes untranslated (a handle, not a static move ID)."""
+        bank, address = self.symbol(name)
+        self.gb.memory[bank, address:address + len(data)] = data
+
     def read_raw(self, name, length=1):
         bank, address = self.symbol(name)
         return bytes(self.gb.memory[bank, address:address + length])
