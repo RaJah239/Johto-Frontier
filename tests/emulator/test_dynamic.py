@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DYN = ROOT / 'johtofrontier_fixtures.gbc'
 os.environ.setdefault('JF_ROM', str(DYN))
 
-from harness import Game, ROM, HAS_FIXTURES, STATIC  # noqa: E402
+from harness import Game, ROM, HAS_FIXTURES, HAS_MOVES, STATIC  # noqa: E402
 from test_battle import call_rom_routine  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not HAS_FIXTURES, reason='needs the fixtures build')
@@ -555,7 +555,8 @@ def test_tower_generation_remembers_static_ids_never_handles():
         g.write('wBTChoiceOfLvlGroup', b'\x01')
         g.write('sBTTrainers', b'\xff' * 7)
         g.write('sNrOfBeatenBattleTowerTrainers', b'\x00')
-        call_rom_routine(g, 'LoadOpponentTrainerAndPokemon')
+        # The move build acquires the generated moves through the mainline gate.
+        call_rom_routine(g, 'LoadOpponentTrainerAndPokemon', ie=1 if HAS_MOVES else 0)
         assert not g.gb.register_file.F & 0x10
         _, base = g.symbol('wBT_OTMon1')
         stride = g.symbol('wBT_OTMon2')[1] - base
@@ -943,7 +944,7 @@ def test_forced_collection_tower_generation_keeps_party_and_opponents():
         g.write('sBTTrainers', b'\xff' * 7)
         g.write('sNrOfBeatenBattleTowerTrainers', b'\x00')
         fill_table(g, {starter})
-        call_rom_routine(g, 'LoadOpponentTrainerAndPokemon')
+        call_rom_routine(g, 'LoadOpponentTrainerAndPokemon', ie=1 if HAS_MOVES else 0)
         assert not g.gb.register_file.F & 0x10
         assert table_word(g, g.read('wPartySpecies')[0]) == word
         _, base = g.symbol('wBT_OTMon1')
