@@ -2,7 +2,7 @@
 import pytest
 from pathlib import Path
 import json
-from harness import Game, IS_DYNAMIC, live_species, species_word
+from harness import Game, IS_DYNAMIC, HAS_MOVES, HAS_FIXTURES, live_species, species_word
 from opening import reach_town
 from test_battle import call_rom_routine
 
@@ -26,8 +26,8 @@ def test_script_species_full_word_reserved_and_explicit_stop(town_state):
             script_operand(g,[value&255,value>>8,0xaa])
             before=g.read('wIndexInfrastructure',803)
             call_rom_routine(g,'GetScriptSpecies',bc=0x1357,de=0x2468,hl=0x3333)
-            valid=value in (0,1,253,0xfffe)
-            assert bool(g.gb.register_file.F&16)!=valid
+            valid=value in (0,1,253,0xfffe) or (HAS_FIXTURES and value in (254,255,256,257)) # installed fixture words
+            assert bool(g.gb.register_file.F&16)!=valid,value
             # handle builds return the live byte bound to the word
             got=species_word(g,g.gb.register_file.A) if valid else g.gb.register_file.A
             assert got==(254 if value==0xfffe else value if valid else 0)
@@ -75,7 +75,7 @@ def test_trade_source_fields_and_word_attributes(town_state):
                 assert species_word(g,g.gb.register_file.A)==old[index*32+offset]
                 assert (g.gb.register_file.B,g.gb.register_file.C)==(0x13,0x57)
         bank,address=g.symbol('NPCTrades')
-        g.gb.memory[bank,address+1:address+3]=[1,1]
+        g.gb.memory[bank,address+1:address+3]=[0xff,1]
         g.write('wJumptableIndex',b'\x00')
         call_rom_routine(g,'GetTradeSpecies',de=1)
         assert g.gb.register_file.F&16 and g.gb.register_file.A==0
@@ -96,7 +96,7 @@ def test_every_odd_egg_record_and_decoder_preserves_live_layout(town_state):
             want=bytearray(old[index*size:index*size+size]);want[0]=live_species(g,want[0])
             assert g.read('wOddEgg',size)==bytes(want)
         before=g.read('wOddEgg',size)
-        g.gb.memory[bank,address:address+2]=[1,1]
+        g.gb.memory[bank,address:address+2]=[0xff,1]
         call_rom_routine(g,'DecodeOddEgg',hl=address)
         assert g.gb.register_file.F&16
         assert g.read('wOddEgg',size)==before
@@ -111,7 +111,7 @@ def test_givepoke_optional_names_and_giveegg_consume_complete_records(town_state
         g.gb.memory[6,0x4100:0x410b]=nickname
         g.gb.memory[6,0x4120:0x412b]=ot
         script_operand(g,[2,0,20,7,1,0,0x41,0x20,0x41,0xaa])
-        call_rom_routine(g,'Script_givepoke')
+        call_rom_routine(g,'Script_givepoke',ie=1 if HAS_MOVES else 0)
         assert g.read('wPartyCount')[0]==count+1
         assert species_word(g,g.read('wPartySpecies',count+1)[count])==2
         assert g.read('wScriptPos',2)==b'\x09\x40'
@@ -119,14 +119,14 @@ def test_givepoke_optional_names_and_giveegg_consume_complete_records(town_state
         assert species_word(g,g.read('wPartyMon'+str(count+1)+'Species')[0])==2
         assert g.read('wPartyMonNicknames',(count+1)*11)[count*11:(count+1)*11]==nickname
         script_operand(g,[3,0,5,0xaa])
-        call_rom_routine(g,'Script_giveegg')
+        call_rom_routine(g,'Script_giveegg',ie=1 if HAS_MOVES else 0)
         assert g.read('wPartyCount')[0]==count+2
         assert g.read('wPartySpecies',count+2)[count+1]==254
         assert species_word(g,g.read('wPartyMon'+str(count+2)+'Species')[0])==3
         assert g.read('wScriptPos',2)==b'\x03\x40'
-        script_operand(g,[1,1,20,0,0,0xaa])
+        script_operand(g,[0xff,1,20,0,0,0xaa])
         before=g.read('wPartyCount')
-        call_rom_routine(g,'Script_givepoke')
+        call_rom_routine(g,'Script_givepoke',ie=1 if HAS_MOVES else 0)
         assert g.read('wPartyCount')==before
         assert g.read('wScriptMode')==b'\x00'
 

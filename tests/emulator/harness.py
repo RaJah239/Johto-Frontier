@@ -76,7 +76,12 @@ class Game:
 
     def read(self, name, length=1):
         bank, address = self.symbol(name)
-        raw = bytes(self.gb.memory[bank, address:address + length])
+        if address < 0x8000 and address + length > 0x7fff:
+            # PyBoy rejects a ROM-bank slice ending at 0x8000; read the last byte alone
+            raw = bytes(self.gb.memory[bank, address:0x7fff]) + bytes([self.gb.memory[bank, 0x7fff]])
+            raw = raw[:length]
+        else:
+            raw = bytes(self.gb.memory[bank, address:address + length])
         if TRANSLATE_MOVES and re.fullmatch(MOVE_LABELS, name):
             return bytes(self._move_static(b) for b in raw)
         return raw
