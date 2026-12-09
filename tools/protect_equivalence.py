@@ -16,7 +16,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests/emulator"))
-from harness import Game, ROM, rom_is_dynamic
+from harness import Game, ROM, rom_is_dynamic, HAS_MOVES
 from opening import reach_town
 from battle_setup import queue_warp
 
@@ -109,6 +109,19 @@ def run(phases=(0, 7, 15)):
                     cell = game.gb.memory[1, base + offset]
                     if cell not in (0, 0xff):
                         game.gb.memory[1, base + offset] = live_species(game, cell)
+        if HAS_MOVES:
+            # The fixture holds static move IDs; the move build keeps handles.
+            def bind_moves(label, count):
+                bank, address = game.symbol(label)
+                for i in range(count):
+                    for j in range(4):
+                        value = game.gb.memory[bank, address + i * 48 + j]
+                        if value:
+                            game.gb.memory[bank, address + i * 48 + j] = game._move_handle(value)
+            bind_moves("wBattleMonMoves", 1)
+            bind_moves("wEnemyMonMoves", 1)
+            bind_moves("wPartyMon1Moves", 6)
+            bind_moves("wOTPartyMon1Moves", 6)
         battle = game.save_state()
         durations = {}
         for phase in phases:

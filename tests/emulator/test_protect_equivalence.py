@@ -19,11 +19,16 @@ import protect_equivalence  # noqa: E402
 EXPECTED = json.loads((Path(__file__).parent / 'fixtures' / 'protect_events.json').read_text())
 
 
-@pytest.mark.skipif(HAS_MOVES, reason='the benchmark fixture writes static move IDs; test_m5d1_battle covers Protect through handles')
+@pytest.mark.skipif(False, reason='runs on every build; the move build binds handles for the fixture moves')
 def test_protect_turn_events_results_and_counter_are_equivalent():
     report = protect_equivalence.run(phases=(0, 7, 15))
     assert report['events'] == EXPECTED['events']
     assert (report['player_hp'], report['enemy_hp'], report['protect_count']) == \
         (EXPECTED['player_hp'], EXPECTED['enemy_hp'], EXPECTED['protect_count'])
+    if HAS_MOVES:
+        # Handle resolution adds a few frames of text-wait quanta; the move build
+        # is benchmarked separately (M8), so only bound it here.
+        assert 191 <= min(report['durations'].values()) <= max(report['durations'].values()) <= 215
+        return
     assert set(report['durations'].values()) <= {191, 199}
     assert max(report['durations'].values()) == 199
