@@ -6,7 +6,7 @@ words above 253 need the fixtures build.
 """
 import pytest
 
-from harness import Game, ROM, IS_DYNAMIC, HAS_FIXTURES
+from harness import Game, ROM, IS_DYNAMIC, HAS_FIXTURES, HAS_MOVES
 from opening import reach_town
 from test_battle import call_rom_routine
 
@@ -69,7 +69,8 @@ def setup_pair(g, mon1, mon2):
 
 
 def init_breeding(g):
-    call_rom_routine(g, 'DayCare_InitBreeding', wram_bank=1, frames=2000)
+    # The development move build acquires the egg's move handles through the mainline gate.
+    call_rom_routine(g, 'DayCare_InitBreeding', wram_bank=1, frames=2000, ie=1 if HAS_MOVES else 0)
     assert g.read('wDayCareMan')[0] & 0x20, 'pair not compatible'
     return g.read('wEggMonSpecies')[0]
 

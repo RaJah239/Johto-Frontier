@@ -1,5 +1,6 @@
 """Scoped species GC. All dynamic calls use private PyBoy state."""
 import pytest
+from harness import HAS_FIXTURES, HAS_MOVES
 from test_m2b import DOMAINS, p, state  # shared fixtures
 from test_battle import call_rom_routine
 from test_m3b_gifts import script_operand
@@ -144,7 +145,12 @@ def test_hidden_register_pin_and_stale_binding_after_reuse(p):
 
 def test_installed_membership_owner_and_interrupt_rejection(p):
     p.init()
+    # The fixture species words (254..260, 331, 512) are installed in the
+    # fixtures and development move builds: only the others are invalid there.
+    fixtures = HAS_FIXTURES or HAS_MOVES
     for invalid in (0, 254, 255, 256, 257, 512, 513, 0xfffd, 0xfffe, 0xffff):
+        if fixtures and invalid in (254, 255, 256, 257, 512):
+            continue
         before = p.state()
         assert p.call(ACQUIRE, a=1, hl=invalid) == (0, 0, True)
         assert p.state() == before
