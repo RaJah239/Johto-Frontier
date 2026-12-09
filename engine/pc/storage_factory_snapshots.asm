@@ -88,8 +88,18 @@ StorageCaptureFactorySnapshot::
 	ld b, 4
 .move
 	call StorageReadLiveByte
+IF DEF(DYNAMIC_MOVES)
+	and a
+	jr z, .move_ok ; no move
+	push bc
+	newfarcall MoveLiveWord ; a bound handle resolves to an installed word
+	pop bc
+	jmp c, StorageReferenceFailure
+.move_ok
+ELSE
 	cp NUM_ATTACKS + 1
 	jmp nc, StorageReferenceFailure
+ENDC
 	inc hl
 	dec b
 	jr nz, .move
@@ -159,10 +169,25 @@ StorageCaptureFactorySnapshot::
 	ld a, [hl]
 	ld [STORAGE_STAGE + 49], a
 FOR storage_factory_move, 0, 4
+IF DEF(DYNAMIC_MOVES)
+	; The live byte is a handle: keep the stable word, never the handle.
+	ld bc, 0
+	ld a, [STORAGE_STAGE + 2 + storage_factory_move]
+	and a
+	jr z, .word_ok\@
+	newfarcall MoveLiveWord
+	jmp c, StorageReferenceFailure
+.word_ok\@
+	ld a, c
+	ld [STORAGE_STAGE + 50 + storage_factory_move * 2], a
+	ld a, b
+	ld [STORAGE_STAGE + 51 + storage_factory_move * 2], a
+ELSE
 	ld a, [STORAGE_STAGE + 2 + storage_factory_move]
 	ld [STORAGE_STAGE + 50 + storage_factory_move * 2], a
 	xor a
 	ld [STORAGE_STAGE + 51 + storage_factory_move * 2], a
+ENDC
 ENDR
 	ld hl, STORAGE_STAGE
 	call StorageFactoryEncodeMember
@@ -180,7 +205,11 @@ ENDR
 	inc [hl]
 	ld a, [hl]
 	cp 6
+IF DEF(DYNAMIC_MOVES)
+	jmp c, .member
+ELSE
 	jr c, .member
+ENDC
 	call StorageFactorySnapshotBase
 	ld de, 296
 	add hl, de
