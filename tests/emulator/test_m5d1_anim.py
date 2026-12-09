@@ -79,7 +79,11 @@ def trace(rom, state, words, scenario, extra=None):
 
         def frame(_):
             if events:
-                snap = hashlib.md5(bytes(g.gb.memory[oam[0], oam[1]:oam[1] + 160])).hexdigest()[:8]
+                # OAM and the WRAM bank in force: a nested farcall that failed to restore
+                # a bank would show here. Palette bytes vary with the wild mon and the
+                # time of day between runs, so palettes are compared separately below.
+                state = bytes(g.gb.memory[oam[0], oam[1]:oam[1] + 160]) + bytes([g.gb.memory[0xFF70] & 7])
+                snap = hashlib.md5(state).hexdigest()[:8]
                 if snap not in events[-1][2]:
                     events[-1][2].append(snap)
 
@@ -166,3 +170,27 @@ def test_extended_fixture_word_plays_its_mapped_animation(states, word, anim):
     own = IDS[anim].to_bytes(2, 'little').hex()
     mine = [e for e in base if e[0] == own]
     assert mine and all(e in dev for e in mine)
+
+
+def test_animation_object_palettes_match_production_frame_by_frame(states):
+    """Same wild battle state and RTC, same move: every frame's OBJ palettes (custom
+    animation palettes included) and the WRAM bank are equal between the builds."""
+    out = {}
+    for name, rom in (('prod', PROD), ('dev', DEV)):
+        with Game(rom) as g:
+            g.load_state(states[name])
+            words = [IDS['FLAMETHROWER']]
+            if rom == DEV:
+                prep_dev(g, words)
+            lead = bytes([handle_of(words[0]) if rom == DEV else words[0]]) + bytes(3)
+            g.write('wPartyMon1Moves', lead)
+            g.write('wPartyMon1PP', bytes([5, 0, 0, 0]))
+            ob, frames = g.symbol('wOBPals1'), []
+            g.gb.hook_register(*g.symbol('DoBattleAnimFrame'), lambda _: frames.append(
+                (g.gb.memory[0xFF70] & 7, bytes(g.gb.memory[ob[0], ob[1]:ob[1] + 64]))), None)
+            start_wild_battle(g)
+            fight(0)(g, None)
+            g.tick(900)
+            out[name] = frames
+    assert out['prod'] and len(out['prod']) == len(out['dev'])
+    assert out['dev'] == out['prod']
