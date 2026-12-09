@@ -118,7 +118,7 @@ def test_unavailable_high_species_fails_before_party_insertion(town_state):
         g.write('wOTPartyCount',b'\x00')
         g.write('wOtherTrainerType',b'\x00')
         g.write('wTrainerGroupBank',b'\x06')
-        g.gb.memory[6,0x4000:0x4004]=[50,1,1,255]
+        g.gb.memory[6,0x4000:0x4004]=[50,0xff,1,255]
         call_rom_routine(g,'ReadTrainerPartyPieces',a=0,de=0x4000)
         assert g.gb.register_file.F&16
         assert g.read('wOTPartyCount')==b'\x00'
