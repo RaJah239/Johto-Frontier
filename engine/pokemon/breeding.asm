@@ -562,11 +562,11 @@ IF DEF(DYNAMIC_MOVES)
 	newfarcall DynLiveEqValue
 	pop hl
 	jr nz, .loop4
+	jr .done_carry ; the same word, whatever its width
 ELSE
 	ld a, [de]
 	cp b
 	jr nz, .loop4
-ENDC
 	ld a, c
 	and a
 	jr nz, .loop4
@@ -574,6 +574,7 @@ ENDC
 	cp NUM_ATTACKS + 1
 	jr c, .done_carry ; same word: a static move
 	jr .loop4
+ENDC
 
 .inherit_tmhm
 	ld hl, TMHMMoves
@@ -589,9 +590,6 @@ ENDC
 	and b
 	inc a
 	jr z, .done ; $ffff terminator
-	ld a, c
-	and a
-	jr nz, .loop5 ; an extended word never matches a static live move
 IF DEF(DYNAMIC_MOVES)
 	ld a, [de] ; a live handle: compare it with the TM/HM/tutor word
 	push hl
@@ -600,14 +598,19 @@ IF DEF(DYNAMIC_MOVES)
 	newfarcall DynLiveEqValue
 	pop hl
 	jr nz, .loop5
-	ld a, b ; the static identity: CanLearnTMHMMove takes no handle
+	ld a, [de] ; matched by its full word: the live form of the species check
+	ld [wPutativeTMHMMove], a
+	farcall CanLearnTMHMLive
 ELSE
+	ld a, c
+	and a
+	jr nz, .loop5 ; an extended word never matches a static live move
 	ld a, [de]
 	cp b
 	jr nz, .loop5
-ENDC
 	ld [wPutativeTMHMMove], a
 	predef CanLearnTMHMMove
+ENDC
 	ld a, c
 	and a
 	jr z, .done
