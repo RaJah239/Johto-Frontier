@@ -224,7 +224,11 @@ MoveDetailsMenuPartyMonHeader:
 MoveDetailsMenuPartyMonData:
 	db SCROLLINGMENU_DISPLAY_ARROWS | SCROLLINGMENU_ENABLE_FUNCTION3
 	db 4, SCREEN_WIDTH + 2
+IF DEF(DYNAMIC_MOVES)
+	db SCROLLINGMENU_ITEMS_RANK ; wd002 holds the size and the offered set, see MoveList_Build
+ELSE
 	db SCROLLINGMENU_ITEMS_NORMAL
+ENDC
 	dba wd002
 	dba MoveDetailsMenu_PrintMoveName
 	dba MoveDetailsMenu_PrintPP

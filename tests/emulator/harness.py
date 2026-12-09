@@ -233,3 +233,15 @@ def read_identity(game, name, size):
     if name == "wPartySpecies":
         return tuple(species_word(game, b) for b in data)
     return data
+
+
+def reminder_ordinals(game):
+    """The Reminder / Egg Master list in wd002 (M6b): the 1-based source ordinals of the
+    offered moves in order, with bit 7 set for an egg list. The list is a count, a kind
+    byte and a bitmap of offered source entries; the menu's item N is the Nth of them."""
+    raw = bytes(game.read('wd002', 34))
+    if raw[0] == 0:  # nothing offered (or refused): the bitmap is not meaningful
+        return []
+    ordinals = [o + 1 | raw[1] for o in range(250) if raw[2 + o // 8] >> (o % 8) & 1]
+    assert len(ordinals) == raw[0], (raw[0], ordinals)
+    return ordinals

@@ -467,17 +467,25 @@ MoveReminderPaymentReceivedText:
 	prompt
 
 IF DEF(DYNAMIC_MOVES)
-; ---- Stable-word move lists (development build) ----
-; The Move Reminder and Egg Master lists in wd002 hold one byte per offered move:
-; the 1-based ordinal of its entry in the species' level-up learnset (D = 0), or
-; MOVE_LIST_EGG | ordinal for its egg-move list. A word is read from the source
-; only when it is shown or chosen, so no handle is held for browsing and a word
-; above 255 is never truncated. wd002 holds the count, up to MOVE_LIST_CAP
-; entries and the $ff terminator.
+; ---- Stable-word move lists ----
+; The Move Reminder and Egg Master offer the entries of one source: the species'
+; level-up learnset (D = 0) or its egg-move list (D = MOVE_LIST_EGG). Nothing but the
+; offered set is stored, in wd002:
+;   +0 the number of offered moves (the menu's list size)
+;   +1 the source kind, 0 or MOVE_LIST_EGG
+;   +2 a bitmap of the offered source entries, bit (ordinal - 1) for the 1-based
+;      ordinal of the entry in its source (MOVE_LIST_BYTES bytes)
+; The menu runs on SCROLLINGMENU_ITEMS_RANK: its item N is the Nth offered move.
+; A word is read from the source only when it is shown or chosen, so no handle is
+; held for browsing and a word above 255 is never truncated.
+; Capacity: a source of up to MOVE_LIST_MAX entries, every one of which may be offered
+; (250 moves), in the same 34 bytes; a longer source is refused whole (nothing is
+; offered), never cut short. tools/content_tools.py rejects such a source at build time.
 DEF MOVE_LIST_EGG EQU $80
-DEF MOVE_LIST_MAX EQU 126
-DEF MOVE_LIST_CAP EQU 52
-	assert MOVE_LIST_CAP + 2 <= $36
+DEF MOVE_LIST_MAX EQU 250
+DEF MOVE_LIST_BYTES EQU (MOVE_LIST_MAX + 7) / 8
+	assert MOVE_LIST_BYTES + 2 <= $36
+	assert LOW(wd002 + 2) + MOVE_LIST_BYTES < $100
 
 MoveList_Start:
 ; D = list kind. wCurPartyMon's source -> HL = its first entry. Preserves BC, DE.
@@ -559,23 +567,60 @@ MoveList_ReadEntry:
 	scf
 	ret
 
+MoveList_BitPos:
+; A = a source ordinal (1..MOVE_LIST_MAX) -> HL = the bitmap byte, A = its bit's mask.
+; Clobbers C.
+	dec a
+	ld c, a
+	srl a
+	srl a
+	srl a
+	add LOW(wd002 + 2)
+	ld l, a
+	ld h, HIGH(wd002)
+	ld a, c
+	and 7
+	ld c, a
+	ld a, 1
+	ret z
+.shift
+	sla a
+	dec c
+	jr nz, .shift
+	ret
+
 MoveList_OrdinalWord:
-; A = a list byte -> BC = its word. Carry and BC = 0 when it no longer resolves.
-	ld e, a
-	and MOVE_LIST_EGG
-	ld d, a
-	ld a, e
-	and MOVE_LIST_EGG - 1
-	ld e, a
+; A = a menu item (the rank of an offered move, 1..n) -> BC = its word. Carry and
+; BC = 0 when it no longer resolves. Clobbers A, D, E, HL.
+	and a
 	jr z, .none
+	push af
+	ld a, [wd002 + 1]
+	ld d, a
 	call MoveList_Start
+	ld e, 0
 .next
 	call MoveList_ReadEntry
-	jr c, .none
-	dec e
-	jr nz, .next
+	jr c, .gone
+	inc e
+	push bc
+	push hl
+	ld a, e
+	call MoveList_BitPos
+	and [hl]
+	pop hl
+	pop bc
+	jr z, .next ; not offered
+	pop af
+	dec a
+	jr z, .found
+	push af
+	jr .next
+.found
 	and a
 	ret
+.gone
+	pop af
 .none
 	ld bc, 0
 	scf
@@ -663,7 +708,14 @@ MoveList_Build:
 	ld hl, wd002
 	xor a
 	ld [hli], a
-	ld [hl], $ff
+	ld a, d
+	ld [hli], a
+	ld c, MOVE_LIST_BYTES
+	xor a
+.clear
+	ld [hli], a
+	dec c
+	jr nz, .clear
 	ld a, MON_LEVEL
 	call GetPartyParamLocation
 	ld a, [hl]
@@ -674,7 +726,7 @@ MoveList_Build:
 .loop
 	ld a, e
 	cp MOVE_LIST_MAX
-	jr nc, .done
+	jr nc, .last
 	call MoveList_ReadEntry
 	jr c, .done
 	inc e
@@ -698,22 +750,21 @@ MoveList_Build:
 	call MoveList_EarlierSame
 	pop hl
 	jr c, .loop
-	ld a, [wd002]
-	cp MOVE_LIST_CAP
-	jr nc, .done
 	push hl
-	ld c, a
-	inc a
-	ld [wd002], a
-	ld b, 0
-	ld hl, wd002 + 1
-	add hl, bc
 	ld a, e
-	or d
-	ld [hli], a
-	ld [hl], $ff
+	call MoveList_BitPos
+	or [hl]
+	ld [hl], a
+	ld hl, wd002
+	inc [hl]
 	pop hl
 	jr .loop
+.last
+; every ordinal is used: the source must end here, or the list cannot be shown whole
+	call MoveList_ReadEntry
+	jr c, .done
+	xor a
+	ld [wd002], a
 .done
 	pop hl
 	ld a, [wd002]

@@ -9,7 +9,7 @@ import re
 
 import pytest
 
-from harness import Game, HAS_MOVES, HAS_FIXTURES
+from harness import Game, HAS_MOVES, HAS_FIXTURES, reminder_ordinals
 from opening import reach_town
 from test_m5c import static_ids
 from test_m5b import sp
@@ -506,7 +506,7 @@ def build_list(g, entry):
     g.tick(60)
     assert done(g)
     n = g.read('wd002')[0]
-    return n, list(g.read('wd002', 2 + n))[1:], g.ret
+    return n, reminder_ordinals(g) + [0xff], g.ret
 
 
 @needs_fixtures
@@ -518,8 +518,8 @@ def test_reminder_list_orders_filters_and_resolves_words(town):
         assert lst == [1, 2, 4, 8, 9, 0xff] and n == 5
         assert not ret.get('zero', False)
         words = []
-        for item in lst[:-1]:
-            start(g, 'MoveList_OrdinalWord', a=item)
+        for rank in range(1, n + 1):  # the menu's item N is the Nth offered move
+            start(g, 'MoveList_OrdinalWord', a=rank)
             g.tick(40)
             assert done(g) and not g.ret['carry']
             words.append(g.ret['BC'])
@@ -670,8 +670,8 @@ def test_egg_list_orders_filters_and_resolves_words(town):
         n, lst, ret = build_list(g, 'GetRemindableEggMoves')
         assert lst == [0x81, 0x82, 0x84, 0x87, 0x88, 0xff] and n == 5 and not ret['zero']
         words = []
-        for item in lst[:-1]:
-            start(g, 'MoveList_OrdinalWord', a=item)
+        for rank in range(1, n + 1):
+            start(g, 'MoveList_OrdinalWord', a=rank)
             g.tick(40)
             assert done(g) and not g.ret['carry']
             words.append(g.ret['BC'])

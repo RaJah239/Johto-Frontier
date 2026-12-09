@@ -542,8 +542,10 @@ ScrollingMenu_GetListItemCoordAndFunctionArgs:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	inc hl ; items
 	ld a, [wMenuData_ScrollingMenuItemFormat]
+	cp SCROLLINGMENU_ITEMS_RANK
+	jr z, .rank
+	inc hl ; items
 	cp SCROLLINGMENU_ITEMS_NORMAL
 	jr z, .got_spacing
 	cp SCROLLINGMENU_ITEMS_QUANTITY
@@ -558,6 +560,28 @@ ScrollingMenu_GetListItemCoordAndFunctionArgs:
 	inc hl
 	ld a, [wMenuData_ItemsPointerBank]
 	call GetFarByte
+	ld [wMenuSelectionQuantity], a
+	pop hl
+	pop de
+	ret
+
+.rank
+; Row E is item E + 1 while E is inside the list, -1 (the terminator) at the end
+; and 0 past it, as a stored list would read. Only the size byte is stored.
+	ld a, [wScrollingMenuListSize]
+	cp e
+	ld a, -1
+	jr z, .rank_got
+	jr c, .rank_past
+	ld a, e
+	inc a
+	jr .rank_got
+.rank_past
+	xor a
+.rank_got
+	ld [wMenuSelection], a
+	ld [wCurItem], a
+	xor a
 	ld [wMenuSelectionQuantity], a
 	pop hl
 	pop de

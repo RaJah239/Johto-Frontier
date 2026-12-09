@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from harness import Game, HAS_FIXTURES, HAS_MOVES, TRANSLATE_MOVES, IS_DYNAMIC, live_species
+from harness import Game, HAS_FIXTURES, HAS_MOVES, TRANSLATE_MOVES, IS_DYNAMIC, live_species, reminder_ordinals
 from opening import reach_town
 from test_battle import call_rom_routine as _call
 from test_dynamic import bind
@@ -125,13 +125,12 @@ def remind(g, handle, level, known=()):
     g.write('wPartyMon1Level', bytes([level]))
     g.write('wPartyMon1Moves', bytes(list(known) + [0] * (4 - len(known))))
     call(g, 'GetRemindableMoves', wram_bank=1, frames=6000)
+    if HAS_MOVES:  # M5d-2b/M6b: the offered learnset ordinals, resolved to moves
+        return [ordinal_word(g, 'learn', handle, o) for o in reminder_ordinals(g)]
     lst = bytes(g.read('wd002', 20))
     n = lst[0]
     assert lst[1 + n] == 0xff
-    out = list(lst[1:1 + n])
-    if HAS_MOVES:  # M5d-2b: the list holds 1-based learnset ordinals
-        out = [ordinal_word(g, 'learn', handle, o) for o in out]
-    return out
+    return list(lst[1:1 + n])
 
 
 def ordinal_word(g, kind, species_handle, ordinal):
@@ -210,12 +209,11 @@ def egg_remind(g, known=()):
     g.write('wPartyMon1Species', bytes([sp(g, QUILAVA) if HAS_MOVES else QUILAVA]))
     g.write('wPartyMon1Moves', bytes(list(known) + [0] * (4 - len(known))))
     call(g, 'GetRemindableEggMoves', wram_bank=1, frames=6000)
+    if HAS_MOVES:  # M5d-2b/M6b: the offered egg ordinals, bit 7 set, resolved to moves
+        return [ordinal_word(g, 'egg', sp(g, QUILAVA), o) for o in reminder_ordinals(g)]
     lst = bytes(g.read('wd002', 20))
     assert lst[1 + lst[0]] == 0xff
-    out = list(lst[1:1 + lst[0]])
-    if HAS_MOVES:  # M5d-2b: egg ordinals, bit 7 set
-        out = [ordinal_word(g, 'egg', sp(g, QUILAVA), o) for o in out]
-    return out
+    return list(lst[1:1 + lst[0]])
 
 
 def test_egg_move_list_is_found_in_order_across_extended_words(town):

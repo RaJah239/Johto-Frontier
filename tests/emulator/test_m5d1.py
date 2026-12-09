@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from harness import Game, HAS_MOVES, HAS_FIXTURES
+from harness import Game, HAS_MOVES, HAS_FIXTURES, reminder_ordinals
 from opening import reach_town
 from test_battle import call_rom_routine as call
 from test_m5c import static_ids, FIXTURE_ANIM, EXTENDED
@@ -307,21 +307,19 @@ def test_reminder_list_is_bounded_static_and_skips_known_moves(town, level):
             g.write('wCurPartyMon', b'\x00')
             call(g, 'GetRemindableMoves', wram_bank=1, frames=6000, ie=1)
             n = g.read('wd002')[0]
-            got = list(g.read('wd002', 1 + n + 1)[1:1 + n])
-            # M5d-2b: the list holds 1-based learnset ordinals; resolve them to moves.
+            # M5d-2b/M6b: the list marks 1-based learnset ordinals; resolve them to moves.
             pairs = old_learnset(spec)
-            got = [pairs[o - 1][1] for o in got]
+            got = [pairs[o - 1][1] for o in reminder_ordinals(g)]
             want = model_remindable(old_learnset(spec), level, known)
             assert got == want, (static, level)
-            assert g.read('wd002', 2 + n)[-1] == 0xff
             longest = max(longest, n)
             after = g.read('wMoveIndexTableEntries', 460)
             before_b = bytearray(before)
             assert after[:2 * 151] == bytes(before_b[:2 * 151]), 'building the list must not touch the handle table'
         # There is no fixed 16-entry cap: the list is bounded by the largest learnset
-        # and wd002's 54 bytes (count, entries, terminator).
+        # and the 250 source entries the offered-set bitmap covers.
         biggest = max(len(model_remindable(old_learnset(sp_), 100, [])) for sp_ in EVOS)
-        assert biggest + 2 <= 54
+        assert biggest <= 250
         if level == 100:
             assert longest >= biggest - len(known)
 

@@ -13,12 +13,12 @@ Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
 Last approved baseline: dee8b51c0 (M0-M5 completed and approved, including the debug radio save fix)
-Current checkpoint: M6a (extended move data, icons, validator, build-flag stamps), awaiting review
+Current checkpoint: M6b in progress (Move Reminder capacity done; gameplay coverage open). M6a approved at d16d30348
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M6a complete, awaiting review; next task M6b (move menu capacity)
+Phase: M6b in progress; see the M6b section at the end
 Status: M0-M5 approved at 38d64c82f. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
 Last completed task: debug radio gift save fix (see Save failure after the debug radio gift); earlier M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done; M5d-2d approved conditionally; M5d-3 done, awaiting review (M6 and M8 not started)
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
@@ -1215,3 +1215,12 @@ M6a work (icons, test_m6a.py, validator move checks) is kept in a git stash, not
 - Not changed: save format, integrity, recovery, 320 PC slots, 2 MiB ROM, 32 KiB SRAM, roster
   order, 512 species indexes, 4095 move indexes, 100 species and 230 move handles, 8-bit items.
 - Deferred: menu capacity (M6b), tutor script operands (M7), performance (M8).
+
+## M6b - Menu capacity and extended move gameplay (in progress)
+
+- Move Reminder / Egg Master capacity: the 52-entry byte list is replaced by a streamed
+  list. wd002 holds the offered count, the source kind and a 32-byte bitmap of the offered
+  source entries; the scrolling menu has a new SCROLLINGMENU_ITEMS_RANK format whose item N
+  is N, and the word of item N is read from ROM when shown or chosen. Capacity is 250
+  source entries (250 offered moves); a longer source is refused whole, never cut, and the
+  validator rejects one. No WRAM added (34 of the existing 54 wd002 bytes), no save change.
