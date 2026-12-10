@@ -26,18 +26,22 @@ SpeciesLiveWord::
 	push af
 	ld a, BANK(wIndexActiveTables)
 	ldh [rSVBK], a
-	ld a, [wIndexActiveTables]
+	assert wIndexCollectionGuard == wIndexActiveTables + 1
+	ld hl, wIndexActiveTables
+	ld a, [hli]
 	cp INDEX_TABLES_READY
 	jr nz, .fail
-	ld a, [wIndexCollectionGuard]
+	ld a, [hl]
 	and a
 	jr nz, .fail
-	ld l, e
-	ld h, 0
-	dec hl
-	add hl, hl
-	ld bc, wPokemonIndexTableEntries
-	add hl, bc
+	assert MON_TABLE_ENTRIES <= 127
+	assert HIGH(wPokemonIndexTableEntries) == HIGH(wPokemonIndexTableEntriesEnd - 1)
+	ld a, e
+	dec a
+	add a
+	add LOW(wPokemonIndexTableEntries)
+	ld l, a
+	ld h, HIGH(wPokemonIndexTableEntries)
 	ld a, [hli]
 	ld c, a
 	ld b, [hl]

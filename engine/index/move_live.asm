@@ -23,17 +23,18 @@ MoveLiveWord::
 	push af
 	ld a, BANK(wIndexActiveTables)
 	ldh [rSVBK], a
-	ld a, [wIndexActiveTables]
+	assert wIndexCollectionGuard == wIndexActiveTables + 1
+	ld hl, wIndexActiveTables
+	ld a, [hli]
 	cp INDEX_TABLES_READY
 	jr nz, .fail
-	ld a, [wIndexCollectionGuard]
+	ld a, [hl]
 	and a
 	jr nz, .fail
 	ld l, e
 	ld h, 0
-	dec hl
 	add hl, hl
-	ld bc, wMoveIndexTableEntries
+	ld bc, wMoveIndexTableEntries - 2
 	add hl, bc
 	ld a, [hli]
 	ld c, a
@@ -119,10 +120,45 @@ DynGetMoveField::
 	push hl
 	push bc
 	call MoveLiveWord
+	pop de ; E = field offset (original C)
+	jr c, .fail
+	ld a, e
+	cp MOVE_LENGTH
+	jr nc, .fail
+	ld a, b
+	and a
+	jr nz, .extended
+	ld a, c
+	dec a
+	cp NUM_ATTACKS
+	jr nc, .extended
+	; Ordinary move fast path: HL = Moves + (id - 1) * 7 + field_offset
+	assert MOVE_LENGTH == 7
+	assert NUM_ATTACKS <= 255
+	ld c, a ; C = index (0..NUM_ATTACKS - 1)
+	ld l, a
+	ld h, 0
+	add hl, hl ; * 2
+	add hl, hl ; * 4
+	add hl, hl ; * 8
+	ld a, l
+	sub c ; * 7
+	ld l, a
+	jr nc, .no_borrow
+	dec h
+.no_borrow
+	ld d, 0
+	add hl, de ; + field offset
+	ld bc, Moves
+	add hl, bc
+	ld a, BANK(Moves)
+	call GetFarByte
+	and a
+	jr .done
+.extended
 	ld h, b
 	ld l, c
-	pop bc
-	jr c, .fail
+	ld c, e
 	call GetMoveWordField
 	jr nc, .done
 .fail
@@ -141,9 +177,39 @@ DynGetMoveData::
 	push de
 	push hl
 	call MoveLiveWord
+	jr c, .zero
+	ld a, b
+	and a
+	jr nz, .extended
+	ld a, c
+	dec a
+	cp NUM_ATTACKS
+	jr nc, .extended
+	; Ordinary move fast path: HL = Moves + (id - 1) * 7
+	assert MOVE_LENGTH == 7
+	assert NUM_ATTACKS <= 255
+	ld c, a ; C = index (0..NUM_ATTACKS - 1)
+	ld l, a
+	ld h, 0
+	add hl, hl ; * 2
+	add hl, hl ; * 4
+	add hl, hl ; * 8
+	ld a, l
+	sub c ; * 7
+	ld l, a
+	jr nc, .no_borrow
+	dec h
+.no_borrow
+	ld bc, Moves
+	add hl, bc
+	ld bc, MOVE_LENGTH
+	ld a, BANK(Moves)
+	call FarCopyBytes
+	and a
+	jr .done
+.extended
 	ld h, b
 	ld l, c
-	jr c, .zero
 	call GetMoveWordData
 	jr nc, .done
 .zero
