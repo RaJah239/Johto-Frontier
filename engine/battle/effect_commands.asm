@@ -979,10 +979,12 @@ BattleCommand_Stab:
 	call GetBattleVar
 	and TYPE_MASK
 	ld b, a
+	ld c, 0
+	cp NORMAL ; False Swipe is Normal-type; skip cp_move for other types
+	jr nz, .get_type_chart
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
 	cp_move FALSE_SWIPE
-	ld c, 0
 	jr nz, .get_type_chart
 	inc c
 .get_type_chart
@@ -1078,10 +1080,12 @@ BattleCheckTypeMatchup:
 	and TYPE_MASK
 	push de
 	push af
+	ld e, 0
+	cp NORMAL ; False Swipe is Normal-type; skip cp_move for other types
+	jr nz, .move_checked
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
 	cp_move FALSE_SWIPE
-	ld e, 0
 	jr nz, .move_checked
 	inc e
 .move_checked

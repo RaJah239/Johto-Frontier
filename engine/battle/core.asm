@@ -621,24 +621,31 @@ GetMovePriority:
 ;	ld a, 0
 ;	ret z
 
+IF DEF(DYNAMIC_MOVES)
+	; Resolve the live move handle once to its static ID; extended/absent moves
+	; cannot match the hardcoded static moves below and go straight to effect priority.
+	newfarcall DynLiveMoveToStatic
+	jr c, .regular_priority
+ENDC
+
 	; check move
-	cp_move IRON_HEAD
+	cp IRON_HEAD
 	jr z, .mon_check
 	cp ZEN_HEADBUTT
 	jr z, .mon_check3
 
 	; check if a Weather move was used
-	cp_move SUNNY_DAY
+	cp SUNNY_DAY
 	jr z, .check_rock
-	cp_move RAIN_DANCE
+	cp RAIN_DANCE
 	jr z, .check_rock
-	cp_move SANDSTORM
+	cp SANDSTORM
 	jr z, .check_rock
-	cp_move SNOW
+	cp SNOW
 	jr z, .check_rock
 
 	; check if Trick Room was used
-	cp_move TRICK_ROOM
+	cp TRICK_ROOM
 	jr z, .check_trick_stick
 
 	; standard priority
