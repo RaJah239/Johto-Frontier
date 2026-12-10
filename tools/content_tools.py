@@ -419,11 +419,14 @@ def validate_moves(root: Path, extended: frozenset[int] = frozenset()) -> list[s
             errors.append(f"{rel(egg)}:{pending[0]}: egg move list {pending[1]} has no $ffff terminator")
 
     items = root / "constants/item_constants.asm"
+    tutor_aliases: dict[str, int] = {}  # MTnn_MOVE, the aliases add_mt defines, in tutor order
     if items.is_file():
         for number, line in code_lines(items):
             match = ADD_MOVE_RE.match(line)
             if match:
-                operand(items, number, match.group(1))
+                word = operand(items, number, match.group(1))
+                if line.lstrip().startswith("add_mt") and word:
+                    tutor_aliases[f"MT{len(tutor_aliases) + 1:02d}_MOVE"] = word
 
     tower = root / "data/battle_tower/parties.asm"
     if tower.is_file():
@@ -452,7 +455,9 @@ def validate_moves(root: Path, extended: frozenset[int] = frozenset()) -> list[s
         for number, line in code_lines(script):
             match = TUTORMOVE_RE.match(line)
             if match and not line.lstrip().startswith("MACRO"):
-                operand(script, number, match.group(1))
+                word, reason = check_move_operand(match.group(1), {**constants, **tutor_aliases}, installed)
+                if reason:
+                    errors.append(f"{rel(script)}:{number}: {reason}")
     return errors
 
 

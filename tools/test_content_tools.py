@@ -212,7 +212,7 @@ class MoveValidationTests(unittest.TestCase):
     def test_tutormove_operands_are_validated(self):
         script = self.root / "maps/town/asm"
         script.mkdir(parents=True)
-        (script / "Tutor.asm").write_text("\ttutormove ABSORB\n\ttutormove 4095\n", encoding="utf-8")
+        (script / "Tutor.asm").write_text("\ttutormove ABSORB\n\ttutormove 4095\n\ttutormove MT01_MOVE\n", encoding="utf-8")
         errors = content_tools.validate_moves(self.root)
         self.assertEqual(len(errors), 1, errors)
         self.assertIn("Tutor.asm:2: move word 4095 is not installed", errors[0])
