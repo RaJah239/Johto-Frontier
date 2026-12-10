@@ -132,6 +132,7 @@ CompareLoadedAndSavedPlayerID::
 SavedTheGame:
 	call SaveGameData
 	jr nc, .ok
+	call ResumeGameLogic
 	ld hl, CouldntSaveTheGameText
 	call PrintText
 	scf
