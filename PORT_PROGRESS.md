@@ -13,12 +13,12 @@ Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
 Last approved baseline: dee8b51c0 (M0-M5 completed and approved, including the debug radio save fix)
-Current checkpoint: M6c (persistence and integrated acceptance) done, awaiting review. M6b and M6b-R approved at 9027019e9
+Current checkpoint: M7 (integration audit) done, awaiting review. M6c approved at 7c2c219d5 (M6b and M6b-R at 9027019e9)
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M6c done, awaiting review; see the M6c section at the end
+Phase: M7 done, awaiting review; see the M7 section at the end. M8 not started
 Status: M0-M5 approved at 38d64c82f. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
 Last completed task: debug radio gift save fix (see Save failure after the debug radio gift); earlier M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done; M5d-2d approved conditionally; M5d-3 done, awaiting review (M6 and M8 not started)
 Current production benchmark (M6c): 27 / 13 / 13 / 199 frames (static-move build 27 / 11 / 11 / 191, movedev 27 / 13 / 13 / 198); earlier line 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
@@ -1374,3 +1374,68 @@ The Reminder build times of M6b-R are unchanged because no engine code changed.
 - Remaining: tutor script operands and the integration audit (M7); Reminder, saving, battle AI and
   facility performance (M8). Pre-existing: AI disabled-move markers (see M6b-R).
 - Next task: stop for review, then M7.
+
+## M7 - Integration audit (done, awaiting review)
+
+Commits after 7c2c219d5: 91fc77f83, 51464b3d5, c78f86b10, 2b72fa6d5, 4be246d65, 29db94c2f, fa5d8a4a2,
+75162c114, 52e38c24f, b68b64214, b541e1480.
+
+1. Tutor script operands. New script command `tutormove <word>` (macros/scripts/events.asm,
+   Script_tutormove in engine/overworld/scripting.asm) carries a 16-bit stable move word. The macro
+   asserts 1..MOVE_WORD_MAX on DYNAMIC_MOVES builds and 1..NUM_ATTACKS on static-move builds. It enters
+   MoveTutorWord on handle builds and MoveTutor (now exported) with wScriptVar on static builds, so
+   compatibility, payment, cancellation and replacement are the old code. The Blackthorn (3),
+   Goldenrod (3) and Ecruteak (1) tutors use it instead of `setval` + `special MoveTutor`. The specials
+   MoveTutor and MoveTutor2 stay (save compatibility; Battle Plaza still enters through MoveTutor2).
+2. Identity defects found, each shown failing before the fix:
+   - Battle Plaza tutor menu showed a static move ID to GetMoveName (a live-handle reader): wrong
+     names for unlocked rows. Now GetStaticMoveName.
+   - LearnEvolutionMove indexed EvolutionMoves (one row per static species) with the live species
+     handle. Now live_to_static first. The table is all NO_MOVE today, so latent.
+   - Static-move build (DYNAMIC_SPECIES only): GetRemindableEggMoves indexed EggMovePointers with the
+     live species handle. Now converted; test_m5b's static-move egg test now writes handles.
+   - AI compared live move bytes with static move constants without cp_move (seven sites: STRUGGLE
+     in core2, SLEEP_TALK in drain_moves, PURSUIT in sim_moves, PROTECT/KINGS_SHIELD/DIG/FLY in
+     ai_smart, SUBSTITUTE/PROTECT in ai_smart_switch). On handle builds these never matched. Now
+     cp_move. One `jr` in ai_smart_switch went out of reach and is a `jmp` on DYNAMIC_MOVES builds.
+     The Pursuit site has no direct unit test (its preconditions need a full switch simulation);
+     it is the same cp_move form as the tested sites.
+3. Audited and left unchanged (legitimate static references): `cp EGG`, `cp UNOWN` inside species
+   readers, IsAPokemon, master-ball and legendary AI lists (live_to_static), Pokedex pages (static
+   IDs), move-struct MOVE_ANIM compares, MetronomeExcepts, NonContactMoves, Battle Plaza unlock
+   tables, _FindPartyMonThatSpecies, CheckOwnMonAnywhere, the wild Unown check, CheckPartyMove,
+   CheckMonKnowsMove, AI_HasUsableMove (all use cp_move_b/cp_move_d with a static argument), and the
+   Battle Tower/Factory/Hall/Grand Gauntlet snapshots, gifts, Pokedex and scripted-battle code, which
+   existing suites cover (m3b facilities/gifts/trainers, m5d2a, m6b, m6br, m3d4b1). No new gap was
+   found there, so no extra tests were added for them.
+4. Build flags. The six per-build flag sets are now defined once (`flags_*` variables) and used by
+   both the target-specific RGBASMFLAGS lines and the flag stamps. Stamp files are byte-identical to
+   before, a no-op `make` rebuilds nothing, and DEBUG=1 versus normal rebuilds the object each time
+   the flags change.
+5. Validator. `tools/content_tools.py validate` now checks every `tutormove` operand under maps/
+   (constants, decimals, $hex, and the MTnn_MOVE aliases from add_mt) against the installed words.
+   Existing coverage (learnsets, evolution moves, egg lists with $ffff terminators and 250-entry
+   limits, TM/HM/tutor items, Battle Tower and trainer moves, table lengths, 0..4095 bounds) was
+   reviewed and has no 8-bit truncation. tools/test_content_tools.py: 18 tests OK.
+6. Limitation (by design). The Battle Plaza tutor list stays a byte list of static move IDs
+   (`db MOVE, cost`); an extended word there would be a loud assembler error, not a silent
+   truncation. Extended tutors use `tutormove`.
+7. Test infrastructure. tests/emulator/test_m7.py (18 tests: 12 on production, 18 on movedev) covers
+   tutormove with extended and static words, cancel, incompatible and uninstalled words, a known word,
+   the real Blackthorn, Ecruteak scripts (coins charged only on teaching), the Plaza menu names, the
+   evolution table and the AI cases. Builds without move handles run the same tests with raw bytes.
+
+Results: test_m7 production 12 passed 6 skipped, movedev 18, static 6 and 12 skipped, fixtures and
+staticmoves 7 and 11 skipped. Regression re-runs on the touched areas: production m6br 7 and 28
+skipped, m5d1_battle 3, m6b 1 and 54 skipped, m5d2b 11 and 40 skipped, m6c 1 and 6 skipped, test_battle
+57 passed 1 xfailed; movedev m6br 33 and 2 skipped, m6b 55, m5d2b 51 (translated); staticmoves m5b 17
+and 4 skipped, m6br 7 and 28 skipped; static m5b 14 and 7 skipped; fixtures m3d4b1 59 and 1 skipped,
+daycare 27. The M6c storage suites were not repeated (no storage code changed).
+
+Memory: production ROM free 488143 -> 488083 bytes (-60, same free_space.awk on 7c2c219d5 and now);
+all RAM free figures unchanged; benchmark 27 / 13 / 13 / 199 frames (unchanged). ROM remains 2 MiB;
+512 species indexes, 4095 move indexes, 100 species and 230 move handles, 8-bit items and 320 PC
+slots are retained.
+
+Pre-existing issues (not migration regressions): none found beyond the defects above, which the
+migration introduced or exposed. The Move Reminder list quadratic cost from M6b-R stays for M8.

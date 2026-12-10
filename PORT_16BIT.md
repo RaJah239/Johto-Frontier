@@ -130,9 +130,13 @@ Pokédex, species-specific items and enemy information.
 Identify remaining 8-bit assumptions, invalid
 comparisons, structure offsets and table limitations.
 
+### M7 result
+
+Done, awaiting review: tutormove word operand, identity audit fixes (Plaza names, EvolutionMoves, static-move egg lists, AI cp_move), single flag definitions, validator coverage of tutormove. Details in PORT_PROGRESS.md M7. The Battle Plaza tutor list remains a static-ID byte list by design.
+
 ### M8 — Performance and Memory
 
-M6c measured (no optimisation): production 27 / 13 / 13 / 199 frames, movedev 27 / 13 / 13 / 198, staticmoves 27 / 11 / 11 / 191; ROM free 455369 bytes on production; details in PORT_PROGRESS.md M6c.
+M6c measured (no optimisation): production 27 / 13 / 13 / 199 frames, movedev 27 / 13 / 13 / 198, staticmoves 27 / 11 / 11 / 191; ROM free 455369 bytes on production; M7 production benchmark unchanged and ROM free 60 bytes lower; details in PORT_PROGRESS.md M6c and M7.
 
 Outstanding from M6b-R: the Move Reminder list build costs 4, 13, 45, 98 and 264 frames at 25, 50, 100, 150 and 250 offered moves (quadratic); measure again and reduce.
 
