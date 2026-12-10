@@ -195,12 +195,21 @@ ifeq ($(DEBUG),1)
 RGBASMFLAGS += -E
 endif
 
-$(johtofrontier_obj):          RGBASMFLAGS += -D DYNAMIC_SPECIES -D DYNAMIC_MOVES
-$(johtofrontier_debug_obj):    RGBASMFLAGS += -D _DEBUG -D DYNAMIC_SPECIES -D DYNAMIC_MOVES
-$(johtofrontier_fixtures_obj): RGBASMFLAGS += -D DYNAMIC_SPECIES -D SPECIES_FIXTURES
-$(johtofrontier_static_obj):   RGBASMFLAGS +=
-$(johtofrontier_movedev_obj):  RGBASMFLAGS += -D DYNAMIC_SPECIES -D SPECIES_FIXTURES -D DYNAMIC_MOVES
-$(johtofrontier_staticmoves_obj): RGBASMFLAGS += -D DYNAMIC_SPECIES
+# Each build's own assembler flags. The target-specific RGBASMFLAGS lines and the flag
+# stamps below both read these, so a flag is defined once.
+flags_product     := -D DYNAMIC_SPECIES -D DYNAMIC_MOVES
+flags_debug       := -D _DEBUG -D DYNAMIC_SPECIES -D DYNAMIC_MOVES
+flags_fixtures    := -D DYNAMIC_SPECIES -D SPECIES_FIXTURES
+flags_static      :=
+flags_movedev     := -D DYNAMIC_SPECIES -D SPECIES_FIXTURES -D DYNAMIC_MOVES
+flags_staticmoves := -D DYNAMIC_SPECIES
+
+$(johtofrontier_obj):          RGBASMFLAGS += $(flags_product)
+$(johtofrontier_debug_obj):    RGBASMFLAGS += $(flags_debug)
+$(johtofrontier_fixtures_obj): RGBASMFLAGS += $(flags_fixtures)
+$(johtofrontier_static_obj):   RGBASMFLAGS += $(flags_static)
+$(johtofrontier_movedev_obj):  RGBASMFLAGS += $(flags_movedev)
+$(johtofrontier_staticmoves_obj): RGBASMFLAGS += $(flags_staticmoves)
 
 rgbdscheck.o: rgbdscheck.asm
 	$(RGBASM) -o $@ $<
@@ -232,12 +241,12 @@ $(flagdir)/$1: FORCE
 	@mkdir -p $(flagdir)
 	@printf '%s\n' '$$(RGBASMFLAGS) $2' | cmp -s - $$@ || printf '%s\n' '$$(RGBASMFLAGS) $2' > $$@
 endef
-$(eval $(call STAMP,product,-D DYNAMIC_SPECIES -D DYNAMIC_MOVES))
-$(eval $(call STAMP,debug,-D _DEBUG -D DYNAMIC_SPECIES -D DYNAMIC_MOVES))
-$(eval $(call STAMP,fixtures,-D DYNAMIC_SPECIES -D SPECIES_FIXTURES))
-$(eval $(call STAMP,static,))
-$(eval $(call STAMP,movedev,-D DYNAMIC_SPECIES -D SPECIES_FIXTURES -D DYNAMIC_MOVES))
-$(eval $(call STAMP,staticmoves,-D DYNAMIC_SPECIES))
+$(eval $(call STAMP,product,$(flags_product)))
+$(eval $(call STAMP,debug,$(flags_debug)))
+$(eval $(call STAMP,fixtures,$(flags_fixtures)))
+$(eval $(call STAMP,static,$(flags_static)))
+$(eval $(call STAMP,movedev,$(flags_movedev)))
+$(eval $(call STAMP,staticmoves,$(flags_staticmoves)))
 
 # Dependencies for shared objects objects
 $(foreach obj, $(johtofrontier_obj), $(eval $(call DEP,$(obj),$(obj:.o=.asm),product)))
