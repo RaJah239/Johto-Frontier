@@ -185,11 +185,18 @@ Pokedex_CheckUnlockedUnownMode:
 	ret
 
 Pokedex_InitCursorPosition:
-	ld a, [wPrevDexEntry] ; persistent previous-entry byte is still static
+	ld a, [wPrevDexEntry]
 	and a
 	ret z
-	ld d, a
-	ld e, 0
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall SpeciesLiveWord
+	ret c
+	ld d, b
+	ld e, c
+ELSE
+	ld e, a
+	ld d, 0
+ENDC
 	ld bc, 0
 .loop
 	push bc
@@ -198,10 +205,10 @@ Pokedex_InitCursorPosition:
 	pop de
 	jr c, .absent
 	ld a, b
-	and a
+	cp d
 	jr nz, .next
 	ld a, c
-	cp d
+	cp e
 	jr z, .found
 .next
 	pop bc

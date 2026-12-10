@@ -74,6 +74,7 @@ IF DEF(DYNAMIC_SPECIES)
 	pop bc
 	ld [wTempSpecies], a
 	st_word wDexSelectedIndex, bc
+	ld a, [wTempSpecies]
 	ret
 ELSE
 	st_word wDexSelectedIndex, bc
