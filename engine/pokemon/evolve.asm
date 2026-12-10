@@ -412,6 +412,10 @@ LearnEvolutionMove:
 IF DEF(DYNAMIC_MOVES)
 	ld a, [wTempSpecies]
 	ld [wCurPartySpecies], a
+IF DEF(DYNAMIC_SPECIES)
+	live_to_static ; EvolutionMoves has one row per static species, never per handle
+	ret c
+ENDC
 	dec a
 	ld c, a
 	ld b, 0
@@ -462,6 +466,10 @@ IF DEF(DYNAMIC_MOVES)
 ELSE
 	ld a, [wTempSpecies]
 	ld [wCurPartySpecies], a
+IF DEF(DYNAMIC_SPECIES)
+	live_to_static ; EvolutionMoves has one row per static species, never per handle
+	ret c
+ENDC
 	dec a
 	ld c, a
 	ld b, 0
