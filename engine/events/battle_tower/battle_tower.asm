@@ -378,8 +378,22 @@ BattleTowerAction_SetExplanationRead:
 	jmp CloseSRAM
 
 BattleTowerAction_SetByteToQuickSaveChallenge:
-	ld c, BATTLETOWER_SAVED_AND_LEFT
-	jr SetBattleTowerChallengeState
+	ld a, BANK(sBattleTowerChallengeState)
+	call OpenSRAM
+	ld a, BATTLETOWER_SAVED_AND_LEFT
+	ld [sBattleTowerChallengeState], a
+	call CloseSRAM
+	farcall StorageProdSaveTowerFactoryOptions
+	jr nc, .saved
+	cp 2 ; committed with degraded redundancy still persisted the save
+	jr z, .saved
+	xor a ; FALSE
+	ld [wScriptVar], a
+	ret
+.saved
+	ld a, TRUE
+	ld [wScriptVar], a
+	ret
 
 BattleTowerAction_SetByteToCancelChallenge:
 	ld c, BATTLETOWER_NO_CHALLENGE

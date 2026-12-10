@@ -293,6 +293,7 @@ StorageAbortTransaction:
 
 	storage_scoped_entry StorageProdSaveTowerReward, StorageCaptureTowerRewardGroup
 	storage_scoped_entry StorageProdSaveTowerFactory, StorageCaptureTowerFactoryGroup
+	storage_scoped_entry StorageProdSaveTowerFactoryOptions, StorageCaptureTowerFactoryOptionsGroup
 	storage_scoped_entry StorageProdSaveTrade, StorageCapturePokemonMailGroup
 	storage_scoped_entry StorageProdSavePalettes, StorageCapturePalettes
 

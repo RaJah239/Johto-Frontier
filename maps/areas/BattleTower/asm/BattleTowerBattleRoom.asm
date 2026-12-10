@@ -101,10 +101,9 @@ Script_DontBattleNextOpponent:
 	iffalse Script_DontSaveAndEndTheSession
 	setval BATTLETOWERACTION_SAVELEVELGROUP ; save level group
 	special BattleTowerAction
-	setval BATTLETOWERACTION_SAVEOPTIONS ; choose reward
+	setval BATTLETOWERACTION_SAVE_AND_QUIT ; atomically commits Tower/Factory + Options
 	special BattleTowerAction
-	setval BATTLETOWERACTION_SAVE_AND_QUIT ; quicksave
-	special BattleTowerAction
+	iffalse Script_ContinueAndBattleNextOpponent
 	pause 5
 	playsound SFX_SAVE
 	waitsfx

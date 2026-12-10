@@ -159,6 +159,13 @@ StorageCaptureTowerFactoryGroup::
 	ld a, [STORAGE_TARGET]
 	jmp StorageCaptureClockAndRandom
 
+; Pair Tower/Factory state with current options for atomic quick-save & quit.
+StorageCaptureTowerFactoryOptionsGroup::
+	call StorageCaptureTowerFactoryGroup
+	ret c
+	ld a, [STORAGE_TARGET]
+	jmp StorageCaptureOptions
+
 ; Link-trade local transaction: Pokemon block, its high fields and both
 ; flag sets, mail, staged clock and PRNG. Player/map bytes (including the
 ; independent Pokepic scalar) are retained from the immutable source.
