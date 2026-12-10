@@ -3412,6 +3412,35 @@ tests (`test_m8c2.py`, 4 passed) verified all 253 ordinary moves byte-for-byte, 
 Remaining gap vs `static` is `+332,732` cycles (`+2f`: `+160K` species, `+173K` moves); M8c-3 can target
 caller-level move-data/ability reuse in `AI_SimMoveChoice` and `AIDamageCalc` to approach 8–9f.
 
+## M8c-3 — Targeted AI hot-path optimisation
+
+All outstanding M8c-2 checks closed cleanly: M8c-1 vs M8c-2 matched bit-for-bit across all 6 scenarios and
+Protect `DoPlayerTurn` (`198 -> 191f` is purely 24-frame button-press phase alignment on text dismissal with
+identical HP, PP, move, Protect count, and RNG), `$00f5-$00fe` (`GetFarSpeciesID`) is safely bracketed
+between `_Divide` (`ret`) and `$0100` header, all 57 ROMX `is_live_in_list` callers consume only carry,
+and all 3 `test_m4.py` Grounded extended-enemy cases pass on `johtofrontier_fixtures.gbc`.
+
+Two minimal, zero-RAM, zero-ROM0 commits cut the remaining gap vs `static` in half (`+332,732 -> +181,296`
+cycles, reaching **9 frames** — `+1f` above the 8f static reference):
+1. **Move-data reuse (`e50554539`):** Single `DynLiveMoveToStatic` resolution in `GetMovePriority`
+   (replacing 6 sequential `cp_move` bank switches with plain `cp`; extended moves take `.regular_priority`)
+   and `cp NORMAL` guard before `cp_move FALSE_SWIPE` in `BattleCommand_Stab.SkipStab` /
+   `BattleCheckTypeMatchup`. Saved `-72,904` cyc on baseline (`MoveLiveWord` `163 -> 109`) and `-126,640` cyc
+   (`-1f`) on KO prediction.
+2. **Ability-check short-circuits (`59cd4e8bd`):** Pure neutral-stage short-circuits in `UnawareAttackStat`
+   and `_BattleCommand_CheckHit.UnawareStages`, plus skipping `CheckIgnoreGhostImmunity` (`AttackerHasScrappy`)
+   for non-`NORMAL`/non-`FIGHTING` moves (`TypeMatchupsForesight` contains only `NORMAL`/`FIGHTING -> GHOST`).
+   Saved an additional `-78,532` cyc (`10f -> 9f`, `IsInAbilityList` `180 -> 143`) and `-128,548` cyc
+   (`17f -> 16f`) on KO prediction.
+
+Cumulative M8c-1 -> M8c-3 results: gameplay `27 / 13 / 13 / 198 -> 27 / 9 / 9 / 191` (`-555,080` cyc =
+**75.4%** of the 5f regression eliminated), KO prediction `23f -> 16f` (`-970,724` cyc = 74.1%), `movedev`
+extended `24f -> 19f` (`-626,892` cyc). M8c-2 vs M8c-3 matched 7/7 bit-for-bit across all 6 scenarios +
+Protect; all builds have zero warnings, ROM0 (`46` bytes free) and linked RAM (`+0` bytes) are unchanged,
+and total ROM free is `487,942` bytes (`+760` bytes vs M8c-1). Stopped at 9f per the stopping criterion;
+M8c-4 will perform final M8c consolidated verification.
+
+
 
 
 
