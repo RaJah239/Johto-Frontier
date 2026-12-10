@@ -233,66 +233,68 @@ PackedPC_DoEncode:
 	pop hl
 	ret
 
+MACRO pc_csum_text_step
+	ld a, [de]
+	dec de
+	and $7f
+	add c
+	ld c, a
+	adc b
+	sub c
+	ld b, a
+	add hl, bc
+ENDM
+
+MACRO pc_csum_data_step
+	ld a, [de]
+	dec de
+	add c
+	ld c, a
+	adc b
+	sub c
+	ld b, a
+	add hl, bc
+ENDM
+
 ; Same seed/weight sequence as ChecksumBufferMon. Read-only.
 ; First 30 weights 1..30, text weights 32..48, text bit 7 excluded.
+; Reverse running sum: iterating i = 46..30 (masked), adding BC once for the
+; skipped weight 31, then i = 29..0 (unmasked) produces the exact same
+; mod-65536 weighted sum (127 + sum_{0..29}(i+1)*x_i + sum_{30..46}(i+2)*(x_i&$7f)).
 PackedPC_Checksum:
 	push hl
+	ld de, 46
+	add hl, de
 	ld d, h
 	ld e, l
 	ld hl, 127
-	ld b, 0
-	ld c, 1
-.loop
-	ld a, [de]
-	inc de
-	push de
-	ld e, a
-	ld d, 0
-	ld a, c
-	cp 32
-	jr c, .sum
-	res 7, e
-.sum
-	push bc
-	ld b, a
-IF DEF(STORAGE_FAST_CHECKSUM)
-	; Same exact weighted sum; six bits cover every weight (1..48).
-	; Keep the reviewed release bytes unchanged until storage cutover.
-	cp 16
-	jr c, .add
-FOR pc_sum_bit, 0, 6
-	srl b
-	jr nc, .skip_sum{d:pc_sum_bit}
-	add hl, de
-.skip_sum{d:pc_sum_bit}
-	IF pc_sum_bit < 5
-		sla e
-		rl d
-	ENDC
+	ld bc, 0
+	pc_csum_text_step
+	ld a, 4
+.text_loop
+	push af
+REPT 4
+	pc_csum_text_step
 ENDR
-	jr .summed
-ENDC
-.add
-	add hl, de
-	dec b
-	jr nz, .add
-IF DEF(STORAGE_FAST_CHECKSUM)
-.summed
-ENDC
-	pop bc
-	pop de
-	inc c
-	ld a, c
-	cp 31
-	jr nz, .limit
-	inc c
-.limit
-	cp 49
-	jr nz, .loop
+	pop af
+	dec a
+	jr nz, .text_loop
+	add hl, bc ; skip weight 31
+	ld a, 6
+.data_loop
+	push af
+REPT 5
+	pc_csum_data_step
+ENDR
+	pop af
+	dec a
+	jr nz, .data_loop
 	ld d, h
 	ld e, l
 	pop hl
 	ret
+
+PURGE pc_csum_text_step, pc_csum_data_step
 
 PackedPC_Decode::
 	push bc

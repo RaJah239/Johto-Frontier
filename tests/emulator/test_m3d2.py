@@ -324,3 +324,66 @@ def test_contest_hidden_egg_and_hatch_step_preserve_padding(game):
     call_rom_routine(g,'DoEggStep')
     assert g.read('wPartyMon2Happiness')==b'\x01'
     assert all(g.read('wPartyMon'+str(n)+'Padding',2)==b'\xab\xcd' for n in (1,2))
+
+
+def test_checksum_running_sum_oracle_boundaries_and_weights(game):
+    """Verify PackedPC_Checksum directly against the independent host oracle across
+    all 47 byte positions/weights, bit-7 text masking, overflow/wraparound and random records."""
+    g = game
+    gb = g.gb
+    bank, pc = g.symbol('PackedPC_Checksum')
+    address = 0xD4A7
+
+    def run_checksum(rec):
+        assert len(rec) == 47
+        gb.memory[0xFF70] = 5
+        gb.memory[address - 1:address + 48] = bytes([0x69]) + bytes(rec) + bytes([0x96])
+        gb.memory[0, 0x100:0x107] = [0xF3, 0xDF, bank, pc & 255, pc >> 8, 0x18, 0xFE]
+        gb.memory[0xFFFF] = 0
+        gb.memory[0xFF0F] = 0
+        gb.memory[0x2000] = 0x41
+        gb.memory[g.symbol('hROMBank')[1]] = 0x41
+        r = gb.register_file
+        r.PC, r.SP, r.HL = 0x100, 0xC0F0, address
+        for _ in range(10):
+            gb.tick(1, False)
+            if r.PC == 0x105:
+                break
+        else:
+            pytest.fail('PackedPC_Checksum exceeded 10 frames')
+        assert r.HL == address and r.SP == 0xC0F0
+        assert bytes(gb.memory[address:address + 47]) == bytes(rec)
+        assert (gb.memory[address - 1], gb.memory[address + 47]) == (0x69, 0x96)
+        return (r.D << 8) | r.E
+
+    vectors = [
+        bytes(47),
+        bytes([0xFF] * 47),
+        bytes([0x7F] * 47),
+        bytes([0x80] * 47),
+        bytes([0x55 if i % 2 == 0 else 0xAA for i in range(47)]),
+        bytes(range(47)),
+        bytes(255 - i for i in range(47)),
+    ]
+    # Single-byte impulses at every position 0..46 to verify every weight (1..30, 32..48) and bit-7 mask
+    for i in range(47):
+        for val in (0x01, 0x7F, 0x80, 0xFF):
+            buf = bytearray(47)
+            buf[i] = val
+            vectors.append(bytes(buf))
+    # 16-bit wraparound boundary cases (sum near 0xFFFF / 0x0000 / 0x0001)
+    # 255 * (1+..+30) = 118575 = 0x1CF2F; adjust byte 0 (weight 1) to hit exact boundaries
+    base = bytearray([0xFF] * 30 + [0x00] * 17)
+    base_sum = checksum(base)
+    for target in (0xFFFE, 0xFFFF, 0x0000, 0x0001, 0x0002):
+        delta = (target - base_sum) & 0xFFFF
+        if delta <= 0xFF:
+            buf = bytearray(base)
+            buf[0] = (buf[0] + delta) & 0xFF
+            vectors.append(bytes(buf))
+    rng = random.Random(20261210)
+    for _ in range(64):
+        vectors.append(bytes(rng.randrange(256) for _ in range(47)))
+
+    for rec in vectors:
+        assert run_checksum(rec) == checksum(rec), rec.hex()
