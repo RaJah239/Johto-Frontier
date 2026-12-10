@@ -209,6 +209,18 @@ class MoveValidationTests(unittest.TestCase):
         self.edit("data/pokemon/egg_moves.asm", label, "DummyEggMoves:\n" + body + "\n\tdw -1\n" + label)
         self.assertTrue(any("more than 250 entries" in e for e in content_tools.validate_moves(self.root)))
 
+    def test_tutormove_operands_are_validated(self):
+        script = self.root / "maps/town/asm"
+        script.mkdir(parents=True)
+        (script / "Tutor.asm").write_text("\ttutormove ABSORB\n\ttutormove 4095\n", encoding="utf-8")
+        errors = content_tools.validate_moves(self.root)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("Tutor.asm:2: move word 4095 is not installed", errors[0])
+        self.assertEqual(content_tools.validate_moves(self.root, EXTENDED), [])
+        for token, text in (("0", "no move"), ("$ffff", "terminator"), ("NOPE", "unknown move")):
+            (script / "Tutor.asm").write_text(f"\ttutormove {token}\n", encoding="utf-8")
+            self.assertTrue(any(text in e for e in content_tools.validate_moves(self.root, EXTENDED)), token)
+
     def test_record_and_table_counts_are_checked(self):
         self.edit("data/moves/descriptions.asm", "\tassert_table_length NUM_ATTACKS", "\tdw MoveFEDescription\n\tassert_table_length NUM_ATTACKS")
         self.assertTrue(any("descriptions" in e for e in content_tools.validate_moves(self.root)))

@@ -177,6 +177,7 @@ DW_RE = re.compile(r"^\s*dw\s+(.+?)\s*(?:;.*)?$")
 MOVE_LIST_MAX = 250
 LABEL_RE = re.compile(r"^(" + CONST_NAME + r")::?\s*(?:;.*)?$")
 ADD_MOVE_RE = re.compile(r"^\s*add_(?:tm|hm|mt)\s+(" + CONST_NAME + r")\s*(?:;.*)?$")
+TUTORMOVE_RE = re.compile(r"^\s*tutormove\s+(.+?)\s*(?:;.*)?$")
 BT_MON_RE = re.compile(r"^\s*bt_mon\s+(.+?)\s*(?:;.*)?$")
 TRAINER_MON_RE = re.compile(r"^\s*trainer_mon\s+(.+?)\s*(?:;.*)?$")
 
@@ -445,6 +446,13 @@ def validate_moves(root: Path, extended: frozenset[int] = frozenset()) -> list[s
                 if len(args) in (6, 7):  # level, species, [item,] four moves
                     for token in args[len(args) - 4:]:
                         operand(parties, number, token, allow_none=True)
+
+    # tutormove takes a move word operand in any map script
+    for script in sorted((root / "maps").rglob("*.asm")):
+        for number, line in code_lines(script):
+            match = TUTORMOVE_RE.match(line)
+            if match and not line.lstrip().startswith("MACRO"):
+                operand(script, number, match.group(1))
     return errors
 
 
