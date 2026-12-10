@@ -19,7 +19,7 @@ KOBoost:
 	pop bc
 	ld hl, MoxiePokemon
 	is_live_in_list
-	jr_dyn c, .moxie
+	jr c, .moxie
 
 	call GetCurrentMon
 	ld hl, IgnisPokemon

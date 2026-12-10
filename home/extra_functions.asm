@@ -198,10 +198,7 @@ IsInAbilityList::
 ; ability Neutralizing Gas suppresses.
 	call IsSpeciesSuppressed
 IF DEF(DYNAMIC_SPECIES)
-	jr c, .suppressed
-	is_live_in_list
-	ret
-.suppressed
+	jr nc, IsLiveInListROM0
 	and a
 	ret
 ELSE
@@ -215,15 +212,12 @@ IsInAbilityListNG::
 ; but suppressed, Neutralizing Gas's popup shows (over the other side).
 	call IsSpeciesSuppressed
 IF DEF(DYNAMIC_SPECIES)
-	jr c, .suppressed
-	is_live_in_list
-	ret
-.suppressed
+	jr nc, IsLiveInListROM0
 	push hl
 	push de
 	push bc
 	push af ; the live species survives the list scan
-	is_live_in_list
+	call IsLiveInListROM0
 	pop bc ; B = the live species; pop keeps the carry
 	jr nc, .done
 	ld a, [wBattleMonSpecies]
@@ -253,3 +247,64 @@ ENDC
 	pop hl
 	and a
 	ret
+
+IF DEF(DYNAMIC_SPECIES)
+; Fast ROM0 resolver for is_live_in_list / IsInAbilityList / IsInAbilityListNG.
+; In: A = live species handle, HL = byte list in caller's ROM bank ([hROMBank]).
+; Out: carry set if member (ordinary static ID in HL or extended word in
+; ExtendedSpeciesLists), carry clear otherwise. Clobbers A, BC, DE, HL.
+IsLiveInListROM0::
+	dec a ; 0 -> $ff, 1..MON_TABLE_ENTRIES -> 0..99, EGG/$fd..$ff -> >= 100
+	cp MON_TABLE_ENTRIES
+	ret nc ; carry clear: 0, Egg, or out-of-range handle
+	ld c, a
+	push hl
+	ldh a, [rIE]
+	ld d, a
+	xor a
+	ldh [rIE], a
+	ld b, a ; B = 0
+	ldh a, [rSVBK]
+	ld e, a
+	ld a, BANK(wIndexActiveTables)
+	ldh [rSVBK], a
+	assert wIndexCollectionGuard == wIndexActiveTables + 1
+	ld hl, wIndexActiveTables
+	ld a, [hli]
+	cp INDEX_TABLES_READY
+	jr nz, .fail
+	ld a, [hl]
+	and a
+	jr nz, .fail
+	assert MON_TABLE_ENTRIES <= 127
+	assert HIGH(wPokemonIndexTableEntries) == HIGH(wPokemonIndexTableEntriesEnd - 1)
+	ld a, c
+	add a
+	add LOW(wPokemonIndexTableEntries)
+	ld l, a
+	ld h, HIGH(wPokemonIndexTableEntries)
+	ld a, [hli]
+	ld c, a
+	ld b, [hl]
+.restore
+	ld a, e
+	ldh [rSVBK], a
+	ld a, d
+	ldh [rIE], a
+	pop hl
+	ld a, b
+	and a
+	jr nz, .extended
+	ld a, c
+	and a
+	ret z ; carry clear: unbound/freed slot or unavailable table
+	cp NUM_POKEMON + 1
+	jr nc, .extended
+	jmp IsInByteArray
+.fail
+	ld c, b ; BC = 0
+	jr .restore
+.extended
+	ldh a, [hROMBank]
+	farjp IsExtendedWordInList
+ENDC

@@ -226,16 +226,7 @@ ENDM
 ; ExtendedSpeciesLists. Clobbers like IsInByteArray (A, BC, DE, HL).
 MACRO is_live_in_list
 IF DEF(DYNAMIC_SPECIES)
-	ld c, a
-	ldh a, [hROMBank]
-	ld b, a
-	ld a, c
-	newfarcall IsLiveInListWord
-	jr c, .done\@
-	and a
-	jr z, .done\@
-	call IsInByteArray
-.done\@
+	call IsLiveInListROM0
 ELSE
 	call IsInByteArray
 ENDC

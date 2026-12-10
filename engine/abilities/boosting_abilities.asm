@@ -370,7 +370,7 @@ HandleMoveEnchancingAbilities:
 	call HandleSharpness
 	call HandleBallistics
 	call HandleIronFist
-	jr_dyn HandleStrongJaw
+	jr HandleStrongJaw
 
 HandleSharpness:
 	call GetCurrentMon
@@ -404,7 +404,7 @@ HandleBallistics:
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ret c
-	jr_dyn FiftyPercentBoost
+	jr FiftyPercentBoost
 
 INCLUDE "data/abilities/attack_boosting_abilities/ballistics_mons.asm"
 

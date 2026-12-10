@@ -8,6 +8,7 @@ GetFarSpeciesID::
 	ret
 
 IF DEF(DYNAMIC_SPECIES)
+SECTION "Far Species Bridge Live", ROM0
 ; As GetFarSpeciesID, then bind the static ID to a live handle for the dex
 ; owner. Carry and A = 0 when the word is unavailable.
 GetFarSpeciesIDLive::
