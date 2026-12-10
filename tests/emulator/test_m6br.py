@@ -21,8 +21,10 @@ REAL = dict(sleep='SING', atkup='SWORDS_DANCE', heal='RECOVER', prio='QUICK_ATTA
 HANDLE = {TACKLE: 5, HARDEN: 7, 255: 200, 256: 3, 257: 111, 511: 12, 512: 13, 4095: 229,
           FX['sleep']: 21, FX['atkup']: 22, FX['heal']: 23, FX['prio']: 24, FX['dance']: 25}
 WORD = {h: w for w, h in HANDLE.items()}
+EXT = HAS_FIXTURES and HAS_MOVES  # the extended-word fixtures need both the species fixtures and the dynamic move build
+
 fixtures = pytest.mark.skipif(not (HAS_MOVES and HAS_FIXTURES), reason='needs the synthetic extended words (make movedev)')
-real_moves = pytest.mark.skipif(HAS_FIXTURES, reason='the real-move comparison runs on the builds without fixtures')
+real_moves = pytest.mark.skipif(EXT, reason='the real-move comparison runs on the builds without fixtures')
 BASE = 7  # BASE_STAT_LEVEL
 EFFECT = dict(sleep='EFFECT_SLEEP', atkup='EFFECT_ATTACK_UP_2', heal='EFFECT_HEAL', prio='EFFECT_PRIORITY_HIT',
               dance='EFFECT_DRAGON_DANCE')
@@ -43,7 +45,7 @@ def effect_id(name):
 def hb(word):
     """The byte a move slot holds for this word: a live handle on movedev, the static ID elsewhere
     (the harness adapters translate it on the dynamic production builds)."""
-    return HANDLE[word] if HAS_FIXTURES and word else word
+    return HANDLE[word] if EXT and word else word
 
 
 def put(g, label, words):
@@ -53,12 +55,12 @@ def put(g, label, words):
 
 def cur(g, label):
     raw = g.read(label)[0]
-    return WORD.get(raw, raw) if HAS_FIXTURES else raw
+    return WORD.get(raw, raw) if EXT else raw
 
 
 def enter(g, town, player, enemy=(), enemy_pp=0x20):
     """A wild battle where neither side can faint, with the given move words."""
-    if HAS_FIXTURES:
+    if EXT:
         prep(g, town, HANDLE)
     else:
         g.load_state(town)
@@ -284,7 +286,7 @@ def test_ai_chooses_an_effect_move_as_it_does_its_real_equivalent(town, kind):
     with Game() as g:
         enter(g, town, [HARDEN])
         st = g.save_state()
-        word = FX[kind] if HAS_FIXTURES else IDS[REAL[kind]]
+        word = FX[kind] if EXT else IDS[REAL[kind]]
         got = {name: ai_pattern(g, st, word, s) for name, s in SITUATION.items()}
         assert got == {name: got[name] if want == 'tie' and got[name] in ('EtEt', 'tEtE') else want
                        for name, want in EXPECTED[kind].items()}
