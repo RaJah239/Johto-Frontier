@@ -296,10 +296,12 @@ GetMoveWordFromStaticID::
 
 IF DEF(SPECIES_FIXTURES)
 ; Disposable fixture-only moves. Never part of the production roster.
-DEF FIXTURE_MOVE_COUNT EQU 7
+DEF FIXTURE_MOVE_COUNT EQU 12
 
 FixtureMoveWords:
 	dw 254, 255, 256, 257, 511, 512, 4095
+	; effect fixtures: each shares its low byte with TACKLE ($de), a different word apiece
+	dw $09de, $0ade, $0bde, $0cde, $0dde
 
 FixtureMoveData:
 	; animation (an existing static animation), effect, power, type|category, accuracy, PP, effect chance
@@ -310,6 +312,12 @@ FixtureMoveData:
 	move THUNDERBOLT, EFFECT_NORMAL_HIT, 95, ELECTRIC, SPECIAL,   80, 30, 40
 	move ICE_BEAM, EFFECT_NORMAL_HIT, 96, ICE,      PHYSICAL,  75, 35, 50
 	move SHADOW_BALL, EFFECT_NORMAL_HIT, 97, DARK,     SPECIAL,   70, 40, 60
+	; existing effects: status, stat change, recovery, priority and a Johto Frontier effect
+	move SING, EFFECT_SLEEP, 0, NORMAL,   STATUS,   100, 15, 0
+	move SWORDS_DANCE, EFFECT_ATTACK_UP_2, 0, NORMAL,   STATUS,   100, 20, 0
+	move RECOVER, EFFECT_HEAL, 0, NORMAL,   STATUS,   100, 10, 0
+	move QUICK_ATTACK, EFFECT_PRIORITY_HIT, 40, NORMAL,   PHYSICAL, 100, 30, 0
+	move DRAGON_DANCE, EFFECT_DRAGON_DANCE, 0, DRAGON,   STATUS,   100, 20, 0
 
 MACRO fixture_move_name
 	db \1
@@ -326,9 +334,14 @@ FixtureMoveNames:
 	fixture_move_name "FIXMOVE511"
 	fixture_move_name "FIXMOVE512"
 	fixture_move_name "FIXMOVE4095"
+	fixture_move_name "FIXSLEEP"
+	fixture_move_name "FIXATKUP"
+	fixture_move_name "FIXHEAL"
+	fixture_move_name "FIXPRIORITY"
+	fixture_move_name "FIXDANCE"
 
 FixtureMoveDescriptions:
-	dw .d254, .d255, .d256, .d257, .d511, .d512, .d4095
+	dw .d254, .d255, .d256, .d257, .d511, .d512, .d4095, .sleep, .atkup, .heal, .priority, .dance
 .d254 db "Fixture move 254@"
 .d255 db "Fixture move 255@"
 .d256 db "Fixture move 256@"
@@ -336,4 +349,9 @@ FixtureMoveDescriptions:
 .d511 db "Fixture move 511@"
 .d512 db "Fixture move 512@"
 .d4095 db "Fixture move 4095@"
+.sleep db "Fixture sleep@"
+.atkup db "Fixture attack up@"
+.heal db "Fixture recovery@"
+.priority db "Fixture priority@"
+.dance db "Fixture dance@"
 ENDC
