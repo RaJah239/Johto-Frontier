@@ -2121,3 +2121,142 @@ def test_hall_policy_and_actual_200_win_cap_are_checked_before_publication(lates
         install_image(g, 1, image)
         invoke(g, 'StorageCheckImage', b'', a=1, limit=2000)
         assert g.gb.register_file.F & 16
+
+
+# ---- M8a-2 adversarial tests for scan/envelope reuse and validation ----
+
+def test_m8a2_identical_mirror_fast_path_rejects_corrupt_pc_record():
+    """Byte-for-byte identical A and B mirrors with a corrupt referenced PC record
+    must still be rejected (code 6), never admitted by envelope equality alone."""
+    with Game(ROM) as g:
+        records = {(0, 1): pack(raw(1), (1, 1, 2, 3, 0), 0),
+                   (1, 1): pack(raw(2), (4, 5, 6, 7, 0), 0)}
+        img = complete_image(7, records)
+        for bank in (0, 1):
+            install_image(g, bank, img)
+        install_pc_records(g, records)
+        # Corrupt 1 byte of the referenced pool-0 record in SRAM bank 2
+        g.gb.memory[2, 0xa000] ^= 0x01
+        invoke(g, 'StorageSelectCommittedImage', b'', limit=2000)
+        assert g.gb.register_file.F & 16
+        assert g.gb.register_file.A == 6
+
+
+def test_m8a2_generation_ordered_selection_falls_back_when_newer_pc_payload_corrupt():
+    """When A (gen N+1) and B (gen N) both have valid envelopes but A references a
+    corrupt PC record while B references a healthy one, selection must fall back to B."""
+    with Game(ROM) as g:
+        rec_b = {(0, 1): pack(raw(1), (1, 1, 2, 3, 0), 0)}
+        rec_a = {(0, 2): pack(raw(2), (4, 5, 6, 7, 0), 0)}
+        img_b = complete_image(10, rec_b)
+        img_a = complete_image(11, rec_a)
+        install_image(g, 0, img_b)
+        install_image(g, 1, img_a)
+        install_pc_records(g, {**rec_b, **rec_a})
+        # Corrupt slot 2 (referenced only by A), leaving slot 1 (referenced by B) intact
+        g.gb.memory[2, 0xa000 + 47] ^= 0x40
+        invoke(g, 'StorageSelectCommittedImage', b'', limit=2000)
+        assert not (g.gb.register_file.F & 16)
+        assert g.gb.register_file.A == 0  # fell back to older healthy B
+
+
+def test_m8a2_equal_generation_mismatch_distinguishes_ambiguous_vs_single_valid():
+    """Equal-generation A and B with differing bytes: two valid payloads return
+    ambiguous (2), while one corrupt payload selects the healthy peer."""
+    with Game(ROM) as g:
+        rec_b = {(0, 1): pack(raw(1), (1, 1, 2, 3, 0), 0)}
+        rec_a = {(0, 2): pack(raw(2), (4, 5, 6, 7, 0), 0)}
+        install_image(g, 0, complete_image(20, rec_b))
+        install_image(g, 1, complete_image(20, rec_a))
+        install_pc_records(g, {**rec_b, **rec_a})
+        invoke(g, 'StorageSelectCommittedImage', b'', limit=2000)
+        assert (g.gb.register_file.F & 16) and g.gb.register_file.A == 2
+        # Corrupt A's referenced record -> B is now the sole valid image
+        g.gb.memory[2, 0xa000 + 47] ^= 0x04
+        invoke(g, 'StorageSelectCommittedImage', b'', limit=2000)
+        assert not (g.gb.register_file.F & 16) and g.gb.register_file.A == 0
+
+
+def test_m8a2_per_pool_reuse_rescans_modified_pool_and_skips_unchanged_pool():
+    """Modifying only pool 0 in a transaction must rescan pool 0 (and reject if the
+    new pool-0 record is corrupt) while skipping pool 1."""
+    with Game(ROM) as g:
+        rec_p0_old = pack(raw(1), (1, 1, 2, 3, 0), 0)
+        rec_p0_new = pack(raw(3), (7, 8, 9, 10, 0), 0)
+        rec_p1 = pack(raw(2), (4, 5, 6, 7, 0), 0)
+        initial = {(0, 1): rec_p0_old, (1, 1): rec_p1}
+        img = complete_image(30, initial)
+        for bank in (0, 1):
+            install_image(g, bank, img)
+        install_pc_records(g, {**initial, (0, 2): rec_p0_new})
+        invoke(g, 'StorageRestoreWorking', b'', a=1, limit=2000)
+        invoke(g, 'StorageBeginTransaction', b'', limit=2000)
+        assert not (g.gb.register_file.F & 16)
+        draft = g.gb.register_file.A
+        assert draft == 0
+        # Update draft's box 1 slot 1 (pool 0, offset 0) to point to physical slot 2
+        g.gb.memory[draft, 0xa600 + 0xe1c + 0] = 2
+        scanned_pools = []
+        g.gb.hook_register(
+            *g.symbol('StorageScanPool'),
+            lambda _: scanned_pools.append(g.gb.register_file.E),
+            None,
+        )
+        invoke(g, 'StorageCommitDraft', b'', a=draft, limit=3000)
+        assert not (g.gb.register_file.F & 16)
+        assert scanned_pools == [0]  # only modified pool 0 was rescanned; pool 1 reused
+        # Token cleared after commit
+        assert g.gb.memory[5, 0xd553] == 0
+        # Verify committed image A and B both pass full independent StorageCheckImage
+        for bank in (0, 1):
+            invoke(g, 'StorageCheckImage', b'', a=bank, limit=2000)
+            assert not (g.gb.register_file.F & 16)
+
+
+def test_m8a2_per_pool_reuse_rejects_corrupt_new_record_in_modified_pool():
+    """A corrupted new record referenced by a modified pool must fail commit cleanly."""
+    with Game(ROM) as g:
+        rec_p0_old = pack(raw(1), (1, 1, 2, 3, 0), 0)
+        rec_p0_bad = bytearray(pack(raw(3), (7, 8, 9, 10, 0), 0))
+        rec_p0_bad[10] ^= 0x80  # break PackedPC_Checksum
+        rec_p1 = pack(raw(2), (4, 5, 6, 7, 0), 0)
+        initial = {(0, 1): rec_p0_old, (1, 1): rec_p1}
+        img = complete_image(40, initial)
+        for bank in (0, 1):
+            install_image(g, bank, img)
+        install_pc_records(g, {**initial, (0, 2): bytes(rec_p0_bad)})
+        invoke(g, 'StorageBeginTransaction', b'', limit=2000)
+        draft = g.gb.register_file.A
+        g.gb.memory[draft, 0xa600 + 0xe1c + 0] = 2
+        invoke(g, 'StorageCommitDraft', b'', a=draft, limit=3000)
+        assert (g.gb.register_file.F & 16) and g.gb.register_file.A == 1
+        assert g.gb.memory[5, 0xd553] == 0
+
+
+def test_m8a2_tampered_draft_pool_crc_or_parity_forces_rescan():
+    """Even when STORAGE_TX_PC_VALID is active and the PC directory is unchanged,
+    tampering with the draft's stored pool CRC or parity forces a rescan and repairs it."""
+    with Game(ROM) as g:
+        records = {(0, 1): pack(raw(1), (1, 1, 2, 3, 0), 0),
+                   (1, 1): pack(raw(2), (4, 5, 6, 7, 0), 0)}
+        img = complete_image(50, records)
+        for bank in (0, 1):
+            install_image(g, bank, img)
+        install_pc_records(g, records)
+        invoke(g, 'StorageBeginTransaction', b'', limit=2000)
+        draft = g.gb.register_file.A
+        # Tamper with draft's pool-0 CRC ($14) and pool-1 parity ($181f)
+        g.gb.memory[draft, 0xa600 + 0x14] ^= 0xff
+        g.gb.memory[draft, 0xa600 + 0x17f0 + 47] ^= 0xff
+        scanned_pools = []
+        g.gb.hook_register(
+            *g.symbol('StorageScanPool'),
+            lambda _: scanned_pools.append(g.gb.register_file.E),
+            None,
+        )
+        invoke(g, 'StorageCommitDraft', b'', a=draft, limit=3000)
+        assert not (g.gb.register_file.F & 16)
+        assert scanned_pools == [0, 1]  # both tampered pools forced a rescan
+        for bank in (0, 1):
+            invoke(g, 'StorageCheckImage', b'', a=bank, limit=2000)
+            assert not (g.gb.register_file.F & 16)
