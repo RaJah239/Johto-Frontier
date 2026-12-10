@@ -12,16 +12,16 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: 2876c9e5e (M0-M7 completed and approved); Pokédex fixes at 95701b9d5
-Current checkpoint: M8a-1 (baseline and PC checksum optimisation) done at fa84e7a80, awaiting review. M0-M7 approved at 2876c9e5e
+Last approved baseline: 24fbd8f2e (M8a-1 approved; M0-M7 approved at 2876c9e5e, Pokédex fixes at 95701b9d5)
+Current checkpoint: M8a-2 (structural storage optimisation) done at c951beb52, awaiting review. M8a-1 approved at 24fbd8f2e
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M8a-1 done, awaiting review; see the M8a-1 section at the end. M8a-2 not started
-Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5 verified). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
-Last completed task: M8a-1 (save/load baseline benchmark and reverse running-sum PackedPC_Checksum at 35e1823b9, fa84e7a80)
-Current production benchmark (M6c/M7): 27 / 13 / 13 / 199 frames (static-move build 27 / 11 / 11 / 191, movedev 27 / 13 / 13 / 198); save/load full-PC unchanged save 498 -> 355 frames internal (557 -> 397 frames player-facing SaveGameData)
+Phase: M8a-2 done, awaiting review; see the M8a-2 section at the end. M8a-3 and M8b not started
+Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a-1 approved at 24fbd8f2e. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
+Last completed task: M8a-2 (chunked image copies/compares, redundant PC scan & source envelope CRC elimination, validation-only pool decode, inline roster checks at cc60fba71, 03d630c4c, 88f44e3fc, c951beb52)
+Current production benchmark (M6c/M7): 27 / 13 / 13 / 199 frames (static-move build 27 / 11 / 11 / 191, movedev 27 / 13 / 13 / 198); save/load full-PC unchanged save 498 -> 355 -> 114 frames internal (557 -> 397 -> 128 frames player-facing SaveGameData), empty-PC unchanged save 102 -> 65 frames
 Build status: Clean RGBDS 0.7.0 builds of production and tests/storage/storage.gbc have no warnings
 PC expansion: postponed until after M9; all 320 PC slots are preserved
 
@@ -50,7 +50,7 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
 - [x] M5 — Move conversion (approved)
 - [x] M6 — Move validation (approved)
 - [x] M7 — Integration audit (approved at 2876c9e5e)
-- [ ] M8 — Performance and memory (M8a-1 done, awaiting review)
+- [ ] M8 — Performance and memory (M8a-1 approved; M8a-2 done, awaiting review)
 - [ ] M9 — Final acceptance
 
 ## Reported Baseline
@@ -1498,3 +1498,43 @@ at `2876c9e5e`.
    - Envelope `StorageCRC32` (6 calls on 6,222-byte images): **51f (7.14M cyc, 14.3%)**.
    - Image copies / comparisons / capture overhead: **~54f (7.57M cyc, 15.2%)**.
 - Next task: stop for review before M8a-2 (structural storage optimisation).
+
+## M8a-2 - Structural storage performance optimisation (done, awaiting review)
+
+Checkpoint commits on `codex/16bit-migration` (over M8a-1 `24fbd8f2e`):
+- `cc60fba71` — Chunked 64-byte WRAM5-buffered cross-bank image copies/compares (`StorageCopySelectedToDraft`, `StorageMirrorVerifiedImage`, `StorageCompareImages`) and 48-byte working-span transfers (`StorageTransferWorkingSpans`), preserving all `.write`/`.invalidate`/`.commit` contracts and keeping `$1f = 0` throughout copies.
+- `03d630c4c` — Eliminated provably redundant PC scans and source envelope CRC32 passes:
+  1. `StorageSelectCommittedImage`: compare A vs B first (`StorageCompareImages`); identical mirrors need only 1 envelope CRC32 and 1 PC scan; differing images check envelopes first and order payload checks newest-first (keeping full dual checks on equal-gen mismatch or ambiguous wrap).
+  2. `StorageGeneratePoolMetadata`: transaction-local token `STORAGE_TX_PC_VALID` (`$d553`, `$f0 | draft_bank`, cleared at every non-transaction entry and after seal) proves the peer was just validated and copied into this draft; per-pool comparison of the 22-byte reference bitmap, 4-byte CRC and 47-byte parity skips rescanning unchanged immutable COW pools while rescanning any modified or tampered pool.
+  3. `StorageSealDraft`: replaced trailing `StorageCheckDraft` with `StorageCheckUncommittedEnvelope`, preserving full draft SRAM readback verification (CRC16 + body CRC32) while dropping the redundant owner and PC re-scan of bytes unchanged since lines 381–383.
+  4. `StorageMirrorAdmittedImage`: internal mirror entry used by `StorageCommitDraft` and `StorageRestoreSelectedCommitted` skips re-checking the just-verified source envelope while preserving full destination `StorageCheckUncommittedEnvelope` before `$a5` commit.
+- `88f44e3fc` — Validation-only `PackedPC_ValidateStaged` for `StorageScanPool` (verifies exact checksum, 17 checksum bits, `$e0` format mask and 1..512 species bounds and extracts only the 5 identity words without 21 field-unpack macros or 17-char text decode) + inline `1..NUM_POKEMON` / `0..NUM_ATTACKS` fast paths in `StorageMemberCheck` and `StorageCheckMoveWord` (deferring extended/out-of-range words to `SpeciesCheckMembership` / `GetMoveWordInstalled`).
+- `c951beb52` — 6 adversarial tests in `tests/emulator/test_storage_images.py` covering identical corrupt mirrors, generation-ordered fallback, equal-generation mismatch vs single-valid, single-pool edit reuse, corrupt new record rejection and tampered draft CRC/parity rescan.
+
+Scan and envelope CRC32 pass counts (full-PC unchanged save):
+- `StorageScanPool`: **8 -> 2 calls** (4 full PC scans -> 1). Post-PC-edit save: 8 -> 3 calls (partial single-pool edit) or 4 calls (full-PC edit spanning both pools). First save: 4 -> 2 calls. Boot+load: 8 -> 4 calls.
+- Envelope `StorageCRC32`: **6 -> 4 calls** (unchanged/modified save); first save **4 -> 3 calls**.
+
+Production save/load timings (`tools/benchmark_storage.py`, CGB double speed `rKEY1 = $80`, 140,448 T-cyc/frame; varied fixture of 12 production species, 6 movesets, unique trainer IDs and levels 2..99; M8a-1 -> M8a-2):
+- Empty PC (0 slots): first save `68 -> 54f`, unchanged `102 -> 65f` (-36.3%), post-PC-edit `103 -> 66f`, scoped commit `95 -> 58f` (-38.9%), player `SaveGameData` `115 -> 73f` (`SavedTheGame` incl. ~59f text/SFX `174 -> 132f`), cold load preview `35 -> 18f` (-48.6%), cold load `82 -> 48f` (-41.5%).
+- Partial PC (160 slots): first save `131 -> 78f`, unchanged `228 -> 90f` (-60.5%), post-PC-edit `228 -> 112f` (-50.9%), scoped commit `220 -> 82f` (-62.7%), player `SaveGameData` `255 -> 100f` (`SavedTheGame` `314 -> 159f`), cold load preview `103 -> 43f` (-58.3%), cold load `156 -> 75f` (-51.9%).
+- Full PC (320 slots):
+  - First save (`StorageProdSaveFull`): **195 -> 102f** (27.50M -> 14.38M cyc, -47.7%)
+  - Unchanged save (`StorageProdSaveFull`): **355 -> 114f** (49.94M -> 16.09M cyc, -67.9%; -77.1% vs pre-M8a-1 498f)
+  - Post-PC-edit save (`StorageProdSaveFull`): **355 -> 159f** (49.95M -> 22.44M cyc, -55.2%)
+  - Scoped commit (`StorageProdSaveOptions`): **347 -> 107f** (48.77M -> 15.05M cyc, -69.2%)
+  - Player `SaveGameData` (VBlank/audio active): **397 -> 128f** (-67.8%); `SavedTheGame` (incl. ~58f text/SFX): **455 -> 186f** (-59.1%)
+  - Cold load preview (`TryLoadSaveData` / `StorageProdPreview`): **171 -> 67f** (-60.8%)
+  - Cold load (`TryLoadSaveFile` / `StorageProdLoad`): **230 -> 103f** (-55.2%)
+
+Verification:
+- `test_storage_images.py` (rebuilt `tests/storage/storage.gbc`, zero warnings): **303 passed** (297 existing + 6 new M8a-2 adversarial tests).
+- Production suites: `test_m3d5.py` (16), `test_save_reload.py` (1), `test_capture_save.py` (1), `test_m3d4b2.py` (2) = **20 passed**.
+- Memory: production ROM free space `488,056 -> 487,263` bytes (-793 bytes ROMX); ROM0 (68), WRAM0 (26), WRAMX (`8/2/0/0/34/0/0`), HRAM (0), SRAM (`6/100/14/14`) all unchanged.
+
+Remaining bottlenecks & architectural trade-off (full-PC unchanged save: 114f / 16.09M cycles):
+- 1 mandatory full-PC scan (`StorageScanPool` × 2 pools): `46f` (`6.36M` cyc, 39.6%).
+- 4 mandatory envelope `StorageCRC32` passes (source A/B, draft seal, draft readback, mirror readback): `34f` (`4.76M` cyc, 29.6%).
+- Chunked copies/compares, working/game capture and owner validation: `~34f` (`4.96M` cyc, 30.8%).
+- Reaching <30f empty / <60f full-PC would require either trusting SRAM across saves without re-scanning, skipping draft/mirror readback verification before `$a5`, or replacing CRC32 with a faster format-breaking checksum — all outside M8a-2 constraints.
+- Next task: stop for review before M8a-3 (consolidated verification) or M8b.
