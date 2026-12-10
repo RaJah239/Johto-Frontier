@@ -468,7 +468,7 @@ AI_PursuitSwitch::
 	ld b, NUM_MOVES
 .find
 	ld a, [hli]
-	cp PURSUIT
+	cp_move PURSUIT
 	jr z, .found
 	inc de
 	dec b

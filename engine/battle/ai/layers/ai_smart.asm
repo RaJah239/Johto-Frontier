@@ -3747,9 +3747,9 @@ AI_Smart_Curse:
 AI_Smart_Protect:
 ; consecutive Protect or King's Shield would fail
 	ld a, [wCurEnemyMove]
-	cp PROTECT
+	cp_move PROTECT
 	jr z, .greatly_discourage
-	cp KINGS_SHIELD
+	cp_move KINGS_SHIELD
 	jr z, .greatly_discourage
 
 ; set up Substitute first when it is safe and protection is not healing us
@@ -4220,7 +4220,7 @@ AI_Smart_Attract:
 AI_Smart_Earthquake:
 ; Greatly encourage this move if the player is underground and the enemy is faster.
 	ld a, [wLastPlayerCounterMove]
-	cp DIG
+	cp_move DIG
 	ret nz
 
 	ld a, [wPlayerSubStatus3]
@@ -4704,7 +4704,7 @@ endr
 AI_Smart_Gust:
 ; Greatly encourage this move if the player is flying and the enemy is faster.
 	ld a, [wLastPlayerCounterMove]
-	cp FLY
+	cp_move FLY
 	ret nz
 
 	ld a, [wPlayerSubStatus3]
