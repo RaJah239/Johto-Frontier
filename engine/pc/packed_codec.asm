@@ -429,4 +429,92 @@ PackedPC_Decode::
 	scf
 	jr .done
 
+; Validation-only fast path for StorageScanPool (HL = STORAGE_STAGE in WRAM5).
+; Verifies exact checksum, 17 checksum bits, byte-29 format ($e0 mask) and
+; species bounds (1..512), then writes only the 5 identity words to HL+47..56
+; without unpacking bytes 0..29 or decoding the 17 text characters.
+PackedPC_ValidateStaged:
+	call PackedPC_Checksum
+	push hl
+	ld bc, 30
+	add hl, bc
+	ld b, 17
+.bits
+	ld a, [hli]
+	and $80
+	sla e
+	rl d
+	ld c, 0
+	jr nc, .zero
+	ld c, $80
+.zero
+	cp c
+	jr nz, .checksum_bad
+	dec b
+	jr nz, .bits
+	pop hl
+	; HL = STORAGE_STAGE (fixed WRAM5 staging buffer).
+	ld a, [STORAGE_STAGE + 29]
+	ld c, a
+	and $e0
+	jr nz, .format_bad
+	ld a, c
+	and $f
+	ld b, a ; species high nibble
+	cp 2
+	jr c, .nonzero
+	jr nz, .index_bad
+	ld a, [STORAGE_STAGE + 0]
+	and a
+	jr nz, .index_bad
+	jr .valid
+.nonzero
+	ld a, [STORAGE_STAGE + 0]
+	or b
+	jr z, .index_bad
+.valid
+	ld a, [STORAGE_STAGE + 0]
+	ld [STORAGE_STAGE + 47], a
+	ld a, b
+	ld [STORAGE_STAGE + 48], a
+	ld a, [STORAGE_STAGE + 2]
+	ld [STORAGE_STAGE + 49], a
+	ld a, [STORAGE_STAGE + 18]
+	ld c, a
+	and $f
+	ld [STORAGE_STAGE + 50], a
+	ld a, [STORAGE_STAGE + 3]
+	ld [STORAGE_STAGE + 51], a
+	ld a, c
+	swap a
+	and $f
+	ld [STORAGE_STAGE + 52], a
+	ld a, [STORAGE_STAGE + 4]
+	ld [STORAGE_STAGE + 53], a
+	ld a, [STORAGE_STAGE + 19]
+	ld c, a
+	and $f
+	ld [STORAGE_STAGE + 54], a
+	ld a, [STORAGE_STAGE + 5]
+	ld [STORAGE_STAGE + 55], a
+	ld a, c
+	swap a
+	and $f
+	ld [STORAGE_STAGE + 56], a
+	xor a
+	ret
+.checksum_bad
+	pop hl
+	ld a, 5
+	scf
+	ret
+.format_bad
+	ld a, 6
+	scf
+	ret
+.index_bad
+	ld a, 2
+	scf
+	ret
+
 PURGE pc_codec_read, pc_codec_write

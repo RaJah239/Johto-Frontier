@@ -91,7 +91,7 @@ StorageScanPoolCommon:
 	jr nz, .xor
 .decode
 	ld hl, STORAGE_STAGE
-	call PackedPC_Decode
+	call PackedPC_ValidateStaged
 	jr c, .failure
 	call StorageCheckStagedPCIdentities
 	jr c, .failure

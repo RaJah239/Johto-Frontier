@@ -13,6 +13,17 @@ StorageMemberCheck:
 	jr SpeciesCheckMembership
 ELSE
 StorageMemberCheck:
+	ld a, h
+	and a
+	jr nz, .far
+	ld a, l
+	and a
+	jr z, .far
+	cp NUM_POKEMON + 1
+	jr nc, .far
+	and a
+	ret
+.far
 	farjp SpeciesCheckMembership
 ENDC
 ; A live byte -> HL stable species/empty/egg/end word. BC/DE and banks
@@ -102,10 +113,17 @@ StorageIndexFailure:
 ; codec keeps 12-bit packing; uninstalled future moves are not admitted.
 StorageCheckMoveWord:
 IF DEF(DYNAMIC_MOVES)
-	; Any installed stable word up to MOVE_WORD_MAX; zero is absence.
+	; 0 (absent) and 1..NUM_ATTACKS are always installed in ROM; defer extended
+	; words and out-of-range checks to GetMoveWordInstalled.
 	ld a, h
-	or l
-	ret z
+	and a
+	jr nz, .extended
+	ld a, l
+	cp NUM_ATTACKS + 1
+	jr nc, .extended
+	and a
+	ret
+.extended
 	push hl
 	newfarcall GetMoveWordInstalled
 	pop hl
