@@ -13,12 +13,12 @@ Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
 Last approved baseline: dee8b51c0 (M0-M5 completed and approved, including the debug radio save fix)
-Current checkpoint: M6b done, awaiting review. M6a approved at d16d30348
+Current checkpoint: M6b-R (corrective checkpoint on M6b) done, awaiting review. M6a approved at d16d30348
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M6b done, awaiting review; see the M6b section at the end
+Phase: M6b-R done, awaiting review; see the M6b section at the end
 Status: M0-M5 approved at 38d64c82f. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
 Last completed task: debug radio gift save fix (see Save failure after the debug radio gift); earlier M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done; M5d-2d approved conditionally; M5d-3 done, awaiting review (M6 and M8 not started)
 Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
@@ -1241,4 +1241,54 @@ M6a work (icons, test_m6a.py, validator move checks) is kept in a git stash, not
   extended words; enemy PP decrement is not asserted; the AI simulation can pick a disabled
   move when matchups favour it (seen with fixtures, not checked on the static baseline);
   tutor script operands stay with M7; m5b and m5d1 baseline tests need `make baseline`.
+- Next task: M6b-R (below), then stop for review before M6c.
+
+## M6b-R - Corrective checkpoint on M6b (done, awaiting review)
+
+1. AI and the disabled move. Not a migration regression, and not a bug reachable in play.
+   The M6b test wrote an inconsistent state: wEnemyDisabledMove set but wEnemyDisableCount
+   with a zero slot nibble. The AI marks a disabled slot in two places, wEnemyDisabledMove
+   (engine/battle/ai/move.asm, which scores it 80) and the slot nibble of wEnemyDisableCount
+   (EnemyMoveSlotUnusable in immune_moves.asm, which scores it $ff after every layer). The
+   Disable move always sets both. With only the first set, the static build and the
+   production build pick the disabled move in exactly the same five pairs of real moves
+   (EMBER, WATER_GUN, SURF, FLAMETHROWER or TACKLE disabled beside THUNDERBOLT), and the
+   fixtures did the same for words 255 and 511. With a consistent state (count 0x15 or 0x25)
+   no build ever picks it: 4 real pairs on static and production, 4 extended pairs on both
+   slots and classes 1 and 5 on movedev. Both the old and the new AI code are unchanged by
+   the migration. Pre-existing note, not fixed: the two markers are independent, so a state
+   that sets only one (nothing in the game does) lets the later scoring layers undo the
+   first marker's score of 80.
+2. Enemy PP. The enemy pays for the slot in wCurEnemyMoveNum from wEnemyMonPP and then from
+   the wild copy (wWildMonPP) or the trainer party copy. Tested for same-low-byte pairs
+   (256/512, 255/511, 4095/257) and for effect words beside TACKLE, in both slots: only the
+   used slot drops, in both copies. The trainer-party copy cannot be asserted in the harness,
+   which fakes a trainer by setting wBattleMode over a wild battle: the enemy's PP is not
+   paid there on the static build either (checked), so only the wild copy is asserted.
+3. Effect fixtures (movedev only, never in production): words $09de, $0ade, $0bde, $0cde and
+   $0dde, all sharing the low byte $de with TACKLE, with the records of SING (sleep, 100%
+   accuracy), SWORDS_DANCE (attack +2), RECOVER (heal), QUICK_ATTACK (priority 40) and
+   DRAGON_DANCE (Johto Frontier effect), named FIXSLEEP, FIXATKUP, FIXHEAL, FIXPRIORITY and
+   FIXDANCE. The earlier seven fixtures are untouched. Production ROM is byte identical
+   (md5 b8c7dbac...). Verified for the player and for the enemy: the move struct's effect,
+   sleep on the target, attack +2, attack and speed +1, half HP restored, own PP paid. Priority
+   is verified by turn order for both sides against a normal-hit extended word with similar
+   power. A battle with TACKLE, FIXATKUP and FIXDANCE in one move list runs each word's own
+   effect. AI: for each effect the choices (6 situations, classes 1 and 5, both slots)
+   equal those of the real move on the static, production and movedev builds. Equal scores
+   are broken by the random seed, so those cases are only required to be a fixed slot.
+4. Breeding fix on the builds without extended words: test_egg_inherits_every_tm_and_hm_the_
+   species_can_learn_from_a_parent passes on static, staticmoves and production; the level-up
+   inheritance, TM/HM compatibility and Reminder and Egg Master tests of M5b and M5d1 pass on
+   production and staticmoves, and test_daycare passes on production and static.
+5. Reminder construction benchmark (frames from the call to the return of
+   GetRemindableMoves, no extended words; the same with six extended words on movedev):
+   25 offered moves 4 frames, 50: 13, 100: 45, 150: 98, 250: 264 (production 262 for 249
+   offered). It grows with the square of the list. Outstanding for M8 (not optimised now).
+- Tests: tests/emulator/test_m6br.py (35 tests); regressions run: movedev test_m5a, m5c,
+  m5d1, m5d2a, m5d2b, m6a and m5b (with JF_MOVE_TRANSLATE=1, as m5b expects); storage suites
+  were not repeated.
+- Note for tests: test_m5b needs JF_MOVE_TRANSLATE=1 on the movedev build.
+- Remaining: tutor script operands (M7); Reminder list build speed (M8); the trainer-party
+  copy of enemy PP needs a real trainer battle (M6c).
 - Next task: stop for review, then M6c.

@@ -132,6 +132,8 @@ comparisons, structure offsets and table limitations.
 
 ### M8 — Performance and Memory
 
+Outstanding from M6b-R: the Move Reminder list build costs 4, 13, 45, 98 and 264 frames at 25, 50, 100, 150 and 250 offered moves (quadratic); measure again and reduce.
+
 Compare benchmarks against recorded baselines.
 
 Investigate regressions.
