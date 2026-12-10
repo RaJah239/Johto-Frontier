@@ -51,8 +51,9 @@ Link_SaveGame:
 ForceGameSave:
 	call PauseGameLogic
 	call SavedTheGame
+	push af
 	call ResumeGameLogic
-	and a
+	pop af
 	ret
 
 PauseGameLogic:
@@ -130,8 +131,12 @@ CompareLoadedAndSavedPlayerID::
 
 SavedTheGame:
 	call SaveGameData
+	jr nc, .ok
 	ld hl, CouldntSaveTheGameText
-	jmp c, PrintText
+	call PrintText
+	scf
+	ret
+.ok
 	; copy the original text speed setting to the stack
 	ld a, [wOptions]
 	push af
@@ -146,7 +151,9 @@ SavedTheGame:
 	ld [wOptions], a
 	ld de, SFX_SAVE
 	call WaitPlaySFX
-	jmp WaitSFX
+	call WaitSFX
+	and a
+	ret
 
 SaveGameData:
 ; Atomically commits everything to the older image. Returns c on failure.
