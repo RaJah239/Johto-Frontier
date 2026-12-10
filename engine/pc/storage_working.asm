@@ -122,25 +122,66 @@ StorageTransferWorkingSpans:
 	ld a, [STORAGE_STAGE + 2]
 	ld [STORAGE_STAGE + 8], a
 .copy
+	; Stream up to 48 bytes per bank switch via STORAGE_STAGE + 16..63.
+	ld a, b
+	and a
+	jr nz, .full_chunk
+	ld a, c
+	cp 48
+	jr c, .chunk_len
+.full_chunk
+	ld a, 48
+.chunk_len
+	push af
+	push bc
+	ld b, a
 	ld a, [STORAGE_STAGE + 7]
 	ld [MBC3SRamBank], a
+	push hl
+	ld hl, STORAGE_STAGE + 16
+.read
 	ld a, [de]
+	inc de
+	ld [hli], a
+	dec b
+	jr nz, .read
+	pop hl
+	pop bc
+	pop af
 	push af
+	push bc
+	ld b, a
 	ld a, [STORAGE_STAGE + 8]
 	ld [MBC3SRamBank], a
-	pop af
+	push de
+	ld de, STORAGE_STAGE + 16
+.flush
+	ld a, [de]
+	inc de
 .write
 	ld [hli], a
-	inc de
-	dec bc
+	dec b
+	jr nz, .flush
+	pop de
+	pop bc
+	pop af
+	; Remaining BC -= chunk length A.
+	push hl
+	ld l, a
+	ld a, c
+	sub l
+	ld c, a
 	ld a, b
+	sbc 0
+	ld b, a
+	pop hl
 	or c
 	jr nz, .copy
 	pop hl
 	ld a, [STORAGE_STAGE + 10]
 	dec a
 	ld [STORAGE_STAGE + 10], a
-	jr nz, .span
+	jmp nz, .span
 	ld a, [STORAGE_TARGET]
 	ld [MBC3SRamBank], a
 	and a

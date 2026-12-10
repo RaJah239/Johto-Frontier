@@ -114,28 +114,8 @@ StorageChooseAdmittedImages:
 	jr z, .choose_b
 	jr .choose_a
 .equal
-	ld hl, $a000
-	ld de, $a600
-	ld bc, $184e
-.compare
-	ld a, 1
-	ld [MBC3SRamBank], a
-	ld a, [hli]
-	push af
-	xor a
-	ld [MBC3SRamBank], a
-	pop af
-	push hl
-	ld h, d
-	ld l, e
-	cp [hl]
-	pop hl
+	call StorageCompareImages
 	jr nz, .ambiguous
-	inc de
-	dec bc
-	ld a, b
-	or c
-	jr nz, .compare
 .choose_a
 	ld a, 1
 	jmp StorageSelectImage
@@ -187,37 +167,54 @@ StorageCopySelectedToDraft:
 	pop de
 	pop hl
 	jmp nz, StorageReferenceFailure
-	ld bc, $184e
-.byte
-	ld a, b
-	cp $18
-	jr nz, .copy
-	ld a, c
-	cp $2f
-	jr z, .next
-.copy
-	ld a, [STORAGE_SOURCE]
-	ld [MBC3SRamBank], a
-	ld a, [hl]
-	push af
-	ld a, [STORAGE_TARGET]
-	ld [MBC3SRamBank], a
-	pop af
-.write
-	ld [de], a
-.next
+	; Copy $00..$1e (31 bytes), skip $1f (commit marker stays 0), then $20..$184d ($182e = 96*64 + 46).
+	ld c, 31
+	call .chunk
 	inc hl
 	inc de
-	dec bc
-	ld a, b
-	or c
-	jr nz, .byte
+	ld a, 96
+.chunks
+	push af
+	ld c, 64
+	call .chunk
+	pop af
+	dec a
+	jr nz, .chunks
+	ld c, 46
+	call .chunk
 	; No allocation while a transaction owns the invalid destination.
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
 	ld a, [STORAGE_TARGET]
 	ld [MBC3SRamBank], a
 	and a
+	ret
+.chunk
+	ld a, [STORAGE_SOURCE]
+	ld [MBC3SRamBank], a
+	push de
+	ld de, STORAGE_STAGE
+	ld b, c
+.read
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .read
+	pop de
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	push hl
+	ld hl, STORAGE_STAGE
+	ld b, c
+.flush
+	ld a, [hli]
+.write
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .flush
+	pop hl
 	ret
 
 ; Explicit first-save/new-game overwrite. Authorization is supplied by

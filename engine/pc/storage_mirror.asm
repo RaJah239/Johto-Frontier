@@ -49,32 +49,21 @@ StorageMirrorVerifiedImage::
 	ld l, a
 	ld a, [STORAGE_SOURCE_PTR + 1]
 	ld h, a
-	ld bc, $184e
-.copy
-	; Commit remains invalid, including while its neighbors are copied.
-	ld a, b
-	cp $18
-	jr nz, .byte
-	ld a, c
-	cp $2f
-	jr z, .advance
-.byte
-	ld a, [STORAGE_SOURCE]
-	ld [MBC3SRamBank], a
-	ld a, [hl]
-	push af
-	ld a, [STORAGE_TARGET]
-	ld [MBC3SRamBank], a
-	pop af
-.write
-	ld [de], a
-.advance
+	; Copy $00..$1e (31 bytes), skip $1f (commit marker stays 0), then $20..$184d ($182e = 96*64 + 46).
+	ld c, 31
+	call .chunk
 	inc hl
 	inc de
-	dec bc
-	ld a, b
-	or c
-	jr nz, .copy
+	ld a, 96
+.chunks
+	push af
+	ld c, 64
+	call .chunk
+	pop af
+	dec a
+	jr nz, .chunks
+	ld c, 46
+	call .chunk
 	call .target_pointer
 	call StorageCheckUncommittedEnvelope
 	jr c, .restore_failure
@@ -101,4 +90,86 @@ StorageMirrorVerifiedImage::
 	ld l, a
 	ld a, [STORAGE_TARGET_PTR + 1]
 	ld h, a
+	ret
+; Copy C bytes (1..64) from STORAGE_SOURCE:[HL] to STORAGE_TARGET:[DE] via STORAGE_STAGE.
+.chunk
+	ld a, [STORAGE_SOURCE]
+	ld [MBC3SRamBank], a
+	push de
+	ld de, STORAGE_STAGE
+	ld b, c
+.read
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .read
+	pop de
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	push hl
+	ld hl, STORAGE_STAGE
+	ld b, c
+.flush
+	ld a, [hli]
+.write
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .flush
+	pop hl
+	ret
+
+; Compare all $184e bytes of Image A (bank 1:$a000) and Image B (bank 0:$a600)
+; in 64-byte chunks via STORAGE_STAGE (97*64 + 14 = 6222). Returns z if identical.
+StorageCompareImages::
+	ld hl, $a000
+	ld de, $a600
+	ld a, 97
+.chunks
+	push af
+	ld c, 64
+	call .chunk
+	jr nz, .mismatch_pop
+	pop af
+	dec a
+	jr nz, .chunks
+	ld c, 14
+	jr .chunk
+.mismatch_pop
+	pop af
+	or 1 ; nz
+	ret
+.chunk
+	ld a, 1
+	ld [MBC3SRamBank], a
+	push de
+	ld de, STORAGE_STAGE
+	ld b, c
+.read
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .read
+	pop de
+	xor a
+	ld [MBC3SRamBank], a
+	push hl
+	ld hl, STORAGE_STAGE
+	ld b, c
+.cmp
+	ld a, [de]
+	cp [hl]
+	jr nz, .diff
+	inc hl
+	inc de
+	dec b
+	jr nz, .cmp
+	pop hl
+	xor a ; z
+	ret
+.diff
+	pop hl
+	or 1 ; nz
 	ret
