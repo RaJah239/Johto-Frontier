@@ -1,6 +1,6 @@
 # Johto Frontier — Phase M0 analysis
 
-**Current status (M8a-3 / M8a complete).** M0-M7 are completed and approved at `2876c9e5e` (with Pokédex fixes at `95701b9d5`), M8a-1 is approved at `24fbd8f2e`, M8a-2 is accepted at `aa244e9d4`, and M8a-3 final verification is complete (awaiting review; M8b not started). Production uses dynamic species handles (installed words through 512) and dynamic move handles (installed words through 4095); items stay static 8-bit IDs. Current production gameplay benchmarks are 27 / 13 / 13 / 198 frames; full-PC unchanged save is 114 frames internal (128 frames player-facing `SaveGameData`), down from 498 (557) pre-M8a. PC expansion is postponed until after M9. Statements below that say species or move conversion is pending are superseded history, not current blockers. The sections that follow are the original M0 text and later dated records; their test counts are not rewritten.
+**Current status (M8b-1 profiling complete).** M0-M7 are approved at `2876c9e5e` (with Pokédex fixes at `95701b9d5`), M8a is approved at `a4c0daa8a`, and M8b-1 (facility baseline and profiling) is complete (awaiting review; no engine code modified). Production uses dynamic species handles (installed words through 512) and dynamic move handles (installed words through 4095); items stay static 8-bit IDs. Current production gameplay benchmarks are 27 / 13 / 13 / 198 frames; full-PC unchanged save is 114f internal (128f player `SaveGameData`); Factory entry is 192f empty / 240f full PC (122f in `StorageProdSaveTowerFactory`). PC expansion is postponed until after M9. Statements below that say species or move conversion is pending are superseded history, not current blockers. The sections that follow are the original M0 text and later dated records; their test counts are not rewritten.
 
 **Recommendation for review** — Keep Johto Frontier as the base. Introduce shared lookup infrastructure, activate species first, validate it, then activate moves. Keep items byte-sized. The first design gate is a memory plan that preserves storage capacity, save recovery and live IDs. No engine changes are part of M0.
 
@@ -3265,4 +3265,27 @@ xfail; gameplay benchmark 27 / 13 / 13 / 198 across 3 repeats; repeat `benchmark
 every M8a-2 timing down to the exact CPU cycle (`114f` / `16,085,360` cycles full-PC unchanged save,
 `-77.1%` vs `498f` pre-M8a). Only minor inner-loop CRC32/scan unrolling (~15–20f) remains without changing
 architecture, format or recovery guarantees; M8a is ready for acceptance review before M8b.
+
+## M8b-1 — Facility performance baseline and profiling
+
+Profiling on `a4c0daa8a` (`tools/benchmark_facilities.py --repeats 3`, CGB double speed `rKEY1 = $80`,
+fixed RTC/RNG, empty vs 320-slot PC) shows that **non-storage facility engine code is not a bottleneck**:
+`LoadOpponentTrainerAndPokemon` (5f internal / 6f live), `BattleTower_GenerateRandomPlayerParty` (5f / 6f),
+`BattleFactory_LoadTeam` (1f), `BattleFactory_LoadBattleParty` (2f), `BattleFactory_CopyOpponentParty` (1f),
+`BattleFactory_SaveOffers` (0f), `StorageProdLoadPokemonData` (3f, PC-independent), and `GGDungeonBag_Enter` /
+`Exit` (0f) all complete in 0–6 frames with 0 GC in normal runs.
+
+Virtually all remaining facility engine latency comes from scoped storage commits (`StorageProdSaveTowerFactory` /
+`StorageProdSaveTowerReward`: 58–59f internal / 67f live on empty PC; 107–108f internal / 122f live on full PC),
+which account for ~95% of facility engine time on Tower arrival and ~89% on Factory entry. Two redundant
+back-to-back commit pairs were identified in `maps/areas/BattleTower/asm/BattleTowerBattleRoom.asm`:
+1. `Script_FailedBattleTowerChallenge`: `BATTLETOWERACTION_CHALLENGECANCELED` (`StorageProdSaveTowerFactory`)
+   immediately followed by `TryQuickSave` (`StorageProdSaveFull`), which already persists the canceled state.
+2. `Script_DontBattleNextOpponent`: `BATTLETOWERACTION_SAVEOPTIONS` (`StorageProdSaveOptions`) immediately
+   followed by `BATTLETOWERACTION_SAVE_AND_QUIT` (`StorageProdSaveTowerFactory`).
+
+Eliminating those two duplicate commit pairs in M8b-2 saves 67f (empty PC) / 122f (full PC) on each path
+without touching storage architecture, save format, or recovery guarantees. Deeper facility gains would require
+deferring/batching Factory entry commits (e.g. deferring `BattleFactory_SaveTeam` until after menu exit) or
+changing storage architecture (already assessed in M8a-3).
 
