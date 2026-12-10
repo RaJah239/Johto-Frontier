@@ -3346,4 +3346,40 @@ All targeted suites pass (`test_m8b2` 13, `test_tower_arrival` 3/3, production `
 19 passed + 7 static-only skipped, reused `test_storage_images` 303). ROM free space is `487,182` bytes
 (-10 bytes vs M8b-2) with zero linked WRAM/HRAM/SRAM growth. M8b is complete and stops for review before M8c.
 
+## M8c-1 — Battle engine, handle resolution and AI performance profiling
+
+Profiling on approved M8b `99cb4c32c` (`tools/profile_battle.py`, CGB double speed, active interrupts,
+locked RTC, fixed RNG `hRandomAdd=23, hRandomSub=83`, 3 reproducible repeats) established the exact cause
+of the `+5`-frame regression in `battle_turn_startup` (`8 -> 13f`) and `trainer_ai_decision` (`8 -> 13f`):
+
+- **Complete interval overlap:** `BattleTurn.loop -> BattleMenu` calls `AIChooseMove` directly
+  (`1,861,940` of `1,880,600` cycles = 99.0%; `TrapAbilities` `6,320` cyc, `UpdateBattleMonInParty` `476` cyc,
+  `AI_PlanSwitch` `9,812` cyc, `CheckPlayerLockedIn` `164` cyc). Both benchmarks measure the same single
+  `+736,376`-cycle (`+5f`) regression.
+- **Exact migration split:** Comparing `johtofrontier_static.gbc` (`8f`, `1,144,224` cyc),
+  `johtofrontier_staticmoves.gbc` (`11f`, `1,622,140` cyc, `+477,916` cyc = 64.9%), and production
+  `johtofrontier.gbc` (`13f`, `1,880,600` cyc, `+258,460` cyc = 35.1%) isolates species vs move overhead.
+- **Species bottleneck (`+477,916` cyc, 64.9%):** `is_live_in_list` invokes `newfarcall IsLiveInListWord`
+  -> `SpeciesLiveWord` **322 times** per baseline turn (`180` via `IsInAbilityList`, `142` direct; `344`
+  total `SpeciesLiveWord` calls = `174,984` cyc, `IsLiveInListWord` excl `49,112` cyc, `IsInAbilityList`
+  excl `163,912` cyc, plus ~`112K` cyc of `newfarcall` bank-switch overhead) — resolving only **2 unique
+  handles** (`wBattleMonSpecies` and `wEnemyMonSpecies`).
+- **Move bottleneck (`+258,460` cyc, 35.1%):** `DynGetMoveData` (`48` calls, `98,516` cyc, `2,052` cyc/call),
+  `DynGetMoveField` (`52` calls, `91,416` cyc, `1,758` cyc/call), and `DynCpMove` (`63` calls, `39,012` cyc,
+  `619` cyc/call) total `228,944` cyc (88.6% of move delta) — resolving only **6 unique move handles**
+  `163` times while bouncing through 4 ROM bank switches and `AddNTimes(7)` per lookup.
+- **O(1) occupancy:** Across 15%, 50%, 95%, and 100% table occupancy, `battle_turn_startup` stays exactly
+  `1,880,600` cycles with `0` acquisitions and `0` GCs.
+- **Scenario scaling:** Heavy 4-attack KO prediction (`2_ko_prediction`) shows `+10f` (`13 -> 23f`,
+  `+1,310,392` cyc, `669` species / `228` move lookups); setup/recovery `+5f` (`7 -> 12f`), switching `+4f`
+  (`6 -> 10f`), weather/hazards/status `+6f` (`9 -> 15f`), `movedev` extended species+moves `24f`
+  (`3,352,304` cyc, `368` `IsExtendedWordInList` calls).
+
+M8c-2 (ROM0 ordinary-handle fast resolution + direct `Moves` lookup replacing `AddNTimes(7)` and 4-bank
+bounces) is projected to recover `~3.0–3.8f` on baseline (`~5–6f` on KO prediction) with zero new linked
+RAM; M8c-3 (AI/battle hot-path reuse) targets the remaining `~0.7–1.2f` to approach the original 8f baseline.
+Residual M8b items (post-double-failure defeat UI conclusion and bounded-exhaustion / heavily-occupied live
+owner probes) are logged for M9.
+
+
 
