@@ -3308,3 +3308,42 @@ Verified with `test_m8b2.py` (7 passed), `test_storage_images.py` (303 passed), 
 `test_m3d4b2` + `test_m3b_facilities` (17 passed), gameplay benchmark (`27 / 13 / 13 / 198`), and zero
 linked RAM growth (-71 bytes ROMX).
 
+## M8b-3 — Final facility correctness and performance verification
+
+Structural audit of `6fd9fb401..dee5ecc14` and the complete `TryQuickSave` return-value chain uncovered two
+pre-existing defects in `engine/menus/save.asm`, both fixed in minimal separate commits:
+1. **Carry propagation (`935225e3b`):** `SavedTheGame` and `ForceGameSave` cleared carry even when
+   `SaveGameData` failed, causing `TryQuickSave` to report `TRUE` and skip the defeat fallback
+   `BATTLETOWERACTION_CHALLENGECANCELED`. Fixed by returning `scf; ret` on `SaveGameData` failure in
+   `SavedTheGame` and preserving `af` across `ResumeGameLogic` in `ForceGameSave`.
+2. **Save-failure joypad softlock (`e64b7df06`):** `SavedTheGame` printed `CouldntSaveTheGameText` (which
+   ends with `prompt`) while `wGameLogicPaused == TRUE` (`home/joypad.asm:49-51` disables `UpdateJoypad`),
+   hanging permanently on any save failure. Fixed by calling `ResumeGameLogic` before `PrintText` on error.
+
+All remaining M8b-2 invariants passed audit and targeted testing (`tests/emulator/test_m8b2.py`, 13/13 passed):
+- Defeat pre-`$a5` interruption recovers `BATTLETOWER_CHALLENGE_IN_PROGRESS`; cold-booting into `BattleTower1F`
+  triggers `BattleTower1FCheckStateScene` -> `BattleTower_LeftWithoutSaving` -> `BATTLETOWERACTION_CHALLENGECANCELED`
+  (forfeiting the challenge with zero reward calls and no resume). Note: `BattleTower_LeftWithoutSaving` does
+  not zero `wBattleTower*Points`, matching pre-M8b-2 mid-battle reset behaviour; M8b-2 is strictly more atomic.
+- Actual `TryQuickSave` precommit failure triggers the fallback `StorageProdSaveTowerFactory` commit (state -> 0);
+  if both fail, both transactions abort and roll back working and committed SRAM consistently to state = 2.
+- Quick-save & quit precommit failure rolls back `wOptions`/`sBattleTowerChallengeState`, skips `Reset`, and
+  continues cleanly through `Script_ContinueAndBattleNextOpponent` to `BattleMenu` with intact `sBTTrainers`
+  and party.
+- Interactive Battle Factory rental exchange menu verified end-to-end (empty & full PC: `270f` / `342f` total
+  swap+exit including input/menu frames, `138f` / `250f` across 2x `BattleFactory_SaveTeam`, `3f`
+  `StorageProdLoadPokemonData`), preserving all 6 team members, stable species/move words, items, PP, cold
+  reload, and original party restoration.
+- Worst-case forced GC under 100%-full species (100/100) and move (230/230) tables triggers both
+  `CollectSpeciesForOwner` and `_MoveTableGarbageCollection` once each and finishes in 3–6 frames (`0.50M–0.94M`
+  measured cycles) across Tower generation (`6f`), Factory generation (`6f`), Factory team load (`3f`), and
+  party restoration (`4f`).
+
+Consolidated benchmarks on `e64b7df06` match M8b-2, M8a, and gameplay baselines with zero variance across 3
+repeats (`27 / 13 / 13 / 198`; `114f` full-PC unchanged save; `74/129f` defeat storage; `68/125f` quit storage).
+All targeted suites pass (`test_m8b2` 13, `test_tower_arrival` 3/3, production `test_smoke`/`test_m3d4b2`/
+`test_m3b_facilities` 17, `test_battle`/`test_save_reload` 58 + 1 expected xfail, `movedev` facility/M8b-2
+19 passed + 7 static-only skipped, reused `test_storage_images` 303). ROM free space is `487,182` bytes
+(-10 bytes vs M8b-2) with zero linked WRAM/HRAM/SRAM growth. M8b is complete and stops for review before M8c.
+
+

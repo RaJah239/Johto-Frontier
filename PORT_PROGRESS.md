@@ -12,17 +12,17 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: 6fd9fb401 (M8b-1 approved; M8a approved at a4c0daa8a; M0-M7 approved at 2876c9e5e, Pokédex fixes at 95701b9d5)
-Current checkpoint: M8b-2 (redundant facility transaction elimination) done, awaiting review. M8b-3 not started
+Last approved baseline: 6fd9fb401 (M8b-1 approved; M8b-2 provisionally accepted at dee5ecc14; M8a approved at a4c0daa8a; M0-M7 approved at 2876c9e5e, Pokédex fixes at 95701b9d5)
+Current checkpoint: M8b-3 (final facility correctness and performance verification) done, awaiting review. M8c not started
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M8b-2 done, awaiting review; see the M8b-2 section at the end. M8b-3 not started
-Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b-1 approved at 6fd9fb401, M8b-2 complete. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
-Last completed task: M8b-2 (eliminate redundant back-to-back commits in Script_FailedBattleTowerChallenge and Script_DontBattleNextOpponent at 74dde2138, dd310c3d1)
-Current production benchmark (M8b-2): 27 / 13 / 13 / 198 frames; defeat storage 140 -> 74f empty / 251 -> 129f full PC (2 -> 1 commits); quick-save-quit storage 135 -> 68f empty / 248 -> 125f full PC (2 -> 1 commits)
-Build status: Clean RGBDS 0.7.0 builds of production and tests/storage/storage.gbc have no warnings (487,192 bytes ROM free; zero linked RAM growth)
+Phase: M8b-3 done, awaiting review; see the M8b-3 section at the end. M8c not started
+Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b-1 approved at 6fd9fb401, M8b-2/M8b-3 complete (with two `SavedTheGame`/`ForceGameSave` save-failure defects fixed at 935225e3b and e64b7df06). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
+Last completed task: M8b-3 (final facility correctness audit, save-failure carry/softlock fixes at 935225e3b/e64b7df06, interactive Factory exchange & forced-GC verification, consolidated benchmarks and tests)
+Current production benchmark (M8b-3): 27 / 13 / 13 / 198 frames; defeat storage 74f empty / 129f full PC (1 commit); quick-save-quit storage 68f empty / 125f full PC (1 commit); M8a storage 114f full-PC unchanged / 128f player SaveGameData / 103f cold load / 65f empty unchanged / 107f full scoped commit
+Build status: Clean RGBDS 0.7.0 builds of production and movedev ROMs have zero warnings (487,182 bytes ROM free; zero linked RAM growth; SHA-256 `96c845406d623a251a8a9c621be4e812617693caf943b506b878454bf5511cdd`)
 PC expansion: postponed until after M9; all 320 PC slots are preserved
 
 The shipped ROM keeps the live species byte as a handle (1..100) or EGG; the
@@ -50,7 +50,7 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
 - [x] M5 — Move conversion (approved)
 - [x] M6 — Move validation (approved)
 - [x] M7 — Integration audit (approved at 2876c9e5e)
-- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b-1 approved; M8b-2 done, awaiting review)
+- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b-1 approved; M8b-2/M8b-3 done, awaiting review; M8c not started)
 - [ ] M9 — Final acceptance
 
 ## Reported Baseline
@@ -1703,3 +1703,32 @@ Verification:
   WRAMX (`8/2/0/0/34/0/0`), HRAM (0), SRAM (`6/100/14/14`) all unchanged.
 - No proposed optimisation was rejected; interactive Factory exchange and worst-case GC remain for M8b-3.
 - Next task: stop for review before M8b-3.
+
+## M8b-3 - Final facility correctness and performance verification (done, awaiting review)
+
+Commits on `codex/16bit-migration` (over provisionally accepted M8b-2 `dee5ecc14`):
+- `935225e3b` — Propagate `SaveGameData` failure carry through `SavedTheGame` (`scf; ret` on error, `and a; ret` on success) and `ForceGameSave` (`push af / call ResumeGameLogic / pop af`). Previously both cleared carry, causing `TryQuickSave` to return `TRUE` even after a storage commit failure and skip the defeat fallback `BATTLETOWERACTION_CHALLENGECANCELED`.
+- `e64b7df06` — Call `ResumeGameLogic` before `PrintText` on `CouldntSaveTheGameText` in `SavedTheGame`. Previously `wGameLogicPaused == TRUE` disabled `UpdateJoypad` (`home/joypad.asm:49-51`) while `_CouldntSaveTheGameText` waited on `prompt`, causing a permanent softlock on any save failure.
+- `6aacddba1` — Add 5 M8b-3 verification tests to `tests/emulator/test_m8b2.py` (now 13 tests total):
+  1. Defeat pre-`$a5` power cut + cold boot + `BattleTower1F` re-entry (`BattleTower1FCheckStateScene` -> `BattleTower_LeftWithoutSaving` -> `BATTLETOWERACTION_CHALLENGECANCELED`, `BattleTower_GiveReward` calls = 0, state -> 0, scene -> `NOOP`).
+  2. Actual `TryQuickSave` storage failure (injected at `StorageSealDraft.write_guard`): Case A (full save fails -> `TryQuickSave` returns `FALSE` -> fallback `StorageProdSaveTowerFactory` commits state = 0); Case B (both fail -> 2 aborts -> working & persistent SRAM cleanly roll back to state = 2).
+  3. Quick-save & quit precommit failure continuation through `Script_ContinueAndBattleNextOpponent` -> next battle (`BattleMenu`), confirming options/challenge state rollback, preserved `sBTTrainers[0]`, party preservation, and `Reset` not called.
+  4. Interactive Battle Factory rental exchange menu end-to-end (empty & full PC): real 1-mon swap + exit (`270f` / `37.85M` cyc empty; `342f` / `47.94M` cyc full; `BattleFactory_SaveTeam` x2 = `138f` empty / `250f` full; `StorageProdLoadPokemonData` = `3f`), cold reload and full 6-mon stable species/move/item/PP/original-party preservation verified.
+  5. Representative worst-case forced GC under 100%-full species (100/100) and move (230/230) handle tables:
+     - `LoadOpponentTrainerAndPokemon`: `6f` (`864,464` cyc), `sp_gc=1`, `mv_gc=1`.
+     - `BattleTower_GenerateRandomPlayerParty`: `6f` (`938,360` cyc), `sp_gc=1`, `mv_gc=1`.
+     - `BattleFactory_LoadTeam`: `3f` (`504,668` cyc), `sp_gc=1`, `mv_gc=1`.
+     - `StorageProdLoadPokemonData`: `4f` (`602,908` cyc), `sp_gc=1`, `mv_gc=1`.
+
+Consolidated verification on `e64b7df06` (zero build warnings, RGBDS 0.7.0):
+- `tools/benchmark_facilities.py --repeats 3`: exact match across all 3 repeats (`264/312f` defeat total, `74/129f` defeat storage, `192/264f` quit total, `68/125f` quit storage, `936/984f` Tower arrival, `192/240f` Factory entry).
+- `tools/benchmark_storage.py`: exact M8a match (`114f` full unchanged, `128f` player `SaveGameData`, `103f` full cold load, `65f` empty unchanged, `107f` full scoped commit).
+- `tools/benchmark.py --repeats 3 --compare benchmarks/baseline.json`: `27 / 13 / 13 / 198` across all 3 repeats.
+- `tests/emulator/test_m8b2.py`: **13 passed**.
+- `tools/test_tower_arrival.py johtofrontier.gbc`: **3/3 arrivals passed** (143f each).
+- Production `test_smoke.py` (1) + `test_m3d4b2.py` (2) + `test_m3b_facilities.py` (14) = **17 passed**.
+- Production `test_battle.py` + `test_save_reload.py`: **58 passed, 1 xfailed** (known Gauntlet EXP xfail preserved).
+- `movedev` (`JF_ROM=johtofrontier_movedev.gbc`) `test_m3b_facilities.py` + `test_m8b2.py` (12): **19 passed, 7 skipped** (static-ROM-only fixtures).
+- Storage image suite (`tests/emulator/test_storage_images.py`): **303 passed** reused from M8b-2 (storage kernel and `tests/storage/storage.gbc` unchanged since `dd310c3d1`).
+- Memory: ROM free `487,182` bytes (-10 bytes ROMX vs M8b-2 from the two `save.asm` fixes); ROM0 (68), WRAM0 (26), WRAMX (`8/2/0/0/34/0/0`), HRAM (0), SRAM (`6/100/14/14`) all unchanged (+0 linked RAM). Production ROM SHA-256: `96c845406d623a251a8a9c621be4e812617693caf943b506b878454bf5511cdd`.
+- Next task: stop for M8b final review before M8c.
