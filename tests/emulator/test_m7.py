@@ -9,7 +9,7 @@ from harness import Game, HAS_FIXTURES, HAS_MOVES, IS_DYNAMIC
 from opening import reach_town
 from test_m5c import static_ids
 from test_m5d2b import (EXTENDED, FIX_PP, FLAMETHROWER, TACKLE, finish, mew_positions, party_pp,
-                        party_words, patch_tm, press, start, tutor_world, world)
+                        party_words, patch_tm, press, start, tutor_world, world as _world)
 
 RAW_MOVES = True  # live move handles are read and written directly (conftest)
 IDS = static_ids()
@@ -21,6 +21,18 @@ def town():
     with Game() as g:
         reach_town(g)
         return g.save_state()
+
+
+def world(g, town, known=(), **kwargs):
+    """The M5d-2b party; builds without move handles hold the static identities directly."""
+    handles = _world(g, town, known, **kwargs)
+    if not HAS_MOVES:
+        g.write('wPartyMon1Moves', bytes(list(known) + [0] * (4 - len(known))))
+    return handles
+
+
+def mon_moves(g):
+    return party_words(g) if HAS_MOVES else list(g.read('wPartyMon1Moves', 4))
 
 
 def opcode(g, name):
@@ -60,33 +72,36 @@ def test_tutormove_command_teaches_an_extended_word(town, word):
     with Game() as g:
         tutor_world(g, town, word, known=[TACKLE])
         assert run_tutormove(g, word) == 0
-        assert party_words(g) == [TACKLE, word, 0, 0] and party_pp(g)[1] == FIX_PP[word]
+        assert mon_moves(g) == [TACKLE, word, 0, 0] and party_pp(g)[1] == FIX_PP[word]
 
 
 def test_tutormove_command_teaches_a_static_move(town):
     with Game() as g:
-        tutor_world(g, town, FLAMETHROWER, known=[TACKLE])
+        if HAS_MOVES:
+            tutor_world(g, town, FLAMETHROWER, known=[TACKLE])
+        else:  # the static TM table holds bytes, and Mew's real flags already cover it
+            world(g, town, known=[TACKLE])
         assert run_tutormove(g, FLAMETHROWER) == 0
-        assert party_words(g) == [TACKLE, FLAMETHROWER, 0, 0]
+        assert mon_moves(g) == [TACKLE, FLAMETHROWER, 0, 0]
 
 
 @needs_fixtures
 def test_tutormove_cancel_incompatible_and_uninstalled_words_change_nothing(town):
     with Game() as g:
         tutor_world(g, town, 512, known=[TACKLE])
-        before = (party_words(g), party_pp(g))
+        before = (mon_moves(g), party_pp(g))
         assert run_tutormove(g, 512, keys=('b',)) == 0xff  # the party menu is cancelled
-        assert (party_words(g), party_pp(g)) == before
+        assert (mon_moves(g), party_pp(g)) == before
     with Game() as g:
         tutor_world(g, town, 512, known=[TACKLE], flagged=False)  # the species cannot learn it
-        before = (party_words(g), party_pp(g))
+        before = (mon_moves(g), party_pp(g))
         run_tutormove(g, 512, keys=('a',), end='b')
-        assert (party_words(g), party_pp(g)) == before
+        assert (mon_moves(g), party_pp(g)) == before
     with Game() as g:
         tutor_world(g, town, 300, known=[TACKLE])  # a word no move record exists for
-        before = (party_words(g), party_pp(g))
+        before = (mon_moves(g), party_pp(g))
         assert run_tutormove(g, 300) == 0xff
-        assert (party_words(g), party_pp(g)) == before
+        assert (mon_moves(g), party_pp(g)) == before
 
 
 @needs_fixtures
@@ -94,7 +109,7 @@ def test_tutormove_known_word_is_not_taught_twice(town):
     with Game() as g:
         tutor_world(g, town, 256, known=[256, TACKLE])
         assert run_tutormove(g, 256, keys=('a',), end='b') == 0xff
-        assert party_words(g) == [256, TACKLE, 0, 0]
+        assert mon_moves(g) == [256, TACKLE, 0, 0]
 
 
 def coins(g):
@@ -142,7 +157,7 @@ def test_blackthorn_tutor_script_teaches_and_charges(town):
     with Game() as g:
         tutor_script_world(g, town)
         assert run_real_script(g, 'BlackthornTutor1Script', choice=2)
-        assert party_words(g)[:2] == [TACKLE, IDS['SKY_ATTACK']], party_words(g)
+        assert mon_moves(g)[:2] == [TACKLE, IDS['SKY_ATTACK']], mon_moves(g)
         assert coins(g) == 20000 - 9999
 
 
@@ -150,7 +165,7 @@ def test_blackthorn_tutor_script_cancelled_costs_nothing(town):
     with Game() as g:
         tutor_script_world(g, town)
         assert run_real_script(g, 'BlackthornTutor1Script', choice=2, party='b')
-        assert party_words(g)[:2] == [TACKLE, 0] and coins(g) == 20000
+        assert mon_moves(g)[:2] == [TACKLE, 0] and coins(g) == 20000
 
 
 def test_blackthorn_tutor_script_refused_for_too_few_coins(town):
@@ -158,14 +173,14 @@ def test_blackthorn_tutor_script_refused_for_too_few_coins(town):
         tutor_script_world(g, town)
         g.write('wCoins', (9998).to_bytes(2, 'big'))
         run_real_script(g, 'BlackthornTutor1Script', choice=2)
-        assert party_words(g)[:2] == [TACKLE, 0] and coins(g) == 9998
+        assert mon_moves(g)[:2] == [TACKLE, 0] and coins(g) == 9998
 
 
 def test_ecruteak_tutor_script_teaches_surf(town):
     with Game() as g:
         tutor_script_world(g, town)
         assert run_real_script(g, 'DanceTheaterTutorSurfScript')
-        assert party_words(g)[:2] == [TACKLE, IDS['SURF']], party_words(g)
+        assert mon_moves(g)[:2] == [TACKLE, IDS['SURF']], mon_moves(g)
 
 
 def screen_text(g):
@@ -199,6 +214,7 @@ def test_battle_plaza_tutor_menu_names_the_static_list_entries(town):
 
 # ---- audit regressions ----
 
+@pytest.mark.skipif(not IS_DYNAMIC, reason='species handles exist only on the dynamic builds')
 def test_evolution_move_table_is_indexed_by_the_static_id_not_the_live_handle(town):
     """EvolutionMoves has one word per static species. The evolved species is a live handle
     in the handle builds, so the row must be found through its static ID."""
@@ -216,7 +232,7 @@ def test_evolution_move_table_is_indexed_by_the_static_id_not_the_live_handle(to
         g.write_raw('wPartyMon1PP', bytes(4))
         start(g, 'LearnEvolutionMove')
         finish(g)
-        assert party_words(g)[0] == IDS['TACKLE']
+        assert mon_moves(g)[0] == IDS['TACKLE']
 
 
 # ---- AI comparisons against live move bytes (handles on the move-handle builds) ----
