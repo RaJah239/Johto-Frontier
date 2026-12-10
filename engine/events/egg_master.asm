@@ -140,6 +140,13 @@ GetRemindableEggMoves:
     ld b, 0
     ld de, wd002 + 1
     ld a, [wCurPartySpecies]
+IF DEF(DYNAMIC_SPECIES)
+    live_to_static ; EggMovePointers has one row per static species, never per handle
+    jr nc, .have_static_species
+    push bc ; no static identity: an empty list
+    jr .done
+.have_static_species
+ENDC
     dec a
     push bc
     ld c, a

@@ -205,8 +205,7 @@ def egg_move_known(g, move):
 
 def egg_remind(g, known=()):
     g.write('wCurPartyMon', b'\x00')
-    # EggMovePointers is indexed statically here; the development build reads a handle
-    g.write('wPartyMon1Species', bytes([sp(g, QUILAVA) if HAS_MOVES else QUILAVA]))
+    g.write('wPartyMon1Species', bytes([sp(g, QUILAVA)]))  # a live species: a handle on the handle builds
     g.write('wPartyMon1Moves', bytes(list(known) + [0] * (4 - len(known))))
     call(g, 'GetRemindableEggMoves', wram_bank=1, frames=6000)
     if HAS_MOVES:  # M5d-2b/M6b: the offered egg ordinals, bit 7 set, resolved to moves
