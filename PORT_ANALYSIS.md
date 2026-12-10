@@ -1,6 +1,6 @@
 # Johto Frontier — Phase M0 analysis
 
-**Current status (M8b-1 profiling complete).** M0-M7 are approved at `2876c9e5e` (with Pokédex fixes at `95701b9d5`), M8a is approved at `a4c0daa8a`, and M8b-1 (facility baseline and profiling) is complete (awaiting review; no engine code modified). Production uses dynamic species handles (installed words through 512) and dynamic move handles (installed words through 4095); items stay static 8-bit IDs. Current production gameplay benchmarks are 27 / 13 / 13 / 198 frames; full-PC unchanged save is 114f internal (128f player `SaveGameData`); Factory entry is 192f empty / 240f full PC (122f in `StorageProdSaveTowerFactory`). PC expansion is postponed until after M9. Statements below that say species or move conversion is pending are superseded history, not current blockers. The sections that follow are the original M0 text and later dated records; their test counts are not rewritten.
+**Current status (M8b-2 complete).** M0-M7 are approved at `2876c9e5e` (with Pokédex fixes at `95701b9d5`), M8a is approved at `a4c0daa8a`, M8b-1 is approved at `6fd9fb401`, and M8b-2 (redundant facility transaction elimination) is complete (awaiting review; M8b-3 not started). Production uses dynamic species handles (installed words through 512) and dynamic move handles (installed words through 4095); items stay static 8-bit IDs. Current production gameplay benchmarks are 27 / 13 / 13 / 198 frames; defeat storage dropped 251 -> 129f full PC (140 -> 74f empty) and quick-save-quit storage dropped 248 -> 125f full PC (135 -> 68f empty). PC expansion is postponed until after M9. Statements below that say species or move conversion is pending are superseded history, not current blockers. The sections that follow are the original M0 text and later dated records; their test counts are not rewritten.
 
 **Recommendation for review** — Keep Johto Frontier as the base. Introduce shared lookup infrastructure, activate species first, validate it, then activate moves. Keep items byte-sized. The first design gate is a memory plan that preserves storage capacity, save recovery and live IDs. No engine changes are part of M0.
 
@@ -3288,4 +3288,23 @@ Eliminating those two duplicate commit pairs in M8b-2 saves 67f (empty PC) / 122
 without touching storage architecture, save format, or recovery guarantees. Deeper facility gains would require
 deferring/batching Factory entry commits (e.g. deferring `BattleFactory_SaveTeam` until after menu exit) or
 changing storage architecture (already assessed in M8a-3).
+
+## M8b-2 — Eliminate redundant facility storage transactions
+
+Both redundant back-to-back commit pairs identified in M8b-1 were eliminated with stronger atomicity:
+1. **`Script_FailedBattleTowerChallenge` (`74dde2138`):** Staging `sBattleTowerChallengeState = 0`
+   via `StageBattleTowerChallengeCanceled` lets `TryQuickSave` (`StorageProdSaveFull`) commit challenge
+   cancellation, reset streak points, and `BATTLE_TOWER_1F` position in one atomic transaction (2 -> 1
+   commits; storage `140 -> 74f` empty, `251 -> 129f` full PC). A power cut before `$a5` recovers the
+   previous committed `BATTLETOWER_CHALLENGE_IN_PROGRESS` image (preventing defeat avoidance); a refused
+   overwrite falls back to `BATTLETOWERACTION_CHALLENGECANCELED`.
+2. **`Script_DontBattleNextOpponent` (`dd310c3d1`):** `StorageCaptureTowerFactoryOptionsGroup` /
+   `StorageProdSaveTowerFactoryOptions` commits Tower/Factory state (`BATTLETOWER_SAVED_AND_LEFT`, level
+   group, rentals) and options (`wOptions`, `wOptions5`) in one atomic transaction (2 -> 1 commits;
+   storage `135 -> 68f` empty, `248 -> 125f` full PC). Precommit failure propagates `FALSE` via
+   `wScriptVar`, rolling back working/committed SRAM and skipping `SFX_SAVE`/`Reset`.
+
+Verified with `test_m8b2.py` (7 passed), `test_storage_images.py` (303 passed), `test_smoke` +
+`test_m3d4b2` + `test_m3b_facilities` (17 passed), gameplay benchmark (`27 / 13 / 13 / 198`), and zero
+linked RAM growth (-71 bytes ROMX).
 

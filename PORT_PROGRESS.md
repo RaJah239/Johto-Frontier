@@ -12,17 +12,17 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: a4c0daa8a (M8a approved; M0-M7 approved at 2876c9e5e, Pokédex fixes at 95701b9d5)
-Current checkpoint: M8b-1 (facility performance baseline and profiling) done, awaiting review. M8b-2 not started
+Last approved baseline: 6fd9fb401 (M8b-1 approved; M8a approved at a4c0daa8a; M0-M7 approved at 2876c9e5e, Pokédex fixes at 95701b9d5)
+Current checkpoint: M8b-2 (redundant facility transaction elimination) done, awaiting review. M8b-3 not started
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M8b-1 done, awaiting review; see the M8b-1 section at the end. M8b-2 not started
-Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b-1 profiling complete (no engine code modified). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
-Last completed task: M8b-1 (reproducible Tower/Factory/shared facility baseline and profiling in tools/benchmark_facilities.py)
-Current production benchmark (M8a-3/M8b-1): 27 / 13 / 13 / 198 frames; save/load full-PC unchanged save 114f internal (128f player SaveGameData), empty-PC 65f; Factory entry 192f empty / 240f full PC (122f in StorageProdSaveTowerFactory)
-Build status: Production ROM unchanged (SHA-256 7539523d..., 487,263 bytes free, zero warnings)
+Phase: M8b-2 done, awaiting review; see the M8b-2 section at the end. M8b-3 not started
+Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b-1 approved at 6fd9fb401, M8b-2 complete. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
+Last completed task: M8b-2 (eliminate redundant back-to-back commits in Script_FailedBattleTowerChallenge and Script_DontBattleNextOpponent at 74dde2138, dd310c3d1)
+Current production benchmark (M8b-2): 27 / 13 / 13 / 198 frames; defeat storage 140 -> 74f empty / 251 -> 129f full PC (2 -> 1 commits); quick-save-quit storage 135 -> 68f empty / 248 -> 125f full PC (2 -> 1 commits)
+Build status: Clean RGBDS 0.7.0 builds of production and tests/storage/storage.gbc have no warnings (487,192 bytes ROM free; zero linked RAM growth)
 PC expansion: postponed until after M9; all 320 PC slots are preserved
 
 The shipped ROM keeps the live species byte as a handle (1..100) or EGG; the
@@ -50,7 +50,7 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
 - [x] M5 — Move conversion (approved)
 - [x] M6 — Move validation (approved)
 - [x] M7 — Integration audit (approved at 2876c9e5e)
-- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b-1 done, awaiting review)
+- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b-1 approved; M8b-2 done, awaiting review)
 - [ ] M9 — Final acceptance
 
 ## Reported Baseline
@@ -1660,3 +1660,46 @@ CGB double speed (`rKEY1 = $80`, 140,448 T-cyc/frame).
    - **M8b-3:** Final M8b facility verification and acceptance (or close M8b directly if M8b-2 is
      deemed sufficient, then proceed to M8c battle/AI optimisation).
 - Next task: stop for review before M8b-2.
+
+## M8b-2 - Eliminate redundant facility storage transactions (done, awaiting review)
+
+Commits on `codex/16bit-migration` (over M8b-1 `6fd9fb401`):
+- `74dde2138` — Stage Battle Tower defeat cancellation in working SRAM (`StageBattleTowerChallengeCanceled`
+  in `BattleTowerBattleRoom.asm`) so the immediate `TryQuickSave` (`StorageProdSaveFull`) commits
+  `sBattleTowerChallengeState = 0`, reset points and `BATTLE_TOWER_1F` position atomically in one
+  transaction, with `iffalse` fallback to `BATTLETOWERACTION_CHALLENGECANCELED` if `TryQuickSave` is
+  refused. All other `BATTLETOWERACTION_CHALLENGECANCELED` callers (`BattleTower1F.asm:34`,
+  `BattleTowerBattleRoom.asm:118`, `:130`) are unchanged.
+- `dd310c3d1` — Add `StorageCaptureTowerFactoryOptionsGroup` (`storage_scoped.asm`) and
+  `StorageProdSaveTowerFactoryOptions` (`storage_production.asm`) to atomically commit Tower/Factory
+  working state (`sBTChoiceOfLevelGroup`, `sBattleTowerChallengeState = BATTLETOWER_SAVED_AND_LEFT`,
+  Factory team/offers/controls, clock/PRNG) and options (`wOptions`, `wOptions5`) in one transaction in
+  `Script_DontBattleNextOpponent`. Propagates commit success/failure via `wScriptVar` (`iffalse
+  Script_ContinueAndBattleNextOpponent`) so a precommit failure rolls back and never calls `Reset`.
+  Independent `BATTLETOWERACTION_SAVEOPTIONS` (`BattleTower_SaveOptions`) remains intact.
+
+Measured before/after benchmarks (`tools/benchmark_facilities.py --repeats 3`, CGB double speed
+`rKEY1 = $80`, interrupts active, 3 identical repeats, 59.7275 Hz = 16.743 ms/frame):
+- `Script_FailedBattleTowerChallenge` (defeat):
+  - Empty PC: total **336 -> 264f** (-72f / -1.21s); storage **140f (`19.75M` cyc, 2 commits) -> 74f
+    (`10.38M` cyc, 1 commit)** (-66f / -1.11s, -47.4% cycles).
+  - Full PC (320): total **432 -> 312f** (-120f / -2.01s); storage **251f (`35.28M` cyc, 2 commits) ->
+    129f (`18.13M` cyc, 1 commit)** (-122f / -2.04s, -48.6% cycles).
+- `Script_DontBattleNextOpponent` (quick-save & quit):
+  - Empty PC: total **264 -> 192f** (-72f / -1.21s); storage **135f (`19.01M` cyc, 2 commits) -> 68f
+    (`9.56M` cyc, 1 commit)** (-67f / -1.12s, -49.7% cycles).
+  - Full PC (320): total **384 -> 264f** (-120f / -2.01s); storage **248f (`34.89M` cyc, 2 commits) ->
+    125f (`17.50M` cyc, 1 commit)** (-123f / -2.06s, -49.8% cycles).
+- Existing Tower arrival (`936/984f`), Factory entry (`192/240f`) and gameplay benchmark
+  (`27 / 13 / 13 / 198` across 3 repeats) are completely unchanged.
+
+Verification:
+- `tests/emulator/test_m8b2.py`: **7 passed** (empty/full PC defeat 1-commit + cold reload, refusal
+  fallback to `BATTLETOWERACTION_CHALLENGECANCELED`, pre-`$a5` power-cut recovery to `IN_PROGRESS`,
+  empty/full PC atomic quick-save-quit + cold reload, precommit failure abort without `Reset` + rollback).
+- `tests/emulator/test_storage_images.py` (rebuilt `tests/storage/storage.gbc`, zero warnings): **303 passed**.
+- `test_smoke.py` (1) + `test_m3d4b2.py` (2) + `test_m3b_facilities.py` (14) = **17 passed**.
+- Memory: production ROM free `487,263 -> 487,192` bytes (-71 bytes ROMX); ROM0 (68), WRAM0 (26),
+  WRAMX (`8/2/0/0/34/0/0`), HRAM (0), SRAM (`6/100/14/14`) all unchanged.
+- No proposed optimisation was rejected; interactive Factory exchange and worst-case GC remain for M8b-3.
+- Next task: stop for review before M8b-3.
