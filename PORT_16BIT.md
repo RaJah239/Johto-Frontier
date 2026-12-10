@@ -132,6 +132,8 @@ comparisons, structure offsets and table limitations.
 
 ### M8 — Performance and Memory
 
+M6c measured (no optimisation): production 27 / 13 / 13 / 199 frames, movedev 27 / 13 / 13 / 198, staticmoves 27 / 11 / 11 / 191; ROM free 455369 bytes on production; details in PORT_PROGRESS.md M6c.
+
 Outstanding from M6b-R: the Move Reminder list build costs 4, 13, 45, 98 and 264 frames at 25, 50, 100, 150 and 250 offered moves (quadratic); measure again and reduce.
 
 Compare benchmarks against recorded baselines.

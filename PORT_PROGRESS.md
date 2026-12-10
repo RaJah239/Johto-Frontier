@@ -13,15 +13,15 @@ Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
 Last approved baseline: dee8b51c0 (M0-M5 completed and approved, including the debug radio save fix)
-Current checkpoint: M6b-R (corrective checkpoint on M6b) done, awaiting review. M6a approved at d16d30348
+Current checkpoint: M6c (persistence and integrated acceptance) done, awaiting review. M6b and M6b-R approved at 9027019e9
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M6b-R done, awaiting review; see the M6b section at the end
+Phase: M6c done, awaiting review; see the M6c section at the end
 Status: M0-M5 approved at 38d64c82f. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
 Last completed task: debug radio gift save fix (see Save failure after the debug radio gift); earlier M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done; M5d-2d approved conditionally; M5d-3 done, awaiting review (M6 and M8 not started)
-Current production benchmark: 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
+Current production benchmark (M6c): 27 / 13 / 13 / 199 frames (static-move build 27 / 11 / 11 / 191, movedev 27 / 13 / 13 / 198); earlier line 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
 Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
 PC expansion: postponed until after M9; all 320 PC slots are preserved
 
@@ -1292,3 +1292,85 @@ M6a work (icons, test_m6a.py, validator move checks) is kept in a git stash, not
 - Remaining: tutor script operands (M7); Reminder list build speed (M8); the trainer-party
   copy of enemy PP needs a real trainer battle (M6c).
 - Next task: stop for review, then M6c.
+
+## M6c - Persistence and integrated acceptance (done, awaiting review)
+
+No engine change was needed. All findings below are test results; the only code touched is test code.
+
+1. Real trainer battle PP (task 3). tests/emulator/test_m6c.py queues the script a trainer's sight
+   line runs (loadtrainer, startbattle, reloadmapafterbattle) through the map re-entry queue, so
+   the engine starts a real battle (wBattleMode 2) against Whitney's Skarmory; no simulated
+   trainer mode. Static, staticmoves, fixtures and production all pay only the used slot, in
+   wEnemyMonPP and in the trainer party copy (wOTPartyMon1PP), identically. On movedev two
+   extended move sets (256, 512, 255, 511 and 4095, 257, 511, 255) pay the used slot in both
+   copies and keep their words. Static and dynamic behaviour is the same, so nothing was changed.
+2. 320-slot PC (task 4). On movedev the PC holds empty, partial (every third slot, both ends) and
+   completely filled (16 boxes of 20) contents of 12 species words (256, 512, 254, 331, 1, 100,
+   257, 25, 151, 255, 260, 7) and six move sets (extended, 4095, same-low-byte pairs, ordinary).
+   Every record is written with StoreBufferMonInBox through one reused handle, so handle reuse is
+   exercised for each slot; trainer IDs run past 255. After the writes all slots are read with
+   GetStorageBoxMon (word, four move words, ID, level), then StorageProdSaveFull runs twice
+   (Start menu's save), then a new Game on the exported cartridge enters through Continue and every
+   slot is read again. All three scenarios are identical before the save, after the repeat save
+   and after the cold reload; no slot is a Bad Egg, none missing, none truncated.
+3. Integrated character (task 1). One test: a Day Care with a Ditto and a species-512 mother, a
+   party member of word 331 with moves 256, 512, 255, 511 on reused handles, deposit into box 3
+   and withdrawal through SwapStorageBoxSlots (identity equal both ways, box slot empty again),
+   a bred egg (word 8, basic form of the 512 line) taken into the party, two saves and a cold
+   reload through Continue: party words, moves, IDs, experience, levels and the Day Care words
+   are unchanged. Evolution (8, 331, 512) and level-up learning are not repeated here; they run
+   in test_m3d4b1, test_m3b_evolutions, test_m5b and test_m6b on the same builds, listed below.
+4. Persistence under stress (task 2) uses the existing infrastructure only: test_storage_images
+   (297), test_m3d5 power cuts and rollback (16), test_m3d4b2 and b3 (2 and 5), and the M5d-2c
+   forced-collection and handle-pressure suite (production 29 passed 1 skipped, movedev 30).
+   No gap found, so no new storage tests were added.
+5. Test gating fix (test code only). test_m6br.py selected the extended-word fixtures with
+   HAS_FIXTURES alone, so on the fixtures build (dynamic species, static moves) the AI
+   comparison asked for words that build does not have and failed 4 of 35. It now uses
+   EXT = HAS_FIXTURES and HAS_MOVES; the fixtures build passes 7 and skips 28 like static and
+   staticmoves. Not a migration regression.
+
+Results (all runs complete; each pytest file run to its end, long files split by test id):
+- test_m6b.py: movedev 55 passed; production, static, staticmoves and fixtures 55 skipped
+  (the file needs the extended words, one production test passes: 1 passed, 54 skipped).
+- test_m6br.py: movedev 33 passed, 2 skipped; production, staticmoves, static and fixtures
+  7 passed, 28 skipped.
+- test_m6c.py: movedev 7 passed (run without JF_MOVE_TRANSLATE; translation hides the handles
+  the trainer test reads); production, static, staticmoves and fixtures 1 passed, 6 skipped.
+- Production: test_storage_images 297; m3d5 16; m3d4b2 2; m3d4b3 5; m5d1 11 and 5 skipped; m5d1_anim
+  11 and 3 skipped; m5d1_battle 3; m5d2 6 and 6 skipped; m5d2a 3 and 13 skipped; m5d2b 11 and 40
+  skipped; m5d2c 29 and 1 skipped; m5d3 4; m2a 14 and 1 skipped; m2b 23; m3a 45; m3b wild 11,
+  trainers 6, facilities 14, evolutions 5, gifts 7, remaining 8; m3c 86; m3d2 65; m3d3 45 and 4
+  skipped; m3d4a 30 and 2 skipped; m3d4ar 41 and 5 skipped; m3d4b1 59 and 1 skipped; m4 49
+  skipped; m5a 10 and 24 skipped; m5b 17 and 4 skipped; m5c 8 and 1 skipped; test_battle 57
+  passed, 1 xfailed; harness, smoke, save_reload, capture_save, debug_gift_save 1 each; daycare
+  15 and 10 skipped; probe OK; tools/test_content_tools.py 9 tests OK.
+- Movedev (JF_MOVE_TRANSLATE=1 for the static-written suites): m5a 34; m5b 18 and 3 skipped; m5c 9;
+  daycare 27; m3d4b1 59 and 1 skipped; m3b_evolutions 5; m3d4b2 2; m3d4b3 5; m3d2 65; m3c 86;
+  m3d4ar 41 and 5 skipped; m3d4a 30 and 2 skipped; m3d3 45 and 4 skipped; save_reload, capture_save and
+  smoke 1 each. Without translation, as the Makefile runs them: m5d1 16, m5d1_battle 3, m5d2 12,
+  m5d1_anim 14 (run in three chunks by test id), m5d2a 16, m5d2b 51, m5d2c 30, m5d3 4 skipped.
+- Other builds: static smoke, save_reload 1 each, daycare 13 and 12 skipped, m3d4b1 60, m5c 8 and
+  1 skipped; staticmoves smoke, save_reload 1 each, daycare 15 and 10 skipped, m3d4b1 59 and
+  1 skipped, m5c 8 and 1 skipped, m5b 17 and 4 skipped; fixtures smoke, save_reload 1 each, daycare
+  27, m3d4b1 59 and 1 skipped, m5c 9.
+- No failures remain. Two transient failures were environment, not code: test_m5b needs rgbasm
+  on PATH, and the suites above need JF_MOVE_TRANSLATE only where noted.
+
+Memory and capacity (clean builds of all six variants reproduce the same maps; production md5
+b8c7dbac...): ROM 2 MiB, header bytes ROM size $06 and RAM size $03 (32 KiB SRAM) on every
+build. ROM bytes free: production 455369, static 461003, staticmoves 457635, fixtures 456369,
+movedev 454106, debug 453810. Free RAM is the same on every variant: ROM0 68 (static 43,
+staticmoves and fixtures 75, debug 60), WRAM0 26, WRAMX1 8, WRAMX2 2, WRAMX5 34, WRAMX3, 4, 6 and
+7 and HRAM 0, SRAM0 6, SRAM1 100, SRAM2 14, SRAM3 14 bytes. Capacities held and exercised:
+512 species indexes and 4095 move indexes (boundary words 511, 512, 4095), the 100-entry
+species and 230-entry move handle tables (200 and 460 bytes at $d302 and $d402), 320 PC slots
+(tested full above), 8-bit items.
+Performance (frames: overworld step, battle turn start, trainer AI decision, Protect execution;
+tools/benchmark.py, 3 repeats, identical across repeats): production 27 / 13 / 13 / 199;
+movedev 27 / 13 / 13 / 198; staticmoves 27 / 11 / 11 / 191. Unchanged from M6b-R; not optimised.
+The Reminder build times of M6b-R are unchanged because no engine code changed.
+
+- Remaining: tutor script operands and the integration audit (M7); Reminder, saving, battle AI and
+  facility performance (M8). Pre-existing: AI disabled-move markers (see M6b-R).
+- Next task: stop for review, then M7.
