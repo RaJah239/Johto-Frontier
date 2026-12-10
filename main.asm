@@ -761,6 +761,9 @@ INCLUDE "engine/gfx/status_icons.asm"
 SECTION "TM/HM Name", ROMX
 INCLUDE "engine/items/tmhm_name.asm"
 
+SECTION "ComputePathToWalkToPlayer", ROMX
+INCLUDE "engine/overworld/compute_path.asm"
+
 SECTION "Dormant Index Tables", ROMX, BANK[$75]
 INCLUDE "engine/index/tables.asm"
 

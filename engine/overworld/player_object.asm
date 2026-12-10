@@ -566,7 +566,7 @@ TrainerWalkToPlayer:
 	ld d, a
 
 	pop af
-	jmp ComputePathToWalkToPlayer
+	farjp ComputePathToWalkToPlayer
 
 SurfStartStep:
 	ld a, [wPlayerDirection]
