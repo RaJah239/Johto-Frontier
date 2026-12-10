@@ -3440,6 +3440,23 @@ Protect; all builds have zero warnings, ROM0 (`46` bytes free) and linked RAM (`
 and total ROM free is `487,942` bytes (`+760` bytes vs M8c-1). Stopped at 9f per the stopping criterion;
 M8c-4 will perform final M8c consolidated verification.
 
+## M8c-4 — Final battle correctness and performance acceptance
+
+Final structural audit of `b9937d123..344127533` confirmed all four M8c-3 short-circuits (`GetMovePriority`,
+`False Swipe`, `Unaware`, and non-`NORMAL`/non-`FIGHTING` Ghost-immunity bypass) preserve exact semantics
+across ordinary, extended, and boundary inputs. Added interrupt-pressure and short-circuit edge-case tests
+in `tests/emulator/test_m8c2.py` (6/6 passed), verifying exact `rIE`/`rSVBK`/`hROMBank` restoration and
+immediate VBlank service with pending `rIF |= $01` (max masked window: 128 T-cycles / ~15.3 us in
+`IsLiveInListROM0`, 156 T-cycles / ~18.6 us in `MoveLiveWord` at CGB double speed).
+
+Consolidated verification reproduced every M8c-3 benchmark to the exact cycle (`27 / 9 / 9 / 191`; ordinary
+`9f` / `1,325,520` cyc; KO prediction `16f` / `2,267,816` cyc; strictly O(1) across 15%–100% occupancy),
+confirmed zero M8a/M8b regression (`114f` full-PC save, `128f` player save, `103f` cold load, `65f` empty,
+`107f` scoped commit; Tower arrival `984f` & 3/3 arrivals; Factory entry `240f`; defeat `312f`; quit `264f`),
+and kept the production ROM byte-identical (`9a0e7409fc75e55b693a81f248130bc608f47e227161b377b720c1eafa3f5872`,
+`487,942` bytes ROM free, `46` bytes ROM0 free, `+0` linked RAM). M8c is ready for closure before M8d.
+
+
 
 
 

@@ -12,17 +12,17 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: 983084d26 (M8c-2 provisionally accepted, verified in M8c-3; M8c-1 approved at b9937d123; M8b approved at 99cb4c32c; M8a approved at a4c0daa8a; M0-M7 approved at 2876c9e5e, Pokédex fixes at 95701b9d5)
-Current checkpoint: M8c-3 (targeted AI hot-path optimisation) done, awaiting review. M8c-4 not started
+Last approved baseline: 344127533 (M8c-3 approved; M8c-2 accepted; M8c-1 approved at b9937d123; M8b approved at 99cb4c32c; M8a approved at a4c0daa8a; M0-M7 approved at 2876c9e5e, Pokédex fixes at 95701b9d5)
+Current checkpoint: M8c-4 (final battle correctness and performance acceptance) done, awaiting review. M8d not started
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M8c-3 done, awaiting review; see the M8c-3 section at the end. M8c-4 not started
-Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c-1 approved at b9937d123, M8c-2 verified & M8c-3 complete. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
-Last completed task: M8c-3 (closed M8c-2 verification; GetMovePriority single-resolution + FALSE_SWIPE type guard at e50554539; neutral Unaware & non-Normal/Fighting Ghost-bypass short-circuits at 59cd4e8bd)
-Current production benchmark (M8c-3): 27 / 9 / 9 / 191 frames (was 27 / 13 / 13 / 198 at M8c-1 and 27 / 10 / 10 / 191 at M8c-2; -4f battle startup & AI, -7f Protect; -555,080 cyc = 75.4% of the 5f regression eliminated; only +1f above 8f static reference)
-Build status: Clean RGBDS 0.7.0 builds of production, movedev, static, staticmoves, and fixtures ROMs with zero warnings (487,942 bytes ROM free, -11 bytes vs M8c-2 / +760 bytes vs M8c-1; 46 bytes ROM0 free unchanged; zero linked RAM growth; SHA-256 `9a0e7409fc75e55b693a81f248130bc608f47e227161b377b720c1eafa3f5872`)
+Phase: M8c-4 done, awaiting review; see the M8c-4 section at the end. M8d not started
+Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c-1..M8c-4 complete (M8c-3 production ROM byte-identical). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
+Last completed task: M8c-4 (final structural & short-circuit audit, interrupt-pressure verification, consolidated M8c/M8a/M8b benchmarks and regression suites)
+Current production benchmark (M8c-4): 27 / 9 / 9 / 191 frames (ordinary startup `9f` / `1,325,520` cyc; KO prediction `16f` / `2,267,816` cyc; M8a storage `114f` full-PC unchanged / `128f` player save / `103f` cold load / `65f` empty / `107f` scoped commit; M8b facilities non-regressed)
+Build status: Production ROM byte-identical to M8c-3 (`9a0e7409fc75e55b693a81f248130bc608f47e227161b377b720c1eafa3f5872`, 487,942 bytes ROM free, 46 bytes ROM0 free, zero linked RAM growth; clean RGBDS 0.7.0 builds across production, movedev, static, staticmoves, fixtures)
 PC expansion: postponed until after M9; all 320 PC slots are preserved
 
 The shipped ROM keeps the live species byte as a handle (1..100) or EGG; the
@@ -50,7 +50,7 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
 - [x] M5 — Move conversion (approved)
 - [x] M6 — Move validation (approved)
 - [x] M7 — Integration audit (approved at 2876c9e5e)
-- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b approved at 99cb4c32c; M8c-1/M8c-2 verified; M8c-3 done, awaiting review; M8c-4 not started)
+- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b approved at 99cb4c32c; M8c-1..M8c-4 done, awaiting review; M8d not started)
 - [ ] M9 — Final acceptance
 
 ## Reported Baseline
@@ -1891,3 +1891,53 @@ Verification:
 - Residual M8b items retained for M9: post-double-failure defeat UI conclusion; bounded exhaustion and
   heavily occupied valid live-owner configurations.
 - Next task: stop for review before M8c-4 (final battle correctness and performance acceptance).
+
+## M8c-4 - Final battle correctness and performance acceptance (done, awaiting review)
+
+Final M8c acceptance verification over approved M8c-3 `344127533` (zero production engine changes;
+production ROM byte-identical: `9a0e7409fc75e55b693a81f248130bc608f47e227161b377b720c1eafa3f5872`,
+`487,942` bytes ROM free, `46` bytes ROM0 free, zero linked RAM growth):
+
+1. **Final structural & short-circuit audit (`b9937d123..344127533`):**
+   - `GetMovePriority`: single `DynLiveMoveToStatic` preserves handle in `B`, `C/D/HL`, extended/absent
+     fallback to `.regular_priority`, and all priority modifiers.
+   - `False Swipe`: `data/moves/moves.asm:80` is `NORMAL, PHYSICAL`; no battle mechanic mutates
+     `FALSE_SWIPE` to `FIGHTING` (only `damage_preview.asm:57` writes `MOVE_TYPE`), and any non-`NORMAL`
+     effective type cannot trigger `NORMAL -> GHOST` immunity anyway.
+   - `Unaware`: neutral-stage short-circuits in `UnawareAttackStat` and `_BattleCommand_CheckHit.UnawareStages`
+     are pure and preserve non-neutral stages, attacker/defender orientation, Mold Breaker, and suppression.
+   - `Ghost immunity bypass`: `data/types/type_matchups.asm` has only one `-2` (`TypeMatchupsForesight`)
+     section containing `NORMAL -> GHOST` and `FIGHTING -> GHOST`; non-`NORMAL`/non-`FIGHTING` moves skip
+     `CheckIgnoreGhostImmunity` identically across Normal, Inverse, and Typeless charts.
+2. **Interrupt-pressure & short-circuit tests (`tests/emulator/test_m8c2.py`, now 6 passed):**
+   - Added `test_m8c4_interrupt_pressure_species_and_move_resolvers`: exercised `IsLiveInListROM0`,
+     `DynGetMoveData`, and `DynGetMoveField` with pending VBlank (`rIF |= $01`) across `rIE` masks
+     `$01/$05/$0F`; confirmed exact results, `rIE`/`rSVBK`/`hROMBank` restoration, and immediate VBlank
+     service (max masked window: 32 M-cycles = 128 T-cycles / ~15.3 us in `IsLiveInListROM0`, 39 M-cycles =
+     156 T-cycles / ~18.6 us in `MoveLiveWord` at CGB double speed).
+   - Added `test_m8c4_short_circuit_edge_cases`: verified `GetMovePriority` (`QUICK_ATTACK` = 2, `TACKLE` = 1),
+     `UnawareAttackStat` (`IsTargetUnaware` 0 calls at neutral stage 7 vs 1 call at boosted stage 9), and
+     `BattleCheckTypeMatchup` (`FALSE_SWIPE` bypasses Ghost immunity vs `TACKLE` = 0).
+3. **Consolidated correctness & equivalence:**
+   - `test_m8c2.py` (**6 passed**), `test_protect_equivalence.py` (**1 passed**), `test_smoke` +
+     `test_m5d1_battle` (**4 passed**), `movedev` `test_m6c` (**7 passed**), `fixtures` `test_m4` Grounded
+     cases (**3 passed**), `test_battle.py` (**57 passed, 1 xfailed** — known Gauntlet EXP xfail preserved).
+   - M8c-1 -> M8c-2 and M8c-2 -> M8c-3 bit-exact AI & Protect equivalence (7/7 scenarios) remains valid on
+     identical ROM bytes.
+4. **Consolidated performance (3 repeats, CGB double speed, directly measured cycles):**
+   - Gameplay: **`27 / 9 / 9 / 191`** (`+0 / +1 / +1 / -8` vs original `27 / 8 / 8 / 199`).
+   - Six scenarios: ordinary `9f` (`1,325,520`), KO prediction `16f` (`2,267,816`), setup/recovery `8f`
+     (`1,182,680`), switching `7f` (`1,065,108`), weather/hazards `11f` (`1,514,508`), `movedev` extended
+     `19f` (`2,725,412`).
+   - Occupancy scaling: strictly O(1) (`1,325,520` cyc, 0 acquisitions, 0 GCs across 15%/50%/95%/100%).
+5. **M8a & M8b non-regression spot checks:**
+   - M8a storage (`benchmark_storage.py`): `114f` full-PC unchanged, `128f` player `SaveGameData`, `103f`
+     cold load, `65f` empty unchanged, `107f` full-PC scoped commit (zero regression).
+   - M8b facilities (`benchmark_facilities.py --repeats 3`): Tower arrival `984f` full PC (`LoadOpponent*`
+     improved `6f -> 5f`), Factory entry `240f` (`GenerateRandomPlayerParty` x2 `12f -> 11f`), defeat `312f`
+     (`129f` storage), quit `264f` (`125f` storage), `StorageProdLoadPokemonData` `3f`; `test_tower_arrival.py`
+     **3/3 arrivals passed**.
+- Residual M8b items retained for M9: post-double-failure defeat UI conclusion; bounded exhaustion and
+  heavily occupied valid live-owner configurations.
+- Next task: stop for M8c final closure review before M8d (Move Reminder, memory optimisation and
+  consolidated benchmarks).
