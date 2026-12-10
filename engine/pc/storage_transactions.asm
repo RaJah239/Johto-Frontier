@@ -53,28 +53,156 @@ StoragePreparePoolSource:
 	ld [STORAGE_SOURCE_PTR + 1], a
 	ret
 
+; Transaction-local token ($f0 | draft_bank) proving STORAGE_SOURCE was just
+; validated by StorageSelectCommittedImage and copied into STORAGE_TARGET in
+; this transaction. Aliases STORAGE_CANDIDATE ($d553, disjoint lifetime; $f0/$f1
+; can never collide with 0 or valid slot numbers 1..174).
+DEF STORAGE_TX_PC_VALID EQU $d553
+
 ; Select only fully valid images. Carry/A: 2 ambiguous generations/ties,
 ; 3 blank, 4 recognized interruption, 5 unsupported, 6 corrupt/unrecognized.
 ; Selection itself is read
 ; only and never trusts disposable working bytes or translation tables.
 ; Success A=bank, selected. Identical mirrors select A, so B is next draft.
 StorageSelectCommittedImage::
+	xor a
+	ld [STORAGE_TX_PC_VALID], a
 	call StorageCheckSupportedHeaders
 	ret c
-	xor a
-	call StorageCheckImage
-	ld b, 0
-	jr c, .a
-	inc b
-.a
-	push bc
+	; Fast path: if A and B are byte-for-byte identical, one envelope+payload
+	; validation decides both images identically.
+	call StorageCompareImages
+	jr nz, .differ
 	ld a, 1
 	call StorageCheckImage
+	jmp c, .none
+	ld a, 1
+	jmp StorageSelectImage
+.differ
+	; Images differ: validate envelopes first (cheaper than PC scans).
+	xor a
+	call StorageSelectImage
+	call StorageImageBase
+	call StorageCheckEnvelope
+	ld b, 0
+	jr c, .env_a
+	inc b
+.env_a
+	push bc
+	ld a, 1
+	call StorageSelectImage
+	call StorageImageBase
+	call StorageCheckEnvelope
 	pop bc
-	jr c, .ready
+	jr c, .env_ready
 	set 1, b
-.ready
+.env_ready
 	ld a, b
+	and a
+	jmp z, .none
+	cp 1
+	jr z, .only_b_env
+	cp 2
+	jr z, .only_a_env
+	; Both envelopes valid (and bytes already known to differ).
+	; Compare generations into STORAGE_STAGE to order payload checks.
+	ld hl, $a608
+	ld de, STORAGE_STAGE
+	ld b, 4
+	xor a
+	ld [MBC3SRamBank], a
+.b_gen
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .b_gen
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld hl, $a008
+	ld b, 4
+.a_gen
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .a_gen
+	ld hl, STORAGE_STAGE
+	ld de, STORAGE_STAGE + 4
+	call StorageCompareGenerations
+	jr c, .check_both_ambig
+	and a
+	jr z, .check_both_ambig ; equal generation with differing bytes
+	cp 1
+	jr z, .try_b_first
+	; A is strictly newer: if A's payload is valid, A wins regardless of B.
+	ld a, 1
+	call .check_payload_bank
+	jr nc, .choose_a
+	xor a
+	call .check_payload_bank
+	jr nc, .choose_b
+	jr .none
+.try_b_first
+	; B is strictly newer: if B's payload is valid, B wins regardless of A.
+	xor a
+	call .check_payload_bank
+	jr nc, .choose_b
+	ld a, 1
+	call .check_payload_bank
+	jr nc, .choose_a
+	jr .none
+.check_both_ambig
+	; Ambiguous generation or equal-generation mismatch: both payloads must be
+	; checked so a single valid image still wins while two valid images return 2.
+	xor a
+	call .check_payload_bank
+	ld b, 0
+	jr c, .ambig_a
+	inc b
+.ambig_a
+	push bc
+	ld a, 1
+	call .check_payload_bank
+	pop bc
+	jr c, .ambig_done
+	set 1, b
+.ambig_done
+	ld a, b
+	and a
+	jr z, .none
+	cp 1
+	jr z, .choose_b
+	cp 2
+	jr z, .choose_a
+	jr .ambiguous
+.only_b_env
+	xor a
+	call .check_payload_bank
+	jr nc, .choose_b
+	jr .none
+.only_a_env
+	ld a, 1
+	call .check_payload_bank
+	jr nc, .choose_a
+	jr .none
+.check_payload_bank
+	call StorageSelectImage
+	jmp StorageCheckImagePayload
+.choose_a
+	ld a, 1
+	jmp StorageSelectImage
+.none
+	jmp StorageDescribeUnusableImages
+.choose_b
+	xor a
+	jmp StorageSelectImage
+.ambiguous
+	ld a, 2
+	scf
+	ret
+
+; Shared tie-breaker used by StorageRepairAndRecover (A = admitted mask 0..3).
 StorageChooseAdmittedImages:
 	and a
 	jr z, .none
@@ -82,7 +210,6 @@ StorageChooseAdmittedImages:
 	jr z, .choose_b
 	cp 2
 	jr z, .choose_a
-	; Both usable. Copy only their generations into the 64-byte stage.
 	ld hl, $a608
 	ld de, STORAGE_STAGE
 	ld b, 4
@@ -135,8 +262,17 @@ StorageChooseAdmittedImages:
 StorageBeginTransaction::
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
+	ld [STORAGE_TX_PC_VALID], a
 	call StorageSelectCommittedImage
 	ret c
+	call StorageCopySelectedToDraft
+	ret c
+	ld a, [STORAGE_TARGET]
+	or $f0
+	ld [STORAGE_TX_PC_VALID], a
+	ld a, [STORAGE_TARGET]
+	and a
+	ret
 StorageCopySelectedToDraft:
 	ld [STORAGE_SOURCE], a
 	push af
@@ -223,6 +359,8 @@ StorageCopySelectedToDraft:
 ; All new-game owners (including Hall) start empty, with source generation
 ; retained for the normal +1 commit. No erase of PC media or both images.
 StorageInitializeAuthorizedDraft::
+	xor a
+	ld [STORAGE_TX_PC_VALID], a
 	call StorageSelectCommittedImage
 	jr nc, .source
 	ld a, 1
@@ -320,6 +458,10 @@ StorageInitializeAuthorizedDraft::
 
 ; Generate CRC/parity only from the frozen, structurally checked directory
 ; and installed checked records. Unreferenced/free garbage is excluded.
+; When STORAGE_TX_PC_VALID proves the peer image was just validated and copied
+; into this draft in the same transaction, any pool whose 22-byte reference
+; bitmap, 4-byte CRC and 47-byte parity still match the peer can safely skip
+; rescanning its immutable COW records.
 StorageGeneratePoolMetadata:
 	call StoragePreparePoolSource
 	call StorageSourcePointer
@@ -327,8 +469,31 @@ StorageGeneratePoolMetadata:
 	add hl, de
 	call StorageCheckReferences
 	ret c
+	ld a, [STORAGE_TARGET]
+	or $f0
+	ld b, a
+	ld a, [STORAGE_TX_PC_VALID]
+	cp b
+	ld a, 0
+	ld [STORAGE_TX_PC_VALID], a ; reuse mask (bits 0/1) — also consumes the $f0/$f1 token
+	jr nz, .scan_pools
+	call StorageCheckReusablePools
+.scan_pools
 	ld e, 0
 .pool
+	ld a, e
+	ld [STORAGE_POOL_BIT], a
+	ld a, [STORAGE_TX_PC_VALID]
+	inc e
+	dec e
+	jr z, .check_bit0
+	bit 1, a
+	jr nz, .next_pool
+	jr .do_scan
+.check_bit0
+	bit 0, a
+	jr nz, .next_pool
+.do_scan
 	ld a, [STORAGE_TARGET]
 	call StorageScanPool
 	ret c
@@ -366,11 +531,135 @@ StorageGeneratePoolMetadata:
 	inc de
 	dec b
 	jr nz, .parity_byte
+.next_pool
 	ld a, [STORAGE_POOL_BIT]
 	and a
 	ret nz
 	ld e, 1
 	jr .pool
+
+; Compare draft's 44-byte STORAGE_BITMAP (and stored pool CRC/parity) per pool
+; against the committed peer image (STORAGE_TARGET ^ 1). Sets bits 0/1 of
+; STORAGE_STAGE + 44 for each unchanged pool, then restores STORAGE_BITMAP and
+; STORAGE_TARGET bank.
+StorageCheckReusablePools:
+	; Save draft's 44-byte bitmap into STORAGE_STAGE + 0..43.
+	ld hl, STORAGE_BITMAP
+	ld de, STORAGE_STAGE
+	ld b, 44
+.save_bm
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .save_bm
+	; Build peer's 44-byte bitmap in STORAGE_BITMAP.
+	ld a, [STORAGE_TARGET]
+	xor 1
+	ld [STORAGE_STAGE + 45], a
+	ld [MBC3SRamBank], a
+	and a
+	ld hl, $a000 + $e1c
+	jr nz, .peer_dir
+	ld hl, $a600 + $e1c
+.peer_dir
+	call StorageCheckReferences
+	jr c, .restore
+	; Check pool 0 (bitmap 0..21, CRC $14..$17, parity $17f0..$181e).
+	ld hl, STORAGE_STAGE
+	ld de, STORAGE_BITMAP
+	ld b, 22
+	call .cmp_mem
+	jr nz, .check_p1
+	ld de, $14
+	ld b, 4
+	call .cmp_sram_span
+	jr nz, .check_p1
+	ld de, $17f0
+	ld b, 47
+	call .cmp_sram_span
+	jr nz, .check_p1
+	ld hl, STORAGE_TX_PC_VALID
+	set 0, [hl]
+.check_p1
+	; Check pool 1 (bitmap 22..43, CRC $18..$1b, parity $181f..$184d).
+	ld hl, STORAGE_STAGE + 22
+	ld de, STORAGE_BITMAP + 22
+	ld b, 22
+	call .cmp_mem
+	jr nz, .restore
+	ld de, $18
+	ld b, 4
+	call .cmp_sram_span
+	jr nz, .restore
+	ld de, $17f0 + 47
+	ld b, 47
+	call .cmp_sram_span
+	jr nz, .restore
+	ld hl, STORAGE_TX_PC_VALID
+	set 1, [hl]
+.restore
+	; Restore draft's 44-byte bitmap and STORAGE_TARGET SRAM bank.
+	ld hl, STORAGE_STAGE
+	ld de, STORAGE_BITMAP
+	ld b, 44
+.rest_bm
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .rest_bm
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	ret
+
+.cmp_mem
+	ld a, [de]
+	cp [hl]
+	ret nz
+	inc hl
+	inc de
+	dec b
+	jr nz, .cmp_mem
+	xor a
+	ret
+
+; Compare B bytes (<= 47) at image offset DE between peer (STORAGE_STAGE + 45)
+; and draft (STORAGE_TARGET), using STORAGE_PARITY as scratch. Returns z if equal.
+.cmp_sram_span
+	push bc
+	push de
+	ld a, [STORAGE_STAGE + 45]
+	ld [MBC3SRamBank], a
+	and a
+	ld hl, $a000
+	jr nz, .peer_base
+	ld hl, $a600
+.peer_base
+	add hl, de
+	ld de, STORAGE_PARITY
+.read_peer
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .read_peer
+	pop de
+	pop bc
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	call StorageOffsetPointer
+	ld de, STORAGE_PARITY
+.cmp_draft
+	ld a, [de]
+	cp [hl]
+	ret nz
+	inc hl
+	inc de
+	dec b
+	jr nz, .cmp_draft
+	xor a
+	ret
 
 StorageSealDraft:
 	call StorageRequireInvalidImage
@@ -434,8 +723,10 @@ StorageSealDraft:
 	inc hl
 .write_guard
 	ld [hl], $5a
-	ld a, [STORAGE_TARGET]
-	jmp StorageCheckDraft
+	; Owners and PC pools were just validated above and unchanged by header
+	; writes; verify full uncommitted envelope readback (CRC16 + body CRC32).
+	call StorageImageBase
+	jmp StorageCheckUncommittedEnvelope
 
 ; Carry/A: 1 precommit failure, 2 committed but degraded redundancy.
 ; A degraded result disables allocation until redundancy repair succeeds.
@@ -447,6 +738,10 @@ StorageCommitDraft::
 	call StorageSelectImage
 	ret c
 	call StorageSealDraft
+	push af
+	xor a
+	ld [STORAGE_TX_PC_VALID], a
+	pop af
 	jr c, .precommit_failure
 	call StorageImageBase
 	ld de, $1f
@@ -459,7 +754,7 @@ StorageCommitDraft::
 	; The complete invalid image was just reread/admitted. Only its marker
 	; changed, and readback succeeded. Keep that proof within this freeze.
 	ld a, [STORAGE_TARGET]
-	call StorageMirrorVerifiedImage
+	call StorageMirrorAdmittedImage
 	jr c, .degraded
 	ld a, 1
 	call StorageSelectImage
@@ -483,14 +778,16 @@ StorageCommitDraft::
 StorageRecoverCommitted::
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
+	ld [STORAGE_TX_PC_VALID], a
 	call StorageSelectCommittedImage
 	ret c
 StorageRestoreSelectedCommitted:
 	push af
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
+	ld [STORAGE_TX_PC_VALID], a
 	pop af
-	call StorageMirrorVerifiedImage
+	call StorageMirrorAdmittedImage
 	ret c
 	ld a, 1
 	call StorageSelectImage

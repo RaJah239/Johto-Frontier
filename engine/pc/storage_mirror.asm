@@ -11,27 +11,11 @@ DEF STORAGE_TARGET_PTR EQU $d54a
 
 StorageMirrorVerifiedImage::
 	cp 2
-	jmp nc, .reject
-	ld [STORAGE_SOURCE], a
-	xor 1
-	ld [STORAGE_TARGET], a
-	ld hl, $a000
-	ld de, $a600
-	and a
-	jr z, .pointers
-	ld hl, $a600
-	ld de, $a000
-.pointers
-	ld a, l
-	ld [STORAGE_SOURCE_PTR], a
-	ld a, h
-	ld [STORAGE_SOURCE_PTR + 1], a
-	ld a, e
-	ld [STORAGE_TARGET_PTR], a
-	ld a, d
-	ld [STORAGE_TARGET_PTR + 1], a
+	jr nc, .reject
+	call StorageMirrorSetup
 	call StorageCheckEnvelope
 	jr c, .restore_failure
+.copy_body
 	ld a, [STORAGE_TARGET]
 	ld [MBC3SRamBank], a
 	call .target_pointer
@@ -118,6 +102,36 @@ StorageMirrorVerifiedImage::
 	dec b
 	jr nz, .flush
 	pop hl
+	ret
+
+; Internal entry when the caller JUST verified the source image's envelope and
+; payload within the same frozen operation. Destination still undergoes full
+; uncommitted envelope verification before committing $a5.
+StorageMirrorAdmittedImage::
+	cp 2
+	jr nc, StorageMirrorVerifiedImage.reject
+	call StorageMirrorSetup
+	jmp StorageMirrorVerifiedImage.copy_body
+
+StorageMirrorSetup:
+	ld [STORAGE_SOURCE], a
+	xor 1
+	ld [STORAGE_TARGET], a
+	ld hl, $a000
+	ld de, $a600
+	and a
+	jr z, .pointers
+	ld hl, $a600
+	ld de, $a000
+.pointers
+	ld a, l
+	ld [STORAGE_SOURCE_PTR], a
+	ld a, h
+	ld [STORAGE_SOURCE_PTR + 1], a
+	ld a, e
+	ld [STORAGE_TARGET_PTR], a
+	ld a, d
+	ld [STORAGE_TARGET_PTR + 1], a
 	ret
 
 ; Compare all $184e bytes of Image A (bank 1:$a000) and Image B (bank 0:$a600)
