@@ -217,3 +217,75 @@ def test_evolution_move_table_is_indexed_by_the_static_id_not_the_live_handle(to
         start(g, 'LearnEvolutionMove')
         finish(g)
         assert party_words(g)[0] == IDS['TACKLE']
+
+
+# ---- AI comparisons against live move bytes (handles on the move-handle builds) ----
+
+needs_handles = pytest.mark.skipif(not HAS_MOVES, reason='needs the move-handle build')
+HANDLE_FOR = 77  # a live move byte that is no static ID of the compared move
+
+
+def ai_world(g, town):
+    from test_m5d1 import prep
+    prep(g, town, {})
+    g.write_raw('wEnemyAIMoveScores', bytes([20, 20, 20, 20]))
+
+
+def bound(g, name):
+    from test_m5d1 import bind
+    bind(g, IDS[name], HANDLE_FOR)
+    return HANDLE_FOR
+
+
+def call_ai(g, routine, **kw):
+    from test_battle import call_rom_routine
+    call_rom_routine(g, routine, wram_bank=1, frames=4000, hl=g.symbol('wEnemyAIMoveScores')[1], **kw)
+
+
+def faster(g):
+    g.write('wEnemyMonSpeed', b'\xff\xff')
+    g.write('wBattleMonSpeed', b'\x00\x01')
+
+
+@needs_handles
+@pytest.mark.parametrize('routine,move,bit', [('AI_Smart_Earthquake', 'DIG', 5), ('AI_Smart_Gust', 'FLY', 6)])
+def test_ai_two_turn_counter_moves_are_recognised_through_their_handle(town, routine, move, bit):
+    """The player's last move is a live byte; the AI must find Dig or Fly in it."""
+    for last, want in ((move, 18), ('TACKLE', 20)):
+        with Game() as g:
+            ai_world(g, town)
+            faster(g)
+            g.write_raw('wLastPlayerCounterMove', bytes([bound(g, last)]))
+            g.write_raw('wPlayerSubStatus3', bytes([1 << bit]))
+            call_ai(g, routine)
+            assert g.read_raw('wEnemyAIMoveScores')[0] == want, (move, last)
+
+
+@needs_handles
+@pytest.mark.parametrize('last', ['PROTECT', 'KINGS_SHIELD'])
+def test_ai_does_not_repeat_protect_through_its_handle(town, last):
+    with Game() as g:
+        ai_world(g, town)
+        g.write_raw('wCurEnemyMove', bytes([bound(g, last)]))
+        call_ai(g, 'AI_Smart_Protect')
+        assert g.read_raw('wEnemyAIMoveScores')[0] >= 23  # greatly discouraged
+    with Game() as g:
+        ai_world(g, town)
+        g.write_raw('wCurEnemyMove', bytes([bound(g, 'TACKLE')]))
+        call_ai(g, 'AI_Smart_Protect')
+        assert g.read_raw('wEnemyAIMoveScores')[0] <= 22
+
+
+@needs_handles
+def test_ai_dream_eater_count_sees_sleep_talk_through_its_handle(town):
+    for known, zero in (('SLEEP_TALK', True), ('TACKLE', False)):
+        with Game() as g:
+            ai_world(g, town)
+            faster(g)
+            g.write_raw('wBattleMonMoves', bytes([bound(g, known), 0, 0, 0]))
+            g.write_raw('wBattleMonStatus', bytes([3]))  # asleep for three turns
+            g.write_raw('wAIDrainFlags', bytes([0]))
+            g.write_raw('wAIDrainSimEnemyHP', bytes([0, 0]))
+            from test_battle import call_rom_routine
+            call_rom_routine(g, 'AIDrain_DreamEaterHits', wram_bank=1, frames=4000)
+            assert (g.gb.register_file.A == 0) == zero, known
