@@ -3381,5 +3381,37 @@ RAM; M8c-3 (AI/battle hot-path reuse) targets the remaining `~0.7–1.2f` to app
 Residual M8b items (post-double-failure defeat UI conclusion and bounded-exhaustion / heavily-occupied live
 owner probes) are logged for M9.
 
+## M8c-2 — Species and move handle resolution optimisation
+
+Two minimal, independently verified commits eliminated **54.8%** (`-403,644` cycles, `-3` frames) of the
+baseline battle startup / AI regression while freeing **+771 bytes** of ROM with zero linked RAM growth:
+
+1. **ROM0 ordinary-species fast path (`e59d3ef8d`):** `IsLiveInListROM0` in `home/extra_functions.asm`
+   replaces the 17-byte `is_live_in_list` macro with a 3-byte `call IsLiveInListROM0` (freeing 50 bytes in
+   `home/extra_functions.asm` and ~800 bytes in ROMX). Splitting `GetFarSpeciesIDLive` into its own ROM0
+   section packs `GetFarSpeciesID` (10 bytes) into the unused `$00f5-$00fe` gap, leaving 46 bytes free in
+   ROM0 (`$002e`). Ordinary handles (`B == 0 && 1 <= C <= NUM_POKEMON`) resolve in ROM0 with `rIE` masked
+   strictly across the `rSVBK = 3` table read and tail-jump directly to `IsInByteArray`, while extended words
+   (`B != 0 || C > NUM_POKEMON`) dispatch via `farjp IsExtendedWordInList`. Saved **`-316,460` cycles
+   (`13f -> 11f`)** and cut `SpeciesLiveWord` calls from `344 -> 21` (`-323` `newfarcall` bank switches).
+2. **Ordinary-move shift-sub fast paths (`39b5b1060`):** `DynGetMoveData` and `DynGetMoveField`
+   (`engine/index/move_live.asm`) inline ordinary move indexing (`Moves + (id - 1) * 7` via `index * 8 - index`,
+   asserting `MOVE_LENGTH == 7` and `NUM_ATTACKS <= 255`) and bypass `GetMoveWordData`/`GetMoveWordField`/
+   `_ResolveMoveWord`/`AddNTimes(7)`, falling back to `GetMoveWordData`/`GetMoveWordField` for extended or
+   invalid words. `MoveLiveWord` and `SpeciesLiveWord` also use adjacent `wIndexActiveTables`/
+   `wIndexCollectionGuard` reads and direct offset math. Saved an additional **`-87,184` cycles
+   (`11f -> 10f`)** (`DynGetMoveData` `2,054 -> 1,309` cyc/call; `DynGetMoveField` `1,757 -> 1,014` cyc/call).
+   Relocating `DynGetMoveData`/`DynGetMoveField` into `BANK(Moves)` (`$10`) was rejected because bank `$10`
+   has `$0000` free bytes.
+
+Gameplay benchmarks improved from `27 / 13 / 13 / 198` to **`27 / 10 / 10 / 191`** (`-3f` startup/AI,
+`-7f` Protect); KO prediction improved `23f -> 18f` (`-715,536` cyc / `-5f`), setup/recovery `12f -> 9f`,
+switching `10f -> 8f`, weather/hazards `15f -> 12f`, `movedev` extended `24f -> 21f`. Exhaustive boundary
+tests (`test_m8c2.py`, 4 passed) verified all 253 ordinary moves byte-for-byte, extended moves/species on
+`movedev`, low-byte alias non-aliasing, invalid handles, guards, and register/bank/rIE preservation.
+Remaining gap vs `static` is `+332,732` cycles (`+2f`: `+160K` species, `+173K` moves); M8c-3 can target
+caller-level move-data/ability reuse in `AI_SimMoveChoice` and `AIDamageCalc` to approach 8–9f.
+
+
 
 

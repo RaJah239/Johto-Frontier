@@ -12,17 +12,17 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: 99cb4c32c (M8b approved; M8a approved at a4c0daa8a; M0-M7 approved at 2876c9e5e, Pokédex fixes at 95701b9d5)
-Current checkpoint: M8c-1 (battle engine, handle resolution and AI profiling) done, awaiting review. M8c-2 not started
+Last approved baseline: b9937d123 (M8c-1 approved; M8b approved at 99cb4c32c; M8a approved at a4c0daa8a; M0-M7 approved at 2876c9e5e, Pokédex fixes at 95701b9d5)
+Current checkpoint: M8c-2 (species and move handle resolution optimisation) done, awaiting review. M8c-3 not started
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M8c-1 done, awaiting review; see the M8c-1 section at the end. M8c-2 not started
-Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c-1 profiling complete (production ROM byte-identical). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
-Last completed task: M8c-1 (battle turn startup, AI decision, handle resolution, occupancy scaling and representative scenario profiling via tools/profile_battle.py)
-Current production benchmark (M8c-1): 27 / 13 / 13 / 198 frames (unchanged; byte-identical ROM vs 99cb4c32c)
-Build status: Production ROM byte-identical (`96c845406d623a251a8a9c621be4e812617693caf943b506b878454bf5511cdd`, 487,182 bytes ROM free; zero linked RAM growth)
+Phase: M8c-2 done, awaiting review; see the M8c-2 section at the end. M8c-3 not started
+Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c-1 approved at b9937d123, M8c-2 complete. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
+Last completed task: M8c-2 (ROM0 ordinary-species fast path IsLiveInListROM0 at e59d3ef8d; ordinary-move shift-sub fast paths in DynGetMoveData/DynGetMoveField at 39b5b1060; exhaustive boundary tests at 847b1291c)
+Current production benchmark (M8c-2): 27 / 10 / 10 / 191 frames (was 27 / 13 / 13 / 198; -3f battle startup & AI, -7f Protect execution; -403,644 cyc = 54.8% of the 5f regression eliminated)
+Build status: Clean RGBDS 0.7.0 builds of production, movedev, static, and staticmoves ROMs with zero warnings (487,953 bytes ROM free, +771 bytes freed net; 46 bytes ROM0 free; zero linked RAM growth; SHA-256 `588ee91c1dcfe2fc4618e8b4e9b23bf9be3d58af54deeeec2d1782740c4a9bb2`)
 PC expansion: postponed until after M9; all 320 PC slots are preserved
 
 The shipped ROM keeps the live species byte as a handle (1..100) or EGG; the
@@ -50,7 +50,7 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
 - [x] M5 — Move conversion (approved)
 - [x] M6 — Move validation (approved)
 - [x] M7 — Integration audit (approved at 2876c9e5e)
-- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b approved at 99cb4c32c; M8c-1 done, awaiting review; M8c-2 not started)
+- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b approved at 99cb4c32c; M8c-1 approved; M8c-2 done, awaiting review; M8c-3 not started)
 - [ ] M9 — Final acceptance
 
 ## Reported Baseline
@@ -1781,3 +1781,55 @@ Key findings:
      `~0.7–1.2f` (`9–10f -> 8–9f`).
    - **M8c-4:** Final M8c battle correctness, equivalence, and performance verification.
 - Next task: stop for review before M8c-2.
+
+## M8c-2 - Species and move handle resolution optimisation (done, awaiting review)
+
+Commits on `codex/16bit-migration` (over approved M8c-1 `b9937d123`):
+- `e59d3ef8d` — Add `IsLiveInListROM0` in `home/extra_functions.asm` and shrink `is_live_in_list` macro
+  from 17 bytes (`newfarcall IsLiveInListWord`) to 3 bytes (`call IsLiveInListROM0`); split
+  `GetFarSpeciesIDLive` into `SECTION "Far Species Bridge Live", ROM0` in `home/species_index.asm` so
+  `GetFarSpeciesID` (10 bytes) packs into the unused `$00f5-$00fe` gap; tighten 3 `jr_dyn` -> `jr` in
+  `boosting_abilities.asm` and `knock_out_abilities.asm`.
+  - Independent savings: `battle_turn_startup` `13f -> 11f` (`1,880,600 -> 1,564,140` cyc, **`-316,460` cyc**,
+    `-2f`); `staticmoves` `11f -> 9f` (`1,622,140 -> 1,304,380` cyc); `SpeciesLiveWord` calls `344 -> 21`
+    (`-323` `newfarcall` bank switches eliminated); `protect_execution` `198 -> 191f` (`-7f`); `+849` bytes
+    net ROM freed.
+- `39b5b1060` — Add ordinary-move shift-sub fast paths (`index * 8 - index` replacing `AddNTimes(7)` and
+  skipping `GetMoveWordData`/`GetMoveWordField`/`_ResolveMoveWord`) in `DynGetMoveData` and `DynGetMoveField`
+  (`engine/index/move_live.asm`), plus adjacent `wIndexActiveTables`/`wIndexCollectionGuard` and direct
+  index addressing in `MoveLiveWord` and `SpeciesLiveWord` (`engine/index/species_live.asm`).
+  - Independent savings: `battle_turn_startup` `11f -> 10f` (`1,564,140 -> 1,476,956` cyc, **`-87,184` cyc**,
+    `-1f`); `DynGetMoveData` `2,054 -> 1,309` cyc/call (-36.3%); `DynGetMoveField` `1,757 -> 1,014` cyc/call
+    (-42.3%); `movedev` `13f -> 10f` (`1,885,640 -> 1,476,956` cyc).
+  - Rejected candidate: relocating `DynGetMoveData`/`DynGetMoveField` into `BANK(Moves)` (`$10`) — bank `$10`
+    has `$0000` free bytes.
+- `847b1291c` — Add `tests/emulator/test_m8c2.py` (4 exhaustive tests: all 253 ordinary moves `1..253`
+  verified byte-for-byte against ROM `Moves` + bad offsets/handles + register/bank/rIE preservation;
+  `IsLiveInListROM0` ordinary/extended/low-byte-alias/invalid/Egg/table-not-ready/guard checks; `movedev`
+  extended moves `254/256/4095/$0dde` & `GroundedPokemon` `256/257/331`; scenario determinism).
+
+Cumulative M8c-2 benchmarks (`tools/profile_battle.py`, 3 identical repeats, CGB double speed, directly
+measured cycles):
+- Gameplay (`benchmark.py --repeats 3`): **`27 / 10 / 10 / 191`** (was `27 / 13 / 13 / 198`; `-3f` startup/AI,
+  `-7f` Protect).
+- All 6 scenarios (M8c-1 -> M8c-2):
+  - `1_ordinary_4move`: `13f -> 10f` (`1,880,600 -> 1,476,956` cyc, `-403,644` cyc / `-3f`, 54.8% of gap).
+  - `2_ko_prediction`: `23f -> 18f` (`3,238,540 -> 2,523,004` cyc, `-715,536` cyc / `-5f`, 54.6% of gap).
+  - `3_setup_recovery`: `12f -> 9f` (`1,675,732 -> 1,305,300` cyc, `-370,432` cyc / `-3f`, 57.3% of gap).
+  - `4_switching_pivoting`: `10f -> 8f` (`1,490,808 -> 1,170,092` cyc, `-320,716` cyc / `-2f`, 56.2% of gap).
+  - `5_weather_hazards_status`: `15f -> 12f` (`2,110,228 -> 1,654,196` cyc, `-456,032` cyc / `-3f`, 55.0% of gap).
+  - `6_movedev_extended`: `24f -> 21f` (`3,352,304 -> 2,994,792` cyc, `-357,512` cyc / `-3f`).
+- Occupancy scaling: strictly O(1) (`1,476,956` cyc, 0 GCs, 0 acquisitions across 15%/50%/95%/100%).
+
+Verification:
+- Clean RGBDS 0.7.0 builds (zero warnings) for `production`, `movedev`, `static`, `staticmoves`.
+- `tests/emulator/test_m8c2.py`: **4 passed**; `test_smoke.py` + `test_m5d1_battle.py`: **4 passed**;
+  `movedev` `test_m6c.py`: **7 passed**; `test_battle.py`: **57 passed, 1 xfailed** (known Gauntlet EXP xfail).
+- Memory: ROM free `487,953` bytes (`+771` bytes freed net vs M8c-1); ROM0 `46` bytes free (`$002e`);
+  WRAM0 (`26`), WRAMX (`8/2/0/0/34/0/0`), HRAM (`0`), SRAM (`6/100/14/14`) all unchanged (`+0` linked RAM).
+  Production ROM SHA-256: `588ee91c1dcfe2fc4618e8b4e9b23bf9be3d58af54deeeec2d1782740c4a9bb2`.
+- Residual M8b items retained for M9: post-double-failure defeat UI conclusion; bounded exhaustion and
+  heavily occupied valid live-owner configurations.
+- Remaining gap vs `static`: `+332,732` cyc (`+2f`: `+160,156` species / `+172,576` moves). Recommended M8c-3:
+  targeted caller-level reuse inside `AI_SimMoveChoice` / `AIDamageCalc` to approach 8–9f.
+- Next task: stop for review before M8c-3.
