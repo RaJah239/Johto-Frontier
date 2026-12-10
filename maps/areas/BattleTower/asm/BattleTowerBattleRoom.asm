@@ -138,8 +138,9 @@ Script_FailedBattleTowerChallenge:
 	pause 30
 	special BattleTowerFade
 	warpfacing UP, BATTLE_TOWER_1F, 7, 7
-	setval BATTLETOWERACTION_CHALLENGECANCELED
-	special BattleTowerAction
+	; Stage cancellation in working SRAM; TryQuickSave commits cancellation,
+	; reset points and map position atomically in one StorageProdSaveFull.
+	callasm StageBattleTowerChallengeCanceled
 
 	; determine mirror mode first
 	callasm CheckCopyEnemyPartyFlag
@@ -173,8 +174,19 @@ Script_FailedBattleTowerChallenge:
 
 	opentext
 	special TryQuickSave
+	iftrue .saved
+	setval BATTLETOWERACTION_CHALLENGECANCELED
+	special BattleTowerAction
+.saved
 	writetext Text_ThanksForVisiting
 	waitendtext
+
+StageBattleTowerChallengeCanceled:
+	ld a, BANK(sBattleTowerChallengeState)
+	call OpenSRAM
+	ld a, BATTLETOWER_NO_CHALLENGE
+	ld [sBattleTowerChallengeState], a
+	jmp CloseSRAM
 
 ResetBattleTowerRandomModePoints:
 	; determine mode and pick WRAM pointer
