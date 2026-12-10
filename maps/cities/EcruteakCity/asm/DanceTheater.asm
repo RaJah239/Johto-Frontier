@@ -264,9 +264,8 @@ DanceTheaterTutorSurfScript:
 	writetext DanceTheaterTutorSurfText
 	yesorno
 	iffalse .TutorRefused
-	setval SURF
 	writetext DanceTheaterTutorSurfClear
-	special MoveTutor
+	tutormove SURF
 	ifequal FALSE, .TeachMove
 .TutorRefused:
 	writetext DanceTheaterTutorSurfRefused

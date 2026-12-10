@@ -1498,6 +1498,19 @@ MACRO gg_room_crystal
 	end
 ENDM
 
+; Teaches the tutor move \1 (a stable move word); the result is in wScriptVar as for
+; `special MoveTutor`: FALSE when taught, -1 when cancelled or refused.
+	const tutormove_command
+MACRO tutormove
+	db tutormove_command
+IF DEF(DYNAMIC_MOVES)
+	assert (\1) >= 1 && (\1) <= MOVE_WORD_MAX, "tutor move must be a stable move word"
+ELSE
+	assert (\1) >= 1 && (\1) <= NUM_ATTACKS, "tutor move must be a static identity"
+ENDC
+	dw \1 ; move word
+ENDM
+
 DEF NUM_EVENT_COMMANDS EQU const_value
 
 MACRO shinypokepic

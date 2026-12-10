@@ -286,6 +286,7 @@ ScriptCommandTable:
 	dw Script_faceplayeropentext         ;
 	dw Script_waitclosetext              ;
 	dw Script_verbosegiveuptothreeitems  ;
+	dw Script_tutormove                  ;
 	assert_table_length NUM_EVENT_COMMANDS
 
 Script_faceplayeropentext:
@@ -680,6 +681,21 @@ Script_verbosegiveitem:
 	ld b, BANK(GiveItemScript)
 	ld de, GiveItemScript
 	jmp ScriptCall
+
+Script_tutormove:
+; A word operand: the tutor move's stable word, widened to the same entry the
+; byte-operand special uses.
+	call GetScriptByte
+	ld l, a
+	call GetScriptByte
+	ld h, a
+IF DEF(DYNAMIC_MOVES)
+	farjp MoveTutorWord
+ELSE
+	ld a, l
+	ld [wScriptVar], a
+	farjp MoveTutor
+ENDC
 
 Script_verbosegiveuptothreeitems:
 ; Like verbosegiveitem, but gives a random 1 to 3 of the item

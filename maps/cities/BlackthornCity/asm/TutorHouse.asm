@@ -104,23 +104,20 @@ BlackthornTutor1Script:
 	end
 
 .RockSlide:
-	setval ROCK_SLIDE
 	writetext BlackthornTutorMoveText
-	special MoveTutor
+	tutormove ROCK_SLIDE
 	ifequal FALSE, .TeachMove
 	sjump .Cancel
 
 .SkyAttack:
-	setval SKY_ATTACK
 	writetext BlackthornTutorMoveText
-	special MoveTutor
+	tutormove SKY_ATTACK
 	ifequal FALSE, .TeachMove
 	sjump .Cancel
 
 .DoubleEdge:
-	setval DOUBLE_EDGE 
 	writetext BlackthornTutorMoveText
-	special MoveTutor
+	tutormove DOUBLE_EDGE
 	ifequal FALSE, .TeachMove
 	sjump .Cancel
 
