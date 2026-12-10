@@ -3456,6 +3456,35 @@ confirmed zero M8a/M8b regression (`114f` full-PC save, `128f` player save, `103
 and kept the production ROM byte-identical (`9a0e7409fc75e55b693a81f248130bc608f47e227161b377b720c1eafa3f5872`,
 `487,942` bytes ROM free, `46` bytes ROM0 free, `+0` linked RAM). M8c is ready for closure before M8d.
 
+## M8d-1 — Move Reminder profiling and memory audit
+
+Profiling (`tools/profile_move_reminder.py`, 3 identical repeats, CGB double speed, active interrupts, locked
+RTC) and linker-map audit over approved M8c `e078f993d` (production ROM byte-identical):
+
+- **Move Reminder (`engine/events/move_relearner.asm`):** Current production learnsets peak at 13 moves
+  (`TyphlosionEvosAttacks`). At 16 offered moves (both production and `movedev` extended), `GetRemindableMoves`
+  takes `1f` (`241.5K` / `247.4K` cyc), initial draw & cursor-down redraw take `<1f` (`90.6K–109.2K` cyc across
+  15 `MoveList_OrdinalWord` calls), and `MoveList_AcquireAndName` takes `0.09f` (`12.9K` cyc, 1 acquisition, 0
+  GCs). However, `MoveList_Build` scales $O(N^2)$ because `MoveList_EarlierSame` re-reads entries `1..e-1` via
+  3 `GetFarByte` bank switches per entry: 40 moves = `7f` (`1.11M` cyc), 60 moves = `17f` (`2.48M` cyc), and
+  250 moves (`MOVE_LIST_MAX`) = **`245f` (`34.45M` cyc, 95.2% in `MoveList_EarlierSame` with `93,116` `GetFarByte`
+  calls)**.
+- **ROM0 / ROMX:** ROM0 has only `46B` fragmented free (`3B` contiguous at `$3ffd-$3fff`), while 30 ROMX banks
+  each have 8–16 KiB contiguous free. Relocating three zero-risk single-caller cold ROM0 routines
+  (`HandleStoneQueue` `141B`, `GetTMHMName` `86B`, `ComputePathToWalkToPlayer` `80B`) recovers **~307B
+  contiguous ROM0** with zero runtime impact on battle/storage/facilities.
+- **WRAM / HRAM / SRAM:** Free headroom is WRAM0 `26B`, WRAMX `8/2/0/0/34/0/0B`, HRAM `0B`, SRAM `6/100/14/14B`
+  (`134B` aggregate, informational only). Only 3 bytes of explicit unused scratch exist in `ram/wram.asm`
+  (`:541`, `:574`); no safe bulk WRAM/HRAM recovery exists without risking aliasing or weakening guards.
+- **Static reference clarification:** Frozen M8c-1 static reference (`b9937d123`) is `8f` (`1,144,224` cyc);
+  current optimised static build (`e078f993d`, `6cb5a062...`) is `8f` (`1,091,960` cyc, `-52,264` cyc from
+  shared M8c-3 battle short-circuits). Both are preserved separately.
+
+Recommended M8d-2: execute the ~307B contiguous ROM0 recovery (3 cold single-caller routines), skip negligible
+WRAM/HRAM edits, and either leave Move Reminder unchanged (already `<= 1f` for current production learnsets)
+or apply a small in-bank scan in `MoveList_EarlierSame` to eliminate the `245f` 250-move worst-case stall.
+
+
 
 
 
