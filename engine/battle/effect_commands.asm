@@ -981,7 +981,7 @@ BattleCommand_Stab:
 	ld b, a
 	ld c, 0
 	cp NORMAL ; False Swipe is Normal-type; skip cp_move for other types
-	jr nz, .get_type_chart
+	jr nz, .check_ghost_bypass
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
 	cp_move FALSE_SWIPE
@@ -989,6 +989,12 @@ BattleCommand_Stab:
 	inc c
 .get_type_chart
 	call GetTypeChart
+	jr .scan_type_chart
+.check_ghost_bypass
+	cp FIGHTING ; TypeMatchupsForesight only contains Normal/Fighting -> Ghost
+	jr z, .get_type_chart
+	call GetTypeChart.got_ghost
+.scan_type_chart
 	newfarcall StabTypeScan ; engine/battle/type_chart_scan.asm (sets wTypeMatchup too)
 
 	ld a, [wTypeMatchup]
@@ -1110,7 +1116,17 @@ CheckTypeMatchupWithGhostBypass:
 	ld c, [hl]
 	push bc
 	ld c, e
+	; TypeMatchupsForesight only contains Normal/Fighting -> Ghost
+	cp NORMAL
+	jr z, .check_ghost
+	cp FIGHTING
+	jr z, .check_ghost
+	ld c, 0
+	call GetTypeChart.got_ghost
+	jr .got_chart
+.check_ghost
 	call GetTypeChart
+.got_chart
 	ld e, c
 	pop bc
 	newfarcall TypeMatchupScan ; engine/battle/type_chart_scan.asm
@@ -2365,14 +2381,13 @@ UnawareAttackStat:
 ; back; otherwise e = 0. Preserves bc, d.
 	ld e, a
 	push bc
-	call IsTargetUnaware
-	jr nc, .no
 	push hl
-	ld a, e
 	call UnawareUserStatLevel
 	pop hl
 	cp BASE_STAT_LEVEL
 	jr z, .no
+	call IsTargetUnaware
+	jr nc, .no
 	ldh a, [hBattleTurn]
 	and a
 	ld bc, wPlayerStats - wBattleMonAttack

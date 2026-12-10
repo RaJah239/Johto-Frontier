@@ -574,10 +574,16 @@ _BattleCommand_CheckHit.UnawareStages:
 ; Unaware: an Unaware attacker ignores the target's evasion stage, and an
 ; Unaware target ignores the attacker's accuracy stage. Keeps hl.
 	push hl
+	ld a, c
+	cp BASE_STAT_LEVEL
+	jr z, .attacker_not_unaware
 	farcall IsAttackerUnaware ; (keeps bc)
 	jr nc, .attacker_not_unaware
 	ld c, BASE_STAT_LEVEL
 .attacker_not_unaware
+	ld a, b
+	cp BASE_STAT_LEVEL
+	jr z, .done
 	farcall IsTargetUnaware
 	jr nc, .done
 	ld b, BASE_STAT_LEVEL
