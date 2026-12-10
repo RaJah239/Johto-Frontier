@@ -1,6 +1,6 @@
 # Johto Frontier — Phase M0 analysis
 
-**Current status (M5b checkpoint).** M0-M5a are completed and approved; last approved baseline `e2c61bd37`. Production uses dynamic species handles (installed words through 512). Dynamic moves are not enabled; moves and items stay static 8-bit IDs. Current production benchmarks are 27 / 11 / 11 / 191 frames; the original 27 / 8 / 8 / 199 figures below are historical. PC expansion is postponed until after M9. Statements below that say species conversion is pending, or that M4 is open, are superseded history, not current blockers. The sections that follow are the original M0 text and later dated records; their test counts are not rewritten.
+**Current status (M8a-1 checkpoint).** M0-M7 are completed and approved at `2876c9e5e` (with Pokédex fixes at `95701b9d5`); M8a-1 (save/load baseline and PC checksum optimisation) is complete at `fa84e7a80`, awaiting review. Production uses dynamic species handles (installed words through 512) and dynamic move handles (installed words through 4095); items stay static 8-bit IDs. Current production gameplay benchmarks are 27 / 13 / 13 / 199 frames; full-PC unchanged save is 355 frames internal (397 frames player-facing `SaveGameData`), down from 498 (557) frames. PC expansion is postponed until after M9. Statements below that say species or move conversion is pending are superseded history, not current blockers. The sections that follow are the original M0 text and later dated records; their test counts are not rewritten.
 
 **Recommendation for review** — Keep Johto Frontier as the base. Introduce shared lookup infrastructure, activate species first, validate it, then activate moves. Keep items byte-sized. The first design gate is a memory plan that preserves storage capacity, save recovery and live IDs. No engine changes are part of M0.
 
@@ -3188,4 +3188,31 @@ rule rewrites only when the recorded flags differ; make re-stats the file after 
 dependents rebuild only on a real change. The assembler flags the stamp records are those of
 the build's own target-specific variables, duplicated in the STAMP calls: keep both in step when
 a build's flags change.
+
+## M8a-1 — Save/load baseline and PC checksum optimisation
+
+Baseline profiling (`tools/benchmark_storage.py`, CGB double speed `rKEY1 = $80`, 140,448 T-cycles/frame)
+on `95701b9d5` showed that a full-PC (320-slot) unchanged save took 498 frames internally
+(70.03M cycles; 557 frames player-facing `SaveGameData` with VBlank/audio interrupts active, 615 frames
+total `SavedTheGame` including ~58 frames of text/SFX). Of those 498 frames, `StorageScanPool` (8 calls,
+4 full-PC scans across both pools) consumed 395 frames (79.0%), and `PackedPC_Checksum` (1,280 calls at
+18,460 T-cycles each) alone accounted for 23.63M cycles (33.7% of total save, 42.7% of `StorageScanPool`).
+
+`PackedPC_Checksum` computes `(127 + sum_{i=0..29} (i+1)*x_i + sum_{i=30..46} (i+2)*(x_i & $7f)) mod 65536`.
+Replacing the per-byte weight loop / 6-bit shift-add multiply with a reverse running sum (`i = 46..30`
+masked `$7f`, one extra `add hl, bc` for skipped weight 31, then `i = 29..0` unmasked; `HL = total`,
+`BC = running sum <= 9,809`, `DE = pointer`; partially unrolled 4×/5×) reduces `PackedPC_Checksum` from
+18,460 to 2,764 T-cycles (6.68× faster) at +20 bytes ROMX and 0 bytes ROM0/WRAM/HRAM/SRAM, with stack
+use reduced from 6 to 4 bytes. Because addition mod 65536 is associative and commutative and the branchless
+`add c; ld c, a; adc b; sub c; ld b, a` carry propagation is exact mod 65536, results are bit-for-bit
+identical for all inputs (verified against the host oracle across all 47 byte weights, bit-7 text masking,
+16-bit wraparound boundaries and random vectors; `test_m3d2` 66, `test_storage_images` 297, `test_m3d5` 16,
+`test_save_reload` 1, `test_capture_save` 1 all pass).
+
+After M8a-1, full-PC unchanged save drops from 498 to 355 frames internal (557 -> 397 player-facing
+`SaveGameData`), first save 267 -> 195, scoped commit 490 -> 347, cold load preview 249 -> 171 and full
+load 312 -> 230. Remaining full-PC unchanged-save bottlenecks for M8a-2: `StorageScanPool` is still 250f
+(70.5%, driven by 4 redundant full-PC scans per save, per-record `StorageCRC32Update`, `PackedPC_Decode`
+and `StorageCheckStagedPCIdentities`), envelope `StorageCRC32` is 51f (14.3%), and image copies/compares
+are ~54f (15.2%).
 

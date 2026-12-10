@@ -12,17 +12,17 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: dee8b51c0 (M0-M5 completed and approved, including the debug radio save fix)
-Current checkpoint: M7 (integration audit) done, awaiting review. M6c approved at 7c2c219d5 (M6b and M6b-R at 9027019e9)
+Last approved baseline: 2876c9e5e (M0-M7 completed and approved); Pokédex fixes at 95701b9d5
+Current checkpoint: M8a-1 (baseline and PC checksum optimisation) done at fa84e7a80, awaiting review. M0-M7 approved at 2876c9e5e
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M7 done, awaiting review; see the M7 section at the end. M8 not started
-Status: M0-M5 approved at 38d64c82f. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
-Last completed task: debug radio gift save fix (see Save failure after the debug radio gift); earlier M5d-1 (approved at 7b515a1a8); M5d-2 reviewed as incomplete; M5d-2a done; M5d-2b approved at 6a53700e4; M5d-2c done; M5d-2d approved conditionally; M5d-3 done, awaiting review (M6 and M8 not started)
-Current production benchmark (M6c): 27 / 13 / 13 / 199 frames (static-move build 27 / 11 / 11 / 191, movedev 27 / 13 / 13 / 198); earlier line 27 / 11 / 11 / 191 frames (original static baseline 27 / 8 / 8 / 199 is kept below as history)
-Build status: Clean RGBDS builds of production, fixtures, static and debug have no warnings
+Phase: M8a-1 done, awaiting review; see the M8a-1 section at the end. M8a-2 not started
+Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5 verified). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
+Last completed task: M8a-1 (save/load baseline benchmark and reverse running-sum PackedPC_Checksum at 35e1823b9, fa84e7a80)
+Current production benchmark (M6c/M7): 27 / 13 / 13 / 199 frames (static-move build 27 / 11 / 11 / 191, movedev 27 / 13 / 13 / 198); save/load full-PC unchanged save 498 -> 355 frames internal (557 -> 397 frames player-facing SaveGameData)
+Build status: Clean RGBDS 0.7.0 builds of production and tests/storage/storage.gbc have no warnings
 PC expansion: postponed until after M9; all 320 PC slots are preserved
 
 The shipped ROM keeps the live species byte as a handle (1..100) or EGG; the
@@ -47,10 +47,10 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
 - [x] M2 — Dormant index infrastructure (M2a/M2b; activation gates remain)
 - [x] M3 — Pokémon conversion (approved)
 - [x] M4 — Pokémon validation (approved)
-- [ ] M5 — Move conversion (M5a approved; M5b awaiting review)
-- [ ] M6 — Move validation
-- [ ] M7 — Integration audit
-- [ ] M8 — Performance and memory
+- [x] M5 — Move conversion (approved)
+- [x] M6 — Move validation (approved)
+- [x] M7 — Integration audit (approved at 2876c9e5e)
+- [ ] M8 — Performance and memory (M8a-1 done, awaiting review)
 - [ ] M9 — Final acceptance
 
 ## Reported Baseline
@@ -1439,3 +1439,62 @@ slots are retained.
 
 Pre-existing issues (not migration regressions): none found beyond the defects above, which the
 migration introduced or exposed. The Move Reminder list quadratic cost from M6b-R stays for M8.
+
+## M8a-1 - Baseline and PC checksum optimisation (done, awaiting review)
+
+Checkpoint commits: `35e1823b9` (benchmark script) and `fa84e7a80` (checksum optimisation and oracle
+tests) on `codex/16bit-migration` over `95701b9d5` (`[bugfix] pokedex fixes`). M0-M7 remain approved
+at `2876c9e5e`.
+
+1. Pokédex bugfix verification (`95701b9d5`): rebuilt `johtofrontier.gbc` cleanly and ran
+   `tests/emulator/test_m3c.py` and `tests/emulator/test_dex_flags.py` — 114 passed, 1 skipped.
+2. Reproducible save/load benchmark (`tools/benchmark_storage.py`): measures empty (0), partial
+   (160, evenly split across both pools) and full (320) PCs on the production ROM at CGB double
+   speed (`rKEY1 = $80`, 140,448 T-cycles/frame). Distinguishes internal routine latency
+   (`StorageProdSaveFull`, `StorageProdSaveOptions`, `StorageProdPreview`, `StorageProdLoad`) from
+   player-facing live overworld latency (`SaveGameData` / `SavedTheGame` via Start -> Save with
+   interrupts active, and `TryLoadSaveData` / `TryLoadSaveFile` via Continue).
+3. `PackedPC_Checksum` optimisation (`engine/pc/packed_codec.asm`): replaced the per-byte weight
+   loop / 6-bit shift-add multiply with a mathematically equivalent reverse running sum iterating
+   bytes 46..30 (masked `$7f`), adding the running sum `BC` once for skipped weight 31, then bytes
+   29..0 (unmasked), with `HL = T` (seed 127), `BC = R` (max 9,809), `DE = ptr`. Exact mod-65536
+   equivalence, read-only contract, `HL` preservation, 4-byte stack use (down from 6), no `di`/`ei`,
+   and no WRAM/HRAM/SRAM additions.
+   - Single-record micro-benchmark (16 varied records, double speed): **18,460 -> 2,764 T-cycles**
+     (691 M-cycles, **6.68× faster**, -85.0%).
+4. Production save/load timings (frames at CGB double speed; `cycles` in parentheses for full PC):
+   - Empty PC (0 slots): first save `68 -> 68`, unchanged `102 -> 102`, post-PC-edit `103 -> 103`,
+     scoped commit (`StorageProdSaveOptions`) `95 -> 95`, player `SaveGameData` `116 -> 115`
+     (`SavedTheGame` incl. text/SFX `174 -> 174`), cold load preview `36 -> 35`, full load `82 -> 82`.
+   - Partial PC (160 slots): first save `167 -> 131` (-36f), unchanged `300 -> 228` (-72f),
+     post-PC-edit `300 -> 228` (-72f), scoped commit `292 -> 220` (-72f), player `SaveGameData`
+     `335 -> 255` (-80f; `SavedTheGame` `394 -> 314`), cold load preview `142 -> 103` (-39f),
+     full load `197 -> 156` (-41f).
+   - Full PC (320 slots):
+     - First save (`StorageProdSaveFull`): **267 -> 195f** (37.55M -> 27.50M cyc, -72f / -27.0%)
+     - Unchanged save (`StorageProdSaveFull`): **498 -> 355f** (70.03M -> 49.94M cyc, -143f / -28.7%)
+     - Post-PC-edit save (`StorageProdSaveFull`): **498 -> 355f** (70.04M -> 49.95M cyc, -143f / -28.7%)
+     - Scoped commit (`StorageProdSaveOptions`): **490 -> 347f** (68.86M -> 48.77M cyc, -143f / -29.2%)
+     - Player-facing `SaveGameData` (VBlank/audio active): **557 -> 397f** (-160f / -28.7%);
+       `SavedTheGame` (incl. ~58f text/SFX): **615 -> 455f** (-160f / -26.0%)
+     - Cold load preview (`TryLoadSaveData` / `StorageProdPreview`): **249 -> 171f** (-78f / -31.3%)
+     - Cold load full (`TryLoadSaveFile` / `StorageProdLoad`): **312 -> 230f** (-82f / -26.3%)
+5. Checksum equivalence & storage verification:
+   - Added `test_checksum_running_sum_oracle_boundaries_and_weights` in `tests/emulator/test_m3d2.py`
+     testing `PackedPC_Checksum` directly against the independent host oracle across all 47 byte
+     positions/weights (1..30, 32..48, skipped 31) with `{0x01, 0x7f, 0x80, 0xff}` impulses, bit-7
+     text masking, all-0x00/0x7f/0x80/0xff, 16-bit wraparound boundaries and 64 random records.
+   - Passed: `test_m3d2.py` (66), `test_save_reload.py` (1), `test_capture_save.py` (1),
+     `test_m3d5.py` (16, including 8 power-cut recovery points) = **84 passed**;
+     `test_storage_images.py` (rebuilt `tests/storage/storage.gbc`, zero warnings) = **297 passed**.
+6. Memory and limits: production ROM free space `488,076 -> 488,056` bytes (-20 bytes ROMX); ROM0
+   (68), WRAM0 (26), WRAMX1 (8), WRAMX2 (2), WRAMX5 (34), WRAMX3/4/6/7 (0), HRAM (0), SRAM0..3
+   (6/100/14/14) all unchanged. All capacities, 2 MiB MBC3 ROM, 32 KiB SRAM, 320 PC slots and
+   recovery guarantees are preserved.
+7. Remaining measured bottlenecks (full-PC unchanged save, 355f / 49.94M cycles):
+   - `StorageScanPool` (8 calls = 4 full PC scans × 2 pools): **250f (35.23M cyc, 70.5%)** — of
+     which `PackedPC_Checksum` is now only 7.1% (3.54M cyc); the rest is redundant full-PC scans,
+     per-record `StorageCRC32Update`, `PackedPC_Decode` and `StorageCheckStagedPCIdentities`.
+   - Envelope `StorageCRC32` (6 calls on 6,222-byte images): **51f (7.14M cyc, 14.3%)**.
+   - Image copies / comparisons / capture overhead: **~54f (7.57M cyc, 15.2%)**.
+- Next task: stop for review before M8a-2 (structural storage optimisation).
