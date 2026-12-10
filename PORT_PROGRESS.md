@@ -12,17 +12,17 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: 24fbd8f2e (M8a-1 approved; M0-M7 approved at 2876c9e5e, Pokédex fixes at 95701b9d5)
-Current checkpoint: M8a-2 (structural storage optimisation) done at c951beb52, awaiting review. M8a-1 approved at 24fbd8f2e
+Last approved baseline: aa244e9d4 (M8a-2 accepted; M8a-1 approved at 24fbd8f2e; M0-M7 approved at 2876c9e5e, Pokédex fixes at 95701b9d5)
+Current checkpoint: M8a-3 (final M8a verification and acceptance) done, awaiting review. M8a complete; M8b not started
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M8a-2 done, awaiting review; see the M8a-2 section at the end. M8a-3 and M8b not started
-Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a-1 approved at 24fbd8f2e. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
-Last completed task: M8a-2 (chunked image copies/compares, redundant PC scan & source envelope CRC elimination, validation-only pool decode, inline roster checks at cc60fba71, 03d630c4c, 88f44e3fc, c951beb52)
-Current production benchmark (M6c/M7): 27 / 13 / 13 / 199 frames (static-move build 27 / 11 / 11 / 191, movedev 27 / 13 / 13 / 198); save/load full-PC unchanged save 498 -> 355 -> 114 frames internal (557 -> 397 -> 128 frames player-facing SaveGameData), empty-PC unchanged save 102 -> 65 frames
-Build status: Clean RGBDS 0.7.0 builds of production and tests/storage/storage.gbc have no warnings
+Phase: M8a-3 done, awaiting review; see the M8a-3 section at the end. M8b not started
+Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a-1 approved at 24fbd8f2e, M8a-2 accepted at aa244e9d4, M8a-3 verification complete. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
+Last completed task: M8a-3 (structural correctness audit, consolidated production/movedev verification, gameplay & repeat storage benchmarks; no storage code changes required)
+Current production benchmark (M8a-3): 27 / 13 / 13 / 198 frames (3 identical repeats; matches M6c/M7 27 / 13 / 13 / 199 with the documented 1-frame Protect phase); save/load full-PC unchanged save 498 -> 355 -> 114 frames internal (557 -> 397 -> 128 frames player-facing SaveGameData), empty-PC unchanged save 102 -> 65 frames
+Build status: Clean RGBDS 0.7.0 builds of production, movedev and tests/storage/storage.gbc have no warnings
 PC expansion: postponed until after M9; all 320 PC slots are preserved
 
 The shipped ROM keeps the live species byte as a handle (1..100) or EGG; the
@@ -50,7 +50,7 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
 - [x] M5 — Move conversion (approved)
 - [x] M6 — Move validation (approved)
 - [x] M7 — Integration audit (approved at 2876c9e5e)
-- [ ] M8 — Performance and memory (M8a-1 approved; M8a-2 done, awaiting review)
+- [ ] M8 — Performance and memory (M8a complete at M8a-3, awaiting review; M8b not started)
 - [ ] M9 — Final acceptance
 
 ## Reported Baseline
@@ -1538,3 +1538,62 @@ Remaining bottlenecks & architectural trade-off (full-PC unchanged save: 114f / 
 - Chunked copies/compares, working/game capture and owner validation: `~34f` (`4.96M` cyc, 30.8%).
 - Reaching <30f empty / <60f full-PC would require either trusting SRAM across saves without re-scanning, skipping draft/mirror readback verification before `$a5`, or replacing CRC32 with a faster format-breaking checksum — all outside M8a-2 constraints.
 - Next task: stop for review before M8a-3 (consolidated verification) or M8b.
+
+## M8a-3 - Final save/load verification and acceptance (done, awaiting review)
+
+No storage code changes were needed after the structural audit; all M8a implementation commits
+(`35e1823b9`, `fa84e7a80`, `cc60fba71`, `03d630c4c`, `88f44e3fc`, `c951beb52`) stand unchanged.
+
+1. Structural correctness audit (`cc60fba71`, `03d630c4c`, `88f44e3fc`, `c951beb52`):
+   - `STORAGE_TX_PC_VALID` (`$d553`): set to `$f0 | draft_bank` only at the end of `StorageBeginTransaction`
+     after full source validation + copy; cleared to `0` on every non-transaction entry
+     (`StorageSelectCommittedImage`, `StorageInitializeAuthorizedDraft`, `StorageRecoverCommitted`,
+     `StorageRestoreSelectedCommitted`), consumed immediately by `StorageGeneratePoolMetadata`, and cleared
+     in `StorageCommitDraft` regardless of seal success/failure. COW immutability is enforced by
+     `STORAGE_ALLOCATION_STATUS = 0` throughout transactions (blocking `StorageReserveCOWEntry`) and
+     synchronous execution inside `StorageBracket`; thus matching per-pool 22-byte bitmap + CRC + parity
+     proves unchanged underlying records.
+   - Mirror selection & recovery: identical-mirror fast path (`97*64 + 14 = 6,222` bytes) is exact;
+     differing images check envelopes first, try strictly newer payload first with older fallback, and
+     preserve dual payload checks on equal-generation mismatch and ambiguous wraparound; `StorageChooseAdmittedImages`
+     is intact for `StorageRepairAndRecover`.
+   - Draft & mirror verification: `StorageSealDraft` validates owners + PC pools before header writes and
+     retains full SRAM readback `StorageCheckUncommittedEnvelope` before `$a5` commit; `StorageMirrorAdmittedImage`
+     is called only after immediate source admission and retains full destination `StorageCheckUncommittedEnvelope`
+     before mirror `$a5` commit.
+   - `PackedPC_ValidateStaged` & inline membership: exact acceptance/rejection equivalence with `PackedPC_Decode`
+     (checksum, 17 bits, `$e0` format mask, `1..512` species bounds, 5 identity words); inline `1..NUM_POKEMON`
+     and `0..NUM_ATTACKS` fast paths defer `0`, extended (`254..512` / `254..4095`), holes and out-of-range
+     words to `SpeciesCheckMembership` / `GetMoveWordInstalled`.
+   - Chunked copies & comparisons: `31 + 1 + 96*64 + 46 = 6,222` bytes (`$1f` skipped, invalidated first);
+     48-byte working transfers use `STORAGE_STAGE + 16..63` with exact partial final chunks and `sbc 0` borrow;
+     no `di`/`ei`, banks restored cleanly.
+2. Consolidated targeted verification (reusing M8a-2 `test_storage_images.py` 303 passed, `test_m3d2.py` 66
+   passed, `test_m3d5.py` 16 passed, `test_save_reload.py` 1 passed, `test_capture_save.py` 1 passed,
+   `test_m3d4b2.py` 2 passed on unchanged code):
+   - Clean `make -j4 movedev` build (RGBDS 0.7.0, zero warnings).
+   - `movedev` ROM: `test_m6c.py` (7, incl. full 320-slot PC with extended species up to 512 and moves up
+     to 4095) + `test_m5d2c.py` (30) = **37 passed**.
+   - Production ROM: `test_smoke.py` (1) + `test_m3d4b3.py` (5) + `test_m5d2c.py` (29 passed, 1 skipped) +
+     `test_battle.py` (57 passed, 1 expected Gauntlet EXP xfail) = **92 passed, 1 skipped, 1 xfailed**.
+3. Final performance & reproducibility verification:
+   - Repeat `tools/benchmark_storage.py` run reproduced M8a-2 **cycle-for-cycle identically** across all
+     empty/partial/full scenarios (CGB double speed `rKEY1 = $80`):
+     - Empty (0): first `54f`, unchanged `65f`, post-edit `66f`, scoped `58f`, player `SaveGameData` `73f`
+       (`SavedTheGame` `132f`), preview `18f`, cold load `48f`.
+     - Partial (160): first `78f`, unchanged `90f`, post-edit `112f`, scoped `82f`, player `SaveGameData`
+       `100f` (`SavedTheGame` `159f`), preview `43f`, cold load `75f`.
+     - Full (320): first `102f`, unchanged `114f` (`16,085,360` cyc, down from `498f` / `70.03M` cyc pre-M8a,
+       **-77.1%**), post-edit `159f`, scoped `107f`, player `SaveGameData` `128f` (`SavedTheGame` `186f` incl.
+       ~58f text/SFX), preview `67f`, cold load `103f`.
+   - Gameplay benchmark (`tools/benchmark.py --repeats 3 --compare benchmarks/baseline.json`):
+     `27 / 13 / 13 / 198` frames across all 3 repeats (zero regression).
+4. Memory & limits: unchanged from M8a-2 — production ROM free `487,263 / 2,097,152` bytes (23.23%; `-813`
+   bytes ROMX total across M8a-1+M8a-2); ROM0 (68), WRAM0 (26), WRAMX (`8/2/0/0/34/0/0`), HRAM (0),
+   SRAM (`6/100/14/14`) all unchanged.
+5. Further optimisation assessment: within the current architecture/format/recovery/RAM constraints, only
+   modest inner-loop gains remain (e.g. unrolling `StorageCRC32Update` by 2×–4× to shave ~10–15f across the
+   4 mandatory CRC32 passes + pool CRC32, or fusing copy+XOR in `StorageScanPool` for ~5f). Larger cuts
+   (<60f full / <30f empty) would require relaxing per-save SRAM revalidation, skipping draft/mirror readback
+   before `$a5`, or changing the CRC32 format. No unresolved concerns remain.
+- Next task: stop for review of M8a acceptance before M8b.

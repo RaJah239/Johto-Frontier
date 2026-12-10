@@ -1,6 +1,6 @@
 # Johto Frontier — Phase M0 analysis
 
-**Current status (M8a-2 checkpoint).** M0-M7 are completed and approved at `2876c9e5e` (with Pokédex fixes at `95701b9d5`), M8a-1 is approved at `24fbd8f2e`, and M8a-2 (structural storage optimisation) is complete at `c951beb52`, awaiting review. Production uses dynamic species handles (installed words through 512) and dynamic move handles (installed words through 4095); items stay static 8-bit IDs. Current production gameplay benchmarks are 27 / 13 / 13 / 199 frames; full-PC unchanged save is 114 frames internal (128 frames player-facing `SaveGameData`), down from 498 (557) pre-M8a-1 and 355 (397) at M8a-1. PC expansion is postponed until after M9. Statements below that say species or move conversion is pending are superseded history, not current blockers. The sections that follow are the original M0 text and later dated records; their test counts are not rewritten.
+**Current status (M8a-3 / M8a complete).** M0-M7 are completed and approved at `2876c9e5e` (with Pokédex fixes at `95701b9d5`), M8a-1 is approved at `24fbd8f2e`, M8a-2 is accepted at `aa244e9d4`, and M8a-3 final verification is complete (awaiting review; M8b not started). Production uses dynamic species handles (installed words through 512) and dynamic move handles (installed words through 4095); items stay static 8-bit IDs. Current production gameplay benchmarks are 27 / 13 / 13 / 198 frames; full-PC unchanged save is 114 frames internal (128 frames player-facing `SaveGameData`), down from 498 (557) pre-M8a. PC expansion is postponed until after M9. Statements below that say species or move conversion is pending are superseded history, not current blockers. The sections that follow are the original M0 text and later dated records; their test counts are not rewritten.
 
 **Recommendation for review** — Keep Johto Frontier as the base. Introduce shared lookup infrastructure, activate species first, validate it, then activate moves. Keep items byte-sized. The first design gate is a memory plan that preserves storage capacity, save recovery and live IDs. No engine changes are part of M0.
 
@@ -3249,4 +3249,20 @@ Full-PC unchanged save dropped from 355f to **114f** internal (128f player-facin
 tests at `c951beb52`) and 20 production persistence/power-cut tests pass; RAM/ROM0 usage is unchanged
 (-793 bytes ROMX). Further reduction below ~65f empty / ~114f full would require relaxing per-save SRAM
 revalidation, skipping draft/mirror readback checks, or changing the CRC32 save format.
+
+## M8a-3 — Final save/load verification and acceptance
+
+A line-by-line structural audit of `cc60fba71`, `03d630c4c`, `88f44e3fc` and `c951beb52` confirmed
+`STORAGE_TX_PC_VALID` lifetime/clearing and COW immutability, identical-mirror and newest-first selection
+with fallback/ambiguity preservation, full draft and mirror SRAM readback verification before `$a5` commit,
+exact `PackedPC_ValidateStaged` and inline roster membership equivalence, and exact chunked transfer bounds
+and bank restoration. No storage code defects were found.
+
+Consolidated verification passed with zero new warnings across production, `movedev` and `storage.gbc`:
+`movedev` `test_m6c` (7, full 320-slot PC with extended species/moves) + `test_m5d2c` (30) = 37 passed;
+production `test_smoke` + `test_m3d4b3` + `test_m5d2c` + `test_battle` = 92 passed, 1 skipped, 1 expected
+xfail; gameplay benchmark 27 / 13 / 13 / 198 across 3 repeats; repeat `benchmark_storage.py` reproduced
+every M8a-2 timing down to the exact CPU cycle (`114f` / `16,085,360` cycles full-PC unchanged save,
+`-77.1%` vs `498f` pre-M8a). Only minor inner-loop CRC32/scan unrolling (~15–20f) remains without changing
+architecture, format or recovery guarantees; M8a is ready for acceptance review before M8b.
 
