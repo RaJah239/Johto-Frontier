@@ -271,6 +271,129 @@ def run_player_factory_entry(state, repeats=3):
     return runs
 
 
+def run_player_defeat_route(state, repeats=3):
+    """Player-facing Script_FailedBattleTowerChallenge route (interrupts active)."""
+    runs = []
+    watch = (
+        "StorageProdSaveTowerFactory",
+        "StorageProdSaveFull",
+        "SavedTheGame",
+        "SaveGameData",
+        "StorageCommitDraft",
+    )
+    with Game(ROM) as g:
+        g.gb.rtc_lock_experimental(True)
+        bank_cmd, addr_cmd = g.symbol("ScriptCommandTable")
+        dispatch = bytes(g.gb.memory[bank_cmd, addr_cmd:addr_cmd + 512])
+        sjump_op = next(
+            i // 2 for i in range(0, len(dispatch), 2)
+            if dispatch[i:i + 2] == g.symbol("Script_sjump")[1].to_bytes(2, "little")
+        )
+        # Queue farcall/sjump via Script_farjump? Script_FailedBattleTowerChallenge is in BattleTowerBattleRoom's bank.
+        farjump_op = next(
+            i // 2 for i in range(0, len(dispatch), 2)
+            if dispatch[i:i + 2] == g.symbol("Script_farsjump")[1].to_bytes(2, "little")
+        )
+        script_bank, script_addr = g.symbol("Script_FailedBattleTowerChallenge")
+        for _ in range(repeats):
+            g.load_state(state)
+            seed_rng(g, 17, 83)
+            g.write("sBattleTowerChallengeState", b"\x01")  # BATTLETOWER_CHALLENGE_IN_PROGRESS
+            g.write("wBattleTowerNormalPoints", b"\x05")
+            prof = CycleProfiler(g, watch)
+            try:
+                g.hook("PlayerEvents")
+                g.hits.discard("PlayerEvents")
+                start_map = g.read("wMapGroup", 2)
+                g.gb.memory[0, 0x104:0x108] = [
+                    farjump_op, script_bank, script_addr & 0xFF, script_addr >> 8
+                ]
+                g.write("wMapReentryScriptQueueFlag", bytes((1, 1, 4, 1)))
+                f0 = g.gb.frame_count
+                c0 = g.gb._cycles()
+                key1 = g.gb.memory[0xFF4D]
+                # Wait until the script warps to BattleTower1F, finishes SavedTheGame, and returns to overworld
+                g.until(
+                    lambda: g.read("wMapGroup", 2) != start_map
+                    and prof.stats["SavedTheGame"]["calls"] >= 1
+                    and "PlayerEvents" in g.hits,
+                    limit=6000,
+                    button="a",
+                )
+                # Ensure SavedTheGame finished
+                total_f = g.gb.frame_count - f0
+                total_c = g.gb._cycles() - c0
+                snap = prof.snapshot()
+                snap["_total_defeat_route"] = {
+                    "frames": total_f,
+                    "cycles": total_c,
+                    "speed": "double" if (key1 & 0x80) else "single",
+                }
+                runs.append(snap)
+            finally:
+                prof.close()
+    return runs
+
+
+def run_player_quicksave_quit_route(state, repeats=3):
+    """Player-facing Script_DontBattleNextOpponent (Yes -> save & quit -> Reset, interrupts active)."""
+    runs = []
+    watch_base = [
+        "StorageProdSaveOptions",
+        "StorageProdSaveTowerFactory",
+        "StorageCommitDraft",
+    ]
+    with Game(ROM) as g:
+        g.gb.rtc_lock_experimental(True)
+        try:
+            g.symbol("StorageProdSaveTowerFactoryOptions")
+            watch_base.append("StorageProdSaveTowerFactoryOptions")
+        except (KeyError, ValueError):
+            pass
+        watch = tuple(watch_base)
+        bank_cmd, addr_cmd = g.symbol("ScriptCommandTable")
+        dispatch = bytes(g.gb.memory[bank_cmd, addr_cmd:addr_cmd + 512])
+        opentext_op = next(
+            i // 2 for i in range(0, len(dispatch), 2)
+            if dispatch[i:i + 2] == g.symbol("Script_opentext")[1].to_bytes(2, "little")
+        )
+        farjump_op = next(
+            i // 2 for i in range(0, len(dispatch), 2)
+            if dispatch[i:i + 2] == g.symbol("Script_farsjump")[1].to_bytes(2, "little")
+        )
+        script_bank, script_addr = g.symbol("Script_DontBattleNextOpponent")
+        for _ in range(repeats):
+            g.load_state(state)
+            seed_rng(g, 17, 83)
+            g.write("sBattleTowerChallengeState", b"\x01")
+            g.write("wBTChoiceOfLvlGroup", b"\x01")
+            prof = CycleProfiler(g, watch)
+            try:
+                g.hook("Reset")
+                g.hits.discard("Reset")
+                g.gb.memory[0, 0x104:0x109] = [
+                    opentext_op, farjump_op, script_bank, script_addr & 0xFF, script_addr >> 8
+                ]
+                g.write("wMapReentryScriptQueueFlag", bytes((1, 1, 4, 1)))
+                f0 = g.gb.frame_count
+                c0 = g.gb._cycles()
+                key1 = g.gb.memory[0xFF4D]
+                # Press A to confirm "Yes" on Text_SaveAndEndTheSession, stop at Reset
+                g.until(lambda: "Reset" in g.hits, limit=6000, button="a")
+                total_f = g.gb.frame_count - f0
+                total_c = g.gb._cycles() - c0
+                snap = prof.snapshot()
+                snap["_total_quicksave_quit"] = {
+                    "frames": total_f,
+                    "cycles": total_c,
+                    "speed": "double" if (key1 & 0x80) else "single",
+                }
+                runs.append(snap)
+            finally:
+                prof.close()
+    return runs
+
+
 def summarize_runs(runs, key):
     frames = [r[key]["frames"] for r in runs]
     cycles = [r[key]["cycles"] for r in runs]
@@ -294,10 +417,14 @@ def main():
         iso = run_isolated_probes(states[pc_label], repeats=args.repeats)
         tower = run_player_tower_arrival(states[pc_label], repeats=args.repeats)
         factory = run_player_factory_entry(states[pc_label], repeats=args.repeats)
+        defeat = run_player_defeat_route(states[pc_label], repeats=args.repeats)
+        qs_quit = run_player_quicksave_quit_route(states[pc_label], repeats=args.repeats)
         results["pc"][pc_label] = {
             "isolated": iso,
             "player_tower_arrival": tower,
             "player_factory_entry": factory,
+            "player_defeat_route": defeat,
+            "player_quicksave_quit": qs_quit,
         }
 
         print("\n-- Isolated routine probes (double speed, fixed RNG) --", flush=True)
@@ -354,6 +481,19 @@ def main():
             f"gc={f0['MoveTableGarbageCollection']['calls']})",
             flush=True,
         )
+
+        print("\n-- Player-facing Script_FailedBattleTowerChallenge (interrupts active) --", flush=True)
+        for k in ("_total_defeat_route", "StorageProdSaveTowerFactory", "StorageProdSaveFull", "SavedTheGame", "StorageCommitDraft"):
+            f, c, calls, spd = summarize_runs(defeat, k)
+            print(f"  {k:44s}: {f} f | {c[0]:9d} cyc (calls={calls[0]}, {spd})", flush=True)
+
+        print("\n-- Player-facing Script_DontBattleNextOpponent (interrupts active) --", flush=True)
+        qs_keys = ["_total_quicksave_quit", "StorageProdSaveOptions", "StorageProdSaveTowerFactory", "StorageCommitDraft"]
+        if "StorageProdSaveTowerFactoryOptions" in qs_quit[0]:
+            qs_keys.insert(3, "StorageProdSaveTowerFactoryOptions")
+        for k in qs_keys:
+            f, c, calls, spd = summarize_runs(qs_quit, k)
+            print(f"  {k:44s}: {f} f | {c[0]:9d} cyc (calls={calls[0]}, {spd})", flush=True)
 
     if args.json:
         args.json.write_text(json.dumps(results, indent=2) + "\n")
