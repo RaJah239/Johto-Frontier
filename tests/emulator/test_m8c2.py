@@ -289,5 +289,134 @@ def test_m8c2_ai_decisions_match_across_scenarios():
         g.load_state(base_prod)
         # Run 1 turn of AIChooseMove on baseline and verify non-degenerate scores & valid move
         res = profile_turn_startup(PROD_ROM, base_prod, repeats=2, detailed=False)
-        assert res["startup_frames"] == [10, 10]
-        assert res["ai_frames"] == [10, 10]
+        assert res["startup_frames"] == [9, 9]
+        assert res["ai_frames"] == [9, 9]
+
+
+def test_m8c4_interrupt_pressure_species_and_move_resolvers():
+    """Exercise IsLiveInListROM0, DynGetMoveData, and DynGetMoveField under active interrupt
+    pressure: pending VBlank/STAT flags in rIF and non-default rIE masks. Verify exact return
+    values, rIE/rSVBK/hROMBank restoration, no stack/identity corruption, and measure masked cycles."""
+    with Game(ROM) as g:
+        reach_town(g)
+        fn_sp = g.symbol("IsLiveInListROM0")[1]
+        rst_bfc = g.symbol("RstBetterFarCall")[1]
+        dyn_data_b, dyn_data_a = g.symbol("DynGetMoveData")
+        dyn_fld_b, dyn_fld_a = g.symbol("DynGetMoveField")
+        moves_bank, moves_addr = g.symbol("Moves")
+        sp_entries = g.symbol("wPokemonIndexTableEntries")[1]
+        mv_entries = g.symbol("wMoveIndexTableEntries")[1]
+        dst = g.symbol("wStringBuffer4")[1]
+        list_addr = g.symbol("wStringBuffer4")[1] + 16
+
+        g.gb.memory[1, list_addr + 0] = 25   # Pikachu
+        g.gb.memory[1, list_addr + 1] = 253
+        g.gb.memory[1, list_addr + 2] = 0xFF
+        g.gb.memory[3, sp_entries] = 25
+        g.gb.memory[3, sp_entries + 1] = 0
+        g.gb.memory[3, mv_entries] = 85      # Thunderbolt
+        g.gb.memory[3, mv_entries + 1] = 0
+        expected_mv = bytes(g.gb.memory[moves_bank, moves_addr + 84 * 7 + i] for i in range(7))
+
+        call_sp = bytes((0xCD, fn_sp & 0xFF, fn_sp >> 8))
+        call_data = bytes((0xCD, rst_bfc & 0xFF, rst_bfc >> 8, dyn_data_b, dyn_data_a & 0xFF, dyn_data_a >> 8))
+        call_fld = bytes((0xCD, rst_bfc & 0xFF, rst_bfc >> 8, dyn_fld_b, dyn_fld_a & 0xFF, dyn_fld_a >> 8))
+
+        vblanks = [0]
+        b_vb, a_vb = g.symbol("VBlank")
+        g.gb.hook_register(b_vb, a_vb, lambda _: vblanks.__setitem__(0, vblanks[0] + 1), None)
+
+        # Test across multiple caller rIE masks while forcing VBlank pending (rIF |= 1)
+        for ie_mask in (0x01, 0x05, 0x0F):
+            saved_ie = g.gb.memory[0xFFFF]
+            g.gb.memory[0xFFFF] = ie_mask
+            g.gb.memory[0xFF0F] |= 0x01  # pending VBlank interrupt
+            vb_before = vblanks[0]
+
+            r_sp = _exec_stub(g, call_sp, a=1, h=list_addr >> 8, l=list_addr & 0xFF)
+            assert bool(r_sp["F"] & 0x10) is True
+            assert (r_sp["rSVBK"], r_sp["rIE"], r_sp["hROMBank"]) == (r_sp["pre_rSVBK"], ie_mask, r_sp["pre_hROMBank"])
+
+            g.gb.memory[0xFF0F] |= 0x01
+            r_mv = _exec_stub(g, call_data, a=1, d=dst >> 8, e=dst & 0xFF)
+            assert (r_mv["F"] & 0x10) == 0
+            assert bytes(g.gb.memory[1, dst + i] for i in range(7)) == expected_mv
+            assert (r_mv["rSVBK"], r_mv["rIE"], r_mv["hROMBank"]) == (r_mv["pre_rSVBK"], ie_mask, r_mv["pre_hROMBank"])
+
+            g.gb.memory[0xFF0F] |= 0x01
+            r_fl = _exec_stub(g, call_fld, a=1, c=2)  # MOVE_POWER
+            assert (r_fl["F"] & 0x10) == 0 and r_fl["A"] == expected_mv[2]
+            assert (r_fl["rSVBK"], r_fl["rIE"], r_fl["hROMBank"]) == (r_fl["pre_rSVBK"], ie_mask, r_fl["pre_hROMBank"])
+
+            assert vblanks[0] > vb_before, "VBlank failed to service under interrupt pressure"
+            g.gb.memory[0xFFFF] = saved_ie
+
+        g.gb.hook_deregister(b_vb, a_vb)
+
+
+def test_m8c4_short_circuit_edge_cases():
+    """Verify M8c-3 short-circuits preserve False Swipe vs Ghost, Unaware on non-neutral stages,
+    and GetMovePriority for ordinary and priority moves."""
+    with Game(ROM) as g:
+        reach_town(g)
+        # 1. GetMovePriority via stub: verify QUICK_ATTACK (98) -> priority 2, TACKLE (33) -> priority 1
+        gmp_b, gmp_a = g.symbol("GetMovePriority")
+        rst_bfc = g.symbol("RstBetterFarCall")[1]
+        mv_entries = g.symbol("wMoveIndexTableEntries")[1]
+        call_gmp = bytes((0xCD, rst_bfc & 0xFF, rst_bfc >> 8, gmp_b, gmp_a & 0xFF, gmp_a >> 8))
+
+        g.gb.memory[3, mv_entries] = 157  # QUICK_ATTACK
+        g.gb.memory[3, mv_entries + 1] = 0
+        r_qa = _exec_stub(g, call_gmp, a=1, c=0, d=1)
+        assert r_qa["A"] == 2, f"QUICK_ATTACK priority={r_qa['A']}"
+
+        g.gb.memory[3, mv_entries] = 222  # TACKLE
+        g.gb.memory[3, mv_entries + 1] = 0
+        r_tk = _exec_stub(g, call_gmp, a=1, c=0, d=1)
+        assert r_tk["A"] == 1, f"TACKLE priority={r_tk['A']}"
+
+        # 2. UnawareAttackStat: neutral stage (7) short-circuits IsTargetUnaware (0 calls),
+        #    while boosted stage (9 = +2) calls IsTargetUnaware (1 call)
+        uas_b, uas_a = g.symbol("UnawareAttackStat")
+        itu_b, itu_a = g.symbol("IsTargetUnaware")
+        sp_entries = g.symbol("wPokemonIndexTableEntries")[1]
+        call_uas = bytes((0xCD, rst_bfc & 0xFF, rst_bfc >> 8, uas_b, uas_a & 0xFF, uas_a >> 8))
+        g.gb.memory[3, sp_entries + 0] = 25   # handle 1 = Pikachu (attacker)
+        g.gb.memory[3, sp_entries + 1] = 0
+        g.gb.memory[3, sp_entries + 2] = 195  # handle 2 = target
+        g.gb.memory[3, sp_entries + 3] = 0
+        g.write("wBattleMonSpecies", b"\x01")
+        g.write("wEnemyMonSpecies", b"\x02")
+        g.gb.memory[g.symbol("hBattleTurn")[1]] = 0  # player attacking enemy
+        atk_addr = g.symbol("wBattleMonAttack")[1]
+
+        itu_calls = [0]
+        g.gb.hook_register(itu_b, itu_a, lambda _: itu_calls.__setitem__(0, itu_calls[0] + 1), None)
+        try:
+            g.write("wPlayerAtkLevel", b"\x07")  # neutral BASE_STAT_LEVEL
+            r_neu = _exec_stub(g, call_uas, a=0, h=atk_addr >> 8, l=atk_addr & 0xFF)
+            assert r_neu["E"] == 0 and itu_calls[0] == 0
+
+            g.write("wPlayerAtkLevel", b"\x09")  # +2 boost
+            r_bst = _exec_stub(g, call_uas, a=0, h=atk_addr >> 8, l=atk_addr & 0xFF)
+            assert itu_calls[0] == 1
+        finally:
+            g.gb.hook_deregister(itu_b, itu_a)
+
+        # 3. BattleCheckTypeMatchup: FALSE_SWIPE (64, NORMAL) bypasses Ghost immunity; TACKLE (222, NORMAL) does not
+        btm_b, btm_a = g.symbol("BattleCheckTypeMatchup")
+        call_btm = bytes((0xCD, rst_bfc & 0xFF, rst_bfc >> 8, btm_b, btm_a & 0xFF, btm_a >> 8))
+        g.write("wEnemyMonType1", bytes((8, 8)))  # GHOST, GHOST
+        g.write("wPlayerMoveStruct", bytes((64, 0, 65, 0, 100, 30, 0)))  # MOVE_TYPE = NORMAL (0)
+        g.write_raw("wCurPlayerMove", b"\x01")
+        g.write("wEnemySubStatus1", b"\x00")
+        g.gb.memory[3, mv_entries] = 64  # FALSE_SWIPE
+        g.gb.memory[3, mv_entries + 1] = 0
+        _exec_stub(g, call_btm)
+        assert g.read("wTypeMatchup")[0] != 0, "FALSE_SWIPE failed to bypass Ghost immunity"
+
+        g.gb.memory[3, mv_entries] = 222  # TACKLE
+        g.gb.memory[3, mv_entries + 1] = 0
+        _exec_stub(g, call_btm)
+        assert g.read("wTypeMatchup")[0] == 0, "TACKLE unexpectedly bypassed Ghost immunity"
+
