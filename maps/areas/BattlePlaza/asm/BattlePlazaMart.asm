@@ -465,7 +465,7 @@ BattlePlazaMartTutorScript:
 .show_name:
     ld a, [wMenuSelection]
     ld [wNamedObjectIndex], a
-    call GetMoveName
+    call GetStaticMoveName ; the list holds static move IDs, never live handles
     pop hl
     jmp PlaceString
 
