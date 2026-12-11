@@ -8,10 +8,10 @@ from test_m3d4a import count_calls
 from test_m3d4b1 import TEMPLATES
 
 
-# (label inside StorageScopedGroup/Commit, offset of the instruction that
+# (label inside StorageProdSaveTowerFactory/Commit, offset of the instruction that
 # tests carry, which scoped call in the flow to fail). The first commit is the
 # ordinary room save; the Factory's own scoped save is the second.
-@pytest.mark.parametrize('where,offset,nth', [('StorageScopedGroup', 15, 1),
+@pytest.mark.parametrize('where,offset,nth', [('StorageProdSaveTowerFactory.body', 16, 1),
                                               ('StorageScopedCommit', 6, 2)])
 def test_failed_factory_scoped_commit_recovers_and_flow_continues(state, where, offset, nth):
     with Game() as g:

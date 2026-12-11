@@ -485,7 +485,8 @@ def dex_move_pages(rom, species_list):
                 page, status = 0, 0
                 while page < 12:
                     g.load_state(state)
-                    g.write('wTempSpecies', bytes([species]))
+                    sp_byte = live_species(g, species) if 'wPokemonIndexTableEntries' in open(str(rom)[:-4] + '.sym').read() else species
+                    g.write('wTempSpecies', bytes([sp_byte]))
                     g.write('wPokedexEntryType', bytes([category]))
                     g.write('wPokedexEntryPageNum', bytes([page]))
                     g.write('wPokedexStatus', bytes([status]))
@@ -499,11 +500,14 @@ def dex_move_pages(rom, species_list):
     return out
 
 
-@pytest.mark.skipif(not BASE_ROM.exists() or HAS_FIXTURES or not IS_DYNAMIC, reason='needs the production ROM and the baseline build')
+@pytest.mark.skipif(not (Path(__file__).parents[2] / 'johtofrontier_static.gbc').exists() or HAS_FIXTURES or not IS_DYNAMIC,
+                    reason='needs the production ROM and the static reference build')
 def test_pokedex_move_pages_are_identical_to_the_baseline():
+    """Compare Pokédex move pages against johtofrontier_static.gbc (the true pre-migration
+    reference; historical e2c61bd37 had the M3b/M3d-4b.3 blank-learnset bug fixed in M8e-3R2)."""
     sample = [1, 2, 9, 25, 100, 150, 200, 252]
     now = dex_move_pages(str(Path(__file__).parents[2] / 'johtofrontier.gbc'), sample)
-    old = dex_move_pages(str(BASE_ROM), sample)
+    old = dex_move_pages(str(Path(__file__).parents[2] / 'johtofrontier_static.gbc'), sample)
     assert now.keys() == old.keys()
     for key in old:
         assert now[key] == old[key], key
