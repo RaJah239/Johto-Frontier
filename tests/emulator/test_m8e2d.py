@@ -197,7 +197,7 @@ def test_production_interruption_matrix_a_to_b_and_b_to_a():
                 ("StorageSealDraft.write_guard", 0, 1, False),
                 ("StorageCommitDraft.commit", 0, 1, False),
                 ("StorageCommitDraft.commit", 1, 1, True),
-                ("StorageBuildAdmittedAllocationMap", 0, 1, True),
+                ("StorageBuildCommitAllocationMap", 0, 1, True),
                 ("StorageSessionRecordBank", 0, 1, True),
             ],
         ),

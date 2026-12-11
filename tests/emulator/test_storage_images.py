@@ -1443,6 +1443,13 @@ class StoreTrace:
         specs['StorageCaptureInventoryGroup.write_bag'] = ('DE', 'A', target)
         specs['StorageCaptureInventoryGroup.write_cursor_check'] = ('HL', 99, target)
         specs['StorageCaptureTowerRewardGroup.write_points'] = ('HL', 'B', target)
+        # Register additional unrolled SRAM store sites (M8e-2e Candidates B & E).
+        unrolled_sites = [
+            ('StorageCopySelectedToDraft.write64', 8, 3, 'DE', 'A', target),
+            ('StorageCaptureGame.write_game', 8, 3, 'DE', 'A', target),
+            ('StorageCaptureGame.copy_tail', 1, 0, 'DE', 'A', target),  # ld [de], a is at +1
+            ('StorageTransferWorkingSpans.flush48', 8, 3, 'HL', 'A', working),  # ld [hli], a is at +2
+        ]
         for label, (register, value, bank) in specs.items():
             def before(_, label=label, register=register, value=value, bank=bank):
                 r, m = g.gb.register_file, g.gb.memory
@@ -1460,6 +1467,24 @@ class StoreTrace:
                     self.cuts.setdefault(label if label not in self.cuts else f'prefix{n}', cartridge(g))
                 self.writes.append((b, address, v))
             g.gb.hook_register(*g.symbol(label), before, None)
+        for label, count, stride, register, value, bank in unrolled_sites:
+            sym_bank, sym_addr = g.symbol(label)
+            base_off = 1 if label.endswith('.copy_tail') else (2 if label.endswith('.flush48') else 0)
+            start_i = 1 if label == 'StorageCaptureGame.write_game' else 0
+            for i in range(start_i, count):
+                addr_i = sym_addr + base_off + i * stride
+                def before_u(_, label=label, register=register, value=value, bank=bank):
+                    r = g.gb.register_file
+                    address = (r.D << 8 | r.E) if register == 'DE' else r.HL
+                    b = bank()
+                    if not 0xa000 <= address < 0xc000:
+                        return
+                    v = getattr(r, value)
+                    n = len(self.writes)
+                    if label not in self.cuts or n in (1, 2, 46, 47, 48, 6220, 6221, 6222, 12444):
+                        self.cuts.setdefault(label if label not in self.cuts else f'prefix{n}', cartridge(g))
+                    self.writes.append((b, address, v))
+                g.gb.hook_register(sym_bank, addr_i, before_u, None)
 
     def verify_coverage(self):
         result = bytearray(self.initial)
