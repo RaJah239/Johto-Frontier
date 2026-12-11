@@ -170,9 +170,11 @@ StorageProdLoad::
 	pop bc ; B = selected bank
 	ld a, b
 	jr c, .restore_mirror
+	push bc
 	call StorageRestorePingPongCommitted
-	ret c
-	jr .live
+	pop bc
+	jr nc, .live
+	ld a, b
 .restore_mirror
 	call StorageRestoreSelectedCommitted
 	ret c
@@ -830,9 +832,26 @@ ENDC
 	call PackedPC_Encode
 	jr c, .fail
 	pop bc
+	push bc
 	call StorageCOWPutRecord
-	ret c
+	jr nc, .cow_ok
+	cp 1
+	jr nz, .cow_fail
+	call StorageReclaimPingPongSlack
+	jr c, .cow_fail
+	pop bc
+IF DEF(DYNAMIC_SPECIES) || DEF(DYNAMIC_MOVES)
+	jmp .body
+ELSE
+	jr .body
+ENDC
+.cow_ok
+	pop bc
 	jr StorageRebuildMap
+.cow_fail
+	pop bc
+	scf
+	ret
 .fail
 	pop bc
 	ret
@@ -869,11 +888,37 @@ StorageProdRebuildMap::
 	push hl
 	push de
 	push bc
-	ld hl, StorageRebuildMap
+	ld hl, .body
 	call StorageBracket
 	pop bc
 	pop de
 	pop hl
+	ret
+.body
+	call StorageRebuildMap
+	ret c
+	ld a, [STORAGE_ALLOCATION_STATUS]
+	cp $83
+	jr nz, .done
+	ld a, [wStorageSessionMagic]
+	cp $53
+	jr nz, .done
+	ld a, [wStorageSessionMagic + 1]
+	cp $56
+	jr nz, .done
+	ld a, [wStorageSessionFlags]
+	bit 1, a
+	jr nz, .done
+	call StorageCountTotalFreeSlots
+	ld a, d
+	and a
+	jr nz, .done
+	ld a, e
+	cp 28
+	jr nc, .done
+	call StorageReclaimPingPongSlack
+.done
+	and a
 	ret
 
 ; A = unreserved entries beyond the safety slack, saturated at 255. Zero

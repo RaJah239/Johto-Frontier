@@ -375,6 +375,7 @@ ELSE
 	and a
 	ret
 .fallback
+	call StorageSessionInvalidate
 	jmp StorageSelectCommittedImage
 ENDC
 
@@ -994,7 +995,7 @@ ELSE
 	jr c, .mirror_now
 	ld a, 3
 	call StorageBuildAdmittedAllocationMap
-	jr c, .degraded_pop
+	jr c, .mirror_now
 	call StorageCountTotalFreeSlots
 	ld a, d
 	and a
@@ -1013,7 +1014,7 @@ ELSE
 	jr c, .degraded_pop
 	ld a, 3
 	call StorageBuildAdmittedAllocationMap
-	jr c, .degraded_pop
+	jr c, .mirror_now
 	pop af
 	ld b, 3 ; mirrored
 	jmp StorageSessionRecordBank
@@ -1081,6 +1082,51 @@ StorageRestorePingPongCommitted:
 	pop af
 	scf
 	ret
+
+IF !DEF(STORAGE_FIXED_SECTION)
+; Pre-allocation ping-pong slack reclamation: mirrors the ALREADY-COMMITTED
+; newest image G onto G-1 (never commits unsaved working state W), then
+; rebuilds STORAGE_ALLOCATION = G U W so all unsaved COW records remain
+; protected. Returns nc on success; c with A=1 if not in unmirrored ping-pong
+; state, or c with A=2 if mirroring/rebuild failed (degraded).
+StorageReclaimPingPongSlack:
+	ld a, [STORAGE_ALLOCATION_STATUS]
+	cp $83
+	jr nz, .not_applicable
+	ld a, [wStorageSessionMagic]
+	cp $53
+	jr nz, .not_applicable
+	ld a, [wStorageSessionMagic + 1]
+	cp $56
+	jr nz, .not_applicable
+	ld a, [wStorageSessionFlags]
+	bit 1, a
+	jr nz, .not_applicable
+	ld a, [wStorageSessionBank]
+	cp 2
+	jr nc, .not_applicable
+	push af
+	call StorageMirrorAdmittedImage
+	jr c, .mirror_fail
+	ld a, 3
+	call StorageBuildAdmittedAllocationMap
+	jr c, .mirror_fail
+	pop af
+	ld b, 3 ; mirrored, PC pools verified
+	jmp StorageSessionRecordBank
+.mirror_fail
+	pop af
+	call StorageSessionInvalidate
+	xor a
+	ld [STORAGE_ALLOCATION_STATUS], a
+	ld a, 2
+	scf
+	ret
+.not_applicable
+	ld a, 1
+	scf
+	ret
+ENDC
 
 ; A recognizable committed future format/schema must not be erased by
 ; repairing an older compatible mirror. Invalid drafts are not authority.
