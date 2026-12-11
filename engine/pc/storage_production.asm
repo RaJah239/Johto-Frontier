@@ -314,6 +314,8 @@ StorageProdSaveOptions::
 	ld a, [STORAGE_TARGET]
 	call StorageCaptureOptions
 	jr c, StorageAbortTransaction
+	call StorageVerifyOptionsSpans
+	jr c, StorageAbortTransaction
 	call StorageXorOptionsSpans
 	jr StorageScopedCommit
 
@@ -327,6 +329,8 @@ StorageProdSaveTowerFactory::
 	ld bc, STORAGE_MODE_LIVE << 8
 	ld a, [STORAGE_TARGET]
 	call StorageCaptureTowerFactoryGroup
+	jr c, StorageAbortTransaction
+	call StorageVerifyTowerFactorySpans
 	jr c, StorageAbortTransaction
 	call StorageXorTowerFactorySpans
 	jr StorageScopedCommit
@@ -348,6 +352,10 @@ StorageProdSaveTowerFactoryOptions::
 	ld a, [STORAGE_TARGET]
 	call StorageCaptureTowerFactoryOptionsGroup
 	jmp c, StorageAbortTransaction
+	call StorageVerifyTowerFactorySpans
+	jmp c, StorageAbortTransaction
+	call StorageVerifyOptionsSpans
+	jmp c, StorageAbortTransaction
 	call StorageXorTowerFactorySpans
 	ld de, $20
 	ld bc, 7
@@ -356,6 +364,105 @@ StorageProdSaveTowerFactoryOptions::
 	ld bc, 2
 	call StorageCRC32DraftSpanXor
 	jmp StorageScopedCommit
+
+; Independently verify draft options bytes against live WRAM1 sources.
+StorageVerifyOptionsSpans:
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	ld de, $20
+	call StorageOffsetPointer ; HL = draft wOptions
+	ld d, h
+	ld e, l
+	ld hl, wOptions
+	call StorageReadLiveByte
+	res NO_TEXT_SCROLL, a
+	ld b, a
+	ld a, [de]
+	cp b
+	jr nz, .fail
+	inc hl
+	inc de
+	ld c, 6
+.opt_loop
+	call StorageReadLiveByte
+	ld b, a
+	ld a, [de]
+	cp b
+	jr nz, .fail
+	inc hl
+	inc de
+	dec c
+	jr nz, .opt_loop
+	ld hl, wOptions5
+	call StorageReadLiveByte
+	ld b, a
+	ld de, $d15
+	call StorageOffsetPointer
+	ld a, [hli]
+	cp b
+	jr nz, .fail
+	ld a, b
+	xor OPTIONS5_CHECK
+	cp [hl]
+	jr nz, .fail
+	ld a, [STORAGE_GAME_CONTEXT]
+	and a
+	ret z
+	jr StorageVerifyClockSpans
+.fail
+	scf
+	ret
+
+; Independently verify draft Tower/Factory + clock/PRNG bytes against sources.
+StorageVerifyTowerFactorySpans:
+	ld hl, StorageWorkingSpans + 2 * 7
+	ld a, 4
+	call StorageVerifyWorkingSpans
+	ret c
+	; Verify hRandomState (4B at $b9d).
+	ld de, $b9d
+	call StorageOffsetPointer
+	ld d, h
+	ld e, l
+	ld hl, hRandomState
+	ld c, 4
+.rng_loop
+	ld a, [hli]
+	ld b, a
+	ld a, [de]
+	cp b
+	jr nz, StorageVerifyOptionsSpans.fail
+	inc de
+	dec c
+	jr nz, .rng_loop
+StorageVerifyClockSpans:
+	; Verify sStorageRTC (1B at $17ea) and hRTCDayHi (5B at $17eb).
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld a, [sStorageRTC]
+	ld b, a
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	ld de, $17ea
+	call StorageOffsetPointer
+	ld a, [hli]
+	cp b
+	jr nz, StorageVerifyOptionsSpans.fail
+	ld d, h
+	ld e, l
+	ld hl, hRTCDayHi
+	ld c, 5
+.rtc_loop
+	ld a, [hli]
+	ld b, a
+	ld a, [de]
+	cp b
+	jr nz, StorageVerifyOptionsSpans.fail
+	inc de
+	dec c
+	jr nz, .rtc_loop
+	and a
+	ret
 
 StorageXorOptionsSpans:
 	ld a, [STORAGE_TARGET]

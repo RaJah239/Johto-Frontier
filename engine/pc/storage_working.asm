@@ -188,6 +188,108 @@ StorageTransferWorkingSpans:
 	and a
 	ret
 
+; Independently verify A spans starting at table HL (StorageWorkingSpans format)
+; in draft image STORAGE_TARGET against their working SRAM sources.
+; Uses STORAGE_STAGE + 0..63; returns Carry on any byte mismatch.
+StorageVerifyWorkingSpans::
+	ld [STORAGE_STAGE + 10], a
+.span
+	ld de, STORAGE_STAGE
+	ld b, 7
+.desc
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .desc
+	push hl
+	ld a, [STORAGE_STAGE]
+	ld e, a
+	ld a, [STORAGE_STAGE + 1]
+	ld d, a
+	call StorageOffsetPointer ; HL = draft ptr
+	ld a, [STORAGE_STAGE + 3]
+	ld e, a
+	ld a, [STORAGE_STAGE + 4]
+	ld d, a ; DE = working ptr
+	ld a, [STORAGE_STAGE + 5]
+	ld c, a
+	ld a, [STORAGE_STAGE + 6]
+	ld b, a ; BC = length
+.chunk
+	ld a, b
+	and a
+	jr nz, .full
+	ld a, c
+	cp 48
+	jr c, .len
+.full
+	ld a, 48
+.len
+	push af
+	push bc
+	ld b, a
+	ld a, [STORAGE_STAGE + 2]
+	ld [MBC3SRamBank], a
+	push hl
+	ld hl, STORAGE_STAGE + 16
+.read_src
+	ld a, [de]
+	inc de
+	ld [hli], a
+	dec b
+	jr nz, .read_src
+	pop hl
+	pop bc
+	pop af
+	push af
+	push bc
+	ld b, a
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	push de
+	ld de, STORAGE_STAGE + 16
+.cmp_dst
+	ld a, [de]
+	cp [hl]
+	jr nz, .mismatch
+	inc de
+	inc hl
+	dec b
+	jr nz, .cmp_dst
+	pop de
+	pop bc
+	pop af
+	push hl
+	ld l, a
+	ld a, c
+	sub l
+	ld c, a
+	ld a, b
+	sbc 0
+	ld b, a
+	pop hl
+	or c
+	jr nz, .chunk
+	pop hl
+	ld a, [STORAGE_STAGE + 10]
+	dec a
+	ld [STORAGE_STAGE + 10], a
+	jr nz, .span
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	and a
+	ret
+.mismatch
+	pop de
+	pop bc
+	pop af
+	pop hl
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	scf
+	ret
+
 ; Frozen opaque fields. The live clock bytes have already been sampled by
 ; the caller; hardware RTC reconciliation belongs to production cutover.
 StorageExtraSpans:
