@@ -130,33 +130,112 @@ def test_compute_path_to_walk_to_player_relocated(town_game):
         assert r["hROMBank"] == r["orig_bank"]
         assert r["SP"] == r["orig_sp"]
 
-    # Also exercise the actual ROMX bank 2 caller tail-jumping via farjp
+    # Also exercise the actual ROMX bank 2 caller (TrainerWalkToPlayer.GetPathToPlayer & TrainerWalkToPlayer)
     _, wObjectStructs = g.symbol("wObjectStructs")
     _, wMapObjects = g.symbol("wMapObjects")
-    # Save and configure map object 1 -> object struct 1, player map object 0 -> object struct 0
+    _, hLastTalked = g.symbol("hLastTalked")
+    _, wSeenTrainerDistance = g.symbol("wSeenTrainerDistance")
     saved_obj0 = bytes(g.gb.memory[wObjectStructs + i] for i in range(40))
     saved_obj1 = bytes(g.gb.memory[wObjectStructs + 40 + i] for i in range(40))
     saved_map1_id = g.gb.memory[wMapObjects + 16]
+    saved_last_talked = g.gb.memory[hLastTalked]
+    saved_seen_dist = g.gb.memory[wSeenTrainerDistance]
     try:
         g.gb.memory[wMapObjects + 16] = 1
+        call_gp = _newfarcall_bytes(g, "TrainerWalkToPlayer.GetPathToPlayer")
+        caller_cases = [
+            # (speed, npc_x, npc_y, plr_x, plr_y, expected_steps)
+            (1, 5, 5, 8, 7, [0x0C, 0x0C, 0x0F, 0x0F, 0x0F]),
+            (0, 10, 9, 7, 5, [0x0A, 0x0A, 0x0A, 0x09, 0x09, 0x09, 0x09]),
+            (2, 4, 2, 5, 6, [0x13, 0x10, 0x10, 0x10, 0x10]),
+            (1, 5, 5, 5, 5, []),
+        ]
+        for speed, nx, ny, px, py, expected in caller_cases:
+            g.gb.memory[wObjectStructs + 0x10] = px
+            g.gb.memory[wObjectStructs + 0x11] = py
+            g.gb.memory[wObjectStructs + 40 + 0x10] = nx
+            g.gb.memory[wObjectStructs + 40 + 0x11] = ny
+            g.gb.memory[wMovementBufferCount] = 0
+            r = _run_stub(g, call_gp, b=1, c=0, d=speed)
+            cnt = g.gb.memory[wMovementBufferCount]
+            buf = [g.gb.memory[wMovementBuffer + i] for i in range(cnt)]
+            assert buf == expected
+            assert r["hROMBank"] == r["orig_bank"]
+            assert r["SP"] == r["orig_sp"]
+
+        # Exercise full TrainerWalkToPlayer entry point (InitMovementBuffer + sleep + GetPathToPlayer + dec + end)
+        call_twp = _newfarcall_bytes(g, "TrainerWalkToPlayer")
+        g.gb.memory[hLastTalked] = 1
+        g.gb.memory[wSeenTrainerDistance] = 4
         g.gb.memory[wObjectStructs + 0x10] = 8
-        g.gb.memory[wObjectStructs + 0x11] = 7
+        g.gb.memory[wObjectStructs + 0x11] = 5
         g.gb.memory[wObjectStructs + 40 + 0x10] = 5
         g.gb.memory[wObjectStructs + 40 + 0x11] = 5
-        g.gb.memory[wMovementBufferCount] = 0
-        call_gp = _newfarcall_bytes(g, "TrainerWalkToPlayer.GetPathToPlayer")
-        r = _run_stub(g, call_gp, b=1, c=0, d=1)
+        r = _run_stub(g, call_twp)
         cnt = g.gb.memory[wMovementBufferCount]
         buf = [g.gb.memory[wMovementBuffer + i] for i in range(cnt)]
-        assert buf == [0x0C, 0x0C, 0x0F, 0x0F, 0x0F]
+        # movement_step_sleep ($45? or $3f), 2x step RIGHT ($0f), movement_step_end ($47)
+        assert cnt == 4 and buf[1:3] == [0x0F, 0x0F] and buf[-1] == 0x47
         assert r["hROMBank"] == r["orig_bank"]
         assert r["SP"] == r["orig_sp"]
     finally:
+        g.gb.memory[hLastTalked] = saved_last_talked
+        g.gb.memory[wSeenTrainerDistance] = saved_seen_dist
         g.gb.memory[wMapObjects + 16] = saved_map1_id
         for i, v in enumerate(saved_obj0):
             g.gb.memory[wObjectStructs + i] = v
         for i, v in enumerate(saved_obj1):
             g.gb.memory[wObjectStructs + 40 + i] = v
+
+
+def test_player_facing_tmhm_menu_display(town_game):
+    """Open the live Start -> Pack menu with TM01 and TM50 and verify rendered screen text."""
+    g = town_game
+    _, wNumItems = g.symbol("wNumItems")
+    _, wItems = g.symbol("wItems")
+    _, wTilemap = g.symbol("wTilemap")
+    tmhm_bank, tmhm_addr = g.symbol("GetTMHMName")
+    _, hROMBank = g.symbol("hROMBank")
+
+    saved_num = g.gb.memory[wNumItems]
+    saved_items = bytes(g.gb.memory[wItems + i] for i in range(6))
+    hits = [0]
+
+    def on_tmhm(_):
+        hits[0] += 1
+
+    g.gb.hook_register(tmhm_bank, tmhm_addr, on_tmhm, None)
+    try:
+        # Place TM01 ($cd) and TM50 ($fe) at the front of the Items pocket
+        g.gb.memory[wNumItems] = 2
+        for i, v in enumerate([0xCD, 1, 0xFE, 1, 0xFF]):
+            g.gb.memory[wItems + i] = v
+
+        # Open Start menu -> PACK (first item when player has no Dex/Party; wait for fade-in)
+        g.press("start", 4, 30)
+        g.press("a", 4, 90)
+        if hits[0] < 2:
+            # If Start menu had POKEMON/POKEDEX above PACK, back out and step down
+            for _ in range(4):
+                g.press("b", 4, 30)
+                g.press("down", 4, 15)
+                g.press("a", 4, 90)
+                if hits[0] >= 2:
+                    break
+        assert hits[0] >= 2, f"GetTMHMName was not called in live Pack menu (hits={hits[0]})"
+
+        # Verify "TM01" (93 8c f6 f7) and "TM50" (93 8c fb f6) rendered in wTilemap
+        tilemap = bytes(g.gb.memory[wTilemap + i] for i in range(20 * 18))
+        assert bytes.fromhex("938cf6f7") in tilemap, "TM01 not rendered on screen"
+        assert bytes.fromhex("938cfbf6") in tilemap, "TM50 not rendered on screen"
+        assert g.gb.memory[hROMBank] != tmhm_bank
+    finally:
+        g.gb.hook_deregister(tmhm_bank, tmhm_addr)
+        for _ in range(4):
+            g.press("b", 4, 25)
+        g.gb.memory[wNumItems] = saved_num
+        for i, v in enumerate(saved_items):
+            g.gb.memory[wItems + i] = v
 
 
 def test_earlier_same_16bit_word_and_terminator_equivalence(town_game):
