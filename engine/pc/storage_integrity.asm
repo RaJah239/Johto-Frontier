@@ -149,13 +149,6 @@ StorageCheckUncommittedHeader::
 	ret c
 	jr StorageCheckEnvelopeCRCBytes
 
-; Verify a committed 32-byte header (marker=$a5, prefix, schema, CRC16, guard)
-; without running the 6,190-byte body CRC32. Used only by warm incremental
-; transactions that never re-hash unchanged bytes.
-StorageCheckCommittedHeader::
-	ld b, $a5
-	jr StorageCheckHeaderCommon
-
 ; Preserves HL on success; clobbers A, BC, DE. Carry set on header mismatch.
 StorageCheckHeaderCommon:
 	push hl
@@ -261,6 +254,7 @@ ENDR
 	pop hl
 	ret
 
+IF !DEF(STORAGE_FIXED_SECTION)
 ; XOR raw GF(2) CRC32 contribution of draft SRAM span [DE, DE+BC) into
 ; wStorageDraftCRC. DE = image offset ($20..$184d), BC = length.
 StorageCRC32DraftSpanXor::
@@ -303,3 +297,4 @@ StorageCRC32DraftSpanXor::
 	dec b
 	jr nz, .xor_loop
 	ret
+ENDC

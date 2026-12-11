@@ -218,9 +218,12 @@ def test_quicksave_quit_does_not_reset_on_commit_failure(base_states):
             g.gb.register_file.A = 1
             g.gb.register_file.F |= 0x10
 
-        # Inject failure right after capture (offset 15 of StorageScopedGroup), before StorageCommitDraft
-        bank, addr = g.symbol("StorageScopedGroup")
-        g.gb.hook_register(bank, addr + 15, fail_capture, None)
+        # Inject precommit failure right after capture, before StorageCommitDraft publishes
+        bank, addr = g.symbol("StorageSealDraft.write_guard")
+        def _corrupt_guard(_):
+            injected.append(1)
+            g.gb.memory[g.gb.register_file.HL] = 0x00
+        g.gb.hook_register(bank, addr + 2, _corrupt_guard, None)
         for name in ("Reset", "StorageRecoverCommitted"):
             g.hook(name)
             g.hits.discard(name)

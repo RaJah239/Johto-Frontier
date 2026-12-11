@@ -363,68 +363,14 @@ StorageSelectSessionFast:
 .fallback
 	jmp StorageSelectCommittedImage
 
-; Warm-session header-only source selection for incremental scoped saves.
-; Safe because incremental GF(2) CRC32 never hashes unchanged bytes, so any
-; silent payload corruption in Image A is caught on destination verification
-; or cold boot rather than being legitimised.
-StorageSelectSessionHeaderFast:
-	ld a, [wStorageSessionMagic]
-	cp $53
-	jr nz, .fallback
-	ld a, [wStorageSessionMagic + 1]
-	cp $56
-	jr nz, .fallback
-	ld a, [wStorageSessionFlags]
-	and 3
-	cp 3
-	jr nz, .fallback
-	ld a, [wStorageSessionBank]
-	cp 1
-	jr nz, .fallback
-	call StorageSelectImage
-	jr c, .fallback
-	call StorageImageBase
-	call StorageCheckCommittedHeader
-	jr c, .fallback
-	call StorageImageBase
-	ld de, 8
-	add hl, de
-	ld de, wStorageSessionGen
-	ld b, 4
-.cmp_gen
-	ld a, [de]
-	cp [hl]
-	jr nz, .fallback
-	inc hl
-	inc de
-	dec b
-	jr nz, .cmp_gen
-	ld de, 4
-	add hl, de
-	ld de, wStorageSessionCRC
-	ld b, 4
-.cmp_crc
-	ld a, [de]
-	cp [hl]
-	jr nz, .fallback
-	inc hl
-	inc de
-	dec b
-	jr nz, .cmp_crc
-	ld a, 1
-	and a
-	ret
-.fallback
-	jmp StorageSelectCommittedImage
-
-; Incremental transaction start: selects committed source (warm header-only
-; fast path or full fallback), copies to draft, and seeds wStorageDraftCRC
-; from the validated source body CRC32 ($10..$13).
+; Incremental transaction start: selects committed source (warm session fast
+; path with full Image A envelope check, or full fallback), copies to draft,
+; and seeds wStorageDraftCRC from the validated source body CRC32 ($10..$13).
 StorageBeginIncrementalTransaction::
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
 	ld [STORAGE_TX_PC_VALID], a
-	call StorageSelectSessionHeaderFast
+	call StorageSelectSessionFast
 	ret c
 	call StorageCopySelectedToDraft
 	ret c
