@@ -1,9 +1,9 @@
-# Johto Frontier — Storage Expansion & Save Latency Plan (S1 / S1-R Design)
+# Johto Frontier — Storage Expansion & Save Latency Plan (S1 / S1-R / S2a)
 
-Status: **S1-R complete — Candidate D architecture verified; awaiting supervisor approval to begin S2a.**
+Status: **S2a complete — `PackedPC45` isolated codec verified; awaiting supervisor approval to begin S2b.**
 Branch: `research/storage-360` (isolated; `16bit-migration-complete` / `4e10873b1` and `codex/16bit-migration` untouched).
 Accepted M9 ROM SHA-256: `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (unchanged).
-Supervisor decisions locked in S1-R: **Candidate D (45 B / 16-bit CRC16 / 380 slots / 3 A/B domains)**; **M1 Clean-Start Schema v2** (explicit v1 refusal `A=5`, no in-place migrator); **comprehensive source-envelope CRC32 retained** unless warm-session equivalence is proven.
+Supervisor decisions locked in S1-R/S2a: **Candidate D (45 B / 16-bit CRC16 / 380 slots / 3 A/B domains)**; **M1 Clean-Start Schema v2** (explicit v1 refusal `A=5`, no in-place migrator); **comprehensive source-envelope verification retained as production default**; reclaimed 44 B WRAM2 reserved until integrated verification.
 
 ---
 
@@ -253,8 +253,8 @@ All S2 milestones run in isolated experimental targets (`tests/storage/storage.g
 | **S2f** | **Fixed-Slot GF(2) Incremental Pool CRC32 + XOR Parity + Fused Draft Write** | Requires **S2e** | Bit-exact equivalence vs full pool scan across both pools + overflow; single-erasure recovery on Bank 0/1/2/3 slots; real ROM cycle measurements at 0/180/320/360; supervisor approval. |
 | **S2g** | **Warm-session vs Full-envelope Benchmarking & Scoped-Save Optimization** | Requires **S2f** | Side-by-side real ROM benchmarks (3 repeats, CGB double speed) of Full-envelope fused vs Warm-session fast path; explicit supervisor decision on production policy before S3. |
 
-### Explicit S2a Readiness Recommendation
-**YES — S2a (`PackedPC45` standalone codec in isolated `tests/storage/`) is ready for immediate implementation upon supervisor approval.** It has zero dependency on SRAM layout, working-copy deduplication, or domain splitting, leaves the production ROM completely untouched, and can be exhaustively verified against the frozen S1-R Python oracle.
+### Explicit S2b Readiness Recommendation
+**YES — S2a (`PackedPC45`) is complete and verified; S2b (isolated SRAM layout, 16-record Pool-0 overflow, and `StoragePoolRecordPointer` address translation in `tests/storage/`) is ready to begin upon supervisor approval.** (Note: S2b and S2c are tightly coupled for live allocation testing and may be validated sequentially or as a paired isolated checkpoint in `tests/storage/`.)
 
 ---
 

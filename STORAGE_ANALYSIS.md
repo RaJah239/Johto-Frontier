@@ -304,23 +304,30 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
 
 ## Decision log
 - **S0 approved** at `161e77103` on `research/storage-360`.
-- **S1 accepted** at `961d83ffc`; supervisor selected **Candidate D (45 B / 16-bit CRC16 / 380 slots / 3 A/B domains)** and **M1 Clean-Start Schema v2** (explicit v1 refusal `A=5`, no in-place migrator), and authorized **S1-R** verification.
-- **S1-R complete (pending supervisor approval to begin S2a)**:
-  - Unequal-pool (`198` vs `182`) COW & slack verified adversarially (`182/182` Pool-1 saturation + 5,000 random ops → 0 deadlocks, 0 overwrites, `MIN_MONDB_SLACK=10` preserved).
-  - Working SRAM audit proved `sStorageFactoryControls` (12 B) and `sStorageTower` (20 B) must be retained; final SRAM ledger fits at **`32,743 / 32,768 B` (`25 B` free: B0 5, B1 16, B2 2, B3 2)**.
-  - Cross-domain caller audit identified `StorageProdSaveTowerReward` as the sole multi-domain atomic reward commit, resolved via **Epoch-Gated 2PC** (`0` loss, `0` duplication).
-  - Warm-session fault injection proved skipping full source-envelope CRC32 cannot detect a silent SRAM flip in `G` before invalidating `G-1`; therefore **full source-envelope verification remains default** paired with fused write+stream-CRC32 and eliminating redundant copies of freshly-written spans.
-  - **S2a (`PackedPC45` standalone codec) is ready for implementation** upon supervisor approval.
+- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`.
+- **S2a complete (pending supervisor approval to begin S2b)**:
+  - Implemented isolated SM83 `PackedPC45` codec in `engine/pc/packed_codec45.asm` (linked **only** into `tests/storage/storage.gbc`; zero production ROM/WRAM/HRAM/ROM0/SRAM changes).
+  - ROMX footprint: `1,362 B` code + `PackedPC45_BallTable` + `512 B` 256-byte-aligned CRC16-CCITT-FALSE lookup tables = `1,874 B` net (`2,044 B` incl. alignment padding `$4404–$4bff`). Peak stack depth `≤ 24 B`; zero WRAM scratch; preserves `BC, DE, HL`, banks, `IE`, `IME`.
+  - Byte-for-byte bidirectional equivalence verified against independent Python reference across all 512 species, all 4,096 moves, all 256 text bytes, all 16 legal balls + reserved, all 26 Unown + reserved, all 128 levels, EXP boundaries through `2,097,151`, 100 random records, all 360 single-bit flips, and contiguous bursts `2..16` bits.
 
 ## Prototype and acceptance evidence
-- Commands executed in S0:
-  - `git rev-parse 16bit-migration-complete` → `4e10873b190b1cb7df531f27f21b14256ccf1e47`
-  - `sha256sum johtofrontier.gbc johtofrontier.sym johtofrontier.map`
-  - `awk -f tools/free_space.awk johtofrontier.map` → `Free space: 483815/2097152 (23.07%)`
-  - `git archive c543b0a3a | tar -x -C /tmp/jf_orig && make -C /tmp/jf_orig -j8 johtofrontier.gbc`
-  - `.venv/bin/python tools/benchmark_storage.py --scenarios empty partial full`
-  - `.venv/bin/python tools/profile_storage_latency.py --mode breakdown`
-- S1 & S1-R reproducible tools & commands executed on `research/storage-360`:
-  - `.venv/bin/python tools/s1_storage_model.py` → 503 records × (43B/44B/45B) codec round-trip PASS; 200-op GF(2) fixed-slot Pool CRC32 + parity bit-exact + order-sensitivity + erasure recovery PASS.
-  - `.venv/bin/python tools/benchmark_s1_compare.py --repeats 3 --occupancies empty partial full` → 3-repeat zero-variance original `c543b0a3a` vs M9 production table recorded above.
-  - `.venv/bin/python tools/s1r_verify_architecture.py` → Exhaustive 45 B codec (512 species, 4,096 moves, 256 text bytes, 360 1-bit & burst<=16 detections) PASS; unequal-pool `182/182` saturation + 5,000 ops PASS; 2,000-op GF(2) Pool 0 (incl. overflow `183..198`) + Pool 1 PASS; 3-domain state-machine + Epoch-Gated 2PC + Full-vs-Warm fault injection PASS; final SRAM ledger `32,743/32,768 B` PASS.
+- **S2a isolated codec benchmarks (3 repeats, CGB double speed = `140,448 cyc/f`, locked RTC, zero variance)**:
+
+| Routine | 47 B `PackedPC` (min/med/max cyc) | 45 B `PackedPC45` (min/med/max cyc) | Delta cyc (%) | Equiv frames |
+|---|---:|---:|---:|---:|
+| `Encode` (typical) | `9,036` (`0.0643f`) | `13,128` (`0.0935f`) | `+4,092` (`+45.3%`) | `+0.029f` |
+| `Encode` (worst: sp=512, mv=4095, egg=1) | `9,172` (`0.0653f`) | `13,972` (`0.0995f`) | `+4,800` (`+52.3%`) | `+0.034f` |
+| `Decode` (typical) | `8,040` (`0.0572f`) | `11,664` (`0.0830f`) | `+3,624` (`+45.1%`) | `+0.026f` |
+| `Decode` (worst) | `8,016` (`0.0571f`) | `11,656` (`0.0830f`) | `+3,640` (`+45.4%`) | `+0.026f` |
+| `ValidateStaged` (worst) | `4,712` (`0.0335f`) | `6,472` (`0.0461f`) | `+1,760` (`+37.4%`) | `+0.013f` |
+| Checksum / CRC16 (43–47 B) | `2,764` (weighted) / `23,436` (bitwise `StorageCRC16`) | `4,684` (table `PackedPC45_CRC16`) | `+1,920` vs weighted / **−80.0% (5.0× faster)** vs bitwise CRC16 | `0.033f` |
+| Invalid-record reject (`Decode`) | `3,508` (`0.0250f`) | `5,060` (`0.0360f`) | `+1,552` (`+44.2%`) | `+0.011f` |
+
+- **S2a commands & verification results**:
+  - `make tests/storage/storage.gbc` → RGBDS 0.7.0 zero warnings, SHA-256 `d1a7074085c8e0ba78b43af827659dda1228ba53b8546b6ab7f97b2504a0bb3a`.
+  - `.venv/bin/python -m pytest -v tests/emulator/test_s2a_packed45.py` → **14/14 PASSED** (`1.73s`).
+  - `.venv/bin/python tests/emulator/test_s2a_packed45.py` → 3-repeat benchmark table above.
+  - `make test` → probe + **2/2 PASSED** (`18.49s`).
+  - `make storage-test` → **303/303 PASSED** (`63.13s`).
+  - `sha256sum johtofrontier.gbc` → `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (byte-identical).
+- S0 / S1 / S1-R commands preserved in commit history (`161e77103`, `961d83ffc`, `83ffcc1af`).
