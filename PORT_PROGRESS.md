@@ -12,16 +12,16 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: 592c55e78 (M8e-2d approved; M8e-2c at c338844df; M8e-2b at 9d94cb754; M8e-2a at 2f7a4d495; M8e-1 at ba9a91261; M8d at 6203838c4; M8c at e078f993d; M8b at 99cb4c32c; M8a at a4c0daa8a; M0-M7 at 2876c9e5e, Pokédex fixes at 95701b9d5)
-Current checkpoint: M8e-2e (targeted storage performance optimisations: Candidates D, A, B, E) done, awaiting review. M8e-3 not started
+Last approved baseline: 8356a2dd1 (M8e-2e approved; M8e-2d at 592c55e78; M8e-2c at c338844df; M8e-2b at 9d94cb754; M8e-2a at 2f7a4d495; M8e-1 at ba9a91261; M8d-3 approved at 6203838c4; M8c at e078f993d; M8b at 99cb4c32c; M8a at a4c0daa8a; M0-M7 at 2876c9e5e, Pokédex fixes at 95701b9d5)
+Current checkpoint: M8e-3 automated verification complete, awaiting supervisor review and owner playtesting (final M8 acceptance pending owner feedback). M9 not started
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M8e-2e done, awaiting review; see the M8e-2e section at the end. M8e-3 not started
-Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c approved at e078f993d, M8d approved at 6203838c4, M8e-1 approved at ba9a91261, M8e-2a approved at 2f7a4d495, M8e-2b approved at 9d94cb754, M8e-2c approved at c338844df, M8e-2d approved at 592c55e78, M8e-2e complete (Candidate D exact directory equality reuse, Candidate A register-only 16x unrolled CRC32, Candidate B 8x unrolled StorageCopySelectedToDraft, Candidate E 8x unrolled StorageCaptureGame & StorageTransferWorkingSpans). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
-Last completed task: M8e-2e (Candidates D, A, B, E implemented & verified independently; empty/full SaveOptions 14f/15f, unchanged manual save 23f/24f, player manual 26f/27f, live Tower/Factory opponent save 20f/21f, full 1-mon edit 69f, cold load 22f/49f/76f; 66/66 production/movedev + 303/303 standalone tests passing)
-Current production benchmark (M8e-2e): 27 / 9 / 9 / 191 frames (unchanged); empty/full SaveOptions 14f/15f, unchanged manual save 23f/24f (player 26f/27f), live Tower/Factory opponent save 20f/21f, full 1-mon edit 69f, cold load 22f/49f/76f
+Phase: M8e-3 automated verification complete, awaiting supervisor review and owner playtesting (see M8e-3 section at end). M9 not started
+Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c approved at e078f993d, M8d-3 approved at 6203838c4, M8e-1 approved at ba9a91261, M8e-2a approved at 2f7a4d495, M8e-2b approved at 9d94cb754, M8e-2c approved at c338844df, M8e-2d approved at 592c55e78, M8e-2e approved at 8356a2dd1, M8e-3 automated verification complete (consolidated M8 benchmarks, M8e-2e gap-closure tests, production/movedev/standalone/gameplay regressions, owner playtesting checklist prepared; owner playtesting and final M8 acceptance pending). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
+Last completed task: M8e-3 automated verification (consolidated benchmarks 27/9/9/191, Move Reminder 32f, SaveOptions 14f/15f, manual 23f/24f, player manual 26f/27f, live Tower/Factory opponent 20f/21f, cold load 22f/49f/76f, auto-mirror 84f, pre-alloc reclaim 14f; added `test_m8e3_gap_closures` 4/4; 67/67 production/movedev storage + 303/303 standalone + 68 passed / 1 xfail / 28 skipped / 1 baseline-sym-missing battle/Move Reminder/save-reload tests)
+Current production benchmark (M8e-3): 27 / 9 / 9 / 191 frames; Move Reminder 32f; empty/full SaveOptions 14f/15f, unchanged manual save 23f/24f (player 26f/27f), live Tower/Factory opponent save 20f/21f, full 1-mon edit 69f, cold load 22f/49f/76f
 Build status: Production ROM SHA-256 `3798b5daba223648ea1d6f4bce50e09a2afadc75bc5bc04a03a0fc631bf72c26` (483,778 bytes ROM free, 212 bytes ROM0 free / 169 bytes contiguous, +0 additional RAM beyond M8e-2b's 16B WRAM5)
 PC expansion: postponed until after M9; all 320 PC slots are preserved
 
@@ -50,10 +50,10 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
 - [x] M5 — Move conversion (approved)
 - [x] M6 — Move validation (approved)
 - [x] M7 — Integration audit (approved at 2876c9e5e)
-- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b approved at 99cb4c32c; M8c approved at e078f993d; M8d-1 approved at 3560c59fc; M8d-2 approved at e9a2b2c90; M8d-3 done, awaiting review; M8e-1/M8e-2/M8e-3 pending for player-facing save and facility latency)
+- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b approved at 99cb4c32c; M8c approved at e078f993d; M8d-1 approved at 3560c59fc; M8d-2 approved at e9a2b2c90; M8d-3 approved at 6203838c4; M8e-1 approved at ba9a91261; M8e-2 approved at 8356a2dd1; M8e-3 automated verification complete, owner playtesting and final M8 acceptance pending)
   - [x] M8e-1 — Detailed player-facing latency investigation and profiling (approved at ba9a91261)
-  - [ ] M8e-2 — Targeted storage and facility latency optimisation (M8e-2a approved at 2f7a4d495; M8e-2b approved at 9d94cb754; M8e-2c approved at c338844df; M8e-2d approved at 592c55e78; M8e-2e done, awaiting review)
-  - [ ] M8e-3 — Consolidated latency verification and owner playtesting
+  - [x] M8e-2 — Targeted storage and facility latency optimisation (M8e-2a at 2f7a4d495; M8e-2b at 9d94cb754; M8e-2c at c338844df; M8e-2d at 592c55e78; M8e-2e approved at 8356a2dd1)
+  - [ ] M8e-3 — Consolidated latency verification and owner playtesting (automated verification complete; owner playtesting pending)
 - [ ] M9 — Final acceptance
 
 ## Reported Baseline
@@ -2186,3 +2186,20 @@ repeats, CGB double speed, active interrupts, locked RTC, directly measured `gb.
 - **Verification totals:** **66/66 production/movedev passed** (`test_m8e2e.py` 3/3, `test_m8e2d.py` 6/6, `test_m8e2c.py` 4/4, `test_m8e2b.py` 2/2, `test_m8b2.py` 13/13, `test_smoke.py` 1/1, `test_m6c.py` 7/7 movedev, `test_m5d2c.py` 30/30 movedev) + **303/303 standalone eager-mirror kernel passed** (`test_storage_images.py`). All 6 RGBDS 0.7.0 builds clean with 0 warnings. Known Gauntlet EXP xfail and 2 M8b items retained for M9.
 - **Memory & builds:** Production ROM SHA-256 `3798b5daba223648ea1d6f4bce50e09a2afadc75bc5bc04a03a0fc631bf72c26`; total ROM free `483,778` B (`-1,075B` ROMX vs M8e-2d), ROM0 free `212` B (`169` B contiguous, `+0B`), `+0B` linked WRAM0/WRAMX/HRAM/SRAM.
 - Next task: stop for supervisor review of M8e-2e before beginning M8e-3.
+
+### M8e-3 — Consolidated performance verification and owner playtesting preparation (automated verification complete; owner playtesting pending)
+
+- Starting commit: `8356a2dd1` (approved M8e-2e). Production ROM unchanged (`3798b5daba223648ea1d6f4bce50e09a2afadc75bc5bc04a03a0fc631bf72c26`), all 6 RGBDS 0.7.0 builds clean with 0 warnings.
+- **M8e-2e verification completeness closure (`04f04903e`):** Added `test_m8e3_gap_closures` in `tests/emulator/test_m8e2e.py` verifying stale `STORAGE_BITMAP` garbage overwrite, corrupted working directory rejection during `StorageProdSaveOptions` (leaving allocation disabled), and mid-mirror interruption of `StorageReclaimPingPongSlack` recovering intact `G` on genuine cold boot.
+- **Consolidated M8 benchmarks (CGB double speed, active interrupts, 3 repeats):**
+  - Gameplay: **`27 / 9 / 9 / 191`** (`[27,27,27] / [9,9,9] / [9,9,9] / [191,191,191]`).
+  - Move Reminder: **`32f`** (`4,573,764` cyc at 250 source moves, `248` offered; typical 16 moves `0f` / `134,544` cyc).
+  - Storage (empty / partial / full 320 PC): `SaveOptions` **`14f / 14f / 15f`**; unchanged manual **`23f / 24f / 24f`** (player **`26f / 26f / 27f`**); first save blank SRAM **`34f / 57f / 81f`**; 1-mon edit 1-pool **`46f`** / 2-pool **`69f`**; cold load **`22f / 49f / 76f`**; heavy 14-edit auto-mirror save **`84f`** (`11f` mirror); pre-allocation slack reclamation **`14f`** (`StorageProdWriteRecord` `19f`).
+  - Live facilities (empty / full 320 PC): Tower/Factory opponent save **`20f / 21f`** (isolated `17f / 18f`; `_total_to_factory_menu` `144f / 144f`), Tower defeat **`27f / 28f`** (`216f` total), Tower quick-save & quit **`21f / 22f`** (`144f / 144f` total).
+- **Consolidated regression counts (production ROM `3798b5daba223648ea1d6f4bce50e09a2afadc75bc5bc04a03a0fc631bf72c26`):**
+  - Production/movedev storage & recovery: **67/67 passed** (`test_m8e2e.py` 4/4, `test_m8e2d.py` 6/6, `test_m8e2c.py` 4/4, `test_m8e2b.py` 2/2, `test_m8b2.py` 13/13, `test_smoke.py` 1/1, `test_m6c.py` 7/7 movedev, `test_m5d2c.py` 30/30 movedev).
+  - Standalone eager-mirror storage kernel (`tests/storage/storage.gbc`): **303/303 passed** (`test_storage_images.py`).
+  - Battle, Move Reminder, and save/reload (`test_battle.py`, `test_m8d2.py`, `test_m6br.py`, `test_save_reload.py`): **68 passed, 1 expected failure (Grand Gauntlet EXP), 28 skipped (movedev-only), 1 environment error** (`test_m6br.py::test_egg_inherits_every_tm_and_hm_the_species_can_learn_from_a_parent` requires absent `build/baseline/johtofrontier.sym`, not a ROM defect).
+- **Final memory availability:** Total ROM free `483,778` B; ROM0 free `212` B (`169` B contiguous at `$3f57-$3fff`); WRAM0 `26` B; WRAMX `8/2/0/0/18/0/0` B; HRAM `0` B; SRAM `6/100/14/14` (`134` B).
+- **Retained for M9:** Grand Gauntlet EXP xfail, 2 outstanding M8b interactive verification items (Factory full interactive exchange menu & Tower defeat reload cold-boot script edge), and full migration-wide acceptance gate.
+- Next task: await supervisor review and project-owner playtesting feedback on `johtofrontier.gbc` (`3798b5daba223648ea1d6f4bce50e09a2afadc75bc5bc04a03a0fc631bf72c26`). Do not begin M9 until approved.

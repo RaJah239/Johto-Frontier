@@ -3592,6 +3592,20 @@ Implemented Candidates D (`84b29bc30`), A (`4ec9eea7c`), B (`f580714b2`), and E 
 - **Facility benchmarks (M8e-2d → M8e-2e, 3 repeats):** Live Tower/Factory opponent save `24f/29f–30f → 20f/21f` (isolated `17f/18f`), Factory entry total full PC `168f → 144f` (identical to empty PC), Tower defeat save `33f/39f → 27f/28f`, Tower quick-save/quit `26f/31f → 21f/22f` (`_total_quicksave_quit` full PC `168f → 144f`, identical to empty PC).
 - **Remaining architectural floor:** Under the approved trust boundary (mandatory full 6,190B source `StorageCheckEnvelope` at `6.87f` + 6,222B `StorageCopySelectedToDraft` at `2.31f` + `StorageCheckOwnerPayload` at `1.86f`), `14f/15f` `SaveOptions`, `20f/21f` live Tower/Factory opponent saves, and `23f/24f` unchanged manual saves represent the practical register-only floor without relaxing source validation or changing the save format. Ready for M8e-3 consolidated verification and owner playtesting.
 
+## M8e-3 — Consolidated M8 performance verification and owner playtesting preparation
+
+Automated M8e-3 verification completed on unchanged production ROM `johtofrontier.gbc` (SHA-256 `3798b5daba223648ea1d6f4bce50e09a2afadc75bc5bc04a03a0fc631bf72c26`; all 6 RGBDS 0.7.0 builds clean with 0 warnings; ROM free `483,778` B, ROM0 free `212` B / `169` B contiguous, WRAM0 `26` B, WRAMX `8/2/0/0/18/0/0` B, HRAM `0` B, SRAM `134` B). Owner playtesting and final M8 acceptance remain pending explicit owner feedback.
+
+- **End-to-end latency progression (Original pre-migration `c543b0a3a` vs Pre-M8e `M8e-1` vs Current `M8e-3`, CGB double speed, active interrupts):**
+  - Unchanged manual save (empty / full 320 PC): `4f` original → `65f / 114f` M8e-1 → **`23f / 24f`** M8e-3 (`~0.39s`, `2.8×–4.8×` faster; player-facing `73f / 128f → 26f / 27f`).
+  - `SaveOptions` (empty / full): `<1f` original → `58f / 107f` M8e-1 → **`14f / 15f`** M8e-3 (`~0.24s`, `4.1×–7.1×` faster).
+  - Live Tower/Factory opponent save (`CopyBTTrainer` / `BattleFactory_SaveTeam`): `<1f` original → `67f / 122f` M8e-1 → **`20f / 21f`** M8e-3 (`~0.34s`, `3.4×–5.8×` faster; full-PC Factory entry `144f` and Tower quick-save/quit `144f` now match empty PC).
+  - Full-PC 1-mon edit (2 pools) / partial 1-pool edit: `159f` M8e-1 → **`69f` / `46f`** M8e-3; heavy 14-edit auto-mirror save **`84f`** (`11f` mirror); pre-allocation slack reclamation **`14f`** (`StorageProdWriteRecord` `19f`).
+  - Cold load (empty / partial / full): `48f / 75f / 103f` M8e-1 → **`22f / 49f / 76f`** M8e-3.
+  - Gameplay (`27 / 8 / 8 / 199` original → **`27 / 9 / 9 / 191`** M8e-3) and Move Reminder (250 source / 248 offered: `245f` M8d-1 → **`32f`** M8e-3).
+- **Accepted trade-offs & remaining limitations:** Option B ping-pong retains `G-1` instead of immediately mirroring `G` (post-commit SRAM corruption of `G` rolls back 1 generation atomically; normal power cuts retain full atomic recovery); warm sessions skip unchanged PC pool scans while retaining full 6,190B source `StorageCheckEnvelope` (`6.87f`) and full cold-boot validation/parity recovery.
+- **Verification & M9 carryover:** `67/67` production/movedev storage tests (incl. `04f04903e` gap closures for stale `STORAGE_BITMAP`, corrupt working directory, and interrupted `StorageReclaimPingPongSlack`) + `303/303` standalone eager-mirror kernel tests + `68 passed / 1 xfail (Grand Gauntlet EXP) / 28 skipped (movedev-only) / 1 missing baseline sym` battle/Move Reminder/save-reload tests. Retained for M9: Grand Gauntlet EXP xfail, 2 M8b interactive items, and full migration-wide acceptance.
+
 
 
 
