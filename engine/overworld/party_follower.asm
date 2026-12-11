@@ -107,6 +107,7 @@ ENDC
 .shiny
 	and $f
 	ld c, a
+	ld b, 0
 	ld hl, MonMenuIconPalToNPCPalTable
 	add hl, bc
 	ld a, BANK(MonMenuIconPalToNPCPalTable)
