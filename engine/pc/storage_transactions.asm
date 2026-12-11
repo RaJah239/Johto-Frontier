@@ -469,8 +469,7 @@ StorageCopySelectedToDraft:
 	ld a, 96
 .chunks
 	push af
-	ld c, 64
-	call .chunk
+	call .chunk64
 	pop af
 	dec a
 	jr nz, .chunks
@@ -482,6 +481,40 @@ StorageCopySelectedToDraft:
 	ld a, [STORAGE_TARGET]
 	ld [MBC3SRamBank], a
 	and a
+	ret
+.chunk64
+	ld a, [STORAGE_SOURCE]
+	ld [MBC3SRamBank], a
+	push de
+	ld de, STORAGE_STAGE
+	ld b, 8
+.read8
+REPT 8
+	ld a, [hli]
+	ld [de], a
+	inc e ; STORAGE_STAGE is $d4a7..$d4e6 (single page)
+ENDR
+	dec b
+	jr nz, .read8
+	pop de
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	push hl
+	ld hl, STORAGE_STAGE
+	ld b, 8
+.flush8
+	ld a, [hli]
+.write64
+	ld [de], a
+	inc de
+REPT 7
+	ld a, [hli]
+	ld [de], a
+	inc de
+ENDR
+	dec b
+	jr nz, .flush8
+	pop hl
 	ret
 .chunk
 	ld a, [STORAGE_SOURCE]
