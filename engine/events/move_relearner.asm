@@ -672,32 +672,30 @@ MoveList_EarlierSame:
 ; D = kind, E = an entry's ordinal, wStringBuffer1 = its word; the list start is
 ; on the stack above the caller's return address and one pushed word. Carry when
 ; an earlier offered entry has the same word. Preserves DE.
+	ld a, e
+	dec a
+	jr z, .none
 	ld hl, sp + 4
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 	push de
 	dec e
-.next
-	ld a, e
-	and a
-	jr z, .none
-	call MoveList_ReadEntry
-	jr c, .none
-	dec e
-	and a
-	jr nz, .next ; not offered at this level: no duplicate
 	ld a, [wStringBuffer1]
-	cp c
-	jr nz, .next
+	ld c, a
 	ld a, [wStringBuffer1 + 1]
-	cp b
-	jr nz, .next
+	ld b, a
+	ld a, d
+	and a
+	jr nz, .egg
+	newfarcall EvosAttacks_EarlierSame
 	pop de
-	scf
+	ret
+.egg
+	newfarcall EggMoves_EarlierSame
+	pop de
 	ret
 .none
-	pop de
 	and a
 	ret
 

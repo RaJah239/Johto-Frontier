@@ -18,6 +18,37 @@ ENDM
 
 SECTION "Evolutions and Attacks", ROMX
 
+EvosAttacks_EarlierSame::
+; HL = learnset start (in this bank), BC = target move word, E = earlier count (>= 1).
+; Carry if an earlier entry with level <= [wCurPartyLevel] has move word BC.
+	ld a, [wCurPartyLevel]
+	ld d, a
+.loop
+	ld a, [hli] ; entry level
+	and a
+	ret z ; terminator (carry clear)
+	cp d
+	jr z, .check_word
+	jr nc, .skip_word ; level > wCurPartyLevel: not offered
+.check_word
+	ld a, [hli] ; move lo
+	cp c
+	jr nz, .skip_hi
+	ld a, [hli] ; move hi
+	cp b
+	jr nz, .next
+	scf
+	ret
+.skip_word
+	inc hl
+.skip_hi
+	inc hl
+.next
+	dec e
+	jr nz, .loop
+	and a
+	ret
+
 ; Evos+attacks data structure:
 ; - Evolution methods:
 ;    * evolution EVOLVE_LEVEL, level, species
