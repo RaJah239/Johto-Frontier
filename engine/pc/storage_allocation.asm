@@ -98,6 +98,191 @@ StorageBuildMirroredAllocationMap:
 	and a
 	ret
 
+IF !DEF(STORAGE_FIXED_SECTION)
+; Commit-time 4-root allocation map builder (A = newly committed bank 0 or 1).
+; Precondition: STORAGE_BITMAP holds the freshly validated 44-byte reference
+; bitmap of bank A (just produced by StorageGeneratePoolMetadata in the same
+; StorageCommitDraft call and untouched by header sealing or $a5 publication).
+; Proves peer (A^1) and working (Bank 1:$b84e) directory equality via exact
+; 528-byte comparison; falls back to full StorageCheckReferences + merge on
+; any differing byte. Mathematically equivalent to StorageBuildAdmittedAllocationMap(3).
+StorageBuildCommitAllocationMap:
+	ld [STORAGE_SOURCE], a ; newly committed bank (0 or 1)
+	ld a, 3
+	ld [STORAGE_ALLOCATION_STATUS], a
+	; Step 1: Seed STORAGE_ALLOCATION from G+1's freshly validated STORAGE_BITMAP.
+	ld hl, STORAGE_BITMAP
+	ld de, STORAGE_ALLOCATION
+	ld c, 44
+.seed
+	ld b, [hl]
+	ld a, 2
+	ldh [rSVBK], a
+	ld a, b
+	ld [de], a
+	ld a, 5
+	ldh [rSVBK], a
+	inc hl
+	inc de
+	dec c
+	jr nz, .seed
+	; Step 2: Peer (A^1) directory vs G+1 (A) directory — exact 528B compare.
+	ld a, [STORAGE_SOURCE]
+	ld b, a
+	call StorageDirBaseForBank ; HL = G+1 dir
+	ld a, b
+	xor 1
+	ld c, a
+	push hl
+	call StorageDirBaseForBank ; HL = peer dir
+	ld d, h
+	ld e, l
+	pop hl
+	call StorageCompareDirectories
+	jr z, .check_working
+	ld a, [STORAGE_SOURCE]
+	xor 1
+	ld [MBC3SRamBank], a
+	call StorageDirBaseForBank
+	call StorageCheckReferences
+	jmp c, StorageBuildAllocationMapCommon.failure
+	call StorageMergeAllocationBitmap
+.check_working
+	; Step 3: Working directory (Bank 1:$b84e) vs G+1 (A) directory — exact 528B compare.
+	ld a, [STORAGE_SOURCE]
+	ld b, a
+	call StorageDirBaseForBank ; HL = G+1 dir
+	ld c, 1
+	ld de, $b84e
+	call StorageCompareDirectories
+	jr z, .done
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld hl, $b84e
+	call StorageCheckReferences
+	jmp c, StorageBuildAllocationMapCommon.failure
+	call StorageMergeAllocationBitmap
+.done
+	ld hl, STORAGE_ALLOCATION_STATUS
+	set 7, [hl]
+	and a
+	ret
+
+; A = bank (0 or 1) -> HL = $a600+$e1c (bank 0) or $a000+$e1c (bank 1). Preserves B, C, DE.
+StorageDirBaseForBank:
+	and a
+	ld hl, $a000 + $e1c
+	ret nz
+	ld hl, $a600 + $e1c
+	ret
+
+; Exact 528-byte (8*64 + 16) comparison of bank B:[HL] vs bank C:[DE].
+; Returns z if all 528 bytes match, nz on first mismatch. Uses STORAGE_STAGE (64B)
+; and STORAGE_PARITY (2B). Preserves STORAGE_BITMAP and STORAGE_SOURCE.
+StorageCompareDirectories:
+	ld a, b
+	cp c
+	jr z, .same_bank
+	ld [STORAGE_PARITY], a ; bank A
+	ld a, c
+	ld [STORAGE_PARITY + 1], a ; bank B
+	ld a, 8
+.chunks
+	push af
+	call .chunk64
+	jr nz, .diff_pop
+	pop af
+	dec a
+	jr nz, .chunks
+	ld c, 16
+	jr .chunk_n
+.diff_pop
+	pop af
+	or 1
+	ret
+.same_bank
+	ld [MBC3SRamBank], a
+	ld c, 132 ; 132 * 4 = 528 bytes
+.same4
+REPT 4
+	ld a, [de]
+	cp [hl]
+	ret nz
+	inc de
+	inc hl
+ENDR
+	dec c
+	jr nz, .same4
+	xor a
+	ret
+.chunk64
+	ld a, [STORAGE_PARITY]
+	ld [MBC3SRamBank], a
+	push de
+	ld de, STORAGE_STAGE
+	ld b, 16
+.read4
+REPT 4
+	ld a, [hli]
+	ld [de], a
+	inc e ; STORAGE_STAGE is $d4a7..$d4e6 (single page)
+ENDR
+	dec b
+	jr nz, .read4
+	pop de
+	ld a, [STORAGE_PARITY + 1]
+	ld [MBC3SRamBank], a
+	push hl
+	ld hl, STORAGE_STAGE
+	ld b, 16
+.cmp4
+REPT 4
+	ld a, [de]
+	cp [hl]
+	jr nz, .cmp_diff
+	inc de
+	inc l
+ENDR
+	dec b
+	jr nz, .cmp4
+	pop hl
+	xor a
+	ret
+.cmp_diff
+	pop hl
+	or 1
+	ret
+.chunk_n
+	ld a, [STORAGE_PARITY]
+	ld [MBC3SRamBank], a
+	push de
+	ld de, STORAGE_STAGE
+	ld b, c
+.read_n
+	ld a, [hli]
+	ld [de], a
+	inc e
+	dec b
+	jr nz, .read_n
+	pop de
+	ld a, [STORAGE_PARITY + 1]
+	ld [MBC3SRamBank], a
+	push hl
+	ld hl, STORAGE_STAGE
+	ld b, c
+.cmp_n
+	ld a, [de]
+	cp [hl]
+	jr nz, .cmp_diff
+	inc de
+	inc l
+	dec b
+	jr nz, .cmp_n
+	pop hl
+	xor a
+	ret
+ENDC
+
 StorageCheckAllocationImage:
 	push af
 	ld a, [STORAGE_ALLOCATION_STATUS]

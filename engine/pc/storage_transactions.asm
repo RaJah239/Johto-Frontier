@@ -705,6 +705,55 @@ ENDC
 ; STORAGE_STAGE + 44 for each unchanged pool, then restores STORAGE_BITMAP and
 ; STORAGE_TARGET bank.
 StorageCheckReusablePools:
+IF !DEF(STORAGE_FIXED_SECTION)
+	; Fast exact 528-byte directory comparison between draft (STORAGE_TARGET)
+	; and peer (STORAGE_TARGET ^ 1). If all 528 bytes match, both pool bitmaps
+	; are mathematically identical without touching STORAGE_BITMAP.
+	ld a, [STORAGE_TARGET]
+	ld b, a
+	call StorageDirBaseForBank
+	ld a, b
+	xor 1
+	ld [STORAGE_STAGE + 45], a
+	ld c, a
+	push hl
+	call StorageDirBaseForBank
+	ld d, h
+	ld e, l
+	pop hl
+	call StorageCompareDirectories
+	jr nz, .full_compare
+	; Both directories are byte-for-byte identical: verify stored pool CRC/parity.
+	ld a, [STORAGE_TARGET]
+	xor 1
+	ld [STORAGE_STAGE + 45], a
+	ld de, $14
+	ld b, 4
+	call .cmp_sram_span
+	jr nz, .exact_p1
+	ld de, $17f0
+	ld b, 47
+	call .cmp_sram_span
+	jr nz, .exact_p1
+	ld hl, STORAGE_TX_PC_VALID
+	set 0, [hl]
+.exact_p1
+	ld de, $18
+	ld b, 4
+	call .cmp_sram_span
+	jr nz, .exact_done
+	ld de, $17f0 + 47
+	ld b, 47
+	call .cmp_sram_span
+	jr nz, .exact_done
+	ld hl, STORAGE_TX_PC_VALID
+	set 1, [hl]
+.exact_done
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	ret
+.full_compare
+ENDC
 	; Save draft's 44-byte bitmap into STORAGE_STAGE + 0..43.
 	ld hl, STORAGE_BITMAP
 	ld de, STORAGE_STAGE
@@ -993,8 +1042,9 @@ ELSE
 	call StorageImageBase
 	call StorageCheckCommittedHeader
 	jr c, .mirror_now
-	ld a, 3
-	call StorageBuildAdmittedAllocationMap
+	pop af ; newly committed bank (0 or 1)
+	push af
+	call StorageBuildCommitAllocationMap
 	jr c, .mirror_now
 	call StorageCountTotalFreeSlots
 	ld a, d
