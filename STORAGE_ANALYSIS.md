@@ -304,13 +304,28 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
 
 ## Decision log
 - **S0 approved** at `161e77103` on `research/storage-360`.
-- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`.
-- **S2a complete (pending supervisor approval to begin S2b)**:
-  - Implemented isolated SM83 `PackedPC45` codec in `engine/pc/packed_codec45.asm` (linked **only** into `tests/storage/storage.gbc`; zero production ROM/WRAM/HRAM/ROM0/SRAM changes).
-  - ROMX footprint: `1,362 B` code + `PackedPC45_BallTable` + `512 B` 256-byte-aligned CRC16-CCITT-FALSE lookup tables = `1,874 B` net (`2,044 B` incl. alignment padding `$4404–$4bff`). Peak stack depth `≤ 24 B`; zero WRAM scratch; preserves `BC, DE, HL`, banks, `IE`, `IME`.
-  - Byte-for-byte bidirectional equivalence verified against independent Python reference across all 512 species, all 4,096 moves, all 256 text bytes, all 16 legal balls + reserved, all 26 Unown + reserved, all 128 levels, EXP boundaries through `2,097,151`, 100 random records, all 360 single-bit flips, and contiguous bursts `2..16` bits.
+- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`; **S2a approved** at `5e2c49b13`.
+- **S2b complete (pending supervisor approval to begin S2c)**:
+  - Implemented isolated Candidate D 4-bank SRAM layout (`constants/storage_v2_constants.asm`, `ram/storage_v2_layout.asm`) and 380-record overflow-aware address translator & raw/codec access fixtures (`engine/pc/storage_v2_pools.asm`) in a dedicated experimental cartridge `tests/storage/storage_v2.gbc` (leaving both `johtofrontier.gbc` and M9 `tests/storage/storage.gbc` untouched).
+  - Exact linked SRAM map verified (`storage_v2.map`): Bank 0 `8,187/8,192` (`5 B` free), Bank 1 `8,176/8,192` (`16 B` free), Bank 2 `8,190/8,192` (`2 B` free), Bank 3 `8,190/8,192` (`2 B` free); Total `32,743 / 32,768 B` (`25 B` free).
+  - ROMX footprint of `engine/pc/storage_v2_pools.asm`: **`239 B`** (`$4800–$48ef`); zero WRAM0/WRAMX/HRAM/ROM0 changes (44 B WRAM2 remains reserved).
+  - All 380 physical records exhaustively verified for bank, start/end address, disjointness, overflow boundaries (`182→183`, `188→189`, `198→199`, `P1 182→183`), `PackedPC45` read/write integration, non-record SRAM canaries across all 4 banks, bank restoration, stack depth (`≤ 22 B`), and active VBlank (`rIE=1`).
 
 ## Prototype and acceptance evidence
+- **S2b isolated addressing & record-access benchmarks (3 repeats, CGB double speed = `140,448 cyc/f`, locked RTC, zero variance)**:
+
+| Routine | Min / Med / Max cyc | Equiv frames | Notes |
+|---|---:|---:|---|
+| M9 `StoragePoolRecordPointer` (slot 174, no bounds/bank) | `156` | `0.00111f` | M9 baseline in `storage.gbc` |
+| S2b `StorageV2_PoolRecordAddress` (P0 main 182 / P1 main 182) | `316` | `0.00225f` | Full pool/range validation + bank return |
+| S2b `StorageV2_PoolRecordAddress` (P0 Bank-0 ov 188) | `336` | `0.00239f` | `+20 cyc` vs main |
+| S2b `StorageV2_PoolRecordAddress` (P0 Bank-1 ov 198) | `348` | `0.00248f` | `+32 cyc` (`0.00023f`) worst-case overflow |
+| S2b `StorageV2_PoolRecordAddress` (invalid P0 199) | `176` | `0.00125f` | Safe reject (`HL=0`, carry set) |
+| S2b `StorageV2_ReadRecordRaw` (main 182 / ov B1 198) | `2,320` / `2,352` | `0.0165f` / `0.0168f` | 45 B copy + SRAM bank switch/restore |
+| S2b `StorageV2_WriteRecordRaw` (main 182 / ov B1 198) | `4,900` / `4,932` | `0.0349f` / `0.0351f` | 45 B write + 45 B readback verify |
+| S2b `StorageV2_ReadRecordDecoded` (main 182 / ov B1 198) | `14,032` / `14,064` | `0.0999f` / `0.1001f` | Raw read + `PackedPC45_Decode` |
+| S2b `StorageV2_WriteRecordEncoded` (main 182 / ov B1 198) | `19,080` / `19,144` | `0.1359f` / `0.1363f` | `PackedPC45_Encode` + raw write + verify |
+
 - **S2a isolated codec benchmarks (3 repeats, CGB double speed = `140,448 cyc/f`, locked RTC, zero variance)**:
 
 | Routine | 47 B `PackedPC` (min/med/max cyc) | 45 B `PackedPC45` (min/med/max cyc) | Delta cyc (%) | Equiv frames |

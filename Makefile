@@ -130,6 +130,21 @@ tests/storage/storage.gbc: tests/storage/ram.o tests/storage/driver.o tests/stor
 	$(RGBLINK) -n $(@:.gbc=.sym) -m $(@:.gbc=.map) -l tests/storage/layout.link -o $@ tests/storage/ram.o tests/storage/driver.o tests/storage/base_data.o
 	$(RGBFIX) -Cjv -t JF_STORAGE_TEST -m 0x10 -r 3 -p 0 $@
 
+# Isolated Candidate D (S2b+) experimental storage prototype cartridge.
+.PHONY: storage-v2-test
+storage-v2-test: tests/storage/storage_v2.gbc
+	$(TEST_PYTHON) -m pytest -q tests/emulator/test_s2b_layout_pools.py
+
+tests/storage/ram_v2.o: tests/storage/ram_v2.asm ram/storage_v2_layout.asm ram/wram.asm ram/vram.asm ram/hram.asm $$(preinclude_deps) | rgbdscheck.o
+	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
+
+tests/storage/driver_v2.o: tests/storage/driver_v2.asm $$(shell tools/scan_includes tests/storage/driver_v2.asm) $$(preinclude_deps) | rgbdscheck.o
+	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
+
+tests/storage/storage_v2.gbc: tests/storage/ram_v2.o tests/storage/driver_v2.o tests/storage/base_data.o tests/storage/layout.link
+	$(RGBLINK) -n $(@:.gbc=.sym) -m $(@:.gbc=.map) -l tests/storage/layout.link -o $@ tests/storage/ram_v2.o tests/storage/driver_v2.o tests/storage/base_data.o
+	$(RGBFIX) -Cjv -t JF_STORAGE_V2 -m 0x10 -r 3 -p 0 $@
+
 test: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py
 	$(TEST_PYTHON) -m pytest -q tests/emulator/test_harness.py tests/emulator/test_smoke.py
