@@ -5,7 +5,7 @@ DEF STORAGE_CRC EQU $d542
 StorageCRC32::
 	call StorageCRC32Init
 	call StorageCRC32Update
-	jr StorageCRC32Finish
+	jmp StorageCRC32Finish
 StorageCRC32Init::
 	ld a, $ff
 	ld [STORAGE_CRC], a
@@ -13,38 +13,22 @@ StorageCRC32Init::
 	ld [STORAGE_CRC + 2], a
 	ld [STORAGE_CRC + 3], a
 	ret
-; HL source, BC length. The running CRC lives in memory only between bytes
-; of c1..c3; c0, the source pointer and the pass counters stay in registers.
-; No stack use beyond one transient word, no interrupt mask. HL = source end,
-; BC = 0, DE clobbered on return.
-StorageCRC32Update::
-	ld a, b
-	or c
-	ret z
-	ld d, h
-	ld e, l
-	ld a, b
-	inc c
-	dec c
-	jr z, .passes
-	inc a
-.passes
-	push af
-	ld a, [STORAGE_CRC]
-	ld b, a
-.byte
+; HL source, BC length. Register-only 16x unrolled CRC32: c0=B, c1=C stay in
+; registers, c2..c3 live in STORAGE_CRC+2..3. No HRAM, no extra RAM, no DI.
+; Stack depth <= 2 words. HL = source end, BC = 0, DE clobbered on return.
+MACRO storage_crc32_step
 	ld a, [de]
 	inc de
 	xor b
 	ld l, a
 	ld h, HIGH(StorageCRC32Table)
-	ld a, [STORAGE_CRC + 1]
+	ld a, c
 	xor [hl]
 	ld b, a
 	inc h
 	ld a, [STORAGE_CRC + 2]
 	xor [hl]
-	ld [STORAGE_CRC + 1], a
+	ld c, a
 	inc h
 	ld a, [STORAGE_CRC + 3]
 	xor [hl]
@@ -52,17 +36,64 @@ StorageCRC32Update::
 	inc h
 	ld a, [hl]
 	ld [STORAGE_CRC + 3], a
-	dec c
-	jr nz, .byte
+ENDM
+
+StorageCRC32Update::
+	ld a, b
+	or c
+	ret z
+	ld d, h
+	ld e, l
+	ld a, c
+	and $0f
+	push af ; tail byte count (0..15)
+	; Compute HL = BC >> 4 (16-byte chunk count).
+	ld a, c
+	swap a
+	and $0f
+	ld l, a
+	ld a, b
+	swap a
+	ld h, a
+	and $f0
+	or l
+	ld l, a
+	ld a, h
+	and $0f
+	ld h, a
+	ld a, [STORAGE_CRC]
+	ld b, a
+	ld a, [STORAGE_CRC + 1]
+	ld c, a
+	ld a, h
+	or l
+	jmp z, .tail_check
+.chunk16
+	push hl
+REPT 16
+	storage_crc32_step
+ENDR
+	pop hl
+	dec hl
+	ld a, h
+	or l
+	jmp nz, .chunk16
+.tail_check
+	pop af
+	and a
+	jr z, .done
+.tail_loop
+	push af
+	storage_crc32_step
 	pop af
 	dec a
-	jr z, .done
-	push af
-	jr .byte
+	jr nz, .tail_loop
 .done
 	ld a, b
 	ld [STORAGE_CRC], a
-	ld b, c
+	ld a, c
+	ld [STORAGE_CRC + 1], a
+	ld bc, 0
 	ld h, d
 	ld l, e
 	ret
