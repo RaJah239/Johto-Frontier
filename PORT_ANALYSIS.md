@@ -3484,6 +3484,21 @@ Recommended M8d-2: execute the ~307B contiguous ROM0 recovery (3 cold single-cal
 WRAM/HRAM edits, and either leave Move Reminder unchanged (already `<= 1f` for current production learnsets)
 or apply a small in-bank scan in `MoveList_EarlierSame` to eliminate the `245f` 250-move worst-case stall.
 
+## M8d-2 — ROM0 recovery and Move Reminder optimisation
+
+Implemented from approved M8d-1 `3560c59fc` in three minimal production commits (`5672d2c2c`, `73f7082b4`, `47bb6652f`) plus targeted tests (`cb34571c8`):
+
+- **ROM0 recovery (+166B net; largest contiguous block `3B → 169B` at `$3f57-$3fff`):**
+  - `GetTMHMName` (`home/names.asm` → `engine/items/tmhm_name.asm`, bank 9, called via `newfarcall` from its sole caller `GetItemName`): `+86B` ROM0 recovered; `+572` cycles (`0.004f`) on cold menu lookup; exact `wStringBuffer1`, `wNamedObjectIndex`, `BC`, `HL`, `hROMBank`, and `SP` preserved.
+  - `ComputePathToWalkToPlayer` (`home/movement.asm` → `engine/overworld/compute_path.asm`, bank 13, tail-jumped via `farjp` from its sole caller `TrainerWalkToPlayer.GetPathToPlayer` in bank 2): `+80B` ROM0 recovered; `+624` cycles (`0.004f`) on cold NPC pathing; exact `wMovementBuffer` output, `hROMBank`, and `SP` preserved.
+  - **`HandleStoneQueue` (`home/stone_queue.asm`, 141B) rejected:** line 5 calls `SwitchToMapScriptsBank`, remapping ROMX to the map's script bank before reading warp/stone-table data directly; relocating it to ROMX would unmap itself under PC. Retained in ROM0.
+- **Move Reminder duplicate-scan optimisation (`MoveList_EarlierSame`):**
+  - Added in-bank helpers `EvosAttacks_EarlierSame` (`data/pokemon/evos_attacks.asm`) and `EggMoves_EarlierSame` (`data/pokemon/egg_moves.asm`) placed at the top of their sections (before pointer/data tables so ROM-patching fixtures cannot overwrite code), dispatched via a single `newfarcall` per `MoveList_EarlierSame` call with a fast exit for `E == 1`.
+  - Preserves exact 16-bit full-word comparison, level gating (`level <= [wCurPartyLevel]`), `$00` / `$ffff` terminators, `DE` register contract, streamed `wd002` bitmap, and zero added RAM/ROM0.
+  - `5_max_250_moves` (248 offered): `34,454,956 → 4,573,764` cycles (`245f → 32f`, `7.53×` faster; `GetFarByte` `93,116 → 752` calls); `large_60_moves`: `17f → 4f` (`-74.4%`); `3_large_40_moves`: `7f → 2f` (`-66.4%`); `2_typical_16_moves`: `1f → 0f` (`-44.3%`); `1_small_10_moves`: `-31.3%`.
+- **Memory & non-regression:** Production ROM SHA-256 `5dc566f96c6bc2f497b042c33ae9db383a204f805495ed55dffd491de88f1976`, `487,879` bytes total ROM free (`-63B`), `212B` ROM0 free (`169B` contiguous), `+0` linked WRAM/HRAM/SRAM. All 5 RGBDS 0.7.0 builds pass cleanly; `test_m6b.py` (55/55), `test_m6br.py` (33 passed, 2 skipped), `test_m8d2.py` + `test_smoke.py` (4/4 prod, 3/3 static) pass; gameplay (`27 / 9 / 9 / 191`), M8a storage (`114/128/103/107/65f`), and M8b facility (`984/240/312/264f`) benchmarks are unchanged.
+
+
 
 
 
