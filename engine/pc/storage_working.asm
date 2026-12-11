@@ -131,7 +131,42 @@ StorageTransferWorkingSpans:
 	cp 48
 	jr c, .chunk_len
 .full_chunk
+	push bc
+	ld a, [STORAGE_STAGE + 7]
+	ld [MBC3SRamBank], a
+	push hl
+	ld hl, STORAGE_STAGE + 16
+	ld b, 6
+.read48
+REPT 8
+	ld a, [de]
+	inc de
+	ld [hl], a
+	inc l ; STORAGE_STAGE+16..63 ($d4b7..$d4e6, single page)
+ENDR
+	dec b
+	jr nz, .read48
+	pop hl
+	ld a, [STORAGE_STAGE + 8]
+	ld [MBC3SRamBank], a
+	push de
+	ld de, STORAGE_STAGE + 16
+	ld b, 6
+.flush48
+	ld a, [de]
+	inc e
+	ld [hli], a
+REPT 7
+	ld a, [de]
+	inc e
+	ld [hli], a
+ENDR
+	dec b
+	jr nz, .flush48
+	pop de
+	pop bc
 	ld a, 48
+	jr .sub_len
 .chunk_len
 	push af
 	push bc
@@ -166,6 +201,7 @@ StorageTransferWorkingSpans:
 	pop de
 	pop bc
 	pop af
+.sub_len
 	; Remaining BC -= chunk length A.
 	push hl
 	ld l, a
@@ -177,7 +213,7 @@ StorageTransferWorkingSpans:
 	ld b, a
 	pop hl
 	or c
-	jr nz, .copy
+	jmp nz, .copy
 	pop hl
 	ld a, [STORAGE_STAGE + 10]
 	dec a

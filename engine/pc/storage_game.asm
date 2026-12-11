@@ -31,18 +31,30 @@ StorageCaptureGame::
 	ld d, h
 	ld e, l
 	ld hl, wPlayerData
-	ld bc, 2934
+	ld bc, 366 ; 366 * 8 + 6 = 2934 bytes
 	ld a, 1
 	ldh [rSVBK], a
-.copy
+.copy8
 	ld a, [hli]
 .write_game
 	ld [de], a
 	inc de
+REPT 7
+	ld a, [hli]
+	ld [de], a
+	inc de
+ENDR
 	dec bc
 	ld a, b
 	or c
-	jr nz, .copy
+	jr nz, .copy8
+	ld b, 6
+.copy_tail
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .copy_tail
 	ld a, 5
 	ldh [rSVBK], a
 	jr .highs
