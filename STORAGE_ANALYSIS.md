@@ -259,17 +259,52 @@ No average-case compression is assumed; every record uses a fixed worst-case byt
 ---
 
 ## S1 design comparison
-| Candidate | Guaranteed capacity | SRAM per bank | Worst-case slack | Recovery | Save latency | Compatibility | Risk |
+Full comparative specification, bit layouts, SRAM/WRAM maps, cross-domain protocols, and migration analysis are recorded in `STORAGE_PLAN.md`.
+
+### S1 Audited Original (`c543b0a3a`) vs M9 Production Benchmarks (3 Repeats, Empty / Partial / Full PC)
+Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty partial full` (CGB double speed `140,448 cyc/f`, locked RTC, zero duplicate hooks, exact SP-matched return tracking, zero variance across all 3 repeats).
+- Original `c543b0a3a`: `/tmp/jf_orig/johtofrontier.gbc` (`190ba582a96c2bb933e08d0d6a68b01c4a2a87f05a47ca54817bdb06713ae542`)
+- M9 Production: `johtofrontier.gbc` (`6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377`)
+
+| Occupancy | Route | Mode | Orig `c543b0a3a` (3× frames / cyc) | M9 Prod (3× frames / cyc) | Ratio |
+|---|---|---|---:|---:|---:|
+| **Empty (0)** | `SaveGameData` (unchanged) | Isolated | `[4,4,4]f` (`699,044`) | `[23,23,23]f` (`3,334,960`) | 4.8× |
+| | `SaveGameData` (1-mon edit) | Isolated | `[4,4,4]f` (`699,044`) | `[24,24,24]f` (`3,390,788`) | 4.9× |
+| | `SaveOptions` | Isolated | `[0,0,0]f` (`788`) | `[14,14,14]f` (`2,034,156`) | 2,581× |
+| | `TryLoadSaveData` / `TryLoadSaveFile` | Live (IRQs) | `0f` (`3,144`) / `18f` (`2,545,288`) | `14f` (`2,018,972`) / `25f` (`3,598,316`) | 642× / 1.41× |
+| | `SaveGameData` / `SavedTheGame` | Live (IRQs) | `5f` (`784,476`) / `64f` (`8,988,196`) | `26f` (`3,739,576`) / `85f` (`11,936,440`) | 4.77× / 1.33× |
+| **Partial (160)** | `SaveGameData` (unchanged) | Isolated | `[4,4,4]f` (`699,044`) | `[24,24,24]f` (`3,377,312`) | 4.8× |
+| | `SaveGameData` (1-mon edit) | Isolated | `[4,4,4]f` (`699,044`) | `[46,46,46]f` (`6,542,380`) | 9.4× |
+| | `SaveOptions` | Isolated | `[0,0,0]f` (`788`) | `[14,14,14]f` (`2,083,340`) | 2,644× |
+| | `TryLoadSaveData` / `TryLoadSaveFile` | Live (IRQs) | `0f` (`3,144`) / `21f` (`3,038,316`) | `34f` (`4,870,468`) / `48f` (`6,794,868`) | 1,549× / 2.24× |
+| | `SaveGameData` / `SavedTheGame` | Live (IRQs) | `5f` (`784,476`) / `64f` (`8,988,196`) | `27f` (`3,792,748`) / `85f` (`11,936,052`) | 4.83× / 1.33× |
+| **Full (320)** | `SaveGameData` (unchanged) | Isolated | `[4,4,4]f` (`699,044`) | `[24,24,24]f` (`3,440,112`) | 4.9× |
+| | `SaveGameData` (1-mon edit) | Isolated | `[4,4,4]f` (`699,044`) | `[69,69,69]f` (`9,790,036`) | 14.0× |
+| | `SaveOptions` | Isolated | `[0,0,0]f` (`788`) | `[15,15,15]f` (`2,146,364`) | 2,724× |
+| | `TryLoadSaveData` / `TryLoadSaveFile` | Live (IRQs) | `0f` (`3,144`) / `25f` (`3,546,764`) | `58f` (`8,197,108`) / `74f` (`10,499,816`) | 2,607× / 2.96× |
+| | `SaveGameData` / `SavedTheGame` | Live (IRQs) | `5f` (`784,476`) / `64f` (`8,988,196`) | `27f` (`3,859,648`) / `85f` (`11,936,052`) | 4.92× / 1.33× |
+
+### S1 Harness Verification Audit (Section 9)
+- **Duplicate hooks**: Eliminated — `call_iso` registers only `(0, $0100)` in `try/finally`; `CycleProfiler` tracks `_ret_hooks` set with clean deregistration.
+- **Register access**: Verified against PyBoy `register_file` (`A, F, B, C, D, E, HL, SP, PC`).
+- **Profiler interference**: Zero intermediate hooks in isolated runs; live runs hook only the 4 top-level routines.
+- **IRQ & RTC**: Isolated uses `rIE=0`, live runs full active IRQs; all runs lock RTC (`rtc_lock_experimental(True)`) and verify `rKEY1` bit 7 = double speed.
+- **Equivalent states**: Both ROMs filled via their native PC store APIs (`UpdateStorageBoxMonFromTemp` on `c543b0a3a`, `StoreBufferMonInBox` on M9) with identical 0/160/320 mons (Lv 2..49), committed, then tested unchanged and after 1-mon edit at Box 1 Slot 1.
+
+### S1 Candidate Summary Table
+| Candidate | Guaranteed capacity | SRAM per bank (of 8,192 B) | Worst-case slack | Recovery | Save latency (projected) | Compatibility | Verdict |
 |---|---|---|---|---|---|---|---|
-| Existing control | 320 | 8,186 / 8,092 / 8,178 / 8,178 (134 free) | 28 spare when mirrored | A/B ping-pong + pool XOR parity | 23–24f manual; 14–15f options; 69f 1-mon edit | Existing v1 | Baseline (cannot fit 360) |
-| Option A: Lossless repacking + working dedup + incremental pool | 360 (TBD in S1) | TBD | 12–20 (TBD) | TBD | TBD | Schema v2 (migration TBD) | Low–Medium |
-| Option B: Split-domain A/B sub-images + repacking | 360 (TBD in S1) | TBD | TBD | TBD | Near-original scoped (TBD) | Schema v2 | Medium |
-| Option C: Checkpoint + atomic delta/journal | 360 (TBD in S1) | TBD | TBD | TBD | Near-original scoped (TBD) | Schema v2 | Medium–High |
+| Existing control (M9) | 320 | 8,186 / 8,092 / 8,178 / 8,178 | 28 spare | A/B + Pool CRC32 + Parity + 16b rec | 26–27f live manual; 14–15f opt; 69f 1-mon | v1 | Baseline |
+| **A**: Repack + dedup + incr pool | 360 (380 phys) | 8,180 / 8,061 / 8,190 / 8,190 | 20 spare | Same + Fixed-slot CRC32 | 14–15f opt, 17–18f facility (**misses targets**) | v2 | Rejected |
+| **B**: Split domains + repack | 360 (380 phys) | 8,167 / 8,164 / 8,190 / 8,190 | 20 spare | Per-domain A/B + Pool CRC32 + Parity | ~55–62f 1-mon edit (**misses target**) | v2 | Rejected |
+| **C**: Checkpoint + 2 KiB journal | N/A | 17,371 / 16,384 in B0+B1 (**−987 B**) | N/A | Unsafe compaction w/ 1 ckpt | N/A | v2 | Rejected |
+| **D**: Hybrid (A + B) | **360 (380 phys)** | **8,167 / 8,164 / 8,190 / 8,190 (57 free)** | **20 spare** | **Per-domain A/B + Fixed-slot CRC32 + Parity + 16b CRC16** | **<1f opt; ~2–2.5f fac; ~9–11f (or ~6–7f) manual & 1-mon** | **v2 (clean start or resumable migrator)** | **Recommended** |
 
 ---
 
 ## Decision log
-- **S0 complete (pending supervisor review)**: Baseline verified, exact memory maps, record bit budgets, 16-box/320-slot inventory, and reproducible original-vs-current latency profiles recorded. No engine, data, save schema, build flag, or personal save changes made. Awaiting supervisor review and approval to begin S1.
+- **S0 approved** at `161e77103` on `research/storage-360`.
+- **S1 complete (pending supervisor review)**: Recommended **Candidate D (Hybrid: 45 B records w/ 16-bit CRC16, 380 physical slots = 360 + 20 slack, 3 independent A/B domains, SRAM 1 `sStorageAllocMap` freeing 44 B WRAM2, and GF(2) fixed-slot incremental Pool CRC32 + parity)**. Awaiting explicit supervisor approval of Candidate D, manual-save source-envelope policy, and M9 v1→v2 save compatibility policy before beginning S2.
 
 ## Prototype and acceptance evidence
 - Commands executed in S0:
@@ -279,4 +314,6 @@ No average-case compression is assumed; every record uses a fixed worst-case byt
   - `git archive c543b0a3a | tar -x -C /tmp/jf_orig && make -C /tmp/jf_orig -j8 johtofrontier.gbc`
   - `.venv/bin/python tools/benchmark_storage.py --scenarios empty partial full`
   - `.venv/bin/python tools/profile_storage_latency.py --mode breakdown`
-  - `.venv/bin/python <scratch>/s0_profile_compare.py` & `<scratch>/s0_live_compare.py` (3-repeat isolated + live comparison against `/tmp/jf_orig/johtofrontier.gbc`)
+- S1 reproducible tools & commands executed on `research/storage-360`:
+  - `.venv/bin/python tools/s1_storage_model.py` → 503 records × (43B/44B/45B) codec round-trip PASS; 200-op GF(2) fixed-slot Pool CRC32 + parity bit-exact + order-sensitivity + erasure recovery PASS; SRAM ledgers verified (`32,711 / 32,768 B` for Candidate D).
+  - `.venv/bin/python tools/benchmark_s1_compare.py --repeats 3 --occupancies empty partial full` → 3-repeat zero-variance original `c543b0a3a` vs M9 production table recorded above.
