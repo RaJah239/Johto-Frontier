@@ -170,54 +170,223 @@ StorageV2_CheckDirectoryReferences::
 	ret
 .occupied
 	rrc b
+	jr c, .occ_p1
+	cp V2_POOL0_TOTAL + 1 ; 199
+	jr nc, .group_fail
+	dec a
+	push hl
 	push de
+	push bc
+	ld b, a ; idx = entry - 1
+	and 7
+	ld e, a
 	ld d, 0
-	rl d ; D = pool (0 or 1)
-	ld e, a ; E = entry (1..255)
-	call .mark_ref
+	ld hl, StorageV2_RefBits
+	add hl, de
+	ld c, [hl] ; bit mask
+	ld a, b
+	srl a
+	srl a
+	srl a
+	ld e, a
+	ld hl, V2_BITMAP
+	add hl, de
+	ld a, [hl]
+	and c
+	jr nz, .occ_dup
+	ld a, [hl]
+	or c
+	ld [hl], a
+	pop bc
 	pop de
-	ret c
+	pop hl
 	dec c
 	jr nz, .slot_loop
 	and a
 	ret
+.occ_p1
+	cp V2_POOL1_TOTAL + 1 ; 183
+	jr nc, .group_fail
+	dec a
+	push hl
+	push de
+	push bc
+	ld b, a ; idx = entry - 1
+	and 7
+	ld e, a
+	ld d, 0
+	ld hl, StorageV2_RefBits
+	add hl, de
+	ld c, [hl] ; bit mask
+	ld a, b
+	srl a
+	srl a
+	srl a
+	ld e, a
+	ld hl, V2_BITMAP + V2_POOL0_BITMAP_BYTES
+	add hl, de
+	ld a, [hl]
+	and c
+	jr nz, .occ_dup
+	ld a, [hl]
+	or c
+	ld [hl], a
+	pop bc
+	pop de
+	pop hl
+	dec c
+	jr nz, .slot_loop
+	and a
+	ret
+.occ_dup
+	pop bc
+	pop de
+	pop hl
 .group_fail
 	scf
 	ret
 
-; D = pool (0 or 1), E = entry (1..255). Preserves BC, HL. Carry on range/dup.
-.mark_ref
-	ld a, d
-	and a
-	ld a, e
-	jr nz, .p1_range
-	cp V2_POOL0_TOTAL + 1 ; 199
-	jr nc, .group_fail
-	jr .do_mark
-.p1_range
-	cp V2_POOL1_TOTAL + 1 ; 183
-	jr nc, .group_fail
-.do_mark
-	push bc
-	push hl
-	call StorageV2_PhysicalBitPos ; B = mask, DE = byte offset 0..47
-	ld hl, V2_BITMAP
-	add hl, de
-	ld a, [hl]
-	and b
-	jr nz, .dup
-	ld a, [hl]
-	or b
-	ld [hl], a
-	pop hl
-	pop bc
+; Fast O(360) probe: check if physical (D = pool 0..1, E = entry 1..198) appears
+; anywhere in the 594-byte directory at HL in the CURRENTLY SELECTED SRAM bank.
+; Preserves DE. Clobbers A, BC, HL. Returns Carry set if FOUND, Carry clear if absent.
+StorageV2_IsRefInDirectory::
+	ld b, V2_NUM_BOXES
+.box
+	ld c, V2_MONS_PER_BOX
+.slot
+	ld a, [hli]
+	cp e
+	jr z, .match
+	dec c
+	jr nz, .slot
+.next_box
+	ld a, l
+	add 13
+	ld l, a
+	jr nc, .no_carry
+	inc h
+.no_carry
+	dec b
+	jr nz, .box
 	and a
 	ret
-.dup
-	pop hl
+.match
+	; HL is at box_base + (20 - c) + 1; slot_in_box = 20 - c; box_base + 20 = HL + (c - 1).
+	push hl
+	push bc
+	push de
+	ld a, V2_MONS_PER_BOX
+	sub c
+	ld b, a ; slot_in_box (0..19)
+	ld a, c
+	dec a
+	add l
+	ld l, a
+	jr nc, .m_nc1
+	inc h
+.m_nc1
+	ld a, b
+	srl a
+	srl a
+	srl a
+	add l
+	ld l, a
+	jr nc, .m_nc2
+	inc h
+.m_nc2
+	ld c, [hl] ; bank selector byte for this group
+	ld a, b
+	and 7
+	ld e, a
+	ld d, 0
+	ld hl, StorageV2_RefBits
+	add hl, de
+	ld a, c
+	and [hl]
+	ld b, 0
+	jr z, .m_got_pool
+	inc b
+.m_got_pool
+	pop de ; D = target pool, E = target entry
+	ld a, b
+	cp d
 	pop bc
+	pop hl
+	jr z, .found
+	dec c
+	jr nz, .slot
+	jr .next_box
+.found
 	scf
 	ret
+
+; Independent ownership check across ALL active directories (G, G-1, and W).
+; Input: D = pool (0..1), E = entry (1..198).
+; Preserves DE, rSVBK. Restores MBC3SRamBank = 1.
+; Returns Carry set if (D, E) is referenced by ANY active root or working dir.
+StorageV2_IsRefProtected::
+	ldh a, [rSVBK]
+	push af
+	ld a, 5
+	ldh [rSVBK], a
+	ld a, [V2_ALLOC_STATUS]
+	bit 0, a
+	jr z, .check_a
+	xor a
+	ld [MBC3SRamBank], a
+	ld hl, sV2CoreImageBDirectory
+	call StorageV2_IsRefInDirectory
+	jr c, .protected
+.check_a
+	ld a, [V2_ALLOC_STATUS]
+	bit 1, a
+	jr z, .check_w
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld hl, sV2CoreImageADirectory
+	call StorageV2_IsRefInDirectory
+	jr c, .protected
+.check_w
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld hl, sV2StorageDirectory
+	call StorageV2_IsRefInDirectory
+	jr c, .protected
+	pop af
+	ldh [rSVBK], a
+	and a
+	ret
+.protected
+	ld a, 1
+	ld [MBC3SRamBank], a
+	pop af
+	ldh [rSVBK], a
+	scf
+	ret
+
+; Safe incremental reclamation of ONE replaced/released physical ref (D, E).
+; Clears (D, E) in sV2StorageAllocMap ONLY if StorageV2_IsRefProtected proves
+; (D, E) is absent from G, G-1, AND W. Refreshes V2_ALLOC_CRC and increments
+; V2_INCR_UPDATES. Assumes WRAM5 active. Restores MBC3SRamBank = 1.
+StorageV2_TryReclaimOldRef:
+	ld a, e
+	and a
+	ret z ; empty slot had nothing to reclaim
+	call StorageV2_IsRefProtected
+	jr c, .still_used
+	call StorageV2_PhysicalBitPos ; B = mask, DE = byte offset 0..47
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld hl, sV2StorageAllocMap
+	add hl, de
+	ld a, b
+	cpl
+	and [hl]
+	ld [hl], a
+	call StorageV2_RefreshAllocCRC
+.still_used
+	ld hl, V2_INCR_UPDATES
+	jr StorageV2_Inc16
 
 ; Merge WRAM5 V2_BITMAP (48 B) into SRAM Bank 1 sV2StorageAllocMap (48 B).
 ; Assumes WRAM5 active. Switches MBC3SRamBank to 1. Clobbers A, BC, DE, HL.
@@ -840,13 +1009,18 @@ StorageV2_ReclaimPingPongSlack::
 ; Lifecycle:
 ;   1. Validate BC < 360.
 ;   2. Encode V2_STAGE via PackedPC45_Encode (in-place 58B -> 45B; untouched on fail).
-;   3. Reserve free physical record (D, E) via StorageV2_ReserveCOWEntry; if low slack
+;   3. Read existing slot pointer (old_p, old_e). If non-empty and its 45B packed
+;      record is byte-identical to V2_STAGE, skip allocation & write (0 allocs!).
+;   4. Reserve free physical record (D, E) via StorageV2_ReserveCOWEntry; if low slack
 ;      (A == 1) and unmirrored ping-pong, reclaim via StorageV2_ReclaimPingPongSlack
 ;      and retry once.
-;   4. Write + read-back verify 45B record at (D, E) via StorageV2_WriteRecordRaw;
+;   5. Independent pre-write ownership guard: call StorageV2_IsRefProtected(D, E).
+;      If protected (e.g., CRC16 collision on sV2StorageAllocMap), increment
+;      V2_CORRUPT_DETECTS, rebuild map from G U G-1 U W, and re-reserve safely.
+;   6. Write + read-back verify 45B record at (D, E) via StorageV2_WriteRecordRaw;
 ;      on failure, release unpublished reservation (working dir untouched).
-;   5. Publish (D, E) into sV2StorageDirectory at slot BC, clear pending state.
-;   6. Rebuild sV2StorageAllocMap to reclaim any newly unreferenced working-only record.
+;   7. Publish (D, E) into sV2StorageDirectory at slot BC, clear pending state.
+;   8. Safe incremental reclamation of (old_p, old_e) via StorageV2_TryReclaimOldRef.
 ; On success: nc, D = pool, E = entry, A = 0. Preserves rSVBK. Restores MBC3SRamBank = 1.
 StorageV2_COWPutSlot::
 	call StorageV2_CheckVisibleSlot
@@ -858,9 +1032,46 @@ StorageV2_COWPutSlot::
 	push bc ; save visible slot
 	ld hl, V2_STAGE
 	call PackedPC45_Encode
-	jr c, .fail_pop
+	jmp c, .fail_pop
+	; Inspect existing slot reference for unchanged-record skip & incremental reclaim
+	pop bc
+	push bc
+	call StorageV2_GetWorkingPointer ; D = old_pool, E = old_entry
+	ld a, d
+	ld [V2_OLD_POOL], a
+	ld a, e
+	ld [V2_OLD_ENTRY], a
+	and a
+	jr z, .do_reserve
+	; Compare 45B packed V2_STAGE against existing physical record in V2_PARITY
+	ld hl, V2_PARITY
+	ld b, 1
+	call StorageV2_ReadRecordRaw
+	jr c, .do_reserve
+	ld hl, V2_STAGE
+	ld de, V2_PARITY
+	ld c, V2_RECORD_SIZE
+.cmp_same
+	ld a, [de]
+	cp [hl]
+	jr nz, .do_reserve
+	inc hl
+	inc de
+	dec c
+	jr nz, .cmp_same
+	; Byte-identical record already stored in this slot: 0 allocations, 0 SRAM writes!
+	pop bc
+	ld a, [V2_OLD_POOL]
+	ld d, a
+	ld a, [V2_OLD_ENTRY]
+	ld e, a
+	pop af
+	ldh [rSVBK], a
+	xor a
+	ret
+.do_reserve
 	call StorageV2_ReserveCOWEntry
-	jr nc, .reserved
+	jr nc, .verify_unprotected
 	cp V2_ERR_NEED_RECLAIM
 	jr nz, .fail_pop
 	; Attempt isolated ping-pong reclaim (does not touch V2_STAGE or commit W)
@@ -868,6 +1079,26 @@ StorageV2_COWPutSlot::
 	jr c, .fail_pop
 	call StorageV2_ReserveCOWEntry
 	jr c, .fail_pop
+.verify_unprotected
+	; Independent pre-write guard (closes CRC16 collision destructive-reuse gap)
+	call StorageV2_IsRefProtected
+	jr nc, .reserved
+	; Cache falsely marked a protected record as free! Catch, rebuild, and retry once.
+	ld hl, V2_CORRUPT_DETECTS
+	call StorageV2_Inc16
+	ld a, $ff
+	ld [V2_PENDING_POOL], a
+	ld a, [V2_ALLOC_STATUS]
+	and $0f
+	call StorageV2_BuildAllocationMap
+	jr c, .fail_pop
+	call StorageV2_ReserveCOWEntry
+	jr c, .fail_pop
+	call StorageV2_IsRefProtected
+	jr nc, .reserved
+	call StorageV2_ReleaseCOWReservation
+	ld a, V2_ERR_UNAVAILABLE
+	jr .fail_pop
 .reserved
 	; D = pool, E = entry
 	ld hl, V2_STAGE
@@ -878,12 +1109,13 @@ StorageV2_COWPutSlot::
 	call StorageV2_PublishWorkingPointer ; preserves DE
 	ld a, $ff
 	ld [V2_PENDING_POOL], a
-	push de
-	ld a, [V2_ALLOC_STATUS]
-	and $0f
-	call StorageV2_BuildAllocationMap
+	push de ; save returned (new_pool, new_entry)
+	ld a, [V2_OLD_POOL]
+	ld d, a
+	ld a, [V2_OLD_ENTRY]
+	ld e, a
+	call StorageV2_TryReclaimOldRef
 	pop de
-	jr c, .fail_a
 	pop af
 	ldh [rSVBK], a
 	xor a
@@ -905,7 +1137,8 @@ StorageV2_COWPutSlot::
 	ret
 
 ; Directory-only release of visible slot BC (0..359). Zero physical allocations.
-; Rebuilds sV2StorageAllocMap afterward so any working-only record is reclaimed.
+; Uses safe incremental bitmap maintenance (StorageV2_TryReclaimOldRef) to clear
+; the released ref ONLY if unreferenced across G, G-1, and W.
 ; Preserves rSVBK. Restores MBC3SRamBank = 1.
 StorageV2_ReleaseWorkingSlot::
 	call StorageV2_CheckVisibleSlot
@@ -918,12 +1151,16 @@ StorageV2_ReleaseWorkingSlot::
 	call StorageV2_VerifyOrRebuildAllocMap
 	pop bc
 	jr c, .fail
+	call StorageV2_GetWorkingPointer ; D = old_pool, E = old_entry
+	ld a, e
+	and a
+	jr z, .done ; already empty
+	push de
 	ld de, 0 ; pool=0, entry=0 (empty)
 	call StorageV2_PublishWorkingPointer
-	ld a, [V2_ALLOC_STATUS]
-	and $0f
-	call StorageV2_BuildAllocationMap
-	jr c, .fail
+	pop de
+	call StorageV2_TryReclaimOldRef
+.done
 	pop af
 	ldh [rSVBK], a
 	xor a

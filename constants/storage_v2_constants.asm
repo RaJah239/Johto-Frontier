@@ -38,6 +38,9 @@ DEF V2_PENDING_ENTRY      EQU $d550 ;  1 B
 DEF V2_REBUILD_COUNT      EQU $d551 ;  2 B diagnostic counter
 DEF V2_CORRUPT_DETECTS    EQU $d553 ;  2 B diagnostic counter
 DEF V2_RECLAIM_COUNT      EQU $d555 ;  2 B diagnostic counter
+DEF V2_INCR_UPDATES       EQU $d557 ;  2 B diagnostic counter (incremental bitmap updates)
+DEF V2_OLD_POOL           EQU $d559 ;  1 B previous slot pool during COW put
+DEF V2_OLD_ENTRY          EQU $d55a ;  1 B previous slot entry during COW put
 DEF V2_ALLOC_STATUS       EQU $d560 ;  1 B: bit7=valid, bit3=latest(A=1/B=0), bit2=mirrored, bit1=A, bit0=B
 
 ; S2c error codes (Carry set, A = code)

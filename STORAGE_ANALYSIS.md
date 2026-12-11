@@ -304,8 +304,14 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
 
 ## Decision log
 - **S0 approved** at `161e77103` on `research/storage-360`.
-- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`; **S2a approved** at `5e2c49b13`; **S2b approved** at `16329521c`.
-- **S2c complete (pending supervisor approval to begin S2d)**:
+- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`; **S2a approved** at `5e2c49b13`; **S2b approved** at `16329521c`; **S2c accepted** at `c12792a1e`.
+- **S2c-R complete (pending supervisor approval to begin S2d)**:
+  - **M9 reserve-exhaustion & PC gameplay audit (Sections 2 & 3)**: Audited `engine/pc/bills_pc.asm` and `engine/pc/bills_pc_ui.asm`. M9 (`348` phys − `320` vis − `10` slack = `18` distinct full-PC unsaved COW edits) already uses the exact same `A = 1` refusal and player-facing `YesNoBox` prompt `BillsPC_MustSaveToContinue` (`"Save the game to do this?"` → `ForceGameSave` on Yes, clean abort on No). Candidate D (`380 − 360 − 10 = 10` distinct full-PC unsaved COW edits) introduces **no new gameplay restriction or semantic conflict**, only narrowing the full-PC unsaved distinct-COW runway from `18 → 10` in exchange for `+40` visible Pokémon while keeping all directory-only ops (box move, box swap, withdraw, release, party swap, box rename/theme, cancel) **100% unrestricted**.
+  - **Incremental allocation maintenance & unchanged-record skip (Sections 3, 4 & 8)**: Added `StorageV2_IsRefInDirectory` / `StorageV2_IsRefProtected` (fast `O(360)` per-dir scan, `42,740 cyc = 0.304f` across all 3 full dirs) and `StorageV2_TryReclaimOldRef` (clears replaced/released physical bit ONLY when proven absent from `G`, `G-1`, and `W`, then refreshes `V2_ALLOC_CRC`), plus 45-byte unchanged-record comparison in `StorageV2_COWPutSlot` (0 allocations, `0.138f`, works even at `free == 10`) and inlined bit-marking in `StorageV2_CheckDirectoryReferences`.
+  - **CRC16-collision destructive-reuse guard (Section 5)**: `StorageV2_COWPutSlot` now runs `StorageV2_IsRefProtected(new_p, new_e)` **independently against authoritative `G`, `G-1`, and `W` directories before writing a single byte to physical SRAM**. Even a deliberately crafted CRC16-CCITT collision on `sV2StorageAllocMap` (valid bit 7, valid tail bits, matching `V2_ALLOC_CRC`) is caught before any write (`V2_CORRUPT_DETECTS` incremented), triggers full map reconstruction, and never overwrites a protected record.
+  - **Extended verification (Sections 6, 7 & 9)**: **10,000 live PyBoy assembly transitions** across 5 reproducible seeds (`0x52C1..0x52C5`, occupancies `0/180/320/348/355`) with periodic SRAM bitmap corruption, verifying exact incremental bitmap vs independent `RefOwnershipModel` AND full assembly reconstruction; interrupted COW transitions across all 5 power-cut points; 6-occupancy (`0/160/320/350/359/360`) repeated PC operation matrix (0 full rebuilds during 100 edits + 100 swaps).
+  - **Memory & ROM footprint**: Linked SRAM ledger unchanged (`32,743 / 32,768 B`, `25 B` free); zero new linked WRAM/HRAM/ROM0; 44 B WRAM2 remains reserved; `engine/pc/storage_v2_alloc.asm` = **`1,809 B`** ROMX (`+333 B` vs S2c).
+- **S2c accepted (`c12792a1e`)**:
   - Implemented isolated Candidate D SRAM-backed allocation bitmap (`sV2StorageAllocMap`, 48 B in SRAM Bank 1 `$bdfe..$be2d`), transient WRAM5 48 B `V2_BITMAP` (`$d512..$d541`), pool-agnostic 198/182 COW allocator, `V2_MIN_MONDB_SLACK = 10` reserve enforcement, directory-only release/swap (0 physical allocations), `StorageV2_AbortWorking`, and isolated `StorageV2_ReclaimPingPongSlack` fixture in `engine/pc/storage_v2_alloc.asm` (linked only in `tests/storage/storage_v2.gbc`).
   - **Cache corruption defense (Section 4)**: `sV2StorageAllocMap` is treated strictly as a reconstructible cache, guarded by `V2_ALLOC_STATUS` bit 7 **AND** a WRAM5 16-bit CRC16-CCITT (`V2_ALLOC_CRC` at `$d546..$d547`, computed via `PackedPC45_CRC16`) **AND** unused tail-bit verification (`byte 24 & $c0 == 0`, `byte 47 & $c0 == 0`). Zero extra SRAM and zero extra linked WRAM required. Fault injection (zeroing all 48 bytes, flipping protected bits across all 4 SRAM banks, forging tail bits) while bit 7 stays set is caught on every call (`V2_CORRUPT_DETECTS` incremented) and automatically reconstructed from validated `G ∪ G-1 ∪ W` before any reservation is permitted.
   - **Memory & ROM footprint**: Linked SRAM ledger unchanged (`32,743 / 32,768 B`, `5 / 16 / 2 / 2 B` free); zero new linked WRAM0/WRAMX/HRAM/ROM0; 44 B WRAM2 (`$d1d2..$d1fd`) remains reserved and untouched (verified by canary); `engine/pc/storage_v2_alloc.asm` = **`1,476 B`** ROMX (`75:48ef..75:4eb3`).
@@ -318,6 +324,26 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
   - All 380 physical records exhaustively verified for bank, start/end address, disjointness, overflow boundaries (`182→183`, `188→189`, `198→199`, `P1 182→183`), `PackedPC45` read/write integration, non-record SRAM canaries across all 4 banks, bank restoration, stack depth (`≤ 22 B`), and active VBlank (`rIE=1`).
 
 ## Prototype and acceptance evidence
+- **S2c-R before-and-after benchmarks at 360/360 full PC (3 repeats, CGB double speed = `140,448 cyc/f`, zero jitter)**:
+
+| Routine | S2c (`c12792a1e`) cyc (f) | S2c-R cyc (f) | Speedup / Notes |
+|---|---:|---:|---|
+| `StorageV2_COWPutSlot` (unchanged mon) | `674,200` (`4.800f`) | `19,440` (`0.138f`) | **34.7× faster** (0 allocs, works at `free == 10`) |
+| `StorageV2_COWPutSlot` (replace committed) | `674,200` (`4.800f`) | `102,956` (`0.733f`) | **6.55× faster** (sub-frame, w/ pre-write guard) |
+| `StorageV2_COWPutSlot` (replace working-only) | `674,200` (`4.800f`) | `150,808` (`1.074f`) | **4.47× faster** (reclaims old working-only ref) |
+| `StorageV2_ReleaseWorkingSlot` (committed retained) | `623,988` (`4.443f`) | `7,932` (`0.056f`) | **78.7× faster** (sub-frame incremental) |
+| `StorageV2_ReleaseWorkingSlot` (working reclaimed) | `623,988` (`4.443f`) | `55,740` (`0.397f`) | **11.2× faster** (sub-frame incremental) |
+| `StorageV2_SwapWorkingSlots` (360 mon) | `207,088` (`1.474f`) | `124,364` (`0.885f`) | **1.67× faster** (`≤ 1.0f` target met w/ full preflight) |
+| `StorageV2_BuildAllocationMap` (360 mon) | `617,988` (`4.400f`) | `370,812` (`2.640f`) | **1.67× faster** (`−247k cyc`, inlined bit-mark) |
+| `StorageV2_AbortWorking` / `ReclaimPingPongSlack` | `670,040` (`4.771f`) | `423,368` (`3.014f`) | **1.58× faster** |
+| `StorageV2_IsRefProtected` (absent worst-case 360) | N/A | `42,740` (`0.304f`) | Independent 3-dir scan (closes CRC16 collision gap) |
+
+- **S2c-R commands & verification results**:
+  - `make tests/storage/storage_v2.gbc` → RGBDS 0.7.0 zero warnings, SHA-256 `b252bc2c2a1bf6e1d56907265d3ead47014aadeefed61b240ccc79b985af8a92`.
+  - `make storage-v2-test` → **33/33 PASSED** (`test_s2a` 14 + `test_s2b` 5 + `test_s2c` 8 + `test_s2c_r_verify` 6, incl. 10,000 live PyBoy transitions) in `13.93s`.
+  - `make test` → probe + **2/2 PASSED** (`18.31s`); `make storage-test` → **303/303 PASSED** (`63.65s`).
+  - `sha256sum johtofrontier.gbc` → `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (byte-identical).
+
 - **S2c isolated allocation & COW benchmarks (3 repeats, CGB double speed = `140,448 cyc/f`, locked RTC, zero variance)**:
 
 | Routine | Min / Med / Max cyc | Equiv frames | Notes |

@@ -254,7 +254,7 @@ All S2 milestones run in isolated experimental targets (`tests/storage/storage.g
 | **S2g** | **Warm-session vs Full-envelope Benchmarking & Scoped-Save Optimization** | Requires **S2f** | Side-by-side real ROM benchmarks (3 repeats, CGB double speed) of Full-envelope fused vs Warm-session fast path; explicit supervisor decision on production policy before S3. |
 
 ### Explicit S2d Readiness Recommendation
-**YES — S2c is complete and verified (`engine/pc/storage_v2_alloc.asm`, `1,476 B` ROMX, zero additional linked RAM, exact `32,743/32,768 B` SRAM ledger unchanged, 44 B WRAM2 still reserved, CRC16-guarded SRAM allocation cache, 10,000+ model transitions + 250 live PyBoy transitions with corruption injection, 27/27 V2 tests PASS). S2d (isolated 18-box / 360-slot directory & PC bounds integration) is ready to begin upon supervisor approval.**
+**YES — S2c-R is complete and verified (`engine/pc/storage_v2_alloc.asm`, `1,809 B` ROMX, zero additional linked RAM, exact `32,743/32,768 B` SRAM ledger unchanged, 44 B WRAM2 still reserved, CRC16-collision-proof pre-write `StorageV2_IsRefProtected` guard, safe incremental bitmap maintenance bringing 360/360 `COWPut` to `0.733–1.074f`, `Release` to `0.056–0.397f`, `Swap` to `0.885f`, `BuildAllocMap` to `2.640f`, and 10,000 live PyBoy assembly transitions PASS; 33/33 V2 tests PASS). S2d (isolated 18-box / 360-slot directory & PC bounds integration) is ready to begin upon supervisor approval.**
 
 ---
 
