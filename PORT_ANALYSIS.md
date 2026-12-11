@@ -3625,6 +3625,23 @@ Owner playtesting of the M8e-3 ROM (`3798b5daba223648ea1d6f4bce50e09a2afadc75bc5
 
 All 6 RGBDS 0.7.0 builds pass with 0 warnings (`johtofrontier.gbc` SHA-256 `8c06c5efa16e734906fedf55ed1bea7d69f14ad8d47f76f2866e11b814737e70`, ROM free `483,645` B / `-133B` ROMX, ROM0 free `212` B unchanged, `+0B` linked RAM), all regression suites pass (incl. new `test_m8e3r_pc_conservation.py` 5/5 and `test_m8e3r_accuracy.py` 4/4), and every gameplay/storage/facility benchmark matches M8e-3 frame-for-frame. Final M8 acceptance remains suspended pending supervisor review and renewed owner playtesting.
 
+## M8e-3R2 — Owner-reported follower palette, Pokédex learnset, and recovery verification
+
+Owner playtesting of M8e-3R (`8c06c5efa16e734906fedf55ed1bea7d69f14ad8d47f76f2866e11b814737e70`) confirmed no recurrence of the PC or Battle Tower accuracy defects, but uncovered two additional regressions (black follower Pokémon, blank Pokédex learnset pages), alongside the outstanding M8e-3R recovery verification items:
+
+1. **Follower Pokémon black palette (`engine/overworld/party_follower.asm`, earliest affected `75bfe7d350`, active in production since M3d-4b.3 `717b91c46`):**
+   - In `LoadPartyFollower`, `CheckShininess` left `B = HIGH(wPartyMonDVs)` (`$d2`/`$d3`). On static builds, `ld b, 0` zeroed `B` before indexing `MonMenuIconPalToNPCPalTable`, whereas `DynGetIconPalByte` preserved `BC`. Adding `BC` with `B = $d2/$d3` read garbage (`palIndex=$0d` instead of `$06` `PAL_NPC_RED`), producing a dark/black sprite palette. Fixed (`92735c4b9`) by inserting `ld b, 0` before `add hl, bc`.
+2. **Blank Pokédex learnset pages & Evolution page (`engine/pokedex/pokedex_moves_page.asm`, `engine/pokedex/pokedex_evolution_page.asm`, earliest affected `8f3e51587` M3b / `717b91c46` M3d-4b.3 / `9a37f21ef` M5b):**
+   - `Pokedex_Calc_LvlMovesPtr` indexed `EvosAttacksPointers` directly with a live species handle and called `.SkipEvoBytes`, which terminated on the `$00` high byte of 16-bit evolution target words. `Pokedex_Calc_EggMovesPtr` indexed `EggMovePointers` with a live species handle. `Pokedex_Print_NextLvlMoves` and `Pokedex_Print_Egg_moves` read 1-byte move IDs and called `GetMoveName`.
+   - Related-interface audit also discovered 5 direct `EvosAttacksPointers` live-handle lookups in `pokedex_evolution_page.asm` causing evolving species to display `"Does Not Evolve"`.
+   - Fixed (`ab1654cfc`) by migrating all species learnset/evolution pointer lookups to `DynGetEvosAttacks`/`DynGetEggMoves`, skipping evolutions via `SkipSpeciesEvolutions`, and resolving 16-bit move words via `GetMoveWordName` (zero move-handle allocation) while restoring `wCurSpecies = [wTempSpecies]`.
+3. **Cross-owner Mail preservation on live save abort (`engine/pc/storage_transactions.asm`, `72b22ca92`):**
+   - `StorageRecoverCommitted` previously restored working spans 1–8 (`sStorageMail` + Factory/Tower/Link/Crystal/RTC) while preserving Span 0 (`sStorageDirectory`). Because `sStorageMail` is coupled to live `wPartyMons` (held `MAIL` items), rolling back Span 1 on a live save abort could desynchronise live Party Mail. Updated `StorageRecoverCommitted` to start at `StorageWorkingSpans + 14` (`ld b, 7`), preserving both Span 0 (`sStorageDirectory`) and Span 1 (`sStorageMail`) while rolling back Spans 2–8.
+4. **Noctowl Hypnosis (`DreamGazePokemon`) history:**
+   - Verified in git history (`c543b0a3a` pre-migration baseline and `ae62518d03`) that `DreamGazePokemon` was intentionally empty and `NOCTOWL` was commented out of `KeenEyePokemon`/`ZenFocusPokemon` before migration began. Left untouched.
+
+All 6 RGBDS 0.7.0 builds pass with 0 warnings (`johtofrontier.gbc` SHA-256 `470f1297708502e7c9c83cecd940ea2906d63cb7bc96bf43c95341087d36d0ee`, ROM free `483,753` B / `+108B` ROMX freed vs M8e-3R, ROM0 free `212` B unchanged, `+0B` linked RAM), **560 passed / 1 skipped / 1 xfailed / 0 failed** across all regression and new M8e-3R2 suites, and every gameplay/storage/facility/Move Reminder benchmark matches M8e-3R frame-for-frame. Final M8 acceptance remains suspended pending supervisor review and renewed owner playtesting.
+
 
 
 
