@@ -180,10 +180,10 @@ StorageLoadSelectedStatic::
 	call StorageRestoreSelectedCommitted
 	ret c
 StorageLoadRestoredStatic::
-	ld a, 1
+	ld a, [STORAGE_TARGET]
 	call StorageLoadGame
 	ret c
-	ld a, 1
+	ld a, [STORAGE_TARGET]
 	call StorageLoadPalettes
 	ret c
 	ld a, 1

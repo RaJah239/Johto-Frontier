@@ -941,6 +941,74 @@ StorageCommitDraft::
 	scf
 	ret
 
+; Alternating A/B ping-pong commit for production saves.
+; Preserves the previous committed generation in the peer slot instead of
+; eagerly mirroring on every commit. Falls back to mirroring automatically if
+; (1) the peer has no valid committed header (e.g. first save on blank SRAM)
+; or (2) post-commit free physical slots across A U B U Working <= MIN_MONDB_SLACK + 4.
+StorageCommitPingPong::
+	push af
+	xor a
+	ld [STORAGE_ALLOCATION_STATUS], a
+	ld [wStorageSessionMagic], a
+	ld [wStorageSessionMagic + 1], a
+	ld hl, wStorageSessionFlags
+	res 0, [hl]
+	res 1, [hl]
+	pop af
+	call StorageSelectImage
+	ret c
+	call StorageSealDraft
+	push af
+	xor a
+	ld [STORAGE_TX_PC_VALID], a
+	pop af
+	jr c, StorageCommitDraft.precommit_failure
+	call StorageImageBase
+	ld de, $1f
+	add hl, de
+	ld a, $a5
+.commit
+	ld [hl], a
+	cp [hl]
+	jr nz, StorageCommitDraft.precommit_failure
+	; Save newly committed bank (0 or 1) across peer header check & allocation build.
+	ld a, [STORAGE_TARGET]
+	push af
+	xor 1
+	call StorageSelectImage
+	call StorageImageBase
+	call StorageCheckCommittedHeader
+	jr c, .mirror_now
+	ld a, 3
+	call StorageBuildAdmittedAllocationMap
+	jr c, .degraded_pop
+	call StorageCountTotalFreeSlots
+	ld a, d
+	and a
+	jr nz, .keep_ping_pong
+	ld a, e
+	cp MIN_MONDB_SLACK + 5
+	jr c, .mirror_now
+.keep_ping_pong
+	pop af ; newly committed bank (0 or 1)
+	ld b, 1 ; bit 0: PC pools verified, ping-pong alternating
+	jmp StorageSessionRecordBank
+.mirror_now
+	pop af ; newly committed bank (0 or 1)
+	push af
+	call StorageMirrorAdmittedImage
+	jr c, .degraded_pop
+	ld a, 3
+	call StorageBuildAdmittedAllocationMap
+	jr c, .degraded_pop
+	pop af
+	ld b, 3 ; mirrored
+	jmp StorageSessionRecordBank
+.degraded_pop
+	pop af
+	jr StorageCommitDraft.degraded
+
 StorageRecoverCommitted::
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
@@ -965,6 +1033,31 @@ StorageRestoreSelectedCommitted:
 	ret c
 	ld a, 1
 	and a
+	ret
+
+; Healthy cold-load restore for a valid ping-pong A/B pair (G in A, G-1 in A^1).
+; Restores working SRAM directly from A without overwriting G-1, builds the
+; 4-root union allocation map (A U B U Working), and records session bank A.
+StorageRestorePingPongCommitted:
+	push af
+	xor a
+	ld [STORAGE_ALLOCATION_STATUS], a
+	ld [STORAGE_TX_PC_VALID], a
+	pop af
+	push af
+	call StorageSelectImage
+	ld a, 1
+	call StorageTransferWorking
+	jr c, .fail_pop
+	ld a, 3
+	call StorageBuildAdmittedAllocationMap
+	jr c, .fail_pop
+	pop af
+	ld b, 1
+	jmp StorageSessionRecordBank
+.fail_pop
+	pop af
+	scf
 	ret
 
 ; A recognizable committed future format/schema must not be erased by

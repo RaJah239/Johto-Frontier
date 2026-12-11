@@ -254,3 +254,16 @@ StorageCountPoolFree:
 	pop af
 	inc hl
 	ret
+
+; Count total free physical slots across Pool 0 + Pool 1 in STORAGE_ALLOCATION.
+; Enter/exit in WRAM5. Returns DE = free slot count (0..348). Clobbers A, BC, HL.
+StorageCountTotalFreeSlots::
+	ld a, 2
+	ldh [rSVBK], a
+	ld hl, STORAGE_ALLOCATION
+	ld de, 0
+	call StorageCountPoolFree
+	call StorageCountPoolFree
+	ld a, 5
+	ldh [rSVBK], a
+	ret

@@ -162,6 +162,18 @@ StorageProdLoad::
 	call StorageCheckStaticPayload
 	ret c
 	ld a, [STORAGE_TARGET]
+	push af
+	xor 1
+	call StorageSelectImage
+	call StorageImageBase
+	call StorageCheckCommittedHeader
+	pop bc ; B = selected bank
+	ld a, b
+	jr c, .restore_mirror
+	call StorageRestorePingPongCommitted
+	ret c
+	jr .live
+.restore_mirror
 	call StorageRestoreSelectedCommitted
 	ret c
 	jr .live
@@ -182,9 +194,13 @@ StorageProdLoad::
 	ld a, BATTLETOWER_WON_CHALLENGE
 	ld [sBattleTowerChallengeState], a
 .done
+	ld a, [wStorageSessionMagic]
+	cp $53
+	jr z, .session_ok
 	ld a, [STORAGE_ALLOCATION_STATUS]
 	cp $83
 	jr z, .record_session
+.session_ok
 	and a
 	ret
 .record_session
@@ -283,7 +299,7 @@ StorageScopedGroup:
 	jr c, StorageAbortTransaction
 StorageScopedCommit:
 	ld a, [STORAGE_TARGET]
-	call StorageCommitDraft
+	call StorageCommitPingPong
 	ret nc
 	cp 2
 	ret z
@@ -498,6 +514,18 @@ StorageCommittedBank:
 	jr z, .none
 	and 3
 	jr z, .none
+	ld a, [wStorageSessionMagic]
+	cp $53
+	jr nz, .from_mask
+	ld a, [wStorageSessionMagic + 1]
+	cp $56
+	jr nz, .from_mask
+	ld a, [wStorageSessionBank]
+	and a
+	ret
+.from_mask
+	ld a, [STORAGE_ALLOCATION_STATUS]
+	and 3
 	cp 1
 	ld a, 1
 	jr nz, .done
