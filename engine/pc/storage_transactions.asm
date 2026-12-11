@@ -80,33 +80,35 @@ StorageSelectCommittedImage::
 	ld a, 1
 	jmp StorageSelectImage
 .differ
-	; Images differ: validate envelopes first (cheaper than PC scans).
+	; Images differ: validate 32-byte headers first (prefix, schema, CRC16,
+	; guard, $a5 marker) so we can order newest-first without running two
+	; full 6,190-byte CRC32 envelopes on a healthy ping-pong pair.
 	xor a
 	call StorageSelectImage
 	call StorageImageBase
-	call StorageCheckEnvelope
+	call StorageCheckCommittedHeader
 	ld b, 0
-	jr c, .env_a
+	jr c, .hdr_a
 	inc b
-.env_a
+.hdr_a
 	push bc
 	ld a, 1
 	call StorageSelectImage
 	call StorageImageBase
-	call StorageCheckEnvelope
+	call StorageCheckCommittedHeader
 	pop bc
-	jr c, .env_ready
+	jr c, .hdr_ready
 	set 1, b
-.env_ready
+.hdr_ready
 	ld a, b
 	and a
 	jmp z, .none
 	cp 1
-	jr z, .only_b_env
+	jr z, .only_b_hdr
 	cp 2
-	jr z, .only_a_env
-	; Both envelopes valid (and bytes already known to differ).
-	; Compare generations into STORAGE_STAGE to order payload checks.
+	jr z, .only_a_hdr
+	; Both 32-byte headers are valid (and bytes already known to differ).
+	; Compare validated generations into STORAGE_STAGE to order full checks.
 	ld hl, $a608
 	ld de, STORAGE_STAGE
 	ld b, 4
@@ -136,35 +138,35 @@ StorageSelectCommittedImage::
 	jr z, .check_both_ambig ; equal generation with differing bytes
 	cp 1
 	jr z, .try_b_first
-	; A is strictly newer: if A's payload is valid, A wins regardless of B.
+	; A is strictly newer: validate A's full envelope+payload first.
 	ld a, 1
-	call .check_payload_bank
+	call StorageCheckImage
 	jr nc, .choose_a
 	xor a
-	call .check_payload_bank
+	call StorageCheckImage
 	jr nc, .choose_b
 	jr .none
 .try_b_first
-	; B is strictly newer: if B's payload is valid, B wins regardless of A.
+	; B is strictly newer: validate B's full envelope+payload first.
 	xor a
-	call .check_payload_bank
+	call StorageCheckImage
 	jr nc, .choose_b
 	ld a, 1
-	call .check_payload_bank
+	call StorageCheckImage
 	jr nc, .choose_a
 	jr .none
 .check_both_ambig
-	; Ambiguous generation or equal-generation mismatch: both payloads must be
-	; checked so a single valid image still wins while two valid images return 2.
+	; Ambiguous generation or equal-generation mismatch: both full images must
+	; be checked so a single valid image still wins while two valid return 2.
 	xor a
-	call .check_payload_bank
+	call StorageCheckImage
 	ld b, 0
 	jr c, .ambig_a
 	inc b
 .ambig_a
 	push bc
 	ld a, 1
-	call .check_payload_bank
+	call StorageCheckImage
 	pop bc
 	jr c, .ambig_done
 	set 1, b
@@ -177,19 +179,16 @@ StorageSelectCommittedImage::
 	cp 2
 	jr z, .choose_a
 	jr .ambiguous
-.only_b_env
+.only_b_hdr
 	xor a
-	call .check_payload_bank
+	call StorageCheckImage
 	jr nc, .choose_b
 	jr .none
-.only_a_env
+.only_a_hdr
 	ld a, 1
-	call .check_payload_bank
+	call StorageCheckImage
 	jr nc, .choose_a
 	jr .none
-.check_payload_bank
-	call StorageSelectImage
-	jmp StorageCheckImagePayload
 .choose_a
 	ld a, 1
 	jmp StorageSelectImage
@@ -267,10 +266,15 @@ StorageSessionInvalidate::
 	ld [wStorageSessionFlags], a
 	ret
 
-; Record Image A (bank 1, mirrored) as session-verified after full admission
-; or successful mirrored commit. Preserves A=1, Carry clear.
+; Record Image A (bank 1, mirrored) as session-verified.
 StorageSessionRecord::
 	ld a, 1
+	ld b, 3
+; Record committed bank A (0=B or 1=A) with flags B (1=ping-pong, 3=mirrored).
+; Returns A = committed bank, Carry clear.
+StorageSessionRecordBank::
+	push af
+	push bc
 	call StorageSelectImage
 	call StorageImageBase
 	ld de, 8
@@ -293,22 +297,24 @@ StorageSessionRecord::
 	inc de
 	dec b
 	jr nz, .copy_crc
-	ld a, 1
+	pop bc
+	pop af
 	ld [wStorageSessionBank], a
-	ld a, 3 ; bit 0: PC pools verified, bit 1: mirrors identical
+	ld c, a
+	ld a, b
 	ld [wStorageSessionFlags], a
 	ld a, $53 ; 'S'
 	ld [wStorageSessionMagic], a
 	ld a, $56 ; 'V'
 	ld [wStorageSessionMagic + 1], a
-	ld a, 1
+	ld a, c
 	and a
 	ret
 
-; Warm-session source selection for StorageBeginTransaction.
-; Verifies magic, bank, full Image A envelope (CRC16 + body CRC32), and header
-; generation/CRC match against wStorageSession*. Falls back to full
-; StorageSelectCommittedImage on any mismatch or missing session state.
+; Warm-session source selection for StorageBeginTransaction / Incremental.
+; Supports alternating committed bank 0 (B) or 1 (A). Verifies magic, PC-pool
+; verified flag, full envelope (CRC16 + body CRC32), and generation/CRC match.
+; Falls back to full StorageSelectCommittedImage on any mismatch.
 StorageSelectSessionFast:
 	ld a, [wStorageSessionMagic]
 	cp $53
@@ -317,14 +323,12 @@ StorageSelectSessionFast:
 	cp $56
 	jr nz, .fallback
 	ld a, [wStorageSessionFlags]
-	and 3
-	cp 3
-	jr nz, .fallback
+	bit 0, a ; PC pools verified
+	jr z, .fallback
 	ld a, [wStorageSessionBank]
-	cp 1
-	jr nz, .fallback
-	; Select Image A and verify its complete envelope (prefix, schema, CRC16,
-	; guard, $a5 marker, and 6,190-byte body CRC32).
+	cp 2
+	jr nc, .fallback
+	; Select committed bank (0 or 1) and verify its complete envelope.
 	call StorageSelectImage
 	jr c, .fallback
 	call StorageImageBase
@@ -357,7 +361,7 @@ StorageSelectSessionFast:
 	inc de
 	dec b
 	jr nz, .cmp_crc
-	ld a, 1
+	ld a, [wStorageSessionBank]
 	and a
 	ret
 .fallback

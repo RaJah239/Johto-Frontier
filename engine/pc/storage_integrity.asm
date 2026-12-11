@@ -149,6 +149,12 @@ StorageCheckUncommittedHeader::
 	ret c
 	jr StorageCheckEnvelopeCRCBytes
 
+; Verify a committed 32-byte header (marker=$a5, prefix, schema, CRC16, guard)
+; without running the 6,190-byte body CRC32.
+StorageCheckCommittedHeader::
+	ld b, $a5
+	jr StorageCheckHeaderCommon
+
 ; Preserves HL on success; clobbers A, BC, DE. Carry set on header mismatch.
 StorageCheckHeaderCommon:
 	push hl
