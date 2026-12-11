@@ -12,17 +12,17 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: 2f7a4d495 (M8e-2a approved; M8e-1 at ba9a91261; M8d at 6203838c4; M8c at e078f993d; M8b at 99cb4c32c; M8a at a4c0daa8a; M0-M7 at 2876c9e5e, Pokédex fixes at 95701b9d5)
-Current checkpoint: M8e-2b (A1 session verification + incremental GF(2) CRC32 + refined M8e-2c ping-pong design) done, awaiting review. M8e-2c not started
+Last approved baseline: 9d94cb754 (M8e-2b provisionally approved; M8e-2a at 2f7a4d495; M8e-1 at ba9a91261; M8d at 6203838c4; M8c at e078f993d; M8b at 99cb4c32c; M8a at a4c0daa8a; M0-M7 at 2876c9e5e, Pokédex fixes at 95701b9d5)
+Current checkpoint: M8e-2c (ping-pong A/B save architecture + independent incremental write verification + bounded auto-mirror) done, awaiting review. M8e-2d not started
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M8e-2b done, awaiting review; see the M8e-2b section at the end. M8e-2c not started
-Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c approved at e078f993d, M8d approved at 6203838c4, M8e-1 approved at ba9a91261, M8e-2a approved at 2f7a4d495, M8e-2b complete (A1 session verification + incremental GF(2) CRC32 with eager mirroring retained; refined M8e-2c ping-pong & auto-mirror design ready). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
-Last completed task: M8e-2b (A1 12B WRAM5 session verification + 4B wStorageDraftCRC + 1,664B GF(2) shift matrices for incremental CRC32; full-PC unchanged save 95f->43f, full-PC SaveOptions 90f->31f, live Tower/Factory opponent save 104f->39f; PC dependence +48f->+3f; 319/319 storage/oracle/facility/smoke tests passing)
-Current production benchmark (M8e-2b): 27 / 9 / 9 / 191 frames (unchanged); empty/full unchanged save 40f/43f (player 45f/48f), empty/full SaveOptions 28f/31f, live Tower/Factory opponent save 36f/39f
-Build status: Production ROM SHA-256 `1b7e2ebde908c621c2c2252b734f7e6b6a84e634b6f39b3c4967a36c18795837` (485,467 bytes ROM free, 212 bytes ROM0 free / 169 bytes contiguous, +16 bytes WRAM5 within 16B allowance, +0 HRAM/SRAM)
+Phase: M8e-2c done, awaiting review; see the M8e-2c section at the end. M8e-2d not started
+Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c approved at e078f993d, M8d approved at 6203838c4, M8e-1 approved at ba9a91261, M8e-2a approved at 2f7a4d495, M8e-2b approved at 9d94cb754, M8e-2c complete (alternating A/B ping-pong commits, newest-first header selection, 4-root union allocation with bounded auto-mirror at free <= 14, independent incremental capture write verification, ping-pong cold load). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
+Last completed task: M8e-2c (Gap 2A independent capture verification, newest-first header selection, alternating A/B ping-pong commits & cold load, bounded auto-mirror fallback; empty/full SaveOptions 17f/22f, unchanged manual save 29f/34f, live Tower/Factory opponent save 24f/29f, cold load 24f/80f; 323/323 storage/oracle/ping-pong/facility/smoke tests passing)
+Current production benchmark (M8e-2c): 27 / 9 / 9 / 191 frames (unchanged); empty/full SaveOptions 17f/22f, unchanged manual save 29f/34f (player 32f/38f), live Tower/Factory opponent save 24f/29f, cold load 24f/52f/80f
+Build status: Production ROM SHA-256 `185bce93f0c0823e0eb8d7810f552d4d4cc2f22b258d3a64e7c481afcde333c6` (484,996 bytes ROM free, 212 bytes ROM0 free / 169 bytes contiguous, +0 additional RAM beyond M8e-2b's 16B WRAM5)
 PC expansion: postponed until after M9; all 320 PC slots are preserved
 
 The shipped ROM keeps the live species byte as a handle (1..100) or EGG; the
@@ -52,7 +52,7 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
 - [x] M7 — Integration audit (approved at 2876c9e5e)
 - [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b approved at 99cb4c32c; M8c approved at e078f993d; M8d-1 approved at 3560c59fc; M8d-2 approved at e9a2b2c90; M8d-3 done, awaiting review; M8e-1/M8e-2/M8e-3 pending for player-facing save and facility latency)
   - [x] M8e-1 — Detailed player-facing latency investigation and profiling (approved at ba9a91261)
-  - [ ] M8e-2 — Targeted storage and facility latency optimisation (M8e-2a approved at 2f7a4d495; M8e-2b done, awaiting review; M8e-2c/2d pending)
+  - [ ] M8e-2 — Targeted storage and facility latency optimisation (M8e-2a approved at 2f7a4d495; M8e-2b approved at 9d94cb754; M8e-2c done, awaiting review; M8e-2d pending)
   - [ ] M8e-3 — Consolidated latency verification and owner playtesting
 - [ ] M9 — Final acceptance
 
@@ -2122,3 +2122,26 @@ repeats, CGB double speed, active interrupts, locked RTC, directly measured `gb.
 - Memory & builds: Production ROM SHA-256 `1b7e2ebde908c621c2c2252b734f7e6b6a84e634b6f39b3c4967a36c18795837`; all 6 RGBDS 0.7.0 builds (`production`, `movedev`, `fixtures`, `static`, `staticmoves`, `tests/storage/storage.gbc`) build cleanly with zero warnings; total ROM free `485,467` B (`-2,298B` ROMX), ROM0 free `212` B (`169` B contiguous, `+0B`), WRAM5 `+16B` (`18B` remaining free), `+0B` WRAM0/HRAM/SRAM.
 - Verification: `test_m8e2b.py` (2/2: assembly CRC32 oracle bit-for-bit vs `zlib.crc32` + `StorageCRC32`; A1 lifecycle + Image A & PC-record corruption non-legitimisation + COW parity repair), `test_storage_images.py` (301/301 incl. `test_exclusive_layout_and_unchanged_live_ram`), `test_m8b2.py` + `test_smoke.py` (14/14), `benchmark.py --repeats 3` (`27 / 9 / 9 / 191`). Move Reminder (`32f`) and battle code untouched. Known Gauntlet EXP xfail and 2 M8b items retained for M9.
 - Next task: stop for supervisor review of M8e-2b and refined M8e-2c ping-pong design before beginning M8e-2c.
+
+### M8e-2c — Ping-pong A/B save architecture (done, awaiting review)
+
+- Starting commit: `9d94cb754` (provisionally approved M8e-2b).
+- Implementation commits:
+  - `4b27c21cb` — **M8e-2b Gap 2A fix:** Added `StorageVerifyWorkingSpans`, `StorageVerifyOptionsSpans`, and `StorageVerifyTowerFactorySpans` to independently verify all written incremental capture bytes against their live/working sources before updating `wStorageDraftCRC`.
+  - `6c500e93c` — Added `StorageCheckCommittedHeader` newest-first generation ordering in `StorageSelectCommittedImage.differ` and alternating A/B (`bank 0` or `1`) session verification (`StorageSessionRecordBank`, `StorageSelectSessionFast`).
+  - `a7b8490e2` — Implemented alternating A/B ping-pong commits, `StorageCountTotalFreeSlots`, 4-root union allocation (`StorageBuildAdmittedAllocationMap(3)`), bounded post-commit auto-mirror (`free <= MIN_MONDB_SLACK + 4 = 14`), ping-pong cold load (`StorageRestorePingPongCommitted`), and updated `StorageLoadRestoredStatic` & `StorageCommittedBank` to use the active alternating bank.
+  - Aligned production `StorageCommitDraft` to ping-pong (keeping standalone `STORAGE_FIXED_SECTION` eager-mirrored for isolated mirror tests) and added `tests/emulator/test_m8e2c.py`.
+- Measured M8e-2c performance (CGB double speed, active interrupts, 3 repeats; M8e-1 → M8e-2b → M8e-2c):
+  - Empty-PC `SaveOptions`: `58f → 28f →` **`17f`** (`2.46M` cyc, `3.4×` faster than M8e-1)
+  - Full-PC `SaveOptions`: `107f → 31f →` **`22f`** (`3.14M` cyc, `4.9×` faster than M8e-1)
+  - Empty-PC unchanged save: `65f → 40f →` **`29f`** (`4.12M` cyc; player `73f → 45f →` **`32f`**)
+  - Full-PC unchanged save: `114f → 43f →` **`34f`** (`4.79M` cyc; player `128f → 48f →` **`38f`**)
+  - Full-PC 1-mon edit: `159f → 88f →` **`79f`** (`11.14M` cyc)
+  - Cold load (empty / partial / full): `48f/75f/103f → 42f/70f/98f →` **`24f / 52f / 80f`** (`-23f` to `-24f`!)
+  - Live Tower/Factory opponent save (`CopyBTTrainer` / `BattleFactory_SaveTeam`): `67f/122f → 36f/39f →` **`24f` empty / `29f–30f` full** (`4.2×` faster full PC!)
+  - Live Tower defeat save: `74f/129f → 46f/49f →` **`33f` (`216f` tot) / `39f` (`216f` tot)**
+  - Live Tower quick-save & quit: `68f/125f → 37f/41f →` **`26f` (`144f` tot) / `31f` (`168f` tot)**
+- Remaining bottlenecks (Section 12): In empty `SaveOptions` (`17f`), `~8.5f` is Image A/B source `StorageCheckEnvelope` (full 6,190B CRC32), `~3.7f` is `StorageCopySelectedToDraft` (6,222B copy), and `~4.8f` is `StorageCheckOwnerPayload` + `StorageBuildAdmittedAllocationMap(3)` + capture/header. Reaching `4–6f` scoped / `7–10f` manual would require either skipping full source CRC32 on warm sessions (needs explicit owner approval of the trust-boundary trade-off) or a faster CRC32 / smaller image copy.
+- Memory & builds: Production ROM SHA-256 `185bce93f0c0823e0eb8d7810f552d4d4cc2f22b258d3a64e7c481afcde333c6`; all 6 RGBDS 0.7.0 builds clean with zero warnings; total ROM free `484,996` B (`-471B` ROMX vs M8e-2b), ROM0 free `212` B (`169` B contiguous, `+0B`), `+0B` linked RAM beyond M8e-2b's 16B WRAM5.
+- Verification: **323/323 passed** (`test_m8e2c.py` 4/4, `test_m8e2b.py` 2/2, `test_m8b2.py` 13/13, `test_smoke.py` 1/1, `test_storage_images.py` 303/303), `benchmark.py --repeats 3` (`27 / 9 / 9 / 191`), `benchmark_storage.py`, `benchmark_facilities.py --repeats 3`. Known Gauntlet EXP xfail and 2 M8b items retained for M9.
+- Next task: stop for supervisor review of M8e-2c before beginning M8e-2d.

@@ -3550,6 +3550,15 @@ Implemented A1 (`5e9432a48`) and incremental GF(2) CRC32 (`af08674c1`) with eage
   - **Bounded auto-mirror policy:** Triggered **post-commit** inside `StorageCommitDraft` ONLY when a commit modified PC records AND `free_slots <= MIN_MONDB_SLACK + 4` (i.e. `<= 8` free slots remaining across `G ∪ (G+1)`). When triggered, `StorageCommitDraft` runs `StorageMirrorAdmittedImage` (`+12.3f`, rare — only after `>= 20` PC edits in a single full-PC save cycle!), replacing `G` with an identical copy of `G+1` and restoring all `28` spare slots atomically (recoverable if interrupted because `G+1` is already committed!).
   - For all ordinary saves and all facility/options saves (which never allocate PC records), auto-mirror NEVER triggers (`0%` frequency), eliminating the `12.3f` eager mirror AND enabling ping-pong `StorageSelectCommittedImage` (newest-first generation ordering without comparing 6,222B). No architectural blocker remains.
 
+## M8e-2c — Ping-pong A/B save architecture
+
+Implemented Gap 2A independent capture write verification (`4b27c21cb`), newest-first header selection & alternating A/B session state (`6c500e93c`), and alternating A/B ping-pong commits + bounded auto-mirror + ping-pong cold load (`a7b8490e2`, `185bce93f0c0823e0eb8d7810f552d4d4cc2f22b258d3a64e7c481afcde333c6`, `484,996` B ROM free, `+0B` ROM0, `+0B` additional RAM):
+
+- **Measured ping-pong results (M8e-1 → M8e-2c):** Empty/full `SaveOptions` `58f/107f → 17f/22f` (`3.4×–4.9×` faster); empty/full unchanged manual save `65f/114f → 29f/34f` (player `73f/128f → 32f/38f`); live Tower/Factory opponent save `67f/122f → 24f/29f`; Tower defeat `74f/129f → 33f/39f`; Tower quick-save/quit `68f/125f → 26f/31f`; cold load `48f/75f/103f → 24f/52f/80f`.
+- **4-root allocation & auto-mirror:** `MIN_MONDB_SLACK = 10` (28 spare slots across 348 physical slots). `StorageCommitDraft` builds `StorageBuildAdmittedAllocationMap(3)` (`A ∪ B ∪ W`) and triggers atomic post-commit auto-mirror only when `free <= MIN_MONDB_SLACK + 4` (`<= 14` free slots, verified in `test_m8e2c.py` via 15 edits on a 320-slot PC). `323/323` storage/oracle/ping-pong/facility/smoke tests and `27 / 9 / 9 / 191` gameplay benchmarks pass cleanly.
+- **Remaining latency breakdown (`17f` empty `SaveOptions`, `24f` empty opponent save, `29f` empty manual save):** `~8.5f` source `StorageCheckEnvelope` (6,190B CRC32), `~3.7f` `StorageCopySelectedToDraft` (6,222B copy), `~2.5f` `StorageCheckOwnerPayload` + `StorageBuildAdmittedAllocationMap(3)`, plus `~8.5f` draft body CRC32 on manual `StorageProdSaveFull`. Reaching `4–6f` scoped / `7–10f` manual would require either (a) skipping full source `StorageCheckEnvelope` on warm sessions (trust-boundary decision for supervisor/owner) or (b) incremental CRC32 for `SaveBody` + faster unrolled copy.
+
+
 
 
 
