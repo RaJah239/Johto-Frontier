@@ -260,10 +260,12 @@ StorageChooseAdmittedImages:
 ; Invalidated on boot/reset (ClearWRAM), preview, load, new-game, abort,
 ; repair, commit entry, and any validation mismatch.
 StorageSessionInvalidate::
+IF !DEF(STORAGE_FIXED_SECTION)
 	xor a
 	ld [wStorageSessionMagic], a
 	ld [wStorageSessionMagic + 1], a
 	ld [wStorageSessionFlags], a
+ENDC
 	ret
 
 ; Record Image A (bank 1, mirrored) as session-verified.
@@ -273,6 +275,10 @@ StorageSessionRecord::
 ; Record committed bank A (0=B or 1=A) with flags B (1=ping-pong, 3=mirrored).
 ; Returns A = committed bank, Carry clear.
 StorageSessionRecordBank::
+IF DEF(STORAGE_FIXED_SECTION)
+	and a
+	ret
+ELSE
 	push af
 	push bc
 	call StorageSelectImage
@@ -310,12 +316,16 @@ StorageSessionRecordBank::
 	ld a, c
 	and a
 	ret
+ENDC
 
 ; Warm-session source selection for StorageBeginTransaction / Incremental.
 ; Supports alternating committed bank 0 (B) or 1 (A). Verifies magic, PC-pool
 ; verified flag, full envelope (CRC16 + body CRC32), and generation/CRC match.
 ; Falls back to full StorageSelectCommittedImage on any mismatch.
 StorageSelectSessionFast:
+IF DEF(STORAGE_FIXED_SECTION)
+	jmp StorageSelectCommittedImage
+ELSE
 	ld a, [wStorageSessionMagic]
 	cp $53
 	jr nz, .fallback
@@ -366,6 +376,7 @@ StorageSelectSessionFast:
 	ret
 .fallback
 	jmp StorageSelectCommittedImage
+ENDC
 
 ; Incremental transaction start: selects committed source (warm session fast
 ; path with full Image A envelope check, or full fallback), copies to draft,
@@ -405,8 +416,10 @@ StorageBeginTransaction::
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
 	ld [STORAGE_TX_PC_VALID], a
+IF !DEF(STORAGE_FIXED_SECTION)
 	ld hl, wStorageSessionFlags
 	res 2, [hl]
+ENDC
 	call StorageSelectSessionFast
 	ret c
 	call StorageCopySelectedToDraft
@@ -638,8 +651,10 @@ StorageGeneratePoolMetadata:
 	bit 0, a
 	jr nz, .next_pool
 .do_scan
+IF !DEF(STORAGE_FIXED_SECTION)
 	ld hl, wStorageSessionFlags
 	res 2, [hl] ; PC pool parity/CRC rewritten -> require full body CRC32
+ENDC
 	ld a, [STORAGE_TARGET]
 	call StorageScanPool
 	ret c
@@ -843,6 +858,7 @@ StorageSealDraft:
 	ld [hli], a
 	dec b
 	jr nz, .schema_zero
+IF !DEF(STORAGE_FIXED_SECTION)
 	ld a, [wStorageSessionFlags]
 	bit 2, a
 	jr z, .full_body_crc
@@ -857,6 +873,7 @@ StorageSealDraft:
 	ld a, [wStorageDraftCRC + 3]
 	ld [STORAGE_CRC + 3], a
 	jr .write_body_crc_start
+ENDC
 .full_body_crc
 	ld de, $20
 	call StorageOffsetPointer
@@ -889,15 +906,62 @@ StorageSealDraft:
 	; from SRAM above and untouched by header writes; verify all 32 header bytes
 	; (marker=0, prefix, schema, CRC16, guard, and body CRC32 readback).
 	call StorageImageBase
+IF DEF(STORAGE_FIXED_SECTION)
+	jmp StorageCheckUncommittedEnvelope
+ELSE
 	jmp StorageCheckUncommittedHeader
+ENDC
 
 ; Carry/A: 1 precommit failure, 2 committed but degraded redundancy.
 ; A degraded result disables allocation until redundancy repair succeeds.
+; Production uses alternating A/B ping-pong commits (with bounded auto-mirror);
+; standalone storage test ROM retains eager mirroring for isolated mirror tests.
 StorageCommitDraft::
+IF DEF(STORAGE_FIXED_SECTION)
 	push af
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
-	; Clear session magic/bits 0-1 now; preserve bit 2 (DRAFT_CRC_VALID) for StorageSealDraft.
+	pop af
+	call StorageSelectImage
+	ret c
+	call StorageSealDraft
+	push af
+	xor a
+	ld [STORAGE_TX_PC_VALID], a
+	pop af
+	jr c, .precommit_failure
+	call StorageImageBase
+	ld de, $1f
+	add hl, de
+	ld a, $a5
+.commit
+	ld [hl], a
+	cp [hl]
+	jr nz, .precommit_failure
+	ld a, [STORAGE_TARGET]
+	call StorageMirrorAdmittedImage
+	jr c, .degraded
+	ld a, 1
+	call StorageSelectImage
+	call StorageBuildMirroredAllocationMap
+	jr c, .degraded
+	ld a, 1
+	and a
+	ret
+.precommit_failure
+	ld a, 1
+	scf
+	ret
+.degraded
+	xor a
+	ld [STORAGE_ALLOCATION_STATUS], a
+	ld a, 2
+	scf
+	ret
+ELSE
+	push af
+	xor a
+	ld [STORAGE_ALLOCATION_STATUS], a
 	ld [wStorageSessionMagic], a
 	ld [wStorageSessionMagic + 1], a
 	ld hl, wStorageSessionFlags
@@ -920,58 +984,6 @@ StorageCommitDraft::
 	ld [hl], a
 	cp [hl]
 	jr nz, .precommit_failure
-	; The complete invalid image was just reread/admitted. Only its marker
-	; changed, and readback succeeded. Keep that proof within this freeze.
-	ld a, [STORAGE_TARGET]
-	call StorageMirrorAdmittedImage
-	jr c, .degraded
-	ld a, 1
-	call StorageSelectImage
-	call StorageBuildMirroredAllocationMap
-	jr c, .degraded
-	jmp StorageSessionRecord
-.precommit_failure
-	ld a, 1
-	scf
-	ret
-.degraded
-	xor a
-	ld [STORAGE_ALLOCATION_STATUS], a
-	ld a, 2
-	scf
-	ret
-
-; Alternating A/B ping-pong commit for production saves.
-; Preserves the previous committed generation in the peer slot instead of
-; eagerly mirroring on every commit. Falls back to mirroring automatically if
-; (1) the peer has no valid committed header (e.g. first save on blank SRAM)
-; or (2) post-commit free physical slots across A U B U Working <= MIN_MONDB_SLACK + 4.
-StorageCommitPingPong::
-	push af
-	xor a
-	ld [STORAGE_ALLOCATION_STATUS], a
-	ld [wStorageSessionMagic], a
-	ld [wStorageSessionMagic + 1], a
-	ld hl, wStorageSessionFlags
-	res 0, [hl]
-	res 1, [hl]
-	pop af
-	call StorageSelectImage
-	ret c
-	call StorageSealDraft
-	push af
-	xor a
-	ld [STORAGE_TX_PC_VALID], a
-	pop af
-	jr c, StorageCommitDraft.precommit_failure
-	call StorageImageBase
-	ld de, $1f
-	add hl, de
-	ld a, $a5
-.commit
-	ld [hl], a
-	cp [hl]
-	jr nz, StorageCommitDraft.precommit_failure
 	; Save newly committed bank (0 or 1) across peer header check & allocation build.
 	ld a, [STORAGE_TARGET]
 	push af
@@ -1007,7 +1019,17 @@ StorageCommitPingPong::
 	jmp StorageSessionRecordBank
 .degraded_pop
 	pop af
-	jr StorageCommitDraft.degraded
+.degraded
+	xor a
+	ld [STORAGE_ALLOCATION_STATUS], a
+	ld a, 2
+	scf
+	ret
+.precommit_failure
+	ld a, 1
+	scf
+	ret
+ENDC
 
 StorageRecoverCommitted::
 	xor a

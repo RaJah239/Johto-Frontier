@@ -189,15 +189,20 @@ def test_a1_session_lifecycle_and_corruption_safeguards():
         assert m["StorageScanPool"]["calls"] == 2
         assert bytes([g.gb.memory[5, wMagic], g.gb.memory[5, wMagic + 1]]) == b"SV"
 
-        # 6. Silent corruption of Image A payload (unchanged header) MUST NOT be legitimised:
-        #    - StorageSelectSessionFast runs StorageCheckEnvelope on Image A, catches the corruption,
-        #      falls back to full StorageSelectCommittedImage (which selects intact Image B!),
-        #      and repairs Image A cleanly with the original uncorrupted byte!
-        orig_byte = g.gb.memory[1, 0xA200]
-        g.gb.memory[1, 0xA200] = orig_byte ^ 0x55
+        # 6. Silent corruption of the active committed image payload (unchanged header) MUST NOT be legitimised:
+        #    - StorageSelectSessionFast runs StorageCheckEnvelope on the active bank, catches the corruption,
+        #      falls back to full StorageSelectCommittedImage (which selects the intact peer!),
+        #      and commits cleanly from the intact peer without legitimising the corrupted byte!
+        _, wSessBank = g.symbol("wStorageSessionBank")
+        active_bank = g.gb.memory[5, wSessBank]
+        active_base = 0xA000 if active_bank == 1 else 0xA600
+        orig_byte = g.gb.memory[active_bank, active_base + 0x200]
+        g.gb.memory[active_bank, active_base + 0x200] = orig_byte ^ 0x55
         m = call_measured(g, "StorageProdSaveOptions", watch_names=("StorageScanPool",))
-        assert m["StorageScanPool"]["calls"] == 2, "Corrupted Image A must trigger full fallback!"
-        assert g.gb.memory[1, 0xA200] == orig_byte, "Fallback must recover original byte from Image B, never legitimise corruption!"
+        assert m["StorageScanPool"]["calls"] >= 2, "Corrupted active image must trigger full fallback!"
+        new_bank = g.gb.memory[5, wSessBank]
+        new_base = 0xA000 if new_bank == 1 else 0xA600
+        assert g.gb.memory[new_bank, new_base + 0x200] == orig_byte, "Fallback must recover original byte from peer, never legitimise corruption!"
         assert bytes([g.gb.memory[5, wMagic], g.gb.memory[5, wMagic + 1]]) == b"SV"
 
         # 7. Silent corruption of an allocated PC record (unchanged directory):

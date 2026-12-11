@@ -299,7 +299,7 @@ StorageScopedGroup:
 	jr c, StorageAbortTransaction
 StorageScopedCommit:
 	ld a, [STORAGE_TARGET]
-	call StorageCommitPingPong
+	call StorageCommitDraft
 	ret nc
 	cp 2
 	ret z
