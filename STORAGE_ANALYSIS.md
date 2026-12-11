@@ -1,37 +1,282 @@
 # Storage project analysis — living technical record
 
-## Baseline facts to verify
-See STORAGE_PROJECT.md and the completed PORT_* documents. Current 348 × 47 B physical record pool cannot fit 360 visible records, let alone 28 spare. At unchanged record size and spare count, 388 records require 1,880 B more than 348, plus metadata changes; SRAM free is reportedly only 134 B. This arithmetic is a preliminary lower bound for that design, not a proven final layout.
+## Baseline verification (S0)
+Verified against the actual repository on branch `research/storage-360` (branched from `7cb88016b`, preserving `codex/16bit-migration` and tag `16bit-migration-complete`):
+- Accepted implementation tag: `16bit-migration-complete` → `4e10873b190b1cb7df531f27f21b14256ccf1e47`
+- Closure documentation commit: `3cf16473f` (`Record formal M9 acceptance and close 16-bit migration`)
+- Storage project docs commit: `7cb88016b` (`storage files`)
+- Original pre-migration reference commit: `c543b0a3a8995047968e9d00cb8e1174d725341b`
+- Toolchain: RGBDS `v0.7.0` (`/usr/local/bin/rgbasm`), Python `3.12.3` (`.venv/bin/python`) under WSL
+- Accepted production ROM (`johtofrontier.gbc`): SHA-256 `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (exact match)
+  - `johtofrontier.sym`: SHA-256 `aa4ea62057f9dae319093142e940b196be4f524b6ce73c2df6b5ec5736c8e564`
+  - `johtofrontier.map`: SHA-256 `013eb0f99c5127536f6f1c3a6f5cb92ceb939b1705c03a9c6c21318c3e96e616`
+- Isolated original pre-migration ROM (`/tmp/jf_orig/johtofrontier.gbc` from `c543b0a3a`): SHA-256 `190ba582a96c2bb933e08d0d6a68b01c4a2a87f05a47ca54817bdb06713ae542`
+- Build configurations retained (`Makefile`): `product` (`-D DYNAMIC_SPECIES -D DYNAMIC_MOVES`), `debug`, `fixtures`, `static`, `movedev`, `staticmoves`, plus standalone `tests/storage/storage.gbc`.
+
+---
 
 ## S0 evidence
-### Exact memory map
-| Bank | Region/owner | Start/end | Bytes | Alignment/reserved | Lifetime | Evidence |
-|---|---|---|---|---|---|---|
-| Pending | | | | | | |
 
-### Record encoding and legal ranges
-Document each field, current width, legal range, worst-case combinations, encoding/decoding proof and version compatibility. Identify non-compressible worst-case records. No average-case compression assumptions for fixed guaranteed capacity.
+### 1. Exact memory map
 
-### Directory, box and index audit
-List each implementation site and invariant affected by 18 boxes, 360 visible slots, physical slot count, bitmaps, bank selectors, bounds and counters.
+#### SRAM (32,768 B across 4 × 8,192 B banks; 32,634 B used / 134 B free)
+| Bank | Region / owner | Start–end | Bytes | Alignment / reserved | Lifetime | Evidence |
+|---|---|---|---:|---|---|---|
+| SRAM 0 | `Scratch` (`sScratch`, `sPaddedEnemyFrontpic`, `sDexGridPicSprite`, `sDexGridLabel`) | `$a000–$a5ff` | 1,536 | `$a000` fixed; 16-byte aligned for GDMA (`assert @ <= $a600`) | Volatile graphics scratch | `ram/sram.asm:4-21`, `johtofrontier.map` |
+| SRAM 0 | `Storage Image B` (`sImageB`) | `$a600–$be4d` | 6,222 | Fixed `$a600`; `$184e` B | Persistent committed/draft image | `ram/storage_images.asm:33-34` |
+| SRAM 0 | `Storage Working Team` (`sStorageTeam` / `sBattleFactoryTeam`) | `$be4e–$bff9` | 428 | Fixed `$be4e`; `assert @ == $bffa` | Disposable working Factory team | `ram/storage_images.asm:35-38` |
+| SRAM 0 | Free | `$bffa–$bfff` | **6** | — | Unused | `johtofrontier.map` (`TOTAL EMPTY: $0006`) |
+| SRAM 1 | `Storage Image A` (`sImageA`) | `$a000–$b84d` | 6,222 | Fixed `$a000`; `$184e` B | Persistent committed/draft image | `ram/storage_images.asm:40-41` |
+| SRAM 1 | `sStorageDirectory` (`sNewBox1..16`, 16 × 33 B `newbox`) | `$b84e–$ba5d` | 528 | Fixed `$b84e`; 4 unused bits/box in `Banks` byte 2 | Disposable working PC directory | `ram/storage_images.asm:44-48` |
+| SRAM 1 | `sStorageMail` (6 party + 1 count + 10 mailbox × 48 B) | `$ba5e–$bd5e` | 769 | Contiguous; 47B `mailmsg` + 1B species high | Disposable working Mail | `ram/storage_images.asm:51-61` |
+| SRAM 1 | `sStorageOffers` (`sBattleFactoryOffers`) | `$bd5f–$bf0a` | 428 | Contiguous | Disposable working Factory offers | `ram/storage_images.asm:62-63` |
+| SRAM 1 | `sStorageFactoryControls` | `$bf0b–$bf16` | 12 | Contiguous | Disposable working Factory state | `ram/storage_images.asm:64-75` |
+| SRAM 1 | `sStorageTower` (controls + 6 × 2B remembered opponents) | `$bf17–$bf2a` | 20 | Contiguous | Disposable working Tower state | `ram/storage_images.asm:77-91` |
+| SRAM 1 | `sStorageLink` (wins/losses/draws + link battle records) | `$bf2b–$bf8a` | 96 | Contiguous | Disposable working Link stats | `ram/storage_images.asm:92-102` |
+| SRAM 1 | `sStorageCrystal` (`sGSBallFlag`, `sCrystalData`, backup) | `$bf8b–$bf93` | 9 | Contiguous | Disposable working Crystal flags | `ram/storage_images.asm:103-107` |
+| SRAM 1 | `sStorageRTC` (`sRTCStatusFlags` + 5B `sFakeRTC`) | `$bf94–$bf99` | 6 | Contiguous | Disposable working RTC state | `ram/storage_images.asm:108-111` |
+| SRAM 1 | `sStorageStack` (`sStackTop`) | `$bf9a–$bf9b` | 2 | `assert @ == $bf9c` (not in `StorageWorkingSpans`) | Legacy stack save slot | `ram/storage_images.asm:112-114` |
+| SRAM 1 | Free | `$bf9c–$bfff` | **100** | — | Unused | `johtofrontier.map` (`TOTAL EMPTY: $0064`) |
+| SRAM 2 | `Storage Pool 2` (`sStoragePool2`, 174 × 47 B) | `$a000–$bff1` | 8,178 | Fixed `$a000`; `assert @ == $bff2` | Immutable COW PC records (Pool 0) | `ram/storage_images.asm:116-118` |
+| SRAM 2 | Free | `$bff2–$bfff` | **14** | — | Unused | `johtofrontier.map` (`TOTAL EMPTY: $000e`) |
+| SRAM 3 | `Storage Pool 3` (`sStoragePool3`, 174 × 47 B) | `$a000–$bff1` | 8,178 | Fixed `$a000`; `assert @ == $bff2` | Immutable COW PC records (Pool 1) | `ram/storage_images.asm:119-121` |
+| SRAM 3 | Free | `$bff2–$bfff` | **14** | — | Unused | `johtofrontier.map` (`TOTAL EMPTY: $000e`) |
 
-### Timing breakdown
-| Route / occupancy | Routine | Inclusive cycles | Exclusive cycles | Frames | Repeats | ROM hash |
-|---|---|---|---|---|---|---|
-| Pending | | | | | | |
+#### `storage_image` internal layout (6,222 B = `$184e`, duplicated in SRAM 0 and SRAM 1 = 12,444 B)
+| Offset | Sub-region | Bytes | Contents & persistent owner |
+|---|---|---:|---|
+| `$0000–$001f` | `Header` | 32 | `$00–$03` `"JF16"`, `$04–$05` fmt `1,0`, `$06–$07` len `$184e`, `$08–$0b` 32b LE generation, `$0c–$0f` schema `1,0,0,0`, `$10–$13` Body CRC32 (`$20..$184d`, 6,190 B), `$14–$17` Pool 0 CRC32, `$18–$1b` Pool 1 CRC32, `$1c–$1d` Header CRC16 (`$00..$1b`), `$1e` guard `$5a`, `$1f` commit `$00`/`$a5` |
+| `$0020–$0026` | `Options` | 7 | `wOptions..` (7 B) |
+| `$0027–$0b9c` | `Game` | 2,934 | Verbatim `wPlayerData ($d47f)..wPokemonDataEnd ($dff5)` including 64 B `wPokedexSeen` (`$db85`), 55 B `STORAGE_GAME_HIGHS` (`$dbc5..$dbfb`, species/move high bytes for party/breed/egg/contest), 64 B `wPokedexCaught` (`$de99`) |
+| `$0b9d–$0ba0` | `Random` | 4 | `hRandomState` |
+| `$0ba1–$0d02` | `Palettes` | 354 | Count (1) + check (1) + 32 × 11 B (2B stable word + 1B flags + 8B normal/shiny pals) |
+| `$0d03–$0d16` | `Cursors` | 20 | PC cursor/selection state + `wOptions5` (`$d15`) + `wOptions5 ^ OPTIONS5_CHECK` (`$d16`) |
+| `$0d17–$0e1b` | `Stash` | 261 | Grand Gauntlet bag stash (`wGGBagStash`) |
+| `$0e1c–$102b` | `Directory` | 528 | 16 × 33 B `newbox` (also duplicated in working SRAM 1 = 1,584 B across 3 copies) |
+| `$102c–$132c` | `Mail` | 769 | 6 party + 1 count + 10 mailbox × 48 B (also duplicated in working SRAM 1 = 2,307 B across 3 copies) |
+| `$132d–$1690` | `Factory` | 868 | 428 B Team + 428 B Offers + 12 B Controls (also duplicated in working SRAM 0/1 = 2,604 B across 3 copies) |
+| `$1691–$16a4` | `Tower` | 20 | Tower challenge controls + 6 × 2B remembered opponent words (duplicated in working SRAM 1) |
+| `$16a5–$1780` | `Hall` | 220 | 2 × 110 B Hall of Fame records (latest + first; no working SRAM copy) |
+| `$1781–$17e0` | `Link` | 96 | Link battle stats & records (duplicated in working SRAM 1) |
+| `$17e1–$17e9` | `Crystal` | 9 | GS Ball flag + Crystal data + backup (duplicated in working SRAM 1) |
+| `$17ea–$17ef` | `RTC` | 6 | `sRTCStatusFlags` + 5B `sFakeRTC` (duplicated in working SRAM 1) |
+| `$17f0–$184d` | `Parity` | 94 | 47 B Pool 0 XOR parity + 47 B Pool 1 XOR parity |
+
+**Key SRAM structural observation:** Working SRAM duplicates 2,296 B of image data across Banks 0 and 1 (`sStorageTeam` 428 B in Bank 0; `Directory` 528 B + `Mail` 769 B + `Offers` 428 B + `FactoryControls` 12 B + `Tower` 20 B + `Link` 96 B + `Crystal` 9 B + `RTC` 6 B = 1,868 B in Bank 1, plus 2 B `sStackTop`). Together with `sImageA` and `sImageB`, **Directory + Mail + Factory + Tower + Link + Crystal + RTC occupy 3 × 2,296 = 6,888 B** (21% of total 32 KiB SRAM).
+
+#### Non-SRAM memory budgets (verified from `johtofrontier.map`)
+- **ROM0**: 212 B free (`$00d4`; 169 B contiguous at `$3f57–$3fff`, remainder in rst/ISR gaps).
+- **ROMX**: 483,815 B free (23.07% of 2 MiB ROM).
+- **WRAM0**: 26 B free (`$cfe6–$cfff`).
+- **WRAMX**:
+  - Bank 1: 8 B free (`$dff8–$dfff`).
+  - Bank 2: **2 B free** (`$d1fe–$d1ff`, immediately after `Used Storage` `$d1d2–$d1fd`, 44 B, and immediately before fixed `org $d200` `Attributes`).
+  - Bank 3: 0 B free (`Battle Tower RAM` `$d000–$dfff`).
+  - Bank 4: 0 B free (`Metatiles` `$d000–$dfff`).
+  - Bank 5: 18 B free (`$d2ff`, `$d6fc–$d6ff`, `$d7fe–$d7ff`, `$d9fe–$d9ff`, `$dff7–$dfff`). Note: storage kernel reuses 186 B of unused lookup padding inside `Mon Palette Overrides` (`$d4a7–$d560`: `STORAGE_STAGE` 64 B `$d4a7–$d4e6`, `STORAGE_PARITY` 47 B `$d4e7–$d515`, `STORAGE_BITMAP` 44 B `$d516–$d541`, `STORAGE_CRC` 4 B `$d542–$d545`, scalar vars `$d546–$d560`) plus 16 B in `Storage Session Verification` (`$d7dd–$d7ec`, `wStorageSession*` + `wStorageDraftCRC`).
+  - Bank 6: 0 B free (`Scratch RAM`).
+  - Bank 7: 0 B free (`Stack RAM`).
+- **HRAM**: 0 B free (`$ff80–$fffe`).
+
+---
+
+### 2. Record encoding, legal ranges, and worst-case byte budgets
+
+#### Current 47-byte (376-bit) packed PC record (`engine/pc/packed_codec.asm`)
+| Byte(s) | Field | Current bits | Proven legal range in repo | Min exact bits | Spare bits | Evidence |
+|---|---|---:|---|---:|---:|---|
+| 0 (+29 b0..1) | Species ID | 10 | `1..512` (512 values; `species - 1` ∈ `0..511`) | 9 | 1 | `packed_codec.asm:14,127-140` (`PC_CODEC_SPECIES_LIMIT = 512`) |
+| 1 | Held Item | 8 | `0..255` (8-bit item ID) | 8 | 0 | `STORAGE_PROJECT.md` (items remain 8-bit) |
+| 2..5 (+18..19) | 4 Moves | 48 | `0..4095` each (4 × 12-bit) | 48 | 0 | `packed_codec.asm:15,142-155` (`PC_CODEC_MOVE_LIMIT = $fff`) |
+| 6..7 | OT ID | 16 | `0..65535` (full 16-bit) | 16 | 0 | `savemon_struct` |
+| 8..10 | Experience | 24 | `0..156,250` at `MAX_LEVEL=50` (Slow `5/4*50^3`); `0..1,250,000` at Lv 100 (`5/4*100^3`); arbitrary 24-bit in synthetic tests | 18 (Lv50) / 21 (Lv100) / 24 (raw) | 6 / 3 / 0 | `constants/battle_constants.asm:2` (`MAX_LEVEL EQU 50`), `data/growth_rates.asm` |
+| 11..16 | 6 EVs | 48 | `0..252` each (`MAX_EV = 252`; `6*log2(253) = 47.90b`) | 48 | 0 | `constants/pokemon_data_constants.asm:295` |
+| 17 | CaughtBall | 8 | 15 ball items + unset (`CaughtBallTiles` has 15 entries: `POKE_BALL..GAUNTLET_BALL`, fallback `POKE_BALL`); currently stores raw 8-bit item ID | 4 (exact 15+none) / 5 (≤31 balls) / 8 (raw item) | 4 / 3 / 0 | `engine/items/item_icons.asm:538-555` |
+| 20 | UnownForm | 8 | `0..25` (26 Unown letters minus 1; 0 for non-Unown) | 5 | 3 | `constants/pokemon_data_constants.asm:93` |
+| 21..22 | DVs | 16 | `0..65535` (4 × 4-bit) | 16 | 0 | `savemon_struct` |
+| 23 | PP Ups | 8 | `0..3` × 4 moves (full 8-bit) | 8 | 0 | `savemon_struct` |
+| 24 | Happiness / Egg Cycles | 8 | `0..255` (full 8-bit) | 8 | 0 | `savemon_struct` |
+| 25 | PokerusStatus | 8 | Strain (4b) + Days (4b) (full 8-bit) | 8 | 0 | `savemon_struct` |
+| 26..27 | CaughtData | 16 | Time (2b) + Level (6b, `0..63`) + Gender (1b) + Location (7b, `0..127`) | 16 | 0 | `constants/pokemon_data_constants.asm:161-166` |
+| 28 | Level | 8 | `1..50` (`MAX_LEVEL = 50`); `0..100` for link/future safety | 6 (≤63) / 7 (≤127) / 8 (raw) | 2 / 1 / 0 | `constants/battle_constants.asm:2`, `engine/pokemon/party_menu.asm:394` |
+| 29 (b2,3,5,6,7) | Egg + padding | 6 (1b egg + 5b zero) | Egg ∈ `0..1`; bits 2, 3, 5, 6, 7 are always 0 | 1 | **5** | `packed_codec.asm:186-191` |
+| 30..39 | Nickname (10 chars) | 70 (+10b csum) | 10 × 7-bit reversible alphabet (`$00, $50, $7f, $80-$c5, $c9-$ff`) | 70 | 0 | `packed_codec.asm:75-92,196-215` |
+| 40..46 | OT Name (7 chars) | 49 (+7b csum) | 7 × 7-bit reversible alphabet | 49 | 0 | `packed_codec.asm:75-92,196-215` |
+| 30..46 (bit 7) | Per-record checksum | 17 (16b sum + 1b zero) | 16-bit weighted sum (`PackedPC_Checksum`); 17th bit is always 0 | 16 (or 8 / 0) | 1 | `packed_codec.asm:217-233,264-295` |
+
+#### Worst-case record sizes & 2-bank pool capacity (16,384 B across SRAM 2 + SRAM 3)
+No average-case compression is assumed; every record uses a fixed worst-case byte width:
+
+| Record encoding tier | Payload bits | Per-record check | Total bits → Bytes | Records / 8 KiB bank | 2-bank total | Slack above 360 | Notes / trade-off |
+|---|---:|---|---:|---:|---:|---:|---|
+| Current `PackedPC` | 359 | 16-bit (in 17b) | 376 → **47 B** | 174 | 348 | **−12 (impossible)** | Cannot fit 360 visible slots |
+| Conservative legal-range + 16b csum | 343 *(Lv100 EXP 21b, 5b Ball, 5b Unown, 7b Lv, 9b Species)* | 16-bit | 359 → **45 B** | 182 | 364 | **+4** | Below `MIN_MONDB_SLACK = 10` |
+| Tight legal-range + 16b csum | 338 *(Lv50 EXP 18b, 4b Ball, 5b Unown, 6b Lv, 9b Species)* | 16-bit | 354 → **45 B** | 182 | 364 | **+4** | Still 45 B; below `MIN_MONDB_SLACK = 10` |
+| Conservative legal-range + 8b CRC | 343 | 8-bit | 351 → **44 B** | 186 | 372 | **+12** | Exceeds `MIN_MONDB_SLACK = 10`, tight slack (12 vs 28) |
+| Conservative legal-range, pool CRC32 only | 343 | 0 (Pool CRC32 + parity) | 343 → **43 B** | 190 | 380 | **+20** | 20 slack; relies on Pool CRC32 + parity instead of per-record csum on single read |
+| Raw-preserving (24b EXP, 8b Ball), pool CRC32 only | 353 *(or 349 w/ 5b Unown + 7b Lv)* | 0 | 349 → **44 B** | 186 | 372 | **+12** | Preserves arbitrary 24b EXP and arbitrary 8b Ball ID |
+
+**Critical Bank 0/1 arithmetic (independent of record size):**
+- Growing `NUM_BOXES` from 16 to 18 adds `2 × 33 B = +66 B` per directory copy:
+  - Bank 0 (`sImageB` +66 B): **6 B free → overflows by 60 B**.
+  - Bank 1 (`sImageA` +66 B + `sStorageDirectory` +66 B = +132 B): **100 B free → overflows by 32 B**.
+- Therefore, **record repacking alone cannot fit 18 boxes in SRAM**; Bank 0 and Bank 1 layout/duplication MUST also change.
+
+---
+
+### 3. Directory, box, and index audit (16 boxes / 320 slots → 18 boxes / 360 slots)
+
+#### Sites already parameterized by `NUM_BOXES` / `MONS_PER_BOX` (safe or trivial)
+- `constants/pokemon_data_constants.asm:185-189`: `MONS_PER_BOX EQU 20`, `MONDB_ENTRIES EQU 174`, `MIN_MONDB_SLACK EQU 10`, `NUM_BOXES EQU (MONDB_ENTRIES * 2 - MIN_MONDB_SLACK) / MONS_PER_BOX`.
+- `engine/pc/bills_pc.asm`: `BoxSlotToVirtual` computes 16-bit `BC = (b-1)*20 + (c-1)` (safe through 359); `InitializeBoxes` formats `"BOX 1"`..`"BOX 19"` cleanly using `NUM_BOXES`; `FindEmptyBoxSlot` loops `d = NUM_BOXES`, `c = 1..MONS_PER_BOX`.
+- `engine/pc/bills_pc_ui.asm`: Left/Right box navigation (`lines 1416-1424`) uses `NUM_BOXES` wraparound cleanly; per-box cursor uses `MONS_PER_BOX`.
+- `engine/items/item_effects.asm:774-800`: Full-party capture uses `wBufferMonBox` and `wCurBox` via `GetBoxName` (no hardcoded 16).
+- `engine/pokemon/search_owned.asm:52-58`: Uses `NUM_BOXES` and `MONS_PER_BOX`.
+- `ram/storage_images.asm:45`: `for n, 1, NUM_BOXES + 1` generates `sNewBox1..18`.
+
+#### Sites with hardcoded 16-box / 320-slot / 174-entry / 47-byte / 44-byte assumptions
+1. **Default box themes (`data/pc/default_box_themes.asm:1-20`)**: 16 entries with `assert_table_length NUM_BOXES`. Needs 2 additional entries (24 themes exist in `constants/pc_constants.asm`, e.g., `THEME_STEEL` and `THEME_POKEDEX`).
+2. **Visible slot bounds `0..319` (`320 = 256 + 64`)**:
+   - `engine/pc/storage_cow.asm:8-14`: `cp 1` / `cp 64` → must become `cp 104` (`LOW(360)`).
+   - `engine/pc/storage_edits.asm:4-14` (`StorageCheckVisibleSlot`): `cp 1` / `cp 64` → must become `cp 104`.
+3. **Directory size `528 B` and box count `16`**:
+   - `ram/storage_images.asm:11,22,23,48`: `ds 528`, offsets `$e1c`, `$102c`, `$132d`, `$1691`, `$17f0`, `$184e`.
+   - `engine/pc/storage_references.asm:17,32`: `ld de, 527`, `ld a, 16`.
+   - `engine/pc/storage_other_owners.asm:13` (`StorageCheckDirectoryMetadata`): `ld c, 16`.
+   - `engine/pc/storage_working.asm:6,49`: `dw sStorageDirectory, 528`, `ld b, 16`.
+   - `engine/pc/storage_allocation.asm:179-205` (`StorageCompareDirectories`): `8*64 + 16` and `132*4` (= 528 B).
+   - `engine/pc/storage_integrity.asm:155,241,306-310` & `storage_transactions.asm:464-477,586,963,1309` & `storage_mirror.asm:36-50,142-151`: image length `$184e` / body length `$182e` and chunk counts.
+4. **Physical pool capacity `174` / `175` and record width `47` / `94`**:
+   - `ram/storage_images.asm:19,117,120`: `Parity ds 94`, `sStoragePool2/3 ds 174 * 47`.
+   - `engine/pc/packed_codec.asm:16,22`: `assert SAVEMON_STRUCT_LENGTH == 47`, `assert NUM_BOXES == 16 && MONS_PER_BOX == 20 && MONDB_ENTRIES == 174`.
+   - `engine/pc/storage_pools.asm:36,64,77,84,102,115-139,198,202`: `47*n = 48*n - n`, `cp 175`, 47 B copy/CRC/XOR/parity.
+   - `engine/pc/storage_recovery.asm:22,53,57,79,93,108,134,150,185,198,231`: `cp 175`, 47 B parity/copy.
+   - `engine/pc/storage_cow.asm:34,45`: 47 B write/verify.
+   - `engine/pc/storage_production.asm:680,685,728,755`: 47 B copy/stride.
+   - `engine/pc/storage_transactions.asm:717,721,768,778,779,823,839,840`: 47 B parity compare/write.
+5. **Bitmap width `22 B / pool` (`44 B total`) — HARD WRAM2 & WRAM5 BLOCKERS**:
+   - `ram/wram.asm:3401-3402`: `wPokeDB1UsedEntries` + `wPokeDB2UsedEntries` (`STORAGE_ALLOCATION` at WRAM2 `$d1d2–$d1fd`, 44 B). **WRAM2 only has 2 B free (`$d1fe–$d1ff`) before fixed `org $d200 "Attributes"`!** A 2-pool bitmap can grow to at most **46 B (23 B/pool = 184 entries/pool = 368 total)** in place; 24 B/pool (192/pool = 384 total) or 25 B/pool (200/pool = 400 total) **cannot fit at `$d1d2` without relocating `STORAGE_ALLOCATION`**.
+   - WRAM5 `STORAGE_BITMAP` (`$d516–$d541`, 44 B) is immediately followed by `STORAGE_CRC` (`$d542`); growing it requires shifting `$d542–$d560` (note: `$d4a5–$d4a6` has 2 unused bytes at the start of the 188 B padding, and `STORAGE_PARITY` shrinks if record size < 47 B).
+   - Hardcoded `22` / `44` sites: `storage_allocation.asm:24,77,116,302,373,419`, `storage_cow.asm:179`, `storage_pools.asm:160`, `storage_references.asm:25,132`, `storage_repair.asm:105`, `storage_transactions.asm:793,815,830-832,849`, `storage_production.asm:943,946`.
+6. **8-bit counters and thresholds**:
+   - `StorageProdFreeEntries` (`storage_production.asm:943-962`): uses 8-bit `MONDB_ENTRIES - used` per pool, then adds with carry saturation at 255. Safe as long as `MONDB_ENTRIES <= 255` (up to 510 total across 2 pools).
+   - `StoragePoolSlot` (`STORAGE_POOL_SLOT`, `STORAGE_CANDIDATE`, `newbox.Entries`): 8-bit `1..MONDB_ENTRIES` (`0` = empty sentinel). Safe up to **255 records per pool**; if a single unified pool > 255 records were used, 1-byte `Entries` + 1-bit `Banks` would not suffice.
+   - `StorageProdRebuildMap` (`storage_production.asm:917`): hardcoded `cp 28` (ping-pong auto-reclaim threshold); `StorageCommitDraft` (`storage_transactions.asm:1087`): `cp MIN_MONDB_SLACK + 5` (auto-mirror threshold <= 14). Both must be re-derived for the chosen slack budget.
+   - `StorageRepair` (`storage_repair.asm:231`): `cp 64` (verify against `320` vs `360`).
+
+---
+
+### 4. Reproducible latency audit (CGB double speed = 140,448 cyc/frame, locked RTC)
+
+#### A. Original pre-migration (`c543b0a3a`, SHA-256 `190ba582…`) vs M9 production (`6c3a3665…`) — Empty PC, 3 repeats
+| Route / routine | Mode | Original `c543b0a3a` (frames / cycles) | Production M9 (frames / cycles) | Ratio |
+|---|---|---|---:|---:|
+| `SaveGameData` | Isolated (`call_iso`, 3×) | `[4, 4, 4]f` (`699,044 cyc`, `4.98f`) | `[23, 23, 23]f` (`3,334,960 cyc`, `23.75f`) | **4.8×** |
+| `SaveOptions` | Isolated (`call_iso`, 3×) | `[0, 0, 0]f` (`788 cyc`, `0.01f`) | `[14, 14, 14]f` (`2,034,156 cyc`, `14.48f`) | **2,581×** |
+| `CopyBTTrainer_FromBT_OT_TowBT_OTTemp` | Isolated (`call_iso`, 3×) | `[0, 0, 0]f` (`16,572 cyc`, `0.12f`) | `[17, 17, 17]f` (`2,442,732 cyc`, `17.39f`) | **147×** |
+| `ResetBattleTowerTrainersSRAM` | Isolated (`call_iso`, 3×) | `[0, 0, 0]f` (`592 cyc`, `0.004f`) | `[17, 17, 17]f` (`2,425,180 cyc`, `17.27f`) | **4,097×** |
+| `BattleTowerAction_SetByteToQuickSaveChallenge` | Isolated (`call_iso`, 3×) | `[0, 0, 0]f` (`296 cyc`, `0.002f`) | `[18, 18, 18]f` (`2,603,376 cyc`, `18.54f`) | **8,795×** |
+| `StorageProdSaveTowerFactoryOptions` | Isolated (`call_iso`, 3×) | N/A | `[18, 18, 18]f` (`2,585,424 cyc`, `18.41f`) | — |
+| `TryLoadSaveData` (cold preview) | Live, active IRQs (3×) | `[0, 0, 0]f` (`3,144 cyc`, `0.02f`) | `[14, 14, 14]f` (`2,019,028 cyc`, `14.38f`) | **642×** |
+| `TryLoadSaveFile` (cold full load) | Live, active IRQs (3×) | `[18, 18, 18]f` (`2,545,288 cyc`, `18.12f`) | `[25, 25, 25]f` (`3,598,332 cyc`, `25.62f`) | **1.41×** |
+| `SaveGameData` (player Start-menu save) | Live, active IRQs (3×) | `[5, 5, 5]f` (`784,476 cyc`, `5.59f`) | `[26, 26, 26]f` (`3,740,072 cyc`, `26.63f`) | **4.77×** |
+| `SavedTheGame` (incl. text + SFX) | Live, active IRQs (3×) | `[64, 64, 64]f` (`8,988,592 cyc`, `64.00f`) | `[85, 85, 85]f` (`11,936,604 cyc`, `84.99f`) | **1.33×** |
+
+#### B. Production M9 occupancy scaling (`tools/benchmark_storage.py`, `6c3a3665…`, CGB double speed)
+| Scenario | Empty (0) | Partial (160) | Full (320) | Projected 360 (unchanged arch) |
+|---|---|---|---|---|
+| First save (`StorageProdSaveFull`) | `34f` (`4.84M`) | `57f` (`8.11M`) | `81f` (`11.38M`) | `~86f` |
+| Unchanged manual save (`StorageProdSaveFull`) | `23f` (`3.33M`) | `24f` (`3.39M`) | `24f` (`3.46M`) | `~24–25f` |
+| 1-mon PC edit save (`StorageProdSaveFull`) | `23f` (`3.37M`) | `46f` (`6.54M`, 1 pool) | `69f` (`9.79M`, 2 pools) | `~75f` (2 pools) |
+| Player `SaveGameData` / `SavedTheGame` | `26f` / `84f` | `26f` / `85f` | `27f` / `85f` | `~27f` / `~86f` |
+| Scoped `SaveOptions` (`StorageProdSaveOptions`) | `14f` (`2.04M`) | `14f` (`2.10M`) | `15f` (`2.16M`) | `~15f` |
+| Cold load preview (`TryLoadSaveData`, mirrored) | `11f` (`1.57M`) | `34f` (`4.87M`) | `58f` (`8.20M`) | `~64f` |
+| Cold load full (`TryLoadSaveFile`, mirrored) | `22f` (`3.13M`) | `49f` (`6.88M`) | `75f` (`10.66M`) | `~83f` |
+| `PackedPC_Checksum` micro (1 record) | `2,764 cyc` | `2,764 cyc` | `2,764 cyc` | `2,764 cyc` |
+
+#### C. Non-double-counted inclusive/exclusive cycle breakdown (`tools/profile_storage_latency.py --mode breakdown`)
+| Route / occupancy | Routine | Calls | Inclusive cyc | Incl % | Exclusive cyc | Excl % | Equiv frames |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **Full unchanged (320)** | **Total `StorageProdSaveFull`** | **1** | **3,511,200** | **100.0%** | — | — | **25.00f** (`24f`) |
+| | `StorageCRC32` (source envelope + draft body) | 2 | 1,930,520 | 55.0% | 656 | 0.0% | 13.75f |
+| | `StorageCRC32Update` (2 × 6,190 B) | 2 | 1,929,864 | 55.0% | 1,929,864 | 55.0% | 13.74f |
+| | `StorageSaveBody` (copy working + Game + Pal + Extras) | 1 | 535,624 | 15.3% | 535,624 | 15.3% | 3.81f |
+| | `StorageCopySelectedToDraft` (6,222 B bank copy) | 1 | 324,624 | 9.2% | 324,624 | 9.2% | 2.31f |
+| | `StorageCheckOwnerPayload` (8 owners) | 1 | 260,704 | 7.4% | 260,704 | 7.4% | 1.86f |
+| | `StorageCheckReferences` (walk 320 slots) | 1 | 162,316 | 4.6% | 162,316 | 4.6% | 1.16f |
+| | `StorageCommitDraft` (excl: alloc map + session) | 1 | 1,594,052 | 45.4% | 108,488 | 3.1% | 0.77f excl |
+| | `StorageCRC16` (4 header passes) | 4 | 61,088 | 1.7% | 61,088 | 1.7% | 0.43f |
+| | `StorageCheckReusablePools` | 1 | 48,096 | 1.4% | 48,096 | 1.4% | 0.34f |
+| **Full 1-mon edit (320)** | **Total `StorageProdSaveFull`** | **1** | **9,831,356** | **100.0%** | — | — | **70.00f** (`69f`) |
+| | `StorageScanPool` (both pools, 320 records) | 2 | 6,090,492 | 61.9% | 1,596,152 | 16.2% | 43.36f |
+| | `StorageCRC32Update` (640 record + 2 body calls) | 642 | 4,707,464 | 47.9% | 4,707,464 | 47.9% | 33.52f |
+| | `PackedPC_ValidateStaged` (320 records) | 320 | 1,501,700 | 15.3% | 1,501,700 | 15.3% | 10.69f |
+| | `StorageSaveBody` | 1 | 535,624 | 5.4% | 535,624 | 5.4% | 3.81f |
+| | `StorageCheckReferences` | 3 | 486,964 | 5.0% | 486,964 | 5.0% | 3.47f |
+| | `StorageCopySelectedToDraft` | 1 | 324,624 | 3.3% | 324,624 | 3.3% | 2.31f |
+| | `StorageCheckOwnerPayload` | 1 | 260,704 | 2.7% | 260,704 | 2.7% | 1.86f |
+| | `StorageCheckStagedPCIdentities` (320 records) | 320 | 215,040 | 2.2% | 215,040 | 2.2% | 1.53f |
+| **Scoped Options (320)** | **Total `StorageProdSaveOptions`** | **1** | **2,247,172** | **100.0%** | — | — | **16.00f** (`15f`) |
+| | `StorageCheckEnvelope` (full 6,190 B source CRC32) | 1 | 981,876 | 43.7% | 1,204 | 0.1% | 6.99f |
+| | `StorageCRC32Update` (source 6,190B + 6 incremental spans) | 7 | 972,516 | 43.3% | 972,516 | 43.3% | 6.92f |
+| | `StorageCopySelectedToDraft` (6,222 B copy for 15 B edit) | 1 | 324,624 | 14.4% | 324,624 | 14.4% | 2.31f |
+| | `StorageCheckOwnerPayload` (all 8 owners) | 1 | 260,704 | 11.6% | 260,704 | 11.6% | 1.86f |
+| | `StorageCheckReferences` + `ReusablePools` | 1+1 | 210,412 | 9.4% | 210,412 | 9.4% | 1.50f |
+| | `StorageCommitDraft` (excl) | 1 | 628,780 | 28.0% | 108,488 | 4.8% | 0.77f excl |
+| | `StorageCaptureOptions` (actual options write) | 1 | 3,788 | 0.2% | 3,788 | 0.2% | **0.03f** |
+| **Scoped Tower/Factory (320)** | **Total `StorageProdSaveTowerFactory`** | **1** | **2,668,512** | **100.0%** | — | — | **19.00f** (`18f`) |
+| | `StorageCRC32Update` (source 6,190B + 6 incremental spans) | 7 | 1,247,796 | 46.8% | 1,247,796 | 46.8% | 8.88f |
+| | `StorageCopySelectedToDraft` | 1 | 324,624 | 12.2% | 324,624 | 12.2% | 2.31f |
+| | `StorageCheckOwnerPayload` | 1 | 260,704 | 9.8% | 260,704 | 9.8% | 1.86f |
+| | `StorageCheckReferences` + `ReusablePools` | 1+1 | 210,412 | 7.9% | 210,412 | 7.9% | 1.50f |
+| | `StorageCaptureTowerFactoryGroup` (actual write) | 1 | 63,164 | 2.4% | 63,164 | 2.4% | **0.45f** |
+
+---
+
+### 5. Exact blockers and S1 candidate directions
+
+#### Concrete blockers discovered in S0
+1. **SRAM pool capacity blocker (Banks 2 & 3)**: 2 × 8,192 B = 16,384 B holds `348 × 47 B` records — **12 records short of 360 visible slots** even with zero COW slack, and **40 records (1,880 B) short** of 360 + 28 slack.
+2. **SRAM Bank 0 & Bank 1 overflow blocker**: Growing `Directory` from 16 to 18 boxes (+66 B/copy) overflows Bank 0 by **60 B** (6 B free) and Bank 1 by **32 B** (100 B free), before any pool or metadata expansion.
+3. **WRAM2 bitmap blocker**: `STORAGE_ALLOCATION` (`$d1d2–$d1fd`, 44 B) has only **2 B free** before fixed `org $d200 "Attributes"`, capping a 2-pool bitmap at 46 B (184/pool = 368 total) unless relocated. `STORAGE_BITMAP` in WRAM5 (`$d516–$d541`) is likewise 44 B.
+4. **Latency structural blockers**:
+   - **Monolithic 6,190 B envelope CRC32**: `StorageCRC32` costs **~965k cyc (6.9f)** per full pass (`~156 cyc/byte`). Running it twice on full saves costs **13.7f** alone; running it once on scoped saves (`SaveOptions`, `Tower/Factory`) costs **7.0f** plus **2.3f** for copying 6,222 B — making 99.8% of `SaveOptions` pure monolithic overhead!
+   - **Full-pool rescan on any PC edit**: `StorageScanPool` rescans all 160–180 records in any modified pool (~19k cyc/record → **43f** for 320 slots, **~49f** at 360 slots) because Pool CRC32 is order-dependent over variable-occupancy records rather than algebraically/incrementally updatable (unlike XOR parity or fixed-slot XOR/GF(2) checksums!).
+   - **Double cold-load scanning**: `TryLoadSaveData` (title preview) + `TryLoadSaveFile` (Continue) each call `StorageSelectCommittedImage` + full pool scans (**58f + 75f** at 320 slots).
+
+#### Candidate directions for S1 (design-only; no implementation yet)
+- **Option A — Lossless record repacking + Bank 0/1 working-deduplication**:
+  - Repack PC records from 47 B to **43–44 B** (using proven legal ranges: 9b species, 21b Lv100 EXP or 18b Lv50 EXP, 5b CaughtBall, 5b UnownForm, 7b Level, eliminating 5 wasted bits in byte 29 and 1 wasted bit in text high bits) → **186–190 records/bank = 372–380 total** (360 visible + **12–20 COW slack**) in unchanged Banks 2 & 3.
+  - Reclaim Bank 0/1 space by eliminating redundant working copies where safe (or compacting `Directory`/`Factory`/`Mail` working vs image copies) so 18-box directories fit with headroom.
+  - Pair with incremental/fixed-slot pool checksum + parity updates (eliminating full-pool rescans on 1-mon edits) and faster integrity/split-envelope verification.
+- **Option B — Split-domain / independent A/B sub-images (image & directory redesign)**:
+  - Decompose the monolithic 6,222 B image into independent versioned A/B domains (e.g., tiny Options/RTC domain ~32 B, Tower/Factory domain ~900 B, Core Game + Directory domain) each with its own small CRC32/header.
+  - Allows `SaveOptions` and `Tower/Factory` saves to commit in **<1f–3f** without touching or re-CRCing the 2,934 B `Game` block or 594 B `Directory`, while preserving full A/B atomicity and independent envelope verification.
+- **Option C — Atomic checkpoint + compact delta/journal log**:
+  - Maintain one full committed checkpoint + a bounded, CRC-protected append-only delta/journal region (for Options, Tower/Factory, and incremental PC directory/record updates) that rolls into a full checkpoint on manual save or journal fill.
+  - Can free substantial Bank 0/1 SRAM (potentially eliminating the second full 6,222 B image copy if recovery/rollback guarantees are proven equivalent or via an explicitly approved trade-off) AND bring scoped saves near original `<1f–2f` latency.
+
+---
 
 ## S1 design comparison
 | Candidate | Guaranteed capacity | SRAM per bank | Worst-case slack | Recovery | Save latency | Compatibility | Risk |
 |---|---|---|---|---|---|---|---|
-| Existing control | 320 | Verify | 28 spare when mirrored | Existing | 23–24f manual | Existing | Baseline |
-| Lossless repacking | TBD | | | | | | |
-| Image/directory redesign | TBD | | | | | | |
-| Journal/delta persistence | TBD | | | | | | |
+| Existing control | 320 | 8,186 / 8,092 / 8,178 / 8,178 (134 free) | 28 spare when mirrored | A/B ping-pong + pool XOR parity | 23–24f manual; 14–15f options; 69f 1-mon edit | Existing v1 | Baseline (cannot fit 360) |
+| Option A: Lossless repacking + working dedup + incremental pool | 360 (TBD in S1) | TBD | 12–20 (TBD) | TBD | TBD | Schema v2 (migration TBD) | Low–Medium |
+| Option B: Split-domain A/B sub-images + repacking | 360 (TBD in S1) | TBD | TBD | TBD | Near-original scoped (TBD) | Schema v2 | Medium |
+| Option C: Checkpoint + atomic delta/journal | 360 (TBD in S1) | TBD | TBD | TBD | Near-original scoped (TBD) | Schema v2 | Medium–High |
 
-For each viable proposal attach a byte ledger, algorithm/pseudocode, invariants, proof of all reachable reference roots, interruption and corruption matrix, migration policy, interrupt/stack/RAM budget, estimated and measured timing, and rejection criteria.
+---
 
 ## Decision log
-No design or change to save format, recovery policy or memory allocation approved yet.
+- **S0 complete (pending supervisor review)**: Baseline verified, exact memory maps, record bit budgets, 16-box/320-slot inventory, and reproducible original-vs-current latency profiles recorded. No engine, data, save schema, build flag, or personal save changes made. Awaiting supervisor review and approval to begin S1.
 
 ## Prototype and acceptance evidence
-Record exact commands, commits, ROM/symbol hashes, results per configuration, failure traces, cycle measurements, unresolved risks, and owner approvals. Separate test/model results from actual production ROM evidence.
+- Commands executed in S0:
+  - `git rev-parse 16bit-migration-complete` → `4e10873b190b1cb7df531f27f21b14256ccf1e47`
+  - `sha256sum johtofrontier.gbc johtofrontier.sym johtofrontier.map`
+  - `awk -f tools/free_space.awk johtofrontier.map` → `Free space: 483815/2097152 (23.07%)`
+  - `git archive c543b0a3a | tar -x -C /tmp/jf_orig && make -C /tmp/jf_orig -j8 johtofrontier.gbc`
+  - `.venv/bin/python tools/benchmark_storage.py --scenarios empty partial full`
+  - `.venv/bin/python tools/profile_storage_latency.py --mode breakdown`
+  - `.venv/bin/python <scratch>/s0_profile_compare.py` & `<scratch>/s0_live_compare.py` (3-repeat isolated + live comparison against `/tmp/jf_orig/johtofrontier.gbc`)
