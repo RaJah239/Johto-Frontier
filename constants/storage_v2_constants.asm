@@ -1,4 +1,6 @@
 ; Candidate D (S2b+) isolated storage layout constants.
+IF !DEF(STORAGE_V2_CONSTANTS_INCLUDED)
+DEF STORAGE_V2_CONSTANTS_INCLUDED EQU 1
 DEF V2_NUM_BOXES          EQU 18
 DEF V2_MONS_PER_BOX       EQU 20
 DEF V2_VISIBLE_SLOTS      EQU V2_NUM_BOXES * V2_MONS_PER_BOX ; 360
@@ -15,3 +17,34 @@ DEF V2_CORE_IMAGE_SIZE    EQU 32 + 2934 + 4 + 354 + 18 + 261 + V2_DIR_SIZE + 769
 DEF V2_OPT_IMAGE_SIZE     EQU 32  ; 16 Hdr + 7 Options + 2 Options5 + 6 RTC + 1 EpochLo
 DEF V2_TF_IMAGE_SIZE      EQU 916 ; 20 Hdr + 428 Team + 428 Offers + 12 Controls + 20 Tower + 4 RNG + 4 CoreEpoch
 DEF V2_ALLOC_BITMAP_SIZE  EQU 48  ; 25 B Pool 0 (1..198) + 23 B Pool 1 (1..182)
+DEF V2_POOL0_BITMAP_BYTES EQU 25  ; ceil(198 / 8)
+DEF V2_POOL1_BITMAP_BYTES EQU 23  ; ceil(182 / 8)
+DEF V2_MIN_MONDB_SLACK    EQU 10  ; preserved transaction reserve
+
+; S2c WRAM5 scratch layout inside existing Mon Palette Overrides padding ($d4a5..$d560, 188 B).
+; Zero new linked WRAM; planned 44 B WRAM2 reclamation remains reserved.
+DEF V2_STAGE              EQU $d4a5 ; 64 B ($d4a5..$d4e4, single page $d4xx)
+DEF V2_PARITY             EQU $d4e5 ; 45 B ($d4e5..$d511)
+DEF V2_BITMAP             EQU $d512 ; 48 B ($d512..$d541) transient per-dir bitmap
+DEF V2_CRC                EQU $d542 ;  4 B ($d542..$d545)
+DEF V2_ALLOC_CRC          EQU $d546 ;  2 B ($d546..$d547) LE CRC16-CCITT of sV2StorageAllocMap
+DEF V2_BOX_COUNT          EQU $d548 ;  1 B
+DEF V2_CANDIDATE_POOL     EQU $d549 ;  1 B
+DEF V2_CANDIDATE_ENTRY    EQU $d54a ;  1 B
+DEF V2_SRC_SLOT           EQU $d54b ;  2 B
+DEF V2_DST_SLOT           EQU $d54d ;  2 B
+DEF V2_PENDING_POOL       EQU $d54f ;  1 B ($ff = none)
+DEF V2_PENDING_ENTRY      EQU $d550 ;  1 B
+DEF V2_REBUILD_COUNT      EQU $d551 ;  2 B diagnostic counter
+DEF V2_CORRUPT_DETECTS    EQU $d553 ;  2 B diagnostic counter
+DEF V2_RECLAIM_COUNT      EQU $d555 ;  2 B diagnostic counter
+DEF V2_ALLOC_STATUS       EQU $d560 ;  1 B: bit7=valid, bit3=latest(A=1/B=0), bit2=mirrored, bit1=A, bit0=B
+
+; S2c error codes (Carry set, A = code)
+DEF V2_ERR_NEED_RECLAIM   EQU 1
+DEF V2_ERR_UNAVAILABLE    EQU 2
+DEF V2_ERR_DIR_INVALID    EQU 3
+DEF V2_ERR_WRITE_VERIFY   EQU 4
+DEF V2_ERR_BAD_SLOT       EQU 5
+DEF V2_ERR_PENDING_ACTIVE EQU 6
+ENDC
