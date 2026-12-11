@@ -35,6 +35,7 @@ assert @ - StorageWorkingSpans == 9 * 7
 StorageInitializeWorking::
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
+	call StorageSessionInvalidate
 	ld [MBC3SRamBank], a
 	ld hl, sStorageTeam
 	ld bc, 428

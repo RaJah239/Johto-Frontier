@@ -3796,6 +3796,16 @@ wMoveIconSavedPalette:: ds 1 palettes
 
 wMoveStatSavedPalette:: ds 1 palettes
 
+SECTION "Storage Session Verification", WRAMX, BANK[5]
+
+; M8e-2b session-verified committed-image metadata (12 bytes; zeroed by ClearWRAM
+; on boot/reset and explicitly invalidated on load/preview/abort/failure/repair).
+wStorageSessionMagic:: ds 2 ; $53, $56 ("SV") when valid; 0 otherwise
+wStorageSessionBank::  db   ; 0 (Image B) or 1 (Image A)
+wStorageSessionGen::   ds 4 ; 32-bit committed generation
+wStorageSessionCRC::   ds 4 ; 32-bit committed body CRC32
+wStorageSessionFlags:: db   ; bit 0: PC pools verified, bit 1: mirrors identical
+
 wStartMenuSavedTextPalette:: ds 1 palettes
 wStartMenuTextPaletteSaved:: db
 

@@ -67,6 +67,7 @@ DEF STORAGE_TX_PC_VALID EQU $d553
 StorageSelectCommittedImage::
 	xor a
 	ld [STORAGE_TX_PC_VALID], a
+	call StorageSessionInvalidate
 	call StorageCheckSupportedHeaders
 	ret c
 	; Fast path: if A and B are byte-for-byte identical, one envelope+payload
@@ -256,6 +257,112 @@ StorageChooseAdmittedImages:
 	scf
 	ret
 
+; Session verification helpers (WRAM5 active, SRAM open).
+; Invalidated on boot/reset (ClearWRAM), preview, load, new-game, abort,
+; repair, commit entry, and any validation mismatch.
+StorageSessionInvalidate::
+	xor a
+	ld [wStorageSessionMagic], a
+	ld [wStorageSessionMagic + 1], a
+	ld [wStorageSessionFlags], a
+	ret
+
+; Record Image A (bank 1, mirrored) as session-verified after full admission
+; or successful mirrored commit. Preserves A=1, Carry clear.
+StorageSessionRecord::
+	ld a, 1
+	call StorageSelectImage
+	call StorageImageBase
+	ld de, 8
+	add hl, de ; generation at $08..$0b
+	ld de, wStorageSessionGen
+	ld b, 4
+.copy_gen
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .copy_gen
+	ld de, 4
+	add hl, de ; body CRC32 at $10..$13
+	ld de, wStorageSessionCRC
+	ld b, 4
+.copy_crc
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .copy_crc
+	ld a, 1
+	ld [wStorageSessionBank], a
+	ld a, 3 ; bit 0: PC pools verified, bit 1: mirrors identical
+	ld [wStorageSessionFlags], a
+	ld a, $53 ; 'S'
+	ld [wStorageSessionMagic], a
+	ld a, $56 ; 'V'
+	ld [wStorageSessionMagic + 1], a
+	ld a, 1
+	and a
+	ret
+
+; Warm-session source selection for StorageBeginTransaction.
+; Verifies magic, bank, full Image A envelope (CRC16 + body CRC32), and header
+; generation/CRC match against wStorageSession*. Falls back to full
+; StorageSelectCommittedImage on any mismatch or missing session state.
+StorageSelectSessionFast:
+	ld a, [wStorageSessionMagic]
+	cp $53
+	jr nz, .fallback
+	ld a, [wStorageSessionMagic + 1]
+	cp $56
+	jr nz, .fallback
+	ld a, [wStorageSessionFlags]
+	and 3
+	cp 3
+	jr nz, .fallback
+	ld a, [wStorageSessionBank]
+	cp 1
+	jr nz, .fallback
+	; Select Image A and verify its complete envelope (prefix, schema, CRC16,
+	; guard, $a5 marker, and 6,190-byte body CRC32).
+	call StorageSelectImage
+	jr c, .fallback
+	call StorageImageBase
+	call StorageCheckEnvelope
+	jr c, .fallback
+	; Confirm generation ($08..$0b) matches session state.
+	call StorageImageBase
+	ld de, 8
+	add hl, de
+	ld de, wStorageSessionGen
+	ld b, 4
+.cmp_gen
+	ld a, [de]
+	cp [hl]
+	jr nz, .fallback
+	inc hl
+	inc de
+	dec b
+	jr nz, .cmp_gen
+	; Confirm body CRC32 ($10..$13) matches session state.
+	ld de, 4
+	add hl, de
+	ld de, wStorageSessionCRC
+	ld b, 4
+.cmp_crc
+	ld a, [de]
+	cp [hl]
+	jr nz, .fallback
+	inc hl
+	inc de
+	dec b
+	jr nz, .cmp_crc
+	ld a, 1
+	and a
+	ret
+.fallback
+	jmp StorageSelectCommittedImage
+
 ; Authorized save: freeze source generation, invalidate/read back the
 ; older target before streaming any bytes, then overlay explicit groups
 ; through the capture APIs. No auto-overwrite when selection fails.
@@ -263,7 +370,7 @@ StorageBeginTransaction::
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
 	ld [STORAGE_TX_PC_VALID], a
-	call StorageSelectCommittedImage
+	call StorageSelectSessionFast
 	ret c
 	call StorageCopySelectedToDraft
 	ret c
@@ -735,6 +842,7 @@ StorageCommitDraft::
 	push af
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
+	call StorageSessionInvalidate
 	pop af
 	call StorageSelectImage
 	ret c
@@ -761,9 +869,7 @@ StorageCommitDraft::
 	call StorageSelectImage
 	call StorageBuildMirroredAllocationMap
 	jr c, .degraded
-	ld a, 1
-	and a
-	ret
+	jmp StorageSessionRecord
 .precommit_failure
 	ld a, 1
 	scf

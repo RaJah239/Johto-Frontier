@@ -182,8 +182,13 @@ StorageProdLoad::
 	ld a, BATTLETOWER_WON_CHALLENGE
 	ld [sBattleTowerChallengeState], a
 .done
+	ld a, [STORAGE_ALLOCATION_STATUS]
+	cp $83
+	jr z, .record_session
 	and a
 	ret
+.record_session
+	jmp StorageSessionRecord
 
 ; Full atomic save. Anything but SAVE_FILE_VALID is a new game or media
 ; the caller has already authorized overwriting: the explicit initialization.
@@ -286,6 +291,7 @@ StorageScopedCommit:
 	; fallthrough
 StorageAbortTransaction:
 	push af
+	call StorageSessionInvalidate
 	call StorageRecoverCommitted
 	pop af
 	scf
