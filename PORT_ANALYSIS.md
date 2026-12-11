@@ -3498,6 +3498,19 @@ Implemented from approved M8d-1 `3560c59fc` in three minimal production commits 
   - `5_max_250_moves` (248 offered): `34,454,956 → 4,573,764` cycles (`245f → 32f`, `7.53×` faster; `GetFarByte` `93,116 → 752` calls); `large_60_moves`: `17f → 4f` (`-74.4%`); `3_large_40_moves`: `7f → 2f` (`-66.4%`); `2_typical_16_moves`: `1f → 0f` (`-44.3%`); `1_small_10_moves`: `-31.3%`.
 - **Memory & non-regression:** Production ROM SHA-256 `5dc566f96c6bc2f497b042c33ae9db383a204f805495ed55dffd491de88f1976`, `487,879` bytes total ROM free (`-63B`), `212B` ROM0 free (`169B` contiguous), `+0` linked WRAM/HRAM/SRAM. All 5 RGBDS 0.7.0 builds pass cleanly; `test_m6b.py` (55/55), `test_m6br.py` (33 passed, 2 skipped), `test_m8d2.py` + `test_smoke.py` (4/4 prod, 3/3 static) pass; gameplay (`27 / 9 / 9 / 191`), M8a storage (`114/128/103/107/65f`), and M8b facility (`984/240/312/264f`) benchmarks are unchanged.
 
+## M8d-3 — Consolidated M8 performance and memory acceptance
+
+Final M8 acceptance audit over approved M8d-2 `e9a2b2c90` (zero production engine changes; production ROM remains byte-identical at `5dc566f96c6bc2f497b042c33ae9db383a204f805495ed55dffd491de88f1976`):
+
+- **Gap closures (A–D):**
+  - **A (`ComputePathToWalkToPlayer`):** Earlier probe failure was a local-label lookup typo (`GetPathToPlayer` vs `TrainerWalkToPlayer.GetPathToPlayer`), not a production bug; `test_m8d2.py` (`9a897c2b2`) now verifies multi-direction `TrainerWalkToPlayer.GetPathToPlayer` and full `TrainerWalkToPlayer` movement buffers.
+  - **B (`GetTMHMName`):** `test_m8d2.py` now opens the live Start → Pack menu with `TM01` and `TM50`, confirms `GetTMHMName` executes, `"TM01"`/`"TM50"` render in `wTilemap`, and `hROMBank` restores cleanly on both production and static builds.
+  - **C (Move Reminder helper placement):** Confirmed `EvosAttacks_EarlierSame` (`$4b92`, bank 16) and `EggMoves_EarlierSame` (`$61bd`, bank 8) precede all pointer/data tables; `tools/profile_move_reminder.py --repeats 3` reproduced every M8d-2 timing cycle-for-cycle (`20,960` / `82,992` / `134,544` / `140,188` / `254,412` / `371,856` / `634,652` / `4,573,764` cyc; `32f` / `248` offered at 250 source moves).
+  - **D (Learnset bank boundaries):** Each section is linker-confined to one 16 KiB ROMX bank; scans are doubly bounded by `E = ordinal - 1` (already read in-bank) and `db 0` / `dw -1` terminators (`learn` macro enforces `1 <= level <= 100`, `1 <= move <= MOVE_WORD_MAX`).
+- **Consolidated M8 results:** Gameplay `27 / 9 / 9 / 191` (`+1f` accepted residual battle overhead vs `27 / 8 / 8 / 199`; Protect `-8f` input-phase shift); all 6 battle scenarios (`9f/1,325,520`, `16f/2,267,816`, `8f/1,182,680`, `7f/1,065,108`, `11f/1,514,508`, `19f/2,725,376`) and 15%–100% occupancy probes ($O(1)$) verified; M8a storage (`65/114/128/103/107f`) and M8b facility (`984/240/312/129/264/125f`) benchmarks intact; ROM0 free `212B` (`169B` contiguous at `$3f57–$3fff`), total ROM free `487,879B`, `+0B` linked RAM.
+- **Residual items carried to M9:** (1) post-double-failure defeat UI conclusion, (2) bounded exhaustion and heavily occupied valid live-owner configurations, (3) full migration-wide regression acceptance (preserving the known Gauntlet EXP expected failure).
+
+
 
 
 

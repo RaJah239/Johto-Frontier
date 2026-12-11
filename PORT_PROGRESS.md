@@ -12,16 +12,16 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: 3560c59fc (M8d-1 approved; M8c approved at e078f993d; M8b approved at 99cb4c32c; M8a approved at a4c0daa8a; M0-M7 approved at 2876c9e5e, Pokédex fixes at 95701b9d5)
-Current checkpoint: M8d-2 (ROM0 recovery and Move Reminder optimisation) done, awaiting review. M8d-3 not started
+Last approved baseline: e9a2b2c90 (M8d-2 approved; M8d-1 at 3560c59fc; M8c at e078f993d; M8b at 99cb4c32c; M8a at a4c0daa8a; M0-M7 at 2876c9e5e, Pokédex fixes at 95701b9d5)
+Current checkpoint: M8d-3 (consolidated M8 performance and memory acceptance) done, awaiting M8 closure review. M9 not started
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M8d-2 done, awaiting review; see the M8d-2 section at the end. M8d-3 not started
-Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c approved at e078f993d, M8d-1 approved at 3560c59fc, M8d-2 complete (ROM0 recovery + Move Reminder optimisation). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
-Last completed task: M8d-2 (relocated GetTMHMName & ComputePathToWalkToPlayer to ROMX, rejected unsafe HandleStoneQueue relocation, optimised MoveList_EarlierSame with in-bank EvosAttacks_EarlierSame / EggMoves_EarlierSame helpers)
-Current production benchmark (M8d-2): 27 / 9 / 9 / 191 frames (unchanged vs M8c/M8d-1)
+Phase: M8d-3 done, awaiting review for M8 closure; see the M8d-3 section at the end. M9 not started
+Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c approved at e078f993d, M8d-1 approved at 3560c59fc, M8d-2 approved at e9a2b2c90, M8d-3 consolidated M8 acceptance complete (production ROM byte-identical vs M8d-2). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
+Last completed task: M8d-3 (M8d-2 structural audit, closure of verification gaps A–D including live Pack TM display and multi-direction TrainerWalkToPlayer, consolidated M8a/M8b/M8c/M8d benchmark & memory acceptance)
+Current production benchmark (M8d-3): 27 / 9 / 9 / 191 frames (byte-identical ROM vs e9a2b2c90)
 Build status: Production ROM SHA-256 `5dc566f96c6bc2f497b042c33ae9db383a204f805495ed55dffd491de88f1976` (487,879 bytes ROM free, 212 bytes ROM0 free with 169-byte contiguous block `$3f57-$3fff`, zero linked RAM growth)
 PC expansion: postponed until after M9; all 320 PC slots are preserved
 
@@ -50,7 +50,7 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
 - [x] M5 — Move conversion (approved)
 - [x] M6 — Move validation (approved)
 - [x] M7 — Integration audit (approved at 2876c9e5e)
-- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b approved at 99cb4c32c; M8c approved at e078f993d; M8d-1 approved at 3560c59fc; M8d-2 done, awaiting review; M8d-3 not started)
+- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b approved at 99cb4c32c; M8c approved at e078f993d; M8d-1 approved at 3560c59fc; M8d-2 approved at e9a2b2c90; M8d-3 done, awaiting M8 closure review)
 - [ ] M9 — Final acceptance
 
 ## Reported Baseline
@@ -2026,3 +2026,24 @@ repeats, CGB double speed, active interrupts, locked RTC, directly measured `gb.
   - Storage & facility spot checks unchanged: full-PC unchanged save `114f`, player save `128f`, cold load `103f`, scoped commit `107f`, empty-PC save `65f`, Tower arrival `984f`, Factory entry `240f`, defeat `312f`, quick-save/quit `264f`.
 - Residual M8b items retained for M9: post-double-failure defeat UI conclusion; bounded exhaustion and heavily occupied valid live-owner configurations.
 - Next task: stop for review before M8d-3.
+
+### M8d-3 — Consolidated M8 performance and memory acceptance (done, awaiting review)
+
+- Starting commit: `e9a2b2c90` (approved M8d-2). No production code changed; production ROM remains byte-identical (`5dc566f96c6bc2f497b042c33ae9db383a204f805495ed55dffd491de88f1976`).
+- Test expansion commit: `9a897c2b2` — expanded `tests/emulator/test_m8d2.py` with live Start → Pack TM01/TM50 screen rendering and multi-direction `TrainerWalkToPlayer` + `.GetPathToPlayer` verification.
+- Structural audit & gap closures (A–D):
+  - **A (`ComputePathToWalkToPlayer`):** Earlier ad-hoc probe failed only on symbol lookup (`GetPathToPlayer` vs local `TrainerWalkToPlayer.GetPathToPlayer`), not a production defect; now verified across 4 directions/distances via `TrainerWalkToPlayer.GetPathToPlayer` and full `TrainerWalkToPlayer`.
+  - **B (`GetTMHMName`):** Verified live in Start → Pack (`GetTMHMName` hook fires, `"TM01"` and `"TM50"` render in `wTilemap`, `hROMBank` restored) on both production and static ROMs.
+  - **C (Move Reminder helper placement):** `EvosAttacks_EarlierSame` (`$4b92`, bank 16) and `EggMoves_EarlierSame` (`$61bd`, bank 8) sit strictly ahead of pointer/data tables; all final Move Reminder timings freshly reproduced cycle-for-cycle on `e9a2b2c90` (`5_max_250_moves`: `4,573,764` cyc / `32f` / `248` offered).
+  - **D (Learnset bank boundaries):** RGBLINK pins each section within a single 16 KiB ROMX bank; `EvosAttacks_EarlierSame`/`EggMoves_EarlierSame` are doubly bounded by `E = ordinal - 1` (already read in-bank by `MoveList_ReadEntry`) and `db 0`/`dw -1` terminators (`learn` macro asserts `1 <= level <= 100`, `1 <= move <= MOVE_WORD_MAX`).
+  - `HandleStoneQueue` (`$3616`) remains untouched in ROM0; `TextCommand_DAY` and `FillMapConnections` remain documented future candidates only.
+- Consolidated M8 performance summary (CGB double speed, active interrupts, 3 repeats):
+  - **Gameplay:** `27 / 9 / 9 / 191` (vs original `27 / 8 / 8 / 199`; Protect `-8f` from earlier battle-turn input phase).
+  - **Battle scenarios:** Ordinary `9f / 1,325,520` (frozen M8c-1 static `1,144,224`; current optimised static `1,091,960`), KO `16f / 2,267,816`, Setup `8f / 1,182,680`, Switch `7f / 1,065,108`, Weather `11f / 1,514,508`, Extended `movedev` `19f / 2,725,376`; strictly $O(1)$ across 15%–100% handle-table occupancy.
+  - **Storage (M8a):** Empty-PC unchanged `65f`, full-PC unchanged `114f` (down from `~500f` pre-M8a), player-facing full-PC save `128f`, full-PC cold load `103f`, full-PC scoped commit `107f`.
+  - **Facilities (M8b):** Tower arrival `984f`, Factory entry `240f`, defeat `312f` (storage `129f`), quick-save/quit `264f` (storage `125f`).
+  - **Move Reminder (M8d):** 16 moves `0f` (`134,544` cyc), 60 moves `4f` (`634,652` cyc), 250 moves `32f` (`4,573,764` cyc, `7.53×` faster than `245f`).
+- Consolidated memory & builds: All 5 RGBDS 0.7.0 builds pass cleanly; total ROM free `487,879` B, ROM0 free `212` B (`169` B contiguous `$3f57–$3fff`, up from `3` B), linked WRAM0 `26B` / WRAMX `8/2/0/0/34/0/0B` / HRAM `0B` / SRAM `6/100/14/14B` (`+0` B growth).
+- Verification: Fresh runs on `5dc566f9...`: `test_m8d2.py` (4/4 prod, 4/4 static), `test_m8c2.py` + `test_m8b2.py` (19/19), `profile_move_reminder.py`, `profile_battle.py` (builds + 6 scenarios + occupancy). Reused on identical `5dc566f9...` binary: `test_m6b.py` (55/55 `movedev`), `test_m6br.py` (33 passed, 2 skipped `movedev`), `test_smoke.py`, `benchmark.py`, `benchmark_storage.py`, `benchmark_facilities.py`. Known Gauntlet EXP xfail unchanged.
+- Residual M8b items retained for M9: post-double-failure defeat UI conclusion; bounded exhaustion and heavily occupied valid live-owner configurations.
+- Next task: stop for review and M8 closure approval before M9.
