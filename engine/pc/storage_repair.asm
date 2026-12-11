@@ -168,7 +168,12 @@ StorageRepairAndRecover::
 	scf
 	ret
 .healthy
-	jmp StorageRecoverCommitted
+	xor a
+	ld [STORAGE_ALLOCATION_STATUS], a
+	ld [STORAGE_TX_PC_VALID], a
+	call StorageSelectCommittedImage
+	ret c
+	jmp StorageRestoreSelectedCommitted
 
 ; C=old entry, E=pool -> BC=visible slot, working bank selected.
 ; The encoded repair at stage0..57 remains intact throughout this search.

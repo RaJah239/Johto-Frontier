@@ -199,6 +199,11 @@ SwapStorageBoxSlots:
 
 .empty_party_slot
 	call ReleaseBoxSlot
+	jr nc, .stored
+	pop bc
+	pop de
+	ld a, 1
+	ret
 .stored
 	; Now write the previous box mon to the party, then we're done.
 	pop bc
@@ -548,6 +553,11 @@ SetStorageBoxPointer:
 	inc a
 	ld c, a
 	ld [wPartyCount], a
+	ld l, a
+	ld h, 0
+	ld de, wPartySpecies
+	add hl, de
+	ld [hl], -1
 
 .partyslot_not_empty
 	; b is 0 from earlier, from referencing the party.

@@ -1121,6 +1121,14 @@ StorageRecoverCommitted::
 	ld [STORAGE_TX_PC_VALID], a
 	call StorageSelectCommittedImage
 	ret c
+	call StorageMirrorAdmittedImage
+	ret c
+	ld a, 3
+	call StorageBuildAdmittedAllocationMap
+	ret c
+	ld a, 1
+	and a
+	ret
 StorageRestoreSelectedCommitted:
 	push af
 	xor a
