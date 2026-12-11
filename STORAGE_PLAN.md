@@ -1,8 +1,9 @@
-# Johto Frontier — Storage Expansion & Save Latency Plan (S1 Design)
+# Johto Frontier — Storage Expansion & Save Latency Plan (S1 / S1-R Design)
 
-Status: **S1 complete — awaiting supervisor review and explicit design approval before S2.**
+Status: **S1-R complete — Candidate D architecture verified; awaiting supervisor approval to begin S2a.**
 Branch: `research/storage-360` (isolated; `16bit-migration-complete` / `4e10873b1` and `codex/16bit-migration` untouched).
 Accepted M9 ROM SHA-256: `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (unchanged).
+Supervisor decisions locked in S1-R: **Candidate D (45 B / 16-bit CRC16 / 380 slots / 3 A/B domains)**; **M1 Clean-Start Schema v2** (explicit v1 refusal `A=5`, no in-place migrator); **comprehensive source-envelope CRC32 retained** unless warm-session equivalence is proven.
 
 ---
 
@@ -66,33 +67,45 @@ All persistent attributes of `savemon_struct` were audited against repository pr
 
 ---
 
-## 3. Exact Proposed SRAM Bank Maps (Candidate D — 45 B Records, 380 Physical Slots)
+## 3. Exact Final Address-Level SRAM Bank Maps (Candidate D — Verified in S1-R)
 
-Total SRAM: **32,711 / 32,768 B** (`57 B` free across 4 banks; zero MBC3/SRAM size change).
+S1-R source audit of `factory_menu.asm` and `battle_tower.asm` proved that `sStorageFactoryControls` (12 B) and `sStorageTower` (20 B) are mutated live by UI/script code before commits and **must be retained as live working copies**. Moving `sStorageTower` (20 B) to Bank 0 and keeping `sStorageFactoryControls` (12 B) in Bank 1 retains all **380 physical records** with **25 B free** across 32,768 B SRAM (`32,743 / 32,768 B`; verified by `tools/s1r_verify_architecture.py`).
 
 | Bank | Region | Start–End | Bytes | Purpose & Atomicity Role |
 |---|---|---|---:|---|
-| **SRAM 0** | `Scratch` | `$a000–$a5ff` | 1,536 | Unchanged fixed 16B-aligned GDMA graphics scratch |
-| **SRAM 0** | `sCoreImageB` | `$a600–$bb04` | 5,381 | Domain 3 (Core) Image B: 32B hdr + 2,934B Game + 4B RNG + 354B Pal + 18B Cursors + 261B Stash + 594B Dir18 + 769B Mail + 220B Hall + 96B Link + 9B Crystal + 90B Parity |
+| **SRAM 0** | `Scratch` | `$a000–$a5ff` | 1,536 | Unchanged fixed 16B-aligned GDMA graphics scratch (`assert @ <= $a600`) |
+| **SRAM 0** | `sCoreImageB` | `$a600–$bb04` | 5,381 | Domain 3 (Core) Image B: 32B hdr + 2,934B Game + 4B RNG + 354B Pal + 18B Cursors + 261B Stash + **594B Dir18** + 769B Mail + 220B Hall + 96B Link + 9B Crystal + 90B Parity |
 | **SRAM 0** | `sOptImageA` | `$bb05–$bb24` | 32 | Domain 1 (Options+RTC) Image A: 16B hdr + 7B Options + 2B Options5 + 6B RTC + 1B EpochLo |
 | **SRAM 0** | `sOptImageB` | `$bb25–$bb44` | 32 | Domain 1 (Options+RTC) Image B |
 | **SRAM 0** | `sTFImageB` | `$bb45–$bed8` | 916 | Domain 2 (Tower/Factory) Image B: 20B hdr + 428B Team + 428B Offers + 12B Controls + 20B Tower + 4B RNG + 4B CoreEpoch |
-| **SRAM 0** | `sPool0OverflowB0` | `$bed9–$bfe6` | 270 | Pool 0 overflow slots `183..188` (`6 × 45 B`), addressed via `bank=0, entry=183..188` |
-| **SRAM 0** | Free | `$bfe7–$bfff` | **25** | Unused headroom |
-| **SRAM 1** | `sCoreImageA` | `$a000–$b504` | 5,381 | Domain 3 (Core) Image A |
+| **SRAM 0** | `sStorageTower` | `$bed9–$beec` | 20 | **Retained live working Tower state** (`battle_tower.asm` writes before commit) |
+| **SRAM 0** | `sPool0OverflowB0` | `$beed–$bffa` | 270 | Pool 0 overflow slots `183..188` (`6 × 45 B`), addressed via `bank=0, entry=183..188` |
+| **SRAM 0** | Free | `$bffb–$bfff` | **5** | Unused headroom |
+| **SRAM 1** | `sCoreImageA` | `$a000–$b504` | 5,381 | Domain 3 (Core) Image A (includes **594 B Dir18**) |
 | **SRAM 1** | `sTFImageA` | `$b505–$b898` | 916 | Domain 2 (Tower/Factory) Image A |
-| **SRAM 1** | `sStorageDirectory` | `$b899–$baea` | 594 | Live working PC directory (`18 × 33 B newbox`: 20B Entries + 3B Banks + 9B Name + 1B Theme) |
+| **SRAM 1** | `sStorageDirectory` | `$b899–$baea` | 594 | Live working PC directory (**18 × 33 B `newbox`**) |
 | **SRAM 1** | `sStorageMail` | `$baeb–$bdeb` | 769 | Live working Mail (`sPartyMail` + `sMailboxCount` + `sMailboxes`) |
-| **SRAM 1** | `sStorageRTC` | `$bdec–$bdf1` | 6 | Live working RTC flags + `sFakeRTC` |
-| **SRAM 1** | `sStorageAllocMap` | `$bdf2–$be21` | 48 | Working COW allocation bitmap (25 B Pool 0 `1..198` + 23 B Pool 1 `1..182`); valid iff WRAM5 `STORAGE_ALLOCATION_STATUS` bit 7 = 1 |
-| **SRAM 1** | `sPool0OverflowB1` | `$be22–$bfe3` | 450 | Pool 0 overflow slots `189..198` (`10 × 45 B`), addressed via `bank=0, entry=189..198` |
-| **SRAM 1** | Free | `$bfe4–$bfff` | **28** | Unused headroom |
+| **SRAM 1** | `sStorageFactoryControls` | `$bdec–$bdf7` | 12 | **Retained live working Factory UI controls** (`factory_menu.asm` mutates live) |
+| **SRAM 1** | `sStorageRTC` | `$bdf8–$bdfd` | 6 | Live working RTC flags + `sFakeRTC` |
+| **SRAM 1** | `sStorageAllocMap` | `$bdfe–$be2d` | 48 | Reconstructible COW allocation cache (25 B Pool 0 `1..198` + 23 B Pool 1 `1..182`) |
+| **SRAM 1** | `sPool0OverflowB1` | `$be2e–$bfef` | 450 | Pool 0 overflow slots `189..198` (`10 × 45 B`), addressed via `bank=0, entry=189..198` |
+| **SRAM 1** | Free | `$bff0–$bfff` | **16** | Unused headroom |
 | **SRAM 2** | `sStoragePool2` | `$a000–$bffd` | 8,190 | Pool 0 main slots `1..182` (`182 × 45 B`) |
 | **SRAM 2** | Free | `$bffe–$bfff` | **2** | Unused |
 | **SRAM 3** | `sStoragePool3` | `$a000–$bffd` | 8,190 | Pool 1 main slots `1..182` (`182 × 45 B`) |
 | **SRAM 3** | Free | `$bffe–$bfff` | **2** | Unused |
 
-**Why Pool 0 overflow needs ZERO directory bit growth**: `newbox.Entries` is 8-bit (`1..255`), and `newbox.Banks` is 1 bit/slot (`0` = Pool 0, `1` = Pool 1). Mapping `bank=0, entry=1..182` → SRAM 2, `bank=0, entry=183..188` → SRAM 0 `$bed9`, `bank=0, entry=189..198` → SRAM 1 `$be22`, and `bank=1, entry=1..182` → SRAM 3 addresses all **380 physical records** with the exact existing 33 B/box `newbox` structure!
+**Address uniqueness & overflow translation (`StoragePoolRecordPointer`)**:
+- `pool == 0` (`bank bit = 0`):
+  - `entry ∈ [1, 182]` → SRAM Bank 2, `$a000 + (entry - 1) × 45` (`$a000..$bfd0..$bffd`)
+  - `entry ∈ [183, 188]` → SRAM Bank 0, `$beed + (entry - 183) × 45` (`$beed..$bfce..$bffa`)
+  - `entry ∈ [189, 198]` → SRAM Bank 1, `$be2e + (entry - 189) × 45` (`$be2e..$bfc3..$bfef`)
+  - `entry == 0` or `entry >= 199` → rejected (`StorageReferenceFailure`, carry set).
+- `pool == 1` (`bank bit = 1`):
+  - `entry ∈ [1, 182]` → SRAM Bank 3, `$a000 + (entry - 1) × 45` (`$a000..$bfd0..$bffd`)
+  - `entry == 0` or `entry >= 183` → rejected (`StorageReferenceFailure`, carry set).
+- All 380 physical slots map to strictly disjoint `(sram_bank, address..address+44)` ranges. `StoragePoolRecordPointer` selects the target SRAM bank and restores `[STORAGE_SOURCE]` / `[STORAGE_TARGET]` on return. Every overflow slot is covered by Pool 0's fixed-slot CRC32 (`M_0 = 198`) and 45 B XOR parity (`Parity0`).
+- **Distinction between 18-box expansion and overflow addressing**: Expanding `NUM_BOXES` from 16 to 18 adds `+66 B` per directory copy (`528 → 594 B`, included in `sCoreImageA`, `sCoreImageB`, and `sStorageDirectory` above = `+198 B` total). Addressing overflow entries `183..198` requires **0 additional bits per slot** because `newbox.Entries` is already 8-bit (`1..255`).
 
 ---
 
@@ -112,54 +125,80 @@ Total SRAM: **32,711 / 32,768 B** (`57 B` free across 4 banks; zero MBC3/SRAM si
 
 ---
 
-## 5. Storage Ownership, Working SRAM Classification & Slack Derivation
+## 5. Storage Ownership, Working SRAM Proof & Unequal-Pool Slack Resolution (S1-R)
 
-### Classification of the 2,296 B of M9 Working SRAM
-| Working Region | M9 Bytes | Classification | Candidate D Disposition |
+### Classification & Reclamation Proof for M9 Working SRAM (2,296 B)
+| Working Region | M9 Bytes | Authoritative Source & Live Writers | Candidate D Disposition |
 |---|---:|---|---|
-| `sStorageDirectory` | 528 → 594 | **Essential live working copy** (player edits boxes unsaved; soft-reset must not persist) | Retained in Bank 1 (`594 B` for 18 boxes) |
-| `sStorageMail` | 769 | **Essential live working copy** (`mail.asm` & `link.asm` mutate unsaved; live abort preserves) | Retained in Bank 1 (`769 B`) |
-| `sStorageRTC` | 6 | **Essential live working copy** (clock/day flags update live before save) | Retained in Bank 1 (`6 B`) |
-| `sStorageTeam` + `sStorageOffers` + `sStorageFactoryControls` | 868 | **Redundant 3rd copy** (written & immediately committed on Factory entry/exchange) | **Deduplicated**: Factory reads directly from active `sTFImageA/B` and stages edits into inactive `sTFImageB/A` (**saves 868 B**) |
-| `sStorageTower` | 20 | **Redundant 3rd copy** (committed immediately via Tower hooks) | **Deduplicated**: lives in active `sTFImageA/B` (**saves 20 B**) |
-| `sStorageLink` | 96 | **Redundant 3rd copy** (updated & committed immediately via `StorageProdSaveLink`) | **Deduplicated**: read from active `sCoreImageA/B`, staged into inactive draft (**saves 96 B**) |
-| `sStorageCrystal` | 9 | **Redundant 3rd copy** (already lives in WRAM `wCrystalData`) | **Deduplicated**: captured directly from WRAM (**saves 9 B**) |
-| `sStorageStack` (`sStackTop`) | 2 | **Legacy unused** (written once in `save.asm:200`, never read) | **Removed** (**saves 2 B**) |
+| `sStorageDirectory` | 528 → 594 | Live PC edits (`bills_pc.asm`, `storage_cow.asm`, `storage_edits.asm`); soft-reset must discard unsaved edits | **Retained** in Bank 1 (`594 B` for 18 boxes) |
+| `sStorageMail` | 769 | Live Mail edits (`mail.asm`, `link.asm`); live abort preserves working Mail | **Retained** in Bank 1 (`769 B`) |
+| `sStorageFactoryControls` | 12 | Live UI cursor/phase/slot mutations (`factory_menu.asm:44–461`) on every button press before commit | **Retained** in Bank 1 (`12 B`) — S1-R audit proved it cannot be removed |
+| `sStorageTower` | 20 | `battle_tower.asm` writes level group, flags, reward, beaten count before `StorageProdSaveTowerFactory`/`Reward` | **Retained** in Bank 0 (`20 B`) — S1-R audit proved zero churn to `battle_tower.asm` |
+| `sStorageRTC` | 6 | Live clock/day-count flags (`StorageBootClockFlags` merges across loads) | **Retained** in Bank 1 (`6 B`) |
+| `sBattleFactoryTeam` + `sBattleFactoryOffers` | 856 | Written ONLY in `factory.asm:106,115` immediately before `StorageProdSaveTowerFactory`; read ONLY in `factory.asm` | **Reclaimed (−856 B)**: `factory.asm` reads active `sTFImageA/B` via `StorageGetActiveTFBase` and stages writes into inactive `sTFImageB/A` |
+| `sStorageLink` | 96 | Mutated ONLY in `link_record.asm` / `core.asm:8256–8277`, immediately followed by `StorageProdSaveLink` | **Reclaimed (−96 B)**: reads active `sCoreImage`, stages update into inactive Core draft |
+| `sStorageCrystal` | 9 | `wCrystalData` already lives in WRAM (`save.asm:260–271`); `sGSBallFlag` read once in `battle_tower.asm:456` | **Reclaimed (−9 B)**: captured directly from WRAM; `sGSBallFlag` read from active Core image |
+| `sStorageStack` (`sStackTop`) | 2 | Written once in `save.asm:200`; zero readers anywhere in repo | **Reclaimed (−2 B)**: removed |
 
-Total reclaimed from redundant working copies: **995 B**, resolving both Bank 0/1 overflow and funding the 16-record (`720 B`) Pool 0 overflow with `53 B` left over across Banks 0+1!
+Total safely reclaimed: **963 B** (net of keeping `sStorageFactoryControls` 12 B and `sStorageTower` 20 B).
 
-### Minimum Transaction Slack Derivation (`MIN_MONDB_SLACK = 10` preserved)
-- Worst-case live physical references under A/B ping-pong:
-  - Full PC (`360` visible slots in `G`), plus `k` distinct overwritten slots in unsaved working `W`, plus `m` distinct slots retained by `G-1` before mirroring.
-  - Because `StorageReclaimPingPongSlack` mirrors `G → G-1` (freeing all `G-1 \ G` exclusive slots without committing `W`) whenever free slots fall below threshold, the steady-state worst case with `360` visible slots is `360` committed (`G`) + `k` unsaved COW edits (`W \ G`).
-  - Keeping `MIN_MONDB_SLACK = 10` (unchanged!) with **380 physical records** provides **20 spare slots** (`10` usable unsaved COW edits at 100% full 360/360 PC before a save is requested, plus `10` reserved safety slack; auto-mirror trigger at `<= 14` free slots preserved).
+### Unequal-Pool (`198` vs `182`) Slack & Zero-Deadlock Proof (S1-R)
+- **Why 180/180 or 178/182 distribution NEVER deadlocks Pool 1**:
+  1. **COW allocation is 100% pool-agnostic**: `StorageReserveCOWEntry` scans the union bitmap `sStorageAllocMap` across Pool 0 (`1..198`) and Pool 1 (`1..182`) and allocates the first unreferenced physical record in *either* pool, updating the visible slot's `(Entries, Banks)` pointer atomically.
+  2. **Per-pool erasure recovery does not require free slots**: Pool 0 (`Parity0`) and Pool 1 (`Parity1`) each have independent 45 B XOR parity and 32-bit CRC32; reconstructing an erased slot in a 182/182 full Pool 1 uses only the other 181 records + `Parity1`.
+  3. **Worst-case slack invariant (`MIN_MONDB_SLACK = 10` preserved)**:
+     - Total physical = `380`, max visible = `360`, total reserve = `20`.
+     - If `G != G-1` (ping-pong) causes `free <= MIN_MONDB_SLACK`, `StorageReclaimPingPongSlack` mirrors `G → G-1` (never committing `W`) to release all `G-1 \ G` exclusive slots.
+     - At `360/360` full PC (even with Pool 1 saturated at `182/182` = `0` free in Pool 1), a player can perform **10 consecutive unsaved COW edits** (all automatically served from Pool 0's 20 spare slots) while preserving `MIN_MONDB_SLACK = 10`; the 11th unsaved edit cleanly requests a save, and saving + auto-mirror (`<= 14` threshold) restores all 20 spare slots.
+  4. **Verified adversarially** (`tools/s1r_verify_architecture.py`): Pool 1 saturated to `182/182` + 5,000 random edits/swaps/releases/deposits/saves/aborts at 355–360 occupancy → **0 deadlocks, 0 overwrites of `G ∪ G-1 ∪ W`, 0 duplicate refs**.
 
----
-
-## 6. Independent Save Domain Protocol & Cross-Domain Consistency (Candidate D)
-
-| Domain | A/B Size | Header & Checks | Independent Commit | Cross-Domain Binding |
-|---|---:|---|---|---|
-| **D1: Options + RTC** | 32 B × 2 | 16 B hdr (`"JF2O"`, gen32, CRC32, CRC16, `$5a`, `$a5`) | `SaveOptions`, `SaveClock` — writes inactive 32 B slot, CRC32(16 B), flip `$a5` | `EpochLo` byte bound to D3 `CoreEpoch` (no pointers into PC/Party/Mail) |
-| **D2: Tower / Factory** | 916 B × 2 | 20 B hdr (`"JF2F"`, gen32, `CoreEpoch32`, CRC32, CRC16, `$5a`, `$a5`) | `CopyBTTrainer`, `ResetBT`, `QuickSave`, `Factory` — writes inactive 916 B slot, validates Tower/Factory owners, CRC32(896 B), flip `$a5` | Carries `CoreEpoch32`; if `D2.CoreEpoch != D3.CoreEpoch` on cold load (e.g. power cut during New Game), D2 is ignored/cleared cleanly |
-| **D3: Core + Dir + Mail + Parity** | 5,381 B × 2 | 32 B hdr (`"JF2C"`, fmt `2,0`, gen32, `CoreEpoch32`, Body CRC32, Pool0/1 CRC32, CRC16, `$5a`, `$a5`) | `SaveGameData`, `SaveHall`, `SaveTrade`, `SavePalettes`, `SaveLink`, `SaveInventory` | Authoritative `CoreEpoch32`; full manual save commits D3 (and D1 if dirty). Tower reward / Factory exit updates D2 first, then D3; on cold load, D3's `CoreEpoch` + `sBattleTowerChallengeState` resolves any mid-boundary cut deterministically |
-
-- **Generation rollover**: Same 32-bit modular signed-difference comparison (`StorageCompareGenerations`) as M9.
-- **Single-domain corruption**: Each domain has its own independent A/B pair. Corrupting `sOptImageA` recovers `sOptImageB` without touching Core or Tower/Factory; corrupting `sTFImageA` recovers `sTFImageB`; corrupting `sCoreImageA` recovers `sCoreImageB` (plus single-record XOR parity recovery in Pools 0/1).
-- **Cold-load validation**: Cold boot (`TryLoadSaveData` preview) admits D1 (`32 B`) + D3 header/envelope (`5,349 B`, skipping pool scan during title preview if deferred to `TryLoadSaveFile`, or scanning once and caching session proof across `TryLoadSaveData → TryLoadSaveFile` so full PC is NEVER scanned twice!).
+### Allocation Bitmap (`sStorageAllocMap`) Correctness & Performance
+- **Reconstructible cache, never authoritative**: `sStorageAllocMap` (`$bdfe–$be2d`, 48 B in SRAM Bank 1) is valid **only** when WRAM5 `STORAGE_ALLOCATION_STATUS` (`$d560`) has bit 7 set. `ClearWRAM` clears `$d560` on every boot/reset; any abort, repair, or load clears `$d560` and rebuilds `sStorageAllocMap` from scratch from validated `G ∪ G-1 ∪ W` directories. A corrupted `sStorageAllocMap` is never persisted and cannot corrupt any committed image's directory or CRC.
+- **Performance**: Eliminates every `rSVBK` WRAM5↔WRAM2 switch during `StorageMergeAllocationBitmap` and `StorageCountPoolFree` (~15–20% faster than M9's WRAM2 bitmap), and **frees 44 B of WRAM2** (`$d1d2–$d1fd`). Fully compatible with dynamic species/move handle tables (both run outside ISRs; no ISR touches SRAM or WRAM5 scratch).
 
 ---
 
-## 7. Incremental Verification & Equivalence Proof
+## 6. Independent Save Domain Protocol, Caller Audit & Epoch-Gated 2PC (S1-R)
 
-1. **Fixed-Slot GF(2) Pool CRC32 + XOR Parity (PC Pools 0 & 1)**:
-   - Logical vector `V_p[1..M_p]` of `M_p × 45 B` (`M_0 = 198`, `M_1 = 182`), where `V_p[i] = rec_i` if slot `i` is marked in the image's bitmap, else `0^45`.
-   - **Algebraic proof**: Standard CRC32 (`init=$FFFFFFFF`, `xorout=$FFFFFFFF`) over fixed length `L = M_p * 45` satisfies `CRC32(V ^ Δ) = CRC32(V) ^ CRC32_0(Δ)`. For a single changed slot `i` (`old_rec → new_rec`), `Δ` is nonzero only at `[i*45 .. i*45+44]`, so `CRC32_0(Δ) = ShiftZeros(CRC32_0(old_rec ^ new_rec), (M_p - 1 - i) * 45)` using the **existing `StorageCRC32ShiftZeros` GF(2) matrices**.
-   - **Order sensitivity**: Swapping two occupied slots `i ≠ j` shifts their contributions by `(j - i) * 45` zero bytes, producing a distinct 32-bit CRC32 (`tools/s1_storage_model.py` verified 200 random ops bit-exact + swap detection + single-erasure recovery).
-   - **Safety**: Never updates an unverified pool; only runs when `STORAGE_TX_PC_VALID` proves the source image was validated in-session, and still runs `PackedPC_ValidateStaged` + `StorageCheckStagedPCIdentities` on every newly added slot!
-2. **Core Body CRC32 Optimization (Eliminating Redundant Passes)**:
-   - **Stream-CRC on write**: Compute draft body CRC32 *while* streaming `Game` (2,934 B) and modified working spans into the draft bank, or update from source body CRC32 via `StorageCRC32DraftSpanXor` (already proven in M8e-2d!).
-   - **Cold-load double-scan elimination**: Cache the validated session proof from `TryLoadSaveData` (title preview) so pressing Continue (`TryLoadSaveFile`) does not re-scan all 360 PC records a second time (cutting cold-boot total nearly in half!).
+### Complete Save Caller Audit (`engine/` & `home/`)
+| Caller | File | Domain(s) Modified | Protocol |
+|---|---|---|---|
+| `StorageProdSaveOptions` | `engine/menus/save.asm:170` | **D1** (Options+RTC) | Single-domain A/B commit (`32 B`, `<1f`) |
+| `StorageProdSaveClock` | `engine/pc/storage_production.asm:286` | **D1** (Options+RTC) | Single-domain A/B commit (`32 B`, `<1f`) |
+| `StorageProdSaveTowerFactory` | `battle_tower.asm:236,279,317,406`, `factory.asm:112` | **D2** (Tower/Factory) | Single-domain A/B commit (`916 B`, `~2–2.5f`), keeps `D2.CoreEpoch == D3.CoreEpoch` |
+| `StorageProdSaveTowerFactoryOptions` | `battle_tower.asm:386` | **D2** then **D1** | Commit D2 (`916 B`), then D1 (`32 B`); independent, no shared items/mons |
+| `StorageProdSaveTowerReward` | `battle_tower.asm:326` | **D2** (reward state) + **D3** (Inventory + `wBattlePoints`) | **Epoch-Gated 2PC**: (1) Commit `D2'` with `CoreEpoch = E+1, RECEIVED_REWARD`; (2) Commit `D3'` with `CoreEpoch = E+1, new Bag/BP`. Cold boot selects max valid `D2` with `D2.CoreEpoch <= D3.CoreEpoch` → **0 reward loss, 0 reward duplication** on any power cut! |
+| `StorageProdSaveFull` | `engine/menus/save.asm:163` | **D3** (Core) + **D1** (if dirty) | Full D3 A/B commit (`CoreEpoch` unchanged or `+1` on New Game) |
+| `StorageProdSaveHall` | `engine/menus/save.asm:73` | **D3** (Core + Hall) | Full D3 A/B commit |
+| `StorageProdSaveTrade` | `engine/menus/save.asm:40` | **D3** (Party + Mail) | Scoped D3 A/B commit |
+| `StorageProdSavePalettes` | `mon_palette_editor.asm:1185` | **D3** (Palettes) | Scoped D3 A/B commit (incremental body CRC32) |
+| `StorageProdSaveLink` | `engine/battle/core.asm:8265` | **D3** (Link) | Scoped D3 A/B commit (incremental body CRC32) |
+| `StorageProdSaveInventory` | `engine/pc/storage_production.asm:288` | **D3** (Bag + Stash + Cursors) | Scoped D3 A/B commit |
+
+- **New Game (`StorageProdNewGame`)**: Increments `CoreEpoch = prev_epoch + 1` on first authorized save; any leftover `D2` with old `CoreEpoch < D3.CoreEpoch` is ignored on cold load.
+- **Generation rollover**: 32-bit modular signed-difference (`StorageCompareGenerations`) verified across `$FFFFFFFE → $FFFFFFFF → $00000000 → $00000001`.
+- **Single-domain corruption**: Each domain has an independent A/B pair (`D1A/B`, `D2A/B`, `D3A/B`); corrupting one slot in any domain cleanly recovers its peer without disturbing the other two domains.
+
+---
+
+## 7. Incremental Verification & Warm-Session Safety Assessment (S1-R)
+
+### Extended GF(2) Pool CRC32 & Parity (Verified over 2,000 Ops)
+- Verified across **both** Pool 0 (`198` slots incl. overflow `183..188` Bank 0 & `189..198` Bank 1) and Pool 1 (`182` slots Bank 3): bit-exact equivalence, order-sensitivity, multi-dirty commits, rollback, and overflow-slot erasure reconstruction (`tools/s1r_verify_architecture.py`).
+- **Explicit safety boundary**: Algebraic equivalence proves `CRC32_incr(V') == CRC32_full(V')` *assuming untouched SRAM slots did not silently flip since cold load*. It does NOT detect a silent bit-flip in an untouched slot during the live session (that is caught on cold load or single-record read via the 16-bit per-record CRC16!).
+
+### Honest Warm-Session Fast Verification Assessment (Section 10)
+Fault-injection comparison (`tools/s1r_verify_architecture.py` Test 4D) proved a concrete, non-zero integrity difference between Full and Warm source-envelope verification:
+- **Fault scenario**: Active committed Core `G` (`sCoreImageA`) suffers a silent SRAM bit-flip during an active session while fallback `G-1` (`sCoreImageB`) is healthy; player then executes a manual save.
+  - **Full source-envelope CRC32 (`5,349 B`)**: Detects the flip in `G` *before* invalidating `G-1`, aborts safely, and preserves healthy `G-1` for recovery.
+  - **Warm-session fast path (skipping source-envelope CRC32)**: Fails to detect the flip in `G`; (a) if the flip is in a copied span (`Hall` 220 B or `Link` 96 B), copying it into `G-1` and sealing a fresh CRC32 **legitimizes preexisting corruption**; (b) even if `Hall`+`Link` are verified separately, invalidating `G-1` while `G` is already corrupt exposes a power-cut window where neither `G` nor `G-1` is recoverable.
+- **Conclusion & Safer Optimization Strategy (No Weakened Integrity)**:
+  1. **Default policy = Full source-envelope verification retained** (100% corruption detection preserved).
+  2. **Safer speedups that do NOT weaken integrity**:
+     - **Eliminate `StorageCopySelectedToDraft` for freshly-written spans on full manual save**: `4,939 B` of the `5,349 B` Core body are overwritten directly from WRAM/Working; only `410 B` (`Hall` + `Link` + `Parity` + `RNG`) come from the source image (saves `~2.1f`!).
+     - **Fused write + stream-CRC32**: Compute draft body CRC32 in WRAM5 64 B chunks *as bytes are written* to the draft bank (eliminates a full `5,349 B` SRAM readback pass!).
+     - **Faster CRC32 inner loop** (ROMX-aligned 4-plane table optimization): Investigate reducing `156 cyc/B` toward `~120 cyc/B` in S2f/S2g.
+  3. **Warm-session fast path (optional, gated behind S2g measurement)**: Only recommended if real S2f ROM measurements show full-envelope fused manual save cannot hit `≤10f`, and ONLY with explicit supervisor sign-off on the documented silent-SRAM-flip trade-off (plus mandatory `Hall`+`Link` CRC verification so corrupted bytes are never copied into a fresh draft).
 
 ---
 
@@ -200,12 +239,22 @@ All **Measured** numbers are 3-repeat deterministic runs from `tools/benchmark_s
 
 ---
 
-## 11. Proposed S2 Implementation Sub-Milestones (Isolated Prototype Only)
+## 11. Refined S2 Implementation Sequence (Isolated Prototype Milestones, S1-R)
 
-1. **S2a — Standalone 45-byte Codec Prototype**: Implement `PackedPC45_Encode/Decode/ValidateStaged` with 16-bit CRC16 in isolated `tests/storage/`, prove 100% round-trip and error rejection against `tools/s1_storage_model.py` oracle.
-2. **S2b — Fixed-Slot GF(2) Pool CRC32 + 380-Slot Overflow Pool**: Implement `StoragePoolRecordPointer` (Bank 2/0/1 + Bank 3), `sStorageAllocMap` in SRAM 1, 48 B `STORAGE_BITMAP` in WRAM5, and O(1) incremental Pool CRC32/parity; prove bit-exactness and single-erasure recovery at 380 slots.
-3. **S2c — 3-Domain A/B Transaction Kernel**: Implement Domains D1 (Options+RTC), D2 (Tower+Factory), D3 (Core) in isolated `tests/storage/storage.gbc`; run full power-cut fault injection at every publication/invalidation boundary and single-domain corruption recovery.
-4. **S2d — Prototype Emulator Benchmarks**: Measure real Z80/SM83 cycle counts on isolated prototype ROM for all operations at 0, 180, 320, and 360 occupancy; submit S2 report for supervisor approval before S3 production integration.
+All S2 milestones run in isolated experimental targets (`tests/storage/storage.gbc` or gated build flag) without modifying the accepted production ROM until S3 approval.
+
+| Milestone | Scope | Coupled Dependencies | Acceptance Criteria & Gate |
+|---|---|---|---|
+| **S2a** | **45-byte packed codec** (`PackedPC45_Encode/Decode/ValidateStaged` + 16-bit CRC16) | **Self-contained** (zero SRAM/domain coupling) | Exhaustive emulator tests vs `tools/s1_storage_model.py` oracle (all 512 species, boundary moves/EXP/balls/Unown/text, 360 1-bit & burst CRC16 errors); cycle count measured; supervisor approval. |
+| **S2b** | **SRAM layout, 16-record overflow & `StoragePoolRecordPointer`** (Bank 2/0/1 + Bank 3) | Coupled with **S2c** for live allocation testing | Exact linker map assertions (`32,743/32,768 B`, zero overlap); boundary read/write/verify at slots `1, 182, 183, 188, 189, 198` (Pool 0) & `1, 182` (Pool 1); bank restoration verified; supervisor approval. |
+| **S2c** | **SRAM-backed `sStorageAllocMap` (48 B) + WRAM5 48 B `STORAGE_BITMAP` + COW slack** | Coupled with **S2b** | Pool-1 `182/182` saturation test, 10 consecutive unsaved COW edits at 360/360, `MIN_MONDB_SLACK=10` enforcement, `StorageReclaimPingPongSlack`, cold-boot cache invalidation, 44 B WRAM2 freed; supervisor approval. |
+| **S2d** | **18-box / 360-slot directory & PC bounds** (`594 B` dir, `cp 104`, 18 default themes) | Requires **S2a–S2c** | Isolated 360-slot fill/swap/release/deposit, Box 16→17→18 wraparound, Box 18 Slot 20, full-PC refusal; supervisor approval. |
+| **S2e** | **3 Independent A/B Save Domains (D1/D2/D3) + Epoch-Gated 2PC + M1 v1 Refusal** | Requires **S2a–S2d** | Fault injection at every D1/D2/D3 boundary + `TowerReward` 2PC mid-cut (0 loss/0 dup); single-domain corruption recovery; 32-bit rollover; explicit M9 v1 refusal (`A=5`) without mutating SRAM; supervisor approval. |
+| **S2f** | **Fixed-Slot GF(2) Incremental Pool CRC32 + XOR Parity + Fused Draft Write** | Requires **S2e** | Bit-exact equivalence vs full pool scan across both pools + overflow; single-erasure recovery on Bank 0/1/2/3 slots; real ROM cycle measurements at 0/180/320/360; supervisor approval. |
+| **S2g** | **Warm-session vs Full-envelope Benchmarking & Scoped-Save Optimization** | Requires **S2f** | Side-by-side real ROM benchmarks (3 repeats, CGB double speed) of Full-envelope fused vs Warm-session fast path; explicit supervisor decision on production policy before S3. |
+
+### Explicit S2a Readiness Recommendation
+**YES — S2a (`PackedPC45` standalone codec in isolated `tests/storage/`) is ready for immediate implementation upon supervisor approval.** It has zero dependency on SRAM layout, working-copy deduplication, or domain splitting, leaves the production ROM completely untouched, and can be exhaustively verified against the frozen S1-R Python oracle.
 
 ---
 

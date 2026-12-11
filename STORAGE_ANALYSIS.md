@@ -304,7 +304,13 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
 
 ## Decision log
 - **S0 approved** at `161e77103` on `research/storage-360`.
-- **S1 complete (pending supervisor review)**: Recommended **Candidate D (Hybrid: 45 B records w/ 16-bit CRC16, 380 physical slots = 360 + 20 slack, 3 independent A/B domains, SRAM 1 `sStorageAllocMap` freeing 44 B WRAM2, and GF(2) fixed-slot incremental Pool CRC32 + parity)**. Awaiting explicit supervisor approval of Candidate D, manual-save source-envelope policy, and M9 v1→v2 save compatibility policy before beginning S2.
+- **S1 accepted** at `961d83ffc`; supervisor selected **Candidate D (45 B / 16-bit CRC16 / 380 slots / 3 A/B domains)** and **M1 Clean-Start Schema v2** (explicit v1 refusal `A=5`, no in-place migrator), and authorized **S1-R** verification.
+- **S1-R complete (pending supervisor approval to begin S2a)**:
+  - Unequal-pool (`198` vs `182`) COW & slack verified adversarially (`182/182` Pool-1 saturation + 5,000 random ops → 0 deadlocks, 0 overwrites, `MIN_MONDB_SLACK=10` preserved).
+  - Working SRAM audit proved `sStorageFactoryControls` (12 B) and `sStorageTower` (20 B) must be retained; final SRAM ledger fits at **`32,743 / 32,768 B` (`25 B` free: B0 5, B1 16, B2 2, B3 2)**.
+  - Cross-domain caller audit identified `StorageProdSaveTowerReward` as the sole multi-domain atomic reward commit, resolved via **Epoch-Gated 2PC** (`0` loss, `0` duplication).
+  - Warm-session fault injection proved skipping full source-envelope CRC32 cannot detect a silent SRAM flip in `G` before invalidating `G-1`; therefore **full source-envelope verification remains default** paired with fused write+stream-CRC32 and eliminating redundant copies of freshly-written spans.
+  - **S2a (`PackedPC45` standalone codec) is ready for implementation** upon supervisor approval.
 
 ## Prototype and acceptance evidence
 - Commands executed in S0:
@@ -314,6 +320,7 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
   - `git archive c543b0a3a | tar -x -C /tmp/jf_orig && make -C /tmp/jf_orig -j8 johtofrontier.gbc`
   - `.venv/bin/python tools/benchmark_storage.py --scenarios empty partial full`
   - `.venv/bin/python tools/profile_storage_latency.py --mode breakdown`
-- S1 reproducible tools & commands executed on `research/storage-360`:
-  - `.venv/bin/python tools/s1_storage_model.py` → 503 records × (43B/44B/45B) codec round-trip PASS; 200-op GF(2) fixed-slot Pool CRC32 + parity bit-exact + order-sensitivity + erasure recovery PASS; SRAM ledgers verified (`32,711 / 32,768 B` for Candidate D).
+- S1 & S1-R reproducible tools & commands executed on `research/storage-360`:
+  - `.venv/bin/python tools/s1_storage_model.py` → 503 records × (43B/44B/45B) codec round-trip PASS; 200-op GF(2) fixed-slot Pool CRC32 + parity bit-exact + order-sensitivity + erasure recovery PASS.
   - `.venv/bin/python tools/benchmark_s1_compare.py --repeats 3 --occupancies empty partial full` → 3-repeat zero-variance original `c543b0a3a` vs M9 production table recorded above.
+  - `.venv/bin/python tools/s1r_verify_architecture.py` → Exhaustive 45 B codec (512 species, 4,096 moves, 256 text bytes, 360 1-bit & burst<=16 detections) PASS; unequal-pool `182/182` saturation + 5,000 ops PASS; 2,000-op GF(2) Pool 0 (incl. overflow `183..198`) + Pool 1 PASS; 3-domain state-machine + Epoch-Gated 2PC + Full-vs-Warm fault injection PASS; final SRAM ledger `32,743/32,768 B` PASS.
