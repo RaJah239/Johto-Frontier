@@ -38,13 +38,21 @@ ENDC
 	call StorageOffsetPointer
 	ld b, 32
 	ld c, 11
+IF DEF(DYNAMIC_SPECIES)
+	call StorageCheckMemberWords
+ELSE
 	call StorageCheckStaticWords
+ENDC
 	ret c
 	ld de, $1699
 	call StorageOffsetPointer
 	ld b, 6
 	ld c, 2
+IF DEF(DYNAMIC_SPECIES)
+	call StorageCheckMemberWords
+ELSE
 	call StorageCheckStaticWords
+ENDC
 	ret c
 	ld de, $16a6
 	call StorageOffsetPointer
@@ -72,6 +80,20 @@ ENDC
 	ret c
 	ld de, 45
 	add hl, de
+IF DEF(DYNAMIC_SPECIES)
+	ld e, [hl]
+	inc hl
+	inc hl
+	ld d, [hl]
+	ld a, d
+	or e
+	jr z, .mail_next
+	ld h, d
+	ld l, e
+	call StorageMemberCheck
+	ret c
+.mail_next
+ELSE
 	ld a, [hli]
 	cp EGG
 	jmp nc, StorageReferenceFailure
@@ -79,6 +101,7 @@ ENDC
 	ld a, [hl]
 	and a
 	jmp nz, StorageReferenceFailure
+ENDC
 	ld a, [STORAGE_OWNER_INDEX]
 	inc a
 	ld c, a
@@ -102,12 +125,14 @@ ENDC
 	ld a, [STORAGE_TARGET]
 	call StorageReadFactoryMember
 	ret c
+IF !DEF(DYNAMIC_SPECIES)
 	ld a, [STORAGE_STAGE + 49]
 	and a
 	jmp nz, StorageReferenceFailure
 	ld a, [STORAGE_STAGE + 48]
 	cp EGG
 	jmp nc, StorageReferenceFailure
+ENDC
 	ld hl, STORAGE_OWNER_INDEX
 	inc [hl]
 	ld a, [hl]
@@ -120,6 +145,7 @@ ENDC
 	ld c, 1
 	jr .snapshot
 
+IF !DEF(DYNAMIC_SPECIES)
 StorageCheckStaticWords:
 .word
 	ld a, [hli]
@@ -136,9 +162,8 @@ StorageCheckStaticWords:
 	jr nz, .word
 	and a
 	ret
-
-IF DEF(DYNAMIC_SPECIES)
-; Hall members are full stable words; zero is an unused member.
+ELSE
+; Hall, palette, and Tower members are full stable words; zero is an unused member.
 StorageCheckMemberWords:
 .word
 	push bc

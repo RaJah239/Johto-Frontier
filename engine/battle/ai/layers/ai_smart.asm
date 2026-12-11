@@ -172,10 +172,15 @@ AI_Smart_EffectHandlers:
 AI_Smart_KingsShield:
 ; discourage if the we already used Protecting move
 	ld a, [wCurEnemyMove]
-	cp_move PROTECT
+IF DEF(DYNAMIC_MOVES)
+	live_move_to_static
+	jr c, .not_protect_last
+ENDC
+	cp PROTECT
 	jr z, .discourage
-    cp KINGS_SHIELD
+	cp KINGS_SHIELD
 	jr z, .discourage
+.not_protect_last
 
 ; In defense mode, still protect an existing Substitute or gain recovery.
     ld a, [wEnemyDefLevel]

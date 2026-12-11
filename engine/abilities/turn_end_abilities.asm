@@ -86,7 +86,7 @@ TurnEndAbilityBothSides:
 	call IsInAbilityList
 	jr .listed
 .raw
-	call IsInByteArray
+	is_live_in_list
 .listed
 	pop hl ; activation
 	ret nc

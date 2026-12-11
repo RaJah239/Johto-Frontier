@@ -1489,7 +1489,7 @@ DoesPokemonHaveUberImmunity:
 	push de
 	push bc
 	ld hl, UberImmunePokemon_AI
-	call IsInByteArray
+	is_live_in_list
 	pop bc
 	pop de
 	pop hl

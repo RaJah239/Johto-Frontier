@@ -30,11 +30,15 @@ PriorityAbilityPopup:
 	; a = user's species, c = move being used
 	ld b, a
 	ld a, c
-	cp_move IRON_HEAD
+IF DEF(DYNAMIC_MOVES)
+	live_move_to_static
+	ret c
+ENDC
+	cp IRON_HEAD
 	jr nz, .not_iron_head
 	ld a, b
 	ld hl, PreemptIronHeadPokemon_Popup
-	call IsInByteArray
+	is_live_in_list
 	ret nc
 	; the text and popup, once per send-out
 	ld c, SEND_OUT_POPUP_IRON_HEAD
@@ -48,7 +52,7 @@ PriorityAbilityPopup:
 	ret nz
 	ld a, b
 	ld hl, PreemptZenHeadbuttPokemon_Popup
-	call IsInByteArray
+	is_live_in_list
 	ret nc
 
 	; the text and popup, once per send-out
