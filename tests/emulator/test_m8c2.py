@@ -146,8 +146,19 @@ def test_m8c2_move_data_and_field_exhaustive_ordinary_and_boundary():
         rf_bad = _exec_stub(g, call_fld, a=1, c=7)
         assert (rf_bad["F"] & 0x10) != 0 and rf_bad["A"] == 0
 
-        # Invalid / zero / out-of-range / unbound handles -> carry set, zero-filled data
-        for bad_handle, table_word in [(0, 1), (231, 1), (255, 1), (1, 0), (1, 0x0101)]:
+        # Invalid / zero / out-of-range / unbound handles -> carry set, zero-filled data.
+        # Word 0x0101 (257) is uninstalled on production, but installed in movedev (FixtureMoveData);
+        # word 0x0120 (288) is an uninstalled hole on both builds.
+        has_move_fixtures = False
+        try:
+            g.symbol("FixtureMoveData")
+            has_move_fixtures = True
+        except ValueError:
+            pass
+        bad_cases = [(0, 1), (231, 1), (255, 1), (1, 0), (1, 0x0120)]
+        if not has_move_fixtures:
+            bad_cases.append((1, 0x0101))
+        for bad_handle, table_word in bad_cases:
             if bad_handle == 1:
                 g.gb.memory[3, mv_entries] = table_word & 0xFF
                 g.gb.memory[3, mv_entries + 1] = table_word >> 8
@@ -158,6 +169,17 @@ def test_m8c2_move_data_and_field_exhaustive_ordinary_and_boundary():
             assert bytes(g.gb.memory[1, dst + i] for i in range(7)) == b"\x00" * 7
             rf = _exec_stub(g, call_fld, a=bad_handle, c=2)
             assert (rf["F"] & 0x10) != 0 and rf["A"] == 0
+
+        if has_move_fixtures:
+            # On movedev, word 0x0101 (257) is legitimately installed and must succeed.
+            g.gb.memory[3, mv_entries] = 0x01
+            g.gb.memory[3, mv_entries + 1] = 0x01
+            rd_ok = _exec_stub(g, call_data, a=1, d=dst >> 8, e=dst & 0xFF)
+            assert (rd_ok["F"] & 0x10) == 0
+            got_257 = bytes(g.gb.memory[1, dst + i] for i in range(7))
+            assert got_257 != b"\x00" * 7
+            rf_ok = _exec_stub(g, call_fld, a=1, c=2)
+            assert (rf_ok["F"] & 0x10) == 0 and rf_ok["A"] == got_257[2]
 
 
 def test_m8c2_species_list_rom0_boundaries_and_guards():

@@ -338,3 +338,63 @@ def test_m9_tower_defeat_reload_reentry_and_double_failure_ui_conclusion(base_st
 
     with _boot_overworld(ram_df, rtc_df) as g:
         assert g.read("sBattleTowerChallengeState")[0] == 2
+
+
+@pytest.mark.skipif(not MOVEDEV_ROM.exists(), reason="requires johtofrontier_movedev.gbc")
+def test_m9_extended_species_cold_load_mail_palettes_and_tower_history():
+    """Verify extended species (256 = $0100) persists and cold-loads cleanly through
+    StorageProdLoad (StorageCheckStaticPayload + StorageLoadPalettes) for:
+      1. Mail species fields (sPartyMon1Mail)
+      2. Palette override keys (wMonPalOverrideIndexKeys / wMonPalOverrideEntries)
+      3. Battle Tower history (sBTMonPrevTrainer1)
+    (Battle Factory snapshots are verified in test_m9_factory_interactive_exchange_movedev_extended.)
+    """
+    from opening import reach_town
+    with Game(MOVEDEV_ROM) as g:
+        g.gb.rtc_lock_experimental(True)
+        reach_town(g)
+        # 1. Seed Mail slot 0 (sPartyMon1Mail: 48B = 33B msg + 10B author + 2B id + 1B species_lo + 1B type + 1B species_hi)
+        # Party mon 1 must hold FLOWER_MAIL ($9E) so StorageCheckMailMessage admits slot 0.
+        g.write("wPartyMon1Item", b"\x9e")
+        mail_bank, mail_addr = g.symbol("sPartyMon1Mail")
+        mail_bytes = bytearray(48)
+        mail_bytes[32] = 0x50  # '@' terminator in message
+        mail_bytes[33] = 0x50  # '@' terminator in author (within 8 bytes: 33..40)
+        mail_bytes[45] = 0x00  # species low byte (256 = $0100)
+        mail_bytes[46] = 0x9E  # FLOWER_MAIL
+        mail_bytes[47] = 0x01  # species high byte (256 = $0100)
+        g.gb.memory[mail_bank, mail_addr : mail_addr + 48] = bytes(mail_bytes)
+
+        # 2. Seed Palette override slot 0 for species 256 ($0100)
+        g.write("wMonPalOverrideCount", b"\x01")
+        key_bank, key_addr = g.symbol("wMonPalOverrideIndexKeys")
+        ent_bank, ent_addr = g.symbol("wMonPalOverrideEntries")
+        g.gb.memory[key_bank, key_addr] = 0x00
+        g.gb.memory[key_bank, key_addr + 1] = 0x01
+        ent_bytes = bytes((0x00, 0x01, 0x1F, 0x00, 0xE0, 0x03, 0x00, 0x7C, 0xFF, 0x7F))
+        g.gb.memory[ent_bank, ent_addr : ent_addr + 10] = ent_bytes
+
+        # 3. Seed Battle Tower history slot 0 (sBTMonPrevTrainer1) with extended species 256 ($0100)
+        bt_bank, bt_addr = g.symbol("sBTMonPrevTrainer1")
+        g.gb.memory[bt_bank, bt_addr] = 0x00
+        g.gb.memory[bt_bank, bt_addr + 1] = 0x01
+
+        call_probe(g, "StorageProdSaveFull")
+        ram_saved, rtc_saved = g.export_cartridge()
+
+    # Genuine cold boot on movedev through Title -> Continue -> TryLoadSaveFile -> StorageProdLoad
+    with Game(MOVEDEV_ROM, ram=ram_saved, rtc=rtc_saved) as g:
+        g.gb.rtc_lock_experimental(True)
+        continue_game(g)
+        g.tick(10)
+        # Verify Mail species word 256 preserved
+        m_reloaded = bytes(g.read("sPartyMon1Mail", 48))
+        assert (m_reloaded[45] | (m_reloaded[47] << 8)) == 256
+        # Verify Palette override key word 256 preserved
+        k_reloaded = bytes(g.read("wMonPalOverrideIndexKeys", 2))
+        assert int.from_bytes(k_reloaded, "little") == 256
+        assert bytes(g.read("wMonPalOverrideEntries", 10))[1:] == ent_bytes[1:]
+        # Verify Battle Tower history word 256 preserved
+        bt_reloaded = bytes(g.read("sBTMonPrevTrainer1", 2))
+        assert int.from_bytes(bt_reloaded, "little") == 256
+

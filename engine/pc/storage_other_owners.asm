@@ -203,6 +203,7 @@ StorageCheckPalettes::
 StorageLoadPalettes::
 	call StorageCheckPalettes
 	ret c
+IF !DEF(DYNAMIC_SPECIES)
 	xor a
 	ld [STORAGE_OWNER_INDEX], a
 .preflight
@@ -218,6 +219,7 @@ StorageLoadPalettes::
 	ld a, [hl]
 	cp 32
 	jr c, .preflight
+ENDC
 	xor a
 	ld [STORAGE_OWNER_INDEX], a
 .entry
