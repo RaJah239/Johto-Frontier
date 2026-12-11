@@ -66,6 +66,38 @@ StorageBuildAllocationMapCommon:
 	scf
 	ret
 
+; Fast path when Image A and Image B were JUST mirrored byte-for-byte in
+; StorageCommitDraft and STORAGE_BITMAP still holds their validated 44-byte
+; reference bitmap from StorageGeneratePoolMetadata. Merges working directory.
+StorageBuildMirroredAllocationMap:
+	ld a, 3
+	ld [STORAGE_ALLOCATION_STATUS], a
+	ld hl, STORAGE_BITMAP
+	ld de, STORAGE_ALLOCATION
+	ld c, 44
+.copy
+	ld b, [hl]
+	ld a, 2
+	ldh [rSVBK], a
+	ld a, b
+	ld [de], a
+	ld a, 5
+	ldh [rSVBK], a
+	inc hl
+	inc de
+	dec c
+	jr nz, .copy
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld hl, $b84e
+	call StorageCheckReferences
+	jr c, StorageBuildAllocationMapCommon.failure
+	call StorageMergeAllocationBitmap
+	ld hl, STORAGE_ALLOCATION_STATUS
+	set 7, [hl]
+	and a
+	ret
+
 StorageCheckAllocationImage:
 	push af
 	ld a, [STORAGE_ALLOCATION_STATUS]

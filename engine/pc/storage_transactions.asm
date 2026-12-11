@@ -759,8 +759,7 @@ StorageCommitDraft::
 	jr c, .degraded
 	ld a, 1
 	call StorageSelectImage
-	ld a, 3
-	call StorageBuildAdmittedAllocationMap
+	call StorageBuildMirroredAllocationMap
 	jr c, .degraded
 	ld a, 1
 	and a

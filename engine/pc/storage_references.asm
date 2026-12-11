@@ -20,10 +20,7 @@ StorageCheckReferences::
 	cp $c0
 	pop hl
 	jmp nc, StorageReferenceFailure
-	ld a, l
-	ld [STORAGE_DIRECTORY_PTR], a
-	ld a, h
-	ld [STORAGE_DIRECTORY_PTR + 1], a
+	push hl
 	ld hl, STORAGE_BITMAP
 	ld b, 44
 	xor a
@@ -31,68 +28,70 @@ StorageCheckReferences::
 	ld [hli], a
 	dec b
 	jr nz, .clear
+	pop hl
 	ld a, 16
 	ld [STORAGE_BOX_COUNT], a
 .box
-	ld c, 0
-.slot
-	call .pointer
-	ld b, 0
+	; DE points to the 3 bank-bit bytes (box + 20..22); check reserved high nibble of byte 22.
+	ld d, h
+	ld e, l
+	push hl
+	ld bc, 22
 	add hl, bc
 	ld a, [hl]
-	ld [STORAGE_ENTRY], a
-	call .pointer
-	ld de, 20
-	add hl, de
-	ld a, c
-	srl a
-	srl a
-	srl a
-	ld e, a
-	ld d, 0
-	add hl, de
-	ld e, [hl]
-	ld a, c
-	and 7
-	inc a
-	ld b, a
-	ld a, e
-.bank_bit
-	rrca
-	dec b
-	jr nz, .bank_bit
-	ld e, 0
-	rl e
-	ld a, [STORAGE_ENTRY]
-	call StorageMarkReference
-	ret c
-	inc c
-	ld a, c
-	cp 20
-	jr nz, .slot
-	call .pointer
-	ld de, 22
-	add hl, de
-	ld a, [hl]
 	and $f0
-	jr nz, StorageReferenceFailure
-	call .pointer
-	ld de, 33
+	pop hl
+	jmp nz, StorageReferenceFailure
+	ld a, e
+	add 20
+	ld e, a
+	jr nc, .bank_ptr_ok
+	inc d
+.bank_ptr_ok
+	ld c, 8
+	call .group
+	ret c
+	inc de
+	ld c, 8
+	call .group
+	ret c
+	inc de
+	ld c, 4
+	call .group
+	ret c
+	; HL is at box + 20; advance 13 bytes to next 33-byte box entry.
+	ld de, 13
 	add hl, de
-	ld a, l
-	ld [STORAGE_DIRECTORY_PTR], a
-	ld a, h
-	ld [STORAGE_DIRECTORY_PTR + 1], a
-	ld hl, STORAGE_BOX_COUNT
-	dec [hl]
+	ld a, [STORAGE_BOX_COUNT]
+	dec a
+	ld [STORAGE_BOX_COUNT], a
 	jr nz, .box
 	and a
 	ret
-.pointer
-	ld a, [STORAGE_DIRECTORY_PTR]
-	ld l, a
-	ld a, [STORAGE_DIRECTORY_PTR + 1]
-	ld h, a
+.group
+	ld a, [de]
+	ld b, a
+.slot_loop
+	ld a, [hli]
+	and a
+	jr nz, .occupied
+	rrc b
+	jr c, StorageReferenceFailure
+	dec c
+	jr nz, .slot_loop
+	and a
+	ret
+.occupied
+	rrc b
+	push de
+	ld e, 0
+	rl e
+	call StorageMarkReference
+	pop de
+	ret c
+	dec c
+	jr nz, .slot_loop
+	and a
 	ret
 
 ; A entry, E pool bit. Preserve BC/DE/HL, carry on invalid/duplicate.
