@@ -1121,8 +1121,8 @@ StorageRecoverCommitted::
 	ld [STORAGE_TX_PC_VALID], a
 	call StorageSelectCommittedImage
 	ret c
-	ld hl, StorageWorkingSpans + 7 ; preserve live working PC directory (span 0)
-	ld b, 8
+	ld hl, StorageWorkingSpans + 14 ; preserve live working PC dir (span 0) and mail (span 1)
+	ld b, 7
 	jr StorageRestoreSelectedSpans
 StorageRestoreSelectedCommitted:
 	ld hl, StorageWorkingSpans
