@@ -3642,6 +3642,42 @@ Owner playtesting of M8e-3R (`8c06c5efa16e734906fedf55ed1bea7d69f14ad8d47f76f286
 
 All 6 RGBDS 0.7.0 builds pass with 0 warnings (`johtofrontier.gbc` SHA-256 `470f1297708502e7c9c83cecd940ea2906d63cb7bc96bf43c95341087d36d0ee`, ROM free `483,753` B / `+108B` ROMX freed vs M8e-3R, ROM0 free `212` B unchanged, `+0B` linked RAM), **560 passed / 1 skipped / 1 xfailed / 0 failed** across all regression and new M8e-3R2 suites, and every gameplay/storage/facility/Move Reminder benchmark matches M8e-3R frame-for-frame. Final M8 acceptance remains suspended pending supervisor review and renewed owner playtesting.
 
+## M9 — Final migration acceptance
+
+Formal M8 approval (including M8e-3R and M8e-3R2 at `565ec5b70`) and owner manual playtesting confirmation were recorded before beginning the M9 final acceptance audit.
+
+### 1. Corrective findings resolved during M9 (`9fda7497b`)
+
+A systematic active-code audit of `DYNAMIC_SPECIES` + `DYNAMIC_MOVES` call sites (`engine/`, `home/`, `maps/`) and end-to-end `movedev` interactive Battle Factory cold-boot testing uncovered six genuine migration defects missed by prior component tests:
+
+1. **`SendOutAbilityPopup` (`engine/abilities/send_out_popup.asm:37`):** Passed live species handle from `GetCurrentMon` to `call IsInByteArray` instead of `is_live_in_list`, breaking Pidgeot Gale Wings (and Prankster) send-out popups whenever handle != static ID.
+2. **`TurnEndAbilities.Check` `.raw` branch (`engine/abilities/turn_end_abilities.asm:89`):** Passed live species handle to `call IsInByteArray` instead of `is_live_in_list`, breaking non-silent turn-end abilities (Tenacity / Haxorus, Solar Power HP loss, Recovery, Speed Boost, Harvest).
+3. **`DoesPokemonHaveUberImmunity` (`engine/battle/ai/scoring.asm:1492`):** Passed live `wEnemyMonSpecies` handle to `call IsInByteArray` instead of `is_live_in_list` (latent defect for future roster expansion).
+4. **`PriorityAbilityPopup` (`engine/battle/effect_commands_far.asm:32-52`):** Passed live species handle `b` to `call IsInByteArray` for `PreemptIronHeadPokemon_Popup` and `PreemptZenHeadbuttPokemon_Popup`, and compared raw/live move handle with `cp ZEN_HEADBUTT` after `cp_move IRON_HEAD`. Fixed by resolving once via `live_move_to_static` + `ret c` and using `is_live_in_list`.
+5. **`AI_Smart_KingsShield` (`engine/battle/ai/layers/ai_smart.asm:174-178`):** Compared raw live `wCurEnemyMove` handle with `cp KINGS_SHIELD` after `cp_move PROTECT`, causing AI to encourage instead of discourage consecutive King's Shield. Fixed by resolving once via `live_move_to_static`.
+6. **`StorageCheckStaticPayload` (`engine/pc/storage_static_load.asm:37-115`):** Under `DYNAMIC_SPECIES`, palette override keys (`$ba3`), Battle Tower history (`$1699`), Mail species (`.mail`), and Battle Factory snapshots (`.snapshot`) still enforced static `< EGG` / `high == 0` checks, causing cold-boot `StorageProdLoad` to reject valid saves containing extended species (> 253) in those owners. Updated under `IF DEF(DYNAMIC_SPECIES)` to validate via `StorageMemberCheck` (admitting installed extended words on `fixtures`/`movedev` and future expanded rosters while still rejecting uninstalled words on production; `static` and standalone `storage.gbc` builds remain byte-identical).
+
+All six fixes required zero architectural changes, zero additional linked RAM, zero ROM0 growth, and zero save-format changes, while freeing `+35` bytes of ROMX (`483,753 → 483,788` bytes total ROM free).
+
+### 2. Baseline breeding test, facility routes, and Grand Gauntlet EXP
+
+- **Baseline breeding test (`test_m6br.py::test_egg_inherits_every_tm_and_hm_the_species_can_learn_from_a_parent`):** Reproducible prerequisite preparation is `make baseline` (`tools/build_baseline.sh`), which archives and builds the historical M5b static-move comparison baseline (`e2c61bd37`) into git-ignored `build/baseline/` (`johtofrontier.gbc` SHA-256 `64c6d32c566b15f073f53757d8efd1bd62975b821f35970120b8a741e4523a96`, `johtofrontier.sym` `4051082401aadfc12bd7f5fc7c5fe0f4745dd65c63fff27016926aa4bdff5bd6`). Executed and passed on production and `staticmoves`.
+- **Battle Factory interactive exchange & Battle Tower defeat/reload (`tests/emulator/test_m9_facilities.py`, 3/3 passed):** Verified real `BattleFactory_Menu` summary screen rendering, exchange cancellation (zero mutation/save), exchange acceptance with exact slot replacement and field/item/PP/original-party preservation, cold-boot reload from cartridge SRAM, `movedev` extended species (`256`) + extended moves (`256`, `4095`) interactive exchange + cold-boot reload, full `Script_FailedBattleTowerChallenge` defeat persistence + `BattleTower1F` re-entry non-resumption, and clean player-facing `PlayerEvents` conclusion after double-failure defeat rollback.
+- **Grand Gauntlet EXP expected failure:** `maps/areas/BattlePlaza/asm/BattlePlazaGrandGauntletBattleRoom50.asm` is byte-identical to pre-migration baseline `c543b0a3a`. `FinishGrandGauntlet` clears `wGrandGauntletRun` and calls `GGDungeonBag_Exit` without calling `ApplyExpMode`/`ApplyExpShare` (unlike `GrandGauntletGiveUpPenalty`). Confirmed pre-existing and unrelated to the 16-bit migration; does not affect other facilities or ordinary EXP; retained as a documented known issue.
+
+### 3. Final storage integrity, performance, memory, and compatibility acceptance
+
+- **Storage integrity:** Reconfirmed on both the production ping-pong ROM (`test_m8e2b`–`test_m8e3r2_*`, `test_m8b2`, `test_m9_facilities`, `test_save_reload`, `test_capture_save`: all passing) and the standalone eager-mirror kernel (`tests/storage/storage.gbc`, `test_storage_images.py`: 303/303 passed). Option B ping-pong trade-off (post-commit corruption of newest image `G` falls back atomically to `G-1`; interrupted writes recover `G` atomically), 320 visible PC slots, 348 physical records, `MIN_MONDB_SLACK = 10`, auto-mirror threshold `<= 14`, `A ∪ B ∪ W` allocation safety, and Span 0+1 preservation on live save abort all remain intact.
+- **Performance (final ROM `7984f01d...`, CGB double speed, 3 repeats):** Zero regression vs M8e-3R2 across every benchmark (`27 / 9 / 9 / 191` gameplay; `32f` Move Reminder at 250 source moves; `14f/14f/15f` `SaveOptions`; `23f/24f/24f` unchanged manual / `26f/26f/27f` player-facing; `34f/57f/81f` blank-SRAM first save; `46f`/`69f` 1-mon edit; `22f/49f/76f` cold load; `20f/21f` live Tower/Factory opponent save; `144f` Factory entry & quick-save/quit totals; `216f` Tower defeat total; `1–3f` / `4f` / `6f` / `6–9f` Pokédex learnsets).
+- **Memory & compatibility:** Total ROM free `483,788` B (`+35B` vs M8e-3R2), ROM0 `212` B (`169` B contiguous `$3f57-$3fff`), WRAM0 `26` B, WRAMX `8/2/0/0/18/0/0` B, HRAM `0` B, SRAM `6/100/14/14` (`134` B). All 7 RGBDS 0.7.0 builds produce zero warnings, 2 MiB ROM (`0x06`), MBC3+RTC+Battery (`0x10`), CGB-only (`0xC0`), 32 KiB SRAM (`0x03`), valid header & global checksums. Automated emulator evidence covers PyBoy (CGB double speed) and owner manual playtesting on their emulator; universal third-party emulator or physical cartridge compatibility is not inferred solely from PyBoy.
+
+### 4. Post-migration future work (documented only — not implemented in M9)
+
+1. **PC expansion (320 → 340 visible slots):** Requires a separate feasibility and design study under the 32 KiB SRAM constraint and current 348-record physical pool / `MIN_MONDB_SLACK = 10` / ping-pong slack guarantees; feasibility is not assumed.
+2. **Advanced save-system performance research:** Separate isolated-branch research targeting aspirational latencies (manual `7–10f`, options `1–5f`, Tower/Factory opponent `4–6f`, full-PC 1-mon edit `20–30f`, full-PC cold load `30–40f`) while preserving the approved migration as a stable baseline.
+3. **Content expansion:** Expanding the production Pokédex from 253 towards ~331 Pokémon alongside new moves and gameplay content while retaining the 2 MiB ROM target (`483,788` B ROMX free).
+
+
 
 
 

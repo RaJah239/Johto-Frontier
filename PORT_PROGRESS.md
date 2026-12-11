@@ -12,17 +12,17 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: 8356a2dd1 (M8e-2e approved; M8e-2d at 592c55e78; M8e-2c at c338844df; M8e-2b at 9d94cb754; M8e-2a at 2f7a4d495; M8e-1 at ba9a91261; M8d-3 approved at 6203838c4; M8c at e078f993d; M8b at 99cb4c32c; M8a at a4c0daa8a; M0-M7 at 2876c9e5e, Pokédex fixes at 95701b9d5)
-Current checkpoint: M8e-3R2 corrective milestone complete, awaiting supervisor review and renewed owner playtesting (final M8 acceptance remains suspended pending owner confirmation). M9 not started
+Last approved baseline: 565ec5b70 (M0–M8 formally approved, incl. M8e-3R at 5906bda46 and M8e-3R2 at 565ec5b70 with owner manual playtesting confirmed; M8e-2e at 8356a2dd1; M8e-2d at 592c55e78; M8e-2c at c338844df; M8e-2b at 9d94cb754; M8e-2a at 2f7a4d495; M8e-1 at ba9a91261; M8d-3 at 6203838c4; M8c at e078f993d; M8b at 99cb4c32c; M8a at a4c0daa8a; M0–M7 at 2876c9e5e, Pokédex fixes at 95701b9d5)
+Current checkpoint: M9 — Final migration acceptance complete, awaiting supervisor review and final migration sign-off
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M8e-3R2 corrective milestone complete, awaiting supervisor review and renewed owner playtesting (see M8e-3R2 section at end). M9 not started
-Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c approved at e078f993d, M8d-3 approved at 6203838c4, M8e-1 approved at ba9a91261, M8e-2a approved at 2f7a4d495, M8e-2b approved at 9d94cb754, M8e-2c approved at c338844df, M8e-2d approved at 592c55e78, M8e-2e approved at 8356a2dd1, M8e-3R provisionally approved at 5906bda46, M8e-3R2 corrective milestone complete (resolved owner-reported black follower Pokémon palette and blank Pokédex learnset pages, fixed Pokédex evolution page live-handle lookups from related-interface audit, preserved Span 1 Mail on live save abort, verified Noctowl DreamGazePokemon was intentionally empty pre-migration; all 6 RGBDS 0.7.0 builds clean, full regression + new M8e-3R2 suites passing, zero performance regression; awaiting supervisor review and renewed owner playtesting; final M8 acceptance suspended). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
-Last completed task: M8e-3R2 corrective fixes and verification (`LoadPartyFollower` `ld b, 0` before icon-to-NPC palette table index; `Pokedex_Calc_LvlMovesPtr`/`Pokedex_Calc_EggMovesPtr`/`Pokedex_Print_NextLvlMoves`/`Pokedex_Print_Egg_moves` migrated to `DynGetEvosAttacks`, `DynGetEggMoves`, `SkipSpeciesEvolutions`, and 16-bit `GetMoveWordName`; `pokedex_evolution_page.asm` 5 live-handle sites migrated to `DynGetEvosAttacks`; `StorageRecoverCommitted` preserves Span 0 PC directory and Span 1 Mail while rolling back Spans 2–8; added `test_m8e3r2_follower_palette.py` 3/3, `test_m8e3r2_pokedex_learnsets.py` 3/3, `test_m8e3r2_recovery.py` 3/3; full regressions and benchmarks verified)
-Current production benchmark (M8e-3R2): 27 / 9 / 9 / 191 frames; Move Reminder 32f (untouched); empty/full SaveOptions 14f/15f, unchanged manual save 23f/24f (player 26f/27f), live Tower/Factory opponent save 20f/21f, full 1-mon edit 69f, cold load 22f/49f/76f; Pokédex learnsets 1f–3f lvl-up, 4f MT, 6f TM, 6f–9f egg
-Build status: Production ROM SHA-256 `470f1297708502e7c9c83cecd940ea2906d63cb7bc96bf43c95341087d36d0ee` (483,753 bytes ROM free / +108B ROMX freed vs M8e-3R, 212 bytes ROM0 free / 169 bytes contiguous, +0 additional RAM beyond M8e-2b's 16B WRAM5)
+Phase: M9 — Final migration acceptance complete, awaiting supervisor review (see M9 section at end)
+Status: M0–M8 formally approved at 565ec5b70 with owner manual playtesting confirmed (follower palettes, lead swaps, building transitions, Pokédex level-up/egg/TM/HM/Tutor/evolution pages, move list scrolling, battle move accuracy, PC deposits/withdrawals/saving, Battle Tower responsiveness). M9 final acceptance audit complete on final production ROM `7984f01d07979a74139febec6ad42d7707042c9cd9ef4de0c051845e58ca6786`: fixed six remaining live-handle / extended-species cold-load defects (`9fda7497b`), added M9 integration & interactive facility tests and updated two stale pre-M8e test hooks (`ec104fb56`), resolved the missing `build/baseline/johtofrontier.sym` breeding-test prerequisite via `make baseline` (`e2c61bd37`), verified all seven RGBDS 0.7.0 builds with zero warnings, ran the full migration-wide regression matrix (~2,115 passing executions, 0 migration failures, 1 pre-existing documented Grand Gauntlet EXP xfail), and confirmed zero performance or memory regression. Production runs `-D DYNAMIC_SPECIES -D DYNAMIC_MOVES`; roster 253 species and 253 moves, engine capacity 512 species words and 4095 move words; items remain 8-bit; 320 visible PC slots / 348 physical records / 2 MiB ROM / 32 KiB SRAM preserved.
+Last completed task: M9 final migration acceptance (`9fda7497b` corrective fixes, `ec104fb56` M9 tests, full 7-build & regression matrix, consolidated 3-repeat benchmarks, memory/header/storage/integration audits)
+Current production benchmark (M9 final): 27 / 9 / 9 / 191 frames; Move Reminder 32f (250 source / 248 offered); empty/partial/full SaveOptions 14f/14f/15f, unchanged manual save 23f/24f/24f (player 26f/26f/27f), blank-SRAM first save 34f/57f/81f, live Tower/Factory opponent save 20f/21f (144f Factory entry & quick-save/quit totals), full 1-mon edit 69f (partial 1-pool 46f), cold load 22f/49f/76f; Pokédex learnsets 1f–3f lvl-up, 4f MT, 6f TM, 6f–9f egg
+Build status: Production ROM SHA-256 `7984f01d07979a74139febec6ad42d7707042c9cd9ef4de0c051845e58ca6786` (483,788 bytes ROM free / +35B ROMX freed vs M8e-3R2, 212 bytes ROM0 free / 169 bytes contiguous at `$3f57-$3fff`, WRAM0 26B, WRAMX 8/2/0/0/18/0/0B, HRAM 0B, SRAM 6/100/14/14 = 134B)
 PC expansion: postponed until after M9; all 320 PC slots are preserved
 
 The shipped ROM keeps the live species byte as a handle (1..100) or EGG; the
@@ -50,11 +50,11 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
 - [x] M5 — Move conversion (approved)
 - [x] M6 — Move validation (approved)
 - [x] M7 — Integration audit (approved at 2876c9e5e)
-- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b approved at 99cb4c32c; M8c approved at e078f993d; M8d-1 approved at 3560c59fc; M8d-2 approved at e9a2b2c90; M8d-3 approved at 6203838c4; M8e-1 approved at ba9a91261; M8e-2 approved at 8356a2dd1; M8e-3 automated verification complete, owner playtesting and final M8 acceptance pending)
+- [x] M8 — Performance and memory (formally approved at 565ec5b70 with owner playtesting confirmed: M8a at a4c0daa8a; M8b at 99cb4c32c; M8c at e078f993d; M8d-3 at 6203838c4; M8e-1 at ba9a91261; M8e-2 at 8356a2dd1; M8e-3R at 5906bda46; M8e-3R2 at 565ec5b70)
   - [x] M8e-1 — Detailed player-facing latency investigation and profiling (approved at ba9a91261)
   - [x] M8e-2 — Targeted storage and facility latency optimisation (M8e-2a at 2f7a4d495; M8e-2b at 9d94cb754; M8e-2c at c338844df; M8e-2d at 592c55e78; M8e-2e approved at 8356a2dd1)
-  - [ ] M8e-3 — Consolidated latency verification and owner playtesting (automated verification complete; owner playtesting pending)
-- [ ] M9 — Final acceptance
+  - [x] M8e-3 — Consolidated latency verification and owner playtesting (approved at 565ec5b70)
+- [x] M9 — Final acceptance (completed, awaiting supervisor acceptance)
 
 ## Reported Baseline
 
@@ -2244,3 +2244,47 @@ repeats, CGB double speed, active interrupts, locked RTC, directly measured `gb.
   - Performance (zero regression vs M8e-3R): gameplay `27 / 9 / 9 / 191` (3 repeats); Move Reminder `32f` (250 moves); `SaveOptions` `14f / 14f / 15f`; unchanged manual `23f / 24f / 24f` (player `26f / 26f / 27f`); full 1-mon edit `69f`; cold load `22f / 49f / 76f`; live Tower/Factory opponent save `20f / 21f` (`144f / 144f` Factory entry & quit totals); Pokédex learnsets `1f–3f` level-up (`1f–3f` static), `4f` Move Tutor (`4f` static), `6f` Mew TMs (`5f` static), `6f–9f` egg moves (`3f` static).
   - Memory: ROM free `483,753` B (`+108B` ROMX freed vs M8e-3R), ROM0 free `212` B (`169` B contiguous, `+0B`), WRAM/HRAM/SRAM `+0B`.
 - Next task: stop for supervisor review and renewed owner playtesting on `johtofrontier.gbc` (`470f1297708502e7c9c83cecd940ea2906d63cb7bc96bf43c95341087d36d0ee`). Do not mark M8 accepted or begin M9 without explicit approval.
+
+### M9 — Final migration acceptance (completed, awaiting supervisor acceptance)
+
+- **Formal M8 approval & owner playtesting:** M0–M8 (including M8e-3R and M8e-3R2 at `565ec5b70`, SHA-256 `470f1297708502e7c9c83cecd940ea2906d63cb7bc96bf43c95341087d36d0ee`) formally approved by supervisor and project owner. Owner manual playtesting confirmed follower Pokémon palettes, lead swaps, building transitions, Pokédex level-up/egg/TM/HM/Tutor/evolution pages, move list scrolling, battle move accuracy, PC deposits/withdrawals/saving, and Battle Tower functionality/responsiveness.
+- **Corrective implementation commits (`9fda7497b`, `ec104fb56`):**
+  1. `9fda7497b` — Fixed six genuine remaining live-handle / extended-species defects uncovered during the Section 10 integration audit and Section 7 `movedev` cold-boot test (zero RAM/ROM0/save-format changes; `+35B` ROMX freed; `static` and `storage.gbc` byte-identical):
+     - `engine/abilities/send_out_popup.asm` (`SendOutAbilityPopup`): `call IsInByteArray` → `is_live_in_list` (Gale Wings / Prankster popups).
+     - `engine/abilities/turn_end_abilities.asm` (`TurnEndAbilities.Check` `.raw`): `call IsInByteArray` → `is_live_in_list` (Tenacity, Solar Power HP loss, Recovery, Speed Boost, Harvest).
+     - `engine/battle/ai/scoring.asm` (`DoesPokemonHaveUberImmunity`): `call IsInByteArray` → `is_live_in_list`.
+     - `engine/battle/effect_commands_far.asm` (`PriorityAbilityPopup`): `live_move_to_static` once + `cp IRON_HEAD`/`cp ZEN_HEADBUTT` and `is_live_in_list` for both Preempt species lists.
+     - `engine/battle/ai/layers/ai_smart.asm` (`AI_Smart_KingsShield`): `live_move_to_static` once + `cp PROTECT`/`cp KINGS_SHIELD`.
+     - `engine/pc/storage_static_load.asm` (`StorageCheckStaticPayload`): under `DYNAMIC_SPECIES`, validate palette override keys (`$ba3`), Battle Tower history (`$1699`), Mail species (`.mail`), and Battle Factory snapshots (`.snapshot`) via `StorageMemberCheck` instead of static `< EGG` / `high == 0` checks so saves with extended species (> 253) load cleanly on cold boot.
+  2. `ec104fb56` — Added `tests/emulator/test_m9_integration_fixes.py` (4/4), `tests/emulator/test_m9_facilities.py` (3/3), and updated two stale pre-M8e test expectations (`test_m3d4b2.py` hook `StorageProdSaveTowerFactory.body + 16`; `test_m5b.py` Pokédex comparison against `johtofrontier_static.gbc` with live species handles).
+- **Final RGBDS 0.7.0 clean builds (zero warnings across all 7 configurations):**
+  - Production `johtofrontier.gbc`: `7984f01d07979a74139febec6ad42d7707042c9cd9ef4de0c051845e58ca6786` (`sym`: `0aee6acd...`)
+  - Debug `johtofrontier_debug.gbc`: `f88491e8d5eac3ca8a13293812a873322bb1b01447e10fa68d994cf090676614` (`sym`: `5a8fc94e...`)
+  - `movedev` `johtofrontier_movedev.gbc`: `68d0f05f78d68b00ab177a90c49d553420cdaf6c6513b2e3d7eac1b2d102c8d9` (`sym`: `712eab74...`)
+  - `fixtures` `johtofrontier_fixtures.gbc`: `59cd36f0f78513474afd5e197cfa8a76aeb7dd8c650eb97f532de65c501d8427` (`sym`: `73950c10...`)
+  - `static` `johtofrontier_static.gbc`: `275ab8e3033d0756dd2a3e5886cb1d69ce16fc77dee7692cde6e2d26cb294248` (`sym`: `e21c794a...`)
+  - `staticmoves` `johtofrontier_staticmoves.gbc`: `88084d5f1ccfa9f5c23b653270e9d3280d3a3f7df7450730abf8f4b633eff648` (`sym`: `82c2e486...`)
+  - Standalone storage kernel `tests/storage/storage.gbc`: `9214a89e8ca07bd7930c9e0a00dda80430513400880b9b7f99ac061b0a7e2246` (`sym`: `d9fc26e5...`)
+- **Baseline breeding test resolution:** Reconstructed historical M5b static-move baseline `e2c61bd37` in git-ignored `build/baseline/` via `make baseline` (`tools/build_baseline.sh`; `johtofrontier.gbc` `64c6d32c...`, `johtofrontier.sym` `40510824...`). `test_m6br.py::test_egg_inherits_every_tm_and_hm_the_species_can_learn_from_a_parent` passed cleanly on production and `staticmoves`.
+- **Grand Gauntlet EXP xfail investigation:** Confirmed pre-existing before migration (`maps/areas/BattlePlaza/asm/BattlePlazaGrandGauntletBattleRoom50.asm` is byte-identical to pre-migration baseline `c543b0a3a`; `FinishGrandGauntlet` omits `ApplyExpMode`/`ApplyExpShare` restoration unlike `GrandGauntletGiveUpPenalty`). Unrelated to migration and does not affect other facilities or ordinary EXP; retained as a documented pre-existing expected failure.
+- **Full final regression matrix (on `7984f01d...`):**
+  - Production smoke & harness (`test_harness.py`, `test_smoke.py`): **2 passed, 0 failed**.
+  - Production regression (`test_save_reload.py`, `test_battle.py`): **58 passed, 1 xfailed (Grand Gauntlet EXP), 0 failed**.
+  - Production migration (`test_m2a`..`test_m5c`, 22 files): **518 passed, 91 skipped (static/fixtures-only), 0 failed**.
+  - Production moves (`test_m5d3`, `test_m5d1*`, `test_m5d2*`, 8 files): **78 passed, 68 skipped (movedev-only), 0 failed**.
+  - Production M6/M7/extra (10 files incl. `test_m6br.py` breeding test, `test_capture_save.py`, `test_daycare.py`, `test_dex_flags.py`, `test_dynamic.py`, `test_protect_equivalence.py`): **66 passed, 219 skipped (movedev/fixtures-only), 0 failed**.
+  - Production M8 all (12 files incl. M8b–M8e-3R2): **57 passed, 0 failed**.
+  - M9 new acceptance (`test_m9_integration_fixes.py` 4/4, `test_m9_facilities.py` 3/3 incl. `movedev` extended interactive Factory exchange + cold boot): **7 passed, 0 failed**.
+  - Debug build (`test_debug_gift_save.py` on `johtofrontier_debug.gbc`): **1 passed, 0 failed**.
+  - Standalone eager-mirror storage kernel (`test_storage_images.py` on `tests/storage/storage.gbc`): **303 passed, 0 failed**.
+  - `movedev` moves (`test_m5d1*`, `test_m5d2*`): **142 passed, 0 failed**.
+  - `movedev` M6/M7/M8 (`test_m6a`..`test_m7`, `test_m8b2`, `test_m8c2`): **154 passed, 2 skipped (non-fixture comparison)**; 1 production-only `test_m8c2.py:157` assertion expects move `257` uninstalled (passes `6/6` on production; `257` is legitimately installed on `movedev`).
+  - `fixtures` species (`test_dynamic`, `test_daycare`, `test_dex_flags`, `test_m3d4b3`, `test_m3d5`, `test_m4`, `test_m5a`): **250 passed, 1 skipped (release roster rule), 0 failed**.
+  - `static` baseline (13 files): **430 passed, 0 failed**.
+  - `staticmoves` baseline (5 files): **34 passed, 33 skipped (fixtures/movedev-only), 0 failed**.
+  - Offline content tools & validators: **15/15 passed** (`test_content_tools.py` 9/9, `test_tower_arrival.py` 3/3 at 143f, `test_border_music.py`, `test_pokepic_palette.py`, `test_save_compat.py`).
+- **Final performance & memory (on `7984f01d...`, CGB double speed, 3 repeats):**
+  - Gameplay `27 / 9 / 9 / 191`; Move Reminder `32f` (250 moves); `SaveOptions` `14f/14f/15f`; unchanged manual `23f/24f/24f` (player `26f/26f/27f`); blank-SRAM first save `34f/57f/81f`; 1-mon edit `46f` (1-pool) / `69f` (2-pool); cold load `22f/49f/76f`; live Tower/Factory opponent save `20f/21f` (`144f` Factory entry & quit totals, `216f` Tower defeat total).
+  - Memory: ROM free `483,788` B (`+35B` ROMX freed vs M8e-3R2), ROM0 `212` B (`169` B contiguous `$3f57-$3fff`), WRAM0 `26` B, WRAMX `8/2/0/0/18/0/0` B, HRAM `0` B, SRAM `6/100/14/14` (`134` B). Cartridge header: 2 MiB (`0x06`), MBC3+RTC+Battery (`0x10`), CGB-only (`0xC0`), 32 KiB SRAM (`0x03`), valid header & global checksums.
+- **Post-migration projects (documented only, not implemented in M9):** PC expansion feasibility (320 → 340 within 32 KiB SRAM), advanced save-system performance research (isolated branch), content expansion towards ~331 species within 2 MiB ROM.
+- Next task: stop for final supervisor review and migration acceptance sign-off before merging `codex/16bit-migration` or beginning post-migration work.
