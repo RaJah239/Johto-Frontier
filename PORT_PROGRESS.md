@@ -13,13 +13,13 @@ Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
 Last approved baseline: e9a2b2c90 (M8d-2 approved; M8d-1 at 3560c59fc; M8c at e078f993d; M8b at 99cb4c32c; M8a at a4c0daa8a; M0-M7 at 2876c9e5e, Pokédex fixes at 95701b9d5)
-Current checkpoint: M8d-3 (consolidated M8 performance and memory acceptance) done, awaiting M8 closure review. M9 not started
+Current checkpoint: M8d-3 (consolidated M8a–M8d verification) done, awaiting review. M8e-1 not started (M8 remains open pending player-facing save/facility latency acceptance)
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M8d-3 done, awaiting review for M8 closure; see the M8d-3 section at the end. M9 not started
-Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c approved at e078f993d, M8d-1 approved at 3560c59fc, M8d-2 approved at e9a2b2c90, M8d-3 consolidated M8 acceptance complete (production ROM byte-identical vs M8d-2). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
+Phase: M8d-3 done, awaiting review; M8e-1 not started. M8 remains open for M8e (player-facing save/facility latency)
+Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c approved at e078f993d, M8d-1 approved at 3560c59fc, M8d-2 approved at e9a2b2c90, M8d-3 verification complete (production ROM byte-identical vs M8d-2). Remaining storage and facility latency is NOT accepted for final player-facing release; M8e-1..M8e-3 added before M9. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
 Last completed task: M8d-3 (M8d-2 structural audit, closure of verification gaps A–D including live Pack TM display and multi-direction TrainerWalkToPlayer, consolidated M8a/M8b/M8c/M8d benchmark & memory acceptance)
 Current production benchmark (M8d-3): 27 / 9 / 9 / 191 frames (byte-identical ROM vs e9a2b2c90)
 Build status: Production ROM SHA-256 `5dc566f96c6bc2f497b042c33ae9db383a204f805495ed55dffd491de88f1976` (487,879 bytes ROM free, 212 bytes ROM0 free with 169-byte contiguous block `$3f57-$3fff`, zero linked RAM growth)
@@ -50,7 +50,10 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
 - [x] M5 — Move conversion (approved)
 - [x] M6 — Move validation (approved)
 - [x] M7 — Integration audit (approved at 2876c9e5e)
-- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b approved at 99cb4c32c; M8c approved at e078f993d; M8d-1 approved at 3560c59fc; M8d-2 approved at e9a2b2c90; M8d-3 done, awaiting M8 closure review)
+- [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b approved at 99cb4c32c; M8c approved at e078f993d; M8d-1 approved at 3560c59fc; M8d-2 approved at e9a2b2c90; M8d-3 done, awaiting review; M8e-1/M8e-2/M8e-3 pending for player-facing save and facility latency)
+  - [ ] M8e-1 — Detailed player-facing latency investigation and profiling
+  - [ ] M8e-2 — Targeted storage and facility latency optimisation
+  - [ ] M8e-3 — Consolidated latency verification and owner playtesting
 - [ ] M9 — Final acceptance
 
 ## Reported Baseline
@@ -2046,4 +2049,13 @@ repeats, CGB double speed, active interrupts, locked RTC, directly measured `gb.
 - Consolidated memory & builds: All 5 RGBDS 0.7.0 builds pass cleanly; total ROM free `487,879` B, ROM0 free `212` B (`169` B contiguous `$3f57–$3fff`, up from `3` B), linked WRAM0 `26B` / WRAMX `8/2/0/0/34/0/0B` / HRAM `0B` / SRAM `6/100/14/14B` (`+0` B growth).
 - Verification: Fresh runs on `5dc566f9...`: `test_m8d2.py` (4/4 prod, 4/4 static), `test_m8c2.py` + `test_m8b2.py` (19/19), `profile_move_reminder.py`, `profile_battle.py` (builds + 6 scenarios + occupancy). Reused on identical `5dc566f9...` binary: `test_m6b.py` (55/55 `movedev`), `test_m6br.py` (33 passed, 2 skipped `movedev`), `test_smoke.py`, `benchmark.py`, `benchmark_storage.py`, `benchmark_facilities.py`. Known Gauntlet EXP xfail unchanged.
 - Residual M8b items retained for M9: post-double-failure defeat UI conclusion; bounded exhaustion and heavily occupied valid live-owner configurations.
-- Next task: stop for review and M8 closure approval before M9.
+- **Revised Performance Acceptance Requirements (M8e added before M9):**
+  - Owner playtesting found noticeable player-facing lag remains during manual saving (even with an empty PC), quick saves, starting Battle Tower/Factory opponents, and transitioning into facility battles compared to the near-instantaneous original pre-migration ROM.
+  - M8d-3 completion verifies M8a–M8d correctness, Move Reminder, battle (`27 / 9 / 9 / 191`), and ROM0 recovery (`169B` contiguous), but **does NOT imply final acceptance of remaining storage and facility latency**.
+  - Added checkpoints: **M8e-1** (detailed player-facing latency profiling & pre-migration comparison), **M8e-2** (targeted storage & facility latency optimisation), **M8e-3** (consolidated latency verification & owner playtesting), followed by **M9** (final migration acceptance).
+  - Aspirational M8e targets (without weakening integrity, recovery, parity, rollback, stable-word, capacity, or memory guarantees; no save-format or memory changes without explicit supervisor and project-owner approval):
+    - Empty-PC manual save processing: ideally `5–10` frames.
+    - Empty-PC quick save processing: ideally `5–10` frames.
+    - Facility-specific scoped saves: ideally `5–10` frames.
+    - Minimise noticeable pauses before facility opponents and minimise dependence of scoped-save latency on PC occupancy when stored Pokémon are unmodified.
+- Next task: stop for review of M8d-3 before beginning M8e-1.
