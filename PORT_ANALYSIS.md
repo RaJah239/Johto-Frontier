@@ -3511,6 +3511,22 @@ Final M8 acceptance audit over approved M8d-2 `e9a2b2c90` (zero production engin
 - **Residual items carried to M9:** (1) post-double-failure defeat UI conclusion, (2) bounded exhaustion and heavily occupied valid live-owner configurations, (3) full migration-wide regression acceptance (preserving the known Gauntlet EXP expected failure).
 - **Revised player-facing latency acceptance (M8e added before M9):** Owner playtesting confirmed that remaining latency during empty-PC manual saves (`65f` internal), quick saves, Battle Tower/Factory opponent starts, and facility battle transitions is still noticeably slower than the near-instantaneous pre-migration ROM. M8d-3 does **not** close storage/facility performance acceptance; M8e-1 (player-facing latency profiling across full save/quick-save/facility-transition boundaries, original ROM comparison, transaction/CRC/copy/empty-PC/incremental-validation/architectural analysis), M8e-2 (targeted storage and facility latency optimisation aiming toward `5–10f` empty-PC/scoped saves and PC-independent scoped commits without weakening recovery/parity/rollback guarantees or changing save format/memory without explicit approval), and M8e-3 (consolidated latency verification and owner playtesting) are scheduled prior to M9.
 
+## M8e-1 — Player-facing storage and facility latency audit
+
+Profiling-only audit (`tools/profile_storage_latency.py`, CGB double speed `rKEY1` bit 7 = 1, active interrupts, locked RTC, 3 repeats; zero production changes, ROM byte-identical at `5dc566f96c6bc2f497b042c33ae9db383a204f805495ed55dffd491de88f1976`):
+
+- **Original pre-migration ROM (`c543b0a3a`, SHA-256 `190ba582...`) vs migrated (`5dc566f9...`):**
+  - `SaveGameData`: `4f` (`699,036` cyc, PC-independent) vs `65f` (`9.22M` cyc, empty PC, `13.2×`) / `114f` (`16.15M` cyc, full PC, `23.0×`).
+  - `SaveOptions`: `0f` (`788` cyc) vs `58f` (`8.18M` cyc, empty) / `107f` (`15.17M` cyc, full).
+  - `CopyBTTrainer_FromBT_OT_TowBT_OTTemp` (every Tower/Factory opponent start before battle transition), `ResetBattleTowerTrainersSRAM`, `BattleFactory_SaveTeam`, `BattleTowerAction_SetByteToQuickSaveChallenge`: all `<1f` original vs `58–68f` empty / `107–125f` full migrated (`+1.0s` to `+2.1s` visible freeze).
+- **Exact exclusive/inclusive bottleneck breakdown:**
+  - Empty-PC scoped save (`58f` / `8.29M` cyc): 4× full-image `StorageCRC32` (`4.76M` cyc = `33.9f`, `57.4%`), 3× 6,222B cross-bank SRAM copy/compare (`1.66M` cyc = `11.8f`, `20.1%`), 6× `StorageCheckReferences` (`1.02M` cyc = `7.2f`, `12.3%`), 2× `StorageCheckOwnerPayload` (`524K` cyc = `3.7f`, `6.3%`), actual capture `3.9K–85.8K` cyc (`0.03–0.61f`).
+  - Full-PC `+49f` penalty (`58f → 107f`, `65f → 114f`): `StorageSelectCommittedImage` unconditionally re-scans all 320 PC records via `StorageScanPool` × 2 (`6.36M` cyc = `+45.3f`: `3.05M` per-record CRC32, `1.60M` copy/XOR parity, `1.50M` `PackedPC_ValidateStaged`, `215K` `StorageCheckStagedPCIdentities`) plus `StorageCheckReferences` full delta (`+613K` cyc = `+4.4f`).
+- **Ranked optimisation path & architectural approval gate:**
+  - Without architectural refinement (Opts A1–A5: session-verified source + dedupe `StorageCheckReferences` + remove redundant draft readback CRC32 + unrolled copy), saves drop to `~21–24f` scoped / `~28–32f` manual (PC-independent, zero format change), leaving `~20.6f` of irreducible 2× full-image CRC32 + 2× 6,222B copy overhead.
+  - With **ping-pong A/B commits** (Option B1: defer eager mirror while preserving A/B rollback, zero format change) + **incremental GF(2) CRC32** (Option B2a: exact IEEE 802.3 CRC32 over modified spans, zero format change) + **session-verified source** (16B WRAM5, cold boot still runs full scan/parity recovery) + **chunked `StorageSaveBody`**: projected **`~4–6f`** facility/options scoped saves and **`~7–10f`** manual/quick saves (empty AND full PC), restoring near-original responsiveness with zero save-format change. Requires explicit supervisor & owner approval before M8e-2.
+
+
 
 
 

@@ -13,14 +13,14 @@ Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
 Last approved baseline: e9a2b2c90 (M8d-2 approved; M8d-1 at 3560c59fc; M8c at e078f993d; M8b at 99cb4c32c; M8a at a4c0daa8a; M0-M7 at 2876c9e5e, Pokédex fixes at 95701b9d5)
-Current checkpoint: M8d-3 (consolidated M8a–M8d verification) done, awaiting review. M8e-1 not started (M8 remains open pending player-facing save/facility latency acceptance)
+Current checkpoint: M8e-1 (player-facing storage and facility latency audit) done, awaiting supervisor and owner review. M8e-2 not started
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M8d-3 done, awaiting review; M8e-1 not started. M8 remains open for M8e (player-facing save/facility latency)
-Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c approved at e078f993d, M8d-1 approved at 3560c59fc, M8d-2 approved at e9a2b2c90, M8d-3 verification complete (production ROM byte-identical vs M8d-2). Remaining storage and facility latency is NOT accepted for final player-facing release; M8e-1..M8e-3 added before M9. Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
-Last completed task: M8d-3 (M8d-2 structural audit, closure of verification gaps A–D including live Pack TM display and multi-direction TrainerWalkToPlayer, consolidated M8a/M8b/M8c/M8d benchmark & memory acceptance)
+Phase: M8e-1 done, awaiting review; see the M8e-1 section at the end. M8e-2 not started
+Status: M0-M7 approved at 2876c9e5e (Pokédex fixes at 95701b9d5), M8a approved at a4c0daa8a, M8b approved at 99cb4c32c, M8c approved at e078f993d, M8d-1 approved at 3560c59fc, M8d-2 approved at e9a2b2c90, M8d-3 provisionally approved at 6203838c4, M8e-1 profiling & architectural audit complete (production ROM byte-identical). Production runs dynamic species handles and live move handles (-D DYNAMIC_SPECIES -D DYNAMIC_MOVES); roster 253 species and 253 moves, capacity 512 species words and 4095 move words; items stay 8-bit
+Last completed task: M8e-1 (original pre-migration ROM c543b0a3a vs migrated latency comparison, inclusive/exclusive storage transaction cycle breakdown across 9 scenarios, PC-occupancy root-cause proof, facility transition audit, and M8e-2 architectural options analysis via tools/profile_storage_latency.py)
 Current production benchmark (M8d-3): 27 / 9 / 9 / 191 frames (byte-identical ROM vs e9a2b2c90)
 Build status: Production ROM SHA-256 `5dc566f96c6bc2f497b042c33ae9db383a204f805495ed55dffd491de88f1976` (487,879 bytes ROM free, 212 bytes ROM0 free with 169-byte contiguous block `$3f57-$3fff`, zero linked RAM growth)
 PC expansion: postponed until after M9; all 320 PC slots are preserved
@@ -51,7 +51,7 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
 - [x] M6 — Move validation (approved)
 - [x] M7 — Integration audit (approved at 2876c9e5e)
 - [ ] M8 — Performance and memory (M8a approved at a4c0daa8a; M8b approved at 99cb4c32c; M8c approved at e078f993d; M8d-1 approved at 3560c59fc; M8d-2 approved at e9a2b2c90; M8d-3 done, awaiting review; M8e-1/M8e-2/M8e-3 pending for player-facing save and facility latency)
-  - [ ] M8e-1 — Detailed player-facing latency investigation and profiling
+  - [x] M8e-1 — Detailed player-facing latency investigation and profiling (done, awaiting review)
   - [ ] M8e-2 — Targeted storage and facility latency optimisation
   - [ ] M8e-3 — Consolidated latency verification and owner playtesting
 - [ ] M9 — Final acceptance
@@ -2059,3 +2059,21 @@ repeats, CGB double speed, active interrupts, locked RTC, directly measured `gb.
     - Facility-specific scoped saves: ideally `5–10` frames.
     - Minimise noticeable pauses before facility opponents and minimise dependence of scoped-save latency on PC occupancy when stored Pokémon are unmodified.
 - Next task: stop for review of M8d-3 before beginning M8e-1.
+
+### M8e-1 — Player-facing storage and facility latency audit (done, awaiting review)
+
+- Starting commit: `6203838c4` (provisionally approved M8d-3). Zero production code changes; production ROM remains byte-identical (`5dc566f96c6bc2f497b042c33ae9db383a204f805495ed55dffd491de88f1976`, `487,879` B ROM free, `212` B ROM0 free / `169` B contiguous, `+0` linked RAM).
+- Profiling tool added: `tools/profile_storage_latency.py` (CGB double speed `rKEY1` bit 7 = 1, active interrupts, locked RTC, 3 deterministic repeats, non-double-counted call-stack inclusive/exclusive cycle profiler).
+- Original pre-migration ROM (`c543b0a3a`, rebuilt in isolated `/tmp/jf_orig`, SHA-256 `190ba582a96c2bb933e08d0d6a68b01c4a2a87f05a47ca54817bdb06713ae542`) vs migrated production ROM (`5dc566f9...`):
+  - `SaveGameData` (empty PC): **`4f`** (`699,036` cyc) vs **`65f`** (`9,219,768` cyc, `13.2×` slower; full PC `114f` / `23.0×` slower).
+  - `SaveOptions` (empty PC): **`0f`** (`788` cyc) vs **`58f`** (`8,182,616` cyc; full PC `107f`).
+  - `CopyBTTrainer_FromBT_OT_TowBT_OTTemp` (fires on **every** Tower/Factory opponent start right before battle transition): **`<1f`** vs **`58f`** (live `67f` empty / `122f` full).
+  - `ResetBattleTowerTrainersSRAM`, `BattleFactory_SaveTeam`, `BattleTowerAction_SetByteToQuickSaveChallenge`: all **`<1f`** original vs **`58f–68f`** empty / **`107f–125f`** full migrated.
+- Storage transaction breakdown (`empty_scoped_tower` `58f` / `8.29M` cyc; `full_320_scoped_tower` `107f` / `15.17M` cyc; `empty_unchanged_full` `65f` / `9.27M` cyc):
+  - Actual data capture is tiny: `StorageCaptureOptions` `3,884` cyc (`0.03f`), `StorageCaptureTowerFactoryGroup` `85,772` cyc (`0.61f`), `StorageSaveBody` `1,038,220` cyc (`7.4f`, byte-by-byte `rSVBK` switching).
+  - Empty-PC fixed overhead (`58f`): 4× full-image `StorageCRC32` (`4.76M` cyc = **`33.9f`**), 3× 6,222B cross-bank SRAM copy/compare (`1.66M` cyc = **`11.8f`**), 6× `StorageCheckReferences` (`1.02M` cyc = **`7.2f`**), 2× `StorageCheckOwnerPayload` (`524K` cyc = **`3.7f`**).
+  - Full-PC penalty (`+49f` on unchanged & scoped saves): `StorageSelectCommittedImage` unconditionally re-runs `StorageScanPool` × 2 over all 320 PC slots (`6.36M` cyc = **`+45.3f`**) plus `StorageCheckReferences` full delta (`+613K` cyc = **`+4.4f`**).
+- Feasibility & architectural findings:
+  - **Existing architecture without ping-pong/incremental CRC (Opts A1–A5: session-verified source + dedupe `StorageCheckReferences` + remove redundant draft readback CRC32 + unrolled copy):** achieves **`~21–24f`** scoped and **`~28–32f`** manual/quick saves (PC-independent, zero format change), but **cannot reach `5–10f`** due to 2 remaining full-image CRC32 passes (`~15f`) + 2 full copies (`~5.6f`).
+  - **Ping-pong A/B commit (Option B1, deferring eager mirror; zero format change) + Incremental GF(2) CRC32 (Option B2a, exact IEEE 802.3 CRC32; zero format change) + Session-verified source + Chunked `StorageSaveBody`:** projected **`~4–6f`** facility/options scoped saves and **`~7–10f`** manual/quick saves (both empty and full PC, 100% PC-independent, 100% cold-boot validation/parity/rollback preserved; requires explicit supervisor & owner approval for ping-pong standby redundancy trade-off and session-verified source trust boundary).
+- Next task: stop for supervisor and owner approval of M8e-2 scope/architecture before implementation.
