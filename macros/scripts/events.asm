@@ -1268,15 +1268,15 @@ ENDM
 ; ==========================================================================
 MACRO surefire_ability
 	; Check if the specific move was used
-	ld a, BATTLE_VARS_MOVE_ANIM
+	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
-	cp \1
+	cp_move \1
 	jr nz, .skip\@
 
 	; Check if the user has the ability
 	call GetCurrentMon
 	ld hl, \2
-	call IsInByteArray
+	is_live_in_list
 	jr nc, .skip\@
 
 	; It hits (unless Neutralizing Gas suppresses the ability)

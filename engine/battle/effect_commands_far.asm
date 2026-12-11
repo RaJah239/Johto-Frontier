@@ -681,8 +681,8 @@ AI_EnemyMoveAccuracy::
 	jr z, .sure
 	cp EFFECT_FORCE_SWITCH
 	jr z, .sure
-	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp STRUGGLE
+	ld a, [wCurEnemyMove]
+	cp_move STRUGGLE
 	jr z, .sure
 	; the always-hit abilities
 	ld b, a
@@ -710,6 +710,12 @@ SpeciesHasSureHitAbility::
 ; a = species, b = move. Carry if its ability makes this move never miss.
 ; Ignores battle suppression for party move screens. Use with newfarcall.
 	ld c, a
+IF DEF(DYNAMIC_MOVES)
+	ld a, b
+	live_move_to_static
+	jr c, .absent
+	ld b, a
+ENDC
 	ld hl, .SureHitAbilities
 .loop
 	ld a, [hli]
@@ -723,7 +729,8 @@ SpeciesHasSureHitAbility::
 	ld h, a
 	ld l, e
 	ld a, c
-	jmp IsInByteArray
+	is_live_in_list
+	ret
 .absent
 	and a
 	ret

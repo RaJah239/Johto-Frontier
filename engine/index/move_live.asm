@@ -236,8 +236,14 @@ DynGetMoveName::
 	ld l, c
 	jr c, .unknown
 	call GetMoveWordName
+	push af
+	ld a, [wNamedObjectIndex]
+	ld [wCurSpecies], a
+	pop af
 	ret nc
 .unknown
+	ld a, [wNamedObjectIndex]
+	ld [wCurSpecies], a
 	ld hl, .text
 	ld de, wStringBuffer1
 	ld bc, .text_end - .text

@@ -214,7 +214,7 @@ _MoveInfoBox:
 	jr nz, .perfect_accuracy
 	farcall NoGuardCheck
 	jr c, .perfect_accuracy
-	ld a, [wPlayerMoveStruct + MOVE_ANIM]
+	ld a, [wCurPlayerMove]
 	ld b, a
 	farcall BattleHasSureHitAbility
 	jr c, .perfect_accuracy
@@ -229,7 +229,7 @@ _MoveInfoBox:
 	cp WEATHER_RAIN
 	jr z, .rain_accuracy
 .check_perfect_accuracy
-	ld a, [wCurSpecies]
+	ld a, [wCurPlayerMove]
 	move_field_1 MOVE_EFFECT
 
 	ld hl, PerfectAccuracyEffects
@@ -243,7 +243,7 @@ _MoveInfoBox:
 	jmp PlaceString
 
 .imperfect
-	ld a, [wCurSpecies]
+	ld a, [wCurPlayerMove]
 	move_field_1 MOVE_ACC
 
 	call ConvertPercentages
