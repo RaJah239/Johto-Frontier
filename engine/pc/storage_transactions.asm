@@ -1121,26 +1121,34 @@ StorageRecoverCommitted::
 	ld [STORAGE_TX_PC_VALID], a
 	call StorageSelectCommittedImage
 	ret c
-	call StorageMirrorAdmittedImage
-	ret c
-	ld a, 3
-	call StorageBuildAdmittedAllocationMap
-	ret c
-	ld a, 1
-	and a
-	ret
+	ld hl, StorageWorkingSpans + 7 ; preserve live working PC directory (span 0)
+	ld b, 8
+	jr StorageRestoreSelectedSpans
 StorageRestoreSelectedCommitted:
+	ld hl, StorageWorkingSpans
+	ld b, 9
+StorageRestoreSelectedSpans:
+	push bc
+	push hl
 	push af
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
 	ld [STORAGE_TX_PC_VALID], a
 	pop af
 	call StorageMirrorAdmittedImage
+	pop hl
+	pop bc
 	ret c
+	push bc
+	push hl
 	ld a, 1
 	call StorageSelectImage
 	ld a, 1
-	call StorageTransferWorking
+	ld [STORAGE_STAGE + 9], a
+	pop hl
+	pop bc
+	ld a, b
+	call StorageTransferWorkingSpans
 	ret c
 	ld a, 3
 	call StorageBuildAdmittedAllocationMap

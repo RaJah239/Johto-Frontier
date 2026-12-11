@@ -168,9 +168,6 @@ StorageRepairAndRecover::
 	scf
 	ret
 .healthy
-	xor a
-	ld [STORAGE_ALLOCATION_STATUS], a
-	ld [STORAGE_TX_PC_VALID], a
 	call StorageSelectCommittedImage
 	ret c
 	jmp StorageRestoreSelectedCommitted
