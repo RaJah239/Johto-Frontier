@@ -70,6 +70,9 @@ ENDC
 	ld [wStatsScreenFlags], a
 	
 	ld a, [wCurPartySpecies]
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetEvosAttacks
+ELSE
 	dec a
 	ld b, 0
 	ld c, a
@@ -78,6 +81,7 @@ ENDC
 	add hl, bc
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
+ENDC
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte ; if zero, no evos
 	and a
@@ -267,6 +271,9 @@ IF DEF(EVOLVE_HELD)
 	jmp z, .exit_early_print_cont2
 	push bc ; count and stage
 	ld a, [wCurPartySpecies] ; stage 1 evo
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetEvosAttacks
+ELSE
 	dec a
 	ld b, 0
 	ld c, a
@@ -275,6 +282,7 @@ IF DEF(EVOLVE_HELD)
 	add hl, bc
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
+ENDC
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte ; manner of stage 1 evo ; if zero, no evos
 	cp EVOLVE_STAT
@@ -291,6 +299,9 @@ IF DEF(EVOLVE_HELD)
 	inc hl ; species byte
 	ld a, BANK("Evolutions and Attacks")
 	call_far_species_live ; complete stage 2 species word
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetEvosAttacks
+ELSE
 	dec a
 	ld b, 0
 	ld c, a
@@ -299,6 +310,7 @@ IF DEF(EVOLVE_HELD)
 	add hl, bc
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
+ENDC
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte ; manner of stage 1 evo ; if zero, no evos
 
@@ -975,6 +987,9 @@ EVO_set_multi_page_ptr:
 .start
 	push bc
 	ld a, [wCurPartySpecies] ; stage 1 evo
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetEvosAttacks
+ELSE
 	dec a
 	ld b, 0
 	ld c, a
@@ -983,6 +998,7 @@ EVO_set_multi_page_ptr:
 	add hl, bc
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
+ENDC
 	ld a, [wCurDamage + 1]
 	and a 
 	call nz, .get_stage2
@@ -1031,6 +1047,9 @@ EVO_set_multi_page_ptr:
 	inc hl ; species byte
 	ld a, BANK("Evolutions and Attacks")
 	call_far_species_live ; complete stage 2 species word
+IF DEF(DYNAMIC_SPECIES)
+	farjp DynGetEvosAttacks
+ELSE
 	dec a
 	ld b, 0
 	ld c, a
@@ -1038,7 +1057,8 @@ EVO_set_multi_page_ptr:
 	add hl, bc
 	add hl, bc
 	ld a, BANK(EvosAttacksPointers)
-	jmp GetFarWord	
+	jmp GetFarWord
+ENDC
 
 EVO_place_CaughtIcon:
 	push hl

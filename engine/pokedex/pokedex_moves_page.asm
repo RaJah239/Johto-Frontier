@@ -81,6 +81,9 @@ DisplayDexMonMoves::
 
 Pokedex_Calc_LvlMovesPtr:
 	ld a, [wTempSpecies]
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetEvosAttacks
+ELSE
 	dec a
 	ld b, 0
 	ld c, a
@@ -89,12 +92,9 @@ Pokedex_Calc_LvlMovesPtr:
 	add hl, bc
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
-.SkipEvoBytes	
+ENDC
 	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
-	inc hl
-	and a
-	jr nz, .SkipEvoBytes
+	newfarcall SkipSpeciesEvolutions
 .CalcPageoffset
 	call Pokedex_PrintPageNum ; page num is also returned in a
 	ld c, MAX_NUM_MOVES
@@ -117,6 +117,37 @@ Pokedex_Print_NextLvlMoves:
 	and a
 	jr z, .FoundEnd
 	ld [wTextDecimalByte], a
+IF DEF(DYNAMIC_MOVES)
+	push hl
+	inc hl
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarWord
+	newfarcall GetMoveWordName
+	pop hl
+	jr c, .skip_entry ; uninstalled move word: its row stays blank
+	push hl
+	hlcoord 2, 9
+	call DexEntry_adjusthlcoord
+	ld [hl], "<DEX_LV>"
+	hlcoord 3, 9
+	call DexEntry_adjusthlcoord
+	ld de, wTextDecimalByte
+	push bc
+	lb bc, PRINTNUM_LEFTALIGN | 1, 2
+	call PrintNum
+	pop bc
+	hlcoord 7, 9
+	call DexEntry_adjusthlcoord
+	ld de, wStringBuffer1
+	push bc
+	call PlaceString
+	pop bc
+	pop hl
+	inc hl
+	inc hl
+	inc hl ; past level byte and move word
+	jr .counted
+ELSE
 	call Pokedex_LvlWordStatic
 	jr c, .skip_entry ; not a static move: its row stays blank
 	push hl
@@ -146,6 +177,7 @@ Pokedex_Print_NextLvlMoves:
 	inc hl
 	inc hl ; past the move word
 	jr .counted
+ENDC
 .skip_entry
 	inc hl
 	inc hl
@@ -159,12 +191,16 @@ Pokedex_Print_NextLvlMoves:
 
 .MaxedPage ; Printed MAX_NUM_MOVES moves. Moves are still left. Inc the Page counter
 	; check to see if really any moves left, we dont want a blank page
+	ld a, [wTempSpecies]
+	ld [wCurSpecies], a
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte
 	and a
 	jmp nz, DexEntry_IncPageNum
 
 .FoundEnd
+	ld a, [wTempSpecies]
+	ld [wCurSpecies], a
 	ld a, DEXENTRY_TMS
 	jmp DexEntry_NextCategory
 
@@ -374,6 +410,13 @@ Pokedex_Calc_EggMovesPtr:
 	callfar GetPreEvolution ; changes wCurPartyMon
 	callfar GetPreEvolution ; changes wCurPartyMon
 	ld a, [wCurPartySpecies]
+IF DEF(DYNAMIC_SPECIES)
+	newfarcall DynGetEggMoves
+	ld a, [wCurSpecies]
+	ld [wCurPartySpecies], a
+	ld [wTempSpecies], a
+	ld [wTempMonSpecies], a
+ELSE
 	dec a ; Bulbasaur is No 1 but entry ZERO
 	ld b, 0
 	ld c, a
@@ -387,6 +430,7 @@ Pokedex_Calc_EggMovesPtr:
 
 	ld a, BANK(EggMovePointers)
 	call GetFarWord
+ENDC
 .check_if_any
 	pop bc
 	add hl, bc
@@ -412,6 +456,23 @@ Pokedex_Print_Egg_moves:
 .Egg_loop
 	call Pokedex_EggWordIsEnd
 	jr z, .FoundEnd
+IF DEF(DYNAMIC_MOVES)
+	push hl
+	ld a, BANK("Egg Moves")
+	call GetFarWord
+	newfarcall GetMoveWordName
+	pop hl
+	inc hl
+	inc hl ; next word
+	jr c, .counted ; uninstalled move word: its row stays blank
+	push hl
+	hlcoord 3, 9
+	call DexEntry_adjusthlcoord
+	push bc
+	call PlaceString ; de = wStringBuffer1 from GetMoveWordName
+	pop bc
+	pop hl
+ELSE
 	call Pokedex_EggWordStatic ; a = low byte; carry if not a static move
 	inc hl
 	inc hl ; next word
@@ -425,6 +486,7 @@ Pokedex_Print_Egg_moves:
 	call PlaceString ; places Move Name
 	pop bc
 	pop hl
+ENDC
 .counted
 	ld a, MAX_NUM_MOVES - 1 ; means we just printed last move on page
 	cp c
@@ -467,6 +529,7 @@ Pokedex_EggWordIsEnd:
 	pop de
 	ret
 
+IF !DEF(DYNAMIC_MOVES)
 ; The egg move word at hl: a = low byte, carry unless it is a static identity
 ; (high byte 0, low byte 1..NUM_ATTACKS). Preserves hl and de.
 Pokedex_EggWordStatic:
@@ -512,6 +575,7 @@ Pokedex_WordStaticTail:
 	scf
 	pop de
 	ret
+ENDC
 
 DexEntry_NONE_text:
 	db "None@"
