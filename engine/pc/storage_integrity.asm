@@ -116,6 +116,41 @@ StorageCheckEnvelope::
 StorageCheckUncommittedEnvelope::
 	ld b, 0
 StorageCheckEnvelopeMarker:
+	call StorageCheckHeaderCommon
+	ret c
+	push hl
+	ld de, $20
+	add hl, de
+	ld bc, $182e
+	call StorageCRC32
+	pop hl
+StorageCheckEnvelopeCRCBytes:
+	ld de, $10
+	add hl, de
+	ld de, STORAGE_CRC
+	ld b, 4
+.crc
+	ld a, [de]
+	cp [hl]
+	jr nz, StorageCheckHeaderCommon.invalid
+	inc hl
+	inc de
+	dec b
+	jr nz, .crc
+	and a
+	ret
+
+; Verify an uncommitted 32-byte header (marker=0, prefix, schema, CRC16, guard)
+; and read back its stored body CRC32 ($10..$13) against STORAGE_CRC already
+; computed from the immutable body in SRAM during StorageSealDraft.
+StorageCheckUncommittedHeader::
+	ld b, 0
+	call StorageCheckHeaderCommon
+	ret c
+	jr StorageCheckEnvelopeCRCBytes
+
+; Preserves HL on success; clobbers A, BC, DE. Carry set on header mismatch.
+StorageCheckHeaderCommon:
 	push hl
 	ld de, $1f
 	add hl, de
@@ -158,24 +193,6 @@ StorageCheckEnvelopeMarker:
 	cp $5a
 	jr nz, .invalid_pop
 	pop hl
-	push hl
-	ld de, $20
-	add hl, de
-	ld bc, $182e
-	call StorageCRC32
-	pop hl
-	ld de, $10
-	add hl, de
-	ld de, STORAGE_CRC
-	ld b, 4
-.crc
-	ld a, [de]
-	cp [hl]
-	jr nz, .invalid
-	inc hl
-	inc de
-	dec b
-	jr nz, .crc
 	and a
 	ret
 .invalid_pop

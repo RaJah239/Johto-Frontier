@@ -723,10 +723,11 @@ StorageSealDraft:
 	inc hl
 .write_guard
 	ld [hl], $5a
-	; Owners and PC pools were just validated above and unchanged by header
-	; writes; verify full uncommitted envelope readback (CRC16 + body CRC32).
+	; Owners, PC pools, and the 6,190-byte body CRC32 were just read directly
+	; from SRAM above and untouched by header writes; verify all 32 header bytes
+	; (marker=0, prefix, schema, CRC16, guard, and body CRC32 readback).
 	call StorageImageBase
-	jmp StorageCheckUncommittedEnvelope
+	jmp StorageCheckUncommittedHeader
 
 ; Carry/A: 1 precommit failure, 2 committed but degraded redundancy.
 ; A degraded result disables allocation until redundancy repair succeeds.
