@@ -3539,6 +3539,18 @@ Implemented A2 (`01cf644d2`), A3 (`8fd41c1eb`), and A4 (`2013025f1`) with eager 
   - Each retained generation keeps its own independent 47-byte pool parities and pool CRCs, and its COW records remain immutable while retained, preserving single-record erasure recovery for both `G` and `G+1`.
   - Required M8e-2c updates: skip `StorageMirrorAdmittedImage` in `StorageCommitDraft` (call `StorageBuildAdmittedAllocationMap(3)` for `A ∪ B ∪ Working`); order `StorageSelectCommittedImage` to compare generations before running both envelope CRC32s (avoiding 2nd envelope CRC32 on healthy ping-pong A/B); keep `StorageProdLoad` from eagerly mirroring healthy ping-pong pairs unless repairing corruption. No architectural blocker exists.
 
+## M8e-2b — Session verification, incremental GF(2) CRC32, and refined M8e-2c ping-pong design
+
+Implemented A1 (`5e9432a48`) and incremental GF(2) CRC32 (`af08674c1`) with eager mirroring retained (`1b7e2ebde908c621c2c2252b734f7e6b6a84e634b6f39b3c4967a36c18795837`, `485,467` B ROM free, `212` B ROM0 free / `169` B contiguous, `+16B` WRAM5 = exact allowance, `+0B` WRAM0/HRAM/SRAM):
+
+- **A1 + Incremental CRC32 results:** Full-PC unchanged save `95f → 43f` (player `106f → 48f`), full-PC `SaveOptions` `90f → 31f` (empty `42f → 28f`), live Tower/Factory opponent save `104f → 39f` full / `49f → 36f` empty, Tower quick-save/quit `105f → 41f` full (`_total_quicksave_quit` `240f → 168f`). PC-occupancy dependence dropped from `+48f` to `+3f`. Assembly `StorageCRC32DraftSpanXor` matched `zlib.crc32` and `StorageCRC32` bit-for-bit (`test_m8e2b.py`); corrupted Image A payload is caught before overwriting Image B, and corrupted PC records are never legitimised and are COW-repaired via XOR parity on cold load.
+- **Refined M8e-2c Ping-Pong Design (4-root physical demand & bounded auto-mirror):**
+  - During a live session with ping-pong A/B, up to 4 roots can exist: Newest committed `G`, Previous committed `G-1`, Working `W`, and in-progress Draft `D`. Because `D` is copied from `G` and captures `W` (never allocating new slots itself — COW slots are allocated only during live PC edits into `W`), `D ⊆ G ∪ W`, so distinct physical slots across all 4 roots are bounded by `|G ∪ (G-1) ∪ W|`.
+  - In a full 320-slot PC (`348` physical slots = `320` visible + `28` spare, `MIN_MONDB_SLACK = 4`): `StorageReserveCOWEntry` checks `free > MIN_MONDB_SLACK` over `STORAGE_ALLOCATION = A ∪ B ∪ W` (`StorageBuildAdmittedAllocationMap(3)`, NOT `StorageBuildMirroredAllocationMap`!).
+  - **Bounded auto-mirror policy:** Triggered **post-commit** inside `StorageCommitDraft` ONLY when a commit modified PC records AND `free_slots <= MIN_MONDB_SLACK + 4` (i.e. `<= 8` free slots remaining across `G ∪ (G+1)`). When triggered, `StorageCommitDraft` runs `StorageMirrorAdmittedImage` (`+12.3f`, rare — only after `>= 20` PC edits in a single full-PC save cycle!), replacing `G` with an identical copy of `G+1` and restoring all `28` spare slots atomically (recoverable if interrupted because `G+1` is already committed!).
+  - For all ordinary saves and all facility/options saves (which never allocate PC records), auto-mirror NEVER triggers (`0%` frequency), eliminating the `12.3f` eager mirror AND enabling ping-pong `StorageSelectCommittedImage` (newest-first generation ordering without comparing 6,222B). No architectural blocker remains.
+
+
 
 
 
