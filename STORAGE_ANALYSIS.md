@@ -304,8 +304,13 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
 
 ## Decision log
 - **S0 approved** at `161e77103` on `research/storage-360`.
-- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`; **S2a approved** at `5e2c49b13`; **S2b approved** at `16329521c`; **S2c accepted** at `c12792a1e`.
-- **S2c-R complete (pending supervisor approval to begin S2d)**:
+- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`; **S2a approved** at `5e2c49b13`; **S2b approved** at `16329521c`; **S2c accepted** at `c12792a1e`; **S2c-R approved** at `61e05020d`.
+- **S2d complete (pending supervisor approval to begin S2e)**:
+  - **Complete 16-box / 320-slot assumption audit (Section 5)**: Audited `constants/`, `ram/`, `engine/`, `home/`, and `data/`. Almost all gameplay-facing PC files (`bills_pc.asm`, `bills_pc_ui.asm`, `search_owned.asm`, `item_effects.asm`, `move_mon.asm`) already parameterize via `NUM_BOXES` and `MONS_PER_BOX` with **zero** 4-bit `wCurBox` truncation masks (`cp $10` in `bills_pc_ui.asm` is cursor row `$10` header boundary, unrelated to box count). Files requiring update at S3 activation: `constants/pokemon_data_constants.asm` (`NUM_BOXES = 18`), `data/pc/default_box_themes.asm` (add Box 17 `THEME_STEEL`, Box 18 `THEME_POKEDEX`), and S2e/S2f storage engine files (`ram/storage_images.asm`, `storage_transactions.asm`, `storage_working.asm`, `storage_references.asm`, `storage_cow.asm`, `storage_edits.asm`, `storage_production.asm`).
+  - **Isolated 18-box / 360-slot PC directory & gameplay layer**: Implemented `engine/pc/storage_v2_dir.asm` (`660 B` ROMX, `75:5000..75:5294`) in `tests/storage/storage_v2.gbc`, providing `StorageV2_InitBoxes` (`"BOX 1"`..`"BOX 18"`, `THEME_STEEL` for Box 17, `THEME_POKEDEX` for Box 18), `StorageV2_BoxSlotToVirtual` (all 360 slots + bounds rejection), `StorageV2_StepCurBox` (`17→0` / `0→17` wrap), `StorageV2_Get/SetBoxName`, `StorageV2_Get/SetBoxTheme`, `StorageV2_FreeReserveEntries`, `StorageV2_CountOccupiedSlots`, `StorageV2_FindFreeSlot` (exact 4-state `NewStorageBoxPointer` contract distinguishing `c|z` logical PC 360/360 full from `c|nz` physical reserve exhausted), `StorageV2_Read/Write/Swap/ReleaseBoxSlot`, and 16-bit `StorageV2_SearchOwnedSpecies`.
+  - **S2e sequencing boundary (Section 15)**: Full-game Bill's PC UI activation (`johtofrontier.gbc` / live `ForceGameSave` retry) couples directly to `ram/storage_images.asm` and `storage_transactions.asm` (M9 528 B single-domain layout); per Section 15, production save-domain wiring is deferred cleanly to S2e/S3 without premature coupling.
+  - **Memory & ROM footprint**: Linked SRAM unchanged (`32,743 / 32,768 B`, `25 B` free); zero new linked WRAM/HRAM/ROM0; 44 B WRAM2 reserved; `engine/pc/storage_v2_dir.asm` = **`660 B`** ROMX.
+- **S2c-R approved (`61e05020d`)**:
   - **M9 reserve-exhaustion & PC gameplay audit (Sections 2 & 3)**: Audited `engine/pc/bills_pc.asm` and `engine/pc/bills_pc_ui.asm`. M9 (`348` phys − `320` vis − `10` slack = `18` distinct full-PC unsaved COW edits) already uses the exact same `A = 1` refusal and player-facing `YesNoBox` prompt `BillsPC_MustSaveToContinue` (`"Save the game to do this?"` → `ForceGameSave` on Yes, clean abort on No). Candidate D (`380 − 360 − 10 = 10` distinct full-PC unsaved COW edits) introduces **no new gameplay restriction or semantic conflict**, only narrowing the full-PC unsaved distinct-COW runway from `18 → 10` in exchange for `+40` visible Pokémon while keeping all directory-only ops (box move, box swap, withdraw, release, party swap, box rename/theme, cancel) **100% unrestricted**.
   - **Incremental allocation maintenance & unchanged-record skip (Sections 3, 4 & 8)**: Added `StorageV2_IsRefInDirectory` / `StorageV2_IsRefProtected` (fast `O(360)` per-dir scan, `42,740 cyc = 0.304f` across all 3 full dirs) and `StorageV2_TryReclaimOldRef` (clears replaced/released physical bit ONLY when proven absent from `G`, `G-1`, and `W`, then refreshes `V2_ALLOC_CRC`), plus 45-byte unchanged-record comparison in `StorageV2_COWPutSlot` (0 allocations, `0.138f`, works even at `free == 10`) and inlined bit-marking in `StorageV2_CheckDirectoryReferences`.
   - **CRC16-collision destructive-reuse guard (Section 5)**: `StorageV2_COWPutSlot` now runs `StorageV2_IsRefProtected(new_p, new_e)` **independently against authoritative `G`, `G-1`, and `W` directories before writing a single byte to physical SRAM**. Even a deliberately crafted CRC16-CCITT collision on `sV2StorageAllocMap` (valid bit 7, valid tail bits, matching `V2_ALLOC_CRC`) is caught before any write (`V2_CORRUPT_DETECTS` incremented), triggers full map reconstruction, and never overwrites a protected record.
@@ -324,6 +329,28 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
   - All 380 physical records exhaustively verified for bank, start/end address, disjointness, overflow boundaries (`182→183`, `188→189`, `198→199`, `P1 182→183`), `PackedPC45` read/write integration, non-record SRAM canaries across all 4 banks, bank restoration, stack depth (`≤ 22 B`), and active VBlank (`rIE=1`).
 
 ## Prototype and acceptance evidence
+- **S2d gameplay-facing PC benchmarks at 360/360 full PC (3 repeats, CGB double speed = `140,448 cyc/f`, zero jitter)**:
+
+| Routine | Min / Med / Max cyc | Equiv frames | Notes |
+|---|---:|---:|---|
+| `StorageV2_InitBoxes` (18 boxes) | `16,920` | `0.120f` | Names `"BOX 1"`..`"BOX 18"` + 18 default themes |
+| `StorageV2_BoxSlotToVirtual` (Box 18 Slot 20) | `236` | `0.002f` | 1-based `(18, 20)` → `359` w/ bounds check |
+| `StorageV2_GetBoxName` / `GetBoxTheme` (Box 18) | `724` / `280` | `0.005f` / `0.002f` | Sub-millisecond box header metadata |
+| `StorageV2_CountOccupiedSlots` (360) | `16,832` | `0.120f` | Scans all 18 boxes × 20 slots |
+| `StorageV2_FreeReserveEntries` (360) | `30,848` | `0.220f` | `StorageProdFreeEntries` V2 equivalent |
+| `StorageV2_FindFreeSlot` (Full 360 / Wrap to Box 18) | `21,612` / `52,520` | `0.154f` / `0.374f` | `c\|z` logical full vs `nc\|nz` wrap + reserve check |
+| `StorageV2_ReadBoxSlot` (Box 18 Slot 20) | `16,528` | `0.118f` | Overflow-aware raw read + `PackedPC45_Decode` |
+| `StorageV2_WriteBoxSlot` (Unchanged / COW 360) | `20,852` / `120,944` | `0.148f` / `0.861f` | Sub-frame COW w/ pre-write `IsRefProtected` guard |
+| `StorageV2_SwapBoxSlots` (Box 17 ↔ Box 18, 360) | `128,112` | `0.912f` | Sub-frame, 0 physical allocations |
+| `StorageV2_ReleaseBoxSlot` (Box 18 Slot 20, 360) | `58,776` | `0.418f` | Sub-frame, 0 physical allocations |
+| `StorageV2_SearchOwnedSpecies` (Worst 360, sp=512) | `5,778,420` | `41.143f` | Full 360-mon CRC16-verified 16-bit decode scan |
+
+- **S2d commands & verification results**:
+  - `make tests/storage/storage_v2.gbc` → RGBDS 0.7.0 zero warnings, SHA-256 `4d7435125d4774f9bfd093c6738cb1dbfa80e4d68bd5e4a4ab19417c4ae7c63a`.
+  - `make storage-v2-test` → **39/39 PASSED** (`test_s2a` 14 + `test_s2b` 5 + `test_s2c` 8 + `test_s2c_r_verify` 6 + `test_s2d_18box_pc` 6) in `15.95s`.
+  - `make test` → probe + **2/2 PASSED** (`20.52s`); `make storage-test` → **303/303 PASSED** (`63.87s`).
+  - `sha256sum johtofrontier.gbc` → `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (byte-identical).
+
 - **S2c-R before-and-after benchmarks at 360/360 full PC (3 repeats, CGB double speed = `140,448 cyc/f`, zero jitter)**:
 
 | Routine | S2c (`c12792a1e`) cyc (f) | S2c-R cyc (f) | Speedup / Notes |

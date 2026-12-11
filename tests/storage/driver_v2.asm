@@ -36,6 +36,7 @@ DEF STORAGE_FIXED_SECTION EQU 1
 INCLUDE "engine/pc/packed_codec45.asm"
 INCLUDE "engine/pc/storage_v2_pools.asm"
 INCLUDE "engine/pc/storage_v2_alloc.asm"
+INCLUDE "engine/pc/storage_v2_dir.asm"
 
 SECTION "Storage Pointer Failure", ROM0[$300]
 IndexFailure:

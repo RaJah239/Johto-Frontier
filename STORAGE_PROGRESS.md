@@ -1,6 +1,6 @@
 # Storage project progress
 
-Status: **S2c-R complete — awaiting supervisor review and explicit approval to begin S2d.** Migration M0–M9 closed.
+Status: **S2d complete — awaiting supervisor review and explicit approval to begin S2e.** Migration M0–M9 closed.
 Accepted baseline: tag `16bit-migration-complete` → `4e10873b1`; closure docs `3cf16473f`; storage docs `7cb88016b`.
 Selected architecture: **Candidate D** (45 B records w/ 16-bit CRC16-CCITT, 380 physical slots = 360 visible + 20 slack, 3 independent A/B domains, GF(2) fixed-slot incremental Pool CRC32 + parity, M1 Clean-Start Schema v2, comprehensive source-envelope verification default).
 Retain `DYNAMIC_SPECIES` / `DYNAMIC_MOVES` and all comparison builds.
@@ -14,8 +14,8 @@ Branch: `research/storage-360` (isolated; `codex/16bit-migration` and tag `16bit
   - [x] **S2a — Isolated 45-byte packed Pokémon codec (`PackedPC45`)** (approved at `5e2c49b13`)
   - [x] **S2b — Isolated Candidate D SRAM layout, 16-record Pool-0 overflow & address translation** (approved at `16329521c`)
   - [x] **S2c — SRAM-backed `sV2StorageAllocMap` + CRC16 cache guard + WRAM5 48 B bitmap + pool-agnostic COW slack** (accepted at `c12792a1e`)
-  - [x] **S2c-R — Incremental bitmap maintenance, CRC16-collision pre-write guard, unchanged-record skip, 10,000 live assembly transitions & M9 reserve audit** (complete; awaiting supervisor approval)
-  - [ ] S2d — 18-box / 360-slot directory & PC bounds
+  - [x] **S2c-R — Incremental bitmap maintenance, CRC16-collision pre-write guard, unchanged-record skip, 10,000 live assembly transitions & M9 reserve audit** (approved at `61e05020d`)
+  - [x] **S2d — Isolated 18-box / 360-slot PC directory, Boxes 17–18 metadata/wrapping & gameplay integration** (complete; awaiting supervisor approval)
   - [ ] S2e — 3 independent A/B domains + Epoch-Gated 2PC + M1 v1 refusal
   - [ ] S2f — Fixed-slot GF(2) incremental Pool CRC32/parity + fused draft write
   - [ ] S2g — Full-envelope vs warm-session benchmarking & scoped-save optimization
@@ -32,8 +32,9 @@ Branch: `research/storage-360` (isolated; `codex/16bit-migration` and tag `16bit
 | S2a codec | `5e2c49b13` | Prod `6c3a3665…` (unchanged); `storage.gbc` `d1a70740…` | `test_s2a_packed45.py` **14/14 PASS**; `make test` **2/2 PASS**; `make storage-test` **303/303 PASS** | `PackedPC45`: Encode `13.1k–14.0k`, Decode `11.7k`, ValidateStaged `6.5k`, CRC16 `4.7k` cyc | Approved |
 | S2b layout & pools | `16329521c` | Prod `6c3a3665…` (byte-identical) | `test_s2b_layout_pools.py` **5/5 PASS**; `test_s2a_packed45.py` **14/14 PASS**; `make test` **2/2 PASS**; `make storage-test` **303/303 PASS** | `PoolRecordAddress`: `316` main / `336` B0 ov / `348` B1 ov cyc (`+32 cyc` max overflow); `ReadRecordDecoded` `14.0k`, `WriteRecordEncoded` `19.1k` cyc; `239 B` ROMX | Approved |
 | S2c alloc & COW | `c12792a1e` | Prod `6c3a3665…` (byte-identical); `storage_v2.gbc` `09b3973a…` | `make storage-v2-test` **27/27 PASS** (`test_s2a` 14 + `test_s2b` 5 + `test_s2c` 8); `make test` **2/2 PASS**; `make storage-test` **303/303 PASS** | `VerifyCache_Hit` `5,556` cyc (`0.040f`); `ReserveCOWEntry` `42.5k–49.6k` cyc (`0.303–0.353f`, **8.9% faster** than M9 `54.4k` cyc); `BuildAllocMap_360` `618.0k` cyc (`4.400f`); `1,476 B` ROMX | Accepted (S2c-R auth) |
-| S2c-R opt & verify | `research/storage-360` (isolated `storage_v2.gbc` only) | Prod `6c3a3665…` (byte-identical); `storage_v2.gbc` `b252bc2c…` | `make storage-v2-test` **33/33 PASS** (incl. **10,000 live PyBoy assembly transitions**, forged CRC16 collision guard, 6-occupancy matrix); `make test` **2/2 PASS**; `make storage-test` **303/303 PASS** | 360/360: `COWPut` `0.733f–1.074f` (**4.5–6.6× faster**), `Release` `0.056f–0.397f` (**11–28× faster**), `Swap` `0.885f` (**1.66× faster**), `BuildMap` `2.640f` (**1.66× faster**), `UnchangedSkip` `0.138f`; `1,809 B` ROMX | Pending supervisor review |
+| S2c-R opt & verify | `61e05020d` | Prod `6c3a3665…` (byte-identical); `storage_v2.gbc` `b252bc2c…` | `make storage-v2-test` **33/33 PASS** (incl. **10,000 live PyBoy assembly transitions**, forged CRC16 collision guard, 6-occupancy matrix); `make test` **2/2 PASS**; `make storage-test` **303/303 PASS** | 360/360: `COWPut` `0.733f–1.074f` (**4.5–6.6× faster**), `Release` `0.056f–0.397f` (**11–28× faster**), `Swap` `0.885f` (**1.66× faster**), `BuildMap` `2.640f` (**1.66× faster**), `UnchangedSkip` `0.138f`; `1,809 B` ROMX | Approved |
+| S2d 18-box PC | `research/storage-360` (isolated `storage_v2.gbc` only) | Prod `6c3a3665…` (byte-identical); `storage_v2.gbc` `4d743512…` | `make storage-v2-test` **39/39 PASS** (`test_s2d_18box_pc.py` 6/6 + all S2a–S2c-R); `make test` **2/2 PASS**; `make storage-test` **303/303 PASS** | 360/360: `ReadBoxSlot` `0.118f`, `WriteBoxSlot` `0.861f` (`0.148f` unchanged), `SwapBoxSlots` `0.912f`, `ReleaseBoxSlot` `0.418f`, `FindFreeSlot` `0.154–0.374f`; `660 B` ROMX | Pending supervisor review |
 
 ## Next gate
-- **Stop for supervisor review and explicit approval of S2c-R** before beginning **S2d**.
+- **Stop for supervisor review and explicit approval of S2d** before beginning **S2e**.
 - Preserve pre-existing Grand Gauntlet EXP xfail; unrelated issues remain outside scope.

@@ -253,8 +253,8 @@ All S2 milestones run in isolated experimental targets (`tests/storage/storage.g
 | **S2f** | **Fixed-Slot GF(2) Incremental Pool CRC32 + XOR Parity + Fused Draft Write** | Requires **S2e** | Bit-exact equivalence vs full pool scan across both pools + overflow; single-erasure recovery on Bank 0/1/2/3 slots; real ROM cycle measurements at 0/180/320/360; supervisor approval. |
 | **S2g** | **Warm-session vs Full-envelope Benchmarking & Scoped-Save Optimization** | Requires **S2f** | Side-by-side real ROM benchmarks (3 repeats, CGB double speed) of Full-envelope fused vs Warm-session fast path; explicit supervisor decision on production policy before S3. |
 
-### Explicit S2d Readiness Recommendation
-**YES — S2c-R is complete and verified (`engine/pc/storage_v2_alloc.asm`, `1,809 B` ROMX, zero additional linked RAM, exact `32,743/32,768 B` SRAM ledger unchanged, 44 B WRAM2 still reserved, CRC16-collision-proof pre-write `StorageV2_IsRefProtected` guard, safe incremental bitmap maintenance bringing 360/360 `COWPut` to `0.733–1.074f`, `Release` to `0.056–0.397f`, `Swap` to `0.885f`, `BuildAllocMap` to `2.640f`, and 10,000 live PyBoy assembly transitions PASS; 33/33 V2 tests PASS). S2d (isolated 18-box / 360-slot directory & PC bounds integration) is ready to begin upon supervisor approval.**
+### Explicit S2e Readiness Recommendation
+**YES — S2d is complete and verified (`engine/pc/storage_v2_dir.asm`, `660 B` ROMX, zero additional linked RAM, exact `32,743/32,768 B` SRAM ledger unchanged, 44 B WRAM2 still reserved, complete 16-box/320-slot repository audit completed, exhaustive 360-slot addressing, Boxes 17–18 default metadata/wrapping, full-PC vs reserve-exhaustion distinction, party-to-box transaction safety, extended species 255/256/331/512 & moves 256/4095 preservation and 16-bit owned search; 39/39 V2 tests PASS). S2e (3 independent A/B save domains D1/D2/D3 + Epoch-Gated 2PC + M1 Schema v1 refusal) is ready to begin upon supervisor approval.**
 
 ---
 
