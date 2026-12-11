@@ -363,6 +363,91 @@ StorageSelectSessionFast:
 .fallback
 	jmp StorageSelectCommittedImage
 
+; Warm-session header-only source selection for incremental scoped saves.
+; Safe because incremental GF(2) CRC32 never hashes unchanged bytes, so any
+; silent payload corruption in Image A is caught on destination verification
+; or cold boot rather than being legitimised.
+StorageSelectSessionHeaderFast:
+	ld a, [wStorageSessionMagic]
+	cp $53
+	jr nz, .fallback
+	ld a, [wStorageSessionMagic + 1]
+	cp $56
+	jr nz, .fallback
+	ld a, [wStorageSessionFlags]
+	and 3
+	cp 3
+	jr nz, .fallback
+	ld a, [wStorageSessionBank]
+	cp 1
+	jr nz, .fallback
+	call StorageSelectImage
+	jr c, .fallback
+	call StorageImageBase
+	call StorageCheckCommittedHeader
+	jr c, .fallback
+	call StorageImageBase
+	ld de, 8
+	add hl, de
+	ld de, wStorageSessionGen
+	ld b, 4
+.cmp_gen
+	ld a, [de]
+	cp [hl]
+	jr nz, .fallback
+	inc hl
+	inc de
+	dec b
+	jr nz, .cmp_gen
+	ld de, 4
+	add hl, de
+	ld de, wStorageSessionCRC
+	ld b, 4
+.cmp_crc
+	ld a, [de]
+	cp [hl]
+	jr nz, .fallback
+	inc hl
+	inc de
+	dec b
+	jr nz, .cmp_crc
+	ld a, 1
+	and a
+	ret
+.fallback
+	jmp StorageSelectCommittedImage
+
+; Incremental transaction start: selects committed source (warm header-only
+; fast path or full fallback), copies to draft, and seeds wStorageDraftCRC
+; from the validated source body CRC32 ($10..$13).
+StorageBeginIncrementalTransaction::
+	xor a
+	ld [STORAGE_ALLOCATION_STATUS], a
+	ld [STORAGE_TX_PC_VALID], a
+	call StorageSelectSessionHeaderFast
+	ret c
+	call StorageCopySelectedToDraft
+	ret c
+	call StorageImageBase
+	ld de, $10
+	add hl, de
+	ld de, wStorageDraftCRC
+	ld b, 4
+.seed_crc
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .seed_crc
+	ld hl, wStorageSessionFlags
+	set 2, [hl] ; DRAFT_CRC_VALID
+	ld a, [STORAGE_TARGET]
+	or $f0
+	ld [STORAGE_TX_PC_VALID], a
+	ld a, [STORAGE_TARGET]
+	and a
+	ret
+
 ; Authorized save: freeze source generation, invalidate/read back the
 ; older target before streaming any bytes, then overlay explicit groups
 ; through the capture APIs. No auto-overwrite when selection fails.
@@ -370,6 +455,8 @@ StorageBeginTransaction::
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
 	ld [STORAGE_TX_PC_VALID], a
+	ld hl, wStorageSessionFlags
+	res 2, [hl]
 	call StorageSelectSessionFast
 	ret c
 	call StorageCopySelectedToDraft
@@ -601,6 +688,8 @@ StorageGeneratePoolMetadata:
 	bit 0, a
 	jr nz, .next_pool
 .do_scan
+	ld hl, wStorageSessionFlags
+	res 2, [hl] ; PC pool parity/CRC rewritten -> require full body CRC32
 	ld a, [STORAGE_TARGET]
 	call StorageScanPool
 	ret c
@@ -804,10 +893,26 @@ StorageSealDraft:
 	ld [hli], a
 	dec b
 	jr nz, .schema_zero
+	ld a, [wStorageSessionFlags]
+	bit 2, a
+	jr z, .full_body_crc
+	res 2, a
+	ld [wStorageSessionFlags], a
+	ld a, [wStorageDraftCRC]
+	ld [STORAGE_CRC], a
+	ld a, [wStorageDraftCRC + 1]
+	ld [STORAGE_CRC + 1], a
+	ld a, [wStorageDraftCRC + 2]
+	ld [STORAGE_CRC + 2], a
+	ld a, [wStorageDraftCRC + 3]
+	ld [STORAGE_CRC + 3], a
+	jr .write_body_crc_start
+.full_body_crc
 	ld de, $20
 	call StorageOffsetPointer
 	ld bc, $182e
 	call StorageCRC32
+.write_body_crc_start
 	ld de, $10
 	call StorageOffsetPointer
 	ld de, STORAGE_CRC
@@ -842,7 +947,12 @@ StorageCommitDraft::
 	push af
 	xor a
 	ld [STORAGE_ALLOCATION_STATUS], a
-	call StorageSessionInvalidate
+	; Clear session magic/bits 0-1 now; preserve bit 2 (DRAFT_CRC_VALID) for StorageSealDraft.
+	ld [wStorageSessionMagic], a
+	ld [wStorageSessionMagic + 1], a
+	ld hl, wStorageSessionFlags
+	res 0, [hl]
+	res 1, [hl]
 	pop af
 	call StorageSelectImage
 	ret c

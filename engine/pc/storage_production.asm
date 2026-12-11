@@ -265,7 +265,6 @@ MACRO storage_scoped_entry
 	jr StorageScopedGroup
 ENDM
 
-	storage_scoped_entry StorageProdSaveOptions, StorageCaptureOptions
 	storage_scoped_entry StorageProdSaveClock, StorageCaptureClockAndRandom
 	storage_scoped_entry StorageProdSaveLink, StorageCaptureLinkGroup
 	storage_scoped_entry StorageProdSaveInventory, StorageCaptureInventoryGroup
@@ -298,10 +297,91 @@ StorageAbortTransaction:
 	ret
 
 	storage_scoped_entry StorageProdSaveTowerReward, StorageCaptureTowerRewardGroup
-	storage_scoped_entry StorageProdSaveTowerFactory, StorageCaptureTowerFactoryGroup
-	storage_scoped_entry StorageProdSaveTowerFactoryOptions, StorageCaptureTowerFactoryOptionsGroup
 	storage_scoped_entry StorageProdSaveTrade, StorageCapturePokemonMailGroup
 	storage_scoped_entry StorageProdSavePalettes, StorageCapturePalettes
+
+; Incremental GF(2) CRC32 scoped entries: wrap modified spans with
+; StorageCRC32DraftSpanXor before and after capture so StorageSealDraft uses
+; exact incremental CRC32 instead of hashing all 6,190 bytes.
+StorageProdSaveOptions::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	call StorageBeginIncrementalTransaction
+	ret c
+	call StorageXorOptionsSpans
+	ld bc, STORAGE_MODE_LIVE << 8
+	ld a, [STORAGE_TARGET]
+	call StorageCaptureOptions
+	jr c, StorageAbortTransaction
+	call StorageXorOptionsSpans
+	jr StorageScopedCommit
+
+StorageProdSaveTowerFactory::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	call StorageBeginIncrementalTransaction
+	ret c
+	call StorageXorTowerFactorySpans
+	ld bc, STORAGE_MODE_LIVE << 8
+	ld a, [STORAGE_TARGET]
+	call StorageCaptureTowerFactoryGroup
+	jr c, StorageAbortTransaction
+	call StorageXorTowerFactorySpans
+	jr StorageScopedCommit
+
+StorageProdSaveTowerFactoryOptions::
+	ld hl, .body
+	jmp StorageBracket
+.body
+	call StorageBeginIncrementalTransaction
+	ret c
+	call StorageXorTowerFactorySpans
+	ld de, $20
+	ld bc, 7
+	call StorageCRC32DraftSpanXor
+	ld de, $d15
+	ld bc, 2
+	call StorageCRC32DraftSpanXor
+	ld bc, STORAGE_MODE_LIVE << 8
+	ld a, [STORAGE_TARGET]
+	call StorageCaptureTowerFactoryOptionsGroup
+	jmp c, StorageAbortTransaction
+	call StorageXorTowerFactorySpans
+	ld de, $20
+	ld bc, 7
+	call StorageCRC32DraftSpanXor
+	ld de, $d15
+	ld bc, 2
+	call StorageCRC32DraftSpanXor
+	jmp StorageScopedCommit
+
+StorageXorOptionsSpans:
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	ld de, $20
+	ld bc, 7
+	call StorageCRC32DraftSpanXor
+	ld de, $d15
+	ld bc, 2
+	call StorageCRC32DraftSpanXor
+	ld de, $17ea
+	ld bc, 6
+	jmp StorageCRC32DraftSpanXor
+
+StorageXorTowerFactorySpans:
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+	ld de, $b9d
+	ld bc, 4
+	call StorageCRC32DraftSpanXor
+	ld de, $132d
+	ld bc, 888
+	call StorageCRC32DraftSpanXor
+	ld de, $17ea
+	ld bc, 6
+	jmp StorageCRC32DraftSpanXor
 
 ; Bank of the committed image the live game was admitted from. Carry when
 ; no complete image is held: a new game before its first save.

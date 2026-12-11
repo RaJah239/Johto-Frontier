@@ -816,3 +816,6 @@ INCLUDE "engine/pc/storage_static_load.asm"
 INCLUDE "engine/pc/storage_scoped.asm"
 INCLUDE "engine/pc/storage_edits.asm"
 INCLUDE "engine/pc/storage_production.asm"
+
+SECTION "Storage CRC32 Shift", ROMX
+INCLUDE "engine/pc/storage_crc32_matrices.asm"

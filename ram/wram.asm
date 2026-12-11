@@ -3804,7 +3804,8 @@ wStorageSessionMagic:: ds 2 ; $53, $56 ("SV") when valid; 0 otherwise
 wStorageSessionBank::  db   ; 0 (Image B) or 1 (Image A)
 wStorageSessionGen::   ds 4 ; 32-bit committed generation
 wStorageSessionCRC::   ds 4 ; 32-bit committed body CRC32
-wStorageSessionFlags:: db   ; bit 0: PC pools verified, bit 1: mirrors identical
+wStorageSessionFlags:: db   ; bit 0: PC pools verified, bit 1: mirrors identical, bit 2: draft CRC valid
+wStorageDraftCRC::     ds 4 ; incremental GF(2) draft body CRC32 (total section = 16 bytes)
 
 wStartMenuSavedTextPalette:: ds 1 palettes
 wStartMenuTextPaletteSaved:: db
