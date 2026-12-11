@@ -3673,9 +3673,22 @@ All six fixes required zero architectural changes, zero additional linked RAM, z
 
 ### 4. Post-migration future work (documented only — not implemented in M9)
 
-1. **PC expansion (320 → 340 visible slots):** Requires a separate feasibility and design study under the 32 KiB SRAM constraint and current 348-record physical pool / `MIN_MONDB_SLACK = 10` / ping-pong slack guarantees; feasibility is not assumed.
+1. **PC expansion feasibility (320 → 340 visible Pokémon slots):** Requires a separate feasibility and design study under the 32 KiB SRAM constraint and current 348-record physical pool / `MIN_MONDB_SLACK = 10` / ping-pong slack guarantees; feasibility is not assumed.
 2. **Advanced save-system performance research:** Separate isolated-branch research targeting aspirational latencies (manual `7–10f`, options `1–5f`, Tower/Factory opponent `4–6f`, full-PC 1-mon edit `20–30f`, full-PC cold load `30–40f`) while preserving the approved migration as a stable baseline.
-3. **Content expansion:** Expanding the production Pokédex from 253 towards ~331 Pokémon alongside new moves and gameplay content while retaining the 2 MiB ROM target (`483,788` B ROMX free).
+3. **Production Pokédex expansion towards ~331 Pokémon:** Retaining the 2 MiB ROM target (`483,815` B ROMX free).
+4. **New moves, abilities and gameplay content:** Built on top of the validated 512-species / 4095-move engine capacity.
+
+### 5. M9 provisional-review follow-up & final reconciliation (`7b764d8ca`)
+
+1. **Resolved `test_m8c2.py:157` `movedev` discrepancy:** Updated `test_m8c2.py` to verify uninstalled hole `0x0120` (288) on both production and `movedev`, retain `0x0101` (257) as uninstalled on production, and assert `0x0101` succeeds as an installed fixture move on `movedev`. Re-verified: **6/6 passed, 0 failed** on both production (`6c3a3665...`) and `movedev` (`7b70b78a...`).
+2. **Confirmed stale-test corrections (`ec104fb56`):**
+   - `test_m3d4b2.py`: `StorageProdSaveTowerFactory.body + 16` hooks the exact `jr c, StorageAbortTransaction` after `call StorageCaptureTowerFactoryGroup` under the M8e-2b incremental transaction architecture (matching the original pre-M8e-2b `StorageScopedGroup + 15` capture-failure fault injection). Verified **2/2 passed** on both production and `static`.
+   - `test_m5b.py`: Comparing `johtofrontier.gbc` (`DynGetEvosAttacks`, `DynGetEggMoves`, `GetMoveWordName`, live species handles) against `johtofrontier_static.gbc` (`!DEF(DYNAMIC_SPECIES)` + `!DEF(DYNAMIC_MOVES)`: static `EvosAttacksPointers`, `EggMovePointers`, `GetStaticMoveName`) exercises completely separate code paths, so migration defects in dynamic handle resolution or 16-bit move-name lookup cannot be masked. Verified **17 passed, 4 skipped, 0 failed** on both production and `staticmoves`.
+3. **Four-owner extended-species cold-load verification (`7b764d8ca`):**
+   - Auditing all four persistent owners (Battle Factory snapshots, Mail species, Palette override keys, Battle Tower history) uncovered a seventh defect: `StorageLoadPalettes` (`engine/pc/storage_other_owners.asm:206-220`, called during `StorageProdLoad`) still executed a static-only `< EGG` / `high == 0` preflight loop after `StorageCheckPalettes` had already validated every active key via `StorageMemberCheck`.
+   - Demonstrated failure on `68d0f05f...` (`StorageProdSaveFull` succeeded with species `256` in Mail/Palettes/Tower history, cold-boot `StorageProdLoad` rejected it), guarded lines 206–220 with `IF !DEF(DYNAMIC_SPECIES)` (`+27B` ROMX freed to `483,815` B, `+0B` RAM/ROM0, `static` and `storage.gbc` byte-identical), and verified all 4 owners pass genuine cold-boot reload on `7b70b78a...` (`test_m9_facilities.py` **4/4 passed**).
+4. **Final checkpoint verification on `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377`:** All 7 RGBDS 0.7.0 builds clean (0 warnings), targeted storage/palette/M8/M9/smoke/debug suites (**159/159 passed, 0 failed** across `test_m9_*`, `test_m8c2` prod+movedev, `test_m3c`, `test_m3d4b2`, `test_m8b2`–`test_m8e3r2_*`, `test_smoke`, `test_harness`, `test_save_reload`, `test_debug_gift_save`), and consolidated benchmarks (`27 / 9 / 9 / 191`, `14f/15f` `SaveOptions`, `23f/24f` manual, `26f/27f` player, `69f` 1-mon edit, `22f/49f/76f` cold load, `20f/21f` live Tower/Factory opponent save) unchanged frame-for-frame. All mandatory M9 acceptance requirements are satisfied with zero unresolved failures.
+
 
 
 
