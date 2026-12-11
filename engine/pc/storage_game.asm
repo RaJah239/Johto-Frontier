@@ -32,16 +32,19 @@ StorageCaptureGame::
 	ld e, l
 	ld hl, wPlayerData
 	ld bc, 2934
+	ld a, 1
+	ldh [rSVBK], a
 .copy
-	call StorageReadLiveByte
+	ld a, [hli]
 .write_game
 	ld [de], a
-	inc hl
 	inc de
 	dec bc
 	ld a, b
 	or c
 	jr nz, .copy
+	ld a, 5
+	ldh [rSVBK], a
 	jr .highs
 .zero
 	xor a

@@ -142,8 +142,7 @@ StorageCompareImages::
 	ld a, 97
 .chunks
 	push af
-	ld c, 64
-	call .chunk
+	call .chunk64
 	jr nz, .mismatch_pop
 	pop af
 	dec a
@@ -153,6 +152,39 @@ StorageCompareImages::
 .mismatch_pop
 	pop af
 	or 1 ; nz
+	ret
+.chunk64
+	ld a, 1
+	ld [MBC3SRamBank], a
+	push de
+	ld de, STORAGE_STAGE
+	ld b, 16
+.read4
+REPT 4
+	ld a, [hli]
+	ld [de], a
+	inc de
+ENDR
+	dec b
+	jr nz, .read4
+	pop de
+	xor a
+	ld [MBC3SRamBank], a
+	push hl
+	ld hl, STORAGE_STAGE
+	ld b, 16
+.cmp4
+REPT 4
+	ld a, [de]
+	cp [hl]
+	jr nz, .diff
+	inc hl
+	inc de
+ENDR
+	dec b
+	jr nz, .cmp4
+	pop hl
+	xor a ; z
 	ret
 .chunk
 	ld a, 1
