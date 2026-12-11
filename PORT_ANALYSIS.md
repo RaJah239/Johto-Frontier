@@ -3671,12 +3671,14 @@ All six fixes required zero architectural changes, zero additional linked RAM, z
 - **Performance (final ROM `7984f01d...`, CGB double speed, 3 repeats):** Zero regression vs M8e-3R2 across every benchmark (`27 / 9 / 9 / 191` gameplay; `32f` Move Reminder at 250 source moves; `14f/14f/15f` `SaveOptions`; `23f/24f/24f` unchanged manual / `26f/26f/27f` player-facing; `34f/57f/81f` blank-SRAM first save; `46f`/`69f` 1-mon edit; `22f/49f/76f` cold load; `20f/21f` live Tower/Factory opponent save; `144f` Factory entry & quick-save/quit totals; `216f` Tower defeat total; `1–3f` / `4f` / `6f` / `6–9f` Pokédex learnsets).
 - **Memory & compatibility:** Total ROM free `483,788` B (`+35B` vs M8e-3R2), ROM0 `212` B (`169` B contiguous `$3f57-$3fff`), WRAM0 `26` B, WRAMX `8/2/0/0/18/0/0` B, HRAM `0` B, SRAM `6/100/14/14` (`134` B). All 7 RGBDS 0.7.0 builds produce zero warnings, 2 MiB ROM (`0x06`), MBC3+RTC+Battery (`0x10`), CGB-only (`0xC0`), 32 KiB SRAM (`0x03`), valid header & global checksums. Automated emulator evidence covers PyBoy (CGB double speed) and owner manual playtesting on their emulator; universal third-party emulator or physical cartridge compatibility is not inferred solely from PyBoy.
 
-### 4. Post-migration future work (documented only — not implemented in M9)
+### 4. Post-migration future work (separate projects, documented only — not started)
 
-1. **PC expansion feasibility (320 → 340 visible Pokémon slots):** Requires a separate feasibility and design study under the 32 KiB SRAM constraint and current 348-record physical pool / `MIN_MONDB_SLACK = 10` / ping-pong slack guarantees; feasibility is not assumed.
+1. **PC expansion feasibility (320 → 340 visible slots):** Separate feasibility and design study under the 32 KiB SRAM constraint and current 348-record physical pool / `MIN_MONDB_SLACK = 10` / ping-pong slack guarantees; feasibility is not assumed.
 2. **Advanced save-system performance research:** Separate isolated-branch research targeting aspirational latencies (manual `7–10f`, options `1–5f`, Tower/Factory opponent `4–6f`, full-PC 1-mon edit `20–30f`, full-PC cold load `30–40f`) while preserving the approved migration as a stable baseline.
-3. **Production Pokédex expansion towards ~331 Pokémon:** Retaining the 2 MiB ROM target (`483,815` B ROMX free).
-4. **New moves, abilities and gameplay content:** Built on top of the validated 512-species / 4095-move engine capacity.
+3. **Pokédex expansion from 253 towards 331 Pokémon:** Retaining the 2 MiB ROM target (`483,815` B ROMX free).
+4. **Widening relevant legacy Pokédex and script counters:** Widen 8-bit script counters (e.g., `wScriptVar` Dex caught/seen counts, Critical Capture) before the expanded roster exceeds 255.
+5. **New moves, abilities and gameplay content:** Built on top of the validated 512-species / 4095-move engine capacity.
+6. **Correction of the pre-existing Grand Gauntlet Floor-50 EXP issue:** Separate non-migration fix to restore `ApplyExpMode`/`ApplyExpShare` in `FinishGrandGauntlet`.
 
 ### 5. M9 provisional-review follow-up & final reconciliation (`7b764d8ca`)
 
@@ -3688,6 +3690,12 @@ All six fixes required zero architectural changes, zero additional linked RAM, z
    - Auditing all four persistent owners (Battle Factory snapshots, Mail species, Palette override keys, Battle Tower history) uncovered a seventh defect: `StorageLoadPalettes` (`engine/pc/storage_other_owners.asm:206-220`, called during `StorageProdLoad`) still executed a static-only `< EGG` / `high == 0` preflight loop after `StorageCheckPalettes` had already validated every active key via `StorageMemberCheck`.
    - Demonstrated failure on `68d0f05f...` (`StorageProdSaveFull` succeeded with species `256` in Mail/Palettes/Tower history, cold-boot `StorageProdLoad` rejected it), guarded lines 206–220 with `IF !DEF(DYNAMIC_SPECIES)` (`+27B` ROMX freed to `483,815` B, `+0B` RAM/ROM0, `static` and `storage.gbc` byte-identical), and verified all 4 owners pass genuine cold-boot reload on `7b70b78a...` (`test_m9_facilities.py` **4/4 passed**).
 4. **Final checkpoint verification on `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377`:** All 7 RGBDS 0.7.0 builds clean (0 warnings), targeted storage/palette/M8/M9/smoke/debug suites (**159/159 passed, 0 failed** across `test_m9_*`, `test_m8c2` prod+movedev, `test_m3c`, `test_m3d4b2`, `test_m8b2`–`test_m8e3r2_*`, `test_smoke`, `test_harness`, `test_save_reload`, `test_debug_gift_save`), and consolidated benchmarks (`27 / 9 / 9 / 191`, `14f/15f` `SaveOptions`, `23f/24f` manual, `26f/27f` player, `69f` 1-mon edit, `22f/49f/76f` cold load, `20f/21f` live Tower/Factory opponent save) unchanged frame-for-frame. All mandatory M9 acceptance requirements are satisfied with zero unresolved failures.
+
+### 6. Final Supervisor Acceptance & Project Closure (December 11, 2026)
+
+- **Approval:** M9 formally approved at commit `4e10873b1` on branch `codex/16bit-migration` on **December 11, 2026** (local tag `16bit-migration-complete` created at `4e10873b1`).
+- **Accepted production ROM SHA-256:** `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (`johtofrontier.sym`: `aa4ea62057f9dae319093142e940b196be4f524b6ce73c2df6b5ec5736c8e564`).
+- **Status:** All milestones M0 through M9 are officially accepted. All architectural decisions, storage/recovery guarantees, limitations, performance benchmarks, regression evidence, and owner playtesting results are retained as the closed migration baseline. The six post-migration projects listed in Section 4 remain separate and unstarted.
 
 
 

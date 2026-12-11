@@ -12,15 +12,15 @@ Commit: 1086a11b566aa9d29adbf6be4c8853f6065652e8
 Repository: Johto Frontier
 Migration branch: codex/16bit-migration
 Baseline commit: c543b0a3a8995047968e9d00cb8e1174d725341b
-Last approved baseline: 565ec5b70 (M0–M8 formally approved, incl. M8e-3R at 5906bda46 and M8e-3R2 at 565ec5b70 with owner manual playtesting confirmed; M8e-2e at 8356a2dd1; M8e-2d at 592c55e78; M8e-2c at c338844df; M8e-2b at 9d94cb754; M8e-2a at 2f7a4d495; M8e-1 at ba9a91261; M8d-3 at 6203838c4; M8c at e078f993d; M8b at 99cb4c32c; M8a at a4c0daa8a; M0–M7 at 2876c9e5e, Pokédex fixes at 95701b9d5)
-Current checkpoint: M9 — Final migration acceptance complete, awaiting supervisor review and final migration sign-off
+Last approved baseline: 4e10873b1 (M0–M9 formally approved and officially complete on December 11, 2026; local tag `16bit-migration-complete` at `4e10873b1`; M8e-3R2 at 565ec5b70; M8e-3R at 5906bda46; M8e-2e at 8356a2dd1; M8e-2d at 592c55e78; M8e-2c at c338844df; M8e-2b at 9d94cb754; M8e-2a at 2f7a4d495; M8e-1 at ba9a91261; M8d-3 at 6203838c4; M8c at e078f993d; M8b at 99cb4c32c; M8a at a4c0daa8a; M0–M7 at 2876c9e5e, Pokédex fixes at 95701b9d5)
+Current checkpoint: Migration complete (M0–M9 formally accepted at 4e10873b1 on December 11, 2026; project closed)
 Earlier reviewed baseline: 717b91c46 (M3d-4b.3 activation); earlier verified commit: 58c38d850 (kept as history)
 
 ## Current Status
 
-Phase: M9 — Final migration acceptance complete, awaiting supervisor review (see M9 section at end)
-Status: M0–M8 formally approved at 565ec5b70 with owner manual playtesting confirmed (follower palettes, lead swaps, building transitions, Pokédex level-up/egg/TM/HM/Tutor/evolution pages, move list scrolling, battle move accuracy, PC deposits/withdrawals/saving, Battle Tower responsiveness). M9 final acceptance audit and provisional-review follow-up complete on final production ROM `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377`: fixed live-handle ability/AI checks and extended-species cold-load validation across all 4 persistent owners (`9fda7497b`, `7b764d8ca`), added M9 integration & interactive facility tests and resolved `test_m8c2.py` `movedev` discrepancy (`ec104fb56`, `7b764d8ca`), resolved the missing `build/baseline/johtofrontier.sym` breeding-test prerequisite via `make baseline` (`e2c61bd37`), verified all seven RGBDS 0.7.0 builds with zero warnings, reconciled the full migration-wide regression matrix with zero unresolved failures and 1 pre-existing documented Grand Gauntlet EXP xfail, and confirmed zero performance or memory regression. Production runs `-D DYNAMIC_SPECIES -D DYNAMIC_MOVES`; roster 253 species and 253 moves, engine capacity 512 species words and 4095 move words; items remain 8-bit; 320 visible PC slots / 348 physical records / 2 MiB ROM / 32 KiB SRAM preserved.
-Last completed task: M9 final migration acceptance & provisional-review follow-up (`9fda7497b`, `ec104fb56`, `7b764d8ca`: `StorageLoadPalettes` extended-species cold-load fix, 4-owner cold-load verification, `test_m8c2.py` movedev fix 6/6 prod & 6/6 movedev, stale-test verification, reconciled zero-failure regression matrix, final benchmarks & memory audit)
+Phase: Closed — M0 through M9 formally accepted on December 11, 2026 (tag `16bit-migration-complete` at `4e10873b1`)
+Status: The Johto Frontier 16-bit species and move migration is officially complete (all milestones M0–M9 formally approved by supervisor and project owner on December 11, 2026 at `4e10873b1`; accepted production ROM SHA-256 `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377`). Owner manual playtesting confirmed follower palettes, lead swaps, building transitions, Pokédex level-up/egg/TM/HM/Tutor/evolution pages, move list scrolling, battle move accuracy, PC deposits/withdrawals/saving, and Battle Tower responsiveness. M9 fixed remaining live-handle ability/AI checks and extended-species cold-load validation across all 4 persistent owners (`9fda7497b`, `7b764d8ca`), resolved `test_m8c2.py` `movedev` discrepancy and stale pre-M8e test hooks (`ec104fb56`, `7b764d8ca`), resolved `build/baseline/johtofrontier.sym` via `make baseline` (`e2c61bd37`), verified all seven RGBDS 0.7.0 builds with zero warnings, reconciled the full migration-wide regression matrix with zero unresolved failures and 1 pre-existing documented Grand Gauntlet EXP xfail, and confirmed zero performance or memory regression. Production runs `-D DYNAMIC_SPECIES -D DYNAMIC_MOVES`; roster 253 species and 253 moves, engine capacity 512 species words and 4095 move words; items remain 8-bit; 320 visible PC slots / 348 physical records / 2 MiB ROM / 32 KiB SRAM preserved.
+Last completed task: Formal M9 supervisor acceptance and migration closure (December 11, 2026; tag `16bit-migration-complete` at `4e10873b1`; accepted production ROM `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377`)
 Current production benchmark (M9 final): 27 / 9 / 9 / 191 frames; Move Reminder 32f (250 source / 248 offered); empty/partial/full SaveOptions 14f/14f/15f, unchanged manual save 23f/24f/24f (player 26f/26f/27f), blank-SRAM first save 34f/57f/81f, live Tower/Factory opponent save 20f/21f (144f Factory entry & quick-save/quit totals), full 1-mon edit 69f (partial 1-pool 46f), cold load 22f/49f/76f; Pokédex learnsets 1f–3f lvl-up, 4f MT, 6f TM, 6f–9f egg
 Build status: Production ROM SHA-256 `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (483,815 bytes ROM free / +62B ROMX freed vs M8e-3R2 `565ec5b70`, 212 bytes ROM0 free / 169 bytes contiguous at `$3f57-$3fff`, WRAM0 26B, WRAMX 8/2/0/0/18/0/0B, HRAM 0B, SRAM 6/100/14/14 = 134B)
 PC expansion: postponed until after M9; all 320 PC slots are preserved
@@ -54,7 +54,7 @@ Move conversion: M5a-M5d-3 complete; dynamic moves are active in production and 
   - [x] M8e-1 — Detailed player-facing latency investigation and profiling (approved at ba9a91261)
   - [x] M8e-2 — Targeted storage and facility latency optimisation (M8e-2a at 2f7a4d495; M8e-2b at 9d94cb754; M8e-2c at c338844df; M8e-2d at 592c55e78; M8e-2e approved at 8356a2dd1)
   - [x] M8e-3 — Consolidated latency verification and owner playtesting (approved at 565ec5b70)
-- [x] M9 — Final acceptance (completed, awaiting supervisor acceptance)
+- [x] M9 — Final acceptance (formally approved at `4e10873b1` on December 11, 2026; tag `16bit-migration-complete`; migration complete)
 
 ## Reported Baseline
 
@@ -2245,7 +2245,7 @@ repeats, CGB double speed, active interrupts, locked RTC, directly measured `gb.
   - Memory: ROM free `483,753` B (`+108B` ROMX freed vs M8e-3R), ROM0 free `212` B (`169` B contiguous, `+0B`), WRAM/HRAM/SRAM `+0B`.
 - Next task: stop for supervisor review and renewed owner playtesting on `johtofrontier.gbc` (`470f1297708502e7c9c83cecd940ea2906d63cb7bc96bf43c95341087d36d0ee`). Do not mark M8 accepted or begin M9 without explicit approval.
 
-### M9 — Final migration acceptance (completed, awaiting supervisor acceptance)
+### M9 — Final migration acceptance (formally approved on December 11, 2026 — migration complete)
 
 - **Formal M8 approval & owner playtesting:** M0–M8 (including M8e-3R and M8e-3R2 at `565ec5b70`, SHA-256 `470f1297708502e7c9c83cecd940ea2906d63cb7bc96bf43c95341087d36d0ee`) formally approved by supervisor and project owner. Owner manual playtesting confirmed follower Pokémon palettes, lead swaps, building transitions, Pokédex level-up/egg/TM/HM/Tutor/evolution pages, move list scrolling, battle move accuracy, PC deposits/withdrawals/saving, and Battle Tower functionality/responsiveness.
 - **Corrective implementation commits (`9fda7497b`, `ec104fb56`):**
@@ -2286,11 +2286,13 @@ repeats, CGB double speed, active interrupts, locked RTC, directly measured `gb.
 - **Final performance & memory (on `7984f01d...`, CGB double speed, 3 repeats):**
   - Gameplay `27 / 9 / 9 / 191`; Move Reminder `32f` (250 moves); `SaveOptions` `14f/14f/15f`; unchanged manual `23f/24f/24f` (player `26f/26f/27f`); blank-SRAM first save `34f/57f/81f`; 1-mon edit `46f` (1-pool) / `69f` (2-pool); cold load `22f/49f/76f`; live Tower/Factory opponent save `20f/21f` (`144f` Factory entry & quit totals, `216f` Tower defeat total).
   - Memory: ROM free `483,788` B (`+35B` ROMX freed vs M8e-3R2), ROM0 `212` B (`169` B contiguous `$3f57-$3fff`), WRAM0 `26` B, WRAMX `8/2/0/0/18/0/0` B, HRAM `0` B, SRAM `6/100/14/14` (`134` B). Cartridge header: 2 MiB (`0x06`), MBC3+RTC+Battery (`0x10`), CGB-only (`0xC0`), 32 KiB SRAM (`0x03`), valid header & global checksums.
-- **Post-migration projects (documented only, not implemented in M9):**
-  1. PC expansion feasibility from 320 to 340 visible Pokémon slots (32 KiB SRAM / 348 physical record pool constraint).
+- **Post-migration projects (separate future work, documented only — not started):**
+  1. PC expansion feasibility from 320 to 340 visible slots (32 KiB SRAM / 348 physical record pool constraint).
   2. Advanced save-system performance research (isolated branch).
-  3. Production Pokédex expansion towards approximately 331 Pokémon (within 2 MiB ROM).
-  4. New moves, abilities and gameplay content.
+  3. Pokédex expansion from 253 towards 331 Pokémon (within 2 MiB ROM).
+  4. Widening relevant legacy Pokédex and script counters before they become limiting.
+  5. New moves, abilities and gameplay content.
+  6. Correction of the pre-existing Grand Gauntlet Floor-50 EXP issue.
 - **M9 provisional-review follow-up (`7b764d8ca`, final ROM `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377`):**
   - Resolved `test_m8c2.py:157` `movedev` discrepancy: tests uninstalled hole `0x0120` (288) on both builds, keeps `0x0101` (257) as uninstalled on production, and verifies `0x0101` succeeds as an installed fixture move on `movedev` (**6/6 passed** on production and **6/6 passed** on `movedev`, **0 failures**).
   - Verified stale-test corrections: `test_m3d4b2.py` (`StorageProdSaveTowerFactory.body + 16`) passed **2/2** on production and **2/2** on `static`; `test_m5b.py` (comparing dynamic Pokédex move paths against independent static `johtofrontier_static.gbc` paths) passed **17/17 (4 skipped)** on production and **17/17 (4 skipped)** on `staticmoves`.
@@ -2304,4 +2306,5 @@ repeats, CGB double speed, active interrupts, locked RTC, directly measured `gb.
     - `johtofrontier_static.gbc`: `275ab8e3033d0756dd2a3e5886cb1d69ce16fc77dee7692cde6e2d26cb294248` (`sym`: `e21c794a...`)
     - `johtofrontier_staticmoves.gbc`: `628ff5d214906fb4d2c025ee01e0eb5510d09aadd650fef7fe7e0a074bec7dc9` (`sym`: `0d7aca41...`)
     - `tests/storage/storage.gbc`: `9214a89e8ca07bd7930c9e0a00dda80430513400880b9b7f99ac061b0a7e2246` (`sym`: `d9fc26e5...`)
-- Next task: stop for unconditional final supervisor acceptance before merging `codex/16bit-migration` or starting post-migration projects.
+- **Final Acceptance & Closure:** M9 formally approved by supervisor at `4e10873b1` on **December 11, 2026** (local tag `16bit-migration-complete` at `4e10873b1`; accepted production ROM SHA-256 `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377`). All milestones M0 through M9 are officially accepted and the 16-bit migration project is closed.
+- Next task: none — migration closed (await explicit owner authorisation before merging, pushing, or starting any separate post-migration project).
