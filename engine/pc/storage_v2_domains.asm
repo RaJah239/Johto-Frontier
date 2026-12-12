@@ -1287,7 +1287,8 @@ StorageV2_SealAndPublishD3:
 ; sV2StorageAllocMap. Preserves rSVBK. Restores MBC3SRamBank = 1.
 ; Same-bank serializer callback in HL. It runs after verified draft/pool
 ; preparation and before final verification/publication. The caller freezes
-; live sources and W. Callback owns STAGE/PARITY/CRC only; preserves selectors,
+; live sources and W. Callback owns STAGE/PARITY/CRC and released BITMAP[0..45];
+; bitmap bytes 46..47 belong to overlay dispatch. Preserve selectors,
 ; candidate, expected body CRC except through overlay helpers, and WRAM bank 5.
 ; Full-game callbacks can be same-bank far-jump shims to owner serializers.
 ; Carry/A failure aborts without publication or clearing the working witness.

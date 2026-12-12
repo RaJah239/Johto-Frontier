@@ -3,9 +3,11 @@
 ; copy the selected game's serialized bytes instead. No live mutation on
 ; capture. All offsets derive from the unchanged production RAM symbols.
 IF DEF(STORAGE_SPLIT_DOMAINS)
-DEF STORAGE_GAME_CONTEXT EQU V2_STAGE + 59
-DEF STORAGE_GAME_COUNT EQU V2_STAGE + 58
-DEF STORAGE_GAME_INDEX EQU V2_STAGE + 57
+; Record staging during a collecting dynamic load can use all 58 STAGE bytes.
+; Keep owner loop context in released bitmap scratch, not inside that buffer.
+DEF STORAGE_GAME_CONTEXT EQU V2_BITMAP + 20
+DEF STORAGE_GAME_COUNT EQU V2_BITMAP + 21
+DEF STORAGE_GAME_INDEX EQU V2_BITMAP + 22
 DEF STORAGE_GAME_OFFSET EQU V2_CORE_HDR_SIZE
 ELSE
 DEF STORAGE_GAME_CONTEXT EQU $d559 ; 0 normal, 1..6 hidden contest length

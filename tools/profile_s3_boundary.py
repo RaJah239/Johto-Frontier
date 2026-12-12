@@ -1,4 +1,5 @@
 """Measure S3 draft byte-stream primitives; excludes identity serialization/UI."""
+import argparse
 import json
 from pathlib import Path
 import random
@@ -15,10 +16,14 @@ from test_s2c_alloc_cow import invoke_v2, read_sram, read_wram5
 from test_s3_core_overlay import prepare
 from test_s3_game_owner import ROM as GAME_ROM, call as owner_call
 from test_s3_tf_overlay import unsealed as prepare_tf
+from test_s3_factory_owner import setup as setup_factory, expected_snapshot
 from test_storage_images import game_owner_fixture, install_storage_catalog
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
     rows = {}
     for bank, length, offset in ((1, 2934, 32), (2, 261, 3342)):
         values = []
@@ -76,11 +81,31 @@ def main():
     rows["WRAM1_856_byte_TF_overlay"] = {
         "min": min(tf_cycles), "median": statistics.median(tf_cycles), "max": max(tf_cycles),
         "frames": statistics.median(tf_cycles) / 140448}
-    print(json.dumps({"scope": "Byte-stream and Game-owner components only; no full-game UI/manual save timing",
+    factory_cycles = []
+    for _ in range(3):
+        with Game(GAME_ROM) as g:
+            g.gb.rtc_lock_experimental(True)
+            live, words = setup_factory(g)
+            _, capture = g.symbol("StorageV2_TestFactoryCapture")
+            result = owner_call(g, "StorageV2_CommitD2Captured", hl=capture)
+            assert not result[0]
+            raw = read_sram(g, *g.symbol("sV2TFImageB"), 916)
+            assert raw[20:448] == expected_snapshot(live, words)
+            assert int.from_bytes(raw[14:18], "little") == zlib.crc32(raw[:14] + raw[20:])
+            factory_cycles.append(result[-1])
+    rows["D2_commit_with_one_static_canonical_snapshot"] = {
+        "min": min(factory_cycles), "median": statistics.median(factory_cycles), "max": max(factory_cycles),
+        "frames": statistics.median(factory_cycles) / 140448}
+    report = {"scope": "Byte-stream and owner components only; no full-game UI/manual save timing",
                       "repetitions": 3, "cycles_per_frame": 140448,
                       "cpu": "CGB double speed", "rtc": "locked",
                       "memory": footprint(V2_ROM), "game_owner_fixture_memory": footprint(GAME_ROM),
-                      "components": rows}, indent=2))
+                      "components": rows}
+    output = json.dumps(report, indent=2) + "\n"
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(output)
+    print(output)
 
 
 if __name__ == "__main__":

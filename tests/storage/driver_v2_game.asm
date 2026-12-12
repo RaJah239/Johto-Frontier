@@ -12,6 +12,20 @@ StorageV2_TestGameCapture::
 	ld a, [V2_CANDIDATE_ENTRY]
 	xor 1 ; owner convention is SRAM bank 1=A, 0=B
 	farjp StorageCaptureGame
+StorageV2_TestFactoryCapture::
+	ld de, wPartyCount
+	ld a, [$d605]
+	and a
+	jr z, .source
+	ld de, wOTPartyCount
+.source
+	ld a, [$d604]
+	ld b, a
+	ld a, [$d603]
+	ld c, a
+	ld a, [V2_CANDIDATE_ENTRY]
+	xor 1
+	farjp StorageCaptureFactorySnapshot
 
 SECTION "S3 Far Call Vector", ROM0[$8]
 FarCall::
@@ -42,3 +56,6 @@ INCLUDE "engine/index/table_macros.asm"
 INCLUDE "engine/pc/storage_v2_game.asm"
 INCLUDE "engine/pc/storage_identities.asm"
 INCLUDE "engine/pc/storage_game.asm"
+INCLUDE "engine/pc/storage_factory.asm"
+INCLUDE "engine/pc/storage_v2_factory.asm"
+INCLUDE "engine/pc/storage_factory_snapshots.asm"

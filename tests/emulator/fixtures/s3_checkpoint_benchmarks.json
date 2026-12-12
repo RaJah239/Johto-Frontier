@@ -1,0 +1,61 @@
+{
+  "scope": "Byte-stream and owner components only; no full-game UI/manual save timing",
+  "repetitions": 3,
+  "cycles_per_frame": 140448,
+  "cpu": "CGB double speed",
+  "rtc": "locked",
+  "memory": {
+    "Pools": 239,
+    "Alloc": 1946,
+    "Dir": 663,
+    "PoolCRC": 1486,
+    "Domains": 4945,
+    "ROMX_bank_117_used": 15856,
+    "ROM0_used": 119,
+    "ROMX_total_used": 23193,
+    "ROM_SHA256": "f45616a127361754704eb1a2ac20ae5fcc45923b1e994caef0b8a74c8d8353ef"
+  },
+  "game_owner_fixture_memory": {
+    "Pools": 239,
+    "Alloc": 1946,
+    "Dir": 663,
+    "PoolCRC": 1486,
+    "Domains": 4945,
+    "ROMX_bank_117_used": 15902,
+    "ROM0_used": 273,
+    "ROMX_total_used": 26684,
+    "ROM_SHA256": "031a52c16c2ee16aac781276631420f7da729a6385083f79a3608baf6b22d076"
+  },
+  "components": {
+    "WRAM1_2934_byte_overlay": {
+      "min": 1336664,
+      "median": 1336664,
+      "max": 1336664,
+      "frames": 9.517145135566189
+    },
+    "WRAM2_261_byte_overlay": {
+      "min": 157672,
+      "median": 157672,
+      "max": 157672,
+      "frames": 1.1226361357940304
+    },
+    "Game_owner_static_six_with_canonicalisation": {
+      "min": 1838468,
+      "median": 1838468,
+      "max": 1838468,
+      "frames": 13.090026201868307
+    },
+    "WRAM1_856_byte_TF_overlay": {
+      "min": 390172,
+      "median": 390172,
+      "max": 390172,
+      "frames": 2.7780530872636136
+    },
+    "D2_commit_with_one_static_canonical_snapshot": {
+      "min": 664764,
+      "median": 664764,
+      "max": 664764,
+      "frames": 4.733168147641832
+    }
+  }
+}

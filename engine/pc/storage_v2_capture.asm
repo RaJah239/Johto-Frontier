@@ -17,6 +17,11 @@ StorageV2_CaptureTFWRAM1::
 	ld a, 1
 	ld [V2_CAPTURE_DOMAIN], a
 	jr StorageV2_CaptureCoreWRAM1.start
+StorageV2_AppendTFWRAM1::
+	ld a, $81 ; retain the caller's ongoing zero-init XOR stream
+	ld [V2_CAPTURE_DOMAIN], a
+	ld a, 1
+	jr StorageV2_CaptureCoreWRAM1.start
 StorageV2_CaptureCoreWRAM2::
 	xor a
 	ld [V2_CAPTURE_DOMAIN], a
@@ -83,6 +88,8 @@ StorageV2_CaptureCoreWRAM1::
 	ld a, b
 	ld [V2_STAGE + 37], a
 	ld a, [V2_CAPTURE_DOMAIN]
+	bit 7, a
+	jr nz, .begun
 	and a
 	jr z, .core_begin
 	call StorageV2_TFOverlayBegin
@@ -184,11 +191,17 @@ StorageV2_CaptureCoreWRAM1::
 	ld [V2_STAGE + 37], a
 	or c
 	jmp nz, .chunk
+	ld a, [V2_CAPTURE_DOMAIN]
+	bit 7, a
+	jr nz, .append_done
 	ld a, [V2_STAGE + 38]
 	ld c, a
 	ld a, [V2_STAGE + 39]
 	ld b, a
 	jmp StorageV2_CoreOverlayFinish
+.append_done
+	xor a
+	ret
 .bad_pop
 	pop hl
 .bad

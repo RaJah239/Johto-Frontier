@@ -4,10 +4,18 @@
 ; Destination image must be invalid. Preflight all six identities, moves,
 ; list consistency, uniqueness and bounded names before its first store.
 ; No source/working-party mutation, lookup allocation or PC healing.
+IF DEF(STORAGE_SPLIT_DOMAINS)
+DEF STORAGE_OWNER_INDEX EQU V2_BITMAP
+DEF STORAGE_OWNER_LIVE EQU V2_BITMAP + 1
+DEF STORAGE_OWNER_KIND EQU V2_BITMAP + 3
+DEF STORAGE_OWNER_KEYS EQU V2_BITMAP + 4
+DEF STORAGE_DIRECTORY_PTR EQU V2_BITMAP + 16
+ELSE
 DEF STORAGE_OWNER_INDEX EQU $d54e
 DEF STORAGE_OWNER_LIVE EQU $d550
 DEF STORAGE_OWNER_KIND EQU $d552
 DEF STORAGE_OWNER_KEYS EQU $d554 ; six words, only during owner capture/check
+ENDC
 assert wPartyMonNicknamesEnd - wPartyCount == 428
 assert wOTPartyDataEnd - wOTPartyCount == 428
 
@@ -40,12 +48,19 @@ StorageCaptureFactorySnapshot::
 	ld a, [STORAGE_TARGET]
 	call StorageFactorySnapshotPointer
 	ret c
-	; Both complete images have their marker at base+1f.
+	; Require the selected domain draft's marker to be invalid.
 	ld a, [STORAGE_TARGET]
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ld hl, sV2TFImageA + 19
+	and a
+	jr nz, .marker
+	ld hl, sV2TFImageB + 19
+ELSE
 	ld hl, $a01f
 	and a
 	jr nz, .marker
 	ld hl, $a61f
+ENDC
 .marker
 	ld a, [hl]
 	and a
@@ -131,7 +146,13 @@ ENDC
 	jr nz, .name
 	; All potentially rejecting source queries finished. Frozen word keys
 	; survive even if the byte handle values are reused after this call.
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	newfarcall StorageV2_TFOverlayBegin
+	ret c
+	ld hl, STORAGE_STAGE
+ELSE
 	call StorageFactorySnapshotBase
+ENDC
 	ld a, 6
 .write_count
 	ld [hli], a
@@ -145,6 +166,12 @@ ENDC
 	dec b
 	jr nz, .tag
 	ld [hl], $ff
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	call StorageFactorySnapshotBase
+	ld bc, 8
+	call StorageV2_FactoryWriteStaged
+	ret c
+ENDC
 	xor a
 	ld [STORAGE_OWNER_INDEX], a
 .member
@@ -193,6 +220,11 @@ ENDR
 	call StorageFactoryEncodeMember
 	ret c
 	call StorageFactoryMediaMemberPointer
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ld bc, 48
+	call StorageV2_FactoryWriteStaged
+	ret c
+ELSE
 	ld de, STORAGE_STAGE
 	ld b, 48
 .write_member
@@ -201,6 +233,7 @@ ENDR
 	inc de
 	dec b
 	jr nz, .write_member
+ENDC
 	ld hl, STORAGE_OWNER_INDEX
 	inc [hl]
 	ld a, [hl]
@@ -219,6 +252,18 @@ ENDC
 	add hl, de
 	pop de
 	ld bc, 132
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	call StorageV2_FactoryOffsetFromDE
+	newfarcall StorageV2_AppendTFWRAM1
+	ret c
+	ld bc, V2_TF_IMAGE_SIZE - V2_TF_HDR_SIZE - 428
+	ld a, [STORAGE_OWNER_KIND]
+	and a
+	jr z, .finish_snapshot
+	ld bc, V2_TF_IMAGE_SIZE - V2_TF_HDR_SIZE - 856
+.finish_snapshot
+	farjp StorageV2_TFOverlayFinish
+ELSE
 	ld a, 1
 	ldh [rSVBK], a
 .write_names
@@ -233,6 +278,7 @@ ENDC
 	ldh [rSVBK], a
 	xor a
 	ret
+ENDC
 
 ; A selected image bank, C snapshot, E member -> canonical word stage.
 ; No table dependency or writes to media/live party. Structural member
@@ -359,10 +405,17 @@ StorageFactorySnapshotPointer:
 	jmp nc, StorageReferenceFailure
 	ld [STORAGE_TARGET], a
 	ld [MBC3SRamBank], a
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ld hl, sV2TFImageA + V2_TF_HDR_SIZE
+	and a
+	jr nz, .base
+	ld hl, sV2TFImageB + V2_TF_HDR_SIZE
+ELSE
 	ld hl, $b32d
 	and a
 	jr nz, .base
 	ld hl, $b92d
+ENDC
 .base
 	ld a, c
 	cp 2
@@ -381,6 +434,10 @@ StorageFactorySnapshotPointer:
 	ret
 
 StorageFactorySnapshotBase:
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ld a, [STORAGE_TARGET]
+	ld [MBC3SRamBank], a
+ENDC
 	ld a, [STORAGE_DIRECTORY_PTR]
 	ld l, a
 	ld a, [STORAGE_DIRECTORY_PTR + 1]
@@ -404,6 +461,7 @@ StorageFactoryMemberOffset:
 	ld bc, 48
 	jmp AddNTimes
 
+IF !DEF(STORAGE_SPLIT_DOMAINS)
 StorageReadLiveByte:
 	push bc
 	ld a, 1
@@ -415,6 +473,7 @@ StorageReadLiveByte:
 	ld a, b
 	pop bc
 	ret
+ENDC
 
 ; HL stable species; reject any duplicate among previous owner members.
 StorageFactoryRememberSpecies:

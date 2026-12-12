@@ -8,12 +8,17 @@
 ; Preserve BC/DE/HL; carry reports rejection without changing staging.
 assert PARTYMON_STRUCT_LENGTH == 48
 assert MON_MOVES == 2 && MON_CAUGHTBALL == 17 && MON_UNOWN_FORM == 20
+IF DEF(STORAGE_SPLIT_DOMAINS)
+DEF STORAGE_FACTORY_STAGE EQU V2_STAGE
+ELSE
+DEF STORAGE_FACTORY_STAGE EQU $d4a7
+ENDC
 
 MACRO storage_factory_read
-	ld a, [$d4a7 + \1]
+	ld a, [STORAGE_FACTORY_STAGE + \1]
 ENDM
 MACRO storage_factory_write
-	ld [$d4a7 + \1], a
+	ld [STORAGE_FACTORY_STAGE + \1], a
 ENDM
 
 StorageFactoryEncodeMember::
@@ -100,10 +105,10 @@ ENDR
 
 StorageFactoryCheckStage:
 	ld a, h
-	cp $d4
+	cp HIGH(STORAGE_FACTORY_STAGE)
 	jr nz, .bad
 	ld a, l
-	cp $a7
+	cp LOW(STORAGE_FACTORY_STAGE)
 	ret z
 .bad
 	scf
