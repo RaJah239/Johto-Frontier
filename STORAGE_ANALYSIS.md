@@ -358,6 +358,23 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
 
 ## Prototype and acceptance evidence
 
+### S2g in progress — authorisation and baseline profile
+
+Owner approved S2f-R and the temporary experimental costs, and authorised S2g on 2026-12-12. S3 remains gated. `tools/profile_s2g.py` observes stack-validated entry/return boundaries, with nested inclusive/exclusive exact cycles; counts exclude each caller's CALL instruction. Three RTC-locked CGB double-speed repetitions agree exactly at checkpoint `4def3f24c`:
+
+| Unchanged 360-mon D3 stage | Inclusive cycles | Exclusive cycles |
+|---|---:|---:|
+| Three `StorageCRC32Update` calls | 2,500,752 | 2,500,752 |
+| Source `ValidateD3` (includes one CRC) | 957,096 | 123,512 |
+| Three verified SRAM copies | 760,432 | 760,432 |
+| Incremental pool update / witness comparison | 262,912 | 262,912 |
+| Seal / destination verification (includes two CRCs) | 1,675,272 | 8,104 |
+| Allocation ownership rebuild | 371,316 | 371,316 |
+| Outside tracked routines | — | 123,344 |
+| **Total** | **4,150,372 (29.551f)** | **4,150,372** |
+
+CRC is already table-driven (four aligned 256-byte planes, 16-byte unrolling), not bitwise. Investigate four-register CRC state to reduce memory traffic, then streamed intended-output CRC with mandatory final SRAM readback. The prototype currently overwrites only directory/mail (1,363 B) and parity (90 B); the historical 4,939 B figure includes full-game WRAM overlays not yet integrated and must not be assumed here. Inherited game/palette/stash/RNG/Hall/Link/Crystal data must remain intact. Record new evidence and the owner S3 gate at completion.
+
 ### S2f-R revised implementation and independent review — 2026-12-12
 
 Implementation/test/benchmark checkpoint: `22a6f929e`.

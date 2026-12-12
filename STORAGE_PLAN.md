@@ -1,6 +1,6 @@
 # Johto Frontier — Storage Expansion & Save Latency Plan (S1 / S1-R / S2a / S2b)
 
-Status: **S2f-R correctness revision complete (2026-12-12); conditional recommendation pending owner approval of temporary isolated performance costs and S2g. S2g not started.** See `STORAGE_PROGRESS.md` and the latest revision section of `STORAGE_ANALYSIS.md`. Older milestone results below remain historical.
+Status: **S2f-R accepted; S2g authorised and in progress (2026-12-12).** Owner approved the temporary isolated performance costs and continuation. Stop for owner approval before S3. See `STORAGE_PROGRESS.md` and the latest section of `STORAGE_ANALYSIS.md`.
 Implementation checkpoint: `22a6f929e`.
 Branch: `research/storage-360` (isolated; `16bit-migration-complete` / `4e10873b1` and `codex/16bit-migration` untouched).
 Accepted M9 ROM SHA-256: `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (unchanged).

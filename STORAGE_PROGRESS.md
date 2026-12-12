@@ -1,6 +1,6 @@
 # Storage project progress
 
-Status: **S2f-R correctness revision complete — CONDITIONAL APPROVAL; owner approval of temporary isolated performance costs and S2g is pending. S2g not started.** Migration M0–M9 closed.
+Status: **S2f-R accepted; S2g authorised and in progress.** Owner approved the temporary isolated performance costs and continuation. Migration M0–M9 closed.
 Accepted baseline: tag `16bit-migration-complete` → `4e10873b1`; closure docs `3cf16473f`; storage docs `7cb88016b`.
 Selected architecture: **Candidate D** (45 B records w/ 16-bit CRC16-CCITT, 380 physical slots = 360 visible + 20 slack, 3 independent A/B domains, GF(2) fixed-slot incremental Pool CRC32 + parity, M1 Clean-Start Schema v2, comprehensive source-envelope verification default).
 Retain `DYNAMIC_SPECIES` / `DYNAMIC_MOVES` and all comparison builds.
@@ -44,7 +44,7 @@ Branch: `research/storage-360` (isolated; `codex/16bit-migration` and tag `16bit
 | S2f-R recovery & safety | `research/storage-360` (isolated `storage_v2.gbc` only) | Prod `6c3a3665…` (byte-identical); `storage_v2.gbc` `1080a548…` | `make storage-v2-test` **65/65 PASS** (`test_s2f_r_verify.py` 6/6: unchanged-record & forged-CRC16 safety, 92-cut 45 B parity writeback sweep, integrated cold-load fallback + 2PC rollover, 2,500 live transitions / 480 commits / 167 repairs); `make test` **2/2 PASS**; `make storage-test` **303/303 PASS** | Integrated `ColdLoadSelect`: `9.022f` (0 mon, `≤20f` target met!) / `67.752f` (360 mon, **6.2f faster** than M9 320-mon `74f`!) / `67.896f` (w/ OvB1 repair); `Reward2PC_360` `31.585f` | Pending supervisor review |
 
 ## Next gate
-- **Stop for owner approval before S2g.** Correctness defects below are resolved; measured isolated saving/PC costs need explicit owner acceptance as temporary development costs, not final performance acceptance. Recommendation: retain the integrity fixes and authorise S2g to address these costs. Do not begin S3.
+- **Complete S2g, then stop for owner approval before S3.** The owner approved S2f-R and the temporary isolated costs on 2026-12-12. Final performance targets and all integrity/memory constraints remain unchanged.
 - Mandatory S4/S5 carry-forward: optimize worst-case `SearchOwnedSpecies` (`41.143f` at 360/360).
 - Preserve pre-existing Grand Gauntlet EXP xfail; unrelated issues remain outside scope.
 
