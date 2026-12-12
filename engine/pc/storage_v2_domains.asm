@@ -248,6 +248,8 @@ ENDR
 	ret
 
 INCLUDE "engine/pc/storage_v2_body.asm"
+INCLUDE "engine/pc/storage_v2_overlay.asm"
+INCLUDE "engine/pc/storage_v2_capture.asm"
 
 ; ---------------- M1 Clean-Start Schema v1 Detection & Safe Refusal ----------------
 
@@ -1259,7 +1261,19 @@ StorageV2_SealAndPublishD3:
 ; Overlays live sV2StorageDirectory (594 B) and sV2StorageMail (769 B), seals with
 ; BodyCRC32 + HeaderCRC16, read-back verifies, flips CommitByte $a5, and rebuilds
 ; sV2StorageAllocMap. Preserves rSVBK. Restores MBC3SRamBank = 1.
+; Same-bank serializer callback in HL. It runs after verified draft/pool
+; preparation and before final verification/publication. The caller freezes
+; live sources and W. Callback owns STAGE/PARITY/CRC only; preserves selectors,
+; candidate, expected body CRC except through overlay helpers, and WRAM bank 5.
+; Full-game callbacks can be same-bank far-jump shims to owner serializers.
+; Carry/A failure aborts without publication or clearing the working witness.
+StorageV2_CommitD3Captured::
+	push hl
+	jr StorageV2_CommitD3.start
 StorageV2_CommitD3::
+	ld hl, 0
+	push hl
+.start
 	ld b, a
 	ldh a, [rSVBK]
 	push af
@@ -1452,7 +1466,7 @@ ENDR
 	add hl, bc
 	ld bc, 8
 	call StorageV2_CopySRAMBytes
-	jr c, .fail_a
+	jmp c, .fail_a
 	ld a, [V2_CANDIDATE_ENTRY]
 	ld b, 1 ; steady-state
 	ld a, [V2_CANDIDATE_POOL]
@@ -1472,6 +1486,18 @@ ENDR
 	call StorageV2_ApplyIncrementalPoolsToDraft
 	jr c, .fail_a
 .do_seal_d3
+	ld hl, sp + 2 ; callback below caller's saved SVBK
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, h
+	or l
+	jr z, .capture_done
+	call _hl_
+	jr c, .fail_a
+	call StorageV2_CheckCoreOverlayTarget
+	jr c, .fail_a
+.capture_done
 	; Seal, verify, and atomically publish $a5
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_SealStreamedD3
@@ -1510,6 +1536,7 @@ ENDR
 	jr c, .fail_dir
 	pop af
 	ldh [rSVBK], a
+	pop hl ; discard callback
 	xor a
 	ret
 .fail_dir
@@ -1523,6 +1550,7 @@ ENDR
 	ld [MBC3SRamBank], a
 	pop af
 	ldh [rSVBK], a
+	pop hl ; discard callback
 	ld a, b
 	scf
 	ret

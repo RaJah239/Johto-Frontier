@@ -1,7 +1,7 @@
 # Johto Frontier — Storage Expansion & Save Latency Plan (S1 / S1-R / S2a / S2b)
 
-Status: **S2g implemented and independently reviewed (2026-12-12); S3 owner approval pending.** Prototype performance improved; final saving targets remain unmet. See the authoritative S2g completion section in `STORAGE_PROGRESS.md` and measured evidence in `STORAGE_ANALYSIS.md`.
-Implementation checkpoint: `22a6f929e`.
+Status: **S3 authorised and in progress (2026-12-12).** S2g accepted; final saving targets remain unmet. Complete integration/recovery and independent review before requesting S4 approval. See the authoritative S3 section in `STORAGE_PROGRESS.md`.
+Accepted S2g checkpoint: `0d6f7d832` (documentation `7453ff057`).
 Branch: `research/storage-360` (isolated; `16bit-migration-complete` / `4e10873b1` and `codex/16bit-migration` untouched).
 Accepted M9 ROM SHA-256: `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (unchanged).
 Supervisor decisions locked in S1-R/S2a/S2b: **Candidate D (45 B / 16-bit CRC16 / 380 slots / 3 A/B domains)**; **M1 Clean-Start Schema v2** (explicit v1 refusal `A=5`, no in-place migrator); **comprehensive source-envelope verification retained as production default**; reclaimed 44 B WRAM2 reserved until integrated verification; future S2g/S5 optimizations include table-driven CRC32 investigation, fused write+CRC32, and eliminating redundant copies of freshly written spans.

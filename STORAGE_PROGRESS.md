@@ -1,6 +1,6 @@
 # Storage project progress
 
-Status: **S2g complete in the isolated prototype; independent review recommends S3. Await owner approval before starting S3.** Final performance targets remain open. Migration M0–M9 closed.
+Status: **S3 authorised and in progress.** Owner approved S2g and continuation on 2026-12-12. Final performance targets remain open. Migration M0–M9 closed.
 Accepted baseline: tag `16bit-migration-complete` → `4e10873b1`; closure docs `3cf16473f`; storage docs `7cb88016b`.
 Selected architecture: **Candidate D** (45 B records w/ 16-bit CRC16-CCITT, 380 physical slots = 360 visible + 20 slack, 3 independent A/B domains, GF(2) fixed-slot incremental Pool CRC32 + parity, M1 Clean-Start Schema v2, comprehensive source-envelope verification default).
 Retain `DYNAMIC_SPECIES` / `DYNAMIC_MOVES` and all comparison builds.
@@ -21,7 +21,7 @@ Branch: `research/storage-360` (isolated; `codex/16bit-migration` and tag `16bit
   - [x] **S2f — Fixed-slot GF(2) incremental Pool CRC32, XOR parity, overflow erasure recovery & D3 integration** (accepted at `9b56332d8`)
   - [x] **S2f-R — Integrated cold-load pool recovery & D3 fallback, added-record witness, verified copying/mirroring, atomic automatic reclamation, expanded independent recovery tests** (owner accepted and authorised S2g)
   - [x] S2g — Save-engine acceleration with source/destination verification retained (technical acceptance recommended; S3 approval pending)
-- [ ] S3 full-game integration and recovery (owner approval required)
+- [ ] S3 full-game integration and recovery (authorised; implementation in progress)
 - [ ] S4 integrated performance profiling (owner approval required)
 - [ ] S5 final performance optimisation (owner approval required)
 - [ ] S6 final acceptance (owner approval required)
@@ -44,11 +44,23 @@ Branch: `research/storage-360` (isolated; `codex/16bit-migration` and tag `16bit
 | S2f-R recovery & safety | `research/storage-360` (isolated `storage_v2.gbc` only) | Prod `6c3a3665…` (byte-identical); `storage_v2.gbc` `1080a548…` | `make storage-v2-test` **65/65 PASS** (`test_s2f_r_verify.py` 6/6: unchanged-record & forged-CRC16 safety, 92-cut 45 B parity writeback sweep, integrated cold-load fallback + 2PC rollover, 2,500 live transitions / 480 commits / 167 repairs); `make test` **2/2 PASS**; `make storage-test` **303/303 PASS** | Integrated `ColdLoadSelect`: `9.022f` (0 mon, `≤20f` target met!) / `67.752f` (360 mon, **6.2f faster** than M9 320-mon `74f`!) / `67.896f` (w/ OvB1 repair); `Reward2PC_360` `31.585f` | Pending supervisor review |
 
 ## Next gate
-- **Wait for owner approval before S3.** S2g is complete; the recommendation below does not authorise beginning integration. Final performance targets and all integrity/memory constraints remain unchanged.
+- **Complete S3, independently review it, then stop for owner approval before S4.** Final performance targets and all integrity/memory constraints remain unchanged.
 - Mandatory S4/S5 carry-forward: optimize worst-case `SearchOwnedSpecies` (`41.143f` at 360/360).
 - Preserve pre-existing Grand Gauntlet EXP xfail; unrelated issues remain outside scope.
 
-## S2g completion and supervision — 2026-12-12 (authoritative resume point)
+## S3 in progress — 2026-12-12 (authoritative resume point)
+
+Owner approval received; continue S3 without another approval request. This is an internal implementation checkpoint, not a new milestone or an S3 acceptance recommendation.
+
+- Caller audit confirms that old direct SRAM writes cannot simply be aliased into the new layout: Factory team/offers and Link/Crystal working copies are removed; Tower working state moves to bank 0. Factory must prepare invalid D2 drafts and read selected snapshots, and Link/Crystal callers need domain-aware read/update access. Only `ErasePreviousSave` writes the obsolete 2-byte `sStackTop`; remove that redundant initialization when replacing the old layout (no readers found). Existing working RTC storage remains in bank 1. Preserve frozen species/move serialization, hidden Bug Contest owners, Gauntlet stash, palette keys and manual/scoped semantics.
+- Implemented `storage_v2_overlay.asm`: begin/chunk/finish intended-CRC stream, checked destination writes, guard against active/published/invalid targets, complete bounds excluding headers, directory/mail and parity. Overlays derive deltas from intended WRAM bytes; final independent SRAM verification remains mandatory. `storage_v2_capture.asm` streams frozen WRAM1/WRAM2 byte spans or constants using 32 temporary existing stack bytes. These helpers do not canonicalise live handles; owner serializers must do that before publication.
+- `StorageV2_CommitD3Captured` takes a same-bank callback in HL, held on the existing stack, runs it after source/draft/pool preparation and before seal/publication, propagates failure without clearing the witness, and rechecks target ownership. Ordinary `CommitD3` retains the no-callback path. Full-game bank-local far-jump shims can reach the serializer bank. Callback contract: frozen sources/W, WRAM5 active, STAGE/PARITY/CRC scratch only; preserve candidate/selectors and expected CRC except through intended-overlay helpers. Existing owner scratch aliases overlap V2 selectors and therefore MUST be relocated/preserved before reusing those serializers.
+- Verification: warning-free build; `make storage-s3-test` **47 passed**, `make storage-v2-test` **168 passed**. Independent zlib checks cover all prefix/Hall/Link/Crystal spans, source/target boundaries, WRAM1/2 reads, constant spans and bottom-64-byte stack canaries. Captured fresh/incremental commits, source corruption before capture, failed callback/retry, immediate byte faults and five chronological instruction boundaries cold-booted in fresh emulators pass. An initial snapshot hook changed the selected SRAM bank; fixed to physical-bank reads. Out-of-range assembly branches were changed to `jmp` before successful builds. No expected failures hidden. These remain isolated assembled-engine checks, not full-game integration.
+- Primitive measurements (`tools/profile_s3_boundary.py`, three identical RTC-locked double-speed repetitions): raw WRAM1 2,934-byte overlay **1,315,412 cycles / 9.366f**; WRAM2 261-byte overlay **155,344 / 1.106f**. This is additional byte-stream work only, not full/manual saving or identity conversion. Do not add these to a headline save-speed claim. The generic delta path is expensive for a full rewrite; investigate removal of inherited prefix copies and combined canonical-prefix CRC streaming when connecting full saves. No material integrated regression has been accepted.
+- Memory at this checkpoint: fixture ROMX bank 117 **15,480 B used**, **904 B free**, **+510 B** vs S2g including alignment/test callbacks; fixture ROM0 **+1 B** for `_hl_`, which already exists in the game. SRAM/WRAM/HRAM allocations unchanged; stack adds one callback word and up to 32 staging bytes plus transient calls. Reserved WRAM2 untouched. Production/legacy hashes remain the accepted values; no personal saves accessed, no merge/push.
+- **Next:** port frozen Game owner serialization/load validation to the new Core offsets and intended-byte sink, with scratch aliases outside persistent V2 state. Reuse existing owner fixtures/oracles, including hidden contest and extended identities. Then connect D1/full/scoped D3 callers, D2 Factory snapshot drafts/direct reads and reward 2PC, replace the SRAM map/PC adapters and all 18-box UI bounds in a separate experimental full-game build, audit actual ISR/stack ownership, run integrated interruption/gameplay/regression checks and measure actual save paths. Do not declare S3 complete from the boundary tests. S4 remains gated.
+
+## S2g completion and supervision — 2026-12-12 (accepted historical checkpoint)
 
 Implementation/benchmark checkpoint: **`0d6f7d832`** on `research/storage-360`; preceding logical checkpoints `4484d7db0`, `63cf8e2d8`, `fec1636c9`, `8bac53aba`. Documentation acceptance follows in a separate commit. **Stop here until the owner approves S3.**
 

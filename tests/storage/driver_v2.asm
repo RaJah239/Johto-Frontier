@@ -44,6 +44,24 @@ INCLUDE "engine/pc/storage_crc32_matrices.asm"
 INCLUDE "engine/pc/storage_v2_pool_crc.asm"
 INCLUDE "engine/pc/storage_v2_domains.asm"
 
+; Test serializer for the actual captured-commit boundary. The intended byte
+; is frozen in synthetic WRAM5 by the test, outside kernel scratch.
+StorageV2_TestCoreCapture::
+	call StorageV2_CoreOverlayBegin
+	ret c
+	ld a, [$d600]
+	ld [V2_STAGE], a
+	ld de, V2_CORE_HDR_SIZE
+	ld bc, 1
+	call StorageV2_CoreOverlayChunk
+	ret c
+	ld bc, V2_CORE_BODY_SIZE - 1
+	jmp StorageV2_CoreOverlayFinish
+StorageV2_TestCoreCaptureFail::
+	ld a, V2_ERR_WRITE_VERIFY
+	scf
+	ret
+
 SECTION "Storage Pointer Failure", ROM0[$300]
 IndexFailure:
 SpeciesPointerFailure:
@@ -51,6 +69,8 @@ SpeciesPointerFailure:
 	xor a
 	scf
 	ret
+_hl_::
+	jp hl ; indirect call trampoline, as in home/call_regs.asm
 
 SECTION "OAM DMA", HRAM
 hTransferShadowOAM::

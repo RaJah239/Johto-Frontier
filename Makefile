@@ -131,6 +131,10 @@ tests/storage/storage.gbc: tests/storage/ram.o tests/storage/driver.o tests/stor
 	$(RGBFIX) -Cjv -t JF_STORAGE_TEST -m 0x10 -r 3 -p 0 $@
 
 # Isolated Candidate D (S2b+) experimental storage prototype cartridge.
+.PHONY: storage-s3-test
+storage-s3-test: tests/storage/storage_v2.gbc
+	$(TEST_PYTHON) -m pytest -q tests/emulator/test_s3_core_overlay.py
+
 .PHONY: storage-v2-test
 storage-v2-test: tests/storage/storage.gbc tests/storage/storage_v2.gbc
 	$(TEST_PYTHON) -m pytest -q tests/emulator/test_s2a_packed45.py tests/emulator/test_s2b_layout_pools.py tests/emulator/test_s2c_alloc_cow.py tests/emulator/test_s2c_r_verify.py tests/emulator/test_s2d_18box_pc.py tests/emulator/test_s2e_domains_2pc.py tests/emulator/test_s2e_r_verify.py tests/emulator/test_s2f_pool_crc_parity.py tests/emulator/test_s2f_r_verify.py tests/emulator/test_s2fr_review_added_record.py tests/emulator/test_s2g_crc32.py tests/emulator/test_s2g_body.py

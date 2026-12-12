@@ -1,0 +1,47 @@
+"""Measure S3 draft byte-stream primitives; excludes identity serialization/UI."""
+import json
+from pathlib import Path
+import random
+import statistics
+import sys
+import zlib
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "tests/emulator"), str(ROOT / "tools")]
+from benchmark_s2fr_revision import footprint
+from harness import Game
+from test_s2b_layout_pools import V2_ROM
+from test_s2c_alloc_cow import invoke_v2, read_sram, read_wram5
+from test_s3_core_overlay import prepare
+
+
+def main():
+    rows = {}
+    for bank, length, offset in ((1, 2934, 32), (2, 261, 3342)):
+        values = []
+        for _ in range(3):
+            with Game(V2_ROM) as g:
+                g.gb.rtc_lock_experimental(True)
+                target_bank, base, expected = prepare(g)
+                data = random.Random(0x530000 + length).randbytes(length)
+                g.gb.memory[0xFF70] = bank
+                g.gb.memory[0xD000:0xD000 + length] = data
+                g.gb.memory[0xFF70] = 5
+                result = invoke_v2(g, f"StorageV2_CaptureCoreWRAM{bank}",
+                                   hl=0xD000, bc=length, de=offset, double_speed=True)
+                assert not result[0]
+                expected[offset - 32:offset - 32 + length] = data
+                assert read_sram(g, target_bank, base + 32, 5349) == expected
+                crc = int.from_bytes(read_wram5(g, g.symbol("wStorageDraftCRC")[1], 4), "little")
+                assert crc ^ 0xFFFFFFFF == zlib.crc32(expected)
+                values.append(result[-1])
+        rows[f"WRAM{bank}_{length}_byte_overlay"] = {
+            "min": min(values), "median": statistics.median(values), "max": max(values),
+            "frames": statistics.median(values) / 140448}
+    print(json.dumps({"scope": __doc__, "repetitions": 3, "cycles_per_frame": 140448,
+                      "cpu": "CGB double speed", "rtc": "locked",
+                      "memory": footprint(V2_ROM), "components": rows}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
