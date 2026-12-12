@@ -1,6 +1,6 @@
 # Storage project progress
 
-Status: **S2f-R complete — awaiting supervisor review and explicit approval to begin S2g.** Migration M0–M9 closed.
+Status: **S2f-R independent review BLOCKED — CRC16-valid added-record corruption is legitimized. S2g not started.** Migration M0–M9 closed.
 Accepted baseline: tag `16bit-migration-complete` → `4e10873b1`; closure docs `3cf16473f`; storage docs `7cb88016b`.
 Selected architecture: **Candidate D** (45 B records w/ 16-bit CRC16-CCITT, 380 physical slots = 360 visible + 20 slack, 3 independent A/B domains, GF(2) fixed-slot incremental Pool CRC32 + parity, M1 Clean-Start Schema v2, comprehensive source-envelope verification default).
 Retain `DYNAMIC_SPECIES` / `DYNAMIC_MOVES` and all comparison builds.
@@ -19,7 +19,7 @@ Branch: `research/storage-360` (isolated; `codex/16bit-migration` and tag `16bit
   - [x] **S2e — Isolated 3 independent A/B domains (D1/D2/D3), rollover-safe Epoch-Gated 2PC, atomic core mirroring & M1 v1 refusal** (accepted at `1246817ab`)
   - [x] **S2e-R — D2 fallback protection invariant (`EnsureD2FallbackSafe`), exact mirroring accounting, extended schema refusal, 57-cut interrupted-write sweep & 2,000 live domain transitions** (approved at `cee511c26`)
   - [x] **S2f — Fixed-slot GF(2) incremental Pool CRC32, XOR parity, overflow erasure recovery & D3 integration** (accepted at `9b56332d8`)
-  - [x] **S2f-R — Integrated cold-load pool recovery & D3 fallback, unchanged/forged-CRC16 safety, 92-cut parity writeback sweep & 2,500 live integrity transitions** (complete; awaiting supervisor approval)
+  - [ ] **S2f-R — Integrated cold-load pool recovery & D3 fallback, unchanged/forged-CRC16 safety, 92-cut parity writeback sweep & 2,500 live integrity transitions** (implementation present; independent review found added-record integrity blocker)
   - [ ] S2g — Fused write + streaming CRC32 & scoped-save optimization
 - [ ] S3 production integration and approval
 - [ ] S4 final tests and owner acceptance
@@ -42,6 +42,30 @@ Branch: `research/storage-360` (isolated; `codex/16bit-migration` and tag `16bit
 | S2f-R recovery & safety | `research/storage-360` (isolated `storage_v2.gbc` only) | Prod `6c3a3665…` (byte-identical); `storage_v2.gbc` `1080a548…` | `make storage-v2-test` **65/65 PASS** (`test_s2f_r_verify.py` 6/6: unchanged-record & forged-CRC16 safety, 92-cut 45 B parity writeback sweep, integrated cold-load fallback + 2PC rollover, 2,500 live transitions / 480 commits / 167 repairs); `make test` **2/2 PASS**; `make storage-test` **303/303 PASS** | Integrated `ColdLoadSelect`: `9.022f` (0 mon, `≤20f` target met!) / `67.752f` (360 mon, **6.2f faster** than M9 320-mon `74f`!) / `67.896f` (w/ OvB1 repair); `Reward2PC_360` `31.585f` | Pending supervisor review |
 
 ## Next gate
-- **Stop for supervisor review and explicit approval of S2f-R** before beginning **S2g**.
+- **Resolve and independently review the added-record integrity blocker below before S2g.** Conditional S2g authorization did not activate. Do not begin S3.
 - Mandatory S4/S5 carry-forward: optimize worst-case `SearchOwnedSpecies` (`41.143f` at 360/360).
 - Preserve pre-existing Grand Gauntlet EXP xfail; unrelated issues remain outside scope.
+
+## Independent S2f-R review — 2026-12-12
+
+Reviewed checkpoint `4d72db6d7` against S2f `9b56332d8`; initial tree clean, branch and references matched. **BLOCKED**, not a complete acceptance review: stopped on the material defect as instructed. No S2g implementation or performance claims.
+
+- **High-priority blocker:** after `StorageV2_WriteBoxSlot` successfully writes and verifies a new working record, a CRC16-preserving payload error before `CommitD3` is accepted as the intended record. `StorageV2_IncrementalUpdatePool` checks the added contribution only with CRC16 and derives Pool CRC32/parity from already damaged SRAM. The first-save full-pool path has the same limitation. Subsequent pool verification and integrated cold load succeed (`carry=0, A=0`) and publish the damaged record; the healthy empty fallback is not selected. This is a pre-existing S2f path missed by S2f-R, not a new regression in its domain change.
+- **Reproducer:** `tests/emulator/test_s2fr_review_added_record.py`, incremental and first-save variants. XOR payload offsets 4/5/6 with `01/10/21` (four bits, CRC16 generator polynomial), leaving stored checksum bytes unchanged. Independent Python CRC16 confirms the collision. Reboot uses a fresh emulator, only synthetic SRAM retained, and all WRAM cleared. Both variants fail the safe-refusal/fallback/original-record assertion with `--runxfail`.
+- **Coverage gap:** S2f tests cover CRC16-invalid additions; S2f-R covers CRC16-valid removals, not CRC16-valid additions. Its transition oracle computes expected metadata from current SRAM and does not inject this pre-publication collision. Metadata equivalence does not establish protection of intended added bytes.
+- **Reproduced checks:** experimental build up to date, SHA-256 `1080a5484279883c0c06f909e61440802354482dbbb8242a76f28cf75309fe88`; committed S2f-R suite **6 passed**. New strict expected-failure regressions: **2 xfailed**; with `--runxfail`: **2 failed at the intended final integrity assertion**, no skips. Registered in `make storage-v2-test`; strict XPASS flags a later fix for marker removal. SDL2 emitted its existing binary-provider warning.
+- **Source observations, not full acceptance:** unchanged references retain original expected pool metadata; changed contributions receive CRC16 checks; repair validates reconstructed CRC16 and Pool CRC32 before write/readback; cold load checks selected pools before copying W, falls back before epoch-compatible D2 selection, then rebuilds ownership. Comprehensive source-envelope verification remains in `ValidateD3` before target invalidation. Existing shared-record and interrupted-write tests passed, but their `full_cold_reboot` helper only clears selectors/allocator state, not all WRAM; do not describe them as fresh-emulator zero-WRAM reboots.
+- **Registered-target verification:** `make storage-v2-test` completed with **65 passed, 2 xfailed, 0 skipped** in `37.71s`, with the existing SDL2 warning. This confirms the original V2 tests still pass and the new blockers are explicitly tracked; it is not integrity acceptance.
+- **Limits:** stopped before complete ownership/fault-model signoff, independent memory-map audit, production/legacy regression reruns, or S2g profiling. Previous `make storage-test` 303/303 and `make test` 2/2 totals remain historical; neither was rerun for this documentation/test-only review. S3 readiness: **NO**.
+- **Baseline protection:** production SHA-256 remains `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377`; tag `16bit-migration-complete` remains `4e10873b190b1cb7df531f27f21b14256ccf1e47`; `codex/16bit-migration` remains `7cb88016b8dad4a94ee703a779af9f2b88518762`. No assembly/layout/build-input changes: exact ROMX/ROM0/SRAM/WRAM/HRAM deltas all **0**; reserved 44 B WRAM2 untouched. No personal saves accessed, no merge or push.
+- **Changed files:** `Makefile`, `STORAGE_PROGRESS.md`, `STORAGE_PLAN.md`, `STORAGE_ANALYSIS.md`, `tests/emulator/test_s2fr_review_added_record.py`.
+- **Resume:** establish protection tied to intended working-record bytes before the collision window (or obtain explicit supervisor resolution of this integrity requirement), fix and remove strict xfail markers, reproduce fresh cold boots, finish S2f-R review, then evaluate conditional S2g authorization. Recomputing CRC32/parity from the same damaged SRAM is not a fix.
+
+Reproduce under WSL Ubuntu from this repository:
+
+```sh
+make tests/storage/storage_v2.gbc
+.venv/bin/python -m pytest -q tests/emulator/test_s2f_r_verify.py
+.venv/bin/python -m pytest -q -rx tests/emulator/test_s2fr_review_added_record.py
+.venv/bin/python -m pytest -q --runxfail tests/emulator/test_s2fr_review_added_record.py
+```

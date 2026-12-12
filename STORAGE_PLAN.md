@@ -1,6 +1,6 @@
 # Johto Frontier — Storage Expansion & Save Latency Plan (S1 / S1-R / S2a / S2b)
 
-Status: **S2b complete — isolated Candidate D SRAM layout & 380-record overflow translator verified; awaiting supervisor approval to begin S2c.**
+Status: **S2f-R independent review blocked (2026-12-12); CRC16-valid corruption of newly added records is legitimized. S2g not started.** See `STORAGE_PROGRESS.md` for evidence and resume gate. Older milestone results below remain historical.
 Branch: `research/storage-360` (isolated; `16bit-migration-complete` / `4e10873b1` and `codex/16bit-migration` untouched).
 Accepted M9 ROM SHA-256: `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (unchanged).
 Supervisor decisions locked in S1-R/S2a/S2b: **Candidate D (45 B / 16-bit CRC16 / 380 slots / 3 A/B domains)**; **M1 Clean-Start Schema v2** (explicit v1 refusal `A=5`, no in-place migrator); **comprehensive source-envelope verification retained as production default**; reclaimed 44 B WRAM2 reserved until integrated verification; future S2g/S5 optimizations include table-driven CRC32 investigation, fused write+CRC32, and eliminating redundant copies of freshly written spans.
@@ -254,6 +254,8 @@ All S2 milestones run in isolated experimental targets (`tests/storage/storage.g
 | **S2g** | **Warm-session vs Full-envelope Benchmarking & Scoped-Save Optimization** | Requires **S2f** | Side-by-side real ROM benchmarks (3 repeats, CGB double speed) of Full-envelope fused vs Warm-session fast path; explicit supervisor decision on production policy before S3. |
 
 ### Explicit S2g Readiness Recommendation
+**2026-12-12 independent review supersedes the historical YES below: NO.** Added records can sustain CRC16-preserving damage after write verification and before pool metadata publication. First-save and incremental paths seal damaged bytes into valid Pool CRC32/parity. Resolve and review this blocker before S2g; S3 remains unauthorized. Comprehensive source-envelope verification is mandatory; the historical warm-session proposal is rejected and must not be reintroduced.
+
 **YES — S2f-R is complete and verified (`StorageV2_ColdLoadSelect` integrated with `StorageV2_VerifyBothPools` + automatic D3 fallback preserving S2e-R cross-domain D2 epoch compatibility, unchanged-record & forged-CRC16 corruption safety proven, 92-cut 45-byte interrupted parity writeback sweep across Bank 2 & Bank-1 overflow, 2,500 live PyBoy assembly transitions / 480 bit-exact D3 commits / 167 cold-reboot parity repairs PASS, integrated empty cold load `9.022f` and full 360-mon cold load `67.752f`; 65/65 V2 tests PASS; exact `32,743/32,768 B` SRAM ledger unchanged; 44 B WRAM2 still reserved). S2g (fused core write + streaming envelope CRC32 + save-engine acceleration while preserving comprehensive source-envelope verification) is ready to begin upon supervisor approval.**
 
 ---
