@@ -38,6 +38,9 @@ INCLUDE "engine/pc/storage_v2_pools.asm"
 INCLUDE "engine/pc/storage_v2_alloc.asm"
 INCLUDE "engine/pc/storage_v2_dir.asm"
 INCLUDE "engine/pc/storage_integrity.asm"
+DEF STORAGE_STAGE EQU V2_STAGE
+INCLUDE "engine/pc/storage_crc32_matrices.asm"
+INCLUDE "engine/pc/storage_v2_pool_crc.asm"
 INCLUDE "engine/pc/storage_v2_domains.asm"
 
 SECTION "Storage Pointer Failure", ROM0[$300]

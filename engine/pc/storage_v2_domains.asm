@@ -1290,14 +1290,43 @@ StorageV2_CommitD3::
 	inc de
 	dec c
 	jr nz, .wr_g3
-	ld de, 4 ; skip BodyCRC32 (filled by SealAndPublishD3)
-	add hl, de
-	ld c, 8
-	xor a
-.wr_z3
-	ld [hli], a
-	dec c
-	jr nz, .wr_z3
+	; S2f: Copy previous Pool0CRC32 & Pool1CRC32 (8 B at offset 20..27) if steady-state,
+	; then apply exact GF(2) incremental Pool CRC32 & XOR Parity updates for Bitmap(src) XOR Bitmap(W)!
+	ld a, [V2_DOM_D3_SEL]
+	and 3
+	jr z, .pools_fresh
+	; Copy 8 bytes (hdr+20..27) from active source -> draft
+	ld a, [V2_CANDIDATE_ENTRY]
+	call StorageV2_D3BankPtr
+	ld e, a
+	ld bc, 20
+	add hl, bc
+	ld a, l
+	ld [V2_DST_SLOT], a
+	ld a, h
+	ld [V2_DST_SLOT + 1], a
+	ld a, [V2_CANDIDATE_POOL]
+	call StorageV2_D3BankPtr
+	ld d, a
+	ld bc, 20
+	add hl, bc
+	ld bc, 8
+	call StorageV2_CopySRAMBytes
+	ld a, [V2_CANDIDATE_ENTRY]
+	ld b, 1 ; steady-state
+	ld a, [V2_CANDIDATE_POOL]
+	ld c, a
+	ld a, [V2_CANDIDATE_ENTRY]
+	call StorageV2_ApplyIncrementalPoolsToDraft
+	jr c, .fail_a
+	jr .do_seal_d3
+.pools_fresh
+	ld a, [V2_CANDIDATE_ENTRY]
+	ld b, 0 ; fresh save
+	ld c, 0
+	call StorageV2_ApplyIncrementalPoolsToDraft
+	jr c, .fail_a
+.do_seal_d3
 	; Seal, verify, and atomically publish $a5
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_SealAndPublishD3

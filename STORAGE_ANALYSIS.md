@@ -304,8 +304,15 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
 
 ## Decision log
 - **S0 approved** at `161e77103` on `research/storage-360`.
-- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`; **S2a approved** at `5e2c49b13`; **S2b approved** at `16329521c`; **S2c accepted** at `c12792a1e`; **S2c-R approved** at `61e05020d`; **S2d approved** at `cdcd0eb8b`; **S2e accepted** at `1246817ab`.
-- **S2e-R complete (pending supervisor approval to begin S2f)**:
+- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`; **S2a approved** at `5e2c49b13`; **S2b approved** at `16329521c`; **S2c accepted** at `c12792a1e`; **S2c-R approved** at `61e05020d`; **S2d approved** at `cdcd0eb8b`; **S2e accepted** at `1246817ab`; **S2e-R approved** at `cee511c26`.
+- **S2f complete (pending supervisor approval to begin S2g)**:
+  - Implemented fixed-slot GF(2) incremental Pool CRC32, 45-byte XOR parity, and single-record erasure recovery (`engine/pc/storage_v2_pool_crc.asm`, **`1,267 B`** code + **`128 B`** GF(2) Matrix 13 = **`1,395 B`** ROMX, extending M9's `StorageCRC32ShiftMatrices` to `0..16,383 B` to cover Pool 0 max tail `8,865 B`), integrated into `StorageV2_CommitD3` in `tests/storage/storage_v2.gbc`.
+  - **Generation-specific integrity semantics (Section 6)**: Each committed D3 image `I` hashes logical Pool 0 (`1..198` = `8,910 B`: Bank 2 `1..182`, Bank 0 ov `183..188`, Bank 1 ov `189..198`) and logical Pool 1 (`1..182` = `8,190 B`: Bank 3 `1..182`), where referenced slots contribute their raw 45 bytes and unreferenced slots contribute canonical `0x00^45`. Writing to unreferenced/working-only records NEVER invalidates `G` or `G-1`.
+  - **Incremental update & anti-legitimization (Sections 7 & 9)**: `StorageV2_ApplyIncrementalPoolsToDraft` computes the symmetric difference `Bitmap(G) ⊕ Bitmap(W)` in WRAM5 `V2_BITMAP`, verifies 16-bit `PackedPC45_CRC16` on every added/removed record BEFORE XORing into `PoolCRC32` and `Parity` (refusing `CommitD3` with `V2_ERR_POOL_CORRUPT (11)` if any changed record is corrupt), and updates only changed slots. Fresh saves use full pool computation (`StorageV2_ComputeFullPoolIntegrity`).
+  - **XOR parity recovery (Section 8)**: `StorageV2_VerifyAndRecoverPool` verifies both PoolCRC32 and Parity (with a `0.219f` fast path for empty pools) and reconstructs any single obliterated 45-byte record across Bank 2, Bank 0 ov, Bank 1 ov, or Bank 3 (even at 198/198 Pool 0 saturation), verifying BOTH reconstructed CRC16 AND reconstructed PoolCRC32 before writing back to SRAM. Rejects ≥2 damaged records, corrupted parity, and corrupted PoolCRC32 metadata with 0 SRAM writes.
+  - **Principal S2f objective achieved**: 1-Pokémon PC edit delta at 360/360 full PC dropped from **`+45.2f`** (M9 full-pool rescan) to **`+0.703f`** (`+98,760 cyc`), removing **`44.5 frames` (`98.4%`)**! Directory-only swap delta = **`+0.000f`**.
+  - **Memory**: Linked SRAM unchanged (`32,743 / 32,768 B`, `25 B` free); 0 new linked WRAM/HRAM/ROM0; 44 B WRAM2 reserved.
+- **S2e-R approved (`cee511c26`)**:
   - **Resolved critical interleaved D2/D3 fallback compatibility bug (Sections 2 & 3)**: Confirmed that in unmodified S2e, an independent `CommitD2` at epoch `E+1` immediately after a Reward 2PC overwrote the only `D2` image at epoch `E` (`D2_peer`) while `D3_peer` remained at epoch `E`, which would orphan `D3_peer` if `D3_active` subsequently corrupted. Implemented **`StorageV2_EnsureD2FallbackSafe`** in `engine/pc/storage_v2_domains.asm` (`+177 B` ROMX, `0 B` SRAM/WRAM): whenever `(D3_SEL & 3) == 3 && (D2_SEL & 3) == 3 && D3A.CoreEpoch != D3B.CoreEpoch`, `CommitD2` atomically mirrors `D3_active → D3_peer` (`StorageV2_MirrorCoreAtomic`, never committing `W`!) BEFORE invalidating `D2_target`. Verified in both A/B orientations and across `0xFFFFFFFF → 0x00000000` rollover; steady-state overhead is only **`+192 cycles (+0.0014f)`** (`510,784 cyc = 3.637f`), while the rare first post-2PC facility save takes `25.537f` (once per reward claim).
   - **Reconciled atomic mirroring free-record accounting (Section 6)**: Verified `free_count = 380 - popcount(G ∪ G-1 ∪ W ∪ R)` at 360/360 full PC: no unsaved edits → `20`; 1 unsaved release (`W ⊂ G`, S2e case) → `20`; 1 distinct unsaved COW replacement (`|G ∪ W| = 361`) → `19`; 3 distinct unsaved replacements (`|G ∪ W| = 363`) → `17`; directory-only swap → `20`.
   - **Extended Schema v2 refusal (Section 8)**: Hardened `StorageV2_CheckSchemaCompatibility` with `StorageV2_HasValidV2Header` and `V2_ERR_UNSUPPORTED_FUTURE (10)`. Verified all-`0x00`, all-`0xFF`, M9 v1 `"JF16"` (`A=7`), future `"JF2C"` v2.1/v3.0/v9.9 (`A=10`), mixed v1 + torn v2 (`A=7`, 0 mutations), and explicit clean-start v2.0 replacement.
@@ -342,6 +349,25 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
   - All 380 physical records exhaustively verified for bank, start/end address, disjointness, overflow boundaries (`182→183`, `188→189`, `198→199`, `P1 182→183`), `PackedPC45` read/write integration, non-record SRAM canaries across all 4 banks, bank restoration, stack depth (`≤ 22 B`), and active VBlank (`rIE=1`).
 
 ## Prototype and acceptance evidence
+- **S2f Pool CRC32, XOR Parity & Save Benchmarks (3 repeats, CGB double speed = `140,448 cyc/f`, zero jitter; unfused 3-pass envelope CRC32 pending S2g)**:
+
+| Routine | Min / Med / Max cyc | Equiv frames | Notes |
+|---|---:|---:|---|
+| `StorageV2_VerifyAndRecoverPool` (Empty Pool 0 fast) | `30,792` | `0.219f` | Direct empty-CRC32 + zero-parity check |
+| `StorageV2_SlotCRC32Contribution` (P0 slot 1 / 198) | `36,332` / `8,236` | `0.259f` / `0.059f` | Worst-case 8,865 B GF(2) shift vs 0 B shift |
+| `StorageV2_VerifyAndRecoverPool` (Full P0 198 / P1 162) | `3,723,152` / `3,233,692` | `26.509f` / `23.024f` | Full cold-load pool verify + CRC16 on all refs |
+| `StorageV2_VerifyAndRecoverPool` (Recover P0 OvB1 198) | `3,743,376` | `26.653f` | Reconstructs obliterated Bank-1 overflow record |
+| `StorageV2_CommitD3` (360/360 Unchanged PC) | `3,925,080` | `27.947f` | Baseline unfused 3-pass envelope (S2g target) |
+| `StorageV2_CommitD3` (360/360 Dir-only Swap) | `3,925,036` | `27.947f` | **`+0.000f` delta** (0 dirty pool slots) |
+| `StorageV2_CommitD3` (360/360 1-Mon PC Edit) | `4,023,840` | `28.650f` | **`+0.703f` delta** vs M9 **`+45.2f`** (**64× faster!**) |
+| `StorageV2_CommitD3` (360/360 5-Mon / 10-Mon Edit) | `4,446,964` / `4,930,708` | `31.663f` / `35.107f` | `+3.716f` / `+7.160f` incremental delta |
+
+- **S2f commands & verification results**:
+  - `make tests/storage/storage_v2.gbc` → RGBDS 0.7.0 zero warnings, SHA-256 `4c05f613c3454894281287ba9fe4108187ea46e75a158876653fa9a14ce0befe`.
+  - `make storage-v2-test` → **59/59 PASSED** (`test_s2f_pool_crc_parity.py` 5/5 + all S2a–S2e-R) in `28.37s`.
+  - `make test` → probe + **2/2 PASSED** (`19.88s`); `make storage-test` → **303/303 PASSED** (`67.30s`).
+  - `sha256sum johtofrontier.gbc` → `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (byte-identical).
+
 - **S2e-R complete domain & occupancy benchmarks (3 repeats, CGB double speed = `140,448 cyc/f`, zero jitter; excludes S2f Pool CRC32/parity)**:
 
 | Routine | Min / Med / Max cyc | Equiv frames | Notes |
