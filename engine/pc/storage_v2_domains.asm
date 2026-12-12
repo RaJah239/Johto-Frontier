@@ -167,8 +167,12 @@ StorageV2_CopySRAMBytes:
 	ld d, a
 	ld hl, V2_STAGE
 .wr
-	ld a, [hli]
+	ld a, [hl]
 	ld [de], a
+	ld a, [de]
+	cp [hl]
+	jr nz, .write_failed
+	inc hl
 	inc de
 	dec b
 	jr nz, .wr
@@ -182,6 +186,14 @@ StorageV2_CopySRAMBytes:
 .done
 	ld a, 1
 	ld [MBC3SRamBank], a
+	ret
+.write_failed
+	pop hl
+	pop bc
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld a, V2_ERR_WRITE_VERIFY
+	scf
 	ret
 
 ; ---------------- M1 Clean-Start Schema v1 Detection & Safe Refusal ----------------
@@ -415,6 +427,7 @@ StorageV2_CommitD1::
 	and 3
 	jr z, .fresh_d1
 	; Active slot = bit 7 of V2_DOM_D1_SEL (0=A, 1=B)
+	ld a, b ; retain the active bit discarded by AND 3
 	rlca
 	and 1
 	ld c, a ; C = active slot
@@ -476,7 +489,10 @@ StorageV2_CommitD1::
 	ld de, 15
 	add hl, de
 	xor a
+.invalidate_target
 	ld [hl], a ; invalidate draft CommitByte = $00
+	cp [hl]
+	jmp nz, .fail_write_pop
 	pop hl
 	; Write header 0..9 + body 16..31
 	push hl
@@ -484,7 +500,8 @@ StorageV2_CommitD1::
 	ld c, 10
 .wr_hdr
 	ld a, [de]
-	ld [hli], a
+	call StorageV2_WriteCheckedHLI
+	jr c, .fail_write_pop
 	inc e
 	dec c
 	jr nz, .wr_hdr
@@ -492,13 +509,16 @@ StorageV2_CommitD1::
 	ld de, 4
 	add hl, de
 	xor a
-	ld [hli], a
-	ld [hli], a
+	call StorageV2_WriteCheckedHLI
+	jr c, .fail_write_pop
+	call StorageV2_WriteCheckedHLI
+	jr c, .fail_write_pop
 	ld de, V2_STAGE + 16
 	ld c, V2_OPT_BODY_SIZE
 .wr_body
 	ld a, [de]
-	ld [hli], a
+	call StorageV2_WriteCheckedHLI
+	jr c, .fail_write_pop
 	inc e
 	dec c
 	jr nz, .wr_body
@@ -557,6 +577,8 @@ StorageV2_CommitD1::
 	ldh [rSVBK], a
 	xor a
 	ret
+.fail_write_pop
+	pop hl
 .fail_verify
 	ld a, V2_ERR_WRITE_VERIFY
 	jr .fail_a
@@ -794,7 +816,10 @@ StorageV2_CommitD2::
 	ld de, 19
 	add hl, de
 	xor a
+.invalidate_target
 	ld [hl], a
+	cp [hl]
+	jmp nz, .fail_verify
 	; Copy 896-byte body from active D2 -> target D2
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_D2BankPtr ; A=dst bank, HL=dst base
@@ -812,6 +837,7 @@ StorageV2_CommitD2::
 	add hl, bc
 	ld bc, V2_TF_BODY_SIZE
 	call StorageV2_CopySRAMBytes
+	jmp c, .fail_a
 	jr .overlay_working
 .fresh_d2
 	; Generation32 = 1, target = slot A (0), zero 896 B body
@@ -830,7 +856,8 @@ StorageV2_CommitD2::
 	ld bc, V2_TF_IMAGE_SIZE
 .zero_d2
 	xor a
-	ld [hli], a
+	call StorageV2_WriteCheckedHLI
+	jmp c, .fail_a
 	dec bc
 	ld a, b
 	or c
@@ -851,6 +878,7 @@ StorageV2_CommitD2::
 	ld hl, sV2StorageFactoryControls
 	ld bc, 12
 	call StorageV2_CopySRAMBytes
+	jmp c, .fail_a
 	; Next StorageTower (Bank 0 -> target bank)
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_D2BankPtr
@@ -865,6 +893,7 @@ StorageV2_CommitD2::
 	ld hl, sV2StorageTower
 	ld bc, 20
 	call StorageV2_CopySRAMBytes
+	jmp c, .fail_a
 	; Write D2 header (0..13 + 18..19=0)
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_D2BankPtr
@@ -874,7 +903,8 @@ StorageV2_CommitD2::
 	ld c, 6
 .wr_mag
 	ld a, [de]
-	ld [hli], a
+	call StorageV2_WriteCheckedHLI
+	jr c, .fail_write_pop
 	inc de
 	dec c
 	jr nz, .wr_mag
@@ -882,7 +912,8 @@ StorageV2_CommitD2::
 	ld c, 8
 .wr_ep
 	ld a, [de]
-	ld [hli], a
+	call StorageV2_WriteCheckedHLI
+	jr c, .fail_write_pop
 	inc de
 	dec c
 	jr nz, .wr_ep
@@ -890,9 +921,12 @@ StorageV2_CommitD2::
 	add hl, de
 	ld a, [V2_BOX_COUNT]
 	and 1
-	ld [hli], a ; flags
+	call StorageV2_WriteCheckedHLI ; flags
+	jr c, .fail_write_pop
 	xor a
 	ld [hl], a ; CommitByte = 0
+	cp [hl]
+	jr nz, .fail_write_pop
 	pop hl
 	; Compute CRC32, write 14..17, read-back verify
 	push hl
@@ -947,6 +981,8 @@ StorageV2_CommitD2::
 	ldh [rSVBK], a
 	xor a
 	ret
+.fail_write_pop
+	pop hl
 .fail_verify
 	ld a, V2_ERR_WRITE_VERIFY
 	jr .fail_a
@@ -981,6 +1017,14 @@ StorageV2_D3BankPtr:
 ; Preserves rSVBK. Restores MBC3SRamBank = 1.
 StorageV2_ValidateD3::
 	ld b, a
+	ld c, V2_COMMIT_BYTE
+	jr StorageV2_ValidateD3Common
+; Mirroring must validate the copied checksums, not recompute/reseal them from
+; the destination. The copied marker remains zero until this succeeds.
+StorageV2_ValidateUnpublishedD3:
+	ld b, a
+	ld c, 0
+StorageV2_ValidateD3Common:
 	ldh a, [rSVBK]
 	push af
 	ld a, 5
@@ -1002,7 +1046,7 @@ StorageV2_ValidateD3::
 	and a
 	jr nz, .bad_pop
 	ld a, [hl]
-	cp V2_COMMIT_BYTE
+	cp c
 	jr nz, .bad_pop
 	pop hl
 	; Check HeaderCRC16 over bytes 0..27 against LE bytes 28..29
@@ -1095,8 +1139,11 @@ StorageV2_SealAndPublishD3:
 	ld a, d
 	ld [hli], a
 	xor a
-	ld [hli], a ; Flags = 0
+	call StorageV2_WriteCheckedHLI ; Flags = 0
+	jr c, .verify_fail_pop
 	ld [hl], a ; CommitByte = 0 until verified
+	cp [hl]
+	jr nz, .verify_fail_pop
 	pop hl
 	; Read-back verify BodyCRC32 from SRAM
 	push hl
@@ -1209,7 +1256,11 @@ StorageV2_CommitD3::
 	ld de, 31
 	add hl, de
 	xor a
+.invalidate_target
 	ld [hl], a
+	cp [hl]
+	ld a, V2_ERR_WRITE_VERIFY
+	jmp nz, .fail_a
 	; Copy 5,349 B body from active D3 -> target D3
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_D3BankPtr
@@ -1227,6 +1278,7 @@ StorageV2_CommitD3::
 	add hl, bc
 	ld bc, V2_CORE_BODY_SIZE
 	call StorageV2_CopySRAMBytes
+	jmp c, .fail_a
 	jr .overlay_w
 .fresh_d3
 	; Fresh save: Gen32 = 1, CoreEpoch32 = 1, target = slot A (0)
@@ -1250,7 +1302,8 @@ StorageV2_CommitD3::
 	ld bc, V2_CORE_IMAGE_SIZE
 .zero_d3
 	xor a
-	ld [hli], a
+	call StorageV2_WriteCheckedHLI
+	jmp c, .fail_a
 	dec bc
 	ld a, b
 	or c
@@ -1270,6 +1323,7 @@ StorageV2_CommitD3::
 	ld hl, sV2StorageDirectory
 	ld bc, V2_DIR_SIZE + 769
 	call StorageV2_CopySRAMBytes
+	jmp c, .fail_a
 	; Write D3 header bytes 0..15 (magic+ver+size+Gen32+CoreEpoch32) & zero PoolCRCs 20..27
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_D3BankPtr
@@ -1278,7 +1332,8 @@ StorageV2_CommitD3::
 	ld c, 8
 .wr_m3
 	ld a, [de]
-	ld [hli], a
+	call StorageV2_WriteCheckedHLI
+	jmp c, .fail_a
 	inc de
 	dec c
 	jr nz, .wr_m3
@@ -1286,7 +1341,8 @@ StorageV2_CommitD3::
 	ld c, 8
 .wr_g3
 	ld a, [de]
-	ld [hli], a
+	call StorageV2_WriteCheckedHLI
+	jmp c, .fail_a
 	inc de
 	dec c
 	jr nz, .wr_g3
@@ -1312,6 +1368,7 @@ StorageV2_CommitD3::
 	add hl, bc
 	ld bc, 8
 	call StorageV2_CopySRAMBytes
+	jr c, .fail_a
 	ld a, [V2_CANDIDATE_ENTRY]
 	ld b, 1 ; steady-state
 	ld a, [V2_CANDIDATE_POOL]
@@ -1359,6 +1416,7 @@ StorageV2_CommitD3::
 	jr nz, .latest_b
 	set 3, b
 .latest_b
+	call StorageV2_ClearWorkingWitness
 	ld a, b
 	call StorageV2_BuildAllocationMap
 	jr c, .fail_dir
@@ -1402,7 +1460,7 @@ StorageV2_MirrorCoreAtomic::
 	and 1
 	ld [V2_CANDIDATE_POOL], a ; src = active G (0=A, 1=B)
 	call StorageV2_ValidateD3
-	jr c, .fail_corrupt
+	jmp c, .fail_corrupt
 	ld a, [V2_CANDIDATE_POOL]
 	xor 1
 	ld [V2_CANDIDATE_ENTRY], a ; dst = fallback G-1
@@ -1412,7 +1470,10 @@ StorageV2_MirrorCoreAtomic::
 	ld de, 31
 	add hl, de
 	xor a
+.invalidate_target
 	ld [hl], a
+	cp [hl]
+	jmp nz, .fail_write
 	; Copy bytes 0..30 (header except CommitByte)
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_D3BankPtr
@@ -1426,6 +1487,7 @@ StorageV2_MirrorCoreAtomic::
 	ld d, a
 	ld bc, 31
 	call StorageV2_CopySRAMBytes
+	jr c, .fail_a
 	; Copy 5,349 B body
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_D3BankPtr
@@ -1443,10 +1505,21 @@ StorageV2_MirrorCoreAtomic::
 	add hl, bc
 	ld bc, V2_CORE_BODY_SIZE
 	call StorageV2_CopySRAMBytes
-	; Read-back verify and atomically publish G-1 CommitByte $a5
-	ld a, [V2_CANDIDATE_ENTRY]
-	call StorageV2_SealAndPublishD3
 	jr c, .fail_a
+	; Verify against inherited source checksums, then publish. Never reseal a
+	; damaged copy into a new valid envelope.
+	ld a, [V2_CANDIDATE_ENTRY]
+	call StorageV2_ValidateUnpublishedD3
+	jr c, .fail_a
+	ld a, [V2_CANDIDATE_ENTRY]
+	call StorageV2_D3BankPtr
+	ld [MBC3SRamBank], a
+	ld de, 31
+	add hl, de
+	ld a, V2_COMMIT_BYTE
+	ld [hl], a
+	cp [hl]
+	jr nz, .fail_write
 	; Both A and B are now valid & mirrored
 	ld a, [V2_DOM_D3_SEL]
 	or $03
@@ -1467,6 +1540,9 @@ StorageV2_MirrorCoreAtomic::
 	ret
 .fail_corrupt
 	ld a, V2_ERR_DOMAIN_CORRUPT
+	jr .fail_a
+.fail_write
+	ld a, V2_ERR_WRITE_VERIFY
 .fail_a
 	ld b, a
 	ld a, 1
@@ -1617,6 +1693,7 @@ StorageV2_ColdLoadSelect::
 	ld [V2_DOM_D3_SEL], a
 	jmp .no_valid_d3
 .d3_selected
+	call StorageV2_ClearWorkingWitness
 	; Copy active D3 CoreEpoch32 -> V2_PARITY + 32..35 (kept safe across D2 selection!)
 	ld a, [V2_DOM_D3_SEL]
 	rlca
@@ -1650,6 +1727,7 @@ StorageV2_ColdLoadSelect::
 	ld [V2_DST_SLOT + 1], a
 	ld bc, V2_DIR_SIZE + 769
 	call StorageV2_CopySRAMBytes
+	jmp c, .no_valid_d3
 	; Rebuild sV2StorageAllocMap from validated D3A U D3B U W
 	ld a, [V2_DOM_D3_SEL]
 	ld c, a
@@ -1771,6 +1849,7 @@ StorageV2_ColdLoadSelect::
 	ld [V2_DST_SLOT + 1], a
 	ld bc, 12
 	call StorageV2_CopySRAMBytes
+	jmp c, .no_valid_d3
 	ld a, [V2_DOM_D2_SEL]
 	rlca
 	and 1
@@ -1785,6 +1864,7 @@ StorageV2_ColdLoadSelect::
 	ld [V2_DST_SLOT + 1], a
 	ld bc, 20
 	call StorageV2_CopySRAMBytes
+	jr c, .no_valid_d3
 .d2_done
 
 	; --- Step 3: Validate D1A (0) and D1B (1) ---
@@ -1846,6 +1926,9 @@ StorageV2_ColdLoadSelect::
 	xor a
 	ret
 .no_valid_d3
+	xor a
+	ld [V2_DOM_D3_SEL], a
+	ld [V2_ALLOC_STATUS], a
 	ld a, 1
 	ld [MBC3SRamBank], a
 	pop af

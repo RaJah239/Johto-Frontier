@@ -372,6 +372,14 @@ StorageV2_TryReclaimOldRef:
 	ld a, e
 	and a
 	ret z ; empty slot had nothing to reclaim
+	; Remove a working-only contribution even if a failed draft still protects it.
+	call StorageV2_IsRefInActiveCore
+	jr c, .check_ownership
+	ld hl, V2_STAGE + 4
+	ld b, 1
+	call StorageV2_ReadRecordRaw
+	call StorageV2_ToggleWorkingWitness
+.check_ownership
 	call StorageV2_IsRefProtected
 	jr c, .still_used
 	call StorageV2_PhysicalBitPos ; B = mask, DE = byte offset 0..47
@@ -851,7 +859,22 @@ StorageV2_GetWorkingPointer::
 	pop bc
 	pop af
 	ldh [rSVBK], a
+	ld a, e
+	and a
+	jr nz, .check_record
+	ld a, d
+	and a
+	jr nz, .bad_ref ; empty entries must have pool zero
 	xor a
+	ret
+.check_record
+	call StorageV2_PoolRecordAddress
+	jr c, .bad_ref
+	xor a
+	ret
+.bad_ref
+	ld a, V2_ERR_DIR_INVALID
+	scf
 	ret
 
 ; Publish (D = pool 0..1, E = entry 0..198) into sV2StorageDirectory at checked slot BC.
@@ -1004,6 +1027,57 @@ StorageV2_ReclaimPingPongSlack::
 	scf
 	ret
 
+; Preserve the staged record across a full atomic mirror. The directory-only
+; reclaim remains available solely for isolated pre-domain allocator fixtures.
+; 64 B temporary stack use, within the existing 255 B stack; no linked RAM.
+StorageV2_ReclaimForCOW:
+	ld a, [V2_DOM_D3_SEL]
+	and 3
+	jr z, StorageV2_ReclaimPingPongSlack
+	cp 3
+	jr nz, .no_reclaim
+	ld a, [V2_ALLOC_STATUS]
+	bit 2, a
+	jr nz, .no_reclaim
+	ld hl, V2_STAGE
+	ld d, 32
+.save
+	ld c, [hl]
+	inc hl
+	ld b, [hl]
+	inc hl
+	push bc
+	dec d
+	jr nz, .save
+	call StorageV2_MirrorCoreAtomic
+	push af
+	pop bc
+	ld a, b
+	ld [V2_DOM_SCRATCH0], a
+	ld a, c
+	ld [V2_DOM_SCRATCH1], a
+	ld hl, V2_STAGE + 63
+	ld d, 32
+.restore
+	pop bc
+	ld [hl], b
+	dec hl
+	ld [hl], c
+	dec hl
+	dec d
+	jr nz, .restore
+	ld a, [V2_DOM_SCRATCH0]
+	ld b, a
+	ld a, [V2_DOM_SCRATCH1]
+	ld c, a
+	push bc
+	pop af
+	ret
+.no_reclaim
+	ld a, V2_ERR_NEED_RECLAIM
+	scf
+	ret
+
 ; Complete copy-on-write put into visible slot BC (0..359) from 58B canonical
 ; mon staging buffer at V2_STAGE ($d4a5).
 ; Lifecycle:
@@ -1037,6 +1111,7 @@ StorageV2_COWPutSlot::
 	pop bc
 	push bc
 	call StorageV2_GetWorkingPointer ; D = old_pool, E = old_entry
+	jmp c, .fail_pop
 	ld a, d
 	ld [V2_OLD_POOL], a
 	ld a, e
@@ -1074,8 +1149,8 @@ StorageV2_COWPutSlot::
 	jr nc, .verify_unprotected
 	cp V2_ERR_NEED_RECLAIM
 	jr nz, .fail_pop
-	; Attempt isolated ping-pong reclaim (does not touch V2_STAGE or commit W)
-	call StorageV2_ReclaimPingPongSlack
+	; Mirror the committed envelope without committing W; retain staged bytes.
+	call StorageV2_ReclaimForCOW
 	jr c, .fail_pop
 	call StorageV2_ReserveCOWEntry
 	jr c, .fail_pop
@@ -1105,6 +1180,21 @@ StorageV2_COWPutSlot::
 	ld b, 1 ; restore SRAM Bank 1
 	call StorageV2_WriteRecordRaw
 	jr c, .write_failed
+	; Capture intended bytes still in WRAM, independently of subsequent SRAM reads.
+	; GF(2) scratch overwrites STAGE[0..3], so retain the packed record in PARITY.
+	push de
+	ld hl, V2_STAGE
+	ld de, V2_PARITY
+	ld c, V2_RECORD_SIZE
+.copy_witness_record
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .copy_witness_record
+	pop de
+	ld hl, V2_PARITY
+	call StorageV2_ToggleWorkingWitness
 	pop bc ; visible slot
 	call StorageV2_PublishWorkingPointer ; preserves DE
 	ld a, $ff
@@ -1152,6 +1242,7 @@ StorageV2_ReleaseWorkingSlot::
 	pop bc
 	jr c, .fail
 	call StorageV2_GetWorkingPointer ; D = old_pool, E = old_entry
+	jr c, .fail
 	ld a, e
 	and a
 	jr z, .done ; already empty
@@ -1305,6 +1396,7 @@ StorageV2_AbortWorking::
 	or c
 	jr nz, .zero_w
 .rebuild
+	call StorageV2_ClearWorkingWitness
 	ld a, [V2_ALLOC_STATUS]
 	and $0f
 	call StorageV2_BuildAllocationMap

@@ -24,6 +24,80 @@ assert @ == StorageCRC32ShiftMatrices + 13 * 128
 
 StorageV2_PoolCRCStart::
 
+; Preserve intended A until SRAM has been compared with it. BC/DE preserved.
+StorageV2_WriteCheckedHLI:
+	ld [hl], a
+	cp [hl]
+	jr nz, .bad
+	inc hl
+	and a
+	ret
+.bad
+	ld a, V2_ERR_WRITE_VERIFY
+	scf
+	ret
+
+; The legacy session fields are not used by this isolated engine. Preserve SVBK
+; for InitBoxes; all other witness routines below require WRAM5 active.
+StorageV2_ClearWorkingWitness:
+	ldh a, [rSVBK]
+	push af
+	ld a, 5
+	ldh [rSVBK], a
+	ld hl, V2_WORKING_WITNESS
+	ld c, 8
+	xor a
+.clear
+	ld [hli], a
+	dec c
+	jr nz, .clear
+	pop af
+	ldh [rSVBK], a
+	ret
+
+; Carry iff physical DE belongs to the active committed core. Preserve DE.
+StorageV2_IsRefInActiveCore:
+	ld a, [V2_DOM_D3_SEL]
+	and 3
+	ret z
+	push de
+	ld a, [V2_DOM_D3_SEL]
+	rlca
+	and 1
+	call StorageV2_D3BankPtr
+	ld [MBC3SRamBank], a
+	ld de, sV2CoreImageADirectory - sV2CoreImageA
+	add hl, de
+	pop de
+	call StorageV2_IsRefInDirectory
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ret
+
+; XOR the intended/removed raw record at HL into pool D's independent witness.
+; Preserve DE. SlotContribution may overwrite STAGE[0..3], not its input.
+StorageV2_ToggleWorkingWitness:
+	call StorageV2_SlotCRC32Contribution
+	push de
+	ld a, d
+	add a
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, V2_WORKING_WITNESS
+	add hl, de
+	ld de, STORAGE_CRC
+	ld c, 4
+.xor
+	ld a, [de]
+	xor [hl]
+	ld [hli], a
+	inc de
+	dec c
+	jr nz, .xor
+	pop de
+	ret
+
 V2_ZeroRecord45:
 	ds V2_RECORD_SIZE, 0
 
@@ -218,6 +292,13 @@ StorageV2_IncrementalUpdatePool::
 	push af
 	ld a, 5
 	ldh [rSVBK], a
+	ld hl, V2_STAGE + 54 ; actual W-minus-G contribution, independent of expected witness
+	ld c, 4
+	xor a
+.clear_actual
+	ld [hli], a
+	dec c
+	jr nz, .clear_actual
 	ld a, b
 	ld [V2_STAGE + 58], a ; pool
 	and a
@@ -289,6 +370,20 @@ StorageV2_IncrementalUpdatePool::
 	push de
 	ld hl, V2_STAGE + 4
 	call StorageV2_SlotCRC32Contribution
+	call StorageV2_IsRefInActiveCore
+	jr c, .not_added
+	ld hl, STORAGE_CRC
+	ld de, V2_STAGE + 54
+	ld c, 4
+.xor_added
+	ld a, [de]
+	xor [hl]
+	ld [de], a
+	inc hl
+	inc de
+	dec c
+	jr nz, .xor_added
+.not_added
 	ld hl, STORAGE_CRC
 	ld de, V2_STAGE + 50
 	ld c, 4
@@ -414,6 +509,27 @@ StorageV2_ApplyIncrementalPoolsToDraft::
 	inc de
 	dec c
 	jr nz, .cp_fc
+	; Fresh image: CRC32(W) XOR CRC32(empty) is the zero-init contribution.
+	ld a, [V2_STAGE + 58]
+	and a
+	ld de, V2_EmptyPool0CRC
+	jr z, .empty_crc
+	ld de, V2_EmptyPool1CRC
+.empty_crc
+	ld hl, STORAGE_CRC
+	ld bc, V2_STAGE + 54
+.fresh_actual
+	ld a, [de]
+	xor [hl]
+	ld [bc], a
+	inc hl
+	inc de
+	inc bc
+	ld a, c
+	cp LOW(V2_STAGE + 58)
+	jr nz, .fresh_actual
+	call StorageV2_CheckWorkingPoolWitness
+	ret c
 	jr .store_pool_meta
 .update_both_pools
 	; Pool 0 (pool=0, crc_off=20, par_off=sV2CoreImageAParity-sV2CoreImageA)
@@ -468,6 +584,8 @@ StorageV2_ApplyIncrementalPoolsToDraft::
 	ld a, [V2_STAGE + 58]
 	call StorageV2_IncrementalUpdatePool
 	ret c
+	call StorageV2_CheckWorkingPoolWitness
+	ret c
 .store_pool_meta
 	; Store updated Pool{p}CRC32 (V2_STAGE+50..53) and Parity{p} (V2_PARITY) back into draft
 	ld a, [V2_STAGE + 61]
@@ -485,7 +603,8 @@ StorageV2_ApplyIncrementalPoolsToDraft::
 	ld c, 4
 .st_crc
 	ld a, [de]
-	ld [hli], a
+	call StorageV2_WriteCheckedHLI
+	jr c, .store_fail_pop
 	inc de
 	dec c
 	jr nz, .st_crc
@@ -501,13 +620,40 @@ StorageV2_ApplyIncrementalPoolsToDraft::
 	ld c, V2_RECORD_SIZE
 .st_par
 	ld a, [de]
-	ld [hli], a
+	call StorageV2_WriteCheckedHLI
+	ret c
 	inc de
 	dec c
 	jr nz, .st_par
 	ld a, 1
 	ld [MBC3SRamBank], a
 	xor a
+	ret
+.store_fail_pop
+	pop hl
+	scf
+	ret
+
+; Compare actual new contributions from the existing save pass with the values
+; captured from intended WRAM bytes during COW. No additional record scan.
+; Called before sealing/publication; a failure leaves the active G unchanged.
+StorageV2_CheckWorkingPoolWitness:
+	ld a, [V2_STAGE + 58]
+	add a
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, V2_WORKING_WITNESS
+	add hl, de
+	ld de, V2_STAGE + 54
+	ld b, 4
+	call StorageV2_CmpBytes
+	jr nz, .bad
+	xor a
+	ret
+.bad
+	ld a, V2_ERR_POOL_CORRUPT
+	scf
 	ret
 
 ; Verify logical pool B (0 or 1) of committed D3 slot A (0=A, 1=B), and if EXACTLY ONE

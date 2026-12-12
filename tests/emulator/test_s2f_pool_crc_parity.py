@@ -402,7 +402,8 @@ def test_s2f_complete_benchmarks():
                     g, "StorageV2_WriteBoxSlot", bc=(((s // 20) + 1) << 8) | ((s % 20) + 1),
                     hl=V2_STAGE, data=make_test_mon(3000 + s)
                 )
-            invoke_v2(g, "StorageV2_CommitD3", a=0)  # D3B (360 mons; D3A was empty)
+            # Bulk setup includes 360 new-record witness classifications.
+            invoke_v2(g, "StorageV2_CommitD3", a=0, limit=400)  # D3B (360 mons; D3A was empty)
 
             # Full Pool 0 (198) & Pool 1 (162) verify at 360/360 (on D3B, slot=1)
             c, a, hl, bc, de, cyc = invoke_v2(g, "StorageV2_VerifyAndRecoverPool", a=1, bc=(0 << 8), double_speed=True)

@@ -383,7 +383,9 @@ def test_s2fr_integrated_benchmarks():
                     g, "StorageV2_WriteBoxSlot", bc=(((s // 20) + 1) << 8) | ((s % 20) + 1),
                     hl=V2_STAGE, data=make_test_mon(4000 + s)
                 )
-            invoke_v2(g, "StorageV2_CommitD3", a=0)  # D3B (360 mons)
+            # Bulk setup adds 360 records at once; allow the measured bounded
+            # contribution/ownership checks, rather than a 200-frame harness cap.
+            invoke_v2(g, "StorageV2_CommitD3", a=0, limit=400)  # D3B (360 mons)
             invoke_v2(g, "StorageV2_MirrorCoreAtomic")  # D3A == D3B (360 mons)
 
             c, a, hl, bc, de, cyc = invoke_v2(g, "StorageV2_ColdLoadSelect", double_speed=True)

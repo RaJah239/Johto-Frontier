@@ -40,6 +40,7 @@ assert @ - StorageV2_DefaultBoxThemes == V2_NUM_BOXES
 ; with empty entry/bank tables, default names "BOX 1".."BOX 18", and default themes.
 ; Preserves rSVBK. Restores MBC3SRamBank = 1.
 StorageV2_InitBoxes::
+	call StorageV2_ClearWorkingWitness
 	ld a, 1
 	ld [MBC3SRamBank], a
 	ld hl, sV2StorageDirectory

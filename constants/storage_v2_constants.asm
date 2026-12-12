@@ -43,6 +43,12 @@ DEF V2_OLD_POOL           EQU $d559 ;  1 B previous slot pool during COW put
 DEF V2_OLD_ENTRY          EQU $d55a ;  1 B previous slot entry during COW put
 DEF V2_ALLOC_STATUS       EQU $d560 ;  1 B: bit7=valid, bit3=latest(A=1/B=0), bit2=mirrored, bit1=A, bit0=B
 
+; V2 owns these eight existing session bytes while the legacy engine is inactive.
+; Two zero-initialized fixed-slot CRC32 contribution XORs for W minus active G.
+; Never reconstructed from uncommitted SRAM; reset only on init/load/abort/commit.
+DEF V2_WORKING_WITNESS    EQUS "wStorageSessionGen" ; 8 B through wStorageSessionCRC
+assert wStorageSessionCRC == V2_WORKING_WITNESS + 4
+
 ; S2c error codes (Carry set, A = code)
 DEF V2_ERR_NEED_RECLAIM   EQU 1
 DEF V2_ERR_UNAVAILABLE    EQU 2

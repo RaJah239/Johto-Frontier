@@ -49,10 +49,11 @@ V2_ERR_UNSUPPORTED_FUTURE = 10
 
 
 def full_cold_reboot(g: Game):
-    """Simulate full cold reboot: zero WRAM5 domain selectors, alloc status, pending state."""
-    write_wram5(g, V2_DOM_D1_SEL, bytes(5))
-    write_wram5(g, V2_ALLOC_STATUS, bytes([0x00]))
-    write_wram5(g, V2_PENDING_POOL, bytes([0xFF, 0x00]))
+    """Cold-load assembly with every WRAM byte cleared; SRAM alone survives."""
+    g.gb.memory[0xC000:0xD000] = bytes(0x1000)
+    for bank in range(1, 8):
+        g.gb.memory[0xFF70] = bank
+        g.gb.memory[0xD000:0xE000] = bytes(0x1000)
     c, a, *_ = invoke_v2(g, "StorageV2_ColdLoadSelect")
     return c, a
 
@@ -312,10 +313,11 @@ def test_s2er_extended_schema_v2_init_and_refusal():
 
 # ---------------- Test 4: Byte-Boundary Interrupted-Write Sweep (Section 9) ----------------
 
-def test_s2er_byte_boundary_interrupted_write_sweep():
-    """Capture ACTUAL SRAM writes during live assembly commits of D1, D2, D3, Mirror, and 2PC,
-    replay prefixes at write boundaries, wipe ALL WRAM (cold reboot), and verify recovery
-    ALWAYS yields either exact pre-commit state or exact post-commit state (0 partial/corrupt!).
+def test_s2er_synthetic_image_byte_mixture_sweep():
+    """Exercise synthetic mixtures of before/after SRAM bytes in address order.
+
+    These are not chronological CPU write traces or actual power-cut states.
+    Actual assembly snapshots are covered by the independent S2f-R review tests.
     """
     with Game(V2_ROM) as g:
         syms = _parse_syms(V2_ROM.with_suffix(".sym"))
@@ -339,7 +341,7 @@ def test_s2er_byte_boundary_interrupted_write_sweep():
                     if b0[off] != b1[off]:
                         diffs.append((bank, off, b1[off]))
             assert len(diffs) > 0
-            # Test cut points: invalidation (0), header/body prefixes, right before final commit byte, and complete
+            # Synthetic sorted-address prefixes, not instruction/write order.
             cut_indices = sorted(set(
                 list(range(0, len(diffs), sample_step)) + [0, 1, len(diffs) - 2, len(diffs) - 1, len(diffs)]
             ))
@@ -395,7 +397,7 @@ def test_s2er_byte_boundary_interrupted_write_sweep():
             sample_step=64,
         )
 
-        # 5. Boundary sweep of full Epoch-Gated 2PC in true chronological order (Phase 1 D2 -> Phase 2 D3)!
+        # 5. Synthetic mixtures for the two 2PC phases, tested separately.
         write_sram(g, 0, syms["sV2StorageTower"][1], bytes([0x99] * 20))
         n_2pc_p1 = sweep_commit(
             "Commit2PC_Phase1_D2",
@@ -410,7 +412,7 @@ def test_s2er_byte_boundary_interrupted_write_sweep():
             sample_step=64,
         )
         print(
-            f"\n=== S2e-R Interrupted-Write Sweep: D1={n_d1}, D2={n_d2}, D3={n_d3}, "
+            f"\n=== S2e-R Synthetic Byte-Mixture Sweep: D1={n_d1}, D2={n_d2}, D3={n_d3}, "
             f"Mirror={n_mir}, 2PC_P1={n_2pc_p1}, 2PC_P2={n_2pc_p2} cold reboots PASS ==="
         )
 
