@@ -18,6 +18,7 @@ from test_s3_core_overlay import prepare
 from test_s3_game_owner import ROM as GAME_ROM, call as owner_call
 from test_s3_tf_overlay import unsealed as prepare_tf
 from test_s3_factory_owner import setup as setup_factory, expected_snapshot
+from test_s3_options_owner import seed as seed_options, live as live_options, NEW as OPTIONS_NEW
 from test_storage_images import game_owner_fixture, install_storage_catalog
 
 
@@ -42,6 +43,25 @@ def main():
     for name, values in d1_cycles.items():
         rows[name] = {"min": min(values), "median": statistics.median(values), "max": max(values),
                       "frames": statistics.median(values) / 140448}
+    for force in (0, 1):
+        values = []
+        for _ in range(3):
+            with Game(GAME_ROM) as g:
+                g.gb.rtc_lock_experimental(True)
+                clear_all_sram(g)
+                assert not owner_call(g, "StorageV2_InitBoxes")[0]
+                assert not owner_call(g, "StorageV2_CommitD3")[0]
+                seed_options(g)
+                live_options(g)
+                result = owner_call(g, "StorageV2_SaveOptions", a=force)
+                assert not result[0]
+                raw = read_sram(g, *g.symbol("sV2OptImageB"), 32)
+                assert raw[16:23] == bytes([OPTIONS_NEW[0] & ~16]) + OPTIONS_NEW[1:]
+                assert int.from_bytes(raw[10:14], "little") == zlib.crc32(raw[:10] + raw[16:])
+                values.append(result[-1])
+        rows[f"D1_owner_options_force_clock_{force}"] = {
+            "min": min(values), "median": statistics.median(values), "max": max(values),
+            "frames": statistics.median(values) / 140448}
     for bank, length, offset in ((1, 2934, 32), (2, 261, 3342)):
         values = []
         for _ in range(3):

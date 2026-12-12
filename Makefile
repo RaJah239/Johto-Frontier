@@ -133,7 +133,7 @@ tests/storage/storage.gbc: tests/storage/ram.o tests/storage/driver.o tests/stor
 # Isolated Candidate D (S2b+) experimental storage prototype cartridge.
 .PHONY: storage-s3-test
 storage-s3-test: tests/storage/storage_v2.gbc tests/storage/storage_v2_game.gbc
-	$(TEST_PYTHON) -m pytest -q tests/emulator/test_s3_core_overlay.py tests/emulator/test_s3_game_owner.py tests/emulator/test_s3_tf_overlay.py tests/emulator/test_s3_reward_recovery.py tests/emulator/test_s3_factory_owner.py tests/emulator/test_s3_palette_owner.py tests/emulator/test_s3_scoped_core.py tests/emulator/test_s3_hall_owner.py tests/emulator/test_s3_core_extras.py tests/emulator/test_s3_options_integrity.py tests/emulator/test_s3_header_integrity.py
+	$(TEST_PYTHON) -m pytest -q tests/emulator/test_s3_core_overlay.py tests/emulator/test_s3_game_owner.py tests/emulator/test_s3_tf_overlay.py tests/emulator/test_s3_reward_recovery.py tests/emulator/test_s3_factory_owner.py tests/emulator/test_s3_palette_owner.py tests/emulator/test_s3_scoped_core.py tests/emulator/test_s3_hall_owner.py tests/emulator/test_s3_core_extras.py tests/emulator/test_s3_options_integrity.py tests/emulator/test_s3_header_integrity.py tests/emulator/test_s3_options_owner.py
 
 tests/storage/driver_v2_game.o: tests/storage/driver_v2_game.asm $$(shell tools/scan_includes tests/storage/driver_v2_game.asm) $$(preinclude_deps) | rgbdscheck.o
 	$(RGBASM) $(RGBASMFLAGS) -o $@ $<

@@ -23,8 +23,8 @@
     "Domains": 5333,
     "ROMX_bank_117_used": 16357,
     "ROM0_used": 273,
-    "ROMX_total_used": 29167,
-    "ROM_SHA256": "ba2c5ab8eb131fc63944ddeefc844ddd7937c3e1e6b85d8021959a3fd55b1372"
+    "ROMX_total_used": 29540,
+    "ROM_SHA256": "a2809dc093036ae23648278e097929f69f216c84bbd98b6114c8bbda32908298"
   },
   "components": {
     "D1_fresh_intended_checksum": {
@@ -38,6 +38,18 @@
       "median": 22504,
       "max": 22504,
       "frames": 0.16023012075643656
+    },
+    "D1_owner_options_force_clock_0": {
+      "min": 38300,
+      "median": 38300,
+      "max": 38300,
+      "frames": 0.27269879243563455
+    },
+    "D1_owner_options_force_clock_1": {
+      "min": 38580,
+      "median": 38580,
+      "max": 38580,
+      "frames": 0.2746924128503076
     },
     "WRAM1_2934_byte_overlay": {
       "min": 1336664,
