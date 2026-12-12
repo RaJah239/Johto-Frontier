@@ -146,12 +146,14 @@ def test_invalid_working_reference_cannot_reach_reclamation(routine, pool, entry
 
 
 @pytest.mark.parametrize("routine", ["StorageV2_CommitD3", "StorageV2_MirrorCoreAtomic"])
-def test_copy_write_failure_is_not_resealed(routine):
+@pytest.mark.parametrize("byte_in_block", [0, 7])
+def test_copy_write_failure_is_not_resealed(routine, byte_in_block):
     with Game(V2_ROM) as g:
         clear_all_sram(g)
         invoke_v2(g, "StorageV2_InitBoxes")
         invoke_v2(g, "StorageV2_CommitD3")
         bank, pc = g.symbol("StorageV2_CopySRAMBytes.wr")
+        pc += byte_in_block * 8
         # Hook after LD [DE], A, before the new SRAM readback.
         assert bytes(g.gb.memory[bank, pc:pc + 3]) == b"\x7e\x12\x1a"
         hits = []
@@ -362,7 +364,9 @@ def test_actual_assembly_write_snapshots_cold_boot_atomically(routine):
             def capture(_, label=label):
                 count = counts.get(label, 0)
                 counts[label] = count + 1
-                if count % 64 == 0:
+                # The generic copier writes eight checked bytes per loop entry.
+                stride = 8 if label == "StorageV2_CopySRAMBytes.wr" else 64
+                if count % stride == 0:
                     snapshot()
             g.gb.hook_register(bank, pc, capture, None)
             hooks.append((bank, pc))

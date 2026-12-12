@@ -122,7 +122,7 @@ StorageV2_CopySRAMBytes:
 .chunk_loop
 	ld a, b
 	or c
-	jr z, .done
+	jmp z, .done
 	; Determine chunk size in E (1..64)
 	ld a, b
 	and a
@@ -147,12 +147,35 @@ StorageV2_CopySRAMBytes:
 	ld [MBC3SRamBank], a
 	ld b, e
 	ld de, V2_STAGE
+	ld a, b
+	and 7
+	ld c, a
+	ld a, b
+	srl a
+	srl a
+	srl a
+	ld b, a
+	jr z, .read_tail
 .rd
+REPT 8
 	ld a, [hli]
 	ld [de], a
 	inc e ; V2_STAGE is $d4a5..$d4e4 (single page)
+ENDR
 	dec b
 	jr nz, .rd
+.read_tail
+	ld b, c
+	ld a, b
+	and a
+	jr z, .read_done
+.rd_tail
+	ld a, [hli]
+	ld [de], a
+	inc e
+	dec b
+	jr nz, .rd_tail
+.read_done
 	; Compute chunk len = e - LOW(V2_STAGE)
 	ld a, e
 	sub LOW(V2_STAGE)
@@ -167,7 +190,33 @@ StorageV2_CopySRAMBytes:
 	ld a, [V2_DST_SLOT + 1]
 	ld d, a
 	ld hl, V2_STAGE
+	ld a, b
+	and 7
+	ld c, a
+	ld a, b
+	srl a
+	srl a
+	srl a
+	ld b, a
+	jr z, .write_tail
 .wr
+REPT 8
+	ld a, [hl]
+	ld [de], a
+	ld a, [de]
+	cp [hl]
+	jr nz, .write_failed
+	inc hl
+	inc de
+ENDR
+	dec b
+	jr nz, .wr
+.write_tail
+	ld b, c
+	ld a, b
+	and a
+	jr z, .write_done
+.wr_tail
 	ld a, [hl]
 	ld [de], a
 	ld a, [de]
@@ -176,14 +225,15 @@ StorageV2_CopySRAMBytes:
 	inc hl
 	inc de
 	dec b
-	jr nz, .wr
+	jr nz, .wr_tail
+.write_done
 	ld a, e
 	ld [V2_DST_SLOT], a
 	ld a, d
 	ld [V2_DST_SLOT + 1], a
 	pop hl ; restore src ptr
 	pop bc ; restore remaining length
-	jr .chunk_loop
+	jmp .chunk_loop
 .done
 	ld a, 1
 	ld [MBC3SRamBank], a

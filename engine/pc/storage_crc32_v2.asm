@@ -26,13 +26,14 @@ MACRO storage_v2_crc32_step
 	pop hl
 ENDM
 
-StorageCRC32Update::
+MACRO storage_v2_crc32_update
+\1::
 	ld a, b
 	or c
 	ret z
 	push hl ; original source pointer (discarded on return)
 	ld a, c
-	and $0f
+	and (\2 - 1)
 	push af ; tail byte count
 	ld a, c
 	swap a
@@ -47,6 +48,10 @@ StorageCRC32Update::
 	ld a, h
 	and $0f
 	ld h, a ; HL = BC / 16
+IF \2 == 32
+	srl h
+	rr l
+ENDC
 	push hl ; mutable chunk count
 	ld a, h
 	or l
@@ -65,8 +70,8 @@ StorageCRC32Update::
 	ld e, a
 	pop af
 	jmp z, .tail_check
-.chunk16
-REPT 16
+.chunks
+REPT \2
 	storage_v2_crc32_step
 ENDR
 	push hl
@@ -79,7 +84,7 @@ ENDR
 	ld [hld], a
 	or [hl]
 	pop hl
-	jmp nz, .chunk16
+	jmp nz, .chunks
 .tail_check
 	inc sp
 	inc sp ; discard exhausted (or zero) chunk count
@@ -105,3 +110,20 @@ ENDR
 	ld [STORAGE_CRC + 3], a
 	ld bc, 0
 	ret
+ENDM
+
+; Long streams amortise stack bookkeeping over 32 bytes. Keep the 16-byte
+; kernel for short updates so options/metadata paths do not pay a long tail.
+StorageCRC32Update::
+	ld a, b
+	or c
+	ret z
+	ld a, b
+	and a
+	jr nz, StorageCRC32UpdateLarge
+	ld a, c
+	cp 32
+	jmp c, StorageCRC32UpdateSmall
+	; fall through
+	storage_v2_crc32_update StorageCRC32UpdateLarge, 32
+	storage_v2_crc32_update StorageCRC32UpdateSmall, 16

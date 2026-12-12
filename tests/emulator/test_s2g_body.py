@@ -142,3 +142,45 @@ def test_s2g_d2_final_readback_rejects_late_corruption(offset):
         assert len(visits) == 2 and c and a == 4
         assert read_sram(g, source_bank, source, 916) == before
         assert read_sram(g, target_bank, target + 19, 1) == b"\x00"
+
+
+@pytest.mark.parametrize("positions", [(0,), (31,), (32,), (33,), (768,), (0, 768), (127, 128, 511, 512)])
+def test_s2g_sparse_working_deltas_and_zero_gaps_match_full_crc(positions):
+    with Game(V2_ROM) as g:
+        clear_all_sram(g)
+        invoke_v2(g, "StorageV2_InitBoxes")
+        invoke_v2(g, "StorageV2_CommitD3")
+        bank, mail = g.symbol("sV2StorageMail")
+        for offset in positions:
+            write_sram(g, bank, mail + offset, b"\xA5")
+        assert not invoke_v2(g, "StorageV2_CommitD3")[0]
+        bank, target = g.symbol("sV2CoreImageB")
+        body = read_sram(g, bank, target + 32, 5349)
+        assert read_sram(g, bank, target + 16, 4) == struct.pack("<I", zlib.crc32(body))
+
+
+def test_s2g_working_body_write_failure_refuses_publication():
+    with Game(V2_ROM) as g:
+        clear_all_sram(g)
+        invoke_v2(g, "StorageV2_InitBoxes")
+        invoke_v2(g, "StorageV2_CommitD3")
+        source_bank, source = g.symbol("sV2CoreImageA")
+        before = read_sram(g, source_bank, source, 5381)
+        bank, pc = g.symbol("StorageV2_WriteWorkingBodyDelta.wr")
+        assert bytes(g.gb.memory[bank, pc:pc + 3]) == b"\x7e\x12\x1a"
+        hits = []
+        def corrupt(_):
+            r = g.gb.register_file
+            address = (r.D << 8) | r.E
+            g.gb.memory[address] ^= 1
+            hits.append(address)
+        g.gb.hook_register(bank, pc + 2, corrupt, None)
+        try:
+            c, a, *_ = invoke_v2(g, "StorageV2_CommitD3")
+        finally:
+            g.gb.hook_deregister(bank, pc + 2)
+        assert len(hits) == 1 and c and a == 4
+        bank, target = g.symbol("sV2CoreImageB")
+        assert read_sram(g, bank, target + 31, 1) == b"\x00"
+        assert read_sram(g, source_bank, source, 5381) == before
+        assert not full_cold_reboot(g)[0]

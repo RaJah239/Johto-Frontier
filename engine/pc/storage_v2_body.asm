@@ -69,8 +69,8 @@ StorageV2_PrepareParityDelta:
 	jr StorageV2_PatchParityCRC
 
 ; Compare old committed directory/mail with intended W in 32-byte chunks.
-; STAGE holds intended bytes, PARITY holds old XOR new. Accumulate the delta
-; before writing, skip zero-prefix arithmetic, and read back every SRAM write.
+; STAGE holds intended bytes, PARITY captures old XOR new before writing.
+; Hash that captured delta after readback; skip leading/trailing zero arithmetic.
 ; Save the caller's pending generation/epoch (PARITY+8..15) on the existing stack.
 StorageV2_WriteWorkingBodyDelta:
 	ld hl, V2_PARITY + 8
@@ -107,6 +107,8 @@ ENDR
 .source_ready
 	ld [V2_DOM_SCRATCH0], a ; $ff denotes the fresh image's zero baseline
 	xor a
+	ld [V2_STAGE + 60], a ; pending unchanged bytes after the last differing chunk
+	ld [V2_STAGE + 61], a
 FOR s2g_byte, 0, 4
 	ld [STORAGE_CRC + s2g_byte], a
 ENDR
@@ -182,20 +184,8 @@ ENDR
 	inc de
 	dec c
 	jr nz, .delta
-	ld hl, STORAGE_CRC
-	ld a, [hli]
-	or [hl]
-	inc hl
-	or [hl]
-	inc hl
-	or [hl]
-	or b
-	jr z, .write
-	ld hl, V2_PARITY
-	ld a, [V2_BOX_COUNT]
-	ld c, a
-	ld b, 0
-	call StorageCRC32Update
+	ld a, b
+	ld [V2_STAGE + 63], a ; whether this chunk differs
 .write
 	ld a, [V2_DOM_SCRATCH1]
 	ld [MBC3SRamBank], a
@@ -211,7 +201,7 @@ ENDR
 	ld [de], a
 	ld a, [de]
 	cp [hl]
-	jr nz, .write_failed
+	jmp nz, .write_failed
 	inc hl
 	inc de
 	dec c
@@ -230,6 +220,55 @@ ENDR
 	jr nc, .remaining
 	dec b
 .remaining
+	ld a, [V2_STAGE + 63]
+	and a
+	jr z, .unchanged_chunk
+	push hl
+	push bc
+	; Hash only differing chunks, advancing across interior zero gaps algebraically.
+	; Do this after write/readback so GF(2) scratch cannot alter intended bytes.
+	ld hl, STORAGE_CRC
+	ld a, [hli]
+	or [hl]
+	inc hl
+	or [hl]
+	inc hl
+	or [hl]
+	jr z, .feed_delta
+	ld a, [V2_STAGE + 60]
+	ld c, a
+	ld a, [V2_STAGE + 61]
+	ld b, a
+	call StorageCRC32ShiftZeros
+.feed_delta
+	ld hl, V2_PARITY
+	ld a, [V2_BOX_COUNT]
+	ld c, a
+	ld b, 0
+	call StorageCRC32Update
+	xor a
+	ld [V2_STAGE + 60], a
+	ld [V2_STAGE + 61], a
+	pop bc
+	ld hl, sV2CoreImageAParity - sV2CoreImageADirectory - V2_DIR_SIZE - 769 + V2_PARITY_SIZE
+	add hl, bc
+	ld a, l
+	ld [V2_STAGE + 58], a
+	ld a, h
+	ld [V2_STAGE + 59], a ; tail after the last differing chunk
+	pop hl
+	jr .next_chunk
+.unchanged_chunk
+	ld a, [V2_STAGE + 60]
+	ld e, a
+	ld a, [V2_BOX_COUNT]
+	add e
+	ld [V2_STAGE + 60], a
+	jr nc, .next_chunk
+	ld a, [V2_STAGE + 61]
+	inc a
+	ld [V2_STAGE + 61], a
+.next_chunk
 	ld a, b
 	or c
 	jmp nz, .chunk
@@ -241,7 +280,10 @@ ENDR
 	inc hl
 	or [hl]
 	jr z, .success
-	ld bc, sV2CoreImageAParity - sV2CoreImageADirectory - V2_DIR_SIZE - 769 + V2_PARITY_SIZE
+	ld a, [V2_STAGE + 58]
+	ld c, a
+	ld a, [V2_STAGE + 59]
+	ld b, a
 	call StorageCRC32ShiftZeros ; position directory/mail before inherited suffix + parity
 	call StorageV2_XorBodyCRC
 .success
