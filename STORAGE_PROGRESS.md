@@ -52,6 +52,8 @@ Branch: `research/storage-360` (isolated; `codex/16bit-migration` and tag `16bit
 
 Implementation/test/benchmark checkpoint: **`22a6f929e`** on `research/storage-360`. This section is the authoritative resume point; the initial blocked review below is historical.
 
+S2g continuation: owner approval received. Baseline profiling committed at `4484d7db0`; first V2-only four-register CRC optimisation verified with **140 V2 tests passing**, unchanged full-PC D3 **26.270f** versus approved S2f-R **29.551f**. Next: fuse intended-body CRC with verified writing, retain final destination readback, and skip only the prototype's actually overwritten directory/mail/parity spans. S3 remains gated. Latest detailed profile/measurements are in `STORAGE_ANALYSIS.md`.
+
 The owner now delegates implementation and technical supervision to this session, but retains approval of every next major milestone, architecture/budget changes, material performance regressions, gameplay/save-semantic changes, merges and pushes. This supersedes the original conditional automatic S2g authorisation. No S2g work has begun.
 
 - **Fixed added-record legitimisation:** two independent 32-bit fixed-slot contribution witnesses for `W minus active G`, captured from intended WRAM bytes after successful record write/readback. Save compares actual additions during its existing pool pass before sealing/publishing. Fresh saves compare full-pool contributions. Releases/replacements subtract working-only contributions; removing damaged working bytes leaves a mismatch, forcing refusal rather than erasing evidence. Init, verified cold load, abort and successful commit clear the witness; mirroring preserves it. No additional full-pool save scan was added.

@@ -33,6 +33,7 @@ StorageV2VBlank::
 
 SECTION "Storage Test Code", ROMX[$4000], BANK[$75]
 DEF STORAGE_FIXED_SECTION EQU 1
+DEF STORAGE_V2_FAST_CRC EQU 1
 INCLUDE "engine/pc/packed_codec45.asm"
 INCLUDE "engine/pc/storage_v2_pools.asm"
 INCLUDE "engine/pc/storage_v2_alloc.asm"

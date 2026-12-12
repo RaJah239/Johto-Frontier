@@ -22,9 +22,9 @@ BASELINE = "75b6a23d1"
 BASELINE_SHA = "1080a5484279883c0c06f909e61440802354482dbbb8242a76f28cf75309fe88"
 
 
-def build_control(folder):
+def build_control(folder, revision=BASELINE, expected_sha=BASELINE_SHA):
     def historical(relative):
-        return subprocess.check_output(["git", "show", f"{BASELINE}:{relative}"], cwd=ROOT).decode()
+        return subprocess.check_output(["git", "show", f"{revision}:{relative}"], cwd=ROOT).decode()
 
     constants = folder / "storage_v2_constants.asm"
     constants.write_text(historical("constants/storage_v2_constants.asm"))
@@ -48,7 +48,7 @@ def build_control(folder):
     ]
     for command in commands:
         subprocess.run(command, cwd=ROOT, check=True)
-    assert hashlib.sha256(rom.read_bytes()).hexdigest() == BASELINE_SHA
+    assert hashlib.sha256(rom.read_bytes()).hexdigest() == expected_sha
     return rom
 
 

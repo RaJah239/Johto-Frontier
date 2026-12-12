@@ -16,6 +16,9 @@ StorageCRC32Init::
 ; HL source, BC length. Register-only 16x unrolled CRC32: c0=B, c1=C stay in
 ; registers, c2..c3 live in STORAGE_CRC+2..3. No HRAM, no extra RAM, no DI.
 ; Stack depth <= 2 words. HL = source end, BC = 0, DE clobbered on return.
+IF DEF(STORAGE_V2_FAST_CRC)
+INCLUDE "engine/pc/storage_crc32_v2.asm"
+ELSE
 MACRO storage_crc32_step
 	ld a, [de]
 	inc de
@@ -97,6 +100,7 @@ ENDR
 	ld h, d
 	ld l, e
 	ret
+ENDC
 StorageCRC32Finish::
 	ld hl, STORAGE_CRC
 	ld d, 4
