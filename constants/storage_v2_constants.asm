@@ -50,4 +50,25 @@ DEF V2_ERR_DIR_INVALID    EQU 3
 DEF V2_ERR_WRITE_VERIFY   EQU 4
 DEF V2_ERR_BAD_SLOT       EQU 5
 DEF V2_ERR_PENDING_ACTIVE EQU 6
+DEF V2_ERR_UNSUPPORTED_V1 EQU 7
+DEF V2_ERR_DOMAIN_CORRUPT EQU 8
+DEF V2_ERR_NO_VALID_IMAGE EQU 9
+
+; S2e Domain header constants & commit byte
+DEF V2_COMMIT_BYTE        EQU $a5
+DEF V2_SCHEMA_MAJOR       EQU 2
+DEF V2_SCHEMA_MINOR       EQU 0
+DEF V2_OPT_HDR_SIZE       EQU 16
+DEF V2_OPT_BODY_SIZE      EQU 16
+DEF V2_TF_HDR_SIZE        EQU 20
+DEF V2_TF_BODY_SIZE       EQU 896
+DEF V2_CORE_HDR_SIZE      EQU 32
+DEF V2_CORE_BODY_SIZE     EQU V2_CORE_IMAGE_SIZE - V2_CORE_HDR_SIZE ; 5349
+
+; S2e WRAM5 domain selection state inside existing $d55b..$d55f scratch (5 B, zero new linked WRAM)
+DEF V2_DOM_D1_SEL         EQU $d55b ; bit0=A valid, bit1=B valid, bit7=active(0=A, 1=B)
+DEF V2_DOM_D2_SEL         EQU $d55c ; bit0=A valid, bit1=B valid, bit7=active(0=A, 1=B)
+DEF V2_DOM_D3_SEL         EQU $d55d ; bit0=A valid, bit1=B valid, bit7=active(0=A, 1=B)
+DEF V2_DOM_SCRATCH0       EQU $d55e ; 1 B temp
+DEF V2_DOM_SCRATCH1       EQU $d55f ; 1 B temp
 ENDC

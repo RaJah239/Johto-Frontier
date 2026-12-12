@@ -37,6 +37,8 @@ INCLUDE "engine/pc/packed_codec45.asm"
 INCLUDE "engine/pc/storage_v2_pools.asm"
 INCLUDE "engine/pc/storage_v2_alloc.asm"
 INCLUDE "engine/pc/storage_v2_dir.asm"
+INCLUDE "engine/pc/storage_integrity.asm"
+INCLUDE "engine/pc/storage_v2_domains.asm"
 
 SECTION "Storage Pointer Failure", ROM0[$300]
 IndexFailure:

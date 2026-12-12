@@ -304,8 +304,15 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
 
 ## Decision log
 - **S0 approved** at `161e77103` on `research/storage-360`.
-- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`; **S2a approved** at `5e2c49b13`; **S2b approved** at `16329521c`; **S2c accepted** at `c12792a1e`; **S2c-R approved** at `61e05020d`.
-- **S2d complete (pending supervisor approval to begin S2e)**:
+- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`; **S2a approved** at `5e2c49b13`; **S2b approved** at `16329521c`; **S2c accepted** at `c12792a1e`; **S2c-R approved** at `61e05020d`; **S2d approved** at `cdcd0eb8b`.
+- **S2e complete (pending supervisor approval to begin S2f)**:
+  - Implemented isolated 3-Domain A/B save engine (`engine/pc/storage_v2_domains.asm`, **`2,557 B`** ROMX, `75:5a2c..75:6429`, reusing `engine/pc/storage_integrity.asm`'s 16×-unrolled `StorageCRC32` with zero duplication) in `tests/storage/storage_v2.gbc`.
+  - **Domain binary headers**: D1 Options/RTC (`32 B`, `"JF2O"`, `Gen32`, `CRC32`, `$a5` commit), D2 Tower/Factory (`916 B`, `"JF2T"`, `Gen32`, `CoreEpoch32`, `CRC32`, `$a5` commit), D3 Core (`5,381 B`, `"JF2C"`, `Gen32`, `CoreEpoch32`, `BodyCRC32`, `HeaderCRC16`, `$a5` commit).
+  - **Rollover-safe modular ordering & Epoch-Gated 2PC**: `StorageV2_CompareU32Mod` & `StorageV2_IncU32` verified across `$FFFFFFFE → $FFFFFFFF → $00000000 → $00000001`. `StorageV2_CommitTowerReward2PC` commits D2' (`CoreEpoch = E+1`) then D3' (`CoreEpoch = E+1`); `StorageV2_ColdLoadSelect` enforces modular `D2.CoreEpoch <= D3.CoreEpoch`, proving 0 reward loss and 0 duplication on mid-2PC power cut AND automatic D2 rollback when newest D3' becomes corrupt post-2PC.
+  - **M1 Clean-Start Schema v1 refusal**: `StorageV2_CheckSchemaCompatibility` detects M9 v1 `"JF16"` in Bank 1 `$a000` or Bank 0 `$a600` and returns `V2_ERR_UNSUPPORTED_V1 (7)` with **0 bytes mutated across all 32 KiB SRAM**.
+  - **Safe full-envelope atomic committed-image mirroring**: `StorageV2_MirrorCoreAtomic` replaces S2c's directory-only fixture with full 5,381-byte atomic `G → G-1` mirroring (validates `G`, invalidates `G-1` `$00`, copies without touching `W`, read-back verifies `BodyCRC32` + `HeaderCRC16`, flips `$a5`, rebuilds `sV2StorageAllocMap = G ∪ W`), reclaiming all 10 `G-1`-only records at 360/360 without ever committing `W`.
+  - **Memory & carry-forward**: Linked SRAM unchanged (`32,743 / 32,768 B`, `25 B` free); 0 new linked WRAM0/WRAMX/HRAM/ROM0 (domain selectors placed in existing WRAM5 `$d55b..$d55f`); 44 B WRAM2 reserved. Carry forward `SearchOwnedSpecies` (`41.143f` worst-case) as mandatory S4/S5 optimization work.
+- **S2d approved (`cdcd0eb8b`)**:
   - **Complete 16-box / 320-slot assumption audit (Section 5)**: Audited `constants/`, `ram/`, `engine/`, `home/`, and `data/`. Almost all gameplay-facing PC files (`bills_pc.asm`, `bills_pc_ui.asm`, `search_owned.asm`, `item_effects.asm`, `move_mon.asm`) already parameterize via `NUM_BOXES` and `MONS_PER_BOX` with **zero** 4-bit `wCurBox` truncation masks (`cp $10` in `bills_pc_ui.asm` is cursor row `$10` header boundary, unrelated to box count). Files requiring update at S3 activation: `constants/pokemon_data_constants.asm` (`NUM_BOXES = 18`), `data/pc/default_box_themes.asm` (add Box 17 `THEME_STEEL`, Box 18 `THEME_POKEDEX`), and S2e/S2f storage engine files (`ram/storage_images.asm`, `storage_transactions.asm`, `storage_working.asm`, `storage_references.asm`, `storage_cow.asm`, `storage_edits.asm`, `storage_production.asm`).
   - **Isolated 18-box / 360-slot PC directory & gameplay layer**: Implemented `engine/pc/storage_v2_dir.asm` (`660 B` ROMX, `75:5000..75:5294`) in `tests/storage/storage_v2.gbc`, providing `StorageV2_InitBoxes` (`"BOX 1"`..`"BOX 18"`, `THEME_STEEL` for Box 17, `THEME_POKEDEX` for Box 18), `StorageV2_BoxSlotToVirtual` (all 360 slots + bounds rejection), `StorageV2_StepCurBox` (`17→0` / `0→17` wrap), `StorageV2_Get/SetBoxName`, `StorageV2_Get/SetBoxTheme`, `StorageV2_FreeReserveEntries`, `StorageV2_CountOccupiedSlots`, `StorageV2_FindFreeSlot` (exact 4-state `NewStorageBoxPointer` contract distinguishing `c|z` logical PC 360/360 full from `c|nz` physical reserve exhausted), `StorageV2_Read/Write/Swap/ReleaseBoxSlot`, and 16-bit `StorageV2_SearchOwnedSpecies`.
   - **S2e sequencing boundary (Section 15)**: Full-game Bill's PC UI activation (`johtofrontier.gbc` / live `ForceGameSave` retry) couples directly to `ram/storage_images.asm` and `storage_transactions.asm` (M9 528 B single-domain layout); per Section 15, production save-domain wiring is deferred cleanly to S2e/S3 without premature coupling.
@@ -329,6 +336,24 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
   - All 380 physical records exhaustively verified for bank, start/end address, disjointness, overflow boundaries (`182→183`, `188→189`, `198→199`, `P1 182→183`), `PackedPC45` read/write integration, non-record SRAM canaries across all 4 banks, bank restoration, stack depth (`≤ 22 B`), and active VBlank (`rIE=1`).
 
 ## Prototype and acceptance evidence
+- **S2e 3-domain save & cold-load benchmarks (3 repeats, CGB double speed = `140,448 cyc/f`, zero jitter)**:
+
+| Routine | Min / Med / Max cyc | Equiv frames | Notes |
+|---|---:|---:|---|
+| `StorageV2_CheckSchemaCompatibility` | `448` | `0.003f` | M1 v1 `"JF16"` detection, 0 SRAM writes |
+| `StorageV2_CommitD1` (Options + RTC, 32 B) | `21,028` | `0.150f` | **~100× faster than M9** (`14–15f`), sub-frame! |
+| `StorageV2_CommitD2` (Tower + Factory, 916 B) | `510,592` | `3.635f` | **~5× faster than M9** (`17–18f`); unfused CRC32 |
+| `StorageV2_CommitD3` (Core 5,381 B, 0 mon) | `3,212,532` | `22.873f` | Unfused 3-pass CRC32 (src + seal + verify); S2f/S2g fused target `≤10f` |
+| `StorageV2_MirrorCoreAtomic` (5,381 B, 0 mon) | `3,075,604` | `21.899f` | Full-envelope atomic `G → G-1` mirror (never commits `W`) |
+| `StorageV2_CommitTowerReward2PC` (D2 + D3) | `3,723,416` | `26.511f` | Atomic 2PC across rollover (`CoreEpoch = E+1`) |
+| `StorageV2_ColdLoadSelect` (3 domains, 0 mon) | `2,250,664` | `16.025f` | Full A/B validation across D1+D2+D3 + alloc rebuild (`≤20f` target met!) |
+
+- **S2e commands & verification results**:
+  - `make tests/storage/storage_v2.gbc` → RGBDS 0.7.0 zero warnings, SHA-256 `981d502395b54d8c10c5ad3aef3eb0c4a7b64117bce9b6134a01828c4b648df8`.
+  - `make storage-v2-test` → **45/45 PASSED** (`test_s2a` 14 + `test_s2b` 5 + `test_s2c` 8 + `test_s2c_r_verify` 6 + `test_s2d_18box_pc` 6 + `test_s2e_domains_2pc` 6) in `15.93s`.
+  - `make test` → probe + **2/2 PASSED** (`20.09s`); `make storage-test` → **303/303 PASSED** (`67.09s`).
+  - `sha256sum johtofrontier.gbc` → `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (byte-identical).
+
 - **S2d gameplay-facing PC benchmarks at 360/360 full PC (3 repeats, CGB double speed = `140,448 cyc/f`, zero jitter)**:
 
 | Routine | Min / Med / Max cyc | Equiv frames | Notes |
