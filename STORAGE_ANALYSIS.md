@@ -304,8 +304,14 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
 
 ## Decision log
 - **S0 approved** at `161e77103` on `research/storage-360`.
-- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`; **S2a approved** at `5e2c49b13`; **S2b approved** at `16329521c`; **S2c accepted** at `c12792a1e`; **S2c-R approved** at `61e05020d`; **S2d approved** at `cdcd0eb8b`; **S2e accepted** at `1246817ab`; **S2e-R approved** at `cee511c26`.
-- **S2f complete (pending supervisor approval to begin S2g)**:
+- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`; **S2a approved** at `5e2c49b13`; **S2b approved** at `16329521c`; **S2c accepted** at `c12792a1e`; **S2c-R approved** at `61e05020d`; **S2d approved** at `cdcd0eb8b`; **S2e accepted** at `1246817ab`; **S2e-R approved** at `cee511c26`; **S2f accepted** at `9b56332d8`.
+- **S2f-R complete (pending supervisor approval to begin S2g)**:
+  - **Integrated cold-load pool verification & automatic D3 fallback (`StorageV2_VerifyBothPools` in `engine/pc/storage_v2_domains.asm`)**: `StorageV2_ColdLoadSelect` now verifies and repairs both Pool 0 and Pool 1 of the selected D3 image BEFORE publishing `W`, rebuilding `sV2StorageAllocMap`, or selecting D2/D1. If the newest D3 image has unrecoverable pool corruption (e.g., `≥2` damaged records or bad metadata), `ColdLoadSelect` automatically falls back to the peer D3 image AND selects a compatible D2 image (`D2.CoreEpoch <= peer.CoreEpoch`, verified across Reward 2PC and `0xFFFFFFFF → 0x00000000` rollover). If both D3 images fail pool verification, `ColdLoadSelect` returns `V2_ERR_NO_VALID_IMAGE (9)` with `V2_DOM_D3_SEL = 0` without publishing partial state.
+  - **Unchanged-record & forged-CRC16 safety (Sections 3–5)**: Proven that silently corrupting an unchanged committed record is NEVER legitimized across unchanged saves, directory-only swaps, unrelated mon edits, 2PC, or mirroring—its original checksum/parity contribution stays preserved and full cold load reconstructs its exact original bytes via XOR parity. Deliberately forging CRC16 on a tampered old record being removed produces a PoolCRC32 mismatch caught on cold load (never silently legitimized); corrupting baseline `Pool0CRC32`/`Parity0` is caught immediately by comprehensive source-envelope verification (`HeaderCRC16`/`BodyCRC32`) before touching the peer.
+  - **Shared-record recovery & 92-state interrupted writeback sweep (Sections 6–7)**: Swept all 46 partial writeback states (`k = 0..45`) on BOTH normal Bank 2 `(0, 1)` AND Bank-1 overflow `(0, 198)` with zero-WRAM cold reboots; 92/92 recovered byte-identically and left BOTH `G` and `G-1` 100% healthy.
+  - **Extended live assembly reference-model verification (Section 10)**: **2,500 live PyBoy assembly transitions** across 5 seeds (`0x52F1..0x52F5`), **480** bit-exact D3 commits, **167** cold-reboot XOR parity repairs — 100% PASS.
+  - **Memory**: Linked SRAM unchanged (`32,743 / 32,768 B`, `25 B` free); 0 new linked WRAM/HRAM/ROM0; 44 B WRAM2 reserved; `StorageV2_Domains` = `2,873 B` ROMX (`75:668c..75:71c5`, `+139 B` for integrated pool verification & fallback).
+- **S2f accepted (`9b56332d8`)**:
   - Implemented fixed-slot GF(2) incremental Pool CRC32, 45-byte XOR parity, and single-record erasure recovery (`engine/pc/storage_v2_pool_crc.asm`, **`1,267 B`** code + **`128 B`** GF(2) Matrix 13 = **`1,395 B`** ROMX, extending M9's `StorageCRC32ShiftMatrices` to `0..16,383 B` to cover Pool 0 max tail `8,865 B`), integrated into `StorageV2_CommitD3` in `tests/storage/storage_v2.gbc`.
   - **Generation-specific integrity semantics (Section 6)**: Each committed D3 image `I` hashes logical Pool 0 (`1..198` = `8,910 B`: Bank 2 `1..182`, Bank 0 ov `183..188`, Bank 1 ov `189..198`) and logical Pool 1 (`1..182` = `8,190 B`: Bank 3 `1..182`), where referenced slots contribute their raw 45 bytes and unreferenced slots contribute canonical `0x00^45`. Writing to unreferenced/working-only records NEVER invalidates `G` or `G-1`.
   - **Incremental update & anti-legitimization (Sections 7 & 9)**: `StorageV2_ApplyIncrementalPoolsToDraft` computes the symmetric difference `Bitmap(G) ⊕ Bitmap(W)` in WRAM5 `V2_BITMAP`, verifies 16-bit `PackedPC45_CRC16` on every added/removed record BEFORE XORing into `PoolCRC32` and `Parity` (refusing `CommitD3` with `V2_ERR_POOL_CORRUPT (11)` if any changed record is corrupt), and updates only changed slots. Fresh saves use full pool computation (`StorageV2_ComputeFullPoolIntegrity`).
@@ -349,6 +355,21 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
   - All 380 physical records exhaustively verified for bank, start/end address, disjointness, overflow boundaries (`182→183`, `188→189`, `198→199`, `P1 182→183`), `PackedPC45` read/write integration, non-record SRAM canaries across all 4 banks, bank restoration, stack depth (`≤ 22 B`), and active VBlank (`rIE=1`).
 
 ## Prototype and acceptance evidence
+- **S2f-R integrated cold-load & 2PC benchmarks (3 repeats, CGB double speed = `140,448 cyc/f`, zero jitter)**:
+
+| Routine | Min / Med / Max cyc | Equiv frames | Notes |
+|---|---:|---:|---|
+| `StorageV2_ColdLoadSelect` (Integrated, 0 mon) | `1,267,192` | `9.022f` | Full D1+D2+D3 + `VerifyBothPools` fast path (`≤20f` target met!) |
+| `StorageV2_ColdLoadSelect` (Integrated, 360 mon) | `9,515,636` | `67.752f` | Full D1+D2+D3 + all 360 records CRC16 + Pool0/1 CRC32 + Parity (**6.2f faster** than M9 320-mon `74f`!) |
+| `StorageV2_ColdLoadSelect` (360 mon + OvB1 repair) | `9,535,868` | `67.896f` | `+0.144f` to reconstruct & write back obliterated Bank-1 overflow record |
+| `StorageV2_CommitTowerReward2PC` (360 mon w/ pools) | `4,436,084` | `31.585f` | Unfused 3-pass envelope CRC32 (S2g acceleration target) |
+
+- **S2f-R commands & verification results**:
+  - `make tests/storage/storage_v2.gbc` → RGBDS 0.7.0 zero warnings, SHA-256 `1080a5484279883c0c06f909e61440802354482dbbb8242a76f28cf75309fe88`.
+  - `make storage-v2-test` → **65/65 PASSED** (`test_s2f_r_verify.py` 6/6 + all S2a–S2f) in `42.35s`.
+  - `make test` → probe + **2/2 PASSED** (`19.81s`); `make storage-test` → **303/303 PASSED** (`67.26s`).
+  - `sha256sum johtofrontier.gbc` → `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (byte-identical).
+
 - **S2f Pool CRC32, XOR Parity & Save Benchmarks (3 repeats, CGB double speed = `140,448 cyc/f`, zero jitter; unfused 3-pass envelope CRC32 pending S2g)**:
 
 | Routine | Min / Med / Max cyc | Equiv frames | Notes |

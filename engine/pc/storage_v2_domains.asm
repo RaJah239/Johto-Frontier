@@ -1503,6 +1503,21 @@ StorageV2_CommitTowerReward2PC_Phase2::
 ;   4. Validate D1A & D1B -> select highest modular Gen32.
 ; Returns: nc (A=0) if at least one valid D3 exists; c (A=V2_ERR_UNSUPPORTED_V1 or
 ;          V2_ERR_NO_VALID_IMAGE) otherwise. Preserves rSVBK. Restores MBC3SRamBank = 1.
+; Verify (and recover single-record erasure in) BOTH Pool 0 and Pool 1 for D3 slot A (0=A, 1=B).
+; Assumes WRAM5 active. Returns nc if both pools verified/recovered, c if unrecoverable.
+StorageV2_VerifyBothPools:
+	push af
+	ld b, 0
+	call StorageV2_VerifyAndRecoverPool
+	jr c, .fail_pop
+	pop af
+	ld b, 1
+	jmp StorageV2_VerifyAndRecoverPool
+.fail_pop
+	pop af
+	scf
+	ret
+
 StorageV2_ColdLoadSelect::
 	call StorageV2_CheckSchemaCompatibility
 	ret c
@@ -1565,10 +1580,42 @@ StorageV2_ColdLoadSelect::
 .d3_pick_a
 	ld hl, V2_DOM_D3_SEL
 	res 7, [hl] ; active = A
-	jr .d3_selected
+	jr .d3_verify_pools
 .d3_pick_b
 	ld hl, V2_DOM_D3_SEL
 	set 7, [hl] ; active = B
+.d3_verify_pools
+	; S2f-R integrated cold-load pool verification & automatic D3 fallback:
+	; Verify/recover both pools of selected D3; if unrecoverable, fall back to peer D3!
+	ld a, [V2_DOM_D3_SEL]
+	rlca
+	and 1 ; primary slot (0=A, 1=B)
+	call StorageV2_VerifyBothPools
+	jr nc, .d3_selected
+	; Primary D3 has unrecoverable pool corruption -> clear its valid bit & try peer!
+	ld a, [V2_DOM_D3_SEL]
+	bit 7, a
+	jr nz, .drop_b
+	res 0, a
+	set 7, a ; switch to peer B
+	ld [V2_DOM_D3_SEL], a
+	bit 1, a
+	jmp z, .no_valid_d3
+	ld a, 1
+	jr .try_peer
+.drop_b
+	res 1, a
+	res 7, a ; switch to peer A
+	ld [V2_DOM_D3_SEL], a
+	bit 0, a
+	jmp z, .no_valid_d3
+	xor a
+.try_peer
+	call StorageV2_VerifyBothPools
+	jr nc, .d3_selected
+	xor a
+	ld [V2_DOM_D3_SEL], a
+	jmp .no_valid_d3
 .d3_selected
 	; Copy active D3 CoreEpoch32 -> V2_PARITY + 32..35 (kept safe across D2 selection!)
 	ld a, [V2_DOM_D3_SEL]

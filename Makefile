@@ -133,7 +133,7 @@ tests/storage/storage.gbc: tests/storage/ram.o tests/storage/driver.o tests/stor
 # Isolated Candidate D (S2b+) experimental storage prototype cartridge.
 .PHONY: storage-v2-test
 storage-v2-test: tests/storage/storage.gbc tests/storage/storage_v2.gbc
-	$(TEST_PYTHON) -m pytest -q tests/emulator/test_s2a_packed45.py tests/emulator/test_s2b_layout_pools.py tests/emulator/test_s2c_alloc_cow.py tests/emulator/test_s2c_r_verify.py tests/emulator/test_s2d_18box_pc.py tests/emulator/test_s2e_domains_2pc.py tests/emulator/test_s2e_r_verify.py tests/emulator/test_s2f_pool_crc_parity.py
+	$(TEST_PYTHON) -m pytest -q tests/emulator/test_s2a_packed45.py tests/emulator/test_s2b_layout_pools.py tests/emulator/test_s2c_alloc_cow.py tests/emulator/test_s2c_r_verify.py tests/emulator/test_s2d_18box_pc.py tests/emulator/test_s2e_domains_2pc.py tests/emulator/test_s2e_r_verify.py tests/emulator/test_s2f_pool_crc_parity.py tests/emulator/test_s2f_r_verify.py
 
 tests/storage/ram_v2.o: tests/storage/ram_v2.asm ram/storage_v2_layout.asm ram/wram.asm ram/vram.asm ram/hram.asm $$(preinclude_deps) | rgbdscheck.o
 	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
