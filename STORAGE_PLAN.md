@@ -1,6 +1,6 @@
 # Johto Frontier — Storage Expansion & Save Latency Plan (S1 / S1-R / S2a / S2b)
 
-Status: **S2f-R accepted; S2g authorised and in progress (2026-12-12).** Owner approved the temporary isolated performance costs and continuation. Stop for owner approval before S3. See `STORAGE_PROGRESS.md` and the latest section of `STORAGE_ANALYSIS.md`.
+Status: **S2g implemented and independently reviewed (2026-12-12); S3 owner approval pending.** Prototype performance improved; final saving targets remain unmet. See the authoritative S2g completion section in `STORAGE_PROGRESS.md` and measured evidence in `STORAGE_ANALYSIS.md`.
 Implementation checkpoint: `22a6f929e`.
 Branch: `research/storage-360` (isolated; `16bit-migration-complete` / `4e10873b1` and `codex/16bit-migration` untouched).
 Accepted M9 ROM SHA-256: `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (unchanged).
@@ -197,9 +197,9 @@ Fault-injection comparison (`tools/s1r_verify_architecture.py` Test 4D) proved a
   1. **Default policy = Full source-envelope verification retained** (100% corruption detection preserved).
   2. **Safer speedups that do NOT weaken integrity**:
      - **Eliminate `StorageCopySelectedToDraft` for freshly-written spans on full manual save**: `4,939 B` of the `5,349 B` Core body are overwritten directly from WRAM/Working; only `410 B` (`Hall` + `Link` + `Parity` + `RNG`) come from the source image (saves `~2.1f`!).
-     - **Fused write + stream-CRC32**: Compute draft body CRC32 in WRAM5 64 B chunks *as bytes are written* to the draft bank (eliminates a full `5,349 B` SRAM readback pass!).
+     - **Fused write + stream-CRC32**: Compute intended draft CRC from staged bytes as they are written; eliminate the separate checksum-construction pass, retaining mandatory independent final destination verification. S2g instead implemented verified-source delta derivation after measurements showed it was faster.
      - **Faster CRC32 inner loop** (ROMX-aligned 4-plane table optimization): Investigate reducing `156 cyc/B` toward `~120 cyc/B` in S2f/S2g.
-  3. **Warm-session fast path (optional, gated behind S2g measurement)**: Only recommended if real S2f ROM measurements show full-envelope fused manual save cannot hit `≤10f`, and ONLY with explicit supervisor sign-off on the documented silent-SRAM-flip trade-off (plus mandatory `Hall`+`Link` CRC verification so corrupted bytes are never copied into a fresh draft).
+  3. **Warm-session fast path: REJECTED.** The owner requires comprehensive source-envelope verification. Performance targets do not authorise weakening this protection.
 
 ---
 
@@ -254,7 +254,11 @@ All S2 milestones run in isolated experimental targets (`tests/storage/storage.g
 | **S2f** | **Fixed-Slot GF(2) Incremental Pool CRC32 + XOR Parity + Fused Draft Write** | Requires **S2e** | Bit-exact equivalence vs full pool scan across both pools + overflow; single-erasure recovery on Bank 0/1/2/3 slots; real ROM cycle measurements at 0/180/320/360; supervisor approval. |
 | **S2g** | **Save-engine acceleration with comprehensive source verification and destination readback retained** | Requires owner approval after **S2f-R** | Profile revised engine; eliminate overwritten copies, investigate fused intended-output CRC and table/register/bank optimisations, accelerate scoped commits/mirroring; preserve new working-record witnesses. Three-repeat exact-cycle benchmarks and targeted corruption/interruption regressions. No warm-session source-check shortcut. Stop for owner approval before S3. |
 
-### Explicit S2g Readiness Recommendation
+### S2g completion and S3 gate — 2026-12-12
+
+**APPROVED FOR NEXT MILESTONE — no material correctness blockers identified in the isolated implementation.** This is a technical recommendation; wait for owner approval before S3. Four-register CRC kernels, intended-CRC deltas from verified sources, verified copy unrolling and removal of actually overwritten D3 copies improve unchanged full-PC D3 **29.551 -> 20.573f**, normal D2 **3.857 -> 2.519–2.540f**, and mirror **20.615 -> 17.193f**. All integrity/recovery checks and memory budgets remain satisfied. Actual game manual saving is not integrated, and neither the original 4f/5f goals nor the intermediate 8–10f save goal has been demonstrated. S3 must integrate the full game and recovery; S4 must measure actual gameplay/save UI; S5 must address remaining CRC/copy/ownership costs and bulk-edit GF(2) work; S6 retains comprehensive final acceptance. Detailed verification and the next-task handoff are in the progress/analysis files. No architecture or final-performance exception is accepted here.
+
+### Historical S2g readiness recommendation (owner subsequently approved)
 **2026-12-12 revised recommendation: CONDITIONAL APPROVAL.** The added-record defect and additional concrete review defects are fixed; independent assembly/fault tests and paired performance measurements are recorded in the progress/analysis files. Retain the fixes and request owner approval to proceed with S2g, explicitly disclosing the temporary isolated costs (unchanged D3 27.947 -> 29.551f, committed COW 0.733 -> 1.102f, working COW 1.076 -> 1.727f; mirroring improves 24.501 -> 20.615f). These costs are not accepted as final performance. Every next major milestone requires owner approval under the new supervision policy. S3 remains unauthorised. Comprehensive source-envelope verification is mandatory; historical warm-session proposals remain rejected.
 
 The following YES is historical and is superseded by this revision recommendation:

@@ -1,5 +1,7 @@
 # Storage project analysis — living technical record
 
+Current: **S2g complete at `0d6f7d832`; technical recommendation to proceed, owner S3 approval pending.** See “S2g completed” for authoritative measurements, review limits and memory. Final performance/full-game acceptance remains open; earlier design projections and milestone evidence are historical.
+
 ## Baseline verification (S0)
 Verified against the actual repository on branch `research/storage-360` (branched from `7cb88016b`, preserving `codex/16bit-migration` and tag `16bit-migration-complete`):
 - Accepted implementation tag: `16bit-migration-complete` → `4e10873b190b1cb7df531f27f21b14256ccf1e47`
@@ -303,6 +305,7 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
 ---
 
 ## Decision log
+- **2026-12-12 S2g completion: APPROVED FOR NEXT MILESTONE recommendation; wait for owner S3 approval.** Source/destination integrity retained; 168 V2 tests pass; isolated unchanged 360-mon D3 29.551 -> 20.573f, D2 3.857 -> 2.519–2.540f. Final 4f/5f saving targets remain unmet and live saving is not integrated. ROMX +1,607 B, linked RAM/ROM0 +0. Owner previously approved S2f-R and authorised S2g. Complete evidence below supersedes earlier pending/blocker entries.
 - **2026-12-12 S2f-R correctness revision: CONDITIONAL APPROVAL recommendation, owner gate pending.** Intended-byte working witnesses close the added-record CRC16-collision gap without a new save-time pool scan. Review also fixed destination-copy/header verification, mirror resealing, automatic directory-only reclamation, D1 active-bit masking and invalid working-reference bounds. Tests now distinguish synthetic byte mixtures from chronological assembly snapshots and clear all WRAM on simulated cold boots. See the revision evidence below for exact paired costs, memory, remaining integration boundaries and owner approval requirements. No S2g implementation started.
 - **2026-12-12 independent S2f-R review: BLOCKED.** The historical S2f-R acceptance claims below do not cover CRC16-valid corruption of newly added working records. `StorageV2_IncrementalUpdatePool` checks CRC16, then computes the added GF(2) contribution and parity from SRAM; a payload collision between successful record write/readback and commit becomes the new trusted baseline. `StorageV2_ComputeFullPoolIntegrity` has the same gap on first save. A four-bit payload error at offsets 4/5/6 (`01/10/21`) preserves the original CRC16 bytes yet changes the record. Both saves succeed, subsequent pool verification reports healthy, and a fresh-emulator zero-WRAM cold load publishes the damaged record. Independent reproducer: `tests/emulator/test_s2fr_review_added_record.py` (2 strict xfails; `--runxfail` exposes 2 integrity assertion failures). This behavior predates S2f-R but blocks the requested review gate. Intended working bytes need independent protection before this window, or explicit supervisor resolution of the requirement; recomputing metadata from the same damaged source cannot establish integrity. No S2g work started. See `STORAGE_PROGRESS.md` for commands, scope limits and unchanged baselines.
 - **S0 approved** at `161e77103` on `research/storage-360`.
@@ -358,7 +361,49 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
 
 ## Prototype and acceptance evidence
 
-### S2g in progress — authorisation and baseline profile
+### S2g completed — independent technical acceptance, 2026-12-12
+
+Code/benchmark checkpoint **`0d6f7d832`**, branch `research/storage-360`. **APPROVED FOR NEXT MILESTONE — no material correctness blockers identified in the isolated implementation.** Owner must approve S3 before integration begins. This recommendation accepts the S2g implementation, not final performance or full-game compatibility. Earlier projections and intermediate checkpoints below are historical.
+
+Implementation: V2-only four-register CRC32 with 32-byte long/16-byte short kernels; eight-byte verified copy unrolling; skip only the 1,363 directory/mail bytes and 90 parity bytes that this prototype actually overwrites. D3 still copies its 3,571-byte inherited prefix and 325-byte suffix. Intended D3 CRC is derived from the fully validated source plus zero-initialised CRCs of fixed-position XOR differences, advanced by the exact number of trailing bytes. Leading/trailing zero delta arithmetic is skipped; interior gaps use the existing GF(2) helper. Fresh saves start with the independently known zero-body CRC. D2 applies the same linearity to its 14-byte header and 32 working Tower/Factory bytes. D2 still inherits team/offers/RNG/body epoch and copies the complete body before overlaying 32 bytes; removing that small redundant copy did not justify additional complexity.
+
+Correctness review covered the complete diff from accepted `4def3f24c`, including constants, conditional shared CRC inclusion, callers, scratch ownership, error unwinding, selectors, generation/epoch handling, fixtures and benchmark tools. Expected CRCs come from validated source/intended working bytes, never by sealing arbitrary destination bytes. Every copied/overlaid byte is checked, and a final independent full SRAM checksum precedes atomic publication. Both full source verification and full destination verification remain. Pool CRC32, generation parity, CRC16, intended-record witnesses and independent ownership guards remain intact. Development verification caught incorrect baseline-parity sourcing and condition-flag handling; both were corrected before acceptance. Sparse-delta hashing occurs after writing/readback, so GF(2) scratch cannot change pending intended bytes. No work was moved into unrelated gameplay.
+
+Verification: warning-free RGBDS 0.7.0 build; final `make storage-v2-test` **168 passed** (53.96s); `make test` **2 passed** plus production compatibility probe; `make storage-test` **303 passed**. No final failures/skips/xfails; existing SDL2 provider warning only. New tests exercise arbitrary CRC continuation, zero/short/tail/page boundaries, 32 KiB stable ROM/VRAM/SRAM input, full 8,910-byte cross-bank Pool-0 stream, active VBlank, independent zlib CRCs, random inherited fields and Mail, sparse deltas/gaps, and late corruption of five D3/six D2 regions. Immediate working-body and first/eighth unrolled-copy write faults refuse publication. A new fault hook initially used an unsupported paired-register property; corrected to D/E and rerun, then the full suite passed. Previous 240-transition intended-byte oracle, CRC16-valid addition collisions, 10,000 allocator transitions, 2,500 integrity transitions, 92 partial reconstruction states, rollover/2PC, automatic reclamation/stack canaries and fresh-emulator publication cuts remain passing. Chronological snapshot hooks follow the new writes/seal and preserve approximately 64-byte sampling; this is sampled assembly execution, not exhaustive CPU-cycle or physical cartridge fault coverage. Historical synthetic byte mixtures remain labelled as such. These are actual assembled-ROM emulator checks, supplemented by independent Python/zlib oracles, not full-game integration results.
+
+Performance is recorded in `tests/emulator/fixtures/s2g_benchmarks.json`, reproduced with `.venv/bin/python tools/benchmark_s2g.py --output <path>`. It rebuilds accepted S2f-R in a temporary directory and requires exact SHA `89490c80…` before comparison. Three independent RTC-locked CGB double-speed repetitions at 140,448 cycles/frame; min=median=max for every row. Full counts/CRC sizes/intermediate occupancies are in the artifact. Representative exact medians:
+
+| Isolated operation | Accepted S2f-R cycles / frames | S2g cycles / frames |
+|---|---:|---:|
+| CRC32 5,349 bytes | 833,912 / 5.938 | 661,648 / 4.711 |
+| D1 options | 23,180 / 0.165 | 22,328 / 0.159 |
+| D1 RTC | 23,196 / 0.165 | 22,344 / 0.159 |
+| D2 Tower / Factory | 541,652 / 3.857; 541,668 / 3.857 | 356,708 / 2.540; 353,760 / 2.519 |
+| D3 unchanged 0 / 160 | 3,510,752 / 24.997; 3,792,992 / 27.006 | 2,249,928 / 16.020; 2,532,168 / 18.029 |
+| D3 unchanged 320 / 360 | 4,078,648 / 29.040; 4,150,328 / 29.551 | 2,817,824 / 20.063; 2,889,504 / 20.573 |
+| D3 directory-only, 360 | 4,150,372 / 29.551 | 2,933,116 / 20.884 |
+| D3 1 / 5 / 10 edits, 360 | 4,265,580 / 30.371; 4,747,788 / 33.805; 5,307,024 / 37.786 | 3,055,628 / 21.756; 3,591,100 / 25.569; 4,139,852 / 29.476 |
+| D3 overflow replacement | 4,235,960 / 30.160 | 3,075,020 / 21.894 |
+| D3 all 360 newly added | 29,179,692 / 207.762 | 27,647,948 / 196.855 |
+| First empty D3 | 5,743,780 / 40.896 | 4,554,284 / 32.427 |
+| Atomic mirror, 360 | 2,895,352 / 20.615 | 2,414,776 / 17.193 |
+| Reward 2PC, 360 | 4,829,944 / 34.390 | 3,480,164 / 24.779 |
+| First D2 after reward coordination | 3,437,424 / 24.475 | 2,758,392 / 19.640 |
+| Reserve refusal / save-and-retry | 48,544 / 0.346; 8,380,352 / 59.669 | 48,544 / 0.346; 6,735,116 / 47.955 |
+| Committed / working COW replacement | 154,840 / 1.102; 254,864 / 1.815 | 153,652 / 1.094; 252,488 / 1.798 |
+| Working release | 116,188 / 0.827 | 115,000 / 0.819 |
+| Cold load, 0 / 360 | 2,360,940 / 16.810; 9,713,244 / 69.159 | 1,923,396 / 13.695; 8,824,260 / 62.829 |
+| Cold one-record repair / image fallback, 360 | 9,755,288 / 69.458; 9,472,020 / 67.441 | 8,865,116 / 63.120; 8,583,036 / 61.112 |
+
+Cold rows start with two valid domain images and clear all WRAM; earlier single-image empty-load results are different fixtures. Working COW costs depend on physical slot and ownership state; compare only the paired rows. One-byte CRC microbenchmark regresses **808 -> 1,024 cycles** (216 cycles, 0.00154f) due to four-register setup; all measured save operations improve. There is no material operation-level regression.
+
+Final three-repeat nested D3 profile (`tools/profile_s2g.py`): total **2,889,524 cycles / 20.574f**, source validation exclusive 123,512, two full CRC updates 1,322,640, verified copies 343,716, working compare/write 331,752, pool/witness work 265,032, seal exclusive 7,896, ownership rebuild 371,316, other 123,660. The 20-cycle difference from the paired benchmark is fixture/call-state overhead, not timing variance within a repeated fixture. Full checksum passes alone cost **9.417f** with this kernel; therefore the original 4f and intermediate 8–10f goals cannot be reached merely by eliminating more copies with this kernel and the required two passes. A straightforward three-computation streaming implementation measured 25.695f and was superseded by the safe source-delta derivation. Larger unrolling/tables compete with the remaining ROMX bank space; no capacity or memory exception was taken. S5 should investigate faster checksum implementations/bank placement and batching dense changed-record contributions rather than per-record GF(2)/root scans, retaining independent intended-byte protection. No projected alternative is represented as measured performance.
+
+Original `c543b0a3a` complete manual saving remains the target: approximately 4f isolated / 5f live versus M9 23–24f / 26–27f; original options 788 cycles, original facility operations 296–16.6k cycles versus M9 about 17–18f. V2 D1 is sub-frame and D2 much cheaper than M9, but original facility latency is not restored. Prototype D3 excludes full-game WRAM capture and save UI, so component-to-full-operation speedup is not established. All-360-additions at 196.855f is a measured adverse case, not hidden by typical unchanged results. Full pool cold-load verification, worst-case owned-species search (previously 41.143f), actual PC navigation and real interrupt/hardware compatibility remain S3/S4/S5/S6 work.
+
+Memory: ROMX bank 117 **13,363 -> 14,970 B used (+1,607 B), 1,414 B free** including alignment. ROM0/SRAM/linked WRAM/HRAM **+0 B**, ROM capacity unchanged. Existing 1,024-byte CRC table retained; growth is code/unrolling. Five additional legacy session bytes (flags + draft CRC) are reused; together with the existing eight witness bytes this uses **13/16 existing WRAM5 session bytes**, exclusively owned by V2 while legacy transactions are inactive. CRC kernel uses at most four stack words including bookkeeping/temporary source, versus two in the old kernel; no stack allocation increase. Existing automatic-reclamation bottom-64-byte canaries pass within the 255-byte stack; actual game ISR nesting remains to audit in S3. SRAM **32,743/32,768 B**, bank free **5/16/2/2**, reserved 44 B WRAM2 untouched. Fixture SHA **`df94ebbcf45a003b865109504db8fd2f6ecf7514b401c0340c5ab6b579dae412`**; production and legacy fixture remain byte-identical to accepted baselines. No personal saves, merges or pushes.
+
+### Historical S2g implementation checkpoints — authorisation and baseline profile
 
 Owner approved S2f-R and the temporary experimental costs, and authorised S2g on 2026-12-12. S3 remains gated. `tools/profile_s2g.py` observes stack-validated entry/return boundaries, with nested inclusive/exclusive exact cycles; counts exclude each caller's CALL instruction. Three RTC-locked CGB double-speed repetitions agree exactly at checkpoint `4def3f24c`:
 
