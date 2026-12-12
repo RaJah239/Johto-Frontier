@@ -1287,18 +1287,49 @@ StorageV2_SealAndPublishD3:
 ; sV2StorageAllocMap. Preserves rSVBK. Restores MBC3SRamBank = 1.
 ; Same-bank serializer callback in HL. It runs after verified draft/pool
 ; preparation and before final verification/publication. The caller freezes
-; live sources and W. Callback owns STAGE/PARITY/CRC and released BITMAP[0..45];
-; bitmap bytes 46..47 belong to overlay dispatch. Preserve selectors,
+; live sources and W. Callback owns STAGE/PARITY/CRC and released BITMAP[0..44];
+; bitmap bytes 45..47 belong to staged/capture/overlay dispatch. Preserve selectors,
 ; candidate, expected body CRC except through overlay helpers, and WRAM bank 5.
 ; Full-game callbacks can be same-bank far-jump shims to owner serializers.
 ; Carry/A failure aborts without publication or clearing the working witness.
+; Scoped saves inherit committed PC/mail/pool state, retaining unsaved W and
+; its independent witness. Only explicit owner callbacks modify the body.
+; Bit 0 retains the existing epoch-bump convention (e.g. a reward receipt).
+StorageV2_CommitD3ScopedCaptured::
+	ld b, a
+	ldh a, [rSVBK]
+	push af
+	ld a, 5
+	ldh [rSVBK], a
+	ld a, [V2_DOM_D3_SEL]
+	and 3
+	ld c, a
+	pop af
+	ldh [rSVBK], a
+	ld a, c
+	and a
+	jr z, .unavailable
+	ld a, b
+	and 1
+	or $80
+	push hl
+	jr StorageV2_CommitD3.start
+.unavailable
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld a, V2_ERR_UNAVAILABLE
+	scf
+	ret
 StorageV2_CommitD3Captured::
+	and 1
 	push hl
 	jr StorageV2_CommitD3.start
 StorageV2_CommitD3::
+	and 1
 	ld hl, 0
 	push hl
 .start
+	push af ; bit7=scoped, bit0=epoch bump; survives scratch/owner callbacks
 	ld b, a
 	ldh a, [rSVBK]
 	push af
@@ -1422,6 +1453,13 @@ ENDR
 	ld a, $4e
 	ld [V2_BODY_CRC + 3], a
 .overlay_w
+	ld hl, sp + 3
+	bit 7, [hl]
+	jr z, .full_working
+	call StorageV2_CopyScopedBodyTail
+	jmp c, .fail_a
+	jr .suffix_done
+.full_working
 	; Overlay working Directory (594 B) + working Mail (769 B) = 1,363 contiguous bytes
 	call StorageV2_WriteWorkingBodyDelta
 	jmp c, .fail_a
@@ -1492,6 +1530,9 @@ ENDR
 	ld bc, 8
 	call StorageV2_CopySRAMBytes
 	jmp c, .fail_a
+	ld hl, sp + 3
+	bit 7, [hl]
+	jr nz, .do_seal_d3 ; inherited parity/Pool CRCs, W was not committed
 	ld a, [V2_CANDIDATE_ENTRY]
 	ld b, 1 ; steady-state
 	ld a, [V2_CANDIDATE_POOL]
@@ -1511,7 +1552,7 @@ ENDR
 	call StorageV2_ApplyIncrementalPoolsToDraft
 	jr c, .fail_a
 .do_seal_d3
-	ld hl, sp + 2 ; callback below caller's saved SVBK
+	ld hl, sp + 4 ; callback below saved SVBK and commit flags
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -1555,12 +1596,20 @@ ENDR
 	jr nz, .latest_b
 	set 3, b
 .latest_b
+	ld hl, sp + 3
+	bit 7, [hl]
+	jr z, .clear_witness
+	set 2, b ; PC roots now identical; full envelopes may differ
+	jr .rebuild_map
+.clear_witness
 	call StorageV2_ClearWorkingWitness
+.rebuild_map
 	ld a, b
 	call StorageV2_BuildAllocationMap
 	jr c, .fail_dir
 	pop af
 	ldh [rSVBK], a
+	pop de ; discard commit flags
 	pop hl ; discard callback
 	xor a
 	ret
@@ -1575,6 +1624,7 @@ ENDR
 	ld [MBC3SRamBank], a
 	pop af
 	ldh [rSVBK], a
+	pop de ; discard commit flags
 	pop hl ; discard callback
 	ld a, b
 	scf
@@ -2105,8 +2155,8 @@ StorageV2_ColdLoadSelect::
 
 ; Cold-load only: PARITY+32 holds the selected, fully validated Core epoch.
 ; Retains the approved D2 <= Core selection rule and all committed bytes.
-; A strictly older WON_CHALLENGE is a stale entitlement: Core has already
-; advanced through a receipt/New Game. Preserve history but close that claim.
+; Strictly older active/claimable states are stale: Core has already advanced
+; through a receipt/New Game. Preserve history, closing resume/claim paths.
 StorageV2_SuppressReplayedReward:
 	ld a, [V2_DOM_D2_SEL]
 	rlca
@@ -2132,8 +2182,10 @@ StorageV2_SuppressReplayedReward:
 	ld [MBC3SRamBank], a
 	ld hl, sV2StorageTower
 	ld a, [hl]
-	cp BATTLETOWER_WON_CHALLENGE
-	jr nz, .done
+	cp BATTLETOWER_SAVED_AND_LEFT
+	jr c, .done
+	cp BATTLETOWER_RECEIVED_REWARD
+	jr nc, .done
 	ld a, BATTLETOWER_RECEIVED_REWARD
 	call StorageV2_WriteCheckedHLI
 	ret c

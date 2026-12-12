@@ -26,6 +26,26 @@ StorageV2_TestFactoryCapture::
 	ld a, [V2_CANDIDATE_ENTRY]
 	xor 1
 	farjp StorageCaptureFactorySnapshot
+StorageV2_TestPaletteCapture::
+	ld a, [V2_CANDIDATE_ENTRY]
+	xor 1
+	farjp StorageCapturePalettes
+StorageV2_TestHallCapture::
+	ld a, [$d604]
+	ld b, a
+	ld a, [$d603]
+	ld c, a
+	ld de, wOTPartyMons
+	ld a, [V2_CANDIDATE_ENTRY]
+	xor 1
+	farjp StorageCaptureHallTeam
+StorageV2_TestHallInduction::
+	ld a, [$d604]
+	ld b, a
+	ld de, wOTPartyMons
+	ld a, [V2_CANDIDATE_ENTRY]
+	xor 1
+	farjp StorageStageHallInduction
 
 SECTION "S3 Far Call Vector", ROM0[$8]
 FarCall::
@@ -59,3 +79,7 @@ INCLUDE "engine/pc/storage_game.asm"
 INCLUDE "engine/pc/storage_factory.asm"
 INCLUDE "engine/pc/storage_v2_factory.asm"
 INCLUDE "engine/pc/storage_factory_snapshots.asm"
+INCLUDE "engine/pc/storage_v2_owners.asm"
+INCLUDE "engine/pc/storage_other_owners.asm"
+INCLUDE "engine/pc/storage_v2_hall.asm"
+INCLUDE "engine/pc/storage_hall.asm"

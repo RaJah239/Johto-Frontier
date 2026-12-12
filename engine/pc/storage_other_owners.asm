@@ -3,14 +3,22 @@
 ; handles. Live adapters freeze WRAM1 and its mapping for their duration.
 
 StorageOffsetPointer:
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	jmp StorageV2_OwnerOffsetPointer
+ELSE
 	call StorageImageBase
 	add hl, de
 	ret
+ENDC
 
 StorageCheckDirectoryMetadata:
 	ld de, $e1c + 23
 	call StorageOffsetPointer
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ld c, V2_NUM_BOXES
+ELSE
 	ld c, 16
+ENDC
 .box
 	push hl
 	ld b, 9
@@ -37,6 +45,9 @@ StorageCheckDirectoryMetadata:
 	ret
 
 StorageCapturePalettes::
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	jmp StorageV2_CapturePalettes
+ELSE
 	call StorageSelectImage
 	ret c
 	call StorageRequireInvalidImage
@@ -102,6 +113,7 @@ StorageCapturePalettes::
 	jr c, .entry
 	ld a, [STORAGE_TARGET]
 	jr StorageCheckPalettes
+ENDC
 
 StoragePalettePointer:
 	ld de, $ba3
@@ -386,6 +398,9 @@ StorageMailItems:
 	INCLUDE "data/items/mail_item_list.asm"
 
 ; A image, B species mode, C message, DE frozen 47-byte live buffer.
+; V2 mail producers update the working mail before the D3 transaction; the
+; post-pool Core overlay API intentionally excludes directory/mail writes.
+IF !DEF(STORAGE_SPLIT_DOMAINS)
 StorageCaptureMailMessage::
 	ld hl, 47
 	call StorageCheckLiveBuffer
@@ -462,6 +477,7 @@ StorageCaptureMailMessage::
 .reject
 	pop hl
 	ret
+ENDC
 
 StorageLoadMailMessage::
 	ld hl, 47
@@ -541,6 +557,8 @@ StorageCheckTower::
 	ret
 
 ; A image, B species mode, DE frozen legacy 14-byte Tower payload.
+; V2 gameplay uses the retained 20-byte canonical working Tower state.
+IF !DEF(STORAGE_SPLIT_DOMAINS)
 StorageCaptureTower::
 	ld hl, 14
 	call StorageCheckLiveBuffer
@@ -641,6 +659,7 @@ StorageLoadTower::
 	ret
 
 ; DE points into frozen WRAM1; HL is the complete bounded byte length.
+ENDC
 ; Preserve BC/DE. SRAM, ROM and fixed/other banks are never live buffers.
 StorageCheckLiveBuffer:
 	push bc

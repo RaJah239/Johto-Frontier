@@ -2,6 +2,8 @@
 
 Current: **S3 authorised and in progress; S2g accepted at `0d6f7d832`.** See the S3 progress section for the current integration handoff. Final performance/full-game acceptance remains open; earlier design projections and milestone evidence are historical.
 
+Latest S3 owner/scoped checkpoint: palette and Hall serializers use intended-byte CRC streams and checked writes; inherited Hall relocation retains the independent original checksum contribution, so a late draft fault cannot become trusted. Selected-domain offset adapters cover new 18-box metadata/mail and TF history. Scoped Core transactions inherit committed directory/mail/pools, preserve uncommitted W and its witness, and refuse without a committed source. Allocator identical-root status does not bypass full source-envelope checks. Stale D2 states 1..3 close after a strictly newer paid/reset Core epoch, avoiding both reward replay and stale resume; 24 recovery cases retain same-epoch progress and test rollover. Current suites: 175 S3, 168 V2, 303 legacy, 2 smoke all pass. These are assembly fixtures, not actual game integration. Latest component timing, exact fixture memory/hashes and remaining caller defects are recorded in progress and the refreshed benchmark JSON; no final saving target or integrated regression is accepted.
+
 ## Baseline verification (S0)
 Verified against the actual repository on branch `research/storage-360` (branched from `7cb88016b`, preserving `codex/16bit-migration` and tag `16bit-migration-complete`):
 - Accepted implementation tag: `16bit-migration-complete` → `4e10873b190b1cb7df531f27f21b14256ccf1e47`

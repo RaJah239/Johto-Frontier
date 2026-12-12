@@ -114,6 +114,9 @@ StorageHallLiveMemberPointer:
 
 ; A target, B species mode, C latest0/first1, DE frozen display104.
 StorageCaptureHallTeam::
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	jmp StorageV2_CaptureHallTeam
+ELSE
 	ld hl, 104
 	call StorageCheckLiveBuffer
 	ret c
@@ -224,6 +227,7 @@ StorageCaptureHallTeam::
 	ret
 
 ; A image, C team, DE owned display104. Complete static preflight first.
+ENDC
 StorageLoadHallTeam::
 	ld hl, 104
 	call StorageCheckLiveBuffer
@@ -387,6 +391,11 @@ StorageStageHallInduction::
 	and a
 	pop de
 	jr z, .latest
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ld bc, 110
+	call StorageV2_CopyHallDraftSpan
+	ret c
+ELSE
 	ld b, 110
 .first
 	ld a, [hli]
@@ -395,6 +404,7 @@ StorageStageHallInduction::
 	inc de
 	dec b
 	jr nz, .first
+ENDC
 .latest
 	call StorageFactoryLivePointer
 	ld d, h

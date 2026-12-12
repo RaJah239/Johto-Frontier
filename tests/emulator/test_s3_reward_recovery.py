@@ -13,9 +13,10 @@ from test_storage_images import game_owner_fixture, install_storage_catalog
 
 
 @pytest.mark.parametrize("epoch", [1, 0xFFFFFFFF])
+@pytest.mark.parametrize("old_state", [1, 2, 3])
 @pytest.mark.parametrize("fault,expected", [("latest_d2", (1, 4)), ("before_core", (0, 3)),
                                           ("latest_core", (0, 3)), ("both_d2", (1, 0))])
-def test_s3_reward_recovery_keeps_payout_and_claim_state_consistent(epoch, fault, expected):
+def test_s3_reward_recovery_keeps_payout_and_claim_state_consistent(epoch, old_state, fault, expected):
     with Game(ROM) as g:
         clear_all_sram(g)
         call(g, "StorageV2_InitBoxes")
@@ -30,7 +31,7 @@ def test_s3_reward_recovery_keeps_payout_and_claim_state_consistent(epoch, fault
             write_sram(g, bank, base + 12, epoch.to_bytes(4, "little"))
             assert not call(g, "StorageV2_SealAndPublishD3", a=0)[0]
         tower_bank, tower = g.symbol("sV2StorageTower")
-        write_sram(g, tower_bank, tower, b"\3")  # WON_CHALLENGE, prize claimable
+        write_sram(g, tower_bank, tower, bytes([old_state]))
         assert not call(g, "StorageV2_CommitD2")[0]
         g.write("wBattlePoints", b"\1")  # the actual Core payout field
         write_sram(g, tower_bank, tower, b"\4")  # RECEIVED_REWARD
@@ -53,4 +54,4 @@ def test_s3_reward_recovery_keeps_payout_and_claim_state_consistent(epoch, fault
         # BattleTower1FReceptionistScript branches on state 3 directly to
         # Script_GivePlayerPointsThenPrize. A paid Core must not reopen it.
         assert not (points == 1 and challenge == 3), (points, challenge, selector)
-        assert (points, challenge) == expected
+        assert (points, challenge) == ((0, old_state) if expected[0] == 0 else expected)

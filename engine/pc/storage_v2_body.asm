@@ -313,6 +313,26 @@ ENDR
 	ld a, V2_ERR_WRITE_VERIFY
 	ret
 
+; Scoped Core commits inherit all directory/mail/suffix/parity bytes. The
+; active committed directory is the baseline, never the uncommitted W copy.
+StorageV2_CopyScopedBodyTail:
+	ld a, [V2_CANDIDATE_ENTRY]
+	call StorageV2_D3BankPtr
+	ld e, a
+	ld bc, sV2CoreImageADirectory - sV2CoreImageA
+	add hl, bc
+	ld a, l
+	ld [V2_DST_SLOT], a
+	ld a, h
+	ld [V2_DST_SLOT + 1], a
+	ld a, [V2_CANDIDATE_POOL]
+	call StorageV2_D3BankPtr
+	ld d, a
+	ld bc, sV2CoreImageADirectory - sV2CoreImageA
+	add hl, bc
+	ld bc, V2_CORE_IMAGE_SIZE - (sV2CoreImageADirectory - sV2CoreImageA)
+	jmp StorageV2_CopySRAMBytes
+
 ; D2 has two small overwrite spans. Compare old and intended data in STAGE's
 ; two halves, then patch the verified source CRC. Metadata in PARITY is untouched.
 StorageV2_D2WorkingDelta:

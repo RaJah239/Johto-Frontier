@@ -2,7 +2,14 @@
 ; zero-init XOR CRC stream before the header and finishes it after names.
 ; Codec operations and identity lookups between chunks never use CRC32.
 ; HL=absolute destination, BC=1..64 bytes intended in STAGE. Preserve BC/DE/HL.
+StorageV2_CoreWriteStaged:
+	xor a
+	ld [V2_STAGED_DOMAIN], a
+	jr StorageV2_FactoryWriteStaged.start
 StorageV2_FactoryWriteStaged:
+	ld a, 1
+	ld [V2_STAGED_DOMAIN], a
+.start
 	ld a, b
 	and a
 	jr nz, .bad
@@ -16,7 +23,14 @@ StorageV2_FactoryWriteStaged:
 	push hl
 	ld d, h
 	ld e, l
+	ld a, [V2_STAGED_DOMAIN]
+	and a
+	jr z, .core_offset
 	call StorageV2_FactoryOffsetFromDE
+	jr .offset_ready
+.core_offset
+	call StorageV2_CoreOffsetFromDE
+.offset_ready
 	push bc
 	push de
 	ld a, c
@@ -24,7 +38,7 @@ StorageV2_FactoryWriteStaged:
 	jr c, .first
 	ld c, 32
 .first
-	newfarcall StorageV2_TFOverlayChunk
+	call .write_chunk
 	pop de
 	pop bc
 	jr c, .done
@@ -50,7 +64,7 @@ StorageV2_FactoryWriteStaged:
 	add hl, de
 	ld d, h
 	ld e, l
-	newfarcall StorageV2_TFOverlayChunk
+	call .write_chunk
 	jr c, .done
 .success
 	xor a
@@ -59,12 +73,23 @@ StorageV2_FactoryWriteStaged:
 	pop de
 	pop bc
 	ret
+.write_chunk
+	ld a, [V2_STAGED_DOMAIN]
+	and a
+	jr z, .core_chunk
+	farjp StorageV2_TFOverlayChunk
+.core_chunk
+	farjp StorageV2_CoreOverlayChunk
 .bad
 	ld a, V2_ERR_BAD_SLOT
 	scf
 	ret
 
 ; DE absolute D2 address -> image-relative offset. Preserve BC/HL.
+StorageV2_CoreOffsetFromDE:
+	push hl
+	call StorageImageBase
+	jr StorageV2_FactoryOffsetFromDE.subtract
 StorageV2_FactoryOffsetFromDE:
 	push hl
 	ld hl, sV2TFImageA
@@ -74,6 +99,7 @@ StorageV2_FactoryOffsetFromDE:
 	jr nz, .base
 	ld hl, sV2TFImageB
 .base
+.subtract
 	ld a, e
 	sub l
 	ld e, a

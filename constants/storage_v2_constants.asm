@@ -41,7 +41,7 @@ DEF V2_RECLAIM_COUNT      EQU $d555 ;  2 B diagnostic counter
 DEF V2_INCR_UPDATES       EQU $d557 ;  2 B diagnostic counter (incremental bitmap updates)
 DEF V2_OLD_POOL           EQU $d559 ;  1 B previous slot pool during COW put
 DEF V2_OLD_ENTRY          EQU $d55a ;  1 B previous slot entry during COW put
-DEF V2_ALLOC_STATUS       EQU $d560 ;  1 B: bit7=valid, bit3=latest(A=1/B=0), bit2=mirrored, bit1=A, bit0=B
+DEF V2_ALLOC_STATUS       EQU $d560 ;  1 B: bit7=valid, bit3=latest(A=1/B=0), bit2=identical PC roots, bit1=A, bit0=B
 
 ; V2 owns these eight existing session bytes while the legacy engine is inactive.
 ; Two zero-initialized fixed-slot CRC32 contribution XORs for W minus active G.
@@ -54,6 +54,7 @@ DEF V2_BODY_CRC          EQUS "wStorageDraftCRC"     ; existing 4 B: unfinalised
 ; may use it as transient context until the post-publication map rebuild.
 DEF V2_CAPTURE_DOMAIN   EQU V2_BITMAP + 46 ; raw capture: 0 Core, 1 TF
 DEF V2_OVERLAY_DOMAIN   EQU V2_BITMAP + 47 ; chunk dispatcher: 0 Core, 1 TF
+DEF V2_STAGED_DOMAIN    EQU V2_BITMAP + 45 ; staged owner writer: 0 Core, 1 TF
 
 ; S2c error codes (Carry set, A = code)
 DEF V2_ERR_NEED_RECLAIM   EQU 1
