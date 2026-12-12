@@ -1,7 +1,9 @@
 ; Nonallocating storage identity adapters. These are isolated-only; the
 ; normal release still uses static IDs. An owner freezes its live fields
 ; and table for the entire capture. No ISR may use the shared stage.
+IF !DEF(STORAGE_OWNER_MODE)
 DEF STORAGE_OWNER_MODE EQU $d54f ; 0 static byte species, 1 frozen mapped IDs
+ENDC
 IF DEF(DYNAMIC_SPECIES)
 DEF STORAGE_LIVE_MAPPED EQU 1 ; the dynamic build's live cells are handles
 ENDC

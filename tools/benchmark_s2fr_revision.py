@@ -6,6 +6,7 @@ Only synthetic, in-memory cartridge saves are used. No tracked source is replace
 import hashlib
 import json
 from pathlib import Path
+import re
 import statistics
 import subprocess
 import sys
@@ -102,7 +103,24 @@ def footprint(rom):
     symbols = _parse_syms(rom.with_suffix(".sym"))
     result = {name: symbols[f"StorageV2_{name}End"][1] - symbols[f"StorageV2_{name}Start"][1]
               for name in ("Pools", "Alloc", "Dir", "PoolCRC", "Domains")}
-    result["ROMX_bank_117_used"] = symbols["StorageV2_DomainsEnd"][1] - 0x4000
+    # S3 adds serializer shims after DomainsEnd: count every linked section,
+    # rather than treating that label as the end of the entire bank.
+    map_text = rom.with_suffix(".map").read_text()
+    selected, used = False, 0
+    for line in map_text.splitlines():
+        if line == "ROMX bank #117:":
+            selected = True
+            continue
+        if selected and line and not line[0].isspace():
+            break
+        if selected:
+            section = re.search(r"SECTION:.*\(\$([0-9a-f]+) bytes\)", line)
+            if section:
+                used += int(section[1], 16)
+    assert selected
+    result["ROMX_bank_117_used"] = used
+    result["ROM0_used"] = int(re.search(r"ROM0: (\d+) bytes used", map_text)[1])
+    result["ROMX_total_used"] = int(re.search(r"ROMX: (\d+) bytes used", map_text)[1])
     result["ROM_SHA256"] = hashlib.sha256(rom.read_bytes()).hexdigest()
     return result
 

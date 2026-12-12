@@ -13,6 +13,8 @@ from harness import Game
 from test_s2b_layout_pools import V2_ROM
 from test_s2c_alloc_cow import invoke_v2, read_sram, read_wram5
 from test_s3_core_overlay import prepare
+from test_s3_game_owner import ROM as GAME_ROM, call as owner_call
+from test_storage_images import game_owner_fixture, install_storage_catalog
 
 
 def main():
@@ -38,9 +40,27 @@ def main():
         rows[f"WRAM{bank}_{length}_byte_overlay"] = {
             "min": min(values), "median": statistics.median(values), "max": max(values),
             "frames": statistics.median(values) / 140448}
-    print(json.dumps({"scope": __doc__, "repetitions": 3, "cycles_per_frame": 140448,
+    owner_cycles = []
+    for _ in range(3):
+        with Game(GAME_ROM) as g:
+            g.gb.rtc_lock_experimental(True)
+            bank, base, _ = prepare(g)
+            install_storage_catalog(g)
+            game_owner_fixture(g)
+            result = owner_call(g, "StorageCaptureGame", a=0, bc=0)
+            assert not result[0]
+            body = read_sram(g, bank, base + 32, 5349)
+            crc = int.from_bytes(read_wram5(g, g.symbol("wStorageDraftCRC")[1], 4), "little")
+            assert crc ^ 0xFFFFFFFF == zlib.crc32(body)
+            owner_cycles.append(result[-1])
+    rows["Game_owner_static_six_with_canonicalisation"] = {
+        "min": min(owner_cycles), "median": statistics.median(owner_cycles), "max": max(owner_cycles),
+        "frames": statistics.median(owner_cycles) / 140448}
+    print(json.dumps({"scope": "Byte-stream and Game-owner components only; no full-game UI/manual save timing",
+                      "repetitions": 3, "cycles_per_frame": 140448,
                       "cpu": "CGB double speed", "rtc": "locked",
-                      "memory": footprint(V2_ROM), "components": rows}, indent=2))
+                      "memory": footprint(V2_ROM), "game_owner_fixture_memory": footprint(GAME_ROM),
+                      "components": rows}, indent=2))
 
 
 if __name__ == "__main__":

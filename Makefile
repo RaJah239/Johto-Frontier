@@ -132,8 +132,15 @@ tests/storage/storage.gbc: tests/storage/ram.o tests/storage/driver.o tests/stor
 
 # Isolated Candidate D (S2b+) experimental storage prototype cartridge.
 .PHONY: storage-s3-test
-storage-s3-test: tests/storage/storage_v2.gbc
-	$(TEST_PYTHON) -m pytest -q tests/emulator/test_s3_core_overlay.py
+storage-s3-test: tests/storage/storage_v2.gbc tests/storage/storage_v2_game.gbc
+	$(TEST_PYTHON) -m pytest -q tests/emulator/test_s3_core_overlay.py tests/emulator/test_s3_game_owner.py
+
+tests/storage/driver_v2_game.o: tests/storage/driver_v2_game.asm $$(shell tools/scan_includes tests/storage/driver_v2_game.asm) $$(preinclude_deps) | rgbdscheck.o
+	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
+
+tests/storage/storage_v2_game.gbc: tests/storage/ram_v2.o tests/storage/driver_v2_game.o tests/storage/base_data.o
+	$(RGBLINK) -n tests/storage/storage_v2_game.sym -m tests/storage/storage_v2_game.map -l tests/storage/layout.link -o $@ $^
+	$(RGBFIX) -Cjv -t JF_STORAGE_V2 -m 0x10 -r 3 -p 0 $@
 
 .PHONY: storage-v2-test
 storage-v2-test: tests/storage/storage.gbc tests/storage/storage_v2.gbc

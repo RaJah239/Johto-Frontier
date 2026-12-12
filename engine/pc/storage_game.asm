@@ -2,9 +2,17 @@
 ; full capture while WRAM1 contains Factory rentals. Scoped transactions
 ; copy the selected game's serialized bytes instead. No live mutation on
 ; capture. All offsets derive from the unchanged production RAM symbols.
+IF DEF(STORAGE_SPLIT_DOMAINS)
+DEF STORAGE_GAME_CONTEXT EQU V2_STAGE + 59
+DEF STORAGE_GAME_COUNT EQU V2_STAGE + 58
+DEF STORAGE_GAME_INDEX EQU V2_STAGE + 57
+DEF STORAGE_GAME_OFFSET EQU V2_CORE_HDR_SIZE
+ELSE
 DEF STORAGE_GAME_CONTEXT EQU $d559 ; 0 normal, 1..6 hidden contest length
 DEF STORAGE_GAME_COUNT EQU $d55a
 DEF STORAGE_GAME_INDEX EQU $d55b
+DEF STORAGE_GAME_OFFSET EQU $27
+ENDC
 DEF STORAGE_GAME_SEEN EQU $db85
 DEF STORAGE_GAME_HIGHS EQU STORAGE_GAME_SEEN + 64
 assert wSelectedFollower + 1 == STORAGE_GAME_SEEN
@@ -26,6 +34,13 @@ StorageCaptureGame::
 	ld [STORAGE_GAME_CONTEXT], a
 	call StorageRequireInvalidImage
 	ret c
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ld hl, wPlayerData
+	ld de, STORAGE_GAME_OFFSET
+	ld bc, wPokemonDataEnd - wPlayerData
+	newfarcall StorageV2_CaptureCoreWRAM1
+	ret c
+ELSE
 	ld hl, wPlayerData
 	call StorageGamePointer
 	ld d, h
@@ -57,6 +72,7 @@ ENDR
 	jr nz, .copy_tail
 	ld a, 5
 	ldh [rSVBK], a
+ENDC
 	jr .highs
 .zero
 	xor a
@@ -66,10 +82,18 @@ ENDR
 	jr nz, .zero_loop
 	ret
 .highs
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ld de, (STORAGE_GAME_OFFSET + STORAGE_GAME_HIGHS - wPlayerData) & $ffff
+	ld bc, 55
+	xor a
+	newfarcall StorageV2_CaptureCoreFill
+	ret c
+ELSE
 	ld hl, STORAGE_GAME_HIGHS
 	call StorageGamePointer
 	ld b, 55
 	call .zero
+ENDC
 	ld hl, wPartyCount
 	call StorageReadLiveByte
 	cp 7
@@ -132,6 +156,9 @@ ENDC
 	ld e, l
 .write
 	call StorageWriteGameWord
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ret c
+ENDC
 	ld hl, STORAGE_GAME_INDEX
 	inc [hl]
 	ld a, [hl]
@@ -225,7 +252,13 @@ ENDC
 	add hl, de
 	call StorageGamePointer
 .write_tag_value
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ld a, b
+	call StorageV2_GameWriteByte
+	ret c
+ELSE
 	ld [hl], b
+ENDC
 	ld hl, STORAGE_GAME_INDEX
 	inc [hl]
 	ld a, [hl]
@@ -998,6 +1031,9 @@ StorageSelectImage:
 StorageImageBase:
 	ld hl, $a000
 	ld a, [STORAGE_TARGET]
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ld [MBC3SRamBank], a
+ENDC
 	and a
 	ret nz
 	ld hl, $a600
@@ -1014,9 +1050,12 @@ StorageRequireInvalidImage:
 	ret
 StorageGamePointer:
 	push de
-	ld de, ($27 - wPlayerData) & $ffff
+	ld de, (STORAGE_GAME_OFFSET - wPlayerData) & $ffff
 	add hl, de
 	ld a, [STORAGE_TARGET]
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ld [MBC3SRamBank], a
+ENDC
 	and a
 	ld de, $a000
 	jr nz, .add
@@ -1057,7 +1096,13 @@ StorageWriteGameWord:
 	call StorageGameLiveFieldPointer
 	call StorageGamePointer
 .write_low
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ld a, e
+	call StorageV2_GameWriteByte
+	ret c
+ELSE
 	ld [hl], e
+ENDC
 	push de
 	ld hl, STORAGE_GAME_HIGHS
 	ld e, c
@@ -1066,8 +1111,13 @@ StorageWriteGameWord:
 	pop de
 	call StorageGamePointer
 .write_high
+IF DEF(STORAGE_SPLIT_DOMAINS)
+	ld a, d
+	jmp StorageV2_GameWriteByte
+ELSE
 	ld [hl], d
 	ret
+ENDC
 StorageGameFieldIsMove:
 	ld a, c
 .mod
