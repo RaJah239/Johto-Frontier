@@ -789,7 +789,15 @@ StorageV2_EnsureD2FallbackSafe:
 ; sV2StorageFactoryControls (12 B) and sV2StorageTower (20 B), writes header+CRC32,
 ; read-back verifies, and atomically flips CommitByte $a5.
 ; Preserves rSVBK. Restores MBC3SRamBank = 1.
+; Optional same-bank frozen-snapshot serializer, with D3's callback contract.
+; Runs after header/epoch construction, so PARITY scratch is then released.
+StorageV2_CommitD2Captured::
+	push hl
+	jr StorageV2_CommitD2.start
 StorageV2_CommitD2::
+	ld hl, 0
+	push hl
+.start
 	ld b, a
 	ldh a, [rSVBK]
 	push af
@@ -966,12 +974,26 @@ ENDR
 	ld a, [V2_BOX_COUNT]
 	and 1
 	call StorageV2_WriteCheckedHLI ; flags
-	jr c, .fail_write_pop
+	jmp c, .fail_write_pop
 	xor a
 	ld [hl], a ; CommitByte = 0
 	cp [hl]
-	jr nz, .fail_write_pop
+	jmp nz, .fail_write_pop
 	pop hl
+	; Optional intended snapshot overlays; header metadata is already durable
+	; in the invalid draft, so callbacks may freely use PARITY scratch.
+	ld hl, sp + 2
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, h
+	or l
+	jr z, .capture_done
+	call _hl_
+	jr c, .fail_a
+.capture_done
+	call StorageV2_CheckTFOverlayTarget
+	jr c, .fail_a
 	; Publish intended CRC, then independently verify the actual SRAM payload.
 FOR s2g_byte, 0, 4
 	ld a, [V2_BODY_CRC + s2g_byte]
@@ -1025,6 +1047,7 @@ ENDR
 	ld [MBC3SRamBank], a
 	pop af
 	ldh [rSVBK], a
+	pop hl ; discard callback
 	xor a
 	ret
 .fail_write_pop
@@ -1040,6 +1063,7 @@ ENDR
 	ld [MBC3SRamBank], a
 	pop af
 	ldh [rSVBK], a
+	pop hl ; discard callback
 	ld a, b
 	scf
 	ret
@@ -1865,6 +1889,27 @@ StorageV2_ColdLoadSelect::
 	jmp c, .no_valid_d3
 
 	; --- Step 2: Validate D2A & D2B with Epoch-Gated Filter (D2.CoreEpoch <= D3.CoreEpoch) ---
+	; Disposable working controls are never a fallback when both envelopes fail.
+	ld a, BANK(sV2StorageFactoryControls)
+	ld [MBC3SRamBank], a
+	ld hl, sV2StorageFactoryControls
+	ld c, 12
+.clear_factory
+	xor a
+	call StorageV2_WriteCheckedHLI
+	jmp c, .no_valid_d3
+	dec c
+	jr nz, .clear_factory
+	ld a, BANK(sV2StorageTower)
+	ld [MBC3SRamBank], a
+	ld hl, sV2StorageTower
+	ld c, 20
+.clear_tower
+	xor a
+	call StorageV2_WriteCheckedHLI
+	jmp c, .no_valid_d3
+	dec c
+	jr nz, .clear_tower
 	xor a
 	call StorageV2_ValidateD2
 	jr c, .d2_a_bad
@@ -1981,6 +2026,10 @@ StorageV2_ColdLoadSelect::
 	ld bc, 20
 	call StorageV2_CopySRAMBytes
 	jr c, .no_valid_d3
+	; Epoch advances only after a reward receipt or authorised New Game. An
+	; older claimable facility state cannot reopen a prize in the newer Core.
+	call StorageV2_SuppressReplayedReward
+	jr c, .no_valid_d3
 .d2_done
 
 	; --- Step 3: Validate D1A (0) and D1B (1) ---
@@ -2051,6 +2100,46 @@ StorageV2_ColdLoadSelect::
 	ldh [rSVBK], a
 	ld a, V2_ERR_NO_VALID_IMAGE
 	scf
+	ret
+
+; Cold-load only: PARITY+32 holds the selected, fully validated Core epoch.
+; Retains the approved D2 <= Core selection rule and all committed bytes.
+; A strictly older WON_CHALLENGE is a stale entitlement: Core has already
+; advanced through a receipt/New Game. Preserve history but close that claim.
+StorageV2_SuppressReplayedReward:
+	ld a, [V2_DOM_D2_SEL]
+	rlca
+	and 1
+	call StorageV2_D2BankPtr
+	ld [MBC3SRamBank], a
+	ld de, 10
+	add hl, de
+	ld de, V2_PARITY + 8
+	ld c, 4
+.epoch
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .epoch
+	ld hl, V2_PARITY + 32
+	ld de, V2_PARITY + 8
+	call StorageV2_CompareU32Mod
+	ret c ; impossible after the compatibility filter; refuse if it changes
+	jr z, .done
+	ld a, BANK(sV2StorageTower)
+	ld [MBC3SRamBank], a
+	ld hl, sV2StorageTower
+	ld a, [hl]
+	cp BATTLETOWER_WON_CHALLENGE
+	jr nz, .done
+	ld a, BATTLETOWER_RECEIVED_REWARD
+	call StorageV2_WriteCheckedHLI
+	ret c
+.done
+	ld a, 1
+	ld [MBC3SRamBank], a
+	xor a
 	ret
 
 StorageV2_DomainsEnd::

@@ -50,6 +50,10 @@ DEF V2_WORKING_WITNESS    EQUS "wStorageSessionGen" ; 8 B through wStorageSessio
 assert wStorageSessionCRC == V2_WORKING_WITNESS + 4
 DEF V2_STREAM_MODE       EQUS "wStorageSessionFlags" ; existing byte: bit1=patch intended D3 parity
 DEF V2_BODY_CRC          EQUS "wStorageDraftCRC"     ; existing 4 B: unfinalised intended-body CRC
+; Per-directory bitmap is released after pool preparation. Owner callbacks
+; may use it as transient context until the post-publication map rebuild.
+DEF V2_CAPTURE_DOMAIN   EQU V2_BITMAP + 46 ; raw capture: 0 Core, 1 TF
+DEF V2_OVERLAY_DOMAIN   EQU V2_BITMAP + 47 ; chunk dispatcher: 0 Core, 1 TF
 
 ; S2c error codes (Carry set, A = code)
 DEF V2_ERR_NEED_RECLAIM   EQU 1

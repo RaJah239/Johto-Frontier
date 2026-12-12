@@ -61,6 +61,11 @@ StorageV2_TestCoreCaptureFail::
 	ld a, V2_ERR_WRITE_VERIFY
 	scf
 	ret
+StorageV2_TestTFCapture::
+	ld hl, $d000
+	ld de, V2_TF_HDR_SIZE
+	ld bc, 856
+	jmp StorageV2_CaptureTFWRAM1
 
 SECTION "Storage Pointer Failure", ROM0[$300]
 IndexFailure:

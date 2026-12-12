@@ -14,6 +14,7 @@ from test_s2b_layout_pools import V2_ROM
 from test_s2c_alloc_cow import invoke_v2, read_sram, read_wram5
 from test_s3_core_overlay import prepare
 from test_s3_game_owner import ROM as GAME_ROM, call as owner_call
+from test_s3_tf_overlay import unsealed as prepare_tf
 from test_storage_images import game_owner_fixture, install_storage_catalog
 
 
@@ -56,6 +57,25 @@ def main():
     rows["Game_owner_static_six_with_canonicalisation"] = {
         "min": min(owner_cycles), "median": statistics.median(owner_cycles), "max": max(owner_cycles),
         "frames": statistics.median(owner_cycles) / 140448}
+    tf_cycles = []
+    for _ in range(3):
+        with Game(V2_ROM) as g:
+            g.gb.rtc_lock_experimental(True)
+            bank, base = prepare_tf(g)
+            data = random.Random(0x53_D200).randbytes(856)
+            g.gb.memory[0xFF70] = 1
+            g.gb.memory[0xD000:0xD000 + len(data)] = data
+            g.gb.memory[0xFF70] = 5
+            result = invoke_v2(g, "StorageV2_CaptureTFWRAM1", hl=0xD000, bc=856, de=20, double_speed=True)
+            assert not result[0]
+            raw = read_sram(g, bank, base, 916)
+            assert raw[20:876] == data
+            crc = int.from_bytes(read_wram5(g, g.symbol("wStorageDraftCRC")[1], 4), "little")
+            assert crc ^ 0xFFFFFFFF == zlib.crc32(raw[:14] + raw[20:])
+            tf_cycles.append(result[-1])
+    rows["WRAM1_856_byte_TF_overlay"] = {
+        "min": min(tf_cycles), "median": statistics.median(tf_cycles), "max": max(tf_cycles),
+        "frames": statistics.median(tf_cycles) / 140448}
     print(json.dumps({"scope": "Byte-stream and Game-owner components only; no full-game UI/manual save timing",
                       "repetitions": 3, "cycles_per_frame": 140448,
                       "cpu": "CGB double speed", "rtc": "locked",

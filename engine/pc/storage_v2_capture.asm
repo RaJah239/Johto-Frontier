@@ -8,14 +8,23 @@
 StorageV2_CaptureCoreFill::
 	ld [V2_STAGE + 42], a ; intended constant, e.g. zeroed canonical high bytes
 	xor a
+	ld [V2_CAPTURE_DOMAIN], a
 	ld [V2_STAGE + 41], a ; source mode 0 = constant
 	ld hl, 0
 	push hl
 	jr StorageV2_CaptureCoreWRAM1.source_ok
+StorageV2_CaptureTFWRAM1::
+	ld a, 1
+	ld [V2_CAPTURE_DOMAIN], a
+	jr StorageV2_CaptureCoreWRAM1.start
 StorageV2_CaptureCoreWRAM2::
+	xor a
+	ld [V2_CAPTURE_DOMAIN], a
 	ld a, 2
 	jr StorageV2_CaptureCoreWRAM1.start
 StorageV2_CaptureCoreWRAM1::
+	xor a
+	ld [V2_CAPTURE_DOMAIN], a
 	ld a, 1
 .start
 	ld [V2_STAGE + 41], a
@@ -33,14 +42,32 @@ StorageV2_CaptureCoreWRAM1::
 	and a
 	jmp nz, .bad_pop
 .source_ok
+	ld a, [V2_CAPTURE_DOMAIN]
+	and a
+	jr z, .core_range
+	call StorageV2_CheckTFOverlayRange
+	jr .range_checked
+.core_range
 	call StorageV2_CheckCoreOverlayRange
+.range_checked
 	jmp c, .bad_pop
 	; HL now holds the exclusive target end. Tail includes generation parity.
+	ld a, [V2_CAPTURE_DOMAIN]
+	and a
+	jr z, .core_tail
+	ld a, LOW(V2_TF_IMAGE_SIZE)
+	sub l
+	ld [V2_STAGE + 38], a
+	ld a, HIGH(V2_TF_IMAGE_SIZE)
+	sbc h
+	jr .tail_high
+.core_tail
 	ld a, LOW(V2_CORE_IMAGE_SIZE)
 	sub l
 	ld [V2_STAGE + 38], a
 	ld a, HIGH(V2_CORE_IMAGE_SIZE)
 	sbc h
+.tail_high
 	ld [V2_STAGE + 39], a
 	pop hl
 	ld a, l
@@ -55,7 +82,14 @@ StorageV2_CaptureCoreWRAM1::
 	ld [V2_STAGE + 36], a
 	ld a, b
 	ld [V2_STAGE + 37], a
+	ld a, [V2_CAPTURE_DOMAIN]
+	and a
+	jr z, .core_begin
+	call StorageV2_TFOverlayBegin
+	jr .begun
+.core_begin
 	call StorageV2_CoreOverlayBegin
+.begun
 	ret c
 .chunk
 	ld a, [V2_STAGE + 37]
@@ -122,7 +156,14 @@ StorageV2_CaptureCoreWRAM1::
 	ld a, [V2_STAGE + 35]
 	ld d, a
 	; B=0, C=chunk length. CRC state continues across chunks.
+	ld a, [V2_CAPTURE_DOMAIN]
+	and a
+	jr z, .core_chunk
+	call StorageV2_TFOverlayChunk
+	jr .chunk_written
+.core_chunk
 	call StorageV2_CoreOverlayChunk
+.chunk_written
 	ret c
 	ld a, [V2_STAGE + 40]
 	ld e, a
