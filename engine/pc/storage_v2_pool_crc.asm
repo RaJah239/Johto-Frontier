@@ -558,6 +558,11 @@ StorageV2_ApplyIncrementalPoolsToDraft::
 	ld de, 24
 .c_off_ok
 	add hl, de
+	ld a, [V2_STREAM_MODE]
+	bit 2, a
+	jr z, .crc_source_ready
+	call StorageV2_HeaderPoolPointer
+.crc_source_ready
 	ld de, V2_STAGE + 50
 	ld c, 4
 .ld_crc
@@ -595,6 +600,7 @@ StorageV2_ApplyIncrementalPoolsToDraft::
 	call StorageV2_CheckWorkingPoolWitness
 	ret c
 .store_pool_meta
+	call StorageV2_SaveIntendedPoolCRC
 	; Store updated Pool{p}CRC32 (V2_STAGE+50..53) and Parity{p} (V2_PARITY) back into draft
 	ld a, [V2_STAGE + 61]
 	call StorageV2_D3BankPtr

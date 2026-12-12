@@ -12,6 +12,122 @@ FOR s2g_byte, 0, 4
 ENDR
 	ret
 
+; HL=16 stack bytes owned by CommitD3 until it returns. Capture expected
+; generation/epoch from WRAM and inherited Pool CRCs from the verified source,
+; before writing the draft. Callbacks later reuse the two pointer aliases.
+StorageV2_InitHeaderShadow:
+	ld a, l
+	ld [V2_HEADER_SHADOW_LO], a
+	ld a, h
+	ld [V2_HEADER_SHADOW_HI], a
+	ld de, V2_PARITY + 8
+	ld b, 8
+.generation
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec b
+	jr nz, .generation
+	ld a, [V2_DOM_D3_SEL]
+	and 3
+	jr z, .empty
+	push hl
+	ld a, [V2_CANDIDATE_POOL]
+	call StorageV2_D3BankPtr
+	ld [MBC3SRamBank], a
+	ld bc, 20
+	add hl, bc
+	pop de
+	ld b, 8
+.inherited
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .inherited
+	ret
+.empty
+	ld b, 8
+	xor a
+.zero
+	ld [hli], a
+	dec b
+	jr nz, .zero
+	ret
+
+; Current pool's trusted CRC shadow. Only used before the owner callback.
+StorageV2_HeaderPoolPointer:
+	ld a, [V2_STAGE + 58]
+	add a
+	add a
+	add 8
+	ld c, a
+	ld b, 0
+	ld a, [V2_HEADER_SHADOW_LO]
+	ld l, a
+	ld a, [V2_HEADER_SHADOW_HI]
+	ld h, a
+	add hl, bc
+	ret
+
+StorageV2_SaveIntendedPoolCRC:
+	ld a, [V2_STREAM_MODE]
+	bit 2, a
+	ret z
+	call StorageV2_HeaderPoolPointer
+	ld de, V2_STAGE + 50
+	ld b, 4
+.copy
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec b
+	jr nz, .copy
+	ret
+
+; HL=16-byte intended shadow; DE=result. Build the complete expected header
+; in 28 temporary stack bytes, including the final independently derived body
+; CRC. Never rebaseline metadata from a possibly damaged unpublished draft.
+StorageV2_IntendedHeaderCRC16:
+	ld b, h
+	ld c, l
+	add sp, -28
+	ld hl, sp + 0
+	push bc
+	ld de, V2_MagicD3
+	ld b, 8
+.magic
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec b
+	jr nz, .magic
+	pop de
+	ld b, 8
+.generation
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec b
+	jr nz, .generation
+FOR s3_header_byte, 0, 4
+	ld a, [V2_BODY_CRC + s3_header_byte]
+	cpl
+	ld [hli], a
+ENDR
+	ld b, 8
+.pools
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec b
+	jr nz, .pools
+	ld hl, sp + 0
+	ld bc, 28
+	call PackedPC45_CRC16
+	add sp, 28
+	ret
+
 ; Append the XOR contribution of generated/old parity at its body position.
 ; STAGE+58 = pool (0: 45 trailing bytes, 1: no trailing bytes).
 StorageV2_PatchParityCRC:
@@ -38,7 +154,7 @@ ENDR
 	ld bc, V2_RECORD_SIZE
 	call StorageCRC32ShiftZeros
 .xor
-	jr StorageV2_XorBodyCRC
+	jmp StorageV2_XorBodyCRC
 
 ; Only changed pool membership can alter its parity. Avoid hashing identical
 ; old/new parity in the common unchanged/directory-only path.

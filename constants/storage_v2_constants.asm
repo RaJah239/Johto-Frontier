@@ -48,13 +48,17 @@ DEF V2_ALLOC_STATUS       EQU $d560 ;  1 B: bit7=valid, bit3=latest(A=1/B=0), bi
 ; Never reconstructed from uncommitted SRAM; reset only on init/load/abort/commit.
 DEF V2_WORKING_WITNESS    EQUS "wStorageSessionGen" ; 8 B through wStorageSessionCRC
 assert wStorageSessionCRC == V2_WORKING_WITNESS + 4
-DEF V2_STREAM_MODE       EQUS "wStorageSessionFlags" ; existing byte: bit1=patch intended D3 parity
+DEF V2_STREAM_MODE       EQUS "wStorageSessionFlags" ; bit1=patch intended D3 parity, bit2=intended header active
 DEF V2_BODY_CRC          EQUS "wStorageDraftCRC"     ; existing 4 B: unfinalised intended-body CRC
 ; Per-directory bitmap is released after pool preparation. Owner callbacks
 ; may use it as transient context until the post-publication map rebuild.
 DEF V2_CAPTURE_DOMAIN   EQU V2_BITMAP + 46 ; raw capture: 0 Core, 1 TF
 DEF V2_OVERLAY_DOMAIN   EQU V2_BITMAP + 47 ; chunk dispatcher: 0 Core, 1 TF
 DEF V2_STAGED_DOMAIN    EQU V2_BITMAP + 45 ; staged owner writer: 0 Core, 1 TF
+; Only during D3 pool preparation, before owner callbacks reuse these bytes.
+; Points to the 16-byte intended generation/epoch/pool header on the stack.
+DEF V2_HEADER_SHADOW_LO EQUS "wStorageSessionBank"
+DEF V2_HEADER_SHADOW_HI EQUS "wStorageSessionMagic"
 
 ; S2c error codes (Carry set, A = code)
 DEF V2_ERR_NEED_RECLAIM   EQU 1

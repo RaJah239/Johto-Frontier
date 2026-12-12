@@ -17,7 +17,7 @@ def test_s2g_intended_body_crc_matches_written_image():
         invoke_v2(g, "StorageV2_InitBoxes")
         invoke_v2(g, "StorageV2_WriteBoxSlot", bc=0x0101, hl=V2_STAGE, data=make_test_mon(512))
         observed = []
-        bank, pc = g.symbol("StorageV2_SealStreamedD3")
+        bank, pc = g.symbol("StorageV2_SealStreamedD3Expected")
         def check(_):
             slot = g.gb.register_file.A
             rb, base = g.symbol("sV2CoreImageB" if slot else "sV2CoreImageA")
@@ -75,7 +75,7 @@ def test_s2g_late_destination_corruption_is_detected_before_publication(field):
         addresses = {"prefix": target + 32, "directory": directory + 23,
                      "mail": directory + 594, "suffix": directory + 594 + 769,
                      "parity": g.symbol("sV2CoreImageBParity")[1] + 89}
-        bank, pc = g.symbol("StorageV2_SealStreamedD3")
+        bank, pc = g.symbol("StorageV2_SealStreamedD3Expected")
         hits = []
         def corrupt(_):
             address = addresses[field]

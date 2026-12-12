@@ -18,6 +18,7 @@ class CycleProfile:
              "StorageV2_CopySRAMBytes", "StorageV2_CopySRAMBodyBytes",
              "StorageV2_WriteWorkingBodyDelta",
              "StorageV2_SealAndPublishD3", "StorageV2_SealStreamedD3",
+             "StorageV2_SealStreamedD3Expected",
              "StorageV2_ApplyIncrementalPoolsToDraft", "StorageV2_BuildAllocationMap",
              "StorageCRC32Update")
 

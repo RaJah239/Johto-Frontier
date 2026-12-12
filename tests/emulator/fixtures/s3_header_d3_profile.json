@@ -1,0 +1,48 @@
+{
+  "repetitions": 3,
+  "min_equals_median_equals_max": true,
+  "total_cycles": 2893224,
+  "frames": 20.599965823650034,
+  "stages": {
+    "StorageCRC32Update": {
+      "calls": 2,
+      "inclusive": 1322640,
+      "exclusive": 1322640
+    },
+    "StorageV2_ValidateD3": {
+      "calls": 1,
+      "inclusive": 784832,
+      "exclusive": 123512
+    },
+    "StorageV2_CopySRAMBytes": {
+      "calls": 3,
+      "inclusive": 343716,
+      "exclusive": 343716
+    },
+    "StorageV2_WriteWorkingBodyDelta": {
+      "calls": 1,
+      "inclusive": 331752,
+      "exclusive": 331752
+    },
+    "StorageV2_ApplyIncrementalPoolsToDraft": {
+      "calls": 1,
+      "inclusive": 266120,
+      "exclusive": 266120
+    },
+    "StorageV2_SealStreamedD3Expected": {
+      "calls": 1,
+      "inclusive": 666264,
+      "exclusive": 4944
+    },
+    "StorageV2_BuildAllocationMap": {
+      "calls": 1,
+      "inclusive": 371316,
+      "exclusive": 371316
+    },
+    "outside_tracked_routines": {
+      "exclusive": 129224
+    }
+  },
+  "ROM_SHA256": "227469901f8f591a8e86bf0c8475ea0c8aa91dc663d22b085f1094023f4cb867",
+  "scope": "Isolated engine, unchanged 360-slot Core; no game-owner capture or UI"
+}

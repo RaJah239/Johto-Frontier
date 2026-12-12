@@ -146,7 +146,7 @@ def test_s3_captured_commit_instruction_boundaries_reboot_atomically():
             states.append([bytes(g.gb.memory[b, 0xA000:0xBFFF]) + bytes([g.gb.memory[b, 0xBFFF]])
                            for b in range(4)])
         for label in ("StorageV2_CoreOverlayBegin", "StorageV2_CoreOverlayChunk.write",
-                      "StorageV2_CoreOverlayFinish", "StorageV2_SealStreamedD3",
+                      "StorageV2_CoreOverlayFinish", "StorageV2_SealStreamedD3Expected",
                       "StorageV2_CommitD3.store_sel"):
             point = g.symbol(label)
             g.gb.hook_register(*point, snapshot, None)

@@ -301,7 +301,7 @@ def test_automatic_reclaim_mirrors_envelope_without_committing_working_edits():
 
 @pytest.mark.parametrize("phase", [
     "StorageV2_ToggleWorkingWitness", "StorageV2_PublishWorkingPointer",
-    "StorageV2_TryReclaimOldRef", "StorageV2_SealStreamedD3",
+    "StorageV2_TryReclaimOldRef", "StorageV2_SealStreamedD3Expected",
     "StorageV2_CommitD3.store_sel", "StorageV2_ClearWorkingWitness",
 ])
 def test_new_witness_publication_power_cuts_have_only_old_or_new_state(phase):
@@ -358,7 +358,7 @@ def test_actual_assembly_write_snapshots_cold_boot_atomically(routine):
                 for b in range(4)
             ])
         for label in ("StorageV2_CopySRAMBytes.wr", "StorageV2_WriteWorkingBodyDelta.wr", "StorageV2_WriteCheckedHLI",
-                      "StorageV2_SealStreamedD3", "StorageV2_CommitD3.store_sel",
+                      "StorageV2_SealStreamedD3Expected", "StorageV2_CommitD3.store_sel",
                       "StorageV2_ValidateUnpublishedD3", "StorageV2_CommitTowerReward2PC_Phase2"):
             bank, pc = g.symbol(label)
             def capture(_, label=label):

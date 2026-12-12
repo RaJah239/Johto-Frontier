@@ -30,6 +30,10 @@ StorageV2_TestPaletteCapture::
 	ld a, [V2_CANDIDATE_ENTRY]
 	xor 1
 	farjp StorageCapturePalettes
+StorageV2_TestCoreExtrasCapture::
+	ld a, [V2_CANDIDATE_ENTRY]
+	xor 1
+	farjp StorageV2_CaptureCoreExtras
 StorageV2_TestHallCapture::
 	ld a, [$d604]
 	ld b, a
@@ -83,3 +87,4 @@ INCLUDE "engine/pc/storage_v2_owners.asm"
 INCLUDE "engine/pc/storage_other_owners.asm"
 INCLUDE "engine/pc/storage_v2_hall.asm"
 INCLUDE "engine/pc/storage_hall.asm"
+INCLUDE "engine/pc/storage_v2_extras.asm"

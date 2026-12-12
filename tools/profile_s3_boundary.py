@@ -12,7 +12,8 @@ sys.path[:0] = [str(ROOT / "tests/emulator"), str(ROOT / "tools")]
 from benchmark_s2fr_revision import footprint
 from harness import Game
 from test_s2b_layout_pools import V2_ROM
-from test_s2c_alloc_cow import invoke_v2, read_sram, read_wram5
+from test_s2c_alloc_cow import invoke_v2, read_sram, read_wram5, write_wram5
+from test_s2e_domains_2pc import clear_all_sram
 from test_s3_core_overlay import prepare
 from test_s3_game_owner import ROM as GAME_ROM, call as owner_call
 from test_s3_tf_overlay import unsealed as prepare_tf
@@ -25,6 +26,22 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     rows = {}
+    d1_cycles = {"D1_fresh_intended_checksum": [], "D1_steady_intended_checksum": []}
+    for _ in range(3):
+        with Game(V2_ROM) as g:
+            g.gb.rtc_lock_experimental(True)
+            clear_all_sram(g)
+            write_wram5(g, 0xD600, bytes(range(16)))
+            for name in d1_cycles:
+                result = invoke_v2(g, "StorageV2_CommitD1", hl=0xD600, double_speed=True)
+                assert not result[0]
+                d1_cycles[name].append(result[-1])
+            raw = read_sram(g, *g.symbol("sV2OptImageB"), 32)
+            assert raw[16:] == bytes(range(16))
+            assert int.from_bytes(raw[10:14], "little") == zlib.crc32(raw[:10] + raw[16:])
+    for name, values in d1_cycles.items():
+        rows[name] = {"min": min(values), "median": statistics.median(values), "max": max(values),
+                      "frames": statistics.median(values) / 140448}
     for bank, length, offset in ((1, 2934, 32), (2, 261, 3342)):
         values = []
         for _ in range(3):

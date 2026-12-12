@@ -386,7 +386,7 @@ StorageV2_D1Ptr:
 	ld hl, sV2OptImageB
 	ret
 
-; Compute D1 CRC32 over bytes 0..9 + 16..31 of image at HL (Bank 0 selected).
+; Compute D1 CRC32 over bytes 0..9 + 16..31 at HL (SRAM or intended WRAM).
 ; Result in STORAGE_CRC ($d542..$d545). Clobbers A, BC, DE, HL.
 StorageV2_ComputeD1CRC32:
 	push hl
@@ -535,6 +535,19 @@ StorageV2_CommitD1::
 	xor a
 	ld [V2_STAGE + 14], a ; reserved = 0
 	ld [V2_STAGE + 15], a ; CommitByte = 0 during write
+	; Freeze the intended checksum BEFORE destination writes. Computing it
+	; from SRAM here would legitimise a fault after per-byte write checking.
+	ld hl, V2_STAGE
+	call StorageV2_ComputeD1CRC32
+	ld hl, STORAGE_CRC
+	ld de, V2_STAGE + 10
+	ld b, 4
+.stage_crc
+	ld a, [hli]
+	ld [de], a
+	inc e
+	dec b
+	jr nz, .stage_crc
 	; Select Bank 0, invalidate target CommitByte FIRST
 	xor a
 	ld [MBC3SRamBank], a
@@ -578,14 +591,11 @@ StorageV2_CommitD1::
 	dec c
 	jr nz, .wr_body
 	pop hl
-	; Compute CRC32 over SRAM draft and write to bytes 10..13
-	push hl
-	call StorageV2_ComputeD1CRC32
-	pop hl
+	; Write the independently derived intended CRC to bytes 10..13.
 	push hl
 	ld de, 10
 	add hl, de
-	ld de, STORAGE_CRC
+	ld de, V2_STAGE + 10
 	ld c, 4
 .wr_crc
 	ld a, [de]
@@ -606,9 +616,13 @@ StorageV2_CommitD1::
 	call StorageV2_CmpBytes
 	pop hl
 	jr nz, .fail_verify
-	; Atomic single-byte CommitByte publication ($a5)
-	ld de, 15
+	; Reserved byte is outside CRC coverage; check it again before publication.
+	ld de, 14
 	add hl, de
+	ld a, [hli]
+	and a
+	jr nz, .fail_verify
+	; Atomic single-byte CommitByte publication ($a5)
 	ld a, V2_COMMIT_BYTE
 	ld [hl], a
 	cp [hl]
@@ -799,6 +813,7 @@ StorageV2_CommitD2::
 	push hl
 .start
 	ld b, a
+	push bc ; retain intended flags across owner callbacks
 	ldh a, [rSVBK]
 	push af
 	ld a, 5
@@ -982,7 +997,7 @@ ENDR
 	pop hl
 	; Optional intended snapshot overlays; header metadata is already durable
 	; in the invalid draft, so callbacks may freely use PARITY scratch.
-	ld hl, sp + 2
+	ld hl, sp + 4
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -990,10 +1005,10 @@ ENDR
 	or l
 	jr z, .capture_done
 	call _hl_
-	jr c, .fail_a
+	jmp c, .fail_a
 .capture_done
 	call StorageV2_CheckTFOverlayTarget
-	jr c, .fail_a
+	jmp c, .fail_a
 	; Publish intended CRC, then independently verify the actual SRAM payload.
 FOR s2g_byte, 0, 4
 	ld a, [V2_BODY_CRC + s2g_byte]
@@ -1023,9 +1038,19 @@ ENDR
 	call StorageV2_CmpBytes
 	pop hl
 	jr nz, .fail_verify
-	; Atomic single-byte CommitByte publication ($a5)
-	ld de, 19
+	; Flags are outside CRC coverage; compare the exact intended value.
+	push hl
+	ld hl, sp + 5
+	ld a, [hl]
+	and 1
+	ld b, a
+	pop hl
+	ld de, 18
 	add hl, de
+	ld a, [hli]
+	cp b
+	jr nz, .fail_verify
+	; Atomic single-byte CommitByte publication ($a5)
 	ld a, V2_COMMIT_BYTE
 	ld [hl], a
 	cp [hl]
@@ -1047,6 +1072,7 @@ ENDR
 	ld [MBC3SRamBank], a
 	pop af
 	ldh [rSVBK], a
+	pop de ; discard flags
 	pop hl ; discard callback
 	xor a
 	ret
@@ -1063,6 +1089,7 @@ ENDR
 	ld [MBC3SRamBank], a
 	pop af
 	ldh [rSVBK], a
+	pop de ; discard flags
 	pop hl ; discard callback
 	ld a, b
 	scf
@@ -1174,7 +1201,25 @@ StorageV2_ValidateD3Common:
 ; Compute & write D3 BodyCRC32 (16..19) + HeaderCRC16 (28..29), read-back verify,
 ; and atomically publish CommitByte ($a5) for target slot in A (0=A, 1=B).
 ; Assumes WRAM5 active. Restores MBC3SRamBank = 1.
+; The two deriving seal entries below are fixture setup helpers. Real D3
+; transactions use SealStreamedD3Expected with independently retained metadata.
 StorageV2_SealStreamedD3:
+	push af
+	xor a
+	ld [V2_STREAM_MODE], a
+	pop af
+	jr StorageV2_SealStreamedD3Expected.body_crc
+; DE=intended HeaderCRC16, derived from frozen header fields and body CRC.
+StorageV2_SealStreamedD3Expected:
+	push af
+	ld a, e
+	ld [V2_PARITY + 43], a
+	ld a, d
+	ld [V2_PARITY + 44], a
+	ld a, 4
+	ld [V2_STREAM_MODE], a
+	pop af
+.body_crc
 	call StorageV2_D3BankPtr
 	ld [MBC3SRamBank], a
 	push hl
@@ -1183,11 +1228,13 @@ FOR s2g_byte, 0, 4
 	cpl
 	ld [STORAGE_CRC + s2g_byte], a
 ENDR
-	xor a
-	ld [V2_STREAM_MODE], a
 	pop hl
 	jr StorageV2_SealAndPublishD3.crc_ready
 StorageV2_SealAndPublishD3:
+	push af
+	xor a
+	ld [V2_STREAM_MODE], a
+	pop af
 	call StorageV2_D3BankPtr
 	ld [MBC3SRamBank], a
 	; Compute BodyCRC32 over 5,349 B body
@@ -1211,10 +1258,20 @@ StorageV2_SealAndPublishD3:
 	jr nz, .wr_bcrc
 	pop hl
 	; Compute HeaderCRC16 over bytes 0..27 -> bytes 28..29
+	ld a, [V2_STREAM_MODE]
+	bit 2, a
+	jr z, .derive_header
+	ld a, [V2_PARITY + 43]
+	ld e, a
+	ld a, [V2_PARITY + 44]
+	ld d, a
+	jr .header_ready
+.derive_header
 	push hl
 	ld bc, 28
 	call PackedPC45_CRC16
 	pop hl
+.header_ready
 	push hl
 	ld bc, 28
 	add hl, bc
@@ -1259,9 +1316,13 @@ StorageV2_SealAndPublishD3:
 	cp d
 	jr nz, .verify_fail_pop
 	pop hl
-	; Atomic single-byte CommitByte publication ($a5)
-	ld de, 31
+	; Flags are outside HeaderCRC16; reject late corruption before publication.
+	ld de, 30
 	add hl, de
+	ld a, [hli]
+	and a
+	jr nz, .verify_fail
+	; Atomic single-byte CommitByte publication ($a5)
 	ld a, V2_COMMIT_BYTE
 	ld [hl], a
 	cp [hl]
@@ -1333,6 +1394,7 @@ StorageV2_CommitD3::
 	ld b, a
 	ldh a, [rSVBK]
 	push af
+	add sp, -16 ; intended generation/epoch/pool CRCs survive owner callbacks
 	ld a, 5
 	ldh [rSVBK], a
 	ld a, b
@@ -1453,7 +1515,7 @@ ENDR
 	ld a, $4e
 	ld [V2_BODY_CRC + 3], a
 .overlay_w
-	ld hl, sp + 3
+	ld hl, sp + 19
 	bit 7, [hl]
 	jr z, .full_working
 	call StorageV2_CopyScopedBodyTail
@@ -1485,6 +1547,8 @@ ENDR
 	call StorageV2_CopySRAMBytes
 	jmp c, .fail_a
 .suffix_done
+	ld hl, sp + 0
+	call StorageV2_InitHeaderShadow
 	; Write D3 header bytes 0..15 (magic+ver+size+Gen32+CoreEpoch32) & zero PoolCRCs 20..27
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_D3BankPtr
@@ -1530,21 +1594,21 @@ ENDR
 	ld bc, 8
 	call StorageV2_CopySRAMBytes
 	jmp c, .fail_a
-	ld hl, sp + 3
+	ld hl, sp + 19
 	bit 7, [hl]
 	jr nz, .do_seal_d3 ; inherited parity/Pool CRCs, W was not committed
 	ld a, [V2_CANDIDATE_ENTRY]
 	ld b, 1 ; steady-state
 	ld a, [V2_CANDIDATE_POOL]
 	ld c, a
-	ld a, 2
+	ld a, 6 ; parity delta and independent intended header
 	ld [V2_STREAM_MODE], a
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_ApplyIncrementalPoolsToDraft
-	jr c, .fail_a
+	jmp c, .fail_a
 	jr .do_seal_d3
 .pools_fresh
-	ld a, 2
+	ld a, 6
 	ld [V2_STREAM_MODE], a
 	ld a, [V2_CANDIDATE_ENTRY]
 	ld b, 0 ; fresh save
@@ -1552,7 +1616,7 @@ ENDR
 	call StorageV2_ApplyIncrementalPoolsToDraft
 	jr c, .fail_a
 .do_seal_d3
-	ld hl, sp + 4 ; callback below saved SVBK and commit flags
+	ld hl, sp + 20 ; callback below header shadow, saved SVBK and commit flags
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -1565,8 +1629,10 @@ ENDR
 	jr c, .fail_a
 .capture_done
 	; Seal, verify, and atomically publish $a5
+	ld hl, sp + 0
+	call StorageV2_IntendedHeaderCRC16
 	ld a, [V2_CANDIDATE_ENTRY]
-	call StorageV2_SealStreamedD3
+	call StorageV2_SealStreamedD3Expected
 	jr c, .fail_a
 	; Update V2_DOM_D3_SEL and rebuild sV2StorageAllocMap
 	ld a, [V2_CANDIDATE_ENTRY]
@@ -1596,7 +1662,7 @@ ENDR
 	jr nz, .latest_b
 	set 3, b
 .latest_b
-	ld hl, sp + 3
+	ld hl, sp + 19
 	bit 7, [hl]
 	jr z, .clear_witness
 	set 2, b ; PC roots now identical; full envelopes may differ
@@ -1607,6 +1673,9 @@ ENDR
 	ld a, b
 	call StorageV2_BuildAllocationMap
 	jr c, .fail_dir
+	xor a
+	ld [V2_STREAM_MODE], a
+	add sp, 16
 	pop af
 	ldh [rSVBK], a
 	pop de ; discard commit flags
@@ -1620,8 +1689,11 @@ ENDR
 	ld a, V2_ERR_DOMAIN_CORRUPT
 .fail_a
 	ld b, a
+	xor a
+	ld [V2_STREAM_MODE], a ; stack header/pointer no longer owned after return
 	ld a, 1
 	ld [MBC3SRamBank], a
+	add sp, 16
 	pop af
 	ldh [rSVBK], a
 	pop de ; discard commit flags

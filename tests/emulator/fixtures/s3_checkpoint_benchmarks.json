@@ -8,25 +8,37 @@
     "Pools": 239,
     "Alloc": 1946,
     "Dir": 663,
-    "PoolCRC": 1486,
-    "Domains": 5060,
-    "ROMX_bank_117_used": 15971,
+    "PoolCRC": 1499,
+    "Domains": 5333,
+    "ROMX_bank_117_used": 16257,
     "ROM0_used": 119,
-    "ROMX_total_used": 23308,
-    "ROM_SHA256": "a080df38801e65db7d4fb422d25b5f33ed8c0747b92d9ae63000a1ba284e2842"
+    "ROMX_total_used": 23594,
+    "ROM_SHA256": "227469901f8f591a8e86bf0c8475ea0c8aa91dc663d22b085f1094023f4cb867"
   },
   "game_owner_fixture_memory": {
     "Pools": 239,
     "Alloc": 1946,
     "Dir": 663,
-    "PoolCRC": 1486,
-    "Domains": 5060,
-    "ROMX_bank_117_used": 16062,
+    "PoolCRC": 1499,
+    "Domains": 5333,
+    "ROMX_bank_117_used": 16357,
     "ROM0_used": 273,
-    "ROMX_total_used": 28577,
-    "ROM_SHA256": "60e4ea661b5f8fedd2eb13a046685fb6f77ebcd917595c4de5fe0001747be66c"
+    "ROMX_total_used": 29167,
+    "ROM_SHA256": "ba2c5ab8eb131fc63944ddeefc844ddd7937c3e1e6b85d8021959a3fd55b1372"
   },
   "components": {
+    "D1_fresh_intended_checksum": {
+      "min": 15796,
+      "median": 15796,
+      "max": 15796,
+      "frames": 0.112468671679198
+    },
+    "D1_steady_intended_checksum": {
+      "min": 22504,
+      "median": 22504,
+      "max": 22504,
+      "frames": 0.16023012075643656
+    },
     "WRAM1_2934_byte_overlay": {
       "min": 1336664,
       "median": 1336664,
@@ -52,10 +64,10 @@
       "frames": 2.7780530872636136
     },
     "D2_commit_with_one_static_canonical_snapshot": {
-      "min": 665316,
-      "median": 665316,
-      "max": 665316,
-      "frames": 4.737098427887902
+      "min": 665432,
+      "median": 665432,
+      "max": 665432,
+      "frames": 4.737924356345409
     }
   }
 }
