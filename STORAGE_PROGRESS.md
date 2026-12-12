@@ -1,6 +1,6 @@
 # Storage project progress
 
-Status: **S2f-R independent review BLOCKED — CRC16-valid added-record corruption is legitimized. S2g not started.** Migration M0–M9 closed.
+Status: **S2f-R correctness revision complete — CONDITIONAL APPROVAL; owner approval of temporary isolated performance costs and S2g is pending. S2g not started.** Migration M0–M9 closed.
 Accepted baseline: tag `16bit-migration-complete` → `4e10873b1`; closure docs `3cf16473f`; storage docs `7cb88016b`.
 Selected architecture: **Candidate D** (45 B records w/ 16-bit CRC16-CCITT, 380 physical slots = 360 visible + 20 slack, 3 independent A/B domains, GF(2) fixed-slot incremental Pool CRC32 + parity, M1 Clean-Start Schema v2, comprehensive source-envelope verification default).
 Retain `DYNAMIC_SPECIES` / `DYNAMIC_MOVES` and all comparison builds.
@@ -19,10 +19,12 @@ Branch: `research/storage-360` (isolated; `codex/16bit-migration` and tag `16bit
   - [x] **S2e — Isolated 3 independent A/B domains (D1/D2/D3), rollover-safe Epoch-Gated 2PC, atomic core mirroring & M1 v1 refusal** (accepted at `1246817ab`)
   - [x] **S2e-R — D2 fallback protection invariant (`EnsureD2FallbackSafe`), exact mirroring accounting, extended schema refusal, 57-cut interrupted-write sweep & 2,000 live domain transitions** (approved at `cee511c26`)
   - [x] **S2f — Fixed-slot GF(2) incremental Pool CRC32, XOR parity, overflow erasure recovery & D3 integration** (accepted at `9b56332d8`)
-  - [ ] **S2f-R — Integrated cold-load pool recovery & D3 fallback, unchanged/forged-CRC16 safety, 92-cut parity writeback sweep & 2,500 live integrity transitions** (implementation present; independent review found added-record integrity blocker)
+  - [x] **S2f-R — Integrated cold-load pool recovery & D3 fallback, added-record witness, verified copying/mirroring, atomic automatic reclamation, expanded independent recovery tests** (correctness revision complete; owner performance/S2g gate pending)
   - [ ] S2g — Fused write + streaming CRC32 & scoped-save optimization
-- [ ] S3 production integration and approval
-- [ ] S4 final tests and owner acceptance
+- [ ] S3 full-game integration and recovery (owner approval required)
+- [ ] S4 integrated performance profiling (owner approval required)
+- [ ] S5 final performance optimisation (owner approval required)
+- [ ] S6 final acceptance (owner approval required)
 
 ## Checkpoint log
 | Stage | Commit | ROM SHA-256 | Tests | Performance | Approval |
@@ -42,11 +44,33 @@ Branch: `research/storage-360` (isolated; `codex/16bit-migration` and tag `16bit
 | S2f-R recovery & safety | `research/storage-360` (isolated `storage_v2.gbc` only) | Prod `6c3a3665…` (byte-identical); `storage_v2.gbc` `1080a548…` | `make storage-v2-test` **65/65 PASS** (`test_s2f_r_verify.py` 6/6: unchanged-record & forged-CRC16 safety, 92-cut 45 B parity writeback sweep, integrated cold-load fallback + 2PC rollover, 2,500 live transitions / 480 commits / 167 repairs); `make test` **2/2 PASS**; `make storage-test` **303/303 PASS** | Integrated `ColdLoadSelect`: `9.022f` (0 mon, `≤20f` target met!) / `67.752f` (360 mon, **6.2f faster** than M9 320-mon `74f`!) / `67.896f` (w/ OvB1 repair); `Reward2PC_360` `31.585f` | Pending supervisor review |
 
 ## Next gate
-- **Resolve and independently review the added-record integrity blocker below before S2g.** Conditional S2g authorization did not activate. Do not begin S3.
+- **Stop for owner approval before S2g.** Correctness defects below are resolved; measured isolated saving/PC costs need explicit owner acceptance as temporary development costs, not final performance acceptance. Recommendation: retain the integrity fixes and authorise S2g to address these costs. Do not begin S3.
 - Mandatory S4/S5 carry-forward: optimize worst-case `SearchOwnedSpecies` (`41.143f` at 360/360).
 - Preserve pre-existing Grand Gauntlet EXP xfail; unrelated issues remain outside scope.
 
-## Independent S2f-R review — 2026-12-12
+## S2f-R correctness revision and supervision — 2026-12-12
+
+Implementation/test/benchmark checkpoint: **`22a6f929e`** on `research/storage-360`. This section is the authoritative resume point; the initial blocked review below is historical.
+
+The owner now delegates implementation and technical supervision to this session, but retains approval of every next major milestone, architecture/budget changes, material performance regressions, gameplay/save-semantic changes, merges and pushes. This supersedes the original conditional automatic S2g authorisation. No S2g work has begun.
+
+- **Fixed added-record legitimisation:** two independent 32-bit fixed-slot contribution witnesses for `W minus active G`, captured from intended WRAM bytes after successful record write/readback. Save compares actual additions during its existing pool pass before sealing/publishing. Fresh saves compare full-pool contributions. Releases/replacements subtract working-only contributions; removing damaged working bytes leaves a mismatch, forcing refusal rather than erasing evidence. Init, verified cold load, abort and successful commit clear the witness; mirroring preserves it. No additional full-pool save scan was added.
+- **Fixed destination resealing:** cross-bank copies verify each written byte against staging and propagate failure. Direct header/payload/pool-metadata writes and target-marker invalidation are checked. Mirror validates inherited source CRCs on the unpublished destination instead of recomputing/sealing corrupted destination bytes. Full source-envelope verification and final checksum/marker readback remain enabled.
+- **Fixed automatic reserve reclamation:** domain-enabled COW now uses the atomic full-envelope mirror, preserving the encoded record in 64 temporary stack bytes. The old directory-only routine remains only for pre-domain allocator fixtures. Single-root/already-mirrored states still refuse unreclaimable exhaustion without an unnecessary full mirror. W is never committed by reclamation.
+- **Other concrete review fixes:** D1 now preserves the active A/B selector before masking validity bits (previously it always selected A as source); invalid working physical references are rejected before COW/release/reclamation; total cold-load failure disables domain/allocator state.
+- **Test audit correction:** the historical 57-state S2e-R test replayed sorted-address before/after byte mixtures, not chronological writes. It is retained and accurately named/described as synthetic coverage. `full_cold_reboot` now clears all WRAM, not just selectors. New instruction-hook snapshots cover actual D3/mirror/2PC writes: **111 / 88 / 128 = 327 chronological states**, plus six new witness/publication boundaries, booted from synthetic SRAM without retained WRAM. This is sampled instruction coverage, not an exhaustive sweep of every CPU cycle or cartridge fault.
+- **Independent intended-byte verification:** 240 live working-state transitions checked against Python-encoded intended bytes, not corrupted SRAM; 14 first/incremental CRC16-collision cases span Pool 0 main/Bank-0/Bank-1 boundaries and Pool 1; corruption followed by working release, direct/header/copy write failures, ignored marker invalidation, late mirror corruption, real automatic reclamation/stack canaries, D1 alternation/source corruption and invalid-reference non-mutation regressions. Existing 92 partial record-writeback states and 2,500 live integrity transitions rerun with all WRAM cleared on simulated cold boots. Fresh emulator instances also exercise witness/publication recovery.
+- **Verification:** warning-free RGBDS build; `make storage-v2-test` **112 passed** (`53.35s`); `make test` **2 passed**; `make storage-test` **303 passed**. No failures/skips/xfails in the final runs. The former two strict xfail markers were removed. SDL2's existing binary-provider warning remains. During development, bounded bulk-setup calls exceeded the old 200-frame harness limit; only those bulk calls now allow 400 frames. No runtime timeout/behaviour was altered. Intermediate test-hook API mistakes were corrected before acceptance runs.
+- **Performance:** exact paired control/revision results are in `STORAGE_ANALYSIS.md`; three independent repetitions, halted RTC, CGB double speed, identical intended records. Full-PC unchanged D3 **27.947 -> 29.551f**; one edited D3 **28.658 -> 30.371f**; atomic mirror **24.501 -> 20.615f**; committed COW replacement **0.733 -> 1.102f**; working-only replacement **1.076 -> 1.727f**. These are isolated routines, not live manual-save/gameplay measurements. Material overhead is disclosed, not accepted as final performance or equivalent to original pre-migration speed.
+- **Memory:** bank-117 ROMX **+622 B** including alignment (12,741 -> 13,363 B used; 3,021 B free there). ROM0/SRAM/linked WRAM/HRAM **+0 B**. Eight existing WRAM5 session bytes at `$d7e0..$d7e7` are reassigned to witnesses while the legacy engine is inactive. The extra 64 B stack staging stays inside the existing 255 B stack; bottom-64-B canaries survive the automatic mirror test. SRAM remains **32,743 / 32,768 B**, free **5/16/2/2 B**; reserved 44 B WRAM2 untouched. S3 must preserve exclusive ownership of witness/session bytes and audit the real game interrupt stack.
+- **Baseline:** production SHA-256 still `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377`; revision fixture SHA-256 `89490c8028e0201d0df20813b0e8b8a50bfd3e5dd0da60ed6fc7ab03a519baa4`. Migration tag/branch remain at the recorded accepted commits. No personal save accessed; no merge/push; V2 remains experimental.
+- **Changed-file inventory:** `constants/storage_v2_constants.asm`; `engine/pc/storage_v2_alloc.asm`, `storage_v2_dir.asm`, `storage_v2_domains.asm`, `storage_v2_pool_crc.asm`; `tests/emulator/test_s2e_r_verify.py`, `test_s2f_pool_crc_parity.py`, `test_s2f_r_verify.py`, `test_s2fr_review_added_record.py`; `tools/benchmark_s2fr_revision.py`; the three storage documents. The review regressions remain registered through the preceding checkpoint's Makefile change.
+- **Supervisor recommendation: CONDITIONAL APPROVAL.** No outstanding material correctness defect identified in the reviewed isolated paths. Owner approval is required to accept the measured temporary development costs and begin S2g. Full-game 18-box integration, live manual saving, real interrupts and hardware/emulator compatibility beyond the existing PyBoy/probe checks remain S3/S4/S6 work; S3 is not ready or authorised.
+- **Resume:** wait for owner S2g approval. If approved, profile the now-verified engine before optimising, particularly the three full envelope CRC passes, cross-bank copy/readback, per-changed-record root scans and GF(2) witness updates. Retain destination verification and intended-byte witnesses; optimise their implementation rather than remove them. Carry forward owned-species search, full pool verification/cold load, post-reward coordination and actual PC navigation benchmarks.
+
+Reproduce the revision comparison with `.venv/bin/python tools/benchmark_s2fr_revision.py`; it rebuilds `75b6a23d1` in a temporary directory and checks the exact original fixture SHA before measuring. It never replaces tracked source or reads personal saves.
+
+## Historical initial S2f-R review — 2026-12-12 (resolved by revision above)
 
 Reviewed checkpoint `4d72db6d7` against S2f `9b56332d8`; initial tree clean, branch and references matched. **BLOCKED**, not a complete acceptance review: stopped on the material defect as instructed. No S2g implementation or performance claims.
 
