@@ -157,6 +157,7 @@ StorageV2_CopySRAMBytes:
 	ld a, e
 	sub LOW(V2_STAGE)
 	ld b, a
+
 	; Write B bytes from V2_STAGE -> dst bank:[V2_DST_SLOT]
 	push hl ; save src ptr
 	ld a, [V2_DOM_SCRATCH1]
@@ -195,6 +196,8 @@ StorageV2_CopySRAMBytes:
 	ld a, V2_ERR_WRITE_VERIFY
 	scf
 	ret
+
+INCLUDE "engine/pc/storage_v2_body.asm"
 
 ; ---------------- M1 Clean-Start Schema v1 Detection & Safe Refusal ----------------
 
@@ -1104,6 +1107,19 @@ StorageV2_ValidateD3Common:
 ; Compute & write D3 BodyCRC32 (16..19) + HeaderCRC16 (28..29), read-back verify,
 ; and atomically publish CommitByte ($a5) for target slot in A (0=A, 1=B).
 ; Assumes WRAM5 active. Restores MBC3SRamBank = 1.
+StorageV2_SealStreamedD3:
+	call StorageV2_D3BankPtr
+	ld [MBC3SRamBank], a
+	push hl
+FOR s2g_byte, 0, 4
+	ld a, [V2_BODY_CRC + s2g_byte]
+	cpl
+	ld [STORAGE_CRC + s2g_byte], a
+ENDR
+	xor a
+	ld [V2_STREAM_MODE], a
+	pop hl
+	jr StorageV2_SealAndPublishD3.crc_ready
 StorageV2_SealAndPublishD3:
 	call StorageV2_D3BankPtr
 	ld [MBC3SRamBank], a
@@ -1114,6 +1130,7 @@ StorageV2_SealAndPublishD3:
 	ld bc, V2_CORE_BODY_SIZE
 	call StorageCRC32
 	pop hl
+.crc_ready
 	push hl
 	ld de, 16
 	add hl, de
@@ -1218,7 +1235,7 @@ StorageV2_CommitD3::
 	; Check active D3 (comprehensive source-envelope verification!)
 	ld a, [V2_DOM_D3_SEL]
 	and 3
-	jr z, .fresh_d3
+	jmp z, .fresh_d3
 	ld a, [V2_DOM_D3_SEL]
 	rlca
 	and 1
@@ -1239,6 +1256,12 @@ StorageV2_CommitD3::
 	inc de
 	dec c
 	jr nz, .rd_meta
+	; Reuse the fully verified source body's CRC; only overwritten bytes are patched.
+FOR s2g_byte, 0, 4
+	ld a, [hli]
+	cpl
+	ld [V2_BODY_CRC + s2g_byte], a
+ENDR
 	ld hl, V2_PARITY + 8
 	call StorageV2_IncU32 ; Gen32++
 	ld a, [V2_PARITY + 44]
@@ -1261,7 +1284,7 @@ StorageV2_CommitD3::
 	cp [hl]
 	ld a, V2_ERR_WRITE_VERIFY
 	jmp nz, .fail_a
-	; Copy 5,349 B body from active D3 -> target D3
+	; Copy only inherited prefix. Directory/mail and parity are overwritten.
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_D3BankPtr
 	ld e, a
@@ -1276,7 +1299,7 @@ StorageV2_CommitD3::
 	ld d, a
 	ld bc, V2_CORE_HDR_SIZE
 	add hl, bc
-	ld bc, V2_CORE_BODY_SIZE
+	ld bc, sV2CoreImageADirectory - sV2CoreImageA - V2_CORE_HDR_SIZE
 	call StorageV2_CopySRAMBytes
 	jmp c, .fail_a
 	jr .overlay_w
@@ -1308,22 +1331,42 @@ StorageV2_CommitD3::
 	ld a, b
 	or c
 	jr nz, .zero_d3
+	; Independently known raw CRC of the verified all-zero fresh body.
+	assert V2_CORE_BODY_SIZE == 5349
+	ld a, $c3
+	ld [V2_BODY_CRC], a
+	ld a, $15
+	ld [V2_BODY_CRC + 1], a
+	ld a, $21
+	ld [V2_BODY_CRC + 2], a
+	ld a, $4e
+	ld [V2_BODY_CRC + 3], a
 .overlay_w
 	; Overlay working Directory (594 B) + working Mail (769 B) = 1,363 contiguous bytes
+	call StorageV2_WriteWorkingBodyDelta
+	jmp c, .fail_a
+	ld a, [V2_DOM_D3_SEL]
+	and 3
+	jr z, .suffix_done
+	; Hall, Link and Crystal are inherited, and follow directory/mail in the stream.
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_D3BankPtr
 	ld e, a
-	ld bc, sV2CoreImageADirectory - sV2CoreImageA
+	ld bc, sV2CoreImageADirectory - sV2CoreImageA + V2_DIR_SIZE + 769
 	add hl, bc
 	ld a, l
 	ld [V2_DST_SLOT], a
 	ld a, h
 	ld [V2_DST_SLOT + 1], a
-	ld d, BANK(sV2StorageDirectory)
-	ld hl, sV2StorageDirectory
-	ld bc, V2_DIR_SIZE + 769
+	ld a, [V2_CANDIDATE_POOL]
+	call StorageV2_D3BankPtr
+	ld d, a
+	ld bc, sV2CoreImageADirectory - sV2CoreImageA + V2_DIR_SIZE + 769
+	add hl, bc
+	ld bc, sV2CoreImageAParity - sV2CoreImageADirectory - V2_DIR_SIZE - 769
 	call StorageV2_CopySRAMBytes
 	jmp c, .fail_a
+.suffix_done
 	; Write D3 header bytes 0..15 (magic+ver+size+Gen32+CoreEpoch32) & zero PoolCRCs 20..27
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_D3BankPtr
@@ -1373,11 +1416,15 @@ StorageV2_CommitD3::
 	ld b, 1 ; steady-state
 	ld a, [V2_CANDIDATE_POOL]
 	ld c, a
+	ld a, 2
+	ld [V2_STREAM_MODE], a
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_ApplyIncrementalPoolsToDraft
 	jr c, .fail_a
 	jr .do_seal_d3
 .pools_fresh
+	ld a, 2
+	ld [V2_STREAM_MODE], a
 	ld a, [V2_CANDIDATE_ENTRY]
 	ld b, 0 ; fresh save
 	ld c, 0
@@ -1386,7 +1433,7 @@ StorageV2_CommitD3::
 .do_seal_d3
 	; Seal, verify, and atomically publish $a5
 	ld a, [V2_CANDIDATE_ENTRY]
-	call StorageV2_SealAndPublishD3
+	call StorageV2_SealStreamedD3
 	jr c, .fail_a
 	; Update V2_DOM_D3_SEL and rebuild sV2StorageAllocMap
 	ld a, [V2_CANDIDATE_ENTRY]

@@ -44,6 +44,8 @@ StorageV2_ClearWorkingWitness:
 	push af
 	ld a, 5
 	ldh [rSVBK], a
+	xor a
+	ld [V2_STREAM_MODE], a
 	ld hl, V2_WORKING_WITNESS
 	ld c, 8
 	xor a
@@ -565,6 +567,11 @@ StorageV2_ApplyIncrementalPoolsToDraft::
 	dec c
 	jr nz, .ld_crc
 	pop hl
+	; The draft no longer receives an overwritten baseline-parity copy.
+	; Read generation-specific parity directly from the validated source image.
+	ld a, [V2_STAGE + 63]
+	call StorageV2_D3BankPtr
+	ld [MBC3SRamBank], a
 	ld a, [V2_STAGE + 58]
 	and a
 	ld de, sV2CoreImageAParity - sV2CoreImageA
@@ -580,6 +587,7 @@ StorageV2_ApplyIncrementalPoolsToDraft::
 	inc de
 	dec c
 	jr nz, .ld_par
+	call StorageV2_PrepareParityDelta
 	; Run incremental GF(2) update
 	ld a, [V2_STAGE + 58]
 	call StorageV2_IncrementalUpdatePool
@@ -616,6 +624,17 @@ StorageV2_ApplyIncrementalPoolsToDraft::
 	ld de, (sV2CoreImageAParity - sV2CoreImageA) + V2_RECORD_SIZE
 .sp_off_ok
 	add hl, de
+	ld a, [V2_STREAM_MODE]
+	bit 1, a
+	jr z, .parity_crc_done
+	ld a, [V2_STAGE + 59]
+	and a
+	jr z, .parity_crc_done
+	; Patch intended new parity while still in WRAM, never from the draft.
+	push hl
+	call StorageV2_PatchParityCRC
+	pop hl
+.parity_crc_done
 	ld de, V2_PARITY
 	ld c, V2_RECORD_SIZE
 .st_par

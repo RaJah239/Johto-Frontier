@@ -48,6 +48,8 @@ DEF V2_ALLOC_STATUS       EQU $d560 ;  1 B: bit7=valid, bit3=latest(A=1/B=0), bi
 ; Never reconstructed from uncommitted SRAM; reset only on init/load/abort/commit.
 DEF V2_WORKING_WITNESS    EQUS "wStorageSessionGen" ; 8 B through wStorageSessionCRC
 assert wStorageSessionCRC == V2_WORKING_WITNESS + 4
+DEF V2_STREAM_MODE       EQUS "wStorageSessionFlags" ; existing byte: bit1=patch intended D3 parity
+DEF V2_BODY_CRC          EQUS "wStorageDraftCRC"     ; existing 4 B: unfinalised intended-body CRC
 
 ; S2c error codes (Carry set, A = code)
 DEF V2_ERR_NEED_RECLAIM   EQU 1

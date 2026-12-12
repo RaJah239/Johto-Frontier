@@ -16,6 +16,7 @@ class CycleProfile:
     """Nested CALL/RET profiling; inclusive/exclusive cycles exclude caller CALL."""
     NAMES = ("StorageV2_ValidateD3", "StorageV2_ValidateUnpublishedD3",
              "StorageV2_CopySRAMBytes", "StorageV2_CopySRAMBodyBytes",
+             "StorageV2_WriteWorkingBodyDelta",
              "StorageV2_SealAndPublishD3", "StorageV2_SealStreamedD3",
              "StorageV2_ApplyIncrementalPoolsToDraft", "StorageV2_BuildAllocationMap",
              "StorageCRC32Update")
