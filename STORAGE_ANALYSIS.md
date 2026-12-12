@@ -381,6 +381,8 @@ D3 intended-output checkpoint: a simple streamed checksum still performs three f
 
 Three-repeat unchanged full-PC profile at this checkpoint: **3,017,800 cycles / 21.487f**, with only two 5,349-byte full CRC updates (**1,359,944 cycles** total); source validation exclusive 123,512, three inherited/header copies 442,224, compared working-body writing 324,216, pool/witness handling 265,032, seal overhead 7,896, allocation rebuild 371,316, other work 123,660. Targeted domain/pool/reference tests **12 passed**, and new body plus S2f-R review tests **54 passed**. Continue scoped-save and copy/CRC-loop tuning before final broad S2g verification.
 
+D2 checkpoint: similarly derive the intended options-independent facility envelope CRC from its validated source, patching the 14-byte header and 32 working Tower/Factory bytes; fresh commits start from the independent zero-envelope CRC. Keep source verification, byte comparisons, final full readback and epoch-gated coordination. Team/offers and RNG/body epoch bytes remain inherited intact (no layout/semantic changes). Three-repeat normal D2 **373,548 cycles / 2.660f**, compared with approved S2f-R approximately **3.86f**. Domain/rollover/recovery suites **15 passed**; body/inherited-data/late-write corruption and prior review cases are rerun. Two 910-byte verification passes and inherited copying remain bottlenecks.
+
 ### S2f-R revised implementation and independent review — 2026-12-12
 
 Implementation/test/benchmark checkpoint: `22a6f929e`.

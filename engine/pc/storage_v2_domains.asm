@@ -787,7 +787,7 @@ StorageV2_CommitD2::
 	; Check active D2 (comprehensive source verification before touching peer!)
 	ld a, [V2_DOM_D2_SEL]
 	and 3
-	jr z, .fresh_d2
+	jmp z, .fresh_d2
 	ld a, [V2_DOM_D2_SEL]
 	rlca
 	and 1
@@ -808,6 +808,13 @@ StorageV2_CommitD2::
 	inc de
 	dec c
 	jr nz, .rd_gen
+	ld de, 4 ; source pointer is at +10; checksum is at +14
+	add hl, de
+FOR s2g_byte, 0, 4
+	ld a, [hli]
+	cpl
+	ld [V2_BODY_CRC + s2g_byte], a
+ENDR
 	ld hl, V2_PARITY + 6
 	call StorageV2_IncU32
 	ld a, [V2_CANDIDATE_POOL]
@@ -865,38 +872,20 @@ StorageV2_CommitD2::
 	ld a, b
 	or c
 	jr nz, .zero_d2
+	; Raw CRC of 14 zero header bytes followed by 896 zero body bytes.
+	assert V2_TF_BODY_SIZE + 14 == 910
+	ld a, $a3
+	ld [V2_BODY_CRC], a
+	ld a, $ba
+	ld [V2_BODY_CRC + 1], a
+	ld a, $33
+	ld [V2_BODY_CRC + 2], a
+	ld a, $ba
+	ld [V2_BODY_CRC + 3], a
 .overlay_working
-	; Overlay live working sV2StorageFactoryControls (12 B at body+856) and sV2StorageTower (20 B at body+868)
-	; First FactoryControls (Bank 1 -> target bank)
-	ld a, [V2_CANDIDATE_ENTRY]
-	call StorageV2_D2BankPtr
-	ld e, a
-	ld bc, V2_TF_HDR_SIZE + 856
-	add hl, bc
-	ld a, l
-	ld [V2_DST_SLOT], a
-	ld a, h
-	ld [V2_DST_SLOT + 1], a
-	ld d, BANK(sV2StorageFactoryControls)
-	ld hl, sV2StorageFactoryControls
-	ld bc, 12
-	call StorageV2_CopySRAMBytes
+	call StorageV2_D2WorkingDelta
 	jmp c, .fail_a
-	; Next StorageTower (Bank 0 -> target bank)
-	ld a, [V2_CANDIDATE_ENTRY]
-	call StorageV2_D2BankPtr
-	ld e, a
-	ld bc, V2_TF_HDR_SIZE + 868
-	add hl, bc
-	ld a, l
-	ld [V2_DST_SLOT], a
-	ld a, h
-	ld [V2_DST_SLOT + 1], a
-	ld d, BANK(sV2StorageTower)
-	ld hl, sV2StorageTower
-	ld bc, 20
-	call StorageV2_CopySRAMBytes
-	jmp c, .fail_a
+	call StorageV2_D2HeaderDelta
 	; Write D2 header (0..13 + 18..19=0)
 	ld a, [V2_CANDIDATE_ENTRY]
 	call StorageV2_D2BankPtr
@@ -907,7 +896,7 @@ StorageV2_CommitD2::
 .wr_mag
 	ld a, [de]
 	call StorageV2_WriteCheckedHLI
-	jr c, .fail_write_pop
+	jmp c, .fail_write_pop
 	inc de
 	dec c
 	jr nz, .wr_mag
@@ -916,7 +905,7 @@ StorageV2_CommitD2::
 .wr_ep
 	ld a, [de]
 	call StorageV2_WriteCheckedHLI
-	jr c, .fail_write_pop
+	jmp c, .fail_write_pop
 	inc de
 	dec c
 	jr nz, .wr_ep
@@ -931,10 +920,12 @@ StorageV2_CommitD2::
 	cp [hl]
 	jr nz, .fail_write_pop
 	pop hl
-	; Compute CRC32, write 14..17, read-back verify
-	push hl
-	call StorageV2_ComputeD2CRC32
-	pop hl
+	; Publish intended CRC, then independently verify the actual SRAM payload.
+FOR s2g_byte, 0, 4
+	ld a, [V2_BODY_CRC + s2g_byte]
+	cpl
+	ld [STORAGE_CRC + s2g_byte], a
+ENDR
 	push hl
 	ld de, 14
 	add hl, de

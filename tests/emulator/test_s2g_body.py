@@ -91,3 +91,54 @@ def test_s2g_late_destination_corruption_is_detected_before_publication(field):
         assert read_sram(g, target_bank, target + 31, 1) == b"\x00"
         assert read_sram(g, source_bank, source, 5381) == source_bytes
         assert not full_cold_reboot(g)[0]
+
+
+def test_s2g_d2_inherited_team_offers_rng_and_working_fields():
+    with Game(V2_ROM) as g:
+        clear_all_sram(g)
+        invoke_v2(g, "StorageV2_InitBoxes")
+        invoke_v2(g, "StorageV2_CommitD3")
+        invoke_v2(g, "StorageV2_CommitD2")
+        rb, source = g.symbol("sV2TFImageA")
+        rng = random.Random(0x52_67_D2)
+        body = rng.randbytes(896)
+        write_sram(g, rb, source + 20, body)
+        header = read_sram(g, rb, source, 14)
+        write_sram(g, rb, source + 14, struct.pack("<I", zlib.crc32(header + body)))
+        controls, tower = rng.randbytes(12), rng.randbytes(20)
+        for name, raw in (("sV2StorageFactoryControls", controls), ("sV2StorageTower", tower)):
+            bank, address = g.symbol(name)
+            write_sram(g, bank, address, raw)
+        assert not invoke_v2(g, "StorageV2_CommitD2")[0]
+        rb, target = g.symbol("sV2TFImageB")
+        expected = body[:856] + controls + tower + body[888:]
+        assert read_sram(g, rb, target + 20, 896) == expected
+        header = read_sram(g, rb, target, 14)
+        assert read_sram(g, rb, target + 14, 4) == struct.pack("<I", zlib.crc32(header + expected))
+
+
+@pytest.mark.parametrize("offset", [6, 20, 448, 876, 888, 908])
+def test_s2g_d2_final_readback_rejects_late_corruption(offset):
+    with Game(V2_ROM) as g:
+        clear_all_sram(g)
+        invoke_v2(g, "StorageV2_InitBoxes")
+        invoke_v2(g, "StorageV2_CommitD3")
+        invoke_v2(g, "StorageV2_CommitD2")
+        source_bank, source = g.symbol("sV2TFImageA")
+        before = read_sram(g, source_bank, source, 916)
+        target_bank, target = g.symbol("sV2TFImageB")
+        bank, pc = g.symbol("StorageV2_ComputeD2CRC32")
+        visits = []
+        def corrupt(_):
+            visits.append(g.gb.register_file.HL)
+            if len(visits) == 2:
+                old = read_sram(g, target_bank, target + offset, 1)[0]
+                write_sram(g, target_bank, target + offset, bytes([old ^ 1]))
+        g.gb.hook_register(bank, pc, corrupt, None)
+        try:
+            c, a, *_ = invoke_v2(g, "StorageV2_CommitD2")
+        finally:
+            g.gb.hook_deregister(bank, pc)
+        assert len(visits) == 2 and c and a == 4
+        assert read_sram(g, source_bank, source, 916) == before
+        assert read_sram(g, target_bank, target + 19, 1) == b"\x00"

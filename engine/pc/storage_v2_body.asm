@@ -270,3 +270,154 @@ ENDR
 	ret nc
 	ld a, V2_ERR_WRITE_VERIFY
 	ret
+
+; D2 has two small overwrite spans. Compare old and intended data in STAGE's
+; two halves, then patch the verified source CRC. Metadata in PARITY is untouched.
+StorageV2_D2WorkingDelta:
+	ld a, [V2_DOM_D2_SEL]
+	and 3
+	jr z, .zero_old
+	ld a, [V2_CANDIDATE_POOL]
+	call StorageV2_D2BankPtr
+	ld [MBC3SRamBank], a
+	ld de, V2_TF_HDR_SIZE + 856
+	add hl, de
+	ld de, V2_STAGE
+	ld c, 32
+.old
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .old
+	jr .working
+.zero_old
+	ld hl, V2_STAGE
+	ld c, 32
+	xor a
+.zero
+	ld [hli], a
+	dec c
+	jr nz, .zero
+.working
+	ld a, BANK(sV2StorageFactoryControls)
+	ld [MBC3SRamBank], a
+	ld hl, sV2StorageFactoryControls
+	ld de, V2_STAGE + 32
+	ld c, 12
+.controls
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .controls
+	ld a, BANK(sV2StorageTower)
+	ld [MBC3SRamBank], a
+	ld hl, sV2StorageTower
+	ld c, 20
+.tower
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .tower
+	ld bc, 32
+	ld de, 8 ; inherited RNG and body epoch follow the working fields
+	call StorageV2_D2PatchStage
+	ld a, [V2_CANDIDATE_ENTRY]
+	call StorageV2_D2BankPtr
+	ld [MBC3SRamBank], a
+	ld de, V2_TF_HDR_SIZE + 856
+	add hl, de
+	ld de, V2_STAGE + 32
+	ld c, 32
+.write
+	ld a, [de]
+	call StorageV2_WriteCheckedHLI
+	ret c
+	inc de
+	dec c
+	jr nz, .write
+	xor a
+	ret
+
+StorageV2_D2HeaderDelta:
+	ld a, [V2_DOM_D2_SEL]
+	and 3
+	jr z, .zero_old
+	ld a, [V2_CANDIDATE_POOL]
+	call StorageV2_D2BankPtr
+	ld [MBC3SRamBank], a
+	ld de, V2_STAGE
+	ld c, 14
+.old
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .old
+	jr .new
+.zero_old
+	ld hl, V2_STAGE
+	ld c, 14
+	xor a
+.zero
+	ld [hli], a
+	dec c
+	jr nz, .zero
+.new
+	ld hl, V2_MagicD2
+	ld de, V2_STAGE + 32
+	ld c, 6
+.magic
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .magic
+	ld hl, V2_PARITY + 6
+	ld c, 8
+.metadata
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .metadata
+	ld bc, 14
+	ld de, V2_TF_BODY_SIZE
+	; fall through to patch the header before the 896-byte body
+
+; BC length <=32, DE trailing length; STAGE old, STAGE+32 intended new.
+StorageV2_D2PatchStage:
+	push de
+	push bc
+	ld hl, V2_STAGE
+	ld de, V2_STAGE + 32
+	ld b, 0
+.xor
+	ld a, [de]
+	xor [hl]
+	ld [hli], a
+	or b
+	ld b, a
+	inc de
+	dec c
+	jr nz, .xor
+	ld a, b
+	and a
+	pop bc
+	jr z, .unchanged
+	push bc
+	xor a
+FOR s2g_byte, 0, 4
+	ld [STORAGE_CRC + s2g_byte], a
+ENDR
+	pop bc
+	ld hl, V2_STAGE
+	call StorageCRC32Update
+	pop bc ; trailing length
+	call StorageCRC32ShiftZeros
+	jmp StorageV2_XorBodyCRC
+.unchanged
+	pop de
+	ret
