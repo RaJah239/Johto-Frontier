@@ -304,8 +304,14 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
 
 ## Decision log
 - **S0 approved** at `161e77103` on `research/storage-360`.
-- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`; **S2a approved** at `5e2c49b13`; **S2b approved** at `16329521c`; **S2c accepted** at `c12792a1e`; **S2c-R approved** at `61e05020d`; **S2d approved** at `cdcd0eb8b`.
-- **S2e complete (pending supervisor approval to begin S2f)**:
+- **S1 accepted** at `961d83ffc`; **S1-R approved** at `83ffcc1af`; **S2a approved** at `5e2c49b13`; **S2b approved** at `16329521c`; **S2c accepted** at `c12792a1e`; **S2c-R approved** at `61e05020d`; **S2d approved** at `cdcd0eb8b`; **S2e accepted** at `1246817ab`.
+- **S2e-R complete (pending supervisor approval to begin S2f)**:
+  - **Resolved critical interleaved D2/D3 fallback compatibility bug (Sections 2 & 3)**: Confirmed that in unmodified S2e, an independent `CommitD2` at epoch `E+1` immediately after a Reward 2PC overwrote the only `D2` image at epoch `E` (`D2_peer`) while `D3_peer` remained at epoch `E`, which would orphan `D3_peer` if `D3_active` subsequently corrupted. Implemented **`StorageV2_EnsureD2FallbackSafe`** in `engine/pc/storage_v2_domains.asm` (`+177 B` ROMX, `0 B` SRAM/WRAM): whenever `(D3_SEL & 3) == 3 && (D2_SEL & 3) == 3 && D3A.CoreEpoch != D3B.CoreEpoch`, `CommitD2` atomically mirrors `D3_active → D3_peer` (`StorageV2_MirrorCoreAtomic`, never committing `W`!) BEFORE invalidating `D2_target`. Verified in both A/B orientations and across `0xFFFFFFFF → 0x00000000` rollover; steady-state overhead is only **`+192 cycles (+0.0014f)`** (`510,784 cyc = 3.637f`), while the rare first post-2PC facility save takes `25.537f` (once per reward claim).
+  - **Reconciled atomic mirroring free-record accounting (Section 6)**: Verified `free_count = 380 - popcount(G ∪ G-1 ∪ W ∪ R)` at 360/360 full PC: no unsaved edits → `20`; 1 unsaved release (`W ⊂ G`, S2e case) → `20`; 1 distinct unsaved COW replacement (`|G ∪ W| = 361`) → `19`; 3 distinct unsaved replacements (`|G ∪ W| = 363`) → `17`; directory-only swap → `20`.
+  - **Extended Schema v2 refusal (Section 8)**: Hardened `StorageV2_CheckSchemaCompatibility` with `StorageV2_HasValidV2Header` and `V2_ERR_UNSUPPORTED_FUTURE (10)`. Verified all-`0x00`, all-`0xFF`, M9 v1 `"JF16"` (`A=7`), future `"JF2C"` v2.1/v3.0/v9.9 (`A=10`), mixed v1 + torn v2 (`A=7`, 0 mutations), and explicit clean-start v2.0 replacement.
+  - **Extended fault-injection & live reference verification (Sections 9 & 10)**: Chronological byte-boundary interrupted-write sweep with zero-WRAM cold reboots (`D1=28, D2=6, D3=8, Mirror=4, 2PC_P1=6, 2PC_P2=5` = **57 cold reboots PASS**) + **2,000 live PyBoy assembly domain transitions** across 4 seeds (`279` cold reboots, `110` single-image corruptions across D1/D2/D3, 0 global inconsistencies).
+  - **Memory**: Linked SRAM unchanged (`32,743 / 32,768 B`, `25 B` free); 0 new linked WRAM/HRAM/ROM0; 44 B WRAM2 reserved; `StorageV2_Domains` = **`2,734 B`** ROMX (`75:5a2c..75:64da`).
+- **S2e accepted (`1246817ab`)**:
   - Implemented isolated 3-Domain A/B save engine (`engine/pc/storage_v2_domains.asm`, **`2,557 B`** ROMX, `75:5a2c..75:6429`, reusing `engine/pc/storage_integrity.asm`'s 16×-unrolled `StorageCRC32` with zero duplication) in `tests/storage/storage_v2.gbc`.
   - **Domain binary headers**: D1 Options/RTC (`32 B`, `"JF2O"`, `Gen32`, `CRC32`, `$a5` commit), D2 Tower/Factory (`916 B`, `"JF2T"`, `Gen32`, `CoreEpoch32`, `CRC32`, `$a5` commit), D3 Core (`5,381 B`, `"JF2C"`, `Gen32`, `CoreEpoch32`, `BodyCRC32`, `HeaderCRC16`, `$a5` commit).
   - **Rollover-safe modular ordering & Epoch-Gated 2PC**: `StorageV2_CompareU32Mod` & `StorageV2_IncU32` verified across `$FFFFFFFE → $FFFFFFFF → $00000000 → $00000001`. `StorageV2_CommitTowerReward2PC` commits D2' (`CoreEpoch = E+1`) then D3' (`CoreEpoch = E+1`); `StorageV2_ColdLoadSelect` enforces modular `D2.CoreEpoch <= D3.CoreEpoch`, proving 0 reward loss and 0 duplication on mid-2PC power cut AND automatic D2 rollback when newest D3' becomes corrupt post-2PC.
@@ -336,6 +342,24 @@ Measured via `tools/benchmark_s1_compare.py --repeats 3 --occupancies empty part
   - All 380 physical records exhaustively verified for bank, start/end address, disjointness, overflow boundaries (`182→183`, `188→189`, `198→199`, `P1 182→183`), `PackedPC45` read/write integration, non-record SRAM canaries across all 4 banks, bank restoration, stack depth (`≤ 22 B`), and active VBlank (`rIE=1`).
 
 ## Prototype and acceptance evidence
+- **S2e-R complete domain & occupancy benchmarks (3 repeats, CGB double speed = `140,448 cyc/f`, zero jitter; excludes S2f Pool CRC32/parity)**:
+
+| Routine | Min / Med / Max cyc | Equiv frames | Notes |
+|---|---:|---:|---|
+| `StorageV2_CommitD1` (Options/RTC 32 B) | `21,028` | `0.150f` | Sub-frame preserved (**~100× faster** than M9) |
+| `StorageV2_CommitD2` (Steady-state 916 B) | `510,784` | `3.637f` | Only **`+192 cyc (+0.0014f)`** for `EnsureD2FallbackSafe` |
+| `StorageV2_CommitD2` (First post-2PC coordinated) | `3,586,640` | `25.537f` | Rare once-per-reward atomic D3 mirror before D2 write |
+| `StorageV2_CommitD3` (0 / 160 / 320 / 360 mon) | `3,212,532` / `3,414,132` / `3,618,172` / `3,669,372` | `22.873f` / `24.309f` / `25.762f` / `26.126f` | Unfused 3-pass CRC32 (S2f/S2g fused target `≤10f`) |
+| `StorageV2_MirrorCoreAtomic` (0 / 360 mon) | `3,075,604` / `3,441,076` | `21.899f` / `24.501f` | Full 5,381 B atomic `G → G-1` mirror |
+| `StorageV2_ColdLoadSelect` (0 / 360 mon) | `2,101,764` / `2,558,604` | `14.965f` / `18.217f` | Domain A/B selection + dir/mail restore + alloc rebuild (excl. S2f pool verify) |
+| `StorageV2_ColdLoadSelect` (Corrupt newest D3, 360) | `2,317,520` | `16.501f` | Clean fallback to peer D3 + compatible D2 |
+
+- **S2e-R commands & verification results**:
+  - `make tests/storage/storage_v2.gbc` → RGBDS 0.7.0 zero warnings, SHA-256 `bd58fb47fb94afd02acb81d230fb9ee5b4cd136acda88b1c0c0efc27eba0d2f6`.
+  - `make storage-v2-test` → **54/54 PASSED** (`test_s2e_r_verify.py` 9/9 + all S2a–S2e) in `25.44s`.
+  - `make test` → probe + **2/2 PASSED** (`19.61s`); `make storage-test` → **303/303 PASSED** (`66.71s`).
+  - `sha256sum johtofrontier.gbc` → `6c3a366513fa333786d192e2f73b2f18a4208e7e1bdf4e528694e3deec3fd377` (byte-identical).
+
 - **S2e 3-domain save & cold-load benchmarks (3 repeats, CGB double speed = `140,448 cyc/f`, zero jitter)**:
 
 | Routine | Min / Med / Max cyc | Equiv frames | Notes |

@@ -186,30 +186,65 @@ StorageV2_CopySRAMBytes:
 
 ; ---------------- M1 Clean-Start Schema v1 Detection & Safe Refusal ----------------
 
-; Inspect Bank 1:$a000 and Bank 0:$a600 for M9 Schema v1 ("JF16") without mutating SRAM.
-; Returns: nc (A=0) if compatible/v2/empty; c (A=V2_ERR_UNSUPPORTED_V1) if v1 detected
-; and no v2 ("JF2C") header is present. Preserves rSVBK. Restores MBC3SRamBank = 1.
+; Check if D3 slot A (0=A, 1=B) has a structurally valid v2.0 header (magic, ver 2.0,
+; size 5381, flags 0, CommitByte $a5, valid HeaderCRC16). Preserves WRAM5.
+; Returns Z if valid v2.0 header, NZ otherwise.
+StorageV2_HasValidV2Header:
+	call StorageV2_D3BankPtr
+	ld [MBC3SRamBank], a
+	push hl
+	ld de, V2_MagicD3
+	ld b, 8
+	call StorageV2_CmpBytes
+	pop hl
+	ret nz
+	push hl
+	ld de, 30
+	add hl, de
+	ld a, [hli]
+	and a
+	jr nz, .bad_pop
+	ld a, [hl]
+	cp V2_COMMIT_BYTE
+	jr nz, .bad_pop
+	pop hl
+	push hl
+	ld bc, 28
+	call PackedPC45_CRC16
+	pop hl
+	ld bc, 28
+	add hl, bc
+	ld a, [hli]
+	cp e
+	ret nz
+	ld a, [hl]
+	cp d
+	ret
+.bad_pop
+	pop hl
+	or 1
+	ret
+
+; Inspect Bank 1:$a000 and Bank 0:$a600 for M9 Schema v1 ("JF16") or unsupported future
+; v2+ schema ("JF2C" with version != 2.0) without mutating SRAM.
+; Returns:
+;   nc (A = 0)                        : compatible v2.0 save or empty/corrupt SRAM
+;   c  (A = V2_ERR_UNSUPPORTED_V1)    : M9 v1 ("JF16") detected, no valid v2.0 header
+;   c  (A = V2_ERR_UNSUPPORTED_FUTURE): future "JF2C" version != 2.0 detected
+; Preserves rSVBK. Restores MBC3SRamBank = 1.
 StorageV2_CheckSchemaCompatibility::
 	ldh a, [rSVBK]
 	push af
 	ld a, 5
 	ldh [rSVBK], a
-	; Check if either slot has v2 "JF2C" -> if so, it's v2 (compatible)
-	ld a, 1
-	ld [MBC3SRamBank], a
-	ld hl, sV2CoreImageA
-	ld de, V2_MagicD3
-	ld b, 4
-	call StorageV2_CmpBytes
-	jr z, .ok
+	; If either slot has a valid v2.0 header, treat as v2 (compatible)
 	xor a
-	ld [MBC3SRamBank], a
-	ld hl, sV2CoreImageB
-	ld de, V2_MagicD3
-	ld b, 4
-	call StorageV2_CmpBytes
+	call StorageV2_HasValidV2Header
 	jr z, .ok
-	; Neither has v2 magic; check if either has M9 v1 "JF16"
+	ld a, 1
+	call StorageV2_HasValidV2Header
+	jr z, .ok
+	; No valid v2.0 header; check for M9 v1 "JF16"
 	ld a, 1
 	ld [MBC3SRamBank], a
 	ld hl, sV2CoreImageA
@@ -224,6 +259,34 @@ StorageV2_CheckSchemaCompatibility::
 	ld b, 4
 	call StorageV2_CmpBytes
 	jr z, .is_v1
+	; Check for unsupported future "JF2C" version (magic matches "JF2C" but ver != 2.0)
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld hl, sV2CoreImageA
+	ld de, V2_MagicD3
+	ld b, 4
+	call StorageV2_CmpBytes
+	jr nz, .chk_fut_b
+	ld a, [sV2CoreImageA + 4]
+	cp V2_SCHEMA_MAJOR
+	jr nz, .is_future
+	ld a, [sV2CoreImageA + 5]
+	cp V2_SCHEMA_MINOR
+	jr nz, .is_future
+.chk_fut_b
+	xor a
+	ld [MBC3SRamBank], a
+	ld hl, sV2CoreImageB
+	ld de, V2_MagicD3
+	ld b, 4
+	call StorageV2_CmpBytes
+	jr nz, .ok
+	ld a, [sV2CoreImageB + 4]
+	cp V2_SCHEMA_MAJOR
+	jr nz, .is_future
+	ld a, [sV2CoreImageB + 5]
+	cp V2_SCHEMA_MINOR
+	jr nz, .is_future
 .ok
 	ld a, 1
 	ld [MBC3SRamBank], a
@@ -232,11 +295,17 @@ StorageV2_CheckSchemaCompatibility::
 	xor a
 	ret
 .is_v1
+	ld a, V2_ERR_UNSUPPORTED_V1
+	jr .refuse
+.is_future
+	ld a, V2_ERR_UNSUPPORTED_FUTURE
+.refuse
+	ld b, a
 	ld a, 1
 	ld [MBC3SRamBank], a
 	pop af
 	ldh [rSVBK], a
-	ld a, V2_ERR_UNSUPPORTED_V1
+	ld a, b
 	scf
 	ret
 
@@ -584,9 +653,61 @@ StorageV2_ValidateD2::
 	scf
 	ret
 
+; D2 Fallback Protection Invariant (S2e-R Section 2/3):
+; Before overwriting an inactive D2 peer, if BOTH D3A & D3B are valid AND have
+; different CoreEpoch32 values AND BOTH D2A & D2B are valid, atomically mirror
+; D3_active -> D3_peer (without committing W!) so the retained D3 fallback is
+; never orphaned from its only compatible D2 image.
+; Fast path when D3A.CoreEpoch == D3B.CoreEpoch: ~300 cyc (0.002f).
+; Assumes WRAM5 active. Restores MBC3SRamBank = 1.
+StorageV2_EnsureD2FallbackSafe:
+	ld a, [V2_DOM_D3_SEL]
+	and 3
+	cp 3
+	jr nz, .safe ; only 0 or 1 D3 image exists
+	ld a, [V2_DOM_D2_SEL]
+	and 3
+	cp 3
+	jr nz, .safe ; not overwriting an existing D2 fallback
+	; Compare 4-byte CoreEpoch32 of D3A (Bank 1) vs D3B (Bank 0)
+	ld a, 1
+	ld [MBC3SRamBank], a
+	ld hl, sV2CoreImageA + 12
+	ld de, V2_PARITY
+	ld c, 4
+.rd_a
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .rd_a
+	xor a
+	ld [MBC3SRamBank], a
+	ld hl, sV2CoreImageB + 12
+	ld de, V2_PARITY
+	ld b, 4
+.cmp_ep
+	ld a, [de]
+	cp [hl]
+	jr nz, .need_mirror
+	inc hl
+	inc de
+	dec b
+	jr nz, .cmp_ep
+.safe
+	ld a, 1
+	ld [MBC3SRamBank], a
+	and a
+	ret
+.need_mirror
+	; D3_peer is at an older epoch than D3_active and D2_target may be its only match.
+	; Atomically mirror D3_active -> D3_peer (never commits W) before overwriting D2_target!
+	jmp StorageV2_MirrorCoreAtomic
+
 ; Atomic A/B commit of Domain 2 (Tower + Factory, 916 B).
 ; Input: A = flags (bit 0 = bump CoreEpoch32 by +1 from active D3 for 2PC Phase 1;
 ;                   0 = normal facility quick save keeping CoreEpoch == D3.CoreEpoch).
+; Enforces D2 Fallback Protection Invariant before touching D2 target.
 ; Preserves existing Team/Offers from active D2 (if any), overlays live working
 ; sV2StorageFactoryControls (12 B) and sV2StorageTower (20 B), writes header+CRC32,
 ; read-back verifies, and atomically flips CommitByte $a5.
@@ -597,6 +718,10 @@ StorageV2_CommitD2::
 	push af
 	ld a, 5
 	ldh [rSVBK], a
+	push bc
+	call StorageV2_EnsureD2FallbackSafe
+	pop bc
+	jmp c, .fail_corrupt
 	ld a, b
 	ld [V2_BOX_COUNT], a ; save flags (bit 0 = epoch bump)
 	; Read current CoreEpoch32 from active D3 (or 1 if fresh D3) into V2_PARITY + 10..13
