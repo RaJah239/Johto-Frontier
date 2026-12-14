@@ -624,10 +624,6 @@ SetPartyIcons:
 	ld bc, PARTY_LENGTH
 	call ByteFill
 
-	ld hl, vTiles4 tile $00
-	ld a, PARTY_LENGTH
-	call BillsPC_BlankTiles
-
 _SetPartyIcons:
 	; Write party members
 	lb bc, 0, 1
@@ -646,10 +642,8 @@ SetBoxIcons:
 	ld bc, MONS_PER_BOX
 	call ByteFill
 
-	ld hl, vTiles4 tile $18
-	ld a, MONS_PER_BOX
-	call BillsPC_BlankTiles
-
+	; Tiles of empty slots are blanked by PCIconLoop; the others get
+	; overwritten by their icon, so they don't need blanking first.
 _SetBoxIcons:
 	; Write box members
 	ld a, [wCurBox]
@@ -668,7 +662,7 @@ PCIconLoop:
 	cp c
 	jr z, .blank
 .not_holding
-	call GetStorageBoxMon
+	call GetStorageIconMon
 	jr z, .blank
 	ld a, [wBufferMonAltSpecies]
 	ld [wCurIcon], a
@@ -699,6 +693,23 @@ PCIconLoop:
 	; Fill storage species slot with a blank species.
 	xor a
 	ld [hli], a
+
+	; Blank this slot's icon tiles (tile e).
+	push hl
+	push de
+	push bc
+	ld l, e ; no-optimize hl|bc|de = a * 16 (rept)
+	ld h, 0
+rept 4
+	add hl, hl
+endr
+	ld de, vTiles0
+	add hl, de
+	ld a, 1
+	call BillsPC_BlankTiles
+	pop bc
+	pop de
+	pop hl
 
 .next
 	ld a, e

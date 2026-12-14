@@ -1354,6 +1354,47 @@ GetStorageBoxMon:
 	or 1
 	jmp PopBCDEHL
 
+GetStorageIconMon:
+; Like GetStorageBoxMon, but only fills in what a storage icon needs
+; (wBufferMonAltSpecies, wBufferMonUnownForm and wBufferMonDVs). This skips the
+; checksum, decoding and stat calculation, which makes drawing a whole box much
+; faster. Returns z if the requested mon doesn't exist, nz|nc otherwise.
+; Party reads (b == 0 or $80) use the full GetStorageBoxMon.
+	ld a, b
+	and $7f
+	jr z, GetStorageBoxMon
+	xor a
+	ld [wBufferMonSlot], a
+	ld a, b
+	ld [wBufferMonBox], a
+	push hl
+	push de
+	push bc
+	call GetStorageBoxPointer
+	call IsStorageUsed
+	jr z, .done ; entry not found (z)
+	call OpenPokeDB
+	push hl
+	ld de, SAVEMON_ALTSPECIES
+	add hl, de
+	ld a, [hl]
+	ld [wBufferMonAltSpecies], a
+	pop hl
+	ld de, SAVEMON_DVS - 1 ; the Unown form precedes the DVs
+	add hl, de
+	ld a, [hli]
+	ld [wBufferMonUnownForm], a
+	ld a, [hli]
+	ld [wBufferMonDVs], a
+	ld a, [hl]
+	ld [wBufferMonDVs + 1], a
+	ld a, c
+	ld [wBufferMonSlot], a
+	call CloseSRAM
+	or 1 ; nz|nc
+.done
+	jmp PopBCDEHL
+
 GetStorageMon:
 ; Reads storage bank d, entry e and put it in wBufferMon.
 ; If there is a checksum error, put Bad Egg data in wBufferMon instead.
