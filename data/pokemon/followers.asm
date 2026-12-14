@@ -58,6 +58,7 @@ FollowerGraphics:
 	dba Follower_politoed
 	dba Follower_drilbur
 	dba Follower_excadrill
+	dba Follower_teddiursa
 	dba Follower_ursaring
 	dba Follower_ursaluna
 	dba Follower_ursaluna_b

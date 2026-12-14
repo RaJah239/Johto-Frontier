@@ -64,6 +64,7 @@ PokemonCries::
 	mon_cry CRY_MARILL,      -100,   260 ; POLITOED
 	mon_cry CRY_TEDDIURSA,  -$018,  $0b3 ; DRILBUR Ax6
 	mon_cry CRY_NIDOQUEEN,  -$108,  $14d ; EXCADRILL Ax6
+	mon_cry CRY_TEDDIURSA,      $7a2,  $06e ; TEDDIURSA
 	mon_cry CRY_TEDDIURSA,   1600,   216 ; URSARING
 	mon_cry CRY_TEDDIURSA,   $58e,  $0c8 ; URSALUNA
 	mon_cry CRY_TEDDIURSA,   $68c,  $0c8 ; URSALUNA_B
@@ -257,7 +258,6 @@ PokemonCries::
 	mon_cry CRY_PARAS,        238,  383  ; MEW
 	mon_cry CRY_PARAS,        153,  383  ; MEWTWO
 	assert_table_length NUM_POKEMON
-	mon_cry CRY_NIDORAN_M,     0,    0 ; 251
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 252
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 253
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 254

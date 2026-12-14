@@ -60,6 +60,7 @@ IconPointers:
 	dw PolitoedIcon
 	dw DrilburIcon
 	dw ExcadrillIcon
+	dw TeddiursaIcon
 	dw UrsaringIcon
 	dw UrsalunaIcon
 	dw UrsalunaBIcon

@@ -65,6 +65,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   TEAL   ; POLITOED
 	icon_pals BLUE,   PINK   ; DRILBUR
 	icon_pals GRAY,   RED    ; EXCADRILL
+	icon_pals BROWN, GREEN  ; TEDDIURSA
 	icon_pals BROWN,  GREEN  ; URSARING
 	icon_pals BROWN,  RED    ; URSALUNA
 	icon_pals BROWN,  RED    ; URSALUNA_B

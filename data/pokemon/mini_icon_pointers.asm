@@ -67,6 +67,7 @@ MiniIconPointers:
 	mini_gfx PolitoedMini
 	mini_gfx DrilburIcon
 	mini_gfx ExcadrillIcon
+	mini_gfx TeddiursaMini
 	mini_gfx UrsaringMini
 	mini_gfx UrsalunaIcon
 	mini_gfx UrsalunaBIcon
@@ -324,6 +325,7 @@ MiniMaskPointers:
 	mini_gfx PolitoedMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx TeddiursaMiniMask
 	mini_gfx UrsaringMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

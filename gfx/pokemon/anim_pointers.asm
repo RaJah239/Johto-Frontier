@@ -58,6 +58,7 @@ AnimationPointers:
 	dw PolitoedAnimation
 	dw DrilburAnimation
 	dw ExcadrillAnimation
+	dw TeddiursaAnimation
 	dw UrsaringAnimation
 	dw UrsalunaAnimation
 	dw UrsalunaBAnimation

@@ -64,6 +64,7 @@ Footprints:
  INCBIN "gfx/footprints/politoed.1bpp" ; POLITOED
  INCBIN "gfx/footprints/drilbur.1bpp"
  INCBIN "gfx/footprints/excadrill.1bpp"
+ INCBIN "gfx/footprints/teddiursa.1bpp"
  INCBIN "gfx/footprints/ursaring.1bpp" 
  INCBIN "gfx/footprints/ursaluna.1bpp" ; URSALUNA
  INCBIN "gfx/footprints/ursaluna.1bpp" ; URSALUNA_B
@@ -259,7 +260,6 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; 254
  INCBIN "gfx/footprints/blank.1bpp" ; 255
  INCBIN "gfx/footprints/blank.1bpp" ; 256 
- INCBIN "gfx/footprints/blank.1bpp" ; pad
  INCBIN "gfx/footprints/blank.1bpp" ; pad
  INCBIN "gfx/footprints/blank.1bpp" ; pad
  	assert_table_length $100

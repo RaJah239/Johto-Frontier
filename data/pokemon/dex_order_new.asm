@@ -60,6 +60,7 @@ NewPokedexOrder:
 	db POLITOED
 	db DRILBUR
 	db EXCADRILL
+	db TEDDIURSA
 	db URSARING
 	db URSALUNA
 	db URSALUNA_B

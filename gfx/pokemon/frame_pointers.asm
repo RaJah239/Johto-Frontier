@@ -58,6 +58,7 @@ FramesPointers:
 	dw PolitoedFrames
 	dw DrilburFrames
 	dw ExcadrillFrames
+	dw TeddiursaFrames
 	dw UrsaringFrames
 	dw UrsalunaFrames
 	dw UrsalunaBFrames

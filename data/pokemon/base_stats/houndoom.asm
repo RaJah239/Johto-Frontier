@@ -1,4 +1,4 @@
-	db HOUNDOOM ; 079
+	db HOUNDOOM ; 080
 
 	db  75,  70,  70, 101, 110,  80 ; 506 BST
 	evs  1,   2,   0,   2,   2,   1

@@ -220,6 +220,7 @@ AlphabeticalPokedexOrder:
 	db SWAMPERT
 	db SYLVEON
 	db TAUROS
+	db TEDDIURSA
 	db TENTACOOL
 	db TENTACRUEL
 	db TOGEKISS

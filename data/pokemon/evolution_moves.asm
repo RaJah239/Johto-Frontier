@@ -58,6 +58,7 @@ EvolutionMoves::
    db NO_MOVE      ; POLITOED
    db NO_MOVE      ; DRILBUR
    db NO_MOVE      ; EXCADRILL
+   db NO_MOVE      ; TEDDIURSA
    db NO_MOVE      ; URSARING
    db NO_MOVE      ; URSALUNA
    db NO_MOVE      ; URSALUNA_B

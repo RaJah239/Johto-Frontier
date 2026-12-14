@@ -304,6 +304,7 @@ DittoEvosAttacks:
 MewEvosAttacks:
 MewtwoEvosAttacks:
 MelmetalEvosAttacks:
+TeddiursaEvosAttacks:
 TogepiEvosAttacks:
 	db 0 ; no more evolutions
 	db 1, SPLASH

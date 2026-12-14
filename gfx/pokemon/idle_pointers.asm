@@ -58,6 +58,7 @@ AnimationIdlePointers:
 	dw PolitoedAnimationIdle
 	dw DrilburAnimationIdle
 	dw ExcadrillAnimationIdle
+	dw TeddiursaAnimationIdle
 	dw UrsaringAnimationIdle
 	dw UrsalunaAnimationIdle
 	dw UrsalunaBAnimationIdle
