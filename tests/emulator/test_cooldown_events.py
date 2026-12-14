@@ -230,3 +230,11 @@ def test_contest_guards_show_the_time_left(path):
     body = text(path)
     assert "farwritetext CooldownRemainingText" in body
     assert "over. We hope you" not in body
+
+
+def test_kurt_and_mania_show_the_time_left():
+    mania = text("maps/cities/CianwoodCity/asm/ManiasHouse.asm")
+    assert re.search(r"iffalse \.returnshuckie\s+farwritetext CooldownRemainingText", mania)
+    kurt = text("maps/cities/AzaleaTown/asm/KurtsHouse.asm")
+    assert re.search(r"KurtMakingBallsScript:.*?farwritetext CooldownRemainingText", kurt, re.S)
+    assert "I'm working!" not in kurt

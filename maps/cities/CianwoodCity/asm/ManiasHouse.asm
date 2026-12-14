@@ -31,7 +31,7 @@ ManiaScript:
 .alreadyhaveshuckie
 	checkcooldown COOLDOWN_SHUCKIE
 	iffalse .returnshuckie
-	writetext ManiaText_TakeCareOfShuckle
+	farwritetext CooldownRemainingText
 	waitbutton
 	closetext
 	end
