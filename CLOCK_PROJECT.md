@@ -26,7 +26,7 @@ hours and minutes. Owner approval is required before each phase (see `CLOCK_PROG
    power cycles, interrupted saves, invalid records. No indefinite lockouts. External tampering (save edits, emulator RTC edits) is
    out of scope and documented.
 7. UI: reuse the existing interface and textbox sizes; no new menus or confirmation prompts. Cooldown message such as
-   "Come back in / 12 hrs 35 mins."
+   "Cooldown timer / 12 hrs 35 mins."
 8. Tests in the existing emulator framework, production/debug/regression/storage/migration/tool suites, and benchmarks vs the
    accepted baseline (movement, battle turn, AI, save latency, load latency). Report actual measurements.
 9. Phases: 0 audit/design -> 1 clock separation -> 2 cooldown engine -> 3 event integration -> 4 final verification. Stop for

@@ -285,7 +285,7 @@ ClearCooldownScript::
 	ret
 
 CooldownRemainingText::
-	text "Come back in"
+	text "Cooldown timer:"
 	line "@"
 	text_decimal wStringBuffer2, 1, 2
 	text " hrs @"
