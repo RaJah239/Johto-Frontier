@@ -63,7 +63,7 @@ BuenasScript:
 	readvar VAR_BLUECARDBALANCE
 	ifequal BLUE_CARD_POINT_CAP, .BlueCardCapped1
 	
-	checkflag ENGINE_BUENAS_PASSWORD_2
+	checkcooldown COOLDOWN_BUENAS_PASSWORD
 	iftrue .PlayedAlready
 	readvar VAR_HOUR
 	ifless EVE_HOUR, .TooEarly
@@ -130,7 +130,7 @@ BuenasScript:
 	writevar VAR_BLUECARDBALANCE
 	waitsfx
 	playsound SFX_TRANSACTION
-	setflag ENGINE_BUENAS_PASSWORD_2
+	startcooldown COOLDOWN_BUENAS_PASSWORD
 	pause 10
 	turnobject RADIOTOWER2F_BUENA, RIGHT
 	opentext
@@ -197,22 +197,14 @@ BuenasScript:
 	end
 
 .PlayedAlready:
-	writethistext
-		text "Buena: Sorry…"
-
-		para "You get just one"
-		line "chance each day."
-
-		para "Come back tomorrow"
-		line "for another try!"
-		done
+	farwritetext CooldownRemainingText
 	waitclosetext
 	pause 10
 	turnobject RADIOTOWER2F_BUENA, RIGHT
 	end
 
 .WrongAnswer:
-	setflag ENGINE_BUENAS_PASSWORD_2
+	startcooldown COOLDOWN_BUENAS_PASSWORD
 	showthistext
 		text "Buena: Aww…"
 		line "That's not it…"

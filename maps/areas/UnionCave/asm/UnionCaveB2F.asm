@@ -29,7 +29,7 @@ UnionCaveB2F_MapScripts:
 	callback MAPCALLBACK_OBJECTS, UnionCaveB2FLaprasCallback
 
 UnionCaveB2FLaprasCallback:
-	checkflag ENGINE_UNION_CAVE_LAPRAS
+	checkcooldown COOLDOWN_UNION_CAVE_LAPRAS
 	iftrue .NoAppear
 	readvar VAR_WEEKDAY
 	ifequal FRIDAY, .Appear
@@ -54,7 +54,7 @@ UnionCaveLapras:
 	loadwildmon LAPRAS, 20
 	startbattle
 	disappear UNIONCAVEB2F_LAPRAS
-	setflag ENGINE_UNION_CAVE_LAPRAS
+	startcooldown COOLDOWN_UNION_CAVE_LAPRAS
 	reloadmapafterbattle
 	end
 

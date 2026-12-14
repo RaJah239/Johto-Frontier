@@ -157,14 +157,12 @@ CheckBugContestTimer::
 	ret
 
 InitializeStartDay:
-	call UpdateTime
 	ld hl, wTimerEventStartDay
-	jmp CopyDayToHL
+	farjp StoreRawDay
 
 CheckPokerusTick::
 	ld hl, wTimerEventStartDay
-	call CalcDaysSince
-	call GetDaysSince
+	farcall RawDaysSince
 	and a
 	jr z, .done ; not even a day has passed since game start
 	ld b, a

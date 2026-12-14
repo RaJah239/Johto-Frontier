@@ -36,7 +36,7 @@ MountMortarSquareDisappearRockCallback:
 	endcallback
 
 ClefairyDance:
-	checkflag ENGINE_MT_MOON_SQUARE_CLEFAIRY
+	checkcooldown COOLDOWN_CLEFAIRY_MOON_STONE
 	iftrue .NoDancing
 	readvar VAR_WEEKDAY
 	ifnotequal MONDAY, .NoDancing
@@ -79,7 +79,7 @@ ClefairyDance:
 	disappear MOUNTMORTARSQUARE_FAIRY2
 	stopfollow
 	clearevent EVENT_MT_MORTAR_SQUARE_HIDDEN_MOON_STONE
-	setflag ENGINE_MT_MOON_SQUARE_CLEFAIRY
+	startcooldown COOLDOWN_CLEFAIRY_MOON_STONE
 	end
 
 .NoDancing:

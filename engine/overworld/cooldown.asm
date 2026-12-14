@@ -170,6 +170,26 @@ CheckCooldown::
 	and a
 	ret
 
+StoreRawDay::
+; [hl] = the raw RTC day. Day care experience and the Pokerus tick count days on
+; the raw RTC, so moving the game clock cannot make days pass (or un-pass).
+	call GetClock
+	ldh a, [hRTCDayLo]
+	ld [hl], a
+	ret
+
+RawDaysSince::
+; a = whole raw RTC days since the day stored at [hl] (0-139); stores today.
+; hRTC* is fresh: UpdateTime runs every overworld frame, before CheckTimeEvents.
+	ldh a, [hRTCDayLo]
+	ld c, a
+	sub [hl]
+	jr nc, .stored
+	add 140
+.stored
+	ld [hl], c
+	ret
+
 SweepCooldowns::
 ; Clear every expired or invalid record. Run when loading and saving, so a stale
 ; record cannot come back to life when the RTC cycle wraps.
@@ -234,6 +254,16 @@ StartCooldownScript::
 ; wScriptVar = slot
 	ld a, [wScriptVar]
 	jmp StartCooldown
+
+ClearCooldownScript::
+; wScriptVar = slot
+	ld a, [wScriptVar]
+	call GetCooldownPointer
+	xor a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+	ret
 
 CooldownRemainingText::
 	text "Come back in"

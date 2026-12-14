@@ -2846,10 +2846,7 @@ wOlivineGym::                                     db
 wCianwoodGym::                                    db
 wMahoganyGym::                                    db
 
-	ds 154 - NUM_COOLDOWN_SLOTS * COOLDOWN_SIZE
-
-; Reward cooldowns, carved from the end of the reserve above (see cooldown.asm)
-wCooldowns:: ds NUM_COOLDOWN_SLOTS * COOLDOWN_SIZE
+	ds 154
 
 ; nonzero while the player is on a Grand Gauntlet run
 wGrandGauntletRun:: db
@@ -2977,10 +2974,10 @@ wDailyPhoneTimeOfDayFlags:: ds 4
 wYanmaMapGroup:: db
 wYanmaMapNumber:: db
 wPlayerMonSelection:: ds 3
-wdc5f:: db
-wdc60:: db
-
-	ds 19
+; Reward cooldowns (see cooldown.asm). Replaces the unreferenced wdc5f, wdc60 and
+; the 19 reserved bytes after them: 21 bytes, so the layout after it is unchanged.
+wCooldowns:: ds NUM_COOLDOWN_SLOTS * COOLDOWN_SIZE
+	ds 21 - NUM_COOLDOWN_SLOTS * COOLDOWN_SIZE
 
 wStepCount:: db
 wStepCountHi:: db

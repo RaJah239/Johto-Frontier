@@ -1513,3 +1513,20 @@ MACRO wildpokepic
 	callasm PrerollWildPokepic
 	pokepic 0
 ENDM
+
+; Reward cooldowns (engine/overworld/cooldown.asm). checkcooldown leaves TRUE in
+; wScriptVar while the slot is locked (CooldownRemainingText then has the time left).
+MACRO checkcooldown
+	setval \1
+	callasm CheckCooldownScript
+ENDM
+
+MACRO startcooldown
+	setval \1
+	callasm StartCooldownScript
+ENDM
+
+MACRO clearcooldown
+	setval \1
+	callasm ClearCooldownScript
+ENDM

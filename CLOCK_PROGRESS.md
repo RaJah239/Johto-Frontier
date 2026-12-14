@@ -9,7 +9,7 @@ Last updated: 2026-12-14. Branch `000-Johto-Frontier`, base commit `c82dabde`.
 | 0 Audit and design | Done; owner said "continue" (recommended defaults assumed for D1-D10) | `9e115612` |
 | 1 Clock separation | Done (no leak needed fixing; tests added) | `866b87d3` |
 | 2 Generic cooldown engine | Done: 75 emulator tests pass | see git log |
-| 3 Event integration | Not started | — |
+| 3 Event integration | Done: 7 events + raw-RTC daycare; 88 emulator tests pass | see git log |
 | 4 Final verification | Not started | — |
 
 ### Phase 0 results
@@ -50,8 +50,8 @@ Last updated: 2026-12-14. Branch `000-Johto-Frontier`, base commit `c82dabde`.
 * Baseline: `make test` 2 passed; `make test-regression` 59 passed (before the new tests).
 
 ## Phase 2 results
-* Code: `engine/overworld/cooldown.asm` (`StartCooldown`, `CheckCooldown`, `SweepCooldowns`, script wrappers `StartCooldownScript` / `CheckCooldownScript`, `CooldownRemainingText`); constants in `constants/misc_constants.asm`; table `wCooldowns` (30 bytes) carved from the tail of `ds 154` in `ram/wram.asm`; sweep hooks in `engine/menus/save.asm` (save, and both load paths).
-* Cost measured: 295 B code section, -313 B free ROM in total, 0 B WRAM growth, 0 B SRAM, `wGrandGauntletRun` address unchanged.
+* Code: `engine/overworld/cooldown.asm` (`StartCooldown`, `CheckCooldown`, `SweepCooldowns`, script wrappers `StartCooldownScript` / `CheckCooldownScript`, `CooldownRemainingText`); constants in `constants/misc_constants.asm`; table `wCooldowns` (21 bytes, 7 slots) in place of `wdc5f`/`wdc60`/`ds 19` in `ram/wram.asm` (the `ds 154` reserve is untouched, kept for future coordinate events); sweep hooks in `engine/menus/save.asm` (save, and both load paths).
+* Cost measured: 295 B code section, -313 B free ROM in total, 0 B WRAM growth, 0 B SRAM, `wGrandGauntletRun` and `wPlayerDataEnd` addresses unchanged.
 * Tests: `tests/emulator/test_cooldowns.py` (11 tests: exact 24:00:00 / 23:59:59, rounding, independent slots, 139->0 wrap, game-clock edits, RTC set back, garbage records, sweep, script wrappers, save + reload + damaged-primary backup).
 * Design changes vs Phase 0: current time is rounded down and only the claim is rounded up; max cooldown window is 1441 min; no `FixDays` hook (see analysis).
 * How to use from a script (Phase 3): `setval COOLDOWN_x` / `callasm CheckCooldownScript` -> `wScriptVar` TRUE if locked (then `farwritetext CooldownRemainingText`); `setval COOLDOWN_x` / `callasm StartCooldownScript` at the moment the reward is handed over.

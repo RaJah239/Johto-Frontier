@@ -627,7 +627,7 @@ BugContestResults_CleanUp:
 	setevent EVENT_BUG_CATCHING_CONTESTANT_8B
 	setevent EVENT_BUG_CATCHING_CONTESTANT_9B
 	setevent EVENT_BUG_CATCHING_CONTESTANT_10B
-	setflag ENGINE_DAILY_BUG_CONTEST
+	startcooldown COOLDOWN_BUG_CONTEST
 	special PlayMapMusic
 	end
 

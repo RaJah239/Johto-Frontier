@@ -190,7 +190,7 @@ Route8OfficerScriptContest:
 	ifequal WEDNESDAY, _ContestNotOn
 	ifequal FRIDAY, _ContestNotOn
 	faceplayeropentext
-	checkflag ENGINE_DAILY_BUG_CONTEST
+	checkcooldown COOLDOWN_BUG_CONTEST
 	iftrue Route8Officer_ContestHasConcluded
 	callstd DayToTextScript
 	writetext Route78NationalParkGateOfficer1AskToParticipateText
@@ -434,7 +434,7 @@ Route8NationalParkGateOfficer1SomeMonOnlySeenInParkText:
 
 Route8NationalParkGateOfficerScript:
 	faceplayeropentext
-	checkflag ENGINE_DAILY_BUG_CONTEST
+	checkcooldown COOLDOWN_BUG_CONTEST
 	iftrue Route8Officer_ContestHasConcluded
 	writetext Route8NationalParkGateOfficer1SomeMonOnlySeenInParkText
 	waitendtext

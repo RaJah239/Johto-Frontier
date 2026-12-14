@@ -244,7 +244,7 @@ BitterMerchantScript:
 
 BargainMerchantScript:
 	opentext
-	checkflag ENGINE_GOLDENROD_UNDERGROUND_MERCHANT_CLOSED
+	checkcooldown COOLDOWN_BARGAIN_MERCHANT
 	iftrue GoldenrodUndergroundScript_ShopClosed
 	readvar VAR_WEEKDAY
 	ifequal MONDAY, .CheckMorn
@@ -265,7 +265,7 @@ OlderHaircutBrotherScript:
 	sjump GoldenrodUndergroundScript_ShopClosed
 
 .DoHaircut:
-	checkflag ENGINE_GOLDENROD_UNDERGROUND_GOT_HAIRCUT
+	checkcooldown COOLDOWN_HAIRCUT
 	iftrue .AlreadyGotHaircut
 	special PlaceMoneyTopRight
 	writethistext
@@ -297,7 +297,7 @@ OlderHaircutBrotherScript:
 	special OlderHaircutBrother
 	ifequal $0, .Refused
 	ifequal $1, .Refused
-	setflag ENGINE_GOLDENROD_UNDERGROUND_GOT_HAIRCUT
+	startcooldown COOLDOWN_HAIRCUT
 	ifequal $2, .two
 	ifequal $3, .three
 	sjump .else
@@ -358,11 +358,8 @@ OlderHaircutBrotherScript:
 		done
 
 .AlreadyGotHaircut:
-	jumpthisopenedtext
-		text "I do only one"
-		line "haircut a day. I'm"
-		cont "done for today."
-		done
+	farwritetext CooldownRemainingText
+	waitendtext
 
 GoldenrodUndergroundScript_ShopClosed:
 	jumpthisopenedtext
@@ -379,7 +376,7 @@ YoungerHaircutBrotherScript:
 	sjump GoldenrodUndergroundScript_ShopClosed
 
 .DoHaircut:
-	checkflag ENGINE_GOLDENROD_UNDERGROUND_GOT_HAIRCUT
+	checkcooldown COOLDOWN_HAIRCUT
 	iftrue .AlreadyGotHaircut
 	special PlaceMoneyTopRight
 	writethistext
@@ -409,7 +406,7 @@ YoungerHaircutBrotherScript:
 	special YoungerHaircutBrother
 	ifequal $0, .Refused
 	ifequal $1, .Refused
-	setflag ENGINE_GOLDENROD_UNDERGROUND_GOT_HAIRCUT
+	startcooldown COOLDOWN_HAIRCUT
 	ifequal $2, .two
 	ifequal $3, .three
 	sjump .else
@@ -471,13 +468,8 @@ YoungerHaircutBrotherScript:
 		done
 
 .AlreadyGotHaircut:
-	jumpthisopenedtext
-		text "I can do only one"
-		line "haircut a day."
-
-		para "Sorry, but I'm all"
-		line "done for today."
-		done
+	farwritetext CooldownRemainingText
+	waitendtext
 
 EitherHaircutBrotherScript_SlightlyHappier:
 	writetext HaircutBrosText_SlightlyHappier

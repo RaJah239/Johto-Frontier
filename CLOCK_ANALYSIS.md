@@ -188,10 +188,10 @@ Per-event slot assignment is part of the approval, as required.
 
 ### 4.2 WRAM and SRAM
 * SRAM: **0 bytes added.** 32 KiB configuration unchanged. Bank 1 has only 41 bytes free; not used.
-* WRAM: **0 bytes added** if the table is carved from the reserved block `ds 154` at `ram/wram.asm:2849` (end of the scene-ID
-  area, inside `wPlayerData`). `wPlayerDataEnd` is unchanged. The table is taken from the tail of the reserve (so future scene
-  IDs, which consume the reserve from the front, are unaffected) and guarded by an `assert`.
-  - N = 10 -> 30 bytes -> reserve shrinks 154 -> 124.
+* WRAM: **0 bytes added.** **Implemented location (changed after the owner asked to keep `ds 154` free for coordinate events):** `wCooldowns` replaces the
+  unreferenced `wdc5f`, `wdc60` and the 19 reserved bytes after them (21 bytes = 7 slots) inside `wPlayerData`. `wPlayerDataEnd` is unchanged (`$dca3`)
+  and the `ds 154` scene-ID reserve is whole again. The original proposal (tail of `ds 154`, N = 10) is superseded; `NUM_COOLDOWN_SLOTS` is now 7.
+  - Original option W1: N = 10 -> 30 bytes -> reserve 154 -> 124 (not used).
   - Because it is inside `wPlayerData`, it is copied by `SavePlayerData`, covered by `sChecksum`, and mirrored to `sBackupPlayerData`: **no new save code
     and no weakened recovery**.
 * Alternatives considered:

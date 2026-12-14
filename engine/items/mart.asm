@@ -52,8 +52,8 @@ BargainShop:
 	ld a, [hli]
 	or [hl]
 	jr z, .skip_set
-	ld hl, wDailyFlags1
-	set DAILYFLAGS1_GOLDENROD_UNDERGROUND_BARGAIN_F, [hl]
+	ld a, COOLDOWN_BARGAIN_MERCHANT
+	farcall StartCooldown
 
 .skip_set
 	ld hl, BargainShopComeAgainText

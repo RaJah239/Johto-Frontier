@@ -153,7 +153,7 @@ Mike:
 
 GoldenrodDeptStore5FMysteryGiftCarrieScript:
 	faceplayeropentext
-	checkflag ENGINE_DAILY_MYSTERY_GIFT
+	checkcooldown COOLDOWN_MYSTERY_GIFT
 	iftrue .NoGift
 	writethistext
 		text "Mystery Gift!"
@@ -175,7 +175,7 @@ GoldenrodDeptStore5FMysteryGiftCarrieScript:
 	ifgreater 8, .BallsNearlyFull
 
 .AskSave
-	setflag ENGINE_DAILY_MYSTERY_GIFT
+	startcooldown COOLDOWN_MYSTERY_GIFT
 	writethistext
 		text "You need to save"
 		line "your game before"
@@ -222,20 +222,13 @@ GoldenrodDeptStore5FMysteryGiftCarrieScript:
 	end
 
 .NoGift
-	writethistext
-		text "We've already"
-		line "shared today."
-
-		para "But I'd be happy"
-		line "to share again"
-		cont "tomorrow."
-		done
+	farwritetext CooldownRemainingText
 	waitclosetext
 	turnobject LAST_TALKED, DOWN
 	end
 
 .Decline
-	clearflag ENGINE_DAILY_MYSTERY_GIFT
+	clearcooldown COOLDOWN_MYSTERY_GIFT
 	writethistext
 		text "Oh…"
 

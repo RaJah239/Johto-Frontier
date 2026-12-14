@@ -15,7 +15,7 @@ from test_battle import call_rom_routine
 NO_RTC_BIT = 1 << 4
 CYCLE = 140 * 1440
 CARRY = 0x10
-SLOTS = 10
+SLOTS = 7
 SIZE = 3
 
 
@@ -148,17 +148,17 @@ def test_invalid_records_never_lock_longer_than_a_day(game):
 
 def test_sweep_clears_expired_and_invalid_only(game):
     set_raw(game, 50, 12, 0, 0)
-    claim(game, 6)
+    claim(game, 4)
     set_raw(game, 50, 13, 0, 0)
-    claim(game, 7)
-    game.write("wCooldowns", game.read("wCooldowns", SLOTS * SIZE)[:8 * SIZE]
-               + bytes((0xFF, 0xFF, 0xFF)) + bytes(SIZE))
-    set_raw(game, 51, 12, 30, 0)  # slot 6 expired, slot 7 has 30 min left
+    claim(game, 5)
+    game.write("wCooldowns", game.read("wCooldowns", SLOTS * SIZE)[:6 * SIZE]
+               + bytes((0xFF, 0xFF, 0xFF)))
+    set_raw(game, 51, 12, 30, 0)  # slot 4 expired, slot 5 has 30 min left
     call_rom_routine(game, "SweepCooldowns")
-    assert record(game, 6) == bytes(SIZE)
-    assert record(game, 7) != bytes(SIZE)
-    assert record(game, 8) == bytes(SIZE)
-    assert check(game, 7) == 30
+    assert record(game, 4) == bytes(SIZE)
+    assert record(game, 5) != bytes(SIZE)
+    assert record(game, 6) == bytes(SIZE)  # invalid record cleared
+    assert check(game, 5) == 30
 
 
 def test_script_wrappers_report_time_left(game):
@@ -219,3 +219,23 @@ def test_cooldown_survives_saving_resetting_and_loading():
     damaged = bytearray(ram)  # primary checksum broken: backup copy is used
     damaged[checksum_bank * 0x2000 + checksum_address - 0xA000] ^= 1
     reload(bytes(damaged))
+
+
+def raw_days_since(game, stored, today):
+    address = game.symbol("wTimerEventStartDay")[1]
+    game.write("wTimerEventStartDay", bytes((stored,)))
+    hram_write(game, "hRTCDayLo", today)
+    call_rom_routine(game, "RawDaysSince", hl=address)
+    return game.gb.register_file.A, game.read("wTimerEventStartDay")[0]
+
+
+def test_daycare_days_count_raw_rtc_days_only(game):
+    assert raw_days_since(game, 8, 10) == (2, 10)
+    assert raw_days_since(game, 138, 1) == (3, 1)  # 140 day wrap
+    assert raw_days_since(game, 5, 5) == (0, 5)
+    rng = random.Random(3)
+    for _ in range(50):  # the game clock cannot make days pass or un-pass
+        game.write("wStartDay", bytes((rng.randrange(7), rng.randrange(24),
+                                       rng.randrange(60), rng.randrange(60))))
+        game.write("wCurDay", bytes((rng.randrange(140),)))
+        assert raw_days_since(game, 20, 21) == (1, 21)
