@@ -1,4 +1,4 @@
-	db MARSHTOMP ; 174
+	db MARSHTOMP ; 173
 
 	;   hp  atk  def  spd  sat  sdf ; 405 BST
 	db  70,  85,  70,  50,  60,  70

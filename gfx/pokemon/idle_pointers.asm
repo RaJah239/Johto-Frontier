@@ -112,7 +112,6 @@ AnimationIdlePointers:
 	dw MankeyAnimationIdle
 	dw PrimeapeAnimationIdle
 	dw AnnihilapeAnimationIdle
-	dw HydrappleAnimationIdle
 	dw FerroseedAnimationIdle
 	dw FerrothornAnimationIdle
 	dw HeracrossAnimationIdle

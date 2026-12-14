@@ -121,7 +121,6 @@ MiniIconPointers:
 	mini_gfx MankeyMini
 	mini_gfx PrimeapeMini
 	mini_gfx AnnihilapeIcon
-	mini_gfx HydrappleMini
 	mini_gfx FerroseedIcon
 	mini_gfx FerrothornIcon
 	mini_gfx HeracrossMini
@@ -380,7 +379,6 @@ MiniMaskPointers:
 	mini_gfx MankeyMiniMask
 	mini_gfx PrimeapeMiniMask
 	mini_gfx BlankMiniMask
-	mini_gfx HydrappleMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx HeracrossMiniMask

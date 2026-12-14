@@ -114,7 +114,6 @@ IconPointers:
 	dw MankeyIcon
 	dw PrimeapeIcon
 	dw AnnihilapeIcon
-	dw HydrappleIcon
 	dw FerroseedIcon
 	dw FerrothornIcon
 	dw HeracrossIcon

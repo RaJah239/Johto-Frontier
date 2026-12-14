@@ -139,7 +139,6 @@
 	const MANKEY       ; 6e
 	const PRIMEAPE     ; 6f
 	const ANNIHILAPE   ; 70
-	const HYDRAPPLE    ; 72
 	const FERROSEED    ; 73
 	const FERROTHORN   ; 74
 	const HERACROSS    ; 75

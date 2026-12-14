@@ -227,8 +227,6 @@ PokemonPicPointers::
  	dba PrimeapeBackpic
  	dba AnnihilapeFrontpic
  	dba AnnihilapeBackpic
- 	dba HydrappleFrontpic
- 	dba HydrappleBackpic
  	dba FerroseedFrontpic
  	dba FerroseedBackpic
  	dba FerrothornFrontpic

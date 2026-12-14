@@ -1,4 +1,4 @@
-	db DRAGALGE ; 166
+	db DRAGALGE ; 165
 
 	;   hp  atk  def  spd  sat  sdf ; 494 BST
 	db  65,  75,  90,  44,  97, 123

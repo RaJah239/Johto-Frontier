@@ -118,7 +118,6 @@ Footprints:
  INCBIN "gfx/footprints/mankey.1bpp"
  INCBIN "gfx/footprints/primeape.1bpp"
  INCBIN "gfx/footprints/annihilape.1bpp"  
- INCBIN "gfx/footprints/hydrapple.1bpp" ; HYDRAPPLE
  INCBIN "gfx/footprints/blank.1bpp" ; FERROSEED
  INCBIN "gfx/footprints/ferrothorn.1bpp"
  INCBIN "gfx/footprints/heracross.1bpp" 
@@ -261,5 +260,6 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; 254
  INCBIN "gfx/footprints/blank.1bpp" ; 255
  INCBIN "gfx/footprints/blank.1bpp" ; 256 
+ INCBIN "gfx/footprints/blank.1bpp" ; pad
  INCBIN "gfx/footprints/blank.1bpp" ; pad
  	assert_table_length $100

@@ -1,4 +1,4 @@
-	db KROOKODILE ; 194
+	db KROOKODILE ; 193
 
 	;   hp  atk  def  spd  sat  sdf ; 519 BST
 	db  95, 117,  80,  92,  65,  70

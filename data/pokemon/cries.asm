@@ -118,7 +118,6 @@ PokemonCries::
 	mon_cry CRY_NIDOQUEEN,    221,   224 ; MANKEY
 	mon_cry CRY_NIDOQUEEN,    175,   192 ; PRIMEAPE
 	mon_cry CRY_NIDOQUEEN,   -275,   212 ; ANNIHILAPE
-	mon_cry CRY_WEEPINBELL,  -100,   320 ; HYDRAPPLE
 	mon_cry CRY_MANTINE,     $032,  $080 ; FERROSEED AzureKeys
 	mon_cry CRY_MANTINE,     $184,  $0a0 ; FERROTHORN AzureKeys
 	mon_cry CRY_AMPHAROS,      53,   224 ; HERACROSS
@@ -259,6 +258,7 @@ PokemonCries::
 	mon_cry CRY_PARAS,        238,  383  ; MEW
 	mon_cry CRY_PARAS,        153,  383  ; MEWTWO
 	assert_table_length NUM_POKEMON
+	mon_cry CRY_NIDORAN_M,     0,    0 ; 252
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 253
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 254
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 255

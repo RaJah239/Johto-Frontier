@@ -337,9 +337,6 @@ Follower_primeape:: INCBIN "gfx/followers/primeape.2bpp.lz"
 SECTION "Follower annihilape", ROMX
 Follower_annihilape:: INCBIN "gfx/followers/annihilape.2bpp.lz"
 
-SECTION "Follower hydrapple", ROMX
-Follower_hydrapple:: INCBIN "gfx/followers/hydrapple.2bpp.lz"
-
 SECTION "Follower ferroseed", ROMX
 Follower_ferroseed:: INCBIN "gfx/followers/ferroseed.2bpp.lz"
 

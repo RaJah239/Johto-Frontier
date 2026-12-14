@@ -113,7 +113,6 @@ PokedexDataPointerTable:
  	dba MankeyPokedexEntry
  	dba PrimeapePokedexEntry
  	dba AnnihilapePokedexEntry
- 	dba HydrapplePokedexEntry
  	dba FerroseedPokedexEntry
  	dba FerrothornPokedexEntry
  	dba HeracrossPokedexEntry

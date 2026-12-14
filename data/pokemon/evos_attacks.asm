@@ -149,7 +149,6 @@ AlakazamEvosAttacks:
 KadabraEvosAttacks:
 RoseradeEvosAttacks:
 RoseliaEvosAttacks:
-HydrappleEvosAttacks:
 AmoongussEvosAttacks:
 FoongusEvosAttacks:
 SlowkingEvosAttacks:

@@ -119,7 +119,6 @@ MonMenuIconPals:
 	icon_pals BROWN,  BROWN  ; MANKEY
 	icon_pals BROWN,  GREEN  ; PRIMEAPE
 	icon_pals GRAY,   GRAY   ; ANNIHILAPE
-	icon_pals GREEN,  TEAL   ; HYDRAPPLE
 	icon_pals GRAY,   BLUE   ; FERROSEED
 	icon_pals GRAY,   BLUE   ; FERROTHORN
 	icon_pals BLUE,   PURPLE ; HERACROSS

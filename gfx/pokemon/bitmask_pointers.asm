@@ -112,7 +112,6 @@ BitmasksPointers:
 	dw MankeyBitmasks
 	dw PrimeapeBitmasks
 	dw AnnihilapeBitmasks
-	dw HydrappleBitmasks
 	dw FerroseedBitmasks
 	dw FerrothornBitmasks
 	dw HeracrossBitmasks

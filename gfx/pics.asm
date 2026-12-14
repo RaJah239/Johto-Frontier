@@ -281,7 +281,6 @@ DrilburBackpic:      INCBIN "gfx/pokemon/drilbur/back.2bpp.lz"
 SailorPic:           INCBIN "gfx/trainers/sailor.2bpp.lz"
 BeautyPic:           INCBIN "gfx/trainers/beauty.2bpp.lz"
 SceptileBackpic:     INCBIN "gfx/pokemon/sceptile/back.2bpp.lz"
-HydrappleBackpic:    INCBIN "gfx/pokemon/hydrapple/back.2bpp.lz"
 RoseliaFrontpic:     INCBIN "gfx/pokemon/roselia/front.animated.2bpp.lz"
 IvysaurBackpic:      INCBIN "gfx/pokemon/ivysaur/back.2bpp.lz"
 GruntmPic:           INCBIN "gfx/trainers/grunt_m.2bpp.lz"
@@ -691,7 +690,6 @@ BronzorBackpic:      INCBIN "gfx/pokemon/bronzor/back.2bpp.lz"
 
 
 SECTION "Pics 26", ROMX
-HydrappleFrontpic:   INCBIN "gfx/pokemon/hydrapple/front.animated.2bpp.lz"
 NinetalesFrontpic:   INCBIN "gfx/pokemon/ninetales/front.animated.2bpp.lz"
 OmanyteFrontpic:     INCBIN "gfx/pokemon/omanyte/front.animated.2bpp.lz"
 MagnetonFrontpic:    INCBIN "gfx/pokemon/magneton/front.animated.2bpp.lz"

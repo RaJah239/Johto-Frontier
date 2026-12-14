@@ -112,7 +112,6 @@ PokemonNames::
 	db "Mankey@@@@"
 	db "Primeape@@"
 	db "Annihilape"
-	db "Hydrapple@"
 	db "Ferroseed@"
 	db "Ferrothorn"
 	db "Heracross@"
@@ -255,6 +254,7 @@ PokemonNames::
 	assert_table_length NUM_POKEMON
 	db "EGG@@@@@@@"
 	assert_table_length EGG
+	db "?????@@@@@"
 	db "?????@@@@@"
 	db "?????@@@@@"
 	db "?????@@@@@"
