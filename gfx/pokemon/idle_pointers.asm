@@ -63,6 +63,9 @@ AnimationIdlePointers:
 	dw UrsalunaAnimationIdle
 	dw UrsalunaBAnimationIdle
 	dw MawileAnimationIdle
+	dw RhyhornAnimationIdle
+	dw RhydonAnimationIdle
+	dw RhyperiorAnimationIdle
 	dw DuosionAnimationIdle
 	dw ReuniclusAnimationIdle
 	dw HaunterAnimationIdle
@@ -194,8 +197,6 @@ AnimationIdlePointers:
 	dw CrabominableAnimationIdle
 	dw DondozoAnimationIdle
 	dw CyclizarAnimationIdle
-	dw RhydonAnimationIdle
-	dw RhyperiorAnimationIdle
 	dw SkarmoryAnimationIdle
 	dw TorterraAnimationIdle
 	dw ChandelureAnimationIdle

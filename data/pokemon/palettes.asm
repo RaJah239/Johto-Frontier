@@ -141,6 +141,12 @@ INCBIN "gfx/pokemon/ursaluna_b/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/ursaluna_b/shiny.pal"
 INCBIN "gfx/pokemon/mawile/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/mawile/shiny.pal"
+INCBIN "gfx/pokemon/rhyhorn/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/rhyhorn/shiny.pal"
+INCBIN "gfx/pokemon/rhydon/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/rhydon/shiny.pal"
+INCBIN "gfx/pokemon/rhyperior/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/rhyperior/shiny.pal"
 INCBIN "gfx/pokemon/duosion/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/duosion/shiny.pal"
 INCBIN "gfx/pokemon/reuniclus/front.gbcpal", middle_colors
@@ -403,10 +409,6 @@ INCBIN "gfx/pokemon/dondozo/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/dondozo/shiny.pal"
 INCBIN "gfx/pokemon/cyclizar/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/cyclizar/shiny.pal"
-INCBIN "gfx/pokemon/rhydon/front.gbcpal", middle_colors
-INCLUDE "gfx/pokemon/rhydon/shiny.pal"
-INCBIN "gfx/pokemon/rhyperior/front.gbcpal", middle_colors
-INCLUDE "gfx/pokemon/rhyperior/shiny.pal"
 INCBIN "gfx/pokemon/skarmory/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/skarmory/shiny.pal"
 INCBIN "gfx/pokemon/torterra/front.gbcpal", middle_colors
@@ -537,12 +539,6 @@ INCLUDE "gfx/pokemon/egg/shiny.pal"
 	RGB 23, 23, 23
 	RGB 17, 17, 17
 
-; pad
-	RGB 23, 23, 23
-	RGB 17, 17, 17
-; pad shiny
-	RGB 23, 23, 23
-	RGB 17, 17, 17
 
 
 

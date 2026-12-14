@@ -1,4 +1,4 @@
-	db MANKEY ; 112
+	db MANKEY ; 115
 
 	db  40,  80,  35,  70,  35,  45 ; 305 BST
 	evs  0,   1,   0,   1,   0,   0

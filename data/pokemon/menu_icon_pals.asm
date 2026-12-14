@@ -70,6 +70,9 @@ MonMenuIconPals:
 	icon_pals BROWN,  RED    ; URSALUNA
 	icon_pals BROWN,  RED    ; URSALUNA_B
 	icon_pals GRAY,   BROWN  ; MAWILE
+	icon_pals GRAY,  RED    ; RHYHORN
+	icon_pals GRAY,   BROWN  ; RHYDON
+	icon_pals BROWN,  RED    ; RHYPERIOR
 	icon_pals PURPLE, PINK   ; DUOSION
 	icon_pals PURPLE, PINK   ; REUNICLUS
 	icon_pals RED,    BLUE   ; HAUNTER
@@ -201,8 +204,6 @@ MonMenuIconPals:
 	icon_pals BLUE,   TEAL   ; CRABOMINABLE
 	icon_pals BLUE,   TEAL   ; DONDOZO
 	icon_pals BROWN,  GRAY   ; CYCLIZAR
-	icon_pals GRAY,   BROWN  ; RHYDON
-	icon_pals BROWN,  RED    ; RHYPERIOR
 	icon_pals GRAY,   BROWN  ; SKARMORY
 	icon_pals GREEN,  PURPLE ; TORTERRA
 	icon_pals BLUE,   RED    ; CHANDELURE

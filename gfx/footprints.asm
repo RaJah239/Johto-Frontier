@@ -69,6 +69,9 @@ Footprints:
  INCBIN "gfx/footprints/ursaluna.1bpp" ; URSALUNA
  INCBIN "gfx/footprints/ursaluna.1bpp" ; URSALUNA_B
  INCBIN "gfx/footprints/mawile.1bpp" ; MAWILE
+ INCBIN "gfx/footprints/rhyhorn.1bpp" ; RHYHORN
+ INCBIN "gfx/footprints/rhydon.1bpp"
+ INCBIN "gfx/footprints/rhyperior.1bpp" ; RHYPERIOR
  INCBIN "gfx/footprints/duosion.1bpp" ; DUOSION
  INCBIN "gfx/footprints/reuniclus.1bpp" ; REUNICLUS
  INCBIN "gfx/footprints/blank.1bpp" ; HAUNTER
@@ -200,8 +203,6 @@ Footprints:
  INCBIN "gfx/footprints/crabominable.1bpp" ; CRABOMINABLE
  INCBIN "gfx/footprints/dondozo.1bpp" ; DONDOZO
  INCBIN "gfx/footprints/cyclizar.1bpp" ; CYCLIZAR
- INCBIN "gfx/footprints/rhydon.1bpp"
- INCBIN "gfx/footprints/rhyperior.1bpp" ; RHYPERIOR
  INCBIN "gfx/footprints/skarmory.1bpp"
  INCBIN "gfx/footprints/torterra.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; CHANDELURE
@@ -260,6 +261,5 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; 254
  INCBIN "gfx/footprints/blank.1bpp" ; 255
  INCBIN "gfx/footprints/blank.1bpp" ; 256 
- INCBIN "gfx/footprints/blank.1bpp" ; pad
  INCBIN "gfx/footprints/blank.1bpp" ; pad
  	assert_table_length $100

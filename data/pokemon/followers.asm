@@ -63,6 +63,9 @@ FollowerGraphics:
 	dba Follower_ursaluna
 	dba Follower_ursaluna_b
 	dba Follower_mawile
+	dba Follower_rhyhorn
+	dba Follower_rhydon
+	dba Follower_rhyperior
 	dba Follower_duosion
 	dba Follower_reuniclus
 	dba Follower_haunter
@@ -194,8 +197,6 @@ FollowerGraphics:
 	dba Follower_crabominable
 	dba Follower_dondozo
 	dba Follower_cyclizar
-	dba Follower_rhydon
-	dba Follower_rhyperior
 	dba Follower_skarmory
 	dba Follower_torterra
 	dba Follower_chandelure

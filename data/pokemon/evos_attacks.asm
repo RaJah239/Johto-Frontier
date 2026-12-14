@@ -304,6 +304,7 @@ DittoEvosAttacks:
 MewEvosAttacks:
 MewtwoEvosAttacks:
 MelmetalEvosAttacks:
+RhyhornEvosAttacks:
 TeddiursaEvosAttacks:
 TogepiEvosAttacks:
 	db 0 ; no more evolutions

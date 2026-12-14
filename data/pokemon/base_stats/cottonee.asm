@@ -1,4 +1,4 @@
-	db COTTONEE ; 069
+	db COTTONEE ; 072
 
 	;   hp  atk  def  spd  sat  sdf ; 280 BST
 	db  40,  27,  60,  66,  37,  50

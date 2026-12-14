@@ -1,4 +1,4 @@
-	db EELEKTROSS ; 157
+	db EELEKTROSS ; 160
 
 	;   hp  atk  def  spd  sat  sdf ; 515 BST
 	db  85, 115,  80,  50, 105,  80

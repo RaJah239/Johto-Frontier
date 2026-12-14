@@ -129,6 +129,12 @@ PokemonPicPointers::
  	dba UrsalunaBBackpic
  	dba MawileFrontpic
  	dba MawileBackpic
+ 	dba RhyhornFrontpic
+ 	dba RhyhornBackpic
+ 	dba RhydonFrontpic
+ 	dba RhydonBackpic
+ 	dba RhyperiorFrontpic
+ 	dba RhyperiorBackpic
  	dba DuosionFrontpic
  	dba DuosionBackpic
  	dba ReuniclusFrontpic
@@ -391,10 +397,6 @@ PokemonPicPointers::
  	dba DondozoBackpic
  	dba CyclizarFrontpic
  	dba CyclizarBackpic
- 	dba RhydonFrontpic
- 	dba RhydonBackpic
- 	dba RhyperiorFrontpic
- 	dba RhyperiorBackpic
  	dba SkarmoryFrontpic
  	dba SkarmoryBackpic
  	dba TorterraFrontpic

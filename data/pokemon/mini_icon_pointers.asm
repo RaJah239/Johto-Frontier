@@ -72,6 +72,9 @@ MiniIconPointers:
 	mini_gfx UrsalunaIcon
 	mini_gfx UrsalunaBIcon
 	mini_gfx MawileIcon
+	mini_gfx RhyhornMini
+	mini_gfx RhydonMini
+	mini_gfx RhyperiorMini
 	mini_gfx DuosionIcon
 	mini_gfx ReuniclusIcon
 	mini_gfx HaunterMini
@@ -203,8 +206,6 @@ MiniIconPointers:
 	mini_gfx CrabominableIcon
 	mini_gfx DondozoIcon
 	mini_gfx CyclizarIcon
-	mini_gfx RhydonMini
-	mini_gfx RhyperiorMini
 	mini_gfx SkarmoryMini
 	mini_gfx TorterraIcon
 	mini_gfx ChandelureIcon
@@ -330,6 +331,9 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx RhyhornMiniMask
+	mini_gfx RhydonMiniMask
+	mini_gfx RhyperiorMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx HaunterMiniMask
@@ -461,8 +465,6 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
-	mini_gfx RhydonMiniMask
-	mini_gfx RhyperiorMiniMask
 	mini_gfx SkarmoryMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

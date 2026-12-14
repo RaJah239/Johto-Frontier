@@ -1,4 +1,4 @@
-	db FOONGUS ; 102
+	db FOONGUS ; 105
 
 	;   hp  atk  def  spd  sat  sdf ; 294 BST
 	db  69,  55,  45,  15,  55,  55

@@ -63,6 +63,9 @@ FramesPointers:
 	dw UrsalunaFrames
 	dw UrsalunaBFrames
 	dw MawileFrames
+	dw RhyhornFrames
+	dw RhydonFrames
+	dw RhyperiorFrames
 	dw DuosionFrames
 	dw ReuniclusFrames
 	dw HaunterFrames
@@ -194,8 +197,6 @@ FramesPointers:
 	dw CrabominableFrames
 	dw DondozoFrames
 	dw CyclizarFrames
-	dw RhydonFrames
-	dw RhyperiorFrames
 	dw SkarmoryFrames
 	dw TorterraFrames
 	dw ChandelureFrames

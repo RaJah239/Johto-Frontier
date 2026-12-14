@@ -63,6 +63,9 @@ PokemonNames::
 	db "Ursaluna@@"
 	db "Ursaluna@@"
 	db "Mawile@@@@"
+	db "Rhyhorn@@@"
+	db "Rhydon@@@@"
+	db "Rhyperior@"
 	db "Duosion@@@"
 	db "Reuniclus@"
 	db "Haunter@@@"
@@ -194,8 +197,6 @@ PokemonNames::
 	db "Crabominal"
 	db "Dondozo@@@"
 	db "Cyclizar@@"
-	db "Rhydon@@@@"
-	db "Rhyperior@"
 	db "Skarmory@@"
 	db "Torterra@@"
 	db "Chandelure"
@@ -254,7 +255,6 @@ PokemonNames::
 	assert_table_length NUM_POKEMON
 	db "EGG@@@@@@@"
 	assert_table_length EGG
-	db "?????@@@@@"
 	db "?????@@@@@"
 	db "?????@@@@@"
 	db "?????@@@@@"

@@ -63,6 +63,9 @@ AnimationPointers:
 	dw UrsalunaAnimation
 	dw UrsalunaBAnimation
 	dw MawileAnimation
+	dw RhyhornAnimation
+	dw RhydonAnimation
+	dw RhyperiorAnimation
 	dw DuosionAnimation
 	dw ReuniclusAnimation
 	dw HaunterAnimation
@@ -194,8 +197,6 @@ AnimationPointers:
 	dw CrabominableAnimation
 	dw DondozoAnimation
 	dw CyclizarAnimation
-	dw RhydonAnimation
-	dw RhyperiorAnimation
 	dw SkarmoryAnimation
 	dw TorterraAnimation
 	dw ChandelureAnimation

@@ -1,4 +1,4 @@
-	db AMOONGUSS ; 103
+	db AMOONGUSS ; 106
 
 	;   hp  atk  def  spd  sat  sdf ; 464 BST
 	db 114,  85,  70,  30,  85,  80

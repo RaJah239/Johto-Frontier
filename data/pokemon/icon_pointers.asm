@@ -65,6 +65,9 @@ IconPointers:
 	dw UrsalunaIcon
 	dw UrsalunaBIcon
 	dw MawileIcon
+	dw RhyhornIcon
+	dw RhydonIcon
+	dw RhyperiorIcon
 	dw DuosionIcon
 	dw ReuniclusIcon
 	dw HaunterIcon
@@ -196,8 +199,6 @@ IconPointers:
 	dw CrabominableIcon
 	dw DondozoIcon
 	dw CyclizarIcon
-	dw RhydonIcon
-	dw RhyperiorIcon
 	dw SkarmoryIcon
 	dw TorterraIcon
 	dw ChandelureIcon

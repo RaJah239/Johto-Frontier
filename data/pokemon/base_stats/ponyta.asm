@@ -1,4 +1,4 @@
-	db PONYTA ; 095
+	db PONYTA ; 098
 
 	db  70,  90,  45,  50,  15,  45 ; 315 BST
 	evs  1,   2,   0,   0,   0,   0

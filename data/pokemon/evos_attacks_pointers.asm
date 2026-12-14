@@ -65,6 +65,9 @@ EvosAttacksPointers::
 	dw UrsalunaEvosAttacks
 	dw UrsalunaBEvosAttacks
 	dw MawileEvosAttacks
+	dw RhyhornEvosAttacks
+	dw RhydonEvosAttacks
+	dw RhyperiorEvosAttacks
 	dw DuosionEvosAttacks
 	dw ReuniclusEvosAttacks
 	dw HaunterEvosAttacks
@@ -196,8 +199,6 @@ EvosAttacksPointers::
 	dw CrabominableEvosAttacks
 	dw DondozoEvosAttacks
 	dw CyclizarEvosAttacks
-	dw RhydonEvosAttacks
-	dw RhyperiorEvosAttacks
 	dw SkarmoryEvosAttacks
 	dw TorterraEvosAttacks
 	dw ChandelureEvosAttacks

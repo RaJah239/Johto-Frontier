@@ -63,6 +63,9 @@ EvolutionMoves::
    db NO_MOVE      ; URSALUNA
    db NO_MOVE      ; URSALUNA_B
    db NO_MOVE      ; MAWILE
+   db NO_MOVE      ; RHYHORN
+   db NO_MOVE      ; RHYDON
+   db NO_MOVE      ; RHYPERIOR
    db NO_MOVE      ; DUOSION
    db NO_MOVE      ; REUNICLUS
    db NO_MOVE      ; HAUNTER
@@ -194,8 +197,6 @@ EvolutionMoves::
    db NO_MOVE      ; CRABOMINABLE
    db NO_MOVE      ; DONDOZO
    db NO_MOVE      ; CYCLIZAR
-   db NO_MOVE      ; RHYDON
-   db NO_MOVE      ; RHYPERIOR
    db NO_MOVE      ; SKARMORY
    db NO_MOVE      ; TORTERRA
    db NO_MOVE      ; CHANDELURE

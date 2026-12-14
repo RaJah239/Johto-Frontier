@@ -1,4 +1,4 @@
-	db WHIRLIPEDE ; 105
+	db WHIRLIPEDE ; 108
 
 	db  40,  55,  99,  47,  40,  79 ; 360 BST
 	evs  0,   0,   2,   0,   0,   1

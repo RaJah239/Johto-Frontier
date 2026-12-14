@@ -644,6 +644,8 @@ TogepiFrontpic:     INCBIN "gfx/pokemon/togepi/front.animated.2bpp.lz"
 TogepiBackpic:      INCBIN "gfx/pokemon/togepi/back.2bpp.lz"
 TeddiursaFrontpic:          INCBIN "gfx/pokemon/teddiursa/front.animated.2bpp.lz"
 TeddiursaBackpic:           INCBIN "gfx/pokemon/teddiursa/back.2bpp.lz"
+RhyhornFrontpic:            INCBIN "gfx/pokemon/rhyhorn/front.animated.2bpp.lz"
+RhyhornBackpic:             INCBIN "gfx/pokemon/rhyhorn/back.2bpp.lz"
 
 
 SECTION "Pics 22", ROMX

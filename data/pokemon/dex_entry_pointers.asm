@@ -64,6 +64,9 @@ PokedexDataPointerTable:
  	dba UrsalunaPokedexEntry
  	dba UrsalunaBPokedexEntry
  	dba MawilePokedexEntry
+ 	dba RhyhornPokedexEntry
+ 	dba RhydonPokedexEntry
+ 	dba RhyperiorPokedexEntry
  	dba DuosionPokedexEntry
  	dba ReuniclusPokedexEntry
  	dba HaunterPokedexEntry
@@ -195,8 +198,6 @@ PokedexDataPointerTable:
    	dba CrabominablePokedexEntry
  	dba DondozoPokedexEntry
  	dba CyclizarPokedexEntry
- 	dba RhydonPokedexEntry
- 	dba RhyperiorPokedexEntry
  	dba SkarmoryPokedexEntry
  	dba TorterraPokedexEntry
  	dba ChandelurePokedexEntry

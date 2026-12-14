@@ -182,6 +182,7 @@ AlphabeticalPokedexOrder:
 	db RAPIDASH
 	db REUNICLUS
 	db RHYDON
+	db RHYHORN
 	db RHYPERIOR
 	db ROSELIA
 	db ROSERADE

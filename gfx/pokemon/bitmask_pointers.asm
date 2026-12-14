@@ -63,6 +63,9 @@ BitmasksPointers:
 	dw UrsalunaBitmasks
 	dw UrsalunaBBitmasks
 	dw MawileBitmasks
+	dw RhyhornBitmasks
+	dw RhydonBitmasks
+	dw RhyperiorBitmasks
 	dw DuosionBitmasks
 	dw ReuniclusBitmasks
 	dw HaunterBitmasks
@@ -194,8 +197,6 @@ BitmasksPointers:
 	dw CrabominableBitmasks
 	dw DondozoBitmasks
 	dw CyclizarBitmasks
-	dw RhydonBitmasks
-	dw RhyperiorBitmasks
 	dw SkarmoryBitmasks
 	dw TorterraBitmasks
 	dw ChandelureBitmasks
