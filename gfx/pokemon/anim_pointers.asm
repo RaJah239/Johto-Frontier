@@ -112,7 +112,6 @@ AnimationPointers:
 	dw MankeyAnimation
 	dw PrimeapeAnimation
 	dw AnnihilapeAnimation
-	dw DipplinAnimation
 	dw HydrappleAnimation
 	dw FerroseedAnimation
 	dw FerrothornAnimation

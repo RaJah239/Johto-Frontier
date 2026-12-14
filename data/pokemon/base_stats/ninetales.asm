@@ -1,4 +1,4 @@
-	db NINETALES ; 130
+	db NINETALES ; 129
 
 	;   hp  atk  def  spd  sat  sdf ; 505 BST
 	db  73,  76,  75, 100,  81, 100

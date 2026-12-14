@@ -1,4 +1,4 @@
-	db VENUSAUR ; 133
+	db VENUSAUR ; 132
 
 	;   hp  atk  def  spd  sat  sdf ; 525 BST
 	db  80,  82,  83,  80, 100, 100

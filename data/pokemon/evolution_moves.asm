@@ -112,7 +112,6 @@ EvolutionMoves::
    db NO_MOVE      ; MANKEY
    db NO_MOVE      ; PRIMEAPE
    db NO_MOVE      ; ANNIHILAPE
-   db NO_MOVE      ; DIPPLIN
    db NO_MOVE      ; HYDRAPPLE
    db NO_MOVE      ; FERROSEED
    db NO_MOVE      ; FERROTHORN

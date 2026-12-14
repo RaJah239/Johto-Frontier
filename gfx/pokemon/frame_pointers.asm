@@ -112,7 +112,6 @@ FramesPointers:
 	dw MankeyFrames
 	dw PrimeapeFrames
 	dw AnnihilapeFrames
-	dw DipplinFrames
 	dw HydrappleFrames
 	dw FerroseedFrames
 	dw FerrothornFrames

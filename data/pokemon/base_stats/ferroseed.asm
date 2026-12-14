@@ -1,4 +1,4 @@
-	db FERROSEED ; 115
+	db FERROSEED ; 114
 
 	db  44,  50,  91,  10,  24,  86 ; 305 BST
 	evs  0,   0,   2,   0,   0,   1

@@ -49,7 +49,6 @@ AlphabeticalPokedexOrder:
 	db DARKRAI
 	db DELIBIRD
 	db DHELMISE
-	db DIPPLIN
 	db DITTO
 	db DODRIO
 	db DODUO

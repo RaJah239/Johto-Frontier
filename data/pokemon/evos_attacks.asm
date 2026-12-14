@@ -150,7 +150,6 @@ KadabraEvosAttacks:
 RoseradeEvosAttacks:
 RoseliaEvosAttacks:
 HydrappleEvosAttacks:
-DipplinEvosAttacks:
 AmoongussEvosAttacks:
 FoongusEvosAttacks:
 SlowkingEvosAttacks:

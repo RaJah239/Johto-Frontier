@@ -1,4 +1,4 @@
-	db HYDREIGON ; 220
+	db HYDREIGON ; 219
 
 	;   hp  atk  def  spd  sat  sdf ; 600 BST
 	db  92, 105,  90,  98, 125,  90

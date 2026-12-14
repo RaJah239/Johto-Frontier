@@ -112,7 +112,6 @@ FollowerGraphics:
 	dba Follower_mankey
 	dba Follower_primeape
 	dba Follower_annihilape
-	dba Follower_dipplin
 	dba Follower_hydrapple
 	dba Follower_ferroseed
 	dba Follower_ferrothorn

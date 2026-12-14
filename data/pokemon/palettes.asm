@@ -239,8 +239,6 @@ INCBIN "gfx/pokemon/primeape/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/primeape/shiny.pal"
 INCBIN "gfx/pokemon/annihilape/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/annihilape/shiny.pal"
-INCBIN "gfx/pokemon/dipplin/front.gbcpal", middle_colors
-INCLUDE "gfx/pokemon/dipplin/shiny.pal"
 INCBIN "gfx/pokemon/hydrapple/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/hydrapple/shiny.pal"
 INCBIN "gfx/pokemon/ferroseed/front.gbcpal", middle_colors
@@ -534,5 +532,12 @@ INCLUDE "gfx/pokemon/egg/shiny.pal"
 ; 255 shiny
 	RGB 23, 23, 23
 	RGB 17, 17, 17
+; pad
+	RGB 23, 23, 23
+	RGB 17, 17, 17
+; pad shiny
+	RGB 23, 23, 23
+	RGB 17, 17, 17
+
 
 	assert_table_length $100

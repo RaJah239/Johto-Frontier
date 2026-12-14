@@ -1,4 +1,4 @@
-	db KADABRA ; 120
+	db KADABRA ; 119
 
 	;   hp  atk  def  spd  sat  sdf ; 400 BST
 	db  40,  35,  30, 105, 120,  70

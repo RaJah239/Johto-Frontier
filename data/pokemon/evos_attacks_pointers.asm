@@ -114,7 +114,6 @@ EvosAttacksPointers::
 	dw MankeyEvosAttacks
 	dw PrimeapeEvosAttacks
 	dw AnnihilapeEvosAttacks
-	dw DipplinEvosAttacks
 	dw HydrappleEvosAttacks
 	dw FerroseedEvosAttacks
 	dw FerrothornEvosAttacks
