@@ -1,4 +1,4 @@
-	db VOLCANION ; 234
+	db VOLCANION ; 233
 
 	;   hp  atk  def  spd  sat  sdf ; 600 BST
 	db  80, 110, 120,  70, 130,  90

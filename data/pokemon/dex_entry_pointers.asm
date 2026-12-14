@@ -193,7 +193,6 @@ PokedexDataPointerTable:
    	dba CrabominablePokedexEntry
  	dba DondozoPokedexEntry
  	dba CyclizarPokedexEntry
- 	dba KrookodilePokedexEntry
  	dba RhydonPokedexEntry
  	dba RhyperiorPokedexEntry
  	dba SkarmoryPokedexEntry

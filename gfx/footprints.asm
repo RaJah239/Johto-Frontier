@@ -198,7 +198,6 @@ Footprints:
  INCBIN "gfx/footprints/crabominable.1bpp" ; CRABOMINABLE
  INCBIN "gfx/footprints/dondozo.1bpp" ; DONDOZO
  INCBIN "gfx/footprints/cyclizar.1bpp" ; CYCLIZAR
- INCBIN "gfx/footprints/krookodile.1bpp" ; KROOKODILE
  INCBIN "gfx/footprints/rhydon.1bpp"
  INCBIN "gfx/footprints/rhyperior.1bpp" ; RHYPERIOR
  INCBIN "gfx/footprints/skarmory.1bpp"
@@ -260,6 +259,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; 254
  INCBIN "gfx/footprints/blank.1bpp" ; 255
  INCBIN "gfx/footprints/blank.1bpp" ; 256 
+ INCBIN "gfx/footprints/blank.1bpp" ; pad
  INCBIN "gfx/footprints/blank.1bpp" ; pad
  INCBIN "gfx/footprints/blank.1bpp" ; pad
  	assert_table_length $100

@@ -399,8 +399,6 @@ INCBIN "gfx/pokemon/dondozo/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/dondozo/shiny.pal"
 INCBIN "gfx/pokemon/cyclizar/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/cyclizar/shiny.pal"
-INCBIN "gfx/pokemon/krookodile/front.gbcpal", middle_colors
-INCLUDE "gfx/pokemon/krookodile/shiny.pal"
 INCBIN "gfx/pokemon/rhydon/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/rhydon/shiny.pal"
 INCBIN "gfx/pokemon/rhyperior/front.gbcpal", middle_colors
@@ -530,6 +528,13 @@ INCLUDE "gfx/pokemon/egg/shiny.pal"
 ; 255 shiny
 	RGB 23, 23, 23
 	RGB 17, 17, 17
+; pad
+	RGB 23, 23, 23
+	RGB 17, 17, 17
+; pad shiny
+	RGB 23, 23, 23
+	RGB 17, 17, 17
+
 ; pad
 	RGB 23, 23, 23
 	RGB 17, 17, 17

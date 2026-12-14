@@ -222,7 +222,6 @@ DEF JOHTO_POKEMON EQU const_value
 	const CRABOMINABLE ; c0
 	const DONDOZO      ; c1
 	const CYCLIZAR     ; c2
-	const KROOKODILE   ; c3
 	const RHYDON       ; c4
 	const RHYPERIOR    ; c5
 	const SKARMORY     ; c6

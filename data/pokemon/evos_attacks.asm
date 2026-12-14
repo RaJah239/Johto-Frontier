@@ -111,7 +111,6 @@ GolbatEvosAttacks:
 CrobatEvosAttacks:
 MimikyuEvosAttacks:
 RhyperiorEvosAttacks:
-KrookodileEvosAttacks:
 CyclizarEvosAttacks:
 DondozoEvosAttacks:
 CrabominableEvosAttacks:

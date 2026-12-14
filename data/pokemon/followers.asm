@@ -192,7 +192,6 @@ FollowerGraphics:
 	dba Follower_crabominable
 	dba Follower_dondozo
 	dba Follower_cyclizar
-	dba Follower_krookodile
 	dba Follower_rhydon
 	dba Follower_rhyperior
 	dba Follower_skarmory

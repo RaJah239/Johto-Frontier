@@ -198,7 +198,6 @@ PokemonCries::
 	mon_cry CRY_KRABBY,      -180,   400 ; CRABOMINABLE
 	mon_cry CRY_MANTINE,     -200,   500 ; DONDOZO SourApple
 	mon_cry CRY_DUNSPARCE,    100,   280 ; CYCLIZAR SourApple
-	mon_cry CRY_TOTODILE,    -200,   400 ; KROOKODILE SourApple
 	mon_cry CRY_RHYDON,         0,   256 ; RHYDON
 	mon_cry CRY_RHYDON,      -120,   450 ; RHYPERIOR SourApple
 	mon_cry CRY_AMPHAROS,    2217,   384 ; SKARMORY
@@ -258,6 +257,7 @@ PokemonCries::
 	mon_cry CRY_PARAS,        238,  383  ; MEW
 	mon_cry CRY_PARAS,        153,  383  ; MEWTWO
 	assert_table_length NUM_POKEMON
+	mon_cry CRY_NIDORAN_M,     0,    0 ; 251
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 252
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 253
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 254

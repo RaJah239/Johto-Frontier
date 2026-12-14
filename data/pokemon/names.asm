@@ -192,7 +192,6 @@ PokemonNames::
 	db "Crabominal"
 	db "Dondozo@@@"
 	db "Cyclizar@@"
-	db "Krookodile"
 	db "Rhydon@@@@"
 	db "Rhyperior@"
 	db "Skarmory@@"
@@ -254,6 +253,7 @@ PokemonNames::
 	assert_table_length NUM_POKEMON
 	db "EGG@@@@@@@"
 	assert_table_length EGG
+	db "?????@@@@@"
 	db "?????@@@@@"
 	db "?????@@@@@"
 	db "?????@@@@@"

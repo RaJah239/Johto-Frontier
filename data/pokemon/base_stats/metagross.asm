@@ -1,4 +1,4 @@
-	db METAGROSS ; 217
+	db METAGROSS ; 216
 
 	db  80, 135, 130,  70,  95,  90 ; 600 BST
 	evs  1,   3,   3,   1,   2,   2

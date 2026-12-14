@@ -1,4 +1,4 @@
-	db TYRANTRUM ; 212
+	db TYRANTRUM ; 211
 
 	;   hp  atk  def  spd  sat  sdf ; 521 BST
 	db  82, 121, 119,  71,  69,  59

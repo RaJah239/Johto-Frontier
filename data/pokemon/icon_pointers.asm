@@ -194,7 +194,6 @@ IconPointers:
 	dw CrabominableIcon
 	dw DondozoIcon
 	dw CyclizarIcon
-	dw KrookodileIcon
 	dw RhydonIcon
 	dw RhyperiorIcon
 	dw SkarmoryIcon

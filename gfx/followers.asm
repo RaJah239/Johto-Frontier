@@ -577,9 +577,6 @@ Follower_dondozo:: INCBIN "gfx/followers/dondozo.2bpp.lz"
 SECTION "Follower cyclizar", ROMX
 Follower_cyclizar:: INCBIN "gfx/followers/cyclizar.2bpp.lz"
 
-SECTION "Follower krookodile", ROMX
-Follower_krookodile:: INCBIN "gfx/followers/krookodile.2bpp.lz"
-
 SECTION "Follower rhydon", ROMX
 Follower_rhydon:: INCBIN "gfx/followers/rhydon.2bpp.lz"
 

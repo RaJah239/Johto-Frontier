@@ -192,7 +192,6 @@ AnimationIdlePointers:
 	dw CrabominableAnimationIdle
 	dw DondozoAnimationIdle
 	dw CyclizarAnimationIdle
-	dw KrookodileAnimationIdle
 	dw RhydonAnimationIdle
 	dw RhyperiorAnimationIdle
 	dw SkarmoryAnimationIdle

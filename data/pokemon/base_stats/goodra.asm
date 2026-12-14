@@ -1,4 +1,4 @@
-	db GOODRA ; 219
+	db GOODRA ; 218
 
 	;   hp  atk  def  spd  sat  sdf ; 600 BST
 	db  90, 100,  70,  80, 110, 150

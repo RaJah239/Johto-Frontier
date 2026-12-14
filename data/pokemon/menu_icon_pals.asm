@@ -199,7 +199,6 @@ MonMenuIconPals:
 	icon_pals BLUE,   TEAL   ; CRABOMINABLE
 	icon_pals BLUE,   TEAL   ; DONDOZO
 	icon_pals BROWN,  GRAY   ; CYCLIZAR
-	icon_pals BROWN,  RED    ; KROOKODILE
 	icon_pals GRAY,   BROWN  ; RHYDON
 	icon_pals BROWN,  RED    ; RHYPERIOR
 	icon_pals GRAY,   BROWN  ; SKARMORY

@@ -201,7 +201,6 @@ MiniIconPointers:
 	mini_gfx CrabominableIcon
 	mini_gfx DondozoIcon
 	mini_gfx CyclizarIcon
-	mini_gfx KrookodileIcon
 	mini_gfx RhydonMini
 	mini_gfx RhyperiorMini
 	mini_gfx SkarmoryMini
@@ -455,7 +454,6 @@ MiniMaskPointers:
 	mini_gfx MamoswineMiniMask
 	mini_gfx SneaselMiniMask
 	mini_gfx WeavileMiniMask
-	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

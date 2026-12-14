@@ -192,7 +192,6 @@ FramesPointers:
 	dw CrabominableFrames
 	dw DondozoFrames
 	dw CyclizarFrames
-	dw KrookodileFrames
 	dw RhydonFrames
 	dw RhyperiorFrames
 	dw SkarmoryFrames

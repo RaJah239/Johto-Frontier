@@ -192,7 +192,6 @@ EvolutionMoves::
    db NO_MOVE      ; CRABOMINABLE
    db NO_MOVE      ; DONDOZO
    db NO_MOVE      ; CYCLIZAR
-   db NO_MOVE      ; KROOKODILE
    db NO_MOVE      ; RHYDON
    db NO_MOVE      ; RHYPERIOR
    db NO_MOVE      ; SKARMORY

@@ -192,7 +192,6 @@ AnimationPointers:
 	dw CrabominableAnimation
 	dw DondozoAnimation
 	dw CyclizarAnimation
-	dw KrookodileAnimation
 	dw RhydonAnimation
 	dw RhyperiorAnimation
 	dw SkarmoryAnimation

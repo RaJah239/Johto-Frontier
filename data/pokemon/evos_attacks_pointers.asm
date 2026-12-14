@@ -194,7 +194,6 @@ EvosAttacksPointers::
 	dw CrabominableEvosAttacks
 	dw DondozoEvosAttacks
 	dw CyclizarEvosAttacks
-	dw KrookodileEvosAttacks
 	dw RhydonEvosAttacks
 	dw RhyperiorEvosAttacks
 	dw SkarmoryEvosAttacks

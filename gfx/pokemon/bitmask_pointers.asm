@@ -192,7 +192,6 @@ BitmasksPointers:
 	dw CrabominableBitmasks
 	dw DondozoBitmasks
 	dw CyclizarBitmasks
-	dw KrookodileBitmasks
 	dw RhydonBitmasks
 	dw RhyperiorBitmasks
 	dw SkarmoryBitmasks

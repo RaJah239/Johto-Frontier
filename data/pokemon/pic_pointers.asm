@@ -387,8 +387,6 @@ PokemonPicPointers::
  	dba DondozoBackpic
  	dba CyclizarFrontpic
  	dba CyclizarBackpic
- 	dba KrookodileFrontpic
- 	dba KrookodileBackpic
  	dba RhydonFrontpic
  	dba RhydonBackpic
  	dba RhyperiorFrontpic
