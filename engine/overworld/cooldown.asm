@@ -288,7 +288,7 @@ CooldownRemainingText::
 	text "Come back in"
 	line "@"
 	text_decimal wStringBuffer2, 1, 2
-	text " hrs "
+	text " hrs @"
 	text_decimal wStringBuffer2 + 1, 1, 2
 	text " mins."
 	done

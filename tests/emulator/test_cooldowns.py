@@ -270,3 +270,17 @@ def test_every_slot_has_its_own_record(game):
     for slot in range(SLOTS):
         assert check(game, slot) is None
     assert read_table(game) == bytes(SLOTS * SIZE)
+
+
+def test_remaining_text_strings_are_terminated_before_each_number():
+    """A string followed by a text_decimal needs its own "@": without it the text
+    engine reads on into the next command's bytes and prints them as letters."""
+    import re as _re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    source = (root / "engine/overworld/cooldown.asm").read_text(encoding="utf-8")
+    block = source[source.index("CooldownRemainingText::"):]
+    lines = [ln.strip() for ln in block.splitlines()[1:12]]
+    for i, line in enumerate(lines):
+        if line.startswith("text_decimal") and i > 0:
+            assert lines[i - 1].endswith('@"'), lines[i - 1]
