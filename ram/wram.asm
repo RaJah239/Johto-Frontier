@@ -2846,7 +2846,10 @@ wOlivineGym::                                     db
 wCianwoodGym::                                    db
 wMahoganyGym::                                    db
 
-	ds 154
+	ds 154 - NUM_COOLDOWN_SLOTS * COOLDOWN_SIZE
+
+; Reward cooldowns, carved from the end of the reserve above (see cooldown.asm)
+wCooldowns:: ds NUM_COOLDOWN_SLOTS * COOLDOWN_SIZE
 
 ; nonzero while the player is on a Grand Gauntlet run
 wGrandGauntletRun:: db

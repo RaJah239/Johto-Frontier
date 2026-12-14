@@ -186,6 +186,7 @@ SaveGameData:
 	ld a, TRUE
 	ld [wSaveFileExists], a
 	call StageRTCTimeForSave
+	farcall SweepCooldowns
 	call ValidateSave
 	call SaveOptions
 	call SavePlayerData
@@ -515,6 +516,7 @@ TryLoadSaveFile:
 	farcall RestorePartyMonMail
 	call LoadStorageSystem
 	call LoadFakeRTC
+	farcall SweepCooldowns
 
 	; Just in case
 	call WriteBackupSave
@@ -529,6 +531,7 @@ TryLoadSaveFile:
 	farcall RestorePartyMonMail
 	call LoadStorageSystem
 	call LoadFakeRTC
+	farcall SweepCooldowns
 	call SaveGameData
 	and a
 	ret

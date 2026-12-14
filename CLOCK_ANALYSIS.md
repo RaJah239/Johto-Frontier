@@ -82,13 +82,14 @@ byte2  bits 0-1: expiry minute bits 16-17     bit 7: ACTIVE     (bits 2-6 reserv
 ```
 All-zero = inactive, so a new game, wiped save or zeroed memory needs **no initialisation code**.
 
-* Start: `expiry = (R + 1440 + (seconds != 0)) mod CYCLE`, ACTIVE set. Rounding up means a reward is **never available early**; it
-  can be at most 59 s late. Precision 1 minute, resolution of display 1 minute.
-* Check: `remaining = (expiry - R) mod CYCLE`. On cooldown iff `ACTIVE and 0 < remaining <= 1440`. Otherwise available.
+* `R` is the current minute rounded **down**. Start: `expiry = (R + 1440 + (seconds != 0)) mod CYCLE`, ACTIVE set. Only the claim is rounded
+  up, so a reward is **never available early**; it can be at most 59 s late. Precision 1 minute.
+* Check: `remaining = (expiry - R) mod CYCLE`. On cooldown iff `ACTIVE and 0 < remaining <= 1441` (`COOLDOWN_MAX_REMAINING`; 1441 because a claim
+  with seconds != 0 is rounded up one minute). Otherwise available.
   If the record is available it is also cleared (self-healing; used by the sweep).
 * Display: `hours = remaining / 60`, `minutes = remaining % 60`: "Come back in / 12 hrs 35 mins." (16 characters, fits an
   18-character line).
-* **Hard cap:** `remaining` can never exceed 1440 and is `<= 1440` by construction, so *no input of any kind can lock a reward for more than 24 h
+* **Hard cap:** a record counts as a cooldown only while `remaining <= 1441`, so *no input of any kind can lock a reward for more than 24 h 1 min
   from the moment it is checked*. This is the anti-indefinite-lockout guarantee.
 
 ### 2.2 Edge cases
@@ -97,9 +98,9 @@ All-zero = inactive, so a new game, wiped save or zeroed memory needs **no initi
 |---|---|
 | Midnight / weekday rollover | Irrelevant: cooldown uses linear minutes, not weekday. |
 | 140-day day-counter wrap (`FixDays`) | Modular subtraction mod `CYCLE` handles it; wrap happens at exact cycle boundary because `FixDays` subtracts exactly 140 days. |
-| Stale record aliasing (claim older than 140 d - 24 h would look active again) | `SweepCooldowns` clears every record that is not in (0,1440] at game load, at each save, and in the `FixDays` wrap branch. Worst case without a sweep (console left running without saving for 116+ days): one false cooldown of < 24 h. |
+| Stale record aliasing (claim older than 140 d - 24 h would look active again) | `SweepCooldowns` clears every record that is not in (0,1441] at game load and at each save (implemented; a `FixDays`-wrap hook was dropped: home bank has 74 free bytes and the load/save sweeps already bound the case). Worst case: console left running without saving or loading for 116+ days gives one false cooldown of < 24 h. |
 | Game clock moved forward/backward any number of times | `wStart*` only changes. Reward minute is unaffected: **cooldown can't be reset, shortened or extended**. Tested by editing `wStart*` directly and through the UI. |
-| External RTC rollback by X | `remaining` grows by X; if it exceeds 1440 the reward shows as available (fails open); otherwise cooldown is extended by at most the rollback, never beyond 24 h from now. |
+| External RTC rollback by X | `remaining` grows by X; any rollback of 1 minute or more pushes it past 1441, so the reward shows as available (fails open, record cleared). Never extends a cooldown. |
 | External RTC forward jump | Cooldown ends early. Cannot be distinguished from time passing. Documented limitation. |
 | RTC counter rollover (day 511 hardware limit) | `FixDays` wraps at 140 well before 511; the hardware overflow bit path (`sRTCStatusFlags` bit 6/7) leaves hRTCDay in 0..139, same arithmetic. |
 | RTC halted / battery failure / no RTC | `StartClock` clears the halt bit at boot. If the RTC reads as frozen, `remaining` is frozen too, so a reward would stay locked. Escape hatch for the player: option "Real Time Clock: Off" (fake clock advances while playing). Documented. |
@@ -182,6 +183,8 @@ Per-event slot assignment is part of the approval, as required.
 | Script glue (`callasm` wrappers, scripting helpers) | 30 |
 | Call sites (per event, farcall ~5 B each) | ~10 sites x 6 = 60 |
 | **Total** | **~365** (range 300-450) |
+
+**Measured (Phase 2):** section "Reward Cooldowns" = **295 bytes** (`$0127`), placed in a switchable bank; plus 3 `farcall SweepCooldowns` hooks in `engine/menus/save.asm`. Total free ROM fell from 487,080 to 486,767 bytes (**-313**). ROM size stays 2 MiB; home bank unchanged.
 
 ### 4.2 WRAM and SRAM
 * SRAM: **0 bytes added.** 32 KiB configuration unchanged. Bank 1 has only 41 bytes free; not used.
