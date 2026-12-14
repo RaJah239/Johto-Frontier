@@ -200,4 +200,5 @@ SFX:
 	dba Sfx_SweetScent2
 	dba Sfx_CriticalCapture
 	dba Sfx_Thunder_OW
+	dba Sfx_Gravity
 	assert_table_length NUM_SFX

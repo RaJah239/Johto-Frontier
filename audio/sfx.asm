@@ -4850,3 +4850,15 @@ Sfx_Thunder_OW:
 	noise_note 8, 8, -7, 84
 	noise_note 15, 8, 2, 84
 	sound_ret
+
+Sfx_Gravity:
+	channel_count 1
+	channel 8, .Ch8
+
+.Ch8:
+	noise_note 11, 14, -2, 89
+	noise_note 11, 14, -2, 105
+	noise_note 11, 14, -2, 106
+	noise_note 11, 14, -2, 107
+	noise_note 11, 14, 1, 108
+	sound_ret

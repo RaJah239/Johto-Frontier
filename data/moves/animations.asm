@@ -2697,17 +2697,63 @@ BattleAnimSub_AgilityMinor:
 	anim_ret
 
 BattleAnim_Psyblast:
-	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_PURPLE
-	anim_2gfx BATTLE_ANIM_GFX_SPEED, BATTLE_ANIM_GFX_BEAM
-	anim_call BattleAnim_TargetObj_1Row
-	anim_bgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT, $0, BG_EFFECT_USER, $40
-	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_OBPALS_GRAY_AND_YELLOW, $0, $2, $0
+	anim_4gfx BATTLE_ANIM_GFX_PSYSTRIKE, BATTLE_ANIM_GFX_CHARGE, BATTLE_ANIM_GFX_GLOW, BATTLE_ANIM_GFX_SPEED
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_TRI_COLOR
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $40, $1, $0
+	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_BGPALS_INVERTED, $0, $6, $0
+	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_OBPALS_GRAY_AND_YELLOW, $0, $4, $0
+	anim_sound 0, 0, SFX_BIND
+	anim_obj BATTLE_ANIM_OBJ_PSYSTRIKE_BALL, 64, 88, $12
+	anim_wait 32
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $6, $1
+	anim_sound 0, 1, SFX_PSYCHIC
+	anim_bgeffect BATTLE_BG_EFFECT_PSYCHIC, $0, $0, $0
 .loop
-	anim_call BattleAnim_SubFocusingAnim
-	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $30, $4, $10
-	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $8, $40
-	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_OBPALS_GRAY_AND_YELLOW, $0, $2, $0
-	anim_call BattleAnimSub_Beam
+	anim_obj BATTLE_ANIM_OBJ_ENERGY_ORB, 136, 48, $38
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_ENERGY_ORB, 136, 48, $20
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_ENERGY_ORB, 136, 48, $8
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_ENERGY_ORB, 136, 48, $10
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_ENERGY_ORB, 136, 48, $28
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_ENERGY_ORB, 136, 48, $0
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_ENERGY_ORB, 136, 48, $18
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_ENERGY_ORB, 136, 48, $30
+	anim_wait 4
+	anim_loop 2, .loop
+	anim_wait 1
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $6, $ff
+	anim_sound 0, 1, SFX_GRAVITY
+.loop2
+	anim_obj BATTLE_ANIM_OBJ_SHRINKING_GLOW_YFIX, 148, 36, $0
+	anim_obj BATTLE_ANIM_OBJ_FOCUS, 132, 68, $6
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_FOCUS, 124, 68, $6
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_SHRINKING_GLOW_YFIX, 116, 48, $0
+	anim_obj BATTLE_ANIM_OBJ_FOCUS, 140, 68, $8
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_FOCUS, 116, 68, $8
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_SHRINKING_GLOW_YFIX, 132, 60, $0
+	anim_obj BATTLE_ANIM_OBJ_FOCUS, 148, 68, $6
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_FOCUS, 108, 68, $8
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_SHRINKING_GLOW_YFIX, 124, 24, $0
+	anim_obj BATTLE_ANIM_OBJ_FOCUS, 156, 68, $8
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_SHRINKING_GLOW_YFIX, 144, 52, $0
+	anim_wait 2
+	anim_loop 3, .loop2
+	anim_incbgeffect BATTLE_BG_EFFECT_PSYCHIC
+	anim_wait 1
+	anim_clearobjs
 	anim_ret
 
 BattleAnimSub_Agility:
