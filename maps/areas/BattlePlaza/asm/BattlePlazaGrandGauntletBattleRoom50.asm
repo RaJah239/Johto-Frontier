@@ -60,5 +60,6 @@ GGR50Crystal:
 FinishGrandGauntlet:
 	xor a
 	ld [wGrandGauntletRun], a
+	farcall RestoreGrandGauntletExpSettings
 	; throw away the dungeon bag and give the player's own bag back
 	farjp GGDungeonBag_Exit

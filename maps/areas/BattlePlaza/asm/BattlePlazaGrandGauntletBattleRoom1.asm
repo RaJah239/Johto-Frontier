@@ -106,6 +106,14 @@ GetExpShare:
 	inc a
 	ret
 
+; Puts back the Experience Gain mode and Exp. Share setting saved at
+; the start of the run
+RestoreGrandGauntletExpSettings:
+	ld a, [wGrandGauntletPrevExpMode]
+	call ApplyExpMode
+	ld a, [wGrandGauntletPrevExpShare]
+	; fallthrough
+
 ; Applies the Exp. Share setting in a (0 = off, 1 = on)
 ApplyExpShare:
 	ld hl, wExpShareToggle

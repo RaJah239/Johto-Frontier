@@ -193,11 +193,7 @@ GrandGauntletGiveUpPenalty:
 
 	; Put back the Experience Gain mode and Exp
 	; Share setting from before the run.
-	ld a, [wGrandGauntletPrevExpMode]
-	call ApplyExpMode
-
-	ld a, [wGrandGauntletPrevExpShare]
-	call ApplyExpShare
+	call RestoreGrandGauntletExpSettings
 
 ; Abandoning a run costs the player the team they were loaned and
 ; everything they picked up along the way: the party is replaced by a
