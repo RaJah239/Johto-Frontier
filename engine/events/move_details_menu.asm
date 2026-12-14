@@ -597,6 +597,13 @@ MoveDetailsMenu_PreviewMove:
 	ld [wBattleAnimParam], a
 	call .Animate
 	ld a, [wMenuSelection]
+	cp IRON_DUKES
+	jr nz, .not_double
+	; Second hit uses the alternate animation.
+	ld a, 1
+	ld [wBattleAnimParam], a
+	jr .Animate
+.not_double
 	cp EXPLOSION
 	ret nz
 	; The opening blast hides the user. Restore it for the opposite side.
