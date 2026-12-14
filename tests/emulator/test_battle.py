@@ -209,7 +209,7 @@ def test_grand_gauntlet_entry_locks_settings_and_give_up_restores_state(town_sta
         assert game.read("wOptions2")[0] & 0x80 == 0
         assert game.read("wExpShareToggle")[0] & 0x40 == 0
         assert game.read("wPartyCount") == b"\x01"
-        assert game.read("wPartyMon1Species") == b"\x51"  # FEEBAS penalty
+        assert game.read("wPartyMon1Species") == b"\x56"  # FEEBAS penalty
         assert game.read("wPartyMon1Level") == b"\x32"  # level 50
         assert game.read("wTMsHMs", bag_length) == player_bag
         assert game.read("wGGBagStashCheck") == b"\x00"
@@ -454,8 +454,8 @@ def test_grounded_ability_blocks_electric_attack(town_state):
         game.load_state(town_state)
         game.write("wPartyMon1Moves", b"\xe6\x00\x00\x00")  # THUNDERBOLT
         game.write("wPartyMon1PP", b"\x0f\x00\x00\x00")
-        start_wild_battle(game, enemy_species=0x0f)  # JOLTEON, Grounded
-        assert game.read("wEnemyMonSpecies") == b"\x0f"
+        start_wild_battle(game, enemy_species=0x10)  # JOLTEON, Grounded
+        assert game.read("wEnemyMonSpecies") == b"\x10"
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonSpeed", b"\xff\xff")
@@ -480,9 +480,9 @@ def test_mold_breaker_bypasses_grounded_immunity(town_state):
         game.write("wPartyMon1Species", b"\xd7")
         game.write("wPartyMon1Moves", b"\xe6\x00\x00\x00")  # THUNDERBOLT
         game.write("wPartyMon1PP", b"\x0f\x00\x00\x00")
-        start_wild_battle(game, enemy_species=0x0f)  # JOLTEON, Grounded
+        start_wild_battle(game, enemy_species=0x10)  # JOLTEON, Grounded
         assert game.read("wBattleMonSpecies") == b"\xd7"
-        assert game.read("wEnemyMonSpecies") == b"\x0f"
+        assert game.read("wEnemyMonSpecies") == b"\x10"
         game.write("wBattleMonSpeed", b"\xff\xff")
         game.write("wEnemyMonSpeed", b"\x00\x01")
         game.hook("HandleGrounded")
@@ -880,9 +880,9 @@ def test_stealth_rock_damage_matches_switching_mon_types(town_state):
     with Game() as game:
         game.load_state(town_state)
         party_species = bytearray(game.read("wPartySpecies", 7))
-        party_species[1] = 0x0d  # FLAREON, pure Fire
+        party_species[1] = 0x0e  # FLAREON, pure Fire
         game.write("wPartySpecies", bytes(party_species))
-        game.write("wPartyMon2Species", b"\x0d")
+        game.write("wPartyMon2Species", b"\x0e")
 
         start_wild_battle(game)
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
