@@ -631,9 +631,6 @@ Follower_exploud:: INCBIN "gfx/followers/exploud.2bpp.lz"
 SECTION "Follower snorlax", ROMX
 Follower_snorlax:: INCBIN "gfx/followers/snorlax.2bpp.lz"
 
-SECTION "Follower tyrantrum", ROMX
-Follower_tyrantrum:: INCBIN "gfx/followers/tyrantrum.2bpp.lz"
-
 SECTION "Follower haxorus", ROMX
 Follower_haxorus:: INCBIN "gfx/followers/haxorus.2bpp.lz"
 

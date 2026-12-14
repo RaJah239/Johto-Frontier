@@ -210,7 +210,6 @@ AnimationPointers:
 	dw PrimarinaAnimation
 	dw ExploudAnimation
 	dw SnorlaxAnimation
-	dw TyrantrumAnimation
 	dw HaxorusAnimation
 	dw DragoniteAnimation
 	dw TyranitarAnimation

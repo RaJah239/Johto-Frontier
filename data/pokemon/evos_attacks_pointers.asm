@@ -212,7 +212,6 @@ EvosAttacksPointers::
 	dw PrimarinaEvosAttacks
 	dw ExploudEvosAttacks
 	dw SnorlaxEvosAttacks
-	dw TyrantrumEvosAttacks
 	dw HaxorusEvosAttacks
 	dw DragoniteEvosAttacks
 	dw TyranitarEvosAttacks

@@ -212,7 +212,6 @@ NewPokedexOrder:
 	db PRIMARINA
 	db EXPLOUD
 	db SNORLAX
-	db TYRANTRUM
 	db HAXORUS
 	db DRAGONITE
 	db TYRANITAR

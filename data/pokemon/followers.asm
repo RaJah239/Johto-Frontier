@@ -210,7 +210,6 @@ FollowerGraphics:
 	dba Follower_primarina
 	dba Follower_exploud
 	dba Follower_snorlax
-	dba Follower_tyrantrum
 	dba Follower_haxorus
 	dba Follower_dragonite
 	dba Follower_tyranitar

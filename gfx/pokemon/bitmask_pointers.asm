@@ -210,7 +210,6 @@ BitmasksPointers:
 	dw PrimarinaBitmasks
 	dw ExploudBitmasks
 	dw SnorlaxBitmasks
-	dw TyrantrumBitmasks
 	dw HaxorusBitmasks
 	dw DragoniteBitmasks
 	dw TyranitarBitmasks

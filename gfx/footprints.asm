@@ -216,7 +216,6 @@ Footprints:
  INCBIN "gfx/footprints/primarina.1bpp" ; PRIMARINA
  INCBIN "gfx/footprints/exploud.1bpp" ; EXPLOUD
  INCBIN "gfx/footprints/snorlax.1bpp" 
- INCBIN "gfx/footprints/tyrantrum.1bpp" ; TYRANTRUM
  INCBIN "gfx/footprints/haxorus.1bpp"
  INCBIN "gfx/footprints/dragonite.1bpp" ; DRAGONITE
  INCBIN "gfx/footprints/tyranitar.1bpp"
@@ -259,6 +258,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; 254
  INCBIN "gfx/footprints/blank.1bpp" ; 255
  INCBIN "gfx/footprints/blank.1bpp" ; 256 
+ INCBIN "gfx/footprints/blank.1bpp" ; pad
  INCBIN "gfx/footprints/blank.1bpp" ; pad
  INCBIN "gfx/footprints/blank.1bpp" ; pad
  INCBIN "gfx/footprints/blank.1bpp" ; pad

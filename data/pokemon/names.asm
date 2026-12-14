@@ -210,7 +210,6 @@ PokemonNames::
 	db "Primarina@"
 	db "Exploud@@@"
 	db "Snorlax@@@"
-	db "Tyrantrum@"
 	db "Haxorus@@@"
 	db "Dragonite@"
 	db "Tyranitar@"
@@ -253,6 +252,7 @@ PokemonNames::
 	assert_table_length NUM_POKEMON
 	db "EGG@@@@@@@"
 	assert_table_length EGG
+	db "?????@@@@@"
 	db "?????@@@@@"
 	db "?????@@@@@"
 	db "?????@@@@@"

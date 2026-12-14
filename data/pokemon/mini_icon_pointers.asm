@@ -219,7 +219,6 @@ MiniIconPointers:
 	mini_gfx PrimarinaIcon
 	mini_gfx ExploudIcon
 	mini_gfx SnorlaxMini
-	mini_gfx TyrantrumIcon
 	mini_gfx HaxorusIcon
 	mini_gfx DragoniteMini
 	mini_gfx TyranitarMini
@@ -476,7 +475,6 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx SnorlaxMiniMask
-	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx DragoniteMiniMask
 	mini_gfx TyranitarMiniMask

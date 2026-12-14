@@ -217,7 +217,6 @@ MonMenuIconPals:
 	icon_pals BLUE,   TEAL   ; PRIMARINA
 	icon_pals BROWN,  GRAY   ; EXPLOUD
 	icon_pals BROWN,  BLUE   ; SNORLAX
-	icon_pals BROWN,  RED    ; TYRANTRUM
 	icon_pals BROWN,  GRAY   ; HAXORUS
 	icon_pals BROWN,  GREEN  ; DRAGONITE
 	icon_pals GREEN,  BROWN  ; TYRANITAR

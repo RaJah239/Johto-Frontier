@@ -212,7 +212,6 @@ IconPointers:
 	dw PrimarinaIcon
 	dw ExploudIcon
 	dw SnorlaxIcon
-	dw TyrantrumIcon
 	dw HaxorusIcon
 	dw DragoniteIcon
 	dw TyranitarIcon

@@ -137,7 +137,6 @@ DragapultEvosAttacks:
 GoodraEvosAttacks:
 HydreigonEvosAttacks:
 DragoniteEvosAttacks:
-TyrantrumEvosAttacks:
 ExploudEvosAttacks:
 PrimarinaEvosAttacks:
 MagmortarEvosAttacks:

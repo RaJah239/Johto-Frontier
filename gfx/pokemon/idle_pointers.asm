@@ -210,7 +210,6 @@ AnimationIdlePointers:
 	dw PrimarinaAnimationIdle
 	dw ExploudAnimationIdle
 	dw SnorlaxAnimationIdle
-	dw TyrantrumAnimationIdle
 	dw HaxorusAnimationIdle
 	dw DragoniteAnimationIdle
 	dw TyranitarAnimationIdle

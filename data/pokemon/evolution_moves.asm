@@ -210,7 +210,6 @@ EvolutionMoves::
    db NO_MOVE      ; PRIMARINA
    db NO_MOVE      ; EXPLOUD
    db NO_MOVE      ; SNORLAX
-   db NO_MOVE      ; TYRANTRUM
    db NO_MOVE      ; HAXORUS
    db NO_MOVE      ; DRAGONITE
    db NO_MOVE      ; TYRANITAR

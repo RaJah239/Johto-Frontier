@@ -210,7 +210,6 @@ FramesPointers:
 	dw PrimarinaFrames
 	dw ExploudFrames
 	dw SnorlaxFrames
-	dw TyrantrumFrames
 	dw HaxorusFrames
 	dw DragoniteFrames
 	dw TyranitarFrames

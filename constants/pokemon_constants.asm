@@ -240,7 +240,6 @@ DEF JOHTO_POKEMON EQU const_value
 	const PRIMARINA    ; d3
 	const EXPLOUD      ; d4
 	const SNORLAX      ; d5
-	const TYRANTRUM    ; d6
 	const HAXORUS      ; d7
 	const DRAGONITE    ; d8
 	const TYRANITAR    ; d9

@@ -423,8 +423,6 @@ PokemonPicPointers::
  	dba ExploudBackpic
  	dba SnorlaxFrontpic
  	dba SnorlaxBackpic
- 	dba TyrantrumFrontpic
- 	dba TyrantrumBackpic
  	dba HaxorusFrontpic
  	dba HaxorusBackpic
  	dba DragoniteFrontpic

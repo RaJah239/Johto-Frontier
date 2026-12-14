@@ -211,7 +211,6 @@ PokedexDataPointerTable:
  	dba PrimarinaPokedexEntry
  	dba ExploudPokedexEntry
  	dba SnorlaxPokedexEntry
- 	dba TyrantrumPokedexEntry
   	dba HaxorusPokedexEntry
  	dba DragonitePokedexEntry
  	dba TyranitarPokedexEntry
