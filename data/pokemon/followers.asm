@@ -6,6 +6,7 @@ FollowerGraphics:
 	dba Follower_feraligatr
 	dba Follower_bayleef
 	dba Follower_meganium
+	dba Follower_togepi
 	dba Follower_togetic
 	dba Follower_togekiss
 	dba Follower_pikachu

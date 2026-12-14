@@ -1,4 +1,4 @@
-	db SCEPTILE ; 179
+	db SCEPTILE ; 180
 
 	;   hp  atk  def  spd  sat  sdf ; 530 BST
 	db  70,  85,  65, 120, 105,  85

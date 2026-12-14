@@ -640,6 +640,8 @@ SilcoonBackpic:      INCBIN "gfx/pokemon/silcoon/back.2bpp.lz"
 FoongusBackpic:      INCBIN "gfx/pokemon/foongus/back.2bpp.lz"
 MewFrontpic:         INCBIN "gfx/pokemon/mew/front.animated.2bpp.lz"
 CottoneeBackpic:     INCBIN "gfx/pokemon/cottonee/back.2bpp.lz"
+TogepiFrontpic:     INCBIN "gfx/pokemon/togepi/front.animated.2bpp.lz"
+TogepiBackpic:      INCBIN "gfx/pokemon/togepi/back.2bpp.lz"
 
 
 SECTION "Pics 22", ROMX

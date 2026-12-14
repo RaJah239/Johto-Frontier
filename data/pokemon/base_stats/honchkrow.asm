@@ -1,4 +1,4 @@
-	db HONCHKROW ; 172
+	db HONCHKROW ; 173
 
 	;   hp  atk  def  spd  sat  sdf ; 505 BST
 	db 100, 125,  52,  71, 105,  52

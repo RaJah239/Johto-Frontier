@@ -223,6 +223,7 @@ AlphabeticalPokedexOrder:
 	db TENTACOOL
 	db TENTACRUEL
 	db TOGEKISS
+	db TOGEPI
 	db TOGETIC
 	db TORTERRA
 	db TYPHLOSION

@@ -1,4 +1,4 @@
-	db DRAGONITE ; 212
+	db DRAGONITE ; 213
 
 	;   hp  atk  def  spd  sat  sdf ; 600 BST
 	db  91, 134,  95,  80, 100, 100

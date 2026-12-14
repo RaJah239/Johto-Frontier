@@ -1,4 +1,4 @@
-	db MELMETAL ; 234
+	db MELMETAL ; 235
 
 	;   hp  atk  def  spd  sat  sdf ; 600 BST
 	db 135, 143, 143,  34,  80,  65

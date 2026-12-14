@@ -1,4 +1,4 @@
-	db MACHOKE ; 085
+	db MACHOKE ; 086
 
 	;   hp  atk  def  spd  sat  sdf ; 405 BST
 	db  80, 100,  70,  45,  50,  60

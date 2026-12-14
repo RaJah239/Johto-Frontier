@@ -15,6 +15,7 @@ MiniIconPointers:
 	mini_gfx FeraligatrMini
 	mini_gfx BayleefMini
 	mini_gfx MeganiumMini
+	mini_gfx TogepiMini
 	mini_gfx TogeticMini
 	mini_gfx TogekissMini
 	mini_gfx PikachuMini
@@ -271,6 +272,7 @@ MiniMaskPointers:
 	mini_gfx FeraligatrMiniMask
 	mini_gfx BayleefMiniMask
 	mini_gfx MeganiumMiniMask
+	mini_gfx TogepiMiniMask
 	mini_gfx TogeticMiniMask
 	mini_gfx TogekissMiniMask
 	mini_gfx PikachuMiniMask

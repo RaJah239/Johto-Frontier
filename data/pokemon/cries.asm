@@ -12,6 +12,7 @@ PokemonCries::
 	mon_cry CRY_TOTODILE,    1020,   384 ; FERALIGATR
 	mon_cry CRY_CHIKORITA,    -34,   288 ; BAYLEEF
 	mon_cry CRY_CHIKORITA,   -183,   512 ; MEGANIUM
+	mon_cry CRY_TOGEPI,      $010,  $100 ; TOGEPI
 	mon_cry CRY_TOGETIC,       59,    56 ; TOGETIC
 	mon_cry CRY_TOGETIC,       59,    56 ; TOGEKISS
 	mon_cry CRY_BULBASAUR,    238,   129 ; PIKACHU
@@ -256,7 +257,6 @@ PokemonCries::
 	mon_cry CRY_PARAS,        238,  383  ; MEW
 	mon_cry CRY_PARAS,        153,  383  ; MEWTWO
 	assert_table_length NUM_POKEMON
-	mon_cry CRY_NIDORAN_M,     0,    0 ; 250
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 251
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 252
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 253

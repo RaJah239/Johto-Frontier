@@ -1,4 +1,4 @@
-	db HO_OH ; 242
+	db HO_OH ; 243
 
 	;   hp  atk  def  spd  sat  sdf
 	db 106, 130,  90,  90, 110, 154 ; 680 BST

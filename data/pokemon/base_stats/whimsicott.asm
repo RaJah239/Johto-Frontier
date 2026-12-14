@@ -1,4 +1,4 @@
-	db WHIMSICOTT ; 068
+	db WHIMSICOTT ; 069
 
 	;   hp  atk  def  spd  sat  sdf ; 480 BST
 	db  60,  67,  85, 116,  77,  75

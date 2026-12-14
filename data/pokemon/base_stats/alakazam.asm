@@ -1,4 +1,4 @@
-	db ALAKAZAM ; 119
+	db ALAKAZAM ; 120
 
 	;   hp  atk  def  spd  sat  sdf ; 500 BST
 	db  55,  50,  45, 120, 135,  95

@@ -12,6 +12,7 @@ Footprints:
  INCBIN "gfx/footprints/feraligatr.1bpp"
  INCBIN "gfx/footprints/bayleef.1bpp"
  INCBIN "gfx/footprints/meganium.1bpp"
+ INCBIN "gfx/footprints/togepi.1bpp"
  INCBIN "gfx/footprints/togetic.1bpp"
  INCBIN "gfx/footprints/togekiss.1bpp"
  INCBIN "gfx/footprints/pikachu.1bpp" 
@@ -258,7 +259,6 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; 254
  INCBIN "gfx/footprints/blank.1bpp" ; 255
  INCBIN "gfx/footprints/blank.1bpp" ; 256 
- INCBIN "gfx/footprints/blank.1bpp" ; pad
  INCBIN "gfx/footprints/blank.1bpp" ; pad
  INCBIN "gfx/footprints/blank.1bpp" ; pad
  INCBIN "gfx/footprints/blank.1bpp" ; pad

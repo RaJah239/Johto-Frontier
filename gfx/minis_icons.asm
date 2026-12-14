@@ -365,3 +365,5 @@ UnownZMiniMask:: INCBIN "gfx/minis/unown_z_mask.2bpp"
 SECTION "Blank Mini Mask", ROMX
 
 BlankMiniMask:: ds 8 tiles
+TogepiMini::     INCBIN "gfx/minis/togepi.2bpp"
+TogepiMiniMask:: INCBIN "gfx/minis/togepi_mask.2bpp"

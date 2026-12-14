@@ -1,4 +1,4 @@
-	db WEAVILE ; 188
+	db WEAVILE ; 189
 
 	db  70, 120,  65, 125,  45,  85 ; 510 BST
 	evs  1,   3,   1,   3,   0,   1

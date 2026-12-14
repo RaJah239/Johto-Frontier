@@ -1,4 +1,4 @@
-	db MARILL ; 051
+	db MARILL ; 052
 
 	db  70,  30,  50,  40,  20,  55 ; 265 BST
 	evs  1,   0,   0,   0,   0,   0

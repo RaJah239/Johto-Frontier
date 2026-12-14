@@ -1,4 +1,4 @@
-	db DUGTRIO_A ; 199
+	db DUGTRIO_A ; 200
 
 	;   hp  atk  def  spd  sat  sdf ; 425 BST
 	db  35, 100,  60, 110,  50,  70

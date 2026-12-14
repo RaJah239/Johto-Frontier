@@ -1,4 +1,4 @@
-	db POLIWRATH ; 054
+	db POLIWRATH ; 055
 
 	;   hp  atk  def  spd  sat  sdf ; 550 BST
 	db 100, 130, 100,  97,  63,  60

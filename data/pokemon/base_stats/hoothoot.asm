@@ -1,4 +1,4 @@
-	db HOOTHOOT ; 036
+	db HOOTHOOT ; 037
 
 	db  60,  30,  48,  50,  46,  66 ; 300 BST
 	evs  1,   0,   0,   0,   0,   1
