@@ -96,7 +96,6 @@ Pack:
 	ld [wCurPocket], a
 	call ClearPocketList
 	call DrawPocketName
-	call LoadRegisteredIconGFX
 	call DrawPackGFX_NoWait
 	jmp Pack_JumptableNext
 
@@ -705,7 +704,6 @@ BattlePack:
 	ld [wCurPocket], a
 	call ClearPocketList
 	call DrawPocketName
-	call LoadRegisteredIconGFX
 	call DrawPackGFX_NoWait
 	jmp Pack_JumptableNext
 
@@ -1541,6 +1539,7 @@ Pack_InitGFX:
 	ld a, BANK(PackMenuGFX)
 	call FarCopyBytes
 	call ReInitBG_PackPocket
+	call LoadRegisteredIconGFX ; LCD is off: copied now, not queued for VBlank
 	farcall LoadItemIconPanelGFX
 	jmp DrawPackGFX
 
