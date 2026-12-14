@@ -363,6 +363,13 @@ Route8Officer_ContestHasConcluded:
 	iftrue .GoldBerry
 	checkevent EVENT_CONTEST_OFFICER_HAS_BERRY
 	iftrue .Berry
+	writethistext
+		text "Today's Contest is"
+		line "over. We hope you"
+		cont "will participate"
+		cont "in the future."
+		done
+	promptbutton
 	farwritetext CooldownRemainingText
 	waitendtext
 

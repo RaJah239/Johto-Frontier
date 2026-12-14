@@ -400,6 +400,11 @@ Kurt2:
 KurtMakingBallsScript:
 	checkevent EVENT_BUGGING_KURT_TOO_MUCH
 	iffalse Script_FirstTimeBuggingKurt
+	writethistext
+		text "Kurt: I'm working!"
+		line "Don't bother me!"
+		done
+	promptbutton
 	farwritetext CooldownRemainingText
 	waitclosetext
 	turnobject KURTSHOUSE_KURT2, UP

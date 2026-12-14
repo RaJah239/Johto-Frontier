@@ -280,6 +280,13 @@ Route7NationalParkGate_FirstMonIsEgg:
 		done
 
 Route7NationalParkGate_ContestIsOver:
+	writethistext
+		text "Today's Contest is"
+		line "over. We hope you"
+		cont "will participate"
+		cont "in the future."
+		done
+	promptbutton
 	farwritetext CooldownRemainingText
 	waitendtext
 
