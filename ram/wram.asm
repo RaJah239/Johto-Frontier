@@ -2968,9 +2968,7 @@ wdc41:: ds 1
 wdc42:: ds 8
 wBuenasPassword:: db
 wBlueCardBalance:: db
-wDailyRematchFlags:: ds 4
-wDailyPhoneItemFlags:: ds 4
-wDailyPhoneTimeOfDayFlags:: ds 4
+	ds 12 ; was wDailyRematchFlags, wDailyPhoneItemFlags, wDailyPhoneTimeOfDayFlags (unused)
 wYanmaMapGroup:: db
 wYanmaMapNumber:: db
 wPlayerMonSelection:: ds 3
