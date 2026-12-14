@@ -3940,6 +3940,11 @@ Defrost:
 	ld [hl], a
 	call UpdateOpponentInParty
 
+	; restore the target's Sp. Atk
+	call BattleCommand_SwitchTurn
+	call CalcPokemonStats
+	call BattleCommand_SwitchTurn
+
 	ld hl, DefrostedOpponentText
 	jmp StdBattleTextbox
 
@@ -6468,6 +6473,7 @@ BattleCommand_Defrost:
 	res FRZ, [hl]
 
 .done
+	call CalcPokemonStats ; restore the user's Sp. Atk
 	call RefreshBattleHuds
 	ld hl, WasDefrostedText
 	jmp StdBattleTextbox
