@@ -238,14 +238,8 @@ def test_grand_gauntlet_room_chain_covers_all_fifty_floors():
     assert "warp BATTLE_PLAZA_GRAND_GAUNTLET, 3, 13" in final_room
 
 
-class GauntletSettingsNotRestored(AssertionError):
-    """Only the reproduced restoration defect may be an expected failure."""
-
-
 @pytest.mark.parametrize("exit_script", [
-    pytest.param("GGR50Crystal", marks=pytest.mark.xfail(
-        strict=True, raises=GauntletSettingsNotRestored,
-        reason="Floor-50 crystal/lobby script path leaves forced EXP settings enabled")),
+    "GGR50Crystal",
     "GrandGauntletGiveUpScript",
 ])
 def test_gauntlet_settings_through_entry_and_exit_scripts(town_state, exit_script):
@@ -281,8 +275,7 @@ def test_gauntlet_settings_through_entry_and_exit_scripts(town_state, exit_scrip
         game.until(lambda: "PlayerEvents" in game.hits, limit=4000, button="b")
         assert game.read("wMapNumber") == b"\x0d"  # Gauntlet lobby
         restored = (game.read("wOptions2")[0] & 0x80, game.read("wExpShareToggle")[0])
-        if restored != (0, 0):
-            raise GauntletSettingsNotRestored(restored)
+        assert restored == (0, 0)
 
 
 def test_falkner_scaled_party_tracks_players_highest_level(town_state):

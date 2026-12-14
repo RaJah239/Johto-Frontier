@@ -200,9 +200,8 @@ The Gauntlet integration test schedules the existing accepted-team script,
 loads floor 1 normally, warps to the actual floor-50 map, executes its crystal
 script, and waits for PlayerEvents in the returned lobby. It retains the real
 CPU, stack, interrupts, callbacks and script dispatcher. Starting from Normal
-EXP/Share off, completion leaves Scaled EXP/Share on (128, 64); give-up restores
-both. Only that specific final restoration assertion is a strict expected
-failure. Initialization, map and timing failures are not masked. This is a
+EXP/Share off, both completion and give-up restore both settings. Initialization,
+map and timing failures are not masked. This is a
 reproduction of the exit script path; team selection and the 150 battles are
 skipped, so it is not a complete Gauntlet playthrough. Gameplay code is unchanged.
 
