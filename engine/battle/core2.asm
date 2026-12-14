@@ -935,9 +935,19 @@ StatsInfoBox:
 	ret
 
 PlayerInfoBox:
+	call .DrawView
+	ld de, .title
+	hlcoord 3, 0
+	jmp PlaceString
+
+.title db " Player Info @"
+
+.DrawView:
 	ld a, [wTrainerInfoShowPlayerMoves]
-	and a
-	jr nz, BattlerDetailsInfoBox
+	dec a
+	jmp z, BattlerDetailsInfoBox
+	dec a
+	jmp z, PartyInfoBox
 	; fallthrough
 
 PlayerInfoPageInfoBox:
@@ -952,41 +962,45 @@ PlayerInfoPageInfoBox:
 
 	farcall DisplayPlayerNameAndAbility
 
-	ld de, .PlayerItemString
+	ld de, .PlayerCountString
 	hlcoord 1, 1
+	call PlaceString
+	call CountPlayerMonsRemaining ; A = 0-6
+	add "0"
+	hlcoord 15, 1
+	ld [hl], a
+
+	ld de, .PlayerString
+	hlcoord 1, 2
+	call PlaceString
+	ld a, [wBattleMonSpecies]
+	ld [wNamedObjectIndex], a
+	call GetPokemonName
+	hlcoord 9, 2
 	call PlaceString
 
 	ld de, .PlayerAbilityString
 	hlcoord 1, 5
-	call PlaceString
+	jmp PlaceString
 
-	ld de, .NoItem
-	hlcoord 2, 2
-	ld a, [wBattleMonItem]
-	and a
-	jr z, .printItemName
-	ld [wNamedObjectIndex], a
-	call GetItemName
-	hlcoord 2, 2
-	call PlaceString
-	jr .doneItem
-
-.printItemName
-	call PlaceString
-
-.doneItem
-	ret
-
-.PlayerItemString db "Your Item:@"
-.NoItem db "None@"
+.PlayerCountString db "Player Count:@"
+.PlayerString db "Player:@"
 .PlayerAbilityString db "Your Ability Info:@"
 
 FoeInfoBox:
+	call .DrawView
+	ld de, .title
+	hlcoord 4, 0
+	jmp PlaceString
+
+.title db " Enemy Info @"
+
+.DrawView:
 	ld a, [wTrainerInfoEnemyView]
 	and a
 	jmp z, FoeAbilityPageInfoBox
 	dec a
-	jmp nz, FoePartyInfoBox
+	jmp nz, PartyInfoBox
 	; fallthrough
 
 BattlerDetailsInfoBox:
@@ -1128,23 +1142,27 @@ BattlerDetailsInfoBox:
 .PPString db "PP@"
 .LastMoveString db "Last Move used:@"
 
-FoePartyInfoBox:
+PartyInfoBox:
 	farcall LoadPartyStatusIconPals
 	hlcoord 0, 0
 	lb bc, 14, SCREEN_WIDTH - 2
 	call Textbox
-	hlcoord 4, 0
-	ld de, .title
-	call PlaceString
 	hlcoord 2, 1
 	ld de, .columns
 	call PlaceString
+	call .CheckPlayerSide
 	ld a, [wOTPartyCount]
+	ld hl, wOTPartyMon1
+	jr nz, .got_party
+	ld a, [wPartyCount]
+	ld hl, wPartyMon1
+.got_party
 	and a
 	ret z
-	ld hl, wOTPartyMon1
 	lb bc, 0, 3 ; party index, name/status row
 .row
+	call .CheckPlayerSide
+	jr z, .show_slot ; the player party has no seen mask
 	push bc
 	ld a, [wTrainerInfoSeenEnemyMons]
 	inc b
@@ -1153,12 +1171,11 @@ FoePartyInfoBox:
 	dec b
 	jr nz, .seen_bit
 	pop bc
-	jr nc, .next_slot
+	jmp nc, .next_slot
+.show_slot
 	push hl
 	push bc
-	ld a, [hl]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	call .GetName
 	pop bc
 	push bc
 	ld b, 2
@@ -1172,7 +1189,11 @@ FoePartyInfoBox:
 	add hl, de
 	ld e, l
 	ld d, h
+	call .CheckPlayerSide
 	ld a, [wCurOTMon]
+	jr nz, .got_current
+	ld a, [wCurBattleMon]
+.got_current
 	cp b
 	jr nz, .status
 ; The active mon's party HP/status can lag behind its live battle data.
@@ -1180,6 +1201,9 @@ FoePartyInfoBox:
 	call CoordsBCtoHL
 	ld [hl], "▶"
 	ld de, wEnemyMonStatus
+	call .CheckPlayerSide
+	jr nz, .status
+	ld de, wBattleMonStatus
 .status
 	pop bc
 	push bc
@@ -1225,12 +1249,46 @@ FoePartyInfoBox:
 	ld de, PARTYMON_STRUCT_LENGTH
 	add hl, de
 	inc b
+	call .CheckPlayerSide
 	ld a, [wOTPartyCount]
+	jr nz, .check_end
+	ld a, [wPartyCount]
+.check_end
 	cp b
 	jmp nz, .row
 	ret
 
-.title db " Enemy Party @"
+.CheckPlayerSide:
+	ld a, [wTrainerInfoPage]
+	cp 2
+	ret ; z = player
+
+.GetName:
+; hl = party struct, b = slot -> de = name
+	call .CheckPlayerSide
+	jr z, .player_name
+	ld a, [wBattleMode]
+	dec a ; WILD_BATTLE?
+	jr z, .species_name
+	ld a, [wOtherTrainerType]
+	bit TRAINERTYPE_NICKNAME_F, a
+	jr z, .species_name
+	ld hl, wOTPartyMonNicknames
+	jr .nickname
+.player_name
+	ld hl, wPartyMonNicknames
+.nickname
+	ld a, b
+	ld bc, MON_NAME_LENGTH
+	call AddNTimes
+	ld e, l
+	ld d, h
+	ret
+.species_name
+	ld a, [hl]
+	ld [wNamedObjectIndex], a
+	jmp GetPokemonName
+
 .columns db "Pokemon    Status@"
 .hp db "HP:@"
 
@@ -1318,6 +1376,31 @@ CountFoeMonsRemaining:
 	ld a, [wOTPartyCount]
 	ld c, a
 	ld hl, wOTPartyMon1HP
+
+.loop
+	ld a, [hli]        ; HP low
+	or [hl]            ; OR with HP high
+	jr z, .fainted
+
+	inc b
+
+.fainted
+	inc hl
+	ld de, PARTYMON_STRUCT_LENGTH - 2
+	add hl, de
+
+	dec c
+	jr nz, .loop
+
+	ld a, b            ; A = remaining mons
+	ret
+
+CountPlayerMonsRemaining:
+	xor a
+	ld b, a
+	ld a, [wPartyCount]
+	ld c, a
+	ld hl, wPartyMon1HP
 
 .loop
 	ld a, [hli]        ; HP low
@@ -1679,8 +1762,9 @@ MainText:
 .page2_status:      db "Status   <se><le><ct>:2/3@"
 .page2_other:       db "Other    <se><le><ct>:3/3@"
 .page3:             db "◀ Page 3/4 ▶@"
-.page3_content:     db "Info     <se><le><ct>:1/2@"
-.page3_moves:       db "Moves    <se><le><ct>:2/2@"
+.page3_content:     db "Ability  <se><le><ct>:1/3@"
+.page3_moves:       db "Info     <se><le><ct>:2/3@"
+.page3_party:       db "Party    <se><le><ct>:3/3@"
 .page4:             db "◀ Page 4/4 ▶@"
 .page4_content:     db "Ability  <se><le><ct>:1/3@"
 .page4_details:     db "Info     <se><le><ct>:2/3@"
@@ -1779,7 +1863,11 @@ JoyWaitAorBorDPADInfoTrainer:
 	call PlaySFX
 	ld hl, wTrainerInfoShowPlayerMoves
 	ld a, [hl]
-	xor 1
+	inc a
+	cp 3
+	jr c, .store_player_view
+	xor a
+.store_player_view
 	ld [hl], a
 	call UpdatePageText
 	call PlayerInfoBox
@@ -1915,6 +2003,9 @@ UpdatePageText:
 	and a
 	jr z, .view_prompt
 	ld de, MainText.page3_moves
+	dec a
+	jr z, .view_prompt
+	ld de, MainText.page3_party
 	jr .view_prompt
 .enemy
 	ld de, MainText.page4
