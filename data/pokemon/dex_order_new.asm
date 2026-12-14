@@ -143,6 +143,8 @@ NewPokedexOrder:
 	db WEEZING
 	db GRIMER
 	db MUK
+	db MAGMAR
+	db MAGMORTAR
 	db SABLEYE
 	db CHARMELEON
 	db CHARIZARD
@@ -211,7 +213,6 @@ NewPokedexOrder:
 	db MISMAGIUS
 	db CHANSEY
 	db BLISSEY
-	db MAGMORTAR
 	db PRIMARINA
 	db EXPLOUD
 	db SNORLAX

@@ -141,6 +141,8 @@ AnimationPointers:
 	dw WeezingAnimation
 	dw GrimerAnimation
 	dw MukAnimation
+	dw MagmarAnimation
+	dw MagmortarAnimation
 	dw SableyeAnimation
 	dw CharmeleonAnimation
 	dw CharizardAnimation
@@ -209,7 +211,6 @@ AnimationPointers:
 	dw MismagiusAnimation
 	dw ChanseyAnimation
 	dw BlisseyAnimation
-	dw MagmortarAnimation
 	dw PrimarinaAnimation
 	dw ExploudAnimation
 	dw SnorlaxAnimation

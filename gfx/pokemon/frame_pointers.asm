@@ -141,6 +141,8 @@ FramesPointers:
 	dw WeezingFrames
 	dw GrimerFrames
 	dw MukFrames
+	dw MagmarFrames
+	dw MagmortarFrames
 	dw SableyeFrames
 	dw CharmeleonFrames
 	dw CharizardFrames
@@ -209,7 +211,6 @@ FramesPointers:
 	dw MismagiusFrames
 	dw ChanseyFrames
 	dw BlisseyFrames
-	dw MagmortarFrames
 	dw PrimarinaFrames
 	dw ExploudFrames
 	dw SnorlaxFrames

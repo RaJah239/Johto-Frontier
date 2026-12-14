@@ -141,6 +141,8 @@ FollowerGraphics:
 	dba Follower_weezing
 	dba Follower_grimer
 	dba Follower_muk
+	dba Follower_magmar
+	dba Follower_magmortar
 	dba Follower_sableye
 	dba Follower_charmeleon
 	dba Follower_charizard
@@ -209,7 +211,6 @@ FollowerGraphics:
 	dba Follower_mismagius
 	dba Follower_chansey
 	dba Follower_blissey
-	dba Follower_magmortar
 	dba Follower_primarina
 	dba Follower_exploud
 	dba Follower_snorlax

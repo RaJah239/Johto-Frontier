@@ -1,4 +1,4 @@
-	db JUMPLUFF ; 180
+	db JUMPLUFF ; 182
 
 	;   hp  atk  def  spd  sat  sdf ; 460 BST
 	db  75,  55,  70, 110,  55,  95

@@ -148,6 +148,8 @@ MonMenuIconPals:
 	icon_pals PURPLE, BLUE   ; WEEZING
 	icon_pals PURPLE, GREEN  ; GRIMER
 	icon_pals PURPLE, GREEN  ; MUK
+	icon_pals RED,   BROWN  ; MAGMAR
+	icon_pals RED,    BROWN  ; MAGMORTAR
 	icon_pals PURPLE, PINK   ; SABLEYE
 	icon_pals RED,    BROWN  ; CHARMELEON
 	icon_pals RED,    GRAY   ; CHARIZARD
@@ -216,7 +218,6 @@ MonMenuIconPals:
 	icon_pals PURPLE, BROWN  ; MISMAGIUS
 	icon_pals PINK,   GREEN  ; CHANSEY
 	icon_pals RED,    PINK   ; BLISSEY
-	icon_pals RED,    BROWN  ; MAGMORTAR
 	icon_pals BLUE,   TEAL   ; PRIMARINA
 	icon_pals BROWN,  GRAY   ; EXPLOUD
 	icon_pals BROWN,  BLUE   ; SNORLAX

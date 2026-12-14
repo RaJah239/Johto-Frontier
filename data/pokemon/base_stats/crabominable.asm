@@ -1,4 +1,4 @@
-	db CRABOMINABLE ; 195
+	db CRABOMINABLE ; 197
 
 	;   hp  atk  def  spd  sat  sdf ; 478 BST
 	db  97, 132,  77,  43,  62,  67

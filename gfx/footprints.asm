@@ -147,6 +147,8 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; WEEZING
  INCBIN "gfx/footprints/blank.1bpp" ; GRIMER
  INCBIN "gfx/footprints/blank.1bpp" ; MUK
+ INCBIN "gfx/footprints/blank.1bpp" ; MAGMAR
+ INCBIN "gfx/footprints/magmortar.1bpp" ; MAGMORTAR
  INCBIN "gfx/footprints/sableye.1bpp" ; SABLEYE
  INCBIN "gfx/footprints/charmeleon.1bpp"
  INCBIN "gfx/footprints/charizard.1bpp"
@@ -215,7 +217,6 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; MISMAGIUS
  INCBIN "gfx/footprints/chansey.1bpp"  
  INCBIN "gfx/footprints/blissey.1bpp" 
- INCBIN "gfx/footprints/magmortar.1bpp" ; MAGMORTAR
  INCBIN "gfx/footprints/primarina.1bpp" ; PRIMARINA
  INCBIN "gfx/footprints/exploud.1bpp" ; EXPLOUD
  INCBIN "gfx/footprints/snorlax.1bpp" 
@@ -261,5 +262,4 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; 254
  INCBIN "gfx/footprints/blank.1bpp" ; 255
  INCBIN "gfx/footprints/blank.1bpp" ; 256 
- INCBIN "gfx/footprints/blank.1bpp" ; pad
  	assert_table_length $100

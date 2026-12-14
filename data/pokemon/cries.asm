@@ -147,6 +147,8 @@ PokemonCries::
 	mon_cry CRY_GOLEM,        255,   383 ; WEEZING
 	mon_cry CRY_GRIMER,         0,   256 ; GRIMER
 	mon_cry CRY_MUK,          239,   383 ; MUK
+	mon_cry CRY_CHARMANDER,      $0ff,  $0b0 ; MAGMAR
+	mon_cry CRY_MAGCARGO,     -80,   380 ; MAGMORTAR
 	mon_cry CRY_GIRAFARIG,    150,   200 ; SABLEYE
 	mon_cry CRY_CHARMANDER,    32,   192 ; CHARMELEON
 	mon_cry CRY_CHARMANDER,     0,   256 ; CHARIZARD
@@ -215,7 +217,6 @@ PokemonCries::
 	mon_cry CRY_HOOTHOOT,    $1b4,  $1e8 ; MISMAGIUS
 	mon_cry CRY_PIDGEOTTO,     10,   320 ; CHANSEY
 	mon_cry CRY_SLOWKING,     659,   320 ; BLISSEY
-	mon_cry CRY_MAGCARGO,     -80,   380 ; MAGMORTAR
 	mon_cry CRY_SEEL,        -100,   320 ; PRIMARINA
 	mon_cry CRY_LAPRAS,       100,   360 ; EXPLOUD
 	mon_cry CRY_GRIMER,        85,   129 ; SNORLAX
@@ -259,7 +260,6 @@ PokemonCries::
 	mon_cry CRY_PARAS,        238,  383  ; MEW
 	mon_cry CRY_PARAS,        153,  383  ; MEWTWO
 	assert_table_length NUM_POKEMON
-	mon_cry CRY_NIDORAN_M,     0,    0 ; 253
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 254
 	mon_cry CRY_NIDORAN_M,     0,    0 ; 255
 	assert_table_length $ff

@@ -285,6 +285,10 @@ PokemonPicPointers::
  	dba GrimerBackpic
  	dba MukFrontpic
  	dba MukBackpic
+ 	dba MagmarFrontpic
+ 	dba MagmarBackpic
+ 	dba MagmortarFrontpic
+ 	dba MagmortarBackpic
  	dba SableyeFrontpic
  	dba SableyeBackpic
  	dba CharmeleonFrontpic
@@ -421,8 +425,6 @@ PokemonPicPointers::
  	dba ChanseyBackpic
  	dba BlisseyFrontpic
  	dba BlisseyBackpic
- 	dba MagmortarFrontpic
- 	dba MagmortarBackpic
  	dba PrimarinaFrontpic
  	dba PrimarinaBackpic
  	dba ExploudFrontpic

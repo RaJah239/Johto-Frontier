@@ -141,6 +141,8 @@ PokemonNames::
 	db "Weezing@@@"
 	db "Grimer@@@@"
 	db "Muk@@@@@@@"
+	db "Magmar@@@@"
+	db "Magmortar@"
 	db "Sableye@@@"
 	db "Charmeleon"
 	db "Charizard@"
@@ -209,7 +211,6 @@ PokemonNames::
 	db "Mismagius@"
 	db "Chansey@@@"
 	db "Blissey@@@"
-	db "Magmortar@"
 	db "Primarina@"
 	db "Exploud@@@"
 	db "Snorlax@@@"
@@ -255,7 +256,6 @@ PokemonNames::
 	assert_table_length NUM_POKEMON
 	db "EGG@@@@@@@"
 	assert_table_length EGG
-	db "?????@@@@@"
 	db "?????@@@@@"
 	db "?????@@@@@"
 	assert_table_length $100

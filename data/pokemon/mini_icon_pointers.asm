@@ -150,6 +150,8 @@ MiniIconPointers:
 	mini_gfx WeezingMini
 	mini_gfx GrimerMini
 	mini_gfx MukMini
+	mini_gfx MagmarMini
+	mini_gfx MagmortarMini
 	mini_gfx SableyeIcon
 	mini_gfx CharmeleonMini
 	mini_gfx CharizardMini
@@ -218,7 +220,6 @@ MiniIconPointers:
 	mini_gfx MismagiusMini
 	mini_gfx ChanseyMini
 	mini_gfx BlisseyMini
-	mini_gfx MagmortarMini
 	mini_gfx PrimarinaIcon
 	mini_gfx ExploudIcon
 	mini_gfx SnorlaxMini
@@ -409,6 +410,8 @@ MiniMaskPointers:
 	mini_gfx WeezingMiniMask
 	mini_gfx GrimerMiniMask
 	mini_gfx MukMiniMask
+	mini_gfx MagmarMiniMask
+	mini_gfx MagmortarMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx CharmeleonMiniMask
 	mini_gfx CharizardMiniMask
@@ -477,7 +480,6 @@ MiniMaskPointers:
 	mini_gfx MismagiusMiniMask
 	mini_gfx ChanseyMiniMask
 	mini_gfx BlisseyMiniMask
-	mini_gfx MagmortarMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx SnorlaxMiniMask

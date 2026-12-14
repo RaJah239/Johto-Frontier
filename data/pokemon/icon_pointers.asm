@@ -143,6 +143,8 @@ IconPointers:
 	dw WeezingIcon
 	dw GrimerIcon
 	dw MukIcon
+	dw MagmarIcon
+	dw MagmortarIcon
 	dw SableyeIcon
 	dw CharmeleonIcon
 	dw CharizardIcon
@@ -211,7 +213,6 @@ IconPointers:
 	dw MismagiusIcon
 	dw ChanseyIcon
 	dw BlisseyIcon
-	dw MagmortarIcon
 	dw PrimarinaIcon
 	dw ExploudIcon
 	dw SnorlaxIcon

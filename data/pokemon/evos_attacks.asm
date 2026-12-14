@@ -304,6 +304,7 @@ DittoEvosAttacks:
 MewEvosAttacks:
 MewtwoEvosAttacks:
 MelmetalEvosAttacks:
+MagmarEvosAttacks:
 RhyhornEvosAttacks:
 TeddiursaEvosAttacks:
 TogepiEvosAttacks:

@@ -141,6 +141,8 @@ BitmasksPointers:
 	dw WeezingBitmasks
 	dw GrimerBitmasks
 	dw MukBitmasks
+	dw MagmarBitmasks
+	dw MagmortarBitmasks
 	dw SableyeBitmasks
 	dw CharmeleonBitmasks
 	dw CharizardBitmasks
@@ -209,7 +211,6 @@ BitmasksPointers:
 	dw MismagiusBitmasks
 	dw ChanseyBitmasks
 	dw BlisseyBitmasks
-	dw MagmortarBitmasks
 	dw PrimarinaBitmasks
 	dw ExploudBitmasks
 	dw SnorlaxBitmasks

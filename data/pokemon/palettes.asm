@@ -297,6 +297,10 @@ INCBIN "gfx/pokemon/grimer/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/grimer/shiny.pal"
 INCBIN "gfx/pokemon/muk/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/muk/shiny.pal"
+INCBIN "gfx/pokemon/magmar/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/magmar/shiny.pal"
+INCBIN "gfx/pokemon/magmortar/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/magmortar/shiny.pal"
 INCBIN "gfx/pokemon/sableye/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/sableye/shiny.pal"
 INCBIN "gfx/pokemon/charmeleon/front.gbcpal", middle_colors
@@ -433,8 +437,6 @@ INCBIN "gfx/pokemon/chansey/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/chansey/shiny.pal"
 INCBIN "gfx/pokemon/blissey/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/blissey/shiny.pal"
-INCBIN "gfx/pokemon/magmortar/front.gbcpal", middle_colors
-INCLUDE "gfx/pokemon/magmortar/shiny.pal"
 INCBIN "gfx/pokemon/primarina/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/primarina/shiny.pal"
 INCBIN "gfx/pokemon/exploud/front.gbcpal", middle_colors
@@ -530,12 +532,6 @@ INCLUDE "gfx/pokemon/egg/shiny.pal"
 	RGB 23, 23, 23
 	RGB 17, 17, 17
 ; 255 shiny
-	RGB 23, 23, 23
-	RGB 17, 17, 17
-; pad
-	RGB 23, 23, 23
-	RGB 17, 17, 17
-; pad shiny
 	RGB 23, 23, 23
 	RGB 17, 17, 17
 

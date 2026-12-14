@@ -143,6 +143,8 @@ EvosAttacksPointers::
 	dw WeezingEvosAttacks
 	dw GrimerEvosAttacks
 	dw MukEvosAttacks
+	dw MagmarEvosAttacks
+	dw MagmortarEvosAttacks
 	dw SableyeEvosAttacks
 	dw CharmeleonEvosAttacks
 	dw CharizardEvosAttacks
@@ -211,7 +213,6 @@ EvosAttacksPointers::
 	dw MismagiusEvosAttacks
 	dw ChanseyEvosAttacks
 	dw BlisseyEvosAttacks
-	dw MagmortarEvosAttacks
 	dw PrimarinaEvosAttacks
 	dw ExploudEvosAttacks
 	dw SnorlaxEvosAttacks

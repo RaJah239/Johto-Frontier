@@ -141,6 +141,8 @@ AnimationIdlePointers:
 	dw WeezingAnimationIdle
 	dw GrimerAnimationIdle
 	dw MukAnimationIdle
+	dw MagmarAnimationIdle
+	dw MagmortarAnimationIdle
 	dw SableyeAnimationIdle
 	dw CharmeleonAnimationIdle
 	dw CharizardAnimationIdle
@@ -209,7 +211,6 @@ AnimationIdlePointers:
 	dw MismagiusAnimationIdle
 	dw ChanseyAnimationIdle
 	dw BlisseyAnimationIdle
-	dw MagmortarAnimationIdle
 	dw PrimarinaAnimationIdle
 	dw ExploudAnimationIdle
 	dw SnorlaxAnimationIdle

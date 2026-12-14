@@ -142,6 +142,8 @@ PokedexDataPointerTable:
  	dba WeezingPokedexEntry
  	dba GrimerPokedexEntry
  	dba MukPokedexEntry
+ 	dba MagmarPokedexEntry
+ 	dba MagmortarPokedexEntry
  	dba SableyePokedexEntry
  	dba CharmeleonPokedexEntry
  	dba CharizardPokedexEntry
@@ -210,7 +212,6 @@ PokedexDataPointerTable:
  	dba MismagiusPokedexEntry
  	dba ChanseyPokedexEntry
  	dba BlisseyPokedexEntry
- 	dba MagmortarPokedexEntry
  	dba PrimarinaPokedexEntry
  	dba ExploudPokedexEntry
  	dba SnorlaxPokedexEntry

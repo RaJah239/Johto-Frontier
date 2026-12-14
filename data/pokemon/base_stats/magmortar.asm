@@ -1,4 +1,4 @@
-	db MAGMORTAR ; 210
+	db MAGMORTAR ; 143
 
 	;   hp  atk  def  spd  sat  sdf ; 540 BST
 	db  75,  95,  67,  83, 125,  95

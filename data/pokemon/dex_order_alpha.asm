@@ -131,6 +131,7 @@ AlphabeticalPokedexOrder:
 	db MACHAMP
 	db MACHOKE
 	db MAGIKARP
+	db MAGMAR
 	db MAGMORTAR
 	db MAGNETON
 	db MAGNEZONE

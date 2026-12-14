@@ -141,6 +141,8 @@ EvolutionMoves::
    db NO_MOVE      ; WEEZING
    db NO_MOVE      ; GRIMER
    db NO_MOVE      ; MUK
+   db NO_MOVE      ; MAGMAR
+   db NO_MOVE      ; MAGMORTAR
    db NO_MOVE      ; SABLEYE
    db NO_MOVE      ; CHARMELEON
    db NO_MOVE      ; CHARIZARD
@@ -209,7 +211,6 @@ EvolutionMoves::
    db NO_MOVE      ; MISMAGIUS
    db NO_MOVE      ; CHANSEY
    db NO_MOVE      ; BLISSEY
-   db NO_MOVE      ; MAGMORTAR
    db NO_MOVE      ; PRIMARINA
    db NO_MOVE      ; EXPLOUD
    db NO_MOVE      ; SNORLAX

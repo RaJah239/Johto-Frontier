@@ -1,4 +1,4 @@
-	db SWAMPERT ; 179
+	db SWAMPERT ; 181
 
 	;   hp  atk  def  spd  sat  sdf ; 535 BST
 	db 100, 110,  90,  60,  85,  90

@@ -831,3 +831,6 @@ Follower_teddiursa:: INCBIN "gfx/followers/teddiursa.2bpp.lz"
 SECTION "Follower rhyhorn", ROMX
 Follower_rhyhorn:: INCBIN "gfx/followers/rhyhorn.2bpp.lz"
 
+SECTION "Follower magmar", ROMX
+Follower_magmar:: INCBIN "gfx/followers/magmar.2bpp.lz"
+
