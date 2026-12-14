@@ -1148,7 +1148,7 @@ PartyInfoBox:
 	hlcoord 0, 0
 	lb bc, 14, SCREEN_WIDTH - 2
 	call Textbox
-	hlcoord 2, 1
+	hlcoord 3, 1
 	ld de, .columns
 	call PlaceString
 	call .CheckPlayerSide
@@ -1355,7 +1355,7 @@ PartyInfoBox:
 	pop bc
 	ret
 
-.columns db "Pokemon    Status@"
+.columns db "Pokemon Status@"
 
 FoeAbilityPageInfoBox:
 	hlcoord 0, 0
