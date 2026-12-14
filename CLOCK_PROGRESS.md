@@ -60,3 +60,12 @@ Last updated: 2026-12-14. Branch `000-Johto-Frontier`, base commit `c82dabde`.
 ## Log
 * 2026-12-14 — Phase 0 audit and design completed. Owner stated old-save compatibility is not required.
 * 2026-12-14 — Phase 1 committed. Phase 2 engine, hooks and tests committed (75 emulator tests green).
+
+## Phase 3 addendum: more daily events (slots 7-12)
+
+- Kurt's balls, Shuckie, Otis (all 5 maps share one slot), Cianwood photo and the swarm now use real-time cooldowns.
+- Swarm: `IsSwarmActive` replaces the `DAILYFLAGS1_SWARM_F` tests (wild lookup, Pokedex, Pokegear); `swarm` starts the slot.
+- Storage: three tables (7 + 5 + 1 slots) in unreferenced wPlayerData bytes. `wPlayerDataEnd` unchanged, the `ds 154` reserve untouched.
+- Left on the game day by decision: Buena's password re-roll (reset by the broadcast itself), TM giveaway, flags with no script.
+- Both Bug Contest guards now show "Come back in N hrs M mins." during the cooldown.
+- Removed 58 unused rematch/phone engine flags; their 12 bytes stay reserved as `ds 12`.

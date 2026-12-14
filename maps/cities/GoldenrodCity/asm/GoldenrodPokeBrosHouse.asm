@@ -78,7 +78,7 @@ HelpGuyText:
 
 SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 	faceplayeropentext
-	checkflag ENGINE_SWARM
+	checkcooldown COOLDOWN_SWARM
 	iftrue .skiprandomswarm
 	writethistext
 		text "Let me see…"
@@ -120,7 +120,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 ; second swarm in same route example
 ;.Gible:
 ;	setflag ENGINE_ALT_SWARM
-;	setflag ENGINE_SWARM
 ;	swarm UNION_CAVE_1F
 ;	jumpthisopenedtext
 ;		text "There's a swarm of"
@@ -129,7 +128,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 ;		done
 
 .Bagon:
-	setflag ENGINE_SWARM
 	swarm DRAGONS_DEN_B1F
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -138,7 +136,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .Bellsprout:
-	setflag ENGINE_SWARM
 	swarm ROUTE_3
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -147,7 +144,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .KoffingSwarmCharmander:
-	setflag ENGINE_SWARM
 	swarm BURNED_TOWER_1F
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -156,7 +152,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .PidgeottoSwarmChikorita:
-	setflag ENGINE_SWARM
 	swarm ROUTE_9
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -165,7 +160,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .Clefairy:
-	setflag ENGINE_SWARM
 	swarm MOUNT_MORTAR_1F_OUTSIDE
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -174,7 +168,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .FlaaffySwarmCyndaquil:
-	setflag ENGINE_SWARM
 	swarm ROUTE_11
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -183,7 +176,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .Delibird:
-	setflag ENGINE_SWARM
 	swarm ICE_PATH_1F
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -192,7 +184,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .Ditto:
-	setflag ENGINE_SWARM
 	swarm ROUTE_7
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -201,7 +192,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .Eevee:
-	setflag ENGINE_SWARM
 	swarm RUINS_OF_ALPH_OUTSIDE
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -210,7 +200,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .PikachuSwarmElekid:
-	setflag ENGINE_SWARM
 	swarm POWER_PLANT_OUTSIDE
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -219,7 +208,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .Feebas:
-	setflag ENGINE_SWARM
 	swarm LAKE_OF_RAGE
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -228,7 +216,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .Houndour:
-	setflag ENGINE_SWARM
 	swarm ROUTE_8
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -237,7 +224,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .Larvitar:
-	setflag ENGINE_SWARM
 	swarm VICTORY_ROAD
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -246,7 +232,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .Meowth:
-	setflag ENGINE_SWARM
 	swarm ROUTE_6
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -255,7 +240,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .Phanpy:
-	setflag ENGINE_SWARM
 	swarm ROUTE_18
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -264,7 +248,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .PikachuSwarmRalts:
-	setflag ENGINE_SWARM
 	swarm ROUTE_1
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -273,7 +256,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .DrilburSwarmRiolu:
-	setflag ENGINE_SWARM
 	swarm UNION_CAVE_1F
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -282,7 +264,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .PikachuSwarmRowlet:
-	setflag ENGINE_SWARM
 	swarm ROUTE_2
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -291,7 +272,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .Shroomish:
-	setflag ENGINE_SWARM
 	swarm ILEX_FOREST
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -300,7 +280,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .PiloswineSwarmSmoochum:
-	setflag ENGINE_SWARM
 	swarm ICE_PATH_B3F
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -309,7 +288,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .Snubbull:
-	setflag ENGINE_SWARM
 	swarm NATIONAL_PARK
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -318,7 +296,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .AzumarillSwarmSquirtle:
-	setflag ENGINE_SWARM
 	swarm ROUTE_15
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -327,7 +304,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .WooperSwarmTeddiursa:
-	setflag ENGINE_SWARM
 	swarm DARK_CAVE_VIOLET_ENTRANCE
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -336,7 +312,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .SneaslerSwarmTogepi:
-	setflag ENGINE_SWARM
 	swarm SILVER_CAVE_OUTSIDE
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -345,7 +320,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .FlaaffySwarmTorchic:
-	setflag ENGINE_SWARM
 	swarm ROUTE_10
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -354,7 +328,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .GligarSwarmTotodile:
-	setflag ENGINE_SWARM
 	swarm ROUTE_14
 	jumpthisopenedtext
 		text "There's a swarm of"
@@ -363,7 +336,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .DonphanSwarmTurtwig:
-	setflag ENGINE_SWARM
 	swarm ROUTE_17
 	jumpthisopenedtext
 		text "There's a swarm of"

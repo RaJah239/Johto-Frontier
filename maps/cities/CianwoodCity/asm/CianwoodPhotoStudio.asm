@@ -20,7 +20,7 @@ CianwoodPhotoStudio_MapScripts:
 
 CianwoodPhotoStudioFishingGuruScript:
 	faceplayeropentext
-	checkflag ENGINE_CIANWOOD_PHOTOGRAPH
+	checkcooldown COOLDOWN_PHOTOGRAPH
 	iftrue .AlreadyDone
 	writethistext
 		text "You have magnifi-"
@@ -43,7 +43,7 @@ CianwoodPhotoStudioFishingGuruScript:
 	special CianwoodPhotograph
 	ifequal $0, .NoPicture
 	ifequal $1, .EggPicture
-	setflag ENGINE_CIANWOOD_PHOTOGRAPH
+	startcooldown COOLDOWN_PHOTOGRAPH
 	writethistext
 		text "All righty. Hold"
 		line "still for a bit."

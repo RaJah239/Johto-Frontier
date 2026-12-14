@@ -280,12 +280,8 @@ Route7NationalParkGate_FirstMonIsEgg:
 		done
 
 Route7NationalParkGate_ContestIsOver:
-	jumpthisopenedtext
-		text "Today's Contest is"
-		line "over. We hope you"
-		cont "will participate"
-		cont "in the future."
-		done
+	farwritetext CooldownRemainingText
+	waitendtext
 
 Route7NationalParkGateOfficer1AskToUseFirstMonText:
 	text "Uh-oh…"

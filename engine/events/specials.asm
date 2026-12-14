@@ -232,9 +232,8 @@ StoreSwarmMapIndices::
 	ld [wSwarmMapGroup], a
 	ld a, e
 	ld [wSwarmMapNumber], a
-	ld hl, wDailyFlags1
-	set DAILYFLAGS1_SWARM_F, [hl]
-	ret
+	ld a, COOLDOWN_SWARM
+	farjp StartCooldown
 
 CheckPokerus:
 ; Check if a monster in your party has Pokerus

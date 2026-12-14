@@ -29,7 +29,7 @@ ManiaScript:
 	end
 
 .alreadyhaveshuckie
-	checkflag ENGINE_GOT_SHUCKIE_TODAY
+	checkcooldown COOLDOWN_SHUCKIE
 	iffalse .returnshuckie
 	writetext ManiaText_TakeCareOfShuckle
 	waitbutton

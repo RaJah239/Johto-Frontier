@@ -63,12 +63,21 @@ RewardMinute_MultiplyAdd:
 GetCooldownPointer:
 ; a = slot -> hl = its record. Preserves bc and de.
 	push bc
+	ld hl, wCooldowns
+	cp COOLDOWN_TABLE1_SLOTS
+	jr c, .got_table
+	sub COOLDOWN_TABLE1_SLOTS
+	ld hl, wCooldowns2
+	cp COOLDOWN_TABLE2_SLOTS
+	jr c, .got_table
+	sub COOLDOWN_TABLE2_SLOTS
+	ld hl, wCooldowns3
+.got_table
 	ld c, a
 	add a
 	add c
 	ld c, a
 	ld b, 0
-	ld hl, wCooldowns
 	add hl, bc
 	pop bc
 	ret
@@ -201,6 +210,16 @@ SweepCooldowns::
 	pop af
 	and a
 	jr nz, .loop
+	ret
+
+IsSwarmActive::
+; out: carry set while the swarm's 24 hour cooldown is running. Preserves bc and de.
+	push bc
+	push de
+	ld a, COOLDOWN_SWARM
+	call CheckCooldown
+	pop de
+	pop bc
 	ret
 
 CheckCooldownScript::

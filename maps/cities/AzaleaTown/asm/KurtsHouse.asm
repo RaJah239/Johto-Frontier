@@ -39,7 +39,7 @@ KurtsHouse_MapScripts:
 KurtsHouseKurtCallback:
 	checkevent EVENT_FOREST_IS_RESTLESS
 	iftrue .Done
-	checkflag ENGINE_KURT_MAKING_BALLS
+	checkcooldown COOLDOWN_KURT_BALLS
 	iftrue .MakingBalls
 	disappear KURTSHOUSE_KURT2
 	appear KURTSHOUSE_KURT1
@@ -193,7 +193,7 @@ Kurt1:
 
 .GaveKurtApricorns:
 	setevent EVENT_TEMPORARY_UNTIL_MAP_RELOAD_1
-	setflag ENGINE_KURT_MAKING_BALLS
+	startcooldown COOLDOWN_KURT_BALLS
 .WaitForApricorns:
 	jumpthisopenedtext
 		text "Kurt: It'll take a"
@@ -220,7 +220,7 @@ Kurt1:
 		done
 
 .GiveLevelBall:
-	checkflag ENGINE_KURT_MAKING_BALLS
+	checkcooldown COOLDOWN_KURT_BALLS
 	iftrue KurtMakingBallsScript
 	writetext KurtsHouseKurtJustFinishedYourBallText
 	promptbutton
@@ -230,7 +230,7 @@ Kurt1:
 	sjump ._ThatTurnedOutGreat
 
 .GiveLureBall:
-	checkflag ENGINE_KURT_MAKING_BALLS
+	checkcooldown COOLDOWN_KURT_BALLS
 	iftrue KurtMakingBallsScript
 	writetext KurtsHouseKurtJustFinishedYourBallText
 	promptbutton
@@ -240,7 +240,7 @@ Kurt1:
 	sjump ._ThatTurnedOutGreat
 
 .GiveMoonBall:
-	checkflag ENGINE_KURT_MAKING_BALLS
+	checkcooldown COOLDOWN_KURT_BALLS
 	iftrue KurtMakingBallsScript
 	writetext KurtsHouseKurtJustFinishedYourBallText
 	promptbutton
@@ -250,7 +250,7 @@ Kurt1:
 	sjump ._ThatTurnedOutGreat
 
 .GiveFriendBall:
-	checkflag ENGINE_KURT_MAKING_BALLS
+	checkcooldown COOLDOWN_KURT_BALLS
 	iftrue KurtMakingBallsScript
 	writetext KurtsHouseKurtJustFinishedYourBallText
 	promptbutton
@@ -260,7 +260,7 @@ Kurt1:
 	sjump ._ThatTurnedOutGreat
 
 .GiveFastBall:
-	checkflag ENGINE_KURT_MAKING_BALLS
+	checkcooldown COOLDOWN_KURT_BALLS
 	iftrue KurtMakingBallsScript
 	writetext KurtsHouseKurtJustFinishedYourBallText
 	promptbutton
@@ -270,7 +270,7 @@ Kurt1:
 	sjump ._ThatTurnedOutGreat
 
 .GiveHeavyBall:
-	checkflag ENGINE_KURT_MAKING_BALLS
+	checkcooldown COOLDOWN_KURT_BALLS
 	iftrue KurtMakingBallsScript
 	writetext KurtsHouseKurtJustFinishedYourBallText
 	promptbutton
@@ -280,7 +280,7 @@ Kurt1:
 	sjump ._ThatTurnedOutGreat
 
 .GiveLoveBall:
-	checkflag ENGINE_KURT_MAKING_BALLS
+	checkcooldown COOLDOWN_KURT_BALLS
 	iftrue KurtMakingBallsScript
 	writetext KurtsHouseKurtJustFinishedYourBallText
 	promptbutton
@@ -311,11 +311,11 @@ Kurt1:
 	waitclosetext
 	setevent EVENT_GAVE_GS_BALL_TO_KURT
 	takeitem GS_BALL
-	setflag ENGINE_KURT_MAKING_BALLS
+	startcooldown COOLDOWN_KURT_BALLS
 	end
 
 .GaveGSBallToKurt:
-	checkflag ENGINE_KURT_MAKING_BALLS
+	checkcooldown COOLDOWN_KURT_BALLS
 	iffalse .NotMakingBalls
 	writetext KurtsHouseKurtImCheckingItNowText
 	waitbutton

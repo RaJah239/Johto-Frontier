@@ -2923,9 +2923,8 @@ Pokedex_SearchCurrentArea_CheckGrassSwarm:
 	ld hl, wSwarmFlags
 	bit SWARMFLAGS_ALT_SWARM_F, [hl]
 	jr nz, .alt_swarm
-	ld hl, wDailyFlags1
-	bit DAILYFLAGS1_SWARM_F, [hl]
-	jr z, .not_found
+	farcall IsSwarmActive
+	jr nc, .not_found
 	ld hl, SwarmGrassWildMons
 	jr .check_map
 

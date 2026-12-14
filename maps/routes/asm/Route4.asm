@@ -65,7 +65,7 @@ Route4FriedaAndOtisCallback:
 
 .OtisCheck
 	; 10% chance of otis appearing
-	checkflag ENGINE_MET_OTIS_TODAY
+	checkcooldown COOLDOWN_OTIS
 	iftrue .done
 	random 10
 	ifequal 0, .AppearOtis
@@ -401,7 +401,7 @@ Route4OtisScript:
 	playsound SFX_WARP_TO
 	applymovement ROUTE4_OTIS, Route4OtisTeleportAwayMovement
 	disappear LAST_TALKED
-	setflag ENGINE_MET_OTIS_TODAY
+	startcooldown COOLDOWN_OTIS
 	end
 
 Route4OtisTeleportAwayMovement:

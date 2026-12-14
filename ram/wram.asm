@@ -2958,14 +2958,15 @@ wSwarmFlags:: db
 	ds 1
 wTimerEventStartDay:: db
 
-	ds 5
+; Reward cooldowns, slot 12 (see cooldown.asm). Replaces ds 5 (unreferenced).
+wCooldowns3:: ds COOLDOWN_SIZE
+	ds 5 - COOLDOWN_SIZE
 
 wSpecialPhoneCallID:: db
 wBugContestStartTime:: ds 4 ; day, hour, min, sec
-	ds 8
-
-wdc41:: ds 1
-wdc42:: ds 8
+; Reward cooldowns, slots 7-11 (see cooldown.asm). Replaces ds 8, wdc41, wdc42 (unreferenced).
+wCooldowns2:: ds COOLDOWN_TABLE2_SLOTS * COOLDOWN_SIZE
+	ds 17 - COOLDOWN_TABLE2_SLOTS * COOLDOWN_SIZE
 wBuenasPassword:: db
 wBlueCardBalance:: db
 	ds 12 ; was wDailyRematchFlags, wDailyPhoneItemFlags, wDailyPhoneTimeOfDayFlags (unused)
@@ -2974,8 +2975,8 @@ wYanmaMapNumber:: db
 wPlayerMonSelection:: ds 3
 ; Reward cooldowns (see cooldown.asm). Replaces the unreferenced wdc5f, wdc60 and
 ; the 19 reserved bytes after them: 21 bytes, so the layout after it is unchanged.
-wCooldowns:: ds NUM_COOLDOWN_SLOTS * COOLDOWN_SIZE
-	ds 21 - NUM_COOLDOWN_SLOTS * COOLDOWN_SIZE
+wCooldowns:: ds COOLDOWN_TABLE1_SLOTS * COOLDOWN_SIZE
+	ds 21 - COOLDOWN_TABLE1_SLOTS * COOLDOWN_SIZE
 
 wStepCount:: db
 wStepCountHi:: db

@@ -378,9 +378,8 @@ _GrassWildmonLookup:
 	ld hl, SwarmGrassWildMonsAlt
 	jr .cont 
 .check_normal_flag
-	ld hl, wDailyFlags1 ; check if the flag is set
-	bit DAILYFLAGS1_SWARM_F, [hl]
-	jr z, .no_swarm ; if not, then skip generating a swarm
+	farcall IsSwarmActive ; skip generating a swarm if the cooldown is over
+	jr nc, .no_swarm
 	ld hl, SwarmGrassWildMons
 .cont
 	ld bc, GRASS_WILDDATA_LENGTH

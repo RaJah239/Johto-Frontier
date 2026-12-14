@@ -56,7 +56,7 @@ Route7_MapScripts:
 
 Route7OtisCallback:
 	; 10% chance of otis appearing
-	checkflag ENGINE_MET_OTIS_TODAY
+	checkcooldown COOLDOWN_OTIS
 	iftrue .done
 	random 10
 	ifequal 0, .AppearOtis
@@ -301,7 +301,7 @@ Route7OtisScript:
 	playsound SFX_WARP_TO
 	applymovement ROUTE7_OTIS, Route7OtisTeleportAwayMovement
 	disappear LAST_TALKED
-	setflag ENGINE_MET_OTIS_TODAY
+	startcooldown COOLDOWN_OTIS
 	end
 
 Route7OtisTeleportAwayMovement:

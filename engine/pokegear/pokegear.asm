@@ -984,18 +984,16 @@ GetActiveSwarmSpeciesAndMap:
 	bit SWARMFLAGS_ALT_SWARM_F, [hl]
 	ld hl, SwarmGrassWildMonsAlt
 	jr nz, .grass
-	ld hl, wDailyFlags1
-	bit DAILYFLAGS1_SWARM_F, [hl]
-	ret z
+	farcall IsSwarmActive
+	ret nc
 	ld hl, SwarmGrassWildMons
 .grass
 	lb de, BANK(SwarmGrassWildMons), 2 + 3 + 1
 	ld bc, GRASS_WILDDATA_LENGTH
 	call .Search
 	ret c
-	ld hl, wDailyFlags1
-	bit DAILYFLAGS1_SWARM_F, [hl]
-	ret z
+	farcall IsSwarmActive
+	ret nc
 	ld hl, SwarmWaterWildMons
 	lb de, BANK(SwarmWaterWildMons), 2 + 1 + 1
 	ld bc, WATER_WILDDATA_LENGTH

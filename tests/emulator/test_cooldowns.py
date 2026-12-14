@@ -15,8 +15,24 @@ from test_battle import call_rom_routine
 NO_RTC_BIT = 1 << 4
 CYCLE = 140 * 1440
 CARRY = 0x10
-SLOTS = 7
+SLOTS = 13
 SIZE = 3
+
+
+TABLES = (("wCooldowns", 7), ("wCooldowns2", 5), ("wCooldowns3", 1))
+
+
+def read_table(game):
+    """All cooldown records in slot order, joined across the three tables."""
+    return b"".join(game.read(name, count * SIZE) for name, count in TABLES)
+
+
+def write_table(game, data):
+    data = bytes(data).ljust(SLOTS * SIZE, b"\0")
+    offset = 0
+    for name, count in TABLES:
+        game.write(name, data[offset:offset + count * SIZE])
+        offset += count * SIZE
 
 
 def hram_write(game, name, value):
@@ -45,7 +61,7 @@ def check(game, slot):
 
 
 def record(game, slot):
-    return game.read("wCooldowns", SLOTS * SIZE)[slot * SIZE:(slot + 1) * SIZE]
+    return read_table(game)[slot * SIZE:(slot + 1) * SIZE]
 
 
 @pytest.fixture(scope="module")
@@ -61,14 +77,14 @@ def game(town):
     game, snapshot = town
     game.load_state(snapshot)
     game.write("wOptions5", bytes((game.read("wOptions5")[0] | NO_RTC_BIT,)))
-    game.write("wCooldowns", bytes(SLOTS * SIZE))
+    write_table(game, bytes(SLOTS * SIZE))
     return game
 
 
 def test_new_game_has_no_cooldowns(town):
     game, snapshot = town
     game.load_state(snapshot)
-    assert game.read("wCooldowns", SLOTS * SIZE) == bytes(SLOTS * SIZE)
+    assert read_table(game) == bytes(SLOTS * SIZE)
 
 
 def test_exactly_24_hours(game):
@@ -141,7 +157,7 @@ def test_invalid_records_never_lock_longer_than_a_day(game):
     for _ in range(150):
         set_raw(game, rng.randrange(140), rng.randrange(24), rng.randrange(60))
         raw = bytes(rng.randrange(256) for _ in range(SIZE))
-        game.write("wCooldowns", raw + bytes(SLOTS * SIZE - SIZE))
+        write_table(game, raw)
         left = check(game, 0)
         assert left is None or 1 <= left <= 1441, raw.hex()
 
@@ -151,8 +167,8 @@ def test_sweep_clears_expired_and_invalid_only(game):
     claim(game, 4)
     set_raw(game, 50, 13, 0, 0)
     claim(game, 5)
-    game.write("wCooldowns", game.read("wCooldowns", SLOTS * SIZE)[:6 * SIZE]
-               + bytes((0xFF, 0xFF, 0xFF)))
+    write_table(game, read_table(game)[:6 * SIZE]
+                + bytes((0xFF, 0xFF, 0xFF)))
     set_raw(game, 51, 12, 30, 0)  # slot 4 expired, slot 5 has 30 min left
     call_rom_routine(game, "SweepCooldowns")
     assert record(game, 4) == bytes(SIZE)
@@ -185,7 +201,7 @@ def test_cooldown_survives_saving_resetting_and_loading():
         slot = bytes((expiry & 0xFF, (expiry >> 8) & 0xFF,
                       (expiry >> 16) | 0x80))
         cooldowns = bytes(3 * SIZE) + slot + bytes((SLOTS - 4) * SIZE)
-        game.write("wCooldowns", cooldowns)
+        write_table(game, cooldowns)
         game.hook("SaveGameData")
         game.hook("SaveBackupChecksum")
         game.write("wOptions3", bytes((game.read("wOptions3")[0] | 8,)))
@@ -193,7 +209,7 @@ def test_cooldown_survives_saving_resetting_and_loading():
         game.until(lambda: "SaveBackupChecksum" in game.hits, limit=2000,
                    button="a")
         game.tick(120)
-        assert game.read("wCooldowns", SLOTS * SIZE) == cooldowns
+        assert read_table(game) == cooldowns
         ram, rtc = game.export_cartridge()
         checksum_bank, checksum_address = game.symbol("sChecksum")
 
@@ -210,7 +226,7 @@ def test_cooldown_survives_saving_resetting_and_loading():
                          button="a")
             loaded.until(lambda: "PlayerEvents" in loaded.hits, limit=3000,
                          button="a")
-            assert loaded.read("wCooldowns", SLOTS * SIZE) == cooldowns
+            assert read_table(loaded) == cooldowns
             call_rom_routine(loaded, "CheckCooldown", a=3)
             regs = loaded.gb.register_file
             assert regs.F & CARRY and 590 <= regs.HL <= 601
@@ -239,3 +255,18 @@ def test_daycare_days_count_raw_rtc_days_only(game):
                                        rng.randrange(60), rng.randrange(60))))
         game.write("wCurDay", bytes((rng.randrange(140),)))
         assert raw_days_since(game, 20, 21) == (1, 21)
+
+
+def test_every_slot_has_its_own_record(game):
+    set_raw(game, 20, 8, 0, 0)
+    for slot in range(SLOTS):
+        claim(game, slot)
+        table = read_table(game)
+        assert [table[i * SIZE:(i + 1) * SIZE] != bytes(SIZE)
+                for i in range(SLOTS)] == [i <= slot for i in range(SLOTS)]
+    for slot in range(SLOTS):
+        assert check(game, slot) == 1440
+    set_raw(game, 21, 8, 0, 0)
+    for slot in range(SLOTS):
+        assert check(game, slot) is None
+    assert read_table(game) == bytes(SLOTS * SIZE)

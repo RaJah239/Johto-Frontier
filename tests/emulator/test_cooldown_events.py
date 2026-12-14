@@ -14,7 +14,20 @@ from harness import Game
 from opening import reach_town
 
 ROOT = Path(__file__).resolve().parents[2]
-SLOTS, SIZE = 7, 3
+SLOTS, SIZE = 13, 3
+TABLES = (("wCooldowns", 7), ("wCooldowns2", 5), ("wCooldowns3", 1))
+
+
+def read_table(game):
+    return b"".join(game.read(name, count * SIZE) for name, count in TABLES)
+
+
+def write_table(game, data):
+    offset = 0
+    for name, count in TABLES:
+        game.write(name, data[offset:offset + count * SIZE])
+        offset += count * SIZE
+
 
 # slot -> (files that check it, files that start it, old flags that must be gone)
 EVENTS = {
@@ -48,6 +61,31 @@ EVENTS = {
         ["maps/cities/GoldenrodCity/asm/RadioTower2F.asm"],
         ["maps/cities/GoldenrodCity/asm/RadioTower2F.asm"],
         ["ENGINE_BUENAS_PASSWORD_2"]),
+    "COOLDOWN_KURT_BALLS": (
+        ["maps/cities/AzaleaTown/asm/KurtsHouse.asm"],
+        ["maps/cities/AzaleaTown/asm/KurtsHouse.asm"],
+        ["ENGINE_KURT_MAKING_BALLS"]),
+    "COOLDOWN_SHUCKIE": (
+        ["maps/cities/CianwoodCity/asm/ManiasHouse.asm"],
+        ["engine/events/shuckle.asm"],
+        ["ENGINE_GOT_SHUCKIE_TODAY", "DAILYFLAGS1_GOT_SHUCKIE_TODAY_F"]),
+    "COOLDOWN_OTIS": (
+        ["maps/areas/LakeOfRage/asm/LakeOfRage.asm", "maps/routes/asm/Route4.asm",
+         "maps/routes/asm/Route7.asm", "maps/routes/asm/Route13.asm",
+         "maps/routes/asm/Route17.asm"],
+        ["maps/areas/LakeOfRage/asm/LakeOfRage.asm", "maps/routes/asm/Route4.asm",
+         "maps/routes/asm/Route7.asm", "maps/routes/asm/Route13.asm",
+         "maps/routes/asm/Route17.asm"],
+        ["ENGINE_MET_OTIS_TODAY"]),
+    "COOLDOWN_SWARM": (
+        ["engine/overworld/wildmons.asm", "engine/pokedex/pokedex.asm",
+         "engine/pokegear/pokegear.asm", "maps/cities/GoldenrodCity/asm/GoldenrodPokeBrosHouse.asm"],
+        ["engine/events/specials.asm"],
+        ["DAILYFLAGS1_SWARM_F", "ENGINE_SWARM"]),
+    "COOLDOWN_PHOTOGRAPH": (
+        ["maps/cities/CianwoodCity/asm/CianwoodPhotoStudio.asm"],
+        ["maps/cities/CianwoodCity/asm/CianwoodPhotoStudio.asm"],
+        ["ENGINE_CIANWOOD_PHOTOGRAPH"]),
 }
 
 # One-time rewards: their EVENT_ flags must keep gating them.
@@ -61,9 +99,6 @@ ONE_TIME = {
 
 # Daily systems that stay on the game day.
 STAY_ON_GAME_DAY = {
-    "maps/cities/AzaleaTown/asm/KurtsHouse.asm": "ENGINE_KURT_MAKING_BALLS",
-    "maps/cities/CianwoodCity/asm/CianwoodPhotoStudio.asm": "ENGINE_CIANWOOD_PHOTOGRAPH",
-    "maps/areas/LakeOfRage/asm/LakeOfRage.asm": "ENGINE_MET_OTIS_TODAY",
     "maps/cities/GoldenrodCity/asm/GoldenrodDeptStore5F.asm": "ENGINE_GOLDENROD_DEPT_STORE_TM_GIVEAWAY",
 }
 
@@ -76,10 +111,15 @@ def text(path):
 def test_event_checks_and_starts_its_slot(slot):
     checks, starts, old_flags = EVENTS[slot]
     for path in checks:
-        assert re.search(rf"checkcooldown {slot}\b", text(path)), (slot, path)
+        pattern = (r"farcall IsSwarmActive" if path.startswith("engine/")
+                   else rf"checkcooldown {slot}\b")
+        assert re.search(pattern, text(path)), (slot, path)
     for path in starts:
-        pattern = (rf"startcooldown {slot}\b" if path.endswith("mart.asm") is False
-                   else rf"ld a, {slot}\s+farcall StartCooldown")
+        pattern = (rf"ld a, {slot}\s+farjp StartCooldown" if path.endswith("specials.asm")
+                   else rf"ld a, {slot}\s+farcall StartCooldown"
+                   if path.endswith((".asm",)) and path.startswith("engine/items")
+                   or path.endswith("shuckle.asm")
+                   else rf"startcooldown {slot}\b")
         assert re.search(pattern, text(path)), (slot, path)
     for path in set(checks + starts):
         body = text(path)
@@ -90,9 +130,12 @@ def test_event_checks_and_starts_its_slot(slot):
 def test_slots_are_unique_and_fit_the_table():
     constants = text("constants/misc_constants.asm")
     names = re.findall(r"^\tconst (COOLDOWN_[A-Z_]+)$", constants, re.M)
-    assert names == list(EVENTS)
+    assert sorted(names) == sorted(EVENTS)
+    assert names[:7] == list(EVENTS)[:7]
     assert len(names) <= SLOTS
-    assert f"DEF NUM_COOLDOWN_SLOTS EQU {SLOTS}" in constants
+    assert "DEF NUM_COOLDOWN_SLOTS EQU COOLDOWN_TABLE1_SLOTS + COOLDOWN_TABLE2_SLOTS + COOLDOWN_TABLE3_SLOTS" in constants
+    assert ("COOLDOWN_TABLE1_SLOTS EQU 7" in constants and "COOLDOWN_TABLE2_SLOTS EQU 5" in constants
+            and "COOLDOWN_TABLE3_SLOTS EQU 1" in constants)
 
 
 def test_one_time_rewards_and_game_day_systems_are_untouched():
@@ -118,7 +161,7 @@ def town():
 
 def run_abort_bug_contest(game, snapshot, contest_running):
     game.load_state(snapshot)
-    game.write("wCooldowns", bytes(SLOTS * SIZE))
+    write_table(game, bytes(SLOTS * SIZE))
     status = game.read("wStatusFlags2")[0]
     bit = 1 << 2  # STATUSFLAGS2_BUG_CONTEST_TIMER_F
     game.write("wStatusFlags2", bytes(((status | bit) if contest_running
@@ -128,10 +171,10 @@ def run_abort_bug_contest(game, snapshot, contest_running):
     game.tick(300)  # the script runs, then the overworld loop resumes
     game.hits.clear()
     if contest_running:
-        game.until(lambda: game.read("wCooldowns", SLOTS * SIZE) != bytes(SLOTS * SIZE),
+        game.until(lambda: read_table(game) != bytes(SLOTS * SIZE),
                    limit=3000, button="a")
     game.until(lambda: "PlayerEvents" in game.hits, limit=3000, button="a")
-    return game.read("wCooldowns", SLOTS * SIZE)
+    return read_table(game)
 
 
 def test_abort_without_a_contest_does_not_start_the_cooldown(town):
@@ -147,3 +190,43 @@ def test_finished_contest_starts_only_the_bug_contest_cooldown(town):
     assert table[slot * SIZE + 2] & 0x80
     assert table[:slot * SIZE] == bytes(slot * SIZE)
     assert table[(slot + 1) * SIZE:] == bytes((SLOTS - slot - 1) * SIZE)
+
+
+def test_swarm_lasts_24_real_hours(town):
+    from test_battle import call_rom_routine
+    game, snapshot = town
+    game.load_state(snapshot)
+    game.write("wOptions5", bytes((game.read("wOptions5")[0] | 0x10,)))
+    write_table(game, bytes(SLOTS * SIZE))
+    bank, address = game.symbol("SwarmGrassWildMons")
+    group, number = game.gb.memory[bank, address], game.gb.memory[bank, address + 1]
+    game.write("wSwarmMapGroup", bytes((group,)))
+    game.write("wSwarmMapNumber", bytes((number,)))
+
+    def raw(day, hour, minute):
+        for name, value in (("hRTCDayLo", day), ("hRTCHours", hour),
+                            ("hRTCMinutes", minute), ("hRTCSeconds", 0)):
+            game.gb.memory[game.symbol(name)[1]] = value
+
+    def swarm_found():
+        # Pokegear path: a real farcall chain; carry set means a swarm is running.
+        call_rom_routine(game, "GetActiveSwarmSpeciesAndMap")
+        return bool(game.gb.register_file.F & 0x10)
+
+    raw(10, 6, 0)
+    assert not swarm_found()
+    call_rom_routine(game, "StoreSwarmMapIndices", de=(group << 8) | number)
+    raw(10, 6, 0)
+    assert swarm_found()
+    raw(11, 5, 59)  # the game clock is irrelevant: only 23 h 59 min of real time
+    assert swarm_found()
+    raw(11, 6, 0)
+    assert not swarm_found()
+
+
+@pytest.mark.parametrize("path", ["maps/routes/asm/Route7NationalParkGate.asm",
+                                  "maps/routes/asm/Route8NationalParkGate.asm"])
+def test_contest_guards_show_the_time_left(path):
+    body = text(path)
+    assert "farwritetext CooldownRemainingText" in body
+    assert "over. We hope you" not in body
