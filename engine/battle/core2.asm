@@ -1211,7 +1211,8 @@ PartyInfoBox:
 	push de
 	ld a, b
 	push af
-	ld b, 15
+	ld b, 2
+	inc c ; row under the name
 	call CoordsBCtoHL
 	pop af
 	ld c, a
@@ -1219,17 +1220,7 @@ PartyInfoBox:
 	pop de
 	pop bc
 	push bc
-	inc c ; row under the name
-	push de
-	push bc
-	call .StatusLetter
-	push af
-	ld b, 2
-	call CoordsBCtoHL
-	pop af
-	ld [hl], a
-	pop bc
-	pop de
+	inc c
 	push bc
 	inc de
 	inc de ; status + 2 -> current HP, for either struct
@@ -1249,7 +1240,7 @@ PartyInfoBox:
 	pop bc
 	push bc
 	push de
-	ld b, 3
+	ld b, 4
 	call CoordsBCtoHL
 	pop de
 	push hl
@@ -1315,45 +1306,6 @@ PartyInfoBox:
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
 	jmp GetPokemonName
-
-.StatusLetter:
-; de = status, followed by current HP -> a = first letter, or " "
-; Preserves bc and de.
-	push bc
-	push de
-	ld a, [de]
-	ld b, a
-	inc de
-	inc de
-	ld a, [de]
-	inc de
-	ld c, a
-	ld a, [de]
-	or c
-	ld c, "F"
-	jr z, .letter
-	ld a, b
-	and SLP_MASK
-	ld c, "S"
-	jr nz, .letter
-	ld c, "P"
-	bit PSN, b
-	jr nz, .letter
-	ld c, "B"
-	bit BRN, b
-	jr nz, .letter
-	ld c, "F"
-	bit FRZ, b
-	jr nz, .letter
-	ld c, "P"
-	bit PAR, b
-	jr nz, .letter
-	ld c, " "
-.letter
-	ld a, c
-	pop de
-	pop bc
-	ret
 
 .columns db "Pokemon Status@"
 
