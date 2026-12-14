@@ -4599,22 +4599,22 @@ BattleAnim_SilverWind:
 	anim_ret
 
 BattleAnim_FreezeDry:
-	anim_setobjpal PAL_BATTLE_OB_BLUE, PAL_BTLCUSTOM_ICE
-	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_ICE
-	anim_obp0 $54
-	anim_2gfx BATTLE_ANIM_GFX_HAZE, BATTLE_ANIM_GFX_ICE
-	anim_sound 0, 0, SFX_SURF
+	anim_1gfx BATTLE_ANIM_GFX_ICE
 .loop
-	anim_obj BATTLE_ANIM_OBJ_MIST, 132, 16, $0
-	anim_wait 8
-	anim_loop 4, .loop
+	anim_sound 6, 2, SFX_SHINE
+	anim_obj BATTLE_ANIM_OBJ_POWDER_SNOW, 64, 88, $23
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_POWDER_SNOW, 64, 80, $24
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_POWDER_SNOW, 64, 96, $23
+	anim_wait 2
+	anim_loop 3, .loop
 	anim_bgeffect BATTLE_BG_EFFECT_WHITE_HUES, $0, $8, $0
-	anim_wait 32
+	anim_wait 24
+	anim_sound 0, 1, SFX_SHINE
 	anim_obj BATTLE_ANIM_OBJ_ICE_BUILDUP, 136, 74, $10
-	anim_wait 128
-	anim_sound 0, 1, SFX_SHINE
-	anim_wait 8
-	anim_sound 0, 1, SFX_SHINE
+	anim_wait 16
+	anim_call BattleAnimSub_Ice
 	anim_wait 32
 	anim_ret
 
