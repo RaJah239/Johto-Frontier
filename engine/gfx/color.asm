@@ -439,6 +439,16 @@ CGB_ApplyPartyMenuHPPals:
 	ld a, e
 	jmp FillBoxCGB
 
+LoadPartyInfoHPPals::
+; BG palettes 1-3 = HP green, yellow and red, for the battle info party bars.
+	ld hl, .Pals
+	ld de, wBGPals1 palette 1
+	ld c, 3
+	jmp CopyPalettes
+
+.Pals:
+	dw PREDEFPAL_HP_GREEN, PREDEFPAL_HP_YELLOW, PREDEFPAL_HP_RED
+
 LoadDexGridMonPalette::
 ; Grid Pokedex: the normal palette of species a (white, 2 colours, black) at de.
 	call _GetMonPalettePointer

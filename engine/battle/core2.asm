@@ -1144,6 +1144,7 @@ BattlerDetailsInfoBox:
 
 PartyInfoBox:
 	farcall LoadPartyStatusIconPals
+	farcall LoadPartyInfoHPPals
 	hlcoord 0, 0
 	lb bc, 14, SCREEN_WIDTH - 2
 	call Textbox
@@ -1218,29 +1219,55 @@ PartyInfoBox:
 	pop de
 	pop bc
 	push bc
-	inc c
-	ld b, 2
-	call CoordsBCtoHL
+	inc c ; row under the name
 	push de
 	push bc
-	ld de, .hp
-	call PlaceString
+	call .StatusLetter
+	push af
+	ld b, 2
+	call CoordsBCtoHL
+	pop af
+	ld [hl], a
 	pop bc
 	pop de
+	push bc
 	inc de
 	inc de ; status + 2 -> current HP, for either struct
-	push de
-	ld b, 5
-	call CoordsBCtoHL
-	lb bc, 2, 3
-	call PrintNum
-	ld [hl], "/"
-	inc hl
-	pop de
+	ld a, [de]
+	ld b, a
 	inc de
-	inc de ; current HP + 2 -> max HP
-	lb bc, 2, 3
-	call PrintNum
+	ld a, [de]
+	ld c, a
+	inc de
+	ld a, [de]
+	ld h, a
+	inc de
+	ld a, [de]
+	ld e, a
+	ld d, h ; bc = HP, de = max HP
+	farcall ComputeHPBarPixels
+	pop bc
+	push bc
+	push de
+	ld b, 3
+	call CoordsBCtoHL
+	pop de
+	push hl
+	push de
+	ld c, e ; zero only when fainted
+	ld b, 0
+	ld d, 6
+	call DrawBattleHPBar
+	pop de
+	pop hl
+	call GetHPPal
+	inc d ; BG palettes 1-3
+	ld bc, wAttrmap - wTilemap
+	add hl, bc
+	ld a, d
+	lb bc, 1, 9
+	call FillBoxWithByte
+	pop bc
 	pop bc
 	pop hl
 	inc c
@@ -1289,8 +1316,46 @@ PartyInfoBox:
 	ld [wNamedObjectIndex], a
 	jmp GetPokemonName
 
+.StatusLetter:
+; de = status, followed by current HP -> a = first letter, or " "
+; Preserves bc and de.
+	push bc
+	push de
+	ld a, [de]
+	ld b, a
+	inc de
+	inc de
+	ld a, [de]
+	inc de
+	ld c, a
+	ld a, [de]
+	or c
+	ld c, "F"
+	jr z, .letter
+	ld a, b
+	and SLP_MASK
+	ld c, "S"
+	jr nz, .letter
+	ld c, "P"
+	bit PSN, b
+	jr nz, .letter
+	ld c, "B"
+	bit BRN, b
+	jr nz, .letter
+	ld c, "F"
+	bit FRZ, b
+	jr nz, .letter
+	ld c, "P"
+	bit PAR, b
+	jr nz, .letter
+	ld c, " "
+.letter
+	ld a, c
+	pop de
+	pop bc
+	ret
+
 .columns db "Pokemon    Status@"
-.hp db "HP:@"
 
 FoeAbilityPageInfoBox:
 	hlcoord 0, 0
