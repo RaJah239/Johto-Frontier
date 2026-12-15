@@ -1543,6 +1543,7 @@ wOptions5::
 ; bit 2: skip surf music
 ; bit 3: bike turn speed
 ; bit 4: real time clock on/off (NO_RTC set = the game's own clock)
+; bit 5: time of day tint on/off (NO_TOD_TINT set = always daytime colors)
 	db
 
 ; Time buffer, for counting the amount of time since

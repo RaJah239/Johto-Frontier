@@ -1,6 +1,6 @@
-DEF NUM_OPTIONS EQU 37
+DEF NUM_OPTIONS EQU 38
 DEF OPTIONS_VISIBLE_ROWS EQU 7
-DEF EXPERIENCE_OPTION EQU 22
+DEF EXPERIENCE_OPTION EQU 23
 DEF EXPERIENCE_DESCRIPTION_PAGES EQU 5
 DEF DESCRIPTION_BOX_Y EQU SCREEN_HEIGHT - 4
 DEF DESCRIPTION_TEXT_Y EQU DESCRIPTION_BOX_Y + 1
@@ -156,6 +156,7 @@ OptionsMenu_DrawLabels:
 	dw .RealTimeClock
 	dw .RunningShoes
 	dw .MinimalDialogue
+	dw .TimeOfDayTint
 	dw .WeatherEffects
 	dw .QuickNurse
 	dw .FieldActions
@@ -196,6 +197,7 @@ OptionsMenu_DrawLabels:
 .RealTimeClock:    db "Real Time Clock@"
 .RunningShoes:     db "Running Shoes@"
 .MinimalDialogue:  db "Dialogue/Text@"
+.TimeOfDayTint:    db "Time Tint@"
 .WeatherEffects:   db "Weather Effects@"
 .QuickNurse:       db "#mon Center@"
 .FieldActions:     db "Field Actions@"
@@ -262,6 +264,7 @@ GetOptionPointer:
 	dw Options_RealTimeClock
 	dw Options_RunningShoes
 	dw Options_MinimalDialogue
+	dw Options_TimeOfDayTint
 	dw Options_WeatherEffects
 	dw Options_QuickNurse
 	dw Options_FieldActions
@@ -1005,6 +1008,34 @@ Options_DamageInfo:
 
 .Off: db "Off@"
 .On:  db "On @"
+
+Options_TimeOfDayTint:
+; Overworld palette tint for morning, evening and night (NO_TOD_TINT set = Off)
+	ld hl, wOptions5
+	ldh a, [hJoyPressed]
+	and D_LEFT | D_RIGHT
+	jr z, .Display
+	ld a, [hl]
+	xor 1 << NO_TOD_TINT
+	ld [hl], a
+; Recompute the map palette set and make the overworld reload its colors.
+	farcall ReplaceTimeOfDayPals
+	ld a, $ff
+	ld [wCurTimeOfDay], a
+.Display:
+	ld de, .On
+	ld a, [wOptions5]
+	bit NO_TOD_TINT, a
+	jr z, .Place
+	ld de, .Off
+.Place:
+	call OptionsMenu_PlaceValue
+	call PlaceString
+	and a
+	ret
+
+.On:  db "On @"
+.Off: db "Off@"
 
 Options_WeatherEffects:
 ; Overworld weather particles, tints and sun shimmer (set = Off)
@@ -2102,6 +2133,7 @@ OptionsMenu_DrawDescription:
 	dw .DescRealTimeClock
 	dw .DescRunningShoes
 	dw .DescMinimalDialogue
+	dw .DescTimeOfDayTint
 	dw .DescWeatherEffects
 	dw .DescQuickNurse
 	dw .DescFieldActions
@@ -2166,6 +2198,10 @@ OptionsMenu_DrawDescription:
 .DescWeatherText:
 	db "Weather lingers or<LF>ends text.@"
 	db "Off: Skip weather<LF>update messages.@"
+
+.DescTimeOfDayTint:
+	db "Overworld colors<LF>by time of day.@"
+	db "Off: Always use<LF>daytime colors.@"
 
 .DescWeatherEffects:
 	db "Overworld rain,<LF>snow, sand & sun.@"

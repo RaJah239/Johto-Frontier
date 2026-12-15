@@ -202,9 +202,18 @@ ReplaceTimeOfDayPals:
 	jr .done
 
 .not_dark:
-	ld hl, .BrightnessLevels
 	ld a, [wMapTimeOfDay]
 	maskbits NUM_MAP_PALETTES
+	assert PALETTE_AUTO == 0
+	jr nz, .got_palette
+	; "Time of Day Tint" Off: automatic maps always use the day palette
+	ld a, [wOptions5]
+	bit NO_TOD_TINT, a
+	ld a, PALETTE_AUTO
+	jr z, .got_palette
+	ld a, PALETTE_DAY
+.got_palette
+	ld hl, .BrightnessLevels
 	add l
 	ld l, a
 	ld a, 0
