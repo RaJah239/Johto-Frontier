@@ -153,6 +153,26 @@ def test_learning_a_move_with_full_moves_gives_the_player_control(town_state):
         assert "ForgetMove" in game.hits and game.read("wBattleMode") == b"\x01"  # still waiting on the player
 
 
+def make_next_foe_shiny(game):
+    """Give the wild foe shiny DVs (Spd and Spc 15) as its battle intro starts."""
+    def shiny(_):
+        game.write("wEnemyMonDVs", b"\xff\xff")
+    game.gb.hook_register(*game.symbol("BattleStartMessage"), shiny, None)
+
+
+def test_shiny_foe_gives_the_player_control(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (GROWL, TACKLE, HYPER_BEAM, GROWL))
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        make_next_foe_shiny(game)
+        start_wild_battle(game, menu_step=3)
+        assert game.read("wAutoWildActive") == b"\x00"
+        assert game.read("wInputType") == b"\x00"
+        game.tick(400)
+        assert pp(game) == [10, 10, 10, 10]  # the AI never fought
+
+
 def test_manual_mode_leaves_the_menus_alone(town_state):
     with Game() as game:
         game.load_state(town_state)

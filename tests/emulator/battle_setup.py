@@ -80,10 +80,14 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
         f"y={game.read('wYCoord').hex()}")
     # A is pressed to get through the intro text, unless the auto wild AI has
     # armed: it advances the text itself, and a real press would take over.
-    game.until(lambda: "BattleMenu" in game.hits
-               or game.read("wAutoWildActive")[0] != 0,
-               limit=5000, button="a", step=menu_step)
-    game.until(lambda: "BattleMenu" in game.hits, limit=5000, step=menu_step)
+    for _ in range(5000 // menu_step):
+        if "BattleMenu" in game.hits:
+            break
+        if game.read("wAutoWildActive")[0] == 0:
+            game.press("a", min(2, menu_step), max(0, menu_step - 2))
+        else:
+            game.tick(menu_step)
+    game.until(lambda: "BattleMenu" in game.hits, limit=100, step=1)
     assert game.read("wBattleMode") == b"\x01"  # wild battle
     assert game.read("wEnemyMonSpecies") != b"\x00"
     return True

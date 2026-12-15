@@ -8401,6 +8401,7 @@ BattleStartMessage:
 	jr nc, .not_shiny
 
 	xor a
+	ld [wAutoWildActive], a ; a shiny foe is the player's to handle
 	ld [wNumHits], a
 	ld a, 1
 	ldh [hBattleTurn], a
