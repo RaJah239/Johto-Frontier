@@ -97,3 +97,34 @@ def test_wild_encounters_option_toggles_on_left_or_right(town_state, button, bit
         call_rom_routine(game, "Options_WildEncounters")
         assert game.read("wOptions5")[0] & AUTO_WILD == bit_after
         assert game.read("wOptions5")[0] & ~AUTO_WILD == 0  # other options untouched
+
+def test_ai_advances_text_and_finishes_the_battle_without_presses(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (GROWL, TACKLE, HYPER_BEAM, GROWL))
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        start_wild_battle(game, menu_step=3)
+        game.write("wBattleMonSpeed", b"\xff\xff")
+        game.write("wEnemyMonHP", b"\x00\x01")  # one hit finishes it
+        # no button is ever pressed from here: the AI picks, fights, and the
+        # win text, EXP text and exit all advance by themselves
+        game.until(lambda: game.read("wBattleMode") == b"\x00", limit=3000)
+        assert game.read("wEnemyMonHP", 2) == b"\x00\x00"  # it was knocked out
+        assert game.read("wOptions5")[0] & AUTO_WILD
+
+
+def test_ai_advances_text_between_turns(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (GROWL, TACKLE, HYPER_BEAM, GROWL))
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        start_wild_battle(game, menu_step=3)
+        game.write("wBattleMonSpeed", b"\xff\xff")
+        game.write("wEnemyMonHP", b"\xff\x03")  # survives
+        game.write("wEnemyMonMoves", b"\xde\xde\xde\xde")
+        game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
+        game.hits.discard("BattleMenu")
+        game.until(lambda: "BattleMenu" in game.hits, limit=1500, step=1)
+        # a whole turn ran, text included, and the AI is still in charge
+        assert pp(game)[2] == 9
+        assert game.read("wAutoWildActive") == b"\x01"

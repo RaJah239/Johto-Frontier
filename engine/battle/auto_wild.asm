@@ -6,7 +6,8 @@
 DEF AUTOWILD_LOOK_FRAMES   EQU 4  ; frames each menu choice stays on screen, minus the press frame
 DEF AUTOWILD_SETTLE_FRAMES EQU 11 ; the move menu needs a moment to draw
 DEF AUTOWILD_STEP_FRAMES   EQU 3  ; frames after a D-pad press, minus the press frame
-DEF AUTOWILD_MAX_STEPS     EQU NUM_MOVES - 1 ; most cursor moves in the move menu
+DEF AUTOWILD_TEXT_FRAMES   EQU 20 ; frames a battle text stays up before the AI goes on
+DEF AUTOWILD_MAX_STEPS    EQU NUM_MOVES - 1 ; most cursor moves in the move menu
 DEF AUTOWILD_STRUGGLE      EQU 2 * AUTOWILD_MAX_STEPS + 1 ; stream index
 
 AutoWild_BattleStart::
@@ -47,6 +48,47 @@ AutoWild_TakeOver::
 	ldh [hJoyReleased], a
 	scf
 	ret
+
+AutoWild_PromptWait::
+; Called by PromptButton before it waits for A or B. While the AI plays, keep
+; the text up for a moment, then go on by itself (carry). A real button press
+; hands the battle back and is left for PromptButton to use. Out of battle the
+; AI is switched off. Otherwise this only starts the tutorial's automatic A.
+	ld a, [wAutoWildActive]
+	and a
+	jr nz, .auto
+	ld a, [wInputType]
+	and a
+	ret z
+	farjp _DudeAutoInput_A
+
+.auto
+	ld a, [wBattleMode]
+	and a
+	jr nz, .wait
+	ld [wAutoWildActive], a
+	ret
+
+.wait
+	ld c, AUTOWILD_TEXT_FRAMES
+.loop
+	ldh a, [hJoypadDown]
+	and a
+	jr nz, .take_over
+	ld a, 1
+	ldh [hBGMapMode], a
+	push bc
+	call DelayFrame
+	pop bc
+	dec c
+	jr nz, .loop
+	scf
+	ret
+
+.take_over
+	xor a
+	ld [wAutoWildActive], a
+	jmp StopAutoInput ; no carry
 
 AutoWild_StartMenu::
 ; Called each time the FIGHT/PACK menu is about to be shown. While the AI

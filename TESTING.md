@@ -142,10 +142,10 @@ critical HP, its score for Recover is lower than its score for Tackle.
 player-side AI prototype. With the Wild Encounters option on (`wOptions5` bit 7), a real Route 1 wild battle
 must reach the FIGHT menu with the AI's stream running; the cursor must walk to
 the strongest usable move (Hyper Beam against Growl and Tackle) through the real
-move menu, and only that move's PP is spent. A real B press (held about 3
+move menu, and only that move's PP is spent. Battle text advances by itself after 20 frames; one test plays a Route 1 battle to the knockout with no presses, another checks a full turn. A real B press (held about 3
 frames, when `GetJoypad` next samples it) must end the stream, clear
 `wAutoWildActive` and leave the next menus alone. With the flag off the menus
-must not be touched. The option toggle is checked by calling `Options_WildEncounters` with Left, Right and no press; menu layout and text-box advancing, forced switches
+must not be touched. The option toggle is checked by calling `Options_WildEncounters` with Left, Right and no press; menu layout, forced switches
 and the second-encounter re-arm are not covered.
 
 ## Facility regression

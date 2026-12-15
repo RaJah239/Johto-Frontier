@@ -481,10 +481,8 @@ PromptButton::
 	push af
 	ld a, $1
 	ldh [hOAMUpdate], a
-	ld a, [wInputType]
-	or a
-	jr z, .input_wait_loop
-	farcall _DudeAutoInput_A
+	farcall AutoWild_PromptWait ; the tutorial's A, or the AI going on
+	jr c, .received_input
 
 .input_wait_loop
 	call .blink_cursor

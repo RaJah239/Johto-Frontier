@@ -46,7 +46,7 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
                           menu_step=24):
     """Force the encounter rate and traverse grass; return whether battle began.
 
-    menu_step is the frame granularity of the wait for the first battle menu.
+    menu_step is the frame granularity of the wait for the first battle menu.\n    A is pressed to get through the intro text, but not once the auto wild AI\n    has taken over (a real press would hand the battle back to the player).
     """
 
     def on_start(_):
@@ -78,8 +78,10 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
     assert "StartBattle" in game.hits, (
         f"no grass battle near Route 1 x={game.read('wXCoord').hex()} "
         f"y={game.read('wYCoord').hex()}")
-    game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a",
-               step=menu_step)
+    game.until(lambda: "BattleMenu" in game.hits
+               or game.read("wAutoWildActive") == b"\x01",
+               limit=5000, button="a", step=menu_step)
+    game.until(lambda: "BattleMenu" in game.hits, limit=5000, step=menu_step)
     assert game.read("wBattleMode") == b"\x01"  # wild battle
     assert game.read("wEnemyMonSpecies") != b"\x00"
     return True
