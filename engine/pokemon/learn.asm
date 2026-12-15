@@ -29,6 +29,12 @@ LearnMove:
 	jr nz, .next
 ; If we're here, we enter the routine for forgetting a move
 ; to make room for the new move we're trying to learn.
+; That choice is the player's, not the auto wild AI's.
+	push hl
+	push de
+	farcall AutoWild_Release
+	pop de
+	pop hl
 	push de
 	call ForgetMove
 	pop de
