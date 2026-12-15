@@ -80,10 +80,13 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
         f"y={game.read('wYCoord').hex()}")
     # A is pressed to get through the intro text, unless the auto wild AI has
     # armed: it advances the text itself, and a real press would take over.
+    # With the option on, the AI arms at the start of the intro. Never press
+    # A before then: a press in the frames before it arms hands the battle back.
+    auto_wild = game.read("wOptions5")[0] & 0x80
     for _ in range(5000 // menu_step):
         if "BattleMenu" in game.hits:
             break
-        if game.read("wAutoWildActive")[0] == 0:
+        if game.read("wAutoWildActive")[0] == 0 and not auto_wild:
             game.press("a", min(2, menu_step), max(0, menu_step - 2))
         else:
             game.tick(menu_step)
