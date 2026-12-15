@@ -2351,9 +2351,11 @@ NomadSigilOff:
 	text_end
 
 PocketPCFunction:
+IF !DEF(_DEBUG)
     ld a, [wEnvironment]
-    cp INDOOR 
+    cp INDOOR
     jr z, .noSignal
+ENDC
     call .LoadPocketPC
     and $7f
     ld [wFieldMoveSucceeded], a
