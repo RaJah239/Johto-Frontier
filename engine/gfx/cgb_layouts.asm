@@ -155,10 +155,32 @@ SetBattlePal_Status:
 	farjp LoadBattleStatusIconPals
 
 SetBattlePal_Text:
+	push de
 	ld hl, PartyMenuBGPalette
 	ld bc, 1 palettes
 	ld a, BANK(wBGPals1)
-	jmp FarCopyWRAM
+	call FarCopyWRAM
+	pop hl
+	push de
+	call TintBattleColor0
+	pop de
+	ret
+
+TintBattleColor0:
+; hl = a palette in wBGPals1: its color 0 becomes PALRGB_NIGHT in a night battle.
+	ld a, [wBattleTimeOfDay]
+	and a
+	ret z
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld a, LOW(PALRGB_NIGHT)
+	ld [hli], a
+	ld [hl], HIGH(PALRGB_NIGHT)
+	pop af
+	ldh [rSVBK], a
+	ret
 
 PrepareBattleColors:
 	ld de, wBGPals1
@@ -277,7 +299,9 @@ InitPartyMenuBGPal7:
 	ld de, wBGPals1 palette 7
 	ld bc, 1 palettes
 	ld a, BANK(wBGPals1)
-	jmp FarCopyWRAM
+	call FarCopyWRAM
+	ld hl, wBGPals1 palette 7
+	jmp TintBattleColor0
 
 InitPartyMenuBGPal0:
 	ld hl, PartyMenuBGPalette

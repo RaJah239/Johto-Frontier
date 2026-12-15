@@ -1544,6 +1544,7 @@ wOptions5::
 ; bit 3: bike turn speed
 ; bit 4: real time clock on/off (NO_RTC set = the game's own clock)
 ; bit 5: time of day tint on/off (NO_TOD_TINT set = always daytime colors)
+; bit 6: battle time of day tint on/off (NO_BATTLE_TINT set = always day colors)
 	db
 
 ; Time buffer, for counting the amount of time since
@@ -3534,6 +3535,13 @@ wMSimPlayerBoostTurns:: db
 wAISlowPivot:: db
 ; AI_SimMoveChoice kept the active mon's hits for AI_MatchupSwitch this turn (cleared after AI_PlanSwitch)
 wMSimActiveCached:: db
+
+; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
+SECTION "Battle Time Of Day", WRAM0
+
+; 0 = day colors, 1 = night colors for this battle's palettes
+; (set in FindFirstAliveMonAndStartBattle, cleared in CleanUpBattleRAM)
+wBattleTimeOfDay:: db
 
 ; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
 SECTION "Magic Bounce", WRAM0

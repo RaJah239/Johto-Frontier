@@ -297,10 +297,21 @@ LoadPalette_White_Col1_Col2_Black:
 	ld a, BANK(wBGPals1)
 	ldh [rSVBK], a
 
+; Color 0 is white, or PALRGB_NIGHT in a night battle.
+	ld a, [wBattleTimeOfDay]
+	and a
 	ld a, LOW(PALRGB_WHITE)
+	jr z, .low_color0
+	ld a, LOW(PALRGB_NIGHT)
+.low_color0
 	ld [de], a
 	inc de
+	ld a, [wBattleTimeOfDay]
+	and a
 	ld a, HIGH(PALRGB_WHITE)
+	jr z, .high_color0
+	ld a, HIGH(PALRGB_NIGHT)
+.high_color0
 	ld [de], a
 	inc de
 

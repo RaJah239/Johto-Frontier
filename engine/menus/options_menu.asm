@@ -1,6 +1,6 @@
-DEF NUM_OPTIONS EQU 38
+DEF NUM_OPTIONS EQU 39
 DEF OPTIONS_VISIBLE_ROWS EQU 7
-DEF EXPERIENCE_OPTION EQU 23
+DEF EXPERIENCE_OPTION EQU 24
 DEF EXPERIENCE_DESCRIPTION_PAGES EQU 5
 DEF DESCRIPTION_BOX_Y EQU SCREEN_HEIGHT - 4
 DEF DESCRIPTION_TEXT_Y EQU DESCRIPTION_BOX_Y + 1
@@ -157,6 +157,7 @@ OptionsMenu_DrawLabels:
 	dw .RunningShoes
 	dw .MinimalDialogue
 	dw .TimeOfDayTint
+	dw .BattleTint
 	dw .WeatherEffects
 	dw .QuickNurse
 	dw .FieldActions
@@ -198,6 +199,7 @@ OptionsMenu_DrawLabels:
 .RunningShoes:     db "Running Shoes@"
 .MinimalDialogue:  db "Dialogue/Text@"
 .TimeOfDayTint:    db "Time Tint@"
+.BattleTint:       db "Battle Tint@"
 .WeatherEffects:   db "Weather Effects@"
 .QuickNurse:       db "#mon Center@"
 .FieldActions:     db "Field Actions@"
@@ -265,6 +267,7 @@ GetOptionPointer:
 	dw Options_RunningShoes
 	dw Options_MinimalDialogue
 	dw Options_TimeOfDayTint
+	dw Options_BattleTint
 	dw Options_WeatherEffects
 	dw Options_QuickNurse
 	dw Options_FieldActions
@@ -1026,6 +1029,30 @@ Options_TimeOfDayTint:
 	ld de, .On
 	ld a, [wOptions5]
 	bit NO_TOD_TINT, a
+	jr z, .Place
+	ld de, .Off
+.Place:
+	call OptionsMenu_PlaceValue
+	call PlaceString
+	and a
+	ret
+
+.On:  db "On @"
+.Off: db "Off@"
+
+Options_BattleTint:
+; Night colors in battles at night and in caves (NO_BATTLE_TINT set = Off)
+	ld hl, wOptions5
+	ldh a, [hJoyPressed]
+	and D_LEFT | D_RIGHT
+	jr z, .Display
+	ld a, [hl]
+	xor 1 << NO_BATTLE_TINT
+	ld [hl], a
+.Display:
+	ld de, .On
+	ld a, [wOptions5]
+	bit NO_BATTLE_TINT, a
 	jr z, .Place
 	ld de, .Off
 .Place:
@@ -2134,6 +2161,7 @@ OptionsMenu_DrawDescription:
 	dw .DescRunningShoes
 	dw .DescMinimalDialogue
 	dw .DescTimeOfDayTint
+	dw .DescBattleTint
 	dw .DescWeatherEffects
 	dw .DescQuickNurse
 	dw .DescFieldActions
@@ -2201,6 +2229,10 @@ OptionsMenu_DrawDescription:
 
 .DescTimeOfDayTint:
 	db "Overworld colors<LF>by time of day.@"
+	db "Off: Always use<LF>daytime colors.@"
+
+.DescBattleTint:
+	db "Battle colors by<LF>time and place.@"
 	db "Off: Always use<LF>daytime colors.@"
 
 .DescWeatherEffects:

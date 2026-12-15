@@ -106,6 +106,7 @@ DEF NUM_FRAMES EQU const_value
 	const SLOW_BICYCLE_TURN  ; 3
 	const NO_RTC             ; 4
 	const NO_TOD_TINT        ; 5
+	const NO_BATTLE_TINT     ; 6
 
 ; wWalkingDirection::
 	const_def -1
