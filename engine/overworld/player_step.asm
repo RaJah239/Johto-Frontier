@@ -86,6 +86,45 @@ UpdatePlayerCoords:
 	inc [hl]
 	ret
 
+ScrollMapRight:
+	hlcoord SCREEN_WIDTH - 2, 0
+	ld de, wBGMapBuffer
+	call BackupBGMapColumn
+	hlcoord SCREEN_WIDTH - 2, 0, wAttrmap
+	ld de, wBGMapPalBuffer
+	call BackupBGMapColumn
+	ld a, [wBGMapAnchor]
+	ld e, a
+	and %11100000
+	ld b, a
+	ld a, e
+	add SCREEN_HEIGHT
+	and %00011111
+	or b
+	ld e, a
+	ld a, [wBGMapAnchor + 1]
+	ld d, a
+	call UpdateBGMapColumn
+	ld a, $1
+	ldh [hBGMapUpdate], a
+	ret
+
+ScrollMapLeft:
+	hlcoord 0, 0
+	ld de, wBGMapBuffer
+	call BackupBGMapColumn
+	hlcoord 0, 0, wAttrmap
+	ld de, wBGMapPalBuffer
+	call BackupBGMapColumn
+	ld a, [wBGMapAnchor]
+	ld e, a
+	ld a, [wBGMapAnchor + 1]
+	ld d, a
+	call UpdateBGMapColumn
+	ld a, $1
+	ldh [hBGMapUpdate], a
+	ret
+
 UpdateOverworldMap:
 	ld a, [wPlayerStepDirection]
 	and a
@@ -111,7 +150,7 @@ UpdateOverworldMap:
 .step_left
 	call .ScrollOverworldMapLeft
 	call LoadOverworldTilemap
-	jmp ScrollMapLeft
+	jr ScrollMapLeft
 
 .step_right
 	call .ScrollOverworldMapRight
@@ -232,7 +271,7 @@ UpdateOverworldMap:
 	inc [hl]
 	ret
 
-ScrollMapUp::
+ScrollMapUp:
 	hlcoord 0, 0
 	ld de, wBGMapBuffer
 	call BackupBGMapRow
@@ -248,7 +287,7 @@ ScrollMapUp::
 	ldh [hBGMapUpdate], a
 	ret
 
-ScrollMapDown::
+ScrollMapDown:
 	hlcoord 0, SCREEN_HEIGHT - 2
 	ld de, wBGMapBuffer
 	call BackupBGMapRow
@@ -272,46 +311,7 @@ ScrollMapDown::
 	ldh [hBGMapUpdate], a
 	ret
 
-ScrollMapLeft::
-	hlcoord 0, 0
-	ld de, wBGMapBuffer
-	call BackupBGMapColumn
-	hlcoord 0, 0, wAttrmap
-	ld de, wBGMapPalBuffer
-	call BackupBGMapColumn
-	ld a, [wBGMapAnchor]
-	ld e, a
-	ld a, [wBGMapAnchor + 1]
-	ld d, a
-	call UpdateBGMapColumn
-	ld a, $1
-	ldh [hBGMapUpdate], a
-	ret
-
-ScrollMapRight::
-	hlcoord SCREEN_WIDTH - 2, 0
-	ld de, wBGMapBuffer
-	call BackupBGMapColumn
-	hlcoord SCREEN_WIDTH - 2, 0, wAttrmap
-	ld de, wBGMapPalBuffer
-	call BackupBGMapColumn
-	ld a, [wBGMapAnchor]
-	ld e, a
-	and %11100000
-	ld b, a
-	ld a, e
-	add SCREEN_HEIGHT
-	and %00011111
-	or b
-	ld e, a
-	ld a, [wBGMapAnchor + 1]
-	ld d, a
-	call UpdateBGMapColumn
-	ld a, $1
-	ldh [hBGMapUpdate], a
-	ret
-
-BackupBGMapRow::
+BackupBGMapRow:
 	ld c, 2 * SCREEN_WIDTH
 .loop
 	ld a, [hli]
@@ -321,7 +321,7 @@ BackupBGMapRow::
 	jr nz, .loop
 	ret
 
-BackupBGMapColumn::
+BackupBGMapColumn:
 	ld c, SCREEN_HEIGHT
 .loop
 	ld a, [hli]
@@ -341,7 +341,7 @@ BackupBGMapColumn::
 	jr nz, .loop
 	ret
 
-UpdateBGMapRow::
+UpdateBGMapRow:
 	ld hl, wBGMapBufferPointers
 	push de
 	call .iteration
@@ -372,7 +372,7 @@ UpdateBGMapRow::
 	ldh [hBGMapTileCount], a
 	ret
 
-UpdateBGMapColumn::
+UpdateBGMapColumn:
 	ld hl, wBGMapBufferPointers
 	ld c, SCREEN_HEIGHT
 .loop
