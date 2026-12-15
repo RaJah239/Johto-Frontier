@@ -225,19 +225,37 @@ StepPartyFollower::
 	ret z
 	cp PLAYER_SURF_PIKA
 	ret z
-	ld a, [wFollowerStowed]
-	and a
-	ret nz
 	ld hl, wFollowerBallTimer
 	ld a, [hl]
 	and a
-	jr z, .step
+	jr z, .ball_done
 	dec [hl]
-	jr nz, .step
+	jr nz, .ball_done
 	ld a, [wFollowerVisible]
 	and a
 	call z, HidePartyFollower
 	farcall RefreshFollowerPal
+.ball_done
+	ld a, [wFollowerStowed]
+	and a
+	jr z, .step
+	cp FOLLOWER_STOWED_SCRIPT
+	ret nz
+; Keep a closing ball in place if the player moves.
+	ld a, [wFollowerBallTimer]
+	and a
+	call nz, HoldFollowerPosition
+	ld a, [wScriptMode]
+	and a ; SCRIPT_OFF?
+	ret nz
+	ld a, [wObjectFollow_Leader]
+	and a ; still leading an NPC?
+	ret z
+; Come out of the ball on the tile the player next vacates.
+	xor a ; FOLLOWER_OUT
+	ld [wFollowerStowed], a
+	inc a
+	ld [wFollowerInBall], a
 .step
 	ld a, [wFollowerTrailActive]
 	and a
@@ -258,7 +276,20 @@ StepPartyFollower::
 	jr z, .move
 	ld a, [wFollowerDistance]
 	cp FOLLOWER_JUMPING
+	jr z, .start_jump
+	cp FOLLOWER_BEHIND
 	jr nz, .move
+; A script moving the player back onto the follower recalls it.
+	ld a, [wScriptMode]
+	and a ; SCRIPT_OFF?
+	jr z, .move
+	ld a, [wFollowerDirection]
+	xor 1 ; opposite direction
+	ld hl, wPlayerStepDirection
+	cp [hl]
+	jr nz, .move
+	jmp .ball_for_script
+.start_jump
 	call StartFollowerJump
 .jumping
 	jmp StepFollowerTrail.player_stop
@@ -369,7 +400,22 @@ StepPartyFollower::
 	ld e, a
 	farcall IsNPCAtCoord
 	ret nc
-	jmp HidePartyFollower
+	ld a, [wFollowerVisible]
+	and a
+	jmp z, HidePartyFollower
+	ld a, [wScriptMode]
+	and a ; SCRIPT_OFF?
+	jmp z, HidePartyFollower
+; An NPC or the player is moving onto the follower during a script.
+; Return to the ball, and stay there until the script ends.
+.ball_for_script
+	ld a, FOLLOWER_STOWED_SCRIPT
+	ld [wFollowerStowed], a
+	xor a
+	ld [wFollowerVisible], a
+	ld a, FOLLOWER_BALL_FRAMES
+	ld [wFollowerBallTimer], a
+	farjp RefreshFollowerPal
 
 .coordinate
 	and $f
@@ -515,17 +561,7 @@ StepFollowerTrail:
 	ld a, [wPlayerStepDirection]
 	ld [wFollowerPendingDirection], a
 .scroll
-	ld a, [wPlayerStepVectorX]
-	ld hl, wFollowerOffsetX
-	ld b, a
-	ld a, [hl]
-	sub b
-	ld [hli], a
-	ld a, [wPlayerStepVectorY]
-	ld b, a
-	ld a, [hl]
-	sub b
-	ld [hl], a
+	call HoldFollowerPosition
 	ld a, [wFollowerTrailLength]
 	and a
 	jr nz, .advance
@@ -623,6 +659,21 @@ StepFollowerTrail:
 	call ByteFill
 	jmp StepPartyFollower.check_npc
 
+; Keep the follower on its map position while the player steps.
+HoldFollowerPosition:
+	ld a, [wPlayerStepVectorX]
+	ld hl, wFollowerOffsetX
+	ld b, a
+	ld a, [hl]
+	sub b
+	ld [hli], a
+	ld a, [wPlayerStepVectorY]
+	ld b, a
+	ld a, [hl]
+	sub b
+	ld [hl], a
+	ret
+
 ; Keep the chosen speed for the entire arc, even if running is released.
 StartFollowerJump:
 	ld a, 1
@@ -663,6 +714,17 @@ TryEarlyFollowerJump:
 	ret
 .no
 	and a
+	ret
+
+; An NPC following the player walks the follower's trail, so keep the
+; follower in its ball until the script ends.
+StowPartyFollowerForScript::
+	ld a, [wFollowerStowed]
+	and a
+	ret nz
+	call RecallPartyFollower
+	ld a, FOLLOWER_STOWED_SCRIPT
+	ld [wFollowerStowed], a
 	ret
 
 RecallPartyFollowerForRide::
