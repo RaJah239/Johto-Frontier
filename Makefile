@@ -171,6 +171,13 @@ gfx/pokemon/%/bitmask.asm: gfx/pokemon/%/front.animated.tilemap gfx/pokemon/%/fr
 gfx/pokemon/%/frames.asm: gfx/pokemon/%/front.animated.tilemap gfx/pokemon/%/front.dimensions
 	tools/pokemon_animation -f $^ > $@
 
+### Follower sprite rules
+
+# Compress each follower's sprite and mask together.
+gfx/followers/%_masked.2bpp: gfx/followers/%.2bpp gfx/followers/%_mask.2bpp
+	cat $^ > $@
+
+
 ### Misc file-specific graphics rules
 
 gfx/stats/follower.2bpp: rgbgfx += -c embedded

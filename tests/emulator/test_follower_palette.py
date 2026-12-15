@@ -1,0 +1,75 @@
+"""The party follower has an OBJ palette of its own, built from the species'
+colours (normal or shiny) after a white."""
+
+import re
+
+from harness import Game, ROOT
+from opening import reach_town
+from test_battle import call_rom_routine
+
+USE_DAYTIME_PAL_F = 2
+NUM_OVERWORLD_OBJ_PALETTES = 8
+SHINY_DVS = bytes((0xAA, 0xFF))  # def 10, spd and spc 15 (CheckShininess)
+NORMAL_DVS = bytes((0x55, 0x55))
+DAY_WHITE = (27 << 0) | (31 << 5) | (27 << 10)
+
+
+def follower_pal_index():
+    # PAL_OW_FOLLOWER follows every palette in sprite_data_constants.asm.
+    text = (ROOT / "constants/sprite_data_constants.asm").read_text()
+    return len(re.findall(r"^\s*ow_npc_pal_const\s", text, re.MULTILINE))
+
+
+def species_colors(game, species, shiny):
+    bank, address = game.symbol("PokemonPalettes")
+    start = address + species * 8 + (4 if shiny else 0)
+    data = bytes(game.gb.memory[bank, start:start + 4])
+    return tuple(data[i] | data[i + 1] << 8 for i in (0, 2))
+
+
+def load_follower(game, party_slot, dvs):
+    game.write("wSelectedFollower", bytes((party_slot,)))
+    mon = game.symbol("wPartyMon1DVs")
+    stride = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
+    start = mon[1] + stride * (party_slot - 1)
+    game.gb.memory[mon[0], start:start + 2] = dvs
+    call_rom_routine(game, "LoadPartyFollower")
+    species = game.read("wFollowerSpecies")[0]
+    slot = game.read("wFollowerPalette")[0]
+    loaded = game.read("wLoadedObjPal0", NUM_OVERWORLD_OBJ_PALETTES)
+    pals = game.read("wOBPals1", 8 * 8)
+    colors = None
+    if slot < NUM_OVERWORLD_OBJ_PALETTES:
+        raw = pals[slot * 8:slot * 8 + 8]
+        colors = tuple(raw[i] | raw[i + 1] << 8 for i in range(0, 8, 2))
+    return species, slot, loaded, colors
+
+
+def test_follower_palette_is_built_from_species_colors():
+    pal_index = follower_pal_index()
+    with Game() as game:
+        reach_town(game)
+        game.tick(60)
+        flags = game.read("wPalFlags")[0] | 1 << USE_DAYTIME_PAL_F
+        game.write("wPalFlags", bytes((flags,)))
+        seen = set()
+        for party_slot in (1, 2, 3):
+            for shiny, dvs in ((False, NORMAL_DVS), (True, SHINY_DVS)):
+                species, slot, loaded, colors = load_follower(
+                    game, party_slot, dvs)
+                assert species, party_slot
+                assert slot < NUM_OVERWORLD_OBJ_PALETTES, (party_slot, slot)
+                assert loaded[slot] == pal_index, (party_slot, loaded)
+                assert colors[1] == DAY_WHITE
+                assert colors[2:] == species_colors(game, species, shiny)
+                seen.add(colors[2:])
+        # Different species and shininess give different colours.
+        assert len(seen) > 3, seen
+
+
+def test_follower_palette_uses_its_preferred_slot():
+    with Game() as game:
+        reach_town(game)
+        game.tick(60)
+        _, slot, _, _ = load_follower(game, 1, NORMAL_DVS)
+        assert slot == 6

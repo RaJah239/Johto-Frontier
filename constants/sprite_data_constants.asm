@@ -41,26 +41,34 @@ ENDM
 	ow_npc_pal_const DECO_ITEM         ; 0e (blue)
 	ow_npc_pal_const KEY_ITEM          ; 0f (green)
 	ow_npc_pal_const TREE              ; 10
+	ow_npc_pal_const FOLLOWER_WHITE    ; 11 (base of PAL_OW_FOLLOWER)
 DEF NUM_OW_TIME_OF_DAY_PALS EQU const_value
-	ow_npc_pal_const EMOTE_GRAY        ; 11
-	ow_npc_pal_const EMOTE_BLACK       ; 12
-	ow_npc_pal_const EMOTE_GREEN       ; 13
-	ow_npc_pal_const EMOTE_PURPLE      ; 14
-	ow_npc_pal_const EMOTE_RED         ; 15
-	ow_npc_pal_const EMOTE_ORANGE      ; 16
-	ow_npc_pal_const EMOTE_BLUE        ; 17
+	ow_npc_pal_const EMOTE_GRAY        ; 12
+	ow_npc_pal_const EMOTE_BLACK       ; 13
+	ow_npc_pal_const EMOTE_GREEN       ; 14
+	ow_npc_pal_const EMOTE_PURPLE      ; 15
+	ow_npc_pal_const EMOTE_RED         ; 16
+	ow_npc_pal_const EMOTE_ORANGE      ; 17
+	ow_npc_pal_const EMOTE_BLUE        ; 18
 DEF NUM_OW_INDIVIDUAL_PALS EQU const_value - NUM_OW_TIME_OF_DAY_PALS
 DEF FIRST_COPY_BG_PAL EQU const_value
-	ow_npc_pal_const COPY_BG_GRAY      ; 18
-	ow_npc_pal_const COPY_BG_RED       ; 19
-	ow_npc_pal_const COPY_BG_GREEN     ; 1a
-	ow_npc_pal_const COPY_BG_WATER     ; 1b
-	ow_npc_pal_const COPY_BG_YELLOW    ; 1c
-	ow_npc_pal_const COPY_BG_BROWN     ; 1d
-	ow_npc_pal_const COPY_BG_ROOF      ; 1e
-	ow_npc_pal_const COPY_BG_TEXT      ; 1f
+	ow_npc_pal_const COPY_BG_GRAY      ; 19
+	ow_npc_pal_const COPY_BG_RED       ; 1a
+	ow_npc_pal_const COPY_BG_GREEN     ; 1b
+	ow_npc_pal_const COPY_BG_WATER     ; 1c
+	ow_npc_pal_const COPY_BG_YELLOW    ; 1d
+	ow_npc_pal_const COPY_BG_BROWN     ; 1e
+	ow_npc_pal_const COPY_BG_ROOF      ; 1f
+	ow_npc_pal_const COPY_BG_TEXT      ; 20
 DEF NUM_OW_BG_COPY_PALS EQU const_value - NUM_OW_INDIVIDUAL_PALS
 DEF NUM_OW_PALS EQU const_value
+; Built by CopySpritePal from the party follower's species colours.
+DEF PAL_OW_FOLLOWER EQU NUM_OW_PALS
+
+; OBJ palette slots with a regular use. Map objects fill up from slot 0, and
+; field move effects use slot 7.
+DEF PREFERRED_WEATHER_PAL_SLOT EQU 5
+DEF FOLLOWER_PAL_SLOT          EQU 6 ; preferred
 
 DEF PAL_OW_ROCK EQU PAL_OW_BROWN
 DEF PAL_NPC_ROCK EQU PAL_NPC_BROWN

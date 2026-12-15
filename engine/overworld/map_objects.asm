@@ -2707,6 +2707,12 @@ DEF PRIORITY_HIGH EQU $30
 
 InitSprites:
 	call .DeterminePriorities
+	; The first sprites drawn appear on top.
+	ld a, [wFollowerEmote]
+	and a
+	jr z, .no_follower_emote
+	newfarcall DrawFollowerEmote
+.no_follower_emote
 	ld c, PRIORITY_HIGH
 	call .InitSpritesByPriority
 	ld c, PRIORITY_NORM

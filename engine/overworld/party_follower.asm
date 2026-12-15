@@ -3,8 +3,14 @@
 ; three NPC graphics slots. The weather tiles live above this range.
 DEF FOLLOWER_TILE EQU (NUM_OBJECT_STRUCTS - FIRST_VRAM1_OBJECT_STRUCT) * 12
 DEF FOLLOWER_BALL_TILE EQU FOLLOWER_TILE + 24
-assert FOLLOWER_BALL_TILE + 12 <= OVERWORLD_WEATHER_TILE
+DEF FOLLOWER_OUTLINE_TILE EQU FOLLOWER_BALL_TILE + 12
+assert FOLLOWER_OUTLINE_TILE + 24 <= OVERWORLD_WEATHER_TILE
+; VRAM bank 1 tiles that emotes and the jump shadow are loaded to (see
+; data/sprites/emotes.asm).
+DEF FOLLOWER_EMOTE_TILE EQU $f8
+DEF FOLLOWER_SHADOW_TILE EQU $fc
 DEF FOLLOWER_BUFFER EQUS "wDecompressScratch + 2 * BG_MAP_WIDTH * BG_MAP_HEIGHT"
+DEF FOLLOWER_MASK_BUFFER EQUS "FOLLOWER_BUFFER + 24 tiles"
 
 InitPartyFollower::
 	ldh a, [hMapEntryMethod]
@@ -77,35 +83,19 @@ LoadPartyFollower::
 	jmp z, HidePartyFollower
 	ld a, c
 	ld [wFollowerPartyIndex], a
-	push de
-	ld hl, MON_DVS
-	add hl, de
-	ld b, h
-	ld c, l
-	farcall CheckShininess
-	pop de
-	push af
-	ld a, [wFollowerSpecies]
-	dec a
-	ld c, a
-	ld b, 0
-	ld hl, MonMenuIconPals
-	add hl, bc
-	ld a, BANK(MonMenuIconPals)
-	call GetFarByte
-	ld c, a
-	pop af
-	ld a, c
-	jr c, .shiny
-	swap a
-.shiny
-	and $f
-	ld c, a
-	ld hl, MonMenuIconPalToNPCPalTable
-	add hl, bc
-	ld a, BANK(MonMenuIconPalToNPCPalTable)
-	call GetFarByte
-	ld [wFollowerPalIndex], a
+; Force PAL_OW_FOLLOWER to be rebuilt in case the species or its shininess
+; changed.
+	ld hl, wLoadedObjPal0
+	ld b, NUM_OVERWORLD_OBJ_PALETTES
+.invalidate_pal
+	ld a, [hl]
+	cp PAL_OW_FOLLOWER
+	jr nz, .next_pal
+	ld [hl], -1
+.next_pal
+	inc hl
+	dec b
+	jr nz, .invalidate_pal
 
 	ld a, [wFollowerSpecies]
 	ld hl, FollowerGraphics
@@ -142,8 +132,13 @@ LoadPartyFollower::
 	ld h, [hl]
 	ld l, a
 	ld a, b
-	ld de, FOLLOWER_BUFFER
+	ld de, FOLLOWER_BUFFER ; the mask follows in FOLLOWER_MASK_BUFFER
 	call FarDecompress
+	call SplitFollowerOutline
+	ld de, FOLLOWER_MASK_BUFFER
+	ld hl, vTiles0 tile FOLLOWER_OUTLINE_TILE
+	lb bc, BANK(LoadPartyFollower), 24
+	call Get2bpp
 	ld de, FOLLOWER_BUFFER
 	ld hl, vTiles0 tile FOLLOWER_TILE
 	lb bc, BANK(LoadPartyFollower), 24
@@ -161,6 +156,53 @@ LoadPartyFollower::
 	align 4
 .Ball:
 	INCBIN "gfx/followers/ball.2bpp"
+
+; A follower has four colours: white, light, dark and black. Black
+; is moved to an outline layer, which is drawn with the player's palette.
+; The rest become colours 1-3 of the follower's own palette.
+; Input: FOLLOWER_BUFFER has the sprite (light, dark, black), and
+; FOLLOWER_MASK_BUFFER its mask, which is white where the sprite is clear.
+; Output: FOLLOWER_BUFFER has the white, light and dark pixels, and
+; FOLLOWER_MASK_BUFFER the outline.
+SplitFollowerOutline:
+	ld hl, FOLLOWER_BUFFER
+	ld de, FOLLOWER_MASK_BUFFER
+.loop
+	ld a, [de]
+	ld b, a
+	inc de
+	ld a, [de]
+	or b
+	ld b, a ; mask
+	dec de
+	ld a, [hli]
+	ld c, a ; sprite low plane
+	ld a, [hl] ; sprite high plane
+	or b
+	ld b, a
+	ld a, c
+	cpl
+	and b
+	ld b, a ; white or dark
+	ld a, [hl]
+	and c ; black
+	ld [de], a
+	inc de
+	ld [de], a
+	inc de
+	ld a, [hl]
+	xor c ; light or dark
+	ld [hld], a
+	ld a, b
+	ld [hli], a
+	inc hl
+	ld a, l
+	cp LOW(FOLLOWER_MASK_BUFFER)
+	jr nz, .loop
+	ld a, h
+	cp HIGH(FOLLOWER_MASK_BUFFER)
+	jr nz, .loop
+	ret
 
 HidePartyFollower::
 	xor a
@@ -208,7 +250,7 @@ StepPartyFollower::
 	bit PLAYERSTEP_START_F, a
 	jr z, .move
 	ld a, [wFollowerDistance]
-	cp 2
+	cp FOLLOWER_JUMPING
 	jr nz, .move
 	call StartFollowerJump
 .jumping
@@ -240,9 +282,35 @@ StepPartyFollower::
 	ld [hl], a
 	ld a, [wFollowerDistance]
 	and a
-	jr z, .finish
-	call .move_axis
-	jr .finish
+	call nz, .move_axis
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_STOP_F, a
+	ret z
+	xor a
+	ld [wFollowerProgress], a
+	ld a, [wPlayerStepDirection]
+	ld [wFollowerDirection], a
+	ld hl, wFollowerJump
+	ld a, [hl]
+	and a
+	ld [hl], 0
+	jr z, .landed
+	ld a, FOLLOWER_JUMPING
+	jr .save
+.landed
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_MIDAIR_F, a
+	jr z, .normal
+	ld [hl], 1
+	xor a ; FOLLOWER_WAITING
+	jr .save
+.normal
+	ld a, FOLLOWER_BEHIND
+.save
+	ld [wFollowerDistance], a
+	jr .check_npc
+
+; Move b pixels in the follower's direction.
 .move_axis
 	ld a, [wFollowerDirection]
 	ld hl, wFollowerOffsetY
@@ -263,33 +331,6 @@ StepPartyFollower::
 	add b
 	ld [hl], a
 	ret
-.finish
-	ld a, [wPlayerStepFlags]
-	bit PLAYERSTEP_STOP_F, a
-	ret z
-	xor a
-	ld [wFollowerProgress], a
-	ld a, [wPlayerStepDirection]
-	ld [wFollowerDirection], a
-	ld hl, wFollowerJump
-	ld a, [hl]
-	and a
-	ld [hl], 0
-	jr z, .landed
-	ld a, 2
-	jr .save
-.landed
-	ld a, [wPlayerStepFlags]
-	bit PLAYERSTEP_MIDAIR_F, a
-	jr z, .normal
-	ld [hl], 1
-	xor a
-	jr .save
-.normal
-	ld a, 1
-.save
-	ld [wFollowerDistance], a
-	jr .check_npc
 
 .bike
 	ld a, [wFollowerVisible]
@@ -333,6 +374,13 @@ StepPartyFollower::
 	ret
 
 .start
+; Stay hidden during the automatic step off a door, staircase or cave
+; warp, then appear on the tile the player vacates on the next step.
+	ld hl, wFollowerSkipStep
+	ld a, [hl]
+	ld [hl], 0
+	and a
+	ret nz
 	ld a, [wFollowerJump]
 	and a
 	ret nz
@@ -371,7 +419,7 @@ StepPartyFollower::
 	and a
 	jr z, .appear
 	ld [hl], 0
-	ld a, 12
+	ld a, FOLLOWER_BALL_FRAMES
 	ld [wFollowerBallTimer], a
 .appear
 	ld a, [wPlayerStepDirection]
@@ -387,7 +435,7 @@ StepPartyFollower::
 	ret z
 	xor a
 	ld [wFollowerVisible], a
-	ld a, 12
+	ld a, FOLLOWER_BALL_FRAMES
 	ld [wFollowerBallTimer], a
 	ret
 
@@ -407,14 +455,14 @@ StepFollowerTrail:
 	jr z, .player_stop
 	ld b, a
 	ld a, [wFollowerTrailCount]
-	cp 8
+	cp FOLLOWER_TRAIL_SIZE
 	jmp nc, HidePartyFollower
 	ld c, a
 	ld hl, wFollowerTrailCount
 	inc [hl]
 	ld a, [wFollowerTrailRead]
 	add c
-	and 7
+	and FOLLOWER_TRAIL_SIZE - 1
 	ld c, a
 	ld a, b
 	dec a
@@ -483,7 +531,7 @@ StepFollowerTrail:
 	ld a, [wFollowerTrailRead]
 	ld c, a
 	inc a
-	and 7
+	and FOLLOWER_TRAIL_SIZE - 1
 	ld [wFollowerTrailRead], a
 	ld b, 0
 	ld hl, wFollowerTrail
@@ -493,7 +541,7 @@ StepFollowerTrail:
 	ld [wFollowerDirection], a
 	bit 2, [hl]
 	ld a, 16
-	ld b, 3 ; walking through the backlog, not ready for interaction
+	ld b, FOLLOWER_CATCHING_UP ; not ready for interaction
 	jr z, .begin
 	call StartFollowerJump
 	jr .advance
@@ -505,9 +553,9 @@ StepFollowerTrail:
 	ld a, [wFollowerJumpSpeed]
 	ld b, a
 	ld a, [wFollowerDistance]
-	cp 2
+	cp FOLLOWER_JUMPING
 	jr z, .progress
-; Catch up at least two pixels per tick, or at the player's faster speed.
+; Catch up one pixel per tick faster than the player, at least two.
 	ld a, [wPlayerStepVectorX]
 	ld hl, wPlayerStepVectorY
 	or [hl]
@@ -516,6 +564,7 @@ StepFollowerTrail:
 	cpl
 	inc a
 .speed
+	inc a
 	cp 2
 	jr nc, .walk_speed
 	ld a, 2
@@ -576,7 +625,7 @@ StartFollowerJump:
 	ld [wFollowerJumpSpeed], a
 	ld a, 32
 	ld [wFollowerTrailLength], a
-	ld a, 2
+	ld a, FOLLOWER_JUMPING
 	ld [wFollowerDistance], a
 	xor a
 	ld [wFollowerProgress], a
@@ -663,13 +712,13 @@ ShowStarterFollower::
 .positive
 	ld [hl], 16
 .done
-	ld a, 1
+	ld a, FOLLOWER_BEHIND
 	ld [wFollowerDistance], a
 OpenFollowerBall:
 	ld a, 1
 	ld [wFollowerVisible], a
 AnimateFollowerBall:
-	ld a, 12
+	ld a, FOLLOWER_BALL_FRAMES
 	ld [wFollowerBallTimer], a
 .loop
 	call UpdateSprites
@@ -679,19 +728,8 @@ AnimateFollowerBall:
 	jr nz, .loop
 	jmp UpdateSprites
 
-; Draw immediately after the player so it has priority during overlaps.
-; Each frame occupies four consecutive 8x8 tiles, in row-major order.
-DrawPartyFollower::
-	ld a, [wPlayerState]
-	cp PLAYER_BIKE
-	ret z
-	ld a, [wPlayerFacing]
-	cp STANDING
-	ret z
-	ld a, [wFollowerBallTimer]
-	ld hl, wFollowerVisible
-	or [hl]
-	ret z
+; Return the follower's OAM x in d and y in e.
+GetFollowerScreenPosition:
 	ld a, [wPlayerBGMapOffsetX]
 	ld hl, wPlayerSpriteX
 	add [hl]
@@ -706,7 +744,34 @@ DrawPartyFollower::
 	add [hl]
 	add 12
 	ld e, a
+	ret
 
+; Draw the emote before any map object, so the player doesn't cover it.
+DrawFollowerEmote::
+	call GetFollowerScreenPosition
+	sub 16
+	ld e, a
+	ld a, [wFollowerEmote]
+	dec a
+	or VRAM_BANK_1
+	ld b, a
+	ld a, FOLLOWER_EMOTE_TILE
+	jmp DrawPartyFollower.draw
+
+; Draw immediately after the player so it has priority during overlaps.
+; Each frame occupies four consecutive 8x8 tiles, in row-major order.
+DrawPartyFollower::
+	ld a, [wPlayerState]
+	cp PLAYER_BIKE
+	ret z
+	ld a, [wPlayerFacing]
+	cp STANDING
+	ret z
+	ld a, [wFollowerBallTimer]
+	ld hl, wFollowerVisible
+	or [hl]
+	ret z
+	call GetFollowerScreenPosition
 	ld a, [wWindowStackSize]
 	and a
 	call nz, .covered
@@ -714,20 +779,12 @@ DrawPartyFollower::
 	ld a, [wFollowerBallTimer]
 	and a
 	jr nz, .ball
-	ld a, [wFollowerEmote]
-	and a
-	jr z, .no_emote
-	push de
-	ld a, e
-	sub 16
-	ld e, a
-	ld b, VRAM_BANK_1
-	ld a, $f8
-	call .draw
-	pop de
-.no_emote
+; Stay hidden rather than use another sprite's colours.
+	ld a, [wFollowerPalette]
+	inc a
+	ret z
 	ld a, [wFollowerDistance]
-	cp 2
+	cp FOLLOWER_JUMPING
 	jr nz, .pose
 	ld a, [wFollowerProgress]
 	and a
@@ -763,8 +820,28 @@ DrawPartyFollower::
 	add FOLLOWER_TILE
 	ld hl, wFollowerProgress
 	bit 3, [hl]
-	jr z, .draw
+	jr z, .got_pose
 	add 4
+.got_pose
+	ld c, a
+; Draw the black outline with the player's palette, then the colours behind
+; it in the same pose. Draw neither if there isn't room for both.
+	ldh a, [hUsedSpriteIndex]
+	cp LOW(wShadowOAMEnd) - 8 * SPRITEOAMSTRUCT_LENGTH + 1
+	ret nc
+	push bc
+	push de
+	ld a, [wPlayerPalette]
+	xor b
+	and PALETTE_MASK
+	xor b
+	ld b, a
+	ld a, c
+	add FOLLOWER_OUTLINE_TILE - FOLLOWER_TILE
+	call .draw
+	pop de
+	pop bc
+	ld a, c
 	jr .draw
 .ball
 	dec a
@@ -777,6 +854,21 @@ DrawPartyFollower::
 .opening
 	add FOLLOWER_BALL_TILE
 	ld c, a
+; The follower's own slot has the Poke Ball colours while the ball is shown.
+; Without one, borrow a red sprite's palette, or else the player's.
+	ld a, [wFollowerPalette]
+	cp NUM_OVERWORLD_OBJ_PALETTES
+	jr nc, .no_slot
+	ld b, a
+	add LOW(wLoadedObjPal0)
+	ld l, a
+	adc HIGH(wLoadedObjPal0)
+	sub l
+	ld h, a
+	ld a, [hl]
+	cp PAL_OW_FOLLOWER
+	jr z, .ball_color
+.no_slot
 	ld hl, wLoadedObjPal0
 	ld b, 0
 .find_red
@@ -786,7 +878,8 @@ DrawPartyFollower::
 	inc b
 	bit 3, b
 	jr z, .find_red
-	ld a, [wFollowerPalette]
+	ld a, [wPlayerPalette]
+	and PALETTE_MASK
 	ld b, a
 .ball_color
 	ld a, c
@@ -801,9 +894,12 @@ DrawPartyFollower::
 	ld a, e
 	add 8
 	ld e, a
+	bit OAM_TILE_BANK, b ; only emotes are in bank 1, and grass doesn't cover them
+	jr nz, .bottom
 	ld a, [wFollowerGrass]
 	or b
 	ld b, a
+.bottom
 	call .row
 	ld a, l
 	ldh [hUsedSpriteIndex], a
@@ -839,11 +935,11 @@ DrawPartyFollower::
 	ret
 
 ; Use the player's mirrored shadow tile at ground level. Its only opaque
-; color is black, so it can share the follower's palette.
+; color is black, so it can share the player's palette.
 .shadow
 	ldh a, [hUsedSpriteIndex]
-; Leave enough OAM for the follower's four tiles as well as the shadow.
-	cp LOW(wShadowOAMEnd) - 6 * SPRITEOAMSTRUCT_LENGTH + 1
+; Leave enough OAM for the follower's eight sprites as well as the shadow.
+	cp LOW(wShadowOAMEnd) - 10 * SPRITEOAMSTRUCT_LENGTH + 1
 	ret nc
 	ld l, a
 	ld h, HIGH(wShadowOAM)
@@ -855,7 +951,8 @@ DrawPartyFollower::
 .shadow_y
 	add e
 	ld e, a
-	ld a, [wFollowerPalette]
+	ld a, [wPlayerPalette]
+	and PALETTE_MASK
 	or VRAM_BANK_1
 	ld b, a
 	ld c, 2
@@ -864,7 +961,7 @@ DrawPartyFollower::
 	ld [hli], a
 	ld a, d
 	ld [hli], a
-	ld [hl], $fc
+	ld [hl], FOLLOWER_SHADOW_TILE
 	inc hl
 	ld a, b
 	ld [hli], a

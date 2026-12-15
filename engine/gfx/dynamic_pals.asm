@@ -54,7 +54,7 @@ ReloadMapObjectPals::
 	ld hl, wPalFlags
 	set NO_DYN_PAL_APPLY_F, [hl]
 	ld c, a
-	ld a, [wFollowerPalIndex]
+	ld a, PAL_OW_FOLLOWER
 	ld [wNeededPalIndex], a
 	call MarkUsedPal.LoadSlot
 
@@ -122,37 +122,56 @@ CheckForUsedObjPals::
 	ldh [rSVBK], a
 	jmp PopAFBCDEHL
 
-; Give map objects and weather first choice. Reuse a matching palette
-; even on a full map, but never evict an NPC to draw the follower.
+; Give map objects and weather first choice, and never evict an NPC to
+; draw the follower. It stays hidden while every slot is taken.
+; Use the same slot whenever it's free: OAM refers to the old one until the
+; next sprite update, so moving would flash the wrong colors.
 AllocateFollowerPalette:
+	xor a
+	ld [wHeldObjectPals], a
 	ld a, [wFollowerSpecies]
 	and a
 	ret z
 	ld a, [wPlayerState]
 	and a
 	ret nz
-	ld a, [wFollowerPalIndex]
+	ld a, [wUsedObjectPals]
+	inc a
+	jr z, .no_slot_free
+	; Hold every other slot, so MarkUsedPal tries the preferred one first.
+	ld a, ~(1 << FOLLOWER_PAL_SLOT) & $ff
+	ld [wHeldObjectPals], a
+	ld a, PAL_OW_FOLLOWER
 	ld [wNeededPalIndex], a
-	ld hl, wUsedObjectPals
-	ld a, [hl]
-	cp $ff
-	jr nz, .load
-	ld hl, wLoadedObjPal0
-	ld b, NUM_OVERWORLD_OBJ_PALETTES
-	ld a, [wFollowerPalIndex]
-.loop
-	cp [hl]
-	jr z, .load
-	inc hl
-	dec b
-	jr nz, .loop
-	ld a, [wPlayerPalette]
-	jr .save
-.load
-	ld a, [wFollowerPalIndex]
 	call MarkUsedPal
-.save
-	and PALETTE_MASK
+	ld [wFollowerPalette], a
+	; Now hold only the follower's slot, so map objects avoid it.
+	ld c, a
+	inc c
+	ld a, 1
+.shift
+	dec c
+	jr z, .got_bit
+	add a
+	jr .shift
+.got_bit
+	ld [wHeldObjectPals], a
+	; Is the follower showing an emote? It keeps the player's palette if
+	; every slot is used.
+	ld a, [wFollowerEmote]
+	and a
+	ret z
+	ld a, [wUsedObjectPals]
+	inc a
+	ret z
+	ld a, PAL_OW_EMOTE_BLACK
+	ld [wNeededPalIndex], a
+	call MarkUsedPal
+	inc a
+	ld [wFollowerEmote], a
+	ret
+.no_slot_free
+	dec a
 	ld [wFollowerPalette], a
 	ret
 
@@ -226,6 +245,12 @@ MarkUsedPal:
 	push bc
 
 	; Pal is not already loaded, find a empty pal slot
+	; Only take a held slot when there are no others
+	ld a, [wUsedObjectPals]
+	ld hl, wHeldObjectPals
+	or [hl]
+	inc a
+	jr nz, .some_available
 	ld a, [wUsedObjectPals]
 	inc a
 	jr nz, .some_available

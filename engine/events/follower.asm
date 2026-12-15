@@ -7,8 +7,11 @@ TryTalkToFollower::
 	ld a, [wFollowerVisible]
 	and a
 	ret z
+	ld a, [wFollowerPalette]
+	inc a
+	ret z
 	ld a, [wFollowerDistance]
-	dec a
+	dec a ; FOLLOWER_BEHIND
 	jr nz, .no
 	ld a, [wPlayerDirection]
 	rrca
@@ -136,8 +139,11 @@ FollowerGreeting:
 	jmp GetNickname
 
 ShowFollowerEmote:
-	ld a, 1
+	ld a, [wPlayerPalette]
+	and PALETTE_MASK
+	inc a
 	ld [wFollowerEmote], a
+	newfarcall CheckForUsedObjPals ; use the emote palette if a slot is free
 	call UpdateSprites
 	ld c, 40
 	call DelayFrames

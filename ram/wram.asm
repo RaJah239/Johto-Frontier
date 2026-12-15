@@ -3771,8 +3771,9 @@ SECTION "Party Follower State", WRAM0
 wPartyFollower::
 wFollowerSpecies:: db
 wFollowerPartyIndex:: db
-wFollowerPalIndex:: db
-wFollowerPalette:: db
+wFollowerPalette:: db ; OBJ palette slot, or -1 if none is free
+wHeldObjectPals:: db ; OBJ palette slots that map objects only use as a last resort
+wFollowerSkipStep:: db ; set by the automatic step off a warp
 wFollowerStowed:: db
 wFollowerInBall:: db
 wFollowerBallTimer:: db
