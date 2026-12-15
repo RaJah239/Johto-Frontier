@@ -3537,11 +3537,14 @@ wAISlowPivot:: db
 wMSimActiveCached:: db
 
 ; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
-SECTION "Battle Time Of Day", WRAM0
+SECTION "Battle Tint", WRAM0
 
-; 0 = day colors, 1 = night colors for this battle's palettes
-; (set in FindFirstAliveMonAndStartBattle, cleared in CleanUpBattleRAM)
-wBattleTimeOfDay:: db
+; BATTLE_TINT_*: the base colour of this battle's palettes; weather tints
+; override it (WriteBattleColor0). Set in FindFirstAliveMonAndStartBattle,
+; cleared in CleanUpBattleRAM.
+wBattleTint:: db
+; the BattleTintColors entry the palettes were last loaded with (RefreshBattleTint)
+wBattleTintApplied:: db
 
 ; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
 SECTION "Magic Bounce", WRAM0

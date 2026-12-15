@@ -11,14 +11,20 @@ ShowLinkBattleParticipants:
 	call ClearTilemap
 	jmp ClearSprites
 
-SetBattleTimeOfDay:
-; wBattleTimeOfDay = 1 (night colors) in caves, and outside at night.
-; Indoors and in dungeons it stays day. The Battle Tint option turns it off.
+SetBattleTint:
+; wBattleTint = BATTLE_TINT_NIGHT in caves, and outside at night, otherwise
+; BATTLE_TINT_DAY (indoors and in dungeons always). Weather tints override it
+; while the weather lasts. The Battle Tint option turns all of it off.
+; wBattleWeather shares its RAM with other screens, so clear it before it
+; is read for the palettes (ClearBattleRAM clears it again).
 	xor a
-	ld [wBattleTimeOfDay], a
+	ld [wBattleWeather], a
+	ld [wBattleTint], a ; BATTLE_TINT_NONE
 	ld a, [wOptions5]
 	bit NO_BATTLE_TINT, a
 	ret nz
+	ld a, BATTLE_TINT_DAY
+	ld [wBattleTint], a
 	call GetMapEnvironment
 	cp CAVE
 	jr z, .night
@@ -30,12 +36,12 @@ SetBattleTimeOfDay:
 	cp NITE_F
 	ret nz
 .night
-	ld a, 1
-	ld [wBattleTimeOfDay], a
+	ld a, BATTLE_TINT_NIGHT
+	ld [wBattleTint], a
 	ret
 
 FindFirstAliveMonAndStartBattle:
-	call SetBattleTimeOfDay
+	call SetBattleTint
 	xor a
 	ldh [hMapAnims], a
 	call DelayFrame

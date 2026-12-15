@@ -4641,6 +4641,8 @@ BattleMenu:
 	call UpdateBattleHuds
 	call EmptyBattleTextbox_LoadTilemapToTempTilemap
 .ok
+; weather that started or ended since the palettes were loaded
+	farcall RefreshBattleTint
 
 .loop
 	ld a, [wBattleType]
@@ -8203,7 +8205,7 @@ BackUpBGMap2:
 
 CleanUpBattleRAM:
 	xor a
-	ld [wBattleTimeOfDay], a
+	ld [wBattleTint], a
 	ld [wLowHealthAlarm], a
 	ld [wBattleMode], a
 	ld [wBattleType], a

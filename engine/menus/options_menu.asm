@@ -1041,7 +1041,7 @@ Options_TimeOfDayTint:
 .Off: db "Off@"
 
 Options_BattleTint:
-; Night colors in battles at night and in caves (NO_BATTLE_TINT set = Off)
+; Night and weather colors in battle (NO_BATTLE_TINT set = Off)
 	ld hl, wOptions5
 	ldh a, [hJoyPressed]
 	and D_LEFT | D_RIGHT
@@ -2232,8 +2232,8 @@ OptionsMenu_DrawDescription:
 	db "Off: Always use<LF>daytime colors.@"
 
 .DescBattleTint:
-	db "Battle colors by<LF>time and place.@"
-	db "Off: Always use<LF>daytime colors.@"
+	db "Night & weather<LF>battle colors.@"
+	db "Off: Always use<LF>plain colors.@"
 
 .DescWeatherEffects:
 	db "Overworld rain,<LF>snow, sand & sun.@"

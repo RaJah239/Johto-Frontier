@@ -7,7 +7,12 @@ DEF PAL_COLOR_SIZE EQU 2
 DEF PALETTE_SIZE EQU NUM_PAL_COLORS * PAL_COLOR_SIZE
 
 DEF PALRGB_WHITE EQU palred 31 + palgreen 31 + palblue 31 ; $7fff
-DEF PALRGB_NIGHT EQU palred 25 + palgreen 25 + palblue 31 ; battle background at night
+; battle background tints, each about as strong as the night one
+DEF PALRGB_NIGHT     EQU palred 25 + palgreen 25 + palblue 31
+DEF PALRGB_RAIN      EQU palred 23 + palgreen 27 + palblue 31
+DEF PALRGB_SUN       EQU palred 31 + palgreen 28 + palblue 22
+DEF PALRGB_SANDSTORM EQU palred 29 + palgreen 26 + palblue 20
+DEF PALRGB_SNOW      EQU palred 25 + palgreen 29 + palblue 31
 
 DEF SCREEN_WIDTH  EQU 20 ; tiles
 DEF SCREEN_HEIGHT EQU 18 ; tiles

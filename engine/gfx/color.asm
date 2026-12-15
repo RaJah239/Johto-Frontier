@@ -291,29 +291,75 @@ LoadHLBytesIntoDE:
 	ldh [rSVBK], a
 	ret
 
+GetBattleTintIndex:
+; a = the BattleTintColors entry in effect: white, the night tint, or one of
+; the weather tints. Weather overrides the time of day, and nothing is tinted
+; unless wBattleTint is set (it is clear outside battle, where wBattleWeather
+; is not a weather).
+	ld a, [wBattleTint]
+	and a ; BATTLE_TINT_NONE
+	ret z
+	ld a, [wBattleWeather]
+	and a ; WEATHER_NONE
+	jr z, .time_of_day
+	cp WEATHER_SNOW + 1
+	jr nc, .time_of_day ; weather that has ended
+	inc a ; BattleTintColors: white, night, then one per weather
+	ret
+
+.time_of_day
+	ld a, [wBattleTint]
+	dec a ; BATTLE_TINT_DAY = white, BATTLE_TINT_NIGHT = night
+	ret
+
+RefreshBattleTint::
+; Reload the battle palettes if the weather changed their tint since they
+; were last loaded.
+	call GetBattleTintIndex
+	ld hl, wBattleTintApplied
+	cp [hl]
+	ret z
+	farjp FinishBattleAnim
+
+WriteBattleColor0::
+; Write color 0 of a battle palette to de, advancing de: white, or the tint
+; of a night battle or of the weather in effect (GetBattleTintIndex).
+	push hl
+	call GetBattleTintIndex
+	ld [wBattleTintApplied], a
+	add a
+	ld hl, BattleTintColors
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld a, [hl]
+	ld [de], a
+	inc de
+	pop hl
+	ret
+
+BattleTintColors:
+	dw PALRGB_WHITE
+	dw PALRGB_NIGHT
+	dw PALRGB_RAIN
+	dw PALRGB_SUN
+	dw PALRGB_SANDSTORM
+	dw PALRGB_SNOW
+	assert (@ - BattleTintColors) / 2 == WEATHER_SNOW + 2
+
 LoadPalette_White_Col1_Col2_Black:
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBGPals1)
 	ldh [rSVBK], a
 
-; Color 0 is white, or PALRGB_NIGHT in a night battle.
-	ld a, [wBattleTimeOfDay]
-	and a
-	ld a, LOW(PALRGB_WHITE)
-	jr z, .low_color0
-	ld a, LOW(PALRGB_NIGHT)
-.low_color0
-	ld [de], a
-	inc de
-	ld a, [wBattleTimeOfDay]
-	and a
-	ld a, HIGH(PALRGB_WHITE)
-	jr z, .high_color0
-	ld a, HIGH(PALRGB_NIGHT)
-.high_color0
-	ld [de], a
-	inc de
+; Color 0 is white, or the battle's time of day / weather tint.
+	call WriteBattleColor0
 
 	ld c, 2 * PAL_COLOR_SIZE
 .loop

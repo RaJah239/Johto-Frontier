@@ -283,6 +283,12 @@ DEF ALL_STATUS EQU (1 << PSN) | (1 << BRN) | (1 << FRZ) | (1 << PAR) | SLP_MASK
 	const WEATHER_SANDSTORM_END
 	const WEATHER_SNOW_END
 
+; values in wBattleTint
+	const_def
+	const BATTLE_TINT_NONE  ; plain white: outside battle, or Battle Tint is Off
+	const BATTLE_TINT_DAY   ; no time of day tint
+	const BATTLE_TINT_NIGHT
+
 ; wBattleAction
 	const_def
 	const BATTLEACTION_MOVE1

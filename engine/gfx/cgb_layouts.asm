@@ -167,17 +167,17 @@ SetBattlePal_Text:
 	ret
 
 TintBattleColor0:
-; hl = a palette in wBGPals1: its color 0 becomes PALRGB_NIGHT in a night battle.
-	ld a, [wBattleTimeOfDay]
-	and a
+; hl = a palette in wBGPals1: its color 0 becomes the battle's tint colour.
+	ld a, [wBattleTint]
+	and a ; BATTLE_TINT_NONE
 	ret z
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBGPals1)
 	ldh [rSVBK], a
-	ld a, LOW(PALRGB_NIGHT)
-	ld [hli], a
-	ld [hl], HIGH(PALRGB_NIGHT)
+	ld d, h
+	ld e, l
+	call WriteBattleColor0
 	pop af
 	ldh [rSVBK], a
 	ret
