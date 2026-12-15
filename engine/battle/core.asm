@@ -2115,6 +2115,7 @@ AskUseNextPokemon:
 
 	ld hl, BattleText_UseNextMon
 	call StdBattleTextbox
+	farcall AutoWild_StartFaint
 .loop
 	lb bc, 1, 7
 	call PlaceYesNoBox

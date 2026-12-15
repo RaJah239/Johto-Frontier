@@ -8,6 +8,11 @@ DEF AUTOWILD_SETTLE_FRAMES EQU 11 ; the move menu needs a moment to draw
 DEF AUTOWILD_STEP_FRAMES   EQU 3  ; frames after a D-pad press, minus the press frame
 DEF AUTOWILD_TEXT_FRAMES   EQU 20 ; frames a battle text stays up before the AI goes on
 DEF AUTOWILD_MAX_STEPS    EQU NUM_MOVES - 1 ; most cursor moves in the move menu
+DEF AUTOWILD_MAX_ROWS     EQU PARTY_LENGTH - 1 ; most party menu rows to move
+DEF AUTOWILD_NET_EVEN     EQU 4 ; AutoWild_Net's value for an even matchup
+DEF AUTOWILD_PARTY_FRAMES  EQU 30 ; the party menu needs a while to load
+DEF AUTOWILD_SUBMENU_FRAMES EQU 12 ; the Switch/Stats menu needs a moment
+DEF AUTOWILD_YESNO_FRAMES  EQU 12 ; the Yes/No box needs a moment
 DEF AUTOWILD_STRUGGLE      EQU 2 * AUTOWILD_MAX_STEPS + 1 ; stream index
 
 AutoWild_BattleStart::
@@ -92,17 +97,28 @@ AutoWild_PromptWait::
 
 AutoWild_StartMenu::
 ; Called each time the FIGHT/PACK menu is about to be shown. While the AI
-; is active, queue the presses that fight with its chosen move.
+; is active, queue the presses that switch to a better mon, or else fight
+; with its chosen move.
 	ld a, [wAutoWildActive]
 	and a
 	ret z
-	ld a, [wInputType]
-	and a
-	ret nz
-	call AutoWild_ChooseMove
+	; the last stream's end marker may still be waiting to be read
+	call StopAutoInput
+	call AutoWild_ChooseMove ; a = move slot, de = its damage
 	ld c, a
 	ld a, 1 ; FIGHT
 	ld [wBattleMenuCursorPosition], a
+	push bc
+	call AutoWild_ChooseSwitch
+	pop bc
+	inc a
+	jr z, .fight
+	call AutoWild_SwitchIndex
+	ld c, a
+	ld hl, AutoWild_SwitchPointers
+	jr AutoWild_StartStream
+
+.fight
 	ld a, c
 	inc a
 	ld a, AUTOWILD_STRUGGLE
@@ -114,8 +130,12 @@ AutoWild_StartMenu::
 	add AUTOWILD_MAX_STEPS
 .got_stream
 	ld c, a
-	ld b, 0
 	ld hl, AutoWild_StreamPointers
+	; fallthrough
+
+AutoWild_StartStream:
+; Start the stream whose pointer is entry c of the table at hl.
+	ld b, 0
 	add hl, bc
 	add hl, bc
 	ld a, [hli]
@@ -124,6 +144,262 @@ AutoWild_StartMenu::
 	ld a, BANK(AutoWild_Streams)
 	jmp StartAutoInput
 
+AutoWild_StartFaint::
+; Called when a wild battle asks "Use next #MON?": answer yes and pick the
+; replacement with the best matchup.
+	ld a, [wAutoWildActive]
+	and a
+	ret z
+	; the fight stream's end marker may still be waiting to be read
+	call StopAutoInput
+	call AutoWild_BestMon
+	inc a
+	ret z
+	call AutoWild_SwitchIndex
+	ld c, a
+	ld hl, AutoWild_FaintPointers
+	jr AutoWild_StartStream
+
+AutoWild_SwitchIndex:
+; In a = the party menu row to pick. Return in a the stream index for the
+; presses from the row the cursor starts on (see InitPartyMenuWithCancel).
+	ld b, a
+	ld a, [wPartyMenuCursor]
+	and a
+	jr z, .first_row
+	ld c, a
+	ld a, [wPartyCount]
+	cp c
+	ld a, c
+	jr nc, .got_row
+.first_row
+	ld a, 1
+.got_row
+	ld c, a
+	ld a, b
+	sub c
+	add AUTOWILD_MAX_ROWS
+	ret
+
+AutoWild_ChooseSwitch:
+; In de = the most damage a move of the mon out can deal. Return in a the
+; party index to switch to, or -1. Switch only when the foe can't be knocked
+; out this turn, the mon out has no type edge, a bench mon is at least a full
+; step (x2) better, and the mon isn't trapped.
+	ld a, [wEnemyMonHP]
+	cp d
+	jr c, .stay
+	jr nz, .can_survive
+	ld a, [wEnemyMonHP + 1]
+	cp e
+	jr c, .stay
+	jr z, .stay
+.can_survive
+	call SetPlayerTurn
+	newfarcall TeleportUserTrapped
+	jr c, .stay
+	call AutoWild_BestMon
+	inc a
+	jr z, .stay
+	dec a
+	push af ; party index
+	push bc ; b = its net matchup
+	ld hl, wBattleMonMoves
+	ld de, wBattleMonPP
+	ld bc, wBattleMonType1
+	call AutoWild_Net
+	pop bc
+	cp AUTOWILD_NET_EVEN + 1
+	jr nc, .stay_pop ; the mon out already has the edge
+	add 2
+	cp b
+	jr c, .go
+	jr z, .go
+.stay_pop
+	pop af
+.stay
+	ld a, -1
+	ret
+
+.go
+	pop af
+	ret
+
+AutoWild_BestMon:
+; Return in a the party index of the fit mon (not the one out) with the best
+; matchup against the foe, or -1; b = its net matchup.
+	ld de, $ff00 ; best index, best net
+	push de
+	ld c, 0
+.loop
+	ld a, [wCurBattleMon]
+	cp c
+	jr z, .next
+	push bc
+	call AutoWild_PartyNet
+	pop bc
+	jr c, .next
+	ld b, a
+	ld hl, sp + 0
+	ld a, [hli]
+	cp b
+	jr nc, .not_better
+	jr .take
+.not_better
+	ld a, [hl]
+	inc a
+	jr nz, .next ; already have one at least this good
+.take
+	ld hl, sp + 0
+	ld [hl], b
+	inc hl
+	ld [hl], c
+.next
+	inc c
+	ld a, [wPartyCount]
+	cp c
+	jr nz, .loop
+	pop de
+	ld b, e
+	ld a, d
+	ret
+
+AutoWild_PartyNet:
+; In c = party index. Return carry if the mon can't fight (fainted or an
+; Egg), else a = its net matchup against the foe (see AutoWild_Net).
+	push bc
+	ld hl, wPartyMon1HP
+	ld a, c
+	call GetPartyLocation
+	ld a, [hli]
+	or [hl]
+	pop bc
+	jr z, .unfit
+	ld b, 0
+	ld hl, wPartySpecies
+	add hl, bc
+	ld a, [hl]
+	cp EGG
+	jr z, .unfit
+	ld [wCurSpecies], a
+	push bc
+	call GetBaseData
+	pop bc
+	ld hl, wPartyMon1Moves
+	ld a, c
+	call GetPartyLocation
+	push hl
+	ld bc, MON_PP - MON_MOVES
+	add hl, bc
+	ld d, h
+	ld e, l
+	pop hl
+	ld bc, wBaseType1
+	call AutoWild_Net
+	and a
+	ret
+
+.unfit
+	scf
+	ret
+
+AutoWild_Net:
+; In hl = a mon's four moves, de = their PP, bc = its two types. Return in
+; a how it fares against the foe: the best tier of its damaging moves'
+; effectiveness on the foe, minus the best tier of the foe's types' STAB
+; effectiveness on it, plus AUTOWILD_NET_EVEN (so it never goes below 0).
+; Tiers: 0 no effect, 1 not very, 2 normal, 3 super, 4 double super.
+	ld a, [wTypeMatchup]
+	push af
+	push bc ; its types
+	ld b, 0 ; best offence tier
+	ld c, NUM_MOVES
+.move_loop
+	ld a, [de]
+	inc de
+	and PP_MASK
+	ld a, [hli]
+	jr z, .next_move ; empty or out of PP
+	push de
+	push hl
+	push bc
+	call AutoWild_MoveTier
+	pop bc
+	pop hl
+	pop de
+	cp -1
+	jr z, .next_move
+	cp b
+	jr c, .next_move
+	ld b, a
+.next_move
+	dec c
+	jr nz, .move_loop
+	pop hl ; its types
+	ld c, 0 ; worst defence tier
+	ld a, [wEnemyMonType1]
+	call .defence
+	ld a, [wEnemyMonType2]
+	call .defence
+	ld a, b
+	sub c
+	add AUTOWILD_NET_EVEN
+	ld c, a
+	pop af
+	ld [wTypeMatchup], a
+	ld a, c
+	ret
+
+.defence
+	newfarcall CheckTypeMatchup ; preserves bc, de, hl
+	ld a, [wTypeMatchup]
+	call AutoWild_Tier
+	cp c
+	ret c
+	ld c, a
+	ret
+
+AutoWild_MoveTier:
+; In a = a move. Return its effectiveness tier on the foe, or -1 if it
+; doesn't deal damage.
+	ld c, a
+	newfarcall GetMovePower
+	cp 2
+	ld a, -1
+	ret c
+	ld a, c
+	dec a
+	ld hl, Moves + MOVE_TYPE
+	newfarcall GetMoveAttr
+	and TYPE_MASK
+	ld hl, wEnemyMonType1
+	newfarcall CheckTypeMatchup
+	ld a, [wTypeMatchup]
+	; fallthrough
+
+AutoWild_Tier:
+; In a = a type multiplier. Return its tier.
+	and a
+	ret z
+	cp EFFECTIVE
+	jr c, .not_very
+	jr z, .normal
+	cp SUPER_EFFECTIVE + 1
+	jr c, .super
+	ld a, 4
+	ret
+
+.not_very
+	ld a, 1
+	ret
+
+.normal
+	ld a, 2
+	ret
+
+.super
+	ld a, 3
+	ret
 AutoWild_Streams:
 ; used only for BANK(AutoWild_Streams)
 
@@ -307,3 +583,78 @@ AutoWild_ScoreMove:
 	pop af
 	ld [wCurDamage], a
 	ret
+
+MACRO autowild_party_tail
+; In the party menu: press the D-pad button \1 \2 times, look at the mon,
+; pick it, and choose Switch. -1 ends the stream.
+	rept \2
+		db \1, 0
+		db NO_INPUT, AUTOWILD_STEP_FRAMES
+	endr
+	db NO_INPUT, AUTOWILD_LOOK_FRAMES
+	db A_BUTTON, 0
+	db NO_INPUT, AUTOWILD_SUBMENU_FRAMES
+	db A_BUTTON, 0
+	db -1
+ENDM
+
+MACRO autowild_switch_stream
+; Look at FIGHT, move down to PKMN, press it, wait for the party menu.
+	db NO_INPUT, AUTOWILD_LOOK_FRAMES
+	db D_DOWN, 0
+	db NO_INPUT, AUTOWILD_STEP_FRAMES
+	db A_BUTTON, 0
+	db NO_INPUT, AUTOWILD_PARTY_FRAMES
+	autowild_party_tail \1, \2
+ENDM
+
+MACRO autowild_faint_stream
+; Answer Yes to "Use next #MON?" and wait for the party menu.
+	db NO_INPUT, AUTOWILD_YESNO_FRAMES
+	db A_BUTTON, 0
+	db NO_INPUT, AUTOWILD_PARTY_FRAMES
+	autowild_party_tail \1, \2
+ENDM
+
+AutoWild_SwitchStreams:
+.Up5:   autowild_switch_stream D_UP, 5
+.Up4:   autowild_switch_stream D_UP, 4
+.Up3:   autowild_switch_stream D_UP, 3
+.Up2:   autowild_switch_stream D_UP, 2
+.Up1:   autowild_switch_stream D_UP, 1
+.Stay:  autowild_switch_stream D_UP, 0
+.Down1: autowild_switch_stream D_DOWN, 1
+.Down2: autowild_switch_stream D_DOWN, 2
+.Down3: autowild_switch_stream D_DOWN, 3
+.Down4: autowild_switch_stream D_DOWN, 4
+.Down5: autowild_switch_stream D_DOWN, 5
+
+AutoWild_SwitchPointers:
+	; indexed by (target row - cursor row) + AUTOWILD_MAX_ROWS
+	dw AutoWild_SwitchStreams.Up5, AutoWild_SwitchStreams.Up4
+	dw AutoWild_SwitchStreams.Up3, AutoWild_SwitchStreams.Up2
+	dw AutoWild_SwitchStreams.Up1, AutoWild_SwitchStreams.Stay
+	dw AutoWild_SwitchStreams.Down1, AutoWild_SwitchStreams.Down2
+	dw AutoWild_SwitchStreams.Down3, AutoWild_SwitchStreams.Down4
+	dw AutoWild_SwitchStreams.Down5
+
+AutoWild_FaintStreams:
+.Up5:   autowild_faint_stream D_UP, 5
+.Up4:   autowild_faint_stream D_UP, 4
+.Up3:   autowild_faint_stream D_UP, 3
+.Up2:   autowild_faint_stream D_UP, 2
+.Up1:   autowild_faint_stream D_UP, 1
+.Stay:  autowild_faint_stream D_UP, 0
+.Down1: autowild_faint_stream D_DOWN, 1
+.Down2: autowild_faint_stream D_DOWN, 2
+.Down3: autowild_faint_stream D_DOWN, 3
+.Down4: autowild_faint_stream D_DOWN, 4
+.Down5: autowild_faint_stream D_DOWN, 5
+
+AutoWild_FaintPointers:
+	dw AutoWild_FaintStreams.Up5, AutoWild_FaintStreams.Up4
+	dw AutoWild_FaintStreams.Up3, AutoWild_FaintStreams.Up2
+	dw AutoWild_FaintStreams.Up1, AutoWild_FaintStreams.Stay
+	dw AutoWild_FaintStreams.Down1, AutoWild_FaintStreams.Down2
+	dw AutoWild_FaintStreams.Down3, AutoWild_FaintStreams.Down4
+	dw AutoWild_FaintStreams.Down5

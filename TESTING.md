@@ -145,7 +145,7 @@ the strongest usable move (Hyper Beam against Growl and Tackle) through the real
 move menu, and only that move's PP is spent. Battle text advances by itself after 20 frames; one test plays a Route 1 battle to the knockout with no presses, another checks a full turn. A real B press (held about 3
 frames, when `GetJoypad` next samples it) must end the stream, clear
 `wAutoWildActive` and leave the next menus alone. With the flag off the menus
-must not be touched. The option toggle is checked by calling `Options_WildEncounters` with Left, Right and no press; menu layout, forced switches
+must not be touched. Switching: with a Fire foe and a Growl-only lead, the AI opens the party menu itself and sends out a Water bench mon; it stays in when a move can knock the foe out; and after the lead faints (trapped, so no voluntary switch) it answers "Use next?" and picks the replacement. Another test runs three turns with no press. The option toggle is checked by calling `Options_WildEncounters` with Left, Right and no press; menu layout, forced switches
 and the second-encounter re-arm are not covered.
 
 ## Facility regression

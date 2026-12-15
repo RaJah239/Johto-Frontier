@@ -8,6 +8,8 @@ from opening import reach_town
 from test_battle import call_rom_routine
 
 GROWL, TACKLE, HYPER_BEAM = 0x53, 0xDE, 0x64
+SURF = 0xDA
+VULPIX, MAGIKARP = 84, 54
 AUTO_WILD = 0x80  # wOptions5 bit 7
 
 
@@ -128,3 +130,83 @@ def test_ai_advances_text_between_turns(town_state):
         # a whole turn ran, text included, and the AI is still in charge
         assert pp(game)[2] == 9
         assert game.read("wAutoWildActive") == b"\x01"
+
+def add_bench_mon(game, species, moves):
+    """Copy the lead into slot 2 with another species and moves."""
+    memory = game.gb.memory
+    bank, base = game.symbol("wPartyMons")
+    size = game.symbol("wPartyMon2")[1] - base
+    mon = bytearray(memory[bank, base:base + size])
+    moves_at = game.symbol("wPartyMon1Moves")[1] - base
+    pp_at = game.symbol("wPartyMon1PP")[1] - base
+    mon[0] = species
+    mon[moves_at:moves_at + 4] = bytes(moves)
+    mon[pp_at:pp_at + 4] = bytes(10 if move else 0 for move in moves)
+    memory[bank, base + size:base + 2 * size] = bytes(mon)
+    for name in ("wPartyMonOTs", "wPartyMonNicknames"):
+        bank, address = game.symbol(name)
+        memory[bank, address + 11:address + 22] = bytes(memory[bank, address:address + 11])
+    lead = game.read("wPartySpecies")[0]
+    game.write("wPartySpecies", bytes((lead, species, 0xFF)))
+    game.write("wPartyCount", b"\x02")
+
+
+def test_ai_switches_out_of_a_bad_matchup(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (GROWL, GROWL, GROWL, GROWL))  # can't hurt a Fire foe
+        add_bench_mon(game, MAGIKARP, (SURF, 0, 0, 0))
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        start_wild_battle(game, enemy_species=VULPIX, menu_step=3)
+        assert game.read("wEnemyMonSpecies")[0] == VULPIX
+        # no press: the AI goes to the party menu and sends the Water mon out
+        game.until(lambda: game.read("wCurBattleMon") == b"\x01", limit=2500)
+        assert game.read("wAutoWildActive") == b"\x01"
+
+
+def test_ai_does_not_switch_when_it_can_knock_out(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (HYPER_BEAM, HYPER_BEAM, HYPER_BEAM, HYPER_BEAM))
+        add_bench_mon(game, MAGIKARP, (SURF, 0, 0, 0))
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        start_wild_battle(game, enemy_species=VULPIX, menu_step=3)
+        game.write("wEnemyMonHP", b"\x00\x01")  # one hit finishes it
+        game.until(lambda: game.read("wBattleMode") == b"\x00", limit=3000)
+        assert game.read("wCurBattleMon") == b"\x00"
+
+
+def test_ai_picks_a_replacement_after_a_faint(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (GROWL, GROWL, GROWL, GROWL))
+        game.write("wPartyMon1HP", b"\x00\x01")
+        add_bench_mon(game, MAGIKARP, (SURF, 0, 0, 0))
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        start_wild_battle(game, enemy_species=VULPIX, menu_step=3)
+        game.write("wEnemyMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.write("wEnemyMonSpeed", b"\xff\x00")
+        game.write("wPlayerWrapCount", b"\x05")  # trapped: no voluntary switch
+        # the lead faints; the AI answers "Use next?" and picks the Water mon
+        game.until(lambda: game.read("wCurBattleMon") == b"\x01", limit=3500)
+        assert game.read("wPartyMon1HP", 2) == b"\x00\x00"  # it really fainted
+        assert game.read("wAutoWildActive") == b"\x01"
+
+def test_ai_keeps_fighting_for_several_turns(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (TACKLE, TACKLE, TACKLE, TACKLE))
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        start_wild_battle(game, menu_step=3)
+        game.write("wBattleMonSpeed", b"\xff\xff")
+        game.write("wEnemyMonHP", b"\xff\x03")  # survives many hits
+        game.write("wEnemyMonMoves", bytes((GROWL, 0, 0, 0)))
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.hits.discard("BattleMenu")
+        for turn in range(3):
+            game.hits.discard("BattleMenu")
+            game.until(lambda: "BattleMenu" in game.hits, limit=1500, step=1)
+            assert game.read("wAutoWildActive") == b"\x01"
+        game.tick(300)
+        assert pp(game)[0] <= 7  # three Tackles spent, with no press
