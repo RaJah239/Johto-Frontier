@@ -1020,7 +1020,16 @@ LoadMapPals:
 	farcall ApplyMapWeatherPalettes
 	; Reload object palettes after the map tint, so each one is tinted once.
 	farcall ReloadMapObjectPals
+
+	; While dynamic updates are disabled (map setup, menu exit) the screen is
+	; white and about to fade in. Applying here would show the tinted
+	; placeholder OBJ palettes (gray sprite silhouettes in rain) for a frame.
+	ld hl, wPalFlags
+	bit DISABLE_DYN_PAL_F, [hl]
+	jr nz, .skip_ob_apply
 	farcall ApplyOBPals
+
+.skip_ob_apply
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 	ret
