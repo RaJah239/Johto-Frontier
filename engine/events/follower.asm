@@ -515,7 +515,7 @@ FollowerPickupRoll:
 	ret
 
 ; Pick an item from the Pickup table by the follower's level.
-; Each 10-level band starts one item further along FollowerPickupItems.
+; Each 5-level band starts one item further along FollowerPickupItems.
 GetFollowerPickupItem:
 	newfarcall FindPartyFollower
 	ld hl, MON_LEVEL
@@ -525,7 +525,7 @@ GetFollowerPickupItem:
 	ld c, -1
 .band
 	inc c
-	sub 10
+	sub 5
 	jr nc, .band
 	ld a, c
 	cp 10
@@ -553,29 +553,29 @@ GetFollowerPickupItem:
 	; 30%, 10% x6, 4% x2, 1% x2
 	db 30, 40, 50, 60, 70, 80, 90, 94, 98, 99, 100
 
-; Band n (levels 10n+1 to 10n+10) uses entries n to n + 10, so each
+; Band n (levels 5n+1 to 5n+5) uses entries n to n + 10, so each
 ; item enters at 1% and climbs a slot per band.
 FollowerPickupItems:
-	db POTION       ; 30% at 1-10
-	db ANTIDOTE     ; 30% at 11-20
-	db SUPER_POTION ; 30% at 21-30
-	db GREAT_BALL   ; 30% at 31-40
-	db REPEL        ; 30% at 41-50
-	db ESCAPE_ROPE  ; 30% at 51-60
-	db FULL_HEAL    ; 30% at 61-70
-	db HYPER_POTION ; 30% at 71-80
-	db ULTRA_BALL   ; 30% at 81-90
-	db REVIVE       ; 30% at 91-100
+	db POTION       ; 30% at 1-5
+	db ANTIDOTE     ; 30% at 6-10
+	db SUPER_POTION ; 30% at 11-15
+	db GREAT_BALL   ; 30% at 16-20
+	db REPEL        ; 30% at 21-25
+	db ESCAPE_ROPE  ; 30% at 26-30
+	db FULL_HEAL    ; 30% at 31-35
+	db HYPER_POTION ; 30% at 36-40
+	db ULTRA_BALL   ; 30% at 41-45
+	db REVIVE       ; 30% at 46-50
 	db NUGGET
 	db KINGS_ROCK
 	db RARE_CANDY
-	db ETHER
+	db MAX_ETHER
 	db FULL_RESTORE
 	db MAX_REVIVE
-	db ELIXER
-	db PP_UP
-	db LEFTOVERS
 	db MAX_ELIXER
+	db PP_UP
+	db PP_MAX
+	db HYPER_EV_UP  ; last item, max 20 in this list
 	assert @ - FollowerPickupItems == 10 + 10
 
 DefaultInteraction:

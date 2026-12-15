@@ -166,3 +166,22 @@ def test_follower_is_home_only_after_being_away():
         # A traded mon (another trainer's ID) never counts.
         game.write("wPlayerID", bytes((0x12, 0x34)))
         assert not at_home()
+
+
+def test_pickup_item_band_follows_level_in_fives():
+    with Game() as game:
+        reach_town(game)
+        game.tick(60)
+        game.write("wSelectedFollower", b"\x01")
+        level = game.symbol("wPartyMon1Level")
+        bank, addr = game.symbol("FollowerPickupItems")
+        table = bytes(game.gb.memory[bank, addr:addr + 20])
+        for lvl, band in ((1, 0), (5, 0), (6, 1), (25, 4), (45, 8),
+                          (46, 9), (50, 9), (100, 9)):
+            game.gb.memory[level[0], level[1]] = lvl
+            seen = set()
+            for _ in range(60):
+                call_rom_routine(game, "GetFollowerPickupItem")
+                seen.add(game.read("wScriptVar")[0])
+            assert seen <= set(table[band:band + 11]), (lvl, seen)
+            assert table[band] in seen, lvl
