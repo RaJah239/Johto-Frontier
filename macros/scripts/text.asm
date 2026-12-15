@@ -1,10 +1,241 @@
-; Dialogue strings use the "dialog" charmap (constants/text_dict_charmap.asm),
-; which packs common letter pairs into one byte; CheckDict expands them.
+; Dialogue text is Huffman-compressed (tools/huffman.py, engine/text/huffman.asm).
+; A segment is the text up to "@", "<DONE>" or "<PROMPT>". Segments that start
+; with `text`, and the ones inside compress_descriptions, are buffered as bytes
+; and written as "<CTXT>" + code bits when that is smaller; other text stays raw.
+; -DHUFFMAN_CORPUS prints each compressible segment ("HRAW <hex>") for training
+; instead of writing it (the objects aren't usable);
+; -DHUFFMAN_LOG prints each one with its stored bytes ("HSEG <raw> <stored>").
+
+if !DEF(HUFFMAN_CORPUS)
+INCLUDE "data/text/huffman_model.inc"
+endc
+DEF _hf_n = 0      ; bytes buffered for the current compressible segment
+DEF _hf_start = 0  ; a `text` command has just started a segment
+DEF _hf_descs = 0  ; inside compress_descriptions
+
+MACRO compress_descriptions
+; Compress the following descriptions too (text read only by PlaceString or the
+; decoder's copy routines).
+	DEF _hf_descs = 1
+ENDM
+
+MACRO end_compress_descriptions
+	assert _hf_n == 0, "unterminated text before end_compress_descriptions"
+	DEF _hf_descs = 0
+ENDM
+
 MACRO dialog_db
 	pushc
-	setcharmap dialog
-	db \#
+	setcharmap main
+	; a call that doesn't continue or start a compressible segment is written as is
+	if _hf_n || _hf_descs
+		DEF _hf_as_is = 0
+	elif !STRCMP(STRSUB("""\1""", 1, 1), "\"")
+		DEF _hf_as_is = 1
+	elif (\1) == TX_START
+		DEF _hf_as_is = 0
+	else
+		DEF _hf_as_is = 1
+	endc
+	if _hf_as_is
+		db \#
+	else
+		rept _NARG
+			if !STRCMP(STRSUB("""\1""", 1, 1), "\"")
+				; one byte per character (RGBDS 0.7 has no CHARVAL/CHARSIZE)
+				for _hf_i, CHARLEN(\1)
+					DEF _hf_cv = CHARSUB(\1, _hf_i + 1)
+					_hf_byte _hf_cv
+				endr
+			elif !_hf_n && (\1) == TX_START
+				db TX_START
+				DEF _hf_start = 1
+			elif (\1) == TX_START
+				fail "unterminated text segment before this `text`"
+			else
+				_hf_byte \1
+			endc
+			shift
+		endr
+	endc
 	popc
+ENDM
+
+MACRO _hf_byte
+	if !_hf_n && !_hf_start && !_hf_descs
+		db \1
+	else
+		if !_hf_n
+			:
+		endc
+		DEF _hf_start = 0
+		DEF _hfb_{d:_hf_n} = \1
+		DEF _hf_n += 1
+		if (\1) == "@" || (\1) == "<DONE>" || (\1) == "<PROMPT>"
+			if DEF(HUFFMAN_CORPUS)
+				; printed a byte at a time: RGBDS 0.7 strings are 255 characters at most
+				print "HRAW "
+				for _hp, _hf_n
+					print "{02X:_hfb_{d:_hp}}"
+				endr
+				println ""
+				DEF _hf_n = 0
+			else
+				_hf_emit
+			endc
+		endc
+	endc
+ENDM
+
+MACRO _hf_emit
+; Write the buffered segment: find the fewest bits by working backwards (a
+; multi-letter token wins a tie, the shorter of two), then compare with raw.
+	assert @ == :-, "text segment interrupted by other data"
+; A segment ending in "<DONE>" or "<PROMPT>" is stored ending in "@", followed by
+; the terminator as a plain byte ("<PROMPT>" in a command of its own, so it still
+; waits for a button). The decoder then ends the string like any other, and
+; DoTextUntilTerminator finds the terminator right after the stream: a script
+; with inline text (writethistext) goes on after it, as with uncompressed text.
+	DEF _hq = _hf_n - 1
+	DEF _hf_term = _hfb_{d:_hq}
+	DEF _hf_trail = 0
+	if _hf_term == "<DONE>"
+		DEF _hf_trail = 1
+	elif _hf_term == "<PROMPT>"
+		DEF _hf_trail = 2
+	endc
+	if _hf_trail
+		DEF _hfb_{d:_hq} = "@"
+	endc
+	DEF _hfC_{d:_hf_n} = 0
+	for _hp, _hf_n - 1, -1, -1
+		if _hp
+			DEF _hq = _hp - 1
+			DEF _hf_pb = _hfb_{d:_hq}
+		else
+			DEF _hf_pb = " "
+		endc
+		DEF _hf_ctx = _hfc_{02X:_hf_pb}
+		DEF _hf_b = _hfb_{d:_hp}
+		DEF _hq = _hp + 1
+		; one character: its literal code, or escape + 8 bits
+		DEF _hf_best = _hfn_{d:_hf_ctx}_FF + 8 + _hfC_{d:_hq}
+		DEF _hf_tok = -1
+		DEF _hf_span = 1
+		if DEF(_hfl_{02X:_hf_b})
+			DEF _hf_t = _hfl_{02X:_hf_b}
+			if DEF(_hfn_{d:_hf_ctx}_{02X:_hf_t})
+				DEF _hf_c = _hfn_{d:_hf_ctx}_{02X:_hf_t} + _hfC_{d:_hq}
+				if _hf_c < _hf_best
+					DEF _hf_best = _hf_c
+					DEF _hf_tok = _hf_t
+				endc
+			endc
+		endc
+		; multi-letter tokens starting here
+		DEF _hf_lit = 1
+		REDEF _hf_key EQUS "{02X:_hf_b}"
+		if DEF(_hfp_{_hf_key})
+			DEF _hf_stop = _hf_n
+		else
+			DEF _hf_stop = _hp + 1
+		endc
+		for _hk, _hp + 1, _hf_stop
+			DEF _hf_bk = _hfb_{d:_hk}
+			REDEF _hf_key EQUS "{_hf_key}{02X:_hf_bk}"
+			if DEF(_hfm_{_hf_key})
+				DEF _hf_t = _hfm_{_hf_key}
+				if DEF(_hfn_{d:_hf_ctx}_{02X:_hf_t})
+					DEF _hq = _hk + 1
+					DEF _hf_c = _hfn_{d:_hf_ctx}_{02X:_hf_t} + _hfC_{d:_hq}
+					if _hf_c < _hf_best || (_hf_c == _hf_best && _hf_lit)
+						DEF _hf_best = _hf_c
+						DEF _hf_tok = _hf_t
+						DEF _hf_span = _hk + 1 - _hp
+						DEF _hf_lit = 0
+					endc
+				endc
+			endc
+			if !DEF(_hfp_{_hf_key})
+				break
+			endc
+		endr
+		DEF _hfC_{d:_hp} = _hf_best
+		DEF _hfT_{d:_hp} = _hf_tok
+		DEF _hfS_{d:_hp} = _hf_span
+	endr
+	if DEF(HUFFMAN_LOG)
+		print "HSEG "
+		for _hp, _hf_n - 1
+			print "{02X:_hfb_{d:_hp}}"
+		endr
+		DEF _hf_v = _hf_term & $ff
+		print "{02X:_hf_v} "
+	endc
+	if 1 + (_hfC_0 + 7) / 8 + _hf_trail < _hf_n
+		_hf_db "<CTXT>"
+		DEF _hf_acc = 0
+		DEF _hf_bits = 0
+		DEF _hp = 0
+		rept _hf_n
+			if _hp == _hf_n
+				break
+			endc
+			if _hp
+				DEF _hq = _hp - 1
+				DEF _hf_pb = _hfb_{d:_hq}
+			else
+				DEF _hf_pb = " "
+			endc
+			DEF _hf_ctx = _hfc_{02X:_hf_pb}
+			DEF _hf_t = _hfT_{d:_hp}
+			if _hf_t < 0
+				DEF _hf_b = _hfb_{d:_hp}
+				DEF _hf_len = _hfn_{d:_hf_ctx}_FF + 8
+				DEF _hf_code = _hfk_{d:_hf_ctx}_FF << 8 | _hf_b
+			else
+				DEF _hf_len = _hfn_{d:_hf_ctx}_{02X:_hf_t}
+				DEF _hf_code = _hfk_{d:_hf_ctx}_{02X:_hf_t}
+			endc
+			DEF _hf_acc = _hf_acc << _hf_len | _hf_code
+			DEF _hf_bits += _hf_len
+			rept _hf_bits / 8
+				DEF _hf_bits -= 8
+				_hf_db _hf_acc >> _hf_bits & $ff
+			endr
+			DEF _hf_acc &= (1 << _hf_bits) - 1
+			DEF _hp += _hfS_{d:_hp}
+		endr
+		if _hf_bits
+			_hf_db _hf_acc << (8 - _hf_bits) & $ff
+		endc
+		if _hf_trail == 2
+			_hf_db TX_START
+		endc
+		if _hf_trail
+			_hf_db _hf_term
+		endc
+	else
+		if _hf_trail
+			DEF _hq = _hf_n - 1
+			DEF _hfb_{d:_hq} = _hf_term
+		endc
+		for _hp, _hf_n
+			_hf_db _hfb_{d:_hp}
+		endr
+	endc
+	if DEF(HUFFMAN_LOG)
+		println ""
+	endc
+	DEF _hf_n = 0
+ENDM
+
+MACRO _hf_db
+	db \1
+	if DEF(HUFFMAN_LOG)
+		DEF _hf_v = (\1) & $ff
+		print "{02X:_hf_v}"
+	endc
 ENDM
 
 DEF text   EQUS "dialog_db TX_START,"    ; Start writing text.
@@ -13,10 +244,10 @@ DEF line   EQUS "dialog_db \"<LINE>\","  ; Start writing at the bottom line.
 DEF page   EQUS "dialog_db \"@\","       ; Start a new Pokédex page.
 DEF para   EQUS "dialog_db \"<PARA>\","  ; Start a new paragraph.
 DEF cont   EQUS "dialog_db \"<CONT>\","  ; Scroll to the next line.
-DEF done   EQUS "db \"<DONE>\""   ; End a text box.
-DEF prompt EQUS "db \"<PROMPT>\"" ; Prompt the player to end a text box (initiating some other event).
-DEF feed   EQUS "db \"<LF>\","    ; Text on next line with no gap.
-DEF roll   EQUS "db \"<SCROLL>\"," ; _ContTextNoPause
+DEF done   EQUS "dialog_db \"<DONE>\""   ; End a text box.
+DEF prompt EQUS "dialog_db \"<PROMPT>\"" ; Prompt the player to end a text box (initiating some other event).
+DEF feed   EQUS "dialog_db \"<LF>\","    ; Text on next line with no gap.
+DEF roll   EQUS "dialog_db \"<SCROLL>\"," ; _ContTextNoPause
 
 ; TextCommands indexes (see home/text.asm)
 	const_def

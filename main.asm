@@ -745,9 +745,6 @@ SECTION "GG Dungeon Bag", ROMX
 INCLUDE "engine/events/gg_dungeon_bag.asm"
 
 
-SECTION "Text Dictionary", ROMX
-INCLUDE "data/text/text_dictionary.asm"
-
 SECTION "Item Icon Engine", ROMX
 INCLUDE "engine/items/item_icons.asm"
 
@@ -764,3 +761,7 @@ INCLUDE "engine/gfx/status_icons.asm"
 
 SECTION "Reward Cooldowns", ROMX
 INCLUDE "engine/overworld/cooldown.asm"
+
+
+SECTION "Huffman Text", ROMX
+INCLUDE "engine/text/huffman.asm"

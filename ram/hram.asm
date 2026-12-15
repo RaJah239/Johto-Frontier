@@ -11,7 +11,8 @@ hRTCHours::   db
 hRTCMinutes:: db
 hRTCSeconds:: db
 
-	ds 2
+; Huffman text decoder state (engine/text/huffman.asm, home/text.asm)
+hHfBuf:: ds 2 ; the character being printed, "<HFCONT>"
 
 hHours:: db
 	ds 1
@@ -20,7 +21,7 @@ hMinutes:: db
 hSeconds:: db
 	ds 1
 
-	ds 1
+hHfBits:: db ; Huffman text: bits left in the current source byte
 
 hVBlankCounter:: db
 
@@ -31,7 +32,7 @@ hVBlank:: db
 hMapEntryMethod:: db
 
 hMenuReturn:: db
-hUnusedByte:: db
+hHfBank:: db ; Huffman text: the source's bank
 
 hJoypadReleased:: db
 hJoypadPressed::  db
@@ -139,7 +140,7 @@ hLastTalked:: db
 hRandomAdd:: db
 hRandomSub:: db
 
-hUnusedBackup:: db
+hHfSrcLo:: db ; Huffman text: next source byte (low)
 
 hBattleTurn::
 ; Which trainer's turn is it? 0: player, 1: opponent trainer
@@ -147,7 +148,7 @@ hBattleTurn::
 
 hCGBPalUpdate:: db
 hCGB::          db
-	db ; reserved
+hHfSrcHi:: db ; Huffman text: next source byte (high)
 
 hDMATransfer:: db
 hSystemBooted:: db

@@ -330,7 +330,7 @@ Route8TrainerTips2Text:
 	cont "caves and certain"
 	cont "landmarks."
 	
-	text "Teleport returns"
+	para "Teleport returns"
 	line "you to the last"
 	cont "#mon Center"
 	cont "visited regardless"

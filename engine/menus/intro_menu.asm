@@ -118,15 +118,11 @@ _ResetWRAM:
 	xor a
 	call ByteFill
 
-	ldh a, [rLY]
-	ldh [hUnusedBackup], a
 	call DelayFrame
 	call Random
 	ldh a, [hRandomSub]
 	ld [wPlayerID], a
 
-	ldh a, [rLY]
-	ldh [hUnusedBackup], a
 	call DelayFrame
 	call Random
 	ldh a, [hRandomAdd]
@@ -1181,9 +1177,8 @@ Copyright:
 	jmp PlaceTileString ; raw tile indices, not text
 
 ; The screen is made of pre-rendered tiles, so the string holds raw tile
-; indices. They are kept at $80 and up: PlaceNextChar feeds every byte below
-; TEXT_DICT_LIMIT ($80) through the text dictionary, which would otherwise
-; expand these tile numbers into garbage (see constants/text_dict_charmap.asm).
+; indices, printed with PlaceTileString (PlaceString would treat control
+; character values as controls).
 CopyrightString:
 	; ©1995-2001 Nintendo
 	db   $80, $81, $82, $83, $84, $85, $86

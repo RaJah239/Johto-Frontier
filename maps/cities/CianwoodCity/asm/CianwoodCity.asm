@@ -146,7 +146,7 @@ CianwoodCityChucksWife:
 		line "many times as you"
 		cont "want."
 
-		text "Teach Fly to your"
+		para "Teach Fly to your"
 		line "#mon."
 
 		para "You will be able"

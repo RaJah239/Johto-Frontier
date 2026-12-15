@@ -3,6 +3,8 @@
 ; Control characters (see home/text.asm)
 
 	charmap "<NULL>",    $00
+	charmap "<CTXT>",    $01 ; Huffman-compressed text follows (engine/text/huffman.asm)
+	charmap "<HFCONT>",  $02 ; decode the next character (used by the decoder only)
 	charmap "<PLAY_G>",  $14 ; "<PLAYER>くん" or "<PLAYER>ちゃん"; same as "<PLAYER>" in English
 	charmap "<CR>",      $16
 	charmap "<BSP>",     $1f ; breakable space (usually " ", or "<LF>" on the Town Map)
@@ -419,6 +421,3 @@
 	charmap "７", $fd
 	charmap "８", $fe
 	charmap "９", $ff
-
-; Dialogue charmap for text compression (generated)
-INCLUDE "constants/text_dict_charmap.asm"

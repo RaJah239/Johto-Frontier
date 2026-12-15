@@ -33,6 +33,10 @@ checks the top ROM bank, symbol lookup, a title hook, and save-state support. Th
 banked ROM and WRAM reads, WRAM writes, state restore, a PNG screenshot, the
 opening, all three starters, and outdoor movement.
 
+## Text compression
+
+Dialogue is Huffman-compressed (	ools/huffman.py, engine/text/huffman.asm). After large text changes, retrain with `python3 tools/huffman.py` (needs `rgbasm` on the PATH or `RGBDS=<dir>/`), rebuild, then check every segment with `python3 tools/huffman.py verify johtofrontier.gbc`. `tests/emulator/test_huffman_text.py` (part of `make test`) checks that compressed ROM text prints what the tables decode, and that a `<CTXT>`/`<HFCONT>` byte in a RAM string is a plain tile. Inline script text (`writethistext`) continuing after a compressed segment is covered by the opening in `test_smoke.py`.
+
 ## Initial Phase 2 regressions
 
 ```sh

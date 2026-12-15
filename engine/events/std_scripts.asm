@@ -89,8 +89,9 @@ SlowpokeScript:
 	writethistext
 		text "Slowpoke: …"
 
-		para "<……> <……> <……>"
-		pause 20
+		para "<……> <……> <……>@"
+		text_pause
+		text_start
 		done
 	writethistext
 		text "<……> <……>Yawn?"
