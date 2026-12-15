@@ -1,5 +1,6 @@
 # Johto Frontier — Development Rules
 
+- use `/caveman` at the start of all new sessions
 - Follow existing conventions. Use `jmp` instead of `jp`; optimise to `jr` where valid. Replace `farcall` + `ret` with `farjp` where safe.
 - Prioritise correctness, speed and ROM/WRAM efficiency. Preserve unrelated behaviour and edits.
 - Inspect relevant files only; avoid unnecessary refactoring and dependencies.
