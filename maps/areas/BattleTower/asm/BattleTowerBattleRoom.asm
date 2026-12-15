@@ -1,7 +1,20 @@
+BattleTowerBattleRoom_MapEvents:
+	def_warp_events
+	warp_event  3,  7, BATTLE_TOWER_HALLWAY, 4
+	warp_event  4,  7, BATTLE_TOWER_HALLWAY, 4
+
+	def_coord_events
+
+	def_bg_events
+
+	def_object_events
+	object_event  4,  0, SPRITE_YOUNGSTER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, ObjectEvent, EVENT_BATTLE_TOWER_BATTLE_ROOM_YOUNGSTER
+	object_event  1,  6, SPRITE_RECEPTIONIST, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, ObjectEvent, -1
+
 	object_const_def
 	const BATTLETOWERBATTLEROOM_YOUNGSTER
 	const BATTLETOWERBATTLEROOM_RECEPTIONIST
-; TODOTEXT to optimise this eventually
+
 BattleTowerBattleRoom_MapScripts:
 	def_scene_scripts
 	scene_script BattleTowerBattleRoomEnterScene, SCENE_BATTLETOWERBATTLEROOM_ENTER
@@ -126,32 +139,8 @@ Script_FailedBattleTowerChallenge:
 	special BattleTowerFade
 	warpfacing UP, BATTLE_TOWER_1F, 7, 7
 
-	; determine mirror mode first
-	callasm CheckCopyEnemyPartyFlag
-	iftrue .mirror_mode
-
-.normal_mode
-	callasm CheckHardModeASM
-	iftrue .normal_hard
-
 	callasm ResetBattleTowerPoints
-	sjump .finish
 
-.normal_hard
-	callasm ResetHardModeBattleTowerPoints
-	sjump .finish
-
-.mirror_mode
-	callasm CheckHardModeASM
-	iftrue .mirror_hard
-
-	callasm ResetBattleTowerRandomModePoints
-	sjump .finish
-
-.mirror_hard
-	callasm ResetBattleTowerRandomModeHardModePoints
-
-.finish
 	; give back player their party
 	setval 0
 	writemem wCopyEnemyParty
@@ -165,100 +154,13 @@ Script_FailedBattleTowerChallenge:
 	writetext Text_ThanksForVisiting
 	waitendtext
 
-ResetBattleTowerRandomModePoints:
-	; determine mode and pick WRAM pointer
-	CheckEventFlag EVENT_BATTLE_TOWER_INVERSE_MODE
-	jr nz, .inverse
-
-	CheckEventFlag EVENT_BATTLE_TOWER_TRICK_ROOM_MODE
-	jr nz, .trick_room
-
-.normal
-	ld hl, wBattleTowerRandomModeNormalPoints
-	jr .set_zero
-
-.inverse
-	ld hl, wBattleTowerRandomModeInversePoints
-	jr .set_zero
-
-.trick_room
-	ld hl, wBattleTowerRandomModeTrickRoomPoints
-
-.set_zero
-	ld a, 0
-	ld [hl], a
-	ret
-
 ResetBattleTowerPoints:
-	; determine mode and pick WRAM pointer
-	CheckEventFlag EVENT_BATTLE_TOWER_INVERSE_MODE
-	jr nz, .inverse
-
-	CheckEventFlag EVENT_BATTLE_TOWER_TRICK_ROOM_MODE
-	jr nz, .trick_room
-
-.normal
+	call GetBattleTowerPointsSlot
+	ld e, a
+	ld d, 0
 	ld hl, wBattleTowerNormalPoints
-	jr .set_zero
-
-.inverse
-	ld hl, wBattleTowerInversePoints
-	jr .set_zero
-
-.trick_room
-	ld hl, wBattleTowerTrickRoomPoints
-
-.set_zero
-	ld a, 0
-	ld [hl], a
-	ret
-
-ResetBattleTowerRandomModeHardModePoints:
-	; determine mode and pick WRAM pointer
-	CheckEventFlag EVENT_BATTLE_TOWER_INVERSE_MODE
-	jr nz, .inverse
-
-	CheckEventFlag EVENT_BATTLE_TOWER_TRICK_ROOM_MODE
-	jr nz, .trick_room
-
-.normal
-	ld hl, wBattleTowerRandomModeHardModeNormalPoints
-	jr .set_zero
-
-.inverse
-	ld hl, wBattleTowerRandomModeHardModeInversePoints
-	jr .set_zero
-
-.trick_room
-	ld hl, wBattleTowerRandomModeHardModeTrickRoomPoints
-
-.set_zero
-	ld a, 0
-	ld [hl], a
-	ret
-
-ResetHardModeBattleTowerPoints:
-	; determine mode and pick WRAM pointer
-	CheckEventFlag EVENT_BATTLE_TOWER_INVERSE_MODE
-	jr nz, .inverse
-
-	CheckEventFlag EVENT_BATTLE_TOWER_TRICK_ROOM_MODE
-	jr nz, .trick_room
-
-.normal
-	ld hl, wBattleTowerHardModeNormalPoints
-	jr .set_zero
-
-.inverse
-	ld hl, wBattleTowerHardModeInversePoints
-	jr .set_zero
-
-.trick_room
-	ld hl, wBattleTowerHardModeTypelessPoints
-
-.set_zero
-	ld a, 0
-	ld [hl], a
+	add hl, de
+	ld [hl], d
 	ret
 
 Script_BeatenAllTrainers:
@@ -274,16 +176,3 @@ Text_BattleFactoryAdjustParty:
 	text "Adjust your party"
 	line "before continuing?"
 	done
-
-BattleTowerBattleRoom_MapEvents:
-	def_warp_events
-	warp_event  3,  7, BATTLE_TOWER_HALLWAY, 4
-	warp_event  4,  7, BATTLE_TOWER_HALLWAY, 4
-
-	def_coord_events
-
-	def_bg_events
-
-	def_object_events
-	object_event  4,  0, SPRITE_YOUNGSTER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, ObjectEvent, EVENT_BATTLE_TOWER_BATTLE_ROOM_YOUNGSTER
-	object_event  1,  6, SPRITE_RECEPTIONIST, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, ObjectEvent, -1
