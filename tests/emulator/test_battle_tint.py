@@ -65,6 +65,26 @@ def test_weather_tints_a_real_battle(town_state):
         assert battle_color0s(game)[7] == rgb15(WHITE)
 
 
+def attr_pal(game, x, y):
+    # the palette the screen shows (VRAM bank 1 of the BG map), not wAttrmap:
+    # ApplyTilemap doesn't send attributes in battle
+    return game.gb.memory[1, 0x9800 + y * 32 + x] & 7
+
+
+def test_move_info_box_is_not_tinted(town_state):
+    PAL_PLAYER, PAL_TEXT = 0, 7
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game, enemy_species=0xD9)  # sandstorm tints the scene
+        game.tick(120)
+        assert attr_pal(game, 5, 9) == PAL_PLAYER
+        game.press("a", 2, 60)  # Fight: the move menu with its info box
+        box = {(x, y) for x in range(11) for y in range(8, 13)}
+        assert all(attr_pal(game, x, y) == PAL_TEXT for x, y in box)
+        game.press("b", 2, 120)  # back to the battle menu: the HUD palettes return
+        assert attr_pal(game, 5, 9) == PAL_PLAYER
+
+
 def test_battle_tint_defaults_on():
     with Game() as game:
         reach_town(game)

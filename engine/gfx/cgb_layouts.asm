@@ -183,6 +183,41 @@ _CGB_FinishBattleScreenLayout:
 	call PrepareBattleScreenLayout
 	jmp ApplyAttrmap
 
+SetBattleMoveBoxPal::
+; The move info box is drawn over the player's HUD palette, whose background
+; is tinted. While a tint is on, give the box's cells the textbox palette
+; instead (RestoreBattleScreenAttrs puts the HUD's back).
+; ApplyTilemap doesn't send attributes in battle, so they are sent here,
+; once: not again while the cursor moves between moves.
+	call GetBattleTintIndex
+	and a
+	ret z
+	ld a, [wBattleMoveBoxPal]
+	and a
+	ret nz
+	inc a
+	ld [wBattleMoveBoxPal], a
+	ld a, [wTextboxFlags]
+	bit DAMAGE_INFO_F, a
+	hlcoord 0, 8, wAttrmap
+	lb bc, 5, 11
+	jr z, .fill
+	hlcoord 0, 7, wAttrmap ; Damage Info: one row taller
+	inc b
+.fill
+	ld a, PAL_BATTLE_BG_TEXT
+	call FillBoxCGB
+	jmp ApplyAttrmap
+
+RestoreBattleScreenAttrs::
+; Rebuild the battle screen's BG attributes when the move menu has closed.
+	ld a, [wBattleMoveBoxPal]
+	and a
+	ret z
+	xor a
+	ld [wBattleMoveBoxPal], a
+	jr _CGB_FinishBattleScreenLayout
+
 PrepareBattleInfoScreen::
 ; Prepare the battle palettes and attributes without exposing them over Info.
 ; The caller publishes the restored battle tiles and attributes together.

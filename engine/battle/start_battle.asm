@@ -20,6 +20,7 @@ SetBattleTint:
 	xor a
 	ld [wBattleWeather], a
 	ld [wBattleTint], a ; BATTLE_TINT_NONE
+	ld [wBattleMoveBoxPal], a
 	ld a, [wOptions5]
 	bit NO_BATTLE_TINT, a
 	ret nz

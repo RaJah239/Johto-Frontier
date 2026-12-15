@@ -3545,6 +3545,8 @@ SECTION "Battle Tint", WRAM0
 wBattleTint:: db
 ; the BattleTintColors entry the palettes were last loaded with (RefreshBattleTint)
 wBattleTintApplied:: db
+; set while the move info box has the textbox palette (SetBattleMoveBoxPal)
+wBattleMoveBoxPal:: db
 
 ; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
 SECTION "Magic Bounce", WRAM0

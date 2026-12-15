@@ -44,6 +44,7 @@ _MoveInfoBox:
 	inc b
 .got_box
 	call Textbox
+	farcall SetBattleMoveBoxPal ; keeps the Battle Tint off the box
 
 	ld a, [wPlayerDisableCount]
 	and a

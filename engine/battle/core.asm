@@ -461,6 +461,7 @@ ParsePlayerAction:
 	push af
 	call SafeLoadTempTilemapToTilemap
 	farcall BattleMoveIcons_Hide
+	farcall RestoreBattleScreenAttrs
 	call UpdateBattleHuds
 	ld a, [wCurPlayerMove]
 	cp STRUGGLE
