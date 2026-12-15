@@ -517,6 +517,7 @@ TryLoadSaveFile:
 	call LoadStorageSystem
 	call LoadFakeRTC
 	farcall SweepCooldowns
+	farcall SweepPhoneList
 
 	; Just in case
 	call WriteBackupSave
@@ -532,6 +533,7 @@ TryLoadSaveFile:
 	call LoadStorageSystem
 	call LoadFakeRTC
 	farcall SweepCooldowns
+	farcall SweepPhoneList
 	call SaveGameData
 	and a
 	ret

@@ -2995,11 +2995,11 @@ wPoisonStepCount:: db
 wHappinessStepCount:: db
 	ds 1
 
-wParkBallsRemaining::
-
 wPhoneList:: ds CONTACT_LIST_SIZE + 1
 
-	ds 29
+wParkBallsRemaining:: db
+
+	ds 28
 
 wRepelType:: db
 

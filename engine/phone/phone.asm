@@ -39,6 +39,22 @@ CheckCellNum::
 	scf
 	ret
 
+SweepPhoneList::
+; Clear contact IDs that are not in PhoneContacts. Saves made while Park Balls
+; shared wPhoneList[0] hold the ball count there.
+	ld hl, wPhoneList
+	ld b, CONTACT_LIST_SIZE
+.loop
+	ld a, [hl]
+	cp NUM_PHONE_CONTACTS + 1
+	jr c, .next
+	ld [hl], 0
+.next
+	inc hl
+	dec b
+	jr nz, .loop
+	ret
+
 Phone_FindOpenSlot:
 	call GetRemainingSpaceInPhoneList
 	ld b, a
