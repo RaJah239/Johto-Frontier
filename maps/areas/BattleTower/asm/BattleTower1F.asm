@@ -643,13 +643,9 @@ Text_BattleTower_LeftWithoutSaving:
 	cont "the Battle Room."
 
 	para "I'm awfully sorry,"
-	line "but your challenge"
+	line "but your streak"
 	cont "will be declared"
 	cont "invalid."
-	
-	para "I hope you didn't"
-	line "reset to stave off"
-	cont "a loss…"
 	done
 
 Text_YourMonWillBeHealedToFullHealth:
