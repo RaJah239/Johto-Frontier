@@ -56,22 +56,22 @@ HelpGuyText:
 	text "Hi! We're your"
 	line "one-stop #-"
 	cont "solution!"
-	
+
 	para "The man wearing"
 	line "the hat, changes"
 	cont "nicknames."
 
 	para "Next to him, he"
 	line "deletes moves."
-	
+
 	para "The man above"
 	line "gramps teaches"
 	cont "forgotten moves…"
 	cont "for a fee!"
-	
+
 	para "Gramps tells of"
 	line "#mon swarms."
-	
+
 	para "And me? I'm here"
 	line "to help too!"
 	done
@@ -87,7 +87,6 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 	promptbutton
 	random 27
-.resample:
 	ifequal  0, .Bagon
 	ifequal  1, .Bellsprout
 	ifequal  2, .KoffingSwarmCharmander
@@ -114,8 +113,14 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 	ifequal 23, .SneaslerSwarmTogepi
 	ifequal 24, .FlaaffySwarmTorchic
 	ifequal 25, .GligarSwarmTotodile
-	ifequal 26, .DonphanSwarmTurtwig
-	sjump .resample
+	; 26 falls through: random 27 never exceeds 26
+.DonphanSwarmTurtwig:
+	swarm ROUTE_17
+	jumpthisopenedtext
+		text "There's a swarm of"
+		line "Donphan at"
+		cont "Route 17!"
+		done
 
 ; second swarm in same route example
 ;.Gible:
@@ -335,21 +340,12 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		cont "Route 14!"
 		done
 
-.DonphanSwarmTurtwig:
-	swarm ROUTE_17
-	jumpthisopenedtext
-		text "There's a swarm of"
-		line "Donphan at"
-		cont "Route 17!"
-		done
-
-
 .skiprandomswarm
 	writethistext
 		text "You forgot which"
 		line "#mon is swarm-"
 		cont "ing?"
-		
+
 		para "Me too! I'm old."
 
 		para "Luckily, it's in"
@@ -382,7 +378,7 @@ GoldenrodPokeBrosHouseSwarmPokemonBook:
 		cont "all have a 30<%>"
 		cont "chance to flee"
 		cont "each turn."
-	
+
 		para "Read the list?"
 		done
 	yesorno
