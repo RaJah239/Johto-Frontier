@@ -205,10 +205,16 @@ SplitFollowerOutline:
 	ret
 
 HidePartyFollower::
+	ld a, [wFollowerBallTimer]
+	push af
 	xor a
 	ld hl, wFollowerBallTimer
 	ld bc, wPartyFollowerEnd - wFollowerBallTimer
-	jmp ByteFill
+	call ByteFill
+	pop af
+	and a
+	ret z
+	farjp RefreshFollowerPal
 
 ; Advance once per overworld tick, never during extra menu redraws.
 StepPartyFollower::
@@ -231,6 +237,7 @@ StepPartyFollower::
 	ld a, [wFollowerVisible]
 	and a
 	call z, HidePartyFollower
+	farcall RefreshFollowerPal
 .step
 	ld a, [wFollowerTrailActive]
 	and a
@@ -426,7 +433,11 @@ StepPartyFollower::
 	ld [wFollowerDirection], a
 	ld a, 1
 	ld [wFollowerVisible], a
-	farjp CheckForUsedObjPals
+	farcall CheckForUsedObjPals
+	ld a, [wFollowerBallTimer]
+	and a
+	ret z
+	farjp RefreshFollowerPal
 .water
 	ld a, 1
 	ld [wFollowerInBall], a
@@ -437,7 +448,7 @@ StepPartyFollower::
 	ld [wFollowerVisible], a
 	ld a, FOLLOWER_BALL_FRAMES
 	ld [wFollowerBallTimer], a
-	ret
+	farjp RefreshFollowerPal
 
 ; Walking ledges take 32 ticks; running ledges take 16 without snapping.
 ; Queue completed player steps while airborne so turns are replayed in
@@ -720,12 +731,14 @@ OpenFollowerBall:
 AnimateFollowerBall:
 	ld a, FOLLOWER_BALL_FRAMES
 	ld [wFollowerBallTimer], a
+	farcall RefreshFollowerPal
 .loop
 	call UpdateSprites
 	call DelayFrame
 	ld hl, wFollowerBallTimer
 	dec [hl]
 	jr nz, .loop
+	farcall RefreshFollowerPal
 	jmp UpdateSprites
 
 ; Return the follower's OAM x in d and y in e.

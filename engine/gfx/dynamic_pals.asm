@@ -175,6 +175,36 @@ AllocateFollowerPalette:
 	ld [wFollowerPalette], a
 	ret
 
+; Reload the follower's slot after its ball starts or ends, so it shows the
+; Poke Ball or the species colours. Change nothing if another sprite has it.
+RefreshFollowerPal::
+	ld a, [wFollowerPalette]
+	cp NUM_OVERWORLD_OBJ_PALETTES
+	ret nc
+	ld c, a
+	ld b, 0
+	ld hl, wLoadedObjPal0
+	add hl, bc
+	ld a, [hl]
+	cp PAL_OW_FOLLOWER
+	ret nz
+	ld a, [wPalFlags]
+	bit DISABLE_DYN_PAL_F, a
+	jr z, .load
+	; Load it when updates resume.
+	ld [hl], -1
+	ret
+.load
+	ld a, PAL_OW_FOLLOWER
+	ld [wNeededPalIndex], a
+	ld a, c
+	ld hl, wOBPals1
+	ld bc, 1 palettes
+	call AddNTimes
+	ld d, h
+	ld e, l
+	jmp CopySpritePal
+
 ScanObjectStructPals:
 	ld de, wObjectStructs
 	ld b, NUM_OBJECT_STRUCTS

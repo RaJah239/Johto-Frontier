@@ -67,6 +67,33 @@ def test_follower_palette_is_built_from_species_colors():
         assert len(seen) > 3, seen
 
 
+def test_follower_slot_has_poke_ball_colors_while_ball_is_shown():
+    pal_index = follower_pal_index()
+    with Game() as game:
+        reach_town(game)
+        game.tick(60)
+        flags = game.read("wPalFlags")[0] | 1 << USE_DAYTIME_PAL_F
+        game.write("wPalFlags", bytes((flags,)))
+        species, slot, _, species_pal = load_follower(game, 1, NORMAL_DVS)
+        assert slot < NUM_OVERWORLD_OBJ_PALETTES
+
+        def slot_colors():
+            raw = game.read("wOBPals1", 8 * 8)[slot * 8:slot * 8 + 8]
+            return tuple(raw[i] | raw[i + 1] << 8 for i in range(0, 8, 2))
+
+        game.write("wFollowerBallTimer", b"\x0c")
+        call_rom_routine(game, "RefreshFollowerPal")
+        ball = slot_colors()
+        assert ball[1] == DAY_WHITE
+        assert ball[2] == 31 | 7 << 5 | 1 << 10  # day poke ball red
+        assert ball != species_pal
+        assert game.read("wLoadedObjPal0", 8)[slot] == pal_index
+
+        game.write("wFollowerBallTimer", b"\x00")
+        call_rom_routine(game, "RefreshFollowerPal")
+        assert slot_colors() == species_pal
+
+
 def test_follower_palette_uses_its_preferred_slot():
     with Game() as game:
         reach_town(game)
