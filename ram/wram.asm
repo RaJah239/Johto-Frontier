@@ -137,7 +137,7 @@ wPalFlags:: db
 ; Song ID saved from the Music Player; replaces the battle theme while set.
 wPersistentBattleMusicOverride:: ds 2
 
-wAutoWildEnabled:: db ; the player's choice (prototype: set by hand)
+	ds 1
 wAutoWildActive::  db ; this battle is being played by the AI until a button is pressed
 wPrevDexEntry:: db
 wDisableTextAcceleration:: db
@@ -1546,6 +1546,7 @@ wOptions5::
 ; bit 4: real time clock on/off (NO_RTC set = the game's own clock)
 ; bit 5: time of day tint on/off (NO_TOD_TINT set = always daytime colors)
 ; bit 6: battle time of day tint on/off (NO_BATTLE_TINT set = always day colors)
+; bit 7: wild battles Manual/Auto (AUTO_WILD set = the AI fights them)
 	db
 
 ; Time buffer, for counting the amount of time since

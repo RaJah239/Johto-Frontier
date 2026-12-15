@@ -5,8 +5,10 @@ import pytest
 from battle_setup import start_wild_battle
 from harness import Game
 from opening import reach_town
+from test_battle import call_rom_routine
 
 GROWL, TACKLE, HYPER_BEAM = 0x53, 0xDE, 0x64
+AUTO_WILD = 0x80  # wOptions5 bit 7
 
 
 @pytest.fixture(scope="module")
@@ -34,7 +36,7 @@ def test_ai_picks_the_strongest_move_and_presses_the_real_menus(town_state):
     with Game() as game:
         game.load_state(town_state)
         lead_moves(game, (GROWL, TACKLE, HYPER_BEAM, GROWL))
-        game.write("wAutoWildEnabled", b"\x01")
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
         start_wild_battle(game, menu_step=3)
         wait_for_stream(game)
         assert game.read("wAutoWildActive") == b"\x01"
@@ -61,7 +63,7 @@ def test_real_button_press_hands_control_back(town_state):
     with Game() as game:
         game.load_state(town_state)
         lead_moves(game, (GROWL, TACKLE, HYPER_BEAM, GROWL))
-        game.write("wAutoWildEnabled", b"\x01")
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
         start_wild_battle(game, menu_step=3)
         wait_for_stream(game)
         assert game.read("wInputType") == b"\xff"
@@ -83,3 +85,15 @@ def test_manual_mode_leaves_the_menus_alone(town_state):
         assert game.read("wInputType") == b"\x00"
         game.tick(300)
         assert pp(game) == [10, 10, 10, 10]
+
+
+@pytest.mark.parametrize("button, bit_after", [(0x10, AUTO_WILD), (0x20, AUTO_WILD), (0x00, 0)],
+                         ids=["right", "left", "no-press"])
+def test_wild_encounters_option_toggles_on_left_or_right(town_state, button, bit_after):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wOptions5", b"\x00")
+        game.gb.memory[game.symbol("hJoyPressed")[1]] = button
+        call_rom_routine(game, "Options_WildEncounters")
+        assert game.read("wOptions5")[0] & AUTO_WILD == bit_after
+        assert game.read("wOptions5")[0] & ~AUTO_WILD == 0  # other options untouched

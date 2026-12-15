@@ -1,6 +1,6 @@
-DEF NUM_OPTIONS EQU 39
+DEF NUM_OPTIONS EQU 40
 DEF OPTIONS_VISIBLE_ROWS EQU 7
-DEF EXPERIENCE_OPTION EQU 24
+DEF EXPERIENCE_OPTION EQU 25
 DEF EXPERIENCE_DESCRIPTION_PAGES EQU 5
 DEF DESCRIPTION_BOX_Y EQU SCREEN_HEIGHT - 4
 DEF DESCRIPTION_TEXT_Y EQU DESCRIPTION_BOX_Y + 1
@@ -156,6 +156,7 @@ OptionsMenu_DrawLabels:
 	dw .RealTimeClock
 	dw .RunningShoes
 	dw .MinimalDialogue
+	dw .WildEncounters
 	dw .TimeOfDayTint
 	dw .BattleTint
 	dw .WeatherEffects
@@ -198,6 +199,7 @@ OptionsMenu_DrawLabels:
 .RealTimeClock:    db "Real Time Clock@"
 .RunningShoes:     db "Running Shoes@"
 .MinimalDialogue:  db "Dialogue/Text@"
+.WildEncounters:   db "Wild Encounters@"
 .TimeOfDayTint:    db "Time Tint@"
 .BattleTint:       db "Battle Tint@"
 .WeatherEffects:   db "Weather Effects@"
@@ -266,6 +268,7 @@ GetOptionPointer:
 	dw Options_RealTimeClock
 	dw Options_RunningShoes
 	dw Options_MinimalDialogue
+	dw Options_WildEncounters
 	dw Options_TimeOfDayTint
 	dw Options_BattleTint
 	dw Options_WeatherEffects
@@ -1011,6 +1014,30 @@ Options_DamageInfo:
 
 .Off: db "Off@"
 .On:  db "On @"
+
+Options_WildEncounters:
+; The AI plays wild battles (AUTO_WILD set = Auto)
+	ld hl, wOptions5
+	ldh a, [hJoyPressed]
+	and D_LEFT | D_RIGHT
+	jr z, .Display
+	ld a, [hl]
+	xor 1 << AUTO_WILD
+	ld [hl], a
+.Display:
+	ld de, .Manual
+	ld a, [wOptions5]
+	bit AUTO_WILD, a
+	jr z, .Place
+	ld de, .Auto
+.Place:
+	call OptionsMenu_PlaceValue
+	call PlaceString
+	and a
+	ret
+
+.Manual: db "Manual@"
+.Auto:   db "Auto  @"
 
 Options_TimeOfDayTint:
 ; Overworld palette tint for morning, evening and night (NO_TOD_TINT set = Off)
@@ -2160,6 +2187,7 @@ OptionsMenu_DrawDescription:
 	dw .DescRealTimeClock
 	dw .DescRunningShoes
 	dw .DescMinimalDialogue
+	dw .DescWildEncounters
 	dw .DescTimeOfDayTint
 	dw .DescBattleTint
 	dw .DescWeatherEffects
@@ -2226,6 +2254,10 @@ OptionsMenu_DrawDescription:
 .DescWeatherText:
 	db "Weather lingers or<LF>ends text.@"
 	db "Off: Skip weather<LF>update messages.@"
+
+.DescWildEncounters:
+	db "Auto: the game's AI<LF>fights wild battles.@"
+	db "Press any button to<LF>take over a battle.@"
 
 .DescTimeOfDayTint:
 	db "Overworld colors<LF>by time of day.@"

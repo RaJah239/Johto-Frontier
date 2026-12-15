@@ -13,8 +13,8 @@ AutoWild_BattleStart::
 ; Arm the AI for this battle: option on, ordinary wild battle, no link.
 	xor a
 	ld [wAutoWildActive], a
-	ld a, [wAutoWildEnabled]
-	and a
+	ld a, [wOptions5]
+	bit AUTO_WILD, a
 	ret z
 	ld a, [wLinkMode]
 	and a
