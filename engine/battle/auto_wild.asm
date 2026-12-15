@@ -40,6 +40,9 @@ AutoWild_TakeOver::
 ; Called by GetJoypad while the AI's stream runs. Return carry if a real
 ; button is down: the AI stops for the rest of the battle and the press is
 ; swallowed (the mirror input is made to match, so it isn't a new press).
+	ld a, [wAutoWildActive]
+	and a
+	ret z
 	ldh a, [hJoypadDown]
 	and a
 	ret z
