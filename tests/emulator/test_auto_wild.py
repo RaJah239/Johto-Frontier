@@ -122,6 +122,37 @@ def test_any_button_takes_over_while_text_waits(town_state, button):
         assert pp(game)[0] == 9  # the AI chose no second move
 
 
+def test_level_up_stats_box_advances_without_a_press(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (TACKLE, 0, 0, 0))  # room for new moves
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        start_wild_battle(game, menu_step=3)
+        game.write("wBattleMonSpeed", b"\xff\xff")
+        game.write("wEnemyMonHP", b"\x00\x01")
+        game.write("wEnemyMonLevel", b"\x32")
+        game.until(lambda: game.read("wBattleMode") == b"\x00", limit=6000)
+        assert game.read("wPartyMon1Level")[0] > 5  # it levelled up and the battle ended
+
+
+def test_learning_a_move_with_full_moves_gives_the_player_control(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (TACKLE, GROWL, HYPER_BEAM, SURF))  # all four slots full
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        start_wild_battle(game, menu_step=3)
+        game.hook("ForgetMove")
+        game.write("wBattleMonSpeed", b"\xff\xff")
+        game.write("wEnemyMonHP", b"\x00\x01")  # one hit finishes it
+        game.write("wEnemyMonLevel", b"\x32")  # a big EXP gain: levels with new moves
+        game.until(lambda: "ForgetMove" in game.hits, limit=4000, step=1)
+        # the AI let go before the "forget a move?" choice
+        assert game.read("wAutoWildActive") == b"\x00"
+        assert game.read("wInputType") == b"\x00"
+        game.tick(300)
+        assert "ForgetMove" in game.hits and game.read("wBattleMode") == b"\x01"  # still waiting on the player
+
+
 def test_manual_mode_leaves_the_menus_alone(town_state):
     with Game() as game:
         game.load_state(town_state)

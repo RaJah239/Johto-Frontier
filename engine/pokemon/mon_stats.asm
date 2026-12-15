@@ -223,6 +223,8 @@ PrintTempMonLevelUpStats:
 	ld a, [bc]
 	cp -1
 	jr nz, .row
+	farcall AutoWild_PromptWait ; the auto wild AI goes on by itself
+	ret c
 	jmp WaitPressAorB_BlinkCursor
 
 .LeftByGainLen:
