@@ -31,8 +31,6 @@ BattleTower1FCheckStateScene:
 
 .LeftWithoutSaving
 	sdefer BattleTower_LeftWithoutSaving
-	setval BATTLETOWERACTION_CHALLENGECANCELED
-	special BattleTowerAction
 .SkipEverything:
 	setscene SCENE_BATTLETOWER1F_NOOP
 BattleTower1FNoopScene:
@@ -171,6 +169,55 @@ CheckCopyEnemyPartyFlag:
 .done
     ld [wScriptVar], a      ; Store result in wScriptVar for the script
     ret
+
+GetBattleTowerPointsSlot:
+; a = index (0-11) into the points bytes for the current mode:
+; mirror * 6 + hard * 3 + (0 normal, 1 inverse, 2 trick room)
+	CheckEventFlag EVENT_BATTLE_TOWER_INVERSE_MODE
+	ld a, 1
+	jr nz, .got_mode
+	CheckEventFlag EVENT_BATTLE_TOWER_TRICK_ROOM_MODE
+	ld a, 2
+	jr nz, .got_mode
+	xor a
+.got_mode
+	ld hl, wOptions2
+	bit HARD_MODE, [hl]
+	jr z, .not_hard
+	add 3
+.not_hard
+	ld b, a
+	ld a, [wCopyEnemyParty]
+	and a
+	ld a, b
+	ret z
+	add 6
+	ret
+
+MarkBattleTowerStreakAtStake:
+; callasm before each battle: remember which streak is being played for
+	call GetBattleTowerPointsSlot
+	ld c, a
+	ld a, BANK(sBattleTowerStreakSlot)
+	call OpenSRAM
+	ld a, c
+	ld [sBattleTowerStreakSlot], a
+	jmp CloseSRAM
+
+ForfeitBattleTowerStreak:
+; the run was abandoned without saving: zero the streak it was played for
+	ld a, BANK(sBattleTowerStreakSlot)
+	call OpenSRAM
+	ld a, [sBattleTowerStreakSlot]
+	call CloseSRAM
+	cp 12
+	ret nc
+	ld e, a
+	ld d, 0
+	ld hl, wBattleTowerNormalPoints
+	add hl, de
+	ld [hl], d
+	ret
 
 Script_GivePlayerPointsThenPrize:
     callasm CheckCopyEnemyPartyFlag
@@ -409,7 +456,15 @@ Script_BattleTowerSettings:
 	sjump Script_Menu_ChallengeExplanationCancel
 
 BattleTower_LeftWithoutSaving:
+	; the run counts as lost: zero its streak and save that before the
+	; challenge is cancelled, or resetting again would keep the old value
+	callasm ForfeitBattleTowerStreak
+	setval 0
+	writemem wCopyEnemyParty
 	opentext
+	special TryQuickSave
+	setval BATTLETOWERACTION_CHALLENGECANCELED
+	special BattleTowerAction
 	writetext Text_BattleTower_LeftWithoutSaving
 	waitbutton
 	sjump Script_BattleTowerHopeToServeYouAgain

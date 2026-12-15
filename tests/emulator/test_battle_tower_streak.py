@@ -1,5 +1,7 @@
 """Battle Tower card: current points and the stored best (Cur / Max)."""
 
+from pathlib import Path
+
 import pytest
 
 from harness import Game
@@ -84,6 +86,69 @@ def test_award_caps_at_100_and_best_matches(game):
     game.write("wBattleTowerNormalPoints", bytes((99,)))
     call_rom_routine(game, "AwardBattleTowerPoints")
     assert points(game)[0] == 100 and best(game)[0] == 100
+
+
+def event_index(name):
+    """Index of an event flag in constants/event_flags.asm (const / const_next)."""
+    index = 0
+    path = Path(__file__).resolve().parents[2] / "constants/event_flags.asm"
+    for line in path.read_text(encoding="utf-8").splitlines():
+        text = line.split(";")[0].split()
+        if len(text) == 2 and text[0] == "const_next":
+            index = int(text[1])
+        elif len(text) == 2 and text[0] == "const":
+            if text[1] == name:
+                return index
+            index += 1
+    raise KeyError(name)
+
+
+def set_mode(game, *, mirror=False, hard=False, mode=0):
+    """mode: 0 normal, 1 inverse, 2 trick room."""
+    flags = bytearray(game.read("wEventFlags", 0x100))
+    for name, on in (("EVENT_BATTLE_TOWER_INVERSE_MODE", mode == 1),
+                     ("EVENT_BATTLE_TOWER_TRICK_ROOM_MODE", mode == 2)):
+        i = event_index(name)
+        if on:
+            flags[i // 8] |= 1 << (i % 8)
+        else:
+            flags[i // 8] &= ~(1 << (i % 8))
+    game.write("wEventFlags", bytes(flags))
+    options = game.read("wOptions2")[0] & ~0x10
+    game.write("wOptions2", bytes((options | (0x10 if hard else 0),)))
+    game.write("wCopyEnemyParty", bytes((1 if mirror else 0,)))
+
+
+@pytest.mark.parametrize("mirror", (False, True))
+@pytest.mark.parametrize("hard", (False, True))
+@pytest.mark.parametrize("mode", (0, 1, 2))
+def test_slot_matches_the_points_byte_of_each_mode(game, mirror, hard, mode):
+    set_mode(game, mirror=mirror, hard=hard, mode=mode)
+    call_rom_routine(game, "GetBattleTowerPointsSlot")
+    assert game.gb.register_file.A == mirror * 6 + hard * 3 + mode
+
+
+def test_abandoned_run_forfeits_only_its_own_slot(game):
+    game.write("wBattleTowerNormalPoints", bytes(range(30, 30 + SLOTS)))
+    game.write("wBattleTowerMaxPoints", bytes(range(60, 60 + SLOTS)))
+    set_mode(game, mirror=True, hard=True, mode=1)  # slot 10
+    call_rom_routine(game, "MarkBattleTowerStreakAtStake")
+    set_mode(game)  # the loaded save may not know the mode: slot comes from SRAM
+    call_rom_routine(game, "ForfeitBattleTowerStreak")
+    expected = bytearray(range(30, 30 + SLOTS))
+    expected[10] = 0
+    assert points(game) == bytes(expected)
+    assert best(game) == bytes(range(60, 60 + SLOTS))  # best is kept
+
+
+def test_forfeit_reaches_the_last_slot_without_overrun(game):
+    game.write("wBattleTowerNormalPoints", bytes(range(30, 30 + SLOTS)))
+    game.write("wChartScrollDelay", bytes((77,)))  # byte right after the block
+    set_mode(game, mirror=True, hard=True, mode=2)  # slot 11
+    call_rom_routine(game, "MarkBattleTowerStreakAtStake")
+    call_rom_routine(game, "ForfeitBattleTowerStreak")
+    assert points(game)[11] == 0 and points(game)[:11] == bytes(range(30, 41))
+    assert game.read("wChartScrollDelay")[0] == 77
 
 
 def test_card_shows_cur_and_max_columns(game):

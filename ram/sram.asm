@@ -250,6 +250,10 @@ for n, 1, BATTLETOWER_PARTY_LENGTH + 1
 sBTMonPrevPrevTrainer{d:n}:: db
 endr
 
+; wBattleTowerNormalPoints slot (0-11) the current run is played for. Outside
+; the checksummed save, so a run abandoned by resetting forfeits that slot.
+sBattleTowerStreakSlot:: db
+
 
 SECTION "PokeDB Bank 1", SRAM
 

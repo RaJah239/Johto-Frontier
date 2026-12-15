@@ -23,6 +23,7 @@ Script_BattleRoom:
 	callasm BattleFactory_Start
 ; beat all 3 opponents in a row
 Script_BattleRoomLoop:
+	callasm MarkBattleTowerStreakAtStake
 	setval BATTLETOWERBATTLEROOM_YOUNGSTER
 	special LoadOpponentTrainerAndPokemonWithOTSprite
 	appear BATTLETOWERBATTLEROOM_YOUNGSTER
@@ -124,8 +125,6 @@ Script_FailedBattleTowerChallenge:
 	pause 30
 	special BattleTowerFade
 	warpfacing UP, BATTLE_TOWER_1F, 7, 7
-	setval BATTLETOWERACTION_CHALLENGECANCELED
-	special BattleTowerAction
 
 	; determine mirror mode first
 	callasm CheckCopyEnemyPartyFlag
@@ -159,6 +158,10 @@ Script_FailedBattleTowerChallenge:
 
 	opentext
 	special TryQuickSave
+	; cancel only once the zeroed streak is saved: a reset before this point
+	; still finds the run in progress and forfeits it
+	setval BATTLETOWERACTION_CHALLENGECANCELED
+	special BattleTowerAction
 	writetext Text_ThanksForVisiting
 	waitendtext
 
