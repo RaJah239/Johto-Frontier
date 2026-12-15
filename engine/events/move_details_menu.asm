@@ -586,6 +586,8 @@ MoveDetailsMenu_PreviewMove:
 	jr z, .first_phase
 	cp EXPLOSION
 	jr z, .first_phase
+	cp SOLARBEAM
+	jr z, .first_phase
 	cp DIG
 	jr nz, .hit
 .first_phase
