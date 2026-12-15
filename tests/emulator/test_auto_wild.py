@@ -88,6 +88,40 @@ def test_wild_appeared_text_advances_without_a_press(town_state):
         assert game.read("wAutoWildActive") == b"\x01"  # armed and never taken over
 
 
+BUTTONS = ("a", "b", "start", "select", "up", "down", "left", "right")
+
+
+@pytest.mark.parametrize("button", BUTTONS)
+def test_any_button_takes_over_from_the_menu_stream(town_state, button):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (GROWL, TACKLE, HYPER_BEAM, GROWL))
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        start_wild_battle(game, menu_step=3)
+        wait_for_stream(game)
+        game.press(button, 6, 0)
+        assert game.read("wAutoWildActive") == b"\x00"
+        assert game.read("wInputType") == b"\x00"
+
+
+@pytest.mark.parametrize("button", BUTTONS)
+def test_any_button_takes_over_while_text_waits(town_state, button):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (TACKLE, TACKLE, TACKLE, TACKLE))
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        start_wild_battle(game, menu_step=3)
+        game.write("wBattleMonSpeed", b"\xff\xff")
+        game.write("wEnemyMonHP", b"\xff\x03")
+        # the move runs and its text waits on the AI; press during the text
+        game.until(lambda: pp(game)[0] == 9, limit=600, step=1)
+        game.press(button, 1, 0)  # a one-frame tap is enough
+        # the tap is noticed at the next check: the next menu is the player's
+        game.tick(600)
+        assert game.read("wAutoWildActive") == b"\x00"
+        assert pp(game)[0] == 9  # the AI chose no second move
+
+
 def test_manual_mode_leaves_the_menus_alone(town_state):
     with Game() as game:
         game.load_state(town_state)
