@@ -19,10 +19,10 @@ DEF BATTLE_FACTORY_CHECK EQU $bf
 
 ; Dueling Book: registered opponent teams (see engine/events/custom_teams.asm)
 DEF NUM_CUSTOM_TEAMS EQU 6
-DEF CUSTOM_TEAM_MENU_ROWS EQU 4
+DEF CUSTOM_TEAM_MENU_ROWS EQU 5
 DEF CUSTOM_TEAM_BATTLE_F EQU 1 ; wInBattleTowerBattle bit: registered-team battle
 DEF CUSTOM_TEAM_LEVEL EQU 50 ; registered teams always fight at this level
-DEF CUSTOM_TEAM_TRAINER_CLASS EQU SCIENTIST
+DEF CUSTOM_TEAM_TRAINER_CLASS EQU POKEMANIAC
 DEF CUSTOM_TEAM_CHECK EQU $c5
 
 ; one registered Pokemon: species, held item, moves, DVs

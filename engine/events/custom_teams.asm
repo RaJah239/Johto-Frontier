@@ -196,7 +196,7 @@ CustomTeams_SlotMenu:
 
 CustomTeams_SlotMenuHeader:
 	db MENU_BACKUP_TILES ; flags
-	menu_coords 2, 1, 17, 9
+	menu_coords 1, 1, 18, 10 ; border is drawn 1 outside: fills the screen above the text box
 	dw .MenuData
 	db 1 ; default option
 
