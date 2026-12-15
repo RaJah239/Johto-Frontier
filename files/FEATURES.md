@@ -215,7 +215,7 @@ Shiny Pokémon — especially stationary: A mon's shininess comes from the DVs r
 - Amulet Coin doubles earnings regardless of Pokémon equipping it
 
 
-## - Battle Factory
+## Battle Factory
 -  Mode in the Battle Tower for both Elite and Champ selection: keep six level-50 rentals for three battles, optionally exchange up to two before entering and after each of the first two wins, and inspect summaries with Start.
 - Entry offers are one fresh set of six; later offers come from the just-defeated team.
 - Between battles, the attendant asks whether to adjust your party.
