@@ -385,6 +385,9 @@ Menu_WasButtonPressed:
 	callfar PlaySpriteAnimationsAndDelayFrame
 
 .skip_to_joypad
+; Without a frame wait this loop spins, and the auto wild AI's input stream
+; counts GetJoypad calls, not frames: give it one frame per call.
+	farcall AutoWild_MenuFrame
 ; hJoyPressed is not a live input: it is a delta that only GetJoypad
 ; recomputes, so reading it before JoyTextDelay can pick up a press from
 ; long before this menu opened. The clearest case is selecting Roselia

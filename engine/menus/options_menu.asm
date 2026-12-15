@@ -1016,29 +1016,65 @@ Options_DamageInfo:
 .On:  db "On @"
 
 Options_WildEncounters:
-; The AI plays wild battles (AUTO_WILD set = Auto)
-	ld hl, wOptions5
+; Manual / Auto / Run: AUTO_WILD set = the AI plays wild battles, and with
+; wAutoWildRun too it runs from them
 	ldh a, [hJoyPressed]
+	ld b, a
 	and D_LEFT | D_RIGHT
 	jr z, .Display
-	ld a, [hl]
-	xor 1 << AUTO_WILD
-	ld [hl], a
+	call .GetMode
+	bit D_LEFT_F, b
+	jr nz, .left
+	inc a
+	cp 3
+	jr c, .set
+	xor a
+	jr .set
+
+.left
+	and a
+	jr nz, .back
+	ld a, 3
+.back
+	dec a
+.set
+	ld hl, wOptions5
+	res AUTO_WILD, [hl]
+	and a
+	jr z, .store_run ; Manual
+	set AUTO_WILD, [hl]
+	dec a ; 0 = Auto, 1 = Run
+.store_run
+	ld [wAutoWildRun], a
 .Display:
+	call .GetMode
 	ld de, .Manual
-	ld a, [wOptions5]
-	bit AUTO_WILD, a
+	and a
 	jr z, .Place
 	ld de, .Auto
+	dec a
+	jr z, .Place
+	ld de, .Run
 .Place:
 	call OptionsMenu_PlaceValue
 	call PlaceString
 	and a
 	ret
 
+.GetMode:
+; Return a = 0 Manual, 1 Auto, 2 Run.
+	ld a, [wOptions5]
+	bit AUTO_WILD, a
+	ld a, 0
+	ret z
+	ld a, [wAutoWildRun]
+	and 1
+	inc a
+	ret
+
 .Manual: db "Manual@"
 .Auto:   db "Auto  @"
-
+.Run:    db "Run   @"
 Options_TimeOfDayTint:
 ; Overworld palette tint for morning, evening and night (NO_TOD_TINT set = Off)
 	ld hl, wOptions5
@@ -2256,8 +2292,8 @@ OptionsMenu_DrawDescription:
 	db "Off: Skip weather<LF>update messages.@"
 
 .DescWildEncounters:
-	db "Auto: the game's AI<LF>fights wild battles.@"
-	db "Press any button to<LF>take over a battle.@"
+	db "Auto: the game's AI<LF>fights wild.@"
+	db "Run: AI runs away.<LF>Buttons: Manual.@"
 
 .DescTimeOfDayTint:
 	db "Overworld colors<LF>by time of day.@"

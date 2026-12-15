@@ -14,6 +14,7 @@ DEF AUTOWILD_PARTY_FRAMES  EQU 30 ; the party menu needs a while to load
 DEF AUTOWILD_SUBMENU_FRAMES EQU 12 ; the Switch/Stats menu needs a moment
 DEF AUTOWILD_YESNO_FRAMES  EQU 12 ; the Yes/No box needs a moment
 DEF AUTOWILD_STRUGGLE      EQU 2 * AUTOWILD_MAX_STEPS + 1 ; stream index
+DEF AUTOWILD_RUN_FRAMES    EQU 9 ; 10 frames between each press on the way to RUN
 
 AutoWild_BattleStart::
 ; Arm the AI for this battle: option on, ordinary wild battle, no link.
@@ -58,6 +59,17 @@ AutoWild_TakeOver::
 	ldh [hJoyReleased], a
 	scf
 	ret
+
+AutoWild_MenuFrame::
+; Called by the 2D menu loop on each pass. While the AI's stream plays, wait
+; a frame, so that the stream's durations are frames.
+	ld a, [wAutoWildActive]
+	and a
+	ret z
+	ld a, [wInputType]
+	cp AUTO_INPUT
+	ret nz
+	jmp DelayFrame
 
 AutoWild_PromptWait::
 ; Called by PromptButton before it waits for A or B. While the AI plays, keep
@@ -116,6 +128,16 @@ AutoWild_StartMenu::
 	jr nz, AutoWild_Release
 	; the last stream's end marker may still be waiting to be read
 	call StopAutoInput
+	ld a, [wAutoWildRun]
+	and a
+	jr z, .not_run
+	ld a, 1 ; FIGHT, where the cursor starts
+	ld [wBattleMenuCursorPosition], a
+	ld hl, AutoWild_RunStream
+	ld a, BANK(AutoWild_Streams)
+	jmp StartAutoInput
+
+.not_run
 	call AutoWild_ChooseMove ; a = move slot, de = its damage
 	ld c, a
 	ld a, 1 ; FIGHT
@@ -442,6 +464,16 @@ ENDM
 .Down3:   autowild_stream D_DOWN, 3
 .Struggle:
 	db NO_INPUT, AUTOWILD_LOOK_FRAMES
+	db A_BUTTON, 0
+	db -1
+
+AutoWild_RunStream:
+	; slowly: FIGHT, down to PKMN, right to RUN, and press it
+	db NO_INPUT, AUTOWILD_RUN_FRAMES
+	db D_DOWN, 0
+	db NO_INPUT, AUTOWILD_RUN_FRAMES
+	db D_RIGHT, 0
+	db NO_INPUT, AUTOWILD_RUN_FRAMES
 	db A_BUTTON, 0
 	db -1
 

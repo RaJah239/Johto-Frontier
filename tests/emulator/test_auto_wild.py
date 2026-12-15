@@ -184,16 +184,90 @@ def test_manual_mode_leaves_the_menus_alone(town_state):
         assert pp(game) == [10, 10, 10, 10]
 
 
-@pytest.mark.parametrize("button, bit_after", [(0x10, AUTO_WILD), (0x20, AUTO_WILD), (0x00, 0)],
-                         ids=["right", "left", "no-press"])
-def test_wild_encounters_option_toggles_on_left_or_right(town_state, button, bit_after):
+def press_option(game, button):
+    game.gb.memory[game.symbol("hJoyPressed")[1]] = button
+    call_rom_routine(game, "Options_WildEncounters")
+
+
+def option_state(game):
+    return (game.read("wOptions5")[0] & AUTO_WILD, game.read("wAutoWildRun")[0])
+
+
+@pytest.mark.parametrize("button, start, expected", [
+    (0x10, (0, 0), (AUTO_WILD, 0)),          # right: Manual -> Auto
+    (0x10, (AUTO_WILD, 0), (AUTO_WILD, 1)),  # Auto -> Run
+    (0x10, (AUTO_WILD, 1), (0, 0)),          # Run -> Manual
+    (0x20, (0, 0), (AUTO_WILD, 1)),          # left: Manual -> Run
+    (0x20, (AUTO_WILD, 1), (AUTO_WILD, 0)),  # Run -> Auto
+    (0x20, (AUTO_WILD, 0), (0, 0)),          # Auto -> Manual
+    (0x00, (AUTO_WILD, 1), (AUTO_WILD, 1)),  # no press: unchanged
+], ids=["r-manual", "r-auto", "r-run", "l-manual", "l-run", "l-auto", "no-press"])
+def test_wild_encounters_option_cycles_manual_auto_run(town_state, button, start, expected):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wOptions5", b"\x00")
-        game.gb.memory[game.symbol("hJoyPressed")[1]] = button
-        call_rom_routine(game, "Options_WildEncounters")
-        assert game.read("wOptions5")[0] & AUTO_WILD == bit_after
+        game.write("wOptions5", bytes((start[0],)))
+        game.write("wAutoWildRun", bytes((start[1],)))
+        press_option(game, button)
+        assert option_state(game) == expected
         assert game.read("wOptions5")[0] & ~AUTO_WILD == 0  # other options untouched
+
+
+def test_run_setting_is_saved_with_the_options(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        bank, address = game.symbol("sOptions5")
+        game.write("wOptions5", bytes((AUTO_WILD,)))
+        game.write("wAutoWildRun", b"\x01")
+        call_rom_routine(game, "OpenSRAM", a=bank)
+        call_rom_routine(game, "SaveOptions5", hl=address)
+        game.write("wOptions5", b"\x00")
+        game.write("wAutoWildRun", b"\x00")
+        call_rom_routine(game, "LoadOptions5", hl=address)
+        assert option_state(game) == (AUTO_WILD, 1)
+        # an old save leaves other bytes after the check byte: that reads as "not Run"
+        game.gb.memory[bank, address + 2] = 0xFF
+        call_rom_routine(game, "LoadOptions5", hl=address)
+        assert option_state(game) == (AUTO_WILD, 0)
+
+
+def test_run_mode_walks_the_cursor_slowly_and_runs_away(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (GROWL, TACKLE, HYPER_BEAM, GROWL))
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        game.write("wAutoWildRun", b"\x01")
+        start_wild_battle(game, menu_step=3)
+        game.write("wBattleMonSpeed", b"\xff\xff")  # a sure escape
+        game.write("wEnemyMonSpeed", b"\x00\x01")
+        wait_for_stream(game)
+        cursor = []
+        frames = 0
+        while game.read("wBattleMode") == b"\x01" and frames < 1500:
+            position = game.read("wBattleMenuCursorPosition")[0]
+            if not cursor or cursor[-1][0] != position:
+                cursor.append((position, frames))
+            game.tick(1)
+            frames += 1
+        assert game.read("wBattleMode") == b"\x00", "it ran away"
+        assert pp(game) == [10, 10, 10, 10]  # it never fought
+        moves = [position for position, _ in cursor]
+        assert moves[-3:] == [1, 3, 4] or moves[-3:] == [3, 4, 4] or 4 in moves, cursor
+        # each step to RUN takes a second (60 frames)
+        assert frames >= 3 * 60, (cursor, frames)
+
+
+def test_run_mode_takes_over_on_any_button(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (GROWL, TACKLE, HYPER_BEAM, GROWL))
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        game.write("wAutoWildRun", b"\x01")
+        start_wild_battle(game, menu_step=3)
+        wait_for_stream(game)
+        game.press("start", 3, 0)
+        assert game.read("wAutoWildActive") == b"\x00"
+        game.tick(400)
+        assert game.read("wBattleMode") == b"\x01"  # still in battle: the player's turn
 
 def test_ai_advances_text_and_finishes_the_battle_without_presses(town_state):
     with Game() as game:

@@ -137,7 +137,7 @@ wPalFlags:: db
 ; Song ID saved from the Music Player; replaces the battle theme while set.
 wPersistentBattleMusicOverride:: ds 2
 
-	ds 1
+wAutoWildRun::     db ; Wild Encounters = Run (saved with wOptions5, see SaveOptions5)
 wAutoWildActive::  db ; this battle is being played by the AI until a button is pressed
 wPrevDexEntry:: db
 wDisableTextAcceleration:: db

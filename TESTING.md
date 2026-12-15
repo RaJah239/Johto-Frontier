@@ -148,6 +148,8 @@ frames, when `GetJoypad` next samples it) must end the stream, clear
 must not be touched. Switching: with a Fire foe and a Growl-only lead, the AI opens the party menu itself and sends out a Water bench mon; it stays in when a move can knock the foe out; and after the lead faints (trapped, so no voluntary switch) it answers "Use next?" and picks the replacement. Another test runs three turns with no press. The option toggle is checked by calling `Options_WildEncounters` with Left, Right and no press; menu layout, forced switches
 and the second-encounter re-arm are not covered.
 
+The AI arms before the "Wild X appeared!" text (`AutoWild_BattleStart`, called from `BattleIntro`), so that text advances by itself. Any button press, even a one-frame tap, is caught through `hJoypadSum` (cleared at arming) at the next check and hands the battle to the player: tested for all eight buttons, in the menu stream and during battle text. Control also goes to the player for a shiny foe (the intro's shininess check) and when a full-moveset mon must forget a move (`LearnMove`); the level-up stats box advances by itself. The option is Manual / Auto / Run (`wAutoWildRun`, saved as the third byte of `sOptions5`): Run walks the battle menu cursor to RUN at 60 frames a step and presses A every turn until the battle ends. While the AI's stream plays, the 2D menu loop waits one frame per pass (`AutoWild_MenuFrame`), so stream durations are frames.
+
 ## Facility regression
 
 ```sh

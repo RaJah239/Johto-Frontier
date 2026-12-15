@@ -325,16 +325,22 @@ SaveOptions:
 	jmp CloseSRAM
 
 SaveOptions5:
-; Write wOptions5 and a check byte (the value xor OPTIONS5_CHECK) to the
+; Write wOptions5, a check byte (the value xor OPTIONS5_CHECK) and wAutoWildRun to the
 ; save slot at hl. The slot's SRAM bank must be open.
 	ld a, [wOptions5]
 	ld [hli], a
 	xor OPTIONS5_CHECK
+	ld [hli], a
+	ld a, [wAutoWildRun]
+	and a
+	jr z, .store_run
+	ld a, AUTOWILD_RUN_SAVED
+.store_run
 	ld [hl], a
 	ret
 
 LoadOptions5:
-; Restore wOptions5 from the save slot at hl, unless the check byte is
+; Restore wOptions5 and wAutoWildRun from the save slot at hl, unless the check byte is
 ; wrong (a save from before this was stored: keep the default, all off).
 	ld a, [hli]
 	ld b, a
@@ -343,6 +349,14 @@ LoadOptions5:
 	ret nz
 	ld a, b
 	ld [wOptions5], a
+	inc hl
+	ld a, [hl]
+	cp AUTOWILD_RUN_SAVED
+	ld a, 0
+	jr nz, .store_run
+	inc a
+.store_run
+	ld [wAutoWildRun], a
 	ret
 
 SavePlayerData:
@@ -608,6 +622,7 @@ TryLoadSaveData:
 	call CopyBytes
 	xor a
 	ld [wOptions5], a
+	ld [wAutoWildRun], a
 	jmp ClearClock
 
 INCLUDE "data/default_options.asm"
