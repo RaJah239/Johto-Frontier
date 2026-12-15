@@ -390,11 +390,11 @@ BattleAnimFrameData:
 	oamend
 
 .Frameset_PokeBall5:
-	oamframe BATTLE_ANIM_OAMSET_0A,  7
-	oamframe BATTLE_ANIM_OAMSET_0B,  7
-	oamframe BATTLE_ANIM_OAMSET_0A,  7
-	oamframe BATTLE_ANIM_OAMSET_0B,  7, OAM_X_FLIP
-	oamframe BATTLE_ANIM_OAMSET_0A,  7
+	oamframe BATTLE_ANIM_OAMSET_0A,  5
+	oamframe BATTLE_ANIM_OAMSET_0B,  5
+	oamframe BATTLE_ANIM_OAMSET_0A,  5
+	oamframe BATTLE_ANIM_OAMSET_0B,  5, OAM_X_FLIP
+	oamframe BATTLE_ANIM_OAMSET_0A,  5
 	oamend
 
 .Frameset_Flamethrower:
