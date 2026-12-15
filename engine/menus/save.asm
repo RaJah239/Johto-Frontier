@@ -86,10 +86,19 @@ AddHallOfFameEntry:
 	and a
 	jr z, .write ; no team stored yet
 
-	; Move it to slot 1, then free every slot after that.
+	; Move it to slot 1 (unless it already is there), then free every
+	; slot after that.
 	ld de, sHallOfFame + HOF_LENGTH
+	ld a, h
+	cp d
+	jr nz, .move
+	ld a, l
+	cp e
+	jr z, .moved
+.move
 	ld bc, HOF_LENGTH
-	call CopyBytes
+	call .CopyTeam
+.moved
 	ld hl, sHallOfFame + HOF_LENGTH * 2
 	ld de, HOF_LENGTH
 	ld b, NUM_HOF_TEAMS - 2
@@ -103,8 +112,25 @@ AddHallOfFameEntry:
 	ld hl, wHallOfFamePokemonList
 	ld de, sHallOfFame
 	ld bc, wHallOfFamePokemonListEnd - wHallOfFamePokemonList + 1
-	call CopyBytes
+	call .CopyTeam
 	jmp CloseSRAM
+
+.CopyTeam:
+; Copy bc bytes from hl to de. The first byte (nonzero when a team is stored)
+; is cleared first and written last, so a power loss mid-copy leaves the slot
+; reading as empty instead of half old, half new.
+	push de
+	xor a
+	ld [de], a
+	ld a, [hli]
+	push af
+	inc de
+	dec bc
+	call CopyBytes
+	pop af
+	pop de
+	ld [de], a
+	ret
 
 AskOverwriteSaveFile:
 	ld a, [wSaveFileExists]
