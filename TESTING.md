@@ -136,6 +136,18 @@ Trainer AI has a KO-range check that chooses Tackle over Growl and another that
 chooses Tackle over Swords Dance setup when the opponent can be finished. At
 critical HP, its score for Recover is lower than its score for Tackle.
 
+## Auto wild battles
+
+`tests/emulator/test_auto_wild.py` (part of `make test-regression`) covers the
+player-side AI prototype. With `wAutoWildEnabled` set, a real Route 1 wild battle
+must reach the FIGHT menu with the AI's stream running; the cursor must walk to
+the strongest usable move (Hyper Beam against Growl and Tackle) through the real
+move menu, and only that move's PP is spent. A real B press (held about 3
+frames, when `GetJoypad` next samples it) must end the stream, clear
+`wAutoWildActive` and leave the next menus alone. With the flag off the menus
+must not be touched. The option menu entry, text-box advancing, forced switches
+and the second-encounter re-arm are not covered.
+
 ## Facility regression
 
 ```sh

@@ -137,7 +137,8 @@ wPalFlags:: db
 ; Song ID saved from the Music Player; replaces the battle theme while set.
 wPersistentBattleMusicOverride:: ds 2
 
-	ds 2
+wAutoWildEnabled:: db ; the player's choice (prototype: set by hand)
+wAutoWildActive::  db ; this battle is being played by the AI until a button is pressed
 wPrevDexEntry:: db
 wDisableTextAcceleration:: db
 wPrevLandmark:: db

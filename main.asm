@@ -212,6 +212,7 @@ INCLUDE "engine/battle/ai/ko_checks.asm"
 
 SECTION "Move Damage Preview", ROMX
 INCLUDE "engine/battle/damage_preview.asm"
+INCLUDE "engine/battle/auto_wild.asm"
 
 SECTION "Ability Popup", ROMX
 INCLUDE "engine/battle/ability_popup.asm"

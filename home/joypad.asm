@@ -260,6 +260,16 @@ GetJoypad::
 .auto
 ; Use a predetermined input stream (used in the catching tutorial).
 
+; An auto wild battle stream gives way to the player: any real button press
+; ends the AI's control. The press is swallowed.
+	ld a, [wAutoWildActive]
+	and a
+	jr z, .read_stream
+	farcall AutoWild_TakeOver
+	jr c, .quit
+
+.read_stream
+
 ; Stream format: [input][duration]
 ; A value of $ff will immediately end the stream.
 

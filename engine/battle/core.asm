@@ -2,6 +2,7 @@
 
 DoBattle:
 	farcall ResetAllSendOutPopups
+	farcall AutoWild_BattleStart
 	xor a
 	ld [wBattleParticipantsNotFainted], a
 	ld [wBattleParticipantsIncludingFainted], a
@@ -4652,6 +4653,12 @@ BattleMenu:
 	farcall ContestBattleMenu
 	jr .next
 .not_contest
+
+	; Auto wild battle: the AI chooses its move
+	farcall AutoWild_StartMenu
+	ld a, [wAutoWildActive]
+	and a
+	jr nz, .skip_dude_pack_select
 
 	; Auto input: choose "ITEM"
 	ld a, [wInputType]
