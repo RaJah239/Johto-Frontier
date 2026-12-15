@@ -345,7 +345,7 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 
 
 .skiprandomswarm
-	jumpthisopenedtext
+	writethistext
 		text "You forgot which"
 		line "#mon is swarm-"
 		cont "ing?"
@@ -365,6 +365,9 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		para "You ought to visit"
 		line "another day too."
 		done
+	promptbutton
+	farwritetext CooldownRemainingText
+	waitendtext
 
 GoldenrodPokeBrosHouseSwarmPokemonBook:
 	opentext
