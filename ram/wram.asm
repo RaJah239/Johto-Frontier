@@ -2917,7 +2917,9 @@ wPokepicShiny:: db
 
 ; Selected follower, 1-based party slot; 0 means none. Uses saved padding.
 wSelectedFollower:: db
-	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 5
+; Steps until talking to the follower can roll for an item; 0 = ready.
+wFollowerPickupSteps:: db
+	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 6
 
 wCelebiEvent::
 ; bit 2: forest is restless

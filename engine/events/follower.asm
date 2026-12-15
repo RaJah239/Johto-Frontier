@@ -195,9 +195,15 @@ FollowerInteractions:
 	table_width 6
 	db LANDMARK_ROUTE_1, 0, BAYLEEF, 0
 	dw BayleefRoute1Interaction
+	db LANDMARK_ROUTE_1, 0, MEGANIUM, 0
+	dw BayleefRoute1Interaction
 	db LANDMARK_ROUTE_2, 0, CROCONAW, 0
 	dw CroconawRoute2Interaction
+	db LANDMARK_ROUTE_2, 0, FERALIGATR, 0
+	dw CroconawRoute2Interaction
 	db LANDMARK_ROUTE_3, 0, QUILAVA, 0
+	dw QuilavaRoute3Interaction
+	db LANDMARK_ROUTE_3, 0, TYPHLOSION, 0
 	dw QuilavaRoute3Interaction
 	db LANDMARK_DARK_CAVE, 0, 0, ICE
 	dw DarkCaveInteraction
@@ -211,6 +217,8 @@ FollowerInteractions:
 	dw SlowPokeWellInteraction
 	db LANDMARK_SLOWPOKE_WELL, 0, SLOWBRO, 0
 	dw SlowPokeWellInteraction
+	db LANDMARK_SLOWPOKE_WELL, 0, SLOWKING, 0
+	dw SlowPokeWellSlowkingInteraction
 	db LANDMARK_SLOWPOKE_WELL, 0, 0, FIRE
 	dw SlowPokeWellFireMonInteraction
 	db LANDMARK_SLOWPOKE_WELL, 0, 0, WATER
@@ -249,7 +257,15 @@ FollowerInteractions:
 	dw LighthouseInteraction
 	db LANDMARK_ROUTE_12, 0, POLIWHIRL, 0
 	dw PoliwhirlInteraction
+	db LANDMARK_ROUTE_12, 0, POLIWRATH, 0
+	dw PoliwhirlInteraction
+	db LANDMARK_ROUTE_12, 0, POLITOED, 0
+	dw PoliwhirlInteraction
 	db LANDMARK_WHIRL_ISLANDS, 0, POLIWHIRL, 0
+	dw PoliwhirlInteraction
+	db LANDMARK_WHIRL_ISLANDS, 0, POLIWRATH, 0
+	dw PoliwhirlInteraction
+	db LANDMARK_WHIRL_ISLANDS, 0, POLITOED, 0
 	dw PoliwhirlInteraction
 	db LANDMARK_WHIRL_ISLANDS, 0, LUGIA, 0
 	dw WhirlIslandsLugiaInteraction
@@ -283,7 +299,11 @@ FollowerInteractions:
 	dw VictoryRoadFeraligatrInteraction
 	db LANDMARK_ROUTE_1, 0, IVYSAUR, 0
 	dw Route1Interaction
+	db LANDMARK_ROUTE_1, 0, VENUSAUR, 0
+	dw Route1Interaction
 	db LANDMARK_ROUTE_2, 0, CHARMELEON, 0
+	dw Route2CharmeleonInteraction
+	db LANDMARK_ROUTE_2, 0, CHARIZARD, 0
 	dw Route2CharmeleonInteraction
 	db LANDMARK_ROUTE_2, 0, PIKACHU, 0
 	dw Route2PikachuInteraction
@@ -293,6 +313,8 @@ FollowerInteractions:
 	dw HeracrossInteraction
 	db LANDMARK_ROUTE_3, 0, WARTORTLE, 0
 	dw Route3Interaction
+	db LANDMARK_ROUTE_3, 0, BLASTOISE, 0
+	dw Route3BlastoiseInteraction
 	db LANDMARK_POWER_PLANT, 0, PIKACHU, 0
 	dw PowerPlantPikachuInteraction
 	db LANDMARK_POWER_PLANT, 0, RAICHU, 0
@@ -329,13 +351,101 @@ DancingHappilyText:
 	cont "happily!"
 	done
 
+DEF FOLLOWER_PICKUP_STEPS EQU 128
+
+; Talking gives a 4% roll once every FOLLOWER_PICKUP_STEPS steps.
+; A miss still uses up the roll. Sets wScriptVar to TRUE on a find.
+FollowerPickupRoll:
+	ld hl, wFollowerPickupSteps
+	ld a, [hl]
+	and a
+	jr nz, .none
+	ld [hl], FOLLOWER_PICKUP_STEPS
+	ld a, 25
+	call RandomRange
+	and a
+	ld a, TRUE
+	jr z, .done
+.none
+	xor a
+.done
+	ld [wScriptVar], a
+	ret
+
+; Pick an item from the Pickup table by the follower's level.
+; Each 10-level band starts one item further along FollowerPickupItems.
+GetFollowerPickupItem:
+	newfarcall FindPartyFollower
+	ld hl, MON_LEVEL
+	add hl, de
+	ld a, [hl]
+	dec a
+	ld c, -1
+.band
+	inc c
+	sub 10
+	jr nc, .band
+	ld a, c
+	cp 10
+	jr c, .got_band
+	ld c, 9
+.got_band
+	ld a, 100
+	call RandomRange
+	ld hl, .thresholds
+.slot
+	cp [hl]
+	jr c, .found
+	inc hl
+	inc c
+	jr .slot
+.found
+	ld b, 0
+	ld hl, FollowerPickupItems
+	add hl, bc
+	ld a, [hl]
+	ld [wScriptVar], a
+	ret
+
+.thresholds
+	; 30%, 10% x6, 4% x2, 1% x2
+	db 30, 40, 50, 60, 70, 80, 90, 94, 98, 99, 100
+
+; Band n (levels 10n+1 to 10n+10) uses entries n to n + 10, so each
+; item enters at 1% and climbs a slot per band.
+FollowerPickupItems:
+	db POTION       ; 30% at 1-10
+	db ANTIDOTE     ; 30% at 11-20
+	db SUPER_POTION ; 30% at 21-30
+	db GREAT_BALL   ; 30% at 31-40
+	db REPEL        ; 30% at 41-50
+	db ESCAPE_ROPE  ; 30% at 51-60
+	db FULL_HEAL    ; 30% at 61-70
+	db HYPER_POTION ; 30% at 71-80
+	db ULTRA_BALL   ; 30% at 81-90
+	db REVIVE       ; 30% at 91-100
+	db NUGGET
+	db KINGS_ROCK
+	db RARE_CANDY
+	db ETHER
+	db FULL_RESTORE
+	db MAX_REVIVE
+	db ELIXER
+	db PP_UP
+	db LEFTOVERS
+	db MAX_ELIXER
+	assert @ - FollowerPickupItems == 10 + 10
+
 DefaultInteraction:
 	callasm FollowerGreeting
-	random 50
-	ifequal 1, .give_item
+	callasm FollowerPickupRoll
+	iftrue .give_item
+	callasm FollowerPickGenericText
+	iffalse .no_hop
 	callasm FollowerHop
+.no_hop
 	opentext
-	writetext .text
+	repeattext -1, -1
 	waitclosetext
 	end
 
@@ -344,18 +454,11 @@ DefaultInteraction:
 	writetext .found_item
 	yesorno
 	iffalse .done
-	verbosegiveitem NUGGET
+	callasm GetFollowerPickupItem
+	verbosegiveitem ITEM_FROM_MEM
 .done
 	waitclosetext
 	end
-
-.text
-	text "@"
-	text_ram wStringBuffer1
-	text " is"
-	line "happy to be with"
-	cont "you!"
-	done
 
 .found_item
 	text "@"
@@ -365,6 +468,538 @@ DefaultInteraction:
 	cont "something."
 
 	para "Take it?"
+	done
+
+DEF FOLLOWER_TIER_LINES EQU 6
+DEF FOLLOWER_WEATHER_GENERIC_LINES EQU 3
+DEF FOLLOWER_WEATHER_TYPES EQU 3 ; liked types, then as many disliked types
+DEF FOLLOWER_WEATHER_ENTRY_SIZE EQU FOLLOWER_WEATHER_TYPES * 2 + (2 + FOLLOWER_WEATHER_GENERIC_LINES) * 2
+
+; Point wScriptText* at a generic line. Active weather gets a 50% chance
+; of a weather line, otherwise the line comes from the friendship pool.
+; Sets wScriptVar to TRUE when the follower should hop.
+FollowerPickGenericText:
+	ld a, [wFollowerSpecies]
+	ld [wCurSpecies], a
+	call GetBaseData
+	ld a, [wFieldWeather]
+	cp WEATHER_CHERRY_BLOSSOMS
+	jr nz, .not_blossoms
+	ld a, WEATHER_SNOW + 1
+.not_blossoms
+	and a
+	jr z, .friendship
+	cp WEATHER_SNOW + 2
+	jr nc, .friendship
+	ld c, a
+	call Random ; preserves bc
+	rrca
+	jr c, .friendship
+	ld a, c
+	dec a
+	ld hl, FollowerWeatherLines
+	ld bc, FOLLOWER_WEATHER_ENTRY_SIZE
+	call AddNTimes
+	; A follower with both a liked and a disliked type gets a generic line.
+	ld d, h
+	ld e, l
+	call .MatchTypeList
+	jr nz, .not_liked ; de now points at the disliked types
+	ld a, l
+	add FOLLOWER_WEATHER_TYPES
+	ld e, a
+	ld a, h
+	adc 0
+	ld d, a
+	call .MatchTypeList
+	jr nz, .liked
+	jr .generic
+
+.not_liked
+	call .MatchTypeList
+	jr z, .disliked
+.generic
+	push hl
+	ld a, FOLLOWER_WEATHER_GENERIC_LINES
+	call RandomRange
+	pop hl
+	add 2 ; skip the liked and disliked pointers
+	ld b, FALSE
+	jr .weather_line
+
+.liked
+	xor a
+	ld b, TRUE
+	jr .weather_line
+
+.disliked
+	ld a, 1
+	ld b, FALSE
+.weather_line
+	add a
+	add FOLLOWER_WEATHER_TYPES * 2 ; skip the type bytes
+	ld e, a
+	ld d, 0
+	add hl, de
+	jr .got_pointer
+
+.friendship
+	newfarcall FindPartyFollower
+	ld hl, MON_HAPPINESS
+	add hl, de
+	ld a, [hl]
+	ld hl, FollowerFriendshipLines
+	ld de, FOLLOWER_TIER_LINES * 2
+	ld b, FALSE
+	cp 50
+	jr c, .got_tier
+	ld b, TRUE
+	add hl, de
+	cp 150
+	jr c, .got_tier
+	add hl, de
+	cp 220
+	jr c, .got_tier
+	add hl, de
+.got_tier
+	push hl
+	ld a, FOLLOWER_TIER_LINES
+	call RandomRange ; preserves bc
+	pop hl
+	add a
+	ld e, a
+	ld d, 0
+	add hl, de
+.got_pointer
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, BANK(@)
+	ld [wScriptTextBank], a
+	ld a, l
+	ld [wScriptTextAddr], a
+	ld a, h
+	ld [wScriptTextAddr + 1], a
+	ld a, b
+	ld [wScriptVar], a
+	ret
+
+; z if any of the FOLLOWER_WEATHER_TYPES types at de is one of the
+; follower's. On nz, de points past the list.
+.MatchTypeList:
+	ld b, FOLLOWER_WEATHER_TYPES
+.match_loop
+	ld a, [de]
+	inc de
+	call .IsFollowerType
+	ret z
+	dec b
+	jr nz, .match_loop
+	inc b ; nz
+	ret
+
+; z if a is one of the follower's types. -1 never matches.
+.IsFollowerType:
+	ld c, a
+	ld a, [wBaseType1]
+	cp c
+	ret z
+	ld a, [wBaseType2]
+	cp c
+	ret
+
+; Below 50, 50-149, 150-219, 220 and up. The lowest tier does not hop.
+FollowerFriendshipLines:
+	dw .Low1, .Low2, .Low3, .Low4, .Low5, .Low6
+	dw .Mid1, .Mid2, .Mid3, .Mid4, .Mid5, .Mid6
+	dw .High1, .High2, .High3, .High4, .High5, .High6
+	dw .Max1, .Max2, .Max3, .Max4, .Max5, .Max6
+	assert @ - FollowerFriendshipLines == 4 * FOLLOWER_TIER_LINES * 2
+
+.Low1
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "glancing away from"
+	cont "you."
+	done
+
+.Low2
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "keeping its"
+	cont "distance…"
+	done
+
+.Low3
+	text "@"
+	text_ram wStringBuffer1
+	text " doesn't"
+	line "seem to want to"
+	cont "be petted."
+	done
+
+.Low4
+	text "@"
+	text_ram wStringBuffer1
+	text " turned"
+	line "away with a huff."
+	done
+
+.Low5
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "watching you"
+	cont "warily."
+	done
+
+.Low6
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "pretending not to"
+	cont "notice you."
+	done
+
+.Mid1
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "happy to be with"
+	cont "you!"
+	done
+
+.Mid2
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "looking around"
+	cont "curiously."
+	done
+
+.Mid3
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "sniffing at your"
+	cont "feet."
+	done
+
+.Mid4
+	text "@"
+	text_ram wStringBuffer1
+	text " seems"
+	line "to be in a good"
+	cont "mood."
+	done
+
+.Mid5
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "waiting to see"
+	cont "what you'll do."
+	done
+
+.Mid6
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "enjoying the walk."
+	done
+
+.High1
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "smiling at you!"
+	done
+
+.High2
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "nuzzling your"
+	cont "hand."
+	done
+
+.High3
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "very happy to be"
+	cont "with you!"
+	done
+
+.High4
+	text "@"
+	text_ram wStringBuffer1
+	text " wants"
+	line "to keep going!"
+	done
+
+.High5
+	text "@"
+	text_ram wStringBuffer1
+	text " cried"
+	line "out cheerfully!"
+	done
+
+.High6
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "walking in step"
+	cont "with you."
+	done
+
+.Max1
+	text "@"
+	text_ram wStringBuffer1
+	text " loves"
+	line "you very much!"
+	done
+
+.Max2
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "gazing at you"
+	cont "adoringly."
+	done
+
+.Max3
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "snuggling up to"
+	cont "you happily!"
+	done
+
+.Max4
+	text "@"
+	text_ram wStringBuffer1
+	text " seems"
+	line "to trust you"
+	cont "completely."
+	done
+
+.Max5
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "jumping for joy"
+	cont "around you!"
+	done
+
+.Max6
+	text "@"
+	text_ram wStringBuffer1
+	text " wants"
+	line "to be with you"
+	cont "forever!"
+	done
+
+; Rain, sun, sandstorm, snow (WEATHER_SNOW), cherry blossoms.
+; FOLLOWER_WEATHER_TYPES liked types, then as many disliked types (-1 for
+; none), then the liked line, the disliked line and
+; FOLLOWER_WEATHER_GENERIC_LINES generic lines.
+FollowerWeatherLines:
+	db WATER, GRASS, -1,    FIRE, GROUND, -1
+	dw .RainLiked, .RainDisliked, .Rain1, .Rain2, .Rain3
+	assert @ - FollowerWeatherLines == FOLLOWER_WEATHER_ENTRY_SIZE
+	db FIRE, GRASS, -1,     ICE, WATER, -1
+	dw .SunLiked, .SunDisliked, .Sun1, .Sun2, .Sun3
+	db ROCK, GROUND, STEEL, -1, -1, -1
+	dw .SandLiked, .Sand1, .Sand1, .Sand2, .Sand3
+	db ICE, -1, -1,         FIRE, GRASS, -1
+	dw .SnowLiked, .SnowDisliked, .Snow1, .Snow2, .Snow3
+	db GRASS, -1, -1,       -1, -1, -1
+	dw .BlossomLiked, .Blossom1, .Blossom1, .Blossom2, .Blossom3
+	assert @ - FollowerWeatherLines == (WEATHER_SNOW + 1) * FOLLOWER_WEATHER_ENTRY_SIZE
+
+.RainLiked
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "splashing happily"
+	cont "in the puddles!"
+	done
+
+.RainDisliked
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "miserable in the"
+	cont "rain…"
+	done
+
+.Rain1
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "shaking off the"
+	cont "rain."
+	done
+
+.Rain2
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "trying to stay"
+	cont "out of the rain."
+	done
+
+.Rain3
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "watching the rain"
+	cont "fall."
+	done
+
+.SunLiked
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "soaking up the"
+	cont "sun happily!"
+	done
+
+.SunDisliked
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "struggling in the"
+	cont "heat…"
+	done
+
+.Sun1
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "squinting at the"
+	cont "bright sun."
+	done
+
+.Sun2
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "basking in the"
+	cont "sunshine."
+	done
+
+.Sun3
+	text "@"
+	text_ram wStringBuffer1
+	text " seems"
+	line "a little warm."
+	done
+
+.SandLiked
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "unbothered by the"
+	cont "sandstorm."
+	done
+
+.Sand1
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "squinting against"
+	cont "the sand."
+	done
+
+.Sand2
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "shielding its"
+	cont "eyes from sand."
+	done
+
+.Sand3
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "covered in sand!"
+	done
+
+.SnowLiked
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "playing happily"
+	cont "in the snow!"
+	done
+
+.SnowDisliked
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "huddling close to"
+	cont "you for warmth."
+	done
+
+.Snow1
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "shivering a"
+	cont "little."
+	done
+
+.Snow2
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "watching the snow"
+	cont "fall."
+	done
+
+.Snow3
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "trying to catch"
+	cont "snowflakes!"
+	done
+
+.BlossomLiked
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "dancing among the"
+	cont "petals!"
+	done
+
+.Blossom1
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "watching the"
+	cont "petals fall."
+	done
+
+.Blossom2
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "chasing the"
+	cont "falling petals!"
+	done
+
+.Blossom3
+	text "@"
+	text_ram wStringBuffer1
+	text " has a"
+	line "petal on its"
+	cont "head."
 	done
 
 SleepInteraction:
@@ -680,6 +1315,17 @@ SlowPokeWellInteraction:
 	writetext SeemsVeryHappyText
 	waitclosetext
 	end
+
+SlowPokeWellSlowkingInteraction:
+	jumptext .Text
+
+.Text
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "watching over the"
+	cont "Slowpoke wisely."
+	done
 
 SlowPokeWellFireMonInteraction:
 	callasm FollowerGreeting
@@ -1358,6 +2004,17 @@ Route3Interaction:
 	text " fell"
 	line "down and got a"
 	cont "little frustrated!"
+	done
+
+Route3BlastoiseInteraction:
+	jumptext .Text
+
+.Text:
+	text "@"
+	text_ram wStringBuffer1
+	text " started"
+	line "flexing its"
+	cont "cannons."
 	done
 
 PowerPlantPikachuInteraction:
