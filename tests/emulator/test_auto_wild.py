@@ -78,6 +78,16 @@ def test_real_button_press_hands_control_back(town_state):
         assert game.read("wInputType") == b"\x00"
 
 
+def test_wild_appeared_text_advances_without_a_press(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        # start_wild_battle presses A through the intro only while the AI is
+        # unarmed; the AI arms at the start of the intro and no press is made
+        start_wild_battle(game, menu_step=3)
+        assert game.read("wAutoWildActive") == b"\x01"  # armed and never taken over
+
+
 def test_manual_mode_leaves_the_menus_alone(town_state):
     with Game() as game:
         game.load_state(town_state)

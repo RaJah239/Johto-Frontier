@@ -2,7 +2,6 @@
 
 DoBattle:
 	farcall ResetAllSendOutPopups
-	farcall AutoWild_BattleStart
 	xor a
 	ld [wBattleParticipantsNotFainted], a
 	ld [wBattleParticipantsIncludingFainted], a
@@ -8060,6 +8059,7 @@ BattleIntro:
 	call DisableSpriteUpdates
 	farcall ClearBattleRAM
 	call InitEnemy
+	farcall AutoWild_BattleStart ; before the "appeared!" text, which is auto too
 	call BackUpBGMap2
 	ld b, SCGB_BATTLE_GRAYSCALE
 	call GetSGBLayout

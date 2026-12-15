@@ -14,6 +14,7 @@ DEF AUTOWILD_PARTY_FRAMES  EQU 30 ; the party menu needs a while to load
 DEF AUTOWILD_SUBMENU_FRAMES EQU 12 ; the Switch/Stats menu needs a moment
 DEF AUTOWILD_YESNO_FRAMES  EQU 12 ; the Yes/No box needs a moment
 DEF AUTOWILD_STRUGGLE      EQU 2 * AUTOWILD_MAX_STEPS + 1 ; stream index
+DEF AUTOWILD_PENDING       EQU 2 ; wAutoWildActive: armed, but a button is still held from before the battle
 
 AutoWild_BattleStart::
 ; Arm the AI for this battle: option on, ordinary wild battle, no link.
@@ -32,7 +33,7 @@ AutoWild_BattleStart::
 	ld a, [wBattleMode]
 	dec a ; WILD_BATTLE
 	ret nz
-	inc a
+	ld a, AUTOWILD_PENDING
 	ld [wAutoWildActive], a
 	ret
 
@@ -40,12 +41,22 @@ AutoWild_TakeOver::
 ; Called by GetJoypad while the AI's stream runs. Return carry if a real
 ; button is down: the AI stops for the rest of the battle and the press is
 ; swallowed (the mirror input is made to match, so it isn't a new press).
+; Buttons already held when the battle began (the step into the grass) don't
+; count: the AI is pending until they are let go.
 	ld a, [wAutoWildActive]
 	and a
 	ret z
 	ldh a, [hJoypadDown]
 	and a
-	ret z
+	jr nz, .down
+	ld a, 1
+	ld [wAutoWildActive], a
+	ret
+
+.down
+	ld a, [wAutoWildActive]
+	dec a
+	ret nz
 	xor a
 	ld [wAutoWildActive], a
 	call StopAutoInput
@@ -82,7 +93,16 @@ AutoWild_PromptWait::
 .loop
 	ldh a, [hJoypadDown]
 	and a
-	jr nz, .take_over
+	ld a, [wAutoWildActive]
+	jr z, .released
+	dec a
+	jr z, .take_over
+	jr .frame ; held since the battle began: not a press yet
+
+.released
+	ld a, 1
+	ld [wAutoWildActive], a
+.frame
 	ld a, 1
 	ldh [hBGMapMode], a
 	push bc
@@ -94,9 +114,15 @@ AutoWild_PromptWait::
 	ret
 
 .take_over
+	call AutoWild_Release
+	and a ; no carry
+	ret
+
+AutoWild_Release::
+; Give the rest of the battle back to the player.
 	xor a
 	ld [wAutoWildActive], a
-	jmp StopAutoInput ; no carry
+	jmp StopAutoInput
 
 AutoWild_StartMenu::
 ; Called each time the FIGHT/PACK menu is about to be shown. While the AI
