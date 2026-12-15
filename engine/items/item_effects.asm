@@ -584,6 +584,11 @@ ENDC
 
 	call ClearSprites
 
+	; the dex entry and nickname prompt are not tinted by the battle weather
+	xor a
+	ld [wBattleTint], a ; BATTLE_TINT_NONE
+	farcall RefreshBattleTint
+
 	ld a, [wTempSpecies]
 	ld l, a
 	ld a, [wCurPartyLevel]
