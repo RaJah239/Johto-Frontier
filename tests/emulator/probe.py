@@ -22,7 +22,7 @@ def main():
         gb.set_emulation_speed(0)
         assert gb.memory[0, 0x100] == data[0x100]
         assert gb.memory[127, 0x4000] == data[127 * 0x4000]
-        assert gb.symbol_lookup("wMapGroup") == (1, 0xDCB2)
+        assert gb.symbol_lookup("wMapGroup") == (1, 0xDCB3)
         gb.hook_register(*gb.symbol_lookup("_TitleScreen"), seen.append, "title")
         for _ in range(3000):
             if seen:

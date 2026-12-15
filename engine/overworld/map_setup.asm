@@ -190,6 +190,15 @@ MapWeatherTable:
 ; The weather is re-rolled on a new outdoor map and every ten minutes
 ; spent in the same area. Building visits retain the outdoor roll.
 HandleMapDefaultWeather:
+; only walking arrivals (doors, gates, connections) keep the weather chain
+	ldh a, [hMapEntryMethod]
+	cp MAPSETUP_DOOR
+	jr z, .walked
+	cp MAPSETUP_CONNECTION
+	jr z, .walked
+	ld hl, wWeatherChain
+	set 0, [hl]
+.walked
 	ld a, [wMapGroup]
 	ld b, a
 	ld a, [wMapNumber]
@@ -201,7 +210,12 @@ HandleMapDefaultWeather:
 	jr z, .outdoor
 ; buildings are clear; the outdoor weather is remembered for
 ; when you head back outside.
+	cp CAVE
 	ld a, WEATHER_NONE
+	jr nz, .indoor_done
+	ld hl, wWeatherChain
+	set 0, [hl]
+.indoor_done
 	jmp .done_weather
 
 .outdoor
@@ -214,13 +228,17 @@ HandleMapDefaultWeather:
 	ld a, [wMapNumber]
 	ld hl, wLastWeatherMapNumber
 	cp [hl]
-	jr z, .same_map_weather
+	jmp z, .same_map_weather
 .roll_weather
 	ld a, [wMapGroup]
 	ld [wLastWeatherMapGroup], a
 	ld a, [wMapNumber]
 	ld [wLastWeatherMapNumber], a
+	ld hl, wWeatherChain
+	set 1, [hl]
 	call .RollMapWeather
+	xor a ; a fresh roll restarts the chain
+	ld [wWeatherChain], a
 	ld a, WEATHER_REROLL_SECONDS & $ff
 	ld [wWeatherRerollSeconds], a
 	ld a, WEATHER_REROLL_SECONDS >> 8
@@ -263,6 +281,25 @@ HandleMapDefaultWeather:
 ; maps in MapWeatherTable pick from their own weather lists
 	call GetTableMapWeather
 	jr c, .save_group
+; arriving on foot from rain or sun: 50% same weather, 50% clear
+	ld a, [wWeatherChain]
+	cp 1 << 1
+	jr nz, .default_roll
+	ld a, [wGroupWeather]
+	cp WEATHER_RAIN
+	jr z, .chain
+	cp WEATHER_SUN
+	jr nz, .default_roll
+.chain
+	call Random
+	cp 50 percent
+	jr nc, .none
+	ld a, [wGroupWeather]
+	cp WEATHER_SUN
+	jr z, .sun
+	jr .rain
+
+.default_roll
 ; other outdoor maps: 35% rain, 35% sun, 30% clear.
 	call Random
 	cp 35 percent ; 35% for rain
@@ -298,7 +335,7 @@ HandleMapDefaultWeather:
 ; Replace stored sun in the evening and at night, including after building visits.
 	ld a, [wTimeOfDay]
 	cp NITE_F
-	jr nc, .RollMapWeather
+	jmp nc, .RollMapWeather
 	ld a, WEATHER_SUN
 	ret
 
