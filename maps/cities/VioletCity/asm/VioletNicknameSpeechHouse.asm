@@ -38,16 +38,7 @@ VioletNicknameSpeechHouseTeacherText:
 	done
 
 VioletNicknameSpeechHouseBirdScript:
-	setval PIDGEOTTO
-	special SetMonAsSeen
-	ispokepicsonoroff
-	iftrue .skipthis
-	reanchormap
-	pokepic PIDGEOTTO
-	cry PIDGEOTTO
-	waitbutton
-	closepokepic
-.skipthis
+	overworldmon PIDGEOTTO
 	jumpthistext
 		text "Strawberry: Pijji!"
 		done

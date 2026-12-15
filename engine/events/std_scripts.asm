@@ -43,6 +43,23 @@ StdScripts::
 	add_stdscript RaffleManNPCScript
 	add_stdscript ItemPocketIsFullScript
 	add_stdscript GrandGauntletItemsScript
+	add_stdscript OverworldMonScript
+
+OverworldMonScript:
+; Show the picture of the species in wScriptVar while its cry plays,
+; unless pokepics are off. Always marks the species as seen.
+	special SetMonAsSeen
+	writemem wCurPartySpecies
+	ispokepicsonoroff
+	iftrue .skipthis
+	readmem wCurPartySpecies
+	reanchormap
+	pokepic 0
+	cry 0
+	waitbutton
+	closepokepic
+.skipthis
+	end
 
 GrandGauntletItemsScript:
 	opentext
