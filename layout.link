@@ -365,8 +365,10 @@ SRAM $00
 	"SRAM Bank 0"
 	"GG Bag Stash Backup"
 	"Battle Factory Rentals"
+	"Custom Opponent Teams"
 	org $b200
 	"Backup Save"
+	"Custom Opponent Team Last"
 SRAM $01
 	"Save"
 	"Box Metadata"

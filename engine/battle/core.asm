@@ -1796,7 +1796,7 @@ WinTrainerBattle:
 	call BattleWinSlideInEnemyTrainerFrontpic
 	call EmptyBattleTextbox
 	ld c, BATTLETOWERTEXT_LOSS_TEXT
-	farcall BattleTowerText
+	call PrintBattleTowerOrCustomText
 	call WaitPressAorB_BlinkCursor
 	ld hl, wPayDayMoney ; need to remove this
 	ld a, [hli]
@@ -2292,6 +2292,31 @@ ForcePickSwitchMonInBattle:
 	xor a
 	ret
 
+PrintBattleTowerOrCustomText:
+; Tower trainers speak; Dueling Book opponents have no speech data.
+	ld a, [wInBattleTowerBattle]
+	bit CUSTOM_TEAM_BATTLE_F, a
+	jr nz, .custom
+	farjp BattleTowerText
+
+.custom
+	ld hl, .WonText
+	ld a, c
+	cp BATTLETOWERTEXT_LOSS_TEXT ; the player won
+	jr z, .print
+	ld hl, .LostText
+.print
+	bccoord 1, 14
+	jmp PrintTextboxTextAt
+
+.WonText:
+	text "You won!"
+	done
+
+.LostText:
+	text "You lost."
+	done
+
 LostBattle:
 	ld a, 1
 	ld [wBattleEnded], a
@@ -2321,7 +2346,7 @@ LostBattle:
 
 	call EmptyBattleTextbox
 	ld c, BATTLETOWERTEXT_WIN_TEXT
-	farcall BattleTowerText
+	call PrintBattleTowerOrCustomText
 	call WaitPressAorB_BlinkCursor
 	call ClearTilemap
 	jmp ClearBGPalettes

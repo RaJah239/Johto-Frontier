@@ -9,9 +9,11 @@ BattlePlazaRaJaHouse_MapEvents:
 
 	def_object_events
 	object_event  2,  4, SPRITE_SUPER_NERD, SPRITEMOVEDATA_STANDING_DOWN, 0, 1, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, BattlePlazaRaJaHouseRaJaScript, -1
+	object_event  3,  4, SPRITE_POKEDEX, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, BattlePlazaRaJaHouseTeamBookScript, -1
 
 	object_const_def
 	const BATTLEPLAZARAJAHOUSE_RAJA
+	const BATTLEPLAZARAJAHOUSE_DUELINGBOOK
 
 BattlePlazaRaJaHouse_MapScripts:
 	def_scene_scripts
@@ -77,4 +79,32 @@ BattlePlazaRaJaHouseRaJaScript:
 		text "RaJa239: I hope"
 		line "you're enjoying"
 		cont "this game."
-		done 
+		done
+
+BattlePlazaRaJaHouseTeamBookScript:
+; Register your party as an opponent team, then battle any registered team.
+	opentext
+	writethistext
+		text "Dueling Book:"
+		line "Register a party"
+		cont "to fight it later."
+		done
+	promptbutton
+	callasm CustomTeamBook
+	iffalse_endtext
+	closetext
+	callasm CustomTeamBattle
+	special FadeOutPalettes
+	reloadmap
+	opentext
+	iffalse .Won
+	jumpthisopenedtext
+		text "You lost, but it's"
+		line "only practice."
+		done
+
+.Won:
+	jumpthisopenedtext
+		text "You won the"
+		line "practice match!"
+		done

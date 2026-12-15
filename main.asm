@@ -499,6 +499,9 @@ INCLUDE "engine/events/battle_tower/factory.asm"
 SECTION "Battle Factory Menu", ROMX
 INCLUDE "engine/events/battle_tower/factory_menu.asm"
 
+SECTION "Custom Team Book", ROMX
+INCLUDE "engine/events/custom_teams.asm"
+
 SECTION "Battle VS Intro", ROMX
 INCLUDE "engine/battle/vs_intro.asm"
 

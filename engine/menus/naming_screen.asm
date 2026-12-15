@@ -78,7 +78,7 @@ NamingScreen:
 	dw .Rival
 	dw .Mom
 	dw .Box
-	dw .Tomodachi
+	dw .Team
 	dw .Pokemon
 	dw .Pokemon
 
@@ -194,13 +194,15 @@ NamingScreen:
 
 .BoxNameString: db "Box Name?@"
 
-.Tomodachi:
-	hlcoord 3, 2
-	ld de, .oTomodachi_no_namae_sutoringu
+.Team:
+	hlcoord 5, 2
+	ld de, .TeamNameString
 	call PlaceString
-	jr .StoreSpriteIconParams
+	ld a, NAME_LENGTH - 1
+	hlcoord 5, 6
+	jr .StoreParams
 
-.oTomodachi_no_namae_sutoringu db "@"
+.TeamNameString: db "Team Name?@"
 
 .LoadSprite:
 	push de

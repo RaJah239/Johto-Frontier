@@ -1452,6 +1452,7 @@ wOptionsDescriptionPage:: db
 wInBattleTowerBattle::
 ; 0 not in BattleTower-Battle
 ; 1 BattleTower-Battle
+; bit 1 also set: Dueling Book battle (no Tower trainer speech)
 	db
 
 wOptionsScrollOffset:: db
@@ -1553,6 +1554,13 @@ wDaysSince:: db
 
 wUsingHMItem:: db
 wPidgeotCallFlight:: db
+
+; Dueling Book team (engine/events/custom_teams.asm); never saved
+wCustomTeamList:: ds NUM_CUSTOM_TEAMS + 2 ; scrolling menu list: size, slots, -1
+wCustomTeamSlot:: db ; slot being viewed
+wCustomTeamIndex:: db ; scratch counter
+wCustomTeamCount:: db ; scratch counter, then the opponent's team size
+wCustomTeamPartyBackup:: ds PARTY_LENGTH * 2 ; held item, happiness of the player's party
 
 SECTION "WRAM 1", WRAMX
 

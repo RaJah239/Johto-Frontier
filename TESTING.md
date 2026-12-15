@@ -147,6 +147,17 @@ it for three seeded arrivals. It verifies distinct trainer selection, sprite
 loading timing, and arrival animation timing; it passed three arrivals at 143
 frames each on revision `e45eabdf2`.
 
+## Custom team book
+
+`tests/emulator/test_custom_teams.py` (part of `make test-regression`) drives
+Dueling Book in `BattlePlazaRaJaHouse` through the real menus. It checks:
+registering stores species, item, moves and DVs per Pokémon (Eggs skipped);
+teams survive party changes and a cartridge export/reload; all six slots stay
+separate; level-50 opponents with level-derived EVs; empty/corrupt slots refuse
+to battle; a lost battle causes no whiteout and restores party items,
+happiness and HP; a won battle gives no EXP, money or Tower progress; the
+opponent's held item returns for the next fight.
+
 The harness in `tests/emulator/harness.py` provides `press`, `tick`, `until`,
 `read`, `write`, `symbol`, `hook`, `save_state`, `load_state`, and `screenshot`.
 Use `Game()` as a context manager. `read` and `write` use the symbol's bank;

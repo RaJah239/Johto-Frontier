@@ -1,0 +1,799 @@
+; Dueling Book team: register your party as a custom opponent team, then battle it.
+;
+; Teams live in SRAM bank 0 outside the save and checksum regions (sCustomTeams),
+; so they survive releasing, evolving or trading the originals and a soft reset.
+; Each Pokemon keeps only its species, held item, moves and DVs. A battle rebuilds
+; every one at CUSTOM_TEAM_LEVEL with level-derived EVs, then reuses the Battle
+; Tower battle rules: no EXP, no whiteout and no prize money.
+
+	const_def
+	const CUSTOMTEAM_BATTLE
+	const CUSTOMTEAM_REGISTER
+	const CUSTOMTEAM_RENAME
+	const CUSTOMTEAM_DELETE
+
+	assert MON_SPECIES == 0
+	assert CUSTOM_TEAM_MON_LENGTH == 8 ; CustomTeams_WritePartyToSlot scales by shifting
+
+CustomTeamBook::
+; callasm from the book, with the text box open.
+; wScriptVar is TRUE if a team was picked to battle (wBT_OTTrainer is loaded), else FALSE.
+	call CustomTeams_Init
+	xor a
+	ld [wScriptVar], a
+	ld [wCustomTeamSlot], a
+.loop
+	call CustomTeams_SlotMenu
+	ret c
+	ld [wCustomTeamSlot], a
+	call CustomTeams_ActionMenu
+	push af
+	call CloseWindow ; the team list
+	pop af
+	jr c, .loop
+	cp CUSTOMTEAM_BATTLE
+	jr z, .battle
+	cp CUSTOMTEAM_REGISTER
+	jr z, .register
+	cp CUSTOMTEAM_RENAME
+	jr z, .rename
+	call CustomTeams_Delete
+	jr .loop
+
+.register
+	call CustomTeams_Register
+	jr .loop
+
+.rename
+	call CustomTeams_Rename
+	jr .loop
+
+.battle
+	ld hl, CustomTeams_BattleText
+	call PrintText
+	call YesNoBox
+	jr c, .loop
+	call CustomTeams_LoadOpponent
+	jr c, .loop
+	ld a, TRUE
+	ld [wScriptVar], a
+	ret
+
+CustomTeamBattle::
+; callasm: fight the team picked by CustomTeamBook. wScriptVar = wBattleResult (0 = won).
+; The Tower's progress is never touched, and what a battle can cost the player's
+; party (held items, happiness) is put back; HP, PP and status are healed.
+	call CustomTeams_BackupParty
+	ld a, [wOptions]
+	push af
+	ld hl, wOptions
+	set BATTLE_SHIFT, [hl] ; SET MODE
+	ld a, [wInBattleTowerBattle]
+	push af
+	or 1 | (1 << CUSTOM_TEAM_BATTLE_F) ; bit 1: no Tower trainer speech
+	ld [wInBattleTowerBattle], a
+	ld a, [wBattleFactoryMode]
+	push af
+	xor a ; Tower battle music, not the Factory's
+	ld [wBattleFactoryMode], a
+	ld [wLinkMode], a
+
+	farcall HealParty
+	farcall CopyBTTrainer_ToTemp
+	farcall ReadBTTrainerPartyFromTemp
+	; the Tower always fields six; trim the party to the registered team
+	ld a, [wCustomTeamCount]
+	ld [wOTPartyCount], a
+	ld c, a
+	ld b, 0
+	ld hl, wOTPartySpecies
+	add hl, bc
+	ld [hl], -1
+
+	predef StartBattle
+
+	farcall HealParty
+	call CustomTeams_RestoreParty
+	ld a, [wBattleResult]
+	ld [wScriptVar], a
+	pop af
+	ld [wBattleFactoryMode], a
+	pop af
+	ld [wInBattleTowerBattle], a
+	pop af
+	ld [wOptions], a
+	ret
+
+CustomTeams_Init:
+; Wipe the book the first time it is used (or after the SRAM was emptied).
+	ld a, BANK(sCustomTeamCheck)
+	call OpenSRAM
+	ld a, [sCustomTeamCheck]
+	cp CUSTOM_TEAM_CHECK
+	jr z, .done
+	ld hl, sCustomTeamCheck
+	ld bc, 1 + CUSTOM_TEAM_LENGTH * (NUM_CUSTOM_TEAMS - 1)
+	xor a
+	call ByteFill
+	ld hl, sCustomTeamLast
+	ld bc, CUSTOM_TEAM_LENGTH
+	xor a
+	call ByteFill
+	ld a, CUSTOM_TEAM_CHECK
+	ld [sCustomTeamCheck], a
+.done
+	jmp CloseSRAM
+
+CustomTeams_GetSlotAddress:
+; a = slot. Returns hl = its SRAM record.
+	cp NUM_CUSTOM_TEAMS - 1
+	jr nc, .last
+	ld hl, sCustomTeams
+	ld bc, CUSTOM_TEAM_LENGTH
+	jmp AddNTimes
+.last
+	ld hl, sCustomTeamLast
+	ret
+
+CustomTeams_ReadCount:
+; a = slot. Returns a = team size, 0 if the slot is empty or corrupt.
+	call CustomTeams_GetSlotAddress
+	ld a, BANK(sCustomTeamCheck)
+	call OpenSRAM
+	ld a, [hl]
+	call CloseSRAM
+	cp PARTY_LENGTH + 1
+	ret c
+	xor a
+	ret
+
+CustomTeams_SlotMenu:
+; Show the team list. Its window stays open after a pick; carry if cancelled
+; (window closed), else a = the chosen slot.
+	ld hl, wCustomTeamList
+	ld a, NUM_CUSTOM_TEAMS
+	ld [hli], a
+	xor a
+.fill_list
+	ld [hli], a
+	inc a
+	cp NUM_CUSTOM_TEAMS
+	jr nz, .fill_list
+	ld [hl], -1
+
+	call LoadStandardMenuHeader
+	ld hl, CustomTeams_WhichTeamText
+	call PrintText
+	ld hl, CustomTeams_SlotMenuHeader
+	call CopyMenuHeader
+	; put the cursor back on the last team viewed
+	ld a, [wCustomTeamSlot]
+	ld c, 0
+	cp CUSTOM_TEAM_MENU_ROWS
+	jr c, .cursor_ok
+	sub CUSTOM_TEAM_MENU_ROWS - 1
+	ld c, a
+	ld a, CUSTOM_TEAM_MENU_ROWS - 1
+.cursor_ok
+	inc a
+	ld [wMenuCursorPosition], a
+	ld a, c
+	ld [wMenuScrollPosition], a
+	call InitScrollingMenu
+	call UpdateSprites
+	call ScrollingMenu
+	ld a, [wMenuJoypad]
+	cp B_BUTTON
+	jr z, .cancel
+	ld a, [wScrollingMenuCursorPosition]
+	and a ; clear carry
+	ret
+
+.cancel
+	call CloseWindow
+	scf
+	ret
+
+CustomTeams_SlotMenuHeader:
+	db MENU_BACKUP_TILES ; flags
+	menu_coords 2, 1, 17, 9
+	dw .MenuData
+	db 1 ; default option
+
+.MenuData:
+	db SCROLLINGMENU_DISPLAY_ARROWS ; flags
+	db CUSTOM_TEAM_MENU_ROWS, 0 ; rows, columns
+	db SCROLLINGMENU_ITEMS_NORMAL ; item format
+	dbw 0, wCustomTeamList
+	dba CustomTeams_PlaceMenuEntry
+	dba NULL
+	dba NULL
+
+CustomTeams_PlaceMenuEntry:
+; "1 Name" or "1 - Empty -" for the slot in wMenuSelection, drawn at de.
+	push de
+	ld a, [wMenuSelection]
+	push af
+	call CustomTeams_GetSlotAddress
+	ld a, BANK(sCustomTeamCheck)
+	call OpenSRAM
+	ld de, wStringBuffer2
+	pop af
+	add "1"
+	ld [de], a
+	inc de
+	ld a, " "
+	ld [de], a
+	inc de
+	ld a, [hli]
+	and a
+	jr z, .empty
+	cp PARTY_LENGTH + 1
+	jr nc, .empty
+	ld bc, NAME_LENGTH
+	call CopyBytes
+	jr .done
+.empty
+	ld hl, .EmptyName
+	ld bc, .EmptyNameEnd - .EmptyName
+	call CopyBytes
+.done
+	call CloseSRAM
+	pop hl
+	ld de, wStringBuffer2
+	jmp PlaceString
+
+.EmptyName: db "- Empty -@"
+.EmptyNameEnd:
+
+CustomTeams_ActionMenu:
+; Picks what to do with the team in wCustomTeamSlot, over its open list.
+; Carry if cancelled, else a = CUSTOMTEAM_*.
+	ld a, [wCustomTeamSlot]
+	call CustomTeams_ReadCount
+	and a
+	jr z, .empty
+	ld hl, CustomTeams_FullActionMenuHeader
+	call LoadMenuHeader
+	call VerticalMenu
+	jr c, .cancel
+	ld a, [wMenuCursorY]
+	cp 5 ; Cancel
+	jr z, .cancel
+	dec a
+	and a ; clear carry
+	jr .done
+.empty
+	ld hl, CustomTeams_EmptyActionMenuHeader
+	call LoadMenuHeader
+	call VerticalMenu
+	jr c, .cancel
+	ld a, [wMenuCursorY]
+	cp 2 ; Cancel
+	jr z, .cancel
+	ld a, CUSTOMTEAM_REGISTER
+	and a ; clear carry
+	jr .done
+.cancel
+	scf
+.done
+	push af
+	call CloseWindow
+	pop af
+	ret
+
+CustomTeams_FullActionMenuHeader:
+	db MENU_BACKUP_TILES ; flags
+	menu_coords 9, 0, 19, 11
+	dw .MenuData
+	db 1 ; default option
+
+.MenuData:
+	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
+	db 5 ; items
+	assert CUSTOMTEAM_BATTLE == 0 && CUSTOMTEAM_REGISTER == 1 && CUSTOMTEAM_RENAME == 2 && CUSTOMTEAM_DELETE == 3
+	db "Battle@"
+	db "Register@"
+	db "Rename@"
+	db "Delete@"
+	db "Cancel@"
+
+CustomTeams_EmptyActionMenuHeader:
+	db MENU_BACKUP_TILES ; flags
+	menu_coords 9, 0, 19, 5
+	dw .MenuData
+	db 1 ; default option
+
+.MenuData:
+	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
+	db 2 ; items
+	db "Register@"
+	db "Cancel@"
+
+CustomTeams_CountPartyMons:
+; Returns a = number of party members that are not Eggs.
+	ld a, [wPartyCount]
+	and a
+	ret z
+	ld b, a
+	ld c, 0
+	ld hl, wPartySpecies
+.loop
+	ld a, [hli]
+	cp EGG
+	jr z, .next
+	inc c
+.next
+	dec b
+	jr nz, .loop
+	ld a, c
+	ret
+
+CustomTeams_Register:
+; Store the party in wCustomTeamSlot, asking before replacing a team.
+	call CustomTeams_CountPartyMons
+	and a
+	ld hl, CustomTeams_NoMonsText
+	jr z, .message
+	ld a, [wCustomTeamSlot]
+	call CustomTeams_ReadCount
+	and a
+	jr z, .write
+	ld hl, CustomTeams_OverwriteText
+	call PrintText
+	call YesNoBox
+	ret c
+.write
+	call CustomTeams_WritePartyToSlot
+	ld hl, CustomTeams_RegisteredText
+	call PrintText
+	ld a, [wCustomTeamIndex] ; nonzero: a new team, still on its default name
+	and a
+	ret z
+	ld hl, CustomTeams_NameNowText
+	call PrintText
+	call YesNoBox
+	ret c
+	jmp CustomTeams_Rename
+.message
+	jmp PrintText
+
+CustomTeams_WritePartyToSlot:
+; Copy the party's non-Egg members into wCustomTeamSlot. A team that was empty
+; gets the name "Team N"; wCustomTeamIndex is nonzero afterwards if so.
+	ld a, [wCustomTeamSlot]
+	call CustomTeams_GetSlotAddress
+	ld a, BANK(sCustomTeamCheck)
+	call OpenSRAM
+	push hl
+	ld a, [hl]
+	and a
+	push af ; z: the slot was empty
+	ld bc, CUSTOM_TEAM_MONS
+	add hl, bc
+	ld d, h
+	ld e, l
+	xor a
+	ld [wCustomTeamIndex], a
+	ld [wCustomTeamCount], a
+.loop
+	ld a, [wCustomTeamIndex]
+	ld c, a
+	ld b, 0
+	ld hl, wPartySpecies
+	add hl, bc
+	ld a, [hl]
+	cp EGG
+	jr z, .next
+	ld a, [wCustomTeamIndex]
+	ld hl, wPartyMon1
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	push hl
+	ld a, [hl] ; MON_SPECIES
+	ld [de], a
+	inc de
+	ld bc, MON_ITEM
+	add hl, bc
+	ld a, [hl]
+	ld [de], a
+	inc de
+	pop hl
+	push hl
+	ld bc, MON_MOVES
+	add hl, bc
+	ld bc, NUM_MOVES
+	call CopyBytes
+	pop hl
+	ld bc, MON_DVS
+	add hl, bc
+	ld bc, 2
+	call CopyBytes
+	ld hl, wCustomTeamCount
+	inc [hl]
+.next
+	ld hl, wCustomTeamIndex
+	inc [hl]
+	ld a, [wPartyCount]
+	cp [hl]
+	jr nz, .loop
+
+	; clear the unused entries
+	ld a, [wCustomTeamCount]
+	ld c, a
+	ld a, PARTY_LENGTH
+	sub c
+	jr z, .filled
+	add a
+	add a
+	add a ; * CUSTOM_TEAM_MON_LENGTH
+	ld c, a
+	ld b, 0
+	ld h, d
+	ld l, e
+	xor a
+	call ByteFill
+.filled
+	pop af
+	pop hl
+	push af
+	ld a, [wCustomTeamCount]
+	ld [hli], a
+	pop af
+	jr nz, .keep_name
+	ld d, h
+	ld e, l
+	ld hl, .TeamString
+	ld bc, .TeamStringEnd - .TeamString
+	call CopyBytes
+	ld a, [wCustomTeamSlot]
+	add "1"
+	ld [de], a
+	inc de
+	ld h, d
+	ld l, e
+	ld a, "@"
+	ld bc, NAME_LENGTH - (.TeamStringEnd - .TeamString) - 1
+	call ByteFill
+	ld a, TRUE
+	ld [wCustomTeamIndex], a
+	jmp CloseSRAM
+.keep_name
+	xor a
+	ld [wCustomTeamIndex], a
+	jmp CloseSRAM
+
+.TeamString: db "Team "
+.TeamStringEnd:
+
+CustomTeams_Rename:
+; Ask for a new name for wCustomTeamSlot; an empty name keeps the old one.
+	ld hl, CustomTeams_WhatNameText
+	call PrintText
+	ld hl, wStringBuffer2
+	ld bc, NAME_LENGTH
+	ld a, "@"
+	call ByteFill
+	ld b, NAME_TEAM
+	ld de, wStringBuffer2
+	farcall _NamingScreen
+	call CustomTeams_IsNameEmpty
+	ret c
+	ld a, [wCustomTeamSlot]
+	call CustomTeams_GetSlotAddress
+	inc hl ; CUSTOM_TEAM_NAME
+	ld d, h
+	ld e, l
+	ld a, BANK(sCustomTeamCheck)
+	call OpenSRAM
+	ld hl, wStringBuffer2
+	ld bc, NAME_LENGTH
+	call CopyBytes
+	jmp CloseSRAM
+
+CustomTeams_IsNameEmpty:
+; Carry if the name in wStringBuffer2 has no visible characters.
+	ld hl, wStringBuffer2
+	ld c, NAME_LENGTH - 1
+.loop
+	ld a, [hli]
+	cp "@"
+	jr z, .empty
+	cp " "
+	jr nz, .nonspace
+	dec c
+	jr nz, .loop
+.empty
+	scf
+	ret
+.nonspace
+	and a
+	ret
+
+CustomTeams_Delete:
+	ld hl, CustomTeams_DeleteText
+	call PrintText
+	call YesNoBox
+	ret c
+	ld a, [wCustomTeamSlot]
+	call CustomTeams_GetSlotAddress
+	ld a, BANK(sCustomTeamCheck)
+	call OpenSRAM
+	ld bc, CUSTOM_TEAM_LENGTH
+	xor a
+	call ByteFill
+	call CloseSRAM
+	ld hl, CustomTeams_DeletedText
+	jmp PrintText
+
+CustomTeams_LoadOpponent:
+; Build wBT_OTTrainer from wCustomTeamSlot, each Pokemon at CUSTOM_TEAM_LEVEL.
+; Carry if the team is unusable. wCustomTeamCount = the team size on success.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBT_OTTrainer)
+	ldh [rSVBK], a
+	ld hl, wBT_OTTrainer
+	ld bc, BATTLE_TOWER_STRUCT_LENGTH
+	xor a
+	call ByteFill
+	ld a, CUSTOM_TEAM_TRAINER_CLASS
+	ld [wBT_OTTrainerClass], a
+	xor a
+	ld [wCustomTeamIndex], a ; Pokemon built
+	ld a, [wCustomTeamSlot]
+	call CustomTeams_GetSlotAddress
+	ld a, BANK(sCustomTeamCheck)
+	call OpenSRAM
+	ld a, [hli]
+	and a
+	jr z, .done
+	cp PARTY_LENGTH + 1
+	jr nc, .done
+	ld [wCustomTeamCount], a
+	ld de, wBT_OTName
+	ld bc, NAME_LENGTH - 1
+	call CopyBytes
+	inc hl ; skip the name's last byte
+	ld de, wBT_OTMon1
+.mon_loop
+	ld a, [hl]
+	and a
+	jr z, .skip_mon
+	cp NUM_POKEMON + 1
+	jr nc, .skip_mon
+	push hl
+	push de
+	call CustomTeams_ExpandMon
+	pop de
+	ld hl, wBT_OTTempMon1
+	ld bc, NICKNAMED_MON_STRUCT_LENGTH
+	call CopyBytes
+	pop hl
+	ld a, [wCustomTeamIndex]
+	inc a
+	ld [wCustomTeamIndex], a
+.skip_mon
+	ld bc, CUSTOM_TEAM_MON_LENGTH
+	add hl, bc
+	ld a, [wCustomTeamCount]
+	dec a
+	ld [wCustomTeamCount], a
+	jr nz, .mon_loop
+.done
+	call CloseSRAM
+	pop af
+	ldh [rSVBK], a
+	ld a, [wCustomTeamIndex]
+	ld [wCustomTeamCount], a
+	and a
+	ret nz
+	scf
+	ret
+
+CustomTeams_ExpandMon:
+; hl = a registered Pokemon (SRAM open). Builds it at CUSTOM_TEAM_LEVEL, with
+; its name, in wBT_OTTempMon1. Stats come from the species, DVs and EVs.
+	ld de, wBT_OTTempMon1
+	ld c, 1 + 1 + NUM_MOVES ; species, item, moves
+.copy_loop
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .copy_loop
+	ld a, [hli]
+	ld b, a
+	ld a, [hl]
+	ld c, a ; DVs
+	push bc
+	ld h, d
+	ld l, e
+	xor a
+	ld bc, PARTYMON_STRUCT_LENGTH - (1 + 1 + NUM_MOVES)
+	call ByteFill
+	pop bc
+	ld a, b
+	ld [wBT_OTTempMon1DVs], a
+	ld a, c
+	ld [wBT_OTTempMon1DVs + 1], a
+
+	ld a, CUSTOM_TEAM_LEVEL
+	ld [wBT_OTTempMon1Level], a
+
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wCurPartyLevel)
+	ldh [rSVBK], a
+
+	ld a, [wBT_OTTempMon1]
+	ld [wCurSpecies], a
+	ld [wCurPartySpecies], a
+	call GetBaseData
+
+	ld a, [wBT_OTTempMon1Level]
+	ld [wCurPartyLevel], a
+	ld d, a
+	callfar CalcExpAtLevel
+	ldh a, [hMultiplicand]
+	ld [wBT_OTTempMon1Exp], a
+	ldh a, [hMultiplicand + 1]
+	ld [wBT_OTTempMon1Exp + 1], a
+	ldh a, [hMultiplicand + 2]
+	ld [wBT_OTTempMon1Exp + 2], a
+
+	ld a, [wBT_OTTempMon1Level]
+	call CustomTeams_LevelToEV
+	ld hl, wBT_OTTempMon1EVs
+	ld c, NUM_STATS
+.ev_loop
+	ld [hli], a
+	dec c
+	jr nz, .ev_loop
+
+	ld hl, wBT_OTTempMon1Moves
+	ld de, wBT_OTTempMon1PP
+	predef FillPP
+	ld a, 100
+	ld [wBT_OTTempMon1Happiness], a
+
+	ld de, wBT_OTTempMon1MaxHP
+	ld hl, wBT_OTTempMon1EVs - 1
+	ld b, TRUE
+	predef CalcMonStats
+
+	ld hl, wBT_OTTempMon1MaxHP
+	ld de, wBT_OTTempMon1HP
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld a, [hl]
+	ld [de], a
+
+	ld a, [wNamedObjectIndex]
+	push af
+	ld a, [wBT_OTTempMon1]
+	ld [wNamedObjectIndex], a
+	call GetPokemonName
+	ld h, d
+	ld l, e
+	ld de, wBT_OTTempMon1Name
+	ld bc, MON_NAME_LENGTH
+	call CopyBytes
+	pop af
+	ld [wNamedObjectIndex], a
+
+	pop af
+	ldh [rSVBK], a
+	ret
+
+CustomTeams_LevelToEV:
+; a = level. Returns a = the EV of every stat: 5 * level + 2, at most 252.
+	ld b, a
+	add a
+	jr c, .max
+	add a
+	jr c, .max
+	add b
+	jr c, .max
+	add 2
+	jr c, .max
+	cp 252 + 1
+	ret c
+.max
+	ld a, 252
+	ret
+
+CustomTeams_BackupParty:
+	ld c, FALSE
+	jr CustomTeams_CopyPartyBackup
+
+CustomTeams_RestoreParty:
+	ld c, TRUE
+	; fallthrough
+
+CustomTeams_CopyPartyBackup:
+; Move each party member's held item and happiness to the backup buffer
+; (c = FALSE) or back from it (c = TRUE).
+	ld a, [wPartyCount]
+	and a
+	ret z
+	ld b, a
+	ld hl, wPartyMon1Item
+	ld de, wCustomTeamPartyBackup
+.loop
+	call .Move
+	ld a, l
+	add MON_HAPPINESS - MON_ITEM
+	ld l, a
+	jr nc, .no_carry_1
+	inc h
+.no_carry_1
+	call .Move
+	ld a, l
+	add PARTYMON_STRUCT_LENGTH - (MON_HAPPINESS - MON_ITEM)
+	ld l, a
+	jr nc, .no_carry_2
+	inc h
+.no_carry_2
+	dec b
+	jr nz, .loop
+	ret
+
+.Move:
+	ld a, c
+	and a
+	jr nz, .restore
+	ld a, [hl]
+	ld [de], a
+	inc de
+	ret
+.restore
+	ld a, [de]
+	ld [hl], a
+	inc de
+	ret
+
+CustomTeams_WhichTeamText:
+	text "Which team?"
+	done
+
+CustomTeams_BattleText:
+	text "Battle this team?"
+	done
+
+CustomTeams_NoMonsText:
+	text "You need a #mon"
+	line "that isn't an Egg"
+	cont "to register."
+	prompt
+
+CustomTeams_OverwriteText:
+	text "Overwrite this"
+	line "team with your"
+	cont "party?"
+	done
+
+CustomTeams_RegisteredText:
+	text "Registered your"
+	line "party as a team!"
+	prompt
+
+CustomTeams_NameNowText:
+	text "Give this team a"
+	line "name now?"
+	done
+
+CustomTeams_WhatNameText:
+	text "What should this"
+	line "team be called?"
+	prompt
+
+CustomTeams_DeleteText:
+	text "Delete this team?"
+	done
+
+CustomTeams_DeletedText:
+	text "The team was"
+	line "deleted."
+	prompt

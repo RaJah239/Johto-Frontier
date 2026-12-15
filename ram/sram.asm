@@ -76,6 +76,18 @@ sFactoryMoveSlot:: db ; zero-based rental to move; -1 when not rearranging
 
 assert BATTLE_FACTORY_PARTY_DATA_LENGTH == wPartyMonNicknamesEnd - wPartyCount
 
+SECTION "Custom Opponent Teams", SRAM
+
+; Dueling Book. Outside both save/checksum regions, like the Factory
+; rentals: registered teams survive releasing, trading or resetting. The six
+; records are split over the two free gaps of SRAM bank 0 (see layout.link).
+sCustomTeamCheck:: db
+sCustomTeams:: ds CUSTOM_TEAM_LENGTH * (NUM_CUSTOM_TEAMS - 1)
+
+SECTION "Custom Opponent Team Last", SRAM
+
+sCustomTeamLast:: ds CUSTOM_TEAM_LENGTH
+
 SECTION "Backup Save", SRAM
 
 sBackupOptions:: ds wOptionsEnd - wOptions

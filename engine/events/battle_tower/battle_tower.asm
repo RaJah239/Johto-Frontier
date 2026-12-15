@@ -86,6 +86,10 @@ RunBattleTowerTrainer:
 ReadBTTrainerParty:
 ; Initialise the BattleTower-Trainer and his mon
 	call CopyBTTrainer_FromBT_OT_TowBT_OTTemp
+ReadBTTrainerPartyFromTemp::
+; Expand the trainer in wBT_OTTemp into the opponent party. Also entered
+; by Dueling Book (after CopyBTTrainer_ToTemp), which keeps the Tower's
+; progress untouched.
 
 ; Check the nicknames for illegal characters, and replace bad nicknames
 ; with their species names.
@@ -205,6 +209,18 @@ BT_ChrisName:
 	db "Chris@"
 
 CopyBTTrainer_FromBT_OT_TowBT_OTTemp:
+	call CopyBTTrainer_ToTemp
+	ld a, BANK(sBattleTowerChallengeState)
+	call OpenSRAM
+	ld a, BATTLETOWER_CHALLENGE_IN_PROGRESS
+	ld [sBattleTowerChallengeState], a
+	ld hl, sNrOfBeatenBattleTowerTrainers
+	inc [hl]
+	call CloseSRAM
+SkipBattleTowerTrainer:
+	ret
+
+CopyBTTrainer_ToTemp::
 ; copy the BattleTower-Trainer data that lies at 'wBT_OTTrainer' to 'wBT_OTTemp'
 	ldh a, [rSVBK]
 	push af
@@ -218,15 +234,6 @@ CopyBTTrainer_FromBT_OT_TowBT_OTTemp:
 
 	pop af
 	ldh [rSVBK], a
-
-	ld a, BANK(sBattleTowerChallengeState)
-	call OpenSRAM
-	ld a, BATTLETOWER_CHALLENGE_IN_PROGRESS
-	ld [sBattleTowerChallengeState], a
-	ld hl, sNrOfBeatenBattleTowerTrainers
-	inc [hl]
-	call CloseSRAM
-SkipBattleTowerTrainer:
 	ret
 
 BattleTowerAction:

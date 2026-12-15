@@ -1,0 +1,309 @@
+"""Dueling Book: registered opponent teams, stored in SRAM bank 0."""
+
+import pytest
+
+from battle_setup import queue_warp
+from harness import Game
+from opening import reach_town
+from test_battle import call_rom_routine
+
+PLAZA_GROUP = 17          # BATTLE_PLAZA
+RAJA_HOUSE = 9            # BATTLE_PLAZA_RAJA_HOUSE
+TEAM_LENGTH = 60          # CUSTOM_TEAM_LENGTH
+NUM_TEAMS = 6
+EGG = 0xFE  # NUM_POKEMON + 1 in this hack
+TOWER_STATE_BANK0 = ("sNrOfBeatenBattleTowerTrainers", "sBattleTowerChallengeState")
+
+
+@pytest.fixture(scope="module")
+def house_state():
+    """Standing below RaJa's book, facing it."""
+    with Game() as game:
+        reach_town(game)
+        queue_warp(game, PLAZA_GROUP, RAJA_HOUSE, 3, 6)
+        game.tick(300)
+        game.press("up", 20, 20)
+        game.press("up", 4, 10)
+        assert game.read("wMapGroup", 2) == bytes((PLAZA_GROUP, RAJA_HOUSE))
+        return game.save_state()
+
+
+def sram(game, address, length):
+    return bytes(game.gb.memory[0, address:address + length])
+
+
+def slot_address(game, slot):
+    if slot < NUM_TEAMS - 1:
+        return game.symbol("sCustomTeams")[1] + slot * TEAM_LENGTH
+    return game.symbol("sCustomTeamLast")[1]
+
+
+def team(game, slot):
+    return sram(game, slot_address(game, slot), TEAM_LENGTH)
+
+
+def party_mon(game, index):
+    """species, item, moves, DVs of party member `index` (0-based)."""
+    stride = game.symbol("wPartyMon2Species")[1] - game.symbol("wPartyMon1Species")[1]
+    base = game.symbol("wPartyMon1Species")[1] + index * stride
+
+    def field(name, length):
+        start = base + game.symbol(name)[1] - game.symbol("wPartyMon1Species")[1]
+        return bytes(game.gb.memory[1, start:start + length])
+
+    return (field("wPartyMon1Species", 1) + field("wPartyMon1Item", 1)
+            + field("wPartyMon1Moves", 4) + field("wPartyMon1DVs", 2))
+
+
+def register_slot_one(game, *, name_now=False):
+    """The real script: open the book, pick team 1, Register, decline naming."""
+    for _ in range(5):
+        game.press("a", 2, 90)
+    if not name_now:
+        game.press("b", 2, 90)
+
+
+def test_register_keeps_species_item_moves_and_dvs(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        expected = [party_mon(game, i) for i in range(3)]
+        register_slot_one(game)
+        record = team(game, 0)
+        assert record[0] == 3
+        assert record[1:12] == bytes.fromhex("93a4a0ac7ff750505050" "50")  # "Team 1"
+        for index, mon in enumerate(expected):
+            start = 12 + index * 8
+            assert record[start:start + 8] == mon
+        assert record[12 + 3 * 8:] == bytes(TEAM_LENGTH - 12 - 3 * 8)
+        assert game.read("sCustomTeamCheck") == b"\xc5"
+        for slot in range(1, NUM_TEAMS):
+            assert team(game, slot) == bytes(TEAM_LENGTH)
+
+
+def test_registered_team_survives_changes_to_the_party_and_a_restart(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        register_slot_one(game)
+        stored = team(game, 0)
+        # Release two, "evolve" one and give the survivor new moves/DVs/item.
+        game.write("wPartyCount", b"\x01")
+        game.write("wPartySpecies", bytes((0x99, 0xFF)))
+        game.write("wPartyMon1Species", b"\x99")
+        game.write("wPartyMon1Item", b"\x01")
+        game.write("wPartyMon1Moves", bytes((1, 2, 3, 4)))
+        game.write("wPartyMon1DVs", b"\x12\x34")
+        assert team(game, 0) == stored
+        ram, rtc = game.export_cartridge()
+    with Game(ram=ram, rtc=rtc) as game:
+        assert team(game, 0) == stored
+        assert game.read("sCustomTeamCheck") == b"\xc5"
+
+
+def test_all_six_slots_are_separate(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        call_rom_routine(game, "CustomTeams_Init")
+        for slot in range(NUM_TEAMS):
+            # Vary the party so each record is distinguishable.
+            game.write("wPartyCount", bytes((1 + slot % 3,)))
+            game.write("wPartyMon1Item", bytes((slot + 1,)))
+            game.write("wCustomTeamSlot", bytes((slot,)))
+            call_rom_routine(game, "CustomTeams_WritePartyToSlot")
+        for slot in range(NUM_TEAMS):
+            record = team(game, slot)
+            assert record[0] == 1 + slot % 3
+            assert record[1:12].startswith(b"\x93\xa4\xa0\xac\x7f" + bytes((0xF7 + slot,)))
+            assert record[13] == slot + 1  # first Pokemon's held item
+        # The sixth record is in the second SRAM gap, apart from the other five.
+        assert slot_address(game, 5) > slot_address(game, 4) + TEAM_LENGTH
+        assert slot_address(game, 5) + TEAM_LENGTH <= 0xC000
+
+
+def test_eggs_are_not_registered_and_overwriting_keeps_the_name(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        call_rom_routine(game, "CustomTeams_Init")
+        game.write("wPartySpecies", bytes((1, EGG, 5, 0xFF)))
+        game.write("wCustomTeamSlot", b"\x02")
+        call_rom_routine(game, "CustomTeams_WritePartyToSlot")
+        record = team(game, 2)
+        assert record[0] == 2
+        assert record[12] == 1 and record[12 + 8] == 5  # the Egg's slot (3) was skipped
+        assert game.read("wCustomTeamIndex") == b"\x01"  # new team, default name
+
+        name = record[1:12]
+        game.write("wPartyCount", b"\x01")
+        call_rom_routine(game, "CustomTeams_WritePartyToSlot")
+        record = team(game, 2)
+        assert record[0] == 1 and record[1:12] == name
+        assert record[12 + 8:] == bytes(TEAM_LENGTH - 12 - 8)  # stale entries cleared
+        assert game.read("wCustomTeamIndex") == b"\x00"
+
+
+def test_delete_and_erased_sram_reset_the_book(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        register_slot_one(game)
+        assert team(game, 0)[0] == 3
+        # Wiping bank 0 (EmptyAllSRAMBanks) drops the check byte, so the book
+        # starts clean instead of trusting garbage.
+        game.gb.memory[0, game.symbol("sCustomTeamCheck")[1]] = 0
+        call_rom_routine(game, "CustomTeams_Init")
+        assert game.read("sCustomTeamCheck") == b"\xc5"
+        assert team(game, 0) == bytes(TEAM_LENGTH)
+
+
+@pytest.mark.parametrize("level, ev", [(1, 7), (10, 52), (50, 252), (51, 252), (100, 252)])
+def test_evs_are_derived_from_the_level(house_state, level, ev):
+    with Game() as game:
+        game.load_state(house_state)
+        call_rom_routine(game, "CustomTeams_LevelToEV", a=level)
+        assert game.gb.register_file.A == ev
+
+
+def build_opponent(game, slot):
+    game.write("wCustomTeamSlot", bytes((slot,)))
+    call_rom_routine(game, "CustomTeams_LoadOpponent")
+    return not game.gb.register_file.F & 0x10  # carry means unusable
+
+
+def test_opponent_is_level_50_with_stored_moves_item_and_dvs(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        expected = [party_mon(game, i) for i in range(3)]
+        register_slot_one(game)
+        assert build_opponent(game, 0)
+        assert game.read("wCustomTeamCount") == b"\x03"
+        bank, base = game.symbol("wBT_OTMon1Species")
+        stride = game.symbol("wBT_OTMon2Species")[1] - base
+        level_offset = game.symbol("wBT_OTTempMon1Level")[1] - game.symbol("wBT_OTTempMon1Species")[1]
+        evs_offset = game.symbol("wBT_OTTempMon1EVs")[1] - game.symbol("wBT_OTTempMon1Species")[1]
+        dvs_offset = game.symbol("wBT_OTTempMon1DVs")[1] - game.symbol("wBT_OTTempMon1Species")[1]
+        hp_offset = game.symbol("wBT_OTTempMon1MaxHP")[1] - game.symbol("wBT_OTTempMon1Species")[1]
+        mem = game.gb.memory
+        for index, mon in enumerate(expected):
+            start = base + index * stride
+            assert bytes(mem[bank, start:start + 6]) == mon[:6]  # species, item, moves
+            assert bytes(mem[bank, start + dvs_offset:start + dvs_offset + 2]) == mon[6:]
+            assert mem[bank, start + level_offset] == 50
+            assert bytes(mem[bank, start + evs_offset:start + evs_offset + 6]) == b"\xfc" * 6
+            assert int.from_bytes(mem[bank, start + hp_offset:start + hp_offset + 2], "big") > 0
+        # Name and class are set; unused entries stay empty.
+        name = game.symbol("wBT_OTName")[1]
+        assert bytes(mem[bank, name:name + 6]) == bytes.fromhex("93a4a0ac7ff7")
+        assert mem[bank, base + 3 * stride] == 0
+
+
+def test_empty_or_corrupt_slots_cannot_be_battled(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        call_rom_routine(game, "CustomTeams_Init")
+        assert not build_opponent(game, 3)
+        game.gb.memory[0, slot_address(game, 3)] = 9  # size past six
+        assert not build_opponent(game, 3)
+
+
+def start_battle_from_the_book(game):
+    """Register team 1 through the book, then battle it. Stops at the first menu."""
+    for name in ("BattleMenu", "LostBattle", "GiveExperiencePoints", "CustomTeams_RestoreParty",
+                 "BattleTowerText", "PrintBattleTowerOrCustomText"):
+        game.hook(name)
+    register_slot_one(game)
+    game.press("a", 2, 90)  # team 1 again, now registered
+    game.press("a", 2, 90)  # Battle
+    game.press("a", 2, 90)  # Yes
+    game.until(lambda: "BattleMenu" in game.hits, limit=6000, button="a")
+
+
+def snapshot_player(game):
+    return {
+        "money": game.read("wMoney", 3),
+        "exp": [game.read(f"wPartyMon{i}Exp", 3) for i in (1, 2, 3)],
+        "tower": [game.read(name) for name in TOWER_STATE_BANK0],
+        "mon_count": game.read("wPartyCount"),
+    }
+
+
+def finish_battle(game):
+    game.until(lambda: "CustomTeams_RestoreParty" in game.hits, limit=12000, button="a", step=30)
+    game.tick(300)
+
+
+def test_lost_battle_is_not_a_whiteout_and_the_party_is_put_back(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        game.write("wPartyMon1Item", b"\x2b")
+        game.write("wPartyMon1Happiness", b"\xc8")
+        before = snapshot_player(game)
+        start_battle_from_the_book(game)
+        assert game.read("wOTPartyCount") == b"\x03"
+        assert game.read("wOTPartyMon1Level") == b"\x32"
+        assert game.read("wInBattleTowerBattle") == b"\x03"  # Tower battle + book battle
+        # The battle costs the lead its item and happiness, and knocks the party out.
+        game.write("wPartyMon1Item", b"\x00")
+        game.write("wPartyMon1Happiness", b"\x96")
+        for index in (1, 2, 3):
+            game.write(f"wPartyMon{index}HP", b"\x00\x00")
+        game.write("wBattleMonHP", b"\x00\x00")
+        finish_battle(game)
+        assert "LostBattle" in game.hits
+        # Book opponents have no Tower speech data: reading it showed "?????".
+        assert "PrintBattleTowerOrCustomText" in game.hits
+        assert "BattleTowerText" not in game.hits
+        assert game.read("wBattleResult") != b"\x00"
+        assert game.read("wMapGroup", 2) == bytes((PLAZA_GROUP, RAJA_HOUSE))  # no whiteout
+        assert snapshot_player(game) == before
+        assert game.read("wPartyMon1Item") == b"\x2b"
+        assert game.read("wPartyMon1Happiness") == b"\xc8"
+        for index in (1, 2, 3):  # fully healed afterwards
+            assert game.read(f"wPartyMon{index}HP", 2) == game.read(f"wPartyMon{index}MaxHP", 2)
+        assert game.read("wInBattleTowerBattle") == b"\x00"
+
+
+def test_won_battle_gives_no_exp_or_money_and_tower_progress_is_untouched(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        before = snapshot_player(game)
+        start_battle_from_the_book(game)
+        # Leave every opposing Pokemon one hit from fainting, and give the
+        # lead a fast, reliable Tackle.
+        for index in (1, 2, 3):
+            game.write(f"wOTPartyMon{index}HP", b"\x00\x01")
+        game.write("wEnemyMonHP", b"\x00\x01")
+        game.write("wBattleMonMoves", bytes((33, 0, 0, 0)))  # Tackle
+        game.write("wBattleMonPP", bytes((35, 0, 0, 0)))
+        game.write("wBattleMonSpeed", b"\x03\xe7")
+        game.write("wBattleMonAttack", b"\x03\xe7")
+        game.write("wBattleMonHP", b"\x03\xe7")
+        game.write("wBattleMonMaxHP", b"\x03\xe7")
+        finish_battle(game)
+        assert "BattleTowerText" not in game.hits
+        assert "GiveExperiencePoints" in game.hits  # the engine asked for EXP...
+        assert game.read("wBattleResult") == b"\x00"  # ...we won...
+        assert snapshot_player(game) == before  # ...and nothing was gained
+        assert game.read("wMapGroup", 2) == bytes((PLAZA_GROUP, RAJA_HOUSE))
+
+
+def test_opponent_items_come_back_for_the_next_battle(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        start_battle_from_the_book(game)
+        # Consume the opposing lead's held item mid-battle ...
+        game.write("wOTPartyMon1Item", b"\x00")
+        game.write("wEnemyMonItem", b"\x00")
+        stored_item = team(game, 0)[13]
+        assert stored_item != 0
+        for index in (1, 2, 3):
+            game.write(f"wPartyMon{index}HP", b"\x00\x00")
+        game.write("wBattleMonHP", b"\x00\x00")
+        finish_battle(game)
+        # ... the team is rebuilt from SRAM for each fight, so it is intact.
+        assert team(game, 0)[13] == stored_item
+        game.hits.discard("BattleMenu")
+        game.hits.discard("CustomTeams_RestoreParty")
+        game.press("a", 2, 90)  # open the book again
+        game.press("a", 2, 90)  # team 1
+        game.press("a", 2, 90)  # Battle
+        game.press("a", 2, 90)  # Yes
+        game.until(lambda: "BattleMenu" in game.hits, limit=6000, button="a")
+        assert game.read("wOTPartyMon1Item")[0] == stored_item
