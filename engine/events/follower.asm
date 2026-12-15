@@ -50,6 +50,15 @@ TryTalkToFollower::
 	ld a, [wFollowerSpecies]
 	ld [wCurSpecies], a
 	call GetBaseData
+	; Back home: a 50% chance of the home line, otherwise the usual
+	; location and generic lines.
+	call FollowerCaughtHere
+	jr nc, .not_home
+	call Random
+	rrca
+	ld hl, FollowerHomeInteraction
+	jr c, .run
+.not_home
 	call .location
 .run
 	ld a, BANK(TryTalkToFollower)
@@ -109,6 +118,139 @@ TryTalkToFollower::
 	ld h, [hl]
 	ld l, a
 	ret
+
+; Set carry if the follower is at its home landmark (see GetMonHomeLandmark)
+; having been away from it since.
+FollowerCaughtHere:
+	newfarcall FindPartyFollower
+	ld hl, MON_AWAY
+	add hl, de
+	bit MON_AWAY_F, [hl]
+	jr z, .no
+	call GetMonHomeLandmark
+	jr z, .no
+	ld b, a
+	ld a, [wCurLandmark]
+	cp b
+	jr nz, .no
+	; A link trade keeps the other player's ID.
+	ld hl, MON_ID
+	add hl, de
+	ld a, [wPlayerID]
+	cp [hl]
+	jr nz, .no
+	inc hl
+	ld a, [wPlayerID + 1]
+	cp [hl]
+	jr nz, .no
+	scf
+	ret
+
+.no
+	and a
+	ret
+
+; In: de = party mon. Out: a = its home landmark, z if it has none.
+; Where it was caught or hatched; gifts have none, except Elm's starters,
+; whose home is New Bark Town. Preserves bc and de.
+GetMonHomeLandmark:
+	push bc
+	push de
+	ld a, [de]
+	ld c, a
+	ld hl, MON_CAUGHTLOCATION
+	add hl, de
+	ld a, [hl]
+	and CAUGHT_LOCATION_MASK
+	cp LANDMARK_GIFT
+	jr nz, .done
+	ld a, c
+	ld hl, .Starters
+	ld de, 1
+	call IsInArray
+	ld a, LANDMARK_NEW_BARK_TOWN
+	jr c, .done
+	xor a
+.done
+	pop de
+	pop bc
+	and a
+	ret
+
+.Starters:
+	db BAYLEEF, MEGANIUM
+	db QUILAVA, TYPHLOSION
+	db CROCONAW, FERALIGATR
+	db -1
+
+; Set MON_AWAY_F on each party mon whose home is not wCurLandmark. Gates
+; (-1) and special maps (0) do not count as leaving.
+MarkPartyAwayFromHome:
+	ld a, [wCurLandmark]
+	and a
+	ret z
+	inc a
+	ret z
+	ld a, [wPartyCount]
+	and a
+	ret z
+	ld b, a
+	ld de, wPartyMon1
+.loop
+	push de
+	call GetMonHomeLandmark
+	jr z, .next
+	ld c, a
+	ld a, [wCurLandmark]
+	cp c
+	jr z, .next
+	ld hl, MON_AWAY
+	add hl, de
+	set MON_AWAY_F, [hl]
+.next
+	pop de
+	ld hl, PARTYMON_STRUCT_LENGTH
+	add hl, de
+	ld d, h
+	ld e, l
+	dec b
+	jr nz, .loop
+	ret
+
+FollowerHomeInteraction:
+	callasm FollowerGreeting
+	callasm FollowerHop
+	random 2
+	iftrue .interaction2
+	opentext
+	writetext .Text1
+	waitclosetext
+	end
+
+.interaction2
+	opentext
+	writetext .Text2
+	waitclosetext
+	end
+
+.Text1
+	text "@"
+	text_ram wStringBuffer1
+	text " seems"
+	line "happy to be back"
+	cont "home!"
+	done
+
+.Text2
+	text "@"
+	text_ram wStringBuffer1
+	text " is"
+	line "looking around"
+	cont "fondly."
+
+	para "It must remember"
+	line "this place!"
+	done
 
 FollowerGreeting:
 	ld a, [wOptions4]

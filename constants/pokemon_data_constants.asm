@@ -103,6 +103,12 @@ DEF MON_CAUGHTLEVEL        rb
 DEF MON_CAUGHTLOCATION     rb
 DEF MON_LEVEL              rb
 DEF BOXMON_STRUCT_LENGTH EQU _RS
+
+; Bit 0 of the first padding byte after the caught ball (saved with the mon
+; in boxes too): set once the mon has been in the party away from its home
+; landmark. Zeroed with the stat experience when a mon is made.
+DEF MON_AWAY EQU MON_CAUGHTBALL + 1
+DEF MON_AWAY_F EQU 0
 DEF MON_STATUS             rb
                            rb_skip
 DEF MON_HP                 rw

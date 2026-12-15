@@ -82,3 +82,87 @@ def test_active_weather_can_use_weather_lines():
             for _ in range(30):
                 seen.add(pick_generic(game, 255, weather)[1])
         assert seen - friend, "no weather line was ever picked"
+
+
+ROUTE_1 = 0x02
+NEW_BARK_TOWN = 0x01
+GIFT = 0x7E
+
+
+def setup_party_mon(game, species, location):
+    mon = game.symbol("wPartyMon1")
+    game.write("wPartyCount", b"\x01")
+    game.gb.memory[mon[0], mon[1]] = species
+    loc = game.symbol("wPartyMon1CaughtLocation")
+    game.gb.memory[loc[0], loc[1]] = location
+    away = game.symbol("wPartyMon1CaughtBall")
+    game.gb.memory[away[0], away[1] + 1] = 0
+    return away[1] + 1, away[0]
+
+
+def away_bit(game, addr_bank):
+    addr, bank = addr_bank
+    return game.gb.memory[bank, addr] & 1
+
+
+def test_party_mon_is_marked_away_only_when_not_at_home():
+    with Game() as game:
+        reach_town(game)
+        game.tick(60)
+        species = game.read("wPartyMon1Species")[0]
+        where = setup_party_mon(game, species, ROUTE_1)
+        game.write("wCurLandmark", bytes((ROUTE_1,)))
+        call_rom_routine(game, "MarkPartyAwayFromHome")
+        assert away_bit(game, where) == 0
+        for special in (0, 0xFF):
+            game.write("wCurLandmark", bytes((special,)))
+            call_rom_routine(game, "MarkPartyAwayFromHome")
+            assert away_bit(game, where) == 0
+        game.write("wCurLandmark", bytes((ROUTE_1 + 2,)))
+        call_rom_routine(game, "MarkPartyAwayFromHome")
+        assert away_bit(game, where) == 1
+
+
+def test_gift_has_no_home_unless_it_is_an_elm_starter():
+    with Game() as game:
+        reach_town(game)
+        game.tick(60)
+        mon = game.symbol("wPartyMon1")
+        bank, addr = game.symbol("GetMonHomeLandmark.Starters")
+        starter = game.gb.memory[bank, addr]
+        assert starter not in (0, 0xFF)
+
+        def home(species, location):
+            setup_party_mon(game, species, location)
+            call_rom_routine(game, "GetMonHomeLandmark", de=mon[1])
+            return game.gb.register_file.A
+
+        assert home(starter, GIFT) == NEW_BARK_TOWN
+        assert home(0x10, GIFT) == 0
+        assert home(0x10, ROUTE_1) == ROUTE_1
+        assert home(starter, ROUTE_1) == ROUTE_1
+
+
+def test_follower_is_home_only_after_being_away():
+    with Game() as game:
+        reach_town(game)
+        game.tick(60)
+        game.write("wSelectedFollower", b"\x01")
+        species = game.read("wPartyMon1Species")[0]
+        where = setup_party_mon(game, species, ROUTE_1)
+        game.write("wPlayerID", game.read("wPartyMon1ID", 2))
+
+        def at_home():
+            call_rom_routine(game, "FollowerCaughtHere")
+            return bool(game.gb.register_file.F & 0x10)
+
+        game.write("wCurLandmark", bytes((ROUTE_1,)))
+        assert not at_home()
+        game.write("wCurLandmark", bytes((ROUTE_1 + 2,)))
+        call_rom_routine(game, "MarkPartyAwayFromHome")
+        assert not at_home()
+        game.write("wCurLandmark", bytes((ROUTE_1,)))
+        assert at_home()
+        # A traded mon (another trainer's ID) never counts.
+        game.write("wPlayerID", bytes((0x12, 0x34)))
+        assert not at_home()

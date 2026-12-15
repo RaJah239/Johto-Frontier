@@ -31,6 +31,7 @@ InitMapNameSign::
 	ld [wCurLandmark], a
 
 .not_gate
+	farcall MarkPartyAwayFromHome
 	ld hl, wEnteredMapFromContinue
 	bit 1, [hl]
 	res 1, [hl]
