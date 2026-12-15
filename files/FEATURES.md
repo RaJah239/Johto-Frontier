@@ -3,6 +3,7 @@
 - Nayru62's Super Pokédex: Base stats and info, Move Info (Lvl-Up Moves -> TM -> Move Tutor -> Egg Moves), Detailed area info, Evolution chart, and sprite page showing animated sprites (shiny toggle too!)
 - Dex Nav - in Pokédex, press Start and then "Area Search" to find all Pokémon in the area at that present time
 - 60 fps overworld
+- Follower Pokémon
 - Overworld weather with particles (rain, sun, snow, sandstorm and cherry blossoms) that changes every 10 minutes
 - Can't run past spinning Trainers
 - Smooth fading added throughout the game
@@ -85,6 +86,32 @@
 - Can Teleport to the last visited Pokémon Centre from anywhere
 - Press A to use Flash in dark caves after obtaining the Mareep Call
 - Press Start to skip Credits
+
+## Follower Pokémon
+- Talking to your follower now shows more of its personality, and sometimes it finds you an item.
+
+- Item finding
+  - Once per 128 steps: a follower can look for an item once every 128 steps.
+  -Roll: when you talk to it and it's ready, there's a 4% chance it has found something. A miss still uses up the roll, so the next try is another 128 steps away.
+  - Accepting: it asks "Take it?" and you can say no.
+  - What it finds: the item depends on the follower's level, in 5-level bands. Higher levels give better items.
+  - Applies to: only the default conversation. Species and location-specific interactions don't roll for items.
+
+- Default conversation
+  - The default lines depend on how much the follower likes you. There are four friendship tiers, with six lines each: below 50, 50-149, 150-219 and 220 and up.
+  - A follower in the lowest tier looks away or keeps its distance and doesn't hop. In the other tiers it hops and shows affection.
+
+
+ - In rain, sun, sandstorm, snow or cherry blossoms, there's a 50% chance of a weather line instead.
+  - Liked weather: a follower with a liked type, such as Water in rain, says so.
+  - Disliked weather: a follower with a disliked type, such as Fire in rain, complains.
+  - Generic lines: a follower with no liked or disliked type, or with both, gets a generic weather line.
+
+- Home line
+  - A follower that returns to the place it came from has a 50% chance of a home line, such as "seems happy to be back home!". It then says something fond about remembering the place. The line only appears after the Pokémon has left and come back, so it doesn't fire the moment you catch it.
+  - Home: a wild catch's home is where you caught it. A hatched Pokémon's home is where it hatched.
+  - Gifts: gifts have no home, except Elm's starters, whose home is New Bark Town.
+  - Traded Pokémon: Pokémon with another trainer's ID never count.
 
 ## Randomness (RNG)
 Everything random in a battle comes from one random number generator that is saved with your game: damage rolls, critical hits, accuracy, extra effects, the AI's tie-breaks, its 10% "don't pivot" chance, which Pokémon Roar sends in, wild encounters, shinies and so on. Link battles are the exception: they use a separate generator shared by both Game Boys so the two stay in sync. Weather particles (falling rain, snow and so on) also have their own, but they're only for looks.
