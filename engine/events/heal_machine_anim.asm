@@ -260,3 +260,40 @@ INCLUDE "gfx/overworld/heal_machine.pal"
 	ld [hli], a ; attributes
 	pop bc
 	ret
+
+DmgToCgbObjPal1::
+	ldh [rOBP1], a
+	push af
+
+	ldh a, [hCGB]
+	and a
+	jr z, .dmg
+
+	push hl
+	push de
+	push bc
+
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wOBPals2)
+	ldh [rSVBK], a
+
+	ld hl, wOBPals2 palette 1
+	ld de, wOBPals1 palette 1
+	ldh a, [rOBP1]
+	ld b, a
+	ld c, 1
+	call CopyPals
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+
+	pop af
+	ldh [rSVBK], a
+
+	pop bc
+	pop de
+	pop hl
+
+.dmg
+	pop af
+	ret
