@@ -162,64 +162,17 @@ BattleTowerStreakCard:
 	hlcoord 1, 3
 	call PlaceString
 
-	ld de, .NormalModeString
-	hlcoord 2, 5
-	call PlaceString
-
 	ld de, wBattleTowerNormalPoints
-	hlcoord 14, 5
-	lb bc, 1, 3
-	call PrintNum
-
-	ld de, .InverseModeString
-	hlcoord 2, 6
-	call PlaceString
-
-	ld de, wBattleTowerInversePoints
-	hlcoord 14, 6
-	lb bc, 1, 3
-	call PrintNum
-
-	ld de, .TrickRoomString
-	hlcoord 2, 7
-	call PlaceString
-
-	ld de, wBattleTowerTrickRoomPoints
-	hlcoord 14, 7
-	lb bc, 1, 3
-	call PrintNum
+	hlcoord 11, 4
+	call PrintStreakTable
 
 	ld de, .HardModeString
 	hlcoord 1, 9
 	call PlaceString
 
-	ld de, .NormalModeString
-	hlcoord 2, 11
-	call PlaceString
-
 	ld de, wBattleTowerHardModeNormalPoints
-	hlcoord 14, 11
-	lb bc, 1, 3
-	call PrintNum
-
-	ld de, .InverseModeString
-	hlcoord 2, 12
-	call PlaceString
-
-	ld de, wBattleTowerHardModeInversePoints
-	hlcoord 14, 12
-	lb bc, 1, 3
-	call PrintNum
-
-
-	ld de, .TrickRoomString
-	hlcoord 2, 13
-	call PlaceString
-
-	ld de, wBattleTowerHardModeTypelessPoints
-	hlcoord 14, 13
-	lb bc, 1, 3
-	jmp PrintNum
+	hlcoord 11, 10
+	jmp PrintStreakTable
 
 .FacilityString:
 	db " <physical> Battle Tower <physical>@"
@@ -227,12 +180,6 @@ BattleTowerStreakCard:
 	db " - Regular Mode -@"
 .HardModeString:
 	db "  - Hard Mode -@"
-.NormalModeString:
-	db "Normal Mode@"
-.InverseModeString:
-	db "Inverse Mode@"
-.TrickRoomString:
-	db "Trick Room@"
 
 BattleTowerRandomModeStreakCard:
 	hlcoord 0, 0
@@ -251,64 +198,17 @@ BattleTowerRandomModeStreakCard:
 	hlcoord 1, 3
 	call PlaceString
 
-	ld de, .NormalModeString
-	hlcoord 2, 5
-	call PlaceString
-
 	ld de, wBattleTowerRandomModeNormalPoints
-	hlcoord 14, 5
-	lb bc, 1, 3
-	call PrintNum
-
-	ld de, .InverseModeString
-	hlcoord 2, 6
-	call PlaceString
-
-	ld de, wBattleTowerRandomModeInversePoints
-	hlcoord 14, 6
-	lb bc, 1, 3
-	call PrintNum
-
-	ld de, .TrickRoomString
-	hlcoord 2, 7
-	call PlaceString
-
-	ld de, wBattleTowerRandomModeTrickRoomPoints
-	hlcoord 14, 7
-	lb bc, 1, 3
-	call PrintNum
+	hlcoord 11, 4
+	call PrintStreakTable
 
 	ld de, .HardModeString
 	hlcoord 1, 9
 	call PlaceString
 
-	ld de, .NormalModeString
-	hlcoord 2, 11
-	call PlaceString
-
 	ld de, wBattleTowerRandomModeHardModeNormalPoints
-	hlcoord 14, 11
-	lb bc, 1, 3
-	call PrintNum
-
-	ld de, .InverseModeString
-	hlcoord 2, 12
-	call PlaceString
-
-	ld de, wBattleTowerRandomModeHardModeInversePoints
-	hlcoord 14, 12
-	lb bc, 1, 3
-	call PrintNum
-
-
-	ld de, .TrickRoomString
-	hlcoord 2, 13
-	call PlaceString
-
-	ld de, wBattleTowerRandomModeHardModeTrickRoomPoints
-	hlcoord 14, 13
-	lb bc, 1, 3
-	jmp PrintNum
+	hlcoord 11, 10
+	jr PrintStreakTable
 
 .FacilityString1:
 	db " <physical> Battle Tower <physical>@"
@@ -318,9 +218,76 @@ BattleTowerRandomModeStreakCard:
 	db " - Regular Mode -@"
 .HardModeString:
 	db "  - Hard Mode -@"
-.NormalModeString:
-	db "Normal Mode@"
-.InverseModeString:
-	db "Inverse Mode@"
+
+PrintStreakTable:
+; hl = coord of the "Cur Max" header, de = first of 3 consecutive
+; points bytes (Normal, Inverse, Trick Room). Best values sit at
+; wBattleTowerMaxPoints - wBattleTowerNormalPoints from each.
+	push de
+	push hl
+	ld de, .ColumnsString
+	call PlaceString
+	pop hl
+	push hl
+	ld bc, SCREEN_WIDTH - 9
+	add hl, bc
+	push hl
+	ld de, .NormalString
+	call PlaceString
+	pop hl
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	push hl
+	ld de, .InverseString
+	call PlaceString
+	pop hl
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	ld de, .TrickRoomString
+	call PlaceString
+	pop hl
+	pop de
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	push de
+	push hl
+	call .column
+	pop hl
+	pop de
+	ld bc, 4
+	add hl, bc
+	push hl
+	ld hl, wBattleTowerMaxPoints - wBattleTowerNormalPoints
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	; fallthrough
+
+.column
+; hl = coord of first row, de = first of 3 consecutive bytes
+	ld a, 3
+.loop
+	push af
+	push hl
+	push de
+	lb bc, 1, 3
+	call PrintNum
+	pop de
+	inc de
+	pop hl
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	pop af
+	dec a
+	jr nz, .loop
+	ret
+
+.ColumnsString:
+	db "Cur Max@"
+.NormalString:
+	db "Normal@"
+.InverseString:
+	db "Inverse@"
 .TrickRoomString:
-	db "Trick Room@"
+	db "Trick Rm@"

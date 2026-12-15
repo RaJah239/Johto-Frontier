@@ -2860,7 +2860,10 @@ wOlivineGym::                                     db
 wCianwoodGym::                                    db
 wMahoganyGym::                                    db
 
-	ds 154
+	ds 142
+
+; best battle tower points, same order as the 12 points bytes below
+wBattleTowerMaxPoints:: ds 12
 
 ; nonzero while the player is on a Grand Gauntlet run
 wGrandGauntletRun:: db
@@ -2891,6 +2894,7 @@ wBattleTowerRandomModeTrickRoomPoints:: db
 wBattleTowerRandomModeHardModeNormalPoints:: db
 wBattleTowerRandomModeHardModeInversePoints:: db
 wBattleTowerRandomModeHardModeTrickRoomPoints:: db
+ASSERT wBattleTowerRandomModeHardModeTrickRoomPoints - wBattleTowerNormalPoints == 11
 
 wChartScrollDelay:: db
 

@@ -229,7 +229,7 @@ AwardBattleTowerRandomModeHardModePoints:
 
 .store
 	ld [hl], a
-	ret
+	jr UpdateBattleTowerMaxPoints
 
 AwardBattleTowerHardModePoints:
 	CheckEventFlag EVENT_BATTLE_TOWER_INVERSE_MODE
@@ -261,6 +261,15 @@ AwardBattleTowerHardModePoints:
 	ld a, 100
 
 .store
+	ld [hl], a
+	; fallthrough
+
+UpdateBattleTowerMaxPoints:
+; hl = points byte, a = its new value. Raise the stored best if beaten.
+	ld de, wBattleTowerMaxPoints - wBattleTowerNormalPoints
+	add hl, de
+	cp [hl]
+	ret c
 	ld [hl], a
 	ret
 
@@ -296,7 +305,7 @@ AwardBattleTowerRandomModePoints:
 
 .store
 	ld [hl], a
-	ret
+	jr UpdateBattleTowerMaxPoints
 
 AwardBattleTowerPoints:
 	; choose WRAM pointer based on mode
@@ -330,7 +339,7 @@ AwardBattleTowerPoints:
 
 .store
 	ld [hl], a
-	ret
+	jr UpdateBattleTowerMaxPoints
 
 Script_GivePlayerPrize:
 	; give back player their party
