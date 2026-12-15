@@ -335,13 +335,14 @@ HfStart:
 	jmp PlaceNextChar
 
 HfContinue:
+	assert HIGH(hHfBuf + 1) == $ff
 ; de = hHfBuf + 1: print the next character (or several) of the stream.
 ; A "<HFCONT>" byte anywhere else is placed as a tile.
+	ld a, d
+	inc a ; hHfBuf is in HRAM ($ffxx)
+	jr nz, .tile
 	ld a, e
 	cp LOW(hHfBuf + 1)
-	jr nz, .tile
-	ld a, d
-	cp HIGH(hHfBuf + 1)
 	jr z, .stream
 .tile
 	ld a, "<HFCONT>"
@@ -406,8 +407,8 @@ HfContinue:
 
 HfRefill::
 ; Read the next source byte for HfReadToken: c = its bits above a 1, carry =
-; its first bit. Preserves a.
-	push af
+; its first bit. Preserves a (Bankswitch keeps the flags); clobbers b.
+	ld b, a
 	ldh a, [hHfBank]
 	rst Bankswitch
 	ld a, [de]
@@ -415,12 +416,9 @@ HfRefill::
 	scf
 	rla
 	ld c, a
-	ld b, 0
-	rl b
 	ld a, BANK(HfReadToken)
 	rst Bankswitch
-	pop af
-	srl b
+	ld a, b
 	ret
 PlaceMoveTargetsName::
 	ldh a, [hBattleTurn]
