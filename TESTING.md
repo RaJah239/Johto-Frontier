@@ -298,3 +298,27 @@ checkout used with the dependency-checked ROM; hashes identify the actual binary
 Comparison output shows median frame deltas; use the same emulator/scenario.
 ROM hashes may differ intentionally when comparing game revisions. These four
 scenarios are representative baselines, not a claim about all moves or AI teams.
+
+## Bill's PC box-switch benchmark
+
+```sh
+PIP_NO_INDEX=1 make benchmark-pc
+PIP_NO_INDEX=1 make benchmark-pc BENCHMARK_ARGS="--repeats 5 --output benchmarks/pc_box_switch.json"
+```
+
+`tests/emulator/test_pc_box_switch.py` (regression) and `tools/benchmark_pc.py`
+share `tests/emulator/pc_setup.py`. `fill_pc` writes 320 mons (16 boxes x 20) straight into
+SRAM: species, AltSpecies (icon), DVs, the box entry/bank tables and the WRAM
+used-entry flags. Checksums are not written, so these mons are valid for the box
+screen and icons only (Stats would show a Bad Egg). Bill's PC is opened through
+the real `Script_LoadPocketPC_Register` script and its first menu entry.
+
+The test does a full 16-box lap (plus a Left wrap) with every box empty and with
+every box full, checking `wCurBox` and that the icon list has 0 or 20 mons each
+time. The benchmark times one Right press on the box name, from
+`ManageBoxes.pressed_right` to the next `ManageBoxes.loop` entry, for each of the
+16 switches. Frame-quantized, no thresholds. Full boxes are not slower than empty
+ones in the baseline: empty slots still blank their icon tiles, and the full
+per-switch spread (12-25 frames) depends on icon palette and frame phase.
+Baseline: `benchmarks/pc_box_switch.json` (empty median 21 frames, lap 338;
+full median 18.5 frames, lap 299).

@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "rom_commit": "84f492fa8f8ddddc8154870656fc31a70d3eaeb0",
+  "rom_sha256": "a41204682a372202523bb071b7b9072e18eead0bffa7fee936fa958abf77c408",
+  "symbols_sha256": "0c569b1d86bce45f78c5c91ba0f65259e87eee4ce301f33b59a8aa71bcc5c67d",
+  "pyboy": "2.9.0",
+  "python": "3.12.3",
+  "host": "Linux-4.4.0-19041-Microsoft-x86_64-with-glibc2.39",
+  "repeats": 5,
+  "rtc": "locked before boot via rtc_lock_experimental(True)",
+  "scenario": "Bill's PC opened from the pocket-PC script, cursor on box name, 16 Right presses (one lap)",
+  "units": "emulated frames (quantized); host seconds separate",
+  "results": {
+    "pc_all_boxes_empty": {
+      "frames_per_switch": [
+        21,
+        21,
+        22,
+        21,
+        21,
+        21,
+        21,
+        21,
+        22,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+      ],
+      "median_frames": 21.0,
+      "mean_frames": 21.125,
+      "max_frames": 22,
+      "lap_frames": 338,
+      "host_seconds_per_lap": [
+        0.6616828000005626,
+        0.6047818999995798,
+        0.6123727000012877,
+        0.6579761000029976,
+        0.6297680999987278
+      ],
+      "fixture_sha256": "69f4578edb3ee9a6c2031c4a004d5c8a204962dcfe0293f5b740ad7117d841f7",
+      "boundary": "ManageBoxes.pressed_right entry to next ManageBoxes.loop entry"
+    },
+    "pc_all_boxes_full": {
+      "frames_per_switch": [
+        23,
+        24,
+        18,
+        18,
+        12,
+        25,
+        15,
+        16,
+        23,
+        20,
+        16,
+        19,
+        21,
+        17,
+        13,
+        19
+      ],
+      "median_frames": 18.5,
+      "mean_frames": 18.6875,
+      "max_frames": 25,
+      "lap_frames": 299,
+      "host_seconds_per_lap": [
+        0.5661616000024878,
+        0.6121912000016891,
+        0.5581120000015289,
+        0.5870383000010406,
+        0.5785936999991463
+      ],
+      "fixture_sha256": "43428d83e2f14cca4c990e2fbdd62bfa581eb58fb6bcac388a847445f539ec91",
+      "boundary": "ManageBoxes.pressed_right entry to next ManageBoxes.loop entry"
+    }
+  }
+}
