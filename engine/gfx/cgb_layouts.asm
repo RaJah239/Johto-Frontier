@@ -155,32 +155,11 @@ SetBattlePal_Status:
 	farjp LoadBattleStatusIconPals
 
 SetBattlePal_Text:
-	push de
+; (never tinted: the battle textboxes keep their own colors)
 	ld hl, PartyMenuBGPalette
 	ld bc, 1 palettes
 	ld a, BANK(wBGPals1)
-	call FarCopyWRAM
-	pop hl
-	push de
-	call TintBattleColor0
-	pop de
-	ret
-
-TintBattleColor0:
-; hl = a palette in wBGPals1: its color 0 becomes the battle's tint colour.
-	ld a, [wBattleTint]
-	and a ; BATTLE_TINT_NONE
-	ret z
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wBGPals1)
-	ldh [rSVBK], a
-	ld d, h
-	ld e, l
-	call WriteBattleColor0
-	pop af
-	ldh [rSVBK], a
-	ret
+	jmp FarCopyWRAM
 
 PrepareBattleColors:
 	ld de, wBGPals1
@@ -299,9 +278,7 @@ InitPartyMenuBGPal7:
 	ld de, wBGPals1 palette 7
 	ld bc, 1 palettes
 	ld a, BANK(wBGPals1)
-	call FarCopyWRAM
-	ld hl, wBGPals1 palette 7
-	jmp TintBattleColor0
+	jmp FarCopyWRAM
 
 InitPartyMenuBGPal0:
 	ld hl, PartyMenuBGPalette

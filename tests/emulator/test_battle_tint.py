@@ -49,7 +49,7 @@ def palette_color0(game, tint, weather):
 def battle_color0s(game):
     bank, address = game.symbol("wBGPals1")
     return [bytes(game.gb.memory[bank, address + 8 * pal:address + 8 * pal + 2])
-            for pal in range(7)]  # player, enemy, both HP bars, EXP, icons, status
+            for pal in range(8)]  # player, enemy, both HP bars, EXP, icons, status, text
 
 
 def test_weather_tints_a_real_battle(town_state):
@@ -60,7 +60,9 @@ def test_weather_tints_a_real_battle(town_state):
         assert game.read("wBattleTint")[0] in (TINT_DAY, TINT_NIGHT)
         game.tick(120)  # the menu repaints the HUDs, and so the palettes
         # every battle palette took the sandstorm colour, whatever the time of day
-        assert battle_color0s(game) == [rgb15(SANDSTORM)] * 7
+        assert battle_color0s(game)[:7] == [rgb15(SANDSTORM)] * 7
+        # ...except the textbox palette
+        assert battle_color0s(game)[7] == rgb15(WHITE)
 
 
 def test_battle_tint_defaults_on():
