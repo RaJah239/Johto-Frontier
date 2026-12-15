@@ -82,6 +82,32 @@ def test_award_raises_both_and_reset_keeps_best(game):
     assert points(game)[0] == 3 and best(game)[0] == 6
 
 
+AWARDS = (("AwardBattleTowerPoints", False, False),
+          ("AwardBattleTowerHardModePoints", False, True),
+          ("AwardBattleTowerRandomModePoints", True, False),
+          ("AwardBattleTowerRandomModeHardModePoints", True, True))
+
+
+@pytest.mark.parametrize("routine,mirror,hard", AWARDS)
+@pytest.mark.parametrize("mode", (0, 1, 2))
+def test_every_award_routine_raises_points_and_best_of_its_slot(
+        game, routine, mirror, hard, mode):
+    set_mode(game, mirror=mirror, hard=hard, mode=mode)
+    slot = mirror * 6 + hard * 3 + mode
+    call_rom_routine(game, routine)
+    call_rom_routine(game, routine)
+    expected = bytearray(SLOTS)
+    expected[slot] = 6
+    assert points(game) == bytes(expected)
+    assert best(game) == bytes(expected)
+    game.write("wBattleTowerNormalPoints", bytes(SLOTS))  # failed run
+    call_rom_routine(game, routine)
+    expected_points = bytearray(SLOTS)
+    expected_points[slot] = 3
+    assert points(game) == bytes(expected_points)
+    assert best(game) == bytes(expected)  # best survives the reset
+
+
 def test_award_caps_at_100_and_best_matches(game):
     game.write("wBattleTowerNormalPoints", bytes((99,)))
     call_rom_routine(game, "AwardBattleTowerPoints")
