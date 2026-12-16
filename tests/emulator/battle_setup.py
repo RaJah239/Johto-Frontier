@@ -60,7 +60,9 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
     game._wild_start_hook = True
     game.hits.discard("StartBattle")
     game.hits.discard("BattleMenu")
+    game.hits.discard("AutoWild_BattleStart")
     game.hook("BattleMenu")
+    game.hook("AutoWild_BattleStart")
     # Force the encounter rate, not the encounter result. Grass collision and
     # the game's wild encounter script still decide when a battle starts.
     for name in ("wMornEncounterRate", "wDayEncounterRate", "wNiteEncounterRate"):
@@ -82,11 +84,14 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
     # armed: it advances the text itself, and a real press would take over.
     # With the option on, the AI arms at the start of the intro. Never press
     # A before then: a press in the frames before it arms hands the battle back.
+    # Once it has had its chance, an inactive AI (a shiny foe gives the battle
+    # to the player) leaves the text to the player's presses.
     auto_wild = game.read("wOptions5")[0] & 0x80
     for _ in range(5000 // menu_step):
         if "BattleMenu" in game.hits:
             break
-        if game.read("wAutoWildActive")[0] == 0 and not auto_wild:
+        may_press = not auto_wild or "AutoWild_BattleStart" in game.hits
+        if game.read("wAutoWildActive")[0] == 0 and may_press:
             game.press("a", min(2, menu_step), max(0, menu_step - 2))
         else:
             game.tick(menu_step)
