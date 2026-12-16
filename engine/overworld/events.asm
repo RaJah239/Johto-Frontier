@@ -970,6 +970,9 @@ CountStep:
 	; Increase the EXP of (both) DayCare Pokemon by 1.
 	farcall DayCareStep
 
+	; every HEALER_CHARM_STEPS steps, the Healer Charm mod heals the party a little
+	farcall HealerCharmStep
+
 	; Every 4 steps, deal damage to all poisoned Pokemon.
 	ld hl, wPoisonStepCount
 	ld a, [hl]

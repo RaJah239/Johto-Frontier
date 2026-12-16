@@ -168,6 +168,25 @@ The toggle is checked by calling `Options_IdleSpin`, and `Options_Frame` must
 keep the bit. Surf, caves and map scripts are not tested directly: they use
 the same `OWPlayerInput` path and `RandomEncounter`.
 
+## Mods and the scrolling start menu
+
+`tests/emulator/test_mods.py` (part of `make test-regression`) covers the Mods
+entry and the start menu scrolling it needs. Mods is hidden until a mod is
+owned (`wModsOwned`), then sits right above Exit. With every entry unlocked the
+menu has 9 entries for 8 rows: the ▼/▲ arrows on the box border, scrolling down
+to Exit, and wrapping both ways are checked, plus the bug contest's 7 rows. Through
+the real menus, the Healer Charm is equipped into slot 1 and removed again, the
+start menu reopens on Mods. All three slots open with no badges: the charm goes
+into slot 3, then equipping it in slot 2 moves it out of slot 3. The mod list's
+top bar shows a pip per slot, the equipped pip where a mod is in that slot.
+`HealerCharmStep` is probed directly: on every 64th step an equipped Healer
+Charm heals 1/16 of max HP (at least 1), capped at max HP, skipping fainted
+Pokémon and Eggs; unequipped or off-step it does nothing. One real overworld
+step onto the 64th also heals the party. Reading the bedroom bookshelf at (5, 1)
+from a new game gives every mod in the debug ROM (skipped unless
+`johtofrontier_debug.gbc` is built) and nothing in the normal one. The slot screen's and list's graphics
+are only checked by tile IDs, not by screenshot.
+
 ## Facility regression
 
 ```sh

@@ -751,6 +751,10 @@ INCLUDE "engine/items/item_icons.asm"
 INCLUDE "gfx/item_icons.asm"
 
 
+SECTION "Mods", ROMX
+INCLUDE "engine/menus/mods.asm"
+
+
 SECTION "Move Icons", ROMX
 INCLUDE "engine/gfx/move_icons.asm"
 

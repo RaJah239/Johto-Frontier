@@ -1945,6 +1945,13 @@ wPoisonStepData::
 wPoisonStepFlagSum:: db
 wPoisonStepPartyFlags:: ds PARTY_LENGTH
 wPoisonStepDataEnd::
+
+NEXTU
+; mods menu
+wModsSlotCursor:: db ; the highlighted slot
+wModsTargetSlot:: db ; the slot the mod list equips into
+wModsListCount:: db ; the owned mods listed (a scrolling menu list: wModsList follows)
+wModsList:: ds NUM_MODS + 1 ; the owned mods, -1 after them
 ENDU
 
 wStashedTextPointer:: dw
@@ -2928,7 +2935,9 @@ wPokepicShiny:: db
 wSelectedFollower:: db
 ; Steps until talking to the follower can roll for an item; 0 = ready.
 wFollowerPickupSteps:: db
-	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 6
+wModsOwned:: ds MOD_BYTES ; per MOD_*, a bit: the player has the mod
+wModSlots:: ds MAX_MOD_SLOTS ; per slot: the MOD_* equipped there + 1, or 0 (empty)
+	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 6 - MOD_BYTES - MAX_MOD_SLOTS
 
 wCelebiEvent::
 ; bit 2: forest is restless

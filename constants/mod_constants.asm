@@ -1,0 +1,16 @@
+; Mods: perks the player owns for good and equips in a few slots (engine/menus/mods.asm).
+; ModNames, ModDescriptions, ModConflicts and ModIcons follow this order.
+	const_def
+	const MOD_HEALER_CHARM ; every HEALER_CHARM_STEPS steps, the party heals 1/16 of max HP
+DEF NUM_MODS EQU const_value
+
+DEF MOD_BYTES EQU 4 ; wModsOwned: a bit per mod
+	assert NUM_MODS <= MOD_BYTES * 8
+
+DEF MOD_ICON_ENTRY_LENGTH EQU 1 + 2 * 2 ; ModIcons: an item (its icon), two colours
+DEF MOD_ICON_NO_CORNERS_F EQU 7 ; LoadModIcon's palette bit: drop the icon's corner pixels
+DEF MOD_ICON_NO_CORNERS EQU 1 << MOD_ICON_NO_CORNERS_F
+
+DEF HEALER_CHARM_STEPS EQU 64 ; a power of 2
+
+DEF MAX_MOD_SLOTS EQU 3 ; all open from the start

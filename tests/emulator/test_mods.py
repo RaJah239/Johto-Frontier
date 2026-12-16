@@ -1,0 +1,318 @@
+"""Mods: the start menu entry (above Exit, shown once a mod is owned), the scrolling
+start menu it makes necessary, equipping through the real menus, and the Healer Charm."""
+
+import pytest
+
+from harness import ROOT, Game
+from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
+
+DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
+
+STARTMENUITEM_EXIT = 6
+STARTMENUITEM_MODS = 11
+MOD_HEALER_CHARM = 0
+START_MENU_ROWS = 8
+SCREEN_WIDTH = 20
+ARROW_X = SCREEN_WIDTH - 2
+
+
+def every_entry(game):
+    """Pokedex and Pokegear too: with a mod, 9 entries for 8 rows."""
+    game.write("wStatusFlags", bytes((game.read("wStatusFlags")[0] | 1,)))  # Pokedex
+    game.write("wPokegearFlags", bytes((game.read("wPokegearFlags")[0] | 0x80,)))
+
+
+def own_mods(game, bits=1):
+    game.write("wModsOwned", bytes((bits, 0, 0, 0)))
+
+
+def visible_entries(game):
+    items = game.read("wMenuItemsList", 16)
+    return list(items[1:1 + items[0]])
+
+
+def scroll_state(game):
+    items = game.read("wMenuItemsList", 16)
+    return items[14], items[15]  # entries, hidden above
+
+
+def tile(game, x, y):
+    return game.read("wTilemap", SCREEN_WIDTH * 18)[y * SCREEN_WIDTH + x]
+
+
+def open_start_menu(game):
+    game.press("start", 2, 60)
+
+
+def test_mods_hidden_until_a_mod_is_owned(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        open_start_menu(game)
+        assert STARTMENUITEM_MODS not in visible_entries(game)
+        assert scroll_state(game) == (8, 0)
+
+
+def test_mods_sits_above_exit_and_the_menu_scrolls(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game)
+        open_start_menu(game)
+        entries = visible_entries(game)
+        assert len(entries) == START_MENU_ROWS
+        assert entries[-1] == STARTMENUITEM_MODS
+        assert scroll_state(game) == (9, 0)
+        bottom = game.read("wMenuBorderBottomCoord")[0]
+        top = game.read("wMenuBorderTopCoord")[0]
+        assert tile(game, ARROW_X, bottom) != tile(game, ARROW_X - 6, bottom)  # ▼
+        down_arrow = tile(game, ARROW_X, bottom)
+
+        for _ in range(START_MENU_ROWS):
+            game.press("down", 2, 12)
+        entries = visible_entries(game)
+        assert scroll_state(game) == (9, 1)
+        assert entries[-2:] == [STARTMENUITEM_MODS, STARTMENUITEM_EXIT]
+        assert game.read("wMenuCursorY")[0] == START_MENU_ROWS
+        assert tile(game, ARROW_X, top) != tile(game, ARROW_X - 2, top)  # ▲
+        assert tile(game, ARROW_X, bottom) != down_arrow
+
+        # down on the last entry wraps to the first page
+        game.press("down", 2, 12)
+        assert scroll_state(game) == (9, 0)
+        assert game.read("wMenuCursorY")[0] == 1
+        # up on the first entry wraps to the last one
+        game.press("up", 2, 12)
+        assert scroll_state(game) == (9, 1)
+        assert visible_entries(game)[-1] == STARTMENUITEM_EXIT
+        assert game.read("wMenuCursorY")[0] == START_MENU_ROWS
+
+
+def test_contest_menu_scrolls_with_fewer_rows(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game)
+        # the contest timer, started now with 20 minutes left: Pack hidden, Save
+        # becomes Quit, 7 rows
+        now = [game.read("wCurDay")[0]] + [game.gb.memory[game.symbol(name)[1]]
+                                            for name in ("hHours", "hMinutes", "hSeconds")]
+        game.write("wBugContestStartTime", bytes(now))
+        game.write("wBugContestMinsRemaining", bytes((20, 0)))
+        game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] | 0x04,)))
+        open_start_menu(game)
+        assert scroll_state(game) == (8, 0)
+        assert len(visible_entries(game)) == START_MENU_ROWS - 1
+
+
+def test_equip_and_remove_the_healer_charm_through_the_menus(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game)
+        open_start_menu(game)
+        for _ in range(START_MENU_ROWS - 1):
+            game.press("down", 2, 12)
+        assert visible_entries(game)[game.read("wMenuCursorY")[0] - 1] == STARTMENUITEM_MODS
+        game.press("a", 2, 90)  # Mods: the slots screen
+        game.press("a", 2, 90)  # slot 1: the mod list
+        game.press("a", 2, 30)  # Healer Charm
+        game.press("a", 2, 60)  # Equip
+        assert game.read("wModSlots", 3) == bytes((MOD_HEALER_CHARM + 1, 0, 0))
+
+        game.press("a", 2, 90)  # slot 1 again
+        game.press("a", 2, 30)  # Healer Charm
+        game.press("a", 2, 60)  # Remove
+        assert game.read("wModSlots", 3) == bytes(3)
+
+        # back out: the start menu reopens on Mods
+        game.press("b", 2, 90)
+        assert scroll_state(game) == (9, 0)
+        assert visible_entries(game)[game.read("wMenuCursorY")[0] - 1] == STARTMENUITEM_MODS
+
+
+MODS_PIP_EQUIPPED, MODS_PIP_EMPTY, MODS_BAR_TILE = 0x78, 0x79, 0x7A
+MODS_PIPS_X = 16
+
+
+def open_mod_list(game, slot):
+    open_start_menu(game)
+    for _ in range(START_MENU_ROWS - 1):
+        game.press("down", 2, 12)
+    game.press("a", 2, 90)  # Mods: the slots screen
+    for _ in range(slot):
+        game.press("down", 2, 12)
+    game.press("a", 2, 90)  # the mod list
+
+
+def pips(game):
+    return list(game.read("wTilemap", SCREEN_WIDTH)[MODS_PIPS_X:SCREEN_WIDTH])
+
+
+def test_every_slot_is_open_without_badges(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wJohtoBadges", b"\x00\x00")
+        every_entry(game)
+        own_mods(game)
+        open_mod_list(game, 2)  # slot 3
+        assert pips(game) == [MODS_PIP_EMPTY] * 3 + [MODS_BAR_TILE]
+        game.press("a", 2, 30)  # Healer Charm
+        game.press("a", 2, 60)  # Equip
+        assert game.read("wModSlots", 3) == bytes((0, 0, MOD_HEALER_CHARM + 1))
+
+        # equipping it in slot 2 takes it out of slot 3
+        game.press("up", 2, 12)
+        game.press("a", 2, 90)
+        game.press("a", 2, 30)
+        game.press("a", 2, 60)
+        assert game.read("wModSlots", 3) == bytes((0, MOD_HEALER_CHARM + 1, 0))
+
+
+def test_mod_list_shows_a_pip_per_slot(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game)
+        game.write("wModSlots", bytes((MOD_HEALER_CHARM + 1, 0, 0)))
+        open_mod_list(game, 1)
+        assert pips(game) == [MODS_PIP_EQUIPPED, MODS_PIP_EMPTY, MODS_PIP_EMPTY, MODS_BAR_TILE]
+
+
+MODS_ICON_TILE = 0x40  # vTiles2 ($9000): 9 tiles per slot
+
+
+def test_slot_icons_have_no_corner_pixels(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game)
+        # the menus never equip one mod twice: this fills every slot at once
+        game.write("wModSlots", bytes((MOD_HEALER_CHARM + 1,) * 3))
+        open_start_menu(game)
+        for _ in range(START_MENU_ROWS - 1):
+            game.press("down", 2, 12)
+        game.press("a", 2, 90)  # Mods: the slots screen
+        assert game.gb.memory[0xFF4F] & 1 == 0  # VRAM bank 0
+        for slot in range(3):
+            base = 0x9000 + (MODS_ICON_TILE + slot * 9) * 16
+            icon = bytes(game.gb.memory[base:base + 9 * 16])
+            assert any(icon), slot
+
+            def row(tile, y):
+                return icon[tile * 16 + y * 2], icon[tile * 16 + y * 2 + 1]
+
+            corners = (
+                (row(0, 0), 0x80),  # top left
+                (row(2, 0), 0x01),  # top right
+                (row(6, 7), 0x80),  # bottom left
+                (row(8, 7), 0x01),  # bottom right
+            )
+            for (lo, hi), bit in corners:
+                assert not (lo | hi) & bit, (slot, bit)
+
+
+def party_hp(game):
+    size = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
+    bank, hp = game.symbol("wPartyMon1HP")
+    out = []
+    for i in range(game.read("wPartyCount")[0]):
+        raw = bytes(game.gb.memory[bank, hp + i * size:hp + i * size + 4])
+        out.append((int.from_bytes(raw[:2], "big"), int.from_bytes(raw[2:], "big")))
+    return out
+
+
+def set_party_hp(game, values):
+    size = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
+    bank, hp = game.symbol("wPartyMon1HP")
+    for i, (cur, top) in enumerate(values):
+        game.gb.memory[bank, hp + i * size:hp + i * size + 4] = \
+            list(cur.to_bytes(2, "big") + top.to_bytes(2, "big"))
+
+
+def test_healer_charm_heals_a_sixteenth_skipping_fainted_and_eggs(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        assert game.read("wPartyCount")[0] == 3
+        species = game.read("wPartySpecies", 3)
+        egg = game.symbol("wPartySpecies")
+        set_party_hp(game, [(10, 100), (0, 100), (99, 100)])
+        game.write("wModSlots", bytes((MOD_HEALER_CHARM + 1, 0, 0)))
+        game.write("wStepCount", b"\x40")
+        call_rom_routine(game, "HealerCharmStep")
+        assert party_hp(game) == [(16, 100), (0, 100), (100, 100)]
+
+        # not on the 64th step: nothing
+        set_party_hp(game, [(10, 100), (0, 100), (99, 100)])
+        game.write("wStepCount", b"\x41")
+        call_rom_routine(game, "HealerCharmStep")
+        assert party_hp(game) == [(10, 100), (0, 100), (99, 100)]
+
+        # small max HP still heals 1; an Egg isn't healed
+        set_party_hp(game, [(1, 15), (1, 100), (1, 100)])
+        game.gb.memory[egg[0], egg[1] + 1] = 0xFE  # EGG
+        game.write("wStepCount", b"\x00")
+        call_rom_routine(game, "HealerCharmStep")
+        assert party_hp(game) == [(2, 15), (1, 100), (7, 100)]
+        game.write("wPartySpecies", species)
+
+
+def test_healer_charm_does_nothing_unequipped(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        own_mods(game)  # owned is not equipped
+        set_party_hp(game, [(10, 100), (10, 100), (10, 100)])
+        game.write("wStepCount", b"\x40")
+        call_rom_routine(game, "HealerCharmStep")
+        assert party_hp(game) == [(10, 100), (10, 100), (10, 100)]
+
+
+def test_healer_charm_heals_on_a_real_step(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        set_party_hp(game, [(10, 100), (10, 100), (10, 100)])
+        game.write("wModSlots", bytes((MOD_HEALER_CHARM + 1, 0, 0)))
+        game.write("wStepCount", b"\x3f")
+        game.write("wStepCountHi", b"\x00")
+        game.press("down", 2, 40)  # one step
+        assert game.read("wStepCount") == b"\x40"
+        assert party_hp(game) == [(16, 100), (16, 100), (16, 100)]
+
+
+def read_bedroom_bookshelf(game):
+    """From a new game's first step in the bedroom, read the shelf at (5, 1)."""
+    for name in ("_TitleScreen", "MainMenuJoypadLoop", "NewGame", "PlayerEvents"):
+        game.hook(name)
+    game.until(lambda: "_TitleScreen" in game.hits, limit=4000, button="a")
+    game.until(lambda: "MainMenuJoypadLoop" in game.hits, limit=2000, button="start")
+    game.until(lambda: "NewGame" in game.hits, limit=2000, button="a")
+    game.until(lambda: "PlayerEvents" in game.hits, limit=9000, button="a")
+
+    def xy():
+        return game.read("wXCoord")[0], game.read("wYCoord")[0]
+
+    # round the debug trainer at (4, 2) through row 3
+    for target in ((3, 3), (4, 3), (5, 3), (5, 2)):
+        for _ in range(3):
+            x, y = xy()
+            if (x, y) == target:
+                break
+            tx, ty = target
+            game.press("down" if ty > y else "up" if ty < y else "right" if tx > x else "left", 2, 24)
+    assert xy() == (5, 2)
+    game.press("up", 2, 24)
+    game.press("a", 2, 60)
+
+
+@pytest.mark.skipif(not DEBUG_ROM.exists(), reason="debug ROM not built")
+def test_debug_bookshelf_gives_every_mod():
+    with Game(DEBUG_ROM) as game:
+        read_bedroom_bookshelf(game)
+        assert game.read("wModsOwned", 4) == bytes((1 << MOD_HEALER_CHARM, 0, 0, 0))
+
+
+def test_bookshelf_gives_nothing_outside_debug():
+    with Game() as game:
+        read_bedroom_bookshelf(game)  # the picture bookshelf's text
+        game.tick(60)
+        assert game.read("wModsOwned", 4) == bytes(4)

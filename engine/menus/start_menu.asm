@@ -18,6 +18,7 @@ DEF START_MENU_CONTEST_ROWS EQU 7 ; the contest box starts lower
 	const STARTMENUITEM_QUIT     ; 8
 	const STARTMENUITEM_WARP     ; 9
 	const STARTMENUITEM_GIVEUP   ; 10
+	const STARTMENUITEM_MODS     ; 11
 
 StartMenu::
 	newfarcall PrepareWeatherForFullScreen
@@ -428,6 +429,7 @@ StartMenu::
 	dw StartMenu_Quit,     .QuitString
 	dw StartMenu_Warp,     .WarpString
 	dw StartMenu_GiveUp,   .GiveUpString
+	dw StartMenu_Mods,     .ModsString
 
 .PokedexString:  db "#dex@"
 .PartyString:    db "#mon@"
@@ -440,6 +442,7 @@ StartMenu::
 .QuitString:     db "Quit@"
 .WarpString:     db "Warp@"
 .GiveUpString:   db "Give Up@"
+.ModsString:     db "Mods@"
 
 .OpenMenu:
 	ld a, [wMenuSelection]
@@ -551,6 +554,7 @@ endr
 	dw .SlotStatus
 	dw .SlotSave
 	dw .SlotOption
+	dw .SlotMods
 	dw .SlotExit
 	assert @ - .SlotEntries == NUM_START_MENU_SLOTS * 2
 
@@ -602,6 +606,12 @@ endr
 
 .SlotOption:
 	ld a, STARTMENUITEM_OPTION
+	ret
+
+.SlotMods:
+	newfarcall AnyModOwned
+	jr z, .locked
+	ld a, STARTMENUITEM_MODS
 	ret
 
 .SlotExit:
@@ -1037,6 +1047,13 @@ endr
 	ret z
 .contest
 	farjp StartMenu_PrintBugContestStatus
+
+StartMenu_Mods:
+	call FadeToMenu
+	farcall ModsMenu
+	call CloseSubmenu
+	xor a
+	ret
 
 StartMenu_Warp:
 	call Fast_Travel_Warp

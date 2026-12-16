@@ -157,6 +157,61 @@ ClearTMHMIcon::
 	ld e, PACK_ITEM_ICON_PAL
 	; fallthrough
 
+ShowModsListIcon::
+; The mod list's icon (where the Pack shows an item's): mod a, or no item for
+; Cancel (-1).
+	ld e, PACK_ITEM_ICON_PAL
+	cp -1
+	jr z, LoadItemIcon
+	ld d, ITEM_ICON_TILE
+	; fallthrough
+
+LoadModIcon::
+; The icon of mod a (MOD_*) in its colors (ModIcons): 9 tiles from vTiles2
+; tile d, colors 1 and 2 of BG palette e (both palette buffers). With
+; MOD_ICON_NO_CORNERS in e, without the black corner pixels that round off the
+; Pack's frame (for an icon with no frame around it).
+	ld l, a
+	ld h, 0
+	ld b, h
+	ld c, l
+	add hl, hl
+	add hl, hl
+	add hl, bc
+	assert MOD_ICON_ENTRY_LENGTH == 5
+	ld bc, ModIcons
+	add hl, bc
+	ld a, [hli] ; the item whose icon it uses
+	push hl ; its colors
+	push de
+	call GetItemIconGFX
+	pop de
+	push de
+	bit MOD_ICON_NO_CORNERS_F, e
+	push af
+	push hl
+	ld l, d
+	ld h, 0
+rept 4
+	add hl, hl
+endr
+	ld de, vTiles2
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	pop af
+	jr z, .corners
+	call DecompressItemIconNoCorners
+	jr .got_tiles
+.corners
+	call DecompressRequest2bpp
+.got_tiles
+	pop de
+	res MOD_ICON_NO_CORNERS_F, e
+	pop hl
+	jr LoadItemIconPalette
+
 LoadItemIcon:
 ; a = item id (anything above NUM_ITEMS, like -1 for Cancel, shows the
 ; "no item" icon), e = BG palette to color it with
@@ -371,6 +426,13 @@ DecompressTextboxItemIcon:
 ; Like DecompressRequest2bpp to the textbox icon tiles, but without the icon's
 ; black corner pixels: in the Pack they round off the outline around the
 ; icon, which the textbox doesn't have.
+	ld de, vTiles0 tile TEXTBOX_ICON_TILE
+	; fallthrough
+
+DecompressItemIconNoCorners:
+; Like DecompressRequest2bpp (b:hl to de, c tiles), without the icon's black
+; corner pixels.
+	push de
 	ld a, BANK(sScratch)
 	call OpenSRAM
 	push bc
@@ -390,7 +452,7 @@ DecompressTextboxItemIcon:
 	ld a, %11111110
 	call .clear
 	pop bc
-	ld hl, vTiles0 tile TEXTBOX_ICON_TILE
+	pop hl
 	ld de, sScratch
 	call Request2bpp
 	jmp CloseSRAM
@@ -572,3 +634,5 @@ TMHMTypeIconPalettes:
 	table_width 2 * 2
 INCLUDE "gfx/items/tm_hm_types.pal"
 	assert_table_length TYPES_END
+
+INCLUDE "data/items/mod_icons.asm"
