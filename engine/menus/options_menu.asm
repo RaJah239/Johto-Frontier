@@ -1,6 +1,6 @@
-DEF NUM_OPTIONS EQU 40
+DEF NUM_OPTIONS EQU 41
 DEF OPTIONS_VISIBLE_ROWS EQU 7
-DEF EXPERIENCE_OPTION EQU 25
+DEF EXPERIENCE_OPTION EQU 26
 DEF EXPERIENCE_DESCRIPTION_PAGES EQU 5
 DEF DESCRIPTION_BOX_Y EQU SCREEN_HEIGHT - 4
 DEF DESCRIPTION_TEXT_Y EQU DESCRIPTION_BOX_Y + 1
@@ -157,6 +157,7 @@ OptionsMenu_DrawLabels:
 	dw .RunningShoes
 	dw .MinimalDialogue
 	dw .WildEncounters
+	dw .FoeIdleAnim
 	dw .TimeOfDayTint
 	dw .BattleTint
 	dw .WeatherEffects
@@ -200,6 +201,7 @@ OptionsMenu_DrawLabels:
 .RunningShoes:     db "Running Shoes@"
 .MinimalDialogue:  db "Dialogue/Text@"
 .WildEncounters:   db "Wild Encounters@"
+.FoeIdleAnim:      db "Foe Idle Anim@"
 .TimeOfDayTint:    db "Time Tint@"
 .BattleTint:       db "Battle Tint@"
 .WeatherEffects:   db "Weather Effects@"
@@ -269,6 +271,7 @@ GetOptionPointer:
 	dw Options_RunningShoes
 	dw Options_MinimalDialogue
 	dw Options_WildEncounters
+	dw Options_FoeIdleAnim
 	dw Options_TimeOfDayTint
 	dw Options_BattleTint
 	dw Options_WeatherEffects
@@ -1075,6 +1078,30 @@ Options_WildEncounters:
 .Manual: db "Manual@"
 .Auto:   db "Auto  @"
 .Run:    db "Run   @"
+
+Options_FoeIdleAnim:
+; The foe's pic loops its animation in the battle menus (FOE_IDLE_OFF_F set = Off)
+	ld hl, wTextboxFrame
+	ldh a, [hJoyPressed]
+	and D_LEFT | D_RIGHT
+	jr z, .Display
+	ld a, [hl]
+	xor 1 << FOE_IDLE_OFF_F
+	ld [hl], a
+.Display:
+	ld de, .On
+	bit FOE_IDLE_OFF_F, [hl]
+	jr z, .Place
+	ld de, .Off
+.Place:
+	call OptionsMenu_PlaceValue
+	call PlaceString
+	and a
+	ret
+
+.On:  db "On @"
+.Off: db "Off@"
+
 Options_TimeOfDayTint:
 ; Overworld palette tint for morning, evening and night (NO_TOD_TINT set = Off)
 	ld hl, wOptions5
@@ -1993,6 +2020,10 @@ Options_Frame:
 	dec a
 .Save:
 	maskbits NUM_FRAMES
+	ld b, a
+	ld a, [hl]
+	and ~(NUM_FRAMES - 1) ; keep FOE_IDLE_OFF_F
+	or b
 	ld [hl], a
 UpdateFrame:
 ; Place the digit on the label's own line (next to "Frame"), not on
@@ -2002,6 +2033,7 @@ UpdateFrame:
 	ld bc, 6 - SCREEN_WIDTH
 	add hl, bc
 	ld a, [wTextboxFrame]
+	maskbits NUM_FRAMES
 	add "1"
 	ld [hl], a
 	call LoadFontsExtra
@@ -2224,6 +2256,7 @@ OptionsMenu_DrawDescription:
 	dw .DescRunningShoes
 	dw .DescMinimalDialogue
 	dw .DescWildEncounters
+	dw .DescFoeIdleAnim
 	dw .DescTimeOfDayTint
 	dw .DescBattleTint
 	dw .DescWeatherEffects
@@ -2294,6 +2327,10 @@ OptionsMenu_DrawDescription:
 .DescWildEncounters:
 	db "Auto: the game's AI<LF>fights wild.@"
 	db "Run: AI runs away.<LF>Buttons: Manual.@"
+
+.DescFoeIdleAnim:
+	db "Foe moves while<LF>you pick a move.@"
+	db "Off: Foe stays<LF>still in menus.@"
 
 .DescTimeOfDayTint:
 	db "Overworld colors<LF>by time of day.@"

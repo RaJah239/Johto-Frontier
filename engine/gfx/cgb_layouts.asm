@@ -211,9 +211,8 @@ SetBattleMoveBoxPal::
 
 RestoreBattleScreenAttrs::
 ; Rebuild the battle screen's BG attributes when the move menu has closed.
-	ld a, [wBattleMoveBoxPal]
-	and a
-	ret z
+; Always: the foe idle loop sends the whole attrmap every pass, so the move
+; box's cells must not stay in it.
 	xor a
 	ld [wBattleMoveBoxPal], a
 	jr _CGB_FinishBattleScreenLayout

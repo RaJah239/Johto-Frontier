@@ -456,7 +456,7 @@ wEnemyTypeDisplayActive:: db
 ; 0 - no
 ; 1 - yes
 
-	ds 1
+wFoeIdleActive:: db ; foe idle loop running (see FoeIdle_Start)
 wEnemyBackupUnownForm:: db ; used when enemy is transformed
 wEnemyBackupDVs:: dw ; must follow wEnemyBackupUnownForm
 
@@ -1488,6 +1488,8 @@ wOptions::
 wSaveFileExists:: db
 wTextboxFrame::
 ; bits 0-2: textbox frame 0-7
+; FOE_IDLE_OFF_F: "Foe Idle Anim" Off: the foe's pic doesn't loop its
+;   animation in the battle menus (clear = On, so older saves default to On)
 	db
 wTextboxFlags::
 ; bit 0: 1-frame text delay

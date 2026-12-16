@@ -53,6 +53,7 @@ DEF TEXT_DELAY_NONE EQU %000 ; 0
 	const FRAME_7 ; 6
 	const FRAME_8 ; 7
 DEF NUM_FRAMES EQU const_value
+DEF FOE_IDLE_OFF_F EQU 7 ; "Foe Idle Anim" Off: bit 7 (bits 3-6 are free)
 
 ; wTextboxFlags::
 	const_def

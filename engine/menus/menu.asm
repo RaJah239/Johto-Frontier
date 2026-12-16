@@ -354,6 +354,7 @@ ShowBattleTypeChart:
 ; saved battle tilemap, the time-of-day icon, the battle palettes
 ; and attrmap (GetMemSGBLayout reapplies wDefaultSGBLayout, which
 ; regenerates the attrmap and pushes it), and the menu box itself.
+	farcall FoeIdle_Stop
 	farcall _TypeChart
 	call ClearSprites
 	farcall _LoadBattleFontsHPBar
@@ -365,7 +366,8 @@ ShowBattleTypeChart:
 	call SetDefaultBGPAndOBP
 	call Draw2DMenu
 	call UpdateSprites
-	jmp ApplyTilemap
+	call ApplyTilemap
+	farjp FoeIdle_Start
 
 Do2DMenuRTCJoypad:
 .loopRTC
@@ -388,6 +390,7 @@ Menu_WasButtonPressed:
 ; Without a frame wait this loop spins, and the auto wild AI's input stream
 ; counts GetJoypad calls, not frames: give it one frame per call.
 	farcall AutoWild_MenuFrame
+	farcall FoeIdle_Tick ; battle foe loop: one step per pass
 ; hJoyPressed is not a live input: it is a delta that only GetJoypad
 ; recomputes, so reading it before JoyTextDelay can pick up a press from
 ; long before this menu opened. The clearest case is selecting Roselia
