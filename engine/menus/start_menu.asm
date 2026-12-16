@@ -39,10 +39,11 @@ StartMenu::
 	call .PrintDayTime
 
 	call DrawVariableLengthMenuBox
+	call .PlaceVersion
 	call .DrawBugContestStatusBox
 	call SafeUpdateSprites
 	call HDMATransferTilemapAndAttrmap_Menu
-	farcall LoadFonts_NoOAMUpdate
+	farcall LoadFonts_NoOAMUpdate_KeepVersion
 	call .DrawBugContestStatus
 	call UpdateTimePals
 	jr .Select
@@ -110,7 +111,7 @@ StartMenu::
 	; box is committed once without the time and it blinks in a frame later
 	call .PrintDayTime
 
-	call SetUpMenu
+	call .SetUpMenu
 	ld hl, wMenuJoypadFilter
 	set SELECT_F, [hl]
 	ld a, $ff
@@ -290,7 +291,7 @@ StartMenu::
 	xor a
 	ldh [hBGMapMode], a
 	call .DrawDayTimeBox
-	call SetUpMenu
+	call .SetUpMenu
 	call PlaceHollowCursor
 	hlcoord 1, 15
 	ld de, .CarryingDesc
@@ -312,6 +313,8 @@ StartMenu::
 	call ReloadTilesetAndPalettes
 	call .DrawDayTimeBox
 	call DrawVariableLengthMenuBox
+	call .LoadVersionTiles
+	call .PlaceVersion
 	call .DrawBugContestStatus
 	call UpdateSprites
 	call FinishExitMenu
@@ -640,12 +643,72 @@ DEF START_MENU_ICON_WIDTH EQU 3
 	ld [hl], a
 	ret
 
+.SetUpMenu:
+; SetUpMenu, with the version label on the box before MenuWriteText commits
+; the tilemap: otherwise the bare border shows for a frame
+	call DrawVariableLengthMenuBox
+	call .PlaceVersion
+	call MenuWriteText
+	call InitMenuCursorAndButtonPermissions
+	ld hl, w2DMenuFlags1
+	set 7, [hl]
+	ret
+
+.PlaceVersion:
+; The version label, right-aligned on the menu box's bottom border, which
+; moves with the number of entries. Call it after the box is drawn.
+	ld a, [wMenuBorderBottomCoord]
+	hlcoord SCREEN_WIDTH - 2 - START_MENU_VERSION_WIDTH, 0
+	ld bc, SCREEN_WIDTH
+.row_loop
+	add hl, bc
+	dec a
+	jr nz, .row_loop
+	ld a, START_MENU_VERSION_TILE
+	ld c, START_MENU_VERSION_WIDTH
+.version_loop
+	ld [hli], a
+	inc a
+	dec c
+	jr nz, .version_loop
+	ret
+
+.LoadVersionTiles:
+; "ver. x.x" in the small font, drawn into 4 font slots the menu borrows.
+; The menu's own font reload skips them; a submenu's restores the glyphs, so
+; they are drawn again on each return.
+; The glyphs are drawn in wScratchTilemap (16-byte aligned, and the bank
+; the GDMA reads while rSVBK stays on it) and sent straight to VRAM.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	ld hl, wScratchTilemap
+	ld bc, START_MENU_VERSION_WIDTH tiles
+	xor a
+	call ByteFill
+	ld hl, wScratchTilemap
+	ld de, .VersionString
+	ld c, 0
+	call PlaceVWFString
+	ld de, wScratchTilemap
+	ld hl, vTiles1 tile (START_MENU_VERSION_TILE - $80)
+	lb bc, BANK(@), START_MENU_VERSION_WIDTH
+	call SafeHDMATransfer
+	pop af
+	ldh [rSVBK], a
+	ret
+
+.VersionString:
+	db "ver. {GAME_VERSION}@"
+
 .PrepareIcons:
 ; Load the badges for today's day and weather. They are drawn in the text
 ; palette, whose two spare colors are set to the day's and the weather's color,
 ; so no map palette is touched. The text palette is given back on exit.
 	call .RestoreIconPalettes
 	call .SaveTextPalette
+	call .LoadVersionTiles
 	call .WeatherBadgeIndex
 	push af
 	ld de, WeatherBadgeGFX

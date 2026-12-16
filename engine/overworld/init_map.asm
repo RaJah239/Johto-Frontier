@@ -59,6 +59,13 @@ ReanchorBGMap_NoOAMUpdate::
 	ret
 
 LoadFonts_NoOAMUpdate::
+	ld hl, LoadStandardFont
+	jr LoadFonts_NoOAMUpdate_Common
+
+LoadFonts_NoOAMUpdate_KeepVersion::
+; For the start menu: keeps its version label's tiles.
+	ld hl, LoadStandardFontKeepVersion
+LoadFonts_NoOAMUpdate_Common:
 	ldh a, [hOAMUpdate]
 	push af
 	ld a, $1
@@ -71,11 +78,15 @@ LoadFonts_NoOAMUpdate::
 	ret
 
 .LoadGFX:
+	push hl
 	call LoadFontsExtra
 	ld a, $90
 	ldh [hWY], a
 	call SafeUpdateSprites
-	jmp LoadStandardFont
+	ret ; to hl
+
+LoadStandardFontKeepVersion:
+	farjp _LoadStandardFontKeepVersion
 
 HDMATransfer_FillBGMap0WithBlack:
 	ldh a, [rSVBK]

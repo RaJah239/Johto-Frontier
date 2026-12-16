@@ -187,7 +187,7 @@ MainMenu_PrintCurrentVersion:
 
 .VersionString
 	db   "ver"
-	feed "0.1@"
+	feed "{GAME_VERSION}@"
 
 MainMenu_PrintCurrentTimeAndDay:
 	ld a, [wSaveFileExists]

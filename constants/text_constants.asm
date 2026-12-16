@@ -55,3 +55,8 @@ DEF FIRST_UNOWN_CHAR EQU $40
 DEF FIRST_VWF_CHAR    EQU " " ; first printable character
 DEF LAST_VWF_CHAR     EQU "9" ; last printable character
 DEF FAILSAFE_VWF_CHAR EQU "."
+
+; the start menu's version label: 32 px of VWF text in 4 font slots
+; ("<physical>" to "<%>"), which its font reload skips
+DEF START_MENU_VERSION_TILE  EQU $c6
+DEF START_MENU_VERSION_WIDTH EQU 4

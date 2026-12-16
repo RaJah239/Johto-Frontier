@@ -1,0 +1,61 @@
+"""The Start menu shows "ver. x.x" in the small font on its box's bottom border."""
+
+from harness import Game
+from test_battle import town_state  # noqa: F401 (fixture)
+
+SCREEN_WIDTH = 20
+SCREEN_HEIGHT = 18
+VERSION_FIRST_TILE = 0xC6
+VERSION_TILES = 4
+VERSION_X = SCREEN_WIDTH - 2 - VERSION_TILES
+VERSION_VRAM = 0x8800 + (VERSION_FIRST_TILE - 0x80) * 16
+LABEL = list(range(VERSION_FIRST_TILE, VERSION_FIRST_TILE + VERSION_TILES))
+
+
+def open_start_menu(game):
+    game.press("start", 2, 60)
+
+
+def tilemap_row(game, y):
+    return list(game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)[y * SCREEN_WIDTH:(y + 1) * SCREEN_WIDTH])
+
+
+def label_row(game):
+    return game.read("wMenuBorderBottomCoord")[0]
+
+
+def test_version_label_on_bottom_border(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        open_start_menu(game)
+        row = tilemap_row(game, label_row(game))
+        assert row[VERSION_X:VERSION_X + VERSION_TILES] == LABEL
+        # the glyphs reached VRAM: "ver" in the first tile leaves its top 3 rows
+        # blank, the unused font glyph left in that slot does not
+        vram = bytes(game.gb.memory[VERSION_VRAM:VERSION_VRAM + VERSION_TILES * 16])
+        assert any(vram)
+        assert not any(vram[:6])
+
+
+def test_version_label_after_reopening(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        open_start_menu(game)
+        game.press("b", 2, 60)  # close
+        open_start_menu(game)
+        row = tilemap_row(game, label_row(game))
+        assert row[VERSION_X:VERSION_X + VERSION_TILES] == LABEL
+
+
+def test_version_label_follows_short_menu(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wStatusFlags", b"\x00")  # no Pokedex
+        game.write("wPartyCount", b"\x00")
+        game.write("wPokegearFlags", b"\x00")
+        open_start_menu(game)
+        bottom = label_row(game)
+        assert bottom < SCREEN_HEIGHT - 1
+        row = tilemap_row(game, bottom)
+        assert row[VERSION_X:VERSION_X + VERSION_TILES] == LABEL
+        assert VERSION_FIRST_TILE not in tilemap_row(game, SCREEN_HEIGHT - 1)
