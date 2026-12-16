@@ -530,6 +530,9 @@ MoveDetailsMenu_PreviewMove:
 	ld [wCurSpecies], a
 	hlcoord 1, 15
 	predef PrintMoveDescription
+	hlcoord 9, 17
+	ld de, .CancelHint
+	call PlaceString
 	ldh a, [hCGB]
 	and a
 	jr z, .copy_preview
@@ -581,6 +584,8 @@ MoveDetailsMenu_PreviewMove:
 	call LoadFontsBattleExtra
 	farcall LoadOW_BGPal7
 	jmp FadePalettes
+
+.CancelHint: db "B: Cancel@"
 
 .PlayOneSide:
 ; Returns carry if B cancelled the preview.
