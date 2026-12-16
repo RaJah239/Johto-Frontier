@@ -163,9 +163,10 @@ def test_shiny_ball_sets_the_bit(town_state):
     with Game() as game:
         game.load_state(town_state)
         game.write("wEnemyMonUnownForm", b"\x05")  # Unown F
-        call_rom_routine(game, "SetShinyDV", a=0x4C)
+        game.write("wEnemyMonDVs", b"\x12\x34")
+        call_rom_routine(game, "ShinyBallMultiplier")
         assert game.read("wEnemyMonUnownForm") == bytes((SHINY_MASK | 5,))
-        assert game.read("wEnemyMonDVs", 2) == b"\x4c\xff"
+        assert game.read("wEnemyMonDVs", 2) == b"\x12\x34"
 
 
 @pytest.mark.parametrize("values, form", [((0, 0), SHINY_MASK), ((7,), 0)],

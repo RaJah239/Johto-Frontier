@@ -931,96 +931,11 @@ UltraBallMultiplier:
 	ret
 
 ShinyBallMultiplier:
-; Make the wild mon shiny (MON_SHINY_F) and give it Speed and Special DVs 15
-; with a random Hidden Power type, keeping its gender. Hidden Power's type comes from the low
-; two bits of the Attack and Defense DVs: (Atk & 3) << 2 | (Def & 3).
-; Gender comes from the top bit of the Attack DV (clear = male), so males
-; get Attack 4-7 and everyone else Attack 12-15; Defense is always 12-15.
-	farcall GetGender
-	ld hl, ShinyBallGenderlessTable
-	jr c, .got_table
-	ld hl, ShinyBallFemaleTable
-	jr z, .got_table
-	ld hl, ShinyBallMaleTable
-.got_table
-	call Random
-	and %00001111 ; one of the 16 Hidden Power types
-	ld c, a
-	ld b, 0
-	add hl, bc
-	ld a, [hl]
-	; fallthrough
-
-; Common DV handler: the DVs above, and the shiny bit (MON_SHINY_F)
-SetShinyDV:
-	push af
-	ld [wEnemyMonDVs], a
-	ld a, $ff
-	ld [wEnemyMonDVs + 1], a
+; Make the wild mon shiny (MON_SHINY_F)
 	ld hl, wEnemyMonUnownForm
 	set MON_SHINY_F, [hl]
-	pop af
 	ld b, $ff
 	ret
-
-; Each table is Attack/Defense DVs, one entry per Hidden Power type.
-
-; Male: Attack 4-7, Defense 12-15
-ShinyBallMaleTable:
-	db $4C ; fighting
-	db $4D ; flying
-	db $4E ; poison
-	db $4F ; ground
-	db $5C ; rock
-	db $5D ; bug
-	db $5E ; ghost
-	db $5F ; steel
-	db $6C ; fire
-	db $6D ; water
-	db $6E ; grass
-	db $6F ; electric
-	db $7C ; psychic
-	db $7D ; ice
-	db $7E ; dragon
-	db $7F ; dark
-
-; Female: Attack 12-15, Defense 12-15
-ShinyBallFemaleTable:
-	db $CC ; fighting
-	db $CD ; flying
-	db $CE ; poison
-	db $CF ; ground
-	db $DC ; rock
-	db $DD ; bug
-	db $DE ; ghost
-	db $DF ; steel
-	db $EC ; fire
-	db $ED ; water
-	db $EE ; grass
-	db $EF ; electric
-	db $FC ; psychic
-	db $FD ; ice
-	db $FE ; dragon
-	db $FF ; dark
-
-; Genderless: Attack 12-15, Defense 12-15
-ShinyBallGenderlessTable:
-	db $CC ; fighting
-	db $CD ; flying
-	db $CE ; poison
-	db $CF ; ground
-	db $DC ; rock
-	db $DD ; bug
-	db $DE ; ghost
-	db $DF ; steel
-	db $EC ; fire
-	db $ED ; water
-	db $EE ; grass
-	db $EF ; electric
-	db $FC ; psychic
-	db $FD ; ice
-	db $FE ; dragon
-	db $FF ; dark
 
 GreatBallMultiplier:
 ParkBallMultiplier:
