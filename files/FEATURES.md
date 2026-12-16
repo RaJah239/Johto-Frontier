@@ -94,6 +94,19 @@
 - Press A to use Flash in dark caves after obtaining the Mareep Call
 - Press Start to skip Credits
 
+## Shiny Pokémon
+
+ - Shininess no longer depends on a Pokémon's DVs. Every Pokémon has its own "shiny flag", so a shiny can have any stats
+ - Wild and gift Pokémon are shiny 1 in 4096
+ - The Shiny Charm doubles the odds to 2 in 4096. Future items can double them again
+ - Battle Tower and Battle Factory Pokémon are shiny 1 in 256
+ - Eggs roll their own shininess when they're made. Shiny parents don't pass it on
+ - Pokepics of wild Pokémon show whether they're shiny, and the battle that follows matches the picture
+ - The Shiny Ball, the Red Gyarados at Lake of Rage and the other forced shinies still work
+ - Special trainers can have an all-shiny team
+ - Dueling Book teams remember which Pokémon are shiny
+ - Shiny Unown keep their letter
+
 ## Follower Pokémon
 - Talking to your follower now shows more of its personality, and sometimes it finds you an item.
 
@@ -141,7 +154,7 @@ The odds are the same as before. A 10% chance is still 10%; only rerolling by re
 **Where the first number comes from**
 A new game picks its starting point from the console's timing, so every playthrough gets its own list.
 
-Shiny Pokémon — especially stationary: A mon's shininess comes from the DVs rolled when the encounter starts, so it's part of this sequence.
+Shiny Pokémon — especially stationary: A mon's shininess comes from its shiny bit rolled when the encounter starts, so it's part of this sequence.
 
 - Before: save in front of the legend → check → soft reset → a fresh shiny roll every attempt.
 - Now: the roll is tied to your save point. Reload and repeat your steps and you get the identical result every time — resetting can no longer reroll a stationary (or wild) shiny.
@@ -163,7 +176,6 @@ Shiny Pokémon — especially stationary: A mon's shininess comes from the DVs r
 - All Pokémon obey regardless if traded or not
 - Can't run from wild Shiny Pokémon
 - Shiny Pokémon, like all other Pokémon can have all hidden power types except Normal and Fairy
-- Shiny Pokémon chance are now 1/256
 - An Unown's letter is stored on its own (in unused bytes of the Pokémon data), not in its DVs, so shiny Unown can be any letter and the Shiny Ball works on Unown without changing its letter
 - Shiny icon added for both player and enemy's Pokémon in battle
 - Shiny icon added to naming screen
