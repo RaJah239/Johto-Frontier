@@ -136,6 +136,29 @@ def test_trainer_shiny_flag_marks_the_whole_party(town_state, name, shiny):
         assert forms == [SHINY_MASK if shiny else 0] * count
 
 
+def test_trainer_shiny_byte_is_per_pokemon(town_state):
+    """TRAINERTYPE_SHINY reads a TRUE/FALSE byte per mon after the species,
+    before the nickname; the DVs after it must stay aligned."""
+    nickname_dvs_shiny = 0x04 | 0x08 | 0x80
+    mons = ((MAGIKARP, 1, 0x12), (GYARADOS, 0, 0x34), (DITTO, 1, 0x56))
+    data = b"".join(bytes((10, species, shiny, 0x50, dv, dv)) for species, shiny, dv in mons)
+    with Game() as game:
+        game.load_state(town_state)
+        buffer = game.symbol("wTilemap")[1]  # WRAM0: readable whatever the ROM bank
+        game.write("wTilemap", data + b"\xff")
+        game.write("wOtherTrainerType", bytes((nickname_dvs_shiny,)))
+        game.write("wOTPartyCount", b"\x00\xff")
+        call_rom_routine(game, "ReadTrainerPartyPieces", a=nickname_dvs_shiny, de=buffer)
+        assert game.read("wOTPartyCount")[0] == len(mons)
+        bank, base = game.symbol("wOTPartyMon1UnownForm")
+        stride = game.symbol("wOTPartyMon2")[1] - game.symbol("wOTPartyMon1")[1]
+        for i, (species, shiny, dv) in enumerate(mons):
+            mon = game.symbol("wOTPartyMon1")[1] + i * stride
+            assert game.gb.memory[bank, mon] == species
+            assert game.gb.memory[bank, base + i * stride] == (SHINY_MASK if shiny else 0)
+            assert game.gb.memory[bank, base + i * stride + 1] == dv
+
+
 def test_shiny_ball_sets_the_bit(town_state):
     with Game() as game:
         game.load_state(town_state)

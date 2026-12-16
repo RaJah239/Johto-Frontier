@@ -25,7 +25,7 @@ DEF NO_AI EQU 0
 	const TRAINERTYPE_EVS_F ; 4
 	const TRAINERTYPE_RANDOM_F ; 5
 	const TRAINERTYPE_RANDOM_ORDER_F ; 6
-	const TRAINERTYPE_SHINY_F ; 7 (no data: every Pokemon of the party is shiny)
+	const TRAINERTYPE_SHINY_F ; 7 (db TRUE/FALSE per Pokemon: shiny or not)
 assert const_value <= 8
 
 ; Trainer party types (see data/trainers/parties.asm)

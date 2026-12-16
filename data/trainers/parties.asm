@@ -2,14 +2,14 @@
 ; - db "NAME@", TRAINERTYPE_* constants |ed together
 ; - 1 to 6 Pokémon:
 ;    * in all cases:              db level, species
+;    * with TRAINERTYPE_SHINY:    db TRUE (shiny) or FALSE
 ;    * with TRAINERTYPE_NICKNAME: db "NICKNAME@"
 ;    * with TRAINERTYPE_DVS:      db atk|def dv, spd|spc dv
 ;    * with TRAINERTYPE_EVS: 	  db hp, atk, def, spd, sat, sdf 
 ;    * with TRAINERTYPE_ITEM:     db item
 ;    * with TRAINERTYPE_MOVES:    db move 1, move 2, move 3, move 4
 ;    (TRAINERTYPE_ITEM_MOVES is just TRAINERTYPE_ITEM | TRAINERTYPE_MOVES)
-;    (TRAINERTYPE_SHINY adds no data: every Pokémon is shiny; DVs don't
-;    decide shininess)
+;    (DVs don't decide shininess; only the TRAINERTYPE_SHINY byte does)
 ; - db -1 ; end
 
 ; EXAMPLE
@@ -1121,31 +1121,37 @@ InsafGroup:
 	; Insaf (1)
 	db "Insaf@", TRAINERTYPE_NICKNAME | TRAINERTYPE_DVS | TRAINERTYPE_ITEM_MOVES | TRAINERTYPE_SHINY
 	db 50, FERALIGATR
+		db TRUE		; Shiny - TRUE/FALSE
 		db "Feraligatr@"		; Nickname
 		db $FF, $FF ; dvs - atk|def dv, spd|spc dv
 		db FOCUS_SASH	; ITEM/ NO_ITEM is a thing
 		db FURY_DRIVE, WATERFALL, ROCK_SLIDE, EARTHQUAKE ; Moveset - NO_MOVE is a thing
 	db 50, TAUROS
+		db TRUE		; Shiny - TRUE/FALSE
 		db "Tauros@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db GOLD_BERRY	; ITEM/ NO_ITEM is a thing
 		db THRASH, EARTHQUAKE, IRON_HEAD, EXTREMESPEED ; Moveset - NO_MOVE is a thing
 	db 50, ZAPDOS
+		db TRUE		; Shiny - TRUE/FALSE
 		db "Zapdos@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db LEFTOVERS	; ITEM/ NO_ITEM is a thing
 		db THUNDERBOLT, SKY_ATTACK, ROOST, TOXIC ; Moveset - NO_MOVE is a thing
 	db 50, ENTEI
+		db TRUE		; Shiny - TRUE/FALSE
 		db "Entei@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db LIFE_ORB	; ITEM/ NO_ITEM is a thing
 		db EARTHQUAKE, ROCK_SLIDE, FLARE_BLITZ, EXTREMESPEED ; Moveset - NO_MOVE is a thing
 	db 50, CELEBI
+		db TRUE		; Shiny - TRUE/FALSE
 		db "Celebi@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db LEFTOVERS	; ITEM/ NO_ITEM is a thing
 		db RECOVER, LEECH_SEED, CALM_MIND, GIGA_DRAIN ; Moveset - NO_MOVE is a thing
 	db 50, MEW
+		db TRUE		; Shiny - TRUE/FALSE
 		db "Mew@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db LEFTOVERS	; ITEM/ NO_ITEM is a thing
@@ -1156,26 +1162,31 @@ GreenGroup:
 	; GREEN (1)
 	db "Green@", TRAINERTYPE_NICKNAME | TRAINERTYPE_DVS | TRAINERTYPE_ITEM_MOVES | TRAINERTYPE_SHINY
 	db 50, TORTERRA
+		db TRUE		; Shiny - TRUE/FALSE
 		db "Torterra@"		; Nickname
 		db $FF, $FF ; dvs - atk|def dv, spd|spc dv
 		db LEFTOVERS	; ITEM/ NO_ITEM is a thing
 		db EARTHQUAKE, ROCK_SLIDE, WOOD_BASH, HEALING_LIGHT ; Moveset - NO_MOVE is a thing
 	db 50, GYARADOS
+		db TRUE		; Shiny - TRUE/FALSE
 		db "Tauros@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db FOCUS_SASH	; ITEM/ NO_ITEM is a thing
 		db DRAGON_DANCE, EARTHQUAKE, DIVE_BOMB, WATERFALL ; Moveset - NO_MOVE is a thing
 	db 50, ARTICUNO
+		db TRUE		; Shiny - TRUE/FALSE
 		db "Articuno@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db LEFTOVERS	; ITEM/ NO_ITEM is a thing
 		db ICE_BEAM, SKY_ATTACK, ROOST, TOXIC ; Moveset - NO_MOVE is a thing
 	db 50, BRONZONG
+		db TRUE		; Shiny - TRUE/FALSE
 		db "Celebi@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db TRICK_STICK	; ITEM/ NO_ITEM is a thing
 		db TRICK_ROOM, ZEN_HEADBUTT, IRON_BASH, EARTHQUAKE ; Moveset - NO_MOVE is a thing
 	db 50, MEW
+		db TRUE		; Shiny - TRUE/FALSE
 		db "Mew@"		; Nickname
 		db $FF, $FF		; DVs - atk|def dv, spd|spc dv
 		db LEFTOVERS	; ITEM/ NO_ITEM is a thing

@@ -328,6 +328,9 @@ ReadTrainerPartyPieces:
 	ld a, [wOtherTrainerType]
 	bit TRAINERTYPE_SHINY_F, a
 	jr z, .not_shiny
+	call GetNextTrainerDataByte
+	and a
+	jr z, .not_shiny
 	push hl
 	ld a, [wOTPartyCount]
 	dec a

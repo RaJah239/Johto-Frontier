@@ -95,7 +95,9 @@ check:
   16), doubled by the Shiny Charm key item.
 - `CheckShininess` follows the bit and ignores the DVs.
 - Unown letters survive the bit.
-- `TRAINERTYPE_SHINY` parties (Insaf, Green) are shiny.
+- `TRAINERTYPE_SHINY` parties (Insaf, Green) are shiny. The flag reads a
+  `db TRUE`/`FALSE` byte per mon after the species; a mixed party loaded from
+  WRAM checks each mon's bit and that the DVs after it stay aligned.
 - The Shiny Ball, the wild pokepic preroll and eggs set or roll the bit.
 - 4096 Battle Tower expansions give about 1/256 shiny.
 
