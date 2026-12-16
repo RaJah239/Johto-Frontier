@@ -1068,6 +1068,10 @@ def test_choice_items_boost_matching_damage(town_state, item, move):
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonSpeed", b"\xff\xff")
+        # Survive both hits: a knockout caps the damage at the foe's HP, and at
+        # night Route 1's Bug types take double damage from Ember.
+        game.write("wEnemyMonMaxHP", (999).to_bytes(2, "big"))
+        game.write("wEnemyMonHP", (999).to_bytes(2, "big"))
         game.hits.discard("BattleMenu")
         battle_state = game.save_state()
         initial_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
