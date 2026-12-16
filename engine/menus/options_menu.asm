@@ -2384,7 +2384,7 @@ OptionsMenu_DrawDescription:
 	db "Off: Skip #mon<LF>cries in battle.@"
 
 .DescDamageInfo:
-	 db "Damage range and<LF>foe's HP numbers.@"
+	db "Damage range and<LF>foe's HP numbers.@"
 	db "On: See damage in<LF>the move info box.@"
 
 .DescRematchPrompt:
@@ -2416,7 +2416,7 @@ OptionsMenu_DrawDescription:
 	db "Off: Skip hazard<LF>battle messages.@"
 
 .DescRecoilText:
-	  db "Set battle recoil<LF>text On or Off.@"
+	db "Set battle recoil<LF>text On or Off.@"
 	db "Off: Hide recoil<LF>damage messages.@"
 
 .DescKnockoutFlair:
@@ -2455,7 +2455,7 @@ OptionsMenu_DrawDescription:
 	db "Off: Each B press<LF>is a single input.@"
 
 .DescQuickSave:
-	   db "Long press 'Start'<LF>to save the game.@"
+	db "Long press 'Start'<LF>to save the game.@"
 	db "Off: Use Save in<LF>the menu instead.@"
 
 .DescFastBoot:
