@@ -489,6 +489,15 @@ ExpandBattleTowerCompactMonToTemp:
 	call Random
 	ld [wBT_OTTempMon1DVs + 1], a
 
+	; Battle Tower and Battle Factory mons are shiny 1/256 (no Shiny Charm).
+	; The ByteFill above cleared the Unown form byte (letter A, not shiny).
+	call Random
+	and a
+	jr nz, .not_shiny
+	ld a, SHINY_MASK
+	ld [wBT_OTTempMon1UnownForm], a
+.not_shiny
+
 	ld hl, wBT_OTTempMon1Moves
 	ld de, wBT_OTTempMon1PP
 	predef FillPP

@@ -1095,23 +1095,63 @@ AdoptMonFromParty:
 	jmp CloseSRAM
 
 GenerateUnownForm:
-; Roll the Unown letter (0-25) of a Pokemon given to the player; 0 if it
-; isn't an Unown. Returns it in a. Preserves bc, de and hl.
-	ld a, [wCurPartySpecies]
-	cp UNOWN
-	ld a, 0
-	ret nz
+; Roll the Unown form byte of a Pokemon given to the player: its Unown letter
+; (0-25; 0 if it isn't an Unown) and its shininess (RollShininess).
+; Returns it in a. Preserves bc, de and hl.
 	push hl
 	push de
 	push bc
+	ld c, 0
+	ld a, [wCurPartySpecies]
+	cp UNOWN
+	jr nz, .got_letter
 .letter
 	call Random
-	and %00011111
+	and UNOWN_FORM_MASK
 	cp NUM_UNOWN
 	jr nc, .letter
+	ld c, a
+.got_letter
+	call RollShininess
+	or c
 	pop bc
 	pop de
 	pop hl
+	ret
+
+RollShininess::
+; Return a = SHINY_MASK if a new mon is shiny, else 0: a 1/256 gate, then a
+; roll below SHINY_NUMERATOR, doubled by each shiny boost item the player
+; has (Shiny Charm). 1/4096, or 2/4096 with the Shiny Charm.
+; Preserves bc, de and hl.
+	call BattleRandom
+	and a
+	jr nz, .not_shiny ; 255/256
+	push hl
+	push de
+	push bc
+	ld b, SHINY_NUMERATOR
+	ld a, [wCurItem]
+	ld c, a
+	ld a, SHINY_CHARM
+	ld [wCurItem], a
+	ld hl, wNumItems
+	call CheckItem ; preserves bc, de and hl
+	ld a, c
+	ld [wCurItem], a ; ld doesn't touch the carry from CheckItem
+	jr nc, .no_charm
+	sla b
+.no_charm
+	call BattleRandom
+	cp b
+	pop bc
+	pop de
+	pop hl
+	jr nc, .not_shiny
+	ld a, SHINY_MASK
+	ret
+.not_shiny
+	xor a
 	ret
 
 ComputeNPCTrademonStats:

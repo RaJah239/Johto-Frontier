@@ -1,9 +1,12 @@
 GetUnownLetter:
 ; Return Unown letter (1-26) in wUnownLetter.
 ; hl points at the DVs; the letter is not part of them: it is stored in the
-; byte just before (MON_UNOWN_FORM holds the letter minus one).
+; byte just before (MON_UNOWN_FORM holds the letter minus one, and the
+; shiny bit, masked off here).
+	assert NUM_UNOWN <= UNOWN_FORM_MASK + 1
 	dec hl
 	ld a, [hli]
+	and UNOWN_FORM_MASK
 	inc a
 	ld [wUnownLetter], a
 	inc hl

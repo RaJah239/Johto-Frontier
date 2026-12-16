@@ -22,6 +22,7 @@ AboutSpeech:
 	hlcoord 6, 4
 	call PrepMonFrontpic
 	xor a
+	ld [wTempMonUnownForm], a ; not shiny
 	ld [wTempMonDVs], a
 	ld [wTempMonDVs + 1], a
 	ld b, SCGB_TRAINER_OR_MON_FRONTPIC_PALS
@@ -571,6 +572,7 @@ else
 	call PrepMonFrontpic
 
 	xor a
+	ld [wTempMonUnownForm], a ; not shiny
 	ld [wTempMonDVs], a
 	ld [wTempMonDVs + 1], a
 

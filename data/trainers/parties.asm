@@ -8,6 +8,8 @@
 ;    * with TRAINERTYPE_ITEM:     db item
 ;    * with TRAINERTYPE_MOVES:    db move 1, move 2, move 3, move 4
 ;    (TRAINERTYPE_ITEM_MOVES is just TRAINERTYPE_ITEM | TRAINERTYPE_MOVES)
+;    (TRAINERTYPE_SHINY adds no data: every Pokémon is shiny; DVs don't
+;    decide shininess)
 ; - db -1 ; end
 
 ; EXAMPLE
@@ -1117,7 +1119,7 @@ NurseGroup:
 
 InsafGroup:
 	; Insaf (1)
-	db "Insaf@", TRAINERTYPE_NICKNAME | TRAINERTYPE_DVS | TRAINERTYPE_ITEM_MOVES
+	db "Insaf@", TRAINERTYPE_NICKNAME | TRAINERTYPE_DVS | TRAINERTYPE_ITEM_MOVES | TRAINERTYPE_SHINY
 	db 50, FERALIGATR
 		db "Feraligatr@"		; Nickname
 		db $FF, $FF ; dvs - atk|def dv, spd|spc dv
@@ -1152,7 +1154,7 @@ InsafGroup:
 
 GreenGroup:
 	; GREEN (1)
-	db "Green@", TRAINERTYPE_NICKNAME | TRAINERTYPE_DVS | TRAINERTYPE_ITEM_MOVES
+	db "Green@", TRAINERTYPE_NICKNAME | TRAINERTYPE_DVS | TRAINERTYPE_ITEM_MOVES | TRAINERTYPE_SHINY
 	db 50, TORTERRA
 		db "Torterra@"		; Nickname
 		db $FF, $FF ; dvs - atk|def dv, spd|spc dv

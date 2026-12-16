@@ -324,6 +324,19 @@ ReadTrainerPartyPieces:
 	predef TryAddMonToParty
 	pop hl
 
+; shiny? (the DVs don't decide it)
+	ld a, [wOtherTrainerType]
+	bit TRAINERTYPE_SHINY_F, a
+	jr z, .not_shiny
+	push hl
+	ld a, [wOTPartyCount]
+	dec a
+	ld hl, wOTPartyMon1UnownForm
+	call GetPartyLocation
+	set MON_SHINY_F, [hl]
+	pop hl
+.not_shiny
+
 ; nickname?
 	ld a, [wOtherTrainerType]
 	bit TRAINERTYPE_NICKNAME_F, a
@@ -1189,7 +1202,34 @@ ReadPlayerPartyAsTrainerPartyPieces:
     ld a, [wPartyMon6PP + 3]
     ld [wOTPartyMon6PP + 3], a
 
-    ret
+; Unown forms (letter and shininess)
+	ld hl, wPartyMon1UnownForm
+	ld de, wOTPartyMon1UnownForm
+	ld a, [wPartyCount]
+	; fallthrough
+
+CopyPartyUnownForms:
+; Copy the Unown form byte (Unown letter and shininess) of a mons from the
+; party struct list at hl to the one at de.
+	and a
+	ret z
+	ld bc, PARTYMON_STRUCT_LENGTH
+.loop
+	push af
+	ld a, [hl]
+	ld [de], a
+	add hl, bc
+	ld a, e
+	add c
+	ld e, a
+	jr nc, .no_carry
+	inc d
+.no_carry
+	pop af
+	dec a
+	jr nz, .loop
+	ret
+	assert HIGH(PARTYMON_STRUCT_LENGTH) == 0
 
 IncrementToCurrentMon:
     ld a, b
@@ -1357,6 +1397,13 @@ ReadCopyOfTrainerParty:
 	ld [wPartyMon6DVs + 1], a
 
 .dvs_done
+	; Unown forms (letter and shininess): the trainer's, not the rolls
+	; TryAddMonToParty made for the borrowed party
+	ld hl, wOTPartyMon1UnownForm
+	ld de, wPartyMon1UnownForm
+	ld a, [wPartyCount]
+	call CopyPartyUnownForms
+
 	; effort values
 
 	; The borrowed party was created from wOTParty, so TryAddMonToParty left

@@ -5802,8 +5802,11 @@ endr
 ; Wild DVs
 ; Here's where the fun starts
 
-; DVs already rolled for the pokepic shown before this battle (so the
-; picture showed whether it's shiny): use them. Used up either way.
+; Shininess goes in wEnemyMonUnownForm now; the Unown letter is added to it
+; below without touching that bit, and Magikarp's DV rerolls keep it.
+
+; Shininess and DVs already rolled for the pokepic shown before this battle
+; (so the picture showed whether it's shiny): use them. Used up either way.
 	ld hl, wPokepicWildSpecies
 	ld a, [hl]
 	ld [hl], 0
@@ -5812,6 +5815,8 @@ endr
 	ld hl, wTempEnemyMonSpecies
 	cp [hl]
 	jr nz, .no_pokepic_dvs
+	ld a, [wPokepicWildForm]
+	ld [wEnemyMonUnownForm], a
 	ld a, [wPokepicWildDVs]
 	ld b, a
 	ld a, [wPokepicWildDVs + 1]
@@ -5825,10 +5830,16 @@ endr
 ; Forced shiny battle type
 ; Used by Red Gyarados at Lake of Rage
 	cp BATTLETYPE_FORCESHINY
-	jr nz, .GenerateDVs
+	jr nz, .RollShininess
 
+	ld a, SHINY_MASK
+	ld [wEnemyMonUnownForm], a
 	lb bc, ATKDEFDV_SHINY, SPDSPCDV_SHINY ; $ff / $ff
 	jr .UpdateDVs
+
+.RollShininess:
+	newfarcall RollShininess
+	ld [wEnemyMonUnownForm], a
 
 .GenerateDVs:
 	call RollWildDVs
@@ -5857,9 +5868,13 @@ endr
 ; Unown can be any letter.
 .UnownLetter:
 	call BattleRandom
-	and %00011111
+	and UNOWN_FORM_MASK
 	cp NUM_UNOWN
 	jr nc, .UnownLetter
+	ld b, a
+	ld a, [wEnemyMonUnownForm]
+	and SHINY_MASK ; keep the shininess rolled above
+	or b
 	ld [wEnemyMonUnownForm], a
 	ld hl, wEnemyMonDVs
 	predef GetUnownLetter
@@ -6686,41 +6701,8 @@ _LoadHPBar:
 	farjp LoadHPBar
 
 RollWildDVs::
-; Random wild DVs in bc (Shiny Charm included). Also used for a wild
-; pokepic (PrerollWildPokepic).
-
-; ===================
-; === Shiny Charm ===
-; ===================
-; shiny charm increases the chance a pokémon will be shiny
-; the charm adds 2 extra  rolls when a wild pokemon in encountered
-; therefore, the chance is increased from 1/256 to 3/256 or ~0.1%.
-
-	; check if player has shiny charm
-    ld a, SHINY_CHARM
-    ld [wCurItem], a
-    ld hl, wNumItems
-    call CheckItem
-    jr nc, .NoShinyCharm
-
-	; shiny charm logic
-; 1. roll atk/def once (only affects hidden power type and genders)
-    call BattleRandom
-    ld b, a          ; store atk/def in b
-
-; 2. roll speed/special up to 3 times (determines shininess)
-    ld d, 3          ; 3 rolls/attempts
-.RollShiny
-    call BattleRandom
-    ld c, a          ; store current roll in c
-    cp $ff           ; is it 15 spd / 15 spc?
-    ret z            ; if yes, were done
-    dec d
-    jr nz, .RollShiny
-    ; if we fail 3 times, c just keeps the last random value rolled.
-    ret
-
-.NoShinyCharm
+; Random wild DVs in bc. Shininess is rolled apart (RollShininess). Also used
+; for a wild pokepic (PrerollWildPokepic).
 	call BattleRandom
 	ld b, a
 	call BattleRandom

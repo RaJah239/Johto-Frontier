@@ -53,48 +53,17 @@ PokepicPartyMonShiny::
 	ld [wPokepicShiny], a
 	ret
 
-DEF SHINY_ATK_MASK EQU %0010
-DEF SHINY_DEF_DV EQU 10
-DEF SHINY_SPD_DV EQU 15
-DEF SHINY_SPC_DV EQU 15
-
 CheckShininess:
-; Check if a mon is shiny by DVs at bc.
-; Return carry if shiny.
-
-	ld l, c
+; Check if the mon whose DVs are at bc is shiny: MON_SHINY_F of the Unown
+; form byte just before the DVs (the DVs themselves don't matter).
+; Return carry if shiny. Clobbers a, hl.
 	ld h, b
-
-; Attack
+	ld l, c
+	dec hl
 	ld a, [hl]
-	and SHINY_ATK_MASK << 4
-;	jr z, .not_shiny
-
-; Defense
-	ld a, [hli]
-	and %1111
-	cp SHINY_DEF_DV
-;	jr nz, .not_shiny
-
-; Speed
-	ld a, [hl]
-	and %1111 << 4
-	cp SHINY_SPD_DV << 4
-	jr nz, .not_shiny
-
-; Special
-	ld a, [hl]
-	and %1111
-	cp SHINY_SPC_DV
-	jr nz, .not_shiny
-
-; shiny
-	scf
+	add a ; carry = MON_SHINY_F
 	ret
-
-.not_shiny
-	and a
-	ret
+	assert MON_SHINY_F == 7
 
 LoadMonBaseTypePal:
  	; destination address of Palette and Slot is passed in 'de'

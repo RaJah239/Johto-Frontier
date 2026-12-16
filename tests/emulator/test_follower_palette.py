@@ -9,7 +9,10 @@ from test_battle import call_rom_routine
 
 USE_DAYTIME_PAL_F = 2
 NUM_OVERWORLD_OBJ_PALETTES = 8
-SHINY_DVS = bytes((0xAA, 0xFF))  # def 10, spd and spc 15 (CheckShininess)
+# Shininess is MON_SHINY_F of the Unown form byte before the DVs; the DVs
+# (even the old shiny pattern, def 10 and spd/spc 15) don't decide it.
+SHINY_MASK = 0x80
+OLD_SHINY_DVS = bytes((0xAA, 0xFF))
 NORMAL_DVS = bytes((0x55, 0x55))
 DAY_WHITE = (27 << 0) | (31 << 5) | (27 << 10)
 WEATHER_NONE = 0
@@ -35,12 +38,13 @@ def species_colors(game, species, shiny):
     return tuple(data[i] | data[i + 1] << 8 for i in (0, 2))
 
 
-def load_follower(game, party_slot, dvs):
+def load_follower(game, party_slot, dvs, form=0):
+    """form: the Unown form byte (letter and shiny bit) written before dvs."""
     game.write("wSelectedFollower", bytes((party_slot,)))
-    mon = game.symbol("wPartyMon1DVs")
+    mon = game.symbol("wPartyMon1UnownForm")
     stride = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
     start = mon[1] + stride * (party_slot - 1)
-    game.gb.memory[mon[0], start:start + 2] = dvs
+    game.gb.memory[mon[0], start:start + 3] = bytes((form,)) + dvs
     call_rom_routine(game, "LoadPartyFollower")
     species = game.read("wFollowerSpecies")[0]
     slot = game.read("wFollowerPalette")[0]
@@ -61,9 +65,11 @@ def test_follower_palette_is_built_from_species_colors():
         set_daytime_untinted(game)
         seen = set()
         for party_slot in (1, 2, 3):
-            for shiny, dvs in ((False, NORMAL_DVS), (True, SHINY_DVS)):
+            for shiny, dvs, form in ((False, NORMAL_DVS, 0),
+                                     (False, OLD_SHINY_DVS, 0),
+                                     (True, NORMAL_DVS, SHINY_MASK)):
                 species, slot, loaded, colors = load_follower(
-                    game, party_slot, dvs)
+                    game, party_slot, dvs, form)
                 assert species, party_slot
                 assert slot < NUM_OVERWORLD_OBJ_PALETTES, (party_slot, slot)
                 assert loaded[slot] == pal_index, (party_slot, loaded)

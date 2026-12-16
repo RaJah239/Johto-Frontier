@@ -54,16 +54,22 @@ PokepicMenuHeader:
 
 PrerollWildPokepic::
 ; For the pokepic of a wild mon about to be battled (wildpokepic): roll its
-; DVs now, as its battle would, so the picture shows whether it's shiny.
-; LoadEnemyMon then uses them. Species in wScriptVar.
+; shininess and DVs now, as its battle would, so the picture shows whether
+; it's shiny. LoadEnemyMon then uses them. Species in wScriptVar.
 	ld a, [wScriptVar]
 	ld [wPokepicWildSpecies], a
 	ld a, [wBattleType]
 	cp BATTLETYPE_FORCESHINY
+	ld a, SHINY_MASK
 	lb bc, ATKDEFDV_SHINY, SPDSPCDV_SHINY
 	jr z, .got_dvs
+	newfarcall RollShininess
+	ld [wPokepicWildForm], a
 	farcall RollWildDVs
+	jr .store_dvs
 .got_dvs
+	ld [wPokepicWildForm], a
+.store_dvs
 	ld a, b
 	ld [wPokepicWildDVs], a
 	ld a, c

@@ -83,8 +83,24 @@ respectively. Choice Scarf is tested from the same town snapshot with and
 without the item. Party Speed is set to 100 before battle initialization, and
 enemy Speed to 120 at its pre-status/item initialization hook. The engine
 produces Speed 100 or 150 and reverses actual equal-priority turn order. The
-test never overwrites the resulting Scarf-adjusted Speed. A shiny-DV wild battle
-checks that the Run command leaves the encounter active. The trainer AI case
+test never overwrites the resulting Scarf-adjusted Speed. A shiny wild battle
+(the shiny bit set) checks that the Run command leaves the encounter active.
+
+`tests/emulator/test_shiny.py` covers shininess. It is bit 7
+(`MON_SHINY_F`) of the Unown form byte before the DVs, not a DV pattern.
+`BattleRandom` is fed fixed values through the link-battle queue. The cases
+check:
+
+- `RollShininess` makes 16/4096 values shiny (a 1/256 gate, then a roll below
+  16), doubled by the Shiny Charm key item.
+- `CheckShininess` follows the bit and ignores the DVs.
+- Unown letters survive the bit.
+- `TRAINERTYPE_SHINY` parties (Insaf, Green) are shiny.
+- The Shiny Ball, the wild pokepic preroll and eggs set or roll the bit.
+- 4096 Battle Tower expansions give about 1/256 shiny.
+
+`test_custom_teams.py` checks that a registered team keeps its form byte.
+`test_follower_palette.py` checks that the follower's colours follow the bit. The trainer AI case
 uses the final-attack scoring layer and a fixed tie-break to verify it chooses
 Tackle over Growl when the player can KO the enemy.
 The Focus Sash case gives the lead mon a full-HP Focus Sash and verifies it

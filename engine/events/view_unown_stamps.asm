@@ -59,6 +59,7 @@ _ViewUnown:
 	ld a, UNOWN
 	ld [wCurPartySpecies], a
 	xor a
+	ld [wTempMonUnownForm], a ; not shiny
 	ld [wTempMonDVs], a
 	ld [wTempMonDVs + 1], a
 

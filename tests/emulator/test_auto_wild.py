@@ -154,9 +154,9 @@ def test_learning_a_move_with_full_moves_gives_the_player_control(town_state):
 
 
 def make_next_foe_shiny(game):
-    """Give the wild foe shiny DVs (Spd and Spc 15) as its battle intro starts."""
+    """Make the wild foe shiny (MON_SHINY_F) as its battle intro starts."""
     def shiny(_):
-        game.write("wEnemyMonDVs", b"\xff\xff")
+        game.write("wEnemyMonUnownForm", b"\x80")
     game.gb.hook_register(*game.symbol("BattleStartMessage"), shiny, None)
 
 

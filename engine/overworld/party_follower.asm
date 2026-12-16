@@ -104,6 +104,7 @@ LoadPartyFollower::
 	ld hl, MON_UNOWN_FORM
 	add hl, de
 	ld a, [hl]
+	and UNOWN_FORM_MASK ; not the shiny bit
 	cp NUM_UNOWN
 	jr c, .letter
 	xor a

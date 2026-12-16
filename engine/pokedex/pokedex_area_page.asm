@@ -1173,7 +1173,10 @@ Dex_Print_Roamer_Info:
 	; roamer ptr in hl
 	; line counter in c
 	inc hl ; now pointing to LVL
-	ld a, [hl] ; roamer LVL
+	ld a, [hl] ; roamer LVL; roam_struct has no Unown form byte, so the
+	           ; level's MON_SHINY_F holds the roamer's shininess
+	assert MAX_LEVEL < SHINY_MASK
+	and LOW(~SHINY_MASK)
 	ld [wPokedexEvoStage2], a ; roamer LVL
 
 	inc hl ; now pointing to map group
@@ -1247,11 +1250,10 @@ Dex_Print_Roamer_Info:
 	and a ; will still be zero if we jumped here after DV check, else will be 1
 	jr z, .not_shiny
 
-	ld b, h
-	ld c, l
-	farcall CheckShininess ; ptr needs to be in bc
-	; scf if shiny
-	; jr nc, .not_shiny
+	ld bc, wRoamMon1Level - wRoamMon1DVs
+	add hl, bc
+	bit MON_SHINY_F, [hl] ; the roamer's shiny bit (see above)
+	jr z, .not_shiny
 	; shiny tile is $64
 	pop bc ; current print line in c
 	push bc ; current print line in c

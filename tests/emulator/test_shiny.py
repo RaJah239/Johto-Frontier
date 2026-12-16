@@ -1,0 +1,190 @@
+"""Shininess is MON_SHINY_F (bit 7) of the Unown form byte before the DVs, not
+a DV pattern. Wild and given mons are shiny 1/4096 (2/4096 with the Shiny
+Charm), Battle Tower and Factory mons 1/256."""
+
+import re
+
+import pytest
+
+from harness import Game, ROOT
+from opening import reach_town
+from test_battle import call_rom_routine
+
+SHINY_MASK = 0x80
+UNOWN_FORM_MASK = 0x1F
+NUM_UNOWN = 26
+SHINY_NUMERATOR = 16  # of 4096: a 1/256 gate, then a roll below this
+SHINY_CHARM = 0x88
+MAGIKARP = 0x54
+UNOWN = 0xF7
+DITTO = 0xFB
+CARRY = 0x10
+OLD_SHINY_DVS = b"\xaa\xff"  # the DV pattern that used to mean shiny
+
+
+@pytest.fixture(scope="module")
+def town_state():
+    with Game() as game:
+        reach_town(game)
+        return game.save_state()
+
+
+def trainer_class(name):
+    text = (ROOT / "constants/trainer_constants.asm").read_text()
+    classes = re.findall(r"^\s*trainerclass\s+(\w+)", text, re.MULTILINE)
+    return classes.index(name)
+
+
+def feed_battle_random(game, values):
+    """Make BattleRandom return `values` in order: in a link battle it reads
+    them from wLinkBattleRNs (the queue holds 9 before it regenerates)."""
+    assert len(values) <= 9
+    game.write("wLinkMode", b"\x01")
+    game.write("wLinkBattleRNCount", b"\x00")
+    game.write("wLinkBattleRNs", bytes(values))
+
+
+def give_shiny_charm(game, have):
+    """The Shiny Charm is a key item (CheckItem picks the pocket)."""
+    game.write("wNumKeyItems", b"\x01" if have else b"\x00")
+    game.write("wKeyItems", bytes((SHINY_CHARM, 0xFF)) if have else b"\xff")
+
+
+def roll(game, values):
+    feed_battle_random(game, values)
+    call_rom_routine(game, "RollShininess", bc=0x1234, de=0x5678, hl=0x9ABC)
+    regs = game.gb.register_file
+    assert (regs.B, regs.C, regs.D, regs.E, regs.HL) == (0x12, 0x34, 0x56, 0x78, 0x9ABC)
+    return regs.A
+
+
+@pytest.mark.parametrize("charm, numerator", [(False, SHINY_NUMERATOR),
+                                              (True, 2 * SHINY_NUMERATOR)],
+                         ids=["no-charm", "shiny-charm"])
+def test_roll_odds_are_numerator_over_4096(town_state, charm, numerator):
+    with Game() as game:
+        game.load_state(town_state)
+        give_shiny_charm(game, charm)
+        game.write("wCurItem", b"\x2b")
+        # The 1/256 gate: any first roll but 0 is never shiny.
+        for gate in (1, 0x80, 0xFF):
+            assert roll(game, (gate, 0)) == 0
+        # Then a second roll below the numerator: numerator/256 of 1/256.
+        assert roll(game, (0, 0)) == SHINY_MASK
+        assert roll(game, (0, numerator - 1)) == SHINY_MASK
+        assert roll(game, (0, numerator)) == 0
+        assert roll(game, (0, 0xFF)) == 0
+        assert game.read("wCurItem") == b"\x2b"  # the item check put it back
+
+
+def test_check_shininess_follows_the_bit_not_the_dvs(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        form = game.symbol("wTempMonUnownForm")[1]
+        dvs = game.symbol("wTempMonDVs")[1]
+        assert dvs == form + 1
+        for form_byte, dv_bytes, shiny in ((0, OLD_SHINY_DVS, False),
+                                           (0, b"\xff\xff", False),
+                                           (SHINY_MASK, b"\x00\x00", True),
+                                           (SHINY_MASK | 25, b"\x55\x55", True),
+                                           (25, b"\x55\x55", False)):
+            game.write("wTempMonUnownForm", bytes((form_byte,)) + dv_bytes)
+            call_rom_routine(game, "CheckShininess", bc=dvs)
+            assert bool(game.gb.register_file.F & CARRY) == shiny, (form_byte, dv_bytes)
+
+
+@pytest.mark.parametrize("letter", [0, 1, 13, 25])
+@pytest.mark.parametrize("form_bits", [0, SHINY_MASK], ids=["normal", "shiny"])
+def test_shiny_bit_never_changes_the_unown_letter(town_state, letter, form_bits):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wTempMonUnownForm", bytes((form_bits | letter,)))
+        call_rom_routine(game, "GetUnownLetter", hl=game.symbol("wTempMonDVs")[1])
+        assert game.read("wUnownLetter")[0] == letter + 1
+
+
+def test_generated_unown_keeps_letter_and_shininess_apart(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wCurPartySpecies", bytes((UNOWN,)))
+        for values in ((0, 0), (1,)):
+            feed_battle_random(game, values)
+            call_rom_routine(game, "GenerateUnownForm")
+            form = game.gb.register_file.A
+            assert form & SHINY_MASK == (SHINY_MASK if values == (0, 0) else 0)
+            assert form & ~SHINY_MASK & 0xFF < NUM_UNOWN
+        game.write("wCurPartySpecies", bytes((MAGIKARP,)))
+        feed_battle_random(game, (0, 0))
+        call_rom_routine(game, "GenerateUnownForm")
+        assert game.gb.register_file.A == SHINY_MASK  # letter 0 for others
+
+
+@pytest.mark.parametrize("name, shiny", [("FALKNER", False), ("INSAF", True), ("GREEN", True)])
+def test_trainer_shiny_flag_marks_the_whole_party(town_state, name, shiny):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wOtherTrainerClass", bytes((trainer_class(name),)))
+        game.write("wOtherTrainerID", b"\x01")
+        game.write("wPartyMon1Level", b"\x32")
+        call_rom_routine(game, "ReadTrainerParty")
+        count = game.read("wOTPartyCount")[0]
+        assert count >= 1
+        bank, base = game.symbol("wOTPartyMon1UnownForm")
+        stride = game.symbol("wOTPartyMon2")[1] - game.symbol("wOTPartyMon1")[1]
+        forms = [game.gb.memory[bank, base + i * stride] for i in range(count)]
+        assert forms == [SHINY_MASK if shiny else 0] * count
+
+
+def test_shiny_ball_sets_the_bit(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wEnemyMonUnownForm", b"\x05")  # Unown F
+        call_rom_routine(game, "SetShinyDV", a=0x4C)
+        assert game.read("wEnemyMonUnownForm") == bytes((SHINY_MASK | 5,))
+        assert game.read("wEnemyMonDVs", 2) == b"\x4c\xff"
+
+
+@pytest.mark.parametrize("values, form", [((0, 0), SHINY_MASK), ((7,), 0)],
+                         ids=["shiny", "normal"])
+def test_pokepic_preroll_rolls_the_shiny_bit(town_state, values, form):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wScriptVar", bytes((MAGIKARP,)))
+        game.write("wBattleType", b"\x00")
+        feed_battle_random(game, values + (0x12, 0x34))
+        call_rom_routine(game, "PrerollWildPokepic")
+        assert game.read("wPokepicWildSpecies")[0] == MAGIKARP
+        assert game.read("wPokepicWildForm")[0] == form
+
+
+def test_battle_tower_mons_are_shiny_about_one_in_256(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        species = game.symbol("wPartyMon1Species")[1]
+        trials, shiny = 4096, 0
+        for _ in range(trials):
+            call_rom_routine(game, "ExpandBattleTowerCompactMonToTemp", bc=0x0100, hl=species)
+            form = game.read("wBT_OTTempMon1UnownForm")[0]
+            assert form in (0, SHINY_MASK)
+            shiny += form == SHINY_MASK
+        # 16 expected; the bounds are far outside what 1/4096 or 1/16 give.
+        assert 4 <= shiny <= 40, shiny
+
+
+@pytest.mark.parametrize("values, form", [((0, 0), SHINY_MASK), ((9,), 0)],
+                         ids=["shiny", "normal"])
+def test_eggs_roll_their_own_shininess(town_state, values, form):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wDayCareLady", b"\x01")
+        game.write("wDayCareMan", b"\x01")
+        game.write("wBreedMon1Species", bytes((MAGIKARP,)))
+        game.write("wBreedMon2Species", bytes((DITTO,)))
+        # Neither parent is shiny: an egg's shininess isn't inherited.
+        game.write("wBreedMon1UnownForm", b"\x00")
+        game.write("wBreedMon2UnownForm", b"\x00")
+        game.write("wEggMonUnownForm", b"\x7f")
+        feed_battle_random(game, values)
+        call_rom_routine(game, "DayCare_InitBreeding")
+        assert game.read("wDayCareMan")[0] & 1 << 5  # DAYCAREMAN_MONS_COMPATIBLE_F
+        assert game.read("wEggMonUnownForm")[0] == form

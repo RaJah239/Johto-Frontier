@@ -84,7 +84,8 @@ DEF STAT_MIN_HP EQU 10
 
 DEF MAX_STAT_VALUE EQU 999
 
-; shiny dvs
+; perfect DVs given to forced-shiny mons (BATTLETYPE_FORCESHINY); the DVs
+; no longer decide shininess (see MON_SHINY_F)
 DEF ATKDEFDV_SHINY EQU $FF
 DEF SPDSPCDV_SHINY EQU $FF
 

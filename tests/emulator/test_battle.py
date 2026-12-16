@@ -1095,7 +1095,7 @@ def test_shiny_wild_mon_cannot_be_escaped(town_state):
     with Game() as game:
         game.load_state(town_state)
         start_wild_battle(game)
-        game.write("wEnemyMonDVs", b"\xff\xff")
+        game.write("wEnemyMonUnownForm", b"\x80")  # MON_SHINY_F
         game.hook("BattleCheckEnemyShininess")
         game.hits.discard("BattleMenu")
 

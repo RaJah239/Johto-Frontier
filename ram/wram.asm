@@ -2925,9 +2925,10 @@ wCurBox:: db
 
 wStartMenuOrderSaved:: ds (NUM_START_MENU_SLOTS + 1) / 2
 
-; DVs rolled for the pokepic of a wild mon about to be battled
+; Shininess and DVs rolled for the pokepic of a wild mon about to be battled
 ; (PrerollWildPokepic); its battle uses them. 0: none.
 wPokepicWildSpecies:: db
+wPokepicWildForm:: db ; SHINY_MASK or 0; must precede wPokepicWildDVs (CheckShininess)
 wPokepicWildDVs:: dw
 wPokepicShiny:: db
 
@@ -2937,7 +2938,7 @@ wSelectedFollower:: db
 wFollowerPickupSteps:: db
 wModsOwned:: ds MOD_BYTES ; per MOD_*, a bit: the player has the mod
 wModSlots:: ds MAX_MOD_SLOTS ; per slot: the MOD_* equipped there + 1, or 0 (empty)
-	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 6 - MOD_BYTES - MAX_MOD_SLOTS
+	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 7 - MOD_BYTES - MAX_MOD_SLOTS
 
 wCelebiEvent::
 ; bit 2: forest is restless

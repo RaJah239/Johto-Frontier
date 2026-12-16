@@ -491,8 +491,10 @@ MoveDetailsMenu_PreviewMove:
 	ldh [rVBK], a
 	ld [wPlayerSubStatus5], a
 	ld [wEnemySubStatus5], a
+	ld [wBattleMonUnownForm], a ; not shiny
 	ld [wBattleMonDVs], a
 	ld [wBattleMonDVs + 1], a
+	ld [wEnemyMonUnownForm], a
 	ld [wEnemyMonDVs], a
 	ld [wEnemyMonDVs + 1], a
 	call LoadStandardFont

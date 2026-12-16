@@ -161,6 +161,22 @@ DEF SAVEMON_STRUCT_LENGTH EQU _RS
 DEF NICKNAMED_MON_STRUCT_LENGTH EQU PARTYMON_STRUCT_LENGTH + MON_NAME_LENGTH
 DEF REDMON_STRUCT_LENGTH EQU 44
 
+; MON_UNOWN_FORM byte (it always sits just before the DVs, in every struct
+; that has one): bits 0-4 are the Unown letter - 1, bit 7 is shininess.
+; Shininess is independent of the DVs. Copy the whole byte; mask the letter
+; with UNOWN_FORM_MASK and test shininess with CheckShininess.
+DEF UNOWN_FORM_MASK EQU %00011111
+DEF MON_SHINY_F     EQU 7
+DEF SHINY_MASK      EQU 1 << MON_SHINY_F
+assert UNOWN_FORM_MASK & SHINY_MASK == 0
+
+; Shiny odds (RollShininess): a 1/256 gate, then a roll below
+; SHINY_NUMERATOR out of 256, so 16 is 1/4096. Every shiny boost item
+; (Shiny Charm) doubles the numerator.
+DEF SHINY_NUMERATOR EQU 16
+DEF NUM_SHINY_BOOSTS EQU 1 ; Shiny Charm
+assert SHINY_NUMERATOR << NUM_SHINY_BOOSTS < $100, "shiny boosts overflow"
+
 ; caught data
 
 DEF CAUGHT_TIME_MASK  EQU %11000000

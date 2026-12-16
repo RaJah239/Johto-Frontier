@@ -931,8 +931,8 @@ UltraBallMultiplier:
 	ret
 
 ShinyBallMultiplier:
-; Give the wild mon shiny DVs (Speed and Special 15) with a random Hidden
-; Power type, keeping its gender. Hidden Power's type comes from the low
+; Make the wild mon shiny (MON_SHINY_F) and give it Speed and Special DVs 15
+; with a random Hidden Power type, keeping its gender. Hidden Power's type comes from the low
 ; two bits of the Attack and Defense DVs: (Atk & 3) << 2 | (Def & 3).
 ; Gender comes from the top bit of the Attack DV (clear = male), so males
 ; get Attack 4-7 and everyone else Attack 12-15; Defense is always 12-15.
@@ -951,12 +951,14 @@ ShinyBallMultiplier:
 	ld a, [hl]
 	; fallthrough
 
-; Common DV handler
+; Common DV handler: the DVs above, and the shiny bit (MON_SHINY_F)
 SetShinyDV:
 	push af
 	ld [wEnemyMonDVs], a
 	ld a, $ff
 	ld [wEnemyMonDVs + 1], a
+	ld hl, wEnemyMonUnownForm
+	set MON_SHINY_F, [hl]
 	pop af
 	ld b, $ff
 	ret
