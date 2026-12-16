@@ -1,3 +1,10 @@
+; More entries than fit scroll the menu: wMenuItemsList holds only the visible
+; entries; these two bytes past them hold the scroll state while it's open.
+DEF wStartMenuEntries EQUS "(wMenuItemsList + 14)" ; entries in total
+DEF wStartMenuScroll  EQUS "(wMenuItemsList + 15)" ; entries hidden above
+DEF START_MENU_ROWS         EQU 8
+DEF START_MENU_CONTEST_ROWS EQU 7 ; the contest box starts lower
+
 ; StartMenu.Items indexes
 	const_def
 	const STARTMENUITEM_POKEDEX  ; 0
@@ -29,9 +36,7 @@ StartMenu::
 
 .GotMenuData:
 	call LoadMenuHeader
-	call .SetUpMenuItems
-	ld a, [wBattleMenuCursorPosition]
-	ld [wMenuCursorPosition], a
+	call .SetUpMenuItemsAtCursor
 	call .DrawDayTimeBox
 
 	; Load the icons and draw the time now
@@ -51,15 +56,16 @@ StartMenu::
 .Reopen:
 	call UpdateSprites
 	call UpdateTimePals
-	call .SetUpMenuItems
-	ld a, [wBattleMenuCursorPosition]
-	ld [wMenuCursorPosition], a
+	call .SetUpMenuItemsAtCursor
 
 .Select:
 	call .GetInput
 	jr c, .Exit
 	call .DrawDayTimeBox
+	ld a, [wStartMenuScroll]
+	ld b, a
 	ld a, [wMenuCursorPosition]
+	add b
 	ld [wBattleMenuCursorPosition], a
 	call PlayClickSFX
 	call PlaceHollowCursor
@@ -100,43 +106,6 @@ StartMenu::
 	call CloseText
 	jmp UpdateTimePals
 
-.GetInput:
-; Return carry on exit, and no-carry on selection.
-	xor a
-	ldh [hBGMapMode], a
-	call .DrawDayTimeBox
-
-	call .PrepareIcons
-	; Draw the time before SetUpMenu, which commits the tilemap: otherwise the
-	; box is committed once without the time and it blinks in a frame later
-	call .PrintDayTime
-
-	call .SetUpMenu
-	ld hl, wMenuJoypadFilter
-	set SELECT_F, [hl]
-	ld a, $ff
-	ld [wMenuSelection], a
-.loop
-	call .PrintDayTime
-	call GetScrollingMenuJoypad
-	ld a, [wMenuJoypad]
-	cp B_BUTTON
-	jr z, .b
-	cp A_BUTTON
-	jr z, .a
-	ldh a, [hJoyPressed]
-	bit SELECT_F, a
-	jr z, .loop
-	jr .Carry
-
-.a
-	call PlayClickSFX
-	and a
-	ret
-.b
-	scf
-	ret
-
 .ExitMenuRunScript:
 	call .ExitMenuRestore
 	ld a, HMENURETURN_SCRIPT
@@ -159,12 +128,97 @@ StartMenu::
 	rst FarCall
 	jr .ReturnEnd2
 
+.GetInput:
+; Return carry on exit, and no-carry on selection.
+	xor a
+	ldh [hBGMapMode], a
+	call .DrawDayTimeBox
+
+	call .PrepareIcons
+.GetInputNoIcons:
+	; Draw the time before SetUpMenu, which commits the tilemap: otherwise the
+	; box is committed once without the time and it blinks in a frame later
+	call .PrintDayTime
+
+	call .SetUpMenu
+	ld hl, wMenuJoypadFilter
+	set SELECT_F, [hl]
+	ld a, $ff
+	ld [wMenuSelection], a
+.loop
+	call .PrintDayTime
+	call GetScrollingMenuJoypad
+	ld hl, w2DMenuFlags2
+	bit 7, [hl] ; the cursor left the menu
+	jr nz, .scroll
+	ld a, [wMenuJoypad]
+	cp B_BUTTON
+	jr z, .b
+	cp A_BUTTON
+	jr z, .a
+	ldh a, [hJoyPressed]
+	bit SELECT_F, a
+	jr z, .loop
+	jr .Carry
+
+.a
+	call PlayClickSFX
+	and a
+	ret
+.b
+	scf
+	ret
+
+.scroll
+; the cursor left the top or the bottom of a menu with more entries than fit
+	res 7, [hl]
+	call .GetMaxRows
+	ld c, a
+	ld a, [wStartMenuEntries]
+	sub c
+	ld b, a ; the largest scroll
+	ld hl, wStartMenuScroll
+	ldh a, [hJoyLast]
+	bit D_UP_F, a
+	jr nz, .scroll_up
+	bit D_DOWN_F, a
+	jr z, .loop
+	ld a, [hl]
+	cp b
+	jr nc, .wrap_to_top
+	inc [hl]
+	ld a, c ; stay on the bottom row
+	jr .scrolled
+
+.wrap_to_top
+	ld [hl], 0
+	ld a, 1
+	jr .scrolled
+
+.scroll_up
+	ld a, [hl]
+	and a
+	jr z, .wrap_to_bottom
+	dec [hl]
+	ld a, 1 ; stay on the top row
+	jr .scrolled
+
+.wrap_to_bottom
+	ld [hl], b
+	ld a, c
+.scrolled
+	ld [wMenuCursorPosition], a
+	call .BuildMenuItems
+	xor a
+	ldh [hBGMapMode], a
+	jr .GetInputNoIcons
+
 .Carry:
 ; Select picked up the entry under the cursor: Up/Down move it past the
 ; unlocked entries, A or Select drops it (and keeps the order), B puts it back
 	ld a, [wMenuSelection]
 	cp -1
-	jr z, .GetInput
+	jmp z, .GetInput
 	ld [wStartMenuCarried], a
 	call PlayClickSFX
 .carry_redraw
@@ -202,7 +256,8 @@ StartMenu::
 	jmp .GetInput
 
 .ShowCarried:
-; put the cursor on the carried entry and rebuild the list
+; scroll just enough to show the carried entry, put the cursor on it and
+; rebuild the visible list
 	ld hl, wStartMenuOrder
 	ld c, 1
 .find_carried
@@ -224,7 +279,28 @@ StartMenu::
 	jr .find_carried
 
 .found_carried
+; c = its position in the whole list
+	call .GetMaxRows
+	ld b, a
+	ld a, [wStartMenuScroll]
+	cp c
+	jr c, .not_above
 	ld a, c
+	dec a
+	jr .got_scroll
+
+.not_above
+	add b
+	cp c
+	ld a, [wStartMenuScroll]
+	jr nc, .got_scroll
+	ld a, c
+	sub b
+.got_scroll
+	ld [wStartMenuScroll], a
+	ld b, a
+	ld a, c
+	sub b
 	ld [wMenuCursorPosition], a
 	jmp .BuildMenuItems
 
@@ -397,12 +473,42 @@ rept 4 ; two pointers per menu item
 endr
 	ret
 
+.SetUpMenuItemsAtCursor:
+; wBattleMenuCursorPosition is the entry's position in the whole list: scroll
+; just enough to show it, on the bottom row if it's below the first page
+	xor a
+	ld [wStartMenuScroll], a
+	call .SetUpMenuItems
+	call .GetMaxRows
+	ld c, a
+	ld a, [wBattleMenuCursorPosition]
+	ld b, a
+	ld a, [wStartMenuEntries]
+	cp b
+	jr nc, .position_ok
+	ld b, a ; fewer entries than before: the last one
+.position_ok
+	ld a, b
+	sub c
+	jr c, .first_page
+	jr z, .first_page
+	ld [wStartMenuScroll], a
+	ld a, c
+	ld [wMenuCursorPosition], a
+	jr .SetUpMenuItems
+
+.first_page
+	ld a, b
+	ld [wMenuCursorPosition], a
+	ret
+
 .SetUpMenuItems:
 	call StartMenu_LoadOrder
 .BuildMenuItems:
 ; the entries of wStartMenuOrder's unlocked slots, in that order
 	xor a
 	ld [wWhichIndexSet], a
+	ld [wStartMenuEntries], a
 	call .FillMenuList
 	ld hl, wStartMenuOrder
 .build_loop
@@ -542,17 +648,83 @@ endr
 	ld hl, wMenuItemsList
 	ld [hli], a
 	ld a, -1
-	ld bc, wMenuItemsListEnd - (wMenuItemsList + 1)
+	ld bc, wStartMenuEntries - (wMenuItemsList + 1)
 	call ByteFill
 	ld de, wMenuItemsList + 1
 	ld c, 0
 	ret
 
 .AppendMenuList:
+; add entry a to the visible list if it falls within the scrolled window
+	push hl
+	ld b, a
+	ld hl, wStartMenuEntries
+	ld a, [hl]
+	inc [hl]
+	ld hl, wStartMenuScroll
+	sub [hl]
+	jr c, .hidden
+	push bc
+	ld b, a
+	call .GetMaxRows
+	cp b
+	ld a, b
+	pop bc
+	jr c, .hidden
+	jr z, .hidden
+	ld a, b
 	ld [de], a
 	inc de
 	inc c
+.hidden
+	pop hl
 	ret
+
+.GetMaxRows:
+	ld a, [wStatusFlags2]
+	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, a
+	ld a, START_MENU_ROWS
+	ret z
+	ld a, START_MENU_CONTEST_ROWS
+	ret
+
+.CheckScrolling:
+; carry if there are more entries than rows
+	call .GetMaxRows
+	ld c, a
+	ld a, [wStartMenuEntries]
+	ld b, a
+	ld a, c
+	cp b
+	ret
+
+.PlaceScrollArrows:
+; arrows on the box's right border where entries are hidden
+	call .CheckScrolling
+	ret nc
+	ld a, [wStartMenuScroll]
+	and a
+	jr z, .no_up_arrow
+	ld a, [wMenuBorderTopCoord]
+	call .BorderArrowCoord
+	ld [hl], "▲"
+.no_up_arrow
+	call .GetMaxRows
+	ld hl, wStartMenuScroll
+	add [hl]
+	ld hl, wStartMenuEntries
+	cp [hl]
+	ret nc
+	ld a, [wMenuBorderBottomCoord]
+	call .BorderArrowCoord
+	ld [hl], "▼"
+	ret
+
+.BorderArrowCoord:
+; hl = the tilemap at row a, the column inside the box's right border
+	hlcoord SCREEN_WIDTH - 2, 0
+	ld bc, SCREEN_WIDTH
+	jmp AddNTimes
 
 .DrawDayTimeBox:
 	; place white box
@@ -645,13 +817,21 @@ DEF START_MENU_ICON_WIDTH EQU 3
 
 .SetUpMenu:
 ; SetUpMenu, with the version label on the box before MenuWriteText commits
-; the tilemap: otherwise the bare border shows for a frame
+; the tilemap: otherwise the bare border shows for a frame. The scroll arrows
+; go on the border the same way.
 	call DrawVariableLengthMenuBox
 	call .PlaceVersion
+	call .PlaceScrollArrows
 	call MenuWriteText
 	call InitMenuCursorAndButtonPermissions
 	ld hl, w2DMenuFlags1
 	set 7, [hl]
+	call .CheckScrolling
+	ret nc
+; with more entries than fit: leave at the top and bottom instead of wrapping
+	res 5, [hl] ; wrap up/down
+	set 2, [hl] ; exit up
+	set 3, [hl] ; exit down
 	ret
 
 .PlaceVersion:
