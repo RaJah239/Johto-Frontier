@@ -61,6 +61,8 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
     game.hits.discard("StartBattle")
     game.hits.discard("BattleMenu")
     game.hits.discard("AutoWild_BattleStart")
+    track_battle_menu_input(game)
+    game.hits.discard("BattleMenuInput")
     game.hook("BattleMenu")
     game.hook("AutoWild_BattleStart")
     # Force the encounter rate, not the encounter result. Grass collision and
@@ -97,8 +99,40 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
             game.tick(menu_step)
     game.until(lambda: "BattleMenu" in game.hits, limit=100, step=1)
     assert game.read("wBattleMode") == b"\x01"  # wild battle
+    if game.read("wAutoWildActive")[0] == 0:
+        wait_for_battle_menu_input(game)
     assert game.read("wEnemyMonSpecies") != b"\x00"
     return True
+
+
+# Hold battle menu presses this many frames. The menu reads the joypad about
+# once a frame, but every ~10 frames the foe idle animation makes it skip one,
+# so a 2-frame press can fall between two reads and be lost. D-pad presses
+# only repeat after 15 frames held, so 4 is still a single step.
+MENU_PRESS_FRAMES = 4
+
+
+def track_battle_menu_input(game):
+    """Mark "BattleMenuInput" while the battle menu reads the joypad.
+
+    BattleMenu is hit a few frames before the menu is drawn and polls the
+    joypad (LoadBattleMenu, then Get2DMenuSelection). A short press in that
+    gap is lost. The mark is set when the menu starts polling and cleared
+    once an option is chosen (BattleMenu.next), so it is never stale.
+    """
+    if getattr(game, "_menu_input_hook", False):
+        return
+    game.gb.hook_register(*game.symbol("Get2DMenuSelection"),
+                          lambda _: game.hits.add("BattleMenuInput"), None)
+    game.gb.hook_register(*game.symbol("BattleMenu.next"),
+                          lambda _: game.hits.discard("BattleMenuInput"), None)
+    game._menu_input_hook = True
+
+
+def wait_for_battle_menu_input(game, limit=600):
+    """Wait until the battle menu reads the joypad, so a press registers."""
+    track_battle_menu_input(game)
+    game.until(lambda: "BattleMenuInput" in game.hits, limit=limit, step=1)
 
 
 def start_wild_battle(game, *, enemy_species=None, menu_step=24):

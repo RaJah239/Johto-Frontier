@@ -3,7 +3,8 @@
 from pathlib import Path
 import pytest
 
-from battle_setup import enter_route1_grass, start_wild_battle, traverse_route1_grass, queue_script, queue_warp
+from battle_setup import (enter_route1_grass, start_wild_battle, traverse_route1_grass, queue_script,
+                          queue_warp, wait_for_battle_menu_input, MENU_PRESS_FRAMES)
 from harness import Game
 from opening import reach_town
 
@@ -67,13 +68,14 @@ def call_rom_routine(game, name, *, a=None, bc=None, de=None, hl=None, wram_bank
 def switch_to_second_party_member(game):
     game.hits.discard("SpikesDamage")
     game.hits.discard("BattleMenu")
-    game.press("down", 2, 30)  # Pokemon
-    game.press("a", 2, 30)
-    game.press("down", 2, 30)  # second party member
-    game.press("a", 2, 30)
-    game.press("a", 2, 30)  # Switch
+    game.press("down", MENU_PRESS_FRAMES, 30)  # Pokemon
+    game.press("a", MENU_PRESS_FRAMES, 30)
+    game.press("down", MENU_PRESS_FRAMES, 30)  # second party member
+    game.press("a", MENU_PRESS_FRAMES, 30)
+    game.press("a", MENU_PRESS_FRAMES, 30)  # Switch
     game.until(lambda: "SpikesDamage" in game.hits, limit=5000, button="a")
     game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+    wait_for_battle_menu_input(game)
 
 
 def test_real_wild_battle_damages_enemy(town_state):
@@ -359,8 +361,8 @@ def test_sand_stream_on_enemy_entry(town_state):
         # Entry weather persists through the first completed battle turn, then
         # its turn counter advances instead of immediately expiring.
         game.hook("HandleWeather")
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # first move
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # first move
         game.until(lambda: "HandleWeather" in game.hits
                    and game.read("wWeatherCount") == b"\xfe",
                    limit=5000, button="a")
@@ -391,8 +393,8 @@ def test_swift_swim_changes_move_order_in_rain(town_state):
             game.write("wWeatherCount", b"\x05")
             game.hits.discard("BattleMenu")
             order.clear()
-            game.press("a", 2, 30)  # Fight
-            game.press("a", 2, 30)  # Growl, same priority as Tackle
+            game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+            game.press("a", MENU_PRESS_FRAMES, 30)  # Growl, same priority as Tackle
             game.until(lambda: "BattleMenu" in game.hits,
                        limit=5000, button="a")
             return order.copy()
@@ -432,8 +434,8 @@ def test_choice_scarf_changes_move_order(town_state):
             game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
             game.hits.discard("BattleMenu")
             order.clear()
-            game.press("a", 2, 30)
-            game.press("a", 2, 30)
+            game.press("a", MENU_PRESS_FRAMES, 30)
+            game.press("a", MENU_PRESS_FRAMES, 30)
             game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
             assert order == [first], (item, order)
 
@@ -464,8 +466,8 @@ def test_grounded_ability_blocks_electric_attack(town_state):
         game.hits.discard("BattleMenu")
         enemy_hp = game.read("wEnemyMonHP", 2)
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Thunderbolt
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Thunderbolt
         game.until(lambda: "BattleMenu" in game.hits,
                    limit=5000, button="a")
         assert "HandleGrounded" in game.hits
@@ -489,8 +491,8 @@ def test_mold_breaker_bypasses_grounded_immunity(town_state):
         game.hits.discard("BattleMenu")
         enemy_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Thunderbolt
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Thunderbolt
         game.until(lambda: int.from_bytes(game.read("wEnemyMonHP", 2), "big") < enemy_hp,
                    limit=5000, button="a")
         assert "HandleGrounded" in game.hits
@@ -506,8 +508,8 @@ def test_trick_room_sets_five_turn_counter(town_state):
         assert game.read("wBattleMonMoves", 1) == b"\xee"
         assert game.read("wTrickRoomCount") == b"\x00"
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Trick Room
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Trick Room
         game.until(lambda: game.read("wTrickRoomCount") == b"\x05",
                    limit=5000, button="a")
         assert game.read("wTrickRoomCount") == b"\x05"
@@ -527,8 +529,8 @@ def test_snow_move_sets_and_advances_weather_duration(town_state, item, remainin
         game.write("wBattleMonSpeed", b"\xff\xff")
         game.hits.discard("BattleMenu")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Snow
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Snow
         game.until(lambda: "BattleMenu" in game.hits,
                    limit=5000, button="a")
         assert game.read("wBattleWeather") == b"\x04"  # WEATHER_SNOW
@@ -546,8 +548,8 @@ def test_mystic_dance_raises_special_attack_and_speed(town_state):
         assert game.read("wPlayerSpdLevel") == b"\x07"
         assert game.read("wPlayerSAtkLevel") == b"\x07"
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Mystic Dance
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Mystic Dance
         game.until(lambda: game.read("wPlayerSpdLevel") == b"\x08"
                    and game.read("wPlayerSAtkLevel") == b"\x08",
                    limit=5000, button="a")
@@ -569,8 +571,8 @@ def test_protect_blocks_once_and_fails_when_repeated(town_state):
         game.hits.discard("BattleMenu")
 
         def use_protect():
-            game.press("a", 2, 30)  # Fight
-            game.press("a", 2, 30)  # Protect
+            game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+            game.press("a", MENU_PRESS_FRAMES, 30)  # Protect
             game.until(lambda: "BattleMenu" in game.hits,
                        limit=5000, button="a")
             game.hits.discard("BattleMenu")
@@ -601,12 +603,12 @@ def test_master_ball_capture_adds_mon_to_party(town_state, quantity):
         game.hook("BattlePack.BallsPocketMenu")
         game.hook("PokeBallEffect.ThrowBallAnim")
 
-        game.press("right", 2, 30)  # Pack
-        game.press("a", 2, 30)
+        game.press("right", MENU_PRESS_FRAMES, 30)  # Pack
+        game.press("a", MENU_PRESS_FRAMES, 30)
         game.until(lambda: "BattlePack.BallsPocketMenu" in game.hits,
                    limit=2000)
-        game.press("a", 2, 30)  # Master Ball
-        game.press("a", 2, 30)  # Use
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Master Ball
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Use
         game.until(lambda: "PokeBallEffect.ThrowBallAnim" in game.hits,
                    limit=2000, button="a")
         game.until(lambda: game.read("wPartyCount")[0] > initial_party_count,
@@ -649,12 +651,12 @@ def test_full_party_capture_stores_mon_in_pc(town_state):
         game.hook("PokeBallEffect.ThrowBallAnim")
         game.hook("UpdateStorageBoxMonFromTemp")
 
-        game.press("right", 2, 30)  # Pack
-        game.press("a", 2, 30)
+        game.press("right", MENU_PRESS_FRAMES, 30)  # Pack
+        game.press("a", MENU_PRESS_FRAMES, 30)
         game.until(lambda: "BattlePack.BallsPocketMenu" in game.hits,
                    limit=2000)
-        game.press("a", 2, 30)  # Master Ball
-        game.press("a", 2, 30)  # Use
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Master Ball
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Use
         game.until(lambda: "PokeBallEffect.ThrowBallAnim" in game.hits,
                    limit=2000, button="a")
         game.until(lambda: "UpdateStorageBoxMonFromTemp" in game.hits,
@@ -678,8 +680,8 @@ def test_tyranitar_no_guard_hits_underground_target(town_state):
         game.write("wEnemySubStatus3", b"\x40")  # SUBSTATUS_UNDERGROUND
         enemy_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Tackle
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Tackle
         game.until(lambda: int.from_bytes(game.read("wEnemyMonHP", 2), "big")
                    < enemy_hp, limit=5000, button="a")
         assert int.from_bytes(game.read("wEnemyMonHP", 2), "big") < enemy_hp
@@ -711,8 +713,8 @@ def test_trainer_ai_chooses_attack_when_player_can_ko(town_state):
         game.write("wEnemyMonHP", b"\x00\x01")
         game.hits.discard("BattleMenu")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Protect, so the foe remains at KO range
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Protect, so the foe remains at KO range
         game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
         assert game.read("wCurEnemyMove") == b"\xde"  # TACKLE, not GROWL
 
@@ -729,8 +731,8 @@ def test_trainer_ai_attacks_instead_of_setting_up_before_ko(town_state):
         game.write("wEnemyMonHP", b"\x00\x01")
         game.hits.discard("BattleMenu")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Protect
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Protect
         game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
         assert game.read("wCurEnemyMove") == b"\xde"  # TACKLE, not setup
 
@@ -748,8 +750,8 @@ def test_trainer_ai_favors_recovery_at_critical_hp(town_state):
         game.hook("AI_Smart_Heal")
         game.hits.discard("BattleMenu")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Protect
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Protect
         game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
         assert "AI_Smart_Heal" in game.hits
         recover_score, tackle_score = game.read("wEnemyAIMoveScores", 2)
@@ -829,8 +831,8 @@ def test_spikes_sets_hazard_on_opponents_side(town_state):
         start_wild_battle(game)
         assert game.read("wEnemyScreens")[0] & 1 == 0
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Spikes
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Spikes
         game.until(lambda: game.read("wEnemyScreens")[0] & 1 != 0,
                    limit=5000, button="a")
         assert game.read("wEnemyScreens")[0] & 1
@@ -917,8 +919,8 @@ def test_stealth_rock_sets_hazard_on_opponents_side(town_state):
         start_wild_battle(game)
         assert game.read("wEnemyScreens")[0] & 0x20 == 0
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Stealth Rock
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Stealth Rock
         game.until(lambda: game.read("wEnemyScreens")[0] & 0x20 != 0,
                    limit=5000, button="a")
         assert game.read("wEnemyScreens")[0] & 0x20
@@ -934,8 +936,8 @@ def test_other_entry_hazards_set_opponents_side(town_state, move, screen):
         start_wild_battle(game)
         assert game.read("wEnemyScreens")[0] & screen == 0
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Set hazard
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Set hazard
         game.until(lambda: game.read("wEnemyScreens")[0] & screen != 0,
                    limit=5000, button="a")
         assert game.read("wEnemyScreens")[0] & screen
@@ -956,8 +958,8 @@ def test_leftovers_recovers_one_sixteenth_after_turn(town_state):
         assert int.from_bytes(game.read("wBattleMonHP", 2), "big") == starting_hp
         game.hits.discard("BattleMenu")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Protect
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Protect
         game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
         healed_hp = int.from_bytes(game.read("wBattleMonHP", 2), "big")
         assert healed_hp - starting_hp == max(1, max_hp // 16), (
@@ -978,8 +980,8 @@ def test_life_orb_recoils_one_tenth_after_successful_hit(town_state):
         enemy_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
         game.hits.discard("BattleMenu")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Tackle
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Tackle
         game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
         assert int.from_bytes(game.read("wEnemyMonHP", 2), "big") < enemy_hp
         remaining_hp = int.from_bytes(game.read("wBattleMonHP", 2), "big")
@@ -1003,8 +1005,8 @@ def test_focus_sash_leaves_full_hp_target_at_one_hp(town_state):
         maximum = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
         assert maximum == int.from_bytes(game.read("wEnemyMonMaxHP", 2), "big")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Tackle
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Tackle
         game.until(lambda: game.read("wEnemyMonHP", 2) == b"\x00\x01",
                    limit=5000, button="a")
         assert game.read("wBattleMode") == b"\x01"
@@ -1023,8 +1025,8 @@ def test_choice_item_locks_user_to_move_used(town_state, item):
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.hits.discard("BattleMenu")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Tackle
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Tackle
         game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
         assert game.read("wLastPlayerMove") == b"\xde"
         assert game.read("wPlayerSubStatus5")[0] & 0x10  # SUBSTATUS_ENCORED
@@ -1041,8 +1043,8 @@ def test_switching_clears_choice_item_move_lock(town_state):
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.hits.discard("BattleMenu")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Tackle
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Tackle
         game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
         assert game.read("wPlayerSubStatus5")[0] & 0x10
 
@@ -1077,8 +1079,8 @@ def test_choice_items_boost_matching_damage(town_state, item, move):
         initial_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
 
         def matching_move_damage():
-            game.press("a", 2, 30)  # Fight
-            game.press("a", 2, 30)  # configured attack
+            game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+            game.press("a", MENU_PRESS_FRAMES, 30)  # configured attack
             game.until(lambda: "BattleMenu" in game.hits,
                        limit=5000, button="a")
             return initial_hp - int.from_bytes(game.read("wEnemyMonHP", 2), "big")
@@ -1099,9 +1101,9 @@ def test_shiny_wild_mon_cannot_be_escaped(town_state):
         game.hook("BattleCheckEnemyShininess")
         game.hits.discard("BattleMenu")
 
-        game.press("right", 2, 30)  # Pack
-        game.press("down", 2, 30)  # Run
-        game.press("a", 2, 30)
+        game.press("right", MENU_PRESS_FRAMES, 30)  # Pack
+        game.press("down", MENU_PRESS_FRAMES, 30)  # Run
+        game.press("a", MENU_PRESS_FRAMES, 30)
         game.until(lambda: "BattleMenu" in game.hits,
                    limit=5000, button="a")
         assert "BattleCheckEnemyShininess" in game.hits
@@ -1124,8 +1126,8 @@ def test_highest_species_and_move_ids_load_and_execute(town_state):
         game.write("wEnemyMonSpeed", b"\x01\x00")
         enemy_hp = int.from_bytes(game.read("wEnemyMonHP", 2), "big")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Zen Headbutt
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Zen Headbutt
         game.until(lambda: int.from_bytes(game.read("wEnemyMonHP", 2), "big")
                    < enemy_hp, limit=5000, button="a")
         assert game.read("wLastPlayerMove") == b"\xfd"
@@ -1143,8 +1145,8 @@ def test_zero_experience_option_awards_no_exp(town_state):
         game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
         game.write("wEnemyMonHP", b"\x00\x01")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Tackle
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Tackle
         game.until(lambda: game.read("wBattleMode") == b"\x00",
                    limit=6000, button="a")
         assert game.read("wPartyMon1Exp", 3) == experience_before
@@ -1169,8 +1171,8 @@ def test_scaled_experience_reduces_gain_from_lower_level_enemy(town_state):
         game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
         game.write("wEnemyMonHP", b"\x00\x01")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Tackle
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Tackle
         game.until(lambda: game.read("wBattleMode") == b"\x00",
                    limit=6000, button="a")
         experience_after = int.from_bytes(game.read("wPartyMon1Exp", 3), "big")
@@ -1192,8 +1194,8 @@ def test_exp_share_awards_less_experience_to_nonparticipant(town_state):
         game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
         game.write("wEnemyMonHP", b"\x00\x01")
 
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 30)  # Tackle
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Tackle
         game.until(lambda: game.read("wBattleMode") == b"\x00",
                    limit=6000, button="a")
         active_gain = int.from_bytes(game.read("wPartyMon1Exp", 3), "big") - active_before
