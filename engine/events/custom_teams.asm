@@ -2,7 +2,8 @@
 ;
 ; Teams live in SRAM bank 0 outside the save and checksum regions (sCustomTeams),
 ; so they survive releasing, evolving or trading the originals and a soft reset.
-; Each Pokemon keeps only its species, held item, moves and DVs. A battle rebuilds
+; Each Pokemon keeps only its species, held item, moves, Unown form (letter and
+; shininess) and DVs. A battle rebuilds
 ; every one at CUSTOM_TEAM_LEVEL with level-derived EVs, then reuses the Battle
 ; Tower battle rules: no EXP, no whiteout and no prize money.
 
@@ -13,7 +14,8 @@
 	const CUSTOMTEAM_DELETE
 
 	assert MON_SPECIES == 0
-	assert CUSTOM_TEAM_MON_LENGTH == 8 ; CustomTeams_WritePartyToSlot scales by shifting
+	assert CUSTOM_TEAM_MON_LENGTH == 9 ; CustomTeams_WritePartyToSlot scales by 8 + 1
+	assert MON_DVS == MON_UNOWN_FORM + 1 ; copied together
 
 CustomTeamBook::
 ; callasm from the book, with the text box open.
@@ -112,11 +114,11 @@ CustomTeams_Init:
 	cp CUSTOM_TEAM_CHECK
 	jr z, .done
 	ld hl, sCustomTeamCheck
-	ld bc, 1 + CUSTOM_TEAM_LENGTH * (NUM_CUSTOM_TEAMS - 1)
+	ld bc, 1 + CUSTOM_TEAM_LENGTH * NUM_CUSTOM_TEAMS_LOW
 	xor a
 	call ByteFill
-	ld hl, sCustomTeamLast
-	ld bc, CUSTOM_TEAM_LENGTH
+	ld hl, sCustomTeamsHigh
+	ld bc, CUSTOM_TEAM_LENGTH * (NUM_CUSTOM_TEAMS - NUM_CUSTOM_TEAMS_LOW)
 	xor a
 	call ByteFill
 	ld a, CUSTOM_TEAM_CHECK
@@ -126,14 +128,14 @@ CustomTeams_Init:
 
 CustomTeams_GetSlotAddress:
 ; a = slot. Returns hl = its SRAM record.
-	cp NUM_CUSTOM_TEAMS - 1
-	jr nc, .last
 	ld hl, sCustomTeams
+	cp NUM_CUSTOM_TEAMS_LOW
+	jr c, .got_area
+	sub NUM_CUSTOM_TEAMS_LOW
+	ld hl, sCustomTeamsHigh
+.got_area
 	ld bc, CUSTOM_TEAM_LENGTH
 	jmp AddNTimes
-.last
-	ld hl, sCustomTeamLast
-	ret
 
 CustomTeams_ReadCount:
 ; a = slot. Returns a = team size, 0 if the slot is empty or corrupt.
@@ -405,9 +407,9 @@ CustomTeams_WritePartyToSlot:
 	ld bc, NUM_MOVES
 	call CopyBytes
 	pop hl
-	ld bc, MON_DVS
+	ld bc, MON_UNOWN_FORM
 	add hl, bc
-	ld bc, 2
+	ld bc, 1 + 2 ; Unown form and DVs
 	call CopyBytes
 	ld hl, wCustomTeamCount
 	inc [hl]
@@ -424,9 +426,11 @@ CustomTeams_WritePartyToSlot:
 	ld a, PARTY_LENGTH
 	sub c
 	jr z, .filled
+	ld c, a
 	add a
 	add a
-	add a ; * CUSTOM_TEAM_MON_LENGTH
+	add a
+	add c ; * CUSTOM_TEAM_MON_LENGTH
 	ld c, a
 	ld b, 0
 	ld h, d
@@ -603,6 +607,8 @@ CustomTeams_ExpandMon:
 	dec c
 	jr nz, .copy_loop
 	ld a, [hli]
+	push af ; Unown form (letter and shininess)
+	ld a, [hli]
 	ld b, a
 	ld a, [hl]
 	ld c, a ; DVs
@@ -617,6 +623,8 @@ CustomTeams_ExpandMon:
 	ld [wBT_OTTempMon1DVs], a
 	ld a, c
 	ld [wBT_OTTempMon1DVs + 1], a
+	pop af
+	ld [wBT_OTTempMon1UnownForm], a
 
 	ld a, CUSTOM_TEAM_LEVEL
 	ld [wBT_OTTempMon1Level], a

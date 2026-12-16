@@ -25,8 +25,11 @@ DEF CUSTOM_TEAM_LEVEL EQU 50 ; registered teams always fight at this level
 DEF CUSTOM_TEAM_TRAINER_CLASS EQU POKEMANIAC
 DEF CUSTOM_TEAM_CHECK EQU $c5
 
-; one registered Pokemon: species, held item, moves, DVs
-DEF CUSTOM_TEAM_MON_LENGTH EQU 1 + 1 + NUM_MOVES + 2
+; one registered Pokemon: species, held item, moves, Unown form (letter and
+; shininess), DVs
+DEF CUSTOM_TEAM_MON_LENGTH EQU 1 + 1 + NUM_MOVES + 1 + 2
+; the first records fill a gap of SRAM bank 0, the others another one
+DEF NUM_CUSTOM_TEAMS_LOW EQU 4
 ; one team: size (0 = empty slot), name, then PARTY_LENGTH Pokemon (unused ones zeroed)
 DEF CUSTOM_TEAM_NAME EQU 1
 DEF CUSTOM_TEAM_MONS EQU CUSTOM_TEAM_NAME + NAME_LENGTH

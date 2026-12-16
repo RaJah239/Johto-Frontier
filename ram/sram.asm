@@ -82,11 +82,11 @@ SECTION "Custom Opponent Teams", SRAM
 ; rentals: registered teams survive releasing, trading or resetting. The six
 ; records are split over the two free gaps of SRAM bank 0 (see layout.link).
 sCustomTeamCheck:: db
-sCustomTeams:: ds CUSTOM_TEAM_LENGTH * (NUM_CUSTOM_TEAMS - 1)
+sCustomTeams:: ds CUSTOM_TEAM_LENGTH * NUM_CUSTOM_TEAMS_LOW
 
 SECTION "Custom Opponent Team Last", SRAM
 
-sCustomTeamLast:: ds CUSTOM_TEAM_LENGTH
+sCustomTeamsHigh:: ds CUSTOM_TEAM_LENGTH * (NUM_CUSTOM_TEAMS - NUM_CUSTOM_TEAMS_LOW)
 
 SECTION "Backup Save", SRAM
 
