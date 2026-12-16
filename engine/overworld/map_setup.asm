@@ -130,6 +130,17 @@ GetTableMapWeather:
 
 .counted
 	pop hl
+; a single-weather list is fixed and ignores the weather chain
+	ld a, c
+	dec a
+	jr z, .roll
+	push hl
+	push bc
+	call ChainMapWeather
+	pop bc
+	pop hl
+	ret c
+.roll
 	call Random
 .modulo
 	sub c
@@ -147,6 +158,51 @@ GetTableMapWeather:
 	cp -1
 	jr nz, .SkipList
 	ret
+
+ChainMapWeather:
+; Arriving on foot or rerolling in place (wWeatherChain is 1 << 1) from
+; any weather: 50% the same weather if the -1-terminated list at hl has it
+; (and sun only before evening), otherwise clear. Returns the weather in a
+; with carry set, or nc to roll normally.
+	ld a, [wWeatherChain]
+	cp 1 << 1
+	jr nz, .no_chain
+	ld a, [wGroupWeather]
+	and a ; WEATHER_NONE: roll normally
+	ret z
+	ld b, a
+	call Random
+	cp 50 percent
+	jr nc, .clear
+	ld a, b
+	cp WEATHER_SUN
+	jr nz, .find
+	ld a, [wTimeOfDay]
+	cp NITE_F
+	jr nc, .clear
+.find
+	ld a, [hli]
+	cp -1
+	jr z, .clear
+	cp b
+	jr nz, .find
+	scf
+	ret
+
+.clear
+	xor a ; WEATHER_NONE
+	scf
+	ret
+
+.no_chain
+	and a
+	ret
+
+; weathers the weather chain can keep on maps outside MapWeatherTable
+CherrygroveChainWeather:
+	db WEATHER_CHERRY_BLOSSOMS
+DefaultChainWeather:
+	db WEATHER_RAIN, WEATHER_SUN, -1
 
 ; map specific weather
 MapWeatherTable:
@@ -267,6 +323,9 @@ HandleMapDefaultWeather:
 	ld a, [wMapNumber]
 	cp MAP_CHERRYGROVE_CITY
 	jr nz, .normal_roll
+	ld hl, CherrygroveChainWeather
+	call ChainMapWeather
+	jr c, .save_group
 	call Random
 	and %11
 	jr z, .rain
@@ -281,25 +340,9 @@ HandleMapDefaultWeather:
 ; maps in MapWeatherTable pick from their own weather lists
 	call GetTableMapWeather
 	jr c, .save_group
-; arriving on foot from rain or sun: 50% same weather, 50% clear
-	ld a, [wWeatherChain]
-	cp 1 << 1
-	jr nz, .default_roll
-	ld a, [wGroupWeather]
-	cp WEATHER_RAIN
-	jr z, .chain
-	cp WEATHER_SUN
-	jr nz, .default_roll
-.chain
-	call Random
-	cp 50 percent
-	jr nc, .none
-	ld a, [wGroupWeather]
-	cp WEATHER_SUN
-	jr z, .sun
-	jr .rain
-
-.default_roll
+	ld hl, DefaultChainWeather
+	call ChainMapWeather
+	jr c, .save_group
 ; other outdoor maps: 35% rain, 35% sun, 30% clear.
 	call Random
 	cp 35 percent ; 35% for rain
@@ -324,7 +367,7 @@ HandleMapDefaultWeather:
 	ret
 
 .same_map_weather
-; Apply the map's weather; replace sun with an allowed nighttime roll.
+; Apply the map's weather; sun clears in the evening and at night.
 	call .GetGroupWeather
 	jr .done_weather
 
@@ -332,11 +375,14 @@ HandleMapDefaultWeather:
 	ld a, [wGroupWeather]
 	cp WEATHER_SUN
 	ret nz
-; Replace stored sun in the evening and at night, including after building visits.
+; Stored sun clears in the evening and at night, including after building
+; visits, so the weather never jumps straight from sun to another weather.
 	ld a, [wTimeOfDay]
 	cp NITE_F
-	jmp nc, .RollMapWeather
 	ld a, WEATHER_SUN
+	ret c
+	xor a ; WEATHER_NONE
+	ld [wGroupWeather], a
 	ret
 
 .done_weather
@@ -385,7 +431,12 @@ HandleMapDefaultWeather:
 	ret
 
 RerollMapWeather::
+; the ten-minute reroll keeps the weather chain: the weather stays or clears
+	ld a, 1 << 1
+	ld [wWeatherChain], a
 	call HandleMapDefaultWeather.RollMapWeather
+	xor a
+	ld [wWeatherChain], a
 	call HandleMapDefaultWeather.GetGroupWeather
 	ld b, a
 	ld a, [wFieldWeather]

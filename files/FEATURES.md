@@ -5,6 +5,13 @@
 - 60 fps overworld
 - Follower Pokémon
 - Overworld weather with particles (rain, sun, snow, sandstorm and cherry blossoms) that changes every 10 minutes
+  - Weather never jumps straight from one kind to another: it stays the same or clears first.
+  - Walking, running, biking or surfing into a new outdoor area keeps the current weather 50% of the time and clears it the other 50%. From clear skies, the new area rolls its weather normally.
+  - Weather the new area can't have clears instead, e.g. snow won't follow you onto a route that never snows.
+  - Areas with fixed weather keep it: Azalea Town, Route 5, Route 15 and Lake of Rage are always rainy, and Tin Tower Roof and National Park are sunny by day.
+  - Sun clears in the evening and at night.
+  - The 10-minute change follows the same rule: the weather stays or clears.
+  - Flying, Teleport, falling through holes, the Magnet Train, scripted warps and caves reset this, so the next area rolls freely. Fast Travel, Escape Rope and Dig don't.
 - Can't run past spinning Trainers
 - Smooth fading added throughout the game
 - Unique Pokémon party icons

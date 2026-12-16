@@ -1965,7 +1965,8 @@ assert wOverworldWeatherStateEnd - wOverworldWeatherState == OVERWORLD_WEATHER_S
 wLastWeatherMapGroup:: db
 wLastWeatherMapNumber:: db
 wGroupWeather:: db
-; bit 0: chain broken (cave or non-walking arrival), bit 1: rolling on arrival
+; bit 0: chain broken (cave or non-walking arrival)
+; bit 1: rolling on arrival or by the ten-minute reroll
 wWeatherChain:: db
 wWeatherRerollSeconds:: dw ; real play seconds, independent of RTC mode
 
