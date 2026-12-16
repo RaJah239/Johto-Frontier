@@ -12,6 +12,14 @@ NUM_OVERWORLD_OBJ_PALETTES = 8
 SHINY_DVS = bytes((0xAA, 0xFF))  # def 10, spd and spc 15 (CheckShininess)
 NORMAL_DVS = bytes((0x55, 0x55))
 DAY_WHITE = (27 << 0) | (31 << 5) | (27 << 10)
+WEATHER_NONE = 0
+
+
+def set_daytime_untinted(game):
+    # The town's weather is rolled; a weather tint shifts every colour.
+    game.write("wFieldWeather", bytes((WEATHER_NONE,)))
+    flags = game.read("wPalFlags")[0] | 1 << USE_DAYTIME_PAL_F
+    game.write("wPalFlags", bytes((flags,)))
 
 
 def follower_pal_index():
@@ -50,8 +58,7 @@ def test_follower_palette_is_built_from_species_colors():
     with Game() as game:
         reach_town(game)
         game.tick(60)
-        flags = game.read("wPalFlags")[0] | 1 << USE_DAYTIME_PAL_F
-        game.write("wPalFlags", bytes((flags,)))
+        set_daytime_untinted(game)
         seen = set()
         for party_slot in (1, 2, 3):
             for shiny, dvs in ((False, NORMAL_DVS), (True, SHINY_DVS)):
@@ -72,8 +79,7 @@ def test_follower_slot_has_poke_ball_colors_while_ball_is_shown():
     with Game() as game:
         reach_town(game)
         game.tick(60)
-        flags = game.read("wPalFlags")[0] | 1 << USE_DAYTIME_PAL_F
-        game.write("wPalFlags", bytes((flags,)))
+        set_daytime_untinted(game)
         species, slot, _, species_pal = load_follower(game, 1, NORMAL_DVS)
         assert slot < NUM_OVERWORLD_OBJ_PALETTES
 
