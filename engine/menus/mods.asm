@@ -752,16 +752,20 @@ ModNames:
 ; MOD_* order
 	list_start
 	li "Healer Charm"
+	li "Shiny Charm"
 	assert_list_length NUM_MODS
 
 ModDescriptions:
 ; MOD_* order; two lines of up to 18 characters
 	db   "Heal party 1/16 HP"
 	next "every 64 steps.@"
+	db   "Doubles the odds"
+	next "of shiny #mon.@"
 
 ModConflicts:
 ; MOD_* order: the mod unequipped when this one is equipped (-1: none)
 	db -1           ; MOD_HEALER_CHARM
+	db -1           ; MOD_SHINY_CHARM
 	assert @ - ModConflicts == NUM_MODS
 
 ModsLabelGFX:

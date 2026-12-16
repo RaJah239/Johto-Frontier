@@ -92,7 +92,9 @@ test never overwrites the resulting Scarf-adjusted Speed. A shiny wild battle
 check:
 
 - `RollShininess` makes 16/4096 values shiny (a 1/256 gate, then a roll below
-  16), doubled by the Shiny Charm key item.
+  16), doubled by the Shiny Charm mod when equipped in any slot. Owning it
+  unequipped, another mod, or the old item (now the `ITEM_88` placeholder) in
+  the bag does not double it.
 - `CheckShininess` follows the bit and ignores the DVs.
 - Unown letters survive the bit.
 - `TRAINERTYPE_SHINY` parties (Insaf, Green) are shiny. The flag reads a
@@ -197,7 +199,8 @@ the real menus, the Healer Charm is equipped into slot 1 and removed again, the
 start menu reopens on Mods. All three slots open with no badges: the charm goes
 into slot 3, then equipping it in slot 2 moves it out of slot 3. The mod list's
 top bar shows a pip per slot, the equipped pip where a mod is in that slot.
-`HealerCharmStep` is probed directly: on every 64th step an equipped Healer
+With both mods owned, the list is Healer Charm then Shiny Charm, and the Shiny
+Charm equips into slot 2 beside the Healer Charm. `HealerCharmStep` is probed directly: on every 64th step an equipped Healer
 Charm heals 1/16 of max HP (at least 1), capped at max HP, skipping fainted
 Pokémon and Eggs; unequipped or off-step it does nothing. One real overworld
 step onto the 64th also heals the party. Reading the bedroom bookshelf at (5, 1)

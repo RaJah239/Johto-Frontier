@@ -149,7 +149,7 @@ ItemEffects:
 	dw RestorePPEffect     ; PP_MAX
 	dw PokeBallEffect      ; SHINY_BALL
 	dw NoEffect            ; EXPERT_BELT
-	dw NoEffect            ; SHINY_CHARM
+	dw NoEffect            ; ITEM_88
 	dw VitaminEffect       ; ZINC
 	dw NoEffect            ; CHARCOAL
 	dw RestoreHPEffect     ; BERRY_JUICE

@@ -2,6 +2,7 @@
 ; ModNames, ModDescriptions, ModConflicts and ModIcons follow this order.
 	const_def
 	const MOD_HEALER_CHARM ; every HEALER_CHARM_STEPS steps, the party heals 1/16 of max HP
+	const MOD_SHINY_CHARM  ; doubles the shiny odds (RollShininess)
 DEF NUM_MODS EQU const_value
 
 DEF MOD_BYTES EQU 4 ; wModsOwned: a bit per mod

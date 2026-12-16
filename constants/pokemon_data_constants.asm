@@ -171,10 +171,10 @@ DEF SHINY_MASK      EQU 1 << MON_SHINY_F
 assert UNOWN_FORM_MASK & SHINY_MASK == 0
 
 ; Shiny odds (RollShininess): a 1/256 gate, then a roll below
-; SHINY_NUMERATOR out of 256, so 16 is 1/4096. Every shiny boost item
-; (Shiny Charm) doubles the numerator.
+; SHINY_NUMERATOR out of 256, so 16 is 1/4096. Every equipped shiny boost
+; (the Shiny Charm mod) doubles the numerator.
 DEF SHINY_NUMERATOR EQU 16
-DEF NUM_SHINY_BOOSTS EQU 1 ; Shiny Charm
+DEF NUM_SHINY_BOOSTS EQU 1 ; MOD_SHINY_CHARM
 assert SHINY_NUMERATOR << NUM_SHINY_BOOSTS < $100, "shiny boosts overflow"
 
 ; caught data

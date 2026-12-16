@@ -135,7 +135,7 @@ ItemNames::
 	li "PP Max"
 	li "Shiny Ball"
 	li "Expert Belt"
-	li "Shiny Charm"
+	li "?????"
 	li "Zinc"
 	li "Charcoal"
 	li "Berry Juice"

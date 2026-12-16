@@ -12,4 +12,5 @@ ENDM
 ModIcons:
 	table_width MOD_ICON_ENTRY_LENGTH
 	mod_icon POTION, 20, 25, 23,  16, 12, 21 ; MOD_HEALER_CHARM
+	mod_icon ITEM_88, 30, 26, 08,  26, 06, 10 ; MOD_SHINY_CHARM: the old Shiny Charm item's icon
 	assert_table_length NUM_MODS

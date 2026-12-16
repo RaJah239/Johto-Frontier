@@ -114,7 +114,6 @@ if DEF(_DEBUG)
 	giveitem OLD_ROD
 	giveitem GOOD_ROD
 	giveitem SUPER_ROD
-	giveitem SHINY_CHARM
 	; overworld calls
 	giveitem SQUIRTBOTTLE
 	; useful items

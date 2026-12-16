@@ -141,7 +141,7 @@
 	const PP_MAX       ; 85
 	const SHINY_BALL   ; 86
 	const EXPERT_BELT  ; 87
-	const SHINY_CHARM  ; 88
+	const ITEM_88      ; 88: placeholder
 	const ZINC         ; 89
 	const CHARCOAL     ; 8a
 	const BERRY_JUICE  ; 8b

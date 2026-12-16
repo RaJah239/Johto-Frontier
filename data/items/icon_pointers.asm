@@ -137,7 +137,7 @@ ItemIconPointers::
 	dba PpMaxIcon ; PP_MAX
 	dba ShinyBallIcon ; SHINY_BALL
 	dba ExpertBeltIcon ; EXPERT_BELT
-	dba ShinyCharmIcon ; SHINY_CHARM
+	dba ShinyCharmIcon ; ITEM_88
 	dba VitaminIcon ; ZINC
 	dba CharcoalIcon ; CHARCOAL
 	dba BerryJuiceIcon ; BERRY_JUICE

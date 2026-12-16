@@ -1121,8 +1121,8 @@ GenerateUnownForm:
 
 RollShininess::
 ; Return a = SHINY_MASK if a new mon is shiny, else 0: a 1/256 gate, then a
-; roll below SHINY_NUMERATOR, doubled by each shiny boost item the player
-; has (Shiny Charm). 1/4096, or 2/4096 with the Shiny Charm.
+; roll below SHINY_NUMERATOR, doubled by each shiny boost the player has
+; equipped (the Shiny Charm mod). 1/4096, or 2/4096 with the Shiny Charm.
 ; Preserves bc, de and hl.
 	call BattleRandom
 	and a
@@ -1131,15 +1131,17 @@ RollShininess::
 	push de
 	push bc
 	ld b, SHINY_NUMERATOR
-	ld a, [wCurItem]
-	ld c, a
-	ld a, SHINY_CHARM
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem ; preserves bc, de and hl
-	ld a, c
-	ld [wCurItem], a ; ld doesn't touch the carry from CheckItem
-	jr nc, .no_charm
+	; CheckMod is in another bank: scan the slots here
+	ld hl, wModSlots
+	ld c, MAX_MOD_SLOTS
+.mod_slot
+	ld a, [hli]
+	cp MOD_SHINY_CHARM + 1
+	jr z, .charm
+	dec c
+	jr nz, .mod_slot
+	jr .no_charm
+.charm
 	sla b
 .no_charm
 	call BattleRandom

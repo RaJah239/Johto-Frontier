@@ -195,7 +195,7 @@ Nayru62Script:
 	faceplayeropentext
 Nayru62ScriptNoOpenText:
 	checkevent EVENT_SHINY_CHARM_OBTAINED
-	iftrue .AreYouMakingingUseOfTheShinyCharm
+	iftrue .GotShinyCharm
 	writethistext
 		text "Nayru62: Have you"
 		line "registered all 252"
@@ -253,41 +253,52 @@ Nayru62ScriptNoOpenText:
 		cont "time to accomplish"
 		cont "this feat!"
 		
-		para "I have this item"
+		para "I have this mod"
 		line "for you! Take it!"
 		done
 	promptbutton
-	verbosegiveitem SHINY_CHARM
+.GiveShinyCharm
+	setval MOD_SHINY_CHARM
+	special GiveMod
 	setevent EVENT_SHINY_CHARM_OBTAINED
+	writethistext
+		text "<PLAYER> received"
+		line "the Shiny Charm"
+		cont "mod!"
+		done
+	playsound SFX_KEY_ITEM
+	waitsfx
+	promptbutton
 	jumpthisopenedtext
 		text "That's the one and"
 		line "only Shiny Charm!"
-		
-		para "With this item in"
-		line "your bag, the odds"
-		cont "of finding a shiny"
-		cont "#mon jumps to"
-		cont "1<%> per encounter!"
-		
+
+		para "Equip it from Mods"
+		line "in the menu, and"
+		cont "shiny #mon are"
+		cont "twice as common!"
+
 		para "Isn't that just"
 		line "awesome! Have fun"
 		cont "shiny hunting!"
 		done
 
-.AreYouMakingingUseOfTheShinyCharm
+.GotShinyCharm
+	; a save from before the Shiny Charm became a mod: give the mod now
+	setval MOD_SHINY_CHARM
+	special CheckModOwnedScript
+	iffalse .GiveShinyCharm
 	jumpthisopenedtext
 		text "Nayru62: Why hello"
 		line "there <PLAY_G>."
-		
+
 		para "Making use of the"
 		line "Shiny Charm?"
-		
-		para "Recall, with it in"
-		line "your bag, there's"
-		cont "a 1<%> chance to"
-		cont "find a shiny #-"
-		cont "#mon per en-"
-		cont "counter!"
+
+		para "Recall, with it"
+		line "equipped, shiny"
+		cont "#mon are twice"
+		cont "as common!"
 		done
 
 Nayru62IntroText:

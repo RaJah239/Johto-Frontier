@@ -98,7 +98,7 @@
 
  - Shininess no longer depends on a Pokémon's DVs. Every Pokémon has its own "shiny flag", so a shiny can have any stats
  - Wild and gift Pokémon are shiny 1 in 4096
- - The Shiny Charm doubles the odds to 2 in 4096. Future items can double them again
+ - The Shiny Charm mod (Nayru62's reward for a complete Pokédex) doubles the odds to 2 in 4096 while equipped. Future mods can double them again
  - Battle Tower and Battle Factory Pokémon are shiny 1 in 256
  - Eggs roll their own shininess when they're made. Shiny parents don't pass it on
  - Pokepics of wild Pokémon show whether they're shiny, and the battle that follows matches the picture

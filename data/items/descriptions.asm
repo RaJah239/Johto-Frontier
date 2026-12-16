@@ -136,7 +136,7 @@ ItemDescriptions:
 	dw PPMaxDesc
 	dw ShinyBallDesc
 	dw ExpertBeltDesc
-	dw ShinyCharmDesc
+	dw Item88Desc
 	dw ZincDesc
 	dw CharcoalDesc
 	dw BerryJuiceDesc
@@ -815,10 +815,6 @@ ShinyBallDesc:
 	db   "The caught #mon"
 	next "becomes shiny.@"
 
-ShinyCharmDesc:
-	db "Raises chance of"
-	next "SHINY #mon.@"
-
 ZincDesc:
 	db   "Raises SPCL.DEF"
 	next "of one #mon.@"
@@ -1052,8 +1048,7 @@ GauntletBallDesc:
 	db   "Grand Gauntlet"
 	next "keepsake ball.@"
 
-UnusedItemDesc:
-TeruSama26Desc:
+Item88Desc:
 TeruSama27Desc:
 TeruSama28Desc:
 TeruSama29Desc:

@@ -11,6 +11,7 @@ DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
 STARTMENUITEM_EXIT = 6
 STARTMENUITEM_MODS = 11
 MOD_HEALER_CHARM = 0
+MOD_SHINY_CHARM = 1
 START_MENU_ROWS = 8
 SCREEN_WIDTH = 20
 ARROW_X = SCREEN_WIDTH - 2
@@ -179,6 +180,20 @@ def test_mod_list_shows_a_pip_per_slot(town_state):
         assert pips(game) == [MODS_PIP_EQUIPPED, MODS_PIP_EMPTY, MODS_PIP_EMPTY, MODS_BAR_TILE]
 
 
+def test_equip_the_shiny_charm_beside_the_healer_charm(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game, 1 << MOD_HEALER_CHARM | 1 << MOD_SHINY_CHARM)
+        game.write("wModSlots", bytes((MOD_HEALER_CHARM + 1, 0, 0)))
+        open_mod_list(game, 1)  # slot 2
+        assert list(game.read("wModsList", 3)) == [MOD_HEALER_CHARM, MOD_SHINY_CHARM, 0xFF]
+        game.press("down", 2, 30)  # Shiny Charm
+        game.press("a", 2, 30)
+        game.press("a", 2, 60)  # Equip
+        assert game.read("wModSlots", 3) == bytes((MOD_HEALER_CHARM + 1, MOD_SHINY_CHARM + 1, 0))
+
+
 MODS_ICON_TILE = 0x40  # vTiles2 ($9000): 9 tiles per slot
 
 
@@ -308,7 +323,7 @@ def read_bedroom_bookshelf(game):
 def test_debug_bookshelf_gives_every_mod():
     with Game(DEBUG_ROM) as game:
         read_bedroom_bookshelf(game)
-        assert game.read("wModsOwned", 4) == bytes((1 << MOD_HEALER_CHARM, 0, 0, 0))
+        assert game.read("wModsOwned", 4) == bytes((1 << MOD_HEALER_CHARM | 1 << MOD_SHINY_CHARM, 0, 0, 0))
 
 
 def test_bookshelf_gives_nothing_outside_debug():

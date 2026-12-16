@@ -1,6 +1,6 @@
 """Shininess is MON_SHINY_F (bit 7) of the Unown form byte before the DVs, not
 a DV pattern. Wild and given mons are shiny 1/4096 (2/4096 with the Shiny
-Charm), Battle Tower and Factory mons 1/256."""
+Charm mod equipped), Battle Tower and Factory mons 1/256."""
 
 import re
 
@@ -14,7 +14,9 @@ SHINY_MASK = 0x80
 UNOWN_FORM_MASK = 0x1F
 NUM_UNOWN = 26
 SHINY_NUMERATOR = 16  # of 4096: a 1/256 gate, then a roll below this
-SHINY_CHARM = 0x88
+ITEM_88 = 0x88  # placeholder: was the Shiny Charm item
+MOD_HEALER_CHARM = 0
+MOD_SHINY_CHARM = 1
 MAGIKARP = 0x54
 GYARADOS = 0x55
 UNOWN = 0xF7
@@ -45,10 +47,14 @@ def feed_battle_random(game, values):
     game.write("wLinkBattleRNs", bytes(values))
 
 
-def give_shiny_charm(game, have):
-    """The Shiny Charm is a key item (CheckItem picks the pocket)."""
-    game.write("wNumKeyItems", b"\x01" if have else b"\x00")
-    game.write("wKeyItems", bytes((SHINY_CHARM, 0xFF)) if have else b"\xff")
+def give_shiny_charm(game, slots):
+    """The Shiny Charm is a mod: owned always, and equipped in wModSlots `slots`.
+    The old Shiny Charm item (now the ITEM_88 placeholder) is in the bag too, and
+    must not count."""
+    game.write("wModsOwned", bytes((1 << MOD_SHINY_CHARM, 0, 0, 0)))
+    game.write("wModSlots", bytes(slots))
+    game.write("wNumKeyItems", b"\x01")
+    game.write("wKeyItems", bytes((ITEM_88, 0xFF)))
 
 
 def roll(game, values):
@@ -59,13 +65,20 @@ def roll(game, values):
     return regs.A
 
 
-@pytest.mark.parametrize("charm, numerator", [(False, SHINY_NUMERATOR),
-                                              (True, 2 * SHINY_NUMERATOR)],
-                         ids=["no-charm", "shiny-charm"])
-def test_roll_odds_are_numerator_over_4096(town_state, charm, numerator):
+CHARM = MOD_SHINY_CHARM + 1  # a wModSlots value
+OTHER = MOD_HEALER_CHARM + 1
+
+
+@pytest.mark.parametrize("slots, numerator", [
+    ((0, 0, 0), SHINY_NUMERATOR),
+    ((OTHER, 0, 0), SHINY_NUMERATOR),
+    ((CHARM, 0, 0), 2 * SHINY_NUMERATOR),
+    ((OTHER, 0, CHARM), 2 * SHINY_NUMERATOR),
+], ids=["not-equipped", "other-mod", "charm-slot-1", "charm-slot-3"])
+def test_roll_odds_are_numerator_over_4096(town_state, slots, numerator):
     with Game() as game:
         game.load_state(town_state)
-        give_shiny_charm(game, charm)
+        give_shiny_charm(game, slots)
         game.write("wCurItem", b"\x2b")
         # The 1/256 gate: any first roll but 0 is never shiny.
         for gate in (1, 0x80, 0xFF):
@@ -75,7 +88,7 @@ def test_roll_odds_are_numerator_over_4096(town_state, charm, numerator):
         assert roll(game, (0, numerator - 1)) == SHINY_MASK
         assert roll(game, (0, numerator)) == 0
         assert roll(game, (0, 0xFF)) == 0
-        assert game.read("wCurItem") == b"\x2b"  # the item check put it back
+        assert game.read("wCurItem") == b"\x2b"  # untouched
 
 
 def test_check_shininess_follows_the_bit_not_the_dvs(town_state):

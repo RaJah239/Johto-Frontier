@@ -241,7 +241,7 @@ ItemNameOrder:
 	db ROOT_FOSSIL
 
 ; NEXT POCKET
-; Key Items Pocket - 25 total
+; Key Items Pocket - 24 total
 ; Permanent Key Items
 ; Items that are possibly frequently used
 	db MUSIC_PLAYER
@@ -273,7 +273,6 @@ ItemNameOrder:
 	db MILOTIC_CALL
 
 ; Key Items that are possibly seldom used
-	db SHINY_CHARM
 	db CLEAR_BELL
 	db SILVER_WING
 	db RAINBOW_WING
@@ -281,6 +280,9 @@ ItemNameOrder:
 ; Temporary Key Items
 	db GS_BALL
 	db SQUIRTBOTTLE
+
+; Placeholders
+	db ITEM_88
 
 	assert_table_length NUM_ITEMS + 1
 	db -1 ; end
@@ -292,6 +294,7 @@ ItemAlphaOrder:
 ; data/items/names.asm (case- and accent-insensitive; ties break on item id).
 ; NO_ITEM leads so it sorts to the top, like ItemNameOrder.
 	db NO_ITEM
+	db ITEM_88 ; unused
 	db AMBROSIA
 	db AMULET_COIN
 	db ANTIDOTE
@@ -460,7 +463,6 @@ ItemAlphaOrder:
 	db MILOTIC_CALL
 	db SHARP_BEAK
 	db SHINY_BALL
-	db SHINY_CHARM
 	db SILVER_BERRY
 	db SILVER_LEAF
 	db SILVER_WING
