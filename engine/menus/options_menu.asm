@@ -1,6 +1,6 @@
-DEF NUM_OPTIONS EQU 41
+DEF NUM_OPTIONS EQU 42
 DEF OPTIONS_VISIBLE_ROWS EQU 7
-DEF EXPERIENCE_OPTION EQU 26
+DEF EXPERIENCE_OPTION EQU 27
 DEF EXPERIENCE_DESCRIPTION_PAGES EQU 5
 DEF DESCRIPTION_BOX_Y EQU SCREEN_HEIGHT - 4
 DEF DESCRIPTION_TEXT_Y EQU DESCRIPTION_BOX_Y + 1
@@ -156,6 +156,7 @@ OptionsMenu_DrawLabels:
 	dw .RealTimeClock
 	dw .RunningShoes
 	dw .MinimalDialogue
+	dw .IdleSpin
 	dw .WildEncounters
 	dw .FoeIdleAnim
 	dw .TimeOfDayTint
@@ -200,6 +201,7 @@ OptionsMenu_DrawLabels:
 .RealTimeClock:    db "Real Time Clock@"
 .RunningShoes:     db "Running Shoes@"
 .MinimalDialogue:  db "Dialogue/Text@"
+.IdleSpin:         db "Idle Spin@"
 .WildEncounters:   db "Wild Encounters@"
 .FoeIdleAnim:      db "Foe Idle Anim@"
 .TimeOfDayTint:    db "Time Tint@"
@@ -270,6 +272,7 @@ GetOptionPointer:
 	dw Options_RealTimeClock
 	dw Options_RunningShoes
 	dw Options_MinimalDialogue
+	dw Options_IdleSpin
 	dw Options_WildEncounters
 	dw Options_FoeIdleAnim
 	dw Options_TimeOfDayTint
@@ -1010,6 +1013,29 @@ Options_DamageInfo:
 	set DAMAGE_INFO_F, [hl]
 	ld de, .On
 .Display:
+	call OptionsMenu_PlaceValue
+	call PlaceString
+	and a
+	ret
+
+.Off: db "Off@"
+.On:  db "On @"
+
+Options_IdleSpin:
+; The idle player spins on the spot in the overworld (IDLE_SPIN_F set = On)
+	ld hl, wTextboxFrame
+	ldh a, [hJoyPressed]
+	and D_LEFT | D_RIGHT
+	jr z, .Display
+	ld a, [hl]
+	xor 1 << IDLE_SPIN_F
+	ld [hl], a
+.Display:
+	ld de, .Off
+	bit IDLE_SPIN_F, [hl]
+	jr z, .Place
+	ld de, .On
+.Place:
 	call OptionsMenu_PlaceValue
 	call PlaceString
 	and a
@@ -2022,7 +2048,7 @@ Options_Frame:
 	maskbits NUM_FRAMES
 	ld b, a
 	ld a, [hl]
-	and ~(NUM_FRAMES - 1) ; keep FOE_IDLE_OFF_F
+	and ~(NUM_FRAMES - 1) ; keep FOE_IDLE_OFF_F and IDLE_SPIN_F
 	or b
 	ld [hl], a
 UpdateFrame:
@@ -2255,6 +2281,7 @@ OptionsMenu_DrawDescription:
 	dw .DescRealTimeClock
 	dw .DescRunningShoes
 	dw .DescMinimalDialogue
+	dw .DescIdleSpin
 	dw .DescWildEncounters
 	dw .DescFoeIdleAnim
 	dw .DescTimeOfDayTint
@@ -2323,6 +2350,10 @@ OptionsMenu_DrawDescription:
 .DescWeatherText:
 	db "Weather lingers or<LF>ends text.@"
 	db "Off: Skip weather<LF>update messages.@"
+
+.DescIdleSpin:
+	db "Stand still to<LF>spin on the spot.@"
+	db "Spins find #mon<LF>but aren't steps.@"
 
 .DescWildEncounters:
 	db "Auto: the game's AI<LF>fights wild.@"

@@ -1488,6 +1488,8 @@ wOptions::
 wSaveFileExists:: db
 wTextboxFrame::
 ; bits 0-2: textbox frame 0-7
+; IDLE_SPIN_F: "Idle Spin" On: the player spins on the spot in the
+;   overworld while no button is held (see IdleSpin)
 ; FOE_IDLE_OFF_F: "Foe Idle Anim" Off: the foe's pic doesn't loop its
 ;   animation in the battle menus (clear = On, so older saves default to On)
 	db
@@ -3772,6 +3774,10 @@ wSendOutPopupsShown:: ds 2 * SEND_OUT_POPUP_BYTES
 SECTION "Harvest Berries", WRAMX, BANK[1]
 wHarvestBerries:: ds 2
 wNeutralizingGas:: db
+
+
+SECTION "Idle Spin", WRAMX, BANK[1]
+wIdleSpinTimer:: db ; frames the player has faced one way during Idle Spin
 
 
 ; Transient overworld state. Outside the saved map and object arrays.

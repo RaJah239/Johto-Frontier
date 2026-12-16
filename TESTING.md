@@ -154,6 +154,20 @@ and the second-encounter re-arm are not covered.
 
 The AI arms before the "Wild X appeared!" text (`AutoWild_BattleStart`, called from `BattleIntro`), so that text advances by itself. Any button press, even a one-frame tap, is caught through `hJoypadSum` (cleared at arming) at the next check and hands the battle to the player: tested for all eight buttons, in the menu stream and during battle text. Control also goes to the player for a shiny foe (the intro's shininess check) and when a full-moveset mon must forget a move (`LearnMove`); the level-up stats box advances by itself. The option is Manual / Auto / Run (`wAutoWildRun`, saved as the third byte of `sOptions5`): Run walks the battle menu cursor to RUN at 5 frames a step and presses A every turn until the battle ends. While the AI's stream plays, the 2D menu loop waits one frame per pass (`AutoWild_MenuFrame`), so stream durations are frames.
 
+## Idle Spin
+
+`tests/emulator/test_idle_spin.py` (part of `make test-regression`) covers the
+Idle Spin option (`wTextboxFrame` bit 6, `IDLE_SPIN_F`; off by default). With it
+on and no button held, the overworld player turns clockwise (Up, Right, Down,
+Left) every 5 frames, on foot and on the bicycle. Holding A or B stops the
+spin, and so does an open Start or Select menu, because menus run as scripts.
+Spinning does not change the step counters, poison steps or Repel. In Route 1
+grass with the encounter rate forced, the spin starts a wild battle without a
+press and without moving the player; with the option off, no battle starts.
+The toggle is checked by calling `Options_IdleSpin`, and `Options_Frame` must
+keep the bit. Surf, caves and map scripts are not tested directly: they use
+the same `OWPlayerInput` path and `RandomEncounter`.
+
 ## Facility regression
 
 ```sh
