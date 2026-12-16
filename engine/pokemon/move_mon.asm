@@ -1119,42 +1119,89 @@ GenerateUnownForm:
 	pop hl
 	ret
 
-RollShininess::
-; Return a = SHINY_MASK if a new mon is shiny, else 0: a 1/256 gate, then a
-; roll below SHINY_NUMERATOR, doubled by each shiny boost the player has
-; equipped (the Shiny Charm mod). 1/4096, or 2/4096 with the Shiny Charm.
-; Preserves bc, de and hl.
-	call BattleRandom
-	and a
-	jr nz, .not_shiny ; 255/256
+RollWildShininess::
+; Return a = SHINY_MASK if a wild mon of species a is shiny, else 0: as
+; RollShininess, but while the Dex Tracker mod chains species a, each KO in the
+; chain adds DEX_TRACKER_STEP / 16 to the numerator first, up to 256 (1/256),
+; doubled by the Shiny Charm (1/128). Preserves bc, de and hl.
 	push hl
 	push de
 	push bc
-	ld b, SHINY_NUMERATOR
-.boosts
-	; CheckMod is in another bank: scan the slots here
-	ld hl, wModSlots
-	ld c, MAX_MOD_SLOTS
-.mod_slot
-	ld a, [hli]
-	cp MOD_SHINY_CHARM + 1
-	jr z, .charm
-	dec c
-	jr nz, .mod_slot
-	jr .no_charm
-.charm
-	sla b
-.no_charm
+	ld hl, wDexTrackerSpecies
+	cp [hl]
+	ld hl, SHINY_NUMERATOR
+	jr nz, RollShininess.got_numerator
+	ld c, MOD_DEX_TRACKER + 1
+	call CheckShinyMod
+	jr z, RollShininess.got_numerator
+	ld a, [wDexTrackerChain]
+	ld hl, SHINY_NUMERATOR * 16
+	ld de, DEX_TRACKER_STEP
+	and a
+	jr z, .scale
+.chain
+	add hl, de
+	dec a
+	jr nz, .chain
+.scale
+rept 4
+	srl h
+	rr l
+endr
+	jr RollShininess.got_numerator
+
+RollShininess::
+; Return a = SHINY_MASK if a new mon is shiny, else 0: a 16-bit roll below
+; SHINY_NUMERATOR out of 65536, doubled by each shiny boost the player has
+; equipped (the Shiny Charm mod). 1/4096, or 2/4096 with the Shiny Charm.
+; Preserves bc, de and hl.
+	push hl
+	push de
+	push bc
+	ld hl, SHINY_NUMERATOR
+.got_numerator
+	ld c, MOD_SHINY_CHARM + 1
+	call CheckShinyMod
+	jr z, .roll
+	add hl, hl
+.roll
+	; shiny if the roll, high byte first, is below hl
 	call BattleRandom
-	cp b
+	cp h
+	jr c, .shiny
+	jr nz, .not_shiny
+	call BattleRandom
+	cp l
+	jr nc, .not_shiny
+.shiny
+	ld a, SHINY_MASK
+	jr .done
+.not_shiny
+	xor a
+.done
 	pop bc
 	pop de
 	pop hl
-	jr nc, .not_shiny
-	ld a, SHINY_MASK
 	ret
-.not_shiny
-	xor a
+
+CheckShinyMod:
+; nz if wModSlots value c (a MOD_* + 1) is in a slot: CheckMod is in another
+; bank. Preserves bc and hl.
+	push hl
+	ld hl, wModSlots
+	ld e, MAX_MOD_SLOTS
+.loop
+	ld a, [hli]
+	cp c
+	jr z, .found
+	dec e
+	jr nz, .loop
+	pop hl
+	ret ; z
+
+.found
+	pop hl
+	and a ; nz
 	ret
 
 RollEggShininess::
@@ -1163,7 +1210,7 @@ RollEggShininess::
 ; by the Shiny Charm mod. 8/4096 up to 64/4096. Preserves bc, de and hl.
 	call BattleRandom
 	and $f
-	jr nz, RollShininess.not_shiny ; 15/16
+	jr nz, .not_shiny ; 15/16
 	push hl
 	push de
 	push bc
@@ -1175,9 +1222,22 @@ RollEggShininess::
 .parent2
 	ld a, [wBreedMon2UnownForm]
 	add a ; carry = MON_SHINY_F
-	jr nc, RollShininess.boosts
+	jr nc, .charm
 	sla b
-	jr RollShininess.boosts
+.charm
+	ld c, MOD_SHINY_CHARM + 1
+	call CheckShinyMod
+	jr z, .roll
+	sla b
+.roll
+	call BattleRandom
+	cp b
+	jr nc, RollShininess.not_shiny
+	jr RollShininess.shiny
+
+.not_shiny
+	xor a
+	ret
 
 ComputeNPCTrademonStats:
 	ld a, MON_LEVEL

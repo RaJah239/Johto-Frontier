@@ -664,6 +664,15 @@ GetStorageMask::
 	pop hl
 	farjp BillsPC_SafeGet2bpp
 
+LoadDexTrackerMini::
+; Frame 1 of species a's mini (4 tiles) to VRAM at hl.
+	push hl
+	ld de, MiniIconPointers
+	call GetMiniEntry
+	ld c, 4
+	pop hl
+	jmp Get2bppViaHDMA
+
 FreezeMonIcons:
 	ld hl, wSpriteAnimationStructs
 	ld e, PARTY_LENGTH

@@ -2,14 +2,16 @@ INCLUDE "gfx/font.asm"
 
 _LoadStandardFont::
 	call _LoadStandardFontKeepVersion
-	ld de, Font + (START_MENU_VERSION_TILE - $80) * LEN_1BPP_TILE
-	ld hl, vTiles1 tile (START_MENU_VERSION_TILE - $80)
-	lb bc, BANK(Font), START_MENU_VERSION_WIDTH
+	ld de, Font + (START_MENU_KEPT_TILE - $80) * LEN_1BPP_TILE
+	ld hl, vTiles1 tile (START_MENU_KEPT_TILE - $80)
+	lb bc, BANK(Font), START_MENU_KEPT_TILES
 	jmp Get1bppViaHDMA
 
 _LoadStandardFontKeepVersion::
-; The standard font, except the slots the start menu's version label uses,
-; so the label shown with the menu survives the menu's font reload.
+; The standard font, except the slots the start menu draws its own tiles in
+; (its version label, the Dex Tracker box), so they survive the menu's font
+; reload.
+	assert START_MENU_KEPT_TILE == $c0 ; the slots right after the frame's
 	ld de, Font
 	ld hl, vTiles1
 	lb bc, BANK(Font), 32 ; "A" to "]"
@@ -18,13 +20,9 @@ _LoadStandardFontKeepVersion::
 	ld hl, vTiles1 tile $20
 	lb bc, BANK(Font), 26 ; "a" to "z" (skip "┌" to "┘")
 	call Get1bppViaHDMA
-	ld de, Font + 64 * LEN_1BPP_TILE
-	ld hl, vTiles1 tile $40
-	lb bc, BANK(Font), START_MENU_VERSION_TILE - $c0 ; $c0 to the label
-	call Get1bppViaHDMA
-	ld de, Font + (START_MENU_VERSION_TILE - $80 + START_MENU_VERSION_WIDTH) * LEN_1BPP_TILE
-	ld hl, vTiles1 tile (START_MENU_VERSION_TILE - $80 + START_MENU_VERSION_WIDTH)
-	lb bc, BANK(Font), $e0 - START_MENU_VERSION_TILE - START_MENU_VERSION_WIDTH ; to "←"
+	ld de, Font + (START_MENU_KEPT_TILE - $80 + START_MENU_KEPT_TILES) * LEN_1BPP_TILE
+	ld hl, vTiles1 tile (START_MENU_KEPT_TILE - $80 + START_MENU_KEPT_TILES)
+	lb bc, BANK(Font), $e0 - START_MENU_KEPT_TILE - START_MENU_KEPT_TILES ; to "←"
 	call Get1bppViaHDMA
 	ld de, Font + 96 * LEN_1BPP_TILE
 	ld hl, vTiles1 tile $60

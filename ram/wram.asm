@@ -2938,7 +2938,10 @@ wSelectedFollower:: db
 wFollowerPickupSteps:: db
 wModsOwned:: ds MOD_BYTES ; per MOD_*, a bit: the player has the mod
 wModSlots:: ds MAX_MOD_SLOTS ; per slot: the MOD_* equipped there + 1, or 0 (empty)
-	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 7 - MOD_BYTES - MAX_MOD_SLOTS
+; the Dex Tracker mod's chain: the wild species KO'd (0: none) and its KOs
+wDexTrackerSpecies:: db
+wDexTrackerChain:: db ; up to DEX_TRACKER_MAX_CHAIN
+	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 9 - MOD_BYTES - MAX_MOD_SLOTS
 
 wCelebiEvent::
 ; bit 2: forest is restless
@@ -3754,6 +3757,11 @@ wMoveStatSavedPalette:: ds 1 palettes
 
 wStartMenuSavedTextPalette:: ds 1 palettes
 wStartMenuTextPaletteSaved:: db
+
+; the BG palette the start menu's Dex Tracker box borrowed for its icon and bar
+; + 1 (0: none, the box is in the text palette), and that palette's own colors
+wStartMenuTrackerPalette:: db
+wStartMenuSavedTrackerPalette:: ds 1 palettes
 
 
 SECTION "Move Stat Badge Tile Backups", WRAMX

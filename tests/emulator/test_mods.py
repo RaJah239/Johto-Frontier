@@ -12,6 +12,7 @@ STARTMENUITEM_EXIT = 6
 STARTMENUITEM_MODS = 11
 MOD_HEALER_CHARM = 0
 MOD_SHINY_CHARM = 1
+MOD_DEX_TRACKER = 2
 START_MENU_ROWS = 8
 SCREEN_WIDTH = 20
 ARROW_X = SCREEN_WIDTH - 2
@@ -231,6 +232,7 @@ def test_slot_icons_have_no_corner_pixels(town_state):
 MOD_ICONS = (
     ("healer_charm", ((20, 25, 23), (16, 12, 21))),  # MOD_HEALER_CHARM
     ("shiny_charm", ((30, 26, 8), (26, 6, 10))),     # MOD_SHINY_CHARM
+    ("dex_tracker", ((14, 28, 16), (4, 14, 8))),     # MOD_DEX_TRACKER
 )
 PAL_MODS_SLOT1 = 1
 
@@ -243,15 +245,16 @@ def test_slot_icons_are_the_mods_own_graphics(town_state):
     with Game() as game:
         game.load_state(town_state)
         every_entry(game)
-        own_mods(game, 1 << MOD_HEALER_CHARM | 1 << MOD_SHINY_CHARM)
+        own_mods(game, 1 << MOD_HEALER_CHARM | 1 << MOD_SHINY_CHARM | 1 << MOD_DEX_TRACKER)
         # the second entry checks the table's stride
-        game.write("wModSlots", bytes((MOD_SHINY_CHARM + 1, MOD_HEALER_CHARM + 1, 0)))
+        game.write("wModSlots", bytes((MOD_SHINY_CHARM + 1, MOD_HEALER_CHARM + 1,
+                                       MOD_DEX_TRACKER + 1)))
         open_start_menu(game)
         for _ in range(START_MENU_ROWS - 1):
             game.press("down", 2, 12)
         game.press("a", 2, 90)  # Mods: the slots screen
         pals = game.read("wBGPals1", 8 * 4)
-        for slot, mod in enumerate((MOD_SHINY_CHARM, MOD_HEALER_CHARM)):
+        for slot, mod in enumerate((MOD_SHINY_CHARM, MOD_HEALER_CHARM, MOD_DEX_TRACKER)):
             name, colours = MOD_ICONS[mod]
             want = bytearray((ROOT / "gfx" / "mods" / f"{name}.2bpp").read_bytes())
             # the slots screen drops the corner pixels (see above)
@@ -360,7 +363,8 @@ def read_bedroom_bookshelf(game):
 def test_debug_bookshelf_gives_every_mod():
     with Game(DEBUG_ROM) as game:
         read_bedroom_bookshelf(game)
-        assert game.read("wModsOwned", 4) == bytes((1 << MOD_HEALER_CHARM | 1 << MOD_SHINY_CHARM, 0, 0, 0))
+        assert game.read("wModsOwned", 4) == bytes((1 << MOD_HEALER_CHARM | 1 << MOD_SHINY_CHARM
+                                                    | 1 << MOD_DEX_TRACKER, 0, 0, 0))
 
 
 def test_bookshelf_gives_nothing_outside_debug():

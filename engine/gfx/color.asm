@@ -615,6 +615,62 @@ LoadDexMiniPalette::
 	pop de
 	jr LoadMiniPaletteFromPointer
 
+LoadDexTrackerPalette::
+; a = species, c = BG palette: sets it in wBGPals1 and wBGPals2 to white, the
+; mon's normal colors (its mini's), black, without applying it.
+	push bc
+	call GetMonPalettePointer ; ROM, or wBGPals1's WRAM bank
+	pop bc
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	assert BANK(wMonPalOverrideEntries) == BANK(wBGPals1)
+	ld a, c
+	add a
+	add a
+	add a
+	add LOW(wBGPals1)
+	ld e, a
+	adc HIGH(wBGPals1)
+	sub e
+	ld d, a
+	call .Copy
+	push hl
+	ld hl, wBGPals2 - wBGPals1 - 1 palettes
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	call .Copy
+	pop af
+	ldh [rSVBK], a
+	ret
+
+.Copy:
+; white, the two colors at hl, black to de (advanced). Preserves hl.
+	push hl
+	ld a, LOW(PALRGB_WHITE)
+	ld [de], a
+	inc de
+	ld a, HIGH(PALRGB_WHITE)
+	ld [de], a
+	inc de
+	ld c, 2 * PAL_COLOR_SIZE
+.color
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .color
+	xor a
+	ld [de], a
+	inc de
+	ld [de], a
+	inc de
+	pop hl
+	ret
+
 InitPokedexOBPals::
 ; Only OBJ palette 0: 1-5 hold the minis' colors (SetDexMiniPalette).
 	ld hl, PartyMenuOBPals

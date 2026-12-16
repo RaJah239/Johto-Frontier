@@ -382,7 +382,9 @@ StartMenu::
 .CarryingOK: db   "A: OK@"
 
 .ReturnRedraw:
-	call .RestoreIconPalettes
+; The palettes stay borrowed: the reload overwrites them anyway, and
+; FinishExitMenu then puts back the version label and the Dex Tracker's box
+; before the fade-in (StartMenu_ReloadBorrowed).
 	farcall ClearSavedObjPals
 	farcall DisableDynPalUpdates
 	call ClearBGPalettes
@@ -390,7 +392,6 @@ StartMenu::
 	call ReloadTilesetAndPalettes
 	call .DrawDayTimeBox
 	call DrawVariableLengthMenuBox
-	call .LoadVersionTiles
 	call .PlaceVersion
 	call .DrawBugContestStatus
 	call UpdateSprites
@@ -747,6 +748,9 @@ endr
 	lb bc, 2, 8
 	call Textbox
 
+	; the Dex Tracker's box above it
+	farcall DexTracker_DrawBox
+
 	ld de, ENGINE_BUG_CONTEST_TIMER
 	ld b, CHECK_FLAG
 	farcall EngineFlagAction
@@ -896,7 +900,8 @@ DEF START_MENU_ICON_WIDTH EQU 3
 ; Load the badges for today's day and weather. They are drawn in the text
 ; palette, whose two spare colors are set to the day's and the weather's color,
 ; so no map palette is touched. The text palette is given back on exit.
-	call .RestoreIconPalettes
+; DexTracker_PrepareBox gives its own palette back when it needs to.
+	call .RestoreTextPalette
 	call .SaveTextPalette
 	call .LoadVersionTiles
 	call .WeatherBadgeIndex
@@ -918,6 +923,7 @@ DEF START_MENU_ICON_WIDTH EQU 3
 	ld de, wBGPals1 palette PAL_BG_TEXT color 2
 	call .SetColor
 	call .PlaceIcons
+	farcall DexTracker_PrepareBox ; .PrintDayTime draws it
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 	ret
@@ -971,7 +977,10 @@ DEF START_MENU_ICON_WIDTH EQU 3
 	ret
 
 .RestoreIconPalettes:
-; Give the text palette its colors back.
+; Give the text palette, and the palette the Dex Tracker's box borrowed, their
+; colors back.
+	farcall DexTracker_RestorePalette
+.RestoreTextPalette:
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBGPals1)
@@ -1048,9 +1057,40 @@ endr
 .contest
 	farjp StartMenu_PrintBugContestStatus
 
+StartMenu_ReloadBorrowed::
+; FinishExitMenu, before the fade-in: a submenu's font and palette reloads
+; took back the start menu's borrowed font slots and the Dex Tracker's palette.
+; Put them back now, not a fade later when the menu asks for input.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wStartMenuTextPaletteSaved)
+	ldh [rSVBK], a
+	ld a, [wStartMenuTextPaletteSaved] ; the start menu's icons are up
+	ld b, a
+	pop af
+	ldh [rSVBK], a
+	ld a, b
+	and a
+	ret z
+	call StartMenu.LoadVersionTiles
+	farjp DexTracker_ReloadBox
+
 StartMenu_Mods:
 	call FadeToMenu
-	farcall ModsMenu
+	farcall StartMenu_ModsMenu
+	; c = 6 (.ReturnRedraw) if the Dex Tracker's box came or went
+	ld a, c
+	and a
+	jr z, .close
+	; the mods menu's WRAM overlaps wMenuItemsList, which the redraw sizes the
+	; menu box by
+	push bc
+	call StartMenu.SetUpMenuItemsAtCursor
+	pop bc
+	ld a, c
+	ret
+
+.close
 	call CloseSubmenu
 	xor a
 	ret

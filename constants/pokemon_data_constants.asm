@@ -170,12 +170,17 @@ DEF MON_SHINY_F     EQU 7
 DEF SHINY_MASK      EQU 1 << MON_SHINY_F
 assert UNOWN_FORM_MASK & SHINY_MASK == 0
 
-; Shiny odds (RollShininess): a 1/256 gate, then a roll below
-; SHINY_NUMERATOR out of 256, so 16 is 1/4096. Every equipped shiny boost
-; (the Shiny Charm mod) doubles the numerator.
+; Shiny odds (RollShininess): a 16-bit roll below SHINY_NUMERATOR out of
+; 65536, so 16 is 1/4096. Every equipped shiny boost (the Shiny Charm mod)
+; doubles the numerator. A wild mon the Dex Tracker chains (RollWildShininess)
+; adds DEX_TRACKER_STEP / 16 per KO first: 256 (1/256) at a full chain.
 DEF SHINY_NUMERATOR EQU 16
 DEF NUM_SHINY_BOOSTS EQU 1 ; MOD_SHINY_CHARM
-assert SHINY_NUMERATOR << NUM_SHINY_BOOSTS < $100, "shiny boosts overflow"
+DEF DEX_TRACKER_STEP EQU 77 ; 16ths of the numerator per KO
+DEF DEX_TRACKER_MAX_NUMERATOR EQU (SHINY_NUMERATOR * 16 + DEX_TRACKER_MAX_CHAIN * DEX_TRACKER_STEP) / 16
+assert DEX_TRACKER_MAX_NUMERATOR == $100, "a full Dex Tracker chain isn't 1/256"
+assert (SHINY_NUMERATOR * 16 + DEX_TRACKER_MAX_CHAIN * DEX_TRACKER_STEP) < $10000
+assert DEX_TRACKER_MAX_NUMERATOR << NUM_SHINY_BOOSTS < $10000, "shiny boosts overflow"
 ; Eggs (RollEggShininess): a 1/16 gate, then a roll below
 ; EGG_SHINY_NUMERATOR out of 256, so 8 is 8/4096. Each shiny parent and
 ; every shiny boost doubles it.

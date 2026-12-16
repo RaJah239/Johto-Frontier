@@ -60,3 +60,9 @@ DEF FAILSAFE_VWF_CHAR EQU "."
 ; ("<physical>" to "<%>"), which its font reload skips
 DEF START_MENU_VERSION_TILE  EQU $c6
 DEF START_MENU_VERSION_WIDTH EQU 4
+; the font slots the start menu draws its own tiles in ("<half>" to
+; "<quarter>": the version label and the Dex Tracker box)
+DEF START_MENU_KEPT_TILE  EQU $c0
+DEF START_MENU_KEPT_TILES EQU 14
+assert START_MENU_VERSION_TILE >= START_MENU_KEPT_TILE
+assert START_MENU_VERSION_TILE + START_MENU_VERSION_WIDTH <= START_MENU_KEPT_TILE + START_MENU_KEPT_TILES

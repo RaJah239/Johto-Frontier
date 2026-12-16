@@ -63,7 +63,8 @@ PrerollWildPokepic::
 	ld a, SHINY_MASK
 	lb bc, ATKDEFDV_SHINY, SPDSPCDV_SHINY
 	jr z, .got_dvs
-	newfarcall RollShininess
+	ld a, [wScriptVar]
+	newfarcall RollWildShininess
 	ld [wPokepicWildForm], a
 	farcall RollWildDVs
 	jr .store_dvs

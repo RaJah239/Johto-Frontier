@@ -13,4 +13,5 @@ ModIcons:
 	table_width MOD_ICON_ENTRY_LENGTH
 	mod_icon HealerCharmModIcon, 20, 25, 23,  16, 12, 21 ; MOD_HEALER_CHARM
 	mod_icon ShinyCharmModIcon,  30, 26, 08,  26, 06, 10 ; MOD_SHINY_CHARM
+	mod_icon DexTrackerModIcon,  14, 28, 16,  04, 14, 08 ; MOD_DEX_TRACKER
 	assert_table_length NUM_MODS

@@ -1515,6 +1515,7 @@ UpdateBattleStateAndExperienceAfterEnemyFaint:
 	jr nz, .trainer
 
 .wild2
+	farcall DexTrackerKO
 	call StopDangerSound
 	ld a, $1
 	ld [wBattleLowHealthAlarm], a
@@ -5838,7 +5839,8 @@ endr
 	jr .UpdateDVs
 
 .RollShininess:
-	newfarcall RollShininess
+	ld a, [wTempEnemyMonSpecies]
+	newfarcall RollWildShininess
 	ld [wEnemyMonUnownForm], a
 
 .GenerateDVs:

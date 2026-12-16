@@ -14,7 +14,7 @@ from test_battle import call_rom_routine
 SHINY_MASK = 0x80
 UNOWN_FORM_MASK = 0x1F
 NUM_UNOWN = 26
-SHINY_NUMERATOR = 16  # of 4096: a 1/256 gate, then a roll below this
+SHINY_NUMERATOR = 16  # of 65536: a 16-bit roll (high byte first) below this
 ITEM_88 = 0x88  # placeholder: was the Shiny Charm item
 MOD_HEALER_CHARM = 0
 MOD_SHINY_CHARM = 1

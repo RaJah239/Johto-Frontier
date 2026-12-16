@@ -306,6 +306,7 @@ ModsList:
 	ld de, SFX_READ_TEXT_2
 	call PlaySFX
 .done
+	call DexTracker_EndIfUnequipped
 	call WaitSFX
 	pop af
 	ld [wCurPocket], a
@@ -664,7 +665,389 @@ endr
 	jr nz, .mon
 	ret
 
-; ---------------------------------------------------------------- owning
+; ---------------------------------------------------------------- the Dex Tracker
+
+	assert wDexTrackerChain == wDexTrackerSpecies + 1
+
+StartMenu_ModsMenu::
+; ModsMenu from the start menu. Return c = 6 (StartMenu's .ReturnRedraw, which
+; redraws the overworld) if the Dex Tracker was equipped or unequipped, so its
+; box shows or goes; else 0.
+	ld a, MOD_DEX_TRACKER
+	call CheckMod
+	push af
+	call ModsMenu
+	ld a, MOD_DEX_TRACKER
+	call CheckMod
+	ld c, 0
+	jr z, .now
+	inc c
+.now
+	pop af
+	ld a, 0
+	jr z, .before
+	inc a
+.before
+	cp c
+	ld c, 0
+	ret z
+	ld c, 6
+	ret
+
+DexTracker_EndIfUnequipped:
+; Unequipping the Dex Tracker ends its chain.
+	ld a, MOD_DEX_TRACKER
+	call CheckMod
+	ret nz
+	xor a
+	ld [wDexTrackerSpecies], a
+	ld [wDexTrackerChain], a
+	ret
+
+DexTrackerKO::
+; A wild Pokemon was KO'd. With the Dex Tracker, a KO of the chained species
+; adds to the chain (up to DEX_TRACKER_MAX_CHAIN), and any other species
+; starts a new chain.
+	ld a, MOD_DEX_TRACKER
+	call CheckMod
+	ret z
+	ld hl, wDexTrackerSpecies
+	ld a, [wTempEnemyMonSpecies]
+	cp [hl]
+	ld [hli], a
+	jr z, .same
+	ld [hl], 1
+	ret
+
+.same
+	ld a, [hl]
+	cp DEX_TRACKER_MAX_CHAIN
+	ret nc
+	inc [hl]
+	ret
+
+; The start menu's Dex Tracker box, above its day and time box: the chained
+; species' mini, its KOs ("Max" for a full chain), and a bar that fills up to
+; the full chain. The mini and the bar borrow font slots that the menu's font
+; reload keeps (START_MENU_KEPT_TILE), and a BG palette no visible cell uses.
+DEF DEX_TRACKER_BOX_Y     EQU 10
+DEF DEX_TRACKER_ICON_TILE EQU "<⁂>" ; 4 tiles, to "<quarter>"
+DEF DEX_TRACKER_BAR_TILE  EQU "<half>" ; DEX_TRACKER_BAR_WIDTH tiles
+DEF DEX_TRACKER_BAR_WIDTH EQU 5 ; 4 px per 5 KOs
+	assert DEX_TRACKER_BAR_WIDTH * TILE_WIDTH * 5 == DEX_TRACKER_MAX_CHAIN * 4
+	assert DEX_TRACKER_ICON_TILE >= START_MENU_KEPT_TILE
+	assert DEX_TRACKER_ICON_TILE + 4 <= START_MENU_KEPT_TILE + START_MENU_KEPT_TILES
+	assert DEX_TRACKER_ICON_TILE >= START_MENU_VERSION_TILE + START_MENU_VERSION_WIDTH
+	assert DEX_TRACKER_BAR_TILE >= START_MENU_KEPT_TILE
+	assert DEX_TRACKER_BAR_TILE + DEX_TRACKER_BAR_WIDTH <= START_MENU_VERSION_TILE
+	assert BANK(wStartMenuTrackerPalette) == BANK(wBGPals1)
+	assert BANK(wStartMenuSavedTrackerPalette) == BANK(wBGPals1)
+	assert PAL_BG_TEXT == 7 ; the last BG palette
+
+DexTracker_PrepareBox::
+; Load the box's mini, its bar, and the colors of both (DexTracker_DrawBox
+; draws it). A palette borrowed before is given back only once the new one is
+; picked, and kept when it is the same, so the mini never shows in a frame of
+; the map's colors.
+	ld a, MOD_DEX_TRACKER
+	call CheckMod
+	jr z, .give_back
+	call DexTracker_LoadBar
+	ld a, [wDexTrackerSpecies]
+	and a
+	jr z, .give_back ; no chain yet: no mini, the bar in the text palette
+	ld hl, vTiles1 tile (DEX_TRACKER_ICON_TILE - $80)
+	newfarcall LoadDexTrackerMini
+	; the box's cells to the text palette, for the search to skip them
+	hlcoord 0, DEX_TRACKER_BOX_Y
+	lb bc, 2, 8
+	call TextboxPalette
+	call DexTracker_FindFreePalette
+	jr c, .give_back ; none: the text palette
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld a, [wStartMenuTrackerPalette]
+	dec a
+	cp c
+	jr z, .same ; its colors saved already
+	push bc
+	call DexTracker_RestorePalette
+	pop bc
+	ld a, c
+	inc a
+	ld [wStartMenuTrackerPalette], a
+	dec a
+	push bc
+	call DexTracker_PaletteAddress
+	ld h, d
+	ld l, e
+	ld de, wStartMenuSavedTrackerPalette
+	ld bc, 1 palettes
+	call CopyBytes
+	pop bc
+.same
+	pop af
+	ldh [rSVBK], a
+	ld a, [wDexTrackerSpecies]
+	newfarcall LoadDexTrackerPalette
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
+.give_back
+	jr DexTracker_RestorePalette
+
+DexTracker_ReloadBox::
+; A submenu closed under the start menu and the map's palettes were just
+; reloaded: borrow again (nothing to give back) and redraw the box before the
+; fade-in shows it.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wStartMenuTrackerPalette)
+	ldh [rSVBK], a
+	xor a
+	ld [wStartMenuTrackerPalette], a
+	pop af
+	ldh [rSVBK], a
+	call DexTracker_PrepareBox
+	jmp DexTracker_DrawBox
+
+DexTracker_RestorePalette::
+; Give the BG palette the box borrowed its colors back.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld hl, wStartMenuTrackerPalette
+	ld a, [hl]
+	and a
+	jr z, .done
+	ld [hl], 0
+	dec a
+	call DexTracker_PaletteAddress
+	push de
+	ld hl, wStartMenuSavedTrackerPalette
+	ld bc, 1 palettes
+	call CopyBytes
+	pop hl
+	ld de, wBGPals2 - wBGPals1
+	add hl, de
+	ld d, h
+	ld e, l
+	ld hl, wStartMenuSavedTrackerPalette
+	ld bc, 1 palettes
+	call CopyBytes
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+.done
+	pop af
+	ldh [rSVBK], a
+	ret
+
+DexTracker_PaletteAddress:
+; de = BG palette a in wBGPals1
+	add a
+	add a
+	add a
+	add LOW(wBGPals1)
+	ld e, a
+	adc HIGH(wBGPals1)
+	sub e
+	ld d, a
+	ret
+
+DexTracker_FindFreePalette:
+; c = a BG palette no visible cell uses, carry if none. Not the text palette,
+; nor the water's: water animations update it even under a menu.
+	ld c, 0
+.candidate
+	ld a, c
+	cp PAL_BG_TEXT
+	jr nc, .none
+	cp PAL_BG_WATER
+	jr z, .used
+	ld hl, wAttrmap
+	ld de, SCREEN_WIDTH * SCREEN_HEIGHT
+.scan
+	ld a, [hli]
+	and PALETTE_MASK
+	cp c
+	jr z, .used
+	dec de
+	ld a, d
+	or e
+	jr nz, .scan
+	ret ; nc
+
+.used
+	inc c
+	jr .candidate
+
+.none
+	scf
+	ret
+
+DexTracker_LoadBar:
+; The bar's tiles: an outline, filled 4 px per 5 KOs in color 1
+	ld a, [wDexTrackerChain]
+	add a
+	add a
+	ld b, -1
+.divide
+	inc b
+	sub 5
+	jr nc, .divide
+	; b = the pixels to fill
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	ld hl, wScratchTilemap
+	ld c, 0 ; the tile
+.tile
+	; d = this tile's filled pixels, from the left
+	ld a, b
+	cp TILE_WIDTH
+	jr c, .got_pixels
+	ld a, TILE_WIDTH
+.got_pixels
+	ld e, a
+	ld a, b
+	sub e
+	ld b, a
+	ld d, 0
+	inc e
+	jr .next_pixel
+.pixel
+	scf
+	rr d
+.next_pixel
+	dec e
+	jr nz, .pixel
+	; e = the outline's ends
+	ld a, c
+	and a
+	jr nz, .not_first
+	ld e, %10000000
+.not_first
+	cp DEX_TRACKER_BAR_WIDTH - 1
+	jr nz, .not_last
+	ld e, %00000001
+.not_last
+	; rows: blank, outline, 4 inside (the fill in color 1, the ends in black),
+	; outline, blank
+	xor a
+	ld [hli], a
+	ld [hli], a
+	dec a
+	ld [hli], a
+	ld [hli], a
+	ld a, d
+	or e
+	ld d, a
+	push bc
+	ld b, 4
+.inside
+	ld a, d
+	ld [hli], a
+	ld a, e
+	ld [hli], a
+	dec b
+	jr nz, .inside
+	pop bc
+	ld a, $ff
+	ld [hli], a
+	ld [hli], a
+	xor a
+	ld [hli], a
+	ld [hli], a
+	inc c
+	ld a, c
+	cp DEX_TRACKER_BAR_WIDTH
+	jr nz, .tile
+	ld de, wScratchTilemap
+	ld hl, vTiles1 tile (DEX_TRACKER_BAR_TILE - $80)
+	lb bc, BANK(@), DEX_TRACKER_BAR_WIDTH
+	call SafeHDMATransfer
+	pop af
+	ldh [rSVBK], a
+	ret
+
+DexTracker_DrawBox::
+; The box (DexTracker_PrepareBox loaded its tiles and colors)
+	ld a, MOD_DEX_TRACKER
+	call CheckMod
+	ret z
+	hlcoord 0, DEX_TRACKER_BOX_Y
+	lb bc, 4, 10
+	call ClearBox
+	hlcoord 0, DEX_TRACKER_BOX_Y
+	lb bc, 2, 8
+	call Textbox
+	hlcoord 4, DEX_TRACKER_BOX_Y + 2
+	ld a, DEX_TRACKER_BAR_TILE
+	ld c, DEX_TRACKER_BAR_WIDTH
+.bar
+	ld [hli], a
+	inc a
+	dec c
+	jr nz, .bar
+	hlcoord 4, DEX_TRACKER_BOX_Y + 1
+	ld a, [wDexTrackerChain]
+	cp DEX_TRACKER_MAX_CHAIN
+	jr c, .count
+	ld de, .MaxString
+	call PlaceString
+	jr .mini
+
+.count
+	ld [hl], "×"
+	inc hl
+	ld de, wDexTrackerChain
+	lb bc, PRINTNUM_LEFTALIGN | 1, 2
+	call PrintNum
+.mini
+	ld a, [wDexTrackerSpecies]
+	and a
+	ret z
+	hlcoord 1, DEX_TRACKER_BOX_Y + 1
+	ld a, DEX_TRACKER_ICON_TILE
+	ld [hli], a
+	inc a
+	ld [hl], a
+	ld bc, SCREEN_WIDTH - 1
+	add hl, bc
+	inc a
+	ld [hli], a
+	inc a
+	ld [hl], a
+	; the mini's and the bar's colors
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wStartMenuTrackerPalette)
+	ldh [rSVBK], a
+	ld a, [wStartMenuTrackerPalette]
+	ld b, a
+	pop af
+	ldh [rSVBK], a
+	ld a, b
+	and a
+	ret z ; the text palette
+	dec a
+	hlcoord 1, DEX_TRACKER_BOX_Y + 1, wAttrmap
+	ld [hli], a
+	ld [hl], a
+	ld bc, SCREEN_WIDTH - 1
+	add hl, bc
+	ld [hli], a
+	ld [hl], a
+	hlcoord 4, DEX_TRACKER_BOX_Y + 2, wAttrmap
+	ld bc, DEX_TRACKER_BAR_WIDTH
+	jmp ByteFill
+
+.MaxString: db "Max@"
 
 CheckModOwned::
 ; nz if the player has mod a. Preserves bc, de.
@@ -753,6 +1136,7 @@ ModNames:
 	list_start
 	li "Healer Charm"
 	li "Shiny Charm"
+	li "Dex Tracker"
 	assert_list_length NUM_MODS
 
 ModDescriptions:
@@ -761,11 +1145,14 @@ ModDescriptions:
 	next "every 64 steps.@"
 	db   "Doubles the odds"
 	next "of shiny #mon.@"
+	db   "KO one species in"
+	next "a row: more shiny.@"
 
 ModConflicts:
 ; MOD_* order: the mod unequipped when this one is equipped (-1: none)
 	db -1           ; MOD_HEALER_CHARM
 	db -1           ; MOD_SHINY_CHARM
+	db -1           ; MOD_DEX_TRACKER
 	assert @ - ModConflicts == NUM_MODS
 
 ModsLabelGFX:

@@ -1654,6 +1654,7 @@ FinishExitMenu::
 	ld b, SCGB_MAPPALS
 	call GetSGBLayout
 	farcall LoadOW_BGPal7
+	farcall StartMenu_ReloadBorrowed
 ; The palettes are still white here (we're about to fade in), so the
 ; attrmap and tilemap can go out together in one frame instead of
 ; WaitBGMap2's 4.

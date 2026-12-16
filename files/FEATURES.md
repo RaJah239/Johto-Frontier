@@ -98,6 +98,27 @@
  - Dueling Book teams remember which Pokémon are shiny
  - Shiny Unown keep their letter
 
+## Dex Tracker
+
+The Dex Tracker mod rewards hunting one species. While it's equipped, each wild Pokémon you KO builds a chain, and the chain raises that species' shiny odds.
+
+- KOing the same wild species again adds 1 to the chain. KOing a different wild species starts a new chain of 1 for it
+- The boost only applies to the species being chained. Other wild Pokémon, gifts and eggs keep their usual odds
+- The odds climb a little with every KO, from 1 in 4096 up to 1 in 256 at 50 KOs. The chain stops counting at 50
+- The Shiny Charm doubles every step of the boost, so a full chain with both equipped gives 1 in 128
+- Wild Pokepics use the chain too, so the picture and the battle agree
+- These don't break the chain: catching a Pokémon, running from a wild battle, changing area, saving, healing, Trainer battles and finding a shiny
+- Moving the Dex Tracker to another mod slot keeps the chain. Unequipping it ends the chain
+
+| Chain | Without Shiny Charm | With Shiny Charm |
+|---|---|---|
+| 0 | 1 in 4096 | 1 in 2048 |
+| 10 | 1 in 1024 | 1 in 512 |
+| 25 | about 1 in 482 | about 1 in 241 |
+| 50 (Max) | 1 in 256 | 1 in 128 |
+
+While the Dex Tracker is equipped, the Start Menu shows a small box above the day and time box. It shows the chained Pokémon's mini icon in its own colours, the chain as "×23" (or "Max" from 50), and a bar that fills as the chain nears 50. With no chain yet, it shows "×0" and an empty bar.
+
 ## Breeding
 
 - Eggs can be released via the PC
@@ -115,7 +136,7 @@
 Every egg rolls its own shininess when it's made. Its odds start at 8 in 4096 (1 in 512), eight times the wild rate. Each bonus below doubles them, and the bonuses stack:
 
 - Each shiny parent doubles the odds. A shiny Ditto counts as a shiny parent like any other
-- The Shiny Charm mod, while equipped, doubles them once more when the eggs are laid
+- The Shiny Charm mod, while equipped, doubles them once more
 
 | Parents | Without Shiny Charm | With Shiny Charm |
 |---|---|---|

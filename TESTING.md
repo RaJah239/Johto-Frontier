@@ -91,8 +91,8 @@ test never overwrites the resulting Scarf-adjusted Speed. A shiny wild battle
 `BattleRandom` is fed fixed values through the link-battle queue. The cases
 check:
 
-- `RollShininess` makes 16/4096 values shiny (a 1/256 gate, then a roll below
-  16), doubled by the Shiny Charm mod when equipped in any slot. Owning it
+- `RollShininess` makes 16/4096 values shiny (a 16-bit roll, high byte first,
+  below 16), doubled by the Shiny Charm mod when equipped in any slot. Owning it
   unequipped, another mod, or the old item (now the `ITEM_88` placeholder) in
   the bag does not double it.
 - `CheckShininess` follows the bit and ignores the DVs.
@@ -105,6 +105,22 @@ check:
   8), doubled by each shiny Day-Care parent (Ditto included) and by the Shiny
   Charm mod, up to 64/4096. An Unown letter in a parent's form byte doesn't count.
 - 4096 Battle Tower expansions give about 1/256 shiny.
+
+`tests/emulator/test_dex_tracker.py` covers the Dex Tracker mod. `DexTrackerKO`
+counts wild KOs of one species up to 50, restarts at 1 for another species, and
+counts nothing unequipped; a real Route 1 KO starts a chain. `RollWildShininess`
+(wild battles and the wild pokepic preroll) adds 77/16 to the 16/65536
+numerator per KO of the chained species: 1/256 at 50, doubled by the Shiny
+Charm; other species, gifts and an unequipped tracker keep the base odds.
+Through the real menus, moving the mod between slots keeps the chain and
+removing it ends it. The start menu box shows the mini, "×N" or "Max", and a
+bar filled 4 px per 5 KOs in a borrowed BG palette given back on exit. Equipping
+or removing it from the start menu redraws the overworld with the box shown or
+hidden; a regression case checks that redraw no longer overruns the tilemap
+into the map's RAM (the mods menu shares `wMenuItemsList`). Closing the
+Pokémon screen or Options fades the start menu back in with the box's and the
+version label's font slots and the mini's palette already as they settle
+(`FinishExitMenu` calls `StartMenu_ReloadBorrowed` before the fade-in).
 
 `test_custom_teams.py` checks that a registered team keeps its form byte.
 `test_follower_palette.py` checks that the follower's colours follow the bit. The trainer AI case
