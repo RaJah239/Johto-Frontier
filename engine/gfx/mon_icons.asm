@@ -143,7 +143,42 @@ LoadMenuMonIcon:
 
 PartyMenu_InitAnimatedMonIcon:
 	call InitPartyMenuIcon
-	jr SetPartyMonIconAnimSpeed
+	call SetPartyMonIconAnimSpeed
+	ldh a, [hObjectStructIndex]
+	inc a
+	call PartyMonIconHoldsStill
+	ret z
+	ld hl, SPRITEANIMSTRUCT_ANIM_SEQ_ID
+	add hl, bc
+	ld [hl], SPRITE_ANIM_FUNC_NULL
+	ret
+
+PartyMonIconHoldsStill:
+; a = party slot (1-based). Return nz if that mon is fainted, asleep or
+; paralyzed: its party menu icon doesn't animate.
+	push bc
+	push hl
+	dec a
+	push af
+	ld hl, wPartyMon1HP
+	call GetPartyLocation
+	ld a, [hli]
+	or [hl]
+	jr z, .still
+	pop af
+	ld hl, wPartyMon1Status
+	call GetPartyLocation
+	ld a, [hl]
+	and SLP_MASK | 1 << PAR
+	jr .done
+
+.still
+	pop af
+	or 1
+.done
+	pop hl
+	pop bc
+	ret
 
 InitPartyMenuIcon:
 	call LoadPartyMenuMonIconColors
@@ -670,11 +705,16 @@ UnfreezeMonIcons:
 	and a
 	jr z, .next
 	push hl
+	call PartyMonIconHoldsStill
+	ld a, SPRITE_ANIM_FUNC_PARTY_MON
+	jr z, .set
+	ld a, SPRITE_ANIM_FUNC_NULL
+.set
 	ld c, l
 	ld b, h
 	ld hl, SPRITEANIMSTRUCT_ANIM_SEQ_ID
 	add hl, bc
-	ld [hl], SPRITE_ANIM_FUNC_PARTY_MON
+	ld [hl], a
 	pop hl
 .next
 	ld bc, $10

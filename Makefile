@@ -90,7 +90,7 @@ test: johtofrontier.gbc
 
 test-regression: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py
-	$(TEST_PYTHON) -m pytest -q tests/emulator/test_save_reload.py tests/emulator/test_clock_separation.py tests/emulator/test_cooldowns.py tests/emulator/test_cooldown_events.py tests/emulator/test_battle.py tests/emulator/test_auto_wild.py tests/emulator/test_battle_tint.py tests/emulator/test_foe_idle.py tests/emulator/test_custom_teams.py
+	$(TEST_PYTHON) -m pytest -q tests/emulator/test_save_reload.py tests/emulator/test_clock_separation.py tests/emulator/test_cooldowns.py tests/emulator/test_cooldown_events.py tests/emulator/test_battle.py tests/emulator/test_auto_wild.py tests/emulator/test_battle_tint.py tests/emulator/test_foe_idle.py tests/emulator/test_party_icons.py tests/emulator/test_custom_teams.py
 
 test-tools:
 	$(TEST_PYTHON) tools/test_content_tools.py
