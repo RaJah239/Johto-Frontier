@@ -747,8 +747,8 @@ INCLUDE "engine/events/gg_dungeon_bag.asm"
 
 SECTION "Item Icon Engine", ROMX
 INCLUDE "engine/items/item_icons.asm"
-
 INCLUDE "gfx/item_icons.asm"
+INCLUDE "gfx/mod_icons.asm"
 
 
 SECTION "Mods", ROMX

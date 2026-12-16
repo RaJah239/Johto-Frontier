@@ -227,6 +227,43 @@ def test_slot_icons_have_no_corner_pixels(town_state):
                 assert not (lo | hi) & bit, (slot, bit)
 
 
+# each mod's own icon (gfx/mods/) and colours 1 and 2 (data/items/mod_icons.asm)
+MOD_ICONS = (
+    ("healer_charm", ((20, 25, 23), (16, 12, 21))),  # MOD_HEALER_CHARM
+    ("shiny_charm", ((30, 26, 8), (26, 6, 10))),     # MOD_SHINY_CHARM
+)
+PAL_MODS_SLOT1 = 1
+
+
+def rgb(r, g, b):
+    return (r | g << 5 | b << 10).to_bytes(2, "little")
+
+
+def test_slot_icons_are_the_mods_own_graphics(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game, 1 << MOD_HEALER_CHARM | 1 << MOD_SHINY_CHARM)
+        # the second entry checks the table's stride
+        game.write("wModSlots", bytes((MOD_SHINY_CHARM + 1, MOD_HEALER_CHARM + 1, 0)))
+        open_start_menu(game)
+        for _ in range(START_MENU_ROWS - 1):
+            game.press("down", 2, 12)
+        game.press("a", 2, 90)  # Mods: the slots screen
+        pals = game.read("wBGPals1", 8 * 4)
+        for slot, mod in enumerate((MOD_SHINY_CHARM, MOD_HEALER_CHARM)):
+            name, colours = MOD_ICONS[mod]
+            want = bytearray((ROOT / "gfx" / "mods" / f"{name}.2bpp").read_bytes())
+            # the slots screen drops the corner pixels (see above)
+            for tile, y, bit in ((0, 0, 0x80), (2, 0, 0x01), (6, 7, 0x80), (8, 7, 0x01)):
+                want[tile * 16 + y * 2] &= ~bit
+                want[tile * 16 + y * 2 + 1] &= ~bit
+            base = 0x9000 + (MODS_ICON_TILE + slot * 9) * 16
+            assert bytes(game.gb.memory[base:base + 9 * 16]) == bytes(want), name
+            pal = (PAL_MODS_SLOT1 + slot) * 8
+            assert pals[pal + 2:pal + 6] == rgb(*colours[0]) + rgb(*colours[1]), name
+
+
 def party_hp(game):
     size = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
     bank, hp = game.symbol("wPartyMon1HP")

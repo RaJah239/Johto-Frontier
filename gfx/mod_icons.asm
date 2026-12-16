@@ -1,0 +1,8 @@
+; Mod icons (24x24, 9 tiles), one per mod (constants/mod_constants.asm), as
+; pointed to by ModIcons (data/items/mod_icons.asm). Kept apart from the item
+; icons so items can drop theirs without affecting mods.
+
+SECTION "Mod Icons", ROMX
+
+HealerCharmModIcon:: INCBIN "gfx/mods/healer_charm.2bpp.lz"
+ShinyCharmModIcon::  INCBIN "gfx/mods/shiny_charm.2bpp.lz"

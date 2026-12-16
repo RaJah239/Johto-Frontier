@@ -176,16 +176,21 @@ LoadModIcon::
 	ld b, h
 	ld c, l
 	add hl, hl
+	add hl, bc
 	add hl, hl
 	add hl, bc
-	assert MOD_ICON_ENTRY_LENGTH == 5
+	assert MOD_ICON_ENTRY_LENGTH == 7
 	ld bc, ModIcons
 	add hl, bc
-	ld a, [hli] ; the item whose icon it uses
+	ld a, [hli] ; its graphics: bank
+	ld b, a
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
 	push hl ; its colors
-	push de
-	call GetItemIconGFX
-	pop de
+	ld h, a
+	ld l, c
+	ld c, 9
 	push de
 	bit MOD_ICON_NO_CORNERS_F, e
 	push af

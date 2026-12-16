@@ -8,7 +8,7 @@ DEF NUM_MODS EQU const_value
 DEF MOD_BYTES EQU 4 ; wModsOwned: a bit per mod
 	assert NUM_MODS <= MOD_BYTES * 8
 
-DEF MOD_ICON_ENTRY_LENGTH EQU 1 + 2 * 2 ; ModIcons: an item (its icon), two colours
+DEF MOD_ICON_ENTRY_LENGTH EQU 3 + 2 * 2 ; ModIcons: a far pointer to its graphics, two colours
 DEF MOD_ICON_NO_CORNERS_F EQU 7 ; LoadModIcon's palette bit: drop the icon's corner pixels
 DEF MOD_ICON_NO_CORNERS EQU 1 << MOD_ICON_NO_CORNERS_F
 
