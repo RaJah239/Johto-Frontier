@@ -240,20 +240,24 @@ def test_run_mode_walks_the_cursor_slowly_and_runs_away(town_state):
         game.write("wBattleMonSpeed", b"\xff\xff")  # a sure escape
         game.write("wEnemyMonSpeed", b"\x00\x01")
         wait_for_stream(game)
-        cursor = []
+        cursor = []  # (menu position, cursor row and column) and the frame it began
         frames = 0
         while game.read("wBattleMode") == b"\x01" and frames < 1500:
-            position = game.read("wBattleMenuCursorPosition")[0]
-            if not cursor or cursor[-1][0] != position:
-                cursor.append((position, frames))
+            state = (game.read("wBattleMenuCursorPosition")[0],
+                     game.read("wMenuCursorY")[0], game.read("wMenuCursorX")[0])
+            if not cursor or cursor[-1][0] != state:
+                cursor.append((state, frames))
             game.tick(1)
             frames += 1
         assert game.read("wBattleMode") == b"\x00", "it ran away"
         assert pp(game) == [10, 10, 10, 10]  # it never fought
-        moves = [position for position, _ in cursor]
-        assert moves[-3:] == [1, 3, 4] or moves[-3:] == [3, 4, 4] or 4 in moves, cursor
-        # each step to RUN takes a second (60 frames)
-        assert frames >= 3 * 60, (cursor, frames)
+        # FIGHT (row 1, column 1), down to PKMN, right to RUN, then RUN is chosen
+        cells = [state[1:] for state, _ in cursor if state[1]]
+        assert cells == [(1, 1), (2, 1), (2, 2), (3, 2)], cursor
+        assert cursor[-1][0][0] == 4, cursor  # RUN
+        # each cursor move, and the press on RUN, comes 5 frames after the last
+        starts = [f for state, f in cursor if state[1]]
+        assert [b - a for a, b in zip(starts, starts[1:])] == [5, 5, 5], cursor
 
 
 def test_run_mode_takes_over_on_any_button(town_state):

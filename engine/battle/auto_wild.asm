@@ -14,7 +14,7 @@ DEF AUTOWILD_PARTY_FRAMES  EQU 30 ; the party menu needs a while to load
 DEF AUTOWILD_SUBMENU_FRAMES EQU 12 ; the Switch/Stats menu needs a moment
 DEF AUTOWILD_YESNO_FRAMES  EQU 12 ; the Yes/No box needs a moment
 DEF AUTOWILD_STRUGGLE      EQU 2 * AUTOWILD_MAX_STEPS + 1 ; stream index
-DEF AUTOWILD_RUN_FRAMES    EQU 9 ; 10 frames between each press on the way to RUN
+DEF AUTOWILD_RUN_FRAMES    EQU 1 ; with the menu loop's own frames, 5 frames between each cursor move on the way to RUN
 
 AutoWild_BattleStart::
 ; Arm the AI for this battle: option on, ordinary wild battle, no link.
