@@ -685,14 +685,25 @@ def test_tyranitar_no_guard_hits_underground_target(town_state):
         assert int.from_bytes(game.read("wEnemyMonHP", 2), "big") < enemy_hp
 
 
+def arm_trainer_ai_next_turn(game):
+    """Run the next turn's AIChooseMove as a trainer's (first class, which
+    enables AI_FINAL_ATTACK). This turn's choice was already made in wild mode:
+    switching mode before it ends would leave the foe with no move."""
+
+    def on_choose_move(_):
+        game.write("wBattleMode", b"\x02")
+        game.write("wTrainerClass", b"\x01")
+
+    game.gb.hook_register(*game.symbol("AIChooseMove"), on_choose_move, None)
+
+
 def test_trainer_ai_chooses_attack_when_player_can_ko(town_state):
     with Game() as game:
         game.load_state(town_state)
         game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
-        game.write("wBattleMode", b"\x02")  # trainer AI for next turn
-        game.write("wTrainerClass", b"\x01")  # first class enables AI_FINAL_ATTACK
+        arm_trainer_ai_next_turn(game)
         # Put the stall move in the seeded random tie-break slot. The final
         # attack layer must raise its score so TACKLE wins instead.
         game.write("wEnemyMonMoves", b"\xde\x53\x00\x00")  # TACKLE, GROWL
@@ -712,8 +723,7 @@ def test_trainer_ai_attacks_instead_of_setting_up_before_ko(town_state):
         game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
-        game.write("wBattleMode", b"\x02")  # trainer AI for next turn
-        game.write("wTrainerClass", b"\x01")
+        arm_trainer_ai_next_turn(game)
         game.write("wEnemyMonMoves", b"\xde\xdd\x00\x00")  # TACKLE, SWORDS_DANCE
         game.write("wEnemyMonPP", b"\x20\x20\x00\x00")
         game.write("wEnemyMonHP", b"\x00\x01")
@@ -731,8 +741,7 @@ def test_trainer_ai_favors_recovery_at_critical_hp(town_state):
         game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
-        game.write("wBattleMode", b"\x02")  # trainer AI
-        game.write("wTrainerClass", b"\x01")
+        arm_trainer_ai_next_turn(game)
         game.write("wEnemyMonMoves", b"\xa1\xde\x00\x00")  # RECOVER, TACKLE
         game.write("wEnemyMonPP", b"\x20\x20\x00\x00")
         game.write("wEnemyMonHP", b"\x00\x01")
@@ -1147,6 +1156,8 @@ def test_scaled_experience_reduces_gain_from_lower_level_enemy(town_state):
         experience_before = int.from_bytes(game.read("wPartyMon1Exp", 3), "big")
         player_level = game.read("wPartyMon1Level")[0]
         start_wild_battle(game)
+        # Route 1 can roll a foe at the starter's level; pin a lower one.
+        game.write("wEnemyMonLevel", bytes((player_level - 3,)))
         enemy_level = game.read("wEnemyMonLevel")[0]
         enemy_base_exp = game.read("wEnemyMonBaseExp")[0]
         normal_gain = enemy_base_exp * enemy_level // 7
