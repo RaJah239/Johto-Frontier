@@ -1,6 +1,7 @@
 """Shininess is MON_SHINY_F (bit 7) of the Unown form byte before the DVs, not
 a DV pattern. Wild and given mons are shiny 1/4096 (2/4096 with the Shiny
-Charm mod equipped), Battle Tower and Factory mons 1/256."""
+Charm mod equipped), Battle Tower and Factory mons 1/256. Eggs are 8/4096,
+doubled by each shiny parent and by the Shiny Charm mod."""
 
 import re
 
@@ -218,7 +219,7 @@ def test_eggs_roll_their_own_shininess(town_state, values, form):
         game.write("wDayCareMan", b"\x01")
         game.write("wBreedMon1Species", bytes((MAGIKARP,)))
         game.write("wBreedMon2Species", bytes((DITTO,)))
-        # Neither parent is shiny: an egg's shininess isn't inherited.
+        # Neither parent is shiny: the base 8/4096 odds.
         game.write("wBreedMon1UnownForm", b"\x00")
         game.write("wBreedMon2UnownForm", b"\x00")
         game.write("wEggMonUnownForm", b"\x7f")
@@ -226,6 +227,66 @@ def test_eggs_roll_their_own_shininess(town_state, values, form):
         call_rom_routine(game, "DayCare_InitBreeding")
         assert game.read("wDayCareMan")[0] & 1 << 5  # DAYCAREMAN_MONS_COMPATIBLE_F
         assert game.read("wEggMonUnownForm")[0] == form
+
+
+EGG_SHINY_NUMERATOR = 8  # of 4096: a 1/16 gate, then a roll below this
+
+
+def roll_egg(game, values):
+    feed_battle_random(game, values)
+    call_rom_routine(game, "RollEggShininess", bc=0x1234, de=0x5678, hl=0x9ABC)
+    regs = game.gb.register_file
+    assert (regs.B, regs.C, regs.D, regs.E, regs.HL) == (0x12, 0x34, 0x56, 0x78, 0x9ABC)
+    return regs.A
+
+
+@pytest.mark.parametrize("charm", [False, True], ids=["no-charm", "charm"])
+@pytest.mark.parametrize("forms, shiny_parents", [
+    ((0, 0), 0),
+    ((25, 0), 0),  # an Unown letter isn't the shiny bit
+    ((SHINY_MASK, 0), 1),
+    ((0, SHINY_MASK | 5), 1),
+    ((SHINY_MASK, SHINY_MASK), 2),
+], ids=["none", "unown-letter", "parent1", "parent2", "both"])
+def test_egg_odds_double_per_shiny_parent_and_charm(town_state, forms, shiny_parents, charm):
+    """Eggs are 8/4096, doubled by each shiny parent (Ditto included) and by
+    the Shiny Charm mod: 8, 16, 32 and 64/4096."""
+    numerator = EGG_SHINY_NUMERATOR << (shiny_parents + charm)
+    with Game() as game:
+        game.load_state(town_state)
+        give_shiny_charm(game, (OTHER, CHARM if charm else 0, 0))
+        game.write("wBreedMon1Species", bytes((MAGIKARP,)))
+        game.write("wBreedMon2Species", bytes((DITTO,)))
+        game.write("wBreedMon1UnownForm", bytes((forms[0],)))
+        game.write("wBreedMon2UnownForm", bytes((forms[1],)))
+        # The 1/16 gate: only a first roll with a low nibble of 0 can pass.
+        for gate in (1, 0x0F, 0x81):
+            assert roll_egg(game, (gate, 0)) == 0
+        for gate in (0, 0x10, 0xF0):
+            assert roll_egg(game, (gate, 0)) == SHINY_MASK
+        # Then a second roll below the numerator: numerator/256 of 1/16.
+        assert roll_egg(game, (0, numerator - 1)) == SHINY_MASK
+        assert roll_egg(game, (0, numerator)) == 0
+        assert roll_egg(game, (0, 0xFF)) == 0
+
+
+def test_egg_from_two_shiny_parents_uses_the_boosted_odds(town_state):
+    """Through the Day-Care: 32/4096 with two shiny parents, so a second roll
+    of 31 is shiny (it wasn't with the base 8/4096)."""
+    with Game() as game:
+        game.load_state(town_state)
+        give_shiny_charm(game, (0, 0, 0))
+        game.write("wDayCareLady", b"\x01")
+        game.write("wDayCareMan", b"\x01")
+        game.write("wBreedMon1Species", bytes((MAGIKARP,)))
+        game.write("wBreedMon2Species", bytes((DITTO,)))
+        game.write("wBreedMon1UnownForm", bytes((SHINY_MASK,)))
+        game.write("wBreedMon2UnownForm", bytes((SHINY_MASK,)))
+        game.write("wEggMonUnownForm", b"\x7f")
+        feed_battle_random(game, (0, 31))
+        call_rom_routine(game, "DayCare_InitBreeding")
+        assert game.read("wDayCareMan")[0] & 1 << 5  # DAYCAREMAN_MONS_COMPATIBLE_F
+        assert game.read("wEggMonUnownForm")[0] == SHINY_MASK
 
 
 @pytest.mark.parametrize("parent", [MAGIKARP, GYARADOS], ids=["base", "evolved"])

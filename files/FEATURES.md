@@ -68,15 +68,6 @@
 - Slot Machines payout adjusted
 - Voltorb flip added to Game Corner
 - Unused Memory Game added to Game Corner
-- Eggs can be released via the PC
-- Eggs hatch at Level 1
-- Egg get laid always after 255 steps (hatches in mother's base form, exception: Ditto + father combo)
-- Daycare man still gives eggs if refused (he didn't in vanilla)
-- Eggs are not displayed in the healing machine animaton
-- Hatch Room was added to the Day Care out back. Only accessible via Bicycle. The old man appears there if your Pokémon laid any eggs and there’s a Porygon PC as well
-- Day care exp gain has been multiplied by 2 to 13, scales with Pokémon level - high level Pokémon is now a viable option
-- Daycare owners now say how many levels a Pokémon grew by and what level it is presently
-- Pokémon at the daycare gain 1 level per day the player hasn't played the game (minus one, so it doesn't increase every day)
 - Daily Mystery Gift NPC
 - Swarm system reworked to trigger by talking to a NPC daily
 - Correct grammar for plural trainers like Twins
@@ -100,12 +91,39 @@
  - Wild and gift Pokémon are shiny 1 in 4096
  - The Shiny Charm mod (Nayru62's reward for a complete Pokédex) doubles the odds to 2 in 4096 while equipped. Future mods can double them again
  - Battle Tower and Battle Factory Pokémon are shiny 1 in 256
- - Eggs roll their own shininess when they're made. Shiny parents don't pass it on
+ - Eggs have their own, higher shiny odds: see Breeding below
  - Pokepics of wild Pokémon show whether they're shiny, and the battle that follows matches the picture
  - The Shiny Ball, the Red Gyarados at Lake of Rage and the other forced shinies still work
  - Special trainers can have an all-shiny team
  - Dueling Book teams remember which Pokémon are shiny
  - Shiny Unown keep their letter
+
+## Breeding
+
+- Eggs can be released via the PC
+- Eggs hatch at Level 1
+- Egg get laid always after 255 steps (hatches in mother's base form, exception: Ditto + father combo)
+- Daycare man still gives eggs if refused (he didn't in vanilla Crystal)
+- Eggs are not displayed in the healing machine animaton
+- Hatch Room was added to the Day Care out back. Only accessible via Bicycle. The old man appears there if your Pokémon laid any eggs and there’s a Porygon PC as well
+- Day care exp gain has been multiplied by 2 to 13, scales with Pokémon level - high level Pokémon is now a viable option
+- Daycare owners now say how many levels a Pokémon grew by and what level it is presently
+- Pokémon at the daycare gain 1 level per day the player hasn't played the game (minus one, so it doesn't increase every day)
+
+### Shiny eggs
+
+Every egg rolls its own shininess when it's made. Its odds start at 8 in 4096 (1 in 512), eight times the wild rate. Each bonus below doubles them, and the bonuses stack:
+
+- Each shiny parent doubles the odds. A shiny Ditto counts as a shiny parent like any other
+- The Shiny Charm mod, while equipped, doubles them once more when the eggs are laid
+
+| Parents | Without Shiny Charm | With Shiny Charm |
+|---|---|---|
+| Neither shiny | 8 in 4096 (1 in 512) | 16 in 4096 (1 in 256) |
+| One shiny (or a shiny Ditto) | 16 in 4096 (1 in 256) | 32 in 4096 (1 in 128) |
+| Both shiny | 32 in 4096 (1 in 128) | 64 in 4096 (1 in 64) |
+
+Shininess is not inherited: even two shiny parents can give a normal egg most of the time.
 
 ## Follower Pokémon
 - Talking to your follower now shows more of its personality, and sometimes it finds you an item.

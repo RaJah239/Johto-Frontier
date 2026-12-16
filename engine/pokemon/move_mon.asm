@@ -1131,6 +1131,7 @@ RollShininess::
 	push de
 	push bc
 	ld b, SHINY_NUMERATOR
+.boosts
 	; CheckMod is in another bank: scan the slots here
 	ld hl, wModSlots
 	ld c, MAX_MOD_SLOTS
@@ -1155,6 +1156,28 @@ RollShininess::
 .not_shiny
 	xor a
 	ret
+
+RollEggShininess::
+; Return a = SHINY_MASK if a new egg is shiny, else 0: a 1/16 gate, then a
+; roll below EGG_SHINY_NUMERATOR, doubled by each shiny Day-Care parent and
+; by the Shiny Charm mod. 8/4096 up to 64/4096. Preserves bc, de and hl.
+	call BattleRandom
+	and $f
+	jr nz, RollShininess.not_shiny ; 15/16
+	push hl
+	push de
+	push bc
+	ld b, EGG_SHINY_NUMERATOR
+	ld a, [wBreedMon1UnownForm]
+	add a ; carry = MON_SHINY_F
+	jr nc, .parent2
+	sla b
+.parent2
+	ld a, [wBreedMon2UnownForm]
+	add a ; carry = MON_SHINY_F
+	jr nc, RollShininess.boosts
+	sla b
+	jr RollShininess.boosts
 
 ComputeNPCTrademonStats:
 	ld a, MON_LEVEL

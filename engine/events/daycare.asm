@@ -612,8 +612,8 @@ DayCare_InitBreeding:
 	ld [hli], a
 	dec b
 	jr nz, .loop2
-	; Shininess is rolled for each egg (it isn't inherited); letter A.
-	newfarcall RollShininess
+	; Shininess is rolled for each egg, boosted by shiny parents; letter A.
+	newfarcall RollEggShininess
 	ld [wEggMonUnownForm], a
 	ld hl, wEggMonDVs
 	call Random

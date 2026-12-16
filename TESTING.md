@@ -101,6 +101,9 @@ check:
   `db TRUE`/`FALSE` byte per mon after the species; a mixed party loaded from
   WRAM checks each mon's bit and that the DVs after it stay aligned.
 - The Shiny Ball, the wild pokepic preroll and eggs set or roll the bit.
+- `RollEggShininess` makes 8/4096 eggs shiny (a 1/16 gate, then a roll below
+  8), doubled by each shiny Day-Care parent (Ditto included) and by the Shiny
+  Charm mod, up to 64/4096. An Unown letter in a parent's form byte doesn't count.
 - 4096 Battle Tower expansions give about 1/256 shiny.
 
 `test_custom_teams.py` checks that a registered team keeps its form byte.

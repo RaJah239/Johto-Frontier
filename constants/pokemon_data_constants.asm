@@ -176,6 +176,12 @@ assert UNOWN_FORM_MASK & SHINY_MASK == 0
 DEF SHINY_NUMERATOR EQU 16
 DEF NUM_SHINY_BOOSTS EQU 1 ; MOD_SHINY_CHARM
 assert SHINY_NUMERATOR << NUM_SHINY_BOOSTS < $100, "shiny boosts overflow"
+; Eggs (RollEggShininess): a 1/16 gate, then a roll below
+; EGG_SHINY_NUMERATOR out of 256, so 8 is 8/4096. Each shiny parent and
+; every shiny boost doubles it.
+DEF EGG_SHINY_NUMERATOR EQU 8
+DEF NUM_EGG_SHINY_BOOSTS EQU 2 + NUM_SHINY_BOOSTS ; two parents
+assert EGG_SHINY_NUMERATOR << NUM_EGG_SHINY_BOOSTS < $100, "egg shiny boosts overflow"
 
 ; caught data
 
