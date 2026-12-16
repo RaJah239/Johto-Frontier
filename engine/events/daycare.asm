@@ -568,6 +568,7 @@ DayCare_InitBreeding:
 	callfar GetPreEvolution
 	ld a, EGG_LEVEL
 	ld [wCurPartyLevel], a
+	ld a, [wCurPartySpecies] ; the mother's base form
 
 .GotEggSpecies
 	ld [wCurPartySpecies], a

@@ -16,6 +16,7 @@ NUM_UNOWN = 26
 SHINY_NUMERATOR = 16  # of 4096: a 1/256 gate, then a roll below this
 SHINY_CHARM = 0x88
 MAGIKARP = 0x54
+GYARADOS = 0x55
 UNOWN = 0xF7
 DITTO = 0xFB
 CARRY = 0x10
@@ -188,3 +189,18 @@ def test_eggs_roll_their_own_shininess(town_state, values, form):
         call_rom_routine(game, "DayCare_InitBreeding")
         assert game.read("wDayCareMan")[0] & 1 << 5  # DAYCAREMAN_MONS_COMPATIBLE_F
         assert game.read("wEggMonUnownForm")[0] == form
+
+
+@pytest.mark.parametrize("parent", [MAGIKARP, GYARADOS], ids=["base", "evolved"])
+def test_egg_is_the_mothers_base_species(town_state, parent):
+    """Regression: every egg was species EGG_LEVEL (1) after the Nidoran
+    check, which reloaded the species, was removed."""
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wDayCareLady", b"\x01")
+        game.write("wDayCareMan", b"\x01")
+        game.write("wBreedMon1Species", bytes((parent,)))
+        game.write("wBreedMon2Species", bytes((DITTO,)))
+        call_rom_routine(game, "DayCare_InitBreeding")
+        assert game.read("wDayCareMan")[0] & 1 << 5  # DAYCAREMAN_MONS_COMPATIBLE_F
+        assert game.read("wEggMonSpecies")[0] == MAGIKARP
