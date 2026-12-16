@@ -555,9 +555,11 @@ MoveDetailsMenu_PreviewMove:
 	xor a
 	ldh [hBattleTurn], a
 	call .PlayOneSide
+	jr c, .cancelled ; B skips the rest of the preview
 	ld a, 1
 	ldh [hBattleTurn], a
 	call .PlayOneSide
+.cancelled
 	pop af ; selected move
 
 	pop af
@@ -581,6 +583,7 @@ MoveDetailsMenu_PreviewMove:
 	jmp FadePalettes
 
 .PlayOneSide:
+; Returns carry if B cancelled the preview.
 	ld a, [wMenuSelection]
 	cp FLY
 	jr z, .first_phase
@@ -594,10 +597,12 @@ MoveDetailsMenu_PreviewMove:
 	ld a, 1
 	ld [wBattleAnimParam], a
 	call .Animate
+	ret c
 .hit
 	xor a
 	ld [wBattleAnimParam], a
 	call .Animate
+	ret c
 	ld a, [wMenuSelection]
 	cp IRON_DUKES
 	jr nz, .not_double
@@ -607,9 +612,15 @@ MoveDetailsMenu_PreviewMove:
 	jr .Animate
 .not_double
 	cp EXPLOSION
-	ret nz
+	jr z, .appear_user
+	and a
+	ret
+
+.appear_user
 	; The opening blast hides the user. Restore it for the opposite side.
-	farjp AppearUser
+	farcall AppearUser
+	and a
+	ret
 
 .Animate
 	xor a

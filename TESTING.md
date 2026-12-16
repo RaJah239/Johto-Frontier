@@ -176,6 +176,12 @@ to battle; a lost battle causes no whiteout and restores party items,
 happiness and HP; a won battle gives no EXP, money or Tower progress; the
 opponent's held item returns for the next fight.
 
+`tests/emulator/test_move_dex.py` (part of `make test-regression`) opens the
+Move Dex from the Key Items pocket and previews a move. Without input, both
+sides play (both phases for Fly). B mid-animation stops the preview, skips the
+remaining phases and side, clears LCD effects and scroll, and returns to the
+list; a held B does not also close the list.
+
 The harness in `tests/emulator/harness.py` provides `press`, `tick`, `until`,
 `read`, `write`, `symbol`, `hook`, `save_state`, `load_state`, and `screenshot`.
 Use `Game()` as a context manager. `read` and `write` use the symbol's bank;

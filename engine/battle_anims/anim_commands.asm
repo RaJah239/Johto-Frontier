@@ -14,6 +14,7 @@ PlayBattleAnim:
 	ret
 
 PlayMoveDexBattleAnim::
+; Returns carry if B cancelled the animation.
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wActiveAnimObjects)
@@ -32,19 +33,26 @@ PlayMoveDexBattleAnim::
 	push af
 	ld a, c
 	ldh [hVBlank], a
-	call RunBattleAnimScript
+	call RunMoveDexBattleAnimScript
+	sbc a ; $ff if cancelled
+	push af
 	call BattleAnim_RestoreCustomPals
 	call BattleAnimAssignPals
 	call BattleAnimRequestPals
+	pop bc
 	pop af
 	ldh [hVBlank], a
 	xor a
 	ldh [hSCX], a
 	ldh [hSCY], a
+	push bc
 	call WaitSFX
 	call BattleAnim_RevertPals
+	pop bc
 	pop af
 	ldh [rSVBK], a
+	ld a, b
+	add a ; carry if cancelled
 	ret
 
 _PlayBattleAnim:
@@ -152,10 +160,62 @@ BattleAnimDarkenObjPals:
 	ldh [rSVBK], a
 	jmp PopBCDEHL
 
-RunBattleAnimScript:
+RunMoveDexBattleAnimScript:
+; Like RunBattleAnimScript, but B stops the preview early.
+; Returns carry if the animation was cancelled.
 	call ClearBattleAnims
-
 .playframe
+	call BattleAnim_PlayFrame
+	jr nz, .finished
+	call MoveDexAnim_CheckBButton
+	jr z, .playframe
+
+	; Cancelled: drop the half-played animation.
+	call SFXChannelsOff
+	ld a, RETI_INSTRUCTION
+	ldh [hFunctionInstruction], a
+	xor a
+	ldh [hLCDCPointer], a
+	ldh [hLYOverrideStart], a
+	ldh [hLYOverrideEnd], a
+	ld hl, wActiveAnimObjects
+	ld bc, wBattleAnimEnd - wActiveAnimObjects
+	call ByteFill
+	ld hl, wShadowOAM
+	ld bc, wShadowOAMEnd - wShadowOAM
+	xor a
+	call ByteFill
+	; Wait for B to be let go so the list does not read it too.
+.wait_release
+	call DelayFrame
+	call MoveDexAnim_CheckBButton
+	jr nz, .wait_release
+	scf
+	ret
+
+.finished
+	call BattleAnim_ClearOAM
+	and a
+	ret
+
+MoveDexAnim_CheckBButton:
+; VBlank3 does not poll the joypad, so read B directly.
+; Returns nz if B is held.
+	ld a, R_BUTTONS
+	ldh [rJOYP], a
+rept 6
+	ldh a, [rJOYP]
+endr
+	ld b, a
+	ld a, $30
+	ldh [rJOYP], a
+	ld a, b
+	cpl
+	and B_BUTTON
+	ret
+
+BattleAnim_PlayFrame:
+; Returns nz once the script has stopped.
 	call RunBattleAnimCommand
 	farcall ExecuteBGEffects
 	call BattleAnim_UpdateOAM_All
@@ -188,6 +248,12 @@ RunBattleAnimScript:
 .done
 	ld a, [wBattleAnimFlags]
 	bit BATTLEANIM_STOP_F, a
+	ret
+
+RunBattleAnimScript:
+	call ClearBattleAnims
+.playframe
+	call BattleAnim_PlayFrame
 	jr z, .playframe
 
 	; jr BattleAnim_ClearOAM
