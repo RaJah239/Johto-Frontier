@@ -70,7 +70,7 @@
 - Unused Memory Game added to Game Corner
 - Eggs can be released via the PC
 - Eggs hatch at Level 1
-- Egg get laid always after 255 steps
+- Egg get laid always after 255 steps (hatches in mother's base form, exception: Ditto + father combo)
 - Daycare man still gives eggs if refused (he didn't in vanilla)
 - Eggs are not displayed in the healing machine animaton
 - Hatch Room was added to the Day Care out back. Only accessible via Bicycle. The old man appears there if your Pokémon laid any eggs and there’s a Porygon PC as well
