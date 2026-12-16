@@ -1,7 +1,7 @@
 """The foe's pic loops its animation while the player picks a command or a move
 (FoeIdle_*), stops when the turn starts, and never runs with the battle scene off."""
 
-from battle_setup import start_wild_battle
+from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
 from harness import Game
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 
@@ -37,10 +37,10 @@ def test_foe_keeps_looping_in_move_selection(town_state):
         game.load_state(town_state)
         start_wild_battle(game, enemy_species=0xD9)
         game.tick(60)
-        game.press("a", 2, 60)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 60)  # Fight
         assert game.read("wFoeIdleActive") == b"\x01"
         assert len(watch_foe(game)) > 2
-        game.press("b", 2, 60)  # back to the battle menu
+        game.press("b", MENU_PRESS_FRAMES, 60)  # back to the battle menu
         assert game.read("wFoeIdleActive") == b"\x01"
 
 
@@ -55,12 +55,12 @@ def test_backing_out_of_the_move_menu_keeps_the_player_pic_palette(town_state):
         start_wild_battle(game, enemy_species=0x81)
         game.write("wBattleWeather", b"\x00")
         game.tick(60)
-        game.press("a", 2, 60)
-        game.press("b", 2, 120)
+        game.press("a", MENU_PRESS_FRAMES, 60)
+        game.press("b", MENU_PRESS_FRAMES, 120)
         before = player_pic_attrs(game)
         for _ in range(3):
-            game.press("a", 2, 60)  # Fight
-            game.press("b", 2, 120)  # back: the move box's palette must not stay
+            game.press("a", MENU_PRESS_FRAMES, 60)  # Fight
+            game.press("b", MENU_PRESS_FRAMES, 120)  # back: the move box's palette must not stay
             assert player_pic_attrs(game) == before
 
 
@@ -83,17 +83,23 @@ def test_leaving_move_selection_never_shows_junk_foe_tiles(town_state):
         game.load_state(town_state)
         start_wild_battle(game, enemy_species=0xF9)  # LUGIA: big frames
         game.tick(60)
-        game.press("a", 2, 60)  # Fight
-        game.press("down", 2, 30)  # a move with no animation of its own on the foe
+        game.press("a", MENU_PRESS_FRAMES, 60)  # Fight
+        game.press("down", MENU_PRESS_FRAMES, 30)  # a move with no animation of its own on the foe
         menu = game.save_state()
         for key in ("b", "a"):  # back out, or use the move
             for delay in (0, 13, 37, 61):  # exit at different animation phases
                 game.load_state(menu)
                 game.tick(delay)
-                game.press(key, 1, 0)
-                for _ in range(40):
+                # Hold it a few frames (a shorter tap can miss a joypad read),
+                # checking every frame from the press on.
+                game.gb.button_press(key)
+                for frame in range(40):
+                    if frame == MENU_PRESS_FRAMES:
+                        game.gb.button_release(key)
                     game.tick(1)
                     assert foe_cells_off_base_pic(game) == 0, (key, delay)
+                if key == "a":  # the move was used: the turn stopped the loop
+                    assert game.read("wFoeIdleActive") == b"\x00", delay
 
 
 def test_foe_loop_stops_when_the_turn_starts(town_state):
@@ -101,8 +107,8 @@ def test_foe_loop_stops_when_the_turn_starts(town_state):
         game.load_state(town_state)
         start_wild_battle(game, enemy_species=0xD9)
         game.tick(60)
-        game.press("a", 2, 30)  # Fight
-        game.press("a", 2, 4)  # first move
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 4)  # first move
         assert game.read("wFoeIdleActive") == b"\x00"
 
 
@@ -159,8 +165,8 @@ def test_foe_holds_still_when_asleep_or_paralyzed(town_state):
         game.tick(60)
         for status, loops in ((PAR, False), (SLP, False), (PSN, True), (0, True)):
             game.write("wEnemyMonStatus", bytes((status,)))
-            game.press("a", 2, 60)  # Fight, then back: the menu restarts
-            game.press("b", 2, 60)  # the loop and checks the foe again
+            game.press("a", MENU_PRESS_FRAMES, 60)  # Fight, then back: the menu restarts
+            game.press("b", MENU_PRESS_FRAMES, 60)  # the loop and checks the foe again
             assert (game.read("wFoeIdleActive") == b"\x01") == loops, status
 
 

@@ -1,6 +1,6 @@
 """Party menu icons bounce, except for fainted, asleep or paralyzed mons."""
 
-from battle_setup import start_wild_battle
+from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
 from harness import Game
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 
@@ -21,8 +21,8 @@ def open_party(game, *, status=0, hp=None):
     game.write("wPartyMon1Status", bytes((status,)))
     if hp is not None:
         game.write("wPartyMon1HP", hp)
-    game.press("down", 2, 30)  # PKMN
-    game.press("a", 2, 90)  # the party menu
+    game.press("down", MENU_PRESS_FRAMES, 30)  # PKMN
+    game.press("a", MENU_PRESS_FRAMES, 90)  # the party menu
 
 
 def test_healthy_party_icon_bounces(town_state):

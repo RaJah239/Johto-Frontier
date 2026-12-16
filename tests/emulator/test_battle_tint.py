@@ -2,7 +2,7 @@
 night, and battles in rain, sun, sandstorm or snow, a tinted background colour;
 it is On by default."""
 
-from battle_setup import start_wild_battle
+from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
 from harness import Game
 from opening import reach_town
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
@@ -78,10 +78,10 @@ def test_move_info_box_is_not_tinted(town_state):
         start_wild_battle(game, enemy_species=0xD9)  # sandstorm tints the scene
         game.tick(120)
         assert attr_pal(game, 5, 9) == PAL_PLAYER
-        game.press("a", 2, 60)  # Fight: the move menu with its info box
+        game.press("a", MENU_PRESS_FRAMES, 60)  # Fight: the move menu with its info box
         box = {(x, y) for x in range(11) for y in range(8, 13)}
         assert all(attr_pal(game, x, y) == PAL_TEXT for x, y in box)
-        game.press("b", 2, 120)  # back to the battle menu: the HUD palettes return
+        game.press("b", MENU_PRESS_FRAMES, 120)  # back to the battle menu: the HUD palettes return
         assert attr_pal(game, 5, 9) == PAL_PLAYER
 
 
