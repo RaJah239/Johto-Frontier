@@ -116,6 +116,32 @@ def test_b_in_the_debug_menu_reopens_the_start_menu():
         assert "StartMenu" in game.hits
 
 
+STARTMENUITEM_SAVE = 4
+
+
+@needs_debug_rom
+@pytest.mark.parametrize("entry", [STARTMENUITEM_SAVE, STARTMENUITEM_EXIT])
+def test_closing_the_reopened_start_menu_does_not_rerun_the_debug_menu(entry):
+    """Regression: after B in the Debug menu, Save or Exit reopened the Debug menu."""
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        open_debug_menu(game)
+        game.press("b", 2, 60)  # the start menu, cursor on Debug
+        entries = visible_entries(game)
+        cursor = game.read("wMenuCursorY")[0] - 1
+        button = "down" if entries.index(entry) > cursor else "up"
+        for _ in range(abs(entries.index(entry) - cursor)):
+            game.press(button, 2, 12)
+        game.hook("SaveGameData")
+        game.hook("Script_verticalmenu")
+        game.hits.discard("Script_verticalmenu")
+        game.press("a", 2, 60)
+        if entry == STARTMENUITEM_SAVE:
+            game.until(lambda: "SaveGameData" in game.hits, limit=3000, button="a")
+        game.tick(300)
+        assert "Script_verticalmenu" not in game.hits
+
+
 @needs_debug_rom
 def test_give_mon_with_chosen_level_item_and_moves():
     with Game(DEBUG_ROM) as game:

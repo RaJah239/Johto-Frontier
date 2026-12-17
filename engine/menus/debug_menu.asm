@@ -19,7 +19,9 @@ DebugMenuScript::
 	ifequal 6, .UnlockFlags
 	ifequal 7, .UnownViewer
 	ifequal 8, .ViewAnimations
-	; B: back to the start menu, cursor on Debug
+	; B: back to the start menu, cursor on Debug. Clear the HMENURETURN_SCRIPT the
+	; Debug pick left, or closing the start menu (e.g. Save) runs this script again.
+	loadmem hMenuReturn, 0
 	farsjump StartMenuScript
 
 .MenuHeader:
