@@ -1228,7 +1228,7 @@ DEF IDLE_SPIN_FRAMES EQU 5
 IdleSpin:
 ; "Idle Spin" option: while no button is held, turn the player clockwise
 ; (Up, Right, Down, Left) every IDLE_SPIN_FRAMES frames, and roll for a
-; wild encounter on each turn to Up (once per full spin). Spins are not
+; wild encounter on every turn, like a manual turn. Spins are not
 ; steps: Repel, poison, eggs and the step counter are untouched.
 ; Only reached from OWPlayerInput, so scripts and menus stop the spin.
 ; Returns carry with a script queued if a wild battle starts.
@@ -1254,8 +1254,7 @@ IdleSpin:
 	adc HIGH(.Clockwise)
 	sub e
 	ld d, a
-	ld a, [de]
-	ld e, a ; new direction
+	ld a, [de] ; new direction
 	add a
 	add a
 	ld d, a
@@ -1263,9 +1262,8 @@ IdleSpin:
 	and %11110011
 	or d
 	ld [hl], a
-	ld a, e
-	cp UP
-	jr z, RandomEncounter
+	jr RandomEncounter
+
 .no_turn
 	and a
 	ret

@@ -1,5 +1,5 @@
 """Idle Spin option: the idle player turns clockwise every 5 frames in the
-overworld and rolls for a wild encounter once per full spin (IdleSpin)."""
+overworld and rolls for a wild encounter on every turn (IdleSpin)."""
 
 import pytest
 
@@ -55,6 +55,17 @@ def test_idle_player_spins_clockwise_every_5_frames(town_state):
         for _, direction in turns:
             expected = NEXT_CLOCKWISE[expected]
             assert direction == expected, turns
+
+
+def test_every_spin_turn_rolls_for_an_encounter(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        rolls = []
+        game.gb.hook_register(*game.symbol("RandomEncounter"), rolls.append, None)
+        spin_on(game)
+        turns = watch_turns(game, 100)
+        assert len(turns) >= 18, turns
+        assert len(rolls) == len(turns)
 
 
 def test_spin_is_off_by_default(town_state):

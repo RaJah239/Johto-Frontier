@@ -198,7 +198,8 @@ The AI arms before the "Wild X appeared!" text (`AutoWild_BattleStart`, called f
 `tests/emulator/test_idle_spin.py` (part of `make test-regression`) covers the
 Idle Spin option (`wTextboxFrame` bit 6, `IDLE_SPIN_F`; off by default). With it
 on and no button held, the overworld player turns clockwise (Up, Right, Down,
-Left) every 5 frames, on foot and on the bicycle. Holding A or B stops the
+Left) every 5 frames, on foot and on the bicycle, and each turn calls
+`RandomEncounter` once, like a manual turn. Holding A or B stops the
 spin, and so does an open Start or Select menu, because menus run as scripts.
 Spinning does not change the step counters, poison steps or Repel. In Route 1
 grass with the encounter rate forced, the spin starts a wild battle without a
