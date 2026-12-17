@@ -326,6 +326,38 @@ def test_box_is_whole_when_a_submenu_fades_back(town_state, entry):
         assert box_state(game) == settled
 
 
+@pytest.mark.parametrize("tracker", [False, True], ids=["no-tracker", "tracker"])
+@pytest.mark.parametrize("entry", [0, 1, 5], ids=["pokedex", "pokemon", "options"])
+def test_borrowed_colors_fade_in_with_the_rest(town_state, entry, tracker):
+    # regression: closing a submenu showed the day and weather badges (and the
+    # mini) in their colors on the white screen, before the rest faded in
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        if tracker:
+            game.write("wModSlots", bytes((TRACKER, 0, 0)))
+            set_chain(game, MAGIKARP, 23)
+        game.press("start", 2, 60)
+        row = visible_entries(game).index(entry)
+        for _ in range(row):
+            game.press("down", 2, 12)
+        game.press("a", 2, 150)
+        fading = []
+        game.gb.hook_register(*game.symbol("FadeInPalettes_EnableDynNoApply"),
+                              lambda _: fading.append((game.read("wBGPals2", 64),
+                                                       game.read("wBGPals1", 64))), None)
+        for _ in range(3):  # Options may need more than one B to leave
+            if fading:
+                break
+            game.press("b", 2, 120)
+        assert fading
+        live, target = fading[0]
+        assert live == b"\xff" * 64  # all still white
+        assert target[7 * 8 + 2:7 * 8 + 6] != b"\xff" * 4  # the badges' colors
+        game.tick(60)
+        assert game.read("wBGPals2", 64) == game.read("wBGPals1", 64)
+
+
 KEPT_TILES = range(BAR_TILE, BAR_TILE + 14)  # START_MENU_KEPT_TILE(S)
 
 

@@ -121,6 +121,10 @@ into the map's RAM (the mods menu shares `wMenuItemsList`). Closing the
 Pokémon screen or Options fades the start menu back in with the box's and the
 version label's font slots and the mini's palette already as they settle
 (`FinishExitMenu` calls `StartMenu_ReloadBorrowed` before the fade-in).
+Closing the Pokédex, the Pokémon screen or Options, with or without the box,
+leaves every BG palette in `wBGPals2` white until the fade-in starts, so the
+day and weather badges and the mini fade in with the rest instead of showing
+first.
 
 `test_custom_teams.py` checks that a registered team keeps its form byte.
 `test_follower_palette.py` checks that the follower's colours follow the bit. The trainer AI case

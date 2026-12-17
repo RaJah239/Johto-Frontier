@@ -1100,7 +1100,43 @@ StartMenu_ReloadBorrowed::
 	; and draw the badges and the time, all before the fade-in shows the box
 	call StartMenu.LoadIcons
 	farcall DexTracker_ReloadBox
+	call .WhitenBorrowedPalettes
 	jmp StartMenu.PrintDayTime
+
+.WhitenBorrowedPalettes:
+; LoadIcons and DexTracker_ReloadBox set their colors in wBGPals2 as well as
+; wBGPals1, which would show the badges and the mini on the white screen before
+; the rest: make them white in wBGPals2 again (ClearBGPalettes left all of it
+; white), so the fade-in brings them in with everything else.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals2)
+	ldh [rSVBK], a
+	assert BANK(wStartMenuTrackerPalette) == BANK(wBGPals2)
+	ld hl, wBGPals2 palette PAL_BG_TEXT
+	call .white
+	ld a, [wStartMenuTrackerPalette] ; 1 + the palette, or 0
+	and a
+	jr z, .whitened
+	dec a
+	add a
+	add a
+	add a
+	add LOW(wBGPals2)
+	ld l, a
+	adc HIGH(wBGPals2)
+	sub l
+	ld h, a
+	call .white
+.whitened
+	pop af
+	ldh [rSVBK], a
+	ret
+
+.white
+	ld bc, 1 palettes
+	ld a, $ff
+	jmp ByteFill
 
 StartMenu_FadeToMenu:
 ; Submenus print with the font slots the menu borrowed (e.g. "<%>" behind the
