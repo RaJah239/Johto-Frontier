@@ -198,6 +198,40 @@ def test_equip_the_shiny_charm_beside_the_healer_charm(town_state):
         assert game.read("wModSlots", 3) == bytes((MOD_HEALER_CHARM + 1, MOD_SHINY_CHARM + 1, 0))
 
 
+START_MENU_CURSOR_X = 11
+CURSOR_SOLID, CURSOR_HOLLOW = 0xED, 0xEC
+
+
+def cursor_darkness(game):
+    """Dark pixels in the start menu cursor's cell on Mods (the last row), as shown."""
+    game.gb.tick(1, True)
+    image = game.gb.screen.image.convert("L")
+    left, top = START_MENU_CURSOR_X * 8, START_MENU_ROWS * 2 * 8
+    return sum(image.getpixel((x, y)) < 100
+               for x in range(left, left + 8) for y in range(top, top + 8))
+
+
+def test_start_menu_cursor_fades_back_in_solid(town_state):
+    """Regression: leaving the mods menu, the start menu came back with the hollow
+    cursor, which then blinked off for a few frames before turning solid."""
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game)
+        open_mod_list(game, 0)
+        game.press("a", 2, 30)  # Healer Charm
+        game.press("a", 2, 90)  # Equip
+        game.press("b", 2, 0)  # back to the start menu
+        darkness = []
+        for _ in range(60):
+            darkness.append(cursor_darkness(game))
+            tiles = game.read("wTilemap", SCREEN_WIDTH * 18)
+            assert CURSOR_HOLLOW not in tiles[START_MENU_CURSOR_X::SCREEN_WIDTH]
+        # it only darkens as the menu fades in: it never goes blank once shown
+        assert darkness == sorted(darkness), darkness
+        assert tile(game, START_MENU_CURSOR_X, START_MENU_ROWS * 2) == CURSOR_SOLID
+
+
 MODS_ICON_TILE = 0x40  # vTiles2 ($9000): 9 tiles per slot
 
 

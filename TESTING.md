@@ -219,6 +219,9 @@ the real menus, the Healer Charm is equipped into slot 1 and removed again, the
 start menu reopens on Mods. All three slots open with no badges: the charm goes
 into slot 3, then equipping it in slot 2 moves it out of slot 3. The mod list's
 top bar shows a pip per slot, the equipped pip where a mod is in that slot.
+Leaving the mods menu, the start menu fades back in with a solid cursor that
+never blinks off (regression: it came back hollow, then went blank for a few
+frames while the menu redrew).
 With both mods owned, the list is Healer Charm then Shiny Charm, and the Shiny
 Charm equips into slot 2 beside the Healer Charm. `HealerCharmStep` is probed directly: on every 64th step an equipped Healer
 Charm heals 1/16 of max HP (at least 1), capped at max HP, skipping fainted

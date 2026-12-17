@@ -4,6 +4,8 @@ DEF wStartMenuEntries EQUS "(wMenuItemsList + 14)" ; entries in total
 DEF wStartMenuScroll  EQUS "(wMenuItemsList + 15)" ; entries hidden above
 DEF START_MENU_ROWS         EQU 8
 DEF START_MENU_CONTEST_ROWS EQU 7 ; the contest box starts lower
+DEF START_MENU_X          EQU 10 ; the box's left border
+DEF START_MENU_CURSOR_X   EQU START_MENU_X + 1
 
 ; StartMenu.Items indexes
 	const_def
@@ -400,13 +402,13 @@ StartMenu::
 
 .MenuHeader:
 	db MENU_BACKUP_TILES ; flags
-	menu_coords 10, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1
+	menu_coords START_MENU_X, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1
 	dw .MenuData
 	db 1 ; default selection
 
 .ContestMenuHeader:
 	db MENU_BACKUP_TILES ; flags
-	menu_coords 10, 2, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1
+	menu_coords START_MENU_X, 2, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1
 	dw .MenuData
 	db 1 ; default selection
 
@@ -832,12 +834,14 @@ DEF START_MENU_ICON_WIDTH EQU 3
 .SetUpMenu:
 ; SetUpMenu, with the version label on the box before MenuWriteText commits
 ; the tilemap: otherwise the bare border shows for a frame. The scroll arrows
-; go on the border the same way.
+; and the cursor go on the box the same way: a cursor placed later blinks off
+; for a few frames each time the menu is drawn again.
 	call DrawVariableLengthMenuBox
 	call .PlaceVersion
 	call .PlaceScrollArrows
-	call MenuWriteText
 	call InitMenuCursorAndButtonPermissions
+	farcall Place2DMenuCursor
+	call MenuWriteText
 	ld hl, w2DMenuFlags1
 	set 7, [hl]
 	call .CheckScrolling
@@ -1072,6 +1076,20 @@ StartMenu_ReloadBorrowed::
 	ld a, b
 	and a
 	ret z
+	; the submenu's tilemap backup kept the hollow cursor on the chosen entry:
+	; make it solid, or it fades in hollow and blinks before the menu redraws it
+	hlcoord START_MENU_CURSOR_X, 0
+	ld de, SCREEN_WIDTH
+	ld b, SCREEN_HEIGHT
+.cursor
+	ld a, [hl]
+	cp "▷"
+	jr nz, .next_row
+	ld [hl], "▶"
+.next_row
+	add hl, de
+	dec b
+	jr nz, .cursor
 	call StartMenu.LoadVersionTiles
 	farjp DexTracker_ReloadBox
 
