@@ -195,7 +195,9 @@ AI_Smart_KingsShield:
     ld a, [wEnemySubStatus4]
     bit SUBSTATUS_SUBSTITUTE, a
     jr z, .checkKO
-    ld a, [wCurPlayerMove]
+    ld a, [wLastPlayerMove]
+    and a
+    jr z, .checkKO
 	call AIGetPlayerMove
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
@@ -219,7 +221,9 @@ AI_Smart_KingsShield:
 
 .checkAttacking
 ; if the players last move was non-damaging, 50% chance to not use kings shield
-    ld a, [wCurPlayerMove]
+    ld a, [wLastPlayerMove]
+    and a
+    jr z, .50PercentDiscourage
 	call AIGetPlayerMove
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
     and a
@@ -582,7 +586,9 @@ AI_Smart_FuryDrive:
 	jmp nz, StandardDiscourage
 
 ; if players last move was sucker punch - 50% chance to boost
-	ld a, [wCurPlayerMove]
+	ld a, [wLastPlayerMove]
+	and a
+	jr z, .notUsingSuckerPunch
 	call AIGetPlayerMove
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
 	cp EFFECT_SUCKER_PUNCH
@@ -639,11 +645,14 @@ endr
 
 AI_Smart_SuckerPunch:
 ; if the players last move had no power - 50% chance to discourage.
-	ld a, [wCurPlayerMove]
+	ld a, [wLastPlayerMove]
+	and a
+	jr z, .noPower
 	call AIGetPlayerMove
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
 	jmp nz, AI_Smart_PriorityHit
+.noPower
 	call AI_50_50
 	jmp c, AI_Smart_PriorityHit
 
@@ -690,59 +699,62 @@ AI_Smart_Taunt:
 	jmp c, .encourage
     ld b, EFFECT_BULK_UP
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_CALM_MIND
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_CURSE
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_ATTACK_UP_2
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_SP_ATK_UP_2
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_DRAGON_DANCE
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_FURY_DRIVE
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_QUIVER_DANCE
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_GROWTH
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_PARALYZE
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_BURN
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_TOXIC
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_HEAL
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_SLACK_OFF
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_LEECH_SEED
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
     ld b, EFFECT_STEALTH_ROCK
 	call PlayerHasMoveEffect
-	jr c, .encourage
+	jmp c, .encourage
 
 ; if players last move had 0 power - 50% chance to encourage
 	ld a, [wLastPlayerMove]
+	and a
+	jr z, .maybe_encourage
 	call AIGetPlayerMove
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
 	jr nz, .discourage
+.maybe_encourage
 	call AI_50_50
 	jr c, .encourage
 
@@ -2936,11 +2948,14 @@ AI_Smart_DestinyBond:
 	call DoesAIOutSpeedPlayer
 	jr nc, .discourage
 
-	ld a, [wCurPlayerMove]
+	ld a, [wLastPlayerMove]
+	and a
+	jr z, .maybeEncourage
 	call AIGetPlayerMove
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
 	jr nz, .encourage
+.maybeEncourage
 	call AI_50_50
 	jr c, .encourage
 
@@ -3753,7 +3768,9 @@ AI_Smart_Protect:
 	ld a, [wEnemySubStatus4]
 	bit SUBSTATUS_SUBSTITUTE, a
 	jr z, .check_charged
-	ld a, [wCurPlayerMove]
+	ld a, [wLastPlayerMove]
+	and a
+	jr z, .check_charged
 	call AIGetPlayerMove
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
