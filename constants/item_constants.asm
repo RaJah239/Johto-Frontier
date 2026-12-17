@@ -72,7 +72,7 @@
 	const MAX_ETHER    ; 40
 	const ELIXER       ; 41
 	const POCKET_PC    ; 42
-	const MOVE_DEX     ; 43
+	const ITEM_43      ; 43: placeholder
 	const MAREEP_CALL  ; 44
 	const ITEM_45      ; 45: placeholder
 	const CLEAR_BELL   ; 46

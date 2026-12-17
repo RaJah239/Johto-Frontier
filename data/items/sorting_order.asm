@@ -241,11 +241,10 @@ ItemNameOrder:
 	db ROOT_FOSSIL
 
 ; NEXT POCKET
-; Key Items Pocket - 23 total
+; Key Items Pocket - 22 total
 ; Permanent Key Items
 ; Items that are possibly frequently used
 	db MUSIC_PLAYER
-	db MOVE_DEX
 	db NOMAD_SIGIL
 	db SCORE_CARD
 	db TYPE_CHART
@@ -281,6 +280,7 @@ ItemNameOrder:
 	db SQUIRTBOTTLE
 
 ; Placeholders
+	db ITEM_43
 	db ITEM_45
 	db ITEM_88
 
@@ -294,6 +294,7 @@ ItemAlphaOrder:
 ; data/items/names.asm (case- and accent-insensitive; ties break on item id).
 ; NO_ITEM leads so it sorts to the top, like ItemNameOrder.
 	db NO_ITEM
+	db ITEM_43 ; unused
 	db ITEM_45 ; unused
 	db ITEM_88 ; unused
 	db AMULET_COIN
@@ -411,7 +412,6 @@ ItemAlphaOrder:
 	db MOON_BALL
 	db MOON_STONE
 	db MORPH_MAIL
-	db MOVE_DEX
 	db MULCH
 	db MUSCLE_BAND
 	db MUSIC_MAIL

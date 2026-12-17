@@ -80,7 +80,7 @@ ItemEffects:
 	dw RestorePPEffect     ; MAX_ETHER
 	dw RestorePPEffect     ; ELIXER
 	dw PocketPCEffect      ; POCKET_PC
-	dw MoveDexEffect       ; MOVE_DEX
+	dw NoEffect            ; ITEM_43
 	dw NoEffect            ; MAREEP_CALL
 	dw NoEffect            ; ITEM_45
 	dw NoEffect            ; CLEAR_BELL
@@ -3378,20 +3378,6 @@ ScoreCardEffect:
 	farcall LoadOW_BGPal7
 	call FadePalettes
 	farcall _ScoreCard
-	call Call_ExitMenu
-	xor a
-	ldh [hBGMapMode], a
-	farcall Pack_InitGFX
-	farcall WaitBGMap_DrawPackGFX
-	farjp Pack_InitColors
-
-MoveDexEffect:
-	call FadeToMenu
-	farcall BlankScreen
-	call LoadFontsBattleExtra
-	farcall LoadOW_BGPal7
-	call FadePalettes
-	farcall OpenAllMovesDetailsScreen
 	call Call_ExitMenu
 	xor a
 	ldh [hBGMapMode], a

@@ -4,28 +4,27 @@ import pytest
 
 from harness import Game
 from test_battle import town_state  # noqa: F401 (fixture)
+from test_dex_options import open_move_dex, open_options
 
-KEY_ITEM_POCKET = 2
-MOVE_DEX, TYPE_CHART = 0x43, 0xB5
+ITEM_43 = 0x43  # placeholder: was the Move Dex item
 ABSORB, FLY = 0x01, 0x4A
 
 
 @pytest.fixture(scope="module")
 def move_list_state(town_state):
+    # The Move Dex is the last entry of the Pokédex option screen.
     with Game() as game:
         game.load_state(town_state)
-        game.hook("OpenAllMovesDetailsScreen")
-        game.write("wLastPocket", bytes((KEY_ITEM_POCKET,)))
-        game.write("wNumKeyItems", bytes((2, MOVE_DEX, TYPE_CHART, 0xFF)))
-        game.press("start", 2, 40)
-        game.press("down", 2, 10)
-        game.press("down", 2, 10)
-        game.press("a", 2, 90)  # Bag, on the Key Items pocket
-        game.press("a", 2, 40)  # Move Dex
-        game.press("a", 2, 40)  # Use
-        game.until(lambda: "OpenAllMovesDetailsScreen" in game.hits, limit=300)
-        game.tick(60)
+        open_options(game)
+        open_move_dex(game)
         return game.save_state()
+
+
+def test_old_move_dex_item_has_no_effect():
+    with Game() as game:
+        table = game.read("ItemEffects", ITEM_43 * 2)
+        entry = table[(ITEM_43 - 1) * 2:]
+        assert int.from_bytes(entry, "little") == game.symbol("NoEffect")[1]
 
 
 def count_calls(game, name):

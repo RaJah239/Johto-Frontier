@@ -202,7 +202,7 @@ Shiny Pokémon — especially stationary: A mon's shininess comes from its shiny
 
 ## Battle Related
 - Type Chart changes: Ice resists Water and Electric
-- "Move Dex" item added that displays all moves and their details
+- "Move Dex" (Pokédex option screen, press Select) displays all moves and their details
 - Items forbidden and forced Set Mode for all trainers
 - Trainers have no items to use on their Pokémon - just as the player
 - Trainers have max PP on all their moves

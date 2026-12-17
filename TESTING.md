@@ -261,7 +261,8 @@ happiness and HP; a won battle gives no EXP, money or Tower progress; the
 opponent's held item returns for the next fight.
 
 `tests/emulator/test_move_dex.py` (part of `make test-regression`) opens the
-Move Dex from the Key Items pocket and previews a move. Without input, both
+Move Dex from the Pokédex option screen and previews a move. The old Move Dex
+item is now the `ITEM_43` placeholder with no effect. Without input, both
 sides play (both phases for Fly). B mid-animation stops the preview, skips the
 remaining phases and side, clears LCD effects and scroll, and returns to the
 list; a held B does not also close the list.

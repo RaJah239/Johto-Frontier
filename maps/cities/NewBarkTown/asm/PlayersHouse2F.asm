@@ -99,7 +99,6 @@ if DEF(_DEBUG)
 	givemoney YOUR_MONEY, MAX_MONEY
 	; key items
 ;	giveitem MUSIC_PLAYER
-	giveitem MOVE_DEX
 	giveitem POCKET_PC
 	giveitem TYPE_CHART
 	giveitem SCORE_CARD

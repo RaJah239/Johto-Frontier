@@ -66,7 +66,7 @@ ItemNames::
 	li "Max Ether"
 	li "Elixer"
 	li "Pocket PC"
-	li "Move Dex"
+	li "?????"
 	li "Flaaffy Call"
 	li "?????"
 	li "Clear Bell"
