@@ -122,7 +122,7 @@ AI_Smart_Switch:
 	; fallthrough
 
 .checkSetupAndSwitchIfWeCantKO
-    ld a, [wCurPlayerMove]
+    ld a, [wLastPlayerMove]
     cp SUBSTITUTE
     jr z, .skipKOCheck
     cp PROTECT
