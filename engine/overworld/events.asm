@@ -872,7 +872,7 @@ QuickSaveScript:
 	callasm QuickSaveGame
 	endtext
 
-StartMenuScript:
+StartMenuScript::
 	callasm StartMenu
 	sjump StartMenuCallback
 

@@ -1,7 +1,7 @@
-; Debug ROM only. The start menu's Debug entry (engine/menus/start_menu.asm) and the
-; bedroom's debug paper (maps/cities/NewBarkTown/asm/PlayersHouse2F.asm) run
-; DebugMenuScript. #mon & Item and Unlock Flags open submenus; B in one goes back
-; to the Debug menu, and each pick in one comes back to it. Give #mon and Give Item
+; Debug ROM only. The start menu's Debug entry (engine/menus/start_menu.asm) runs
+; DebugMenuScript; B in it reopens the start menu. #mon & Item and Unlock Flags
+; open submenus; B in one goes back to the Debug menu, and each pick in one comes
+; back to it. Give #mon and Give Item
 ; edit the gift in a full-screen box (DebugGive_Edit): up/down choose a row,
 ; left/right change it by 1 (by 10 with SELECT held; past either end it wraps),
 ; A gives, B backs out.
@@ -19,7 +19,8 @@ DebugMenuScript::
 	ifequal 6, .UnlockFlags
 	ifequal 7, .UnownViewer
 	ifequal 8, .ViewAnimations
-	sjump .menu
+	; B: back to the start menu, cursor on Debug
+	farsjump StartMenuScript
 
 .MenuHeader:
 	db MENU_BACKUP_TILES ; flags

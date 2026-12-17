@@ -248,7 +248,8 @@ are only checked by tile IDs, not by screenshot.
 `tests/emulator/test_debug_menu.py` covers the debug ROM's start menu Debug
 entry (`engine/menus/debug_menu.asm`; the debug tests skip unless
 `johtofrontier_debug.gbc` is built). From a new game, Debug sits right above
-Exit, and the normal ROM has no Debug entry. Debug Basics (the old debug radio's
+Exit, and the normal ROM has no Debug entry. B in the Debug menu reopens the
+start menu with the cursor on Debug, and Debug opens again from there. Debug Basics (the old debug radio's
 kit) gives a level 49 Magikarp, 10 of each TM, the Pokédex, every Pokégear card
 and the Warp Menu, then reloads the map. Through the real menus, #mon & Item's
 Give #mon

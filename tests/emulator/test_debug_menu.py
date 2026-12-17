@@ -95,6 +95,28 @@ def test_no_debug_entry_in_the_normal_rom(town_state):
 
 
 @needs_debug_rom
+def test_b_in_the_debug_menu_reopens_the_start_menu():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        open_debug_menu(game)
+        game.hook("StartMenu")
+        game.hits.discard("StartMenu")
+        game.press("b", 2, 60)
+        assert "StartMenu" in game.hits
+        entries = visible_entries(game)
+        assert entries[game.read("wMenuCursorY")[0] - 1] == STARTMENUITEM_DEBUG
+        # the reopened start menu still works: Debug opens the Debug menu again,
+        # and B there comes back once more
+        game.hook("Script_verticalmenu")
+        game.hits.discard("Script_verticalmenu")
+        game.press("a", 2, 90)
+        assert "Script_verticalmenu" in game.hits
+        game.hits.discard("StartMenu")
+        game.press("b", 2, 60)
+        assert "StartMenu" in game.hits
+
+
+@needs_debug_rom
 def test_give_mon_with_chosen_level_item_and_moves():
     with Game(DEBUG_ROM) as game:
         new_debug_game(game)
