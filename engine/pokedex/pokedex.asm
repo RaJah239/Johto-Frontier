@@ -1174,15 +1174,15 @@ Pokedex_UpdateOptionScreen:
 .NoUnownModeArrowCursorData:
 	db D_UP | D_DOWN, 3
  	dwcoord 2,  3 ; ABC
- 	dwcoord 2,  4 ; NEW
- 	dwcoord 2,  5 ; OLD
+ 	dwcoord 2,  5 ; NEW
+ 	dwcoord 2,  7 ; OLD
 
 .ArrowCursorData:
 	db D_UP | D_DOWN, 4
  	dwcoord 2,  3 ; ABC
- 	dwcoord 2,  4 ; NEW
- 	dwcoord 2,  5 ; OLD
- 	dwcoord 2,  6 ; UNOWN
+ 	dwcoord 2,  5 ; NEW
+ 	dwcoord 2,  7 ; OLD
+ 	dwcoord 2,  9 ; UNOWN
 
 .MenuActionJumptable:
 	dw .MenuAction_ABCMode
@@ -1874,16 +1874,16 @@ Pokedex_DrawOptionScreenBG:
 	hlcoord 3, 3
 	ld de, .AtoZMode
  	call PlaceString
- 	hlcoord 3, 4
+ 	hlcoord 3, 5
 	ld de, .NewMode
  	call PlaceString
- 	hlcoord 3, 5
+ 	hlcoord 3, 7
 	ld de, .OldMode
 	call PlaceString
 	ld a, [wUnlockedUnownMode]
 	and a
 	ret z
-	hlcoord 3, 6
+	hlcoord 3, 9
 	ld de, .UnownMode
 	jmp PlaceString
 
