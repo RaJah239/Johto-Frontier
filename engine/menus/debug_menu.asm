@@ -5,7 +5,6 @@
 ; SELECT held; past either end it wraps), A gives, B backs out.
 
 DebugMenuScript::
-	opentext
 .menu
 	loadmenu .MenuHeader
 	verticalmenu
