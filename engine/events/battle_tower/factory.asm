@@ -49,8 +49,22 @@ BattleFactory_LoadBattleParty::
 	call BattleFactory_SaveTeam
 .load
 	call BattleFactory_LoadTeam
+	call BattleFactory_MaxRentalHappiness
 	farcall HealParty
 	farjp MaximizePlayerPartyPP
+
+BattleFactory_MaxRentalHappiness:
+; Ensure rental mons (including older saves) fight at max happiness.
+	ld hl, wPartyMon1Happiness
+	ld de, PARTYMON_STRUCT_LENGTH
+	ld b, PARTY_LENGTH
+	ld a, $ff
+.loop
+	ld [hl], a
+	add hl, de
+	dec b
+	jr nz, .loop
+	ret
 
 BattleFactory_SaveTeam::
 	ld de, sBattleFactoryTeam

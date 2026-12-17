@@ -501,7 +501,7 @@ ExpandBattleTowerCompactMonToTemp:
 	ld hl, wBT_OTTempMon1Moves
 	ld de, wBT_OTTempMon1PP
 	predef FillPP
-	ld a, 100
+	ld a, $ff
 	ld [wBT_OTTempMon1Happiness], a
 
 	ld de, wBT_OTTempMon1MaxHP

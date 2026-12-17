@@ -1382,3 +1382,32 @@ def test_exp_share_awards_less_experience_to_nonparticipant(town_state):
         assert 0 < reserve_gain < active_gain, (reserve_gain, active_gain)
 
 
+def test_borrowed_party_has_max_happiness(town_state):
+    with Game() as game:
+        # 1. Draft Arena borrowed trainer party (OverridePlayerParty).
+        game.load_state(town_state)
+        game.write("wOtherTrainerClass", b"\x01")  # FALKNER
+        game.write("wOtherTrainerID", b"\x01")
+        call_rom_routine(game, "OverridePlayerParty")
+        count = game.read("wPartyCount")[0]
+        assert count > 0
+        for i in range(1, count + 1):
+            assert game.read(f"wPartyMon{i}Happiness")[0] == 0xFF
+
+        # 2. Battle Factory freshly generated rentals.
+        game.load_state(town_state)
+        call_rom_routine(game, "BattleTower_GenerateRandomPlayerParty")
+        assert game.read("wPartyCount")[0] == 6
+        for i in range(1, 7):
+            assert game.read(f"wPartyMon{i}Happiness")[0] == 0xFF
+
+        # 3. Battle Factory loading an existing SRAM rental team with lower happiness.
+        for i in range(1, 7):
+            game.write(f"wPartyMon{i}Happiness", b"\x64")  # old 100 happiness
+        call_rom_routine(game, "BattleFactory_SaveTeam")
+        call_rom_routine(game, "BattleFactory_LoadBattleParty")
+        for i in range(1, 7):
+            assert game.read(f"wPartyMon{i}Happiness")[0] == 0xFF
+
+
+

@@ -1772,18 +1772,13 @@ ReadCopyOfTrainerParty:
 	ld a, [wOTPartyMon6SpclDef + 1]
 	ld [wPartyMon6SpclDef + 1], a
 
-	; happiness
-	ld a, [wOTPartyMon1Happiness]
+	; happiness (max so Return hits at full power, matching trainer foes)
+	ld a, $ff
 	ld [wPartyMon1Happiness], a
-	ld a, [wOTPartyMon2Happiness]
 	ld [wPartyMon2Happiness], a
-	ld a, [wOTPartyMon3Happiness]
 	ld [wPartyMon3Happiness], a
-	ld a, [wOTPartyMon4Happiness]
 	ld [wPartyMon4Happiness], a
-	ld a, [wOTPartyMon5Happiness]
 	ld [wPartyMon5Happiness], a
-	ld a, [wOTPartyMon6Happiness]
 	ld [wPartyMon6Happiness], a
 
 	; moves
