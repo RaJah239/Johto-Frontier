@@ -539,7 +539,8 @@ wEnemySwitchCandidate:: db
 wEnemySwitchBestIndex:: db
 wEnemySwitchBestDamage:: dw
 wEnemySwitchMaxDamage:: dw
-	ds 2 ; (unused: was switch-in picker scratch)
+wMSimWinTurns:: db ; MSim_EvalSlot: wMSimTurns left when the run its key comes from was won (more: a quicker win)
+wMSimBestTurns:: db ; AI_SimMoveChoice: the quickest win's turns left (0 in the 2nd pass)
 wEnemySwitchSavedTurn:: db
 ; 1-on-1 matchup switching (engine/battle/ai/matchup.asm); share = /255
 wMSimJustSwitched:: db ; the AI just switched this mon in: it stays a turn

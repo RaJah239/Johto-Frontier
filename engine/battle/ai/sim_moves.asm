@@ -1376,9 +1376,10 @@ DEF MSIM_NEAR_EQUAL_KEY EQU 2 ; winners this close to the best key are picked at
 
 MSim_NearEqualWinners:
 ; (AI_SimMoveChoice, after its passes) So the player can't script the AI: every
-; winner whose key is within MSIM_NEAR_EQUAL_KEY of the best one (the same
-; accuracy and crit / luck class, about 3% more HP left at most) shares the
-; best score, and AIChooseMove picks one at random.
+; winner as quick as the best one (wMSimSlotKeys holds only those) whose key
+; is within MSIM_NEAR_EQUAL_KEY of the best (the same accuracy and crit / luck
+; class, about 3% more HP left at most) shares the best score, and
+; AIChooseMove picks one at random.
 	ld a, [wMSimBestMask]
 	and a
 	ret z

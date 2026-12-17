@@ -3486,6 +3486,8 @@ MSim_Run:
 ; enemy wins (the player's mon goes down first) within MSIM_MAX_TURNS.
 	ld a, MSIM_MAX_TURNS
 	ld [wMSimTurns], a
+MSim_RunOn:
+; (MSim_RunBoostPlans) MSim_Run, counting on from the turns wMSimTurns has left.
 .turn
 	call MSim_ChooseActions
 	call MSim_PlayTurn
@@ -5710,8 +5712,13 @@ MSim_RunBoostPlans:
 	ld hl, wMSimBoostsLeft
 	dec [hl]
 	jr nz, .setup_turn
+	; the fight starts next turn
+	ld hl, wMSimTurns
+	dec [hl]
+	jr z, .no
 .fight
-	call MSim_Run
+	; (the turns go on counting: a win's turns count the set-up ones too)
+	call MSim_RunOn
 	ret c
 	; one more boost only while more boosts leave the player with less HP
 	ld hl, wMSimPlayerHP
@@ -6073,9 +6080,10 @@ MSim_BoostEffects:
 ; heal (only when MSim_EnemyShouldHeal would), then fight, or set up if
 ; fighting straight away loses; sleep, poison, bad poison, burn, paralysis and Leech
 ; Seed are inflicted on the player's mon (when they can work). If any move
-; wins, the winners that keep the most HP (100%-accurate moves first) get
-; score 1 and every other usable move at least 21. If none wins, the move
-; that takes the most HP off the player gets a small nudge.
+; wins, the quickest winners (1st pass only: an attack that can miss still
+; has to win after a miss), then those that keep the most HP (100%-accurate
+; moves first) get score 1 and every other usable move at least 21. If none
+; wins, the move that takes the most HP off the player gets a small nudge.
 ; Boosting and status moves are only played out when no attack (or heal)
 ; wins; a boost whose stats are all maxed never is.
 
@@ -6142,6 +6150,7 @@ AI_SimMoveChoice:
 
 	xor a
 	ld [wMSimBestKey], a
+	ld [wMSimBestTurns], a
 	ld [wMSimBestMask], a
 	ld [wMSimBestDealt], a
 	ld hl, wMSimSlotKeys
@@ -6171,10 +6180,36 @@ AI_SimMoveChoice:
 	pop de
 	pop bc
 	jr nc, .loses
-	; a winner: keep its key (MSim_NearEqualWinners) and the best one
+	; a winner: the quickest wins first (fewer turns for the player's crits,
+	; heals and switches), then the best key; in the 2nd pass (set-up and
+	; status plans) only the key counts. Only the quickest keep their key
+	; (MSim_NearEqualWinners).
+	ld e, a
+	ld a, [wMSimMode]
+	bit MSIM_MODE_SETUP_F, a
+	ld a, 0
+	jr nz, .got_turns
+	ld a, [wMSimWinTurns]
+.got_turns
+	ld hl, wMSimBestTurns
+	cp [hl]
+	jr c, .eval_next ; slower
+	jr z, .same_turns
+	; quicker than every winner so far: they drop out
+	ld [hl], a
+	xor a
+	ld hl, wMSimSlotKeys
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a ; (NUM_MOVES)
+	ld [wMSimBestKey], a
+	ld [wMSimBestMask], a
+.same_turns
 	ld hl, wMSimSlotKeys
 	ld b, 0
 	add hl, bc
+	ld a, e
 	ld [hl], a
 	ld hl, wMSimBestKey
 	cp [hl]
@@ -6216,7 +6251,7 @@ AI_SimMoveChoice:
 	set MSIM_MODE_SETUP_F, [hl]
 	ld a, [wMSimBestMask]
 	and a
-	jr z, .pass
+	jmp z, .pass
 .passes_done
 	ld hl, wMSimMode
 	res MSIM_MODE_SETUP_F, [hl]
@@ -6757,13 +6792,20 @@ MSim_EvalSlotFree:
 	jr nc, .result
 	ld a, [wMSimTurns]
 	ld [wMSimRunTurns], a
+	; (its turns: those of the win when it hits; the replays below don't count)
+	ld [wMSimWinTurns], a
 	; does it also win when the player lands one critical hit?
 	call MSim_BossCritCheck
 	; a move that can miss must also win when it misses on the first turn
 	pop af ; accuracy
 	push af
 	call MSim_MissStillWins
+	jr .run_result
 .result
+	; the turns it had left when it won (AI_SimMoveChoice: a quicker win first)
+	ld a, [wMSimTurns]
+	ld [wMSimWinTurns], a
+.run_result
 	call MSim_EvalKey
 	ld b, a
 	jr nc, .lost

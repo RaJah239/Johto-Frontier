@@ -758,6 +758,66 @@ def test_trainer_ai_favors_recovery_at_critical_hp(town_state):
         assert recover_score < tackle_score, (recover_score, tackle_score)
 
 
+TACKLE, STONE_EDGE = 0xDE, 0xD1
+
+
+def sim_ko_choice(town_state, hp=None):
+    """The trainer AI's choice between Tackle (100%) and Stone Edge (90%, 2.5x
+    the power; both neutral, no STAB) when the player's mon only has Growl, so
+    the 1-on-1 sim sees both attacks win. Turn 1 is a Protect (its foe's move
+    was picked in wild mode); as turn 2's choice starts, the player's mon gets
+    Growl (in the sim Protect would stop a hit) and hp. Returns the choice
+    and the first-turn damage the sim gives each attack."""
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", bytes((TACKLE, STONE_EDGE, 0, 0)))
+        game.write("wEnemyMonPP", b"\x20\x0a\x00\x00")
+
+        def on_choose_move(_):
+            game.write("wBattleMode", b"\x02")
+            game.write("wTrainerClass", b"\x01")
+            game.write("wEnemyMonType", b"\x01\x01")  # FIGHTING
+            game.write("wBattleMonType", b"\x00\x00")  # NORMAL
+            game.write("wBattleMonMoves", b"\x53\x00\x00\x00")  # GROWL
+            game.write("wBattleMonPP", b"\x20\x00\x00\x00")
+            if hp is not None:
+                game.write("wBattleMonHP", hp.to_bytes(2, "big"))
+
+        damage = {}
+
+        def on_run(_):
+            move = game.read("wEnemyMoveStruct")[0]
+            damage.setdefault(move, int.from_bytes(game.read("wMSimT1Dmg", 2), "big"))
+
+        game.gb.hook_register(*game.symbol("AIChooseMove"), on_choose_move, None)
+        game.gb.hook_register(*game.symbol("MSim_EvalSlotFree.run"), on_run, None)
+        game.hits.discard("BattleMenu")
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Protect
+        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+        assert TACKLE in damage and STONE_EDGE in damage, damage
+        return game.read("wCurEnemyMove")[0], damage[TACKLE], damage[STONE_EDGE]
+
+
+def test_trainer_ai_prefers_quicker_win_over_sure_hit(town_state):
+    # Stone Edge knocks out now; Tackle only wins next turn (with Stone Edge).
+    # Both win, Tackle can't miss: the quicker win must still come first.
+    _, tackle, stone_edge = sim_ko_choice(town_state)
+    assert tackle < stone_edge, (tackle, stone_edge)
+    choice, *_ = sim_ko_choice(town_state, tackle + 1)
+    assert choice == STONE_EDGE
+
+
+def test_trainer_ai_prefers_sure_hit_when_both_ko_now(town_state):
+    # Both knock out now (as quick): the move that can't miss wins.
+    _, tackle, _ = sim_ko_choice(town_state)
+    choice, *_ = sim_ko_choice(town_state, tackle)
+    assert choice == TACKLE
+
+
 def test_ai_speed_down_score_tracks_relative_speed(town_state):
     with Game() as game:
         game.load_state(town_state)
