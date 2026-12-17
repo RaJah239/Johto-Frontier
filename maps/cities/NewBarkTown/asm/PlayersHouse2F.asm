@@ -19,7 +19,6 @@ if DEF(_DEBUG)
 	object_event  4,  2, SPRITE_SCARLET, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, TestTrainerScript, -1
 	object_event  3,  5, SPRITE_MONSTER, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, RegularMonScript, -1
 	object_event  2,  5, SPRITE_MONSTER, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, ShinyMonScript, -1
-	object_event  7,  5, SPRITE_PAPER, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_TEAL, OBJECTTYPE_SCRIPT, 0, DebugOptions, -1
 	object_event  2,  3, SPRITE_MAXIMA, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, RandomPartyTrainerScript, -1
 endc
 
@@ -32,7 +31,6 @@ if DEF(_DEBUG)
 	const PLAYERSHOUSE2F_TEST_TRAINER_SCARLET
 	const PLAYERSHOUSE2F_TEST_MON_REGULAR
 	const PLAYERSHOUSE2F_TEST_MON_SHINY
-	const PLAYERSHOUSE2F_DEBUGCOLOURINGBOOK
 	const PLAYERSHOUSE2F_RANDOM_PARTY_TRAINER
 endc
 
@@ -115,9 +113,6 @@ PlayersHousePCScript:
 	end
 
 if DEF(_DEBUG)
-DebugOptions:
-	farsjump DebugMenuScript
-
 RandomPartyTrainerScript:
 	faceplayer
 	special BackupPartyHeldItems
