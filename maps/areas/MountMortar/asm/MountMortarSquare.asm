@@ -25,11 +25,15 @@ MountMortarSquare_MapScripts:
 	scene_script MountMortarSquareNoopScene, SCENE_MOUNTMORTARSQUARE_CLEFAIRY_DANCE
 
 	def_callbacks
+	callback MAPCALLBACK_NEWMAP, MountMortarSquareFlypointCallback
 	callback MAPCALLBACK_OBJECTS, MountMortarSquareDisappearRockCallback
 
 MountMortarSquareNoopScene:
 	end
 
+MountMortarSquareFlypointCallback:
+	setflag ENGINE_FLYPOINT_MT_MORTAR_SQUARE
+	endcallback
 
 MountMortarSquareDisappearRockCallback:
 	disappear MOUNTMORTARSQUARE_ROCK

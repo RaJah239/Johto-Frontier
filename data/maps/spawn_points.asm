@@ -26,6 +26,7 @@ endc
 	spawn OLIVINE_CITY,               13, 22
 	spawn POWER_PLANT_OUTSIDE,         5,  6
 	spawn ECRUTEAK_CITY,              23, 28
+	spawn MT_MORTAR_SQUARE,           13,  8
 	spawn MAHOGANY_TOWN,              15, 14
 	spawn LAKE_OF_RAGE,               21, 29
 	spawn BLACKTHORN_CITY,            21, 30
