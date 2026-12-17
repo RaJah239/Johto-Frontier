@@ -45,11 +45,19 @@ SelectRegisteredItem:
 	ld [wWhichIndexSet], a
 	inc a
 	ld [wMenuCursorPosition], a
+	ld hl, .IconMenuHeader
+	call LoadMenuHeader
+	call MenuBox
+	ld a, [wStringBuffer2 + 1]
+	ld e, a
+	farcall LoadRegisteredItemIcon
+	farcall PlaceRegisteredItemIconTiles
 	ld hl, .MenuHeader
 	call LoadMenuHeader
 	call RegisteredItemMenu
 	ld a, [wMenuSelection]
 	jr c, .canceled
+	call ExitMenu
 	call CloseWindow
 	call RegisteredItemIsInBag
 	push af
@@ -69,6 +77,7 @@ SelectRegisteredItem:
 	ret
 
 .canceled
+	call ExitMenu
 	call CloseWindow
 	call CloseText
 	ld a, 1
@@ -82,9 +91,15 @@ SelectRegisteredItem:
 	scf
 	ret
 
+.IconMenuHeader:
+	db MENU_BACKUP_TILES ; flags
+	menu_coords 0, 0, 4, 4
+	dw NULL
+	db 1 ; default option
+
 .MenuHeader:
 	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 0, SCREEN_WIDTH - 6, TEXTBOX_Y - 1
+	menu_coords 5, 0, SCREEN_WIDTH - 1, TEXTBOX_Y - 1
 	dw .MenuData
 	db 1 ; default option
 
@@ -98,6 +113,8 @@ RegisteredItemMenu:
 	xor a
 	ld [wSwitchItem], a
 	call SetUpMenu
+	ld a, [wStringBuffer2 + 1]
+	ld [wMenuSelection], a
 .enable_select
 	ld hl, wMenuJoypadFilter
 	set SELECT_F, [hl]
@@ -108,7 +125,9 @@ RegisteredItemMenu:
 	bit B_BUTTON_F, a
 	jr nz, .b_button
 	bit SELECT_F, a
-	jr z, .input_loop
+	jr nz, .select_button
+	call .update_icon
+	jr .input_loop
 .select_button
 	call MenuClickSound
 	ld a, [wSwitchItem]
@@ -158,7 +177,24 @@ RegisteredItemMenu:
 	ld a, [wMenuCursorY]
 	ld [wMenuCursorPosition], a
 	call SetUpMenu
+	xor a
+	ld [wMenuSelection], a
+	call .update_icon
 	jr .enable_select
+
+.update_icon
+	call GetMenuIndexSet
+	ld a, [wMenuCursorY]
+	ld l, a
+	ld h, 0
+	add hl, de
+	ld a, [hl]
+	ld hl, wMenuSelection
+	cp [hl]
+	ret z
+	ld [hl], a
+	ld e, a
+	farjp LoadRegisteredItemIcon
 
 .get_selection
 	call GetMenuIndexSet

@@ -349,10 +349,26 @@ DEF TEXTBOX_ICON_TILE EQU "<half>" ; 9 tiles, "<half>" to "<dmg2>"
 
 ShowItemIcon::
 	ld a, [wCurItem]
+	call LoadTextboxItemIcon
+	ret c
+	hlcoord 16, 13
+	call PlaceTextboxItemIconTiles
+	jmp WaitBGMap
+
+LoadRegisteredItemIcon::
+; e = item id: load its 3x3 icon (without corner pixels) into TEXTBOX_ICON_TILE
+; and its colors into PAL_BG_TEXT.
+	ld a, e
+	; fallthrough
+
+LoadTextboxItemIcon:
+; a = item id: load its 3x3 icon (without corner pixels) into TEXTBOX_ICON_TILE
+; and its colors into PAL_BG_TEXT. Returns carry if invalid; CloseText restores
+; the font tiles and PAL_BG_TEXT.
 	cp TM01
 	jr nc, .tmhm
 	cp NUM_ITEMS + 1
-	ret nc
+	jr nc, .invalid
 	push af
 	call GetItemIconGFX
 	call DecompressTextboxItemIcon
@@ -361,6 +377,7 @@ ShowItemIcon::
 	jr .got_colors
 
 .tmhm
+	ld [wCurItem], a
 	farcall GetTMHMItemMove ; wTempTMHM = its move
 	ld hl, TmHmIcon
 	lb bc, BANK(TmHmIcon), 9
@@ -369,10 +386,12 @@ ShowItemIcon::
 	call GetMoveTypeIconColors
 .got_colors
 	call SetTextboxIconColors
-	hlcoord 16, 13
-	ld a, TEXTBOX_ICON_TILE
-	call PlaceIconTilesFromA
-	jmp WaitBGMap
+	and a
+	ret
+
+.invalid
+	scf
+	ret
 
 SetReceivedEggName::
 ; "special SetReceivedEggName": wStringBuffer4 = "Egg", or "Shiny Egg" if the
@@ -471,6 +490,16 @@ DecompressItemIconNoCorners:
 	and [hl]
 	ld [hl], a
 	ret
+
+PlaceRegisteredItemIconTiles::
+; Place the 3x3 textbox icon tiles at (1, 1) inside the 5x5 left icon box.
+	hlcoord 1, 1
+	; fallthrough
+
+PlaceTextboxItemIconTiles:
+; Place the 3x3 textbox icon tiles at hl.
+	ld a, TEXTBOX_ICON_TILE
+	; fallthrough
 
 PlaceIconTilesFromA:
 ; Place the 3x3 tiles a, a+1, ... a+8 at hl.
