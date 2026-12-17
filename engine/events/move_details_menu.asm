@@ -642,7 +642,7 @@ MoveDetailsMenu_PreviewMove:
 	farjp PlayMoveDexBattleAnim
 
 .ClearBouncePadding:
-; Bounce Down scrolls the battler over the hidden rows of the BG map.
+; Bounce Down and shakes scroll the hidden rows and columns of the BG map into view.
 	ld d, " "
 	call .FillBouncePadding
 	ld a, BANK(vBGMap2)
@@ -654,24 +654,16 @@ MoveDetailsMenu_PreviewMove:
 	ret
 
 .FillBouncePadding:
+; Columns 20-31 of rows 0-17 (horizontal shakes), then all of rows 18-31
+; (Bounce Down and upward shakes).
 	ldh a, [hBGMapAddress + 1]
-	add HIGH(BG_MAP_WIDTH * SCREEN_HEIGHT)
 	ld h, a
-	ld l, LOW(BG_MAP_WIDTH * SCREEN_HEIGHT)
-	ld b, BG_MAP_HEIGHT - SCREEN_HEIGHT ; Bounce Down and upward shakes use rows 18-31
+	ld l, SCREEN_WIDTH
+	ld b, SCREEN_HEIGHT
 .row
-	ld c, SCREEN_WIDTH
-.tile
-	di
-	ldh a, [rSTAT]
-	and rSTAT_MODE_2
-	jr nz, .tile
-	ld a, d
-	ld [hli], a
-	ei
-	dec c
-	jr nz, .tile
-	ld a, BG_MAP_WIDTH - SCREEN_WIDTH
+	ld c, BG_MAP_WIDTH - SCREEN_WIDTH
+	call .FillTiles
+	ld a, SCREEN_WIDTH
 	add l
 	ld l, a
 	jr nc, .next_row
@@ -679,4 +671,29 @@ MoveDetailsMenu_PreviewMove:
 .next_row
 	dec b
 	jr nz, .row
+	; hl is now row 18, column 20: back up to column 0.
+	ld a, l
+	sub SCREEN_WIDTH
+	ld l, a
+	jr nc, .bottom
+	dec h
+.bottom
+	ld b, (BG_MAP_HEIGHT - SCREEN_HEIGHT) / 2
+.bottom_rows
+	ld c, BG_MAP_WIDTH * 2
+	call .FillTiles
+	dec b
+	jr nz, .bottom_rows
+	ret
+
+.FillTiles:
+	di
+	ldh a, [rSTAT]
+	and rSTAT_MODE_2
+	jr nz, .FillTiles
+	ld a, d
+	ld [hli], a
+	ei
+	dec c
+	jr nz, .FillTiles
 	ret

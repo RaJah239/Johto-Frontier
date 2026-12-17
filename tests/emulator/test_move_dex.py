@@ -8,6 +8,8 @@ from test_dex_options import open_move_dex, open_options
 
 ITEM_43 = 0x43  # placeholder: was the Move Dex item
 ABSORB, FLY = 0x01, 0x4A
+SPACE = 0x7F
+PAL_BATTLE_BG_PLAYER = 0
 
 
 @pytest.fixture(scope="module")
@@ -78,6 +80,27 @@ def test_b_stops_preview_and_stays_on_list(move_list_state):
         # The list still works afterwards: a fresh B closes it.
         game.press("b", 2, 30)
         assert "MoveDetailsMenu_Run.carry" in game.hits
+
+
+def test_preview_pads_hidden_bg_map_with_black(move_list_state):
+    # Regression: shakes (Earthquake, Giga Impact) scrolled columns 20-31 into
+    # view, whose attributes kept a palette with a white background.
+    with Game() as game:
+        game.load_state(move_list_state)
+        game.hook("PlayMoveDexBattleAnim")
+        game.press("a", 2, 0)
+        game.until(lambda: "PlayMoveDexBattleAnim" in game.hits, limit=300, step=1)
+        m = game.gb.memory
+        base = m[game.symbol("hBGMapAddress")[1] + 1] << 8
+        for row in range(32):
+            cols = range(20, 32) if row < 18 else range(32)
+            addrs = [base + row * 32 + x for x in cols]
+            assert all(m[0, a] == SPACE for a in addrs), row
+            assert all(m[1, a] == PAL_BATTLE_BG_PLAYER for a in addrs), row
+        # The padding's blank colour matches the visible background's.
+        pals = game.read("wBGPals2", 8 * 8)
+        shown = m[1, base] & 7
+        assert pals[PAL_BATTLE_BG_PLAYER * 8:][:2] == pals[shown * 8:][:2]
 
 
 def preview_fly(game):

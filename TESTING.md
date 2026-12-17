@@ -265,7 +265,9 @@ Move Dex from the Pokédex option screen and previews a move. The old Move Dex
 item is now the `ITEM_43` placeholder with no effect. Without input, both
 sides play (both phases for Fly). B mid-animation stops the preview, skips the
 remaining phases and side, clears LCD effects and scroll, and returns to the
-list; a held B does not also close the list.
+list; a held B does not also close the list. The hidden BG map columns
+(20-31) and rows (18-31) that shakes scroll into view are blank tiles in the
+background's black palette, not white.
 
 `tests/emulator/test_dex_options.py` (part of `make test-regression`) opens the
 Pokédex option screen with Select, with and without Unown Mode. The modes are
