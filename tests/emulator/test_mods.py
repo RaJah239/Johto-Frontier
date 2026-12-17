@@ -5,7 +5,7 @@ and Ambrosia."""
 import pytest
 
 from battle_setup import queue_script, start_wild_battle, MENU_PRESS_FRAMES
-from harness import ROOT, Game
+from harness import ROM, ROOT, Game
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 
 DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
@@ -489,17 +489,11 @@ def read_bedroom_bookshelf(game):
     game.press("a", 2, 60)
 
 
-@pytest.mark.skipif(not DEBUG_ROM.exists(), reason="debug ROM not built")
-def test_debug_bookshelf_gives_every_mod():
-    with Game(DEBUG_ROM) as game:
-        read_bedroom_bookshelf(game)
-        assert game.read("wModsOwned", 4) == bytes((1 << MOD_HEALER_CHARM | 1 << MOD_SHINY_CHARM
-                                                    | 1 << MOD_DEX_TRACKER | 1 << MOD_AMBROSIA,
-                                                    0, 0, 0))
-
-
-def test_bookshelf_gives_nothing_outside_debug():
-    with Game() as game:
+@pytest.mark.parametrize("rom", [ROM, pytest.param(DEBUG_ROM, marks=pytest.mark.skipif(
+    not DEBUG_ROM.exists(), reason="debug ROM not built"))], ids=["normal", "debug"])
+def test_bookshelf_gives_nothing(rom):
+    # the debug ROM's mods moved to the Debug menu's Unlock Flags > Mods
+    with Game(rom) as game:
         read_bedroom_bookshelf(game)  # the picture bookshelf's text
         game.tick(60)
         assert game.read("wModsOwned", 4) == bytes(4)

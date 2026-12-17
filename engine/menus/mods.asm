@@ -1132,7 +1132,7 @@ CheckModOwnedScript::
 	ret
 
 GiveAllMods::
-; special (the debug bookshelf): the player gets every mod
+; special (the Debug menu's Unlock Flags > Mods): the player gets every mod
 	ld c, 0
 .loop
 	push bc

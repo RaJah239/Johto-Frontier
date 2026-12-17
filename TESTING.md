@@ -231,8 +231,9 @@ Charm equips into slot 2 beside the Healer Charm. `HealerCharmStep` is probed di
 Charm heals 1/16 of max HP (at least 1), capped at max HP, skipping fainted
 Pokémon and Eggs; unequipped or off-step it does nothing. One real overworld
 step onto the 64th also heals the party. Reading the bedroom bookshelf at (5, 1)
-from a new game gives every mod in the debug ROM (skipped unless
-`johtofrontier_debug.gbc` is built) and nothing in the normal one.
+from a new game gives nothing in either ROM (the debug ROM's mods moved to the
+Debug menu's Unlock Flags > Mods; the debug case is skipped unless
+`johtofrontier_debug.gbc` is built).
 `AmbrosiaAfterBattle` (called from `ExitBattle`) is probed directly: with the
 Ambrosia mod equipped on an outdoor map (route or town) it restores full HP and
 clears status for the whole party, fainted Pokémon included; unequipped, indoors
@@ -247,12 +248,19 @@ are only checked by tile IDs, not by screenshot.
 `tests/emulator/test_debug_menu.py` covers the debug ROM's start menu Debug
 entry (`engine/menus/debug_menu.asm`; the debug tests skip unless
 `johtofrontier_debug.gbc` is built). From a new game, Debug sits right above
-Exit, and the normal ROM has no Debug entry. Through the real menus, Give #mon
+Exit, and the normal ROM has no Debug entry. Debug Basics (the old debug radio's
+kit) gives a level 49 Magikarp, 10 of each TM, the Pokédex, every Pokégear card
+and the Warp Menu, then reloads the map. Through the real menus, #mon & Item's
+Give #mon
 sets the species, level, held item and moves with left/right (SELECT held: by
 10). The mon in the party has those, and each picked move has full PP. With no
 moves picked it keeps its level-up moves, and B gives nothing. Give Item puts the
 item in the Bag with the quantity picked, and the quantity wraps past 1 and 99
-and clamps at 99 with SELECT held. Unown Dex sets `ENGINE_UNOWN_DEX`, catches
+and clamps at 99 with SELECT held. Each Unlock Flags entry sets only its own
+flags (#dex: `ENGINE_POKEDEX`; #Gear: the Pokégear with its Phone, Radio and
+Pager cards; Map: the Map card; Mods: every mod; Warp Menu:
+`ENGINE_START_MENU_WARP`), and each pick returns to Unlock Flags; B in either
+submenu returns to the Debug menu. Unown Dex sets `ENGINE_UNOWN_DEX`, catches
 every Unown form and marks Unown seen and caught. In View Animations' battle the
 sweep shows "B: Cancel" on the textbox's bottom border. B stops it after the
 current animation (it waits for B to be let go, as in the Move Dex), and the

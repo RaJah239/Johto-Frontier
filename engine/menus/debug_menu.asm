@@ -1,20 +1,22 @@
 ; Debug ROM only. The start menu's Debug entry (engine/menus/start_menu.asm) and the
 ; bedroom's debug paper (maps/cities/NewBarkTown/asm/PlayersHouse2F.asm) run
-; DebugMenuScript. Give #mon and Give Item edit the gift in a full-screen box
-; (DebugGive_Edit): up/down choose a row, left/right change it by 1 (by 10 with
-; SELECT held; past either end it wraps), A gives, B backs out.
+; DebugMenuScript. #mon & Item and Unlock Flags open submenus; B in one goes back
+; to the Debug menu, and each pick in one comes back to it. Give #mon and Give Item
+; edit the gift in a full-screen box (DebugGive_Edit): up/down choose a row,
+; left/right change it by 1 (by 10 with SELECT held; past either end it wraps),
+; A gives, B backs out.
 
 DebugMenuScript::
 .menu
 	loadmenu .MenuHeader
 	verticalmenu
 	closewindow
-	ifequal 1, .GiveMon
-	ifequal 2, .GiveItem
+	ifequal 1, .DebugBasics
+	ifequal 2, .PokemonItem
 	ifequal 3, .AllBadges
 	ifequal 4, .FillPokedex
 	ifequal 5, .DebugPaletteEditor
-	ifequal 6, .UnownDex
+	ifequal 6, .UnlockFlags
 	ifequal 7, .UnownViewer
 	ifequal 8, .ViewAnimations
 	endtext
@@ -28,18 +30,184 @@ DebugMenuScript::
 .MenuData:
 	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
 	db 8 ; items
-	db "Give #mon@"
-	db "Give Item@"
+	db "Debug Basics@"
+	db "#mon & Item@"
 	db "All Badges@"
 	db "#dex Completed@"
 	db "Palette Editor@"
-	db "Unown Dex@"
+	db "Unlock Flags@"
 	db "View Unown@"
 	db "View Animations@"
 
+.DebugBasics
+	opentext
+	; party
+	givepoke MAGIKARP, 49
+	; 1st mon moves
+	loadmem wPartyMon1Moves+0, ZEN_HEADBUTT
+	loadmem wPartyMon1Moves+1, SPLASH
+	loadmem wPartyMon1Moves+2, LOVELY_KISS
+	loadmem wPartyMon1Moves+3, EXTREMESPEED
+	closetext
+	; tms
+	callasm DebugGiveTenOfEachTM
+
+	; all fly points
+	setflag ENGINE_FLYPOINT_ROUTE_20
+	setflag ENGINE_FLYPOINT_INDIGO_PLATEAU
+	setflag ENGINE_FLYPOINT_NEW_BARK
+	setflag ENGINE_FLYPOINT_CHERRYGROVE
+	setflag ENGINE_FLYPOINT_VIOLET
+	setflag ENGINE_FLYPOINT_RUINS_OF_ALPH
+	setflag ENGINE_FLYPOINT_UNION_CAVE
+	setflag ENGINE_FLYPOINT_AZALEA
+	setflag ENGINE_FLYPOINT_CIANWOOD
+	setflag ENGINE_FLYPOINT_GOLDENROD
+	setflag ENGINE_FLYPOINT_NATIONAL_PARK
+	setflag ENGINE_FLYPOINT_OLIVINE
+	setflag ENGINE_FLYPOINT_POWER_PLANT
+	setflag ENGINE_FLYPOINT_ECRUTEAK
+	setflag ENGINE_FLYPOINT_MAHOGANY
+	setflag ENGINE_FLYPOINT_LAKE_OF_RAGE
+	setflag ENGINE_FLYPOINT_BLACKTHORN
+	setflag ENGINE_FLYPOINT_SILVER_CAVE
+	; full pokegear
+	setflag ENGINE_POKEGEAR
+	setflag ENGINE_PHONE_CARD
+	setflag ENGINE_MAP_CARD
+	setflag ENGINE_RADIO_CARD
+	setflag ENGINE_PAGER_CARD
+	; all PPS calls
+	setflag ENGINE_PAGER_CUT
+	setflag ENGINE_PAGER_FLY
+	setflag ENGINE_PAGER_SURF
+	setflag ENGINE_PAGER_STRENGTH
+	setflag ENGINE_PAGER_FLASH
+	setflag ENGINE_PAGER_WHIRLPOOL
+	setflag ENGINE_PAGER_WATERFALL
+	setflag ENGINE_PAGER_ROCK_SMASH
+	setflag ENGINE_PAGER_HEADBUTT
+	setflag ENGINE_PAGER_SWEET_SCENT
+	setflag ENGINE_START_MENU_WARP
+	; pokedex
+	setflag ENGINE_POKEDEX
+	givemoney YOUR_MONEY, MAX_MONEY
+	; key items
+;	giveitem MUSIC_PLAYER
+	giveitem POCKET_PC
+	giveitem TYPE_CHART
+	giveitem SCORE_CARD
+	giveitem BICYCLE
+	clearflag ENGINE_BIKE_SHOP_CALL_ENABLED
+	setevent EVENT_GOT_BICYCLE
+	setmapscene DAY_CARE, SCENE_DAYCARE_NOOP
+	setmapscene ROUTE_19, SCENE_ROUTE19_NOOP
+	giveitem COIN_CASE
+	givecoins MAX_COINS
+	; all rods
+	giveitem OLD_ROD
+	giveitem GOOD_ROD
+	giveitem SUPER_ROD
+	; overworld calls
+	giveitem SQUIRTBOTTLE
+	; useful items
+	giveitem RARE_CANDY, MAX_ITEM_STACK
+	giveitem MAX_REPEL, MAX_ITEM_STACK
+	giveitem ESCAPE_ROPE, MAX_ITEM_STACK
+	giveitem SACRED_ASH, MAX_ITEM_STACK
+	giveitem MULCH, MAX_ITEM_STACK
+	; vitamins
+	giveitem HYPER_EV_UP, MAX_ITEM_STACK
+	giveitem EXP_CANDY_XS, MAX_ITEM_STACK
+	giveitem EXP_CANDY_S, MAX_ITEM_STACK
+	giveitem EXP_CANDY_M, MAX_ITEM_STACK
+	giveitem EXP_CANDY_L, MAX_ITEM_STACK
+	giveitem EXP_CANDY_XL, MAX_ITEM_STACK
+	; loot
+	giveitem CRYSTAL, MAX_ITEM_STACK
+	giveitem NUGGET, MAX_ITEM_STACK
+;	giveitem SILVER_LEAF, MAX_ITEM_STACK
+;	giveitem GOLD_LEAF, MAX_ITEM_STACK
+	; fossils
+;	giveitem HELIX_FOSSIL
+;	giveitem OLD_AMBER
+;	giveitem ROOT_FOSSIL
+	; all balls
+	giveitem MASTER_BALL, MAX_ITEM_STACK
+	giveitem SHINY_BALL, MAX_ITEM_STACK
+	giveitem POKE_BALL, MAX_ITEM_STACK
+	giveitem GREAT_BALL, MAX_ITEM_STACK
+	giveitem ULTRA_BALL, MAX_ITEM_STACK
+	giveitem HEAVY_BALL, MAX_ITEM_STACK
+	giveitem LURE_BALL, MAX_ITEM_STACK
+	giveitem FAST_BALL, MAX_ITEM_STACK
+	giveitem FRIEND_BALL, MAX_ITEM_STACK
+	giveitem MOON_BALL, MAX_ITEM_STACK
+	giveitem LOVE_BALL, MAX_ITEM_STACK
+	; fruits
+	giveitem SILVER_BERRY, MAX_ITEM_STACK
+	giveitem GOLD_BERRY, MAX_ITEM_STACK
+	; battle items
+	giveitem EVERSTONE, MAX_ITEM_STACK
+	giveitem TRICK_STICK, MAX_ITEM_STACK
+	giveitem GRIP_CLAW, MAX_ITEM_STACK
+	giveitem CATCH_CHARM, MAX_ITEM_STACK
+	giveitem ASSAULT_VEST, MAX_ITEM_STACK
+	giveitem LIFE_ORB, MAX_ITEM_STACK
+	giveitem CHOICE_BAND, MAX_ITEM_STACK
+	giveitem CHOICE_SPECS, MAX_ITEM_STACK
+	giveitem MUSCLE_BAND, MAX_ITEM_STACK
+	giveitem WISE_GLASSES, MAX_ITEM_STACK
+	giveitem HEAVY_BOOTS, MAX_ITEM_STACK
+	giveitem FLAME_ORB, MAX_ITEM_STACK
+	giveitem TOXIC_ORB, MAX_ITEM_STACK
+	giveitem WIDE_LENS, MAX_ITEM_STACK
+	giveitem ZOOM_LENS, MAX_ITEM_STACK
+	giveitem HASTE_HERB, MAX_ITEM_STACK
+	giveitem X_ACCURACY, MAX_ITEM_STACK
+	giveitem RAIN_SHARD, MAX_ITEM_STACK
+	giveitem SUN_SHARD, MAX_ITEM_STACK
+	giveitem SAND_SHARD, MAX_ITEM_STACK
+	giveitem FROST_SHARD, MAX_ITEM_STACK
+	; intro events
+	addcellnum PHONE_MOM
+	setmapscene PLAYERS_HOUSE_1F, $1
+	setmapscene BATTLE_PLAZA, SCENE_BATTLE_PLAZA_NOOP
+	setmapscene ROUTE_21, SCENE_ROUTE_21_NOOP
+	setmapscene NEW_BARK_TOWN, SCENE_NEWBARKTOWN_NOOP
+	setevent EVENT_PLAYERS_HOUSE_MOM_1
+	clearevent EVENT_PLAYERS_HOUSE_MOM_2
+
+	; to change DST to test phone numbers
+	setevent EVENT_FIRST_TIME_BANKING_WITH_MOM
+	setevent EVENT_GOT_A_POKEMON_FROM_ELM
+	special HealParty
+	warp NONE, 0, 0
+	end
+
+.PokemonItem
+	loadmenu .PokemonItemMenuHeader
+	verticalmenu
+	closewindow
+	ifequal 1, .GiveMon
+	ifequal 2, .GiveItem
+	sjump .menu
+
+.PokemonItemMenuHeader:
+	db MENU_BACKUP_TILES ; flags
+	menu_coords 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1
+	dw .PokemonItemMenuData
+	db 1 ; default option
+
+.PokemonItemMenuData:
+	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
+	db 2 ; items
+	db "Give #mon@"
+	db "Give Item@"
+
 .GiveMon
 	special DebugGiveMon
-	iffalse .menu
+	iffalse .PokemonItem
 	ifequal 2, .PartyFull
 	writethistext
 		text "Gave @"
@@ -47,18 +215,18 @@ DebugMenuScript::
 		text "!"
 		done
 	waitbutton
-	sjump .menu
+	sjump .PokemonItem
 
 .PartyFull
 	writethistext
 		text "The party is full!"
 		done
 	waitbutton
-	sjump .menu
+	sjump .PokemonItem
 
 .GiveItem
 	special DebugGiveItem
-	iffalse .menu
+	iffalse .PokemonItem
 	ifequal 2, .BagFull
 	writethistext
 		text "Gave @"
@@ -66,7 +234,7 @@ DebugMenuScript::
 		text "!"
 		done
 	waitbutton
-	sjump .menu
+	sjump .PokemonItem
 
 .BagFull
 	writethistext
@@ -74,7 +242,7 @@ DebugMenuScript::
 		line "Bag for that!"
 		done
 	waitbutton
-	sjump .menu
+	sjump .PokemonItem
 
 .AllBadges
 	writethistext
@@ -106,6 +274,41 @@ DebugMenuScript::
 	waitsfx
 	endtext
 
+.UnlockFlags
+	loadmenu .UnlockFlagsMenuHeader
+	verticalmenu
+	closewindow
+	ifequal 1, .UnlockPokedex
+	ifequal 2, .UnownDex
+	ifequal 3, .UnlockPokegear
+	ifequal 4, .UnlockMap
+	ifequal 5, .UnlockMods
+	ifequal 6, .UnlockWarpMenu
+	sjump .menu
+
+.UnlockFlagsMenuHeader:
+	db MENU_BACKUP_TILES ; flags
+	menu_coords 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1
+	dw .UnlockFlagsMenuData
+	db 1 ; default option
+
+.UnlockFlagsMenuData:
+	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
+	db 6 ; items
+	db "#dex@"
+	db "Unown Dex@"
+	db "#Gear@"
+	db "Map@"
+	db "Mods@"
+	db "Warp Menu@"
+
+.UnlockPokedex
+	setflag ENGINE_POKEDEX
+	writethistext
+		text "#dex unlocked!"
+		done
+	sjump .Unlocked
+
 .UnownDex
 	setflag ENGINE_UNOWN_DEX
 	special DebugUnlockUnownDex
@@ -114,10 +317,49 @@ DebugMenuScript::
 		line "and every Unown"
 		cont "caught!"
 		done
+	sjump .Unlocked
+
+.UnlockPokegear
+	setflag ENGINE_POKEGEAR
+	setflag ENGINE_PHONE_CARD
+	setflag ENGINE_RADIO_CARD
+	setflag ENGINE_PAGER_CARD
+	writethistext
+		text "#Gear unlocked"
+		line "with its Phone,"
+		cont "Radio and Pager!"
+		done
+	sjump .Unlocked
+
+.UnlockMap
+	setflag ENGINE_MAP_CARD
+	writethistext
+		text "#Gear Map"
+		line "unlocked!"
+		done
+	sjump .Unlocked
+
+.UnlockMods
+	; every mod, and with them the start menu's Mods entry
+	special GiveAllMods
+	writethistext
+		text "Every mod is now"
+		line "yours! Check Mods"
+		cont "in the menu."
+		done
+	sjump .Unlocked
+
+.UnlockWarpMenu
+	setflag ENGINE_START_MENU_WARP
+	writethistext
+		text "Warp Menu"
+		line "unlocked!"
+		done
+.Unlocked
 	playsound SFX_ITEM
 	waitsfx
 	waitbutton
-	sjump .menu
+	sjump .UnlockFlags
 
 .UnownViewer
 	special SetAllUnownCaught
@@ -245,6 +487,17 @@ ENDM
 DEF DEBUGROW_LENGTH EQU 7
 
 DEF DEBUGGIVE_NUM_X EQU 15 ; each row's number; its name is on the line below
+
+DebugGiveTenOfEachTM:
+; wTMsHMs is a count per TM/HM, TMs first.
+	ld hl, wTMsHMs
+	ld b, NUM_TMS
+	ld a, 10
+.loop
+	ld [hli], a
+	dec b
+	jr nz, .loop
+	ret
 
 DebugUnlockUnownDex::
 ; Every Unown form caught, and Unown seen and caught (the script sets

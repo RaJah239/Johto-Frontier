@@ -1,6 +1,7 @@
-"""The debug ROM's start menu Debug entry (right above Exit): its Give #mon and Give
-Item editors (engine/menus/debug_menu.asm), Unown Dex, and B stopping View
-Animations' sweep. The normal ROM has no Debug entry."""
+"""The debug ROM's start menu Debug entry (right above Exit): Debug Basics, the
+#mon & Item submenu's Give #mon and Give Item editors (engine/menus/debug_menu.asm),
+the Unlock Flags submenu, and B stopping View Animations' sweep. The normal ROM has
+no Debug entry."""
 
 import pytest
 
@@ -41,9 +42,19 @@ def open_debug_menu(game):
     game.press("a", 2, 90)  # the Debug menu
 
 
+MENU_POKEMON_ITEM, MENU_UNLOCK_FLAGS, MENU_VIEW_ANIMATIONS = 1, 5, 7  # rows below Debug Basics
+
+
+def pick(game, downs, frames=60):
+    for _ in range(downs):
+        game.press("down", 2, 12)
+    game.press("a", 2, frames)
+
+
 def open_editor(game, downs):
-    """Pick the Debug menu's entry `downs` below Give #mon; wait for the editor."""
+    """Pick #mon & Item's entry `downs` below Give #mon; wait for the editor."""
     open_debug_menu(game)
+    pick(game, MENU_POKEMON_ITEM)
     for _ in range(downs):
         game.press("down", 2, 12)
     game.hook("DebugGive_Draw")
@@ -135,7 +146,7 @@ def test_give_mon_without_moves_keeps_its_learnset_and_b_gives_nothing():
         assert party_mon(game, 0, "Moves")[0] != 0
         assert party_mon(game, 0, "PP")[0] == move_pp(game, party_mon(game, 0, "Moves")[0])
 
-        game.press("a", 2, 60)  # the text: back to the Debug menu
+        game.press("a", 2, 60)  # the text: back to #mon & Item
         game.hits.discard("DebugGive_Draw")
         game.press("a", 2, 0)   # Give #mon again
         game.until(lambda: "DebugGive_Draw" in game.hits, limit=300)
@@ -187,9 +198,83 @@ def test_quantity_wraps_and_clamps():
 
 UNOWN = 0xF7
 NUM_UNOWN = 26
-STATUSFLAGS_UNOWN_DEX_F = 1
-MENU_UNOWN_DEX, MENU_VIEW_ANIMATIONS = 5, 7  # rows below Give #mon
+STATUSFLAGS_POKEDEX_F, STATUSFLAGS_UNOWN_DEX_F = 0, 1
+MAP_CARD, RADIO_CARD, PHONE_CARD, PAGER_CARD, START_MENU_WARP, OBTAINED = 0, 1, 2, 3, 4, 7
+ALL_MODS = 0b1111  # Healer Charm, Shiny Charm, Dex Tracker, Ambrosia
 DEBUG_BATTLE_F, DEBUG_ANIM_CANCELLED_F = 0, 2
+
+
+def bits(*flags):
+    return sum(1 << flag for flag in flags)
+
+
+@needs_debug_rom
+def test_debug_basics_gives_the_old_debug_radio_kit():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        assert game.read("wPartyCount")[0] == 0
+        assert game.read("wPokegearFlags")[0] == 0
+        open_debug_menu(game)
+        game.hook("Script_warp")
+        pick(game, 0, 0)  # Debug Basics: everything, then the map reloads
+        # B: no nickname for the Magikarp
+        game.until(lambda: "Script_warp" in game.hits, limit=3000, button="b")
+        game.tick(60)
+        assert game.read("wPartyCount")[0] == 1
+        assert party_mon(game, 0, "Level")[0] == 49
+        assert game.read("wTMsHMs")[0] == 10
+        assert game.read("wStatusFlags")[0] & bits(STATUSFLAGS_POKEDEX_F)
+        assert game.read("wPokegearFlags")[0] & 0x9F == bits(
+            MAP_CARD, RADIO_CARD, PHONE_CARD, PAGER_CARD, START_MENU_WARP, OBTAINED)
+
+
+@needs_debug_rom
+def test_unlock_flags_each_entry_and_b_backs_out_of_submenus():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        assert not game.read("wStatusFlags")[0] & bits(STATUSFLAGS_POKEDEX_F, STATUSFLAGS_UNOWN_DEX_F)
+        assert game.read("wPokegearFlags")[0] == 0
+        assert game.read("wModsOwned", 4) == bytes(4)
+        open_debug_menu(game)
+        pick(game, MENU_POKEMON_ITEM)
+        game.press("b", 2, 60)        # back to the Debug menu, cursor on Debug Basics
+        pick(game, MENU_UNLOCK_FLAGS)
+
+        game.hook("Script_waitbutton")
+        game.hook("Script_verticalmenu")
+
+        def unlock(row):
+            game.hits.discard("Script_waitbutton")
+            pick(game, row, 0)
+            # A through a three-line text's prompt
+            game.until(lambda: "Script_waitbutton" in game.hits, limit=600, button="a")
+            game.tick(30)
+            game.hits.discard("Script_verticalmenu")
+            game.press("a", 2, 0)     # back to Unlock Flags, cursor on #dex
+            game.until(lambda: "Script_verticalmenu" in game.hits, limit=300)
+            game.tick(30)
+
+        unlock(0)                     # #dex
+        assert game.read("wStatusFlags")[0] & bits(STATUSFLAGS_POKEDEX_F)
+        assert game.read("wPokegearFlags")[0] == 0
+        unlock(2)                     # #Gear: every card but the Map
+        assert game.read("wPokegearFlags")[0] == bits(RADIO_CARD, PHONE_CARD, PAGER_CARD, OBTAINED)
+        unlock(3)                     # Map
+        assert game.read("wPokegearFlags")[0] == bits(
+            MAP_CARD, RADIO_CARD, PHONE_CARD, PAGER_CARD, OBTAINED)
+        assert game.read("wModsOwned", 4) == bytes(4)
+        unlock(4)                     # Mods
+        assert game.read("wModsOwned", 4) == bytes((ALL_MODS, 0, 0, 0))
+        unlock(5)                     # Warp Menu
+        assert game.read("wPokegearFlags")[0] & bits(START_MENU_WARP)
+        assert not game.read("wStatusFlags")[0] & bits(STATUSFLAGS_UNOWN_DEX_F)
+
+        # B leaves Unlock Flags for the Debug menu: Unlock Flags opens again from there
+        game.write("wStatusFlags", bytes((game.read("wStatusFlags")[0] & ~1 & 0xFF,)))
+        game.press("b", 2, 60)
+        pick(game, MENU_UNLOCK_FLAGS)
+        unlock(0)
+        assert game.read("wStatusFlags")[0] & bits(STATUSFLAGS_POKEDEX_F)
 
 
 @needs_debug_rom
@@ -198,9 +283,8 @@ def test_unown_dex_unlocks_unown_mode():
         new_debug_game(game)
         assert not game.read("wStatusFlags")[0] & 1 << STATUSFLAGS_UNOWN_DEX_F
         open_debug_menu(game)
-        for _ in range(MENU_UNOWN_DEX):
-            game.press("down", 2, 12)
-        game.press("a", 2, 240)
+        pick(game, MENU_UNLOCK_FLAGS)
+        pick(game, 1, 240)  # Unown Dex
         assert game.read("wStatusFlags")[0] & 1 << STATUSFLAGS_UNOWN_DEX_F
         assert game.read("wUnownDex", NUM_UNOWN) == bytes(range(1, NUM_UNOWN + 1))
         assert game.read("wFirstUnownSeen")[0] != 0
@@ -215,7 +299,8 @@ def test_b_stops_the_animation_sweep():
         new_debug_game(game)
         open_editor(game, 0)
         game.press("a", 2, 60)  # a level 50 mon to battle with
-        game.press("a", 2, 60)  # back to the Debug menu
+        game.press("a", 2, 60)  # back to #mon & Item
+        game.press("b", 2, 60)  # back to the Debug menu
         for _ in range(MENU_VIEW_ANIMATIONS):
             game.press("down", 2, 12)
 
