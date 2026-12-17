@@ -283,8 +283,9 @@ DebugMenuScript::
 	ifequal 2, .UnownDex
 	ifequal 3, .UnlockPokegear
 	ifequal 4, .UnlockMap
-	ifequal 5, .UnlockMods
-	ifequal 6, .UnlockWarpMenu
+	ifequal 5, .UnlockRadio
+	ifequal 6, .UnlockMods
+	ifequal 7, .UnlockWarpMenu
 	sjump .menu
 
 .UnlockFlagsMenuHeader:
@@ -295,11 +296,12 @@ DebugMenuScript::
 
 .UnlockFlagsMenuData:
 	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
-	db 6 ; items
+	db 7 ; items
 	db "#dex@"
 	db "Unown Dex@"
 	db "#Gear@"
 	db "Map@"
+	db "Radio@"
 	db "Mods@"
 	db "Warp Menu@"
 
@@ -323,12 +325,11 @@ DebugMenuScript::
 .UnlockPokegear
 	setflag ENGINE_POKEGEAR
 	setflag ENGINE_PHONE_CARD
-	setflag ENGINE_RADIO_CARD
 	setflag ENGINE_PAGER_CARD
 	writethistext
 		text "#Gear unlocked"
-		line "with its Phone,"
-		cont "Radio and Pager!"
+		line "with its Phone"
+		cont "and Pager!"
 		done
 	sjump .Unlocked
 
@@ -336,6 +337,14 @@ DebugMenuScript::
 	setflag ENGINE_MAP_CARD
 	writethistext
 		text "#Gear Map"
+		line "unlocked!"
+		done
+	sjump .Unlocked
+
+.UnlockRadio
+	setflag ENGINE_RADIO_CARD
+	writethistext
+		text "#Gear Radio"
 		line "unlocked!"
 		done
 	sjump .Unlocked

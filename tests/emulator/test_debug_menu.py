@@ -257,15 +257,17 @@ def test_unlock_flags_each_entry_and_b_backs_out_of_submenus():
         unlock(0)                     # #dex
         assert game.read("wStatusFlags")[0] & bits(STATUSFLAGS_POKEDEX_F)
         assert game.read("wPokegearFlags")[0] == 0
-        unlock(2)                     # #Gear: every card but the Map
-        assert game.read("wPokegearFlags")[0] == bits(RADIO_CARD, PHONE_CARD, PAGER_CARD, OBTAINED)
+        unlock(2)                     # #Gear: the Phone and Pager cards
+        assert game.read("wPokegearFlags")[0] == bits(PHONE_CARD, PAGER_CARD, OBTAINED)
         unlock(3)                     # Map
+        assert game.read("wPokegearFlags")[0] == bits(MAP_CARD, PHONE_CARD, PAGER_CARD, OBTAINED)
+        unlock(4)                     # Radio
         assert game.read("wPokegearFlags")[0] == bits(
             MAP_CARD, RADIO_CARD, PHONE_CARD, PAGER_CARD, OBTAINED)
         assert game.read("wModsOwned", 4) == bytes(4)
-        unlock(4)                     # Mods
+        unlock(5)                     # Mods
         assert game.read("wModsOwned", 4) == bytes((ALL_MODS, 0, 0, 0))
-        unlock(5)                     # Warp Menu
+        unlock(6)                     # Warp Menu
         assert game.read("wPokegearFlags")[0] & bits(START_MENU_WARP)
         assert not game.read("wStatusFlags")[0] & bits(STATUSFLAGS_UNOWN_DEX_F)
 

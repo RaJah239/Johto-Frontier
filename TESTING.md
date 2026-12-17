@@ -257,8 +257,8 @@ sets the species, level, held item and moves with left/right (SELECT held: by
 moves picked it keeps its level-up moves, and B gives nothing. Give Item puts the
 item in the Bag with the quantity picked, and the quantity wraps past 1 and 99
 and clamps at 99 with SELECT held. Each Unlock Flags entry sets only its own
-flags (#dex: `ENGINE_POKEDEX`; #Gear: the Pokégear with its Phone, Radio and
-Pager cards; Map: the Map card; Mods: every mod; Warp Menu:
+flags (#dex: `ENGINE_POKEDEX`; #Gear: the Pokégear with its Phone and Pager
+cards; Map: the Map card; Radio: the Radio card; Mods: every mod; Warp Menu:
 `ENGINE_START_MENU_WARP`), and each pick returns to Unlock Flags; B in either
 submenu returns to the Debug menu. Unown Dex sets `ENGINE_UNOWN_DEX`, catches
 every Unown form and marks Unown seen and caught. In View Animations' battle the
