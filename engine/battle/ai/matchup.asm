@@ -6802,9 +6802,11 @@ MSim_EvalSlotFree:
 	call MSim_MissStillWins
 	jr .run_result
 .result
-	; the turns it had left when it won (AI_SimMoveChoice: a quicker win first)
+	; the turns it had left when it won (AI_SimMoveChoice: a quicker win
+	; first; MSim_AllHitChance for a status move that can miss)
 	ld a, [wMSimTurns]
 	ld [wMSimWinTurns], a
+	ld [wMSimRunTurns], a
 .run_result
 	call MSim_EvalKey
 	ld b, a

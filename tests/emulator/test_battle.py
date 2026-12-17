@@ -758,33 +758,42 @@ def test_trainer_ai_favors_recovery_at_critical_hp(town_state):
         assert recover_score < tackle_score, (recover_score, tackle_score)
 
 
-TACKLE, STONE_EDGE = 0xDE, 0xD1
+TACKLE, STONE_EDGE, SURF, FIRE_BLAST = 0xDE, 0xD1, 0xDA, 0x41
+GROWL, SWORDS_DANCE, TOXIC = 0x53, 0xDD, 0xE9
+NORMAL, FIGHTING, GRASS = 0x00, 0x01, 0x16
+MSIM_MAX_TURNS = 32
 
 
-def sim_ko_choice(town_state, hp=None):
-    """The trainer AI's choice between Tackle (100%) and Stone Edge (90%, 2.5x
-    the power; both neutral, no STAB) when the player's mon only has Growl, so
-    the 1-on-1 sim sees both attacks win. Turn 1 is a Protect (its foe's move
-    was picked in wild mode); as turn 2's choice starts, the player's mon gets
-    Growl (in the sim Protect would stop a hit) and hp. Returns the choice
-    and the first-turn damage the sim gives each attack."""
+def trainer_ai_turn(town_state, enemy_moves, *, enemy_type=FIGHTING,
+                    player_type=NORMAL, player_moves=(GROWL,), hp=None,
+                    on_choose=None, hooks=()):
+    """The trainer AI's (1-on-1 sim) choice of enemy_moves. Turn 1 is a
+    Protect (its foe's move was picked in wild mode); as turn 2's choice
+    starts, both sides get the given types, the player's mon player_moves
+    (None: its own; in the sim Protect would stop a hit) and hp, and
+    on_choose(game) runs. hooks: (symbol, callback(game)). Returns the
+    choice and the first-turn damage the sim gives each attack."""
     with Game() as game:
         game.load_state(town_state)
         game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", bytes((TACKLE, STONE_EDGE, 0, 0)))
-        game.write("wEnemyMonPP", b"\x20\x0a\x00\x00")
+        game.write("wEnemyMonMoves", bytes(enemy_moves).ljust(4, b"\x00"))
+        game.write("wEnemyMonPP", bytes(10 for _ in enemy_moves).ljust(4, b"\x00"))
+        own_moves = game.read("wBattleMonMoves", 4)
 
         def on_choose_move(_):
             game.write("wBattleMode", b"\x02")
             game.write("wTrainerClass", b"\x01")
-            game.write("wEnemyMonType", b"\x01\x01")  # FIGHTING
-            game.write("wBattleMonType", b"\x00\x00")  # NORMAL
-            game.write("wBattleMonMoves", b"\x53\x00\x00\x00")  # GROWL
-            game.write("wBattleMonPP", b"\x20\x00\x00\x00")
+            game.write("wEnemyMonType", bytes((enemy_type, enemy_type)))
+            game.write("wBattleMonType", bytes((player_type, player_type)))
+            moves = own_moves if player_moves is None else bytes(player_moves).ljust(4, b"\x00")
+            game.write("wBattleMonMoves", moves)
+            game.write("wBattleMonPP", bytes(20 if m else 0 for m in moves))
             if hp is not None:
                 game.write("wBattleMonHP", hp.to_bytes(2, "big"))
+            if on_choose:
+                on_choose(game)
 
         damage = {}
 
@@ -794,28 +803,98 @@ def sim_ko_choice(town_state, hp=None):
 
         game.gb.hook_register(*game.symbol("AIChooseMove"), on_choose_move, None)
         game.gb.hook_register(*game.symbol("MSim_EvalSlotFree.run"), on_run, None)
+        for name, callback in hooks:
+            game.gb.hook_register(*game.symbol(name), lambda _, cb=callback: cb(game), None)
         game.hits.discard("BattleMenu")
         game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
         game.press("a", MENU_PRESS_FRAMES, 30)  # Protect
         game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
-        assert TACKLE in damage and STONE_EDGE in damage, damage
-        return game.read("wCurEnemyMove")[0], damage[TACKLE], damage[STONE_EDGE]
+        return game.read("wCurEnemyMove")[0], damage
+
+
+def ko_calibration(town_state, moves, **kwargs):
+    """The sim's first-turn damage of each of the two attacks."""
+    _, damage = trainer_ai_turn(town_state, moves, **kwargs)
+    assert all(move in damage for move in moves), damage
+    return [damage[move] for move in moves]
 
 
 def test_trainer_ai_prefers_quicker_win_over_sure_hit(town_state):
-    # Stone Edge knocks out now; Tackle only wins next turn (with Stone Edge).
-    # Both win, Tackle can't miss: the quicker win must still come first.
-    _, tackle, stone_edge = sim_ko_choice(town_state)
+    # Tackle (100%) and Stone Edge (90%, 2.5x the power; both neutral, no
+    # STAB) both win against Growl. Stone Edge knocks out now; Tackle only
+    # wins next turn (with Stone Edge): the quicker win must come first.
+    moves = (TACKLE, STONE_EDGE)
+    tackle, stone_edge = ko_calibration(town_state, moves)
     assert tackle < stone_edge, (tackle, stone_edge)
-    choice, *_ = sim_ko_choice(town_state, tackle + 1)
+    choice, _ = trainer_ai_turn(town_state, moves, hp=tackle + 1)
     assert choice == STONE_EDGE
 
 
 def test_trainer_ai_prefers_sure_hit_when_both_ko_now(town_state):
     # Both knock out now (as quick): the move that can't miss wins.
-    _, tackle, _ = sim_ko_choice(town_state)
-    choice, *_ = sim_ko_choice(town_state, tackle)
+    moves = (TACKLE, STONE_EDGE)
+    tackle, _ = ko_calibration(town_state, moves)
+    choice, _ = trainer_ai_turn(town_state, moves, hp=tackle)
     assert choice == TACKLE
+
+
+@pytest.mark.parametrize("ko_now", [True, False])
+def test_trainer_ai_super_effective_ko_beats_resisted_sure_hit(town_state, ko_now):
+    # A Grass mon: Surf (100%) is resisted, Fire Blast (85%) super effective
+    # (no STAB for either). When only Fire Blast knocks out now, it comes
+    # first; when both do, the sure hit does.
+    moves = (SURF, FIRE_BLAST)
+    types = dict(enemy_type=NORMAL, player_type=GRASS)
+    surf, fire_blast = ko_calibration(town_state, moves, **types)
+    assert surf < fire_blast, (surf, fire_blast)
+    hp = surf + 1 if ko_now else surf
+    choice, _ = trainer_ai_turn(town_state, moves, hp=hp, **types)
+    assert choice == (FIRE_BLAST if ko_now else SURF)
+
+
+def test_sim_boost_plan_counts_its_set_up_turns(town_state):
+    # The player's mon at 999 HP, the foe's at 200: no attack wins in time,
+    # so the sim plays out Swords Dance plans. The fight after N boosts
+    # starts on turn N + 1, so MSim_RunOn must start with MSIM_MAX_TURNS - N
+    # turns left.
+    def bulky(game):
+        for side, hp in (("wBattleMon", b"\x03\xe7"), ("wEnemyMon", b"\x00\xc8")):
+            game.write(f"{side}HP", hp)
+            game.write(f"{side}MaxHP", hp)
+
+    fights = []
+
+    def on_fight(game):
+        fights.append((game.read("wMSimTurns")[0], game.read("wMSimBoostsPlanned")[0],
+                       game.read("wMSimBoostsLeft")[0]))
+
+    trainer_ai_turn(town_state, (SWORDS_DANCE, TACKLE), player_moves=None,
+                    on_choose=bulky, hooks=[("MSim_RunBoostPlans.fight", on_fight)])
+    after_boosts = [(turns, planned) for turns, planned, left in fights if left == 0]
+    assert after_boosts, fights
+    for turns, planned in after_boosts:
+        assert turns == MSIM_MAX_TURNS - planned, fights
+
+
+def test_sim_status_move_hit_chance_uses_its_own_run_turns(town_state):
+    # Toxic (90%) is the only move and wins against Growl. Its hit chance
+    # (MSim_AllHitChance) must use the turns of its own winning run, not
+    # what an earlier run left in wMSimRunTurns (stale: 0 here).
+    calls = []
+
+    def on_all_hit_chance(game):
+        calls.append((game.read("wEnemyMoveStruct")[0], game.read("wMSimRunTurns")[0],
+                      game.read("wMSimTurns")[0]))
+
+    choice, _ = trainer_ai_turn(
+        town_state, (TOXIC,), enemy_type=NORMAL,
+        on_choose=lambda game: game.write("wMSimRunTurns", b"\x00"),
+        hooks=[("MSim_AllHitChance", on_all_hit_chance)])
+    assert choice == TOXIC
+    toxic = [call for call in calls if call[0] == TOXIC]
+    assert toxic, calls
+    for _, run_turns, turns in toxic:
+        assert run_turns == turns, calls
 
 
 def test_ai_speed_down_score_tracks_relative_speed(town_state):
