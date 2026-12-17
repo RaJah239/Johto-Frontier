@@ -22,9 +22,8 @@ PokeAnims:
 	dw .SlowNoCry
 	dw .NormalNoCry
 	dw .DexPics
-	dw .Idle
 
-.Slow:  pokeanim StereoCry, Setup2, Play
+.Slow:   pokeanim StereoCry, Setup2, Play
 .Normal: pokeanim StereoCry, Setup, Play
 .Menu:   pokeanim CryNoWait, Setup, Play, SetWait, Wait, Loop
 .Trade:  pokeanim Idle, Play2, Idle, Play, SetWait, Wait, Cry, Setup, Play
@@ -47,79 +46,6 @@ PokeAnims:
 	db (PokeAnim_Idle_SetupCommand - PokeAnim_SetupCommands) / 2
 	db (PokeAnim_Play_SetupCommand - PokeAnim_SetupCommands) / 2
 	db (PokeAnim_FinishVBank1_SetupCommand - PokeAnim_SetupCommands) / 2
-
-; Battle foe idle loop: no cry, repeats until FoeIdle_Stop.
-; ANIM_MON_IDLE_FINISH_SCENE must be the index of Finish.
-.Idle: pokeanim Setup, Play, SetWait, Wait, Loop
-
-FoeIdle_Start::
-; Start looping the foe's animation (battle menus). Does nothing if
-; the battle scene is off, or the foe can't animate (egg, Substitute, Minimize).
-	ld a, [wFoeIdleActive]
-	and a
-	ret nz
-	ld a, [wAutoWildActive]
-	and a
-	ret nz ; the AI's input stream counts menu passes as frames
-	ld a, [wTextboxFrame]
-	bit FOE_IDLE_OFF_F, a ; the Foe Idle Anim option
-	ret nz
-	ld a, [wEnemyMonStatus]
-	and SLP_MASK | 1 << PAR
-	ret nz ; asleep or paralyzed: the foe holds still
-	farcall CheckBattleScene
-	ret c
-	ldh a, [hBattleTurn]
-	push af
-	ld a, [wCurPartySpecies]
-	push af
-	ld a, [wEnemyMonSpecies]
-	ld [wCurPartySpecies], a
-	ld a, 1
-	ldh [hBattleTurn], a ; foe: AnimateMon_CheckIfPokemon reads its status
-	call AnimateMon_CheckIfPokemon
-	jr c, .done
-	ld hl, wEnemyMonDVs
-	predef GetUnownLetter
-	hlcoord 12, 0
-	lb de, $0, ANIM_MON_IDLE
-	call LoadMonAnimation
-	ld a, TRUE
-	ld [wFoeIdleActive], a
-.done
-	pop af
-	ld [wCurPartySpecies], a
-	pop af
-	ldh [hBattleTurn], a
-	ret
-
-FoeIdle_Tick::
-; One frame of the foe loop; called from the menu joypad loop.
-	ld a, [wFoeIdleActive]
-	and a
-	ret z
-	ld a, [wBattleMode]
-	and a
-	ret z
-	call SetUpPokeAnim
-	farjp HDMATransferTilemapToWRAMBank3
-
-FoeIdle_Stop::
-; Cut the loop and put the base pic back.
-	ld a, [wFoeIdleActive]
-	and a
-	ret z
-	xor a
-	ld [wFoeIdleActive], a
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wPokeAnimStruct)
-	ldh [rSVBK], a
-	ld a, ANIM_MON_IDLE_FINISH_SCENE
-	ld [wPokeAnimSceneIndex], a
-	pop af
-	ldh [rSVBK], a
-	jr SetUpPokeAnim
 
 AnimateFrontpic:
 	call AnimateMon_CheckIfPokemon

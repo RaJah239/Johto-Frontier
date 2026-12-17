@@ -105,10 +105,9 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
     return True
 
 
-# Hold battle menu presses this many frames. The menu reads the joypad about
-# once a frame, but every ~10 frames the foe idle animation makes it skip one,
-# so a 2-frame press can fall between two reads and be lost. D-pad presses
-# only repeat after 15 frames held, so 4 is still a single step.
+# Hold battle menu presses this many frames, so a press can't fall between
+# two joypad reads and be lost. D-pad presses only repeat after 15 frames
+# held, so 4 is still a single step.
 MENU_PRESS_FRAMES = 4
 
 

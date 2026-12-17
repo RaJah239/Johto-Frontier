@@ -8,7 +8,7 @@ from harness import Game
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 
 IDLE_SPIN = 1 << 6  # wTextboxFrame
-FOE_IDLE_OFF = 1 << 7
+OTHER_BIT = 1 << 7  # an unrelated wTextboxFrame bit
 DOWN, UP, LEFT, RIGHT = range(4)
 NEXT_CLOCKWISE = {UP: RIGHT, RIGHT: DOWN, DOWN: LEFT, LEFT: UP}
 PLAYER_BIKE = 1
@@ -162,13 +162,13 @@ def test_option_toggles_on_left_or_right(town_state):
     D_RIGHT, D_LEFT = 0x10, 0x20
     with Game() as game:
         game.load_state(town_state)
-        game.write("wTextboxFrame", bytes((FOE_IDLE_OFF | 2,)))
+        game.write("wTextboxFrame", bytes((OTHER_BIT | 2,)))
         for press, on in ((D_RIGHT, True), (0, True), (D_LEFT, False), (0, False)):
             game.gb.memory[game.symbol("hJoyPressed")[1]] = press
             call_rom_routine(game, "Options_IdleSpin")
             value = game.read("wTextboxFrame")[0]
             assert bool(value & IDLE_SPIN) == on
-            assert value & ~IDLE_SPIN == FOE_IDLE_OFF | 2  # other settings untouched
+            assert value & ~IDLE_SPIN == OTHER_BIT | 2  # other settings untouched
 
 
 def test_frame_option_keeps_the_idle_spin_setting(town_state):

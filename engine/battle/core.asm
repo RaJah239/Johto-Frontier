@@ -17,7 +17,6 @@ DoBattle:
 	ld [wAIProtectMon], a
 	ld [wMSimActiveCached], a
 	ld [wAIBatonPass], a
-	ld [wFoeIdleActive], a
 	dec a
 	ld [wAISwitchedFrom], a
 	ld a, 1
@@ -186,7 +185,6 @@ BattleTurn:
 .skip_iteration
 	call ParsePlayerAction
 	push af
-	farcall FoeIdle_Stop
 	call ClearSprites
 	pop af
 	jr nz, .loop1
@@ -461,8 +459,6 @@ ParsePlayerAction:
 	ld [wFXAnimID], a
 	call MoveSelectionScreen
 	push af
-	; the foe pic back to its base pic before the attrs below reset its VRAM bank
-	farcall FoeIdle_Stop
 	call SafeLoadTempTilemapToTilemap
 	farcall BattleMoveIcons_Hide
 	farcall RestoreBattleScreenAttrs
@@ -4652,7 +4648,6 @@ BattleMenu:
 	farcall RefreshBattleTint
 
 .loop
-	farcall FoeIdle_Start
 	ld a, [wBattleType]
 	cp BATTLETYPE_CONTEST
 	jr nz, .not_contest
@@ -4681,8 +4676,6 @@ BattleMenu:
 	ld a, [wBattleMenuCursorPosition]
 	cp $1
 	jr z, BattleMenu_Fight
-	farcall FoeIdle_Stop ; the foe loop only continues into move selection
-	ld a, [wBattleMenuCursorPosition]
 	cp $2
 	jr z, BattleMenu_Pack
 	cp $3
