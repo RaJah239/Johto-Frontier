@@ -869,8 +869,8 @@ DEF START_MENU_ICON_WIDTH EQU 3
 
 .LoadVersionTiles:
 ; "ver. x.x" in the small font, drawn into 4 font slots the menu borrows.
-; The menu's own font reload skips them; a submenu's restores the glyphs, so
-; they are drawn again on each return.
+; The menu's own font reload skips them; StartMenu_FadeToMenu restores the
+; glyphs for a submenu, so they are drawn again on each return.
 ; The glyphs are drawn in wScratchTilemap (16-byte aligned, and the bank
 ; the GDMA reads while rSVBK stays on it) and sent straight to VRAM.
 	ldh a, [rSVBK]
@@ -1075,8 +1075,15 @@ StartMenu_ReloadBorrowed::
 	call StartMenu.LoadVersionTiles
 	farjp DexTracker_ReloadBox
 
-StartMenu_Mods:
+StartMenu_FadeToMenu:
+; Submenus print with the font slots the menu borrowed (e.g. "<%>" behind the
+; version label), and not all of them reload the font: put the glyphs back
+; while the screen is faded out.
 	call FadeToMenu
+	farjp _LoadStandardFontKeptSlots
+
+StartMenu_Mods:
+	call StartMenu_FadeToMenu
 	farcall StartMenu_ModsMenu
 	; c = 6 (.ReturnRedraw) if the Dex Tracker's box came or went
 	ld a, c
@@ -1174,7 +1181,7 @@ StartMenu_Save:
 StartMenu_Option:
 ; Game options.
 
-	call FadeToMenu
+	call StartMenu_FadeToMenu
 	farcall Option
 	ld a, 6
 	ret
@@ -1182,7 +1189,7 @@ StartMenu_Option:
 StartMenu_Status:
 ; Player status.
 
-	call FadeToMenu
+	call StartMenu_FadeToMenu
 	farcall TrainerCard
 	call CloseSubmenu
 	ld a, 0
@@ -1193,7 +1200,7 @@ StartMenu_Pokedex:
 	and a
 	jr z, .empty
 
-	call FadeToMenu
+	call StartMenu_FadeToMenu
 	farcall Pokedex
 	call CloseSubmenu
 
@@ -1202,7 +1209,7 @@ StartMenu_Pokedex:
 	ret
 
 StartMenu_Pokegear:
-	call FadeToMenu
+	call StartMenu_FadeToMenu
 	xor a
 	ld [wPackUsedItem], a
 	farcall PokeGear
@@ -1220,7 +1227,7 @@ StartMenu_Pokegear:
 	ret
 
 StartMenu_Pack:
-	call FadeToMenu
+	call StartMenu_FadeToMenu
 	call Pack
 	ld a, [wPackUsedItem]
 	and a
@@ -1239,7 +1246,7 @@ StartMenu_Pokemon:
 	and a
 	jr z, .return
 
-	call FadeToMenu
+	call StartMenu_FadeToMenu
 
 .choosemenu
 	xor a

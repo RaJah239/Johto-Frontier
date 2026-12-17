@@ -326,6 +326,32 @@ def test_box_is_whole_when_a_submenu_fades_back(town_state, entry):
         assert box_state(game) == settled
 
 
+KEPT_TILES = range(BAR_TILE, BAR_TILE + 14)  # START_MENU_KEPT_TILE(S)
+
+
+@pytest.mark.parametrize("tracker", [False, True], ids=["no-tracker", "tracker"])
+@pytest.mark.parametrize("entry", [1, 5], ids=["pokemon", "options"])
+def test_submenus_get_the_borrowed_font_slots_back(town_state, entry, tracker):
+    # regression: a submenu printed "<%>" (behind the version label) as ".1"
+    with Game() as game:
+        game.load_state(town_state)
+        if tracker:
+            game.write("wModSlots", bytes((TRACKER, 0, 0)))
+            set_chain(game, MAGIKARP, 23)
+        rom = game.read("Font", (KEPT_TILES.stop - 0x80) * 8)  # 1bpp
+        font = [bytes(x for b in rom[(t - 0x80) * 8:(t - 0x7F) * 8] for x in (b, b))
+                for t in KEPT_TILES]
+        game.press("start", 2, 60)
+        assert vram_tile(game, VERSION_TILE + VERSION_WIDTH - 1) != font[0xC9 - BAR_TILE]
+        row = visible_entries(game).index(entry)
+        for _ in range(row):
+            game.press("down", 2, 12)
+        game.press("a", 2, 150)
+        # the party menu loads its own "<⁂>" (and beyond)
+        kept = KEPT_TILES if entry == 5 else range(BAR_TILE, ICON_TILE)
+        assert [vram_tile(game, t) for t in kept] == font[:len(kept)]
+
+
 def test_start_menu_box_shows_max_and_a_full_bar(town_state):
     with Game() as game:
         game.load_state(town_state)

@@ -2,6 +2,10 @@ INCLUDE "gfx/font.asm"
 
 _LoadStandardFont::
 	call _LoadStandardFontKeepVersion
+	; fallthrough
+
+_LoadStandardFontKeptSlots::
+; The font slots the start menu borrows ("<half>" to "<quarter>").
 	ld de, Font + (START_MENU_KEPT_TILE - $80) * LEN_1BPP_TILE
 	ld hl, vTiles1 tile (START_MENU_KEPT_TILE - $80)
 	lb bc, BANK(Font), START_MENU_KEPT_TILES
