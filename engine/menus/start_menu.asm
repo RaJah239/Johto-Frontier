@@ -906,6 +906,15 @@ DEF START_MENU_ICON_WIDTH EQU 3
 ; so no map palette is touched. The text palette is given back on exit.
 ; DexTracker_PrepareBox gives its own palette back when it needs to.
 	call .RestoreTextPalette
+	call .LoadIcons
+	farcall DexTracker_PrepareBox ; .PrintDayTime draws it
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
+.LoadIcons:
+; The version label, the badges, and their colors in the text palette
+; (saved first), with the badges placed on the box.
 	call .SaveTextPalette
 	call .LoadVersionTiles
 	call .WeatherBadgeIndex
@@ -926,11 +935,7 @@ DEF START_MENU_ICON_WIDTH EQU 3
 	ld hl, WeatherColors
 	ld de, wBGPals1 palette PAL_BG_TEXT color 2
 	call .SetColor
-	call .PlaceIcons
-	farcall DexTracker_PrepareBox ; .PrintDayTime draws it
-	ld a, TRUE
-	ldh [hCGBPalUpdate], a
-	ret
+	jmp .PlaceIcons
 
 .SetColor:
 ; Write color a of the table at hl to de in wBGPals1 and wBGPals2.
@@ -1090,8 +1095,12 @@ StartMenu_ReloadBorrowed::
 	add hl, de
 	dec b
 	jr nz, .cursor
-	call StartMenu.LoadVersionTiles
-	farjp DexTracker_ReloadBox
+	; the map's palettes were just reloaded: the text palette is the map's own
+	; again, so save it afresh and put the day and weather colors back on it,
+	; and draw the badges and the time, all before the fade-in shows the box
+	call StartMenu.LoadIcons
+	farcall DexTracker_ReloadBox
+	jmp StartMenu.PrintDayTime
 
 StartMenu_FadeToMenu:
 ; Submenus print with the font slots the menu borrowed (e.g. "<%>" behind the
