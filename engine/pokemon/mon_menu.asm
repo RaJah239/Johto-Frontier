@@ -1341,6 +1341,8 @@ PlaceMoveData:
 	ld e, 1
 	ld c, 3 ; palette 3 is unused on the move list screen
 	farcall MoveStatBadges_Stage
+	ld c, 4 ; and so is palette 4
+	farcall MoveStatBadges_ContactPalette
 
 ; Print move power
 	ld a, [wCurSpecies]

@@ -739,6 +739,63 @@ MoveStatBadges_WriteContact:
 	ld [hl], a
 	ret
 
+MoveStatBadges_ContactPalette::
+; c = a BG palette free on this page. The contact icon is a physical
+; burst, so give it the physical colors in palette c instead of the
+; move icons' (blue for a special contact move such as Drain Kiss).
+; Run after MoveStatBadges_Stage, before the page is committed.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wMoveStatBadgeTileIds)
+	ldh [rSVBK], a
+	ld a, [wMoveStatBadgeActive]
+	and a
+	jr z, .done
+	push bc
+	call MoveStatBadges_ContactCell
+	pop bc
+	ld a, [wMoveStatBadgeTileIds + MOVE_STAT_BG_TILES - 1]
+	cp [hl]
+	jr nz, .done ; no contact icon on this page
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld a, c
+	ld [hl], a
+; the palette: in wBGPals2 and wBGPals1, and straight to the hardware
+	add a
+	add a
+	add a ; * 1 palettes
+	ld b, a
+	push bc
+	ld l, a
+	ld h, 0
+	ld de, wBGPals2
+	add hl, de
+	push hl
+	ld c, 0 ; (color 3, a type's, is not used by the icon)
+	ld e, 0 ; PHYSICAL
+	call LoadMoveIconPalette
+	pop hl
+	ld de, wBGPals1 - wBGPals2
+	push hl
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	push de
+	ld bc, 1 palettes
+	call CopyBytes
+	pop hl
+	pop bc
+	ld c, LOW(rBGPI)
+	call MoveIcons_SendPalette
+.done
+	pop af
+	ldh [rSVBK], a
+	ret
+
 MoveStatBadges_ClearContact:
 	call MoveStatBadges_ContactCell
 	ld [hl], " "

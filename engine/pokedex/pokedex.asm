@@ -1195,22 +1195,32 @@ Pokedex_UpdateOptionScreen:
 	dw .MenuAction_MoveDex
 
 .MenuAction_MoveDex:
-	call Pokedex_BlackOutBG
+; fade to white as the Move Dex does from the bag
+	farcall FadeOutPalettes
 	ldh a, [hSCX]
+	push af
+	ldh a, [hWX]
 	push af
 	xor a
 	ldh [hSCX], a
+	ld a, 7 ; as in the bag: the battle animations' window starts here
+	ldh [hWX], a
 	farcall BlankScreen
+	call Pokedex_ClearVRAMForMoveDex
 	call LoadStandardFont ; the Pokedex inverts it
 	call LoadFontsBattleExtra
 	farcall LoadOW_BGPal7
 	call FadePalettes
 	farcall OpenAllMovesDetailsScreen
 	pop af
+	ldh [hWX], a
+	pop af
 	ldh [hSCX], a
-; reload the Pokedex graphics and come back to this screen on Move Dex
+; reload the Pokedex graphics and come back to this screen on Move Dex,
+; drawing it while the screen is black (as between other Pokedex screens)
 	farcall BlankScreen
 	call Pokedex_LoadAllGFX
+	call Pokedex_BlackOutBG
 	farcall DrawDexEntryScreenRightEdge
 	ld a, DEXSTATE_OPTION_SCR
 	ld [wJumptableIndex], a
@@ -3616,6 +3626,27 @@ Pokedex_LoadAnyFootprint:
 	ld hl, vTiles2 tile $6d ; $62 is vanilla location for footprints
 	lb bc, BANK(Footprints), 4
 	jmp Request1bpp
+
+Pokedex_ClearVRAMForMoveDex:
+; The Move Dex previews shake and scroll the whole BG map and use the window,
+; so blank both maps (tiles and attributes) and the Pokedex's tiles $00-$30.
+	call DisableLCD
+	ld hl, vBGMap0
+	ld bc, vBGMap1 + BG_MAP_WIDTH * BG_MAP_HEIGHT - vBGMap0
+	ld a, " "
+	call ByteFill
+	ld a, 1
+	ldh [rVBK], a
+	ld hl, vBGMap0
+	ld bc, vBGMap1 + BG_MAP_WIDTH * BG_MAP_HEIGHT - vBGMap0
+	ld a, PAL_BG_TEXT
+	call ByteFill
+	xor a
+	ldh [rVBK], a
+	ld hl, vTiles2
+	ld bc, $31 tiles
+	call ByteFill
+	jmp EnableLCD
 
 Pokedex_LoadAllGFX:
 	call DisableLCD

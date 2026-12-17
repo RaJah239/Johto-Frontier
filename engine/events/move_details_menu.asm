@@ -303,6 +303,7 @@ MoveDetailsMenu_PrintPP:
 	ret
 
 DEF MOVE_DETAILS_ICON_PAL EQU 6 ; the screen only uses palette 7
+DEF MOVE_DETAILS_CONTACT_PAL EQU 4
 
 MoveDetailsMenu_PrintMoveDetails:
 	xor a
@@ -338,6 +339,8 @@ MoveDetailsMenu_PrintMoveDetails:
 	ld e, 1
 	ld c, 5 ; palette 5 is free on this screen
 	farcall MoveStatBadges_Stage
+	ld c, MOVE_DETAILS_CONTACT_PAL
+	farcall MoveStatBadges_ContactPalette
 
 	ld a, [wMenuSelection]
 	ld bc, MOVE_LENGTH

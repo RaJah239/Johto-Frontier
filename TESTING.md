@@ -272,7 +272,14 @@ Pokédex option screen with Select, with and without Unown Mode. The modes are
 one blank row apart and Move Dex is last. Choosing Move Dex opens the move list
 (hSCX 0); closing it, after a preview too, redraws the option screen with the
 cursor still on Move Dex, and the Pokédex main screen still works afterwards.
-Colours are only checked by screenshot by hand.
+Rendered frames are checked: opening fades to white with no black flash, and
+closing shows only plain white or black frames before the finished option
+screen (no Move Dex palettes on its borders). The Move Dex starts with both BG
+maps blank (the previews' shakes and window showed Pokédex tiles) and `hWX` 7.
+The contact icon on a move details page has its own palette with the physical
+colours, for Drain Kiss (special) as for Drain Punch. The party Moves screen
+gets the same palette (4) but is not tested; battle, the TM pocket and the
+Battle Plaza menus still draw it in the move icons' colours.
 
 The harness in `tests/emulator/harness.py` provides `press`, `tick`, `until`,
 `read`, `write`, `symbol`, `hook`, `save_state`, `load_state`, and `screenshot`.

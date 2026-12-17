@@ -107,6 +107,106 @@ def test_move_dex_is_last_and_returns_to_options(option_case):
         assert game.read("wJumptableIndex")[0] == DEXSTATE_UPDATE_OPTION_SCR
 
 
+def frame(game):
+    game.gb.tick(1, True)
+    return game.gb.screen.image.convert("RGB")
+
+
+def colors(image):
+    return {c for _, c in image.getcolors(160 * 144)}
+
+
+BLACK = (0, 0, 0)
+
+
+def test_move_dex_fades_in_without_flashes(options_state):
+    # Regression: the screen went black, white, black again, then the list.
+    with Game() as game:
+        game.load_state(options_state)
+        for _ in range(3):
+            game.press("down", 2, 10)
+        game.hook("OpenAllMovesDetailsScreen")
+        game.gb.button_press("a")
+        frames = []
+        while "OpenAllMovesDetailsScreen" not in game.hits:
+            frames.append(colors(frame(game)))
+            if len(frames) == 2:
+                game.gb.button_release("a")
+            assert len(frames) < 300
+        assert all(c != {BLACK} for c in frames)
+        # it ends on a plain white screen, as from the bag
+        assert len(frames[-1]) == 1 and frames[-1] != {BLACK}
+
+
+def test_move_dex_starts_with_blank_bg_maps(options_state):
+    # Regression: the previews' screen shakes and window showed Pokédex
+    # tiles left in the hidden columns and the window map.
+    with Game() as game:
+        game.load_state(options_state)
+        open_move_dex(game)
+        m = game.gb.memory
+        assert m[game.symbol("hWX")[1]] == 7
+        for row in range(32):
+            base = 0x9800 + row * 32
+            assert all(m[0, base + x] == BLANK for x in range(20, 32)), row
+            assert all(m[0, 0x9C00 + row * 32 + x] == BLANK for x in range(32)), row
+
+
+def test_move_dex_closes_without_stray_colors(options_state):
+    # Regression: the option screen was drawn with the Move Dex's palettes
+    # (blue and red borders) before its own were set.
+    with Game() as game:
+        game.load_state(options_state)
+        open_move_dex(game)
+        game.hook("Pokedex_InitOptionScreen.keep_cursor")
+        game.gb.button_press("b")
+        shots = []
+        for i in range(120):
+            shots.append(frame(game))
+            if i == 2:
+                game.gb.button_release("b")
+        final = shots[-1].tobytes()
+        assert "Pokedex_InitOptionScreen.keep_cursor" in game.hits
+        reached = False
+        for shot in shots[3:]:
+            if shot.tobytes() == final:
+                reached = True
+            elif reached:
+                continue  # the blinking cursor
+            else:
+                assert len(colors(shot)) == 1  # plain white or black
+        assert reached
+
+
+def rgb(r, g, b):
+    return (r | g << 5 | b << 10).to_bytes(2, "little")
+
+
+PHYSICAL_COLORS = rgb(31, 28, 0) + rgb(27, 4, 2)  # gfx/battle/categories.pal
+CONTACT_COL, CONTACT_ROW = 16, 13
+DRAIN_KISS_PAGE = 10  # right presses: Drain Kiss (special, contact) on top
+DRAIN_KISS, DRAIN_PUNCH = 0x33, 0x34
+
+
+def test_contact_icon_has_physical_colors(options_state):
+    # Regression: a special contact move's contact icon took the special
+    # category's colors (blue for Drain Kiss).
+    with Game() as game:
+        game.load_state(options_state)
+        open_move_dex(game)
+        for _ in range(DRAIN_KISS_PAGE):
+            game.press("right", 2, 8)
+        game.tick(30)
+        for move in (DRAIN_KISS, DRAIN_PUNCH):
+            assert game.read("wMenuSelection")[0] == move
+            attr = game.symbol("wAttrmap")[1] + CONTACT_ROW * SCREEN_WIDTH + CONTACT_COL
+            pal = game.gb.memory[attr] & 7
+            assert pal == 4
+            pals = game.read("wBGPals1", 64)
+            assert pals[pal * 8 + 2:pal * 8 + 6] == PHYSICAL_COLORS
+            game.press("down", 2, 30)
+
+
 def test_move_dex_preview_returns_to_list(options_state):
     with Game() as game:
         game.load_state(options_state)
