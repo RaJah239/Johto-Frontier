@@ -911,12 +911,13 @@ AI_Smart_Spikes:
 	; fallthrough
 
 AI_Smart_Hazards:
-; Don't use if enemy has rapid spin or defog
-	ld a, [wCurPlayerMove]
-	cp RAPID_SPIN
-	jmp z, StandardDiscourage
-	cp DEFOG
-	jmp z, StandardDiscourage
+; Don't use if player has Rapid Spin or Defog
+	ld b, EFFECT_RAPID_SPIN
+	call PlayerHasMoveEffect
+	jmp c, StandardDiscourage
+	ld b, EFFECT_DEFOG
+	call PlayerHasMoveEffect
+	jmp c, StandardDiscourage
 
 ; don't use if player has only one pokemon left
 	push hl
