@@ -150,7 +150,7 @@ PartyMenu_InitAnimatedMonIcon:
 	ret z
 	ld hl, SPRITEANIMSTRUCT_ANIM_SEQ_ID
 	add hl, bc
-	ld [hl], SPRITE_ANIM_FUNC_NULL
+	ld [hl], SPRITE_ANIM_FUNC_PARTY_MON_SELECTED ; still, but shifts right under the cursor
 	ret
 
 PartyMonIconHoldsStill:
@@ -717,7 +717,7 @@ UnfreezeMonIcons:
 	call PartyMonIconHoldsStill
 	ld a, SPRITE_ANIM_FUNC_PARTY_MON
 	jr z, .set
-	ld a, SPRITE_ANIM_FUNC_NULL
+	ld a, SPRITE_ANIM_FUNC_PARTY_MON_SELECTED
 .set
 	ld c, l
 	ld b, h
