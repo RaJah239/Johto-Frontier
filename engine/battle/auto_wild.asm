@@ -14,7 +14,7 @@ DEF AUTOWILD_PARTY_FRAMES  EQU 30 ; the party menu needs a while to load
 DEF AUTOWILD_SUBMENU_FRAMES EQU 12 ; the Switch/Stats menu needs a moment
 DEF AUTOWILD_YESNO_FRAMES  EQU 12 ; the Yes/No box needs a moment
 DEF AUTOWILD_STRUGGLE      EQU 2 * AUTOWILD_MAX_STEPS + 1 ; stream index
-DEF AUTOWILD_RUN_FRAMES    EQU 1 ; with the menu loop's own frames, 5 frames between each cursor move on the way to RUN
+DEF AUTOWILD_RUN_FRAMES    EQU 1 ; with the menu loop's own frames, 5 frames on RUN before it is pressed
 
 AutoWild_BattleStart::
 ; Arm the AI for this battle: option on, ordinary wild battle, no link.
@@ -131,7 +131,7 @@ AutoWild_StartMenu::
 	ld a, [wAutoWildRun]
 	and a
 	jr z, .not_run
-	ld a, 1 ; FIGHT, where the cursor starts
+	ld a, 4 ; RUN: the cursor starts on it
 	ld [wBattleMenuCursorPosition], a
 	ld hl, AutoWild_RunStream
 	ld a, BANK(AutoWild_Streams)
@@ -468,11 +468,7 @@ ENDM
 	db -1
 
 AutoWild_RunStream:
-	; slowly: FIGHT, down to PKMN, right to RUN, and press it
-	db NO_INPUT, AUTOWILD_RUN_FRAMES
-	db D_DOWN, 0
-	db NO_INPUT, AUTOWILD_RUN_FRAMES
-	db D_RIGHT, 0
+	; the cursor starts on RUN: press it
 	db NO_INPUT, AUTOWILD_RUN_FRAMES
 	db A_BUTTON, 0
 	db -1

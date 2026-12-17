@@ -230,7 +230,7 @@ def test_run_setting_is_saved_with_the_options(town_state):
         assert option_state(game) == (AUTO_WILD, 0)
 
 
-def test_run_mode_walks_the_cursor_slowly_and_runs_away(town_state):
+def test_run_mode_starts_on_run_and_runs_away(town_state):
     with Game() as game:
         game.load_state(town_state)
         lead_moves(game, (GROWL, TACKLE, HYPER_BEAM, GROWL))
@@ -251,13 +251,11 @@ def test_run_mode_walks_the_cursor_slowly_and_runs_away(town_state):
             frames += 1
         assert game.read("wBattleMode") == b"\x00", "it ran away"
         assert pp(game) == [10, 10, 10, 10]  # it never fought
-        # FIGHT (row 1, column 1), down to PKMN, right to RUN, then RUN is chosen
+        # the cursor starts on RUN (row 2, column 2) and never visits FIGHT or PKMN
         cells = [state[1:] for state, _ in cursor if state[1]]
-        assert cells == [(1, 1), (2, 1), (2, 2), (3, 2)], cursor
+        assert cells[0] == (2, 2), cursor
+        assert (1, 1) not in cells and (2, 1) not in cells, cursor
         assert cursor[-1][0][0] == 4, cursor  # RUN
-        # each cursor move, and the press on RUN, comes 5 frames after the last
-        starts = [f for state, f in cursor if state[1]]
-        assert [b - a for a, b in zip(starts, starts[1:])] == [5, 5, 5], cursor
 
 
 def test_run_mode_takes_over_on_any_button(town_state):
