@@ -19,7 +19,7 @@ DebugMenuScript::
 	ifequal 6, .UnlockFlags
 	ifequal 7, .UnownViewer
 	ifequal 8, .ViewAnimations
-	endtext
+	sjump .menu
 
 .MenuHeader:
 	db MENU_BACKUP_TILES ; flags
@@ -262,7 +262,7 @@ DebugMenuScript::
 	setflag ENGINE_MINERALBADGE
 	setflag ENGINE_GLACIERBADGE
 	setflag ENGINE_RISINGBADGE
-	endtext
+	sjump .menu
 
 .FillPokedex
 	special FillPokedex
@@ -273,7 +273,7 @@ DebugMenuScript::
 	waitbutton
 	playsound SFX_1ST_PLACE
 	waitsfx
-	endtext
+	sjump .menu
 
 .UnlockFlags
 	loadmenu .UnlockFlagsMenuHeader
