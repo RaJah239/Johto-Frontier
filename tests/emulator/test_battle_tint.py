@@ -36,13 +36,23 @@ def battle_tint(game, time_of_day, options5):
     return game.read("wBattleTint")[0], game.read("wBattleWeather")[0]
 
 
-def palette_color0(game, tint, weather):
+def palette_color0(game, tint, weather,
+                   routine="LoadBattlePalette_Tint_Col1_Col2_Black"):
     game.write("wBattleTint", bytes((tint,)))
     game.write("wBattleWeather", bytes((weather,)))
     bank, address = game.symbol("wBGPals1")
-    call_rom_routine(game, "LoadPalette_White_Col1_Col2_Black",
+    call_rom_routine(game, routine,
                      de=address, hl=game.symbol("ExpBarPalette")[1],
                      wram_bank=bank)
+    return bytes(game.gb.memory[bank, address:address + 2])
+
+
+def custom_palette_color0(game, index):
+    game.write("wBattleTint", bytes((TINT_NIGHT,)))
+    game.write("wBattleWeather", bytes((WEATHER_NONE,)))
+    bank, address = game.symbol("wBGPals1")
+    call_rom_routine(game, "CopyCustomBattlePalette", bc=index << 8,
+                     de=address, wram_bank=bank)
     return bytes(game.gb.memory[bank, address:address + 2])
 
 
@@ -85,6 +95,28 @@ def test_move_info_box_is_not_tinted(town_state):
         assert attr_pal(game, 5, 9) == PAL_PLAYER
 
 
+def test_ability_banner_tip_keeps_the_picture_palette(town_state):
+    # the band's text is white on the textbox palette, but its tip (no text)
+    # keeps the picture's palette, so the background around it stays tinted
+    PAL_ENEMY, PAL_ENEMY_HP, PAL_TEXT = 1, 2, 7
+    seen = []
+
+    def record(_):
+        seen.append([[attr_pal(game, x, y) for x in range(10, 20)] for y in (3, 4)])
+
+    with Game() as game:
+        game.load_state(town_state)
+        game.gb.hook_register(*game.symbol("AbilityPopup_DrawText"), record, None)
+        start_wild_battle(game, enemy_species=0xDA)  # SALAMENCE: Intimidate
+        assert seen
+        # the enemy's band comes from the right: its tip is the first column,
+        # over the enemy's picture and HUD palettes (both tinted)
+        tip = [attr_pal(game, 10, y) for y in (3, 4)]
+        assert tip == [PAL_ENEMY_HP, PAL_ENEMY]
+        for row, pal in zip(seen[0], tip):
+            assert row == [pal] + [PAL_TEXT] * 9
+
+
 def test_battle_tint_defaults_on():
     with Game() as game:
         reach_town(game)
@@ -117,3 +149,34 @@ def test_battle_palette_color0():
         assert palette_color0(game, TINT_NIGHT, WEATHER_SNOW_END) == rgb15(NIGHT)
         # option Off (no tint), or outside battle: never tinted
         assert palette_color0(game, TINT_NONE, WEATHER_RAIN) == rgb15(WHITE)
+
+
+def test_screens_opened_from_battle_are_not_tinted():
+    # stats, moves, Pokedex... share this loader: it stays white mid-battle
+    with Game() as game:
+        reach_town(game)
+        game.tick(60)
+        for tint, weather in ((TINT_NIGHT, WEATHER_NONE), (TINT_DAY, WEATHER_RAIN)):
+            assert palette_color0(game, tint, weather,
+                                  "LoadPalette_White_Col1_Col2_Black") == rgb15(WHITE)
+        # the info screen's party page: palette 0 shows the healthy mons'
+        # empty status icon cells
+        game.write("wBattleTint", bytes((TINT_NIGHT,)))
+        bank, address = game.symbol("wBGPals1")
+        game.gb.memory[bank, address:address + 2] = list(rgb15(NIGHT))
+        call_rom_routine(game, "LoadPartyInfoHPPals", wram_bank=bank)
+        assert battle_color0s(game)[:4] == [rgb15(WHITE)] * 4
+
+
+def test_animation_palettes_keep_the_tint():
+    # a stat change's colour over the user's picture keeps the tinted background;
+    # a custom palette with its own colour 0 keeps it
+    with Game() as game:
+        reach_town(game)
+        game.tick(60)
+        table = game.read("CustomBattlePalettes", 8 * 16)
+        white = [i for i in range(16) if table[8 * i:8 * i + 2] == rgb15(WHITE)]
+        other = [i for i in range(16) if table[8 * i:8 * i + 2] != rgb15(WHITE)]
+        assert white and other
+        assert custom_palette_color0(game, white[-1]) == rgb15(NIGHT)
+        assert custom_palette_color0(game, other[0]) == table[8 * other[0]:8 * other[0] + 2]

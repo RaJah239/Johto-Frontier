@@ -321,15 +321,31 @@ BattleTintColors:
 	dw PALRGB_SNOW
 	assert (@ - BattleTintColors) / 2 == WEATHER_SNOW + 2
 
+LoadBattlePalette_Tint_Col1_Col2_Black:
+; Like LoadPalette_White_Col1_Col2_Black, but color 0 is the battle's time of
+; day / weather tint. Only for the battle screen's own palettes: menus and
+; screens opened from battle (stats, moves, Pokedex...) stay white.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	call WriteBattleColor0
+	jr LoadPalette_White_Col1_Col2_Black.colors
+
 LoadPalette_White_Col1_Col2_Black:
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBGPals1)
 	ldh [rSVBK], a
 
-; Color 0 is white, or the battle's time of day / weather tint.
-	call WriteBattleColor0
+	ld a, LOW(PALRGB_WHITE)
+	ld [de], a
+	inc de
+	ld a, HIGH(PALRGB_WHITE)
+	ld [de], a
+	inc de
 
+.colors
 	ld c, 2 * PAL_COLOR_SIZE
 .loop
 	ld a, [hli]
@@ -467,13 +483,15 @@ CGB_ApplyPartyMenuHPPals:
 
 LoadPartyInfoHPPals::
 ; BG palettes 1-3 = HP green, yellow and red, for the battle info party bars.
+; Palette 0 (the player's picture, tinted) is shown by the healthy mons'
+; empty status icon cells: give it a white color 0 too.
 	ld hl, .Pals
-	ld de, wBGPals1 palette 1
-	ld c, 3
+	ld de, wBGPals1
+	ld c, 4
 	jmp CopyPalettes
 
 .Pals:
-	dw PREDEFPAL_HP_GREEN, PREDEFPAL_HP_YELLOW, PREDEFPAL_HP_RED
+	dw PREDEFPAL_HP_GREEN, PREDEFPAL_HP_GREEN, PREDEFPAL_HP_YELLOW, PREDEFPAL_HP_RED
 
 LoadDexGridMonPalette::
 ; Grid Pokedex: the normal palette of species a (white, 2 colours, black) at de.

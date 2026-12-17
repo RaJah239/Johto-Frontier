@@ -121,11 +121,11 @@ SetDefaultBattlePalette:
 
 SetBattlePal_Player:
 	call GetBattlemonBackpicPalettePointer
-	jmp LoadPalette_White_Col1_Col2_Black
+	jmp LoadBattlePalette_Tint_Col1_Col2_Black
 
 SetBattlePal_Enemy:
 	call GetEnemyFrontpicPalettePointer
-	jmp LoadPalette_White_Col1_Col2_Black
+	jmp LoadBattlePalette_Tint_Col1_Col2_Black
 
 SetBattlePal_EnemyHP:
 	ld a, [wEnemyHPPal]
@@ -141,15 +141,15 @@ SetBattlePal_HP:
 	add hl, hl
 	ld bc, HPBarPals
 	add hl, bc
-	jmp LoadPalette_White_Col1_Col2_Black
+	jmp LoadBattlePalette_Tint_Col1_Col2_Black
 
 SetBattlePal_Exp:
 	ld hl, ExpBarPalette
-	jmp LoadPalette_White_Col1_Col2_Black
+	jmp LoadBattlePalette_Tint_Col1_Col2_Black
 
 SetBattlePal_Icons:
     ld hl, BattleIconsPalette
-	jmp LoadPalette_White_Col1_Col2_Black
+	jmp LoadBattlePalette_Tint_Col1_Col2_Black
 
 SetBattlePal_Status:
 	farjp LoadBattleStatusIconPals
@@ -865,7 +865,7 @@ PokedexGrayPalette:
 
 PokedexGenderPalettes:
 ; PokedexLightPalette with the text (the dex font is inverted: color 0) blue
-; for "♂" and red for "♀"
+; for "â™‚" and red for "â™€"
 	RGB  4, 17, 31
 	RGB 26, 10,  6
 	RGB 23, 23, 23
@@ -877,7 +877,7 @@ PokedexGenderPalettes:
 	RGB 31, 31, 31
 
 PokedexShinyPalette:
-; the same for the shiny star ("<DEX_⁂>", drawn in color 0 too): gold
+; the same for the shiny star ("<DEX_â‚>", drawn in color 0 too): gold
 	RGB 31, 25,  0
 	RGB 26, 10,  6
 	RGB 23, 23, 23

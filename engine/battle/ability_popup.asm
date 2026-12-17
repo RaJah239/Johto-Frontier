@@ -131,6 +131,31 @@ ShowAbilityPopupCore:
 	inc de
 	dec c
 	jr nz, .text_pal
+	; the band's tip (the player's last column, the enemy's first) has no
+	; text: it keeps the picture's palette, whose color 0 is the battle tint
+	ld a, [wAbilityPopupSide]
+	and a
+	ld hl, wAbilityPopupSavedAttrs + ABILITY_SLIDE_WIDTH - 1
+	jr z, .got_tip
+	ld hl, wAbilityPopupSavedAttrs
+.got_tip
+	ld de, wAbilityPopupNewAttrs - wAbilityPopupSavedAttrs
+	ld b, ABILITY_SLIDE_HEIGHT
+.tip_pal
+	ld a, [hl]
+	or VRAM_BANK_1 | PRIORITY
+	push hl
+	add hl, de
+	ld [hl], a
+	pop hl
+	ld a, l
+	add ABILITY_SLIDE_WIDTH
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	dec b
+	jr nz, .tip_pal
 	ld de, wAbilityPopupNewTiles
 	call AbilityPopup_WriteRegion
 
