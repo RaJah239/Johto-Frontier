@@ -1546,17 +1546,10 @@ AI_Smart_ParalyzeTarget:
 
 AI_Smart_BrickBreak:
 ; brick break
-; 90% chance to greatly encourage this move if the player used LIGHT_SCREEN or REFLECT.
-
-	; Load the player's field conditions
-	ld a, [wPlayerMoveStruct + MOVE_ANIM]
-	cp LIGHT_SCREEN
-	call z, .encourage
-	cp REFLECT
-	ret nz
-	; fallthrough
-
-.encourage
+; 90% chance to greatly encourage this move if the player has LIGHT_SCREEN or REFLECT up.
+	ld a, [wPlayerScreens]
+	and (1 << SCREENS_LIGHT_SCREEN) | (1 << SCREENS_REFLECT)
+	ret z
 	call AI_90_10
 	ret c
 	dec [hl]
