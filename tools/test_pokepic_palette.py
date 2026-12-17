@@ -1,9 +1,18 @@
 """Check that a Surf Pokepic keeps nearby object colors during its message."""
 
 import argparse
+import re
 from pathlib import Path
 
 from test_save_compat import Game
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def preferred_weather_pal_slot():
+    """PREFERRED_WEATHER_PAL_SLOT: the weather takes it while no object uses it."""
+    text = (ROOT / "constants" / "sprite_data_constants.asm").read_text()
+    return int(re.search(r"DEF PREFERRED_WEATHER_PAL_SLOT\s+EQU\s+(\d+)", text).group(1))
 
 
 def check(rom):
@@ -43,7 +52,8 @@ def check(rom):
         setup += [opcode("callasm"), bank, address & 255, address >> 8]
     queue(setup + [opcode("end")])
     gb.tick(45, False)
-    assert game.read("wWeatherPalSlot", 1) == bytes([2])
+    # Route 12's objects use slots 0 and 1, so the weather gets its preferred slot.
+    assert game.read("wWeatherPalSlot", 1) == bytes([preferred_weather_pal_slot()])
     assert game.read("wLoadedObjPal0", 2) == bytes([0, 3])
 
     expected = game.read("wOBPals1", 16)[8:16]
