@@ -758,7 +758,7 @@ def test_trainer_ai_favors_recovery_at_critical_hp(town_state):
         assert recover_score < tackle_score, (recover_score, tackle_score)
 
 
-TACKLE, STONE_EDGE, SURF, FIRE_BLAST = 0xDE, 0xD1, 0xDA, 0x41
+TACKLE, STONE_EDGE, SURF, FIRE_BLAST, RETURN = 0xDE, 0xD1, 0xDA, 0x41, 0xA4
 GROWL, SWORDS_DANCE, TOXIC = 0x53, 0xDD, 0xE9
 NORMAL, FIGHTING, GRASS = 0x00, 0x01, 0x16
 MSIM_MAX_TURNS = 32
@@ -895,6 +895,46 @@ def test_sim_status_move_hit_chance_uses_its_own_run_turns(town_state):
     assert toxic, calls
     for _, run_turns, turns in toxic:
         assert run_turns == turns, calls
+
+
+def test_ai_return_uses_happiness_power(town_state):
+    # Enemy Return: at max happiness (255 -> 102 power) it out-damages Tackle
+    # and wins a 1HKO race; at 0 happiness (1 power) Tackle out-damages it.
+    _, dmg_max = trainer_ai_turn(
+        town_state, (RETURN, TACKLE), enemy_type=NORMAL,
+        on_choose=lambda game: game.write("wEnemyMonHappiness", b"\xff"))
+    assert dmg_max[RETURN] > dmg_max[TACKLE], dmg_max
+    choice_max, _ = trainer_ai_turn(
+        town_state, (RETURN, TACKLE), enemy_type=NORMAL,
+        hp=dmg_max[TACKLE] + 1,
+        on_choose=lambda game: game.write("wEnemyMonHappiness", b"\xff"))
+    assert choice_max == RETURN
+
+    _, dmg_min = trainer_ai_turn(
+        town_state, (RETURN, TACKLE), enemy_type=NORMAL,
+        on_choose=lambda game: game.write("wEnemyMonHappiness", b"\x00"))
+    assert dmg_min[RETURN] < dmg_min[TACKLE], dmg_min
+    choice_min, _ = trainer_ai_turn(
+        town_state, (RETURN, TACKLE), enemy_type=NORMAL,
+        hp=dmg_min[TACKLE],
+        on_choose=lambda game: game.write("wEnemyMonHappiness", b"\x00"))
+    assert choice_min == TACKLE
+
+    # Player Return evaluated by AI damage race scales with wBattleMonHappiness.
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleMonMoves", bytes((RETURN, 0, 0, 0)))
+        game.write("wBattleMonPP", b"\x14\x00\x00\x00")
+        game.write("wBattleMonHappiness", b"\xff")
+        call_rom_routine(game, "DamageRace_PlayerMaxDamage")
+        player_max = (game.gb.register_file.B << 8) | game.gb.register_file.C
+
+        game.write("wBattleMonHappiness", b"\x00")
+        call_rom_routine(game, "DamageRace_PlayerMaxDamage")
+        player_min = (game.gb.register_file.B << 8) | game.gb.register_file.C
+
+        assert player_max > player_min * 2, (player_max, player_min)
 
 
 def test_ai_speed_down_score_tracks_relative_speed(town_state):

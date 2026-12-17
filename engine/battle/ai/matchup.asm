@@ -1439,8 +1439,13 @@ MSim_LoadCandidate:
 	ld bc, MON_DVS
 	add hl, bc
 	ld de, wEnemyMonDVs
-	ld bc, 2 + NUM_MOVES + 1 ; DVs, PP, happiness
+	ld bc, 2 + NUM_MOVES ; DVs, PP
 	call CopyBytes
+
+	; Trainer mons battle at max happiness (see core.asm).
+	ld a, $ff
+	ld [wEnemyMonHappiness], a
+
 	pop hl
 	push hl
 	ld bc, MON_LEVEL

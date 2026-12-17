@@ -2743,6 +2743,13 @@ BattleCommand_DamageCalc:
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
 
+; Return's power comes from the user's happiness.
+	cp EFFECT_RETURN
+	jr nz, .not_return
+	call BattleCommand_HappinessPower
+	jr .not_dream_eater
+
+.not_return
 ; Explosion halves defense
 	cp EFFECT_EXPLOSION
 	jr nz, .not_explosion
