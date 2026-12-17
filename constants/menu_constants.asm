@@ -108,7 +108,7 @@ DEF NUM_NAME_TYPES EQU const_value
 
 ; Start menu slots (engine/menus/start_menu.asm), in the default order.
 ; Each slot shows one entry when it's unlocked; Save and Quit share a slot,
-; and Exit, Warp and Give Up share one.
+; and Exit, Warp and Give Up share one. Debug is only in the debug ROM.
 	const_def
 	const SMSLOT_POKEDEX
 	const SMSLOT_POKEMON
@@ -118,5 +118,8 @@ DEF NUM_NAME_TYPES EQU const_value
 	const SMSLOT_SAVE
 	const SMSLOT_OPTION
 	const SMSLOT_MODS
+if DEF(_DEBUG)
+	const SMSLOT_DEBUG
+endc
 	const SMSLOT_EXIT
 DEF NUM_START_MENU_SLOTS EQU const_value

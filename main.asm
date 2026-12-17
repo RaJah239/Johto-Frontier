@@ -769,3 +769,9 @@ INCLUDE "engine/overworld/cooldown.asm"
 
 SECTION "Huffman Text", ROMX
 INCLUDE "engine/text/huffman.asm"
+
+
+if DEF(_DEBUG)
+SECTION "Debug Menu", ROMX
+INCLUDE "engine/menus/debug_menu.asm"
+endc

@@ -757,6 +757,19 @@ NEXTU
 ; debug color picker
 	ds 9
 
+if DEF(_DEBUG)
+NEXTU
+; debug Give #mon / Give Item editor (engine/debug/debug_menu.asm)
+wDebugGiveTable:: dw ; the rows being edited
+wDebugGiveNumRows:: db
+wDebugGiveCursor:: db
+wDebugGiveSpecies:: db
+wDebugGiveLevel:: db
+wDebugGiveItem:: db
+wDebugGiveQuantity:: db
+wDebugGiveMoves:: ds NUM_MOVES
+endc
+
 ENDU
 
 ; This union spans 280 bytes.

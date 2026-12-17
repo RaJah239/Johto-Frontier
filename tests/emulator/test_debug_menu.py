@@ -1,0 +1,183 @@
+"""The debug ROM's start menu Debug entry (right above Exit) and its Give #mon and
+Give Item editors (engine/menus/debug_menu.asm). The normal ROM has no Debug entry."""
+
+import pytest
+
+from harness import ROOT, Game
+from test_battle import town_state  # noqa: F401 (fixture)
+
+DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
+needs_debug_rom = pytest.mark.skipif(not DEBUG_ROM.exists(), reason="debug ROM not built")
+
+STARTMENUITEM_EXIT = 6
+STARTMENUITEM_DEBUG = 12
+MOVE_PP, MOVE_LENGTH = 5, 7
+
+
+def visible_entries(game):
+    items = game.read("wMenuItemsList", 16)
+    return list(items[1:1 + items[0]])
+
+
+def new_debug_game(game):
+    """A new game in the debug ROM, up to its first overworld frame."""
+    for name in ("_TitleScreen", "MainMenuJoypadLoop", "NewGame", "PlayerEvents"):
+        game.hook(name)
+    game.until(lambda: "_TitleScreen" in game.hits, limit=4000, button="a")
+    game.until(lambda: "MainMenuJoypadLoop" in game.hits, limit=2000, button="start")
+    game.until(lambda: "NewGame" in game.hits, limit=2000, button="a")
+    game.until(lambda: "PlayerEvents" in game.hits, limit=9000, button="a")
+    game.tick(30)
+
+
+def open_debug_menu(game):
+    game.press("start", 2, 60)
+    entries = visible_entries(game)
+    assert entries[-2:] == [STARTMENUITEM_DEBUG, STARTMENUITEM_EXIT]
+    for _ in range(entries.index(STARTMENUITEM_DEBUG) + 1 - game.read("wMenuCursorY")[0]):
+        game.press("down", 2, 12)
+    game.press("a", 2, 90)  # the Debug menu
+
+
+def open_editor(game, downs):
+    """Pick the Debug menu's entry `downs` below Give #mon; wait for the editor."""
+    open_debug_menu(game)
+    for _ in range(downs):
+        game.press("down", 2, 12)
+    game.hook("DebugGive_Draw")
+    game.hits.discard("DebugGive_Draw")
+    game.press("a", 2, 0)
+    game.until(lambda: "DebugGive_Draw" in game.hits, limit=300)
+    game.tick(20)
+
+
+def step(game, button, times=1, select=False):
+    if select:
+        game.gb.button_press("select")
+    for _ in range(times):
+        game.press(button, 2, 12)
+    if select:
+        game.gb.button_release("select")
+        game.tick(4)
+
+
+def move_pp(game, move):
+    bank, moves = game.symbol("Moves")
+    return game.gb.memory[bank, moves + (move - 1) * MOVE_LENGTH + MOVE_PP]
+
+
+def party_mon(game, slot, field, length=1):
+    size = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
+    bank, address = game.symbol(f"wPartyMon1{field}")
+    start = address + slot * size
+    return bytes(game.gb.memory[bank, start:start + length])
+
+
+def test_no_debug_entry_in_the_normal_rom(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.press("start", 2, 60)
+        assert STARTMENUITEM_DEBUG not in visible_entries(game)
+        assert visible_entries(game)[-1] == STARTMENUITEM_EXIT
+
+
+@needs_debug_rom
+def test_give_mon_with_chosen_level_item_and_moves():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        assert game.read("wPartyCount")[0] == 0
+        open_editor(game, 0)  # Give #mon
+        assert game.read("wDebugGiveNumRows")[0] == 7
+
+        step(game, "right", 3)                 # species 1 -> 4
+        step(game, "right", select=True)       # +10 -> 14
+        step(game, "down")
+        step(game, "left")                     # level 50 -> 49
+        step(game, "down")
+        step(game, "right")                    # held item 1
+        step(game, "down")
+        step(game, "right", 2)                 # move 1: 2
+        step(game, "down")
+        step(game, "left")                     # move 2: wraps to the last move
+        assert game.read("wDebugGiveSpecies")[0] == 14
+        assert game.read("wDebugGiveLevel")[0] == 49
+        assert game.read("wDebugGiveItem")[0] == 1
+        moves = game.read("wDebugGiveMoves", 4)
+        assert moves[0] == 2 and moves[1] > 2 and moves[2:] == b"\x00\x00"
+
+        # up from the top row wraps to the bottom one
+        step(game, "up", 4)
+        assert game.read("wDebugGiveCursor")[0] == 0
+        step(game, "up")
+        assert game.read("wDebugGiveCursor")[0] == 6
+        step(game, "down")
+
+        game.press("a", 2, 60)  # give
+        assert game.read("wPartyCount")[0] == 1
+        assert game.read("wPartySpecies", 2) == bytes((14, 0xFF))
+        assert party_mon(game, 0, "Level")[0] == 49
+        assert party_mon(game, 0, "Item")[0] == 1
+        assert party_mon(game, 0, "Moves", 4) == moves
+        assert party_mon(game, 0, "PP", 4) == bytes((move_pp(game, moves[0]),
+                                                     move_pp(game, moves[1]), 0, 0))
+        assert game.read("wScriptVar")[0] == 1
+
+
+@needs_debug_rom
+def test_give_mon_without_moves_keeps_its_learnset_and_b_gives_nothing():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        open_editor(game, 0)
+        game.press("a", 2, 60)  # species 1, level 50, no moves picked
+        assert game.read("wPartyCount")[0] == 1
+        assert party_mon(game, 0, "Moves")[0] != 0
+        assert party_mon(game, 0, "PP")[0] == move_pp(game, party_mon(game, 0, "Moves")[0])
+
+        game.press("a", 2, 60)  # the text: back to the Debug menu
+        game.hits.discard("DebugGive_Draw")
+        game.press("a", 2, 0)   # Give #mon again
+        game.until(lambda: "DebugGive_Draw" in game.hits, limit=300)
+        game.tick(20)
+        game.press("b", 2, 60)
+        assert game.read("wPartyCount")[0] == 1
+        assert game.read("wScriptVar")[0] == 0
+
+
+@needs_debug_rom
+def test_give_item_with_quantity():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        open_editor(game, 1)  # Give Item
+        assert game.read("wDebugGiveNumRows")[0] == 2
+        step(game, "right")                # item 2
+        step(game, "down")
+        step(game, "right", select=True)   # quantity 1 -> 11
+        step(game, "right")                # 12
+        assert game.read("wDebugGiveQuantity")[0] == 12
+        game.press("a", 2, 60)
+        assert game.read("wScriptVar")[0] == 1
+        found = []
+        for pocket in ("wNumItems", "wNumBalls", "wNumFruits", "wNumBattles"):
+            data = game.read(pocket, 1 + 2 * 40)
+            pairs = [tuple(data[1 + 2 * i:3 + 2 * i]) for i in range(data[0])]
+            found += [qty for item, qty in pairs if item == 2]
+        assert found == [12]
+
+
+@needs_debug_rom
+def test_quantity_wraps_and_clamps():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        open_editor(game, 1)
+        step(game, "down")
+        step(game, "left")                 # 1 wraps to 99
+        assert game.read("wDebugGiveQuantity")[0] == 99
+        step(game, "right")                # 99 wraps to 1
+        assert game.read("wDebugGiveQuantity")[0] == 1
+        step(game, "left", select=True)    # 1 - 10 wraps to 99
+        step(game, "left", select=True)    # 89
+        step(game, "right", select=True)   # 99, clamped at the top
+        assert game.read("wDebugGiveQuantity")[0] == 99
+        step(game, "left")
+        step(game, "right", select=True)   # 98 + 10 clamps to 99
+        assert game.read("wDebugGiveQuantity")[0] == 99

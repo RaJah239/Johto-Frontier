@@ -148,4 +148,6 @@ if DEF(_DEBUG)
 	add_special SetAllUnownCaught
 	add_special FillPokedex
 	add_special SetDebugAnimationBattle
+	add_special DebugGiveMon
+	add_special DebugGiveItem
 endc

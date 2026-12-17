@@ -21,6 +21,9 @@ DEF START_MENU_CURSOR_X   EQU START_MENU_X + 1
 	const STARTMENUITEM_WARP     ; 9
 	const STARTMENUITEM_GIVEUP   ; 10
 	const STARTMENUITEM_MODS     ; 11
+if DEF(_DEBUG)
+	const STARTMENUITEM_DEBUG    ; 12
+endc
 
 StartMenu::
 	newfarcall PrepareWeatherForFullScreen
@@ -433,6 +436,9 @@ StartMenu::
 	dw StartMenu_Warp,     .WarpString
 	dw StartMenu_GiveUp,   .GiveUpString
 	dw StartMenu_Mods,     .ModsString
+if DEF(_DEBUG)
+	dw StartMenu_Debug,    .DebugString
+endc
 
 .PokedexString:  db "#dex@"
 .PartyString:    db "#mon@"
@@ -446,6 +452,9 @@ StartMenu::
 .WarpString:     db "Warp@"
 .GiveUpString:   db "Give Up@"
 .ModsString:     db "Mods@"
+if DEF(_DEBUG)
+.DebugString:    db "Debug@"
+endc
 
 .OpenMenu:
 	ld a, [wMenuSelection]
@@ -558,6 +567,9 @@ endr
 	dw .SlotSave
 	dw .SlotOption
 	dw .SlotMods
+if DEF(_DEBUG)
+	dw .SlotDebug
+endc
 	dw .SlotExit
 	assert @ - .SlotEntries == NUM_START_MENU_SLOTS * 2
 
@@ -616,6 +628,12 @@ endr
 	jr z, .locked
 	ld a, STARTMENUITEM_MODS
 	ret
+
+if DEF(_DEBUG)
+.SlotDebug:
+	ld a, STARTMENUITEM_DEBUG
+	ret
+endc
 
 .SlotExit:
 	; The Grand Gauntlet battle rooms have no warps of their own, so in
@@ -1164,6 +1182,15 @@ StartMenu_Mods:
 	call CloseSubmenu
 	xor a
 	ret
+
+if DEF(_DEBUG)
+StartMenu_Debug:
+	ld a, BANK(DebugMenuScript)
+	ld hl, DebugMenuScript
+	call FarQueueScript
+	ld a, 4 ; .ExitMenuRunScript
+	ret
+endc
 
 StartMenu_Warp:
 	call Fast_Travel_Warp
