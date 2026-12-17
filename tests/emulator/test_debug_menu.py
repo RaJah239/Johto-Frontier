@@ -1,8 +1,10 @@
-"""The debug ROM's start menu Debug entry (right above Exit) and its Give #mon and
-Give Item editors (engine/menus/debug_menu.asm). The normal ROM has no Debug entry."""
+"""The debug ROM's start menu Debug entry (right above Exit): its Give #mon and Give
+Item editors (engine/menus/debug_menu.asm), Unown Dex, and B stopping View
+Animations' sweep. The normal ROM has no Debug entry."""
 
 import pytest
 
+from battle_setup import MENU_PRESS_FRAMES, track_battle_menu_input
 from harness import ROOT, Game
 from test_battle import town_state  # noqa: F401 (fixture)
 
@@ -181,3 +183,63 @@ def test_quantity_wraps_and_clamps():
         step(game, "left")
         step(game, "right", select=True)   # 98 + 10 clamps to 99
         assert game.read("wDebugGiveQuantity")[0] == 99
+
+
+UNOWN = 0xF7
+NUM_UNOWN = 26
+STATUSFLAGS_UNOWN_DEX_F = 1
+MENU_UNOWN_DEX, MENU_VIEW_ANIMATIONS = 5, 7  # rows below Give #mon
+DEBUG_BATTLE_F, DEBUG_ANIM_CANCELLED_F = 0, 2
+
+
+@needs_debug_rom
+def test_unown_dex_unlocks_unown_mode():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        assert not game.read("wStatusFlags")[0] & 1 << STATUSFLAGS_UNOWN_DEX_F
+        open_debug_menu(game)
+        for _ in range(MENU_UNOWN_DEX):
+            game.press("down", 2, 12)
+        game.press("a", 2, 240)
+        assert game.read("wStatusFlags")[0] & 1 << STATUSFLAGS_UNOWN_DEX_F
+        assert game.read("wUnownDex", NUM_UNOWN) == bytes(range(1, NUM_UNOWN + 1))
+        assert game.read("wFirstUnownSeen")[0] != 0
+        index = UNOWN - 1
+        for flags in ("wPokedexCaught", "wPokedexSeen"):
+            assert game.read(flags, 32)[index // 8] & 1 << index % 8, flags
+
+
+@needs_debug_rom
+def test_b_stops_the_animation_sweep():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        open_editor(game, 0)
+        game.press("a", 2, 60)  # a level 50 mon to battle with
+        game.press("a", 2, 60)  # back to the Debug menu
+        for _ in range(MENU_VIEW_ANIMATIONS):
+            game.press("down", 2, 12)
+
+        animations = []
+        game.gb.hook_register(*game.symbol("RunMoveDexBattleAnimScript"),
+                              lambda _: animations.append(1), None)
+        game.hook("DisplayUsedMoveText.done")
+        track_battle_menu_input(game)
+        game.press("a", 2, 60)  # View Animations: the text, then Yes
+        game.until(lambda: "BattleMenuInput" in game.hits, limit=6000, button="a")
+        # Fight, then the first move: the sweep
+        game.until(lambda: animations, limit=1200, button="a", step=MENU_PRESS_FRAMES * 4)
+        assert game.read("wDebugFlags")[0] & 1 << DEBUG_BATTLE_F
+
+        # the hint sits on the textbox's bottom border
+        bank, hint = game.symbol("DisplayUsedMoveText.CancelHint")
+        want = bytes(game.gb.memory[bank, hint:hint + 9])
+        row = game.read("wTilemap", 20 * 18)[17 * 20:18 * 20]
+        assert row[9:18] == want
+
+        # the stopped animation waits for B to be let go, as in the Move Dex
+        game.press("b", 10, 0)
+        game.until(lambda: "DisplayUsedMoveText.done" in game.hits, limit=600, step=1)
+        assert len(animations) <= 2  # not ~500
+        # regression: the sweep left its last move in place of the one picked
+        assert game.read("wCurPlayerMove")[0] == party_mon(game, 0, "Moves")[0]
+        assert game.read("wDebugFlags")[0] & (1 << DEBUG_BATTLE_F | 1 << DEBUG_ANIM_CANCELLED_F) == 0

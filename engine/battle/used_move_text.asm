@@ -1,11 +1,12 @@
 ; ====================================
 ; === Debug Move Animation Testing ===
 ; ====================================
-; "View Animations" in the debug book (maps/PlayersHouse2F.asm) starts a wild
+; "View Animations" in the Debug menu (engine/menus/debug_menu.asm) starts a wild
 ; battle with wBattleType = BATTLETYPE_DEBUG. The first move used in it plays
 ; every move's animation, in alphabetical order: each move first with the
 ; player as the user (player -> enemy), then with the enemy as the user
-; (enemy -> player). Then the battle goes on as normal.
+; (enemy -> player). B stops the sweep, as in the Move Dex ("B: Cancel" on the
+; textbox). Then the battle goes on as normal.
 IF DEF(_DEBUG)
 SetDebugAnimationBattle:
 	ld a, BATTLETYPE_DEBUG
@@ -275,10 +276,22 @@ DisplayUsedMoveText:
 	; play the animations once, then back to a normal battle
 	xor a ; BATTLETYPE_NORMAL
 	ld [wBattleType], a
+	ld hl, wDebugFlags
+	set DEBUG_BATTLE_F, [hl] ; B stops the sweep (RunBattleAnimScript)
+	res DEBUG_ANIM_CANCELLED_F, [hl]
 	ldh a, [hBattleTurn]
 	push af
+	; the sweep overwrites both sides' moves: keep the ones picked this turn
+	ld a, [wCurPlayerMove]
+	ld b, a
+	ld a, [wCurEnemyMove]
+	ld c, a
+	push bc
 	ld de, MoveTable
 .loop
+	ld a, [wDebugFlags]
+	bit DEBUG_ANIM_CANCELLED_F, a
+	jr nz, .done
 	ld a, [de]
 	inc de
 	and a
@@ -293,12 +306,39 @@ DisplayUsedMoveText:
 	jr .loop
 
 .done
+	ld hl, wDebugFlags
+	res DEBUG_BATTLE_F, [hl]
+	res DEBUG_ANIM_CANCELLED_F, [hl]
+	pop bc
+	ld a, b
+	ld [wCurPlayerMove], a
+	ld a, c
+	ld [wCurEnemyMove], a
+	; each side's move struct back to its picked move, the current side last
+	pop af
+	push af
+	xor 1
+	ldh [hBattleTurn], a
+	ld a, BATTLE_VARS_MOVE
+	call GetBattleVar
+	and a
+	jr z, .other_side_no_move
+	farcall UpdateMoveData
+.other_side_no_move
 	pop af
 	ldh [hBattleTurn], a
-	jr .do_it
+	farcall UpdateMoveData
+	jmp .do_it
+
+.CancelHint: db "B: Cancel@"
 
 .play
 ; a = whose turn (0 player, 1 enemy), b = move
+	ld c, a
+	ld a, [wDebugFlags]
+	bit DEBUG_ANIM_CANCELLED_F, a
+	ret nz
+	ld a, c
 	ldh [hBattleTurn], a
 	push bc
 	ld a, BATTLE_VARS_MOVE
@@ -308,6 +348,10 @@ DisplayUsedMoveText:
 	push bc
 	farcall UpdateMoveData
 	call .do_it
+	hlcoord 9, 17 ; on the textbox's bottom border, as in the Move Dex
+	ld de, .CancelHint
+	call PlaceString
+	call WaitBGMap
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	cp DIG

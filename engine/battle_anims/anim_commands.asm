@@ -251,6 +251,22 @@ BattleAnim_PlayFrame:
 	ret
 
 RunBattleAnimScript:
+if DEF(_DEBUG)
+; During the debug animation sweep (DisplayUsedMoveText) B stops the animation,
+; as in the Move Dex, and every one after it.
+	ld a, [wDebugFlags]
+	bit DEBUG_BATTLE_F, a
+	jr z, .play
+	bit DEBUG_ANIM_CANCELLED_F, a
+	ret nz
+	call RunMoveDexBattleAnimScript
+	ret nc
+	ld hl, wDebugFlags
+	set DEBUG_ANIM_CANCELLED_F, [hl]
+	ret
+
+.play
+endc
 	call ClearBattleAnims
 .playframe
 	call BattleAnim_PlayFrame

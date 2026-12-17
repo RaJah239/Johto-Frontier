@@ -15,8 +15,9 @@ DebugMenuScript::
 	ifequal 3, .AllBadges
 	ifequal 4, .FillPokedex
 	ifequal 5, .DebugPaletteEditor
-	ifequal 6, .UnownViewer
-	ifequal 7, .ViewAnimations
+	ifequal 6, .UnownDex
+	ifequal 7, .UnownViewer
+	ifequal 8, .ViewAnimations
 	endtext
 
 .MenuHeader:
@@ -27,12 +28,13 @@ DebugMenuScript::
 
 .MenuData:
 	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
-	db 7 ; items
+	db 8 ; items
 	db "Give #mon@"
 	db "Give Item@"
 	db "All Badges@"
 	db "#dex Completed@"
 	db "Palette Editor@"
+	db "Unown Dex@"
 	db "View Unown@"
 	db "View Animations@"
 
@@ -105,6 +107,19 @@ DebugMenuScript::
 	waitsfx
 	endtext
 
+.UnownDex
+	setflag ENGINE_UNOWN_DEX
+	special DebugUnlockUnownDex
+	writethistext
+		text "Unown Dex unlocked"
+		line "and every Unown"
+		cont "caught!"
+		done
+	playsound SFX_ITEM
+	waitsfx
+	waitbutton
+	sjump .menu
+
 .UnownViewer
 	special SetAllUnownCaught
 	special ViewUnown
@@ -115,6 +130,8 @@ DebugMenuScript::
 		text "Use any move to"
 		line "see every move's"
 		cont "animation, A-Z."
+
+		para "B stops them."
 		done
 	yesorno
 	iffalse_endtext
@@ -229,6 +246,19 @@ ENDM
 DEF DEBUGROW_LENGTH EQU 7
 
 DEF DEBUGGIVE_NUM_X EQU 15 ; each row's number; its name is on the line below
+
+DebugUnlockUnownDex::
+; Every Unown form caught, and Unown seen and caught (the script sets
+; ENGINE_UNOWN_DEX): the Pokédex's Unown Mode.
+	farcall SetAllUnownCaught
+	ld a, [wFirstUnownSeen]
+	and a
+	jr nz, .first_seen
+	ld a, UNOWN_A
+	ld [wFirstUnownSeen], a
+.first_seen
+	ld a, UNOWN - 1
+	jmp SetSeenAndCaughtMon
 
 DebugGiveMon::
 ; wScriptVar = 0 if backed out, 1 if given (wStringBuffer3 = its name), 2 if the

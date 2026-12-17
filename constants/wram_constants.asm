@@ -3,8 +3,9 @@ DEF AUTO_INPUT EQU $ff
 
 ; wDebugFlags::
 	const_def
-	const DEBUG_BATTLE_F
+	const DEBUG_BATTLE_F          ; the debug animation sweep is playing: B stops it
 	const DEBUG_FIELD_F
+	const DEBUG_ANIM_CANCELLED_F  ; B stopped the debug animation sweep
 
 ; wCurDexMode::
 	const_def

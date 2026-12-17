@@ -252,8 +252,13 @@ sets the species, level, held item and moves with left/right (SELECT held: by
 10). The mon in the party has those, and each picked move has full PP. With no
 moves picked it keeps its level-up moves, and B gives nothing. Give Item puts the
 item in the Bag with the quantity picked, and the quantity wraps past 1 and 99
-and clamps at 99 with SELECT held. A full party or Bag, TMs, and the editor's
-graphics are not tested (screenshots were checked by eye).
+and clamps at 99 with SELECT held. Unown Dex sets `ENGINE_UNOWN_DEX`, catches
+every Unown form and marks Unown seen and caught. In View Animations' battle the
+sweep shows "B: Cancel" on the textbox's bottom border. B stops it after the
+current animation (it waits for B to be let go, as in the Move Dex), and the
+turn then uses the move the player picked (regression: it used the sweep's last
+move). A full party or Bag, TMs, and the editor's graphics are not tested
+(screenshots were checked by eye).
 
 ## Facility regression
 
