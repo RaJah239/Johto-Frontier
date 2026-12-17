@@ -53,6 +53,7 @@ ExitBattle:
 	ld [wTrainerRematchReduced], a
 	farcall UpdatePartyStats
 	call .HandleEndOfBattle
+	farcall AmbrosiaAfterBattle
 	farjp CleanUpBattleRAM
 
 .HandleEndOfBattle:

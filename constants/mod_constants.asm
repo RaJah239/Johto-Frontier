@@ -4,6 +4,7 @@
 	const MOD_HEALER_CHARM ; every HEALER_CHARM_STEPS steps, the party heals 1/16 of max HP
 	const MOD_SHINY_CHARM  ; doubles the shiny odds (RollShininess)
 	const MOD_DEX_TRACKER  ; KOs of one wild species chain up its shiny odds (RollWildShininess)
+	const MOD_AMBROSIA     ; fully heals the party after each battle outdoors (AmbrosiaAfterBattle)
 DEF NUM_MODS EQU const_value
 
 DEF MOD_BYTES EQU 4 ; wModsOwned: a bit per mod

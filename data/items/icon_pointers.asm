@@ -70,7 +70,7 @@ ItemIconPointers::
 	dba PocketPcIcon ; POCKET_PC
 	dba PokedexIcon ; MOVE_DEX
 	dba PokeCallIcon ; MAREEP_CALL
-	dba SweetHoneyIcon ; AMBROSIA
+	dba NoItemIcon ; ITEM_45
 	dba ClearBellIcon ; CLEAR_BELL
 	dba SilverWingIcon ; SILVER_WING
 	dba MoomooMilkIcon ; MOOMOO_MILK

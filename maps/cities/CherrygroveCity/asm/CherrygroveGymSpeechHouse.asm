@@ -26,13 +26,13 @@ CherrygroveGymSpeechHouse_MapScripts:
 CherrygroveAmbrosiaPokefanFScript:
 	faceplayeropentext
 	checkevent EVENT_TOHJO_FALLS_AMBROSIA
-	iftrue_jumpopenedtext .NiceItem
+	iftrue .GotAmbrosia
 	checkevent EVENT_PLAYER_IS_THE_POKEMON_LEAGUE_CHAMPION
 	iftrue_jumpopenedtext .HeresWhereAmbrosiaIs
 	jumpthisopenedtext
 		text "I hear there's an"
 		line "awesome healing"
-		cont "item out there but"
+		cont "mod out there but"
 		cont "the thing is…"
 
 		para "It's invisible!"
@@ -44,15 +44,35 @@ CherrygroveAmbrosiaPokefanFScript:
 .HeresWhereAmbrosiaIs:
 	text "Rumor's that there"
 	line "is a powerful"
-	cont "healing item in"
+	cont "healing mod in"
 	cont "Tohjo Falls."
 	done
 
-.NiceItem:
-	text "That's an awesome"
-	line "healing item you"
-	cont "got there!"
-	done
+.GotAmbrosia:
+	setval MOD_AMBROSIA
+	special CheckModOwnedScript
+	iftrue .NiceMod
+	writethistext
+		text "Ambrosia is a mod"
+		line "now! Here, take"
+		cont "it!"
+		done
+	promptbutton
+	setval MOD_AMBROSIA
+	special GiveMod
+	writethistext
+		text "<PLAYER> received"
+		line "the Ambrosia mod!"
+		done
+	playsound SFX_KEY_ITEM
+	waitsfx
+	promptbutton
+.NiceMod:
+	jumpthisopenedtext
+		text "That's an awesome"
+		line "healing mod you"
+		cont "got there!"
+		done
 
 CherrygroveGymSpeechHousePokefanMScript:
 	faceplayeropentext

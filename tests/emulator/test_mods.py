@@ -1,8 +1,10 @@
 """Mods: the start menu entry (above Exit, shown once a mod is owned), the scrolling
-start menu it makes necessary, equipping through the real menus, and the Healer Charm."""
+start menu it makes necessary, equipping through the real menus, the Healer Charm
+and Ambrosia."""
 
 import pytest
 
+from battle_setup import queue_script, start_wild_battle, MENU_PRESS_FRAMES
 from harness import ROOT, Game
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 
@@ -13,6 +15,7 @@ STARTMENUITEM_MODS = 11
 MOD_HEALER_CHARM = 0
 MOD_SHINY_CHARM = 1
 MOD_DEX_TRACKER = 2
+MOD_AMBROSIA = 3
 START_MENU_ROWS = 8
 SCREEN_WIDTH = 20
 ARROW_X = SCREEN_WIDTH - 2
@@ -233,6 +236,7 @@ MOD_ICONS = (
     ("healer_charm", ((20, 25, 23), (16, 12, 21))),  # MOD_HEALER_CHARM
     ("shiny_charm", ((30, 26, 8), (26, 6, 10))),     # MOD_SHINY_CHARM
     ("dex_tracker", ((14, 28, 16), (4, 14, 8))),     # MOD_DEX_TRACKER
+    ("ambrosia", ((31, 26, 10), (26, 16, 2))),       # MOD_AMBROSIA
 )
 PAL_MODS_SLOT1 = 1
 
@@ -249,22 +253,38 @@ def test_slot_icons_are_the_mods_own_graphics(town_state):
         # the second entry checks the table's stride
         game.write("wModSlots", bytes((MOD_SHINY_CHARM + 1, MOD_HEALER_CHARM + 1,
                                        MOD_DEX_TRACKER + 1)))
-        open_start_menu(game)
-        for _ in range(START_MENU_ROWS - 1):
-            game.press("down", 2, 12)
-        game.press("a", 2, 90)  # Mods: the slots screen
-        pals = game.read("wBGPals1", 8 * 4)
-        for slot, mod in enumerate((MOD_SHINY_CHARM, MOD_HEALER_CHARM, MOD_DEX_TRACKER)):
-            name, colours = MOD_ICONS[mod]
-            want = bytearray((ROOT / "gfx" / "mods" / f"{name}.2bpp").read_bytes())
-            # the slots screen drops the corner pixels (see above)
-            for tile, y, bit in ((0, 0, 0x80), (2, 0, 0x01), (6, 7, 0x80), (8, 7, 0x01)):
-                want[tile * 16 + y * 2] &= ~bit
-                want[tile * 16 + y * 2 + 1] &= ~bit
-            base = 0x9000 + (MODS_ICON_TILE + slot * 9) * 16
-            assert bytes(game.gb.memory[base:base + 9 * 16]) == bytes(want), name
-            pal = (PAL_MODS_SLOT1 + slot) * 8
-            assert pals[pal + 2:pal + 6] == rgb(*colours[0]) + rgb(*colours[1]), name
+        check_slot_icons(game, (MOD_SHINY_CHARM, MOD_HEALER_CHARM, MOD_DEX_TRACKER))
+
+
+def test_ambrosia_slot_icon(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game, 1 << MOD_AMBROSIA)
+        game.write("wModSlots", bytes((0, MOD_AMBROSIA + 1, 0)))
+        check_slot_icons(game, (None, MOD_AMBROSIA, None))
+
+
+def check_slot_icons(game, slots):
+    """Open the slots screen; each slot's mod (None: empty) shows its own icon."""
+    open_start_menu(game)
+    for _ in range(START_MENU_ROWS - 1):
+        game.press("down", 2, 12)
+    game.press("a", 2, 90)  # Mods: the slots screen
+    pals = game.read("wBGPals1", 8 * 4)
+    for slot, mod in enumerate(slots):
+        if mod is None:
+            continue
+        name, colours = MOD_ICONS[mod]
+        want = bytearray((ROOT / "gfx" / "mods" / f"{name}.2bpp").read_bytes())
+        # the slots screen drops the corner pixels (see above)
+        for tile, y, bit in ((0, 0, 0x80), (2, 0, 0x01), (6, 7, 0x80), (8, 7, 0x01)):
+            want[tile * 16 + y * 2] &= ~bit
+            want[tile * 16 + y * 2 + 1] &= ~bit
+        base = 0x9000 + (MODS_ICON_TILE + slot * 9) * 16
+        assert bytes(game.gb.memory[base:base + 9 * 16]) == bytes(want), name
+        pal = (PAL_MODS_SLOT1 + slot) * 8
+        assert pals[pal + 2:pal + 6] == rgb(*colours[0]) + rgb(*colours[1]), name
 
 
 def party_hp(game):
@@ -334,6 +354,82 @@ def test_healer_charm_heals_on_a_real_step(town_state):
         assert party_hp(game) == [(16, 100), (16, 100), (16, 100)]
 
 
+PLAYERS_HOUSE_1F = (15, 6)  # an INDOOR map (wMapGroup, wMapNumber)
+LINK_COLOSSEUM = 2  # wLinkMode
+PSN = 1 << 3
+
+
+def party_status(game):
+    size = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
+    bank, status = game.symbol("wPartyMon1Status")
+    return [game.gb.memory[bank, status + i * size] for i in range(game.read("wPartyCount")[0])]
+
+
+def set_party_status(game, value):
+    size = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
+    bank, status = game.symbol("wPartyMon1Status")
+    for i in range(game.read("wPartyCount")[0]):
+        game.gb.memory[bank, status + i * size] = value
+
+
+HURT = [(10, 100), (0, 100), (99, 100)]
+
+
+def test_ambrosia_fully_heals_outdoors(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        set_party_hp(game, HURT)
+        set_party_status(game, PSN)
+        game.write("wModSlots", bytes((0, 0, MOD_AMBROSIA + 1)))
+        call_rom_routine(game, "AmbrosiaAfterBattle")
+        assert party_hp(game) == [(100, 100)] * 3  # the fainted one too
+        assert party_status(game) == [0] * 3
+
+
+@pytest.mark.parametrize("case", ("unequipped", "indoors", "link"))
+def test_ambrosia_does_nothing(town_state, case):
+    with Game() as game:
+        game.load_state(town_state)
+        set_party_hp(game, HURT)
+        if case == "unequipped":
+            own_mods(game, 1 << MOD_AMBROSIA)  # owned is not equipped
+        else:
+            game.write("wModSlots", bytes((MOD_AMBROSIA + 1, 0, 0)))
+        if case == "indoors":
+            game.write("wMapGroup", bytes(PLAYERS_HOUSE_1F))
+        if case == "link":
+            game.write("wLinkMode", bytes((LINK_COLOSSEUM,)))
+        call_rom_routine(game, "AmbrosiaAfterBattle")
+        assert party_hp(game) == HURT
+
+
+def test_ambrosia_heals_after_a_real_wild_battle(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wModSlots", bytes((MOD_AMBROSIA + 1, 0, 0)))
+        game.hook("AmbrosiaAfterBattle")
+        game.hook("CleanUpBattleRAM")
+        start_wild_battle(game)  # Route 1
+        set_party_hp(game, [(top, top) for _, top in party_hp(game)])
+        bench = party_hp(game)[1:]
+        set_party_hp(game, party_hp(game)[:1] + [(1, top) for _, top in bench])
+        game.write("wEnemyMonHP", b"\x00\x01")
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # the first move
+        game.until(lambda: "CleanUpBattleRAM" in game.hits, limit=8000, button="a")
+        assert "AmbrosiaAfterBattle" in game.hits
+        assert all(hp == top for hp, top in party_hp(game))
+
+
+def test_tohjo_falls_spot_gives_the_ambrosia_mod(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        assert game.read("wModsOwned", 4) == bytes(4)
+        queue_script(game, "TohjoFallsAmbrosiaScript.Script")
+        game.until(lambda: game.read("wModsOwned")[0] & 1 << MOD_AMBROSIA, limit=600, button="a")
+        assert game.read("wModsOwned", 4) == bytes((1 << MOD_AMBROSIA, 0, 0, 0))
+
+
 def read_bedroom_bookshelf(game):
     """From a new game's first step in the bedroom, read the shelf at (5, 1)."""
     for name in ("_TitleScreen", "MainMenuJoypadLoop", "NewGame", "PlayerEvents"):
@@ -364,7 +460,8 @@ def test_debug_bookshelf_gives_every_mod():
     with Game(DEBUG_ROM) as game:
         read_bedroom_bookshelf(game)
         assert game.read("wModsOwned", 4) == bytes((1 << MOD_HEALER_CHARM | 1 << MOD_SHINY_CHARM
-                                                    | 1 << MOD_DEX_TRACKER, 0, 0, 0))
+                                                    | 1 << MOD_DEX_TRACKER | 1 << MOD_AMBROSIA,
+                                                    0, 0, 0))
 
 
 def test_bookshelf_gives_nothing_outside_debug():

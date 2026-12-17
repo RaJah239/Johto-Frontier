@@ -68,7 +68,7 @@ ItemNames::
 	li "Pocket PC"
 	li "Move Dex"
 	li "Flaaffy Call"
-	li "Ambrosia"
+	li "?????"
 	li "Clear Bell"
 	li "Silver Wing"
 	li "Moomoo Milk"

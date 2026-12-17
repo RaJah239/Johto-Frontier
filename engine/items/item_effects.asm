@@ -82,7 +82,7 @@ ItemEffects:
 	dw PocketPCEffect      ; POCKET_PC
 	dw MoveDexEffect       ; MOVE_DEX
 	dw NoEffect            ; MAREEP_CALL
-	dw AmbrosiaEffect      ; AMBROSIA
+	dw NoEffect            ; ITEM_45
 	dw NoEffect            ; CLEAR_BELL
 	dw NoEffect            ; SILVER_WING
 	dw RestoreHPEffect     ; MOOMOO_MILK
@@ -3409,52 +3409,3 @@ NomadSigilEffect:
 
 PocketPCEffect:
 	jmp PocketPCFunction
-
-AmbrosiaEffect:
-    ld a, [wEnvironment]
-    cp INDOOR 
-    jr z, .NotIndoors
-
-; Heals the whole party
-; gets the player out of every menu
-; and back to the overworld
-	ld hl, AmbrosiaScript
-	call QueueScript
-	ld a, 1
-	ld [wItemEffectSucceeded], a
-	ret
-
-.NotIndoors:
-	ld hl, .NotIndoorsScript
-	jmp CallScript
-
-
-.NotIndoorsScript
-    opentext
-    writetext NoIndoorsText
-    waitendtext
-
-NoIndoorsText:
-    text_far _AmbrosiaNotIndoorsText
-    text_end
-
-AmbrosiaScript:
-	special HealParty
-	refreshmap
-	playsound SFX_MORNING_SUN
-	waitsfx
-	callasm CheckFieldActionsAsm
-	iftrue_end
-	opentext
-	writetext .AmbrosiaText
-	waitendtext
-
-.AmbrosiaText:
-	text_far _UseSacredAshText
-	text_end
-
-CheckFieldActionsAsm:
-	ld a, [wOptions3]
-	and 1 << FIELD_ACTIONS
-	ld [wScriptVar], a
-	ret

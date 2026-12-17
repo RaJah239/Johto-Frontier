@@ -224,7 +224,14 @@ Charm heals 1/16 of max HP (at least 1), capped at max HP, skipping fainted
 Pokémon and Eggs; unequipped or off-step it does nothing. One real overworld
 step onto the 64th also heals the party. Reading the bedroom bookshelf at (5, 1)
 from a new game gives every mod in the debug ROM (skipped unless
-`johtofrontier_debug.gbc` is built) and nothing in the normal one. The slot screen's and list's graphics
+`johtofrontier_debug.gbc` is built) and nothing in the normal one.
+`AmbrosiaAfterBattle` (called from `ExitBattle`) is probed directly: with the
+Ambrosia mod equipped on an outdoor map (route or town) it restores full HP and
+clears status for the whole party, fainted Pokémon included; unequipped, indoors
+or in a link battle it does nothing. A real Route 1 wild KO with it equipped
+leaves the party at full HP. The Tohjo Falls spot's script gives the mod. The
+old Ambrosia item is now the `ITEM_45` placeholder; Cherrygrove's Pokéfan gives
+the mod to saves that picked up the item, which is not tested. The slot screen's and list's graphics
 are only checked by tile IDs, not by screenshot.
 
 ## Facility regression

@@ -7,3 +7,4 @@ SECTION "Mod Icons", ROMX
 HealerCharmModIcon:: INCBIN "gfx/mods/healer_charm.2bpp.lz"
 ShinyCharmModIcon::  INCBIN "gfx/mods/shiny_charm.2bpp.lz"
 DexTrackerModIcon::  INCBIN "gfx/mods/dex_tracker.2bpp.lz"
+AmbrosiaModIcon::    INCBIN "gfx/mods/ambrosia.2bpp.lz"

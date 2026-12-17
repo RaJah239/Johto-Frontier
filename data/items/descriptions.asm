@@ -69,7 +69,7 @@ ItemDescriptions:
 	dw PocketPCDesc
 	dw MoveDexDesc
 	dw MareepCallDesc
-	dw AmbrosiaDesc
+	dw Item45Desc
 	dw ClearBellDesc
 	dw SilverWingDesc
 	dw MoomooMilkDesc
@@ -892,7 +892,6 @@ TrickStickDesc:
 	db   "First: Trick Room."
 	next "Quarters speed.@"
 
-AmbrosiaDesc:
 SacredAshDesc:
 	db   "Fully heals all"
 	next "player's #mon.@"
@@ -1048,6 +1047,7 @@ GauntletBallDesc:
 	db   "Grand Gauntlet"
 	next "keepsake ball.@"
 
+Item45Desc:
 Item88Desc:
 TeruSama27Desc:
 TeruSama28Desc:

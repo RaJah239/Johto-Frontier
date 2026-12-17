@@ -665,6 +665,20 @@ endr
 	jr nz, .mon
 	ret
 
+AmbrosiaAfterBattle::
+; After a battle on a route or in a town (CheckOutdoorMap), won, lost or fled, the
+; Ambrosia mod fully heals the party. Not after link battles.
+	ld a, [wLinkMode]
+	and a
+	ret nz
+	ld a, MOD_AMBROSIA
+	call CheckMod
+	ret z
+	call GetMapEnvironment
+	call CheckOutdoorMap
+	ret nz
+	farjp HealParty
+
 ; ---------------------------------------------------------------- the Dex Tracker
 
 	assert wDexTrackerChain == wDexTrackerSpecies + 1
@@ -1137,6 +1151,7 @@ ModNames:
 	li "Healer Charm"
 	li "Shiny Charm"
 	li "Dex Tracker"
+	li "Ambrosia"
 	assert_list_length NUM_MODS
 
 ModDescriptions:
@@ -1147,12 +1162,15 @@ ModDescriptions:
 	next "of shiny #mon.@"
 	db   "KO one species in"
 	next "a row: more shiny.@"
+	db   "Outdoors: Party"
+	next "heals post-battle.@"
 
 ModConflicts:
 ; MOD_* order: the mod unequipped when this one is equipped (-1: none)
 	db -1           ; MOD_HEALER_CHARM
 	db -1           ; MOD_SHINY_CHARM
 	db -1           ; MOD_DEX_TRACKER
+	db -1           ; MOD_AMBROSIA
 	assert @ - ModConflicts == NUM_MODS
 
 ModsLabelGFX:
