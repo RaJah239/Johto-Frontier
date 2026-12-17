@@ -3439,24 +3439,16 @@ AI_Smart_PriorityHit:
 	ret c
 
 .skipSpeedCheck
-; massive encourage if player can KO and player is attacking, unless we have sash
-; this needs to overcome encouragement from other moves which do more damage and can KO
+; player can KO and we have no intact sash: use the priority hit unless
+; we can protect ourselves instead (Protect or King's Shield, not used last
+; turn, not Taunted): that stops the KO, where a priority hit only chips
+; (and King's Shield puts Aegislash back in Defense Mode)
 	call CanPlayerKO
 	ret nc
 
 	call DoesEnemyHaveIntactFocusSashOrSturdy
 	ret c
 
-; has player picked a damaging move, if not then don't encourage.
-	ld a, [wCurPlayerMove]
-	call AIGetPlayerMove
-	ld a, [wPlayerMoveStruct + MOVE_POWER]
-	and a
-	ret z
-
-; it can protect itself instead (Protect or King's Shield, not used last
-; turn, not Taunted): that stops the KO, where a priority hit only chips
-; (and King's Shield puts Aegislash back in Defense Mode)
 	ld a, [wEnemyProtectCount]
 	and a
 	jr nz, .encourage
