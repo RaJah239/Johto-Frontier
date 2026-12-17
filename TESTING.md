@@ -266,6 +266,13 @@ sides play (both phases for Fly). B mid-animation stops the preview, skips the
 remaining phases and side, clears LCD effects and scroll, and returns to the
 list; a held B does not also close the list.
 
+`tests/emulator/test_dex_options.py` (part of `make test-regression`) opens the
+Pokédex option screen with Select, with and without Unown Mode. The modes are
+one blank row apart and Move Dex is last. Choosing Move Dex opens the move list
+(hSCX 0); closing it, after a preview too, redraws the option screen with the
+cursor still on Move Dex, and the Pokédex main screen still works afterwards.
+Colours are only checked by screenshot by hand.
+
 The harness in `tests/emulator/harness.py` provides `press`, `tick`, `until`,
 `read`, `write`, `symbol`, `hook`, `save_state`, `load_state`, and `screenshot`.
 Use `Game()` as a context manager. `read` and `write` use the symbol's bank;

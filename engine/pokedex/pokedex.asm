@@ -1128,12 +1128,12 @@ Pokedex_RedisplayDexEntry:
 	jmp Pokedex_DrawFootprint
 
 Pokedex_InitOptionScreen:
+	call Pokedex_InitArrowCursor
+.keep_cursor
 	xor a
 	ldh [hBGMapMode], a
 	call ClearSprites
 	call Pokedex_DrawOptionScreenBG
-	call Pokedex_InitArrowCursor
-	ld [wDexArrowCursorPosIndex], a
 	call Pokedex_DisplayModeDescription
 	call WaitBGMap
 	ld a, SCGB_POKEDEX_SEARCH_OPTION
@@ -1160,7 +1160,7 @@ Pokedex_UpdateOptionScreen:
 	ret z
 
 .do_menu_action
-	ld a, [wDexArrowCursorPosIndex]
+	call Pokedex_GetOptionIndex
 	ld hl, .MenuActionJumptable
 	call Pokedex_LoadPointer
 	jp hl
@@ -1172,23 +1172,49 @@ Pokedex_UpdateOptionScreen:
 	ret
 
 .NoUnownModeArrowCursorData:
-	db D_UP | D_DOWN, 3
- 	dwcoord 2,  3 ; ABC
- 	dwcoord 2,  5 ; NEW
- 	dwcoord 2,  7 ; OLD
-
-.ArrowCursorData:
 	db D_UP | D_DOWN, 4
  	dwcoord 2,  3 ; ABC
  	dwcoord 2,  5 ; NEW
  	dwcoord 2,  7 ; OLD
+ 	dwcoord 2,  9 ; MOVE DEX
+
+.ArrowCursorData:
+	db D_UP | D_DOWN, 5
+ 	dwcoord 2,  3 ; ABC
+ 	dwcoord 2,  5 ; NEW
+ 	dwcoord 2,  7 ; OLD
  	dwcoord 2,  9 ; UNOWN
+ 	dwcoord 2, 11 ; MOVE DEX
 
 .MenuActionJumptable:
+; indexes from Pokedex_GetOptionIndex
 	dw .MenuAction_ABCMode
 	dw .MenuAction_NewMode
 	dw .MenuAction_OldMode
 	dw .MenuAction_UnownMode
+	dw .MenuAction_MoveDex
+
+.MenuAction_MoveDex:
+	call Pokedex_BlackOutBG
+	ldh a, [hSCX]
+	push af
+	xor a
+	ldh [hSCX], a
+	farcall BlankScreen
+	call LoadStandardFont ; the Pokedex inverts it
+	call LoadFontsBattleExtra
+	farcall LoadOW_BGPal7
+	call FadePalettes
+	farcall OpenAllMovesDetailsScreen
+	pop af
+	ldh [hSCX], a
+; reload the Pokedex graphics and come back to this screen on Move Dex
+	farcall BlankScreen
+	call Pokedex_LoadAllGFX
+	farcall DrawDexEntryScreenRightEdge
+	ld a, DEXSTATE_OPTION_SCR
+	ld [wJumptableIndex], a
+	jmp Pokedex_InitOptionScreen.keep_cursor
 
 .MenuAction_NewMode:
 	ld b, DEXMODE_NEW
@@ -1863,11 +1889,9 @@ Pokedex_DrawDexEntryScreenBG:
 Pokedex_DrawOptionScreenBG:
 	call Pokedex_FillBackgroundColor2
 	hlcoord 0, 2
-	lb bc, 8, 18
+	lb bc, 9, 18
 	call Pokedex_PlaceBorder
-	hlcoord 0, 12
-	lb bc, 4, 18
-	call Pokedex_PlaceBorder
+	call Pokedex_PlaceOptionDescriptionBorder
 	hlcoord 0, 1
 	ld de, .Title
 	call Pokedex_PlaceString
@@ -1882,13 +1906,20 @@ Pokedex_DrawOptionScreenBG:
 	call PlaceString
 	ld a, [wUnlockedUnownMode]
 	and a
-	ret z
 	hlcoord 3, 9
+	jr z, .move_dex
 	ld de, .UnownMode
+	call PlaceString
+	hlcoord 3, 11
+.move_dex
+	ld de, .MoveDex
 	jmp PlaceString
 
 .Title:
 	db $3b, " Option ", $3c, -1
+
+.MoveDex:
+	db "Move Dex@"
 
 .NewMode:
  	db "New #dex Mode@"
@@ -2527,13 +2558,27 @@ INCLUDE "data/pokemon/dex_order_alpha.asm"
 
 INCLUDE "data/pokemon/dex_order_new.asm"
 
+Pokedex_GetOptionIndex:
+; a = the option screen entry under the cursor (Move Dex is always 4)
+	ld a, [wUnlockedUnownMode]
+	and a
+	ld a, [wDexArrowCursorPosIndex]
+	ret nz
+	cp 3
+	ret c
+	inc a
+	ret
+
+Pokedex_PlaceOptionDescriptionBorder:
+	hlcoord 0, 13
+	lb bc, 3, 18
+	jmp Pokedex_PlaceBorder
+
 Pokedex_DisplayModeDescription:
 	xor a
 	ldh [hBGMapMode], a
-	hlcoord 0, 12
-	lb bc, 4, 18
-	call Pokedex_PlaceBorder
-	ld a, [wDexArrowCursorPosIndex]
+	call Pokedex_PlaceOptionDescriptionBorder
+	call Pokedex_GetOptionIndex
 	ld hl, .Modes
 	call Pokedex_LoadPointer
 	ld e, l
@@ -2549,6 +2594,11 @@ Pokedex_DisplayModeDescription:
 	dw .NewMode
 	dw .OldMode
 	dw .UnownMode
+	dw .MoveDex
+
+.MoveDex:
+	db   "Browse every move"
+	next "and its details.@"
 
 .NewMode:
 	db   "<PK><MN> are listed by"
@@ -2569,9 +2619,7 @@ Pokedex_DisplayModeDescription:
 Pokedex_DisplayChangingModesMessage:
 	xor a
 	ldh [hBGMapMode], a
-	hlcoord 0, 12
-	lb bc, 4, 18
-	call Pokedex_PlaceBorder
+	call Pokedex_PlaceOptionDescriptionBorder
 	ld de, String_ChangingModesPleaseWait
 	hlcoord 1, 14
 	call PlaceString
