@@ -576,7 +576,9 @@ ShouldAIBoost:
 	jmp c, .dont_boost
 
 ; if players last move was sucker punch - 50% chance to boost
-	ld a, [wCurPlayerMove]
+	ld a, [wLastPlayerMove]
+	and a
+	jr z, .not_using_sucker_punch
 	call AIGetPlayerMove
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
 	cp EFFECT_SUCKER_PUNCH
@@ -599,12 +601,15 @@ ShouldAIBoost:
 	call DoesPokemonHaveUberImmunity
 	jr c, .no_force_switch
 
-	ld a, [wCurPlayerMove]
+	ld a, [wLastPlayerMove]
+	and a
+	jr z, .check_force_switch_moves
 	call AIGetPlayerMove
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
 	cp EFFECT_FORCE_SWITCH
 	jmp z, .dont_boost
 
+.check_force_switch_moves
 	ld b, EFFECT_FORCE_SWITCH
 	call PlayerHasMoveEffect
 	jr c, .maybe_dont_boost
@@ -729,7 +734,9 @@ ShouldAIBoost:
 	cp BASE_STAT_LEVEL + 2
 	jr nc, .dont_boost
 
-	ld a, [wCurPlayerMove]
+	ld a, [wLastPlayerMove]
+	and a
+	jr z, .not_healing_last_move
 	call AIGetPlayerMove
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
 	cp EFFECT_HEAL
@@ -739,6 +746,7 @@ ShouldAIBoost:
 	cp EFFECT_SLACK_OFF
 	jr z, .check_2HKO_at_max_HP
 
+.not_healing_last_move
     ld a, [wBattleHasJustStarted]
     and a
     jr nz, .dont_boost
