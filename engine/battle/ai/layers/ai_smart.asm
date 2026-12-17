@@ -702,49 +702,49 @@ AI_Smart_Taunt:
 	jmp c, .encourage
     ld b, EFFECT_CALM_MIND
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_CURSE
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_ATTACK_UP_2
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_SP_ATK_UP_2
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_DRAGON_DANCE
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_FURY_DRIVE
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_QUIVER_DANCE
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_GROWTH
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_PARALYZE
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_BURN
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_TOXIC
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_HEAL
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_SLACK_OFF
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_LEECH_SEED
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
     ld b, EFFECT_STEALTH_ROCK
 	call PlayerHasMoveEffect
-	jmp c, .encourage
+	jr c, .encourage
 
 ; if players last move had 0 power - 50% chance to encourage
 	ld a, [wLastPlayerMove]
