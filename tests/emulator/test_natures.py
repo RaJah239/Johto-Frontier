@@ -406,3 +406,38 @@ def test_nature_changer_npc_same_nature_and_insufficient_crystals(plaza_mart_sta
         assert _decode_nature(game.read("wPartyMon1Away")[0]) == lonely
         assert _crystal_count(game) == 9
         assert game.read("wScriptRunning")[0] == 0
+
+
+def test_battle_info_stats_nature_summary(town_state):
+    """Battle Info Stats page prints bottom nature summary (rows 13-14)
+    for both player and enemy without altering stat rows."""
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wTrainerInfoStatsView", b"\x00")
+        game.write("wBattleWeather", b"\x00")
+        game.write("wBattleMonSpecies", bytes((GYARADOS,)))
+        game.write("wBattleMonItem", b"\x00")
+        game.write("wBattleMonMaxHP", struct.pack(">6H", 150, 120, 80, 90, 60, 100))
+        game.write("wBattleMonAway", bytes((ADAMANT << 1,)))
+        game.write("wEnemyMonSpecies", bytes((MEWTWO,)))
+        game.write("wEnemyMonItem", b"\x00")
+        game.write("wEnemyMonMaxHP", struct.pack(">6H", 180, 95, 90, 130, 154, 90))
+        game.write("wEnemyMonAway", bytes((TIMID << 1,)))
+        game.write("wTilemap", b"\x7F" * (20 * 18))
+
+        call_rom_routine(game, "StatsInfoBox")
+
+        assert _tilemap_at(game, 1, 13, 4) == _encode_menu_text("▲Atk")
+        assert _tilemap_at(game, 1, 14, 5) == _encode_menu_text("▼SAtk")
+        assert _tilemap_at(game, 11, 13, 4) == _encode_menu_text("▲Spe")
+        assert _tilemap_at(game, 11, 14, 4) == _encode_menu_text("▼Atk")
+
+        game.write("wBattleMonAway", bytes((HARDY << 1,)))
+        game.write("wEnemyMonAway", bytes((QUIRKY << 1,)))
+        game.write("wTilemap", b"\x7F" * (20 * 18))
+        call_rom_routine(game, "StatsInfoBox")
+
+        assert _tilemap_at(game, 1, 13, 7) == _encode_menu_text("Neutral")
+        assert _tilemap_at(game, 1, 14, 7) == b"\x7F" * 7
+        assert _tilemap_at(game, 11, 13, 7) == _encode_menu_text("Neutral")
+        assert _tilemap_at(game, 11, 14, 7) == b"\x7F" * 7

@@ -748,7 +748,10 @@ StatsInfoBox:
 	ld de, StatTexts
 	lb bc, 1, 1
 	call StatsInfoBoxLoop
-	
+	ld a, [wBattleMonAway]
+	ld b, 1
+	call .DrawNatureSummary
+
 	hlcoord 11, 0
 	ld de, MainText.enemy
 	call PlaceString
@@ -762,7 +765,86 @@ StatsInfoBox:
 	ld de, StatTexts
 	lb bc, 11, 1
 	call StatsInfoBoxLoop
+	ld a, [wEnemyMonAway]
+	ld b, 11
+	; fallthrough
+
+.DrawNatureSummary:
+; Draw bottom nature summary (rows 13-14) in the panel starting at column b.
+; Input: a = MON_AWAY byte, b = panel left column (1 or 11).
+	and MON_NATURE_MASK
+	assert MON_NATURE_SHIFT == 1
+	rra
+	cp NUM_NATURES
+	ret nc
+	ld d, 0 ; boosted stat (0..4)
+.nature_div5
+	cp 5
+	jr c, .nature_got_mod5
+	sub 5
+	inc d
+	jr .nature_div5
+.nature_got_mod5
+	; d = boosted stat (0..4), a = lowered stat (0..4)
+	cp d
+	jr z, .nature_neutral
+	push af ; save lowered stat
+	ld a, d ; boosted stat
+	ld c, 13
+	ld d, "▲"
+	call .DrawNatureLine
+	pop af ; lowered stat
+	ld c, 14
+	ld d, "▼"
+	jr .DrawNatureLine
+
+.nature_neutral
+	ld c, 13
+	call CoordsBCtoHL
+	ld de, .NeutralText
+	jmp PlaceString
+
+.DrawNatureLine:
+; Draw arrow d + stat name for stat index a at (b, c). Preserves b.
+	push bc
+	push af
+	push de
+	call CoordsBCtoHL
+	pop de
+	ld [hl], d
+	inc hl
+	pop af
+	call .GetNatureStatName
+	call PlaceString
+	pop bc
 	ret
+
+.GetNatureStatName:
+	push hl
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, .NatureStatNames
+	add hl, de
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	pop hl
+	ret
+
+.NatureStatNames:
+	dw .AtkText
+	dw .DefText
+	dw .SpeText
+	dw .SAtkText
+	dw .SDefText
+
+.AtkText:     db "Atk@"
+.DefText:     db "Def@"
+.SpeText:     db "Spe@"
+.SAtkText:    db "SAtk@"
+.SDefText:    db "SDef@"
+.NeutralText: db "Neutral@"
 
 .CopyStats:
 ; Copy the max HP and stats at hl to wStringBuffer1, with the boosts the
