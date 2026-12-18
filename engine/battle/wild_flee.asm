@@ -3,25 +3,6 @@ TryWildFleeBattle::
 ; Input: hl = player speed address (wBattleMonSpeed or wPartyMon1Speed),
 ;        de = wEnemyMonSpeed.
 ; Output: carry = can flee, nc = cannot (CantEscape2 printed, USEITEM set).
-	push hl
-	push de
-	ld a, [wBattleMonItem]
-	ld [wNamedObjectIndex], a
-	ld b, a
-	callfar GetItemHeldEffect
-	ld a, b
-	cp HELD_ESCAPE
-	pop de
-	pop hl
-	jr nz, .no_flee_item
-
-	call SetPlayerTurn
-	call GetItemName
-	ld hl, BattleText_UserFledUsingAStringBuffer1
-	call StdBattleTextbox
-	jmp .can
-
-.no_flee_item
 	ld a, [wNumFleeAttempts]
 	inc a
 	ld [wNumFleeAttempts], a

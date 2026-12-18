@@ -139,7 +139,7 @@ DEF MAIL_STRUCT_LENGTH    EQU $2f ; mailmsg struct
 	const_next 70
 	const HELD_CATCH_CHANCE
 	const HELD_HEAVY_BOOTS
-	const HELD_ESCAPE
+	const_skip
 	const HELD_CRITICAL_UP
 	const HELD_QUICK_CLAW
 	const HELD_FLINCH
