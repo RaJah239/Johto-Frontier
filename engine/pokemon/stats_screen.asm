@@ -1076,7 +1076,7 @@ StatsScreen_placeCaughtLevel:
 
 StatsScreen_PrintAffection:
 	ld de, AffectionString
-	hlcoord 0, 15
+	hlcoord 0, 16
 	call PlaceString
 
 	ld a, [wTempMonHappiness]
@@ -1097,7 +1097,7 @@ StatsScreen_PrintAffection:
  	jr c, .got_happiness
 	ld de, HighString
 .got_happiness
-	hlcoord 0, 16
+	hlcoord 0, 17
 	jmp PlaceString
 
 AffectionString:

@@ -118,8 +118,9 @@ def test_calc_mon_stats_applies_nature_modifiers_and_ignores_away_bit(town_state
 
 
 def test_stats_screen_pink_mood_and_blue_nature_arrows(town_state):
-    """Pink page shows Mood/ at (0, 15); Blue page shows Nature/ at (0, 15) and
-    ▲ / ▼ at col 11 on the boosted/lowered stat rows (none for neutral)."""
+    """Pink page shows Mood/ at (0, 16) and value at (0, 17); Blue page shows
+    Nature/ at (0, 15) and ▲ / ▼ at col 11 on the boosted/lowered stat rows
+    (none for neutral)."""
     with Game() as game:
         game.load_state(town_state)
         game.write("wTempMonSpecies", bytes((GYARADOS,)))
@@ -137,11 +138,13 @@ def test_stats_screen_pink_mood_and_blue_nature_arrows(town_state):
         game.write("wTempMonSpclDef", b"\x00\x58")
         game.write("wMonType", bytes((0,)))
 
-        # Pink page: Mood/ label at (0, 15)
+        # Pink page: Mood/ label at (0, 16) and mood value ("Average") at (0, 17)
         game.write("wTilemap", b"\x7F" * (20 * 18))
         call_rom_routine(game, "LoadPinkPage")
         # "Mood/" = M(8C) o(AE) o(AE) d(A3) /(F3)
-        assert _tilemap_at(game, 0, 15, 5) == bytes((0x8C, 0xAE, 0xAE, 0xA3, 0xF3))
+        assert _tilemap_at(game, 0, 16, 5) == bytes((0x8C, 0xAE, 0xAE, 0xA3, 0xF3))
+        # "Average" = A(80) v(B5) e(A4) r(B1) a(A0) g(A6) e(A4)
+        assert _tilemap_at(game, 0, 17, 7) == bytes((0x80, 0xB5, 0xA4, 0xB1, 0xA0, 0xA6, 0xA4))
 
         # Blue page with Timid (+Spd, -Atk): ▲ at (11, ROW_SPD), ▼ at (11, ROW_ATK)
         game.write("wTempMonAway", bytes((TIMID << 1,)))
