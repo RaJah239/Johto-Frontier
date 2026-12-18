@@ -171,17 +171,7 @@ LoadModIcon::
 ; tile d, colors 1 and 2 of BG palette e (both palette buffers). With
 ; MOD_ICON_NO_CORNERS in e, without the black corner pixels that round off the
 ; Pack's frame (for an icon with no frame around it).
-	ld l, a
-	ld h, 0
-	ld b, h
-	ld c, l
-	add hl, hl
-	add hl, bc
-	add hl, hl
-	add hl, bc
-	assert MOD_ICON_ENTRY_LENGTH == 7
-	ld bc, ModIcons
-	add hl, bc
+	call GetModIconEntry
 	ld a, [hli] ; its graphics: bank
 	ld b, a
 	ld a, [hli]
@@ -216,6 +206,21 @@ endr
 	res MOD_ICON_NO_CORNERS_F, e
 	pop hl
 	jr LoadItemIconPalette
+
+GetModIconEntry:
+; a = MOD_* -> hl = entry in ModIcons (bank, gfx ptr, 2 colors). Preserves de.
+	ld l, a
+	ld h, 0
+	ld b, h
+	ld c, l
+	add hl, hl
+	add hl, bc
+	add hl, hl
+	add hl, bc
+	assert MOD_ICON_ENTRY_LENGTH == 7
+	ld bc, ModIcons
+	add hl, bc
+	ret
 
 LoadItemIcon:
 ; a = item id (anything above NUM_ITEMS, like -1 for Cancel, shows the
@@ -351,9 +356,7 @@ ShowItemIcon::
 	ld a, [wCurItem]
 	call LoadTextboxItemIcon
 	ret c
-	hlcoord 16, 13
-	call PlaceTextboxItemIconTiles
-	jmp WaitBGMap
+	jr ShowTextboxIcon
 
 LoadRegisteredItemIcon::
 ; e = item id: load its 3x3 icon (without corner pixels) into TEXTBOX_ICON_TILE
@@ -422,10 +425,31 @@ ShowEggIcon::
 	ld hl, ShinyEggIconColors
 .got_colors
 	call SetTextboxIconColors
+ShowTextboxIcon:
 	hlcoord 16, 13
-	ld a, TEXTBOX_ICON_TILE
-	call PlaceIconTilesFromA
+	call PlaceTextboxItemIconTiles
 	jmp WaitBGMap
+
+ShowModIcon::
+; "special ShowModIcon" after a "received/found" mod text: show the icon of
+; mod [wScriptVar] (MOD_*) in the textbox, like ShowItemIcon.
+	ld a, [wScriptVar]
+	cp NUM_MODS
+	ret nc
+	call GetModIconEntry
+	ld a, [hli] ; its graphics: bank
+	ld b, a
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	push hl ; its colors
+	ld h, a
+	ld l, c
+	ld c, 9
+	call DecompressTextboxItemIcon
+	pop hl
+	call SetTextboxIconColors
+	jr ShowTextboxIcon
 
 CheckLastPartyMonShiny:
 ; Return carry if the last party Pokémon is shiny.

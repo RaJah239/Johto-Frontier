@@ -456,12 +456,42 @@ def test_ambrosia_heals_after_a_real_wild_battle(town_state):
 
 
 def test_tohjo_falls_spot_gives_the_ambrosia_mod(town_state):
+    TEXTBOX_ICON_TILE = 0xC0
+    ICON_VRAM = 0x8800 + (TEXTBOX_ICON_TILE - 0x80) * 16
+    PAL_BG_TEXT = 7
     with Game() as game:
         game.load_state(town_state)
         assert game.read("wModsOwned", 4) == bytes(4)
+        game.hook("ShowModIcon")
+        game.hook("PlaySFX")
+        game.hook("RestoreTextboxItemIconPal")
         queue_script(game, "TohjoFallsAmbrosiaScript.Script")
-        game.until(lambda: game.read("wModsOwned")[0] & 1 << MOD_AMBROSIA, limit=600, button="a")
+        game.until(lambda: "ShowModIcon" in game.hits and "PlaySFX" in game.hits, limit=600)
         assert game.read("wModsOwned", 4) == bytes((1 << MOD_AMBROSIA, 0, 0, 0))
+        # 3x3 icon tiles at cols 16-18, rows 13-15
+        tilemap = game.read("wTilemap", 20 * 18)
+        got_tiles = [tilemap[row * 20 + col] for row in range(13, 16) for col in range(16, 19)]
+        assert got_tiles == list(range(TEXTBOX_ICON_TILE, TEXTBOX_ICON_TILE + 9))
+        # VRAM tiles match ambrosia.2bpp with corner pixels cleared
+        name, colours = MOD_ICONS[MOD_AMBROSIA]
+        want = bytearray((ROOT / "gfx" / "mods" / f"{name}.2bpp").read_bytes())
+        for tile, y, bit in ((0, 0, 0x80), (2, 0, 0x01), (6, 7, 0x80), (8, 7, 0x01)):
+            want[tile * 16 + y * 2] &= ~bit
+            want[tile * 16 + y * 2 + 1] &= ~bit
+        assert bytes(game.gb.memory[ICON_VRAM:ICON_VRAM + 9 * 16]) == bytes(want)
+        # PAL_BG_TEXT colors 1 and 2 match the mod's icon colors
+        icon_pal = rgb(*colours[0]) + rgb(*colours[1])
+        pals = game.read("wBGPals1", 8 * 8)
+        assert pals[PAL_BG_TEXT * 8 + 2:PAL_BG_TEXT * 8 + 6] == icon_pal
+        assert game.read("wTextboxIconPalsSaved")[0] == 1
+        saved_pal = game.read("wTextboxIconSavedPals", 4)
+        assert saved_pal != icon_pal
+        # closing the textbox restores PAL_BG_TEXT
+        game.until(lambda: "RestoreTextboxItemIconPal" in game.hits, limit=1200, button="a")
+        game.tick(10)
+        assert game.read("wTextboxIconPalsSaved")[0] == 0
+        pals_after = game.read("wBGPals1", 8 * 8)
+        assert pals_after[PAL_BG_TEXT * 8 + 2:PAL_BG_TEXT * 8 + 6] == saved_pal
 
 
 def read_bedroom_bookshelf(game):

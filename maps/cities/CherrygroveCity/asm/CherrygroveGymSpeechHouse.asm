@@ -61,9 +61,10 @@ CherrygroveAmbrosiaPokefanFScript:
 	setval MOD_AMBROSIA
 	special GiveMod
 	writethistext
-		text "<PLAYER> received"
+		text "<PLAYER> got"
 		line "the Ambrosia mod!"
 		done
+	special ShowModIcon
 	playsound SFX_KEY_ITEM
 	waitsfx
 	promptbutton

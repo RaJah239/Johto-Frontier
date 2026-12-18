@@ -139,6 +139,7 @@ SpecialsPointers::
 	add_special ShowItemIcon
 	add_special SetReceivedEggName
 	add_special ShowEggIcon
+	add_special ShowModIcon
 	add_special BillsGrandfather
 	add_special GiveMod
 	add_special CheckModOwnedScript

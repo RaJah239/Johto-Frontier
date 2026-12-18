@@ -262,10 +262,10 @@ Nayru62ScriptNoOpenText:
 	special GiveMod
 	setevent EVENT_SHINY_CHARM_OBTAINED
 	writethistext
-		text "<PLAYER> received"
-		line "the Shiny Charm"
-		cont "mod!"
+		text "<PLAYER> got the"
+		line "Shiny Charm mod!"
 		done
+	special ShowModIcon
 	playsound SFX_KEY_ITEM
 	waitsfx
 	promptbutton

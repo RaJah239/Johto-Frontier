@@ -34,6 +34,7 @@ TohjoFallsAmbrosiaScript:
 		text "<PLAYER> found"
 		line "the Ambrosia mod!"
 		done
+	special ShowModIcon
 	playsound SFX_KEY_ITEM
 	waitsfx
 	promptbutton
