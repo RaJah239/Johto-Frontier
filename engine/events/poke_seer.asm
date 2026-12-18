@@ -137,9 +137,8 @@ GetCaughtLevel:
 	call ByteFill
 
 	; caught level
-	; Limited to between 1 and 63 since it's a 6-bit quantity.
 	ld a, [wSeerCaughtData]
-	and CAUGHT_LEVEL_MASK
+	and a
 	jr z, .unknown
 	cp CAUGHT_EGG_LEVEL ; egg marker value
 	jr nz, .print
@@ -162,7 +161,9 @@ GetCaughtLevel:
 	db "???@"
 
 GetCaughtTime:
-	ld a, [wSeerCaughtData]
+	ld a, MON_CAUGHTTIME
+	call GetPartyParamLocation
+	ld a, [hl]
 	and CAUGHT_TIME_MASK
 	rlca
 	rlca

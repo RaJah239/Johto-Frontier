@@ -88,7 +88,8 @@ DEF MON_SPD_EV             rb
 DEF MON_SAT_EV             rb
 DEF MON_SDF_EV             rb
 DEF MON_CAUGHTBALL         rb
-DEF MON_AWAY               rb ; bit 0: has been in party away from home landmark
+DEF MON_AWAY               rb ; bit 0: away, bits 1-5: nature, bits 6-7: caught time
+DEF MON_CAUGHTTIME   EQU MON_AWAY
 DEF MON_HIDDEN_POWER       rb ; Hidden Power type ID (FIGHTING..FAIRY, never NORMAL)
 DEF MON_UNOWN_FORM         rb ; Unown letter - 1 (0-25), independent of the DVs
 DEF MON_DVS                rw
@@ -97,18 +98,18 @@ DEF MON_HAPPINESS          rb
 DEF MON_POKERUS            rb
 DEF MON_CAUGHTDATA         rw
 rsset MON_CAUGHTDATA
-DEF MON_CAUGHTTIME         rb
-DEF MON_CAUGHTGENDER       rb
-rsset MON_CAUGHTDATA
 DEF MON_CAUGHTLEVEL        rb
+DEF MON_CAUGHTGENDER       rb
+rsset MON_CAUGHTDATA + 1
 DEF MON_CAUGHTLOCATION     rb
 DEF MON_LEVEL              rb
 DEF BOXMON_STRUCT_LENGTH EQU _RS
 
 ; Bit 0 of MON_AWAY (saved with the mon in boxes too): set once the mon has
 ; been in the party away from its home landmark. Bits 1-5 store the mon's
-; nature (0..NUM_NATURES-1, shifted left by MON_NATURE_SHIFT). Existing saves
-; have 0 here, which is HARDY (neutral).
+; nature (0..NUM_NATURES-1, shifted left by MON_NATURE_SHIFT). Bits 6-7 store
+; the caught time of day (CAUGHT_TIME_MASK). Existing saves have 0 here, which
+; is HARDY (neutral).
 DEF MON_AWAY_F       EQU 0
 DEF MON_NATURE_SHIFT EQU 1
 DEF MON_NATURE_MASK  EQU %00111110
@@ -197,7 +198,8 @@ DEF SAVEMON_SPD_EXP            rw
 DEF SAVEMON_SPC_EXP            rw
 DEF SAVEMON_DVS                rw
 DEF SAVEMON_CAUGHTBALL   EQU MON_CAUGHTBALL   ; inside SAVEMON_STAT_EXP
-DEF SAVEMON_AWAY         EQU MON_AWAY         ; inside SAVEMON_STAT_EXP (bit 0 = away, bits 1-5 = nature)
+DEF SAVEMON_AWAY         EQU MON_AWAY         ; inside SAVEMON_STAT_EXP (bit 0 = away, bits 1-5 = nature, bits 6-7 = caught time)
+DEF SAVEMON_CAUGHTTIME   EQU MON_CAUGHTTIME   ; alias for SAVEMON_AWAY
 DEF SAVEMON_HIDDEN_POWER EQU MON_HIDDEN_POWER ; inside SAVEMON_STAT_EXP, just before MON_UNOWN_FORM
 DEF SAVEMON_UNOWN_FORM   EQU MON_UNOWN_FORM   ; inside SAVEMON_STAT_EXP, just before the DVs
 ; savemon_struct is identical to party_struct before this point
@@ -207,10 +209,9 @@ DEF SAVEMON_HAPPINESS          rb
 DEF SAVEMON_PKRUS              rb
 DEF SAVEMON_CAUGHTDATA         rw
 rsset SAVEMON_CAUGHTDATA
-DEF SAVEMON_CAUGHTTIME         rb
-DEF SAVEMON_CAUGHTGENDER       rb
-rsset SAVEMON_CAUGHTDATA
 DEF SAVEMON_CAUGHTLEVEL        rb
+DEF SAVEMON_CAUGHTGENDER       rb
+rsset SAVEMON_CAUGHTDATA + 1
 DEF SAVEMON_CAUGHTLOCATION     rb
 DEF SAVEMON_LEVEL              rb
 ; savemon_struct is different from party_struct beyond this point
@@ -252,8 +253,10 @@ assert EGG_SHINY_NUMERATOR << NUM_EGG_SHINY_BOOSTS < $100, "egg shiny boosts ove
 
 ; caught data
 
-DEF CAUGHT_TIME_MASK  EQU %11000000
-DEF CAUGHT_LEVEL_MASK EQU %00111111
+DEF CAUGHT_TIME_MASK  EQU %11000000 ; stored in bits 6-7 of MON_AWAY / MON_CAUGHTTIME
+assert (1 << MON_AWAY_F) & CAUGHT_TIME_MASK == 0
+assert MON_NATURE_MASK & CAUGHT_TIME_MASK == 0
+DEF CAUGHT_LEVEL_MASK EQU %11111111
 
 DEF CAUGHT_GENDER_MASK   EQU %10000000
 DEF CAUGHT_LOCATION_MASK EQU %01111111

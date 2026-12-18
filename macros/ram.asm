@@ -18,6 +18,7 @@ MACRO box_struct
 \1SpclAtkEV::      db
 \1SpclDefEV::      db
 \1CaughtBall::      db ; MON_CAUGHTBALL
+\1CaughtTime::
 \1Away::            db ; MON_AWAY
 \1HiddenPowerType:: db ; MON_HIDDEN_POWER
 \1UnownForm::       db ; MON_UNOWN_FORM
@@ -26,7 +27,6 @@ MACRO box_struct
 \1Happiness::      db
 \1PokerusStatus::  db
 \1CaughtData::
-\1CaughtTime::
 \1CaughtLevel::    db
 \1CaughtGender::
 \1CaughtLocation:: db
@@ -51,7 +51,6 @@ MACRO savemon_struct
 \1Happiness::      db
 \1PokerusStatus::  db
 \1CaughtData::
-\1CaughtTime::
 \1CaughtLevel::    db
 \1CaughtGender::
 \1CaughtLocation:: db

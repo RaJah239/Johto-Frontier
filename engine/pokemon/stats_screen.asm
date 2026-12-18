@@ -985,36 +985,14 @@ StatsScreen_placeCaughtLocation:
 StatsScreen_placeCaughtTime:
 	; caught level
 	ld a, [wTempMonCaughtLevel]
-	and CAUGHT_LEVEL_MASK	
 	and a
 	jr z, .unknown_time
-
-	; caught level
-	xor a
-	ld a, [wTempMonCaughtLevel]
-	and CAUGHT_LEVEL_MASK	
-	and a
-	jr z, .printnoneegg
-	cp 1 ; egg level
-	jr z, .printegginfo
-
-.printnoneegg:
-	ld a, [wTempMonCaughtTime]
-	and CAUGHT_TIME_MASK
-	rlca
-	rlca
-	dec a
-	maskbits NUM_DAYTIMES
-	ld hl, .times
-	call GetNthString
-	ld d, h
-	ld e, l
-	call CopyName1
-	ld de, wStringBuffer2
+	cp CAUGHT_EGG_LEVEL
 	hlcoord 6, 8
-	jmp PlaceString
-
-.printegginfo:
+	jr nz, .got_coord
+	hlcoord 10, 8
+.got_coord
+	push hl
 	ld a, [wTempMonCaughtTime]
 	and CAUGHT_TIME_MASK
 	rlca
@@ -1027,7 +1005,7 @@ StatsScreen_placeCaughtTime:
 	ld e, l
 	call CopyName1
 	ld de, wStringBuffer2
-	hlcoord 10, 8
+	pop hl
 	jmp PlaceString
 
 .unknown_time:
@@ -1046,10 +1024,9 @@ StatsScreen_placeCaughtTime:
 StatsScreen_placeCaughtLevel:
 	; caught level
 	ld a, [wTempMonCaughtLevel]
-	and CAUGHT_LEVEL_MASK	
 	and a
 	jr z, .unknown_level
-	cp 1 ; egg level
+	cp CAUGHT_EGG_LEVEL
 	jr z, .printegg
 
 	ld [wTextDecimalByte], a

@@ -161,15 +161,9 @@ SetCaughtData:
 	ld hl, wPartyMon1CaughtLevel
 	call GetPartyLocation
 SetBoxmonOrEggmonCaughtData:
-	ld a, [wTimeOfDay]
-	inc a
-	rrca
-	rrca
-	and CAUGHT_TIME_MASK
-	ld b, a
 	ld a, [wCurPartyLevel]
-	or b
 	ld [hli], a
+	push hl
 	ld a, [wMapGroup]
 	ld b, a
 	ld a, [wMapNumber]
@@ -190,6 +184,19 @@ SetBoxmonOrEggmonCaughtData:
 	ld b, a
 	ld a, [wPlayerGender]
 	rrca ; shift bit 0 (PLAYERGENDER_FEMALE_F) to bit 7 (CAUGHT_GENDER_MASK)
+	or b
+	pop hl
+	ld [hl], a
+	ld bc, MON_CAUGHTTIME - MON_CAUGHTLOCATION
+	add hl, bc
+	ld a, [wTimeOfDay]
+	inc a
+	rrca
+	rrca
+	and CAUGHT_TIME_MASK
+	ld b, a
+	ld a, [hl]
+	and ~CAUGHT_TIME_MASK
 	or b
 	ld [hl], a
 	ret
@@ -217,6 +224,11 @@ SetGiftMonCaughtData:
 	ld a, LANDMARK_GIFT
 	rrc b
 	or b
+	ld [hl], a
+	ld bc, MON_CAUGHTTIME - MON_CAUGHTLOCATION
+	add hl, bc
+	ld a, [hl]
+	and ~CAUGHT_TIME_MASK
 	ld [hl], a
 	ret
 
