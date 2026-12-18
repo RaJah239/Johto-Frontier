@@ -10,6 +10,7 @@ BattleCommand_StartSnow:
 	call GetWeatherMoveDuration
 	ld [wWeatherCount], a
 	farcall AnimateCurrentMove
+	farcall RefreshBattleTint
 	ld hl, ItStartedToSnowText
 	call StdBattleTextbox
 	farjp SnowCloakCheck

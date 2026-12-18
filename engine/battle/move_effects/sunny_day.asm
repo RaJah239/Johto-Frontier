@@ -10,6 +10,7 @@ BattleCommand_StartSun:
 	call GetWeatherMoveDuration
 	ld [wWeatherCount], a
 	farcall AnimateCurrentMove
+	farcall RefreshBattleTint
 	ld hl, SunsRaysIntensifiedText
 	jmp StdBattleTextbox
 

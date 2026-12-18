@@ -474,26 +474,27 @@ FieldWeather:
 
 .snow
 	ld de, ANIM_IN_SNOW
-	farcall Call_PlayBattleAnim
 	ld hl, ItStartedToSnowText
-	jmp StdBattleTextbox
+	jr .play
 
 .sand
 	ld de, ANIM_IN_SANDSTORM
-	farcall Call_PlayBattleAnim
 	ld hl, SandstormBrewedText
-	jmp StdBattleTextbox
+	jr .play
 
 .rain
 	ld de, RAIN_DANCE
-	farcall Call_PlayBattleAnim
 	ld hl, DownpourText
-	jmp StdBattleTextbox
+	jr .play
 
 .sun
 	ld de, SUNNY_DAY
-	farcall Call_PlayBattleAnim
 	ld hl, SunsRaysIntensifiedText
+.play
+	push hl
+	farcall Call_PlayBattleAnim
+	farcall RefreshBattleTint
+	pop hl
 	jmp StdBattleTextbox
 
 GetTimeOfDayImage:

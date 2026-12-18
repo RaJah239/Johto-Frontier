@@ -2,7 +2,8 @@
 night, and battles in rain, sun, sandstorm or snow, a tinted background colour;
 it is On by default."""
 
-from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
+from battle_setup import (MENU_PRESS_FRAMES, enter_route1_grass,
+                          start_wild_battle, traverse_route1_grass)
 from harness import Game
 from opening import reach_town
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
@@ -168,9 +169,71 @@ def test_screens_opened_from_battle_are_not_tinted():
         assert battle_color0s(game)[:4] == [rgb15(WHITE)] * 4
 
 
+def test_field_weather_tints_all_weathers_in_real_battle(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        enter_route1_grass(game)
+        route1_state = game.save_state()
+        for weather, color in ((WEATHER_RAIN, RAIN), (WEATHER_SUN, SUN),
+                               (WEATHER_SANDSTORM, SANDSTORM),
+                               (WEATHER_SNOW, SNOW)):
+            game.load_state(route1_state)
+            game.write("wFieldWeather", bytes((weather,)))
+            traverse_route1_grass(game)
+            assert game.read("wBattleWeather") == bytes((weather,))
+            assert battle_color0s(game)[:7] == [rgb15(color)] * 7
+            assert battle_color0s(game)[7] == rgb15(WHITE)
+
+
+def test_weather_moves_and_weather_end_update_tint(town_state):
+    GROWL, SNOW_MOVE, RAIN_DANCE, SANDSTORM_MOVE, SUNNY_DAY = (
+        0x53, 0x57, 0x9F, 0xB0, 0xD7
+    )
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves",
+                   bytes((RAIN_DANCE, SUNNY_DAY, SANDSTORM_MOVE, SNOW_MOVE)))
+        game.write("wPartyMon1PP", b"\x05\x05\x05\x05")
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", bytes((GROWL, 0, 0, 0)))
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.write("wBattleMonSpeed", b"\xff\xff")
+        game.write("wEnemyMonSpeed", b"\x00\x01")
+        base_tint = WHITE if game.read("wBattleTint")[0] == TINT_DAY else NIGHT
+        assert battle_color0s(game)[:7] == [rgb15(base_tint)] * 7
+
+        for slot, weather, color in (
+            (0, WEATHER_RAIN, RAIN),
+            (1, WEATHER_SUN, SUN),
+            (2, WEATHER_SANDSTORM, SANDSTORM),
+            (3, WEATHER_SNOW, SNOW),
+        ):
+            game.hits.discard("BattleMenu")
+            game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+            if slot:
+                game.press("down", MENU_PRESS_FRAMES, 15)
+            game.press("a", MENU_PRESS_FRAMES, 30)  # use weather move
+            game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+            assert game.read("wBattleWeather") == bytes((weather,))
+            assert battle_color0s(game)[:7] == [rgb15(color)] * 7
+            assert battle_color0s(game)[7] == rgb15(WHITE)
+
+        # Let the weather expire at turn end: tint reverts to day/night.
+        game.write("wBattleMonMoves", bytes((GROWL,)) * 4)
+        game.write("wBattleMonPP", b"\x20" * 4)
+        game.write("wWeatherCount", b"\x01")
+        game.hits.discard("BattleMenu")
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Growl
+        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+        assert game.read("wBattleWeather") == bytes((WEATHER_NONE,))
+        assert battle_color0s(game)[:7] == [rgb15(base_tint)] * 7
+
+
 def test_animation_palettes_keep_the_tint():
     # a stat change's colour over the user's picture keeps the tinted background;
-    # a custom palette with its own colour 0 keeps it
+    # a custom palette with its own colour 0 keeps it, and neither marks the
+    # full battle palettes as having applied the tint (wBattleTintApplied)
     with Game() as game:
         reach_town(game)
         game.tick(60)
@@ -178,5 +241,7 @@ def test_animation_palettes_keep_the_tint():
         white = [i for i in range(16) if table[8 * i:8 * i + 2] == rgb15(WHITE)]
         other = [i for i in range(16) if table[8 * i:8 * i + 2] != rgb15(WHITE)]
         assert white and other
+        game.write("wBattleTintApplied", b"\x00")
         assert custom_palette_color0(game, white[-1]) == rgb15(NIGHT)
+        assert game.read("wBattleTintApplied") == b"\x00"
         assert custom_palette_color0(game, other[0]) == table[8 * other[0]:8 * other[0] + 2]

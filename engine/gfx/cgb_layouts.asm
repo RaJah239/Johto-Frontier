@@ -162,6 +162,8 @@ SetBattlePal_Text:
 	jmp FarCopyWRAM
 
 PrepareBattleColors:
+	call GetBattleTintIndex
+	ld [wBattleTintApplied], a
 	ld de, wBGPals1
 	call SetBattlePal_Player
 	call SetBattlePal_Enemy

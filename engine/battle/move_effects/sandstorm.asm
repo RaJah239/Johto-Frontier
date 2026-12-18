@@ -10,6 +10,7 @@ BattleCommand_StartSandstorm:
 	call GetWeatherMoveDuration
 	ld [wWeatherCount], a
 	farcall AnimateCurrentMove
+	farcall RefreshBattleTint
 	ld hl, SandstormBrewedText
 	jmp StdBattleTextbox
 

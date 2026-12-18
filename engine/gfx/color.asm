@@ -295,7 +295,6 @@ WriteBattleColor0::
 ; of a night battle or of the weather in effect (GetBattleTintIndex).
 	push hl
 	call GetBattleTintIndex
-	ld [wBattleTintApplied], a
 	add a
 	ld hl, BattleTintColors
 	add l

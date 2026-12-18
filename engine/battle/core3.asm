@@ -458,7 +458,7 @@ HandleWeather:
 .skip_weather_end_text
 	xor a
 	ld [wBattleWeather], a
-	ret
+	farjp RefreshBattleTint
 
 .continues
 	ld a, [wOptions4]

@@ -10,6 +10,7 @@ BattleCommand_StartRain:
 	call GetWeatherMoveDuration
 	ld [wWeatherCount], a
 	farcall AnimateCurrentMove
+	farcall RefreshBattleTint
 	ld hl, DownpourText
 	jmp StdBattleTextbox
 
