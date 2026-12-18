@@ -86,7 +86,7 @@ DEF IDLE_SPIN_F EQU 6 ; "Idle Spin" On: the idle player spins in the overworld (
 	const QUICK_SAVE ; 3
 	const TURBO_B_BUTTON ; 4
 	const NO_MUSIC ; 5
-	const MON_CRIES ; 6
+	const_skip ; 6 (unused)
 	const STAT_MESSAGES ; 7
 
 ; wOptions4::

@@ -20,7 +20,6 @@ PokeAnims:
 	dw .Egg1
 	dw .Egg2
 	dw .SlowNoCry
-	dw .NormalNoCry
 	dw .DexPics
 
 .Slow:   pokeanim StereoCry, Setup2, Play
@@ -33,7 +32,6 @@ PokeAnims:
 .Egg1:   pokeanim Setup, Play
 .Egg2:   pokeanim Idle, Play
 .SlowNoCry: pokeanim Setup2, Play
-.NormalNoCry: pokeanim Setup, Play
 ; .Menu, but the pic stays on VRAM 1 at the end: the dex pictures page keeps
 ; the backpic and B > BACK in VRAM 0 $00-$27, over the VRAM 0 copy of the
 ; frontpic that PokeAnim_Finish would switch to

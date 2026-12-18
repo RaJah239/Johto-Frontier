@@ -1536,7 +1536,7 @@ wOptions3::
 ; bit 3: quick save
 ; bit 4: turbo b
 ; bit 5: music off/on
-; bit 6: mon cries on/off
+; bit 6: unused
 ; bit 7: stat up/down message skip
 	db
 

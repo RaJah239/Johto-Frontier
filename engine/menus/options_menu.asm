@@ -1,6 +1,6 @@
-DEF NUM_OPTIONS EQU 41
+DEF NUM_OPTIONS EQU 40
 DEF OPTIONS_VISIBLE_ROWS EQU 7
-DEF EXPERIENCE_OPTION EQU 26
+DEF EXPERIENCE_OPTION EQU 25
 DEF EXPERIENCE_DESCRIPTION_PAGES EQU 5
 DEF DESCRIPTION_BOX_Y EQU SCREEN_HEIGHT - 4
 DEF DESCRIPTION_TEXT_Y EQU DESCRIPTION_BOX_Y + 1
@@ -165,7 +165,6 @@ OptionsMenu_DrawLabels:
 	dw .FieldActions
 	dw .PokePics
 	dw .IntrosOutros
-	dw .MonCries
 	dw .DamageInfo
 	dw .WeatherText
 	dw .AbilityBanners
@@ -209,7 +208,6 @@ OptionsMenu_DrawLabels:
 .FieldActions:     db "Field Actions@"
 .PokePics:         db "#pics@"
 .IntrosOutros:     db "Intros & Outros@"
-.MonCries:         db "#mon Cries@"
 .DamageInfo:       db "Damage Info@"
 .WeatherText:      db "Weather Text@"
 .AbilityBanners:   db "Ability Banners@"
@@ -279,7 +277,6 @@ GetOptionPointer:
 	dw Options_FieldActions
 	dw Options_Pokepics
 	dw Options_IntrosOutros
-	dw Options_MonCries
 	dw Options_DamageInfo
 	dw Options_WeatherText
 	dw Options_AbilityBanners
@@ -1339,43 +1336,6 @@ Options_IntrosOutros:
 .On:  db "On @"
 .Off: db "Off@"
 
-Options_MonCries:
-	ld hl, wOptions3
-	ldh a, [hJoyPressed]
-	bit D_LEFT_F, a
-	jr nz, .LeftPressed
-	bit D_RIGHT_F, a
-	jr z, .NonePressed
-	bit MON_CRIES, [hl]
-	jr nz, .ToggleOff
-	jr .ToggleOn
- 
- .LeftPressed:
-	bit MON_CRIES, [hl]
-	jr z, .ToggleOn
-	jr .ToggleOff
- 
- .NonePressed:
-	bit MON_CRIES, [hl]
-	jr nz, .ToggleOn
- 
- .ToggleOff:
-	res MON_CRIES, [hl]
-	ld de, .On
-	jr .Display
- 
- .ToggleOn:
-	set MON_CRIES, [hl]
-	ld de, .Off
- .Display:
-	call OptionsMenu_PlaceValue
-	call PlaceString
-	and a
-	ret
-
-.On:  db "On @"
-.Off: db "Off@"
-
 Options_Pokepics:
 	ld hl, wOptions4
 	ldh a, [hJoyPressed]
@@ -2263,7 +2223,6 @@ OptionsMenu_DrawDescription:
 	dw .DescFieldActions
 	dw .DescPokepics
 	dw .DescIntrosOutros
-	dw .DescMonCries
 	dw .DescDamageInfo
 	dw .DescWeatherText
 	dw .DescAbilityBanners
@@ -2346,10 +2305,6 @@ OptionsMenu_DrawDescription:
 .DescIntrosOutros:
 	db "Encounter & Battle<LF>intros & outros.@"
 	db "Off: Skip these<LF>battle sequences.@"
-
-.DescMonCries:
-	db "Also disables<LF>Knockout Flair.@"
-	db "Off: Skip #mon<LF>cries in battle.@"
 
 .DescDamageInfo:
 	db "Damage range and<LF>foe's HP numbers.@"

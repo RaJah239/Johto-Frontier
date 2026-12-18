@@ -1595,17 +1595,12 @@ FaintYourPokemon:
 	call StopDangerSound
 	call WaitSFX
 
-	; Skip player mon's cry when fainting
-	call CheckMonCries
-	jr nz, .skip_player_mon_faint_cry
-	
 	; plays player mon's cry when fainting
 	ld a, $f0
 	ld [wCryTracks], a
 	ld a, [wBattleMonSpecies]
 	call PlayStereoCry
 
-.skip_player_mon_faint_cry:
 	ld de, SFX_KINESIS
 	call PlaySFX	
 	call PlayerMonFaintedAnimation
@@ -1631,17 +1626,12 @@ FaintEnemyPokemon:
 
 	call WaitSFX
 
-	; Skip enemy mon's cry when fainting
-	call CheckMonCries
-	jr nz, .skip_enemy_mon_faint_cry
-
 	; plays enemy mon's cry when fainting
 	ld a, $f
 	ld [wCryTracks], a
 	ld a, [wTempEnemyMonSpecies]
 	call PlayStereoCry
 
-.skip_enemy_mon_faint_cry:
 	ld de, SFX_KINESIS
 	call PlaySFX
 	call EnemyMonFaintedAnimation
@@ -2839,19 +2829,10 @@ ShowSetEnemyMonAndSendOutAnimation:
 
 	hlcoord 12, 0
 	lb de, $0, ANIM_MON_SLOW
-	; "Pokemon Cries" off: animate without the cry
-	call CheckMonCries
-	jr z, .send_out_anim
-	ld e, ANIM_MON_SLOW_NOCRY
-.send_out_anim
 	predef AnimateFrontpic
 	jr .skip_cry
 
 .cry_no_anim
-	; Skip player mon's cry
-	call CheckMonCries
-	jr nz, .skip_cry
-
 	ld a, $f
 	ld [wCryTracks], a
 	ld a, [wTempEnemyMonSpecies]
@@ -2992,10 +2973,6 @@ ReplayEnemyCry:
 	ret nz
 	ld a, [wEnemyMinimized]
 	and a
-	ret nz
-
-	; nothing to replay if cries are turned off
-	call CheckMonCries
 	ret nz
 
 	ldh a, [hBattleTurn]
@@ -3479,10 +3456,6 @@ SendOutPlayerMon:
 	farcall CheckFaintedFrzSlp
 	jr c, .statused
 
-	; Skip player mon's cry
-	call CheckMonCries
-	jr nz, .statused
-
 	ld a, $f0
 	ld [wCryTracks], a
 	ld a, [wCurPartySpecies]
@@ -3863,16 +3836,11 @@ PursuitSwitch:
 	or [hl]
 	jr nz, .done
 
-	; Skip player mon's cry
-	call CheckMonCries
-	jr nz, .skip_cry
-
 	ld a, $f0
 	ld [wCryTracks], a
 	ld a, [wBattleMonSpecies]
 	call PlayStereoCry
 
-.skip_cry
 	ld a, [wCurBattleMon]
  	push af
 	ld a, [wLastPlayerMon]
@@ -8417,19 +8385,10 @@ BattleStartMessage:
 
 	hlcoord 12, 0
 	lb de, $0, ANIM_MON_NORMAL
-	; "Pokemon Cries" off: animate without the cry
-	call CheckMonCries
-	jr z, .appear_anim
-	ld e, ANIM_MON_NORMAL_NOCRY
-.appear_anim
 	predef AnimateFrontpic
 	jr .skip_cry ; cry is played during the animation
 
 .cry_no_anim
-	; Skip player mon's cry
-	call CheckMonCries
-	jr nz, .skip_cry
-
 	ld a, $f
 	ld [wCryTracks], a
 	ld a, [wTempEnemyMonSpecies]
@@ -8495,11 +8454,6 @@ _Battle_GetTrainerName:
 Core_50_Percent:
 	call BattleRandom
 	cp 50 percent + 1
-	ret
-
-CheckMonCries:
-	ld a, [wOptions3]
-	bit MON_CRIES, a
 	ret
 
 CheckFieldHazards:
