@@ -143,6 +143,8 @@ SpecialsPointers::
 	add_special GiveMod
 	add_special CheckModOwnedScript
 	add_special GiveAllMods
+	add_special ChangeHiddenPowerType
+	add_special CheckHiddenPowerType
 
 if DEF(_DEBUG)
 	add_special SetAllUnownCaught

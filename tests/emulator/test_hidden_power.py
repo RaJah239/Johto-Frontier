@@ -2,6 +2,7 @@
 
 import pytest
 
+from battle_setup import queue_warp
 from harness import Game
 from opening import reach_town
 from test_battle import call_rom_routine
@@ -269,3 +270,243 @@ def test_hidden_power_animation_sets_distinct_palette_per_type(town_state):
             seen_palettes.add(got[2:])
 
         assert len(seen_palettes) == len(VALID_HP_TYPES)
+
+
+LAKE_OF_RAGE_GROUP = 7
+HIDDEN_POWER_HOUSE_MAP = 1
+
+
+@pytest.fixture(scope="module")
+def hp_house_state(town_state):
+    """Standing below the Hidden Power Changer NPC at (5, 3), facing up."""
+    with Game() as game:
+        game.load_state(town_state)
+        queue_warp(game, LAKE_OF_RAGE_GROUP, HIDDEN_POWER_HOUSE_MAP, 5, 4)
+        game.tick(300)
+        assert game.read("wMapGroup", 2) == bytes((LAKE_OF_RAGE_GROUP, HIDDEN_POWER_HOUSE_MAP))
+        game.press("up", 2, 15)
+        return game.save_state()
+
+
+def _encode_text(s: str) -> bytes:
+    out = bytearray()
+    for ch in s:
+        if "A" <= ch <= "Z":
+            out.append(0x80 + ord(ch) - ord("A"))
+        elif "a" <= ch <= "z":
+            out.append(0xA0 + ord(ch) - ord("a"))
+        elif ch == " ":
+            out.append(0x7F)
+        elif ch == ":":
+            out.append(0x9C)
+        elif ch == "!":
+            out.append(0xE7)
+        else:
+            raise ValueError(f"Unsupported char: {ch!r}")
+    return bytes(out)
+
+
+def _tilemap_row(game: Game, row: int) -> bytes:
+    tilemap = game.symbol("wTilemap")[1]
+    return bytes(game.gb.memory[0, tilemap + row * 20 : tilemap + (row + 1) * 20])
+
+
+def test_hidden_power_changer_npc_changes_type_to_fairy(hp_house_state):
+    """Talking to the Lake of Rage Hidden Power House NPC opens the party menu
+    and alphabetical 2x9 grid with white text palette and live Select preview,
+    updating MON_HIDDEN_POWER without altering DVs."""
+    with Game() as game:
+        game.load_state(hp_house_state)
+        orig_dvs = game.read("wPartyMon1DVs", 2)
+        game.write("wPartyMon1HiddenPowerType", bytes((FIGHTING,)))
+
+        # Talk to NPC -> intro page 1 -> page 2 + Yes/No -> Yes -> "Which #mon?" -> party menu
+        game.press("a", 2, 60)   # talk -> intro page 1
+        game.press("a", 2, 60)   # intro page 2 + Yes/No box
+        game.press("a", 2, 60)   # select Yes -> "Which #mon?"
+        game.press("a", 2, 90)   # open party menu
+
+        # Pick lead mon -> step frame-by-frame to verify atomic ApplyTilemap transfer
+        game.press("a", 2, 0)
+        seen_grid = False
+        for _ in range(90):
+            game.tick(1)
+            bg_map_base = 0x9800 | ((game.gb.memory[0xFF40] & 0x08) << 7)
+            scy = game.gb.memory[0xFF42] // 8
+            scx = game.gb.memory[0xFF43] // 8
+            top_left = game.gb.memory[0, bg_map_base + (scy & 31) * 32 + (scx & 31)]
+            if top_left == 0xBA:  # top-left textbox border corner "┌"
+                seen_grid = True
+                # Palette attr must already be PAL_BG_TEXT (7) on the very first frame
+                top_attr = game.gb.memory[1, bg_map_base + (scy & 31) * 32 + (scx & 31)]
+                assert (top_attr & 0x07) == 7, "grid tore: overworld palette visible on first frame"
+                # One tick completes VBlank7's single-frame HBlank/VBlank transfer
+                game.tick(1)
+                bot_left = game.gb.memory[0, bg_map_base + ((scy + 10) & 31) * 32 + (scx & 31)]
+                assert bot_left == 0xBE, "grid tore: bottom border missing after transfer"
+                cancel_col = [
+                    game.gb.memory[0, bg_map_base + ((scy + 9) & 31) * 32 + ((scx + 11 + i) & 31)]
+                    for i in range(6)
+                ]
+                assert bytes(cancel_col) == _encode_text("Cancel"), "grid tore: Cancel missing after transfer"
+                break
+        assert seen_grid, "2x9 grid never appeared in VRAM"
+        game.tick(10)
+
+        # Verify all 17 types (alphabetical) + Cancel and both status lines are visible at once
+        expected_rows = [
+            ("Bug", "Dark"),
+            ("Dragon", "Electric"),
+            ("Fairy", "Fighting"),
+            ("Fire", "Flying"),
+            ("Ghost", "Grass"),
+            ("Ground", "Ice"),
+            ("Poison", "Psychic"),
+            ("Rock", "Steel"),
+            ("Water", "Cancel"),
+        ]
+        for idx, (left, right) in enumerate(expected_rows, start=1):
+            row = _tilemap_row(game, idx)
+            assert row[2 : 2 + len(left)] == _encode_text(left)
+            assert row[11 : 11 + len(right)] == _encode_text(right)
+
+        # Verify VRAM bank 1 BG map attributes for the grid box use PAL_BG_TEXT (7)
+        bg_map_base = 0x9800 | ((game.gb.memory[0xFF40] & 0x08) << 7)
+        scy = game.gb.memory[0xFF42] // 8
+        scx = game.gb.memory[0xFF43] // 8
+        for r in range(11):
+            vram_row = (scy + r) & 31
+            for c in range(20):
+                vram_col = (scx + c) & 31
+                attr = game.gb.memory[1, bg_map_base + vram_row * 32 + vram_col]
+                assert (attr & 0x07) == 7, f"grid ({r}, {c}) attr palette {attr & 0x07} != 7"
+
+        assert _encode_text("Current: Fighting") in _tilemap_row(game, 14)
+        assert _encode_text("Select: Bug") in _tilemap_row(game, 16)
+        assert _tilemap_row(game, 1)[1] == 0xED
+
+        # Move right to Dark -> live preview updates and no ghost cursor left behind
+        game.press("right", 2, 15)
+        assert _encode_text("Select: Dark    ") in _tilemap_row(game, 16)
+        assert _tilemap_row(game, 1)[1] == 0x7F
+        assert _tilemap_row(game, 1)[10] == 0xED
+
+        # Move left to Bug, then down twice to row 3 col 1 = Fairy
+        game.press("left", 2, 15)
+        game.press("down", 2, 15)
+        game.press("down", 2, 15)
+        assert _encode_text("Select: Fairy   ") in _tilemap_row(game, 16)
+        assert _tilemap_row(game, 3)[1] == 0xED
+
+        game.press("a", 2, 90)   # confirm FAIRY -> SFX + confirmation page 1
+        game.press("a", 2, 60)   # cont "now Fairy!"
+        game.press("a", 2, 60)   # close textbox
+
+        assert game.read("wPartyMon1HiddenPowerType")[0] == FAIRY
+        assert game.read("wPartyMon1DVs", 2) == orig_dvs
+        assert game.read("wScriptRunning")[0] == 0
+
+
+def test_hidden_power_changer_npc_same_type_and_cancel(hp_house_state):
+    """Picking the mon's current type prompts again; pressing B backs out
+    cleanly without changing MON_HIDDEN_POWER."""
+    with Game() as game:
+        game.load_state(hp_house_state)
+        game.write("wPartyMon1HiddenPowerType", bytes((BUG,)))
+
+        # Talk -> Yes -> party menu -> lead mon -> type menu
+        game.press("a", 2, 60)   # talk -> intro page 1
+        game.press("a", 2, 60)   # intro page 2 + Yes/No box
+        game.press("a", 2, 60)   # Yes -> "Which #mon?"
+        game.press("a", 2, 90)   # open party menu
+        game.press("a", 2, 90)   # select lead mon -> type menu open
+
+        # Pick BUG (already BUG) -> "already Bug!" -> reopens menu
+        game.press("a", 2, 60)   # pick BUG -> same-type page 1
+        game.press("a", 2, 60)   # cont "already Bug!"
+        game.press("a", 2, 60)   # dismiss prompt -> reopens type menu
+
+        # Cancel type menu -> back to party menu -> cancel party menu
+        game.press("b", 2, 90)   # back to party menu
+        game.press("b", 2, 90)   # cancel party menu -> "Come back anytime."
+        game.press("a", 2, 60)   # close textbox
+
+        assert game.read("wPartyMon1HiddenPowerType")[0] == BUG
+        assert game.read("wScriptRunning")[0] == 0
+
+
+def test_hidden_power_changer_npc_grid_cancel_slot(hp_house_state):
+    """Selecting the Cancel cell at (row 9, col 2) returns to the party menu
+    without changing MON_HIDDEN_POWER."""
+    with Game() as game:
+        game.load_state(hp_house_state)
+        game.write("wPartyMon1HiddenPowerType", bytes((ICE,)))
+
+        game.press("a", 2, 60)   # talk -> intro page 1
+        game.press("a", 2, 60)   # intro page 2 + Yes/No box
+        game.press("a", 2, 60)   # Yes -> "Which #mon?"
+        game.press("a", 2, 90)   # open party menu
+        game.press("a", 2, 90)   # select lead mon -> type grid open
+
+        # Wrap up to row 9, right to col 2 (Cancel)
+        game.press("up", 2, 15)
+        game.press("right", 2, 15)
+        assert _encode_text("Select: Cancel  ") in _tilemap_row(game, 16)
+        assert _tilemap_row(game, 9)[10] == 0xED
+
+        game.press("a", 2, 90)   # Cancel -> back to party menu
+        game.press("b", 2, 90)   # cancel party menu -> "Come back anytime."
+        game.press("a", 2, 60)   # close textbox
+
+        assert game.read("wPartyMon1HiddenPowerType")[0] == ICE
+        assert game.read("wScriptRunning")[0] == 0
+
+
+@pytest.mark.parametrize("hp_type, type_name", [(FAIRY, "Fairy"), (ICE, "Ice")])
+def test_hidden_power_checker_npc_reports_type(hp_house_state, hp_type, type_name):
+    """Talking to the Hidden Power Checker NPC at (6, 4) reports the selected
+    mon's Hidden Power type without modifying MON_HIDDEN_POWER or DVs."""
+    with Game() as game:
+        game.load_state(hp_house_state)
+        orig_dvs = game.read("wPartyMon1DVs", 2)
+        game.write("wPartyMon1HiddenPowerType", bytes((hp_type,)))
+
+        # Face right from (5, 4) toward the checker NPC at (6, 4)
+        game.press("right", 2, 15)
+        game.press("a", 2, 60)   # talk -> intro page 1 ("I can sense a / #mon's Hidden")
+        game.press("a", 2, 60)   # cont "Power type."
+        game.press("a", 2, 60)   # para "Check a #mon's / Hidden Power type?" + Yes/No
+        game.press("a", 2, 60)   # select Yes -> "Which #mon?"
+        game.press("a", 2, 90)   # open party menu
+        game.press("a", 2, 90)   # pick lead mon -> "<Nick>'s / Hidden Power type"
+
+        assert _encode_text("Hidden Power type") in _tilemap_row(game, 16)
+        game.press("a", 2, 60)   # cont "is <Type>!"
+        assert _encode_text(f"is {type_name}!") in _tilemap_row(game, 16)
+        game.press("a", 2, 60)   # close textbox
+
+        assert game.read("wPartyMon1HiddenPowerType")[0] == hp_type
+        assert game.read("wPartyMon1DVs", 2) == orig_dvs
+        assert game.read("wScriptRunning")[0] == 0
+
+
+def test_hidden_power_checker_npc_cancel(hp_house_state):
+    """Cancelling the Hidden Power Checker from the party menu exits cleanly."""
+    with Game() as game:
+        game.load_state(hp_house_state)
+        game.write("wPartyMon1HiddenPowerType", bytes((DARK,)))
+
+        game.press("right", 2, 15)
+        game.press("a", 2, 60)   # talk -> intro page 1
+        game.press("a", 2, 60)   # cont "Power type."
+        game.press("a", 2, 60)   # para + Yes/No
+        game.press("a", 2, 60)   # Yes -> "Which #mon?"
+        game.press("a", 2, 90)   # open party menu
+        game.press("b", 2, 90)   # cancel party menu -> "Come back anytime."
+        assert _encode_text("Come back anytime") in _tilemap_row(game, 14)
+        game.press("a", 2, 60)   # close textbox
+
+        assert game.read("wPartyMon1HiddenPowerType")[0] == DARK
+        assert game.read("wScriptRunning")[0] == 0
+
+
