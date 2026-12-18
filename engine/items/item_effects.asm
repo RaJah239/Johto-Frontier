@@ -530,9 +530,9 @@ ENDC
 	jr nz, .load_data
 
 .ditto
-	ld hl, wEnemyMonUnownForm
-	ld de, wEnemyBackupUnownForm
-	ld bc, 3 ; Unown form and DVs
+	ld hl, wEnemyMonHiddenPowerType
+	ld de, wEnemyBackupHiddenPowerType
+	ld bc, 4 ; Hidden Power type, Unown form, and DVs
 	call CopyBytes
 
 .load_data

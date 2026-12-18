@@ -50,19 +50,18 @@ BattleCommand_Transform:
 	ldh a, [hBattleTurn]
 	and a
 	jr z, .mimic_enemy_backup
-	ld a, [de]
-	ld [wEnemyBackupUnownForm], a
-	inc de
-	ld a, [de]
-	ld [wEnemyBackupDVs], a
-	inc de
-	ld a, [de]
-	ld [wEnemyBackupDVs + 1], a
-	dec de
-	dec de
+	push hl
+	push de
+	ld h, d
+	ld l, e
+	ld de, wEnemyBackupHiddenPowerType
+	ld bc, 4 ; Hidden Power type, Unown form, and DVs
+	call CopyBytes
+	pop de
+	pop hl
 .mimic_enemy_backup
-; copy Unown form and DVs
-rept 3
+; copy Hidden Power type, Unown form, and DVs
+rept 4
 	ld a, [hli]
 	ld [de], a
 	inc de

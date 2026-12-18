@@ -2,7 +2,7 @@
 
 DEF MSIM_SAVED_FIELD_LENGTH EQU 7 + NUM_BATTLE_STATS * 2 + 13 + 4 + 1 + 1 + 1 + 2
 	assert wMSimSavedPreReset - wMSimSavedField == MSIM_SAVED_FIELD_LENGTH
-DEF MSIM_SAVED_PLAYER_LENGTH EQU 33 ; wBattleMonSpecies .. wBattleMonStructEnd
+DEF MSIM_SAVED_PLAYER_LENGTH EQU 34 ; wBattleMonSpecies .. wBattleMonStructEnd
 	assert wBattleMonStructEnd - wBattleMonSpecies == MSIM_SAVED_PLAYER_LENGTH
 
 MSim_DoubleSwitch:
@@ -126,10 +126,10 @@ MSim_LoadPlayerMon:
 	ld de, wBattleMonSpecies
 	ld bc, MON_ID
 	call CopyBytes
-	ld bc, MON_UNOWN_FORM - MON_ID
+	ld bc, MON_HIDDEN_POWER - MON_ID
 	add hl, bc
-	ld de, wBattleMonUnownForm
-	ld bc, MON_POKERUS - MON_UNOWN_FORM
+	ld de, wBattleMonHiddenPowerType
+	ld bc, MON_POKERUS - MON_HIDDEN_POWER
 	call CopyBytes
 	inc hl
 	inc hl

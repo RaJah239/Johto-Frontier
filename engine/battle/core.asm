@@ -3283,10 +3283,10 @@ InitBattleMon:
 	ld de, wBattleMonSpecies
 	ld bc, MON_ID
 	call CopyBytes
-	ld bc, MON_UNOWN_FORM - MON_ID
+	ld bc, MON_HIDDEN_POWER - MON_ID
 	add hl, bc
-	ld de, wBattleMonUnownForm
-	ld bc, MON_POKERUS - MON_UNOWN_FORM ; Unown form, DVs, PP, happiness
+	ld de, wBattleMonHiddenPowerType
+	ld bc, MON_POKERUS - MON_HIDDEN_POWER ; Hidden Power type, Unown form, DVs, PP, happiness
 	call CopyBytes
 	inc hl
 	inc hl
@@ -3367,10 +3367,10 @@ InitEnemyMon:
 	ld de, wEnemyMonSpecies
 	ld bc, MON_ID
 	call CopyBytes
-	ld bc, MON_UNOWN_FORM - MON_ID
+	ld bc, MON_HIDDEN_POWER - MON_ID
 	add hl, bc
-	ld de, wEnemyMonUnownForm
-	ld bc, MON_POKERUS - MON_UNOWN_FORM ; Unown form, DVs, PP, happiness
+	ld de, wEnemyMonHiddenPowerType
+	ld bc, MON_POKERUS - MON_HIDDEN_POWER ; Hidden Power type, Unown form, DVs, PP, happiness
 	call CopyBytes
 	inc hl
 	inc hl
@@ -5744,10 +5744,10 @@ LoadEnemyMon:
 	bit SUBSTATUS_TRANSFORMED, a
 	jr z, .InitDVs
 
-; Unknown
-	ld hl, wEnemyBackupUnownForm
-	ld de, wEnemyMonUnownForm
-rept 2
+; Restore transformed enemy's Hidden Power type, Unown form, and DVs
+	ld hl, wEnemyBackupHiddenPowerType
+	ld de, wEnemyMonHiddenPowerType
+rept 3
 	ld a, [hli]
 	ld [de], a
 	inc de
@@ -5767,13 +5767,15 @@ endr
 	dec a
 	jr z, .WildDVs
 
-; Trainer DVs and Unown form
+; Trainer DVs, Hidden Power type, and Unown form
 	ld a, [wCurPartyMon]
-	ld hl, wOTPartyMon1UnownForm
+	ld hl, wOTPartyMon1HiddenPowerType
 	call GetPartyLocation
 	ld a, [wBattleMode]
 	and a
 	jr z, .GiftUnownForm
+	ld a, [hli]
+	ld [wEnemyMonHiddenPowerType], a
 	ld a, [hli]
 	ld [wEnemyMonUnownForm], a
 	jr .GotUnownForm
@@ -5781,7 +5783,10 @@ endr
 .GiftUnownForm:
 ; Not in a battle: a Pokemon given to the player that goes to a box
 	inc hl
+	inc hl
 	push hl
+	newfarcall GenerateHiddenPowerType
+	ld [wEnemyMonHiddenPowerType], a
 	newfarcall GenerateUnownForm
 	ld [wEnemyMonUnownForm], a
 	pop hl
@@ -5795,6 +5800,8 @@ endr
 .WildDVs:
 ; Wild DVs
 ; Here's where the fun starts
+	newfarcall GenerateHiddenPowerType
+	ld [wEnemyMonHiddenPowerType], a
 
 ; Shininess goes in wEnemyMonUnownForm now; the Unown letter is added to it
 ; below without touching that bit, and Magikarp's DV rerolls keep it.

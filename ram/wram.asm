@@ -296,7 +296,7 @@ wBattleMonNickname:: ds MON_NAME_LENGTH
 
 wBattleMon:: battle_struct wBattleMon
 
-	ds 2
+	ds 1
 
 wWildMon:: db
 	ds 6
@@ -456,8 +456,8 @@ wEnemyTypeDisplayActive:: db
 ; 0 - no
 ; 1 - yes
 
-	ds 1
-wEnemyBackupUnownForm:: db ; used when enemy is transformed
+wEnemyBackupHiddenPowerType:: db ; used when enemy is transformed
+wEnemyBackupUnownForm:: db ; must follow wEnemyBackupHiddenPowerType
 wEnemyBackupDVs:: dw ; must follow wEnemyBackupUnownForm
 
 wDisabledMove:: db
@@ -2492,7 +2492,7 @@ wMonTriedToEvolve:: db
 
 wTimeOfDay:: db
 
-	ds 2
+	ds 1
 
 
 SECTION "Enemy Party", WRAMX
@@ -3640,7 +3640,7 @@ wAIPlayerSeenMons:: db ; the player's party slots sent out this battle (bit = sl
 SECTION "AI Matchup Save", WRAMX, BANK[5]
 
 ; the active enemy mon's battle data while the matchup simulation borrows it
-wMSimSavedStruct:: ds 33 ; wEnemyMonSpecies .. wEnemyMonStructEnd (MSIM_SAVED_STRUCT_LENGTH)
+wMSimSavedStruct:: ds 34 ; wEnemyMonSpecies .. wEnemyMonStructEnd (MSIM_SAVED_STRUCT_LENGTH)
 wMSimSavedStats:: ds NUM_BATTLE_STATS * 2
 wMSimSavedLevels:: ds 7
 wMSimSavedSubStatus:: ds 5
@@ -3660,7 +3660,7 @@ wMSimSavedBoostDmg:: ds 8 + 1 + 1 + 4 + 4
 SECTION "AI Matchup Save Player", WRAMX, BANK[5]
 
 ; MSim_DoubleSwitch: the player's mon while its likely switch-in is played out
-wMSimSavedPlayerMon:: ds 33 + NUM_BATTLE_STATS * 2 + 3 ; wBattleMon, wPlayerStats, SubStatus5, Encore, Toxic counts
+wMSimSavedPlayerMon:: ds 34 + NUM_BATTLE_STATS * 2 + 3 ; wBattleMon, wPlayerStats, SubStatus5, Encore, Toxic counts
 
 SECTION "AI Matchup Save Field Copy", WRAMX, BANK[5]
 

@@ -17,9 +17,10 @@ MACRO box_struct
 \1SpdEV::          db
 \1SpclAtkEV::      db
 \1SpclDefEV::      db
-\1CaughtBall::     db ; MON_CAUGHTBALL
-\1Padding::        ds 2
-\1UnownForm::      db ; MON_UNOWN_FORM
+\1CaughtBall::      db ; MON_CAUGHTBALL
+\1Away::            db ; MON_AWAY
+\1HiddenPowerType:: db ; MON_HIDDEN_POWER
+\1UnownForm::       db ; MON_UNOWN_FORM
 \1DVs::            dw
 \1PP::             ds NUM_MOVES
 \1Happiness::      db
@@ -94,9 +95,10 @@ ENDM
 MACRO battle_struct
 \1Species::   db
 \1Item::      db
-\1Moves::     ds NUM_MOVES
-\1UnownForm:: db
-\1DVs::       dw
+\1Moves::           ds NUM_MOVES
+\1HiddenPowerType:: db
+\1UnownForm::       db
+\1DVs::             dw
 \1PP::        ds NUM_MOVES
 \1Happiness:: db
 \1Level::     db

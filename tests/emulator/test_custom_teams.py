@@ -9,7 +9,7 @@ from test_battle import call_rom_routine
 
 PLAZA_GROUP = 17          # BATTLE_PLAZA
 RAJA_HOUSE = 9            # BATTLE_PLAZA_RAJA_HOUSE
-MON_LENGTH = 9            # CUSTOM_TEAM_MON_LENGTH: species, item, moves, form, DVs
+MON_LENGTH = 10           # CUSTOM_TEAM_MON_LENGTH: species, item, moves, hp type, form, DVs
 TEAM_LENGTH = 12 + 6 * MON_LENGTH  # CUSTOM_TEAM_LENGTH
 NUM_TEAMS = 6
 NUM_TEAMS_LOW = 4         # NUM_CUSTOM_TEAMS_LOW: records in the first SRAM gap
@@ -55,8 +55,8 @@ def party_mon(game, index):
         return bytes(game.gb.memory[1, start:start + length])
 
     return (field("wPartyMon1Species", 1) + field("wPartyMon1Item", 1)
-            + field("wPartyMon1Moves", 4) + field("wPartyMon1UnownForm", 1)
-            + field("wPartyMon1DVs", 2))
+            + field("wPartyMon1Moves", 4) + field("wPartyMon1HiddenPowerType", 1)
+            + field("wPartyMon1UnownForm", 1) + field("wPartyMon1DVs", 2))
 
 
 def register_slot_one(game, *, name_now=False):
@@ -79,7 +79,7 @@ def test_register_keeps_species_item_moves_and_dvs(house_state):
             start = 12 + index * MON_LENGTH
             assert record[start:start + MON_LENGTH] == mon
         assert record[12 + 3 * MON_LENGTH:] == bytes(TEAM_LENGTH - 12 - 3 * MON_LENGTH)
-        assert game.read("sCustomTeamCheck") == b"\xc5"
+        assert game.read("sCustomTeamCheck") == b"\xc6"
         for slot in range(1, NUM_TEAMS):
             assert team(game, slot) == bytes(TEAM_LENGTH)
 
@@ -100,7 +100,7 @@ def test_registered_team_survives_changes_to_the_party_and_a_restart(house_state
         ram, rtc = game.export_cartridge()
     with Game(ram=ram, rtc=rtc) as game:
         assert team(game, 0) == stored
-        assert game.read("sCustomTeamCheck") == b"\xc5"
+        assert game.read("sCustomTeamCheck") == b"\xc6"
 
 
 def test_all_six_slots_are_separate(house_state):
@@ -155,7 +155,7 @@ def test_delete_and_erased_sram_reset_the_book(house_state):
         # starts clean instead of trusting garbage.
         game.gb.memory[0, game.symbol("sCustomTeamCheck")[1]] = 0
         call_rom_routine(game, "CustomTeams_Init")
-        assert game.read("sCustomTeamCheck") == b"\xc5"
+        assert game.read("sCustomTeamCheck") == b"\xc6"
         assert team(game, 0) == bytes(TEAM_LENGTH)
 
 
@@ -180,7 +180,7 @@ def test_opponent_is_level_50_with_stored_moves_item_and_dvs(house_state):
         form = game.symbol("wPartyMon2UnownForm")
         game.gb.memory[form[0], form[1]] = SHINY_MASK
         expected = [party_mon(game, i) for i in range(3)]
-        assert expected[1][6] == SHINY_MASK
+        assert expected[1][7] == SHINY_MASK
         register_slot_one(game)
         assert build_opponent(game, 0)
         assert game.read("wCustomTeamCount") == b"\x03"
@@ -189,13 +189,13 @@ def test_opponent_is_level_50_with_stored_moves_item_and_dvs(house_state):
         level_offset = game.symbol("wBT_OTTempMon1Level")[1] - game.symbol("wBT_OTTempMon1Species")[1]
         evs_offset = game.symbol("wBT_OTTempMon1EVs")[1] - game.symbol("wBT_OTTempMon1Species")[1]
         dvs_offset = game.symbol("wBT_OTTempMon1DVs")[1] - game.symbol("wBT_OTTempMon1Species")[1]
-        form_offset = dvs_offset - 1
+        hp_type_offset = dvs_offset - 2
         hp_offset = game.symbol("wBT_OTTempMon1MaxHP")[1] - game.symbol("wBT_OTTempMon1Species")[1]
         mem = game.gb.memory
         for index, mon in enumerate(expected):
             start = base + index * stride
             assert bytes(mem[bank, start:start + 6]) == mon[:6]  # species, item, moves
-            assert bytes(mem[bank, start + form_offset:start + dvs_offset + 2]) == mon[6:]  # form, DVs
+            assert bytes(mem[bank, start + hp_type_offset:start + dvs_offset + 2]) == mon[6:]  # HP type, form, DVs
             assert mem[bank, start + level_offset] == 50
             assert bytes(mem[bank, start + evs_offset:start + evs_offset + 6]) == b"\xfc" * 6
             assert int.from_bytes(mem[bank, start + hp_offset:start + hp_offset + 2], "big") > 0

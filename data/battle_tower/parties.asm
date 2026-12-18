@@ -2,6 +2,11 @@ MACRO bt_mon
 	db \1 ; species
 	db \2 ; item
 	db \3, \4, \5, \6 ; moves
+	if _NARG >= 7
+		db \7 ; hidden power type (0 = random)
+	else
+		db 0 ; random hidden power type
+	endc
 ENDM
 
 MACRO assert_bt_pool
@@ -33,6 +38,12 @@ ENDM
 
 	PUSHS
 	SECTION "Battle Tower Elite Pool", ROMX
+
+; examples
+;	bt_mon ZAPDOS, LEFTOVERS, THUNDERBOLT, HIDDEN_POWER, ROOST, THUNDER_WAVE, ICE ; hidden power type
+;	bt_mon GENGAR, FOCUS_SASH, SHADOW_BALL, SLUDGE_BOMB, HIDDEN_POWER, THUNDERBOLT, FIRE ; hidden power type
+;	bt_mon RAICHU, GOLD_BERRY, THUNDERBOLT, HIDDEN_POWER, SURF, EXTREMESPEED, FAIRY ; hidden power type
+;	bt_mon MILOTIC, LEFTOVERS, SCALD, TOXIC, CALM_MIND, RECOVER ; omitted = random Hidden Power type
 
 BattleTowerMons:
 BattleTowerPool_Elite:

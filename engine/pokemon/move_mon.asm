@@ -258,7 +258,7 @@ endr
 
 	; Initialize stat experience.
 	xor a
-	ld b, MON_UNOWN_FORM - MON_EVS
+	ld b, MON_HIDDEN_POWER - MON_EVS
 .loop
 	ld [de], a
 	inc de
@@ -274,6 +274,9 @@ endr
 	push hl
 	farcall GetTrainerDVs
 	pop hl
+	call GenerateHiddenPowerType
+	ld [de], a
+	inc de
 	xor a ; trainer Pokemon: Unown letter A
 	ld [de], a
 	inc de
@@ -300,11 +303,12 @@ endr
 	ld b, a
 	call Random
 	ld c, a
-	push bc
+	call GenerateHiddenPowerType
+	ld [de], a
+	inc de
 	call GenerateUnownForm
 	ld [de], a
 	inc de
-	pop bc
 .initializeDVs
 	ld a, b
 	ld [de], a
@@ -370,6 +374,9 @@ endr
 	jr .initstats
 
 .copywildmonDVs
+	ld a, [wEnemyMonHiddenPowerType]
+	ld [de], a
+	inc de
 	ld a, [wEnemyMonUnownForm]
 	ld [de], a
 	inc de
@@ -815,18 +822,18 @@ SendMonIntoBox:
 	ld [de], a
 	inc de
 
-	; Clear the stat experience, caught ball and padding; the
-	; Unown form follows from the enemy mon below
+	; Clear the stat experience, caught ball and away flag; the
+	; Hidden Power type and Unown form follow from the enemy mon below
 	xor a
-	ld b, MON_UNOWN_FORM - MON_EVS
+	ld b, MON_HIDDEN_POWER - MON_EVS
 .loop2
 	ld [de], a
 	inc de
 	dec b
 	jr nz, .loop2
 
-	ld hl, wEnemyMonUnownForm
-	ld b, 1 + 2 + NUM_MOVES ; Unown form, DVs and PP
+	ld hl, wEnemyMonHiddenPowerType
+	ld b, 1 + 1 + 2 + NUM_MOVES ; Hidden Power type, Unown form, DVs and PP
 .loop3
 	ld a, [hli]
 	ld [de], a
@@ -1093,6 +1100,23 @@ AdoptMonFromParty:
 	ld b, SET_FLAG
 	call EventFlagAction
 	jmp CloseSRAM
+
+GenerateHiddenPowerType::
+; Roll a uniformly random valid Hidden Power type (any of the 17 non-Normal
+; types, including Fairy). Returns the type ID in a. Preserves bc, de and hl.
+.loop
+	call BattleRandom
+	and %00011111
+	cp NUM_HIDDEN_POWER_TYPES
+	jr nc, .loop
+	inc a ; skip NORMAL
+	cp BIRD
+	ret c
+	inc a ; skip BIRD
+	cp UNUSED_TYPES
+	ret c
+	add UNUSED_TYPES_END - UNUSED_TYPES ; skip UNUSED_TYPES..CURSE_TYPE
+	ret
 
 GenerateUnownForm:
 ; Roll the Unown form byte of a Pokemon given to the player: its Unown letter

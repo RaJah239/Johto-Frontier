@@ -14,7 +14,8 @@
 	const CUSTOMTEAM_DELETE
 
 	assert MON_SPECIES == 0
-	assert CUSTOM_TEAM_MON_LENGTH == 9 ; CustomTeams_WritePartyToSlot scales by 8 + 1
+	assert CUSTOM_TEAM_MON_LENGTH == 10 ; CustomTeams_WritePartyToSlot scales by 8 + 2
+	assert MON_UNOWN_FORM == MON_HIDDEN_POWER + 1 ; copied together
 	assert MON_DVS == MON_UNOWN_FORM + 1 ; copied together
 
 CustomTeamBook::
@@ -407,9 +408,9 @@ CustomTeams_WritePartyToSlot:
 	ld bc, NUM_MOVES
 	call CopyBytes
 	pop hl
-	ld bc, MON_UNOWN_FORM
+	ld bc, MON_HIDDEN_POWER
 	add hl, bc
-	ld bc, 1 + 2 ; Unown form and DVs
+	ld bc, 1 + 1 + 2 ; Hidden Power type, Unown form, and DVs
 	call CopyBytes
 	ld hl, wCustomTeamCount
 	inc [hl]
@@ -430,6 +431,7 @@ CustomTeams_WritePartyToSlot:
 	add a
 	add a
 	add a
+	add c
 	add c ; * CUSTOM_TEAM_MON_LENGTH
 	ld c, a
 	ld b, 0
@@ -607,6 +609,8 @@ CustomTeams_ExpandMon:
 	dec c
 	jr nz, .copy_loop
 	ld a, [hli]
+	push af ; Hidden Power type
+	ld a, [hli]
 	push af ; Unown form (letter and shininess)
 	ld a, [hli]
 	ld b, a
@@ -625,6 +629,8 @@ CustomTeams_ExpandMon:
 	ld [wBT_OTTempMon1DVs + 1], a
 	pop af
 	ld [wBT_OTTempMon1UnownForm], a
+	pop af
+	ld [wBT_OTTempMon1HiddenPowerType], a
 
 	ld a, CUSTOM_TEAM_LEVEL
 	ld [wBT_OTTempMon1Level], a

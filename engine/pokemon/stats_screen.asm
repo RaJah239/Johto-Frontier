@@ -846,38 +846,9 @@ StatsScreen_Print_HiddenPow_Info:
 	ld de, HiddenPowerTypeString
 	hlcoord 1, 16
 	call PlaceString
-	
-	ld hl, wTempMonDVs
-	; Type:
 
-	; Def & 3
-	ld a, [hl]
-	and %0011
-	ld b, a
-
-	; + (Atk & 3) << 2
-	ld a, [hl]
-	and %0011 << 4
-	swap a
-	add a
-	add a
-	or b
-
-; Skip Normal
-	inc a
-
-; Skip Bird
-	cp BIRD
-	jr c, .done
-	inc a
-
-; Skip unused types
-	cp UNUSED_TYPES
-	jr c, .done
-	add UNUSED_TYPES_END - UNUSED_TYPES
-
-.done
-    ld [wNamedObjectIndex], a
+	ld a, [wTempMonHiddenPowerType]
+	ld [wNamedObjectIndex], a
 	farcall GetTypeName
 	; Only the current type's letters are needed. Tiles $42-$49 are free
 	; between the page graphics ($31-$41) and EXP bar ($55-$5e).

@@ -311,6 +311,7 @@ PickRandomBattleTowerCompactMon:
 	ld c, e
 	add hl, bc ; x5
 	add hl, bc ; x6
+	add hl, bc ; x7
 	pop de ; de -> the pool entry
 ; hl += the pool's base address
 	ld a, [de]
@@ -428,11 +429,11 @@ ExpandBattleTowerCompactMon:
 	jmp CopyBytes
 
 ExpandBattleTowerCompactMonToTemp:
-; Materialize compact species/item/moves from b:hl in wBT_OTTempMon1.
+; Materialize compact species/item/moves/hp-type from b:hl in wBT_OTTempMon1.
 ; Stats are generated in WRAM0 scratch so CalcMonStats can read the
 ; bank-1 base data while writing the Battle Tower mon.
 	ld de, wBT_OTTempMon1
-	ld c, BATTLETOWER_MON_STRUCT_LENGTH
+	ld c, 1 + 1 + NUM_MOVES ; species, item, moves
 .copy_compact_mon_loop
 	ld a, b
 	call GetFarByte
@@ -442,11 +443,18 @@ ExpandBattleTowerCompactMonToTemp:
 	dec c
 	jr nz, .copy_compact_mon_loop
 
+	ld a, b
+	call GetFarByte ; Hidden Power type (0 = random)
+	push af
+
 	ld h, d
 	ld l, e
 	xor a
-	ld bc, PARTYMON_STRUCT_LENGTH - BATTLETOWER_MON_STRUCT_LENGTH
+	ld bc, PARTYMON_STRUCT_LENGTH - (1 + 1 + NUM_MOVES)
 	call ByteFill
+
+	pop af
+	ld [wBT_OTTempMon1HiddenPowerType], a
 
 	call GetBattleTowerChallengeLevel
 	ld [wBT_OTTempMon1Level], a
@@ -497,6 +505,13 @@ ExpandBattleTowerCompactMonToTemp:
 	ld a, SHINY_MASK
 	ld [wBT_OTTempMon1UnownForm], a
 .not_shiny
+
+	ld a, [wBT_OTTempMon1HiddenPowerType]
+	and a
+	jr nz, .got_hp_type
+	newfarcall GenerateHiddenPowerType
+	ld [wBT_OTTempMon1HiddenPowerType], a
+.got_hp_type
 
 	ld hl, wBT_OTTempMon1Moves
 	ld de, wBT_OTTempMon1PP

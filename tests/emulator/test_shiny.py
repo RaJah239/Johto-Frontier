@@ -151,10 +151,11 @@ def test_trainer_shiny_flag_marks_the_whole_party(town_state, name, shiny):
 
 
 def test_trainer_shiny_byte_is_per_pokemon(town_state):
-    """TRAINERTYPE_SHINY reads a TRUE/FALSE byte per mon after the species,
-    before the nickname; the DVs after it must stay aligned."""
+    """TRAINERTYPE_TRAITS (TRAINERTYPE_SHINY) reads a traits byte per mon after
+    the species, before the nickname; bit 7 is shininess and the DVs after it
+    must stay aligned."""
     nickname_dvs_shiny = 0x04 | 0x08 | 0x80
-    mons = ((MAGIKARP, 1, 0x12), (GYARADOS, 0, 0x34), (DITTO, 1, 0x56))
+    mons = ((MAGIKARP, SHINY_MASK, 0x12), (GYARADOS, 0, 0x34), (DITTO, SHINY_MASK, 0x56))
     data = b"".join(bytes((10, species, shiny, 0x50, dv, dv)) for species, shiny, dv in mons)
     with Game() as game:
         game.load_state(town_state)

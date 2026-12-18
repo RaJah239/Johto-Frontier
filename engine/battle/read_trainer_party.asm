@@ -324,21 +324,32 @@ ReadTrainerPartyPieces:
 	predef TryAddMonToParty
 	pop hl
 
-; shiny? (the DVs don't decide it)
+; traits? (bit 7 = SHINY_MASK, bits 0-5 = Hidden Power type or 0 for random)
 	ld a, [wOtherTrainerType]
-	bit TRAINERTYPE_SHINY_F, a
-	jr z, .not_shiny
+	bit TRAINERTYPE_TRAITS_F, a
+	jr z, .no_traits
 	call GetNextTrainerDataByte
 	and a
-	jr z, .not_shiny
+	jr z, .no_traits
 	push hl
+	push af
 	ld a, [wOTPartyCount]
 	dec a
-	ld hl, wOTPartyMon1UnownForm
+	ld hl, wOTPartyMon1HiddenPowerType
 	call GetPartyLocation
+	pop bc ; b = traits byte
+	ld a, b
+	and TYPE_MASK
+	jr z, .no_hp_override
+	ld [hl], a
+.no_hp_override
+	inc hl ; wOTPartyMon1UnownForm
+	bit MON_SHINY_F, b
+	jr z, .no_shiny_trait
 	set MON_SHINY_F, [hl]
+.no_shiny_trait
 	pop hl
-.not_shiny
+.no_traits
 
 ; nickname?
 	ld a, [wOtherTrainerType]
@@ -1205,20 +1216,23 @@ ReadPlayerPartyAsTrainerPartyPieces:
     ld a, [wPartyMon6PP + 3]
     ld [wOTPartyMon6PP + 3], a
 
-; Unown forms (letter and shininess)
-	ld hl, wPartyMon1UnownForm
-	ld de, wOTPartyMon1UnownForm
+; Hidden Power types and Unown forms (letter and shininess)
+	ld hl, wPartyMon1HiddenPowerType
+	ld de, wOTPartyMon1HiddenPowerType
 	ld a, [wPartyCount]
 	; fallthrough
 
 CopyPartyUnownForms:
-; Copy the Unown form byte (Unown letter and shininess) of a mons from the
+; Copy the Hidden Power type and Unown form bytes of a mons from the
 ; party struct list at hl to the one at de.
 	and a
 	ret z
-	ld bc, PARTYMON_STRUCT_LENGTH
+	ld bc, PARTYMON_STRUCT_LENGTH - 1
 .loop
 	push af
+	ld a, [hli]
+	ld [de], a
+	inc de
 	ld a, [hl]
 	ld [de], a
 	add hl, bc
@@ -1232,7 +1246,7 @@ CopyPartyUnownForms:
 	dec a
 	jr nz, .loop
 	ret
-	assert HIGH(PARTYMON_STRUCT_LENGTH) == 0
+	assert HIGH(PARTYMON_STRUCT_LENGTH - 1) == 0
 
 IncrementToCurrentMon:
     ld a, b
@@ -1400,10 +1414,10 @@ ReadCopyOfTrainerParty:
 	ld [wPartyMon6DVs + 1], a
 
 .dvs_done
-	; Unown forms (letter and shininess): the trainer's, not the rolls
-	; TryAddMonToParty made for the borrowed party
-	ld hl, wOTPartyMon1UnownForm
-	ld de, wPartyMon1UnownForm
+	; Hidden Power types and Unown forms (letter and shininess): the trainer's,
+	; not the rolls TryAddMonToParty made for the borrowed party
+	ld hl, wOTPartyMon1HiddenPowerType
+	ld de, wPartyMon1HiddenPowerType
 	ld a, [wPartyCount]
 	call CopyPartyUnownForms
 

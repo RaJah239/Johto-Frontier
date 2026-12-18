@@ -7,7 +7,7 @@ DEF BATTLETOWER_TRAINERDATALENGTH EQU 18 * 2 ; $24
 DEF BATTLE_TOWER_STRUCT_LENGTH EQU NAME_LENGTH + 6 * NICKNAMED_MON_STRUCT_LENGTH + BATTLETOWER_TRAINERDATALENGTH ; $191
 
 ; Compact Battle Tower pool records (see data/battle_tower/parties.asm)
-DEF BATTLETOWER_MON_STRUCT_LENGTH EQU 1 + 1 + NUM_MOVES ; species, item, moves
+DEF BATTLETOWER_MON_STRUCT_LENGTH EQU 1 + 1 + NUM_MOVES + 1 ; species, item, moves, hidden power type
 DEF BATTLETOWER_CHALLENGE_POOL_ENTRY_LENGTH EQU 1 + 2 + 2 ; bank, address, 16-bit count
 DEF BATTLETOWER_ENEMY_PARTY_LENGTH EQU 6
 DEF BATTLETOWER_LEVEL EQU 50 ; both Battle Tower teams always fight at this level
@@ -23,11 +23,11 @@ DEF CUSTOM_TEAM_MENU_ROWS EQU 5
 DEF CUSTOM_TEAM_BATTLE_F EQU 1 ; wInBattleTowerBattle bit: registered-team battle
 DEF CUSTOM_TEAM_LEVEL EQU 50 ; registered teams always fight at this level
 DEF CUSTOM_TEAM_TRAINER_CLASS EQU POKEMANIAC
-DEF CUSTOM_TEAM_CHECK EQU $c5
+DEF CUSTOM_TEAM_CHECK EQU $c6
 
-; one registered Pokemon: species, held item, moves, Unown form (letter and
-; shininess), DVs
-DEF CUSTOM_TEAM_MON_LENGTH EQU 1 + 1 + NUM_MOVES + 1 + 2
+; one registered Pokemon: species, held item, moves, Hidden Power type, Unown
+; form (letter and shininess), DVs
+DEF CUSTOM_TEAM_MON_LENGTH EQU 1 + 1 + NUM_MOVES + 1 + 1 + 2
 ; the first records fill a gap of SRAM bank 0, the others another one
 DEF NUM_CUSTOM_TEAMS_LOW EQU 4
 ; one team: size (0 = empty slot), name, then PARTY_LENGTH Pokemon (unused ones zeroed)

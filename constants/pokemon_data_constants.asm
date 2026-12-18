@@ -88,7 +88,8 @@ DEF MON_SPD_EV             rb
 DEF MON_SAT_EV             rb
 DEF MON_SDF_EV             rb
 DEF MON_CAUGHTBALL         rb
-                           rb_skip 2
+DEF MON_AWAY               rb ; bit 0: has been in party away from home landmark
+DEF MON_HIDDEN_POWER       rb ; Hidden Power type ID (FIGHTING..FAIRY, never NORMAL)
 DEF MON_UNOWN_FORM         rb ; Unown letter - 1 (0-25), independent of the DVs
 DEF MON_DVS                rw
 DEF MON_PP                 rb NUM_MOVES
@@ -104,10 +105,9 @@ DEF MON_CAUGHTLOCATION     rb
 DEF MON_LEVEL              rb
 DEF BOXMON_STRUCT_LENGTH EQU _RS
 
-; Bit 0 of the first padding byte after the caught ball (saved with the mon
-; in boxes too): set once the mon has been in the party away from its home
-; landmark. Zeroed with the stat experience when a mon is made.
-DEF MON_AWAY EQU MON_CAUGHTBALL + 1
+; Bit 0 of MON_AWAY (saved with the mon in boxes too): set once the mon has
+; been in the party away from its home landmark. Zeroed with the stat
+; experience when a mon is made.
 DEF MON_AWAY_F EQU 0
 DEF MON_STATUS             rb
                            rb_skip
@@ -137,8 +137,9 @@ DEF SAVEMON_DEF_EXP            rw
 DEF SAVEMON_SPD_EXP            rw
 DEF SAVEMON_SPC_EXP            rw
 DEF SAVEMON_DVS                rw
-DEF SAVEMON_CAUGHTBALL EQU MON_CAUGHTBALL ; inside SAVEMON_STAT_EXP
-DEF SAVEMON_UNOWN_FORM EQU MON_UNOWN_FORM ; inside SAVEMON_STAT_EXP, just before the DVs
+DEF SAVEMON_CAUGHTBALL   EQU MON_CAUGHTBALL   ; inside SAVEMON_STAT_EXP
+DEF SAVEMON_HIDDEN_POWER EQU MON_HIDDEN_POWER ; inside SAVEMON_STAT_EXP, just before MON_UNOWN_FORM
+DEF SAVEMON_UNOWN_FORM   EQU MON_UNOWN_FORM   ; inside SAVEMON_STAT_EXP, just before the DVs
 ; savemon_struct is identical to party_struct before this point
 DEF SAVEMON_PP_UPS             rb
 ; savemon_struct is shifted from party_struct beyond this point
@@ -169,6 +170,7 @@ DEF UNOWN_FORM_MASK EQU %00011111
 DEF MON_SHINY_F     EQU 7
 DEF SHINY_MASK      EQU 1 << MON_SHINY_F
 assert UNOWN_FORM_MASK & SHINY_MASK == 0
+DEF NUM_HIDDEN_POWER_TYPES EQU 17 ; all types except NORMAL (and BIRD/UNUSED/ICE2)
 
 ; Shiny odds (RollShininess): a 16-bit roll below SHINY_NUMERATOR out of
 ; 65536, so 16 is 1/4096. Every equipped shiny boost (the Shiny Charm mod)
