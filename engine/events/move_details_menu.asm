@@ -386,17 +386,22 @@ MoveDetailsMenu_PrintMoveDetails:
 	ld a, BANK(Moves)
 	call GetFarByte
 	cp EFFECT_THUNDER
-	jr z, .check_rain_accuracy
+	jr z, .rainsunaccuracy
 	cp EFFECT_HURRICANE
 	jr nz, .check_perfect_accuracy
-.check_rain_accuracy
+.rainsunaccuracy
 	ld a, [wBattleMode]
 	and a
 	jr z, .check_perfect_accuracy
 	ld a, [wBattleWeather]
 	cp WEATHER_RAIN
+	ld b, 100
+	jr z, .weather_accuracy
+	cp WEATHER_SUN
 	jr nz, .check_perfect_accuracy
-	ld a, 100
+	ld b, 50
+.weather_accuracy
+	ld a, b
 	jr .print_accuracy_value
 
 .check_perfect_accuracy

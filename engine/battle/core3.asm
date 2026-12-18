@@ -214,13 +214,15 @@ _MoveInfoBox:
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
 	cp EFFECT_THUNDER
-	jr z, .check_rain_accuracy
+	jr z, .rainsunaccuracy
 	cp EFFECT_HURRICANE
 	jr nz, .check_perfect_accuracy
-.check_rain_accuracy
+.rainsunaccuracy
 	ld a, [wBattleWeather]
 	cp WEATHER_RAIN
 	jr z, .rain_accuracy
+	cp WEATHER_SUN
+	jr z, .sun_accuracy
 .check_perfect_accuracy
 	ld a, [wCurSpecies]
 	ld bc, MOVE_LENGTH
@@ -250,6 +252,10 @@ _MoveInfoBox:
 	call GetFarByte
 
 	call ConvertPercentages
+	jr .print_accuracy
+
+.sun_accuracy
+	ld a, 50
 	jr .print_accuracy
 
 .rain_accuracy

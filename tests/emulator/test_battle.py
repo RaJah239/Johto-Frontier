@@ -1410,4 +1410,48 @@ def test_borrowed_party_has_max_happiness(town_state):
             assert game.read(f"wPartyMon{i}Happiness")[0] == 0xFF
 
 
+@pytest.mark.parametrize(
+    "move_id, cmd_name",
+    [(0xE5, "BattleCommand_ThunderAccuracy"), (0x62, "BattleCommand_HurricaneAccuracy")],
+    ids=["thunder", "hurricane"],
+)
+def test_thunder_hurricane_sun_rain_accuracy_and_menu(town_state, move_id, cmd_name):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", bytes((move_id, 0, 0, 0)))
+        game.write("wPartyMon1PP", b"\x0a\x00\x00\x00")
+        start_wild_battle(game)
+        game.write("wEnemyMonStatus", b"\x00")
+
+        # 1. Verify battle Fight menu accuracy display (_MoveInfoBox) for None / Rain / Sun.
+        battle_state = game.save_state()
+        game.hook("_MoveInfoBox.print_accuracy")
+        acc_offset = 10 * 20 + 6  # hlcoord 6, 10
+        expected_tiles = {
+            0: bytes((0x7F, 0xFD, 0xF6)),  # " 70"
+            1: bytes((0xF7, 0xF6, 0xF6)),  # "100"
+            2: bytes((0x7F, 0xFB, 0xF6)),  # " 50"
+        }
+        for weather, tiles in expected_tiles.items():
+            game.load_state(battle_state)
+            game.write("wBattleWeather", bytes((weather,)))
+            game.hits.discard("_MoveInfoBox.print_accuracy")
+            game.press("a", MENU_PRESS_FRAMES, 30)  # Fight -> draws MoveInfoBox
+            game.until(lambda: "_MoveInfoBox.print_accuracy" in game.hits,
+                       limit=600, button="a")
+            game.tick(10)
+            assert game.read("wTilemap", acc_offset + 3)[acc_offset:] == tiles
+
+        # 2. Verify actual battle command sets MOVE_ACC to 50% (128) in Sun
+        #    and 100% (255) in Rain.
+        game.write("wBattleWeather", b"\x02")  # WEATHER_SUN
+        call_rom_routine(game, cmd_name)
+        assert game.read("wPlayerMoveStruct", 5)[4] == 128  # 50 percent + 1
+
+        game.write("wBattleWeather", b"\x01")  # WEATHER_RAIN
+        call_rom_routine(game, cmd_name)
+        assert game.read("wPlayerMoveStruct", 5)[4] == 255  # 100 percent
+
+
+
 
