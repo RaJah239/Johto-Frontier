@@ -758,7 +758,7 @@ NEXTU
 
 if DEF(_DEBUG)
 NEXTU
-; debug Give #mon / Give Item editor (engine/debug/debug_menu.asm)
+; debug Freebies editors (engine/menus/debug_menu.asm)
 wDebugGiveTable:: dw ; the rows being edited
 wDebugGiveNumRows:: db
 wDebugGiveCursor:: db
@@ -767,6 +767,8 @@ wDebugGiveLevel:: db
 wDebugGiveItem:: db
 wDebugGiveQuantity:: db
 wDebugGiveMoves:: ds NUM_MOVES
+wDebugGiveScoreDigits:: ds 7
+wDebugGiveScoreValue:: ds 3
 endc
 
 ENDU

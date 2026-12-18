@@ -1,10 +1,10 @@
 ; Debug ROM only. The start menu's Debug entry (engine/menus/start_menu.asm) runs
-; DebugMenuScript; B in it reopens the start menu. #mon & Item and Unlock Flags
+; DebugMenuScript; B in it reopens the start menu. Freebies and Unlock Flags
 ; open submenus; B in one goes back to the Debug menu, and each pick in one comes
 ; back to it. Give #mon and Give Item
 ; edit the gift in a full-screen box (DebugGive_Edit): up/down choose a row,
 ; left/right change it by 1 (by 10 with SELECT held; past either end it wraps),
-; A gives, B backs out.
+; A gives, B backs out. Give Score edits 7 score digits and adds them to wScore.
 
 DebugMenuScript::
 .menu
@@ -13,7 +13,7 @@ DebugMenuScript::
 	iffalse .exit
 	closewindow
 	ifequal 1, .DebugBasics
-	ifequal 2, .PokemonItem
+	ifequal 2, .Freebies
 	ifequal 3, .AllBadges
 	ifequal 4, .FillPokedex
 	ifequal 5, .DebugPaletteEditor
@@ -36,7 +36,7 @@ DebugMenuScript::
 	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
 	db 8 ; items
 	db "Debug Basics@"
-	db "#mon & Item@"
+	db "Freebies@"
 	db "All Badges@"
 	db "#dex Completed@"
 	db "Palette Editor@"
@@ -191,29 +191,31 @@ DebugMenuScript::
 	warp NONE, 0, 0
 	end
 
-.PokemonItem
-	loadmenu .PokemonItemMenuHeader
+.Freebies
+	loadmenu .FreebiesMenuHeader
 	verticalmenu
 	closewindow
 	ifequal 1, .GiveMon
 	ifequal 2, .GiveItem
+	ifequal 3, .GiveScore
 	sjump .menu
 
-.PokemonItemMenuHeader:
+.FreebiesMenuHeader:
 	db MENU_BACKUP_TILES ; flags
 	menu_coords 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1
-	dw .PokemonItemMenuData
+	dw .FreebiesMenuData
 	db 1 ; default option
 
-.PokemonItemMenuData:
+.FreebiesMenuData:
 	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
-	db 2 ; items
+	db 3 ; items
 	db "Give #mon@"
 	db "Give Item@"
+	db "Give Score@"
 
 .GiveMon
 	special DebugGiveMon
-	iffalse .PokemonItem
+	iffalse .Freebies
 	ifequal 2, .PartyFull
 	writethistext
 		text "Gave @"
@@ -221,18 +223,18 @@ DebugMenuScript::
 		text "!"
 		done
 	waitbutton
-	sjump .PokemonItem
+	sjump .Freebies
 
 .PartyFull
 	writethistext
 		text "The party is full!"
 		done
 	waitbutton
-	sjump .PokemonItem
+	sjump .Freebies
 
 .GiveItem
 	special DebugGiveItem
-	iffalse .PokemonItem
+	iffalse .Freebies
 	ifequal 2, .BagFull
 	writethistext
 		text "Gave @"
@@ -240,7 +242,7 @@ DebugMenuScript::
 		text "!"
 		done
 	waitbutton
-	sjump .PokemonItem
+	sjump .Freebies
 
 .BagFull
 	writethistext
@@ -248,7 +250,11 @@ DebugMenuScript::
 		line "Bag for that!"
 		done
 	waitbutton
-	sjump .PokemonItem
+	sjump .Freebies
+
+.GiveScore
+	special DebugGiveScore
+	sjump .Freebies
 
 .AllBadges
 	writethistext
@@ -947,3 +953,390 @@ DebugGive_Draw:
 	jmp PlaceString
 
 .None: db "------@"
+
+DebugGiveScore::
+; Edit 7 score digits; A adds them to wScore (clamped at 9,999,999), gives
+; SCORE_CARD if not already owned, and stays on the screen. B exits.
+	ld hl, wDebugGiveScoreDigits
+	xor a
+	ld b, 7
+.zero
+	ld [hli], a
+	dec b
+	jr nz, .zero
+	ld a, 6 ; start on the ones digit
+	ld [wDebugGiveCursor], a
+	ldh a, [hInMenu]
+	push af
+	ld a, TRUE ; held directions repeat
+	ldh [hInMenu], a
+	ld hl, DebugGive_Edit.MenuHeader
+	call LoadMenuHeader
+	xor a
+	ldh [hBGMapMode], a
+	call MenuBox
+	call UpdateSprites
+.redraw
+	call DebugGiveScore_Draw
+.loop
+	call JoyTextDelay
+	ldh a, [hJoyPressed]
+	bit A_BUTTON_F, a
+	jr nz, .give
+	bit B_BUTTON_F, a
+	jr nz, .back
+	ldh a, [hJoyLast]
+	ld b, a
+	ld hl, wDebugGiveCursor
+	bit D_LEFT_F, b
+	jr nz, .left
+	bit D_RIGHT_F, b
+	jr nz, .right
+	bit D_UP_F, b
+	jr nz, .up
+	bit D_DOWN_F, b
+	jr nz, .down
+	call DelayFrame
+	jr .loop
+
+.left
+	ld a, [hl]
+	and a
+	jr nz, .left_ok
+	ld a, 7
+.left_ok
+	dec a
+	ld [hl], a
+	jr .redraw
+
+.right
+	ld a, [hl]
+	inc a
+	cp 7
+	jr c, .right_ok
+	xor a
+.right_ok
+	ld [hl], a
+	jr .redraw
+
+.up
+	ld c, [hl]
+	ld b, 0
+	ld hl, wDebugGiveScoreDigits
+	add hl, bc
+	ld a, [hl]
+	inc a
+	cp 10
+	jr c, .store_digit
+	xor a
+	jr .store_digit
+
+.down
+	ld c, [hl]
+	ld b, 0
+	ld hl, wDebugGiveScoreDigits
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr nz, .down_ok
+	ld a, 10
+.down_ok
+	dec a
+.store_digit
+	ld [hl], a
+	jr .redraw
+
+.back
+	call CloseWindow
+	pop bc
+	ld a, b
+	ldh [hInMenu], a
+	ret
+
+.give
+	call PlayClickSFX
+	ld a, SCORE_CARD
+	ld [wCurItem], a
+	ld hl, wNumItems
+	call CheckItem
+	jr c, .has_card
+	ld a, 1
+	ld [wItemQuantityChange], a
+	call ReceiveItem
+.has_card
+	call DebugScore_DigitsTo24Bit
+	; wScore += wDebugGiveScoreValue, clamped at 9,999,999 ($98967F)
+	ld hl, wScore
+	ld de, wDebugGiveScoreValue
+	ld a, [de]
+	add [hl]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	adc [hl]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	adc [hl]
+	ld [hl], a
+	jr c, .clamp
+	cp $98
+	jr c, .redraw_after_give
+	jr nz, .clamp
+	dec hl
+	ld a, [hl]
+	cp $96
+	jr c, .redraw_after_give
+	jr nz, .clamp
+	dec hl
+	ld a, [hl]
+	cp $7f
+	jr c, .redraw_after_give
+.clamp
+	ld hl, wScore
+	ld a, $7f
+	ld [hli], a
+	ld a, $96
+	ld [hli], a
+	ld [hl], $98
+.redraw_after_give
+	jmp .redraw
+
+DebugGiveScore_Draw:
+	xor a
+	ldh [hBGMapMode], a
+	hlcoord 1, 1
+	lb bc, SCREEN_HEIGHT - 2, SCREEN_WIDTH - 2
+	call ClearBox
+	hlcoord 2, 1
+	ld de, .Title
+	call PlaceString
+	hlcoord 2, 3
+	ld de, .Current
+	call PlaceString
+	ld hl, wScore
+	call DebugScore_Split24Bit
+	ld hl, wScoreDigits
+	ld de, wStringBuffer4
+	call DebugScore_FormatDigits
+	hlcoord 4, 4
+	ld de, wStringBuffer4
+	call PlaceString
+	hlcoord 2, 6
+	ld de, .AddPoints
+	call PlaceString
+	hlcoord 4, 8
+	ld de, wDebugGiveScoreDigits
+	ld c, 0
+.draw_digits
+	ld a, c
+	cp 1
+	jr z, .draw_comma
+	cp 4
+	jr nz, .no_draw_comma
+.draw_comma
+	ld a, ","
+	ld [hli], a
+.no_draw_comma
+	ld a, [de]
+	inc de
+	add "0"
+	ld [hli], a
+	inc c
+	ld a, c
+	cp 7
+	jr c, .draw_digits
+	ld a, [wDebugGiveCursor]
+	cp 1
+	jr c, .got_col
+	inc a
+	cp 5
+	jr c, .got_col
+	inc a
+.got_col
+	ld c, a
+	ld b, 0
+	hlcoord 4, 7
+	add hl, bc
+	ld [hl], "▲"
+	ld de, SCREEN_WIDTH * 2
+	add hl, de
+	ld [hl], "▼"
+	hlcoord 1, SCREEN_HEIGHT - 3
+	ld de, .Help1
+	call PlaceString
+	hlcoord 1, SCREEN_HEIGHT - 2
+	ld de, DebugGive_Draw.Help2
+	call PlaceString
+	jmp ApplyTilemap
+
+.Title:     db "Score Card@"
+.Current:   db "Current:@"
+.AddPoints: db "Add Points:@"
+.Help1:     db "←→:Digit  ▲▼:0-9@"
+
+DebugScore_DigitsTo24Bit:
+; Converts wDebugGiveScoreDigits (7 bytes, 0-9) into 24-bit little-endian wDebugGiveScoreValue.
+	xor a
+	ld hl, wDebugGiveScoreValue
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+	ld hl, wDebugGiveScoreDigits
+	ld de, DebugScore_Places
+	ld b, 7
+.digit_loop
+	ld c, [hl]
+	inc hl
+	push hl
+.add_loop
+	ld a, c
+	and a
+	jr z, .next_place
+	push de
+	ld hl, wDebugGiveScoreValue
+	ld a, [de]
+	add [hl]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	adc [hl]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	adc [hl]
+	ld [hl], a
+	pop de
+	dec c
+	jr .add_loop
+.next_place
+	pop hl
+	inc de
+	inc de
+	inc de
+	dec b
+	jr nz, .digit_loop
+	ret
+
+DebugScore_Split24Bit:
+; Splits 24-bit little-endian value at hl into 7 decimal digits at wScoreDigits.
+	ld de, wScoreValue
+	ld bc, 3
+	call CopyBytes
+	ld de, DebugScore_Places
+	ld hl, wScoreDigits
+	ld b, 7
+.split_loop
+	push bc
+	push hl
+	ld a, [de]
+	inc de
+	ld [wScorePlace], a
+	ld a, [de]
+	inc de
+	ld [wScorePlace + 1], a
+	ld a, [de]
+	inc de
+	ld [wScorePlace + 2], a
+	ld c, 0
+.sub_loop
+	ld a, [wScoreValue + 2]
+	ld hl, wScorePlace + 2
+	cp [hl]
+	jr c, .next_digit
+	jr nz, .subtract
+	ld a, [wScoreValue + 1]
+	ld hl, wScorePlace + 1
+	cp [hl]
+	jr c, .next_digit
+	jr nz, .subtract
+	ld a, [wScoreValue]
+	ld hl, wScorePlace
+	cp [hl]
+	jr c, .next_digit
+.subtract
+	ld a, [wScoreValue]
+	ld hl, wScorePlace
+	sub [hl]
+	ld [wScoreValue], a
+	ld a, [wScoreValue + 1]
+	ld hl, wScorePlace + 1
+	sbc a, [hl]
+	ld [wScoreValue + 1], a
+	ld a, [wScoreValue + 2]
+	ld hl, wScorePlace + 2
+	sbc a, [hl]
+	ld [wScoreValue + 2], a
+	inc c
+	jr .sub_loop
+.next_digit
+	pop hl
+	ld a, c
+	ld [hli], a
+	pop bc
+	dec b
+	jr nz, .split_loop
+	ret
+
+DebugScore_FormatDigits:
+; Formats 7 decimal digits at hl (0-9, MSB first) as a comma-separated,
+; "@"-terminated string at de, skipping leading zeros (e.g. "0", "5,000", "9,999,999").
+	ld c, 0
+.find_first
+	ld a, [hl]
+	and a
+	jr nz, .found
+	inc hl
+	inc c
+	ld a, c
+	cp 7
+	jr c, .find_first
+	ld a, "0"
+	ld [de], a
+	inc de
+	ld a, "@"
+	ld [de], a
+	ret
+
+.found
+	ld a, 7
+	sub c
+	ld b, a
+	ld a, [hli]
+	add "0"
+	ld [de], a
+	inc de
+	dec b
+	jr z, .terminate
+	inc c
+.emit_loop
+	ld a, c
+	cp 1
+	jr z, .comma
+	cp 4
+	jr nz, .no_comma
+.comma
+	ld a, ","
+	ld [de], a
+	inc de
+.no_comma
+	ld a, [hli]
+	add "0"
+	ld [de], a
+	inc de
+	inc c
+	dec b
+	jr nz, .emit_loop
+.terminate
+	ld a, "@"
+	ld [de], a
+	ret
+
+DebugScore_Places:
+	db $40, $42, $0f ; 1000000
+	db $a0, $86, $01 ; 100000
+	db $10, $27, $00 ; 10000
+	db $e8, $03, $00 ; 1000
+	db $64, $00, $00 ; 100
+	db $0a, $00, $00 ; 10
+	db $01, $00, $00 ; 1

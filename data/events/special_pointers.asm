@@ -154,5 +154,6 @@ if DEF(_DEBUG)
 	add_special SetDebugAnimationBattle
 	add_special DebugGiveMon
 	add_special DebugGiveItem
+	add_special DebugGiveScore
 	add_special DebugUnlockUnownDex
 endc

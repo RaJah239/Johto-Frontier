@@ -1,7 +1,7 @@
 """The debug ROM's start menu Debug entry (at the top): Debug Basics, the
-#mon & Item submenu's Give #mon and Give Item editors (engine/menus/debug_menu.asm),
-the Unlock Flags submenu, and B stopping View Animations' sweep. The normal ROM has
-no Debug entry."""
+Freebies submenu's Give #mon, Give Item, and Give Score editors
+(engine/menus/debug_menu.asm), the Unlock Flags submenu, and B stopping
+View Animations' sweep. The normal ROM has no Debug entry."""
 
 import pytest
 
@@ -42,7 +42,7 @@ def open_debug_menu(game):
     game.press("a", 2, 90)  # the Debug menu
 
 
-MENU_POKEMON_ITEM, MENU_UNLOCK_FLAGS, MENU_VIEW_ANIMATIONS = 1, 5, 7  # rows below Debug Basics
+MENU_FREEBIES, MENU_UNLOCK_FLAGS, MENU_VIEW_ANIMATIONS = 1, 5, 7  # rows below Debug Basics
 
 
 def pick(game, downs, frames=60):
@@ -51,16 +51,16 @@ def pick(game, downs, frames=60):
     game.press("a", 2, frames)
 
 
-def open_editor(game, downs):
-    """Pick #mon & Item's entry `downs` below Give #mon; wait for the editor."""
+def open_editor(game, downs, draw_hook="DebugGive_Draw"):
+    """Pick Freebies' entry `downs` below Give #mon; wait for the editor."""
     open_debug_menu(game)
-    pick(game, MENU_POKEMON_ITEM)
+    pick(game, MENU_FREEBIES)
     for _ in range(downs):
         game.press("down", 2, 12)
-    game.hook("DebugGive_Draw")
-    game.hits.discard("DebugGive_Draw")
+    game.hook(draw_hook)
+    game.hits.discard(draw_hook)
     game.press("a", 2, 0)
-    game.until(lambda: "DebugGive_Draw" in game.hits, limit=300)
+    game.until(lambda: draw_hook in game.hits, limit=300)
     game.tick(20)
 
 
@@ -252,6 +252,65 @@ def test_quantity_wraps_and_clamps():
         assert game.read("wDebugGiveQuantity")[0] == 99
 
 
+def read_score(game):
+    return int.from_bytes(game.read("wScore", 3), "little")
+
+
+def key_items(game):
+    data = game.read("wNumKeyItems", 1 + 26)
+    return list(data[1:1 + data[0]])
+
+
+@needs_debug_rom
+def test_give_score_adds_points_gives_card_and_clamps():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        assert read_score(game) == 0
+        assert key_items(game) == []
+
+        # Open Freebies -> Give Score (row 2 below Give #mon)
+        open_editor(game, 2, draw_hook="DebugGiveScore_Draw")
+        assert game.read("wDebugGiveCursor")[0] == 6  # starts on ones digit
+        step(game, "up", times=5)          # ones = 5
+        step(game, "left", times=3)        # thousands digit (index 3)
+        assert game.read("wDebugGiveCursor")[0] == 3
+        step(game, "up")                   # thousands = 1 -> 1,005
+
+        # A gives points, grants SCORE_CARD, and stays in the Give Score menu
+        game.hits.discard("DebugGiveScore_Draw")
+        game.press("a", 2, 30)
+        assert "DebugGiveScore_Draw" in game.hits
+        assert read_score(game) == 1005
+        cards = key_items(game)
+        assert len(cards) == 1             # SCORE_CARD granted once
+
+        # Pressing A again in the same menu adds another 1,005 without duplicating SCORE_CARD
+        game.hits.discard("DebugGiveScore_Draw")
+        game.press("a", 2, 30)
+        assert "DebugGiveScore_Draw" in game.hits
+        assert read_score(game) == 2010
+        assert key_items(game) == cards
+
+        # Move to millions (index 0) and set 9,000,000 + existing 1,005 -> 9,001,005;
+        # then add 9,001,005 again to exceed 9,999,999 and verify clamp
+        step(game, "left", times=3)        # 3 -> 0 (millions)
+        assert game.read("wDebugGiveCursor")[0] == 0
+        step(game, "down")                 # 0 wraps to 9 -> 9,001,005
+        game.press("a", 2, 30)
+        assert read_score(game) == 9_003_015
+        game.press("a", 2, 30)
+        assert read_score(game) == 9_999_999
+        assert key_items(game) == cards
+
+        # Edit a digit and exit with B -> returns to Freebies without adding
+        game.hook("Script_verticalmenu")
+        game.hits.discard("Script_verticalmenu")
+        step(game, "up")
+        game.press("b", 2, 30)
+        assert "Script_verticalmenu" in game.hits
+        assert read_score(game) == 9_999_999
+
+
 UNOWN = 0xF7
 NUM_UNOWN = 26
 STATUSFLAGS_POKEDEX_F, STATUSFLAGS_UNOWN_DEX_F = 0, 1
@@ -292,7 +351,7 @@ def test_unlock_flags_each_entry_and_b_backs_out_of_submenus():
         assert game.read("wPokegearFlags")[0] == 0
         assert game.read("wModsOwned", 4) == bytes(4)
         open_debug_menu(game)
-        pick(game, MENU_POKEMON_ITEM)
+        pick(game, MENU_FREEBIES)
         game.press("b", 2, 60)        # back to the Debug menu, cursor on Debug Basics
         pick(game, MENU_UNLOCK_FLAGS)
 
