@@ -73,6 +73,10 @@ LoadBattleFontsHPBar:
 LoadHPBar:
 	call LoadBattleGenderIcons
 	call LoadBattleShinyIcon
+	ld de, BattleLv100GFX
+	ld hl, vTiles1 tile (BATTLE_LV100_TILE - $80)
+	lb bc, BANK(BattleLv100GFX), 3
+	call Get1bppViaHDMA
 	ld de, EnemyHPBarBorderGFX
 	ld hl, vTiles2 tile $6c
 	lb bc, BANK(EnemyHPBarBorderGFX), 4

@@ -4418,7 +4418,22 @@ PrintPlayerHUD:
 	hlcoord 13, 8 ; where the player mon's lvl is printed
 	ld a, [wBattleMonLevel]
 	ld [wTempMonLevel], a
-	jmp PrintLevel
+	; fallthrough
+
+PrintBattleLevel:
+; Print level a at hl. Level 100 uses the condensed 3-tile ":L100" graphic
+; loaded by LoadBattleFontsHPBar so it does not overwrite "<LV>".
+	cp 100
+	jr nz, .not_100
+	ld a, BATTLE_LV100_TILE
+	ld [hli], a
+	inc a
+	ld [hli], a
+	inc a
+	ld [hl], a
+	ret
+.not_100
+	jmp _PrintLevel
 
 UpdateEnemyHUD::
 	push hl
@@ -4487,7 +4502,7 @@ DrawEnemyHUD:
 	hlcoord 4, 1 ; where the enemy mon's lvl is printed
 	ld a, [wEnemyMonLevel]
 	ld [wTempMonLevel], a
-	call PrintLevel
+	call PrintBattleLevel
 
 	; place floaticon
 	ld a, [wCurSpecies]

@@ -79,6 +79,7 @@ DEF PACK_FRAME_TILES_1 EQU 15 ; $50-$5e
 DEF PACK_FRAME_TILE_2  EQU $6e ; the other 5 tiles, $6e-$72
 
 DEF BATTLE_GENDER_TILE EQU $7d
+DEF BATTLE_LV100_TILE  EQU $dc ; 3 tiles ($dc-$de) in vTiles1, free in battle
 DEF STATS_GENDER_TILE  EQU $4e
 DEF PC_GENDER_TILE     EQU $41 ; outlined, for the theme-coloured panel
 DEF SHINY_ICON_COLOR1 EQU 0 ; ShinyIconsGFX tiles
