@@ -99,10 +99,15 @@ def test_b_in_the_debug_menu_reopens_the_start_menu():
     with Game(DEBUG_ROM) as game:
         new_debug_game(game)
         open_debug_menu(game)
-        game.hook("StartMenu")
-        game.hits.discard("StartMenu")
-        game.press("b", 2, 60)
-        assert "StartMenu" in game.hits
+        for name in ("StartMenu_Reopen", "StartMenu.GetInput",
+                     "CloseWindow", "ReanchorBGMap_NoOAMUpdate"):
+            game.hook(name)
+            game.hits.discard(name)
+        game.press("b", 2, 10)
+        assert "StartMenu_Reopen" in game.hits
+        assert "StartMenu.GetInput" in game.hits
+        assert "CloseWindow" not in game.hits
+        assert "ReanchorBGMap_NoOAMUpdate" not in game.hits
         entries = visible_entries(game)
         assert entries[game.read("wMenuCursorY")[0] - 1] == STARTMENUITEM_DEBUG
         # the reopened start menu still works: Debug opens the Debug menu again,
@@ -111,9 +116,12 @@ def test_b_in_the_debug_menu_reopens_the_start_menu():
         game.hits.discard("Script_verticalmenu")
         game.press("a", 2, 90)
         assert "Script_verticalmenu" in game.hits
-        game.hits.discard("StartMenu")
-        game.press("b", 2, 60)
-        assert "StartMenu" in game.hits
+        for name in ("StartMenu_Reopen", "CloseWindow", "ReanchorBGMap_NoOAMUpdate"):
+            game.hits.discard(name)
+        game.press("b", 2, 10)
+        assert "StartMenu_Reopen" in game.hits
+        assert "CloseWindow" not in game.hits
+        assert "ReanchorBGMap_NoOAMUpdate" not in game.hits
 
 
 STARTMENUITEM_SAVE = 4

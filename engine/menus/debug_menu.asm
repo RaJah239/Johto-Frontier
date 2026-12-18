@@ -10,6 +10,7 @@ DebugMenuScript::
 .menu
 	loadmenu .MenuHeader
 	verticalmenu
+	iffalse .exit
 	closewindow
 	ifequal 1, .DebugBasics
 	ifequal 2, .PokemonItem
@@ -19,10 +20,11 @@ DebugMenuScript::
 	ifequal 6, .UnlockFlags
 	ifequal 7, .UnownViewer
 	ifequal 8, .ViewAnimations
+.exit
 	; B: back to the start menu, cursor on Debug. Clear the HMENURETURN_SCRIPT the
 	; Debug pick left, or closing the start menu (e.g. Save) runs this script again.
 	loadmem hMenuReturn, 0
-	farsjump StartMenuScript
+	farsjump StartMenuReopenScript
 
 .MenuHeader:
 	db MENU_BACKUP_TILES ; flags

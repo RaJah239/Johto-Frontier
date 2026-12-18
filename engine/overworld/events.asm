@@ -872,9 +872,15 @@ QuickSaveScript:
 	callasm QuickSaveGame
 	endtext
 
-StartMenuScript::
+StartMenuScript:
 	callasm StartMenu
 	sjump StartMenuCallback
+
+if DEF(_DEBUG)
+StartMenuReopenScript::
+	callasm StartMenu_Reopen
+	sjump StartMenuCallback
+endc
 
 SelectMenuScript:
 	callasm SelectMenu

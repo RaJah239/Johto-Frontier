@@ -25,6 +25,27 @@ if DEF(_DEBUG)
 	const STARTMENUITEM_DEBUG    ; 12
 endc
 
+if DEF(_DEBUG)
+StartMenu_Reopen::
+; Reopen the start menu from a script (the Debug menu) without flashing the
+; overworld, re-anchoring BGMap, or replaying SFX_MENU.
+	xor a
+	ldh [hBGMapMode], a
+	call ClearWindowData
+	call LoadOverworldTilemapAndAttrmapPals
+	ld hl, wStatusFlags2
+	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, [hl]
+	ld hl, StartMenu.MenuHeader
+	jr z, .got_header
+	ld hl, StartMenu.ContestMenuHeader
+.got_header
+	call LoadMenuHeader
+	call StartMenu.SetUpMenuItemsAtCursor
+	call StartMenu.DrawBugContestStatusBox
+	call StartMenu.DrawBugContestStatus
+	jr StartMenu.Select
+endc
+
 StartMenu::
 	newfarcall PrepareWeatherForFullScreen
 	call ClearWindowData
