@@ -329,9 +329,8 @@ GetGender:
 ; a = 0: f = nc|z;  female
 ;        f = c:  genderless
 
-; Gender comes from the top bit of the Attack DV. The species' gender
-; ratio no longer skews the odds, so every gendered species has an even
-; chance of being male or female.
+; This is determined by comparing the Attack and Speed DVs
+; with the species' gender ratio.
 
 ; Figure out what type of monster struct we're looking at.
 
@@ -372,52 +371,50 @@ GetGender:
 	call AddNTimes
 
 .DVs:
-; Base data is only needed to tell genderless species apart; the ratio
-; itself is ignored.
-	push hl
+; Attack DV
+	ld a, [hli]
+	and $f0
+	ld b, a
+; Speed DV
+	ld a, [hl]
+	and $f0
+	swap a
+
+; Put our DVs together.
+	or b
+	ld b, a
+
+; We need the gender ratio to do anything with this.
+	push bc
 	ld a, [wCurPartySpecies]
 	dec a
 	ld hl, BaseData + BASE_GENDER
 	ld bc, BASE_DATA_SIZE
 	call AddNTimes
+	pop bc
+
 	ld a, BANK(BaseData)
 	call GetFarByte
-	pop hl
+
+; The higher the ratio, the more likely the monster is to be female.
 
 	cp GENDER_UNKNOWN
 	jr z, .Genderless
 
-; Certain species are always one gender, regardless of the Attack DV bit.
-	ld a, [wCurPartySpecies]
-; always female
-	cp MILTANK
-	jr z, .AlwaysFemale
-	cp CHANSEY
-	jr z, .AlwaysFemale
-	cp BLISSEY
-	jr z, .AlwaysFemale
-	cp JYNX
-	jr z, .AlwaysFemale
-; always male
-	cp TAUROS
-	jr z, .AlwaysMale
-	cp MR__MIME
-	jr z, .AlwaysMale
-
-; The Attack DV's top bit picks the gender: clear = male, set = female.
-; DVs are rolled at random when the mon is created, so this is an even
-; chance either way, and it stays fixed for the life of that mon (and is
-; inherited by its offspring through the usual DV halving).
-	ld a, [hl]
-	and $80
+	and a ; GENDER_F0?
 	jr z, .Male
 
-.AlwaysFemale:
+	cp GENDER_F100
+	jr z, .Female
+
+; Values below the ratio are male, and vice versa.
+	cp b
+	jr c, .Male
+
 .Female:
 	xor a
 	ret
 
-.AlwaysMale:
 .Male:
 	ld a, 1
 	and a
