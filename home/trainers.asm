@@ -13,8 +13,7 @@ CheckTrainerBattle::
 _CheckTrainerBattle::
 ; Check if any trainer on the map sees the player and wants to battle.
 
-	ld a, [wNomadSigil]
-	and a
+	farcall CheckNomadSigil
 	jr nz, .no_battle
 
 ; Skip the player object.

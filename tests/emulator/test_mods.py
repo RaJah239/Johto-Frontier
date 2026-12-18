@@ -16,6 +16,7 @@ MOD_HEALER_CHARM = 0
 MOD_SHINY_CHARM = 1
 MOD_DEX_TRACKER = 2
 MOD_AMBROSIA = 3
+MOD_NOMAD_SIGIL = 4
 START_MENU_ROWS = 8
 SCREEN_WIDTH = 20
 ARROW_X = SCREEN_WIDTH - 2
@@ -271,6 +272,7 @@ MOD_ICONS = (
     ("shiny_charm", ((30, 26, 8), (26, 6, 10))),     # MOD_SHINY_CHARM
     ("dex_tracker", ((14, 28, 16), (4, 14, 8))),     # MOD_DEX_TRACKER
     ("ambrosia", ((31, 26, 10), (26, 16, 2))),       # MOD_AMBROSIA
+    ("nomad_sigil", ((28, 20, 8), (14, 8, 24))),     # MOD_NOMAD_SIGIL
 )
 PAL_MODS_SLOT1 = 1
 
@@ -297,6 +299,15 @@ def test_ambrosia_slot_icon(town_state):
         own_mods(game, 1 << MOD_AMBROSIA)
         game.write("wModSlots", bytes((0, MOD_AMBROSIA + 1, 0)))
         check_slot_icons(game, (None, MOD_AMBROSIA, None))
+
+
+def test_nomad_sigil_slot_icon(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game, 1 << MOD_NOMAD_SIGIL)
+        game.write("wModSlots", bytes((0, 0, MOD_NOMAD_SIGIL + 1)))
+        check_slot_icons(game, (None, None, MOD_NOMAD_SIGIL))
 
 
 def check_slot_icons(game, slots):
@@ -492,6 +503,79 @@ def test_tohjo_falls_spot_gives_the_ambrosia_mod(town_state):
         assert game.read("wTextboxIconPalsSaved")[0] == 0
         pals_after = game.read("wBGPals1", 8 * 8)
         assert pals_after[PAL_BG_TEXT * 8 + 2:PAL_BG_TEXT * 8 + 6] == saved_pal
+
+
+def test_nomad_sigil_prevents_wild_encounters(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.hook("TryWildEncounter.EncounterRate")
+        game.write("wModSlots", bytes((MOD_NOMAD_SIGIL + 1, 0, 0)))
+        game.write("wTempWildMonSpecies", b"\x01")
+        call_rom_routine(game, "TryWildEncounter")
+        assert game.read("wTempWildMonSpecies")[0] == 0
+        assert "TryWildEncounter.EncounterRate" not in game.hits
+
+
+def test_nomad_sigil_prevents_trainer_sight_battles(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.hook("_CheckTrainerBattle.loop")
+        game.write("wModSlots", bytes((MOD_NOMAD_SIGIL + 1, 0, 0)))
+        call_rom_routine(game, "_CheckTrainerBattle")
+        assert "_CheckTrainerBattle.loop" not in game.hits
+
+        # Owned but unequipped still scans map objects for trainers
+        game.hits.clear()
+        own_mods(game, 1 << MOD_NOMAD_SIGIL)
+        game.write("wModSlots", bytes(3))
+        call_rom_routine(game, "_CheckTrainerBattle")
+        assert "_CheckTrainerBattle.loop" in game.hits
+
+
+def test_nomad_sigil_prevents_whiteout_money_loss(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        money = (10000).to_bytes(3, "big")
+        game.write("wMoney", money)
+        game.write("wModSlots", bytes((0, MOD_NOMAD_SIGIL + 1, 0)))
+        call_rom_routine(game, "LoseWhiteOutMoney")
+        assert game.read("wMoney", 3) == money
+
+        # Owned but unequipped deducts money normally
+        own_mods(game, 1 << MOD_NOMAD_SIGIL)
+        game.write("wModSlots", bytes(3))
+        call_rom_routine(game, "LoseWhiteOutMoney")
+        assert int.from_bytes(game.read("wMoney", 3), "big") < 10000
+
+
+def test_new_bark_town_spot_gives_the_nomad_sigil_mod(town_state):
+    TEXTBOX_ICON_TILE = 0xC0
+    ICON_VRAM = 0x8800 + (TEXTBOX_ICON_TILE - 0x80) * 16
+    PAL_BG_TEXT = 7
+    with Game() as game:
+        game.load_state(town_state)
+        assert game.read("wModsOwned", 4) == bytes(4)
+        game.hook("ShowModIcon")
+        game.hook("PlaySFX")
+        game.hook("RestoreTextboxItemIconPal")
+        queue_script(game, "NewBarkTownNomadSigilScript.Script")
+        game.until(lambda: "ShowModIcon" in game.hits and "PlaySFX" in game.hits, limit=600)
+        assert game.read("wModsOwned", 4) == bytes((1 << MOD_NOMAD_SIGIL, 0, 0, 0))
+        tilemap = game.read("wTilemap", 20 * 18)
+        got_tiles = [tilemap[row * 20 + col] for row in range(13, 16) for col in range(16, 19)]
+        assert got_tiles == list(range(TEXTBOX_ICON_TILE, TEXTBOX_ICON_TILE + 9))
+        name, colours = MOD_ICONS[MOD_NOMAD_SIGIL]
+        want = bytearray((ROOT / "gfx" / "mods" / f"{name}.2bpp").read_bytes())
+        for tile, y, bit in ((0, 0, 0x80), (2, 0, 0x01), (6, 7, 0x80), (8, 7, 0x01)):
+            want[tile * 16 + y * 2] &= ~bit
+            want[tile * 16 + y * 2 + 1] &= ~bit
+        assert bytes(game.gb.memory[ICON_VRAM:ICON_VRAM + 9 * 16]) == bytes(want)
+        icon_pal = rgb(*colours[0]) + rgb(*colours[1])
+        pals = game.read("wBGPals1", 8 * 8)
+        assert pals[PAL_BG_TEXT * 8 + 2:PAL_BG_TEXT * 8 + 6] == icon_pal
+        game.until(lambda: "RestoreTextboxItemIconPal" in game.hits, limit=1200, button="a")
+        game.tick(10)
+        assert game.read("wTextboxIconPalsSaved")[0] == 0
 
 
 def read_bedroom_bookshelf(game):

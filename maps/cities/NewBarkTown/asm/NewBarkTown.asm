@@ -16,7 +16,7 @@ NewBarkTown_MapEvents:
 	bg_event 11,  5, BGEVENT_JUMPTEXT, NewBarkTownPlayersHouseSign
 	bg_event  3,  3, BGEVENT_JUMPTEXT, NewBarkTownElmsLabSign
 	bg_event  9, 13, BGEVENT_JUMPTEXT, NewBarkTownElmsHouseSign
-	bg_event 13,  7, BGEVENT_ITEM + NOMAD_SIGIL, EVENT_NEW_BARK_TOWN_NOMAD_SIGIL
+	bg_event 13,  7, BGEVENT_IFNOTSET, NewBarkTownNomadSigilScript
 
 	def_object_events
 	object_event  6,  8, SPRITE_TEACHER, SPRITEMOVEDATA_SPINRANDOM_SLOW, 1, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, NewBarkTownTeacherScript, -1
@@ -294,3 +294,27 @@ NewBarkTownFisherScript:
 	db "Raise@"
 	db "Lower@"
 	db "Cancel@"
+
+NewBarkTownNomadSigilScript:
+	conditional_event EVENT_NEW_BARK_TOWN_NOMAD_SIGIL, .Script
+
+.Script:
+	opentext
+	setval MOD_NOMAD_SIGIL
+	special GiveMod
+	setevent EVENT_NEW_BARK_TOWN_NOMAD_SIGIL
+	writethistext
+		text "<PLAYER> found"
+		line "Nomad Sigil mod!"
+		done
+	special ShowModIcon
+	playsound SFX_KEY_ITEM
+	waitsfx
+	promptbutton
+	jumpthisopenedtext
+		text "Equip it from Mods"
+		line "in the menu to"
+		cont "avoid wild foes,"
+		cont "sight trainers,"
+		cont "and whiteout fees!"
+		done

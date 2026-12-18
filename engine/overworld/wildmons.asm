@@ -151,10 +151,8 @@ if DEF(_DEBUG)
 	jr z, .no_battle ; ignore encounters
 endc
 
-	; check if nomad sigil is turned on
-	; prevent wild encounters
-	ld a, [wNomadSigil]
-	and a
+	; prevent wild encounters with the Nomad Sigil mod
+	farcall CheckNomadSigil
 	jr nz, .no_battle ; ignore encounters
 
 ; Try to trigger a wild encounter.

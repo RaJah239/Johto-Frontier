@@ -566,6 +566,11 @@ EquipMod:
 	ld c, 0
 	jr SetSlotMod
 
+CheckNomadSigil::
+; nz if MOD_NOMAD_SIGIL is equipped. Preserves bc, de, hl.
+	ld a, MOD_NOMAD_SIGIL
+	; fallthrough
+
 CheckMod::
 ; nz if mod a (MOD_*) is equipped. Preserves bc, de, hl.
 	push hl
@@ -1152,6 +1157,7 @@ ModNames:
 	li "Shiny Charm"
 	li "Dex Tracker"
 	li "Ambrosia"
+	li "Nomad Sigil"
 	assert_list_length NUM_MODS
 
 ModDescriptions:
@@ -1164,6 +1170,8 @@ ModDescriptions:
 	next "a row: more shiny.@"
 	db   "Outdoors: Party"
 	next "heals post-battle.@"
+	db   "No wild/trainers;"
+	next "keep ¥ on loss.@"
 
 ModConflicts:
 ; MOD_* order: the mod unequipped when this one is equipped (-1: none)
@@ -1171,6 +1179,7 @@ ModConflicts:
 	db -1           ; MOD_SHINY_CHARM
 	db -1           ; MOD_DEX_TRACKER
 	db -1           ; MOD_AMBROSIA
+	db -1           ; MOD_NOMAD_SIGIL
 	assert @ - ModConflicts == NUM_MODS
 
 ModsLabelGFX:

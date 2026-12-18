@@ -66,10 +66,8 @@ BattleBGMap:
 	jmp SetDefaultBGPAndOBP
 
 LoseWhiteOutMoney:
-	; check if nomad sigil is turned on
-	; loose no money on white out
-	ld a, [wNomadSigil]
-	and a
+	; lose no money on whiteout with the Nomad Sigil mod
+	farcall CheckNomadSigil
 	ret nz
 
 ; Lose money proportional to your badges and highest-level Pokémon.
