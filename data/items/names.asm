@@ -105,7 +105,7 @@ ItemNames::
 	li "Wide Lens"
 	li "Pink Bow"
 	li "Ice Stone"
-	li "Smoke Ball"
+	li "?????"
 	li "NeverMeltIce"
 	li "Magnet"
 	li "MiracleBerry"

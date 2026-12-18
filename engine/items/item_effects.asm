@@ -119,7 +119,7 @@ ItemEffects:
 	dw NoEffect            ; WIDE_LENS
 	dw NoEffect            ; PINK_BOW
 	dw EvoStoneEffect      ; ICE_STONE
-	dw NoEffect            ; SMOKE_BALL
+	dw NoEffect            ; ITEM_6A
 	dw NoEffect            ; NEVERMELTICE
 	dw NoEffect            ; MAGNET
 	dw StatusHealingEffect ; MIRACLEBERRY

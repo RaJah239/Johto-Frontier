@@ -107,7 +107,7 @@ ItemIconPointers::
 	dba WideLensIcon ; WIDE_LENS
 	dba PinkBowIcon ; PINK_BOW
 	dba IceStoneIcon ; ICE_STONE
-	dba SmokeBallIcon ; SMOKE_BALL
+	dba NoItemIcon ; ITEM_6A
 	dba NevermelticeIcon ; NEVERMELTICE
 	dba MagnetIcon ; MAGNET
 	dba LumBerryIcon ; MIRACLEBERRY

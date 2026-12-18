@@ -106,7 +106,7 @@ ItemDescriptions:
 	dw WideLensDesc
 	dw PinkBowDesc
 	dw IceStoneDesc
-	dw SmokeBallDesc
+	dw Item6ADesc
 	dw NeverMeltIceDesc
 	dw MagnetDesc
 	dw MiracleBerryDesc
@@ -691,10 +691,6 @@ IceStoneDesc:
 	db   "Evolves certain"
 	next "kinds of #mon.@"
 
-SmokeBallDesc:
-	db   "Escape from wild"
-	next "#mon.@"
-
 NeverMeltIceDesc:
 	db   "Powers up ice-type"
 	next "moves.@"
@@ -1041,6 +1037,7 @@ GauntletBallDesc:
 
 Item43Desc:
 Item45Desc:
+Item6ADesc:
 Item88Desc:
 ItemB9Desc:
 TeruSama27Desc:

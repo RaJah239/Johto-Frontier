@@ -111,7 +111,7 @@
 	const WIDE_LENS    ; 67
 	const PINK_BOW     ; 68
 	const ICE_STONE    ; 69
-	const SMOKE_BALL   ; 6a
+	const ITEM_6A      ; 6a: placeholder
 	const NEVERMELTICE ; 6b
 	const MAGNET       ; 6c
 	const MIRACLEBERRY ; 6d

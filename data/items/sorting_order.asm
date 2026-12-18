@@ -148,7 +148,7 @@ ItemNameOrder:
 
 
 ; NEXT POCKET
-; Battle Pocket - 59 total
+; Battle Pocket - 58 total
 
 ; Battle related Held Items
 	db AMULET_COIN
@@ -198,7 +198,6 @@ ItemNameOrder:
 	db SCOPE_LENS
 	db SHARP_BEAK
 	db SILVERPOWDER
-	db SMOKE_BALL
 	db SOFT_SAND
 	db SPELL_TAG
 	db SAND_SHARD
@@ -281,6 +280,7 @@ ItemNameOrder:
 ; Placeholders
 	db ITEM_43
 	db ITEM_45
+	db ITEM_6A
 	db ITEM_88
 	db ITEM_B9
 
@@ -296,6 +296,7 @@ ItemAlphaOrder:
 	db NO_ITEM
 	db ITEM_43 ; unused
 	db ITEM_45 ; unused
+	db ITEM_6A ; unused
 	db ITEM_88 ; unused
 	db ITEM_B9 ; unused
 	db AMULET_COIN
@@ -467,7 +468,6 @@ ItemAlphaOrder:
 	db SILVER_LEAF
 	db SILVER_WING
 	db SILVERPOWDER
-	db SMOKE_BALL
 	db SODA_POP
 	db SOFT_SAND
 	db SPELL_TAG

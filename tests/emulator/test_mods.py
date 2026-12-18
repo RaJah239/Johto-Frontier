@@ -608,6 +608,14 @@ def test_old_nomad_sigil_item_has_no_effect():
         assert int.from_bytes(entry, "little") == game.symbol("NoEffect")[1]
 
 
+def test_old_smoke_ball_item_has_no_effect():
+    ITEM_6A = 0x6A  # placeholder: was the Smoke Ball item
+    with Game() as game:
+        table = game.read("ItemEffects", ITEM_6A * 2)
+        entry = table[(ITEM_6A - 1) * 2:]
+        assert int.from_bytes(entry, "little") == game.symbol("NoEffect")[1]
+
+
 def choose_run(game):
     game.press("right", MENU_PRESS_FRAMES, 30)  # Pack
     game.press("down", MENU_PRESS_FRAMES, 30)   # Run
