@@ -578,6 +578,14 @@ def test_new_bark_town_spot_gives_the_nomad_sigil_mod(town_state):
         assert game.read("wTextboxIconPalsSaved")[0] == 0
 
 
+def test_old_nomad_sigil_item_has_no_effect():
+    ITEM_B9 = 0xB9  # placeholder: was the Nomad Sigil item
+    with Game() as game:
+        table = game.read("ItemEffects", ITEM_B9 * 2)
+        entry = table[(ITEM_B9 - 1) * 2:]
+        assert int.from_bytes(entry, "little") == game.symbol("NoEffect")[1]
+
+
 def read_bedroom_bookshelf(game):
     """From a new game's first step in the bedroom, read the shelf at (5, 1)."""
     for name in ("_TitleScreen", "MainMenuJoypadLoop", "NewGame", "PlayerEvents"):

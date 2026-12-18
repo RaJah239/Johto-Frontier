@@ -2817,7 +2817,7 @@ wFieldWeather::
 ; like gym trainers
 wNoRematch:: db
 
-wNomadSigil:: db
+	ds 1
 
 wRegisteredItemSlot3:: db
 wRegisteredItemSlot4:: db

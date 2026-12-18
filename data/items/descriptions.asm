@@ -185,7 +185,7 @@ ItemDescriptions:
 	dw GripClawDesc
  	dw CatchCharmDesc
 	dw RockyHelmetDesc
-	dw NomadSigilDesc
+	dw ItemB9Desc
 	dw ScoreCardDesc
 	dw MusicPlayerDesc
 	dw ChoiceScarfDesc
@@ -1032,10 +1032,6 @@ CatchCharmDesc:
 	db   "Doubles catch rate"
 	next "of statused foes.@"
 
-NomadSigilDesc:
-	db   "Grants freedom to"
-	next "roam.@"
-
 ScoreCardDesc:
 	db   "Shows your score.@"
 
@@ -1046,6 +1042,7 @@ GauntletBallDesc:
 Item43Desc:
 Item45Desc:
 Item88Desc:
+ItemB9Desc:
 TeruSama27Desc:
 TeruSama28Desc:
 TeruSama29Desc:

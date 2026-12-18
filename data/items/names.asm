@@ -184,7 +184,7 @@ ItemNames::
 	li "Grip Claw"
 	li "Catch Charm"
 	li "Rocky Helmet"
-	li "Nomad Sigil"
+	li "?????"
 	li "Score Card"
 	li "Music Player"
 	li "Choice Scarf"

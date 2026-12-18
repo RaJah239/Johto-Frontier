@@ -190,7 +190,7 @@
 	const GRIP_CLAW    ; c3
  	const CATCH_CHARM  ; dc
 	const ROCKY_HELMET
- 	const NOMAD_SIGIL
+	const ITEM_B9      ; b9: placeholder
  	const SCORE_CARD
  	const MUSIC_PLAYER
  	const CHOICE_SCARF

@@ -198,7 +198,7 @@ ItemEffects:
 	dw NoEffect            ; GRIP_CLAW
 	dw NoEffect            ; CATCH_CHARM
 	dw NoEffect            ; ROCKY_HELMET
-	dw NomadSigilEffect    ; NOMAD_SIGIL
+	dw NoEffect            ; ITEM_B9
 	dw ScoreCardEffect     ; SCORE_CARD
 	dw MusicPlayerEffect   ; MUSIC_PLAYER
 	dw NoEffect            ; CHOICE_SCARF
@@ -3389,9 +3389,6 @@ CheckFieldActions:
 	ld a, [wOptions3]
 	bit FIELD_ACTIONS, a
 	ret
-
-NomadSigilEffect:
-	jmp NomadSigilFunction
 
 PocketPCEffect:
 	jmp PocketPCFunction

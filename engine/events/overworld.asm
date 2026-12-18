@@ -2321,35 +2321,6 @@ CanCutText:
 	text_far _CanCutText
 	text_end
 
-NomadSigilFunction:
-	ld a, [wNomadSigil]
-	xor 1
-	ld [wNomadSigil], a
-	and a
-	ld hl, NomadSigilOn
-	jr nz, .print
-	ld hl, NomadSigilOff
-
-.print
-	call PrintText
-	ld hl, Script_ReloadMap
-	call QueueScript
-	ld a, TRUE
-	ld [wFieldMoveSucceeded], a
-	ret
-
-Script_ReloadMap:
-	warp NONE, 0, 0
-	end
-
-NomadSigilOn:
-	text_far _NomadSigilOn
-	text_end
-
-NomadSigilOff:
-	text_far _NomadSigilOff
-	text_end
-
 PocketPCFunction:
 IF !DEF(_DEBUG)
     ld a, [wEnvironment]

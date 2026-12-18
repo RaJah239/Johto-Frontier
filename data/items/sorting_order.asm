@@ -241,11 +241,10 @@ ItemNameOrder:
 	db ROOT_FOSSIL
 
 ; NEXT POCKET
-; Key Items Pocket - 22 total
+; Key Items Pocket - 21 total
 ; Permanent Key Items
 ; Items that are possibly frequently used
 	db MUSIC_PLAYER
-	db NOMAD_SIGIL
 	db SCORE_CARD
 	db TYPE_CHART
 	db BICYCLE
@@ -283,6 +282,7 @@ ItemNameOrder:
 	db ITEM_43
 	db ITEM_45
 	db ITEM_88
+	db ITEM_B9
 
 	assert_table_length NUM_ITEMS + 1
 	db -1 ; end
@@ -297,6 +297,7 @@ ItemAlphaOrder:
 	db ITEM_43 ; unused
 	db ITEM_45 ; unused
 	db ITEM_88 ; unused
+	db ITEM_B9 ; unused
 	db AMULET_COIN
 	db ANTIDOTE
 	db ASSAULT_VEST
@@ -419,7 +420,6 @@ ItemAlphaOrder:
 	db MYSTERYBERRY
 	db MYSTIC_WATER
 	db NEVERMELTICE
-	db NOMAD_SIGIL
 	db NUGGET
 	db OLD_AMBER
 	db OLD_ROD
