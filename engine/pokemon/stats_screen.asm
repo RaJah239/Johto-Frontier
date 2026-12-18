@@ -418,7 +418,7 @@ StatsScreen_InitUpperHalf:
 	ld de, wTextDecimalByte
 	call PrintNum
 	hlcoord 14, 0
-	call PrintLevel
+	call PrintCondensedLevel
 	ld hl, .NicknamePointers
 	call GetNicknamePointer
 	call CopyNickname
@@ -645,7 +645,7 @@ LoadPinkPage:
 	inc a
 	ld [wTempMonLevel], a
 .AtMaxLevel:
-	call PrintLevel
+	call PrintCondensedLevel
 	pop af
 	ld [wTempMonLevel], a
 	ret

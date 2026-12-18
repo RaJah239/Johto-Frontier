@@ -217,6 +217,21 @@ Print8BitNumLeftAlign::
 	ld b, PRINTNUM_LEFTALIGN | 1
 	jmp PrintNum
 
+PrintCondensedLevel::
+; Print wTempMonLevel at hl, using the 3-tile ":L100" graphic (loaded by
+; LoadLv100GFX) at level 100 so it does not overwrite "<LV>".
+	ld a, [wTempMonLevel]
+_PrintCondensedLevel::
+	cp 100
+	jr nz, _PrintLevel
+	ld a, BATTLE_LV100_TILE
+	ld [hli], a
+	inc a
+	ld [hli], a
+	inc a
+	ld [hl], a
+	ret
+
 GetBaseData::
 	push hl
 	push de

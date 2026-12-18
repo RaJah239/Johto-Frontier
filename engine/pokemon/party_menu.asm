@@ -131,6 +131,7 @@ LoadPartyMenuGFX:
 	call LoadFontsBattleExtra
 	farcall LoadBattleGenderIcons
 	farcall LoadPartyMenuShinyIcon
+	farcall LoadLv100GFX
 	farcall LoadPartyMenuHeldItemIconGFX
 	farcall InitPartyMenuPalettes
 	farjp ClearSpriteAnims2
@@ -391,14 +392,7 @@ PlacePartyMonLevel:
 	ld d, h
 	pop hl
 	ld a, [de]
-	cp 100 ; This is distinct from MAX_LEVEL.
-	jr nc, .ThreeDigits
-	ld a, "<LV>"
-	ld [hli], a
-	lb bc, PRINTNUM_LEFTALIGN | 1, 2
-.ThreeDigits:
-	lb bc, PRINTNUM_LEFTALIGN | 1, 3
-	call PrintNum
+	call _PrintCondensedLevel
 .next
 	pop hl
 	ld de, SCREEN_WIDTH * 2

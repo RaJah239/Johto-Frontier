@@ -73,10 +73,7 @@ LoadBattleFontsHPBar:
 LoadHPBar:
 	call LoadBattleGenderIcons
 	call LoadBattleShinyIcon
-	ld de, BattleLv100GFX
-	ld hl, vTiles1 tile (BATTLE_LV100_TILE - $80)
-	lb bc, BANK(BattleLv100GFX), 3
-	call Get1bppViaHDMA
+	call LoadLv100GFX
 	ld de, EnemyHPBarBorderGFX
 	ld hl, vTiles2 tile $6c
 	lb bc, BANK(EnemyHPBarBorderGFX), 4
@@ -92,6 +89,7 @@ LoadHPBar:
 
 StatsScreen_LoadFont:
 	call _LoadFontsBattleExtra
+	call LoadLv100GFX
 	; the gender icons, both in color 1 (male, then female)
 	ld de, GenderIconsGFX + 2 tiles
 	ld hl, vTiles2 tile STATS_GENDER_TILE
@@ -156,3 +154,11 @@ LoadBattleGenderIcons::
 	ld de, GenderIconsGFX
 	lb bc, BANK(GenderIconsGFX), 2
 	jmp Get2bppViaHDMA
+
+LoadLv100GFX::
+; Condensed 3-tile ":L100" graphic in vTiles1 ($dc-$de), used by battle HUDs,
+; the party menu, and the stats screen.
+	ld de, BattleLv100GFX
+	ld hl, vTiles1 tile (BATTLE_LV100_TILE - $80)
+	lb bc, BANK(BattleLv100GFX), 3
+	jmp Get1bppViaHDMA

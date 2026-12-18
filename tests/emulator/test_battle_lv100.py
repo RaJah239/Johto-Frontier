@@ -1,9 +1,9 @@
-"""Battle HUD level 100 uses the condensed 3-tile ':L100' graphic instead of
-overwriting '<LV>'."""
+"""Battle HUD, party menu, and stats screen level 100 use the condensed 3-tile
+':L100' graphic instead of overwriting '<LV>'."""
 
 from pathlib import Path
 
-from battle_setup import start_wild_battle
+from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
 from harness import Game
 from test_battle import town_state  # noqa: F401 (fixture)
 
@@ -77,3 +77,37 @@ def test_battle_hud_lv99_keeps_standard_lv_and_digits(town_state):
         expected = bytes((LV_TILE, DIGIT_9, DIGIT_9))
         assert _bg_tiles(game, 13, 8, 3) == expected
         assert _bg_tiles(game, 4, 1, 3) == expected
+
+
+def test_party_menu_and_stats_screen_lv100(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Level", bytes((100,)))
+        start_wild_battle(game)
+        game.tick(60)
+
+        # Open PKMN (party menu) from the battle menu
+        game.press("down", MENU_PRESS_FRAMES, 30)
+        game.press("a", MENU_PRESS_FRAMES, 90)
+
+        expected_vram = _expand_1bpp_to_2bpp(LV100_1BPP.read_bytes())
+        assert _bg_tiles(game, 8, 2, 3) == BATTLE_LV100_TILES
+        assert bytes(game.gb.memory[0, 0x8DC0:0x8DC0 + 48]) == expected_vram
+
+        # Open STATS on the lead mon (A -> party submenu, Down -> STATS, A)
+        game.press("a", MENU_PRESS_FRAMES, 30)
+        game.press("down", MENU_PRESS_FRAMES, 20)
+        game.press("a", MENU_PRESS_FRAMES, 90)
+
+        # Header level at (14..16, 0) uses condensed :L100
+        assert _bg_tiles(game, 14, 0, 3) == BATTLE_LV100_TILES
+        assert bytes(game.gb.memory[0, 0x8DC0:0x8DC0 + 48]) == expected_vram
+
+        # At Lv99, EXP "TO" next level is 100 and also uses condensed :L100
+        game.press("b", MENU_PRESS_FRAMES, 60)
+        game.write("wPartyMon1Level", bytes((99,)))
+        game.press("a", MENU_PRESS_FRAMES, 30)
+        game.press("down", MENU_PRESS_FRAMES, 20)
+        game.press("a", MENU_PRESS_FRAMES, 90)
+        assert _bg_tiles(game, 14, 0, 3) == bytes((LV_TILE, DIGIT_9, DIGIT_9))
+        assert _bg_tiles(game, 17, 14, 3) == BATTLE_LV100_TILES
