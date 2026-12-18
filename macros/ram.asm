@@ -96,6 +96,7 @@ MACRO battle_struct
 \1Species::   db
 \1Item::      db
 \1Moves::           ds NUM_MOVES
+\1Away::            db
 \1HiddenPowerType:: db
 \1UnownForm::       db
 \1DVs::             dw

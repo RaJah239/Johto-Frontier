@@ -2,7 +2,7 @@
 
 DEF MSIM_SAVED_FIELD_LENGTH EQU 7 + NUM_BATTLE_STATS * 2 + 13 + 4 + 1 + 1 + 1 + 2
 	assert wMSimSavedPreReset - wMSimSavedField == MSIM_SAVED_FIELD_LENGTH
-DEF MSIM_SAVED_PLAYER_LENGTH EQU 34 ; wBattleMonSpecies .. wBattleMonStructEnd
+DEF MSIM_SAVED_PLAYER_LENGTH EQU 35 ; wBattleMonSpecies .. wBattleMonStructEnd
 	assert wBattleMonStructEnd - wBattleMonSpecies == MSIM_SAVED_PLAYER_LENGTH
 
 MSim_DoubleSwitch:

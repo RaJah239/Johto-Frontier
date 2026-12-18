@@ -558,11 +558,11 @@ StatsScreen_LoadGFX:
 	assert_table_length NUM_STAT_PAGES
 
 LoadPinkPage:
-	hlcoord 0, 9
+	hlcoord 0, 8
 	ld b, $0
 	predef DrawPlayerHP
 	ld de, .Status_Type
-	hlcoord 0, 12
+	hlcoord 0, 10
 	call PlaceString
 	ld a, [wTempMonPokerusStatus]
 	ld b, a
@@ -571,13 +571,13 @@ LoadPinkPage:
 	ld a, b
 	and $f0
 	jr z, .NotImmuneToPkrs
-	hlcoord 8, 8
+	hlcoord 8, 10
 	ld [hl], "." ; Pokérus immunity dot
 .NotImmuneToPkrs:
 	ld a, [wMonType]
 	cp BOXMON
 	jr z, .StatusOK
-	hlcoord 6, 13
+	hlcoord 6, 11
 	push hl
 	ld de, wTempMonStatus
 	predef PlaceStatusString
@@ -586,15 +586,17 @@ LoadPinkPage:
 	jr .StatusOK
 .HasPokerus:
 	ld de, .PkrsStr
-	hlcoord 1, 13
+	hlcoord 1, 11
 	call PlaceString
 	jr .done_status
 .StatusOK:
+	hlcoord 6, 11
 	ld de, .OK_str
 	call PlaceString
 .done_status
-	hlcoord 1, 15
+	hlcoord 1, 13
 	predef PrintMonTypes
+	call StatsScreen_PrintAffection
 	hlcoord 9, 8
 	ld de, SCREEN_WIDTH
 	ld b, 10
@@ -739,7 +741,7 @@ LoadGreenPage:
 
 LoadBluePage:
 	call .PlaceOTInfo
-	call StatsScreen_PrintAffection
+	call StatsScreen_PrintNature
 	hlcoord 10, 8
 	ld de, SCREEN_WIDTH
 	ld b, 10
@@ -749,9 +751,10 @@ LoadBluePage:
 	add hl, de
 	dec b
 	jr nz, .vertical_divider
-	hlcoord 11, 8
-	ld bc, 6
-	predef_jump PrintTempMonStats
+	hlcoord 12, 8
+	ld bc, 5
+	predef PrintTempMonStats
+	jmp StatsScreen_PrintNatureArrows
 
 .PlaceOTInfo:
 	ld de, IDNoString
@@ -1094,11 +1097,11 @@ StatsScreen_PrintAffection:
  	jr c, .got_happiness
 	ld de, HighString
 .got_happiness
-	hlcoord 1, 16
+	hlcoord 0, 16
 	jmp PlaceString
 
 AffectionString:
-	db "Condition/@"
+	db "Mood/@"
 	
 MaxString:  db "Overjoyed@"
 HighString: db "Happy@"
@@ -1106,6 +1109,131 @@ GoodString: db "Content@"
 MidString:  db "Average@"
 LowString:  db "Unhappy@"
 PoorString: db "Miserable@"
+
+StatsScreen_PrintNature:
+	ld de, NatureString
+	hlcoord 0, 15
+	call PlaceString
+	ld a, [wTempMonAway]
+	and MON_NATURE_MASK
+	assert MON_NATURE_SHIFT == 1
+	rra
+	cp NUM_NATURES
+	jr c, .valid
+	xor a
+.valid
+	ld hl, NatureNamePointers
+	ld e, a
+	ld d, 0
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	hlcoord 1, 16
+	jmp PlaceString
+
+StatsScreen_PrintNatureArrows:
+	ld a, [wTempMonAway]
+	and MON_NATURE_MASK
+	assert MON_NATURE_SHIFT == 1
+	rra
+	cp NUM_NATURES
+	ret nc
+	ld b, 0
+.div5
+	cp 5
+	jr c, .got_mod5
+	sub 5
+	inc b
+	jr .div5
+.got_mod5
+	cp b
+	ret z ; neutral nature: no arrows
+	push af ; lowered stat (0..4)
+	ld a, b ; boosted stat (0..4)
+	call .GetArrowCoord
+	ld [hl], "▲"
+	pop af
+	call .GetArrowCoord
+	ld [hl], "▼"
+	ret
+
+.GetArrowCoord:
+	ld hl, .NatureArrowCoords
+	add a
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ret
+
+.NatureArrowCoords:
+	dwcoord 11, 8  ; Attack
+	dwcoord 11, 10 ; Defense
+	dwcoord 11, 16 ; Speed
+	dwcoord 11, 12 ; Spcl.Atk
+	dwcoord 11, 14 ; Spcl.Def
+
+NatureString:
+	db "Nature/@"
+
+NatureNamePointers:
+	table_width 2
+	dw .Hardy
+	dw .Lonely
+	dw .Brave
+	dw .Adamant
+	dw .Naughty
+	dw .Bold
+	dw .Docile
+	dw .Relaxed
+	dw .Impish
+	dw .Lax
+	dw .Timid
+	dw .Hasty
+	dw .Serious
+	dw .Jolly
+	dw .Naive
+	dw .Modest
+	dw .Mild
+	dw .Quiet
+	dw .Bashful
+	dw .Rash
+	dw .Calm
+	dw .Gentle
+	dw .Sassy
+	dw .Careful
+	dw .Quirky
+	assert_table_length NUM_NATURES
+
+.Hardy:   db "Hardy@"
+.Lonely:  db "Lonely@"
+.Brave:   db "Brave@"
+.Adamant: db "Adamant@"
+.Naughty: db "Naughty@"
+.Bold:    db "Bold@"
+.Docile:  db "Docile@"
+.Relaxed: db "Relaxed@"
+.Impish:  db "Impish@"
+.Lax:     db "Lax@"
+.Timid:   db "Timid@"
+.Hasty:   db "Hasty@"
+.Serious: db "Serious@"
+.Jolly:   db "Jolly@"
+.Naive:   db "Naive@"
+.Modest:  db "Modest@"
+.Mild:    db "Mild@"
+.Quiet:   db "Quiet@"
+.Bashful: db "Bashful@"
+.Rash:    db "Rash@"
+.Calm:    db "Calm@"
+.Gentle:  db "Gentle@"
+.Sassy:   db "Sassy@"
+.Careful: db "Careful@"
+.Quirky:  db "Quirky@"
 
 StatsScreen_PlaceFrontpic:
 	ld hl, wTempMonDVs

@@ -256,9 +256,9 @@ endr
 	ld [de], a
 	inc de
 
-	; Initialize stat experience.
+	; Initialize stat experience and caught ball (nature follows at MON_AWAY).
 	xor a
-	ld b, MON_HIDDEN_POWER - MON_EVS
+	ld b, MON_AWAY - MON_EVS
 .loop
 	ld [de], a
 	inc de
@@ -274,6 +274,9 @@ endr
 	push hl
 	farcall GetTrainerDVs
 	pop hl
+	call GenerateNature
+	ld [de], a
+	inc de
 	call GenerateHiddenPowerType
 	ld [de], a
 	inc de
@@ -303,6 +306,9 @@ endr
 	ld b, a
 	call Random
 	ld c, a
+	call GenerateNature
+	ld [de], a
+	inc de
 	call GenerateHiddenPowerType
 	ld [de], a
 	inc de
@@ -374,6 +380,10 @@ endr
 	jr .initstats
 
 .copywildmonDVs
+	ld a, [wEnemyMonAway]
+	and MON_NATURE_MASK
+	ld [de], a
+	inc de
 	ld a, [wEnemyMonHiddenPowerType]
 	ld [de], a
 	inc de
@@ -822,15 +832,20 @@ SendMonIntoBox:
 	ld [de], a
 	inc de
 
-	; Clear the stat experience, caught ball and away flag; the
+	; Clear the stat experience and caught ball; the nature,
 	; Hidden Power type and Unown form follow from the enemy mon below
 	xor a
-	ld b, MON_HIDDEN_POWER - MON_EVS
+	ld b, MON_AWAY - MON_EVS
 .loop2
 	ld [de], a
 	inc de
 	dec b
 	jr nz, .loop2
+
+	ld a, [wEnemyMonAway]
+	and MON_NATURE_MASK
+	ld [de], a
+	inc de
 
 	ld hl, wEnemyMonHiddenPowerType
 	ld b, 1 + 1 + 2 + NUM_MOVES ; Hidden Power type, Unown form, DVs and PP
@@ -1100,6 +1115,18 @@ AdoptMonFromParty:
 	ld b, SET_FLAG
 	call EventFlagAction
 	jmp CloseSRAM
+
+GenerateNature::
+; Roll a uniformly random nature (0..NUM_NATURES - 1), shifted into the
+; MON_AWAY nature field (bits 1-5; bit 0 = 0). Preserves bc, de and hl.
+.loop
+	call BattleRandom
+	and %00011111
+	cp NUM_NATURES
+	jr nc, .loop
+	assert MON_NATURE_SHIFT == 1
+	add a
+	ret
 
 GenerateHiddenPowerType::
 ; Roll a uniformly random valid Hidden Power type (any of the 17 non-Normal
@@ -1476,6 +1503,51 @@ CalcMonStatC:
 	ldh [hMultiplicand + 1], a
 
 .no_overflow_4
+	; Apply nature stat modifier (+10% / -10%) to non-HP stats.
+	ld a, c
+	cp STAT_HP
+	jr z, .after_nature
+	ld hl, sp + 4 ; saved hl (MON_EVS - 1)
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld de, MON_AWAY - MON_HP_EV + 1
+	add hl, de
+	ld a, [hl]
+	and MON_NATURE_MASK
+	assert MON_NATURE_SHIFT == 1
+	rra ; a = nature (0..24)
+	ld b, 0
+.nature_div5
+	cp 5
+	jr c, .nature_got_mod5
+	sub 5
+	inc b
+	jr .nature_div5
+.nature_got_mod5
+	; b = boosted stat (0..4), a = lowered stat (0..4)
+	cp b
+	jr z, .after_nature ; neutral nature
+	ld d, a ; lowered stat
+	ld a, c
+	sub STAT_ATK
+	cp b
+	ld e, 11 ; +10%
+	jr z, .apply_nature
+	cp d
+	jr nz, .after_nature
+	ld e, 9 ; -10%
+.apply_nature
+	xor a
+	ldh [hMultiplicand + 0], a
+	ld a, e
+	ldh [hMultiplier], a
+	call Multiply
+	ld a, 10
+	ldh [hDivisor], a
+	ld b, 4
+	call Divide
+.after_nature
 	ldh a, [hQuotient + 2]
 	cp HIGH(MAX_STAT_VALUE + 1) + 1
 	jr nc, .max_stat

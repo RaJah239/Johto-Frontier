@@ -324,20 +324,31 @@ ReadTrainerPartyPieces:
 	predef TryAddMonToParty
 	pop hl
 
-; traits? (bit 7 = SHINY_MASK, bits 0-5 = Hidden Power type or 0 for random)
+; traits?
+;   byte 1: bit 7 = SHINY_MASK, bits 0-5 = Hidden Power type or 0 for random
+;   byte 2: nature (0..NUM_NATURES-1, or RANDOM_NATURE to keep random)
 	ld a, [wOtherTrainerType]
 	bit TRAINERTYPE_TRAITS_F, a
 	jr z, .no_traits
 	call GetNextTrainerDataByte
-	and a
-	jr z, .no_traits
+	ld b, a ; traits byte
+	call GetNextTrainerDataByte
+	ld c, a ; nature byte
 	push hl
-	push af
+	push bc
 	ld a, [wOTPartyCount]
 	dec a
-	ld hl, wOTPartyMon1HiddenPowerType
+	ld hl, wOTPartyMon1Away
 	call GetPartyLocation
-	pop bc ; b = traits byte
+	pop bc
+	ld a, c
+	cp NUM_NATURES
+	jr nc, .no_nature_override
+	assert MON_NATURE_SHIFT == 1
+	add a
+	ld [hl], a
+.no_nature_override
+	inc hl ; wOTPartyMon1HiddenPowerType
 	ld a, b
 	and TYPE_MASK
 	jr z, .no_hp_override

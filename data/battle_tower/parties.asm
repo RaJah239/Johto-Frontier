@@ -3,7 +3,12 @@ MACRO bt_mon
 	db \2 ; item
 	db \3, \4, \5, \6 ; moves
 	if _NARG >= 7
-		db \7 ; hidden power type (0 = random)
+		db \7 ; nature (RANDOM_NATURE = random)
+	else
+		db RANDOM_NATURE ; random nature
+	endc
+	if _NARG >= 8
+		db \8 ; hidden power type (0 = random)
 	else
 		db 0 ; random hidden power type
 	endc
@@ -39,11 +44,12 @@ ENDM
 	PUSHS
 	SECTION "Battle Tower Elite Pool", ROMX
 
-; examples
-;	bt_mon ZAPDOS, LEFTOVERS, THUNDERBOLT, HIDDEN_POWER, ROOST, THUNDER_WAVE, ICE ; hidden power type
-;	bt_mon GENGAR, FOCUS_SASH, SHADOW_BALL, SLUDGE_BOMB, HIDDEN_POWER, THUNDERBOLT, FIRE ; hidden power type
-;	bt_mon RAICHU, GOLD_BERRY, THUNDERBOLT, HIDDEN_POWER, SURF, EXTREMESPEED, FAIRY ; hidden power type
-;	bt_mon MILOTIC, LEFTOVERS, SCALD, TOXIC, CALM_MIND, RECOVER ; omitted = random Hidden Power type
+; examples (arg 7 = nature or RANDOM_NATURE; arg 8 = Hidden Power type or 0/omitted for random)
+;	bt_mon ZAPDOS, LEFTOVERS, THUNDERBOLT, HIDDEN_POWER, ROOST, THUNDER_WAVE, SpdUp_AtkDown, ICE
+;	bt_mon GENGAR, FOCUS_SASH, SHADOW_BALL, SLUDGE_BOMB, HIDDEN_POWER, THUNDERBOLT, SpdUp_AtkDown, FIRE
+;	bt_mon RAICHU, GOLD_BERRY, THUNDERBOLT, HIDDEN_POWER, SURF, EXTREMESPEED, SpAtkUp_AtkDown, FAIRY
+;	bt_mon MILOTIC, LEFTOVERS, SCALD, TOXIC, CALM_MIND, RECOVER, DefUp_AtkDown ; omitted HP type = random
+;	bt_mon SNORLAX, LEFTOVERS, BODY_SLAM, CURSE, REST, EARTHQUAKE ; omitted nature & HP type = random
 
 BattleTowerMons:
 BattleTowerPool_Elite:

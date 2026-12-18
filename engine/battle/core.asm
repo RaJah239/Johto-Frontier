@@ -3283,10 +3283,10 @@ InitBattleMon:
 	ld de, wBattleMonSpecies
 	ld bc, MON_ID
 	call CopyBytes
-	ld bc, MON_HIDDEN_POWER - MON_ID
+	ld bc, MON_AWAY - MON_ID
 	add hl, bc
-	ld de, wBattleMonHiddenPowerType
-	ld bc, MON_POKERUS - MON_HIDDEN_POWER ; Hidden Power type, Unown form, DVs, PP, happiness
+	ld de, wBattleMonAway
+	ld bc, MON_POKERUS - MON_AWAY ; Away/nature, Hidden Power type, Unown form, DVs, PP, happiness
 	call CopyBytes
 	inc hl
 	inc hl
@@ -3367,10 +3367,10 @@ InitEnemyMon:
 	ld de, wEnemyMonSpecies
 	ld bc, MON_ID
 	call CopyBytes
-	ld bc, MON_HIDDEN_POWER - MON_ID
+	ld bc, MON_AWAY - MON_ID
 	add hl, bc
-	ld de, wEnemyMonHiddenPowerType
-	ld bc, MON_POKERUS - MON_HIDDEN_POWER ; Hidden Power type, Unown form, DVs, PP, happiness
+	ld de, wEnemyMonAway
+	ld bc, MON_POKERUS - MON_AWAY ; Away/nature, Hidden Power type, Unown form, DVs, PP, happiness
 	call CopyBytes
 	inc hl
 	inc hl
@@ -5744,10 +5744,10 @@ LoadEnemyMon:
 	bit SUBSTATUS_TRANSFORMED, a
 	jr z, .InitDVs
 
-; Restore transformed enemy's Hidden Power type, Unown form, and DVs
-	ld hl, wEnemyBackupHiddenPowerType
-	ld de, wEnemyMonHiddenPowerType
-rept 3
+; Restore transformed enemy's nature, Hidden Power type, Unown form, and DVs
+	ld hl, wEnemyBackupAway
+	ld de, wEnemyMonAway
+rept 4
 	ld a, [hli]
 	ld [de], a
 	inc de
@@ -5767,13 +5767,15 @@ endr
 	dec a
 	jr z, .WildDVs
 
-; Trainer DVs, Hidden Power type, and Unown form
+; Trainer DVs, nature, Hidden Power type, and Unown form
 	ld a, [wCurPartyMon]
-	ld hl, wOTPartyMon1HiddenPowerType
+	ld hl, wOTPartyMon1Away
 	call GetPartyLocation
 	ld a, [wBattleMode]
 	and a
 	jr z, .GiftUnownForm
+	ld a, [hli]
+	ld [wEnemyMonAway], a
 	ld a, [hli]
 	ld [wEnemyMonHiddenPowerType], a
 	ld a, [hli]
@@ -5784,7 +5786,10 @@ endr
 ; Not in a battle: a Pokemon given to the player that goes to a box
 	inc hl
 	inc hl
+	inc hl
 	push hl
+	newfarcall GenerateNature
+	ld [wEnemyMonAway], a
 	newfarcall GenerateHiddenPowerType
 	ld [wEnemyMonHiddenPowerType], a
 	newfarcall GenerateUnownForm
@@ -5800,6 +5805,8 @@ endr
 .WildDVs:
 ; Wild DVs
 ; Here's where the fun starts
+	newfarcall GenerateNature
+	ld [wEnemyMonAway], a
 	newfarcall GenerateHiddenPowerType
 	ld [wEnemyMonHiddenPowerType], a
 

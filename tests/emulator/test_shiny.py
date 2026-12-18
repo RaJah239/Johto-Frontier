@@ -156,7 +156,7 @@ def test_trainer_shiny_byte_is_per_pokemon(town_state):
     must stay aligned."""
     nickname_dvs_shiny = 0x04 | 0x08 | 0x80
     mons = ((MAGIKARP, SHINY_MASK, 0x12), (GYARADOS, 0, 0x34), (DITTO, SHINY_MASK, 0x56))
-    data = b"".join(bytes((10, species, shiny, 0x50, dv, dv)) for species, shiny, dv in mons)
+    data = b"".join(bytes((10, species, shiny, 0xFF, 0x50, dv, dv)) for species, shiny, dv in mons)
     with Game() as game:
         game.load_state(town_state)
         buffer = game.symbol("wTilemap")[1]  # WRAM0: readable whatever the ROM bank

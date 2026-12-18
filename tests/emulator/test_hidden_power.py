@@ -117,7 +117,7 @@ def test_trainer_traits_sets_hidden_power_and_shiny_per_mon(town_state):
         (DITTO, SHINY_MASK, 0x56),
         (MAGIKARP, 0, 0x78),
     )
-    data = b"".join(bytes((10, sp, traits, 0x50, dv, dv)) for sp, traits, dv in mons)
+    data = b"".join(bytes((10, sp, traits, 0xFF, 0x50, dv, dv)) for sp, traits, dv in mons)
     with Game() as game:
         game.load_state(town_state)
         buf = game.symbol("wTilemap")[1]
@@ -145,17 +145,17 @@ def test_trainer_traits_sets_hidden_power_and_shiny_per_mon(town_state):
 
 
 def test_battle_tower_compact_mon_explicit_and_random_hp(town_state):
-    """ExpandBattleTowerCompactMonToTemp uses the 7th byte when non-zero and
+    """ExpandBattleTowerCompactMonToTemp uses the 8th byte when non-zero and
     rolls a valid non-Normal Hidden Power type when 0."""
     with Game() as game:
         game.load_state(town_state)
         buf = game.symbol("wTilemap")[1]
-        # Compact bt_mon: species, item, 4 moves, hidden power type
-        game.write("wTilemap", bytes((MAGIKARP, 0, 33, 0, 0, 0, FAIRY)))
+        # Compact bt_mon: species, item, 4 moves, nature, hidden power type
+        game.write("wTilemap", bytes((MAGIKARP, 0, 33, 0, 0, 0, 0xFF, FAIRY)))
         call_rom_routine(game, "ExpandBattleTowerCompactMonToTemp", bc=0x0100, hl=buf)
         assert game.read("wBT_OTTempMon1HiddenPowerType")[0] == FAIRY
 
-        game.write("wTilemap", bytes((MAGIKARP, 0, 33, 0, 0, 0, 0)))
+        game.write("wTilemap", bytes((MAGIKARP, 0, 33, 0, 0, 0, 0xFF, 0)))
         call_rom_routine(game, "ExpandBattleTowerCompactMonToTemp", bc=0x0100, hl=buf)
         assert game.read("wBT_OTTempMon1HiddenPowerType")[0] in VALID_HP_TYPES
 

@@ -15,8 +15,12 @@
 
 	assert MON_SPECIES == 0
 	assert CUSTOM_TEAM_MON_LENGTH == 10 ; CustomTeams_WritePartyToSlot scales by 8 + 2
+	assert MON_HIDDEN_POWER == MON_AWAY + 1
 	assert MON_UNOWN_FORM == MON_HIDDEN_POWER + 1 ; copied together
 	assert MON_DVS == MON_UNOWN_FORM + 1 ; copied together
+	assert TYPES_END <= %00100000 ; bits 5-7 of Hidden Power hold nature bits 0-2
+	assert (UNOWN_FORM_MASK | SHINY_MASK) == %10011111 ; bits 5-6 of Unown form hold nature bits 3-4
+	assert MON_NATURE_SHIFT == 1
 
 CustomTeamBook::
 ; callasm from the book, with the text box open.
@@ -408,9 +412,31 @@ CustomTeams_WritePartyToSlot:
 	ld bc, NUM_MOVES
 	call CopyBytes
 	pop hl
-	ld bc, MON_HIDDEN_POWER
+	ld bc, MON_AWAY
 	add hl, bc
-	ld bc, 1 + 1 + 2 ; Hidden Power type, Unown form, and DVs
+	ld a, [hli] ; MON_AWAY (bits 1-5 = nature)
+	and MON_NATURE_MASK
+	ld b, a
+	; Pack nature bits 0-2 (MON_AWAY bits 1-3) into bits 5-7 of Hidden Power type.
+	and %00001110
+	swap a
+	ld c, a
+	ld a, [hli] ; MON_HIDDEN_POWER
+	and %00011111
+	or c
+	ld [de], a
+	inc de
+	; Pack nature bits 3-4 (MON_AWAY bits 4-5) into bits 5-6 of Unown form.
+	ld a, b
+	and %00110000
+	add a
+	ld c, a
+	ld a, [hli] ; MON_UNOWN_FORM
+	and UNOWN_FORM_MASK | SHINY_MASK
+	or c
+	ld [de], a
+	inc de
+	ld bc, 2 ; DVs
 	call CopyBytes
 	ld hl, wCustomTeamCount
 	inc [hl]
@@ -609,9 +635,9 @@ CustomTeams_ExpandMon:
 	dec c
 	jr nz, .copy_loop
 	ld a, [hli]
-	push af ; Hidden Power type
+	push af ; packed Hidden Power type + nature bits 0-2
 	ld a, [hli]
-	push af ; Unown form (letter and shininess)
+	push af ; packed Unown form/shiny + nature bits 3-4
 	ld a, [hli]
 	ld b, a
 	ld a, [hl]
@@ -627,10 +653,23 @@ CustomTeams_ExpandMon:
 	ld [wBT_OTTempMon1DVs], a
 	ld a, c
 	ld [wBT_OTTempMon1DVs + 1], a
-	pop af
+	pop af ; packed Unown form/shiny + nature bits 3-4
+	ld b, a
+	and UNOWN_FORM_MASK | SHINY_MASK
 	ld [wBT_OTTempMon1UnownForm], a
-	pop af
+	ld a, b
+	and %01100000
+	rra ; nature bits 3-4 -> MON_AWAY bits 4-5
+	ld b, a
+	pop af ; packed Hidden Power type + nature bits 0-2
+	ld c, a
+	and %00011111
 	ld [wBT_OTTempMon1HiddenPowerType], a
+	ld a, c
+	and %11100000
+	swap a ; nature bits 0-2 -> MON_AWAY bits 1-3
+	or b
+	ld [wBT_OTTempMon1Away], a
 
 	ld a, CUSTOM_TEAM_LEVEL
 	ld [wBT_OTTempMon1Level], a

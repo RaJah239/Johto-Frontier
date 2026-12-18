@@ -25,7 +25,7 @@ DEF NO_AI EQU 0
 	const TRAINERTYPE_EVS_F ; 4
 	const TRAINERTYPE_RANDOM_F ; 5
 	const TRAINERTYPE_RANDOM_ORDER_F ; 6
-	const TRAINERTYPE_TRAITS_F ; 7 (db traits per Pokemon: bit 7 = SHINY_MASK, bits 0-5 = Hidden Power type or 0 for random)
+	const TRAINERTYPE_TRAITS_F ; 7 (db traits, nature per Pokemon: traits bit 7 = SHINY_MASK, bits 0-5 = Hidden Power type or 0; nature = 0..NUM_NATURES-1 or RANDOM_NATURE)
 assert const_value <= 8
 
 ; Trainer party types (see data/trainers/parties.asm)

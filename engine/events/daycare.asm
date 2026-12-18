@@ -613,11 +613,13 @@ DayCare_InitBreeding:
 	dec b
 	jr nz, .loop2
 	; Shininess is rolled for each egg, boosted by shiny parents; letter A.
-	; Hidden Power type is rolled independently of DVs.
+	; Hidden Power type and nature are rolled independently of DVs.
 	newfarcall RollEggShininess
 	ld [wEggMonUnownForm], a
 	newfarcall GenerateHiddenPowerType
 	ld [wEggMonHiddenPowerType], a
+	newfarcall GenerateNature
+	ld [wEggMonAway], a
 	ld hl, wEggMonDVs
 	call Random
 	ld [hli], a

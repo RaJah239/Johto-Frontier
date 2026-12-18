@@ -302,16 +302,13 @@ PickRandomBattleTowerCompactMon:
 	dec hl
 	dec hl ; -> the pool entry
 ; hl = de * BATTLETOWER_MON_STRUCT_LENGTH
+	assert BATTLETOWER_MON_STRUCT_LENGTH == 8
 	push hl
 	ld h, d
 	ld l, e
 	add hl, hl ; x2
 	add hl, hl ; x4
-	ld b, d
-	ld c, e
-	add hl, bc ; x5
-	add hl, bc ; x6
-	add hl, bc ; x7
+	add hl, hl ; x8
 	pop de ; de -> the pool entry
 ; hl += the pool's base address
 	ld a, [de]
@@ -444,6 +441,10 @@ ExpandBattleTowerCompactMonToTemp:
 	jr nz, .copy_compact_mon_loop
 
 	ld a, b
+	call GetFarByte ; nature (RANDOM_NATURE = random)
+	push af
+	inc hl
+	ld a, b
 	call GetFarByte ; Hidden Power type (0 = random)
 	push af
 
@@ -455,6 +456,8 @@ ExpandBattleTowerCompactMonToTemp:
 
 	pop af
 	ld [wBT_OTTempMon1HiddenPowerType], a
+	pop af
+	ld [wBT_OTTempMon1Away], a
 
 	call GetBattleTowerChallengeLevel
 	ld [wBT_OTTempMon1Level], a
@@ -505,6 +508,17 @@ ExpandBattleTowerCompactMonToTemp:
 	ld a, SHINY_MASK
 	ld [wBT_OTTempMon1UnownForm], a
 .not_shiny
+
+	ld a, [wBT_OTTempMon1Away]
+	cp NUM_NATURES
+	jr c, .got_nature
+	newfarcall GenerateNature
+	jr .store_nature
+.got_nature
+	assert MON_NATURE_SHIFT == 1
+	add a
+.store_nature
+	ld [wBT_OTTempMon1Away], a
 
 	ld a, [wBT_OTTempMon1HiddenPowerType]
 	and a

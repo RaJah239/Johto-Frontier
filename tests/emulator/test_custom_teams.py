@@ -54,9 +54,12 @@ def party_mon(game, index):
         start = base + game.symbol(name)[1] - game.symbol("wPartyMon1Species")[1]
         return bytes(game.gb.memory[1, start:start + length])
 
+    away = field("wPartyMon1Away", 1)[0] & 0x3E
+    hp = (field("wPartyMon1HiddenPowerType", 1)[0] & 0x1F) | ((away & 0x0E) << 4)
+    form = (field("wPartyMon1UnownForm", 1)[0] & 0x9F) | ((away & 0x30) << 1)
     return (field("wPartyMon1Species", 1) + field("wPartyMon1Item", 1)
-            + field("wPartyMon1Moves", 4) + field("wPartyMon1HiddenPowerType", 1)
-            + field("wPartyMon1UnownForm", 1) + field("wPartyMon1DVs", 2))
+            + field("wPartyMon1Moves", 4) + bytes((hp, form))
+            + field("wPartyMon1DVs", 2))
 
 
 def register_slot_one(game, *, name_now=False):
@@ -180,7 +183,7 @@ def test_opponent_is_level_50_with_stored_moves_item_and_dvs(house_state):
         form = game.symbol("wPartyMon2UnownForm")
         game.gb.memory[form[0], form[1]] = SHINY_MASK
         expected = [party_mon(game, i) for i in range(3)]
-        assert expected[1][7] == SHINY_MASK
+        assert (expected[1][7] & 0x9F) == SHINY_MASK
         register_slot_one(game)
         assert build_opponent(game, 0)
         assert game.read("wCustomTeamCount") == b"\x03"
@@ -195,7 +198,11 @@ def test_opponent_is_level_50_with_stored_moves_item_and_dvs(house_state):
         for index, mon in enumerate(expected):
             start = base + index * stride
             assert bytes(mem[bank, start:start + 6]) == mon[:6]  # species, item, moves
-            assert bytes(mem[bank, start + hp_type_offset:start + dvs_offset + 2]) == mon[6:]  # HP type, form, DVs
+            hp_unpacked = mon[6] & 0x1F
+            form_unpacked = mon[7] & 0x9F
+            away_unpacked = ((mon[6] & 0xE0) >> 4) | ((mon[7] & 0x60) >> 1)
+            assert mem[bank, start + hp_type_offset - 1] == away_unpacked  # nature
+            assert bytes(mem[bank, start + hp_type_offset:start + dvs_offset + 2]) == bytes((hp_unpacked, form_unpacked)) + mon[8:]
             assert mem[bank, start + level_offset] == 50
             assert bytes(mem[bank, start + evs_offset:start + evs_offset + 6]) == b"\xfc" * 6
             assert int.from_bytes(mem[bank, start + hp_offset:start + hp_offset + 2], "big") > 0

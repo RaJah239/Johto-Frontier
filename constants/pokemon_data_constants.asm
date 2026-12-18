@@ -106,9 +106,68 @@ DEF MON_LEVEL              rb
 DEF BOXMON_STRUCT_LENGTH EQU _RS
 
 ; Bit 0 of MON_AWAY (saved with the mon in boxes too): set once the mon has
-; been in the party away from its home landmark. Zeroed with the stat
-; experience when a mon is made.
-DEF MON_AWAY_F EQU 0
+; been in the party away from its home landmark. Bits 1-5 store the mon's
+; nature (0..NUM_NATURES-1, shifted left by MON_NATURE_SHIFT). Existing saves
+; have 0 here, which is HARDY (neutral).
+DEF MON_AWAY_F       EQU 0
+DEF MON_NATURE_SHIFT EQU 1
+DEF MON_NATURE_MASK  EQU %00111110
+DEF NUM_NATURES      EQU 25
+DEF RANDOM_NATURE    EQU $ff
+
+; Natures: index = (boosted_stat - STAT_ATK) * 5 + (lowered_stat - STAT_ATK)
+; in [Atk, Def, Spd, SpAtk, SpDef] order. Diagonal entries (0, 6, 12, 18, 24)
+; are neutral.
+	const_def
+	const HARDY   ; 00 (neutral)
+	const LONELY  ; 01 (+Atk, -Def)
+	const BRAVE   ; 02 (+Atk, -Spd)
+	const ADAMANT ; 03 (+Atk, -SpAtk)
+	const NAUGHTY ; 04 (+Atk, -SpDef)
+	const BOLD    ; 05 (+Def, -Atk)
+	const DOCILE  ; 06 (neutral)
+	const RELAXED ; 07 (+Def, -Spd)
+	const IMPISH  ; 08 (+Def, -SpAtk)
+	const LAX     ; 09 (+Def, -SpDef)
+	const TIMID   ; 10 (+Spd, -Atk)
+	const HASTY   ; 11 (+Spd, -Def)
+	const SERIOUS ; 12 (neutral)
+	const JOLLY   ; 13 (+Spd, -SpAtk)
+	const NAIVE   ; 14 (+Spd, -SpDef)
+	const MODEST  ; 15 (+SpAtk, -Atk)
+	const MILD    ; 16 (+SpAtk, -Def)
+	const QUIET   ; 17 (+SpAtk, -Spd)
+	const BASHFUL ; 18 (neutral)
+	const RASH    ; 19 (+SpAtk, -SpDef)
+	const CALM    ; 20 (+SpDef, -Atk)
+	const GENTLE  ; 21 (+SpDef, -Def)
+	const SASSY   ; 22 (+SpDef, -Spd)
+	const CAREFUL ; 23 (+SpDef, -SpAtk)
+	const QUIRKY  ; 24 (neutral)
+assert const_value == NUM_NATURES
+
+; Readable stat-modifier aliases for Battle Tower and trainer party data
+DEF NEUTRAL          EQU HARDY
+DEF AtkUp_DefDown    EQU LONELY
+DEF AtkUp_SpdDown    EQU BRAVE
+DEF AtkUp_SpAtkDown  EQU ADAMANT
+DEF AtkUp_SpDefDown  EQU NAUGHTY
+DEF DefUp_AtkDown    EQU BOLD
+DEF DefUp_SpdDown    EQU RELAXED
+DEF DefUp_SpAtkDown  EQU IMPISH
+DEF DefUp_SpDefDown  EQU LAX
+DEF SpdUp_AtkDown    EQU TIMID
+DEF SpdUp_DefDown    EQU HASTY
+DEF SpdUp_SpAtkDown  EQU JOLLY
+DEF SpdUp_SpDefDown  EQU NAIVE
+DEF SpAtkUp_AtkDown  EQU MODEST
+DEF SpAtkUp_DefDown  EQU MILD
+DEF SpAtkUp_SpdDown  EQU QUIET
+DEF SpAtkUp_SpDefDown EQU RASH
+DEF SpDefUp_AtkDown  EQU CALM
+DEF SpDefUp_DefDown  EQU GENTLE
+DEF SpDefUp_SpdDown  EQU SASSY
+DEF SpDefUp_SpAtkDown EQU CAREFUL
 DEF MON_STATUS             rb
                            rb_skip
 DEF MON_HP                 rw
@@ -138,6 +197,7 @@ DEF SAVEMON_SPD_EXP            rw
 DEF SAVEMON_SPC_EXP            rw
 DEF SAVEMON_DVS                rw
 DEF SAVEMON_CAUGHTBALL   EQU MON_CAUGHTBALL   ; inside SAVEMON_STAT_EXP
+DEF SAVEMON_AWAY         EQU MON_AWAY         ; inside SAVEMON_STAT_EXP (bit 0 = away, bits 1-5 = nature)
 DEF SAVEMON_HIDDEN_POWER EQU MON_HIDDEN_POWER ; inside SAVEMON_STAT_EXP, just before MON_UNOWN_FORM
 DEF SAVEMON_UNOWN_FORM   EQU MON_UNOWN_FORM   ; inside SAVEMON_STAT_EXP, just before the DVs
 ; savemon_struct is identical to party_struct before this point
