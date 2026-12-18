@@ -89,6 +89,7 @@ InitialEvents:
 if DEF(_DEBUG)
 	dw EVENT_CAUGHT_ALL_UNOWN
 	dw EVENT_UNLOCK_STAT_SCREEN_EFFORT_VALUES
+	dw EVENT_PLAYER_IS_THE_POKEMON_LEAGUE_CHAMPION
 endc
 
 ; Place new events that initialises on game start

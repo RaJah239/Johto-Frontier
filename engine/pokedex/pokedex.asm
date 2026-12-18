@@ -1141,14 +1141,21 @@ Pokedex_InitOptionScreen:
 	jmp Pokedex_IncrementDexPointer
 
 Pokedex_UpdateOptionScreen:
+	CheckEventFlag EVENT_PLAYER_IS_THE_POKEMON_LEAGUE_CHAMPION ; TODOTEXT change to new event/flag as determined
 	ld a, [wUnlockedUnownMode]
+	jr z, .no_move_dex
 	and a
-	jr nz, .okay
-	ld de, .NoUnownModeArrowCursorData
-	jr .okay2
-.okay
-	ld de, .ArrowCursorData
-.okay2
+	jr z, .four_options
+	ld de, .FiveOptionsArrowCursorData
+	jr .got_cursor_data
+.no_move_dex
+	and a
+	jr nz, .four_options
+	ld de, .ThreeOptionsArrowCursorData
+	jr .got_cursor_data
+.four_options
+	ld de, .FourOptionsArrowCursorData
+.got_cursor_data
 	call Pokedex_MoveArrowCursor
 	call c, Pokedex_DisplayModeDescription
 	ld hl, hJoyPressed
@@ -1171,14 +1178,20 @@ Pokedex_UpdateOptionScreen:
 	ld [wJumptableIndex], a
 	ret
 
-.NoUnownModeArrowCursorData:
+.ThreeOptionsArrowCursorData:
+	db D_UP | D_DOWN, 3
+ 	dwcoord 2,  3 ; ABC
+ 	dwcoord 2,  5 ; NEW
+ 	dwcoord 2,  7 ; OLD
+
+.FourOptionsArrowCursorData:
 	db D_UP | D_DOWN, 4
  	dwcoord 2,  3 ; ABC
  	dwcoord 2,  5 ; NEW
  	dwcoord 2,  7 ; OLD
- 	dwcoord 2,  9 ; MOVE DEX
+ 	dwcoord 2,  9 ; UNOWN or MOVE DEX
 
-.ArrowCursorData:
+.FiveOptionsArrowCursorData:
 	db D_UP | D_DOWN, 5
  	dwcoord 2,  3 ; ABC
  	dwcoord 2,  5 ; NEW
@@ -1922,6 +1935,10 @@ Pokedex_DrawOptionScreenBG:
 	call PlaceString
 	hlcoord 3, 11
 .move_dex
+	push hl
+	CheckEventFlag EVENT_PLAYER_IS_THE_POKEMON_LEAGUE_CHAMPION
+	pop hl
+	ret z
 	ld de, .MoveDex
 	jmp PlaceString
 

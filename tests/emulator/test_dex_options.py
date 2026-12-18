@@ -4,6 +4,7 @@ import pytest
 
 from harness import Game
 from test_battle import town_state  # noqa: F401 (fixture)
+from test_battle_tower_champ_lock import set_champion
 
 SCREEN_WIDTH = 20
 DEXSTATE_MAIN_SCR = 0
@@ -13,9 +14,10 @@ UNOWN_DEX_FLAG = 1 << 1  # STATUSFLAGS_UNOWN_DEX_F
 BLANK = 0x7F  # " "
 
 
-def open_options(game, unown=False):
+def open_options(game, unown=False, champion=True):
     if unown:
         game.write("wStatusFlags", bytes((game.read("wStatusFlags")[0] | UNOWN_DEX_FLAG,)))
+    set_champion(game, champion)
     game.press("start", 2, 40)
     game.press("a", 2, 120)  # Pokédex
     game.press("select", 2, 60)
@@ -45,10 +47,10 @@ def blank(line):
     return all(tile == BLANK for tile in line)
 
 
-def options_snapshot(town_state, unown):
+def options_snapshot(town_state, unown, champion=True):
     with Game() as game:
         game.load_state(town_state)
-        open_options(game, unown)
+        open_options(game, unown, champion)
         return game.save_state()
 
 
@@ -66,6 +68,31 @@ def unown_options_state(town_state):
 def option_case(request, options_state, unown_options_state):
     unown = request.param
     return unown, unown_options_state if unown else options_state
+
+
+@pytest.mark.parametrize("unown", (False, True), ids=("no_unown", "unown"))
+def test_move_dex_is_locked_until_champion(town_state, unown):
+    with Game() as game:
+        game.load_state(town_state)
+        open_options(game, unown=unown, champion=False)
+        filled = (3, 5, 7, 9) if unown else (3, 5, 7)
+        for y in filled:
+            assert not blank(row(game, y)), y
+        for y in range(4, 12, 2):
+            assert blank(row(game, y)), y
+        if not unown:
+            assert blank(row(game, 9))
+        assert blank(row(game, 11))
+
+        # Pressing Down past the last entry stops before Move Dex.
+        for _ in range(5):
+            game.press("down", 2, 10)
+        assert game.read("wDexArrowCursorPosIndex")[0] == (3 if unown else 2)
+
+        # Pressing A on the last entry does not open Move Dex.
+        game.hook("OpenAllMovesDetailsScreen")
+        game.press("a", 2, 30)
+        assert "OpenAllMovesDetailsScreen" not in game.hits
 
 
 def test_modes_have_a_blank_row_between_them(option_case):
