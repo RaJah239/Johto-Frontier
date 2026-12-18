@@ -145,6 +145,7 @@ SpecialsPointers::
 	add_special GiveAllMods
 	add_special ChangeHiddenPowerType
 	add_special CheckHiddenPowerType
+	add_special ChangeMonNature
 
 if DEF(_DEBUG)
 	add_special SetAllUnownCaught

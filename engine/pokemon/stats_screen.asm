@@ -1180,6 +1180,24 @@ StatsScreen_PrintNatureArrows:
 NatureString:
 	db "Nature/@"
 
+CopyNatureName::
+; Copy nature name (e = 0..NUM_NATURES-1) to wStringBuffer1.
+	ld a, e
+	cp NUM_NATURES
+	jr c, .valid
+	xor a
+.valid
+	ld hl, NatureNamePointers
+	ld e, a
+	ld d, 0
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	ld hl, wStringBuffer1
+	jmp CopyName2
+
 NatureNamePointers:
 	table_width 2
 	dw .Hardy

@@ -12,16 +12,26 @@ BattlePlazaMart_MapEvents:
     object_event 10,  1, SPRITE_PORYGON_OW, SPRITEMOVEDATA_SPINRANDOM_FAST, 0, 0, -1, -1, PAL_NPC_PURPLE, OBJECTTYPE_SCRIPT, 0, BattlePlazaMartPorygonPCScript, -1
     object_event 12,  1, SPRITE_GENTLEMAN, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, BattlePlazaMartTMCoinTraderScript, -1
     object_event 13,  1, SPRITE_LINK_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_TEAL, OBJECTTYPE_SCRIPT, 0, BattlePlazaMartTutorScript, -1
+    object_event  7,  5, SPRITE_SAGE, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, BattlePlazaMartNatureChangerScript, -1
 
     object_const_def
     const BATTLEPLAZAMART_PORYGON_PC
     const BATTLEPLAZAMART_CLERK_ALL_TMS
     const BATTLEPLAZAMART_TUTOR
+    const BATTLEPLAZAMART_NATURE_CHANGER
 
 BattlePlazaMart_MapScripts:
     def_scene_scripts
 
     def_callbacks
+
+BattlePlazaMartNatureChangerScript:
+    faceplayeropentext
+    special CrystalCountInBag
+    special ChangeMonNature
+    waitclosetext
+    turnobject BATTLEPLAZAMART_NATURE_CHANGER, DOWN
+    end
 
 BattlePlazaMartPorygonPCScript:
     faceplayer

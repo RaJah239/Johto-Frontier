@@ -774,6 +774,9 @@ INCLUDE "engine/text/huffman.asm"
 SECTION "Hidden Power Changer", ROMX
 INCLUDE "engine/events/hidden_power_changer.asm"
 
+SECTION "Nature Changer", ROMX
+INCLUDE "engine/events/nature_changer.asm"
+
 
 if DEF(_DEBUG)
 SECTION "Debug Menu", ROMX
