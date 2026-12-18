@@ -175,3 +175,38 @@ def test_pc_box_encode_decode_preserves_hidden_power(town_state):
         assert game.read("wBufferMonHiddenPowerType")[0] == FAIRY
         assert game.read("wBufferMonUnownForm")[0] == (SHINY_MASK | 3)
         assert game.read("wBufferMonDVs", 2) == b"\x12\x34"
+
+
+@pytest.mark.parametrize(
+    "hp_type, label",
+    [
+        (BUG, "_MoveInfoBox.half_damage"),
+        (FIRE, "_MoveInfoBox.double_damage"),
+        (ROCK, "_MoveInfoBox.quadruple_damage"),
+        (GROUND, "_MoveInfoBox.zero_damage"),
+    ],
+)
+def test_battle_menu_shows_hidden_power_effectiveness(town_state, hp_type, label):
+    """_MoveInfoBox resolves Hidden Power's stored type before checking
+    type/ability effectiveness (e.g. HP Bug vs Bug/Flying Yanma -> x1/2)."""
+    HIDDEN_POWER = 96  # constants/move_constants.asm
+    YANMA = 193
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wMenuCursorY", b"\x01")
+        game.write("wCurBattleMon", b"\x00")
+        game.write("wPlayerDisableCount", b"\x00")
+        game.write("wTextboxFlags", b"\x00")
+        game.write("wBattleMonMoves", bytes((HIDDEN_POWER, 0, 0, 0)))
+        game.write("wBattleMonPP", b"\x0f\x00\x00\x00")
+        game.write("wBattleMonHiddenPowerType", bytes((hp_type,)))
+        game.write("wEnemyMonSpecies", bytes((YANMA,)))
+        game.write("wEnemyMonType1", bytes((BUG, FLYING)))
+        game.write("wEnemyMonStatus", b"\x00")
+        call_rom_routine(game, "_MoveInfoBox")
+        # Effectiveness string is placed at hlcoord 8, 9 (row 9, col 8).
+        tilemap = game.symbol("wTilemap")[1]
+        got = bytes(game.gb.memory[0, tilemap + 9 * 20 + 8 : tilemap + 9 * 20 + 10])
+        bank, addr = game.symbol(label)
+        expected = bytes(game.gb.memory[bank, addr : addr + 2])
+        assert got == expected

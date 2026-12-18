@@ -112,6 +112,16 @@ _MoveInfoBox:
 	jr c, .skip_type_effectiveness
 
 	call SetPlayerTurn
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	cp EFFECT_HIDDEN_POWER
+	jr nz, .check_effectiveness
+	ld a, [wPlayerMoveStruct + MOVE_TYPE]
+	and ~TYPE_MASK
+	ld b, a
+	ld a, [wBattleMonHiddenPowerType]
+	or b
+	ld [wPlayerMoveStruct + MOVE_TYPE], a
+.check_effectiveness
 	; the foe's ability blocks this type (Levitate, Waterproof, Flame Ward,
 	; Grounded, Immunity): show x0
 	ld a, [wPlayerMoveStruct + MOVE_TYPE]
