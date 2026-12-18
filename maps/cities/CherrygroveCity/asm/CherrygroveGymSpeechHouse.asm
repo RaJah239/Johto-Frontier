@@ -64,10 +64,7 @@ CherrygroveAmbrosiaPokefanFScript:
 		text "<PLAYER> got"
 		line "the Ambrosia mod!"
 		done
-	special ShowModIcon
-	playsound SFX_KEY_ITEM
-	waitsfx
-	promptbutton
+	callstd ReceiveModScript
 .NiceMod:
 	jumpthisopenedtext
 		text "That's an awesome"

@@ -265,10 +265,7 @@ Nayru62ScriptNoOpenText:
 		text "<PLAYER> got the"
 		line "Shiny Charm mod!"
 		done
-	special ShowModIcon
-	playsound SFX_KEY_ITEM
-	waitsfx
-	promptbutton
+	callstd ReceiveModScript
 	jumpthisopenedtext
 		text "That's the one and"
 		line "only Shiny Charm!"

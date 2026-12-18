@@ -473,11 +473,14 @@ def test_tohjo_falls_spot_gives_the_ambrosia_mod(town_state):
     with Game() as game:
         game.load_state(town_state)
         assert game.read("wModsOwned", 4) == bytes(4)
+        game.hook("Script_callstd")
         game.hook("ShowModIcon")
         game.hook("PlaySFX")
         game.hook("RestoreTextboxItemIconPal")
         queue_script(game, "TohjoFallsAmbrosiaScript.Script")
         game.until(lambda: "ShowModIcon" in game.hits and "PlaySFX" in game.hits, limit=600)
+        assert "Script_callstd" in game.hits
+        assert int.from_bytes(game.read("wMusicID", 2), "little") == 0x8A  # SFX_KEY_ITEM
         assert game.read("wModsOwned", 4) == bytes((1 << MOD_AMBROSIA, 0, 0, 0))
         # 3x3 icon tiles at cols 16-18, rows 13-15
         tilemap = game.read("wTilemap", 20 * 18)
@@ -555,11 +558,14 @@ def test_new_bark_town_spot_gives_the_nomad_sigil_mod(town_state):
     with Game() as game:
         game.load_state(town_state)
         assert game.read("wModsOwned", 4) == bytes(4)
+        game.hook("Script_callstd")
         game.hook("ShowModIcon")
         game.hook("PlaySFX")
         game.hook("RestoreTextboxItemIconPal")
         queue_script(game, "NewBarkTownNomadSigilScript.Script")
         game.until(lambda: "ShowModIcon" in game.hits and "PlaySFX" in game.hits, limit=600)
+        assert "Script_callstd" in game.hits
+        assert int.from_bytes(game.read("wMusicID", 2), "little") == 0x8A  # SFX_KEY_ITEM
         assert game.read("wModsOwned", 4) == bytes((1 << MOD_NOMAD_SIGIL, 0, 0, 0))
         tilemap = game.read("wTilemap", 20 * 18)
         got_tiles = [tilemap[row * 20 + col] for row in range(13, 16) for col in range(16, 19)]

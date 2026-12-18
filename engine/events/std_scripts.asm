@@ -44,6 +44,7 @@ StdScripts::
 	add_stdscript ItemPocketIsFullScript
 	add_stdscript GrandGauntletItemsScript
 	add_stdscript OverworldMonScript
+	add_stdscript ReceiveModScript
 
 OverworldMonScript:
 ; Show the picture of the species in wScriptVar while its cry plays,
@@ -773,6 +774,14 @@ ReceiveTogepiEggScript:
 	special ShowEggIcon
 	playsound SFX_GET_EGG
 	waitsfx
+	end
+
+ReceiveModScript:
+; Show the icon of mod [wScriptVar] (MOD_*) and play the collection SFX.
+	special ShowModIcon
+	playsound SFX_KEY_ITEM
+	waitsfx
+	promptbutton
 	end
 
 GameCornerCoinVendorScript:

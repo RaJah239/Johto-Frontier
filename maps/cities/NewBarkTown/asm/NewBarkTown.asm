@@ -307,10 +307,7 @@ NewBarkTownNomadSigilScript:
 		text "<PLAYER> found"
 		line "Nomad Sigil mod!"
 		done
-	special ShowModIcon
-	playsound SFX_KEY_ITEM
-	waitsfx
-	promptbutton
+	callstd ReceiveModScript
 	jumpthisopenedtext
 		text "Equip it from Mods"
 		line "in the menu to"
