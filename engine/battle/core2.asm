@@ -1290,6 +1290,20 @@ PartyInfoBox:
 	jr nz, .status
 	ld de, wBattleMonStatus
 .status
+	assert MON_LEVEL + 1 == MON_STATUS
+	assert wBattleMonLevel + 1 == wBattleMonStatus
+	assert wEnemyMonLevel + 1 == wEnemyMonStatus
+	pop bc
+	push bc
+	push de
+	dec de
+	ld a, [de]
+	push af
+	ld b, 2 + MON_NAME_LENGTH ; 1 space after the 10-char name limit
+	call CoordsBCtoHL
+	pop af
+	call _PrintCondensedLevel
+	pop de
 	pop bc
 	push bc
 	push de
