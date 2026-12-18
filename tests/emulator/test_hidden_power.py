@@ -210,3 +210,62 @@ def test_battle_menu_shows_hidden_power_effectiveness(town_state, hp_type, label
         bank, addr = game.symbol(label)
         expected = bytes(game.gb.memory[bank, addr : addr + 2])
         assert got == expected
+
+
+def test_hidden_power_animation_sets_distinct_palette_per_type(town_state):
+    """Hidden Power / Hidden Force sets a distinct PAL_BATTLE_OB_RED palette for
+    each of the 17 types, with Fairy using PAL_BTLCUSTOM_PINK."""
+    PAL_BATTLE_OB_RED = 4
+    expected_pals = {
+        FIGHTING: 0x17,     # PAL_BTLCUSTOM_HP_FIGHTING
+        FLYING: 0x18,       # PAL_BTLCUSTOM_HP_FLYING
+        POISON: 0x07,       # PAL_BTLCUSTOM_PURPLE
+        GROUND: 0x19,       # PAL_BTLCUSTOM_HP_GROUND
+        ROCK: 0x1A,         # PAL_BTLCUSTOM_HP_ROCK
+        BUG: 0x1B,          # PAL_BTLCUSTOM_HP_BUG
+        GHOST: 0x20,        # PAL_BTLCUSTOM_HP_GHOST
+        STEEL: 0x1E,        # PAL_BTLCUSTOM_HP_STEEL
+        FIRE: 0x09,         # PAL_BTLCUSTOM_FIRE
+        WATER: 0x0B,        # PAL_BTLCUSTOM_WATER
+        GRASS: 0x03,        # PAL_BTLCUSTOM_GREEN
+        ELECTRIC: 0x01,     # PAL_BTLCUSTOM_YELLOW
+        PSYCHIC_TYPE: 0x1F, # PAL_BTLCUSTOM_HP_PSYCHIC
+        ICE: 0x08,          # PAL_BTLCUSTOM_ICE
+        DRAGON: 0x1C,       # PAL_BTLCUSTOM_HP_DRAGON
+        DARK: 0x1D,         # PAL_BTLCUSTOM_HP_DARK
+        FAIRY: 0x0C,        # PAL_BTLCUSTOM_PINK
+    }
+    assert set(expected_pals) == set(VALID_HP_TYPES)
+    with Game() as game:
+        game.load_state(town_state)
+        sub_bank, sub_addr = game.symbol("BattleAnimSub_HiddenPowerPal")
+
+        # Both Hidden Power and Hidden Force start with anim_1gfx (2 bytes) then anim_call sub.
+        for anim_sym in ("BattleAnim_HiddenPower", "BattleAnim_HiddenForce"):
+            anim_bank, anim_addr = game.symbol(anim_sym)
+            call_args = bytes(game.gb.memory[anim_bank, anim_addr + 3 : anim_addr + 6])
+            assert call_args == bytes((sub_addr & 0xFF, sub_addr >> 8, sub_bank))
+
+        obp_bank, obp_base = game.symbol("wOBPals1")
+        slot_addr = obp_base + PAL_BATTLE_OB_RED * 8
+        pal_bank, pal_base = game.symbol("CustomBattlePalettes")
+        seen_palettes = set()
+
+        for hp_type, custom_pal in expected_pals.items():
+            for i in range(8):
+                game.gb.memory[obp_bank, slot_addr + i] = 0
+            game.write("wBattleAnimFlags", b"\x00")
+            game.write("wBattleAnimDelay", b"\x00")
+            game.write("wBattleAnimAddress", bytes((sub_addr & 0xFF, sub_addr >> 8)))
+            game.write("wBattleAnimBank", bytes((sub_bank,)))
+            game.write("wBattleAnimParam", bytes((hp_type,)))
+            call_rom_routine(game, "RunBattleAnimCommand", wram_bank=obp_bank)
+
+            got = bytes(game.gb.memory[obp_bank, slot_addr : slot_addr + 8])
+            pal_addr = pal_base + custom_pal * 8
+            expected = bytes(game.gb.memory[pal_bank, pal_addr : pal_addr + 8])
+            # Color 0 takes WriteBattleColor0 when white; colors 1..3 must match.
+            assert got[2:] == expected[2:], f"type {hp_type} palette mismatch"
+            seen_palettes.add(got[2:])
+
+        assert len(seen_palettes) == len(VALID_HP_TYPES)
