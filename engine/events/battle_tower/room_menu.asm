@@ -105,8 +105,13 @@ BattleTowerRoomMenu_PlacePickLevelMenu:
 	ld [wcd4f], a
 	ld a, $1
 	ldh [rSVBK], a
-	ld hl, Strings_L50 ; Address to list of strings with the choosable levels
-	ld a, 3                 ; 2 challenges to choose from, including 'Cancel'-option
+	CheckEventFlag EVENT_PLAYER_IS_THE_POKEMON_LEAGUE_CHAMPION
+	ld hl, Strings_L50_NoChamp ; Elite + Cancel until Champion
+	ld a, 2
+	jr z, .got_levels
+	ld hl, Strings_L50 ; Elite + Champ + Cancel
+	ld a, 3
+.got_levels
 	ld [wcd4a], a
 	ld a, l
 	ld [wcd4b], a
@@ -225,9 +230,10 @@ BattleTowerRoomMenu_UpdatePickLevelMenu:
 	ret
 
 Text_CancelBattleRoomChallenge:
-	text "Cancel your Battle"
-	line "Room challenge?"
-	done
+; Read byte-by-byte by BattleTowerRoomMenu_WriteMessage, so keep uncompressed.
+	db "Cancel your Battle"
+	db "<LINE>Room challenge?"
+	db "<DONE>"
 
 BattleTowerRoomMenu_QuitMessage:
 	ld hl, Text_CancelBattleRoomChallenge
@@ -248,6 +254,11 @@ BattleTowerRoomMenu_UpdateYesNoMenu:
 	ld [wBattleTowerRoomMenuJumptableIndex], a
 	ret
 
+BattleTowerRoomMenu_IncrementJumptable:
+	ld hl, wBattleTowerRoomMenuJumptableIndex
+	inc [hl]
+	ret
+
 MenuHeader_119cf7:
 	db MENU_BACKUP_TILES ; flags
 	menu_coords 12, 7, SCREEN_WIDTH - 1, TEXTBOX_Y - 1
@@ -263,10 +274,9 @@ Strings_L50:
 	db "Champ @@"
 	db "Cancel@@"
 
-BattleTowerRoomMenu_IncrementJumptable:
-	ld hl, wBattleTowerRoomMenuJumptableIndex
-	inc [hl]
-	ret
+Strings_L50_NoChamp:
+	db "Elite @@"
+	db "Cancel@@"
 
 BattleTowerRoomMenu2:
 	ldh a, [rSVBK]
