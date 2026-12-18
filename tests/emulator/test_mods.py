@@ -558,13 +558,18 @@ def test_new_bark_town_spot_gives_the_nomad_sigil_mod(town_state):
     with Game() as game:
         game.load_state(town_state)
         assert game.read("wModsOwned", 4) == bytes(4)
+        order = []
+        for sym in ("ShowModIcon", "WaitSFX", "_PlaySFX"):
+            game.gb.hook_register(*game.symbol(sym), order.append, sym)
         game.hook("Script_callstd")
-        game.hook("ShowModIcon")
-        game.hook("PlaySFX")
         game.hook("RestoreTextboxItemIconPal")
         queue_script(game, "NewBarkTownNomadSigilScript.Script")
-        game.until(lambda: "ShowModIcon" in game.hits and "PlaySFX" in game.hits, limit=600)
+        game.until(lambda: "_PlaySFX" in order, limit=600)
         assert "Script_callstd" in game.hits
+        # waitsfx must run before PlaySFX so a lingering A-press click (higher
+        # priority than SFX_KEY_ITEM) cannot drop the collection jingle.
+        assert order[:3] == ["ShowModIcon", "WaitSFX", "_PlaySFX"]
+        assert game.read("wCurSFX")[0] == 0x8A  # SFX_KEY_ITEM
         assert int.from_bytes(game.read("wMusicID", 2), "little") == 0x8A  # SFX_KEY_ITEM
         assert game.read("wModsOwned", 4) == bytes((1 << MOD_NOMAD_SIGIL, 0, 0, 0))
         tilemap = game.read("wTilemap", 20 * 18)

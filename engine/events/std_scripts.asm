@@ -779,6 +779,7 @@ ReceiveTogepiEggScript:
 ReceiveModScript:
 ; Show the icon of mod [wScriptVar] (MOD_*) and play the collection SFX.
 	special ShowModIcon
+	waitsfx
 	playsound SFX_KEY_ITEM
 	waitsfx
 	promptbutton
