@@ -1,4 +1,4 @@
-"""The debug ROM's start menu Debug entry (right above Exit): Debug Basics, the
+"""The debug ROM's start menu Debug entry (at the top): Debug Basics, the
 #mon & Item submenu's Give #mon and Give Item editors (engine/menus/debug_menu.asm),
 the Unlock Flags submenu, and B stopping View Animations' sweep. The normal ROM has
 no Debug entry."""
@@ -36,7 +36,7 @@ def new_debug_game(game):
 def open_debug_menu(game):
     game.press("start", 2, 60)
     entries = visible_entries(game)
-    assert entries[-2:] == [STARTMENUITEM_DEBUG, STARTMENUITEM_EXIT]
+    assert entries[0] == STARTMENUITEM_DEBUG
     for _ in range(entries.index(STARTMENUITEM_DEBUG) + 1 - game.read("wMenuCursorY")[0]):
         game.press("down", 2, 12)
     game.press("a", 2, 90)  # the Debug menu

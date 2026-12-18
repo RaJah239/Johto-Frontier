@@ -580,6 +580,9 @@ endr
 
 .SlotEntries:
 ; entries correspond to SMSLOT_* constants
+if DEF(_DEBUG)
+	dw .SlotDebug
+endc
 	dw .SlotPokedex
 	dw .SlotPokemon
 	dw .SlotPack
@@ -588,9 +591,6 @@ endr
 	dw .SlotSave
 	dw .SlotOption
 	dw .SlotMods
-if DEF(_DEBUG)
-	dw .SlotDebug
-endc
 	dw .SlotExit
 	assert @ - .SlotEntries == NUM_START_MENU_SLOTS * 2
 

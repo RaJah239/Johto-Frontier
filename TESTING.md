@@ -247,8 +247,8 @@ are only checked by tile IDs, not by screenshot.
 
 `tests/emulator/test_debug_menu.py` covers the debug ROM's start menu Debug
 entry (`engine/menus/debug_menu.asm`; the debug tests skip unless
-`johtofrontier_debug.gbc` is built). From a new game, Debug sits right above
-Exit, and the normal ROM has no Debug entry. B in the Debug menu reopens the
+`johtofrontier_debug.gbc` is built). From a new game, Debug sits at the top of
+the start menu, and the normal ROM has no Debug entry. B in the Debug menu reopens the
 start menu with the cursor on Debug, and Debug opens again from there; Save or
 Exit from that start menu closes it without rerunning the Debug menu
 (regression: `hMenuReturn` still held the Debug pick's script). Debug Basics (the old debug radio's
