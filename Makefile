@@ -90,7 +90,7 @@ test: johtofrontier.gbc
 
 test-regression: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py
-	$(TEST_PYTHON) -m pytest -q tests/emulator/test_save_reload.py tests/emulator/test_clock_separation.py tests/emulator/test_cooldowns.py tests/emulator/test_cooldown_events.py tests/emulator/test_battle.py tests/emulator/test_auto_wild.py tests/emulator/test_idle_spin.py tests/emulator/test_battle_tint.py tests/emulator/test_party_icons.py tests/emulator/test_custom_teams.py tests/emulator/test_move_dex.py tests/emulator/test_dex_options.py tests/emulator/test_mods.py tests/emulator/test_debug_menu.py tests/emulator/test_shiny.py tests/emulator/test_hidden_power.py tests/emulator/test_dex_tracker.py tests/emulator/test_start_menu_daytime.py tests/emulator/test_follower_palette.py tests/emulator/test_caught_level.py
+	$(TEST_PYTHON) -m pytest -q tests/emulator/test_save_reload.py tests/emulator/test_clock_separation.py tests/emulator/test_cooldowns.py tests/emulator/test_cooldown_events.py tests/emulator/test_battle.py tests/emulator/test_auto_wild.py tests/emulator/test_idle_spin.py tests/emulator/test_battle_tint.py tests/emulator/test_party_icons.py tests/emulator/test_custom_teams.py tests/emulator/test_move_dex.py tests/emulator/test_dex_options.py tests/emulator/test_mods.py tests/emulator/test_debug_menu.py tests/emulator/test_shiny.py tests/emulator/test_hidden_power.py tests/emulator/test_dex_tracker.py tests/emulator/test_start_menu_daytime.py tests/emulator/test_follower_palette.py tests/emulator/test_caught_level.py tests/emulator/test_mystery_gift.py
 
 test-tools:
 	$(TEST_PYTHON) tools/test_content_tools.py
@@ -226,6 +226,8 @@ gfx/slots/slots_3.2bpp: tools/gfx += --interleave --png=$< --remove-duplicates -
 
 gfx/card_flip/card_flip_1.2bpp: tools/gfx += --trim-whitespace
 gfx/card_flip/card_flip_2.2bpp: tools/gfx += --remove-whitespace
+
+gfx/mystery_gift/mystery_gift.2bpp: tools/gfx += --trim-whitespace
 
 gfx/battle_anims/angels.2bpp: tools/gfx += --trim-whitespace
 gfx/battle_anims/beam.2bpp: tools/gfx += --remove-xflip --remove-yflip --remove-whitespace

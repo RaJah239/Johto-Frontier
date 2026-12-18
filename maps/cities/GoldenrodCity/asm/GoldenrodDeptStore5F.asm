@@ -189,8 +189,10 @@ GoldenrodDeptStore5FMysteryGiftCarrieScript:
 		text "Okay! Let's link"
 		line "up for a sec!"
 		done
-	playsound SFX_MOVE_DELETED
-	waitsfx
+	waitbutton
+	closetext
+	callasm MysteryGiftAnimation
+	opentext
 	callstd MysteryGiftCarrieScript
 	iffalse .NoRoom
 	callstd MysteryGiftCarrieScript
