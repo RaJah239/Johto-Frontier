@@ -3125,14 +3125,6 @@ TryToRunAwayFromBattle:
 	ld a, [wBattleType]
 	cp BATTLETYPE_CONTEST
 	jr z, .can_escape
-	cp BATTLETYPE_TRAP
-	jr z, .cant_escape
-	cp BATTLETYPE_CELEBI
-	jr z, .cant_escape
-	cp BATTLETYPE_FORCESHINY
-	jr z, .shiny_cant_escape
-	cp BATTLETYPE_SUICUNE
-	jr z, .cant_escape
 
 	ld a, [wLinkMode]
 	and a
@@ -3142,6 +3134,10 @@ TryToRunAwayFromBattle:
 	dec a
 	jr nz, .trainer_battle_info
 
+	ld a, [wBattleType]
+	cp BATTLETYPE_FORCESHINY
+	jr z, .shiny_cant_escape
+
 	; can't run from Shiny Pokemon
 	push hl
 	push de
@@ -3149,6 +3145,18 @@ TryToRunAwayFromBattle:
 	pop de
 	pop hl
 	jr c, .shiny_cant_escape
+
+	ld a, MOD_SMOKE_BALL
+	newfarcall CheckMod
+	jr nz, .can_escape
+
+	ld a, [wBattleType]
+	cp BATTLETYPE_TRAP
+	jr z, .cant_escape
+	cp BATTLETYPE_CELEBI
+	jr z, .cant_escape
+	cp BATTLETYPE_SUICUNE
+	jr z, .cant_escape
 
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_CANT_RUN, a

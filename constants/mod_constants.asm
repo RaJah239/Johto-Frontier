@@ -6,6 +6,7 @@
 	const MOD_DEX_TRACKER  ; KOs of one wild species chain up its shiny odds (RollWildShininess)
 	const MOD_AMBROSIA     ; fully heals the party after each battle outdoors (AmbrosiaAfterBattle)
 	const MOD_NOMAD_SIGIL  ; no wild or sight trainer battles; keep money on whiteout
+	const MOD_SMOKE_BALL   ; run from any non-shiny wild encounter (TryToRunAwayFromBattle)
 DEF NUM_MODS EQU const_value
 
 DEF MOD_BYTES EQU 4 ; wModsOwned: a bit per mod

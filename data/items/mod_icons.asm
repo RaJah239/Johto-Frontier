@@ -16,4 +16,5 @@ ModIcons:
 	mod_icon DexTrackerModIcon,  14, 28, 16,  04, 14, 08 ; MOD_DEX_TRACKER
 	mod_icon AmbrosiaModIcon,    31, 26, 10,  26, 16, 02 ; MOD_AMBROSIA
 	mod_icon NomadSigilModIcon,  28, 20, 08,  14, 08, 24 ; MOD_NOMAD_SIGIL
+	mod_icon SmokeBallModIcon,   24, 18, 26,  18, 12, 20 ; MOD_SMOKE_BALL
 	assert_table_length NUM_MODS

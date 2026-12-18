@@ -1158,6 +1158,7 @@ ModNames:
 	li "Dex Tracker"
 	li "Ambrosia"
 	li "Nomad Sigil"
+	li "Smoke Ball"
 	assert_list_length NUM_MODS
 
 ModDescriptions:
@@ -1172,6 +1173,8 @@ ModDescriptions:
 	next "heals post-battle.@"
 	db   "No wild/trainers;"
 	next "keep ¥ on loss.@"
+	db   "Flee any non-shiny"
+	next "wild encounter.@"
 
 ModConflicts:
 ; MOD_* order: the mod unequipped when this one is equipped (-1: none)
@@ -1180,6 +1183,7 @@ ModConflicts:
 	db -1           ; MOD_DEX_TRACKER
 	db -1           ; MOD_AMBROSIA
 	db -1           ; MOD_NOMAD_SIGIL
+	db -1           ; MOD_SMOKE_BALL
 	assert @ - ModConflicts == NUM_MODS
 
 ModsLabelGFX:

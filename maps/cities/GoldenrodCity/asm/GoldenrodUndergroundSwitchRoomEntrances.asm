@@ -32,7 +32,7 @@ GoldenrodUndergroundSwitchRoomEntrances_MapEvents:
 	object_event  4,  8, SPRITE_PHARMACIST, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_GENERICTRAINER, 2, TrainerBurglarEddie, -1
 	object_event  3, 27, SPRITE_TEACHER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, GoldenrodUndergroundSwitchRoomEntrances_TeacherText, -1
 	object_event 19, 27, SPRITE_SUPER_NERD, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, GoldenrodUndergroundSwitchRoomEntrances_SuperNerdText, -1
-	object_event 15,  9, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, GoldenrodUndergroundSwitchRoomEntrancesSmokeBall, EVENT_GOLDENROD_UNDERGROUND_SWITCH_ROOM_ENTRANCES_SMOKE_BALL
+	object_event 15,  9, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, GoldenrodUndergroundSwitchRoomEntrancesSmokeBall, EVENT_GOLDENROD_UNDERGROUND_SWITCH_ROOM_ENTRANCES_SMOKE_BALL
 	object_event  2, 12, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, GoldenrodUndergroundSwitchRoomEntrancesSacred, EVENT_GOLDENROD_UNDERGROUND_SWITCH_ROOM_ENTRANCES_SACRED_ASH
 
 	object_const_def
@@ -149,7 +149,22 @@ GoldenrodUndergroundSwitchRoomEntrances_TeacherText:
 	done
 
 GoldenrodUndergroundSwitchRoomEntrancesSmokeBall:
-	itemball SMOKE_BALL
+	disappear GOLDENRODUNDERGROUNDSWITCHROOMENTRANCES_POKE_BALL1
+	opentext
+	setval MOD_SMOKE_BALL
+	special GiveMod
+	setevent EVENT_GOLDENROD_UNDERGROUND_SWITCH_ROOM_ENTRANCES_SMOKE_BALL
+	writethistext
+		text "<PLAYER> found"
+		line "Smoke Ball mod!"
+		done
+	callstd ReceiveModScript
+	jumpthisopenedtext
+		text "Equip it from Mods"
+		line "in the menu to"
+		cont "flee any non-shiny"
+		cont "encounter!"
+		done
 GoldenrodUndergroundSwitchRoomEntrancesSacred:
 	itemball SACRED_ASH
 

@@ -17,6 +17,7 @@ MOD_SHINY_CHARM = 1
 MOD_DEX_TRACKER = 2
 MOD_AMBROSIA = 3
 MOD_NOMAD_SIGIL = 4
+MOD_SMOKE_BALL = 5
 START_MENU_ROWS = 8
 SCREEN_WIDTH = 20
 ARROW_X = SCREEN_WIDTH - 2
@@ -273,6 +274,7 @@ MOD_ICONS = (
     ("dex_tracker", ((14, 28, 16), (4, 14, 8))),     # MOD_DEX_TRACKER
     ("ambrosia", ((31, 26, 10), (26, 16, 2))),       # MOD_AMBROSIA
     ("nomad_sigil", ((28, 20, 8), (14, 8, 24))),     # MOD_NOMAD_SIGIL
+    ("smoke_ball", ((24, 18, 26), (18, 12, 20))),    # MOD_SMOKE_BALL
 )
 PAL_MODS_SLOT1 = 1
 
@@ -308,6 +310,15 @@ def test_nomad_sigil_slot_icon(town_state):
         own_mods(game, 1 << MOD_NOMAD_SIGIL)
         game.write("wModSlots", bytes((0, 0, MOD_NOMAD_SIGIL + 1)))
         check_slot_icons(game, (None, None, MOD_NOMAD_SIGIL))
+
+
+def test_smoke_ball_slot_icon(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game, 1 << MOD_SMOKE_BALL)
+        game.write("wModSlots", bytes((MOD_SMOKE_BALL + 1, 0, 0)))
+        check_slot_icons(game, (MOD_SMOKE_BALL, None, None))
 
 
 def check_slot_icons(game, slots):
@@ -595,6 +606,103 @@ def test_old_nomad_sigil_item_has_no_effect():
         table = game.read("ItemEffects", ITEM_B9 * 2)
         entry = table[(ITEM_B9 - 1) * 2:]
         assert int.from_bytes(entry, "little") == game.symbol("NoEffect")[1]
+
+
+def choose_run(game):
+    game.press("right", MENU_PRESS_FRAMES, 30)  # Pack
+    game.press("down", MENU_PRESS_FRAMES, 30)   # Run
+    game.press("a", MENU_PRESS_FRAMES, 30)
+
+
+@pytest.mark.parametrize("battle_type", [8, 10, 11], ids=["trap", "celebi", "suicune"])
+def test_smoke_ball_mod_flees_trapped_and_slow_wild_encounters(town_state, battle_type):
+    SUBSTATUS_CANT_RUN = 1 << 7
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleMonSpeed", (1).to_bytes(2, "big"))
+        game.write("wEnemyMonSpeed", (999).to_bytes(2, "big"))
+        game.write("wEnemySubStatus5", bytes((SUBSTATUS_CANT_RUN,)))
+        game.write("wBattleType", bytes((battle_type,)))
+        own_mods(game, 1 << MOD_SMOKE_BALL)
+        game.write("wModSlots", bytes((0, MOD_SMOKE_BALL + 1, 0)))
+        game.hook("ExitBattle")
+
+        choose_run(game)
+        game.until(lambda: "ExitBattle" in game.hits, limit=5000, button="a")
+
+
+def test_smoke_ball_mod_unequipped_does_not_bypass_trap(town_state):
+    BATTLETYPE_TRAP = 8
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleType", bytes((BATTLETYPE_TRAP,)))
+        own_mods(game, 1 << MOD_SMOKE_BALL)
+        game.write("wModSlots", bytes(3))
+        game.hits.discard("BattleMenu")
+
+        choose_run(game)
+        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+        assert game.read("wBattleMode") == b"\x01"
+
+
+@pytest.mark.parametrize("battle_type, shiny_bit", [
+    (0, 0x80),   # normal wild encounter with MON_SHINY_F
+    (6, 0x00),   # BATTLETYPE_FORCESHINY
+    (8, 0x80),   # BATTLETYPE_TRAP with MON_SHINY_F
+], ids=["shiny_bit", "forceshiny", "trap_shiny"])
+def test_smoke_ball_mod_does_not_flee_shiny_encounter(town_state, battle_type, shiny_bit):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleType", bytes((battle_type,)))
+        game.write("wEnemyMonUnownForm", bytes((shiny_bit,)))
+        own_mods(game, 1 << MOD_SMOKE_BALL)
+        game.write("wModSlots", bytes((MOD_SMOKE_BALL + 1, 0, 0)))
+
+        seen_texts = []
+        game.gb.hook_register(*game.symbol("StdBattleTextbox"),
+                              lambda _: seen_texts.append(game.gb.register_file.HL), None)
+        game.hits.discard("BattleMenu")
+
+        choose_run(game)
+        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+        assert game.read("wBattleMode") == b"\x01"
+        assert game.symbol("BattleText_ShinyCantEscape")[1] in seen_texts
+
+
+def test_goldenrod_underground_gives_smoke_ball_mod(town_state):
+    TEXTBOX_ICON_TILE = 0xC0
+    ICON_VRAM = 0x8800 + (TEXTBOX_ICON_TILE - 0x80) * 16
+    PAL_BG_TEXT = 7
+    with Game() as game:
+        game.load_state(town_state)
+        assert game.read("wModsOwned", 4) == bytes(4)
+        game.hook("Script_callstd")
+        game.hook("ShowModIcon")
+        game.hook("PlaySFX")
+        game.hook("RestoreTextboxItemIconPal")
+        queue_script(game, "GoldenrodUndergroundSwitchRoomEntrancesSmokeBall")
+        game.until(lambda: "ShowModIcon" in game.hits and "PlaySFX" in game.hits, limit=600)
+        assert "Script_callstd" in game.hits
+        assert int.from_bytes(game.read("wMusicID", 2), "little") == 0x8A  # SFX_KEY_ITEM
+        assert game.read("wModsOwned", 4) == bytes((1 << MOD_SMOKE_BALL, 0, 0, 0))
+        tilemap = game.read("wTilemap", 20 * 18)
+        got_tiles = [tilemap[row * 20 + col] for row in range(13, 16) for col in range(16, 19)]
+        assert got_tiles == list(range(TEXTBOX_ICON_TILE, TEXTBOX_ICON_TILE + 9))
+        name, colours = MOD_ICONS[MOD_SMOKE_BALL]
+        want = bytearray((ROOT / "gfx" / "mods" / f"{name}.2bpp").read_bytes())
+        for tile, y, bit in ((0, 0, 0x80), (2, 0, 0x01), (6, 7, 0x80), (8, 7, 0x01)):
+            want[tile * 16 + y * 2] &= ~bit
+            want[tile * 16 + y * 2 + 1] &= ~bit
+        assert bytes(game.gb.memory[ICON_VRAM:ICON_VRAM + 9 * 16]) == bytes(want)
+        icon_pal = rgb(*colours[0]) + rgb(*colours[1])
+        pals = game.read("wBGPals1", 8 * 8)
+        assert pals[PAL_BG_TEXT * 8 + 2:PAL_BG_TEXT * 8 + 6] == icon_pal
+        game.until(lambda: "RestoreTextboxItemIconPal" in game.hits, limit=1200, button="a")
+        game.tick(10)
+        assert game.read("wTextboxIconPalsSaved")[0] == 0
 
 
 def read_bedroom_bookshelf(game):
