@@ -7,7 +7,7 @@ from test_battle import town_state  # noqa: F401 (fixture)
 from test_dex_options import open_move_dex, open_options
 
 ITEM_43 = 0x43  # placeholder: was the Move Dex item
-ABSORB, FLY = 0x01, 0x4A
+ABSORB, DIG, FLY = 0x01, 0x29, 0x4A
 SPACE = 0x7F
 PAL_BATTLE_BG_PLAYER = 0
 
@@ -134,3 +134,43 @@ def test_b_during_charge_phase_skips_the_rest(move_list_state):
         back_at_list(game)
         assert len(anims) == 1
         assert game.read("wMenuSelection") == bytes((ABSORB,))
+
+
+def test_dig_preview_detaches_target_rows_despite_pokedex_order(move_list_state):
+    # Regression: wEnemySubStatus3 shares $c670 with wPokedexOrder[0]. When the
+    # first listed species has SUBSTATUS_FLYING / SUBSTATUS_UNDERGROUND bits set
+    # ($60), BattleBGEffect_BattlerObj_2Row skipped detaching the opposing
+    # Smeargle's bottom 2 rows and Dig's LY scroll dragged them down.
+    with Game() as game:
+        game.load_state(move_list_state)
+        game.hook("MoveDetailsMenu_Run.input_loop")
+        game.write("wEnemySubStatus3", bytes((0x60,)))
+        game.write("wEnemySubStatus5", bytes((0x55,)))
+        game.write("wPlayerSubStatus3", bytes((0x60,)))
+
+        checked = []
+
+        def check_detached(_):
+            m = game.gb.memory
+            turn = m[game.symbol("hBattleTurn")[1]] & 1
+            base = m[game.symbol("hBGMapAddress")[1] + 1] << 8
+            if turn == 0:
+                rows, cols = range(5, 7), range(12, 19)
+            else:
+                rows, cols = range(6, 8), range(2, 8)
+            tiles = [m[0, base + r * 32 + c] for r in rows for c in cols]
+            checked.append((turn, all(t == SPACE for t in tiles)))
+
+        game.gb.hook_register(*game.symbol("MoveDetailsMenu_PreviewMove"),
+                              lambda _: game.write("wMenuSelection", bytes((DIG,))),
+                              None)
+        game.gb.hook_register(*game.symbol("BattleBGEffect_Dig.zero"),
+                              check_detached, None)
+
+        game.press("a", 2, 0)
+        back_at_list(game)
+
+        assert checked == [(0, True), (1, True)]
+        assert game.read("wEnemySubStatus3") == bytes((0x60,))
+        assert game.read("wEnemySubStatus5") == bytes((0x55,))
+        assert game.read("wPlayerSubStatus3") == bytes((0x60,))

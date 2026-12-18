@@ -478,6 +478,14 @@ MoveDetailsMenu_PreviewMove:
 	push af
 	ld a, [wTempEnemyMonSpecies]
 	push af
+	ld a, [wPlayerSubStatus3]
+	push af
+	ld a, [wEnemySubStatus3]
+	push af
+	ld a, [wPlayerSubStatus5]
+	push af
+	ld a, [wEnemySubStatus5]
+	push af
 	ldh a, [hBattleTurn]
 	push af
 	ld a, [wMenuSelection]
@@ -497,6 +505,8 @@ MoveDetailsMenu_PreviewMove:
 	call ByteFill
 	xor a
 	ldh [rVBK], a
+	ld [wPlayerSubStatus3], a
+	ld [wEnemySubStatus3], a
 	ld [wPlayerSubStatus5], a
 	ld [wEnemySubStatus5], a
 	ld [wBattleMonUnownForm], a ; not shiny
@@ -577,6 +587,14 @@ MoveDetailsMenu_PreviewMove:
 
 	pop af
 	ldh [hBattleTurn], a
+	pop af
+	ld [wEnemySubStatus5], a
+	pop af
+	ld [wPlayerSubStatus5], a
+	pop af
+	ld [wEnemySubStatus3], a
+	pop af
+	ld [wPlayerSubStatus3], a
 	pop af
 	ld [wTempEnemyMonSpecies], a
 	pop af
