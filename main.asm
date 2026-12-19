@@ -778,6 +778,11 @@ SECTION "Nature Changer", ROMX
 INCLUDE "engine/events/nature_changer.asm"
 
 
+SECTION "Wild Area Special Moves", ROMX
+INCLUDE "engine/battle/wild_area_special_moves.asm"
+INCLUDE "data/wild/area_special_moves.asm"
+
+
 if DEF(_DEBUG)
 SECTION "Debug Menu", ROMX
 INCLUDE "engine/menus/debug_menu.asm"

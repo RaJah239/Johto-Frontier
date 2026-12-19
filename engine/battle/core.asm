@@ -6045,6 +6045,7 @@ endr
 	ld [wSkipMovesBeforeLevelUp], a
 ; Fill moves based on level
 	predef FillMoves
+	farcall ApplyWildAreaSpecialMove
 
 .PP:
 ; Trainer battle?
