@@ -866,7 +866,7 @@ PICKUP_LOOT_ITEMS = {
 
 
 def find_pickup_loot_hit_seed(game, town_state):
-    """Find an hRandomState seed where _TryPickupLoot's 5% roll succeeds."""
+    """Find an hRandomState seed where _TryPickupLoot's 10% roll succeeds."""
     rng = game.symbol("hRandomState")[1]
     textbox_bank, textbox_addr = game.symbol("StdBattleTextbox")
     hit = []
@@ -947,7 +947,7 @@ def test_pickup_loot_rate_and_slots(town_state, slots, active):
             else:
                 assert not items
         if active:
-            assert 1 <= hits <= 30, f"expected ~5% of 200, got {hits}"
+            assert 5 <= hits <= 45, f"expected ~10% of 200, got {hits}"
             assert found_items <= PICKUP_LOOT_ITEMS
         else:
             assert hits == 0
