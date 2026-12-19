@@ -174,7 +174,7 @@ CheckForHiddenItems:
 
 RockItemEncounter:
 	ld hl, .RockItems
-	jr RollEncounterItem
+	jr BattleWinItemEncounter
 
 .RockItems:
 	db 1, MAX_REVIVE
@@ -218,12 +218,7 @@ BattleWinItemEncounter:
 	ld a, [wBattleResult]
 	and ~BATTLERESULT_BITMASK
 	cp WIN
-	jr z, RollEncounterItem
-	xor a
-	ld [wScriptVar], a
-	ret
-
-RollEncounterItem:
+	jr nz, .no_item
 	call Random
 .loop
 	sub [hl]
@@ -237,6 +232,9 @@ RollEncounterItem:
 	inc a
 	jr z, .done
 	ld a, [hli]
+	jr .done
+.no_item
+	xor a
 .done
 	ld [wScriptVar], a
 	ret

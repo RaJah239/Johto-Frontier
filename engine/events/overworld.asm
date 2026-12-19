@@ -1735,11 +1735,10 @@ AutoRockSmashScript:
 
 	callasm RockMonEncounter
 	readmem wTempWildMonSpecies
-	iffalse .no_battle
+	iffalse .no_item
 	randomwildmon
 	startbattle
 	reloadmapafterbattle
-.no_battle
 	callasm RockItemEncounter
 	iffalse .no_item
 	opentext
