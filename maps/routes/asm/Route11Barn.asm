@@ -70,14 +70,14 @@ MoomooScript:
 	setval MILTANK
 	special SetMonAsSeen
 	ispokepicsonoroff
-	iftrue .skipthis1
+	iftrue .skipthis
 	reanchormap
 	pokepic MILTANK
 	setval MILTANK
 	special PlaySlowCry
 	waitbutton
 	closepokepic
-.skipthis1
+.skipthis
 	opentext
 	writethistext
 		text "Miltank: …Moo…"
@@ -181,7 +181,7 @@ MoomooScript:
 
 .BerryMenuHeader:
 	db MENU_BACKUP_TILES ; flags
-	menu_coords 6, 4, SCREEN_WIDTH - 1, TEXTBOX_Y - 1
+	menu_coords 3, 2, 16, 9
 	dw .BerryMenuData
 	db 1 ; default option
 
@@ -193,14 +193,7 @@ MoomooScript:
 	db "Cancel@"
 
 .HappyCow:
-	ispokepicsonoroff
-	iftrue .skipthis2
-	reanchormap
-	pokepic MILTANK
-	cry MILTANK
-	waitbutton
-	closepokepic
-.skipthis2
+	overworldmon MILTANK
 	opentext
 	writethistext
 		text "Miltank: Mooo!"
