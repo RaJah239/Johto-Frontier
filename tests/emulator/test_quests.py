@@ -121,3 +121,46 @@ def test_heal_moomoo_quest_unlock_and_clear(town_state):
         assert encode_text("1/1") in tile_row(game, 0)
         assert encode_text("Heal Moomoo") in tile_row(game, 2)
         assert encode_text("CLEAR") in tile_row(game, 1)
+
+
+def rgb555(r, g, b):
+    val = r | (g << 5) | (b << 10)
+    return bytes((val & 0xFF, val >> 8))
+
+
+def test_new_quest_and_quest_clear_toast_banners(town_state):
+    pal_bg_text_offset = 7 * 8  # PAL_BG_TEXT = 7, 8 bytes per palette
+
+    # Unlock event -> Royal Blue " NEW QUEST " banner
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wQuestNotifyID", bytes((0,)))
+        call_rom_routine(
+            game, "EventFlagAction", bc=SET_FLAG << 8, de=EVENT_TALKED_TO_FARMER_ABOUT_MOOMOO
+        )
+        assert game.read("wQuestNotifyID")[0] == 1
+
+        game.load_state(town_state)
+        set_event_flag(game, EVENT_TALKED_TO_FARMER_ABOUT_MOOMOO)
+        game.write("wQuestNotifyID", bytes((1,)))
+        game.write("wLandmarkSignTimer", bytes((0,)))
+        game.tick(20)
+
+        assert encode_text(" NEW QUEST ") in tile_row(game, 0)
+        assert encode_text("Heal Moomoo") in tile_row(game, 1)
+        pal = game.read("wBGPals1", 8 * 8)[pal_bg_text_offset:pal_bg_text_offset + 2]
+        assert pal == rgb555(3, 8, 18)
+
+    # Clear event -> Dark Slate " QUEST CLEAR! " banner
+    with Game() as game:
+        game.load_state(town_state)
+        set_event_flag(game, EVENT_TALKED_TO_FARMER_ABOUT_MOOMOO)
+        set_event_flag(game, EVENT_HEALED_MOOMOO)
+        game.write("wQuestNotifyID", bytes((1,)))
+        game.write("wLandmarkSignTimer", bytes((0,)))
+        game.tick(20)
+
+        assert encode_text(" QUEST CLEAR! ") in tile_row(game, 0)
+        assert encode_text("Heal Moomoo") in tile_row(game, 1)
+        pal = game.read("wBGPals1", 8 * 8)[pal_bg_text_offset:pal_bg_text_offset + 2]
+        assert pal == rgb555(4, 6, 10)

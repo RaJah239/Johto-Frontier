@@ -338,14 +338,28 @@ LoadQuestNotifyGFX:
 	ld hl, vTiles0 tile (MAP_NAME_SIGN_START + 1)
 	lb bc, BANK(Frames), TEXTBOX_FRAME_TILES
 	call Get1bpp
-	ld hl, .Palette
+	call QuestNotify_IsCleared
+	ld hl, .ClearPalette
+	jr nz, ApplyQuestNotifyPal
+	ld hl, .NewPalette
 	jr ApplyQuestNotifyPal
 
-.Palette:
+.ClearPalette:
 	RGB 04, 06, 10
 	RGB 04, 06, 10
 	RGB 31, 25, 04
 	RGB 31, 31, 31
+
+.NewPalette:
+	RGB 03, 08, 18
+	RGB 03, 08, 18
+	RGB 31, 25, 04
+	RGB 31, 31, 31
+
+QuestNotify_IsCleared:
+	ld a, [wQuestNotifyID]
+	dec a
+	farjp Quests_IsCleared
 
 RestoreQuestNotifyTextPal:
 ; Restore standard white-background text palette after the bar slides out.
@@ -422,8 +436,15 @@ DrawQuestNotifyBar:
 	ld a, MAP_NAME_SIGN_START + 6
 	ld [hl], a
 
+	call QuestNotify_IsCleared
+	jr z, .new_quest_header
 	hlcoord 3, 0
-	ld de, .HeaderString
+	ld de, .ClearHeaderString
+	jr .place_header
+.new_quest_header
+	hlcoord 4, 0
+	ld de, .NewHeaderString
+.place_header
 	call PlaceString
 	ld a, [wQuestNotifyID]
 	dec a
@@ -441,8 +462,11 @@ DrawQuestNotifyBar:
 	ld de, wStringBuffer1
 	jmp PlaceString
 
-.HeaderString:
+.ClearHeaderString:
 	db " QUEST CLEAR! @"
+
+.NewHeaderString:
+	db " NEW QUEST @"
 
 SignPals:
 	table_width 1 palettes, SignPals

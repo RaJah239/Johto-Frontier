@@ -474,7 +474,8 @@ Quests_IsCleared::
 
 OnQuestEventFlagSet::
 ; Called from EventFlagAction when event flag de transitions 0 -> 1.
-; If de matches any unlocked quest's clear_event, queue Style 3 overworld toast.
+; If de matches a quest's unlock_event or an unlocked quest's clear_event,
+; queue the overworld toast (wQuestNotifyID = quest ID + 1).
 	xor a ; quest ID = 0
 .loop
 	cp NUM_QUESTS
@@ -482,38 +483,32 @@ OnQuestEventFlagSet::
 	push af
 	push de
 	call Quests_GetEntry
-	; Read clear_event (offset +2)
-	inc hl
-	inc hl
+	; Read unlock_event (offset +0)
 	ld c, [hl]
 	inc hl
 	ld b, [hl]
-	; Compare bc == de
+	inc hl
+	; Check if de == unlock_event
 	ld a, c
 	cp e
-	jr nz, .next
+	jr nz, .check_clear
 	ld a, b
 	cp d
+	jr z, .notify
+.check_clear
+	; Read clear_event (offset +2)
+	ld a, [hli]
+	cp e
 	jr nz, .next
-	; Matched clear_event! Check unlock_event (offset 0)
-	dec hl
-	dec hl
-	dec hl
-	ld c, [hl]
-	inc hl
-	ld b, [hl]
-	; Unlocked if QUEST_UNLOCK_ALWAYS ($ffff), unlock_event == de, or flag set
+	ld a, [hl]
+	cp d
+	jr nz, .next
+	; Matched clear_event! Check unlock_event (still in bc)
+	; Unlocked if QUEST_UNLOCK_ALWAYS ($ffff) or flag set
 	ld a, b
 	and c
 	inc a
 	jr z, .notify
-	ld a, c
-	cp e
-	jr nz, .check_unlock_flag
-	ld a, b
-	cp d
-	jr z, .notify
-.check_unlock_flag
 	push de
 	ld d, b
 	ld e, c
