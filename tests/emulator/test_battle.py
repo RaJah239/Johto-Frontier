@@ -1426,18 +1426,19 @@ def test_thunder_hurricane_sun_rain_accuracy_and_menu(town_state, move_id, cmd_n
         # 1. Verify battle Fight menu accuracy display (_MoveInfoBox) for None / Rain / Sun.
         battle_state = game.save_state()
         game.hook("_MoveInfoBox.print_accuracy")
+        game.hook("_MoveInfoBox.perfect_accuracy")
         acc_offset = 10 * 20 + 6  # hlcoord 6, 10
         expected_tiles = {
-            0: bytes((0x7F, 0xFD, 0xF6)),  # " 70"
-            1: bytes((0xF7, 0xF6, 0xF6)),  # "100"
-            2: bytes((0x7F, 0xFB, 0xF6)),  # " 50"
+            0: ("_MoveInfoBox.print_accuracy", bytes((0x7F, 0xFD, 0xF6))),  # " 70"
+            1: ("_MoveInfoBox.perfect_accuracy", bytes((0xE3, 0xE3, 0xE3))),  # "---"
+            2: ("_MoveInfoBox.print_accuracy", bytes((0x7F, 0xFB, 0xF6))),  # " 50"
         }
-        for weather, tiles in expected_tiles.items():
+        for weather, (hook, tiles) in expected_tiles.items():
             game.load_state(battle_state)
             game.write("wBattleWeather", bytes((weather,)))
-            game.hits.discard("_MoveInfoBox.print_accuracy")
+            game.hits.discard(hook)
             game.press("a", MENU_PRESS_FRAMES, 30)  # Fight -> draws MoveInfoBox
-            game.until(lambda: "_MoveInfoBox.print_accuracy" in game.hits,
+            game.until(lambda: hook in game.hits,
                        limit=600, button="a")
             game.tick(10)
             assert game.read("wTilemap", acc_offset + 3)[acc_offset:] == tiles

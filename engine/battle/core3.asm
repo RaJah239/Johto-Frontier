@@ -230,7 +230,7 @@ _MoveInfoBox:
 .rainsunaccuracy
 	ld a, [wBattleWeather]
 	cp WEATHER_RAIN
-	jr z, .rain_accuracy
+	jr z, .perfect_accuracy
 	cp WEATHER_SUN
 	jr z, .sun_accuracy
 .check_perfect_accuracy
@@ -266,10 +266,6 @@ _MoveInfoBox:
 
 .sun_accuracy
 	ld a, 50
-	jr .print_accuracy
-
-.rain_accuracy
-	ld a, 100
 .print_accuracy
 	ld [wBuffer1], a
 	ld de, wBuffer1
