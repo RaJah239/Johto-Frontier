@@ -17,4 +17,5 @@ ModIcons:
 	mod_icon AmbrosiaModIcon,    31, 26, 10,  26, 16, 02 ; MOD_AMBROSIA
 	mod_icon NomadSigilModIcon,  28, 20, 08,  14, 08, 24 ; MOD_NOMAD_SIGIL
 	mod_icon SmokeBallModIcon,   24, 18, 26,  18, 12, 20 ; MOD_SMOKE_BALL
+	mod_icon PowerBeltModIcon,   31, 18, 06,  22, 06, 06 ; MOD_POWER_BELT
 	assert_table_length NUM_MODS

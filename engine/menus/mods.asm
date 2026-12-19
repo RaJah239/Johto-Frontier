@@ -1159,6 +1159,7 @@ ModNames:
 	li "Ambrosia"
 	li "Nomad Sigil"
 	li "Smoke Ball"
+	li "Power Belt"
 	assert_list_length NUM_MODS
 
 ModDescriptions:
@@ -1175,6 +1176,8 @@ ModDescriptions:
 	next "keep ¥ on loss.@"
 	db   "Flee any non-shiny"
 	next "wild encounter.@"
+	db   "Doubles Effort"
+	next "Values in battle.@"
 
 ModConflicts:
 ; MOD_* order: the mod unequipped when this one is equipped (-1: none)
@@ -1184,6 +1187,7 @@ ModConflicts:
 	db -1           ; MOD_AMBROSIA
 	db -1           ; MOD_NOMAD_SIGIL
 	db -1           ; MOD_SMOKE_BALL
+	db -1           ; MOD_POWER_BELT
 	assert @ - ModConflicts == NUM_MODS
 
 ModsLabelGFX:

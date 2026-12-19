@@ -315,7 +315,7 @@ UNOWN = 0xF7
 NUM_UNOWN = 26
 STATUSFLAGS_POKEDEX_F, STATUSFLAGS_UNOWN_DEX_F = 0, 1
 MAP_CARD, RADIO_CARD, PHONE_CARD, PAGER_CARD, START_MENU_WARP, OBTAINED = 0, 1, 2, 3, 4, 7
-ALL_MODS = 0b111111  # Healer Charm, Shiny Charm, Dex Tracker, Ambrosia, Nomad Sigil, Smoke Ball
+ALL_MODS = 0b1111111  # Healer Charm, Shiny Charm, Dex Tracker, Ambrosia, Nomad Sigil, Smoke Ball, Power Belt
 DEBUG_BATTLE_F, DEBUG_ANIM_CANCELLED_F = 0, 2
 
 

@@ -18,6 +18,7 @@ MOD_DEX_TRACKER = 2
 MOD_AMBROSIA = 3
 MOD_NOMAD_SIGIL = 4
 MOD_SMOKE_BALL = 5
+MOD_POWER_BELT = 6
 START_MENU_ROWS = 8
 SCREEN_WIDTH = 20
 ARROW_X = SCREEN_WIDTH - 2
@@ -275,6 +276,7 @@ MOD_ICONS = (
     ("ambrosia", ((31, 26, 10), (26, 16, 2))),       # MOD_AMBROSIA
     ("nomad_sigil", ((28, 20, 8), (14, 8, 24))),     # MOD_NOMAD_SIGIL
     ("smoke_ball", ((24, 18, 26), (18, 12, 20))),    # MOD_SMOKE_BALL
+    ("power_belt", ((31, 18, 6), (22, 6, 6))),       # MOD_POWER_BELT
 )
 PAL_MODS_SLOT1 = 1
 
@@ -319,6 +321,15 @@ def test_smoke_ball_slot_icon(town_state):
         own_mods(game, 1 << MOD_SMOKE_BALL)
         game.write("wModSlots", bytes((MOD_SMOKE_BALL + 1, 0, 0)))
         check_slot_icons(game, (MOD_SMOKE_BALL, None, None))
+
+
+def test_power_belt_slot_icon(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game, 1 << MOD_POWER_BELT)
+        game.write("wModSlots", bytes((0, MOD_POWER_BELT + 1, 0)))
+        check_slot_icons(game, (None, MOD_POWER_BELT, None))
 
 
 def check_slot_icons(game, slots):
@@ -711,6 +722,67 @@ def test_goldenrod_underground_gives_smoke_ball_mod(town_state):
         game.until(lambda: "RestoreTextboxItemIconPal" in game.hits, limit=1200, button="a")
         game.tick(10)
         assert game.read("wTextboxIconPalsSaved")[0] == 0
+
+
+DRAGONITE = 0xD8  # evs 0, 2, 0, 0, 1, 0 (HP, Atk, Def, Spd, SpA, SpD)
+ZERO_EXP_F = 2
+MAX_EV = 252
+
+
+def decode_base_evs(game):
+    b1 = game.read("wBaseHPAtkDefSpdEVs")[0]
+    b2 = game.read("wBaseSpAtkSpDefEVs")[0]
+    return [
+        (b1 >> 6) & 3,
+        (b1 >> 4) & 3,
+        (b1 >> 2) & 3,
+        b1 & 3,
+        (b2 >> 6) & 3,
+        (b2 >> 4) & 3,
+    ]
+
+
+@pytest.mark.parametrize("slots, pokerus, start, expected", [
+    ((0, 0, 0), 0, [0] * 6, [0, 2, 0, 0, 1, 0]),
+    ((MOD_HEALER_CHARM + 1, 0, 0), 0, [0] * 6, [0, 2, 0, 0, 1, 0]),
+    ((MOD_POWER_BELT + 1, 0, 0), 0, [0] * 6, [0, 4, 0, 0, 2, 0]),
+    ((0, MOD_POWER_BELT + 1, 0), 0, [0] * 6, [0, 4, 0, 0, 2, 0]),
+    ((0, 0, MOD_POWER_BELT + 1), 0, [0] * 6, [0, 4, 0, 0, 2, 0]),
+    ((MOD_POWER_BELT + 1, 0, 0), 0x11, [0] * 6, [0, 8, 0, 0, 4, 0]),
+    ((MOD_POWER_BELT + 1, 0, 0), 0x11, [0, 249, 0, 0, 250, 0], [0, MAX_EV, 0, 0, MAX_EV, 0]),
+], ids=["unequipped", "other_mod", "slot1", "slot2", "slot3", "with_pokerus", "clamps_at_max"])
+def test_power_belt_doubles_evs(town_state, slots, pokerus, start, expected):
+    with Game() as game:
+        game.load_state(town_state)
+        own_mods(game, (1 << MOD_POWER_BELT) | (1 << MOD_HEALER_CHARM))
+        game.write("wModSlots", bytes(slots))
+        game.write("wEnemyMonSpecies", bytes((DRAGONITE,)))
+        game.write("wBattleParticipantsNotFainted", b"\x01")
+        game.write("wPartyMon1EVs", bytes(start))
+        game.write("wPartyMon1PokerusStatus", bytes((pokerus,)))
+        game.write("wTextboxFlags", bytes((1 << ZERO_EXP_F,)))
+        call_rom_routine(game, "GiveExperiencePoints")
+        assert list(game.read("wPartyMon1EVs", 6)) == expected
+
+
+def test_power_belt_doubles_evs_in_a_real_wild_battle(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        own_mods(game, 1 << MOD_POWER_BELT)
+        game.write("wModSlots", bytes((0, 0, MOD_POWER_BELT + 1)))
+        game.hook("CleanUpBattleRAM")
+        base_evs = []
+        game.gb.hook_register(*game.symbol("GiveExperiencePoints.evs_done"),
+                              lambda _: base_evs.extend(decode_base_evs(game)), None)
+        start_wild_battle(game)  # Route 1
+        game.write("wPartyMon1EVs", bytes(6))
+        game.write("wPartyMon1PokerusStatus", b"\x00")
+        game.write("wEnemyMonHP", b"\x00\x01")
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # the first move
+        game.until(lambda: "CleanUpBattleRAM" in game.hits, limit=8000, button="a")
+        assert len(base_evs) == 6 and any(base_evs)
+        assert list(game.read("wPartyMon1EVs", 6)) == [v * 2 for v in base_evs]
 
 
 def read_bedroom_bookshelf(game):

@@ -6833,15 +6833,20 @@ GiveExperiencePoints:
 	jmp z, .next_mon
 
 ; Give EVs
-; e = 0 for no Pokérus, 1 for Pokérus
+; e bit 0: Pokérus; bit 1: Power Belt mod (each doubles EVs, stacking to 4x)
 	ld e, 0
 	ld hl, MON_POKERUS
 	add hl, bc
 	ld a, [hl]
 	and a
 	jr z, .no_pokerus
-	inc e
+	set 0, e
 .no_pokerus
+	ld a, MOD_POWER_BELT
+	newfarcall CheckMod
+	jr z, .no_power_belt
+	set 1, e
+.no_power_belt
 	ld hl, MON_EVS
 	add hl, bc
 	push bc
@@ -6863,6 +6868,10 @@ GiveExperiencePoints:
 	jr z, .no_pokerus_boost
 	add a
 .no_pokerus_boost
+	bit 1, e
+	jr z, .no_power_belt_boost
+	add a
+.no_power_belt_boost
 	add [hl]
 	jr c, .ev_overflow
 	cp MAX_EV + 1
