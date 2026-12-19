@@ -93,11 +93,23 @@ MoomooScript:
 .GiveBerry:
 	promptbutton
 	writethistext
-		text "Give a Berry to"
-		line "Miltank?"
+		text "Give which Berry"
+		line "to Miltank?"
 		done
-	yesorno
-	iffalse .Refused
+	loadmenu .BerryMenuHeader
+	verticalmenu
+	closewindow
+	ifequal 1, .GiveRegularBerry
+	ifequal 2, .GiveGoldBerry
+.Refused:
+	jumpthisopenedtext
+		text "<PLAYER> wouldn't"
+		line "give a Berry."
+
+		para "Miltank looks sad."
+		done
+
+.GiveRegularBerry:
 	checkitem BERRY
 	iffalse .NoBerriesInBag
 	takeitem BERRY
@@ -126,9 +138,24 @@ MoomooScript:
 		line "quite healthy!"
 		done
 
+.GiveGoldBerry:
+	checkitem GOLD_BERRY
+	iffalse .NoGoldBerriesInBag
+	takeitem GOLD_BERRY
+	setval 7
+	writemem wMooMooBerries
+	playmusic MUSIC_HEAL
+	writethistext
+		text "<PLAYER> gave a"
+		line "Gold Berry to"
+		cont "Miltank."
+		done
+	sjump .Healed
+
 .SevenBerries:
 	playmusic MUSIC_HEAL
 	writetext Route11BarnGaveBerryText
+.Healed:
 	pause 60
 	promptbutton
 	special RestartMapMusic
@@ -146,13 +173,24 @@ MoomooScript:
 		line "Berries…"
 		done
 
-.Refused:
+.NoGoldBerriesInBag:
 	jumpthisopenedtext
-		text "<PLAYER> wouldn't"
-		line "give a Berry."
-
-		para "Miltank looks sad."
+		text "<PLAYER> has no"
+		line "Gold Berries…"
 		done
+
+.BerryMenuHeader:
+	db MENU_BACKUP_TILES ; flags
+	menu_coords 6, 4, SCREEN_WIDTH - 1, TEXTBOX_Y - 1
+	dw .BerryMenuData
+	db 1 ; default option
+
+.BerryMenuData:
+	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
+	db 3 ; items
+	db "Berry@"
+	db "Gold Berry@"
+	db "Cancel@"
 
 .HappyCow:
 	ispokepicsonoroff
