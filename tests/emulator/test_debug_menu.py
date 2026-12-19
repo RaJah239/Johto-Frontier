@@ -315,7 +315,7 @@ UNOWN = 0xF7
 NUM_UNOWN = 26
 STATUSFLAGS_POKEDEX_F, STATUSFLAGS_UNOWN_DEX_F = 0, 1
 MAP_CARD, RADIO_CARD, PHONE_CARD, PAGER_CARD, START_MENU_WARP, OBTAINED = 0, 1, 2, 3, 4, 7
-ALL_MODS = 0b11111111  # Healer Charm, Shiny Charm, Dex Tracker, Ambrosia, Nomad Sigil, Smoke Ball, Power Belt, Angler Pro
+ALL_MODS = 0b111111111  # Healer Charm, Shiny Charm, Dex Tracker, Ambrosia, Nomad Sigil, Smoke Ball, Power Belt, Angler Pro, Pickup Loot
 DEBUG_BATTLE_F, DEBUG_ANIM_CANCELLED_F = 0, 2
 
 
@@ -381,7 +381,7 @@ def test_unlock_flags_each_entry_and_b_backs_out_of_submenus():
             MAP_CARD, RADIO_CARD, PHONE_CARD, PAGER_CARD, OBTAINED)
         assert game.read("wModsOwned", 4) == bytes(4)
         unlock(5)                     # Mods
-        assert game.read("wModsOwned", 4) == bytes((ALL_MODS, 0, 0, 0))
+        assert game.read("wModsOwned", 4) == ALL_MODS.to_bytes(4, "little")
         unlock(6)                     # Warp Menu
         assert game.read("wPokegearFlags")[0] & bits(START_MENU_WARP)
         assert not game.read("wStatusFlags")[0] & bits(STATUSFLAGS_UNOWN_DEX_F)

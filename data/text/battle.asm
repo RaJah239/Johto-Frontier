@@ -1252,3 +1252,34 @@ BattleText_WildItemDropFull:
 
 	para "The item was lost."
 	prompt
+
+BattleText_PickupLootBag:
+	text "Picked up"
+	line "@"
+	text_ram wStringBuffer1
+	text_start
+	db "!"
+	prompt
+
+BattleText_PickupLootPC:
+	text "Picked up"
+	line "@"
+	text_ram wStringBuffer1
+	text_start
+	db "!"
+
+	para "Sent to your PC!"
+	prompt
+
+BattleText_PickupLootFull:
+	text "Picked up"
+	line "@"
+	text_ram wStringBuffer1
+	text_start
+	db " but…"
+
+	para "Both your Bag and"
+	line "PC are full!"
+
+	para "The item was lost."
+	prompt

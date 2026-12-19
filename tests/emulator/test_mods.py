@@ -20,6 +20,7 @@ MOD_NOMAD_SIGIL = 4
 MOD_SMOKE_BALL = 5
 MOD_POWER_BELT = 6
 MOD_ANGLER_PRO = 7
+MOD_PICKUP_LOOT = 8
 START_MENU_ROWS = 8
 SCREEN_WIDTH = 20
 ARROW_X = SCREEN_WIDTH - 2
@@ -32,7 +33,7 @@ def every_entry(game):
 
 
 def own_mods(game, bits=1):
-    game.write("wModsOwned", bytes((bits, 0, 0, 0)))
+    game.write("wModsOwned", bits.to_bytes(4, "little"))
 
 
 def visible_entries(game):
@@ -279,6 +280,7 @@ MOD_ICONS = (
     ("smoke_ball", ((24, 18, 26), (18, 12, 20))),    # MOD_SMOKE_BALL
     ("power_belt", ((31, 18, 6), (22, 6, 6))),       # MOD_POWER_BELT
     ("angler_pro", ((14, 24, 30), (28, 6, 6))),      # MOD_ANGLER_PRO
+    ("pickup_loot", ((30, 24, 10), (20, 12, 4))),    # MOD_PICKUP_LOOT
 )
 PAL_MODS_SLOT1 = 1
 
@@ -341,6 +343,15 @@ def test_angler_pro_slot_icon(town_state):
         own_mods(game, 1 << MOD_ANGLER_PRO)
         game.write("wModSlots", bytes((0, 0, MOD_ANGLER_PRO + 1)))
         check_slot_icons(game, (None, None, MOD_ANGLER_PRO))
+
+
+def test_pickup_loot_slot_icon(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game, 1 << MOD_PICKUP_LOOT)
+        game.write("wModSlots", bytes((MOD_PICKUP_LOOT + 1, 0, 0)))
+        check_slot_icons(game, (MOD_PICKUP_LOOT, None, None))
 
 
 def check_slot_icons(game, slots):
@@ -835,6 +846,184 @@ def test_angler_pro_fishing_bite(town_state, slots, party_species, rod, always_b
             assert misses == 0 and bites == 32
         else:
             assert misses > 0 and bites > 0
+
+
+ANTIDOTE = 0x0B  # held item not in PickupLootItems
+PICKUP_LOOT_ITEMS = {
+    0x12,  # POTION
+    0x11,  # SUPER_POTION
+    0x10,  # HYPER_POTION
+    0x04,  # GREAT_BALL
+    0x02,  # ULTRA_BALL
+    0x14,  # REPEL
+    0x2A,  # SUPER_REPEL
+    0x26,  # FULL_HEAL
+    0x27,  # REVIVE
+    0x24,  # NUGGET
+    0x20,  # RARE_CANDY
+    0x3E,  # PP_UP
+}
+
+
+def find_pickup_loot_hit_seed(game, town_state):
+    """Find an hRandomState seed where _TryPickupLoot's 5% roll succeeds."""
+    rng = game.symbol("hRandomState")[1]
+    textbox_bank, textbox_addr = game.symbol("StdBattleTextbox")
+    hit = []
+    game.gb.hook_register(textbox_bank, textbox_addr, lambda _: (
+        hit.append(game.gb.register_file.HL),
+        setattr(game.gb.register_file, "SP", game.gb.register_file.SP + 2),
+        setattr(game.gb.register_file, "PC", 0x0100),
+    ), None)
+    try:
+        for seed in range(1, 256):
+            hit.clear()
+            game.load_state(town_state)
+            own_mods(game, 1 << MOD_PICKUP_LOOT)
+            game.write("wModSlots", bytes((MOD_PICKUP_LOOT + 1, 0, 0)))
+            game.write("wNumItems", b"\x00")
+            game.write("wItems", b"\xFF")
+            state = [seed, (seed * 13 + 7) & 0xFF, 0x5A, 0xA5]
+            game.gb.memory[rng:rng + 4] = state
+            call_rom_routine(game, "_TryPickupLoot")
+            if hit:
+                return state
+    finally:
+        game.gb.hook_deregister(textbox_bank, textbox_addr)
+    raise AssertionError("no Pickup Loot hit seed found")
+
+
+def bag_items(game):
+    items = {}
+    for count_sym, list_sym in (("wNumItems", "wItems"), ("wNumBalls", "wBalls")):
+        count = game.read(count_sym)[0]
+        if not count:
+            continue
+        raw = game.read(list_sym, count * 2)
+        for i in range(0, count * 2, 2):
+            items[raw[i]] = items.get(raw[i], 0) + raw[i + 1]
+    return items
+
+
+@pytest.mark.parametrize("slots, active", [
+    ((0, 0, 0), False),
+    ((MOD_HEALER_CHARM + 1, 0, 0), False),
+    ((MOD_PICKUP_LOOT + 1, 0, 0), True),
+    ((0, MOD_PICKUP_LOOT + 1, 0), True),
+    ((0, 0, MOD_PICKUP_LOOT + 1), True),
+], ids=["unequipped", "other_mod", "slot1", "slot2", "slot3"])
+def test_pickup_loot_rate_and_slots(town_state, slots, active):
+    with Game() as game:
+        rng = game.symbol("hRandomState")[1]
+        textbox_bank, textbox_addr = game.symbol("StdBattleTextbox")
+        loot_bag_text = game.symbol("BattleText_PickupLootBag")[1]
+        texts = []
+        game.gb.hook_register(textbox_bank, textbox_addr, lambda _: (
+            texts.append(game.gb.register_file.HL),
+            setattr(game.gb.register_file, "SP", game.gb.register_file.SP + 2),
+            setattr(game.gb.register_file, "PC", 0x0100),
+        ), None)
+        hits = 0
+        found_items = set()
+        for seed in range(1, 201):
+            texts.clear()
+            game.load_state(town_state)
+            own_mods(game, (1 << MOD_PICKUP_LOOT) | (1 << MOD_HEALER_CHARM))
+            game.write("wModSlots", bytes(slots))
+            game.write("wNumItems", b"\x00")
+            game.write("wItems", b"\xFF")
+            game.write("wNumBalls", b"\x00")
+            game.write("wBalls", b"\xFF")
+            game.gb.memory[rng:rng + 4] = [seed, (seed * 13 + 7) & 0xFF, 0x5A, 0xA5]
+            call_rom_routine(game, "_TryPickupLoot")
+            items = bag_items(game)
+            if texts:
+                assert texts == [loot_bag_text]
+                assert len(items) == 1
+                item, qty = next(iter(items.items()))
+                assert item in PICKUP_LOOT_ITEMS and qty == 1
+                found_items.add(item)
+                hits += 1
+            else:
+                assert not items
+        if active:
+            assert 1 <= hits <= 30, f"expected ~5% of 200, got {hits}"
+            assert found_items <= PICKUP_LOOT_ITEMS
+        else:
+            assert hits == 0
+
+
+@pytest.mark.parametrize("held_item", [ANTIDOTE, 0], ids=["after_held_drop", "without_held_item"])
+def test_pickup_loot_after_wild_ko_in_real_battle(town_state, held_item):
+    with Game() as game:
+        hit_seed = find_pickup_loot_hit_seed(game, town_state)
+        game.load_state(town_state)
+        own_mods(game, 1 << MOD_PICKUP_LOOT)
+        game.write("wModSlots", bytes((0, MOD_PICKUP_LOOT + 1, 0)))
+        game.write("wNumItems", b"\x00")
+        game.write("wItems", b"\xFF")
+        game.write("wNumBalls", b"\x00")
+        game.write("wBalls", b"\xFF")
+        rng = game.symbol("hRandomState")[1]
+        wild_drop_text = game.symbol("BattleText_WildItemDropBag")[1]
+        loot_bag_text = game.symbol("BattleText_PickupLootBag")[1]
+        texts = []
+        game.gb.hook_register(*game.symbol("StdBattleTextbox"),
+                              lambda _: texts.append(game.gb.register_file.HL), None)
+        game.gb.hook_register(*game.symbol("_TryPickupLoot"),
+                              lambda _: game.gb.memory.__setitem__(slice(rng, rng + 4), hit_seed), None)
+        game.hook("CleanUpBattleRAM")
+        start_wild_battle(game)
+        game.write("wEnemyMonItem", bytes((held_item,)))
+        game.write("wEnemyMonHP", b"\x00\x01")
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # first move
+        game.until(lambda: "CleanUpBattleRAM" in game.hits, limit=8000, button="a")
+
+        items = bag_items(game)
+        if held_item:
+            assert wild_drop_text in texts and loot_bag_text in texts
+            assert texts.index(wild_drop_text) < texts.index(loot_bag_text)
+            assert items.get(held_item) == 1
+            loot = set(items) - {held_item}
+        else:
+            assert wild_drop_text not in texts and loot_bag_text in texts
+            loot = set(items)
+        assert len(loot) == 1 and next(iter(loot)) in PICKUP_LOOT_ITEMS
+        assert items[next(iter(loot))] == 1
+
+
+def test_pickup_loot_does_not_trigger_on_capture(town_state):
+    with Game() as game:
+        hit_seed = find_pickup_loot_hit_seed(game, town_state)
+        game.load_state(town_state)
+        own_mods(game, 1 << MOD_PICKUP_LOOT)
+        game.write("wModSlots", bytes((MOD_PICKUP_LOOT + 1, 0, 0)))
+        game.write("wNumItems", b"\x00")
+        game.write("wItems", b"\xFF")
+        game.write("wNumBalls", b"\x01")
+        game.write("wBalls", bytes((1, 1, 0xFF)))  # Master Ball
+        initial_party_count = game.read("wPartyCount")[0]
+        rng = game.symbol("hRandomState")[1]
+        pickup_hits = []
+        game.gb.hook_register(*game.symbol("_TryPickupLoot"), lambda _: (
+            pickup_hits.append(True),
+            game.gb.memory.__setitem__(slice(rng, rng + 4), hit_seed),
+        ), None)
+        game.hook("BattlePack.BallsPocketMenu")
+        game.hook("PokeBallEffect.ThrowBallAnim")
+        start_wild_battle(game)
+        game.write("wEnemyMonHP", b"\x00\x01")
+        game.press("right", MENU_PRESS_FRAMES, 30)  # Pack
+        game.press("a", MENU_PRESS_FRAMES, 30)
+        game.until(lambda: "BattlePack.BallsPocketMenu" in game.hits, limit=2000)
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Master Ball
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Use
+        game.until(lambda: "PokeBallEffect.ThrowBallAnim" in game.hits, limit=2000, button="a")
+        game.until(lambda: game.read("wPartyCount")[0] > initial_party_count, limit=5000, button="a")
+        game.until(lambda: game.read("wBattleMode") == b"\x00", limit=6000, button="b")
+        assert not pickup_hits
+        assert game.read("wNumItems")[0] == 0
 
 
 def read_bedroom_bookshelf(game):

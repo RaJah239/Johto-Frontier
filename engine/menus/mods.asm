@@ -1161,6 +1161,7 @@ ModNames:
 	li "Smoke Ball"
 	li "Power Belt"
 	li "Angler Pro"
+	li "Pickup Loot"
 	assert_list_length NUM_MODS
 
 ModDescriptions:
@@ -1181,6 +1182,8 @@ ModDescriptions:
 	next "Values in battle.@"
 	db   "Every fishing rod"
 	next "always gets bites.@"
+	db   "5% chance to find"
+	next "loot on wild KO.@"
 
 ModConflicts:
 ; MOD_* order: the mod unequipped when this one is equipped (-1: none)
@@ -1192,6 +1195,7 @@ ModConflicts:
 	db -1           ; MOD_SMOKE_BALL
 	db -1           ; MOD_POWER_BELT
 	db -1           ; MOD_ANGLER_PRO
+	db -1           ; MOD_PICKUP_LOOT
 	assert @ - ModConflicts == NUM_MODS
 
 ModsLabelGFX:

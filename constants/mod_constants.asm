@@ -9,6 +9,7 @@
 	const MOD_SMOKE_BALL    ; run from any non-shiny wild encounter (TryToRunAwayFromBattle)
 	const MOD_POWER_BELT    ; doubles Effort Values gained in battle (GiveExperiencePoints)
 	const MOD_ANGLER_PRO    ; every fishing rod always bites (Fish)
+	const MOD_PICKUP_LOOT   ; 5% chance for bonus loot after wild KO (_TryPickupLoot)
 DEF NUM_MODS EQU const_value
 
 DEF MOD_BYTES EQU 4 ; wModsOwned: a bit per mod
