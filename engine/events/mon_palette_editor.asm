@@ -12,30 +12,43 @@
 ; Editor screen (colour boxes, RGB meters, cursor)
 ; ----------------------------------------------------------------------
 
-	; DebugColor_GFX tile IDs
-	const_def $6a
-	const DEBUGTEST_TICKS_1 ; $6a
-	const DEBUGTEST_TICKS_2 ; $6b
-	const DEBUGTEST_WHITE   ; $6c
-	const DEBUGTEST_LIGHT   ; $6d
-	const DEBUGTEST_DARK    ; $6e
-	const DEBUGTEST_BLACK   ; $6f
-	const DEBUGTEST_0       ; $70
-	const DEBUGTEST_1       ; $71
-	const DEBUGTEST_2       ; $72
-	const DEBUGTEST_3       ; $73
-	const DEBUGTEST_4       ; $74
-	const DEBUGTEST_5       ; $75
-	const DEBUGTEST_6       ; $76
-	const DEBUGTEST_7       ; $77
-	const DEBUGTEST_8       ; $78
-	const DEBUGTEST_9       ; $79
-	const DEBUGTEST_A       ; $7a
-	const DEBUGTEST_B       ; $7b
-	const DEBUGTEST_C       ; $7c
-	const DEBUGTEST_D       ; $7d
-	const DEBUGTEST_E       ; $7e
-	const DEBUGTEST_F       ; $7f
+	; DebugColor_GFX tile IDs (23 tiles, clear of backpic $31-$54 and space $7f)
+	const_def $58
+	const PALEDIT_BAR_CAP_L      ; $58
+	const PALEDIT_BAR_0          ; $59
+	const PALEDIT_BAR_1          ; $5a
+	const PALEDIT_BAR_2          ; $5b
+	const PALEDIT_BAR_3          ; $5c
+	const PALEDIT_BAR_4          ; $5d
+	const PALEDIT_BAR_5          ; $5e
+	const PALEDIT_BAR_6          ; $5f
+	const PALEDIT_BAR_7          ; $60
+	const PALEDIT_BAR_8          ; $61
+	const PALEDIT_BAR_CAP_R      ; $62
+	const PALEDIT_HDR_DIV_TL     ; $63
+	const PALEDIT_HDR_DIV_T      ; $64
+	const PALEDIT_HDR_DIV_TR     ; $65
+	const PALEDIT_FRAME_L        ; $66
+	const PALEDIT_FRAME_R        ; $67
+	const PALEDIT_FRAME_BL       ; $68
+	const PALEDIT_FRAME_B        ; $69
+	const PALEDIT_FRAME_BR       ; $6a
+	const PALEDIT_SWATCH_LIGHT_L ; $6b
+	const PALEDIT_SWATCH_LIGHT_R ; $6c
+	const PALEDIT_SWATCH_DARK_L  ; $6d
+	const PALEDIT_SWATCH_DARK_R  ; $6e
+
+DEF PALEDIT_NUM_TILES EQU const_value - $58
+
+	; BG palette indexes (see gfx/debug/bg.pal)
+DEF PALEDIT_PAL_MON      EQU 0
+DEF PALEDIT_PAL_RED      EQU 1
+DEF PALEDIT_PAL_GREEN    EQU 2
+DEF PALEDIT_PAL_BLUE     EQU 3
+DEF PALEDIT_PAL_PAGE     EQU 4
+DEF PALEDIT_PAL_BAR      EQU 5
+DEF PALEDIT_PAL_TAB_ACT  EQU 6
+DEF PALEDIT_PAL_TAB_IDLE EQU 7
 
 	; Palette editor state indexes
 	const_def
@@ -45,6 +58,15 @@
 	const DEBUGCOLORMAIN_JOYPAD         ; 3
 
 DebugColor_InitVRAM:
+	xor a
+	ldh [hSCX], a
+	ldh [hSCY], a
+	ldh [rSCX], a
+	ldh [rSCY], a
+	ld a, $90
+	ldh [hWY], a
+	ldh [rWY], a
+
 	ld a, $1
 	ldh [rVBK], a
 	ld hl, STARTOF(VRAM)
@@ -73,28 +95,10 @@ DebugColor_InitVRAM:
 
 DebugColor_LoadGFX:
 	ld hl, DebugColor_GFX
-	ld de, vTiles2 tile DEBUGTEST_TICKS_1
-	ld bc, 22 tiles
+	ld de, vTiles2 tile PALEDIT_BAR_CAP_L
+	ld bc, PALEDIT_NUM_TILES tiles
 	call CopyBytes
-
-	ld hl, DebugColor_UpArrowGFX
-	ld de, vTiles0
-	ld bc, 1 tiles
-	call CopyBytes
-
-; Invert the font colors.
-	call LoadStandardFont
-	ld hl, vTiles1
-	ld bc, $80 tiles
-.loop
-	ld a, [hl]
-	cpl
-	ld [hli], a
-	dec bc
-	ld a, c
-	or b
-	jr nz, .loop
-	ret
+	jmp LoadStandardFont
 
 DebugColor_InitPalettes:
 	ldh a, [hCGB]
@@ -153,29 +157,91 @@ INCLUDE "gfx/debug/ob.pal"
 DebugColor_InitScreen:
 	xor a
 	ldh [hBGMapMode], a
+
+	; Fill page with blank spaces on warm cream (BG4)
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	ld a, DEBUGTEST_BLACK
+	ld a, " "
 	call ByteFill
-	hlcoord 1, 3
+	hlcoord 0, 0, wAttrmap
+	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
+	ld a, PALEDIT_PAL_PAGE
+	call ByteFill
+
+	; Header (row 0) and footer (row 17) slate-blue bars (BG5)
+	hlcoord 0, 0, wAttrmap
+	ld bc, SCREEN_WIDTH
+	ld a, PALEDIT_PAL_BAR
+	call ByteFill
+	hlcoord 0, 17, wAttrmap
+	ld bc, SCREEN_WIDTH
+	ld a, PALEDIT_PAL_BAR
+	call ByteFill
+
+	; Sprite stage (rows 2..8, cols 1..18) in BG0 (white/light/dark/black)
+	hlcoord 1, 2, wAttrmap
 	lb bc, 7, 18
-	ld a, DEBUGTEST_WHITE
+	ld a, PALEDIT_PAL_MON
 	call DebugColor_FillBoxWithByte
-	hlcoord 11, 0
-	lb bc, 2, 3
-	ld a, DEBUGTEST_LIGHT
-	call DebugColor_FillBoxWithByte
-	hlcoord 16, 0
-	lb bc, 2, 3
-	ld a, DEBUGTEST_DARK
-	call DebugColor_FillBoxWithByte
+
+	; Header bottom divider + sprite stage border (row 1, cols 0/19, row 9)
+	hlcoord 0, 1
+	ld a, PALEDIT_HDR_DIV_TL
+	ld [hli], a
+	ld bc, 18
+	ld a, PALEDIT_HDR_DIV_T
+	call ByteFill
+	ld [hl], PALEDIT_HDR_DIV_TR
+
+	hlcoord 0, 2
+	ld b, 7
+.frame_sides
+	ld [hl], PALEDIT_FRAME_L
+	ld de, SCREEN_WIDTH - 1
+	add hl, de
+	ld [hl], PALEDIT_FRAME_R
+	inc hl
+	dec b
+	jr nz, .frame_sides
+
+	hlcoord 0, 9
+	ld a, PALEDIT_FRAME_BL
+	ld [hli], a
+	ld bc, 18
+	ld a, PALEDIT_FRAME_B
+	call ByteFill
+	ld [hl], PALEDIT_FRAME_BR
+
+	; Swatch tabs (row 10): Light (cols 1..9) and Dark (cols 10..18)
+	hlcoord 2, 10
+	ld a, PALEDIT_SWATCH_LIGHT_L
+	ld [hli], a
+	ld a, PALEDIT_SWATCH_LIGHT_R
+	ld [hli], a
+	inc hl
+	ld de, .LightText
+	call PlaceString
+
+	hlcoord 11, 10
+	ld a, PALEDIT_SWATCH_DARK_L
+	ld [hli], a
+	ld a, PALEDIT_SWATCH_DARK_R
+	ld [hli], a
+	inc hl
+	ld de, .DarkText
+	call PlaceString
+
 	call DebugColor_LoadRGBMeter
 	call DebugColor_SetRGBMeter
+	call DebugColor_DrawRGBBarsAndNums
+	call DebugColor_SetSwatchTabAttrs
+
+	; Header: species number (0..2) and name (4..13)
 	ld a, [wDebugColorCurMon]
 	inc a
 	ld [wCurPartySpecies], a
 	ld [wTextDecimalByte], a
-	hlcoord 0, 1
+	hlcoord 0, 0
 	ld de, wTextDecimalByte
 	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
 	call PrintNum
@@ -187,17 +253,17 @@ DebugColor_InitScreen:
 	ld a, UNOWN_A
 	ld [wUnownLetter], a
 	call GetPokemonName
-	hlcoord 4, 1
+	hlcoord 4, 0
 	call PlaceString
 	xor a
 	ld [wBoxAlignment], a
-	hlcoord 12, 3
+	hlcoord 12, 2
 	call _PrepMonFrontpic
 	ld de, vTiles2 tile $31
 	predef GetMonBackpic
 	ld a, $31
 	ldh [hGraphicStartTile], a
-	hlcoord 2, 4
+	hlcoord 2, 3
 	lb bc, 6, 6
 	predef PlaceGraphic
 
@@ -205,15 +271,21 @@ DebugColor_InitScreen:
 	and a
 	jr z, .normal
 ; shiny
-	ld de, .ShinyText
-	jr .place_text
-.normal
-	ld de, .NormalText
-.place_text
-	hlcoord 7, 17
+	ld de, .ShinyBadgeText
+	hlcoord 14, 0
 	call PlaceString
-	hlcoord 0, 17
-	ld de, .SwitchText
+	ld de, .SwapNormalText
+	jr .place_footer
+.normal
+	ld de, .NormalBadgeText
+	hlcoord 14, 0
+	call PlaceString
+	ld de, .SwapShinyText
+.place_footer
+	hlcoord 1, 17
+	call PlaceString
+	hlcoord 13, 17
+	ld de, .DoneText
 	call PlaceString
 	jr .done
 
@@ -222,14 +294,14 @@ DebugColor_InitScreen:
 	ld [wTrainerClass], a
 	callfar GetTrainerAttributes
 	ld de, wStringBuffer1
-	hlcoord 4, 1
+	hlcoord 4, 0
 	call PlaceString
 	ld de, vTiles2
 	callfar GetTrainerPic
 	xor a
 	ld [wTempEnemyMonSpecies], a
 	ldh [hGraphicStartTile], a
-	hlcoord 2, 3
+	hlcoord 2, 2
 	lb bc, 7, 7
 	predef PlaceGraphic
 
@@ -238,38 +310,81 @@ DebugColor_InitScreen:
 	ld [wJumptableIndex], a
 	ret
 
-.ShinyText:
-	db "Shiny", DEBUGTEST_BLACK, DEBUGTEST_BLACK, "@" ; Rare (shiny)
+.LightText:
+	db "Light@"
 
-.NormalText:
-	db "Normal@" ; Normal
+.DarkText:
+	db "Dark@"
 
-.SwitchText:
-	db DEBUGTEST_A, "Swap▶@" ; (A) Switches
+.NormalBadgeText:
+	db "Normal@"
+
+.ShinyBadgeText:
+	db " Shiny@"
+
+.SwapShinyText:
+	db "A:Shiny@"
+
+.SwapNormalText:
+	db "A:Normal@"
+
+.DoneText:
+	db "B:Done@"
+
+DebugColor_SetSwatchTabAttrs:
+	ld a, [wDebugColorCurColor]
+	and a
+	jr nz, .dark_active
+	lb de, PALEDIT_PAL_TAB_ACT, PALEDIT_PAL_TAB_IDLE
+	jr .apply
+.dark_active
+	lb de, PALEDIT_PAL_TAB_IDLE, PALEDIT_PAL_TAB_ACT
+.apply
+	hlcoord 1, 10, wAttrmap
+	ld bc, 9
+	ld a, d
+	call ByteFill
+	hlcoord 10, 10, wAttrmap
+	ld bc, 9
+	ld a, e
+	call ByteFill
+	; Keep both 2-tile swatch interiors in BG0
+	ld a, PALEDIT_PAL_MON
+	hlcoord 2, 10, wAttrmap
+	ld [hli], a
+	ld [hl], a
+	hlcoord 11, 10, wAttrmap
+	ld [hli], a
+	ld [hl], a
+	ret
 
 DebugColor_LoadRGBMeter:
-	decoord 0, 11, wAttrmap
-	hlcoord 2, 11
-	ld a, 1
+	hlcoord 2, 12
+	decoord 2, 12, wAttrmap
+	lb bc, "R", PALEDIT_PAL_RED
 	call .load_meter
-	decoord 0, 13, wAttrmap
-	hlcoord 2, 13
-	ld a, 2
+	hlcoord 2, 14
+	decoord 2, 14, wAttrmap
+	lb bc, "G", PALEDIT_PAL_GREEN
 	call .load_meter
-	decoord 0, 15, wAttrmap
-	hlcoord 2, 15
-	ld a, 3
+	hlcoord 2, 16
+	decoord 2, 16, wAttrmap
+	lb bc, "B", PALEDIT_PAL_BLUE
 .load_meter:
-	push af
-	ld a, DEBUGTEST_TICKS_1
+	ld [hl], b
+	inc hl
+	ld a, PALEDIT_BAR_CAP_L
 	ld [hli], a
-	ld bc, 15
-	ld a, DEBUGTEST_TICKS_2
+	ld a, PALEDIT_BAR_0
+	push bc
+	ld bc, 12
 	call ByteFill
+	ld [hl], PALEDIT_BAR_CAP_R
+	pop bc
 	ld l, e
 	ld h, d
-	pop af
-	ld bc, 20 * 2
+	ld a, c
+	ld bc, 15 ; label + left cap + 12 bar tiles + right cap
 	jmp ByteFill
 
 DebugColor_SetRGBMeter:
@@ -313,12 +428,7 @@ DebugColor_UpdatePalettes:
 	ld c, 1
 	call DebugColor_LoadPalettes_White_Col1_Col2_Black
 
-	hlcoord 10, 2
-	ld de, wDebugLightColor
-	call DebugColor_PrintHexColor
-	hlcoord 15, 2
-	ld de, wDebugDarkColor
-	call DebugColor_PrintHexColor
+	call DebugColor_DrawRGBBarsAndNums
 
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
@@ -330,31 +440,72 @@ DebugColor_UpdatePalettes:
 	ldh [rSVBK], a
 	ret
 
-DebugColor_PrintHexColor:
+DebugColor_DrawRGBBarsAndNums:
+	ld a, [wDebugRedChannel]
+	hlcoord 4, 12
+	call .draw_row
+	ld a, [wDebugGreenChannel]
+	hlcoord 4, 14
+	call .draw_row
+	ld a, [wDebugBlueChannel]
+	hlcoord 4, 16
+.draw_row:
+	push af
+	push hl
+	ld e, a
+	ld d, 0
+	ld hl, .BarFillPixels
+	add hl, de
+	ld c, [hl] ; 0..96 filled pixels
+	pop hl
+	ld b, 12 ; 12 bar tiles (96 px)
+.tile_loop
+	ld a, c
+	cp 8
+	jr c, .partial
+	ld a, PALEDIT_BAR_8
+	ld [hli], a
+	ld a, c
+	sub 8
+	ld c, a
+	jr .next_tile
+.partial
+	add PALEDIT_BAR_0
+	ld [hli], a
+	ld c, 0
+.next_tile
+	dec b
+	jr nz, .tile_loop
+
+	; Skip right endcap at col 16, print decimal 00-31 at cols 17-18
 	inc hl
+	pop af
+	ld b, "0"
+.tens
+	cp 10
+	jr c, .ones
+	sub 10
+	inc b
+	jr .tens
+.ones
+	ld [hl], b
 	inc hl
-	inc hl
-	ld a, [de]
-	call .place_tile
-	ld a, [de]
-	swap a
-	call .place_tile
-	inc de
-	ld a, [de]
-	call .place_tile
-	ld a, [de]
-	swap a
-.place_tile:
-	and $f
-	add DEBUGTEST_0
-	ld [hld], a
+	add "0"
+	ld [hl], a
 	ret
+
+.BarFillPixels:
+	; round(v * 96 / 31) for v = 0..31
+	db  0,  3,  6,  9, 12, 15, 19, 22
+	db 25, 28, 31, 34, 37, 40, 43, 46
+	db 50, 53, 56, 59, 62, 65, 68, 71
+	db 74, 77, 81, 84, 87, 90, 93, 96
 
 DebugColor_SelectColorBox:
 	ld hl, hJoyLast
 	ld a, [hl]
 	and D_DOWN
-	jr nz, DebugColor_NextRGBColor
+	jmp nz, DebugColor_NextRGBColor
 	ld a, [hl]
 	and D_LEFT
 	jr nz, .light
@@ -364,16 +515,27 @@ DebugColor_SelectColorBox:
 	ret
 
 .light
+	ld a, [wDebugColorCurColor]
+	and a
+	ret z
 	xor a ; FALSE
 	ld [wDebugColorCurColor], a
 	ld de, wDebugLightColor
-	jmp DebugColor_CalculateRGB
+	jr .switch
 
 .dark
+	ld a, [wDebugColorCurColor]
+	and a
+	ret nz
 	ld a, TRUE
 	ld [wDebugColorCurColor], a
 	ld de, wDebugDarkColor
-	jmp DebugColor_CalculateRGB
+.switch
+	call DebugColor_CalculateRGB
+	call DebugColor_SetSwatchTabAttrs
+	call DebugColor_DrawRGBBarsAndNums
+	call DebugColor_PlaceCursor
+	jmp WaitBGMap2
 
 DebugColor_ChangeRedValue:
 	ld hl, hJoyLast
@@ -527,27 +689,27 @@ DebugColor_FillBoxWithByte:
 ; (same code as FillBoxWithByte)
 	jmp FillBoxWithByte
 DebugColor_PlaceCursor:
-	ld a, DEBUGTEST_BLACK
-	hlcoord 10, 0
+	ld a, " "
+	hlcoord 1, 10
 	ld [hl], a
-	hlcoord 15, 0
+	hlcoord 10, 10
 	ld [hl], a
-	hlcoord 1, 11
+	hlcoord 1, 12
 	ld [hl], a
-	hlcoord 1, 13
+	hlcoord 1, 14
 	ld [hl], a
-	hlcoord 1, 15
+	hlcoord 1, 16
 	ld [hl], a
 
 	ld a, [wJumptableIndex]
-	cp DEBUGCOLORMAIN_JOYPAD
-	jmp nz, ClearSprites
+	cp DEBUGCOLORMAIN_UPDATEPALETTES
+	ret c
 
 	ld a, [wDebugColorRGBJumptableIndex]
 	and a
 	jr z, .place_cursor
 	dec a
-	hlcoord 1, 11
+	hlcoord 1, 12
 	ld bc, 2 * SCREEN_WIDTH
 	call AddNTimes
 	ld [hl], "▶"
@@ -557,43 +719,13 @@ DebugColor_PlaceCursor:
 	and a
 	jr z, .light
 ; dark
-	hlcoord 15, 0
+	hlcoord 10, 10
 	jr .place
 .light
-	hlcoord 10, 0
+	hlcoord 1, 10
 .place
 	ld [hl], "▶"
-
-	ld b, $70 ; initial tile id
-	ld c, 5 ; initial palette
-	ld hl, wShadowOAM
-	ld de, wDebugRedChannel
-	call .placesprite
-	ld de, wDebugGreenChannel
-	call .placesprite
-	ld de, wDebugBlueChannel
-	; fallthrough
-
-.placesprite:
-	ld a, b
-	ld [hli], a ; y
-	ld a, [de]
-	add a
-	add a
-	add 3 * TILE_WIDTH
-	ld [hli], a ; x
-	xor a
-	ld [hli], a ; tile id
-	ld a, c
-	ld [hli], a ; attributes
-	ld a, 2 * TILE_WIDTH
-	add b
-	ld b, a
-	inc c
 	ret
-
-DebugColor_UpArrowGFX:
-INCBIN "gfx/debug/up_arrow.2bpp"
 
 DebugColor_GFX:
 INCBIN "gfx/debug/color_test.2bpp"

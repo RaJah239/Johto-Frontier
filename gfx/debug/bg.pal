@@ -1,43 +1,47 @@
-	; white
+	; BG0: mon sprite & swatches (colors 1-2 overwritten live)
 	RGB 31, 31, 31
 	RGB 31, 31, 31
 	RGB 31, 31, 31
 	RGB 00, 00, 00
 
-	; red
-	RGB 31, 00, 00
-	RGB 31, 00, 00
-	RGB 31, 00, 00
-	RGB 00, 00, 00
+	; BG1: red bar & label
+	RGB 29, 29, 27
+	RGB 25, 25, 23
+	RGB 12, 14, 18
+	RGB 27, 08, 08
 
-	; green
-	RGB 00, 31, 00
-	RGB 00, 31, 00
-	RGB 00, 31, 00
-	RGB 00, 00, 00
+	; BG2: green bar & label
+	RGB 29, 29, 27
+	RGB 25, 25, 23
+	RGB 12, 14, 18
+	RGB 06, 22, 10
 
-	; blue
-	RGB 00, 00, 31
-	RGB 00, 00, 31
-	RGB 00, 00, 31
-	RGB 00, 00, 00
+	; BG3: blue bar & label
+	RGB 29, 29, 27
+	RGB 25, 25, 23
+	RGB 12, 14, 18
+	RGB 07, 13, 27
 
-	RGB 31, 31, 31
-	RGB 31, 31, 31
-	RGB 31, 31, 31
-	RGB 00, 00, 00
+	; BG4: cream page, sprite frame & charcoal text
+	RGB 29, 29, 27
+	RGB 25, 25, 23
+	RGB 12, 14, 18
+	RGB 05, 06, 08
 
-	RGB 31, 31, 31
-	RGB 31, 31, 31
-	RGB 31, 31, 31
-	RGB 00, 00, 00
+	; BG5: slate-blue header & footer bar
+	RGB 23, 25, 29
+	RGB 29, 29, 27
+	RGB 12, 14, 18
+	RGB 05, 06, 08
 
-	RGB 31, 31, 31
-	RGB 31, 31, 31
-	RGB 31, 31, 31
-	RGB 00, 00, 00
+	; BG6: active swatch tab
+	RGB 31, 31, 30
+	RGB 29, 29, 27
+	RGB 05, 06, 08
+	RGB 05, 06, 08
 
-	RGB 31, 31, 31
-	RGB 31, 31, 31
-	RGB 31, 31, 31
-	RGB 00, 00, 00
+	; BG7: inactive swatch tab
+	RGB 26, 26, 24
+	RGB 29, 29, 27
+	RGB 16, 17, 19
+	RGB 13, 14, 16
