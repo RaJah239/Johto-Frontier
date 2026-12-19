@@ -1160,6 +1160,7 @@ ModNames:
 	li "Nomad Sigil"
 	li "Smoke Ball"
 	li "Power Belt"
+	li "Angler Pro"
 	assert_list_length NUM_MODS
 
 ModDescriptions:
@@ -1178,6 +1179,8 @@ ModDescriptions:
 	next "wild encounter.@"
 	db   "Doubles Effort"
 	next "Values in battle.@"
+	db   "Every fishing rod"
+	next "always gets bites.@"
 
 ModConflicts:
 ; MOD_* order: the mod unequipped when this one is equipped (-1: none)
@@ -1188,6 +1191,7 @@ ModConflicts:
 	db -1           ; MOD_NOMAD_SIGIL
 	db -1           ; MOD_SMOKE_BALL
 	db -1           ; MOD_POWER_BELT
+	db -1           ; MOD_ANGLER_PRO
 	assert @ - ModConflicts == NUM_MODS
 
 ModsLabelGFX:

@@ -19,6 +19,7 @@ MOD_AMBROSIA = 3
 MOD_NOMAD_SIGIL = 4
 MOD_SMOKE_BALL = 5
 MOD_POWER_BELT = 6
+MOD_ANGLER_PRO = 7
 START_MENU_ROWS = 8
 SCREEN_WIDTH = 20
 ARROW_X = SCREEN_WIDTH - 2
@@ -277,6 +278,7 @@ MOD_ICONS = (
     ("nomad_sigil", ((28, 20, 8), (14, 8, 24))),     # MOD_NOMAD_SIGIL
     ("smoke_ball", ((24, 18, 26), (18, 12, 20))),    # MOD_SMOKE_BALL
     ("power_belt", ((31, 18, 6), (22, 6, 6))),       # MOD_POWER_BELT
+    ("angler_pro", ((14, 24, 30), (28, 6, 6))),      # MOD_ANGLER_PRO
 )
 PAL_MODS_SLOT1 = 1
 
@@ -330,6 +332,15 @@ def test_power_belt_slot_icon(town_state):
         own_mods(game, 1 << MOD_POWER_BELT)
         game.write("wModSlots", bytes((0, MOD_POWER_BELT + 1, 0)))
         check_slot_icons(game, (None, MOD_POWER_BELT, None))
+
+
+def test_angler_pro_slot_icon(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game, 1 << MOD_ANGLER_PRO)
+        game.write("wModSlots", bytes((0, 0, MOD_ANGLER_PRO + 1)))
+        check_slot_icons(game, (None, None, MOD_ANGLER_PRO))
 
 
 def check_slot_icons(game, slots):
@@ -783,6 +794,47 @@ def test_power_belt_doubles_evs_in_a_real_wild_battle(town_state):
         game.until(lambda: "CleanUpBattleRAM" in game.hits, limit=8000, button="a")
         assert len(base_evs) == 6 and any(base_evs)
         assert list(game.read("wPartyMon1EVs", 6)) == [v * 2 for v in base_evs]
+
+
+CRADILY = 0xE6  # Suction Cups species
+FISHGROUP_SHORE = 1
+OLD_ROD, GOOD_ROD, SUPER_ROD = 0, 1, 2
+
+
+@pytest.mark.parametrize("slots, party_species, rod, always_bites", [
+    ((0, 0, 0), None, OLD_ROD, False),
+    ((MOD_HEALER_CHARM + 1, 0, 0), None, GOOD_ROD, False),
+    ((0, 0, 0), CRADILY, OLD_ROD, False),
+    ((MOD_ANGLER_PRO + 1, 0, 0), None, OLD_ROD, True),
+    ((0, MOD_ANGLER_PRO + 1, 0), None, GOOD_ROD, True),
+    ((0, 0, MOD_ANGLER_PRO + 1), None, SUPER_ROD, True),
+], ids=["unequipped", "other_mod", "suction_cups_no_longer_bites", "slot1_old", "slot2_good", "slot3_super"])
+def test_angler_pro_fishing_bite(town_state, slots, party_species, rod, always_bites):
+    with Game() as game:
+        misses = 0
+        bites = 0
+        for seed in range(1, 33):
+            game.load_state(town_state)
+            own_mods(game, (1 << MOD_ANGLER_PRO) | (1 << MOD_HEALER_CHARM))
+            game.write("wModSlots", bytes(slots))
+            if party_species is not None:
+                game.write("wPartyCount", b"\x01")
+                game.write("wPartySpecies", bytes((party_species, 0xFF)))
+            rng = game.symbol("hRandomState")[1]
+            game.gb.memory[rng:rng + 4] = [seed, seed * 7 & 0xFF, 0x5A, 0xA5]
+            call_rom_routine(game, "Fish", de=(FISHGROUP_SHORE << 8) | rod)
+            species = game.gb.register_file.D
+            level = game.gb.register_file.E
+            if species == 0:
+                assert level == 0
+                misses += 1
+            else:
+                assert level > 0
+                bites += 1
+        if always_bites:
+            assert misses == 0 and bites == 32
+        else:
+            assert misses > 0 and bites > 0
 
 
 def read_bedroom_bookshelf(game):

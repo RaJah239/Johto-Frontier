@@ -8,6 +8,7 @@
 	const MOD_NOMAD_SIGIL  ; no wild or sight trainer battles; keep money on whiteout
 	const MOD_SMOKE_BALL    ; run from any non-shiny wild encounter (TryToRunAwayFromBattle)
 	const MOD_POWER_BELT    ; doubles Effort Values gained in battle (GiveExperiencePoints)
+	const MOD_ANGLER_PRO    ; every fishing rod always bites (Fish)
 DEF NUM_MODS EQU const_value
 
 DEF MOD_BYTES EQU 4 ; wModsOwned: a bit per mod

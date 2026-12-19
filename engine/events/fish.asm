@@ -25,11 +25,10 @@ endr
 ; Fish for monsters with rod b from encounter data in FishGroup at hl.
 ; Return monster d at level e.
 
-	; a Suction Cups mon in the party: every rod bites
-	push hl
-	farcall PartyHasSuctionCups
-	pop hl
-	jr c, .bite
+	; Angler Pro mod: every rod bites
+	ld a, MOD_ANGLER_PRO
+	newfarcall CheckMod
+	jr nz, .bite
 
 	call Random
 	cp [hl]
