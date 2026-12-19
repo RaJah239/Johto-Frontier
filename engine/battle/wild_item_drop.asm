@@ -91,6 +91,8 @@ PickupLootTexts:
 	dw BattleText_PickupLootPC
 	dw BattleText_PickupLootFull
 
+; Uniform pool of items for the Pickup Loot mod.
+; Supports 1 to 255 entries (limited by 8-bit RandomRange).
 PickupLootItems::
 	db POTION
 	db SUPER_POTION
@@ -105,3 +107,4 @@ PickupLootItems::
 	db RARE_CANDY
 	db PP_UP
 DEF PICKUP_LOOT_COUNT EQU @ - PickupLootItems
+	assert PICKUP_LOOT_COUNT >= 1 && PICKUP_LOOT_COUNT <= 255
