@@ -326,7 +326,9 @@ Quests_UpdateDescription:
 
 .CancelDesc:
 	db "Close Quest Log.<LF>"
-	db "SELECT: Sort list@"
+	db "<LF>"
+	db "Above 'Cancel' use<LF>"
+	db "<se><le><ct> to Sort list.@"
 
 Quests_BuildList::
 ; Populate wQuestsList with unlocked quest IDs (terminated by $ff),
