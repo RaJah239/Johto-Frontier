@@ -73,7 +73,7 @@ QuestsMenu::
 	ret
 
 QuestsMenuHeader:
-	db MENU_BACKUP_TILES ; flags
+	db MENU_BACKUP_TILES | MENU_DISABLE_ITEM_SELECT ; flags
 	menu_coords 1, 1, SCREEN_WIDTH - 2, TEXTBOX_Y - 1
 	dw .MenuData
 	db 1 ; default option

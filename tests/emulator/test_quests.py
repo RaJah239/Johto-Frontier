@@ -164,3 +164,37 @@ def test_new_quest_and_quest_clear_toast_banners(town_state):
         assert encode_text("Heal Moomoo") in tile_row(game, 1)
         pal = game.read("wBGPals1", 8 * 8)[pal_bg_text_offset:pal_bg_text_offset + 2]
         assert pal == rgb555(4, 6, 10)
+
+
+def test_quests_cursor_moves_and_a_does_not_select_quest(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        set_event_flag(game, EVENT_TALKED_TO_FARMER_ABOUT_MOOMOO)
+        open_quests_from_start_menu(game)
+
+        # Starts on quest row 1 with solid cursor; pressing A does nothing
+        assert game.read("wMenuCursorY")[0] == 1
+        assert game.read("wMenuJoypad")[0] == 0
+        assert tile_row(game, 2)[1] == 0xED  # solid cursor ▶
+
+        game.press("a", 2, 20)
+        assert game.read("wMenuCursorY")[0] == 1
+        assert game.read("wMenuJoypad")[0] == 0
+        assert tile_row(game, 2)[1] == 0xED  # not hollow ▷
+        assert encode_text("Feed Moomoo at") in tile_row(game, 13)
+
+        # Moving cursor down to Cancel and back up works
+        game.press("down", 2, 20)
+        assert game.read("wMenuCursorY")[0] == 2
+        assert encode_text("Close Quest Log.") in tile_row(game, 13)
+
+        game.press("up", 2, 20)
+        assert game.read("wMenuCursorY")[0] == 1
+        assert encode_text("Feed Moomoo at") in tile_row(game, 13)
+
+        # Pressing A on Cancel still closes the Quest Log
+        game.press("down", 2, 20)
+        game.press("a", 2, 60)
+        items = game.read("wMenuItemsList", 16)
+        visible = list(items[1:1 + items[0]])
+        assert STARTMENUITEM_QUESTS in visible

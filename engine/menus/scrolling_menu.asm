@@ -76,10 +76,17 @@ ScrollingMenuJoyAction:
 	jr .loop
 
 .a_button
-	call PlaceHollowCursor
 	ld a, [wMenuCursorY]
 	dec a
 	call ScrollingMenu_GetListItemCoordAndFunctionArgs
+	ld a, [wMenuSelection]
+	cp -1
+	jr z, .a_select
+	ld a, [wMenuFlags]
+	and MENU_DISABLE_ITEM_SELECT
+	jmp nz, xor_a_dec_a
+.a_select
+	call PlaceHollowCursor
 	ld a, [wMenuSelection]
 	ld [wCurItem], a
 	ld a, [wMenuSelectionQuantity]
