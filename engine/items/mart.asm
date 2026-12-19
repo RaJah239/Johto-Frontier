@@ -870,10 +870,6 @@ SellMenu:
 	and a
 	ret
 
-.NothingToSellText:
-	text_far _NothingToSellText
-	text_end
-
 .TryToSellItem:
 	farcall CheckItemMenu
 	ld a, [wItemAttributeValue]

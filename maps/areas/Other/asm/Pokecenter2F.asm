@@ -432,10 +432,6 @@ Text_MysteryGiftDeliveryGuy_SaidNo:
 	line "strange…"
 	done
 
-Text_OhPleaseWait:
-	text "Oh, please wait."
-	done
-
 Pokecenter2FLinkRecordSign:
 	reanchormap
 	special DisplayLinkRecord

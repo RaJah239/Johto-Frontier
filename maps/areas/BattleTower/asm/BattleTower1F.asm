@@ -665,13 +665,6 @@ Text_SaveAndEndTheSession:
 	line "session?"
 	done
 
-Text_SaveBeforeReentry:
-	text "Your record will"
-	line "be Saved before"
-	cont "you go back into"
-	cont "the previous Room."
-	done
-
 Text_CancelYourBattleRoomChallenge:
 	text "Cancel your Battle"
 	line "Room challenge?"

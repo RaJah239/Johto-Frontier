@@ -20,12 +20,6 @@ AttackModeText:
     line "an Attack stance!"
     prompt
 
-BattleText_BattleFeastText:
-	text "<TARGET>"
-	line "recovered HP from"
-	cont "the skirmish!"
-	prompt
-
 TargetsSpeedFellText:
 	text "<TARGET>'s"
 	line "Speed fell!"
@@ -126,12 +120,6 @@ ImmunityText:
 	text "<TARGET> is"
 	line "unaffected by"
 	cont "poison attacks!"
-	prompt
-
-MoltingText:
-	text "<USER>'s"
-	line "Molting made"
-	cont "itself healthy!"
 	prompt
 
 BattleText_QuickDraw:
@@ -660,16 +648,6 @@ WrappedByText:
 	cont "<USER>!"
 	prompt
 
-StoringEnergyText:
-	text "<USER>"
-	line "is storing energy!"
-	prompt
-
-UnleashedEnergyText:
-	text "<USER>"
-	line "unleashed energy!"
-	prompt
-
 HungOnText:
 	text "<TARGET>"
 	line "hung on with"
@@ -796,11 +774,6 @@ GotAnEncoreText:
 SharedPainText:
 	text "The battlers"
 	line "shared pain!"
-	prompt
-
-TookAimText:
-	text "<USER>"
-	line "took aim!"
 	prompt
 
 SketchedText:
@@ -1225,12 +1198,6 @@ DownpourText:
 	line "started!"
 	prompt
 
-HydrationText:
-	text "<USER>'s"
-	line "Hydration made"
-	cont "itself healthy!"
-	prompt
-
 TenacityHealingText:
 	text "<USER>"
 	line "healed its status!"
@@ -1253,13 +1220,6 @@ SunsRaysIntensifiedText:
 BattleText_UserLostSomeOfItsHP:
 	text "<USER>"
 	line "lost a bit of HP!"
-	prompt
-
-BattleText_LinkErrorBattleCanceled:
-	text "Link error…"
-
-	para "The battle has"
-	line "been canceled…"
 	prompt
 
 BattleText_WildItemDropBag:

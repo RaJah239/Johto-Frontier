@@ -86,13 +86,6 @@ GoldenrodBikeShopClerkScript:
 		cont "people…"
 		done
 
-GoldenrodBikeShopJustReleasedCompactBikeText:
-	text "Just released!"
-
-	para "First-rate compact"
-	line "Bicycles!"
-	done
-
 GoldenrodBikeShopBicycleText:
 	text "It's a shiny new"
 	line "Bicycle!"

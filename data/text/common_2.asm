@@ -165,26 +165,6 @@ _TMHMNotCompatibleText::
 	text "."
 	prompt
 
-_NoRoomTMHMText::
-	text "You have no room"
-	line "for any more"
-	cont "@"
-	text_ram wStringBuffer1
-	text "S."
-	prompt
-
-_ReceivedTMHMText::
-	text "You received"
-	line "@"
-	text_ram wStringBuffer1
-	text "!"
-	prompt
-
-_YourFriendIsNotReadyText::
-	text "Your friend isn't"
-	line "ready."
-	prompt
-
 _CantUseItemText::
 	text "Can't use that"
 	line "here."
@@ -373,11 +353,6 @@ _RodNothingText::
 _RodFishAgainText::
 	text "Fish again?"
 	done
-
-_UnusedNothingHereText::
-	text "Looks like there's"
-	line "nothing here."
-	prompt
 
 _CantGetOffBikeText::
 	text "You can't get off"
@@ -578,11 +553,6 @@ _PackEmptyText::
 	text_start
 	done
 
-_YouCantUseItInABattleText::
-	text "You can't use it"
-	line "in a battle."
-	prompt
-
 _AreYouABoyOrAreYouAGirlText::
 	text "Are you a boy?"
 	line "Or are you a girl?"
@@ -747,14 +717,6 @@ _WasSentToBillsPCText::
 _PCGottaHavePokemonText::
 	text "You gotta have"
 	line "#mon to call!"
-	prompt
-
-_PCMonHoldingMailText::
-	text "There is a #mon"
-	line "holding Mail."
-
-	para "Please remove the"
-	line "Mail."
 	prompt
 
 _ContestCaughtMonText::
@@ -927,11 +889,6 @@ _PlayersPCNoRoomDepositText::
 	line "store items."
 	prompt
 
-_PokecenterPCTurnOnText::
-	text "<PLAYER> turned on"
-	line "the PC."
-	prompt
-
 _PocketPCNoSignalText::
 	text "Bzzzzt!"
 
@@ -951,11 +908,6 @@ _HealedPartyShuttingDownText::
 _PokecenterPCWhoseText::
 	text "Access whose PC?"
 	done
-
-_PokecenterOaksPCText::
-	text "#dex Rating"
-	line "System opened."
-	prompt
 
 _OakPCText1::
 	text "Rate #dex?"

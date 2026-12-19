@@ -508,11 +508,6 @@ _PharmacyComeAgainText::
 	line "See you around."
 	done
 
-_NothingToSellText::
-	text "You don't have"
-	line "anything to sell."
-	prompt
-
 _MartSellHowManyText::
 	text "How many?"
 	done
@@ -630,10 +625,6 @@ _PhoneOutOfAreaText::
 _PhoneJustTalkToThemText::
 	text "Just go talk to"
 	line "that person!"
-	done
-
-_PasswordAskResetClockText::
-	text "Reset the clock?"
 	done
 
 _ClearAllSaveDataText::
