@@ -153,7 +153,7 @@ ShowMoney_TerminatorString: db "@"
 
 StartMenu_DrawBugContestStatusBox:
 	hlcoord 0, 0
-	lb bc, 5, 17
+	lb bc, 2, SCREEN_WIDTH - 2
 	jmp Textbox
 
 StartMenu_PrintBugContestStatus:
@@ -162,13 +162,6 @@ StartMenu_PrintBugContestStatus:
 	push af
 	set NO_TEXT_SCROLL, [hl]
 	call StartMenu_DrawBugContestStatusBox
-	hlcoord 1, 5
-	ld de, .BallsString
-	call PlaceString
-	hlcoord 8, 5
-	ld de, wParkBallsRemaining
-	lb bc, PRINTNUM_LEFTALIGN | 1, 2
-	call PrintNum
 	hlcoord 1, 1
 	ld de, .CaughtString
 	call PlaceString
@@ -182,10 +175,17 @@ StartMenu_PrintBugContestStatus:
 .no_contest_mon
 	hlcoord 8, 1
 	call PlaceString
+	hlcoord 1, 2
+	ld de, .BallsString
+	call PlaceString
+	hlcoord 7, 2
+	ld de, wParkBallsRemaining
+	lb bc, PRINTNUM_LEFTALIGN | 1, 2
+	call PrintNum
 	ld a, [wContestMon]
 	and a
 	jr z, .skip_level
-	hlcoord 1, 3
+	hlcoord 10, 2
 	ld de, .LevelString
 	call PlaceString
 	ld a, [wContestMonLevel]

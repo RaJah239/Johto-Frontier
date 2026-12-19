@@ -19,11 +19,24 @@ def box_state(game):
     m = game.gb.memory
     assert m[0xFF4F] & 1 == 0  # VRAM bank 0
     tiles = game.read("wTilemap", SCREEN_WIDTH * 18)
-    rows = [list(tiles[y * SCREEN_WIDTH + 1:y * SCREEN_WIDTH + 9]) for y in (15, 16)]
+    rows = [list(tiles[y * SCREEN_WIDTH + 1:y * SCREEN_WIDTH + 9]) for y in (1, 2)]
     base = 0x9000 + ICON_TILE * 16
     vram = bytes(m[base:base + ICON_TILES * 16])
     pal = game.read("wBGPals1", 64)[PAL_BG_TEXT * 8:PAL_BG_TEXT * 8 + 8]
     return rows, vram, pal
+
+
+def move_to_entry(game, entry):
+    idx = visible_entries(game).index(entry)
+    cur = game.read("wMenuCursorPosition")[0] - 1
+    if (cur & 1) != (idx & 1):
+        game.press("right", 2, 12)
+        cur = game.read("wMenuCursorPosition")[0] - 1
+    row_diff = (idx >> 1) - (cur >> 1)
+    button = "down" if row_diff > 0 else "up"
+    for _ in range(abs(row_diff)):
+        game.press(button, 2, 12)
+    assert game.read("wMenuCursorPosition")[0] - 1 == idx
 
 
 @pytest.mark.parametrize("entry", [1, 5], ids=["pokemon", "options"])
@@ -37,9 +50,7 @@ def test_day_time_box_is_whole_when_a_submenu_fades_back(town_state, entry):
         settled = box_state(game)
         assert settled[0][0][:3] == [ICON_TILE + i for i in range(3)]
         assert any(settled[1])
-        row = visible_entries(game).index(entry)
-        for _ in range(row):
-            game.press("down", 2, 12)
+        move_to_entry(game, entry)
         game.press("a", 2, 150)
         fading = []
         game.gb.hook_register(*game.symbol("FadeInPalettes_EnableDynNoApply"),

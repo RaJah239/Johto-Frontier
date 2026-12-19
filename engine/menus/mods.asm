@@ -750,11 +750,14 @@ DexTrackerKO::
 	inc [hl]
 	ret
 
-; The start menu's Dex Tracker box, above its day and time box: the chained
-; species' mini, its KOs ("Max" for a full chain), and a bar that fills up to
-; the full chain. The mini and the bar borrow font slots that the menu's font
-; reload keeps (START_MENU_KEPT_TILE), and a BG palette no visible cell uses.
-DEF DEX_TRACKER_BOX_Y     EQU 10
+; The start menu's Dex Tracker box, top-right (x=10..19, y=0..3, or y=4..7 in
+; the Bug-Catching Contest): the chained species' mini, its KOs ("Max" for a
+; full chain), and a bar that fills up to the full chain. The mini and the bar
+; borrow font slots that the menu's font reload keeps (START_MENU_KEPT_TILE),
+; and a BG palette no visible cell uses.
+DEF DEX_TRACKER_BOX_X         EQU 10
+DEF DEX_TRACKER_BOX_Y         EQU 0
+DEF DEX_TRACKER_CONTEST_BOX_Y EQU 4
 DEF DEX_TRACKER_ICON_TILE EQU "<⁂>" ; 4 tiles, to "<quarter>"
 DEF DEX_TRACKER_BAR_TILE  EQU "<half>" ; DEX_TRACKER_BAR_WIDTH tiles
 DEF DEX_TRACKER_BAR_WIDTH EQU 5 ; 4 px per 5 KOs
@@ -767,6 +770,21 @@ DEF DEX_TRACKER_BAR_WIDTH EQU 5 ; 4 px per 5 KOs
 	assert BANK(wStartMenuTrackerPalette) == BANK(wBGPals1)
 	assert BANK(wStartMenuSavedTrackerPalette) == BANK(wBGPals1)
 	assert PAL_BG_TEXT == 7 ; the last BG palette
+
+DexTracker_OffsetContestY:
+; Shift hl down by 4 rows (y=0..3 -> y=4..7) during the Bug-Catching Contest.
+; Preserves af, bc, de.
+	push af
+	ld a, [wStatusFlags2]
+	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, a
+	jr z, .done
+	push bc
+	ld bc, (DEX_TRACKER_CONTEST_BOX_Y - DEX_TRACKER_BOX_Y) * SCREEN_WIDTH
+	add hl, bc
+	pop bc
+.done
+	pop af
+	ret
 
 DexTracker_PrepareBox::
 ; Load the box's mini, its bar, and the colors of both (DexTracker_DrawBox
@@ -783,7 +801,8 @@ DexTracker_PrepareBox::
 	ld hl, vTiles1 tile (DEX_TRACKER_ICON_TILE - $80)
 	newfarcall LoadDexTrackerMini
 	; the box's cells to the text palette, for the search to skip them
-	hlcoord 0, DEX_TRACKER_BOX_Y
+	hlcoord DEX_TRACKER_BOX_X, DEX_TRACKER_BOX_Y
+	call DexTracker_OffsetContestY
 	lb bc, 2, 8
 	call TextboxPalette
 	call DexTracker_FindFreePalette
@@ -1004,13 +1023,16 @@ DexTracker_DrawBox::
 	ld a, MOD_DEX_TRACKER
 	call CheckMod
 	ret z
-	hlcoord 0, DEX_TRACKER_BOX_Y
+	hlcoord DEX_TRACKER_BOX_X, DEX_TRACKER_BOX_Y
+	call DexTracker_OffsetContestY
 	lb bc, 4, 10
 	call ClearBox
-	hlcoord 0, DEX_TRACKER_BOX_Y
+	hlcoord DEX_TRACKER_BOX_X, DEX_TRACKER_BOX_Y
+	call DexTracker_OffsetContestY
 	lb bc, 2, 8
 	call Textbox
-	hlcoord 4, DEX_TRACKER_BOX_Y + 2
+	hlcoord DEX_TRACKER_BOX_X + 4, DEX_TRACKER_BOX_Y + 2
+	call DexTracker_OffsetContestY
 	ld a, DEX_TRACKER_BAR_TILE
 	ld c, DEX_TRACKER_BAR_WIDTH
 .bar
@@ -1018,7 +1040,8 @@ DexTracker_DrawBox::
 	inc a
 	dec c
 	jr nz, .bar
-	hlcoord 4, DEX_TRACKER_BOX_Y + 1
+	hlcoord DEX_TRACKER_BOX_X + 4, DEX_TRACKER_BOX_Y + 1
+	call DexTracker_OffsetContestY
 	ld a, [wDexTrackerChain]
 	cp DEX_TRACKER_MAX_CHAIN
 	jr c, .count
@@ -1036,7 +1059,8 @@ DexTracker_DrawBox::
 	ld a, [wDexTrackerSpecies]
 	and a
 	ret z
-	hlcoord 1, DEX_TRACKER_BOX_Y + 1
+	hlcoord DEX_TRACKER_BOX_X + 1, DEX_TRACKER_BOX_Y + 1
+	call DexTracker_OffsetContestY
 	ld a, DEX_TRACKER_ICON_TILE
 	ld [hli], a
 	inc a
@@ -1060,14 +1084,16 @@ DexTracker_DrawBox::
 	and a
 	ret z ; the text palette
 	dec a
-	hlcoord 1, DEX_TRACKER_BOX_Y + 1, wAttrmap
+	hlcoord DEX_TRACKER_BOX_X + 1, DEX_TRACKER_BOX_Y + 1, wAttrmap
+	call DexTracker_OffsetContestY
 	ld [hli], a
 	ld [hl], a
 	ld bc, SCREEN_WIDTH - 1
 	add hl, bc
 	ld [hli], a
 	ld [hl], a
-	hlcoord 4, DEX_TRACKER_BOX_Y + 2, wAttrmap
+	hlcoord DEX_TRACKER_BOX_X + 4, DEX_TRACKER_BOX_Y + 2, wAttrmap
+	call DexTracker_OffsetContestY
 	ld bc, DEX_TRACKER_BAR_WIDTH
 	jmp ByteFill
 

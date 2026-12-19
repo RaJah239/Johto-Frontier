@@ -25,13 +25,14 @@ MOD_POWER_BELT = 6
 MOD_ANGLER_PRO = 7
 MOD_PICKUP_LOOT = 8
 MOD_DEX_LOCK = 9
-START_MENU_ROWS = 8
 SCREEN_WIDTH = 20
-ARROW_X = SCREEN_WIDTH - 2
+SCREEN_HEIGHT = 18
+START_MENU_COL1_CURSOR_X = 1
+START_MENU_COL2_CURSOR_X = 10
 
 
 def every_entry(game):
-    """Pokedex and Pokegear too: with a mod, 9 entries for 8 rows."""
+    """Pokedex and Pokegear too: with a mod, 10 entries in 5x2 drawer."""
     game.write("wStatusFlags", bytes((game.read("wStatusFlags")[0] | 1,)))  # Pokedex
     game.write("wPokegearFlags", bytes((game.read("wPokegearFlags")[0] | 0x80,)))
 
@@ -45,9 +46,18 @@ def visible_entries(game):
     return list(items[1:1 + items[0]])
 
 
-def scroll_state(game):
-    items = game.read("wMenuItemsList", 16)
-    return items[14], items[15]  # entries, hidden above
+def move_to_start_entry(game, entry):
+    entries = visible_entries(game)
+    idx = entries.index(entry)
+    cur = game.read("wMenuCursorPosition")[0] - 1
+    if (cur & 1) != (idx & 1):
+        game.press("right", 2, 12)
+        cur = game.read("wMenuCursorPosition")[0] - 1
+    row_diff = (idx >> 1) - (cur >> 1)
+    button = "down" if row_diff > 0 else "up"
+    for _ in range(abs(row_diff)):
+        game.press(button, 2, 12)
+    assert game.read("wMenuCursorPosition")[0] - 1 == idx
 
 
 def tile(game, x, y):
@@ -64,64 +74,50 @@ def test_mods_hidden_until_a_mod_is_owned(town_state):
         every_entry(game)
         open_start_menu(game)
         assert STARTMENUITEM_MODS not in visible_entries(game)
-        assert scroll_state(game) == (9, 0)
+        assert len(visible_entries(game)) == 9
 
 
-def test_mods_sits_above_exit_and_the_menu_scrolls(town_state):
+def test_mods_sits_in_the_drawer_without_scrolling(town_state):
     with Game() as game:
         game.load_state(town_state)
         every_entry(game)
         own_mods(game)
         open_start_menu(game)
         entries = visible_entries(game)
-        assert len(entries) == START_MENU_ROWS
-        assert entries[-3:] == [STARTMENUITEM_QUESTS, STARTMENUITEM_MODS, STARTMENUITEM_SAVE]
-        assert scroll_state(game) == (10, 0)
-        bottom = game.read("wMenuBorderBottomCoord")[0]
-        top = game.read("wMenuBorderTopCoord")[0]
-        assert tile(game, ARROW_X, bottom) != tile(game, ARROW_X - 6, bottom)  # ▼
-        down_arrow = tile(game, ARROW_X, bottom)
+        assert len(entries) == 10
+        assert entries[-5:] == [
+            STARTMENUITEM_QUESTS, STARTMENUITEM_MODS,
+            STARTMENUITEM_SAVE, STARTMENUITEM_OPTION, STARTMENUITEM_EXIT,
+        ]
+        assert game.read("wMenuBorderTopCoord")[0] == 11
+        assert game.read("wMenuBorderBottomCoord")[0] == SCREEN_HEIGHT - 1
 
-        for _ in range(START_MENU_ROWS):
+        # 4-way wrap on even 5x2 grid: down 5 wraps back to row 1, up wraps to row 5
+        for _ in range(5):
             game.press("down", 2, 12)
-        entries = visible_entries(game)
-        assert scroll_state(game) == (10, 1)
-        assert entries[-2:] == [STARTMENUITEM_SAVE, STARTMENUITEM_OPTION]
-        assert game.read("wMenuCursorY")[0] == START_MENU_ROWS
-        assert tile(game, ARROW_X, top) != tile(game, ARROW_X - 2, top)  # ▲
-
-        game.press("down", 2, 12)
-        entries = visible_entries(game)
-        assert scroll_state(game) == (10, 2)
-        assert entries[-2:] == [STARTMENUITEM_OPTION, STARTMENUITEM_EXIT]
-        assert tile(game, ARROW_X, bottom) != down_arrow
-
-        # down on the last entry wraps to the first page
-        game.press("down", 2, 12)
-        assert scroll_state(game) == (10, 0)
-        assert game.read("wMenuCursorY")[0] == 1
-        # up on the first entry wraps to the last one
+        assert game.read("wMenuCursorPosition")[0] == 1
         game.press("up", 2, 12)
-        assert scroll_state(game) == (10, 2)
-        assert visible_entries(game)[-1] == STARTMENUITEM_EXIT
-        assert game.read("wMenuCursorY")[0] == START_MENU_ROWS
+        assert game.read("wMenuCursorPosition")[0] == 9  # Option (bottom-left)
+        game.press("right", 2, 12)
+        assert game.read("wMenuCursorPosition")[0] == 10  # Exit (bottom-right)
 
 
-def test_contest_menu_scrolls_with_fewer_rows(town_state):
+def test_contest_menu_fits_all_entries_below_top_hud(town_state):
     with Game() as game:
         game.load_state(town_state)
         every_entry(game)
         own_mods(game)
         # the contest timer, started now with 20 minutes left: Pack hidden, Save
-        # becomes Quit, 7 rows
+        # becomes Quit, 9 entries in 5 rows at bottom
         now = [game.read("wCurDay")[0]] + [game.gb.memory[game.symbol(name)[1]]
                                             for name in ("hHours", "hMinutes", "hSeconds")]
         game.write("wBugContestStartTime", bytes(now))
         game.write("wBugContestMinsRemaining", bytes((20, 0)))
         game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] | 0x04,)))
         open_start_menu(game)
-        assert scroll_state(game) == (9, 0)
-        assert len(visible_entries(game)) == START_MENU_ROWS - 1
+        assert len(visible_entries(game)) == 9
+        assert game.read("wMenuBorderTopCoord")[0] == 11
+        assert game.read("wMenuBorderBottomCoord")[0] == SCREEN_HEIGHT - 1
 
 
 def test_equip_and_remove_the_healer_charm_through_the_menus(town_state):
@@ -130,9 +126,8 @@ def test_equip_and_remove_the_healer_charm_through_the_menus(town_state):
         every_entry(game)
         own_mods(game)
         open_start_menu(game)
-        for _ in range(visible_entries(game).index(STARTMENUITEM_MODS)):
-            game.press("down", 2, 12)
-        assert visible_entries(game)[game.read("wMenuCursorY")[0] - 1] == STARTMENUITEM_MODS
+        move_to_start_entry(game, STARTMENUITEM_MODS)
+        assert visible_entries(game)[game.read("wMenuCursorPosition")[0] - 1] == STARTMENUITEM_MODS
         game.press("a", 2, 90)  # Mods: the slots screen
         game.press("a", 2, 90)  # slot 1: the mod list
         game.press("a", 2, 30)  # Healer Charm
@@ -146,8 +141,8 @@ def test_equip_and_remove_the_healer_charm_through_the_menus(town_state):
 
         # back out: the start menu reopens on Mods
         game.press("b", 2, 90)
-        assert scroll_state(game) == (10, 0)
-        assert visible_entries(game)[game.read("wMenuCursorY")[0] - 1] == STARTMENUITEM_MODS
+        assert len(visible_entries(game)) == 10
+        assert visible_entries(game)[game.read("wMenuCursorPosition")[0] - 1] == STARTMENUITEM_MODS
 
 
 MODS_PIP_EQUIPPED, MODS_PIP_EMPTY, MODS_BAR_TILE = 0x78, 0x79, 0x7A
@@ -156,8 +151,7 @@ MODS_PIPS_X = 15
 
 def open_mod_list(game, slot):
     open_start_menu(game)
-    for _ in range(visible_entries(game).index(STARTMENUITEM_MODS)):
-        game.press("down", 2, 12)
+    move_to_start_entry(game, STARTMENUITEM_MODS)
     game.press("a", 2, 90)  # Mods: the slots screen
     for _ in range(slot):
         game.press("down", 2, 12)
@@ -213,15 +207,14 @@ def test_equip_the_shiny_charm_beside_the_healer_charm(town_state):
         assert game.read("wModSlots", 4) == bytes((MOD_HEALER_CHARM + 1, MOD_SHINY_CHARM + 1, 0, 0))
 
 
-START_MENU_CURSOR_X = 11
 CURSOR_SOLID, CURSOR_HOLLOW = 0xED, 0xEC
 
 
-def cursor_darkness(game):
-    """Dark pixels in the start menu cursor's cell on Mods (the last row), as shown."""
+def cursor_darkness(game, cx, cy):
+    """Dark pixels in the start menu cursor's cell at (cx, cy), as shown."""
     game.gb.tick(1, True)
     image = game.gb.screen.image.convert("L")
-    left, top = START_MENU_CURSOR_X * 8, START_MENU_ROWS * 2 * 8
+    left, top = cx * 8, cy * 8
     return sum(image.getpixel((x, y)) < 100
                for x in range(left, left + 8) for y in range(top, top + 8))
 
@@ -236,15 +229,18 @@ def test_start_menu_cursor_fades_back_in_solid(town_state):
         open_mod_list(game, 0)
         game.press("a", 2, 30)  # Healer Charm
         game.press("a", 2, 90)  # Equip
+        # Mods is index 6 (row 3, col 0 -> x=1, y=11+1+3=15)
+        cx, cy = START_MENU_COL1_CURSOR_X, 15
         game.press("b", 2, 0)  # back to the start menu
         darkness = []
         for _ in range(60):
-            darkness.append(cursor_darkness(game))
+            darkness.append(cursor_darkness(game, cx, cy))
             tiles = game.read("wTilemap", SCREEN_WIDTH * 18)
-            assert CURSOR_HOLLOW not in tiles[START_MENU_CURSOR_X::SCREEN_WIDTH]
+            assert CURSOR_HOLLOW not in tiles[START_MENU_COL1_CURSOR_X::SCREEN_WIDTH]
+            assert CURSOR_HOLLOW not in tiles[START_MENU_COL2_CURSOR_X::SCREEN_WIDTH]
         # it only darkens as the menu fades in: it never goes blank once shown
         assert darkness == sorted(darkness), darkness
-        assert tile(game, START_MENU_CURSOR_X, START_MENU_ROWS * 2) == CURSOR_SOLID
+        assert tile(game, cx, cy) == CURSOR_SOLID
 
 
 MODS_ICON_TILE = 0x40  # vTiles2 ($9000): 9 tiles per slot
@@ -258,8 +254,7 @@ def test_slot_icons_have_no_corner_pixels(town_state):
         # the menus never equip one mod twice: this fills every slot at once
         game.write("wModSlots", bytes((MOD_HEALER_CHARM + 1,) * 4))
         open_start_menu(game)
-        for _ in range(START_MENU_ROWS - 1):
-            game.press("down", 2, 12)
+        move_to_start_entry(game, STARTMENUITEM_MODS)
         game.press("a", 2, 90)  # Mods: the slots screen
         assert game.gb.memory[0xFF4F] & 1 == 0  # VRAM bank 0
         for slot in range(4):
@@ -382,8 +377,7 @@ def test_dex_lock_slot_icon(town_state):
 def check_slot_icons(game, slots):
     """Open the slots screen; each slot's mod (None: empty) shows its own icon."""
     open_start_menu(game)
-    for _ in range(START_MENU_ROWS - 1):
-        game.press("down", 2, 12)
+    move_to_start_entry(game, STARTMENUITEM_MODS)
     game.press("a", 2, 90)  # Mods: the slots screen
     pals = game.read("wBGPals1", 8 * 5)
     for slot, mod in enumerate(slots):

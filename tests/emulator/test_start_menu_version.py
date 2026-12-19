@@ -55,7 +55,9 @@ def test_version_label_follows_short_menu(town_state):
         game.write("wPokegearFlags", b"\x00")
         open_start_menu(game)
         bottom = label_row(game)
-        assert bottom < SCREEN_HEIGHT - 1
+        top = game.read("wMenuBorderTopCoord")[0]
+        # Bottom-anchored drawer: bottom stays at y=17, top shrinks down
+        assert bottom == SCREEN_HEIGHT - 1
+        assert top > 11
         row = tilemap_row(game, bottom)
         assert row[VERSION_X:VERSION_X + VERSION_TILES] == LABEL
-        assert VERSION_FIRST_TILE not in tilemap_row(game, SCREEN_HEIGHT - 1)

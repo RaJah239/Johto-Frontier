@@ -33,12 +33,25 @@ def new_debug_game(game):
     game.tick(30)
 
 
+def move_to_start_entry(game, entry):
+    entries = visible_entries(game)
+    idx = entries.index(entry)
+    cur = game.read("wMenuCursorPosition")[0] - 1
+    row_diff = (idx >> 1) - (cur >> 1)
+    button = "down" if row_diff > 0 else "up"
+    for _ in range(abs(row_diff)):
+        game.press(button, 2, 12)
+    cur = game.read("wMenuCursorPosition")[0] - 1
+    if (cur & 1) != (idx & 1):
+        game.press("right", 2, 12)
+    assert game.read("wMenuCursorPosition")[0] - 1 == idx
+
+
 def open_debug_menu(game):
     game.press("start", 2, 60)
     entries = visible_entries(game)
     assert entries[0] == STARTMENUITEM_DEBUG
-    for _ in range(entries.index(STARTMENUITEM_DEBUG) + 1 - game.read("wMenuCursorY")[0]):
-        game.press("down", 2, 12)
+    move_to_start_entry(game, STARTMENUITEM_DEBUG)
     game.press("a", 2, 90)  # the Debug menu
 
 
@@ -109,7 +122,7 @@ def test_b_in_the_debug_menu_reopens_the_start_menu():
         assert "CloseWindow" not in game.hits
         assert "ReanchorBGMap_NoOAMUpdate" not in game.hits
         entries = visible_entries(game)
-        assert entries[game.read("wMenuCursorY")[0] - 1] == STARTMENUITEM_DEBUG
+        assert entries[game.read("wMenuCursorPosition")[0] - 1] == STARTMENUITEM_DEBUG
         # the reopened start menu still works: Debug opens the Debug menu again,
         # and B there comes back once more
         game.hook("Script_verticalmenu")
@@ -135,11 +148,7 @@ def test_closing_the_reopened_start_menu_does_not_rerun_the_debug_menu(entry):
         new_debug_game(game)
         open_debug_menu(game)
         game.press("b", 2, 60)  # the start menu, cursor on Debug
-        entries = visible_entries(game)
-        cursor = game.read("wMenuCursorY")[0] - 1
-        button = "down" if entries.index(entry) > cursor else "up"
-        for _ in range(abs(entries.index(entry) - cursor)):
-            game.press(button, 2, 12)
+        move_to_start_entry(game, entry)
         game.hook("SaveGameData")
         game.hook("Script_verticalmenu")
         game.hits.discard("Script_verticalmenu")

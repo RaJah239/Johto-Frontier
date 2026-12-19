@@ -42,15 +42,18 @@ def tile_row(game, y):
 
 def open_quests_from_start_menu(game):
     game.press("start", 2, 60)
-    for _ in range(12):
-        items = game.read("wMenuItemsList", 16)
-        visible = list(items[1:1 + items[0]])
-        cur = game.read("wMenuCursorY")[0] - 1
-        if cur < len(visible) and visible[cur] == STARTMENUITEM_QUESTS:
-            break
-        game.press("down", 2, 12)
-    else:
-        raise AssertionError("STARTMENUITEM_QUESTS not found in Start Menu")
+    items = game.read("wMenuItemsList", 16)
+    visible = list(items[1:1 + items[0]])
+    idx = visible.index(STARTMENUITEM_QUESTS)
+    cur = game.read("wMenuCursorPosition")[0] - 1
+    if (cur & 1) != (idx & 1):
+        game.press("right", 2, 12)
+        cur = game.read("wMenuCursorPosition")[0] - 1
+    row_diff = (idx >> 1) - (cur >> 1)
+    button = "down" if row_diff > 0 else "up"
+    for _ in range(abs(row_diff)):
+        game.press(button, 2, 12)
+    assert game.read("wMenuCursorPosition")[0] - 1 == idx
     game.press("a", 2, 90)
 
 

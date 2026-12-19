@@ -20,9 +20,10 @@ STEP = 77  # 16ths of the numerator per KO
 SHINY_MASK = 0x80
 MAGIKARP = 0x54
 GYARADOS = 0x55
-START_MENU_ROWS = 8
 SCREEN_WIDTH = 20
-BOX_Y = 10
+BOX_X = 10
+BOX_Y = 0
+STARTMENUITEM_MODS = 11
 ICON_TILE = 0xCA  # "<⁂>"
 BAR_TILE = 0xC0  # "<half>"
 BAR_WIDTH = 5
@@ -156,10 +157,23 @@ def test_a_real_wild_ko_starts_a_chain(town_state):
         assert chain(game) == (species, 1)
 
 
+def move_to_start_entry(game, entry):
+    entries = visible_entries(game)
+    idx = entries.index(entry)
+    cur = game.read("wMenuCursorPosition")[0] - 1
+    if (cur & 1) != (idx & 1):
+        game.press("right", 2, 12)
+        cur = game.read("wMenuCursorPosition")[0] - 1
+    row_diff = (idx >> 1) - (cur >> 1)
+    button = "down" if row_diff > 0 else "up"
+    for _ in range(abs(row_diff)):
+        game.press(button, 2, 12)
+    assert game.read("wMenuCursorPosition")[0] - 1 == idx
+
+
 def open_mod_list(game, slot):
     game.press("start", 2, 60)
-    for _ in range(START_MENU_ROWS - 1):
-        game.press("down", 2, 12)
+    move_to_start_entry(game, STARTMENUITEM_MODS)
     game.press("a", 2, 90)  # Mods: the slots screen
     for _ in range(slot):
         game.press("down", 2, 12)
@@ -202,13 +216,13 @@ def test_equipping_from_the_start_menu_shows_the_box(town_state):
         assert chain(game) == (0, 0)  # unequipping ended the last one
         anim = game.read("wTilesetAnim", 2)
         game.press("b", 2, 200)  # back to the start menu, the overworld redrawn
-        assert at(game, 4, BOX_Y + 1) == TIMES
-        assert [at(game, 4 + i, BOX_Y + 2) for i in range(BAR_WIDTH)] == \
+        assert at(game, BOX_X + 4, BOX_Y + 1) == TIMES
+        assert [at(game, BOX_X + 4 + i, BOX_Y + 2) for i in range(BAR_WIDTH)] == \
             [BAR_TILE + i for i in range(BAR_WIDTH)]
         # regression: the redraw sized the menu box by the mods menu's WRAM and
         # overran the tilemap into the map's (a crash on the next tile animation)
         assert game.read("wTilesetAnim", 2) == anim
-        assert len(visible_entries(game)) == START_MENU_ROWS
+        assert len(visible_entries(game)) == 10
 
         # unequipping hides it again
         game.press("a", 2, 90)  # Mods (the cursor stayed on it)
@@ -217,8 +231,8 @@ def test_equipping_from_the_start_menu_shows_the_box(town_state):
         game.press("a", 2, 60)  # Remove
         assert game.read("wModSlots", 3) == bytes(3)
         game.press("b", 2, 200)
-        assert at(game, 4, BOX_Y + 1) != TIMES
-        assert at(game, 4, BOX_Y + 2) != BAR_TILE
+        assert at(game, BOX_X + 4, BOX_Y + 1) != TIMES
+        assert at(game, BOX_X + 4, BOX_Y + 2) != BAR_TILE
         assert game.read("wTilesetAnim", 2) == anim
 
 
@@ -262,24 +276,25 @@ def test_start_menu_box_shows_the_chain(town_state):
         pals_before = game.read("wBGPals1", 64)
         game.press("start", 2, 60)
         assert game.gb.memory[0xFF4F] & 1 == 0  # VRAM bank 0
-        assert at(game, 4, BOX_Y + 1) == TIMES
-        assert at(game, 5, BOX_Y + 1) == DIGIT_0 + 2
-        assert at(game, 6, BOX_Y + 1) == DIGIT_0 + 3
-        assert [at(game, 4 + i, BOX_Y + 2) for i in range(BAR_WIDTH)] == \
+        assert at(game, BOX_X + 4, BOX_Y + 1) == TIMES
+        assert at(game, BOX_X + 5, BOX_Y + 1) == DIGIT_0 + 2
+        assert at(game, BOX_X + 6, BOX_Y + 1) == DIGIT_0 + 3
+        assert [at(game, BOX_X + 4 + i, BOX_Y + 2) for i in range(BAR_WIDTH)] == \
             [BAR_TILE + i for i in range(BAR_WIDTH)]
-        assert [at(game, 1, BOX_Y + 1), at(game, 2, BOX_Y + 1),
-                at(game, 1, BOX_Y + 2), at(game, 2, BOX_Y + 2)] == \
+        assert [at(game, BOX_X + 1, BOX_Y + 1), at(game, BOX_X + 2, BOX_Y + 1),
+                at(game, BOX_X + 1, BOX_Y + 2), at(game, BOX_X + 2, BOX_Y + 2)] == \
             [ICON_TILE + i for i in range(4)]
         assert any(vram_tile(game, ICON_TILE + i) for i in range(4))
         assert bar_fill(game) == 23 * 4 // 5 - 1  # the outline's left end is black
         # the mini and the bar share a borrowed palette, not the text one
-        pal = attr(game, 1, BOX_Y + 1)
+        pal = attr(game, BOX_X + 1, BOX_Y + 1)
         assert pal != 7
-        assert {attr(game, x, y) for x, y in ((2, BOX_Y + 1), (1, BOX_Y + 2), (2, BOX_Y + 2))} == {pal}
-        assert {attr(game, 4 + i, BOX_Y + 2) for i in range(BAR_WIDTH)} == {pal}
-        assert attr(game, 4, BOX_Y + 1) == 7  # the text
-        # the box sits above the day and time box
-        assert at(game, 0, BOX_Y + 3) != at(game, 0, 14)  # its bottom corner, the other's top
+        assert {attr(game, BOX_X + x, BOX_Y + y)
+                for x, y in ((2, 1), (1, 2), (2, 2))} == {pal}
+        assert {attr(game, BOX_X + 4 + i, BOX_Y + 2) for i in range(BAR_WIDTH)} == {pal}
+        assert attr(game, BOX_X + 4, BOX_Y + 1) == 7  # the text
+        # the box sits top-right (x=10..19, y=0..3) beside the Day/Time box (x=0..9, y=0..3)
+        assert at(game, BOX_X, BOX_Y) == at(game, 0, 0)  # matching top-left corners
 
         game.press("b", 2, 60)
         borrowed = slice(pal * 8, pal * 8 + 8)
@@ -291,9 +306,9 @@ def box_state(game):
     cells' palettes, and the colors of the mini's palette."""
     m = game.gb.memory
     assert m[0xFF4F] & 1 == 0  # VRAM bank 0
-    pal = attr(game, 1, BOX_Y + 1)
+    pal = attr(game, BOX_X + 1, BOX_Y + 1)
     return (b"".join(vram_tile(game, t) for t in SHOWN_TILES),
-            [attr(game, x, BOX_Y + y) for y in (1, 2) for x in range(1, 9)],
+            [attr(game, BOX_X + x, BOX_Y + y) for y in (1, 2) for x in range(1, 9)],
             pal, game.read("wBGPals1", 64)[pal * 8:pal * 8 + 8])
 
 
@@ -309,9 +324,7 @@ def test_box_is_whole_when_a_submenu_fades_back(town_state, entry):
         game.press("start", 2, 60)
         settled = box_state(game)
         assert settled[2] != 7
-        row = visible_entries(game).index(entry)
-        for _ in range(row):
-            game.press("down", 2, 12)
+        move_to_start_entry(game, entry)
         game.press("a", 2, 150)
         fading = []
         game.gb.hook_register(*game.symbol("FadeInPalettes_EnableDynNoApply"),
@@ -338,9 +351,7 @@ def test_borrowed_colors_fade_in_with_the_rest(town_state, entry, tracker):
             game.write("wModSlots", bytes((TRACKER, 0, 0)))
             set_chain(game, MAGIKARP, 23)
         game.press("start", 2, 60)
-        row = visible_entries(game).index(entry)
-        for _ in range(row):
-            game.press("down", 2, 12)
+        move_to_start_entry(game, entry)
         game.press("a", 2, 150)
         fading = []
         game.gb.hook_register(*game.symbol("FadeInPalettes_EnableDynNoApply"),
@@ -375,9 +386,7 @@ def test_submenus_get_the_borrowed_font_slots_back(town_state, entry, tracker):
                 for t in KEPT_TILES]
         game.press("start", 2, 60)
         assert vram_tile(game, VERSION_TILE + VERSION_WIDTH - 1) != font[0xC9 - BAR_TILE]
-        row = visible_entries(game).index(entry)
-        for _ in range(row):
-            game.press("down", 2, 12)
+        move_to_start_entry(game, entry)
         game.press("a", 2, 150)
         # the party menu loads its own "<⁂>" (and beyond)
         kept = KEPT_TILES if entry == 5 else range(BAR_TILE, ICON_TILE)
@@ -390,7 +399,7 @@ def test_start_menu_box_shows_max_and_a_full_bar(town_state):
         game.write("wModSlots", bytes((TRACKER, 0, 0)))
         set_chain(game, MAGIKARP, MAX_CHAIN)
         game.press("start", 2, 60)
-        assert [at(game, 4 + i, BOX_Y + 1) for i in range(3)] == [0x8C, 0xA0, 0xB7]  # "Max"
+        assert [at(game, BOX_X + 4 + i, BOX_Y + 1) for i in range(3)] == [0x8C, 0xA0, 0xB7]  # "Max"
         assert bar_fill(game) == BAR_WIDTH * 8 - 2  # all but the outline's ends
 
 
@@ -399,9 +408,9 @@ def test_start_menu_box_without_a_chain(town_state):
         game.load_state(town_state)
         game.write("wModSlots", bytes((TRACKER, 0, 0)))
         game.press("start", 2, 60)
-        assert at(game, 4, BOX_Y + 1) == TIMES
-        assert at(game, 5, BOX_Y + 1) == DIGIT_0
-        assert at(game, 1, BOX_Y + 1) != ICON_TILE
+        assert at(game, BOX_X + 4, BOX_Y + 1) == TIMES
+        assert at(game, BOX_X + 5, BOX_Y + 1) == DIGIT_0
+        assert at(game, BOX_X + 1, BOX_Y + 1) != ICON_TILE
         assert bar_fill(game) == 0
 
 
@@ -411,5 +420,5 @@ def test_no_box_unequipped(town_state):
         game.write("wModsOwned", bytes((1 << MOD_DEX_TRACKER, 0, 0, 0)))
         set_chain(game, MAGIKARP, 23)
         game.press("start", 2, 60)
-        assert at(game, 4, BOX_Y + 2) != BAR_TILE
-        assert at(game, 4, BOX_Y + 1) != TIMES
+        assert at(game, BOX_X + 4, BOX_Y + 2) != BAR_TILE
+        assert at(game, BOX_X + 4, BOX_Y + 1) != TIMES
