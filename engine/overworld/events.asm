@@ -223,6 +223,7 @@ PlayerEvents:
 
 	xor a
 	ld [wLandmarkSignTimer], a
+	ld [wQuestNotifyID], a
 
 ; Back to the walking sprite for whatever the event does (Polished Crystal).
 	ld a, [wPlayerRunning]

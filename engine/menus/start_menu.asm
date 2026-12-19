@@ -21,8 +21,9 @@ DEF START_MENU_CURSOR_X   EQU START_MENU_X + 1
 	const STARTMENUITEM_WARP     ; 9
 	const STARTMENUITEM_GIVEUP   ; 10
 	const STARTMENUITEM_MODS     ; 11
+	const STARTMENUITEM_QUESTS   ; 12
 if DEF(_DEBUG)
-	const STARTMENUITEM_DEBUG    ; 12
+	const STARTMENUITEM_DEBUG    ; 13
 endc
 
 if DEF(_DEBUG)
@@ -457,6 +458,7 @@ StartMenu::
 	dw StartMenu_Warp,     .WarpString
 	dw StartMenu_GiveUp,   .GiveUpString
 	dw StartMenu_Mods,     .ModsString
+	dw StartMenu_Quests,   .QuestsString
 if DEF(_DEBUG)
 	dw StartMenu_Debug,    .DebugString
 endc
@@ -473,6 +475,7 @@ endc
 .WarpString:     db "Warp@"
 .GiveUpString:   db "Give Up@"
 .ModsString:     db "Mods@"
+.QuestsString:   db "Quests@"
 if DEF(_DEBUG)
 .DebugString:    db "Debug@"
 endc
@@ -583,14 +586,15 @@ endr
 if DEF(_DEBUG)
 	dw .SlotDebug
 endc
-	dw .SlotPokedex
 	dw .SlotPokemon
 	dw .SlotPack
 	dw .SlotPokegear
+	dw .SlotPokedex
 	dw .SlotStatus
+	dw .SlotQuests
+	dw .SlotMods
 	dw .SlotSave
 	dw .SlotOption
-	dw .SlotMods
 	dw .SlotExit
 	assert @ - .SlotEntries == NUM_START_MENU_SLOTS * 2
 
@@ -648,6 +652,10 @@ endc
 	newfarcall AnyModOwned
 	jr z, .locked
 	ld a, STARTMENUITEM_MODS
+	ret
+
+.SlotQuests:
+	ld a, STARTMENUITEM_QUESTS
 	ret
 
 if DEF(_DEBUG)
@@ -1200,6 +1208,13 @@ StartMenu_Mods:
 	ret
 
 .close
+	call CloseSubmenu
+	xor a
+	ret
+
+StartMenu_Quests:
+	call StartMenu_FadeToMenu
+	farcall QuestsMenu
 	call CloseSubmenu
 	xor a
 	ret

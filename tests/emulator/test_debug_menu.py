@@ -13,7 +13,7 @@ DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
 needs_debug_rom = pytest.mark.skipif(not DEBUG_ROM.exists(), reason="debug ROM not built")
 
 STARTMENUITEM_EXIT = 6
-STARTMENUITEM_DEBUG = 12
+STARTMENUITEM_DEBUG = 13
 MOVE_PP, MOVE_LENGTH = 5, 7
 
 

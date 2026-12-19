@@ -143,7 +143,8 @@ wPrevDexEntry:: db
 wDisableTextAcceleration:: db
 wPrevLandmark:: db
 wCurLandmark:: db
-wLandmarkSignTimer:: dw
+wLandmarkSignTimer:: db
+wQuestNotifyID:: db ; 0 = none, 1..255 = (quest ID + 1) pending/showing overworld clear bar
 
 wLinkMode::
 ; a LINK_* value for the link type
@@ -910,6 +911,15 @@ wMemoryGameNumCardsMatched:: db
 NEXTU
 ; unown puzzle
 wPuzzlePieces:: ds 6 * 6
+
+NEXTU
+; quests menu (temporary buffer while QuestsMenu is open; up to 254 quests)
+wQuestsMenuDataStart::
+wQuestsListCount:: db
+wQuestsList:: ds QUEST_MAX_LIST + 1 ; up to 254 quest IDs, $ff terminator
+wQuestsClearedCount:: db
+wQuestsSortMode:: db
+wQuestsMenuDataEnd::
 
 ENDU
 

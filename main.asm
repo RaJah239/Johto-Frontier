@@ -755,6 +755,11 @@ SECTION "Mods", ROMX
 INCLUDE "engine/menus/mods.asm"
 
 
+SECTION "Quests", ROMX
+INCLUDE "data/quests.asm"
+INCLUDE "engine/menus/quests.asm"
+
+
 SECTION "Move Icons", ROMX
 INCLUDE "engine/gfx/move_icons.asm"
 

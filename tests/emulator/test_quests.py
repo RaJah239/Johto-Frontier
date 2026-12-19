@@ -1,0 +1,79 @@
+"""Option A Quest Log menu (empty state with 0 quests defined)."""
+
+from harness import Game
+from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
+
+SCREEN_WIDTH = 20
+STARTMENUITEM_QUESTS = 12
+SET_FLAG = 1
+
+CHAR_A = 0x80
+CHAR_a = 0xA0
+CHAR_0 = 0xF6
+CHAR_SPACE = 0x7F
+CHAR_MAP = {
+    " ": CHAR_SPACE,
+    "/": 0xF3,
+    "[": 0x9E,
+    "]": 0x9F,
+    "!": 0xE7,
+    ".": 0xE8,
+}
+
+
+def encode_text(s):
+    out = []
+    for ch in s:
+        if "A" <= ch <= "Z":
+            out.append(CHAR_A + ord(ch) - ord("A"))
+        elif "a" <= ch <= "z":
+            out.append(CHAR_a + ord(ch) - ord("a"))
+        elif "0" <= ch <= "9":
+            out.append(CHAR_0 + ord(ch) - ord("0"))
+        else:
+            out.append(CHAR_MAP[ch])
+    return bytes(out)
+
+
+def tile_row(game, y):
+    tmap = game.read("wTilemap", SCREEN_WIDTH * 18)
+    return tmap[y * SCREEN_WIDTH:(y + 1) * SCREEN_WIDTH]
+
+
+def open_quests_from_start_menu(game):
+    game.press("start", 2, 60)
+    for _ in range(12):
+        items = game.read("wMenuItemsList", 16)
+        visible = list(items[1:1 + items[0]])
+        cur = game.read("wMenuCursorY")[0] - 1
+        if cur < len(visible) and visible[cur] == STARTMENUITEM_QUESTS:
+            break
+        game.press("down", 2, 12)
+    else:
+        raise AssertionError("STARTMENUITEM_QUESTS not found in Start Menu")
+    game.press("a", 2, 90)
+
+
+def test_quests_menu_empty_state(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        open_quests_from_start_menu(game)
+
+        assert game.read("wQuestsListCount")[0] == 0
+        assert game.read("wQuestsClearedCount")[0] == 0
+        assert encode_text("QUESTS") in tile_row(game, 0)
+        assert encode_text("0/0") in tile_row(game, 0)
+        assert encode_text("No quests yet.") in tile_row(game, 6)
+
+        game.press("b", 2, 60)
+        items = game.read("wMenuItemsList", 16)
+        visible = list(items[1:1 + items[0]])
+        assert STARTMENUITEM_QUESTS in visible
+
+
+def test_event_flag_set_with_no_quests_does_not_notify(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wQuestNotifyID", bytes((0,)))
+        call_rom_routine(game, "EventFlagAction", bc=SET_FLAG << 8, de=1)
+        assert game.read("wQuestNotifyID")[0] == 0

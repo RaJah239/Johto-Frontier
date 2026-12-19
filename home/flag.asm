@@ -24,8 +24,34 @@ ResetFlashIfOutOfCave::
 	ret
 
 EventFlagAction::
+	ld a, b
+	cp SET_FLAG
+	jr z, .set_event
 	ld hl, wEventFlags
-	; fallthrough
+	jr FlagAction
+
+.set_event
+	push de
+	ld b, CHECK_FLAG
+	ld hl, wEventFlags
+	call FlagAction
+	ld a, c
+	pop de
+	and a
+	ret nz ; already set: no 0 -> 1 transition
+	push de
+	ld b, SET_FLAG
+	ld hl, wEventFlags
+	call FlagAction
+	pop de
+	push bc
+	push de
+	push hl
+	farcall OnQuestEventFlagSet
+	pop hl
+	pop de
+	pop bc
+	ret
 
 FlagAction::
 ; Perform action b on bit de in flag array hl.

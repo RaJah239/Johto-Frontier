@@ -10,8 +10,11 @@ from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 
 DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
 
+STARTMENUITEM_SAVE = 4
+STARTMENUITEM_OPTION = 5
 STARTMENUITEM_EXIT = 6
 STARTMENUITEM_MODS = 11
+STARTMENUITEM_QUESTS = 12
 MOD_HEALER_CHARM = 0
 MOD_SHINY_CHARM = 1
 MOD_DEX_TRACKER = 2
@@ -61,7 +64,7 @@ def test_mods_hidden_until_a_mod_is_owned(town_state):
         every_entry(game)
         open_start_menu(game)
         assert STARTMENUITEM_MODS not in visible_entries(game)
-        assert scroll_state(game) == (8, 0)
+        assert scroll_state(game) == (9, 0)
 
 
 def test_mods_sits_above_exit_and_the_menu_scrolls(town_state):
@@ -72,8 +75,8 @@ def test_mods_sits_above_exit_and_the_menu_scrolls(town_state):
         open_start_menu(game)
         entries = visible_entries(game)
         assert len(entries) == START_MENU_ROWS
-        assert entries[-1] == STARTMENUITEM_MODS
-        assert scroll_state(game) == (9, 0)
+        assert entries[-3:] == [STARTMENUITEM_QUESTS, STARTMENUITEM_MODS, STARTMENUITEM_SAVE]
+        assert scroll_state(game) == (10, 0)
         bottom = game.read("wMenuBorderBottomCoord")[0]
         top = game.read("wMenuBorderTopCoord")[0]
         assert tile(game, ARROW_X, bottom) != tile(game, ARROW_X - 6, bottom)  # ▼
@@ -82,19 +85,24 @@ def test_mods_sits_above_exit_and_the_menu_scrolls(town_state):
         for _ in range(START_MENU_ROWS):
             game.press("down", 2, 12)
         entries = visible_entries(game)
-        assert scroll_state(game) == (9, 1)
-        assert entries[-2:] == [STARTMENUITEM_MODS, STARTMENUITEM_EXIT]
+        assert scroll_state(game) == (10, 1)
+        assert entries[-2:] == [STARTMENUITEM_SAVE, STARTMENUITEM_OPTION]
         assert game.read("wMenuCursorY")[0] == START_MENU_ROWS
         assert tile(game, ARROW_X, top) != tile(game, ARROW_X - 2, top)  # ▲
+
+        game.press("down", 2, 12)
+        entries = visible_entries(game)
+        assert scroll_state(game) == (10, 2)
+        assert entries[-2:] == [STARTMENUITEM_OPTION, STARTMENUITEM_EXIT]
         assert tile(game, ARROW_X, bottom) != down_arrow
 
         # down on the last entry wraps to the first page
         game.press("down", 2, 12)
-        assert scroll_state(game) == (9, 0)
+        assert scroll_state(game) == (10, 0)
         assert game.read("wMenuCursorY")[0] == 1
         # up on the first entry wraps to the last one
         game.press("up", 2, 12)
-        assert scroll_state(game) == (9, 1)
+        assert scroll_state(game) == (10, 2)
         assert visible_entries(game)[-1] == STARTMENUITEM_EXIT
         assert game.read("wMenuCursorY")[0] == START_MENU_ROWS
 
@@ -112,7 +120,7 @@ def test_contest_menu_scrolls_with_fewer_rows(town_state):
         game.write("wBugContestMinsRemaining", bytes((20, 0)))
         game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] | 0x04,)))
         open_start_menu(game)
-        assert scroll_state(game) == (8, 0)
+        assert scroll_state(game) == (9, 0)
         assert len(visible_entries(game)) == START_MENU_ROWS - 1
 
 
@@ -122,7 +130,7 @@ def test_equip_and_remove_the_healer_charm_through_the_menus(town_state):
         every_entry(game)
         own_mods(game)
         open_start_menu(game)
-        for _ in range(START_MENU_ROWS - 1):
+        for _ in range(visible_entries(game).index(STARTMENUITEM_MODS)):
             game.press("down", 2, 12)
         assert visible_entries(game)[game.read("wMenuCursorY")[0] - 1] == STARTMENUITEM_MODS
         game.press("a", 2, 90)  # Mods: the slots screen
@@ -138,7 +146,7 @@ def test_equip_and_remove_the_healer_charm_through_the_menus(town_state):
 
         # back out: the start menu reopens on Mods
         game.press("b", 2, 90)
-        assert scroll_state(game) == (9, 0)
+        assert scroll_state(game) == (10, 0)
         assert visible_entries(game)[game.read("wMenuCursorY")[0] - 1] == STARTMENUITEM_MODS
 
 
@@ -148,7 +156,7 @@ MODS_PIPS_X = 15
 
 def open_mod_list(game, slot):
     open_start_menu(game)
-    for _ in range(START_MENU_ROWS - 1):
+    for _ in range(visible_entries(game).index(STARTMENUITEM_MODS)):
         game.press("down", 2, 12)
     game.press("a", 2, 90)  # Mods: the slots screen
     for _ in range(slot):

@@ -8,6 +8,7 @@ DEF MAPSIGNSTAGE_1_SLIDEOLD EQU $63
 DEF MAPSIGNSTAGE_2_LOADGFX  EQU $57
 DEF MAPSIGNSTAGE_3_SLIDEIN  EQU $54
 DEF MAPSIGNSTAGE_4_VISIBLE  EQU $48
+DEF QUEST_NOTIFY_HOLD_END   EQU $23 ; 37 ticks x 8 frames ~= 5s visible hold
 DEF MAPSIGNSTAGE_5_SLIDEOUT EQU $0c
 
 InitMapNameSign::
@@ -32,6 +33,13 @@ InitMapNameSign::
 
 .not_gate
 	farcall MarkPartyAwayFromHome
+	; Changing maps/routes dismisses any active quest clear banner so the map sign takes over cleanly.
+	ld a, [wLandmarkSignTimer]
+	and a
+	jr z, .no_active_quest_banner
+	xor a
+	ld [wQuestNotifyID], a
+.no_active_quest_banner
 	ld hl, wEnteredMapFromContinue
 	bit 1, [hl]
 	res 1, [hl]
@@ -139,7 +147,36 @@ PlaceMapNameSign::
 	ld hl, wLandmarkSignTimer
 	ld a, [hl]
 	and a
+	jr nz, .timer_active
+	ld a, [wQuestNotifyID]
+	and a
 	jr z, .stage_5_sliding_out
+	; Kick off Style 3 quest clear notification bar
+	ld [hl], MAPSIGNSTAGE_2_LOADGFX
+	ld de, SFX_REGISTER_PHONE_NUMBER
+	jmp PlaySFX
+
+.timer_active
+	; Hold Mockup 1 quest clear banner on screen for ~5 seconds (37 ticks x 8 frames)
+	ld a, [wQuestNotifyID]
+	and a
+	jr z, .dec_timer
+	ld a, [hl]
+	cp MAPSIGNSTAGE_4_VISIBLE
+	jr nc, .dec_timer
+	cp MAPSIGNSTAGE_5_SLIDEOUT
+	jr c, .dec_timer
+	ldh a, [hVBlankCounter]
+	and $07
+	jr nz, .graphics_ok
+	ld a, [hl]
+	cp QUEST_NOTIFY_HOLD_END + 1
+	jr nz, .dec_timer
+	ld [hl], MAPSIGNSTAGE_5_SLIDEOUT - 1
+	jr .graphics_ok
+
+.dec_timer
+	ld a, [hl]
 	dec [hl]
 	sub MAPSIGNSTAGE_2_LOADGFX
 	jr nc, .stage_5_sliding_out
@@ -148,10 +185,24 @@ PlaceMapNameSign::
 	ret nc
 	sub MAPSIGNSTAGE_3_SLIDEIN
 	jr c, .graphics_ok
-	jr nz, LoadMapNameSignGFX
+	jr nz, .load_gfx
 	push hl
+	ld a, [wQuestNotifyID]
+	and a
+	jr nz, .draw_quest_bar
 	call InitMapNameFrame
 	call PlaceMapNameCenterAlign
+	jr .transfer_rows
+
+.load_gfx
+	ld a, [wQuestNotifyID]
+	and a
+	jmp nz, LoadQuestNotifyGFX
+	jr LoadMapNameSignGFX
+
+.draw_quest_bar
+	call DrawQuestNotifyBar
+.transfer_rows
 	farcall HDMATransfer_OnlyTopFourRows
 	pop hl
 
@@ -177,14 +228,43 @@ PlaceMapNameSign::
 .got_value
 	ldh [rWY], a
 	ldh [hWY], a
-;	ld a, RETI_INSTRUCTION
-;	ld [hFunctionInstruction], a
-;	xor a
-;	ldh [hLCDCPointer], a
-;	ret
-	sub SCREEN_HEIGHT_PX
-	ret nz
+	cp SCREEN_HEIGHT_PX
+	jr c, .maybe_clip_sprites
+	xor a
 	ldh [hLCDCPointer], a
+	ld a, [wLandmarkSignTimer]
+	and a
+	ret nz
+	ld a, [wQuestNotifyID]
+	and a
+	ret z
+	xor a
+	ld [wQuestNotifyID], a
+	jmp RestoreQuestNotifyTextPal
+
+.maybe_clip_sprites
+	; Keep sprites behind the Quest Clear textbox while it is visible
+	ld b, a ; b = current rWY
+	ld a, [wQuestNotifyID]
+	and a
+	ret z
+	ld a, b
+	add 9 ; OAM_Y = screen_y + 16; bottom of 8px tile enters rWY when OAM_Y >= rWY + 9
+	ld b, a
+	ld hl, wShadowOAM
+	ld c, OAM_COUNT
+	ld de, OBJ_SIZE
+.clip_loop
+	ld a, [hl]
+	and a
+	jr z, .clip_next
+	cp b
+	jr c, .clip_next
+	ld [hl], 0
+.clip_next
+	add hl, de
+	dec c
+	jr nz, .clip_loop
 	ret
 
 LoadMapNameSignGFX:
@@ -241,6 +321,128 @@ LoadMapNameSignGFX:
 
 	assert BANK(wWeatherFadeStartBGPals) == BANK(wBGPals1), \
 		"LoadMapNameSignGFX copies between wBGPals1 and wWeatherFadeStartBGPals"
+
+LoadQuestNotifyGFX:
+; Load the active textbox frame tiles (wTextboxFrame) into the sign tile slot
+; ($c1..$c6 in vTiles0, safe from overworld sprites) and apply the dark-slate palette.
+	ld a, $90
+	ldh [rWY], a
+	ldh [hWY], a
+	ld a, [wTextboxFrame]
+	maskbits NUM_FRAMES
+	ld bc, TEXTBOX_FRAME_TILES * LEN_1BPP_TILE
+	ld hl, Frames
+	call AddNTimes
+	ld d, h
+	ld e, l
+	ld hl, vTiles0 tile (MAP_NAME_SIGN_START + 1)
+	lb bc, BANK(Frames), TEXTBOX_FRAME_TILES
+	call Get1bpp
+	ld hl, .Palette
+	jr ApplyQuestNotifyPal
+
+.Palette:
+	RGB 04, 06, 10
+	RGB 04, 06, 10
+	RGB 31, 25, 04
+	RGB 31, 31, 31
+
+RestoreQuestNotifyTextPal:
+; Restore standard white-background text palette after the bar slides out.
+	ld hl, QuestNotifyWhiteTextPal
+ApplyQuestNotifyPal:
+	ld bc, 1 palettes
+	ld de, wBGPals1 palette PAL_BG_TEXT
+	call FarCopyColorWRAM
+	ldh a, [hCGB]
+	and a
+	jmp z, SetDefaultBGPAndOBP
+	ld a, [wWeatherFlags]
+	bit WEATHER_FADE_ACTIVE_F, a
+	jmp z, SetDefaultBGPAndOBP
+	ld hl, wBGPals1 palette PAL_BG_TEXT
+	ld de, wBGPals2 palette PAL_BG_TEXT
+	ld bc, 1 palettes
+	call FarCopyColorWRAM
+	ld hl, wBGPals1 palette PAL_BG_TEXT
+	ld de, wWeatherFadeStartBGPals palette PAL_BG_TEXT
+	ld bc, 1 palettes
+	ld a, BANK(wWeatherFadeStartBGPals)
+	call FarCopyWRAM
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
+QuestNotifyWhiteTextPal:
+	RGB 31, 31, 31
+	RGB 21, 21, 21
+	RGB 11, 11, 11
+	RGB 00, 00, 00
+
+DrawQuestNotifyBar:
+; Draw Mockup 1 (3-row titled textbox frame using MAP_NAME_SIGN_START + 1..6):
+;   Row 0: "┌── QUEST CLEAR! ──┐"
+;   Row 1: "│   Red Gyarados   │"
+;   Row 2: "└──────────────────┘"
+	hlcoord 0, 0, wAttrmap
+	lb bc, 3, SCREEN_WIDTH
+	call InitMapSignAttrmap
+	; Row 0: top border (┌, 18 x ─, ┐)
+	hlcoord 0, 0
+	ld a, MAP_NAME_SIGN_START + 1
+	ld [hli], a
+	ld a, MAP_NAME_SIGN_START + 2
+	ld c, SCREEN_WIDTH - 2
+.top_loop
+	ld [hli], a
+	dec c
+	jr nz, .top_loop
+	ld a, MAP_NAME_SIGN_START + 3
+	ld [hli], a
+	; Row 1: middle (│, 18 x solid fill, │)
+	ld a, MAP_NAME_SIGN_START + 4
+	ld [hli], a
+	ld a, MAP_NAME_SIGN_START + 13
+	ld c, SCREEN_WIDTH - 2
+.mid_loop
+	ld [hli], a
+	dec c
+	jr nz, .mid_loop
+	ld a, MAP_NAME_SIGN_START + 4
+	ld [hli], a
+	; Row 2: bottom border (└, 18 x ─, ┘)
+	ld a, MAP_NAME_SIGN_START + 5
+	ld [hli], a
+	ld a, MAP_NAME_SIGN_START + 2
+	ld c, SCREEN_WIDTH - 2
+.bot_loop
+	ld [hli], a
+	dec c
+	jr nz, .bot_loop
+	ld a, MAP_NAME_SIGN_START + 6
+	ld [hl], a
+
+	hlcoord 3, 0
+	ld de, .HeaderString
+	call PlaceString
+	ld a, [wQuestNotifyID]
+	dec a
+	ld e, a
+	farcall Quests_CopyNameToBuffer
+	call PlaceMapNameCenterAlign.GetNameLength
+	ld a, SCREEN_WIDTH - 2
+	sub c
+	srl a
+	inc a ; +1 for left border
+	ld b, 0
+	ld c, a
+	hlcoord 0, 1
+	add hl, bc
+	ld de, wStringBuffer1
+	jmp PlaceString
+
+.HeaderString:
+	db " QUEST CLEAR! @"
 
 SignPals:
 	table_width 1 palettes, SignPals
