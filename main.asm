@@ -780,6 +780,7 @@ INCLUDE "engine/events/nature_changer.asm"
 
 SECTION "Wild Area Special Moves", ROMX
 INCLUDE "engine/battle/wild_area_special_moves.asm"
+INCLUDE "engine/events/wild_area_special_moves_menu.asm"
 INCLUDE "data/wild/area_special_moves.asm"
 
 

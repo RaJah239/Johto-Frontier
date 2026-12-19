@@ -6,7 +6,7 @@ import pytest
 
 from harness import Game
 from opening import reach_town
-from test_battle import call_rom_routine
+from test_battle import call_rom_routine, queue_warp
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -16,6 +16,8 @@ TRAINER_BATTLE = 2
 RUINS_OF_ALPH_OUTSIDE = (3, 22)
 RUINS_OF_ALPH_INNER_CHAMBER = (3, 27)
 ROUTE_1 = (15, 3)
+ECRUTEAK_POKECENTER_1F = (4, 3)
+SCREEN_WIDTH = 20
 
 
 def _parse_const(rel_path: str, name: str) -> int:
@@ -139,3 +141,68 @@ def test_apply_special_move_shift_duplicate_and_mode_guards(town_state):
             game.write("wEnemyMonMoves", bytes(initial))
             call_rom_routine(game, "ApplyWildAreaSpecialMove")
             assert list(game.read("wEnemyMonMoves", 4)) == initial
+
+
+def _encode_text(text: str) -> bytes:
+    out = bytearray()
+    for ch in text:
+        if "A" <= ch <= "Z":
+            out.append(0x80 + ord(ch) - ord("A"))
+        elif "a" <= ch <= "z":
+            out.append(0xA0 + ord(ch) - ord("a"))
+        elif ch == " ":
+            out.append(0x7F)
+        elif ch == ":":
+            out.append(0x9C)
+        else:
+            raise ValueError(f"Unsupported char {ch!r}")
+    return bytes(out)
+
+
+def _tilemap_at(game, x, y, length):
+    bank, base = game.symbol("wTilemap")
+    addr = base + y * SCREEN_WIDTH + x
+    return bytes(game.gb.memory[bank, addr + i] for i in range(length))
+
+
+def test_ecruteak_pokecenter_scientist_wild_area_special_moves_menu(town_state):
+    """Ecruteak Pokecenter Scientist opens WildAreaSpecialMovesMenu showing
+    landmarks in the scrolling list and species/move in the detail box."""
+    with Game() as game:
+        game.load_state(town_state)
+        group, number = ECRUTEAK_POKECENTER_1F
+        queue_warp(game, group, number, 5, 4)
+        game.tick(300)
+        assert game.read("wMapGroup", 2) == bytes((group, number))
+        game.press("up", 2, 15)
+
+        # Talk -> intro text (cont, para, waitbutton) -> WildAreaSpecialMovesMenu
+        game.press("a", 2, 60)
+        game.press("a", 2, 60)
+        game.press("a", 2, 60)
+        game.press("a", 2, 60)
+
+        # Verify title box, list rows, and detail box for Ruins Of Alph / Eevee / Growth
+        assert _tilemap_at(game, 1, 1, 18) == _encode_text("WILD SPECIAL MOVES")
+        assert _tilemap_at(game, 2, 4, 13) == _encode_text("Ruins Of Alph")
+        assert _tilemap_at(game, 2, 6, 6) == _encode_text("Cancel")
+        assert _tilemap_at(game, 1, 15, 5) == _encode_text("Eevee")
+        assert _tilemap_at(game, 1, 16, 12) == _encode_text("Move: Growth")
+
+        # Pressing A on an entry keeps the browser open
+        game.press("a", 2, 30)
+        assert _tilemap_at(game, 1, 1, 18) == _encode_text("WILD SPECIAL MOVES")
+
+        # Moving down to Cancel clears the detail box
+        game.press("down", 2, 30)
+        assert _tilemap_at(game, 1, 15, 18) == b"\x7f" * 18
+        assert _tilemap_at(game, 1, 16, 18) == b"\x7f" * 18
+
+        # Moving back up restores the entry details
+        game.press("up", 2, 30)
+        assert _tilemap_at(game, 1, 15, 5) == _encode_text("Eevee")
+        assert _tilemap_at(game, 1, 16, 12) == _encode_text("Move: Growth")
+
+        # Pressing B exits cleanly and restores the overworld
+        game.press("b", 2, 60)
+        assert _tilemap_at(game, 1, 1, 18) != _encode_text("WILD SPECIAL MOVES")

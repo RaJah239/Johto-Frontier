@@ -14,6 +14,7 @@ EcruteakPokecenter1F_MapEvents:
 	object_event  7,  6, SPRITE_POKEFAN_M, SPRITEMOVEDATA_SPINRANDOM_FAST, 0, 0, -1, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, EcruteakPokecenter1FPokefanMText, -1
 	object_event  1,  4, SPRITE_COOLTRAINER_F, SPRITEMOVEDATA_SPINRANDOM_SLOW, 0, 0, -1, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, EcruteakPokecenter1FCooltrainerFText, -1
 	object_event  7,  1, SPRITE_GYM_GUIDE, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_COMMAND, jumptextfaceplayer, EcruteakPokecenter1FGymGuideText, -1
+	object_event  5,  3, SPRITE_SCIENTIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, EcruteakPokecenter1FScientistScript, -1
 
 	object_const_def
 	const ECRUTEAKPOKECENTER1F_NURSE
@@ -21,6 +22,7 @@ EcruteakPokecenter1F_MapEvents:
 	const ECRUTEAKPOKECENTER1F_POKEFAN_M
 	const ECRUTEAKPOKECENTER1F_COOLTRAINER_F
 	const ECRUTEAKPOKECENTER1F_GYM_GUIDE
+	const ECRUTEAKPOKECENTER1F_SCIENTIST
 
 EcruteakPokecenter1F_MapScripts:
 	def_scene_scripts
@@ -52,4 +54,21 @@ EcruteakPokecenter1FGymGuideText:
 
 	para "It must be a sight"
 	line "to behold!"
+	done
+
+EcruteakPokecenter1FScientistScript:
+	faceplayeropentext
+	writetext EcruteakPokecenter1FScientistText
+	waitbutton
+	special WildAreaSpecialMovesMenu
+	closetext
+	end
+
+EcruteakPokecenter1FScientistText:
+	text "Some wild #mon"
+	line "know special moves"
+	cont "in certain areas!"
+
+	para "Take a look at my"
+	line "field notes."
 	done

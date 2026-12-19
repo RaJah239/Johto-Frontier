@@ -147,6 +147,7 @@ SpecialsPointers::
 	add_special ChangeHiddenPowerType
 	add_special CheckHiddenPowerType
 	add_special ChangeMonNature
+	add_special WildAreaSpecialMovesMenu
 
 if DEF(_DEBUG)
 	add_special SetAllUnownCaught
