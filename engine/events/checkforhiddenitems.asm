@@ -174,23 +174,8 @@ CheckForHiddenItems:
 
 RockItemEncounter:
 	ld hl, .RockItems
-	call Random
-.loop
-	sub [hl]
-	jr c, .ok
-	inc hl
-	inc hl
-	jr .loop
+	jr RollEncounterItem
 
-.ok
-	ld a, [hli]
-	inc a
-	jr z, .done
-	ld a, [hli]
-.done
-	ld [wScriptVar], a
-	ret
-	
 .RockItems:
 	db 1, MAX_REVIVE
 	db 4, NUGGET
@@ -207,34 +192,9 @@ RockItemEncounter:
 	db -1
 
 HeadbuttItemEncounter:
-	ld a, [wBattleResult]
-	and ~BATTLERESULT_BITMASK
-	cp WIN
-	jr nz, .no_item
-
 	ld hl, .HeadbuttItems
-	call Random
-.loop
-	sub [hl]
-	jr c, .ok
-	inc hl
-	inc hl
-	jr .loop
+	jr BattleWinItemEncounter
 
-.ok
-	ld a, [hli]
-	inc a
-	jr z, .done
-	ld a, [hli]
-.done
-	ld [wScriptVar], a
-	ret
-
-.no_item
-	xor a
-	ld [wScriptVar], a
-	ret
-	
 .HeadbuttItems:
 	db 5, GOLD_LEAF
 	db 13, SILVER_LEAF
@@ -242,23 +202,8 @@ HeadbuttItemEncounter:
 
 FishingtItemEncounter:
 	ld hl, .FishingItems
-	call Random
-.loop
-	sub [hl]
-	jr c, .ok
-	inc hl
-	inc hl
-	jr .loop
+	jr BattleWinItemEncounter
 
-.ok
-	ld a, [hli]
-	inc a
-	jr z, .done
-	ld a, [hli]
-.done
-	ld [wScriptVar], a
-	ret
-	
 .FishingItems:
 	db 5, MYSTIC_WATER
 	db 5, DRAGON_FANG
@@ -268,3 +213,30 @@ FishingtItemEncounter:
 	db 25, PEARL
 	db 10, BIG_PEARL
 	db -1
+
+BattleWinItemEncounter:
+	ld a, [wBattleResult]
+	and ~BATTLERESULT_BITMASK
+	cp WIN
+	jr z, RollEncounterItem
+	xor a
+	ld [wScriptVar], a
+	ret
+
+RollEncounterItem:
+	call Random
+.loop
+	sub [hl]
+	jr c, .ok
+	inc hl
+	inc hl
+	jr .loop
+
+.ok
+	ld a, [hli]
+	inc a
+	jr z, .done
+	ld a, [hli]
+.done
+	ld [wScriptVar], a
+	ret
