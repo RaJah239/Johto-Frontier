@@ -1,6 +1,7 @@
 ; Quest IDs (indexes into QuestTable in data/quests.asm).
 ; Supports up to 254 quests ($ff is the ScrollingMenu list terminator).
 	const_def
+	const QUEST_HEAL_MOOMOO
 DEF NUM_QUESTS EQU const_value
 	assert NUM_QUESTS <= 254, "ScrollingMenu supports at most 254 quests"
 

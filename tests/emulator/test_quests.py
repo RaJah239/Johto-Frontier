@@ -77,3 +77,47 @@ def test_event_flag_set_with_no_quests_does_not_notify(town_state):
         game.write("wQuestNotifyID", bytes((0,)))
         call_rom_routine(game, "EventFlagAction", bc=SET_FLAG << 8, de=1)
         assert game.read("wQuestNotifyID")[0] == 0
+
+
+EVENT_HEALED_MOOMOO = 50
+EVENT_TALKED_TO_FARMER_ABOUT_MOOMOO = 52
+
+
+def set_event_flag(game, flag):
+    bank, addr = game.symbol("wEventFlags")
+    offset = flag >> 3
+    bit = 1 << (flag & 7)
+    game.gb.memory[bank, addr + offset] |= bit
+
+
+def test_heal_moomoo_quest_unlock_and_clear(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        set_event_flag(game, EVENT_TALKED_TO_FARMER_ABOUT_MOOMOO)
+        open_quests_from_start_menu(game)
+
+        assert game.read("wQuestsListCount")[0] == 1
+        assert game.read("wQuestsClearedCount")[0] == 0
+        assert encode_text("0/1") in tile_row(game, 0)
+        assert encode_text("Heal Moomoo") in tile_row(game, 2)
+        assert encode_text("Feed Moomoo at") in tile_row(game, 13)
+        assert encode_text("CLEAR") not in tile_row(game, 1)
+
+        game.press("b", 2, 60)
+        game.write("wQuestNotifyID", bytes((0,)))
+        call_rom_routine(
+            game, "EventFlagAction", bc=SET_FLAG << 8, de=EVENT_HEALED_MOOMOO
+        )
+        assert game.read("wQuestNotifyID")[0] == 1
+
+    with Game() as game:
+        game.load_state(town_state)
+        set_event_flag(game, EVENT_TALKED_TO_FARMER_ABOUT_MOOMOO)
+        set_event_flag(game, EVENT_HEALED_MOOMOO)
+        open_quests_from_start_menu(game)
+
+        assert game.read("wQuestsListCount")[0] == 1
+        assert game.read("wQuestsClearedCount")[0] == 1
+        assert encode_text("1/1") in tile_row(game, 0)
+        assert encode_text("Heal Moomoo") in tile_row(game, 2)
+        assert encode_text("CLEAR") in tile_row(game, 1)
