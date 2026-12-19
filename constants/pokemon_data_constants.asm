@@ -253,6 +253,32 @@ assert EGG_SHINY_NUMERATOR << NUM_EGG_SHINY_BOOSTS < $100, "egg shiny boosts ove
 
 ; caught data
 
+; MON_CAUGHTBALL holds a caught ball number in bits 4-0, not an item id, so
+; bits 7-5 are free (see engine/pokemon/caught_ball.asm).
+; Order matches gfx/stats/caught_balls.png (CAUGHT_POKE_BALL = 1 -> tile group 0).
+DEF CAUGHT_BALL_MASK EQU %00011111
+	const_def
+	const CAUGHT_BALL_NONE      ; 00
+	const CAUGHT_POKE_BALL      ; 01
+	const CAUGHT_GREAT_BALL     ; 02
+	const CAUGHT_ULTRA_BALL     ; 03
+	const CAUGHT_MASTER_BALL    ; 04
+	const CAUGHT_LEVEL_BALL     ; 05
+	const CAUGHT_LURE_BALL      ; 06
+	const CAUGHT_MOON_BALL      ; 07
+	const CAUGHT_FRIEND_BALL    ; 08
+	const CAUGHT_FAST_BALL      ; 09
+	const CAUGHT_HEAVY_BALL     ; 0a
+	const CAUGHT_LOVE_BALL      ; 0b
+	const CAUGHT_PARK_BALL      ; 0c
+	const CAUGHT_SHINY_BALL     ; 0d
+	const CAUGHT_PREMIER_BALL   ; 0e
+	const CAUGHT_GAUNTLET_BALL  ; 0f
+DEF NUM_CAUGHT_BALLS EQU const_value
+assert NUM_CAUGHT_BALLS <= CAUGHT_BALL_MASK + 1
+
+DEF CAUGHT_BALL_DEFAULT EQU CAUGHT_POKE_BALL
+
 DEF CAUGHT_TIME_MASK  EQU %11000000 ; stored in bits 6-7 of MON_AWAY / MON_CAUGHTTIME
 assert (1 << MON_AWAY_F) & CAUGHT_TIME_MASK == 0
 assert MON_NATURE_MASK & CAUGHT_TIME_MASK == 0

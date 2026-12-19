@@ -1094,8 +1094,9 @@ TradeAnim_DropBall:
 	ret
 
 TradeAnim_LoadBall:
-; a = ball item: its graphics as the trade ball's tiles and its Bag icon
+; a = CaughtBall byte: its graphics as the trade ball's tiles and its Bag icon
 ; colors in OBJ palette 0 (anything that isn't a ball: a Poke Ball)
+	newfarcall CaughtBallNumberToItem
 	ld de, vTiles0 tile $62
 	farjp LoadTradeBall
 

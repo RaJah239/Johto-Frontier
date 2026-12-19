@@ -270,6 +270,7 @@ DoNPCTrade:
 	call Trade_GetAttributeOfLastPartymon
 	pop hl
 	ld a, [hl]
+	newfarcall CaughtBallItemToNumber
 	ld [de], a
 	ld [wOTTrademonCaughtBall], a
 

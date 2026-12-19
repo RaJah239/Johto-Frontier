@@ -521,7 +521,7 @@ SetLastPartyMonGauntletBall:
 	dec a
 	ld hl, wPartyMon1CaughtBall
 	call GetPartyLocation
-	ld [hl], GAUNTLET_BALL
+	ld [hl], CAUGHT_GAUNTLET_BALL
 	ret
 
 ResetPartyToEmpty:

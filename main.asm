@@ -784,6 +784,10 @@ INCLUDE "engine/events/wild_area_special_moves_menu.asm"
 INCLUDE "data/wild/area_special_moves.asm"
 
 
+SECTION "Caught Ball", ROMX
+INCLUDE "engine/pokemon/caught_ball.asm"
+
+
 if DEF(_DEBUG)
 SECTION "Debug Menu", ROMX
 INCLUDE "engine/menus/debug_menu.asm"

@@ -613,23 +613,16 @@ DEF STATS_BALL_PAL  EQU 7   ; see _CGB_StatsScreenHPPals
 
 LoadStatsScreenCaughtBall::
 	ld a, [wTempMonCaughtBall]
-	ld hl, CaughtBallTiles
-.loop
-	ld b, [hl]
-	inc b ; -1: end of the list
-	jr z, .not_a_ball
-	cp [hl]
-	inc hl
-	jr z, .found
-	inc hl
-	jr .loop
-
-.not_a_ball
-	ld a, POKE_BALL
-	ld hl, CaughtBallTiles + 1
-.found
+	and CAUGHT_BALL_MASK
+	jr z, .default
+	cp NUM_CAUGHT_BALLS
+	jr c, .valid
+.default
+	ld a, CAUGHT_BALL_DEFAULT
+.valid
 	push af
-	ld l, [hl]
+	dec a ; CAUGHT_POKE_BALL (1) -> tile group 0 in CaughtBallsGFX
+	ld l, a
 	ld h, 0
 	add hl, hl
 	add hl, hl
@@ -655,28 +648,10 @@ LoadStatsScreenCaughtBall::
 	inc a
 	ld [hl], a
 	pop af
+	newfarcall CaughtBallNumberToItem
 	call GetItemIconColors
 	ld e, STATS_BALL_PAL
 	jmp LoadItemIconPalette
-
-CaughtBallTiles:
-; ball item, ball (4 tiles each) in CaughtBallsGFX
-	db POKE_BALL,   0
-	db GREAT_BALL,  1
-	db ULTRA_BALL,  2
-	db MASTER_BALL, 3
-	db LEVEL_BALL,  4
-	db LURE_BALL,   5
-	db MOON_BALL,   6
-	db FRIEND_BALL, 7
-	db FAST_BALL,   8
-	db HEAVY_BALL,  9
-	db LOVE_BALL,  10
-	db PARK_BALL,  11
-	db SHINY_BALL, 12
-	db PREMIER_BALL, 13
-	db GAUNTLET_BALL, 14
-	db -1 ; end
 
 CaughtBallsGFX:
 INCBIN "gfx/stats/caught_balls.2bpp"

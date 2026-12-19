@@ -658,6 +658,7 @@ ENDC
 	ld hl, wPartyMon1CaughtBall
 	call GetPartyLocation
 	ld a, [wCurItem]
+	newfarcall CaughtBallItemToNumber
 	ld [hl], a
 
 	ld a, [wCurItem]
@@ -720,6 +721,7 @@ ENDC
 	predef SendMonIntoBox
 
 	ld a, [wCurItem]
+	newfarcall CaughtBallItemToNumber
 	ld [wBufferMonCaughtBall], a
 	farcall SetBoxMonCaughtData
 
