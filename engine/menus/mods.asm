@@ -1182,7 +1182,7 @@ ModDescriptions:
 	next "Values in battle.@"
 	db   "Every fishing rod"
 	next "always gets bites.@"
-	db   "5% chance to find"
+	db   "5<%> chance to find"
 	next "loot on wild KO.@"
 
 ModConflicts:
