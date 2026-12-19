@@ -128,12 +128,12 @@ def test_equip_and_remove_the_healer_charm_through_the_menus(town_state):
         game.press("a", 2, 90)  # slot 1: the mod list
         game.press("a", 2, 30)  # Healer Charm
         game.press("a", 2, 60)  # Equip
-        assert game.read("wModSlots", 3) == bytes((MOD_HEALER_CHARM + 1, 0, 0))
+        assert game.read("wModSlots", 4) == bytes((MOD_HEALER_CHARM + 1, 0, 0, 0))
 
         game.press("a", 2, 90)  # slot 1 again
         game.press("a", 2, 30)  # Healer Charm
         game.press("a", 2, 60)  # Remove
-        assert game.read("wModSlots", 3) == bytes(3)
+        assert game.read("wModSlots", 4) == bytes(4)
 
         # back out: the start menu reopens on Mods
         game.press("b", 2, 90)
@@ -142,7 +142,7 @@ def test_equip_and_remove_the_healer_charm_through_the_menus(town_state):
 
 
 MODS_PIP_EQUIPPED, MODS_PIP_EMPTY, MODS_BAR_TILE = 0x78, 0x79, 0x7A
-MODS_PIPS_X = 16
+MODS_PIPS_X = 15
 
 
 def open_mod_list(game, slot):
@@ -165,18 +165,18 @@ def test_every_slot_is_open_without_badges(town_state):
         game.write("wJohtoBadges", b"\x00\x00")
         every_entry(game)
         own_mods(game)
-        open_mod_list(game, 2)  # slot 3
-        assert pips(game) == [MODS_PIP_EMPTY] * 3 + [MODS_BAR_TILE]
+        open_mod_list(game, 3)  # slot 4
+        assert pips(game) == [MODS_PIP_EMPTY] * 4 + [MODS_BAR_TILE]
         game.press("a", 2, 30)  # Healer Charm
         game.press("a", 2, 60)  # Equip
-        assert game.read("wModSlots", 3) == bytes((0, 0, MOD_HEALER_CHARM + 1))
+        assert game.read("wModSlots", 4) == bytes((0, 0, 0, MOD_HEALER_CHARM + 1))
 
-        # equipping it in slot 2 takes it out of slot 3
+        # equipping it in slot 3 takes it out of slot 4
         game.press("up", 2, 12)
         game.press("a", 2, 90)
         game.press("a", 2, 30)
         game.press("a", 2, 60)
-        assert game.read("wModSlots", 3) == bytes((0, MOD_HEALER_CHARM + 1, 0))
+        assert game.read("wModSlots", 4) == bytes((0, 0, MOD_HEALER_CHARM + 1, 0))
 
 
 def test_mod_list_shows_a_pip_per_slot(town_state):
@@ -184,9 +184,10 @@ def test_mod_list_shows_a_pip_per_slot(town_state):
         game.load_state(town_state)
         every_entry(game)
         own_mods(game)
-        game.write("wModSlots", bytes((MOD_HEALER_CHARM + 1, 0, 0)))
+        game.write("wModSlots", bytes((MOD_HEALER_CHARM + 1, 0, 0, 0)))
         open_mod_list(game, 1)
-        assert pips(game) == [MODS_PIP_EQUIPPED, MODS_PIP_EMPTY, MODS_PIP_EMPTY, MODS_BAR_TILE]
+        assert pips(game) == [MODS_PIP_EQUIPPED, MODS_PIP_EMPTY, MODS_PIP_EMPTY,
+                              MODS_PIP_EMPTY, MODS_BAR_TILE]
 
 
 def test_equip_the_shiny_charm_beside_the_healer_charm(town_state):
@@ -194,13 +195,13 @@ def test_equip_the_shiny_charm_beside_the_healer_charm(town_state):
         game.load_state(town_state)
         every_entry(game)
         own_mods(game, 1 << MOD_HEALER_CHARM | 1 << MOD_SHINY_CHARM)
-        game.write("wModSlots", bytes((MOD_HEALER_CHARM + 1, 0, 0)))
+        game.write("wModSlots", bytes((MOD_HEALER_CHARM + 1, 0, 0, 0)))
         open_mod_list(game, 1)  # slot 2
         assert list(game.read("wModsList", 3)) == [MOD_HEALER_CHARM, MOD_SHINY_CHARM, 0xFF]
         game.press("down", 2, 30)  # Shiny Charm
         game.press("a", 2, 30)
         game.press("a", 2, 60)  # Equip
-        assert game.read("wModSlots", 3) == bytes((MOD_HEALER_CHARM + 1, MOD_SHINY_CHARM + 1, 0))
+        assert game.read("wModSlots", 4) == bytes((MOD_HEALER_CHARM + 1, MOD_SHINY_CHARM + 1, 0, 0))
 
 
 START_MENU_CURSOR_X = 11
@@ -246,13 +247,13 @@ def test_slot_icons_have_no_corner_pixels(town_state):
         every_entry(game)
         own_mods(game)
         # the menus never equip one mod twice: this fills every slot at once
-        game.write("wModSlots", bytes((MOD_HEALER_CHARM + 1,) * 3))
+        game.write("wModSlots", bytes((MOD_HEALER_CHARM + 1,) * 4))
         open_start_menu(game)
         for _ in range(START_MENU_ROWS - 1):
             game.press("down", 2, 12)
         game.press("a", 2, 90)  # Mods: the slots screen
         assert game.gb.memory[0xFF4F] & 1 == 0  # VRAM bank 0
-        for slot in range(3):
+        for slot in range(4):
             base = 0x9000 + (MODS_ICON_TILE + slot * 9) * 16
             icon = bytes(game.gb.memory[base:base + 9 * 16])
             assert any(icon), slot
@@ -293,11 +294,16 @@ def test_slot_icons_are_the_mods_own_graphics(town_state):
     with Game() as game:
         game.load_state(town_state)
         every_entry(game)
-        own_mods(game, 1 << MOD_HEALER_CHARM | 1 << MOD_SHINY_CHARM | 1 << MOD_DEX_TRACKER)
-        # the second entry checks the table's stride
+        own_mods(game, 1 << MOD_HEALER_CHARM | 1 << MOD_SHINY_CHARM
+                 | 1 << MOD_DEX_TRACKER | 1 << MOD_AMBROSIA)
+        # the second entry checks the table's stride; all 4 slots fit on screen
         game.write("wModSlots", bytes((MOD_SHINY_CHARM + 1, MOD_HEALER_CHARM + 1,
-                                       MOD_DEX_TRACKER + 1)))
-        check_slot_icons(game, (MOD_SHINY_CHARM, MOD_HEALER_CHARM, MOD_DEX_TRACKER))
+                                       MOD_DEX_TRACKER + 1, MOD_AMBROSIA + 1)))
+        check_slot_icons(game, (MOD_SHINY_CHARM, MOD_HEALER_CHARM,
+                                MOD_DEX_TRACKER, MOD_AMBROSIA))
+        # slot 4's bottom icon row (row 12) sits right above the shared divider (row 13)
+        assert tile(game, 2, 12) == MODS_ICON_TILE + 3 * 9 + 6
+        assert tile(game, 0, 13) == tile(game, 0, 0)  # top-left corner of the description box
 
 
 def test_ambrosia_slot_icon(town_state):
@@ -360,7 +366,7 @@ def check_slot_icons(game, slots):
     for _ in range(START_MENU_ROWS - 1):
         game.press("down", 2, 12)
     game.press("a", 2, 90)  # Mods: the slots screen
-    pals = game.read("wBGPals1", 8 * 4)
+    pals = game.read("wBGPals1", 8 * 5)
     for slot, mod in enumerate(slots):
         if mod is None:
             continue

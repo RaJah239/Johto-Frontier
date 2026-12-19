@@ -71,11 +71,11 @@ OTHER = MOD_HEALER_CHARM + 1
 
 
 @pytest.mark.parametrize("slots, numerator", [
-    ((0, 0, 0), SHINY_NUMERATOR),
-    ((OTHER, 0, 0), SHINY_NUMERATOR),
-    ((CHARM, 0, 0), 2 * SHINY_NUMERATOR),
-    ((OTHER, 0, CHARM), 2 * SHINY_NUMERATOR),
-], ids=["not-equipped", "other-mod", "charm-slot-1", "charm-slot-3"])
+    ((0, 0, 0, 0), SHINY_NUMERATOR),
+    ((OTHER, 0, 0, 0), SHINY_NUMERATOR),
+    ((CHARM, 0, 0, 0), 2 * SHINY_NUMERATOR),
+    ((OTHER, 0, 0, CHARM), 2 * SHINY_NUMERATOR),
+], ids=["not-equipped", "other-mod", "charm-slot-1", "charm-slot-4"])
 def test_roll_odds_are_numerator_over_4096(town_state, slots, numerator):
     with Game() as game:
         game.load_state(town_state)

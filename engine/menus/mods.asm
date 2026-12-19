@@ -4,12 +4,14 @@
 ; Overworld and battle code checks an equipped mod with CheckMod.
 
 ; the slots screen
-DEF MODS_SLOT_TOP      EQU 2 ; the first slot's icon row
+DEF MODS_SLOT_TOP      EQU 1 ; the first slot's icon row
 DEF MODS_SLOT_ROWS     EQU 3 ; rows per slot
 DEF MODS_ICON_X        EQU 2
 DEF MODS_NAME_X        EQU 6
 DEF MODS_ICON_TILE     EQU $40 ; vTiles2: 3x3 tiles per slot
-DEF PAL_MODS_SLOT1     EQU 1 ; BG palettes 1-3: the slots' icons
+DEF PAL_MODS_SLOT1     EQU 1 ; BG palettes 1-4: the slots' icons
+	assert MODS_ICON_TILE + MAX_MOD_SLOTS * 9 <= $79 ; before textbox frame
+	assert PAL_MODS_SLOT1 + MAX_MOD_SLOTS <= PAL_BG_TEXT
 
 ; the mod list's "Mods" label, where the Pack shows the pocket names
 DEF MODS_LABEL_TILE    EQU $73 ; 5 tiles, the Pack's "REG" icon tiles and after
@@ -17,7 +19,8 @@ DEF MODS_LABEL_WIDTH   EQU 5
 DEF PAL_MODS_LABEL     EQU 2 ; the Pack's first pocket name ribbon
 
 ; the mod list's slot pips (top bar): one per unlocked slot
-DEF MODS_PIPS_X        EQU 16
+DEF MODS_PIPS_X        EQU 15
+	assert MODS_PIPS_X > MODS_LABEL_WIDTH && MODS_PIPS_X + MAX_MOD_SLOTS < SCREEN_WIDTH
 DEF MODS_PIP_EQUIPPED  EQU MODS_LABEL_TILE + MODS_LABEL_WIDTH ; $78
 DEF MODS_PIP_EMPTY     EQU MODS_PIP_EQUIPPED + 1
 DEF MODS_BAR_TILE      EQU MODS_PIP_EMPTY + 1 ; the top bar's plain black
@@ -89,9 +92,9 @@ Mods_DrawSlotsScreen:
 	ld b, SCGB_DIPLOMA
 	call GetSGBLayout
 	hlcoord 0, 0
-	lb bc, 10, SCREEN_WIDTH - 2
+	lb bc, 12, SCREEN_WIDTH - 2
 	call Textbox
-	hlcoord 2, 1
+	hlcoord 2, 0
 	ld de, .TitleString
 	call PlaceString
 	xor a
@@ -109,7 +112,7 @@ Mods_DrawSlotsScreen:
 	call WaitBGMap
 	jmp SetDefaultBGPAndOBP
 
-.TitleString: db "Equipped Mods@"
+.TitleString: db " Equipped Mods @"
 
 Mods_SlotRow:
 ; hl = the tilemap at column c of slot a's top row
@@ -208,8 +211,8 @@ Mods_DrawSlotCursor:
 
 Mods_SlotDescription:
 ; the description box: the slot's mod, or how to fill it
-	hlcoord 0, 12
-	lb bc, 4, SCREEN_WIDTH - 2
+	hlcoord 0, 13
+	lb bc, 3, SCREEN_WIDTH - 2
 	call Textbox
 	ld a, [wModsSlotCursor]
 	call GetSlotMod
