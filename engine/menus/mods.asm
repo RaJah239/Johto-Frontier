@@ -727,9 +727,11 @@ DexTracker_EndIfUnequipped:
 	ret
 
 DexTrackerKO::
-; A wild Pokemon was KO'd. With the Dex Tracker, a KO of the chained species
-; adds to the chain (up to DEX_TRACKER_MAX_CHAIN), and any other species
-; starts a new chain.
+; A wild Pokemon was KO'd. Always record the species for Dex Lock, and with the
+; Dex Tracker, a KO of the chained species adds to the chain (up to
+; DEX_TRACKER_MAX_CHAIN), and any other species starts a new chain.
+	ld a, [wTempEnemyMonSpecies]
+	ld [wLastKOWildSpecies], a
 	ld a, MOD_DEX_TRACKER
 	call CheckMod
 	ret z
@@ -1165,6 +1167,7 @@ ModNames:
 	li "Power Belt"
 	li "Angler Pro"
 	li "Pickup Loot"
+	li "Dex Lock"
 	assert_list_length NUM_MODS
 
 ModDescriptions:
@@ -1187,6 +1190,8 @@ ModDescriptions:
 	next "always gets bites.@"
 	db   "10<%> chance to find"
 	next "loot on wild KO.@"
+	db   "Auto-KO last wild"
+	next "KO; run the rest.@"
 
 ModConflicts:
 ; MOD_* order: the mod unequipped when this one is equipped (-1: none)
@@ -1199,6 +1204,7 @@ ModConflicts:
 	db -1           ; MOD_POWER_BELT
 	db -1           ; MOD_ANGLER_PRO
 	db -1           ; MOD_PICKUP_LOOT
+	db -1           ; MOD_DEX_LOCK
 	assert @ - ModConflicts == NUM_MODS
 
 ModsLabelGFX:

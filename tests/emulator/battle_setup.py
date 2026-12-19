@@ -88,7 +88,7 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
     # A before then: a press in the frames before it arms hands the battle back.
     # Once it has had its chance, an inactive AI (a shiny foe gives the battle
     # to the player) leaves the text to the player's presses.
-    auto_wild = game.read("wOptions5")[0] & 0x80
+    auto_wild = (game.read("wOptions5")[0] & 0x80) or (10 in game.read("wModSlots", 4))
     for _ in range(5000 // menu_step):
         if "BattleMenu" in game.hits:
             break

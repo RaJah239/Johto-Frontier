@@ -138,7 +138,7 @@ wPalFlags:: db
 wPersistentBattleMusicOverride:: ds 2
 
 wAutoWildRun::     db ; Wild Encounters = Run (saved with wOptions5, see SaveOptions5)
-wAutoWildActive::  db ; this battle is being played by the AI until a button is pressed
+wAutoWildActive::  db ; 0 = manual, 1 = auto fight, 2 = auto run (until a button is pressed)
 wPrevDexEntry:: db
 wDisableTextAcceleration:: db
 wPrevLandmark:: db
@@ -2952,7 +2952,8 @@ wModSlots:: ds MAX_MOD_SLOTS ; per slot: the MOD_* equipped there + 1, or 0 (emp
 ; the Dex Tracker mod's chain: the wild species KO'd (0: none) and its KOs
 wDexTrackerSpecies:: db
 wDexTrackerChain:: db ; up to DEX_TRACKER_MAX_CHAIN
-	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 9 - MOD_BYTES - MAX_MOD_SLOTS
+wLastKOWildSpecies:: db ; last wild species KO'd (0: none), used by Dex Lock
+	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 10 - MOD_BYTES - MAX_MOD_SLOTS
 
 wCelebiEvent::
 ; bit 2: forest is restless

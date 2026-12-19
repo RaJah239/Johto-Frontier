@@ -10,6 +10,7 @@
 	const MOD_POWER_BELT    ; doubles Effort Values gained in battle (GiveExperiencePoints)
 	const MOD_ANGLER_PRO    ; every fishing rod always bites (Fish)
 	const MOD_PICKUP_LOOT   ; 10% chance for bonus loot after wild KO (_TryPickupLoot)
+	const MOD_DEX_LOCK      ; auto-KO last wild KO'd species, else auto-run (AutoWild_BattleStart)
 DEF NUM_MODS EQU const_value
 
 DEF MOD_BYTES EQU 4 ; wModsOwned: a bit per mod

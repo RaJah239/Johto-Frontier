@@ -20,4 +20,5 @@ ModIcons:
 	mod_icon PowerBeltModIcon,   31, 18, 06,  22, 06, 06 ; MOD_POWER_BELT
 	mod_icon AnglerProModIcon,   14, 24, 30,  28, 06, 06 ; MOD_ANGLER_PRO
 	mod_icon PickupLootModIcon,  30, 24, 10,  20, 12, 04 ; MOD_PICKUP_LOOT
+	mod_icon DexLockModIcon,     28, 24, 14,  26, 06, 08 ; MOD_DEX_LOCK
 	assert_table_length NUM_MODS

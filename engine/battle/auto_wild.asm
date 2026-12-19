@@ -16,13 +16,16 @@ DEF AUTOWILD_YESNO_FRAMES  EQU 12 ; the Yes/No box needs a moment
 DEF AUTOWILD_STRUGGLE      EQU 2 * AUTOWILD_MAX_STEPS + 1 ; stream index
 DEF AUTOWILD_RUN_FRAMES    EQU 1 ; with the menu loop's own frames, 5 frames on RUN before it is pressed
 
+DEF AUTOWILD_INACTIVE      EQU 0
+DEF AUTOWILD_FIGHT         EQU 1
+DEF AUTOWILD_RUN           EQU 2
+
 AutoWild_BattleStart::
-; Arm the AI for this battle: option on, ordinary wild battle, no link.
+; Arm the AI for this battle: ordinary wild battle, no link.
+; Dex Lock overrides the Wild Encounters option: auto-KO the last wild
+; species KO'd, else auto-run. Otherwise follow AUTO_WILD / wAutoWildRun.
 	xor a
 	ld [wAutoWildActive], a
-	ld a, [wOptions5]
-	bit AUTO_WILD, a
-	ret z
 	ld a, [wLinkMode]
 	and a
 	ret nz
@@ -33,7 +36,30 @@ AutoWild_BattleStart::
 	ld a, [wBattleMode]
 	dec a ; WILD_BATTLE
 	ret nz
-	inc a
+	ld a, MOD_DEX_LOCK
+	newfarcall CheckMod
+	jr z, .check_option
+	ld a, [wLastKOWildSpecies]
+	and a
+	jr z, .arm_run
+	ld b, a
+	ld a, [wTempEnemyMonSpecies]
+	cp b
+	jr z, .arm_fight
+.arm_run
+	ld a, AUTOWILD_RUN
+	jr .arm
+
+.check_option
+	ld a, [wOptions5]
+	bit AUTO_WILD, a
+	ret z
+	ld a, [wAutoWildRun]
+	and a
+	jr nz, .arm_run
+.arm_fight
+	ld a, AUTOWILD_FIGHT
+.arm
 	ld [wAutoWildActive], a
 	xor a
 	ldh [hJoypadSum], a ; any press from here on hands the battle back
@@ -128,9 +154,9 @@ AutoWild_StartMenu::
 	jr nz, AutoWild_Release
 	; the last stream's end marker may still be waiting to be read
 	call StopAutoInput
-	ld a, [wAutoWildRun]
-	and a
-	jr z, .not_run
+	ld a, [wAutoWildActive]
+	cp AUTOWILD_RUN
+	jr nz, .not_run
 	ld a, 4 ; RUN: the cursor starts on it
 	ld [wBattleMenuCursorPosition], a
 	ld hl, AutoWild_RunStream

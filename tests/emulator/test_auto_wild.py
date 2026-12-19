@@ -279,6 +279,7 @@ def test_ai_advances_text_and_finishes_the_battle_without_presses(town_state):
         start_wild_battle(game, menu_step=3)
         game.write("wBattleMonSpeed", b"\xff\xff")
         game.write("wEnemyMonHP", b"\x00\x01")  # one hit finishes it
+        game.write("wEnemyMonLevel", b"\x02")  # no level-up move prompt
         # no button is ever pressed from here: the AI picks, fights, and the
         # win text, EXP text and exit all advance by themselves
         game.until(lambda: game.read("wBattleMode") == b"\x00", limit=3000)
