@@ -1,4 +1,4 @@
-"""Registered Key Items Select menu shows the highlighted item's icon on the left."""
+"""4-way Select wheel for registered items on the overworld."""
 
 from harness import Game
 from test_battle import town_state  # noqa: F401 (fixture)
@@ -9,12 +9,31 @@ SCREEN_HEIGHT = 18
 BICYCLE = 0x07
 ITEMFINDER = 0x37
 OLD_ROD = 0x3A
+GOOD_ROD = 0x3B
+PLAYER_BIKE = 1
 
-TEXTBOX_ICON_TILE = 0xC0
-ICON_TILES = 9
-ICON_VRAM = 0x8800 + (TEXTBOX_ICON_TILE - 0x80) * 16
+SELECT_WHEEL_ICON_TILE = 0x80
+SELECT_WHEEL_GFX_TILE = 0xA4
+SELECT_WHEEL_BORDER_TL = 0xA4
+SELECT_WHEEL_BORDER_T = 0xA5
+SELECT_WHEEL_BORDER_L = 0xA6
+SELECT_WHEEL_BORDER_T_ARROW = 0xA7
+SELECT_WHEEL_BORDER_L_ARROW = 0xA8
+SELECT_WHEEL_BLANK_TILE = 0xA9
+
+VRAM_BANK_1 = 0x08
+X_FLIP = 0x20
+Y_FLIP = 0x40
 PAL_BG_TEXT = 7
-PAL_TEXT_OFFSET = PAL_BG_TEXT * 8
+BOX_ATTR = VRAM_BANK_1 | PAL_BG_TEXT
+
+# (interior_x, interior_y, arrow_x, arrow_y, arrow_tile, arrow_attr)
+SLOT_GEOMETRY = [
+    (8, 4, 9, 3, SELECT_WHEEL_BORDER_T_ARROW, BOX_ATTR),                 # 0: Top
+    (13, 7, 16, 8, SELECT_WHEEL_BORDER_L_ARROW, BOX_ATTR | X_FLIP),      # 1: Right
+    (8, 11, 9, 14, SELECT_WHEEL_BORDER_T_ARROW, BOX_ATTR | Y_FLIP),      # 2: Down
+    (3, 7, 2, 8, SELECT_WHEEL_BORDER_L_ARROW, BOX_ATTR),                 # 3: Left
+]
 
 
 def setup_registered_items(game, items):
@@ -26,8 +45,8 @@ def setup_registered_items(game, items):
     game.write("wRegisteredItemSlot4", bytes([slots[3]]))
 
 
-def open_select_menu(game):
-    game.press("select", 2, 40)
+def open_select_wheel(game):
+    game.press("select", 2, 30)
 
 
 def expected_icon_colors(game, item_id):
@@ -36,13 +55,10 @@ def expected_icon_colors(game, item_id):
     return bytes(game.gb.memory[bank, addr + offset:addr + offset + 4])
 
 
-def current_text_pal_colors(game):
+def bg_pal2_colors(game, pal_index):
     pals = game.read("wBGPals2", 64)
-    return pals[PAL_TEXT_OFFSET + 2:PAL_TEXT_OFFSET + 6]
-
-
-def current_icon_vram(game):
-    return bytes(game.gb.memory[ICON_VRAM:ICON_VRAM + ICON_TILES * 16])
+    offset = pal_index * 8
+    return pals[offset + 2:offset + 6]
 
 
 def tilemap_box(game, x, y, w, h):
@@ -57,72 +73,115 @@ def attrmap_box(game, x, y, w, h):
             for row in range(h)]
 
 
-def test_registered_menu_shows_icon_box_on_left(town_state):
+def test_single_registered_item_uses_directly(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        setup_registered_items(game, [BICYCLE])
+        assert game.read("wPlayerState")[0] != PLAYER_BIKE
+
+        game.press("select", 2, 60)
+        assert game.read("wPlayerState")[0] == PLAYER_BIKE
+
+
+def test_select_wheel_layout_palettes_and_blank_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
         setup_registered_items(game, [BICYCLE, ITEMFINDER, OLD_ROD])
-        open_select_menu(game)
+        orig_pals1 = game.read("wBGPals1", 64)
 
-        # Menu sits at cols 5..19 to the right of the 5x5 icon box (cols 0..4).
-        assert game.read("wMenuBorderLeftCoord")[0] == 5
-        assert game.read("wMenuBorderRightCoord")[0] == SCREEN_WIDTH - 1
+        open_select_wheel(game)
 
-        # 3x3 icon tiles $c0..$c8 sit at (1, 1)..(3, 3) inside the 5x5 box.
-        assert tilemap_box(game, 1, 1, 3, 3) == [
-            [0xC0, 0xC1, 0xC2],
-            [0xC3, 0xC4, 0xC5],
-            [0xC6, 0xC7, 0xC8],
-        ]
-        assert attrmap_box(game, 0, 0, 5, 5) == [[PAL_BG_TEXT] * 5 for _ in range(5)]
+        # Map palettes 0..6 in wBGPals1 stay untouched; overworld tile (0, 0) is dimmed to BG pal 0.
+        assert game.read("wBGPals1", 56) == orig_pals1[:56]
+        assert (attrmap_box(game, 0, 0, 1, 1)[0][0] & 0x07) == 0
 
-        # Palette and VRAM match the first highlighted item (Bicycle).
-        assert current_text_pal_colors(game) == expected_icon_colors(game, BICYCLE)
-        bike_vram = current_icon_vram(game)
-        assert any(bike_vram)
+        # Slots 0..2 (Top=Bicycle, Right=Itemfinder, Down=Old Rod) show 3x3 icons
+        # in VRAM bank 1 with BG palettes 1..3 and directional arrows.
+        for slot, item_id in enumerate([BICYCLE, ITEMFINDER, OLD_ROD]):
+            ix, iy, ax, ay, arrow_tile, arrow_attr = SLOT_GEOMETRY[slot]
+            base = SELECT_WHEEL_ICON_TILE + slot * 9
+            assert tilemap_box(game, ix, iy, 3, 3) == [
+                [base + 0, base + 1, base + 2],
+                [base + 3, base + 4, base + 5],
+                [base + 6, base + 7, base + 8],
+            ]
+            expected_attr = VRAM_BANK_1 | (1 + slot)
+            assert attrmap_box(game, ix, iy, 3, 3) == [[expected_attr] * 3 for _ in range(3)]
+            assert bg_pal2_colors(game, 1 + slot) == expected_icon_colors(game, item_id)
+            assert tilemap_box(game, ax, ay, 1, 1)[0][0] == arrow_tile
+            assert attrmap_box(game, ax, ay, 1, 1)[0][0] == arrow_attr
+
+        # Slot 3 (Left) is unregistered: blank white 3x3 interior + left arrow.
+        ix, iy, ax, ay, arrow_tile, arrow_attr = SLOT_GEOMETRY[3]
+        assert tilemap_box(game, ix, iy, 3, 3) == [[SELECT_WHEEL_BLANK_TILE] * 3 for _ in range(3)]
+        assert attrmap_box(game, ix, iy, 3, 3) == [[BOX_ATTR] * 3 for _ in range(3)]
+        assert tilemap_box(game, ax, ay, 1, 1)[0][0] == arrow_tile
+        assert attrmap_box(game, ax, ay, 1, 1)[0][0] == arrow_attr
 
 
-def test_registered_menu_updates_icon_on_cursor_move_and_reorder(town_state):
+def test_select_wheel_instant_tap_and_blank_slot_ignored(town_state):
     with Game() as game:
         game.load_state(town_state)
         setup_registered_items(game, [BICYCLE, ITEMFINDER, OLD_ROD])
-        open_select_menu(game)
+        orig_pals1 = game.read("wBGPals1", 64)
 
-        bike_vram = current_icon_vram(game)
-        assert current_text_pal_colors(game) == expected_icon_colors(game, BICYCLE)
+        open_select_wheel(game)
 
-        # Move down to Itemfinder.
-        game.press("down", 2, 20)
-        finder_vram = current_icon_vram(game)
-        assert finder_vram != bike_vram
-        assert current_text_pal_colors(game) == expected_icon_colors(game, ITEMFINDER)
+        # Pressing Left (blank slot 3) keeps the wheel open.
+        game.press("left", 2, 20)
+        assert tilemap_box(game, 3, 7, 1, 1)[0][0] == SELECT_WHEEL_BLANK_TILE
+        assert game.read("wPlayerState")[0] != PLAYER_BIKE
 
-        # Move down to Old Rod.
-        game.press("down", 2, 20)
-        rod_vram = current_icon_vram(game)
-        assert rod_vram != finder_vram
-        assert current_text_pal_colors(game) == expected_icon_colors(game, OLD_ROD)
-
-        # Reorder: pick up Old Rod (slot 3), move up to slot 2, place it there.
-        game.press("select", 2, 20)
-        game.press("up", 2, 20)
-        assert current_icon_vram(game) == finder_vram
-        game.press("select", 2, 30)
-        assert current_icon_vram(game) == rod_vram
-        assert current_text_pal_colors(game) == expected_icon_colors(game, OLD_ROD)
+        # Pressing Up (slot 0 = Bicycle) closes the wheel, restores palettes, and mounts bike.
+        game.press("up", 2, 60)
+        assert game.read("wPlayerState")[0] == PLAYER_BIKE
+        assert bg_pal2_colors(game, 1) != expected_icon_colors(game, BICYCLE)
+        assert tilemap_box(game, 8, 4, 1, 1)[0][0] != SELECT_WHEEL_ICON_TILE
 
 
-def test_registered_menu_restores_palette_and_tiles_on_close(town_state):
+def test_select_wheel_cancel_restores_overworld(town_state):
     with Game() as game:
         game.load_state(town_state)
         setup_registered_items(game, [BICYCLE, ITEMFINDER])
-        open_select_menu(game)
+        orig_tilemap = game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)
+        orig_attrmap = game.read("wAttrmap", SCREEN_WIDTH * SCREEN_HEIGHT)
 
-        assert game.read("wTextboxIconPalsSaved")[0] == 1
-        saved_pal = game.read("wTextboxIconSavedPals", 8)[4:8]
-        assert current_text_pal_colors(game) == expected_icon_colors(game, BICYCLE)
+        # Cancel with B.
+        open_select_wheel(game)
+        assert bg_pal2_colors(game, 1) == expected_icon_colors(game, BICYCLE)
+        game.press("b", 2, 30)
+        assert bg_pal2_colors(game, 1) != expected_icon_colors(game, BICYCLE)
+        assert game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT) == orig_tilemap
+        assert game.read("wAttrmap", SCREEN_WIDTH * SCREEN_HEIGHT) == orig_attrmap
 
-        game.press("b", 2, 40)
-        assert game.read("wTextboxIconPalsSaved")[0] == 0
-        assert current_text_pal_colors(game) == saved_pal
-        box_tiles = [t for row in tilemap_box(game, 1, 1, 3, 3) for t in row]
-        assert not any(TEXTBOX_ICON_TILE <= t < TEXTBOX_ICON_TILE + ICON_TILES for t in box_tiles)
+        # Cancel with Select.
+        open_select_wheel(game)
+        assert bg_pal2_colors(game, 1) == expected_icon_colors(game, BICYCLE)
+        game.press("select", 2, 30)
+        assert bg_pal2_colors(game, 1) != expected_icon_colors(game, BICYCLE)
+        assert game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT) == orig_tilemap
+        assert game.read("wAttrmap", SCREEN_WIDTH * SCREEN_HEIGHT) == orig_attrmap
+
+
+def test_select_wheel_pauses_map_anims_so_down_slot_does_not_blink(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        setup_registered_items(game, [BICYCLE, ITEMFINDER, OLD_ROD, GOOD_ROD])
+        _, map_anims_addr = game.symbol("hMapAnims")
+        orig_map_anims = game.gb.memory[map_anims_addr]
+
+        open_select_wheel(game)
+        assert game.gb.memory[map_anims_addr] == 0
+
+        # Sample the top-left corner pixel of the Down slot's 3x3 icon area (8, 11)
+        # across 60 frames to ensure AnimateWaterPalette never overwrites PAL_BG_WATER.
+        game.gb.tick(1, True)
+        first_pixel = game.gb.screen.image.getpixel((8 * 8, 11 * 8))
+        assert first_pixel[:3] == (248, 248, 248)
+        for _ in range(15):
+            game.gb.tick(4, False)
+            game.gb.tick(1, True)
+            assert game.gb.screen.image.getpixel((8 * 8, 11 * 8)) == first_pixel
+
+        game.press("b", 2, 30)
+        assert game.gb.memory[map_anims_addr] == orig_map_anims

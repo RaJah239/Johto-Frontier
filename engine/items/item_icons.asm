@@ -358,12 +358,6 @@ ShowItemIcon::
 	ret c
 	jr ShowTextboxIcon
 
-LoadRegisteredItemIcon::
-; e = item id: load its 3x3 icon (without corner pixels) into TEXTBOX_ICON_TILE
-; and its colors into PAL_BG_TEXT.
-	ld a, e
-	; fallthrough
-
 LoadTextboxItemIcon:
 ; a = item id: load its 3x3 icon (without corner pixels) into TEXTBOX_ICON_TILE
 ; and its colors into PAL_BG_TEXT. Returns carry if invalid; CloseText restores
@@ -481,9 +475,19 @@ DecompressItemIconNoCorners:
 ; Like DecompressRequest2bpp (b:hl to de, c tiles), without the icon's black
 ; corner pixels.
 	push de
+	push bc
+	call DecompressItemIconNoCornersToScratch
+	pop bc
+	pop hl
+	ld de, sScratch
+	call Request2bpp
+	jmp CloseSRAM
+
+DecompressItemIconNoCornersToScratch:
+; Decompress b:hl into sScratch and clear the 4 outer corner pixels.
+; Leaves SRAM open at BANK(sScratch).
 	ld a, BANK(sScratch)
 	call OpenSRAM
-	push bc
 	ld de, sScratch
 	ld a, b
 	call FarDecompress
@@ -498,12 +502,7 @@ DecompressItemIconNoCorners:
 	call .clear
 	ld hl, sScratch + 8 * LEN_2BPP_TILE + 7 * 2 ; bottom right: row 7
 	ld a, %11111110
-	call .clear
-	pop bc
-	pop hl
-	ld de, sScratch
-	call Request2bpp
-	jmp CloseSRAM
+	; fallthrough
 
 .clear
 ; clear the pixel a doesn't keep in both bit planes of the row at hl
@@ -515,10 +514,71 @@ DecompressItemIconNoCorners:
 	ld [hl], a
 	ret
 
-PlaceRegisteredItemIconTiles::
-; Place the 3x3 textbox icon tiles at (1, 1) inside the 5x5 left icon box.
-	hlcoord 1, 1
-	; fallthrough
+LoadSelectWheelItemIcon::
+; d = item id, e = wheel slot (0..3: Top, Right, Down, Left).
+; Load its 3x3 icon (without corner pixels) into vTiles4 at slot * 9 tiles
+; and write its colors into wBGPals2 palette (1 + slot), leaving wBGPals1 intact.
+	ld a, d
+	push de
+	push af
+	cp TM01
+	jr nc, .tmhm_gfx
+	call GetItemIconGFX
+	jr .decompress
+.tmhm_gfx
+	ld hl, TmHmIcon
+	lb bc, BANK(TmHmIcon), 9
+.decompress
+	call DecompressItemIconNoCornersToScratch
+	pop af
+	pop de
+	push de
+	push af
+	ld hl, vTiles4
+	ld bc, 9 tiles
+	ld a, e
+	call AddNTimes
+	ldh a, [rVBK]
+	push af
+	ld a, BANK(vTiles4)
+	ldh [rVBK], a
+	ld de, sScratch
+	lb bc, BANK(@), 9
+	call SafeHDMATransfer
+	pop af
+	ldh [rVBK], a
+	call CloseSRAM
+	pop af
+	cp TM01
+	jr nc, .tmhm_colors
+	call GetItemIconColors
+	jr .got_colors
+.tmhm_colors
+	ld [wCurItem], a
+	farcall GetTMHMItemMove
+	ld a, [wTempTMHM]
+	call GetMoveTypeIconColors
+.got_colors
+	pop de
+	inc e ; BG palettes 1..4
+	ld a, e
+	add a
+	add a
+	add a
+	ld c, a
+	ld b, 0
+	ld d, h
+	ld e, l
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals2)
+	ldh [rSVBK], a
+	ld hl, wBGPals2
+	add hl, bc
+	call LoadItemIconPalette.Copy
+	pop af
+	ldh [rSVBK], a
+	ret
 
 PlaceTextboxItemIconTiles:
 ; Place the 3x3 textbox icon tiles at hl.

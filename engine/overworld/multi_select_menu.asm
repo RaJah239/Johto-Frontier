@@ -34,6 +34,18 @@ ToggleRegisteredItem:
 	ld [wCurItem], a
 	ret
 
+DEF SELECT_WHEEL_ICON_TILE      EQU $80 ; 36 tiles in vTiles4 ($80-$a3), 9 per slot
+DEF SELECT_WHEEL_GFX_TILE       EQU $a4 ; 6 tiles in vTiles4 ($a4-$a9)
+	const_def SELECT_WHEEL_GFX_TILE
+	const SELECT_WHEEL_BORDER_TL
+	const SELECT_WHEEL_BORDER_T
+	const SELECT_WHEEL_BORDER_L
+	const SELECT_WHEEL_BORDER_T_ARROW
+	const SELECT_WHEEL_BORDER_L_ARROW
+	const SELECT_WHEEL_BLANK_TILE
+
+DEF SELECT_WHEEL_BOX_ATTR       EQU VRAM_BANK_1 | PAL_BG_TEXT
+
 SelectRegisteredItem:
 	call ValidateRegisteredItems
 	jr c, .no_registered
@@ -41,31 +53,34 @@ SelectRegisteredItem:
 	cp 1
 	jr z, .single_item
 	call ReanchorMap
-	xor a
-	ld [wWhichIndexSet], a
-	inc a
-	ld [wMenuCursorPosition], a
-	ld hl, .IconMenuHeader
-	call LoadMenuHeader
-	call MenuBox
-	ld a, [wStringBuffer2 + 1]
-	ld e, a
-	farcall LoadRegisteredItemIcon
-	farcall PlaceRegisteredItemIconTiles
-	ld hl, .MenuHeader
-	call LoadMenuHeader
-	call RegisteredItemMenu
-	ld a, [wMenuSelection]
-	jr c, .canceled
-	call ExitMenu
-	call CloseWindow
-	call RegisteredItemIsInBag
+	ldh a, [hMapAnims]
 	push af
+	xor a
+	ldh [hBGMapMode], a
+	ldh [hMapAnims], a
+	call SelectWheel_DimOverworld
+	call SelectWheel_LoadGFX
+	call SelectWheel_DrawAllSlots
+	call SelectWheel_HideOtherSprites
+	call CopyTilemapAtOnce
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	call DelayFrame
+	call ClearJoypad
+	call SelectWheel_InputLoop
+	pop de ; d = saved hMapAnims
+	push af ; save carry & selected item id
+	ld a, d
+	ldh [hMapAnims], a
+	call SelectWheel_RestorePalettes
 	call CloseText
 	pop af
+	jr c, .canceled
+	call RegisteredItemIsInBag
 	jr nc, .no_registered
 	xor a
 	ld [wScriptVar], a
+	and a
 	ret
 
 .single_item
@@ -77,9 +92,6 @@ SelectRegisteredItem:
 	ret
 
 .canceled
-	call ExitMenu
-	call CloseWindow
-	call CloseText
 	ld a, 1
 	ld [wScriptVar], a
 	scf
@@ -91,123 +103,391 @@ SelectRegisteredItem:
 	scf
 	ret
 
-.IconMenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 0, 4, 4
-	dw NULL
-	db 1 ; default option
+SelectWheel_DimOverworld:
+; Remap every overworld BG tile to palette 0 (keeping VRAM bank, flips, priority)
+; and load a dimmed slate ramp into wBGPals2 palette 0, leaving wBGPals1 intact.
+	hlcoord 0, 0, wAttrmap
+	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
+.attr_loop
+	ld a, [hl]
+	and ~PALETTE_MASK
+	ld [hli], a
+	dec bc
+	ld a, b
+	or c
+	jr nz, .attr_loop
 
-.MenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 5, 0, SCREEN_WIDTH - 1, TEXTBOX_Y - 1
-	dw .MenuData
-	db 1 ; default option
-
-.MenuData:
-	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
-	db 0 ; items filled by GetMenuIndexSet
-	dw wStringBuffer2
-	dw PlaceRegisteredItemName
-
-RegisteredItemMenu:
-	xor a
-	ld [wSwitchItem], a
-	call SetUpMenu
-	ld a, [wStringBuffer2 + 1]
-	ld [wMenuSelection], a
-.enable_select
-	ld hl, wMenuJoypadFilter
-	set SELECT_F, [hl]
-.input_loop
-	call ScrollingMenuJoypad
-	bit A_BUTTON_F, a
-	jr nz, .a_button
-	bit B_BUTTON_F, a
-	jr nz, .b_button
-	bit SELECT_F, a
-	jr nz, .select_button
-	call .update_icon
-	jr .input_loop
-.select_button
-	call MenuClickSound
-	ld a, [wSwitchItem]
-	and a
-	jr nz, .place_item
-	ld a, [wMenuCursorY]
-	ld [wSwitchItem], a
-	call PlaceHollowCursor
-	call ApplyTilemap
-	jr .input_loop
-
-.a_button
-	call MenuClickSound
-	ld a, [wSwitchItem]
-	and a
-	jr nz, .place_item
-	call .get_selection
-	xor a
-	ld [wSwitchItem], a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals2)
+	ldh [rSVBK], a
+	ld hl, .DimmedPal
+	ld de, wBGPals2 palette 0
+	ld bc, 1 palettes
+	call CopyBytes
+	pop af
+	ldh [rSVBK], a
 	ret
 
-.b_button
+.DimmedPal:
+	RGB 14, 14, 16
+	RGB 10, 10, 12
+	RGB 06, 06, 08
+	RGB 02, 02, 03
+
+SelectWheel_HideOtherSprites:
+; Hide non-player OAM sprites (followers/NPCs) so they never cover the 4 boxes.
+; CloseText calls SafeUpdateSprites to restore them on exit.
+	ld hl, wShadowOAM
+	ld b, NUM_SPRITE_OAM_STRUCTS
+.loop
+	ld a, [hli] ; y
+	cp 72
+	jr c, .hide
+	cp 92
+	jr nc, .hide
+	ld a, [hl] ; x
+	cp 68
+	jr c, .hide
+	cp 88
+	jr c, .next
+.hide
+	dec hl
+	xor a
+	ld [hli], a ; y = 0 (off-screen)
+.next
+	inc hl
+	inc hl
+	inc hl
+	dec b
+	jr nz, .loop
+	ret
+
+SelectWheel_RestorePalettes:
+; Restore wBGPals2 from untouched wBGPals1.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld hl, wBGPals1
+	ld de, wBGPals2
+	ld bc, 8 palettes
+	call CopyBytes
+	pop af
+	ldh [rSVBK], a
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
+SelectWheel_LoadGFX:
+	ldh a, [rVBK]
+	push af
+	ld a, BANK(vTiles4)
+	ldh [rVBK], a
+	ld hl, vTiles4 tile (SELECT_WHEEL_GFX_TILE - $80)
+	ld de, SelectWheelGFX
+	lb bc, BANK(SelectWheelGFX), 6
+	call SafeHDMATransfer
+	pop af
+	ldh [rVBK], a
+	ret
+
+SelectWheel_DrawAllSlots:
+	ld e, 0
+.loop
+	push de
+	call SelectWheel_DrawSlot
+	pop de
+	inc e
+	ld a, e
+	cp NUM_REGISTERED_ITEMS
+	jr nz, .loop
+	ret
+
+SelectWheel_DrawSlot:
+; e = slot index (0=Top, 1=Right, 2=Down, 3=Left)
+	push de
+	ld l, e
+	ld h, 0
+	ld b, h
+	ld c, l
+	add hl, hl
+	add hl, hl
+	add hl, bc ; e * 5
+	ld bc, SelectWheelSlotTable
+	add hl, bc
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	ld b, a ; bc = box top-left in wTilemap
+	ld a, [hli]
+	push af ; arrow offset
+	ld a, [hli]
+	ld d, a ; arrow tile
+	ld e, [hl] ; arrow attr
+	push de
+	push bc
+	ld h, b
+	ld l, c
+	call SelectWheel_DrawBoxFrame
+	pop hl ; box top-left in wTilemap
+	pop de ; d = arrow tile, e = arrow attr
+	pop af ; arrow offset
+	push hl
+	ld c, a
+	ld b, 0
+	add hl, bc
+	ld [hl], d
+	ld bc, wAttrmap - wTilemap
+	add hl, bc
+	ld [hl], e
+	pop hl ; box top-left in wTilemap
+	ld bc, SCREEN_WIDTH + 1
+	add hl, bc ; 3x3 interior top-left in wTilemap
+	pop de ; e = slot index
+	ld a, [wStringBuffer2]
+	cp e
+	jr c, .blank
+	jr z, .blank
+
+	; Slot is occupied: load icon into vTiles4 & wBGPals2 palette (1 + e)
+	push hl
+	push de
+	ld hl, wStringBuffer2 + 1
+	ld d, 0
+	add hl, de
+	ld d, [hl] ; d = item id, e = slot index (0..3)
+	farcall LoadSelectWheelItemIcon
+	pop de
+	pop hl
+
+	; Compute first tile = SELECT_WHEEL_ICON_TILE + e * 9
+	ld a, e
+	add a
+	add a
+	add a
+	add e ; e * 9
+	add SELECT_WHEEL_ICON_TILE
+	ld c, a
+	; Compute icon attr = (1 + e) | VRAM_BANK_1
+	ld a, e
+	inc a
+	or VRAM_BANK_1
+	ld b, a
+	jr SelectWheel_FillInteriorIcon
+
+.blank
+	ld c, SELECT_WHEEL_BLANK_TILE
+	ld b, SELECT_WHEEL_BOX_ATTR
+	; fallthrough
+
+SelectWheel_FillInteriorBlank:
+; Fill 3x3 at hl (wTilemap) with tile c and attr b.
+	ld d, 3
+.row
+	ld e, 3
+.col
+	ld [hl], c
+	push hl
+	push bc
+	ld bc, wAttrmap - wTilemap
+	add hl, bc
+	pop bc
+	ld [hl], b
+	pop hl
+	inc hl
+	dec e
+	jr nz, .col
+	push bc
+	ld bc, SCREEN_WIDTH - 3
+	add hl, bc
+	pop bc
+	dec d
+	jr nz, .row
+	ret
+
+SelectWheel_FillInteriorIcon:
+; Fill 3x3 at hl (wTilemap) with tiles c, c+1, ..., c+8 and attr b.
+	ld d, 3
+.row
+	ld e, 3
+.col
+	ld [hl], c
+	inc c
+	push hl
+	push bc
+	ld bc, wAttrmap - wTilemap
+	add hl, bc
+	pop bc
+	ld [hl], b
+	pop hl
+	inc hl
+	dec e
+	jr nz, .col
+	push bc
+	ld bc, SCREEN_WIDTH - 3
+	add hl, bc
+	pop bc
+	dec d
+	jr nz, .row
+	ret
+
+SelectWheel_DrawBoxFrame:
+; Draw 5x5 1px-bordered white box perimeter at hl (wTilemap) and matching wAttrmap.
+	; Row 0: TL, T, T, T, TR
+	ld a, SELECT_WHEEL_BORDER_TL
+	ld b, SELECT_WHEEL_BOX_ATTR
+	call .put
+	ld a, SELECT_WHEEL_BORDER_T
+	call .put
+	call .put
+	call .put
+	ld a, SELECT_WHEEL_BORDER_TL
+	ld b, SELECT_WHEEL_BOX_ATTR | X_FLIP
+	call .put
+	ld de, SCREEN_WIDTH - 5
+	add hl, de
+
+	; Rows 1..3: L, (skip 3), R
+	ld c, 3
+.side_loop
+	ld a, SELECT_WHEEL_BORDER_L
+	ld b, SELECT_WHEEL_BOX_ATTR
+	call .put
+	inc hl
+	inc hl
+	inc hl
+	ld a, SELECT_WHEEL_BORDER_L
+	ld b, SELECT_WHEEL_BOX_ATTR | X_FLIP
+	call .put
+	ld de, SCREEN_WIDTH - 5
+	add hl, de
+	dec c
+	jr nz, .side_loop
+
+	; Row 4: BL, B, B, B, BR
+	ld a, SELECT_WHEEL_BORDER_TL
+	ld b, SELECT_WHEEL_BOX_ATTR | Y_FLIP
+	call .put
+	ld a, SELECT_WHEEL_BORDER_T
+	call .put
+	call .put
+	call .put
+	ld a, SELECT_WHEEL_BORDER_TL
+	ld b, SELECT_WHEEL_BOX_ATTR | X_FLIP | Y_FLIP
+	; fallthrough
+
+.put
+; Write tile a at hl (wTilemap) and attr b at corresponding wAttrmap, then inc hl.
+	ld [hl], a
+	push hl
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld [hl], b
+	pop hl
+	inc hl
+	ret
+
+SelectWheel_InputLoop:
+; Instant-tap input:
+;   Up/Right/Down/Left -> use slot 0/1/2/3 if occupied (SFX_WRONG if blank)
+;   B or Select        -> cancel (carry set)
+.loop
+	call DelayFrame
+	call GetJoypad
+	ldh a, [hJoyPressed]
+	ld c, a
+	and B_BUTTON | SELECT
+	jr nz, .cancel
+	bit D_UP_F, c
+	ld e, 0
+	jr nz, .try_slot
+	bit D_RIGHT_F, c
+	ld e, 1
+	jr nz, .try_slot
+	bit D_DOWN_F, c
+	ld e, 2
+	jr nz, .try_slot
+	bit D_LEFT_F, c
+	ld e, 3
+	jr nz, .try_slot
+	jr .loop
+
+.try_slot
+	ld a, [wStringBuffer2]
+	cp e
+	jr c, .empty_slot
+	jr z, .empty_slot
+	ld d, 0
+	ld hl, wStringBuffer2 + 1
+	add hl, de
+	ld a, [hl]
+	push af
 	call MenuClickSound
-	ld a, [wSwitchItem]
+	pop af
 	and a
-	jr nz, .cancel_move
-	ld a, -1
-	ld [wMenuSelection], a
+	ret
+
+.empty_slot
+	ld de, SFX_WRONG
+	call PlaySFX
+	jr .loop
+
+.cancel
+	call MenuClickSound
 	scf
 	ret
 
-.cancel_move
-	xor a
-	ld [wSwitchItem], a
-	jr .redraw
+SelectWheelSlotTable:
+; tilemap top-left, arrow offset from top-left, arrow tile, arrow attr
+	dwcoord 7, 3
+	db 2, SELECT_WHEEL_BORDER_T_ARROW, SELECT_WHEEL_BOX_ATTR
+	dwcoord 12, 6
+	db 2 * SCREEN_WIDTH + 4, SELECT_WHEEL_BORDER_L_ARROW, SELECT_WHEEL_BOX_ATTR | X_FLIP
+	dwcoord 7, 10
+	db 4 * SCREEN_WIDTH + 2, SELECT_WHEEL_BORDER_T_ARROW, SELECT_WHEEL_BOX_ATTR | Y_FLIP
+	dwcoord 2, 6
+	db 2 * SCREEN_WIDTH + 0, SELECT_WHEEL_BORDER_L_ARROW, SELECT_WHEEL_BOX_ATTR
 
-.place_item
-	call ReorderRegisteredItems
-	xor a
-	ld [wSwitchItem], a
-	ld de, SFX_SWITCH_POKEMON
-	call WaitPlaySFX
-	ld de, SFX_SWITCH_POKEMON
-	call WaitPlaySFX
-
-.redraw
-	ld a, [wMenuCursorY]
-	ld [wMenuCursorPosition], a
-	call SetUpMenu
-	xor a
-	ld [wMenuSelection], a
-	call .update_icon
-	jr .enable_select
-
-.update_icon
-	call GetMenuIndexSet
-	ld a, [wMenuCursorY]
-	ld l, a
-	ld h, 0
-	add hl, de
-	ld a, [hl]
-	ld hl, wMenuSelection
-	cp [hl]
-	ret z
-	ld [hl], a
-	ld e, a
-	farjp LoadRegisteredItemIcon
-
-.get_selection
-	call GetMenuIndexSet
-	ld a, [wMenuCursorY]
-	ld l, a
-	ld h, 0
-	add hl, de
-	ld a, [hl]
-	ld [wMenuSelection], a
-	ld a, [wMenuCursorY]
-	ld [wMenuCursorPosition], a
-	and a
-	ret
+; SafeHDMATransfer uses GDMA, which requires a 16-byte aligned source address.
+	ALIGN 4
+SelectWheelGFX:
+; SELECT_WHEEL_BORDER_TL (1px rounded top-left corner, black on white)
+	db %01111111, %01111111
+	rept 7
+	db %10000000, %10000000
+	endr
+; SELECT_WHEEL_BORDER_T (1px top edge)
+	db %11111111, %11111111
+	rept 7
+	db %00000000, %00000000
+	endr
+; SELECT_WHEEL_BORDER_L (1px left edge)
+	rept 8
+	db %10000000, %10000000
+	endr
+; SELECT_WHEEL_BORDER_T_ARROW (1px top edge + centered up chevron)
+	db %11111111, %11111111
+	db %00000000, %00000000
+	db %00011000, %00011000
+	db %00100100, %00100100
+	db %01000010, %01000010
+	rept 3
+	db %00000000, %00000000
+	endr
+; SELECT_WHEEL_BORDER_L_ARROW (1px left edge + centered left chevron)
+	db %10000000, %10000000
+	db %10001000, %10001000
+	db %10010000, %10010000
+	db %10100000, %10100000
+	db %10100000, %10100000
+	db %10010000, %10010000
+	db %10001000, %10001000
+	db %10000000, %10000000
+; SELECT_WHEEL_BLANK_TILE (solid white interior)
+	rept 8
+	db %00000000, %00000000
+	endr
 
 ValidateRegisteredItems:
 	xor a
@@ -313,60 +593,6 @@ StoreRegisteredItemMenu:
 .next_slot
 	inc b
 	jr .loop
-
-ReorderRegisteredItems:
-	ld a, [wSwitchItem]
-	dec a
-	ld b, a ; zero-based source position
-	ld a, [wMenuCursorY]
-	dec a
-	ld c, a ; zero-based destination position
-	cp b
-	ret z
-
-	ld e, b
-	ld d, 0
-	ld hl, wStringBuffer2 + 1
-	add hl, de
-	ld a, [hl]
-	ld [wCurItem], a ; item being moved while the gap is closed
-	ld a, b
-	cp c
-	jr c, .move_down
-
-; Moving upward: copy each preceding item down by one position.
-.move_up_loop
-	dec b
-	ld e, b
-	ld d, 0
-	ld hl, wStringBuffer2 + 1
-	add hl, de
-	ld a, [hli]
-	ld [hl], a
-	ld a, b
-	cp c
-	jr nz, .move_up_loop
-	dec hl
-	jr .store_moved_item
-
-; Moving downward: copy each following item up by one position.
-.move_down
-	ld e, b
-	ld d, 0
-	ld hl, wStringBuffer2 + 1
-	add hl, de
-	inc hl
-	ld a, [hld]
-	ld [hl], a
-	inc b
-	ld a, b
-	cp c
-	jr nz, .move_down
-	inc hl
-.store_moved_item
-	ld a, [wCurItem]
-	ld [hl], a
-	jr StoreRegisteredItemMenu
 
 FindRegisteredItemSlot:
 	ld b, 0
@@ -476,11 +702,3 @@ GetRegisteredItemSlotAddress:
 	dw wRegisteredItemSlot2
 	dw wRegisteredItemSlot3
 	dw wRegisteredItemSlot4
-
-PlaceRegisteredItemName:
-	push de
-	ld a, [wMenuSelection]
-	ld [wNamedObjectIndex], a
-	call GetItemName
-	pop hl
-	jmp PlaceString
