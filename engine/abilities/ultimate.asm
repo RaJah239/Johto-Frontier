@@ -22,7 +22,7 @@
 ;   Bug Bite don't take its item (Knock Off gets no damage boost either);
 ; - Haze doesn't reset its stats; the foe's Perish Song doesn't count it down;
 ;   a Destiny Bond the foe set before it came in doesn't take it down;
-; - entry hazards and sandstorm don't hurt it.
+; - entry hazards and sandstorm don't hurt it (sandstorm silently: no popup).
 ;
 ; Its popup slides in over its HUD once each time it's sent out
 ; (AnnounceNeutralizingGas, SEND_OUT_POPUP_ULTIMATE), then each time it

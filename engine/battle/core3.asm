@@ -521,8 +521,9 @@ HandleWeather:
 	cp STEEL
 	ret z
 
-	; nor do Ultimate pokemon
-	newfarcall UltimateBlocksUser
+	; nor do Ultimate pokemon (silently: no popup every turn)
+	call GetCurrentMon
+	call IsUltimateSpecies
 	ret c
 
 	farcall GetSixteenthMaxHP

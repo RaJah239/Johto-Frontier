@@ -129,9 +129,11 @@ def test_player_mewtwo_takes_no_sandstorm_damage(town_state):
         game.write("wWeatherCount", b"\x05")
         game.write("wEnemyMonType1", bytes((0,)) * 2)  # NORMAL: sand hurts it
         player, enemy = hp(game, "wBattleMonHP"), hp(game, "wEnemyMonHP")
+        game.hook("ShowAbilityPopupCore")
         take_turn(game)
         assert hp(game, "wBattleMonHP") == player
         assert hp(game, "wEnemyMonHP") < enemy
+        assert "ShowAbilityPopupCore" not in game.hits  # silent: no popup each turn
 
 
 def test_wild_ai_skips_moves_blocked_by_ultimate(town_state):
