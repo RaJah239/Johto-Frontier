@@ -572,6 +572,11 @@ KnockOffBoost:
 	cp KNOCK_OFF
 	ret nz
 
+	; an Ultimate target keeps its item: no boost
+	call GetOpposingMon
+	call IsUltimateSpecies
+	ret c
+
 	; check turn
 	ldh a, [hBattleTurn]
 	and a

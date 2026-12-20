@@ -3,7 +3,8 @@ AI_AddedEffectTiebreak:
 ; the best score, the ones whose added effect would work now win the tie, the
 ; bigger chance first (doubled by Blessing): a status the player's mon can get (not against Magic
 ; Bounce), a flinch when the AI's mon moves first, or a stat drop (not
-; through a Substitute). Nothing changes when no tied attack has one.
+; through a Substitute; none of them against Ultimate). Nothing changes when
+; no tied attack has one.
 	; d = the lowest score
 	ld hl, wEnemyMonMoves
 	ld de, wEnemyAIMoveScores
@@ -92,6 +93,10 @@ AI_AddedEffectTiebreak:
 
 .Chance:
 ; a = the chance the added effect of wEnemyMoveStruct works now (0: none).
+; None against an Ultimate player mon.
+	ld a, [wBattleMonSpecies]
+	call IsUltimateSpecies
+	jr c, .zero
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jr z, .zero

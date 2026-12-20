@@ -6,7 +6,9 @@
 ; suppressed). wNeutralizingGas says which side is suppressed; it's worked
 ; out whenever a mon comes in (UpdateNeutralizingGas) and IsSideSuppressed
 ; (home/extra_functions.asm) also checks the Neutralizing Gas mon still has
-; HP.
+; HP. Ultimate (engine/abilities/ultimate.asm) suppresses abilities the same
+; way, Neutralizing Gas included; its popup shows in place of Neutralizing
+; Gas's when it's the one suppressing.
 ;
 ; - Abilities without a popup are simply off: their species list checks use
 ;   IsInAbilityList (the AI's too, so it plays around it).
@@ -30,23 +32,10 @@ IsNeutralizingGasSpecies::
 	jmp PopBCDEHL
 
 UpdateNeutralizingGas::
-; Work out wNeutralizingGas for the mons now out. A side that was suppressed
-; and isn't anymore gets its entry abilities queued (they couldn't act while
-; the gas was out).
-	ld a, [wBattleMonSpecies]
-	call IsNeutralizingGasSpecies
-	sbc a
-	and %10 ; the player's gas suppresses the enemy
-	ld b, a
-	ld a, [wEnemyMonSpecies]
-	call IsNeutralizingGasSpecies
-	sbc a
-	and %01 ; the enemy's suppresses the player
-	or b
-	cp %11
-	jr nz, .got_bits
-	xor a ; both: they cancel out
-.got_bits
+; Work out wNeutralizingGas for the mons now out (Ultimate suppresses too:
+; NeutralizingGasBits). A side that was suppressed and isn't anymore gets its
+; entry abilities queued (they couldn't act while the gas was out).
+	newfarcall NeutralizingGasBits ; engine/abilities/ultimate.asm
 	ld b, a
 	ld a, [wNeutralizingGas]
 	ld c, a
@@ -129,6 +118,8 @@ AnnounceNeutralizingGas::
 	ld a, [wEnemyMonSpecies]
 	ld c, 1
 .side
+	call IsUltimateSpecies
+	jr c, .ultimate
 	call IsNeutralizingGasSpecies
 	ret nc
 	ld a, c
@@ -143,6 +134,14 @@ AnnounceNeutralizingGas::
 	call StdBattleTextbox
 	; (a Levitate mon's HUD loses its float icon)
 	jmp RefreshBattleHuds
+
+.ultimate
+	; Ultimate: just its popup, once each time it's sent out (not again if it
+	; already showed for a hazard it ignored as it came in)
+	ld a, c
+	lb bc, BANK(UltimatePopupText), SEND_OUT_POPUP_ULTIMATE
+	ld de, UltimatePopupText
+	jmp _ShowOncePerSendOutPopupOnSide
 
 NGIgnoresSturdy::
 ; Carry if the target's Sturdy is suppressed by Neutralizing Gas. Its popup

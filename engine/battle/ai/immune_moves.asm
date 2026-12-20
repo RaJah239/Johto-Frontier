@@ -2,7 +2,8 @@
 ; player's types are immune to (Foresight, Odor Sleuth and Miracle Eye lift
 ; those immunities, as in battle) or its ability makes it immune to. It uses
 ; one only when no usable move would do anything. The same goes for a status
-; move aimed at a Magic Bounce player mon.
+; move aimed at a Magic Bounce player mon, and for the moves Ultimate blocks
+; against an Ultimate player mon (AI_UltimateBlocksMove).
 
 AI_DismissImmuneMoves:
 ; Called by AIChooseMove after every scoring layer and NormalizeAIMoveScores.
@@ -114,8 +115,10 @@ EnemyMoveSlotHasNoEffect:
 	call FarCopyBytes
 	pop bc
 
-; status moves aimed at a Magic Bounce player mon bounce back
-	newfarcall AI_MagicBounceBlocksMove ; engine/abilities/magic_bounce.asm
+; the moves Ultimate blocks fail on an Ultimate player mon (Haze and Perish
+; Song would only hit the enemy's own mon); status moves aimed at a Magic
+; Bounce player mon bounce back
+	newfarcall AI_UltimateBlocksMove ; engine/abilities/ultimate.asm
 	ret c
 
 ; Attract and Taunt don't affect an Oblivious player mon

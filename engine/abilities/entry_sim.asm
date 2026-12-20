@@ -113,21 +113,8 @@ MSim_EntryShard:
 	jmp MSim_RaiseLevel
 
 MSim_EntryAbilities:
-	; Neutralizing Gas for this pair (as UpdateNeutralizingGas)
-	ld a, [wBattleMonSpecies]
-	newfarcall IsNeutralizingGasSpecies
-	sbc a
-	and %10 ; the player's gas suppresses the enemy
-	ld b, a
-	ld a, [wEnemyMonSpecies]
-	newfarcall IsNeutralizingGasSpecies
-	sbc a
-	and %01 ; the enemy's suppresses the player
-	or b
-	cp %11
-	jr nz, .got_gas
-	xor a ; both: they cancel out
-.got_gas
+	; Neutralizing Gas (and Ultimate) for this pair (as UpdateNeutralizingGas)
+	newfarcall NeutralizingGasBits ; engine/abilities/ultimate.asm
 	ld [wNeutralizingGas], a
 	and %10
 	ret nz ; the candidate's ability is suppressed: nothing happens
@@ -531,9 +518,11 @@ MSim_PlayerEntryAbilities::
 ; enemy's (the caller works the stats out again).
 	xor a
 	ld [wMSimEntryPlayerStats], a
-	ld a, [wNeutralizingGas]
+	; Neutralizing Gas (and Ultimate) for this pair (as UpdateNeutralizingGas)
+	newfarcall NeutralizingGasBits ; engine/abilities/ultimate.asm
+	ld [wNeutralizingGas], a
 	and %01
-	ret nz ; (the enemy's Neutralizing Gas)
+	ret nz ; (the enemy's Neutralizing Gas or Ultimate)
 
 	ld hl, DrizzlePokemon
 	ld b, WEATHER_RAIN

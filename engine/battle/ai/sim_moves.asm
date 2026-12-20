@@ -643,7 +643,7 @@ AI_LastingValue::
 	pop bc
 	jr c, .none
 	push bc
-	newfarcall AI_PlayerHealthyOthers
+	newfarcall AI_PlayerHazardVictims ; (not Ultimate mons)
 	pop bc
 	ld d, AI_LASTING_PER_MON
 	bit SCREENS_STICKY_WEB, b

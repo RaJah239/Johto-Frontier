@@ -1499,6 +1499,9 @@ IsSpecialDefenseMaxed:
 	ret
 
 DoesPokemonHaveUberImmunity:
+; (Ultimate: Roar, Whirlwind and Haze don't work on it)
+	call IsUltimateSpecies
+	ret c
 	push hl
 	push de
 	push bc

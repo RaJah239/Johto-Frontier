@@ -196,12 +196,14 @@ MSim_PlayerHazards:
 ; Stealth Rock by type (not Magic Guard), Toxic Spikes poison (grounded; a
 ; Poison type absorbs them; not Steel, a status, Safeguard, Leaf Guard in the
 ; sun, Serenity, Immunity), Sticky Web -1 Speed (grounded). Spin Guard clears
-; them first; Hazard Guard and Heavy Boots ignore them. Its HP stay at 1 or
-; more.
+; them first; Ultimate, Hazard Guard and Heavy Boots ignore them. Its HP stay
+; at 1 or more.
 	ld a, [wPlayerScreens]
 	and MSIM_HAZARDS
 	ret z
 	ld a, [wBattleMonSpecies]
+	call IsUltimateSpecies
+	ret c
 	ld hl, SpinGuardPokemon
 	ld d, BANK(SpinGuardPokemon)
 	call MSim_IsInFarAbilityList

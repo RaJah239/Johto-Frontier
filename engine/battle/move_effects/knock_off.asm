@@ -29,8 +29,8 @@ BattleCommand_KnockOff:
 	and a
 	ret nz
 
-	; Sticky Hold keeps it
-	newfarcall StickyHoldBlocks
+	; Ultimate or Sticky Hold keeps it
+	newfarcall UltimateKeepsItem
 	ret c
 
 ; Remove enemy item
@@ -60,8 +60,8 @@ BattleCommand_KnockOff:
 	and a
 	ret nz
 
-	; Sticky Hold keeps it
-	newfarcall StickyHoldBlocks
+	; Ultimate or Sticky Hold keeps it
+	newfarcall UltimateKeepsItem
 	ret c
 
 ; Remove player item

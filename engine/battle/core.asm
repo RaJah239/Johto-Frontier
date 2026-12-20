@@ -3524,8 +3524,9 @@ SpikesDamage:
 	ld [wEntryHazardSkipMask], a
 
 	; the hBattleTurn side sent out a mon: its entry abilities go off
-	; once both sides have a mon out (engine/abilities/entry_abilities.asm)
-	farcall QueueEntryAbilities
+	; once both sides have a mon out (engine/abilities/entry_abilities.asm);
+	; an Ultimate mon skips the hazards (engine/abilities/ultimate.asm)
+	newfarcall UltimateQueueEntry
 	call .Hazards
 	; then its entry items (weather shards), after any hazard damage
 	farjp RunPendingEntryItems

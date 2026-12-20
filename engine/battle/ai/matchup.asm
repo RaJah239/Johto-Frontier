@@ -998,7 +998,7 @@ MSim_TeamValueHazards:
 	ld hl, wPlayerScreens
 	and [hl]
 	jr nz, .none ; already up
-	call MSim_PlayerHealthyOthers
+	newfarcall AI_PlayerHazardVictims ; (not Ultimate mons)
 	cp 2
 	jr c, .none
 	ld a, 255 / 8
@@ -1059,36 +1059,6 @@ MSim_TeamValueHazards:
 	ret
 
 DEF MSIM_HAZARDS EQU (1 << SCREENS_SPIKES) | (1 << SCREENS_STEALTH_ROCK) | (1 << SCREENS_TOXIC_SPIKES) | (1 << SCREENS_STICKY_WEB)
-
-MSim_PlayerHealthyOthers:
-; a = the player's mons other than the one that's out with HP left.
-; Preserves b.
-	push bc
-	ld hl, wPartyMon1HP
-	lb bc, 0, 0 ; b = count, c = index
-.loop
-	ld a, [wPartyCount]
-	cp c
-	jr z, .done
-	ld a, [wCurBattleMon]
-	cp c
-	jr z, .next
-	ld a, [hli]
-	or [hl]
-	dec hl
-	jr z, .next
-	inc b
-.next
-	push bc
-	ld bc, PARTYMON_STRUCT_LENGTH
-	add hl, bc
-	pop bc
-	inc c
-	jr .loop
-.done
-	ld a, b
-	pop bc
-	ret
 
 MSim_EnemyAliveOthers:
 ; a = the enemy's mons other than the one played out (wMSimCandIndex) with HP
@@ -1526,9 +1496,11 @@ MSim_LoadCandidate:
 	ret
 
 MSim_HazardImmune:
-; Carry if the loaded mon ignores entry hazards: Hazard Guard, Spin Guard
-; (it clears them as it comes in) or Heavy Boots.
+; Carry if the loaded mon ignores entry hazards: Ultimate, Hazard Guard, Spin
+; Guard (it clears them as it comes in) or Heavy Boots.
 	ld a, [wEnemyMonSpecies]
+	call IsUltimateSpecies
+	ret c
 	ld hl, HazardGuardMons
 	ld d, BANK(HazardGuardMons)
 	call MSim_IsInFarAbilityList
@@ -3529,7 +3501,7 @@ MSim_DoubleKOWins:
 	ld a, [hli]
 	or [hl]
 	jr nz, .no
-	call MSim_PlayerHealthyOthers
+	newfarcall AI_PlayerHealthyOthers ; engine/battle/ai/last_turn.asm
 	and a
 	jr nz, .no
 	call MSim_EnemyAliveOthers
@@ -5349,7 +5321,7 @@ MSim_EnemyWeather:
 	bit MSIM_E_MAGIC_GUARD_F, a
 	jr nz, MSim_WeatherImmune
 	ld a, [wEnemyMonSpecies]
-	newfarcall IsOvercoatSpecies
+	newfarcall IsSandImmuneSpecies ; (Overcoat, Ultimate)
 	jr c, MSim_WeatherImmune
 	ld hl, wEnemyMonType1
 	call MSim_WeatherImmuneTypes
@@ -5364,7 +5336,7 @@ MSim_PlayerWeather:
 	bit MSIM_P_MAGIC_GUARD_F, a
 	jr nz, MSim_WeatherImmune
 	ld a, [wBattleMonSpecies]
-	newfarcall IsOvercoatSpecies
+	newfarcall IsSandImmuneSpecies ; (Overcoat, Ultimate)
 	jr c, MSim_WeatherImmune
 	ld hl, wBattleMonType1
 	call MSim_WeatherImmuneTypes
@@ -5915,7 +5887,11 @@ MSim_ResetUseful:
 ; would undo something: the player's raised stat stages (Haze: or the
 ; enemy's lowered ones). Roar / Whirlwind need another mon for the player
 ; to switch to, and fail on Suction Cups. Not while the enemy's mon is asleep
-; for more than this turn. Preserves b.
+; for more than this turn, nor against Ultimate (neither works on it).
+; Preserves b.
+	ld a, [wBattleMonSpecies]
+	call IsUltimateSpecies
+	jr c, .no
 	ld a, [wEnemyMonStatus]
 	and SLP_MASK
 	cp 2
@@ -6870,8 +6846,8 @@ MSim_T1Inflict:
 	ld a, [wPlayerSubStatus4]
 	bit SUBSTATUS_SUBSTITUTE, a
 	jr nz, .none
-	; Magic Bounce sends it back
-	newfarcall AI_MagicBounceBlocksMove ; engine/abilities/magic_bounce.asm
+	; Ultimate blocks it; Magic Bounce sends it back
+	newfarcall AI_UltimateBlocksMove ; engine/abilities/ultimate.asm
 	jr c, .none
 	ld a, c
 	cp EFFECT_LEECH_SEED
@@ -7835,11 +7811,14 @@ MSim_SetupTraps:
 MSim_EnemyTraps:
 ; (the enemy's mon just hit the player's) Its strongest move traps: the
 ; player's mon takes 1/8 of its max HP at the end of the next 2 turns (the
-; shortest trap; a Grip Claw: 6), unless trapped already or behind a
-; Substitute. Preserves bc.
+; shortest trap; a Grip Claw: 6), unless trapped already, behind a
+; Substitute or Ultimate. Preserves bc.
 	ld a, [wMSimRecoil]
 	bit MSIM_E_TRAPS_F, a
 	ret z
+	ld a, [wBattleMonSpecies]
+	call IsUltimateSpecies
+	ret c
 	ld a, [wMSimT1Kind]
 	and $7f
 	ret nz ; (a forced first-turn move: not its strongest)
@@ -7883,6 +7862,9 @@ MSim_PlayerTraps:
 	ld a, [wMSimRecoil]
 	bit MSIM_P_TRAPS_F, a
 	ret z
+	ld a, [wEnemyMonSpecies]
+	call IsUltimateSpecies
+	ret c
 	ld a, [wMSimFlags]
 	and 1 << MSIM_P_PRIO_THIS_F | 1 << MSIM_P_BEST_PRIO_F
 	jr z, .best

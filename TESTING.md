@@ -245,6 +245,21 @@ shipped Keen Eye list is empty, so the test patches the lead into it. Zoom
 Lens (same code path as Wide Lens), Crit Guard blocking a lens crit, and the
 on-screen animations are not tested.
 
+## Ultimate
+
+`tests/emulator/test_ultimate.py` (part of `make test-regression`) runs real Route 1
+turns with a wild Mewtwo, or with the lead patched into a Mewtwo (its stats kept).
+A wild Mewtwo shows its entry popup (`AnnounceNeutralizingGas.ultimate`) and
+suppresses the player's ability (`wNeutralizingGas` = 1). The player's Growl, Thunder
+Wave, Toxic, Seismic Toss and Roar fail on it at `UltimateMoveCheck.blocked` (no stat,
+status or HP change, battle goes on); Tackle still hits; Knock Off leaves its item.
+A player Mewtwo suppresses a wild Salamence's Intimidate (`wNeutralizingGas` = 2),
+keeps its Attack stage through the foe's Growl and Haze, and takes no sandstorm damage
+while the foe does. A wild foe with Growl and Tackle never uses Growl on it. Not
+covered: damaging moves' side effects (status, flinch, stat drops, trapping), hazards
+on entry, Perish Song, Destiny Bond, Explosion, Thief / Bug Bite, the popup count, two
+Ultimate Pokémon, and the trainer AI's choices.
+
 ## Mods and the scrolling start menu
 
 `tests/emulator/test_mods.py` (part of `make test-regression`) covers the Mods

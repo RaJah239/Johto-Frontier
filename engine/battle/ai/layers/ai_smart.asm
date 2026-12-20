@@ -3276,7 +3276,7 @@ AI_SideCanGetStatus:
 	jmp nz, .no
 	ld a, [wPlayerScreens]
 	bit SCREENS_SAFEGUARD, a
-	jr nz, .no
+	jmp nz, .no
 	ld hl, wBattleMonType1
 	ld a, [wBattleMonSpecies]
 	jr .check
@@ -3293,6 +3293,8 @@ AI_SideCanGetStatus:
 	ld hl, wEnemyMonType1
 	ld a, [wEnemyMonSpecies]
 .check
+	call IsUltimateSpecies
+	jr c, .no
 	ld b, a ; species
 	ld d, [hl]
 	inc hl
@@ -3896,9 +3898,9 @@ AI_Smart_Sandstorm:
 	cp WEATHER_SANDSTORM
 	jr z, .discourage
 
-; Overcoat takes no Sandstorm damage: only use it if we benefit
+; Overcoat (or Ultimate) takes no Sandstorm damage: only use it if we benefit
 	ld a, [wBattleMonSpecies]
-	newfarcall IsOvercoatSpecies
+	newfarcall IsSandImmuneSpecies
 	jr nc, .no_overcoat
 	call .EnemyBenefits
 	jmp nc, AIDiscourageMove

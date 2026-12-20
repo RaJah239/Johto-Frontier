@@ -28,8 +28,8 @@ BattleCommand_Thief:
 	and a
 	ret nz
 
-	; Sticky Hold keeps it
-	newfarcall StickyHoldBlocks
+	; Ultimate or Sticky Hold keeps it
+	newfarcall UltimateKeepsItem
 	ret c
 
 	ld a, [wLinkMode]
@@ -79,8 +79,8 @@ BattleCommand_Thief:
 	and a
 	ret nz
 
-	; Sticky Hold keeps it
-	newfarcall StickyHoldBlocks
+	; Ultimate or Sticky Hold keeps it
+	newfarcall UltimateKeepsItem
 	ret c
 
 ; If the enemy steals your item,

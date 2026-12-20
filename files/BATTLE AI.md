@@ -19,6 +19,12 @@ How opposing trainers decide what to do each turn: which move to use, when to sw
   - each of its moves' chance to hit you, as the real accuracy check works it out: accuracy and evasion stages, Keen Eye, Unaware, No Guard, Wide Lens, Zoom Lens, BrightPowder, weather (Thunder, Hurricane, Blizzard), X Accuracy and the never-miss abilities. Working it out is silent: Keen Eye's popup and the lens and BrightPowder animations only show when a real move's hit or miss came down to them
   - how a one-on-one between its Pokémon and yours would play out (see [The 1-on-1 check](#the-1-on-1-check))
 - **Neutralizing Gas** is always taken into account: while a Neutralizing Gas Pokémon is out, the AI treats the other Pokémon's ability as switched off, for its own Pokémon and for yours. When it weighs bringing in its own Neutralizing Gas Pokémon, it plays the fight out with your ability switched off.
+- <a id="ultimate"></a>**Ultimate** (Mewtwo only) is always taken into account, from the start of the battle, for its own Mewtwo and for yours:
+  - **Suppression:** Ultimate switches off the other Pokémon's ability like Neutralizing Gas does, and it also beats Neutralizing Gas and Mold Breaker. Two Ultimate Pokémon cancel each other's suppression out, but each keeps its own immunities.
+  - **What fails against it:** any status or confusion, flinching, infatuation, Swagger (with no Attack raise), stat drops, Roar and Whirlwind, Counter and Mirror Coat, a Ghost type's Curse, Leech Seed, Disable, Encore, Taunt, Mean Look and Spider Web, Spite, Pain Split, Transform, Trick, Destiny Bond, Seismic Toss and Super Fang (and any fixed damage), and Explosion and Self-Destruct (the user doesn't faint). The opponent's Perish Song and Haze don't touch it.
+  - **What still works:** damaging moves still hit, but their side effects never land (no status, flinch, stat drop or trapping). Knock Off and Thief / Bug Bite can't take its item (and Knock Off gets no damage boost). Entry hazards and sandstorm don't hurt it.
+  - **Against your Mewtwo:** the AI never uses a move Ultimate blocks while another move would work (see [Moves that can't hit you](#moves-that-cant-hit-you)). Wild Pokémon skip them the same way. Its attacks' side effects get no tie-break value, its fixed-damage moves count as 0 damage, and it doesn't count trap, poison or sandstorm chip on your Mewtwo. Haze is only used to clear its own lowered stats, and it never uses Perish Song or Destiny Bond against it. Your Mewtwo isn't counted as a hazard victim, so hazards are worth less against a team with it.
+  - **With its own Mewtwo:** it knows your status moves, Roar, Whirlwind, Haze, fixed damage, Leech Seed, Explosion, trapping, Perish Song and Destiny Bond can't touch it. So it sets up freely, stays in longer, and picks Mewtwo as a safe switch-in against them (the 1-on-1 plays out your status moves as failing). It ignores hazards and sandstorm coming in, and it attacks into Counter, Mirror Coat and Destiny Bond.
 
 ## A turn, step by step
 1. **Pick a move.** Every move is scored (see below), then the most promising moves are played out to see which one actually wins (see [8. Playing out each move](#8-playing-out-each-move)). The AI also decides here whether it *should* switch out because something has gone wrong (see [Smart switching](#smart-switching)).
@@ -51,6 +57,7 @@ A move is strongly avoided when:
   - have Hydration and it's raining
   - have Leaf Guard and it's sunny (unless its Pokémon has Mold Breaker)
 - it's a status move and you have **Magic Bounce**: it would just bounce back
+- it's a move **Ultimate** blocks and you have it (see [Ultimate](#ultimate))
 - it's a powder move and you have Overcoat
 - it lowers one of your stats and you have Contrary (it would raise it instead)
 - it only raises its own stats and its Pokémon has **Contrary** (they would go down instead)
@@ -169,7 +176,7 @@ These run after everything above and can override it.
   - **Drain to win:** if it would lose the one-on-one by just attacking, but wins it by using a draining move every turn and healing each time, it strongly favors that move. It plays this out with its weakest damage roll against your strongest
   - **Dream Eater while you sleep:** Dream Eater has priority, so it hits before you every turn you're asleep, including the turn you wake up. If those hits are enough to knock you out, it strongly favors Dream Eater, since you can't hit back. It counts one hit fewer if you have a move that would go first on your waking turn (like Protect), and doesn't do this at all if you know Sleep Talk
 - <a id="moves-that-cant-hit-you"></a>**Moves that can't hit you:**
-  - It never uses a move that can't affect you while another usable move would work. That covers your type (a Normal move into a Ghost, Ground into Flying), your ability (Levitate, Waterproof, Flame Ward, Grounded, Immunity, Oblivious, Overcoat for powder moves) and Magic Bounce for status moves. Nothing the other parts of the AI favour can override this.
+  - It never uses a move that can't affect you while another usable move would work. That covers your type (a Normal move into a Ghost, Ground into Flying), your ability (Levitate, Waterproof, Flame Ward, Grounded, Immunity, Oblivious, Overcoat for powder moves), Magic Bounce for status moves, and every move [Ultimate](#ultimate) blocks. Nothing the other parts of the AI favour can override this.
   - After Foresight (or with Scrappy), Normal and Fighting moves can hit Ghosts again, so it uses them. Ghost moves still can't hit Normal types.
   - If every move it can use would fail, it still picks one of them rather than a move that's out of PP or disabled.
 
@@ -336,7 +343,7 @@ Two more rules stop it being exploited:
 
 ### Entry abilities and weather shards
 When the AI plays out bringing a Pokémon in (switching, or picking one after a knock-out), that Pokémon's entry ability happens first, then its held weather shard, so it brings in the right Pokémon for the job:
-- **Neutralizing Gas:** worked out for that pair (it switches off your ability, or yours switches off theirs)
+- **Neutralizing Gas** and **Ultimate:** worked out for that pair (it switches off your ability, or yours switches off theirs). An Ultimate Pokémon ignores the hazards on its way in.
 - **Weather:** Drizzle, Drought, Sand Stream, Snow Warning
 - **Weather shards:** a Rain, Sun, Sand or Frost Shard in the Pokémon's hands sets its weather as it comes in, so the AI counts the extra damage (a Fire move in sun, a Water move in rain), the damage your own moves lose, and the abilities that need the weather (Swift Swim, Chlorophyll, Solar Power, Rain Dish and so on). It works like the real thing:
   - it lasts 4 turns, and the shard is used up (an Unburden Pokémon gets +1 Speed, unless your Neutralizing Gas switches the ability off)

@@ -193,6 +193,19 @@ IsSpeciesSuppressed::
 	pop bc
 	ret
 
+IsUltimateSpecies::
+; Carry if species a has Ultimate (engine/abilities/ultimate.asm). Nothing
+; suppresses it. Preserves a, bc, de, hl.
+	push hl
+	push de
+	push bc
+	ld hl, UltimatePokemon
+	call IsInByteArray
+	ld a, c ; (IsInArray keeps the species in c)
+	jmp PopBCDEHL
+
+INCLUDE "data/abilities/ability_interactions/ultimate_mons.asm"
+
 IsInAbilityList::
 ; IsInByteArray for an ability's species list: no match for a mon whose
 ; ability Neutralizing Gas suppresses.

@@ -521,6 +521,10 @@ HandleWeather:
 	cp STEEL
 	ret z
 
+	; nor do Ultimate pokemon
+	newfarcall UltimateBlocksUser
+	ret c
+
 	farcall GetSixteenthMaxHP
 	farcall SubtractHPFromUser
 

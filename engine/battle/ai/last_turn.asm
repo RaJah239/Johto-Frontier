@@ -329,8 +329,8 @@ AI_FreeLastingMove:
 	ret
 
 .hazard
-	; two or more of the player's other mons are healthy
-	call AI_PlayerHealthyOthers
+	; two or more of the player's other mons are healthy (not Ultimate)
+	call AI_PlayerHazardVictims
 	cp 2
 	ccf
 	ret
@@ -339,9 +339,19 @@ AI_FreeLastingMove:
 	and a
 	ret
 
+AI_PlayerHazardVictims:
+; The same, not counting Ultimate mons (entry hazards don't touch them).
+; Preserves bc, de.
+	push de
+	ld e, 1
+	jr AI_PlayerHealthyOthers.go
+
 AI_PlayerHealthyOthers:
 ; a = how many of the player's mons other than the one that's out have HP
-; left. Preserves bc.
+; left. Preserves bc, de.
+	push de
+	ld e, 0
+.go
 	push bc
 	ld hl, wPartyMon1HP
 	ld b, 0
@@ -357,6 +367,20 @@ AI_PlayerHealthyOthers:
 	or [hl]
 	dec hl
 	jr z, .next
+	dec e
+	inc e
+	jr z, .count
+	push hl
+	push bc
+	ld b, 0
+	ld hl, wPartySpecies
+	add hl, bc
+	ld a, [hl]
+	pop bc
+	pop hl
+	call IsUltimateSpecies
+	jr c, .next
+.count
 	inc b
 .next
 	push bc
@@ -368,6 +392,7 @@ AI_PlayerHealthyOthers:
 .done
 	ld a, b
 	pop bc
+	pop de
 	ret
 
 AI_EnemyAliveOthers:
@@ -408,7 +433,7 @@ AI_HazardRemoval:
 	ld a, [wPlayerScreens]
 	and AI_HAZARDS
 	jr z, .worth
-	call AI_PlayerHealthyOthers
+	call AI_PlayerHazardVictims
 	cp b
 	ret nc ; (as many of the player's mons would walk into its hazards)
 .worth

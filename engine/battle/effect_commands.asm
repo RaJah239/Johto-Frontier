@@ -739,8 +739,9 @@ CheckUserIsCharging:
 
 BattleCommand_DoTurn:
 	call DoTurn_PayForMove
-	; Magic Bounce: a status move aimed at it bounces back at the user
-	farjp MagicBounceCheck ; engine/abilities/magic_bounce.asm
+	; Ultimate: the moves it blocks fail (then Magic Bounce: a status move
+	; aimed at it bounces back at the user)
+	farjp UltimateMoveCheck ; engine/abilities/ultimate.asm
 
 DoTurn_PayForMove:
 ; DevNote - lock into choice item move here
@@ -1920,6 +1921,8 @@ BattleCommand_CheckFaint:
 	call GetBattleVar
 	bit SUBSTATUS_DESTINY_BOND, a
 	jr z, .no_dbond
+	newfarcall UltimateBlocksUser ; (Destiny Bond can't take it down)
+	jr c, .no_dbond
 
 	ld hl, TookDownWithItText
 	call StdBattleTextbox
@@ -3172,6 +3175,7 @@ BattleCommand_ConstantDamage:
 	ld b, 1
 
 .got_power
+	newfarcall UltimateFixedDamage ; (none to an Ultimate mon)
 	ld hl, wCurDamage
 	ld [hli], a
 	ld [hl], b
@@ -3622,7 +3626,7 @@ BattleCommand_PoisonTarget:
 	ret c
 	; Magic Bounce: the status bounces back at the user (if it can take it)
 	ld hl, BattleCommand_PoisonTarget
-	newfarcall MagicBounceSecondary ; engine/abilities/magic_bounce.asm
+	newfarcall UltimateStatusSecondary ; engine/abilities/ultimate.asm
 	ret c
 
 	call PoisonOpponent
@@ -3910,7 +3914,7 @@ BattleCommand_BurnTarget:
 	ret c
 	; Magic Bounce: the status bounces back at the user (if it can take it)
 	ld hl, BattleCommand_BurnTarget
-	newfarcall MagicBounceSecondary ; engine/abilities/magic_bounce.asm
+	newfarcall UltimateStatusSecondary ; engine/abilities/ultimate.asm
 	ret c
 	ld a, BATTLE_VARS_STATUS_OPP
 	call GetBattleVarAddr
@@ -3999,7 +4003,7 @@ BattleCommand_FreezeTarget:
 	ret c
 	; Magic Bounce: the status bounces back at the user (if it can take it)
 	ld hl, BattleCommand_FreezeTarget
-	newfarcall MagicBounceSecondary ; engine/abilities/magic_bounce.asm
+	newfarcall UltimateStatusSecondary ; engine/abilities/ultimate.asm
 	ret c
 	ld a, BATTLE_VARS_STATUS_OPP
 	call GetBattleVarAddr
@@ -4079,7 +4083,7 @@ BattleCommand_ParalyzeTarget:
 	ret c
 	; Magic Bounce: the status bounces back at the user (if it can take it)
 	ld hl, BattleCommand_ParalyzeTarget
-	newfarcall MagicBounceSecondary ; engine/abilities/magic_bounce.asm
+	newfarcall UltimateStatusSecondary ; engine/abilities/ultimate.asm
 	ret c
 	ld a, BATTLE_VARS_STATUS_OPP
 	call GetBattleVarAddr
@@ -4368,7 +4372,7 @@ BattleCommand_StatDown:
 
 .not_contrary
 	call CheckMist
-	jr nz, .Mist
+	jmp nz, .Mist
 
 	ld hl, wEnemyStatLevels
 	ldh a, [hBattleTurn]
@@ -4422,6 +4426,10 @@ BattleCommand_StatDown:
 
 	call CheckHiddenOpponent
 	jr nz, .Failed
+
+	; Ultimate: the foe can't lower its stats
+	newfarcall UltimateBlocksTarget ; engine/abilities/ultimate.asm
+	jr c, .Mist ; (it fails as against Mist)
 
 ; Accuracy/Evasion reduction don't involve stats.
 	ld [hl], b
@@ -5554,6 +5562,10 @@ BattleCommand_FlinchTarget:
 	and a
 	ret nz
 
+	; Ultimate: it can't be made to flinch
+	newfarcall UltimateBlocksTarget ; engine/abilities/ultimate.asm
+	ret c
+
 ; =========================
 ; === Ability: Unshaken ===
 ; =========================
@@ -5610,6 +5622,8 @@ BattleCommand_HeldFlinch:
 	call BattleRandom
 	cp c
 	ret nc
+	newfarcall UltimateBlocksTarget ; (it can't be made to flinch)
+	ret c
 	call EndRechargeOpp
 	ld a, BATTLE_VARS_SUBSTATUS3_OPP
 	call GetBattleVarAddr
@@ -5740,8 +5754,10 @@ BattleCommand_TrapTarget:
 	ret nz
 	call CheckSubstituteOpp
 	ret nz
+	newfarcall UltimateBlocksTarget ; (Ultimate: it can't be trapped)
+	ret c
 
-	; here we check for Grip Claw 
+	; here we check for Grip Claw
 	; and have trapping moves last 7 turns
 	push bc
 	push de
@@ -5916,6 +5932,8 @@ BattleCommand_ConfuseTarget:
 	ret nz
 	call CheckSubstituteOpp
 	ret nz
+	newfarcall UltimateBlocksTarget ; (Ultimate: it can't be confused)
+	ret c
 	ld a, BATTLE_VARS_SUBSTATUS3_OPP
 	call GetBattleVarAddr
 	bit SUBSTATUS_CONFUSED, [hl]
@@ -6118,35 +6136,8 @@ DoubleDamage:
 	ret
 
 BattleCommand_ResetStats:
-	ld a, BASE_STAT_LEVEL
-	ld hl, wPlayerStatLevels
-	call .Fill
-	ld hl, wEnemyStatLevels
-	call .Fill
-
-	ldh a, [hBattleTurn]
-	push af
-
-	call SetPlayerTurn
-	call CalcPlayerStats
-	call SetEnemyTurn
-	call CalcEnemyStats
-
-	pop af
-	ldh [hBattleTurn], a
-
-	call AnimateCurrentMove
-
-	ld hl, EliminatedStatsText
-	jmp StdBattleTextbox
-
-.Fill:
-	ld b, NUM_LEVEL_STATS
-.next
-	ld [hli], a
-	dec b
-	jr nz, .next
-	ret
+	; (an Ultimate target keeps its stat stages)
+	farjp HazeResetStats ; engine/abilities/ultimate.asm
 
 BattleCommand_Heal:
 	ld de, wBattleMonHP

@@ -548,12 +548,15 @@ DEF MSIM_PLAYER_SLEEP_TURNS EQU 3 ; the sleep counter: two lost turns (it sleeps
 MSim_PlayerStatusFind:
 ; wMSimPStatusPlans = the statuses (MSIM_PSTATUS_*) the player's mon can give
 ; the enemy's mon with a status move it has PP for: not Taunted or locked into
-; a move; the enemy's mon has no status, Substitute, Safeguard, Magic Bounce
-; (without Mold Breaker), Serenity or Leaf Guard in the sun; the move's type
-; affects it; not Electric types for paralysis, Fire for a burn, Poison /
-; Steel or Immunity for bad poison.
+; a move; the enemy's mon has no status, Substitute, Safeguard, Ultimate,
+; Magic Bounce (without Mold Breaker), Serenity or Leaf Guard in the sun; the
+; move's type affects it; not Electric types for paralysis, Fire for a burn,
+; Poison / Steel or Immunity for bad poison.
 	xor a
 	ld [wMSimPStatusPlans], a
+	ld a, [wEnemyMonSpecies]
+	call IsUltimateSpecies
+	ret c
 	ld a, [wPlayerTauntCount]
 	and a
 	ret nz

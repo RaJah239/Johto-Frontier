@@ -705,6 +705,9 @@ INCLUDE "engine/abilities/sticky_hold.asm"
 INCLUDE "engine/abilities/oblivious.asm"
 INCLUDE "engine/abilities/neutralizing_gas.asm"
 
+SECTION "Ultimate", ROMX
+INCLUDE "engine/abilities/ultimate.asm"
+
 SECTION "Regenerator", ROMX
 INCLUDE "engine/abilities/regenerator.asm"
 

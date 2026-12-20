@@ -6,7 +6,10 @@
 ; in over its HUD whenever it keeps its item.
 
 IsStickyHoldSpecies::
-; Carry if species a has Sticky Hold. Preserves bc, de, hl.
+; Carry if species a has Sticky Hold, or Ultimate (its item can't be taken
+; either): for the AI. Preserves bc, de, hl.
+	call IsUltimateSpecies
+	ret c
 	push hl
 	push de
 	push bc
