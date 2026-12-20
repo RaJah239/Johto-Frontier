@@ -937,6 +937,25 @@ def test_ai_return_uses_happiness_power(town_state):
         assert player_max > player_min * 2, (player_max, player_min)
 
 
+@pytest.mark.parametrize("happiness, scores", [
+    (0x00, (0x33, 0x32)),   # weak Return is discouraged; Tackle is the best
+    (0xFF, (0x32, 0x33)),   # strong Return is the best; Tackle is discouraged
+])
+def test_ai_aggressive_discourages_return_by_happiness_damage(town_state, happiness, scores):
+    # Return's base power is 1 but its real power is from happiness; AI_Aggressive
+    # must rank it by damage, not skip it as a fixed-damage placeholder.
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", bytes((RETURN, TACKLE, 0, 0)))
+        game.write("wEnemyMonHappiness", bytes((happiness,)))
+        game.write("wEnemyMonType", bytes((NORMAL, NORMAL)))
+        game.write("wBattleMonType", bytes((NORMAL, NORMAL)))
+        game.write("wEnemyAIMoveScores", b"\x32\x32\x32\x32")
+        call_rom_routine(game, "AI_Aggressive")
+        assert tuple(game.read("wEnemyAIMoveScores", 2)) == scores
+
+
 def test_ai_speed_down_score_tracks_relative_speed(town_state):
     with Game() as game:
         game.load_state(town_state)
