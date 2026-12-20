@@ -231,9 +231,13 @@ Mods_SlotDescription:
 	next "in this slot.@"
 
 Mods_SlotAttrs:
-; each slot's icon in its own BG palette (Mods_DrawSlot loaded the colours)
+; each equipped slot's icon in its own BG palette (Mods_DrawSlot loaded the colours)
 	xor a
 .attr
+	push af
+	call GetSlotMod
+	jr c, .next
+	pop af
 	push af
 	ld c, MODS_ICON_X
 	call Mods_SlotRow
@@ -244,6 +248,7 @@ Mods_SlotAttrs:
 	add PAL_MODS_SLOT1
 	lb bc, 3, 3
 	call FillBoxWithByte
+.next
 	pop af
 	inc a
 	cp MAX_MOD_SLOTS

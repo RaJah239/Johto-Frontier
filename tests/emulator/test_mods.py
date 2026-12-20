@@ -311,6 +311,31 @@ def test_slot_icons_are_the_mods_own_graphics(town_state):
         assert tile(game, 0, 13) == tile(game, 0, 0)  # top-left corner of the description box
 
 
+def test_empty_slots_keep_background_palette(town_state):
+    """Regression: empty slots (notably slot 4, BG palette 4 from SCGB_DIPLOMA)
+    must keep PAL_BG_TEXT so no coloured 3x3 square shows when unequipped."""
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game)
+        game.write("wModSlots", bytes(4))
+        open_start_menu(game)
+        move_to_start_entry(game, STARTMENUITEM_MODS)
+        game.press("a", 2, 90)  # Mods: the slots screen
+        attrs = game.read("wAttrmap", SCREEN_WIDTH * SCREEN_HEIGHT)
+        game.gb.tick(1, True)
+        image = game.gb.screen.image.convert("RGB")
+        bg = image.getpixel((1 * 8, 1 * 8))
+        for slot in range(4):
+            top = 1 + slot * 3
+            for dy in range(3):
+                for dx in range(3):
+                    assert attrs[(top + dy) * SCREEN_WIDTH + 2 + dx] == 7, (slot, dx, dy)
+            for py in range(top * 8, (top + 3) * 8):
+                for px in range(2 * 8, 5 * 8):
+                    assert image.getpixel((px, py)) == bg, (slot, px, py)
+
+
 def test_ambrosia_slot_icon(town_state):
     with Game() as game:
         game.load_state(town_state)
