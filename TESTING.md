@@ -212,6 +212,19 @@ The toggle is checked by calling `Options_IdleSpin`, and `Options_Frame` must
 keep the bit. Surf, caves and map scripts are not tested directly: they use
 the same `OWPlayerInput` path and `RandomEncounter`.
 
+## Turn-end held items
+
+`tests/emulator/test_turn_end_items.py` (part of `make test-regression`) runs one real
+Route 1 turn (lead uses Protect, foe Growls) per case. Mystery Berry refills the first
+empty move by 5 (PP Up bits kept), in both the battle and party copies, and is consumed
+on both; it is kept when no move is empty, refills the move a turn just emptied, and
+works for a wild foe (`wWildMonPP` too). Flame Orb burns and Toxic Orb badly poisons the
+holder after the turn, but not Fire / Poison / Steel types or a mon that already has a
+status; the foe's Flame Orb works too. Weather shards set their weather on entry, fire at
+turn end when given mid-battle, and are kept (timer untouched) when that weather is up.
+Not covered: Sketch's +1, transformed holders, sent-out-this-turn deferral, Leftovers
+beyond its own case in `test_battle.py`.
+
 ## Mods and the scrolling start menu
 
 `tests/emulator/test_mods.py` (part of `make test-regression`) covers the Mods
