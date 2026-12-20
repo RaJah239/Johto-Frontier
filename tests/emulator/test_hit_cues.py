@@ -68,8 +68,8 @@ def set_hram(game, name, value):
 def setup(game, *, accuracy=0xFF, acc_stage=BASE_STAGE - 1, user_item=0,
           target_item=0, keen_eye=False):
     stub_counter(game, "ShowAbilityPopup", POPUP)
-    stub_counter(game, "SwitchCoreItemRecoveryAnim", USER_ITEM_ANIM)
-    stub_counter(game, "ItemRecoveryAnim", TARGET_ITEM_ANIM)
+    stub_counter(game, "SwitchCoreItemCueAnim", USER_ITEM_ANIM)
+    stub_counter(game, "ItemCueAnim", TARGET_ITEM_ANIM)
     if keen_eye:
         # the list is empty in the shipped data: make the lead its first entry
         patch(game, "KeenEyePokemon", game.read("wBattleMonSpecies"))
@@ -239,6 +239,21 @@ def test_no_scope_lens_no_cue(battle_state):
         state = setup(game)
         for roll in (0, 8, 24):
             assert critical(game, state, (roll,))[1] is False
+
+
+@pytest.mark.parametrize("routine, clears", [("ItemCueAnim", 0), ("ItemRecoveryAnim", 1)])
+def test_cue_animation_keeps_the_used_move_text(battle_state, routine, clears):
+    """The cues' animation leaves "X used Y!" up; recovery items still clear it."""
+    with Game() as game:
+        game.load_state(battle_state)
+        stub_counter(game, "EmptyBattleTextbox", POPUP)
+        stub_counter(game, "PlayBattleAnim", USER_ITEM_ANIM)
+        game.write("wEnemyMonItem", bytes((item("BRIGHTPOWDER"),)))
+        set_hram(game, "hBattleTurn", 0)
+        call_rom_routine(game, routine)
+        assert count(game, POPUP) == clears
+        assert count(game, USER_ITEM_ANIM) == 1
+        assert game.gb.memory[game.symbol("hBattleTurn")[1]] == 0
 
 
 @pytest.mark.parametrize("flags, anims", [(SCOPE_LENS_CUE, 1), (0, 0)],

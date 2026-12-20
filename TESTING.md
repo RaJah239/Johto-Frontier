@@ -230,7 +230,7 @@ beyond its own case in `test_battle.py`.
 `tests/emulator/test_hit_cues.py` (part of `make test-regression`) calls
 `_BattleCommand_CheckHit`, `_BattleCommand_Critical` and
 `BattleCommand_CriticalText` in a real Route 1 battle, with `ShowAbilityPopup`,
-`ItemRecoveryAnim` and `SwitchCoreItemRecoveryAnim` stubbed in ROM to count
+`ItemCueAnim` and `SwitchCoreItemCueAnim` stubbed in ROM to count
 calls and `BattleRandom` fed through the link-battle queue. Each cue fires only
 for the rolls its effect decided, found by rerunning `.FinalAccuracy` without it
 (`wHitCueFlags`): Keen Eye's popup and Wide Lens's animation for rolls in
@@ -239,7 +239,8 @@ makes sure (90% at neutral stages) rolls for its popup; a sure hit with no cue
 uses no roll. The move struct keeps one run's stat-modified accuracy. Scope
 Lens's flag follows the same roll checked one stage lower (+1 vs base 1/24,
 +3 vs +2), and `BattleCommand_CriticalText` plays its animation only with the
-flag. `AI_EnemyMoveAccuracy` shows nothing and leaves the flags clear. The
+flag. `ItemCueAnim` plays the animation without `EmptyBattleTextbox`, so the
+move's "used" text stays up; `ItemRecoveryAnim` still clears it. `AI_EnemyMoveAccuracy` shows nothing and leaves the flags clear. The
 shipped Keen Eye list is empty, so the test patches the lead into it. Zoom
 Lens (same code path as Wide Lens), Crit Guard blocking a lens crit, and the
 on-screen animations are not tested.

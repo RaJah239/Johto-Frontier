@@ -1647,7 +1647,7 @@ BattleCommand_ApplyDamage:
 	cp HELD_FOCUS_SASH
 	jr z, .item_recovery
 
-	; Sturdy — skip item recovery animation
+	; Sturdy â€” skip item recovery animation
 	showdefensiveability SturdyText
 	ld hl, SturdyBattleText
 	jmp StdBattleTextbox
@@ -1823,7 +1823,7 @@ BattleCommand_CriticalText:
 	ld a, [wHitCueFlags]
 	bit HIT_CUE_SCOPE_LENS_F, a
 	jr z, .text
-	farcall SwitchCoreItemRecoveryAnim
+	farcall SwitchCoreItemCueAnim
 .text
 	ld hl, CriticalHitText
 	call StdBattleTextbox

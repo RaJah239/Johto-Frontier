@@ -1149,6 +1149,12 @@ BadDreamsText: db "Bad Dreams@"
 BadDreamsPokemon:
 INCLUDE "data/abilities/status_abilities/bad_dreams_mons.asm"
 
+SwitchCoreItemCueAnim:
+; ItemCueAnim for the acting side's item
+	call SwitchTurnCore
+	call ItemCueAnim
+	jr SwitchTurnCore
+
 SwitchCoreItemRecoveryAnim:
 	call SwitchTurnCore
 	call ItemRecoveryAnim
@@ -4076,6 +4082,15 @@ ItemRecoveryAnim:
 	push de
 	push bc
 	call EmptyBattleTextbox
+	jr ItemAnim_Play
+
+ItemCueAnim:
+; As ItemRecoveryAnim, but the text box stays: the move's "used" text shows
+; during the hit cues (Wide / Zoom / Scope Lens, BrightPowder).
+	push hl
+	push de
+	push bc
+ItemAnim_Play:
 ; the item holder is the opponent here; if its item was already
 ; cleared (PP restore), fall back to wNamedObjectIndex
 	call _GetOpponentItem

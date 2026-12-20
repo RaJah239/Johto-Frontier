@@ -365,7 +365,7 @@ _BattleCommand_CheckHit:
 	and SLP_MASK
 	jr z, .not_asleep
 
-	; target is asleep ⇒ always hit
+	; target is asleep â‡’ always hit
 	scf
 	ret
 
@@ -453,7 +453,7 @@ _BattleCommand_CheckHit:
 	pop af
 	call .MissedOn
 	jmp c, .Miss
-	farcall ItemRecoveryAnim ; (the holder is the target)
+	farcall ItemCueAnim ; (the holder is the target)
 	jmp .Miss
 
 .sure_hit
@@ -492,7 +492,7 @@ _BattleCommand_CheckHit:
 	pop af
 	call .MissedOn
 	ret nc
-	farjp SwitchCoreItemRecoveryAnim ; (the holder is the user)
+	farjp SwitchCoreItemCueAnim ; (the holder is the user)
 
 .MissedOn:
 ; Carry if roll a misses against accuracy b (255 never misses).
