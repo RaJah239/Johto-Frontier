@@ -178,6 +178,16 @@ DEF ABILITY_POPUP_HOLD_FRAMES EQU 60 ; how many frames the popup stays up
 	const ABILITY_POPUP_PLAYER
 	const ABILITY_POPUP_ENEMY
 
+; wHitCueFlags bits (engine/battle/effect_commands_far.asm)
+; NO_*: leave that effect out of _BattleCommand_CheckHit.FinalAccuracy (the
+; reruns that tell whether it decided the hit); only set during those reruns.
+; SCOPE_LENS: Scope Lens's stage made this move's critical hit.
+	const_def
+	const HIT_CUE_NO_KEEN_EYE_F     ; 0
+	const HIT_CUE_NO_LENS_F         ; 1
+	const HIT_CUE_NO_BRIGHTPOWDER_F ; 2
+	const HIT_CUE_SCOPE_LENS_F      ; 3
+
 ; BattleVarPairs indexes (see home/battle_vars.asm)
 	const_def
 	const BATTLE_VARS_SUBSTATUS1

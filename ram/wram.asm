@@ -572,8 +572,8 @@ wAIDrainSimPlayerHP:: dw
 wAIDrainFlags:: db ; AI_PreferDrainMoves: AI_DRAIN_*_F
 wBattleMonPartySlot:: db ; the party slot wBattleMon was loaded from (Regenerator)
 wRegeneratorShown:: db ; bit 0/1: the player's/enemy's Regenerator already healed on screen
-	ds 1
-	ds 1 ; (unused: was switch-in picker scratch)
+wHitCueFlags:: db ; HIT_CUE_*_F: Keen Eye / lens / BrightPowder / Scope Lens cues
+wHitCueBaseAcc:: db ; _BattleCommand_CheckHit: the move's accuracy before stages
 
 wTrickRoomCount:: db
 

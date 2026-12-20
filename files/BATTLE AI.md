@@ -16,6 +16,7 @@ How opposing trainers decide what to do each turn: which move to use, when to sw
   - how many hits it needs to knock you out, and how many you need to knock it out
   - who is faster (counting paralysis, Trick Room, Choice Scarf, Stall, and weather speed abilities like Swift Swim)
   - which moves have no effect because of type matchups or abilities like Levitate
+  - each of its moves' chance to hit you, as the real accuracy check works it out: accuracy and evasion stages, Keen Eye, Unaware, No Guard, Wide Lens, Zoom Lens, BrightPowder, weather (Thunder, Hurricane, Blizzard), X Accuracy and the never-miss abilities. Working it out is silent: Keen Eye's popup and the lens and BrightPowder animations only show when a real move's hit or miss came down to them
   - how a one-on-one between its Pokémon and yours would play out (see [The 1-on-1 check](#the-1-on-1-check))
 - **Neutralizing Gas** is always taken into account: while a Neutralizing Gas Pokémon is out, the AI treats the other Pokémon's ability as switched off, for its own Pokémon and for yours. When it weighs bringing in its own Neutralizing Gas Pokémon, it plays the fight out with your ability switched off.
 

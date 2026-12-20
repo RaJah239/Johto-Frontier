@@ -77,6 +77,8 @@ _BattleCommand_Critical:
 ; Determine whether this attack's hit will be critical.
 	xor a
 	ld [wCriticalHit], a
+	ld hl, wHitCueFlags
+	res HIT_CUE_SCOPE_LENS_F, [hl]
 
 	ld a, BATTLE_VARS_MOVE_POWER
 	call GetBattleVar
@@ -202,6 +204,50 @@ _BattleCommand_Critical:
 
 ; +1 critical level
 	inc c
+
+; The same rolls as .Tally, also checked one stage lower: if only the lens's
+; stage makes this a critical hit, BattleCommand_CriticalText plays its
+; animation (HIT_CUE_SCOPE_LENS_F).
+	ld a, c
+	cp 4
+	jr nc, .CritGuard ; +3 or more even without it
+	call BattleRandom
+	ld b, a
+	ld a, c
+	cp 3
+	jr z, .lens_from_two
+	cp 2
+	jr z, .lens_from_one
+	; +1 (1/8), else the base chance (1/24 of 0..239)
+	ld a, b
+	and 7
+	ret nz
+	ld a, b
+	cp 240
+	jr nc, .lens_crit
+	ld c, 24
+	call SimpleDivide
+	and a
+	jr z, .CritGuard
+	jr .lens_crit
+
+.lens_from_one
+	; +2 (1/2), else +1 (1/8)
+	bit 7, b
+	ret nz
+	ld a, b
+	and 7
+	jr z, .CritGuard
+	jr .lens_crit
+
+.lens_from_two
+	; +3 (sure), else +2 (1/2)
+	bit 7, b
+	jr z, .CritGuard
+.lens_crit
+	ld hl, wHitCueFlags
+	set HIT_CUE_SCOPE_LENS_F, [hl]
+	jr .CritGuard
 
 .Tally:
 	ld a, c
@@ -387,14 +433,100 @@ _BattleCommand_CheckHit:
 ; ===========================
 	surefire_ability METEOR_MASH, AstralAimPokemon, SEND_OUT_POPUP_ASTRAL_AIM, AstralAimText
 
+	; the base accuracy, for the cue reruns (.FinalAccuracy rewrites it)
+	call .UserMoveAcc
+	ld a, [hl]
+	ld [wHitCueBaseAcc], a
 	call .FinalAccuracy
 	ld a, b
 	cp -1
-	ret z
+	jr z, .sure_hit
 
 	call BattleRandom
 	cp b
-	jr nc, .Miss
+	jr c, .HitCues
+
+; BrightPowder's animation if the move would have hit without it
+	push af
+	ld a, 1 << HIT_CUE_NO_BRIGHTPOWDER_F
+	call .AccuracyWithout
+	pop af
+	call .MissedOn
+	jmp c, .Miss
+	farcall ItemRecoveryAnim ; (the holder is the target)
+	jmp .Miss
+
+.sure_hit
+; It can't miss: roll only if Keen Eye or a lens is what makes it sure.
+	ld a, 1 << HIT_CUE_NO_KEEN_EYE_F
+	call .AccuracyWithout
+	inc b
+	jr nz, .roll_for_cues
+	ld a, 1 << HIT_CUE_NO_LENS_F
+	call .AccuracyWithout
+	inc b
+	ret z
+.roll_for_cues
+	call BattleRandom
+	; fallthrough
+
+.HitCues:
+; a = the roll the move hit on. Keen Eye's popup and the lens's animation,
+; each if the move would have missed without it.
+	push af
+	ld a, 1 << HIT_CUE_NO_KEEN_EYE_F
+	call .AccuracyWithout
+	pop af
+	push af
+	call .MissedOn
+	jr nc, .keen_eye_cue_done
+	ld b, BANK(KeenEyeText)
+	ldh a, [hBattleTurn]
+	ld c, a ; ABILITY_POPUP_PLAYER / ABILITY_POPUP_ENEMY
+	ld de, KeenEyeText
+	farcall ShowAbilityPopup
+.keen_eye_cue_done
+	; last, so the move struct keeps the full stat-modified accuracy
+	ld a, 1 << HIT_CUE_NO_LENS_F
+	call .AccuracyWithout
+	pop af
+	call .MissedOn
+	ret nc
+	farjp SwitchCoreItemRecoveryAnim ; (the holder is the user)
+
+.MissedOn:
+; Carry if roll a misses against accuracy b (255 never misses).
+	inc b
+	jr z, .never_misses
+	dec b
+	cp b
+	ccf
+	ret
+.never_misses
+	and a
+	ret
+
+.AccuracyWithout:
+; b = the final accuracy with the HIT_CUE_NO_* effects in a left out.
+	ld hl, wHitCueFlags
+	or [hl]
+	ld [hl], a
+	call .UserMoveAcc
+	ld a, [wHitCueBaseAcc]
+	ld [hl], a
+	call .FinalAccuracy
+	ld hl, wHitCueFlags
+	ld a, [hl]
+	and 1 << HIT_CUE_SCOPE_LENS_F
+	ld [hl], a
+	ret
+
+.UserMoveAcc:
+	ld hl, wPlayerMoveStruct + MOVE_ACC
+	ldh a, [hBattleTurn]
+	and a
+	ret z
+	ld hl, wEnemyMoveStruct + MOVE_ACC
 	ret
 
 .FinalAccuracy:
@@ -414,6 +546,9 @@ _BattleCommand_CheckHit:
 	call .WideLensBoost
 
 ;.BrightPowder:
+	ld a, [wHitCueFlags]
+	bit HIT_CUE_NO_BRIGHTPOWDER_F, a
+	ret nz
 	push bc
 	newfarcall GetOpponentItem
 	ld a, b
@@ -443,6 +578,9 @@ _BattleCommand_CheckHit:
 	farjp Eff_Comands_AttackedMissed
 
 .WideLensBoost:
+	ld a, [wHitCueFlags]
+	bit HIT_CUE_NO_LENS_F, a
+	ret nz
 	push bc
 	newfarcall GetUserItem
 	pop bc
@@ -545,6 +683,9 @@ _BattleCommand_CheckHit:
 ; =========================
 ; The attacker's moves are 1.3x as accurate, unless Neutralizing Gas
 ; suppresses its ability.
+	ld a, [wHitCueFlags]
+	bit HIT_CUE_NO_KEEN_EYE_F, a
+	jr nz, .skip_keen_eye
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	jr c, .skip_keen_eye
@@ -606,6 +747,8 @@ INCLUDE "data/abilities/accuracy_abilities/lullaby_mastery_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/meteor_lock_mons.asm"
 
 INCLUDE "data/abilities/accuracy_abilities/keen_eye_mons.asm"
+
+KeenEyeText: db "Keen Eye@"
 
 AI_EnemyMoveAccuracy::
 ; a = the chance (0-255, 255: it can't miss) that the enemy's move in

@@ -1819,6 +1819,12 @@ BattleCommand_CriticalText:
 	and a
 	ret z
 
+	; Scope Lens's animation if its stage made the critical hit
+	ld a, [wHitCueFlags]
+	bit HIT_CUE_SCOPE_LENS_F, a
+	jr z, .text
+	farcall SwitchCoreItemRecoveryAnim
+.text
 	ld hl, CriticalHitText
 	call StdBattleTextbox
 
