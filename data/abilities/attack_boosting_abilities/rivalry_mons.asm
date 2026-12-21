@@ -2,5 +2,5 @@
 ; and 0.75x on opposite gender.
 
 RivalryPokemon:
-;    db HAXORUS
-    db -1
+;    dw HAXORUS
+    dw -1

@@ -1,8 +1,8 @@
 ; List of all Pokemon that gains 50% boost in their jaw bases attacks
 
 StrongJawPokemon:
-;   db CROCONAW
-;   db FERALIGATR
-;   db SNUBBULL
-;   db GRANBULL
-    db -1 ; end
+;   dw CROCONAW
+;   dw FERALIGATR
+;   dw SNUBBULL
+;   dw GRANBULL
+    dw -1 ; end

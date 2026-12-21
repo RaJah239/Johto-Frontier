@@ -46,6 +46,22 @@ IsInSpeciesList::
 	ld a, b
 	jmp PopBCDEHL
 
+IsInFarSpeciesList::
+; IsInSpeciesList for a list in bank d. Preserves a, bc, de, hl.
+	push bc
+	ld b, a
+	ldh a, [hROMBank]
+	ld c, a
+	ld a, d
+	rst Bankswitch
+	ld a, b
+	call IsInSpeciesList
+	ld a, c
+	rst Bankswitch ; (keeps the flags)
+	ld a, b
+	pop bc
+	ret
+
 IsAegislash::
 ; z if species ID a is Aegislash (stance change; the AI's 1-on-1 plays it
 ; out too). Clobbers a, hl; preserves bc, de.

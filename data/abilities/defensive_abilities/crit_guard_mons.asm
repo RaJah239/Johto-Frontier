@@ -1,11 +1,11 @@
 ; List of all Pokemon that cannot be critical hit
 
 CritGuardPokemon:
-;    db TORTERRA
-;    db SKORUPI
-;    db DRAPION
-;    db LAPRAS
-;    db OMANYTE
+;    dw TORTERRA
+;    dw SKORUPI
+;    dw DRAPION
+;    dw LAPRAS
+;    dw OMANYTE
 
-    db OMASTAR
-    db -1 ; end
+    dw OMASTAR
+    dw -1 ; end

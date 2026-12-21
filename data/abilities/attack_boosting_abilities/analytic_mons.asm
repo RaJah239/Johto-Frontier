@@ -2,4 +2,4 @@
 ; (engine/abilities/boosting_abilities.asm)
 
 AnalyticPokemon:
-    db -1 ; end
+    dw -1 ; end

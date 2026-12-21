@@ -2,7 +2,7 @@
 ; evasion by 1 stage (once each time they're sent out)
 
 SnowCloakPokemon:
-;	db PILOSWINE
-;	db MAMOSWINE
-;	db FROSLASS
-	db -1 ; end
+;	dw PILOSWINE
+;	dw MAMOSWINE
+;	dw FROSLASS
+	dw -1 ; end

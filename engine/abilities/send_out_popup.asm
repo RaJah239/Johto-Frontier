@@ -34,7 +34,7 @@ SendOutAbilityPopup:
 	push hl
 	call GetCurrentMon ; a = species
 	pop hl
-	call IsInByteArray
+	call IsInSpeciesList
 	pop de
 	pop bc
 	ret nc

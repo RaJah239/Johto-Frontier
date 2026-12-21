@@ -20,7 +20,7 @@ IsObliviousSpeciesRaw:
 	push de
 	push bc
 	ld hl, ObliviousPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jmp PopBCDEHL
 
 ObliviousBlocks::

@@ -1077,7 +1077,7 @@ ResidualDamage:
 ; =============================
 	call GetOpposingMon
 	ld hl, BadDreamsPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jr nc, .not_nightmare
 
 .check_if_asleep

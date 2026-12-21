@@ -338,23 +338,10 @@ AI_WeatherMoveHelps:
 	call IsSpeciesSuppressed
 	ccf
 	ret nc
-	push hl
-	ld e, a
-.list_loop
-	ld a, BANK(SwiftSwimPokemon)
-	call GetFarByte
-	inc hl
-	cp -1
-	jr z, .not_listed
-	cp e
-	jr nz, .list_loop
-	pop hl
-	scf
-	ret
-
-.not_listed
-	pop hl
-	and a
+	push de
+	ld d, BANK(SwiftSwimPokemon)
+	call IsInFarSpeciesList
+	pop de
 	ret
 
 	assert BANK(SwiftSwimPokemon) == BANK(ChlorophyllPokemon) && \

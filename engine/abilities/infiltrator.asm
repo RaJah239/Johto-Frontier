@@ -13,7 +13,7 @@ InfiltratorBypass::
 	push bc
 	call GetCurrentMon
 	ld hl, InfiltratorPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jr nc, .done
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed

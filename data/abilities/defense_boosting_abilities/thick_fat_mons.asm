@@ -2,10 +2,10 @@
 ; against, deal damage with halve offensive stat
 
 ThickFatPokemon:
-;    db SNORLAX
-;    db MARILL
-;    db AZUMARILL
-;    db MILTANK
-;    db PILOSWINE
-;    db MAMOSWINE
-    db -1
+;    dw SNORLAX
+;    dw MARILL
+;    dw AZUMARILL
+;    dw MILTANK
+;    dw PILOSWINE
+;    dw MAMOSWINE
+    dw -1

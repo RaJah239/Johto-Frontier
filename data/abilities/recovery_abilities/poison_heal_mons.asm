@@ -2,4 +2,4 @@
 ; (PoisonHeal in engine/abilities/turn_end_abilities.asm)
 
 PoisonHealPokemon:
-    db -1 ; end
+    dw -1 ; end

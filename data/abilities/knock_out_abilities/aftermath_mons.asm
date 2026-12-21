@@ -2,4 +2,4 @@
 ; (engine/abilities/aftermath.asm)
 
 AftermathPokemon:
-    db -1 ; end
+    dw -1 ; end

@@ -230,7 +230,7 @@ preserves every register), `IsInWordArray` (home), `IsAegislash` (home), and the
 | Area | Status |
 |---|---|
 | Direct species compares in battle, AI and item code (43 sites) | Done: Master Ball fail list, AI heal legendaries, Smeargle, unscaled-EXP mons, Splash, Unown/Magikarp wild checks, Light Ball (`SpeciesItemBoost` takes the index in bc), Lucky Punch, Aegislash stance (battle and 1-on-1 sim). `GetTMHMName` moved out of home to make room |
-| Ability species lists (`data/abilities`, about 120 lists) | To do: still `db` lists, searched by `IsInAbilityList(NG)`, `IsInByteArray`, `CurMonInList`, `IsInFarByteList` (`MSim_IsInFarAbilityList`, `AI_IsEnemyInFarList`), `IsSpeciesImmuneByAbility`, `turn_end_ability` and `surefire_ability` tables |
+| Ability species lists (`data/abilities`, Spikes immunity; about 175 labels) | Done: `dw` lists ending in `dw -1`. `IsInAbilityList(NG)`, `CurMonInList`, `SendOutAbilityPopup`, `surefire_ability`, the turn-end table and every direct search use `IsInSpeciesList`; far lists (`MSim_IsInFarList`, `AI_IsEnemyInFarList`, `MSim_FarAbilityList`, `IsSpeciesImmuneByAbility`, the speed-boost and sim-moves lists) use `IsInFarSpeciesList` (home, list in bank d). `MSim_IsInFarList_Bank` (move effects) keeps `IsInFarByteList` |
 | Move compares | To do (437 sites); only needed once moves go past 254 |
 ## Phase 5: Storage and saves (Opus)
 

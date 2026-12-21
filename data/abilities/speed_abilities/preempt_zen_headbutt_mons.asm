@@ -6,6 +6,6 @@
 ; PreemptZenHeadbuttPokemon_Popup (ability popup) and
 ; engine/battle/ai/ability_lists.asm as PreemptZenHeadbuttPokemon_AI)
 
-	db DROWZEE
-	db HYPNO
-	db -1 ; end
+	dw DROWZEE
+	dw HYPNO
+	dw -1 ; end

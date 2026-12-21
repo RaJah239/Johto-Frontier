@@ -43,7 +43,7 @@ ApplyContactRecoil::
 	; Gas suppresses it)
 	call GetOpposingMon
 	ld hl, RoughSkinPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jr nc, .helmet
 	ldh a, [hBattleTurn]
 	xor 1

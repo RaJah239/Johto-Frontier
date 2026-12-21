@@ -2,4 +2,4 @@
 ; (engine/abilities/pressure.asm)
 
 PressurePokemon:
-    db -1 ; end
+    dw -1 ; end

@@ -128,13 +128,13 @@ DetermineMoveOrder:
 	; check if player is using a Quick Draw Pokemon
 	ld a, [wBattleMonSpecies]
 	ld hl, QuickDrawPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jmp c, .SimulatePlayerQuickDrawDoubleSpeed
 
 	; check if foe is using a Quick Draw Pokemon
 	ld a, [wEnemyMonSpecies]
 	ld hl, QuickDrawPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jmp c, .SimulateEnemyQuickDrawDoubleSpeed
 
 ; Weather speed boosting abilities

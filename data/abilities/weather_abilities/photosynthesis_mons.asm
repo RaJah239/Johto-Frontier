@@ -3,4 +3,4 @@
 ; (one list for both the battle and the AI: engine/abilities/turn_end_abilities.asm includes it
 ; as PhotosynthesisPokemon, engine/battle/ai/ability_lists.asm as PhotosynthesisPokemon_AI)
 
-    db -1 ; end
+    dw -1 ; end

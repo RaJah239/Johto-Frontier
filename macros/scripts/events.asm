@@ -1290,7 +1290,7 @@ MACRO surefire_ability
 	; Check if the user has the ability
 	call GetCurrentMon
 	ld hl, \2
-	call IsInByteArray
+	call IsInSpeciesList
 	jr nc, .skip\@
 
 	; It hits (unless Neutralizing Gas suppresses the ability)

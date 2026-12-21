@@ -3,4 +3,4 @@
 
 UnburdenPokemon:
 ;	db HITMONLEE
-	db -1 ; end
+	dw -1 ; end

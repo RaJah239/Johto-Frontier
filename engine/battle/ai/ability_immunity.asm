@@ -69,17 +69,7 @@ IsSpeciesImmuneByAbility:
 	; no ability while Neutralizing Gas suppresses it
 	ld a, e
 	call IsSpeciesSuppressed
-	jr c, .no
-.loop
-	ld a, d
-	call GetFarByte
-	inc hl
-	cp -1
-	jr z, .no
-	cp e
-	jr nz, .loop
-	scf
-	ret
+	jmp nc, IsInFarSpeciesList
 
 .no
 	and a

@@ -4,9 +4,9 @@
 ; (one list for both the battle and the AI: engine/abilities/defensive_abilities.asm includes it
 ; as FlameWardPokemon, engine/battle/ai/ability_lists.asm as FlameWardPokemon_AI)
 
-;	db QUILAVA
-;	db TYPHLOSION
-;	db HOUNDOUR
-;	db HOUNDOOM
-;	db CHANDELURE
-	db -1 ; end
+;	dw QUILAVA
+;	dw TYPHLOSION
+;	dw HOUNDOUR
+;	dw HOUNDOOM
+;	dw CHANDELURE
+	dw -1 ; end

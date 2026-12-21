@@ -2,4 +2,4 @@
 ; (engine/abilities/contrary.asm)
 
 ContraryPokemon:
-    db -1 ; end
+    dw -1 ; end

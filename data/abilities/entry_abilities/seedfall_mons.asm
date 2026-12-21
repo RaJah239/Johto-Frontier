@@ -1,5 +1,5 @@
 ; List of all Pokemon that automatically leech seed on entry
 
 SeedfallPokemon:
-	db CRADILY
-	db -1 ; end
+	dw CRADILY
+	dw -1 ; end

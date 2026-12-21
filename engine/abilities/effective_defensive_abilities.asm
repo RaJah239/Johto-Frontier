@@ -6,7 +6,7 @@ EffectiveDefensiveAbilities:
 HandleTintedLens:
 	call GetCurrentMon
 	ld hl, TintedLensPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ld a, [wTypeModifier]

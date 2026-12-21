@@ -36,5 +36,5 @@
 ; - Standard direct attacks and self-buffs still work normally.
 
 UltimatePokemon:
-	db MEWTWO
-	db -1 ; end
+	dw MEWTWO
+	dw -1 ; end

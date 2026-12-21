@@ -1,9 +1,9 @@
 ; List of all Pokemon whom take only 50% damage from physical attacks
 
 FurCoatPokemon:
-;    db FLAAFFY
-;    db AMPHAROS
-;    db MEOWTH
-;    db PERSIAN
-    db FLAREON
-    db -1
+;    dw FLAAFFY
+;    dw AMPHAROS
+;    dw MEOWTH
+;    dw PERSIAN
+    dw FLAREON
+    dw -1

@@ -1027,7 +1027,7 @@ AI_LastingValue::
 	ld l, a
 	ld a, e
 	push de
-	call IsInFarByteList
+	call IsInFarSpeciesList
 	pop de
 	pop hl
 	inc hl
@@ -1116,7 +1116,7 @@ MSim_StatDropValue::
 	ld l, a
 	ld a, [wEnemyMonSpecies]
 	push bc
-	call IsInFarByteList
+	call IsInFarSpeciesList
 	pop bc
 	pop hl
 	inc hl

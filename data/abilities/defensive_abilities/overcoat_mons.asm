@@ -2,4 +2,4 @@
 ; (engine/abilities/overcoat.asm)
 
 OvercoatPokemon:
-    db -1 ; end
+    dw -1 ; end

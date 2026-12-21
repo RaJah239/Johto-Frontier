@@ -71,8 +71,11 @@ def setup(game, *, accuracy=0xFF, acc_stage=BASE_STAGE - 1, user_item=0,
     stub_counter(game, "SwitchCoreItemCueAnim", USER_ITEM_ANIM)
     stub_counter(game, "ItemCueAnim", TARGET_ITEM_ANIM)
     if keen_eye:
-        # the list is empty in the shipped data: make the lead its first entry
-        patch(game, "KeenEyePokemon", game.read("wBattleMonSpecies"))
+        # the list is empty in the shipped data: make the lead its only entry
+        # (a dw list of 16-bit indexes; the terminator covers the start of
+        # KeenEyeText, unused here: ShowAbilityPopup is stubbed)
+        species = game.read("wBattleMonSpecies")[0]
+        patch(game, "KeenEyePokemon", (species, 0, 0xFF, 0xFF))
     set_hram(game, "hBattleTurn", 0)
     game.write("wPlayerMoveStruct", bytes((TACKLE, 0, 40, 0, accuracy, 35, 0)))
     game.write("wPlayerAccLevel", bytes((acc_stage,)))

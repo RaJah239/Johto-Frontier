@@ -20,7 +20,7 @@ IsSuctionCupsSpeciesRaw:
 	push de
 	push bc
 	ld hl, SuctionCupsPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jmp PopBCDEHL
 
 SuctionCupsBlocksForceSwitch::

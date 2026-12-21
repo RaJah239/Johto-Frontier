@@ -20,7 +20,7 @@ AftermathOnKO::
 
 	call GetOpposingMon
 	ld hl, AftermathPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	; the user must still be standing (Explosion, recoil, Life Orb...)

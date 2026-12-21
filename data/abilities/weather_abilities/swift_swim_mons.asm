@@ -4,10 +4,10 @@
 ; (one list for both the battle and the AI: engine/battle/move_order.asm includes it
 ; as SwiftSwimPokemon, engine/battle/ai/ability_lists.asm as SwiftSwimPokemon_AI)
 
-;	db FEEBAS
-;	db KINGDRA
-;	db MAGIKARP
-;	db OMANYTE
+;	dw FEEBAS
+;	dw KINGDRA
+;	dw MAGIKARP
+;	dw OMANYTE
 
-    db OMASTAR
-    db -1 ; end
+    dw OMASTAR
+    dw -1 ; end

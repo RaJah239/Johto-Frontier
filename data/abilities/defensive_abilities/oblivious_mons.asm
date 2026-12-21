@@ -2,4 +2,4 @@
 ; Intimidate (engine/abilities/oblivious.asm)
 
 ObliviousPokemon:
-    db -1 ; end
+    dw -1 ; end

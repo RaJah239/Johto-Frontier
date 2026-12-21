@@ -48,7 +48,7 @@ CheckIfHardModeAndBoost:
 HandleGuts:
 	call GetCurrentMon
 	ld hl, GutsPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ld a, BATTLE_VARS_STATUS
@@ -70,7 +70,7 @@ INCLUDE "data/abilities/attack_boosting_abilities/guts_mons.asm"
 HandleRivalry:
 	call GetCurrentMon
 	ld hl, RivalryPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	farcall CheckOppositeGender
@@ -110,7 +110,7 @@ HandleSandForce:
 	; boost damage of non stab moves that fit
 	call GetCurrentMon
 	ld hl, SandForcePokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ld a, [wBattleWeather]
@@ -138,7 +138,7 @@ INCLUDE "data/abilities/weather_abilities/sand_force_mons.asm"
 HandleTechnician:
 	call GetCurrentMon
 	ld hl, TechnicianPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ld a, BATTLE_VARS_MOVE_POWER
@@ -156,7 +156,7 @@ HandleAnalytic:
 ; attacks do 1.3x when the user moves after the foe this turn
 	call GetCurrentMon
 	ld hl, AnalyticPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ld a, [wEnemyGoesFirst] ; 0 if the player went first
@@ -180,7 +180,7 @@ HandleSheerForceBoost:
 HandleMultiscale:
 	call GetOpposingMon
 	ld hl, MultiscalePokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	farcall CheckOpponentFullHP
@@ -199,7 +199,7 @@ INCLUDE "data/abilities/defense_boosting_abilities/multiscale_mons.asm"
 HandleThickFat:
 	call GetOpposingMon
 	ld hl, ThickFatPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ld a, BATTLE_VARS_MOVE_TYPE
@@ -225,7 +225,7 @@ INCLUDE "data/abilities/defense_boosting_abilities/thick_fat_mons.asm"
 HandleSolarPowerBoost:
 	call GetCurrentMon
 	ld hl, SolarPowerPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	; check if it is sunny
@@ -249,7 +249,7 @@ INCLUDE "data/abilities/weather_abilities/solar_power_mons.asm"
 HandleIronArm:
 	call GetCurrentMon
 	ld hl, IronArmPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ld a, BATTLE_VARS_MOVE_TYPE
@@ -267,7 +267,7 @@ INCLUDE "data/abilities/attack_boosting_abilities/iron_arm_mons.asm"
 HandleZenFocus:
 	call GetCurrentMon
 	ld hl, ZenFocusPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ld a, BATTLE_VARS_MOVE_TYPE
@@ -285,7 +285,7 @@ INCLUDE "data/abilities/attack_boosting_abilities/zen_focus_mons.asm"
 HandleRainSurge:
 	call GetCurrentMon
 	ld hl, RainSurgePokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	; check if it is raining
@@ -308,7 +308,7 @@ INCLUDE "data/abilities/weather_abilities/rain_surge_mons.asm"
 HandlePillowFort:
 	call GetOpposingMon
 	ld hl, PillowFortPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ld a, BATTLE_VARS_MOVE_TYPE
@@ -375,7 +375,7 @@ HandleMoveEnchancingAbilities:
 HandleSharpness:
 	call GetCurrentMon
 	ld hl, SharpnessPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ld a, BATTLE_VARS_MOVE_ANIM
@@ -393,7 +393,7 @@ INCLUDE "data/abilities/attack_boosting_abilities/sharpness_mons.asm"
 HandleBallistics:
 	call GetCurrentMon
 	ld hl, BallisticsPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ld a, BATTLE_VARS_MOVE_ANIM
@@ -404,14 +404,14 @@ HandleBallistics:
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ret c
-	jr FiftyPercentBoost
+	jmp FiftyPercentBoost
 
 INCLUDE "data/abilities/attack_boosting_abilities/ballistics_mons.asm"
 
 HandleIronFist:
 	call GetCurrentMon
 	ld hl, IronFistPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ld a, BATTLE_VARS_MOVE_ANIM
@@ -429,7 +429,7 @@ INCLUDE "data/abilities/attack_boosting_abilities/iron_fist_mons.asm"
 HandleStrongJaw:
 	call GetCurrentMon
 	ld hl, StrongJawPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ld a, BATTLE_VARS_MOVE_ANIM

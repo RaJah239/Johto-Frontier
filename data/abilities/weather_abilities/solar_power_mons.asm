@@ -5,6 +5,6 @@
 ; (one list for both the battle and the AI: engine/abilities/boosting_abilities.asm includes it
 ; as SolarPowerPokemon, engine/battle/ai/ability_lists.asm as SolarPowerPokemon_AI)
 
-;	db CHARMELEON
-;	db CHARIZARD
-    db -1 ; end
+;	dw CHARMELEON
+;	dw CHARIZARD
+    dw -1 ; end

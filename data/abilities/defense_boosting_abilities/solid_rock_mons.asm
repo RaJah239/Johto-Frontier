@@ -2,9 +2,9 @@
 ; "Super Effective" and "Extremely Effective" hits
 
 SolidRockPokemon:
-;	db ONIX
-;	db TORTERRA
-;	db OMANYTE
-;	db OMASTAR
-	db AGGRON
-	db -1 ; end
+;	dw ONIX
+;	dw TORTERRA
+;	dw OMANYTE
+;	dw OMASTAR
+	dw AGGRON
+	dw -1 ; end

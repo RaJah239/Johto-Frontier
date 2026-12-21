@@ -1680,8 +1680,8 @@ MSim_IsInFarAbilityList:
 	; fallthrough
 
 MSim_IsInFarList:
-; Carry if a is in the $ff-terminated list at d:hl. Preserves d.
-	jmp IsInFarByteList
+; Carry if species a is in the dw species list at d:hl. Preserves d.
+	jmp IsInFarSpeciesList
 
 MSim_ComputeDamages:
 ; MSim_ComputeHits, then the per-side state for a new run (MSim_SetupSides).
@@ -3011,7 +3011,7 @@ MSim_SetFlagCarry:
 MSim_IsInFarList_Bank:
 ; Carry if a is in the $ff-terminated list ConstantDamageEffects.
 	ld d, BANK(ConstantDamageEffects)
-	jmp MSim_IsInFarList
+	jmp IsInFarByteList
 
 MSim_LoadMove:
 ; Copy move a into the move struct at de. Return z to skip it: no power,

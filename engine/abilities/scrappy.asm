@@ -12,7 +12,7 @@ IsScrappySpecies::
 	push de
 	push bc
 	ld hl, ScrappyPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jmp PopBCDEHL
 
 AttackerHasScrappy::

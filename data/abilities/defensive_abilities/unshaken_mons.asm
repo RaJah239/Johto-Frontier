@@ -1,19 +1,19 @@
 ; List of all Pokemon that can't be flinched
 
 UnshakenPokemon:
-;    db GOLBAT
-;    db CROBAT
-;    db SNEASEL
-;    db WEAVILE
-;    db SNEASLER
-;    db SNORUNT
-;    db GLALIE
-;    db LUCARIO
-;    db ANNIHILAPE
-;    db DROWZEE
-;    db HYPNO
-;    db UMBREON
-;    db RAIKOU
-;    db ENTEI
-;    db SUICUNE
-    db -1 ; end
+;    dw GOLBAT
+;    dw CROBAT
+;    dw SNEASEL
+;    dw WEAVILE
+;    dw SNEASLER
+;    dw SNORUNT
+;    dw GLALIE
+;    dw LUCARIO
+;    dw ANNIHILAPE
+;    dw DROWZEE
+;    dw HYPNO
+;    dw UMBREON
+;    dw RAIKOU
+;    dw ENTEI
+;    dw SUICUNE
+    dw -1 ; end

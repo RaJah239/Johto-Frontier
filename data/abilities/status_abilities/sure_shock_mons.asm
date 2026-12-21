@@ -1,7 +1,7 @@
 ; List of all Pokemon that have 100% paralysis with the move thunderbolt
 
 SureShockPokemon:
-;	db PIKACHU
-;	db MAGNETON
-;	db MAGNEZONE
-	db -1 ; end
+;	dw PIKACHU
+;	dw MAGNETON
+;	dw MAGNEZONE
+	dw -1 ; end

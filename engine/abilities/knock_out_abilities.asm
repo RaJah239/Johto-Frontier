@@ -18,32 +18,32 @@ KOBoost:
 	ld a, b
 	pop bc
 	ld hl, MoxiePokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jr c, .moxie
 
 	call GetCurrentMon
 	ld hl, IgnisPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jmp c, .ignis
 
 	call GetCurrentMon
 	ld hl, FlashStepPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jr c, .flash_step
 
 	call GetCurrentMon
 	ld hl, LifeDrainPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jmp c, .life_drain
 
 	call GetCurrentMon
 	ld hl, RenewalPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jmp c, .renewal
 
 	call GetCurrentMon
 	ld hl, BloodlustPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jmp c, .bloodlust
 	ret
 

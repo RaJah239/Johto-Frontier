@@ -410,7 +410,7 @@ IF USE_GEN3_STYLE_TYPE_GFX == TRUE
 .check_floatmon
 	ld a, [wCurSpecies]
 	ld hl, LevitatePokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 	hlcoord 17, 3
 	ld [hl], "<float>"

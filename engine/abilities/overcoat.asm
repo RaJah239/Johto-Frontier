@@ -24,7 +24,7 @@ IsOvercoatSpeciesRaw:
 	push de
 	push bc
 	ld hl, OvercoatPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jmp PopBCDEHL
 
 UserHasOvercoat::

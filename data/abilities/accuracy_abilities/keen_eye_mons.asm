@@ -2,8 +2,8 @@
 ; (after the accuracy and evasion stages; capped at 100%)
 
 KeenEyePokemon:
-;	db STARYU
-;	db STARMIE
-;	db HOOTHOOT
-;	db NOCTOWL
-	db -1 ; end
+;	dw STARYU
+;	dw STARMIE
+;	dw HOOTHOOT
+;	dw NOCTOWL
+	dw -1 ; end

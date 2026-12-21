@@ -23,7 +23,7 @@ IsStickyHoldSpeciesRaw:
 	push de
 	push bc
 	ld hl, StickyHoldPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jmp PopBCDEHL
 
 StickyHoldBlocks::

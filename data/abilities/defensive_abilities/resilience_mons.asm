@@ -3,7 +3,7 @@
 ; (one list for both the battle and the AI: engine/battle/effect_commands.asm includes it
 ; as ResiliencePokemon, engine/battle/ai/ability_lists.asm as ResiliencePokemon_AI)
 
-;	db TENTACOOL
-;	db TENTACRUEL
-    db METAGROSS
-    db -1 ; end
+;	dw TENTACOOL
+;	dw TENTACRUEL
+    dw METAGROSS
+    dw -1 ; end

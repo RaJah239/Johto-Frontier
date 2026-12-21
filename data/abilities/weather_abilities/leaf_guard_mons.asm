@@ -2,5 +2,5 @@
 ; sun is out
 
 LeafGuardPokemon:
-;	db LEAFEON
-	db -1 ; end
+;	dw LEAFEON
+	dw -1 ; end

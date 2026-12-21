@@ -54,7 +54,7 @@ RegeneratorShow:
 	call GetCurrentMon ; a = species, hl = its HP (then max HP)
 	push hl
 	ld hl, RegeneratorPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	pop hl
 	ret nc
 	ld a, [hli]

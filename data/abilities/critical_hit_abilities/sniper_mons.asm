@@ -1,10 +1,10 @@
 ; List of all Pokemon whose critical hits do 2.25x base damage
 
 SniperPokemon:
-;    db SEADRA
-;    db KINGDRA
-;    db SKORUPI
-;    db DRAPION
-;    db SPINARAK
-;    db ARIADOS
-    db -1 ; end
+;    dw SEADRA
+;    dw KINGDRA
+;    dw SKORUPI
+;    dw DRAPION
+;    dw SPINARAK
+;    dw ARIADOS
+    dw -1 ; end

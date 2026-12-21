@@ -2,4 +2,4 @@
 ; (engine/abilities/neutralizing_gas.asm)
 
 NeutralizingGasPokemon:
-    db -1 ; end
+    dw -1 ; end

@@ -2,4 +2,4 @@
 ; without the effect (engine/abilities/sheer_force.asm)
 
 SheerForcePokemon:
-    db -1 ; end
+    dw -1 ; end

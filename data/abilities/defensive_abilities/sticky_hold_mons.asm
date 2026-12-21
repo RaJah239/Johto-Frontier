@@ -2,4 +2,4 @@
 ; Abilities (engine/abilities/sticky_hold.asm)
 
 StickyHoldPokemon:
-    db -1 ; end
+    dw -1 ; end

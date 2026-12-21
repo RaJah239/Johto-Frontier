@@ -9,7 +9,7 @@
 PressureDeductPP::
 	call GetOpposingMon
 	ld hl, PressurePokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	; not for Struggle, or the later turns of a rampage / looping move

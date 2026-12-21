@@ -6,5 +6,5 @@
 ; PreemptIronHeadPokemon_Popup (ability popup) and
 ; engine/battle/ai/ability_lists.asm as PreemptIronHeadPokemon_AI)
 
-	db BLASTOISE
-	db -1 ; end
+	dw BLASTOISE
+	dw -1 ; end

@@ -34,7 +34,7 @@ PriorityAbilityPopup:
 	jr nz, .not_iron_head
 	ld a, b
 	ld hl, PreemptIronHeadPokemon_Popup
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 	; the text and popup, once per send-out
 	ld c, SEND_OUT_POPUP_IRON_HEAD
@@ -48,7 +48,7 @@ PriorityAbilityPopup:
 	ret nz
 	ld a, b
 	ld hl, PreemptZenHeadbuttPokemon_Popup
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	; the text and popup, once per send-out
@@ -146,7 +146,7 @@ _BattleCommand_Critical:
 	pop af
 	push af ; (the species again, for Super Luck: IsInByteArray leaves a = -1)
 	push bc
-	call IsInByteArray
+	call IsInSpeciesList
 	pop bc
 	jr nc, .SuperLuck
 	pop af
@@ -159,7 +159,7 @@ _BattleCommand_Critical:
 	pop af
 	push bc
 	ld hl, SuperLuckPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	pop bc
 	jr nc, .continue
 
@@ -691,7 +691,7 @@ _BattleCommand_CheckHit:
 	jr c, .skip_keen_eye
 	call GetCurrentMon
 	ld hl, KeenEyePokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jr nc, .skip_keen_eye
 	ld a, 130
 	call AccuracyCalc
@@ -860,7 +860,7 @@ SpeciesHasSureHitAbility::
 	ld h, a
 	ld l, e
 	ld a, c
-	jmp IsInByteArray
+	jmp IsInSpeciesList
 .absent
 	and a
 	ret

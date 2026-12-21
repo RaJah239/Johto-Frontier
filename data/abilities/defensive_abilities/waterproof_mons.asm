@@ -4,9 +4,9 @@
 ; (one list for both the battle and the AI: engine/abilities/defensive_abilities.asm includes it
 ; as WaterproofPokemon, engine/battle/ai/ability_lists.asm as WaterproofPokemon_AI)
 
-;	db LAPRAS
-;	db WOOPER
-;	db QUAGSIRE
-;	db CHINCHOU
-;	db LANTURN
-	db -1 ; end
+;	dw LAPRAS
+;	dw WOOPER
+;	dw QUAGSIRE
+;	dw CHINCHOU
+;	dw LANTURN
+	dw -1 ; end

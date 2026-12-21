@@ -2,4 +2,4 @@
 ; turn (engine/abilities/turn_end_abilities.asm)
 
 HarvestPokemon:
-    db -1 ; end
+    dw -1 ; end

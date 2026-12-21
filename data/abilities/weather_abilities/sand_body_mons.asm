@@ -3,6 +3,6 @@
 ; (one list for both the battle and the AI: engine/abilities/turn_end_abilities.asm includes it
 ; as SandBodyPokemon, engine/battle/ai/ability_lists.asm as SandBodyPokemon_AI)
 
-;	db GABITE
-;	db GARCHOMP
-    db -1 ; end
+;	dw GABITE
+;	dw GARCHOMP
+    dw -1 ; end

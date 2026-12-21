@@ -1311,7 +1311,7 @@ BattleCommand_EffectChance:
 	push de
 	push hl
 	ld hl, BlessingPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	pop hl
 	pop de
 	pop bc
@@ -1577,7 +1577,7 @@ BattleCommand_ApplyDamage:
 ; =======================
 	call GetOpposingMon
 	ld hl, SturdyPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jr nc, .no_sturdy
 	newfarcall NGIgnoresSturdy ; (Neutralizing Gas)
 	jr c, .no_sturdy
@@ -3886,7 +3886,7 @@ BattleCommand_BurnTarget:
 	; check user species
 	call GetCurrentMon
 	ld hl, KindlePokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jr nc, .done
 
 	; 100% burn foe
@@ -4055,7 +4055,7 @@ BattleCommand_ParalyzeTarget:
 	; check user species
 	call GetCurrentMon
 	ld hl, SureShockPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jr nc, .done
 
 	; 100% paralyze foe
@@ -5149,7 +5149,7 @@ BattleCommand_Rampage:
 	; freely use rapage moves
 	call GetCurrentMon
 	ld hl, FeralMindPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jr nc, .feral_mind_done
 
 	ShowOncePerSendOutPopup SEND_OUT_POPUP_FERAL_MIND, FeralMindText, KEEP
@@ -5827,7 +5827,7 @@ BattleCommand_Recoil:
 	push de
 	push hl
 	ld hl, RockHeadPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	pop hl
 	pop de
 	pop bc
@@ -6084,7 +6084,7 @@ BattleCommand_RechargeNextTurn:
 ; ==========================
 	call GetCurrentMon
 	ld hl, OverdrivePokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	jr nc, .overdrive_done
 
 	ShowOncePerSendOutPopup SEND_OUT_POPUP_OVERDRIVE, OverdriveText, KEEP
@@ -7030,7 +7030,7 @@ TypeSyncMessage:
 .stab
 	ld a, b
 	ld hl, TypeSyncPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 
 	ldh a, [hBattleTurn]

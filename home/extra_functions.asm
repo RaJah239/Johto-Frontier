@@ -200,17 +200,16 @@ IsUltimateSpecies::
 	push de
 	push bc
 	ld hl, UltimatePokemon
-	call IsInByteArray
-	ld a, c ; (IsInArray keeps the species in c)
+	call IsInSpeciesList
 	jmp PopBCDEHL
 
 INCLUDE "data/abilities/ability_interactions/ultimate_mons.asm"
 
 IsInAbilityList::
-; IsInByteArray for an ability's species list: no match for a mon whose
+; IsInSpeciesList for an ability's species list: no match for a mon whose
 ; ability Neutralizing Gas suppresses.
 	call IsSpeciesSuppressed
-	jmp nc, IsInByteArray
+	jmp nc, IsInSpeciesList
 	and a
 	ret
 
@@ -218,11 +217,11 @@ IsInAbilityListNG::
 ; IsInAbilityList where the ability would act right now: if it's in list hl
 ; but suppressed, Neutralizing Gas's popup shows (over the other side).
 	call IsSpeciesSuppressed
-	jmp nc, IsInByteArray
+	jmp nc, IsInSpeciesList
 	push hl
 	push de
 	push bc
-	call IsInByteArray
+	call IsInSpeciesList
 	jr nc, .done
 	; the suppressed mon's side: its popup is swapped for Neutralizing Gas's
 	ld c, a

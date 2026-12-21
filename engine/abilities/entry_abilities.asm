@@ -273,7 +273,7 @@ CurMonInList:
 	push hl
 	call GetCurrentMon
 	pop hl
-	jmp IsInByteArray
+	jmp IsInSpeciesList
 
 ShowEntryAbilityPopup:
 ; Clear the text box (of the previous ability's text), then slide in ability
@@ -629,7 +629,7 @@ SnowCloakReady::
 	jr z, .no_pop
 	pop af
 	ld hl, SnowCloakPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 	ld c, SEND_OUT_POPUP_SNOW_CLOAK
 	newfarcall CheckSendOutPopupShown

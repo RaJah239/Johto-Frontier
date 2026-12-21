@@ -1550,18 +1550,7 @@ AI_IsEnemyInFarList:
 ; species is in it. Clobbers de and hl.
 	ld a, [wEnemyMonSpecies]
 	call IsSpeciesSuppressed ; (Neutralizing Gas)
-	jr c, .no
-	ld e, a
-.loop
-	ld a, d
-	call GetFarByte
-	inc hl
-	cp -1
-	jr z, .no
-	cp e
-	jr nz, .loop
-	scf
-	ret
+	jmp nc, IsInFarSpeciesList
 
 .no
 	and a

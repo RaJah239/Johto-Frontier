@@ -774,17 +774,7 @@ MSim_FarAbilityList:
 	call IsSpeciesSuppressed
 	ccf
 	ret nc
-	ld c, a
-.loop
-	ld a, d
-	call GetFarByte
-	inc hl
-	cp -1
-	ret z ; (no carry)
-	cp c
-	jr nz, .loop
-	scf
-	ret
+	jmp IsInFarSpeciesList
 
 IsChaoticBoostActive_Far::
 ; Carry if species a has Chaotic Boost and Neutralizing Gas doesn't suppress

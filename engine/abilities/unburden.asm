@@ -79,7 +79,7 @@ CheckUnburdenSide::
 	ret z ; fainted
 	ld a, b
 	ld hl, UnburdenPokemon
-	call IsInByteArray
+	call IsInSpeciesList
 	ret nc
 	; (keep the move's results for whatever comes next)
 	ld a, [wAttackMissed]
