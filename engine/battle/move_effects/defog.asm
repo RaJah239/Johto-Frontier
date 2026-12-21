@@ -3,38 +3,17 @@ BattleCommand_Defog:
     ld a, 1
 	ld [wWeatherCount], a
 
-; clear all screens
-    xor a
-    ld hl, wPlayerSafeguardCount
-    ld [hli], a
-    ld [hli], a
-    ld [hl], a
-    ld hl, wEnemySafeguardCount
-    ld [hli], a
-    ld [hli], a
-    ld [hl], a
-
-    xor a
-    ld hl, wPlayerMistCount
-    ld [hli], a
-    ld [hli], a
-    ld [hl], a
-    ld hl, wEnemyMistCount
-    ld [hli], a
-    ld [hli], a
-    ld [hl], a
-
-; clear all hazards
-    ld hl, wPlayerScreens
-    res SCREENS_SPIKES, [hl]
-	res SCREENS_STEALTH_ROCK, [hl]
-	res SCREENS_TOXIC_SPIKES, [hl]
-	res SCREENS_STICKY_WEB, [hl]
-    ld hl, wEnemyScreens
-    res SCREENS_SPIKES, [hl]
-	res SCREENS_STEALTH_ROCK, [hl]
-	res SCREENS_TOXIC_SPIKES, [hl]
-	res SCREENS_STICKY_WEB, [hl]
+; clear every screen, Mist, Safeguard and hazard on both sides, with their counters
+	assert wEnemyScreens == wPlayerScreens + 1
+	assert wPlayerSafeguardCount == wEnemyScreens + 1
+	assert wEnemyReflectCount == wPlayerSafeguardCount + 7
+	ld hl, wPlayerScreens
+	ld b, wEnemyReflectCount - wPlayerScreens + 1
+	xor a
+.clear
+	ld [hli], a
+	dec b
+	jr nz, .clear
 
 ; finish move
     farcall AnimateCurrentMove

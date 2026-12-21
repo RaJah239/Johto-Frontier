@@ -990,6 +990,51 @@ def test_trainer_ai_requests_switch_after_accuracy_falls(town_state):
         assert game.read("wEnemyIsSwitching") == b"\x01"
 
 
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def const_value(rel_path, name):
+    """The value of `const name` in a const_def list of rel_path."""
+    import re
+    value = 0
+    for line in (ROOT / rel_path).read_text(encoding="utf-8").splitlines():
+        if m := re.match(r"^\s*const_def(?:\s+(\d+))?", line):
+            value = int(m.group(1)) if m.group(1) else 0
+        elif m := re.match(r"^\s*const_skip(?:\s+(\d+))?", line):
+            value += int(m.group(1)) if m.group(1) else 1
+        elif m := re.match(r"^\s*const\s+([A-Z0-9_]+)\b", line):
+            if m.group(1) == name:
+                return value
+            value += 1
+    raise KeyError(name)
+
+
+def move_id(name):
+    return const_value("constants/move_constants.asm", name)
+
+
+def test_defog_clears_screen_bits_and_counters(town_state):
+    # Defog must clear the Reflect/Light Screen/Safeguard/Mist bits too, not
+    # only their counters: a set bit with a zero counter ticks 0 -> 255 turns.
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", bytes((GROWL, 0, 0, 0)))
+        game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", bytes((move_id("DEFOG"), 0, 0, 0)))
+        game.write("wEnemyMonPP", b"\x10\x00\x00\x00")
+        game.write("wPlayerScreens", b"\xff\xff")
+        game.write("wPlayerSafeguardCount", b"\x05" * 8)
+        game.hook("BattleCommand_Defog")
+        game.hits.discard("BattleMenu")
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Growl
+        game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
+        assert "BattleCommand_Defog" in game.hits
+        assert game.read("wPlayerScreens", 2) == b"\x00\x00"
+        assert game.read("wPlayerSafeguardCount", 8) == b"\x00" * 8
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
