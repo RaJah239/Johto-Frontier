@@ -2355,10 +2355,10 @@ AI_Smart_Confuse:
 	bit SUBSTATUS_CONFUSED, a
 	jr nz, .discourage
 
-; encourage if enemy is paralyzed
+; encourage if the player is paralyzed
 	ld a, [wBattleMonStatus]
 	and 1 << PAR
-	jr z, .encourage
+	jr nz, .encourage
 
 ; 90% chance to discourage this move if player's HP is between 25% and 50%.
 	call AICheckPlayerHalfHP
