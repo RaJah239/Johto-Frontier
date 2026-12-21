@@ -1251,6 +1251,26 @@ def test_ai_paralyze_prioritised_when_slower(town_state, move):
                           move=move_id(move)) == 0x32 - 20
 
 
+@pytest.mark.parametrize("item, def_level, score", [
+    ("NO_ITEM", 7, 0x32 - 12),      # faster, not boosted yet
+    ("NO_ITEM", 9, 0x36),           # faster, at +2 already: stop
+    ("CHOICE_BAND", 7, 0x36),       # Choice-locked
+])
+def test_ai_barrier_choice_and_cap(town_state, item, def_level, score):
+    item_id = const_value("constants/item_constants.asm", item)
+
+    def setup(game):
+        game.write("wEnemyMonItem", bytes((item_id,)))
+        game.write("wEnemyDefLevel", bytes((def_level,)))
+        game.write("wEnemySDefLevel", bytes((def_level,)))
+        game.write("wPlayerAtkLevel", b"\x07")
+        game.write("wPlayerSAtkLevel", b"\x07")
+        game.write("wBattleMonSpeed", b"\x00\x0a")
+        game.write("wEnemyMonSpeed", b"\x00\xc8")
+    assert ai_layer_score(town_state, "AI_Smart_Barrier", setup,
+                          move=move_id("BARRIER")) == score
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

@@ -994,27 +994,32 @@ AI_Smart_Agility:
 	jmp StrongEncourage
 
 AI_Smart_Barrier:
+; Defense and Sp. Def: discourage if neither can go higher
 	call IsDefenseMaxed
 	jr nc, .continue
 	call IsSpecialDefenseMaxed
 	jr c, .discourage
 
-; don't boost if choice locked
-    call DoesEnemyHaveChoiceItem
-    jr c, .discourage
-
 .continue
+; don't boost if choice locked
+	call DoesEnemyHaveChoiceItem
+	jr c, .discourage
+
 ; if player outspeeds us and can ohko then don't use
 	call DoesAIOutSpeedPlayer
-	jr c, .encourage
-    call CanPlayerKO
-    jr c, .discourage
+	jr c, .check_level
+	call CanPlayerKO
+	jr c, .discourage
 
-; discourage at +2 unless player is also boosting defense
+.check_level
+; discourage at +2 unless the player is boosting its attacks too
 	ld a, [wEnemyDefLevel]
 	cp BASE_STAT_LEVEL + 2
 	jr c, .encourage
-	ld a, [wPlayerDefLevel]
+	ld a, [wPlayerAtkLevel]
+	cp BASE_STAT_LEVEL + 2
+	jr nc, .encourage
+	ld a, [wPlayerSAtkLevel]
 	cp BASE_STAT_LEVEL + 2
 	jr c, .discourage
 
