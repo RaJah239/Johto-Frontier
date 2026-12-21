@@ -15,66 +15,66 @@ BugContestantPointers:
 
 ; contestant format:
 ;   db class, id
-;   dbw 1st-place mon, score
-;   dbw 2nd-place mon, score
-;   dbw 3rd-place mon, score
+;   dw 1st-place mon (16-bit species index), score
+;   dw 2nd-place mon, score
+;   dw 3rd-place mon, score
 
 BugContestant_BugCatcherDon:
 	db BUG_CATCHER, DON
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	dw  RAIKOU,     300
+	dw  ENTEI,      285
+	dw  SUICUNE,    226
 
 BugContestant_BugCatcherEd:
 	db BUG_CATCHER, JOSH1
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	dw  RAIKOU,     300
+	dw  ENTEI,      285
+	dw  SUICUNE,    226
 
 BugContestant_CooltrainerMNick:
 	db COOLTRAINERM, NICK
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	dw  RAIKOU,     300
+	dw  ENTEI,      285
+	dw  SUICUNE,    226
 
 BugContestant_PokefanMWilliam:
 	db POKEFANM, WILLIAM
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	dw  RAIKOU,     300
+	dw  ENTEI,      285
+	dw  SUICUNE,    226
 
 BugContestant_BugCatcherBenny:
 	db BUG_CATCHER, BENNY1
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	dw  RAIKOU,     300
+	dw  ENTEI,      285
+	dw  SUICUNE,    226
 
 BugContestant_CamperBarry:
 	db CAMPER, ROLAND
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	dw  RAIKOU,     300
+	dw  ENTEI,      285
+	dw  SUICUNE,    226
 
 BugContestant_PicnickerCindy:
 	db PICNICKER, KIM
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	dw  RAIKOU,     300
+	dw  ENTEI,      285
+	dw  SUICUNE,    226
 
 BugContestant_BugCatcherJosh:
 	db BUG_CATCHER, ARNIE
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	dw  RAIKOU,     300
+	dw  ENTEI,      285
+	dw  SUICUNE,    226
 
 BugContestant_YoungsterSamuel:
 	db YOUNGSTER, SAMUEL
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	dw  RAIKOU,     300
+	dw  ENTEI,      285
+	dw  SUICUNE,    226
 
 BugContestant_SchoolboyKipp:
 	db SCHOOLBOY, CHAD
-	dbw RAIKOU,     300
-	dbw ENTEI,      285
-	dbw SUICUNE,    226
+	dw  RAIKOU,     300
+	dw  ENTEI,      285
+	dw  SUICUNE,    226

@@ -245,13 +245,15 @@ ComputeAIContestantScores:
 	and 3
 	cp 3
 	jr z, .loop2
+	add a
+	add a
 	ld c, a
 	ld b, 0
-	add hl, bc
-	add hl, bc
-	add hl, bc
-	ld a, [hli]
+	add hl, bc ; 4 bytes per place: species index, score
+	call GetSpeciesIDFromHL
 	ld [wBugContestTempMon], a
+	inc hl
+	inc hl
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
