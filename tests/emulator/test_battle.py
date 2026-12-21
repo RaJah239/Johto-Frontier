@@ -1487,6 +1487,14 @@ def test_encored_enemy_uses_its_locked_moves_slot(town_state):
         assert game.read("wCurEnemyMoveNum")[0] == 2
 
 
+def test_ai_layers_ignore_last_turns_critical_hit(town_state):
+    seen = []
+    trainer_ai_turn(town_state, (TACKLE,),
+                    on_choose=lambda game: game.write("wCriticalHit", b"\x01"),
+                    hooks=[("AI_Basic", lambda game: seen.append(game.read("wCriticalHit")[0]))])
+    assert seen and all(v == 0 for v in seen), seen
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

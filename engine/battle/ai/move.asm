@@ -15,6 +15,10 @@ AIChooseMove:
 	farcall CheckEnemyLockedIn
 	ret nz
 
+; The layers' damage estimates must not count last turn's critical hit
+	xor a
+	ld [wCriticalHit], a
+
 ; The default score is 20. Unusable moves are given a score of 80.
 	ld a, 20
 	ld hl, wEnemyAIMoveScores
