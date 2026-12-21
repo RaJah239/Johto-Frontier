@@ -28,6 +28,17 @@ AI_Smart:
 	push hl
 	call AI_Smart_ContactRecoil
 
+; those may load other moves (AIHasMoveEffect...): reload this one
+	pop hl
+	pop bc
+	pop de
+	push de
+	push bc
+	push hl
+	dec de
+	ld a, [de]
+	call AIGetEnemyMove
+
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	ld hl, AI_Smart_EffectHandlers
 	ld de, 3

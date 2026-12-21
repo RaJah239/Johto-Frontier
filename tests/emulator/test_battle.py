@@ -1444,6 +1444,37 @@ def test_ai_encore_by_last_move_matchup(town_state, last, enemy_type, score):
                           move=move_id("ENCORE")) == score
 
 
+def test_ai_smart_dispatches_each_move_by_its_own_effect(town_state):
+    # A full-HP Gale Wings Pidgeot, slower and in KO range: its Wing Attack's
+    # priority check looks for Protect (loading its other moves). The
+    # dispatch must still score slot 1 as Wing Attack, not as Swords Dance.
+    pidgeot = const_value("constants/pokemon_constants.asm", "PIDGEOT")
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleMode", b"\x02")
+        game.write("wEnemyMonSpecies", bytes((pidgeot,)))
+        game.write("wEnemyMonMoves", bytes((move_id("WING_ATTACK"), SWORDS_DANCE, 0, 0)))
+        game.write("wEnemyMonItem", b"\x00")
+        game.write("wEnemyProtectCount", b"\x00")
+        game.write("wEnemyTauntCount", b"\x00")
+        set_hp(game, "wEnemyMon", 1, 1)
+        set_hp(game, "wBattleMon", 999, 999)
+        game.write("wPlayerSubStatus3", b"\x00")
+        game.write("wBattleMonSpeed", b"\x00\xc8")
+        game.write("wEnemyMonSpeed", b"\x00\x0a")
+        game.write("wBattleMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wBattleMonPP", b"\x10\x00\x00\x00")
+        game.write("wEnemyAIMoveScores", b"\x32\x32\x32\x32")
+        calls = []
+        game.gb.hook_register(*game.symbol("AI_Smart_SwordsDance"),
+                              lambda _: calls.append(1), None)
+        game.gb.hook_register(*game.symbol("AI_Smart_PriorityHit"),
+                              lambda _: calls.append(0), None)
+        call_rom_routine(game, "AI_Smart")
+        assert calls == [0, 1], calls
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
