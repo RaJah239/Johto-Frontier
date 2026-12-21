@@ -1995,7 +1995,8 @@ PokegearPager_UpdateRowIcons:
 	ld d, 0
 	ld hl, PagerCardIconSpecies
 	add hl, de
-	ld a, [hl]
+	add hl, de
+	call GetSpeciesIDFromHL
 	ld [wTempIconSpecies], a
 	ld a, [wPokegearPagerLoadNameBuffer]
 	push af

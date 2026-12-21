@@ -17,17 +17,17 @@ PagerCardNames:
 PagerMissingName:
 	db "----------@"
 
-PagerCardIconSpecies:
-	db PIDGEOT
-	db ROSELIA
-	db SCYTHER
-	db LANTURN
-	db DONPHAN
-	db BELLSPROUT
-	db KINGDRA
-	db MILOTIC
-	db GALLADE
-	db TAUROS
+PagerCardIconSpecies: ; 16-bit species indexes
+	dw PIDGEOT
+	dw ROSELIA
+	dw SCYTHER
+	dw LANTURN
+	dw DONPHAN
+	dw BELLSPROUT
+	dw KINGDRA
+	dw MILOTIC
+	dw GALLADE
+	dw TAUROS
 
 PagerCallEffects:
 	dw PidgeotCallEffect

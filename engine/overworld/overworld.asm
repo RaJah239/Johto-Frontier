@@ -193,7 +193,8 @@ GetMonSprite:
 	ld d, 0
 	ld hl, SpriteMons
 	add hl, de
-	ld a, [hl]
+	add hl, de
+	call GetSpeciesIDFromHL
 	jr .Mon
 
 .BreedMon1

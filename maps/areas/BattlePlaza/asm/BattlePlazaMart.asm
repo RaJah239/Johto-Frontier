@@ -271,23 +271,9 @@ BattlePlazaMartTutorScript:
 ; selection confirmed
     assert wMenuSelectionQuantity == wMenuSelection + 1
     ld a, [wMenuSelection]
-    ; Check if this move is unlocked
-    ld c, a  ; c = move ID
-    ld hl, .FullMoveList
-    inc hl  ; skip count byte
-    ld b, 0  ; index counter
-; (the move is always in the list: CANCEL was handled above)
-.find_move_index:
-    ld a, [hl]
-    cp c
-    jr z, .move_found
-    inc hl
-    inc hl
-    inc b
-    jr .find_move_index
-.move_found:
-    ; b = index, look up event flag
-    ld c, b
+    ; Check if this move is unlocked: the selection is its list position, from 1
+    dec a
+    ld c, a
     ld b, 0
     ld hl, TutorUnlockEvents
     add hl, bc
@@ -305,10 +291,10 @@ BattlePlazaMartTutorScript:
     ret
 
 .move_unlocked:
-    ld hl, wMenuSelection
-    ld a, [hli]
+    ld a, [wMenuSelection]
+    call .GetSelectedMove
     ld [wNamedObjectIndex], a
-    ld a, [hl]
+    ld a, [wMenuSelectionQuantity]
     ld [wBattlePlazaCrystalMoveTutor], a ; not used for menus anymore at this point
     ld b, a
     call .GetAmountOfCrystals
@@ -376,6 +362,7 @@ BattlePlazaMartTutorScript:
     ld a, [wMenuSelection]
     cp -1 ; CANCEL
     jr z, .clear_move_info
+    call .GetSelectedMove
     ld [wCurSpecies], a
     farcall DrawMoveInfoBox
     farjp MoveIcons_CommitPage
@@ -400,20 +387,9 @@ BattlePlazaMartTutorScript:
 .DisplayMoveName:
     push de
     ld a, [wMenuSelection]
-    ; Find the index of this move in the move list
-    ld c, a  ; c = move ID to find
-    ld hl, .FullMoveList
-    inc hl  ; skip count byte
-    ld b, 0  ; index counter
-.find_index:
-    ld a, [hl]
-    cp c
-    jr z, .found
-    inc hl  ; skip move ID
-    inc hl  ; skip cost
-    inc b
-    jr .find_index
-.found:
+    ; the selection is the move's list position, from 1
+    dec a
+    ld b, a
     ; b = index, save it
     push bc
     ld c, b
@@ -474,6 +450,7 @@ BattlePlazaMartTutorScript:
 
 .show_name:
     ld a, [wMenuSelection]
+    call .GetSelectedMove
     ld [wNamedObjectIndex], a
     call GetMoveName
     pop hl
@@ -504,48 +481,95 @@ BattlePlazaMartTutorScript:
     ld [wMenuSelectionQuantity], a
     ret
 
+.GetSelectedMove:
+; a = a list position (from 1) -> a = that tutor move's ID; preserves bc, de
+    push de
+    dec a
+    ld l, a
+    ld h, 0
+    add hl, hl
+    ld de, .TutorMoves
+    add hl, de
+    pop de
+    jmp GetMoveIDFromHL
+
 .FullMoveList:
 ; Read straight from ROM by the scrolling menu (the entry after the
-; last move, -1, is the CANCEL row). Entry N is unlocked by the Nth
-; event of TutorUnlockEvents.
+; last move, -1, is the CANCEL row). Each item is a list position, from 1:
+; position N is move N of .TutorMoves (a 16-bit index, which the byte list
+; cannot hold) and is unlocked by the Nth event of TutorUnlockEvents.
     db (.FullMoveListEnd - .FullMoveList - 2) / 2 ; list length
-; list items: move, cost in Crystals
+; list items: position, cost in Crystals
 ; All 30 tutor moves (MT01-MT30 in constants/item_constants.asm), in that
 ; order, still unavailable: each waits for a placeholder event
 ; (TutorUnlockEvents: EVENT_ROUTE_17_BERRY_3, which nothing in the game ever
 ; sets) and costs a placeholder 10 Crystals (Double-Edge keeps its old 24).
-    db FIRE_BLAST, 10
-    db THUNDER, 10
-    db BLIZZARD, 10
-    db REST, 10
-    db SLEEP_TALK, 10
-    db THUNDERPUNCH, 10
-    db FIRE_PUNCH, 10
-    db ICE_PUNCH, 10
-    db THUNDER_FANG, 10
-    db ICE_FANG, 10
-    db FIRE_FANG, 10
-    db SURF, 10
-    db ICY_WIND, 10
-    db SKY_ATTACK, 10
-    db DOUBLE_EDGE, 24
-    db FLARE_BLITZ, 10
-    db WILD_CHARGE, 10
-    db GIGA_IMPACT, 10
-    db HYPER_BEAM, 10
-    db SWIFT, 10
-    db HIDDEN_FORCE, 10
-    db HIDDEN_POWER, 10
-    db SUNNY_DAY, 10
-    db RAIN_DANCE, 10
-    db SANDSTORM, 10
-    db SNOW, 10
-    db FALSE_SWIPE, 10
-    db BULLDOZE, 10
-    db ROCK_TOMB, 10
-    db POUNCE, 10
+    db 1, 10 ; FIRE_BLAST
+    db 2, 10 ; THUNDER
+    db 3, 10 ; BLIZZARD
+    db 4, 10 ; REST
+    db 5, 10 ; SLEEP_TALK
+    db 6, 10 ; THUNDERPUNCH
+    db 7, 10 ; FIRE_PUNCH
+    db 8, 10 ; ICE_PUNCH
+    db 9, 10 ; THUNDER_FANG
+    db 10, 10 ; ICE_FANG
+    db 11, 10 ; FIRE_FANG
+    db 12, 10 ; SURF
+    db 13, 10 ; ICY_WIND
+    db 14, 10 ; SKY_ATTACK
+    db 15, 24 ; DOUBLE_EDGE
+    db 16, 10 ; FLARE_BLITZ
+    db 17, 10 ; WILD_CHARGE
+    db 18, 10 ; GIGA_IMPACT
+    db 19, 10 ; HYPER_BEAM
+    db 20, 10 ; SWIFT
+    db 21, 10 ; HIDDEN_FORCE
+    db 22, 10 ; HIDDEN_POWER
+    db 23, 10 ; SUNNY_DAY
+    db 24, 10 ; RAIN_DANCE
+    db 25, 10 ; SANDSTORM
+    db 26, 10 ; SNOW
+    db 27, 10 ; FALSE_SWIPE
+    db 28, 10 ; BULLDOZE
+    db 29, 10 ; ROCK_TOMB
+    db 30, 10 ; POUNCE
     db -1 ; end
 .FullMoveListEnd:
+
+.TutorMoves:
+    dw FIRE_BLAST
+    dw THUNDER
+    dw BLIZZARD
+    dw REST
+    dw SLEEP_TALK
+    dw THUNDERPUNCH
+    dw FIRE_PUNCH
+    dw ICE_PUNCH
+    dw THUNDER_FANG
+    dw ICE_FANG
+    dw FIRE_FANG
+    dw SURF
+    dw ICY_WIND
+    dw SKY_ATTACK
+    dw DOUBLE_EDGE
+    dw FLARE_BLITZ
+    dw WILD_CHARGE
+    dw GIGA_IMPACT
+    dw HYPER_BEAM
+    dw SWIFT
+    dw HIDDEN_FORCE
+    dw HIDDEN_POWER
+    dw SUNNY_DAY
+    dw RAIN_DANCE
+    dw SANDSTORM
+    dw SNOW
+    dw FALSE_SWIPE
+    dw BULLDOZE
+    dw ROCK_TOMB
+    dw POUNCE
+.TutorMovesEnd:
+    assert .TutorMovesEnd - .TutorMoves == .FullMoveListEnd - .FullMoveList - 2
 
 
 .LockedMove:

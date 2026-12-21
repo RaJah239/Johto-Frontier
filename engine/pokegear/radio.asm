@@ -952,22 +952,28 @@ GetBuenasPassword:
 
 .Mon:
 	call .GetTheIndex
+	call GetSpeciesIDFromHL
+	ld [wNamedObjectIndex], a
 	jmp GetPokemonName
 
 .Item:
 	call .GetTheIndex
+	ld a, [hl]
+	ld [wNamedObjectIndex], a
 	jmp GetItemName
 
 .Move:
 	call .GetTheIndex
+	call GetMoveIDFromHL
+	ld [wNamedObjectIndex], a
 	jmp GetMoveName
 
 .GetTheIndex:
+; hl = option c (a word)
 	ld h, 0
 	ld l, c
+	add hl, hl
 	add hl, de
-	ld a, [hl]
-	ld [wNamedObjectIndex], a
 	ret
 
 .RawString:
