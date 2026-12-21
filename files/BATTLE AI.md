@@ -168,7 +168,7 @@ Moves with fixed or variable damage (Seismic Toss, Counter…) are left alone.
 
 ### 7. Final checks
 These run after everything above and can override it.
-- **Knock-outs:** the AI only counts on a knock-out if even its weakest damage roll would do it. When judging whether *you* can knock *it* out, it assumes your strongest roll.
+- **Knock-outs:** the AI only counts on a knock-out (in one hit or two) if even its weakest damage roll would do it. When judging whether *you* can knock *it* out, it assumes your strongest roll. A hit that leaves exactly 0 HP counts as a knock-out.
 - **Priority KO:** if a priority move like ExtremeSpeed would knock you out for sure, it uses that, even if you could knock it out first.
 - **Speed first, then KO:** if it can knock you out but is slower, it first uses a move that makes it faster, so it is also faster than your next Pokémon. That can be:
   - a speed-boosting move (Agility, Dragon Dance, Quiver Dance or Flame Charge), or

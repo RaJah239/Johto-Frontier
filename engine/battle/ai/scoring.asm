@@ -962,19 +962,19 @@ CanPlayer2HKO:
 	ld [wCurDamage], a
 	ld a, l
 	ld [wCurDamage + 1], a
-; continue
-	ld a, [wCurDamage + 1]
-	ld c, a ; c is curDamage upper
-	ld a, [wCurDamage]
-	ld b, a ; b is curDamage lower
+; damage - HP: no borrow means damage >= HP, a KO
 	ld a, [wEnemyMonHP + 1]
-	cp c ; compare upper
+	ld c, a
 	ld a, [wEnemyMonHP]
-	sbc b ; compare lower and set flag
+	ld b, a
+	ld a, [wCurDamage + 1]
+	sub c
+	ld a, [wCurDamage]
+	sbc b
 	pop bc
 	pop de
 	pop hl
-	jr nc, .loop_player_2HKO_moves
+	jr c, .loop_player_2HKO_moves
 
 ; skip moves that can't be used on consecutive turns
 ; exception for porygon-z which can use Hyper Beam consecutively
@@ -1036,19 +1036,19 @@ CanPlayer2HKOMaxHP:
 	ld [wCurDamage], a
 	ld a, l
 	ld [wCurDamage + 1], a
-; continue
-	ld a, [wCurDamage + 1]
-	ld c, a ; c is curDamage upper
-	ld a, [wCurDamage]
-	ld b, a ; b is curDamage lower
+; damage - HP: no borrow means damage >= HP, a KO
 	ld a, [wEnemyMonMaxHP + 1]
-	cp c ; compare upper
+	ld c, a
 	ld a, [wEnemyMonMaxHP]
-	sbc b ; compare lower and set flag
+	ld b, a
+	ld a, [wCurDamage + 1]
+	sub c
+	ld a, [wCurDamage]
+	sbc b
 	pop bc
 	pop de
 	pop hl
-	jr nc, .loop_player_2HKO_max_HP_moves
+	jr c, .loop_player_2HKO_max_HP_moves
 
 ; skip moves that can't be used on consecutive turns - exception for Porygonz which can use Hyper Beam consecutively
 	ld a, [wBattleMonSpecies]
@@ -1111,19 +1111,19 @@ CanPlayer3HKOMaxHP:
 	ld [wCurDamage], a
 	ld a, l
 	ld [wCurDamage + 1], a
-; continue
-	ld a, [wCurDamage + 1]
-	ld c, a ; c is curDamage upper
-	ld a, [wCurDamage]
-	ld b, a ; b is curDamage lower
+; damage - HP: no borrow means damage >= HP, a KO
 	ld a, [wEnemyMonMaxHP + 1]
-	cp c ; compare upper
+	ld c, a
 	ld a, [wEnemyMonMaxHP]
-	sbc b ; compare lower and set flag
+	ld b, a
+	ld a, [wCurDamage + 1]
+	sub c
+	ld a, [wCurDamage]
+	sbc b
 	pop bc
 	pop de
 	pop hl
-	jr nc, .loop_player_3HKO_max_HP_moves
+	jr c, .loop_player_3HKO_max_HP_moves
 
 ; skip moves that can't be used on consecutive turns - exception for Porygonz which can use Hyper Beam consecutively
 	ld a, [wBattleMonSpecies]
@@ -1229,15 +1229,8 @@ CanAI2HKO:
 	ld [wCurDamage], a
 	ld a, l
 	ld [wCurDamage + 1], a
-; continue
-	ld a, [wCurDamage + 1]
-	ld c, a ; c is curDamage upper
-	ld a, [wCurDamage]
-	ld b, a ; b is curDamage lower
-	ld a, [wBattleMonHP + 1]
-	cp c ; compare upper
-	ld a, [wBattleMonHP]
-	sbc b ; compare lower and set flag
+; lowest roll, as CanAIKO: only count KOs that are guaranteed
+	farcall AI_MinRollKOsPlayer
 	pop bc
 	pop de
 	pop hl
@@ -1301,19 +1294,19 @@ CanAI2HKOMaxHP:
 	ld [wCurDamage], a
 	ld a, l
 	ld [wCurDamage + 1], a
-; continue
-	ld a, [wCurDamage + 1]
-	ld c, a ; c is curDamage upper
-	ld a, [wCurDamage]
-	ld b, a ; b is curDamage lower
+; damage - HP: no borrow means damage >= HP, a KO
 	ld a, [wBattleMonMaxHP + 1]
-	cp c ; compare upper
+	ld c, a
 	ld a, [wBattleMonMaxHP]
-	sbc b ; compare lower and set flag
+	ld b, a
+	ld a, [wCurDamage + 1]
+	sub c
+	ld a, [wCurDamage]
+	sbc b
 	pop bc
 	pop de
 	pop hl
-	jr nc, .loop_moves
+	jr c, .loop_moves
 
 ; skip moves that can't be used on consecutive turns, except hyper beam
 	ld a, [wEnemyMonSpecies]

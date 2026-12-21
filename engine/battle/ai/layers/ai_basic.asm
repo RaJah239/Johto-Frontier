@@ -272,18 +272,19 @@ AI_Basic:
 	callfar BattleCommand_DamageCalc
 	callfar BattleCommand_Stab
 	call AI_ApplyDoubleHit
-	ld a, [wCurDamage + 1]
-	ld c, a ; c is curDamage upper
-	ld a, [wCurDamage]
-	ld b, a ; b is curDamage lower
+; damage - HP: no borrow means damage >= HP, a KO
 	ld a, [wBattleMonHP + 1]
-	cp c ; compare upper
+	ld c, a
 	ld a, [wBattleMonHP]
-	sbc b ; compare lower and set flag
+	ld b, a
+	ld a, [wCurDamage + 1]
+	sub c
+	ld a, [wCurDamage]
+	sbc b
 	pop bc
 	pop de
 	pop hl
-	jmp nc, .checkmove
+	jmp c, .checkmove
 
 ; don't encourage explosion as much
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]

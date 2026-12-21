@@ -1319,6 +1319,39 @@ def test_sim_hidden_power_damage_uses_its_type(town_state):
     assert fire[HIDDEN_POWER] > 3 * water[HIDDEN_POWER] > 0, (fire, water)
 
 
+def test_two_hit_ko_checks_count_exact_damage(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wCriticalHit", b"\x00")
+        game.write("wBattleMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wEnemyMonMoves", bytes((TACKLE, 0, 0, 0)))
+
+        def carry(routine):
+            call_rom_routine(game, routine)
+            return bool(game.gb.register_file.F & 0x10)
+
+        def doubled(routine, side):
+            set_hp(game, side, 999, 999)
+            carry(routine)
+            return int.from_bytes(game.read("wCurDamage", 2), "big")
+
+        # the player's strongest roll: exactly lethal counts
+        two_hits = doubled("CanPlayer2HKO", "wEnemyMon")
+        set_hp(game, "wEnemyMon", two_hits, 999)
+        assert carry("CanPlayer2HKO")
+        set_hp(game, "wEnemyMon", two_hits + 1, 999)
+        assert not carry("CanPlayer2HKO")
+
+        # its own lowest roll, as CanAIKO
+        two_hits = doubled("CanAI2HKO", "wBattleMon")
+        lowest = two_hits * 86 // 100
+        set_hp(game, "wBattleMon", lowest, 999)
+        assert carry("CanAI2HKO")
+        set_hp(game, "wBattleMon", lowest + 1, 999)
+        assert not carry("CanAI2HKO")
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
