@@ -136,6 +136,7 @@ Each kind of move gets its own check. The main ones:
   - Avalanche is avoided when it's low
   - Sucker Punch may be avoided after you used a status move
 - **Other:**
+  - Recover and the like: favoured below half HP when you could knock it out before it moves again, and always at 1/4 HP or less; not while badly poisoned or when you could knock it out in two hits from full HP. Rest cures the poison, so only your three hits from full HP (one with Sleep Talk) hold Rest back
   - Sleep Talk only while asleep
   - Heal Bell only if a teammate has a status
   - Baton Pass only with a teammate to pass to

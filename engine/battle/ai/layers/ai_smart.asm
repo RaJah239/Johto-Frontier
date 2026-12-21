@@ -2055,11 +2055,17 @@ AI_Smart_Heal:
 	jr c, .check_rest_1hko
 	call CanPlayer3HKOMaxHP
 	jr c, .discourage
-	jr .not_rest_heal
+	jr .rest_checked
 
 .check_rest_1hko
 	call CanPlayerKO
 	jr c, .discourage
+
+.rest_checked
+	; Rest cures status, and the 3HKO check above replaces the 2HKO one
+	call AICheckEnemyMaxHP
+	jr c, .discourage
+	jr .check_gale_wings
 
 .not_rest_heal
 	; Don't heal at full HP
@@ -2074,6 +2080,7 @@ AI_Smart_Heal:
 	call CanPlayer2HKOMaxHP
 	jr c, .discourage
 
+.check_gale_wings
 	; Gale Wings: back to full HP, its Flying attacks have priority again
 	call AI_Smart_GaleWingsHeal
 	jr c, .encourage
@@ -2107,9 +2114,9 @@ AI_Smart_Heal:
 	jr c, .encourage
 
 .check_quarter_max_hp
-	; Always heal when below 1/4 HP
+	; Always heal at 1/4 HP or below
 	call AICheckEnemyQuarterHP
-	jr c, .encourage
+	jr nc, .encourage
 
 	; Non-legendary above 1/4 HP but below 1/2: discourage
 	jr .discourage
