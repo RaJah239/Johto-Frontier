@@ -1576,6 +1576,15 @@ def test_flail_damage_rises_as_hp_falls(town_state):
     assert damage(1) > 4 * damage(100) > 0
 
 
+def test_ai_close_combat_not_held_back_when_it_kos(town_state):
+    for _ in range(4):  # the 60% penalty roll must never apply
+        def setup(game):
+            set_hp(game, "wEnemyMon", 999, 999)
+            set_hp(game, "wBattleMon", 1, 999)
+        assert ai_layer_score(town_state, "AI_Smart_CloseCombat", setup,
+                              move=move_id("CLOSE_COMBAT")) == 0x32
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

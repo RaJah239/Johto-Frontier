@@ -567,9 +567,12 @@ AI_UnburdenDiscourage:
 	ret
 
 AI_Smart_CloseCombat:
-; 60% chance to discourage this move if enemy's HP is at least 50%.
+; 60% chance to discourage this move if enemy's HP is at least 50% (the
+; Defense drops cost it more), unless it KOs: then the drops don't matter.
 	call AICheckEnemyHalfHP
 	ret nc
+	call CanAIMoveKO
+	ret c
 	call Random
 	cp 39 percent + 1
 	ret c
