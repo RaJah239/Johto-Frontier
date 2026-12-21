@@ -146,6 +146,7 @@ Each kind of move gets its own check. The main ones:
   - Baton Pass only with a teammate to pass to
   - Pursuit is less likely against your last Pokémon, and favoured when you'll likely switch out: you've switched out twice or more this battle, or you're locked (Choice item or Encore) into a status move or a move its Pokémon resists or is immune to
   - Mean Look and Spider Web: not on your last Pokémon, when it shouldn't set up (you'd knock it out first) or below half HP; usually used when you're badly poisoned, infatuated, identified, in Rollout or have a Nightmare, otherwise only when none of your attacks hits it better than not very effectively
+  - Counter and Mirror Coat are usually favoured right after you used a physical (Counter) or special (Mirror Coat) attack
   - Encore only when faster
   - Attract mostly on your Pokémon's first turn, never on Oblivious
   - U-turn and other pivot moves are favoured when you could knock it out in two hits but it can't do the same to you

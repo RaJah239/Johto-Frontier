@@ -2719,11 +2719,18 @@ AI_Smart_Counter:
 	cp 10 percent + 1
 	ret c
 
+; encourage it when the player's last move was a physical attack
 	ld a, [wLastPlayerCounterMove]
+	and a
+	ret z
 	call AIGetEnemyMove
+	ld a, [wEnemyMoveStruct + MOVE_POWER]
+	and a
+	ret z
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
-	cp SPECIAL
-	ret nc
+	and ~TYPE_MASK
+	cp PHYSICAL
+	ret nz
 
 rept 10
 	dec [hl]
@@ -4657,11 +4664,18 @@ AI_Smart_MirrorCoat:
 	cp 10 percent + 1
 	ret c
 
+; encourage it when the player's last move was a special attack
 	ld a, [wLastPlayerCounterMove]
+	and a
+	ret z
 	call AIGetEnemyMove
+	ld a, [wEnemyMoveStruct + MOVE_POWER]
+	and a
+	ret z
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+	and ~TYPE_MASK
 	cp SPECIAL
-	ret c
+	ret nz
 
 rept 10
 	dec [hl]

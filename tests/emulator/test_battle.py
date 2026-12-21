@@ -1396,6 +1396,20 @@ def test_ai_speed_check_weather_abilities(town_state, player_omastar, trick_room
         assert bool(game.gb.register_file.F & 0x10) == faster
 
 
+@pytest.mark.parametrize("routine, last, score", [
+    ("AI_Smart_MirrorCoat", SURF, 0x28),
+    ("AI_Smart_MirrorCoat", GROWL, 0x32),   # a status move isn't special
+    ("AI_Smart_MirrorCoat", 0, 0x32),       # no last move
+    ("AI_Smart_Counter", TACKLE, 0x28),
+    ("AI_Smart_Counter", GROWL, 0x32),
+    ("AI_Smart_Counter", 0, 0x32),
+])
+def test_ai_counter_mirror_coat_read_last_attack(town_state, routine, last, score):
+    def setup(game):
+        game.write("wLastPlayerCounterMove", bytes((last,)))
+    assert ai_layer_score(town_state, routine, setup) == score
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
