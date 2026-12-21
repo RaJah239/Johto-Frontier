@@ -5554,7 +5554,7 @@ ParseEnemyAction:
 	ld hl, wEnemySubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
 	jr z, .skip_encore
-	ld a, [wLastEnemyMove]
+	call SetEncoredEnemyMoveNum
 	jr .finish
 
 .skip_encore
@@ -5641,6 +5641,30 @@ ParseEnemyAction:
 ResetVarsForSubstatusRage:
 	xor a
 	ld [wEnemyProtectCount], a
+	ret
+
+SetEncoredEnemyMoveNum:
+; The enemy is locked into wLastEnemyMove (Encore or a Choice item): set
+; wCurEnemyMoveNum to its slot, so its own PP is used. Returns a = the move.
+	ld a, [wLastEnemyMove]
+	ld b, a
+	ld hl, wEnemyMonMoves
+	ld c, 0
+.loop
+	ld a, [hli]
+	cp b
+	jr z, .found
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr c, .loop
+	ld a, b
+	ret
+
+.found
+	ld a, c
+	ld [wCurEnemyMoveNum], a
+	ld a, b
 	ret
 
 CheckEnemyLockedIn:

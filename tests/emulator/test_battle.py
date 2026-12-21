@@ -1475,6 +1475,18 @@ def test_ai_smart_dispatches_each_move_by_its_own_effect(town_state):
         assert calls == [0, 1], calls
 
 
+def test_encored_enemy_uses_its_locked_moves_slot(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", bytes((TACKLE, GROWL, SURF, 0)))
+        game.write("wLastEnemyMove", bytes((SURF,)))
+        game.write("wCurEnemyMoveNum", b"\x00")
+        call_rom_routine(game, "SetEncoredEnemyMoveNum")
+        assert game.gb.register_file.A == SURF
+        assert game.read("wCurEnemyMoveNum")[0] == 2
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
