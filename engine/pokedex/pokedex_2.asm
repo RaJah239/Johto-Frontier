@@ -308,17 +308,16 @@ DisplayPlayerNameAndAbility:
 	hlcoord 1, 7
 	jmp PlaceFarString
 
-GetDexEntryPointer:
-; return dex entry pointer b:de
+GetDexEntryPointer::
+; b = species ID: return its dex entry pointer b:de, found by the species'
+; 16-bit index; preserves c, hl
 	push hl
-	ld hl, PokedexDataPointerTable
 	ld a, b
-	dec a
-	ld d, 0
-	ld e, a
-	add hl, de
-	add hl, de
-	add hl, de
+	push bc
+	ld de, PokedexDataPointerTable
+	ld bc, 3
+	call GetSpeciesTableEntry
+	pop bc
 	; b = bank
  	ld a, [hli]
  	ld b, a

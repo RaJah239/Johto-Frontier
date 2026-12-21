@@ -68,6 +68,7 @@ checks `GetIndexedTableEntry` with indexes above 255 and reserved indexes, and `
 `test_16bit_move_data.py` checks every `MoveData_Get*` field for every move against `Moves`, and `FillPP`.
 `test_16bit_evos_pointers.py` checks `GetEvosAttacksPointer` and `GetEggMovesPointer` for every species, and `GetPreEvolution` against the evolutions parsed from the ROM.
 `test_16bit_cries.py` checks `GetCryIndex` (with 0, EGG and `$ff` rejected) and `LoadCry` for every species.
+`test_16bit_dex_entries.py` checks `GetDexEntryPointer` for every species.
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test
 if a push writes below `wWindowStack`. That boundary is the 16-bit tables in WRAM bank 7.

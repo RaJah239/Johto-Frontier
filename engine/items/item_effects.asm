@@ -962,22 +962,15 @@ HeavyBallMultiplier:
 ; else add 20 to catch rate if weight < 307.2 kg
 ; else add 30 to catch rate if weight < 409.6 kg
 ; else add 40 to catch rate
+	push bc
 	ld a, [wEnemyMonSpecies]
-	ld hl, PokedexDataPointerTable
-	dec a
-	ld e, a
-	ld d, 0
-	add hl, de
-	add hl, de
-	add hl, de
- 	; d = bank, hl = address
- 	ld a, BANK(PokedexDataPointerTable)
- 	call GetFarByte
- 	push af
- 	inc hl
-	ld a, BANK(PokedexDataPointerTable)
-	call GetFarWord
-	pop de
+	ld b, a
+	newfarcall GetDexEntryPointer
+	; d = bank, hl = address
+	ld h, d
+	ld l, e
+	ld d, b
+	pop bc
 
 .SkipText:
 	ld a, d

@@ -604,21 +604,11 @@ PokedexShow1:
 
 PokedexShow2:
 	ld a, [wCurPartySpecies]
-	dec a
-	ld hl, PokedexDataPointerTable
-	ld c, a
-	ld b, 0
-	add hl, bc
-	add hl, bc
-	add hl, bc
- 	; b = bank
- 	ld a, BANK(PokedexDataPointerTable)
- 	call GetFarByte
- 	ld b, a
- 	inc hl
- 	; hl = address
-	ld a, BANK(PokedexDataPointerTable)
-	call GetFarWord
+	ld b, a
+	newfarcall GetDexEntryPointer
+	; b = bank, hl = address
+	ld h, d
+	ld l, e
 	ld a, b
 	push af
 	push hl
