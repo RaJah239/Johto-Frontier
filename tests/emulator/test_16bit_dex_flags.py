@@ -1,0 +1,106 @@
+"""Pokedex seen/caught flags by 16-bit species index (Phase 5 of docs/16bit_upgrade_plan.md).
+
+wPokedexCaught and wPokedexSeen hold a flag per index - 1 for MAX_DEX_ORDER_LENGTH
+(512) species. The home routines take the species ID; PokedexFlagAction takes
+the index in bc and the action in d.
+"""
+
+import re
+from pathlib import Path
+
+import pytest
+
+from harness import Game
+
+ROOT = Path(__file__).resolve().parents[2]
+MAX_DEX = 512
+RESET, SET, CHECK = 0, 1, 2
+EGG = 0xFE
+
+
+@pytest.fixture(scope="module")
+def booted():
+    with Game() as game:
+        game.tick(400)
+        yield game.save_state()
+
+
+@pytest.fixture
+def game(booted):
+    with Game() as game:
+        game.load_state(booted)
+        for name in ("wPokedexCaught", "wPokedexSeen"):
+            game.write(name, bytes(MAX_DEX // 8))
+        yield game
+
+
+def flags(game, name):
+    data = game.read(name, MAX_DEX // 8)
+    return {i + 1 for i in range(MAX_DEX) if data[i // 8] >> (i % 8) & 1}
+
+
+def test_flag_arrays_are_saved_and_sized(game):
+    for name, first, end in (("wPokedexCaught", "wPlayerData", "wPlayerDataEnd"),
+                             ("wPokedexSeen", "wPokemonData", "wPokemonDataEnd")):
+        bank, addr = game.symbol(name)
+        assert game.symbol("wEnd" + name[1:])[1] - addr == MAX_DEX // 8
+        assert bank == game.symbol(first)[0] == 1
+        assert game.symbol(first)[1] <= addr and addr + MAX_DEX // 8 <= game.symbol(end)[1]
+
+
+def test_pokedex_flag_action_by_index(game):
+    caught = game.symbol("wPokedexCaught")[1]
+    for index in (1, 255, 256, 300, MAX_DEX):
+        out = game.call("PokedexFlagAction", HL=caught, B=index >> 8, C=index & 0xFF, D=SET, E=0x5A)
+        assert out["D"] == SET and out["E"] == 0x5A  # de preserved
+    assert flags(game, "wPokedexCaught") == {1, 255, 256, 300, MAX_DEX}
+    assert flags(game, "wPokedexSeen") == set()
+    for index, expected in ((300, True), (299, False), (MAX_DEX, True)):
+        out = game.call("PokedexFlagAction", HL=caught, B=index >> 8, C=index & 0xFF, D=CHECK)
+        assert (not out["zero"]) == expected and bool(out["A"]) == expected and bool(out["C"]) == expected
+    game.call("PokedexFlagAction", HL=caught, B=1, C=300 & 0xFF, D=RESET)
+    assert flags(game, "wPokedexCaught") == {1, 255, 256, MAX_DEX}
+    # index 0, past the flags or reserved: nothing written, never set
+    before = game.read("wPokedexCaught", MAX_DEX // 8 + 8)
+    for index in (0, MAX_DEX + 1, 0xFF00 | EGG, 0xFFFF):
+        out = game.call("PokedexFlagAction", HL=caught, B=index >> 8, C=index & 0xFF, D=SET)
+        out = game.call("PokedexFlagAction", HL=caught, B=index >> 8, C=index & 0xFF, D=CHECK)
+        assert out["zero"] and out["A"] == 0 and out["C"] == 0, hex(index)
+    assert game.read("wPokedexCaught", MAX_DEX // 8 + 8) == before
+
+
+def test_species_id_routines(game):
+    game.call("SetSeenAndCaughtMon", A=0x19)
+    game.call("SetSeenMon", A=1)
+    game.call("SetSeenMon", A=252)
+    assert flags(game, "wPokedexCaught") == {0x19}
+    assert flags(game, "wPokedexSeen") == {1, 0x19, 252}
+    assert not game.call("CheckCaughtMon", A=0x19, E=0x33)["zero"]
+    assert game.call("CheckCaughtMon", A=1)["zero"]
+    out = game.call("CheckSeenMon", A=252, D=0x44, E=0x33)
+    assert not out["zero"] and out["E"] == 0x33
+    assert game.call("CheckSeenMon", A=2)["zero"]
+    assert game.call("CheckSeenMon", A=EGG)["zero"]
+    game.call("SetSeenMon", A=EGG)
+    assert flags(game, "wPokedexSeen") == {1, 0x19, 252}
+
+
+FLAG_CALLS = r"(?:call|jmp|jp|jr)\s+(?:SetSeenAndCaughtMon|SetSeenMon|CheckCaughtMon|CheckSeenMon)\b"
+
+
+def test_static_no_old_flag_convention():
+    for path in (ROOT / "engine").rglob("*.asm"):
+        rel = path.relative_to(ROOT).as_posix()
+        lines = path.read_text(errors="replace").splitlines()
+        code = [(n, l.split(";")[0].strip()) for n, l in enumerate(lines, 1)]
+        code = [(n, l) for n, l in code if l]
+        for (n, line), (_, prev) in zip(code[1:], code):
+            if re.match(FLAG_CALLS, line):
+                assert prev != "dec a", f"{rel}:{n}: species ID - 1 passed to a dex flag routine"
+        text = "\n".join(l for _, l in code)
+        # the flag arrays are only counted, or set through the home routines
+        for m in re.finditer(r"ld hl, (wPokedex(?:Caught|Seen))\n(.*)\n(.*)", text):
+            assert m.group(2) == f"ld b, wEnd{m.group(1)[1:]} - {m.group(1)}" or \
+                m.group(2).startswith("ld d, "), f"{rel}: {m.group(0)}"
+    assert "NUM_POKEMON" not in (ROOT / "engine/menus/intro_menu.asm").read_text().split(
+        "Continue_DisplayPokedexNumCaught:")[1].split("Continue_DisplayGameTime")[0]

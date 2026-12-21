@@ -262,6 +262,7 @@ Tests use `tests/emulator/fake_indexes.py` to give indexes 300/301 stand-in IDs 
 | Newbox entries | Done: `SAVEMON_ALTSPECIES` holds the high bits, bit 7 for an Egg (`EncodeBufferMonIndexes` before the checksum, `DecodeBufferMonIndexes` after it, also for the Bad Egg). The box icon fast path uses `GetStorageIconSpecies`. Box metadata holds only entry numbers |
 | Hall of Fame | Done: `hof_mon` species is a 16-bit index, high byte first (so the `-1` list end stays a byte check). `GetHallOfFameParty` moved to "Stored Mon Indexes"; readers use `HOF_ReadSpecies`. `NUM_HOF_TEAMS` went from 30 to 28 to fit (only slots 0 and 1 hold teams). The dex number printed is still the ID |
 | Battle Factory | Done: the team and offer copies run to `wPartyMonIndexHighEnd` (`BATTLE_FACTORY_PARTY_DATA_LENGTH` + 6) and pack with `PackPartyImage`; loads unpack with `UnpackPartyImage`, a single offer with `UnpackMonIndexes` |
+| Pokedex flags | Done: `wPokedexCaught` and `wPokedexSeen` are `flag_array MAX_DEX_ORDER_LENGTH` (64 bytes each), a flag per index - 1. Bank 1 had no room: caught moved into `wPlayerData`'s saved padding, seen took both old arrays' place in `wPokemonData`, so the save layout did not grow. `PokedexFlagAction` takes hl = array, bc = index, d = action, and ignores index 0 and indexes past the flags; `SetSeenAndCaughtMon`, `SetSeenMon`, `CheckCaughtMon` and `CheckSeenMon` take the species ID (callers lost their `dec a`) and preserve e. The flag counts (`CountSetBits`) are still bytes |
 
 ## Phase 6: Link, trade, Mystery Gift, edge cases
 
@@ -297,7 +298,7 @@ the 2026-12-21 build (252 species).
 | ROM size | 2 MB MBC3 (`-m 0x10`, 128 banks), 447 KB free in total | About 2.5 KB of ROM per species (pics 1.4 KB, follower 0.35 KB, minis, icons, anims, dex entry, base data, learnset). 2 MB holds about 420 species, so about 350 fits. Only past about 420 would the game need a 4 MB ROM (MBC30 keeps the RTC; MBC5 needs a software clock): decide then, not now |
 | `ID16_IDENTITY` | On: ID = low byte of index, so at most 253 species | Off. Possible only after every site that compares or loops by ID is converted (Phases 4-6 plus the loop audit below) |
 | `BaseData` / `PokemonNames` | Share bank `$14`, 5 bytes free | Bank `$14` is full now: base data (about 30 bytes each) and names (10 bytes each) must move to their own banks (about 10.5 KB and 3.5 KB at 350). Do this in the engine work, so adding species needs no layout change. `GetSpeciesTableEntry` already takes any bank |
-| Pokédex flags | `wPokedexCaught`/`wPokedexSeen` are 32 bytes each in WRAM bank 1 (6 bytes free); `PokedexFlagAction` takes c = 8-bit ID | `flag_array MAX_DEX_ORDER_LENGTH` (64 bytes each): move them (and their SRAM copy) and pass the 16-bit index in bc |
+| Pokédex flags | 512 flags each since Phase 5; `PokedexFlagAction` takes the 16-bit index in bc | Done |
 | `wMonPalOverrideSlots` | `NUM_POKEMON + 1` bytes in WRAM bank 5 (`$15` free) | A byte per species will not fit past 255. Replace it with a short list of (index, slot) pairs, sized by the number of saved overrides |
 | `wPokedexOrder` | 16-bit, 512 entries in WRAM bank 3 | Done (`MAX_DEX_ORDER_LENGTH`) |
 | Pokédex cursor, scroll, list end, seen/caught counts | Bytes | Words (counts past 255; list positions past 255) |

@@ -30,36 +30,62 @@ GetWeekday::
 	add 7
 	ret
 
+; These take a = species ID (not ID - 1). Checks return nz (a and c nonzero)
+; if the flag is set. They clobber bc, d and hl, and preserve e.
+
 SetSeenAndCaughtMon::
 	push af
-	ld c, a
 	ld hl, wPokedexCaught
-	ld b, SET_FLAG
-	call PokedexFlagAction
+	ld d, SET_FLAG
+	call MonPokedexFlagAction
 	pop af
 	; fallthrough
 
 SetSeenMon::
-	ld c, a
-	ld hl, wPokedexSeen
-	ld b, SET_FLAG
-	jr PokedexFlagAction
+	ld d, SET_FLAG
+	jr SeenMonFlagAction
 
 CheckCaughtMon::
-	ld c, a
 	ld hl, wPokedexCaught
-	ld b, CHECK_FLAG
-	jr PokedexFlagAction
+	ld d, CHECK_FLAG
+	jr MonPokedexFlagAction
 
 CheckSeenMon::
-	ld c, a
+	ld d, CHECK_FLAG
+SeenMonFlagAction:
 	ld hl, wPokedexSeen
-	ld b, CHECK_FLAG
+	; fallthrough
+
+MonPokedexFlagAction::
+; a = species ID, hl = flag array, d = action
+	push hl
+	call GetPokemonIndexFromID
+	ld b, h
+	ld c, l
+	pop hl
 	; fallthrough
 
 PokedexFlagAction::
-	ld d, 0
-	predef SmallFarFlagAction
+; Perform action d (RESET_FLAG, SET_FLAG, CHECK_FLAG) on the flag for 16-bit
+; species index bc (1 and up) in flag array hl (wPokedexCaught/wPokedexSeen).
+; Index 0 and indexes past the flags (such as EGG's) are never set.
+	assert LOW(MAX_DEX_ORDER_LENGTH) == 0
+	assert BANK(wPokedexCaught) == BANK(wPokedexSeen)
+	dec bc
+	ld a, b
+	cp HIGH(MAX_DEX_ORDER_LENGTH)
+	jr nc, .none
+	push de
+	ld e, c
+	ld b, d
+	ld d, a
+	call FlagAction
+	pop de
 	ld a, c
 	and a
+	ret
+
+.none
+	xor a
+	ld c, a
 	ret

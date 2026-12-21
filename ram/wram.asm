@@ -2964,7 +2964,10 @@ wModSlots:: ds MAX_MOD_SLOTS ; per slot: the MOD_* equipped there + 1, or 0 (emp
 wDexTrackerSpecies:: db
 wDexTrackerChain:: db ; up to DEX_TRACKER_MAX_CHAIN
 wLastKOWildSpecies:: db ; last wild species KO'd (0: none), used by Dex Lock
-	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 10 - MOD_BYTES - MAX_MOD_SLOTS
+; a flag per 16-bit species index - 1 (wPokedexSeen is in "Party": bank 1 too)
+wPokedexCaught:: flag_array MAX_DEX_ORDER_LENGTH
+wEndPokedexCaught::
+	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 10 - MOD_BYTES - MAX_MOD_SLOTS - (MAX_DEX_ORDER_LENGTH + 7) / 8
 
 wCelebiEvent::
 ; bit 2: forest is restless
@@ -3128,10 +3131,8 @@ wBreedMonIndexHigh:: ds 2
 
 wPartyMonItemBackup:: ds PARTY_LENGTH
 
-wPokedexCaught:: flag_array NUM_POKEMON
-wEndPokedexCaught::
-
-wPokedexSeen:: flag_array NUM_POKEMON
+; a flag per 16-bit species index - 1 (wPokedexCaught is in wPlayerData)
+wPokedexSeen:: flag_array MAX_DEX_ORDER_LENGTH
 wEndPokedexSeen::
 
 wUnownDex:: ds NUM_UNOWN

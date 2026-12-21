@@ -17,11 +17,9 @@ INCLUDE "data/events/special_pointers.asm"
 
 GameCornerPrizeMonCheckDex:
 	ld a, [wScriptVar]
-	dec a
 	call CheckCaughtMon
 	ret nz
 	ld a, [wScriptVar]
-	dec a
 	call SetSeenAndCaughtMon
 	call FadeToMenu
 	ld a, [wScriptVar]
@@ -41,7 +39,6 @@ MembersStreakCardSign:
 
 SetMonAsSeen:
 	ld a, [wScriptVar]
-	dec a
 	jmp SetSeenMon
 
 FindPartyMonThatSpecies:
@@ -338,7 +335,6 @@ FillPokedex:
 	ld [wScriptVar], a
 .loop
 	ld a, [wScriptVar]
-	dec a
 	call SetSeenAndCaughtMon
 	ld a, [wScriptVar]
 	inc a
