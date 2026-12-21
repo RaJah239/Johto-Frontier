@@ -62,7 +62,8 @@ level-up move checks and `GetRemindableMoves` against it, and the egg move lists
 and the Pokedex trade check and page against the parsed NPC trade table. `test_16bit_event_mons.py` checks the Pokedex casino, event and gift
 mon lists through their area checks and pages. `test_16bit_bug_contest.py` runs `ComputeAIContestantScores`
 and checks each placed mon and score against the parsed contestant table. `test_16bit_party_keeper.py` draws
-Grand Gauntlet Party Keeper teams and runs the fallback sweep against the parsed species list.
+Grand Gauntlet Party Keeper teams and runs the fallback sweep against the parsed species list. `test_16bit_base_data.py`
+checks `GetIndexedTableEntry` with indexes above 255 and `GetBaseData` for every mon against `BaseData`.
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test
 if a push writes below `wWindowStack`. That boundary is the 16-bit tables in WRAM bank 7.

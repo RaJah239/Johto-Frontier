@@ -247,12 +247,10 @@ GetBaseData::
 	jr z, .egg
 
 ; Get BaseData
-	dec a
+	ld de, BaseData
 	ld bc, BASE_DATA_SIZE
-	ld hl, BaseData
-	call AddNTimes
+	call GetSpeciesTableEntry
 	ld de, wCurBaseData
-	ld bc, BASE_DATA_SIZE
 	call CopyBytes
 	jr .end
 

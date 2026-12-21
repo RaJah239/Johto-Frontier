@@ -128,6 +128,38 @@ endc
 GetLockedPokemonID::
 	___conversion_table_homecall_readlocked wPokemonIndexTable
 
+; in: a = 8-bit species ID, de = table of entries for indexes 1 and up, bc = entry size
+; out: hl = the species' entry; preserves bc, de
+GetSpeciesTableEntry::
+	call GetPokemonIndexFromID
+	jr GetIndexedTableEntry
+
+; in: a = 8-bit move ID, de = table of entries for indexes 1 and up, bc = entry size
+; out: hl = the move's entry; preserves bc, de
+GetMoveTableEntry::
+	call GetMoveIndexFromID
+	; fallthrough
+
+; in: hl = 16-bit index (1 and up), de = table, bc = entry size
+; out: hl = de + bc * (hl - 1); preserves bc, de
+GetIndexedTableEntry::
+	dec hl
+	ld a, l
+	push af
+	ld a, h
+	ld h, d
+	ld l, e
+	and a
+	jr z, .low
+	push bc ; add bc * 256 for each unit of the high byte
+	ld b, c
+	ld c, 0
+	call AddNTimes
+	pop bc
+.low
+	pop af
+	jmp AddNTimes
+
 ; in: hl = address of a 16-bit species index
 ; out: a = its 8-bit species ID; preserves bc, de, hl
 GetSpeciesIDFromHL::

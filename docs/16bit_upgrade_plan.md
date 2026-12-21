@@ -182,6 +182,26 @@ level-up, TM/tutor use, Mart/Move Reminder, Name Rater, phone, overworld followe
 
 Gate: builds; all tests pass; manual check of party, stats, Pokédex, PC, evolution, move learning.
 
+### Phase 3 progress
+
+Readers find an entry with home `GetSpeciesTableEntry` / `GetMoveTableEntry` (a = ID, de = table,
+bc = entry size; hl = entry for the ID's index) or `GetIndexedTableEntry` (hl = index). They take
+16-bit indexes, so tables stay single, `table_width`-checked blocks for now. CSE's indirect tables
+(`LoadIndirectPointer`, about 75 bytes of ROM0) are only needed once a table outgrows a bank;
+ROM0 has 89 bytes free.
+
+| Table | Status | Readers |
+|---|---|---|
+| `BaseData` | Done | `GetBaseData`, `GetGender`, AI type lookups (`double_switch`, `matchup`, `switch_in`, `switch_prediction`) |
+| `PokemonNames`, `MoveNames`, `MoveDescriptions` | To do | `home/names.asm`, `print_move_description.asm` |
+| `Moves` (move data) | To do | about 70 `Moves + MOVE_*` sites; the battle and AI ones go with Phase 4 |
+| `EvosAttacksPointers`, `EggMovePointers`, `EvolutionMoves` | To do | `evolve.asm`, `breeding.asm`, `egg_master.asm`, move relearner, level-up checks, Pokédex pages, `core2.asm`/`effect_commands.asm` |
+| `PokemonCries` | To do | `home/audio.asm`, `home/pokemon.asm` |
+| `PokedexDataPointerTable` | To do | `pokedex_2.asm`, `radio.asm`, `item_effects.asm` |
+| Pics, palettes, animations | To do | `load_pics.asm`, `color.asm`, `sprite_palettes.asm`, `pic_animation.asm`, palette editor, PC UI |
+| Icons, menu icon palettes, followers | To do | `mon_icons.asm`, `pokedex_grid.asm`, `overworld.asm`, `party_follower.asm` |
+| `BattleAnimations` | To do | `anim_commands.asm`, `home/battle.asm` |
+| Phase 2 leftovers | To do | `wPokedexOrder` to hold indexes; Battle Plaza tutor menu; `SpriteMons`, pager icons, Buena passwords, `MonMenuOptions` field moves, `ld a, SPECIES` in map asm |
 ## Phase 4: Custom battle engine, abilities, items, AI (Opus, by hand)
 
 This is the riskiest phase. Work one file per commit:
