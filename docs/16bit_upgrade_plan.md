@@ -249,6 +249,51 @@ Gate: Phase 0 script reports no unconverted sites.
 
 Gate: all tests pass; placeholder works in every system; release build has no placeholders.
 
+## Road past 255 species (2026-12-21)
+
+Target: finish the engine work now so the species count can later go past 255 (likely about
+350; the final count is not decided) by adding content only. Moves unchanged. Phases 4-7 above
+still apply; this section lists what they must also cover, and the work outside them. Sizes
+below are worked out for the 512-entry ceiling (`MAX_DEX_ORDER_LENGTH`), so nothing needs redoing
+if the count grows. Measured on
+the 2026-12-21 build (252 species).
+
+### Hard limits found
+
+| Limit | Now | Needed past 255 |
+|---|---|---|
+| ROM size | 2 MB MBC3 (`-m 0x10`, 128 banks), 447 KB free in total | About 2.5 KB of ROM per species (pics 1.4 KB, follower 0.35 KB, minis, icons, anims, dex entry, base data, learnset). 2 MB holds about 420 species, so about 350 fits. Only past about 420 would the game need a 4 MB ROM (MBC30 keeps the RTC; MBC5 needs a software clock): decide then, not now |
+| `ID16_IDENTITY` | On: ID = low byte of index, so at most 253 species | Off. Possible only after every site that compares or loops by ID is converted (Phases 4-6 plus the loop audit below) |
+| `BaseData` / `PokemonNames` | Share bank `$14`, 5 bytes free | Bank `$14` is full now: base data (about 30 bytes each) and names (10 bytes each) must move to their own banks (about 10.5 KB and 3.5 KB at 350). Do this in the engine work, so adding species needs no layout change. `GetSpeciesTableEntry` already takes any bank |
+| Pokédex flags | `wPokedexCaught`/`wPokedexSeen` are 32 bytes each in WRAM bank 1 (6 bytes free); `PokedexFlagAction` takes c = 8-bit ID | `flag_array MAX_DEX_ORDER_LENGTH` (64 bytes each): move them (and their SRAM copy) and pass the 16-bit index in bc |
+| `wMonPalOverrideSlots` | `NUM_POKEMON + 1` bytes in WRAM bank 5 (`$15` free) | A byte per species will not fit past 255. Replace it with a short list of (index, slot) pairs, sized by the number of saved overrides |
+| `wPokedexOrder` | 16-bit, 512 entries in WRAM bank 3 | Done (`MAX_DEX_ORDER_LENGTH`) |
+| Pokédex cursor, scroll, list end, seen/caught counts | Bytes | Words (counts past 255; list positions past 255) |
+| Mon conversion table | `MON_TABLE_ENTRIES` = 100 live IDs, 30 locked | Enough for play (party, box view, battle); check that the Pokédex list and grid read indexes only and never allocate an ID per visible entry |
+
+### Species loop and bound audit (new step, before identity is turned off)
+
+These loop or compare by ID against `NUM_POKEMON`. Each must loop by 16-bit index (and get an
+ID only when a routine needs one), or compare the index:
+
+- `engine/pokedex/pokedex.asm` (seen/caught scans, `c = NUM_POKEMON` loops, list end checks)
+- `engine/pokemon/evolve.asm` (`GetPreEvolution` walks IDs), `engine/pokemon/mon_menu.asm`
+- `engine/overworld/wildmons.asm`, `engine/overworld/party_follower.asm`, `engine/pokegear/radio.asm`
+- `engine/gfx/color.asm`, `engine/events/mon_palette_editor.asm`, `engine/events/custom_teams.asm`
+- `engine/menus/debug_menu.asm` (species row is a byte), `engine/menus/intro_menu.asm` (flag fill)
+- `home/pokemon.asm` (`cp NUM_POKEMON + 1`)
+- Every `ld a, SPECIES` / `cp SPECIES` left in map scripts and engine code (Phase 6 zero-check)
+
+### Order of work
+
+1. Phase 4 (battle, abilities, items, AI) and Phase 5 (storage, Pokédex flags, saves).
+2. The loop and bound audit above; widen the Pokédex counters; replace `wMonPalOverrideSlots`.
+3. Phase 6 (link, Mystery Gift, sentinels). `EGG` stays the reserved ID `$fe` (index `$fffe`).
+4. Turn `ID16_IDENTITY` off. The suite must pass with no content change.
+5. Phase 7 proof with a placeholder species at index 300.
+6. Move `BaseData` and `PokemonNames` into their own banks.
+7. Content work (new species) as a separate project. Move to a 4 MB ROM only if the count goes past about 420.
+
 ## Rough effort split
 
 | Phase | Share | Notes |
