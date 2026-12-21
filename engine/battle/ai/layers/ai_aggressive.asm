@@ -94,6 +94,8 @@ AI_Aggressive:
 	inc de
 	inc hl
 	jr z, .checkmove2
+	and a
+	ret z ; no more moves
 
 	call AIGetEnemyMove
 

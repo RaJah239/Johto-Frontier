@@ -1621,6 +1621,20 @@ def test_ai_types_scaling(town_state, types, other, score):
     assert ai_layer_score(town_state, "AI_Types", setup) == score
 
 
+def test_ai_aggressive_skips_empty_move_slots(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wEnemyAIMoveScores", b"\x32\x32\x32\x32")
+        loaded = []
+        game.gb.hook_register(*game.symbol("AIGetEnemyMove"),
+                              lambda _: loaded.append(game.gb.register_file.A), None)
+        call_rom_routine(game, "AI_Aggressive")
+        assert 0 not in loaded, loaded
+        assert game.read("wEnemyAIMoveScores", 4)[1:] == b"\x32\x32\x32"
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
