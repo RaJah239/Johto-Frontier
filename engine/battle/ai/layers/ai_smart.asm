@@ -2765,9 +2765,10 @@ AI_Smart_Encore:
 	and a
 	jmp z, AIDiscourageMove
 
-; never encore a super effective move
-	call AIGetEnemyMove
-	ld a, [wEnemyMoveStruct + MOVE_POWER]
+; never encore a super effective move; a neutral one only when it's in
+; EncoreMoves; a resisted or useless one always
+	call AIGetPlayerMove
+	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
 	jr z, .weakmove
 
@@ -2776,7 +2777,7 @@ AI_Smart_Encore:
 	push af
 	xor a ; the player's move
 	ldh [hBattleTurn], a
-	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+	ld a, [wPlayerMoveStruct + MOVE_TYPE]
 	and TYPE_MASK
 	ld hl, wEnemyMonType1
 	; (not predef: that would pass the predef id as the type)
@@ -2786,12 +2787,10 @@ AI_Smart_Encore:
 
 	pop hl
 	ld a, [wTypeMatchup]
+	cp EFFECTIVE + 1
+	jr nc, .discourage
 	cp EFFECTIVE
-	jr nc, .weakmove
-
-	and a
-	ret nz
-	jr .encourage
+	jr c, .encourage
 
 .weakmove
 ; encore if it is an encore move, discourage otherwise

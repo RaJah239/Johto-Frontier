@@ -1421,6 +1421,29 @@ def test_ai_knock_off_any_held_item(town_state, item, discouraged):
     assert score == 0x33 if discouraged else score in (0x31, 0x32)
 
 
+STEEL = 0x09
+
+
+@pytest.mark.parametrize("last, enemy_type, score", [
+    (TACKLE, STEEL, 0x2F),   # resisted: lock it in
+    (SURF, FIRE, 0x35),      # super effective: never
+])
+def test_ai_encore_by_last_move_matchup(town_state, last, enemy_type, score):
+    def setup(game):
+        game.write("wEnemyMonType", bytes((enemy_type, enemy_type)))
+        game.write("wLastPlayerMove", bytes((last,)))
+        game.write("wLastPlayerCounterMove", bytes((last,)))
+        game.write("wPlayerSubStatus5", b"\x00")
+        game.write("wPlayerSubStatus3", b"\x00")
+        game.write("wPlayerSubStatus4", b"\x00")
+        game.write("wEnemyMonItem", b"\x00")
+        game.write("wBattleMonSpeed", b"\x00\x0a")
+        game.write("wEnemyMonSpeed", b"\x00\xc8")
+        game.write("wBattleMonMoves", bytes((GROWL, 0, 0, 0)))
+    assert ai_layer_score(town_state, "AI_Smart_Encore", setup,
+                          move=move_id("ENCORE")) == score
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

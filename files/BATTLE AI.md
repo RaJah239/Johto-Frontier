@@ -147,7 +147,7 @@ Each kind of move gets its own check. The main ones:
   - Pursuit is less likely against your last Pokémon, and favoured when you'll likely switch out: you've switched out twice or more this battle, or you're locked (Choice item or Encore) into a status move or a move its Pokémon resists or is immune to
   - Mean Look and Spider Web: not on your last Pokémon, when it shouldn't set up (you'd knock it out first) or below half HP; usually used when you're badly poisoned, infatuated, identified, in Rollout or have a Nightmare, otherwise only when none of your attacks hits it better than not very effectively
   - Counter and Mirror Coat are usually favoured right after you used a physical (Counter) or special (Mirror Coat) attack
-  - Encore only when faster
+  - Encore only when faster: favoured when your last move is resisted or does nothing to its Pokémon, never when it's super effective
   - Attract mostly on your Pokémon's first turn, never on Oblivious
   - U-turn and other pivot moves are favoured when you could knock it out in two hits but it can't do the same to you
 - **Rocky Helmet and Rough Skin:** a damaging move that makes contact against your Pokémon with a Rocky Helmet or Rough Skin is discouraged for each of them (once more when its Pokémon is at or below 1/4 HP). Magic Guard Pokémon and Protect Pads holders aren't discouraged, since they take no recoil. See "Playing around Rocky Helmet and Rough Skin" below.
