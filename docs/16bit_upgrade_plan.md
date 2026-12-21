@@ -161,6 +161,7 @@ search allocates no IDs). Searches compare indexes. Only code that uses the spec
 | NPC trades | Done: `NPCTRADE_GIVEMON`/`GETMON` are `dw` (entries 34 bytes, match the 8-bit ROM); `GetTradeAttr` uses `AddNTimes` instead of `* 32`. Fixed `Pokedex_DetailedArea_npctrades` passing an unset `b` to `AddNTimes` | `npc_trade.asm`, `pokedex_area_page.asm` trade check and page |
 | Dex area casino, event and gift lists | Done: `CasinoMons`, `EventWildMons` and `GiftMons` species are `dw`, lists end with `dw -1` (match the 8-bit ROM). Fixed `Pokedex_DetailedArea_eventmons` passing an unset `b` to `AddNTimes` | `pokedex_area_page.asm` `DexArea_IsSpeciesListEnd`, casino and event checks and pages |
 | Bug Contest winners | Done: each contestant's three mons are `dw species, score` (match the 8-bit ROM) | `judging.asm` `ComputeAIContestantScores` |
+| Grand Gauntlet Party Keeper list | Done: `PartyKeeperSpeciesList` is `dw`, ends with `dw -1` (matches the 8-bit ROM) | `BattlePlazaGrandGauntlet.asm` `PickPartyKeeperSpecies` |
 | Other event/gift mons | To do | |
 
 The wild tables were checked byte-for-byte against the 8-bit ROM (same levels and species on all
