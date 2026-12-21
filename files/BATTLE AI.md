@@ -117,7 +117,7 @@ Each kind of move gets its own check. The main ones:
 - **Protect and King's Shield:** not used twice in a row. When it's slower and you could knock it out, it protects itself rather than chip you with a priority move (Bullet Punch); it uses the priority move when it can't protect (used it last turn, Taunted, or no such move). A **Speed Boost** Pokémon that's slower than you but would outspeed you after one boost uses Protect first for a free boost.
 - **Haze, Roar and Whirlwind:** favoured when your stats are raised (see also [8. Playing out each move](#8-playing-out-each-move)). Roar and Whirlwind aren't used on your last Pokémon or on Suction Cups.
 - **Items:**
-  - Knock Off when you hold a useful item, or a Berry your Harvest Pokémon could regrow (Harvest only regrows a Berry that was eaten)
+  - Knock Off when it can take your item (anything but Mail, and not from Sticky Hold), or a Berry your Harvest Pokémon could regrow (Harvest only regrows a Berry that was eaten)
   - never Knock Off or steal (Thief) the item of your Unburden Pokémon: losing it would make it faster
   - Trick to pass on a Choice item or an Orb; an Unburden Pokémon also uses Trick on a Pokémon holding nothing, which leaves it empty-handed for a free Speed boost
   - Trick fails against Sticky Hold

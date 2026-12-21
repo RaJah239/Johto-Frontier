@@ -1410,6 +1410,17 @@ def test_ai_counter_mirror_coat_read_last_attack(town_state, routine, last, scor
     assert ai_layer_score(town_state, routine, setup) == score
 
 
+@pytest.mark.parametrize("item, discouraged", [("LEFTOVERS", False), ("NO_ITEM", True)])
+def test_ai_knock_off_any_held_item(town_state, item, discouraged):
+    item_id = const_value("constants/item_constants.asm", item)
+
+    def setup(game):
+        game.write("wBattleMonItem", bytes((item_id,)))
+    score = ai_layer_score(town_state, "AI_Smart_KnockOff", setup,
+                           move=move_id("KNOCK_OFF"))
+    assert score == 0x33 if discouraged else score in (0x31, 0x32)
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

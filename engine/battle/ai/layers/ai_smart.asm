@@ -513,14 +513,23 @@ AI_Smart_KnockOff:
 	dec [hl]
 	ret
 .no_harvest
-; 80% chance to encourage this move if the player is holding a battle item
-; Otherwise, dismiss this move.
+; 80% chance to encourage this move if it can take the player's item (it
+; hits harder then too): not Mail, nor from a Sticky Hold mon.
+; Otherwise, discourage it.
 	ld a, [wBattleMonItem]
-	ld [wCurItem], a
-	farcall CheckItemPocket
-	ld a, [wItemAttributeValue]
-	cp BATTLE
-	jr nz, .discourage
+	and a
+	jr z, .discourage
+	ld d, a
+	ld [wNamedObjectIndex], a
+	push hl
+	farcall ItemIsMail
+	pop hl
+	jr c, .discourage
+	ld a, [wBattleMonSpecies]
+	push hl
+	newfarcall IsStickyHoldSpecies ; engine/abilities/sticky_hold.asm
+	pop hl
+	jr c, .discourage
 
 	call AI_80_20
 	ret c
