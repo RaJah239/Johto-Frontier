@@ -88,6 +88,19 @@ MACRO bcd
 	endr
 ENDM
 
+; Stored-form mon data (see MON_INDEX_* in constants/pokemon_data_constants.asm):
+; the low bytes of the species and move indexes in place of their IDs.
+MACRO stored_mon_ids ; species, item, move 1-4
+	db LOW(\1), \2, LOW(\3), LOW(\4), LOW(\5), LOW(\6)
+ENDM
+
+; DEF \1 = the packed high bits of species \2 and moves \3-\6
+MACRO def_stored_index_high
+	assert (HIGH(\2) <= MON_INDEX_SPECIES_MASK) || (HIGH(\2) == $ff), "species index too big for stored mons"
+	assert (HIGH(\3) | HIGH(\4) | HIGH(\5) | HIGH(\6)) <= 1, "move index too big for stored mons"
+	DEF \1 = (HIGH(\2) & MON_INDEX_SPECIES_MASK) | (HIGH(\3) << MON_INDEX_MOVE1_F) | (HIGH(\4) << (MON_INDEX_MOVE1_F + 1)) | (HIGH(\5) << (MON_INDEX_MOVE1_F + 2)) | (HIGH(\6) << (MON_INDEX_MOVE1_F + 3))
+ENDM
+
 MACRO sine_table
 ; \1 samples of sin(x) from x=0 to x<0.5 turns (pi radians)
 	for x, \1

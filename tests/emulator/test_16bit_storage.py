@@ -220,8 +220,62 @@ def test_battle_factory_rentals(game):
     assert game.read("wPartySpecies", 1)[0] == SPECIES_ID
 
 
-def source(path):
-    return (ROOT / path).read_text()
+def rom_patch(game, name, data, offset=0):
+    bank, addr = game.symbol(name)
+    game.gb.memory[bank, addr + offset:addr + offset + len(data)] = list(data)
+
+
+def test_odd_egg_image(game):
+    count = game.read("wPartyCount")[0]
+    rom_patch(game, "OddEggProbabilities", b"\xff\xff")  # always the first egg
+    bank, odd = game.symbol("OddEggs")
+    real = bytes(game.gb.memory[bank, odd:odd + 6])
+    game.call("GiveOddEgg", limit=2000)
+    assert game.read("wPartyCount")[0] == count + 1
+    assert game.read("wPartySpecies", count + 2)[count:] == bytes((EGG, 0xFF))
+    mon = address(game, "wPartyMon1") + count * mon_stride(game)
+    assert bytes(game.gb.memory[1, mon:mon + 6]) == real  # identity: index == ID
+
+    # a stored-form image above 255 comes out as IDs
+    rom_patch(game, "OddEggs", STORED_MON)
+    rom_patch(game, "OddEggIndexHigh", bytes((HIGH,)))
+    game.write("wPartyCount", bytes((count,)))
+    game.call("GiveOddEgg", limit=2000)
+    assert bytes(game.gb.memory[1, mon:mon + 6]) == FAKE_MON
+    assert game.read("wOddEgg", 6) == FAKE_MON
+
+
+def test_bad_egg_image(game):
+    give_fake_mons(game)
+    assert game.call("SwapStorageBoxSlots", D=0, E=2, B=1, C=1)["A"] == 0
+    # damage the stored entry so its checksum fails
+    entry = sram(game, "sNewBox1Entries", 1)[0]
+    in_db2 = sram(game, "sNewBox1Banks", 1)[0] & 1
+    base = "sNewBoxMons2Mon1Species" if in_db2 else "sNewBoxMons1Mon1Species"
+    length = address(game, "sNewBoxMons1Mon2Species") - address(game, "sNewBoxMons1Mon1Species")
+    bank, addr = game.symbol(base)
+    ot_id = addr + (entry - 1) * length + 6
+    game.gb.memory[bank, ot_id] ^= 0xFF
+
+    bank, bad = game.symbol("BadEgg")
+    real = bytes(game.gb.memory[bank, bad:bad + 6])
+    assert real[0] == 0xFB  # DITTO
+    out = game.call("GetStorageBoxMon", B=1, C=1)
+    assert out["carry"]
+    assert game.read("wBufferMon", 6) == real  # identity: index == ID
+    assert game.read("wBufferMonAltSpecies")[0] == EGG
+
+    # a stored-form Bad Egg above 255 comes out as IDs
+    rom_patch(game, "BadEgg", STORED_MON)
+    alt = address(game, "wBufferMonAltSpecies") - address(game, "wBufferMon")
+    rom_patch(game, "BadEgg", bytes((0x80 | HIGH,)), alt)
+    out = game.call("GetStorageBoxMon", B=1, C=1)
+    assert out["carry"]
+    assert game.read("wBufferMon", 6) == FAKE_MON
+    assert game.read("wBufferMonAltSpecies")[0] == EGG
+
+
+def source(path):    return (ROOT / path).read_text()
 
 
 def test_static_storage_sites():
@@ -254,3 +308,9 @@ def test_static_storage_sites():
     factory = source("engine/events/battle_tower/factory.asm")
     assert "newfarcall PackPartyImage" in factory and "farjp UnpackPartyImage" in factory
     assert "newfarcall UnpackMonIndexes" in factory
+    # Odd eggs and the Bad Egg are stored-form images.
+    assert "newfarcall UnpackMonIndexes" in source("engine/events/odd_egg.asm")
+    odd = source("data/events/odd_eggs.asm")
+    assert odd.count("\todd_egg_ids ") == 14 and not re.search(r"\tdb [A-Z_]+\n\tdb NO_ITEM", odd)
+    bad = source("data/pc/bad_egg.asm")
+    assert "stored_mon_ids DITTO" in bad and "(1 << SAVEMON_EGG_F) | BAD_EGG_INDEX_HIGH" in bad

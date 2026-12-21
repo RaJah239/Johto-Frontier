@@ -37,6 +37,7 @@ _GiveOddEgg:
 	jr .loop
 .done
 
+	push bc
 	ld hl, OddEggs
 	ld a, PARTYMON_STRUCT_LENGTH
 	call AddNTimes
@@ -45,6 +46,14 @@ _GiveOddEgg:
 	ld de, wOddEgg
 	ld bc, PARTYMON_STRUCT_LENGTH
 	call CopyBytes
+
+	; The table holds stored-form indexes: convert them to IDs.
+	pop bc
+	ld hl, OddEggIndexHigh
+	add hl, bc
+	ld a, [hl]
+	ld hl, wOddEgg
+	newfarcall UnpackMonIndexes
 
 	ld hl, wPartyCount
 	ld a, [hl]

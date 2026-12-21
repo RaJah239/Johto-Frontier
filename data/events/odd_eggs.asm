@@ -33,12 +33,18 @@ DEF prob_total = 0
 	assert_table_length NUM_ODD_EGGS
 	assert prob_total == 100, "OddEggProbabilities do not sum to 100%!"
 
+MACRO odd_egg_ids ; species, item, move 1-4 (stored form)
+	stored_mon_ids \1, \2, \3, \4, \5, \6
+	def_stored_index_high ODD_EGG_INDEX_HIGH_{d:num_odd_egg_ids}, \1, \3, \4, \5, \6
+	DEF num_odd_egg_ids += 1
+ENDM
+
 OddEggs:
+; species and moves in the stored form; their high bits are in OddEggIndexHigh
+DEF num_odd_egg_ids = 0
 	table_width PARTYMON_STRUCT_LENGTH, OddEggs
 
-	db PIKACHU
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids PIKACHU, NO_ITEM, SPLASH, 0, 0, 0
 	dw 02048 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -57,9 +63,7 @@ OddEggs:
 	bigdw 8 ; SAtk
 	bigdw 8 ; SDef
 
-	db RAIKOU
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids RAIKOU, NO_ITEM, SPLASH, 0, 0, 0
 	dw 00256 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -78,9 +82,7 @@ OddEggs:
 	bigdw 9 ; SAtk
 	bigdw 9 ; SDef
 
-	db RAICHU
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids RAICHU, NO_ITEM, SPLASH, 0, 0, 0
 	dw 04096 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -99,9 +101,7 @@ OddEggs:
 	bigdw 9 ; SAtk
 	bigdw 10 ; SDef
 
-	db CHANSEY
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids CHANSEY, NO_ITEM, SPLASH, 0, 0, 0
 	dw 00768 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -120,9 +120,7 @@ OddEggs:
 	bigdw 10 ; SAtk
 	bigdw 11 ; SDef
 
-	db BLISSEY
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids BLISSEY, NO_ITEM, SPLASH, 0, 0, 0
 	dw 04096 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -141,9 +139,7 @@ OddEggs:
 	bigdw 9 ; SAtk
 	bigdw 7 ; SDef
 
-	db SNORLAX
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids SNORLAX, NO_ITEM, SPLASH, 0, 0, 0
 	dw 00768 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -162,9 +158,7 @@ OddEggs:
 	bigdw 10 ; SAtk
 	bigdw 8 ; SDef
 
-	db MEW
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids MEW, NO_ITEM, SPLASH, 0, 0, 0
 	dw 03584 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -183,9 +177,7 @@ OddEggs:
 	bigdw 13 ; SAtk
 	bigdw 11 ; SDef
 
-	db MEWTWO
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids MEWTWO, NO_ITEM, SPLASH, 0, 0, 0
 	dw 00512 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -204,9 +196,7 @@ OddEggs:
 	bigdw 14 ; SAtk
 	bigdw 12 ; SDef
 
-	db TENTACOOL
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids TENTACOOL, NO_ITEM, SPLASH, 0, 0, 0
 	dw 02560 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -225,9 +215,7 @@ OddEggs:
 	bigdw 12 ; SAtk
 	bigdw 10 ; SDef
 
-	db TENTACRUEL
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids TENTACRUEL, NO_ITEM, SPLASH, 0, 0, 0
 	dw 00512 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -246,9 +234,7 @@ OddEggs:
 	bigdw 13 ; SAtk
 	bigdw 11 ; SDef
 
-	db URSARING
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids URSARING, NO_ITEM, SPLASH, 0, 0, 0
 	dw 03072 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -267,9 +253,7 @@ OddEggs:
 	bigdw 11 ; SAtk
 	bigdw 10 ; SDef
 
-	db LAPRAS
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids LAPRAS, NO_ITEM, SPLASH, 0, 0, 0
 	dw 00512 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -288,9 +272,7 @@ OddEggs:
 	bigdw 12 ; SAtk
 	bigdw 11 ; SDef
 
-	db RAIKOU
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids RAIKOU, NO_ITEM, SPLASH, 0, 0, 0
 	dw 02560 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -309,9 +291,7 @@ OddEggs:
 	bigdw 8 ; SAtk
 	bigdw 8 ; SDef
 
-	db MR__MIME
-	db NO_ITEM
-	db SPLASH, 0, 0, 0
+	odd_egg_ids MR__MIME, NO_ITEM, SPLASH, 0, 0, 0
 	dw 00256 ; OT ID
 	dt 0 ; Exp
 	db 0, 0, 0, 0, 0, 0 ; EVs
@@ -330,4 +310,12 @@ OddEggs:
 	bigdw 9 ; SAtk
 	bigdw 9 ; SDef
 
+	assert_table_length NUM_ODD_EGGS
+
+OddEggIndexHigh:
+; entries correspond to OddEggs (above)
+	table_width 1, OddEggIndexHigh
+for n, NUM_ODD_EGGS
+	db ODD_EGG_INDEX_HIGH_{d:n}
+endr
 	assert_table_length NUM_ODD_EGGS
