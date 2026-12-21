@@ -1588,21 +1588,29 @@ AI_Smart_BodyPress:
 	ret
 
 AI_Smart_Avalanche:
-; Discourage this move if the enemy has less than 25% HP left.
+; Avalanche doubles when it's hit first: 80% chance to encourage it when it's
+; slower, the player's last move was an attack and it survives the hit.
+; Discourage it when it's at 25% HP or less (it may not get to move).
 	call AICheckEnemyQuarterHP
 	jr nc, .discourage
 
-; 80% chance to encourage this move if the player used
-; a damaging move last.
+	push hl
+	call DoesAIOutSpeedPlayer
+	pop hl
+	ret c
+
 	ld a, [wLastPlayerCounterMove]
 	and a
 	ret z
-
-	call AIGetEnemyMove
-
-	ld a, [wEnemyMoveStruct + MOVE_POWER]
+	call AIGetPlayerMove
+	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
 	ret z
+
+	push hl
+	call CanPlayerKO
+	pop hl
+	ret c
 
 	call AI_80_20
 	ret c
@@ -1612,7 +1620,6 @@ AI_Smart_Avalanche:
 
 .discourage
 	inc [hl]
-.done
 	ret
 
 AI_Smart_Facade:

@@ -1534,6 +1534,24 @@ def test_ai_taunt_not_stopped_by_safeguard(town_state):
     assert score(True) == score(False) < 0x32
 
 
+@pytest.mark.parametrize("enemy_speed, rolls", [(0x0a, True), (0xc8, False)])
+def test_ai_avalanche_only_when_slower(town_state, enemy_speed, rolls):
+    reached = []
+
+    def setup(game):
+        set_hp(game, "wEnemyMon", 999, 999)
+        game.write("wLastPlayerCounterMove", bytes((TACKLE,)))
+        game.write("wBattleMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wBattleMonSpeed", b"\x00\x64")
+        game.write("wEnemyMonSpeed", bytes((0, enemy_speed)))
+        game.gb.hook_register(*game.symbol("AI_80_20"),
+                              lambda _: reached.append(1), None)
+    score = ai_layer_score(town_state, "AI_Smart_Avalanche", setup,
+                           move=move_id("AVALANCHE"))
+    assert bool(reached) == rolls
+    assert score in ((0x30, 0x32) if rolls else (0x32,))
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

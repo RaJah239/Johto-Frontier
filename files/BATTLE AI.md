@@ -138,7 +138,7 @@ Each kind of move gets its own check. The main ones:
   - Close Combat is less likely above half HP
   - Flail is held back until 1/4 HP
   - Super Fang is avoided when you're low
-  - Avalanche is avoided when it's low
+  - Avalanche is avoided when it's low, and favoured when it's slower and survives your attack (it doubles after being hit)
   - Sucker Punch may be avoided after you used a status move
 - **Other:**
   - Recover and the like: favoured below half HP when you could knock it out before it moves again, and always at 1/4 HP or less; not while badly poisoned or when you could knock it out in two hits from full HP. Rest cures the poison, so only your three hits from full HP (one with Sleep Talk) hold Rest back
