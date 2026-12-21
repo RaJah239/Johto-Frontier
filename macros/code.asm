@@ -94,3 +94,22 @@ if _NARG == 0
 	sine_table 32
 endc
 ENDM
+
+MACRO cpspecies
+; z if species ID a is species \1 (compared by 16-bit index)
+; clobbers a; preserves bc, de, hl
+	push hl
+	call GetPokemonIndexFromID
+	cphl16 \1
+	pop hl
+ENDM
+
+MACRO cphl16
+; z if hl == \1 (a 16-bit index); clobbers a
+	ld a, l
+	cp LOW(\1)
+	jr nz, .done\@
+	ld a, h
+	cp HIGH(\1)
+.done\@
+ENDM

@@ -220,6 +220,18 @@ start, then keep the cheap `cp` against a WRAM byte (keeps speed). Elsewhere use
 Gate: builds; full regression suite passes; add regression tests for each ability or item
 that compares a specific species or move.
 
+### Phase 4 progress
+
+Species come first (the goal is more than 255 species; moves stay at 254 for now). Helpers:
+`IsInSpeciesList` (home; a = species ID, hl = `dw` list ending with -1; carry if listed,
+preserves every register), `IsInWordArray` (home), `IsAegislash` (home), and the macros
+`cpspecies SPECIES` (z if species ID a is that species; clobbers a only) and `cphl16`.
+
+| Area | Status |
+|---|---|
+| Direct species compares in battle, AI and item code (43 sites) | Done: Master Ball fail list, AI heal legendaries, Smeargle, unscaled-EXP mons, Splash, Unown/Magikarp wild checks, Light Ball (`SpeciesItemBoost` takes the index in bc), Lucky Punch, Aegislash stance (battle and 1-on-1 sim). `GetTMHMName` moved out of home to make room |
+| Ability species lists (`data/abilities`, about 120 lists) | To do: still `db` lists, searched by `IsInAbilityList(NG)`, `IsInByteArray`, `CurMonInList`, `IsInFarByteList` (`MSim_IsInFarAbilityList`, `AI_IsEnemyInFarList`), `IsSpeciesImmuneByAbility`, `turn_end_ability` and `surefire_ability` tables |
+| Move compares | To do (437 sites); only needed once moves go past 254 |
 ## Phase 5: Storage and saves (Opus)
 
 1. Party, box (newbox database entries and metadata), Day-Care, Hall of Fame, Pokédex

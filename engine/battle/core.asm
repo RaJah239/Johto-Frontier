@@ -2675,7 +2675,7 @@ LoadEnemyMonToSwitchTo:
 	call MaybePlayFinalPokemonMusic
 
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	cpspecies UNOWN
 	jr nz, .skip_unown
 	ld a, [wFirstUnownSeen]
 	and a
@@ -5881,13 +5881,13 @@ endr
 ; We've still got more to do if we're dealing with a wild monster
 	ld a, [wBattleMode]
 	dec a
-	jr nz, .Happiness
+	jmp nz, .Happiness
 
 ; Species-specfic:
 
 ; Unown
 	ld a, [wTempEnemyMonSpecies]
-	cp UNOWN
+	cpspecies UNOWN
 	jr nz, .Magikarp
 
 ; The letter is rolled on its own (it isn't part of the DVs), so a shiny
@@ -5918,7 +5918,7 @@ endr
 ; After the conversion to feet, it is unable to target any,
 ; since the largest possible Magikarp is 5'3", and $0503 = 1283 mm.
 	ld a, [wTempEnemyMonSpecies]
-	cp MAGIKARP
+	cpspecies MAGIKARP
 	jr nz, .Happiness
 
 ; Get Magikarp's length
@@ -5947,7 +5947,7 @@ endr
 ; Try again if length >= 1600 mm (i.e. if LOW(length) >= 3 inches)
 	ld a, [wMagikarpLength + 1]
 	cp 3
-	jr nc, .GenerateDVs
+	jmp nc, .GenerateDVs
 
 .CheckMagikarpArea:
 	ld a, [wMapGroup]
@@ -6973,10 +6973,9 @@ GiveExperiencePoints:
 	; even when Experience Gain is set to Scaled. They are the classic
 	; EXP-training targets, so the level-scaling penalty is skipped.
 	ld a, [wEnemyMonSpecies]
-	cp CHANSEY
-	jr z, .skip_exp_scaling
-	cp BLISSEY
-	jr z, .skip_exp_scaling
+	ld hl, UnscaledExpMons
+	call IsInSpeciesList
+	jr c, .skip_exp_scaling
 
 	; Get player mon's level
 	ld a, [wCurPartyMon]
@@ -8196,7 +8195,7 @@ InitEnemy:
 	ld hl, wEnemyMonDVs
 	predef GetUnownLetter
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	cpspecies UNOWN
 	jr nz, .skip_unown
 	ld a, [wFirstUnownSeen]
 	and a
@@ -8518,3 +8517,9 @@ CheckFieldHazards:
 	ld a, [wOptions4]
 	bit FIELD_HAZARDS, a
 	ret
+
+UnscaledExpMons:
+; always give unscaled experience (see .skip_exp_scaling)
+	dw CHANSEY
+	dw BLISSEY
+	dw -1 ; end

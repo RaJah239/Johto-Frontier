@@ -698,7 +698,9 @@ BattleCommand_UsedMoveText:
 
 ; is this Aegislash
 .checkAegislash
-	cp AEGISLASH
+	push hl
+	call IsAegislash
+	pop hl
 	jr nz, .noStance
 
 ; is defense already at base
@@ -2465,7 +2467,7 @@ PolarFangorLightBallBoost:
 	ld a, [wTempEnemyMonSpecies]
 .checkpikachu:
 	pop hl
-	cp PIKACHU
+	cpspecies PIKACHU
 	jr z, .lightball
 ; not Pikachu: just load the stat value
 	ld a, [hli]
@@ -2474,7 +2476,7 @@ PolarFangorLightBallBoost:
 	jr .done
 
 .lightball
-	lb bc, PIKACHU, PIKACHU
+	ld bc, PIKACHU
 	ld d, LIGHT_BALL
 	call SpeciesItemBoost
 
@@ -2502,7 +2504,7 @@ LightBallBoost:
 ; holding a Light Ball, double it.
 	push bc
 	push de
-	lb bc, PIKACHU, PIKACHU
+	ld bc, PIKACHU
 	ld d, LIGHT_BALL
 	call SpeciesItemBoost
 	pop de
@@ -2512,7 +2514,7 @@ LightBallBoost:
 SpeciesItemBoost:
 ; Return in hl the stat value at hl.
 
-; If the attacking monster is species b or c and
+; If the attacking monster is species bc (a 16-bit index) and
 ; it's holding item d, double it.
 
 	ld a, [hli]
@@ -2529,11 +2531,14 @@ SpeciesItemBoost:
 	jr z, .CompareSpecies
 	ld a, [wTempEnemyMonSpecies]
 .CompareSpecies:
-	pop hl
-
-	cp b
-	jr z, .GetItemHeldEffect
+	call GetPokemonIndexFromID
+	ld a, l
 	cp c
+	jr nz, .got_species
+	ld a, h
+	cp b
+.got_species
+	pop hl
 	ret nz
 
 .GetItemHeldEffect:

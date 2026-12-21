@@ -26,6 +26,52 @@ IsInArray::
 	scf
 	ret
 
+IsInSpeciesList::
+; Carry if species ID a's 16-bit index is in the -1-terminated dw list hl.
+; Preserves a, bc, de, hl.
+	push hl
+	push de
+	push bc
+	push af
+	call GetPokemonIndexFromID
+	ld b, h
+	ld c, l
+	ld hl, sp + 6
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld de, 2
+	call IsInWordArray
+	pop bc
+	ld a, b
+	jmp PopBCDEHL
+
+IsAegislash::
+; z if species ID a is Aegislash (stance change; the AI's 1-on-1 plays it
+; out too). Clobbers a, hl; preserves bc, de.
+	call GetPokemonIndexFromID
+	cphl16 AEGISLASH
+	ret
+
+IsInWordArray::
+; IsInArray for words: carry if bc is in the -1-terminated array hl, with an
+; entry every de bytes. Clobbers a, hl.
+	ld a, [hli]
+	and [hl]
+	inc a
+	ret z
+	ld a, [hld]
+	cp b
+	jr nz, .next
+	ld a, [hl]
+	cp c
+	jr nz, .next
+	scf
+	ret
+.next
+	add hl, de
+	jr IsInWordArray
+
 SkipNames::
 ; Skip a names.
 	ld bc, NAME_LENGTH

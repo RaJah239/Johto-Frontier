@@ -37,6 +37,10 @@ INCLUDE "engine/battle_anims/pokeball_wobble.asm"
 INCLUDE "engine/pokemon/knows_move.asm"
 
 
+SECTION "TM HM Name", ROMX
+INCLUDE "engine/items/tmhm_name.asm"
+
+
 SECTION "bank4", ROMX
 INCLUDE "engine/items/pack.asm"
 INCLUDE "engine/overworld/time.asm"

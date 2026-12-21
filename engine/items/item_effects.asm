@@ -291,48 +291,35 @@ ENDC
 	; The Master Ball always fails on Mew, Mewtwo, Lugia and Ho-Oh.
 	; Like a too-strong mon, it bounces off without being consumed.
 	ld a, [wEnemyMonSpecies]
-	cp ROTOM
-	jr z, .master_ball_fails
-	cp ABSOL
-	jr z, .master_ball_fails
-	cp DURALUDON
-	jr z, .master_ball_fails
-	cp GHOLDENGO
-	jr z, .master_ball_fails
-	cp DARKRAI
-	jr z, .master_ball_fails
-	cp ARTICUNO
-	jr z, .master_ball_fails
-	cp ZAPDOS
-	jr z, .master_ball_fails
-	cp MOLTRES
-	jr z, .master_ball_fails
-	cp LUGIA
-	jr z, .master_ball_fails
-	cp RAIKOU
-	jr z, .master_ball_fails
-	cp ENTEI
-	jr z, .master_ball_fails
-	cp SUICUNE
-	jr z, .master_ball_fails
-	cp HO_OH
-	jr z, .master_ball_fails
-	cp UNOWN
-	jr z, .master_ball_fails
-	cp NOWN
-	jr z, .master_ball_fails
-	cp CELEBI
-	jr z, .master_ball_fails
-	cp DITTO
-	jr z, .master_ball_fails
-	cp MEW
-	jr z, .master_ball_fails
-	cp MEWTWO
-	jmp nz, .catch_without_fail
+	ld hl, .MasterBallFailMons
+	call IsInSpeciesList
+	jmp nc, .catch_without_fail
 
 .master_ball_fails
 	ld hl, BallWontWorkText
 	jmp .burst_ball
+
+.MasterBallFailMons:
+	dw ROTOM
+	dw ABSOL
+	dw DURALUDON
+	dw GHOLDENGO
+	dw DARKRAI
+	dw ARTICUNO
+	dw ZAPDOS
+	dw MOLTRES
+	dw LUGIA
+	dw RAIKOU
+	dw ENTEI
+	dw SUICUNE
+	dw HO_OH
+	dw UNOWN
+	dw NOWN
+	dw CELEBI
+	dw DITTO
+	dw MEW
+	dw MEWTWO
+	dw -1 ; end
 
 .not_a_master_ball
 	ld a, [wCurItem]

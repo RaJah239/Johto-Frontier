@@ -112,7 +112,7 @@ class Game:
                 rf.PC = address
                 return
             out.update(A=rf.A, B=rf.B, C=rf.C, D=rf.D, E=rf.E, HL=rf.HL,
-                       carry=bool(rf.F & 0x10))
+                       carry=bool(rf.F & 0x10), zero=bool(rf.F & 0x80))
             for symbol, length in reads:
                 out[symbol] = bytes(self.read(symbol, length))
             self.gb.memory[0xFF70] = saved["wram"]

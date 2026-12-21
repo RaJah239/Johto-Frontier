@@ -1,12 +1,16 @@
 BattleCommand_Splash:
 	farcall AnimateCurrentMove
 	call GetCurrentMon
-	cp MAGIKARP
-	jr z, .vigor
-	cp FEEBAS
-	jr z, .vigor
+	ld hl, VigorousSplashMons
+	call IsInSpeciesList
+	jr c, .vigor
 	farjp PrintNothingHappened
 
 .vigor
 	ld hl, VigorousSplashText
 	jmp StdBattleTextbox
+
+VigorousSplashMons:
+	dw MAGIKARP
+	dw FEEBAS
+	dw -1 ; end

@@ -2064,7 +2064,7 @@ AI_Smart_Heal:
 
 	; If player has Smeargle, just attack it
 	ld a, [wBattleMonSpecies]
-	cp SMEARGLE
+	cpspecies SMEARGLE
 	jmp z, .discourage
 
 	; Rest needs special handling
@@ -2111,12 +2111,11 @@ AI_Smart_Heal:
 
 	; --- Legendary-specific logic first (different thresholds) ---
 	ld a, [wEnemyMonSpecies]
-	cp LUGIA
-	jr z, .legendary_heal_check
-	cp HO_OH
-	jr z, .legendary_heal_check
-	cp MEWTWO
-	jr z, .legendary_heal_check
+	push hl
+	ld hl, AI_Smart_HealLegendaries
+	call IsInSpeciesList
+	pop hl
+	jr c, .legendary_heal_check
 
 	; Non-legendary: only consider healing if below 1/2 HP
 	call AICheckEnemyHalfHP
@@ -2161,12 +2160,11 @@ AI_Smart_Heal:
 .encourage
 	; Legendary: big encourage
 	ld a, [wEnemyMonSpecies]
-	cp LUGIA
-	jr z, .big_encourage
-	cp HO_OH
-	jr z, .big_encourage
-	cp MEWTWO
-	jr nz, .normal_encourage
+	push hl
+	ld hl, AI_Smart_HealLegendaries
+	call IsInSpeciesList
+	pop hl
+	jr nc, .normal_encourage
 
 .big_encourage
 rept 8
@@ -4839,3 +4837,10 @@ AI_Smart_Hurricane:
 	dec [hl]
 	dec [hl]
 	ret
+
+AI_Smart_HealLegendaries:
+; healing thresholds of their own in AI_Smart_Heal
+	dw LUGIA
+	dw HO_OH
+	dw MEWTWO
+	dw -1 ; end

@@ -414,7 +414,7 @@ IsEnemyStayInMon:
 .not_capped
 	ld a, [wEnemyMonSpecies]
 	ld hl, StayInPokemon_AI
-	jmp IsInByteArray
+	jmp IsInSpeciesList
 
 AI_IsBossTrainer::
 ; Carry if the trainer's class has AI_BOSS_SWITCH (data/trainers/attributes.asm;
@@ -442,8 +442,8 @@ AI_SwitchStayChance::
 	ret
 
 StayInPokemon_AI:
-	db SMEARGLE
-	db -1 ; end
+	dw SMEARGLE
+	dw -1 ; end
 
 IsEnemyTrapped:
 ; carry if the enemy's mon can't switch out: the player used Mean Look or
