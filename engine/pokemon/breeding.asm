@@ -508,12 +508,7 @@ GetEggMove:
 	add hl, bc
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
-.loop3
-	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
-	inc hl
-	and a
-	jr nz, .loop3
+	call SkipEvolutions
 .loop4
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte
@@ -521,11 +516,12 @@ GetEggMove:
 	jr z, .inherit_tmhm
 	inc hl
 	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
+	call GetFarMoveID
 	ld b, a
 	ld a, [de]
 	cp b
 	jr z, .done_carry
+	inc hl ; the move is 2 bytes
 	inc hl
 	jr .loop4
 

@@ -152,20 +152,18 @@ OW_CheckLvlUpMoves:
 	add hl, bc
 	add hl, bc
 	ld a, BANK(EvosAttacksPointers)
-	ld b, a
 	call GetFarWord
-	ld a, b
+	call SkipEvolutions
+.find_move
+	ld a, BANK(EvosAttacks)
 	call GetFarByte
 	inc hl
 	and a
-	jr z, .find_move ; no evolutions
-	dec hl ; does have evolution(s)
-	call OW_SkipEvolutions
-.find_move
-	call OW_GetNextEvoAttackByte
-	and a
 	jr z, .notfound ; end of mon's lvl up learnset
-	call OW_GetNextEvoAttackByte
+	ld a, BANK(EvosAttacks)
+	call GetFarMoveID
+	inc hl ; the move is 2 bytes
+	inc hl
 	cp d
 	jr nz, .find_move
 .found
@@ -173,27 +171,6 @@ OW_CheckLvlUpMoves:
 	ret ; move is in lvl up learnset
 .notfound
 	scf ; move isnt in lvl up learnset
-	ret
-
-OW_SkipEvolutions:
-; Receives a pointer to the evos and attacks, and skips to the attacks.
-	ld a, b
-	call GetFarByte
-	inc hl
-	and a
-	ret z
-	cp EVOLVE_STAT
-	jr nz, .no_extra_skip
-	inc hl
-.no_extra_skip
-	inc hl
-	inc hl
-	jr OW_SkipEvolutions
-
-OW_GetNextEvoAttackByte:
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarByte
-	inc hl
 	ret
 
 FieldMovePokepicScript:

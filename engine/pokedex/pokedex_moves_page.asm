@@ -89,19 +89,15 @@ Pokedex_Calc_LvlMovesPtr:
 	add hl, bc
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
-.SkipEvoBytes	
-	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
-	inc hl
-	and a
-	jr nz, .SkipEvoBytes
+	call SkipEvolutions
 .CalcPageoffset
 	call Pokedex_PrintPageNum ; page num is also returned in a
 	ld c, MAX_NUM_MOVES
-	call SimpleMultiply 
-	; double this num and add to first byte after Evo's 0
+	call SimpleMultiply
+	; triple this num (level byte + 16-bit move) and add to first byte after Evo's 0
 	ld b, 0
 	ld c, a
+	add hl, bc
 	add hl, bc
 	add hl, bc
 	ret
@@ -131,7 +127,7 @@ Pokedex_Print_NextLvlMoves:
 	inc hl
 	push hl
 	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
+	call GetFarMoveID
 	ld [wNamedObjectIndex], a
 	call GetMoveName
 	hlcoord 7, 9
@@ -140,6 +136,7 @@ Pokedex_Print_NextLvlMoves:
 	call PlaceString
 	pop bc
 	pop hl
+	inc hl ; the move is 2 bytes
 	inc hl
 	inc bc
 	ld a, MAX_NUM_MOVES

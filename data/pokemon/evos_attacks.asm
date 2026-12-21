@@ -1,16 +1,37 @@
 SECTION "Evolutions and Attacks", ROMX
 
 ; Evos+attacks data structure:
-; - Evolution methods:
-;    * db EVOLVE_LEVEL, level, species
-;    * db EVOLVE_ITEM, used item, species
-;    * db EVOLVE_TRADE, held item (or -1 for none), species
-;    * db EVOLVE_HAPPINESS, TR_* constant (ANYTIME, MORNDAY, EVENITE), species
-;    * db EVOLVE_STAT, level, ATK_*_DEF constant (LT, GT, EQ), species
+; - Evolution methods (species is a 16-bit index, so a 4-byte entry; 5 for EVOLVE_STAT):
+;    * evo EVOLVE_LEVEL, level, species
+;    * evo EVOLVE_ITEM, used item, species
+;    * evo EVOLVE_TRADE, held item (or -1 for none), species
+;    * evo EVOLVE_HAPPINESS, TR_* constant (ANYTIME, MORNDAY, EVENITE), species
+;    * evo EVOLVE_STAT, level, ATK_*_DEF constant (LT, GT, EQ), species
 ; - db 0 ; no more evolutions
-; - Learnset (in increasing level order):
-;    * db level, move
+; - Learnset (in increasing level order; move is a 16-bit index, so 3 bytes):
+;    * learnset level, move
 ; - db 0 ; no more level-up moves
+; Readers must step field by field: an index byte may be 0.
+
+MACRO evo
+; \1: method, \2: parameter, [\3: second parameter (EVOLVE_STAT),] last: species
+	db \1, \2
+	if _NARG == 4
+		assert \1 == EVOLVE_STAT, "only EVOLVE_STAT has two parameters"
+		db \3
+		dw \4
+	else
+		assert _NARG == 3 && \1 != EVOLVE_STAT, "evo: wrong argument count"
+		dw \3
+	endc
+ENDM
+
+MACRO learnset
+; \1: level (1-100), \2: move
+	assert 0 < (\1) && (\1) <= MAX_LEVEL, "learnset: bad level"
+	db \1
+	dw \2
+ENDM
 
 INCLUDE "data/pokemon/evolution_moves.asm"
 INCLUDE "data/pokemon/evos_attacks_pointers.asm"
@@ -18,52 +39,52 @@ INCLUDE "data/pokemon/evos_attacks_pointers.asm"
 EvosAttacks::
 
 QuilavaEvosAttacks:
-	db EVOLVE_LEVEL, 36, TYPHLOSION
+	evo EVOLVE_LEVEL, 36, TYPHLOSION
 TyphlosionEvosAttacks:
 	db 0 ; no more evolutions
-	db 1, TACKLE
-	db 1, LEER
-	db 6, EMBER
-	db 6, MUD_SLAP
-	db 9, SMOKESCREEN
-	db 12, FURY_STRIKES
-	db 16, SPARK
-	db 20, QUICK_ATTACK
-	db 24, FLAME_CHARGE
-	db 27, ROLLOUT
-	db 31, FLAMETHROWER
-	db 31, EARTH_POWER
-	db 36, DOUBLE_EDGE
+	learnset 1, TACKLE
+	learnset 1, LEER
+	learnset 6, EMBER
+	learnset 6, MUD_SLAP
+	learnset 9, SMOKESCREEN
+	learnset 12, FURY_STRIKES
+	learnset 16, SPARK
+	learnset 20, QUICK_ATTACK
+	learnset 24, FLAME_CHARGE
+	learnset 27, ROLLOUT
+	learnset 31, FLAMETHROWER
+	learnset 31, EARTH_POWER
+	learnset 36, DOUBLE_EDGE
 	db 0 ; no more level-up moves
 
 ; (each of these ends its own evolution list, so it doesn't pick up the
 ; next family's evolutions; the learnset is the shared default below)
 PorygonEvosAttacks:
-	db EVOLVE_TRADE, UP_GRADE, PORYGON2
+	evo EVOLVE_TRADE, UP_GRADE, PORYGON2
 	db 0 ; no more evolutions
-	db 1, SPLASH
+	learnset 1, SPLASH
 	db 0 ; no more level-up moves
 
 Porygon2EvosAttacks:
-	db EVOLVE_HAPPINESS, TR_ANYTIME, PORYGONZ
+	evo EVOLVE_HAPPINESS, TR_ANYTIME, PORYGONZ
 	db 0 ; no more evolutions
-	db 1, SPLASH
+	learnset 1, SPLASH
 	db 0 ; no more level-up moves
 
 ChanseyEvosAttacks:
-	db EVOLVE_HAPPINESS, TR_ANYTIME, BLISSEY
+	evo EVOLVE_HAPPINESS, TR_ANYTIME, BLISSEY
 	db 0 ; no more evolutions
-	db 1, SPLASH
+	learnset 1, SPLASH
 	db 0 ; no more level-up moves
 
 VulpixEvosAttacks:
-	db EVOLVE_ITEM, ICE_STONE, NINETALES_A
+	evo EVOLVE_ITEM, ICE_STONE, NINETALES_A
 	db 0 ; no more evolutions
-	db 1, PAIN_SPLIT
+	learnset 1, PAIN_SPLIT
 	db 0 ; no more level-up moves
 
 MagikarpEvosAttacks:
-	db EVOLVE_LEVEL, 20, GYARADOS
+	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:
 
 PorygonZEvosAttacks:
@@ -309,27 +330,27 @@ RhyhornEvosAttacks:
 TeddiursaEvosAttacks:
 TogepiEvosAttacks:
 	db 0 ; no more evolutions
-	db 1, SPLASH
+	learnset 1, SPLASH
 	db 0 ; no more level-up moves
 
 ; to redo
 DonphanEvosAttacks:
 	db 0 ; no more evolutions
-	db 1, BRICK_BREAK
-	db 1, BODY_PRESS
-	db 1, BULK_UP
-	db 1, COUNTER
-	db 1, CLOSE_COMBAT
+	learnset 1, BRICK_BREAK
+	learnset 1, BODY_PRESS
+	learnset 1, BULK_UP
+	learnset 1, COUNTER
+	learnset 1, CLOSE_COMBAT
 	db 0 ; no more level-up moves
 
 NownEvosAttacks:
 	db 0 ; no more evolutions
-	db 1, HIDDEN_POWER
-	db 1, HIDDEN_FORCE
-	db 1, RUNIC_POWER
+	learnset 1, HIDDEN_POWER
+	learnset 1, HIDDEN_FORCE
+	learnset 1, RUNIC_POWER
 	db 0 ; no more level-up moves
 
 UmbreonEvosAttacks:
 	db 0 ; no more evolutions
-	db 1, PAIN_SPLIT
+	learnset 1, PAIN_SPLIT
 	db 0 ; no more level-up moves

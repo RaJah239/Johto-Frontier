@@ -211,8 +211,7 @@ CheckHowToEvolve:
 	jr z, .dont_evolve_3
 
 .proceed
-	ld a, [hl]
-	and a
+	or 1 ; nz: hl points to the 16-bit target species
 	ret
 
 .dont_evolve_1
@@ -220,6 +219,7 @@ CheckHowToEvolve:
 .dont_evolve_2
 	inc hl
 .dont_evolve_3
+	inc hl ; the species is 2 bytes
 	inc hl
 	jmp .loop
 
@@ -232,7 +232,7 @@ TryToEvolve:
 
 	push hl
 
-	ld a, [hl]
+	call GetSpeciesIDFromHL
 	ld [wEvolutionNewSpecies], a
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMonNicknames
@@ -271,7 +271,7 @@ TryToEvolve:
 
 	pop hl
 
-	ld a, [hl]
+	call GetSpeciesIDFromHL
 	ld [wCurSpecies], a
 	ld [wTempMonSpecies], a
 	ld [wEvolutionNewSpecies], a
@@ -369,9 +369,13 @@ LearnEvolutionMove:
 	ld b, 0
 	ld hl, EvolutionMoves
 	add hl, bc
-	ld a, [hl]
-	and a
-	ret z
+	add hl, bc
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	or h
+	ret z ; NO_MOVE
+	call GetMoveIDFromIndex
 
 	push hl
 	ld d, a
@@ -477,11 +481,7 @@ LearnLevelMoves:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-
-.skip_evos
-	ld a, [hli]
-	and a
-	jr nz, .skip_evos
+	call SkipEvolutions
 
 .find_move
 	ld a, [hli]
@@ -492,9 +492,14 @@ LearnLevelMoves:
 	ld a, [wCurPartyLevel]
 	cp b
 	ld a, [hli]
+	ld c, a
+	ld a, [hli]
 	jr nz, .find_move
 
 	push hl
+	ld h, a
+	ld l, c
+	call GetMoveIDFromIndex
 	ld d, a
 	ld hl, wPartyMon1Moves
 	ld a, [wCurPartyMon]
@@ -546,15 +551,13 @@ FillMoves:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-.GoToAttacks:
-	ld a, [hli]
-	and a
-	jr nz, .GoToAttacks
+	call SkipEvolutions
 	jr .GetLevel
 
 .NextMove:
 	pop de
 .GetMove:
+	inc hl ; the move is 2 bytes
 	inc hl
 .GetLevel:
 	ld a, [hli]
@@ -573,11 +576,13 @@ FillMoves:
 
 .CheckMove:
 	push de
+	call GetMoveIDFromHL
+	ld b, a
 	ld c, NUM_MOVES
 .CheckRepeat:
 	ld a, [de]
 	inc de
-	cp [hl]
+	cp b
 	jr z, .NextMove
 	dec c
 	jr nz, .CheckRepeat
@@ -612,13 +617,13 @@ FillMoves:
 	pop hl
 
 .LearnMove:
-	ld a, [hl]
+	call GetMoveIDFromHL
 	ld [de], a
 	ld a, [wEvolutionOldSpecies]
 	and a
 	jr z, .NextMove
 	push hl
-	ld a, [hl]
+	call GetMoveIDFromHL
 	ld hl, MON_PP - MON_MOVES
 	add hl, de
 	push hl
@@ -679,12 +684,11 @@ GetPreEvolution:
 .not_tyrogue
 	inc hl
 	ld a, [wCurPartySpecies]
-	cp [hl]
+	call IsSpeciesAtHL
 	jr z, .found_preevo
+	inc hl ; the species is 2 bytes
 	inc hl
-	ld a, [hl]
-	and a
-	jr nz, .loop2
+	jr .loop2
 
 .no_evolve
 	inc c

@@ -235,12 +235,7 @@ GetRemindableMoves:
 ; Skips the evolution data to start at the learnset for the
 ; currently selected Pokémon in the "EvosAttacksPointers"
 ; table. This is "db 0 ; no more evolutions".
-.skip_evos
-	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
-	inc hl
-	and a
-	jr nz, .skip_evos
+	call SkipEvolutions
 
 ; Loops through the move list until it reaches
 ; the end of the "EvosAttacksPointers" table
@@ -260,10 +255,11 @@ GetRemindableMoves:
 	ld c, a
 	ld a, [wCurPartyLevel]
 	cp c
+	jr c, .skip_move
 	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
+	call GetFarMoveID
 	inc hl
-	jr c, .loop_moves
+	inc hl
 
 	; Checks if the move is already in the
 	; move list or already learned by the
@@ -282,6 +278,11 @@ GetRemindableMoves:
 	pop bc
 	inc b
 	push bc
+	jr .loop_moves
+
+.skip_move
+	inc hl ; the move is 2 bytes
+	inc hl
 	jr .loop_moves
 
 ; Adds all the possible moves the currently

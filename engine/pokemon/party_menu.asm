@@ -578,13 +578,16 @@ PlacePartyMonEvoStoneCompatibility:
  	inc hl
  .not_four_bytes	
 	inc hl
+	inc hl ; the species is 2 bytes
 	inc hl
 	cp EVOLVE_ITEM
 	jr nz, .loop2
 	dec hl
 	dec hl
+	dec hl
 	ld a, [wCurItem]
 	cp [hl]
+	inc hl
 	inc hl
 	inc hl
 	jr nz, .loop2

@@ -148,6 +148,44 @@ GetFarSpeciesID::
 	pop hl
 	ret
 
+; in: hl = address of a 16-bit move index
+; out: a = its 8-bit move ID; preserves bc, de, hl
+GetMoveIDFromHL::
+	push hl
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	call GetMoveIDFromIndex
+	pop hl
+	ret
+
+; in: a:hl = address of a 16-bit move index
+; out: a = its 8-bit move ID; preserves bc, de, hl
+GetFarMoveID::
+	push hl
+	call GetFarWord
+	call GetMoveIDFromIndex
+	pop hl
+	ret
+
+; in: hl = a mon's evolutions in BANK(EvosAttacks)
+; out: hl = its learnset; preserves bc, de
+; Steps entry by entry (4 bytes, 5 for EVOLVE_STAT): species index bytes may be 0.
+SkipEvolutions::
+	ld a, BANK(EvosAttacks)
+	call GetFarByte
+	inc hl
+	and a
+	ret z
+	cp EVOLVE_STAT
+	jr nz, .no_extra
+	inc hl
+.no_extra
+	inc hl
+	inc hl
+	inc hl
+	jr SkipEvolutions
+
 ; in: a = 8-bit species ID, hl = address of a 16-bit species index
 ; out: z if the index is that species (compared as indexes: allocates no ID);
 ;      preserves bc, de, hl

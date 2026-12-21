@@ -150,9 +150,9 @@ ENDC
  .extra_byte_1
 	inc hl
 .no_extra_1
-	inc hl ; species byte
+	inc hl ; 16-bit species
 	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte ; species
+	call GetFarSpeciesID
 	ld [wNamedObjectIndex], a
 
 	; will be overwritten if we havent seen mon, and the option is enabled
@@ -234,7 +234,8 @@ IF DEF(EVOLVE_HELD)
  .extra_byte_2
 	inc hl
 .no_extra_2
-	inc hl ; species byte
+	inc hl ; 16-bit species
+	inc hl
 	inc hl ; points to next evo manner or 0
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarByte
@@ -287,9 +288,9 @@ IF DEF(EVOLVE_HELD)
 	inc hl
 .no_extra_3
 	inc hl
-	inc hl ; species byte
+	inc hl ; 16-bit species
 	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte ; stage 2 species
+	call GetFarSpeciesID ; stage 2 species
 	dec a
 	ld b, 0
 	ld c, a
@@ -1008,7 +1009,8 @@ EVO_set_multi_page_ptr:
 	inc hl
 .no_extra_4
 	inc hl
-	inc hl ; species byte
+	inc hl ; 16-bit species
+	inc hl
 	inc hl ; next EVO manner byte
 	jr .loop
 .get_stage2:
@@ -1026,9 +1028,9 @@ EVO_set_multi_page_ptr:
 	inc hl
 .no_extra_5
 	inc hl
-	inc hl ; species byte
+	inc hl ; 16-bit species
 	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte ; stage 2 species		
+	call GetFarSpeciesID ; stage 2 species
 	dec a
 	ld b, 0
 	ld c, a

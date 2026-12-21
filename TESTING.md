@@ -51,6 +51,9 @@ loads every trainer through `ReadTrainerParty`, `GetTrainerName` and
 `SetTrainerBattleLevel` and checks species, items, moves, names and levels; that covers the
 field-by-field trainer skip, random parties and scaled parties. `test_16bit_battle_tower.py`
 expands every Battle Tower pool record and checks that random picks land on a record.
+`test_16bit_learnsets.py` parses every mon's evolutions and learnset (16-bit species and
+moves) and calls `SkipEvolutions`, `CheckHowToEvolve`, `GetPreEvolution`, `FillMoves`, both
+level-up move checks and `GetRemindableMoves` against it.
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test
 if a push writes below `wWindowStack`. That boundary is the 16-bit tables in WRAM bank 7.

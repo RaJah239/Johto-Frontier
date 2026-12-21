@@ -1098,9 +1098,7 @@ MoonBallMultiplier:
 	pop bc
 	ret nz
 
-	inc hl
-	inc hl
-	inc hl
+	inc hl ; the evolution item (+3 read past the whole 8-bit entry)
 
 	push bc
 	ld a, BANK("Evolutions and Attacks")
