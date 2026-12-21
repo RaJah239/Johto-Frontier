@@ -1345,7 +1345,7 @@ def test_two_hit_ko_checks_count_exact_damage(town_state):
 
         # its own lowest roll, as CanAIKO
         two_hits = doubled("CanAI2HKO", "wBattleMon")
-        lowest = two_hits * 86 // 100
+        lowest = two_hits * (85 * 255 // 100 + 1) // 255  # (85 percent + 1) / 100 percent
         set_hp(game, "wBattleMon", lowest, 999)
         assert carry("CanAI2HKO")
         set_hp(game, "wBattleMon", lowest + 1, 999)
