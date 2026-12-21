@@ -262,8 +262,16 @@
 DEF NUM_ATTACKS EQU const_value - 1
 DEF NUM_REAL_MOVES EQU NUM_ATTACKS
 
-; Battle animations use the same constants as the moves up to this point
-	const_next $ff
+; Move animations use the move constants (16-bit indexes). The other battle
+; animations count down from -1 ($ffff), so no move index can reach them;
+; they play even with the battle scene off, except ANIM_BATTLE_MISS.
+; BattleAnimations lists the moves; SpecialBattleAnimations these, from -1.
+	const_def -1, -1
+; ANIM_MISS + BATTLEANIM_* (wNumHits) must give these four
+	const ANIM_SHAKE             ; -1
+	const ANIM_PLAYER_DAMAGE     ; -2
+	const ANIM_ENEMY_DAMAGE      ; -3
+	const ANIM_MISS              ; -4
 	const ANIM_BATTLE_MISS
 	const ANIM_THROW_POKE_BALL
 	const ANIM_SEND_OUT_MON
@@ -279,11 +287,6 @@ DEF NUM_REAL_MOVES EQU NUM_ATTACKS
 	const ANIM_IN_SANDSTORM
 	const ANIM_IN_NIGHTMARE
 	const ANIM_IN_WHIRLPOOL
-; battle anims
-	const ANIM_MISS
-	const ANIM_ENEMY_DAMAGE
-	const ANIM_PLAYER_DAMAGE
-	const ANIM_SHAKE
 	const ANIM_HIT_CONFUSION
 	const ANIM_IN_SNOW
 	const ANIM_STAT_UP
@@ -291,7 +294,8 @@ DEF NUM_REAL_MOVES EQU NUM_ATTACKS
 	const ANIM_SPIN_GUARD
 	const ANIM_FLINCH
 	const ANIM_EAT_BERRY
-DEF NUM_BATTLE_ANIMS EQU const_value - 1
+DEF NUM_BATTLE_ANIMS EQU -const_value - 1 ; special animations only
+	assert NUM_BATTLE_ANIMS <= $100 && NUM_ATTACKS < $ff00, "battle animation IDs overlap"
 
 ; wNumHits uses offsets from ANIM_MISS
 	const_def

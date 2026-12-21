@@ -256,10 +256,14 @@ BattleAnimations::
 	dba BattleAnim_XScissor
 	dba BattleAnim_ZenHeadbutt
 	assert_table_length NUM_ATTACKS + 1
-	dba BattleAnim_Dummy
+SpecialBattleAnimations::
+; entries correspond to the ANIM_* constants, from -1 ($ffff) down
+	table_width 3, SpecialBattleAnimations
+	dba BattleAnim_Shake
+	dba BattleAnim_PlayerDamage
+	dba BattleAnim_EnemyDamage
+	dba BattleAnim_Miss
 	dba BattleAnim_AnimBattleMiss
-	assert_table_length $100
-; $100
 	dba BattleAnim_ThrowPokeBall
 	dba BattleAnim_SendOutMon
 	dba BattleAnim_ReturnMon
@@ -274,10 +278,6 @@ BattleAnimations::
 	dba BattleAnim_InSandstorm
 	dba BattleAnim_InNightmare
 	dba BattleAnim_InWhirlpool
-	dba BattleAnim_Miss
-	dba BattleAnim_EnemyDamage
-	dba BattleAnim_PlayerDamage
-	dba BattleAnim_Shake
 	dba BattleAnim_HitConfusion
 	dba BattleAnim_InSnow
 	dba BattleAnim_StatUp
@@ -285,4 +285,6 @@ BattleAnimations::
 	dba BattleAnim_SpinGuard
 	dba BattleAnim_BattleFlinch
 	dba BattleAnim_EatBerry
-	assert_table_length NUM_BATTLE_ANIMS + 1
+	assert_table_length NUM_BATTLE_ANIMS
+	assert BANK(SpecialBattleAnimations) == BANK(BattleAnimations), \
+		"GetBattleAnimPointer maps BANK(BattleAnimations) for both tables"

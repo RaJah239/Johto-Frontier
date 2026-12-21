@@ -312,12 +312,13 @@ InitBattleAnimBuffer:
 	sub d
 	push af
 	ld a, [wFXAnimID + 1]
-	or a
+	assert HIGH(SOFTBOILED) == HIGH(MILK_DRINK)
+	cp HIGH(SOFTBOILED)
 	jr nz, .no_sub
 	ld a, [wFXAnimID]
-	cp SOFTBOILED
+	cp LOW(SOFTBOILED)
 	jr z, .do_sub
-	cp MILK_DRINK
+	cp LOW(MILK_DRINK)
 	jr nz, .no_sub
 .do_sub
 	pop af

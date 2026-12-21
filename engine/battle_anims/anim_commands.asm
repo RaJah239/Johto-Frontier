@@ -87,10 +87,15 @@ _PlayBattleAnim:
 	jmp WaitSFX
 
 BattleAnimRunScript:
+; Special animations (-1 down) play even with the battle scene off,
+; except ANIM_BATTLE_MISS.
 	ld a, [wFXAnimID + 1]
-	and a
+	inc a
+	jr nz, .scene
+	ld a, [wFXAnimID]
+	cp LOW(ANIM_BATTLE_MISS)
 	jr nz, .hi_byte
-
+.scene
 	farcall CheckBattleScene
 	jr c, .disabled
 	call BattleAnimClearHud
@@ -224,11 +229,11 @@ BattleAnim_PlayFrame:
 
 ; Speed up Rollout's animation.
 	ld a, [wFXAnimID + 1]
-	or a
+	cp HIGH(ROLLOUT)
 	jr nz, .not_rollout
 
 	ld a, [wFXAnimID]
-	cp ROLLOUT
+	cp LOW(ROLLOUT)
 	jr nz, .not_rollout
 
 	ld a, BATTLE_BG_EFFECT_ROLLOUT
@@ -1455,17 +1460,32 @@ ClearBattleAnims::
 	xor a
 	call ByteFill
 
+	call GetBattleAnimEntry
+	call GetBattleAnimPointer
+	call BattleAnimAssignPals
+	jmp DelayFrame
+
+GetBattleAnimEntry:
+; out: hl = the 3-byte entry (bank, address) of animation wFXAnimID:
+; a move's in BattleAnimations, a special one's (-1 down) in SpecialBattleAnimations
 	ld hl, wFXAnimID
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	ld hl, BattleAnimations ; (3-byte entries: bank, address)
+	ld hl, BattleAnimations
+	ld a, d
+	inc a
+	jr nz, .got_table ; a move index
+	ld a, e ; entry -id - 1
+	cpl
+	ld e, a
+	ld d, 0
+	ld hl, SpecialBattleAnimations
+.got_table
 	add hl, de
 	add hl, de
 	add hl, de
-	call GetBattleAnimPointer
-	call BattleAnimAssignPals
-	jmp DelayFrame
+	ret
 
 BattleAnim_RestoreCustomPals:
 ; Restore every palette slot that the current animation script overrode.
