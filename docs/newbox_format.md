@@ -90,9 +90,9 @@ theme. The themes are as follows:
 Each individual pokedb entry is 0x2F, or 47 bytes, long. It contains the
 following data:
 
-* 0x00: Species
+* 0x00: Species (index low byte)
 * 0x01: Item
-* 0x02-0x05: Moves
+* 0x02-0x05: Moves (index low bytes)
 * 0x06-0x07: OT ID
 * 0x08-0x0A: Experience
 * 0x0B-0x14: Stat experience (HP, Attack, Defense, Speed, Special)
@@ -103,12 +103,12 @@ following data:
 * 0x1A: Caught time and level
 * 0x1B: OT gender and caught location
 * 0x1C: Level
-* 0x1D: "Alt" species
+* 0x1D: Index high bits and Egg flag (was "Alt" species)
 * 0x1E-0x27: Nickname excluding terminator
 * 0x28-0x2E: OT name excluding terminator (only 7 bytes are stored)
 * 0x1E-0x2E also contains the checksum.
 
-Data in 0x00-0x16 is identical to a regular GSC Pokémon.
+Data in 0x00-0x16 is laid out like a regular GSC Pokémon.
 
 0x17 stores PP Up data as 0bDDCCBBAA where A is move 1, B is move 2,
 C is move 3 and D is move 4.
@@ -116,10 +116,16 @@ C is move 3 and D is move 4.
 Data in 0x18-0x1C is also identical to GSC, but shifted because instead of
 storing 4 bytes for PP, newbox only stores a single byte for PP Up data.
 
-0x1D contains "Alt" species. A quick explanation: GSC stores 2 species bytes,
-which are usually identical. The main exception is Eggs, which stores Egg
-as one of the 2 species bytes. For the purpose of newbox, "Alt" species contains
-the species byte that is set to Egg when applicable.
+Species and moves are 16-bit indexes (not the game's internal IDs). 0x00 and
+0x02-0x05 hold their low bytes, and 0x1D holds the high bits:
+
+* Bits 0-2: species index bits 8-10 (0b111 marks a reserved $FFxx index)
+* Bits 3-6: bit 8 of move 1-4's index
+* Bit 7: set if the Pokémon is an Egg
+
+So a stored species index is at most $6FF and a move index at most $1FF. This
+replaced the old "Alt" species byte, which held Egg for Eggs and the species
+otherwise. Saves from before this change are not compatible.
 
 0x1E-0x27 and 0x28-0x2E contains nickname and OT name respectively. They do not
 include the terminator. These are for the most part GSC character data without

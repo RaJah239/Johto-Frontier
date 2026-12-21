@@ -28,7 +28,9 @@ DEF OPTIONS5_CHECK EQU $a5 ; wOptions5 is saved with (value xor this) as its che
 DEF OPTIONS5_SAVE_LENGTH EQU 3 ; wOptions5, its check byte, and wAutoWildRun (AUTOWILD_RUN_SAVED if set)
 DEF AUTOWILD_RUN_SAVED EQU $5a
 DEF BAG_CURSORS_LENGTH EQU 17 ; wBagCursorsEnd - wBagCursors (saved as sBagCursorData)
-DEF SAVE_CHECK_VALUE_2 EQU 127
+; SAVE_CHECK_VALUE_2 doubles as the save version: change it when the save layout changes, so
+; older saves read as missing instead of loading garbage (128: 16-bit stored mon indexes)
+DEF SAVE_CHECK_VALUE_2 EQU 128
 
 ; RTC halted check value
 DEF RTC_HALT_VALUE EQU $1234

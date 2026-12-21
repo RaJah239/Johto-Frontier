@@ -308,6 +308,8 @@ def test_static_storage_sites():
     factory = source("engine/events/battle_tower/factory.asm")
     assert "newfarcall PackPartyImage" in factory and "farjp UnpackPartyImage" in factory
     assert "newfarcall UnpackMonIndexes" in factory
+    # The save version moved past the 8-bit layout (127), so old saves read as missing.
+    assert re.search(r"DEF SAVE_CHECK_VALUE_2 EQU (\d+)", source("constants/misc_constants.asm")).group(1) != "127"
     # Odd eggs and the Bad Egg are stored-form images.
     assert "newfarcall UnpackMonIndexes" in source("engine/events/odd_egg.asm")
     odd = source("data/events/odd_eggs.asm")
