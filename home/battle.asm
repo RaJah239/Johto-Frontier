@@ -292,10 +292,25 @@ AICopyMoveStruct::
 ; For the AI: copy move struct hl (in Moves; bc = MOVE_LENGTH) to de, which is
 ; wEnemyMoveStruct or wPlayerMoveStruct, as FarCopyBytes. Hidden Power gets
 ; its user's Hidden Power type (special), as HiddenPowerDamage gives it in
-; battle, so the AI sees its real type and damage.
+; battle, and Flail its power from its user's HP, as ConstantDamage gives it,
+; so the AI sees their real type and damage.
 	ld a, BANK(Moves)
 	call FarCopyBytes
 	push hl
+	ld a, e
+	sub MOVE_LENGTH - MOVE_EFFECT
+	ld l, a
+	ld a, d
+	sbc 0
+	ld h, a
+	assert MOVE_POWER == MOVE_EFFECT + 1
+	assert MOVE_TYPE == MOVE_EFFECT + 2
+	ld a, [hli]
+	cp EFFECT_FLAIL
+	jr z, .flail
+	cp EFFECT_HIDDEN_POWER
+	jr nz, .done
+	inc hl
 	assert LOW(wPlayerMoveStruct + MOVE_LENGTH) != LOW(wEnemyMoveStruct + MOVE_LENGTH)
 	ld a, e
 	cp LOW(wPlayerMoveStruct + MOVE_LENGTH)
@@ -303,25 +318,24 @@ AICopyMoveStruct::
 	jr z, .got_type
 	ld a, [wEnemyMonHiddenPowerType]
 .got_type
-	push af
-	ld a, e
-	sub MOVE_LENGTH - MOVE_EFFECT
-	ld l, a
-	ld a, d
-	sbc 0
-	ld h, a
-	assert MOVE_TYPE == MOVE_EFFECT + 2
-	ld a, [hli]
-	cp EFFECT_HIDDEN_POWER
-	jr nz, .done
-	inc hl
-	pop af
 	or SPECIAL
 	ld [hl], a
+.done
 	pop hl
 	ret
 
-.done
-	pop af
+.flail
+	push de
+	push hl
+	ld a, e
+	cp LOW(wPlayerMoveStruct + MOVE_LENGTH)
+	ld hl, wBattleMonHP
+	jr z, .got_hp
+	ld hl, wEnemyMonHP
+.got_hp
+	newfarcall GetFlailPower
+	pop hl
+	pop de
+	ld [hl], a
 	pop hl
 	ret

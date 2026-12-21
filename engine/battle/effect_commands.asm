@@ -3188,6 +3188,33 @@ BattleCommand_ConstantDamage:
 	jr z, .flail_got_hp
 	ld hl, wEnemyMonHP
 .flail_got_hp
+	call GetFlailPower
+	ld b, a
+	ldh a, [hBattleTurn]
+	and a
+	ld a, b
+	jr nz, .notPlayersTurn
+
+	ld hl, wPlayerMoveStructPower
+	ld [hl], a
+	push hl
+	call PlayerAttackDamage
+	jr .notEnemysTurn
+
+.notPlayersTurn
+	ld hl, wEnemyMoveStructPower
+	ld [hl], a
+	push hl
+	call EnemyAttackDamage
+
+.notEnemysTurn
+	call BattleCommand_DamageCalc
+	pop hl
+	ld [hl], 1
+	ret
+
+GetFlailPower::
+; hl = the user's HP (then max HP): return a = Flail's power. Clobbers b, hl.
 	xor a
 	ldh [hDividend], a
 	ldh [hMultiplicand + 0], a
@@ -3233,32 +3260,12 @@ BattleCommand_ConstantDamage:
 .flail_loop
 	ld a, [hli]
 	cp b
-	jr nc, .break_loop
+	jr nc, .got_flail_power
 	inc hl
 	jr .flail_loop
 
-.break_loop
-	ldh a, [hBattleTurn]
-	and a
+.got_flail_power
 	ld a, [hl]
-	jr nz, .notPlayersTurn
-
-	ld hl, wPlayerMoveStructPower
-	ld [hl], a
-	push hl
-	call PlayerAttackDamage
-	jr .notEnemysTurn
-
-.notPlayersTurn
-	ld hl, wEnemyMoveStructPower
-	ld [hl], a
-	push hl
-	call EnemyAttackDamage
-
-.notEnemysTurn
-	call BattleCommand_DamageCalc
-	pop hl
-	ld [hl], 1
 	ret
 
 INCLUDE "data/moves/flail_power.asm"

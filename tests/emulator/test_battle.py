@@ -1552,6 +1552,30 @@ def test_ai_avalanche_only_when_slower(town_state, enemy_speed, rolls):
     assert score in ((0x30, 0x32) if rolls else (0x32,))
 
 
+@pytest.mark.parametrize("hp, power", [(1, 200), (100, 20)])
+def test_ai_move_load_gives_flail_its_power(town_state, hp, power):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        set_hp(game, "wEnemyMon", hp, 100)
+        call_rom_routine(game, "AIGetEnemyMove", a=move_id("FLAIL"))
+        assert game.read("wEnemyMoveStruct", 3)[2] == power  # MOVE_POWER
+
+
+def test_flail_damage_rises_as_hp_falls(town_state):
+    def damage(hp):
+        with Game() as game:
+            game.load_state(town_state)
+            start_wild_battle(game)
+            set_hp(game, "wBattleMon", hp, 100)
+            call_rom_routine(game, "AIGetPlayerMove", a=move_id("FLAIL"))
+            game.gb.memory[game.symbol("hBattleTurn")[1]] = 0
+            call_rom_routine(game, "BattleCommand_ConstantDamage")
+            assert game.read("wPlayerMoveStruct", 3)[2] == 1  # power restored
+            return int.from_bytes(game.read("wCurDamage", 2), "big")
+    assert damage(1) > 4 * damage(100) > 0
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
