@@ -819,25 +819,34 @@ AI_Smart_Burn:
 	inc [hl]
 	ret
 
+DEF AI_DEFOG_SCREENS EQU (1 << SCREENS_SAFEGUARD) | (1 << SCREENS_LIGHT_SCREEN) | (1 << SCREENS_REFLECT)
+DEF AI_DEFOG_HAZARDS EQU (1 << SCREENS_SPIKES) | (1 << SCREENS_STEALTH_ROCK) | (1 << SCREENS_TOXIC_SPIKES) | (1 << SCREENS_STICKY_WEB)
+
 AI_Smart_Defog:
-; don't use if player has only one pokemon left
+; Defog clears both sides. Don't clear its own screens or Safeguard.
+	ld a, [wEnemyScreens]
+	and AI_DEFOG_SCREENS
+	jmp nz, StandardDiscourage
+
+; use if the player has a screen or Safeguard up
+	ld a, [wPlayerScreens]
+	and AI_DEFOG_SCREENS
+	jmp nz, StandardEncourage
+
+; otherwise only to clear hazards on its own side
+	ld a, [wEnemyScreens]
+	and AI_DEFOG_HAZARDS
+	jmp z, StandardDiscourage
+
+; that also clears its hazards on the player's side: only worth it then
+; when the player has no other pokemon to switch in
+	ld a, [wPlayerScreens]
+	and AI_DEFOG_HAZARDS
+	jmp z, StandardEncourage
 	push hl
 	call AICheckLastPlayerMon
 	pop hl
-	jmp z, StandardDiscourage
-
-; use if player has any screens up
-	ld a, [wPlayerScreens]
-	bit SCREENS_STEALTH_ROCK, a
-	jmp nz, StandardEncourage
-	bit SCREENS_SPIKES, a
-	jmp nz, StandardEncourage
-	bit SCREENS_TOXIC_SPIKES, a
-	jmp nz, StandardEncourage
-	bit SCREENS_STICKY_WEB, a
-	jmp nz, StandardEncourage
-
-; otherwise discourage
+	jmp z, StandardEncourage
 	jmp StandardDiscourage
 
 AI_Smart_LesserStatChange:

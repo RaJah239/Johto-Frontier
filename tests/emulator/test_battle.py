@@ -1035,6 +1035,32 @@ def test_defog_clears_screen_bits_and_counters(town_state):
         assert game.read("wPlayerSafeguardCount", 8) == b"\x00" * 8
 
 
+SPIKES_BIT, REFLECT_BIT = 0x01, 0x10
+
+
+@pytest.mark.parametrize("player, enemy, party, score", [
+    (0, REFLECT_BIT, 1, 0x38),              # its own Reflect would go
+    (REFLECT_BIT, 0, 2, 0x30),              # the player's Reflect goes
+    (0, SPIKES_BIT, 2, 0x30),               # hazards on its own side
+    (0, 0, 2, 0x38),                        # nothing to clear
+    (SPIKES_BIT, SPIKES_BIT, 1, 0x30),      # its Spikes are worthless now
+    (SPIKES_BIT, SPIKES_BIT, 2, 0x38),      # its Spikes still matter
+    (SPIKES_BIT, 0, 1, 0x38),               # only its own hazards would go
+])
+def test_ai_defog_reads_own_side(town_state, player, enemy, party, score):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        score_address = game.symbol("wEnemyAIMoveScores")[1]
+        game.write("wPlayerScreens", bytes((player, enemy)))
+        game.write("wPartyCount", bytes((party,)))
+        game.write("wCurBattleMon", b"\x00")
+        game.write("wPartyMon2HP", b"\x00\x10")
+        game.write("wEnemyAIMoveScores", b"\x32\x32\x32\x32")
+        call_rom_routine(game, "AI_Smart_Defog", hl=score_address)
+        assert game.read("wEnemyAIMoveScores")[0] == score
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
