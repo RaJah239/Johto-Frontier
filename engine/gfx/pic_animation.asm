@@ -477,6 +477,28 @@ PokeAnim_IsEgg:
 	cp EGG
 	ret
 
+PokeAnim_SpeciesOrUnownEntry:
+; hl = a table of words for wPokeAnimSpeciesOrUnown: for Unown, by its letter;
+; otherwise by the species' 16-bit index. Returns hl = the entry; preserves bc.
+	push hl
+	call PokeAnim_IsUnown
+	pop de
+	ld a, [wPokeAnimSpeciesOrUnown]
+	jr z, .unown
+	push bc
+	ld bc, 2
+	call GetSpeciesTableEntry
+	pop bc
+	ret
+
+.unown
+	dec a
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, de
+	ret
+
 PokeAnim_GetPointer:
 	push hl
 	ld a, [wPokeAnimFrame]
@@ -914,12 +936,7 @@ GetMonAnimPointer:
 	ld l, e
 .idles
 
-	ld a, [wPokeAnimSpeciesOrUnown]
-	dec a
-	ld e, a
-	ld d, 0
-	add hl, de
-	add hl, de
+	call PokeAnim_SpeciesOrUnownEntry
 	ld a, c
 	ld [wPokeAnimPointerBank], a
 	call GetFarWord
@@ -971,7 +988,11 @@ GetMonFramesPointer:
 	ld hl, UnownFramesPointers
 	jr z, .got_frames
 	ld a, [wPokeAnimSpecies]
-	cp JOHTO_POKEMON
+	call GetPokemonIndexFromID ; carry if before JOHTO_POKEMON
+	ld a, l
+	sub LOW(JOHTO_POKEMON)
+	ld a, h
+	sbc HIGH(JOHTO_POKEMON)
 	lb bc, BANK(FramesPointers), BANK(KantoFrames)
 	ld hl, FramesPointers
 	jr c, .got_frames
@@ -980,12 +1001,7 @@ GetMonFramesPointer:
 	ld a, c
 	ld [wPokeAnimFramesBank], a
 
-	ld a, [wPokeAnimSpeciesOrUnown]
-	dec a
-	ld e, a
-	ld d, 0
-	add hl, de
-	add hl, de
+	call PokeAnim_SpeciesOrUnownEntry
 	ld a, b
 	call GetFarWord
 	ld a, l
@@ -1018,12 +1034,7 @@ GetMonBitmaskPointer:
 .unown
 	ld [wPokeAnimBitmaskBank], a
 
-	ld a, [wPokeAnimSpeciesOrUnown]
-	dec a
-	ld e, a
-	ld d, 0
-	add hl, de
-	add hl, de
+	call PokeAnim_SpeciesOrUnownEntry
 	ld a, [wPokeAnimBitmaskBank]
 	call GetFarWord
 	ld a, l

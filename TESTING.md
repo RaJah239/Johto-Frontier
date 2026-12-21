@@ -71,6 +71,8 @@ checks `GetIndexedTableEntry` with indexes above 255 and reserved indexes, and `
 `test_16bit_dex_entries.py` checks `GetDexEntryPointer` for every species.
 `test_16bit_pics_palettes.py` checks `GetMonROMPalettePointer` (0 to `NUM_POKEMON`, EGG, `$ff`) and `GetFrontpicPointer`.
 `test_16bit_icons.py` checks the overworld icon pointer and bank, the mini and mask entries, and the menu icon palette.
+`test_16bit_pic_anims.py` checks the animation, idle, frames (with the Kanto/Johto bank) and bitmask pointers, Unown included.
+`Game.call` takes `wram_bank=` to map another WRAMX bank (default 1).
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test
 if a push writes below `wWindowStack`. That boundary is the 16-bit tables in WRAM bank 7.

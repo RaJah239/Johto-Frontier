@@ -71,7 +71,7 @@ class Game:
             self.gb.hook_register(*self.symbol(name), self.hits.add, name)
             self._hooks.add(name)
 
-    def call(self, name, *, limit=600, rom_bank=None, writes=None, reads=(), **regs):
+    def call(self, name, *, limit=600, rom_bank=None, wram_bank=1, writes=None, reads=(), **regs):
         """Run the routine `name` from the next DelayFrame call; return its registers.
 
         regs: A, B, C, D, E, HL (any subset). The routine is entered at DelayFrame's
@@ -81,7 +81,8 @@ class Game:
         The routine must not call DelayFrame itself. rom_bank maps that ROMX bank
         instead (for ROM0 routines that read data in the current bank). writes maps
         symbols to bytes stored at entry, so game code cannot overwrite them first;
-        reads lists (symbol, length) pairs read at return into the result."""
+        reads lists (symbol, length) pairs read at return into the result. wram_bank maps
+        that WRAMX bank instead of bank 1 (for symbols in another bank)."""
         bank, address = self.symbol(name)
         if rom_bank is not None:
             bank = rom_bank
@@ -97,7 +98,7 @@ class Game:
             if not saved:  # enter the routine, returning to DelayFrame
                 saved.update(A=rf.A, F=rf.F, B=rf.B, C=rf.C, D=rf.D, E=rf.E, HL=rf.HL,
                              bank=self.gb.memory[hrom], wram=self.gb.memory[0xFF70])
-                self.gb.memory[0xFF70] = 1  # rSVBK: symbols' WRAMX bank
+                self.gb.memory[0xFF70] = wram_bank  # rSVBK: symbols' WRAMX bank
                 if map_bank:
                     self.gb.memory[0x2000] = bank
                     self.gb.memory[hrom] = bank
