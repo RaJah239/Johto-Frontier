@@ -691,11 +691,7 @@ AI_Smart_Taunt:
 	ld a, [wBattleMonSpecies]
 	newfarcall IsObliviousSpecies
 	jmp c, AIDiscourageMove
-
-; never use if player has safeguard
-	ld a, [wPlayerScreens]
-	bit SCREENS_SAFEGUARD, a
-	jmp nz, .discourage
+; (Safeguard doesn't stop Taunt)
 
 ; if player can KO - discourage
 	call ShouldAIBoost

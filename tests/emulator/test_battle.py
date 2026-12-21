@@ -1521,6 +1521,19 @@ def test_ai_trick_room_ignores_agility_rules(town_state, status, enemy_speed, sc
                           move=move_id("TRICK_ROOM")) == score
 
 
+def test_ai_taunt_not_stopped_by_safeguard(town_state):
+    def score(safeguard):
+        def setup(game):
+            game.write("wPlayerTauntCount", b"\x00")
+            game.write("wPlayerScreens", bytes((0x04 if safeguard else 0,)))
+            game.write("wBattleMonMoves", bytes((move_id("RECOVER"), 0, 0, 0)))
+            set_hp(game, "wBattleMon", 999, 999)
+            set_hp(game, "wEnemyMon", 999, 999)
+        return ai_layer_score(town_state, "AI_Smart_Taunt", setup,
+                              move=move_id("TAUNT"))
+    assert score(True) == score(False) < 0x32
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
