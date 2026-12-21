@@ -23,7 +23,6 @@ BattleCommand_MirrorCoat:
 
 	ld a, BATTLE_VARS_LAST_COUNTER_MOVE_OPP
 	call GetBattleVar
-	dec a
 	ld de, wStringBuffer1
 	call GetMoveDataEffCmd2
 
@@ -86,7 +85,6 @@ BattleCommand_Counter:
 
 	ld a, BATTLE_VARS_LAST_COUNTER_MOVE_OPP
 	call GetBattleVar
-	dec a
 	ld de, wStringBuffer1
 	call GetMoveDataEffCmd2
 
@@ -127,8 +125,7 @@ BattleCommand_Counter:
 
 GetMoveDataEffCmd2:
 ; Copy move struct a to de.
-	ld hl, Moves
+	call GetMoveDataEntry
 	ld bc, MOVE_LENGTH
-	call AddNTimes
 	ld a, BANK(Moves)
 	jmp FarCopyBytes

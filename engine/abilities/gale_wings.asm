@@ -56,33 +56,16 @@ GaleWingsSideHP:
 	ret
 
 GaleWingsIsFlyingMove:
-; z if move a is Flying-type. Preserves bc and de.
-	ld hl, Moves + MOVE_TYPE
-	call GaleWingsMoveByte
+; z if move a is Flying-type. Preserves bc, de and hl.
+	newfarcall MoveData_GetType
 	and TYPE_MASK
 	cp FLYING
 	ret
 
 GaleWingsIsDamagingMove:
 ; nz if move a has power. Preserves bc, de and hl.
-	push hl
-	ld hl, Moves + MOVE_POWER
-	call GaleWingsMoveByte
-	pop hl
+	newfarcall MoveData_GetPower
 	and a
-	ret
-
-GaleWingsMoveByte:
-; a = the byte of move a at hl (Moves + MOVE_*). Preserves bc and de.
-	push bc
-	push de
-	dec a
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
-	pop de
-	pop bc
 	ret
 
 GaleWingsIsFullHP:

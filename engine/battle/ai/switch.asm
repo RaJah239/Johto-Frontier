@@ -15,14 +15,13 @@ CheckPlayerMoveTypeMatchups:
 	and a
 	jr z, .exit
 	push hl
-	dec a
-	ld hl, Moves + MOVE_POWER
-	newfarcall GetMoveAttr
+	ld c, a
+	newfarcall MoveData_GetPower
 	and a
 	jr z, .next
 
-	inc hl ; MOVE_TYPE
-	newfarcall GetMoveByte
+	ld a, c
+	newfarcall MoveData_GetType
 	and TYPE_MASK
 	ld hl, wEnemyMonType
 	newfarcall CheckTypeMatchup

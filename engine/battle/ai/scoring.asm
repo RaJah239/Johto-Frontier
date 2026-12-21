@@ -41,13 +41,8 @@ AIGetEnemyMove:
 	push hl
 	push de
 	push bc
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-
 	ld de, wEnemyMoveStruct
-	call AICopyMoveStruct
+	call AILoadMoveStruct
 	jmp PopBCDEHL
 
 AIGetPlayerMove:
@@ -56,13 +51,8 @@ AIGetPlayerMove:
 	push hl
 	push de
 	push bc
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-
 	ld de, wPlayerMoveStruct
-	call AICopyMoveStruct
+	call AILoadMoveStruct
 
 	pop bc
 	pop de
@@ -1510,13 +1500,8 @@ AIGetMoveAttributes:
 	push hl
 	push de
 	push bc
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-
 	ld de, wEnemyMoveStruct
-	call AICopyMoveStruct
+	call AILoadMoveStruct
 
 	pop bc
 	pop de

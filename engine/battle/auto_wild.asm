@@ -426,14 +426,12 @@ AutoWild_MoveTier:
 ; In a = a move. Return its effectiveness tier on the foe, or -1 if it
 ; doesn't deal damage.
 	ld c, a
-	newfarcall GetMovePower
+	newfarcall MoveData_GetPower
 	cp 2
 	ld a, -1
 	ret c
 	ld a, c
-	dec a
-	ld hl, Moves + MOVE_TYPE
-	newfarcall GetMoveAttr
+	newfarcall MoveData_GetType
 	and TYPE_MASK
 	ld hl, wEnemyMonType1
 	newfarcall CheckTypeMatchup
@@ -548,9 +546,7 @@ AutoWild_ChooseMove:
 	and a
 	ld a, d
 	jr z, .score
-	push bc
-	newfarcall GetMovePower
-	pop bc
+	newfarcall MoveData_GetPower
 	and a
 	jr z, .next ; taunted: no 0 power moves
 .score

@@ -145,12 +145,7 @@ CheckAmuletCoin:
 
 GetMovePower:
 	ld a, b
-	dec a
-	ld hl, Moves + MOVE_POWER
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetPower
 	ld b, a
 	ret
 

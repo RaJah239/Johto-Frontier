@@ -134,6 +134,18 @@ GetSpeciesTableEntry::
 	call GetPokemonIndexFromID
 	jr GetIndexedTableEntry
 
+; in: a = 8-bit move ID
+; out: hl = its entry in Moves (bank BANK(Moves)); preserves bc, de
+GetMoveDataEntry::
+	push de
+	push bc
+	ld de, Moves
+	ld bc, MOVE_LENGTH
+	call GetMoveTableEntry
+	pop bc
+	pop de
+	ret
+
 ; in: a = 8-bit move ID, de = table of entries for indexes 1 and up, bc = entry size
 ; out: hl = the move's entry; preserves bc, de
 GetMoveTableEntry::

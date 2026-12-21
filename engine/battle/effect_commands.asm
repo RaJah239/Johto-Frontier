@@ -3486,7 +3486,6 @@ UpdateMoveData:
 	ld [wCurSpecies], a
 	ld [wNamedObjectIndex], a
 
-	dec a
 	call GetMoveData
 	call GetMoveName
 	jmp CopyName1
@@ -6768,26 +6767,12 @@ BattleCommand_ClearText:
 .text:
 	text_end
 
-GetMoveAttr:
-; Assuming hl = Moves + x, return attribute x of move a.
-	push bc
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	call GetMoveByte
-	pop bc
-	ret
-
 GetMoveData:
 ; Copy move struct a to de.
-	ld hl, Moves
+	call GetMoveDataEntry
 	ld bc, MOVE_LENGTH
-	call AddNTimes
 	ld a, BANK(Moves)
 	jmp FarCopyBytes
-
-GetMoveByte:
-	ld a, BANK(Moves)
-	jmp GetFarByte
 
 DisappearUser:
 	farjp _DisappearUser

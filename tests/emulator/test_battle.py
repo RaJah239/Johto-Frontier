@@ -307,7 +307,7 @@ def test_species_and_move_tables_resolve_all_valid_ids(town_state):
             assert game.read("wBaseHP")[0] > 0, species
 
         for move in range(1, 0xfe):  # 1..253; IDs are contiguous through ZEN_HEADBUTT
-            call_rom_routine(game, "GetMoveData", a=move - 1, de=move_dest)
+            call_rom_routine(game, "GetMoveData", a=move, de=move_dest)
             assert game.read("wPlayerMoveStruct") == bytes((move,)), move
 
 

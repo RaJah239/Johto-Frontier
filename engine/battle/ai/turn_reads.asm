@@ -126,10 +126,7 @@ AI_PlayerLockedIntoWeakMove:
 	push hl
 	push de
 	push bc
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
+	call GetMoveDataEntry
 	push hl
 	ld bc, MOVE_POWER
 	add hl, bc

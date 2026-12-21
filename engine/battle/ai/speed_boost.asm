@@ -66,15 +66,8 @@ AI_UseSpeedBoostBeforeKO:
 	jr z, .next
 
 	; how many Speed stages does it add?
-	push bc
 	ld a, b
-	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
-	pop bc
+	newfarcall MoveData_GetEffect
 	; a weather move that turns on the enemy's weather speed ability?
 	call AI_WeatherMoveHelps
 	jr c, .pick
@@ -153,12 +146,8 @@ AI_HasPriorityKO:
 	; does it KO at its lowest roll?
 	push bc
 	ld a, b
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
 	ld de, wEnemyMoveStruct
-	call AICopyMoveStruct
+	call AILoadMoveStruct
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jr z, .pop_next

@@ -236,10 +236,7 @@ AI_MagicBounceWelcome::
 	push de
 	push bc
 	ld a, c
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
+	call GetMoveDataEntry
 	push hl
 	ld bc, MOVE_POWER
 	add hl, bc

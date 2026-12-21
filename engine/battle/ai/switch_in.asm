@@ -137,12 +137,8 @@ LookUpTheEffectivenessOfEveryEnemyMove:
 	push hl
 	push de
 	push bc
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
 	ld de, wEnemyMoveStruct
-	call AICopyMoveStruct
+	call AILoadMoveStruct
 	call SetEnemyTurn
 	callfar BattleCheckTypeMatchup
 	pop bc
@@ -187,12 +183,8 @@ AreThePlayerMonMovesEffectiveAgainstOTMon:
 	inc hl ; increment to next move
 	push hl
 	push de
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
 	ld de, wPlayerMoveStruct
-	call AICopyMoveStruct
+	call AILoadMoveStruct
 	call SetPlayerTurn
 	callfar BattleCheckTypeMatchup ; consider type matchup
 	pop de

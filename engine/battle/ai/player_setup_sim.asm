@@ -182,12 +182,7 @@ MSim_PlayerSetupFind:
 	push de
 	push bc
 	ld a, c
-	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetEffect
 	ld c, a
 	ld hl, MSim_BoostEffects
 .find

@@ -1158,19 +1158,8 @@ MSim_FindResetMove:
 	inc de
 	and PP_MASK
 	jr z, .next
-	push hl
-	push de
-	push bc
 	ld a, b
-	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
-	pop bc
-	pop de
-	pop hl
+	newfarcall MoveData_GetEffect
 	ld b, a
 	cp EFFECT_RESET_STATS
 	jr z, .found
@@ -3024,13 +3013,7 @@ MSim_LoadMove:
 	ld hl, wMSimFlags
 	res MSIM_DMG_CONSTANT_F, [hl]
 	pop af
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	pop de
-	push de
-	call AICopyMoveStruct
+	call AILoadMoveStruct
 	pop hl
 	inc hl ; MOVE_EFFECT
 	ld b, [hl]
@@ -3335,19 +3318,8 @@ MSim_FindHeal:
 	inc de
 	and PP_MASK
 	jr z, .next
-	push hl
-	push de
-	push bc
 	ld a, c
-	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
-	pop bc
-	pop de
-	pop hl
+	newfarcall MoveData_GetEffect
 	cp EFFECT_HEAL
 	jr z, .heal
 	cp EFFECT_SLACK_OFF
@@ -6008,12 +5980,7 @@ MSim_FindBoost:
 	push de
 	push bc
 	ld a, c
-	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetEffect
 	ld c, a
 	ld hl, MSim_BoostEffects
 .find

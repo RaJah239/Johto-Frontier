@@ -110,16 +110,7 @@ AI_LastTurn:
 
 .MoveEffect:
 ; a = move: a = its effect. Preserves bc, de, hl.
-	push hl
-	push bc
-	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
-	pop bc
-	pop hl
+	newfarcall MoveData_GetEffect
 	ret
 
 .Effects:

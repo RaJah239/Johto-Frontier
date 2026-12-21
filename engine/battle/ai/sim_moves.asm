@@ -374,10 +374,7 @@ MSim_EncoreMoveOK:
 	ld a, [hl]
 	cpmove ENCORE
 	jr z, .no
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
+	call GetMoveDataEntry
 	push hl
 	ld bc, MOVE_EFFECT
 	add hl, bc
@@ -613,15 +610,8 @@ AI_LastingValue::
 	ld a, [wEnemyDisabledMove]
 	cp b
 	ret z
-	push bc
 	ld a, b
-	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
-	pop bc
+	newfarcall MoveData_GetEffect
 	ld hl, .Hazards
 .hazard_loop
 	ld b, a

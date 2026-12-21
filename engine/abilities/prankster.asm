@@ -25,14 +25,7 @@ PranksterPriority::
 
 PranksterIsStatusMove:
 ; z if move a is a status move. Preserves bc.
-	push bc
-	dec a
-	ld hl, Moves + MOVE_TYPE
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
-	pop bc
+	newfarcall MoveData_GetType
 	and ~TYPE_MASK
 	cp STATUS
 	ret

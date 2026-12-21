@@ -291,6 +291,12 @@ TryDropWildItem::
 ; Called from HandleEnemyMonFaint (Battle Core, bank $0F) on wild-battle path.
 	farjp _TryDropWildItemCore
 
+AILoadMoveStruct::
+; For the AI: copy the struct of move a (an 8-bit ID) to de, as AICopyMoveStruct.
+	call GetMoveDataEntry
+	ld bc, MOVE_LENGTH
+	; fallthrough
+
 AICopyMoveStruct::
 ; For the AI: copy move struct hl (in Moves; bc = MOVE_LENGTH) to de, which is
 ; wEnemyMoveStruct or wPlayerMoveStruct, as FarCopyBytes. Hidden Power gets

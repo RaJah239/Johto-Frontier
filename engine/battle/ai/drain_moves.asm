@@ -90,16 +90,7 @@ AIDrain_HasDrainMove:
 	ld a, [hli]
 	and a
 	ret z ; no more moves (carry clear)
-	push hl
-	push bc
-	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
-	pop bc
-	pop hl
+	newfarcall MoveData_GetEffect
 	cp EFFECT_LEECH_HIT
 	jr z, .yes
 	cp EFFECT_SACRED_FIRE
@@ -184,12 +175,8 @@ AIDrain_CheckSlot:
 
 	push bc
 	ld a, b
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
 	ld de, wEnemyMoveStruct
-	call AICopyMoveStruct
+	call AILoadMoveStruct
 	pop bc
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a

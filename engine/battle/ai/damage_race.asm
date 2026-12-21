@@ -147,13 +147,7 @@ DamageRace_LoadMove:
 ; Copy move a into the move struct at de.
 ; Returns z to skip it: no power, Explosion, or a two-turn (Solar Beam) move.
 	push de
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	pop de
-	push de
-	call AICopyMoveStruct
+	call AILoadMoveStruct
 	pop hl
 	inc hl ; MOVE_EFFECT
 	ld b, [hl]
@@ -320,12 +314,7 @@ DamageRace_CheckHealMove:
 ; a = a move of the defender. If it's a healing move that outpaces the
 ; attacker, set DAMAGE_RACE_CAN_HEAL_F and keep the biggest heal amount.
 	push af
-	dec a
-	ld hl, Moves + MOVE_EFFECT
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetEffect
 	ld l, a ; effect
 	pop af
 	ld h, a ; move
@@ -470,8 +459,4 @@ DamageRace_ReloadMoveStructs:
 	ret z
 	ld de, wEnemyMoveStruct
 .copy
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	jmp AICopyMoveStruct
+	jmp AILoadMoveStruct

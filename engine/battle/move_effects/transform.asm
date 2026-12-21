@@ -98,11 +98,9 @@ endr
 	push hl
 	push de
 	push bc
-	dec c
 	ld a, c
-	ld hl, Moves
+	call GetMoveDataEntry
 	ld bc, MOVE_LENGTH
-	call AddNTimes
 	ld de, wStringBuffer1
 	ld a, BANK(Moves)
 	call FarCopyBytes
