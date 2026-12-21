@@ -1505,6 +1505,22 @@ def test_ai_sleep_move_not_discouraged_when_it_can_land(town_state, status, scor
                           move=move_id("HYPNOSIS")) == score
 
 
+@pytest.mark.parametrize("status, enemy_speed, score", [
+    (PAR_BIT, 0x0a, 0x30),   # slower and paralyzed: Trick Room still helps
+    (0, 0xc8, 0x38),         # faster: it would become slower
+])
+def test_ai_trick_room_ignores_agility_rules(town_state, status, enemy_speed, score):
+    def setup(game):
+        game.write("wTrickRoomCount", b"\x00")
+        game.write("wEnemyMonStatus", bytes((status,)))
+        game.write("wEnemySpdLevel", b"\x09")
+        game.write("wBattleMonSpeed", b"\x00\x64")
+        game.write("wEnemyMonSpeed", bytes((0, enemy_speed)))
+        game.write("wBattleMonMoves", bytes((GROWL, 0, 0, 0)))
+    assert ai_layer_score(town_state, "AI_Smart_TrickRoom", setup,
+                          move=move_id("TRICK_ROOM")) == score
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

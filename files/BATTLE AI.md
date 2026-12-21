@@ -114,6 +114,7 @@ Each kind of move gets its own check. The main ones:
   - they're avoided if you have Rapid Spin or Defog
   - Rapid Spin is favoured when it's trapped, seeded or has hazards on its side
   - Defog (it clears both sides) is favoured when you have Reflect, Light Screen or Safeguard up, or when hazards are on its side. It isn't used while its own Reflect, Light Screen or Safeguard is up, nor when it would also clear its hazards on your side while you have another Pokémon to switch in
+- **Trick Room:** when it's slower than you (paralysis doesn't stop it) and you can't knock it out first; not while it's up.
 - **Protect and King's Shield:** not used twice in a row. When it's slower and you could knock it out, it protects itself rather than chip you with a priority move (Bullet Punch); it uses the priority move when it can't protect (used it last turn, Taunted, or no such move). A **Speed Boost** Pokémon that's slower than you but would outspeed you after one boost uses Protect first for a free boost.
 - **Haze, Roar and Whirlwind:** favoured when your stats are raised (see also [8. Playing out each move](#8-playing-out-each-move)). Roar and Whirlwind aren't used on your last Pokémon or on Suction Cups.
 - **Items:**

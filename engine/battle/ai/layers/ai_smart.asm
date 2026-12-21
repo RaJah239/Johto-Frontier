@@ -970,10 +970,17 @@ AI_Smart_Hazards:
 	jmp DoIt
 
 AI_Smart_TrickRoom:
+; not while it's up (that would end it), nor when it's faster already (it
+; would become slower: paralysis only helps), nor when the player could KO
+; it first (Trick Room moves last)
 	ld a, [wTrickRoomCount]
 	and a
 	jmp nz, StandardDiscourage
-	; fallthrough
+	call DoesAIOutSpeedPlayer
+	jmp c, StandardDiscourage
+	call CanPlayerKO
+	jmp c, StandardDiscourage
+	jmp StandardEncourage
 
 AI_Smart_Agility:
 ; discourage if we are faster
