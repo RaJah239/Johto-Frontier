@@ -635,9 +635,12 @@ MoveDetailsMenu_PreviewMove:
 	xor a
 	ld [wNumHits], a
 	ld [wBattleAnimFlags], a
-	ld [wFXAnimID + 1], a
 	ld a, [wMenuSelection]
+	call GetMoveIndexFromID ; the animation is the move's 16-bit index
+	ld a, l
 	ld [wFXAnimID], a
+	ld a, h
+	ld [wFXAnimID + 1], a
 	farjp PlayMoveDexBattleAnim
 
 .ClearBouncePadding:

@@ -6704,7 +6704,15 @@ LoadMoveAnim:
 	call GetBattleVar
 	and a
 	ret z
-	; fallthrough
+; the animation is the move's 16-bit index
+	push hl
+	call GetMoveIndexFromID
+	ld a, l
+	ld [wFXAnimID], a
+	ld a, h
+	ld [wFXAnimID + 1], a
+	pop hl
+	jr PlayUserBattleAnim
 
 LoadAnim:
 	ld [wFXAnimID], a
