@@ -2549,14 +2549,9 @@ DexGrid_LoadIcons:
 	ld [wDexGridCellSpecies], a
 	; source: the mini (3-byte table entries: bank, pointer)
 	ld a, [wDexGridCellSpecies]
-	ld l, a
-	ld h, 0
-	ld b, h
-	ld c, l
-	add hl, hl
-	add hl, bc
-	ld bc, MiniIconPointers
-	add hl, bc
+	ld de, MiniIconPointers + 3 ; entries start at 0: index the second one
+	ld bc, 3
+	call GetSpeciesTableEntry ; by the species' 16-bit index
 	ld a, BANK(MiniIconPointers)
 	push hl
 	call GetFarByte

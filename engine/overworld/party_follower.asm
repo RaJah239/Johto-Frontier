@@ -98,7 +98,6 @@ LoadPartyFollower::
 	jr nz, .invalidate_pal
 
 	ld a, [wFollowerSpecies]
-	ld hl, FollowerGraphics
 	cp UNOWN
 	jr nz, .normal
 	ld hl, MON_UNOWN_FORM
@@ -110,15 +109,17 @@ LoadPartyFollower::
 	xor a
 .letter
 	ld hl, UnownFollowerGraphics
-	jr .lookup
-.normal
-	dec a
-.lookup
 	ld e, a
 	ld d, 0
 	add hl, de
 	add hl, de
 	add hl, de
+	jr .got_entry
+.normal
+	ld de, FollowerGraphics
+	ld bc, 3
+	call GetSpeciesTableEntry ; by the species' 16-bit index
+.got_entry
 	ldh a, [rVBK]
 	push af
 	xor a

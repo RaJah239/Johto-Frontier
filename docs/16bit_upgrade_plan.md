@@ -202,7 +202,7 @@ EGG) and 0 give entry ID - 1 mod `$100`, as 8-bit IDs did, so tables padded to `
 | `PokemonCries` | Done: `GetCryIndex` returns the row as the 16-bit index - 1 and rejects 0 and indexes past `NUM_POKEMON`; `PlayCry`/`LoadCry` already scale a 16-bit row | `home/audio.asm`, `home/pokemon.asm` |
 | `PokedexDataPointerTable` | Done: `GetDexEntryPointer` (b = species ID; `newfarcall` from other banks) serves the dex pages, the radio Pokédex show and the Heavy Ball | `pokedex_2.asm`, `radio.asm`, `item_effects.asm` |
 | Pics, palettes, animations | To do | `load_pics.asm`, `color.asm`, `sprite_palettes.asm`, `pic_animation.asm`, palette editor, PC UI |
-| Icons, menu icon palettes, followers | To do | `mon_icons.asm`, `pokedex_grid.asm`, `overworld.asm`, `party_follower.asm` |
+| Icons, menu icon palettes, followers | Done: `GetSpeciesIconEntry` (tables with an entry per ID from 0) serves `IconPointers`, `MiniIconPointers` and `MiniMaskPointers`; the icon bank split compares indexes; `MonMenuIconPals` and `FollowerGraphics` use `GetSpeciesTableEntry` | `mon_icons.asm`, `pokedex_grid.asm`, `overworld.asm`, `party_follower.asm` |
 | `BattleAnimations` | To do | `anim_commands.asm`, `home/battle.asm` |
 | Phase 2 leftovers | To do | `wPokedexOrder` to hold indexes; Battle Plaza tutor menu; `SpriteMons`, pager icons, Buena passwords, `MonMenuOptions` field moves, `ld a, SPECIES` in map asm |
 ## Phase 4: Custom battle engine, abilities, items, AI (Opus, by hand)

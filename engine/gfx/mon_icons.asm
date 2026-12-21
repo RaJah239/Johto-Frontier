@@ -3,11 +3,9 @@ LoadOverworldMonIcon:
 	ld [wCurIcon], a
 	; fallthrough
 _LoadOverworldMonIcon:
-	ld l, a
-	ld h, 0
-	add hl, hl
 	ld de, IconPointers
-	add hl, de
+	ld bc, 2
+	call GetSpeciesIconEntry
 	ld a, [hli]
 	ld e, a
 	ld d, [hl]
@@ -101,11 +99,11 @@ GetMenuMonIconPalette:
 GetMenuMonIconPalette_PredeterminedShininess:
 	push af
 	ld a, [wCurPartySpecies]
-	dec a
-	ld c, a
-	ld b, 0
-	ld hl, MonMenuIconPals
-	add hl, bc
+	push de
+	ld de, MonMenuIconPals
+	ld bc, 1
+	call GetSpeciesTableEntry ; by the species' 16-bit index
+	pop de
 	ld e, [hl]
 	pop af
 	ld a, e
@@ -425,7 +423,7 @@ GetMiniGFXWithDVs:
 	ld h, 0
 	call GetIconVRAMAddress
 	call CopyIconGFX
-	jr LoadIconHeldItemGFX
+	jmp LoadIconHeldItemGFX
 
 GetUnownMini:
 ; hl = Unown's DVs. Return the mini in b:de and the tile count in c.
@@ -451,9 +449,28 @@ GetMini_a:
 	push hl
 	ld a, [wCurIcon]
 	ld de, MiniIconPointers
-	call GetMiniEntry
+	call GetMiniSpeciesEntry
 	pop hl
 	jmp CopyIconGFX
+
+GetSpeciesIconEntry:
+; a = species ID, de = a table with an entry per ID from 0 (0 and the
+; reserved IDs such as EGG keep their own entries), bc = entry size.
+; Returns hl = the species' entry, found by its 16-bit index. Clobbers de.
+	ld h, d
+	ld l, e
+	and a
+	ret z
+	add hl, bc
+	ld d, h
+	ld e, l
+	jmp GetSpeciesTableEntry
+
+GetMiniSpeciesEntry:
+; a = species ID, de = MiniIconPointers or MiniMaskPointers. As GetMiniEntry.
+	ld bc, 3
+	call GetSpeciesIconEntry
+	jr GetMiniEntry.got_entry
 
 GetMiniEntry:
 ; a = index, de = table of 3-byte (bank, pointer) entries.
@@ -465,6 +482,7 @@ GetMiniEntry:
 	add hl, hl
 	add hl, bc
 	add hl, de
+.got_entry
 	ld a, [hli]
 	ld b, a
 	ld a, [hli]
@@ -482,12 +500,15 @@ GetMiniMask_a:
 	push hl
 	ld a, [wCurIcon]
 	cp UNOWN
+	jr z, .unown
 	ld de, MiniMaskPointers
-	jr nz, .got_table
+	call GetMiniSpeciesEntry
+	pop hl
+	jr CopyIconGFX
+.unown
 	ld a, [wUnownLetter]
 	dec a
 	ld de, MiniUnownMaskPointers
-.got_table
 	call GetMiniEntry
 	pop hl
 	jr CopyIconGFX
@@ -603,8 +624,13 @@ LoadPagerMonIcon:
 	ret
 
 GetIconBank:
+; by the 16-bit index of wCurIcon; clobbers hl
 	ld a, [wCurIcon]
-	cp MR__MIME ; first species in "Mon Icons 2"
+	call GetPokemonIndexFromID
+	ld a, l
+	sub LOW(MR__MIME)
+	ld a, h
+	sbc HIGH(MR__MIME) ; first species in "Mon Icons 2"
 	lb bc, BANK("Mon Icons 1"), 8
 	ret c
 	ld b, BANK("Mon Icons 2")
@@ -634,7 +660,7 @@ GetStorageIcon:
 	cp UNOWN
 	jr z, .unown
 	ld de, MiniIconPointers
-	call GetMiniEntry
+	call GetMiniSpeciesEntry
 	jr .got_gfx
 
 .unown
@@ -653,13 +679,16 @@ GetStorageMask::
 	push hl
 	ld a, [wCurIcon]
 	cp UNOWN
+	jr z, .unown
 	ld de, MiniMaskPointers
-	jr nz, .got_table
+	call GetMiniSpeciesEntry
+	jr .got_gfx
+.unown
 	ld a, [wUnownLetter]
 	dec a
 	ld de, MiniUnownMaskPointers
-.got_table
 	call GetMiniEntry
+.got_gfx
 	ld c, 4
 	pop hl
 	farjp BillsPC_SafeGet2bpp
@@ -668,7 +697,7 @@ LoadDexTrackerMini::
 ; Frame 1 of species a's mini (4 tiles) to VRAM at hl.
 	push hl
 	ld de, MiniIconPointers
-	call GetMiniEntry
+	call GetMiniSpeciesEntry
 	ld c, 4
 	pop hl
 	jmp Get2bppViaHDMA

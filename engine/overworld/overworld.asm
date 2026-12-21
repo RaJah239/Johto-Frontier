@@ -296,11 +296,11 @@ _GetSpritePalette::
 	jr z, .got_species
 	ld a, [wBreedMon2Species]
 .got_species
-	dec a
-	ld h, 0
-	ld l, a
+	push bc
 	ld de, MonMenuIconPals
-	add hl, de
+	ld bc, 1
+	call GetSpeciesTableEntry ; by the species' 16-bit index
+	pop bc
 	ld a, BANK(MonMenuIconPals)
 	call GetFarByte
 	ld d, a
