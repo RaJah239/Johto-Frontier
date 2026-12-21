@@ -84,7 +84,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_RESET_STATS,      AI_Smart_ResetStats
 	dbw EFFECT_FORCE_SWITCH,     AI_Smart_ForceSwitch
 	dbw EFFECT_HEAL,             AI_Smart_Heal
-	dbw EFFECT_SLACK_OFF,        AI_Smart_SlackOff
+	dbw EFFECT_SLACK_OFF,        AI_Smart_Heal
 	dbw EFFECT_TOXIC,            AI_Smart_Toxic
 	dbw EFFECT_LIGHT_SCREEN,     AI_Smart_LightScreen
 	dbw EFFECT_SUPER_FANG,       AI_Smart_SuperFang
@@ -2046,10 +2046,6 @@ AI_Smart_ForceSwitch:
 	inc [hl]
 	inc [hl]
 	ret
-
-AI_Smart_SlackOff:
-	call AICompareSpeed
-	; fallthrough
 
 ; ============================================================================
 ; AI_Smart_Heal
