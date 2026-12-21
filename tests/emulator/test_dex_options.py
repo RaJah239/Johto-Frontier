@@ -12,6 +12,26 @@ DEXSTATE_UPDATE_MAIN_SCR = 1
 DEXSTATE_UPDATE_OPTION_SCR = 8
 UNOWN_DEX_FLAG = 1 << 1  # STATUSFLAGS_UNOWN_DEX_F
 BLANK = 0x7F  # " "
+STARTMENUITEM_POKEDEX = 0
+
+
+def select_start_menu_item(game, item):
+    """Move the 2-column Start Menu drawer's cursor onto item (STARTMENUITEM_*).
+
+    Entries fill the drawer row by row (positions 1 2 / 3 4 / ...): from the
+    top-left entry, Right picks the column and each Down moves one row.
+    """
+    entries = game.read("wMenuItemsList", 16)
+    entries = list(entries[1:1 + entries[0]])
+    assert item in entries, entries
+    target = entries.index(item) + 1  # wMenuCursorPosition is 1-based
+    assert game.read("wMenuCursorPosition")[0] == 1
+    row, column = divmod(target - 1, 2)
+    if column:
+        game.press("right", 2, 12)
+    for _ in range(row):
+        game.press("down", 2, 12)
+    assert game.read("wMenuCursorPosition")[0] == target, entries
 
 
 def open_options(game, unown=False, champion=True):
@@ -19,6 +39,7 @@ def open_options(game, unown=False, champion=True):
         game.write("wStatusFlags", bytes((game.read("wStatusFlags")[0] | UNOWN_DEX_FLAG,)))
     set_champion(game, champion)
     game.press("start", 2, 40)
+    select_start_menu_item(game, STARTMENUITEM_POKEDEX)
     game.press("a", 2, 120)  # Pokédex
     game.press("select", 2, 60)
     assert game.read("wJumptableIndex")[0] == DEXSTATE_UPDATE_OPTION_SCR
