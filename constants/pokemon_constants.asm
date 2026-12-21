@@ -284,6 +284,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const MEW          ; fc
 	const MEWTWO       ; fd
 DEF NUM_POKEMON EQU const_value - 1
+DEF MAX_DEX_ORDER_LENGTH EQU $200 ; wPokedexOrder's capacity in species
 	const EGG        ; fd
 
 ; Unown forms

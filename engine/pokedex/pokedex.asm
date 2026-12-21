@@ -196,9 +196,10 @@ Pokedex_InitCursorPosition:
 	sub $7
 	ld c, a
 .loop1
-	ld a, b
-	cp [hl]
+	call Pokedex_ReadOrderEntry
+	cp b
 	ret z
+	inc hl
 	inc hl
 	ld a, [wDexListingScrollOffset]
 	inc a
@@ -209,9 +210,10 @@ Pokedex_InitCursorPosition:
 .only_one_page
 	ld c, $7
 .loop2
-	ld a, b
-	cp [hl]
+	call Pokedex_ReadOrderEntry
+	cp b
 	ret z
+	inc hl
 	inc hl
 	ld a, [wDexListingCursor]
 	inc a
@@ -2356,13 +2358,18 @@ Pokedex_PrintListing:
 	ld d, 0
 	ld hl, wPokedexOrder
 	add hl, de
+	add hl, de
 	ld e, l
 	ld d, h
 	hlcoord 0, 2
 	ld a, [wDexListingHeight]
 .loop
 	push af
-	ld a, [de]
+	push hl
+	ld h, d
+	ld l, e
+	call Pokedex_ReadOrderEntry
+	pop hl
 	ld [wTempSpecies], a ; also sets wNamedObjectIndex
 	assert wTempSpecies == wNamedObjectIndex
 	push de
@@ -2372,6 +2379,7 @@ Pokedex_PrintListing:
 	ld de, 2 * SCREEN_WIDTH
 	add hl, de
 	pop de
+	inc de
 	inc de
 	pop af
 	dec a
@@ -2467,8 +2475,68 @@ Pokedex_GetSelectedMon:
 	ld d, 0
 	ld hl, wPokedexOrder
 	add hl, de
-	ld a, [hl]
+	add hl, de
+	call Pokedex_ReadOrderEntry
 	ld [wTempSpecies], a
+	ret
+
+Pokedex_ReadOrderEntry::
+; hl = an entry of wPokedexOrder (WRAM bank 3): a = its species ID, 0 if empty.
+; Preserves bc, de, hl.
+	push hl
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPokedexOrder)
+	ldh [rSVBK], a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	pop af
+	ldh [rSVBK], a
+	ld a, h
+	or l
+	call nz, GetPokemonIDFromIndex
+	pop hl
+	ret
+
+Pokedex_WriteOrderEntry:
+; a = species ID (0 to clear): store its 16-bit index at hl in wPokedexOrder,
+; then hl += 2. Preserves bc, de.
+	push de
+	ld d, a
+	ld e, a ; 0 stays 0
+	and a
+	jr z, .got_index
+	push hl
+	call GetPokemonIndexFromID
+	ld d, h
+	ld e, l
+	pop hl
+.got_index
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPokedexOrder)
+	ldh [rSVBK], a
+	ld a, e
+	ld [hli], a
+	ld a, d
+	ld [hli], a
+	pop af
+	ldh [rSVBK], a
+	pop de
+	ret
+
+Pokedex_ClearOrder:
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPokedexOrder)
+	ldh [rSVBK], a
+	ld hl, wPokedexOrder
+	ld bc, wPokedexOrderEnd - wPokedexOrder
+	xor a
+	call ByteFill
+	pop af
+	ldh [rSVBK], a
 	ret
 
 Pokedex_CheckCaught:
@@ -2494,10 +2562,7 @@ Pokedex_CheckSeen:
 	ret
 
 Pokedex_OrderMonsByMode:
-	ld hl, wPokedexOrder
-	ld bc, wPokedexOrderEnd - wPokedexOrder
-	xor a
-	call ByteFill
+	call Pokedex_ClearOrder
 	ld a, [wCurDexMode]
 	ld hl, .Jumptable
 	call Pokedex_LoadPointer
@@ -2520,7 +2585,7 @@ Pokedex_OrderMonsByMode:
 	pop hl
 	inc de ; 16-bit species
 	inc de
-	ld [hli], a
+	call Pokedex_WriteOrderEntry
 	dec c
 	jr nz, .loopnew
 	jr .FindLastSeen
@@ -2530,18 +2595,22 @@ Pokedex_OrderMonsByMode:
 	ld a, $1
 	ld c, NUM_POKEMON
 .loopold
-	ld [hli], a
+	push af
+	call Pokedex_WriteOrderEntry
+	pop af
 	inc a
 	dec c
 	jr nz, .loopold
 	; fallthrough
 
 .FindLastSeen:
-	ld hl, wPokedexOrder + NUM_POKEMON - 1
+	ld hl, wPokedexOrder + 2 * (NUM_POKEMON - 1)
 	ld d, NUM_POKEMON
 	ld e, d
 .loopfindend
-	ld a, [hld]
+	call Pokedex_ReadOrderEntry
+	dec hl
+	dec hl
 	ld [wTempSpecies], a
 	call Pokedex_CheckSeen
 	jr nz, .foundend
@@ -2570,7 +2639,7 @@ Pokedex_ABCMode:
 	call Pokedex_CheckSeen
 	jr z, .skipabc
 	ld a, [wTempSpecies]
-	ld [hli], a
+	call Pokedex_WriteOrderEntry
 	ld a, [wDexListingEnd]
 	inc a
 	ld [wDexListingEnd], a
@@ -2582,12 +2651,13 @@ Pokedex_ABCMode:
 	dec c
 	jr nz, .loop1abc
 	ld a, [wDexListingEnd]
-	ld c, 0
 .loop2abc
 	cp NUM_POKEMON
 	ret z
-	ld [hl], c
-	inc hl
+	push af
+	xor a
+	call Pokedex_WriteOrderEntry
+	pop af
 	inc a
 	jr .loop2abc
 
@@ -2840,7 +2910,7 @@ Pokedex_SearchForMons:
 	ld [wDexSearchResultCount], a
 .loop
 	push bc
-	ld a, [hl]
+	call Pokedex_ReadOrderEntry
 	and a
 	jr z, .next_mon
 	ld [wTempSpecies], a
@@ -2864,13 +2934,19 @@ Pokedex_SearchForMons:
 
 .match_found
 	ld a, [wTempSpecies]
-	ld [de], a
-	inc de
+	push hl
+	ld h, d
+	ld l, e
+	call Pokedex_WriteOrderEntry
+	ld d, h
+	ld e, l
+	pop hl
 	ld a, [wDexSearchResultCount]
 	inc a
 	ld [wDexSearchResultCount], a
 
 .next_mon
+	inc hl
 	inc hl
 	pop bc
 	dec c
@@ -2884,13 +2960,15 @@ Pokedex_ClearRemainingSearchResults:
 	ld d, 0
 	ld hl, wPokedexOrder
 	add hl, de
-	ld c, 0
+	add hl, de
 
 .zero_remaining_mons
 	cp NUM_POKEMON
 	ret z
-	ld [hl], c
-	inc hl
+	push af
+	xor a
+	call Pokedex_WriteOrderEntry
+	pop af
 	inc a
 	jr .zero_remaining_mons
 
@@ -2966,7 +3044,9 @@ Pokedex_AddSearchResult:
 	ld a, b
 	and a
 	jr z, .append
-	ld a, [hli]
+	call Pokedex_ReadOrderEntry
+	inc hl
+	inc hl
 	cp e
 	ret z
 	dec b
@@ -2974,7 +3054,7 @@ Pokedex_AddSearchResult:
 
 .append
 	ld a, e
-	ld [hl], a
+	call Pokedex_WriteOrderEntry
 	ld a, [wDexSearchResultCount]
 	inc a
 	ld [wDexSearchResultCount], a

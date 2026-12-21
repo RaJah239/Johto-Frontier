@@ -73,6 +73,7 @@ checks `GetIndexedTableEntry` with indexes above 255 and reserved indexes, and `
 `test_16bit_icons.py` checks the overworld icon pointer and bank, the mini and mask entries, and the menu icon palette.
 `test_16bit_pic_anims.py` checks the animation, idle, frames (with the Kanto/Johto bank) and bitmask pointers, Unown included.
 `test_16bit_menu_lists.py` checks Buena's password options, `MonMenuOptions` field move names, `SpriteMons`, the pager icons and the Battle Plaza tutor list.
+`test_16bit_dex_order.py` now reads `wPokedexOrder` from WRAM bank 3 as 16-bit words.
 `Game.call` takes `wram_bank=` to map another WRAMX bank (default 1).
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test

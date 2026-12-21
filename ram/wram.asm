@@ -781,8 +781,6 @@ ENDU
 UNION
 ; pokedex
 wPokedexDataStart::
-wPokedexOrder:: ds $100 ; >= NUM_POKEMON
-wPokedexOrderEnd::
 wDexListingScrollOffset:: db ; offset of the first displayed entry from the start
 wDexListingCursor:: db ; Dex cursor
 wDexListingEnd:: db ; Last mon to display
@@ -3244,11 +3242,16 @@ wBT_OTTrainer:: battle_tower_struct wBT_OT
 wBT_TrainerTextIndex:: db
 	ds 1
 w3_d202:: battle_tower_struct w3_d202
-w3_d2e2:: battle_tower_struct w3_d2e2
-w3_d3c2:: battle_tower_struct w3_d3c2
-w3_d4a2:: battle_tower_struct w3_d4a2
-w3_d582:: battle_tower_struct w3_d582
-w3_d662:: battle_tower_struct w3_d662
+w3_d202End::
+; The Pokedex listing's order (engine/pokedex/pokedex.asm): 16-bit species
+; indexes, 0 past the end. Nothing in the Battle Tower or Factory uses these
+; bytes (the asserts below), so the Pokedex can open in the middle of either.
+wPokedexOrder:: ds 2 * MAX_DEX_ORDER_LENGTH
+wPokedexOrderEnd::
+	ds 5 * (w3_d202End - w3_d202) - 2 * MAX_DEX_ORDER_LENGTH
+	assert NUM_POKEMON <= MAX_DEX_ORDER_LENGTH
+	assert wBT_OTTrainer + BATTLE_TOWER_STRUCT_LENGTH <= wPokedexOrder
+	assert wBT_OTMon1 + PARTY_LENGTH * NICKNAMED_MON_STRUCT_LENGTH <= wPokedexOrder
 
 UNION
 w3_d742:: battle_tower_struct w3_d742

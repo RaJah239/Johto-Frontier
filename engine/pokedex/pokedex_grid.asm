@@ -448,7 +448,8 @@ DexGrid_GetListSpecies:
 	ld d, 0
 	ld hl, wPokedexOrder
 	add hl, de
-	ld a, [hl]
+	add hl, de
+	newfarcall Pokedex_ReadOrderEntry
 	ret
 
 .none
