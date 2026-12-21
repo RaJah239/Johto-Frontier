@@ -43,10 +43,13 @@ WRAM bank 1 is mapped. Pass `writes={symbol: bytes}` to set inputs at entry and
 plain `write`/`read` around a call can race. `rom_bank=` maps a data bank for ROM0
 routines.
 
-`test_16bit_wild.py` and `test_16bit_wild_misc.py` (also in `make test`) check the wild
+`test_16bit_wild.py`, `test_16bit_wild_misc.py` and `test_16bit_wild_radio.py` (also in `make test`) check the wild
 tables that store 16-bit species: grass/water, fishing, trees/rocks, the Bug Contest and
-the flee and asleep lists. They call each encounter picker and Pokedex reader and compare
-the result with the tables parsed from ROM.
+the flee and asleep lists, Oak's radio talk and the Pokegear swarm lookup. They call each encounter picker and Pokedex reader and compare
+the result with the tables parsed from ROM. `test_16bit_trainers.py` (also in `make test`)
+loads every trainer through `ReadTrainerParty`, `GetTrainerName` and
+`SetTrainerBattleLevel` and checks species, items, moves, names and levels; that covers the
+field-by-field trainer skip, random parties and scaled parties.
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test
 if a push writes below `wWindowStack`. That boundary is the 16-bit tables in WRAM bank 7.

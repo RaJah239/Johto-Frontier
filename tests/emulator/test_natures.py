@@ -192,7 +192,8 @@ def test_trainer_party_traits_and_default_random_nature(town_state):
         (GYARADOS, SHINY_MASK | ICE, MODEST),
         (GYARADOS, 0, RANDOM_NATURE),
     )
-    data = b"".join(bytes((50, sp, traits, nat)) for sp, traits, nat in mons)
+    # level, 16-bit species index, traits, nature
+    data = b"".join(bytes((50, sp, 0, traits, nat)) for sp, traits, nat in mons)
     with Game() as game:
         game.load_state(town_state)
         buf = game.symbol("wTilemap")[1]

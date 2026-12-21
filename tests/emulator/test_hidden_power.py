@@ -117,7 +117,8 @@ def test_trainer_traits_sets_hidden_power_and_shiny_per_mon(town_state):
         (DITTO, SHINY_MASK, 0x56),
         (MAGIKARP, 0, 0x78),
     )
-    data = b"".join(bytes((10, sp, traits, 0xFF, 0x50, dv, dv)) for sp, traits, dv in mons)
+    # level, 16-bit species index, traits, nature, nickname, DVs
+    data = b"".join(bytes((10, sp, 0, traits, 0xFF, 0x50, dv, dv)) for sp, traits, dv in mons)
     with Game() as game:
         game.load_state(town_state)
         buf = game.symbol("wTilemap")[1]

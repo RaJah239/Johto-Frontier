@@ -4,6 +4,126 @@ GetNextTrainerDataByte:
 	inc hl
 	ret
 
+GetNextTrainerSpecies:
+; a = ID of the 16-bit species index at hl; hl advances 2. Preserves bc, de.
+	push bc
+	push de
+	call GetNextTrainerDataByte
+	ld e, a
+	call GetNextTrainerDataByte
+	push hl
+	ld h, a
+	ld l, e
+	call GetPokemonIDFromIndex
+	jr PopHLDEBC
+
+GetNextTrainerMove:
+; a = ID of the 16-bit move index at hl; hl advances 2. Preserves bc, de.
+	push bc
+	push de
+	call GetNextTrainerDataByte
+	ld e, a
+	call GetNextTrainerDataByte
+	push hl
+	ld h, a
+	ld l, e
+	call GetMoveIDFromIndex
+PopHLDEBC:
+	pop hl
+	pop de
+	pop bc
+	ret
+
+SkipTrainer:
+; hl = a trainer entry in bank [wTrainerGroupBank]: hl = the next entry.
+; Mons are skipped field by field, since 16-bit species and move bytes can be
+; -1. Preserves bc, de.
+	push bc
+.name
+	call GetNextTrainerDataByte
+	cp "@"
+	jr nz, .name
+	call GetNextTrainerDataByte
+	ld b, a ; trainer type
+	bit TRAINERTYPE_RANDOM_F, b
+	jr z, .mons
+	inc hl ; party size
+	inc hl ; random list number
+.mons
+	call GetNextTrainerDataByte ; level, or -1
+	inc a
+	jr z, .done
+	call SkipTrainerMon
+	jr .mons
+.done
+	pop bc
+	ret
+
+SkipRandomPartyMon:
+; hl = a mon in a RandomPartyLists list: hl = the next mon.
+; The list's mons use the fields of trainer type [wOtherTrainerType].
+; Preserves bc, de.
+	push bc
+	inc hl ; level
+	ld a, [wOtherTrainerType]
+	ld b, a
+	call SkipTrainerMon
+	inc hl ; $fe: end of mon
+	pop bc
+	ret
+
+SkipTrainerMon:
+; hl = a party mon's species (just past its level), b = trainer type:
+; hl = just past the mon's data. Preserves bc, de.
+	push bc
+	ld c, 2 ; species
+	bit TRAINERTYPE_TRAITS_F, b
+	jr z, .no_traits
+	inc c
+	inc c
+.no_traits
+	call .skip_c
+	bit TRAINERTYPE_NICKNAME_F, b
+	jr z, .no_nickname
+.nickname
+	call GetNextTrainerDataByte
+	cp "@"
+	jr nz, .nickname
+.no_nickname
+	ld c, 0
+	bit TRAINERTYPE_DVS_F, b
+	jr z, .no_dvs
+	inc c
+	inc c
+.no_dvs
+	bit TRAINERTYPE_EVS_F, b
+	jr z, .no_evs
+	ld a, NUM_STATS
+	add c
+	ld c, a
+.no_evs
+	bit TRAINERTYPE_ITEM_F, b
+	jr z, .no_item
+	inc c
+.no_item
+	bit TRAINERTYPE_MOVES_F, b
+	jr z, .no_moves
+	ld a, NUM_MOVES * 2
+	add c
+	ld c, a
+.no_moves
+	call .skip_c
+	pop bc
+	ret
+
+.skip_c
+	ld a, c
+	add l
+	ld l, a
+	ret nc
+	inc h
+	ret
+
 ReadTrainerParty:
 	ld a, [wInBattleTowerBattle]
 	bit 0, a
@@ -46,10 +166,7 @@ ReadTrainerParty:
 .skip_trainer
 	dec b
 	jr z, .got_trainer
-.loop
-	call GetNextTrainerDataByte
-	inc a
-	jr nz, .loop
+	call SkipTrainer
 	jr .skip_trainer
 
 .got_trainer
@@ -252,22 +369,19 @@ ReadTrainerPartyPieces:
 	jr z, .not_random
 	call GetNextTrainerDataByte
 	ld [wRandomTrainerNumPokemon], a
-	call GetNextTrainerDataByte
-	ld b, a ; list number, skip this many $ff after bank switch
+	call GetNextTrainerDataByte ; list number
+	ld e, a
+	ld d, 0
+	ld hl, RandomPartyLists
+	add hl, de
+	add hl, de
 	ld a, BANK(RandomPartyLists)
 	ld [wTrainerGroupBank], a
-	ld hl, RandomPartyLists
-.random_skiploop
-	ld a, b
-	and a
-	jr z, .skipdone
-.random_innerskiploop
 	call GetNextTrainerDataByte
-	cp -1
-	jr nz, .random_innerskiploop
-	dec b
-	jr .random_skiploop
-.skipdone
+	ld e, a
+	call GetNextTrainerDataByte
+	ld h, a
+	ld l, e
 	call GetNextTrainerDataByte
 	ld [wRandomTrainerTotalPokemon], a
 	push hl
@@ -290,15 +404,12 @@ ReadTrainerPartyPieces:
 	ld [hl], b
 	pop hl
 	push hl
-	; skip b $fe delimiters
+	; skip b mons
 .random_skiploop2
 	ld a, b
 	and a
 	jr z, .skipdone2
-.random_innerskiploop2
-	call GetNextTrainerDataByte
-	cp $fe
-	jr nz, .random_innerskiploop2
+	call SkipRandomPartyMon
 	dec b
 	jr .random_skiploop2
 .skipdone2
@@ -314,7 +425,7 @@ ReadTrainerPartyPieces:
 	ld [wCurPartyLevel], a
 
 ; species
-	call GetNextTrainerDataByte
+	call GetNextTrainerSpecies
 	ld [wCurPartySpecies], a
 
 ; add to party
@@ -549,7 +660,7 @@ ReadTrainerPartyPieces:
 
 	ld b, NUM_MOVES
 .copy_moves
-	call GetNextTrainerDataByte
+	call GetNextTrainerMove
 	ld [de], a
 	inc de
 	dec b
@@ -712,10 +823,7 @@ ReadPlayerPartyAsTrainerParty:
 .skip_trainer
 	dec b
 	jr z, .got_trainer
-.loop
-	call GetNextTrainerDataByte
-	cp -1
-	jr nz, .loop
+	call SkipTrainer
 	jr .skip_trainer
 .got_trainer
 
@@ -1982,11 +2090,7 @@ GetTrainerName::
 .loop
 	dec b
 	jr z, CopyTrainerName
-
-.skip
-	call GetNextTrainerDataByte
-	cp -1
-	jr nz, .skip
+	call SkipTrainer
 	jr .loop
 
 CopyTrainerName:
@@ -2016,33 +2120,33 @@ SetTrainerBattleLevel:
  	dec a
  	ld c, a
  	ld b, 0
- 	ld hl, TrainerGroups
- 	add hl, bc
- 	add hl, bc
- 	ld a, [hli]
- 	ld h, [hl]
- 	ld l, a
- 
- 	ld a, [wOtherTrainerID]
- 	ld b, a
- .skip_trainer
- 	dec b
- 	jr z, .got_trainer
- .skip_party
- 	ld a, [hli]
- 	cp $ff
- 	jr nz, .skip_party
- 	jr .skip_trainer
- .got_trainer
- 
- .skip_name
- 	ld a, [hli]
- 	cp "@"
- 	jr nz, .skip_name
- 
- 	inc hl
- 	ld a, [hl]
- 	call SetDynamicLevel
+	ld hl, TrainerGroups
+	add hl, bc
+	add hl, bc
+	add hl, bc
+	ld a, [hli]
+	ld [wTrainerGroupBank], a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+
+	ld a, [wOtherTrainerID]
+	ld b, a
+.skip_trainer
+	dec b
+	jr z, .got_trainer
+	call SkipTrainer
+	jr .skip_trainer
+.got_trainer
+
+.skip_name
+	call GetNextTrainerDataByte
+	cp "@"
+	jr nz, .skip_name
+
+	inc hl ; trainer type
+	call GetNextTrainerDataByte ; first mon's level
+	call SetDynamicLevel
  	ld [wCurPartyLevel], a
  	ret
 

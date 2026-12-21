@@ -585,5 +585,6 @@ DEF KRIS EQU __trainer_class__
  	const RANDOMLIST_0
  	const RANDOMLIST_1
  	const RANDOMLIST_2
+DEF NUM_RANDOMLISTS EQU const_value
 
 DEF NUM_TRAINER_CLASSES EQU __trainer_class__ - 1

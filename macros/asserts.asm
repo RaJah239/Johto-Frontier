@@ -44,6 +44,19 @@ MACRO wildmon
 	dw \2
 ENDM
 
+MACRO trmon
+; trainer party mon: \1: level, \2: species
+; with TRAINERTYPE_ITEM_MOVES on one line: \3: item, \4-\7: moves
+	db \1
+	dw \2
+	if _NARG == 7
+		db \3
+		dw \4, \5, \6, \7
+	else
+		assert _NARG == 2, "trmon takes 2 or 7 arguments"
+	endc
+ENDM
+
 MACRO def_grass_wildmons
 ;\1: map id
 	REDEF CURRENT_GRASS_WILDMONS_MAP EQUS "\1"

@@ -11,11 +11,11 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 | Area | Lines | 8-bit lines | Files |
 |---|---|---|---|
 | constants | 80 | 0 | 1 |
-| data | 4331 | 1507 | 336 |
+| data | 4331 | 1121 | 336 |
 | engine | 690 | 621 | 66 |
 | home | 1 | 1 | 1 |
 | maps | 249 | 93 | 41 |
-| **total** | 5351 | 2222 | 445 |
+| **total** | 5351 | 1836 | 445 |
 
 ### By mnemonic (code areas only)
 
@@ -1024,7 +1024,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 |---|---|---|
 | `data/wild/johto_grass.asm` | 1386 | `wildmon` 1386 |
 | `data/wild/swarm_grass.asm` | 546 | `wildmon` 546 |
-| `data/trainers/parties.asm` | 302 | `db` 302 |
+| `data/trainers/parties.asm` | 302 | `trmon` 291, `dw` 11 |
 | `data/moves/moves.asm` | 253 | `move` 253 |
 | `data/pokemon/dex_order_alpha.asm` | 253 | `db` 253 |
 | `data/pokemon/dex_order_new.asm` | 253 | `db` 253 |
@@ -1036,12 +1036,12 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `data/battle/ai/encore_moves.asm` | 60 | `db` 60 |
 | `data/sprites/sprite_mons.asm` | 39 | `db` 39 |
 | `data/pokemon/evos_attacks.asm` | 33 | `db` 33 |
-| `data/trainers/scaled_teams/bugsy1.asm` | 33 | `db` 33 |
+| `data/trainers/scaled_teams/bugsy1.asm` | 33 | `trmon` 33 |
 | `maps/areas/BattlePlaza/asm/BattlePlazaMart.asm` | 33 | `db` 30, `setval` 1, `shinypokepic` 1, `cry` 1 |
 | `data/events/bug_contest_winners.asm` | 30 | `dbw` 30 |
 | `data/events/odd_eggs.asm` | 28 | `db` 28 |
 | `data/decorations/attributes.asm` | 26 | `decoration` 26 |
-| `data/trainers/randomparty.asm` | 26 | `db` 26 |
+| `data/trainers/randomparty.asm` | 26 | `trmon` 13, `dw` 13 |
 | `data/wild/bug_contest_mons.asm` | 22 | `contestmon` 22 |
 | `data/wild/swarm_grass_alt.asm` | 21 | `wildmon` 21 |
 | `data/battle/no_contact_physical_moves.asm` | 20 | `db` 20 |
@@ -1050,7 +1050,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `data/tilesets/gate_collision.asm` | 18 | `tilecoll` 18 |
 | `data/tilesets/mart_collision.asm` | 17 | `tilecoll` 17 |
 | `data/wild/non_wildmon_locations.asm` | 17 | `specialencounter` 14, `casinomon` 3 |
-| `data/trainers/scaled_teams/joey1.asm` | 14 | `db` 14 |
+| `data/trainers/scaled_teams/joey1.asm` | 14 | `trmon` 14 |
 | `maps/cities/NewBarkTown/asm/ElmsLab.asm` | 12 | `pokepic` 3, `cry` 3, `getmonname` 3, `givepoke` 3 |
 | `data/battle/music.asm` | 11 | `db` 11 |
 | `data/tilesets/radio_tower_collision.asm` | 11 | `tilecoll` 11 |
@@ -1058,7 +1058,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `data/battle/ai/sunny_day_moves.asm` | 10 | `db` 10 |
 | `data/pager_system.asm` | 10 | `db` 10 |
 | `data/tilesets/game_corner_collision.asm` | 10 | `tilecoll` 10 |
-| `data/trainers/scaled_teams/falkner1.asm` | 10 | `db` 10 |
+| `data/trainers/scaled_teams/falkner1.asm` | 10 | `trmon` 10 |
 | `data/pokemon/base_stats/mew.asm` | 9 | `db` 1, `tmhm` 1, `flamethrower` 1, `thunderbolt` 1, `ice_beam` 1, `outrage` 1, `rock_slide` 1, `sky_attack` 1, `surf` 1 |
 | `maps/areas/BurnedTower/asm/BurnedTowerB1F.asm` | 9 | `cry` 5, `setval` 3, `loadwildmon` 1 |
 | `maps/areas/RuinsOfAlph/asm/RuinsOfAlphResearchCenter.asm` | 9 | `getmonname` 6, `givepoke` 3 |
@@ -1389,7 +1389,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `data/tilesets/dark_cave_collision.asm` | 1 | `tilecoll` 1 |
 | `data/tilesets/johto_collision.asm` | 1 | `tilecoll` 1 |
 | `data/tilesets/traditional_house_collision.asm` | 1 | `tilecoll` 1 |
-| `data/trainers/scarlet.asm` | 1 | `db` 1 |
+| `data/trainers/scarlet.asm` | 1 | `trmon` 1 |
 | `data/wild/area_special_moves.asm` | 1 | `db` 1 |
 | `maps/areas/DragonShrine/asm/DragonShrine.asm` | 1 | `givepoke` 1 |
 | `maps/areas/LakeOfRage/asm/LakeOfRageMagikarpHouse.asm` | 1 | `setval` 1 |
@@ -1787,7 +1787,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ```
 ROM0: 16234 bytes used / 150 free
-ROMX: 1586913 bytes used / 493855 free in 127 banks
+ROMX: 1588608 bytes used / 492160 free in 127 banks
 SRAM: 32589 bytes used / 179 free in 4 banks
 WRAM0: 4096 bytes used / 0 free
 WRAMX: 28643 bytes used / 29 free in 7 banks
