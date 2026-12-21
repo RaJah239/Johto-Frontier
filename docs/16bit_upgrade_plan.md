@@ -162,7 +162,7 @@ search allocates no IDs). Searches compare indexes. Only code that uses the spec
 | Dex area casino, event and gift lists | Done: `CasinoMons`, `EventWildMons` and `GiftMons` species are `dw`, lists end with `dw -1` (match the 8-bit ROM). Fixed `Pokedex_DetailedArea_eventmons` passing an unset `b` to `AddNTimes` | `pokedex_area_page.asm` `DexArea_IsSpeciesListEnd`, casino and event checks and pages |
 | Bug Contest winners | Done: each contestant's three mons are `dw species, score` (match the 8-bit ROM) | `judging.asm` `ComputeAIContestantScores` |
 | Grand Gauntlet Party Keeper list | Done: `PartyKeeperSpeciesList` is `dw`, ends with `dw -1` (matches the 8-bit ROM) | `BattlePlazaGrandGauntlet.asm` `PickPartyKeeperSpecies` |
-| Other event/gift mons | To do | |
+| Other event/gift mons | Done (left for later phases, by reader): `odd_eggs.asm` and `bad_egg.asm` are whole party structs (Phase 5 storage). The Battle Plaza tutor list (`BattlePlazaMart.asm` `.FullMoveList`) is read straight from ROM by the scrolling menu as `SCROLLINGMENU_ITEMS_QUANTITY` byte pairs, so it changes with the menu (Phase 3, or build an 8-bit list in a WRAM buffer). `SpriteMons`, pager icons, Buena passwords, `MonMenuOptions` field moves and `ld a, SPECIES` in map asm are generic lookups (Phase 3); legendary battle music is battle code (Phase 4) | none |
 
 The wild tables were checked byte-for-byte against the 8-bit ROM (same levels and species on all
 137 maps). `test_16bit_wild.py` covers the nest search and the Pokédex area slot scan. Radio
