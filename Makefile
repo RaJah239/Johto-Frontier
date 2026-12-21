@@ -86,7 +86,7 @@ TEST_PYTHON ?= .venv/bin/python
 
 test: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py
-	$(TEST_PYTHON) -m pytest -q tests/emulator/test_harness.py tests/emulator/test_smoke.py tests/emulator/test_huffman_text.py tests/emulator/test_16bit_tables.py tests/emulator/test_16bit_wild.py tests/emulator/test_16bit_wild_misc.py tests/emulator/test_16bit_wild_radio.py tests/emulator/test_16bit_trainers.py tests/emulator/test_16bit_battle_tower.py tests/emulator/test_16bit_learnsets.py tests/emulator/test_16bit_tmhm.py tests/emulator/test_16bit_battle_anims.py tests/emulator/test_16bit_dex_order.py
+	$(TEST_PYTHON) -m pytest -q tests/emulator/test_harness.py tests/emulator/test_smoke.py tests/emulator/test_huffman_text.py tests/emulator/test_16bit_tables.py tests/emulator/test_16bit_wild.py tests/emulator/test_16bit_wild_misc.py tests/emulator/test_16bit_wild_radio.py tests/emulator/test_16bit_trainers.py tests/emulator/test_16bit_battle_tower.py tests/emulator/test_16bit_learnsets.py tests/emulator/test_16bit_tmhm.py tests/emulator/test_16bit_battle_anims.py tests/emulator/test_16bit_dex_order.py tests/emulator/test_16bit_script_species.py
 
 test-regression: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py

@@ -101,7 +101,7 @@ Route6IlexForestGateLassText:
 	done
 
 Route6IlexForestGateTangelaScript:
-	setval ROSELIA
+	setmonval ROSELIA
 	special SetMonAsSeen
 	reanchormap
 	pokepic ROSELIA

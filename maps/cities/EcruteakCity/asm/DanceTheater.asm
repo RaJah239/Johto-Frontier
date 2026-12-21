@@ -264,7 +264,7 @@ DanceTheaterTutorSurfScript:
 	writetext DanceTheaterTutorSurfText
 	yesorno
 	iffalse .TutorRefused
-	setval SURF
+	setmoveval SURF
 	writetext DanceTheaterTutorSurfClear
 	special MoveTutor
 	ifequal FALSE, .TeachMove
@@ -305,7 +305,7 @@ DanceTheaterFancyPanel:
 		done
 
 DanceTheaterRhydonScript:
-	setval RHYDON
+	setmonval RHYDON
 	special SetMonAsSeen
 	ispokepicsonoroff
 	iftrue .skipthis

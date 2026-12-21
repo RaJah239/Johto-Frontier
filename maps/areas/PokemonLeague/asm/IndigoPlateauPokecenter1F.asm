@@ -221,7 +221,7 @@ IndigoPlateauPokecenter1FCooltrainerMText:
 	done
 
 NatuScript:
-	setval HOOTHOOT
+	setmonval HOOTHOOT
 	special SetMonAsSeen
 	ispokepicsonoroff
 	iftrue .skipthis

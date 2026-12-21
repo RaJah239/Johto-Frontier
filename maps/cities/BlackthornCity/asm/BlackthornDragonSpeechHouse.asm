@@ -34,7 +34,7 @@ BlackthornDragonSpeechHouseGrannyText:
 	done
 
 BlackthornDragonSpeechHouseCharmanderScript:
-	setval CHARMELEON
+	setmonval CHARMELEON
 	special SetMonAsSeen
 	ispokepicsonoroff
 	iftrue .skipthis

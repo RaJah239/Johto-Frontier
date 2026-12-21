@@ -286,6 +286,8 @@ ScriptCommandTable:
 	dw Script_faceplayeropentext         ;
 	dw Script_waitclosetext              ;
 	dw Script_verbosegiveuptothreeitems  ;
+	dw Script_setmonval                  ;
+	dw Script_setmoveval                 ;
 	assert_table_length NUM_EVENT_COMMANDS
 
 Script_faceplayeropentext:
@@ -629,11 +631,7 @@ Script_closewindow:
 	jmp UpdateSprites
 
 Script_pokepic:
-	call GetScriptByte
-	and a
-	jr nz, .ok
-	ld a, [wScriptVar]
-.ok
+	call GetScriptSpecies
 	ld [wCurPartySpecies], a
 	farjp Pokepic
 
@@ -1017,15 +1015,36 @@ Script_warpsound:
 	jmp PlaySFX
 
 Script_cry:
-	call GetScriptByte
-	push af
-	call GetScriptByte
-	pop af
-	and a
-	jr nz, .ok
-	ld a, [wScriptVar]
-.ok
+	call GetScriptSpecies
 	jmp PlayMonCry
+
+Script_setmonval:
+	call GetScriptWordHL
+	call GetPokemonIDFromIndex
+	ld [wScriptVar], a
+	ret
+
+Script_setmoveval:
+	call GetScriptWordHL
+	call GetMoveIDFromIndex
+	ld [wScriptVar], a
+	ret
+
+GetScriptSpecies:
+; Read a 16-bit species index from the script; out: a = its ID (index 0: wScriptVar)
+	call GetScriptWordHL
+	ld a, h
+	or l
+	ld a, [wScriptVar]
+	ret z
+	jmp GetPokemonIDFromIndex
+
+GetScriptWordHL:
+	call GetScriptByte
+	ld l, a
+	call GetScriptByte
+	ld h, a
+	ret
 
 GetScriptObject:
 	and a ; PLAYER?
@@ -1366,7 +1385,7 @@ Script_loadtemptrainer:
 Script_loadwildmon:
 	ld a, (1 << 7)
 	ld [wBattleScriptFlags], a
-	call GetScriptByte
+	call GetScriptSpecies
 	ld [wTempWildMonSpecies], a
 	call GetScriptByte
 	ld [wCurPartyLevel], a
@@ -1790,11 +1809,7 @@ Script_checkver:
 	db GS_VERSION
 
 Script_getmonname:
-	call GetScriptByte
-	and a
-	jr nz, .gotit
-	ld a, [wScriptVar]
-.gotit
+	call GetScriptSpecies
 	ld [wNamedObjectIndex], a
 	call GetPokemonName
 	ld de, wStringBuffer1
@@ -2074,9 +2089,11 @@ Script_checktime:
 	ret
 
 Script_checkpoke:
+	call GetScriptSpecies
+	ld b, a
 	xor a
 	ld [wScriptVar], a
-	call GetScriptByte
+	ld a, b
 	ld hl, wPartySpecies
 	call IsInByteArray
 	ret nc
@@ -2085,10 +2102,10 @@ Script_checkpoke:
 	ret
 
 Script_checkpokelevel:
+	call GetScriptSpecies
+	ld c, a ; species
 	xor a
 	ld [wScriptVar], a
-	call GetScriptByte
-	ld c, a ; species
 	call GetScriptByte
 	ld d, a ; min level
 	ld hl, wPartySpecies
@@ -2173,7 +2190,7 @@ Script_checkphonecall:
 	ret
 
 Script_givepoke:
-	call GetScriptByte
+	call GetScriptSpecies
 	ld [wCurPartySpecies], a
 	call GetScriptByte
 	ld [wCurPartyLevel], a
@@ -2200,11 +2217,11 @@ Script_givepoke:
 Script_giveegg:
 ; if no room in the party, return 0 in wScriptVar; else, return 2
 
+	call GetScriptSpecies
+	ld [wCurPartySpecies], a
 	xor a ; PARTYMON
 	ld [wScriptVar], a
 	ld [wMonType], a
-	call GetScriptByte
-	ld [wCurPartySpecies], a
 	call GetScriptByte
 	ld [wCurPartyLevel], a
 	farcall GiveEgg

@@ -35,7 +35,7 @@ BattlePlazaMartNatureChangerScript:
 
 BattlePlazaMartPorygonPCScript:
     faceplayer
-    setval PORYGON
+    setmonval PORYGON
     special SetMonAsSeen
     ispokepicsonoroff
     iftrue .skipthis

@@ -297,13 +297,13 @@ ENDM
 	const checkpoke_command ; $2c
 MACRO checkpoke
 	db checkpoke_command
-	db \1 ; pkmn
+	dw \1 ; pkmn
 ENDM
 
 	const checkpokelevel_command ; $2d
 MACRO checkpokelevel
 	db checkpokelevel_command
-	db \1 ; pkmn
+	dw \1 ; pkmn
 	db \2 ; level
 ENDM
 
@@ -317,7 +317,7 @@ MACRO givepoke
 		givepoke \1, \2, \3, TRUE, \4, \5
 	else
 		db givepoke_command
-		db \1 ; pokemon
+		dw \1 ; pokemon
 		db \2 ; level
 		db \3 ; item
 		db \4 ; trainer
@@ -331,7 +331,7 @@ ENDM
 	const giveegg_command ; $2f
 MACRO giveegg
 	db giveegg_command
-	db \1 ; pkmn
+	dw \1 ; pkmn
 	db \2 ; level
 ENDM
 
@@ -460,7 +460,7 @@ ENDM
 	const getmonname_command ; $41
 MACRO getmonname
 	db getmonname_command
-	db \2 ; pokemon
+	dw \2 ; pokemon (0: wScriptVar)
 	db \1 ; string_buffer
 ENDM
 
@@ -594,7 +594,7 @@ ENDM
 	const pokepic_command ; $57
 MACRO pokepic
 	db pokepic_command
-	db \1 ; pokemon
+	dw \1 ; pokemon (0: wScriptVar)
 ENDM
 
 	const closepokepic_command ; $58
@@ -630,7 +630,7 @@ ENDM
 	const loadwildmon_command ; $5e
 MACRO loadwildmon
 	db loadwildmon_command
-	db \1 ; pokemon
+	dw \1 ; pokemon
 	db \2 ; level
 ENDM
 
@@ -867,7 +867,7 @@ ENDM
 	const cry_command ; $85
 MACRO cry
 	db cry_command
-	dw \1 ; cry_id
+	dw \1 ; pokemon (0: wScriptVar)
 ENDM
 
 	const playsound_command ; $86
@@ -1245,6 +1245,20 @@ MACRO verbosegiveuptothreeitems
 	db \1 ; item (or ITEM_FROM_MEM)
 ENDM
 
+	const setmonval_command
+MACRO setmonval
+; wScriptVar = the 8-bit ID of species \1 (a 16-bit index)
+	db setmonval_command
+	dw \1 ; pokemon
+ENDM
+
+	const setmoveval_command
+MACRO setmoveval
+; wScriptVar = the 8-bit ID of move \1 (a 16-bit index)
+	db setmoveval_command
+	dw \1 ; move
+ENDM
+
 MACRO showdefensiveability
 	ld b, BANK(\1)
 	ld de, \1
@@ -1509,14 +1523,14 @@ ENDM
 MACRO overworldmon
 ; Show a Pokemon's picture while its cry plays, marking it as seen.
 ; Returns to the caller, so text can follow.
-	setval \1
+	setmonval \1
 	callstd OverworldMonScript
 ENDM
 
 MACRO wildpokepic
 ; The pokepic of a wild mon about to be battled: its DVs are rolled now, so
 ; it shows in its shiny colours if it's going to be shiny.
-	setval \1
+	setmonval \1
 	callasm PrerollWildPokepic
 	pokepic 0
 ENDM

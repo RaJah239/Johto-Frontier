@@ -109,21 +109,21 @@ GoldenrodCityMoveTutorScript:
 		done
 
 .Flamethrower:
-	setval MT01_MOVE
+	setmoveval MT01_MOVE
 	writetext GoldenrodCityMoveTutorMoveText
 	special MoveTutor
 	ifequal FALSE, .TeachMove
 	sjump .Cancel
 
 .Thunderbolt:
-	setval MT02_MOVE
+	setmoveval MT02_MOVE
 	writetext GoldenrodCityMoveTutorMoveText
 	special MoveTutor
 	ifequal FALSE, .TeachMove
 	sjump .Cancel
 
 .IceBeam:
-	setval MT03_MOVE
+	setmoveval MT03_MOVE
 	writetext GoldenrodCityMoveTutorMoveText
 	special MoveTutor
 	ifequal FALSE, .TeachMove
