@@ -201,7 +201,7 @@ GrandGauntletGiveUpPenalty:
 ; gets their own bag back, exactly as it was when the run started.
 	; 1. one level-50 Feebas in slot 1 and nothing else
 	call ResetPartyToEmpty
-	ld a, FEEBAS
+	ldspecies FEEBAS
 	ld [wCurPartySpecies], a
 	ld a, GG_GIVE_UP_FEEBAS_LEVEL
 	ld [wCurPartyLevel], a

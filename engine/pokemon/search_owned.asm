@@ -3,17 +3,17 @@ BeastsCheck:
 ; They must exist in either party or PC, and have the player's OT and ID.
 ; Return the result in wScriptVar.
 
-	ld a, RAIKOU
+	ldspecies RAIKOU
 	ld [wScriptVar], a
 	call CheckOwnMonAnywhere
 	jr nc, .notexist
 
-	ld a, ENTEI
+	ldspecies ENTEI
 	ld [wScriptVar], a
 	call CheckOwnMonAnywhere
 	jr nc, .notexist
 
-	ld a, SUICUNE
+	ldspecies SUICUNE
 	ld [wScriptVar], a
 	call CheckOwnMonAnywhere
 	jr nc, .notexist

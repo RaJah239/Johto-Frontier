@@ -6,7 +6,7 @@ GiveShuckle:
 	ld [wMonType], a
 
 ; Level 15 Shuckle.
-	ld a, SHUCKLE
+	ldspecies SHUCKLE
 	ld [wCurPartySpecies], a
 	ld a, 15
 	ld [wCurPartyLevel], a

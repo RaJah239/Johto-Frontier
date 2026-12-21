@@ -497,7 +497,7 @@ MoveDetailsMenu_PreviewMove:
 	call Textbox
 	ld a, WILD_BATTLE
 	ld [wBattleMode], a
-	ld a, SMEARGLE
+	ldspecies SMEARGLE
 	ld [wBattleMonSpecies], a
 	ld [wEnemyMonSpecies], a
 	ld [wTempBattleMonSpecies], a

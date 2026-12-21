@@ -1,5 +1,6 @@
 HoOhChamber:
-	ld b, HO_OH ; is Ho-oh in the party?
+	ldspecies HO_OH
+	ld b, a ; is Ho-oh in the party?
 	farcall _FindPartyMonThatSpecies
 	ret z ; if not, we're done
 	ld de, EVENT_WALL_OPENED_IN_HO_OH_CHAMBER

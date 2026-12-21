@@ -56,7 +56,7 @@ _ViewUnown:
 	call .UpdateUnownFrontpic
 	call WaitBGMap
 
-	ld a, UNOWN
+	ldspecies UNOWN
 	ld [wCurPartySpecies], a
 	xor a
 	ld [wTempMonUnownForm], a ; not shiny
@@ -125,7 +125,7 @@ _ViewUnown:
 	jr z, .vacant
 	inc a
 	ld [wUnownLetter], a
-	ld a, UNOWN
+	ldspecies UNOWN
 	ld [wCurPartySpecies], a
 	xor a
 	ld [wBoxAlignment], a

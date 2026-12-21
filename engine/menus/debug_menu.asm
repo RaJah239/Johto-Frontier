@@ -530,7 +530,8 @@ DebugUnlockUnownDex::
 	ld a, UNOWN_A
 	ld [wFirstUnownSeen], a
 .first_seen
-	ld a, UNOWN - 1
+	ldspecies UNOWN
+	dec a
 	jmp SetSeenAndCaughtMon
 
 DebugGiveMon::

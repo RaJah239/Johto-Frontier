@@ -412,7 +412,7 @@ FlyFunction_InitGFX:
 	and a
 	ld a, [hl]
 	jr z, .got_species
-	ld a, PIDGEOT
+	ldspecies PIDGEOT
 	ld [wCurPartySpecies], a ; the icon colour comes from it
 
 .got_species

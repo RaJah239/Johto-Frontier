@@ -3234,7 +3234,7 @@ TownMapMon:
 	and a
 	ld a, [hl]
 	jr z, .got_species
-	ld a, PIDGEOT
+	ldspecies PIDGEOT
 
 .got_species
 	ld [wTempIconSpecies], a

@@ -129,6 +129,14 @@ MACRO ldanim
 	ld a, LOW(\1)
 ENDM
 
+MACRO ldspecies
+; a = the 8-bit ID of species \1; preserves bc, de, hl (not the flags)
+	push hl
+	ld hl, \1
+	call GetPokemonIDFromIndex
+	pop hl
+ENDM
+
 MACRO cphl16
 ; z if hl == \1 (a 16-bit index); clobbers a
 	ld a, l

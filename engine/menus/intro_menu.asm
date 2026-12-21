@@ -15,7 +15,7 @@ AboutSpeech:
 	; prepare for sprite display
 	ld c, 15
 	call FadeToWhite
-	ld a, SMEARGLE ; change this to show a different pokemon
+	ldspecies SMEARGLE ; change this to show a different pokemon
 	ld [wCurSpecies], a
 	ld [wCurPartySpecies], a
 	call GetBaseData
@@ -563,7 +563,7 @@ else
 	call FadeToWhite
 	call ClearTilemap
 
-	ld a, WOOPER
+	ldspecies WOOPER
 	ld [wCurSpecies], a
 	ld [wCurPartySpecies], a
 	call GetBaseData
@@ -654,7 +654,7 @@ OakText1Min:
 OakText2:
 	text_far _OakText2
 	text_asm
-	ld a, WOOPER
+	ldspecies WOOPER
 	call PlayMonCry
 	call WaitSFX
 	ld hl, OakText3
@@ -663,7 +663,7 @@ OakText2:
 OakText2Min:
 	text_far _OakText2Min
 	text_asm
-	ld a, WOOPER
+	ldspecies WOOPER
 	call PlayMonCry
 	call WaitSFX
 	ld hl, OakText3

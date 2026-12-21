@@ -3950,7 +3950,7 @@ Pokedex_LoadUnownFrontpicTiles:
 	ld a, b
 	inc a
 	ld [wUnownLetter], a
-	ld a, UNOWN
+	ldspecies UNOWN
 	ld [wCurPartySpecies], a
 	call GetBaseData
 	ld de, vTiles2 tile $00
