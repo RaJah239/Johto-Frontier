@@ -615,6 +615,9 @@ NEXTU
 wAIScratch::
 ; FindForcedReplacementInOTParty keeps the move structs here while the
 ; switch-in picker scans the parties
+; ShouldAIBoost keeps the move it decides for in wAIBoostMove (AI_Smart never
+; runs inside the switch-in picker or the matchup sim)
+wAIBoostMove::
 wSwitchInSavedEnemyMove:: ds MOVE_LENGTH
 wSwitchInSavedPlayerMove:: ds MOVE_LENGTH
 

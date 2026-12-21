@@ -1132,6 +1132,53 @@ def test_ai_heal_thresholds(town_state, move, hp, toxic, score):
     assert ai_layer_score(town_state, "AI_Smart_Heal", setup, move=move) == score
 
 
+def should_ai_boost(town_state, setup, move=SWORDS_DANCE):
+    """ShouldAIBoost's carry, and the move left in wEnemyMoveStruct."""
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wEnemyMonItem", b"\x00")
+        game.write("wLastPlayerMove", b"\x00")
+        game.write("wPlayerSubStatus3", b"\x00")
+        game.write("wPlayerSubStatus4", b"\x00")
+        game.write("wEnemyMonMoves", bytes((move, TACKLE, 0, 0)))
+        setup(game)
+        call_rom_routine(game, "AIGetEnemyMove", a=move)
+        call_rom_routine(game, "ShouldAIBoost", hl=game.symbol("wEnemyAIMoveScores")[1])
+        carry = bool(game.gb.register_file.F & 0x10)
+        return carry, game.read("wEnemyMoveStruct")[0]
+
+
+def test_should_ai_boost_keeps_the_move_struct(town_state):
+    # At +1 Attack against a special attacker it checks the mutual 2HKO,
+    # which loads Tackle into wEnemyMoveStruct: the caller's move must be back.
+    def setup(game):
+        game.write("wEnemyAtkLevel", b"\x08")
+        game.write("wBattleMonAttack", b"\x00\x0a")
+        game.write("wBattleMonSpclAtk", b"\x00\x32")
+        set_hp(game, "wBattleMon", 999, 999)
+        game.write("wBattleMonMoves", bytes((GROWL, 0, 0, 0)))
+    _, move = should_ai_boost(town_state, setup)
+    assert move == SWORDS_DANCE
+
+
+@pytest.mark.parametrize("sleep, boost", [(1, False), (2, False), (3, True)])
+def test_should_ai_boost_while_player_sleeps_long_enough(town_state, sleep, boost):
+    # The player moves first and could 2HKO it: it boosts only while the
+    # player sleeps for more than its next two turns.
+    def setup(game):
+        game.write("wEnemyAtkLevel", b"\x07")
+        game.write("wEnemySAtkLevel", b"\x07")
+        game.write("wBattleMonStatus", bytes((sleep,)))
+        game.write("wBattleMonSpeed", b"\x00\xc8")
+        game.write("wEnemyMonSpeed", b"\x00\x0a")
+        set_hp(game, "wEnemyMon", 1, 100)
+        game.write("wBattleMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wBattleMonPP", b"\x10\x00\x00\x00")
+    carry, _ = should_ai_boost(town_state, setup)
+    assert carry == boost
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

@@ -566,6 +566,17 @@ DoesAIOutSpeedPlayer:
 ; generally don't boost if player will just KO anyway
 ; returns carry if the AI can boost
 ShouldAIBoost:
+; its KO checks load other moves into wEnemyMoveStruct: put this one back
+	ld a, [wEnemyMoveStruct + MOVE_ANIM]
+	ld [wAIBoostMove], a
+	call .Decide
+	push af
+	ld a, [wAIBoostMove]
+	call AIGetEnemyMove
+	pop af
+	ret
+
+.Decide:
 	call IsAttackMaxed
 	jmp c, .dont_boost
 	call IsSpecialAttackMaxed
@@ -672,7 +683,7 @@ ShouldAIBoost:
 .player_moves_first
 ; does the boost increase speed,
 ; these moves are treated differently
-	ld a, [wEnemyMoveStruct + MOVE_ANIM]
+	ld a, [wAIBoostMove]
 	cp DRAGON_DANCE
 	jr z, .enemy_moves_first
 	cp QUIVER_DANCE
@@ -699,10 +710,12 @@ ShouldAIBoost:
 	ld b, 2
 
 .check_sleep
+; boost while the player sleeps for more than those turns
 	ld a, [wBattleMonStatus]
 	and SLP_MASK
 	cp b
-	jr nz, .boost
+	jr z, .keep_going
+	jr nc, .boost
 
 .keep_going
 ; is the player behind a sub, if so don't boost, just attack
@@ -736,7 +749,7 @@ ShouldAIBoost:
 
 	ld a, [wLastPlayerMove]
 	and a
-	jr z, .not_healing_last_move
+	jr z, .dont_boost
 	call AIGetPlayerMove
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
 	cp EFFECT_HEAL
@@ -746,14 +759,15 @@ ShouldAIBoost:
 	cp EFFECT_SLACK_OFF
 	jr z, .check_2HKO_at_max_HP
 
-.not_healing_last_move
-    ld a, [wBattleHasJustStarted]
-    and a
-    jr nz, .dont_boost
+; the player's last move set it up: boost back
+	ld a, [wBattleHasJustStarted]
+	and a
+	jr nz, .dont_boost
 
 	push hl
 	push de
 	push bc
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
 	ld hl, BoostingMoveEffects
 	call IsInByteArray
 	pop bc

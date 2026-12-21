@@ -90,7 +90,8 @@ Each kind of move gets its own check. The main ones:
   - it won't boost while you can force it out (Roar, Whirlwind, Haze, Reset Stats) or when you're behind a Substitute
   - it stops boosting once it's at +2, or when it and you could each knock the other out in two hits
   - past +2 it only keeps going while you're boosting too, and never once its attacking stat is at +6 (Calm Mind and Quiver Dance stop at +6 Sp. Atk, Bulk Up at +6 Attack) or it can already knock you out in two hits
-  - it may set up while you're asleep for long enough
+  - it may set up while you're asleep for more turns than you'd need to hit it (one if it's faster, two if you are)
+  - when you set up last turn (Swords Dance, Calm Mind, Substitute…) and it can't knock you out in two hits, it usually boosts back
   - never with Contrary
 - **Status moves:**
   - Sleep, paralysis, burn, Toxic and confusion are avoided if you can't get that status (Serenity, Leaf Guard in the sun, your type) or are behind a Substitute or Safeguard
