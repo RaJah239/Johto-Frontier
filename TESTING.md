@@ -59,7 +59,8 @@ level-up move checks and `GetRemindableMoves` against it, and the egg move lists
 `GetBattleAnimEntry` for every move and special animation ID (-1 down) and checks the script it points at. `test_16bit_dex_order.py` runs
 `Pokedex_OrderMonsByMode` in each mode against the dex order tables, with all and some mons seen. `test_16bit_script_species.py` calls the script command handlers that take a
 16-bit species or move (`setmonval`, `setmoveval`, `loadwildmon`, `checkpoke`, `checkpokelevel`, `getmonname`). `test_16bit_npc_trades.py` checks `GetTradeAttr`, `GetTradeMonNames`, `DoNPCTrade`
-and the Pokedex trade check and page against the parsed NPC trade table.
+and the Pokedex trade check and page against the parsed NPC trade table. `test_16bit_event_mons.py` checks the Pokedex casino, event and gift
+mon lists through their area checks and pages.
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test
 if a push writes below `wWindowStack`. That boundary is the 16-bit tables in WRAM bank 7.

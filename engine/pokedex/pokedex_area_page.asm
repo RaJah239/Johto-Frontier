@@ -1269,18 +1269,15 @@ Dex_Check_casino:
 	inc hl
 	inc hl ; pointing to casino mon species
 .loop ; for johto casino
-	ld a, BANK(CasinoMons)
-	call GetFarByte
-	cp -1
+	call DexArea_IsSpeciesListEnd
 	jr z, .notfound
-	; we arent at the end yet, so this byte is the species
-	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
-	ld a, [wCurSpecies] ; current pokedex entry species
-	cp c
+	; we arent at the end yet, so this is the species
+	ld a, BANK(CasinoMons)
+	call FarIsCurSpeciesAtHL
 	jr z, .found
-	; species didnt match, inc hl by 3, need to check for -1
-.loop_b	
-	ld de, 3 ; size of casinomon entry, 3 bytes
+	; species didnt match, inc hl by 4, need to check for -1
+.loop_b
+	ld de, 4 ; size of casinomon entry, 4 bytes
 	add hl, de
 	jr .loop
 .found
@@ -1308,18 +1305,15 @@ Pokedex_DetailedArea_casino:
 ; johto casino
 	ld hl, CasinoMons + 2 ; ptr to 1st johto casinomon species
 .johto_loop
-	ld a, BANK(CasinoMons)
-	call GetFarByte
-	cp -1
+	call DexArea_IsSpeciesListEnd
 	jr z, .donedone
-	; we arent at the end yet, so this byte is the species
-	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
-	ld a, [wCurSpecies] ; current pokedex entry species
+	; we arent at the end yet, so this is the species
+	ld a, BANK(CasinoMons)
+	call FarIsCurSpeciesAtHL
 	ld de, CasinoMons ; johto casino map_id
-	cp c
 	call z, Print_casinomon
-	; inc hl by 3, need to check for -1
-	ld de, 3 ; size of casinomon entry, 3 bytes
+	; inc hl by 4, need to check for -1
+	ld de, 4 ; size of casinomon entry, 4 bytes
 	add hl, de
 	jr .johto_loop
 .donedone
@@ -1356,6 +1350,7 @@ Print_casinomon:
 	
 	pop hl ; current casinomon species ptr
 	push hl ; current casinomon species ptr
+	inc hl
 	inc hl ; pointing to coins ptr
 	ld a, BANK(CasinoMons)
 	call GetFarWord ; hl contains coins
@@ -1636,23 +1631,33 @@ Dex_Print_TradeMon_Info:
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; NPC TRADES END ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; EVENT MONS ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+; in: hl = a 16-bit species index in CasinoMons, EventWildMons or GiftMons
+; out: z if it is the -1 list end; preserves bc, de, hl
+DexArea_IsSpeciesListEnd:
+	assert BANK(CasinoMons) == BANK(EventWildMons) && BANK(GiftMons) == BANK(EventWildMons)
+	push hl
+	ld a, BANK(EventWildMons)
+	call GetFarWord
+	ld a, h
+	and l
+	inc a
+	pop hl
+	ret
+
 Dex_Check_eventmons:
 ; EventWildMons or GiftMons in 'hl'
 ; return zero in 'a' if found, else 1 in 'a'
 	; species, EVENT_FLAG, map_id, blurb string ptr
 	; ends with -1
 .loop
-	ld a, BANK(EventWildMons)
-	call GetFarByte ; will be -1 at the end, otherwise it's the % chance to encounter
-	cp -1
+	call DexArea_IsSpeciesListEnd
 	jr z, .notfound
-	; we arent at the end yet, so this byte is the species
-	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
-	ld a, [wCurSpecies] ; current pokedex entry species
-	cp c
+	; we arent at the end yet, so this is the species
+	ld a, BANK(EventWildMons)
+	call FarIsCurSpeciesAtHL
 	jr z, .found
-	; species didnt match, inc hl by 7, need to check for -1
-	ld de, 7 ; size of specialencounter entry, 7 bytes
+	; species didnt match, inc hl by 8, need to check for -1
+	ld de, 8 ; size of specialencounter entry, 8 bytes
 	add hl, de
 	jr .loop
 .found
@@ -1664,28 +1669,26 @@ Dex_Check_eventmons:
 
 Pokedex_DetailedArea_eventmons:
 	; 'hl' is EventWildMons/GiftMons
-	ld c, 7 ; specialencounter is 7 bytes, need to check for -1
+	ld bc, 8 ; specialencounter is 8 bytes, need to check for -1
 	ld a, [wPokedexStatus] ; wildmon index
 	call AddNTimes
-.loop	
-	ld a, BANK(EventWildMons)
-	call GetFarByte ; will be -1 at the end, otherwise it's the species
-	cp -1
+.loop
+	call DexArea_IsSpeciesListEnd
 	jr z, .donedone
 
-	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
-	ld a, [wCurSpecies] ; current pokedex entry species
-	cp c
+	ld a, BANK(EventWildMons)
+	call FarIsCurSpeciesAtHL
 	jr z, .found
-.notfound	
-	; species didnt match, inc hl by 7, need to check for -1
-	ld de, 7 ; size of specialencounter entry, 7 bytes
+.notfound
+	; species didnt match, inc hl by 8, need to check for -1
+	ld de, 8 ; size of specialencounter entry, 8 bytes
 	add hl, de ; pointing to next species byte
 	call DexArea_IncWildMonIndex
 	jr .loop
 
 .found
 	; check event flag
+	inc hl
 	inc hl ; now pointing to event flag
 	push hl ; pointing to event flag constant
 	ld a, BANK(EventWildMons)
