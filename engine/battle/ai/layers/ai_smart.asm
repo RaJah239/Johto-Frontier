@@ -183,9 +183,9 @@ AI_Smart_EffectHandlers:
 AI_Smart_KingsShield:
 ; discourage if the we already used Protecting move
 	ld a, [wCurEnemyMove]
-	cp PROTECT
+	cpmove PROTECT
 	jr z, .discourage
-    cp KINGS_SHIELD
+    cpmove KINGS_SHIELD
 	jr z, .discourage
 
 ; In defense mode, still protect an existing Substitute or gain recovery.
@@ -267,7 +267,7 @@ AI_ShouldSetSubBeforeProtect:
 	jr nc, .no
 	call DoesEnemyHaveChoiceItem
 	jr c, .no
-	ld a, SUBSTITUTE
+	ldmove SUBSTITUTE
 	call AI_HasUsableMove
 	jr nc, .no
 	call AI_ProtectGetsRecovery
@@ -395,7 +395,7 @@ AI_ProtectGetsRecovery:
 AI_Smart_StaticDamage:
 ; don't use Seismic Toss on Ghost-types
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp SEISMIC_TOSS
+	cpmove SEISMIC_TOSS
 	ret nz
 
 	; unless it has Scrappy
@@ -430,7 +430,7 @@ AI_Smart_HitAndSwitch:
 	ret z
 
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp VOLT_SWITCH
+	cpmove VOLT_SWITCH
 	jr nz, .check_damage_race
 
 ; do not volt switch into ground-types
@@ -1458,7 +1458,7 @@ AI_Smart_BurnTarget:
 	pop hl
 	ret nc
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp FLAMETHROWER
+	cpmove FLAMETHROWER
 	ret nz
 	call IsPlayerPhysicalOrSpecial
 	ret nc
@@ -1548,7 +1548,7 @@ AI_Smart_ParalyzeTarget:
 
 	; check move
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp THUNDERBOLT
+	cpmove THUNDERBOLT
 	ret nz
 
 	; if slower
@@ -1685,7 +1685,7 @@ AI_Smart_Sleep:
 
 ; check if the move is Lovely Kiss
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp LOVELY_KISS
+	cpmove LOVELY_KISS
 	jr z, .useMove
 
 .notLovelyKiss
@@ -2069,7 +2069,7 @@ AI_Smart_Heal:
 
 	; Rest needs special handling
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp REST
+	cpmove REST
 	jr nz, .not_rest_heal
 
 	; Don't Rest if player can 3HKO from max HP
@@ -2544,14 +2544,14 @@ AI_Smart_Paralyze:
 	ld hl, SerenityPokemon_AI
 	call IsInAbilityList
 	pop hl
-	jr c, .discourage
+	jmp c, .discourage
 ; or Leaf Guard pokemon in the sun
 	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
-	jr c, .discourage
+	jmp c, .discourage
 
 ; never use Thunder Wave against Ground types
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp THUNDER_WAVE
+	cpmove THUNDER_WAVE
 	jr nz, .not_thunder_wave
 	ld a, [wBattleMonType1]
 	cp GROUND
@@ -2568,9 +2568,9 @@ AI_Smart_Paralyze:
 
 ; Prioritize Thunder Wave and Stun Spore whenever the enemy is slower
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp THUNDER_WAVE
+	cpmove THUNDER_WAVE
 	jr z, .prioritize_tw_ss
-	cp STUN_SPORE
+	cpmove STUN_SPORE
 	jr nz, .not_tw_ss_slower
 .prioritize_tw_ss
 	rept 20
@@ -2646,10 +2646,10 @@ AI_Smart_Substitute:
 	jmp c, .discourage
 
 ; Set up the Substitute before protecting when the combo is usable.
-	ld a, PROTECT
+	ldmove PROTECT
 	call AI_HasUsableMove
 	jr c, .try_combo
-	ld a, KINGS_SHIELD
+	ldmove KINGS_SHIELD
 	call AI_HasUsableMove
 	jr nc, .usual_checks
 .try_combo
@@ -2844,7 +2844,7 @@ AI_Smart_Encore:
 	push hl
 	ld a, [wLastPlayerCounterMove]
 	ld hl, EncoreMoves
-	call IsInByteArray
+	call IsInMoveList
 	pop hl
 	jr nc, .discourage
 
@@ -3044,7 +3044,7 @@ AI_Smart_Flinch:
 ; Preempt: Iron Head (Blastoise) and Zen Headbutt (Drowzee, Hypno) get
 ; priority, so score them like any other priority hit.
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp IRON_HEAD
+	cpmove IRON_HEAD
 	jr nz, .not_iron_head
 	ld a, [wEnemyMonSpecies]
 	push hl
@@ -3055,7 +3055,7 @@ AI_Smart_Flinch:
 	jr .not_preempt_move
 
 .not_iron_head
-	cp ZEN_HEADBUTT
+	cpmove ZEN_HEADBUTT
 	jr nz, .not_preempt_move
 	ld a, [wEnemyMonSpecies]
 	push hl
@@ -3120,7 +3120,7 @@ AI_Smart_GaleWingsHeal:
 ; than the player, neither side can KO this turn (if it can, it attacks) and
 ; it can 2HKO the player (a close race, where moving first wins it).
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp REST
+	cpmove REST
 	jr z, .no
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_HEAL
@@ -3392,14 +3392,14 @@ AI_SecondaryStatusIsSure:
 ; Carry if the enemy's move is sure to give its status: Flamethrower from a
 ; Kindle mon, Thunderbolt from a Sure Shock mon. Preserves hl.
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp FLAMETHROWER
+	cpmove FLAMETHROWER
 	jr nz, .not_flamethrower
 	push hl
 	call AI_EnemyHasKindle
 	pop hl
 	ret
 .not_flamethrower
-	cp THUNDERBOLT
+	cpmove THUNDERBOLT
 	jr nz, .no
 	push hl
 	call AI_EnemyHasSureShock
@@ -3517,7 +3517,7 @@ AI_Smart_Disable:
 	push hl
 	ld a, [wLastPlayerCounterMove]
 	ld hl, UsefulMoves
-	call IsInByteArray
+	call IsInMoveList
 	pop hl
 	jr nc, .notencourage
 	dec [hl]
@@ -3774,9 +3774,9 @@ AI_Smart_Curse:
 AI_Smart_Protect:
 ; consecutive Protect or King's Shield would fail
 	ld a, [wCurEnemyMove]
-	cp PROTECT
+	cpmove PROTECT
 	jr z, .greatly_discourage
-	cp KINGS_SHIELD
+	cpmove KINGS_SHIELD
 	jr z, .greatly_discourage
 
 ; set up Substitute first when it is safe and protection is not healing us
@@ -4121,9 +4121,9 @@ AI_Smart_Snow:
 	pop hl
 	ret
 
-.GoodSnowMoves
-	db BLIZZARD
-	db -1 ; end
+.GoodSnowMoves:
+	dw BLIZZARD
+	dw -1 ; end
 
 AI_Smart_Rollout:
 ; Rollout
@@ -4249,7 +4249,7 @@ AI_Smart_Attract:
 AI_Smart_Earthquake:
 ; Greatly encourage this move if the player is underground and the enemy is faster.
 	ld a, [wLastPlayerCounterMove]
-	cp DIG
+	cpmove DIG
 	ret nz
 
 	ld a, [wPlayerSubStatus3]
@@ -4740,7 +4740,7 @@ endr
 AI_Smart_Gust:
 ; Greatly encourage this move if the player is flying and the enemy is faster.
 	ld a, [wLastPlayerCounterMove]
-	cp FLY
+	cpmove FLY
 	ret nz
 
 	ld a, [wPlayerSubStatus3]

@@ -203,7 +203,7 @@ AI_PlanSwitch::
 	call AI_FindTeleportSlot
 	ld a, c
 	ld [wCurEnemyMoveNum], a
-	ld a, TELEPORT
+	ldmove TELEPORT
 	ld [wCurEnemyMove], a
 	ret
 
@@ -243,7 +243,7 @@ AI_FindTeleportSlot:
 	ld b, 0
 	add hl, bc
 	ld a, [hl]
-	cp TELEPORT
+	cpmove TELEPORT
 	jr z, .found
 	inc c
 	ld a, c
@@ -255,7 +255,7 @@ AI_FindTeleportSlot:
 
 .found
 	ld a, [wEnemyDisabledMove]
-	cp TELEPORT
+	cpmove TELEPORT
 	jr z, .no
 	ld hl, wEnemyMonPP
 	add hl, bc

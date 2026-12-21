@@ -14,7 +14,9 @@ ApplyWildAreaSpecialMove::
 	call GetWorldMapLocation
 	ld d, a ; current landmark
 	ld a, [wCurPartySpecies]
-	ld e, a ; wild species
+	call GetPokemonIndexFromID
+	ld b, h
+	ld c, l ; bc = wild species index
 
 	ld hl, WildAreaSpecialMoves
 .loop
@@ -22,16 +24,23 @@ ApplyWildAreaSpecialMove::
 	cp -1
 	ret z
 	cp d
-	jr nz, .skip_entry
+	jr nz, .skip_species
 	ld a, [hli]
-	cp e
-	jr nz, .next_entry
-	ld b, [hl] ; b = special move
+	cp c
+	jr nz, .skip_species_high
+	ld a, [hli]
+	cp b
+	jr nz, .skip_move
+	call GetMoveIDFromHL
+	ld b, a ; b = special move
 	jr .apply_move
 
-.skip_entry
+.skip_species
 	inc hl
-.next_entry
+.skip_species_high
+	inc hl
+.skip_move
+	inc hl
 	inc hl
 	jr .loop
 

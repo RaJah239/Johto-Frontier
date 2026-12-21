@@ -1,10 +1,10 @@
 CriticalHitMoves:
-	db KARATE_CHOP
-	db LEAF_BLADE
-	db SLASH
-	db AEROBLAST
-	db THROAT_CHOP
-	db NIGHT_SLASH
-	db STONE_EDGE
-	db CUT
-	db -1
+	dw KARATE_CHOP
+	dw LEAF_BLADE
+	dw SLASH
+	dw AEROBLAST
+	dw THROAT_CHOP
+	dw NIGHT_SLASH
+	dw STONE_EDGE
+	dw CUT
+	dw -1

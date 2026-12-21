@@ -191,7 +191,7 @@ _LinkBattleSendReceiveAction:
 	jr nz, .switch
 	ld a, [wCurPlayerMove]
 	ld b, BATTLEACTION_STRUGGLE
-	cp STRUGGLE
+	cpmove STRUGGLE
 	jr z, .struggle
 	ld b, BATTLEACTION_SKIPTURN
 	cp $ff
@@ -280,20 +280,20 @@ FlyDigMovesMiss:
 	jr z, .DigMoves
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp GUST
+	cpmove GUST
 	ret z
-	cp WHIRLWIND
+	cpmove WHIRLWIND
 	ret z
-	cp THUNDER
+	cpmove THUNDER
 	ret z
-	cp HURRICANE
+	cpmove HURRICANE
 	ret z
 	ret
 
 .DigMoves:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp EARTHQUAKE
+	cpmove EARTHQUAKE
 	ret
 
 HurricaneRain:

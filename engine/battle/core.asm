@@ -464,7 +464,7 @@ ParsePlayerAction:
 	farcall RestoreBattleScreenAttrs
 	call UpdateBattleHuds
 	ld a, [wCurPlayerMove]
-	cp STRUGGLE
+	cpmove STRUGGLE
 	call nz, PlayClickSFX
 
 .struggle
@@ -528,7 +528,7 @@ TryEnemyFlee:
 	push bc
 	ld a, [wTempEnemyMonSpecies]
 	ld hl, SometimesFleeMons
-	call IsSpeciesInList
+	call IsInSpeciesList
 	pop bc
 	jr c, .Flee
 
@@ -621,23 +621,23 @@ GetMovePriority:
 ;	ret z
 
 	; check move
-	cp IRON_HEAD
+	cpmove IRON_HEAD
 	jr z, .mon_check
-	cp ZEN_HEADBUTT
+	cpmove ZEN_HEADBUTT
 	jr z, .mon_check3
 
 	; check if a Weather move was used
-	cp SUNNY_DAY
+	cpmove SUNNY_DAY
 	jr z, .check_rock
-	cp RAIN_DANCE
+	cpmove RAIN_DANCE
 	jr z, .check_rock
-	cp SANDSTORM
+	cpmove SANDSTORM
 	jr z, .check_rock
-	cp SNOW
+	cpmove SNOW
 	jr z, .check_rock
 
 	; check if Trick Room was used
-	cp TRICK_ROOM
+	cpmove TRICK_ROOM
 	jr z, .check_trick_stick
 
 	; standard priority
@@ -5465,7 +5465,7 @@ MoveSelectionScreen:
 	jmp MoveSelectionScreen
 
 CheckPlayerHasUsableMoves:
-	ld a, STRUGGLE
+	ldmove STRUGGLE
 	ld [wCurPlayerMove], a
 	ld a, [wPlayerDisableCount]
 	and a
@@ -5560,7 +5560,7 @@ ParseEnemyAction:
 
 .skip_encore
 	call CheckEnemyLockedIn
-	jr nz, ResetVarsForSubstatusRage
+	jmp nz, ResetVarsForSubstatusRage
 .continue
 	ld hl, wEnemyMonMoves
 	ld de, wEnemyMonPP
@@ -5581,7 +5581,7 @@ ParseEnemyAction:
 	dec b
 	jr nz, .loop
 .struggle
-	ld a, STRUGGLE
+	ldmove STRUGGLE
 	jr .finish
 
 .skip_turn
@@ -6193,7 +6193,7 @@ CheckSleepingTreeMon:
 
 .Check:
 	ld a, [wTempEnemyMonSpecies]
-	call IsSpeciesInList
+	call IsInSpeciesList
 ; If it's a match, the opponent is asleep
 	ret c
 

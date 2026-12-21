@@ -594,13 +594,13 @@ MoveDetailsMenu_PreviewMove:
 .PlayOneSide:
 ; Returns carry if B cancelled the preview.
 	ld a, [wMenuSelection]
-	cp FLY
+	cpmove FLY
 	jr z, .first_phase
-	cp EXPLOSION
+	cpmove EXPLOSION
 	jr z, .first_phase
-	cp SOLARBEAM
+	cpmove SOLARBEAM
 	jr z, .first_phase
-	cp DIG
+	cpmove DIG
 	jr nz, .hit
 .first_phase
 	ld a, 1
@@ -613,14 +613,14 @@ MoveDetailsMenu_PreviewMove:
 	call .Animate
 	ret c
 	ld a, [wMenuSelection]
-	cp IRON_DUKES
+	cpmove IRON_DUKES
 	jr nz, .not_double
 	; Second hit uses the alternate animation.
 	ld a, 1
 	ld [wBattleAnimParam], a
 	jr .Animate
 .not_double
-	cp EXPLOSION
+	cpmove EXPLOSION
 	jr z, .appear_user
 	and a
 	ret

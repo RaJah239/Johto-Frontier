@@ -14,260 +14,260 @@ SetDebugAnimationBattle:
 	ret
 
 MoveTable: ; every move, alphabetically by name
-	db ABSORB        ; Absorb
-	db ACID          ; Acid
-	db ACROBATICS    ; Acrobatics
-	db AEROBLAST     ; Aeroblast
-	db AGILITY       ; Agility
-	db AIR_SLASH     ; Air Slash
-	db AMNESIA       ; Amnesia
-	db ANCIENTPOWER  ; AncientPower
-	db AQUA_JET      ; Aqua Jet
-	db ATTRACT       ; Attract
-	db AURA_SPHERE   ; Aura Sphere
-	db AURORA_BEAM   ; Aurora Beam
-	db AVALANCHE     ; Avalanche
-	db BARRIER       ; Barrier
-	db BATON_PASS    ; Baton Pass
-	db BITE          ; Bite
-	db BLIZZARD      ; Blizzard
-	db BODY_PRESS    ; Body Press
-	db BODY_SLAM     ; Body Slam
-	db BOOMBURST     ; Boomburst
-	db BRICK_BREAK   ; Brick Break
-	db BUBBLEBEAM    ; Bubblebeam
-	db BUG_BITE      ; Bug Bite
-	db BUG_BUZZ      ; Bug Buzz
-	db BULK_UP       ; Bulk Up
-	db BULLDOZE      ; Bulldoze
-	db BULLET_PUNCH  ; Bullet Punch
-	db CALM_MIND     ; Calm Mind
-	db CHARM         ; Charm
-	db CLOSE_COMBAT  ; Close Combat
-	db CONFUSE_RAY   ; Confuse Ray
-	db CONFUSION     ; Confusion
-	db COUNTER       ; Counter
-	db CRUNCH        ; Crunch
-	db CURSE         ; Curse
-	db CUT           ; Cut
-	db DARK_PULSE    ; Dark Pulse
-	db DEFENSE_CURL  ; Defense Curl
-	db DEFOG         ; Defog
-	db DESTINY_BOND  ; Destiny Bond
-	db DIG           ; Dig
-	db DISABLE       ; Disable
-	db DISARM_VOICE  ; Disarm Voice
-	db DIVE_BOMB     ; Dive Bomb
-	db DOUBLE_TEAM   ; Double Team
-	db DOUBLE_EDGE   ; Double-Edge
-	db DRAGON_CLAW   ; Dragon Claw
-	db DRAGON_DANCE  ; Dragon Dance
-	db DRAGON_PULSE  ; Dragon Pulse
-	db DRAGON_RAGE   ; Dragon Rage
-	db DRAIN_KISS    ; Drain Kiss
-	db DRAIN_PUNCH   ; Drain Punch
-	db DREAM_EATER   ; Dream Eater
-	db DRILL_PECK    ; Drill Peck
-	db DYNAMICPUNCH  ; DynamicPunch
-	db EARTH_POWER   ; Earth Power
-	db EARTHQUAKE    ; Earthquake
-	db EMBER         ; Ember
-	db ENCORE        ; Encore
-	db EXPLOSION     ; Explosion
-	db EXTREMESPEED  ; ExtremeSpeed
-	db FACADE        ; Facade
-	db FAIRY_FLASH   ; Fairy Flash
-	db FALSE_SWIPE   ; False Swipe
-	db FIRE_BLAST    ; Fire Blast
-	db FIRE_FANG     ; Fire Fang
-	db FIRE_PUNCH    ; Fire Punch
-	db FIRE_SPIN     ; Fire Spin
-	db FLAIL         ; Flail
-	db FLAME_CHARGE  ; Flame Charge
-	db FLAMETHROWER  ; Flamethrower
-	db FLARE_BLITZ   ; Flare Blitz
-	db FLASH_CANNON  ; Flash Cannon
-	db FLY           ; Fly
-	db FOCUS_BLAST   ; Focus Blast
-	db FOCUS_ENERGY  ; Focus Energy
-	db FORESIGHT     ; Foresight
-	db FREEZE_DRY    ; Freeze-Dry
-	db FURY_DRIVE    ; Fury Drive
-	db FURY_STRIKES  ; Fury Strikes
-	db GIGA_DRAIN    ; Giga Drain
-	db GIGA_IMPACT   ; Giga Impact
-	db GROWL         ; Growl
-	db GROWTH        ; Growth
-	db GUNK_SHOT     ; Gunk Shot
-	db GUST          ; Gust
-	db SNOW          ; Snow
-	db HARDEN        ; Harden
-	db HAZE          ; Haze
-	db HEADBUTT      ; Headbutt
-	db HEAL_BELL     ; Heal Bell
-	db HEALING_LIGHT ; HealingLight
-	db HEX           ; Hex
-	db HI_JUMP_KICK  ; Hi-Jump Kick
-	db HIDDEN_FORCE  ; Hidden Force
-	db HIDDEN_POWER  ; Hidden Power
-	db HORN_ATTACK   ; Horn Attack
-	db HURRICANE     ; Hurricane
-	db HYDRO_PUMP    ; Hydro Pump
-	db HYPER_BEAM    ; Hyper Beam
-	db HYPNOSIS      ; Hypnosis
-	db ICE_BEAM      ; Ice Beam
-	db ICE_FANG      ; Ice Fang
-	db ICE_PUNCH     ; Ice Punch
-	db ICE_SHARD     ; Ice Shard
-	db ICICLE_CRASH  ; Icicle Crash
-	db ICY_WIND      ; Icy Wind
-	db IRON_BASH     ; Iron Bash
-	db IRON_DUKES    ; Iron Dukes
-	db IRON_HEAD     ; Iron Head
-	db KARATE_CHOP   ; Karate Chop
-	db KINGS_SHIELD  ; King's Shield
-	db KNOCK_OFF     ; Knock Off
-	db LEAF_BLADE    ; Leaf Blade
-	db LEECH_LIFE    ; Leech Life
-	db LEECH_SEED    ; Leech Seed
-	db LEER          ; Leer
-	db LICK          ; Lick
-	db LIGHT_SCREEN  ; Light Screen
-	db LOVELY_KISS   ; Lovely Kiss
-	db LOW_KICK      ; Low Kick
-	db MACH_PUNCH    ; Mach Punch
-	db MEAN_LOOK     ; Mean Look
-	db MEGA_DRAIN    ; Mega Drain
-	db MEGAHORN      ; Megahorn
-	db METAL_CLAW    ; Metal Claw
-	db METEOR_MASH   ; Meteor Mash
-	db METRONOME     ; Metronome
-	db MILK_DRINK    ; Milk Drink
-	db MIRROR_COAT   ; Mirror Coat
-	db MIRROR_SHOT   ; Mirror Shot
-	db MIST          ; Mist
-	db MOONBLAST     ; Moonblast
-	db MUD_SLAP      ; Mud-Slap
-	db MYSTIC_DANCE  ; Mystic Dance
-	db NASTY_PLOT    ; Nasty Plot
-	db NIGHT_SHADE   ; Night Shade
-	db NIGHT_SLASH   ; Night Slash
-	db OUTRAGE       ; Outrage
-	db PAIN_SPLIT    ; Pain Split
-	db PECK          ; Peck
-	db PERISH_SONG   ; Perish Song
-	db PHOTON_BLAST  ; Photon Blast
-	db PLAY_ROUGH    ; Play Rough
-	db POISON_JAB    ; Poison Jab
-	db POISON_STING  ; Poison Sting
-	db POISONPOWDER  ; PoisonPowder
-	db POUNCE        ; Pounce
-	db POWDER_SNOW   ; Powder Snow
-	db POWER_GEM     ; Power Gem
-	db PROTECT       ; Protect
-	db PSYBEAM       ; Psybeam
-	db PSYBLAST      ; Psyblast
-	db PSYCHIC_M     ; Psychic
-	db PSYSHOCK      ; Psyshock
-	db PURSUIT       ; Pursuit
-	db QUICK_ATTACK  ; Quick Attack
-	db QUIVER_DANCE  ; Quiver Dance
-	db RAIN_DANCE    ; Rain Dance
-	db RAPID_SPIN    ; Rapid Spin
-	db RECOVER       ; Recover
-	db REFLECT       ; Reflect
-	db REST          ; Rest
-	db RETURN        ; Return
-	db ROAR          ; Roar
-	db ROCK_BLAST    ; Rock Blast
-	db ROCK_SLIDE    ; Rock Slide
-	db ROCK_THROW    ; Rock Throw
-	db ROCK_TOMB     ; Rock Tomb
-	db ROLLOUT       ; Rollout
-	db ROOST         ; Roost
-	db RUNIC_POWER   ; Runic Power
-	db SACRED_FIRE   ; Sacred Fire
-	db SAFEGUARD     ; Safeguard
-	db SAND_TOMB     ; Sand Tomb
-	db SANDSTORM     ; Sandstorm
-	db SCALD         ; Scald
-	db SCARY_FACE    ; Scary Face
-	db SCREECH       ; Screech
-	db SEED_BOMB     ; Seed Bomb
-	db SEISMIC_TOSS  ; Seismic Toss
-	db SHADOW_BALL   ; Shadow Ball
-	db SHADOW_PUNCH  ; Shadow Punch
-	db SHADOW_SNEAK  ; Shadow Sneak
-	db SILVER_WIND   ; Silver Wind
-	db SING          ; Sing
-	db SIGNAL_BEAM   ; Singal Beam
-	db SKETCH        ; Sketch
-	db SKY_ATTACK    ; Sky Attack
-	db SLACK_OFF     ; Slack Off
-	db SLASH         ; Slash
-	db SLEEP_POWDER  ; Sleep Powder
-	db SLEEP_TALK    ; Sleep Talk
-	db SLUDGE        ; Sludge
-	db SLUDGE_BOMB   ; Sludge Bomb
-	db SMOKESCREEN   ; Smokescreen
-	db SOFTBOILED    ; Softboiled
-	db SOLARBEAM     ; Solarbeam
-	db SPARK         ; Spark
-	db SPIDER_WEB    ; Spider Web
-	db SPIKES        ; Spikes
-	db SPITE         ; Spite
-	db SPLASH        ; Splash
-	db SPORE         ; Spore
-	db STEALTH_ROCK  ; Stealth Rock
-	db STEEL_WING    ; Steel Wing
-	db STICKY_WEB    ; Sticky Web
-	db STOMP         ; Stomp
-	db STONE_EDGE    ; Stone Edge
-	db STRING_SHOT   ; String Shot
-	db STRUGGLE      ; Struggle
-	db STUN_SPORE    ; Stun Spore
-	db SUBSTITUTE    ; Substitute
-	db SUCKER_PUNCH  ; Sucker Punch
-	db SUNNY_DAY     ; Sunny Day
-	db SUPER_FANG    ; Super Fang
-	db SUPERSONIC    ; Supersonic
-	db SURF          ; Surf
-	db SWAGGER       ; Swagger
-	db SWIFT         ; Swift
-	db SWORDS_DANCE  ; Swords Dance
-	db TACKLE        ; Tackle
-	db TAUNT         ; Taunt
-	db TELEPORT      ; Teleport
-	db THRASH        ; Thrash
-	db THROAT_CHOP   ; Throat Chop
-	db THUNDER       ; Thunder
-	db THUNDER_FANG  ; Thunder Fang
-	db THUNDER_WAVE  ; Thunder Wave
-	db THUNDERBOLT   ; Thunderbolt
-	db THUNDERPUNCH  ; ThunderPunch
-	db THUNDERSHOCK  ; Thundershock
-	db TOXIC         ; Toxic
-	db TOXIC_SPIKES  ; Toxic Spikes
-	db TRANSFORM     ; Transform
-	db TREMOR        ; Tremor
-	db TRICK         ; Trick
-	db TRICK_ROOM    ; Trick Room
-	db U_TURN        ; U-Turn
-	db VENOSHOCK     ; Venoshock
-	db VINE_WHIP     ; Vine Whip
-	db VOLT_SWITCH   ; Volt Switch
-	db WATER_GUN     ; Water Gun
-	db WATERFALL     ; Waterfall
-	db WHIRLPOOL     ; Whirlpool
-	db WHIRLWIND     ; Whirlwind
-	db WILD_CHARGE   ; Wild Charge
-	db WILL_O_WISP   ; Will-O-Wisp
-	db WING_ATTACK   ; Wing Attack
-	db WOOD_BASH     ; Wood Bash
-	db WRAP          ; Wrap
-	db X_SCISSOR     ; X-Scissor
-	db ZEN_HEADBUTT  ; Zen Headbutt
-	db 0
+	dw ABSORB        ; Absorb
+	dw ACID          ; Acid
+	dw ACROBATICS    ; Acrobatics
+	dw AEROBLAST     ; Aeroblast
+	dw AGILITY       ; Agility
+	dw AIR_SLASH     ; Air Slash
+	dw AMNESIA       ; Amnesia
+	dw ANCIENTPOWER  ; AncientPower
+	dw AQUA_JET      ; Aqua Jet
+	dw ATTRACT       ; Attract
+	dw AURA_SPHERE   ; Aura Sphere
+	dw AURORA_BEAM   ; Aurora Beam
+	dw AVALANCHE     ; Avalanche
+	dw BARRIER       ; Barrier
+	dw BATON_PASS    ; Baton Pass
+	dw BITE          ; Bite
+	dw BLIZZARD      ; Blizzard
+	dw BODY_PRESS    ; Body Press
+	dw BODY_SLAM     ; Body Slam
+	dw BOOMBURST     ; Boomburst
+	dw BRICK_BREAK   ; Brick Break
+	dw BUBBLEBEAM    ; Bubblebeam
+	dw BUG_BITE      ; Bug Bite
+	dw BUG_BUZZ      ; Bug Buzz
+	dw BULK_UP       ; Bulk Up
+	dw BULLDOZE      ; Bulldoze
+	dw BULLET_PUNCH  ; Bullet Punch
+	dw CALM_MIND     ; Calm Mind
+	dw CHARM         ; Charm
+	dw CLOSE_COMBAT  ; Close Combat
+	dw CONFUSE_RAY   ; Confuse Ray
+	dw CONFUSION     ; Confusion
+	dw COUNTER       ; Counter
+	dw CRUNCH        ; Crunch
+	dw CURSE         ; Curse
+	dw CUT           ; Cut
+	dw DARK_PULSE    ; Dark Pulse
+	dw DEFENSE_CURL  ; Defense Curl
+	dw DEFOG         ; Defog
+	dw DESTINY_BOND  ; Destiny Bond
+	dw DIG           ; Dig
+	dw DISABLE       ; Disable
+	dw DISARM_VOICE  ; Disarm Voice
+	dw DIVE_BOMB     ; Dive Bomb
+	dw DOUBLE_TEAM   ; Double Team
+	dw DOUBLE_EDGE   ; Double-Edge
+	dw DRAGON_CLAW   ; Dragon Claw
+	dw DRAGON_DANCE  ; Dragon Dance
+	dw DRAGON_PULSE  ; Dragon Pulse
+	dw DRAGON_RAGE   ; Dragon Rage
+	dw DRAIN_KISS    ; Drain Kiss
+	dw DRAIN_PUNCH   ; Drain Punch
+	dw DREAM_EATER   ; Dream Eater
+	dw DRILL_PECK    ; Drill Peck
+	dw DYNAMICPUNCH  ; DynamicPunch
+	dw EARTH_POWER   ; Earth Power
+	dw EARTHQUAKE    ; Earthquake
+	dw EMBER         ; Ember
+	dw ENCORE        ; Encore
+	dw EXPLOSION     ; Explosion
+	dw EXTREMESPEED  ; ExtremeSpeed
+	dw FACADE        ; Facade
+	dw FAIRY_FLASH   ; Fairy Flash
+	dw FALSE_SWIPE   ; False Swipe
+	dw FIRE_BLAST    ; Fire Blast
+	dw FIRE_FANG     ; Fire Fang
+	dw FIRE_PUNCH    ; Fire Punch
+	dw FIRE_SPIN     ; Fire Spin
+	dw FLAIL         ; Flail
+	dw FLAME_CHARGE  ; Flame Charge
+	dw FLAMETHROWER  ; Flamethrower
+	dw FLARE_BLITZ   ; Flare Blitz
+	dw FLASH_CANNON  ; Flash Cannon
+	dw FLY           ; Fly
+	dw FOCUS_BLAST   ; Focus Blast
+	dw FOCUS_ENERGY  ; Focus Energy
+	dw FORESIGHT     ; Foresight
+	dw FREEZE_DRY    ; Freeze-Dry
+	dw FURY_DRIVE    ; Fury Drive
+	dw FURY_STRIKES  ; Fury Strikes
+	dw GIGA_DRAIN    ; Giga Drain
+	dw GIGA_IMPACT   ; Giga Impact
+	dw GROWL         ; Growl
+	dw GROWTH        ; Growth
+	dw GUNK_SHOT     ; Gunk Shot
+	dw GUST          ; Gust
+	dw SNOW          ; Snow
+	dw HARDEN        ; Harden
+	dw HAZE          ; Haze
+	dw HEADBUTT      ; Headbutt
+	dw HEAL_BELL     ; Heal Bell
+	dw HEALING_LIGHT ; HealingLight
+	dw HEX           ; Hex
+	dw HI_JUMP_KICK  ; Hi-Jump Kick
+	dw HIDDEN_FORCE  ; Hidden Force
+	dw HIDDEN_POWER  ; Hidden Power
+	dw HORN_ATTACK   ; Horn Attack
+	dw HURRICANE     ; Hurricane
+	dw HYDRO_PUMP    ; Hydro Pump
+	dw HYPER_BEAM    ; Hyper Beam
+	dw HYPNOSIS      ; Hypnosis
+	dw ICE_BEAM      ; Ice Beam
+	dw ICE_FANG      ; Ice Fang
+	dw ICE_PUNCH     ; Ice Punch
+	dw ICE_SHARD     ; Ice Shard
+	dw ICICLE_CRASH  ; Icicle Crash
+	dw ICY_WIND      ; Icy Wind
+	dw IRON_BASH     ; Iron Bash
+	dw IRON_DUKES    ; Iron Dukes
+	dw IRON_HEAD     ; Iron Head
+	dw KARATE_CHOP   ; Karate Chop
+	dw KINGS_SHIELD  ; King's Shield
+	dw KNOCK_OFF     ; Knock Off
+	dw LEAF_BLADE    ; Leaf Blade
+	dw LEECH_LIFE    ; Leech Life
+	dw LEECH_SEED    ; Leech Seed
+	dw LEER          ; Leer
+	dw LICK          ; Lick
+	dw LIGHT_SCREEN  ; Light Screen
+	dw LOVELY_KISS   ; Lovely Kiss
+	dw LOW_KICK      ; Low Kick
+	dw MACH_PUNCH    ; Mach Punch
+	dw MEAN_LOOK     ; Mean Look
+	dw MEGA_DRAIN    ; Mega Drain
+	dw MEGAHORN      ; Megahorn
+	dw METAL_CLAW    ; Metal Claw
+	dw METEOR_MASH   ; Meteor Mash
+	dw METRONOME     ; Metronome
+	dw MILK_DRINK    ; Milk Drink
+	dw MIRROR_COAT   ; Mirror Coat
+	dw MIRROR_SHOT   ; Mirror Shot
+	dw MIST          ; Mist
+	dw MOONBLAST     ; Moonblast
+	dw MUD_SLAP      ; Mud-Slap
+	dw MYSTIC_DANCE  ; Mystic Dance
+	dw NASTY_PLOT    ; Nasty Plot
+	dw NIGHT_SHADE   ; Night Shade
+	dw NIGHT_SLASH   ; Night Slash
+	dw OUTRAGE       ; Outrage
+	dw PAIN_SPLIT    ; Pain Split
+	dw PECK          ; Peck
+	dw PERISH_SONG   ; Perish Song
+	dw PHOTON_BLAST  ; Photon Blast
+	dw PLAY_ROUGH    ; Play Rough
+	dw POISON_JAB    ; Poison Jab
+	dw POISON_STING  ; Poison Sting
+	dw POISONPOWDER  ; PoisonPowder
+	dw POUNCE        ; Pounce
+	dw POWDER_SNOW   ; Powder Snow
+	dw POWER_GEM     ; Power Gem
+	dw PROTECT       ; Protect
+	dw PSYBEAM       ; Psybeam
+	dw PSYBLAST      ; Psyblast
+	dw PSYCHIC_M     ; Psychic
+	dw PSYSHOCK      ; Psyshock
+	dw PURSUIT       ; Pursuit
+	dw QUICK_ATTACK  ; Quick Attack
+	dw QUIVER_DANCE  ; Quiver Dance
+	dw RAIN_DANCE    ; Rain Dance
+	dw RAPID_SPIN    ; Rapid Spin
+	dw RECOVER       ; Recover
+	dw REFLECT       ; Reflect
+	dw REST          ; Rest
+	dw RETURN        ; Return
+	dw ROAR          ; Roar
+	dw ROCK_BLAST    ; Rock Blast
+	dw ROCK_SLIDE    ; Rock Slide
+	dw ROCK_THROW    ; Rock Throw
+	dw ROCK_TOMB     ; Rock Tomb
+	dw ROLLOUT       ; Rollout
+	dw ROOST         ; Roost
+	dw RUNIC_POWER   ; Runic Power
+	dw SACRED_FIRE   ; Sacred Fire
+	dw SAFEGUARD     ; Safeguard
+	dw SAND_TOMB     ; Sand Tomb
+	dw SANDSTORM     ; Sandstorm
+	dw SCALD         ; Scald
+	dw SCARY_FACE    ; Scary Face
+	dw SCREECH       ; Screech
+	dw SEED_BOMB     ; Seed Bomb
+	dw SEISMIC_TOSS  ; Seismic Toss
+	dw SHADOW_BALL   ; Shadow Ball
+	dw SHADOW_PUNCH  ; Shadow Punch
+	dw SHADOW_SNEAK  ; Shadow Sneak
+	dw SILVER_WIND   ; Silver Wind
+	dw SING          ; Sing
+	dw SIGNAL_BEAM   ; Singal Beam
+	dw SKETCH        ; Sketch
+	dw SKY_ATTACK    ; Sky Attack
+	dw SLACK_OFF     ; Slack Off
+	dw SLASH         ; Slash
+	dw SLEEP_POWDER  ; Sleep Powder
+	dw SLEEP_TALK    ; Sleep Talk
+	dw SLUDGE        ; Sludge
+	dw SLUDGE_BOMB   ; Sludge Bomb
+	dw SMOKESCREEN   ; Smokescreen
+	dw SOFTBOILED    ; Softboiled
+	dw SOLARBEAM     ; Solarbeam
+	dw SPARK         ; Spark
+	dw SPIDER_WEB    ; Spider Web
+	dw SPIKES        ; Spikes
+	dw SPITE         ; Spite
+	dw SPLASH        ; Splash
+	dw SPORE         ; Spore
+	dw STEALTH_ROCK  ; Stealth Rock
+	dw STEEL_WING    ; Steel Wing
+	dw STICKY_WEB    ; Sticky Web
+	dw STOMP         ; Stomp
+	dw STONE_EDGE    ; Stone Edge
+	dw STRING_SHOT   ; String Shot
+	dw STRUGGLE      ; Struggle
+	dw STUN_SPORE    ; Stun Spore
+	dw SUBSTITUTE    ; Substitute
+	dw SUCKER_PUNCH  ; Sucker Punch
+	dw SUNNY_DAY     ; Sunny Day
+	dw SUPER_FANG    ; Super Fang
+	dw SUPERSONIC    ; Supersonic
+	dw SURF          ; Surf
+	dw SWAGGER       ; Swagger
+	dw SWIFT         ; Swift
+	dw SWORDS_DANCE  ; Swords Dance
+	dw TACKLE        ; Tackle
+	dw TAUNT         ; Taunt
+	dw TELEPORT      ; Teleport
+	dw THRASH        ; Thrash
+	dw THROAT_CHOP   ; Throat Chop
+	dw THUNDER       ; Thunder
+	dw THUNDER_FANG  ; Thunder Fang
+	dw THUNDER_WAVE  ; Thunder Wave
+	dw THUNDERBOLT   ; Thunderbolt
+	dw THUNDERPUNCH  ; ThunderPunch
+	dw THUNDERSHOCK  ; Thundershock
+	dw TOXIC         ; Toxic
+	dw TOXIC_SPIKES  ; Toxic Spikes
+	dw TRANSFORM     ; Transform
+	dw TREMOR        ; Tremor
+	dw TRICK         ; Trick
+	dw TRICK_ROOM    ; Trick Room
+	dw U_TURN        ; U-Turn
+	dw VENOSHOCK     ; Venoshock
+	dw VINE_WHIP     ; Vine Whip
+	dw VOLT_SWITCH   ; Volt Switch
+	dw WATER_GUN     ; Water Gun
+	dw WATERFALL     ; Waterfall
+	dw WHIRLPOOL     ; Whirlpool
+	dw WHIRLWIND     ; Whirlwind
+	dw WILD_CHARGE   ; Wild Charge
+	dw WILL_O_WISP   ; Will-O-Wisp
+	dw WING_ATTACK   ; Wing Attack
+	dw WOOD_BASH     ; Wood Bash
+	dw WRAP          ; Wrap
+	dw X_SCISSOR     ; X-Scissor
+	dw ZEN_HEADBUTT  ; Zen Headbutt
+	dw 0
 
 DisplayUsedMoveText:
 	ld a, [wBattleType]
@@ -292,7 +292,10 @@ DisplayUsedMoveText:
 	ld a, [wDebugFlags]
 	bit DEBUG_ANIM_CANCELLED_F, a
 	jr nz, .done
-	ld a, [de]
+	ld h, d
+	ld l, e
+	call GetMoveIDFromHL
+	inc de
 	inc de
 	and a
 	jr z, .done
@@ -354,11 +357,11 @@ DisplayUsedMoveText:
 	call WaitBGMap
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp DIG
+	cpmove DIG
 	jr z, .first_phase
-	cp EXPLOSION
+	cpmove EXPLOSION
 	jr z, .first_phase
-	cp FLY
+	cpmove FLY
 	jr nz, .animate
 .first_phase
 	ld a, 1

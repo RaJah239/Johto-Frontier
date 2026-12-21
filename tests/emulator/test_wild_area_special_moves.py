@@ -77,10 +77,12 @@ def test_table_contains_ruins_of_alph_growth_eevee(town_state):
             landmark = game.gb.memory[bank, addr]
             if landmark == 0xFF:
                 break
-            species = game.gb.memory[bank, addr + 1]
-            move = game.gb.memory[bank, addr + 2]
+            # db landmark, dw species index, dw move index
+            mem = [game.gb.memory[bank, addr + i] for i in range(1, 5)]
+            species = mem[0] | mem[1] << 8
+            move = mem[2] | mem[3] << 8
             entries.append((landmark, species, move))
-            addr += 3
+            addr += 5
         assert (LANDMARK_RUINS_OF_ALPH, EEVEE, GROWTH) in entries
 
 

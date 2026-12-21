@@ -79,6 +79,8 @@ WildAreaSpecialMovesMenu::
 	ld a, [hli]
 	cp -1
 	jr z, .build_done
+	inc hl ; dw species, move
+	inc hl
 	inc hl
 	inc hl
 	inc c
@@ -119,7 +121,8 @@ WildAreaSpecialMovesMenu::
 	ld h, d
 	ld l, e
 	add hl, hl
-	add hl, de
+	add hl, hl
+	add hl, de ; 5 bytes an entry
 	ld de, WildAreaSpecialMoves
 	add hl, de
 	ret
@@ -143,8 +146,13 @@ WildAreaSpecialMovesMenu::
 	ret z
 	call .GetEntryPointer
 	inc hl
-	ld a, [hli] ; species
-	ld b, [hl]  ; move
+	call GetSpeciesIDFromHL
+	ld c, a ; species
+	inc hl
+	inc hl
+	call GetMoveIDFromHL
+	ld b, a ; move
+	ld a, c
 	push bc
 	ld [wNamedObjectIndex], a
 	call GetPokemonName

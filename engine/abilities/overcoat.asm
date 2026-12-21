@@ -46,7 +46,7 @@ IsOvercoatBlockedMove::
 	push de
 	push bc
 	ld hl, OvercoatBlockedMoves
-	call IsInByteArray
+	call IsInMoveList
 	jmp PopBCDEHL
 
 ShowOvercoatPopupOnTarget::
@@ -67,10 +67,10 @@ ShowOvercoatPopupOnTarget::
 OvercoatText: db "Overcoat@"
 
 OvercoatBlockedMoves:
-	db SPORE
-	db SLEEP_POWDER
-	db STUN_SPORE
-	db POISONPOWDER
-	db -1 ; end
+	dw SPORE
+	dw SLEEP_POWDER
+	dw STUN_SPORE
+	dw POISONPOWDER
+	dw -1 ; end
 
 INCLUDE "data/abilities/defensive_abilities/overcoat_mons.asm"

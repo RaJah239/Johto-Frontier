@@ -490,50 +490,6 @@ MSim_PlayerBoost:
 	pop bc
 	ret
 
-MSim_ScaleWord:
-; The big-endian word at hl *= d / e (at most $ffff). Preserves bc, de, hl.
-	ld a, d
-	cp e
-	ret z
-	push hl
-	push de
-	push bc
-	xor a
-	ldh [hMultiplicand], a
-	ld a, [hli]
-	ldh [hMultiplicand + 1], a
-	ld a, [hld]
-	ldh [hMultiplicand + 2], a
-	ld a, d
-	ldh [hMultiplier], a
-	call Multiply
-	pop bc
-	pop de
-	push de
-	push bc
-	ld a, e
-	ldh [hDivisor], a
-	ld b, 4
-	call Divide
-	ldh a, [hQuotient + 1]
-	and a
-	jr nz, .max
-	ldh a, [hQuotient + 2]
-	ld [hli], a
-	ldh a, [hQuotient + 3]
-	ld [hl], a
-	jr .done
-.max
-	ld a, $ff
-	ld [hli], a
-	ld [hl], a
-.done
-	pop bc
-	pop de
-	pop hl
-	ret
-
-
 ; The player's status moves in the 1-on-1 (MSim_RunVsSetup): a run the enemy
 ; wins only counts when the player's mon couldn't turn it around by using a
 ; status move on its first action (it's assumed to hit): paralysis (the enemy

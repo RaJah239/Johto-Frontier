@@ -324,7 +324,7 @@ AIDrain_DreamEaterHits:
 	ld a, [hli]
 	and a
 	jr z, .done
-	cp SLEEP_TALK
+	cpmove SLEEP_TALK
 	jr z, .none
 	push hl
 	push de

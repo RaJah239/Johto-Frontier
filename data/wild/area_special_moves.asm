@@ -3,7 +3,8 @@
 ; encountered, the special move is placed as the last move in its moveset.
 ;
 ; Format:
-;   db LANDMARK_*, SPECIES, MOVE
+;   db LANDMARK_*
+;   dw SPECIES, MOVE (16-bit indexes)
 ;   ...
 ;   db -1 ; end
 ;
@@ -25,5 +26,6 @@
 ;   all entries must fit in one ROM bank alongside ApplyWildAreaSpecialMove.
 
 WildAreaSpecialMoves::
-	db LANDMARK_RUINS_OF_ALPH, EEVEE, GROWTH
+	db LANDMARK_RUINS_OF_ALPH
+	dw EEVEE, GROWTH
 	db -1 ; end

@@ -248,37 +248,6 @@ IsSpeciesAtHL::
 	pop de
 	ret
 
-; in: a = 8-bit species ID, hl = list of 16-bit species indexes ending with -1
-;     (in the current ROM bank)
-; out: carry if the species is in the list (compared as indexes); preserves bc, de
-IsSpeciesInList::
-	push bc
-	push de
-	push hl
-	call GetPokemonIndexFromID
-	ld d, h
-	ld e, l
-	pop hl
-.loop
-	ld a, [hli]
-	ld c, a
-	ld a, [hli]
-	ld b, a
-	and c ; clears carry
-	inc a
-	jr z, .done ; -1: not found
-	ld a, c
-	cp e
-	jr nz, .loop
-	ld a, b
-	cp d
-	jr nz, .loop
-	scf
-.done
-	pop de
-	pop bc
-	ret
-
 ; in: a:hl = address of a 16-bit species index
 ; out: z if the index is species [wCurSpecies]; preserves bc, de, hl
 FarIsCurSpeciesAtHL::

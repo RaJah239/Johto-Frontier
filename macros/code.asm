@@ -104,6 +104,23 @@ MACRO cpspecies
 	pop hl
 ENDM
 
+MACRO cpmove
+; z if move ID a is move \1 (compared by 16-bit index)
+; preserves a, bc, de, hl
+	push hl
+	ld hl, \1
+	call CompareMoveIndex
+	pop hl
+ENDM
+
+MACRO ldmove
+; a = the 8-bit ID of move \1; preserves bc, de, hl (not the flags)
+	push hl
+	ld hl, \1
+	call GetMoveIDFromIndex
+	pop hl
+ENDM
+
 MACRO cphl16
 ; z if hl == \1 (a 16-bit index); clobbers a
 	ld a, l

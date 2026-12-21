@@ -390,7 +390,7 @@ HandleMysteryberry:
 .restore
 	; lousy hack
 	ld a, [hl]
-	cp SKETCH
+	cpmove SKETCH
 	ld b, 1
 	jr z, .sketch
 	ld b, 5

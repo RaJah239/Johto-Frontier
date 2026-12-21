@@ -58,7 +58,7 @@ AI_Smart_Switch:
 ; switch if enemy accuracy at -2 or lower
     ld a, [wEnemyAccLevel]
 	cp BASE_STAT_LEVEL - 1
-	jr c, .switch
+	jmp c, .switch
 
 ; switch if the enemy's role-appropriate offense is at -2 or lower
 ; don't do this if either offense is currently boosted or the mon is mixed
@@ -123,9 +123,9 @@ AI_Smart_Switch:
 
 .checkSetupAndSwitchIfWeCantKO
     ld a, [wLastPlayerMove]
-    cp SUBSTITUTE
+    cpmove SUBSTITUTE
     jr z, .skipKOCheck
-    cp PROTECT
+    cpmove PROTECT
     jr z, .skipKOCheck
 
     call DoesPlayerHaveIntactFocusSashOrSturdy

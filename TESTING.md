@@ -77,6 +77,7 @@ checks `GetIndexedTableEntry` with indexes above 255 and reserved indexes, and `
 `Game.call` takes `wram_bank=` to map another WRAMX bank (default 1).
 `test_16bit_species_checks.py` checks `IsInSpeciesList` against each battle, AI and item species list (source and ROM), `IsAegislash`, and that no `cp`/`db`/`lb` of a species constant is left in battle, ability or item code. `Game.call` also returns `zero` (the Z flag).
 `test_16bit_ability_lists.py` checks every ability species list (each label in `data/abilities` and the Spikes immunity list) in ROM against its source, `IsInAbilityList` for listed and nearby species, `IsInFarSpeciesList`, and that no byte search (`IsInByteArray`, `IsInArray`, `IsInFarByteList`) follows loading a species list.
+`test_16bit_move_checks.py` checks every move list (source and ROM) with `IsInMoveList`, the trap-text and sure-hit (move, data) word tables, `CompareMoveIndex` (`cpmove`), `SpeciesHasSureHitAbility`, `AIHasMoveInArray`, the drain healing entries, `MSim_NoUsableMove`'s Struggle and the Dratini gift movesets. Static checks: no `cp` of a move constant, no `ld` of one as an ID (battle animation loads aside), no `db`/`dbw`/`lb` of one in code or battle/move/wild data, and no byte search of a move list.
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test
 if a push writes below `wWindowStack`. That boundary is the 16-bit tables in WRAM bank 7.

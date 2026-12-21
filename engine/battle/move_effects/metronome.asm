@@ -13,22 +13,35 @@ BattleCommand_Metronome:
 	call LoadMoveAnim
 
 .GetMove:
+; A random move index (1 to NUM_ATTACKS).
+	assert NUM_ATTACKS < $200
 	call BattleRandom
-
-; No invalid moves.
-	cp NUM_ATTACKS + 1
+	ld c, a
+IF HIGH(NUM_ATTACKS)
+	call BattleRandom
+	and 1
+ELSE
+	xor a
+ENDC
+	ld b, a
+	ld a, c
+	sub LOW(NUM_ATTACKS + 1)
+	ld a, b
+	sbc HIGH(NUM_ATTACKS + 1)
 	jr nc, .GetMove
 
-; None of the moves in MetronomeExcepts.
-	push af
-	ld de, 1
+; None of the moves in MetronomeExcepts (NO_MOVE included).
+	ld de, 2
 	ld hl, MetronomeExcepts
-	call IsInArray
-	pop bc
+	call IsInWordArray
 	jr c, .GetMove
 
+	ld h, b
+	ld l, c
+	call GetMoveIDFromIndex
+	ld b, a
+
 ; No moves the user already has.
-	ld a, b
 	call CheckUserMove
 	jr z, .GetMove
 

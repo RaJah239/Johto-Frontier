@@ -84,7 +84,7 @@ MSim_DisableWins:
 	and a
 	jr nz, MSim_NotPlayedOut
 	ld a, [wLastPlayerCounterMove]
-	cp STRUGGLE
+	cpmove STRUGGLE
 	jr z, MSim_NotPlayedOut
 	call MSim_PlayerMoveSlot
 	jr nc, MSim_NotPlayedOut
@@ -372,7 +372,7 @@ MSim_EncoreMoveOK:
 	ld b, 0
 	add hl, bc
 	ld a, [hl]
-	cp ENCORE
+	cpmove ENCORE
 	jr z, .no
 	dec a
 	ld hl, Moves
@@ -462,7 +462,7 @@ AI_PursuitSwitch::
 	ld b, NUM_MOVES
 .find
 	ld a, [hli]
-	cp PURSUIT
+	cpmove PURSUIT
 	jr z, .found
 	inc de
 	dec b
@@ -473,7 +473,7 @@ AI_PursuitSwitch::
 	cp 80
 	ret nc
 	push de
-	ld a, PURSUIT
+	ldmove PURSUIT
 	ld de, wEnemyMoveStruct
 	newfarcall MSim_LoadMove
 	ld hl, wEnemyMoveStruct + MOVE_POWER
@@ -1353,18 +1353,18 @@ MSim_T1MissesInAir:
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
 	bit SUBSTATUS_FLYING, b
 	jr z, .underground
-	cp GUST
+	cpmove GUST
 	jr z, .no
-	cp WHIRLWIND
+	cpmove WHIRLWIND
 	jr z, .no
-	cp THUNDER
+	cpmove THUNDER
 	jr z, .no
-	cp HURRICANE
+	cpmove HURRICANE
 	jr z, .no
 	scf
 	ret
 .underground
-	cp EARTHQUAKE
+	cpmove EARTHQUAKE
 	jr z, .no
 	scf
 	ret

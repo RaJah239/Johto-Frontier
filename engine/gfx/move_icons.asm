@@ -83,9 +83,9 @@ GetMoveIconIndices:
 	ld e, a
 
 	ld a, b
-	cp HIDDEN_POWER
+	cpmove HIDDEN_POWER
 	jr z, .hidden_power
-	cp HIDDEN_FORCE
+	cpmove HIDDEN_FORCE
 	jr z, .hidden_power
 	ld a, d
 	and TYPE_MASK

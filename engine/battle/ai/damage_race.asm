@@ -338,7 +338,7 @@ DamageRace_CheckHealMove:
 	cp EFFECT_HEAL
 	ret nz
 	ld a, h
-	cp REST
+	cpmove REST
 	jr z, .rest
 	; Recover, Roost, Softboiled, Milk Drink: 1/2 max HP
 	srl b

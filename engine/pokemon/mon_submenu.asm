@@ -311,13 +311,13 @@ CheckLvlUpMoves:
 	ret nz ; not outdoors, cant fly
 
 ; Step 2: Check if Mon knows Move
-	ld a, FLY
+	ldmove FLY
 	call CheckMonKnowsMove
 	and a
 	jr z, .yes
 
 ; Step 3: Check if Mon can learn move via LVL-UP
-	ld a, FLY
+	ldmove FLY
 	call CheckLvlUpMoves
 	ret c ; fail
 .yes
@@ -338,7 +338,7 @@ CheckLvlUpMoves:
 
 .valid_location
 ; Step 2: Check if Mon knows Move
-	ld a, DIG
+	ldmove DIG
 	call CheckMonKnowsMove
 	and a
 	jr z, .yes
@@ -351,12 +351,12 @@ CheckLvlUpMoves:
 ;	ret nc ; .fail ; TM not in bag
 
 ; Step 4: Check if Mon can learn Dig via TM/HM/Move Tutor
-	ld a, DIG
+	ldmove DIG
 	call CheckMonCanLearn_TM_HM
 	jr c, .yes
 
 ; Step 5: Check if Mon can learn move via LVL-UP
-	ld a, DIG
+	ldmove DIG
 	call CheckLvlUpMoves
 	ret c ; fail
 .yes
@@ -369,7 +369,7 @@ CheckLvlUpMoves:
 	and a
 	ret nz
 ; Step 1: Check if mon knows move
-	ld a, TELEPORT
+	ldmove TELEPORT
 	call CheckMonKnowsMove
 	and a
 	jr z, .yes
@@ -387,7 +387,7 @@ CheckLvlUpMoves:
 ;	jr c, .yes
 
 ; Step 4: Check if mon learns move via LVL-UP
-	ld a, TELEPORT
+	ldmove TELEPORT
 	call CheckLvlUpMoves
 	ret c ; fail
 .yes
@@ -395,7 +395,7 @@ CheckLvlUpMoves:
 	jmp AddMonMenuItem	
 	
 	CanUseSoftboiled:
-	ld a, SOFTBOILED
+	ldmove SOFTBOILED
 	call CheckMonKnowsMove
 	and a
 	ret nz
@@ -403,7 +403,7 @@ CheckLvlUpMoves:
 	jmp AddMonMenuItem
 	
 	CanUseMilkDrink:
-	ld a, MILK_DRINK
+	ldmove MILK_DRINK
 	call CheckMonKnowsMove
 	and a
 	ret nz

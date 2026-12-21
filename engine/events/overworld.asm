@@ -625,7 +625,9 @@ endc
 	bit BIKEFLAGS_ALWAYS_ON_BIKE_F, [hl]
 	jr nz, .quit
 
-	ld d, SURF
+	ldmove SURF
+
+	ld d, a
 	call CheckPartyMove
 	jr c, .check_mon_move
 
@@ -1573,12 +1575,14 @@ AskTaurosHeadbuttScript:
 
 TryHeadbuttOW::
 ; Step 1
-	ld d, HEADBUTT
+	ldmove HEADBUTT
+	ld d, a
 	call CheckPartyMove
 	jr nc, .can_use
 
 ; Step 2
-	ld d, HEADBUTT
+	ldmove HEADBUTT
+	ld d, a
 	call CheckPartyCanLearnMove
     and a
 	jr z, .can_use ; cannot learn headbutt
@@ -1778,12 +1782,14 @@ AskRockSmashText:
 
 HasRockSmash:
 ; Step 1
-	ld d, BRICK_BREAK
+	ldmove BRICK_BREAK
+	ld d, a
 	call CheckPartyMove
 	jr nc, .yes
 
 ; Step 3
-	ld d, BRICK_BREAK
+	ldmove BRICK_BREAK
+	ld d, a
 	call CheckPartyCanLearnMove
 	and a
 	jr z, .yes

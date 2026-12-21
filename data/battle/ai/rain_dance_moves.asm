@@ -1,14 +1,14 @@
 ; AI_SMART prefers these moves during rain.
 
 RainDanceMoves:
-	db WATER_GUN
-	db HYDRO_PUMP
-	db SURF
-	db BUBBLEBEAM
-	db THUNDER
-	db WATERFALL
-	db WHIRLPOOL
-	db HURRICANE
-	db SCALD
-	db AQUA_JET
-	db -1 ; end
+	dw WATER_GUN
+	dw HYDRO_PUMP
+	dw SURF
+	dw BUBBLEBEAM
+	dw THUNDER
+	dw WATERFALL
+	dw WHIRLPOOL
+	dw HURRICANE
+	dw SCALD
+	dw AQUA_JET
+	dw -1 ; end

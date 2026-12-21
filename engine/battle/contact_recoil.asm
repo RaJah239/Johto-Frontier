@@ -93,7 +93,7 @@ ContactMoveCheck::
 ; it makes contact. The AI uses it too (farcall).
 	ld b, a
 	ld a, c
-	cp DRAIN_KISS
+	cpmove DRAIN_KISS
 	jr z, .contact
 	ld a, b
 	and STATUS ; (the category bits)
@@ -101,7 +101,7 @@ ContactMoveCheck::
 	jr nz, .no
 	ld a, c
 	ld hl, NonContactMoves
-	call IsInByteArray
+	call IsInMoveList
 	ccf
 	ret
 

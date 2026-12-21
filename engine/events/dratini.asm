@@ -16,7 +16,7 @@ GiveDratini:
 .CheckForDratini:
 ; start at the end of the party and search backwards for a Dratini
 	ld a, [hl]
-	cp MAGIKARP
+	cpspecies MAGIKARP
 	jr z, .GiveMoveset
 	ld a, l
 	sub e
@@ -41,7 +41,7 @@ GiveDratini:
 	inc de
 
 .GiveMoves:
-	ld a, [hl]
+	call GetMoveIDFromHL
 	and a ; is the move 00?
 	ret z ; if so, we're done here
 
@@ -60,24 +60,25 @@ GiveDratini:
 	pop de
 	pop hl
 	inc de
+	inc hl ; the move is 2 bytes
 	inc hl
 	jr .GiveMoves
 
 .Movesets:
 .Moveset0:
 ; Dratini does not normally learn Extremespeed. This is a special gift.
-	db WRAP
-	db THUNDER_WAVE
-	db TACKLE
-	db EXTREMESPEED
-	db 0
+	dw WRAP
+	dw THUNDER_WAVE
+	dw TACKLE
+	dw EXTREMESPEED
+	dw 0
 .Moveset1:
 ; This is the normal moveset of a level 15 Dratini
-	db WRAP
-	db LEER
-	db THUNDER_WAVE
-	db TACKLE
-	db 0
+	dw WRAP
+	dw LEER
+	dw THUNDER_WAVE
+	dw TACKLE
+	dw 0
 
 .GetNthPartyMon:
 ; inputs:

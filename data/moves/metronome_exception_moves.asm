@@ -1,13 +1,13 @@
 ; Metronome cannot turn into these moves.
 
 MetronomeExcepts:
-	db NO_MOVE
-	db METRONOME
-	db STRUGGLE
-	db SKETCH
-	db COUNTER
-	db MIRROR_COAT
-	db PROTECT
-	db DESTINY_BOND
-	db SLEEP_TALK
-	db -1
+	dw NO_MOVE
+	dw METRONOME
+	dw STRUGGLE
+	dw SKETCH
+	dw COUNTER
+	dw MIRROR_COAT
+	dw PROTECT
+	dw DESTINY_BOND
+	dw SLEEP_TALK
+	dw -1

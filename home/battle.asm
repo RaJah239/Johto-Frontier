@@ -70,13 +70,16 @@ ResetDamage::
 GetDrainHealingAmount::
 ; a = move, bc = damage dealt. Return bc = healing, rounded down (at least
 ; 1 HP): Drain Kiss heals 3/4, other draining moves heal 1/2. Preserves de, hl.
-	cp DRAIN_KISS
-	jr z, .three_quarters
+	cpmove DRAIN_KISS
+	jr z, GetDrainKissHealingAmount
+GetHalfDrainHealingAmount::
+; bc = damage dealt. Return bc = half of it (at least 1 HP), nz.
 	srl b
 	rr c
 	jr .at_least_one
 
-.three_quarters
+GetDrainKissHealingAmount::
+; bc = damage dealt. Return bc = 3/4 of it (at least 1 HP), nz.
 ; floor(3 * damage / 4) = damage - ceil(damage / 4), without overflow.
 	push de
 	ld d, b
@@ -97,7 +100,7 @@ GetDrainHealingAmount::
 	sbc b
 	ld b, a
 	pop de
-.at_least_one
+GetHalfDrainHealingAmount.at_least_one:
 	ld a, b
 	or c
 	ret nz

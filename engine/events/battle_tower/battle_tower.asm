@@ -514,7 +514,7 @@ CheckBTMonMovesForErrors:
 	ld a, [hl]
 	cp NUM_ATTACKS + 1
 	jr c, .okay
-	ld a, TACKLE
+	ldmove TACKLE
 	ld [hl], a
 .okay
 	inc hl

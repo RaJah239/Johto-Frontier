@@ -328,31 +328,21 @@ PlayerHasPriorityMove:
 	farjp GaleWingsPlayerHasPriority_Far ; engine/abilities/gale_wings.asm
 
 AIHasMoveInArray:
-; Return carry if the enemy has a move in array hl.
+; Return carry if the enemy has a move in dw move list hl.
 
 	push hl
 	push de
 	push bc
 
-.next
-	ld a, [hli]
-	cp -1
-	jr z, .done
-
-	ld b, a
-	ld c, NUM_MOVES + 1
 	ld de, wEnemyMonMoves
-
+	ld b, NUM_MOVES
 .check
-	dec c
-	jr z, .next
-
 	ld a, [de]
 	inc de
-	cp b
+	call IsInMoveList
+	jr c, .done
+	dec b
 	jr nz, .check
-
-	scf
 
 .done
 	jmp PopBCDEHL
@@ -611,11 +601,11 @@ ShouldAIBoost:
 ; does the boost increase speed,
 ; these moves are treated differently
 	ld a, [wAIBoostMove]
-	cp DRAGON_DANCE
+	cpmove DRAGON_DANCE
 	jr z, .enemy_moves_first
-	cp QUIVER_DANCE
+	cpmove QUIVER_DANCE
 	jr z, .enemy_moves_first
-	cp FURY_DRIVE
+	cpmove FURY_DRIVE
 	jr z, .enemy_moves_first
 
 ; if player moves first consider if they can 2HKO

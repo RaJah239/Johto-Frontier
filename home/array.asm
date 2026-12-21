@@ -26,6 +26,7 @@ IsInArray::
 	scf
 	ret
 
+IsSpeciesInList:: ; (the Phase 2 name)
 IsInSpeciesList::
 ; Carry if species ID a's 16-bit index is in the -1-terminated dw list hl.
 ; Preserves a, bc, de, hl.
@@ -34,6 +35,17 @@ IsInSpeciesList::
 	push bc
 	push af
 	call GetPokemonIndexFromID
+	jr _IsInIndexList
+
+IsInMoveList::
+; Carry if move ID a's 16-bit index is in the -1-terminated dw list hl.
+; Preserves a, bc, de, hl.
+	push hl
+	push de
+	push bc
+	push af
+	call GetMoveIndexFromID
+_IsInIndexList:
 	ld b, h
 	ld c, l
 	ld hl, sp + 6
@@ -60,6 +72,27 @@ IsInFarSpeciesList::
 	rst Bankswitch ; (keeps the flags)
 	ld a, b
 	pop bc
+	ret
+
+CompareMoveIndex::
+; z if move ID a's 16-bit index is hl (see the cpmove macro).
+; Preserves a, bc, de, hl.
+	push de
+	push af
+	ld d, h
+	ld e, l
+	call GetMoveIndexFromID
+	ld a, l
+	cp e
+	jr nz, .done
+	ld a, h
+	cp d
+.done
+	ld h, d
+	ld l, e
+	pop de ; d = a
+	ld a, d
+	pop de
 	ret
 
 IsAegislash::

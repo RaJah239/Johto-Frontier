@@ -30,7 +30,7 @@ PriorityAbilityPopup:
 	; a = user's species, c = move being used
 	ld b, a
 	ld a, c
-	cp IRON_HEAD
+	cpmove IRON_HEAD
 	jr nz, .not_iron_head
 	ld a, b
 	ld hl, PreemptIronHeadPokemon_Popup
@@ -44,7 +44,7 @@ PriorityAbilityPopup:
 	jr PriorityBattleText_Call
 
 .not_iron_head
-	cp ZEN_HEADBUTT
+	cpmove ZEN_HEADBUTT
 	ret nz
 	ld a, b
 	ld hl, PreemptZenHeadbuttPokemon_Popup
@@ -124,9 +124,9 @@ _BattleCommand_Critical:
 	push af
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp SLASH
+	cpmove SLASH
 	jr z, .SlashCrits
-	cp LEAF_BLADE
+	cpmove LEAF_BLADE
 	jr nz, .SuperLuck
 
 ; =================================
@@ -187,7 +187,7 @@ _BattleCommand_Critical:
 	call GetBattleVar
 	ld hl, CriticalHitMoves
 	push bc
-	call IsInByteArray
+	call IsInMoveList
 	pop bc
 	jr nc, .ScopeLens
 
@@ -380,7 +380,7 @@ _BattleCommand_CheckHit:
 	ret z
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp STRUGGLE
+	cpmove STRUGGLE
 	ret z
 
 ; ==========================
@@ -819,7 +819,7 @@ AI_EnemyMoveAccuracy::
 	cp EFFECT_FORCE_SWITCH
 	jr z, .sure
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp STRUGGLE
+	cpmove STRUGGLE
 	jr z, .sure
 	; the always-hit abilities
 	ld b, a
@@ -846,38 +846,46 @@ BattleHasSureHitAbility::
 SpeciesHasSureHitAbility::
 ; a = species, b = move. Carry if its ability makes this move never miss.
 ; Ignores battle suppression for party move screens. Use with newfarcall.
-	ld c, a
+	push bc
+	push de
+	push af
+	ld a, b
+	call GetMoveIndexFromID
+	ld b, h
+	ld c, l
 	ld hl, .SureHitAbilities
-.loop
+	ld de, 4
+	call IsInWordArray
+	jr nc, .absent
+	inc hl
+	inc hl
 	ld a, [hli]
-	cp -1
-	jr z, .absent
-	cp b
-	ld a, [hli]
-	ld e, a
-	ld a, [hli]
-	jr nz, .loop
-	ld h, a
-	ld l, e
-	ld a, c
+	ld h, [hl]
+	ld l, a
+	pop af
+	pop de
+	pop bc
 	jmp IsInSpeciesList
 .absent
+	pop af
+	pop de
+	pop bc
 	and a
 	ret
 
 .SureHitAbilities:
 ; the moves that never miss for these species (_BattleCommand_CheckHit)
-	dbw MEGAHORN,    TrueHornPokemon
-	dbw THUNDER,     StormboundPokemon
-	dbw FIRE_BLAST,  TrueFlamePokemon
-	dbw BLIZZARD,    FrostLockPokemon
-	dbw HYDRO_PUMP,  HydroAimPokemon
-	dbw ROCK_SLIDE,  StonefallPokemon
-	dbw STONE_EDGE,  StoneboundPokemon
-	dbw HYPNOSIS,    DreamGazePokemon
-	dbw SING,        DreamSongPokemon
-	dbw METEOR_MASH, AstralAimPokemon
-	db -1
+	dw MEGAHORN,    TrueHornPokemon
+	dw THUNDER,     StormboundPokemon
+	dw FIRE_BLAST,  TrueFlamePokemon
+	dw BLIZZARD,    FrostLockPokemon
+	dw HYDRO_PUMP,  HydroAimPokemon
+	dw ROCK_SLIDE,  StonefallPokemon
+	dw STONE_EDGE,  StoneboundPokemon
+	dw HYPNOSIS,    DreamGazePokemon
+	dw SING,        DreamSongPokemon
+	dw METEOR_MASH, AstralAimPokemon
+	dw -1
 
 AI_CritStage::
 ; The critical stage of the move in the attacker's move struct (hBattleTurn:
@@ -933,10 +941,10 @@ AI_CritStage::
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld de, SlashCritsPokemon
-	cp SLASH
+	cpmove SLASH
 	jr z, .lock_list
 	ld de, LeafBladeCritsPokemon
-	cp LEAF_BLADE
+	cpmove LEAF_BLADE
 	jr nz, .luck
 .lock_list
 	push bc
@@ -959,7 +967,7 @@ AI_CritStage::
 	call GetBattleVar
 	ld hl, CriticalHitMoves
 	push bc
-	call IsInByteArray
+	call IsInMoveList
 	pop bc
 	jr nc, .lens
 	inc c

@@ -381,7 +381,7 @@ HandleSharpness:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld hl, SharpMoves
-	call IsInByteArray
+	call IsInMoveList
 	ret nc
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
@@ -399,7 +399,7 @@ HandleBallistics:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld hl, BallisticsMoves
-	call IsInByteArray
+	call IsInMoveList
 	ret nc
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
@@ -417,7 +417,7 @@ HandleIronFist:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld hl, PunchingMoves
-	call IsInByteArray
+	call IsInMoveList
 	ret nc
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
@@ -435,7 +435,7 @@ HandleStrongJaw:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld hl, StrongJawMoves
-	call IsInByteArray
+	call IsInMoveList
 	ret nc
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
@@ -521,55 +521,55 @@ FinishBoost:
 	jmp Divide
 
 PunchingMoves:
-	db BULLET_PUNCH
-	db DRAIN_PUNCH
-	db FIRE_PUNCH
-	db ICE_PUNCH
-	db MACH_PUNCH
-	db METEOR_MASH
-	db SHADOW_PUNCH
-	db THUNDERPUNCH
-	db -1 ; end
+	dw BULLET_PUNCH
+	dw DRAIN_PUNCH
+	dw FIRE_PUNCH
+	dw ICE_PUNCH
+	dw MACH_PUNCH
+	dw METEOR_MASH
+	dw SHADOW_PUNCH
+	dw THUNDERPUNCH
+	dw -1 ; end
 
 SharpMoves:
-	db CUT
-	db DRAGON_CLAW
-	db LEAF_BLADE
-	db NIGHT_SLASH
-	db SLASH
-	db THROAT_CHOP
-	db X_SCISSOR
-	db -1 ; end
+	dw CUT
+	dw DRAGON_CLAW
+	dw LEAF_BLADE
+	dw NIGHT_SLASH
+	dw SLASH
+	dw THROAT_CHOP
+	dw X_SCISSOR
+	dw -1 ; end
 
 BallisticsMoves:
-	db AURORA_BEAM
-	db BUBBLEBEAM
-	db FIRE_BLAST
-	db FLASH_CANNON
-	db GUNK_SHOT
-	db HYPER_BEAM
-	db ICE_BEAM
-	db PSYBEAM
-	db ROCK_BLAST
-	db SIGNAL_BEAM
-	db SLUDGE_BOMB
-	db WATER_GUN
-	db -1 ; end
+	dw AURORA_BEAM
+	dw BUBBLEBEAM
+	dw FIRE_BLAST
+	dw FLASH_CANNON
+	dw GUNK_SHOT
+	dw HYPER_BEAM
+	dw ICE_BEAM
+	dw PSYBEAM
+	dw ROCK_BLAST
+	dw SIGNAL_BEAM
+	dw SLUDGE_BOMB
+	dw WATER_GUN
+	dw -1 ; end
 
 StrongJawMoves:
-	db BITE
-	db CRUNCH
-	db FIRE_FANG
-	db ICE_FANG
-	db THUNDER_FANG
-	db -1 ; end
+	dw BITE
+	dw CRUNCH
+	dw FIRE_FANG
+	dw ICE_FANG
+	dw THUNDER_FANG
+	dw -1 ; end
 
 ; saving a few bytes by putting it here
 KnockOffBoost:
 	; only apply to knock off
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp KNOCK_OFF
+	cpmove KNOCK_OFF
 	ret nz
 
 	; an Ultimate target keeps its item: no boost
@@ -595,7 +595,7 @@ KnockOffBoost:
 	farcall ItemIsMail
 	ret c                 ; mail → no boost
 
-	jr FiftyPercentBoost
+	jmp FiftyPercentBoost
 
 ; ====================
 ; === ENEMY'S TURN ===
@@ -611,4 +611,4 @@ KnockOffBoost:
 	farcall ItemIsMail
 	ret c                 ; mail → no boost
 
-	jr FiftyPercentBoost
+	jmp FiftyPercentBoost

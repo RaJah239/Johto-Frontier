@@ -2003,7 +2003,6 @@ MSim_ComputeEnemyHits:
 	ld a, [wEnemyDisabledMove]
 	ld c, a
 	call MSim_NoUsableMove
-	ld b, STRUGGLE
 	call c, MSim_EnemyMoveDamage
 	; infatuated: it only gets to attack half the time
 	ld a, [wEnemySubStatus1]
@@ -2091,7 +2090,6 @@ MSim_ComputePlayerHits:
 	ld a, [wDisabledMove]
 	ld c, a
 	call MSim_NoUsableMove
-	ld b, STRUGGLE
 	call c, MSim_PlayerMoveDamage
 	ld a, [wPlayerSubStatus1]
 	bit SUBSTATUS_IN_LOVE, a
@@ -2100,7 +2098,8 @@ MSim_ComputePlayerHits:
 	ret
 
 MSim_NoUsableMove:
-; hl = PP, de = moves, c = Disabled move: carry if none is usable (Struggle).
+; hl = PP, de = moves, c = Disabled move: carry and b = STRUGGLE if none is
+; usable.
 	ld b, NUM_MOVES
 .loop
 	ld a, [de]
@@ -2117,6 +2116,9 @@ MSim_NoUsableMove:
 	dec b
 	jr nz, .loop
 .none
+	ld hl, STRUGGLE
+	call GetMoveIDFromIndex
+	ld b, a
 	scf
 	ret
 
@@ -2489,7 +2491,7 @@ MSim_KeepBest:
 	jr z, .got_drain_move
 	ld a, [wPlayerMoveStruct + MOVE_ANIM]
 .got_drain_move
-	cp DRAIN_KISS
+	cpmove DRAIN_KISS
 	scf
 	jr z, .set_drain_rate
 	ccf
@@ -3361,7 +3363,7 @@ MSim_FindHeal:
 
 .heal
 	ld a, c
-	cp REST
+	cpmove REST
 	ld a, 1 ; 1/2
 	jr nz, .share
 	; Leaf Guard: Rest fails in the sun, so it isn't a heal move
@@ -4075,7 +4077,8 @@ MSim_\1Acts:
 	ld a, [wMSimT1Effect]
 	and a
 	jr z, .residual
-	jr .drain_amount
+	call GetDrainHealingAmount
+	jr .drain_heal
 .best_drain
 	ENDC
 	; its strongest move drains: heal the move's share of the damage
@@ -4090,11 +4093,9 @@ MSim_\1Acts:
 .drain
 	ld a, [wMSimDrainRates]
 	bit MSIM_\3_DRAIN_KISS_F, a
-	ld a, NO_MOVE
-	jr z, .drain_amount
-	ld a, DRAIN_KISS
-.drain_amount
-	call GetDrainHealingAmount
+	call nz, GetDrainKissHealingAmount ; (returns nz)
+	call z, GetHalfDrainHealingAmount
+.drain_heal
 	call MSim_Heal\1
 .residual
 	jmp MSim_\1Residual

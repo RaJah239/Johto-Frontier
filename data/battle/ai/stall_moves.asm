@@ -3,22 +3,22 @@
 ; are handled in AI_Smart
 
 StallMoves:
-	db LEER
-	db GROWL
-	db DISABLE
-	db COUNTER
-	db LEECH_SEED
-	db GROWTH
-	db AGILITY
-	db SCREECH
-	db HARDEN
-	db DEFENSE_CURL
-	db LIGHT_SCREEN
-	db HAZE
-	db REFLECT
-	db FOCUS_ENERGY
-	db AMNESIA
-	db TRANSFORM
-	db SPLASH
-	db SUBSTITUTE
-	db -1 ; end
+	dw LEER
+	dw GROWL
+	dw DISABLE
+	dw COUNTER
+	dw LEECH_SEED
+	dw GROWTH
+	dw AGILITY
+	dw SCREECH
+	dw HARDEN
+	dw DEFENSE_CURL
+	dw LIGHT_SCREEN
+	dw HAZE
+	dw REFLECT
+	dw FOCUS_ENERGY
+	dw AMNESIA
+	dw TRANSFORM
+	dw SPLASH
+	dw SUBSTITUTE
+	dw -1 ; end
