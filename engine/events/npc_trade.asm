@@ -23,7 +23,7 @@ NPCTrade::
 	ld e, NPCTRADE_GIVEMON
 	call GetTradeAttr
 	ld a, [wCurPartySpecies]
-	cp [hl]
+	call IsSpeciesAtHL
 	ld a, TRADE_DIALOG_WRONG
 	jr nz, .done
 
@@ -112,12 +112,12 @@ Trade_GetDialog:
 DoNPCTrade:
 	ld e, NPCTRADE_GIVEMON
 	call GetTradeAttr
-	ld a, [hl]
+	call GetSpeciesIDFromHL
 	ld [wPlayerTrademonSpecies], a
 
 	ld e, NPCTRADE_GETMON
 	call GetTradeAttr
-	ld a, [hl]
+	call GetSpeciesIDFromHL
 	ld [wOTTrademonSpecies], a
 
 	ld a, [wPlayerTrademonSpecies]
@@ -307,12 +307,9 @@ GetTradeAttr:
 	push de
 	ld a, [wJumptableIndex]
 	and $f
-	swap a
-	ld e, a
-	ld d, 0
 	ld hl, NPCTrades
-	add hl, de
-	add hl, de
+	ld bc, NPCTRADE_STRUCT_LENGTH
+	call AddNTimes
 	pop de
 	add hl, de
 	ret
@@ -360,7 +357,7 @@ Trade_CopyTwoBytesReverseEndian:
 GetTradeMonNames:
 	ld e, NPCTRADE_GETMON
 	call GetTradeAttr
-	ld a, [hl]
+	call GetSpeciesIDFromHL
 	call GetTradeMonName
 
 	ld de, wStringBuffer2
@@ -368,7 +365,7 @@ GetTradeMonNames:
 
 	ld e, NPCTRADE_GIVEMON
 	call GetTradeAttr
-	ld a, [hl]
+	call GetSpeciesIDFromHL
 	call GetTradeMonName
 
 	ld de, wMonOrItemNameBuffer

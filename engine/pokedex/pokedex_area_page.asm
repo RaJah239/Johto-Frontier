@@ -1422,13 +1422,9 @@ Dex_Check_npctrades:
 	jr z, .notfound
 
 	ld a, BANK(NPCTrades)
-	call GetFarByte
-	
-	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
-	ld a, [wCurSpecies] ; current pokedex entry species
-	cp c
+	call FarIsCurSpeciesAtHL ; 16-bit species index of the offered mon
 	jr z, .found
-	
+
 	; species didnt match, inc hl by NPCTRADE_STRUCT_LENGTH
 	ld de, NPCTRADE_STRUCT_LENGTH ; size of npctrade entry, NPCTRADE_STRUCT_LENGTH ; see constants\npc_trade_constants.asm
 	add hl, de
@@ -1458,7 +1454,7 @@ Pokedex_DetailedArea_npctrades:
 
 ; cannot assume there will be no species repeats
 	ld hl, NPCTrades ; see data\events\npc_trades.asm
-	ld c, NPCTRADE_STRUCT_LENGTH
+	ld bc, NPCTRADE_STRUCT_LENGTH
 	ld a, [wPokedexStatus] ; wildmon index
 	call AddNTimes
 	ld a, [wPokedexStatus] ; wildmon index
@@ -1472,11 +1468,7 @@ Pokedex_DetailedArea_npctrades:
 	jr z, .donedone
 
 	ld a, BANK(NPCTrades)
-	call GetFarByte
-	
-	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
-	ld a, [wCurSpecies] ; current pokedex entry species
-	cp c
+	call FarIsCurSpeciesAtHL ; 16-bit species index of the offered mon
 	jr z, .found
 .return
 	; species didnt match, inc hl by NPCTRADE_STRUCT_LENGTH
@@ -1518,6 +1510,8 @@ Dex_Print_TradeMon_Info:
 	; 'hl' is currently pointing to Target Trade Mon in NPCTrades
 	dec hl ; 'hl' now pointing to base of NPCTrades entry, Requested Species
 	dec hl
+	dec hl
+	assert NPCTRADE_GETMON == 3
 	push hl ; pointing to base of NPCTrades entry, Requested Species
 	
 	; use 'b' to get map from NPCTradeMons_Locations
@@ -1557,7 +1551,7 @@ Dex_Print_TradeMon_Info:
 	ld a, [wTempSpecies]
 	push af ; real current mon species
 	ld a, BANK(NPCTrades)
-	call GetFarByte
+	call GetFarSpeciesID
 	ld [wCurSpecies], a
 	ld [wTempSpecies], a
 	call GetPokemonName
@@ -1624,6 +1618,7 @@ Dex_Print_TradeMon_Info:
 	call PlaceFarString
 
 	pop hl ; pointing to base of NPCTrades entry, NPCTRADE_DIALOG
+	inc hl
 	inc hl
 	inc hl ; pointing to Target Trade Mon in NPCTrades
 	pop bc ; 'b' is current count out of max NUM_NPC_TRADES
