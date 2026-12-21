@@ -26,9 +26,10 @@ PYTHONPATH=/tmp/ja-virtualenv-bootstrap python3 -m virtualenv .venv
 make test
 ```
 
-This fast command builds `johtofrontier.gbc` and its matching `.sym` file,
-checks the actual 2 MiB MBC3 ROM with `tests/emulator/probe.py`, then runs the
-two Phase 1 smoke tests. After setup, it needs no network access. The probe
+This command builds `johtofrontier.gbc` and its matching `.sym` file,
+checks the actual 2 MiB MBC3 ROM with `tests/emulator/probe.py`, then runs every
+`test_*.py` in `tests/emulator` (the full suite, about 46 minutes; new test files
+need no registration). After setup, it needs no network access. The probe
 checks the top ROM bank, symbol lookup, a title hook, and save-state support. The tests exercise
 banked ROM and WRAM reads, WRAM writes, state restore, a PNG screenshot, the
 opening, all three starters, and outdoor movement.

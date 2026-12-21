@@ -86,7 +86,7 @@ TEST_PYTHON ?= .venv/bin/python
 
 test: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py
-	$(TEST_PYTHON) -m pytest -q tests/emulator/test_harness.py tests/emulator/test_smoke.py tests/emulator/test_huffman_text.py tests/emulator/test_16bit_tables.py tests/emulator/test_16bit_wild.py tests/emulator/test_16bit_wild_misc.py tests/emulator/test_16bit_wild_radio.py tests/emulator/test_16bit_trainers.py tests/emulator/test_16bit_battle_tower.py tests/emulator/test_16bit_learnsets.py tests/emulator/test_16bit_tmhm.py tests/emulator/test_16bit_battle_anims.py tests/emulator/test_16bit_dex_order.py tests/emulator/test_16bit_script_species.py tests/emulator/test_16bit_npc_trades.py tests/emulator/test_16bit_event_mons.py tests/emulator/test_16bit_bug_contest.py tests/emulator/test_16bit_party_keeper.py tests/emulator/test_16bit_base_data.py tests/emulator/test_16bit_names.py tests/emulator/test_16bit_move_data.py tests/emulator/test_16bit_evos_pointers.py tests/emulator/test_16bit_cries.py tests/emulator/test_16bit_dex_entries.py tests/emulator/test_16bit_pics_palettes.py tests/emulator/test_16bit_icons.py tests/emulator/test_16bit_pic_anims.py tests/emulator/test_16bit_menu_lists.py tests/emulator/test_16bit_species_checks.py tests/emulator/test_16bit_ability_lists.py tests/emulator/test_16bit_move_checks.py tests/emulator/test_16bit_battle_move_data.py tests/emulator/test_16bit_anim_ids.py tests/emulator/test_16bit_species_loads.py tests/emulator/test_16bit_storage.py tests/emulator/test_16bit_dex_flags.py tests/emulator/test_16bit_breeding.py
+	$(TEST_PYTHON) -m pytest -q tests/emulator
 
 test-regression: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py
