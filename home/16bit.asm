@@ -127,3 +127,60 @@ endc
 ; out: a = 8-bit ID; everything else preserved
 GetLockedPokemonID::
 	___conversion_table_homecall_readlocked wPokemonIndexTable
+
+; in: hl = address of a 16-bit species index
+; out: a = its 8-bit species ID; preserves bc, de, hl
+GetSpeciesIDFromHL::
+	push hl
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	call GetPokemonIDFromIndex
+	pop hl
+	ret
+
+; in: a:hl = address of a 16-bit species index
+; out: a = its 8-bit species ID; preserves bc, de, hl
+GetFarSpeciesID::
+	push hl
+	call GetFarWord
+	call GetPokemonIDFromIndex
+	pop hl
+	ret
+
+; in: a = 8-bit species ID, hl = address of a 16-bit species index
+; out: z if the index is that species (compared as indexes: allocates no ID);
+;      preserves bc, de, hl
+IsSpeciesAtHL::
+	push de
+	push hl
+	call GetPokemonIndexFromID
+	ld d, h
+	ld e, l
+	pop hl
+	ld a, [hli]
+	cp e
+	jr nz, .done
+	ld a, [hl]
+	cp d
+.done
+	dec hl
+	pop de
+	ret
+
+; in: a:hl = address of a 16-bit species index
+; out: z if the index is species [wCurSpecies]; preserves bc, de, hl
+FarIsCurSpeciesAtHL::
+	push bc
+	ld b, a
+	ldh a, [hROMBank]
+	push af
+	ld a, b
+	rst Bankswitch
+	ld a, [wCurSpecies]
+	call IsSpeciesAtHL
+	pop bc ; b = previous bank; keeps the flags
+	ld a, b
+	rst Bankswitch
+	pop bc
+	ret

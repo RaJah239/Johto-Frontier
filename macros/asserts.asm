@@ -38,6 +38,12 @@ MACRO assert_list_length
 		"{CURRENT_LIST_START}: expected {d:x} entries, got {d:list_index}"
 ENDM
 
+MACRO wildmon
+; \1: level, \2: species
+	db \1
+	dw \2
+ENDM
+
 MACRO def_grass_wildmons
 ;\1: map id
 	REDEF CURRENT_GRASS_WILDMONS_MAP EQUS "\1"

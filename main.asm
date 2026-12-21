@@ -116,6 +116,10 @@ INCLUDE "engine/events/kurt_selectquantity_interpretjoypad.asm"
 
 SECTION "bankA", ROMX
 INCLUDE "engine/link/link.asm"
+
+
+SECTION "Wild Mons", ROMX
+; wild encounter code and its grass/water tables (read locally)
 INCLUDE "engine/overworld/wildmons.asm"
 
 

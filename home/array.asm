@@ -61,28 +61,38 @@ AddNTimes::
 	ret
 
 FarFindCurSpeciesInSlots::
-; Is [wCurSpecies] among the c (level, species) slots whose first species
-; byte is at a:hl? a = 0 (z) if found, 1 (nz) if not. Switches banks once
-; for the whole scan (the Pokedex area page used GetFarByte per slot).
+; Is [wCurSpecies] among the c wildmon (level, 16-bit species) slots whose
+; first species index is at a:hl? a = 0 (z) if found, 1 (nz) if not. Switches
+; banks once for the whole scan; compares indexes. Keeps de.
 	ld b, a
 	ldh a, [hROMBank]
 	push af
 	ld a, b
 	rst Bankswitch
+	push de
+	push hl
 	ld a, [wCurSpecies]
-	ld b, a
+	call GetPokemonIndexFromID
+	ld d, h
+	ld e, l
+	pop hl
+	ld b, 1
 .loop
 	ld a, [hli]
-	inc hl
-	cp b
+	cp e
+	ld a, [hli]
+	jr nz, .next
+	cp d
 	jr z, .found
+.next
+	inc hl ; skip the next slot's level
 	dec c
 	jr nz, .loop
-	ld b, 1
 	jr .done
 .found
-	ld b, 0
+	dec b
 .done
+	pop de
 	pop af
 	rst Bankswitch
 	ld a, b

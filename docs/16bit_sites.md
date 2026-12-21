@@ -11,11 +11,11 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 | Area | Lines | 8-bit lines | Files |
 |---|---|---|---|
 | constants | 80 | 0 | 1 |
-| data | 4331 | 3833 | 336 |
+| data | 4331 | 1748 | 336 |
 | engine | 690 | 621 | 66 |
 | home | 1 | 1 | 1 |
 | maps | 249 | 93 | 41 |
-| **total** | 5351 | 4548 | 445 |
+| **total** | 5351 | 2463 | 445 |
 
 ### By mnemonic (code areas only)
 
@@ -998,11 +998,11 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 
 ### `engine/overworld/wildmons.asm` (1)
 
-- 312 8-bit: `cp UNOWN`
+- 313 8-bit: `cp UNOWN`
 
 ### `engine/pokedex/pokedex.asm` (1)
 
-- 3861 8-bit: `ld a, UNOWN`
+- 3863 8-bit: `ld a, UNOWN`
 
 ### `engine/pokegear/pokegear.asm` (1)
 
@@ -1022,14 +1022,14 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 | File | Lines | Mnemonics |
 |---|---|---|
-| `data/wild/johto_grass.asm` | 1386 | `db` 1386 |
-| `data/wild/swarm_grass.asm` | 546 | `db` 546 |
+| `data/wild/johto_grass.asm` | 1386 | `wildmon` 1386 |
+| `data/wild/swarm_grass.asm` | 546 | `wildmon` 546 |
 | `data/trainers/parties.asm` | 302 | `db` 302 |
 | `data/moves/moves.asm` | 253 | `move` 253 |
 | `data/pokemon/dex_order_alpha.asm` | 253 | `db` 253 |
 | `data/pokemon/dex_order_new.asm` | 253 | `db` 253 |
 | `data/wild/fish.asm` | 130 | `db` 130 |
-| `data/wild/johto_water.asm` | 126 | `db` 126 |
+| `data/wild/johto_water.asm` | 126 | `wildmon` 126 |
 | `data/battle_tower/parties.asm` | 122 | `bt_mon` 122 |
 | `data/wild/treemons.asm` | 78 | `db` 78 |
 | `maps/areas/BattlePlaza/asm/BattlePlazaGrandGauntlet.asm` | 65 | `db` 62, `ld a` 1, `checkpokelevel` 1, `givepoke` 1 |
@@ -1043,7 +1043,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `data/decorations/attributes.asm` | 26 | `decoration` 26 |
 | `data/trainers/randomparty.asm` | 26 | `db` 26 |
 | `data/wild/bug_contest_mons.asm` | 22 | `db` 22 |
-| `data/wild/swarm_grass_alt.asm` | 21 | `db` 21 |
+| `data/wild/swarm_grass_alt.asm` | 21 | `wildmon` 21 |
 | `data/battle/no_contact_physical_moves.asm` | 20 | `db` 20 |
 | `data/battle/ai/useful_moves.asm` | 19 | `db` 19 |
 | `data/battle/ai/stall_moves.asm` | 18 | `db` 18 |
@@ -1072,7 +1072,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `maps/areas/MountMortar/asm/MountMortarSquare.asm` | 7 | `cry` 7 |
 | `maps/areas/NationalPark/asm/NationalPark.asm` | 7 | `cry` 3, `wildpokepic` 1, `loadwildmon` 1, `setval` 1, `pokepic` 1 |
 | `data/pokemon/egg_moves.asm` | 6 | `db` 6 |
-| `data/wild/swarm_water.asm` | 6 | `db` 6 |
+| `data/wild/swarm_water.asm` | 6 | `wildmon` 6 |
 | `maps/cities/GoldenrodCity/asm/GoldenrodMansion1F.asm` | 6 | `setval` 2, `pokepic` 2, `cry` 2 |
 | `data/abilities/attack_boosting_abilities/type_sync_mons.asm` | 5 | `db` 5 |
 | `maps/areas/TeamRocketBase/asm/TeamRocketBaseB1F.asm` | 5 | `loadwildmon` 3, `cry` 2 |
@@ -1663,7 +1663,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ### `engine/overworld/wildmons.asm`
 
-- 461: `cp NUM_POKEMON + 1`
+- 462: `cp NUM_POKEMON + 1`
 
 ### `engine/pc/bills_pc.asm`
 
@@ -1690,7 +1690,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ### `engine/pokegear/radio.asm`
 
-- 587: `cp NUM_POKEMON`
+- 588: `cp NUM_POKEMON`
 
 ### `engine/pokemon/breeding.asm`
 
@@ -1764,6 +1764,12 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 - 256: `assert_table_length NUM_POKEMON`
 
+### `home/16bit.asm`
+
+- 4: `assert NUM_POKEMON < MON_TABLE_MINIMUM_RESERVED_INDEX, ""`
+- 5: `assert EGG == MON_TABLE_MINIMUM_RESERVED_INDEX, ""`
+- 6: `assert NUM_ATTACKS < MOVE_TABLE_MINIMUM_RESERVED_INDEX, ""`
+
 ### `home/pokemon.asm`
 
 - 5: `cp EGG`
@@ -1775,13 +1781,13 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 - 3125: `flag_array NUM_POKEMON`
 - 3128: `flag_array NUM_POKEMON`
-- 3518: `ds NUM_POKEMON + 1`
+- 3531: `ds NUM_POKEMON + 1`
 
 ## Space (from `johtofrontier.map`)
 
 ```
-ROM0: 16078 bytes used / 306 free
-ROMX: 1582489 bytes used / 498279 free in 127 banks
+ROM0: 16195 bytes used / 189 free
+ROMX: 1586604 bytes used / 494164 free in 127 banks
 SRAM: 32589 bytes used / 179 free in 4 banks
 WRAM0: 4096 bytes used / 0 free
 WRAMX: 28643 bytes used / 29 free in 7 banks
@@ -1801,5 +1807,5 @@ Largest sections per RAM bank:
 - **WRAMX 4**: Metatiles 4096
 - **WRAMX 5**: Pokedex Grid WRAM 1488, GBC Video 656, Mon Palette Overrides 575, Sound Engine Backup 448, Battle Animations 354, Weather Fade Start Palettes 128
 - **WRAMX 6**: Scratch RAM 4096
-- **WRAMX 7**: Stack RAM 4096
+- **WRAMX 7**: Stack RAM 3568, 16-bit WRAM tables 528
 

@@ -2912,14 +2912,15 @@ Pokedex_SearchCurrentAreaMons:
 .grass_loop
 	ld b, NUM_GRASSMON
 .next_grass_mon
-	inc hl
+	inc hl ; skip level
 	ld a, BANK(JohtoGrassWildMons)
-	call GetFarByte
+	call GetFarSpeciesID
 	push hl
 	push bc
 	call Pokedex_AddSearchResult
 	pop bc
 	pop hl
+	inc hl
 	inc hl
 	dec b
 	jr nz, .next_grass_mon
@@ -2932,14 +2933,15 @@ Pokedex_SearchCurrentAreaMons:
 	add hl, bc
 	ld b, NUM_WATERMON
 .next_surf_mon
-	inc hl
+	inc hl ; skip level
 	ld a, BANK(JohtoWaterWildMons)
-	call GetFarByte
+	call GetFarSpeciesID
 	push hl
 	push bc
 	call Pokedex_AddSearchResult
 	pop bc
 	pop hl
+	inc hl
 	inc hl
 	dec b
 	jr nz, .next_surf_mon

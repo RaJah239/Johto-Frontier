@@ -138,6 +138,24 @@ Each table's reader switches from `id - 1` indexing to index lookup.
 Gate: builds; ROM still plays identically (smoke + regression); spot-check a dump of every table
 against the old ROM.
 
+### Phase 2 progress
+
+Home helpers (`home/16bit.asm`) for readers: `GetSpeciesIDFromHL`, `GetFarSpeciesID` (read a 16-bit
+species index and return its ID), `IsSpeciesAtHL`, `FarIsCurSpeciesAtHL` (compare as indexes, so a
+search allocates no IDs). Searches compare indexes. Only code that uses the species converts to an ID.
+
+| Table | Status | Readers changed |
+|---|---|---|
+| Grass/water wild data (Johto, swarm, swarm alt) | Done: `wildmon level, species`, `WILDMON_SIZE` 3 | `wildmons.asm` (now its own section, "Wild Mons"), `pokedex.asm`, `pokedex_area_page.asm`, `home/array.asm`, `radio.asm`, `pokegear.asm` |
+| Fish, tree/rock, bug contest, other wild lists | To do | |
+| Trainer parties, Battle Tower, scaled/random teams | To do | |
+| Learnsets/evolutions, egg moves, TM/tutor, move tables | To do | |
+| Dex order, event/gift/trade mons, script commands | To do | |
+
+The wild tables were checked byte-for-byte against the 8-bit ROM (same levels and species on all
+137 maps). `test_16bit_wild.py` covers the nest search and the Pokédex area slot scan. Radio
+(Oak's talk) and the pokegear swarm lookup were changed by inspection only; no test reaches them.
+
 ## Phase 3: Generic engine call sites (Sonnet with review)
 
 Convert every site that reads a species or move out of a struct and uses it to index data:
