@@ -129,6 +129,7 @@ Each kind of move gets its own check. The main ones:
 - **Risky moves:**
   - Explosion and Seismic Toss are never used on Ghost types, unless its Pokémon has Scrappy (and it isn't switched off by your Neutralizing Gas)
   - Explosion is held back while you have Protect, except right after you protected yourself: Protect always fails twice in a row
+  - a Ghost type's Curse costs half its max HP: it's avoided at half HP or less (it would faint), never used then by its last Pokémon, never through a Substitute, and favoured against your last Pokémon (it can't switch the curse away)
   - Close Combat is less likely above half HP
   - Flail is held back until 1/4 HP
   - Super Fang is avoided when you're low

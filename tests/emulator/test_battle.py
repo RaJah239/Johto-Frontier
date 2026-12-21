@@ -1061,6 +1061,57 @@ def test_ai_defog_reads_own_side(town_state, player, enemy, party, score):
         assert game.read("wEnemyAIMoveScores")[0] == score
 
 
+GHOST = 0x08
+
+
+def ai_layer_score(town_state, routine, setup, *, move=None):
+    """Score (from 0x32) one AI_Smart handler gives the move in slot 1,
+    after setup(game) in a fresh wild battle. move: loaded into
+    wEnemyMoveStruct first, as the AI_Smart dispatch loop does."""
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        score_address = game.symbol("wEnemyAIMoveScores")[1]
+        game.write("wEnemyAIMoveScores", b"\x32\x32\x32\x32")
+        setup(game)
+        if move is not None:
+            game.write("wEnemyMonMoves", bytes((move, 0, 0, 0)))
+            call_rom_routine(game, "AIGetEnemyMove", a=move)
+        call_rom_routine(game, routine, hl=score_address)
+        return game.read("wEnemyAIMoveScores")[0]
+
+
+def set_hp(game, side, hp, max_hp):
+    game.write(f"{side}HP", hp.to_bytes(2, "big"))
+    game.write(f"{side}MaxHP", max_hp.to_bytes(2, "big"))
+
+
+def give_ot_backup(game, alive):
+    game.write("wOTPartyCount", b"\x02")
+    game.write("wCurOTMon", b"\x00")
+    game.write("wOTPartyMon2HP", b"\x00\x10" if alive else b"\x00\x00")
+
+
+@pytest.mark.parametrize("hp, backup, substitute, score", [
+    (40, True, False, 0x36),    # faints itself: discouraged
+    (40, False, False, 0x46),   # its last pokemon would faint
+    (100, True, True, 0x46),    # fails through a Substitute
+    (60, True, False, 0x32),    # survives, not the player's first turn
+])
+def test_ai_ghost_curse_avoids_fainting_itself(town_state, hp, backup, substitute, score):
+    def setup(game):
+        game.write("wEnemyMonType", bytes((GHOST, GHOST)))
+        set_hp(game, "wEnemyMon", hp, 100)
+        give_ot_backup(game, backup)
+        game.write("wPlayerSubStatus1", b"\x00")
+        game.write("wPlayerSubStatus4", b"\x10" if substitute else b"\x00")
+        game.write("wPlayerTurnsTaken", b"\x01")
+        game.write("wPartyCount", b"\x02")
+        game.write("wCurBattleMon", b"\x00")
+        game.write("wPartyMon2HP", b"\x00\x10")
+    assert ai_layer_score(town_state, "AI_Smart_Curse", setup) == score
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

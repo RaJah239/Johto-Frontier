@@ -3715,31 +3715,26 @@ AI_Smart_Curse:
 	ld a, [wPlayerSubStatus1]
 	bit SUBSTATUS_CURSE, a
 	jmp nz, AIDiscourageMove
+; it fails through a Substitute
+	ld a, [wPlayerSubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
+	jmp nz, AIDiscourageMove
 
+; it costs half its max HP: at half HP or less its pokemon faints
+	call AICheckEnemyHalfHP
+	jr c, .ghost_survives
 	push hl
 	farcall FindAliveEnemyMons
 	pop hl
-	jr nc, .notlastmon
+	jmp c, AIDiscourageMove ; its last pokemon would lose the battle
+	jr .discourage
 
-	push hl
-	call AICheckLastPlayerMon
-	pop hl
-	jr nz, .encourage
-
-	jr .ghost_continue
-
-.notlastmon
+.ghost_survives
+; the player's last pokemon can't switch the curse away
 	push hl
 	call AICheckLastPlayerMon
 	pop hl
 	jr z, .maybe_greatly_encourage
-
-.ghost_continue
-	call AICheckEnemyQuarterHP
-	jr nc, .encourage
-
-	call AICheckEnemyHalfHP
-	jr nc, .encourage
 
 	call AICheckEnemyMaxHP
 	ret nc
