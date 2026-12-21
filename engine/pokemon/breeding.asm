@@ -40,16 +40,16 @@ CheckBreedmonCompatibility:
 .genderless
 	ld c, $0
 	ld a, [wBreedMon1Species]
-	cp DITTO
+	call IsDitto
 	jr z, .ditto1
 	ld a, [wBreedMon2Species]
-	cp DITTO
+	call IsDitto
 	jr nz, .done
 	jr .compute
 
 .ditto1
 	ld a, [wBreedMon2Species]
-	cp DITTO
+	call IsDitto
 	jr z, .done
 
 .compute
@@ -101,7 +101,7 @@ CheckBreedmonCompatibility:
 ; Ditto is automatically compatible with everything.
 ; If not Ditto, load the breeding groups into b/c and d/e.
 	ld a, [wBreedMon2Species]
-	cp DITTO
+	call IsDitto
 	jr z, .Compatible
 	ld [wCurSpecies], a
 	call GetBaseData
@@ -115,7 +115,7 @@ CheckBreedmonCompatibility:
 	ld c, a
 
 	ld a, [wBreedMon1Species]
-	cp DITTO
+	call IsDitto
 	jr z, .Compatible
 	ld [wCurSpecies], a
 	push bc
@@ -150,6 +150,17 @@ CheckBreedmonCompatibility:
 	scf
 	ret
 
+IsDitto:
+; z if species ID a is Ditto (compared by 16-bit index); preserves a, bc, de, hl
+	push hl
+	push af
+	call GetPokemonIndexFromID
+	cphl16 DITTO
+	pop hl ; h = a
+	ld a, h
+	pop hl
+	ret
+
 ;---------------------------------------------
 CheckBattleEggGroupCompatibility:
 ; Copy of CheckBreedingEggGroupCompatibility, but with battling mons.
@@ -158,7 +169,7 @@ CheckBattleEggGroupCompatibility:
 ; If not Ditto, load the breeding groups into b/c and d/e.
 	
 	ld a, [wTempEnemyMonSpecies]
-	cp DITTO
+	call IsDitto
 	jr z, .Incompatible
 
 	ld [wCurSpecies], a
@@ -177,7 +188,7 @@ CheckBattleEggGroupCompatibility:
 	ld c, a
 
 	ld a, [wTempBattleMonSpecies]
-	cp DITTO
+	call IsDitto
 	jr z, .Incompatible
 
 	ld [wCurSpecies], a
@@ -569,10 +580,10 @@ LoadEggMove:
 GetHeritableMoves:
 	ld hl, wBreedMon2Moves
 	ld a, [wBreedMon1Species]
-	cp DITTO
+	call IsDitto
 	jr z, .ditto1
 	ld a, [wBreedMon2Species]
-	cp DITTO
+	call IsDitto
 	jr z, .ditto2
 	ld a, [wBreedMotherOrNonDitto]
 	and a
@@ -626,10 +637,10 @@ GetHeritableMoves:
 GetBreedmonMovePointer:
 	ld hl, wBreedMon1Moves
 	ld a, [wBreedMon1Species]
-	cp DITTO
+	call IsDitto
 	ret z
 	ld a, [wBreedMon2Species]
-	cp DITTO
+	call IsDitto
 	jr z, .ditto
 	ld a, [wBreedMotherOrNonDitto]
 	and a
