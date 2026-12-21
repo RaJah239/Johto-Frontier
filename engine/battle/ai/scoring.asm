@@ -383,142 +383,43 @@ StandardDiscourage:
 ; === Speed Checks - Simulated ===
 ; ================================
 DoesAIOutSpeedPlayer:
-; logic for the weather speed boosting abilities
-; since they don't actually increase speed
+; Weather speed abilities (Swift Swim...) don't raise Speed: as in
+; DetermineMoveOrder, their user just moves first, unless both have one,
+; it's paralyzed, it's at -2 Speed or lower, or the other side is at +2 or
+; higher. Not under Trick Room.
+	ld a, [wTrickRoomCount]
+	and a
+	jr nz, .speed_check
+	ld a, [wEnemyMonSpecies]
+	call .WeatherSpeedActive
+	jr nc, .enemy_no_weather
+	ld a, [wBattleMonSpecies]
+	call .WeatherSpeedActive
+	jr c, .speed_check ; both
 	ld a, [wEnemyMonStatus]
 	and 1 << PAR
-	jr nz, .check_player
+	jr nz, .speed_check
 	ld a, [wPlayerSpdLevel]
 	cp BASE_STAT_LEVEL + 2
-	jr nc, .check_player
+	jr nc, .speed_check
+	ld a, [wEnemySpdLevel]
+	cp BASE_STAT_LEVEL - 1
+	jr nc, .yes
+	jr .speed_check
 
-; check_rain
-	ld a, [wBattleWeather]
-	cp WEATHER_RAIN
-	jr nz, .check_sun
-	ld a, [wEnemyMonSpecies]
-	push hl
-	push de
-	push bc
-	ld hl, SwiftSwimPokemon_AI
-	call IsInAbilityList
-	pop bc
-	pop de
-	pop hl
-	jmp c, .yes
-
-.check_sun
-	ld a, [wBattleWeather]
-	cp WEATHER_SUN
-	jr nz, .check_sand
-	ld a, [wEnemyMonSpecies]
-	push hl
-	push de
-	push bc
-	ld hl, ChlorophyllPokemon_AI
-	call IsInAbilityList
-	pop bc
-	pop de
-	pop hl
-	jmp c, .yes
-
-.check_sand
-	ld a, [wBattleWeather]
-	cp WEATHER_SANDSTORM
-	jr nz, .check_snow
-	ld a, [wEnemyMonSpecies]
-	push hl
-	push de
-	push bc
-	ld hl, SandRushPokemon_AI
-	call IsInAbilityList
-	pop bc
-	pop de
-	pop hl
-	jmp c, .yes
-
-.check_snow
-	ld a, [wBattleWeather]
-	cp WEATHER_SNOW
-	jr nz, .check_player
-	ld a, [wEnemyMonSpecies]
-	push hl
-	push de
-	push bc
-	ld hl, SlushRushPokemon_AI
-	call IsInAbilityList
-	pop bc
-	pop de
-	pop hl
-	jmp c, .yes
-
-.check_player
+.enemy_no_weather
+	ld a, [wBattleMonSpecies]
+	call .WeatherSpeedActive
+	jr nc, .speed_check
 	ld a, [wBattleMonStatus]
 	and 1 << PAR
 	jr nz, .speed_check
 	ld a, [wEnemySpdLevel]
 	cp BASE_STAT_LEVEL + 2
 	jr nc, .speed_check
-
-;.check_rain_player
-	ld a, [wBattleWeather]
-	cp WEATHER_RAIN
-	jr nz, .check_sun_player
-	ld a, [wBattleMonSpecies]
-	push hl
-	push de
-	push bc
-	ld hl, SwiftSwimPokemon_AI
-	call IsInAbilityList
-	pop bc
-	pop de
-	pop hl
-	jr c, .no
-
-.check_sun_player
-	ld a, [wBattleWeather]
-	cp WEATHER_SUN
-	jr nz, .check_sand_player
-	ld a, [wBattleMonSpecies]
-	push hl
-	push de
-	push bc
-	ld hl, ChlorophyllPokemon_AI
-	call IsInAbilityList
-	pop bc
-	pop de
-	pop hl
-	jr c, .no
-
-.check_sand_player
-	ld a, [wBattleWeather]
-	cp WEATHER_SANDSTORM
-	jr nz, .check_snow_player
-	ld a, [wBattleMonSpecies]
-	push hl
-	push de
-	push bc
-	ld hl, SandRushPokemon_AI
-	call IsInAbilityList
-	pop bc
-	pop de
-	pop hl
-	jr c, .no
-
-.check_snow_player
-	ld a, [wBattleWeather]
-	cp WEATHER_SNOW
-	jr nz, .speed_check
-	ld a, [wBattleMonSpecies]
-	push hl
-	push de
-	push bc
-	ld hl, SlushRushPokemon_AI
-	call IsInAbilityList
-	pop bc
-	pop de
-	pop hl
-	jr c, .no
+	ld a, [wPlayerSpdLevel]
+	cp BASE_STAT_LEVEL - 1
+	jr nc, .no
 
 .speed_check
 ; Return carry if enemy is faster than player.
@@ -554,6 +455,34 @@ DoesAIOutSpeedPlayer:
 .doNo
 	xor a
 	ret
+
+.WeatherSpeedActive:
+; a = species: carry if its weather speed ability works in this weather.
+; Preserves bc, de, hl.
+	push hl
+	push de
+	push bc
+	ld b, a
+	ld a, [wBattleWeather]
+	ld hl, SwiftSwimPokemon_AI
+	cp WEATHER_RAIN
+	jr z, .weather_check
+	ld hl, ChlorophyllPokemon_AI
+	cp WEATHER_SUN
+	jr z, .weather_check
+	ld hl, SandRushPokemon_AI
+	cp WEATHER_SANDSTORM
+	jr z, .weather_check
+	ld hl, SlushRushPokemon_AI
+	cp WEATHER_SNOW
+	jr z, .weather_check
+	and a
+	jmp PopBCDEHL
+
+.weather_check
+	ld a, b
+	call IsInAbilityList
+	jmp PopBCDEHL
 
 ; functions to check if the player can KO the AI
 ; and decide to use boosting moves
