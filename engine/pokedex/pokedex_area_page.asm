@@ -962,12 +962,10 @@ Dex_Check_bugcontest:
 	; we arent at the end, so increment ptr by 1 and check species, that's all we care about
 	inc hl
 	ld a, BANK(ContestMons)
-	call GetFarByte ;; will be -1 at the end, otherwise it's the % chance to encounter
-	ld c, a ; pokemon species of entry in ContestMons
-	ld a, [wCurSpecies] ; current pokedex entry species
-	cp c
+	call FarIsCurSpeciesAtHL ; z if this entry is [wCurSpecies]
 	jr z, .found
-	; species didnt match, inc hl by 3, need to check for -1
+	; species didnt match, inc hl by 4, need to check for -1
+	inc hl
 	inc hl
 	inc hl
 	inc hl
@@ -1017,13 +1015,11 @@ Pokedex_DetailedArea_bugcontest:
 	; we arent at the end, so increment ptr by 1 and check species, that's all we care about
 	inc hl
 	ld a, BANK(ContestMons)
-	call GetFarByte ;; will be -1 at the end, otherwise it's the % chance to encounter
-	ld c, a ; pokemon species of entry in ContestMons
-	ld a, [wCurSpecies] ; current pokedex entry species
-	cp c
+	call FarIsCurSpeciesAtHL ; z if this entry is [wCurSpecies]
 	jr z, .found
-	; species didnt match, inc hl by 3, need to check for -1
+	; species didnt match, inc hl by 4, need to check for -1
 .continue
+	inc hl
 	inc hl
 	inc hl
 	inc hl

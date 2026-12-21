@@ -155,10 +155,14 @@ GetTreeMon:
 	jr nc, NoTreeMon
 	; fallthrough
 .skip
+	; step whole entries: a species index byte may be $ff
 	ld a, [hli]
 	cp -1
-	jr nz, .skip
-	jr SelectTreeMon
+	jr z, SelectTreeMon
+	inc hl
+	inc hl
+	inc hl
+	jr .skip
 
 GetRockMons:
  ; Return the address of TreeMon table a in hl.
@@ -195,6 +199,7 @@ SelectTreeMon:
 	inc hl
 	inc hl
 	inc hl
+	inc hl
 	jr .loop
 
 .ok
@@ -202,7 +207,9 @@ SelectTreeMon:
 	cp -1
 	jr z, NoTreeMon
 
-	ld a, [hli]
+	call GetSpeciesIDFromHL
+	inc hl
+	inc hl
 	ld [wTempWildMonSpecies], a
 	ld a, [hl]
 	ld [wCurPartyLevel], a

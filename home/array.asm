@@ -100,17 +100,21 @@ FarFindCurSpeciesInSlots::
 	ret
 
 FarSumCurSpeciesChances::
-; a:hl = (chance, species, level) entries ending in -1 (TreeMons sets): b =
-; the sum of the chances of the entries with [wCurSpecies]; hl = just past
-; the -1. One bank switch for the whole list. Keeps de.
+; a:hl = (chance, 16-bit species, level) entries ending in -1 (TreeMons sets):
+; b = the sum of the chances of the entries with [wCurSpecies]; hl = just past
+; the -1. One bank switch for the whole list; compares indexes. Keeps de.
 	push de
 	ld b, a
 	ldh a, [hROMBank]
 	push af
 	ld a, b
 	rst Bankswitch
+	push hl
 	ld a, [wCurSpecies]
-	ld c, a
+	call GetPokemonIndexFromID
+	ld c, l
+	ld e, h
+	pop hl
 	ld b, 0
 .loop
 	ld a, [hli]
@@ -118,8 +122,11 @@ FarSumCurSpeciesChances::
 	jr z, .done
 	ld d, a ; chance
 	ld a, [hli]
-	inc hl
 	cp c
+	ld a, [hli]
+	inc hl ; skip level
+	jr nz, .loop
+	cp e
 	jr nz, .loop
 	ld a, b
 	add d

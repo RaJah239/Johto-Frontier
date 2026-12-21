@@ -37,7 +37,16 @@ opening, all three starters, and outdoor movement.
 index tables (`docs/16bit_upgrade_plan.md`). It checks the identity-mode home routines,
 and calls the real table routines directly to check round trips, reserved IDs, locks, and
 garbage collection that keeps party, locked and recent IDs. `Game.call(name, **regs)`
-runs any routine from the next `DelayFrame` and returns its registers.
+runs any routine from the next `DelayFrame` and returns its registers. During the call
+WRAM bank 1 is mapped. Pass `writes={symbol: bytes}` to set inputs at entry and
+`reads=[(symbol, length)]` to capture outputs at return; the intro reuses that RAM, so
+plain `write`/`read` around a call can race. `rom_bank=` maps a data bank for ROM0
+routines.
+
+`test_16bit_wild.py` and `test_16bit_wild_misc.py` (also in `make test`) check the wild
+tables that store 16-bit species: grass/water, fishing, trees/rocks, the Bug Contest and
+the flee and asleep lists. They call each encounter picker and Pokedex reader and compare
+the result with the tables parsed from ROM.
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test
 if a push writes below `wWindowStack`. That boundary is the 16-bit tables in WRAM bank 7.

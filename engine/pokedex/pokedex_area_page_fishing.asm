@@ -382,7 +382,7 @@ Check_this_rod:
 	
 	inc hl
 	ld a, BANK(FishGroups)
-	call GetFarByte ; successfuly gets the Species in the Rod table
+	call GetFarSpeciesID ; successfuly gets the Species in the Rod table
 	ld d, a
 	ld e, a
 	and a
@@ -401,7 +401,8 @@ Check_this_rod:
 	cp 255 ; this is how we tell if we are looking at the last entry of the table (FF)
 	jr z, .end
 	; we have not reached the end, increment to next entry % loop
-	inc hl ; species
+	inc hl ; species (16-bit)
+	inc hl
 	inc hl ; encounter level
 	jr .loop
 .found
@@ -440,6 +441,7 @@ Dex_FishTimeGroupsGet:
 	push hl
 	push bc
 	push af
+	inc hl ; skip the 16-bit species (0)
 	inc hl
 	ld a, BANK(FishGroups)
 	call GetFarByte ; index
@@ -447,17 +449,17 @@ Dex_FishTimeGroupsGet:
 	ld hl, TimeFishGroups
 	ld b, 0
 	ld c, a
+rept 6 ; day species, level, nite species, level
 	add hl, bc
-	add hl, bc
-	add hl, bc
-	add hl, bc
+endr
 	ld a, BANK(TimeFishGroups)
-	call GetFarByte
+	call GetFarSpeciesID
 	ld d, a ; species 1
 	inc hl
 	inc hl
+	inc hl
 	ld a, BANK(TimeFishGroups)
-	call GetFarByte
+	call GetFarSpeciesID
 	ld e, a ; species 2
 .done	
 	pop af

@@ -57,12 +57,15 @@ endr
 	inc hl
 	inc hl
 	inc hl
+	inc hl
 	jr .loop
 .ok
 	inc hl
 
 	; Species 0 reads from a time-based encounter table.
-	ld a, [hli]
+	call GetSpeciesIDFromHL
+	inc hl
+	inc hl
 	ld d, a
 	and a
 	call z, .TimeEncounter
@@ -79,7 +82,7 @@ endr
 	ld e, [hl]
 	ld d, 0
 	ld hl, TimeFishGroups
-rept 4
+rept 6 ; day species, level, nite species, level
 	add hl, de
 endr
 
@@ -89,9 +92,12 @@ endr
 	jr c, .time_species
 	inc hl
 	inc hl
+	inc hl
 
 .time_species
-	ld d, [hl]
+	call GetSpeciesIDFromHL
+	ld d, a
+	inc hl
 	inc hl
 	ret
 

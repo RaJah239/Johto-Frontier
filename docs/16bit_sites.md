@@ -11,11 +11,11 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 | Area | Lines | 8-bit lines | Files |
 |---|---|---|---|
 | constants | 80 | 0 | 1 |
-| data | 4331 | 1748 | 336 |
+| data | 4331 | 1507 | 336 |
 | engine | 690 | 621 | 66 |
 | home | 1 | 1 | 1 |
 | maps | 249 | 93 | 41 |
-| **total** | 5351 | 2463 | 445 |
+| **total** | 5351 | 2222 | 445 |
 
 ### By mnemonic (code areas only)
 
@@ -675,9 +675,9 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 - 5583 8-bit: `ld a, STRUGGLE`
 - 5889 8-bit: `cp UNOWN`
 - 5920 8-bit: `cp MAGIKARP`
-- 6976 8-bit: `cp CHANSEY`
-- 6978 8-bit: `cp BLISSEY`
-- 8199 8-bit: `cp UNOWN`
+- 6975 8-bit: `cp CHANSEY`
+- 6977 8-bit: `cp BLISSEY`
+- 8198 8-bit: `cp UNOWN`
 
 ### `engine/pokemon/breeding.asm` (11)
 
@@ -1028,10 +1028,10 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `data/moves/moves.asm` | 253 | `move` 253 |
 | `data/pokemon/dex_order_alpha.asm` | 253 | `db` 253 |
 | `data/pokemon/dex_order_new.asm` | 253 | `db` 253 |
-| `data/wild/fish.asm` | 130 | `db` 130 |
+| `data/wild/fish.asm` | 130 | `fishmon` 108, `timefishgroup` 22 |
 | `data/wild/johto_water.asm` | 126 | `wildmon` 126 |
 | `data/battle_tower/parties.asm` | 122 | `bt_mon` 122 |
-| `data/wild/treemons.asm` | 78 | `db` 78 |
+| `data/wild/treemons.asm` | 78 | `treemon` 78 |
 | `maps/areas/BattlePlaza/asm/BattlePlazaGrandGauntlet.asm` | 65 | `db` 62, `ld a` 1, `checkpokelevel` 1, `givepoke` 1 |
 | `data/battle/ai/encore_moves.asm` | 60 | `db` 60 |
 | `data/sprites/sprite_mons.asm` | 39 | `db` 39 |
@@ -1042,7 +1042,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `data/events/odd_eggs.asm` | 28 | `db` 28 |
 | `data/decorations/attributes.asm` | 26 | `decoration` 26 |
 | `data/trainers/randomparty.asm` | 26 | `db` 26 |
-| `data/wild/bug_contest_mons.asm` | 22 | `db` 22 |
+| `data/wild/bug_contest_mons.asm` | 22 | `contestmon` 22 |
 | `data/wild/swarm_grass_alt.asm` | 21 | `wildmon` 21 |
 | `data/battle/no_contact_physical_moves.asm` | 20 | `db` 20 |
 | `data/battle/ai/useful_moves.asm` | 19 | `db` 19 |
@@ -1065,7 +1065,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `maps/cities/GoldenrodCity/asm/GoldenrodGameCorner.asm` | 9 | `getmonname` 3, `setval` 3, `givepoke` 3 |
 | `data/moves/critical_hit_moves.asm` | 8 | `db` 8 |
 | `data/moves/metronome_exception_moves.asm` | 8 | `db` 8 |
-| `data/wild/flee_mons.asm` | 8 | `db` 8 |
+| `data/wild/flee_mons.asm` | 8 | `dw` 8 |
 | `maps/areas/IlexForest/asm/IlexForest.asm` | 8 | `cry` 4, `loadwildmon` 2, `setval` 1, `pokepic` 1 |
 | `maps/areas/TinTower/asm/TinTower1F.asm` | 8 | `setval` 4, `cry` 3, `loadwildmon` 1 |
 | `data/mon_menu.asm` | 7 | `db` 7 |
@@ -1083,7 +1083,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `data/abilities/entry_abilities/download_mons.asm` | 3 | `db` 3 |
 | `data/tilesets/champions_room_collision.asm` | 3 | `tilecoll` 3 |
 | `data/tilesets/pokecenter_collision.asm` | 3 | `tilecoll` 3 |
-| `data/wild/treemons_asleep.asm` | 3 | `db` 3 |
+| `data/wild/treemons_asleep.asm` | 3 | `dw` 3 |
 | `maps/areas/LakeOfRage/asm/LakeOfRage.asm` | 3 | `wildpokepic` 1, `cry` 1, `loadwildmon` 1 |
 | `maps/areas/PokemonLeague/asm/IndigoPlateauPokecenter1F.asm` | 3 | `setval` 1, `pokepic` 1, `cry` 1 |
 | `maps/areas/PokemonLeague/asm/NurseJoyTrainingAcademy.asm` | 3 | `setval` 1, `pokepic` 1, `cry` 1 |
@@ -1786,8 +1786,8 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 ## Space (from `johtofrontier.map`)
 
 ```
-ROM0: 16195 bytes used / 189 free
-ROMX: 1586604 bytes used / 494164 free in 127 banks
+ROM0: 16234 bytes used / 150 free
+ROMX: 1586913 bytes used / 493855 free in 127 banks
 SRAM: 32589 bytes used / 179 free in 4 banks
 WRAM0: 4096 bytes used / 0 free
 WRAMX: 28643 bytes used / 29 free in 7 banks

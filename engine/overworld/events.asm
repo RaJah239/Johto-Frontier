@@ -1368,7 +1368,7 @@ ChooseWildEncounter_BugContest::
 	srl a
 
 	ld hl, ContestMons
-	ld de, 4
+	ld de, 5 ; chance, 16-bit species, min, max
 .CheckMon:
 	sub [hl]
 	jr c, .GotMon
@@ -1379,7 +1379,9 @@ ChooseWildEncounter_BugContest::
 	inc hl
 
 ; Species
-	ld a, [hli]
+	call GetSpeciesIDFromHL
+	inc hl
+	inc hl
 	ld [wTempWildMonSpecies], a
 
 ; Min level

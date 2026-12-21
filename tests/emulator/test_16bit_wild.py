@@ -86,8 +86,7 @@ def test_find_nest_lists_every_map_with_the_species(game, name):
                 landmark = game.call("GetWorldMapLocation", B=group, C=number)["A"]
                 if landmark not in expected:
                     expected.append(landmark)
-    game.write("wNamedObjectIndex", bytes([species]))
-    game.call("FindNest")
+    game.call("FindNest", writes={"wNamedObjectIndex": bytes([species])})
     nests = []
     for byte in game.read("wTilemap", 360):
         if byte == 0:
@@ -101,9 +100,8 @@ def test_find_nest_lists_every_map_with_the_species(game, name):
 def test_area_slot_scan_matches_table(game, name):
     species = SPECIES[name]
     bank, maps = read_tables(game, "JohtoGrassWildMons", True)
-    game.write("wCurSpecies", bytes([species]))
     for _, _, first, slots in maps[:12]:
-        found = game.call("FarFindCurSpeciesInSlots", A=bank, HL=first, C=len(slots))["A"]
+        found = game.call("FarFindCurSpeciesInSlots", writes={"wCurSpecies": bytes([species])}, A=bank, HL=first, C=len(slots))["A"]
         assert found == (0 if any(sp == species for _, sp in slots) else 1)
 
 

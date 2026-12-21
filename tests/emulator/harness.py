@@ -71,14 +71,21 @@ class Game:
             self.gb.hook_register(*self.symbol(name), self.hits.add, name)
             self._hooks.add(name)
 
-    def call(self, name, *, limit=600, **regs):
+    def call(self, name, *, limit=600, rom_bank=None, writes=None, reads=(), **regs):
         """Run the routine `name` from the next DelayFrame call; return its registers.
 
         regs: A, B, C, D, E, HL (any subset). The routine is entered at DelayFrame's
         first instruction (the CPU is running there, never halted) and returns to it;
-        the game's registers and ROM bank are then restored, so DelayFrame carries on.
-        The routine must not call DelayFrame itself."""
+        WRAM bank 1 is mapped meanwhile. The game's registers, ROM and WRAM banks are
+        then restored, so DelayFrame carries on.
+        The routine must not call DelayFrame itself. rom_bank maps that ROMX bank
+        instead (for ROM0 routines that read data in the current bank). writes maps
+        symbols to bytes stored at entry, so game code cannot overwrite them first;
+        reads lists (symbol, length) pairs read at return into the result."""
         bank, address = self.symbol(name)
+        if rom_bank is not None:
+            bank = rom_bank
+        map_bank = rom_bank is not None or address >= 0x4000
         rf = self.gb.register_file
         hrom = self.symbol("hROMBank")[1]
         entry = self.symbol("DelayFrame")
@@ -89,10 +96,13 @@ class Game:
                 return
             if not saved:  # enter the routine, returning to DelayFrame
                 saved.update(A=rf.A, F=rf.F, B=rf.B, C=rf.C, D=rf.D, E=rf.E, HL=rf.HL,
-                             bank=self.gb.memory[hrom])
-                if address >= 0x4000:
+                             bank=self.gb.memory[hrom], wram=self.gb.memory[0xFF70])
+                self.gb.memory[0xFF70] = 1  # rSVBK: symbols' WRAMX bank
+                if map_bank:
                     self.gb.memory[0x2000] = bank
                     self.gb.memory[hrom] = bank
+                for symbol, data in (writes or {}).items():
+                    self.write(symbol, data)
                 for reg, value in regs.items():
                     setattr(rf, reg, value)
                 rf.SP -= 2
@@ -102,6 +112,9 @@ class Game:
                 return
             out.update(A=rf.A, B=rf.B, C=rf.C, D=rf.D, E=rf.E, HL=rf.HL,
                        carry=bool(rf.F & 0x10))
+            for symbol, length in reads:
+                out[symbol] = bytes(self.read(symbol, length))
+            self.gb.memory[0xFF70] = saved["wram"]
             self.gb.memory[0x2000] = saved["bank"]
             self.gb.memory[hrom] = saved["bank"]
             for reg in ("A", "F", "B", "C", "D", "E", "HL"):

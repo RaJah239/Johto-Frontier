@@ -1,0 +1,197 @@
+"""Fish, tree/rock, Bug Contest and species-list tables with 16-bit species.
+
+Calls the encounter pickers and Pokedex readers directly and checks each
+result against the tables parsed from ROM."""
+
+import pytest
+
+from harness import Game
+from test_16bit_wild import SPECIES
+
+NUM_FISHGROUPS = 13
+FISHGROUP_LENGTH = 7  # bite chance, 3 rod pointers
+NUM_TIMEFISHGROUPS = 22
+PICKED = [("wTempWildMonSpecies", 1), ("wCurPartyLevel", 1)]
+
+
+def word(mem, bank, address):
+    return mem[bank, address] | mem[bank, address + 1] << 8
+
+
+def fish_rod(game, group, rod):
+    """[(chance, species index or None, level or time group)] for one rod."""
+    mem = game.gb.memory
+    bank, base = game.symbol("FishGroups")
+    p = word(mem, bank, base + group * FISHGROUP_LENGTH + 1 + rod * 2)
+    entries = []
+    while True:
+        chance, species, level = mem[bank, p], word(mem, bank, p + 1), mem[bank, p + 3]
+        entries.append((chance, species, level))
+        p += 4
+        if chance == 0xFF:
+            return entries
+
+
+def time_group(game, index):
+    mem = game.gb.memory
+    bank, p = game.symbol("TimeFishGroups")
+    p += index * 6
+    return (word(mem, bank, p), mem[bank, p + 2]), (word(mem, bank, p + 3), mem[bank, p + 5])
+
+
+def tree_list(game, p):
+    mem = game.gb.memory
+    bank, _ = game.symbol("TreeMons")
+    entries = []
+    while mem[bank, p] != 0xFF:
+        entries.append((mem[bank, p], word(mem, bank, p + 1), mem[bank, p + 3]))
+        p += 4
+    return entries, p + 1
+
+
+def tree_sets(game):
+    """[(common list address, common, rare)] for every tree set."""
+    mem = game.gb.memory
+    bank, table = game.symbol("TreeMons")
+    sets = []
+    for i in range(7):
+        start = word(mem, bank, table + 2 * i)
+        common, p = tree_list(game, start)
+        rare, _ = tree_list(game, p)
+        sets.append((start, common, rare))
+    return sets
+
+
+@pytest.fixture(scope="module")
+def booted():
+    with Game() as game:
+        game.tick(400)
+        yield game.save_state()
+
+
+@pytest.fixture
+def game(booted):
+    with Game() as game:
+        game.load_state(booted)
+        yield game
+
+
+def test_time_fish_groups_hold_valid_species(game):
+    for i in range(NUM_TIMEFISHGROUPS):
+        for species, level in time_group(game, i):
+            assert 1 <= species <= len(SPECIES) and 1 <= level <= 100
+
+
+@pytest.mark.parametrize("nite", [False, True])
+def test_fish_returns_a_table_entry(game, nite):
+    state = {"wTimeOfDay": bytes([2 if nite else 1]), "wFishingSwarmFlag": b"\0"}  # NITE_F, DAY_F
+    bites = 0
+    for group in range(NUM_FISHGROUPS):
+        for rod in range(3):
+            allowed = set()
+            for _, species, level in fish_rod(game, group, rod):
+                if species == 0:
+                    species, level = time_group(game, level)[nite]
+                allowed.add((species, level))
+            for _ in range(4):
+                regs = game.call("Fish", writes=state, D=group + 1, E=rod)
+                if regs["D"]:
+                    bites += 1
+                    assert (regs["D"], regs["E"]) in allowed, (group, rod)
+    assert bites > 40
+
+
+def test_dex_fish_rod_sums_match_table(game):
+    mem = game.gb.memory
+    bank, base = game.symbol("FishGroups")
+    for name in ("MAGIKARP", "FEEBAS", "CORSOLA", "STARYU", "TENTACOOL", "MEWTWO"):
+        species = SPECIES[name]
+        for group in range(NUM_FISHGROUPS):
+            for rod in range(3):
+                day = nite = prev = 0
+                for chance, sp, level in fish_rod(game, group, rod):
+                    share = (chance - prev) & 0xFF
+                    prev = chance
+                    d = n = sp
+                    if sp == 0:
+                        (d, _), (n, _) = time_group(game, level)
+                    day += share if d == species else 0
+                    nite += share if n == species else 0
+                state = {"wCurSpecies": bytes([species]), "wPokedexEvoStage2": b"\0\0"}
+                regs = game.call("Check_this_rod", writes=state, reads=[("wPokedexEvoStage2", 2)],
+                                 HL=base + group * FISHGROUP_LENGTH + 1 + rod * 2, B=0)
+                assert tuple(regs["wPokedexEvoStage2"]) == (day & 0xFF, nite & 0xFF), (name, group, rod)
+
+
+def test_select_tree_mon_returns_a_table_entry(game):
+    for start, common, rare in tree_sets(game):
+        allowed = {(sp, lvl) for _, sp, lvl in common}
+        for _ in range(6):
+            regs = game.call("SelectTreeMon", reads=PICKED, HL=start)
+            got = regs["wTempWildMonSpecies"][0], regs["wCurPartyLevel"][0]
+            assert regs["carry"] and got in allowed
+
+
+def test_rare_tree_skip_reaches_rare_list(game):
+    bank, _ = game.symbol("TreeMons")
+    for start, common, rare in tree_sets(game):
+        allowed = {(sp, lvl) for _, sp, lvl in rare}
+        regs = game.call("GetTreeMon.skip", reads=PICKED, HL=start)
+        got = regs["wTempWildMonSpecies"][0], regs["wCurPartyLevel"][0]
+        assert regs["carry"] and got in allowed
+
+
+def test_tree_chance_sums_match_table(game):
+    bank, _ = game.symbol("TreeMons")
+    for start, common, _ in tree_sets(game):
+        for species in {sp for _, sp, _ in common} | {SPECIES["MEWTWO"]}:
+            regs = game.call("FarSumCurSpeciesChances", writes={"wCurSpecies": bytes([species])}, A=bank, HL=start)
+            assert regs["B"] == sum(c for c, sp, _ in common if sp == species)
+            assert regs["HL"] == tree_list(game, start)[1]
+
+
+def contest_mons(game):
+    mem = game.gb.memory
+    bank, p = game.symbol("ContestMons")
+    entries = []
+    while mem[bank, p] != 0xFF:
+        entries.append((mem[bank, p], word(mem, bank, p + 1), mem[bank, p + 3], mem[bank, p + 4]))
+        p += 5
+    return entries
+
+
+def test_bug_contest_encounter_is_a_table_entry(game):
+    entries = contest_mons(game)
+    assert sum(c for c, *_ in entries) == 100
+    for _ in range(20):
+        regs = game.call("ChooseWildEncounter_BugContest", reads=PICKED)
+        species, level = regs["wTempWildMonSpecies"][0], regs["wCurPartyLevel"][0]
+        assert any(sp == species and lo <= level <= hi for _, sp, lo, hi in entries)
+
+
+def test_dex_bug_contest_check(game):
+    present = {sp for _, sp, *_ in contest_mons(game)}
+    for name in ("LARVESTA", "SCYTHER", "KLEAVOR", "PIKACHU", "MEWTWO"):
+        found = game.call("Dex_Check_bugcontest", writes={"wCurSpecies": bytes([SPECIES[name]])})["A"] == 0
+        assert found == (SPECIES[name] in present), name
+
+
+def species_list(game, label):
+    mem = game.gb.memory
+    bank, p = game.symbol(label)
+    out = []
+    while (sp := word(mem, bank, p)) != 0xFFFF:
+        out.append(sp)
+        p += 2
+    return bank, game.symbol(label)[1], out
+
+
+@pytest.mark.parametrize("label", ["SometimesFleeMons", "AsleepTreeMonsMorn", "AsleepTreeMonsDay", "AsleepTreeMonsNite"])
+def test_is_species_in_list(game, label):
+    bank, address, members = species_list(game, label)
+    assert members
+    for name in ("CLEFAIRY", "EEVEE", "HERACROSS", "PIKACHU", "MEWTWO", "FEEBAS"):
+        species = SPECIES[name]
+        regs = game.call("IsSpeciesInList", rom_bank=bank, A=species, HL=address, B=0x12, C=0x34, D=0x56, E=0x78)
+        assert regs["carry"] == (species in members), (label, name)
+        assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (0x12, 0x34, 0x56, 0x78)

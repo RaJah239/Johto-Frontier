@@ -528,7 +528,7 @@ TryEnemyFlee:
 	push bc
 	ld a, [wTempEnemyMonSpecies]
 	ld hl, SometimesFleeMons
-	call IsInByteArray
+	call IsSpeciesInList
 	pop bc
 	jr c, .Flee
 
@@ -6192,8 +6192,7 @@ CheckSleepingTreeMon:
 
 .Check:
 	ld a, [wTempEnemyMonSpecies]
-	ld de, 1 ; length of species id
-	call IsInArray
+	call IsSpeciesInList
 ; If it's a match, the opponent is asleep
 	ret c
 

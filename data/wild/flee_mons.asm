@@ -2,12 +2,12 @@
 
 ; 24 pokemon have a 30% chance to flee
 SometimesFleeMons:
-	db CLEFAIRY
-	db DELIBIRD
-	db EEVEE
-	db FEEBAS
-	db HOUNDOUR
-	db MEOWTH
-	db PHANPY
-	db SNUBBULL
-	db -1 ; end
+	dw CLEFAIRY
+	dw DELIBIRD
+	dw EEVEE
+	dw FEEBAS
+	dw HOUNDOUR
+	dw MEOWTH
+	dw PHANPY
+	dw SNUBBULL
+	dw -1 ; end
