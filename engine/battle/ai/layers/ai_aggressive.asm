@@ -135,6 +135,8 @@ AI_ExpectedDamage:
 	ld [hli], a
 	ld [hl], a
 .not_pursuit
+; critical hits first: they add nothing to a hit that already takes all the HP
+	call AI_ExpectedCritDamage
 	ld a, [wBattleMonHP + 1]
 	ld c, a
 	ld a, [wBattleMonHP]
@@ -166,7 +168,6 @@ AI_ExpectedDamage:
 	ldh a, [hProduct + 2]
 	ld [wCurDamage + 1], a
 .done
-	call AI_ExpectedCritDamage
 	jmp PopBCDEHL
 
 AI_ExpectedCritDamage:
@@ -203,10 +204,20 @@ AI_ExpectedCritDamage:
 	ldh [hDivisor], a
 	ld b, 4
 	call Divide
+	ld hl, wCurDamage
+	ldh a, [hQuotient + 1]
+	and a
+	jr nz, .overflow
 	ldh a, [hQuotient + 2]
-	ld [wCurDamage], a
+	ld [hli], a
 	ldh a, [hQuotient + 3]
-	ld [wCurDamage + 1], a
+	ld [hl], a
+	ret
+
+.overflow
+	ld a, $ff
+	ld [hli], a
+	ld [hl], a
 	ret
 
 .Factors:

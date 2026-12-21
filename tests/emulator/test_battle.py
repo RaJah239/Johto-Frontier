@@ -1352,6 +1352,23 @@ def test_two_hit_ko_checks_count_exact_damage(town_state):
         assert not carry("CanAI2HKO")
 
 
+@pytest.mark.parametrize("damage, expected", [
+    (500, 100),         # overkill: a critical hit adds nothing
+    (64, 68),           # +1 critical stage (Slash): 17/16
+])
+def test_ai_expected_damage_caps_after_crits(town_state, damage, expected):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wEnemyMonItem", b"\x00")
+        game.write("wEnemySubStatus4", b"\x00")
+        set_hp(game, "wBattleMon", 100, 100)
+        call_rom_routine(game, "AIGetEnemyMove", a=move_id("SLASH"))
+        game.write("wCurDamage", damage.to_bytes(2, "big"))
+        call_rom_routine(game, "AI_ExpectedDamage")
+        assert int.from_bytes(game.read("wCurDamage", 2), "big") == expected
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
