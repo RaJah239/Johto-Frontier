@@ -2513,7 +2513,12 @@ Pokedex_OrderMonsByMode:
 	ld hl, wPokedexOrder
 	ld c, NUM_POKEMON
 .loopnew
-	ld a, [de]
+	push hl
+	ld h, d
+	ld l, e
+	call GetSpeciesIDFromHL
+	pop hl
+	inc de ; 16-bit species
 	inc de
 	ld [hli], a
 	dec c
@@ -2556,7 +2561,11 @@ Pokedex_ABCMode:
 	ld c, NUM_POKEMON
 .loop1abc
 	push bc
-	ld a, [de]
+	push hl
+	ld h, d
+	ld l, e
+	call GetSpeciesIDFromHL
+	pop hl
 	ld [wTempSpecies], a
 	call Pokedex_CheckSeen
 	jr z, .skipabc
@@ -2567,6 +2576,7 @@ Pokedex_ABCMode:
 	ld [wDexListingEnd], a
 
 .skipabc
+	inc de ; 16-bit species
 	inc de
 	pop bc
 	dec c

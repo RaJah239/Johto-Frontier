@@ -56,7 +56,8 @@ moves) and calls `SkipEvolutions`, `CheckHowToEvolve`, `GetPreEvolution`, `FillM
 level-up move checks and `GetRemindableMoves` against it, and the egg move lists through
 `GetEggMove` and `GetRemindableEggMoves`. `test_16bit_tmhm.py` checks the TM/HM/tutor list through
 `GetTMHMMove`, `FindTMHMMove`, `CanLearnTMHMMove` (against `wBaseTMHM`) and egg TM inheritance. `test_16bit_battle_anims.py` calls
-`GetBattleAnimEntry` for every move and special animation ID (-1 down) and checks the script it points at.
+`GetBattleAnimEntry` for every move and special animation ID (-1 down) and checks the script it points at. `test_16bit_dex_order.py` runs
+`Pokedex_OrderMonsByMode` in each mode against the dex order tables, with all and some mons seen.
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test
 if a push writes below `wWindowStack`. That boundary is the 16-bit tables in WRAM bank 7.
