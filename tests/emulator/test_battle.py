@@ -1271,6 +1271,15 @@ def test_ai_barrier_choice_and_cap(town_state, item, def_level, score):
                           move=move_id("BARRIER")) == score
 
 
+def test_ai_hyper_beam_used_when_it_knocks_out(town_state):
+    # The score pointer must survive the Overdrive check.
+    def setup(game):
+        set_hp(game, "wBattleMon", 1, 100)
+        game.write("wBattleMonType", bytes((NORMAL, NORMAL)))
+    assert ai_layer_score(town_state, "AI_Smart_HyperBeam", setup,
+                          move=move_id("HYPER_BEAM")) == 0x32 - 10
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

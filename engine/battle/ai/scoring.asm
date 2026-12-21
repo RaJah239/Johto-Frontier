@@ -1167,19 +1167,7 @@ CanAIKO:
 	and a
 	jr z, .loop_AI_KO_moves ; skip moves with 0 power
 
-	ld a, 1
-	ldh [hBattleTurn], a
-	push hl
-	push de
-	push bc
-	callfar EnemyAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
-	; lowest roll: only count KOs that are guaranteed
-	farcall AI_MinRollKOsPlayer
-	pop bc
-	pop de
-	pop hl
+	call CanAIMoveKO
 	jr nc, .loop_AI_KO_moves
 
 ; skip moves that can't be used on consecutive turns, except hyper beam
@@ -1194,6 +1182,20 @@ CanAIKO:
 .done
 	xor a ; clear carry flag
 	ret
+
+CanAIMoveKO:
+; carry if the damaging move in wEnemyMoveStruct KOs the player's pokemon
+; on its lowest roll: only count KOs that are guaranteed
+	ld a, 1
+	ldh [hBattleTurn], a
+	push hl
+	push de
+	push bc
+	callfar EnemyAttackDamage
+	callfar BattleCommand_DamageCalc
+	callfar BattleCommand_Stab
+	farcall AI_MinRollKOsPlayer
+	jmp PopBCDEHL
 
 ; return carry if the AI has a move that can 2HKO the player Pokemon from current HP
 CanAI2HKO:

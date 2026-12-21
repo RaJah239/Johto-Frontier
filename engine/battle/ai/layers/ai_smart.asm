@@ -2696,11 +2696,14 @@ AI_Smart_Substitute:
 
 AI_Smart_HyperBeam:
 	ld a, [wEnemyMonSpecies]
+	push hl
 	ld hl, OverdrivePokemon_AI
 	call IsInAbilityList
+	pop hl
 	ret c
 
-	call CanAIKO
+; use it when it knocks the player out itself: no recharge turn then
+	call CanAIMoveKO
 	jmp c, DoIt
 
 	call AICheckEnemyHalfHP
