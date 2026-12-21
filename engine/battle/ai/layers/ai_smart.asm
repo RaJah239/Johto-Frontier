@@ -2014,31 +2014,32 @@ AI_Smart_ForceSwitch:
 	pop hl
 	jr z, .discourage
 
-; encourage this move if the player's attack levels are boosted.
-	ld a, [wPlayerAtkLevel]
+; strongly encourage this move if any of the player's stats is at +2 or more:
+; the switch throws the boosts away
+	push hl
+	ld hl, wPlayerAtkLevel
+	ld c, NUM_LEVEL_STATS - 1 ; (not ABILITY)
+.boost_loop
+	ld a, [hli]
 	cp BASE_STAT_LEVEL + 2
-	jr nc, .encourage
-	ld a, [wPlayerSAtkLevel]
-	cp BASE_STAT_LEVEL + 2
-	jr nc, .encourage
+	jr nc, .boosted
+	dec c
+	jr nz, .boost_loop
+	pop hl
 
 ; discourage if non-boosted player can 2HKO from current HP
 	call CanPlayer2HKO
 	jr c, .discourage
 
+; encourage it when hazards on the player's side hit the switch-in
 	ld a, [wPlayerScreens]
-	bit SCREENS_SPIKES, a
-	jr nz, .encourage
-	bit SCREENS_TOXIC_SPIKES, a
-	jr nz, .encourage
-	bit SCREENS_STEALTH_ROCK, a
-	jr nz, .encourage
-	bit SCREENS_STICKY_WEB, a
+	and 1 << SCREENS_SPIKES | 1 << SCREENS_TOXIC_SPIKES | 1 << SCREENS_STEALTH_ROCK | 1 << SCREENS_STICKY_WEB
 	ret z
+	jmp StandardEncourage
 
-.encourage
-	dec [hl]
-	ret
+.boosted
+	pop hl
+	jmp StrongEncourage
 
 .discourage
 	inc [hl]

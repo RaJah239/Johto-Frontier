@@ -1585,6 +1585,26 @@ def test_ai_close_combat_not_held_back_when_it_kos(town_state):
                               move=move_id("CLOSE_COMBAT")) == 0x32
 
 
+@pytest.mark.parametrize("level_addr, screens, score", [
+    ("wPlayerSpdLevel", 0, 0x2F),    # any +2 boost: strongly encourage
+    ("wPlayerEvaLevel", 0, 0x2F),
+    (None, 0x01, 0x30),              # Spikes on the player's side
+    (None, 0, 0x32),
+])
+def test_ai_roar_vs_boosts_and_hazards(town_state, level_addr, screens, score):
+    def setup(game):
+        game.write("wPartyCount", b"\x02")
+        game.write("wCurBattleMon", b"\x00")
+        game.write("wPartyMon2HP", b"\x00\x10")
+        game.write("wPlayerStatLevels", b"\x07" * 7)
+        if level_addr:
+            game.write(level_addr, b"\x09")
+        game.write("wPlayerScreens", bytes((screens,)))
+        game.write("wBattleMonMoves", bytes((GROWL, 0, 0, 0)))
+    assert ai_layer_score(town_state, "AI_Smart_ForceSwitch", setup,
+                          move=move_id("ROAR")) == score
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
