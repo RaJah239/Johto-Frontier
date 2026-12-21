@@ -172,13 +172,13 @@ def test_battle_tower_compact_mon_explicit_and_random_nature(town_state):
     with Game() as game:
         game.load_state(town_state)
         buf = game.symbol("wTilemap")[1]
-        # Compact bt_mon: species, item, 4 moves, nature, hp_type
-        game.write("wTilemap", bytes((GYARADOS, 0, 33, 0, 0, 0, ADAMANT, ICE)))
+        # Compact bt_mon: 16-bit species, item, 4 16-bit moves, nature, hp_type
+        game.write("wTilemap", bytes((GYARADOS, 0, 0, 33, 0, 0, 0, 0, 0, 0, 0, ADAMANT, ICE)))
         call_rom_routine(game, "ExpandBattleTowerCompactMonToTemp", bc=0x0100, hl=buf)
         assert _decode_nature(game.read("wBT_OTTempMon1Away")[0]) == ADAMANT
         assert game.read("wBT_OTTempMon1HiddenPowerType")[0] == ICE
 
-        game.write("wTilemap", bytes((GYARADOS, 0, 33, 0, 0, 0, RANDOM_NATURE, 0)))
+        game.write("wTilemap", bytes((GYARADOS, 0, 0, 33, 0, 0, 0, 0, 0, 0, 0, RANDOM_NATURE, 0)))
         call_rom_routine(game, "ExpandBattleTowerCompactMonToTemp", bc=0x0100, hl=buf)
         assert 0 <= _decode_nature(game.read("wBT_OTTempMon1Away")[0]) < NUM_NATURES
 

@@ -149,7 +149,8 @@ search allocates no IDs). Searches compare indexes. Only code that uses the spec
 | Grass/water wild data (Johto, swarm, swarm alt) | Done: `wildmon level, species`, `WILDMON_SIZE` 3 | `wildmons.asm` (now its own section, "Wild Mons"), `pokedex.asm`, `pokedex_area_page.asm`, `home/array.asm`, `radio.asm`, `pokegear.asm` |
 | Fish, tree/rock, bug contest, flee/asleep lists | Done: `fishmon`/`fishtimegroup`/`timefishgroup`, `treemon`, `contestmon` (species `dw`); lists are `dw`, end `-1` | `events/fish.asm`, `events/treemons.asm`, `overworld/events.asm`, `battle/core.asm`, `pokedex_area_page*.asm`, `FarSumCurSpeciesChances` |
 | Trainer parties, scaled and random teams | Done: `trmon level, species[, item, moves]` (species and moves `dw`); random lists found by pointer (`RandomPartyLists`) | `read_trainer_party.asm`: `SkipTrainer`/`SkipTrainerMon` skip field by field (bytes can be `-1`/`$fe`); `SetTrainerBattleLevel` now reads `TrainerGroups` as 3-byte entries (was 2, a pre-existing bug); dead random-trainer fragment removed from `wildmons.asm` |
-| Battle Tower and other team tables | To do | |
+| Battle Tower pools (Elite, Champ, Mewtwo) | Done: `bt_mon` writes `dw` species and moves, `BATTLETOWER_MON_STRUCT_LENGTH` 13 | `load_trainer.asm`: `PickRandomBattleTowerCompactMon` (index x13), `ExpandBattleTowerCompactMonToTemp` |
+| Other team tables (custom teams, Factory, etc.) | To do | |
 | Learnsets/evolutions, egg moves, TM/tutor, move tables | To do | |
 | Dex order, event/gift/trade mons, script commands | To do | |
 

@@ -49,7 +49,8 @@ the flee and asleep lists, Oak's radio talk and the Pokegear swarm lookup. They 
 the result with the tables parsed from ROM. `test_16bit_trainers.py` (also in `make test`)
 loads every trainer through `ReadTrainerParty`, `GetTrainerName` and
 `SetTrainerBattleLevel` and checks species, items, moves, names and levels; that covers the
-field-by-field trainer skip, random parties and scaled parties.
+field-by-field trainer skip, random parties and scaled parties. `test_16bit_battle_tower.py`
+expands every Battle Tower pool record and checks that random picks land on a record.
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test
 if a push writes below `wWindowStack`. That boundary is the 16-bit tables in WRAM bank 7.

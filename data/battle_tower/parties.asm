@@ -1,7 +1,7 @@
 MACRO bt_mon
-	db \1 ; species
+	dw \1 ; species
 	db \2 ; item
-	db \3, \4, \5, \6 ; moves
+	dw \3, \4, \5, \6 ; moves
 	if _NARG >= 7
 		db \7 ; nature (RANDOM_NATURE = random)
 	else

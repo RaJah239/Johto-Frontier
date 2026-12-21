@@ -302,13 +302,17 @@ PickRandomBattleTowerCompactMon:
 	dec hl
 	dec hl ; -> the pool entry
 ; hl = de * BATTLETOWER_MON_STRUCT_LENGTH
-	assert BATTLETOWER_MON_STRUCT_LENGTH == 8
+	assert BATTLETOWER_MON_STRUCT_LENGTH == 13
 	push hl
 	ld h, d
 	ld l, e
 	add hl, hl ; x2
 	add hl, hl ; x4
+	ld b, h
+	ld c, l
 	add hl, hl ; x8
+	add hl, bc ; x12
+	add hl, de ; x13
 	pop de ; de -> the pool entry
 ; hl += the pool's base address
 	ld a, [de]
@@ -323,7 +327,7 @@ PickRandomBattleTowerCompactMon:
 	ld h, a
 
 	ld a, b
-	call GetFarByte
+	call GetFarSpeciesID ; keeps hl
 	pop de
 	ret
 
@@ -430,15 +434,30 @@ ExpandBattleTowerCompactMonToTemp:
 ; Stats are generated in WRAM0 scratch so CalcMonStats can read the
 ; bank-1 base data while writing the Battle Tower mon.
 	ld de, wBT_OTTempMon1
-	ld c, 1 + 1 + NUM_MOVES ; species, item, moves
-.copy_compact_mon_loop
 	ld a, b
-	call GetFarByte
+	call GetFarSpeciesID ; keeps hl
 	ld [de], a
-	inc hl
 	inc de
+	inc hl
+	inc hl
+	ld a, b
+	call GetFarByte ; item
+	ld [de], a
+	inc de
+	inc hl
+	ld c, NUM_MOVES
+.copy_moves_loop
+	push hl
+	ld a, b
+	call GetFarWord
+	call GetMoveIDFromIndex
+	pop hl
+	ld [de], a
+	inc de
+	inc hl
+	inc hl
 	dec c
-	jr nz, .copy_compact_mon_loop
+	jr nz, .copy_moves_loop
 
 	ld a, b
 	call GetFarByte ; nature (RANDOM_NATURE = random)

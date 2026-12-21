@@ -151,12 +151,12 @@ def test_battle_tower_compact_mon_explicit_and_random_hp(town_state):
     with Game() as game:
         game.load_state(town_state)
         buf = game.symbol("wTilemap")[1]
-        # Compact bt_mon: species, item, 4 moves, nature, hidden power type
-        game.write("wTilemap", bytes((MAGIKARP, 0, 33, 0, 0, 0, 0xFF, FAIRY)))
+        # Compact bt_mon: 16-bit species, item, 4 16-bit moves, nature, hidden power type
+        game.write("wTilemap", bytes((MAGIKARP, 0, 0, 33, 0, 0, 0, 0, 0, 0, 0, 0xFF, FAIRY)))
         call_rom_routine(game, "ExpandBattleTowerCompactMonToTemp", bc=0x0100, hl=buf)
         assert game.read("wBT_OTTempMon1HiddenPowerType")[0] == FAIRY
 
-        game.write("wTilemap", bytes((MAGIKARP, 0, 33, 0, 0, 0, 0xFF, 0)))
+        game.write("wTilemap", bytes((MAGIKARP, 0, 0, 33, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0)))
         call_rom_routine(game, "ExpandBattleTowerCompactMonToTemp", bc=0x0100, hl=buf)
         assert game.read("wBT_OTTempMon1HiddenPowerType")[0] in VALID_HP_TYPES
 
