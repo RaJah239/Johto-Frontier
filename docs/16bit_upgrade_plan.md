@@ -50,6 +50,48 @@ Source files to port from `../aaron`:
 
 Gate: site list complete; space budget confirmed or a plan to free space.
 
+### Phase 0 findings (2026-12-20)
+
+Site list: `docs/16bit_sites.md`, made by `tools/16bit_audit.py` (`--check` for Phase 6).
+5351 lines name a species or move: engine 690 (621 8-bit, 66 files), home 1, constants 80
+(`add_tm`/`add_mt`), data 4331 (336 files), maps 249 (41 files). 145 indirect uses of
+`NUM_POKEMON`, `NUM_ATTACKS`, `EGG`, `NUM_BATTLE_ANIMS`.
+
+Biggest code files: `used_move_text.asm` (256, a move table), `follower.asm` (51),
+`effect_commands.asm` (40), `boosting_abilities.asm` (33), `ai_smart.asm` (31),
+`effect_commands_far.asm` (30), `overworld.asm` (25), `entry_abilities.asm` (22), `item_effects.asm` (20).
+
+Space, from the map (built 2026-12-20) against what CSE uses:
+
+| Region | JA free | CSE needs | Status |
+|---|---|---|---|
+| ROM0 | 306 | about 100-200 (home routines) | Fits, tight |
+| ROMX | 498 KB | about 3 KB ("16-bit ID stuff") | Fits |
+| WRAM0 | 0 | 32 ("16-bit WRAM home data") | **Blocker** |
+| WRAMX | 29 (7 banks) | $100 per table, $100-aligned: $200 minimum, $300 at CSE sizes | **Blocker** |
+| SRAM | 179 (4 banks, the 32 KB MBC3 maximum) | $200 per saved table, $400 for two | **Blocker** |
+
+Space options:
+
+- WRAMX: shrink the window stack (`wWindowStack`, bank 7, $1000) by $200-$300 after measuring
+  its maximum depth with an emulator test. Bank 3 (Battle Tower, Factory, custom teams) and bank 6
+  (scratch union) are in use and cannot hold persistent tables. Keep the move table at about
+  100 entries so it fits $100, like CSE's mon table.
+- WRAM0: free 32 bytes, or keep the table state in WRAMX beside the tables (costs a bank switch per lookup).
+- SRAM: do not save the conversion tables. Store indexes in the save data instead: CSE splits
+  `savemon_struct` into low bytes plus packed high bits. JA's `savemon_struct` has
+  `AltSpecies` (redundant except for eggs) and spare bits to hold them. Saved party
+  data uses the same packing.
+
+Other findings:
+
+- Battle animation IDs continue the move ID space (`const_next $ff`, `ANIM_*` after the moves).
+  With 16-bit moves they must move to their own range (Phase 2 and Phase 4).
+- `wMonPalOverrideSlots:: ds NUM_POKEMON + 1` grows with the species count. Replace it with a
+  sparse lookup or size it to the ID table.
+- Pokédex seen/caught flags, TM/HM/tutor bit arrays and dex-order tables scale with `NUM_POKEMON`.
+  Each new species costs SRAM in the Pokédex flags (2 bits per species).
+
 ## Phase 1: Core mechanism (Opus)
 
 1. Add the constants, macros, WRAM tables and home routines from CSE.
