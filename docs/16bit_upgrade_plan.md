@@ -151,7 +151,7 @@ search allocates no IDs). Searches compare indexes. Only code that uses the spec
 | Trainer parties, scaled and random teams | Done: `trmon level, species[, item, moves]` (species and moves `dw`); random lists found by pointer (`RandomPartyLists`) | `read_trainer_party.asm`: `SkipTrainer`/`SkipTrainerMon` skip field by field (bytes can be `-1`/`$fe`); `SetTrainerBattleLevel` now reads `TrainerGroups` as 3-byte entries (was 2, a pre-existing bug); dead random-trainer fragment removed from `wildmons.asm` |
 | Battle Tower pools (Elite, Champ, Mewtwo) | Done: `bt_mon` writes `dw` species and moves, `BATTLETOWER_MON_STRUCT_LENGTH` 13 | `load_trainer.asm`: `PickRandomBattleTowerCompactMon` (index x13), `ExpandBattleTowerCompactMonToTemp` |
 | Dueling Book custom teams (SRAM) | Done: records keep index bits 0-7; bits 8-10 of species and moves go in `sCustomTeamHighBits` (72 bytes, SRAM bank 0; caps indexes at 2047). Old teams read as high bits 0 | `custom_teams.asm`: register packs (`CustomTeams_PackHighBits`), load unpacks (`CustomTeams_ReadIndex`) and checks the species index is 1 to `NUM_POKEMON`; init and delete clear the bits |
-| Battle Factory | Done (nothing to convert): rentals come from the Battle Tower pools; `sBattleFactoryTeam`/`sBattleFactoryOffers` are raw `wPartyCount` copies (8-bit party IDs), so they are Phase 5 storage and must pack like the saved party | none |
+| Battle Factory | Done (nothing to convert): rentals come from the Battle Tower pools; `sBattleFactoryTeam`/`sBattleFactoryOffers` are `wPartyCount` copies, packed like the saved party since Phase 5 | none |
 | Evolutions and learnsets | Done: `evo method, param[, param2], species` and `learnset level, move` (`dw` species/moves; entries 4/5 and 3 bytes); `EvolutionMoves` is `dw` | Home `SkipEvolutions` (steps entry by entry), `GetMoveIDFromHL`, `GetFarMoveID`; `evolve.asm` (`CheckHowToEvolve`, `TryToEvolve`, `LearnEvolutionMove`, `LearnLevelMoves`, `FillMoves`, `GetPreEvolution`), `move_relearner.asm`, `overworld.asm`/`mon_submenu.asm` level-up checks, `breeding.asm`, `party_menu.asm`, Moon Ball (now reads the item byte: it read past the entry before; no Moon Stone evolutions, so no change), Pokédex evolution and moves pages |
 | Egg moves | Done: lists are `dw` moves, end `-1` (index `-1` converts to ID `-1`, so readers keep `cp -1` on the ID) | `egg_master.asm`, `breeding.asm` (`GetEggMove`), Pokédex moves page (page offset is 2 bytes per move) |
 | TM/HM/tutor list | Done: `TMHMMoves` is `dw` moves, end `0` (80 entries, match the 8-bit ROM) | `tmhm2.asm`: `GetTMHMMove` converts the entry; new `FindTMHMMove` (search as indexes, carry and position in c) serves `CanLearnTMHMMove` and breeding's TM inheritance |
@@ -247,6 +247,21 @@ preserves every register), `IsInWordArray` (home), `IsAegislash` (home), and the
 
 Gate: tests for save, reload, box deposit/withdraw, Day-Care egg, and Hall of Fame all pass
 with an index above 255.
+
+### Phase 5 progress
+
+Stored form: each mon keeps the low byte of its species and move indexes where the IDs were, and
+the high bits in one byte (`PackMonIndexes`/`UnpackMonIndexes` in `engine/pokemon/stored_indexes.asm`,
+section "Stored Mon Indexes"): bits 0-2 species bits 8-10 (`%111` for a reserved `$ffxx` index),
+bit 3 + n move n+1's bit 8. That caps stored species at `$6ff` and moves at `$1ff` (asserted).
+Tests use `tests/emulator/fake_indexes.py` to give indexes 300/301 stand-in IDs in identity mode.
+
+| Area | Status |
+|---|---|
+| Saved party and Day-Care | Done: `SavePokemonData`/`SaveBackupPokemonData` pack the SRAM copy (`PackSavedPokemonData`); the high bits go in `wPartyMonIndexHigh` and `wBreedMonIndexHigh`, in the saved padding after the party names. Loading unpacks in WRAM and rebuilds `wPartySpecies` (Eggs keep `EGG`). Breed mons pack only while in the Day-Care. `wEggMon` (built and given at once), `wContestMon` and the roamers' species are not converted: Phase 7 must cover them if they can be saved |
+| Newbox entries | Done: `SAVEMON_ALTSPECIES` holds the high bits, bit 7 for an Egg (`EncodeBufferMonIndexes` before the checksum, `DecodeBufferMonIndexes` after it, also for the Bad Egg). The box icon fast path uses `GetStorageIconSpecies`. Box metadata holds only entry numbers |
+| Hall of Fame | Done: `hof_mon` species is a 16-bit index, high byte first (so the `-1` list end stays a byte check). `GetHallOfFameParty` moved to "Stored Mon Indexes"; readers use `HOF_ReadSpecies`. `NUM_HOF_TEAMS` went from 30 to 28 to fit (only slots 0 and 1 hold teams). The dex number printed is still the ID |
+| Battle Factory | Done: the team and offer copies run to `wPartyMonIndexHighEnd` (`BATTLE_FACTORY_PARTY_DATA_LENGTH` + 6) and pack with `PackPartyImage`; loads unpack with `UnpackPartyImage`, a single offer with `UnpackMonIndexes` |
 
 ## Phase 6: Link, trade, Mystery Gift, edge cases
 

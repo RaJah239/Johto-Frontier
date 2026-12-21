@@ -14,7 +14,8 @@ DEF BATTLETOWER_LEVEL EQU 50 ; both Battle Tower teams always fight at this leve
 
 ; Battle Factory replaces Random Battle, retaining six rentals for three rounds.
 DEF BATTLE_FACTORY_MAX_EXCHANGES EQU 2
-DEF BATTLE_FACTORY_PARTY_DATA_LENGTH EQU 2 + PARTY_LENGTH + PARTY_LENGTH * (PARTYMON_STRUCT_LENGTH + NAME_LENGTH + MON_NAME_LENGTH)
+; wPartyCount to wPartyMonIndexHighEnd: the party, its names and index high bits
+DEF BATTLE_FACTORY_PARTY_DATA_LENGTH EQU 2 + PARTY_LENGTH + PARTY_LENGTH * (PARTYMON_STRUCT_LENGTH + NAME_LENGTH + MON_NAME_LENGTH + 1)
 DEF BATTLE_FACTORY_CHECK EQU $bf
 
 ; Dueling Book: registered opponent teams (see engine/events/custom_teams.asm)

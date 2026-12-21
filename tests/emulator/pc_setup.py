@@ -14,7 +14,8 @@ def _sram(game, name):
 def fill_pc(game):
     """Store 320 distinct-looking mons (16 boxes x 20) directly in SRAM.
 
-    Only what a box screen reads is written: species, AltSpecies (the icon),
+    Only what a box screen reads is written: species (an index low byte),
+    AltSpecies (index high bits and the Egg bit),
     DVs, the box entry/bank tables and the WRAM used-entry flags. Checksums are
     not written, so these mons would show as Bad Eggs if opened with Stats.
     """
@@ -38,7 +39,7 @@ def fill_pc(game):
         base = saddr + (entry - 1) * length
         mem[sbank, base] = species
         mem[sbank, base + level_off] = 5
-        mem[sbank, base + alt_off] = species
+        mem[sbank, base + alt_off] = 0  # index high bits 0, not an Egg
         mem[sbank, base + dv_off:base + dv_off + 2] = bytes((0x55, 0x55))
         used[db][(entry - 1) // 8] |= 1 << ((entry - 1) % 8)
         mem[entries0[0], entries0[1] + box * stride + slot] = entry

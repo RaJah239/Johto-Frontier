@@ -443,6 +443,8 @@ SavePokemonData:
 	ld de, sPokemonData
 	ld bc, wPokemonDataEnd - wPokemonData
 	call CopyBytes
+	ld hl, sPokemonData
+	newfarcall PackSavedPokemonData
 	jmp CloseSRAM
 
 SaveChecksum:
@@ -514,6 +516,8 @@ SaveBackupPokemonData:
 	ld de, sBackupPokemonData
 	ld bc, wPokemonDataEnd - wPokemonData
 	call CopyBytes
+	ld hl, sBackupPokemonData
+	newfarcall PackSavedPokemonData
 	jmp CloseSRAM
 
 SaveBackupChecksum:
@@ -740,7 +744,8 @@ LoadPokemonData:
 	ld de, wPokemonData
 	ld bc, wPokemonDataEnd - wPokemonData
 	call CopyBytes
-	jmp CloseSRAM
+	call CloseSRAM
+	farjp UnpackSavedPokemonData
 
 VerifyChecksum:
 	ld hl, sGameData
@@ -795,7 +800,8 @@ LoadBackupPokemonData:
 	ld de, wPokemonData
 	ld bc, wPokemonDataEnd - wPokemonData
 	call CopyBytes
-	jmp CloseSRAM
+	call CloseSRAM
+	farjp UnpackSavedPokemonData
 
 VerifyBackupChecksum:
 	ld hl, sBackupGameData

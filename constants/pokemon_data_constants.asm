@@ -220,6 +220,18 @@ DEF SAVEMON_NICKNAME           rb MON_NAME_LENGTH - 1
 DEF SAVEMON_OT                 rb PLAYER_NAME_LENGTH - 1
 DEF SAVEMON_STRUCT_LENGTH EQU _RS
 
+; Stored mons (the saved party and Day-Care, newbox entries, Battle Factory
+; rentals) keep the low byte of each 16-bit species and move index in place of
+; the 8-bit ID, and these high bits in one byte (see PackMonIndexes):
+; bits 0-2 are species index bits 8-10 (%111 is a reserved $ffxx index), bit
+; 3 + n is move n+1's index bit 8. A newbox entry keeps it in
+; SAVEMON_ALTSPECIES, with bit 7 set for an Egg.
+DEF MON_INDEX_SPECIES_MASK EQU %00000111
+DEF MON_INDEX_MOVE1_F      EQU 3
+DEF SAVEMON_EGG_F          EQU 7
+DEF MAX_STORED_SPECIES_INDEX EQU $6ff
+DEF MAX_STORED_MOVE_INDEX    EQU $1ff
+
 DEF NICKNAMED_MON_STRUCT_LENGTH EQU PARTYMON_STRUCT_LENGTH + MON_NAME_LENGTH
 DEF REDMON_STRUCT_LENGTH EQU 44
 
@@ -306,11 +318,13 @@ DEF MIN_MONDB_SLACK EQU 10
 DEF NUM_BOXES       EQU (MONDB_ENTRIES * 2 - MIN_MONDB_SLACK) / MONS_PER_BOX ; 16
 
 ; hall of fame
-; hof_mon: species, id, unown form, dvs, level, nicknames
-DEF HOF_MON_LENGTH EQU 1 + 2 + 1 + 2 + 1 + (MON_NAME_LENGTH - 1) ; $11
+; hof_mon: species (16-bit index, high byte first), id, unown form, dvs, level, nicknames
+DEF HOF_MON_LENGTH EQU 2 + 2 + 1 + 2 + 1 + (MON_NAME_LENGTH - 1) ; $12
 ; hall_of_fame: win count, party, terminator
-DEF HOF_LENGTH EQU 1 + HOF_MON_LENGTH * PARTY_LENGTH + 1 ; $68
-DEF NUM_HOF_TEAMS EQU 30
+DEF HOF_LENGTH EQU 1 + HOF_MON_LENGTH * PARTY_LENGTH + 1 ; $6e
+; Only slots 0 (latest) and 1 (first) hold teams (see AddHallOfFameEntry).
+; 28 slots of $6e fit where 30 of $68 did.
+DEF NUM_HOF_TEAMS EQU 28
 
 ; evolution types (used in data/pokemon/evos_attacks.asm)
 	const_def 1

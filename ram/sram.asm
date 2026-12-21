@@ -60,7 +60,8 @@ sBackupGGBagStash:: ds GG_BAG_STASH_LENGTH
 SECTION "Battle Factory Rentals", SRAM
 
 ; Outside both save/checksum regions: the player's own saved party stays intact.
-; Rental templates retain HP, PP, moves, DVs, nicknames and held items.
+; Rental templates retain HP, PP, moves, DVs, nicknames and held items, with
+; species and moves stored as indexes (see PackPartyImage).
 sBattleFactoryTeam:: ds BATTLE_FACTORY_PARTY_DATA_LENGTH
 sBattleFactoryOffers:: ds BATTLE_FACTORY_PARTY_DATA_LENGTH
 sBattleFactoryCheck:: db
@@ -74,7 +75,7 @@ sFactoryOfferKind:: db ; 0: fresh entry offers; 1: defeated opponent
 sFactoryMessage:: db
 sFactoryMoveSlot:: db ; zero-based rental to move; -1 when not rearranging
 
-assert BATTLE_FACTORY_PARTY_DATA_LENGTH == wPartyMonNicknamesEnd - wPartyCount
+assert BATTLE_FACTORY_PARTY_DATA_LENGTH == wPartyMonIndexHighEnd - wPartyCount
 
 SECTION "Custom Opponent Teams", SRAM
 

@@ -815,3 +815,8 @@ endc
 SECTION "16-bit ID stuff", ROMX
 
 INCLUDE "engine/16/table_functions.asm"
+
+
+SECTION "Stored Mon Indexes", ROMX
+
+INCLUDE "engine/pokemon/stored_indexes.asm"

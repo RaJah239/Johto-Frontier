@@ -805,8 +805,8 @@ EncodeBufferMon:
 	ld bc, wEncodedBufferMonAltSpecies - wEncodedBufferMonHappiness
 	call CopyBytes
 
-	ld a, [wBufferMonAltSpecies]
-	ld [wEncodedBufferMonAltSpecies], a
+	; Species and moves as indexes, their high bits in AltSpecies.
+	newfarcall EncodeBufferMonIndexes
 
 	; Move name-related bytes.
 	ld hl, wBufferMonNickname
@@ -990,6 +990,8 @@ DecodeBufferMon:
 	dec b
 	jr nz, .pp_loop
 
+	; Species and moves back to IDs.
+	newfarcall DecodeBufferMonIndexes
 	pop af
 	jr z, SetTempPartyMonData
 
@@ -997,6 +999,7 @@ DecodeBufferMon:
 	ld de, wBufferMon
 	ld bc, BadEggEnd - BadEgg
 	call CopyBytes
+	newfarcall DecodeBufferMonIndexes
 	call SetTempPartyMonData
 	scf
 	ret
@@ -1356,7 +1359,7 @@ GetStorageBoxMon:
 
 GetStorageIconMon:
 ; Like GetStorageBoxMon, but only fills in what a storage icon needs
-; (wBufferMonAltSpecies, wBufferMonUnownForm and wBufferMonDVs). This skips the
+; (wBufferMonAltSpecies (the species ID or EGG), wBufferMonUnownForm and wBufferMonDVs). This skips the
 ; checksum, decoding and stat calculation, which makes drawing a whole box much
 ; faster. Returns z if the requested mon doesn't exist, nz|nc otherwise.
 ; Party reads (b == 0 or $80) use the full GetStorageBoxMon.
@@ -1374,12 +1377,7 @@ GetStorageIconMon:
 	call IsStorageUsed
 	jr z, .done ; entry not found (z)
 	call OpenPokeDB
-	push hl
-	ld de, SAVEMON_ALTSPECIES
-	add hl, de
-	ld a, [hl]
-	ld [wBufferMonAltSpecies], a
-	pop hl
+	newfarcall GetStorageIconSpecies
 	ld de, SAVEMON_DVS - 1 ; the Unown form precedes the DVs
 	add hl, de
 	ld a, [hli]

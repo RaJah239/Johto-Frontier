@@ -24,7 +24,7 @@ HallOfFame::
 	inc [hl]
 .ok
 	farcall SaveGameData
-	call GetHallOfFameParty
+	newfarcall GetHallOfFameParty
 	farcall AddHallOfFameEntry
 
 	xor a
@@ -116,101 +116,12 @@ AnimateHallOfFame:
 .String_NewHallOfFamer:
 	db "New Hall of Famer!@"
 
-GetHallOfFameParty:
-	ld hl, wHallOfFamePokemonList
-	ld bc, wHallOfFamePokemonListEnd - wHallOfFamePokemonList + 1
-	xor a
-	call ByteFill
-	ld a, [wHallOfFameCount]
-	ld de, wHallOfFamePokemonList
-	ld [de], a
-	inc de
-	ld hl, wPartySpecies
-	ld c, 0
-.next
-	ld a, [hli]
-	cp -1
-	jr z, .done
-	cp EGG
-	jr nz, .mon
-	inc c
-	jr .next
-
-.mon
-	push hl
-	push de
-	push bc
-
-	ld a, c
-	ld hl, wPartyMons
-	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
-	ld c, l
-	ld b, h
-
-	ld hl, MON_SPECIES
-	add hl, bc
-	ld a, [hl]
-	ld [de], a
-	inc de
-
-	ld hl, MON_ID
-	add hl, bc
-	ld a, [hli]
-	ld [de], a
-	inc de
-	ld a, [hl]
-	ld [de], a
-	inc de
-
-	ld hl, MON_UNOWN_FORM
-	add hl, bc
-	ld a, [hli]
-	ld [de], a
-	inc de
-	ld a, [hli]
-	ld [de], a
-	inc de
-	ld a, [hl]
-	ld [de], a
-	inc de
-
-	ld hl, MON_LEVEL
-	add hl, bc
-	ld a, [hl]
-	ld [de], a
-	inc de
-
-	pop bc
-	push bc
-	ld a, c
-	ld hl, wPartyMonNicknames
-	ld bc, MON_NAME_LENGTH
-	call AddNTimes
-	ld bc, MON_NAME_LENGTH - 1
-	call CopyBytes
-
-	pop bc
-	inc c
-	pop de
-	ld hl, wHallOfFamePokemonListMon1End - wHallOfFamePokemonListMon1
-	add hl, de
-	ld e, l
-	ld d, h
-	pop hl
-	jr .next
-
-.done
-	ld a, -1
-	ld [de], a
-	ret
-
 AnimateHOFMonEntrance:
 	push hl
 	call ClearBGPalettes
 	farcall ResetDisplayBetweenHallOfFameMons
 	pop hl
-	ld a, [hli]
+	call HOF_ReadSpecies
 	ld [wTempMonSpecies], a
 	ld [wCurPartySpecies], a
 	inc hl
@@ -421,7 +332,7 @@ LoadHOFTeam:
 DisplayHOFMon:
 	xor a
 	ldh [hBGMapMode], a
-	ld a, [hli]
+	call HOF_ReadSpecies
 	ld [wTempMonSpecies], a
 	ld a, [hli]
 	ld [wTempMonID], a
@@ -504,6 +415,18 @@ DisplayHOFMon:
 	ld de, wTempMonID
 	lb bc, PRINTNUM_LEADINGZEROS | 2, 5
 	jmp PrintNum
+
+HOF_ReadSpecies:
+; in: hl = a hof_mon (species index high byte first)
+; out: a = its species ID, hl = past the species
+	ld a, [hli]
+	push hl
+	ld l, [hl]
+	ld h, a
+	call GetPokemonIDFromIndex
+	pop hl
+	inc hl
+	ret
 
 HOF_ColorGenderIcon:
 ; The gender icon (DisplayHOFMon) takes BG palette 1, which

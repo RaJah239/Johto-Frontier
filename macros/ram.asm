@@ -235,7 +235,7 @@ MACRO bugcontestwinner
 ENDM
 
 MACRO hof_mon
-\1Species::  db
+\1Species::  dw ; 16-bit index, high byte first
 \1ID::       dw
 \1UnownForm:: db
 \1DVs::      dw

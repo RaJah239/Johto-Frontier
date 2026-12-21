@@ -3116,7 +3116,15 @@ wPartyMon{d:n}Nickname:: ds MON_NAME_LENGTH
 endr
 wPartyMonNicknamesEnd::
 
-	ds 19
+; In the saved and Battle Factory copies of the party: the high bits of each
+; mon's species and move indexes (see PackPartyImage). Valid only in a copy
+; and right after one is loaded.
+wPartyMonIndexHigh:: ds PARTY_LENGTH
+wPartyMonIndexHighEnd::
+; Likewise for wBreedMon1 and wBreedMon2 in the saved copy.
+wBreedMonIndexHigh:: ds 2
+
+	ds 19 - PARTY_LENGTH - 2
 
 wPartyMonItemBackup:: ds PARTY_LENGTH
 

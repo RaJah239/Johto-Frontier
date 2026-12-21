@@ -78,10 +78,13 @@ BattleFactory_SaveOffers::
 BattleFactory_SaveParty:
 	ld a, BANK(sBattleFactoryTeam)
 	call OpenSRAM
+	push de
 	ld hl, wPartyCount
 	ld bc, BATTLE_FACTORY_PARTY_DATA_LENGTH
 	ld a, BANK(wPartyCount)
 	call FarCopyWRAM
+	pop hl
+	newfarcall PackPartyImage
 	jmp CloseSRAM
 
 BattleFactory_LoadTeam::
@@ -97,7 +100,8 @@ BattleFactory_LoadParty:
 	ld bc, BATTLE_FACTORY_PARTY_DATA_LENGTH
 	ld a, BANK(wPartyCount)
 	call FarCopyWRAM
-	jmp CloseSRAM
+	call CloseSRAM
+	farjp UnpackPartyImage
 
 BattleFactory_ReadByte::
 ; Read SRAM byte hl; preserve the other registers and WRAM bank.
@@ -294,6 +298,12 @@ BattleFactory_CopyOfferToParty:
 	ld bc, PARTYMON_STRUCT_LENGTH
 	call CopyBytes
 	pop bc
+	ld b, 0
+	ld hl, sBattleFactoryOffers + (wPartyMonIndexHigh - wPartyCount)
+	add hl, bc
+	ld a, [hl]
+	ld hl, wBT_OTTempMon1
+	newfarcall UnpackMonIndexes
 	ld a, c
 	ld hl, sBattleFactoryOffers + (wPartyMonNicknames - wPartyCount)
 	call SkipNames
