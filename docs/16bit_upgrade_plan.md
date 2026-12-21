@@ -103,6 +103,26 @@ Other findings:
 Gate: builds; existing tests pass; new emulator test round-trips index↔ID for mons and moves,
 including LRU eviction and locking.
 
+### Phase 1 implementation (2026-12-21)
+
+- **Identity mode** (`ID16_IDENTITY` in `constants/16_bit_translation_constants.asm`): the home
+  routines return ID = low byte of index, so unconverted `cp SPECIES` code keeps working while
+  phases 2-6 convert call sites to the routines. Phase 7 clears the flag to switch on the real tables.
+  The real table code is always assembled; `test_16bit_tables.py` calls it directly.
+- Constants (`NUM_POKEMON`, species/move IDs) are unchanged in Phase 1. EGG stays $fe, the first
+  reserved species ID (asserted).
+- Layout: `layout.link` puts `"16-bit WRAM tables"` at the start of WRAMX bank 7: mon table $d000,
+  move table $d100 (102 entries, so it fits $100), and `wConversionTableBitmap` ($10) at $d200.
+  The window stack shrank by $210 to $d210-$dfff. The harness fails any test whose menus push below it.
+- The bitmap setter switches to the bitmap's WRAM bank, because WRAM0 is full.
+- CSE's move garbage collection never cleared the bitmap. JA's does.
+- Home routines: `GetPokemonIndexFromID`, `GetPokemonIDFromIndex`, `GetMoveIndexFromID`,
+  `GetMoveIDFromIndex`, `LockPokemonID`, `GetLockedPokemonID` (53 bytes of ROM0). The ROMX code is
+  in `engine/16/`. Move locks and items are not ported; add home move locks when a phase needs them.
+- **Phase 7 TODO:** garbage collection only marks CSE's vanilla RAM roots (`engine/16/table_functions.asm`).
+  Before clearing identity mode, add every JA-specific RAM field that holds a species or move ID
+  (AI simulation, follower, palette overrides, factory/custom teams, link buffers, etc.).
+
 ## Phase 2: Static data to `dw` (Sonnet, scripted)
 
 Convert with one script per table type, then review diffs:

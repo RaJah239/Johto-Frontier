@@ -354,6 +354,7 @@ WRAMX 5
 WRAMX 6
 	"Scratch RAM"
 WRAMX 7
+	"16-bit WRAM tables"
 	"Stack RAM"
 VRAM $00
 	"VRAM0"

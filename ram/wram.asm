@@ -3498,9 +3498,22 @@ w6_d000:: ds $1000
 ENDU
 
 
+SECTION "16-bit WRAM tables", WRAMX
+; placed at $d000 by layout.link; each table fills exactly $100 (see constants/16_bit_translation_constants.asm)
+	wram_conversion_table wPokemonIndexTable, MON_TABLE
+	wram_conversion_table wMoveIndexTable, MOVE_TABLE
+; garbage-collection scratch; CSE keeps it in WRAM0, which is full here
+wConversionTableBitmap:: ds $10
+wConversionTableBitmapEnd::
+
+ENDSECTION
+
+
 SECTION "Stack RAM", WRAMX
 
-wWindowStack:: ds $1000 - 1
+; shrunk by $210 for the 16-bit tables above; the harness (tests/emulator)
+; fails any test whose menus push the window stack below wWindowStack
+wWindowStack:: ds $1000 - $210 - 1
 wWindowStackBottom:: ds 1
 
 ENDSECTION

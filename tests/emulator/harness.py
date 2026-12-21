@@ -1,5 +1,6 @@
 """Small deterministic PyBoy harness for the built Johto Frontier ROM."""
 
+import os
 from io import BytesIO
 from pathlib import Path
 
@@ -8,6 +9,9 @@ from pyboy import PyBoy
 
 ROOT = Path(__file__).resolve().parents[2]
 ROM = ROOT / "johtofrontier.gbc"
+
+# Window stack low-water log (one hex address per Game), for sizing wWindowStack.
+WINDOW_STACK_LOG = os.environ.get("JA_WINDOW_STACK_LOG")
 
 
 class Game:
@@ -24,11 +28,29 @@ class Game:
         self.hits = set()
         self._hooks = set()
         self.closed = False
+        # Lowest window stack address written so far (the stack grows down).
+        self.window_stack_limit = self.symbol("wWindowStack")[1]
+        self.window_stack_bottom = self.symbol("wWindowStackBottom")[1]
+        self.window_stack_low = self.window_stack_bottom
+        self.gb.hook_register(*self.symbol("_PushWindow.done"), self._track_window_stack, None)
+
+    def _track_window_stack(self, _):
+        # At .done, de is the next free byte; two more bytes are written below it.
+        rf = self.gb.register_file
+        low = (rf.D << 8 | rf.E) - 1
+        if low < self.window_stack_low:
+            self.window_stack_low = low
+            if low < self.window_stack_limit:
+                raise AssertionError(f"window stack overflow: wrote ${low:04x}, "
+                                     f"limit ${self.window_stack_limit:04x}")
 
     def __enter__(self):
         return self
 
     def __exit__(self, *_):
+        if WINDOW_STACK_LOG and self.window_stack_low < self.window_stack_bottom:
+            with open(WINDOW_STACK_LOG, "a") as log:
+                log.write(f"{self.window_stack_low:04x}\n")
         if not self.closed:
             self.gb.stop(save=False)
             self.closed = True
@@ -48,6 +70,52 @@ class Game:
         if name not in self._hooks:
             self.gb.hook_register(*self.symbol(name), self.hits.add, name)
             self._hooks.add(name)
+
+    def call(self, name, *, limit=600, **regs):
+        """Run the routine `name` from the next DelayFrame call; return its registers.
+
+        regs: A, B, C, D, E, HL (any subset). The routine is entered at DelayFrame's
+        first instruction (the CPU is running there, never halted) and returns to it;
+        the game's registers and ROM bank are then restored, so DelayFrame carries on.
+        The routine must not call DelayFrame itself."""
+        bank, address = self.symbol(name)
+        rf = self.gb.register_file
+        hrom = self.symbol("hROMBank")[1]
+        entry = self.symbol("DelayFrame")
+        saved, out = {}, {}
+
+        def at_delay_frame(_):
+            if out:
+                return
+            if not saved:  # enter the routine, returning to DelayFrame
+                saved.update(A=rf.A, F=rf.F, B=rf.B, C=rf.C, D=rf.D, E=rf.E, HL=rf.HL,
+                             bank=self.gb.memory[hrom])
+                if address >= 0x4000:
+                    self.gb.memory[0x2000] = bank
+                    self.gb.memory[hrom] = bank
+                for reg, value in regs.items():
+                    setattr(rf, reg, value)
+                rf.SP -= 2
+                self.gb.memory[rf.SP] = entry[1] & 0xFF
+                self.gb.memory[rf.SP + 1] = entry[1] >> 8
+                rf.PC = address
+                return
+            out.update(A=rf.A, B=rf.B, C=rf.C, D=rf.D, E=rf.E, HL=rf.HL,
+                       carry=bool(rf.F & 0x10))
+            self.gb.memory[0x2000] = saved["bank"]
+            self.gb.memory[hrom] = saved["bank"]
+            for reg in ("A", "F", "B", "C", "D", "E", "HL"):
+                setattr(rf, reg, saved[reg])
+
+        self.gb.hook_register(*entry, at_delay_frame, None)
+        try:
+            for _ in range(limit):
+                self.gb.tick(1, False)
+                if out:
+                    return out
+        finally:
+            self.gb.hook_deregister(*entry)
+        raise AssertionError(f"{name} did not return within {limit} frames")
 
     def tick(self, frames):
         if not 0 <= frames <= 20_000:

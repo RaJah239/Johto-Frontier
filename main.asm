@@ -800,3 +800,8 @@ if DEF(_DEBUG)
 SECTION "Debug Menu", ROMX
 INCLUDE "engine/menus/debug_menu.asm"
 endc
+
+
+SECTION "16-bit ID stuff", ROMX
+
+INCLUDE "engine/16/table_functions.asm"
