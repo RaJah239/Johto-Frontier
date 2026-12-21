@@ -121,6 +121,14 @@ MACRO ldmove
 	pop hl
 ENDM
 
+MACRO ldanim
+; wFXAnimID + 1 = the high byte of battle animation index \1 (a move or ANIM_*);
+; a = its low byte, for LoadAnim; preserves bc, de, hl
+	ld a, HIGH(\1)
+	ld [wFXAnimID + 1], a
+	ld a, LOW(\1)
+ENDM
+
 MACRO cphl16
 ; z if hl == \1 (a 16-bit index); clobbers a
 	ld a, l

@@ -228,7 +228,7 @@ HandleWeatherItem:
 	call .GetShardWeather
 	ld a, [wBattleWeather]
 	cp c
-	jr z, .finish
+	jmp z, .finish
 	pop bc
 	ld a, [bc]
 	ld [wNamedObjectIndex], a
@@ -270,28 +270,28 @@ HandleWeatherItem:
 	jr z, .SnowAnim
 
 ;.RainAnim
-	ld a, RAIN_DANCE
+	ldanim RAIN_DANCE
 	call BattleItemAnimCommon
 	ld hl, DownpourText
 	call StdBattleTextbox
 	jr .FinishAnim
 
 .SunAnim
-	ld a, SUNNY_DAY
+	ldanim SUNNY_DAY
 	call BattleItemAnimCommon
 	ld hl, SunsRaysIntensifiedText
 	call StdBattleTextbox
 	jr .FinishAnim
 
 .SnowAnim
-	ld a, SNOW
+	ldanim SNOW
 	call BattleItemAnimCommon
 	ld hl, ItStartedToSnowText
 	call StdBattleTextbox
 	jr .FinishAnim
 
 .SandstormAnim
-	ld a, SANDSTORM
+	ldanim SANDSTORM
 	call BattleItemAnimCommon
 	ld hl, SandstormBrewedText
 	call StdBattleTextbox
@@ -326,10 +326,10 @@ HandleWeatherItem:
 		"weather shard routines must share a bank"
 
 BattleItemAnimCommon:
+; a = the low byte of the animation; ldanim set the high byte
 	ld [wFXAnimID], a
 	xor a
 	ld [wNumHits], a
-	ld [wFXAnimID + 1], a
 	predef_jump PlayBattleAnim
 
 HandleMysteryberry:

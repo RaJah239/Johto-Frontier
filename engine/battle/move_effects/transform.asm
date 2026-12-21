@@ -12,7 +12,6 @@ BattleCommand_Transform:
 .mimic
 	xor a
 	ld [wNumHits], a
-	ld [wFXAnimID + 1], a
 	ld a, $1
 	ld [wBattleAnimParam], a
 	ld a, BATTLE_VARS_SUBSTATUS4
@@ -22,7 +21,7 @@ BattleCommand_Transform:
 	jr z, .mimic_substitute
 	farcall CheckUserIsCharging
 	jr nz, .mimic_substitute
-	ld a, SUBSTITUTE
+	ldanim SUBSTITUTE
 	newfarcall LoadAnim
 .mimic_substitute
 	ld a, BATTLE_VARS_SUBSTATUS5
@@ -143,11 +142,10 @@ endr
 .after_anim
 	xor a
 	ld [wNumHits], a
-	ld [wFXAnimID + 1], a
 	ld a, $2
 	ld [wBattleAnimParam], a
 	pop af
-	ld a, SUBSTITUTE
+	ldanim SUBSTITUTE
 	call nz, .LoadAimFarcall
 	ld hl, TransformedText
 	jmp StdBattleTextbox

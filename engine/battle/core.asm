@@ -455,7 +455,8 @@ ParsePlayerAction:
 	jr nz, .locked_in
 	xor a
 	ld [wMoveSelectionMenuType], a
-	inc a ; POUND
+	ld [wFXAnimID + 1], a
+	inc a ; move index 1
 	ld [wFXAnimID], a
 	call MoveSelectionScreen
 	push af

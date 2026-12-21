@@ -1380,10 +1380,9 @@ BattleCommand_LowerSub:
 
 	xor a
 	ld [wNumHits], a
-	ld [wFXAnimID + 1], a
 	inc a
 	ld [wBattleAnimParam], a
-	ld a, SUBSTITUTE
+	ldanim SUBSTITUTE
 	jmp LoadAnim
 
 .mimic_anims
@@ -1525,10 +1524,9 @@ BattleCommand_RaiseSub:
 
 	xor a
 	ld [wNumHits], a
-	ld [wFXAnimID + 1], a
 	ld a, $2
 	ld [wBattleAnimParam], a
-	ld a, SUBSTITUTE
+	ldanim SUBSTITUTE
 	jmp LoadAnim
 
 BattleCommand_FailureText:
@@ -1963,10 +1961,9 @@ BattleCommand_CheckFaint:
 	call BattleCommand_SwitchTurn
 	xor a
 	ld [wNumHits], a
-	ld [wFXAnimID + 1], a
 	inc a
 	ld [wBattleAnimParam], a
-	ld a, DESTINY_BOND
+	ldanim DESTINY_BOND
 	call LoadAnim
 	call BattleCommand_SwitchTurn
 	jr EndMoveEffect
