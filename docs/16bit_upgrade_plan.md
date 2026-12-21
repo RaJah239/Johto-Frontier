@@ -1,0 +1,150 @@
+# 16-bit Pokémon and move indexes: upgrade plan
+
+Goal: raise JA's species and move cap from 8-bit (currently 252 mons, 254 moves,
+both full) to 16-bit, with every existing system (abilities, items, AI, battle
+engine, breeding, newbox, Pokédex, link, saves) adapted and passing tests.
+No new mons or moves are added here; that is a later, separate project.
+
+Reference implementation: CrystalShireEngine in `../aaron` (pokecrystal16
+design). Port its mechanism only, not its content or battle engine.
+
+## Design (from pokecrystal16)
+
+- Real identity is a 16-bit **index** (`dw`). Runtime code keeps an 8-bit **ID**.
+- WRAM conversion tables map index to ID on demand, with LRU reuse and locking
+  (`wPokemonIndexTable`, move table). Party/battle structs keep 8-bit IDs.
+- Anything persistent or static stores the index: ROM data tables, save data,
+  boxes, Day-Care, Hall of Fame, link payloads.
+- Code that tests for a specific mon or move compares indexes, not IDs:
+  `cp THUNDERBOLT` becomes a lookup (or a precomputed ID locked for the battle).
+
+Source files to port from `../aaron`:
+
+- `home/16bit.asm`, `home/pokemon.asm` (conversion routines)
+- `macros/wram_16bit.asm` (`wram_conversion_table`)
+- `constants/16_bit_locking_constants.asm`, `constants/16_bit_translation_constants.asm`
+- Table definitions in `ram/wram.asm`
+- Commit `d41a39d05` and history of these files, for the generic home-call macros
+
+## Rules for every phase
+
+- Each phase ends with a build that works, `make test` and `make test-regression` passing,
+  and one or more small commits. You can stop at any phase boundary.
+- Saves need not stay compatible. Bump the save version and accept old saves breaking.
+- No behaviour change except the raised cap. Diff-check ROM output where possible.
+- Use scripts for mechanical edits. Review by hand: engine compares, storage, AI.
+- Model use: Sonnet for scripted/data batches, Opus for phases 1, 4, 5, 6.
+
+## Phase 0: Audit (no code)
+
+1. Generate a full list of hardcoded ID sites:
+   - `cp <SPECIES|MOVE>`: 270 sites in `engine/`, `home/`. Biggest files: `ai/layers/ai_smart.asm` (29),
+     `effect_commands.asm` (28), `item_effects.asm` (21), `battle/core.asm` (16), `breeding.asm` (13).
+   - `ld`/`db` with IDs: 373 sites in engine/home, 1415 in `data/`.
+   - Indirect uses: tables indexed by `species - 1` or `move - 1`, `NUM_POKEMON`/`NUM_ATTACKS`
+     bounds, `$ff`/`EGG` sentinels, bit arrays sized by species (Pokédex, TM/HM, tutor flags).
+2. Classify each site: data table, ID compare, ID bound/sentinel, storage, struct offset.
+3. Check WRAM and ROM free space (`.map`). Conversion tables need WRAM in a bank you can reach;
+   home-bank routines need ROM0 space.
+4. Record the list in `docs/16bit_sites.md`, so later sessions skip re-searching.
+
+Gate: site list complete; space budget confirmed or a plan to free space.
+
+## Phase 1: Core mechanism (Opus)
+
+1. Add the constants, macros, WRAM tables and home routines from CSE.
+2. Initialise and clear the tables on new game, continue, and battle start/end.
+3. Convert the species/move constants to index values (keep names). Define `NUM_POKEMON`,
+   `NUM_ATTACKS` as index counts; separate `MON_TABLE_ENTRIES`/`MOVE_TABLE_ENTRIES` for ID slots.
+4. Nothing calls the new routines yet, except a self-test.
+
+Gate: builds; existing tests pass; new emulator test round-trips index↔ID for mons and moves,
+including LRU eviction and locking.
+
+## Phase 2: Static data to `dw` (Sonnet, scripted)
+
+Convert with one script per table type, then review diffs:
+
+- Base stats lookup, names, Pokédex entries/order, pics/palettes/icons/footprints, cries.
+- Learnsets, evolutions (target species), egg moves, TM/HM/tutor tables, move data/names/descriptions.
+- Trainer parties, wild encounter tables, fishing/headbutt/swarm tables, event `givepoke`/`loadwildmon`,
+  scripted battles, gift/trade mons, Unown/form tables.
+- Script commands that take a species or move argument (macros become `dw`).
+
+Each table's reader switches from `id - 1` indexing to index lookup.
+
+Gate: builds; ROM still plays identically (smoke + regression); spot-check a dump of every table
+against the old ROM.
+
+## Phase 3: Generic engine call sites (Sonnet with review)
+
+Convert every site that reads a species or move out of a struct and uses it to index data:
+party menus, stats screen, Pokédex, mon icons, PC UI, move menus, move details, evolution,
+level-up, TM/tutor use, Mart/Move Reminder, Name Rater, phone, overworld followers, if present.
+
+Gate: builds; all tests pass; manual check of party, stats, Pokédex, PC, evolution, move learning.
+
+## Phase 4: Custom battle engine, abilities, items, AI (Opus, by hand)
+
+This is the riskiest phase. Work one file per commit:
+
+1. `effect_commands.asm`, `effect_commands_far.asm`, `core.asm`, `core2.asm`.
+2. `engine/abilities/*` (species/move checks inside ability logic).
+3. `item_effects.asm` and held-item code (signature-mon items, move-type items).
+4. AI: `ai/layers/ai_smart.asm`, `sim_moves.asm`, other layers; move lists in AI tables become `dw`.
+
+Approach: where a battle checks the same move often, look up and lock the ID once at battle
+start, then keep the cheap `cp` against a WRAM byte (keeps speed). Elsewhere use index compares.
+
+Gate: builds; full regression suite passes; add regression tests for each ability or item
+that compares a specific species or move.
+
+## Phase 5: Storage and saves (Opus)
+
+1. Party, box (newbox database entries and metadata), Day-Care, Hall of Fame, Pokédex
+   seen/caught bit arrays: store indexes, convert on load/save.
+2. Resize the Pokédex flags and any species-sized bit arrays for the new max.
+3. Breeding (`breeding.asm`): egg species/moves via index.
+4. Bump the save version. Update `docs/newbox_format.md`.
+
+Gate: tests for save, reload, box deposit/withdraw, Day-Care egg, and Hall of Fame all pass
+with an index above 255.
+
+## Phase 6: Link, trade, Mystery Gift, edge cases
+
+- Link battle and trade payloads: send indexes, or reject mons above the 8-bit range.
+- Mystery Gift, if kept.
+- `EGG` and `$ff` sentinels: make sure no index collides with them.
+- Search for remaining raw `db`/`cp` uses with the Phase 0 script (it must return zero).
+
+Gate: Phase 0 script reports no unconverted sites.
+
+## Phase 7: Above-255 proof and final suite
+
+1. Add a test-only placeholder mon and move with index above 255 (debug/test build only).
+2. Emulator tests: catch it, battle with it, use the move, evolve, breed, box, save/reload, trade path.
+3. Run the full suite; play-test a long route of the real game.
+4. Remove or flag the placeholders before content work begins.
+
+Gate: all tests pass; placeholder works in every system; release build has no placeholders.
+
+## Rough effort split
+
+| Phase | Share | Notes |
+|---|---|---|
+| 0 Audit | 5% | Saves cost in every later phase |
+| 1 Core | 15% | Mostly a port |
+| 2 Data | 10% | Scripted |
+| 3 Generic sites | 15% | Many sites, low risk |
+| 4 Battle/abilities/items/AI | 30% | Highest risk |
+| 5 Storage | 15% | Saves and newbox |
+| 6 Link/edge | 5% | |
+| 7 Proof/tests | 5%+ | Plus bug fixing |
+
+## Main risks
+
+- A missed `cp SPECIES` compiles fine and fails silently. The Phase 0 site list and the Phase 6
+  zero-check guard against this.
+- LRU eviction mid-battle: lock the IDs of every mon and move in battle.
+- WRAM/ROM0 space for the tables and home routines.
+- Speed: index lookups in hot battle/AI loops. Cache locked IDs instead.
