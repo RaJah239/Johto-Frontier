@@ -1495,6 +1495,16 @@ def test_ai_layers_ignore_last_turns_critical_hit(town_state):
     assert seen and all(v == 0 for v in seen), seen
 
 
+@pytest.mark.parametrize("status, score", [(0, 0x32), (PAR_BIT, 0x34)])
+def test_ai_sleep_move_not_discouraged_when_it_can_land(town_state, status, score):
+    def setup(game):
+        clear_player_guards(game)
+        game.write("wBattleMonStatus", bytes((status,)))
+        game.write("wEnemyMonMoves", bytes((move_id("HYPNOSIS"), TACKLE, 0, 0)))
+    assert ai_layer_score(town_state, "AI_Smart_Sleep", setup,
+                          move=move_id("HYPNOSIS")) == score
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

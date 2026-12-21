@@ -1642,7 +1642,7 @@ AI_Smart_Sleep:
 ; don't use against serenity pokemon as they are immune to status
 ; greatly encourage sleep inducing moves if the enemy has either dream eater
 ; pokemon with bad dreams ability should prioritise sleep more
-; 50% chance to greatly encourage sleep inducing moves otherwise
+; (50% chance to greatly encourage them)
 
 ; don't use if there already is a status
 	ld a, [wBattleMonStatus]
@@ -1689,6 +1689,9 @@ AI_Smart_Sleep:
 	call IsInAbilityList
 	pop hl
 	jr c, .encourage50
+; otherwise sleep that can land is left to the other layers (the matchup
+; sim plays it out)
+	ret
 
 .discourage
     inc [hl]
