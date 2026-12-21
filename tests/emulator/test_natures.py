@@ -350,8 +350,8 @@ def test_nature_changer_npc_changes_nature_and_recalcs_stats(plaza_mart_state):
         expected_page1 = [
             (5, "Lonely  ▲Atk ▼Def"),
             (7, "Adamant ▲Atk ▼SpA"),
-            (9, "Brave   ▲Atk ▼Spe"),
-            (11, "Naughty ▲Atk ▼SpD"),
+            (9, "Naughty ▲Atk ▼SpD"),
+            (11, "Brave   ▲Atk ▼Spe"),
             (13, "Hardy   Neutral"),
             (15, "Bold    ▲Def ▼Atk"),
         ]
