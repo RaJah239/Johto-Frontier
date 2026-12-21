@@ -154,7 +154,8 @@ search allocates no IDs). Searches compare indexes. Only code that uses the spec
 | Battle Factory | Done (nothing to convert): rentals come from the Battle Tower pools; `sBattleFactoryTeam`/`sBattleFactoryOffers` are raw `wPartyCount` copies (8-bit party IDs), so they are Phase 5 storage and must pack like the saved party | none |
 | Evolutions and learnsets | Done: `evo method, param[, param2], species` and `learnset level, move` (`dw` species/moves; entries 4/5 and 3 bytes); `EvolutionMoves` is `dw` | Home `SkipEvolutions` (steps entry by entry), `GetMoveIDFromHL`, `GetFarMoveID`; `evolve.asm` (`CheckHowToEvolve`, `TryToEvolve`, `LearnEvolutionMove`, `LearnLevelMoves`, `FillMoves`, `GetPreEvolution`), `move_relearner.asm`, `overworld.asm`/`mon_submenu.asm` level-up checks, `breeding.asm`, `party_menu.asm`, Moon Ball (now reads the item byte: it read past the entry before; no Moon Stone evolutions, so no change), Pokédex evolution and moves pages |
 | Egg moves | Done: lists are `dw` moves, end `-1` (index `-1` converts to ID `-1`, so readers keep `cp -1` on the ID) | `egg_master.asm`, `breeding.asm` (`GetEggMove`), Pokédex moves page (page offset is 2 bytes per move) |
-| TM/tutor, move tables | To do | |
+| TM/HM/tutor list | Done: `TMHMMoves` is `dw` moves, end `0` (80 entries, match the 8-bit ROM) | `tmhm2.asm`: `GetTMHMMove` converts the entry; new `FindTMHMMove` (search as indexes, carry and position in c) serves `CanLearnTMHMMove` and breeding's TM inheritance |
+| Move tables | To do | |
 | Dex order, event/gift/trade mons, script commands | To do | |
 
 The wild tables were checked byte-for-byte against the 8-bit ROM (same levels and species on all

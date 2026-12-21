@@ -54,7 +54,8 @@ expands every Battle Tower pool record and checks that random picks land on a re
 `test_16bit_learnsets.py` parses every mon's evolutions and learnset (16-bit species and
 moves) and calls `SkipEvolutions`, `CheckHowToEvolve`, `GetPreEvolution`, `FillMoves`, both
 level-up move checks and `GetRemindableMoves` against it, and the egg move lists through
-`GetEggMove` and `GetRemindableEggMoves`.
+`GetEggMove` and `GetRemindableEggMoves`. `test_16bit_tmhm.py` checks the TM/HM/tutor list through
+`GetTMHMMove`, `FindTMHMMove`, `CanLearnTMHMMove` (against `wBaseTMHM`) and egg TM inheritance.
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test
 if a push writes below `wWindowStack`. That boundary is the 16-bit tables in WRAM bank 7.
