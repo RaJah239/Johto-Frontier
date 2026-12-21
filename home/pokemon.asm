@@ -178,19 +178,19 @@ endr
 	ret
 
 GetCryIndex::
-	and a
-	jr z, .no
-	cp NUM_POKEMON + 1
-	jr nc, .no
-
-	dec a
-	ld c, a
-	ld b, 0
-	and a
-	ret
-
-.no
-	scf
+; a = species ID -> bc = its 16-bit index - 1 (the PokemonCries row);
+; carry if the index is 0 or past NUM_POKEMON (reserved IDs such as EGG)
+	push hl
+	call GetPokemonIndexFromID
+	ld b, h
+	ld c, l
+	pop hl
+	dec bc
+	ld a, c
+	sub LOW(NUM_POKEMON)
+	ld a, b
+	sbc HIGH(NUM_POKEMON)
+	ccf
 	ret
 
 PrintLevel::
