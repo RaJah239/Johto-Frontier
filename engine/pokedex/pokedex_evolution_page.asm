@@ -70,14 +70,7 @@ ENDC
 	ld [wStatsScreenFlags], a
 	
 	ld a, [wCurPartySpecies]
-	dec a
-	ld b, 0
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
+	newfarcall GetEvosAttacksPointer
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte ; if zero, no evos
 	and a
@@ -267,14 +260,7 @@ IF DEF(EVOLVE_HELD)
 	jmp z, .exit_early_print_cont2
 	push bc ; count and stage
 	ld a, [wCurPartySpecies] ; stage 1 evo
-	dec a
-	ld b, 0
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
+	newfarcall GetEvosAttacksPointer
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte ; manner of stage 1 evo ; if zero, no evos
 	cp EVOLVE_STAT
@@ -291,14 +277,7 @@ IF DEF(EVOLVE_HELD)
 	inc hl ; 16-bit species
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarSpeciesID ; stage 2 species
-	dec a
-	ld b, 0
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
+	newfarcall GetEvosAttacksPointer
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte ; manner of stage 1 evo ; if zero, no evos
 
@@ -975,14 +954,7 @@ EVO_set_multi_page_ptr:
 .start
 	push bc
 	ld a, [wCurPartySpecies] ; stage 1 evo
-	dec a
-	ld b, 0
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
+	newfarcall GetEvosAttacksPointer
 	ld a, [wCurDamage + 1]
 	and a 
 	call nz, .get_stage2
@@ -1031,14 +1003,7 @@ EVO_set_multi_page_ptr:
 	inc hl ; 16-bit species
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarSpeciesID ; stage 2 species
-	dec a
-	ld b, 0
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	jmp GetFarWord	
+	farjp GetEvosAttacksPointer
 
 EVO_place_CaughtIcon:
 	push hl

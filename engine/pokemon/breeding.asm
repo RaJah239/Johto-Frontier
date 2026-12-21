@@ -466,14 +466,7 @@ InitEggMoves:
 GetEggMove:
 	push bc
 	ld a, [wEggMonSpecies]
-	dec a
-	ld c, a
-	ld b, 0
-	ld hl, EggMovePointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EggMovePointers)
-	call GetFarWord
+	newfarcall GetEggMovesPointer
 .loop
 	ld a, BANK("Egg Moves")
 	call GetFarMoveID ; index -1 ends the list: ID -1
@@ -501,14 +494,7 @@ GetEggMove:
 
 .found_eggmove
 	ld a, [wEggMonSpecies]
-	dec a
-	ld c, a
-	ld b, 0
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
+	newfarcall GetEvosAttacksPointer
 	call SkipEvolutions
 .loop4
 	ld a, BANK("Evolutions and Attacks")

@@ -145,14 +145,7 @@ OW_CheckLvlUpMoves:
 ; move looking for in a
 	ld d, a
 	ld a, [wCurPartySpecies]
-	dec a
-	ld b, 0
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
+	newfarcall GetEvosAttacksPointer
 	call SkipEvolutions
 .find_move
 	ld a, BANK(EvosAttacks)

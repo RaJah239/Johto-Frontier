@@ -1005,14 +1005,7 @@ StatsInfoBox:
 .CanEvolve:
 ; nz if species d has an evolution (like UnevolvedEviolite).
 	ld a, d
-	dec a
-	ld c, a
-	ld b, 0
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
+	newfarcall GetEvosAttacksPointer
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte
 	and a

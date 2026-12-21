@@ -2010,24 +2010,14 @@ UnevolvedEviolite:
 
 .got_species
 ; check if the defender has any evolutions
-; hl := EvosAttacksPointers + (species - 1) * 2
-	dec a
 	push hl
-	push bc
-	ld c, a
-	ld b, 0
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-; hl := the species' entry from EvosAttacksPointers
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
+; hl := the species' entry from EvosAttacksPointers (by its 16-bit index)
+	newfarcall GetEvosAttacksPointer
 ; a := the first byte of the species' *EvosAttacks data
 	ld a, BANK("Evolutions and Attacks")
 	call GetFarByte
 ; if a == 0, there are no evolutions, so don't boost stats
 	and a
-	pop bc
 	pop hl
 	ret z
 

@@ -81,14 +81,7 @@ DisplayDexMonMoves::
 
 Pokedex_Calc_LvlMovesPtr:
 	ld a, [wTempSpecies]
-	dec a
-	ld b, 0
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
+	newfarcall GetEvosAttacksPointer
 	call SkipEvolutions
 .CalcPageoffset
 	call Pokedex_PrintPageNum ; page num is also returned in a
@@ -361,19 +354,11 @@ Pokedex_Calc_EggMovesPtr:
 	callfar GetPreEvolution ; changes wCurPartyMon
 	callfar GetPreEvolution ; changes wCurPartyMon
 	ld a, [wCurPartySpecies]
-	dec a ; Bulbasaur is No 1 but entry ZERO
-	ld b, 0
-	ld c, a
-	ld hl, EggMovePointers
-	add hl, bc ; trying to add the species number in only 'a' will overflow a
-	add hl, bc ; add twice to double the index, words/PTRs are TWO bytes ea
+	newfarcall GetEggMovesPointer ; by the species' 16-bit index
 	ld a, [wCurSpecies]
 	ld [wCurPartySpecies], a
 	ld [wTempSpecies], a
 	ld [wTempMonSpecies], a
-
-	ld a, BANK(EggMovePointers)
-	call GetFarWord
 .check_if_any
 	ld a, BANK("Egg Moves")
 	call GetFarMoveID ; a will be -1 if no egg moves

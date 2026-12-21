@@ -66,15 +66,8 @@ CheckHowToEvolve:
 ; wCurPartyMon / wEvolutionOldSpecies identify the mon. Return z if it
 ; cannot evolve; otherwise hl points to its evolution's target species.
 	ld a, [wEvolutionOldSpecies]
-	dec a
-	ld b, 0
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
+	assert BANK(GetEvosAttacksPointer) == BANK(@)
+	call GetEvosAttacksPointer
 
 	push hl
 	xor a
@@ -364,12 +357,9 @@ TryToEvolve:
 LearnEvolutionMove:
 	ld a, [wTempSpecies]
 	ld [wCurPartySpecies], a
-	dec a
-	ld c, a
-	ld b, 0
-	ld hl, EvolutionMoves
-	add hl, bc
-	add hl, bc
+	ld de, EvolutionMoves
+	ld bc, 2
+	call GetSpeciesTableEntry
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -472,15 +462,7 @@ EvolvingText:
 LearnLevelMoves:
 	ld a, [wTempSpecies]
 	ld [wCurPartySpecies], a
-	dec a
-	ld b, 0
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
+	call GetEvosAttacksPointer
 	call SkipEvolutions
 
 .find_move
@@ -540,17 +522,8 @@ FillMoves:
 	push hl
 	push de
 	push bc
-	ld hl, EvosAttacksPointers
-	ld b, 0
 	ld a, [wCurPartySpecies]
-	dec a
-	add a
-	rl b
-	ld c, a
-	add hl, bc
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
+	call GetEvosAttacksPointer
 	call SkipEvolutions
 	jr .GetLevel
 
@@ -661,13 +634,9 @@ GetPreEvolution:
 
 	ld c, 0
 .loop ; For each Pokemon...
-	ld hl, EvosAttacksPointers
-	ld b, 0
-	add hl, bc
-	add hl, bc
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
+	ld a, c
+	inc a
+	call GetEvosAttacksPointer
 .loop2 ; For each evolution...
 	ld a, [hli]
 	and a

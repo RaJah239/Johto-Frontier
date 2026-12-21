@@ -66,6 +66,7 @@ Grand Gauntlet Party Keeper teams and runs the fallback sweep against the parsed
 checks `GetIndexedTableEntry` with indexes above 255 and reserved indexes, and `GetBaseData` for every mon against `BaseData`.
 `test_16bit_names.py` checks `GetPokemonName`, `GetMoveName`, `GetNthString16` and `PrintMoveDescription` (with EGG, `$ff` and 0).
 `test_16bit_move_data.py` checks every `MoveData_Get*` field for every move against `Moves`, and `FillPP`.
+`test_16bit_evos_pointers.py` checks `GetEvosAttacksPointer` and `GetEggMovesPointer` for every species, and `GetPreEvolution` against the evolutions parsed from the ROM.
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test
 if a push writes below `wWindowStack`. That boundary is the 16-bit tables in WRAM bank 7.

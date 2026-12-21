@@ -223,14 +223,8 @@ GetRemindableMoves:
 	; table that is located in another bank. This is the
 	; list of evolutions and learnset of every Pokémon.
 	ld a, [wCurPartySpecies]
-	dec a
 	push bc
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
+	newfarcall GetEvosAttacksPointer
 
 ; Skips the evolution data to start at the learnset for the
 ; currently selected Pokémon in the "EvosAttacksPointers"

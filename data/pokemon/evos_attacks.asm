@@ -36,6 +36,22 @@ ENDM
 INCLUDE "data/pokemon/evolution_moves.asm"
 INCLUDE "data/pokemon/evos_attacks_pointers.asm"
 
+GetEvosAttacksPointer::
+; in: a = species ID; out: hl = its EvosAttacks data in this bank, found by
+; the species' 16-bit index; preserves bc, de
+; From other banks, call with newfarcall.
+	push de
+	push bc
+	ld de, EvosAttacksPointers
+	ld bc, 2
+	call GetSpeciesTableEntry
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	pop bc
+	pop de
+	ret
+
 EvosAttacks::
 
 QuilavaEvosAttacks:

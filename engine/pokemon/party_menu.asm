@@ -536,12 +536,9 @@ PlacePartyMonEvoStoneCompatibility:
 	ld hl, wPartyMon1Species
 	call AddNTimes
 	ld a, [hl]
-	dec a
-	ld e, a
-	ld d, 0
-	ld hl, EvosAttacksPointers
-	add hl, de
-	add hl, de
+	ld de, EvosAttacksPointers
+	ld bc, 2
+	call GetSpeciesTableEntry
 	call .DetermineCompatibility
 	pop hl
 	call PlaceString
