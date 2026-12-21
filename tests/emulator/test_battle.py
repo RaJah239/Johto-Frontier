@@ -1179,6 +1179,43 @@ def test_should_ai_boost_while_player_sleeps_long_enough(town_state, sleep, boos
     assert carry == boost
 
 
+FIRE = 0x14
+
+
+@pytest.mark.parametrize("enemy_type, move, score", [
+    (GHOST, TACKLE, 12),    # no effect
+    (GRASS, SURF, 11),      # not very effective
+    (NORMAL, TACKLE, 10),   # neutral
+    (FIRE, SURF, 9),        # super effective
+])
+def test_player_move_type_matchups(town_state, enemy_type, move, score):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wEnemyMonType", bytes((enemy_type, enemy_type)))
+        game.write("wBattleMonMoves", bytes((GROWL, move, 0, 0)))
+        game.write("wPlayerUsedMoves", b"\x00\x00\x00\x00")
+        call_rom_routine(game, "CheckPlayerMoveTypeMatchups")
+        assert game.read("wEnemyAISwitchScore")[0] == score
+
+
+def test_ai_mean_look_avoided_when_player_can_ko(town_state):
+    def setup(game):
+        game.write("wEnemySubStatus5", b"\x00")
+        game.write("wPartyCount", b"\x02")
+        game.write("wCurBattleMon", b"\x00")
+        game.write("wPartyMon2HP", b"\x00\x10")
+        game.write("wEnemyMonItem", b"\x00")
+        game.write("wLastPlayerMove", b"\x00")
+        game.write("wBattleMonSpeed", b"\x00\x0a")
+        game.write("wEnemyMonSpeed", b"\x00\xc8")
+        set_hp(game, "wEnemyMon", 1, 100)
+        game.write("wBattleMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wBattleMonPP", b"\x10\x00\x00\x00")
+    assert ai_layer_score(town_state, "AI_Smart_MeanLook", setup,
+                          move=move_id("MEAN_LOOK")) == 0x32 + 20
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

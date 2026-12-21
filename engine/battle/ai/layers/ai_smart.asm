@@ -3527,7 +3527,7 @@ AI_Smart_Disable:
 	ret
 
 AI_Smart_MeanLook:
-; discourage if player is already trapped
+; discourage if player is already trapped (Mean Look sets its user's flag)
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_CANT_RUN, a
 	jr nz, .discourage
@@ -3540,7 +3540,7 @@ AI_Smart_MeanLook:
 
 ; discourage if we will be koed
 	call ShouldAIBoost
-	jmp nz, AIDiscourageMove
+	jmp nc, AIDiscourageMove
 
 ; discourage if below half health
 	call AICheckEnemyHalfHP

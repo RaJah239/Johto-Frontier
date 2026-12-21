@@ -1,18 +1,15 @@
 CheckPlayerMoveTypeMatchups:
-; check how well the moves you've already used
-; fare against the enemy's pokemon
-; used to score a potential switch
+; How well the player's damaging moves (the AI sees them all) hit the
+; enemy's pokemon by type, in wEnemyAISwitchScore:
+; BASE_AI_SWITCH_SCORE - 1: one is super effective
+; BASE_AI_SWITCH_SCORE: the best is neutral
+; BASE_AI_SWITCH_SCORE + 1: the best is not very effective
+; BASE_AI_SWITCH_SCORE + 2: none affects it
 	push hl
 	push de
 	push bc
-	ld a, BASE_AI_SWITCH_SCORE
-	ld [wEnemyAISwitchScore], a
-	ld hl, wPlayerUsedMoves
-	ld a, [hl]
-	and a
-	jr z, .unknown_moves
-
-	lb de, NUM_MOVES, 0
+	ld hl, wBattleMonMoves
+	lb de, NUM_MOVES, 0 ; e: the best matchup so far (0 none, 1 resisted, 2 neutral)
 .loop
 	ld a, [hli]
 	and a
@@ -24,90 +21,42 @@ CheckPlayerMoveTypeMatchups:
 	and a
 	jr z, .next
 
-	inc hl
+	inc hl ; MOVE_TYPE
 	newfarcall GetMoveByte
+	and TYPE_MASK
 	ld hl, wEnemyMonType
 	newfarcall CheckTypeMatchup
 	ld a, [wTypeMatchup]
-	ld a, [wTypeMatchup]
+	cp EFFECTIVE + 1
+	jr nc, .super_effective
+	and a
+	jr z, .next ; no effect
 	cp EFFECTIVE
- 	jr z, .neutral
- 	jr c, .super_effective
-
-; not very effective
+	jr nc, .neutral
 	ld a, e
-	cp 1 ; 0.1
-	jr nc, .next
+	and a
+	jr nz, .next
 	ld e, 1
 	jr .next
 
 .neutral
 	ld e, 2
-	jr .next
-
-.super_effective
-	ld a, [wEnemyAISwitchScore]
-	sub 6
-	ld [wEnemyAISwitchScore], a
-	pop hl
-	jr .done
-
 .next
 	pop hl
 	dec d
 	jr nz, .loop
 
 .exit
-	ld a, e
-	cp 2
-	jr z, .done
-	call .IncreaseScore
-	ld a, e
-	and a
-	call z, .IncreaseScore
+	ld a, BASE_AI_SWITCH_SCORE + 2
+	sub e
+	jr .done
 
+.super_effective
+	pop hl
+	ld a, BASE_AI_SWITCH_SCORE - 1
 .done
- 	jmp PopBCDEHL
-
-.unknown_moves
-	ld a, [wBattleMonType1]
-	ld b, a
-	ld hl, wEnemyMonType1
-	newfarcall CheckTypeMatchup
-	ld a, [wTypeMatchup]
-	cp EFFECTIVE
-	jr c, .ok
-	jr c, .se
- 	call .IncreaseScore
- 	jr .ok
- .se
-	call .DecreaseScore
-.ok
-	ld a, [wBattleMonType2]
-	cp b
-	jr z, .done
-	newfarcall CheckTypeMatchup
-	ld a, [wTypeMatchup]
-	cp EFFECTIVE
-	jr z, .done
- 	jr c, .se2
- 	call .IncreaseScore
- 	jr .done
- .se2
- 	call .DecreaseScore
- 	jr .done
-
-.DecreaseScore:
-	ld a, [wEnemyAISwitchScore]
-	dec a
 	ld [wEnemyAISwitchScore], a
-	ret
-
-.IncreaseScore:
-	ld a, [wEnemyAISwitchScore]
-	inc a
-	ld [wEnemyAISwitchScore], a
-	ret
+	jmp PopBCDEHL
 
 FindAliveEnemyMons:
 ; carry if the enemy has no other alive mon; else c = bit mask of them
