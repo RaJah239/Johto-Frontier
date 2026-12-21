@@ -1216,6 +1216,41 @@ def test_ai_mean_look_avoided_when_player_can_ko(town_state):
                           move=move_id("MEAN_LOOK")) == 0x32 + 20
 
 
+PAR_BIT = 0x40
+
+
+def clear_player_guards(game):
+    game.write("wPlayerSubStatus3", b"\x00")
+    game.write("wPlayerSubStatus4", b"\x00")
+    game.write("wPlayerScreens", b"\x00\x00")
+    game.write("wBattleMonType", bytes((NORMAL, NORMAL)))
+
+
+@pytest.mark.parametrize("status, score", [(PAR_BIT, 0x30), (0, 0x32)])
+def test_ai_confuse_favoured_on_paralyzed_player(town_state, status, score):
+    def setup(game):
+        clear_player_guards(game)
+        game.write("wBattleMonStatus", bytes((status,)))
+        set_hp(game, "wBattleMon", 100, 100)
+    assert ai_layer_score(town_state, "AI_Smart_Confuse", setup,
+                          move=move_id("CONFUSE_RAY")) == score
+
+
+@pytest.mark.parametrize("move", ["STUN_SPORE", "THUNDER_WAVE"])
+def test_ai_paralyze_prioritised_when_slower(town_state, move):
+    # Slower, against a healthy target with no status: Thunder Wave and
+    # Stun Spore get the big bonus (with any number of status moves).
+    def setup(game):
+        clear_player_guards(game)
+        game.write("wBattleMonStatus", b"\x00")
+        game.write("wTrickRoomCount", b"\x00")
+        game.write("wBattleMonSpeed", b"\x00\xc8")
+        game.write("wEnemyMonSpeed", b"\x00\x0a")
+        game.write("wEnemyMonItem", b"\x00")
+    assert ai_layer_score(town_state, "AI_Smart_Paralyze", setup,
+                          move=move_id(move)) == 0x32 - 20
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

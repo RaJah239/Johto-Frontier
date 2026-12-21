@@ -2497,10 +2497,10 @@ AI_Smart_Paralyze:
 	ld hl, SerenityPokemon_AI
 	call IsInAbilityList
 	pop hl
-	jmp c, .discourage
+	jr c, .discourage
 ; or Leaf Guard pokemon in the sun
 	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
-	jmp c, .discourage
+	jr c, .discourage
 
 ; never use Thunder Wave against Ground types
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
@@ -2508,55 +2508,11 @@ AI_Smart_Paralyze:
 	jr nz, .not_thunder_wave
 	ld a, [wBattleMonType1]
 	cp GROUND
-	jmp z, .discourage
+	jr z, .discourage
 	ld a, [wBattleMonType2]
 	cp GROUND
-	jmp z, .discourage
+	jr z, .discourage
 
-	; If this Pokemon has multiple status moves and is slower,
-	; strongly prioritize Thunder Wave over other status moves.
-	push hl
-	push de
-	push bc
-	ld hl, wEnemyMonMoves
-	lb bc, NUM_MOVES, 0
-.tw_count_loop
-	ld a, [hli]
-	and a
-	jr z, .tw_count_done
-	push hl
-	push bc
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld de, wEnemyMoveStruct
-	ld a, BANK(Moves)
-	call FarCopyBytes
-	pop bc
-	pop hl
-	ld a, [wEnemyMoveStruct + MOVE_POWER]
-	and a
-	jr nz, .tw_not_status
-	inc c
-.tw_not_status
-	dec b
-	jr nz, .tw_count_loop
-.tw_count_done
-	ld a, c
-	pop bc
-	pop de
-	pop hl
-	cp 2
-	jr c, .not_prioritize_tw
-	call DoesAIOutSpeedPlayer
-	jr c, .not_prioritize_tw
-	rept 20
-	dec [hl]
-	endr
-	ret
-
-.not_prioritize_tw
 .not_thunder_wave
 ; encourage if enemy is slower than player.
 ; 50% chance to discourage otherwise
@@ -2566,9 +2522,10 @@ AI_Smart_Paralyze:
 ; Prioritize Thunder Wave and Stun Spore whenever the enemy is slower
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
 	cp THUNDER_WAVE
-	jr nz, .not_tw_ss_slower
+	jr z, .prioritize_tw_ss
 	cp STUN_SPORE
 	jr nz, .not_tw_ss_slower
+.prioritize_tw_ss
 	rept 20
 	dec [hl]
 	endr

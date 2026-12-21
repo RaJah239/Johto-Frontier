@@ -97,6 +97,8 @@ Each kind of move gets its own check. The main ones:
   - Sleep, paralysis, burn, Toxic and confusion are avoided if you can't get that status (Serenity, Leaf Guard in the sun, your type) or are behind a Substitute or Safeguard
   - never poison on a Poison Heal Pokémon (it would heal), and never Trick a Toxic Orb onto one
   - Sleep is favoured if it has Dream Eater or Bad Dreams
+  - Thunder Wave and Stun Spore are strongly favoured when it's slower than you
+  - confusion is favoured when you're paralyzed
   - Leech Seed is never used on Grass types
   - against Magic Bounce, attacks that may inflict a status (Flamethrower, Thunderbolt…) get no bonus for it, and are slightly avoided if the status would bounce back onto its own Pokémon (more so when the status is certain, like Kindle Flamethrower or Sure Shock Thunderbolt)
 - **Weather:**
