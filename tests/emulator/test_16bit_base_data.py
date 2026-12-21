@@ -23,6 +23,13 @@ def test_indexed_table_entry(game, index, size):
     assert (regs["B"] << 8 | regs["C"], regs["D"], regs["E"]) == (size, 0x40, 0x10)
 
 
+@pytest.mark.parametrize("index,entry", [(0xFFFE, 0xFD), (0xFFFF, 0xFE), (0, 0xFF)])
+def test_reserved_index_keeps_8bit_entry(game, index, entry):
+    """EGG, $ff and 0 give entry ID - 1 mod $100, as 8-bit IDs did."""
+    regs = game.call("GetIndexedTableEntry", HL=index, D=0x40, E=0, B=0, C=10)
+    assert regs["HL"] == 0x4000 + 10 * entry
+
+
 def test_species_and_move_wrappers(game):
     for label, n in (("GetSpeciesTableEntry", NUM_POKEMON), ("GetMoveTableEntry", NUM_ATTACKS)):
         for i in (1, 100, n):

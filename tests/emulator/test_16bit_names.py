@@ -1,0 +1,95 @@
+"""Mon names, move names and move descriptions found by 16-bit index.
+
+GetPokemonName (fixed 10-byte names), GetMoveName / GetName MOVE_NAME (string list,
+scanned with GetNthString16) and PrintMoveDescription (pointer table), including EGG,
+the reserved IDs and ID 0, which keep the entries 8-bit IDs gave."""
+
+import pytest
+
+from harness import Game
+
+NUM_POKEMON, NUM_ATTACKS, EGG = 253, 253, 0xFE
+TERM = 0x50
+
+
+@pytest.fixture(scope="module")
+def game():
+    with Game() as game:
+        game.tick(400)
+        yield game
+
+
+def strings(game, label, count):
+    mem = game.gb.memory
+    bank, a = game.symbol(label)
+    out = []
+    for _ in range(count):
+        s = bytearray()
+        while (c := mem[bank, a]) != TERM:
+            s.append(c)
+            a += 1
+        a += 1
+        out.append(bytes(s))
+    return out, a
+
+
+def text(raw):
+    return raw.split(bytes([TERM]))[0]
+
+
+@pytest.mark.parametrize("species", list(range(1, NUM_POKEMON + 1)) + [EGG, 0xFF, 0])
+def test_pokemon_name(game, species):
+    mem = game.gb.memory
+    bank, table = game.symbol("PokemonNames")
+    entry = table + 10 * ((species - 1) & 0xFF)
+    want = text(bytes(mem[bank, entry + i] for i in range(10)))
+    regs = game.call("GetPokemonName", writes={"wNamedObjectIndex": bytes([species])},
+                     reads=[("wStringBuffer1", 11)])
+    assert text(regs["wStringBuffer1"]) == want
+    if species == EGG:
+        assert want == b"\x84\x86\x86"  # "EGG"
+
+
+def test_move_names(game):
+    names, _ = strings(game, "MoveNames", 256)
+    for move in list(range(1, NUM_ATTACKS + 1)) + [0]:
+        regs = game.call("GetMoveName", writes={"wNamedObjectIndex": bytes([move])},
+                         reads=[("wStringBuffer1", 13)])
+        want = (names[(move - 1) & 0xFF] + bytes([TERM]))[:13]  # 13 bytes are copied
+        assert regs["wStringBuffer1"][:len(want)] == want, move
+
+
+def test_get_name_move_type(game):
+    """ListMoves calls GetName with MOVE_NAME directly."""
+    names, _ = strings(game, "MoveNames", NUM_ATTACKS)
+    move_name = 2
+    for move in (1, 57, NUM_ATTACKS):
+        regs = game.call("GetName", writes={"wNamedObjectType": bytes([move_name]),
+                                            "wCurSpecies": bytes([move])},
+                         reads=[("wStringBuffer1", 13)])
+        assert text(regs["wStringBuffer1"]) == names[move - 1]
+
+
+@pytest.mark.parametrize("count", [0, 1, 255, 256, 257, 300])
+def test_nth_string16(game, count):
+    bank, table = game.symbol("MoveNames")
+    _, want = strings(game, "MoveNames", count)
+    regs = game.call("GetNthString16", HL=table, B=count >> 8, C=count & 0xFF)
+    assert regs["HL"] == want
+
+
+def test_move_descriptions(game):
+    mem = game.gb.memory
+    bank, table = game.symbol("MoveDescriptions")
+    _, coord = game.symbol("wTilemap")
+    for move in list(range(1, NUM_ATTACKS + 1, 9)) + [NUM_ATTACKS, 0xFE, 0xFF, 0]:
+        e = table + 2 * ((move - 1) & 0xFF)
+        ptr = mem[bank, e] | mem[bank, e + 1] << 8
+        want = bytearray()
+        while (c := mem[bank, ptr + len(want)]) >= 0x7F:  # printable tiles, up to a control code
+            want.append(c)
+        regs = game.call("PrintMoveDescription", HL=coord + 20 * 15 + 1,
+                         reads=[("wTilemap", 20 * 18)], writes={"wCurSpecies": bytes([move])})
+        want = bytes(want[:17])  # the first line (the row wraps after 18 tiles)
+        got = regs["wTilemap"][20 * 15 + 1:20 * 15 + 1 + len(want)]
+        assert got == want, move

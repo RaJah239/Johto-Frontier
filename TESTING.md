@@ -63,7 +63,8 @@ and the Pokedex trade check and page against the parsed NPC trade table. `test_1
 mon lists through their area checks and pages. `test_16bit_bug_contest.py` runs `ComputeAIContestantScores`
 and checks each placed mon and score against the parsed contestant table. `test_16bit_party_keeper.py` draws
 Grand Gauntlet Party Keeper teams and runs the fallback sweep against the parsed species list. `test_16bit_base_data.py`
-checks `GetIndexedTableEntry` with indexes above 255 and `GetBaseData` for every mon against `BaseData`.
+checks `GetIndexedTableEntry` with indexes above 255 and reserved indexes, and `GetBaseData` for every mon against `BaseData`.
+`test_16bit_names.py` checks `GetPokemonName`, `GetMoveName`, `GetNthString16` and `PrintMoveDescription` (with EGG, `$ff` and 0).
 
 Every `Game` also guards the window stack. It hooks `_PushWindow.done` and fails the test
 if a push writes below `wWindowStack`. That boundary is the 16-bit tables in WRAM bank 7.

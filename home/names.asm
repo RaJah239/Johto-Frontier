@@ -1,7 +1,7 @@
 NamesPointers::
 ; entries correspond to GetName constants (see constants/text_constants.asm)
 	dba PokemonNames        ; MON_NAME (not used; jumps to GetPokemonName)
-	dba MoveNames           ; MOVE_NAME
+	dba MoveNames           ; MOVE_NAME (not used; jumps to _GetMoveNameByIndex)
 	dba NULL                ; DUMMY_NAME
 	dba ItemNames           ; ITEM_NAME
 	dbw 0, wPartyMonOTs     ; PARTY_OT_NAME
@@ -28,6 +28,12 @@ GetName::
 	jr .done
 
 .NotPokeName:
+	cp MOVE_NAME
+	jr nz, .NotMoveName
+	farcall _GetMoveNameByIndex
+	jr .done
+
+.NotMoveName:
 	ld a, [wNamedObjectType]
 	dec a
 	ld e, a
@@ -65,6 +71,7 @@ GetNthString::
 	and a
 	ret z
 
+.loop:: ; a = 0 skips $100 strings
 	push bc
 	ld b, a
 	ld c, "@"
@@ -111,22 +118,13 @@ GetPokemonName::
 
 ; Each name is ten characters
 	ld a, [wNamedObjectIndex]
-	dec a
-	ld d, 0
-	ld e, a
-	ld h, 0
-	ld l, a
-	add hl, hl
-	add hl, hl
-	add hl, de
-	add hl, hl
 	ld de, PokemonNames
-	add hl, de
+	ld bc, MON_NAME_LENGTH - 1
+	call GetSpeciesTableEntry
 
 ; Terminator
 	ld de, wStringBuffer1
 	push de
-	ld bc, MON_NAME_LENGTH - 1
 	call CopyBytes
 	ld hl, wStringBuffer1 + MON_NAME_LENGTH - 1
 	ld [hl], "@"

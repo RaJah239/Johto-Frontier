@@ -142,7 +142,17 @@ GetMoveTableEntry::
 
 ; in: hl = 16-bit index (1 and up), de = table, bc = entry size
 ; out: hl = de + bc * (hl - 1); preserves bc, de
+; Reserved indexes ($ff00 + ID, such as EGG) and 0 give entry ID - 1 mod $100,
+; as 8-bit IDs did (tables padded to $100 entries keep working).
 GetIndexedTableEntry::
+	inc h
+	jr z, .index_ok ; reserved: h = 0, l = ID
+	dec h
+	ld a, h
+	or l
+	jr nz, .index_ok
+	inc h ; 0: $100
+.index_ok
 	dec hl
 	ld a, l
 	push af
