@@ -318,12 +318,7 @@ GetItemIconColors:
 
 GetMoveTypeIconColors:
 ; a = move; returns hl = the TM/HM disc colors of its type.
-	dec a
-	ld hl, Moves + MOVE_TYPE
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetType
 	and TYPE_MASK
 	cp TYPES_END
 	jr c, .got_type

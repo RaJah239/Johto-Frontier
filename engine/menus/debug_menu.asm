@@ -552,7 +552,7 @@ endr
 	jmp c, DebugGive_BackedOut
 	ld a, [wPartyCount]
 	cp PARTY_LENGTH
-	jmp nc, DebugGive_NoRoom
+	jr nc, DebugGive_NoRoom
 	ld a, [wDebugGiveSpecies]
 	ld [wCurPartySpecies], a
 	ld a, [wDebugGiveLevel]
@@ -603,12 +603,7 @@ endr
 	jr z, .got_pp
 	push hl
 	push bc
-	dec a
-	ld hl, Moves + MOVE_PP
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetPP
 	pop bc
 	pop hl
 .got_pp

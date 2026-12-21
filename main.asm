@@ -257,6 +257,7 @@ INCLUDE "engine/battle/turn_end_effects.asm"
 
 SECTION "bank10", ROMX
 INCLUDE "data/moves/moves.asm"
+INCLUDE "engine/pokemon/move_data.asm"
 INCLUDE "engine/pokemon/evolve.asm"
 
 

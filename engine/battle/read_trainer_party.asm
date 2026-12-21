@@ -327,12 +327,7 @@ rept NUM_MOVES
 	jr .store_pp\@
 .got_move\@
 	push hl
-	dec a
-	ld hl, Moves + MOVE_PP
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte ; a = base PP
+	newfarcall MoveData_GetPP ; a = base PP
 	pop hl
 	ld c, a ; c = base PP
 ; each PP-Up adds base/5 PP (per-up amount capped at 7), as in ComputeMaxPP
@@ -690,12 +685,7 @@ ReadTrainerPartyPieces:
 
 	push hl
 	push bc
-	dec a
-	ld hl, Moves + MOVE_PP
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetPP
 	pop bc
 	pop hl
 

@@ -402,11 +402,7 @@ DrawMoveInfoBox::
 
 ; ...its effect chance...
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_CHANCE) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetChance
 	cp 1
 	jr c, .null_chance
 	call ConvertPercentages
@@ -426,11 +422,7 @@ DrawMoveInfoBox::
 
 ; ...its accuracy, or --- for the perfect-accuracy effects...
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_EFFECT) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetEffect
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
 	jr nc, .imperfect
@@ -442,11 +434,7 @@ DrawMoveInfoBox::
 
 .imperfect
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_ACC) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetAccuracy
 	call ConvertPercentages
 	ld [wBuffer1], a
 	ld de, wBuffer1
@@ -458,12 +446,7 @@ DrawMoveInfoBox::
 .printed_accuracy
 ; ...its power (status moves have none)...
 	ld a, [wCurSpecies]
-	dec a
-	ld hl, Moves + MOVE_POWER
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetPower
 	hlcoord 5, 13
 	cp 2
 	jr c, .no_power

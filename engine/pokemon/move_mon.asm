@@ -489,20 +489,7 @@ FillPP:
 	ld a, [hli]
 	and a
 	jr z, .next
-	dec a
-	push hl
-	push de
-	push bc
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld de, wStringBuffer1
-	ld a, BANK(Moves)
-	call FarCopyBytes
-	pop bc
-	pop de
-	pop hl
-	ld a, [wStringBuffer1 + MOVE_PP]
+	newfarcall MoveData_GetPP
 
 .next
 	ld [de], a

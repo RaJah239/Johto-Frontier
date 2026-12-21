@@ -271,11 +271,7 @@ TMHM_ShowTMMoveDescription:
 
 ; Print move effect chance
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_CHANCE) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetChance
 	cp 1
 	jr c, .if_null_chance
 	call ConvertPercentages
@@ -297,11 +293,7 @@ TMHM_ShowTMMoveDescription:
 .skip_null_chance
 ; Print move accuracy
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_EFFECT) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetEffect
 
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
@@ -315,11 +307,7 @@ TMHM_ShowTMMoveDescription:
 
 .imperfect
 	ld a, [wCurSpecies]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_ACC) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetAccuracy
 
 	Call ConvertPercentages
 	ld [wBuffer1], a
@@ -339,12 +327,7 @@ TMHM_ShowTMMoveDescription:
 
 ; Print move power
 	ld a, [wCurSpecies]
-	dec a
-	ld hl, Moves + MOVE_POWER
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetPower
 	hlcoord 5, 13
 	cp 2
 	jr c, .no_power

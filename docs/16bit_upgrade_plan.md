@@ -197,7 +197,7 @@ EGG) and 0 give entry ID - 1 mod `$100`, as 8-bit IDs did, so tables padded to `
 |---|---|---|
 | `BaseData` | Done | `GetBaseData`, `GetGender`, AI type lookups (`double_switch`, `matchup`, `switch_in`, `switch_prediction`) |
 | `PokemonNames`, `MoveNames`, `MoveDescriptions` | Done. Move names are a string list: `GetName` hands `MOVE_NAME` to `_GetMoveNameByIndex` in their bank, which skips strings with `GetNthString16` (16-bit count) | `GetPokemonName`, `GetName`/`GetMoveName`, `PrintMoveDescription` |
-| `Moves` (move data) | To do | about 70 `Moves + MOVE_*` sites; the battle and AI ones go with Phase 4 |
+| `Moves` (move data) | Partly done: `MoveData_GetEffect`/`Power`/`Type`/`Accuracy`/`PP`/`Chance` (bank of `Moves`; `newfarcall`, a = move ID in and the byte out, keep bc/de/hl) serve the 30 menu, item, learning, trainer-PP and icon reads. The battle engine, AI and ability reads (`effect_commands`, `core*`, `ai/*`, `abilities/*`, `sketch`, `transform`, `counter_mirror_coat`, `home/battle.asm`) still index by ID: Phase 4 | `crystals_tm_trader`, `dratini`, `move_details_menu`, `move_icons`, `item_effects`, `item_icons`, `tmhm`, `debug_menu`, `evolve`, `learn`, `mon_menu`, `move_mon` (`FillPP`), `read_trainer_party`, `move_info` |
 | `EvosAttacksPointers`, `EggMovePointers`, `EvolutionMoves` | To do | `evolve.asm`, `breeding.asm`, `egg_master.asm`, move relearner, level-up checks, Pokédex pages, `core2.asm`/`effect_commands.asm` |
 | `PokemonCries` | To do | `home/audio.asm`, `home/pokemon.asm` |
 | `PokedexDataPointerTable` | To do | `pokedex_2.asm`, `radio.asm`, `item_effects.asm` |

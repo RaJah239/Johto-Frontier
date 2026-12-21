@@ -278,11 +278,7 @@ MoveDetailsMenu_PrintPP:
 	push de
 
 	ld a, [wMenuSelection]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_PP) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetPP
 	ld [wBuffer1], a
 	ld hl, wStringBuffer1 + 9
 	ld de, wBuffer1
@@ -343,11 +339,7 @@ MoveDetailsMenu_PrintMoveDetails:
 	farcall MoveStatBadges_ContactPalette
 
 	ld a, [wMenuSelection]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_CHANCE) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetChance
 	cp 1
 	jr c, .print_null_chance
 	call ConvertPercentages
@@ -380,11 +372,7 @@ MoveDetailsMenu_PrintMoveDetails:
 	jr c, .print_null_accuracy
 .base_accuracy
 	ld a, [wMenuSelection]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_EFFECT) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetEffect
 	cp EFFECT_THUNDER
 	jr z, .rainsunaccuracy
 	cp EFFECT_HURRICANE
@@ -406,22 +394,14 @@ MoveDetailsMenu_PrintMoveDetails:
 
 .check_perfect_accuracy
 	ld a, [wMenuSelection]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_EFFECT) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetEffect
 
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
 	jr c, .print_null_accuracy
 
 	ld a, [wMenuSelection]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_ACC) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetAccuracy
 	call ConvertPercentages
 .print_accuracy_value
 	ld [wBuffer1], a
@@ -440,11 +420,7 @@ MoveDetailsMenu_PrintMoveDetails:
 
 .print_power
 	ld a, [wMenuSelection]
-	ld bc, MOVE_LENGTH
-	ld hl, (Moves + MOVE_POWER) - MOVE_LENGTH
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
+	newfarcall MoveData_GetPower
 	cp 2
 	jr c, .print_null_power
 	ld [wBuffer1], a
