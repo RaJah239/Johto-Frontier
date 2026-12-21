@@ -88,15 +88,6 @@ AI_Basic:
 	newfarcall AI_MagicBounceBlocksMove ; engine/abilities/magic_bounce.asm
 	jmp c, .discourage
 
-; Taunt
-; Check enemy is taunted or holding assault vest
-; and discourage 0 power moves
-	ld a, [wEnemyTauntCount]
-	and a
-	jr nz, .discourageNonDamagingMoves
-	ld a, [wEnemyMonItem]
-	cp ASSAULT_VEST
-	jr nz, .check_contrary
 ; ========================
 ; === Ability: Overcoat ===
 ; ========================
@@ -108,6 +99,16 @@ AI_Basic:
 	newfarcall IsOvercoatSpecies
 	jmp c, .discourage
 .not_overcoat
+
+; Taunt
+; Check enemy is taunted or holding assault vest
+; and discourage 0 power moves
+	ld a, [wEnemyTauntCount]
+	and a
+	jr nz, .discourageNonDamagingMoves
+	ld a, [wEnemyMonItem]
+	cp ASSAULT_VEST
+	jr nz, .check_contrary
 
 .discourageNonDamagingMoves
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
