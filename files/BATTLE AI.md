@@ -150,7 +150,7 @@ Each kind of move gets its own check. The main ones:
   - U-turn and other pivot moves are favoured when you could knock it out in two hits but it can't do the same to you
 - **Rocky Helmet and Rough Skin:** a damaging move that makes contact against your Pokémon with a Rocky Helmet or Rough Skin is discouraged for each of them (once more when its Pokémon is at or below 1/4 HP). Magic Guard Pokémon and Protect Pads holders aren't discouraged, since they take no recoil. See "Playing around Rocky Helmet and Rough Skin" below.
 - **Flinch moves:** only favoured when it's faster and you're paralyzed, or when it has Blessing (Serene Grace)
-- **Thunderbolt and similar attacks** aren't avoided just because you can't be paralyzed
+- **Thunderbolt, Flamethrower and similar attacks** aren't avoided just because you can't be paralyzed or burned
 - **Priority from abilities:**
   - Blastoise's Iron Head and Drowzee's and Hypno's Zen Headbutt count as priority moves (Preempt)
   - **Gale Wings:** its Flying moves count as priority moves while it's at full HP, so it snipes knock-outs with them. When it's hurt in a close race and slower than you, it may heal back to full HP to get its priority back. It also knows your Gale Wings Pokémon has priority Flying moves at full HP.

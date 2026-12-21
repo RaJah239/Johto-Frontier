@@ -1424,70 +1424,56 @@ AI_Smart_Acrobatics:
 	ret
 
 AI_Smart_BurnTarget:
+; Burn-hit moves (Flamethrower...) only burn as a side effect: they're never
+; discouraged when the burn can't apply. A Kindle pokemon's Flamethrower
+; always burns: strongly encourage it against a physical attacker.
+	push hl
+	call AI_EnemyHasKindle
+	pop hl
+	ret nc
+	ld a, [wEnemyMoveStruct + MOVE_ANIM]
+	cp FLAMETHROWER
+	ret nz
+	call IsPlayerPhysicalOrSpecial
+	ret nc
+
 ; against Magic Bounce the status can't land on the player (it may bounce
 ; back: AI_Smart_MagicBounceSecondary scores that)
 	newfarcall AI_PlayerHasMagicBounce ; engine/abilities/magic_bounce.asm
 	ret c
 
-; if enemy is already statused - discourage
+; the player already has a status, a Substitute or Safeguard
 	ld a, [wBattleMonStatus]
 	and a
-	jr nz, .discourage
-
-; never use if player has substitute
+	ret nz
 	ld a, [wPlayerSubStatus4]
 	bit SUBSTATUS_SUBSTITUTE, a
-	jr nz, .discourage
-
-; never use if player has safeguard
+	ret nz
 	ld a, [wPlayerScreens]
 	bit SCREENS_SAFEGUARD, a
-	jr nz, .discourage
+	ret nz
 
-; if enemy is fire type - discourage
+; Fire types can't be burned
 	ld a, [wBattleMonType1]
 	cp FIRE
-	jr z, .discourage
+	ret z
 	ld a, [wBattleMonType2]
 	cp FIRE
-	jr z, .discourage
+	ret z
 
-; don't use against serenity pokemon as they are immune to status
+; nor Serenity pokemon, nor Leaf Guard pokemon in the sun
 	ld a, [wBattleMonSpecies]
 	push hl
 	ld hl, SerenityPokemon_AI
 	call IsInAbilityList
 	pop hl
-	jr c, .discourage
-; or Leaf Guard pokemon in the sun
+	ret c
 	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
-	jr c, .discourage
-
-	; encourage Flamethrower burns
-	; with Kindle Pokémon if target is physical
-
-	; check species
-	push hl
-	call AI_EnemyHasKindle
-	pop hl
-	ret nc
-
-	; check move
-	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cp FLAMETHROWER
-	ret nz
-
-	; strongly encourage if enemy is physical
-	call IsPlayerPhysicalOrSpecial
-	ret nc
+	ret c
 
 	dec [hl]
 	dec [hl]
 	dec [hl]
-	ret
-
-.discourage
-	inc [hl]
 	ret
 
 AI_Smart_ParalyzeTarget:

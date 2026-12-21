@@ -1280,6 +1280,16 @@ def test_ai_hyper_beam_used_when_it_knocks_out(town_state):
                           move=move_id("HYPER_BEAM")) == 0x32 - 10
 
 
+@pytest.mark.parametrize("status, player_type", [(PAR_BIT, NORMAL), (0, FIRE)])
+def test_ai_burn_hit_not_discouraged_when_burn_cant_land(town_state, status, player_type):
+    def setup(game):
+        clear_player_guards(game)
+        game.write("wBattleMonType", bytes((player_type, player_type)))
+        game.write("wBattleMonStatus", bytes((status,)))
+    assert ai_layer_score(town_state, "AI_Smart_BurnTarget", setup,
+                          move=move_id("FLAMETHROWER")) == 0x32
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
