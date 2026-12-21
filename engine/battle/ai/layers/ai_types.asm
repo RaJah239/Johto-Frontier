@@ -1,8 +1,8 @@
 AI_Types:
 ; Dismiss any move that the player is immune to.
 ; Encourage super-effective moves.
-; Discourage not very effective moves unless
-; all damaging moves are of the same type.
+; Discourage not very effective moves when another damaging move of another
+; type hits it at least neutrally.
 
 	ld hl, wEnemyAIMoveScores - 1
 	ld de, wEnemyMonMoves
@@ -41,13 +41,16 @@ AI_Types:
 	jr z, .checkmove
 	jr c, .noteffective
 
-; effective
+; super effective; doubly so (4x) counts twice
+	dec [hl]
+	cp SUPER_EFFECTIVE * 2
+	jr c, .checkmove
 	dec [hl]
 	jr .checkmove
 
 .noteffective
-; Discourage this move if there are any moves
-; that do damage of a different type.
+; Discourage this move if there are any moves of a different type that do
+; at least neutral damage.
 	push hl
 	push de
 	push bc
@@ -72,6 +75,17 @@ AI_Types:
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jr z, .checkmove2
+	; that only counts if it isn't resisted too
+	push hl
+	push de
+	push bc
+	callfar BattleCheckTypeMatchup
+	pop bc
+	pop de
+	pop hl
+	ld a, [wTypeMatchup]
+	cp EFFECTIVE
+	jr c, .checkmove2
 
 .damaging
 	ld c, a

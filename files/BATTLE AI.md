@@ -79,8 +79,8 @@ If it's faster and you're in the air (Fly) or underground (Dig), there's no KO b
 Decides whether it wants to switch out this turn (see [Smart switching](#smart-switching)).
 
 ### 3. Type matchups
-- Super-effective moves are favoured
-- Not very effective moves are avoided if it has a damaging move of another type
+- Super-effective moves are favoured, 4x ones twice as much
+- Not very effective moves are avoided if it has a damaging move of another type that isn't resisted too
 - Moves your type is immune to are strongly avoided
 
 ### 4. Smart play

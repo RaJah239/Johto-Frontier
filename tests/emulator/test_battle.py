@@ -1605,6 +1605,22 @@ def test_ai_roar_vs_boosts_and_hazards(town_state, level_addr, screens, score):
                           move=move_id("ROAR")) == score
 
 
+GRASS = 0x16
+
+
+@pytest.mark.parametrize("types, other, score", [
+    ((GRASS, ICE), TACKLE, 0x30),        # 4x: twice the bonus
+    ((GRASS, GRASS), TACKLE, 0x31),      # 2x
+    ((WATER, WATER), TACKLE, 0x33),      # resisted, Tackle hits neutrally
+    ((WATER, WATER), move_id("WATER_GUN"), 0x32),  # the other is resisted too
+])
+def test_ai_types_scaling(town_state, types, other, score):
+    def setup(game):
+        game.write("wBattleMonType", bytes(types))
+        game.write("wEnemyMonMoves", bytes((move_id("EMBER"), other, 0, 0)))
+    assert ai_layer_score(town_state, "AI_Types", setup) == score
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
