@@ -803,19 +803,29 @@ GetMonPalettePointer:
 BattleObjectPals:
 INCLUDE "gfx/battle_anims/battle_anims.pal"
 
+GetMonROMPalettePointer::
+; a = species ID -> hl = its PokemonPalettes entry (normal, then shiny), found
+; by the species' 16-bit index; preserves bc, de
+; The table starts at entry 0, so it is indexed from its second entry.
+	ld hl, PokemonPalettes
+	and a
+	ret z
+	push de
+	push bc
+	ld de, PokemonPalettes + PAL_COLOR_SIZE * 2 * 2
+	ld bc, PAL_COLOR_SIZE * 2 * 2
+	call GetSpeciesTableEntry
+	pop bc
+	pop de
+	ret
+
 _GetMonPalettePointer:
 	; Input: a = species. Output: hl = pointer to a 4-byte normal palette
 	; followed immediately by a 4-byte shiny palette, plus a (species).
 	; Preserves de. Clobbers bc, hl.
 	ld c, a
 	push de
-	ld l, a
-	ld h, 0
-	add hl, hl
-	add hl, hl
-	add hl, hl
-	ld de, PokemonPalettes
-	add hl, de
+	call GetMonROMPalettePointer
 	push hl                  ; save the default ROM pointer
 	ldh a, [rSVBK]
 	push af

@@ -981,13 +981,7 @@ MonPalEdit_EnsureEntry:
 	ld e, l
 	push bc
 	ld a, b
-	ld l, a
-	ld h, 0
-	add hl, hl
-	add hl, hl
-	add hl, hl
-	ld bc, PokemonPalettes
-	add hl, bc
+	newfarcall GetMonROMPalettePointer
 	ld b, 2 * PAL_COLOR_SIZE * 2 ; normal and shiny
 .rom_loop
 	ld a, BANK(PokemonPalettes)
