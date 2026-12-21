@@ -1,8 +1,9 @@
-"""Evolutions and learnsets with 16-bit species and moves (evo, learnset).
+"""Evolutions, learnsets and egg moves with 16-bit species and moves (evo, learnset, dw).
 
 Parses every mon's evos/attacks from ROM (4-byte evolutions, 5 for EVOLVE_STAT;
 3-byte learnset entries) and calls the readers: SkipEvolutions, CheckHowToEvolve,
-GetPreEvolution, FillMoves, the level-up move checks and GetRemindableMoves."""
+GetPreEvolution, FillMoves, the level-up move checks and GetRemindableMoves. Egg move lists (dw, end -1) go through
+GetEggMove and GetRemindableEggMoves."""
 
 import pytest
 
@@ -180,6 +181,46 @@ def test_remindable_moves(game, data, level):
         regs = game.call("GetRemindableMoves", reads=[("wd002", len(want) + 2)],
                          writes={"wCurPartyMon": bytes([0]), "wPartyMon1Species": bytes([species]),
                                  "wPartyMon1Level": bytes([level]),
+                                 "wPartyMon1Moves": bytes(known)})
+        got = regs["wd002"]
+        assert got[0] == len(want) and list(got[1:1 + len(want)]) == want, species
+        assert got[1 + len(want)] == 0xFF
+
+
+@pytest.fixture(scope="module")
+def egg_moves(game):
+    mem = game.gb.memory
+    bank, table = game.symbol("EggMovePointers")
+    data_bank, _ = game.symbol("NoEggMoves")
+    word = lambda b, a: mem[b, a] | mem[b, a + 1] << 8
+    lists = {}
+    for species in range(1, NUM_POKEMON + 1):
+        q, moves = word(bank, table + 2 * (species - 1)), []
+        while (m := word(data_bank, q)) != 0xFFFF:
+            assert 0 < m <= 0xFE
+            moves.append(m)
+            q += 2
+        lists[species] = moves
+    assert any(lists.values())
+    return lists
+
+
+def test_get_egg_move_finds_each_egg_move(game, egg_moves):
+    _, de = game.symbol("wTempMonMoves")
+    for species, moves in egg_moves.items():
+        for move in moves:
+            regs = game.call("GetEggMove", D=de >> 8, E=de & 0xFF,
+                             writes={"wEggMonSpecies": bytes([species]),
+                                     "wTempMonMoves": bytes([move])})
+            assert regs["carry"], (species, move)
+
+
+def test_remindable_egg_moves(game, egg_moves):
+    for species, moves in egg_moves.items():
+        known = (moves[:1] + [0, 0, 0])[:4]
+        want = [m for i, m in enumerate(moves) if m not in known and m not in moves[:i]]
+        regs = game.call("GetRemindableEggMoves", reads=[("wd002", len(want) + 2)],
+                         writes={"wCurPartyMon": bytes([0]), "wPartyMon1Species": bytes([species]),
                                  "wPartyMon1Moves": bytes(known)})
         got = regs["wd002"]
         assert got[0] == len(want) and list(got[1:1 + len(want)]) == want, species

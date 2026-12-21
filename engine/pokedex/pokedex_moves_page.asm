@@ -376,8 +376,9 @@ Pokedex_Calc_EggMovesPtr:
 	call GetFarWord
 .check_if_any
 	ld a, BANK("Egg Moves")
-	call GetFarByte ; a will be -1 if no egg moves
+	call GetFarMoveID ; a will be -1 if no egg moves
 	pop bc
+	add hl, bc ; 16-bit moves: add the page's move count twice
 	add hl, bc
 	cp -1
 	ret nz
@@ -399,10 +400,11 @@ Pokedex_Print_Egg_moves:
 	; our adjusted pointer based on page num is in hl
 .Egg_loop
 	ld a, BANK("Egg Moves")
-	call GetFarByte ; EGG Move, or -1 for end
+	call GetFarMoveID ; EGG Move, or -1 for end
 	cp -1
 	jr z, .FoundEnd
-	inc hl ; Moves HL to next Byte
+	inc hl ; Moves HL to the next 16-bit move
+	inc hl
 	push hl
 	ld [wNamedObjectIndex], a ; all the "Name" Funcs use this 
 	call GetMoveName ; returns the string pointer in de
@@ -421,7 +423,7 @@ Pokedex_Print_Egg_moves:
 .MaxedPage ; Printed MAX_NUM_MOVES moves. Moves are still left. Inc the Page counter
 ; CheckNextByte, we don't want blank screen if we just printed last move
 	ld a, BANK("Egg Moves")
-	call GetFarByte ; Move # returned in "a"
+	call GetFarMoveID ; Move # returned in "a"
 	cp -1
 	jr z, .FoundEnd
 	call DexEntry_IncPageNum

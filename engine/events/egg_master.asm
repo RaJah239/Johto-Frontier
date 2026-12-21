@@ -136,7 +136,8 @@ GetRemindableEggMoves:
 
 .loop_moves
     ld a, BANK("Egg Moves")
-    call GetFarByte
+    call GetFarMoveID ; index -1 ends the list: ID -1
+    inc hl
     inc hl
     cp -1
     jr z, .done

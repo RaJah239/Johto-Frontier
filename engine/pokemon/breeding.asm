@@ -476,13 +476,14 @@ GetEggMove:
 	call GetFarWord
 .loop
 	ld a, BANK("Egg Moves")
-	call GetFarByte
+	call GetFarMoveID ; index -1 ends the list: ID -1
 	cp -1
 	jr z, .reached_end
 	ld b, a
 	ld a, [de]
 	cp b
 	jr z, .done_carry
+	inc hl ; the move is 2 bytes
 	inc hl
 	jr .loop
 

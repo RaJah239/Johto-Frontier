@@ -8,17 +8,19 @@ SECTION "Egg Moves", ROMX
 ; Staryu's egg moves were removed in Crystal, because Staryu is genderless
 ; and can only breed with Ditto.
 
+; Each list is 16-bit move indexes (dw), ending with -1.
+
 INCLUDE "data/pokemon/egg_move_pointers.asm"
 
 NoEggMoves:
-	db -1 ; end
+	dw -1 ; end
 
 QuilavaEggMoves:
 TyphlosionEggMoves:
-	db EXTREMESPEED
-	db FIRE_SPIN
-	db FLARE_BLITZ
-	db PLAY_ROUGH
-	db PURSUIT
-	db THRASH
-	db -1 ; end
+	dw EXTREMESPEED
+	dw FIRE_SPIN
+	dw FLARE_BLITZ
+	dw PLAY_ROUGH
+	dw PURSUIT
+	dw THRASH
+	dw -1 ; end

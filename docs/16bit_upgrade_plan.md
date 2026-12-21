@@ -153,7 +153,8 @@ search allocates no IDs). Searches compare indexes. Only code that uses the spec
 | Dueling Book custom teams (SRAM) | Done: records keep index bits 0-7; bits 8-10 of species and moves go in `sCustomTeamHighBits` (72 bytes, SRAM bank 0; caps indexes at 2047). Old teams read as high bits 0 | `custom_teams.asm`: register packs (`CustomTeams_PackHighBits`), load unpacks (`CustomTeams_ReadIndex`) and checks the species index is 1 to `NUM_POKEMON`; init and delete clear the bits |
 | Battle Factory | Done (nothing to convert): rentals come from the Battle Tower pools; `sBattleFactoryTeam`/`sBattleFactoryOffers` are raw `wPartyCount` copies (8-bit party IDs), so they are Phase 5 storage and must pack like the saved party | none |
 | Evolutions and learnsets | Done: `evo method, param[, param2], species` and `learnset level, move` (`dw` species/moves; entries 4/5 and 3 bytes); `EvolutionMoves` is `dw` | Home `SkipEvolutions` (steps entry by entry), `GetMoveIDFromHL`, `GetFarMoveID`; `evolve.asm` (`CheckHowToEvolve`, `TryToEvolve`, `LearnEvolutionMove`, `LearnLevelMoves`, `FillMoves`, `GetPreEvolution`), `move_relearner.asm`, `overworld.asm`/`mon_submenu.asm` level-up checks, `breeding.asm`, `party_menu.asm`, Moon Ball (now reads the item byte: it read past the entry before; no Moon Stone evolutions, so no change), Pokédex evolution and moves pages |
-| Egg moves, TM/tutor, move tables | To do | |
+| Egg moves | Done: lists are `dw` moves, end `-1` (index `-1` converts to ID `-1`, so readers keep `cp -1` on the ID) | `egg_master.asm`, `breeding.asm` (`GetEggMove`), Pokédex moves page (page offset is 2 bytes per move) |
+| TM/tutor, move tables | To do | |
 | Dex order, event/gift/trade mons, script commands | To do | |
 
 The wild tables were checked byte-for-byte against the 8-bit ROM (same levels and species on all
@@ -163,7 +164,7 @@ Fish, tree/rock, contest, flee and asleep tables were also compared with the 8-b
 `test_16bit_wild_misc.py` calls each picker and Pokédex reader. The tree rare-score `.skip` now
 steps whole entries, because a species index byte may be ``.
 Evolutions, learnsets and evolution moves match the 8-bit ROM for all 253 mons (6 evolutions, 283
-learnset entries); `test_16bit_learnsets.py` calls each reader. Pointer tables indexed by
+learnset entries), and so do the egg move lists (12 moves); `test_16bit_learnsets.py` calls each reader. Pointer tables indexed by
 `species - 1` (`EvosAttacksPointers` etc.) still use the 8-bit ID: that is Phase 3.
 
 ## Phase 3: Generic engine call sites (Sonnet with review)
