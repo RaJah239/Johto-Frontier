@@ -325,3 +325,70 @@ def test_opponent_items_come_back_for_the_next_battle(house_state):
         game.press("a", 2, 90)  # Yes
         game.until(lambda: "BattleMenu" in game.hits, limit=6000, button="a")
         assert game.read("wOTPartyMon1Item")[0] == stored_item
+
+
+HIGH_BITS_LENGTH = NUM_TEAMS * 6 * 2  # sCustomTeamHighBits: one word per Pokemon
+
+
+def high_bits(game):
+    return sram(game, game.symbol("sCustomTeamHighBits")[1], HIGH_BITS_LENGTH)
+
+
+def test_index_high_bits_are_kept_per_slot(house_state):
+    """Register, delete and a wiped book all reset that team's index bits 8-10."""
+    with Game() as game:
+        game.load_state(house_state)
+        call_rom_routine(game, "CustomTeams_Init")
+        assert high_bits(game) == bytes(HIGH_BITS_LENGTH)
+        start = game.symbol("sCustomTeamHighBits")[1]
+        game.gb.memory[0, start:start + HIGH_BITS_LENGTH] = [0xFF] * HIGH_BITS_LENGTH
+        game.write("wCustomTeamSlot", b"\x01")
+        call_rom_routine(game, "CustomTeams_WritePartyToSlot")
+        # Every species and move index is below 256 today, so team 2's words are 0.
+        assert high_bits(game) == b"\xff" * 12 + bytes(12) + b"\xff" * 48
+        game.gb.memory[0, start + 12:start + 24] = [0xFF] * 12
+        game.write("wCustomTeamSlot", b"\x05")
+        game.gb.memory[0x4000] = 0  # SRAM bank 0, opened as Delete does
+        game.gb.memory[0x0000] = 0x0A
+        call_rom_routine(game, "CustomTeams_ClearHighBits")
+        assert high_bits(game)[60:] == bytes(12) and high_bits(game)[:60] == b"\xff" * 60
+        game.gb.memory[0, game.symbol("sCustomTeamCheck")[1]] = 0
+        call_rom_routine(game, "CustomTeams_Init")
+        assert high_bits(game) == bytes(HIGH_BITS_LENGTH)
+
+
+def test_read_index_unpacks_three_bits_per_field(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        buf = game.symbol("wTilemap")[1]
+        game.write("wTilemap", bytes((0x34, 0x56)))
+        packed = 0b110_011  # species bits 8-10 = 3, move 1 = 6
+        call_rom_routine(game, "CustomTeams_ReadIndex", de=packed, hl=buf)
+        rf = game.gb.register_file
+        assert (rf.B, rf.C, rf.HL, rf.D << 8 | rf.E) == (3, 0x34, buf + 1, 0b110)
+        call_rom_routine(game, "CustomTeams_ReadIndex", de=0b110, hl=buf + 1)
+        assert (rf.B, rf.C, rf.D << 8 | rf.E) == (6, 0x56, 0)
+
+
+def test_pack_high_bits_of_a_party_mon(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        call_rom_routine(game, "CustomTeams_PackHighBits", hl=game.symbol("wPartyMon1")[1])
+        rf = game.gb.register_file
+        assert (rf.D << 8 | rf.E, rf.HL) == (0, game.symbol("wPartyMon1")[1])
+
+
+def test_species_high_bits_are_read_per_position(house_state):
+    """A species index past NUM_POKEMON (high bits set) drops only that Pokemon."""
+    with Game() as game:
+        game.load_state(house_state)
+        expected = [party_mon(game, i) for i in range(3)]
+        register_slot_one(game)
+        start = game.symbol("sCustomTeamHighBits")[1]
+        game.gb.memory[0, start + 2] = 0b001  # team 1, second Pokemon: species index + 256
+        assert build_opponent(game, 0)
+        assert game.read("wCustomTeamCount") == b"\x02"
+        bank, base = game.symbol("wBT_OTMon1Species")
+        stride = game.symbol("wBT_OTMon2Species")[1] - base
+        mem = game.gb.memory
+        assert [mem[bank, base + i * stride] for i in range(3)] == [expected[0][0], expected[2][0], 0]

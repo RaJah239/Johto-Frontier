@@ -87,6 +87,10 @@ sCustomTeams:: ds CUSTOM_TEAM_LENGTH * NUM_CUSTOM_TEAMS_LOW
 SECTION "Custom Opponent Team Last", SRAM
 
 sCustomTeamsHigh:: ds CUSTOM_TEAM_LENGTH * (NUM_CUSTOM_TEAMS - NUM_CUSTOM_TEAMS_LOW)
+; Index bits 8-10 of each registered Pokemon's species and moves (the records
+; hold bits 0-7): one word per Pokemon, NUM_CUSTOM_TEAMS * PARTY_LENGTH words.
+; Species in bits 0-2, move N (1-4) in bits 3N to 3N+2. See CustomTeams_PackHighBits.
+sCustomTeamHighBits:: ds NUM_CUSTOM_TEAMS * PARTY_LENGTH * 2
 
 SECTION "Backup Save", SRAM
 

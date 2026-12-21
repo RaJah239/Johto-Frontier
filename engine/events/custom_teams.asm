@@ -3,7 +3,8 @@
 ; Teams live in SRAM bank 0 outside the save and checksum regions (sCustomTeams),
 ; so they survive releasing, evolving or trading the originals and a soft reset.
 ; Each Pokemon keeps only its species, held item, moves, Unown form (letter and
-; shininess) and DVs. A battle rebuilds
+; shininess) and DVs. Records hold bits 0-7 of the species and move indexes;
+; bits 8-10 sit in sCustomTeamHighBits (one word per Pokemon). A battle rebuilds
 ; every one at CUSTOM_TEAM_LEVEL with level-derived EVs, then reuses the Battle
 ; Tower battle rules: no EXP, no whiteout and no prize money.
 
@@ -21,6 +22,7 @@
 	assert TYPES_END <= %00100000 ; bits 5-7 of Hidden Power hold nature bits 0-2
 	assert (UNOWN_FORM_MASK | SHINY_MASK) == %10011111 ; bits 5-6 of Unown form hold nature bits 3-4
 	assert MON_NATURE_SHIFT == 1
+	assert PARTY_LENGTH == 6 ; CustomTeams_GetHighBitsAddress scales by 12
 
 CustomTeamBook::
 ; callasm from the book, with the text box open.
@@ -123,7 +125,8 @@ CustomTeams_Init:
 	xor a
 	call ByteFill
 	ld hl, sCustomTeamsHigh
-	ld bc, CUSTOM_TEAM_LENGTH * (NUM_CUSTOM_TEAMS - NUM_CUSTOM_TEAMS_LOW)
+	ld bc, CUSTOM_TEAM_LENGTH * (NUM_CUSTOM_TEAMS - NUM_CUSTOM_TEAMS_LOW) + NUM_CUSTOM_TEAMS * PARTY_LENGTH * 2
+	assert sCustomTeamHighBits == sCustomTeamsHigh + CUSTOM_TEAM_LENGTH * (NUM_CUSTOM_TEAMS - NUM_CUSTOM_TEAMS_LOW)
 	xor a
 	call ByteFill
 	ld a, CUSTOM_TEAM_CHECK
@@ -141,6 +144,85 @@ CustomTeams_GetSlotAddress:
 .got_area
 	ld bc, CUSTOM_TEAM_LENGTH
 	jmp AddNTimes
+
+CustomTeams_GetHighBitsAddress:
+; a = Pokemon position in team wCustomTeamSlot. Returns hl = its word in
+; sCustomTeamHighBits. Preserves de.
+	ld c, a
+	ld a, [wCustomTeamSlot]
+	ld b, a
+	add a
+	add b
+	add a
+	add a ; slot * PARTY_LENGTH * 2
+	add c
+	add c
+	ld c, a
+	ld b, 0
+	ld hl, sCustomTeamHighBits
+	add hl, bc
+	ret
+
+CustomTeams_ClearHighBits:
+; Clear the high-bits words of team wCustomTeamSlot (SRAM open).
+	xor a
+	call CustomTeams_GetHighBitsAddress
+	ld bc, PARTY_LENGTH * 2
+	xor a
+	jmp ByteFill
+
+CustomTeams_PackHighBits:
+; hl = a party Pokemon. Returns de = bits 8-10 of its species and move indexes:
+; species in bits 0-2, move N (1-4) in bits 3N to 3N+2. Preserves hl.
+	push hl
+	ld de, 0
+	ld bc, MON_MOVES + NUM_MOVES - 1
+	add hl, bc
+	ld c, NUM_MOVES
+.moves
+	ld a, [hld]
+	push hl
+	call GetMoveIndexFromID
+	ld a, h
+	pop hl
+	call .add
+	dec c
+	jr nz, .moves
+	pop hl
+	push hl
+	ld a, [hl] ; MON_SPECIES
+	call GetPokemonIndexFromID
+	ld a, h
+	pop hl
+	; fallthrough
+.add
+; de = de << 3 | (a & 7)
+	and %111
+	sla e
+	rl d
+	sla e
+	rl d
+	sla e
+	rl d
+	or e
+	ld e, a
+	ret
+
+CustomTeams_ReadIndex:
+; hl = a record's index low byte, de = the Pokemon's packed high bits.
+; Returns bc = the index; hl is past the byte and de shifts to the next field.
+	ld a, e
+	and %111
+	ld b, a
+	ld c, [hl]
+	inc hl
+	srl d
+	rr e
+	srl d
+	rr e
+	srl d
+	rr e
+	ret
 
 CustomTeams_ReadCount:
 ; a = slot. Returns a = team size, 0 if the slot is empty or corrupt.
@@ -378,8 +460,9 @@ CustomTeams_WritePartyToSlot:
 	push af ; z: the slot was empty
 	ld bc, CUSTOM_TEAM_MONS
 	add hl, bc
-	ld d, h
-	ld e, l
+	push hl
+	call CustomTeams_ClearHighBits
+	pop de
 	xor a
 	ld [wCustomTeamIndex], a
 	ld [wCustomTeamCount], a
@@ -398,6 +481,10 @@ CustomTeams_WritePartyToSlot:
 	call AddNTimes
 	push hl
 	ld a, [hl] ; MON_SPECIES
+	push hl
+	call GetPokemonIndexFromID
+	ld a, l ; index bits 0-7
+	pop hl
 	ld [de], a
 	inc de
 	ld bc, MON_ITEM
@@ -409,8 +496,17 @@ CustomTeams_WritePartyToSlot:
 	push hl
 	ld bc, MON_MOVES
 	add hl, bc
-	ld bc, NUM_MOVES
-	call CopyBytes
+	ld c, NUM_MOVES
+.copy_moves
+	ld a, [hli]
+	push hl
+	call GetMoveIndexFromID
+	ld a, l ; index bits 0-7
+	pop hl
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .copy_moves
 	pop hl
 	ld bc, MON_AWAY
 	add hl, bc
@@ -438,6 +534,19 @@ CustomTeams_WritePartyToSlot:
 	inc de
 	ld bc, 2 ; DVs
 	call CopyBytes
+	; index bits 8-10
+	push de
+	ld a, [wCustomTeamIndex]
+	ld hl, wPartyMon1
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	call CustomTeams_PackHighBits
+	ld a, [wCustomTeamCount]
+	call CustomTeams_GetHighBitsAddress
+	ld [hl], e
+	inc hl
+	ld [hl], d
+	pop de
 	ld hl, wCustomTeamCount
 	inc [hl]
 .next
@@ -445,7 +554,7 @@ CustomTeams_WritePartyToSlot:
 	inc [hl]
 	ld a, [wPartyCount]
 	cp [hl]
-	jr nz, .loop
+	jmp nz, .loop
 
 	; clear the unused entries
 	ld a, [wCustomTeamCount]
@@ -554,6 +663,7 @@ CustomTeams_Delete:
 	ld bc, CUSTOM_TEAM_LENGTH
 	xor a
 	call ByteFill
+	call CustomTeams_ClearHighBits
 	call CloseSRAM
 	ld hl, CustomTeams_DeletedText
 	jmp PrintText
@@ -589,13 +699,37 @@ CustomTeams_LoadOpponent:
 	inc hl ; skip the name's last byte
 	ld de, wBT_OTMon1
 .mon_loop
-	ld a, [hl]
-	and a
-	jr z, .skip_mon
-	cp NUM_POKEMON + 1
-	jr nc, .skip_mon
 	push hl
 	push de
+	; de = this Pokemon's index bits 8-10 (position = team size - mons left)
+	ld a, [wCustomTeamSlot]
+	call CustomTeams_GetSlotAddress
+	ld a, [wCustomTeamCount]
+	ld b, a
+	ld a, [hl]
+	sub b
+	call CustomTeams_GetHighBitsAddress
+	ld a, [hli]
+	ld e, a
+	ld d, [hl]
+	pop bc ; wBT_OTMon write cursor
+	pop hl
+	push hl
+	push bc
+	; the species index must be 1 to NUM_POKEMON
+	push hl
+	push de
+	call CustomTeams_ReadIndex
+	pop de
+	pop hl
+	ld a, b
+	or c
+	jr z, .bad_mon
+	ld a, c
+	sub LOW(NUM_POKEMON + 1)
+	ld a, b
+	sbc HIGH(NUM_POKEMON + 1)
+	jr nc, .bad_mon
 	call CustomTeams_ExpandMon
 	pop de
 	ld hl, wBT_OTTempMon1
@@ -605,6 +739,10 @@ CustomTeams_LoadOpponent:
 	ld a, [wCustomTeamIndex]
 	inc a
 	ld [wCustomTeamIndex], a
+	jr .skip_mon
+.bad_mon
+	pop de
+	pop hl
 .skip_mon
 	ld bc, CUSTOM_TEAM_MON_LENGTH
 	add hl, bc
@@ -624,16 +762,27 @@ CustomTeams_LoadOpponent:
 	ret
 
 CustomTeams_ExpandMon:
-; hl = a registered Pokemon (SRAM open). Builds it at CUSTOM_TEAM_LEVEL, with
-; its name, in wBT_OTTempMon1. Stats come from the species, DVs and EVs.
-	ld de, wBT_OTTempMon1
-	ld c, 1 + 1 + NUM_MOVES ; species, item, moves
-.copy_loop
+; hl = a registered Pokemon (SRAM open), de = its index bits 8-10. Builds it at
+; CUSTOM_TEAM_LEVEL, with its name, in wBT_OTTempMon1. Stats come from the
+; species, DVs and EVs.
+	call CustomTeams_ReadIndex
+	push hl
+	ld h, b
+	ld l, c
+	call GetPokemonIDFromIndex
+	ld [wBT_OTTempMon1Species], a
+	pop hl
 	ld a, [hli]
-	ld [de], a
-	inc de
-	dec c
-	jr nz, .copy_loop
+	ld [wBT_OTTempMon1Item], a
+for n, NUM_MOVES
+	call CustomTeams_ReadIndex
+	push hl
+	ld h, b
+	ld l, c
+	call GetMoveIDFromIndex
+	ld [wBT_OTTempMon1Moves + n], a
+	pop hl
+endr
 	ld a, [hli]
 	push af ; packed Hidden Power type + nature bits 0-2
 	ld a, [hli]
@@ -643,8 +792,7 @@ CustomTeams_ExpandMon:
 	ld a, [hl]
 	ld c, a ; DVs
 	push bc
-	ld h, d
-	ld l, e
+	ld hl, wBT_OTTempMon1 + 1 + 1 + NUM_MOVES
 	xor a
 	ld bc, PARTYMON_STRUCT_LENGTH - (1 + 1 + NUM_MOVES)
 	call ByteFill

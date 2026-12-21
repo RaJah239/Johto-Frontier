@@ -150,7 +150,8 @@ search allocates no IDs). Searches compare indexes. Only code that uses the spec
 | Fish, tree/rock, bug contest, flee/asleep lists | Done: `fishmon`/`fishtimegroup`/`timefishgroup`, `treemon`, `contestmon` (species `dw`); lists are `dw`, end `-1` | `events/fish.asm`, `events/treemons.asm`, `overworld/events.asm`, `battle/core.asm`, `pokedex_area_page*.asm`, `FarSumCurSpeciesChances` |
 | Trainer parties, scaled and random teams | Done: `trmon level, species[, item, moves]` (species and moves `dw`); random lists found by pointer (`RandomPartyLists`) | `read_trainer_party.asm`: `SkipTrainer`/`SkipTrainerMon` skip field by field (bytes can be `-1`/`$fe`); `SetTrainerBattleLevel` now reads `TrainerGroups` as 3-byte entries (was 2, a pre-existing bug); dead random-trainer fragment removed from `wildmons.asm` |
 | Battle Tower pools (Elite, Champ, Mewtwo) | Done: `bt_mon` writes `dw` species and moves, `BATTLETOWER_MON_STRUCT_LENGTH` 13 | `load_trainer.asm`: `PickRandomBattleTowerCompactMon` (index x13), `ExpandBattleTowerCompactMonToTemp` |
-| Other team tables (custom teams, Factory, etc.) | To do | |
+| Dueling Book custom teams (SRAM) | Done: records keep index bits 0-7; bits 8-10 of species and moves go in `sCustomTeamHighBits` (72 bytes, SRAM bank 0; caps indexes at 2047). Old teams read as high bits 0 | `custom_teams.asm`: register packs (`CustomTeams_PackHighBits`), load unpacks (`CustomTeams_ReadIndex`) and checks the species index is 1 to `NUM_POKEMON`; init and delete clear the bits |
+| Other team tables (Factory, etc.) | To do | |
 | Learnsets/evolutions, egg moves, TM/tutor, move tables | To do | |
 | Dex order, event/gift/trade mons, script commands | To do | |
 

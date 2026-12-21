@@ -1521,9 +1521,10 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ### `engine/events/custom_teams.asm`
 
-- 330: `cp EGG`
-- 393: `cp EGG`
-- 595: `cp NUM_POKEMON + 1`
+- 412: `cp EGG`
+- 476: `cp EGG`
+- 729: `sub LOW(NUM_POKEMON + 1)`
+- 731: `sbc HIGH(NUM_POKEMON + 1)`
 
 ### `engine/events/daycare.asm`
 
@@ -1787,8 +1788,8 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ```
 ROM0: 16234 bytes used / 150 free
-ROMX: 1589243 bytes used / 491525 free in 127 banks
-SRAM: 32589 bytes used / 179 free in 4 banks
+ROMX: 1589483 bytes used / 491285 free in 127 banks
+SRAM: 32661 bytes used / 107 free in 4 banks
 WRAM0: 4096 bytes used / 0 free
 WRAMX: 28643 bytes used / 29 free in 7 banks
 HRAM: 127 bytes used / 0 free
