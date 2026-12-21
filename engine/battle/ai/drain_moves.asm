@@ -189,8 +189,7 @@ AIDrain_CheckSlot:
 	ld bc, MOVE_LENGTH
 	call AddNTimes
 	ld de, wEnemyMoveStruct
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	call AICopyMoveStruct
 	pop bc
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a

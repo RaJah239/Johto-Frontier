@@ -1411,6 +1411,12 @@ MSim_LoadCandidate:
 	ld de, wEnemyMonDVs
 	ld bc, 2 + NUM_MOVES ; DVs, PP
 	call CopyBytes
+	pop hl
+	push hl
+	ld bc, MON_HIDDEN_POWER
+	add hl, bc
+	ld a, [hl]
+	ld [wEnemyMonHiddenPowerType], a
 
 	; Trainer mons battle at max happiness (see core.asm).
 	ld a, $ff
@@ -3023,8 +3029,7 @@ MSim_LoadMove:
 	call AddNTimes
 	pop de
 	push de
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	call AICopyMoveStruct
 	pop hl
 	inc hl ; MOVE_EFFECT
 	ld b, [hl]

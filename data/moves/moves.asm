@@ -11,7 +11,7 @@ MACRO move
 	assert \7 <= 40, "PP must be 40 or less"
 ENDM
 
-Moves:
+Moves::
 ; entries correspond to move ids (see constants/move_constants.asm)
 	table_width MOVE_LENGTH, Moves
 	move ABSORB,       EFFECT_LEECH_HIT,          40, GRASS,         SPECIAL,  100, 30,   0

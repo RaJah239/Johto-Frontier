@@ -142,8 +142,7 @@ LookUpTheEffectivenessOfEveryEnemyMove:
 	ld bc, MOVE_LENGTH
 	call AddNTimes
 	ld de, wEnemyMoveStruct
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	call AICopyMoveStruct
 	call SetEnemyTurn
 	callfar BattleCheckTypeMatchup
 	pop bc
@@ -194,8 +193,7 @@ AreThePlayerMonMovesEffectiveAgainstOTMon:
 	ld bc, MOVE_LENGTH
 	call AddNTimes
 	ld de, wPlayerMoveStruct
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	call AICopyMoveStruct
 	call SetPlayerTurn
 	callfar BattleCheckTypeMatchup ; consider type matchup
 	pop de

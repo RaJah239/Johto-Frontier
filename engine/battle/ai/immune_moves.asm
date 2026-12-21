@@ -111,8 +111,7 @@ EnemyMoveSlotHasNoEffect:
 	ld bc, MOVE_LENGTH
 	call AddNTimes
 	ld de, wEnemyMoveStruct
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	call AICopyMoveStruct
 	pop bc
 
 ; the moves Ultimate blocks fail on an Ultimate player mon (Haze and Perish

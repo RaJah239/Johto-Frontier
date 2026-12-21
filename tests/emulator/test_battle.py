@@ -1290,6 +1290,35 @@ def test_ai_burn_hit_not_discouraged_when_burn_cant_land(town_state, status, pla
                           move=move_id("FLAMETHROWER")) == 0x32
 
 
+HIDDEN_POWER = move_id("HIDDEN_POWER")
+WATER, ICE = 0x15, 0x19
+
+
+def test_ai_move_load_gives_hidden_power_its_type(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wEnemyMonHiddenPowerType", bytes((ICE,)))
+        game.write("wBattleMonHiddenPowerType", bytes((FIRE,)))
+        call_rom_routine(game, "AIGetEnemyMove", a=HIDDEN_POWER)
+        assert game.read("wEnemyMoveStruct", 4)[3] == ICE | 0x80
+        call_rom_routine(game, "AIGetPlayerMove", a=HIDDEN_POWER)
+        assert game.read("wPlayerMoveStruct", 4)[3] == FIRE | 0x80
+        call_rom_routine(game, "AIGetEnemyMove", a=TACKLE)
+        assert game.read("wEnemyMoveStruct", 4)[3] == NORMAL | 0x40
+
+
+def test_sim_hidden_power_damage_uses_its_type(town_state):
+    # Against a Grass mon, Fire Hidden Power hits 4x as hard as Water.
+    def hp_type(t):
+        return lambda game: game.write("wEnemyMonHiddenPowerType", bytes((t,)))
+    _, fire = trainer_ai_turn(town_state, (HIDDEN_POWER, TACKLE), enemy_type=NORMAL,
+                              player_type=GRASS, on_choose=hp_type(FIRE))
+    _, water = trainer_ai_turn(town_state, (HIDDEN_POWER, TACKLE), enemy_type=NORMAL,
+                               player_type=GRASS, on_choose=hp_type(WATER))
+    assert fire[HIDDEN_POWER] > 3 * water[HIDDEN_POWER] > 0, (fire, water)
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)

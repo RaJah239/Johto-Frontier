@@ -287,3 +287,41 @@ TryDropWildItem::
 ; Features 1 section) so the home bank doesn't overflow.
 ; Called from HandleEnemyMonFaint (Battle Core, bank $0F) on wild-battle path.
 	farjp _TryDropWildItemCore
+
+AICopyMoveStruct::
+; For the AI: copy move struct hl (in Moves; bc = MOVE_LENGTH) to de, which is
+; wEnemyMoveStruct or wPlayerMoveStruct, as FarCopyBytes. Hidden Power gets
+; its user's Hidden Power type (special), as HiddenPowerDamage gives it in
+; battle, so the AI sees its real type and damage.
+	ld a, BANK(Moves)
+	call FarCopyBytes
+	push hl
+	assert LOW(wPlayerMoveStruct + MOVE_LENGTH) != LOW(wEnemyMoveStruct + MOVE_LENGTH)
+	ld a, e
+	cp LOW(wPlayerMoveStruct + MOVE_LENGTH)
+	ld a, [wBattleMonHiddenPowerType]
+	jr z, .got_type
+	ld a, [wEnemyMonHiddenPowerType]
+.got_type
+	push af
+	ld a, e
+	sub MOVE_LENGTH - MOVE_EFFECT
+	ld l, a
+	ld a, d
+	sbc 0
+	ld h, a
+	assert MOVE_TYPE == MOVE_EFFECT + 2
+	ld a, [hli]
+	cp EFFECT_HIDDEN_POWER
+	jr nz, .done
+	inc hl
+	pop af
+	or SPECIAL
+	ld [hl], a
+	pop hl
+	ret
+
+.done
+	pop af
+	pop hl
+	ret

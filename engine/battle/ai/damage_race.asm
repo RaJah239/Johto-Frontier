@@ -153,8 +153,7 @@ DamageRace_LoadMove:
 	call AddNTimes
 	pop de
 	push de
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	call AICopyMoveStruct
 	pop hl
 	inc hl ; MOVE_EFFECT
 	ld b, [hl]
@@ -475,5 +474,4 @@ DamageRace_ReloadMoveStructs:
 	ld hl, Moves
 	ld bc, MOVE_LENGTH
 	call AddNTimes
-	ld a, BANK(Moves)
-	jmp FarCopyBytes
+	jmp AICopyMoveStruct

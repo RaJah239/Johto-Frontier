@@ -47,8 +47,7 @@ AIGetEnemyMove:
 	call AddNTimes
 
 	ld de, wEnemyMoveStruct
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	call AICopyMoveStruct
 	jmp PopBCDEHL
 
 AIGetPlayerMove:
@@ -63,8 +62,7 @@ AIGetPlayerMove:
 	call AddNTimes
 
 	ld de, wPlayerMoveStruct
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	call AICopyMoveStruct
 
 	pop bc
 	pop de
@@ -1606,8 +1604,7 @@ AIGetMoveAttributes:
 	call AddNTimes
 
 	ld de, wEnemyMoveStruct
-	ld a, BANK(Moves)
-	call FarCopyBytes
+	call AICopyMoveStruct
 
 	pop bc
 	pop de
