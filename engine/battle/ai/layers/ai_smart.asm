@@ -2123,6 +2123,10 @@ AI_Smart_Heal:
 	jr c, .discourage
 
 	; --- Speed-based evaluation ---
+	; a priority heal (Slack Off) goes first unless the player has a
+	; priority attack too
+	call AI_HealMovesFirst
+	jr c, .ai_moves_first
 	call DoesAIOutSpeedPlayer
 	jr nc, .player_moves_first
 
@@ -2180,6 +2184,27 @@ endr
 	inc [hl]
 	inc [hl]
 	inc [hl]
+	ret
+
+AI_HealMovesFirst:
+; Carry if the heal in wEnemyMoveStruct has priority (Slack Off) and the
+; player has no priority attack to match it: it heals before it's hit.
+; Preserves hl.
+	push hl
+	ld a, [wEnemyMoveStruct + MOVE_ANIM]
+	ld b, a
+	farcall GetEnemyMovePriority_Far
+	ld a, b
+	cp BASE_PRIORITY + 1
+	jr c, .no
+	call PlayerHasPriorityMove
+	ccf
+	pop hl
+	ret
+
+.no
+	pop hl
+	and a
 	ret
 
 AI_Smart_Toxic:

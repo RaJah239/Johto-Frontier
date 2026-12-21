@@ -1635,6 +1635,24 @@ def test_ai_aggressive_skips_empty_move_slots(town_state):
         assert game.read("wEnemyAIMoveScores", 4)[1:] == b"\x32\x32\x32"
 
 
+@pytest.mark.parametrize("heal, player_move, first", [
+    ("SLACK_OFF", TACKLE, True),           # +1 priority: heals first
+    ("SLACK_OFF", "QUICK_ATTACK", False),  # matched: speed decides
+    ("RECOVER", TACKLE, False),            # no priority
+])
+def test_ai_priority_heal_moves_first(town_state, heal, player_move, first):
+    if isinstance(player_move, str):
+        player_move = move_id(player_move)
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleMonMoves", bytes((player_move, 0, 0, 0)))
+        game.write("wBattleMonHP", b"\x00\x10")  # not at full: no Gale Wings
+        call_rom_routine(game, "AIGetEnemyMove", a=move_id(heal))
+        call_rom_routine(game, "AI_HealMovesFirst")
+        assert bool(game.gb.register_file.F & 0x10) == first
+
+
 def test_trainer_ai_switches_to_live_party_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
