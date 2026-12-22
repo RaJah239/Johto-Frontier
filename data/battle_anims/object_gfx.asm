@@ -81,7 +81,7 @@ AnimObjGFX:
 	anim_obj_gfx  3, AnimObjObjectsSurprisedGFX
 	anim_obj_gfx 18, AnimObjMushroomGFX
 	anim_obj_gfx  9, AnimObjBubbleSourGFX
-	anim_obj_gfx  5, AnimObjMisc2GFX
+	anim_obj_gfx  1, AnimObjMisc2GFX
 	anim_obj_gfx  9, AnimObjBugBuzzGFX
 	anim_obj_gfx  9, AnimObjMidGlowClearGFX
 	anim_obj_gfx 12, AnimObjBerryGFX

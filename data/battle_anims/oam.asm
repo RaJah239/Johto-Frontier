@@ -249,7 +249,7 @@ BattleAnimOAMData:
 	battleanimoam $00,  9, .OAMData_Mushroom1 ; BATTLE_ANIM_OAMSET_MUSHROOM_1
 	battleanimoam $06,  9, .OAMData_Mushroom1 ; BATTLE_ANIM_OAMSET_MUSHROOM_2
 	battleanimoam $0c,  9, .OAMData_Mushroom1 ; BATTLE_ANIM_OAMSET_MUSHROOM_3
-	battleanimoam $02,  2, .OAMData_Droplet ; BATTLE_ANIM_OAMSET_DROPLET
+	battleanimoam $00,  2, .OAMData_Droplet ; BATTLE_ANIM_OAMSET_DROPLET
 	battleanimoam $fc,  3, .OAMData_BugBuzz1 ; BATTLE_ANIM_OAMSET_BUG_BUZZ_1
 	battleanimoam $f8,  5, .OAMData_BugBuzz2 ; BATTLE_ANIM_OAMSET_BUG_BUZZ_2
 	battleanimoam $00, 20, .OAMData_MidGlow1 ; BATTLE_ANIM_OAMSET_MID_GLOW_1
