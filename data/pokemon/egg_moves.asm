@@ -144,3 +144,10 @@ MareepEggMoves:
 	dw REFLECT
 	dw DRAGON_PULSE
 	dw -1 ; end
+
+MurkrowEggMoves:
+	dw DRILL_PECK
+	dw QUICK_ATTACK
+	dw WING_ATTACK
+	dw HURRICANE
+	dw -1 ; end

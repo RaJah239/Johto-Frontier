@@ -193,6 +193,7 @@ FollowerGraphics:
 	dba Follower_squirtle
 	dba Follower_wartortle
 	dba Follower_blastoise
+	dba Follower_murkrow
 	dba Follower_honchkrow
 	dba Follower_marshtomp
 	dba Follower_swampert

@@ -193,6 +193,7 @@ BitmasksPointers:
 	dw SquirtleBitmasks
 	dw WartortleBitmasks
 	dw BlastoiseBitmasks
+	dw MurkrowBitmasks
 	dw HonchkrowBitmasks
 	dw MarshtompBitmasks
 	dw SwampertBitmasks

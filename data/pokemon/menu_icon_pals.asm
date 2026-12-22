@@ -204,6 +204,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   GRAY   ; SQUIRTLE
 	icon_pals BLUE,   YELLOW ; WARTORTLE
 	icon_pals BLUE,   PURPLE ; BLASTOISE
+	icon_pals BLUE,   PURPLE ; MURKROW
 	icon_pals GRAY,   RED    ; HONCHKROW
 	icon_pals BLUE,   GREEN  ; MARSHTOMP
 	icon_pals BLUE,   GREEN  ; SWAMPERT

@@ -882,3 +882,6 @@ Follower_totodile:: INCBIN "gfx/followers/totodile_masked.2bpp.lz"
 SECTION "Follower mareep", ROMX
 Follower_mareep:: INCBIN "gfx/followers/mareep_masked.2bpp.lz"
 
+SECTION "Follower murkrow", ROMX
+Follower_murkrow:: INCBIN "gfx/followers/murkrow_masked.2bpp.lz"
+

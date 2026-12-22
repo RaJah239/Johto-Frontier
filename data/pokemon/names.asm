@@ -197,6 +197,7 @@ PokemonNames::
 	db "Squirtle@@"
 	db "Wartortle@"
 	db "Blastoise@"
+	db "Murkrow@@@"
 	db "Honchkrow@"
 	db "Marshtomp@"
 	db "Swampert@@"

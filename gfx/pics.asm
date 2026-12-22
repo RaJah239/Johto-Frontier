@@ -832,3 +832,8 @@ TotodileBackpic:     INCBIN "gfx/pokemon/totodile/back.2bpp.lz"
 SECTION "Pics Mareep", ROMX
 MareepFrontpic:      INCBIN "gfx/pokemon/mareep/front.animated.2bpp.lz"
 MareepBackpic:       INCBIN "gfx/pokemon/mareep/back.2bpp.lz"
+
+
+SECTION "Pics Murkrow", ROMX
+MurkrowFrontpic:     INCBIN "gfx/pokemon/murkrow/front.animated.2bpp.lz"
+MurkrowBackpic:      INCBIN "gfx/pokemon/murkrow/back.2bpp.lz"

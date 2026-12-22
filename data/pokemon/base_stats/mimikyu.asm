@@ -1,4 +1,4 @@
-	base_species MIMIKYU ; 218
+	base_species MIMIKYU ; 219
 
 	;   hp  atk  def  spd  sat  sdf ; 476 BST
 	db  55,  90,  80,  96,  50, 105

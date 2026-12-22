@@ -193,6 +193,7 @@ AnimationIdlePointers:
 	dw SquirtleAnimationIdle
 	dw WartortleAnimationIdle
 	dw BlastoiseAnimationIdle
+	dw MurkrowAnimationIdle
 	dw HonchkrowAnimationIdle
 	dw MarshtompAnimationIdle
 	dw SwampertAnimationIdle

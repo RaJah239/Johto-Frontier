@@ -331,6 +331,20 @@ MareepEvosAttacks:
 	learnset 42, THUNDER
 	db 0 ; no more level-up moves
 
+MurkrowEvosAttacks:
+	evo EVOLVE_ITEM, MOON_STONE, HONCHKROW
+	db 0 ; no more evolutions
+	learnset 1, PECK
+	learnset 6, PURSUIT
+	learnset 10, GUST
+	learnset 14, HAZE
+	learnset 18, NIGHT_SHADE
+	learnset 30, WING_ATTACK
+	learnset 34, SWAGGER
+	learnset 42, MEAN_LOOK
+	learnset 50, NASTY_PLOT
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

@@ -199,6 +199,7 @@ PokemonCries::
 	mon_cry CRY_SQUIRTLE,     96,  192 ; SQUIRTLE
 	mon_cry CRY_SQUIRTLE,      32,   192 ; WARTORTLE
 	mon_cry CRY_BLASTOISE,      0,   256 ; BLASTOISE
+	mon_cry CRY_MARILL,      -31,  384 ; MURKROW
 	mon_cry CRY_FEAROW,       -60,   300 ; HONCHKROW
 	mon_cry CRY_WOOPER,       -60,   280 ; MARSHTOMP
 	mon_cry CRY_WOOPER,      -160,   400 ; SWAMPERT

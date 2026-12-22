@@ -164,6 +164,7 @@ AlphabeticalPokedexOrder:
 	dw MOLTRES
 	dw MR__MIME
 	dw MUK
+	dw MURKROW
 	dw NINETALES
 	dw NINETALES_A
 	dw NOCTOWL

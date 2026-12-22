@@ -203,6 +203,7 @@ Footprints:
  INCBIN "gfx/footprints/squirtle.1bpp" ; SQUIRTLE
  INCBIN "gfx/footprints/wartortle.1bpp"
  INCBIN "gfx/footprints/blastoise.1bpp"
+ INCBIN "gfx/footprints/murkrow.1bpp" ; MURKROW
  INCBIN "gfx/footprints/honchkrow.1bpp" ; HONCHKROW
  INCBIN "gfx/footprints/marshtomp.1bpp" ; MARSHTOMP
  INCBIN "gfx/footprints/swampert.1bpp" ; SWAMPERT

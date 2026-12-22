@@ -193,6 +193,7 @@ EggMovePointers::
 	dw SquirtleEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw MurkrowEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves

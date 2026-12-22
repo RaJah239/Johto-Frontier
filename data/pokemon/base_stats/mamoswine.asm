@@ -1,4 +1,4 @@
-	base_species MAMOSWINE ; 208
+	base_species MAMOSWINE ; 209
 
 	db 110, 130,  80,  75,  60,  80 ; 535 BST
 	evs  2,   3,   1,   1,   1,   1

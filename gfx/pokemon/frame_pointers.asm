@@ -193,6 +193,7 @@ FramesPointers:
 	dw SquirtleFrames
 	dw WartortleFrames
 	dw BlastoiseFrames
+	dw MurkrowFrames
 	dw HonchkrowFrames
 	dw MarshtompFrames
 	dw SwampertFrames

@@ -396,6 +396,8 @@ PokemonPicPointers::
  	dba WartortleBackpic
  	dba BlastoiseFrontpic
  	dba BlastoiseBackpic
+ 	dba MurkrowFrontpic
+ 	dba MurkrowBackpic
  	dba HonchkrowFrontpic
  	dba HonchkrowBackpic
  	dba MarshtompFrontpic

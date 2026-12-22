@@ -194,6 +194,7 @@ PokedexDataPointerTable:
  	dba SquirtlePokedexEntry
  	dba WartortlePokedexEntry
  	dba BlastoisePokedexEntry
+ 	dba MurkrowPokedexEntry
  	dba HonchkrowPokedexEntry
  	dba MarshtompPokedexEntry
  	dba SwampertPokedexEntry

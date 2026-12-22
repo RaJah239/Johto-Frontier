@@ -198,6 +198,7 @@ IconPointers:
 	dw SquirtleIcon
 	dw WartortleIcon
 	dw BlastoiseIcon
+	dw MurkrowIcon
 	dw HonchkrowIcon
 	dw MarshtompIcon
 	dw SwampertIcon

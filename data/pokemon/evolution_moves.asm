@@ -193,6 +193,7 @@ EvolutionMoves::
    dw NO_MOVE      ; SQUIRTLE
    dw NO_MOVE      ; WARTORTLE
    dw NO_MOVE      ; BLASTOISE
+   dw NO_MOVE      ; MURKROW
    dw NO_MOVE      ; HONCHKROW
    dw NO_MOVE      ; MARSHTOMP
    dw NO_MOVE      ; SWAMPERT

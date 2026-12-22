@@ -205,6 +205,7 @@ MiniIconPointers:
 	mini_gfx SquirtleMini
 	mini_gfx WartortleMini
 	mini_gfx BlastoiseMini
+	mini_gfx MurkrowMini
 	mini_gfx HonchkrowMini
 	mini_gfx MarshtompIcon
 	mini_gfx SwampertIcon
@@ -481,6 +482,7 @@ MiniMaskPointers:
 	mini_gfx SquirtleMiniMask
 	mini_gfx WartortleMiniMask
 	mini_gfx BlastoiseMiniMask
+	mini_gfx MurkrowMiniMask
 	mini_gfx HonchkrowMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

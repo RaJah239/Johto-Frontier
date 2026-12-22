@@ -193,6 +193,7 @@ AnimationPointers:
 	dw SquirtleAnimation
 	dw WartortleAnimation
 	dw BlastoiseAnimation
+	dw MurkrowAnimation
 	dw HonchkrowAnimation
 	dw MarshtompAnimation
 	dw SwampertAnimation

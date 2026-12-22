@@ -195,6 +195,7 @@ EvosAttacksPointers::
 	dw SquirtleEvosAttacks
 	dw WartortleEvosAttacks
 	dw BlastoiseEvosAttacks
+	dw MurkrowEvosAttacks
 	dw HonchkrowEvosAttacks
 	dw MarshtompEvosAttacks
 	dw SwampertEvosAttacks
