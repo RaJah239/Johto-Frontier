@@ -320,7 +320,15 @@ INCLUDE "engine/pokemon/mon_stats.asm"
 INCLUDE "engine/pokemon/experience.asm"
 INCLUDE "engine/pokemon/switchpartymons.asm"
 INCLUDE "engine/gfx/load_pics.asm"
+
+
+; Base data and names have banks of their own (layout.link), so adding species
+; needs no layout change: readers use BANK(BaseData) and BANK(PokemonNames).
+SECTION "Base Data", ROMX
 INCLUDE "data/pokemon/base_stats.asm"
+
+
+SECTION "Pokemon Names", ROMX
 INCLUDE "data/pokemon/names.asm"
 
 

@@ -291,6 +291,8 @@ ROMX $74
 	"Pokedex Entries 193-251"
 ROMX $75
 	"The End"
+ROMX $76
+	"Base Data"
 ROMX $77
 	"Unown Font"
 	"Tileset Data 7"
@@ -302,6 +304,7 @@ ROMX $79
 "Extra Songs 2"
 ROMX $7a
 ;	"Unused Egg Pic" <= used to be used
+	"Pokemon Names"
 ROMX $7b
 	"Battle Tower Text"
 	"Overworld Weather"
