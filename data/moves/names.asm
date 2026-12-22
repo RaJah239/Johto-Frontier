@@ -189,7 +189,7 @@ MoveNames::
 	li "Shadow Punch"
 	li "Shadow Sneak"
 	li "Shell Smash"
-	li "Singal Beam"
+	li "Signal Beam"
 	li "Silver Wind"
 	li "Sing"
 	li "Sketch"

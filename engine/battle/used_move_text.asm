@@ -205,7 +205,7 @@ MoveTable: ; every move, alphabetically by name
 	dw SHELL_SMASH   ; Shell Smash
 	dw SILVER_WIND   ; Silver Wind
 	dw SING          ; Sing
-	dw SIGNAL_BEAM   ; Singal Beam
+	dw SIGNAL_BEAM   ; Signal Beam
 	dw SKETCH        ; Sketch
 	dw SKY_ATTACK    ; Sky Attack
 	dw SLACK_OFF     ; Slack Off
