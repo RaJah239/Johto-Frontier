@@ -253,4 +253,9 @@ AnimationIdlePointers:
 	dw DittoAnimationIdle
 	dw MewAnimationIdle
 	dw MewtwoAnimationIdle
+if DEF(_DEBUG)
+rept 3
+	dw MewtwoAnimationIdle
+endr
+endc
 	assert_table_length NUM_POKEMON

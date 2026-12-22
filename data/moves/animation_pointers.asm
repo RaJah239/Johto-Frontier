@@ -255,6 +255,11 @@ BattleAnimations::
 	dba BattleAnim_Wrap
 	dba BattleAnim_XScissor
 	dba BattleAnim_ZenHeadbutt
+if DEF(_DEBUG)
+rept 3
+	dba BattleAnim_Tackle
+endr
+endc
 	assert_table_length NUM_ATTACKS + 1
 SpecialBattleAnimations::
 ; entries correspond to the ANIM_* constants, from -1 ($ffff) down

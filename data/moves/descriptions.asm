@@ -257,6 +257,11 @@ MoveDescriptions::
 	dw WrapDescription
 	dw XScissorDescription
 	dw ZenHeadbuttDescription
+if DEF(_DEBUG)
+rept 3
+	dw TackleDescription
+endr
+endc
 	assert_table_length NUM_ATTACKS
 
 MoveFFDescription:

@@ -370,3 +370,24 @@ UmbreonEvosAttacks:
 	db 0 ; no more evolutions
 	learnset 1, PAIN_SPLIT
 	db 0 ; no more level-up moves
+
+if DEF(_DEBUG)
+Placeholder254EvosAttacks:
+	evo EVOLVE_LEVEL, 10, PLACEHOLDER_255
+	db 0 ; no more evolutions
+	learnset 1, PLACEHOLDER_MOVE_254
+	learnset 10, PLACEHOLDER_MOVE_255
+	db 0 ; no more level-up moves
+
+Placeholder255EvosAttacks:
+	evo EVOLVE_LEVEL, 20, PLACEHOLDER_256
+	db 0 ; no more evolutions
+	learnset 1, PLACEHOLDER_MOVE_255
+	learnset 20, PLACEHOLDER_MOVE_256
+	db 0 ; no more level-up moves
+
+Placeholder256EvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, PLACEHOLDER_MOVE_256
+	db 0 ; no more level-up moves
+endc

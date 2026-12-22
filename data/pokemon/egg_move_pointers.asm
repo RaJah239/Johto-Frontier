@@ -253,4 +253,9 @@ EggMovePointers::
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+if DEF(_DEBUG)
+rept 3
+	dw NoEggMoves
+endr
+endc
 	assert_table_length NUM_POKEMON

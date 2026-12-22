@@ -253,4 +253,9 @@ AnimationPointers:
 	dw DittoAnimation
 	dw MewAnimation
 	dw MewtwoAnimation
+if DEF(_DEBUG)
+rept 3
+	dw MewtwoAnimation
+endr
+endc
 	assert_table_length NUM_POKEMON

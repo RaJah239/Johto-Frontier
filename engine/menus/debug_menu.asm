@@ -683,10 +683,10 @@ DebugGiveMonRows:
 	debug_row .Species, wDebugGiveSpecies,   0,       0,           DEBUGROW_SPECIES ; 1 to NUM_POKEMON
 	debug_row .Level,   wDebugGiveLevel,     1,       MAX_LEVEL,   DEBUGROW_NUMBER
 	debug_row .Item,    wDebugGiveItem,      NO_ITEM, NUM_ITEMS,   DEBUGROW_ITEM
-	debug_row .Move1,   wDebugGiveMoves + 0, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE
-	debug_row .Move2,   wDebugGiveMoves + 1, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE
-	debug_row .Move3,   wDebugGiveMoves + 2, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE
-	debug_row .Move4,   wDebugGiveMoves + 3, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE
+	debug_row .Move1,   wDebugGiveMoves + 0, NO_MOVE, NUM_REAL_MOVES, DEBUGROW_MOVE
+	debug_row .Move2,   wDebugGiveMoves + 1, NO_MOVE, NUM_REAL_MOVES, DEBUGROW_MOVE
+	debug_row .Move3,   wDebugGiveMoves + 2, NO_MOVE, NUM_REAL_MOVES, DEBUGROW_MOVE
+	debug_row .Move4,   wDebugGiveMoves + 3, NO_MOVE, NUM_REAL_MOVES, DEBUGROW_MOVE
 .End
 
 .Species: db "#mon@"

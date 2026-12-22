@@ -516,4 +516,10 @@ PokemonPicPointers::
  	dba MewBackpic
  	dba MewtwoFrontpic
  	dba MewtwoBackpic
+if DEF(_DEBUG)
+rept 3
+	dba MewtwoFrontpic
+	dba MewtwoBackpic
+endr
+endc
  	assert_table_length NUM_POKEMON

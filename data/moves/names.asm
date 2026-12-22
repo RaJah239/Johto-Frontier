@@ -253,4 +253,9 @@ MoveNames::
 	li "Wrap"
 	li "X-Scissor"
 	li "Zen Headbutt"
+if DEF(_DEBUG)
+	li "FakeMove254"
+	li "FakeMove255"
+	li "FakeMove256"
+endc
 	assert_list_length NUM_ATTACKS

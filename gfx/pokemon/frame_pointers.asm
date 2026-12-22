@@ -253,4 +253,9 @@ FramesPointers:
 	dw DittoFrames
 	dw MewFrames
 	dw MewtwoFrames
+if DEF(_DEBUG)
+rept 3
+	dw MewtwoFrames
+endr
+endc
 	assert_table_length NUM_POKEMON

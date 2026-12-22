@@ -43,14 +43,15 @@ def enter_route1_grass(game):
 
 
 def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
-                          menu_step=24):
+                          menu_step=24, exact=False):
     """Force the encounter rate and traverse grass; return whether battle began.
 
     menu_step is the frame granularity of the wait for the first battle menu.\n    A is pressed to get through the intro text, but not once the auto wild AI\n    has taken over (a real press would hand the battle back to the player).
     """
 
     # the ID now: a hook cannot run the game to allocate one
-    enemy_id = None if enemy_species is None else game.mon_id(enemy_species)
+    # (exact: $fe and $ff are species indexes, as the debug placeholders, not EGG)
+    enemy_id = None if enemy_species is None else game.mon_id(enemy_species, exact=exact)
 
     def on_start(_):
         game.hits.add("StartBattle")
@@ -137,8 +138,8 @@ def wait_for_battle_menu_input(game, limit=600):
     game.until(lambda: "BattleMenuInput" in game.hits, limit=limit, step=1)
 
 
-def start_wild_battle(game, *, enemy_species=None, menu_step=24):
+def start_wild_battle(game, *, enemy_species=None, menu_step=24, exact=False):
     """Visit Mom, walk into Route 1 grass, and reach the first battle menu."""
     enter_route1_grass(game)
     traverse_route1_grass(game, enemy_species=enemy_species,
-                          menu_step=menu_step)
+                          menu_step=menu_step, exact=exact)

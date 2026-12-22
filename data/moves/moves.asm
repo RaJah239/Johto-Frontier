@@ -1,7 +1,7 @@
 ; Characteristics of each move.
 
 MACRO move
-	db \1 ; animation
+	db LOW(\1) ; animation (unused: the move struct copies give it the move's ID)
 	db \2 ; effect
 	db \3 ; power
 	db \4 | \5 ; type
@@ -270,4 +270,9 @@ Moves::
 	move WRAP,         EFFECT_TRAP_TARGET,        40, NORMAL,        PHYSICAL,  95, 20,   0
 	move X_SCISSOR,    EFFECT_NORMAL_HIT,         80, BUG,           PHYSICAL, 100, 15,   0
 	move ZEN_HEADBUTT, EFFECT_FLINCH_HIT,         80, PSYCHIC_TYPE,  PHYSICAL, 100, 15,  30
+if DEF(_DEBUG)
+	move PLACEHOLDER_MOVE_254, EFFECT_NORMAL_HIT, 40, NORMAL, PHYSICAL, 100, 30, 0
+	move PLACEHOLDER_MOVE_255, EFFECT_NORMAL_HIT, 40, NORMAL, PHYSICAL, 100, 30, 0
+	move PLACEHOLDER_MOVE_256, EFFECT_NORMAL_HIT, 40, NORMAL, PHYSICAL, 100, 30, 0
+endc
 	assert_table_length NUM_ATTACKS

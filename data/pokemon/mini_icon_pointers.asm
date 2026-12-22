@@ -265,6 +265,11 @@ MiniIconPointers:
 	mini_gfx DittoMini
 	mini_gfx MewMini
 	mini_gfx MewtwoMini
+if DEF(_DEBUG)
+rept 3
+	mini_gfx MewtwoMini
+endr
+endc
 	assert_table_length NUM_POKEMON + 1
 
 ; EGG (-2) and the -1 list end read the entries above the table, which starts at index 0
@@ -526,6 +531,11 @@ MiniMaskPointers:
 	mini_gfx DittoMiniMask
 	mini_gfx MewMiniMask
 	mini_gfx MewtwoMiniMask
+if DEF(_DEBUG)
+rept 3
+	mini_gfx MewtwoMiniMask
+endr
+endc
 	assert_table_length NUM_POKEMON + 1
 
 MiniUnownPointers:

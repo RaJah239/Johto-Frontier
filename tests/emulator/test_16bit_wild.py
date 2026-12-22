@@ -15,8 +15,10 @@ WATER_LENGTH = 2 + 1 + NUM_WATERMON * WILDMON_SIZE
 
 
 def species_ids():
+    """The release ROM's species (the debug placeholders left out)."""
     ids, value = {}, 0
     text = (ROOT / "constants/pokemon_constants.asm").read_text(encoding="utf-8")
+    text = re.sub(r"^if DEF\(_DEBUG\)\n(?:.*\n)*?endc\n", "", text, flags=re.M)
     for line in text.splitlines():
         if line.strip().startswith("DEF NUM_POKEMON"):
             break

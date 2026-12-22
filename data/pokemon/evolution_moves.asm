@@ -253,4 +253,9 @@ EvolutionMoves::
    dw NO_MOVE      ; DITTO
    dw NO_MOVE      ; MEW
    dw NO_MOVE      ; MEWTWO
+if DEF(_DEBUG)
+rept 3
+	dw NO_MOVE
+endr
+endc
 	assert_table_length NUM_POKEMON

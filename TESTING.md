@@ -381,6 +381,19 @@ turn then uses the move the player picked (regression: it used the sweep's last
 move). A full party or Bag, TMs, and the editor's graphics are not tested
 (screenshots were checked by eye).
 
+## Placeholders past 255 (debug ROM)
+
+`tests/emulator/test_16bit_placeholders.py` runs the debug ROM's species
+`PLACEHOLDER_254`-`256` and moves `PLACEHOLDER_MOVE_254`-`256` through the real
+game with no fake index hooks (`make test` builds the debug ROM; the file skips
+if it is missing). The mons come from `givepoke` and the battles from
+`loadwildmon`, run from a script in ROM0's spare header: each is caught with a
+Master Ball, uses its move in battle, and 254 and 255 evolve by level. It also
+checks their table entries, the Pokédex orders and grid cells, a Day-Care egg
+(256's egg is 254, whose low byte is EGG's ID), the box, a save and reload, and
+the link party payload. The release ROM must have no placeholders. Not tested: a
+real two-game link, trade evolution, the Pokédex and PC screens drawn.
+
 ## Facility regression
 
 ```sh

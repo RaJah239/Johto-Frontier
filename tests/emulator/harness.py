@@ -160,10 +160,11 @@ class Game:
         data = bytes(self.gb.memory[bank, entries:end])
         return {n + 1: data[2 * n] | data[2 * n + 1] << 8 for n in range(len(data) // 2)}
 
-    def _id(self, index, table, routine, reserved):
+    def _id(self, index, table, routine, reserved, exact=False):
         # 0, reserved IDs given as bytes (EGG as $fe) and reserved indexes ($fffe)
-        # are their own IDs
-        if not index or index >= 0xFF00 or reserved <= index <= 0xFF or self.identity_ids:
+        # are their own IDs; exact takes $fe and $ff as indexes (the debug placeholders)
+        if not index or index >= 0xFF00 or (reserved <= index <= 0xFF and not exact) \
+                or self.identity_ids:
             return index & 0xFF
         for id_, entry in self._table_ids(table).items():
             if entry == index:
@@ -212,13 +213,13 @@ class Game:
         assert index, f"ID {id_:#x} is not in {table}"
         return index
 
-    def mon_id(self, index):
+    def mon_id(self, index, *, exact=False):
         """The 8-bit ID of species index (0 for 0), allocated if it has none."""
-        return self._id(index, "wPokemonIndexTable", "GetPokemonIDFromIndex", self._reserved("MON"))
+        return self._id(index, "wPokemonIndexTable", "GetPokemonIDFromIndex", self._reserved("MON"), exact)
 
-    def move_id(self, index):
+    def move_id(self, index, *, exact=False):
         """The 8-bit ID of move index (0 for 0), allocated if it has none."""
-        return self._id(index, "wMoveIndexTable", "GetMoveIDFromIndex", self._reserved("MOVE"))
+        return self._id(index, "wMoveIndexTable", "GetMoveIDFromIndex", self._reserved("MOVE"), exact)
 
     def mon_index(self, id_):
         """The 16-bit index of species ID id_."""

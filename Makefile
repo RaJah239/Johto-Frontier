@@ -87,7 +87,7 @@ TEST_PYTHON ?= .venv/bin/python
 # module fixtures run once); TEST_JOBS=0 runs serially
 TEST_JOBS ?= auto
 
-test: johtofrontier.gbc
+test: johtofrontier.gbc johtofrontier_debug.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py
 	$(TEST_PYTHON) -m pytest -q -n $(TEST_JOBS) --dist loadfile tests/emulator
 

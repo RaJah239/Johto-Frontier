@@ -17,8 +17,10 @@ MOVE_RESERVED = 0xFF
 
 
 def move_ids():
+    """The release ROM's moves (the debug placeholders left out)."""
     ids, value = {}, 0
     text = (ROOT / "constants/move_constants.asm").read_text(encoding="utf-8")
+    text = re.sub(r"^if DEF\(_DEBUG\)\n(?:.*\n)*?endc\n", "", text, flags=re.M)
     for line in text.splitlines():
         if line.strip().startswith("DEF NUM_ATTACKS"):
             break

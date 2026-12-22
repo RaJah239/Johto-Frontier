@@ -512,7 +512,7 @@ CheckBTMonMovesForErrors:
 .loop
 	push hl
 	ld a, [hl]
-	cp NUM_ATTACKS + 1
+	cp MOVE_TABLE_ENTRIES + 1 ; a move table ID
 	jr c, .okay
 	ldmove TACKLE
 	ld [hl], a
@@ -523,7 +523,7 @@ CheckBTMonMovesForErrors:
 	ld a, [hl]
 	and a
 	jr z, .loop3
-	cp NUM_ATTACKS + 1
+	cp MOVE_TABLE_ENTRIES + 1
 	jr c, .next
 .loop3
 	xor a

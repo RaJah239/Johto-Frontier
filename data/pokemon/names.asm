@@ -257,4 +257,9 @@ PokemonNames::
 	db "Ditto@@@@@"
 	db "Mew@@@@@@@"
 	db "Mewtwo@@@@"
+if DEF(_DEBUG)
+	db "Fake254@@@"
+	db "Fake255@@@"
+	db "Fake256@@@"
+endc
 	assert_table_length NUM_POKEMON

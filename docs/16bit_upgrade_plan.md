@@ -121,9 +121,9 @@ including LRU eviction and locking.
   `GetLockedPokemonID` home stubs were removed when identity mode went off (no callers, and ROM0
   had overflowed by 12 bytes): call `_LockPokemonID` with `newfarcall`. Move locks and items are
   not ported.
-- **Phase 7 TODO:** garbage collection only marks CSE's vanilla RAM roots (`engine/16/table_functions.asm`).
-  Before clearing identity mode, add every JA-specific RAM field that holds a species or move ID
-  (AI simulation, follower, palette overrides, factory/custom teams, link buffers, etc.).
+- Garbage collection marks CSE's vanilla RAM roots plus every JA field found to hold a species or
+  move ID (battle, AI simulation, follower, palette overrides, factory/custom teams, link buffers,
+  Bill's PC, evolution, pic animation, dex grid): see `engine/16/table_functions.asm`.
 
 ## Phase 2: Static data to `dw` (Sonnet, scripted)
 
@@ -303,6 +303,23 @@ Not tested: a real two-game link (no link harness); the pack/unpack routines and
 
 Gate: all tests pass; placeholder works in every system; release build has no placeholders.
 
+Reserved indexes follow CSE: index 0, the -1 list end and `EGG` (index `$fffe`, ID `$fe`) read
+the entries just above a table's label (`GetIndexedTableEntry` gives a negative offset). Tables
+indexed from 1 hold [EGG, -1, 0] above the label; tables indexed from 0 (icons, minis, palettes)
+hold [EGG, -1]. Species therefore run 1 to `NUM_POKEMON` with no gap at 254-256, and `EGG` is a
+plain `DEF` rather than the constant after the last species.
+
+The debug build (`_DEBUG`) adds `PLACEHOLDER_254`-`256` (Mewtwo with a breedable egg group; 254
+evolves at level 10, 255 at level 20) and `PLACEHOLDER_MOVE_254`-`256` (copies of Tackle).
+`tests/emulator/test_16bit_placeholders.py` runs them through catching, battle, evolution, the
+Pokédex, breeding, the box, saving and the link payload (steps 1 and 2 done). Moves past 254 still
+have two byte-sized lists, the move details menu's list of every move and the debug menu's move
+rows: both stop at `NUM_REAL_MOVES`, the moves before the placeholders. The `move` macro's
+animation byte keeps only the low byte, which is fine: the move struct copies give it the ID.
+
+`CheckTrainerBattle` moved from Home to ROMX (`engine/overworld/trainer_sight.asm`), freeing
+205 bytes of ROM0. It reads the trainer's flag with `GetFarWord`.
+
 ## Road past 255 species (2026-12-21)
 
 Target: finish the engine work now so the species count can later go past 255 (likely about
@@ -418,7 +435,7 @@ Identity mode hid every place where an index low byte stood in for an ID. Found 
 2. The loop and bound audit above; widen the Pokédex counters; replace `wMonPalOverrideSlots`.
 3. Phase 6 (link, Mystery Gift, sentinels). `EGG` stays the reserved ID `$fe` (index `$fffe`).
 4. Turn `ID16_IDENTITY` off (done). The suite must pass with no content change.
-5. Phase 7 proof with a placeholder species at index 300.
+5. Phase 7 proof with placeholder species and moves at indexes 254-256 (debug build only).
 6. Move `BaseData` and `PokemonNames` into their own banks (done: `$76`, `$7a`).
 7. Content work (new species) as a separate project. Move to a 4 MB ROM only if the count goes past about 420.
 

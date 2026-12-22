@@ -259,8 +259,15 @@
 	const WRAP
 	const X_SCISSOR
 	const ZEN_HEADBUTT
+; the moves byte-sized move lists can hold (the move details menu, the debug menu)
+DEF NUM_REAL_MOVES EQU const_value - 1
+if DEF(_DEBUG)
+; Placeholders (debug builds only) to test indexes past the 8-bit range: copies of Tackle.
+	const PLACEHOLDER_MOVE_254
+	const PLACEHOLDER_MOVE_255
+	const PLACEHOLDER_MOVE_256
+endc
 DEF NUM_ATTACKS EQU const_value - 1
-DEF NUM_REAL_MOVES EQU NUM_ATTACKS
 
 ; Move animations use the move constants (16-bit indexes). The other battle
 ; animations count down from -1 ($ffff), so no move index can reach them;
