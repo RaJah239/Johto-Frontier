@@ -124,6 +124,23 @@ including LRU eviction and locking.
 - Garbage collection marks CSE's vanilla RAM roots plus every JA field found to hold a species or
   move ID (battle, AI simulation, follower, palette overrides, factory/custom teams, link buffers,
   Bill's PC, evolution, pic animation, dex grid): see `engine/16/table_functions.asm`.
+- **Roots rule (2026-12-22).** Any RAM that holds a species or move ID across an allocation must be
+  a root in `engine/16/table_functions.asm`, or hold a 16-bit index instead.
+  `tests/emulator/test_16bit_gc_roots.py` enforces it. It lists the build's RAM labels whose names
+  say they hold a species or move (struct fields included; "Index" and "Name" fields left out, and
+  SRAM, whose saved fields hold indexes). Then it reads the scanned bytes from the collection's
+  source. Every label must be scanned, or be in its `ALLOWED` table with the reason it needs no
+  scan. The first run found these unscanned, now roots: the traded mons (`wPlayerTrademonSpecies`,
+  `wOTTrademonSpecies`, `wLinkTradeSendmonSpecies`, `wLinkTradeGetmonSpecies`), a field move's mon
+  (`wOverworldMoveSpecies`, which can hold a Pidgeot ID made for Fly), the Odd Egg's moves
+  (converted one by one), and the TM pocket's cached move (`wTMHMDisplayedMove`, compared with
+  the hovered move). It also found the Battle Tower and Factory records. A trainer's six records
+  in `wBT_OTTrainer` (bank 3), and the scratch record `wBT_OTTempMon1` each one is built in, held
+  their IDs alone while the later records were picked and expanded, and while the Factory loaded
+  the player's rentals: a collection then could free and reuse them. They are scanned while
+  `BT_RECORDS_F` (`wStateFlags`) is set: from `LoadOpponentTrainerAndPokemon` (or the Dueling
+  Book's `CustomTeams_LoadOpponent`) until `RunBattleTowerTrainer` (or `CustomTeamBattle`) has
+  read the battle's party, and around the Factory's offer and random-team expansions.
 - **ID table room (2026-12-22).** `tests/emulator/test_16bit_id_room.py` opens Bill's PC on a full
   box (with the party and box icon lists), with a full party of distinct species and moves, a
   6-mon trainer party, the follower, the dex grid's cursor mon and pic animation, the Day-Care

@@ -137,6 +137,7 @@ DEF FACE_CURRENT EQU 0
 DEF SPRITE_UPDATES_DISABLED_F             EQU 0
 DEF LAST_12_SPRITE_OAM_STRUCTS_RESERVED_F EQU 1
 DEF BILLS_PC_OPEN_F                       EQU 2 ; garbage collection keeps the PC's icon species
+DEF BT_RECORDS_F                          EQU 3 ; garbage collection keeps the Battle Tower records' IDs
 DEF TEXT_STATE_F                          EQU 6
 DEF SCRIPTED_MOVEMENT_STATE_F             EQU 7
 

@@ -53,6 +53,9 @@ RunBattleTowerTrainer:
 	farcall BattleFactory_LoadBattleParty
 .skip_random_team
 	call ReadBTTrainerParty
+	; the battle's party holds the records' IDs now
+	ld hl, wStateFlags
+	res BT_RECORDS_F, [hl]
 
 	predef StartBattle
 

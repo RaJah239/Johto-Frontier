@@ -287,6 +287,20 @@ BattleFactory_CommitExchange::
 
 BattleFactory_CopyOfferToParty:
 ; c = offer slot; wCurPartyMon = outgoing rental slot. Copy only that mon.
+	; wBT_OTTempMon1 holds its IDs until it is copied to the party
+	ld hl, wStateFlags
+	ld a, [hl]
+	and 1 << BT_RECORDS_F
+	push af
+	set BT_RECORDS_F, [hl]
+	call .copy
+	pop af
+	ret nz
+	ld hl, wStateFlags
+	res BT_RECORDS_F, [hl]
+	ret
+
+.copy
 	ld a, BANK(sBattleFactoryOffers)
 	call OpenSRAM
 	push bc

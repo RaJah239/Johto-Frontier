@@ -103,6 +103,92 @@ def test_a_full_table_keeps_the_bills_pc_icons_only_while_it_is_open(game, pc_op
     assert all(kept) if pc_open else not any(kept)
 
 
+BT_RECORDS = 1 << 3  # wStateFlags: BT_RECORDS_F
+BT_RECORD_COUNT = 6  # BATTLETOWER_ENEMY_PARTY_LENGTH
+
+
+def bt_records(game, kind, ids):
+    """raw_writes giving the six records of wBT_OTTrainer (bank 3; only three
+    have labels), then wBT_OTTempMon1 (the scratch one is built in), the
+    species or moves in ids (1 or 4 per record, in order); the bytes between
+    the records are zeroed."""
+    width = 4 if kind == "Moves" else 1
+    ids = iter(ids)
+    stride = game.symbol("wBT_OTMon2")[1] - game.symbol("wBT_OTMon1")[1]
+    block = bytearray((BT_RECORD_COUNT - 1) * stride + width)
+    for n in range(BT_RECORD_COUNT):
+        for m in range(width):
+            block[n * stride + m] = next(ids)
+    return {"wBT_OTMon1" + kind: bytes(block),
+            "wBT_OTTempMon1" + kind: bytes(next(ids) for _ in range(width))}
+
+
+@pytest.mark.parametrize("kept", [True, False])
+def test_a_full_table_keeps_the_battle_tower_records_only_while_flagged(game, kept):
+    # 7 records' species, IDs 40-46; the flag is cleared once the battle's party has them
+    count = BT_RECORD_COUNT + 1
+    flags = game.read("wStateFlags")[0] & ~BT_RECORDS
+    # zeros first: wBT_OTTemp shares the battle's union, and the records win
+    raw = {name: b"\0" for name in BATTLE_FIELDS}
+    raw.update({"wStateFlags": bytes([flags | (BT_RECORDS if kept else 0)]),
+                **bt_records(game, "Species", range(40, 40 + count))})
+    regs = game.call("_GetPokemonIDFromIndex", HL=2000, wram_bank=TABLE_BANK, limit=600,
+                     writes=full_table(), raw_writes=raw,
+                     reads=[("wPokemonIndexTableEntries", 2 * ENTRIES)])
+    data = regs["wPokemonIndexTableEntries"]
+    held = [entry(data, 40 + n) == FAKE + 40 + n for n in range(count) if 40 + n != regs["A"]]
+    assert all(held) if kept else not any(held)
+
+
+@pytest.mark.parametrize("kept", [True, False])
+def test_a_full_move_table_keeps_the_battle_tower_records_only_while_flagged(game, kept):
+    count = 4 * (BT_RECORD_COUNT + 1)  # 7 records x 4 moves: IDs 30-57
+    flags = game.read("wStateFlags")[0] & ~BT_RECORDS
+    raw = {name: b"\0" for name in BATTLE_MOVE_FIELDS}  # zeros first, as above
+    raw.update({"wStateFlags": bytes([flags | (BT_RECORDS if kept else 0)]),
+                **bt_records(game, "Moves", range(30, 30 + count))})
+    regs = game.call("_GetMoveIDFromIndex", HL=2000, wram_bank=TABLE_BANK, limit=600,
+                     writes=full_table("wMoveIndexTable", MOVE_ENTRIES, locked=18, recent=16),
+                     raw_writes=raw, reads=[("wMoveIndexTableEntries", 2 * MOVE_ENTRIES)])
+    data = regs["wMoveIndexTableEntries"]
+    ids = [i for i in range(30, 30 + count) if i != regs["A"]]
+    held = [entry(data, i) == FAKE + i for i in ids]
+    if kept:
+        assert all(held)
+    else:
+        # other roots may hold a few of these IDs by chance; most must be freed
+        assert sum(held) < len(ids) // 2
+
+
+# species and move fields the roots check (test_16bit_gc_roots.py) found unscanned
+TRADE_FIELDS = {
+    "wPlayerTrademonSpecies": 37, "wOTTrademonSpecies": 41, "wLinkTradeSendmonSpecies": 43,
+    "wLinkTradeGetmonSpecies": 47, "wOverworldMoveSpecies": 53,
+}
+
+
+def test_a_full_table_keeps_the_traded_and_field_move_species(game):
+    raw = {name: bytes([n]) for name, n in TRADE_FIELDS.items()}
+    raw.update({name: b"\0" for name in BATTLE_FIELDS})
+    regs = game.call("_GetPokemonIDFromIndex", HL=2000, wram_bank=TABLE_BANK, limit=600,
+                     writes=full_table(), raw_writes=raw,
+                     reads=[("wPokemonIndexTableEntries", 2 * ENTRIES)])
+    data = regs["wPokemonIndexTableEntries"]
+    for name, n in TRADE_FIELDS.items():
+        assert entry(data, n) == FAKE + n, name
+
+
+def test_a_full_move_table_keeps_the_odd_egg_and_tm_pocket_moves(game):
+    raw = {"wOddEggMoves": bytes([61, 67, 71, 73]), "wTMHMDisplayedMove": bytes([79])}
+    raw.update({name: b"\0" for name in BATTLE_MOVE_FIELDS})
+    regs = game.call("_GetMoveIDFromIndex", HL=2000, wram_bank=TABLE_BANK, limit=600,
+                     writes=full_table("wMoveIndexTable", MOVE_ENTRIES, locked=18, recent=16),
+                     raw_writes=raw, reads=[("wMoveIndexTableEntries", 2 * MOVE_ENTRIES)])
+    data = regs["wMoveIndexTableEntries"]
+    for n in (61, 67, 71, 73, 79):
+        assert entry(data, n) == FAKE + n, n
+
+
 MOVE_ENTRIES = 102  # MOVE_TABLE_ENTRIES
 # the battle's move fields the scan gained, each with an ID of its own
 BATTLE_MOVE_FIELDS = {

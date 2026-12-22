@@ -53,6 +53,11 @@ PokemonTableGarbageCollection:
 	; outside battle: the follower, an evolution, a pic animation and the Pokedex
 	; grid's cursor mon (wMSimSavedPlayerMon copies a party mon: nothing to add)
 	___conversion_bitmap_check_values .set_bit, wFollowerSpecies, wEvolutionOldSpecies, wEvolutionNewSpecies
+	; the traded mons (held through the trade animation) and a field move's mon
+	; (held through its script)
+	___conversion_bitmap_check_values .set_bit, wPlayerTrademonSpecies, wOTTrademonSpecies, \
+	                                            wLinkTradeSendmonSpecies, wLinkTradeGetmonSpecies, \
+	                                            wOverworldMoveSpecies
 	ld a, BANK(wPokeAnimSpecies)
 	ldh [rSVBK], a
 	ld a, [wPokeAnimSpecies]
@@ -82,6 +87,19 @@ PokemonTableGarbageCollection:
 	dec c
 	jr nz, .bills_pc_loop
 .no_bills_pc
+	; Battle Tower and Factory records, while they alone hold their IDs (from
+	; their generation until the battle's party is read from them)
+	ld a, [wStateFlags]
+	bit BT_RECORDS_F, a
+	jr z, .no_bt_records
+	; wBT_OTTempMon1 is the scratch each record is built in. wBT_OTTemp's other
+	; records only copy wBT_OTTrainer's, and share the battle's union: not scanned.
+	ld a, [wBT_OTTempMon1Species]
+	call .set_bit
+	ld a, BANK(wBT_OTMon1Species)
+	ldh [rSVBK], a
+	___conversion_bitmap_check_structs wBT_OTMon1Species, NICKNAMED_MON_STRUCT_LENGTH, BATTLETOWER_ENEMY_PARTY_LENGTH, .set_bit
+.no_bt_records
 	pop af
 	ldh [rSVBK], a
 	___conversion_bitmap_free_unused wPokemonIndexTable, MON_TABLE
@@ -115,6 +133,8 @@ MoveTableGarbageCollection:
 		___conversion_bitmap_check_structs wBreedMon1Moves + ___move, wBreedMon2 - wBreedMon1, 2, .set_bit
 		ld a, [wEggMonMoves + ___move]
 		call .set_bit
+		ld a, [wOddEggMoves + ___move] ; converted one by one from the Odd Egg's indexes
+		call .set_bit
 		; may or may not be valid
 		___conversion_bitmap_check_structs wOTPartyMon1Moves + ___move, PARTYMON_STRUCT_LENGTH, PARTY_LENGTH, .set_bit
 		___conversion_bitmap_check_values .set_bit, wBufferMonMoves + ___move, wTempMonMoves + ___move, wContestMonMoves + ___move, \
@@ -132,6 +152,25 @@ MoveTableGarbageCollection:
 	; saved structs start with the move; wAIBoostMove shares their first byte)
 	___conversion_bitmap_check_values .set_bit, wBattleLastEnemyMove, wSwitchInSavedEnemyMove, wSwitchInSavedPlayerMove, \
 	                                            wMagicBounceSavedMove, wCurMove
+	; Battle Tower and Factory records (see PokemonTableGarbageCollection)
+	ld a, [wStateFlags]
+	bit BT_RECORDS_F, a
+	jmp z, .no_bt_records
+	FOR ___move, NUM_MOVES
+		ld a, [wBT_OTTempMon1Moves + ___move]
+		call .set_bit
+	endr
+	ld a, BANK(wBT_OTMon1Moves)
+	ldh [rSVBK], a
+	FOR ___move, NUM_MOVES
+		___conversion_bitmap_check_structs wBT_OTMon1Moves + ___move, NICKNAMED_MON_STRUCT_LENGTH, BATTLETOWER_ENEMY_PARTY_LENGTH, .set_bit
+	endr
+.no_bt_records
+	; the TM pocket's cached move: the hovered move is compared with it
+	ld a, BANK(wTMHMDisplayedMove)
+	ldh [rSVBK], a
+	ld a, [wTMHMDisplayedMove]
+	call .set_bit
 	pop af
 	ldh [rSVBK], a
 	___conversion_bitmap_free_unused wMoveIndexTable, MOVE_TABLE

@@ -47,6 +47,19 @@ WRAM bank 1 is mapped. Pass `writes={symbol: bytes}` to set inputs at entry and
 plain `write`/`read` around a call can race. `rom_bank=` maps a data bank for ROM0
 routines.
 
+Garbage-collection roots: `test_16bit_gc_roots.py` reads the release ROM's `.sym` and
+`engine/16/table_functions.asm` (no emulation). It lists the RAM labels whose names say
+they hold a species or move ID (`...Species`, `...Move`, `...Moves`, struct fields
+included; names with "Index" or "Name", and SRAM, are left out). Each must be a byte the
+collection scans, or be in `ALLOWED` / `ALLOWED_PATTERNS` with its reason (a 16-bit index,
+a slot or count, a copy of a root, or an ID that never lives across an allocation). A new
+ID field fails it until it is added to the collection or allowed. Allow-list entries that
+became roots, or whose label is gone, fail too. Debug-only labels pass if `ram/*.asm`
+still defines them. Only names are checked: an ID field named otherwise (such as
+`wBillsPC_BoxList`) is not caught, so name new ID fields as species or moves. Conditional
+roots (Bill's PC lists, the Battle Tower records under `BT_RECORDS_F`) count as roots, and
+`test_16bit_id_gc.py` checks what each flag keeps.
+
 ID table room: `test_16bit_id_room.py` fills a deliberately impossible peak of distinct
 species and moves (Bill's PC box view, a full party, a 6-mon trainer party, the Day-Care,
 roamers, dex grid and stale buffers). It allocates 400 fresh indexes per table, about

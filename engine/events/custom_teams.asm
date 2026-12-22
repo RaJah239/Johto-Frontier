@@ -88,8 +88,14 @@ CustomTeamBattle::
 	ld [wLinkMode], a
 
 	farcall HealParty
+	; the records (from CustomTeams_LoadOpponent) hold the team's IDs until the
+	; battle's party is read from them
+	ld hl, wStateFlags
+	set BT_RECORDS_F, [hl]
 	farcall CopyBTTrainer_ToTemp
 	farcall ReadBTTrainerPartyFromTemp
+	ld hl, wStateFlags
+	res BT_RECORDS_F, [hl]
 	; the Tower always fields six; trim the party to the registered team
 	ld a, [wCustomTeamCount]
 	ld [wOTPartyCount], a
@@ -671,6 +677,10 @@ CustomTeams_Delete:
 CustomTeams_LoadOpponent:
 ; Build wBT_OTTrainer from wCustomTeamSlot, each Pokemon at CUSTOM_TEAM_LEVEL.
 ; Carry if the team is unusable. wCustomTeamCount = the team size on success.
+	; The records alone hold their IDs until CustomTeamBattle reads the battle's
+	; party from them: garbage collection must keep them meanwhile.
+	ld hl, wStateFlags
+	set BT_RECORDS_F, [hl]
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBT_OTTrainer)

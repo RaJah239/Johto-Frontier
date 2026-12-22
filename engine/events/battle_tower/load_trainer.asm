@@ -1,4 +1,8 @@
 LoadOpponentTrainerAndPokemon:
+	; The records alone hold their IDs until RunBattleTowerTrainer reads the
+	; battle's party from them: garbage collection must keep them meanwhile.
+	ld hl, wStateFlags
+	set BT_RECORDS_F, [hl]
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBT_OTTrainer)
@@ -609,6 +613,12 @@ BattleTower_GenerateRandomPlayerParty:
 	push af
 	ld a, BANK(wPartyCount)
 	ldh [rSVBK], a
+	; wBT_OTTempMon1 holds each mon's IDs until it is copied to the party
+	ld hl, wStateFlags
+	ld a, [hl]
+	and 1 << BT_RECORDS_F
+	push af
+	set BT_RECORDS_F, [hl]
 
 	ld a, BATTLETOWER_ENEMY_PARTY_LENGTH
 	ld [wPartyCount], a
@@ -678,6 +688,11 @@ BattleTower_GenerateRandomPlayerParty:
 	; like the opponent's team; the party WRAMX bank is still selected here.
 	farcall MaximizePlayerPartyPP
 
+	pop af
+	jr nz, .records_kept
+	ld hl, wStateFlags
+	res BT_RECORDS_F, [hl]
+.records_kept
 	pop af
 	ldh [rSVBK], a
 	ret
