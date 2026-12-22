@@ -849,3 +849,6 @@ Follower_squirtle:: INCBIN "gfx/followers/squirtle_masked.2bpp.lz"
 SECTION "Follower pidgey", ROMX
 Follower_pidgey:: INCBIN "gfx/followers/pidgey_masked.2bpp.lz"
 
+SECTION "Follower zubat", ROMX
+Follower_zubat:: INCBIN "gfx/followers/zubat_masked.2bpp.lz"
+

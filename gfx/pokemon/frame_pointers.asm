@@ -39,6 +39,7 @@ FramesPointers:
 	dw AriadosFrames
 	dw HoothootFrames
 	dw NoctowlFrames
+	dw ZubatFrames
 	dw GolbatFrames
 	dw CrobatFrames
 	dw PhanpyFrames

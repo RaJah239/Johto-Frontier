@@ -69,3 +69,12 @@ PidgeyEggMoves:
 	dw FORESIGHT
 	dw AIR_SLASH
 	dw -1 ; end
+
+ZubatEggMoves:
+	dw QUICK_ATTACK
+	dw PURSUIT
+	dw GUST
+	dw NASTY_PLOT
+	dw HEX
+	dw ZEN_HEADBUTT
+	dw -1 ; end

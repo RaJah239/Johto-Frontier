@@ -40,6 +40,7 @@ PokedexDataPointerTable:
  	dba AriadosPokedexEntry
  	dba HoothootPokedexEntry
  	dba NoctowlPokedexEntry
+ 	dba ZubatPokedexEntry
  	dba GolbatPokedexEntry
  	dba CrobatPokedexEntry
  	dba PhanpyPokedexEntry

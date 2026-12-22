@@ -1,4 +1,4 @@
-	base_species FOONGUS ; 106
+	base_species FOONGUS ; 107
 
 	;   hp  atk  def  spd  sat  sdf ; 294 BST
 	db  69,  55,  45,  15,  55,  55

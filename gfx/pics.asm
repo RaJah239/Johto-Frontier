@@ -777,3 +777,8 @@ SquirtleBackpic:     INCBIN "gfx/pokemon/squirtle/back.2bpp.lz"
 SECTION "Pics Pidgey", ROMX
 PidgeyFrontpic:      INCBIN "gfx/pokemon/pidgey/front.animated.2bpp.lz"
 PidgeyBackpic:       INCBIN "gfx/pokemon/pidgey/back.2bpp.lz"
+
+
+SECTION "Pics Zubat", ROMX
+ZubatFrontpic:       INCBIN "gfx/pokemon/zubat/front.animated.2bpp.lz"
+ZubatBackpic:        INCBIN "gfx/pokemon/zubat/back.2bpp.lz"

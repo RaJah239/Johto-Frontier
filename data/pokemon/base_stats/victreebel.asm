@@ -1,4 +1,4 @@
-	base_species VICTREEBEL ; 50
+	base_species VICTREEBEL ; 51
 
 	db  90, 115,  65,  70, 115,  80 ; 535 BST
 	evs  2,   2,   1,   1,   2,   1

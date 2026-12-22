@@ -1,4 +1,4 @@
-	base_species KADABRA ; 124
+	base_species KADABRA ; 125
 
 	;   hp  atk  def  spd  sat  sdf ; 400 BST
 	db  40,  35,  30, 105, 120,  70

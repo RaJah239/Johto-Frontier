@@ -39,6 +39,7 @@ EvolutionMoves::
    dw NO_MOVE      ; ARIADOS
    dw NO_MOVE      ; HOOTHOOT
    dw NO_MOVE      ; NOCTOWL
+   dw NO_MOVE      ; ZUBAT
    dw NO_MOVE      ; GOLBAT
    dw NO_MOVE      ; CROBAT
    dw NO_MOVE      ; PHANPY

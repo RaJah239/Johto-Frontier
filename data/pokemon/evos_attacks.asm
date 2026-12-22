@@ -163,6 +163,23 @@ PidgeyEvosAttacks:
 	learnset 48, HURRICANE
 	db 0 ; no more level-up moves
 
+ZubatEvosAttacks:
+	evo EVOLVE_LEVEL, 22, GOLBAT
+	db 0 ; no more evolutions
+	learnset 1, LEECH_LIFE
+	learnset 4, SUPERSONIC
+	learnset 8, GUST
+	learnset 12, BITE
+	learnset 16, SLUDGE
+	learnset 20, CONFUSE_RAY
+	learnset 24, WING_ATTACK
+	learnset 28, MEAN_LOOK
+	learnset 32, AIR_SLASH
+	learnset 36, ACROBATICS
+	learnset 40, HAZE
+	learnset 44, SLUDGE_BOMB
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

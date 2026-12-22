@@ -39,6 +39,7 @@ FollowerGraphics:
 	dba Follower_ariados
 	dba Follower_hoothoot
 	dba Follower_noctowl
+	dba Follower_zubat
 	dba Follower_golbat
 	dba Follower_crobat
 	dba Follower_phanpy

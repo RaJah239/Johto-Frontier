@@ -41,6 +41,7 @@ NewPokedexOrder:
 	dw ARIADOS
 	dw HOOTHOOT
 	dw NOCTOWL
+	dw ZUBAT
 	dw GOLBAT
 	dw CROBAT
 	dw PHANPY

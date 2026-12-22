@@ -43,6 +43,7 @@ PokemonNames::
 	db "Ariados@@@"
 	db "Hoothoot@@"
 	db "Noctowl@@@"
+	db "Zubat@@@@@"
 	db "Golbat@@@@"
 	db "Crobat@@@@"
 	db "Phanpy@@@@"

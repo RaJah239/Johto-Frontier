@@ -41,6 +41,7 @@ EvosAttacksPointers::
 	dw AriadosEvosAttacks
 	dw HoothootEvosAttacks
 	dw NoctowlEvosAttacks
+	dw ZubatEvosAttacks
 	dw GolbatEvosAttacks
 	dw CrobatEvosAttacks
 	dw PhanpyEvosAttacks

@@ -49,6 +49,7 @@ Footprints:
  INCBIN "gfx/footprints/ariados.1bpp" 
  INCBIN "gfx/footprints/hoothoot.1bpp"
  INCBIN "gfx/footprints/noctowl.1bpp"
+ INCBIN "gfx/footprints/zubat.1bpp" ; ZUBAT
  INCBIN "gfx/footprints/golbat.1bpp" 
  INCBIN "gfx/footprints/blank.1bpp" ; CROBAT
  INCBIN "gfx/footprints/phanpy.1bpp"  

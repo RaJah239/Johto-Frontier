@@ -39,6 +39,7 @@ AnimationIdlePointers:
 	dw AriadosAnimationIdle
 	dw HoothootAnimationIdle
 	dw NoctowlAnimationIdle
+	dw ZubatAnimationIdle
 	dw GolbatAnimationIdle
 	dw CrobatAnimationIdle
 	dw PhanpyAnimationIdle

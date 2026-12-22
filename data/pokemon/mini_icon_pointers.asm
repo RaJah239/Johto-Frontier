@@ -51,6 +51,7 @@ MiniIconPointers:
 	mini_gfx AriadosMini
 	mini_gfx HoothootMini
 	mini_gfx NoctowlMini
+	mini_gfx ZubatMini
 	mini_gfx GolbatMini
 	mini_gfx CrobatMini
 	mini_gfx PhanpyMini
@@ -316,6 +317,7 @@ MiniMaskPointers:
 	mini_gfx AriadosMiniMask
 	mini_gfx HoothootMiniMask
 	mini_gfx NoctowlMiniMask
+	mini_gfx ZubatMiniMask
 	mini_gfx GolbatMiniMask
 	mini_gfx CrobatMiniMask
 	mini_gfx PhanpyMiniMask

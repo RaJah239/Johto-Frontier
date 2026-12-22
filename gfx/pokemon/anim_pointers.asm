@@ -39,6 +39,7 @@ AnimationPointers:
 	dw AriadosAnimation
 	dw HoothootAnimation
 	dw NoctowlAnimation
+	dw ZubatAnimation
 	dw GolbatAnimation
 	dw CrobatAnimation
 	dw PhanpyAnimation

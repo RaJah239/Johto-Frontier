@@ -50,6 +50,7 @@ MonMenuIconPals:
 	icon_pals RED,    PURPLE ; ARIADOS
 	icon_pals BROWN,  BROWN  ; HOOTHOOT
 	icon_pals BROWN,  GRAY   ; NOCTOWL
+	icon_pals BLUE,   GREEN  ; ZUBAT
 	icon_pals BLUE,   GREEN  ; GOLBAT
 	icon_pals PURPLE, PINK   ; CROBAT
 	icon_pals BLUE,   GRAY   ; PHANPY
