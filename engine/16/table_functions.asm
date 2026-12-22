@@ -48,6 +48,10 @@ PokemonTableGarbageCollection:
 	___conversion_bitmap_check_structs wBugContestFirstPlaceMon, wBugContestSecondPlaceMon - wBugContestFirstPlaceMon, 3, .set_bit
 	___conversion_bitmap_check_values .set_bit, wBufferMonSpecies, wTempMonSpecies, wContestMonSpecies, \
 	                                            wBattleMonSpecies, wEnemyMonSpecies, wOddEggSpecies, wBaseDexNo
+	; the battle's working species (the parties' are in their structs above), so
+	; no mon in battle loses its ID
+	___conversion_bitmap_check_values .set_bit, wTempEnemyMonSpecies, wTempBattleMonSpecies, wTempWildMonSpecies, \
+	                                            wCurPartySpecies, wCurSpecies, wTempSpecies, wAIProtectMon
 	pop af
 	ldh [rSVBK], a
 	___conversion_bitmap_free_unused wPokemonIndexTable, MON_TABLE
@@ -96,6 +100,10 @@ MoveTableGarbageCollection:
 	                                            wLastPlayerMove, wLastEnemyMove, wLastPlayerCounterMove, wLastEnemyCounterMove, \
 	                                            wPlayerTrappingMove, wEnemyTrappingMove, wPlayerMoveStructAnimation, wEnemyMoveStructAnimation, \
 	                                            wPutativeTMHMMove
+	; the battle's other move fields, so no move in battle loses its ID (the
+	; saved structs start with the move; wAIBoostMove shares their first byte)
+	___conversion_bitmap_check_values .set_bit, wBattleLastEnemyMove, wSwitchInSavedEnemyMove, wSwitchInSavedPlayerMove, \
+	                                            wMagicBounceSavedMove, wCurMove
 	pop af
 	ldh [rSVBK], a
 	___conversion_bitmap_free_unused wMoveIndexTable, MOVE_TABLE
