@@ -625,10 +625,10 @@ SetDexMiniPalette_NoShiny::
 	jr ApplyDexMiniPalette
 
 LoadDexMiniPalette::
-; a = species, e = OBJ palette. Sets it to white, the mon's normal colors,
-; black, without applying it.
+; hl = species index, e = OBJ palette. Sets it to white, the mon's normal
+; colors, black, without applying it. Allocates no species ID.
 	push de
-	call GetMonPalettePointer
+	call GetMonPalettePointerByIndex
 	pop de
 	jr LoadMiniPaletteFromPointer
 
@@ -856,8 +856,14 @@ FindMonPalOverride::
 ; Compares 16-bit indexes; preserves bc. From other banks, call with newfarcall.
 	push bc
 	call GetPokemonIndexFromID
+	pop bc
 	ld d, h
 	ld e, l
+	; fallthrough
+
+FindMonPalOverrideByIndex:
+; As FindMonPalOverride, for 16-bit index de. Preserves bc, de.
+	push bc
 	ld a, [wMonPalOverrideCount]
 	ld b, a
 	inc b
@@ -889,6 +895,39 @@ FindMonPalOverride::
 	dec hl ; and a: carry is clear
 .done
 	pop bc
+	ret
+
+GetMonPalettePointerByIndex:
+; hl = species index -> hl = its 4-byte normal palette, followed by the shiny
+; one: its override, else its PokemonPalettes entry. Preserves de.
+	push de
+	ld d, h
+	ld e, l
+	push de
+	ld de, PokemonPalettes + PAL_COLOR_SIZE * 2 * 2
+	ld bc, PAL_COLOR_SIZE * 2 * 2
+	call GetIndexedTableEntry
+	pop de
+	push hl ; the ROM entry
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wMonPalOverrideEntries)
+	ldh [rSVBK], a
+	call FindMonPalOverrideByIndex
+	jr c, .rom
+	inc hl ; skip the index and flags
+	inc hl
+	pop af
+	ldh [rSVBK], a
+	pop bc ; drop the ROM entry
+	pop de
+	ret
+
+.rom
+	pop af
+	ldh [rSVBK], a
+	pop hl
+	pop de
 	ret
 
 GetMonNormalOrShinyPalettePointer:

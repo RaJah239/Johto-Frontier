@@ -114,11 +114,16 @@ Pokedex_InitGridScreen::
 
 	; the selected index is the listing position (the dex entry screen's
 	; up/down may have moved it)
-	ld a, [wDexListingScrollOffset]
-	ld hl, wDexListingCursor
-	add [hl]
+	ld hl, wDexListingScrollOffset
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, [wDexListingCursor]
+	ld e, a
+	ld d, 0
+	add hl, de
 	call DexGrid_ClampIndex
-	ld [wDexGridIndex], a
+	call DexGrid_SetIndex
 	call DexGrid_ScrollToIndex
 
 	call DexGrid_LoadStaticGFX
@@ -258,16 +263,48 @@ DexGrid_Leave:
 ; Cursor and list position
 ; ---------------------------------------------------------------------------
 
-DexGrid_ClampIndex:
-; a = index -> a = index clamped to the list (0 if the list is empty).
-	ld b, a
+DexGrid_GetIndex:
+; hl = [wDexGridIndex] (16-bit list position). Preserves bc, de.
+	ld hl, wDexGridIndex
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ret
+
+DexGrid_SetIndex:
+; [wDexGridIndex] = hl. Preserves bc, de, hl.
+	ld a, l
+	ld [wDexGridIndex], a
+	ld a, h
+	ld [wDexGridIndex + 1], a
+	ret
+
+DexGrid_CpEnd:
+; carry if hl < [wDexListingEnd]. Preserves bc, de, hl.
+	push de
 	ld a, [wDexListingEnd]
-	and a
+	ld e, a
+	ld a, [wDexListingEnd + 1]
+	ld d, a
+	ld a, l
+	sub e
+	ld a, h
+	sbc d
+	pop de
+	ret
+
+DexGrid_ClampIndex:
+; hl = position -> hl = position clamped to the list (0 if the list is empty).
+; Preserves bc, de.
+	call DexGrid_CpEnd
+	ret c
+	ld hl, wDexListingEnd
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	or h
 	ret z
-	dec a
-	cp b
-	ret c ; past the end: last entry
-	ld a, b
+	dec hl ; past the end: last entry
 	ret
 
 DexGrid_DivMod5:
@@ -280,19 +317,38 @@ DexGrid_DivMod5:
 	add DEXGRID_COLS
 	ret
 
+DexGrid_DivMod5Word:
+; hl (below 256 * 5) -> c = hl / 5, a = hl % 5. Preserves b, de; clobbers hl.
+	ld c, -1
+.loop
+	inc c
+	ld a, l
+	sub DEXGRID_COLS
+	ld l, a
+	jr nc, .loop
+	dec h
+	bit 7, h
+	jr z, .loop
+	add DEXGRID_COLS
+	ret
+
 DexGrid_NumRows:
 ; a = rows in the list (at least 1). Preserves b, de, hl.
-	ld a, [wDexListingEnd]
-	add DEXGRID_COLS - 1
-	jr c, .big
-	call DexGrid_DivMod5
+	push hl
+	push bc
+	ld hl, wDexListingEnd
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld bc, DEXGRID_COLS - 1
+	add hl, bc
+	call DexGrid_DivMod5Word
 	ld a, c
+	pop bc
+	pop hl
 	and a
 	ret nz
 	inc a
-	ret
-.big
-	ld a, (255 + DEXGRID_COLS - 1) / DEXGRID_COLS
 	ret
 
 DexGrid_MaxTopRow:
@@ -305,8 +361,8 @@ DexGrid_MaxTopRow:
 
 DexGrid_ScrollToIndex:
 ; Make the row of wDexGridIndex visible, keeping the top row if it already is.
-	ld a, [wDexGridIndex]
-	call DexGrid_DivMod5 ; c = row
+	call DexGrid_GetIndex
+	call DexGrid_DivMod5Word ; c = row
 	ld hl, wDexGridTopRow
 	ld a, c
 	cp [hl]
@@ -329,14 +385,16 @@ DexGrid_ScrollToIndex:
 
 DexGrid_HandleDPad:
 ; Move the cursor with the D-pad (with key repeat). Carry if it moved.
-	ld a, [wDexListingEnd]
-	and a
+	ld hl, wDexListingEnd
+	ld a, [hli]
+	or [hl]
 	ret z
-	ld a, [wDexGridIndex]
-	ld d, a
-	call DexGrid_DivMod5
-	ld e, a ; column
+	call DexGrid_GetIndex
+	ld d, h
+	ld e, l ; de = index
+	call DexGrid_DivMod5Word
 	ld b, c ; row
+	ld c, a ; column
 	ld hl, hJoyLast
 	ld a, [hl]
 	and D_RIGHT
@@ -354,27 +412,32 @@ DexGrid_HandleDPad:
 	ret
 
 .right
-	ld a, e
+	ld a, c
 	cp DEXGRID_COLS - 1
 	jr nc, .no
-	ld a, d
-	inc a
-	ld hl, wDexListingEnd
-	cp [hl]
+	ld h, d
+	ld l, e
+	inc hl
+	call DexGrid_CpEnd
 	jr nc, .no
 	jr .moved
 
 .left
-	ld a, e
+	ld a, c
 	and a
 	jr z, .no
-	ld a, d
-	dec a
+	ld h, d
+	ld l, e
+	dec hl
 	jr .moved
 
 .up
-	ld a, d
+	ld a, e
 	sub DEXGRID_COLS
+	ld l, a
+	ld a, d
+	sbc 0
+	ld h, a
 	jr c, .no
 	jr .moved
 
@@ -385,13 +448,13 @@ DexGrid_HandleDPad:
 	cp b
 	jr z, .no
 	jr c, .no
-	ld a, d
-	add DEXGRID_COLS
+	ld hl, DEXGRID_COLS
+	add hl, de
 	call DexGrid_ClampIndex
 	; fallthrough
 
 .moved
-	ld [wDexGridIndex], a
+	call DexGrid_SetIndex
 	call DexGrid_ScrollToIndex
 	scf
 	ret
@@ -403,51 +466,20 @@ DexGrid_HandleDPad:
 DexGrid_SetListingFromIndex:
 ; Keep wDexListingScrollOffset + wDexListingCursor = wDexGridIndex, in the
 ; form the listing code (and the dex entry screen's up/down) expects.
-	ld a, [wDexListingEnd]
-	ld c, a
-	ld a, [wDexGridIndex]
-	ld b, a
-	ld a, c
-	cp 8
-	jr c, .one_page
-	sub 7 ; highest scroll offset
-	cp b
-	jr c, .near_end
-	ld a, b
-	ld [wDexListingScrollOffset], a
-	xor a
-	ld [wDexListingCursor], a
-	ret
-
-.near_end
-	ld [wDexListingScrollOffset], a
-	ld c, a
-	ld a, b
-	sub c
-	ld [wDexListingCursor], a
-	ret
-
-.one_page
-	xor a
-	ld [wDexListingScrollOffset], a
-	ld a, b
-	ld [wDexListingCursor], a
-	ret
+	call DexGrid_GetIndex
+	farjp Pokedex_SetListingPosition
 
 DexGrid_GetIndexSpecies:
 ; a = the species at wDexGridIndex (0 if none).
-	ld a, [wDexGridIndex]
+	call DexGrid_GetIndex
 	; fallthrough
 
 DexGrid_GetListSpecies:
-; a = list index -> a = species there (0 past the end). Preserves bc.
-	ld hl, wDexListingEnd
-	cp [hl]
+; hl = list position -> a = species there (0 past the end). Preserves bc.
+	call DexGrid_CpEnd
 	jr nc, .none
-	ld e, a
-	ld d, 0
-	ld hl, wPokedexOrder
-	add hl, de
+	add hl, hl
+	ld de, wPokedexOrder
 	add hl, de
 	newfarcall Pokedex_ReadOrderEntry
 	ret
@@ -456,19 +488,63 @@ DexGrid_GetListSpecies:
 	xor a
 	ret
 
-DexGrid_GetCellSpecies:
-; a = cell (0-14) -> a = species shown there (0 if none). Preserves b.
-	ld c, a
+DexGrid_GetTopPosition:
+; hl = [wDexGridTopRow] * 5, the list position of the top-left cell.
+; Preserves bc, de.
+	push de
 	ld a, [wDexGridTopRow]
-	ld e, a
-	add a
-	add a
-	add e ; top row * 5
-	add c
-	jr nc, DexGrid_GetListSpecies
-	xor a
+	ld l, a
+	ld h, 0
+	ld d, h
+	ld e, l
+	add hl, hl
+	add hl, hl
+	add hl, de
+	pop de
 	ret
 
+DexGrid_GetCellIndex:
+; a = cell (0-14) -> bc = species index shown there (0 if none), z if none.
+	ld c, a
+	call DexGrid_GetTopPosition
+	ld b, 0
+	add hl, bc
+	ld bc, 0
+	call DexGrid_CpEnd
+	jr nc, .done
+	add hl, hl
+	ld de, wPokedexOrder
+	add hl, de
+	newfarcall Pokedex_ReadOrderIndex
+.done
+	ld a, b
+	or c
+	ret
+
+DexGrid_IndexSeen:
+; nz if species index bc is seen. Preserves bc, de, hl.
+	push hl
+	push de
+	ld hl, wPokedexSeen
+	ld d, CHECK_FLAG
+	jr DexGrid_IndexFlag
+
+DexGrid_IndexCaught:
+; nz if species index bc is caught. Preserves bc, de, hl.
+	push hl
+	push de
+	ld hl, wPokedexCaught
+	ld d, CHECK_FLAG
+DexGrid_IndexFlag:
+	push bc
+	ldh a, [rSVBK]
+	ld e, a
+	ld a, BANK(wPokedexSeen)
+	ldh [rSVBK], a
+	call PokedexFlagAction ; preserves e
+	ld a, e
+	ldh [rSVBK], a ; (ld and ldh leave the flags alone)
+	jmp PopBCDEHL
 DexGrid_IsSeen:
 ; nz if species a is seen. Preserves bc, de, hl.
 	push hl
@@ -1084,32 +1160,39 @@ DexGrid_DrawPatches:
 	jmp CopyBytes
 
 DexGrid_BuildCellCache:
-; wDexGridCellMon / wDexGridCellFlags for the 15 visible cells.
+; wDexGridCellMon (16-bit indexes) / wDexGridCellFlags for the 15 visible
+; cells. Allocates no species IDs.
 	xor a
 .loop
 	ld [wDexGridCell], a
-	call DexGrid_GetCellSpecies
-	ld b, a
-	ld c, 0
-	and a
+	call DexGrid_GetCellIndex
+	ld d, 0
 	jr z, .store
-	call DexGrid_IsSeen
+	call DexGrid_IndexSeen
 	jr z, .store
-	set DEXGRID_SEEN_F, c
-	ld a, b
-	call DexGrid_IsCaught
+	set DEXGRID_SEEN_F, d
+	call DexGrid_IndexCaught
 	jr z, .store
-	set DEXGRID_CAUGHT_F, c
+	set DEXGRID_CAUGHT_F, d
 .store
 	ld a, [wDexGridCell]
-	ld e, a
-	ld d, 0
-	ld hl, wDexGridCellMon
+	ld l, a
+	ld h, 0
+	push hl
+	add hl, hl
+	push de
+	ld de, wDexGridCellMon
 	add hl, de
-	ld [hl], b
-	ld hl, wDexGridCellFlags
-	add hl, de
+	pop de
 	ld [hl], c
+	inc hl
+	ld [hl], b
+	pop hl
+	push de
+	ld de, wDexGridCellFlags
+	add hl, de
+	pop de
+	ld [hl], d
 	ld a, [wDexGridCell]
 	inc a
 	cp DEXGRID_CELLS
@@ -1117,9 +1200,9 @@ DexGrid_BuildCellCache:
 	ret
 
 DexGrid_CellInfo:
-; a = cell -> a = species (0 if none), c = flags. Preserves b, de, hl.
+; a = cell -> de = species index (0 if none), c = flags, z if none.
+; Preserves b, hl.
 	push hl
-	push de
 	ld e, a
 	ld d, 0
 	ld hl, wDexGridCellFlags
@@ -1127,8 +1210,11 @@ DexGrid_CellInfo:
 	ld c, [hl]
 	ld hl, wDexGridCellMon
 	add hl, de
-	ld a, [hl]
-	pop de
+	add hl, de
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	or d
 	pop hl
 	ret
 
@@ -1740,7 +1826,10 @@ DexGrid_DrawTop:
 	ld a, DEXGRID_TOP_W
 	call DexGrid_SetCanvas
 	ld a, [wDexGridSpecies]
-	call DexGrid_NumberString
+	call GetPokemonIndexFromID
+	ld b, h
+	ld c, l
+	call DexGrid_NumberString16 ; the index: its dex number
 	ld hl, wDexGridNumBuf
 	lb de, 92 - DEXGRID_TOP_X, 0
 	ld c, 3
@@ -1960,9 +2049,11 @@ DexGrid_RenderStrips:
 	add c ; row * 5
 	add b
 	call DexGrid_CellInfo
-	and a
 	jr z, .next_col
+	ld a, e
 	ld [wDexGridCellSpecies], a
+	ld a, d
+	ld [wDexGridCellSpecies + 1], a
 	ld b, 1 ; gray
 	bit DEXGRID_SEEN_F, c
 	jr z, .got_color
@@ -1978,7 +2069,10 @@ DexGrid_RenderStrips:
 	ld a, b
 	ld [wDexGridColor], a
 	ld a, [wDexGridCellSpecies]
-	call DexGrid_NumberString
+	ld c, a
+	ld a, [wDexGridCellSpecies + 1]
+	ld b, a
+	call DexGrid_NumberString16 ; the index: its dex number
 	call DexGrid_CellLeft
 	add 28
 	ld d, a
@@ -2025,15 +2119,12 @@ DexGrid_CellLeft:
 	ret
 
 DexGrid_CursorCell:
-; a = cell of the cursor (0-14). Clobbers b.
-	ld a, [wDexGridTopRow]
-	ld b, a
-	add a
-	add a
-	add b
-	ld b, a
+; a = cell of the cursor (0-14): its position less the top-left cell's.
+	push hl
+	call DexGrid_GetTopPosition
 	ld a, [wDexGridIndex]
-	sub b
+	sub l ; the low bytes suffice: they differ by below 15
+	pop hl
 	ret
 
 DexGrid_DrawScrollbar:
@@ -2561,12 +2652,12 @@ DexGrid_LoadIcons:
 	call DexGrid_CellInfo
 	bit DEXGRID_SEEN_F, c
 	jr z, .next
-	ld [wDexGridCellSpecies], a
 	; source: the mini (3-byte table entries: bank, pointer)
-	ld a, [wDexGridCellSpecies]
+	ld h, d
+	ld l, e
 	ld de, MiniIconPointers + 3 ; entries start at 0: index the second one
 	ld bc, 3
-	call GetSpeciesTableEntry ; by the species' 16-bit index
+	call GetIndexedTableEntry
 	ld a, BANK(MiniIconPointers)
 	push hl
 	call GetFarByte
@@ -2748,6 +2839,8 @@ DexGrid_LoadIconPals:
 	bit DEXGRID_SEEN_F, c
 	jr z, .next
 	push bc
+	ld h, d
+	ld l, e
 	ld e, DEXGRID_SCRATCH_OBJ_PAL
 	newfarcall LoadDexMiniPalette
 	pop bc

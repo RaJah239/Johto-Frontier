@@ -781,14 +781,14 @@ ENDU
 UNION
 ; pokedex
 wPokedexDataStart::
-wDexListingScrollOffset:: db ; offset of the first displayed entry from the start
+wDexListingScrollOffset:: dw ; offset of the first displayed entry from the start
 wDexListingCursor:: db ; Dex cursor
-wDexListingEnd:: db ; Last mon to display
+wDexListingEnd:: dw ; number of entries in the list
 wDexListingHeight:: db ; number of entries displayed at once in the dex listing
 wCurDexMode:: db ; Pokedex Mode
 wDexSearchMonType1:: db ; first type to search
 wDexSearchMonType2:: db ; second type to search
-wDexSearchResultCount:: db
+wDexSearchResultCount:: dw
 wDexArrowCursorPosIndex:: db
 wDexArrowCursorDelayCounter:: db
 wDexArrowCursorBlinkCounter:: db
@@ -797,10 +797,10 @@ wUnlockedUnownMode:: db
 wDexCurUnownIndex:: db
 wDexUnownCount:: db
 wDexConvertedMonType:: db ; mon type converted from dex search mon type
-wDexListingScrollOffsetBackup:: db
+wDexListingScrollOffsetBackup:: dw
 wDexListingCursorBackup:: db
 wBackupDexListingCursor:: db
-wBackupDexListingPage:: db
+wBackupDexListingPage:: dw
 wDexCurLocation:: db
 wDexListingNumber:: dw ; big-endian, for PrintNum
 if DEF(_CRYSTAL11)
@@ -3758,7 +3758,7 @@ wNumSetBitsWord:: dw ; CountSetBits' count, big-endian (for PrintNum)
 ; wSoundEngineBackup uses without reserving it)
 SECTION "Pokedex Grid State", WRAMX[$d780], BANK[5]
 
-wDexGridIndex:: db
+wDexGridIndex:: dw ; list position of the cursor
 wDexGridTopRow:: db
 wDexGridPrevTopRow:: db
 wDexGridSpecies:: db
@@ -3774,7 +3774,7 @@ wDexGridGlyph:: ds 8
 wDexGridNumBuf:: ds 4
 wDexGridCell:: db
 wDexGridCellCol:: db
-wDexGridCellSpecies:: db
+wDexGridCellSpecies:: dw ; 16-bit index
 wDexGridCursorRow:: db
 wDexGridStripRow:: db
 wDexGridT0:: db
@@ -3784,7 +3784,7 @@ wDexGridOverlayPal:: ds 5
 wDexGridTmp:: ds 2
 wDexGridMapOffset:: dw
 wDexGridName:: ds MON_NAME_LENGTH
-wDexGridCellMon:: ds 15
+wDexGridCellMon:: ds 15 * 2 ; 16-bit indexes (0: none)
 wDexGridCellFlags:: ds 15 ; DEXGRID_SEEN_F, DEXGRID_CAUGHT_F
 wDexGridOldCursorRow:: db
 wDexGridOldT0:: db

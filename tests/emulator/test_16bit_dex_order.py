@@ -36,10 +36,10 @@ def dex_order(game):
 def order(game, mode, seen):
     regs = game.call("Pokedex_OrderMonsByMode", limit=600,
                      writes={"wCurDexMode": bytes([mode]), "wPokedexSeen": seen},
-                     reads=[("wDexListingEnd", 1)])
+                     reads=[("wDexListingEnd", 2)])
     entries = dex_order(game)
     assert not any(entries[NUM_POKEMON:])
-    return entries[:NUM_POKEMON], regs["wDexListingEnd"][0]
+    return entries[:NUM_POKEMON], int.from_bytes(regs["wDexListingEnd"], "little")
 
 
 @pytest.mark.parametrize("mode,label", [(NEW, "NewPokedexOrder"), (ABC, "AlphabeticalPokedexOrder")])
@@ -71,14 +71,14 @@ def test_selected_mon_and_search_result(game):
     """Pokedex_GetSelectedMon reads an entry; Pokedex_AddSearchResult appends one once."""
     order(game, OLD, bytes([0xFF] * 32))
     regs = game.call("Pokedex_GetSelectedMon", reads=[("wTempSpecies", 1)],
-                     writes={"wDexListingCursor": bytes([3]), "wDexListingScrollOffset": bytes([200])})
+                     writes={"wDexListingCursor": bytes([3]), "wDexListingScrollOffset": bytes([200, 0])})
     assert regs["wTempSpecies"][0] == 204
-    game.call("Pokedex_AddSearchResult", B=0, C=150, writes={"wDexSearchResultCount": bytes([0])})
-    regs = game.call("Pokedex_AddSearchResult", B=0, C=150, reads=[("wDexSearchResultCount", 1)])
-    assert regs["wDexSearchResultCount"][0] == 1
+    game.call("Pokedex_AddSearchResult", B=0, C=150, writes={"wDexSearchResultCount": bytes(2)})
+    regs = game.call("Pokedex_AddSearchResult", B=0, C=150, reads=[("wDexSearchResultCount", 2)])
+    assert int.from_bytes(regs["wDexSearchResultCount"], "little") == 1
     # an index past 255 is told apart from one sharing its low byte
-    regs = game.call("Pokedex_AddSearchResult", B=1, C=150, reads=[("wDexSearchResultCount", 1)])
-    assert regs["wDexSearchResultCount"][0] == 2
+    regs = game.call("Pokedex_AddSearchResult", B=1, C=150, reads=[("wDexSearchResultCount", 2)])
+    assert int.from_bytes(regs["wDexSearchResultCount"], "little") == 2
     assert dex_order(game)[:2] == [150, 0x196]
 
 
@@ -116,10 +116,10 @@ def test_type_search_keeps_seen_mons_of_the_type(game):
     search = 1  # the search menu's first type
     wanted = mem[bank, table + search - 1]
     regs = game.call("Pokedex_SearchForMons.Search", A=search, limit=600,
-                     writes={"wPokedexSeen": bytes(seen)}, reads=[("wDexSearchResultCount", 1)])
+                     writes={"wPokedexSeen": bytes(seen)}, reads=[("wDexSearchResultCount", 2)])
     want = [s for s in range(1, NUM_POKEMON + 1, 2) if wanted in types[s]]
     assert want
-    assert regs["wDexSearchResultCount"][0] == len(want)
+    assert int.from_bytes(regs["wDexSearchResultCount"], "little") == len(want)
     assert dex_order(game)[:NUM_POKEMON] == want + [0] * (NUM_POKEMON - len(want))
 
 @pytest.mark.parametrize("species", [1, 25, 200, NUM_POKEMON])

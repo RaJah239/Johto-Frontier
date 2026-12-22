@@ -122,6 +122,7 @@ Pokedex_DirectEntry::
 
 	xor a
 	ld [wDexListingScrollOffset], a
+	ld [wDexListingScrollOffset + 1], a
 	ld [wDexListingCursor], a
 
 	ld a, [wCurPartySpecies]
@@ -181,66 +182,110 @@ Pokedex_CheckUnlockedUnownMode:
 	ret
 
 Pokedex_InitCursorPosition:
-; Find species [wPrevDexEntry] in the list by its 16-bit index.
+; Show species [wPrevDexEntry] in the list, found by its 16-bit index. If the
+; list does not hold it, the list stays at its start.
 	ld a, [wPrevDexEntry]
 	and a
 	ret z
 	call GetPokemonIndexFromID
 	ld d, h
 	ld e, l ; de = index to find (EGG's matches no entry)
-	ld hl, wPokedexOrder
-	ld a, [wDexListingEnd]
-	cp $8
-	jr c, .only_one_page
-
-	sub $7
-.loop1
-	push af
+	ld hl, 0 ; list position
+.loop
+	call Pokedex_CpListingEnd
+	ret nc
+	push hl
+	add hl, hl
+	ld bc, wPokedexOrder
+	add hl, bc
 	call Pokedex_ReadOrderIndex
-	pop af
-	call .IsTarget
-	ret z
-	inc hl
-	inc hl
-	push hl
-	ld hl, wDexListingScrollOffset
-	inc [hl]
 	pop hl
-	dec a
-	jr nz, .loop1
-
-.only_one_page
-	ld a, $7
-.loop2
-	push af
-	call Pokedex_ReadOrderIndex
-	pop af
-	call .IsTarget
-	ret z
-	inc hl
-	inc hl
-	push hl
-	ld hl, wDexListingCursor
-	inc [hl]
-	pop hl
-	dec a
-	jr nz, .loop2
-
-.done
-	ret
-
-.IsTarget:
-; z if bc = de. Preserves a, bc, de, hl.
-	push hl
-	ld h, a
 	ld a, c
 	cp e
-	jr nz, .not_target
+	jr nz, .next
 	ld a, b
 	cp d
-.not_target
+	jr z, Pokedex_SetListingPosition
+.next
+	inc hl
+	jr .loop
+
+Pokedex_SetListingPosition::
+; Set the scroll offset and cursor of a 7-row listing so that list position hl
+; is shown: at the top of the page, or lower on the last page.
+	ld b, h
+	ld c, l
+	ld d, 7
+	call Pokedex_GetMaxScroll
+	jr c, .one_page
+	; hl = the highest scroll offset
+	ld a, c
+	sub l
+	ld a, b
+	sbc h
+	jr nc, .last_page
+	ld h, b
+	ld l, c
+	call Pokedex_SetScroll
+	xor a
+	ld [wDexListingCursor], a
+	ret
+
+.last_page
+	call Pokedex_SetScroll
+	ld a, c
+	sub l
+	ld [wDexListingCursor], a
+	ret
+
+.one_page
+	ld hl, 0
+	call Pokedex_SetScroll
+	ld a, c
+	ld [wDexListingCursor], a
+	ret
+
+Pokedex_GetScroll:
+; hl = [wDexListingScrollOffset]. Preserves bc, de.
+	ld hl, wDexListingScrollOffset
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ret
+
+Pokedex_SetScroll:
+; [wDexListingScrollOffset] = hl. Preserves bc, de, hl.
+	ld a, l
+	ld [wDexListingScrollOffset], a
 	ld a, h
-	pop hl
+	ld [wDexListingScrollOffset + 1], a
+	ret
+
+Pokedex_GetMaxScroll:
+; hl = [wDexListingEnd] - d (the highest scroll offset for d rows), carry if
+; negative. Preserves bc, de.
+	ld hl, wDexListingEnd
+	ld a, [hli]
+	ld h, [hl]
+	sub d
+	ld l, a
+	ld a, h
+	sbc 0
+	ld h, a
+	ret
+
+Pokedex_CpListingEnd::
+; carry if hl < [wDexListingEnd]. Preserves bc, de, hl.
+	push de
+	ld a, [wDexListingEnd]
+	ld e, a
+	ld a, [wDexListingEnd + 1]
+	ld d, a
+	ld a, l
+	sub e
+	ld a, h
+	sbc d
+	pop de
 	ret
 
 Pokedex_GetLandmark:
@@ -1282,6 +1327,7 @@ Pokedex_UpdateOptionScreen:
 	call Pokedex_DisplayChangingModesMessage
 	xor a
 	ld [wDexListingScrollOffset], a
+	ld [wDexListingScrollOffset + 1], a
 	ld [wDexListingCursor], a
 	call Pokedex_InitCursorPosition
 
@@ -1364,8 +1410,9 @@ Pokedex_UpdateSearchScreen:
 	ld a, DEXSEARCH_SOURCE_TYPE
 	ld [wDexConvertedMonType], a
 	call Pokedex_SearchForMons
-	ld a, [wDexSearchResultCount]
-	and a
+	ld hl, wDexSearchResultCount
+	ld a, [hli]
+	or [hl]
 	jr nz, .show_search_results
 
 ; No mon with matching types was found.
@@ -1382,8 +1429,9 @@ Pokedex_UpdateSearchScreen:
 	call Pokedex_SearchCurrentAreaMons
 	ld a, DEXSEARCH_SOURCE_CURRENT_AREA
 	ld [wDexConvertedMonType], a
-	ld a, [wDexSearchResultCount]
-	and a
+	ld hl, wDexSearchResultCount
+	ld a, [hli]
+	or [hl]
 	jr nz, .show_search_results
 
 ; No mon in the current area was found.
@@ -1397,15 +1445,23 @@ Pokedex_UpdateSearchScreen:
 	jmp WaitBGMap
 
 .show_search_results
+	; the results are the list; back up the listing position
+	ld a, [wDexSearchResultCount]
 	ld [wDexListingEnd], a
-	ld a, [wDexListingScrollOffset]
+	ld a, [wDexSearchResultCount + 1]
+	ld [wDexListingEnd + 1], a
+	call Pokedex_GetScroll
+	ld a, l
 	ld [wDexListingScrollOffsetBackup], a
+	ld a, h
+	ld [wDexListingScrollOffsetBackup + 1], a
 	ld a, [wDexListingCursor]
 	ld [wDexListingCursorBackup], a
 	ld a, [wPrevDexEntry]
 	ld [wPrevDexEntryBackup], a
 	xor a
 	ld [wDexListingScrollOffset], a
+	ld [wDexListingScrollOffset + 1], a
 	ld [wDexListingCursor], a
 	call Pokedex_BlackOutBG
 	ld a, DEXSTATE_SEARCH_RESULTS_SCR
@@ -1484,8 +1540,11 @@ Pokedex_UpdateSearchResultsScreen:
 	ret
 
 .return_to_search_screen
-	ld a, [wDexListingScrollOffsetBackup]
-	ld [wDexListingScrollOffset], a
+	ld hl, wDexListingScrollOffsetBackup
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	call Pokedex_SetScroll
 	ld a, [wDexListingCursorBackup]
 	ld [wDexListingCursor], a
 	ld a, [wPrevDexEntryBackup]
@@ -1638,8 +1697,11 @@ Pokedex_NextOrPreviousDexEntry:
 	ret nz ; (nc) opened from the party menu: stay on this entry
 	ld a, [wDexListingCursor]
 	ld [wBackupDexListingCursor], a
-	ld a, [wDexListingScrollOffset]
+	call Pokedex_GetScroll
+	ld a, l
 	ld [wBackupDexListingPage], a
+	ld a, h
+	ld [wBackupDexListingPage + 1], a
 	ld hl, hJoyLast
 	ld a, [hl]
 	and D_UP
@@ -1653,8 +1715,6 @@ Pokedex_NextOrPreviousDexEntry:
 .up
 	ld a, [wDexListingHeight]
 	ld d, a
-	ld a, [wDexListingEnd]
-	ld e, a
 	call Pokedex_ListingMoveCursorUp
 	jr nc, .nope
 	call Pokedex_GetSelectedMon
@@ -1665,8 +1725,6 @@ Pokedex_NextOrPreviousDexEntry:
 .down
 	ld a, [wDexListingHeight]
 	ld d, a
-	ld a, [wDexListingEnd]
-	ld e, a
 	call Pokedex_ListingMoveCursorDown
 	jr nc, .nope
 	call Pokedex_GetSelectedMon
@@ -1680,17 +1738,19 @@ Pokedex_NextOrPreviousDexEntry:
 .nope
 	ld a, [wBackupDexListingCursor]
 	ld [wDexListingCursor], a
-	ld a, [wBackupDexListingPage]
-	ld [wDexListingScrollOffset], a
+	ld hl, wBackupDexListingPage
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	call Pokedex_SetScroll
 	and a
 	ret
 
 Pokedex_ListingHandleDPadInput:
-; Handles D-pad input for a list of Pokémon.
+; Handles D-pad input for a list of Pokémon (d = its height). The list
+; position and length are 16-bit.
 	ld a, [wDexListingHeight]
 	ld d, a
-	ld a, [wDexListingEnd]
-	ld e, a
 	ld hl, hJoyLast
 	ld a, [hl]
 	and D_UP
@@ -1698,9 +1758,16 @@ Pokedex_ListingHandleDPadInput:
 	ld a, [hl]
 	and D_DOWN
 	jr nz, Pokedex_ListingMoveCursorDown
-	ld a, d
-	cp e
-	jr nc, Pokedex_ListingPosStayedSame
+	; paging only if the list is longer than a page
+	push hl
+	call Pokedex_GetMaxScroll
+	jr c, .stay
+	ld a, h
+	or l
+.stay
+	pop hl
+	jr c, Pokedex_ListingPosStayedSame
+	jr z, Pokedex_ListingPosStayedSame
 	ld a, [hl]
 	and D_LEFT
 	jr nz, Pokedex_ListingMoveUpOnePage
@@ -1717,65 +1784,68 @@ Pokedex_ListingMoveCursorUp:
 	dec [hl]
 	jr Pokedex_ListingPosChanged
 .try_scrolling
-	ld hl, wDexListingScrollOffset
-	ld a, [hl]
-	and a
+	call Pokedex_GetScroll
+	ld a, h
+	or l
 	jr z, Pokedex_ListingPosStayedSame
-	dec [hl]
+	dec hl
+	call Pokedex_SetScroll
 	jr Pokedex_ListingPosChanged
 
 Pokedex_ListingMoveCursorDown:
-	ld hl, wDexListingCursor
-	ld a, [hl]
+; stays if the next position is past the list's end
+	call Pokedex_GetScroll
+	ld a, [wDexListingCursor]
 	inc a
-	cp e
+	ld c, a
+	ld b, 0
+	add hl, bc
+	call Pokedex_CpListingEnd
 	jr nc, Pokedex_ListingPosStayedSame
+	ld a, c
 	cp d
 	jr nc, .try_scrolling
-	inc [hl]
+	ld [wDexListingCursor], a
 	jr Pokedex_ListingPosChanged
 .try_scrolling
-	ld hl, wDexListingScrollOffset
-	add [hl]
-	cp e
-	jr nc, Pokedex_ListingPosStayedSame
-	inc [hl]
+	call Pokedex_GetScroll
+	inc hl
+	call Pokedex_SetScroll
 	jr Pokedex_ListingPosChanged
 
 Pokedex_ListingMoveUpOnePage:
-	ld hl, wDexListingScrollOffset
-	ld a, [hl]
-	and a
+	call Pokedex_GetScroll
+	ld a, h
+	or l
 	jr z, Pokedex_ListingPosStayedSame
-	cp d
-	jr nc, .not_near_top
 ; If we're already less than page away from the top, go to the top.
-	xor a
-	ld [hl], a
-	jr Pokedex_ListingPosChanged
-.not_near_top
+	ld a, l
 	sub d
-	ld [hl], a
+	ld l, a
+	ld a, h
+	sbc 0
+	ld h, a
+	jr nc, .set
+	ld hl, 0
+.set
+	call Pokedex_SetScroll
 	jr Pokedex_ListingPosChanged
 
 Pokedex_ListingMoveDownOnePage:
 ; When moving down a page, the return value always report a change in position.
-	ld hl, wDexListingScrollOffset
-	ld a, d
-	add a
-	add [hl]
-	jr c, .near_bottom
-	cp e
-	jr c, .not_near_bottom
-.near_bottom
-	ld a, e
-	sub d
-	ld [hl], a
-	jr Pokedex_ListingPosChanged
-.not_near_bottom
-	ld a, [hl]
-	add d
-	ld [hl], a
+	call Pokedex_GetScroll
+	ld c, d
+	ld b, 0
+	add hl, bc
+	push hl
+	add hl, bc
+	call Pokedex_CpListingEnd
+	pop hl
+	jr c, .set ; not near the bottom: one page down
+; near the bottom: the last page
+	call Pokedex_GetMaxScroll
+.set
+	call Pokedex_SetScroll
 	jr Pokedex_ListingPosChanged
 
 Pokedex_ListingPosStayedSame:
@@ -1785,7 +1855,6 @@ Pokedex_ListingPosStayedSame:
 Pokedex_ListingPosChanged:
 	scf
 	ret
-
 Pokedex_FillColumn:
 ; Fills a column starting at hl, going downwards.
 ; b is the height of the column, and a is the tile it's filled with.
@@ -2059,9 +2128,13 @@ Pokedex_DrawSearchResultsScreenBG:
 	ld de, .AreaTimeLabel
 	call PlaceString
 .print_count
-	ld de, wDexSearchResultCount
+	ld a, [wDexSearchResultCount + 1]
+	ld [wDexListingNumber], a
+	ld a, [wDexSearchResultCount]
+	ld [wDexListingNumber + 1], a
+	ld de, wDexListingNumber
 	hlcoord 1, 16
-	lb bc, 1, 3
+	lb bc, 2, 3
 	call PrintNum
 	hlcoord 8, 0
 	ld [hl], $59
@@ -2370,12 +2443,10 @@ Pokedex_PrintListing:
 	ld a, " "
 	call Pokedex_FillBox
 
-; Load de with wPokedexOrder + [wDexListingScrollOffset]
-	ld a, [wDexListingScrollOffset]
-	ld e, a
-	ld d, 0
-	ld hl, wPokedexOrder
-	add hl, de
+; Load de with wPokedexOrder + 2 * [wDexListingScrollOffset]
+	call Pokedex_GetScroll
+	add hl, hl
+	ld de, wPokedexOrder
 	add hl, de
 	ld e, l
 	ld d, h
@@ -2507,13 +2578,15 @@ Pokedex_GetSelectedMon:
 ; Gets the species of the currently selected Pokémon. This corresponds to the
 ; position of the cursor in the main listing, but this function can be used
 ; on all Pokédex screens.
+	call Pokedex_GetScroll
 	ld a, [wDexListingCursor]
-	ld hl, wDexListingScrollOffset
-	add [hl]
-	ld e, a
-	ld d, 0
-	ld hl, wPokedexOrder
-	add hl, de
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	add hl, hl
+	ld de, wPokedexOrder
 	add hl, de
 	call Pokedex_ReadOrderEntry
 	ld [wTempSpecies], a
@@ -2538,7 +2611,7 @@ Pokedex_ReadOrderEntry::
 	pop hl
 	ret
 
-Pokedex_ReadOrderIndex:
+Pokedex_ReadOrderIndex::
 ; hl = an entry of wPokedexOrder (WRAM bank 3): bc = its 16-bit index (0 if
 ; empty), and z if it is 0. Preserves de, hl.
 	ldh a, [rSVBK]
@@ -2680,6 +2753,8 @@ Pokedex_OrderMonsByMode:
 .foundend
 	ld a, e
 	ld [wDexListingEnd], a
+	ld a, d
+	ld [wDexListingEnd + 1], a
 	ret
 
 Pokedex_ABCMode:
@@ -2708,6 +2783,8 @@ Pokedex_ABCMode:
 	rr l
 	ld a, l
 	ld [wDexListingEnd], a
+	ld a, h
+	ld [wDexListingEnd + 1], a
 	ret
 
 INCLUDE "data/pokemon/dex_order_alpha.asm"
@@ -2955,6 +3032,7 @@ Pokedex_SearchForMons:
 ; Keep the seen mons of that type, by index (no species ID is allocated).
 	xor a
 	ld [wDexSearchResultCount], a
+	ld [wDexSearchResultCount + 1], a
 	ld hl, wPokedexOrder
 	ld de, wPokedexOrder
 .loop
@@ -2971,9 +3049,7 @@ Pokedex_SearchForMons:
 	ld d, h
 	ld e, l
 	pop hl
-	ld a, [wDexSearchResultCount]
-	inc a
-	ld [wDexSearchResultCount], a
+	call Pokedex_IncSearchResultCount
 
 .next_mon
 	inc hl
@@ -2987,12 +3063,7 @@ Pokedex_SearchForMons:
 	; fallthrough
 
 Pokedex_ClearRemainingSearchResults:
-	ld a, [wDexSearchResultCount]
-	ld l, a
-	ld h, 0
-	add hl, hl
-	ld bc, wPokedexOrder
-	add hl, bc
+	call Pokedex_GetSearchResultsEnd
 	ld bc, 0
 .zero_remaining_mons
 	ld a, l
@@ -3004,6 +3075,29 @@ Pokedex_ClearRemainingSearchResults:
 .zero
 	call Pokedex_WriteOrderIndex
 	jr .zero_remaining_mons
+
+Pokedex_GetSearchResultsEnd:
+; hl = wPokedexOrder + 2 * [wDexSearchResultCount] (past the last result)
+	ld hl, wDexSearchResultCount
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	add hl, hl
+	ld bc, wPokedexOrder
+	add hl, bc
+	ret
+
+Pokedex_IncSearchResultCount:
+; Preserves bc, de, hl.
+	push hl
+	ld hl, wDexSearchResultCount
+	inc [hl]
+	jr nz, .done
+	inc hl
+	inc [hl]
+.done
+	pop hl
+	ret
 
 Pokedex_IndexHasSearchType:
 ; z if species index bc has type [wDexConvertedMonType], read from its base
@@ -3028,6 +3122,7 @@ Pokedex_IndexHasSearchType:
 Pokedex_SearchCurrentAreaMons:
 	xor a
 	ld [wDexSearchResultCount], a
+	ld [wDexSearchResultCount + 1], a
 	call Pokedex_SearchCurrentArea_GetSectionFlags
 	bit 0, a
 	call nz, .AddGrassMons
@@ -3096,37 +3191,34 @@ Pokedex_AddSearchResult:
 ; Append species index bc to the results unless they already hold it.
 	ld d, b
 	ld e, c
-	ld a, [wDexSearchResultCount]
-	ld hl, wPokedexOrder
+	push de
+	call Pokedex_GetSearchResultsEnd
+	pop de
 .loop
-	and a
+	ld a, l
+	cp LOW(wPokedexOrder)
+	jr nz, .check
+	ld a, h
+	cp HIGH(wPokedexOrder)
 	jr z, .append
-	dec a
-	push af
+.check
+	dec hl
+	dec hl
 	call Pokedex_ReadOrderIndex
-	inc hl
-	inc hl
 	ld a, c
-	sub e
-	ld c, a
+	cp e
+	jr nz, .loop
 	ld a, b
-	sbc d
-	or c
-	jr z, .found
-	pop af
-	jr .loop
-
-.found
-	pop af
+	cp d
+	jr nz, .loop
 	ret
 
 .append
-	ld b, d
-	ld c, e
+	push de
+	call Pokedex_GetSearchResultsEnd
+	pop bc
 	call Pokedex_WriteOrderIndex
-	ld hl, wDexSearchResultCount
-	inc [hl]
-	ret
+	jmp Pokedex_IncSearchResultCount
 
 Pokedex_SearchCurrentArea_GetSectionFlags:
 ; bit 0 = grass, bit 1 = surf
