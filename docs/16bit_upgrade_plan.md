@@ -314,12 +314,12 @@ the 2026-12-21 build (252 species).
 |---|---|---|
 | ROM size | 2 MB MBC3 (`-m 0x10`, 128 banks), 447 KB free in total | About 2.5 KB of ROM per species (pics 1.4 KB, follower 0.35 KB, minis, icons, anims, dex entry, base data, learnset). 2 MB holds about 420 species, so about 350 fits. Only past about 420 would the game need a 4 MB ROM (MBC30 keeps the RTC; MBC5 needs a software clock): decide then, not now |
 | `ID16_IDENTITY` | On: ID = low byte of index, so at most 253 species | Off. Possible only after every site that compares or loops by ID is converted (Phases 4-6 plus the loop audit below) |
-| `BaseData` / `PokemonNames` | Share bank `$14`, 5 bytes free | Bank `$14` is full now: base data (about 30 bytes each) and names (10 bytes each) must move to their own banks (about 10.5 KB and 3.5 KB at 350). Do this in the engine work, so adding species needs no layout change. `GetSpeciesTableEntry` already takes any bank |
+| `BaseData` / `PokemonNames` | Own sections, pinned in layout.link to banks `$76` ("Base Data") and `$7a` ("Pokemon Names"), which were empty | Done. Base data (about 30 bytes each) and names (10 bytes each) fit about 540 and 1600 species in a bank, so adding species needs no layout change. Every reader uses `BANK(BaseData)` / `BANK(PokemonNames)`; bank `$14` keeps its code |
 | Pokédex flags | 512 flags each since Phase 5; `PokedexFlagAction` takes the 16-bit index in bc | Done |
-| `wMonPalOverrideSlots` | `NUM_POKEMON + 1` bytes in WRAM bank 5 (`$15` free) | A byte per species will not fit past 255. Replace it with a short list of (index, slot) pairs, sized by the number of saved overrides |
+| `wMonPalOverrideSlots` | Gone: `FindMonPalOverride` scans the saved entries by 16-bit index | Done |
 | `wPokedexOrder` | 16-bit, 512 entries in WRAM bank 3 | Done (`MAX_DEX_ORDER_LENGTH`) |
-| Pokédex cursor, scroll, list end, seen/caught counts | Bytes | Words (counts past 255; list positions past 255) |
-| Mon conversion table | `MON_TABLE_ENTRIES` = 100 live IDs, 30 locked | Enough for play (party, box view, battle); check that the Pokédex list and grid read indexes only and never allocate an ID per visible entry |
+| Pokédex cursor, scroll, list end, seen/caught counts | Words (`wNumSetBitsWord`, list and grid positions; the 0-7 cursor and the grid's top row stay bytes) | Done |
+| Mon conversion table | `MON_TABLE_ENTRIES` = 100 live IDs, 30 locked | Enough for play (party, box view, battle). The Pokédex list and the grid's cells read indexes and allocate no ID per entry (the cursor's mon gets one). Garbage collection also scans the battle's working species and move fields, so no mon or move in battle loses its ID |
 
 ### Species loop and bound audit (new step, before identity is turned off)
 
@@ -351,14 +351,28 @@ ID only when a routine needs one), or compare the index:
   indexes; they allocate no IDs (they used to allocate one per species). Names come from
   `PokemonNames` by index; the old-mode number is the index.
 - `custom_teams.asm` already checks the index; `intro_menu.asm` needed only the count.
+- Pokédex list and grid positions are little-endian words: `wDexListingEnd`,
+  `wDexListingScrollOffset`, its backups, `wBackupDexListingPage`, `wDexSearchResultCount` and
+  `wDexGridIndex`. `Pokedex_SetListingPosition` places the 7-row listing at a position; the grid
+  divides by 5 in 16 bits (`DexGrid_DivMod5Word`). `wDexGridTopRow` stays a byte (103 rows at
+  most). Tests: test_16bit_dex_positions.py.
+- `wCurPartySpecies` and other working variables stay 8-bit IDs, as `wScriptVar` does; only
+  saved fields hold indexes.
 
-Still to do in this step:
-
-- Widen `wDexListingEnd`, `wDexListingScrollOffset` (and their backups, `wBackupDexListingPage`)
-  and `wDexSearchResultCount` to words, in pokedex.asm and pokedex_grid.asm (`wDexGridIndex`,
-  the cell maths, `DexGrid_GetListSpecies`). The grid still gets an ID per drawn cell through
-  `Pokedex_ReadOrderEntry`; make it read indexes.
-- `wDexTrackerSpecies` is a saved species ID: store the index.
+- The grid's cells keep indexes (`wDexGridCellMon`, 15 words): seen/caught flags, minis
+  (`GetIndexedTableEntry`), palettes (`GetMonPalettePointerByIndex`, `FindMonPalOverrideByIndex`)
+  and numbers by index. Only the cursor's mon (`wDexGridSpecies`) gets an ID.
+- Saved species fields hold the little-endian index (0: none): `wDexTrackerSpecies`,
+  `wLastKOWildSpecies` (Dex Lock) and `wPokepicWildSpecies`, through `StoreSpeciesIndex` and
+  `CompareSpeciesIndex` (ROMX, `newfarcall`). Tests: test_16bit_saved_species.py.
+- Battle IDs: rather than spend lock slots, garbage collection scans the battle's working
+  species (`wTempEnemyMonSpecies`, `wTempBattleMonSpecies`, `wTempWildMonSpecies`,
+  `wCurPartySpecies`, `wCurSpecies`, `wTempSpecies`, `wAIProtectMon`) and moves
+  (`wBattleLastEnemyMove`, the switch-in saved move structs, `wMagicBounceSavedMove`,
+  `wCurMove`) besides the party structs it already scanned. Tests: test_16bit_id_gc.py.
+- Tests use indexes: the harness's `read`/`write` (and `call`'s writes) convert species and move
+  fields (`SPECIES_FIELDS`, `MOVE_FIELDS`) when identity is off; `mon_id`/`move_id`/
+  `mon_index`/`move_index` convert register values; `read_raw`/`write_raw` see IDs.
 
 ### Order of work
 
@@ -367,7 +381,7 @@ Still to do in this step:
 3. Phase 6 (link, Mystery Gift, sentinels). `EGG` stays the reserved ID `$fe` (index `$fffe`).
 4. Turn `ID16_IDENTITY` off. The suite must pass with no content change.
 5. Phase 7 proof with a placeholder species at index 300.
-6. Move `BaseData` and `PokemonNames` into their own banks.
+6. Move `BaseData` and `PokemonNames` into their own banks (done: `$76`, `$7a`).
 7. Content work (new species) as a separate project. Move to a 4 MB ROM only if the count goes past about 420.
 
 ## Rough effort split
