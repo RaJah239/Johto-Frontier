@@ -181,47 +181,66 @@ Pokedex_CheckUnlockedUnownMode:
 	ret
 
 Pokedex_InitCursorPosition:
-	ld hl, wPokedexOrder
+; Find species [wPrevDexEntry] in the list by its 16-bit index.
 	ld a, [wPrevDexEntry]
 	and a
 	ret z
-	cp NUM_POKEMON + 1
-	ret nc
-
-	ld b, a
+	call GetPokemonIndexFromID
+	ld d, h
+	ld e, l ; de = index to find (EGG's matches no entry)
+	ld hl, wPokedexOrder
 	ld a, [wDexListingEnd]
 	cp $8
 	jr c, .only_one_page
 
 	sub $7
-	ld c, a
 .loop1
-	call Pokedex_ReadOrderEntry
-	cp b
+	push af
+	call Pokedex_ReadOrderIndex
+	pop af
+	call .IsTarget
 	ret z
 	inc hl
 	inc hl
-	ld a, [wDexListingScrollOffset]
-	inc a
-	ld [wDexListingScrollOffset], a
-	dec c
+	push hl
+	ld hl, wDexListingScrollOffset
+	inc [hl]
+	pop hl
+	dec a
 	jr nz, .loop1
 
 .only_one_page
-	ld c, $7
+	ld a, $7
 .loop2
-	call Pokedex_ReadOrderEntry
-	cp b
+	push af
+	call Pokedex_ReadOrderIndex
+	pop af
+	call .IsTarget
 	ret z
 	inc hl
 	inc hl
-	ld a, [wDexListingCursor]
-	inc a
-	ld [wDexListingCursor], a
-	dec c
+	push hl
+	ld hl, wDexListingCursor
+	inc [hl]
+	pop hl
+	dec a
 	jr nz, .loop2
 
 .done
+	ret
+
+.IsTarget:
+; z if bc = de. Preserves a, bc, de, hl.
+	push hl
+	ld h, a
+	ld a, c
+	cp e
+	jr nz, .not_target
+	ld a, b
+	cp d
+.not_target
+	ld a, h
+	pop hl
 	ret
 
 Pokedex_GetLandmark:
@@ -2367,13 +2386,11 @@ Pokedex_PrintListing:
 	push hl
 	ld h, d
 	ld l, e
-	call Pokedex_ReadOrderEntry
+	call Pokedex_ReadOrderIndex
 	pop hl
-	ld [wTempSpecies], a ; also sets wNamedObjectIndex
-	assert wTempSpecies == wNamedObjectIndex
 	push de
 	push hl
-	call .PrintEntry
+	call nz, .PrintEntry
 	pop hl
 	ld de, 2 * SCREEN_WIDTH
 	add hl, de
@@ -2386,35 +2403,58 @@ Pokedex_PrintListing:
 	jmp Pokedex_LoadSelectedMonTiles
 
 .PrintEntry:
-; Prints one entry in the list of Pokémon on the main Pokédex screen.
-	and a
-	ret z
+; Prints entry bc (a 16-bit species index) of the list on the main Pokédex
+; screen. Works on the index alone: no species ID is allocated.
 	call Pokedex_PrintNumberIfOldMode
 	call Pokedex_PlaceDefaultStringIfNotSeen
 	ret c
 	call Pokedex_PlaceCaughtSymbolIfCaught
 	push hl
-	call GetPokemonName
+	call Pokedex_GetIndexName
 	pop hl
 	jmp PlaceString
 
+Pokedex_GetIndexName:
+; de = wStringBuffer1 = the name of species index bc. Preserves bc.
+	push bc
+	ld h, b
+	ld l, c
+	ld de, PokemonNames
+	ld bc, MON_NAME_LENGTH - 1
+	call GetIndexedTableEntry
+	ld de, wStringBuffer1
+	ld a, BANK(PokemonNames)
+	call FarCopyBytes
+	ld a, "@"
+	ld [wStringBuffer1 + MON_NAME_LENGTH - 1], a
+	ld de, wStringBuffer1
+	pop bc
+	ret
+
 Pokedex_PrintNumberIfOldMode:
+; the number of species index bc. Preserves bc, hl.
 	ld a, [wCurDexMode]
 	cp DEXMODE_OLD
 	ret nz
 
 .printnum
+	ld a, b
+	ld [wDexListingNumber], a
+	ld a, c
+	ld [wDexListingNumber + 1], a
+	push bc
 	push hl
 	ld de, -SCREEN_WIDTH
 	add hl, de
-	ld de, wTempSpecies
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
+	ld de, wDexListingNumber
+	lb bc, PRINTNUM_LEADINGZEROS | 2, 3
 	call PrintNum
 	pop hl
+	pop bc
 	ret
 
 Pokedex_PlaceCaughtSymbolIfCaught:
-	call Pokedex_CheckCaught
+	call Pokedex_IndexCaught
 	jr nz, .place_caught_symbol
 	inc hl
 	ret
@@ -2425,7 +2465,7 @@ Pokedex_PlaceCaughtSymbolIfCaught:
 	ret
 
 Pokedex_PlaceDefaultStringIfNotSeen:
-	call Pokedex_CheckSeen
+	call Pokedex_IndexSeen
 	ret nz
 	ld a, [wDexConvertedMonType]
 	cp DEXSEARCH_SOURCE_CURRENT_AREA
@@ -2498,32 +2538,54 @@ Pokedex_ReadOrderEntry::
 	pop hl
 	ret
 
-Pokedex_WriteOrderEntry:
-; a = species ID (0 to clear): store its 16-bit index at hl in wPokedexOrder,
-; then hl += 2. Preserves bc, de.
-	push de
-	ld d, a
-	ld e, a ; 0 stays 0
-	and a
-	jr z, .got_index
-	push hl
-	call GetPokemonIndexFromID
-	ld d, h
-	ld e, l
-	pop hl
-.got_index
+Pokedex_ReadOrderIndex:
+; hl = an entry of wPokedexOrder (WRAM bank 3): bc = its 16-bit index (0 if
+; empty), and z if it is 0. Preserves de, hl.
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wPokedexOrder)
 	ldh [rSVBK], a
-	ld a, e
+	ld a, [hli]
+	ld c, a
+	ld a, [hld]
+	ld b, a
+	pop af
+	ldh [rSVBK], a
+	ld a, b
+	or c
+	ret
+
+Pokedex_WriteOrderIndex:
+; Store 16-bit index bc (0 to clear) at hl in wPokedexOrder, then hl += 2.
+; Preserves bc, de.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPokedexOrder)
+	ldh [rSVBK], a
+	ld a, c
 	ld [hli], a
-	ld a, d
+	ld a, b
 	ld [hli], a
 	pop af
 	ldh [rSVBK], a
-	pop de
 	ret
+
+Pokedex_IndexCaught:
+; nz if species index bc is caught. Preserves bc, de, hl.
+	push hl
+	ld hl, wPokedexCaught
+	jr Pokedex_IndexFlag
+
+Pokedex_IndexSeen:
+; nz if species index bc is seen. Preserves bc, de, hl.
+	push hl
+	ld hl, wPokedexSeen
+Pokedex_IndexFlag:
+	push de
+	push bc
+	ld d, CHECK_FLAG
+	call PokedexFlagAction
+	jmp PopBCDEHL
 
 Pokedex_ClearOrder:
 	ldh a, [rSVBK]
@@ -2570,93 +2632,81 @@ Pokedex_OrderMonsByMode:
 	dw .OldMode
 	dw Pokedex_ABCMode
 
+; The orders hold 16-bit indexes and are built from them: no species ID is
+; allocated for the list.
 .NewMode:
-	ld de, NewPokedexOrder
-	ld hl, wPokedexOrder
-	ld c, NUM_POKEMON
-.loopnew
-	push hl
-	ld h, d
-	ld l, e
-	call GetSpeciesIDFromHL
-	pop hl
-	inc de ; 16-bit species
-	inc de
-	call Pokedex_WriteOrderEntry
-	dec c
-	jr nz, .loopnew
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPokedexOrder)
+	ldh [rSVBK], a
+	ld hl, NewPokedexOrder
+	ld de, wPokedexOrder
+	ld bc, 2 * NUM_POKEMON
+	call CopyBytes
+	pop af
+	ldh [rSVBK], a
 	jr .FindLastSeen
 
 .OldMode:
 	ld hl, wPokedexOrder
-	ld a, $1
-	ld c, NUM_POKEMON
+	ld bc, 1
 .loopold
-	push af
-	call Pokedex_WriteOrderEntry
-	pop af
-	inc a
-	dec c
+	call Pokedex_WriteOrderIndex
+	inc bc
+	ld a, c
+	cp LOW(NUM_POKEMON + 1)
+	jr nz, .loopold
+	ld a, b
+	cp HIGH(NUM_POKEMON + 1)
 	jr nz, .loopold
 	; fallthrough
 
 .FindLastSeen:
+; the list ends after its last seen mon
 	ld hl, wPokedexOrder + 2 * (NUM_POKEMON - 1)
-	ld d, NUM_POKEMON
-	ld e, d
+	ld de, NUM_POKEMON
 .loopfindend
-	call Pokedex_ReadOrderEntry
+	call Pokedex_ReadOrderIndex
 	dec hl
 	dec hl
-	ld [wTempSpecies], a
-	call Pokedex_CheckSeen
+	call Pokedex_IndexSeen
 	jr nz, .foundend
-	dec d
-	dec e
+	dec de
+	ld a, d
+	or e
 	jr nz, .loopfindend
 .foundend
-	ld a, d
+	ld a, e
 	ld [wDexListingEnd], a
 	ret
 
 Pokedex_ABCMode:
-	xor a
-	ld [wDexListingEnd], a
+; seen mons only, in alphabetical order (the rest stays cleared)
 	ld hl, wPokedexOrder
 	ld de, AlphabeticalPokedexOrder
-	ld c, NUM_POKEMON
 .loop1abc
-	push bc
-	push hl
-	ld h, d
-	ld l, e
-	call GetSpeciesIDFromHL
-	pop hl
-	ld [wTempSpecies], a
-	call Pokedex_CheckSeen
-	jr z, .skipabc
-	ld a, [wTempSpecies]
-	call Pokedex_WriteOrderEntry
-	ld a, [wDexListingEnd]
-	inc a
-	ld [wDexListingEnd], a
-
-.skipabc
-	inc de ; 16-bit species
+	ld a, [de]
 	inc de
-	pop bc
-	dec c
+	ld c, a
+	ld a, [de]
+	inc de
+	ld b, a
+	call Pokedex_IndexSeen
+	call nz, Pokedex_WriteOrderIndex
+	ld a, e
+	cp LOW(AlphabeticalPokedexOrder + 2 * NUM_POKEMON)
 	jr nz, .loop1abc
-	ld a, [wDexListingEnd]
-.loop2abc
-	cp NUM_POKEMON
-	ret z
-	push af
-	xor a
-	call Pokedex_WriteOrderEntry
-	pop af
-	inc a
-	jr .loop2abc
+	ld a, d
+	cp HIGH(AlphabeticalPokedexOrder + 2 * NUM_POKEMON)
+	jr nz, .loop1abc
+	; (hl - wPokedexOrder) / 2 entries
+	ld de, $10000 - wPokedexOrder
+	add hl, de
+	srl h
+	rr l
+	ld a, l
+	ld [wDexListingEnd], a
+	ret
 
 INCLUDE "data/pokemon/dex_order_alpha.asm"
 
@@ -2900,41 +2950,22 @@ Pokedex_SearchForMons:
 	add hl, de
 	ld a, [hl]
 	ld [wDexConvertedMonType], a
-	ld hl, wPokedexOrder
-	ld de, wPokedexOrder
-	ld c, NUM_POKEMON
+; Keep the seen mons of that type, by index (no species ID is allocated).
 	xor a
 	ld [wDexSearchResultCount], a
+	ld hl, wPokedexOrder
+	ld de, wPokedexOrder
 .loop
-	push bc
-	call Pokedex_ReadOrderEntry
-	and a
+	call Pokedex_ReadOrderIndex
 	jr z, .next_mon
-	ld [wTempSpecies], a
-	ld [wCurSpecies], a
-	; call Pokedex_CheckCaught
-	call Pokedex_CheckSeen
+	call Pokedex_IndexSeen
 	jr z, .next_mon
-	push hl
-	push de
-	call GetBaseData
-	pop de
-	pop hl
-	ld a, [wDexConvertedMonType]
-	ld b, a
-	ld a, [wBaseType1]
-	cp b
-	jr z, .match_found
-	ld a, [wBaseType2]
-	cp b
+	call Pokedex_IndexHasSearchType
 	jr nz, .next_mon
-
-.match_found
-	ld a, [wTempSpecies]
 	push hl
 	ld h, d
 	ld l, e
-	call Pokedex_WriteOrderEntry
+	call Pokedex_WriteOrderIndex
 	ld d, h
 	ld e, l
 	pop hl
@@ -2945,29 +2976,52 @@ Pokedex_SearchForMons:
 .next_mon
 	inc hl
 	inc hl
-	pop bc
-	dec c
+	ld a, l
+	cp LOW(wPokedexOrder + 2 * NUM_POKEMON)
 	jr nz, .loop
-
+	ld a, h
+	cp HIGH(wPokedexOrder + 2 * NUM_POKEMON)
+	jr nz, .loop
 	; fallthrough
 
 Pokedex_ClearRemainingSearchResults:
 	ld a, [wDexSearchResultCount]
-	ld e, a
-	ld d, 0
-	ld hl, wPokedexOrder
-	add hl, de
-	add hl, de
-
+	ld l, a
+	ld h, 0
+	add hl, hl
+	ld bc, wPokedexOrder
+	add hl, bc
+	ld bc, 0
 .zero_remaining_mons
-	cp NUM_POKEMON
+	ld a, l
+	cp LOW(wPokedexOrder + 2 * NUM_POKEMON)
+	jr nz, .zero
+	ld a, h
+	cp HIGH(wPokedexOrder + 2 * NUM_POKEMON)
 	ret z
-	push af
-	xor a
-	call Pokedex_WriteOrderEntry
-	pop af
-	inc a
+.zero
+	call Pokedex_WriteOrderIndex
 	jr .zero_remaining_mons
+
+Pokedex_IndexHasSearchType:
+; z if species index bc has type [wDexConvertedMonType], read from its base
+; data. Preserves bc, de, hl.
+	push hl
+	push de
+	push bc
+	ld h, b
+	ld l, c
+	ld de, BaseData + BASE_TYPES
+	ld bc, BASE_DATA_SIZE
+	call GetIndexedTableEntry
+	ld a, BANK(BaseData)
+	call GetFarWord ; l = type 1, h = type 2
+	ld a, [wDexConvertedMonType]
+	cp l
+	jr z, .done
+	cp h
+.done
+	jmp PopBCDEHL
 
 Pokedex_SearchCurrentAreaMons:
 	xor a
@@ -2999,9 +3053,11 @@ Pokedex_SearchCurrentAreaMons:
 .next_grass_mon
 	inc hl ; skip level
 	ld a, BANK(JohtoGrassWildMons)
-	call GetFarSpeciesID
 	push hl
 	push bc
+	call GetFarWord
+	ld b, h
+	ld c, l
 	call Pokedex_AddSearchResult
 	pop bc
 	pop hl
@@ -3020,9 +3076,11 @@ Pokedex_SearchCurrentAreaMons:
 .next_surf_mon
 	inc hl ; skip level
 	ld a, BANK(JohtoWaterWildMons)
-	call GetFarSpeciesID
 	push hl
 	push bc
+	call GetFarWord
+	ld b, h
+	ld c, l
 	call Pokedex_AddSearchResult
 	pop bc
 	pop hl
@@ -3033,28 +3091,39 @@ Pokedex_SearchCurrentAreaMons:
 	ret
 
 Pokedex_AddSearchResult:
-	ld e, a
-	ld hl, wPokedexOrder
+; Append species index bc to the results unless they already hold it.
+	ld d, b
+	ld e, c
 	ld a, [wDexSearchResultCount]
-	ld b, a
+	ld hl, wPokedexOrder
 .loop
-	ld a, b
 	and a
 	jr z, .append
-	call Pokedex_ReadOrderEntry
+	dec a
+	push af
+	call Pokedex_ReadOrderIndex
 	inc hl
 	inc hl
-	cp e
-	ret z
-	dec b
+	ld a, c
+	sub e
+	ld c, a
+	ld a, b
+	sbc d
+	or c
+	jr z, .found
+	pop af
 	jr .loop
 
+.found
+	pop af
+	ret
+
 .append
-	ld a, e
-	call Pokedex_WriteOrderEntry
-	ld a, [wDexSearchResultCount]
-	inc a
-	ld [wDexSearchResultCount], a
+	ld b, d
+	ld c, e
+	call Pokedex_WriteOrderIndex
+	ld hl, wDexSearchResultCount
+	inc [hl]
 	ret
 
 Pokedex_SearchCurrentArea_GetSectionFlags:

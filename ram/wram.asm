@@ -802,6 +802,7 @@ wDexListingCursorBackup:: db
 wBackupDexListingCursor:: db
 wBackupDexListingPage:: db
 wDexCurLocation:: db
+wDexListingNumber:: dw ; big-endian, for PrintNum
 if DEF(_CRYSTAL11)
 wPokedexStatus:: db
 wPokedexDataEnd::

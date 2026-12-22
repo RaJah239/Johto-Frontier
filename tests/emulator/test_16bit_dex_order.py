@@ -73,7 +73,72 @@ def test_selected_mon_and_search_result(game):
     regs = game.call("Pokedex_GetSelectedMon", reads=[("wTempSpecies", 1)],
                      writes={"wDexListingCursor": bytes([3]), "wDexListingScrollOffset": bytes([200])})
     assert regs["wTempSpecies"][0] == 204
-    game.call("Pokedex_AddSearchResult", A=150, writes={"wDexSearchResultCount": bytes([0])})
-    regs = game.call("Pokedex_AddSearchResult", A=150, reads=[("wDexSearchResultCount", 1)])
+    game.call("Pokedex_AddSearchResult", B=0, C=150, writes={"wDexSearchResultCount": bytes([0])})
+    regs = game.call("Pokedex_AddSearchResult", B=0, C=150, reads=[("wDexSearchResultCount", 1)])
     assert regs["wDexSearchResultCount"][0] == 1
-    assert dex_order(game)[0] == 150
+    # an index past 255 is told apart from one sharing its low byte
+    regs = game.call("Pokedex_AddSearchResult", B=1, C=150, reads=[("wDexSearchResultCount", 1)])
+    assert regs["wDexSearchResultCount"][0] == 2
+    assert dex_order(game)[:2] == [150, 0x196]
+
+
+def base_types(game):
+    """species index -> (type 1, type 2), read from BaseData."""
+    mem = game.gb.memory
+    bank, base = game.symbol("BaseData")
+    size = game.symbol("wCurBaseDataEnd")[1] - game.symbol("wCurBaseData")[1]
+    at = game.symbol("wBaseType1")[1] - game.symbol("wCurBaseData")[1]
+    return {i: (mem[bank, base + (i - 1) * size + at], mem[bank, base + (i - 1) * size + at + 1])
+            for i in range(1, NUM_POKEMON + 1)}
+
+
+def test_type_check_reads_base_data_by_index(game):
+    types = base_types(game)
+    for species in (1, 25, 150, NUM_POKEMON):
+        regs = game.call("Pokedex_IndexHasSearchType", B=0, C=species, D=0x12, E=0x34, HL=0x5678,
+                         writes={"wDexConvertedMonType": bytes([types[species][1]])})
+        assert regs["zero"], species
+        assert (regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == (0, species, 0x12, 0x34, 0x5678)
+        other = next(t for t in range(32) if t not in types[species])
+        regs = game.call("Pokedex_IndexHasSearchType", B=0, C=species,
+                         writes={"wDexConvertedMonType": bytes([other])})
+        assert not regs["zero"], species
+
+
+def test_type_search_keeps_seen_mons_of_the_type(game):
+    types = base_types(game)
+    seen = bytearray(32)
+    for species in range(1, NUM_POKEMON + 1, 2):
+        seen[(species - 1) // 8] |= 1 << ((species - 1) % 8)
+    order(game, OLD, bytes(seen))
+    mem = game.gb.memory
+    bank, table = game.symbol("PokedexTypeSearchConversionTable")
+    search = 1  # the search menu's first type
+    wanted = mem[bank, table + search - 1]
+    regs = game.call("Pokedex_SearchForMons.Search", A=search, limit=600,
+                     writes={"wPokedexSeen": bytes(seen)}, reads=[("wDexSearchResultCount", 1)])
+    want = [s for s in range(1, NUM_POKEMON + 1, 2) if wanted in types[s]]
+    assert want
+    assert regs["wDexSearchResultCount"][0] == len(want)
+    assert dex_order(game)[:NUM_POKEMON] == want + [0] * (NUM_POKEMON - len(want))
+
+@pytest.mark.parametrize("species", [1, 25, 200, NUM_POKEMON])
+def test_listing_entry_prints_number_and_name_by_index(game, species):
+    seen = bytearray(32)
+    seen[(species - 1) // 8] |= 1 << ((species - 1) % 8)
+    caught = bytes(seen)
+    tilemap = game.symbol("wTilemap")[1]
+    row = tilemap + 20 * 3
+    name = game.call("GetPokemonName", writes={"wNamedObjectIndex": bytes([species])},
+                     reads=[("wStringBuffer1", 11)])["wStringBuffer1"]
+    name = name[:name.index(0x50)]
+    regs = game.call("Pokedex_PrintListing.PrintEntry", B=0, C=species, HL=row + 3,
+                     writes={"wCurDexMode": bytes([OLD]), "wPokedexSeen": bytes(seen),
+                             "wPokedexCaught": caught, "wTilemap": bytes(20 * 18)},
+                     reads=[("wTilemap", 20 * 18)])
+    screen = regs["wTilemap"]
+    digits = game.call("DexGrid_NumberString", A=0, wram_bank=game.symbol("wDexGridNumBuf")[0],
+                       reads=[("wDexGridNumBuf", 1)])["wDexGridNumBuf"][0]
+    number = bytes(digits + int(d) for d in f"{species:03}")
+    assert screen[20 * 2 + 3:20 * 2 + 6] == number
+    assert screen[20 * 3 + 4:20 * 3 + 4 + len(name)] == name  # after the caught symbol
