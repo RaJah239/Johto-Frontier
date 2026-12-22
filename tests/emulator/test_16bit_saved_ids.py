@@ -154,3 +154,34 @@ def test_hall_of_fame_prints_the_species_index(town):
         regs = game.call("DisplayHOFMon", HL=hof[1], limit=60, reads=[("wTilemap", 20 * 18)])
         row = regs["wTilemap"][13 * 20:14 * 20]
         assert row[3:6] == bytes(0xF6 + int(d) for d in "251")
+
+
+def test_index_300_outlasts_a_reset_with_the_real_tables(town):
+    # No fakes: the real tables give index 300 (species) and 301 (move) IDs;
+    # the save packs their indexes, and after a reset (empty tables, other IDs
+    # taken first) the load gives them new IDs for the same indexes.
+    with Game() as game:
+        game.load_state(town)
+        if game.identity_ids:
+            pytest.skip("identity mode has no tables")
+        count = game.read("wPartyCount")[0]
+        assert count
+        put(game, "wPartyMon1Species", bytes((game.mon_id(300),)))
+        put(game, "wPartySpecies", bytes((game.mon_id(300),)))
+        put(game, "wPartyMon1Moves", bytes((game.move_id(301),)))
+        species = [game.mon_index(s) for s in mem(game, "wPartySpecies", count)]
+        moves = [game.move_index(m) for m in mem(game, "wPartyMon1Moves", 4) if m]
+        assert species[0] == 300 and moves[0] == 301
+        game.call("PackSavedPokemonData", HL=game.symbol("wPokemonData")[1])
+
+        bank, tables = game.symbol("wPokemonIndexTable")
+        end = game.symbol("wMoveIndexTableEnd")[1]
+        game.gb.memory[bank, tables:end] = bytes(end - tables)  # a reset
+        taken = [game.mon_id(n) for n in (1, 2, 3)] + [game.move_id(n) for n in (1, 2, 3)]
+        assert all(taken)
+
+        game.call("UnpackSavedPokemonData")
+        ids = mem(game, "wPartySpecies", count)
+        assert [game.mon_index(s) for s in ids] == species
+        assert mem(game, "wPartyMon1Species")[0] == ids[0]
+        assert [game.move_index(m) for m in mem(game, "wPartyMon1Moves", 4) if m] == moves

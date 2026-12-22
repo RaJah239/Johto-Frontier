@@ -125,3 +125,41 @@ def test_trade_check_byte(game, received, sent, byte):
     out = game.call("GetLinkTradeCheckByte", A=game.mon_id(received),
                     writes={"wPlayerTrademonSpecies": bytes((sent,))})
     assert out["B"] == byte
+
+
+def test_two_games_with_different_tables_trade_indexes(town):
+    # No fakes: game A sends species 300 with move 301 from its real tables;
+    # game B, whose tables gave other indexes those IDs first, receives the
+    # same indexes under its own IDs.
+    with Game() as a, Game() as b:
+        a.load_state(town)
+        b.load_state(town)
+        if a.identity_ids:
+            pytest.skip("identity mode has no tables")
+        stride = address(a, "wPartyMon2") - address(a, "wPartyMon1")
+        first = a.read("wPartyMon1Species")[0]  # index
+        base = address(a, "wPartyMon1")
+        a.gb.memory[1, base + stride:base + 2 * stride] = a.gb.memory[1, base:base + stride]
+        a.gb.memory[1, base + stride:base + stride + 4] = bytes(
+            (a.mon_id(SPECIES_INDEX), 0, a.move_id(MOVE_INDEX), a.move_id(TACKLE)))
+        a.write_raw("wPartyCount", bytes((2, a.mon_id(first), a.mon_id(SPECIES_INDEX), 0xFF)))
+        out = a.call("Link_PrepPartyData_Gen2", raw_writes={"wLinkMode": b"\x00"},
+                     reads=[("wLinkData", 1300)])
+        out = a.call("PackLinkParty", raw_writes={"wLinkData": out["wLinkData"]},
+                     reads=[("wLinkData", 1300)])
+        data = out["wLinkData"]
+
+        taken = [b.mon_id(n) for n in range(400, 410)] + [b.move_id(n) for n in range(400, 410)]
+        assert a.mon_id(SPECIES_INDEX) in taken and a.move_id(MOVE_INDEX) in taken
+        off = SERIAL_PREAMBLE_LENGTH + NAME_LENGTH
+        mons = off + 1 + PARTY_LENGTH + 1 + 2
+        mons_len = address(b, "wOTPartyDataEnd") - address(b, "wOTPartyMons")
+        out = b.call("UnpackLinkParty", raw_writes={
+            "wOTPartyCount": data[off:off + 1 + PARTY_LENGTH + 1],
+            "wOTPartyMons": data[mons:mons + mons_len]},
+            reads=[("wOTPartyCount", 4), ("wOTPartyMons", 2 * stride)])
+        count, ot = out["wOTPartyCount"], out["wOTPartyMons"]
+        assert [b.mon_index(s) for s in count[1:3]] == [first, SPECIES_INDEX]
+        assert count[3] == 0xFF
+        assert b.mon_index(ot[stride]) == SPECIES_INDEX and ot[stride] == count[2]
+        assert [b.move_index(m) for m in ot[stride + 2:stride + 4]] == [MOVE_INDEX, TACKLE]
