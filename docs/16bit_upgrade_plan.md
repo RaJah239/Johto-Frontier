@@ -276,6 +276,20 @@ Tests use `tests/emulator/fake_indexes.py` to give indexes 300/301 stand-in IDs 
 
 Gate: Phase 0 script reports no unconverted sites.
 
+### Phase 6 progress
+
+| Area | Status |
+|---|---|
+| Link payload | Done: `PackLinkParty` (after `Link_PrepPartyData_Gen2`) turns the sent party copy into index low bytes, with each mon's packed high bits in its spare `MON_STATUS + 1` byte (bit 7 = Egg). `UnpackLinkParty` (after the OT party is copied) converts back to IDs, clears that byte and rebuilds `wOTPartySpecies`. Code in `engine/link/link_indexes.asm`, inside "Stored Mon Indexes" |
+| `EGG` in the link species list | Fixed: `EGG` ($fe) equals `SERIAL_NO_DATA_BYTE`, and the species list lies outside the patched area, so `Link_CopyOTData` dropped it and shifted the rest of the payload (found by reading the code; an Egg in a linked party corrupted the received party). The sent list now holds 0 per mon, then -1 |
+| Trade check byte | The Mew/Celebi byte (`GetLinkTradeCheckByte`) compares indexes, and is worked out before the trade adds and evolves a mon, while both IDs are valid |
+| Mystery Gift | Nothing to do: `MysteryGiftNPC` gives items only; there is no IR or mon payload |
+| Sentinels | Asserted in `home/16bit.asm`: table IDs stay below `EGG` and -1; stored indexes stay below `$ff00` |
+| Remaining compares | `cp UNOWN` → `IsUnown` (home, keeps a); `cp MAGIKARP/PIKACHU/SHUCKLE/MEWTWO` → `cpspecies`; follower interactions and `.Starters`, and `BattleMusic_Legendaries`, hold `dw` indexes. Base data's first byte is `base_species` (`db LOW(\1)`): `GetBaseData` overwrites it with the ID, and `tools/content_tools.py` checks it |
+| Audit | `tools/16bit_audit.py --check` reports 0. It now accepts `HIGH()`/`LOW()` halves, which are 16-bit compares in parts |
+
+Not tested: a real two-game link (no link harness); the pack/unpack routines and check byte are unit-tested in `test_16bit_link.py`.
+
 ## Phase 7: Above-255 proof and final suite
 
 1. Add a test-only placeholder mon and move with index above 255 (debug/test build only).

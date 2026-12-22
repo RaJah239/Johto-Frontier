@@ -25,6 +25,7 @@ INDIRECT = ['NUM_POKEMON', 'NUM_ATTACKS', 'NUM_REAL_MOVES', 'EGG', 'NUM_BATTLE_A
 # mnemonics that only hold 8 bits; these must be gone after the upgrade
 R8 = r'(?:[abcdehl]|\[hli?\]|\[hld\]|\[hl[+-]\]|\[bc\]|\[de\])'
 EIGHT_BIT = re.compile(r'^(?:cp|db|dbw|lb|and|or|xor|sub|add|adc|sbc|ld\s+' + R8 + r'\s*,|ldh?\s+a\s*,)(?=\s|,)', re.I)
+HALF = re.compile(r'\b(?:HIGH|LOW)\(\s*\w+\s*\)', re.I)
 INSTRUCTIONS = re.compile(r'^(?:cp|db|dw|dbw|dwb|lb|ld|ldh|and|or|xor|sub|add|adc|sbc|call|jp|jr|jmp|def|if|elif|assert|ds)$', re.I)
 
 
@@ -90,7 +91,11 @@ def scan():
 
 
 def eight_bit(hit):
-	return bool(EIGHT_BIT.match(hit[4]))
+	"""An 8-bit use, unless each constant in it is a HIGH() or LOW() half (a 16-bit compare in parts)."""
+	if not EIGHT_BIT.match(hit[4]):
+		return False
+	rest = HALF.sub('', hit[4])
+	return any(re.search(rf'\b{name}\b', rest) for name in hit[3])
 
 
 def is_macro(hit):
