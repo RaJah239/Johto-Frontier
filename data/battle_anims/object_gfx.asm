@@ -66,7 +66,7 @@ AnimObjGFX:
 	anim_obj_gfx  9, AnimObjSmokePuffGFX
 	anim_obj_gfx  2, AnimObjStatsGFX
 	anim_obj_gfx  8, AnimObjFocusBlastGFX
-	anim_obj_gfx 13, AnimObjBigGlowClearGFX
+	anim_obj_gfx 12, AnimObjBigGlowClearGFX
 	anim_obj_gfx 22, AnimObjObjects2GFX
 	anim_obj_gfx  9, AnimObjHit2GFX
 	anim_obj_gfx 28, AnimObjAquaJetGFX
