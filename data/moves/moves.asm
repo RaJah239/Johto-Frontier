@@ -11,6 +11,9 @@ MACRO move
 	assert \7 <= 40, "PP must be 40 or less"
 ENDM
 
+; the -1 list end and index 0 (NO_MOVE) read the entries above the table (see GetIndexedTableEntry)
+	move NO_MOVE,      EFFECT_NORMAL_HIT,          0, NORMAL,        STATUS,     0,  0,   0 ; -1
+	move NO_MOVE,      EFFECT_NORMAL_HIT,          0, NORMAL,        STATUS,     0,  0,   0 ; 0
 Moves::
 ; entries correspond to move ids (see constants/move_constants.asm)
 	table_width MOVE_LENGTH, Moves

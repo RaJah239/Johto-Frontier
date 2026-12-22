@@ -23,9 +23,9 @@ def test_indexed_table_entry(game, index, size):
     assert (regs["B"] << 8 | regs["C"], regs["D"], regs["E"]) == (size, 0x40, 0x10)
 
 
-@pytest.mark.parametrize("index,entry", [(0xFFFE, 0xFD), (0xFFFF, 0xFE), (0, 0xFF)])
-def test_reserved_index_keeps_8bit_entry(game, index, entry):
-    """EGG, $ff and 0 give entry ID - 1 mod $100, as 8-bit IDs did."""
+@pytest.mark.parametrize("index,entry", [(0xFFFE, -3), (0xFFFF, -2), (0, -1)])
+def test_reserved_indexes_read_above_the_table(game, index, entry):
+    """As in CSE, EGG (-2), -1 and 0 give the entries just above the table."""
     regs = game.call("GetIndexedTableEntry", HL=index, D=0x40, E=0, B=0, C=10)
     assert regs["HL"] == 0x4000 + 10 * entry
 

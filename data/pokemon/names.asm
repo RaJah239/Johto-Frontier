@@ -1,3 +1,7 @@
+; EGG (-2), the -1 list end and index 0 read the entries above the table (see GetIndexedTableEntry)
+	db "EGG@@@@@@@" ; EGG
+	db "?????@@@@@" ; -1
+	db "?????@@@@@" ; 0
 PokemonNames::
 	table_width NAME_LENGTH - 1, PokemonNames
 	db "Quilava@@@"
@@ -254,8 +258,3 @@ PokemonNames::
 	db "Mew@@@@@@@"
 	db "Mewtwo@@@@"
 	assert_table_length NUM_POKEMON
-	db "EGG@@@@@@@"
-	assert_table_length EGG
-	db "?????@@@@@"
-	db "?????@@@@@"
-	assert_table_length $100

@@ -1,9 +1,12 @@
 ; 16-bit species/move index <-> 8-bit ID conversion (pokecrystal16 / CrystalShireEngine).
 ; Constants: constants/16_bit_translation_constants.asm. Table code: engine/16/table_functions.asm.
 
+if ID16_IDENTITY
+	; identity IDs are the indexes' low bytes, so indexes must stay below the reserved IDs
 	assert NUM_POKEMON < MON_TABLE_MINIMUM_RESERVED_INDEX, "species IDs overlap reserved IDs"
-	assert EGG == MON_TABLE_MINIMUM_RESERVED_INDEX, "EGG must be the first reserved species ID"
 	assert NUM_ATTACKS < MOVE_TABLE_MINIMUM_RESERVED_INDEX, "move IDs overlap reserved IDs"
+endc
+	assert EGG == MON_TABLE_MINIMUM_RESERVED_INDEX, "EGG must be the first reserved species ID"
 	; table IDs run 1 to _ENTRIES, so none can be EGG or the -1 list end
 	assert MON_TABLE_ENTRIES < MON_TABLE_MINIMUM_RESERVED_INDEX, "species table IDs reach EGG"
 	assert MOVE_TABLE_ENTRIES < MOVE_TABLE_MINIMUM_RESERVED_INDEX, "move table IDs reach -1"
@@ -145,20 +148,14 @@ GetMoveTableEntry::
 	call GetMoveIndexFromID
 	; fallthrough
 
-; in: hl = 16-bit index (1 and up), de = table, bc = entry size
-; out: hl = de + bc * (hl - 1); preserves bc, de
-; Reserved indexes ($ff00 + ID, such as EGG) and 0 give entry ID - 1 mod $100,
-; as 8-bit IDs did (tables padded to $100 entries keep working).
+; in: hl = 16-bit index, de = table, bc = entry size
+; out: hl = de + bc * (hl - 1), signed; preserves bc, de
+; As in CSE, index 0 and the reserved indexes ($ff00 + ID: -1, and EGG = -2) give
+; the entries just above the table: 0 at de - bc, -1 at de - 2 * bc, EGG at de - 3 * bc.
 GetIndexedTableEntry::
-	inc h
-	jr z, .index_ok ; reserved: h = 0, l = ID
-	dec h
-	ld a, h
-	or l
-	jr nz, .index_ok
-	inc h ; 0: $100
-.index_ok
 	dec hl
+	bit 7, h
+	jr nz, .above
 	ld a, l
 	push af
 	ld a, h
@@ -174,6 +171,26 @@ GetIndexedTableEntry::
 .low
 	pop af
 	jmp AddNTimes
+
+.above
+	; hl = -n (n = 1 to 3): de - n * bc
+	ld a, l
+	cpl
+	inc a
+	ld h, d
+	ld l, e
+.above_loop
+	push af
+	ld a, l
+	sub c
+	ld l, a
+	ld a, h
+	sbc b
+	ld h, a
+	pop af
+	dec a
+	jr nz, .above_loop
+	ret
 
 ; in: hl = address of a 16-bit species index
 ; out: a = its 8-bit species ID; preserves bc, de, hl

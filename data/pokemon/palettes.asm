@@ -1,3 +1,11 @@
+; EGG (-2) and the -1 list end read the entries above the table, which starts at index 0
+INCBIN "gfx/pokemon/egg/front.gbcpal", middle_colors ; EGG
+INCLUDE "gfx/pokemon/egg/shiny.pal"
+; -1
+	RGB 23, 23, 23
+	RGB 17, 17, 17
+	RGB 23, 23, 23
+	RGB 17, 17, 17
 PokemonPalettes:
 ; entries correspond to Pokémon species, two apiece
 
@@ -522,21 +530,3 @@ INCLUDE "gfx/pokemon/mew/shiny.pal"
 INCBIN "gfx/pokemon/mewtwo/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/mewtwo/shiny.pal"
 	assert_table_length NUM_POKEMON + 1
-
-INCBIN "gfx/pokemon/egg/front.gbcpal", middle_colors
-INCLUDE "gfx/pokemon/egg/shiny.pal"
-
-	assert_table_length EGG + 1
-
-; 255
-	RGB 23, 23, 23
-	RGB 17, 17, 17
-; 255 shiny
-	RGB 23, 23, 23
-	RGB 17, 17, 17
-
-
-
-
-
-	assert_table_length $100

@@ -3,6 +3,10 @@ MACRO icon_pals
 	dn PAL_ICON_\1, PAL_ICON_\2
 ENDM
 
+; EGG (-2), the -1 list end and index 0 read the entries above the table (see GetIndexedTableEntry)
+	icon_pals RED,    BLUE   ; EGG
+	icon_pals RED,    BLUE   ; -1
+	icon_pals RED,    BLUE   ; 0
 MonMenuIconPals:
 	table_width 1, MonMenuIconPals
 	;         normal, shiny
@@ -261,8 +265,6 @@ MonMenuIconPals:
 	icon_pals PINK,   BLUE   ; MEW
 	icon_pals PURPLE, GREEN  ; MEWTWO
 	assert_table_length NUM_POKEMON
-	icon_pals RED,    BLUE   ; EGG
-	assert_table_length EGG
 
 MonMenuIconPalToNPCPalTable:
 	db PAL_OW_RED

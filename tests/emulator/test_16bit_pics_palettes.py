@@ -22,7 +22,8 @@ def test_rom_palette_pointer(game, species):
     _, table = game.symbol("PokemonPalettes")
     id_ = species if species in (0, EGG, 0xFF) else game.mon_id(species)
     regs = game.call("GetMonROMPalettePointer", A=id_, B=0x12, C=0x34, D=0x56, E=0x78)
-    assert regs["HL"] == table + PAL_ENTRY * species
+    position = {EGG: -2, 0xFF: -1}.get(species, species)  # above the table, as in CSE
+    assert regs["HL"] == table + PAL_ENTRY * position
     assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (0x12, 0x34, 0x56, 0x78)
 
 
@@ -33,7 +34,7 @@ def test_frontpic_pointer(game):
     for species in [*range(1, NUM_POKEMON + 1), EGG]:
         if species == unown:
             continue
-        a = table + 6 * (species - 1)
+        a = table + 6 * ((-2 if species == EGG else species) - 1)
         regs = game.call("GetFrontpicPointer", writes={"wCurPartySpecies": bytes([species])})
         assert regs["B"] == mem[bank, a], species
         assert regs["HL"] == mem[bank, a + 1] | mem[bank, a + 2] << 8, species

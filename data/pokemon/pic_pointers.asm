@@ -1,5 +1,12 @@
 ; Pics are defined in gfx/pics.asm
 
+; EGG (-2), the -1 list end and index 0 read the entries above the table (see GetIndexedTableEntry)
+	dba EggPic ; EGG
+	dbw -1, -1
+	dba EggPic ; -1
+	dbw -1, -1
+	dba EggPic ; 0
+	dbw -1, -1
 PokemonPicPointers::
 ; entries correspond to Pokémon species, two apiece
 	table_width 3 * 2, PokemonPicPointers
@@ -510,6 +517,3 @@ PokemonPicPointers::
  	dba MewtwoFrontpic
  	dba MewtwoBackpic
  	assert_table_length NUM_POKEMON
-	dba EggPic
- 	dbw -1, -1
-	assert_table_length EGG

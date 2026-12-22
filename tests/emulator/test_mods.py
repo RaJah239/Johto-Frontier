@@ -610,17 +610,17 @@ def test_nomad_sigil_prevents_wild_encounters(town_state):
 def test_nomad_sigil_prevents_trainer_sight_battles(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.hook("_CheckTrainerBattle.loop")
+        game.hook("CheckTrainerBattle.loop")
         game.write("wModSlots", bytes((MOD_NOMAD_SIGIL + 1, 0, 0)))
-        call_rom_routine(game, "_CheckTrainerBattle")
-        assert "_CheckTrainerBattle.loop" not in game.hits
+        call_rom_routine(game, "CheckTrainerBattle")
+        assert "CheckTrainerBattle.loop" not in game.hits
 
         # Owned but unequipped still scans map objects for trainers
         game.hits.clear()
         own_mods(game, 1 << MOD_NOMAD_SIGIL)
         game.write("wModSlots", bytes(3))
-        call_rom_routine(game, "_CheckTrainerBattle")
-        assert "_CheckTrainerBattle.loop" in game.hits
+        call_rom_routine(game, "CheckTrainerBattle")
+        assert "CheckTrainerBattle.loop" in game.hits
 
 
 def test_nomad_sigil_prevents_whiteout_money_loss(town_state):

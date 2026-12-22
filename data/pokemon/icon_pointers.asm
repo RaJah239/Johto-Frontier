@@ -1,3 +1,6 @@
+; EGG (-2) and the -1 list end read the entries above the table, which starts at index 0
+	dw EggIcon ; EGG
+	dw NullIcon ; -1
 IconPointers:
 ; entries correspond to ICON_* constants (see constants/icon_constants.asm)
 	table_width 2, IconPointers
@@ -256,5 +259,3 @@ IconPointers:
 	dw MewIcon
 	dw MewtwoIcon
 	assert_table_length NUM_POKEMON + 1
-	dw EggIcon
-	assert_table_length EGG + 1

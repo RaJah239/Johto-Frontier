@@ -6,6 +6,9 @@ ENDM
 ; Indexed like IconPointers (by species). Species without a mini use their
 ; normal icon art and a blank mask.
 
+; EGG (-2) and the -1 list end read the entries above the table, which starts at index 0
+	mini_gfx EggMini ; EGG
+	mini_gfx EggMini ; -1
 MiniIconPointers:
 	table_width 3, MiniIconPointers
 	mini_gfx EggMini
@@ -263,9 +266,10 @@ MiniIconPointers:
 	mini_gfx MewMini
 	mini_gfx MewtwoMini
 	assert_table_length NUM_POKEMON + 1
-	mini_gfx EggMini
-	assert_table_length EGG + 1
 
+; EGG (-2) and the -1 list end read the entries above the table, which starts at index 0
+	mini_gfx EggMiniMask ; EGG
+	mini_gfx EggMiniMask ; -1
 MiniMaskPointers:
 	table_width 3, MiniMaskPointers
 	mini_gfx EggMiniMask
@@ -523,8 +527,6 @@ MiniMaskPointers:
 	mini_gfx MewMiniMask
 	mini_gfx MewtwoMiniMask
 	assert_table_length NUM_POKEMON + 1
-	mini_gfx EggMiniMask
-	assert_table_length EGG + 1
 
 MiniUnownPointers:
 	table_width 3, MiniUnownPointers

@@ -1,3 +1,6 @@
+; the -1 list end and index 0 (NO_MOVE) read the entries above the table (see GetIndexedTableEntry)
+	dw MoveFFDescription ; -1
+	dw Move00Description ; 0
 MoveDescriptions::
 ; entries correspond to move ids (see constants/move_constants.asm)
 	table_width 2, MoveDescriptions
@@ -255,12 +258,7 @@ MoveDescriptions::
 	dw XScissorDescription
 	dw ZenHeadbuttDescription
 	assert_table_length NUM_ATTACKS
-	dw MoveFEDescription
-	dw MoveFFDescription
-	dw Move00Description
-	assert_table_length $100
 
-MoveFEDescription:
 MoveFFDescription:
 Move00Description:
 	db "?@"
