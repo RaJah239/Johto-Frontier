@@ -25,7 +25,8 @@ INDIRECT = ['NUM_POKEMON', 'NUM_ATTACKS', 'NUM_REAL_MOVES', 'EGG', 'NUM_BATTLE_A
 # mnemonics that only hold 8 bits; these must be gone after the upgrade
 R8 = r'(?:[abcdehl]|\[hli?\]|\[hld\]|\[hl[+-]\]|\[bc\]|\[de\])'
 EIGHT_BIT = re.compile(r'^(?:cp|db|dbw|lb|and|or|xor|sub|add|adc|sbc|ld\s+' + R8 + r'\s*,|ldh?\s+a\s*,)(?=\s|,)', re.I)
-HALF = re.compile(r'\b(?:HIGH|LOW)\(\s*\w+\s*\)', re.I)
+HALF = re.compile(r'\b(HIGH|LOW)\(\s*(\w+)\s*\)', re.I)
+PAIR_SPAN = 6  # lines either side to find a half's other half
 INSTRUCTIONS = re.compile(r'^(?:cp|db|dw|dbw|dwb|lb|ld|ldh|and|or|xor|sub|add|adc|sbc|call|jp|jr|jmp|def|if|elif|assert|ds)$', re.I)
 
 
@@ -90,12 +91,29 @@ def scan():
 	return mons, moves, direct, indirect
 
 
+_lines = {}
+
+
+def nearby(rel, n):
+	"""Code of the lines within PAIR_SPAN of line n of rel (comments and strings removed)."""
+	if rel not in _lines:
+		_lines[rel] = [code_part(l) for l in (ROOT / rel).read_text(encoding='utf-8', errors='replace').splitlines()]
+	lines = _lines[rel]
+	return '\n'.join(lines[max(0, n - 1 - PAIR_SPAN):n + PAIR_SPAN])
+
+
 def eight_bit(hit):
-	"""An 8-bit use, unless each constant in it is a HIGH() or LOW() half (a 16-bit compare in parts)."""
-	if not EIGHT_BIT.match(hit[4]):
+	"""An 8-bit use, unless each constant in it is a HIGH() or LOW() half whose
+	other half is used or asserted nearby (a 16-bit compare in parts)."""
+	rel, n, _, names, stmt = hit
+	if not EIGHT_BIT.match(stmt):
 		return False
-	rest = HALF.sub('', hit[4])
-	return any(re.search(rf'\b{name}\b', rest) for name in hit[3])
+	rest = stmt
+	for m in HALF.finditer(stmt):
+		other = 'LOW' if m.group(1).upper() == 'HIGH' else 'HIGH'
+		if re.search(rf'\b{other}\(\s*{m.group(2)}\s*\)', nearby(rel, n), re.I):
+			rest = rest.replace(m.group(0), '')
+	return any(re.search(rf'\b{name}\b', rest) for name in names)
 
 
 def is_macro(hit):
