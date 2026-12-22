@@ -129,7 +129,7 @@ def test_listing_entry_prints_number_and_name_by_index(game, species):
     caught = bytes(seen)
     tilemap = game.symbol("wTilemap")[1]
     row = tilemap + 20 * 3
-    name = game.call("GetPokemonName", writes={"wNamedObjectIndex": bytes([species])},
+    name = game.call("GetPokemonName", writes={"wNamedObjectIndex": bytes([game.mon_id(species)])},
                      reads=[("wStringBuffer1", 11)])["wStringBuffer1"]
     name = name[:name.index(0x50)]
     regs = game.call("Pokedex_PrintListing.PrintEntry", B=0, C=species, HL=row + 3,
@@ -137,7 +137,7 @@ def test_listing_entry_prints_number_and_name_by_index(game, species):
                              "wPokedexCaught": caught, "wTilemap": bytes(20 * 18)},
                      reads=[("wTilemap", 20 * 18)])
     screen = regs["wTilemap"]
-    digits = game.call("DexGrid_NumberString", A=0, wram_bank=game.symbol("wDexGridNumBuf")[0],
+    digits = game.call("DexGrid_NumberString16", B=0, C=0, wram_bank=game.symbol("wDexGridNumBuf")[0],
                        reads=[("wDexGridNumBuf", 1)])["wDexGridNumBuf"][0]
     number = bytes(digits + int(d) for d in f"{species:03}")
     assert screen[20 * 2 + 3:20 * 2 + 6] == number

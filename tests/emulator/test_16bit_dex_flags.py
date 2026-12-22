@@ -70,16 +70,16 @@ def test_pokedex_flag_action_by_index(game):
 
 
 def test_species_id_routines(game):
-    game.call("SetSeenAndCaughtMon", A=0x19)
-    game.call("SetSeenMon", A=1)
-    game.call("SetSeenMon", A=252)
+    game.call("SetSeenAndCaughtMon", A=game.mon_id(0x19))
+    game.call("SetSeenMon", A=game.mon_id(1))
+    game.call("SetSeenMon", A=game.mon_id(252))
     assert flags(game, "wPokedexCaught") == {0x19}
     assert flags(game, "wPokedexSeen") == {1, 0x19, 252}
-    assert not game.call("CheckCaughtMon", A=0x19, E=0x33)["zero"]
-    assert game.call("CheckCaughtMon", A=1)["zero"]
-    out = game.call("CheckSeenMon", A=252, D=0x44, E=0x33)
+    assert not game.call("CheckCaughtMon", A=game.mon_id(0x19), E=0x33)["zero"]
+    assert game.call("CheckCaughtMon", A=game.mon_id(1))["zero"]
+    out = game.call("CheckSeenMon", A=game.mon_id(252), D=0x44, E=0x33)
     assert not out["zero"] and out["E"] == 0x33
-    assert game.call("CheckSeenMon", A=2)["zero"]
+    assert game.call("CheckSeenMon", A=game.mon_id(2))["zero"]
     assert game.call("CheckSeenMon", A=EGG)["zero"]
     game.call("SetSeenMon", A=EGG)
     assert flags(game, "wPokedexSeen") == {1, 0x19, 252}
@@ -127,9 +127,49 @@ def test_dex_grid_number_string_is_16bit(number):
     with Game() as game:
         game.tick(400)
         bank = game.symbol("wDexGridNumBuf")[0]
-        zero = game.call("DexGrid_NumberString", A=0, wram_bank=bank or 1,
+        zero = game.call("DexGrid_NumberString16", B=0, C=0, wram_bank=bank or 1,
                          reads=[("wDexGridNumBuf", 4)])["wDexGridNumBuf"][0]
         regs = game.call("DexGrid_NumberString16", B=number >> 8, C=number & 0xFF,
                          wram_bank=bank or 1, reads=[("wDexGridNumBuf", 4)])
     digits = bytes(zero + int(d) for d in f"{number:03}")
     assert regs["wDexGridNumBuf"][:3] == digits
+
+
+DIGIT_0, TERMINATOR = 0xF6, 0x50
+
+
+@pytest.mark.parametrize("caught", [7, 255, 300])
+def test_continue_screen_prints_a_16bit_caught_count(caught):
+    flags = bytearray(64)
+    for i in range(caught):
+        flags[i // 8] |= 1 << (i % 8)
+    with Game() as game:
+        game.tick(400)
+        tilemap = game.symbol("wTilemap")[1]
+        status = game.read("wStatusFlags")[0] | 1  # STATUSFLAGS_POKEDEX_F
+        regs = game.call("Continue_DisplayPokedexNumCaught", HL=tilemap,
+                         writes={"wPokedexCaught": bytes(flags), "wStatusFlags": bytes([status]),
+                                 "wTilemap": bytes(3)},
+                         reads=[("wTilemap", 3)])
+    assert regs["wTilemap"] == f"{caught:>3}".encode().translate(
+        bytes.maketrans(b" 0123456789", bytes([0] + [DIGIT_0 + d for d in range(10)])))
+
+
+@pytest.mark.parametrize("seen,caught", [(9, 3), (300, 256)])
+def test_oaks_pc_prints_16bit_counts(seen, caught):
+    with Game() as game:
+        game.tick(400)
+        regs = game.call("Rate.UpdateRatingBuffers",
+                         writes={"wTempPokedexSeenCount": seen.to_bytes(2, "big"),
+                                 "wTempPokedexCaughtCount": caught.to_bytes(2, "big")},
+                         reads=[("wStringBuffer3", 4), ("wStringBuffer4", 4)])
+    for name, n in (("wStringBuffer3", seen), ("wStringBuffer4", caught)):
+        text = bytes(DIGIT_0 + int(d) for d in str(n)) + bytes([TERMINATOR])
+        assert regs[name][:len(text)] == text, name
+
+
+def test_trainer_card_prints_the_16bit_caught_count():
+    # the count is printed inside the card's drawing: check the print reads the word
+    card = (ROOT / "engine/menus/trainer_card.asm").read_text()
+    assert re.search(r"call CountSetBits\n\tld de, wNumSetBitsWord\n\thlcoord 15, 10\n"
+                     r"\tlb bc, 2, 3\n", card)

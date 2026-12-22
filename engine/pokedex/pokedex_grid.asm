@@ -1727,10 +1727,6 @@ DexGrid_LoadVWFGlyph:
 	ld a, BANK(VWFWidths)
 	jmp GetFarByte
 
-DexGrid_NumberString:
-; a = number -> wDexGridNumBuf = 3 digits with leading zeros + "@"
-	ld c, a
-	ld b, 0
 DexGrid_NumberString16:
 ; bc = number (below 1000) -> wDexGridNumBuf = 3 digits with leading zeros + "@"
 ; Clobbers d.
