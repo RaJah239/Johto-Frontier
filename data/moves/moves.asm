@@ -269,8 +269,8 @@ Moves::
 	move WATERFALL,    EFFECT_FLINCH_HIT,         85, WATER,         PHYSICAL, 100, 15,  20
 	move WHIRLPOOL,    EFFECT_TRAP_TARGET,        40, WATER,         SPECIAL,   95, 20,   0
 	move WHIRLWIND,    EFFECT_FORCE_SWITCH,        0, NORMAL,        STATUS,   100, 20,   0
-	move WILL_O_WISP,  EFFECT_BURN,                0, FIRE,          STATUS,    85, 15,   0
 	move WILD_CHARGE,  EFFECT_RECOIL_PARA_HIT,   120, ELECTRIC,      PHYSICAL, 100, 15,  10
+	move WILL_O_WISP,  EFFECT_BURN,                0, FIRE,          STATUS,    85, 15,   0
 	move WING_ATTACK,  EFFECT_DEFENSE_DOWN_HIT,   65, FLYING,        PHYSICAL, 100, 30,  30
 	move WOOD_BASH,    EFFECT_RECOIL_DEF_DN_HIT, 120, GRASS,         PHYSICAL, 100, 15,  10
 	move WRAP,         EFFECT_TRAP_TARGET,        40, NORMAL,        PHYSICAL,  95, 20,   0

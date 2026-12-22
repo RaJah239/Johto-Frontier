@@ -204,17 +204,18 @@ def wild_battle(game, species, level=5):
     game.until(lambda: "BattleMenuInput" in game.hits, limit=4000, button="a")
 
 
-def move_type(index):
-    """Move index's type, from data/moves/moves.asm."""
+def move_data(index):
+    """Move index's (power, type), from data/moves/moves.asm."""
     text = (ROOT / "data/moves/moves.asm").read_text(encoding="utf-8")
-    return re.findall(r"^\tmove (?!NO_MOVE)\w+,\s*\w+,\s*\d+,\s*(\w+),", text, re.M)[index - 1]
+    power, type_ = re.findall(r"^\tmove (?!NO_MOVE)\w+,\s*\w+,\s*(\d+),\s*(\w+),", text, re.M)[index - 1]
+    return int(power), type_
 
 
 def target_for(index, candidates=("QUILAVA", "SQUIRTLE")):
     """The first candidate species (an index) whose types take damage from move index."""
     immune = re.findall(r"^\ttype_matchup (\w+),\s*(\w+),\s*NO_EFFECT",
                         (ROOT / "data/types/type_matchups.asm").read_text(encoding="utf-8"), re.M)
-    attacker = move_type(index)
+    attacker = move_data(index)[1]
     for name in candidates:
         stats = (ROOT / f"data/pokemon/base_stats/{name.lower()}.asm").read_text(encoding="utf-8")
         types = re.search(r"^\tdb (\w+), (\w+) ; type", stats, re.M).groups()
@@ -242,8 +243,11 @@ def test_placeholder_move_is_used(game, slot):
     pp = game.read_raw("wBattleMonPP")[0] & 0x3F
     game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
     game.press("a", MENU_PRESS_FRAMES, 30)  # the placeholder move
-    game.until(lambda: int.from_bytes(game.read_raw("wEnemyMonHP", 2), "big") < hp,
-               limit=5000, button="a")
+    used = lambda: game.read_raw("wBattleMonPP")[0] & 0x3F < pp
+    game.until(used, limit=5000, button="a")
+    if move_data(index)[0]:  # a damaging move: wait for the hit
+        game.until(lambda: int.from_bytes(game.read_raw("wEnemyMonHP", 2), "big") < hp,
+                   limit=5000, button="a")
     assert game.move_index(game.read_raw("wLastPlayerMove")[0]) == index
     assert game.read_raw("wBattleMonPP")[0] & 0x3F == pp - 1
 

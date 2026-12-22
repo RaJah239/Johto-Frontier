@@ -254,8 +254,8 @@ BattleAnimations::
 	dba BattleAnim_Waterfall
 	dba BattleAnim_Whirlpool
 	dba BattleAnim_Whirlwind
-	dba BattleAnim_WillOWisp
 	dba BattleAnim_WildCharge
+	dba BattleAnim_WillOWisp
 	dba BattleAnim_WingAttack
 	dba BattleAnim_WoodBash
 	dba BattleAnim_Wrap

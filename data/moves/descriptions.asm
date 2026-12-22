@@ -256,8 +256,8 @@ MoveDescriptions::
 	dw WaterfallDescription
 	dw WhirlpoolDescription
 	dw WhirlwindDescription
-	dw WillOWispDescription
 	dw WildChargeDescription
+	dw WillOWispDescription
 	dw WingAttackDescription
 	dw WoodBashDescription
 	dw WrapDescription

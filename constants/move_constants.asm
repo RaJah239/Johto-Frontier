@@ -258,8 +258,8 @@
 	const WATERFALL
 	const WHIRLPOOL
 	const WHIRLWIND
-	const WILL_O_WISP
 	const WILD_CHARGE
+	const WILL_O_WISP
 	const WING_ATTACK
 	const WOOD_BASH
 	const WRAP
