@@ -3127,8 +3127,14 @@ wPartyMonIndexHigh:: ds PARTY_LENGTH
 wPartyMonIndexHighEnd::
 ; Likewise for wBreedMon1 and wBreedMon2 in the saved copy.
 wBreedMonIndexHigh:: ds 2
+; Likewise for wEggMon and wContestMon, and the species' high bits
+; (MON_INDEX_SPECIES_MASK) of wBugContestSecondPartySpecies and each roamer.
+wEggMonIndexHigh:: db
+wContestMonIndexHigh:: db
+wBugContestSecondSpeciesHigh:: db
+wRoamMonSpeciesHigh:: ds 3 ; wRoamMon1-3
 
-	ds 19 - PARTY_LENGTH - 2
+	ds 19 - PARTY_LENGTH - 2 - 3 - 3
 
 wPartyMonItemBackup:: ds PARTY_LENGTH
 

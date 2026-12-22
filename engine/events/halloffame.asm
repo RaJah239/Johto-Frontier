@@ -332,6 +332,11 @@ LoadHOFTeam:
 DisplayHOFMon:
 	xor a
 	ldh [hBGMapMode], a
+	; the dex number is the species index, kept big-endian as PrintNum reads it
+	ld a, [hli]
+	ld [wNumSetBitsWord], a
+	ld a, [hld]
+	ld [wNumSetBitsWord + 1], a
 	call HOF_ReadSpecies
 	ld [wTempMonSpecies], a
 	ld a, [hli]
@@ -378,8 +383,8 @@ DisplayHOFMon:
 	ld [hli], a
 	ld [hl], "<DOT>"
 	hlcoord 3, 13
-	ld de, wTextDecimalByte
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
+	ld de, wNumSetBitsWord
+	lb bc, PRINTNUM_LEADINGZEROS | 2, 3
 	call PrintNum
 	call GetBasePokemonName
 	hlcoord 7, 13

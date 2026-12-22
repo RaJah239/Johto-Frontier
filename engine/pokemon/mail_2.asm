@@ -74,15 +74,21 @@ ReadAnyMail:
 	push hl
 	ld a, BANK(sPartyMail)
 	call OpenSRAM
-	ld de, sPartyMon1MailAuthorID - sPartyMon1Mail
+	ld de, sPartyMon1MailNationality - sPartyMon1Mail
 	add hl, de
+	ld d, [hl] ; species index high byte
+	inc hl
+	inc hl
 	ld a, [hli] ; author id
 	ld [wCurMailAuthorID], a
 	ld a, [hli]
 	ld [wCurMailAuthorID + 1], a
-	ld a, [hli] ; species
-	ld [wCurPartySpecies], a
+	ld a, [hli] ; species index low byte
 	ld b, [hl] ; type
+	ld h, d
+	ld l, a
+	call GetPokemonIDFromIndex
+	ld [wCurPartySpecies], a
 	call CloseSRAM
 	ld hl, MailGFXPointers
 	ld c, 0

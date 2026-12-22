@@ -215,9 +215,20 @@ GivePokeMail::
 	ld hl, wPartyMonOTs
 	ld bc, NAME_LENGTH
 	call AddNTimes
-	ld bc, NAME_LENGTH - 1
+	ld bc, PLAYER_NAME_LENGTH
 	call CopyBytes
+	; the species is kept as an index: its high byte in Nationality (otherwise
+	; unused), its low byte in Species
+	ld a, [wCurPartySpecies]
+	call GetPokemonIndexFromID
+	ld a, h
+	ld [de], a
+	inc de
+	xor a
+	ld [de], a
+	inc de
 	pop af
+	push hl
 	ld hl, wPartyMon1ID
 	ld bc, PARTYMON_STRUCT_LENGTH
 	call AddNTimes
@@ -227,7 +238,8 @@ GivePokeMail::
 	ld a, [hl]
 	ld [de], a
 	inc de
-	ld a, [wCurPartySpecies]
+	pop hl
+	ld a, l
 	ld [de], a
 	inc de
 	pop bc

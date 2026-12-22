@@ -244,16 +244,17 @@ sBattleTowerSaveFileFlags:: db
 sBattleTowerReward:: db
 
 sBTMonOfTrainers::
-; team of previous trainer
+; species indexes of the previous trainer's team
 ; sBTMonPrevTrainer1 - sBTMonPrevTrainer3
 for n, 1, BATTLETOWER_PARTY_LENGTH + 1
-sBTMonPrevTrainer{d:n}:: db
+sBTMonPrevTrainer{d:n}:: dw
 endr
-; team of preprevious trainer
+; and of the one before it
 ; sBTMonPrevPrevTrainer1 - sBTMonPrevPrevTrainer3
 for n, 1, BATTLETOWER_PARTY_LENGTH + 1
-sBTMonPrevPrevTrainer{d:n}:: db
+sBTMonPrevPrevTrainer{d:n}:: dw
 endr
+sBTMonOfTrainersEnd::
 
 ; wBattleTowerNormalPoints slot (0-11) the current run is played for. Outside
 ; the checksummed save, so a run abandoned by resetting forfeits that slot.

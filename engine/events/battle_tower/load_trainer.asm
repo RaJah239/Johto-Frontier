@@ -128,31 +128,30 @@ LoadRandomBattleTowerMon:
 	pop de
 	pop hl
 
-	; Also avoid species from the two previous trainer teams
-	; (three tracked species each).
-	ld a, [sBTMonPrevTrainer1]
-	cp c
-	jr z, .FindARandomBattleTowerMon
-
-	ld a, [sBTMonPrevTrainer2]
-	cp c
-	jr z, .FindARandomBattleTowerMon
-
-	ld a, [sBTMonPrevTrainer3]
-	cp c
-	jr z, .FindARandomBattleTowerMon
-
-	ld a, [sBTMonPrevPrevTrainer1]
-	cp c
-	jr z, .FindARandomBattleTowerMon
-
-	ld a, [sBTMonPrevPrevTrainer2]
-	cp c
-	jr z, .FindARandomBattleTowerMon
-
-	ld a, [sBTMonPrevPrevTrainer3]
-	cp c
-	jr z, .FindARandomBattleTowerMon
+	; Also avoid species from the two previous trainer teams (three
+	; tracked species each, saved as indexes: IDs do not outlast a reset).
+	push bc
+	push de
+	push hl
+	ld a, c
+	call GetPokemonIndexFromID
+	ld d, h
+	ld e, l
+	ld hl, sBTMonOfTrainers
+	ld c, (sBTMonOfTrainersEnd - sBTMonOfTrainers) / 2
+.previous_teams_loop
+	ld a, [hli]
+	cp e
+	ld a, [hli]
+	jr nz, .previous_teams_next
+	cp d
+	jr z, .previous_teams_duplicate
+.previous_teams_next
+	dec c
+	jr nz, .previous_teams_loop
+	pop hl
+	pop de
+	pop bc
 
 	call ExpandBattleTowerCompactMon
 	pop bc
@@ -162,19 +161,39 @@ LoadRandomBattleTowerMon:
 	; Champ's final battle must feature a Mewtwo somewhere in the team.
 	call MaybeForceChampFinalMewtwo
 
-	ld a, [sBTMonPrevTrainer1]
-	ld [sBTMonPrevPrevTrainer1], a
-	ld a, [sBTMonPrevTrainer2]
-	ld [sBTMonPrevPrevTrainer2], a
-	ld a, [sBTMonPrevTrainer3]
-	ld [sBTMonPrevPrevTrainer3], a
-	ld a, [wBT_OTMon1]
-	ld [sBTMonPrevTrainer1], a
-	ld a, [wBT_OTMon2]
-	ld [sBTMonPrevTrainer2], a
-	ld a, [wBT_OTMon3]
-	ld [sBTMonPrevTrainer3], a
+	assert sBTMonPrevPrevTrainer1 == sBTMonPrevTrainer1 + 2 * BATTLETOWER_PARTY_LENGTH
+	assert wBT_OTMon2 - wBT_OTMon1 == NICKNAMED_MON_STRUCT_LENGTH
+	ld hl, sBTMonPrevTrainer1
+	ld de, sBTMonPrevPrevTrainer1
+	ld bc, 2 * BATTLETOWER_PARTY_LENGTH
+	call CopyBytes
+	ld hl, wBT_OTMon1
+	ld de, sBTMonPrevTrainer1
+	ld c, BATTLETOWER_PARTY_LENGTH
+.save_team_loop
+	push hl
+	ld a, [hl]
+	call GetPokemonIndexFromID
+	ld a, l
+	ld [de], a
+	inc de
+	ld a, h
+	ld [de], a
+	inc de
+	pop hl
+	push bc
+	ld bc, NICKNAMED_MON_STRUCT_LENGTH
+	add hl, bc
+	pop bc
+	dec c
+	jr nz, .save_team_loop
 	jmp CloseSRAM
+
+.previous_teams_duplicate
+	pop hl
+	pop de
+	pop bc
+	jr .FindARandomBattleTowerMon
 
 MaybeForceChampFinalMewtwo:
 ; The final battle of a Champ challenge always includes a Mewtwo,

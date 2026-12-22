@@ -90,9 +90,43 @@ GetStoredSpeciesID:
 	ld h, a
 	jmp GetPokemonIDFromIndex
 
+PackSpeciesIndex:
+; in: hl = a species ID
+; out: it holds its index's low byte, a = the index's high bits
+;      (MON_INDEX_SPECIES_MASK, as PackMonIndexes packs them); preserves bc, de, hl
+	push bc
+	ld b, h
+	ld c, l
+	ld a, [hl]
+	call GetPokemonIndexFromID
+	ld a, l
+	ld [bc], a
+	ld a, h
+	and MON_INDEX_SPECIES_MASK
+	ld h, b
+	ld l, c
+	pop bc
+	ret
+
+UnpackSpeciesIndex:
+; in: hl = a species index low byte, a = its high bits (as PackSpeciesIndex)
+; out: it holds the species ID; preserves bc, de, hl
+	push bc
+	ld b, h
+	ld c, l
+	ld l, [hl]
+	call GetStoredSpeciesID
+	ld [bc], a
+	ld h, b
+	ld l, c
+	pop bc
+	ret
+
 PackSavedPokemonData::
 ; in: hl = a copy of wPokemonData (its SRAM bank open), still holding IDs
-; out: the copy's party and Day-Care mons are stored as indexes
+; out: the copy's party, Day-Care, egg, contest and roaming mons are stored as
+;      indexes. The egg, contest and roaming mons hold IDs the table keeps (or
+;      zeros) whatever the game's state, so they are always packed.
 	push hl
 	call PackPartyImage
 	pop hl
@@ -103,9 +137,39 @@ PackSavedPokemonData::
 	ld a, [wDayCareLady]
 	ld bc, wBreedMon2 - wPokemonData
 	ld de, wBreedMonIndexHigh + 1 - wPokemonData
+	call .breed_mon
+	ld bc, wEggMon - wPokemonData
+	ld de, wEggMonIndexHigh - wPokemonData
+	call .mon
+	ld bc, wContestMon - wPokemonData
+	ld de, wContestMonIndexHigh - wPokemonData
+	call .mon
+	ld bc, wBugContestSecondPartySpecies - wPokemonData
+	ld de, wBugContestSecondSpeciesHigh - wPokemonData
+	call .species
+	ld bc, wRoamMon1Species - wPokemonData
+	ld de, wRoamMonSpeciesHigh - wPokemonData
+	call .species
+	ld bc, wRoamMon2Species - wPokemonData
+	ld de, wRoamMonSpeciesHigh + 1 - wPokemonData
+	call .species
+	ld bc, wRoamMon3Species - wPokemonData
+	ld de, wRoamMonSpeciesHigh + 2 - wPokemonData
+.species
+	push hl
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	push hl
+	add hl, bc
+	call PackSpeciesIndex
+	jr .store
+
 .breed_mon
 	rra ; bit 0: in the Day-Care
 	ret nc
+.mon
 	push hl
 	add hl, de
 	ld d, h
@@ -114,12 +178,14 @@ PackSavedPokemonData::
 	push hl
 	add hl, bc
 	call PackMonIndexes
+.store
 	ld [de], a
 	pop hl
 	ret
 
 UnpackSavedPokemonData::
-; Converts the party and Day-Care mons just loaded into wPokemonData back to IDs.
+; Converts the mons PackSavedPokemonData packed, just loaded into wPokemonData,
+; back to IDs.
 	call UnpackPartyImage
 	ld a, [wDayCareMan]
 	ld hl, wBreedMon1
@@ -128,11 +194,31 @@ UnpackSavedPokemonData::
 	ld a, [wDayCareLady]
 	ld hl, wBreedMon2
 	ld de, wBreedMonIndexHigh + 1
+	call .breed_mon
+	ld a, [wEggMonIndexHigh]
+	ld hl, wEggMon
+	call UnpackMonIndexes
+	ld a, [wContestMonIndexHigh]
+	ld hl, wContestMon
+	call UnpackMonIndexes
+	ld a, [wBugContestSecondSpeciesHigh]
+	ld hl, wBugContestSecondPartySpecies
+	call UnpackSpeciesIndex
+	ld a, [wRoamMonSpeciesHigh]
+	ld hl, wRoamMon1Species
+	call UnpackSpeciesIndex
+	ld a, [wRoamMonSpeciesHigh + 1]
+	ld hl, wRoamMon2Species
+	call UnpackSpeciesIndex
+	ld a, [wRoamMonSpeciesHigh + 2]
+	ld hl, wRoamMon3Species
+	jmp UnpackSpeciesIndex
+
 .breed_mon
 	rra ; bit 0: in the Day-Care
 	ret nc
 	ld a, [de]
-	jr UnpackMonIndexes
+	jmp UnpackMonIndexes
 
 PackPartyImage::
 ; in: hl = a copy of wPartyCount to wPartyMonIndexHighEnd (its RAM bank

@@ -212,7 +212,7 @@ MACRO mailmsg
 \1Message::     ds MAIL_MSG_LENGTH
 \1MessageEnd::  db
 \1Author::      ds PLAYER_NAME_LENGTH
-\1Nationality:: dw
+\1Nationality:: dw ; high byte of the species index, then 0
 \1AuthorID::    dw
 \1Species::     db
 \1Type::        db
