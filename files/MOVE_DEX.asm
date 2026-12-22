@@ -176,7 +176,6 @@
 | Ice      | Avalanche    | Physical |   65  | 100% | 15 | Double damage if user was hit first                                  |
 | Ice      | Blizzard     | Special  |  120  |  70% | 10 | 30% chance to frostbite the target                                   |
 | Ice      | Freeze-Dry   | Special  |   95  | 100% | 20 | 10% chance to frostbite the target                                   |
-| Ice      | Snow         | Other    |  ---  | ---  |  5 | Raises Ice types' Defense by 50% for 5 turns                         |
 | Ice      | Haze         | Other    |  ---  | ---  | 30 | Eliminates all stat changes                                          |
 | Ice      | Ice Beam     | Special  |   95  | 100% | 15 | 10% chance to frostbite the target                                   |
 | Ice      | Ice Fang     | Physical |   60  | 100% | 15 | 10% chance to flinch or frostbite                                    |
@@ -186,6 +185,7 @@
 | Ice      | Icy Wind     | Special  |   60  | 100% | 15 | Drops target's Speed by 1 stage                                      |
 | Ice      | Mist         | Other    |  ---  | ---  | 30 | Prevents stat reduction for 5 turns                                  |
 | Ice      | Powder Snow  | Special  |   40  | 100% | 30 | 10% chance to frostbite the target                                   |
+| Ice      | Snow         | Other    |  ---  | ---  |  5 | Raises Ice types' Defense by 50% for 5 turns                         |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+

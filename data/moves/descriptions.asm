@@ -90,7 +90,6 @@ MoveDescriptions::
 	dw GrowthDescription
 	dw GunkShotDescription
 	dw GustDescription
-	dw SnowDescription
 	dw HardenDescription
 	dw HazeDescription
 	dw HeadbuttDescription
@@ -200,6 +199,7 @@ MoveDescriptions::
 	dw SludgeDescription
 	dw SludgeBombDescription
 	dw SmokescreenDescription
+	dw SnowDescription
 	dw SoftboiledDescription
 	dw SolarbeamDescription
 	dw SparkDescription

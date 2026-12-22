@@ -100,7 +100,6 @@ MoveTable: ; every move, alphabetically by name
 	dw GROWTH        ; Growth
 	dw GUNK_SHOT     ; Gunk Shot
 	dw GUST          ; Gust
-	dw SNOW          ; Snow
 	dw HARDEN        ; Harden
 	dw HAZE          ; Haze
 	dw HEADBUTT      ; Headbutt
@@ -210,6 +209,7 @@ MoveTable: ; every move, alphabetically by name
 	dw SLUDGE        ; Sludge
 	dw SLUDGE_BOMB   ; Sludge Bomb
 	dw SMOKESCREEN   ; Smokescreen
+	dw SNOW          ; Snow
 	dw SOFTBOILED    ; Softboiled
 	dw SOLARBEAM     ; Solarbeam
 	dw SPARK         ; Spark

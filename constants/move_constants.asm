@@ -92,7 +92,6 @@
 	const GROWTH
 	const GUNK_SHOT
 	const GUST
-	const SNOW
 	const HARDEN
 	const HAZE
 	const HEADBUTT
@@ -202,6 +201,7 @@
 	const SLUDGE
 	const SLUDGE_BOMB
 	const SMOKESCREEN
+	const SNOW
 	const SOFTBOILED
 	const SOLARBEAM
 	const SPARK

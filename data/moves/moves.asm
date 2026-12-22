@@ -103,7 +103,6 @@ Moves::
 	move GROWTH,       EFFECT_GROWTH,              0, NORMAL,        STATUS,   100, 20,   0
 	move GUNK_SHOT,    EFFECT_POISON_HIT,        120, POISON,        PHYSICAL,  85, 10,  20
 	move GUST,         EFFECT_GUST,               40, FLYING,        SPECIAL,  100, 30,   0
-	move SNOW,         EFFECT_SNOW,                0, ICE,           STATUS,   100,  5,   0
 	move HARDEN,       EFFECT_DEFENSE_UP,          0, NORMAL,        STATUS,   100, 30,   0
 	move HAZE,         EFFECT_RESET_STATS,         0, ICE,           STATUS,   100, 30,   0
 	move HEADBUTT,     EFFECT_FLINCH_HIT,         70, NORMAL,        PHYSICAL, 100, 15,  30
@@ -213,6 +212,7 @@ Moves::
 	move SLUDGE,       EFFECT_POISON_HIT,         65, POISON,        SPECIAL,  100, 20,  30
 	move SLUDGE_BOMB,  EFFECT_POISON_HIT,         95, POISON,        SPECIAL,  100, 15,  30
 	move SMOKESCREEN,  EFFECT_ACCURACY_DOWN,       0, NORMAL,        STATUS,   100, 20,   0
+	move SNOW,         EFFECT_SNOW,                0, ICE,           STATUS,   100,  5,   0
 	move SOFTBOILED,   EFFECT_HEAL,                0, NORMAL,        STATUS,   100, 10,   0
 	move SOLARBEAM,    EFFECT_SOLARBEAM,         140, GRASS,         SPECIAL,  100, 10,  10
 	move SPARK,        EFFECT_PARALYZE_HIT,       65, ELECTRIC,      PHYSICAL, 100, 20,  30

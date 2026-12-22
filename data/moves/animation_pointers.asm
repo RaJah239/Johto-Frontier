@@ -88,7 +88,6 @@ BattleAnimations::
 	dba BattleAnim_Growth
 	dba BattleAnim_GunkShot
 	dba BattleAnim_Gust
-	dba BattleAnim_Snow
 	dba BattleAnim_Harden
 	dba BattleAnim_Haze
 	dba BattleAnim_Headbutt
@@ -198,6 +197,7 @@ BattleAnimations::
 	dba BattleAnim_Sludge
 	dba BattleAnim_SludgeBomb
 	dba BattleAnim_Smokescreen
+	dba BattleAnim_Snow
 	dba BattleAnim_Softboiled
 	dba BattleAnim_Solarbeam
 	dba BattleAnim_Spark
