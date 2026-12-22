@@ -28,13 +28,14 @@ def word(mem, bank, addr):
 def test_overworld_mon_icon(game):
     mem = game.gb.memory
     bank, table = game.symbol("IconPointers")
-    mr_mime = SPECIES["MR__MIME"]
-    icons2_bank, _ = game.symbol("MrMimeIcon")  # first icon in "Mon Icons 2"
+    # "Mon Icons 2" and "3" start at Feebas and Dhelmise (EGG's $fffe is past both)
+    banks = [game.symbol(icon)[0] for icon in ("NullIcon", "FeebasIcon", "DhelmiseIcon")]
+    assert len(set(banks)) == 3
     for species in ALL:
         id_ = game.mon_id(species)
         regs = game.call("_LoadOverworldMonIcon", A=id_, writes={"wCurIcon": bytes([id_])})
         assert regs["D"] << 8 | regs["E"] == word(mem, bank, table + 2 * position(species)), species
-        assert (regs["B"] == icons2_bank) == (species >= mr_mime), species
+        assert regs["B"] == banks[(species >= SPECIES["FEEBAS"]) + (species >= SPECIES["DHELMISE"])], species
         assert regs["C"] == 8
 
 

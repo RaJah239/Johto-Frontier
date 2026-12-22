@@ -1,6 +1,8 @@
+; Icons go in species order, a third of them per bank (128 icons fit in one):
+; GetIconBank picks the bank by the first species of "Mon Icons 2" and "3".
+
 SECTION "Mon Icons 1", ROMX, ALIGN[4]
 
-; 127 icons
 NullIcon::
 QuilavaIcon::    INCBIN "gfx/icons/quilava.2bpp"
 TyphlosionIcon:: INCBIN "gfx/icons/typhlosion.2bpp"
@@ -85,6 +87,10 @@ HoundourIcon::   INCBIN "gfx/icons/houndour.2bpp"
 HoundoomIcon::   INCBIN "gfx/icons/houndoom.2bpp"
 MagikarpIcon::   INCBIN "gfx/icons/magikarp.2bpp"
 GyaradosIcon::   INCBIN "gfx/icons/gyarados.2bpp"
+
+
+SECTION "Mon Icons 2", ROMX, ALIGN[4]
+
 FeebasIcon::     INCBIN "gfx/icons/feebas.2bpp"
 MiloticIcon::    INCBIN "gfx/icons/milotic.2bpp"
 GligarIcon::     INCBIN "gfx/icons/gligar.2bpp"
@@ -130,10 +136,6 @@ SnubbullIcon::   INCBIN "gfx/icons/snubbull.2bpp"
 GranbullIcon::   INCBIN "gfx/icons/granbull.2bpp"
 DrowzeeIcon::    INCBIN "gfx/icons/drowzee.2bpp"
 HypnoIcon::      INCBIN "gfx/icons/hypno.2bpp"
-
-
-SECTION "Mon Icons 2", ROMX, ALIGN[4]
-
 MrMimeIcon::     INCBIN "gfx/icons/mr_mime.2bpp"
 VulpixIcon::     INCBIN "gfx/icons/vulpix.2bpp"
 NinetalesIcon::  INCBIN "gfx/icons/ninetales.2bpp"
@@ -173,6 +175,10 @@ TentacoolIcon::  INCBIN "gfx/icons/tentacool.2bpp"
 TentacruelIcon:: INCBIN "gfx/icons/tentacruel.2bpp"
 SeadraIcon::     INCBIN "gfx/icons/seadra.2bpp"
 KingdraIcon::    INCBIN "gfx/icons/kingdra.2bpp"
+
+
+SECTION "Mon Icons 3", ROMX, ALIGN[4]
+
 DhelmiseIcon::   INCBIN "gfx/icons/dhelmise.2bpp"
 DragalgeIcon::   INCBIN "gfx/icons/dragalge.2bpp"
 ClefairyIcon::   INCBIN "gfx/icons/clefairy.2bpp"
