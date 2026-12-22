@@ -1,6 +1,7 @@
 """Small deterministic PyBoy harness for the built Johto Frontier ROM."""
 
 import os
+import re
 from io import BytesIO
 from pathlib import Path
 
@@ -10,6 +11,29 @@ from pyboy import PyBoy
 ROOT = Path(__file__).resolve().parents[2]
 ROM = ROOT / "johtofrontier.gbc"
 
+# Species and move fields (symbol: bytes that are IDs). Through read and write,
+# tests use indexes here (low bytes; 0 and $ff pass as they are); read_raw and
+# write_raw see the IDs. Symbols a build lacks are never looked up.
+SPECIES_FIELDS = {
+    **{f"wPartyMon{n}Species": 1 for n in range(1, 7)},
+    **{f"wOTPartyMon{n}Species": 1 for n in range(1, 7)},
+    "wPartySpecies": 6, "wOTPartySpecies": 6,
+    "wBattleMonSpecies": 1, "wEnemyMonSpecies": 1, "wTempEnemyMonSpecies": 1,
+    "wTempBattleMonSpecies": 1, "wTempWildMonSpecies": 1, "wCurPartySpecies": 1,
+    "wCurSpecies": 1, "wTempSpecies": 1, "wBufferMonSpecies": 1, "wTempMonSpecies": 1,
+    "wAIProtectMon": 1,
+}
+MOVE_FIELDS = {
+    **{f"wPartyMon{n}Moves": 4 for n in range(1, 7)},
+    **{f"wOTPartyMon{n}Moves": 4 for n in range(1, 7)},
+    "wBattleMonMoves": 4, "wEnemyMonMoves": 4, "wWildMonMoves": 4,
+    "wTempMonMoves": 4, "wBufferMonMoves": 4,
+    **{name: 1 for name in (
+        "wCurPlayerMove", "wCurEnemyMove", "wLastPlayerMove", "wLastEnemyMove",
+        "wDisabledMove", "wEnemyDisabledMove", "wLastPlayerCounterMove",
+        "wLastEnemyCounterMove", "wPlayerTrappingMove", "wEnemyTrappingMove",
+        "wBattleLastEnemyMove", "wMagicBounceSavedMove", "wCurMove", "wPutativeTMHMMove")},
+}
 # Window stack low-water log (one hex address per Game), for sizing wWindowStack.
 WINDOW_STACK_LOG = os.environ.get("JA_WINDOW_STACK_LOG")
 
@@ -26,6 +50,7 @@ class Game:
                         log_level="ERROR")
         self.gb.set_emulation_speed(0)
         self.hits = set()
+        self._identity = None
         self._hooks = set()
         self.closed = False
         # Lowest window stack address written so far (the stack grows down).
@@ -59,12 +84,110 @@ class Game:
         return self.gb.symbol_lookup(name)
 
     def read(self, name, length=1):
+        """Bytes at symbol name. Species and move fields (SPECIES_FIELDS,
+        MOVE_FIELDS) read as indexes: tests deal in indexes, the game in IDs."""
+        return self._from_ids(name, self.read_raw(name, length))
+
+    def write(self, name, data):
+        """Store bytes at symbol name; species and move fields take indexes."""
+        self.write_raw(name, self._to_ids(name, data))
+
+    def read_raw(self, name, length=1):
         bank, address = self.symbol(name)
         return bytes(self.gb.memory[bank, address:address + length])
 
-    def write(self, name, data):
+    def write_raw(self, name, data):
         bank, address = self.symbol(name)
+        if address >= 0xFF80:  # HRAM has no bank
+            self.gb.memory[address:address + len(data)] = data
+            return
         self.gb.memory[bank, address:address + len(data)] = data
+
+    def _id_field(self, name):
+        """(mon_id or move_id, mon_index or move_index, length) for a species or
+        move field, else None."""
+        if self.identity_ids:
+            return None  # an ID is its index
+        if name in SPECIES_FIELDS:
+            return self.mon_id, self.mon_index, SPECIES_FIELDS[name]
+        if name in MOVE_FIELDS:
+            return self.move_id, self.move_index, MOVE_FIELDS[name]
+        return None
+
+    def _to_ids(self, name, data):
+        field = self._id_field(name)
+        if field is None:
+            return data
+        to_id, _, length = field
+        data = bytes(data)
+        return bytes(to_id(b) if b != 0xFF else b for b in data[:length]) + data[length:]
+
+    def _from_ids(self, name, data):
+        field = self._id_field(name)
+        if field is None:
+            return data
+        _, to_index, length = field
+        # an index past 255 cannot be a byte: bytes() raises (read_raw sees the ID)
+        indexes = (to_index(b) if b != 0xFF else b for b in data[:length])
+        return bytes(i & 0xFF if i >= 0xFF00 else i for i in indexes) + data[length:]
+
+    # 16-bit indexes and 8-bit IDs. In identity mode (GetPokemonIDFromIndex and
+    # GetMoveIDFromIndex are one routine) an ID is the index's low byte, worked
+    # out here with no emulation. Otherwise an index's ID comes from the live
+    # table, or the game's own routine allocates one (it runs at the next
+    # DelayFrame, as call does); an ID's index is read from the table.
+
+    @property
+    def identity_ids(self):
+        if self._identity is None:
+            self._identity = self.symbol("GetPokemonIDFromIndex") == self.symbol("GetMoveIDFromIndex")
+        return self._identity
+
+    def _table_ids(self, table):
+        bank, entries = self.symbol(f"{table}Entries")
+        end = self.symbol(f"{table}EntriesEnd")[1]
+        data = bytes(self.gb.memory[bank, entries:end])
+        return {n + 1: data[2 * n] | data[2 * n + 1] << 8 for n in range(len(data) // 2)}
+
+    def _id(self, index, table, routine):
+        if not index or index >= 0xFF00 or self.identity_ids:
+            return index & 0xFF
+        for id_, entry in self._table_ids(table).items():
+            if entry == index:
+                return id_
+        return self.call(routine, HL=index)["A"]
+
+    def _index(self, id_, table, reserved):
+        if not id_ or self.identity_ids:
+            return 0xFF00 | id_ if id_ >= reserved else id_
+        if id_ >= reserved:
+            return 0xFF00 | id_
+        index = self._table_ids(table).get(id_, 0)
+        assert index, f"ID {id_:#x} is not in {table}"
+        return index
+
+    def mon_id(self, index):
+        """The 8-bit ID of species index (0 for 0), allocated if it has none."""
+        return self._id(index, "wPokemonIndexTable", "GetPokemonIDFromIndex")
+
+    def move_id(self, index):
+        """The 8-bit ID of move index (0 for 0), allocated if it has none."""
+        return self._id(index, "wMoveIndexTable", "GetMoveIDFromIndex")
+
+    def mon_index(self, id_):
+        """The 16-bit index of species ID id_."""
+        return self._index(id_, "wPokemonIndexTable", self._reserved("MON"))
+
+    def move_index(self, id_):
+        """The 16-bit index of move ID id_."""
+        return self._index(id_, "wMoveIndexTable", self._reserved("MOVE"))
+
+    def _reserved(self, kind):
+        # MON/MOVE_TABLE_MINIMUM_RESERVED_INDEX, from the constants file
+        text = (ROOT / "constants" / "16_bit_translation_constants.asm").read_text()
+        m = re.search(rf"DEF {kind}_TABLE_MINIMUM_RESERVED_INDEX\s+EQU\s+(\$?\w+)", text)
+        value = m.group(1)
+        return int(value[1:], 16) if value.startswith("$") else int(value)
 
     def hook(self, name):
         if name not in self._hooks:
@@ -83,6 +206,8 @@ class Game:
         symbols to bytes stored at entry, so game code cannot overwrite them first;
         reads lists (symbol, length) pairs read at return into the result. wram_bank maps
         that WRAMX bank instead of bank 1 (for symbols in another bank)."""
+        # IDs now: allocating one runs the game, which cannot happen inside the hook
+        writes = {symbol: self._to_ids(symbol, data) for symbol, data in (writes or {}).items()}
         bank, address = self.symbol(name)
         if rom_bank is not None:
             bank = rom_bank
@@ -102,8 +227,8 @@ class Game:
                 if map_bank:
                     self.gb.memory[0x2000] = bank
                     self.gb.memory[hrom] = bank
-                for symbol, data in (writes or {}).items():
-                    self.write(symbol, data)
+                for symbol, data in writes.items():
+                    self.write_raw(symbol, data)
                 for reg, value in regs.items():
                     setattr(rf, reg, value)
                 rf.SP -= 2
