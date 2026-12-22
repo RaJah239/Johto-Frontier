@@ -857,3 +857,8 @@ LarvitarBackpic:     INCBIN "gfx/pokemon/larvitar/back.2bpp.lz"
 SECTION "Pics Dragonair", ROMX
 DragonairFrontpic:   INCBIN "gfx/pokemon/dragonair/front.animated.2bpp.lz"
 DragonairBackpic:    INCBIN "gfx/pokemon/dragonair/back.2bpp.lz"
+
+
+SECTION "Pics Dratini", ROMX
+DratiniFrontpic:     INCBIN "gfx/pokemon/dratini/front.animated.2bpp.lz"
+DratiniBackpic:      INCBIN "gfx/pokemon/dratini/back.2bpp.lz"

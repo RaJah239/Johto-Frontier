@@ -242,6 +242,7 @@ Footprints:
  INCBIN "gfx/footprints/exploud.1bpp" ; EXPLOUD
  INCBIN "gfx/footprints/snorlax.1bpp" 
  INCBIN "gfx/footprints/haxorus.1bpp"
+ INCBIN "gfx/footprints/dratini.1bpp" ; DRATINI
  INCBIN "gfx/footprints/dragonair.1bpp" ; DRAGONAIR
  INCBIN "gfx/footprints/dragonite.1bpp" ; DRAGONITE
  INCBIN "gfx/footprints/larvitar.1bpp" ; LARVITAR

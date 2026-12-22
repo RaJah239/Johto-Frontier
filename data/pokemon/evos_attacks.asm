@@ -398,6 +398,20 @@ PupitarEvosAttacks:
 	learnset 45, EARTHQUAKE
 	db 0 ; no more level-up moves
 
+DratiniEvosAttacks:
+	evo EVOLVE_LEVEL, 30, DRAGONAIR
+	db 0 ; no more evolutions
+	learnset 1, WRAP
+	learnset 1, LEER
+	learnset 7, THUNDER_WAVE
+	learnset 16, AQUA_JET
+	learnset 21, DRAGON_RAGE
+	learnset 33, AGILITY
+	learnset 37, SAFEGUARD
+	learnset 43, DRAGON_PULSE
+	learnset 49, HYPER_BEAM
+	db 0 ; no more level-up moves
+
 DragonairEvosAttacks:
 	evo EVOLVE_LEVEL, 55, DRAGONITE
 	db 0 ; no more evolutions

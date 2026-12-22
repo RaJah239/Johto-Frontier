@@ -232,6 +232,7 @@ EvolutionMoves::
    dw NO_MOVE      ; EXPLOUD
    dw NO_MOVE      ; SNORLAX
    dw NO_MOVE      ; HAXORUS
+   dw NO_MOVE      ; DRATINI
    dw NO_MOVE      ; DRAGONAIR
    dw NO_MOVE      ; DRAGONITE
    dw NO_MOVE      ; LARVITAR

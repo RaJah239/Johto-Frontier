@@ -167,3 +167,12 @@ LarvitarEggMoves:
 	dw ANCIENTPOWER
 	dw IRON_BASH
 	dw -1 ; end
+
+DratiniEggMoves:
+	dw LIGHT_SCREEN
+	dw MIST
+	dw HAZE
+	dw SUPERSONIC
+	dw DRAGON_PULSE
+	dw AQUA_JET
+	dw -1 ; end

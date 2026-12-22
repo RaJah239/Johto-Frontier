@@ -236,6 +236,7 @@ PokemonNames::
 	db "Exploud@@@"
 	db "Snorlax@@@"
 	db "Haxorus@@@"
+	db "Dratini@@@"
 	db "Dragonair@"
 	db "Dragonite@"
 	db "Larvitar@@"

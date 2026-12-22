@@ -64,6 +64,7 @@ AlphabeticalPokedexOrder:
 	dw DRAGONAIR
 	dw DRAGONITE
 	dw DRAPION
+	dw DRATINI
 	dw DRILBUR
 	dw DROWZEE
 	dw DUGTRIO_A

@@ -474,6 +474,8 @@ PokemonPicPointers::
  	dba SnorlaxBackpic
  	dba HaxorusFrontpic
  	dba HaxorusBackpic
+ 	dba DratiniFrontpic
+ 	dba DratiniBackpic
  	dba DragonairFrontpic
  	dba DragonairBackpic
  	dba DragoniteFrontpic

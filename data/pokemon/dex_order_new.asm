@@ -234,6 +234,7 @@ NewPokedexOrder:
 	dw EXPLOUD
 	dw SNORLAX
 	dw HAXORUS
+	dw DRATINI
 	dw DRAGONAIR
 	dw DRAGONITE
 	dw LARVITAR

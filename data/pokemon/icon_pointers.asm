@@ -237,6 +237,7 @@ IconPointers:
 	dw ExploudIcon
 	dw SnorlaxIcon
 	dw HaxorusIcon
+	dw DratiniIcon
 	dw DragonairIcon
 	dw DragoniteIcon
 	dw LarvitarIcon

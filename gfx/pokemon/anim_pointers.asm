@@ -232,6 +232,7 @@ AnimationPointers:
 	dw ExploudAnimation
 	dw SnorlaxAnimation
 	dw HaxorusAnimation
+	dw DratiniAnimation
 	dw DragonairAnimation
 	dw DragoniteAnimation
 	dw LarvitarAnimation

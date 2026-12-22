@@ -232,6 +232,7 @@ AnimationIdlePointers:
 	dw ExploudAnimationIdle
 	dw SnorlaxAnimationIdle
 	dw HaxorusAnimationIdle
+	dw DratiniAnimationIdle
 	dw DragonairAnimationIdle
 	dw DragoniteAnimationIdle
 	dw LarvitarAnimationIdle
