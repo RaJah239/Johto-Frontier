@@ -3538,10 +3538,8 @@ SECTION "Mon Palette Overrides", WRAMX[$d462], BANK[5]
 ; bank as wBGPals1 (bank 5) because the palette loaders select that bank
 ; before dereferencing the pointers returned by _GetMonPalettePointer.
 wMonPalOverrideCount:: db
-; wMonPalOverrideSlots[species] is (entry index + 1), or 0 if the species
-; has no override.
-wMonPalOverrideSlots:: ds NUM_POKEMON + 1
-; Each entry: species, flags, normal palette (4 bytes), shiny palette (4 bytes).
+; Each entry: index and flags, normal palette (4 bytes), shiny palette (4 bytes)
+; (see MON_PAL_OVERRIDE_SIZE). Found by scanning (FindMonPalOverride).
 wMonPalOverrideEntries:: ds MAX_MON_PAL_OVERRIDES * MON_PAL_OVERRIDE_SIZE
 
 

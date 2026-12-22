@@ -829,33 +829,13 @@ _GetMonPalettePointer:
 	push hl                  ; save the default ROM pointer
 	ldh a, [rSVBK]
 	push af
-	ld a, BANK(wMonPalOverrideSlots)
+	ld a, BANK(wMonPalOverrideEntries)
 	ldh [rSVBK], a
-	; Species past the override table (e.g. EGG) have no entry; fall
-	; back to the ROM palette instead of reading out of bounds.
 	ld a, c
-	cp NUM_POKEMON + 1
-	jr nc, .no_override
-	ld a, c
-	ld e, a
-	ld d, 0
-	ld hl, wMonPalOverrideSlots
-	add hl, de
-	ld a, [hl]
-	and a
-	jr z, .no_override
-	; a = entry index + 1
-	dec a
-	ld l, a
-	ld h, 0
-	add hl, hl               ; * 2
-	ld d, h
-	ld e, l
-	add hl, hl               ; * 4
-	add hl, hl               ; * 8
-	add hl, de               ; * 10
-	ld de, wMonPalOverrideEntries + 2 ; skip species and flags
-	add hl, de
+	call FindMonPalOverride
+	jr c, .no_override
+	inc hl ; skip the index and flags
+	inc hl
 	pop af
 	ldh [rSVBK], a
 	ld a, c
@@ -868,6 +848,47 @@ _GetMonPalettePointer:
 	ld a, c
 	pop hl
 	pop de
+	ret
+
+FindMonPalOverride::
+; in: a = species ID; WRAM bank BANK(wMonPalOverrideEntries) mapped
+; out: nc and hl = its override entry, or carry if it has none (EGG never has)
+; Compares 16-bit indexes; preserves bc. From other banks, call with newfarcall.
+	push bc
+	call GetPokemonIndexFromID
+	ld d, h
+	ld e, l
+	ld a, [wMonPalOverrideCount]
+	ld b, a
+	inc b
+	ld hl, wMonPalOverrideEntries
+.loop
+	dec b
+	scf
+	jr z, .done
+	ld a, [hli]
+	cp e
+	jr nz, .next
+	ld a, [hl]
+	and MON_PAL_INDEX_HIGH_MASK
+	rept MON_PAL_INDEX_HIGH_SHIFT
+		rrca
+	endr
+	cp d
+	jr z, .found
+.next
+	ld a, l
+	add MON_PAL_OVERRIDE_SIZE - 1
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	jr .loop
+
+.found
+	dec hl ; and a: carry is clear
+.done
+	pop bc
 	ret
 
 GetMonNormalOrShinyPalettePointer:

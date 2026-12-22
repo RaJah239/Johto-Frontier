@@ -325,9 +325,14 @@ DEF MAX_DEX_ORDER_LENGTH EQU $200 ; wPokedexOrder's capacity in species
 DEF NUM_UNOWN EQU const_value - 1 ; 26
 
 ; Persistent per-species palette overrides (see the palette editor NPC).
-; Each override entry is: species, flags, normal colors (4 bytes), shiny colors (4 bytes).
+; Each override entry is: the species' 16-bit index (its low byte, then the flags
+; byte, whose bits 2-7 hold the high byte), normal colors (4 bytes), shiny colors
+; (4 bytes). Index 0 marks an entry for removal.
 DEF MAX_MON_PAL_OVERRIDES EQU 32
 DEF MON_PAL_OVERRIDE_SIZE EQU 10
 ; Bits in the flags byte.
 DEF MON_PAL_FLAG_NORMAL EQU 0
 DEF MON_PAL_FLAG_SHINY EQU 1
+DEF MON_PAL_INDEX_HIGH_SHIFT EQU 2
+DEF MON_PAL_INDEX_HIGH_MASK EQU $ff << MON_PAL_INDEX_HIGH_SHIFT & $ff
+	assert HIGH(NUM_POKEMON) < 1 << (8 - MON_PAL_INDEX_HIGH_SHIFT)

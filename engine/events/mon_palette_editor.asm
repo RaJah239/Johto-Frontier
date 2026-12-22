@@ -807,7 +807,6 @@ _LoadMonPalOverrides:
 	ld de, wMonPalOverrideEntries
 	ld bc, MAX_MON_PAL_OVERRIDES * MON_PAL_OVERRIDE_SIZE
 	call CopyBytes
-	call MonPalOverrides_RebuildSlots
 	pop af
 	ldh [rSVBK], a
 	ret
@@ -821,46 +820,11 @@ _LoadMonPalOverrides:
 MonPalOverrides_Clear:
 	xor a
 	ld [wMonPalOverrideCount], a
-	ld hl, wMonPalOverrideSlots
-	ld bc, NUM_POKEMON + 1
-	jmp ByteFill
-
-; Rebuild the species -> entry lookup from the entries. Requires SVBK =
-; BANK(wMonPalOverrideCount).
-MonPalOverrides_RebuildSlots:
-	xor a
-	ld hl, wMonPalOverrideSlots
-	ld bc, NUM_POKEMON + 1
-	call ByteFill
-	ld a, [wMonPalOverrideCount]
-	and a
-	ret z
-	ld c, a
-	ld b, 0
-	ld hl, wMonPalOverrideEntries
-.loop
-	push bc
-	ld a, [hl]
-	ld e, a
-	ld d, 0
-	push hl
-	ld hl, wMonPalOverrideSlots
-	add hl, de
-	ld a, b
-	inc a
-	ld [hl], a
-	pop hl
-	ld de, MON_PAL_OVERRIDE_SIZE
-	add hl, de
-	pop bc
-	inc b
-	dec c
-	jr nz, .loop
 	ret
 
-; Drop every entry whose species byte is 0. Callers mark an entry for
-; removal by zeroing that byte, since species 0 never occurs in a real
-; entry. Compacts the array, updates the count and rebuilds the lookup.
+; Drop every entry whose index is 0. Callers mark an entry for removal by
+; zeroing its index (its first two bytes), since index 0 never occurs in a
+; real entry. Compacts the array and updates the count.
 ; Requires SVBK = BANK(wMonPalOverrideEntries).
 MonPalOverrides_RemoveMarked:
 	ld a, [wMonPalOverrideCount]
@@ -872,8 +836,10 @@ MonPalOverrides_RemoveMarked:
 	ld a, b
 	and a
 	jr z, .done
-	ld a, [hl]
-	and a
+	inc hl
+	ld a, [hld]
+	and MON_PAL_INDEX_HIGH_MASK
+	or [hl]
 	jr z, .drop
 	; keep this entry: copy it down to the write position
 	push bc
@@ -904,42 +870,17 @@ MonPalOverrides_RemoveMarked:
 .done
 	ld a, c
 	ld [wMonPalOverrideCount], a
-	jr MonPalOverrides_RebuildSlots
+	ret
 
 ; ----------------------------------------------------------------------
 ; Runtime store access
 ; ----------------------------------------------------------------------
 
-; Input: a = species. Requires SVBK = BANK(wMonPalOverrideSlots).
+; Input: a = species ID. Requires SVBK = BANK(wMonPalOverrideEntries).
 ; Output: carry set and no valid hl if the species has no entry, else
-; hl = pointer to its entry.
+; hl = pointer to its entry. Preserves bc; clobbers de.
 MonPalEdit_EntryPtr:
-	cp NUM_POKEMON + 1
-	jr nc, .none
-	ld e, a
-	ld d, 0
-	ld hl, wMonPalOverrideSlots
-	add hl, de
-	ld a, [hl]
-	and a
-	jr z, .none
-	dec a
-	ld l, a
-	ld h, 0
-	add hl, hl
-	ld d, h
-	ld e, l
-	add hl, hl
-	add hl, hl
-	add hl, de
-	ld de, wMonPalOverrideEntries
-	add hl, de
-	and a
-	ret
-
-.none
-	scf
-	ret
+	farjp FindMonPalOverride
 
 ; Create an entry for wCurPartySpecies if it does not have one. Returns
 ; carry if the store is full and the species is new.
@@ -948,7 +889,7 @@ MonPalEdit_EnsureEntry:
 	push af
 	ld a, [wCurPartySpecies]
 	ld b, a
-	ld a, BANK(wMonPalOverrideSlots)
+	ld a, BANK(wMonPalOverrideEntries)
 	ldh [rSVBK], a
 	ld a, b
 	call MonPalEdit_EntryPtr
@@ -971,10 +912,18 @@ MonPalEdit_EnsureEntry:
 	add hl, de
 	ld de, wMonPalOverrideEntries
 	add hl, de
-	; species and flags
+	; the species' index: its low byte, then the flags with its high byte
+	push hl
 	ld a, b
-	ld [hli], a
-	xor a
+	call GetPokemonIndexFromID
+	ld a, h
+	ld d, l
+	pop hl
+	rept MON_PAL_INDEX_HIGH_SHIFT
+		add a
+	endr
+	ld [hl], d
+	inc hl
 	ld [hli], a
 	; start from the default ROM palettes
 	ld d, h
@@ -992,14 +941,6 @@ MonPalEdit_EnsureEntry:
 	dec b
 	jr nz, .rom_loop
 	pop bc
-	; point the lookup at the new entry
-	ld e, b
-	ld d, 0
-	ld hl, wMonPalOverrideSlots
-	add hl, de
-	ld a, c
-	inc a
-	ld [hl], a
 .done
 	pop af
 	ldh [rSVBK], a
@@ -1021,7 +962,7 @@ MonPalEdit_LoadVariant:
 	ld b, a
 	ld a, [wDebugColorIsShiny]
 	ld c, a
-	ld a, BANK(wMonPalOverrideSlots)
+	ld a, BANK(wMonPalOverrideEntries)
 	ldh [rSVBK], a
 	ld a, b
 	call MonPalEdit_EntryPtr
@@ -1065,7 +1006,7 @@ MonPalEdit_Commit:
 	ld b, a
 	ld a, [wDebugColorIsShiny]
 	ld c, a
-	ld a, BANK(wMonPalOverrideSlots)
+	ld a, BANK(wMonPalOverrideEntries)
 	ldh [rSVBK], a
 	ld a, b
 	call MonPalEdit_EntryPtr
@@ -1303,13 +1244,14 @@ MonPaletteReset::
 	ld b, a
 	ldh a, [rSVBK]
 	push af
-	ld a, BANK(wMonPalOverrideSlots)
+	ld a, BANK(wMonPalOverrideEntries)
 	ldh [rSVBK], a
 	ld a, b
 	call MonPalEdit_EntryPtr
 	jr c, .at_default
 	; Mark the entry for removal and compact the store.
 	xor a
+	ld [hli], a
 	ld [hl], a
 	call MonPalOverrides_RemoveMarked
 	pop af
