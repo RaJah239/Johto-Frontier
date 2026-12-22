@@ -232,11 +232,6 @@ if !DEF(MONOCHROME)
 	RGB 31, 22, 25
 	RGB 29, 11, 11
 	RGB 00, 00, 00
-; dragon_rage
-	RGB 31, 31, 31
-	RGB 18, 30, 31
-	RGB 04, 22, 31
-	RGB 04, 17, 31
 ; spore
 	RGB 31, 12, 10
 	RGB 05, 27, 06
