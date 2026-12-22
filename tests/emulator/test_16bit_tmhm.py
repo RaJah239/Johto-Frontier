@@ -5,7 +5,7 @@ and CanLearnTMHMMove for every mon and listed move against its wBaseTMHM bits.""
 
 import pytest
 
-from harness import Game, NUM_POKEMON
+from harness import MOVES, Game, NUM_POKEMON
 
 
 
@@ -22,7 +22,7 @@ def moves(game):
     bank, a = game.symbol("TMHMMoves")
     out = []
     while m := mem[bank, a] | mem[bank, a + 1] << 8:
-        assert m <= 0xFE
+        assert m < len(MOVES)
         out.append(m)
         a += 2
     assert len(out) == 80 and len(set(out)) == len(out)

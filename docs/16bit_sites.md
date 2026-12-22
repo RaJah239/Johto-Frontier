@@ -14,16 +14,16 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 |---|---|---|---|
 | constants | 80 | 0 | 1 |
 | data | 4653 | 0 | 353 |
-| engine | 655 | 0 | 57 |
+| engine | 656 | 0 | 57 |
 | home | 3 | 0 | 3 |
 | maps | 249 | 0 | 41 |
-| **total** | 5640 | 0 | 455 |
+| **total** | 5641 | 0 | 455 |
 
 ### By mnemonic (code areas only)
 
 | Mnemonic | Lines |
 |---|---|
-| `dw` | 347 |
+| `dw` | 348 |
 | `cpmove` | 111 |
 | `add_tm` | 50 |
 | `follower_interaction` | 48 |
@@ -49,7 +49,7 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 
 ## Code sites (engine, home, macros, ram, constants, mobile)
 
-### `engine/battle/used_move_text.asm` (257)
+### `engine/battle/used_move_text.asm` (258)
 
 - 17: `dw ABSORB`
 - 18: `dw ACID`
@@ -60,254 +60,255 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 - 23: `dw AMNESIA`
 - 24: `dw ANCIENTPOWER`
 - 25: `dw AQUA_JET`
-- 26: `dw ATTRACT`
-- 27: `dw AURA_SPHERE`
-- 28: `dw AURORA_BEAM`
-- 29: `dw AVALANCHE`
-- 30: `dw BARRIER`
-- 31: `dw BATON_PASS`
-- 32: `dw BITE`
-- 33: `dw BLIZZARD`
-- 34: `dw BODY_PRESS`
-- 35: `dw BODY_SLAM`
-- 36: `dw BOOMBURST`
-- 37: `dw BRICK_BREAK`
-- 38: `dw BUBBLEBEAM`
-- 39: `dw BUG_BITE`
-- 40: `dw BUG_BUZZ`
-- 41: `dw BULK_UP`
-- 42: `dw BULLDOZE`
-- 43: `dw BULLET_PUNCH`
-- 44: `dw CALM_MIND`
-- 45: `dw CHARM`
-- 46: `dw CLOSE_COMBAT`
-- 47: `dw CONFUSE_RAY`
-- 48: `dw CONFUSION`
-- 49: `dw COUNTER`
-- 50: `dw CRUNCH`
-- 51: `dw CURSE`
-- 52: `dw CUT`
-- 53: `dw DARK_PULSE`
-- 54: `dw DEFENSE_CURL`
-- 55: `dw DEFOG`
-- 56: `dw DESTINY_BOND`
-- 57: `dw DIG`
-- 58: `dw DISABLE`
-- 59: `dw DISARM_VOICE`
-- 60: `dw DIVE_BOMB`
-- 61: `dw DOUBLE_TEAM`
-- 62: `dw DOUBLE_EDGE`
-- 63: `dw DRAGON_CLAW`
-- 64: `dw DRAGON_DANCE`
-- 65: `dw DRAGON_PULSE`
-- 66: `dw DRAGON_RAGE`
-- 67: `dw DRAIN_KISS`
-- 68: `dw DRAIN_PUNCH`
-- 69: `dw DREAM_EATER`
-- 70: `dw DRILL_PECK`
-- 71: `dw DYNAMICPUNCH`
-- 72: `dw EARTH_POWER`
-- 73: `dw EARTHQUAKE`
-- 74: `dw EMBER`
-- 75: `dw ENCORE`
-- 76: `dw EXPLOSION`
-- 77: `dw EXTREMESPEED`
-- 78: `dw FACADE`
-- 79: `dw FAIRY_FLASH`
-- 80: `dw FALSE_SWIPE`
-- 81: `dw FIRE_BLAST`
-- 82: `dw FIRE_FANG`
-- 83: `dw FIRE_PUNCH`
-- 84: `dw FIRE_SPIN`
-- 85: `dw FLAIL`
-- 86: `dw FLAME_CHARGE`
-- 87: `dw FLAMETHROWER`
-- 88: `dw FLARE_BLITZ`
-- 89: `dw FLASH_CANNON`
-- 90: `dw FLY`
-- 91: `dw FOCUS_BLAST`
-- 92: `dw FOCUS_ENERGY`
-- 93: `dw FORESIGHT`
-- 94: `dw FREEZE_DRY`
-- 95: `dw FURY_DRIVE`
-- 96: `dw FURY_STRIKES`
-- 97: `dw GIGA_DRAIN`
-- 98: `dw GIGA_IMPACT`
-- 99: `dw GROWL`
-- 100: `dw GROWTH`
-- 101: `dw GUNK_SHOT`
-- 102: `dw GUST`
-- 103: `dw HARDEN`
-- 104: `dw HAZE`
-- 105: `dw HEADBUTT`
-- 106: `dw HEAL_BELL`
-- 107: `dw HEALING_LIGHT`
-- 108: `dw HEX`
-- 109: `dw HI_JUMP_KICK`
-- 110: `dw HIDDEN_FORCE`
-- 111: `dw HIDDEN_POWER`
-- 112: `dw HORN_ATTACK`
-- 113: `dw HURRICANE`
-- 114: `dw HYDRO_PUMP`
-- 115: `dw HYPER_BEAM`
-- 116: `dw HYPNOSIS`
-- 117: `dw ICE_BEAM`
-- 118: `dw ICE_FANG`
-- 119: `dw ICE_PUNCH`
-- 120: `dw ICE_SHARD`
-- 121: `dw ICICLE_CRASH`
-- 122: `dw ICICLE_SPEAR`
-- 123: `dw ICY_WIND`
-- 124: `dw IRON_BASH`
-- 125: `dw IRON_DUKES`
-- 126: `dw IRON_HEAD`
-- 127: `dw KARATE_CHOP`
-- 128: `dw KINGS_SHIELD`
-- 129: `dw KNOCK_OFF`
-- 130: `dw LEAF_BLADE`
-- 131: `dw LEECH_LIFE`
-- 132: `dw LEECH_SEED`
-- 133: `dw LEER`
-- 134: `dw LICK`
-- 135: `dw LIGHT_SCREEN`
-- 136: `dw LOVELY_KISS`
-- 137: `dw LOW_KICK`
-- 138: `dw MACH_PUNCH`
-- 139: `dw MEAN_LOOK`
-- 140: `dw MEGA_DRAIN`
-- 141: `dw MEGAHORN`
-- 142: `dw METAL_CLAW`
-- 143: `dw METEOR_MASH`
-- 144: `dw METRONOME`
-- 145: `dw MILK_DRINK`
-- 146: `dw MIRROR_COAT`
-- 147: `dw MIRROR_SHOT`
-- 148: `dw MIST`
-- 149: `dw MOONBLAST`
-- 150: `dw MUD_SLAP`
-- 151: `dw MYSTIC_DANCE`
-- 152: `dw NASTY_PLOT`
-- 153: `dw NIGHT_SHADE`
-- 154: `dw NIGHT_SLASH`
-- 155: `dw OUTRAGE`
-- 156: `dw PAIN_SPLIT`
-- 157: `dw PECK`
-- 158: `dw PERISH_SONG`
-- 159: `dw PHOTON_BLAST`
-- 160: `dw PLAY_ROUGH`
-- 161: `dw POISON_JAB`
-- 162: `dw POISON_STING`
-- 163: `dw POISONPOWDER`
-- 164: `dw POUNCE`
-- 165: `dw POWDER_SNOW`
-- 166: `dw POWER_GEM`
-- 167: `dw PROTECT`
-- 168: `dw PSYBEAM`
-- 169: `dw PSYBLAST`
-- 170: `dw PSYCHIC_M`
-- 171: `dw PSYSHOCK`
-- 172: `dw PURSUIT`
-- 173: `dw QUICK_ATTACK`
-- 174: `dw QUIVER_DANCE`
-- 175: `dw RAIN_DANCE`
-- 176: `dw RAPID_SPIN`
-- 177: `dw RECOVER`
-- 178: `dw REFLECT`
-- 179: `dw REST`
-- 180: `dw RETURN`
-- 181: `dw ROAR`
-- 182: `dw ROCK_BLAST`
-- 183: `dw ROCK_SLIDE`
-- 184: `dw ROCK_THROW`
-- 185: `dw ROCK_TOMB`
-- 186: `dw ROLLOUT`
-- 187: `dw ROOST`
-- 188: `dw RUNIC_POWER`
-- 189: `dw SACRED_FIRE`
-- 190: `dw SAFEGUARD`
-- 191: `dw SAND_TOMB`
-- 192: `dw SANDSTORM`
-- 193: `dw SCALD`
-- 194: `dw SCARY_FACE`
-- 195: `dw SCREECH`
-- 196: `dw SEED_BOMB`
-- 197: `dw SEISMIC_TOSS`
-- 198: `dw SHADOW_BALL`
-- 199: `dw SHADOW_PUNCH`
-- 200: `dw SHADOW_SNEAK`
-- 201: `dw SILVER_WIND`
-- 202: `dw SING`
-- 203: `dw SIGNAL_BEAM`
-- 204: `dw SKETCH`
-- 205: `dw SKY_ATTACK`
-- 206: `dw SLACK_OFF`
-- 207: `dw SLASH`
-- 208: `dw SLEEP_POWDER`
-- 209: `dw SLEEP_TALK`
-- 210: `dw SLUDGE`
-- 211: `dw SLUDGE_BOMB`
-- 212: `dw SMOKESCREEN`
-- 213: `dw SNOW`
-- 214: `dw SOFTBOILED`
-- 215: `dw SOLARBEAM`
-- 216: `dw SPARK`
-- 217: `dw SPIDER_WEB`
-- 218: `dw SPIKES`
-- 219: `dw SPITE`
-- 220: `dw SPLASH`
-- 221: `dw SPORE`
-- 222: `dw STEALTH_ROCK`
-- 223: `dw STEEL_WING`
-- 224: `dw STICKY_WEB`
-- 225: `dw STOMP`
-- 226: `dw STONE_EDGE`
-- 227: `dw STRING_SHOT`
-- 228: `dw STRUGGLE`
-- 229: `dw STUN_SPORE`
-- 230: `dw SUBSTITUTE`
-- 231: `dw SUCKER_PUNCH`
-- 232: `dw SUNNY_DAY`
-- 233: `dw SUPER_FANG`
-- 234: `dw SUPERSONIC`
-- 235: `dw SURF`
-- 236: `dw SWAGGER`
-- 237: `dw SWIFT`
-- 238: `dw SWORDS_DANCE`
-- 239: `dw TACKLE`
-- 240: `dw TAUNT`
-- 241: `dw TELEPORT`
-- 242: `dw THRASH`
-- 243: `dw THROAT_CHOP`
-- 244: `dw THUNDER`
-- 245: `dw THUNDER_FANG`
-- 246: `dw THUNDER_WAVE`
-- 247: `dw THUNDERBOLT`
-- 248: `dw THUNDERPUNCH`
-- 249: `dw THUNDERSHOCK`
-- 250: `dw TOXIC`
-- 251: `dw TOXIC_SPIKES`
-- 252: `dw TRANSFORM`
-- 253: `dw TREMOR`
-- 254: `dw TRICK`
-- 255: `dw TRICK_ROOM`
-- 256: `dw U_TURN`
-- 257: `dw VENOSHOCK`
-- 258: `dw VINE_WHIP`
-- 259: `dw VOLT_SWITCH`
-- 260: `dw WATER_GUN`
-- 261: `dw WATERFALL`
-- 262: `dw WHIRLPOOL`
-- 263: `dw WHIRLWIND`
-- 264: `dw WILD_CHARGE`
-- 265: `dw WILL_O_WISP`
-- 266: `dw WING_ATTACK`
-- 267: `dw WOOD_BASH`
-- 268: `dw WRAP`
-- 269: `dw X_SCISSOR`
-- 270: `dw ZEN_HEADBUTT`
-- 361 macro: `cpmove DIG`
-- 363 macro: `cpmove EXPLOSION`
-- 365 macro: `cpmove FLY`
+- 26: `dw ASTONISH`
+- 27: `dw ATTRACT`
+- 28: `dw AURA_SPHERE`
+- 29: `dw AURORA_BEAM`
+- 30: `dw AVALANCHE`
+- 31: `dw BARRIER`
+- 32: `dw BATON_PASS`
+- 33: `dw BITE`
+- 34: `dw BLIZZARD`
+- 35: `dw BODY_PRESS`
+- 36: `dw BODY_SLAM`
+- 37: `dw BOOMBURST`
+- 38: `dw BRICK_BREAK`
+- 39: `dw BUBBLEBEAM`
+- 40: `dw BUG_BITE`
+- 41: `dw BUG_BUZZ`
+- 42: `dw BULK_UP`
+- 43: `dw BULLDOZE`
+- 44: `dw BULLET_PUNCH`
+- 45: `dw CALM_MIND`
+- 46: `dw CHARM`
+- 47: `dw CLOSE_COMBAT`
+- 48: `dw CONFUSE_RAY`
+- 49: `dw CONFUSION`
+- 50: `dw COUNTER`
+- 51: `dw CRUNCH`
+- 52: `dw CURSE`
+- 53: `dw CUT`
+- 54: `dw DARK_PULSE`
+- 55: `dw DEFENSE_CURL`
+- 56: `dw DEFOG`
+- 57: `dw DESTINY_BOND`
+- 58: `dw DIG`
+- 59: `dw DISABLE`
+- 60: `dw DISARM_VOICE`
+- 61: `dw DIVE_BOMB`
+- 62: `dw DOUBLE_TEAM`
+- 63: `dw DOUBLE_EDGE`
+- 64: `dw DRAGON_CLAW`
+- 65: `dw DRAGON_DANCE`
+- 66: `dw DRAGON_PULSE`
+- 67: `dw DRAGON_RAGE`
+- 68: `dw DRAIN_KISS`
+- 69: `dw DRAIN_PUNCH`
+- 70: `dw DREAM_EATER`
+- 71: `dw DRILL_PECK`
+- 72: `dw DYNAMICPUNCH`
+- 73: `dw EARTH_POWER`
+- 74: `dw EARTHQUAKE`
+- 75: `dw EMBER`
+- 76: `dw ENCORE`
+- 77: `dw EXPLOSION`
+- 78: `dw EXTREMESPEED`
+- 79: `dw FACADE`
+- 80: `dw FAIRY_FLASH`
+- 81: `dw FALSE_SWIPE`
+- 82: `dw FIRE_BLAST`
+- 83: `dw FIRE_FANG`
+- 84: `dw FIRE_PUNCH`
+- 85: `dw FIRE_SPIN`
+- 86: `dw FLAIL`
+- 87: `dw FLAME_CHARGE`
+- 88: `dw FLAMETHROWER`
+- 89: `dw FLARE_BLITZ`
+- 90: `dw FLASH_CANNON`
+- 91: `dw FLY`
+- 92: `dw FOCUS_BLAST`
+- 93: `dw FOCUS_ENERGY`
+- 94: `dw FORESIGHT`
+- 95: `dw FREEZE_DRY`
+- 96: `dw FURY_DRIVE`
+- 97: `dw FURY_STRIKES`
+- 98: `dw GIGA_DRAIN`
+- 99: `dw GIGA_IMPACT`
+- 100: `dw GROWL`
+- 101: `dw GROWTH`
+- 102: `dw GUNK_SHOT`
+- 103: `dw GUST`
+- 104: `dw HARDEN`
+- 105: `dw HAZE`
+- 106: `dw HEADBUTT`
+- 107: `dw HEAL_BELL`
+- 108: `dw HEALING_LIGHT`
+- 109: `dw HEX`
+- 110: `dw HI_JUMP_KICK`
+- 111: `dw HIDDEN_FORCE`
+- 112: `dw HIDDEN_POWER`
+- 113: `dw HORN_ATTACK`
+- 114: `dw HURRICANE`
+- 115: `dw HYDRO_PUMP`
+- 116: `dw HYPER_BEAM`
+- 117: `dw HYPNOSIS`
+- 118: `dw ICE_BEAM`
+- 119: `dw ICE_FANG`
+- 120: `dw ICE_PUNCH`
+- 121: `dw ICE_SHARD`
+- 122: `dw ICICLE_CRASH`
+- 123: `dw ICICLE_SPEAR`
+- 124: `dw ICY_WIND`
+- 125: `dw IRON_BASH`
+- 126: `dw IRON_DUKES`
+- 127: `dw IRON_HEAD`
+- 128: `dw KARATE_CHOP`
+- 129: `dw KINGS_SHIELD`
+- 130: `dw KNOCK_OFF`
+- 131: `dw LEAF_BLADE`
+- 132: `dw LEECH_LIFE`
+- 133: `dw LEECH_SEED`
+- 134: `dw LEER`
+- 135: `dw LICK`
+- 136: `dw LIGHT_SCREEN`
+- 137: `dw LOVELY_KISS`
+- 138: `dw LOW_KICK`
+- 139: `dw MACH_PUNCH`
+- 140: `dw MEAN_LOOK`
+- 141: `dw MEGA_DRAIN`
+- 142: `dw MEGAHORN`
+- 143: `dw METAL_CLAW`
+- 144: `dw METEOR_MASH`
+- 145: `dw METRONOME`
+- 146: `dw MILK_DRINK`
+- 147: `dw MIRROR_COAT`
+- 148: `dw MIRROR_SHOT`
+- 149: `dw MIST`
+- 150: `dw MOONBLAST`
+- 151: `dw MUD_SLAP`
+- 152: `dw MYSTIC_DANCE`
+- 153: `dw NASTY_PLOT`
+- 154: `dw NIGHT_SHADE`
+- 155: `dw NIGHT_SLASH`
+- 156: `dw OUTRAGE`
+- 157: `dw PAIN_SPLIT`
+- 158: `dw PECK`
+- 159: `dw PERISH_SONG`
+- 160: `dw PHOTON_BLAST`
+- 161: `dw PLAY_ROUGH`
+- 162: `dw POISON_JAB`
+- 163: `dw POISON_STING`
+- 164: `dw POISONPOWDER`
+- 165: `dw POUNCE`
+- 166: `dw POWDER_SNOW`
+- 167: `dw POWER_GEM`
+- 168: `dw PROTECT`
+- 169: `dw PSYBEAM`
+- 170: `dw PSYBLAST`
+- 171: `dw PSYCHIC_M`
+- 172: `dw PSYSHOCK`
+- 173: `dw PURSUIT`
+- 174: `dw QUICK_ATTACK`
+- 175: `dw QUIVER_DANCE`
+- 176: `dw RAIN_DANCE`
+- 177: `dw RAPID_SPIN`
+- 178: `dw RECOVER`
+- 179: `dw REFLECT`
+- 180: `dw REST`
+- 181: `dw RETURN`
+- 182: `dw ROAR`
+- 183: `dw ROCK_BLAST`
+- 184: `dw ROCK_SLIDE`
+- 185: `dw ROCK_THROW`
+- 186: `dw ROCK_TOMB`
+- 187: `dw ROLLOUT`
+- 188: `dw ROOST`
+- 189: `dw RUNIC_POWER`
+- 190: `dw SACRED_FIRE`
+- 191: `dw SAFEGUARD`
+- 192: `dw SAND_TOMB`
+- 193: `dw SANDSTORM`
+- 194: `dw SCALD`
+- 195: `dw SCARY_FACE`
+- 196: `dw SCREECH`
+- 197: `dw SEED_BOMB`
+- 198: `dw SEISMIC_TOSS`
+- 199: `dw SHADOW_BALL`
+- 200: `dw SHADOW_PUNCH`
+- 201: `dw SHADOW_SNEAK`
+- 202: `dw SILVER_WIND`
+- 203: `dw SING`
+- 204: `dw SIGNAL_BEAM`
+- 205: `dw SKETCH`
+- 206: `dw SKY_ATTACK`
+- 207: `dw SLACK_OFF`
+- 208: `dw SLASH`
+- 209: `dw SLEEP_POWDER`
+- 210: `dw SLEEP_TALK`
+- 211: `dw SLUDGE`
+- 212: `dw SLUDGE_BOMB`
+- 213: `dw SMOKESCREEN`
+- 214: `dw SNOW`
+- 215: `dw SOFTBOILED`
+- 216: `dw SOLARBEAM`
+- 217: `dw SPARK`
+- 218: `dw SPIDER_WEB`
+- 219: `dw SPIKES`
+- 220: `dw SPITE`
+- 221: `dw SPLASH`
+- 222: `dw SPORE`
+- 223: `dw STEALTH_ROCK`
+- 224: `dw STEEL_WING`
+- 225: `dw STICKY_WEB`
+- 226: `dw STOMP`
+- 227: `dw STONE_EDGE`
+- 228: `dw STRING_SHOT`
+- 229: `dw STRUGGLE`
+- 230: `dw STUN_SPORE`
+- 231: `dw SUBSTITUTE`
+- 232: `dw SUCKER_PUNCH`
+- 233: `dw SUNNY_DAY`
+- 234: `dw SUPER_FANG`
+- 235: `dw SUPERSONIC`
+- 236: `dw SURF`
+- 237: `dw SWAGGER`
+- 238: `dw SWIFT`
+- 239: `dw SWORDS_DANCE`
+- 240: `dw TACKLE`
+- 241: `dw TAUNT`
+- 242: `dw TELEPORT`
+- 243: `dw THRASH`
+- 244: `dw THROAT_CHOP`
+- 245: `dw THUNDER`
+- 246: `dw THUNDER_FANG`
+- 247: `dw THUNDER_WAVE`
+- 248: `dw THUNDERBOLT`
+- 249: `dw THUNDERPUNCH`
+- 250: `dw THUNDERSHOCK`
+- 251: `dw TOXIC`
+- 252: `dw TOXIC_SPIKES`
+- 253: `dw TRANSFORM`
+- 254: `dw TREMOR`
+- 255: `dw TRICK`
+- 256: `dw TRICK_ROOM`
+- 257: `dw U_TURN`
+- 258: `dw VENOSHOCK`
+- 259: `dw VINE_WHIP`
+- 260: `dw VOLT_SWITCH`
+- 261: `dw WATER_GUN`
+- 262: `dw WATERFALL`
+- 263: `dw WHIRLPOOL`
+- 264: `dw WHIRLWIND`
+- 265: `dw WILD_CHARGE`
+- 266: `dw WILL_O_WISP`
+- 267: `dw WING_ATTACK`
+- 268: `dw WOOD_BASH`
+- 269: `dw WRAP`
+- 270: `dw X_SCISSOR`
+- 271: `dw ZEN_HEADBUTT`
+- 362 macro: `cpmove DIG`
+- 364 macro: `cpmove EXPLOSION`
+- 366 macro: `cpmove FLY`
 
 ### `constants/item_constants.asm` (80)
 
@@ -1381,12 +1382,12 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ### `data/moves/animation_pointers.asm`
 
-- 264: `assert_table_length NUM_ATTACKS + 1`
-- 294: `assert_table_length NUM_BATTLE_ANIMS`
+- 263: `assert_table_length NUM_ATTACKS + 1`
+- 293: `assert_table_length NUM_BATTLE_ANIMS`
 
 ### `data/moves/descriptions.asm`
 
-- 266: `assert_table_length NUM_ATTACKS`
+- 265: `assert_table_length NUM_ATTACKS`
 
 ### `data/moves/moves.asm`
 
@@ -1750,7 +1751,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ```
 ROM0: 16160 bytes used / 224 free
-ROMX: 1626752 bytes used / 454016 free in 127 banks
+ROMX: 1626877 bytes used / 453891 free in 127 banks
 SRAM: 32639 bytes used / 129 free in 4 banks
 WRAM0: 4096 bytes used / 0 free
 WRAMX: 28408 bytes used / 264 free in 7 banks

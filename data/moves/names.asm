@@ -9,6 +9,7 @@ MoveNames::
 	li "Amnesia"
 	li "AncientPower"
 	li "Aqua Jet"
+	li "Astonish"
 	li "Attract"
 	li "Aura Sphere"
 	li "Aurora Beam"
@@ -255,7 +256,6 @@ MoveNames::
 	li "X-Scissor"
 	li "Zen Headbutt"
 if DEF(_DEBUG)
-	li "FakeMove255"
 	li "FakeMove256"
 endc
 	assert_list_length NUM_ATTACKS

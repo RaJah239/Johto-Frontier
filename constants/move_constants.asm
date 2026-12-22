@@ -15,6 +15,7 @@
 	const AMNESIA
 	const ANCIENTPOWER
 	const AQUA_JET
+	const ASTONISH
 	const ATTRACT
 	const AURA_SPHERE
 	const AURORA_BEAM
@@ -264,7 +265,6 @@
 DEF NUM_REAL_MOVES EQU const_value - 1
 if DEF(_DEBUG)
 ; Placeholders (debug builds only) to test indexes past the 8-bit range: copies of Tackle.
-	const PLACEHOLDER_MOVE_255
 	const PLACEHOLDER_MOVE_256
 endc
 DEF NUM_ATTACKS EQU const_value - 1

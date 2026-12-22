@@ -7,7 +7,7 @@ GetEggMove and GetRemindableEggMoves."""
 
 import pytest
 
-from harness import Game, NUM_POKEMON
+from harness import MOVES, Game, NUM_POKEMON
 
 EVOLVE_LEVEL, EVOLVE_ITEM, EVOLVE_TRADE, EVOLVE_HAPPINESS, EVOLVE_STAT = 1, 2, 3, 4, 5
 
@@ -59,7 +59,7 @@ def data(game):
     assert any(m["evos"] for m in mons.values())
     for m in mons.values():
         assert all(0 < sp <= 0xFD for *_, sp, _ in m["evos"])
-        assert all(0 < mv <= 0xFE for _, mv in m["learnset"])
+        assert all(0 < mv < len(MOVES) for _, mv in m["learnset"])
     return bank, mons
 
 
@@ -199,7 +199,7 @@ def egg_moves(game):
     for species in range(1, NUM_POKEMON + 1):
         q, moves = word(bank, table + 2 * (species - 1)), []
         while (m := word(data_bank, q)) != 0xFFFF:
-            assert 0 < m <= 0xFE
+            assert 0 < m < len(MOVES)
             moves.append(m)
             q += 2
         lists[species] = moves

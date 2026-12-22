@@ -20,7 +20,7 @@ def moves(game):
     mem = game.gb.memory
     bank, table = game.symbol("Moves")
     size = 7
-    return lambda move, field: mem[bank, table + size * ((move - 1) & 0xFF) + field]
+    return lambda move, field: mem[bank, table + size * (move - 1) + field]
 
 
 @pytest.mark.parametrize("name,field", FIELDS.items())

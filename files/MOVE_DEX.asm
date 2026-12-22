@@ -128,6 +128,7 @@
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 |   Type   |     Name     | Category | Power | Acc  | PP | Description                                                          |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
+| Ghost    | Astonish     | Physical |   30  | 100% | 15 | 30% chance to make the target flinch                                 |
 | Ghost    | Confuse Ray  | Other    |  ---  | 100% | 10 | Confuses the target                                                  |
 | Ghost    | Destiny Bond | Other    |  ---  | 100% |  5 | If user faints, target also faints                                   |
 | Ghost    | Hex          | Special  |   65  | 100% | 10 | Power doubles if target has a status ailment                         |

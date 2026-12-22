@@ -5,7 +5,7 @@ the random pick lands on a record boundary of its pool."""
 
 import pytest
 
-from harness import Game, NUM_POKEMON
+from harness import MOVES, Game, NUM_POKEMON
 
 RECORD = 13  # BATTLETOWER_MON_STRUCT_LENGTH
 POOLS = [("BattleTowerPool_Elite", "BattleTowerPool_EliteEnd"),
@@ -42,7 +42,7 @@ def game(booted):
 def test_expand_every_pool_record(game, start, end):
     bank, recs = records(game, start, end)
     for address, species, item, moves in recs:
-        assert 0 < species <= NUM_POKEMON and all(m <= 0xFE for m in moves)
+        assert 0 < species <= NUM_POKEMON and all(m < len(MOVES) for m in moves)
         regs = game.call("ExpandBattleTowerCompactMonToTemp", limit=60, B=bank, HL=address,
                          reads=TEMP_MON)
         mon = regs["wBT_OTTempMon1"]

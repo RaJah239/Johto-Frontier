@@ -343,7 +343,9 @@ class Game:
         return self._id(index, "wPokemonIndexTable", "GetPokemonIDFromIndex", self._reserved("MON"), exact)
 
     def move_id(self, index, *, exact=False):
-        """The 8-bit ID of move index (0 for 0), allocated if it has none."""
+        """The 8-bit ID of move index (0 for 0), allocated if it has none. A real
+        move's index is always an index ($ff too); exact takes $ff as one anyway."""
+        exact = exact or index < len(MOVES)
         return self._id(index, "wMoveIndexTable", "GetMoveIDFromIndex", self._reserved("MOVE"), exact)
 
     def mon_index(self, id_):

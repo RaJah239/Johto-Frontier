@@ -11,6 +11,7 @@ BattleAnimations::
 	dba BattleAnim_Amnesia
 	dba BattleAnim_Ancientpower
 	dba BattleAnim_AquaJet
+	dba BattleAnim_Astonish
 	dba BattleAnim_Attract
 	dba BattleAnim_AuraSphere
 	dba BattleAnim_AuroraBeam
@@ -257,9 +258,7 @@ BattleAnimations::
 	dba BattleAnim_XScissor
 	dba BattleAnim_ZenHeadbutt
 if DEF(_DEBUG)
-rept 2
 	dba BattleAnim_Tackle
-endr
 endc
 	assert_table_length NUM_ATTACKS + 1
 SpecialBattleAnimations::

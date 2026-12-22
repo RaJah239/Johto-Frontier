@@ -23,6 +23,7 @@ MoveTable: ; every move, alphabetically by name
 	dw AMNESIA       ; Amnesia
 	dw ANCIENTPOWER  ; AncientPower
 	dw AQUA_JET      ; Aqua Jet
+	dw ASTONISH      ; Astonish
 	dw ATTRACT       ; Attract
 	dw AURA_SPHERE   ; Aura Sphere
 	dw AURORA_BEAM   ; Aurora Beam

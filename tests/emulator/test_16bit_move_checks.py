@@ -34,12 +34,12 @@ def move_ids():
 
 MOVES = move_ids()
 NUM_ATTACKS = max(MOVES.values())
-# every move ID, plus the reserved ID $ff
-IDS = [*range(0, NUM_ATTACKS + 1), MOVE_RESERVED]
+# every move index, plus the reserved ID $ff's index ($ffff): index 255 is a real move
+IDS = [*range(0, NUM_ATTACKS + 1), 0xFF00 | MOVE_RESERVED]
 
 
-def index_of(move_id):
-    return 0xFF00 + move_id if move_id >= MOVE_RESERVED else move_id
+def index_of(move):
+    return move
 
 
 LISTS = [
@@ -162,7 +162,7 @@ def test_ai_has_move_in_array(game):
         ((0, 0, 0, 0), False),
     ):
         regs = game.call("AIHasMoveInArray", HL=addr, B=0x12, C=0x34, D=0x56, E=0x78,
-                         writes={"wEnemyMonMoves": bytes(moves)})
+                         writes={"wEnemyMonMoves": list(moves)})
         assert regs["carry"] == expected, moves
         assert (regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == \
             (0x12, 0x34, 0x56, 0x78, addr)

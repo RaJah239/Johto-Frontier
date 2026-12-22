@@ -13,6 +13,7 @@ MoveDescriptions::
 	dw AmnesiaDescription
 	dw AncientpowerDescription
 	dw AquaJetDescription
+	dw AstonishDescription
 	dw AttractDescription
 	dw AuraSphereDescription
 	dw AuroraBeamDescription
@@ -259,9 +260,7 @@ MoveDescriptions::
 	dw XScissorDescription
 	dw ZenHeadbuttDescription
 if DEF(_DEBUG)
-rept 2
 	dw TackleDescription
-endr
 endc
 	assert_table_length NUM_ATTACKS
 
@@ -340,6 +339,7 @@ BiteDescription:
 StompDescription:
 DrillPeckDescription:
 IcicleCrashDescription:
+AstonishDescription:
 ZenHeadbuttDescription:
 IronHeadDescription:
 DarkPulseDescription:
