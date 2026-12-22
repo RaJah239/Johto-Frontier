@@ -253,6 +253,7 @@ gfx/battle_anims/skyattack.2bpp: tools/gfx += --remove-whitespace
 gfx/battle_anims/smokepuff.2bpp: tools/gfx += --trim-whitespace
 gfx/battle_anims/stars.2bpp: tools/gfx += --trim-whitespace
 gfx/battle_anims/status.2bpp: tools/gfx += --trim-whitespace
+gfx/battle_anims/trickroom.2bpp: tools/gfx += --trim-whitespace
 
 gfx/player/chris.2bpp: rgbgfx += -Z
 gfx/player/chris_back.2bpp: rgbgfx += -Z
