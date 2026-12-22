@@ -3,14 +3,14 @@
 import pytest
 
 from battle_setup import queue_warp
-from harness import Game
+from harness import SPECIES, Game
 from opening import reach_town
 from test_battle import call_rom_routine
 from test_shiny import SHINY_MASK, feed_battle_random
 
-MAGIKARP = 129
-GYARADOS = 130
-DITTO = 132
+MAGIKARP = SPECIES["MAGIKARP"]
+GYARADOS = SPECIES["GYARADOS"]
+DITTO = SPECIES["DITTO"]
 
 # Type constants (constants/type_constants.asm)
 NORMAL = 0
@@ -118,7 +118,7 @@ def test_trainer_traits_sets_hidden_power_and_shiny_per_mon(town_state):
         (MAGIKARP, 0, 0x78),
     )
     # level, 16-bit species index, traits, nature, nickname, DVs
-    data = b"".join(bytes((10, sp, 0, traits, 0xFF, 0x50, dv, dv)) for sp, traits, dv in mons)
+    data = b"".join(bytes((10, sp & 0xFF, sp >> 8, traits, 0xFF, 0x50, dv, dv)) for sp, traits, dv in mons)
     with Game() as game:
         game.load_state(town_state)
         buf = game.symbol("wTilemap")[1]
@@ -165,7 +165,7 @@ def test_pc_box_encode_decode_preserves_hidden_power(town_state):
     """EncodeBufferMon / DecodeBufferMon preserves MON_HIDDEN_POWER in-place."""
     with Game() as game:
         game.load_state(town_state)
-        game.write("wBufferMonSpecies", bytes((MAGIKARP,)))
+        game.write("wBufferMonSpecies", [MAGIKARP])
         game.write("wBufferMonHiddenPowerType", bytes((FAIRY,)))
         game.write("wBufferMonUnownForm", bytes((SHINY_MASK | 3,)))
         game.write("wBufferMonDVs", b"\x12\x34")
@@ -202,7 +202,7 @@ def test_battle_menu_shows_hidden_power_effectiveness(town_state, hp_type, label
         game.write("wBattleMonMoves", bytes((HIDDEN_POWER, 0, 0, 0)))
         game.write("wBattleMonPP", b"\x0f\x00\x00\x00")
         game.write("wBattleMonHiddenPowerType", bytes((hp_type,)))
-        game.write("wEnemyMonSpecies", bytes((YANMA,)))
+        game.write("wEnemyMonSpecies", [YANMA])
         game.write("wEnemyMonType1", bytes((BUG, FLYING)))
         game.write("wEnemyMonStatus", b"\x00")
         call_rom_routine(game, "_MoveInfoBox")

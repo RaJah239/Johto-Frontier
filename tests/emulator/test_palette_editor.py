@@ -35,8 +35,8 @@ def _read_bar(game, y):
 
 
 def _open_editor(game, species=MAGIKARP_SPECIES):
-    game.write("wPartySpecies", bytes((species,)))
-    game.write("wPartyMon1Species", bytes((species,)))
+    game.write("wPartySpecies", [species])
+    game.write("wPartyMon1Species", [species])
     game.hook("MonPalEdit_Begin")
     game.hook("MonPalEdit_Joypad")
     game.hits.discard("MonPalEdit_Begin")

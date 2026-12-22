@@ -5,14 +5,14 @@ import struct
 
 import pytest
 
-from harness import Game
+from harness import SPECIES, Game
 from opening import reach_town
 from test_battle import call_rom_routine, queue_warp
 from test_shiny import SHINY_MASK, feed_battle_random
 
-MAGIKARP = 129
-GYARADOS = 130
-MEWTWO = 150
+MAGIKARP = SPECIES["MAGIKARP"]
+GYARADOS = SPECIES["GYARADOS"]
+MEWTWO = SPECIES["MEWTWO"]
 FAIRY = 28
 ICE = 25
 
@@ -82,8 +82,8 @@ def test_generate_nature_covers_all_25_and_rejects_out_of_range(town_state):
 def test_calc_mon_stats_applies_nature_modifiers_and_ignores_away_bit(town_state):
     """CalcMonStats applies +10% / -10% to non-HP stats and ignores MON_AWAY_F (bit 0)."""
     def calc_stats(game, nature, away_bit=0):
-        game.write("wCurSpecies", bytes((MEWTWO,)))
-        game.write("wCurPartySpecies", bytes((MEWTWO,)))
+        game.write("wCurSpecies", [MEWTWO])
+        game.write("wCurPartySpecies", [MEWTWO])
         game.write("wCurPartyLevel", bytes((50,)))
         call_rom_routine(game, "GetBaseData")
         game.write("wTempMonEVs", bytes([100] * 6))
@@ -123,9 +123,9 @@ def test_stats_screen_pink_mood_and_blue_nature_arrows(town_state):
     (none for neutral)."""
     with Game() as game:
         game.load_state(town_state)
-        game.write("wTempMonSpecies", bytes((GYARADOS,)))
-        game.write("wCurSpecies", bytes((GYARADOS,)))
-        game.write("wCurPartySpecies", bytes((GYARADOS,)))
+        game.write("wTempMonSpecies", [GYARADOS])
+        game.write("wCurSpecies", [GYARADOS])
+        game.write("wCurPartySpecies", [GYARADOS])
         call_rom_routine(game, "GetBaseData")
         game.write("wTempMonLevel", bytes((50,)))
         game.write("wTempMonHappiness", bytes((120,)))  # Average
@@ -225,7 +225,7 @@ def test_pc_box_preserves_nature_and_away_bit(town_state):
     with Game() as game:
         game.load_state(town_state)
         away_val = (CAREFUL << 1) | MON_AWAY_F
-        game.write("wBufferMonSpecies", bytes((GYARADOS,)))
+        game.write("wBufferMonSpecies", [GYARADOS])
         game.write("wBufferMonAway", bytes((away_val,)))
         call_rom_routine(game, "EncodeBufferMon")
         call_rom_routine(game, "DecodeBufferMon")
@@ -239,7 +239,7 @@ def test_custom_teams_preserve_nature_hp_form_and_shiny(town_state):
         game.load_state(town_state)
         game.write("wPartyCount", bytes((1,)))
         game.write("wPartySpecies", bytes((GYARADOS, 0xFF)))
-        game.write("wPartyMon1Species", bytes((GYARADOS,)))
+        game.write("wPartyMon1Species", [GYARADOS])
         game.write("wPartyMon1Moves", bytes((33, 0, 0, 0)))
         game.write("wPartyMon1DVs", b"\xAB\xCD")
 
@@ -419,11 +419,11 @@ def test_battle_info_stats_nature_summary(town_state):
         game.load_state(town_state)
         game.write("wTrainerInfoStatsView", b"\x00")
         game.write("wBattleWeather", b"\x00")
-        game.write("wBattleMonSpecies", bytes((GYARADOS,)))
+        game.write("wBattleMonSpecies", [GYARADOS])
         game.write("wBattleMonItem", b"\x00")
         game.write("wBattleMonMaxHP", struct.pack(">6H", 150, 120, 80, 90, 60, 100))
         game.write("wBattleMonAway", bytes((ADAMANT << 1,)))
-        game.write("wEnemyMonSpecies", bytes((MEWTWO,)))
+        game.write("wEnemyMonSpecies", [MEWTWO])
         game.write("wEnemyMonItem", b"\x00")
         game.write("wEnemyMonMaxHP", struct.pack(">6H", 180, 95, 90, 130, 154, 90))
         game.write("wEnemyMonAway", bytes((TIMID << 1,)))

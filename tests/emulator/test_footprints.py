@@ -29,6 +29,6 @@ def test_footprint_is_the_species_own(booted, name):
         regs = game.gb.register_file
         game.gb.hook_register(*game.symbol("Request1bpp"),
                               lambda _: requests.append((regs.B, regs.C, regs.D << 8 | regs.E)), None)
-        game.call("Pokedex_LoadAnyFootprint", limit=60, raw_writes={"wTempSpecies": bytes((id_,))})
+        game.call("Pokedex_LoadAnyFootprint", limit=60, raw_writes={"wTempSpecies": bytes([id_])})
         bank, table = game.symbol("Footprints")
         assert requests[0] == (bank, 4, table + FOOTPRINT_SIZE * (index - 1))

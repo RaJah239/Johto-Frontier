@@ -59,8 +59,8 @@ def _load_wild_enemy(game, map_pair, species, level):
     game.write("wMapGroup", bytes((group, number)))
     game.write("wBattleMode", bytes((WILD_BATTLE,)))
     game.write("wEnemySubStatus5", b"\x00")
-    game.write("wTempEnemyMonSpecies", bytes((species,)))
-    game.write("wCurPartySpecies", bytes((species,)))
+    game.write("wTempEnemyMonSpecies", [species])
+    game.write("wCurPartySpecies", [species])
     game.write("wCurPartyLevel", bytes((level,)))
     call_rom_routine(game, "LoadEnemyMon")
     moves = list(game.read("wEnemyMonMoves", 4))
@@ -122,7 +122,7 @@ def test_apply_special_move_shift_duplicate_and_mode_guards(town_state):
     with Game() as game:
         game.load_state(town_state)
         game.write("wMapGroup", bytes(RUINS_OF_ALPH_OUTSIDE))
-        game.write("wCurPartySpecies", bytes((EEVEE,)))
+        game.write("wCurPartySpecies", [EEVEE])
 
         # Full 4-move set shifts left so Growth lands in slot 4.
         game.write("wBattleMode", bytes((WILD_BATTLE,)))

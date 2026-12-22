@@ -141,7 +141,8 @@ def test_eggs_are_not_registered_and_overwriting_keeps_the_name(house_state):
         call_rom_routine(game, "CustomTeams_WritePartyToSlot")
         record = team(game, 2)
         assert record[0] == 2
-        assert record[12] == 1 and record[12 + MON_LENGTH] == 5  # the Egg's slot (3) was skipped
+        # the Egg's slot (3) was skipped
+        assert record[12:13 + MON_LENGTH:MON_LENGTH] == party_mon(game, 0)[:1] + party_mon(game, 2)[:1]
         assert game.read("wCustomTeamIndex") == b"\x01"  # new team, default name
 
         name = record[1:12]
@@ -392,7 +393,7 @@ def test_species_high_bits_are_read_per_position(house_state):
         expected = [party_mon(game, i) for i in range(3)]
         register_slot_one(game)
         start = game.symbol("sCustomTeamHighBits")[1]
-        game.gb.memory[0, start + 2] = 0b001  # team 1, second Pokemon: species index + 256
+        game.gb.memory[0, start + 2] = 0b111  # team 1, second Pokemon: species index + 00
         assert build_opponent(game, 0)
         assert game.read("wCustomTeamCount") == b"\x02"
         bank, base = game.symbol("wBT_OTMon1Species")

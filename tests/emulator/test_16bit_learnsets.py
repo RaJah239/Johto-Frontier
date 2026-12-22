@@ -107,8 +107,8 @@ def test_check_how_to_evolve_returns_target(game, data, meets):
             else:
                 happiness = 0
         w.update({"wCurPartyMon": bytes([0]), "wMonType": bytes([0]),
-                  "wEvolutionOldSpecies": bytes([species]),
-                  "wPartyMon1Species": bytes([species]), "wPartyMon1Item": bytes([item]),
+                  "wEvolutionOldSpecies": [species],
+                  "wPartyMon1Species": [species], "wPartyMon1Item": bytes([item]),
                   "wPartyMon1Level": bytes([level]), "wPartyMon1Happiness": bytes([happiness])})
         regs = game.call("CheckHowToEvolve", writes=w)
         if meets:
@@ -124,7 +124,7 @@ def test_get_pre_evolution(game, data):
         for *_, target, _ in m["evos"]:
             pre.setdefault(target, species)
     for species in mons:
-        regs = game.call("GetPreEvolution", writes={"wCurPartySpecies": bytes([species])},
+        regs = game.call("GetPreEvolution", writes={"wCurPartySpecies": [species]},
                          reads=[("wCurPartySpecies", 1)])
         assert regs["carry"] == (species in pre), species
         assert regs["wCurPartySpecies"][0] == pre.get(species, species), species
@@ -150,7 +150,7 @@ def test_fill_moves(game, data, level):
     _, de = game.symbol("wTempMonMoves")
     for species, m in mons.items():
         regs = game.call("FillMoves", D=de >> 8, E=de & 0xFF,
-                         writes={"wTempMonMoves": bytes(4), "wCurPartySpecies": bytes([species]),
+                         writes={"wTempMonMoves": bytes(4), "wCurPartySpecies": [species],
                                  "wCurPartyLevel": bytes([level]),
                                  "wSkipMovesBeforeLevelUp": bytes([0])},
                          reads=[("wTempMonMoves", 4)])
@@ -158,27 +158,29 @@ def test_fill_moves(game, data, level):
 
 
 @pytest.mark.parametrize("routine", ["OW_CheckLvlUpMoves", "CheckLvlUpMoves"])
-def test_level_up_move_check(game, data, routine):
+def test_level_up_move_check(game, booted, data, routine):
     _, mons = data
     for species, m in mons.items():
+        game.load_state(booted)  # fresh ID tables: a full one would collect a probe's ID
         learnable = {mv for _, mv in m["learnset"]}
         other = next(mv for mv in range(1, 0xFE) if mv not in learnable)
         for move in sorted(learnable) + [other]:
-            regs = game.call(routine, A=game.move_id(move), writes={"wCurPartySpecies": bytes([species])})
+            regs = game.call(routine, A=game.move_id(move), writes={"wCurPartySpecies": [species]})
             assert regs["carry"] == (move not in learnable), (species, move)
 
 
 @pytest.mark.parametrize("level", [1, 20, 50])
-def test_remindable_moves(game, data, level):
+def test_remindable_moves(game, booted, data, level):
     _, mons = data
     for species, m in mons.items():
+        game.load_state(booted)  # fresh ID tables: a full one would collect a probe's ID
         known = expected_moves(m["learnset"], level)[:2] + [0, 0]
         want = []
         for lv, mv in m["learnset"]:
             if lv <= level and mv not in want and mv not in known:
                 want.append(mv)
         regs = game.call("GetRemindableMoves", reads=[("wd002", len(want) + 2)],
-                         writes={"wCurPartyMon": bytes([0]), "wPartyMon1Species": bytes([species]),
+                         writes={"wCurPartyMon": bytes([0]), "wPartyMon1Species": [species],
                                  "wPartyMon1Level": bytes([level]),
                                  "wPartyMon1Moves": bytes(known)})
         raw = regs["wd002"]
@@ -210,17 +212,18 @@ def test_get_egg_move_finds_each_egg_move(game, egg_moves):
     for species, moves in egg_moves.items():
         for move in moves:
             regs = game.call("GetEggMove", D=de >> 8, E=de & 0xFF,
-                             writes={"wEggMonSpecies": bytes([species]),
+                             writes={"wEggMonSpecies": [species],
                                      "wTempMonMoves": bytes([move])})
             assert regs["carry"], (species, move)
 
 
-def test_remindable_egg_moves(game, egg_moves):
+def test_remindable_egg_moves(game, booted, egg_moves):
     for species, moves in egg_moves.items():
+        game.load_state(booted)  # fresh ID tables: a full one would collect a probe's ID
         known = (moves[:1] + [0, 0, 0])[:4]
         want = [m for i, m in enumerate(moves) if m not in known and m not in moves[:i]]
         regs = game.call("GetRemindableEggMoves", reads=[("wd002", len(want) + 2)],
-                         writes={"wCurPartyMon": bytes([0]), "wPartyMon1Species": bytes([species]),
+                         writes={"wCurPartyMon": bytes([0]), "wPartyMon1Species": [species],
                                  "wPartyMon1Moves": bytes(known)})
         raw = regs["wd002"]
         got = [game.move_index(m) for m in raw[1:1 + len(want)]] if raw[0] == len(want) else None

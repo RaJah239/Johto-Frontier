@@ -166,7 +166,7 @@ def test_pc_box_preserves_high_caught_level_and_time(town_state):
     with Game() as game:
         game.load_state(town_state)
         base_away = (23 << 1) | MON_AWAY_F  # Careful + away bit
-        game.write("wBufferMonSpecies", bytes((150,)))
+        game.write("wBufferMonSpecies", [150])
         game.write("wBufferMonAway", bytes((base_away,)))
         game.write("wTimeOfDay", bytes((DAY_F,)))
         game.write("wCurPartyLevel", bytes((100,)))

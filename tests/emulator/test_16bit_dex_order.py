@@ -95,12 +95,12 @@ def base_types(game):
 def test_type_check_reads_base_data_by_index(game):
     types = base_types(game)
     for species in (1, 25, 150, NUM_POKEMON):
-        regs = game.call("Pokedex_IndexHasSearchType", B=0, C=species, D=0x12, E=0x34, HL=0x5678,
+        regs = game.call("Pokedex_IndexHasSearchType", B=species >> 8, C=species & 0xFF, D=0x12, E=0x34, HL=0x5678,
                          writes={"wDexConvertedMonType": bytes([types[species][1]])})
         assert regs["zero"], species
-        assert (regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == (0, species, 0x12, 0x34, 0x5678)
+        assert (regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == (species >> 8, species & 0xFF, 0x12, 0x34, 0x5678)
         other = next(t for t in range(32) if t not in types[species])
-        regs = game.call("Pokedex_IndexHasSearchType", B=0, C=species,
+        regs = game.call("Pokedex_IndexHasSearchType", B=species >> 8, C=species & 0xFF,
                          writes={"wDexConvertedMonType": bytes([other])})
         assert not regs["zero"], species
 
@@ -132,7 +132,7 @@ def test_listing_entry_prints_number_and_name_by_index(game, species):
     name = game.call("GetPokemonName", writes={"wNamedObjectIndex": bytes([game.mon_id(species)])},
                      reads=[("wStringBuffer1", 11)])["wStringBuffer1"]
     name = name[:name.index(0x50)]
-    regs = game.call("Pokedex_PrintListing.PrintEntry", B=0, C=species, HL=row + 3,
+    regs = game.call("Pokedex_PrintListing.PrintEntry", B=species >> 8, C=species & 0xFF, HL=row + 3,
                      writes={"wCurDexMode": bytes([OLD]), "wPokedexSeen": bytes(seen),
                              "wPokedexCaught": caught, "wTilemap": bytes(20 * 18)},
                      reads=[("wTilemap", 20 * 18)])

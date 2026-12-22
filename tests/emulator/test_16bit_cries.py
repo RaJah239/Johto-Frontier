@@ -29,7 +29,7 @@ def test_get_cry_index(game):
         assert (regs["D"], regs["E"], regs["HL"]) == (0x56, 0x78, 0x9ABC)
 
 
-@pytest.mark.parametrize("species", [0, NUM_POKEMON + 1, 0xFE, 0xFF])
+@pytest.mark.parametrize("species", [0, 0xFD, 0xFE, 0xFF])  # 0xFD: past MAX_SPECIES_ID
 def test_get_cry_index_rejects(game, species):
     assert game.call("GetCryIndex", A=species)["carry"]
 

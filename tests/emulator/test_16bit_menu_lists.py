@@ -4,7 +4,7 @@ pager card icons."""
 
 import pytest
 
-from harness import Game
+from harness import Game, NUM_POKEMON
 
 BUENA_MON, BUENA_ITEM, BUENA_MOVE = 0, 1, 2
 NUM_PASSWORD_CATEGORIES = 11
@@ -78,7 +78,7 @@ def test_species_word_lists(game, table, count):
     mem = game.gb.memory
     bank, addr = game.symbol(table)
     for i in range(count):
-        assert 1 <= word(mem, bank, addr + 2 * i) <= 253, (table, i)
+        assert 1 <= word(mem, bank, addr + 2 * i) <= NUM_POKEMON, (table, i)
 
 
 def test_battle_plaza_tutor_list(game):

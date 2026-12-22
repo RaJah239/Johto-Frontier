@@ -43,7 +43,7 @@ def test_get_base_data(game):
     bank, table = game.symbol("BaseData")
     size = game.symbol("wCurBaseDataEnd")[1] - game.symbol("wCurBaseData")[1]
     for species in range(1, NUM_POKEMON + 1):
-        regs = game.call("GetBaseData", writes={"wCurSpecies": bytes([species])},
+        regs = game.call("GetBaseData", writes={"wCurSpecies": [species]},
                          reads=[("wCurBaseData", size)])
         want = bytes(mem[bank, table + size * (species - 1) + i] for i in range(size))
         # GetBaseData replaces the first byte (dex number) with the species

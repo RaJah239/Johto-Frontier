@@ -10,13 +10,13 @@ stand-in IDs, so every store and load here crosses 255.
 import pytest
 
 import fake_indexes
-from harness import Game
+from harness import SPECIES, Game
 from opening import reach_town
 from test_16bit_battle_tower import POOLS, records
 from test_16bit_storage import (EGG, HIGH, MOVE_INDEX, SPECIES_ID, SPECIES_INDEX,
                                 STORED_MON, fake_mon)
 
-PIKACHU = 25
+PIKACHU = SPECIES["PIKACHU"]
 FLOWER_MAIL = 0x9E
 
 
@@ -120,7 +120,7 @@ def check_mail(game):
     mail = game.symbol("sPartyMail")
     # as call writes, so game code cannot change them first
     game.call("GivePokeMail", B=FLOWER_MAIL, writes={"wPartyCount": b"\x01"},
-              raw_writes={"wCurPartySpecies": bytes((SPECIES_ID,))})
+              raw_writes={"wCurPartySpecies": bytes([SPECIES_ID])})
     nationality = mem(game, "sPartyMon1MailNationality", 2)
     assert nationality == bytes((SPECIES_INDEX >> 8, 0))
     assert mem(game, "sPartyMon1MailSpecies")[0] == SPECIES_INDEX & 0xFF

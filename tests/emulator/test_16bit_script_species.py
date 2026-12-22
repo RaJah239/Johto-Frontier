@@ -49,7 +49,7 @@ def test_loadwildmon(game):
     assert regs["wBattleScriptFlags"][0] == 0x80
 
 
-PARTY = {"wPartyCount": bytes([2]), "wPartySpecies": bytes([9, 120, 0xFF]),
+PARTY = {"wPartyCount": bytes([2]), "wPartySpecies": [9, 120, 0xFFFF],
          "wPartyMon1Level": bytes([20]), "wPartyMon2Level": bytes([45])}
 
 

@@ -105,7 +105,7 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
     assert game.read("wBattleMode") == b"\x01"  # wild battle
     if game.read("wAutoWildActive")[0] == 0:
         wait_for_battle_menu_input(game)
-    assert game.read("wEnemyMonSpecies") != b"\x00"
+    assert game.read_raw("wEnemyMonSpecies") != b"\x00"
     return True
 
 

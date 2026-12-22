@@ -5,7 +5,7 @@ the Pokedex area check Dex_Check_npctrades against it."""
 
 import pytest
 
-from harness import Game
+from harness import Game, NUM_POKEMON
 
 NUM_NPC_TRADES = 4
 ENTRY = 34
@@ -28,7 +28,7 @@ def trades(game):
         e = a + ENTRY * i
         give = mem[bank, e + GIVEMON] | mem[bank, e + GIVEMON + 1] << 8
         get = mem[bank, e + GETMON] | mem[bank, e + GETMON + 1] << 8
-        assert 1 <= give <= 253 and 1 <= get <= 253
+        assert 1 <= give <= NUM_POKEMON and 1 <= get <= NUM_POKEMON
         out.append((e, give, get))
     return out
 
@@ -60,11 +60,11 @@ def test_do_npc_trade(game, trades):
             ("wPlayerTrademonSpecies", 1), ("wOTTrademonSpecies", 1),
             ("wPartyCount", 1), ("wPartySpecies", 2), ("wPartyMon1Species", 1)],
             writes={"wJumptableIndex": bytes([i]), "wCurPartyMon": bytes([0]),
-                    "wPartyCount": bytes([1]), "wPartySpecies": bytes([give, 0xFF]),
-                    "wPartyMon1Species": bytes([give]), "wPartyMon1Level": bytes([20])})
+                    "wPartyCount": bytes([1]), "wPartySpecies": [give, 0xFFFF],
+                    "wPartyMon1Species": [give], "wPartyMon1Level": bytes([20])})
         assert (regs["wPlayerTrademonSpecies"][0], regs["wOTTrademonSpecies"][0]) == (give, get), i
         assert regs["wPartyCount"][0] == 1
-        assert regs["wPartySpecies"] == bytes([get, 0xFF]), i
+        assert list(regs["wPartySpecies"]) == [get, 0xFF], i
         assert regs["wPartyMon1Species"][0] == get, i
 
 
@@ -76,7 +76,7 @@ def test_dex_trade_page(game, trades):
         want = name(game, give)
         regs = game.call("Pokedex_DetailedArea_npctrades", limit=1200, reads=[
             ("wTilemap", 20 * 18), ("wCurSpecies", 1)],
-            writes={"wCurSpecies": bytes([get]), "wTempSpecies": bytes([get]),
+            writes={"wCurSpecies": [get], "wTempSpecies": [get],
                     "wPokedexStatus": bytes([0])})
         row = regs["wTilemap"][20 * 14 + 8:20 * 14 + 8 + len(want)]
         assert row == want, i
@@ -86,5 +86,5 @@ def test_dex_trade_page(game, trades):
 def test_dex_check_npctrades(game, trades):
     offered = {get for _, _, get in trades}
     for species in sorted(offered) + [s for s in (1, 4, 150, 200, 253) if s not in offered]:
-        regs = game.call("Dex_Check_npctrades", writes={"wCurSpecies": bytes([species])})
+        regs = game.call("Dex_Check_npctrades", writes={"wCurSpecies": [species]})
         assert regs["A"] == (0 if species in offered else 1), species

@@ -7,10 +7,10 @@ The species is always marked as seen; the pic only appears with pokepics on.
 import pytest
 
 from battle_setup import queue_script
-from harness import Game
+from harness import SPECIES, Game, NUM_POKEMON
 from opening import reach_town
 
-PIDGEOTTO = 0x21  # constants/pokemon_constants.asm
+PIDGEOTTO = SPECIES["PIDGEOTTO"]  # constants/pokemon_constants.asm
 POKE_PICS = 1  # wOptions4 bit; set means the pic is skipped
 
 
@@ -24,7 +24,7 @@ def town():
 
 def run_bird(game, snapshot, pics_skipped):
     game.load_state(snapshot)
-    seen = bytearray(game.read("wPokedexSeen", 32))
+    seen = bytearray(game.read("wPokedexSeen", (NUM_POKEMON + 7) // 8))
     seen[(PIDGEOTTO - 1) // 8] &= ~(1 << ((PIDGEOTTO - 1) % 8))
     game.write("wPokedexSeen", bytes(seen))
     options = game.read("wOptions4")[0]
@@ -38,7 +38,7 @@ def run_bird(game, snapshot, pics_skipped):
     shown = "Pokepic" in game.hits
     game.hits.clear()
     game.until(lambda: "PlayerEvents" in game.hits, limit=3000, button="a")
-    seen_after = game.read("wPokedexSeen", 32)
+    seen_after = game.read("wPokedexSeen", (NUM_POKEMON + 7) // 8)
     return shown, bool(seen_after[(PIDGEOTTO - 1) // 8] & (1 << ((PIDGEOTTO - 1) % 8)))
 
 

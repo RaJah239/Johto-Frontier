@@ -81,7 +81,7 @@ def test_area_slot_scan_matches_table(game, name):
     species = SPECIES[name]
     bank, maps = read_tables(game, "JohtoGrassWildMons", True)
     for _, _, first, slots in maps[:12]:
-        found = game.call("FarFindCurSpeciesInSlots", writes={"wCurSpecies": bytes([species])}, A=bank, HL=first, C=len(slots))["A"]
+        found = game.call("FarFindCurSpeciesInSlots", writes={"wCurSpecies": [species]}, A=bank, HL=first, C=len(slots))["A"]
         assert found == (0 if any(sp == species for _, sp in slots) else 1)
 
 

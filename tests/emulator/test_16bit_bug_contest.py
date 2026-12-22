@@ -5,7 +5,7 @@ placed contestant's mon and score must come from one of its three entries."""
 
 import pytest
 
-from harness import Game
+from harness import Game, NUM_POKEMON
 
 NUM_BUG_CONTESTANTS = 10
 PLACES = ("wBugContestFirstPlaceWinnerID", "wBugContestSecondPlaceWinnerID",
@@ -28,7 +28,7 @@ def contestants(game):
     for cid in range(2, NUM_BUG_CONTESTANTS + 2):
         entry = word(table + 2 * (cid - 1)) + 2
         mons = [(word(entry + 4 * i), word(entry + 4 * i + 2)) for i in range(3)]
-        assert all(1 <= s <= 253 and 0 < score < 1000 for s, score in mons), cid
+        assert all(1 <= s <= NUM_POKEMON and 0 < score < 1000 for s, score in mons), cid
         out[cid] = mons
     return out
 

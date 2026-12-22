@@ -46,7 +46,7 @@ def pick_generic(game, happiness, weather):
     mon = game.symbol("wPartyMon1Happiness")
     game.gb.memory[mon[0], mon[1]] = happiness
     species = game.read("wPartyMon1Species")[0]
-    game.write("wFollowerSpecies", bytes((species,)))
+    game.write("wFollowerSpecies", [species])
     game.write("wFieldWeather", bytes((weather,)))
     call_rom_routine(game, "FollowerPickGenericText")
     addr = game.read("wScriptTextAddr", 2)

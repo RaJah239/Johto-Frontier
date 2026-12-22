@@ -5,10 +5,10 @@ allocates no IDs."""
 
 import pytest
 
-from harness import Game
+from harness import SPECIES, Game
 
-MAGIKARP = 0x54
-PIKACHU = 25
+MAGIKARP = SPECIES["MAGIKARP"]
+PIKACHU = SPECIES["PIKACHU"]
 GRID_BANK = 5
 SEEN, CAUGHT = 1, 2  # DEXGRID_SEEN_F, DEXGRID_CAUGHT_F
 

@@ -33,7 +33,7 @@ def town_state():
 
 
 def get_gender(game, species, mon_type, dv_addr, dvs, party_index=0):
-    game.write("wCurPartySpecies", bytes((species,)))
+    game.write("wCurPartySpecies", [species])
     game.write("wMonType", bytes((mon_type,)))
     game.write("wCurPartyMon", bytes((party_index,)))
     game.write(dv_addr, bytes(dvs))

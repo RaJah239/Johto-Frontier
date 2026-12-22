@@ -49,11 +49,11 @@ def test_can_learn_tmhm_move(game, moves):
     for species in range(1, NUM_POKEMON + 1, 7):
         for i, move in enumerate(moves):
             regs = game.call("CanLearnTMHMMove", reads=[("wBaseTMHM", 10)],
-                             writes={"wCurPartySpecies": bytes([species]),
+                             writes={"wCurPartySpecies": [species],
                                      "wPutativeTMHMMove": bytes([move])})
             bit = regs["wBaseTMHM"][i // 8] >> (i % 8) & 1
             assert bool(regs["C"]) == bool(bit), (species, move)
-    regs = game.call("CanLearnTMHMMove", writes={"wCurPartySpecies": bytes([1]),
+    regs = game.call("CanLearnTMHMMove", writes={"wCurPartySpecies": [1],
                                                  "wPutativeTMHMMove": bytes([0])})
     assert regs["C"] == 0
 
@@ -68,11 +68,11 @@ def test_egg_inherits_tm_moves(game, moves):
                     if mem[bank, table + 2 * s - 2] | mem[bank, table + 2 * s - 1] << 8 == none]
     for species in no_egg_moves[::23]:
         for move in moves:
-            learn = game.call("CanLearnTMHMMove", writes={"wCurPartySpecies": bytes([species]),
+            learn = game.call("CanLearnTMHMMove", writes={"wCurPartySpecies": [species],
                                                           "wPutativeTMHMMove": bytes([move])})
             regs = game.call("GetEggMove", D=de >> 8, E=de & 0xFF,
-                             writes={"wEggMonSpecies": bytes([species]),
-                                     "wCurPartySpecies": bytes([species]),
+                             writes={"wEggMonSpecies": [species],
+                                     "wCurPartySpecies": [species],
                                      "wTempMonMoves": bytes([move]),
                                      "wBreedMon1Moves": bytes(4), "wBreedMon2Moves": bytes(4)})
             if regs["carry"] and not learn["C"]:

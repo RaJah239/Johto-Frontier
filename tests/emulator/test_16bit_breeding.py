@@ -75,7 +75,7 @@ def test_day_care_egg_stored_by_index(game):
     assert sram(game, "sPokemonData", 1, mon4)[0] == INDEX & 0xFF
     assert sram(game, "sPokemonData", 4, high) == bytes((0, 0, 0, INDEX >> 8))
     assert sram(game, "sPokemonData", 1, address(game, "wBreedMon1") - base)[0] == INDEX & 0xFF
-    assert sram(game, "sPokemonData", 2, address(game, "wBreedMonIndexHigh") - base) == bytes((1, 0))
+    assert sram(game, "sPokemonData", 2, address(game, "wBreedMonIndexHigh") - base) == bytes((1, DITTO >> 8))
     game.write("wPartyMon4Species", b"\x00")
     game.write("wBreedMon1Species", b"\x00")
     game.call("LoadPokemonData")

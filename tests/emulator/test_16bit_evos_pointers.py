@@ -53,7 +53,7 @@ def test_get_pre_evolution(game):
     assert any(evos.values())
     for species in range(1, NUM_POKEMON + 1):
         pre = next((s for s in range(1, NUM_POKEMON + 1) if species in evos[s]), None)
-        regs = game.call("GetPreEvolution", writes={"wCurPartySpecies": bytes([species])},
+        regs = game.call("GetPreEvolution", writes={"wCurPartySpecies": [species]},
                          reads=[("wCurPartySpecies", 1)])
         if pre is None:
             assert not regs["carry"], species

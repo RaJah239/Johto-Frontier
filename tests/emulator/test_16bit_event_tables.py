@@ -69,7 +69,7 @@ def test_follower_interaction_lookup(game):
     for landmark, map_number, species, types in cases:
         regs = game.call("TryTalkToFollower.location", writes={
             "wCurLandmark": bytes((landmark,)), "wMapNumber": bytes((map_number,)),
-            "wFollowerSpecies": bytes((species,)), "wBaseType1": bytes(types)})
+            "wFollowerSpecies": [species], "wBaseType1": bytes(types)})
         assert regs["HL"] == expected_script(rows, landmark, map_number, species, types, default), \
             (landmark, map_number, species, types)
 
@@ -99,6 +99,6 @@ def test_legendary_battle_music(game):
     assert data[-2:] == b"\xff\xff"
     for species in range(1, 254):
         regs = game.call("PlayBattleMusic.legendary", E=0x55,
-                         writes={"wTempEnemyMonSpecies": bytes((species,))})
+                         writes={"wTempEnemyMonSpecies": [species]})
         assert regs["carry"] == (species in music), species
         assert regs["E"] == music.get(species, 0x55), species

@@ -3,13 +3,13 @@
 import pytest
 
 from battle_setup import start_wild_battle
-from harness import Game
+from harness import SPECIES, Game
 from opening import reach_town
 from test_battle import call_rom_routine
 
 GROWL, TACKLE, HYPER_BEAM = 0x53, 0xDE, 0x64
 SURF = 0xDA
-VULPIX, MAGIKARP = 84, 54
+VULPIX, MAGIKARP = SPECIES["VULPIX"], SPECIES["MAGIKARP"]
 AUTO_WILD = 0x80  # wOptions5 bit 7
 
 
@@ -311,15 +311,14 @@ def add_bench_mon(game, species, moves):
     mon = bytearray(memory[bank, base:base + size])
     moves_at = game.symbol("wPartyMon1Moves")[1] - base
     pp_at = game.symbol("wPartyMon1PP")[1] - base
-    mon[0] = species
-    mon[moves_at:moves_at + 4] = bytes(moves)
+    mon[0] = game.mon_id(species)
+    mon[moves_at:moves_at + 4] = bytes(game.move_id(move) for move in moves)
     mon[pp_at:pp_at + 4] = bytes(10 if move else 0 for move in moves)
     memory[bank, base + size:base + 2 * size] = bytes(mon)
     for name in ("wPartyMonOTs", "wPartyMonNicknames"):
         bank, address = game.symbol(name)
         memory[bank, address + 11:address + 22] = bytes(memory[bank, address:address + 11])
-    lead = game.read("wPartySpecies")[0]
-    game.write("wPartySpecies", bytes((lead, species, 0xFF)))
+    game.write("wPartySpecies", [game.read_species("wPartySpecies"), species, 0xFFFF])
     game.write("wPartyCount", b"\x02")
 
 
@@ -330,7 +329,7 @@ def test_ai_switches_out_of_a_bad_matchup(town_state):
         add_bench_mon(game, MAGIKARP, (SURF, 0, 0, 0))
         game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
         start_wild_battle(game, enemy_species=VULPIX, menu_step=3)
-        assert game.read("wEnemyMonSpecies")[0] == VULPIX
+        assert game.read_species("wEnemyMonSpecies") == VULPIX
         # no press: the AI goes to the party menu and sends the Water mon out
         game.until(lambda: game.read("wCurBattleMon") == b"\x01", limit=2500)
         assert game.read("wAutoWildActive") == b"\x01"

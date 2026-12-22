@@ -5,7 +5,7 @@ runs the fallback sweep of PickPartyKeeperSpecies past species already in the pa
 
 import pytest
 
-from harness import Game
+from harness import Game, NUM_POKEMON
 
 
 @pytest.fixture(scope="module")
@@ -21,7 +21,7 @@ def species(game):
     bank, a = game.symbol("PartyKeeperSpeciesList")
     out = []
     while (s := mem[bank, a] | mem[bank, a + 1] << 8) != 0xFFFF:
-        assert 1 <= s <= 253
+        assert 1 <= s <= NUM_POKEMON
         out.append(s)
         a += 2
     assert len(out) >= 6 and len(set(out)) == len(out)

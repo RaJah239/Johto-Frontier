@@ -84,7 +84,7 @@ def test_palette_pointer_uses_the_override(game):
 
 
 def test_ensure_entry_stores_the_index(game):
-    regs = game.call("MonPalEdit_EnsureEntry", writes={**store(entry(300)), "wCurPartySpecies": bytes([200])},
+    regs = game.call("MonPalEdit_EnsureEntry", writes={**store(entry(300)), "wCurPartySpecies": [200]},
                      reads=[("wMonPalOverrideCount", 1)])
     assert not regs["carry"]
     game.gb.memory[0xFF70] = 5

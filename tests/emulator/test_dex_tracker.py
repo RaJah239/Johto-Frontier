@@ -6,7 +6,7 @@ above the day and time box: the species' mini, its KOs ("Max" at 50) and a bar."
 import pytest
 
 from battle_setup import start_wild_battle, MENU_PRESS_FRAMES
-from harness import Game
+from harness import SPECIES, Game
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 from test_shiny import feed_battle_random
 
@@ -18,8 +18,8 @@ CHARM = MOD_SHINY_CHARM + 1
 MAX_CHAIN = 50
 STEP = 77  # 16ths of the numerator per KO
 SHINY_MASK = 0x80
-MAGIKARP = 0x54
-GYARADOS = 0x55
+MAGIKARP = SPECIES["MAGIKARP"]
+GYARADOS = SPECIES["GYARADOS"]
 SCREEN_WIDTH = 20
 BOX_X = 10
 BOX_Y = 0
@@ -48,7 +48,7 @@ def set_chain(game, index, kos):
 
 
 def ko(game, species):
-    game.write("wTempEnemyMonSpecies", bytes((species,)))
+    game.write("wTempEnemyMonSpecies", [species])
     call_rom_routine(game, "DexTrackerKO")
 
 
@@ -125,7 +125,7 @@ def test_gift_mons_ignore_the_chain(town_state):
         game.load_state(town_state)
         game.write("wModSlots", bytes((TRACKER, 0, 0)))
         set_chain(game, MAGIKARP, MAX_CHAIN)
-        game.write("wCurPartySpecies", bytes((MAGIKARP,)))
+        game.write("wCurPartySpecies", [MAGIKARP])
         for values, form in (((0, 15), SHINY_MASK), ((0, 16), 0)):
             feed_battle_random(game, values)
             call_rom_routine(game, "GenerateUnownForm")

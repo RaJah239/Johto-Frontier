@@ -116,7 +116,7 @@ def test_dex_fish_rod_sums_match_table(game):
                         (d, _), (n, _) = time_group(game, level)
                     day += share if d == species else 0
                     nite += share if n == species else 0
-                state = {"wCurSpecies": bytes([species]), "wPokedexEvoStage2": b"\0\0"}
+                state = {"wCurSpecies": [species], "wPokedexEvoStage2": b"\0\0"}
                 regs = game.call("Check_this_rod", writes=state, reads=[("wPokedexEvoStage2", 2)],
                                  HL=base + group * FISHGROUP_LENGTH + 1 + rod * 2, B=0)
                 assert tuple(regs["wPokedexEvoStage2"]) == (day & 0xFF, nite & 0xFF), (name, group, rod)
@@ -144,7 +144,7 @@ def test_tree_chance_sums_match_table(game):
     bank, _ = game.symbol("TreeMons")
     for start, common, _ in tree_sets(game):
         for species in {sp for _, sp, _ in common} | {SPECIES["MEWTWO"]}:
-            regs = game.call("FarSumCurSpeciesChances", writes={"wCurSpecies": bytes([species])}, A=bank, HL=start)
+            regs = game.call("FarSumCurSpeciesChances", writes={"wCurSpecies": [species]}, A=bank, HL=start)
             assert regs["B"] == sum(c for c, sp, _ in common if sp == species)
             assert regs["HL"] == tree_list(game, start)[1]
 
@@ -171,7 +171,7 @@ def test_bug_contest_encounter_is_a_table_entry(game):
 def test_dex_bug_contest_check(game):
     present = {sp for _, sp, *_ in contest_mons(game)}
     for name in ("LARVESTA", "SCYTHER", "KLEAVOR", "PIKACHU", "MEWTWO"):
-        found = game.call("Dex_Check_bugcontest", writes={"wCurSpecies": bytes([SPECIES[name]])})["A"] == 0
+        found = game.call("Dex_Check_bugcontest", writes={"wCurSpecies": [SPECIES[name]]})["A"] == 0
         assert found == (SPECIES[name] in present), name
 
 

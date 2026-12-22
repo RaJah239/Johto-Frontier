@@ -178,7 +178,8 @@ class Game:
 
     def read(self, name, length=1):
         """Bytes at symbol name. Species and move fields (SPECIES_FIELDS,
-        MOVE_FIELDS) read as indexes: tests deal in indexes, the game in IDs."""
+        MOVE_FIELDS) read as indexes: tests deal in indexes, the game in IDs.
+        With an index past 255 they read as a list of indexes."""
         return self._from_ids(name, self.read_raw(name, length))
 
     def read_species(self, name, count=1):
@@ -235,9 +236,11 @@ class Game:
         if field is None:
             return data
         _, to_index, length = field
-        # an index past 255 cannot be a byte: bytes() raises (read_raw sees the ID)
-        indexes = (to_index(b) if b != 0xFF else b for b in data[:length])
-        return bytes(i & 0xFF if i >= 0xFF00 else i for i in indexes) + data[length:]
+        indexes = [to_index(b) if b != 0xFF else b for b in data[:length]]
+        indexes = [i & 0xFF if i >= 0xFF00 else i for i in indexes]
+        if max(indexes, default=0) > 0xFF:  # not a byte: a list of indexes, then the rest
+            return indexes + list(data[length:])
+        return bytes(indexes) + data[length:]
 
     # 16-bit indexes and 8-bit IDs. In identity mode (GetPokemonIDFromIndex and
     # GetMoveIDFromIndex are one routine) an ID is the index's low byte, worked
@@ -396,7 +399,8 @@ class Game:
             out.update(A=rf.A, B=rf.B, C=rf.C, D=rf.D, E=rf.E, HL=rf.HL,
                        carry=bool(rf.F & 0x10), zero=bool(rf.F & 0x80))
             for symbol, length in reads:
-                out[symbol] = bytes(self.read(symbol, length))
+                data = self.read(symbol, length)
+                out[symbol] = data if isinstance(data, list) else bytes(data)
             self.gb.memory[0xFF70] = saved["wram"]
             self.gb.memory[0x2000] = saved["bank"]
             self.gb.memory[hrom] = saved["bank"]

@@ -211,7 +211,7 @@ def test_grand_gauntlet_entry_locks_settings_and_give_up_restores_state(town_sta
         assert game.read("wOptions2")[0] & 0x80 == 0
         assert game.read("wExpShareToggle")[0] & 0x40 == 0
         assert game.read("wPartyCount") == b"\x01"
-        assert game.read("wPartyMon1Species") == b"\x56"  # FEEBAS penalty
+        assert game.read_species("wPartyMon1Species") == SPECIES["FEEBAS"]  # FEEBAS penalty
         assert game.read("wPartyMon1Level") == b"\x32"  # level 50
         assert game.read("wTMsHMs", bag_length) == player_bag
         assert game.read("wGGBagStashCheck") == b"\x00"
@@ -301,7 +301,7 @@ def test_species_and_move_tables_resolve_all_valid_ids(town_state):
         game.load_state(town_state)
         move_dest = game.symbol("wPlayerMoveStruct")[1]
         for species in range(1, 0xfe):  # 1..253; 0xfe is EGG
-            regs = game.call("GetBaseData", writes={"wCurSpecies": bytes((species,))},
+            regs = game.call("GetBaseData", writes={"wCurSpecies": [species]},
                              reads=[("wBaseDexNo", 1), ("wBaseHP", 1)])
             assert regs["wBaseDexNo"] == bytes((game.mon_id(species),)), species
             assert regs["wBaseHP"][0] > 0, species
@@ -342,7 +342,7 @@ def test_resilience_blocks_frostbite_special_attack_drop(town_state):
         expected_sp_atk = int.from_bytes(game.read("wPartyMon1SpclAtk", 2), "big")
         start_wild_battle(game)
 
-        assert game.read("wBattleMonSpecies") == b"\xdb"
+        assert game.read_species("wBattleMonSpecies") == SPECIES["METAGROSS"]
         assert game.read("wBattleMonStatus") == b"\x20"
         assert int.from_bytes(game.read("wBattleMonSpclAtk", 2), "big") == expected_sp_atk
         before, after = residual_hp_pair(game)
@@ -355,7 +355,7 @@ def test_sand_stream_on_enemy_entry(town_state):
         game.load_state(town_state)
         game.hook("HandleSandStream")
         start_wild_battle(game, enemy_species=SPECIES["TYRANITAR"])
-        assert game.read("wEnemyMonSpecies") == b"\xd9"
+        assert game.read_species("wEnemyMonSpecies") == SPECIES["TYRANITAR"]
         assert "HandleSandStream" in game.hits
         assert game.read("wBattleWeather") == b"\x03"  # SANDSTORM
         assert game.read("wWeatherCount") == b"\xff"
@@ -377,7 +377,7 @@ def test_swift_swim_changes_move_order_in_rain(town_state):
         game.write("wPartyMon1Moves", b"\x53\x00\x00\x00")  # GROWL
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game, enemy_species=SPECIES["OMASTAR"])  # OMASTAR, Swift Swim
-        assert game.read("wEnemyMonSpecies") == b"\xe4"
+        assert game.read_species("wEnemyMonSpecies") == SPECIES["OMASTAR"]
         game.write("wEnemyMonMoves", b"\xde\x00\x00\x00")  # TACKLE only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonSpeed", b"\x00\x64")
@@ -448,7 +448,7 @@ def test_salamence_intimidate_lowers_players_attack_on_entry(town_state):
         game.load_state(town_state)
         game.hook("HandleIntimidate")
         start_wild_battle(game, enemy_species=SPECIES["SALAMENCE"])
-        assert game.read("wEnemyMonSpecies") == b"\xda"
+        assert game.read_species("wEnemyMonSpecies") == SPECIES["SALAMENCE"]
         assert "HandleIntimidate" in game.hits
         assert game.read("wPlayerAtkLevel") == b"\x06"
 
@@ -459,7 +459,7 @@ def test_grounded_ability_blocks_electric_attack(town_state):
         game.write("wPartyMon1Moves", b"\xe6\x00\x00\x00")  # THUNDERBOLT
         game.write("wPartyMon1PP", b"\x0f\x00\x00\x00")
         start_wild_battle(game, enemy_species=SPECIES["JOLTEON"])  # Grounded
-        assert game.read("wEnemyMonSpecies") == b"\x10"
+        assert game.read_species("wEnemyMonSpecies") == SPECIES["JOLTEON"]
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonSpeed", b"\xff\xff")
@@ -485,8 +485,8 @@ def test_mold_breaker_bypasses_grounded_immunity(town_state):
         game.write("wPartyMon1Moves", b"\xe6\x00\x00\x00")  # THUNDERBOLT
         game.write("wPartyMon1PP", b"\x0f\x00\x00\x00")
         start_wild_battle(game, enemy_species=SPECIES["JOLTEON"])  # Grounded
-        assert game.read("wBattleMonSpecies") == b"\xd7"
-        assert game.read("wEnemyMonSpecies") == b"\x10"
+        assert game.read_species("wBattleMonSpecies") == SPECIES["HAXORUS"]
+        assert game.read_species("wEnemyMonSpecies") == SPECIES["JOLTEON"]
         game.write("wBattleMonSpeed", b"\xff\xff")
         game.write("wEnemyMonSpeed", b"\x00\x01")
         game.hook("HandleGrounded")
@@ -1384,9 +1384,9 @@ def test_ai_speed_check_weather_abilities(town_state, player_omastar, trick_room
         game.load_state(town_state)
         start_wild_battle(game)
         game.write("wBattleWeather", b"\x01")  # WEATHER_RAIN
-        game.write("wEnemyMonSpecies", bytes((omastar,)))
+        game.write("wEnemyMonSpecies", [omastar])
         if player_omastar:
-            game.write("wBattleMonSpecies", bytes((omastar,)))
+            game.write("wBattleMonSpecies", [omastar])
         game.write("wEnemyMonStatus", b"\x00")
         game.write("wBattleMonStatus", b"\x00")
         game.write("wPlayerSpdLevel", b"\x07")
@@ -1455,7 +1455,7 @@ def test_ai_smart_dispatches_each_move_by_its_own_effect(town_state):
         game.load_state(town_state)
         start_wild_battle(game)
         game.write("wBattleMode", b"\x02")
-        game.write("wEnemyMonSpecies", bytes((pidgeot,)))
+        game.write("wEnemyMonSpecies", [pidgeot])
         game.write("wEnemyMonMoves", bytes((move_id("WING_ATTACK"), SWORDS_DANCE, 0, 0)))
         game.write("wEnemyMonItem", b"\x00")
         game.write("wEnemyProtectCount", b"\x00")
@@ -1981,7 +1981,7 @@ def test_highest_species_and_move_ids_load_and_execute(town_state):
         game.write("wPartyMon1Moves", b"\xfd\x00\x00\x00")  # ZEN_HEADBUTT
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
-        assert game.read("wBattleMonSpecies") == b"\xfd"
+        assert game.read_species("wBattleMonSpecies") == SPECIES["MEWTWO"]
         assert game.read("wBattleMonMoves") == b"\xfd"
         game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")

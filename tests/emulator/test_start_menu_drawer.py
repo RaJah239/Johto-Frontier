@@ -302,7 +302,7 @@ def test_bug_contest_hud_layout(town_state):
         game.write("wModSlots", bytes((TRACKER, 0, 0)))
         game.write("wDexTrackerSpecies", bytes((0x54, 0, 15)))  # Magikarp x15
         game.write("wParkBallsRemaining", bytes((17,)))
-        game.write("wContestMon", bytes((0x0A,)))  # Caterpie
+        game.write("wContestMon", [0x0A])  # Caterpie
         game.write("wContestMonLevel", bytes((14,)))
         start_bug_contest(game)
 
