@@ -125,6 +125,7 @@ FollowerGraphics:
 	dba Follower_heracross
 	dba Follower_roselia
 	dba Follower_roserade
+	dba Follower_abra
 	dba Follower_kadabra
 	dba Follower_alakazam
 	dba Follower_meowth

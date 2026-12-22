@@ -137,6 +137,7 @@ MiniIconPointers:
 	mini_gfx HeracrossMini
 	mini_gfx RoseliaIcon
 	mini_gfx RoseradeIcon
+	mini_gfx AbraMini
 	mini_gfx KadabraMini
 	mini_gfx AlakazamMini
 	mini_gfx MeowthMini
@@ -404,6 +405,7 @@ MiniMaskPointers:
 	mini_gfx HeracrossMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx AbraMiniMask
 	mini_gfx KadabraMiniMask
 	mini_gfx AlakazamMiniMask
 	mini_gfx MeowthMiniMask

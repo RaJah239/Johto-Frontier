@@ -3,6 +3,7 @@
 AlphabeticalPokedexOrder:
 	table_width 2, AlphabeticalPokedexOrder
 	dw ABOMASNOW
+	dw ABRA
 	dw ABSOL
 	dw AEGISLASH
 	dw AERODACTYL

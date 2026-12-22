@@ -125,6 +125,7 @@ FramesPointers:
 	dw HeracrossFrames
 	dw RoseliaFrames
 	dw RoseradeFrames
+	dw AbraFrames
 	dw KadabraFrames
 	dw AlakazamFrames
 	dw MeowthFrames

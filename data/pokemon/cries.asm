@@ -131,6 +131,7 @@ PokemonCries::
 	mon_cry CRY_AMPHAROS,      53,   224 ; HERACROSS
 	mon_cry CRY_WEEPINBELL,   120,   200 ; ROSELIA
 	mon_cry CRY_WEEPINBELL,    40,   280 ; ROSERADE
+	mon_cry CRY_METAPOD,     192,  129 ; ABRA
 	mon_cry CRY_DROWZEE,      200,   220 ; KADABRA
 	mon_cry CRY_DROWZEE,      140,   300 ; ALAKAZAM
 	mon_cry CRY_CLEFAIRY,     119,   144 ; MEOWTH

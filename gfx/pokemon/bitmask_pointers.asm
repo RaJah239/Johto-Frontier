@@ -125,6 +125,7 @@ BitmasksPointers:
 	dw HeracrossBitmasks
 	dw RoseliaBitmasks
 	dw RoseradeBitmasks
+	dw AbraBitmasks
 	dw KadabraBitmasks
 	dw AlakazamBitmasks
 	dw MeowthBitmasks

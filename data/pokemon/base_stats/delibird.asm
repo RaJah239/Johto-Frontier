@@ -1,4 +1,4 @@
-	base_species DELIBIRD ; 193
+	base_species DELIBIRD ; 194
 
 	db  70, 90,  45, 125, 125,  45 ; 500 BST
 	evs  1,  2,   0,   3,   3,   0

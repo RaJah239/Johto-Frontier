@@ -130,6 +130,7 @@ IconPointers:
 	dw HeracrossIcon
 	dw RoseliaIcon
 	dw RoseradeIcon
+	dw AbraIcon
 	dw KadabraIcon
 	dw AlakazamIcon
 	dw MeowthIcon

@@ -260,6 +260,8 @@ PokemonPicPointers::
  	dba RoseliaBackpic
  	dba RoseradeFrontpic
  	dba RoseradeBackpic
+ 	dba AbraFrontpic
+ 	dba AbraBackpic
  	dba KadabraFrontpic
  	dba KadabraBackpic
  	dba AlakazamFrontpic

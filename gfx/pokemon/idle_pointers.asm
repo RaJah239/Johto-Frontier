@@ -125,6 +125,7 @@ AnimationIdlePointers:
 	dw HeracrossAnimationIdle
 	dw RoseliaAnimationIdle
 	dw RoseradeAnimationIdle
+	dw AbraAnimationIdle
 	dw KadabraAnimationIdle
 	dw AlakazamAnimationIdle
 	dw MeowthAnimationIdle

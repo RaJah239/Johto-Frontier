@@ -127,6 +127,7 @@ NewPokedexOrder:
 	dw HERACROSS
 	dw ROSELIA
 	dw ROSERADE
+	dw ABRA
 	dw KADABRA
 	dw ALAKAZAM
 	dw MEOWTH

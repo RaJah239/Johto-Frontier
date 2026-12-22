@@ -125,6 +125,7 @@ AnimationPointers:
 	dw HeracrossAnimation
 	dw RoseliaAnimation
 	dw RoseradeAnimation
+	dw AbraAnimation
 	dw KadabraAnimation
 	dw AlakazamAnimation
 	dw MeowthAnimation

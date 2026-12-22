@@ -194,6 +194,12 @@ PoliwagEvosAttacks:
 	learnset 36, HYDRO_PUMP
 	db 0 ; no more level-up moves
 
+AbraEvosAttacks:
+	evo EVOLVE_LEVEL, 16, KADABRA
+	db 0 ; no more evolutions
+	learnset 1, TELEPORT
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

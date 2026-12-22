@@ -125,6 +125,7 @@ EvolutionMoves::
    dw NO_MOVE      ; HERACROSS
    dw NO_MOVE      ; ROSELIA
    dw NO_MOVE      ; ROSERADE
+   dw NO_MOVE      ; ABRA
    dw NO_MOVE      ; KADABRA
    dw NO_MOVE      ; ALAKAZAM
    dw NO_MOVE      ; MEOWTH

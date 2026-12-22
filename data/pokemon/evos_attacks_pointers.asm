@@ -127,6 +127,7 @@ EvosAttacksPointers::
 	dw HeracrossEvosAttacks
 	dw RoseliaEvosAttacks
 	dw RoseradeEvosAttacks
+	dw AbraEvosAttacks
 	dw KadabraEvosAttacks
 	dw AlakazamEvosAttacks
 	dw MeowthEvosAttacks

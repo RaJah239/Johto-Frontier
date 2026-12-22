@@ -787,3 +787,8 @@ ZubatBackpic:        INCBIN "gfx/pokemon/zubat/back.2bpp.lz"
 SECTION "Pics Poliwag", ROMX
 PoliwagFrontpic:     INCBIN "gfx/pokemon/poliwag/front.animated.2bpp.lz"
 PoliwagBackpic:      INCBIN "gfx/pokemon/poliwag/back.2bpp.lz"
+
+
+SECTION "Pics Abra", ROMX
+AbraFrontpic:        INCBIN "gfx/pokemon/abra/front.animated.2bpp.lz"
+AbraBackpic:         INCBIN "gfx/pokemon/abra/back.2bpp.lz"

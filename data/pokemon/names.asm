@@ -129,6 +129,7 @@ PokemonNames::
 	db "Heracross@"
 	db "Roselia@@@"
 	db "Roserade@@"
+	db "Abra@@@@@@"
 	db "Kadabra@@@"
 	db "Alakazam@@"
 	db "Meowth@@@@"

@@ -126,6 +126,7 @@ PokedexDataPointerTable:
  	dba HeracrossPokedexEntry
  	dba RoseliaPokedexEntry
  	dba RoseradePokedexEntry
+ 	dba AbraPokedexEntry
  	dba KadabraPokedexEntry
  	dba AlakazamPokedexEntry
  	dba MeowthPokedexEntry

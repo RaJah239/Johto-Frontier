@@ -855,3 +855,6 @@ Follower_zubat:: INCBIN "gfx/followers/zubat_masked.2bpp.lz"
 SECTION "Follower poliwag", ROMX
 Follower_poliwag:: INCBIN "gfx/followers/poliwag_masked.2bpp.lz"
 
+SECTION "Follower abra", ROMX
+Follower_abra:: INCBIN "gfx/followers/abra_masked.2bpp.lz"
+

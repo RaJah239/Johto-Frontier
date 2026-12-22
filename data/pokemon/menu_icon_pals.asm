@@ -136,6 +136,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   PURPLE ; HERACROSS
 	icon_pals PINK,   BLUE   ; ROSELIA
 	icon_pals PINK,   BLUE   ; ROSERADE
+	icon_pals YELLOW, PINK   ; ABRA
 	icon_pals PINK,   BLUE   ; KADABRA
 	icon_pals PINK,   BLUE   ; ALAKAZAM
 	icon_pals BROWN,  PINK   ; MEOWTH

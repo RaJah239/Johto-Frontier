@@ -85,3 +85,10 @@ PoliwagEggMoves:
 	dw BUBBLEBEAM
 	dw HAZE
 	dw -1 ; end
+
+AbraEggMoves:
+	dw LIGHT_SCREEN
+	dw ENCORE
+	dw BARRIER
+	dw NASTY_PLOT
+	dw -1 ; end

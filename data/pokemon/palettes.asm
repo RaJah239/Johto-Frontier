@@ -273,6 +273,8 @@ INCBIN "gfx/pokemon/roselia/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/roselia/shiny.pal"
 INCBIN "gfx/pokemon/roserade/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/roserade/shiny.pal"
+INCBIN "gfx/pokemon/abra/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/abra/shiny.pal"
 INCBIN "gfx/pokemon/kadabra/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/kadabra/shiny.pal"
 INCBIN "gfx/pokemon/alakazam/front.gbcpal", middle_colors

@@ -135,6 +135,7 @@ Footprints:
  INCBIN "gfx/footprints/heracross.1bpp" 
  INCBIN "gfx/footprints/roselia.1bpp" ; ROSELIA
  INCBIN "gfx/footprints/roserade.1bpp" ; ROSERADE
+ INCBIN "gfx/footprints/abra.1bpp" ; ABRA
  INCBIN "gfx/footprints/kadabra.1bpp" ; KADABRA
  INCBIN "gfx/footprints/alakazam.1bpp" ; ALAKAZAM
  INCBIN "gfx/footprints/meowth.1bpp"
