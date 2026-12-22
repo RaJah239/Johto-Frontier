@@ -166,6 +166,7 @@ EvolutionMoves::
    dw NO_MOVE      ; ELECTABUZZ
    dw NO_MOVE      ; DUSCLOPS
    dw NO_MOVE      ; DUSKNOIR
+   dw NO_MOVE      ; MAGNEMITE
    dw NO_MOVE      ; MAGNETON
    dw NO_MOVE      ; MAGNEZONE
    dw NO_MOVE      ; EELEKTROSS

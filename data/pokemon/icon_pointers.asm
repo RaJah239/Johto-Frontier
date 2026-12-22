@@ -171,6 +171,7 @@ IconPointers:
 	dw ElectabuzzIcon
 	dw DusclopsIcon
 	dw DusknoirIcon
+	dw MagnemiteIcon
 	dw MagnetonIcon
 	dw MagnezoneIcon
 	dw EelektrossIcon

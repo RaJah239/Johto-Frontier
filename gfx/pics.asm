@@ -797,3 +797,8 @@ AbraBackpic:         INCBIN "gfx/pokemon/abra/back.2bpp.lz"
 SECTION "Pics Machop", ROMX
 MachopFrontpic:      INCBIN "gfx/pokemon/machop/front.animated.2bpp.lz"
 MachopBackpic:       INCBIN "gfx/pokemon/machop/back.2bpp.lz"
+
+
+SECTION "Pics Magnemite", ROMX
+MagnemiteFrontpic:   INCBIN "gfx/pokemon/magnemite/front.animated.2bpp.lz"
+MagnemiteBackpic:    INCBIN "gfx/pokemon/magnemite/back.2bpp.lz"

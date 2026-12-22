@@ -342,6 +342,8 @@ PokemonPicPointers::
  	dba DusclopsBackpic
  	dba DusknoirFrontpic
  	dba DusknoirBackpic
+ 	dba MagnemiteFrontpic
+ 	dba MagnemiteBackpic
  	dba MagnetonFrontpic
  	dba MagnetonBackpic
  	dba MagnezoneFrontpic

@@ -176,6 +176,7 @@ Footprints:
  INCBIN "gfx/footprints/electabuzz.1bpp"
  INCBIN "gfx/footprints/dusclops.1bpp" ; DUSCLOPS
  INCBIN "gfx/footprints/dusknoir.1bpp" ; DUSKNOIR
+ INCBIN "gfx/footprints/magnemite.1bpp" ; MAGNEMITE
  INCBIN "gfx/footprints/magneton.1bpp" 
  INCBIN "gfx/footprints/magneton.1bpp" ; MAGNEZONE
  INCBIN "gfx/footprints/eelektross.1bpp" ; EELEKTROSS

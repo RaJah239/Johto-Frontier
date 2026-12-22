@@ -166,6 +166,7 @@ AnimationIdlePointers:
 	dw ElectabuzzAnimationIdle
 	dw DusclopsAnimationIdle
 	dw DusknoirAnimationIdle
+	dw MagnemiteAnimationIdle
 	dw MagnetonAnimationIdle
 	dw MagnezoneAnimationIdle
 	dw EelektrossAnimationIdle

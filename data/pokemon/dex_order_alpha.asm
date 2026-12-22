@@ -137,6 +137,7 @@ AlphabeticalPokedexOrder:
 	dw MAGIKARP
 	dw MAGMAR
 	dw MAGMORTAR
+	dw MAGNEMITE
 	dw MAGNETON
 	dw MAGNEZONE
 	dw MAMOSWINE

@@ -170,6 +170,7 @@ PokemonNames::
 	db "Electabuzz"
 	db "Dusclops@@"
 	db "Dusknoir@@"
+	db "Magnemite@"
 	db "Magneton@@"
 	db "Magnezone@"
 	db "Eelektross"

@@ -177,6 +177,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  GRAY   ; ELECTABUZZ
 	icon_pals PURPLE, PINK   ; DUSCLOPS
 	icon_pals PURPLE, PINK   ; DUSKNOIR
+	icon_pals GRAY,   BROWN  ; MAGNEMITE
 	icon_pals GRAY,   GRAY   ; MAGNETON
 	icon_pals BLUE,   GRAY   ; MAGNEZONE
 	icon_pals BROWN,  GRAY   ; EELEKTROSS

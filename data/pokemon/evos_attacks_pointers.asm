@@ -168,6 +168,7 @@ EvosAttacksPointers::
 	dw ElectabuzzEvosAttacks
 	dw DusclopsEvosAttacks
 	dw DusknoirEvosAttacks
+	dw MagnemiteEvosAttacks
 	dw MagnetonEvosAttacks
 	dw MagnezoneEvosAttacks
 	dw EelektrossEvosAttacks

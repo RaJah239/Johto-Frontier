@@ -166,6 +166,7 @@ FollowerGraphics:
 	dba Follower_electabuzz
 	dba Follower_dusclops
 	dba Follower_dusknoir
+	dba Follower_magnemite
 	dba Follower_magneton
 	dba Follower_magnezone
 	dba Follower_eelektross

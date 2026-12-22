@@ -216,6 +216,23 @@ MachopEvosAttacks:
 	learnset 47, DYNAMICPUNCH
 	db 0 ; no more level-up moves
 
+MagnemiteEvosAttacks:
+	evo EVOLVE_LEVEL, 30, MAGNETON
+	db 0 ; no more evolutions
+	learnset 1, SUPERSONIC
+	learnset 1, TACKLE
+	learnset 5, THUNDERSHOCK
+	learnset 8, THUNDER_WAVE
+	learnset 14, LIGHT_SCREEN
+	learnset 20, SPARK
+	learnset 24, SWIFT
+	learnset 27, SCREECH
+	learnset 34, AGILITY
+	learnset 37, THUNDERBOLT
+	learnset 43, IRON_BASH
+	learnset 49, FLASH_CANNON
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

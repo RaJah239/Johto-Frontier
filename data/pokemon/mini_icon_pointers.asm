@@ -178,6 +178,7 @@ MiniIconPointers:
 	mini_gfx ElectabuzzMini
 	mini_gfx DusclopsIcon
 	mini_gfx DusknoirIcon
+	mini_gfx MagnemiteMini
 	mini_gfx MagnetonMini
 	mini_gfx MagnezoneMini
 	mini_gfx EelektrossIcon
@@ -447,6 +448,7 @@ MiniMaskPointers:
 	mini_gfx ElectabuzzMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx MagnemiteMiniMask
 	mini_gfx MagnetonMiniMask
 	mini_gfx MagnezoneMiniMask
 	mini_gfx BlankMiniMask

@@ -4,6 +4,7 @@ JohtoFrames: ; used only for BANK(JohtoFrames)
 ElectabuzzFrames: INCLUDE "gfx/pokemon/electabuzz/frames.asm"
 DusclopsFrames:   INCLUDE "gfx/pokemon/dusclops/frames.asm"
 DusknoirFrames:   INCLUDE "gfx/pokemon/dusknoir/frames.asm"
+MagnemiteFrames:  INCLUDE "gfx/pokemon/magnemite/frames.asm"
 MagnetonFrames:   INCLUDE "gfx/pokemon/magneton/frames.asm"
 MagnezoneFrames:  INCLUDE "gfx/pokemon/magnezone/frames.asm"
 EelektrossFrames: INCLUDE "gfx/pokemon/eelektross/frames.asm"

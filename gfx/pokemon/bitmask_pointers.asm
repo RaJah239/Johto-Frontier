@@ -166,6 +166,7 @@ BitmasksPointers:
 	dw ElectabuzzBitmasks
 	dw DusclopsBitmasks
 	dw DusknoirBitmasks
+	dw MagnemiteBitmasks
 	dw MagnetonBitmasks
 	dw MagnezoneBitmasks
 	dw EelektrossBitmasks

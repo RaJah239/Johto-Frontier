@@ -166,6 +166,7 @@ AnimationPointers:
 	dw ElectabuzzAnimation
 	dw DusclopsAnimation
 	dw DusknoirAnimation
+	dw MagnemiteAnimation
 	dw MagnetonAnimation
 	dw MagnezoneAnimation
 	dw EelektrossAnimation

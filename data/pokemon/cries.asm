@@ -172,6 +172,7 @@ PokemonCries::
 	mon_cry CRY_VOLTORB,      143,   383 ; ELECTABUZZ
 	mon_cry CRY_GRIMER,       -60,   300 ; DUSCLOPS
 	mon_cry CRY_GRIMER,      -140,   400 ; DUSKNOIR
+	mon_cry CRY_METAPOD,     128,  224 ; MAGNEMITE
 	mon_cry CRY_METAPOD,       32,   320 ; MAGNETON
 	mon_cry CRY_METAPOD,      -17,   512 ; MAGNEZONE
 	mon_cry CRY_EKANS,       -140,   400 ; EELEKTROSS

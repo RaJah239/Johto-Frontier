@@ -166,6 +166,7 @@ FramesPointers:
 	dw ElectabuzzFrames
 	dw DusclopsFrames
 	dw DusknoirFrames
+	dw MagnemiteFrames
 	dw MagnetonFrames
 	dw MagnezoneFrames
 	dw EelektrossFrames

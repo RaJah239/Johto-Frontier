@@ -1,4 +1,4 @@
-	base_species SNEASLER ; 204
+	base_species SNEASLER ; 205
 
 	db  80, 130,  60, 120,  40,  80 ; 510 BST
 	evs  1,   3,   1,   3,   0,   1

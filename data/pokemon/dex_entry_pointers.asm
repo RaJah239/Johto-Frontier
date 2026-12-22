@@ -167,6 +167,7 @@ PokedexDataPointerTable:
  	dba ElectabuzzPokedexEntry
  	dba DusclopsPokedexEntry
  	dba DusknoirPokedexEntry
+ 	dba MagnemitePokedexEntry
  	dba MagnetonPokedexEntry
  	dba MagnezonePokedexEntry
  	dba EelektrossPokedexEntry
