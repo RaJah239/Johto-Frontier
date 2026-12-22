@@ -78,16 +78,16 @@ BattleAnimOAMData:
 	battleanimoam $0e,  8, .OAMData_44 ; BATTLE_ANIM_OAMSET_45
 	battleanimoam $0e,  4, .OAMData_46 ; BATTLE_ANIM_OAMSET_46
 	battleanimoam $0e,  4, .OAMData_47 ; BATTLE_ANIM_OAMSET_47
-	battleanimoam $03,  4, .OAMData_49 ; BATTLE_ANIM_OAMSET_49
-	battleanimoam $03,  2, .OAMData_4a ; BATTLE_ANIM_OAMSET_4A
-	battleanimoam $01,  5, .OAMData_0f ; BATTLE_ANIM_OAMSET_4B
-	battleanimoam $01,  6, .OAMData_4c ; BATTLE_ANIM_OAMSET_4C
-	battleanimoam $01,  7, .OAMData_4d ; BATTLE_ANIM_OAMSET_4D
-	battleanimoam $01,  3, .OAMData_4d ; BATTLE_ANIM_OAMSET_4E
-	battleanimoam $01,  8, .OAMData_4f ; BATTLE_ANIM_OAMSET_4F
-	battleanimoam $01,  9, .OAMData_50 ; BATTLE_ANIM_OAMSET_50
-	battleanimoam $01, 10, .OAMData_51 ; BATTLE_ANIM_OAMSET_51
-	battleanimoam $01,  6, .OAMData_51 ; BATTLE_ANIM_OAMSET_52
+	battleanimoam $02,  4, .OAMData_49 ; BATTLE_ANIM_OAMSET_49
+	battleanimoam $02,  2, .OAMData_4a ; BATTLE_ANIM_OAMSET_4A
+	battleanimoam $00,  5, .OAMData_0f ; BATTLE_ANIM_OAMSET_4B
+	battleanimoam $00,  6, .OAMData_4c ; BATTLE_ANIM_OAMSET_4C
+	battleanimoam $00,  7, .OAMData_4d ; BATTLE_ANIM_OAMSET_4D
+	battleanimoam $00,  3, .OAMData_4d ; BATTLE_ANIM_OAMSET_4E
+	battleanimoam $00,  8, .OAMData_4f ; BATTLE_ANIM_OAMSET_4F
+	battleanimoam $00,  9, .OAMData_50 ; BATTLE_ANIM_OAMSET_50
+	battleanimoam $00, 10, .OAMData_51 ; BATTLE_ANIM_OAMSET_51
+	battleanimoam $00,  6, .OAMData_51 ; BATTLE_ANIM_OAMSET_52
 	battleanimoam $00,  9, .OAMData_01 ; BATTLE_ANIM_OAMSET_53
 	battleanimoam $04,  4, .OAMData_02 ; BATTLE_ANIM_OAMSET_54
 	battleanimoam $05,  4, .OAMData_02 ; BATTLE_ANIM_OAMSET_55
