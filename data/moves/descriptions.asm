@@ -166,6 +166,7 @@ MoveDescriptions::
 	dw QuiverDanceDescription
 	dw RainDanceDescription
 	dw RapidSpinDescription
+	dw RazorLeafDescription
 	dw RecoverDescription
 	dw ReflectDescription
 	dw RestDescription
@@ -296,6 +297,7 @@ LeafBladeDescription:
 NightSlashDescription:
 ShadowClawDescription:
 SlashDescription:
+RazorLeafDescription:
 KarateChopDescription:
 	db   "Has a high criti-"
 	line "cal hit ratio.@"

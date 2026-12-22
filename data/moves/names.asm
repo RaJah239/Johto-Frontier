@@ -162,6 +162,7 @@ MoveNames::
 	li "Quiver Dance"
 	li "Rain Dance"
 	li "Rapid Spin"
+	li "Razor Leaf"
 	li "Recover"
 	li "Reflect"
 	li "Rest"

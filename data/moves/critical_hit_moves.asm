@@ -1,6 +1,7 @@
 CriticalHitMoves:
 	dw KARATE_CHOP
 	dw LEAF_BLADE
+	dw RAZOR_LEAF
 	dw SLASH
 	dw AEROBLAST
 	dw THROAT_CHOP

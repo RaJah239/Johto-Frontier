@@ -168,6 +168,7 @@
 	const QUIVER_DANCE
 	const RAIN_DANCE
 	const RAPID_SPIN
+	const RAZOR_LEAF
 	const RECOVER
 	const REFLECT
 	const REST

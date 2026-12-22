@@ -176,6 +176,7 @@ MoveTable: ; every move, alphabetically by name
 	dw QUIVER_DANCE  ; Quiver Dance
 	dw RAIN_DANCE    ; Rain Dance
 	dw RAPID_SPIN    ; Rapid Spin
+	dw RAZOR_LEAF    ; Razor Leaf
 	dw RECOVER       ; Recover
 	dw REFLECT       ; Reflect
 	dw REST          ; Rest

@@ -164,6 +164,7 @@ BattleAnimations::
 	dba BattleAnim_QuiverDance
 	dba BattleAnim_RainDance
 	dba BattleAnim_RapidSpin
+	dba BattleAnim_RazorLeaf
 	dba BattleAnim_Recover
 	dba BattleAnim_Reflect
 	dba BattleAnim_Rest

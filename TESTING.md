@@ -418,7 +418,7 @@ Move Dex (a word list of every move index, `SCROLLINGMENU_ITEMS_MOVE_INDEX`) to
 the last move, checks the cancel row and the wrap both ways and Left/Right paging;
 `test_debug_menu.py` steps the Give #mon move rows (big-endian words) to the last move and back, and gives a
 mon the last move with its PP. The Move Dex's scroll position never passes 255 in the debug ROM
-(252 at most): the high byte stays 0 in tests, though the entry position does carry past 255. Not tested: the
+(255 at most): the high byte stays 0 in tests, though the entry position does carry past 255. Not tested: the
 Pokédex and PC screens drawn. A real two-game link and trade evolution: see Link trade below.
 
 ## Species past 255

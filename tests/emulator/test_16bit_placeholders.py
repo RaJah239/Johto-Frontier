@@ -204,6 +204,25 @@ def wild_battle(game, species, level=5):
     game.until(lambda: "BattleMenuInput" in game.hits, limit=4000, button="a")
 
 
+def move_type(index):
+    """Move index's type, from data/moves/moves.asm."""
+    text = (ROOT / "data/moves/moves.asm").read_text(encoding="utf-8")
+    return re.findall(r"^\tmove (?!NO_MOVE)\w+,\s*\w+,\s*\d+,\s*(\w+),", text, re.M)[index - 1]
+
+
+def target_for(index, candidates=("QUILAVA", "SQUIRTLE")):
+    """The first candidate species (an index) whose types take damage from move index."""
+    immune = re.findall(r"^\ttype_matchup (\w+),\s*(\w+),\s*NO_EFFECT",
+                        (ROOT / "data/types/type_matchups.asm").read_text(encoding="utf-8"), re.M)
+    attacker = move_type(index)
+    for name in candidates:
+        stats = (ROOT / f"data/pokemon/base_stats/{name.lower()}.asm").read_text(encoding="utf-8")
+        types = re.search(r"^\tdb (\w+), (\w+) ; type", stats, re.M).groups()
+        if not any((attacker, t) in immune for t in types):
+            return SPECIES[name]
+    raise AssertionError(f"no candidate takes damage from {attacker}")
+
+
 @pytest.mark.parametrize("slot", [1, 2, 3])
 def test_placeholder_move_is_used(game, slot):
     index = PLACEHOLDERS[slot - 1]
@@ -211,7 +230,7 @@ def test_placeholder_move_is_used(game, slot):
         game.call("SwapPartyMons", C=1, E=slot)
     species, moves = party_indexes(game)
     assert moves[0] == [index]
-    wild_battle(game, SPECIES["QUILAVA"], level=30)
+    wild_battle(game, target_for(index), level=30)  # one the move can damage
     assert game.mon_index(game.read_raw("wBattleMonSpecies")[0]) == species[0]
     assert game.move_index(game.read_raw("wBattleMonMoves")[0]) == index
     growl = const("constants/move_constants.asm", "GROWL")
