@@ -238,7 +238,7 @@ PlayerEvents:
 	ret
 
 CheckTrainerEvent:
-	call CheckTrainerBattle
+	newfarcall CheckTrainerBattle
 	jr nc, .nope
 
 	ld a, PLAYEREVENT_SEENBYTRAINER

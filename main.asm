@@ -829,3 +829,8 @@ SECTION "Stored Mon Indexes", ROMX
 
 INCLUDE "engine/pokemon/stored_indexes.asm"
 INCLUDE "engine/link/link_indexes.asm" ; calls PackMonIndexes and UnpackMonIndexes
+
+
+SECTION "Trainer Sight", ROMX
+
+INCLUDE "engine/overworld/trainer_sight.asm"
