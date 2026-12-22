@@ -40,3 +40,8 @@ TyphlosionEggMoves:
 	dw PURSUIT
 	dw THRASH
 	dw -1 ; end
+
+BulbasaurEggMoves:
+	dw LIGHT_SCREEN
+	dw SAFEGUARD
+	dw -1 ; end

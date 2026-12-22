@@ -1,4 +1,4 @@
-	base_species DRILBUR ; 057
+	base_species DRILBUR ; 57
 
 	db  60,  85,  40,  68,  30,  47 ; 330 BST 
 	evs  1,   1,   0,   1,   0,   0

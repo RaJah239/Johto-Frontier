@@ -136,6 +136,7 @@ EvosAttacksPointers::
 	dw VulpixEvosAttacks
 	dw NinetalesEvosAttacks
 	dw NinetalesAEvosAttacks
+	dw BulbasaurEvosAttacks
 	dw IvysaurEvosAttacks
 	dw VenusaurEvosAttacks
 	dw SudowoodoEvosAttacks

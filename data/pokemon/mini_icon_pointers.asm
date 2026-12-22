@@ -146,6 +146,7 @@ MiniIconPointers:
 	mini_gfx VulpixMini
 	mini_gfx NinetalesMini
 	mini_gfx NinetalesAIcon
+	mini_gfx BulbasaurMini
 	mini_gfx IvysaurMini
 	mini_gfx VenusaurMini
 	mini_gfx SudowoodoMini
@@ -407,6 +408,7 @@ MiniMaskPointers:
 	mini_gfx VulpixMiniMask
 	mini_gfx NinetalesMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx BulbasaurMiniMask
 	mini_gfx IvysaurMiniMask
 	mini_gfx VenusaurMiniMask
 	mini_gfx SudowoodoMiniMask

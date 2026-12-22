@@ -144,6 +144,7 @@ Footprints:
  INCBIN "gfx/footprints/vulpix.1bpp" ; VULPIX
  INCBIN "gfx/footprints/ninetales.1bpp" ; NINETALES
  INCBIN "gfx/footprints/ninetales_a.1bpp" ; NINETALES_A
+ INCBIN "gfx/footprints/bulbasaur.1bpp" ; BULBASAUR
  INCBIN "gfx/footprints/ivysaur.1bpp" ; IVYSAUR
  INCBIN "gfx/footprints/venusaur.1bpp" ; VENUSAUR
  INCBIN "gfx/footprints/sudowoodo.1bpp"  

@@ -134,6 +134,7 @@ EvolutionMoves::
    dw NO_MOVE      ; VULPIX
    dw NO_MOVE      ; NINETALES
    dw NO_MOVE      ; NINETALES_A
+   dw NO_MOVE      ; BULBASAUR
    dw NO_MOVE      ; IVYSAUR
    dw NO_MOVE      ; VENUSAUR
    dw NO_MOVE      ; SUDOWOODO

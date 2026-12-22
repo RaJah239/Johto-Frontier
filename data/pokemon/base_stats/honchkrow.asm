@@ -1,4 +1,4 @@
-	base_species HONCHKROW ; 179
+	base_species HONCHKROW ; 180
 
 	;   hp  atk  def  spd  sat  sdf ; 505 BST
 	db 100, 125,  52,  71, 105,  52

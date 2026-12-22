@@ -145,6 +145,7 @@ MonMenuIconPals:
 	icon_pals RED,    BROWN  ; VULPIX
 	icon_pals RED,    BROWN  ; NINETALES
 	icon_pals PINK,   BLUE   ; NINETALES_A
+	icon_pals GREEN,  YELLOW ; BULBASAUR
 	icon_pals GREEN,  YELLOW ; IVYSAUR
 	icon_pals GREEN,  YELLOW ; VENUSAUR
 	icon_pals GREEN,  RED    ; SUDOWOODO

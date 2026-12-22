@@ -139,6 +139,7 @@ IconPointers:
 	dw VulpixIcon
 	dw NinetalesIcon
 	dw NinetalesAIcon
+	dw BulbasaurIcon
 	dw IvysaurIcon
 	dw VenusaurIcon
 	dw SudowoodoIcon

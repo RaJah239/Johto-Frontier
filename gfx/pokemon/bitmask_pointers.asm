@@ -134,6 +134,7 @@ BitmasksPointers:
 	dw VulpixBitmasks
 	dw NinetalesBitmasks
 	dw NinetalesABitmasks
+	dw BulbasaurBitmasks
 	dw IvysaurBitmasks
 	dw VenusaurBitmasks
 	dw SudowoodoBitmasks

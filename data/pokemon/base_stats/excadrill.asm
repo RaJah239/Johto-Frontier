@@ -1,4 +1,4 @@
-	base_species EXCADRILL ; 058
+	base_species EXCADRILL ; 58
 
 	db 110, 135,  60,  88,  50,  65 ; 508 BST
 	evs  2,   3,   1,   1,   0,   1

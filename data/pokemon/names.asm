@@ -138,6 +138,7 @@ PokemonNames::
 	db "Vulpix@@@@"
 	db "Ninetales@"
 	db "Ninetales@"
+	db "Bulbasaur@"
 	db "Ivysaur@@@"
 	db "Venusaur@@"
 	db "Sudowoodo@"

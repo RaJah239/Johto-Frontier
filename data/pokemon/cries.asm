@@ -140,6 +140,7 @@ PokemonCries::
 	mon_cry CRY_VULPIX,         0,   256 ; VULPIX
 	mon_cry CRY_VULPIX,      -120,   360 ; NINETALES
 	mon_cry CRY_VULPIX,       -80,   380 ; NINETALES_A
+	mon_cry CRY_BULBASAUR,   128,  129 ; BULBASAUR
 	mon_cry CRY_BULBASAUR,    -40,   256 ; IVYSAUR Ax6
 	mon_cry CRY_BULBASAUR,   -160,   400 ; VENUSAUR Ax6
 	mon_cry CRY_CLEFFA,      3904,   384 ; SUDOWOODO

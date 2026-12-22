@@ -837,3 +837,6 @@ Follower_rhyhorn:: INCBIN "gfx/followers/rhyhorn_masked.2bpp.lz"
 SECTION "Follower magmar", ROMX
 Follower_magmar:: INCBIN "gfx/followers/magmar_masked.2bpp.lz"
 
+SECTION "Follower bulbasaur", ROMX
+Follower_bulbasaur:: INCBIN "gfx/followers/bulbasaur_masked.2bpp.lz"
+

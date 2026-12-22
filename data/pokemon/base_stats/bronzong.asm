@@ -1,4 +1,4 @@
-	base_species BRONZONG ; 046
+	base_species BRONZONG ; 46
 
 	db  67,  94, 116,  33,  79, 116 ; 505 BST
 	evs  1,   2,   2,   0,   1,   2

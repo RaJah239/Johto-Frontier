@@ -278,6 +278,8 @@ PokemonPicPointers::
  	dba NinetalesBackpic
  	dba NinetalesAFrontpic
  	dba NinetalesABackpic
+ 	dba BulbasaurFrontpic
+ 	dba BulbasaurBackpic
  	dba IvysaurFrontpic
  	dba IvysaurBackpic
  	dba VenusaurFrontpic

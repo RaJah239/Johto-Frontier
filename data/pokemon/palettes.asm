@@ -291,6 +291,8 @@ INCBIN "gfx/pokemon/ninetales/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/ninetales/shiny.pal"
 INCBIN "gfx/pokemon/ninetales_a/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/ninetales_a/shiny.pal"
+INCBIN "gfx/pokemon/bulbasaur/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/bulbasaur/shiny.pal"
 INCBIN "gfx/pokemon/ivysaur/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/ivysaur/shiny.pal"
 INCBIN "gfx/pokemon/venusaur/front.gbcpal", middle_colors

@@ -135,6 +135,7 @@ PokedexDataPointerTable:
  	dba VulpixPokedexEntry
  	dba NinetalesPokedexEntry
  	dba NinetalesAPokedexEntry
+ 	dba BulbasaurPokedexEntry
  	dba IvysaurPokedexEntry
  	dba VenusaurPokedexEntry
  	dba SudowoodoPokedexEntry

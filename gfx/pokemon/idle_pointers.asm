@@ -134,6 +134,7 @@ AnimationIdlePointers:
 	dw VulpixAnimationIdle
 	dw NinetalesAnimationIdle
 	dw NinetalesAAnimationIdle
+	dw BulbasaurAnimationIdle
 	dw IvysaurAnimationIdle
 	dw VenusaurAnimationIdle
 	dw SudowoodoAnimationIdle

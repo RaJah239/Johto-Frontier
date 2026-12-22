@@ -136,6 +136,7 @@ NewPokedexOrder:
 	dw VULPIX
 	dw NINETALES
 	dw NINETALES_A
+	dw BULBASAUR
 	dw IVYSAUR
 	dw VENUSAUR
 	dw SUDOWOODO

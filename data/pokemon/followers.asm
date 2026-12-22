@@ -134,6 +134,7 @@ FollowerGraphics:
 	dba Follower_vulpix
 	dba Follower_ninetales
 	dba Follower_ninetales_a
+	dba Follower_bulbasaur
 	dba Follower_ivysaur
 	dba Follower_venusaur
 	dba Follower_sudowoodo

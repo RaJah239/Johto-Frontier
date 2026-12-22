@@ -99,6 +99,24 @@ VulpixEvosAttacks:
 	learnset 1, PAIN_SPLIT
 	db 0 ; no more level-up moves
 
+BulbasaurEvosAttacks:
+	evo EVOLVE_LEVEL, 16, IVYSAUR
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, GROWL
+	learnset 7, LEECH_SEED
+	learnset 10, VINE_WHIP
+	learnset 13, POISONPOWDER
+	learnset 13, SLEEP_POWDER
+	learnset 15, MUD_SLAP
+	learnset 28, GROWTH
+	learnset 34, ANCIENTPOWER
+	learnset 37, HEALING_LIGHT
+	learnset 41, SOLARBEAM
+	learnset 45, SLUDGE_BOMB
+	learnset 48, GIGA_DRAIN
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

@@ -757,3 +757,8 @@ MetagrossFrontpic:   INCBIN "gfx/pokemon/metagross/front.animated.2bpp.lz"
 MetagrossBackpic:    INCBIN "gfx/pokemon/metagross/back.2bpp.lz"
 JirachiFrontpic:     INCBIN "gfx/pokemon/jirachi/front.animated.2bpp.lz"
 JirachiBackpic:      INCBIN "gfx/pokemon/jirachi/back.2bpp.lz"
+
+
+SECTION "Pics Bulbasaur", ROMX
+BulbasaurFrontpic:   INCBIN "gfx/pokemon/bulbasaur/front.animated.2bpp.lz"
+BulbasaurBackpic:    INCBIN "gfx/pokemon/bulbasaur/back.2bpp.lz"

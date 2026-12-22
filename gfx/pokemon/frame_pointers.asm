@@ -134,6 +134,7 @@ FramesPointers:
 	dw VulpixFrames
 	dw NinetalesFrames
 	dw NinetalesAFrames
+	dw BulbasaurFrames
 	dw IvysaurFrames
 	dw VenusaurFrames
 	dw SudowoodoFrames

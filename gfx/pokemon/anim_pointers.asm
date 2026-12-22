@@ -134,6 +134,7 @@ AnimationPointers:
 	dw VulpixAnimation
 	dw NinetalesAnimation
 	dw NinetalesAAnimation
+	dw BulbasaurAnimation
 	dw IvysaurAnimation
 	dw VenusaurAnimation
 	dw SudowoodoAnimation

@@ -26,6 +26,7 @@ AlphabeticalPokedexOrder:
 	dw BRELOOM
 	dw BRONZONG
 	dw BRONZOR
+	dw BULBASAUR
 	dw BUNEARY
 	dw CASCOON
 	dw CELEBI

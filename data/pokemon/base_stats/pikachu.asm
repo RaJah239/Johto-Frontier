@@ -1,4 +1,4 @@
-	base_species PIKACHU ; 010
+	base_species PIKACHU ; 10
 
 	db  45,  80,  50, 120,  75,  60 ; 430 BST
 	evs  0,   1,   0,   3,   1,   1
