@@ -5,8 +5,8 @@ PUSHS
 SECTION "Count Set Bits", ROMX
 _CountSetBits:
 ; Count the set bits in the b bytes (1 to 255) at hl. Return the count in bc
-; and, big-endian, in [wNumSetBitsHigh] and [wNumSetBits]; a = the count
-; capped at 255. hl = wNumSetBits. Clobbers d; preserves e.
+; and, big-endian, in [wNumSetBitsWord]; a = [wNumSetBits] = the count capped
+; at 255. Clobbers d and hl; preserves e.
 	ld d, b
 	ld bc, 0
 .next
@@ -19,16 +19,17 @@ _CountSetBits:
 	jr nz, .count ; z from srl: no bits left
 	dec d
 	jr nz, .next
-	ld hl, wNumSetBitsHigh
-	assert wNumSetBits == wNumSetBitsHigh + 1
+	ld hl, wNumSetBitsWord
 	ld [hl], b
 	inc hl
 	ld [hl], c
 	ld a, c
 	inc b
 	dec b
-	ret z
+	jr z, .got_byte
 	ld a, $ff
+.got_byte
+	ld [wNumSetBits], a
 	ret
 POPS
 

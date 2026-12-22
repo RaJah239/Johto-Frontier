@@ -506,7 +506,7 @@ Continue_DisplayPokedexNumCaught:
 	ld b, wEndPokedexCaught - wPokedexCaught
 	call CountSetBits
 	pop hl
-	ld de, wNumSetBitsHigh
+	ld de, wNumSetBitsWord
 	lb bc, 2, 3
 	jmp PrintNum
 

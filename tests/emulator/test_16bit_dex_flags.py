@@ -115,9 +115,9 @@ def test_count_set_bits_is_16bit(bits):
         game.tick(400)
         regs = game.call("CountSetBits", HL=game.symbol("wPokedexCaught")[1], B=64, E=0x5A,
                          writes={"wPokedexCaught": bytes(flags)},
-                         reads=[("wNumSetBitsHigh", 2)])
+                         reads=[("wNumSetBitsWord", 2)])
     assert (regs["B"] << 8 | regs["C"]) == bits
-    assert regs["wNumSetBitsHigh"] == bits.to_bytes(2, "big")
+    assert regs["wNumSetBitsWord"] == bits.to_bytes(2, "big")
     assert regs["A"] == min(bits, 255)
     assert regs["E"] == 0x5A
 

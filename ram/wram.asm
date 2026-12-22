@@ -2482,7 +2482,6 @@ wListMoves_MoveIndicesBuffer:: ds NUM_MOVES
 wPutativeTMHMMove:: db
 wBattleHasJustStarted:: db
 
-wNumSetBitsHigh:: db ; CountSetBits' count is big-endian at wNumSetBitsHigh
 wNamedObjectIndex::
 wTextDecimalByte::
 wTempByteValue::
@@ -3748,6 +3747,11 @@ wDexGridScroll:: ds 9 tiles
 wDexGridOverlay:: ds 3 * 5 tiles
 wDexGridPatch:: ds 2 * 5 tiles ; the cursor box's tiles in the number rows
 ENDU
+
+
+SECTION "Count Set Bits WRAM", WRAMX, BANK[1]
+
+wNumSetBitsWord:: dw ; CountSetBits' count, big-endian (for PrintNum)
 
 
 ; (fixed: the linker would otherwise use $d800-$d9bf, which

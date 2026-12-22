@@ -345,7 +345,7 @@ ID only when a routine needs one), or compare the index:
   to IDs when named and given.
 - Palette overrides: `wMonPalOverrideSlots` is gone. Entries keep the index (low byte, then the
   high byte in flags bits 2-7); `FindMonPalOverride` scans them. Index 0 marks removal.
-- `CountSetBits` returns bc and a big-endian word at `wNumSetBitsHigh` (a capped at 255); it is
+- `CountSetBits` returns bc and a big-endian word at `wNumSetBitsWord` (a capped at 255); it is
   in ROMX behind a `farjp` stub. Trainer card, Continue screen, Oak's PC and the grid print words.
 - Pokédex list (pokedex.asm): orders, type and area searches, cursor search and listing work on
   indexes; they allocate no IDs (they used to allocate one per species). Names come from

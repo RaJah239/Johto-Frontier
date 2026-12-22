@@ -2573,17 +2573,19 @@ Pokedex_WriteOrderIndex:
 Pokedex_IndexCaught:
 ; nz if species index bc is caught. Preserves bc, de, hl.
 	push hl
+	push de
 	ld hl, wPokedexCaught
+	ld d, CHECK_FLAG
 	jr Pokedex_IndexFlag
 
 Pokedex_IndexSeen:
 ; nz if species index bc is seen. Preserves bc, de, hl.
 	push hl
-	ld hl, wPokedexSeen
-Pokedex_IndexFlag:
 	push de
-	push bc
+	ld hl, wPokedexSeen
 	ld d, CHECK_FLAG
+Pokedex_IndexFlag:
+	push bc
 	call PokedexFlagAction
 	jmp PopBCDEHL
 
