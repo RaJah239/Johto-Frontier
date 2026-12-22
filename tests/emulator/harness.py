@@ -189,8 +189,19 @@ class Game:
                 mem[bank, address + 1] = index >> 8
                 used_bank, used = self.symbol(f"{table}UsedSlots")
                 mem[used_bank, used] += 1
+                self._set_presence(index, table)
                 return n
         return 0
+
+    def _set_presence(self, index, table):
+        # the game skips its search for an index whose presence bit is clear
+        try:
+            bank, start = self.symbol(f"{table}Presence")
+        except ValueError:
+            return  # this table has none
+        end = self.symbol(f"{table}PresenceEnd")[1]
+        if index < 8 * (end - start):
+            self.gb.memory[bank, start + (index >> 3)] |= 1 << (index & 7)
 
     def _index(self, id_, table, reserved):
         if not id_ or self.identity_ids:

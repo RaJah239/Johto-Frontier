@@ -3524,15 +3524,19 @@ SECTION "16-bit WRAM tables", WRAMX
 ; garbage-collection scratch; CSE keeps it in WRAM0, which is full here
 wConversionTableBitmap:: ds $10
 wConversionTableBitmapEnd::
+; a bit per species index below MON_TABLE_PRESENCE_LIMIT, set while it is in the table
+wPokemonIndexTablePresence:: ds MON_TABLE_PRESENCE_LIMIT / 8
+wPokemonIndexTablePresenceEnd::
+	assert HIGH(wPokemonIndexTablePresence) == HIGH(wPokemonIndexTablePresenceEnd - 1)
 
 ENDSECTION
 
 
 SECTION "Stack RAM", WRAMX
 
-; shrunk by $210 for the 16-bit tables above; the harness (tests/emulator)
+; shrunk by $250 for the 16-bit tables above; the harness (tests/emulator)
 ; fails any test whose menus push the window stack below wWindowStack
-wWindowStack:: ds $1000 - $210 - 1
+wWindowStack:: ds $1000 - $250 - 1
 wWindowStackBottom:: ds 1
 
 ENDSECTION

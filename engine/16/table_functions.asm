@@ -88,6 +88,7 @@ PokemonTableGarbageCollection:
 	pop af
 	ldh [rSVBK], a
 	___conversion_bitmap_free_unused wPokemonIndexTable, MON_TABLE
+	___conversion_presence_rebuild wPokemonIndexTable, MON_TABLE, _GetPokemonIDFromIndex.presence_bit
 	pop de
 	ret
 

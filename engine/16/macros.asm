@@ -98,8 +98,21 @@ MACRO ___conversion_table_store
 		jr nz, .cache_miss
 		ld a, [hl]
 		cp d
-		jr z, .done
+		if DEF(\2_PRESENCE_LIMIT)
+			jmp z, .done ; past the presence check
+		else
+			jr z, .done
+		endc
 	.cache_miss
+	endc
+
+	if DEF(\2_PRESENCE_LIMIT)
+		; an index whose presence bit is clear is not in the table: skip the search
+		call .presence_bit
+		jr c, .search
+		and [hl]
+		jr z, .not_found
+	.search
 	endc
 
 	; it's not in the cache (perhaps because we don't even have one), so look for the index in the table
@@ -133,6 +146,7 @@ MACRO ___conversion_table_store
 	endc
 
 	; not found - we have to allocate the 16-bit ID on the table and return the new 8-bit ID for it
+.not_found
 	call .allocate ;returns hl = position + 2
 	push hl
 	dec hl
@@ -145,6 +159,13 @@ MACRO ___conversion_table_store
 		ld l, LOW(\1UsedSlots)
 	endc
 	inc [hl]
+	if DEF(\2_PRESENCE_LIMIT)
+		call .presence_bit
+		jr c, .presence_set
+		or [hl]
+		ld [hl], a
+	.presence_set
+	endc
 	pop hl
 	ld b, -1 ;$FF = add to the recent indexes list
 
@@ -209,6 +230,36 @@ MACRO ___conversion_table_store
 	pop bc
 	pop de
 	ret
+
+	if DEF(\2_PRESENCE_LIMIT)
+.presence_bit
+		; in: de = index; out: carry if it has no presence bit, else hl = its byte
+		; (bank \1), a = its mask; clobbers b
+		assert LOW(\2_PRESENCE_LIMIT) == 0 && \2_PRESENCE_LIMIT <= $800
+		ld a, d
+		cp HIGH(\2_PRESENCE_LIMIT)
+		ccf
+		ret c
+		ld h, d
+		ld a, e
+		rept 3
+			srl h
+			rra
+		endr
+		add LOW(\1Presence)
+		ld l, a
+		ld h, HIGH(\1Presence)
+		ld a, e
+		and 7
+		ld b, a
+		ld a, 1
+		ret z ; carry is clear
+	.presence_shift
+		add a
+		dec b
+		jr nz, .presence_shift
+		ret ; carry is clear (a <= $80)
+	endc
 
 .allocate
 	; check if the table isn't already full
@@ -396,6 +447,37 @@ MACRO ___conversion_bitmap_free_unused
 	ld a, \2_ENTRIES
 	add b
 	ld [\1UsedSlots], a
+ENDM
+
+MACRO ___conversion_presence_rebuild
+	; macro arguments: WRAM prefix, constant prefix, the store's .presence_bit
+	; Rebuilds \1Presence from the entries (bank \1 active). Clobbers all registers.
+	ld hl, \1Presence
+	xor a
+	ld c, \2_PRESENCE_LIMIT / 8
+.presence_clear_loop
+	ld [hli], a
+	dec c
+	jr nz, .presence_clear_loop
+	ld hl, \1Entries
+	ld c, \2_ENTRIES
+.presence_entry_loop
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	or e
+	jr z, .presence_next
+	push hl
+	call \3
+	jr c, .presence_skip
+	or [hl]
+	ld [hl], a
+.presence_skip
+	pop hl
+.presence_next
+	dec c
+	jr nz, .presence_entry_loop
 ENDM
 
 MACRO ___conversion_bitmap_set

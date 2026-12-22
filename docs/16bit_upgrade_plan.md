@@ -397,10 +397,14 @@ Identity mode hid every place where an index low byte stood in for an ID. Found 
 - Bill's PC: `wBillsPC_PartyList` to `wBillsPC_QuickIcon` hold species IDs but share the
   overworld map's union, so garbage collection keeps them only while `BILLS_PC_OPEN_F`
   (`wStateFlags`) is set around `UseBillsPC`.
-- Speed: switching to a full box takes about twice as long (30-110 frames, against 15-40 in
-  identity mode). Each icon's `GetPokemonIDFromIndex` search (and allocation) makes more of the
-  icons' `Request2bpp` calls miss a VBlank. Not fixed: storing indexes in the PC's lists, or
-  batching the icon copies, would avoid it.
+- Speed: a lap of the 16 full boxes took 594 frames (327 in identity mode). Nearly every icon's
+  index was missing from the table, and each miss searched all 100 entries before allocating
+  (about 6 scanlines), so more icon copies missed their VBlank window (`BillsPC_SafeGet2bpp`
+  waits for LY < $40). `wPokemonIndexTablePresence` (64 bytes, taken from the window stack)
+  has a bit per species index below `MON_TABLE_PRESENCE_LIMIT` (512): allocation sets it,
+  collection rebuilds it from the entries, and a clear bit skips the search. The lap now takes
+  395 frames. What remains is mostly `GetPokemonIndexFromID`'s bank switch (4 per icon); ROM0
+  has no room to keep it in Home. The harness sets the bit when it allocates.
 - Garbage collection also keeps the IDs outside battle: `wFollowerSpecies`, the evolution's old
   and new species, `wPokeAnimSpecies` and `wDexGridSpecies` (`wMSimSavedPlayerMon` copies a party
   mon, which is kept already). `wTempSpecies` shares its byte with `wNamedObjectIndex` and

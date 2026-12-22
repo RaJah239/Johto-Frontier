@@ -28,6 +28,9 @@ DEF MON_TABLE_LOCKED_ENTRIES         EQU  30
 DEF MON_TABLE_CACHE_SIZE             EQU  16
 DEF MON_TABLE_SAVED_RECENT_INDEXES   EQU   8
 DEF MON_TABLE_MINIMUM_RESERVED_INDEX EQU $FE ; keeps EGG ($fe) reserved
+; indexes below this have a bit in wPokemonIndexTablePresence (set while the index is in
+; the table), so a lookup of a missing index allocates without scanning the table
+DEF MON_TABLE_PRESENCE_LIMIT         EQU 512
 
 ; Highest 8-bit species ID that can name a species (EGG and 0 excluded). Check IDs
 ; against this, never against NUM_POKEMON, which bounds indexes.

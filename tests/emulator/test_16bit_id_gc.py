@@ -147,3 +147,67 @@ def test_harness_allocates_indexes_above_255(game):
     id_ = game.mon_id(300)
     assert game.mon_index(id_) == 300
     assert game.mon_id(300) == id_  # found in the table now
+
+
+PRESENCE_LIMIT = 512  # MON_TABLE_PRESENCE_LIMIT
+
+
+def presence(game):
+    data = game.read_raw("wPokemonIndexTablePresence", PRESENCE_LIMIT // 8)
+    return {i for i in range(PRESENCE_LIMIT) if data[i >> 3] >> (i & 7) & 1}
+
+
+def table_indexes(game):
+    data = game.read_raw("wPokemonIndexTableEntries", 2 * ENTRIES)
+    return {entry(data, n) for n in range(1, ENTRIES + 1)} - {0}
+
+
+def searches(game):
+    calls = []
+    game.gb.hook_register(*game.symbol("_GetPokemonIDFromIndex.search_loop"),
+                          lambda _: calls.append(1), None)
+    return calls
+
+
+def test_presence_bits_follow_the_table(game):
+    # a new index below the limit is allocated without a search, and gets its
+    # bit; one at or past the limit is searched for, and has none
+    scanned = searches(game)
+    before = table_indexes(game)
+    assert presence(game) == {i for i in before if i < PRESENCE_LIMIT}
+    for index in (300, 511):
+        assert index not in before
+        game.call("_GetPokemonIDFromIndex", HL=index, wram_bank=TABLE_BANK)
+        assert not scanned, index
+    regs = game.call("_GetPokemonIDFromIndex", HL=512, wram_bank=TABLE_BANK)
+    assert scanned
+    assert presence(game) == {i for i in table_indexes(game) if i < PRESENCE_LIMIT}
+    assert {300, 511} <= presence(game) and 512 not in presence(game)
+    # found again, not allocated twice
+    used = game.read_raw("wPokemonIndexTableUsedSlots")[0]
+    for index in (300, 511, 512):
+        game.write_raw("wPokemonIndexTableEntryCache", bytes(16))  # make it search
+        again = game.call("_GetPokemonIDFromIndex", HL=index, wram_bank=TABLE_BANK)
+        assert entry(game.read_raw("wPokemonIndexTableEntries", 2 * ENTRIES), again["A"]) == index
+    assert regs["A"] and game.read_raw("wPokemonIndexTableUsedSlots")[0] == used
+
+
+def test_garbage_collection_rebuilds_the_presence_bits(game):
+    # a full table of indexes below the limit, none in use: collection frees
+    # them all, and their bits go with them
+    data = b"".join((100 + n).to_bytes(2, "little") for n in range(1, ENTRIES + 1))
+    writes = {**full_table(), "wPokemonIndexTableEntries": data,
+              "wPokemonIndexTablePresence": bytes([0xFF]) * (PRESENCE_LIMIT // 8)}
+    raw = {name: b"\0" for name in BATTLE_FIELDS}
+    regs = game.call("_GetPokemonIDFromIndex", HL=50, wram_bank=TABLE_BANK, limit=600,
+                     writes=writes, raw_writes=raw)
+    assert entry(game.read_raw("wPokemonIndexTableEntries", 2 * ENTRIES), regs["A"]) == 50
+    assert presence(game) == {i for i in table_indexes(game) if i < PRESENCE_LIMIT}
+    assert 50 in presence(game)
+
+
+def test_harness_allocation_sets_the_presence_bit(game):
+    id_ = game.mon_id(400)
+    assert 400 in presence(game)
+    regs = game.call("_GetPokemonIDFromIndex", HL=400, wram_bank=TABLE_BANK)
+    assert regs["A"] == id_

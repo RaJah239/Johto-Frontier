@@ -175,7 +175,7 @@ def test_index_300_outlasts_a_reset_with_the_real_tables(town):
         game.call("PackSavedPokemonData", HL=game.symbol("wPokemonData")[1])
 
         bank, tables = game.symbol("wPokemonIndexTable")
-        end = game.symbol("wMoveIndexTableEnd")[1]
+        end = game.symbol("wPokemonIndexTablePresenceEnd")[1]  # tables, GC scratch, presence
         game.gb.memory[bank, tables:end] = bytes(end - tables)  # a reset
         taken = [game.mon_id(n) for n in (1, 2, 3)] + [game.move_id(n) for n in (1, 2, 3)]
         assert all(taken)
