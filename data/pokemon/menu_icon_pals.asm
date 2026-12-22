@@ -13,8 +13,8 @@ MonMenuIconPals:
 	
 	icon_pals PINK,   PURPLE ; QUILAVA
 	icon_pals PINK,   PURPLE ; TYPHLOSION
-	icon_pals BLUE,   TEAL   ; CROCONAW
-	icon_pals BLUE,   TEAL   ; FERALIGATR
+	icon_pals BLUE,   YELLOW ; CROCONAW
+	icon_pals BLUE,   YELLOW ; FERALIGATR
 	icon_pals GREEN,  BROWN  ; BAYLEEF
 	icon_pals GREEN,  BROWN  ; MEGANIUM
 	icon_pals RED,   BLUE   ; TOGEPI
@@ -25,19 +25,19 @@ MonMenuIconPals:
 	icon_pals BROWN,  GRAY   ; EEVEE
 	icon_pals PURPLE, GREEN  ; ESPEON
 	icon_pals RED,    BROWN  ; FLAREON
-	icon_pals BLUE,   TEAL   ; GLACEON
+	icon_pals BLUE,   YELLOW ; GLACEON
 	icon_pals BROWN,  GREEN  ; JOLTEON
-	icon_pals GREEN,  TEAL   ; LEAFEON
+	icon_pals GREEN,  YELLOW ; LEAFEON
 	icon_pals PINK,   BLUE   ; SYLVEON
 	icon_pals BROWN,  BLUE   ; UMBREON
 	icon_pals BLUE,   PURPLE ; VAPOREON
-	icon_pals GREEN,  TEAL   ; KIRLIA
-	icon_pals GREEN,  TEAL   ; GARDEVOIR
-	icon_pals GREEN,  TEAL   ; GALLADE
+	icon_pals GREEN,  YELLOW ; KIRLIA
+	icon_pals GREEN,  YELLOW ; GARDEVOIR
+	icon_pals GREEN,  YELLOW ; GALLADE
 	icon_pals RED,    PURPLE ; WURMPLE
 	icon_pals GRAY,   BROWN  ; SILCOON
 	icon_pals RED,    PINK   ; BEAUTIFLY
-	icon_pals RED,    TEAL   ; CASCOON
+	icon_pals RED,    YELLOW ; CASCOON
 	icon_pals PURPLE, PURPLE ; DUSTOX
 	icon_pals BROWN,  PINK   ; BUNEARY
 	icon_pals BROWN,  PINK   ; LOPUNNY
@@ -64,9 +64,9 @@ MonMenuIconPals:
 	icon_pals BROWN,  BLUE   ; AMPHAROS
 	icon_pals BLUE,   GREEN  ; MARILL
 	icon_pals BLUE,   BROWN  ; AZUMARILL
-	icon_pals BLUE,   TEAL   ; POLIWHIRL
+	icon_pals BLUE,   YELLOW ; POLIWHIRL
 	icon_pals BLUE,   GRAY   ; POLIWRATH
-	icon_pals BLUE,   TEAL   ; POLITOED
+	icon_pals BLUE,   YELLOW ; POLITOED
 	icon_pals BLUE,   PINK   ; DRILBUR
 	icon_pals GRAY,   RED    ; EXCADRILL
 	icon_pals BROWN, GREEN  ; TEDDIURSA
@@ -106,8 +106,8 @@ MonMenuIconPals:
 	icon_pals BLUE,   GRAY   ; GARCHOMP
 	icon_pals GRAY,   GREEN  ; ONIX
 	icon_pals GRAY,   BROWN  ; STEELIX
-	icon_pals BROWN,  TEAL   ; DODUO
-	icon_pals BROWN,  TEAL   ; DODRIO
+	icon_pals BROWN,  YELLOW ; DODUO
+	icon_pals BROWN,  YELLOW ; DODRIO
 	icon_pals RED,    BLUE   ; PONYTA
 	icon_pals RED,    BLUE   ; RAPIDASH
 	icon_pals PINK,   PINK   ; SLOWPOKE
@@ -115,7 +115,7 @@ MonMenuIconPals:
 	icon_pals PINK,   PURPLE ; SLOWKING
 	icon_pals GREEN,  BROWN  ; SHROOMISH
 	icon_pals GREEN,  RED    ; BRELOOM
-	icon_pals GREEN,  TEAL   ; FOONGUS
+	icon_pals GREEN,  YELLOW ; FOONGUS
 	icon_pals RED,    GREEN  ; AMOONGUSS
 	icon_pals RED,    BROWN  ; VENIPEDE
 	icon_pals RED,    GREEN  ; WHIRLIPEDE
@@ -145,8 +145,8 @@ MonMenuIconPals:
 	icon_pals RED,    BROWN  ; VULPIX
 	icon_pals RED,    BROWN  ; NINETALES
 	icon_pals PINK,   BLUE   ; NINETALES_A
-	icon_pals GREEN,  TEAL   ; IVYSAUR
-	icon_pals GREEN,  TEAL   ; VENUSAUR
+	icon_pals GREEN,  YELLOW ; IVYSAUR
+	icon_pals GREEN,  YELLOW ; VENUSAUR
 	icon_pals GREEN,  RED    ; SUDOWOODO
 	icon_pals PURPLE, BLUE   ; KOFFING
 	icon_pals PURPLE, BLUE   ; WEEZING
@@ -158,12 +158,12 @@ MonMenuIconPals:
 	icon_pals RED,    BROWN  ; CHARMELEON
 	icon_pals RED,    GRAY   ; CHARIZARD
 	icon_pals PINK,   BLUE   ; MILTANK
-	icon_pals BROWN,  TEAL   ; TAUROS
+	icon_pals BROWN,  YELLOW ; TAUROS
 	icon_pals RED,    RED    ; COMBUSKEN
 	icon_pals RED,    RED    ; BLAZIKEN
 	icon_pals BLUE,   PURPLE ; LAPRAS
-	icon_pals BLUE,   TEAL   ; SHELLDER
-	icon_pals BLUE,   TEAL   ; CLOYSTER
+	icon_pals BLUE,   YELLOW ; SHELLDER
+	icon_pals BLUE,   YELLOW ; CLOYSTER
 	icon_pals BROWN,  GRAY   ; STARYU
 	icon_pals PURPLE, BLUE   ; STARMIE
 	icon_pals GREEN,  RED    ; VIKAVOLT
@@ -174,11 +174,11 @@ MonMenuIconPals:
 	icon_pals BLUE,   GRAY   ; MAGNEZONE
 	icon_pals BROWN,  GRAY   ; EELEKTROSS
 	icon_pals RED,    BLUE   ; SHUCKLE
-	icon_pals PINK,   TEAL   ; CORSOLA
+	icon_pals PINK,   YELLOW ; CORSOLA
 	icon_pals BLUE,   BLUE   ; CHINCHOU
 	icon_pals BLUE,   PURPLE ; LANTURN
-	icon_pals BLUE,   TEAL   ; TENTACOOL
-	icon_pals BLUE,   TEAL   ; TENTACRUEL
+	icon_pals BLUE,   YELLOW ; TENTACOOL
+	icon_pals BLUE,   YELLOW ; TENTACRUEL
 	icon_pals BLUE,   PURPLE ; SEADRA
 	icon_pals BLUE,   PURPLE ; KINGDRA
 	icon_pals PURPLE, PINK   ; DHELMISE
@@ -187,28 +187,28 @@ MonMenuIconPals:
 	icon_pals BROWN,  GREEN  ; CLEFABLE
 	icon_pals RED,    RED    ; SOLROCK
 	icon_pals RED,    BLUE   ; LUNATONE
-	icon_pals BLUE,   TEAL   ; WARTORTLE
+	icon_pals BLUE,   YELLOW ; WARTORTLE
 	icon_pals BLUE,   PURPLE ; BLASTOISE
 	icon_pals GRAY,   RED    ; HONCHKROW
 	icon_pals BLUE,   GREEN  ; MARSHTOMP
 	icon_pals BLUE,   GREEN  ; SWAMPERT
-	icon_pals GREEN,  TEAL   ; JUMPLUFF
+	icon_pals GREEN,  YELLOW ; JUMPLUFF
 	icon_pals GREEN,  BLUE   ; SNOVER
 	icon_pals GREEN,  BLUE   ; ABOMASNOW
-	icon_pals GREEN,  TEAL   ; GROVYLE
-	icon_pals GREEN,  TEAL   ; SCEPTILE
+	icon_pals GREEN,  YELLOW ; GROVYLE
+	icon_pals GREEN,  YELLOW ; SCEPTILE
 	icon_pals RED,    PURPLE ; DELIBIRD
 	icon_pals PINK,   PURPLE ; JYNX
-	icon_pals BROWN,  TEAL   ; SNORUNT
+	icon_pals BROWN,  YELLOW ; SNORUNT
 	icon_pals BLUE,   RED    ; GLALIE
 	icon_pals BLUE,   PINK   ; FROSLASS
-	icon_pals BROWN,  TEAL   ; PILOSWINE
-	icon_pals BROWN,  TEAL   ; MAMOSWINE
+	icon_pals BROWN,  YELLOW ; PILOSWINE
+	icon_pals BROWN,  YELLOW ; MAMOSWINE
 	icon_pals RED,    PINK   ; SNEASEL
 	icon_pals RED,    PINK   ; WEAVILE
 	icon_pals GRAY,   GRAY   ; SNEASLER
-	icon_pals BLUE,   TEAL   ; CRABOMINABLE
-	icon_pals BLUE,   TEAL   ; DONDOZO
+	icon_pals BLUE,   YELLOW ; CRABOMINABLE
+	icon_pals BLUE,   YELLOW ; DONDOZO
 	icon_pals BROWN,  GRAY   ; CYCLIZAR
 	icon_pals GRAY,   BROWN  ; SKARMORY
 	icon_pals GREEN,  PURPLE ; TORTERRA
@@ -222,13 +222,13 @@ MonMenuIconPals:
 	icon_pals PURPLE, BROWN  ; MISMAGIUS
 	icon_pals PINK,   GREEN  ; CHANSEY
 	icon_pals RED,    PINK   ; BLISSEY
-	icon_pals BLUE,   TEAL   ; PRIMARINA
+	icon_pals BLUE,   YELLOW ; PRIMARINA
 	icon_pals BROWN,  GRAY   ; EXPLOUD
 	icon_pals BROWN,  BLUE   ; SNORLAX
 	icon_pals BROWN,  GRAY   ; HAXORUS
 	icon_pals BROWN,  GREEN  ; DRAGONITE
 	icon_pals GREEN,  BROWN  ; TYRANITAR
-	icon_pals BLUE,   TEAL   ; SALAMENCE
+	icon_pals BLUE,   YELLOW ; SALAMENCE
 	icon_pals BLUE,   GRAY   ; METAGROSS
 	icon_pals PURPLE, PINK   ; HYDREIGON
 	icon_pals PURPLE, GREEN  ; GOODRA
@@ -252,10 +252,10 @@ MonMenuIconPals:
 	icon_pals BLUE,   BLUE   ; ARTICUNO
 	icon_pals BROWN,  RED    ; ZAPDOS
 	icon_pals RED,    RED    ; MOLTRES
-	icon_pals BLUE,   TEAL   ; LUGIA
+	icon_pals BLUE,   YELLOW ; LUGIA
 	icon_pals PURPLE, BROWN  ; RAIKOU
 	icon_pals RED,    BROWN  ; ENTEI
-	icon_pals BLUE,   TEAL   ; SUICUNE
+	icon_pals BLUE,   YELLOW ; SUICUNE
 	icon_pals RED,    BROWN  ; HO_OH
 	icon_pals GRAY,   BLUE   ; UNOWN
 	icon_pals BROWN,  BLUE   ; NOWN
