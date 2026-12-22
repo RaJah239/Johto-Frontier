@@ -6,6 +6,7 @@ NewPokedexOrder:
 	dw TYPHLOSION
 	dw CROCONAW
 	dw FERALIGATR
+	dw CHIKORITA
 	dw BAYLEEF
 	dw MEGANIUM
 	dw TOGEPI

@@ -4,6 +4,7 @@ EvolutionMoves::
    dw NO_MOVE      ; TYPHLOSION
    dw NO_MOVE      ; CROCONAW
    dw NO_MOVE      ; FERALIGATR
+   dw NO_MOVE      ; CHIKORITA
    dw NO_MOVE      ; BAYLEEF
    dw NO_MOVE      ; MEGANIUM
    dw NO_MOVE      ; TOGEPI

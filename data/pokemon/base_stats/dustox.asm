@@ -1,4 +1,4 @@
-	base_species DUSTOX ; 28
+	base_species DUSTOX ; 29
 
 	db  75,  75,  70,  75,  50,  105 ; 450 BST
 	evs  1,   1,   1,   1,   0,   2

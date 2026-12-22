@@ -4,6 +4,7 @@ FollowerGraphics:
 	dba Follower_typhlosion
 	dba Follower_croconaw
 	dba Follower_feraligatr
+	dba Follower_chikorita
 	dba Follower_bayleef
 	dba Follower_meganium
 	dba Follower_togepi

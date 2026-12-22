@@ -1,4 +1,4 @@
-	base_species CASCOON ; 27
+	base_species CASCOON ; 28
 
 	db  50,  35,  55,  15,  25,  25 ; 205 BST
 	evs  0,   0,   1,   0,   0,   0

@@ -16,6 +16,7 @@ MiniIconPointers:
 	mini_gfx TyphlosionMini
 	mini_gfx CroconawMini
 	mini_gfx FeraligatrMini
+	mini_gfx ChikoritaMini
 	mini_gfx BayleefMini
 	mini_gfx MeganiumMini
 	mini_gfx TogepiMini
@@ -288,6 +289,7 @@ MiniMaskPointers:
 	mini_gfx TyphlosionMiniMask
 	mini_gfx CroconawMiniMask
 	mini_gfx FeraligatrMiniMask
+	mini_gfx ChikoritaMiniMask
 	mini_gfx BayleefMiniMask
 	mini_gfx MeganiumMiniMask
 	mini_gfx TogepiMiniMask

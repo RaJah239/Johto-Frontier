@@ -36,6 +36,7 @@ AlphabeticalPokedexOrder:
 	dw CHARIZARD
 	dw CHARMANDER
 	dw CHARMELEON
+	dw CHIKORITA
 	dw CHINCHOU
 	dw CLAYDOL
 	dw CLEFABLE

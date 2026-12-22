@@ -8,6 +8,7 @@ PokemonNames::
 	db "Typhlosion"
 	db "Croconaw@@"
 	db "Feraligatr"
+	db "Chikorita@"
 	db "Bayleef@@@"
 	db "Meganium@@"
 	db "Togepi@@@@"

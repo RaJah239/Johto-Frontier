@@ -1,4 +1,4 @@
-	base_species ZAPDOS ; 251
+	base_species ZAPDOS ; 252
 
 	db  90,  90,  85, 120, 125,  90 ; 600 BST
 	evs  2,   2,   1,   3,   3,   2

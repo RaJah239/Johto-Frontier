@@ -1,4 +1,4 @@
-	base_species TOGETIC ; 8
+	base_species TOGETIC ; 9
 
 	db  55,  40,  85,  40,  80, 105 ; 405 BST
 	evs  0,   0,   1,   0,   1,   2

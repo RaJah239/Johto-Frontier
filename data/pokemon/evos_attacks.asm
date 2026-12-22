@@ -265,6 +265,25 @@ HorseaEvosAttacks:
 	learnset 48, DRAGON_PULSE
 	db 0 ; no more level-up moves
 
+ChikoritaEvosAttacks:
+	evo EVOLVE_LEVEL, 16, BAYLEEF
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, GROWL
+	learnset 9, POISONPOWDER
+	learnset 12, HEALING_LIGHT
+	learnset 15, SLEEP_POWDER
+	learnset 17, REFLECT
+	learnset 20, DISARM_VOICE
+	learnset 28, ANCIENTPOWER
+	learnset 31, LIGHT_SCREEN
+	learnset 34, BODY_SLAM
+	learnset 39, SAFEGUARD
+	learnset 42, GIGA_DRAIN
+	learnset 45, OUTRAGE
+	learnset 48, SOLARBEAM
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

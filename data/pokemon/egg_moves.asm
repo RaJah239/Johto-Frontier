@@ -111,3 +111,11 @@ HorseaEggMoves:
 	dw DRAGON_RAGE
 	dw SIGNAL_BEAM
 	dw -1 ; end
+
+ChikoritaEggMoves:
+	dw VINE_WHIP
+	dw LEECH_SEED
+	dw COUNTER
+	dw ANCIENTPOWER
+	dw SWORDS_DANCE
+	dw -1 ; end

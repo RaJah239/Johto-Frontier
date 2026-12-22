@@ -870,3 +870,6 @@ Follower_gastly:: INCBIN "gfx/followers/gastly_masked.2bpp.lz"
 SECTION "Follower horsea", ROMX
 Follower_horsea:: INCBIN "gfx/followers/horsea_masked.2bpp.lz"
 
+SECTION "Follower chikorita", ROMX
+Follower_chikorita:: INCBIN "gfx/followers/chikorita_masked.2bpp.lz"
+

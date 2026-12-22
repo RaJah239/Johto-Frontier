@@ -1,4 +1,4 @@
-	base_species BAYLEEF ; 5
+	base_species BAYLEEF ; 6
 
 	;   hp  atk  def  spd  sat  sdf
 	db  75,  75,  80,  50,  50,  80 ; 410 BST

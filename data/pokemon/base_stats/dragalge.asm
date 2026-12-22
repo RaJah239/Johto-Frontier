@@ -1,4 +1,4 @@
-	base_species DRAGALGE ; 182
+	base_species DRAGALGE ; 183
 
 	;   hp  atk  def  spd  sat  sdf ; 494 BST
 	db  65,  75,  90,  44,  97, 123

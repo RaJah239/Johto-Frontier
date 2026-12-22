@@ -1,4 +1,4 @@
-	base_species LOPUNNY ; 30
+	base_species LOPUNNY ; 31
 
 	db  65,  95,  84, 105,  59,  97 ; 505 BST
 	evs  1,   2,   1,   2,   0,   2

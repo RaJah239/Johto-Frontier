@@ -14,6 +14,7 @@ Footprints:
  INCBIN "gfx/footprints/typhlosion.1bpp"
  INCBIN "gfx/footprints/croconaw.1bpp" 
  INCBIN "gfx/footprints/feraligatr.1bpp"
+ INCBIN "gfx/footprints/chikorita.1bpp" ; CHIKORITA
  INCBIN "gfx/footprints/bayleef.1bpp"
  INCBIN "gfx/footprints/meganium.1bpp"
  INCBIN "gfx/footprints/togepi.1bpp"

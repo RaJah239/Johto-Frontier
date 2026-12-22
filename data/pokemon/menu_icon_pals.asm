@@ -15,6 +15,7 @@ MonMenuIconPals:
 	icon_pals PINK,   PURPLE ; TYPHLOSION
 	icon_pals BLUE,   YELLOW ; CROCONAW
 	icon_pals BLUE,   YELLOW ; FERALIGATR
+	icon_pals GREEN,  YELLOW ; CHIKORITA
 	icon_pals GREEN,  BROWN  ; BAYLEEF
 	icon_pals GREEN,  BROWN  ; MEGANIUM
 	icon_pals RED,   BLUE   ; TOGEPI
