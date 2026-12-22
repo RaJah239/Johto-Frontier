@@ -1,4 +1,4 @@
-	base_species EEVEE ; 13
+	base_species EEVEE ; 14
 
 	db  65,  75,  70,  75,  65,  85 ; 435 BST
 	evs  1,   1,   1,   1,   1,   1

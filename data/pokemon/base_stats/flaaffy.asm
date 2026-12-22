@@ -1,4 +1,4 @@
-	base_species FLAAFFY ; 53
+	base_species FLAAFFY ; 54
 
 	db  70,  55,  55,  45,  80,  60 ; 365 BST
 	evs  1,   0,   0,   0,   1,   1

@@ -119,3 +119,10 @@ ChikoritaEggMoves:
 	dw ANCIENTPOWER
 	dw SWORDS_DANCE
 	dw -1 ; end
+
+CyndaquilEggMoves:
+	dw FURY_STRIKES
+	dw QUICK_ATTACK
+	dw THRASH
+	dw FORESIGHT
+	dw -1 ; end

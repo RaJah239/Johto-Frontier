@@ -1,4 +1,4 @@
-	base_species LEAFEON ; 18
+	base_species LEAFEON ; 19
 
 	;   hp  atk  def  spd  sat  sdf ; 525 BST
 	db  65, 110, 130,  95,  60,  65

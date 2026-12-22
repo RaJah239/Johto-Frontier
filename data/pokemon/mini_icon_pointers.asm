@@ -12,6 +12,7 @@ ENDM
 MiniIconPointers:
 	table_width 3, MiniIconPointers
 	mini_gfx EggMini
+	mini_gfx CyndaquilMini
 	mini_gfx QuilavaMini
 	mini_gfx TyphlosionMini
 	mini_gfx CroconawMini
@@ -285,6 +286,7 @@ MiniIconPointers:
 MiniMaskPointers:
 	table_width 3, MiniMaskPointers
 	mini_gfx EggMiniMask
+	mini_gfx CyndaquilMiniMask
 	mini_gfx QuilavaMiniMask
 	mini_gfx TyphlosionMiniMask
 	mini_gfx CroconawMiniMask

@@ -817,3 +817,8 @@ HorseaBackpic:       INCBIN "gfx/pokemon/horsea/back.2bpp.lz"
 SECTION "Pics Chikorita", ROMX
 ChikoritaFrontpic:   INCBIN "gfx/pokemon/chikorita/front.animated.2bpp.lz"
 ChikoritaBackpic:    INCBIN "gfx/pokemon/chikorita/back.2bpp.lz"
+
+
+SECTION "Pics Cyndaquil", ROMX
+CyndaquilFrontpic:   INCBIN "gfx/pokemon/cyndaquil/front.animated.2bpp.lz"
+CyndaquilBackpic:    INCBIN "gfx/pokemon/cyndaquil/back.2bpp.lz"

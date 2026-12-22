@@ -11,6 +11,7 @@ MonMenuIconPals:
 	table_width 1, MonMenuIconPals
 	;         normal, shiny
 	
+	icon_pals RED,    PURPLE ; CYNDAQUIL
 	icon_pals PINK,   PURPLE ; QUILAVA
 	icon_pals PINK,   PURPLE ; TYPHLOSION
 	icon_pals BLUE,   YELLOW ; CROCONAW

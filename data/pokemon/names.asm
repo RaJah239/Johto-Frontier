@@ -4,6 +4,7 @@
 	db "?????@@@@@" ; 0
 PokemonNames::
 	table_width NAME_LENGTH - 1, PokemonNames
+	db "Cyndaquil@"
 	db "Quilava@@@"
 	db "Typhlosion"
 	db "Croconaw@@"

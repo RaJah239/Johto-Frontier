@@ -10,6 +10,7 @@ Footprints:
 ; Entries correspond to Pokémon species (16-bit indexes), 4 tiles apiece
 	table_width LEN_1BPP_TILE * 4, Footprints
 
+ INCBIN "gfx/footprints/cyndaquil.1bpp" ; CYNDAQUIL
  INCBIN "gfx/footprints/quilava.1bpp"
  INCBIN "gfx/footprints/typhlosion.1bpp"
  INCBIN "gfx/footprints/croconaw.1bpp" 

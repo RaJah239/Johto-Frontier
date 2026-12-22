@@ -4,6 +4,7 @@
 SECTION "Mon Icons 1", ROMX, ALIGN[4]
 
 NullIcon::
+CyndaquilIcon::  INCBIN "gfx/icons/cyndaquil.2bpp"
 QuilavaIcon::    INCBIN "gfx/icons/quilava.2bpp"
 TyphlosionIcon:: INCBIN "gfx/icons/typhlosion.2bpp"
 CroconawIcon::   INCBIN "gfx/icons/croconaw.2bpp"

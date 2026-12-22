@@ -2,6 +2,7 @@
 
 NewPokedexOrder:
 	table_width 2, NewPokedexOrder
+	dw CYNDAQUIL
 	dw QUILAVA
 	dw TYPHLOSION
 	dw CROCONAW

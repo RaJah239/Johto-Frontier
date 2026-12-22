@@ -6,6 +6,7 @@ ENDM
 PokemonCries::
 ; entries correspond to constants/pokemon_constants.asm
 	table_width MON_CRY_LENGTH, PokemonCries
+	mon_cry CRY_CYNDAQUIL,   839,  128 ; CYNDAQUIL
 	mon_cry CRY_CYNDAQUIL,    801,   288 ; QUILAVA
 	mon_cry CRY_TYPHLOSION,  3840,   212 ; TYPHLOSION
 	mon_cry CRY_TOTODILE,    1088,   272 ; CROCONAW

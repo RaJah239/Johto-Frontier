@@ -1,4 +1,4 @@
-	base_species SPINARAK ; 37
+	base_species SPINARAK ; 38
 
 	db  45,  60,  45,  60,  45,  45 ; 300 BST
 	evs  0,   1,   0,   1,   0,   0

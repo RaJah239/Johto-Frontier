@@ -1,4 +1,4 @@
-	base_species ESPEON ; 14
+	base_species ESPEON ; 15
 
 	db  65,  65,  60, 110, 130,  95 ; 525 BST
 	evs  1,   1,   1,   2,   3,   2

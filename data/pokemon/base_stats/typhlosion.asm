@@ -1,4 +1,4 @@
-	base_species TYPHLOSION ; 2
+	base_species TYPHLOSION ; 3
 
 	;   hp  atk  def  spd  sat  sdf ; 535 BST
 	db  76, 104,  71, 109, 104,  71

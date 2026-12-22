@@ -1,5 +1,6 @@
 FollowerGraphics:
 	table_width 3
+	dba Follower_cyndaquil
 	dba Follower_quilava
 	dba Follower_typhlosion
 	dba Follower_croconaw

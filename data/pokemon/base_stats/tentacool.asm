@@ -1,4 +1,4 @@
-	base_species TENTACOOL ; 177
+	base_species TENTACOOL ; 178
 
 	db  40,  40,  35,  70,  50, 100 ; 335 BST
 	evs  0,   0,   0,   1,   0,   2

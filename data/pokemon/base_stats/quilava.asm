@@ -1,4 +1,4 @@
-	base_species QUILAVA ; 1
+	base_species QUILAVA ; 2
 
 	;   hp  atk  def  spd  sat  sdf ; 405 BST
 	db  64,  78,  52,  81,  78,  52

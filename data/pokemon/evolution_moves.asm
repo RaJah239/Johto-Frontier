@@ -1,5 +1,6 @@
 EvolutionMoves::
  table_width 2, EvolutionMoves
+   dw NO_MOVE      ; CYNDAQUIL
    dw NO_MOVE      ; QUILAVA
    dw NO_MOVE      ; TYPHLOSION
    dw NO_MOVE      ; CROCONAW

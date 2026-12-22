@@ -1,4 +1,4 @@
-	base_species HOUNDOUR ; 87
+	base_species HOUNDOUR ; 88
 
 	db  45,  60,  30,  65,  80,  50 ; 330 BST
 	evs  0,   1,   0,   1,   1,   0

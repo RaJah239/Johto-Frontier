@@ -50,6 +50,7 @@ AlphabeticalPokedexOrder:
 	dw CROBAT
 	dw CROCONAW
 	dw CYCLIZAR
+	dw CYNDAQUIL
 	dw DARKRAI
 	dw DELIBIRD
 	dw DHELMISE

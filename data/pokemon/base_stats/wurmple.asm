@@ -1,4 +1,4 @@
-	base_species WURMPLE ; 25
+	base_species WURMPLE ; 26
 
 	db  45,  45,  35,  20,  20,  30 ; 195 BST
 	evs  1,   0,   0,   0,   0,   0

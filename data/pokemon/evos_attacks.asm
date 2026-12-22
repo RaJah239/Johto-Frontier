@@ -54,6 +54,22 @@ GetEvosAttacksPointer::
 
 EvosAttacks::
 
+CyndaquilEvosAttacks:
+	evo EVOLVE_LEVEL, 14, QUILAVA
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, LEER
+	learnset 6, EMBER
+	learnset 10, SMOKESCREEN
+	learnset 13, QUICK_ATTACK
+	learnset 16, DEFENSE_CURL
+	learnset 23, SWIFT
+	learnset 27, FLAME_CHARGE
+	learnset 31, DIG
+	learnset 40, FLAMETHROWER
+	learnset 46, ROLLOUT
+	db 0 ; no more level-up moves
+
 QuilavaEvosAttacks:
 	evo EVOLVE_LEVEL, 36, TYPHLOSION
 TyphlosionEvosAttacks:
