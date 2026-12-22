@@ -331,16 +331,26 @@ SetAllUnownCaught:
 FillPokedex:
 	ld a, UNOWN_A
 	ld [wFirstUnownSeen], a
-	ld a, 1
-	ld [wScriptVar], a
+; species are 16-bit indexes, so loop over 1..NUM_POKEMON directly
+	ld bc, 1
 .loop
-	ld a, [wScriptVar]
-	call SetSeenAndCaughtMon
-	ld a, [wScriptVar]
-	inc a
-	cp EGG
-	ret z
-	ld [wScriptVar], a
-	jr .loop
+	push bc
+	ld hl, wPokedexCaught
+	ld d, SET_FLAG
+	call PokedexFlagAction
+	pop bc
+	push bc
+	ld hl, wPokedexSeen
+	ld d, SET_FLAG
+	call PokedexFlagAction
+	pop bc
+	inc bc
+	ld a, c
+	cp LOW(NUM_POKEMON + 1)
+	jr nz, .loop
+	ld a, b
+	cp HIGH(NUM_POKEMON + 1)
+	jr nz, .loop
+	ret
 
 endc

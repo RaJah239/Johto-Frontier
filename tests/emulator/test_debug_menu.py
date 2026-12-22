@@ -433,6 +433,27 @@ def test_unown_dex_unlocks_unown_mode():
             assert game.read(flags, index // 8 + 1)[index // 8] & 1 << index % 8, flags
 
 
+MENU_FILL_POKEDEX = 3
+
+
+@needs_debug_rom
+def test_fill_pokedex_sets_every_species_past_255():
+    """It looped over 8-bit IDs 1..EGG-1, missing the species past them."""
+    from harness import NUM_POKEMON
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        size = (NUM_POKEMON + 7) // 8
+        for flags in ("wPokedexCaught", "wPokedexSeen"):
+            assert game.read(flags, size) == bytes(size), flags
+        open_debug_menu(game)
+        game.hook("Script_waitbutton")
+        pick(game, MENU_FILL_POKEDEX, 0)
+        game.until(lambda: "Script_waitbutton" in game.hits, limit=1200)
+        for flags in ("wPokedexCaught", "wPokedexSeen"):
+            data = int.from_bytes(game.read(flags, size), "little")
+            assert data == (1 << NUM_POKEMON) - 1, flags
+
+
 @needs_debug_rom
 def test_b_stops_the_animation_sweep():
     with Game(DEBUG_ROM) as game:
