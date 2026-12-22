@@ -87,16 +87,14 @@ _GetVarAction::
 ; Caught mons.
 	ld hl, wPokedexCaught
 	ld b, wEndPokedexCaught - wPokedexCaught
-	call CountSetBits
-	ld a, [wNumSetBits]
+	call CountSetBits ; capped at 255
 	jmp .loadstringbuffer2
 
 .CountSeenMons:
 ; Seen mons.
 	ld hl, wPokedexSeen
 	ld b, wEndPokedexSeen - wPokedexSeen
-	call CountSetBits
-	ld a, [wNumSetBits]
+	call CountSetBits ; capped at 255
 	jmp .loadstringbuffer2
 
 .CountBadges:
@@ -104,7 +102,6 @@ _GetVarAction::
 	ld hl, wBadges
 	ld b, 2
 	call CountSetBits
-	ld a, [wNumSetBits]
 	jmp .loadstringbuffer2
 
 .PlayerFacing:

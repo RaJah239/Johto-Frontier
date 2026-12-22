@@ -506,8 +506,8 @@ Continue_DisplayPokedexNumCaught:
 	ld b, wEndPokedexCaught - wPokedexCaught
 	call CountSetBits
 	pop hl
-	ld de, wNumSetBits
-	lb bc, 1, 3
+	ld de, wNumSetBitsHigh
+	lb bc, 2, 3
 	jmp PrintNum
 
 Continue_DisplayGameTime:

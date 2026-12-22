@@ -104,3 +104,32 @@ def test_static_no_old_flag_convention():
                 m.group(2).startswith("ld d, "), f"{rel}: {m.group(0)}"
     assert "NUM_POKEMON" not in (ROOT / "engine/menus/intro_menu.asm").read_text().split(
         "Continue_DisplayPokedexNumCaught:")[1].split("Continue_DisplayGameTime")[0]
+
+
+@pytest.mark.parametrize("bits", [0, 1, 200, 255, 256, 300, 512])
+def test_count_set_bits_is_16bit(bits):
+    flags = bytearray(64)
+    for i in range(bits):
+        flags[i // 8] |= 1 << (i % 8)
+    with Game() as game:
+        game.tick(400)
+        regs = game.call("CountSetBits", HL=game.symbol("wPokedexCaught")[1], B=64, E=0x5A,
+                         writes={"wPokedexCaught": bytes(flags)},
+                         reads=[("wNumSetBitsHigh", 2)])
+    assert (regs["B"] << 8 | regs["C"]) == bits
+    assert regs["wNumSetBitsHigh"] == bits.to_bytes(2, "big")
+    assert regs["A"] == min(bits, 255)
+    assert regs["E"] == 0x5A
+
+
+@pytest.mark.parametrize("number", [0, 7, 99, 100, 255, 256, 300, 512, 999])
+def test_dex_grid_number_string_is_16bit(number):
+    with Game() as game:
+        game.tick(400)
+        bank = game.symbol("wDexGridNumBuf")[0]
+        zero = game.call("DexGrid_NumberString", A=0, wram_bank=bank or 1,
+                         reads=[("wDexGridNumBuf", 4)])["wDexGridNumBuf"][0]
+        regs = game.call("DexGrid_NumberString16", B=number >> 8, C=number & 0xFF,
+                         wram_bank=bank or 1, reads=[("wDexGridNumBuf", 4)])
+    digits = bytes(zero + int(d) for d in f"{number:03}")
+    assert regs["wDexGridNumBuf"][:3] == digits

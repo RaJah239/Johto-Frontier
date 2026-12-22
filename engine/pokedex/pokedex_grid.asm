@@ -499,16 +499,14 @@ DexGrid_CheckFlag:
 	ret
 
 DexGrid_CountFlags:
-; a = number of set bits in the b bytes at hl (WRAM bank 1).
+; bc = number of set bits in the b bytes at hl (WRAM bank 1).
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wPokedexSeen)
 	ldh [rSVBK], a
 	call CountSetBits
-	ld b, a
 	pop af
 	ldh [rSVBK], a
-	ld a, b
 	ret
 
 DexGrid_GetName:
@@ -1645,9 +1643,26 @@ DexGrid_LoadVWFGlyph:
 
 DexGrid_NumberString:
 ; a = number -> wDexGridNumBuf = 3 digits with leading zeros + "@"
+	ld c, a
+	ld b, 0
+DexGrid_NumberString16:
+; bc = number (below 1000) -> wDexGridNumBuf = 3 digits with leading zeros + "@"
+; Clobbers d.
 	ld hl, wDexGridNumBuf
-	ld c, 100
-	call .digit
+	ld d, "0" - 1
+.hundreds
+	inc d
+	ld a, c
+	sub 100
+	ld c, a
+	ld a, b
+	sbc 0
+	ld b, a
+	jr nc, .hundreds
+	ld a, c
+	add 100
+	ld [hl], d
+	inc hl
 	ld c, 10
 	call .digit
 	add "0"
@@ -1792,9 +1807,9 @@ DexGrid_DrawCounts:
 	jmp DexGrid_Upload
 
 .count
-; a = count, right-aligned in a 3-digit field from x = d
+; bc = count, right-aligned in a 3-digit field from x = d
 	push de
-	call DexGrid_NumberString
+	call DexGrid_NumberString16
 	pop de
 	ld hl, wDexGridNumBuf
 	ld c, 2 ; the last digit always shows

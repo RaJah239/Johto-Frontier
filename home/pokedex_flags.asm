@@ -1,26 +1,36 @@
 CountSetBits::
-; Count the number of set bits in b bytes starting from hl.
-; Return in a, c and [wNumSetBits].
-	ld c, 0
+	farjp _CountSetBits
+
+PUSHS
+SECTION "Count Set Bits", ROMX
+_CountSetBits:
+; Count the set bits in the b bytes (1 to 255) at hl. Return the count in bc
+; and, big-endian, in [wNumSetBitsHigh] and [wNumSetBits]; a = the count
+; capped at 255. hl = wNumSetBits. Clobbers d; preserves e.
+	ld d, b
+	ld bc, 0
 .next
 	ld a, [hli]
-	ld e, a
-	ld d, 8
-
 .count
-	srl e
-	ld a, 0
-	adc c
-	ld c, a
+	srl a
+	jr nc, .zero
+	inc bc
+.zero
+	jr nz, .count ; z from srl: no bits left
 	dec d
-	jr nz, .count
-
-	dec b
 	jr nz, .next
-
+	ld hl, wNumSetBitsHigh
+	assert wNumSetBits == wNumSetBitsHigh + 1
+	ld [hl], b
+	inc hl
+	ld [hl], c
 	ld a, c
-	ld [wNumSetBits], a
+	inc b
+	dec b
+	ret z
+	ld a, $ff
 	ret
+POPS
 
 GetWeekday::
 	ld a, [wCurDay]

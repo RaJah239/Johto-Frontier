@@ -28,18 +28,31 @@ Rate:
 	ld hl, wPokedexSeen
 	ld b, wEndPokedexSeen - wPokedexSeen
 	call CountSetBits
+	ld a, b
 	ld [wTempPokedexSeenCount], a
+	ld a, c
+	ld [wTempPokedexSeenCount + 1], a
 	ld hl, wPokedexCaught
 	ld b, wEndPokedexCaught - wPokedexCaught
 	call CountSetBits
+	ld a, b
 	ld [wTempPokedexCaughtCount], a
+	ld a, c
+	ld [wTempPokedexCaughtCount + 1], a
 
 ; print appropriate rating
 	call .UpdateRatingBuffers
 	ld hl, OakPCText3
 	call PrintText
 	call JoyWaitAorB
-	ld a, [wTempPokedexCaughtCount]
+	; the rating thresholds are bytes: cap the count at 255
+	ld hl, wTempPokedexCaughtCount
+	ld a, [hli]
+	and a
+	ld a, [hl]
+	jr z, .got_rating_count
+	ld a, $ff
+.got_rating_count
 	ld hl, OakRatings
 	call FindOakRating
 	push de
@@ -61,7 +74,7 @@ Rate:
 	ld bc, ITEM_NAME_LENGTH
 	call ByteFill
 	pop hl
-	lb bc, PRINTNUM_LEFTALIGN | 1, 3
+	lb bc, PRINTNUM_LEFTALIGN | 2, 3
 	jmp PrintNum
 
 FindOakRating:

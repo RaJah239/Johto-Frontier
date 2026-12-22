@@ -1786,8 +1786,8 @@ ENDU
 SECTION UNION "Miscellaneous WRAM 1", WRAMX
 
 ; prof. oak's pc
-wTempPokedexSeenCount:: db
-wTempPokedexCaughtCount:: db
+wTempPokedexSeenCount:: dw ; big-endian
+wTempPokedexCaughtCount:: dw ; big-endian
 
 
 SECTION UNION "Miscellaneous WRAM 1", WRAMX
@@ -2481,6 +2481,7 @@ wListMoves_MoveIndicesBuffer:: ds NUM_MOVES
 wPutativeTMHMMove:: db
 wBattleHasJustStarted:: db
 
+wNumSetBitsHigh:: db ; CountSetBits' count is big-endian at wNumSetBitsHigh
 wNamedObjectIndex::
 wTextDecimalByte::
 wTempByteValue::
