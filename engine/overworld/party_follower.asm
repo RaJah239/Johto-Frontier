@@ -98,7 +98,7 @@ LoadPartyFollower::
 	jr nz, .invalidate_pal
 
 	ld a, [wFollowerSpecies]
-	cp UNOWN
+	call IsUnown
 	jr nz, .normal
 	ld hl, MON_UNOWN_FORM
 	add hl, de

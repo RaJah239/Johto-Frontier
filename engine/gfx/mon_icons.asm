@@ -396,7 +396,7 @@ GetIconGFXWithDVs:
 ; a = destination tile, hl = DVs for the Pokémon in wCurIcon.
 	ld e, a
 	ld a, [wCurIcon]
-	cp UNOWN
+	call IsUnown
 	ld a, e
 	jmp nz, GetIconGFX
 	push af
@@ -413,7 +413,7 @@ GetMiniGFXWithDVs:
 ; Like GetIconGFXWithDVs, but loads its mini.
 	ld e, a
 	ld a, [wCurIcon]
-	cp UNOWN
+	call IsUnown
 	ld a, e
 	jr nz, GetMiniGFX
 	push af
@@ -499,7 +499,7 @@ GetMiniMask_a:
 	call GetIconVRAMAddress
 	push hl
 	ld a, [wCurIcon]
-	cp UNOWN
+	call IsUnown
 	jr z, .unown
 	ld de, MiniMaskPointers
 	call GetMiniSpeciesEntry
@@ -657,7 +657,7 @@ GetStorageIcon:
 ; Loads frame 1 of the mini of wCurIcon to hl (4 tiles).
 	push hl
 	ld a, [wCurIcon]
-	cp UNOWN
+	call IsUnown
 	jr z, .unown
 	ld de, MiniIconPointers
 	call GetMiniSpeciesEntry
@@ -678,7 +678,7 @@ GetStorageMask::
 ; An Unown's letter is the one GetStorageIcon found.
 	push hl
 	ld a, [wCurIcon]
-	cp UNOWN
+	call IsUnown
 	jr z, .unown
 	ld de, MiniMaskPointers
 	call GetMiniSpeciesEntry

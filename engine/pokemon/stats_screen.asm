@@ -1257,7 +1257,7 @@ StatsScreen_PlaceFrontpic:
 	ld hl, wStatsScreenFlags
 	set 5, [hl]
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	call IsUnown
 	jr z, .unown
 	hlcoord 0, 0
 	jmp PrepMonFrontpic
@@ -1270,7 +1270,7 @@ StatsScreen_PlaceFrontpic:
 
 .AnimateEgg:
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	call IsUnown
 	jr z, .unownegg
 	ld a, TRUE
 	ld [wBoxAlignment], a

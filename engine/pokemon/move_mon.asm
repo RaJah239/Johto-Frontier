@@ -466,7 +466,7 @@ endr
 	and $f
 	jr nz, .done
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	call IsUnown
 	jr nz, .done
 	ld hl, wPartyMon1DVs
 	ld a, [wPartyCount]
@@ -561,7 +561,7 @@ AddTempmonToParty:
 .egg
 
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	call IsUnown
 	jr nz, .done
 	ld hl, wPartyMon1DVs
 	ld a, [wPartyCount]
@@ -855,7 +855,7 @@ SendMonIntoBox:
 	ld a, [wCurPartySpecies]
 	call SetSeenAndCaughtMon
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	call IsUnown
 	jr nz, .not_unown
 	ld hl, wBufferMonDVs
 	predef GetUnownLetter
@@ -1130,7 +1130,7 @@ GenerateUnownForm:
 	push bc
 	ld c, 0
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	call IsUnown
 	jr nz, .got_letter
 .letter
 	call Random

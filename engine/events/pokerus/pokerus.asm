@@ -126,7 +126,7 @@ ConvertBerriesToBerryJuice:
 	push af
 	push hl
 	ld a, [hl]
-	cp SHUCKLE
+	cpspecies SHUCKLE
 	jr nz, .loopMon
 	ld bc, MON_ITEM
 	add hl, bc

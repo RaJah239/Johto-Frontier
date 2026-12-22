@@ -76,7 +76,7 @@ ReturnShuckie:
 	jr c, .refused
 
 	ld a, [wCurPartySpecies]
-	cp SHUCKLE
+	cpspecies SHUCKLE
 	jr nz, .DontReturn
 
 	ld a, [wCurPartyMon]

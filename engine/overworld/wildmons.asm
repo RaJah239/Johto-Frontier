@@ -310,7 +310,7 @@ ChooseWildEncounter:
 	jr c, .nowildbattle
 
 	ld a, b
-	cp UNOWN
+	call IsUnown
 	jr nz, .loadwildmon
 
 	ld a, [wUnlockedUnowns]

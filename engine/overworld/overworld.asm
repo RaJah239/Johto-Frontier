@@ -207,7 +207,7 @@ GetMonSprite:
 	ld a, [wBreedMon2Species]
 
 .BreedMon:
-	cp UNOWN
+	call IsUnown
 	jr nz, .Mon
 	ld [wCurIcon], a
 	newfarcall GetUnownIcon

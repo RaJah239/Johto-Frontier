@@ -469,8 +469,7 @@ PokeAnim_StopWaitAnim:
 
 PokeAnim_IsUnown:
 	ld a, [wPokeAnimSpecies]
-	cp UNOWN
-	ret
+	jmp IsUnown
 
 PokeAnim_IsEgg:
 	ld a, [wPokeAnimSpecies]

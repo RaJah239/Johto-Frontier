@@ -4,6 +4,11 @@
 	assert NUM_POKEMON < MON_TABLE_MINIMUM_RESERVED_INDEX, "species IDs overlap reserved IDs"
 	assert EGG == MON_TABLE_MINIMUM_RESERVED_INDEX, "EGG must be the first reserved species ID"
 	assert NUM_ATTACKS < MOVE_TABLE_MINIMUM_RESERVED_INDEX, "move IDs overlap reserved IDs"
+	; table IDs run 1 to _ENTRIES, so none can be EGG or the -1 list end
+	assert MON_TABLE_ENTRIES < MON_TABLE_MINIMUM_RESERVED_INDEX, "species table IDs reach EGG"
+	assert MOVE_TABLE_ENTRIES < MOVE_TABLE_MINIMUM_RESERVED_INDEX, "move table IDs reach -1"
+	; stored and linked indexes never reach the reserved $ffxx range
+	assert MAX_STORED_SPECIES_INDEX < $ff00 && MAX_STORED_MOVE_INDEX < $ff00
 
 MACRO ___conversion_table_homecall
 	; macro arguments: homecall type, function label
@@ -239,6 +244,21 @@ SkipEvolutions::
 	inc hl
 	inc hl
 	jr SkipEvolutions
+
+; in: a = 8-bit species ID
+; out: z if it is Unown (compared by index); preserves a, bc, de, hl
+IsUnown::
+	assert HIGH(UNOWN) == 0
+	push hl
+	push af
+	call GetPokemonIndexFromID
+	ld a, l
+	xor LOW(UNOWN)
+	or h
+	pop hl ; h = a
+	ld a, h
+	pop hl
+	ret
 
 ; in: a = 8-bit species ID, hl = address of a 16-bit species index
 ; out: z if the index is that species (compared as indexes: allocates no ID);

@@ -543,7 +543,7 @@ GetSurfType:
 	add hl, de
 
 	ld a, [hl]
-	cp PIKACHU
+	cpspecies PIKACHU
 	jr nz, .not_pikachu
 
 	; Pikachu is our surfer

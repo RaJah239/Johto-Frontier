@@ -82,6 +82,17 @@ def test_is_aegislash(game):
         assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (0x12, 0x34, 0x56, 0x78)
 
 
+@pytest.mark.parametrize("routine,name", [("IsUnown", "UNOWN"), ("IsDitto", "DITTO")])
+def test_is_species(game, routine, name):
+    """Drop-in for cp SPECIES: z by index, every register but f kept."""
+    target = species_ids()[name]
+    for species in SPECIES:
+        regs = game.call(routine, A=species, B=0x12, C=0x34, D=0x56, E=0x78, HL=0x9ABC)
+        assert regs["zero"] == (species == target), species
+        assert (regs["A"], regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == \
+            (species, 0x12, 0x34, 0x56, 0x78, 0x9ABC), species
+
+
 def test_no_byte_species_compares_in_battle_code():
     """No cp/db/lb of a species constant is left in battle, AI or item code."""
     names = "|".join(sorted(species_ids(), key=len, reverse=True))

@@ -123,7 +123,7 @@ _GetFrontpic:
 
 GetFrontpicPointer:
 	ld a, [wCurPartySpecies]
-	cp UNOWN
+	call IsUnown
 	jr z, .unown
 	ld de, PokemonPicPointers
 	ld bc, 6
@@ -249,7 +249,7 @@ GetMonBackpic:
 	push de
 
 	ld a, b
-	cp UNOWN
+	call IsUnown
 	jr z, .unown
 	ld de, PokemonPicPointers
 	ld bc, 6

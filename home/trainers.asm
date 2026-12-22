@@ -99,8 +99,7 @@ _CheckTrainerBattle::
 if DEF(_DEBUG)
 	ldh a, [hJoypadDown]
 	and A_BUTTON
-	cp A_BUTTON
-	jr z, .next ; ignore trainers
+	jr nz, .next ; ignore trainers
 endc
 	pop af
 	ldh [hLastTalked], a
