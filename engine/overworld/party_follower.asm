@@ -52,7 +52,7 @@ FindPartyFollower::
 	add hl, bc
 	ld a, [hl]
 	dec a
-	cp NUM_POKEMON
+	cp MAX_SPECIES_ID
 	jr nc, .none
 	ld a, c
 	ld hl, wPartyMon1

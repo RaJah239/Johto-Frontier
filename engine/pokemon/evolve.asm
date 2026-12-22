@@ -631,11 +631,20 @@ GetPreEvolution:
 ; Return carry and the new species in wCurPartySpecies
 ; if a pre-evolution is found.
 
-	ld c, 0
+; Walks EvosAttacksPointers by 16-bit index and compares indexes, so it
+; allocates an ID only for the pre-evolution it finds.
+	ld a, [wCurPartySpecies]
+	call GetPokemonIndexFromID
+	ld d, h
+	ld e, l ; de = index to find
+	ld bc, EvosAttacksPointers
 .loop ; For each Pokemon...
-	ld a, c
-	inc a
-	call GetEvosAttacksPointer
+	ld a, [bc]
+	inc bc
+	ld l, a
+	ld a, [bc]
+	inc bc
+	ld h, a
 .loop2 ; For each evolution...
 	ld a, [hli]
 	and a
@@ -646,24 +655,28 @@ GetPreEvolution:
 
 .not_tyrogue
 	inc hl
-	ld a, [wCurPartySpecies]
-	call IsSpeciesAtHL
-	jr z, .found_preevo
-	inc hl ; the species is 2 bytes
-	inc hl
-	jr .loop2
-
-.no_evolve
-	inc c
-	ld a, c
-	cp NUM_POKEMON
-	jr c, .loop
-	and a
-	ret
-
-.found_preevo
-	inc c
-	ld a, c
+	ld a, [hli] ; the species is 2 bytes
+	cp e
+	ld a, [hli]
+	jr nz, .loop2
+	cp d
+	jr nz, .loop2
+	; bc is past the entry, so (bc - EvosAttacksPointers) / 2 is the index
+	ld hl, -EvosAttacksPointers
+	add hl, bc
+	srl h
+	rr l
+	call GetPokemonIDFromIndex
 	ld [wCurPartySpecies], a
 	scf
+	ret
+
+.no_evolve
+	ld a, c
+	cp LOW(EvosAttacksPointers + 2 * NUM_POKEMON)
+	jr nz, .loop
+	ld a, b
+	cp HIGH(EvosAttacksPointers + 2 * NUM_POKEMON)
+	jr nz, .loop
+	and a
 	ret

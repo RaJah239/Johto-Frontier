@@ -60,3 +60,11 @@ def test_swarm_search_returns_first_slot_species(game, label, grass):
                      C=length & 0xFF, D=bank, E=offset,
                      writes={"wSwarmMapGroup": b"\x7f", "wSwarmMapNumber": b"\x7f"})
     assert not regs["carry"]
+
+
+@pytest.mark.parametrize("species", [1, 200, 253])
+def test_pokedex_show_picks_a_caught_species(game, species):
+    caught = bytearray(64)
+    caught[(species - 1) // 8] |= 1 << ((species - 1) % 8)
+    regs = game.call("PokedexShow_RandomCaughtMon", writes={"wPokedexCaught": bytes(caught)})
+    assert regs["A"] == species

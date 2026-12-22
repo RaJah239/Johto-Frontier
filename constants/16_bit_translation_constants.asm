@@ -30,6 +30,14 @@ DEF MON_TABLE_CACHE_SIZE             EQU  16
 DEF MON_TABLE_SAVED_RECENT_INDEXES   EQU   8
 DEF MON_TABLE_MINIMUM_RESERVED_INDEX EQU $FE ; keeps EGG ($fe) reserved
 
+; Highest 8-bit species ID that can name a species (EGG and 0 excluded). Check IDs
+; against this, never against NUM_POKEMON, which bounds indexes.
+if ID16_IDENTITY
+DEF MAX_SPECIES_ID EQU NUM_POKEMON
+else
+DEF MAX_SPECIES_ID EQU MON_TABLE_ENTRIES
+endc
+
 DEF MOVE_TABLE_ENTRIES                EQU 102
 DEF MOVE_TABLE_LOCKED_ENTRIES         EQU  18
 DEF MOVE_TABLE_CACHE_SIZE             EQU  16

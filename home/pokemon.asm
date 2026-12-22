@@ -4,7 +4,7 @@ IsAPokemon::
 	jr z, .NotAPokemon
 	cp EGG
 	jr z, .Pokemon
-	cp NUM_POKEMON + 1
+	cp MAX_SPECIES_ID + 1
 	jr c, .Pokemon
 .NotAPokemon:
 	scf

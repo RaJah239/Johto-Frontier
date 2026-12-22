@@ -456,12 +456,12 @@ LookUpWildmonsForMapDE:
 	ret
 
 ValidateTempWildMonSpecies:
-; Due to a development oversight, this function is called with the wild Pokemon's level, not its species, in a.
+; a = the wild mon's species ID
 	and a
 	jr z, .nowildmon ; = 0
-	cp NUM_POKEMON + 1 ; 252
-	jr nc, .nowildmon ; >= 252
-	and a ; 1 <= Species <= 251
+	cp MAX_SPECIES_ID + 1
+	jr nc, .nowildmon
+	and a
 	ret
 
 .nowildmon

@@ -583,23 +583,44 @@ ClearBottomLine:
 
 PokedexShow1:
 	call StartRadioStation
-.loop
-	call Random
-	cp NUM_POKEMON
-	jr nc, .loop
-	inc a
-	ld c, a
-	push bc
-	call CheckCaughtMon
-	pop bc
-	jr z, .loop
-	ld a, c
+	call PokedexShow_RandomCaughtMon
 	ld [wCurPartySpecies], a
 	ld [wNamedObjectIndex], a
 	call GetPokemonName
 	ld hl, PokedexShowText
 	ld a, POKEDEX_SHOW_2
 	jmp NextRadioLine
+
+PokedexShow_RandomCaughtMon:
+; out: a = the ID of a random caught species. Picks by 16-bit index, so it
+; allocates only the ID it returns. Loops forever if none is caught.
+.loop
+	call Random
+	ld l, a
+if HIGH(NUM_POKEMON - 1)
+	call Random
+	assert NUM_POKEMON <= $200
+	and 1
+else
+	xor a
+endc
+	ld h, a
+	; hl = 0 to NUM_POKEMON - 1, else roll again
+	ld a, l
+	sub LOW(NUM_POKEMON)
+	ld a, h
+	sbc HIGH(NUM_POKEMON)
+	jr nc, .loop
+	inc hl
+	ld b, h
+	ld c, l
+	push bc
+	ld hl, wPokedexCaught
+	ld d, CHECK_FLAG
+	call PokedexFlagAction
+	pop hl
+	jr z, .loop
+	jmp GetPokemonIDFromIndex
 
 PokedexShow2:
 	ld a, [wCurPartySpecies]

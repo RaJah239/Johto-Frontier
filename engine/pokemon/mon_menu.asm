@@ -1377,7 +1377,7 @@ PlaceMoveScreenLeftArrow:
 	jr z, .prev
 	cp EGG
 	jr z, .prev
-	cp NUM_POKEMON + 1
+	cp MAX_SPECIES_ID + 1
 	jr c, .legal
 
 .prev
@@ -1410,7 +1410,7 @@ PlaceMoveScreenRightArrow:
 	jr z, .next
 	cp EGG
 	jr z, .next
-	cp NUM_POKEMON + 1
+	cp MAX_SPECIES_ID + 1
 	jr c, .legal
 
 .next
