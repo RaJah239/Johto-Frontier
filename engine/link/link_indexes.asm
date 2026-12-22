@@ -65,11 +65,16 @@ PackLinkParty::
 
 UnpackLinkParty::
 ; Converts the OT party just copied from the link back to IDs, and rebuilds
-; wOTPartySpecies from it.
+; wOTPartySpecies from it. A count past PARTY_LENGTH (a corrupt link) becomes
+; PARTY_LENGTH, so the list and count always agree.
 	ld hl, wOTPartyCount
-	ld a, [hli]
+	ld a, [hl]
 	cp PARTY_LENGTH + 1
-	ret nc
+	jr c, .count_ok
+	ld a, PARTY_LENGTH
+	ld [hl], a
+.count_ok
+	inc hl
 	ld c, a
 	ld d, h
 	ld e, l ; de = wOTPartySpecies

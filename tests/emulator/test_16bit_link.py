@@ -100,6 +100,18 @@ def test_pack_and_unpack_link_party(game):
     assert game.read("wPartyMon2Species", 3) == bytes((SPECIES_ID, 0, MOVE_ID))
 
 
+def test_unpack_caps_bad_count(game):
+    """A corrupt count still leaves a full, terminated species list."""
+    stride = address(game, "wPartyMon2") - address(game, "wPartyMon1")
+    mons = bytearray(PARTY_LENGTH * stride)
+    for n in range(PARTY_LENGTH):
+        mons[n * stride] = PIKACHU
+    out = game.call("UnpackLinkParty", writes={
+        "wOTPartyCount": bytes((0xFE, 0, 0, 0, 0, 0, 0, 0)), "wOTPartyMons": bytes(mons)},
+        reads=[("wOTPartyCount", 1 + PARTY_LENGTH + 1)])
+    assert out["wOTPartyCount"] == bytes((PARTY_LENGTH, *[PIKACHU] * PARTY_LENGTH, 0xFF))
+
+
 @pytest.mark.parametrize("received, sent, byte", [
     (PIKACHU, PIKACHU, 0),
     (MEW, PIKACHU, 1),
