@@ -34,16 +34,16 @@ def test_get_tmhm_move(game, moves):
     for n, move in enumerate(moves, 1):
         regs = game.call("GetTMHMMove", writes={"wTempTMHM": bytes([n])},
                          reads=[("wTempTMHM", 1)])
-        assert regs["wTempTMHM"][0] == move, n
+        assert game.move_index(regs["wTempTMHM"][0]) == move, n
 
 
 def test_find_tmhm_move(game, moves):
     for i, move in enumerate(moves):
-        regs = game.call("FindTMHMMove", A=move, D=0x12, E=0x34)
+        regs = game.call("FindTMHMMove", A=game.move_id(move), D=0x12, E=0x34)
         assert regs["carry"] and regs["C"] == i, move
         assert (regs["D"], regs["E"]) == (0x12, 0x34)
     for move in [0] + [m for m in range(1, 0xFF) if m not in moves][:20]:
-        assert not game.call("FindTMHMMove", A=move)["carry"], move
+        assert not game.call("FindTMHMMove", A=game.move_id(move))["carry"], move
 
 
 def test_can_learn_tmhm_move(game, moves):

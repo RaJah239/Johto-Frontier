@@ -83,7 +83,7 @@ def test_follower_starters_home(game):
     assert [words[i] | words[i + 1] << 8 for i in range(0, 14, 2)] == [
         ids[n] for n in ("BAYLEEF", "MEGANIUM", "QUILAVA", "TYPHLOSION", "CROCONAW", "FERALIGATR")] + [0xFFFF]
     for species in (*starters, ids["UNOWN"], ids["PIKACHU"]):
-        regs = game.call("IsInSpeciesList", A=species, HL=addr, rom_bank=bank)
+        regs = game.call("IsInSpeciesList", A=game.mon_id(species), HL=addr, rom_bank=bank)
         assert regs["carry"] == (species in starters), species
 
 

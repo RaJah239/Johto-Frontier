@@ -46,7 +46,8 @@ def team(game, slot):
 
 
 def party_mon(game, index):
-    """species, item, moves, Unown form, DVs of party member `index` (0-based)."""
+    """species, item, moves, Unown form, DVs of party member `index` (0-based),
+    as a record stores them."""
     stride = game.symbol("wPartyMon2Species")[1] - game.symbol("wPartyMon1Species")[1]
     base = game.symbol("wPartyMon1Species")[1] + index * stride
 
@@ -57,8 +58,11 @@ def party_mon(game, index):
     away = field("wPartyMon1Away", 1)[0] & 0x3E
     hp = (field("wPartyMon1HiddenPowerType", 1)[0] & 0x1F) | ((away & 0x0E) << 4)
     form = (field("wPartyMon1UnownForm", 1)[0] & 0x9F) | ((away & 0x30) << 1)
-    return (field("wPartyMon1Species", 1) + field("wPartyMon1Item", 1)
-            + field("wPartyMon1Moves", 4) + bytes((hp, form))
+    # a record stores the low bytes of the indexes (high bits kept apart)
+    species = bytes((game.mon_index(field("wPartyMon1Species", 1)[0]) & 0xFF,))
+    moves = bytes(game.move_index(m) & 0xFF for m in field("wPartyMon1Moves", 4))
+    return (species + field("wPartyMon1Item", 1)
+            + moves + bytes((hp, form))
             + field("wPartyMon1DVs", 2))
 
 
@@ -197,7 +201,10 @@ def test_opponent_is_level_50_with_stored_moves_item_and_dvs(house_state):
         mem = game.gb.memory
         for index, mon in enumerate(expected):
             start = base + index * stride
-            assert bytes(mem[bank, start:start + 6]) == mon[:6]  # species, item, moves
+            # species, item, moves (loaded as IDs; the record holds index low bytes)
+            loaded = bytes(mem[bank, start:start + 6])
+            assert bytes((game.mon_index(loaded[0]) & 0xFF, loaded[1])) + bytes(
+                game.move_index(m) & 0xFF for m in loaded[2:]) == mon[:6]
             hp_unpacked = mon[6] & 0x1F
             form_unpacked = mon[7] & 0x9F
             away_unpacked = ((mon[6] & 0xE0) >> 4) | ((mon[7] & 0x60) >> 1)
@@ -391,4 +398,5 @@ def test_species_high_bits_are_read_per_position(house_state):
         bank, base = game.symbol("wBT_OTMon1Species")
         stride = game.symbol("wBT_OTMon2Species")[1] - base
         mem = game.gb.memory
-        assert [mem[bank, base + i * stride] for i in range(3)] == [expected[0][0], expected[2][0], 0]
+        loaded = [mem[bank, base + i * stride] for i in range(3)]
+        assert [game.mon_index(s) & 0xFF if s else 0 for s in loaded] == [expected[0][0], expected[2][0], 0]

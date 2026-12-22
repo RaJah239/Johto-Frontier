@@ -117,8 +117,10 @@ including LRU eviction and locking.
 - The bitmap setter switches to the bitmap's WRAM bank, because WRAM0 is full.
 - CSE's move garbage collection never cleared the bitmap. JA's does.
 - Home routines: `GetPokemonIndexFromID`, `GetPokemonIDFromIndex`, `GetMoveIndexFromID`,
-  `GetMoveIDFromIndex`, `LockPokemonID`, `GetLockedPokemonID` (53 bytes of ROM0). The ROMX code is
-  in `engine/16/`. Move locks and items are not ported; add home move locks when a phase needs them.
+  `GetMoveIDFromIndex`. The ROMX code is in `engine/16/`. The `LockPokemonID` and
+  `GetLockedPokemonID` home stubs were removed when identity mode went off (no callers, and ROM0
+  had overflowed by 12 bytes): call `_LockPokemonID` with `newfarcall`. Move locks and items are
+  not ported.
 - **Phase 7 TODO:** garbage collection only marks CSE's vanilla RAM roots (`engine/16/table_functions.asm`).
   Before clearing identity mode, add every JA-specific RAM field that holds a species or move ID
   (AI simulation, follower, palette overrides, factory/custom teams, link buffers, etc.).
@@ -258,9 +260,11 @@ Tests use `tests/emulator/fake_indexes.py` to give indexes 300/301 stand-in IDs 
 
 | Area | Status |
 |---|---|
-| Saved party and Day-Care | Done: `SavePokemonData`/`SaveBackupPokemonData` pack the SRAM copy (`PackSavedPokemonData`); the high bits go in `wPartyMonIndexHigh` and `wBreedMonIndexHigh`, in the saved padding after the party names. Loading unpacks in WRAM and rebuilds `wPartySpecies` (Eggs keep `EGG`). Breed mons pack only while in the Day-Care. `wEggMon` (built and given at once), `wContestMon` and the roamers' species are not converted: Phase 7 must cover them if they can be saved |
+| Saved party and Day-Care | Done: `SavePokemonData`/`SaveBackupPokemonData` pack the SRAM copy (`PackSavedPokemonData`); the high bits go in `wPartyMonIndexHigh` and `wBreedMonIndexHigh`, in the saved padding after the party names. Loading unpacks in WRAM and rebuilds `wPartySpecies` (Eggs keep `EGG`). Breed mons pack only while in the Day-Care. `wEggMon` and `wContestMon` (`wEggMonIndexHigh`, `wContestMonIndexHigh`), `wBugContestSecondPartySpecies` and the roamers' species (`wBugContestSecondSpeciesHigh`, `wRoamMonSpeciesHigh`, species bits only, via `PackSpeciesIndex`) are always packed: they hold kept IDs or zeros whatever the state, and `EGG` and `-1` round trip as reserved indexes |
+| Battle Tower previous teams | Done: `sBTMonPrevTrainer1-3` and `sBTMonPrevPrevTrainer1-3` are `dw` species indexes, compared by index when a team is picked |
+| Mail | Done: the species is an index, its high byte in `Nationality`'s first byte (never read; the second is 0) and its low byte in `Species`. The author copy is `PLAYER_NAME_LENGTH` bytes, so it no longer overwrites `Nationality`. The struct size is unchanged, so link mail needs no change |
 | Newbox entries | Done: `SAVEMON_ALTSPECIES` holds the high bits, bit 7 for an Egg (`EncodeBufferMonIndexes` before the checksum, `DecodeBufferMonIndexes` after it, also for the Bad Egg). The box icon fast path uses `GetStorageIconSpecies`. Box metadata holds only entry numbers |
-| Hall of Fame | Done: `hof_mon` species is a 16-bit index, high byte first (so the `-1` list end stays a byte check). `GetHallOfFameParty` moved to "Stored Mon Indexes"; readers use `HOF_ReadSpecies`. `NUM_HOF_TEAMS` went from 30 to 28 to fit (only slots 0 and 1 hold teams). The dex number printed is still the ID |
+| Hall of Fame | Done: `hof_mon` species is a 16-bit index, high byte first (so the `-1` list end stays a byte check). `GetHallOfFameParty` moved to "Stored Mon Indexes"; readers use `HOF_ReadSpecies`. `NUM_HOF_TEAMS` went from 30 to 28 to fit (only slots 0 and 1 hold teams). `DisplayHOFMon` prints the index as the dex number (via `wNumSetBitsWord`) |
 | Battle Factory | Done: the team and offer copies run to `wPartyMonIndexHighEnd` (`BATTLE_FACTORY_PARTY_DATA_LENGTH` + 6) and pack with `PackPartyImage`; loads unpack with `UnpackPartyImage`, a single offer with `UnpackMonIndexes` |
 | Pokedex flags | Done: `wPokedexCaught` and `wPokedexSeen` are `flag_array MAX_DEX_ORDER_LENGTH` (64 bytes each), a flag per index - 1. Bank 1 had no room: caught moved into `wPlayerData`'s saved padding, seen took both old arrays' place in `wPokemonData`, so the save layout did not grow. `PokedexFlagAction` takes hl = array, bc = index, d = action, and ignores index 0 and indexes past the flags; `SetSeenAndCaughtMon`, `SetSeenMon`, `CheckCaughtMon` and `CheckSeenMon` take the species ID (callers lost their `dec a`) and preserve e. The flag counts (`CountSetBits`) are still bytes |
 | Breeding | Done: the 15 `cp DITTO` in `breeding.asm` and `daycare.asm` call `IsDitto` (compares the index; preserves a and the other registers). The egg's species comes from `GetPreEvolution` (still an ID walk, see the loop audit) and its moves from the learnset, egg move and TM tables, which Phase 2-3 already read by index; the Egg is stored like any party mon |
@@ -313,7 +317,7 @@ the 2026-12-21 build (252 species).
 | Limit | Now | Needed past 255 |
 |---|---|---|
 | ROM size | 2 MB MBC3 (`-m 0x10`, 128 banks), 447 KB free in total | About 2.5 KB of ROM per species (pics 1.4 KB, follower 0.35 KB, minis, icons, anims, dex entry, base data, learnset). 2 MB holds about 420 species, so about 350 fits. Only past about 420 would the game need a 4 MB ROM (MBC30 keeps the RTC; MBC5 needs a software clock): decide then, not now |
-| `ID16_IDENTITY` | On: ID = low byte of index, so at most 253 species | Off. Possible only after every site that compares or loops by ID is converted (Phases 4-6 plus the loop audit below) |
+| `ID16_IDENTITY` | Off (2026-12-22): real tables, IDs allocated on demand | Done. The suite runs with real tables; the harness converts species and move fields |
 | `BaseData` / `PokemonNames` | Own sections, pinned in layout.link to banks `$76` ("Base Data") and `$7a` ("Pokemon Names"), which were empty | Done. Base data (about 30 bytes each) and names (10 bytes each) fit about 540 and 1600 species in a bank, so adding species needs no layout change. Every reader uses `BANK(BaseData)` / `BANK(PokemonNames)`; bank `$14` keeps its code |
 | Pokédex flags | 512 flags each since Phase 5; `PokedexFlagAction` takes the 16-bit index in bc | Done |
 | `wMonPalOverrideSlots` | Gone: `FindMonPalOverride` scans the saved entries by 16-bit index | Done |
@@ -373,13 +377,43 @@ ID only when a routine needs one), or compare the index:
 - Tests use indexes: the harness's `read`/`write` (and `call`'s writes) convert species and move
   fields (`SPECIES_FIELDS`, `MOVE_FIELDS`) when identity is off; `mon_id`/`move_id`/
   `mon_index`/`move_index` convert register values; `read_raw`/`write_raw` see IDs.
+  With the real tables, the harness allocates an ID by writing a free table entry itself (no
+  game code runs, so it works inside a hook); only a full table runs the game's allocator,
+  which collects garbage. `call` enters at the VBlank vector when the game does not call
+  `DelayFrame` (a battle menu polling the joypad).
+
+#### Identity off: what the suite found (2026-12-22)
+
+Identity mode hid every place where an index low byte stood in for an ID. Found and fixed:
+
+- Move structs: `Moves` keeps each move's index low byte as its animation, so a copied struct's
+  `MOVE_ANIM` was no ID, while `cpmove`, the move lists and garbage collection read it as one.
+  `GetMoveData`, `GetMoveDataEffCmd2` and `AILoadMoveStruct` now store the move ID there; the
+  four plain animation plays in effect_commands.asm convert it back (`GetMoveAnimIndex`), as
+  `LoadMoveAnim` already did.
+- Move Dex: its list holds move indexes 1 to `NUM_REAL_MOVES`; the new list format
+  `SCROLLINGMENU_ITEMS_MOVE_INDEX` hands the callbacks the ID. After a preview the cursor row is
+  saved and restored (it was worked out from the selection, as if it were a list number).
+- Bill's PC: `wBillsPC_PartyList` to `wBillsPC_QuickIcon` hold species IDs but share the
+  overworld map's union, so garbage collection keeps them only while `BILLS_PC_OPEN_F`
+  (`wStateFlags`) is set around `UseBillsPC`.
+- Speed: switching to a full box takes about twice as long (30-110 frames, against 15-40 in
+  identity mode). Each icon's `GetPokemonIDFromIndex` search (and allocation) makes more of the
+  icons' `Request2bpp` calls miss a VBlank. Not fixed: storing indexes in the PC's lists, or
+  batching the icon copies, would avoid it.
+- Garbage collection also keeps the IDs outside battle: `wFollowerSpecies`, the evolution's old
+  and new species, `wPokeAnimSpecies` and `wDexGridSpecies` (`wMSimSavedPlayerMon` copies a party
+  mon, which is kept already). `wTempSpecies` shares its byte with `wNamedObjectIndex` and
+  `wTextDecimalByte`, as in pokecrystal: collection can at worst keep one stale ID.
+- Lock slots (`_LockPokemonID`) stay unused: collection roots cover every case found so far.
+- The Hall of Fame prints the index as the dex number (it printed the ID).
 
 ### Order of work
 
 1. Phase 4 (battle, abilities, items, AI) and Phase 5 (storage, Pokédex flags, saves).
 2. The loop and bound audit above; widen the Pokédex counters; replace `wMonPalOverrideSlots`.
 3. Phase 6 (link, Mystery Gift, sentinels). `EGG` stays the reserved ID `$fe` (index `$fffe`).
-4. Turn `ID16_IDENTITY` off. The suite must pass with no content change.
+4. Turn `ID16_IDENTITY` off (done). The suite must pass with no content change.
 5. Phase 7 proof with a placeholder species at index 300.
 6. Move `BaseData` and `PokemonNames` into their own banks (done: `$76`, `$7a`).
 7. Content work (new species) as a separate project. Move to a 4 MB ROM only if the count goes past about 420.

@@ -90,16 +90,16 @@ def test_selected_mon_past_256(game):
 def test_init_cursor_finds_an_entry_past_256(game):
     regs = game.call("Pokedex_InitCursorPosition", limit=600, reads=LISTING,
                      writes={"wPokedexOrder": order_with({350: 77, 398: 78}),
-                             "wDexListingEnd": word(400), "wPrevDexEntry": bytes([77]),
+                             "wDexListingEnd": word(400), "wPrevDexEntry": bytes([game.mon_id(77)]),
                              "wDexListingScrollOffset": word(0), "wDexListingCursor": b"\0"})
     assert listing(regs) == (350, 0)
     regs = game.call("Pokedex_InitCursorPosition", limit=600, reads=LISTING,
-                     writes={"wPrevDexEntry": bytes([78]),
+                     writes={"wPrevDexEntry": bytes([game.mon_id(78)]),
                              "wDexListingScrollOffset": word(0), "wDexListingCursor": b"\0"})
     assert listing(regs) == (393, 5)
     # not in the list: the list stays at its start
     regs = game.call("Pokedex_InitCursorPosition", limit=600, reads=LISTING,
-                     writes={"wPrevDexEntry": bytes([79]),
+                     writes={"wPrevDexEntry": bytes([game.mon_id(79)]),
                              "wDexListingScrollOffset": word(0), "wDexListingCursor": b"\0"})
     assert listing(regs) == (0, 0)
 
@@ -170,7 +170,7 @@ def test_grid_species_past_256(game):
     order = order_with({300: 77, 307: 78})
     out = game.call("DexGrid_GetListSpecies", HL=300, wram_bank=GRID_BANK,
                     writes={"wPokedexOrder": order, "wDexListingEnd": word(400)})
-    assert out["A"] == 77
+    assert game.mon_index(out["A"]) == 77
     out = game.call("DexGrid_GetCellIndex", A=7, wram_bank=GRID_BANK,
                     writes={"wDexGridTopRow": bytes([60])})
     assert (out["B"] << 8 | out["C"], out["zero"]) == (78, False)  # cell 7: position 307

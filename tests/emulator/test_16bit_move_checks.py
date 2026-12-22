@@ -80,11 +80,11 @@ def test_move_list(game, label, path):
     assert rom_list(game, label) == [MOVES[name] for name in names]
     bank, addr = game.symbol(label)
     for move in IDS:
-        regs = game.call("IsInMoveList", A=move, B=0x12, C=0x34, D=0x56, E=0x78,
+        regs = game.call("IsInMoveList", A=game.move_id(move), B=0x12, C=0x34, D=0x56, E=0x78,
                          HL=addr, rom_bank=bank)
         assert regs["carry"] == (index_of(move) in expected), (label, move)
         assert (regs["A"], regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == \
-            (move, 0x12, 0x34, 0x56, 0x78, addr), (label, move)
+            (game.move_id(move), 0x12, 0x34, 0x56, 0x78, addr), (label, move)
 
 
 def word_table(path, label):
@@ -122,11 +122,11 @@ def test_move_word_table(game, label, path):
 def test_compare_move_index(game):
     for move in IDS:
         for target in (MOVES["STRUGGLE"], MOVES["DRAIN_KISS"], 0, index_of(MOVE_RESERVED)):
-            regs = game.call("CompareMoveIndex", A=move, B=0x12, C=0x34, D=0x56, E=0x78,
+            regs = game.call("CompareMoveIndex", A=game.move_id(move), B=0x12, C=0x34, D=0x56, E=0x78,
                              HL=target)
             assert regs["zero"] == (index_of(move) == target), (move, target)
             assert (regs["A"], regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == \
-                (move, 0x12, 0x34, 0x56, 0x78, target)
+                (game.move_id(move), 0x12, 0x34, 0x56, 0x78, target)
 
 
 def test_sure_hit_ability_pairs(game):
@@ -145,9 +145,9 @@ def test_sure_hit_ability_pairs(game):
         mon = min(lists[label])
         for probe in (MOVES[move], MOVES["TACKLE"]):
             sure = any(MOVES[m] == probe and mon in lists[l] for m, l in pairs)
-            regs = game.call("SpeciesHasSureHitAbility", A=mon, B=probe, C=0x34, D=0x56, E=0x78)
+            regs = game.call("SpeciesHasSureHitAbility", A=game.mon_id(mon), B=game.move_id(probe), C=0x34, D=0x56, E=0x78)
             assert regs["carry"] == sure, (move, label, probe)
-            assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (probe, 0x34, 0x56, 0x78)
+            assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (game.move_id(probe), 0x34, 0x56, 0x78)
 
 
 def test_ai_has_move_in_array(game):
@@ -176,7 +176,7 @@ def test_drain_healing_amount(game, damage):
         ("GetDrainKissHealingAmount", 0, kiss),
         ("GetHalfDrainHealingAmount", 0, half),
     ):
-        regs = game.call(name, A=a, B=damage >> 8, C=damage & 0xFF, D=0x56, E=0x78, HL=0x1234)
+        regs = game.call(name, A=game.move_id(a), B=damage >> 8, C=damage & 0xFF, D=0x56, E=0x78, HL=0x1234)
         assert regs["B"] << 8 | regs["C"] == expected, (name, damage)
         assert not regs["zero"], name
         assert (regs["D"], regs["E"], regs["HL"]) == (0x56, 0x78, 0x1234), name
@@ -191,11 +191,11 @@ def test_msim_no_usable_move_gives_struggle(game):
         ((usable, 0, 0, 0), (5, 0, 0, 0), 0, False),
         ((usable, 0, 0, 0), (5, 0, 0, 0), usable, True),
     ):
-        regs = game.call("MSim_NoUsableMove", HL=pp, D=moves >> 8, E=moves & 0xFF, C=disabled,
+        regs = game.call("MSim_NoUsableMove", HL=pp, D=moves >> 8, E=moves & 0xFF, C=game.move_id(disabled),
                          writes={"wEnemyMonMoves": bytes(move_bytes), "wEnemyMonPP": bytes(pp_bytes)})
         assert regs["carry"] == struggle, (move_bytes, pp_bytes, disabled)
         if struggle:
-            assert regs["B"] == MOVES["STRUGGLE"]
+            assert game.move_index(regs["B"]) == MOVES["STRUGGLE"]
 
 
 def test_dratini_movesets_are_words(game):

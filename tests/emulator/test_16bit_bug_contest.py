@@ -45,7 +45,7 @@ def test_ai_contestant_scores(game, contestants):
                 continue
             placed += 1
             score = hi << 8 | lo
-            assert any(mon == s and base <= score <= base + 7 for s, base in contestants[cid]), \
+            assert any(game.mon_index(mon) == s and base <= score <= base + 7 for s, base in contestants[cid]), \
                 (cid, mon, score)
             scores.append(score)
         assert scores == sorted(scores, reverse=True)

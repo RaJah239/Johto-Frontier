@@ -36,10 +36,10 @@ def word(n):
 def test_setmonval_and_setmoveval(game):
     for species in (1, 2, 100, NUM_POKEMON):
         regs = run(game, "Script_setmonval", word(species), reads=[("wScriptVar", 1)])
-        assert regs["wScriptVar"][0] == species
+        assert game.mon_index(regs["wScriptVar"][0]) == species
     for move in (1, 57, NUM_ATTACKS):
         regs = run(game, "Script_setmoveval", word(move), reads=[("wScriptVar", 1)])
-        assert regs["wScriptVar"][0] == move
+        assert game.move_index(regs["wScriptVar"][0]) == move
 
 
 def test_loadwildmon(game):
@@ -69,5 +69,5 @@ def test_checkpokelevel(game, species, level, ok):
 @pytest.mark.parametrize("operand,script_var,want", [(77, 5, 77), (0, 133, 133)])
 def test_getmonname(game, operand, script_var, want):
     regs = run(game, "Script_getmonname", word(operand) + [0],
-               writes={"wScriptVar": bytes([script_var])}, reads=[("wNamedObjectIndex", 1)])
-    assert regs["wNamedObjectIndex"][0] == want
+               writes={"wScriptVar": bytes([game.mon_id(script_var)])}, reads=[("wNamedObjectIndex", 1)])
+    assert game.mon_index(regs["wNamedObjectIndex"][0]) == want

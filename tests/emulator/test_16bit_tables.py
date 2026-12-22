@@ -1,8 +1,8 @@
 """16-bit species/move index tables (Phase 1 of docs/16bit_upgrade_plan.md).
 
-The home routines run in identity mode (ID = low byte of index) while the engine
-is converted; the real conversion tables are exercised by calling their ROMX
-routines directly: allocation, lookup, reserved IDs, locking and garbage collection."""
+The home routines convert through the tables (or, in identity mode, take an ID
+as the low byte of its index); the tables are also exercised by calling their
+ROMX routines directly: allocation, lookup, reserved IDs, locking and garbage collection."""
 
 import pytest
 
@@ -47,20 +47,18 @@ def to_index(game, kind, id_):
     return game.call(f"_Get{kind}IndexFromID", A=id_)["HL"]
 
 
-def test_identity_home_routines(game):
+def test_home_routines(game):
+    """Round trips; in identity mode an ID is its index and no slot is used."""
     for index in (1, 25, 0xFD):
-        assert game.call("GetPokemonIDFromIndex", HL=index)["A"] == index
-        assert game.call("GetPokemonIndexFromID", A=index)["HL"] == index
-        assert game.call("GetMoveIDFromIndex", HL=index)["A"] == index
-        assert game.call("GetMoveIndexFromID", A=index)["HL"] == index
+        for kind in ("Pokemon", "Move"):
+            id_ = game.call(f"Get{kind}IDFromIndex", HL=index)["A"]
+            assert game.call(f"Get{kind}IndexFromID", A=id_)["HL"] == index
+            assert id_ == index or not game.identity_ids
     assert game.call("GetPokemonIndexFromID", A=0)["HL"] == 0
     assert game.call("GetPokemonIndexFromID", A=EGG)["HL"] == 0xFF00 | EGG
     assert game.call("GetPokemonIDFromIndex", HL=0xFF00 | EGG)["A"] == EGG
     assert game.call("GetMoveIndexFromID", A=0xFF)["HL"] == 0xFFFF
-    # identity-mode locks accept any species ID and read back through GetLockedPokemonID
-    game.call("LockPokemonID", A=0xFD, HL=3)
-    assert game.call("GetLockedPokemonID", A=3)["A"] == 0xFD
-    assert used_slots(game, "wPokemonIndexTable") == 0
+    assert used_slots(game, "wPokemonIndexTable") == (0 if game.identity_ids else 3)
 
 
 @pytest.mark.parametrize("kind,table", [("Pokemon", "wPokemonIndexTable"),
@@ -86,7 +84,7 @@ def test_mon_garbage_collection_keeps_live_ids(game):
     assert sorted(ids) == list(range(1, MON_ENTRIES + 1))
     assert used_slots(game, table) == MON_ENTRIES
     party_id, locked_id, free_id = ids[10], ids[20], ids[30]
-    game.write("wPartyMon1Species", bytes([party_id]))
+    game.write_raw("wPartyMon1Species", bytes([party_id]))
     assert game.call("_LockPokemonID", HL=locked_id << 8 | 0)["carry"] is False
 
     new_id = to_id(game, "Pokemon", 5000)  # table full: collects garbage first
@@ -106,7 +104,7 @@ def test_move_garbage_collection_keeps_live_ids(game):
     ids = [to_id(game, "Move", 2000 + i) for i in range(MOVE_ENTRIES)]
     assert sorted(ids) == list(range(1, MOVE_ENTRIES + 1))
     party_id, free_id = ids[5], ids[40]
-    game.write("wPartyMon1Moves", bytes([party_id]))
+    game.write_raw("wPartyMon1Moves", bytes([party_id]))
 
     new_id = to_id(game, "Move", 6000)
     assert used_slots(game, table) < MOVE_ENTRIES

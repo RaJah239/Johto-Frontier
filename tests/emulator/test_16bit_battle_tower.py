@@ -46,7 +46,8 @@ def test_expand_every_pool_record(game, start, end):
         regs = game.call("ExpandBattleTowerCompactMonToTemp", limit=60, B=bank, HL=address,
                          reads=TEMP_MON)
         mon = regs["wBT_OTTempMon1"]
-        assert (mon[0], mon[1], list(mon[2:6])) == (species, item, moves), hex(address)
+        got = (game.mon_index(mon[0]), mon[1], [game.move_index(m) for m in mon[2:6]])
+        assert got == (species, item, moves), hex(address)
 
 
 @pytest.mark.parametrize("challenge,pools", [(1, POOLS[:1]), (2, POOLS[:2])])
@@ -61,4 +62,4 @@ def test_random_pick_lands_on_a_record(game, challenge, pools):
                          writes={"wBTChoiceOfLvlGroup": bytes([challenge])})
         key = (regs["B"], regs["HL"])
         assert key in starts, key
-        assert regs["A"] == starts[key]
+        assert game.mon_index(regs["A"]) == starts[key]

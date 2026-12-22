@@ -24,7 +24,7 @@ def cry(game, species):
 
 def test_get_cry_index(game):
     for species in range(1, NUM_POKEMON + 1):
-        regs = game.call("GetCryIndex", A=species, D=0x56, E=0x78, HL=0x9ABC)
+        regs = game.call("GetCryIndex", A=game.mon_id(species), D=0x56, E=0x78, HL=0x9ABC)
         assert not regs["carry"], species
         assert regs["B"] << 8 | regs["C"] == species - 1
         assert (regs["D"], regs["E"], regs["HL"]) == (0x56, 0x78, 0x9ABC)
@@ -37,7 +37,7 @@ def test_get_cry_index_rejects(game, species):
 
 def test_load_cry(game):
     for species in range(1, NUM_POKEMON + 1):
-        regs = game.call("LoadCry", A=species, reads=[("wCryPitch", 2), ("wCryLength", 2)])
+        regs = game.call("LoadCry", A=game.mon_id(species), reads=[("wCryPitch", 2), ("wCryLength", 2)])
         cry_id, pitch, length = cry(game, species)
         assert not regs["carry"], species
         assert regs["D"] << 8 | regs["E"] == cry_id, species

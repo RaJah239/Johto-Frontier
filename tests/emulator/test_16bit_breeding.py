@@ -29,7 +29,7 @@ def town():
 def game(town):
     with Game() as game:
         game.load_state(town)
-        fake_indexes.install(game, species={INDEX: EEVEE}, moves={})
+        fake_indexes.install(game, species={INDEX: game.mon_id(EEVEE)}, moves={})
         yield game
 
 
@@ -44,16 +44,17 @@ def sram(game, name, length, offset=0):
 
 def test_is_ditto(game):
     for species, ditto in ((DITTO, True), (EEVEE, False), (DITTO + 1, False), (0, False)):
-        out = game.call("IsDitto", A=species, HL=0x1234)
-        assert out["zero"] == ditto and out["A"] == species and out["HL"] == 0x1234
+        id_ = game.mon_id(species)
+        out = game.call("IsDitto", A=id_, HL=0x1234)
+        assert out["zero"] == ditto and out["A"] == id_ and out["HL"] == 0x1234
 
 
 def test_day_care_egg_stored_by_index(game):
     length = address(game, "wBreedMon2") - address(game, "wBreedMon1")
     mon = bytearray(game.read("wPartyMon1", length))
-    mon[0] = EEVEE
+    mon[0] = game.mon_id(EEVEE)  # a raw struct: IDs
     game.write("wBreedMon1", bytes(mon))
-    mon[0] = DITTO
+    mon[0] = game.mon_id(DITTO)
     mon[6] ^= 0xFF  # another trainer's ID
     game.write("wBreedMon2", bytes(mon))
     game.write("wDayCareMan", b"\x01")

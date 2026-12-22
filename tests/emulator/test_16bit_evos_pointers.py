@@ -28,7 +28,7 @@ def pointer_table(game, label):
 def test_pointer_helpers(game, routine, table):
     _, want = pointer_table(game, table)
     for species in range(1, NUM_POKEMON + 1):
-        regs = game.call(routine, A=species, B=0x12, C=0x34, D=0x56, E=0x78)
+        regs = game.call(routine, A=game.mon_id(species), B=0x12, C=0x34, D=0x56, E=0x78)
         assert regs["HL"] == want[species - 1], (routine, species)
         assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (0x12, 0x34, 0x56, 0x78)
 

@@ -35,7 +35,7 @@ def test_ldspecies_macro(game):
     assert "GetPokemonIDFromIndex" in body and "push hl" in body and "pop hl" in body
     for species in ("SMEARGLE", "WOOPER", "UNOWN", "PIDGEOT", "HO_OH"):
         regs = game.call("GetPokemonIDFromIndex", HL=SPECIES[species])
-        assert regs["A"] == SPECIES[species], species
+        assert game.mon_index(regs["A"]) == SPECIES[species], species
 
 
 def test_no_byte_species_loads_in_code():

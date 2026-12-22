@@ -33,7 +33,8 @@ def test_reserved_index_keeps_8bit_entry(game, index, entry):
 def test_species_and_move_wrappers(game):
     for label, n in (("GetSpeciesTableEntry", NUM_POKEMON), ("GetMoveTableEntry", NUM_ATTACKS)):
         for i in (1, 100, n):
-            regs = game.call(label, A=i, D=0x50, E=0, B=0, C=6)
+            id_ = game.mon_id(i) if label == "GetSpeciesTableEntry" else game.move_id(i)
+            regs = game.call(label, A=id_, D=0x50, E=0, B=0, C=6)
             assert regs["HL"] == 0x5000 + 6 * (i - 1), (label, i)
 
 
@@ -47,4 +48,4 @@ def test_get_base_data(game):
         want = bytes(mem[bank, table + size * (species - 1) + i] for i in range(size))
         # GetBaseData replaces the first byte (dex number) with the species
         assert regs["wCurBaseData"][1:] == want[1:], species
-        assert regs["wCurBaseData"][0] == species
+        assert regs["wCurBaseData"][0] == game.mon_id(species)

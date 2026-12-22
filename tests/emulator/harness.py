@@ -1,6 +1,7 @@
 """Small deterministic PyBoy harness for the built Johto Frontier ROM."""
 
 import os
+import functools
 import re
 from io import BytesIO
 from pathlib import Path
@@ -11,8 +12,9 @@ from pyboy import PyBoy
 ROOT = Path(__file__).resolve().parents[2]
 ROM = ROOT / "johtofrontier.gbc"
 
-# Species and move fields (symbol: bytes that are IDs). Through read and write,
-# tests use indexes here (low bytes; 0 and $ff pass as they are); read_raw and
+# Species and move fields (symbol: bytes that are IDs). Through read and write
+# (when no longer than the field and a list end),
+# tests use indexes here (low bytes; 0 and the reserved IDs, such as EGG, pass as\n# they are); read_raw and
 # write_raw see the IDs. Symbols a build lacks are never looked up.
 SPECIES_FIELDS = {
     **{f"wPartyMon{n}Species": 1 for n in range(1, 7)},
@@ -21,18 +23,23 @@ SPECIES_FIELDS = {
     "wBattleMonSpecies": 1, "wEnemyMonSpecies": 1, "wTempEnemyMonSpecies": 1,
     "wTempBattleMonSpecies": 1, "wTempWildMonSpecies": 1, "wCurPartySpecies": 1,
     "wCurSpecies": 1, "wTempSpecies": 1, "wBufferMonSpecies": 1, "wTempMonSpecies": 1,
-    "wAIProtectMon": 1,
+    "wAIProtectMon": 1, "wEggMonSpecies": 1, "wContestMon": 1, "wContestMonSpecies": 1,
+    "wBugContestSecondPartySpecies": 1, "wFollowerSpecies": 1, "wEvolutionOldSpecies": 1,
+    "wEvolutionNewSpecies": 1, "wBreedMon1Species": 1, "wBreedMon2Species": 1, "wPlayerTrademonSpecies": 1, "wOTTrademonSpecies": 1,
+    **{f"wRoamMon{n}Species": 1 for n in range(1, 4)},
 }
 MOVE_FIELDS = {
     **{f"wPartyMon{n}Moves": 4 for n in range(1, 7)},
     **{f"wOTPartyMon{n}Moves": 4 for n in range(1, 7)},
     "wBattleMonMoves": 4, "wEnemyMonMoves": 4, "wWildMonMoves": 4,
-    "wTempMonMoves": 4, "wBufferMonMoves": 4,
+    "wTempMonMoves": 4, "wBufferMonMoves": 4, "wEggMonMoves": 4, "wContestMonMoves": 4,
+    "wBreedMon1Moves": 4, "wBreedMon2Moves": 4,
     **{name: 1 for name in (
         "wCurPlayerMove", "wCurEnemyMove", "wLastPlayerMove", "wLastEnemyMove",
         "wDisabledMove", "wEnemyDisabledMove", "wLastPlayerCounterMove",
         "wLastEnemyCounterMove", "wPlayerTrappingMove", "wEnemyTrappingMove",
-        "wBattleLastEnemyMove", "wMagicBounceSavedMove", "wCurMove", "wPutativeTMHMMove")},
+        "wBattleLastEnemyMove", "wMagicBounceSavedMove", "wCurMove", "wPutativeTMHMMove",
+        "wPlayerMoveStruct", "wEnemyMoveStruct")},  # MOVE_ANIM: the move ID
 }
 # Window stack low-water log (one hex address per Game), for sizing wWindowStack.
 WINDOW_STACK_LOG = os.environ.get("JA_WINDOW_STACK_LOG")
@@ -51,6 +58,7 @@ class Game:
         self.gb.set_emulation_speed(0)
         self.hits = set()
         self._identity = None
+        self._ticking = 0  # inside gb.tick: hooks run, the game cannot be called
         self._hooks = set()
         self.closed = False
         # Lowest window stack address written so far (the stack grows down).
@@ -103,27 +111,29 @@ class Game:
             return
         self.gb.memory[bank, address:address + len(data)] = data
 
-    def _id_field(self, name):
+    def _id_field(self, name, data):
         """(mon_id or move_id, mon_index or move_index, length) for a species or
-        move field, else None."""
+        move field, else None. Data longer than the field (and a list end) is a
+        raw block, such as a whole mon struct: it is not translated."""
         if self.identity_ids:
             return None  # an ID is its index
-        if name in SPECIES_FIELDS:
-            return self.mon_id, self.mon_index, SPECIES_FIELDS[name]
-        if name in MOVE_FIELDS:
-            return self.move_id, self.move_index, MOVE_FIELDS[name]
+        for fields, to_id, to_index in ((SPECIES_FIELDS, self.mon_id, self.mon_index),
+                                        (MOVE_FIELDS, self.move_id, self.move_index)):
+            length = fields.get(name)
+            if length is not None:
+                return (to_id, to_index, length) if len(data) <= length + 1 else None
         return None
 
     def _to_ids(self, name, data):
-        field = self._id_field(name)
+        field = self._id_field(name, data)
         if field is None:
             return data
         to_id, _, length = field
         data = bytes(data)
-        return bytes(to_id(b) if b != 0xFF else b for b in data[:length]) + data[length:]
+        return bytes(to_id(b) for b in data[:length]) + data[length:]
 
     def _from_ids(self, name, data):
-        field = self._id_field(name)
+        field = self._id_field(name, data)
         if field is None:
             return data
         _, to_index, length = field
@@ -134,8 +144,9 @@ class Game:
     # 16-bit indexes and 8-bit IDs. In identity mode (GetPokemonIDFromIndex and
     # GetMoveIDFromIndex are one routine) an ID is the index's low byte, worked
     # out here with no emulation. Otherwise an index's ID comes from the live
-    # table, or the game's own routine allocates one (it runs at the next
-    # DelayFrame, as call does); an ID's index is read from the table.
+    # table, or is allocated in a free entry; only a full table runs the game's
+    # own routine (at the next DelayFrame, as call does), which collects garbage.
+    # An ID's index is read from the table.
 
     @property
     def identity_ids(self):
@@ -149,13 +160,37 @@ class Game:
         data = bytes(self.gb.memory[bank, entries:end])
         return {n + 1: data[2 * n] | data[2 * n + 1] << 8 for n in range(len(data) // 2)}
 
-    def _id(self, index, table, routine):
-        if not index or index >= 0xFF00 or self.identity_ids:
+    def _id(self, index, table, routine, reserved):
+        # 0, reserved IDs given as bytes (EGG as $fe) and reserved indexes ($fffe)
+        # are their own IDs
+        if not index or index >= 0xFF00 or reserved <= index <= 0xFF or self.identity_ids:
             return index & 0xFF
         for id_, entry in self._table_ids(table).items():
             if entry == index:
                 return id_
-        return self.call(routine, HL=index)["A"]
+        id_ = self._allocate(index, table)
+        if id_:
+            return id_
+        if self._ticking:
+            raise AssertionError(f"the table is full, and a hook cannot collect garbage: "
+                                 f"get the ID of {index} before the hook runs")
+        return self.call(routine, HL=index)["A"]  # the game collects garbage
+
+    def _allocate(self, index, table):
+        """Store index in a free entry, as the game's allocator would, and return
+        its ID (0 if the table is full). No game code runs, so this works from a
+        hook or after a routine probe that left the game unable to run."""
+        bank, entries = self.symbol(f"{table}Entries")
+        end = self.symbol(f"{table}EntriesEnd")[1]
+        mem = self.gb.memory
+        for n, address in enumerate(range(entries, end, 2), 1):
+            if mem[bank, address] | mem[bank, address + 1] << 8 == 0:
+                mem[bank, address] = index & 0xFF
+                mem[bank, address + 1] = index >> 8
+                used_bank, used = self.symbol(f"{table}UsedSlots")
+                mem[used_bank, used] += 1
+                return n
+        return 0
 
     def _index(self, id_, table, reserved):
         if not id_ or self.identity_ids:
@@ -168,11 +203,11 @@ class Game:
 
     def mon_id(self, index):
         """The 8-bit ID of species index (0 for 0), allocated if it has none."""
-        return self._id(index, "wPokemonIndexTable", "GetPokemonIDFromIndex")
+        return self._id(index, "wPokemonIndexTable", "GetPokemonIDFromIndex", self._reserved("MON"))
 
     def move_id(self, index):
         """The 8-bit ID of move index (0 for 0), allocated if it has none."""
-        return self._id(index, "wMoveIndexTable", "GetMoveIDFromIndex")
+        return self._id(index, "wMoveIndexTable", "GetMoveIDFromIndex", self._reserved("MOVE"))
 
     def mon_index(self, id_):
         """The 16-bit index of species ID id_."""
@@ -182,7 +217,9 @@ class Game:
         """The 16-bit index of move ID id_."""
         return self._index(id_, "wMoveIndexTable", self._reserved("MOVE"))
 
-    def _reserved(self, kind):
+    @staticmethod
+    @functools.cache
+    def _reserved(kind):
         # MON/MOVE_TABLE_MINIMUM_RESERVED_INDEX, from the constants file
         text = (ROOT / "constants" / "16_bit_translation_constants.asm").read_text()
         m = re.search(rf"DEF {kind}_TABLE_MINIMUM_RESERVED_INDEX\s+EQU\s+(\$?\w+)", text)
@@ -194,35 +231,43 @@ class Game:
             self.gb.hook_register(*self.symbol(name), self.hits.add, name)
             self._hooks.add(name)
 
-    def call(self, name, *, limit=600, rom_bank=None, wram_bank=1, writes=None, reads=(), **regs):
+    def call(self, name, *, limit=600, rom_bank=None, wram_bank=1, writes=None, raw_writes=None,
+             reads=(), **regs):
         """Run the routine `name` from the next DelayFrame call; return its registers.
 
         regs: A, B, C, D, E, HL (any subset). The routine is entered at DelayFrame's
         first instruction (the CPU is running there, never halted) and returns to it;
         WRAM bank 1 is mapped meanwhile. The game's registers, ROM and WRAM banks are
-        then restored, so DelayFrame carries on.
+        then restored, so DelayFrame carries on. If the game has not called
+        DelayFrame after two frames (a battle menu polls the joypad without it),
+        the VBlank interrupt's entry ($0040) is used the same way.
         The routine must not call DelayFrame itself. rom_bank maps that ROMX bank
         instead (for ROM0 routines that read data in the current bank). writes maps
         symbols to bytes stored at entry, so game code cannot overwrite them first;
+        raw_writes is the same, stored as given (for a species or move field holding
+        something else, such as wCurSpecies holding a move).
         reads lists (symbol, length) pairs read at return into the result. wram_bank maps
         that WRAMX bank instead of bank 1 (for symbols in another bank)."""
         # IDs now: allocating one runs the game, which cannot happen inside the hook
         writes = {symbol: self._to_ids(symbol, data) for symbol, data in (writes or {}).items()}
+        writes.update(raw_writes or {})
         bank, address = self.symbol(name)
         if rom_bank is not None:
             bank = rom_bank
         map_bank = rom_bank is not None or address >= 0x4000
         rf = self.gb.register_file
         hrom = self.symbol("hROMBank")[1]
-        entry = self.symbol("DelayFrame")
+        delay_frame = self.symbol("DelayFrame")
+        vblank = (0, 0x0040)
         saved, out = {}, {}
 
-        def at_delay_frame(_):
-            if out:
+        def at_entry(entry):
+            if out or (saved and saved["entry"] != entry):
                 return
-            if not saved:  # enter the routine, returning to DelayFrame
+            if not saved:  # enter the routine, returning to this entry
                 saved.update(A=rf.A, F=rf.F, B=rf.B, C=rf.C, D=rf.D, E=rf.E, HL=rf.HL,
-                             bank=self.gb.memory[hrom], wram=self.gb.memory[0xFF70])
+                             bank=self.gb.memory[hrom], wram=self.gb.memory[0xFF70],
+                             entry=entry)
                 self.gb.memory[0xFF70] = wram_bank  # rSVBK: symbols' WRAMX bank
                 if map_bank:
                     self.gb.memory[0x2000] = bank
@@ -246,20 +291,32 @@ class Game:
             for reg in ("A", "F", "B", "C", "D", "E", "HL"):
                 setattr(rf, reg, saved[reg])
 
-        self.gb.hook_register(*entry, at_delay_frame, None)
+        entries = [delay_frame]
+        self.gb.hook_register(*delay_frame, at_entry, delay_frame)
         try:
-            for _ in range(limit):
-                self.gb.tick(1, False)
+            for frame in range(limit):
+                if frame == 2 and not saved:
+                    self.gb.hook_register(*vblank, at_entry, vblank)
+                    entries.append(vblank)
+                self._tick(1)
                 if out:
                     return out
         finally:
-            self.gb.hook_deregister(*entry)
+            for entry in entries:
+                self.gb.hook_deregister(*entry)
         raise AssertionError(f"{name} did not return within {limit} frames")
+
+    def _tick(self, frames, render=False):
+        self._ticking += 1
+        try:
+            self.gb.tick(frames, render)
+        finally:
+            self._ticking -= 1
 
     def tick(self, frames):
         if not 0 <= frames <= 20_000:
             raise ValueError("frame count must be bounded to 20,000")
-        self.gb.tick(frames, False)
+        self._tick(frames)
 
     def press(self, button, frames=2, settle=0):
         self.gb.button_press(button)
@@ -288,7 +345,7 @@ class Game:
                              f"hits={sorted(self.hits)}")
 
     def screenshot(self, path):
-        self.gb.tick(1, True)
+        self._tick(1, True)
         self.gb.screen.image.save(path)
 
     def save_state(self):

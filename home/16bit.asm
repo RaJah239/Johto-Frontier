@@ -94,11 +94,6 @@ GetMoveIndexFromID::
 	dec h
 	ret
 
-; in: a = 8-bit ID or zero (to clear), l = position
-; out: a = unchanged, hl = clobbered
-LockPokemonID::
-	___conversion_table_homecall lock, _LockPokemonIDAnyID
-
 else
 
 ; in: a = 8-bit ID
@@ -121,17 +116,10 @@ GetMoveIndexFromID::
 GetMoveIDFromIndex::
 	___conversion_table_homecall write, _GetMoveIDFromIndex
 
-; in: a = 8-bit ID or zero (to clear), l = position
-; out: a = unchanged, hl = clobbered
-LockPokemonID::
-	___conversion_table_homecall lock, _LockPokemonID
-
 endc
 
-; in: a = position
-; out: a = 8-bit ID; everything else preserved
-GetLockedPokemonID::
-	___conversion_table_homecall_readlocked wPokemonIndexTable
+; Locks (_LockPokemonID, wPokemonIndexTableLockedEntries) have no home stubs:
+; none is used yet, and ROM0 is full. Call _LockPokemonID with newfarcall.
 
 ; in: a = 8-bit species ID, de = table of entries for indexes 1 and up, bc = entry size
 ; out: hl = the species' entry; preserves bc, de

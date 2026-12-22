@@ -40,7 +40,7 @@ def test_oak_talk_picks_a_middle_grass_slot_of_a_talk_route(game):
         if species:
             picked += 1
             assert species in allowed
-            assert regs["wNamedObjectIndex"][0] == species
+            assert regs["wNamedObjectIndex"][0] == game.mon_id(species)
     assert picked
 
 
@@ -54,7 +54,7 @@ def test_swarm_search_returns_first_slot_species(game, label, grass):
         regs = game.call("GetActiveSwarmSpeciesAndMap.Search", HL=table, B=length >> 8,
                          C=length & 0xFF, D=bank, E=offset,
                          writes={"wSwarmMapGroup": bytes([group]), "wSwarmMapNumber": bytes([number])})
-        assert regs["carry"] and regs["D"] == slots[0][1], (group, number)
+        assert regs["carry"] and game.mon_index(regs["D"]) == slots[0][1], (group, number)
         assert (regs["B"], regs["C"]) == (group, number)
     regs = game.call("GetActiveSwarmSpeciesAndMap.Search", HL=table, B=length >> 8,
                      C=length & 0xFF, D=bank, E=offset,
@@ -67,4 +67,4 @@ def test_pokedex_show_picks_a_caught_species(game, species):
     caught = bytearray(64)
     caught[(species - 1) // 8] |= 1 << ((species - 1) % 8)
     regs = game.call("PokedexShow_RandomCaughtMon", writes={"wPokedexCaught": bytes(caught)})
-    assert regs["A"] == species
+    assert game.mon_index(regs["A"]) == species

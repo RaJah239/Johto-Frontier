@@ -34,7 +34,7 @@ def trades(game):
 
 
 def name(game, species):
-    regs = game.call("GetPokemonName", writes={"wNamedObjectIndex": bytes([species])},
+    regs = game.call("GetPokemonName", writes={"wNamedObjectIndex": bytes([game.mon_id(species)])},
                      reads=[("wStringBuffer1", 11)])
     return regs["wStringBuffer1"].split(b"\x50")[0]
 

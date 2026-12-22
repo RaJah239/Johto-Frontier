@@ -28,8 +28,10 @@ def word(mem, bank, addr):
 
 def run(game, routine, species, index, idle=0, reads=()):
     bank = game.symbol("wPokeAnimSpecies")[0]
+    id_ = game.mon_id(species)
+    index = id_ if index == species else index  # else an Unown letter
     return game.call(routine, wram_bank=bank, reads=reads, writes={
-        "wPokeAnimSpecies": bytes([species]),
+        "wPokeAnimSpecies": bytes([id_]),
         "wPokeAnimSpeciesOrUnown": bytes([index]),
         "wPokeAnimIdleFlag": bytes([idle]),
     })

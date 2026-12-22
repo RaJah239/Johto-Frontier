@@ -67,17 +67,17 @@ def test_species_list(game, label, path):
     assert rom_list(game, label) == [ids[name] for name in names]
     bank, addr = game.symbol(label)
     for species in SPECIES:
-        regs = game.call("IsInSpeciesList", A=species, B=0x12, C=0x34, D=0x56, E=0x78,
+        regs = game.call("IsInSpeciesList", A=game.mon_id(species), B=0x12, C=0x34, D=0x56, E=0x78,
                          HL=addr, rom_bank=bank)
         assert regs["carry"] == (species in expected), (label, species)
         assert (regs["A"], regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == \
-            (species, 0x12, 0x34, 0x56, 0x78, addr), (label, species)
+            (game.mon_id(species), 0x12, 0x34, 0x56, 0x78, addr), (label, species)
 
 
 def test_is_aegislash(game):
     aegislash = species_ids()["AEGISLASH"]
     for species in SPECIES:
-        regs = game.call("IsAegislash", A=species, B=0x12, C=0x34, D=0x56, E=0x78)
+        regs = game.call("IsAegislash", A=game.mon_id(species), B=0x12, C=0x34, D=0x56, E=0x78)
         assert regs["zero"] == (species == aegislash), species
         assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (0x12, 0x34, 0x56, 0x78)
 
@@ -87,10 +87,10 @@ def test_is_species(game, routine, name):
     """Drop-in for cp SPECIES: z by index, every register but f kept."""
     target = species_ids()[name]
     for species in SPECIES:
-        regs = game.call(routine, A=species, B=0x12, C=0x34, D=0x56, E=0x78, HL=0x9ABC)
+        regs = game.call(routine, A=game.mon_id(species), B=0x12, C=0x34, D=0x56, E=0x78, HL=0x9ABC)
         assert regs["zero"] == (species == target), species
         assert (regs["A"], regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == \
-            (species, 0x12, 0x34, 0x56, 0x78, 0x9ABC), species
+            (game.mon_id(species), 0x12, 0x34, 0x56, 0x78, 0x9ABC), species
 
 
 def test_no_byte_species_compares_in_battle_code():

@@ -22,7 +22,6 @@ SPECIES_ID, SPECIES_INDEX = 0xF0, 300
 MOVE_ID, MOVE_INDEX = 0xF1, 301
 # PackMonIndexes: species bits 8-10 in bits 0-2, move n's bit 8 in bit 3 + n - 1
 HIGH = (SPECIES_INDEX >> 8) | (MOVE_INDEX >> 8) << 3
-FAKE_MON = bytes((SPECIES_ID, 0, MOVE_ID, TACKLE, 0, 0))
 STORED_MON = bytes((SPECIES_INDEX & 0xFF, 0, MOVE_INDEX & 0xFF, TACKLE, 0, 0))
 
 
@@ -54,23 +53,34 @@ def sram(game, name, length, offset=0):
     return bytes(game.gb.memory[bank, addr + offset:addr + offset + length])
 
 
+def fake_mon(game):
+    """Species 300 with move 301 and Tackle, as IDs (stand-ins for the fakes)."""
+    return bytes((SPECIES_ID, 0, MOVE_ID, game.move_id(TACKLE), 0, 0))
+
+
+def as_indexes(game, mon):
+    """A mon struct's first 6 bytes with its IDs as index low bytes."""
+    return bytes((game.mon_index(mon[0]) & 0xFF, mon[1],
+                  *(game.move_index(m) & 0xFF for m in mon[2:6])))
+
+
 def give_fake_mons(game):
     """Party mon 2 is species 300 with move 301; party mon 3 is an Egg."""
     stride = mon_stride(game)
     mon2 = address(game, "wPartyMon1") + stride
-    game.gb.memory[1, mon2:mon2 + 6] = FAKE_MON
-    species = bytearray(game.read("wPartySpecies", 4))
+    game.gb.memory[1, mon2:mon2 + 6] = fake_mon(game)
+    species = bytearray(game.read_raw("wPartySpecies", 4))  # the stand-in is an ID
     species[1], species[2] = SPECIES_ID, EGG
-    game.write("wPartySpecies", bytes(species))
+    game.write_raw("wPartySpecies", bytes(species))
     return game.read("wPartyMon1Species")[0], game.read("wPartyMon3Species")[0]
 
 
 def test_pack_and_unpack_mon_indexes(game):
     mon = address(game, "wPartyMon3")
     for ids, stored, high in (
-            (FAKE_MON, STORED_MON, HIGH),
-            (bytes((0x19, 7, 0, 0, 0, MOVE_ID)), bytes((0x19, 7, 0, 0, 0, MOVE_INDEX & 0xFF)), 1 << 6),
-            (bytes((EGG, 0, 0xFE, 0, 0, 0)), bytes((EGG, 0, 0xFE, 0, 0, 0)), 0x07)):  # reserved $fffe
+            (fake_mon(game), STORED_MON, HIGH),
+            (bytes((game.mon_id(0x19), 7, 0, 0, 0, MOVE_ID)), bytes((0x19, 7, 0, 0, 0, MOVE_INDEX & 0xFF)), 1 << 6),
+            (bytes((EGG, 0, game.move_id(0xFE), 0, 0, 0)), bytes((EGG, 0, 0xFE, 0, 0, 0)), 0x07)):  # reserved $fffe
         game.gb.memory[1, mon:mon + 6] = ids
         out = game.call("PackMonIndexes", HL=mon)
         assert out["A"] == high
@@ -87,7 +97,7 @@ def test_save_and_reload_party_and_day_care(town):
         fake_indexes.install(game)
         first, third = give_fake_mons(game)
         breed = address(game, "wBreedMon1")
-        game.gb.memory[1, breed:breed + 6] = FAKE_MON
+        game.gb.memory[1, breed:breed + 6] = fake_mon(game)
         game.write("wDayCareMan", bytes((game.read("wDayCareMan")[0] | 1,)))
         game.hook("SaveBackupChecksum")
         game.write("wOptions3", bytes((game.read("wOptions3")[0] | 8,)))  # quick-save
@@ -107,8 +117,8 @@ def test_save_and_reload_party_and_day_care(town):
             assert sram(game, copy, 1, breed_high)[0] == HIGH, copy
             assert sram(game, copy, 1, mons)[0] == first, copy
         # the live party keeps its IDs
-        assert game.read("wPartyMon2Species", 1)[0] == SPECIES_ID
-        assert game.read("wPartyMon2Moves", 1)[0] == MOVE_ID
+        assert game.read_raw("wPartyMon2Species")[0] == SPECIES_ID
+        assert game.read_raw("wPartyMon2Moves")[0] == MOVE_ID
         ram, rtc = game.export_cartridge()
         checksum_bank, checksum_address = game.symbol("sChecksum")
 
@@ -125,10 +135,10 @@ def test_save_and_reload_party_and_day_care(town):
             game.until(lambda: "Continue" in game.hits, limit=2000, button="a")
             game.until(lambda: "PlayerEvents" in game.hits, limit=3000, button="a")
             assert ("TryLoadSaveFile.backup" in game.hits) == backup
-            assert game.read("wPartySpecies", 4) == bytes((first, SPECIES_ID, EGG, 0xFF))
-            assert game.read("wPartyMon2", 6) == FAKE_MON
+            assert game.read_raw("wPartySpecies", 4) == bytes((game.mon_id(first), SPECIES_ID, EGG, 0xFF))
+            assert game.read("wPartyMon2", 6) == fake_mon(game)
             assert game.read("wPartyMon3Species")[0] == third
-            assert game.read("wBreedMon1", 6) == FAKE_MON
+            assert game.read("wBreedMon1", 6) == fake_mon(game)
 
 
 def box_entry(game, slot):
@@ -148,13 +158,13 @@ def test_box_deposit_and_withdraw(game):
     stored = box_entry(game, 1)
     assert stored[:6] == STORED_MON
     assert stored[alt] == HIGH
-    assert game.read("wPartySpecies", 3) == bytes((first, EGG, 0xFF))
+    assert game.read_raw("wPartySpecies", 3) == bytes((game.mon_id(first), EGG, 0xFF))
 
     game.call("GetStorageIconMon", B=1, C=1)
     assert game.read("wBufferMonAltSpecies")[0] == SPECIES_ID
     out = game.call("GetStorageBoxMon", B=1, C=1)
     assert not out["carry"] and not out["zero"]  # valid checksum
-    assert game.read("wBufferMon", 6) == FAKE_MON
+    assert game.read("wBufferMon", 6) == fake_mon(game)
     assert game.read("wBufferMonAltSpecies")[0] == SPECIES_ID
 
     # an Egg keeps its species, with the Egg bit in AltSpecies
@@ -165,10 +175,10 @@ def test_box_deposit_and_withdraw(game):
     assert game.read("wBufferMonAltSpecies")[0] == EGG
 
     assert game.call("SwapStorageBoxSlots", D=1, E=1, B=0, C=0)["A"] == 0
-    assert game.read("wPartySpecies", 3) == bytes((first, SPECIES_ID, 0xFF))
-    assert game.read("wPartyMon2", 6) == FAKE_MON
+    assert game.read_raw("wPartySpecies", 3) == bytes((game.mon_id(first), SPECIES_ID, 0xFF))
+    assert game.read("wPartyMon2", 6) == fake_mon(game)
     assert game.call("SwapStorageBoxSlots", D=1, E=2, B=0, C=0)["A"] == 0
-    assert game.read("wPartySpecies", 4) == bytes((first, SPECIES_ID, EGG, 0xFF))
+    assert game.read_raw("wPartySpecies", 4) == bytes((game.mon_id(first), SPECIES_ID, EGG, 0xFF))
     assert game.read("wPartyMon3Species")[0] == third
 
 
@@ -192,7 +202,7 @@ def test_hall_of_fame(game):
     out = game.call("HOF_ReadSpecies", HL=mon2)
     assert out["A"] == SPECIES_ID and out["HL"] == mon2 + 2
     out = game.call("HOF_ReadSpecies", HL=address(game, "wHallOfFameTempMon1"))
-    assert out["A"] == first
+    assert out["A"] == game.mon_id(first)
 
 
 def test_battle_factory_rentals(game):
@@ -206,18 +216,18 @@ def test_battle_factory_rentals(game):
         game.call(save)
         assert sram(game, copy, 6, mons + stride) == STORED_MON, copy
         assert sram(game, copy, 3, high) == bytes((0, HIGH, 0)), copy
-    assert game.read("wPartyMon2", 6) == FAKE_MON
+    assert game.read("wPartyMon2", 6) == fake_mon(game)
 
     game.write("wPartyMon2", bytes(6))
     game.call("BattleFactory_LoadTeam")
-    assert game.read("wPartyMon2", 6) == FAKE_MON
-    assert game.read("wPartySpecies", 4) == bytes((first, SPECIES_ID, EGG, 0xFF))
+    assert game.read("wPartyMon2", 6) == fake_mon(game)
+    assert game.read_raw("wPartySpecies", 4) == bytes((game.mon_id(first), SPECIES_ID, EGG, 0xFF))
 
     # one offer copied into rental slot 1
     game.write("wCurPartyMon", b"\x00")
     game.call("BattleFactory_CopyOfferToParty", C=1)
-    assert game.read("wPartyMon1", 6) == FAKE_MON
-    assert game.read("wPartySpecies", 1)[0] == SPECIES_ID
+    assert game.read("wPartyMon1", 6) == fake_mon(game)
+    assert game.read_raw("wPartySpecies")[0] == SPECIES_ID
 
 
 def rom_patch(game, name, data, offset=0):
@@ -234,15 +244,15 @@ def test_odd_egg_image(game):
     assert game.read("wPartyCount")[0] == count + 1
     assert game.read("wPartySpecies", count + 2)[count:] == bytes((EGG, 0xFF))
     mon = address(game, "wPartyMon1") + count * mon_stride(game)
-    assert bytes(game.gb.memory[1, mon:mon + 6]) == real  # identity: index == ID
+    assert as_indexes(game, game.gb.memory[1, mon:mon + 6]) == real
 
     # a stored-form image above 255 comes out as IDs
     rom_patch(game, "OddEggs", STORED_MON)
     rom_patch(game, "OddEggIndexHigh", bytes((HIGH,)))
     game.write("wPartyCount", bytes((count,)))
     game.call("GiveOddEgg", limit=2000)
-    assert bytes(game.gb.memory[1, mon:mon + 6]) == FAKE_MON
-    assert game.read("wOddEgg", 6) == FAKE_MON
+    assert bytes(game.gb.memory[1, mon:mon + 6]) == fake_mon(game)
+    assert game.read("wOddEgg", 6) == fake_mon(game)
 
 
 def test_bad_egg_image(game):
@@ -262,7 +272,7 @@ def test_bad_egg_image(game):
     assert real[0] == 0xFB  # DITTO
     out = game.call("GetStorageBoxMon", B=1, C=1)
     assert out["carry"]
-    assert game.read("wBufferMon", 6) == real  # identity: index == ID
+    assert as_indexes(game, game.read("wBufferMon", 6)) == real
     assert game.read("wBufferMonAltSpecies")[0] == EGG
 
     # a stored-form Bad Egg above 255 comes out as IDs
@@ -271,7 +281,7 @@ def test_bad_egg_image(game):
     rom_patch(game, "BadEgg", bytes((0x80 | HIGH,)), alt)
     out = game.call("GetStorageBoxMon", B=1, C=1)
     assert out["carry"]
-    assert game.read("wBufferMon", 6) == FAKE_MON
+    assert game.read("wBufferMon", 6) == fake_mon(game)
     assert game.read("wBufferMonAltSpecies")[0] == EGG
 
 

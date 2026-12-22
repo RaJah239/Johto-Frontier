@@ -86,7 +86,7 @@ def test_find_nest_lists_every_map_with_the_species(game, name):
                 landmark = game.call("GetWorldMapLocation", B=group, C=number)["A"]
                 if landmark not in expected:
                     expected.append(landmark)
-    game.call("FindNest", writes={"wNamedObjectIndex": bytes([species])})
+    game.call("FindNest", writes={"wNamedObjectIndex": bytes([game.mon_id(species)])})
     nests = []
     for byte in game.read("wTilemap", 360):
         if byte == 0:
@@ -108,6 +108,6 @@ def test_area_slot_scan_matches_table(game, name):
 def test_species_helpers(game):
     bank, maps = read_tables(game, "JohtoGrassWildMons", True)
     first, slots = maps[0][2], maps[0][3]
-    assert game.call("GetFarSpeciesID", A=bank, HL=first)["A"] == slots[0][1]
+    assert game.mon_index(game.call("GetFarSpeciesID", A=bank, HL=first)["A"]) == slots[0][1]
     regs = game.call("FarIsCurSpeciesAtHL", A=bank, HL=first)
     assert regs["HL"] == first

@@ -82,7 +82,7 @@ def test_kos_count_nothing_unequipped(town_state):
 
 def roll(game, species, values):
     feed_battle_random(game, values)
-    call_rom_routine(game, "RollWildShininess", a=species, bc=0x1234, de=0x5678, hl=0x9ABC)
+    call_rom_routine(game, "RollWildShininess", a=game.mon_id(species), bc=0x1234, de=0x5678, hl=0x9ABC)
     regs = game.gb.register_file
     assert (regs.B, regs.C, regs.D, regs.E, regs.HL) == (0x12, 0x34, 0x56, 0x78, 0x9ABC)
     return regs.A
@@ -137,7 +137,7 @@ def test_wild_pokepic_preroll_uses_the_chain(town_state):
         game.load_state(town_state)
         game.write("wModSlots", bytes((TRACKER, 0, 0)))
         set_chain(game, MAGIKARP, MAX_CHAIN)
-        game.write("wScriptVar", bytes((MAGIKARP,)))
+        game.write("wScriptVar", bytes((game.mon_id(MAGIKARP),)))
         game.write("wBattleType", b"\x00")
         feed_battle_random(game, (0, 0xFF, 0x12, 0x34))  # below 256: shiny
         call_rom_routine(game, "PrerollWildPokepic")

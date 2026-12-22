@@ -32,7 +32,8 @@ def read_string(game, addr, bank=1):
 
 def name_of(game, routine, value):
     _, buf = game.symbol("wStringBuffer1")
-    game.call(routine, writes={"wNamedObjectIndex": bytes([value])})
+    to_id = {"GetPokemonName": game.mon_id, "GetMoveName": game.move_id}.get(routine, int)
+    game.call(routine, writes={"wNamedObjectIndex": bytes([to_id(value)])})
     return read_string(game, buf)
 
 
@@ -49,7 +50,7 @@ def test_buenas_password_options(game):
             value = word(mem, bank, row + 2 + 2 * option)
             routine = {BUENA_MON: "GetPokemonName", BUENA_ITEM: "GetItemName",
                        BUENA_MOVE: "GetMoveName"}[kind]
-            want = name_of(game, routine, value & 0xFF)
+            want = name_of(game, routine, value if kind != BUENA_ITEM else value & 0xFF)
             regs = game.call("GetBuenasPassword", C=group << 4 | option)
             assert read_string(game, regs["D"] << 8 | regs["E"]) == want, (group, option)
             checked += 1
@@ -91,6 +92,6 @@ def test_battle_plaza_tutor_list(game):
     for pos in range(1, count + 1):
         assert mem[bank, items + 1 + 2 * (pos - 1)] == pos
         regs = game.call(f"{script}.GetSelectedMove", A=pos, D=0x56, E=0x78)
-        assert regs["A"] == word(mem, bank, moves + 2 * (pos - 1)) & 0xFF, pos
+        assert game.move_index(regs["A"]) == word(mem, bank, moves + 2 * (pos - 1)), pos
         assert (regs["D"], regs["E"]) == (0x56, 0x78)
     assert mem[bank, items + 1 + 2 * count] == 0xFF

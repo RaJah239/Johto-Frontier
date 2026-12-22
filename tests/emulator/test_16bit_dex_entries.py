@@ -20,7 +20,7 @@ def test_get_dex_entry_pointer(game):
     for species in range(1, NUM_POKEMON + 1):
         a = table + 3 * (species - 1)
         want_bank, want_addr = mem[bank, a], mem[bank, a + 1] | mem[bank, a + 2] << 8
-        regs = game.call("GetDexEntryPointer", B=species, C=0x34, HL=0x9ABC)
+        regs = game.call("GetDexEntryPointer", B=game.mon_id(species), C=0x34, HL=0x9ABC)
         assert regs["B"] == want_bank, species
         assert regs["D"] << 8 | regs["E"] == want_addr, species
         assert (regs["C"], regs["HL"]) == (0x34, 0x9ABC)

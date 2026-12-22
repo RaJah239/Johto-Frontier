@@ -97,7 +97,7 @@ def test_fish_returns_a_table_entry(game, nite):
                 regs = game.call("Fish", writes=state, D=group + 1, E=rod)
                 if regs["D"]:
                     bites += 1
-                    assert (regs["D"], regs["E"]) in allowed, (group, rod)
+                    assert (game.mon_index(regs["D"]), regs["E"]) in allowed, (group, rod)
     assert bites > 40
 
 
@@ -192,6 +192,6 @@ def test_is_species_in_list(game, label):
     assert members
     for name in ("CLEFAIRY", "EEVEE", "HERACROSS", "PIKACHU", "MEWTWO", "FEEBAS"):
         species = SPECIES[name]
-        regs = game.call("IsSpeciesInList", rom_bank=bank, A=species, HL=address, B=0x12, C=0x34, D=0x56, E=0x78)
+        regs = game.call("IsSpeciesInList", rom_bank=bank, A=game.mon_id(species), HL=address, B=0x12, C=0x34, D=0x56, E=0x78)
         assert regs["carry"] == (species in members), (label, name)
         assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (0x12, 0x34, 0x56, 0x78)

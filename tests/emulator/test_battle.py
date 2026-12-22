@@ -301,14 +301,16 @@ def test_species_and_move_tables_resolve_all_valid_ids(town_state):
         game.load_state(town_state)
         move_dest = game.symbol("wPlayerMoveStruct")[1]
         for species in range(1, 0xfe):  # 1..253; 0xfe is EGG
-            game.write("wCurSpecies", bytes((species,)))
-            call_rom_routine(game, "GetBaseData")
-            assert game.read("wBaseDexNo") == bytes((species,)), species
-            assert game.read("wBaseHP")[0] > 0, species
+            regs = game.call("GetBaseData", writes={"wCurSpecies": bytes((species,))},
+                             reads=[("wBaseDexNo", 1), ("wBaseHP", 1)])
+            assert regs["wBaseDexNo"] == bytes((game.mon_id(species),)), species
+            assert regs["wBaseHP"][0] > 0, species
 
-        for move in range(1, 0xfe):  # 1..253; IDs are contiguous through ZEN_HEADBUTT
-            call_rom_routine(game, "GetMoveData", a=move, de=move_dest)
-            assert game.read("wPlayerMoveStruct") == bytes((move,)), move
+        for move in range(1, 0xfe):  # 1..253; indexes are contiguous through ZEN_HEADBUTT
+            id_ = game.move_id(move)
+            regs = game.call("GetMoveData", A=id_, D=move_dest >> 8, E=move_dest & 0xFF,
+                             reads=[("wPlayerMoveStruct", 1)])
+            assert regs["wPlayerMoveStruct"] == bytes((id_,)), move
 
 
 def test_frostbite_stats_and_residual(town_state):
@@ -1076,7 +1078,7 @@ def ai_layer_score(town_state, routine, setup, *, move=None):
         setup(game)
         if move is not None:
             game.write("wEnemyMonMoves", bytes((move, 0, 0, 0)))
-            call_rom_routine(game, "AIGetEnemyMove", a=move)
+            call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move))
         call_rom_routine(game, routine, hl=score_address)
         return game.read("wEnemyAIMoveScores")[0]
 
@@ -1143,10 +1145,10 @@ def should_ai_boost(town_state, setup, move=SWORDS_DANCE):
         game.write("wPlayerSubStatus4", b"\x00")
         game.write("wEnemyMonMoves", bytes((move, TACKLE, 0, 0)))
         setup(game)
-        call_rom_routine(game, "AIGetEnemyMove", a=move)
+        call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move))
         call_rom_routine(game, "ShouldAIBoost", hl=game.symbol("wEnemyAIMoveScores")[1])
         carry = bool(game.gb.register_file.F & 0x10)
-        return carry, game.read("wEnemyMoveStruct")[0]
+        return carry, game.move_index(game.read("wEnemyMoveStruct")[0])
 
 
 def test_should_ai_boost_keeps_the_move_struct(town_state):
@@ -1300,11 +1302,11 @@ def test_ai_move_load_gives_hidden_power_its_type(town_state):
         start_wild_battle(game)
         game.write("wEnemyMonHiddenPowerType", bytes((ICE,)))
         game.write("wBattleMonHiddenPowerType", bytes((FIRE,)))
-        call_rom_routine(game, "AIGetEnemyMove", a=HIDDEN_POWER)
+        call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(HIDDEN_POWER))
         assert game.read("wEnemyMoveStruct", 4)[3] == ICE | 0x80
-        call_rom_routine(game, "AIGetPlayerMove", a=HIDDEN_POWER)
+        call_rom_routine(game, "AIGetPlayerMove", a=game.move_id(HIDDEN_POWER))
         assert game.read("wPlayerMoveStruct", 4)[3] == FIRE | 0x80
-        call_rom_routine(game, "AIGetEnemyMove", a=TACKLE)
+        call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(TACKLE))
         assert game.read("wEnemyMoveStruct", 4)[3] == NORMAL | 0x40
 
 
@@ -1363,7 +1365,7 @@ def test_ai_expected_damage_caps_after_crits(town_state, damage, expected):
         game.write("wEnemyMonItem", b"\x00")
         game.write("wEnemySubStatus4", b"\x00")
         set_hp(game, "wBattleMon", 100, 100)
-        call_rom_routine(game, "AIGetEnemyMove", a=move_id("SLASH"))
+        call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move_id("SLASH")))
         game.write("wCurDamage", damage.to_bytes(2, "big"))
         call_rom_routine(game, "AI_ExpectedDamage")
         assert int.from_bytes(game.read("wCurDamage", 2), "big") == expected
@@ -1483,7 +1485,7 @@ def test_encored_enemy_uses_its_locked_moves_slot(town_state):
         game.write("wLastEnemyMove", bytes((SURF,)))
         game.write("wCurEnemyMoveNum", b"\x00")
         call_rom_routine(game, "SetEncoredEnemyMoveNum")
-        assert game.gb.register_file.A == SURF
+        assert game.move_index(game.gb.register_file.A) == SURF
         assert game.read("wCurEnemyMoveNum")[0] == 2
 
 
@@ -1558,7 +1560,7 @@ def test_ai_move_load_gives_flail_its_power(town_state, hp, power):
         game.load_state(town_state)
         start_wild_battle(game)
         set_hp(game, "wEnemyMon", hp, 100)
-        call_rom_routine(game, "AIGetEnemyMove", a=move_id("FLAIL"))
+        call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move_id("FLAIL")))
         assert game.read("wEnemyMoveStruct", 3)[2] == power  # MOVE_POWER
 
 
@@ -1568,7 +1570,7 @@ def test_flail_damage_rises_as_hp_falls(town_state):
             game.load_state(town_state)
             start_wild_battle(game)
             set_hp(game, "wBattleMon", hp, 100)
-            call_rom_routine(game, "AIGetPlayerMove", a=move_id("FLAIL"))
+            call_rom_routine(game, "AIGetPlayerMove", a=game.move_id(move_id("FLAIL")))
             game.gb.memory[game.symbol("hBattleTurn")[1]] = 0
             call_rom_routine(game, "BattleCommand_ConstantDamage")
             assert game.read("wPlayerMoveStruct", 3)[2] == 1  # power restored
@@ -1648,7 +1650,7 @@ def test_ai_priority_heal_moves_first(town_state, heal, player_move, first):
         start_wild_battle(game)
         game.write("wBattleMonMoves", bytes((player_move, 0, 0, 0)))
         game.write("wBattleMonHP", b"\x00\x10")  # not at full: no Gale Wings
-        call_rom_routine(game, "AIGetEnemyMove", a=move_id(heal))
+        call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move_id(heal)))
         call_rom_routine(game, "AI_HealMovesFirst")
         assert bool(game.gb.register_file.F & 0x10) == first
 
@@ -1668,9 +1670,9 @@ def test_trainer_ai_switches_to_live_party_slot(town_state):
         game.write("wOTPartyMon1Species", first_mon)
         game.write("wOTPartyMon2Species", first_mon)
         game.write("wOTPartyMon2HP", b"\x00\x10")
-        species = bytearray(game.read("wOTPartySpecies", 7))
+        species = bytearray(game.read_raw("wOTPartySpecies", 7))  # IDs, as first_mon
         species[:3] = first_mon[:1] * 2 + b"\xff"
-        game.write("wOTPartySpecies", bytes(species))
+        game.write_raw("wOTPartySpecies", bytes(species))
         game.write("wOTPartyCount", b"\x02")
         game.write("wCurOTMon", b"\x00")
         game.write("wEnemyAccLevel", b"\x05")  # -2 Accuracy requests a switch
@@ -1681,7 +1683,7 @@ def test_trainer_ai_switches_to_live_party_slot(town_state):
         assert game.read("wEnemyIsSwitching") == b"\x01"
         call_rom_routine(game, "AI_PlanSwitch")
         assert game.read("wEnemySwitchMonIndex") == b"\x02"
-        assert game.read("wOTPartyMon2Species") == first_mon[:1]
+        assert game.read_raw("wOTPartyMon2Species") == first_mon[:1]
 
 
 def test_spikes_sets_hazard_on_opponents_side(town_state):

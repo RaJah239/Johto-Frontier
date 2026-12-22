@@ -90,9 +90,10 @@ GIFT = 0x7E
 
 
 def setup_party_mon(game, species, location):
+    """species: a 16-bit index (as the data tables hold it)."""
     mon = game.symbol("wPartyMon1")
     game.write("wPartyCount", b"\x01")
-    game.gb.memory[mon[0], mon[1]] = species
+    game.gb.memory[mon[0], mon[1]] = game.mon_id(species)
     loc = game.symbol("wPartyMon1CaughtLocation")
     game.gb.memory[loc[0], loc[1]] = location
     away = game.symbol("wPartyMon1CaughtBall")
@@ -129,8 +130,8 @@ def test_gift_has_no_home_unless_it_is_an_elm_starter():
         game.tick(60)
         mon = game.symbol("wPartyMon1")
         bank, addr = game.symbol("GetMonHomeLandmark.Starters")
-        starter = game.gb.memory[bank, addr]
-        assert starter not in (0, 0xFF)
+        starter = game.gb.memory[bank, addr] | game.gb.memory[bank, addr + 1] << 8
+        assert starter not in (0, 0xFFFF)
 
         def home(species, location):
             setup_party_mon(game, species, location)

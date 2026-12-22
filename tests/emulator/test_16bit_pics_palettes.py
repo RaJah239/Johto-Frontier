@@ -20,7 +20,8 @@ def game():
 @pytest.mark.parametrize("species", [*range(0, NUM_POKEMON + 1), EGG, 0xFF])
 def test_rom_palette_pointer(game, species):
     _, table = game.symbol("PokemonPalettes")
-    regs = game.call("GetMonROMPalettePointer", A=species, B=0x12, C=0x34, D=0x56, E=0x78)
+    id_ = species if species in (0, EGG, 0xFF) else game.mon_id(species)
+    regs = game.call("GetMonROMPalettePointer", A=id_, B=0x12, C=0x34, D=0x56, E=0x78)
     assert regs["HL"] == table + PAL_ENTRY * species
     assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (0x12, 0x34, 0x56, 0x78)
 

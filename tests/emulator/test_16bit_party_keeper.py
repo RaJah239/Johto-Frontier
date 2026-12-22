@@ -45,4 +45,4 @@ def test_sweep_skips_party_species(game, species):
         regs = game.call("PickPartyKeeperSpecies.sweep", HL=table, B=len(species),
                          writes={"wPartyCount": bytes([taken]),
                                  "wPartySpecies": bytes(party + [0xFF])})
-        assert regs["A"] == species[taken], taken
+        assert game.mon_index(regs["A"]) == species[taken], taken

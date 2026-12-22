@@ -32,7 +32,7 @@ def word(n):
 
 
 def test_store_species_index(game):
-    regs = game.call("StoreSpeciesIndex", A=MAGIKARP, HL=game.symbol("wLastKOWildSpecies")[1],
+    regs = game.call("StoreSpeciesIndex", A=game.mon_id(MAGIKARP), HL=game.symbol("wLastKOWildSpecies")[1],
                      B=0x12, C=0x34, D=0x56, E=0x78, writes={"wLastKOWildSpecies": b"\xff\xff"},
                      reads=[("wLastKOWildSpecies", 2)])
     assert regs["wLastKOWildSpecies"] == word(MAGIKARP)
@@ -45,7 +45,7 @@ def test_store_species_index(game):
 ])
 def test_compare_species_index(game, stored, same):
     hl = game.symbol("wPokepicWildSpecies")[1]
-    regs = game.call("CompareSpeciesIndex", A=MAGIKARP, HL=hl, B=0x12, C=0x34, D=0x56, E=0x78,
+    regs = game.call("CompareSpeciesIndex", A=game.mon_id(MAGIKARP), HL=hl, B=0x12, C=0x34, D=0x56, E=0x78,
                      writes={"wPokepicWildSpecies": word(stored)})
     assert regs["zero"] == same
     assert (regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == (0x12, 0x34, 0x56, 0x78, hl)
@@ -53,7 +53,7 @@ def test_compare_species_index(game, stored, same):
 
 def test_pokepic_preroll_stores_the_index(game):
     regs = game.call("PrerollWildPokepic", reads=[("wPokepicWildSpecies", 2)],
-                     writes={"wScriptVar": bytes((MAGIKARP,)), "wBattleType": b"\x00"})
+                     writes={"wScriptVar": bytes((game.mon_id(MAGIKARP),)), "wBattleType": b"\x00"})
     assert regs["wPokepicWildSpecies"] == word(MAGIKARP)
 
 
@@ -88,7 +88,7 @@ def test_grid_cells_cache_indexes(game):
 
 
 def test_palette_by_index_matches_by_id(game):
-    by_id = game.call("GetMonROMPalettePointer", A=PIKACHU)
+    by_id = game.call("GetMonROMPalettePointer", A=game.mon_id(PIKACHU))
     by_index = game.call("GetMonPalettePointerByIndex", HL=PIKACHU, D=0x12, E=0x34)
     assert by_index["HL"] == by_id["HL"]
     assert (by_index["D"], by_index["E"]) == (0x12, 0x34)

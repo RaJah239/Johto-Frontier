@@ -170,7 +170,7 @@ def test_trainer_shiny_byte_is_per_pokemon(town_state):
         stride = game.symbol("wOTPartyMon2")[1] - game.symbol("wOTPartyMon1")[1]
         for i, (species, shiny, dv) in enumerate(mons):
             mon = game.symbol("wOTPartyMon1")[1] + i * stride
-            assert game.gb.memory[bank, mon] == species
+            assert game.mon_index(game.gb.memory[bank, mon]) == species
             assert game.gb.memory[bank, base + i * stride] == (SHINY_MASK if shiny else 0)
             assert game.gb.memory[bank, base + i * stride + 1] == dv
 
@@ -190,7 +190,7 @@ def test_shiny_ball_sets_the_bit(town_state):
 def test_pokepic_preroll_rolls_the_shiny_bit(town_state, values, form):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wScriptVar", bytes((MAGIKARP,)))
+        game.write("wScriptVar", bytes((game.mon_id(MAGIKARP),)))
         game.write("wBattleType", b"\x00")
         feed_battle_random(game, values + (0x12, 0x34))
         call_rom_routine(game, "PrerollWildPokepic")

@@ -54,10 +54,10 @@ def setup_party(game):
     first = game.read("wPartyMon1Species")[0]
     mon2 = base + stride
     game.gb.memory[1, mon2:mon2 + stride] = game.gb.memory[1, base:base + stride]
-    game.gb.memory[1, mon2:mon2 + 6] = bytes((SPECIES_ID, 0, MOVE_ID, TACKLE, 0, 0))
+    game.gb.memory[1, mon2:mon2 + 6] = bytes((SPECIES_ID, 0, MOVE_ID, game.move_id(TACKLE), 0, 0))
     mon3 = base + 2 * stride
     game.gb.memory[1, mon3:mon3 + stride] = game.gb.memory[1, base:base + stride]
-    game.write("wPartyCount", bytes((3, first, SPECIES_ID, EGG, 0xFF)))
+    game.write("wPartyCount", bytes((3, game.mon_id(first), SPECIES_ID, EGG, 0xFF)))
     return stride, first
 
 
@@ -91,10 +91,10 @@ def test_pack_and_unpack_link_party(game):
     game.write("wOTPartyMons", data[mons:mons + mons_len])
     out = game.call("UnpackLinkParty", reads=[("wOTPartyCount", 1 + PARTY_LENGTH + 1),
                                                ("wOTPartyMons", 3 * stride)])
-    assert out["wOTPartyCount"][:5] == bytes((3, first, SPECIES_ID, EGG, 0xFF))
+    assert out["wOTPartyCount"][:5] == bytes((3, game.mon_id(first), SPECIES_ID, EGG, 0xFF))
     ot = out["wOTPartyMons"]
-    assert ot[stride:stride + 6] == bytes((SPECIES_ID, 0, MOVE_ID, TACKLE, 0, 0))
-    assert ot[0] == first and ot[2 * stride] == first
+    assert ot[stride:stride + 6] == bytes((SPECIES_ID, 0, MOVE_ID, game.move_id(TACKLE), 0, 0))
+    assert ot[0] == game.mon_id(first) and ot[2 * stride] == game.mon_id(first)
     assert [ot[n * stride + STATUS2] for n in range(3)] == [0, 0, 0]
     # the live party keeps its IDs
     assert game.read("wPartyMon2Species", 3) == bytes((SPECIES_ID, 0, MOVE_ID))
@@ -109,7 +109,7 @@ def test_unpack_caps_bad_count(game):
     out = game.call("UnpackLinkParty", writes={
         "wOTPartyCount": bytes((0xFE, 0, 0, 0, 0, 0, 0, 0)), "wOTPartyMons": bytes(mons)},
         reads=[("wOTPartyCount", 1 + PARTY_LENGTH + 1)])
-    assert out["wOTPartyCount"] == bytes((PARTY_LENGTH, *[PIKACHU] * PARTY_LENGTH, 0xFF))
+    assert out["wOTPartyCount"] == bytes((PARTY_LENGTH, *[game.mon_id(PIKACHU)] * PARTY_LENGTH, 0xFF))
 
 
 @pytest.mark.parametrize("received, sent, byte", [
@@ -122,6 +122,6 @@ def test_unpack_caps_bad_count(game):
     (EGG, PIKACHU, 0),
 ])
 def test_trade_check_byte(game, received, sent, byte):
-    out = game.call("GetLinkTradeCheckByte", A=received,
+    out = game.call("GetLinkTradeCheckByte", A=game.mon_id(received),
                     writes={"wPlayerTrademonSpecies": bytes((sent,))})
     assert out["B"] == byte

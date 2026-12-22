@@ -165,7 +165,7 @@ def test_level_up_move_check(game, data, routine):
         learnable = {mv for _, mv in m["learnset"]}
         other = next(mv for mv in range(1, 0xFE) if mv not in learnable)
         for move in sorted(learnable) + [other]:
-            regs = game.call(routine, A=move, writes={"wCurPartySpecies": bytes([species])})
+            regs = game.call(routine, A=game.move_id(move), writes={"wCurPartySpecies": bytes([species])})
             assert regs["carry"] == (move not in learnable), (species, move)
 
 
@@ -182,9 +182,10 @@ def test_remindable_moves(game, data, level):
                          writes={"wCurPartyMon": bytes([0]), "wPartyMon1Species": bytes([species]),
                                  "wPartyMon1Level": bytes([level]),
                                  "wPartyMon1Moves": bytes(known)})
-        got = regs["wd002"]
-        assert got[0] == len(want) and list(got[1:1 + len(want)]) == want, species
-        assert got[1 + len(want)] == 0xFF
+        raw = regs["wd002"]
+        got = [game.move_index(m) for m in raw[1:1 + len(want)]] if raw[0] == len(want) else None
+        assert got == want, species
+        assert raw[1 + len(want)] == 0xFF
 
 
 @pytest.fixture(scope="module")
@@ -222,6 +223,7 @@ def test_remindable_egg_moves(game, egg_moves):
         regs = game.call("GetRemindableEggMoves", reads=[("wd002", len(want) + 2)],
                          writes={"wCurPartyMon": bytes([0]), "wPartyMon1Species": bytes([species]),
                                  "wPartyMon1Moves": bytes(known)})
-        got = regs["wd002"]
-        assert got[0] == len(want) and list(got[1:1 + len(want)]) == want, species
-        assert got[1 + len(want)] == 0xFF
+        raw = regs["wd002"]
+        got = [game.move_index(m) for m in raw[1:1 + len(want)]] if raw[0] == len(want) else None
+        assert got == want, species
+        assert raw[1 + len(want)] == 0xFF

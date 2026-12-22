@@ -27,8 +27,8 @@ def test_overworld_mon_icon(game):
     mr_mime = species_ids()["MR__MIME"]
     icons2_bank, _ = game.symbol("MrMimeIcon")  # first icon in "Mon Icons 2"
     for species in SPECIES:
-        regs = game.call("_LoadOverworldMonIcon", A=species,
-                         writes={"wCurIcon": bytes([species])})
+        id_ = game.mon_id(species)
+        regs = game.call("_LoadOverworldMonIcon", A=id_, writes={"wCurIcon": bytes([id_])})
         assert regs["D"] << 8 | regs["E"] == word(mem, bank, table + 2 * species), species
         assert (regs["B"] == icons2_bank) == (species >= mr_mime), species
         assert regs["C"] == 8
@@ -39,7 +39,7 @@ def test_mini_species_entry(game, table):
     mem = game.gb.memory
     bank, addr = game.symbol(table)
     for species in SPECIES:
-        regs = game.call("GetMiniSpeciesEntry", A=species, D=addr >> 8, E=addr & 0xFF)
+        regs = game.call("GetMiniSpeciesEntry", A=game.mon_id(species), D=addr >> 8, E=addr & 0xFF)
         entry = addr + 3 * species
         assert regs["B"] == mem[bank, entry], species
         assert regs["D"] << 8 | regs["E"] == word(mem, bank, entry + 1), species

@@ -40,7 +40,7 @@ def entry_address(game, n):
 
 
 def find(game, species, writes):
-    return game.call("FindMonPalOverride", A=species, B=0x12, C=0x34, wram_bank=5, writes=writes)
+    return game.call("FindMonPalOverride", A=game.mon_id(species), B=0x12, C=0x34, wram_bank=5, writes=writes)
 
 
 def test_find_compares_the_high_byte(game):
@@ -74,13 +74,13 @@ def test_remove_marked_keeps_index_256(game):
 
 def test_palette_pointer_uses_the_override(game):
     writes = store(entry(300), entry(25))
-    regs = game.call("_GetMonPalettePointer", A=25, D=0x56, E=0x78, writes=writes)
+    regs = game.call("_GetMonPalettePointer", A=game.mon_id(25), D=0x56, E=0x78, writes=writes)
     assert regs["HL"] == entry_address(game, 1) + 2
-    assert (regs["A"], regs["D"], regs["E"]) == (25, 0x56, 0x78)
-    rom = game.call("GetMonROMPalettePointer", A=26)["HL"]
-    regs = game.call("_GetMonPalettePointer", A=26, D=0x56, E=0x78, writes=writes)
+    assert (regs["A"], regs["D"], regs["E"]) == (game.mon_id(25), 0x56, 0x78)
+    rom = game.call("GetMonROMPalettePointer", A=game.mon_id(26))["HL"]
+    regs = game.call("_GetMonPalettePointer", A=game.mon_id(26), D=0x56, E=0x78, writes=writes)
     assert regs["HL"] == rom
-    assert (regs["A"], regs["D"], regs["E"]) == (26, 0x56, 0x78)
+    assert (regs["A"], regs["D"], regs["E"]) == (game.mon_id(26), 0x56, 0x78)
 
 
 def test_ensure_entry_stores_the_index(game):

@@ -2,10 +2,9 @@
 ; Species and moves are stored as 16-bit indexes in ROM data and saves; RAM structs
 ; hold 8-bit IDs that the tables below map back to their indexes.
 
-; While the engine is being converted, ID16_IDENTITY makes every ID equal the low byte
-; of its index (no table lookups), so code not yet converted keeps working. The real
-; table code is still assembled and tested directly. Clear it once every site is converted.
-DEF ID16_IDENTITY EQU 1
+; ID16_IDENTITY makes every ID equal the low byte of its index (no table lookups), as
+; while the engine was being converted. It is off: IDs come from the tables.
+DEF ID16_IDENTITY EQU 0
 
 ; constants for 16-bit conversion tables:
 ; _ENTRIES: number of entries in the table; 8-bit indexes $01, $02, ..., _ENTRIES will point to table entries

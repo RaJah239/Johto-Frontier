@@ -43,7 +43,8 @@ def test_pokemon_name(game, species):
     bank, table = game.symbol("PokemonNames")
     entry = table + 10 * ((species - 1) & 0xFF)
     want = text(bytes(mem[bank, entry + i] for i in range(10)))
-    regs = game.call("GetPokemonName", writes={"wNamedObjectIndex": bytes([species])},
+    id_ = species if species in (EGG, 0xFF) else game.mon_id(species)
+    regs = game.call("GetPokemonName", writes={"wNamedObjectIndex": bytes([id_])},
                      reads=[("wStringBuffer1", 11)])
     assert text(regs["wStringBuffer1"]) == want
     if species == EGG:
@@ -53,7 +54,7 @@ def test_pokemon_name(game, species):
 def test_move_names(game):
     names, _ = strings(game, "MoveNames", 256)
     for move in list(range(1, NUM_ATTACKS + 1)) + [0]:
-        regs = game.call("GetMoveName", writes={"wNamedObjectIndex": bytes([move])},
+        regs = game.call("GetMoveName", writes={"wNamedObjectIndex": bytes([game.move_id(move)])},
                          reads=[("wStringBuffer1", 13)])
         want = (names[(move - 1) & 0xFF] + bytes([TERM]))[:13]  # 13 bytes are copied
         assert regs["wStringBuffer1"][:len(want)] == want, move
@@ -64,8 +65,8 @@ def test_get_name_move_type(game):
     names, _ = strings(game, "MoveNames", NUM_ATTACKS)
     move_name = 2
     for move in (1, 57, NUM_ATTACKS):
-        regs = game.call("GetName", writes={"wNamedObjectType": bytes([move_name]),
-                                            "wCurSpecies": bytes([move])},
+        regs = game.call("GetName", writes={"wNamedObjectType": bytes([move_name])},
+                         raw_writes={"wCurSpecies": bytes([game.move_id(move)])},
                          reads=[("wStringBuffer1", 13)])
         assert text(regs["wStringBuffer1"]) == names[move - 1]
 
@@ -89,7 +90,8 @@ def test_move_descriptions(game):
         while (c := mem[bank, ptr + len(want)]) >= 0x7F:  # printable tiles, up to a control code
             want.append(c)
         regs = game.call("PrintMoveDescription", HL=coord + 20 * 15 + 1,
-                         reads=[("wTilemap", 20 * 18)], writes={"wCurSpecies": bytes([move])})
+                         reads=[("wTilemap", 20 * 18)],
+                         raw_writes={"wCurSpecies": bytes([move if move >= 0xFE else game.move_id(move)])})
         want = bytes(want[:17])  # the first line (the row wraps after 18 tiles)
         got = regs["wTilemap"][20 * 15 + 1:20 * 15 + 1 + len(want)]
         assert got == want, move

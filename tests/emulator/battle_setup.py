@@ -49,10 +49,13 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
     menu_step is the frame granularity of the wait for the first battle menu.\n    A is pressed to get through the intro text, but not once the auto wild AI\n    has taken over (a real press would hand the battle back to the player).
     """
 
+    # the ID now: a hook cannot run the game to allocate one
+    enemy_id = None if enemy_species is None else game.mon_id(enemy_species)
+
     def on_start(_):
         game.hits.add("StartBattle")
-        if enemy_species is not None:
-            game.write("wTempWildMonSpecies", bytes((enemy_species,)))
+        if enemy_id is not None:
+            game.write_raw("wTempWildMonSpecies", bytes((enemy_id,)))
 
     if getattr(game, "_wild_start_hook", False):
         game.gb.hook_deregister(*game.symbol("StartBattle"))

@@ -108,7 +108,7 @@ def test_is_in_ability_list(game):
         for species in probes:
             if not 0 <= species <= 0xFF:
                 continue
-            regs = game.call("IsInAbilityList", A=species, HL=addr, rom_bank=bank,
+            regs = game.call("IsInAbilityList", A=game.mon_id(species), HL=addr, rom_bank=bank,
                              writes={"wNeutralizingGas": b"\0"})
             assert regs["carry"] == (species in listed), (label, species)
 
@@ -119,11 +119,12 @@ def test_is_in_far_species_list(game):
         listed = {ids[n] for n in source_list(LABELS[label], label)}
         bank, addr = game.symbol(label)
         for species in range(0, 0x100):
-            regs = game.call("IsInFarSpeciesList", A=species, B=0x12, C=0x34, D=bank, E=0x78,
+            id_ = game.mon_id(species)
+            regs = game.call("IsInFarSpeciesList", A=id_, B=0x12, C=0x34, D=bank, E=0x78,
                              HL=addr, rom_bank=1 if bank != 1 else 2)
             assert regs["carry"] == (species in listed), (label, species)
             assert (regs["A"], regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == \
-                (species, 0x12, 0x34, bank, 0x78, addr)
+                (id_, 0x12, 0x34, bank, 0x78, addr)
 
 
 def test_no_byte_search_of_species_lists():

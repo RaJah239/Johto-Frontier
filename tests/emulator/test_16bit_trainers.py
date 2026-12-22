@@ -177,8 +177,8 @@ def test_read_trainer_party_loads_every_trainer(game, trainers):
         got = []
         for i in range(count):
             mon = party[i * MON_LENGTH:(i + 1) * MON_LENGTH]
-            got.append((mon[0], mon[1] if t["kind"] & ITEM else None,
-                        tuple(mon[2:6]) if t["kind"] & MOVES else None))
+            got.append((game.mon_index(mon[0]), mon[1] if t["kind"] & ITEM else None,
+                        tuple(map(game.move_index, mon[2:6])) if t["kind"] & MOVES else None))
         want = [(m["species"], m.get("item"), tuple(m["moves"]) if "moves" in m else None) for m in t["mons"]]
         if t["kind"] & RANDOM_ORDER:
             assert Counter(got) == Counter(want), (cls, tid)
@@ -207,7 +207,9 @@ def test_random_trainer_party_comes_from_its_list(game, trainers):
                          reads=[("wOTPartyCount", 1), ("wOTPartyMon1Species", MON_LENGTH * 6)])
         assert regs["wOTPartyCount"][0] == size
         party = regs["wOTPartyMon1Species"]
-        got = [(party[i * MON_LENGTH], tuple(party[i * MON_LENGTH + 2:i * MON_LENGTH + 6])) for i in range(size)]
+        got = [(game.mon_index(party[i * MON_LENGTH]),
+                tuple(map(game.move_index, party[i * MON_LENGTH + 2:i * MON_LENGTH + 6])))
+               for i in range(size)]
         assert all(g in pool for g in got), (cls, tid)
         assert len(set(got)) == len(got) or len(set(pool)) < len(pool)
 

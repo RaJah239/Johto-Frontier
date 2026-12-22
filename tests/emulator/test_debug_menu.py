@@ -96,7 +96,9 @@ def party_mon(game, slot, field, length=1):
     size = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
     bank, address = game.symbol(f"wPartyMon1{field}")
     start = address + slot * size
-    return bytes(game.gb.memory[bank, start:start + length])
+    data = bytes(game.gb.memory[bank, start:start + length])
+    to_index = {"Species": game.mon_index, "Moves": game.move_index}.get(field)
+    return bytes(to_index(b) for b in data) if to_index else data  # indexes, not IDs
 
 
 def test_no_debug_entry_in_the_normal_rom(town_state):
