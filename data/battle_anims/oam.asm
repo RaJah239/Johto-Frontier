@@ -214,7 +214,7 @@ BattleAnimOAMData:
 	battleanimoam $00, 18, .OAMData_BulkUp  ; BATTLE_ANIM_OAMSET_BULK_UP1
 	battleanimoam $09, 18, .OAMData_BulkUp  ; BATTLE_ANIM_OAMSET_BULK_UP2
 	battleanimoam $00, 24, .OAMData_BigRing  ; BATTLE_ANIM_OAMSET_BIG_RING1
-	battleanimoam $09, 16, .OAMData_00 ; BATTLE_ANIM_OAMSET_BIG_RING2
+	battleanimoam $06, 16, .OAMData_00 ; BATTLE_ANIM_OAMSET_BIG_RING2
 	battleanimoam $00,  8, .OAMData_SmallRing  ; BATTLE_ANIM_OAMSET_SMALL_RING
 	battleanimoam $0c,  9, .OAMData_cd ; BATTLE_ANIM_OAMSET_D9
 	battleanimoam $12,  9, .OAMData_cd ; BATTLE_ANIM_OAMSET_DA
@@ -1189,25 +1189,25 @@ endr
 	dbsprite  -1,  -4, 0, 7, $02, $0
 	dbsprite  -3,  -3, 0, 7, $03, $0
 	dbsprite  -2,  -3, 0, 7, $04, $0
-	dbsprite  -3,  -2, 0, 7, $06, $0
+	dbsprite  -3,  -2, 0, 7, $05, $0
 	dbsprite   2,  -4, 0, 7, $00, X_FLIP
 	dbsprite   1,  -4, 0, 7, $01, X_FLIP
 	dbsprite   0,  -4, 0, 7, $02, X_FLIP
 	dbsprite   2,  -3, 0, 7, $03, X_FLIP
 	dbsprite   1,  -3, 0, 7, $04, X_FLIP
-	dbsprite   2,  -2, 0, 7, $06, X_FLIP
+	dbsprite   2,  -2, 0, 7, $05, X_FLIP
 	dbsprite  -3,   1, 0, 7, $00, Y_FLIP
 	dbsprite  -2,   1, 0, 7, $01, Y_FLIP
 	dbsprite  -1,   1, 0, 7, $02, Y_FLIP
 	dbsprite  -3,   0, 0, 7, $03, Y_FLIP
 	dbsprite  -2,   0, 0, 7, $04, Y_FLIP
-	dbsprite  -3,  -1, 0, 7, $06, Y_FLIP
+	dbsprite  -3,  -1, 0, 7, $05, Y_FLIP
 	dbsprite   2,   1, 0, 7, $00, X_FLIP | Y_FLIP
 	dbsprite   1,   1, 0, 7, $01, X_FLIP | Y_FLIP
 	dbsprite   0,   1, 0, 7, $02, X_FLIP | Y_FLIP
 	dbsprite   2,   0, 0, 7, $03, X_FLIP | Y_FLIP
 	dbsprite   1,   0, 0, 7, $04, X_FLIP | Y_FLIP
-	dbsprite   2,  -1, 0, 7, $06, X_FLIP | Y_FLIP
+	dbsprite   2,  -1, 0, 7, $05, X_FLIP | Y_FLIP
 
 .OAMData_SmallRing:
 	dbsprite  -2,  -2, 4, 4, $00, $0

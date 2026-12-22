@@ -60,7 +60,7 @@ AnimObjGFX:
 	anim_obj_gfx 18, AnimObjHurricaneGFX
 	anim_obj_gfx 18, AnimObjBulkUpGFX
 	anim_obj_gfx  6, AnimObjRingsGFX
-	anim_obj_gfx 13, AnimObjBigRingsGFX
+	anim_obj_gfx 10, AnimObjBigRingsGFX
 	anim_obj_gfx 24, AnimObjSwirlGFX
 	anim_obj_gfx 32, AnimObjVortexGFX
 	anim_obj_gfx  9, AnimObjSmokePuffGFX
