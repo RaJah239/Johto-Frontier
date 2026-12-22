@@ -1007,7 +1007,7 @@ wBillsPC_QuickFrames:: db
 
 wBillsPC_ApplyThemePals:: db ; used by _CGB_BillsPC
 
-	ds 2
+	ds 6 ; aligns the tiles below to 16 bytes, for GDMA (asserted in bills_pc_ui.asm)
 
 wBillsPC_Blank2bppTiles::
 ; Since we need GDMA for fast blank copy, reserve blank tiles here.

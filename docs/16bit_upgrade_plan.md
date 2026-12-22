@@ -445,6 +445,19 @@ Identity mode hid every place where an index low byte stood in for an ID. Found 
   Home made room to run `GetPokemonIndexFromID` and `GetMoveIndexFromID` in Home with no bank
   switch (34 bytes): the lap takes 391 frames, and `make benchmark`'s battle turn start and
   trainer AI decision take 6 frames, as in identity mode (7 before).
+- Speed, 2026-12-22 (`make benchmark-pc`, laps of 16 switches): 165 of the 320 icon copies
+  still missed the window, as the reads between two copies (ID allocation, now and then a
+  collection, the palette with its override search) ran past LY $40. `PCIconLoop` now makes two
+  passes: it reads every slot's species, form and palette, then copies all the icons in a tight
+  loop. `BillsPC_SafeGet2bpp` also starts a copy in VBlank (LY 144 and up: the palette
+  interrupts run from LYC 71 to the screen's end). `wBillsPC_Blank2bppTiles` and
+  `wBillsPC_ItemVWF` had drifted off their 16-byte alignment (in the identity build too), so
+  each blank slot's copy waited a frame instead of using GDMA: padding realigns them, and asserts
+  keep them aligned. Full boxes: 391 to 265 frames (327 in identity mode). Empty boxes: 337 to
+  48 frames. No ID handling changed: the
+  icon lists stay garbage-collection roots, and the copy pass allocates nothing.
+  `test_pc_box_switch.py` checks each slot's VRAM tiles against its mini (an Unown's by its form)
+  and that empty slots are blank.
 - Garbage collection also keeps the IDs outside battle: `wFollowerSpecies`, the evolution's old
   and new species, `wPokeAnimSpecies` and `wDexGridSpecies` (`wMSimSavedPlayerMon` copies a party
   mon, which is kept already). `wTempSpecies` shares its byte with `wNamedObjectIndex` and

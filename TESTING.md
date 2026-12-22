@@ -600,10 +600,14 @@ the real `Script_LoadPocketPC_Register` script and its first menu entry.
 
 The test does a full 16-box lap (plus a Left wrap) with every box empty and with
 every box full, checking `wCurBox` and that the icon list has 0 or 20 mons each
-time. The benchmark times one Right press on the box name, from
+time. `test_box_icons_reach_vram` compares each slot's icon tiles (VRAM bank 1,
+from tile $98) with the mini in ROM, an Unown's by its form, and checks that a box
+with empty slots blanks them after a full box. The benchmark times one Right press on the box name, from
 `ManageBoxes.pressed_right` to the next `ManageBoxes.loop` entry, for each of the
-16 switches. Frame-quantized, no thresholds. Full boxes are not slower than empty
-ones in the baseline: empty slots still blank their icon tiles, and the full
-per-switch spread (12-25 frames) depends on icon palette and frame phase.
-Baseline: `benchmarks/pc_box_switch.json` (empty median 21 frames, lap 338;
-full median 18.5 frames, lap 299).
+16 switches. Frame-quantized, no thresholds. `PCIconLoop` reads every slot
+first, then copies the icons, and the blank tiles use GDMA, so an empty box takes
+3 frames. The full per-switch spread (11-23 frames) depends on ID allocation,
+garbage collection and frame phase. Baseline: `benchmarks/pc_box_switch.json`
+(empty median 3 frames, lap 48; full median 17.5 frames, lap 265). Before the
+two-pass loop (2026-12-22) the laps took 337 and 391 frames; the identity build
+took 327 for full boxes.

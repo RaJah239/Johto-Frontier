@@ -492,6 +492,9 @@ SafeCopyTilemapAtOnce::
 
 BillsPC_BlankTiles:
 ; Used as input to blank a*4 tiles (mon icons typically use 4 tiles).
+	; GDMA copies need 16-byte aligned sources; otherwise each copy waits a frame
+	assert LOW(wBillsPC_Blank2bppTiles) & $f == 0
+	assert LOW(wBillsPC_ItemVWF) & $f == 0
 	ld de, wBillsPC_Blank2bppTiles
 	ld bc, 4 tiles
 .loop
@@ -557,10 +560,14 @@ _BillsPC_SetCursorMode:
 
 BillsPC_SafeGet2bpp:
 ; Only copies graphics when doing so wont interfere with hblank palette usage.
-; Otherwise, wait until next frame.
+; Otherwise, wait until next frame. The palette interrupts run from LYC 71 to
+; the end of the screen, so VBlank is safe too: a GDMA started there finishes in
+; the first lines' H-Blanks, and a request is served by the next VBlank.
 	ldh a, [rLY]
 	cp $40
 	jmp c, Get2bpp
+	cp LY_VBLANK
+	jmp nc, Get2bpp
 	call DelayFrame
 	jr BillsPC_SafeGet2bpp
 
@@ -659,50 +666,40 @@ _SetBoxIcons:
 	lb de, MONS_PER_BOX, $98
 	; fallthrough
 PCIconLoop:
-	; Don't draw mons we're holding.
-	ld a, [wBillsPC_CursorHeldBox]
-	cp b
-	jr nz, .not_holding
-	ld a, [wBillsPC_CursorHeldSlot]
-	cp c
+; Two passes: first read every slot's species, form and palette (this may
+; allocate IDs, and garbage collect), then copy all the icons. The copies must
+; start before LY $40 (BillsPC_SafeGet2bpp), so keeping the slow reads out of
+; the copy loop lets a box's icons go out in fewer frames.
+	push hl
+	push de
+	call .read_loop
+	pop de
+	pop hl
+.icon_loop
+	ld a, [hli]
+	and a
 	jr z, .blank
-.not_holding
-	call GetStorageIconMon
-	jr z, .blank
-	ld a, [wBufferMonAltSpecies]
 	ld [wCurIcon], a
-
 	push hl
 	push de
-	ld de, wBillsPC_PartyForms - wBillsPC_PartyList
+	; GetStorageIcon reads an Unown's form just before wBufferMonDVs
+	assert wBufferMonUnownForm + 1 == wBufferMonDVs
+	ld de, wBillsPC_PartyForms - wBillsPC_PartyList - 1
 	add hl, de
-	ld a, [wBufferMonUnownForm]
-	ld [hl], a
+	ld a, [hl]
+	ld [wBufferMonUnownForm], a
 	pop de
-	pop hl
-	ld a, [wCurIcon]
-
-	ld [hli], a
-	ld a, e
-	push hl
 	push de
-	push bc
+	ld a, e
 	newfarcall GetStorageIcon_a
-	pop bc
 	pop de
 	pop hl
-	call WriteIconPaletteData
-	jr .next
+	jr .icon_next
 
 .blank
-	; Fill storage species slot with a blank species.
-	xor a
-	ld [hli], a
-
 	; Blank this slot's icon tiles (tile e).
 	push hl
 	push de
-	push bc
 	ld l, e ; no-optimize hl|bc|de = a * 16 (rept)
 	ld h, 0
 rept 4
@@ -712,17 +709,50 @@ endr
 	add hl, de
 	ld a, 1
 	call BillsPC_BlankTiles
-	pop bc
 	pop de
 	pop hl
 
-.next
+.icon_next
 	ld a, e
 	add 4
 	ld e, a
+	dec d
+	jr nz, .icon_loop
+	ret
+
+.read_loop
+	; Don't draw mons we're holding.
+	ld a, [wBillsPC_CursorHeldBox]
+	cp b
+	jr nz, .not_holding
+	ld a, [wBillsPC_CursorHeldSlot]
+	cp c
+	jr z, .read_blank
+.not_holding
+	call GetStorageIconMon
+	jr z, .read_blank
+	push hl
+	push de
+	ld de, wBillsPC_PartyForms - wBillsPC_PartyList
+	add hl, de
+	ld a, [wBufferMonUnownForm]
+	ld [hl], a
+	pop de
+	pop hl
+	ld a, [wBufferMonAltSpecies]
+	ld [hli], a
+	call WriteIconPaletteData
+	jr .read_next
+
+.read_blank
+	; Fill storage species slot with a blank species.
+	xor a
+	ld [hli], a
+
+.read_next
 	inc c
 	dec d
-	jr nz, PCIconLoop
+	jr nz, .read_loop
 	ret
 
 BillsPC_GetMonPalAddr:
