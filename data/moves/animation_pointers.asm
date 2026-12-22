@@ -188,6 +188,7 @@ BattleAnimations::
 	dba BattleAnim_ShadowBall
 	dba BattleAnim_ShadowPunch
 	dba BattleAnim_ShadowSneak
+	dba BattleAnim_ShellSmash
 	dba BattleAnim_SignalBeam
 	dba BattleAnim_SilverWind
 	dba BattleAnim_Sing

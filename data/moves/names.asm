@@ -186,6 +186,7 @@ MoveNames::
 	li "Shadow Ball"
 	li "Shadow Punch"
 	li "Shadow Sneak"
+	li "Shell Smash"
 	li "Singal Beam"
 	li "Silver Wind"
 	li "Sing"

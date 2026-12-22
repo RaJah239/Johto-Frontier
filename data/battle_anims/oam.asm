@@ -256,6 +256,7 @@ BattleAnimOAMData:
 	battleanimoam $00, 20, .OAMData_MidGlow1 ; BATTLE_ANIM_OAMSET_MID_GLOW_1
 	battleanimoam $05, 16, .OAMData_MidGlow2 ; BATTLE_ANIM_OAMSET_MID_GLOW_2
 	battleanimoam $07,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_MEDIUM_HORN
+	battleanimoam $02,  8, .OAMData_WithdrawShell ; BATTLE_ANIM_OAMSET_WITHDRAW_SHELL
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS
 
 .OAMData_Stats:
@@ -1492,3 +1493,13 @@ endr
 	dbsprite  -2,   0, 4, 4, $04, $0
 	dbsprite  -1,   0, 4, 4, $05, $0
 	dbsprite   0,   0, 4, 4, $04, X_FLIP
+
+.OAMData_WithdrawShell:
+	dbsprite  -2,  -1, 0, 0, $00, $0
+	dbsprite  -1,  -1, 0, 0, $01, $0
+	dbsprite   0,  -1, 0, 0, $02, $0
+	dbsprite   1,  -1, 0, 0, $03, $0
+	dbsprite  -2,   0, 0, 0, $04, $0
+	dbsprite  -1,   0, 0, 0, $05, $0
+	dbsprite   0,   0, 0, 0, $06, $0
+	dbsprite   1,   0, 0, 0, $07, $0

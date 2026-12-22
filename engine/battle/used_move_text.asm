@@ -200,6 +200,7 @@ MoveTable: ; every move, alphabetically by name
 	dw SHADOW_BALL   ; Shadow Ball
 	dw SHADOW_PUNCH  ; Shadow Punch
 	dw SHADOW_SNEAK  ; Shadow Sneak
+	dw SHELL_SMASH   ; Shell Smash
 	dw SILVER_WIND   ; Silver Wind
 	dw SING          ; Sing
 	dw SIGNAL_BEAM   ; Singal Beam

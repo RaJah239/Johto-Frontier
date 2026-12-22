@@ -239,6 +239,7 @@
 | Normal   | Safeguard    | Other    |  ---  | ---  | 25 | Protects user's party from status conditions                         |
 | Normal   | Scary Face   | Other    |  ---  | 100% | 10 | Sharply lowers target's Speed by 2 stages                            |
 | Normal   | Screech      | Other    |  ---  | 100% | 30 | Sharply lowers target's Defense by 2 stages                          |
+| Normal   | Shell Smash  | Other    |  ---  | ---  | 15 | Lowers Def & Sp. Def by 1; raises Atk, Sp. Atk & Speed by 2          |
 | Normal   | Sing         | Other    |  ---  |  85% | 15 | Puts the target to sleep                                             |
 | Normal   | Sketch       | Other    |  ---  | ---  |  1 | Permanently learns target's last move                                |
 | Normal   | Slack Off    | Other    |  ---  | ---  |  5 | Priority: restores 30% of user's max HP                              |

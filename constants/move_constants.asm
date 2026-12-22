@@ -192,6 +192,7 @@
 	const SHADOW_BALL
 	const SHADOW_PUNCH
 	const SHADOW_SNEAK
+	const SHELL_SMASH
 	const SIGNAL_BEAM
 	const SILVER_WIND
 	const SING

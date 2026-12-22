@@ -203,6 +203,7 @@ Moves::
 	move SHADOW_BALL,  EFFECT_SP_DEF_DOWN_HIT,    90, GHOST,         SPECIAL,  100, 15,  20
 	move SHADOW_PUNCH, EFFECT_ATTACK_UP_HIT,      80, GHOST,         PHYSICAL, 100, 15,  20
 	move SHADOW_SNEAK, EFFECT_PRIORITY_HIT,       40, GHOST,         PHYSICAL, 100, 30,   0
+	move SHELL_SMASH,  EFFECT_FURY_DRIVE,          0, NORMAL,        STATUS,   100, 15,   0
 	move SIGNAL_BEAM,  EFFECT_CONFUSE_HIT,        80, BUG,           SPECIAL,  100, 15,  20
 	move SILVER_WIND,  EFFECT_ALL_UP_HIT,         60, BUG,           SPECIAL,  100, 10,  10
 	move SING,         EFFECT_SLEEP,               0, NORMAL,        STATUS,    85, 15,   0

@@ -213,6 +213,7 @@ BattleAnimFrameData:
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
+	dw .Frameset_WithdrawShell        ; BATTLE_ANIM_FRAMESET_WITHDRAW_SHELL
 	assert_table_length NUM_BATTLE_ANIM_FRAMESETS
 
 .Frameset_Berry:
@@ -1437,4 +1438,8 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET_MUSHROOM_2, 4
 	oamframe BATTLE_ANIM_OAMSET_MUSHROOM_1, 2
 	oamframe BATTLE_ANIM_OAMSET_MUSHROOM_2, 32
+	oamend
+
+.Frameset_WithdrawShell:
+	oamframe BATTLE_ANIM_OAMSET_WITHDRAW_SHELL, 8
 	oamend

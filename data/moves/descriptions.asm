@@ -190,6 +190,7 @@ MoveDescriptions::
 	dw ShadowBallDescription
 	dw ShadowPunchDescription
 	dw ShadowSneakDescription
+	dw ShellSmashDescription
 	dw SignalBeamDescription
 	dw SilverWindDescription
 	dw SingDescription
@@ -551,6 +552,10 @@ QuickAttackDescription:
 ShadowSneakDescription:
 	db   "Lets the user get"
 	line "in the first hit.@"
+
+ShellSmashDescription:
+	db   "Lowers defenses,"
+	line "raises offenses.@"
 
 TeleportDescription:
 	db   "Wild: Flee."
