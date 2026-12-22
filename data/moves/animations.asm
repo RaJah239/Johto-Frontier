@@ -2295,7 +2295,7 @@ BattleAnim_IcicleCrash:
 	anim_obj BATTLE_ANIM_OBJ_ICICLE_CRASH, 120, 250, $10
 	anim_wait 2
 	anim_sound 0, 1, SFX_KARATE_CHOP
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 128, 66, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 128, 66, $0
 	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $30, $2, $0
 	anim_obj BATTLE_ANIM_OBJ_ICE_SPLASH, 128, 66, $28
 	anim_obj BATTLE_ANIM_OBJ_ICE_SPLASH, 128, 66, $9c
@@ -2303,26 +2303,26 @@ BattleAnim_IcicleCrash:
 	anim_obj BATTLE_ANIM_OBJ_ICICLE_CRASH, 152, 250, $10
 	anim_wait 2
 	anim_sound 0, 1, SFX_KARATE_CHOP
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 120, 66, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 120, 66, $0
 	anim_obj BATTLE_ANIM_OBJ_ICE_SPLASH, 120, 66, $28
 	anim_obj BATTLE_ANIM_OBJ_ICE_SPLASH, 120, 66, $9c
 	anim_wait 4
 	anim_obj BATTLE_ANIM_OBJ_ICICLE_CRASH, 144, 250, $10
 	anim_wait 2
 	anim_sound 0, 1, SFX_KARATE_CHOP
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 152, 66, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 152, 66, $0
 	anim_obj BATTLE_ANIM_OBJ_ICE_SPLASH, 152, 66, $28
 	anim_obj BATTLE_ANIM_OBJ_ICE_SPLASH, 152, 66, $9c
 	anim_wait 4
 	anim_obj BATTLE_ANIM_OBJ_ICICLE_CRASH, 136, 250, $10
 	anim_wait 2
 	anim_sound 0, 1, SFX_KARATE_CHOP
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 144, 66, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 144, 66, $0
 	anim_obj BATTLE_ANIM_OBJ_ICE_SPLASH, 144, 66, $28
 	anim_obj BATTLE_ANIM_OBJ_ICE_SPLASH, 136, 56, $9c
 	anim_wait 6
 	anim_sound 0, 1, SFX_KARATE_CHOP
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 66, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 136, 66, $0
 	anim_obj BATTLE_ANIM_OBJ_ICE_SPLASH, 136, 66, $28
 	anim_obj BATTLE_ANIM_OBJ_ICE_SPLASH, 136, 66, $9c
 	anim_wait 32
@@ -4066,20 +4066,20 @@ BattleAnim_AquaJet:
 	anim_obj BATTLE_ANIM_OBJ_AQUA_JET_BUBBLE, 112, 67, $50
 	anim_wait 6
 	anim_obj BATTLE_ANIM_OBJ_AQUA_JET, 132, 56, $0
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 56, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 136, 56, $0
 	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 140, 56, $d0
 	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 140, 56, $50
 	anim_wait 3
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 48, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 136, 48, $0
 	anim_wait 3
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 40, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 136, 40, $0
 	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 140, 40, $d0
 	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 140, 40, $50
 	anim_wait 3
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 32, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 136, 32, $0
 	anim_wait 3
 	anim_sound 0, 1, SFX_WATER_GUN
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 24, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 136, 24, $0
 	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 140, 24, $d0
 	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 140, 24, $50
 	anim_wait 8
@@ -4930,24 +4930,24 @@ BattleAnim_Scald:
 	anim_obj ANIM_OBJ_SCALD, 64, 88, $4
 	anim_wait 4
 .loop
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 52, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 136, 52, $0
 	anim_obj ANIM_OBJ_SCALD, 64, 88, $4
 	anim_obj ANIM_OBJ_SCALD_STEAM, 120, 46, $30
 	anim_wait 1
 	anim_obj ANIM_OBJ_SCALD_STEAM, 144, 34, $30
 	anim_wait 3
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 52, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 136, 52, $0
 	anim_obj ANIM_OBJ_SCALD, 64, 88, $4
 	anim_wait 4
 	anim_loop 7, .loop
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 52, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 136, 52, $0
 	anim_obj ANIM_OBJ_SCALD_STEAM, 120, 46, $30
 	anim_wait 1
 	anim_obj ANIM_OBJ_SCALD_STEAM, 144, 34, $30
 	anim_wait 3
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 52, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 136, 52, $0
 	anim_wait 4
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 52, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 136, 52, $0
 	anim_wait 4
 	anim_obj ANIM_OBJ_SCALD_STEAM, 120, 46, $30
 	anim_wait 1
