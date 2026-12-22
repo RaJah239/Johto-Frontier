@@ -25,6 +25,11 @@ def game():
         yield game
 
 
+def loaded(game, move, data):
+    # a loaded struct's MOVE_ANIM is the move ID (the ROM entry holds the index low byte)
+    return bytes([game.move_id(move)]) + data[1:]
+
+
 @pytest.fixture(scope="module")
 def entry(game):
     bank, table = game.symbol("Moves")
@@ -35,7 +40,7 @@ def entry(game):
 def test_get_move_data_entry(game):
     bank, table = game.symbol("Moves")
     for move in MOVE_IDS:
-        regs = game.call("GetMoveDataEntry", A=move, B=0x12, C=0x34, D=0x56, E=0x78)
+        regs = game.call("GetMoveDataEntry", A=game.move_id(move), B=0x12, C=0x34, D=0x56, E=0x78)
         assert regs["HL"] == table + SIZE * (move - 1), move
         assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (0x12, 0x34, 0x56, 0x78)
 
@@ -44,10 +49,10 @@ def test_get_move_data_entry(game):
 def test_get_move_data_copies_entry(game, entry, routine):
     _, dst = game.symbol("wStringBuffer1")
     for move in MOVE_IDS:
-        regs = game.call(routine, A=move, D=dst >> 8, E=dst & 0xFF,
+        regs = game.call(routine, A=game.move_id(move), D=dst >> 8, E=dst & 0xFF,
                          writes={"wStringBuffer1": bytes([0xAA] * SIZE)},
                          reads=[("wStringBuffer1", SIZE)])
-        assert regs["wStringBuffer1"] == entry(move), (routine, move)
+        assert regs["wStringBuffer1"] == loaded(game, move, entry(move)), (routine, move)
 
 
 @pytest.mark.parametrize("routine,struct", [
@@ -64,27 +69,27 @@ def test_ai_move_struct_loads(game, entry, routine, struct):
         want = entry(move)
         if want[EFFECT] in special:
             continue
-        regs = game.call(routine, A=move, D=dst >> 8, E=dst & 0xFF,
+        regs = game.call(routine, A=game.move_id(move), D=dst >> 8, E=dst & 0xFF,
                          writes={struct: bytes([0xAA] * SIZE)}, reads=[(struct, SIZE)])
-        assert regs[struct] == want, (routine, move)
+        assert regs[struct] == loaded(game, move, want), (routine, move)
 
 
 def test_field_readers(game, entry):
     flying = entry(MOVES["FLY"])[TYPE] & TYPE_MASK
     for move in MOVE_IDS:
         e = entry(move)
-        regs = game.call("GetMoveEffect", B=move)
+        regs = game.call("GetMoveEffect", B=game.move_id(move))
         assert regs["B"] == e[EFFECT], move
-        regs = game.call("GetMovePower", B=move)
+        regs = game.call("GetMovePower", B=game.move_id(move))
         assert regs["B"] == e[POWER], move
-        regs = game.call("AI_LastTurn.MoveEffect", A=move, B=0x12, C=0x34, HL=0x9ABC)
+        regs = game.call("AI_LastTurn.MoveEffect", A=game.move_id(move), B=0x12, C=0x34, HL=0x9ABC)
         assert regs["A"] == e[EFFECT], move
         assert (regs["B"], regs["C"], regs["HL"]) == (0x12, 0x34, 0x9ABC)
-        regs = game.call("GaleWingsIsFlyingMove", A=move)
+        regs = game.call("GaleWingsIsFlyingMove", A=game.move_id(move))
         assert regs["zero"] == ((e[TYPE] & TYPE_MASK) == flying), move
-        regs = game.call("GaleWingsIsDamagingMove", A=move)
+        regs = game.call("GaleWingsIsDamagingMove", A=game.move_id(move))
         assert regs["zero"] == (e[POWER] == 0), move
-        regs = game.call("PranksterIsStatusMove", A=move, B=0x12, C=0x34)
+        regs = game.call("PranksterIsStatusMove", A=game.move_id(move), B=0x12, C=0x34)
         assert regs["zero"] == ((e[TYPE] & ~TYPE_MASK & 0xFF) == STATUS), move
         assert (regs["B"], regs["C"]) == (0x12, 0x34)
 
@@ -93,8 +98,8 @@ def test_auto_wild_move_tier_reads_move_a(game):
     """AutoWild_MoveTier takes the move in a (it used to read the power of
     whatever move ID was in b)."""
     growl, tackle = MOVES["GROWL"], MOVES["TACKLE"]
-    assert game.call("AutoWild_MoveTier", A=growl, B=tackle)["A"] == 0xFF
-    assert game.call("AutoWild_MoveTier", A=tackle, B=growl)["A"] != 0xFF
+    assert game.call("AutoWild_MoveTier", A=game.move_id(growl), B=game.move_id(tackle))["A"] == 0xFF
+    assert game.call("AutoWild_MoveTier", A=game.move_id(tackle), B=game.move_id(growl))["A"] != 0xFF
 
 
 # --- static checks --------------------------------------------------------

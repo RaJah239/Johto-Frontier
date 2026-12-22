@@ -124,8 +124,14 @@ BattleCommand_Counter:
  	ret
 
 GetMoveDataEffCmd2:
-; Copy move struct a to de.
+; Copy move struct a to de, as GetMoveData (MOVE_ANIM = the move ID a).
+	push af
 	call GetMoveDataEntry
 	ld bc, MOVE_LENGTH
 	ld a, BANK(Moves)
-	jmp FarCopyBytes
+	call FarCopyBytes
+	pop af
+	ld hl, MOVE_ANIM - MOVE_LENGTH
+	add hl, de
+	ld [hl], a
+	ret

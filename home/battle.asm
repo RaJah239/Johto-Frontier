@@ -292,10 +292,19 @@ TryDropWildItem::
 	farjp _TryDropWildItemCore
 
 AILoadMoveStruct::
-; For the AI: copy the struct of move a (an 8-bit ID) to de, as AICopyMoveStruct.
+; For the AI: copy the struct of move a (an 8-bit ID) to de, as AICopyMoveStruct;
+; its MOVE_ANIM is the ID a (the data holds its index's low byte).
+	push af
 	call GetMoveDataEntry
 	ld bc, MOVE_LENGTH
-	; fallthrough
+	call AICopyMoveStruct
+	pop af
+	push hl
+	ld hl, MOVE_ANIM - MOVE_LENGTH
+	add hl, de
+	ld [hl], a
+	pop hl
+	ret
 
 AICopyMoveStruct::
 ; For the AI: copy move struct hl (in Moves; bc = MOVE_LENGTH) to de, which is

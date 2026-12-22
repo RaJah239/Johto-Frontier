@@ -1437,10 +1437,7 @@ BattleCommand_MoveAnimNoSub:
 	xor a
 	ld [wBattleAnimParam], a
 
-	ld a, BATTLE_VARS_MOVE_ANIM
-	call GetBattleVar
-	ld e, a
-	ld d, 0
+	call GetMoveAnimIndex
 	call PlayFXAnimID
 
 	ld a, BATTLE_VARS_MOVE_ANIM
@@ -1459,10 +1456,7 @@ BattleCommand_MoveAnimNoSub:
 	call GetBattleVar
 	and TYPE_MASK
 	ld [wBattleAnimParam], a
-	ld a, BATTLE_VARS_MOVE_ANIM
-	call GetBattleVar
-	ld e, a
-	ld d, 0
+	call GetMoveAnimIndex
 	jmp PlayFXAnimID
 
 .alternate_anim
@@ -1473,10 +1467,7 @@ BattleCommand_MoveAnimNoSub:
 	ld a, [de]
 	cp 1
 	push af
-	ld a, BATTLE_VARS_MOVE_ANIM
-	call GetBattleVar
-	ld e, a
-	ld d, 0
+	call GetMoveAnimIndex
 	pop af
 	jmp z, PlayFXAnimID
 	xor a
@@ -1501,10 +1492,7 @@ BattleCommand_StatUpDownAnim:
 	ld [wNumHits], a
 	xor a
 	ld [wBattleAnimParam], a
-	ld a, BATTLE_VARS_MOVE_ANIM
-	call GetBattleVar
-	ld e, a
-	ld d, 0
+	call GetMoveAnimIndex
 	jmp PlayFXAnimID
 
 BattleCommand_SwitchTurn:
@@ -6765,11 +6753,29 @@ BattleCommand_ClearText:
 	text_end
 
 GetMoveData:
-; Copy move struct a to de.
+; Copy move struct a to de. Its MOVE_ANIM is the move's ID a (the data holds
+; its index's low byte).
+	push af
 	call GetMoveDataEntry
 	ld bc, MOVE_LENGTH
 	ld a, BANK(Moves)
-	jmp FarCopyBytes
+	call FarCopyBytes
+	pop af
+	ld hl, MOVE_ANIM - MOVE_LENGTH
+	add hl, de
+	ld [hl], a
+	ret
+
+GetMoveAnimIndex:
+; de = the current move's battle animation (its 16-bit index); preserves bc, hl
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
+	push hl
+	call GetMoveIndexFromID
+	ld d, h
+	ld e, l
+	pop hl
+	ret
 
 DisappearUser:
 	farjp _DisappearUser
