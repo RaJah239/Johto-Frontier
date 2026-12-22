@@ -34,6 +34,7 @@ LinkCommunications:
 Gen2ToGen2LinkComms:
 	call ClearLinkData
 	call Link_PrepPartyData_Gen2
+	newfarcall PackLinkParty
 	call FixDataForLinkTransfer
 	call CheckLinkTimeout_Gen2
 	ld a, [wScriptVar]
@@ -248,6 +249,7 @@ Gen2ToGen2LinkComms:
 	ld de, wOTPartyMons
 	ld bc, wOTPartyDataEnd - wOTPartyMons
 	call CopyBytes
+	newfarcall UnpackLinkParty
 
 	ld e, MUSIC_NONE
 	call PlayMusic
@@ -1213,7 +1215,6 @@ LinkTrade:
 	add hl, bc
 	ld a, [hl]
 	ld [wPlayerTrademonSpecies], a
-	push af
 ; OT name
 	ld a, [wCurTradePartyMon]
 	ld hl, wPartyMonOTs
@@ -1269,6 +1270,8 @@ LinkTrade:
 	add hl, bc
 	ld a, [hl]
 	ld [wOTTrademonSpecies], a
+	newfarcall GetLinkTradeCheckByte
+	push bc
 ; OT name
 	ld a, [wCurOTTradePartyMon]
 	ld hl, wOTPartyMonOTs
@@ -1381,25 +1384,11 @@ LinkTrade:
 ; byte depending on that. Presumably this would've been some prevention against
 ; illicit trade machines, but it doesn't seem like a very effective one.
 ; Removing this code breaks link compatibility with the vanilla gen2 games, but
-; has otherwise no consequence.
-	ld b, 1
-	pop af
-	ld c, a
-	cp MEW
-	jr z, .send_checkbyte
-	ld a, [wCurPartySpecies]
-	cp MEW
-	jr z, .send_checkbyte
-	ld b, 2
-	ld a, c
-	cp CELEBI
-	jr z, .send_checkbyte
-	ld a, [wCurPartySpecies]
-	cp CELEBI
-	jr z, .send_checkbyte
+; has otherwise no consequence. GetLinkTradeCheckByte worked it out before the
+; trade, while both species IDs were still valid.
+	pop bc
 
 ; Send the byte in a loop until the desired byte has been received.
-	ld b, 0
 .send_checkbyte
 	ld a, b
 	ld [wPlayerLinkAction], a

@@ -820,3 +820,4 @@ INCLUDE "engine/16/table_functions.asm"
 SECTION "Stored Mon Indexes", ROMX
 
 INCLUDE "engine/pokemon/stored_indexes.asm"
+INCLUDE "engine/link/link_indexes.asm" ; calls PackMonIndexes and UnpackMonIndexes
