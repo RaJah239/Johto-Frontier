@@ -1177,7 +1177,6 @@ BattleAnimFrameData:
 
 .Frameset_b9:
 	oamframe BATTLE_ANIM_OAMSET_1B,  20
-	oamframe BATTLE_ANIM_OAMSET_B5,  10
 	oamrestart
 
 .Frameset_be:
