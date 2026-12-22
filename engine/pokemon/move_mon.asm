@@ -1155,7 +1155,7 @@ RollWildShininess::
 	push de
 	push bc
 	ld hl, wDexTrackerSpecies
-	cp [hl]
+	newfarcall CompareSpeciesIndex
 	ld hl, SHINY_NUMERATOR
 	jr nz, RollShininess.got_numerator
 	ld c, MOD_DEX_TRACKER + 1

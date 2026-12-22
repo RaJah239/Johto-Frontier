@@ -2950,7 +2950,7 @@ wStartMenuOrderSaved:: ds (NUM_START_MENU_SLOTS + 1) / 2
 
 ; Shininess and DVs rolled for the pokepic of a wild mon about to be battled
 ; (PrerollWildPokepic); its battle uses them. 0: none.
-wPokepicWildSpecies:: db
+wPokepicWildSpecies:: dw ; 16-bit index
 wPokepicWildForm:: db ; SHINY_MASK or 0; must precede wPokepicWildDVs (CheckShininess)
 wPokepicWildDVs:: dw
 wPokepicShiny:: db
@@ -2962,13 +2962,13 @@ wFollowerPickupSteps:: db
 wModsOwned:: ds MOD_BYTES ; per MOD_*, a bit: the player has the mod
 wModSlots:: ds MAX_MOD_SLOTS ; per slot: the MOD_* equipped there + 1, or 0 (empty)
 ; the Dex Tracker mod's chain: the wild species KO'd (0: none) and its KOs
-wDexTrackerSpecies:: db
+wDexTrackerSpecies:: dw ; 16-bit index
 wDexTrackerChain:: db ; up to DEX_TRACKER_MAX_CHAIN
-wLastKOWildSpecies:: db ; last wild species KO'd (0: none), used by Dex Lock
+wLastKOWildSpecies:: dw ; 16-bit index of the last wild species KO'd (0: none), for Dex Lock
 ; a flag per 16-bit species index - 1 (wPokedexSeen is in "Party": bank 1 too)
 wPokedexCaught:: flag_array MAX_DEX_ORDER_LENGTH
 wEndPokedexCaught::
-	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 10 - MOD_BYTES - MAX_MOD_SLOTS - (MAX_DEX_ORDER_LENGTH + 7) / 8
+	ds 128 - (NUM_START_MENU_SLOTS + 1) / 2 - 13 - MOD_BYTES - MAX_MOD_SLOTS - (MAX_DEX_ORDER_LENGTH + 7) / 8
 
 wCelebiEvent::
 ; bit 2: forest is restless

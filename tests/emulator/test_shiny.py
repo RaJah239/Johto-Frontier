@@ -194,7 +194,7 @@ def test_pokepic_preroll_rolls_the_shiny_bit(town_state, values, form):
         game.write("wBattleType", b"\x00")
         feed_battle_random(game, values + (0x12, 0x34))
         call_rom_routine(game, "PrerollWildPokepic")
-        assert game.read("wPokepicWildSpecies")[0] == MAGIKARP
+        assert game.read("wPokepicWildSpecies", 2) == bytes((MAGIKARP, 0))
         assert game.read("wPokepicWildForm")[0] == form
 
 

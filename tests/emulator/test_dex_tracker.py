@@ -38,11 +38,13 @@ DIGIT_0 = 0xF6
 
 
 def chain(game):
-    return tuple(game.read("wDexTrackerSpecies", 2))
+    """(the chained species' 16-bit index, its KOs)"""
+    data = game.read("wDexTrackerSpecies", 3)
+    return int.from_bytes(data[:2], "little"), data[2]
 
 
-def set_chain(game, species, kos):
-    game.write("wDexTrackerSpecies", bytes((species, kos)))
+def set_chain(game, index, kos):
+    game.write("wDexTrackerSpecies", index.to_bytes(2, "little") + bytes((kos,)))
 
 
 def ko(game, species):
@@ -156,6 +158,20 @@ def test_a_real_wild_ko_starts_a_chain(town_state):
         game.tick(2)
         assert chain(game) == (species, 1)
 
+
+def test_chain_compares_the_whole_index(town_state):
+    # regression: the chain held an 8-bit ID; an index sharing Magikarp's low
+    # byte must not count as Magikarp
+    other = 0x100 | MAGIKARP
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wModSlots", bytes((TRACKER, 0, 0)))
+        set_chain(game, other, 10)
+        ko(game, MAGIKARP)
+        assert chain(game) == (MAGIKARP, 1)
+        assert game.read("wLastKOWildSpecies", 2) == bytes((MAGIKARP, 0))
+        set_chain(game, other, MAX_CHAIN)
+        assert_numerator(game, MAGIKARP, 16)
 
 def move_to_start_entry(game, entry):
     entries = visible_entries(game)

@@ -296,3 +296,45 @@ FarIsCurSpeciesAtHL::
 	rst Bankswitch
 	pop bc
 	ret
+
+PUSHS
+SECTION "Species Index Words", ROMX
+
+; Saved species fields hold the species' 16-bit index (little-endian; 0: none),
+; never its 8-bit ID. From other banks, call these with newfarcall.
+
+StoreSpeciesIndex::
+; [hl] = species ID a's 16-bit index. Preserves bc, de, hl.
+	push hl
+	push de
+	ld d, h
+	ld e, l
+	call GetPokemonIndexFromID
+	ld a, l
+	ld [de], a
+	inc de
+	ld a, h
+	ld [de], a
+	pop de
+	pop hl
+	ret
+
+CompareSpeciesIndex::
+; z if species ID a's 16-bit index is the word at hl. Preserves bc, de, hl.
+	push hl
+	push de
+	ld d, h
+	ld e, l
+	call GetPokemonIndexFromID
+	ld a, [de]
+	cp l
+	jr nz, .done
+	inc de
+	ld a, [de]
+	cp h
+.done
+	pop de
+	pop hl
+	ret
+
+POPS

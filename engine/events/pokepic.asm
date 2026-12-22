@@ -57,7 +57,8 @@ PrerollWildPokepic::
 ; shininess and DVs now, as its battle would, so the picture shows whether
 ; it's shiny. LoadEnemyMon then uses them. Species in wScriptVar.
 	ld a, [wScriptVar]
-	ld [wPokepicWildSpecies], a
+	ld hl, wPokepicWildSpecies
+	newfarcall StoreSpeciesIndex
 	ld a, [wBattleType]
 	cp BATTLETYPE_FORCESHINY
 	ld a, SHINY_MASK

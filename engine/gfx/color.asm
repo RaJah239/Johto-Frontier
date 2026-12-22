@@ -16,9 +16,9 @@ LoadPokepicPalette:
 	ld [hl], 0
 	and a
 	jr nz, .shiny
-	ld a, [wPokepicWildSpecies]
-	ld hl, wCurPartySpecies
-	cp [hl]
+	ld a, [wCurPartySpecies]
+	ld hl, wPokepicWildSpecies
+	newfarcall CompareSpeciesIndex
 	jr nz, LoadPokemonPalette
 	push de
 	ld bc, wPokepicWildDVs

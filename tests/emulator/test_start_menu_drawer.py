@@ -300,7 +300,7 @@ def test_bug_contest_hud_layout(town_state):
         unlock_all(game, with_mods=True)
         game.write("wOptions2", bytes((game.read("wOptions2")[0] | HARD_MODE_BIT,)))
         game.write("wModSlots", bytes((TRACKER, 0, 0)))
-        game.write("wDexTrackerSpecies", bytes((0x54, 15)))  # Magikarp x15
+        game.write("wDexTrackerSpecies", bytes((0x54, 0, 15)))  # Magikarp x15
         game.write("wParkBallsRemaining", bytes((17,)))
         game.write("wContestMon", bytes((0x0A,)))  # Caterpie
         game.write("wContestMonLevel", bytes((14,)))

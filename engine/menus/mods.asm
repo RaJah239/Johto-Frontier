@@ -694,7 +694,7 @@ AmbrosiaAfterBattle::
 
 ; ---------------------------------------------------------------- the Dex Tracker
 
-	assert wDexTrackerChain == wDexTrackerSpecies + 1
+	assert wDexTrackerChain == wDexTrackerSpecies + 2
 
 StartMenu_ModsMenu::
 ; ModsMenu from the start menu. Return c = 6 (StartMenu's .ReturnRedraw, which
@@ -728,7 +728,20 @@ DexTracker_EndIfUnequipped:
 	ret nz
 	xor a
 	ld [wDexTrackerSpecies], a
+	ld [wDexTrackerSpecies + 1], a
 	ld [wDexTrackerChain], a
+	ret
+
+DexTracker_GetSpecies:
+; a = the chained species' ID, z if there is no chain. Preserves bc, de.
+	ld hl, wDexTrackerSpecies
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	or h
+	ret z
+	call GetPokemonIDFromIndex
+	and a
 	ret
 
 DexTrackerKO::
@@ -736,19 +749,23 @@ DexTrackerKO::
 ; Dex Tracker, a KO of the chained species adds to the chain (up to
 ; DEX_TRACKER_MAX_CHAIN), and any other species starts a new chain.
 	ld a, [wTempEnemyMonSpecies]
-	ld [wLastKOWildSpecies], a
+	ld hl, wLastKOWildSpecies
+	newfarcall StoreSpeciesIndex
 	ld a, MOD_DEX_TRACKER
 	call CheckMod
 	ret z
 	ld hl, wDexTrackerSpecies
 	ld a, [wTempEnemyMonSpecies]
-	cp [hl]
-	ld [hli], a
+	newfarcall CompareSpeciesIndex
+	ld a, [wTempEnemyMonSpecies]
 	jr z, .same
+	newfarcall StoreSpeciesIndex
+	ld hl, wDexTrackerChain
 	ld [hl], 1
 	ret
 
 .same
+	ld hl, wDexTrackerChain
 	ld a, [hl]
 	cp DEX_TRACKER_MAX_CHAIN
 	ret nc
@@ -800,8 +817,7 @@ DexTracker_PrepareBox::
 	call CheckMod
 	jr z, .give_back
 	call DexTracker_LoadBar
-	ld a, [wDexTrackerSpecies]
-	and a
+	call DexTracker_GetSpecies
 	jr z, .give_back ; no chain yet: no mini, the bar in the text palette
 	ld hl, vTiles1 tile (DEX_TRACKER_ICON_TILE - $80)
 	newfarcall LoadDexTrackerMini
@@ -838,7 +854,7 @@ DexTracker_PrepareBox::
 .same
 	pop af
 	ldh [rSVBK], a
-	ld a, [wDexTrackerSpecies]
+	call DexTracker_GetSpecies
 	newfarcall LoadDexTrackerPalette
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
@@ -1061,8 +1077,9 @@ DexTracker_DrawBox::
 	lb bc, PRINTNUM_LEFTALIGN | 1, 2
 	call PrintNum
 .mini
-	ld a, [wDexTrackerSpecies]
-	and a
+	ld hl, wDexTrackerSpecies
+	ld a, [hli]
+	or [hl]
 	ret z
 	hlcoord DEX_TRACKER_BOX_X + 1, DEX_TRACKER_BOX_Y + 1
 	call DexTracker_OffsetContestY

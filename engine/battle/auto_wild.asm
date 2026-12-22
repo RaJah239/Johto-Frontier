@@ -39,12 +39,13 @@ AutoWild_BattleStart::
 	ld a, MOD_DEX_LOCK
 	newfarcall CheckMod
 	jr z, .check_option
-	ld a, [wLastKOWildSpecies]
-	and a
+	ld hl, wLastKOWildSpecies
+	ld a, [hli]
+	or [hl]
 	jr z, .arm_run
-	ld b, a
+	dec hl
 	ld a, [wTempEnemyMonSpecies]
-	cp b
+	newfarcall CompareSpeciesIndex
 	jr z, .arm_fight
 .arm_run
 	ld a, AUTOWILD_RUN

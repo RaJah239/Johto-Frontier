@@ -1124,7 +1124,7 @@ def test_dex_lock_runs_when_no_prior_ko_and_overrides_options(town_state, option
         equip_dex_lock(game)
         game.write("wPartyMon1Moves", bytes((TACKLE, 0, 0, 0)))
         game.write("wPartyMon1PP", bytes((10, 0, 0, 0)))
-        game.write("wLastKOWildSpecies", b"\x00")
+        game.write("wLastKOWildSpecies", b"\x00\x00")
         if options_mode == "auto":
             game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
             game.write("wAutoWildRun", b"\x00")
@@ -1148,13 +1148,13 @@ def test_dex_lock_auto_kos_last_ko_species_and_runs_from_other(town_state):
         game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
         game.press("a", MENU_PRESS_FRAMES, 30)  # Tackle
         game.until(lambda: game.read("wBattleMode") == b"\x00", limit=6000, button="a")
-        assert game.read("wLastKOWildSpecies")[0] == VULPIX
+        assert game.read("wLastKOWildSpecies", 2) == bytes((VULPIX, 0))
 
         # Equip Dex Lock and set Options to Wild = Run to confirm Dex Lock overrides Options
         game.load_state(town_state)
         game.write("wPartyMon1Moves", bytes((TACKLE, 0, 0, 0)))
         game.write("wPartyMon1PP", bytes((10, 0, 0, 0)))
-        game.write("wLastKOWildSpecies", bytes((VULPIX,)))
+        game.write("wLastKOWildSpecies", bytes((VULPIX, 0)))
         equip_dex_lock(game, slot=3)
         game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
         game.write("wAutoWildRun", b"\x01")
@@ -1186,7 +1186,7 @@ def test_dex_lock_goes_manual_on_shiny(town_state, species):
         equip_dex_lock(game)
         game.write("wPartyMon1Moves", bytes((TACKLE, 0, 0, 0)))
         game.write("wPartyMon1PP", bytes((10, 0, 0, 0)))
-        game.write("wLastKOWildSpecies", bytes((VULPIX,)))
+        game.write("wLastKOWildSpecies", bytes((VULPIX, 0)))
         game.gb.hook_register(*game.symbol("BattleStartMessage"),
                               lambda _: game.write("wEnemyMonUnownForm", b"\x80"), None)
         start_wild_battle(game, enemy_species=species, menu_step=3)
@@ -1203,7 +1203,7 @@ def test_dex_lock_goes_manual_on_button_press(town_state):
         equip_dex_lock(game)
         game.write("wPartyMon1Moves", bytes((TACKLE, 0, 0, 0)))
         game.write("wPartyMon1PP", bytes((10, 0, 0, 0)))
-        game.write("wLastKOWildSpecies", bytes((VULPIX,)))
+        game.write("wLastKOWildSpecies", bytes((VULPIX, 0)))
         start_wild_battle(game, enemy_species=MAGIKARP, menu_step=3)
         game.until(lambda: game.read("wInputType") == b"\xff", limit=120, step=1)
         game.press("b", 6, 0)
@@ -1218,7 +1218,7 @@ def test_dex_lock_unequipped_does_not_activate(town_state):
         game.load_state(town_state)
         own_mods(game, 1 << MOD_DEX_LOCK)
         game.write("wModSlots", bytes(4))
-        game.write("wLastKOWildSpecies", bytes((VULPIX,)))
+        game.write("wLastKOWildSpecies", bytes((VULPIX, 0)))
         start_wild_battle(game, enemy_species=VULPIX, menu_step=3)
         assert game.read("wAutoWildActive") == b"\x00"
         assert game.read("wInputType") == b"\x00"

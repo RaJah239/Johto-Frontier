@@ -5829,12 +5829,15 @@ endr
 ; Shininess and DVs already rolled for the pokepic shown before this battle
 ; (so the picture showed whether it's shiny): use them. Used up either way.
 	ld hl, wPokepicWildSpecies
-	ld a, [hl]
-	ld [hl], 0
-	and a
+	ld a, [hli]
+	or [hl]
 	jr z, .no_pokepic_dvs
-	ld hl, wTempEnemyMonSpecies
-	cp [hl]
+	dec hl
+	ld a, [wTempEnemyMonSpecies]
+	newfarcall CompareSpeciesIndex
+	ld [hl], 0 ; used up (ld leaves the flags alone)
+	inc hl
+	ld [hl], 0
 	jr nz, .no_pokepic_dvs
 	ld a, [wPokepicWildForm]
 	ld [wEnemyMonUnownForm], a
