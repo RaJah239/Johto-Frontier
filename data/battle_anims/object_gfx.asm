@@ -18,8 +18,8 @@ AnimObjGFX:
 	anim_obj_gfx  9, AnimObjExplosionGFX
 	anim_obj_gfx 19, AnimObjRocksGFX
 	anim_obj_gfx  6, AnimObjIceGFX
-	anim_obj_gfx 10, AnimObjPokeBallGFX
-	anim_obj_gfx 10, AnimObjPokeBallBGGFX
+	anim_obj_gfx  8, AnimObjPokeBallGFX
+	anim_obj_gfx  8, AnimObjPokeBallBGGFX
 	anim_obj_gfx  9, AnimObjPoisonGFX
 	anim_obj_gfx 13, AnimObjBubbleGFX
 	anim_obj_gfx 16, AnimObjNoiseGFX

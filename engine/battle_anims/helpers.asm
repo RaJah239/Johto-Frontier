@@ -130,7 +130,7 @@ LoadBattleAnimGFX:
 	pop bc
 	ret
 
-DEF BATTLE_BALL_TILES EQU 10
+DEF BATTLE_BALL_TILES EQU 8
 
 LoadBattleBall:
 ; The thrown ball looks like the ball item's icon in the Bag: its own graphics
