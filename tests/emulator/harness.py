@@ -3,6 +3,7 @@
 import os
 import functools
 import re
+import threading
 from io import BytesIO
 from pathlib import Path
 
@@ -45,16 +46,82 @@ MOVE_FIELDS = {
 WINDOW_STACK_LOG = os.environ.get("JA_WINDOW_STACK_LOG")
 
 
+class LinkCable:
+    """A link cable between two Games, each run in its own thread (see link_games).
+
+    PyBoy's serial_shared_memory: each side writes the byte it sends into its slot,
+    both meet at a barrier, then each reads the other's slot. A Game waits there
+    until the other reaches the same transfer, as if one clocked the other. Save
+    states cannot be taken or loaded while linked."""
+
+    def __init__(self, timeout=120):
+        self.slots = bytearray(2)
+        self.barrier = threading.Barrier(2, timeout=timeout)
+        self.connected = True
+
+    def write(self, slot, value):
+        self.slots[slot] = value
+
+    def read(self, slot):
+        return self.slots[slot] if self.connected else 0xFF
+
+    def synchronize(self):
+        if not self.connected:
+            return
+        try:
+            self.barrier.wait()
+        except threading.BrokenBarrierError:
+            self.connected = False  # the other side stopped: carry on unplugged
+
+    def unplug(self):
+        self.connected = False
+        self.barrier.abort()
+
+
+def link_games(*drivers, rom=ROM, carts=(None, None), timeout=600):
+    """Run two linked Games, each in its own thread: drivers[i](game) drives side i.
+
+    carts gives each side's (ram, rtc) or None. Returns each driver's result, and
+    raises the first error (the cable is unplugged so the other side cannot wait
+    forever)."""
+    cable = LinkCable()
+    results, errors = [None, None], [None, None]
+
+    def run(side):
+        try:
+            cart = carts[side] or (None, None)
+            with Game(rom, ram=cart[0], rtc=cart[1], link=cable) as game:
+                results[side] = drivers[side](game)
+        except BaseException as error:  # noqa: B036 (re-raised in the main thread)
+            errors[side] = error
+            cable.unplug()
+
+    threads = [threading.Thread(target=run, args=(side,), daemon=True) for side in (0, 1)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout)
+    if any(thread.is_alive() for thread in threads):
+        cable.unplug()
+        raise AssertionError("a linked game did not finish")
+    for error in errors:
+        if error is not None:
+            raise error
+    return results
+
+
 class Game:
-    def __init__(self, rom=ROM, *, ram=None, rtc=None):
+    def __init__(self, rom=ROM, *, ram=None, rtc=None, link=None):
         self.rom = Path(rom)
         # A stream prevents PyBoy from reading or creating adjacent personal saves.
+        # A link (LinkCable) connects the serial port to another Game's.
         self.gb = PyBoy(BytesIO(self.rom.read_bytes()),
                         symbols=str(self.rom.with_suffix(".sym")),
                         ram_file=BytesIO(ram) if ram is not None else None,
                         rtc_file=BytesIO(rtc) if rtc is not None else None,
                         window="null", cgb=True, fast_mode=False,
-                        log_level="ERROR")
+                        log_level="ERROR", serial_shared_memory=link,
+                        serial_interrupt_based=link is not None)
         self.gb.set_emulation_speed(0)
         self.hits = set()
         self._identity = None

@@ -396,8 +396,25 @@ Move Dex (a word list of every move index, `SCROLLINGMENU_ITEMS_MOVE_INDEX`) to
 `PLACEHOLDER_MOVE_256`, checks the cancel row and the wrap both ways and Left/Right paging;
 `test_debug_menu.py` steps the Give #mon move rows (big-endian words) to 256 and back, and gives a
 mon `FakeMove256` with its PP. The Move Dex's scroll position never passes 255 in the debug ROM
-(252 at most): the high byte stays 0 in tests, though the entry position does carry past 255. Not tested: a
-real two-game link, trade evolution, the Pokédex and PC screens drawn.
+(252 at most): the high byte stays 0 in tests, though the entry position does carry past 255. Not tested: the
+Pokédex and PC screens drawn. A real two-game link and trade evolution: see Link trade below.
+
+## Link trade (two linked games)
+
+`tests/emulator/test_link_trade.py` (part of `make test`; debug ROM) runs a real Cable Club
+trade between two games. `harness.link_games(drive_a, drive_b, rom=, carts=)` runs two `Game`s,
+each in its own thread, joined by a `LinkCable`: PyBoy's `serial_shared_memory` hook (byte-wise,
+`serial_interrupt_based`), where each side's transfer waits at a barrier for the other's, as if
+one clocked the other. Linked games cannot take or load save states, so each side is prepared
+unlinked (a new game, `givepoke`, a warp to the receptionist, a quick-save) and handed over as
+cartridge RAM. Game A holds `PLACEHOLDER_256` (with `FakeMove256`) and a Porygon holding an
+Up-Grade; game B gives out 60 species and 60 move IDs first, so the ID tables differ. Through
+the real receptionist (who saves), the Trade Center console and the trade menus, A trades 256
+for B's Mewtwo, then Porygon for B's Ditto, which evolves into Porygon2 on B's side. Each party
+is checked by index (species, item, moves) after each trade and after reloading the save the
+trade made. A failing side unplugs the cable, so the other cannot wait forever. The test takes
+about three minutes. Not covered: link battles (Colosseum), mail, leaving the Trade Center,
+and a trade with the release ROM.
 
 ## Facility regression
 

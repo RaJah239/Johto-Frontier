@@ -292,7 +292,9 @@ Gate: Phase 0 script reports no unconverted sites.
 | Remaining compares | `cp UNOWN` → `IsUnown` (home, keeps a); `cp MAGIKARP/PIKACHU/SHUCKLE/MEWTWO` → `cpspecies`; follower interactions and `.Starters`, and `BattleMusic_Legendaries`, hold `dw` indexes. Base data's first byte is `base_species` (`db LOW(\1)`): `GetBaseData` overwrites it with the ID, and `tools/content_tools.py` checks it |
 | Audit | `tools/16bit_audit.py --check` reports 0. It now accepts `HIGH()`/`LOW()` halves, which are 16-bit compares in parts |
 
-Not tested: a real two-game link (no link harness); the pack/unpack routines and check byte are unit-tested in `test_16bit_link.py`.
+The pack/unpack routines and check byte are unit-tested in `test_16bit_link.py`. A real two-game
+link trade (two linked emulators, `harness.link_games`) is tested in `test_link_trade.py`: a
+placeholder past 255 traded between games whose ID tables differ, and a trade evolution.
 
 ## Phase 7: Above-255 proof and final suite
 
@@ -337,7 +339,7 @@ debug placeholders (`PLACEHOLDER_256` with `FakeMove256` in the box and in battl
 issue. The play-test found that Debug Basics stored move indexes with `loadmem`; it now stores
 IDs, and `tools/16bit_audit.py --check` (now in the suite, `test_16bit_audit.py`) flags
 `loadmem` with a species or move constant. Steps 1 to 4 are done (the placeholders are
-debug-only). Still untested: a real two-game link and trade evolution.
+debug-only). A real two-game link trade and trade evolution are tested since (test_link_trade.py).
 
 ## Road past 255 species (2026-12-21)
 
