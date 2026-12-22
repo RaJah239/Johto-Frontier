@@ -74,6 +74,8 @@ PokemonPicPointers::
  	dba JoltikBackpic
  	dba GalvantulaFrontpic
  	dba GalvantulaBackpic
+ 	dba PidgeyFrontpic
+ 	dba PidgeyBackpic
  	dba PidgeottoFrontpic
  	dba PidgeottoBackpic
  	dba PidgeotFrontpic

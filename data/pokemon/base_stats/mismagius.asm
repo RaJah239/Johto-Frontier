@@ -1,4 +1,4 @@
-	base_species MISMAGIUS ; 212
+	base_species MISMAGIUS ; 213
 
 	db  60,  50,  60, 105, 130, 100 ; 505 BST
 	evs  1,   0,   1,   2,   3,   2

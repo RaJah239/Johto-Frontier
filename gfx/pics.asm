@@ -772,3 +772,8 @@ CharmanderBackpic:   INCBIN "gfx/pokemon/charmander/back.2bpp.lz"
 SECTION "Pics Squirtle", ROMX
 SquirtleFrontpic:    INCBIN "gfx/pokemon/squirtle/front.animated.2bpp.lz"
 SquirtleBackpic:     INCBIN "gfx/pokemon/squirtle/back.2bpp.lz"
+
+
+SECTION "Pics Pidgey", ROMX
+PidgeyFrontpic:      INCBIN "gfx/pokemon/pidgey/front.animated.2bpp.lz"
+PidgeyBackpic:       INCBIN "gfx/pokemon/pidgey/back.2bpp.lz"

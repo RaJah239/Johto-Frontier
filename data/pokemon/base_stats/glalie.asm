@@ -1,4 +1,4 @@
-	base_species GLALIE ; 193
+	base_species GLALIE ; 194
 
 	db  80, 105,  75, 100, 105,  40 ; 505 BST
 	evs  1,   2,   1,   2,   2,   2

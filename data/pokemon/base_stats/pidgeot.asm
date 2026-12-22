@@ -1,4 +1,4 @@
-	base_species PIDGEOT ; 34
+	base_species PIDGEOT ; 35
 
 	db  83,  66,  75, 121, 120,  70 ; 535 BST
 	evs  1,   1,   1,   3,   3,   1

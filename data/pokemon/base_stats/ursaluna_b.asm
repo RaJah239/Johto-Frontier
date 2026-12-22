@@ -1,4 +1,4 @@
-	base_species URSALUNA_B ; 62
+	base_species URSALUNA_B ; 63
 
 	db 113,  70, 120,  52, 135,  65 ; 555 BST
 	evs  2,   1,   3,   0,   3,   1

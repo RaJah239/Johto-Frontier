@@ -167,6 +167,7 @@ AlphabeticalPokedexOrder:
 	dw PHANPY
 	dw PIDGEOT
 	dw PIDGEOTTO
+	dw PIDGEY
 	dw PIKACHU
 	dw PILOSWINE
 	dw POLITOED

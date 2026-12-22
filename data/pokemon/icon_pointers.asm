@@ -37,6 +37,7 @@ IconPointers:
 	dw LopunnyIcon
 	dw JoltikIcon
 	dw GalvantulaIcon
+	dw PidgeyIcon
 	dw PidgeottoIcon
 	dw PidgeotIcon
 	dw SpinarakIcon

@@ -34,6 +34,7 @@ EvosAttacksPointers::
 	dw LopunnyEvosAttacks
 	dw JoltikEvosAttacks
 	dw GalvantulaEvosAttacks
+	dw PidgeyEvosAttacks
 	dw PidgeottoEvosAttacks
 	dw PidgeotEvosAttacks
 	dw SpinarakEvosAttacks

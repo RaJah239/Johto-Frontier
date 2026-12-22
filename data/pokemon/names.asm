@@ -36,6 +36,7 @@ PokemonNames::
 	db "Lopunny@@@"
 	db "Joltik@@@@"
 	db "Galvantula"
+	db "Pidgey@@@@"
 	db "Pidgeotto@"
 	db "Pidgeot@@@"
 	db "Spinarak@@"

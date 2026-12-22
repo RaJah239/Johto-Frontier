@@ -32,6 +32,7 @@ FollowerGraphics:
 	dba Follower_lopunny
 	dba Follower_joltik
 	dba Follower_galvantula
+	dba Follower_pidgey
 	dba Follower_pidgeotto
 	dba Follower_pidgeot
 	dba Follower_spinarak

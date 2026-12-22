@@ -87,6 +87,8 @@ INCBIN "gfx/pokemon/joltik/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/joltik/shiny.pal"
 INCBIN "gfx/pokemon/galvantula/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/galvantula/shiny.pal"
+INCBIN "gfx/pokemon/pidgey/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/pidgey/shiny.pal"
 INCBIN "gfx/pokemon/pidgeotto/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/pidgeotto/shiny.pal"
 INCBIN "gfx/pokemon/pidgeot/front.gbcpal", middle_colors

@@ -1,4 +1,4 @@
-	base_species TEDDIURSA ; 59
+	base_species TEDDIURSA ; 60
 
 	db  60,  80,  50,  40,  50,  50 ; 330 BST
 	evs   0,   1,   0,   0,   0,   0

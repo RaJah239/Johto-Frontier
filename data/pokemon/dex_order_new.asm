@@ -34,6 +34,7 @@ NewPokedexOrder:
 	dw LOPUNNY
 	dw JOLTIK
 	dw GALVANTULA
+	dw PIDGEY
 	dw PIDGEOTTO
 	dw PIDGEOT
 	dw SPINARAK

@@ -149,6 +149,20 @@ SquirtleEvosAttacks:
 	learnset 49, HYDRO_PUMP
 	db 0 ; no more level-up moves
 
+PidgeyEvosAttacks:
+	evo EVOLVE_LEVEL, 18, PIDGEOTTO
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 8, GUST
+	learnset 12, QUICK_ATTACK
+	learnset 24, SWIFT
+	learnset 28, AGILITY
+	learnset 32, WING_ATTACK
+	learnset 36, STEEL_WING
+	learnset 44, AIR_SLASH
+	learnset 48, HURRICANE
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

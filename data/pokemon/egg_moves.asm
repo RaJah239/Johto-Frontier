@@ -63,3 +63,9 @@ SquirtleEggMoves:
 	dw DRAGON_PULSE
 	dw AQUA_JET
 	dw -1 ; end
+
+PidgeyEggMoves:
+	dw PURSUIT
+	dw FORESIGHT
+	dw AIR_SLASH
+	dw -1 ; end
