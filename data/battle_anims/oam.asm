@@ -286,11 +286,15 @@ endr
 	dbsprite  -1,  -1, 0, 4, $00, $0
 	dbsprite   0,  -1, 0, 4, $01, $0
 
+.OAMData_IcicleCrash:
 .OAMData_03:
 	dbsprite  -1,  -1, 0, 0, $00, $0
 	dbsprite   0,  -1, 0, 0, $01, $0
 	dbsprite  -1,   0, 0, 0, $02, $0
 	dbsprite   0,   0, 0, 0, $03, $0
+; BATTLE_ANIM_OAMSET_ICICLE_CRASH reads 6 sprites: .OAMData_03's 4 and these 2
+	dbsprite  -1,   1, 0, 0, $04, $0
+	dbsprite   0,   1, 0, 0, $05, $0
 
 .OAMData_02:
 	dbsprite  -1,  -1, 0, 0, $00, $0
@@ -1414,14 +1418,6 @@ endr
 	dbsprite   1,   0, 0, 0, $02, X_FLIP | Y_FLIP
 	dbsprite   0,   1, 0, 0, $01, X_FLIP | Y_FLIP
 	dbsprite   1,   1, 0, 0, $00, X_FLIP | Y_FLIP
-
-.OAMData_IcicleCrash:
-	dbsprite  -1, -1, 0, 0, $00, $0
-	dbsprite   0, -1, 0, 0, $01, $0
-	dbsprite  -1,  0, 0, 0, $02, $0
-	dbsprite   0,  0, 0, 0, $03, $0
-	dbsprite  -1,  1, 0, 0, $04, $0
-	dbsprite   0,  1, 0, 0, $05, $0
 
 .OAMData_Droplet:
 ; Polished Crystal's water droplet (gfx/battle_anims/misc2.png)
