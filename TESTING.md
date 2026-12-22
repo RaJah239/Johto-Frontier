@@ -416,6 +416,22 @@ mon `FakeMove256` with its PP. The Move Dex's scroll position never passes 255 i
 (252 at most): the high byte stays 0 in tests, though the entry position does carry past 255. Not tested: the
 Pokédex and PC screens drawn. A real two-game link and trade evolution: see Link trade below.
 
+## Species past 255
+
+There are 270 species, so indexes 254-270 (Darkrai to Mewtwo) are real species
+with no fake index hooks. Tests take indexes from the constants (`harness.SPECIES`,
+`NUM_POKEMON`), never as literals. A species field is written as a list of 16-bit
+indexes (`[MEWTWO]`, `$ffff` the list end, `$fffe` EGG) and read back with
+`read_species`; `read` gives a list instead of bytes once an index is past 255.
+`mon_id` takes `$fe` and `$ff` as species 254 and 255; pass `exact=False` for the
+reserved IDs. The species-wide table tests (base data, learnsets, evolutions,
+TM/HM, cries, names, dex entries and orders, pics, palettes, icons, minis,
+footprints) cover every index; the Unown checks (`IsUnown`, the box icons, the
+Unown Dex) and breeding with Ditto run past 255, and the link trade sends a Mew
+past 255. Mon icons span three banks
+("Mon Icons 2" and "3" start at Feebas and Dhelmise). Not tested: an evolution or
+egg whose species is past 255 (none of 254-270 evolve or hatch from another).
+
 ## Link trade (two linked games)
 
 `tests/emulator/test_link_trade.py` (part of `make test`; debug ROM) runs a real Cable Club
