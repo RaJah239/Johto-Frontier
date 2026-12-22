@@ -762,3 +762,8 @@ JirachiBackpic:      INCBIN "gfx/pokemon/jirachi/back.2bpp.lz"
 SECTION "Pics Bulbasaur", ROMX
 BulbasaurFrontpic:   INCBIN "gfx/pokemon/bulbasaur/front.animated.2bpp.lz"
 BulbasaurBackpic:    INCBIN "gfx/pokemon/bulbasaur/back.2bpp.lz"
+
+
+SECTION "Pics Charmander", ROMX
+CharmanderFrontpic:  INCBIN "gfx/pokemon/charmander/front.animated.2bpp.lz"
+CharmanderBackpic:   INCBIN "gfx/pokemon/charmander/back.2bpp.lz"

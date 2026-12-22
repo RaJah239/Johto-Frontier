@@ -150,6 +150,7 @@ IconPointers:
 	dw MagmarIcon
 	dw MagmortarIcon
 	dw SableyeIcon
+	dw CharmanderIcon
 	dw CharmeleonIcon
 	dw CharizardIcon
 	dw MiltankIcon

@@ -117,6 +117,22 @@ BulbasaurEvosAttacks:
 	learnset 48, GIGA_DRAIN
 	db 0 ; no more level-up moves
 
+CharmanderEvosAttacks:
+	evo EVOLVE_LEVEL, 16, CHARMELEON
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 7, EMBER
+	learnset 10, SMOKESCREEN
+	learnset 15, METAL_CLAW
+	learnset 22, FIRE_SPIN
+	learnset 25, SCARY_FACE
+	learnset 28, FLAME_CHARGE
+	learnset 34, SLASH
+	learnset 37, FLAMETHROWER
+	learnset 43, DRAGON_PULSE
+	learnset 49, CRUNCH
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

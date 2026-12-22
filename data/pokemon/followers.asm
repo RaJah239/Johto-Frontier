@@ -145,6 +145,7 @@ FollowerGraphics:
 	dba Follower_magmar
 	dba Follower_magmortar
 	dba Follower_sableye
+	dba Follower_charmander
 	dba Follower_charmeleon
 	dba Follower_charizard
 	dba Follower_miltank

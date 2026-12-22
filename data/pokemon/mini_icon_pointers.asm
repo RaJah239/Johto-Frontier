@@ -157,6 +157,7 @@ MiniIconPointers:
 	mini_gfx MagmarMini
 	mini_gfx MagmortarMini
 	mini_gfx SableyeIcon
+	mini_gfx CharmanderMini
 	mini_gfx CharmeleonMini
 	mini_gfx CharizardMini
 	mini_gfx MiltankMini
@@ -419,6 +420,7 @@ MiniMaskPointers:
 	mini_gfx MagmarMiniMask
 	mini_gfx MagmortarMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx CharmanderMiniMask
 	mini_gfx CharmeleonMiniMask
 	mini_gfx CharizardMiniMask
 	mini_gfx MiltankMiniMask

@@ -145,6 +145,7 @@ FramesPointers:
 	dw MagmarFrames
 	dw MagmortarFrames
 	dw SableyeFrames
+	dw CharmanderFrames
 	dw CharmeleonFrames
 	dw CharizardFrames
 	dw MiltankFrames

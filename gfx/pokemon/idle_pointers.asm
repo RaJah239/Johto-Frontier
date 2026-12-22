@@ -145,6 +145,7 @@ AnimationIdlePointers:
 	dw MagmarAnimationIdle
 	dw MagmortarAnimationIdle
 	dw SableyeAnimationIdle
+	dw CharmanderAnimationIdle
 	dw CharmeleonAnimationIdle
 	dw CharizardAnimationIdle
 	dw MiltankAnimationIdle

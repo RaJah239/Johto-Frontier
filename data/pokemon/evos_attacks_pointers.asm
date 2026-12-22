@@ -147,6 +147,7 @@ EvosAttacksPointers::
 	dw MagmarEvosAttacks
 	dw MagmortarEvosAttacks
 	dw SableyeEvosAttacks
+	dw CharmanderEvosAttacks
 	dw CharmeleonEvosAttacks
 	dw CharizardEvosAttacks
 	dw MiltankEvosAttacks

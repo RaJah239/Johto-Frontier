@@ -300,6 +300,8 @@ PokemonPicPointers::
  	dba MagmortarBackpic
  	dba SableyeFrontpic
  	dba SableyeBackpic
+ 	dba CharmanderFrontpic
+ 	dba CharmanderBackpic
  	dba CharmeleonFrontpic
  	dba CharmeleonBackpic
  	dba CharizardFrontpic

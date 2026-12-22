@@ -146,6 +146,7 @@ PokedexDataPointerTable:
  	dba MagmarPokedexEntry
  	dba MagmortarPokedexEntry
  	dba SableyePokedexEntry
+ 	dba CharmanderPokedexEntry
  	dba CharmeleonPokedexEntry
  	dba CharizardPokedexEntry
  	dba MiltankPokedexEntry

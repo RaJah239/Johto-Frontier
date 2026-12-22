@@ -33,6 +33,7 @@ AlphabeticalPokedexOrder:
 	dw CHANDELURE
 	dw CHANSEY
 	dw CHARIZARD
+	dw CHARMANDER
 	dw CHARMELEON
 	dw CHINCHOU
 	dw CLAYDOL

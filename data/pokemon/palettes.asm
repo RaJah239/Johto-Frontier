@@ -313,6 +313,8 @@ INCBIN "gfx/pokemon/magmortar/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/magmortar/shiny.pal"
 INCBIN "gfx/pokemon/sableye/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/sableye/shiny.pal"
+INCBIN "gfx/pokemon/charmander/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/charmander/shiny.pal"
 INCBIN "gfx/pokemon/charmeleon/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/charmeleon/shiny.pal"
 INCBIN "gfx/pokemon/charizard/front.gbcpal", middle_colors

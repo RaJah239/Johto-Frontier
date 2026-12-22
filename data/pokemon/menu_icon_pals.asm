@@ -156,6 +156,7 @@ MonMenuIconPals:
 	icon_pals RED,   BROWN  ; MAGMAR
 	icon_pals RED,    BROWN  ; MAGMORTAR
 	icon_pals PURPLE, PINK   ; SABLEYE
+	icon_pals RED,    YELLOW ; CHARMANDER
 	icon_pals RED,    BROWN  ; CHARMELEON
 	icon_pals RED,    GRAY   ; CHARIZARD
 	icon_pals PINK,   BLUE   ; MILTANK

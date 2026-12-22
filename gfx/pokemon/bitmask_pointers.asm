@@ -145,6 +145,7 @@ BitmasksPointers:
 	dw MagmarBitmasks
 	dw MagmortarBitmasks
 	dw SableyeBitmasks
+	dw CharmanderBitmasks
 	dw CharmeleonBitmasks
 	dw CharizardBitmasks
 	dw MiltankBitmasks

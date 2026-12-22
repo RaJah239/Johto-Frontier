@@ -45,3 +45,11 @@ BulbasaurEggMoves:
 	dw LIGHT_SCREEN
 	dw SAFEGUARD
 	dw -1 ; end
+
+CharmanderEggMoves:
+	dw ANCIENTPOWER
+	dw ROCK_SLIDE
+	dw BITE
+	dw OUTRAGE
+	dw DRAGON_PULSE
+	dw -1 ; end

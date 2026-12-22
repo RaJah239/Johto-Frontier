@@ -155,6 +155,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; MAGMAR
  INCBIN "gfx/footprints/magmortar.1bpp" ; MAGMORTAR
  INCBIN "gfx/footprints/sableye.1bpp" ; SABLEYE
+ INCBIN "gfx/footprints/charmander.1bpp" ; CHARMANDER
  INCBIN "gfx/footprints/charmeleon.1bpp"
  INCBIN "gfx/footprints/charizard.1bpp"
  INCBIN "gfx/footprints/miltank.1bpp"  

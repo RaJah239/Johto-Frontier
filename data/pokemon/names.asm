@@ -149,6 +149,7 @@ PokemonNames::
 	db "Magmar@@@@"
 	db "Magmortar@"
 	db "Sableye@@@"
+	db "Charmander"
 	db "Charmeleon"
 	db "Charizard@"
 	db "Miltank@@@"

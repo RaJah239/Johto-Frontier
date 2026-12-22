@@ -145,6 +145,7 @@ AnimationPointers:
 	dw MagmarAnimation
 	dw MagmortarAnimation
 	dw SableyeAnimation
+	dw CharmanderAnimation
 	dw CharmeleonAnimation
 	dw CharizardAnimation
 	dw MiltankAnimation

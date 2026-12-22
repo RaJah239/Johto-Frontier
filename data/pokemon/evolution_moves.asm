@@ -145,6 +145,7 @@ EvolutionMoves::
    dw NO_MOVE      ; MAGMAR
    dw NO_MOVE      ; MAGMORTAR
    dw NO_MOVE      ; SABLEYE
+   dw NO_MOVE      ; CHARMANDER
    dw NO_MOVE      ; CHARMELEON
    dw NO_MOVE      ; CHARIZARD
    dw NO_MOVE      ; MILTANK
