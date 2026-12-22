@@ -243,6 +243,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  GRAY   ; EXPLOUD
 	icon_pals BROWN,  BLUE   ; SNORLAX
 	icon_pals BROWN,  GRAY   ; HAXORUS
+	icon_pals BLUE,   PINK   ; DRAGONAIR
 	icon_pals BROWN,  GREEN  ; DRAGONITE
 	icon_pals GREEN,  YELLOW ; LARVITAR
 	icon_pals BLUE,   PURPLE ; PUPITAR

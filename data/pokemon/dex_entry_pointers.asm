@@ -233,6 +233,7 @@ PokedexDataPointerTable:
  	dba ExploudPokedexEntry
  	dba SnorlaxPokedexEntry
   	dba HaxorusPokedexEntry
+ 	dba DragonairPokedexEntry
  	dba DragonitePokedexEntry
  	dba LarvitarPokedexEntry
  	dba PupitarPokedexEntry

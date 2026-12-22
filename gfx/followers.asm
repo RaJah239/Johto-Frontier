@@ -894,3 +894,6 @@ Follower_pupitar:: INCBIN "gfx/followers/pupitar_masked.2bpp.lz"
 SECTION "Follower larvitar", ROMX
 Follower_larvitar:: INCBIN "gfx/followers/larvitar_masked.2bpp.lz"
 
+SECTION "Follower dragonair", ROMX
+Follower_dragonair:: INCBIN "gfx/followers/dragonair_masked.2bpp.lz"
+

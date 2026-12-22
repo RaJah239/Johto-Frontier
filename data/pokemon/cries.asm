@@ -238,6 +238,7 @@ PokemonCries::
 	mon_cry CRY_LAPRAS,       100,   360 ; EXPLOUD
 	mon_cry CRY_GRIMER,        85,   129 ; SNORLAX
 	mon_cry CRY_EKANS,       $7d8,  $190 ; HAXORUS AzureKeys
+	mon_cry CRY_BULBASAUR,    64,  256 ; DRAGONAIR
 	mon_cry CRY_PIDGEOTTO,   -200,   450 ; DRAGONITE SourApple
 	mon_cry CRY_RAIKOU,       95,  208 ; LARVITAR
 	mon_cry CRY_SPINARAK,   -475,  336 ; PUPITAR

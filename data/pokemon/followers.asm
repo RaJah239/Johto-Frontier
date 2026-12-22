@@ -232,6 +232,7 @@ FollowerGraphics:
 	dba Follower_exploud
 	dba Follower_snorlax
 	dba Follower_haxorus
+	dba Follower_dragonair
 	dba Follower_dragonite
 	dba Follower_larvitar
 	dba Follower_pupitar

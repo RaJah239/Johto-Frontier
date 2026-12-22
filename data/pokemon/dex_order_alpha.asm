@@ -61,6 +61,7 @@ AlphabeticalPokedexOrder:
 	dw DONPHAN
 	dw DRAGALGE
 	dw DRAGAPULT
+	dw DRAGONAIR
 	dw DRAGONITE
 	dw DRAPION
 	dw DRILBUR

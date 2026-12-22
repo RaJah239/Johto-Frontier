@@ -232,6 +232,7 @@ FramesPointers:
 	dw ExploudFrames
 	dw SnorlaxFrames
 	dw HaxorusFrames
+	dw DragonairFrames
 	dw DragoniteFrames
 	dw LarvitarFrames
 	dw PupitarFrames
