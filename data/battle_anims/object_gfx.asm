@@ -72,7 +72,7 @@ AnimObjGFX:
 	anim_obj_gfx 28, AnimObjAquaJetGFX
 	anim_obj_gfx 16, AnimObjAuraSphereGFX
 	anim_obj_gfx  4, AnimObjWindBGGFX
-	anim_obj_gfx 19, AnimObjPoison2GFX
+	anim_obj_gfx 18, AnimObjPoison2GFX
 	anim_obj_gfx 48, AnimObjUTurnGFX
 	anim_obj_gfx 28, AnimObjVoltSwitchGFX
 	anim_obj_gfx 25, AnimObjHit3GFX

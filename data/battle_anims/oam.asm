@@ -230,8 +230,8 @@ BattleAnimOAMData:
 	battleanimoam $0e, 16, .OAMData_AquaJetLarge ; BATTLE_ANIM_OAMSET_AQUA_JET_3
 	battleanimoam $16, 12, .OAMData_AquaJetSmall ; BATTLE_ANIM_OAMSET_AQUA_JET_4
 	battleanimoam $00,  4, .OAMData_59 ; BATTLE_ANIM_OAMSET_AGILITY_WIND_BG
-	battleanimoam $09,  4, .OAMData_02 ; BATTLE_ANIM_OAMSET_EE
-	battleanimoam $0a,  9, .OAMData_f3 ; BATTLE_ANIM_OAMSET_F3
+	battleanimoam $08,  4, .OAMData_02 ; BATTLE_ANIM_OAMSET_EE
+	battleanimoam $09,  9, .OAMData_f3 ; BATTLE_ANIM_OAMSET_F3
 	battleanimoam $20, 16, .OAMData_1c ; BATTLE_ANIM_OAMSET_U_TURN_FALL
 	battleanimoam $00, 16, .OAMData_VoltSwitch1 ; BATTLE_ANIM_OAMSET_VOLT_SWITCH_1
 	battleanimoam $00, 16, .OAMData_VoltSwitch2 ; BATTLE_ANIM_OAMSET_VOLT_SWITCH_2
