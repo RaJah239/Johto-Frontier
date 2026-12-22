@@ -310,7 +310,7 @@ def test_species_and_move_tables_resolve_all_valid_ids(town_state):
             id_ = game.move_id(move)
             regs = game.call("GetMoveData", A=id_, D=move_dest >> 8, E=move_dest & 0xFF,
                              reads=[("wPlayerMoveStruct", 1)])
-            assert regs["wPlayerMoveStruct"] == bytes((id_,)), move
+            assert regs["wPlayerMoveStruct"] == bytes((move,)), move  # MOVE_ANIM, read as an index
 
 
 def test_frostbite_stats_and_residual(town_state):
@@ -1148,7 +1148,7 @@ def should_ai_boost(town_state, setup, move=SWORDS_DANCE):
         call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move))
         call_rom_routine(game, "ShouldAIBoost", hl=game.symbol("wEnemyAIMoveScores")[1])
         carry = bool(game.gb.register_file.F & 0x10)
-        return carry, game.move_index(game.read("wEnemyMoveStruct")[0])
+        return carry, game.read("wEnemyMoveStruct")[0]  # read as an index
 
 
 def test_should_ai_boost_keeps_the_move_struct(town_state):
