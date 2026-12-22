@@ -334,6 +334,32 @@ ID only when a routine needs one), or compare the index:
 - `home/pokemon.asm` (`cp NUM_POKEMON + 1`)
 - Every `ld a, SPECIES` / `cp SPECIES` left in map scripts and engine code (Phase 6 zero-check)
 
+#### Loop audit progress (2026-12-21)
+
+- `MAX_SPECIES_ID` (16_bit_translation_constants.asm) bounds 8-bit IDs: `NUM_POKEMON` with identity
+  on, `MON_TABLE_ENTRIES` off. `IsAPokemon`, the move screen arrows, `FindPartyFollower` and
+  `ValidateTempWildMonSpecies` use it.
+- `GetPreEvolution` walks `EvosAttacksPointers` and compares indexes (it used to allocate an ID
+  per species). The radio Pokédex show picks by index (`PokedexShow_RandomCaughtMon`).
+- Debug Give mon: the species row is a big-endian word index; species and move rows are converted
+  to IDs when named and given.
+- Palette overrides: `wMonPalOverrideSlots` is gone. Entries keep the index (low byte, then the
+  high byte in flags bits 2-7); `FindMonPalOverride` scans them. Index 0 marks removal.
+- `CountSetBits` returns bc and a big-endian word at `wNumSetBitsHigh` (a capped at 255); it is
+  in ROMX behind a `farjp` stub. Trainer card, Continue screen, Oak's PC and the grid print words.
+- Pokédex list (pokedex.asm): orders, type and area searches, cursor search and listing work on
+  indexes; they allocate no IDs (they used to allocate one per species). Names come from
+  `PokemonNames` by index; the old-mode number is the index.
+- `custom_teams.asm` already checks the index; `intro_menu.asm` needed only the count.
+
+Still to do in this step:
+
+- Widen `wDexListingEnd`, `wDexListingScrollOffset` (and their backups, `wBackupDexListingPage`)
+  and `wDexSearchResultCount` to words, in pokedex.asm and pokedex_grid.asm (`wDexGridIndex`,
+  the cell maths, `DexGrid_GetListSpecies`). The grid still gets an ID per drawn cell through
+  `Pokedex_ReadOrderEntry`; make it read indexes.
+- `wDexTrackerSpecies` is a saved species ID: store the index.
+
 ### Order of work
 
 1. Phase 4 (battle, abilities, items, AI) and Phase 5 (storage, Pokédex flags, saves).
