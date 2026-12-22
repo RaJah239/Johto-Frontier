@@ -9,9 +9,10 @@ from battle_setup import MENU_PRESS_FRAMES, track_battle_menu_input
 from harness import SPECIES, ROOT, Game
 from test_16bit_move_checks import MOVES  # move indexes by name
 from test_battle import town_state  # noqa: F401 (fixture)
+from test_16bit_placeholders import encode_text, move_names
 
 DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
-NUM_ATTACKS = 256  # the debug ROM ends with PLACEHOLDER_MOVE_254-256
+NUM_ATTACKS = max(MOVES.values())  # the debug ROM has the release ROM's moves, past 255
 needs_debug_rom = pytest.mark.skipif(not DEBUG_ROM.exists(), reason="debug ROM not built")
 
 STARTMENUITEM_EXIT = 6
@@ -530,12 +531,12 @@ def test_give_mon_move_rows_reach_the_moves_past_255_and_wrap():
         step(game, "left", 3)                  # 256, 255, 254
         assert give_moves(game)[0] == NUM_ATTACKS - 2
         step(game, "down")
-        step(game, "left")                     # Move 2: FakeMove256
+        step(game, "left")                     # Move 2: the last move
         assert give_moves(game) == [NUM_ATTACKS - 2, NUM_ATTACKS, 0, 0]
         # the row names the move past 255
         row = game.read("wTilemap", 20 * 18)[10 * 20:11 * 20]
-        fake256 = bytes((0x85, 0xA0, 0xAA, 0xA4, 0x8C, 0xAE, 0xB5, 0xA4, 0xF8, 0xFB, 0xFC))
-        assert bytes(row[3:3 + len(fake256)]) == fake256  # "FakeMove256"
+        name = encode_text(move_names()[NUM_ATTACKS - 1])
+        assert bytes(row[3:3 + len(name)]) == name
 
         game.press("a", 2, 60)  # give
         assert game.read("wScriptVar")[0] == 1

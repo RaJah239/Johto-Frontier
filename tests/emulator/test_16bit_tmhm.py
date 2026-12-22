@@ -50,7 +50,7 @@ def test_can_learn_tmhm_move(game, moves):
         for i, move in enumerate(moves):
             regs = game.call("CanLearnTMHMMove", reads=[("wBaseTMHM", 10)],
                              writes={"wCurPartySpecies": [species],
-                                     "wPutativeTMHMMove": bytes([move])})
+                                     "wPutativeTMHMMove": [move]})
             bit = regs["wBaseTMHM"][i // 8] >> (i % 8) & 1
             assert bool(regs["C"]) == bool(bit), (species, move)
     regs = game.call("CanLearnTMHMMove", writes={"wCurPartySpecies": [1],
@@ -69,11 +69,11 @@ def test_egg_inherits_tm_moves(game, moves):
     for species in no_egg_moves[::23]:
         for move in moves:
             learn = game.call("CanLearnTMHMMove", writes={"wCurPartySpecies": [species],
-                                                          "wPutativeTMHMMove": bytes([move])})
+                                                          "wPutativeTMHMMove": [move]})
             regs = game.call("GetEggMove", D=de >> 8, E=de & 0xFF,
                              writes={"wEggMonSpecies": [species],
                                      "wCurPartySpecies": [species],
-                                     "wTempMonMoves": bytes([move]),
+                                     "wTempMonMoves": [move],
                                      "wBreedMon1Moves": bytes(4), "wBreedMon2Moves": bytes(4)})
             if regs["carry"] and not learn["C"]:
                 pytest.fail(f"{species} inherits {move} without learning it")

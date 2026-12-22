@@ -74,6 +74,7 @@ MoveTable: ; every move, alphabetically by name
 	dw EARTHQUAKE    ; Earthquake
 	dw EMBER         ; Ember
 	dw ENCORE        ; Encore
+	dw ENERGY_BALL   ; Energy Ball
 	dw EXPLOSION     ; Explosion
 	dw EXTREMESPEED  ; ExtremeSpeed
 	dw FACADE        ; Facade

@@ -77,6 +77,7 @@ Moves::
 	move EARTHQUAKE,   EFFECT_EARTHQUAKE,        100, GROUND,        PHYSICAL, 100, 15,   0
 	move EMBER,        EFFECT_BURN_HIT,           40, FIRE,          SPECIAL,  100, 30,  10
 	move ENCORE,       EFFECT_ENCORE,              0, NORMAL,        STATUS,   100,  5,   0
+	move ENERGY_BALL,  EFFECT_SP_DEF_DOWN_HIT,    90, GRASS,         SPECIAL,  100, 10,  10
 	move EXPLOSION,    EFFECT_EXPLOSION,         250, NORMAL,        PHYSICAL, 100,  1,   0
 	move EXTREMESPEED, EFFECT_PRIORITY_HIT,       80, NORMAL,        PHYSICAL, 100, 10,   0
 	move FACADE,       EFFECT_FACADE,             70, NORMAL,        PHYSICAL, 100, 20,   0
@@ -272,7 +273,4 @@ Moves::
 	move WRAP,         EFFECT_TRAP_TARGET,        40, NORMAL,        PHYSICAL,  95, 20,   0
 	move X_SCISSOR,    EFFECT_NORMAL_HIT,         80, BUG,           PHYSICAL, 100, 15,   0
 	move ZEN_HEADBUTT, EFFECT_FLINCH_HIT,         80, PSYCHIC_TYPE,  PHYSICAL, 100, 15,  30
-if DEF(_DEBUG)
-	move PLACEHOLDER_MOVE_256, EFFECT_NORMAL_HIT, 40, NORMAL, PHYSICAL, 100, 30, 0
-endc
 	assert_table_length NUM_ATTACKS

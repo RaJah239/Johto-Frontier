@@ -193,7 +193,7 @@ def test_msim_no_usable_move_gives_struggle(game):
         ((usable, 0, 0, 0), (5, 0, 0, 0), usable, True),
     ):
         regs = game.call("MSim_NoUsableMove", HL=pp, D=moves >> 8, E=moves & 0xFF, C=game.move_id(disabled),
-                         writes={"wEnemyMonMoves": bytes(move_bytes), "wEnemyMonPP": bytes(pp_bytes)})
+                         writes={"wEnemyMonMoves": list(move_bytes), "wEnemyMonPP": bytes(pp_bytes)})
         assert regs["carry"] == struggle, (move_bytes, pp_bytes, disabled)
         if struggle:
             assert game.move_index(regs["B"]) == MOVES["STRUGGLE"]

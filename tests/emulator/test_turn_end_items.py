@@ -24,7 +24,7 @@ def town_state():
 def begin(game, state, *, moves, pp, item=0, enemy_item=0):
     """Battle where the lead's move 1 is used and the foe only Growls."""
     game.load_state(state)
-    game.write("wPartyMon1Moves", bytes(moves) + bytes(4 - len(moves)))
+    game.write("wPartyMon1Moves", list(moves) + [0] * (4 - len(moves)))
     game.write("wPartyMon1PP", bytes(pp) + bytes(4 - len(pp)))
     game.write("wPartyMon1Item", bytes((item,)))
     start_wild_battle(game)

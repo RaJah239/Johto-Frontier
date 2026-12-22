@@ -1,7 +1,7 @@
 """A real Cable Club trade between two linked debug ROMs (harness.link_games:
 two Games in two threads, their serial ports joined by a LinkCable).
 
-Game A holds a Mew knowing FakeMove256 and a Porygon holding an
+Game A holds a Mew knowing move 256 and a Porygon holding an
 Up-Grade; game B holds other mons and gives out 60 species and 60 move IDs
 before linking, so the two ID tables differ. Both walk to the Trade Center
 through the receptionist (who saves), exchange parties, and trade twice:
@@ -19,11 +19,11 @@ pytestmark = pytest.mark.skipif(not DEBUG_ROM.exists(), reason="debug ROM not bu
 
 PORYGON, PORYGON2, MEWTWO, DITTO, BLAZIKEN = (
     SPECIES[name] for name in ("PORYGON", "PORYGON2", "MEWTWO", "DITTO", "BLAZIKEN"))
-PAST_255 = SPECIES["MEW"]  # knows FakeMove256
-FAKE_MOVE_256 = 256
+PAST_255 = SPECIES["MEW"]  # knows MOVE_256
+MOVE_256 = 256  # a move index past 255
 UP_GRADE = 0xAC
 CABLE_CLUB, POKECENTER_2F, TRADE_CENTER = 13, 1, 2
-A_PARTY = ((PAST_255, 30, 0, FAKE_MOVE_256), (PORYGON, 20, UP_GRADE, None))
+A_PARTY = ((PAST_255, 30, 0, MOVE_256), (PORYGON, 20, UP_GRADE, None))
 B_PARTY = ((MEWTWO, 40, 0, None), (DITTO, 20, 0, None), (BLAZIKEN, 20, 0, None))
 
 
@@ -140,7 +140,7 @@ def test_trade_swaps_the_mons_by_index(traded):
     b_start, b_first, b_second = b_log
     placeholder, porygon = a_start
     mewtwo, ditto, blaziken = b_start
-    assert placeholder[0] == PAST_255 and placeholder[2] == [FAKE_MOVE_256]
+    assert placeholder[0] == PAST_255 and placeholder[2] == [MOVE_256]
     assert porygon[:2] == (PORYGON, UP_GRADE)
     assert [mon[0] for mon in b_start] == [MEWTWO, DITTO, BLAZIKEN]
 

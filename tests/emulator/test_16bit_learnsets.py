@@ -182,7 +182,7 @@ def test_remindable_moves(game, booted, data, level):
         regs = game.call("GetRemindableMoves", reads=[("wd002", len(want) + 2)],
                          writes={"wCurPartyMon": bytes([0]), "wPartyMon1Species": [species],
                                  "wPartyMon1Level": bytes([level]),
-                                 "wPartyMon1Moves": bytes(known)})
+                                 "wPartyMon1Moves": list(known)})
         raw = regs["wd002"]
         got = [game.move_index(m) for m in raw[1:1 + len(want)]] if raw[0] == len(want) else None
         assert got == want, species
@@ -213,7 +213,7 @@ def test_get_egg_move_finds_each_egg_move(game, egg_moves):
         for move in moves:
             regs = game.call("GetEggMove", D=de >> 8, E=de & 0xFF,
                              writes={"wEggMonSpecies": [species],
-                                     "wTempMonMoves": bytes([move])})
+                                     "wTempMonMoves": [move]})
             assert regs["carry"], (species, move)
 
 
@@ -224,7 +224,7 @@ def test_remindable_egg_moves(game, booted, egg_moves):
         want = [m for i, m in enumerate(moves) if m not in known and m not in moves[:i]]
         regs = game.call("GetRemindableEggMoves", reads=[("wd002", len(want) + 2)],
                          writes={"wCurPartyMon": bytes([0]), "wPartyMon1Species": [species],
-                                 "wPartyMon1Moves": bytes(known)})
+                                 "wPartyMon1Moves": list(known)})
         raw = regs["wd002"]
         got = [game.move_index(m) for m in raw[1:1 + len(want)]] if raw[0] == len(want) else None
         assert got == want, species

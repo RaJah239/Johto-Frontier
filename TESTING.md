@@ -261,7 +261,7 @@ The trainer switch-request case confirms the AI stays at neutral Accuracy and
 requests a switch once its Accuracy has fallen by two stages. With a second
 living opponent-party member, the switch planner selects its valid party slot.
 The data validation case looks up every valid species base-data ID and every
-move-data ID from 1 through 253 and checks the returned entry identity.
+move-data index from 1 through `NUM_ATTACKS` and checks the returned entry identity.
 Trainer AI has a KO-range check that chooses Tackle over Growl and another that
 chooses Tackle over Swords Dance setup when the opponent can be finished. At
 critical HP, its score for Recover is lower than its score for Tackle.
@@ -406,17 +406,18 @@ move). A full party or Bag, TMs, and the editor's graphics are not tested
 
 `tests/emulator/test_16bit_placeholders.py` runs the debug ROM's moves 254-256
 through the real game with no fake index hooks (`make test` builds the debug
-ROM; the file skips if it is missing). Indexes past the real moves are filled
-with `PLACEHOLDER_MOVE_<index>` (copies of Tackle); real moves take them over
-as they are added. Three
+ROM; the file skips if it is missing). Real moves fill those indexes now; while
+there were fewer real moves, the debug ROM padded up to 256 with
+`PLACEHOLDER_MOVE_<index>` (copies of Tackle), and does again if moves are
+removed. Three
 Mewtwos from `givepoke`, each taught one of them, use them in battle (from
 `loadwildmon`, run from a script in ROM0's spare header). It also checks their
 table entries, the Pokédex orders, the box, a save and reload, and the link
 party payload. The release ROM must have no placeholders. `test_16bit_move_dex.py` scrolls the
 Move Dex (a word list of every move index, `SCROLLINGMENU_ITEMS_MOVE_INDEX`) to
-`PLACEHOLDER_MOVE_256`, checks the cancel row and the wrap both ways and Left/Right paging;
-`test_debug_menu.py` steps the Give #mon move rows (big-endian words) to 256 and back, and gives a
-mon `FakeMove256` with its PP. The Move Dex's scroll position never passes 255 in the debug ROM
+the last move, checks the cancel row and the wrap both ways and Left/Right paging;
+`test_debug_menu.py` steps the Give #mon move rows (big-endian words) to the last move and back, and gives a
+mon the last move with its PP. The Move Dex's scroll position never passes 255 in the debug ROM
 (252 at most): the high byte stays 0 in tests, though the entry position does carry past 255. Not tested: the
 Pokédex and PC screens drawn. A real two-game link and trade evolution: see Link trade below.
 
@@ -444,7 +445,7 @@ each in its own thread, joined by a `LinkCable`: PyBoy's `serial_shared_memory` 
 `serial_interrupt_based`), where each side's transfer waits at a barrier for the other's, as if
 one clocked the other. Linked games cannot take or load save states, so each side is prepared
 unlinked (a new game, `givepoke`, a warp to the receptionist, a quick-save) and handed over as
-cartridge RAM. Game A holds a Mew (taught `FakeMove256`) and a Porygon holding an
+cartridge RAM. Game A holds a Mew (taught move 256) and a Porygon holding an
 Up-Grade; game B gives out 60 species and 60 move IDs first, so the ID tables differ. Through
 the real receptionist (who saves), the Trade Center console and the trade menus, A trades Mew
 for B's Mewtwo, then Porygon for B's Ditto, which evolves into Porygon2 on B's side. Each party

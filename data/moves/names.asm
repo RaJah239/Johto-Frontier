@@ -60,6 +60,7 @@ MoveNames::
 	li "Earthquake"
 	li "Ember"
 	li "Encore"
+	li "Energy Ball"
 	li "Explosion"
 	li "ExtremeSpeed"
 	li "Facade"
@@ -255,7 +256,4 @@ MoveNames::
 	li "Wrap"
 	li "X-Scissor"
 	li "Zen Headbutt"
-if DEF(_DEBUG)
-	li "FakeMove256"
-endc
 	assert_list_length NUM_ATTACKS

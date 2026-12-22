@@ -62,6 +62,7 @@ BattleAnimations::
 	dba BattleAnim_Earthquake
 	dba BattleAnim_Ember
 	dba BattleAnim_Encore
+	dba BattleAnim_EnergyBall
 	dba BattleAnim_Explosion
 	dba BattleAnim_Extremespeed
 	dba BattleAnim_Facade
@@ -257,9 +258,6 @@ BattleAnimations::
 	dba BattleAnim_Wrap
 	dba BattleAnim_XScissor
 	dba BattleAnim_ZenHeadbutt
-if DEF(_DEBUG)
-	dba BattleAnim_Tackle
-endc
 	assert_table_length NUM_ATTACKS + 1
 SpecialBattleAnimations::
 ; entries correspond to the ANIM_* constants, from -1 ($ffff) down

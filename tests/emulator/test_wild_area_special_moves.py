@@ -132,7 +132,7 @@ def test_apply_special_move_shift_duplicate_and_mode_guards(town_state):
 
         # Already knowing Growth does not add a duplicate.
         existing = [GROWTH, ABSORB, 0, 0]
-        game.write("wEnemyMonMoves", bytes(existing))
+        game.write("wEnemyMonMoves", list(existing))
         call_rom_routine(game, "ApplyWildAreaSpecialMove")
         assert list(game.read("wEnemyMonMoves", 4)) == existing
 
@@ -140,7 +140,7 @@ def test_apply_special_move_shift_duplicate_and_mode_guards(town_state):
         for mode in (0, TRAINER_BATTLE):
             game.write("wBattleMode", bytes((mode,)))
             initial = [ABSORB, ACID, 0, 0]
-            game.write("wEnemyMonMoves", bytes(initial))
+            game.write("wEnemyMonMoves", list(initial))
             call_rom_routine(game, "ApplyWildAreaSpecialMove")
             assert list(game.read("wEnemyMonMoves", 4)) == initial
 

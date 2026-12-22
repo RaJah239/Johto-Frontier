@@ -64,6 +64,7 @@ MoveDescriptions::
 	dw EarthquakeDescription
 	dw EmberDescription
 	dw EncoreDescription
+	dw EnergyBallDescription
 	dw ExplosionDescription
 	dw ExtremespeedDescription
 	dw FacadeDescription
@@ -259,9 +260,6 @@ MoveDescriptions::
 	dw WrapDescription
 	dw XScissorDescription
 	dw ZenHeadbuttDescription
-if DEF(_DEBUG)
-	dw TackleDescription
-endc
 	assert_table_length NUM_ATTACKS
 
 MoveFFDescription:
@@ -531,6 +529,7 @@ NightShadeDescription:
 PowerGemDescription:
 FocusBlastDescription:
 ShadowBallDescription:
+EnergyBallDescription:
 FlashCannonDescription:
 BugBuzzDescription:
 PsychicMDescription:

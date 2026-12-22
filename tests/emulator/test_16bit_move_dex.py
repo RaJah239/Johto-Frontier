@@ -1,6 +1,6 @@
 """The Move Dex's list of every move holds 16-bit move indexes (a word list,
 SCROLLINGMENU_ITEMS_MOVE_INDEX) with a 16-bit scroll position, so the debug
-ROM's PLACEHOLDER_MOVE_254-256 are in it and the list still wraps."""
+ROM's moves 254-256 are in it and the list still wraps."""
 
 from harness import Game
 from test_debug_menu import DEBUG_ROM, NUM_ATTACKS, needs_debug_rom, new_debug_game, open_editor
