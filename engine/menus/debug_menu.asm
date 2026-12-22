@@ -49,10 +49,7 @@ DebugMenuScript::
 	; party
 	givepoke MAGIKARP, 49
 	; 1st mon moves
-	loadmem wPartyMon1Moves+0, ZEN_HEADBUTT
-	loadmem wPartyMon1Moves+1, SPLASH
-	loadmem wPartyMon1Moves+2, LOVELY_KISS
-	loadmem wPartyMon1Moves+3, EXTREMESPEED
+	callasm DebugGiveBasicsMoves
 	closetext
 	; tms
 	callasm DebugGiveTenOfEachTM
@@ -508,6 +505,35 @@ ENDM
 DEF DEBUGROW_LENGTH EQU 7
 
 DEF DEBUGGIVE_NUM_X EQU 15 ; each row's number; its name is on the line below
+
+DebugGiveBasicsMoves:
+; Debug Basics' Magikarp (party slot 1) gets these moves, stored as move IDs
+; (the indexes go through the move table), with full PP.
+	ld hl, .moves
+	ld de, wPartyMon1Moves
+	ld b, NUM_MOVES
+.loop
+	push hl
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	call GetMoveIDFromIndex
+	ld [de], a
+	newfarcall MoveData_GetPP
+	ld hl, wPartyMon1PP - wPartyMon1Moves
+	add hl, de
+	ld [hl], a
+	pop hl
+	inc hl
+	inc hl
+	inc de
+	dec b
+	jr nz, .loop
+	ret
+
+.moves
+	dw ZEN_HEADBUTT, SPLASH, LOVELY_KISS, EXTREMESPEED
+	assert @ - .moves == NUM_MOVES * 2
 
 DebugGiveTenOfEachTM:
 ; wTMsHMs is a count per TM/HM, TMs first.

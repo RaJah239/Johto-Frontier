@@ -24,7 +24,7 @@ CODE_AREAS = {'engine', 'home', 'macros', 'ram', 'constants', 'mobile'}
 INDIRECT = ['NUM_POKEMON', 'NUM_ATTACKS', 'NUM_REAL_MOVES', 'EGG', 'NUM_BATTLE_ANIMS']
 # mnemonics that only hold 8 bits; these must be gone after the upgrade
 R8 = r'(?:[abcdehl]|\[hli?\]|\[hld\]|\[hl[+-]\]|\[bc\]|\[de\])'
-EIGHT_BIT = re.compile(r'^(?:cp|db|dbw|lb|and|or|xor|sub|add|adc|sbc|ld\s+' + R8 + r'\s*,|ldh?\s+a\s*,)(?=\s|,)', re.I)
+EIGHT_BIT = re.compile(r'^(?:cp|db|dbw|lb|loadmem|and|or|xor|sub|add|adc|sbc|ld\s+' + R8 + r'\s*,|ldh?\s+a\s*,)(?=\s|,)', re.I)
 HALF = re.compile(r'\b(HIGH|LOW)\(\s*(\w+)\s*\)', re.I)
 PAIR_SPAN = 6  # lines either side to find a half's other half
 INSTRUCTIONS = re.compile(r'^(?:cp|db|dw|dbw|dwb|lb|ld|ldh|and|or|xor|sub|add|adc|sbc|call|jp|jr|jmp|def|if|elif|assert|ds)$', re.I)

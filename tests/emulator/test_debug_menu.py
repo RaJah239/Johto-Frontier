@@ -7,6 +7,7 @@ import pytest
 
 from battle_setup import MENU_PRESS_FRAMES, track_battle_menu_input
 from harness import ROOT, Game
+from test_16bit_move_checks import MOVES  # move indexes by name
 from test_battle import town_state  # noqa: F401 (fixture)
 
 DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
@@ -348,6 +349,10 @@ def test_debug_basics_gives_the_old_debug_radio_kit():
         game.tick(60)
         assert game.read("wPartyCount")[0] == 1
         assert party_mon(game, 0, "Level")[0] == 49
+        # Move IDs from the move table (a raw index byte showed as the wrong move), full PP
+        moves = [MOVES[name] for name in ("ZEN_HEADBUTT", "SPLASH", "LOVELY_KISS", "EXTREMESPEED")]
+        assert list(party_mon(game, 0, "Moves", 4)) == moves
+        assert list(party_mon(game, 0, "PP", 4)) == [move_pp(game, move) for move in moves]
         assert game.read("wTMsHMs")[0] == 10
         assert game.read("wStatusFlags")[0] & bits(STATUSFLAGS_POKEDEX_F)
         assert game.read("wPokegearFlags")[0] & 0x9F == bits(
