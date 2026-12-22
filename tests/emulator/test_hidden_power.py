@@ -3,7 +3,7 @@
 import pytest
 
 from battle_setup import queue_warp
-from harness import SPECIES, Game
+from harness import MOVES, SPECIES, Game
 from opening import reach_town
 from test_battle import call_rom_routine
 from test_shiny import SHINY_MASK, feed_battle_random
@@ -191,7 +191,7 @@ def test_pc_box_encode_decode_preserves_hidden_power(town_state):
 def test_battle_menu_shows_hidden_power_effectiveness(town_state, hp_type, label):
     """_MoveInfoBox resolves Hidden Power's stored type before checking
     type/ability effectiveness (e.g. HP Bug vs Bug/Flying Yanma -> x1/2)."""
-    HIDDEN_POWER = 96  # constants/move_constants.asm
+    HIDDEN_POWER = MOVES["HIDDEN_POWER"]
     YANMA = 193
     with Game() as game:
         game.load_state(town_state)
@@ -199,7 +199,7 @@ def test_battle_menu_shows_hidden_power_effectiveness(town_state, hp_type, label
         game.write("wCurBattleMon", b"\x00")
         game.write("wPlayerDisableCount", b"\x00")
         game.write("wTextboxFlags", b"\x00")
-        game.write("wBattleMonMoves", bytes((HIDDEN_POWER, 0, 0, 0)))
+        game.write("wBattleMonMoves", [HIDDEN_POWER, 0, 0, 0])
         game.write("wBattleMonPP", b"\x0f\x00\x00\x00")
         game.write("wBattleMonHiddenPowerType", bytes((hp_type,)))
         game.write("wEnemyMonSpecies", [YANMA])

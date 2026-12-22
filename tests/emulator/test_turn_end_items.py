@@ -3,10 +3,10 @@
 import pytest
 
 from battle_setup import start_wild_battle, MENU_PRESS_FRAMES
-from harness import Game
+from harness import MOVES, Game
 from opening import reach_town
 
-TACKLE, GROWL, PROTECT = 0xDE, 0x53, 0x97
+TACKLE, GROWL, PROTECT = MOVES["TACKLE"], MOVES["GROWL"], MOVES["PROTECT"]
 FLAME_ORB, MYSTERYBERRY, TOXIC_ORB = 0x91, 0x96, 0x98
 FROST_SHARD, RAIN_SHARD, SUN_SHARD, SAND_SHARD = 0x2C, 0x31, 0x33, 0x35
 WEATHER_NONE, WEATHER_RAIN, WEATHER_SUN, WEATHER_SANDSTORM, WEATHER_SNOW = range(5)

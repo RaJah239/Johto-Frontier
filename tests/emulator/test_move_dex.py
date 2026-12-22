@@ -2,12 +2,12 @@
 
 import pytest
 
-from harness import Game
+from harness import MOVES, Game
 from test_battle import town_state  # noqa: F401 (fixture)
 from test_dex_options import open_move_dex, open_options
 
 ITEM_43 = 0x43  # placeholder: was the Move Dex item
-ABSORB, DIG, FLY = 0x01, 0x29, 0x4A
+ABSORB, DIG, FLY = MOVES["ABSORB"], MOVES["DIG"], MOVES["FLY"]
 SPACE = 0x7F
 PAL_BATTLE_BG_PLAYER = 0
 

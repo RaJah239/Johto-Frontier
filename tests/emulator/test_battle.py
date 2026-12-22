@@ -5,7 +5,7 @@ import pytest
 
 from battle_setup import (enter_route1_grass, start_wild_battle, traverse_route1_grass, queue_script,
                           queue_warp, wait_for_battle_menu_input, MENU_PRESS_FRAMES)
-from harness import SPECIES, Game
+from harness import MOVES, SPECIES, Game, moves as move_list
 from opening import reach_town
 
 
@@ -306,11 +306,11 @@ def test_species_and_move_tables_resolve_all_valid_ids(town_state):
             assert regs["wBaseDexNo"] == bytes((game.mon_id(species),)), species
             assert regs["wBaseHP"][0] > 0, species
 
-        for move in range(1, 0xfe):  # 1..253; indexes are contiguous through ZEN_HEADBUTT
+        for move in range(1, len(MOVES)):  # every move: indexes are contiguous through ZEN_HEADBUTT
             id_ = game.move_id(move)
             regs = game.call("GetMoveData", A=id_, D=move_dest >> 8, E=move_dest & 0xFF,
                              reads=[("wPlayerMoveStruct", 1)])
-            assert regs["wPlayerMoveStruct"] == bytes((move,)), move  # MOVE_ANIM, read as an index
+            assert list(regs["wPlayerMoveStruct"]) == [move], move  # MOVE_ANIM, read as an index
 
 
 def test_frostbite_stats_and_residual(town_state):
@@ -374,11 +374,11 @@ def test_sand_stream_on_enemy_entry(town_state):
 def test_swift_swim_changes_move_order_in_rain(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\x53\x00\x00\x00")  # GROWL
+        game.write("wPartyMon1Moves", move_list("GROWL"))
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game, enemy_species=SPECIES["OMASTAR"])  # OMASTAR, Swift Swim
         assert game.read_species("wEnemyMonSpecies") == SPECIES["OMASTAR"]
-        game.write("wEnemyMonMoves", b"\xde\x00\x00\x00")  # TACKLE only
+        game.write("wEnemyMonMoves", move_list("TACKLE"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonSpeed", b"\x00\x64")
         game.write("wEnemyMonSpeed", b"\x00\x4b")
@@ -427,12 +427,12 @@ def test_choice_scarf_changes_move_order(town_state):
             game.write("wPartyMon1Speed", (100).to_bytes(2, "big"))
             game.write("wPartyMon1Status", b"\x00")
             game.write("wPartyMon1Item", bytes((item,)))
-            game.write("wPartyMon1Moves", b"\x53\x00\x00\x00")
+            game.write("wPartyMon1Moves", move_list("GROWL"))
             game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
             start_wild_battle(game)
             assert int.from_bytes(game.read("wBattleMonSpeed", 2), "big") == speed
             assert int.from_bytes(game.read("wEnemyMonSpeed", 2), "big") == 120
-            game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")
+            game.write("wEnemyMonMoves", move_list("GROWL"))
             game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
             game.hits.discard("BattleMenu")
             order.clear()
@@ -456,11 +456,11 @@ def test_salamence_intimidate_lowers_players_attack_on_entry(town_state):
 def test_grounded_ability_blocks_electric_attack(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\xe6\x00\x00\x00")  # THUNDERBOLT
+        game.write("wPartyMon1Moves", move_list("THUNDERBOLT"))
         game.write("wPartyMon1PP", b"\x0f\x00\x00\x00")
         start_wild_battle(game, enemy_species=SPECIES["JOLTEON"])  # Grounded
         assert game.read_species("wEnemyMonSpecies") == SPECIES["JOLTEON"]
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonSpeed", b"\xff\xff")
         game.write("wEnemyMonSpeed", b"\x00\x01")
@@ -482,7 +482,7 @@ def test_mold_breaker_bypasses_grounded_immunity(town_state):
         game.load_state(town_state)
         game.write("wPartySpecies", [SPECIES["HAXORUS"]])  # HAXORUS, Mold Breaker
         game.write("wPartyMon1Species", [SPECIES["HAXORUS"]])
-        game.write("wPartyMon1Moves", b"\xe6\x00\x00\x00")  # THUNDERBOLT
+        game.write("wPartyMon1Moves", move_list("THUNDERBOLT"))
         game.write("wPartyMon1PP", b"\x0f\x00\x00\x00")
         start_wild_battle(game, enemy_species=SPECIES["JOLTEON"])  # Grounded
         assert game.read_species("wBattleMonSpecies") == SPECIES["HAXORUS"]
@@ -504,10 +504,10 @@ def test_trick_room_sets_five_turn_counter(town_state):
     with Game() as game:
         game.load_state(town_state)
         # Give the lead mon a usable Trick Room as a deterministic battle fixture.
-        game.write("wPartyMon1Moves", b"\xee\x00\x00\x00")  # TRICK_ROOM
+        game.write("wPartyMon1Moves", move_list("TRICK_ROOM"))
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
-        assert game.read("wBattleMonMoves", 1) == b"\xee"
+        assert list(game.read("wBattleMonMoves")) == move_list("TRICK_ROOM", length=1)
         assert game.read("wTrickRoomCount") == b"\x00"
 
         game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
@@ -522,11 +522,11 @@ def test_trick_room_sets_five_turn_counter(town_state):
 def test_snow_move_sets_and_advances_weather_duration(town_state, item, remaining_turns):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\x57\x00\x00\x00")  # SNOW
+        game.write("wPartyMon1Moves", move_list("SNOW"))
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         game.write("wPartyMon1Item", bytes((item,)))
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonSpeed", b"\xff\xff")
         game.hits.discard("BattleMenu")
@@ -543,10 +543,10 @@ def test_mystic_dance_raises_special_attack_and_speed(town_state):
     with Game() as game:
         game.load_state(town_state)
         # Give the lead mon a usable Mystic Dance as a deterministic fixture.
-        game.write("wPartyMon1Moves", b"\x87\x00\x00\x00")  # MYSTIC_DANCE
+        game.write("wPartyMon1Moves", move_list("MYSTIC_DANCE"))
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
-        assert game.read("wBattleMonMoves", 1) == b"\x87"
+        assert list(game.read("wBattleMonMoves")) == move_list("MYSTIC_DANCE", length=1)
         assert game.read("wPlayerSpdLevel") == b"\x07"
         assert game.read("wPlayerSAtkLevel") == b"\x07"
 
@@ -562,14 +562,14 @@ def test_mystic_dance_raises_special_attack_and_speed(town_state):
 def test_protect_blocks_once_and_fails_when_repeated(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
+        game.write("wPartyMon1Moves", move_list("PROTECT"))
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\xde\xde\xde\xde")  # TACKLE
+        game.write("wEnemyMonMoves", move_list("TACKLE", "TACKLE", "TACKLE", "TACKLE"))  # TACKLE
         game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
         game.write("wBattleMonSpeed", b"\xff\xff")
         game.write("wEnemyMonSpeed", b"\x01\x00")
-        assert game.read("wBattleMonMoves", 1) == b"\x97"
+        assert list(game.read("wBattleMonMoves")) == move_list("PROTECT", length=1)
         game.hits.discard("BattleMenu")
 
         def use_protect():
@@ -676,7 +676,7 @@ def test_tyranitar_no_guard_hits_underground_target(town_state):
         game.load_state(town_state)
         game.write("wPartySpecies", [SPECIES["TYRANITAR"]])
         game.write("wPartyMon1Species", [SPECIES["TYRANITAR"]])
-        game.write("wPartyMon1Moves", b"\xde\x00\x00\x00")  # TACKLE
+        game.write("wPartyMon1Moves", move_list("TACKLE"))
         game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
         start_wild_battle(game)
         game.write("wEnemySubStatus3", b"\x40")  # SUBSTATUS_UNDERGROUND
@@ -704,13 +704,13 @@ def arm_trainer_ai_next_turn(game):
 def test_trainer_ai_chooses_attack_when_player_can_ko(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
+        game.write("wPartyMon1Moves", move_list("PROTECT"))
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
         arm_trainer_ai_next_turn(game)
         # Put the stall move in the seeded random tie-break slot. The final
         # attack layer must raise its score so TACKLE wins instead.
-        game.write("wEnemyMonMoves", b"\xde\x53\x00\x00")  # TACKLE, GROWL
+        game.write("wEnemyMonMoves", move_list("TACKLE", "GROWL"))
         game.write("wEnemyMonPP", b"\x20\x20\x00\x00")
         game.write("wEnemyMonHP", b"\x00\x01")
         game.hits.discard("BattleMenu")
@@ -718,17 +718,17 @@ def test_trainer_ai_chooses_attack_when_player_can_ko(town_state):
         game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
         game.press("a", MENU_PRESS_FRAMES, 30)  # Protect, so the foe remains at KO range
         game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
-        assert game.read("wCurEnemyMove") == b"\xde"  # TACKLE, not GROWL
+        assert list(game.read("wCurEnemyMove")) == move_list("TACKLE", length=1)  # TACKLE, not GROWL
 
 
 def test_trainer_ai_attacks_instead_of_setting_up_before_ko(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
+        game.write("wPartyMon1Moves", move_list("PROTECT"))
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
         arm_trainer_ai_next_turn(game)
-        game.write("wEnemyMonMoves", b"\xde\xdd\x00\x00")  # TACKLE, SWORDS_DANCE
+        game.write("wEnemyMonMoves", move_list("TACKLE", "SWORDS_DANCE"))
         game.write("wEnemyMonPP", b"\x20\x20\x00\x00")
         game.write("wEnemyMonHP", b"\x00\x01")
         game.hits.discard("BattleMenu")
@@ -736,17 +736,17 @@ def test_trainer_ai_attacks_instead_of_setting_up_before_ko(town_state):
         game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
         game.press("a", MENU_PRESS_FRAMES, 30)  # Protect
         game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
-        assert game.read("wCurEnemyMove") == b"\xde"  # TACKLE, not setup
+        assert list(game.read("wCurEnemyMove")) == move_list("TACKLE", length=1)  # TACKLE, not setup
 
 
 def test_trainer_ai_favors_recovery_at_critical_hp(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
+        game.write("wPartyMon1Moves", move_list("PROTECT"))
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
         arm_trainer_ai_next_turn(game)
-        game.write("wEnemyMonMoves", b"\xa1\xde\x00\x00")  # RECOVER, TACKLE
+        game.write("wEnemyMonMoves", move_list("RECOVER", "TACKLE"))
         game.write("wEnemyMonPP", b"\x20\x20\x00\x00")
         game.write("wEnemyMonHP", b"\x00\x01")
         game.hook("AI_Smart_Heal")
@@ -760,8 +760,8 @@ def test_trainer_ai_favors_recovery_at_critical_hp(town_state):
         assert recover_score < tackle_score, (recover_score, tackle_score)
 
 
-TACKLE, STONE_EDGE, SURF, FIRE_BLAST, RETURN = 0xDE, 0xD1, 0xDA, 0x41, 0xA4
-GROWL, SWORDS_DANCE, TOXIC = 0x53, 0xDD, 0xE9
+TACKLE, STONE_EDGE, SURF, FIRE_BLAST, RETURN = (MOVES[m] for m in ("TACKLE", "STONE_EDGE", "SURF", "FIRE_BLAST", "RETURN"))
+GROWL, SWORDS_DANCE, TOXIC = (MOVES[m] for m in ("GROWL", "SWORDS_DANCE", "TOXIC"))
 NORMAL, FIGHTING, GRASS = 0x00, 0x01, 0x16
 MSIM_MAX_TURNS = 32
 
@@ -777,10 +777,10 @@ def trainer_ai_turn(town_state, enemy_moves, *, enemy_type=FIGHTING,
     choice and the first-turn damage the sim gives each attack."""
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
+        game.write("wPartyMon1Moves", move_list("PROTECT"))
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", bytes(enemy_moves).ljust(4, b"\x00"))
+        game.write("wEnemyMonMoves", list(enemy_moves) + [0] * (4 - len(enemy_moves)))
         game.write("wEnemyMonPP", bytes(10 for _ in enemy_moves).ljust(4, b"\x00"))
         own_moves = game.read("wBattleMonMoves", 4)
 
@@ -789,7 +789,7 @@ def trainer_ai_turn(town_state, enemy_moves, *, enemy_type=FIGHTING,
             game.write("wTrainerClass", b"\x01")
             game.write("wEnemyMonType", bytes((enemy_type, enemy_type)))
             game.write("wBattleMonType", bytes((player_type, player_type)))
-            moves = own_moves if player_moves is None else bytes(player_moves).ljust(4, b"\x00")
+            moves = own_moves if player_moves is None else list(player_moves) + [0] * (4 - len(player_moves))
             game.write("wBattleMonMoves", moves)
             game.write("wBattleMonPP", bytes(20 if m else 0 for m in moves))
             if hp is not None:
@@ -926,7 +926,7 @@ def test_ai_return_uses_happiness_power(town_state):
     with Game() as game:
         game.load_state(town_state)
         start_wild_battle(game)
-        game.write("wBattleMonMoves", bytes((RETURN, 0, 0, 0)))
+        game.write("wBattleMonMoves", [RETURN, 0, 0, 0])
         game.write("wBattleMonPP", b"\x14\x00\x00\x00")
         game.write("wBattleMonHappiness", b"\xff")
         call_rom_routine(game, "DamageRace_PlayerMaxDamage")
@@ -949,7 +949,7 @@ def test_ai_aggressive_discourages_return_by_happiness_damage(town_state, happin
     with Game() as game:
         game.load_state(town_state)
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", bytes((RETURN, TACKLE, 0, 0)))
+        game.write("wEnemyMonMoves", [RETURN, TACKLE, 0, 0])
         game.write("wEnemyMonHappiness", bytes((happiness,)))
         game.write("wEnemyMonType", bytes((NORMAL, NORMAL)))
         game.write("wBattleMonType", bytes((NORMAL, NORMAL)))
@@ -1020,10 +1020,10 @@ def test_defog_clears_screen_bits_and_counters(town_state):
     # only their counters: a set bit with a zero counter ticks 0 -> 255 turns.
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", bytes((GROWL, 0, 0, 0)))
+        game.write("wPartyMon1Moves", [GROWL, 0, 0, 0])
         game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", bytes((move_id("DEFOG"), 0, 0, 0)))
+        game.write("wEnemyMonMoves", [move_id("DEFOG"), 0, 0, 0])
         game.write("wEnemyMonPP", b"\x10\x00\x00\x00")
         game.write("wPlayerScreens", b"\xff\xff")
         game.write("wPlayerSafeguardCount", b"\x05" * 8)
@@ -1077,7 +1077,7 @@ def ai_layer_score(town_state, routine, setup, *, move=None):
         game.write("wEnemyAIMoveScores", b"\x32\x32\x32\x32")
         setup(game)
         if move is not None:
-            game.write("wEnemyMonMoves", bytes((move, 0, 0, 0)))
+            game.write("wEnemyMonMoves", [move, 0, 0, 0])
             call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move))
         call_rom_routine(game, routine, hl=score_address)
         return game.read("wEnemyAIMoveScores")[0]
@@ -1129,7 +1129,7 @@ def test_ai_heal_thresholds(town_state, move, hp, toxic, score):
         game.write("wEnemyMonItem", b"\x00")
         game.write("wEnemyEvaLevel", b"\x07")
         game.write("wEnemySubStatus5", b"\x01" if toxic else b"\x00")
-        game.write("wBattleMonMoves", bytes((GROWL, 0, 0, 0)))
+        game.write("wBattleMonMoves", [GROWL, 0, 0, 0])
         game.write("wBattleMonPP", b"\x10\x00\x00\x00")
     assert ai_layer_score(town_state, "AI_Smart_Heal", setup, move=move) == score
 
@@ -1143,7 +1143,7 @@ def should_ai_boost(town_state, setup, move=SWORDS_DANCE):
         game.write("wLastPlayerMove", b"\x00")
         game.write("wPlayerSubStatus3", b"\x00")
         game.write("wPlayerSubStatus4", b"\x00")
-        game.write("wEnemyMonMoves", bytes((move, TACKLE, 0, 0)))
+        game.write("wEnemyMonMoves", [move, TACKLE, 0, 0])
         setup(game)
         call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move))
         call_rom_routine(game, "ShouldAIBoost", hl=game.symbol("wEnemyAIMoveScores")[1])
@@ -1159,7 +1159,7 @@ def test_should_ai_boost_keeps_the_move_struct(town_state):
         game.write("wBattleMonAttack", b"\x00\x0a")
         game.write("wBattleMonSpclAtk", b"\x00\x32")
         set_hp(game, "wBattleMon", 999, 999)
-        game.write("wBattleMonMoves", bytes((GROWL, 0, 0, 0)))
+        game.write("wBattleMonMoves", [GROWL, 0, 0, 0])
     _, move = should_ai_boost(town_state, setup)
     assert move == SWORDS_DANCE
 
@@ -1175,7 +1175,7 @@ def test_should_ai_boost_while_player_sleeps_long_enough(town_state, sleep, boos
         game.write("wBattleMonSpeed", b"\x00\xc8")
         game.write("wEnemyMonSpeed", b"\x00\x0a")
         set_hp(game, "wEnemyMon", 1, 100)
-        game.write("wBattleMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wBattleMonMoves", [TACKLE, 0, 0, 0])
         game.write("wBattleMonPP", b"\x10\x00\x00\x00")
     carry, _ = should_ai_boost(town_state, setup)
     assert carry == boost
@@ -1195,7 +1195,7 @@ def test_player_move_type_matchups(town_state, enemy_type, move, score):
         game.load_state(town_state)
         start_wild_battle(game)
         game.write("wEnemyMonType", bytes((enemy_type, enemy_type)))
-        game.write("wBattleMonMoves", bytes((GROWL, move, 0, 0)))
+        game.write("wBattleMonMoves", [GROWL, move, 0, 0])
         game.write("wPlayerUsedMoves", b"\x00\x00\x00\x00")
         call_rom_routine(game, "CheckPlayerMoveTypeMatchups")
         assert game.read("wEnemyAISwitchScore")[0] == score
@@ -1212,7 +1212,7 @@ def test_ai_mean_look_avoided_when_player_can_ko(town_state):
         game.write("wBattleMonSpeed", b"\x00\x0a")
         game.write("wEnemyMonSpeed", b"\x00\xc8")
         set_hp(game, "wEnemyMon", 1, 100)
-        game.write("wBattleMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wBattleMonMoves", [TACKLE, 0, 0, 0])
         game.write("wBattleMonPP", b"\x10\x00\x00\x00")
     assert ai_layer_score(town_state, "AI_Smart_MeanLook", setup,
                           move=move_id("MEAN_LOOK")) == 0x32 + 20
@@ -1326,8 +1326,8 @@ def test_two_hit_ko_checks_count_exact_damage(town_state):
         game.load_state(town_state)
         start_wild_battle(game)
         game.write("wCriticalHit", b"\x00")
-        game.write("wBattleMonMoves", bytes((TACKLE, 0, 0, 0)))
-        game.write("wEnemyMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wBattleMonMoves", [TACKLE, 0, 0, 0])
+        game.write("wEnemyMonMoves", [TACKLE, 0, 0, 0])
 
         def carry(routine):
             call_rom_routine(game, routine)
@@ -1408,7 +1408,7 @@ def test_ai_speed_check_weather_abilities(town_state, player_omastar, trick_room
 ])
 def test_ai_counter_mirror_coat_read_last_attack(town_state, routine, last, score):
     def setup(game):
-        game.write("wLastPlayerCounterMove", bytes((last,)))
+        game.write("wLastPlayerCounterMove", [last])
     assert ai_layer_score(town_state, routine, setup) == score
 
 
@@ -1433,15 +1433,15 @@ STEEL = 0x09
 def test_ai_encore_by_last_move_matchup(town_state, last, enemy_type, score):
     def setup(game):
         game.write("wEnemyMonType", bytes((enemy_type, enemy_type)))
-        game.write("wLastPlayerMove", bytes((last,)))
-        game.write("wLastPlayerCounterMove", bytes((last,)))
+        game.write("wLastPlayerMove", [last])
+        game.write("wLastPlayerCounterMove", [last])
         game.write("wPlayerSubStatus5", b"\x00")
         game.write("wPlayerSubStatus3", b"\x00")
         game.write("wPlayerSubStatus4", b"\x00")
         game.write("wEnemyMonItem", b"\x00")
         game.write("wBattleMonSpeed", b"\x00\x0a")
         game.write("wEnemyMonSpeed", b"\x00\xc8")
-        game.write("wBattleMonMoves", bytes((GROWL, 0, 0, 0)))
+        game.write("wBattleMonMoves", [GROWL, 0, 0, 0])
     assert ai_layer_score(town_state, "AI_Smart_Encore", setup,
                           move=move_id("ENCORE")) == score
 
@@ -1456,7 +1456,7 @@ def test_ai_smart_dispatches_each_move_by_its_own_effect(town_state):
         start_wild_battle(game)
         game.write("wBattleMode", b"\x02")
         game.write("wEnemyMonSpecies", [pidgeot])
-        game.write("wEnemyMonMoves", bytes((move_id("WING_ATTACK"), SWORDS_DANCE, 0, 0)))
+        game.write("wEnemyMonMoves", [move_id("WING_ATTACK"), SWORDS_DANCE, 0, 0])
         game.write("wEnemyMonItem", b"\x00")
         game.write("wEnemyProtectCount", b"\x00")
         game.write("wEnemyTauntCount", b"\x00")
@@ -1465,7 +1465,7 @@ def test_ai_smart_dispatches_each_move_by_its_own_effect(town_state):
         game.write("wPlayerSubStatus3", b"\x00")
         game.write("wBattleMonSpeed", b"\x00\xc8")
         game.write("wEnemyMonSpeed", b"\x00\x0a")
-        game.write("wBattleMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wBattleMonMoves", [TACKLE, 0, 0, 0])
         game.write("wBattleMonPP", b"\x10\x00\x00\x00")
         game.write("wEnemyAIMoveScores", b"\x32\x32\x32\x32")
         calls = []
@@ -1481,7 +1481,7 @@ def test_encored_enemy_uses_its_locked_moves_slot(town_state):
     with Game() as game:
         game.load_state(town_state)
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", bytes((TACKLE, GROWL, SURF, 0)))
+        game.write("wEnemyMonMoves", [TACKLE, GROWL, SURF, 0])
         game.write("wLastEnemyMove", bytes((SURF,)))
         game.write("wCurEnemyMoveNum", b"\x00")
         call_rom_routine(game, "SetEncoredEnemyMoveNum")
@@ -1502,7 +1502,7 @@ def test_ai_sleep_move_not_discouraged_when_it_can_land(town_state, status, scor
     def setup(game):
         clear_player_guards(game)
         game.write("wBattleMonStatus", bytes((status,)))
-        game.write("wEnemyMonMoves", bytes((move_id("HYPNOSIS"), TACKLE, 0, 0)))
+        game.write("wEnemyMonMoves", [move_id("HYPNOSIS"), TACKLE, 0, 0])
     assert ai_layer_score(town_state, "AI_Smart_Sleep", setup,
                           move=move_id("HYPNOSIS")) == score
 
@@ -1518,7 +1518,7 @@ def test_ai_trick_room_ignores_agility_rules(town_state, status, enemy_speed, sc
         game.write("wEnemySpdLevel", b"\x09")
         game.write("wBattleMonSpeed", b"\x00\x64")
         game.write("wEnemyMonSpeed", bytes((0, enemy_speed)))
-        game.write("wBattleMonMoves", bytes((GROWL, 0, 0, 0)))
+        game.write("wBattleMonMoves", [GROWL, 0, 0, 0])
     assert ai_layer_score(town_state, "AI_Smart_TrickRoom", setup,
                           move=move_id("TRICK_ROOM")) == score
 
@@ -1528,7 +1528,7 @@ def test_ai_taunt_not_stopped_by_safeguard(town_state):
         def setup(game):
             game.write("wPlayerTauntCount", b"\x00")
             game.write("wPlayerScreens", bytes((0x04 if safeguard else 0,)))
-            game.write("wBattleMonMoves", bytes((move_id("RECOVER"), 0, 0, 0)))
+            game.write("wBattleMonMoves", [move_id("RECOVER"), 0, 0, 0])
             set_hp(game, "wBattleMon", 999, 999)
             set_hp(game, "wEnemyMon", 999, 999)
         return ai_layer_score(town_state, "AI_Smart_Taunt", setup,
@@ -1542,8 +1542,8 @@ def test_ai_avalanche_only_when_slower(town_state, enemy_speed, rolls):
 
     def setup(game):
         set_hp(game, "wEnemyMon", 999, 999)
-        game.write("wLastPlayerCounterMove", bytes((TACKLE,)))
-        game.write("wBattleMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wLastPlayerCounterMove", [TACKLE])
+        game.write("wBattleMonMoves", [TACKLE, 0, 0, 0])
         game.write("wBattleMonSpeed", b"\x00\x64")
         game.write("wEnemyMonSpeed", bytes((0, enemy_speed)))
         game.gb.hook_register(*game.symbol("AI_80_20"),
@@ -1602,7 +1602,7 @@ def test_ai_roar_vs_boosts_and_hazards(town_state, level_addr, screens, score):
         if level_addr:
             game.write(level_addr, b"\x09")
         game.write("wPlayerScreens", bytes((screens,)))
-        game.write("wBattleMonMoves", bytes((GROWL, 0, 0, 0)))
+        game.write("wBattleMonMoves", [GROWL, 0, 0, 0])
     assert ai_layer_score(town_state, "AI_Smart_ForceSwitch", setup,
                           move=move_id("ROAR")) == score
 
@@ -1619,7 +1619,7 @@ GRASS = 0x16
 def test_ai_types_scaling(town_state, types, other, score):
     def setup(game):
         game.write("wBattleMonType", bytes(types))
-        game.write("wEnemyMonMoves", bytes((move_id("EMBER"), other, 0, 0)))
+        game.write("wEnemyMonMoves", [move_id("EMBER"), other, 0, 0])
     assert ai_layer_score(town_state, "AI_Types", setup) == score
 
 
@@ -1627,7 +1627,7 @@ def test_ai_aggressive_skips_empty_move_slots(town_state):
     with Game() as game:
         game.load_state(town_state)
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wEnemyMonMoves", [TACKLE, 0, 0, 0])
         game.write("wEnemyAIMoveScores", b"\x32\x32\x32\x32")
         loaded = []
         game.gb.hook_register(*game.symbol("AIGetEnemyMove"),
@@ -1648,7 +1648,7 @@ def test_ai_priority_heal_moves_first(town_state, heal, player_move, first):
     with Game() as game:
         game.load_state(town_state)
         start_wild_battle(game)
-        game.write("wBattleMonMoves", bytes((player_move, 0, 0, 0)))
+        game.write("wBattleMonMoves", [player_move, 0, 0, 0])
         game.write("wBattleMonHP", b"\x00\x10")  # not at full: no Gale Wings
         call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move_id(heal)))
         call_rom_routine(game, "AI_HealMovesFirst")
@@ -1689,7 +1689,7 @@ def test_trainer_ai_switches_to_live_party_slot(town_state):
 def test_spikes_sets_hazard_on_opponents_side(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\xc9\x00\x00\x00")  # SPIKES
+        game.write("wPartyMon1Moves", move_list("SPIKES"))
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
         assert game.read("wEnemyScreens")[0] & 1 == 0
@@ -1705,7 +1705,7 @@ def test_spikes_damage_on_actual_switch_in(town_state):
     with Game() as game:
         game.load_state(town_state)
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wPlayerScreens", b"\x01")  # one layer of Spikes
         max_hp = int.from_bytes(game.read("wPartyMon2MaxHP", 2), "big")
@@ -1726,7 +1726,7 @@ def test_toxic_spikes_poison_switching_party_member(town_state):
     with Game() as game:
         game.load_state(town_state)
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wPlayerScreens", b"\x40")  # one layer Toxic Spikes
         game.hook("SpikesDamage")
@@ -1740,7 +1740,7 @@ def test_sticky_web_lowers_speed_on_switch_in(town_state):
     with Game() as game:
         game.load_state(town_state)
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wPlayerScreens", b"\x80")  # Sticky Web
         game.hook("SpikesDamage")
@@ -1759,7 +1759,7 @@ def test_stealth_rock_damage_matches_switching_mon_types(town_state):
         game.write("wPartyMon2Species", [SPECIES["FLAREON"]])
 
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wPlayerScreens", b"\x20")  # Stealth Rock
         max_hp = int.from_bytes(game.read("wPartyMon2MaxHP", 2), "big")
@@ -1777,7 +1777,7 @@ def test_stealth_rock_damage_matches_switching_mon_types(town_state):
 def test_stealth_rock_sets_hazard_on_opponents_side(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\xcd\x00\x00\x00")  # STEALTH_ROCK
+        game.write("wPartyMon1Moves", move_list("STEALTH_ROCK"))
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
         assert game.read("wEnemyScreens")[0] & 0x20 == 0
@@ -1789,12 +1789,12 @@ def test_stealth_rock_sets_hazard_on_opponents_side(town_state):
         assert game.read("wEnemyScreens")[0] & 0x20
 
 
-@pytest.mark.parametrize("move,screen", [(0xea, 0x40), (0xcf, 0x80)],
+@pytest.mark.parametrize("move,screen", [(MOVES["TOXIC_SPIKES"], 0x40), (MOVES["STICKY_WEB"], 0x80)],
                          ids=["toxic-spikes", "sticky-web"])
 def test_other_entry_hazards_set_opponents_side(town_state, move, screen):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", bytes((move, 0, 0, 0)))
+        game.write("wPartyMon1Moves", [move, 0, 0, 0])
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
         assert game.read("wEnemyScreens")[0] & screen == 0
@@ -1809,14 +1809,14 @@ def test_other_entry_hazards_set_opponents_side(town_state, move, screen):
 def test_leftovers_recovers_one_sixteenth_after_turn(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\x97\x00\x00\x00")  # PROTECT
+        game.write("wPartyMon1Moves", move_list("PROTECT"))
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         game.write("wPartyMon1Item", b"\x92")  # LEFTOVERS
         max_hp = int.from_bytes(game.read("wPartyMon1MaxHP", 2), "big")
         starting_hp = max_hp - 8
         game.write("wPartyMon1HP", starting_hp.to_bytes(2, "big"))
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         assert int.from_bytes(game.read("wBattleMonHP", 2), "big") == starting_hp
         game.hits.discard("BattleMenu")
@@ -1832,11 +1832,11 @@ def test_leftovers_recovers_one_sixteenth_after_turn(town_state):
 def test_life_orb_recoils_one_tenth_after_successful_hit(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\xde\x00\x00\x00")  # TACKLE
+        game.write("wPartyMon1Moves", move_list("TACKLE"))
         game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
         game.write("wPartyMon1Item", b"\x8d")  # LIFE_ORB
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         player_max_hp = int.from_bytes(game.read("wBattleMonMaxHP", 2), "big")
         player_hp = int.from_bytes(game.read("wBattleMonHP", 2), "big")
@@ -1855,11 +1855,11 @@ def test_life_orb_recoils_one_tenth_after_successful_hit(town_state):
 def test_focus_sash_leaves_full_hp_target_at_one_hp(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\xde\x00\x00\x00")  # TACKLE
+        game.write("wPartyMon1Moves", move_list("TACKLE"))
         game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
         start_wild_battle(game)
         game.write("wEnemyMonItem", b"\x39")  # FOCUS_SASH
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonAttack", b"\x03\xe7")
         game.write("wEnemyMonDefense", b"\x00\x01")
@@ -1880,29 +1880,29 @@ def test_focus_sash_leaves_full_hp_target_at_one_hp(town_state):
 def test_choice_item_locks_user_to_move_used(town_state, item):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\xde\x53\x00\x00")  # TACKLE, GROWL
+        game.write("wPartyMon1Moves", move_list("TACKLE", "GROWL"))
         game.write("wPartyMon1PP", b"\x20\x20\x00\x00")
         game.write("wPartyMon1Item", bytes((item,)))
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.hits.discard("BattleMenu")
 
         game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
         game.press("a", MENU_PRESS_FRAMES, 30)  # Tackle
         game.until(lambda: "BattleMenu" in game.hits, limit=5000, button="a")
-        assert game.read("wLastPlayerMove") == b"\xde"
+        assert list(game.read("wLastPlayerMove")) == move_list("TACKLE", length=1)
         assert game.read("wPlayerSubStatus5")[0] & 0x10  # SUBSTATUS_ENCORED
 
 
 def test_switching_clears_choice_item_move_lock(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\xde\x53\x00\x00")  # TACKLE, GROWL
+        game.write("wPartyMon1Moves", move_list("TACKLE", "GROWL"))
         game.write("wPartyMon1PP", b"\x20\x20\x00\x00")
         game.write("wPartyMon1Item", b"\xbc")  # CHOICE_SCARF
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.hits.discard("BattleMenu")
 
@@ -1921,16 +1921,16 @@ def test_switching_clears_choice_item_move_lock(town_state):
 
 
 @pytest.mark.parametrize("item, move", [
-    (0x8e, 0xde),  # CHOICE_BAND, TACKLE
-    (0x23, 0x3a),  # CHOICE_SPECS, EMBER
+    (0x8e, MOVES["TACKLE"]),  # CHOICE_BAND, TACKLE
+    (0x23, MOVES["EMBER"]),  # CHOICE_SPECS, EMBER
 ], ids=["physical", "special"])
 def test_choice_items_boost_matching_damage(town_state, item, move):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", bytes((move, 0, 0, 0)))
+        game.write("wPartyMon1Moves", [move, 0, 0, 0])
         game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonSpeed", b"\xff\xff")
         # Survive both hits: a knockout caps the damage at the foe's HP, and at
@@ -1978,12 +1978,12 @@ def test_highest_species_and_move_ids_load_and_execute(town_state):
         game.load_state(town_state)
         game.write("wPartySpecies", [SPECIES["MEWTWO"]])  # MEWTWO
         game.write("wPartyMon1Species", [SPECIES["MEWTWO"]])
-        game.write("wPartyMon1Moves", b"\xfd\x00\x00\x00")  # ZEN_HEADBUTT
+        game.write("wPartyMon1Moves", move_list("ZEN_HEADBUTT"))
         game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
         start_wild_battle(game)
         assert game.read_species("wBattleMonSpecies") == SPECIES["MEWTWO"]
-        assert game.read("wBattleMonMoves") == b"\xfd"
-        game.write("wEnemyMonMoves", b"\x53\x00\x00\x00")  # GROWL only
+        assert list(game.read("wBattleMonMoves")) == move_list("ZEN_HEADBUTT", length=1)
+        game.write("wEnemyMonMoves", move_list("GROWL"))
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonSpeed", b"\xff\xff")
         game.write("wEnemyMonSpeed", b"\x01\x00")
@@ -1993,18 +1993,18 @@ def test_highest_species_and_move_ids_load_and_execute(town_state):
         game.press("a", MENU_PRESS_FRAMES, 30)  # Zen Headbutt
         game.until(lambda: int.from_bytes(game.read("wEnemyMonHP", 2), "big")
                    < enemy_hp, limit=5000, button="a")
-        assert game.read("wLastPlayerMove") == b"\xfd"
+        assert list(game.read("wLastPlayerMove")) == move_list("ZEN_HEADBUTT", length=1)
 
 
 def test_zero_experience_option_awards_no_exp(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\xde\x00\x00\x00")  # TACKLE
+        game.write("wPartyMon1Moves", move_list("TACKLE"))
         game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
         game.write("wTextboxFlags", bytes((game.read("wTextboxFlags")[0] | 4,)))
         experience_before = game.read("wPartyMon1Exp", 3)
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\x53\x53\x53\x53")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL", "GROWL", "GROWL", "GROWL"))  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
         game.write("wEnemyMonHP", b"\x00\x01")
 
@@ -2018,7 +2018,7 @@ def test_zero_experience_option_awards_no_exp(town_state):
 def test_scaled_experience_reduces_gain_from_lower_level_enemy(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\xde\x00\x00\x00")  # TACKLE
+        game.write("wPartyMon1Moves", move_list("TACKLE"))
         game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
         options = game.read("wOptions2")[0] | 0x80  # SCALED_EXP
         game.write("wOptions2", bytes((options,)))
@@ -2030,7 +2030,7 @@ def test_scaled_experience_reduces_gain_from_lower_level_enemy(town_state):
         enemy_level = game.read("wEnemyMonLevel")[0]
         enemy_base_exp = game.read("wEnemyMonBaseExp")[0]
         normal_gain = enemy_base_exp * enemy_level // 7
-        game.write("wEnemyMonMoves", b"\x53\x53\x53\x53")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL", "GROWL", "GROWL", "GROWL"))  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
         game.write("wEnemyMonHP", b"\x00\x01")
 
@@ -2047,13 +2047,13 @@ def test_scaled_experience_reduces_gain_from_lower_level_enemy(town_state):
 def test_exp_share_awards_less_experience_to_nonparticipant(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", b"\xde\x00\x00\x00")  # TACKLE
+        game.write("wPartyMon1Moves", move_list("TACKLE"))
         game.write("wPartyMon1PP", b"\x20\x00\x00\x00")
         game.write("wExpShareToggle", b"\x40")
         active_before = int.from_bytes(game.read("wPartyMon1Exp", 3), "big")
         reserve_before = int.from_bytes(game.read("wPartyMon2Exp", 3), "big")
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", b"\x53\x53\x53\x53")  # GROWL only
+        game.write("wEnemyMonMoves", move_list("GROWL", "GROWL", "GROWL", "GROWL"))  # GROWL only
         game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
         game.write("wEnemyMonHP", b"\x00\x01")
 
@@ -2096,13 +2096,14 @@ def test_borrowed_party_has_max_happiness(town_state):
 
 @pytest.mark.parametrize(
     "move_id, cmd_name",
-    [(0xE5, "BattleCommand_ThunderAccuracy"), (0x62, "BattleCommand_HurricaneAccuracy")],
+    [(MOVES["THUNDER"], "BattleCommand_ThunderAccuracy"),
+     (MOVES["HURRICANE"], "BattleCommand_HurricaneAccuracy")],
     ids=["thunder", "hurricane"],
 )
 def test_thunder_hurricane_sun_rain_accuracy_and_menu(town_state, move_id, cmd_name):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", bytes((move_id, 0, 0, 0)))
+        game.write("wPartyMon1Moves", [move_id, 0, 0, 0])
         game.write("wPartyMon1PP", b"\x0a\x00\x00\x00")
         start_wild_battle(game)
         game.write("wEnemyMonStatus", b"\x00")

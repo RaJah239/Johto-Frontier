@@ -2,7 +2,7 @@
 
 import pytest
 
-from harness import Game
+from harness import MOVES, Game
 from test_battle import town_state  # noqa: F401 (fixture)
 from test_battle_tower_champ_lock import set_champion
 
@@ -232,8 +232,10 @@ def rgb(r, g, b):
 
 PHYSICAL_COLORS = rgb(31, 28, 0) + rgb(27, 4, 2)  # gfx/battle/categories.pal
 CONTACT_COL, CONTACT_ROW = 16, 13
-DRAIN_KISS_PAGE = 10  # right presses: Drain Kiss (special, contact) on top
-DRAIN_KISS, DRAIN_PUNCH = 0x33, 0x34
+DRAIN_KISS, DRAIN_PUNCH = MOVES["DRAIN_KISS"], MOVES["DRAIN_PUNCH"]  # Drain Kiss: special, contact
+MOVE_DEX_ROWS = 5
+# right presses (a page each), then down presses, from the first move to Drain Kiss
+DRAIN_KISS_PAGE, DRAIN_KISS_ROW = divmod(DRAIN_KISS - 1, MOVE_DEX_ROWS)
 
 
 def test_contact_icon_has_physical_colors(options_state):
@@ -244,6 +246,8 @@ def test_contact_icon_has_physical_colors(options_state):
         open_move_dex(game)
         for _ in range(DRAIN_KISS_PAGE):
             game.press("right", 2, 8)
+        for _ in range(DRAIN_KISS_ROW):
+            game.press("down", 2, 8)
         game.tick(30)
         for move in (DRAIN_KISS, DRAIN_PUNCH):
             assert game.move_index(game.read("wMenuSelection")[0]) == move

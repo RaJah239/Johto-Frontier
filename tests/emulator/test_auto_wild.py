@@ -3,12 +3,11 @@
 import pytest
 
 from battle_setup import start_wild_battle
-from harness import SPECIES, Game
+from harness import MOVES, SPECIES, Game
 from opening import reach_town
 from test_battle import call_rom_routine
 
-GROWL, TACKLE, HYPER_BEAM = 0x53, 0xDE, 0x64
-SURF = 0xDA
+GROWL, TACKLE, HYPER_BEAM, SURF = (MOVES[m] for m in ("GROWL", "TACKLE", "HYPER_BEAM", "SURF"))
 VULPIX, MAGIKARP = SPECIES["VULPIX"], SPECIES["MAGIKARP"]
 AUTO_WILD = 0x80  # wOptions5 bit 7
 
@@ -21,7 +20,7 @@ def town_state():
 
 
 def lead_moves(game, moves):
-    game.write("wPartyMon1Moves", bytes(moves))
+    game.write("wPartyMon1Moves", list(moves))
     game.write("wPartyMon1PP", bytes((10, 10, 10, 10)))
 
 
@@ -295,7 +294,7 @@ def test_ai_advances_text_between_turns(town_state):
         start_wild_battle(game, menu_step=3)
         game.write("wBattleMonSpeed", b"\xff\xff")
         game.write("wEnemyMonHP", b"\xff\x03")  # survives
-        game.write("wEnemyMonMoves", b"\xde\xde\xde\xde")
+        game.write("wEnemyMonMoves", [TACKLE] * 4)
         game.write("wEnemyMonPP", b"\x20\x20\x20\x20")
         game.hits.discard("BattleMenu")
         game.until(lambda: "BattleMenu" in game.hits, limit=1500, step=1)
@@ -355,7 +354,7 @@ def test_ai_picks_a_replacement_after_a_faint(town_state):
         add_bench_mon(game, MAGIKARP, (SURF, 0, 0, 0))
         game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
         start_wild_battle(game, enemy_species=VULPIX, menu_step=3)
-        game.write("wEnemyMonMoves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wEnemyMonMoves", [TACKLE, 0, 0, 0])
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wEnemyMonSpeed", b"\xff\x00")
         game.write("wPlayerWrapCount", b"\x05")  # trapped: no voluntary switch
@@ -372,7 +371,7 @@ def test_ai_keeps_fighting_for_several_turns(town_state):
         start_wild_battle(game, menu_step=3)
         game.write("wBattleMonSpeed", b"\xff\xff")
         game.write("wEnemyMonHP", b"\xff\x03")  # survives many hits
-        game.write("wEnemyMonMoves", bytes((GROWL, 0, 0, 0)))
+        game.write("wEnemyMonMoves", [GROWL, 0, 0, 0])
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.hits.discard("BattleMenu")
         for turn in range(3):

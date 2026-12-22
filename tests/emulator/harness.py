@@ -29,6 +29,28 @@ def _species():
 
 
 SPECIES = _species()  # species indexes by constant name
+
+
+def _moves():
+    """{name: 16-bit index} from constants/move_constants.asm, the release ROM's moves."""
+    ids, value = {}, 0
+    text = (ROOT / "constants/move_constants.asm").read_text(encoding="utf-8")
+    text = re.sub(r"^if DEF\(_DEBUG\)\n(?:.*\n)*?endc\n", "", text, flags=re.M)
+    for line in text.splitlines():
+        if line.startswith("DEF NUM_ATTACKS"):
+            return ids
+        if m := re.match(r"\s*const\s+(\w+)", line):
+            ids[m.group(1)] = value
+            value += 1
+    raise AssertionError("no NUM_ATTACKS")
+
+
+MOVES = _moves()  # move indexes by constant name (NO_MOVE is 0)
+
+
+def moves(*names, length=4):
+    """Move indexes by name, padded with 0 to length: a list, so any index fits."""
+    return [MOVES[n] for n in names] + [0] * (length - len(names))
 NUM_POKEMON = len(SPECIES)
 
 # Species and move fields (symbol: bytes that are IDs). Through read and write

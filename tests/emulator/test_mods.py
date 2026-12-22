@@ -5,7 +5,7 @@ and Ambrosia."""
 import pytest
 
 from battle_setup import queue_script, start_wild_battle, MENU_PRESS_FRAMES
-from harness import SPECIES, ROM, ROOT, Game
+from harness import MOVES, SPECIES, ROM, ROOT, Game
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 
 DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
@@ -1106,7 +1106,7 @@ def test_bookshelf_gives_nothing(rom):
 
 
 AUTO_WILD = 0x80  # wOptions5 bit 7
-TACKLE = 0xDE
+TACKLE = MOVES["TACKLE"]
 VULPIX, MAGIKARP = 84, 54
 
 
@@ -1122,7 +1122,7 @@ def test_dex_lock_runs_when_no_prior_ko_and_overrides_options(town_state, option
     with Game() as game:
         game.load_state(town_state)
         equip_dex_lock(game)
-        game.write("wPartyMon1Moves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wPartyMon1Moves", [TACKLE, 0, 0, 0])
         game.write("wPartyMon1PP", bytes((10, 0, 0, 0)))
         game.write("wLastKOWildSpecies", b"\x00\x00")
         if options_mode == "auto":
@@ -1139,7 +1139,7 @@ def test_dex_lock_runs_when_no_prior_ko_and_overrides_options(town_state, option
 def test_dex_lock_auto_kos_last_ko_species_and_runs_from_other(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wPartyMon1Moves", [TACKLE, 0, 0, 0])
         game.write("wPartyMon1PP", bytes((10, 0, 0, 0)))
         # First KO a wild Vulpix manually (without Dex Tracker equipped): sets wLastKOWildSpecies
         start_wild_battle(game, enemy_species=VULPIX)
@@ -1152,7 +1152,7 @@ def test_dex_lock_auto_kos_last_ko_species_and_runs_from_other(town_state):
 
         # Equip Dex Lock and set Options to Wild = Run to confirm Dex Lock overrides Options
         game.load_state(town_state)
-        game.write("wPartyMon1Moves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wPartyMon1Moves", [TACKLE, 0, 0, 0])
         game.write("wPartyMon1PP", bytes((10, 0, 0, 0)))
         game.write("wLastKOWildSpecies", bytes((VULPIX, 0)))
         equip_dex_lock(game, slot=3)
@@ -1184,7 +1184,7 @@ def test_dex_lock_goes_manual_on_shiny(town_state, species):
     with Game() as game:
         game.load_state(town_state)
         equip_dex_lock(game)
-        game.write("wPartyMon1Moves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wPartyMon1Moves", [TACKLE, 0, 0, 0])
         game.write("wPartyMon1PP", bytes((10, 0, 0, 0)))
         game.write("wLastKOWildSpecies", bytes((VULPIX, 0)))
         game.gb.hook_register(*game.symbol("BattleStartMessage"),
@@ -1201,7 +1201,7 @@ def test_dex_lock_goes_manual_on_button_press(town_state):
     with Game() as game:
         game.load_state(town_state)
         equip_dex_lock(game)
-        game.write("wPartyMon1Moves", bytes((TACKLE, 0, 0, 0)))
+        game.write("wPartyMon1Moves", [TACKLE, 0, 0, 0])
         game.write("wPartyMon1PP", bytes((10, 0, 0, 0)))
         game.write("wLastKOWildSpecies", bytes((VULPIX, 0)))
         start_wild_battle(game, enemy_species=MAGIKARP, menu_step=3)

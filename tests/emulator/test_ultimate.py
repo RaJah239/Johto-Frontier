@@ -3,13 +3,13 @@
 import pytest
 
 from battle_setup import start_wild_battle, MENU_PRESS_FRAMES
-from harness import SPECIES, Game
+from harness import MOVES, SPECIES, Game
 from opening import reach_town
 
 MEWTWO, SALAMENCE = SPECIES["MEWTWO"], SPECIES["SALAMENCE"]
-GROWL, HAZE, KNOCK_OFF, ROAR = 0x53, 0x59, 0x71, 0xA5
-SEISMIC_TOSS, SPLASH, TACKLE = 0xB5, 0xCB, 0xDE
-THUNDER_WAVE, TOXIC = 0xE4, 0xE9
+GROWL, HAZE, KNOCK_OFF, ROAR = (MOVES[m] for m in ("GROWL", "HAZE", "KNOCK_OFF", "ROAR"))
+SEISMIC_TOSS, SPLASH, TACKLE = (MOVES[m] for m in ("SEISMIC_TOSS", "SPLASH", "TACKLE"))
+THUNDER_WAVE, TOXIC = MOVES["THUNDER_WAVE"], MOVES["TOXIC"]
 WEATHER_SANDSTORM = 3
 BASE_STAT_LEVEL = 7
 LEFTOVERS = 0x92
@@ -31,13 +31,13 @@ def as_mewtwo(game):
 def begin(game, state, *, moves, enemy_moves=(SPLASH,), enemy=None,
           player_mewtwo=False):
     game.load_state(state)
-    game.write("wPartyMon1Moves", bytes(moves) + bytes(4 - len(moves)))
+    game.write("wPartyMon1Moves", list(moves) + [0] * (4 - len(moves)))
     game.write("wPartyMon1PP", bytes((20,) * len(moves)) + bytes(4 - len(moves)))
     game.write("wPartyMon1Status", b"\x00")
     if player_mewtwo:
         as_mewtwo(game)
     start_wild_battle(game, enemy_species=enemy)
-    game.write("wEnemyMonMoves", bytes(enemy_moves) + bytes(4 - len(enemy_moves)))
+    game.write("wEnemyMonMoves", list(enemy_moves) + [0] * (4 - len(enemy_moves)))
     game.write("wEnemyMonPP", bytes((20,) * len(enemy_moves)) + bytes(4 - len(enemy_moves)))
 
 
@@ -107,7 +107,7 @@ def test_foes_growl_and_haze_leave_player_mewtwo_alone(town_state):
         assert game.read("wPlayerAtkLevel") == bytes((BASE_STAT_LEVEL,))
 
         game.write("wPlayerAtkLevel", bytes((BASE_STAT_LEVEL + 2,)))
-        game.write("wEnemyMonMoves", bytes((HAZE, 0, 0, 0)))
+        game.write("wEnemyMonMoves", [HAZE, 0, 0, 0])
         take_turn(game)
         assert game.read("wPlayerAtkLevel") == bytes((BASE_STAT_LEVEL + 2,))
 

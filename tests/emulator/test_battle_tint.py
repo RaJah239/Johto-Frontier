@@ -4,7 +4,7 @@ it is On by default."""
 
 from battle_setup import (MENU_PRESS_FRAMES, enter_route1_grass,
                           start_wild_battle, traverse_route1_grass)
-from harness import SPECIES, Game
+from harness import MOVES, SPECIES, Game
 from opening import reach_town
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 
@@ -187,7 +187,7 @@ def test_field_weather_tints_all_weathers_in_real_battle(town_state):
 
 def test_weather_moves_and_weather_end_update_tint(town_state):
     GROWL, SNOW_MOVE, RAIN_DANCE, SANDSTORM_MOVE, SUNNY_DAY = (
-        0x53, 0x57, 0x9F, 0xB0, 0xD7
+        MOVES[m] for m in ("GROWL", "SNOW", "RAIN_DANCE", "SANDSTORM", "SUNNY_DAY")
     )
     with Game() as game:
         game.load_state(town_state)
@@ -195,7 +195,7 @@ def test_weather_moves_and_weather_end_update_tint(town_state):
                    bytes((RAIN_DANCE, SUNNY_DAY, SANDSTORM_MOVE, SNOW_MOVE)))
         game.write("wPartyMon1PP", b"\x05\x05\x05\x05")
         start_wild_battle(game)
-        game.write("wEnemyMonMoves", bytes((GROWL, 0, 0, 0)))
+        game.write("wEnemyMonMoves", [GROWL, 0, 0, 0])
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
         game.write("wBattleMonSpeed", b"\xff\xff")
         game.write("wEnemyMonSpeed", b"\x00\x01")
@@ -219,7 +219,7 @@ def test_weather_moves_and_weather_end_update_tint(town_state):
             assert battle_color0s(game)[7] == rgb15(WHITE)
 
         # Let the weather expire at turn end: tint reverts to day/night.
-        game.write("wBattleMonMoves", bytes((GROWL,)) * 4)
+        game.write("wBattleMonMoves", [GROWL] * 4)
         game.write("wBattleMonPP", b"\x20" * 4)
         game.write("wWeatherCount", b"\x01")
         game.hits.discard("BattleMenu")

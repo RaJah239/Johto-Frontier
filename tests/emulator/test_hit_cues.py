@@ -12,12 +12,12 @@ import re
 import pytest
 
 from battle_setup import start_wild_battle
-from harness import Game, ROOT
+from harness import MOVES, Game, ROOT
 from opening import reach_town
 from test_battle import call_rom_routine
 from test_shiny import feed_battle_random
 
-TACKLE = 0xDE
+TACKLE = MOVES["TACKLE"]
 BASE_STAGE = 7
 NO_KEEN_EYE = 1 << 0
 NO_LENS = 1 << 1
