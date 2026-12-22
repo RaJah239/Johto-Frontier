@@ -233,6 +233,7 @@ EvolutionMoves::
    dw NO_MOVE      ; SNORLAX
    dw NO_MOVE      ; HAXORUS
    dw NO_MOVE      ; DRAGONITE
+   dw NO_MOVE      ; LARVITAR
    dw NO_MOVE      ; PUPITAR
    dw NO_MOVE      ; TYRANITAR
    dw NO_MOVE      ; SALAMENCE

@@ -847,3 +847,8 @@ SwinubBackpic:       INCBIN "gfx/pokemon/swinub/back.2bpp.lz"
 SECTION "Pics Pupitar", ROMX
 PupitarFrontpic:     INCBIN "gfx/pokemon/pupitar/front.animated.2bpp.lz"
 PupitarBackpic:      INCBIN "gfx/pokemon/pupitar/back.2bpp.lz"
+
+
+SECTION "Pics Larvitar", ROMX
+LarvitarFrontpic:    INCBIN "gfx/pokemon/larvitar/front.animated.2bpp.lz"
+LarvitarBackpic:     INCBIN "gfx/pokemon/larvitar/back.2bpp.lz"

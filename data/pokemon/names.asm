@@ -237,6 +237,7 @@ PokemonNames::
 	db "Snorlax@@@"
 	db "Haxorus@@@"
 	db "Dragonite@"
+	db "Larvitar@@"
 	db "Pupitar@@@"
 	db "Tyranitar@"
 	db "Salamence@"

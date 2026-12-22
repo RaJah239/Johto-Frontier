@@ -158,3 +158,12 @@ SwinubEggMoves:
 	dw ROCK_SLIDE
 	dw ANCIENTPOWER
 	dw -1 ; end
+
+LarvitarEggMoves:
+	dw PURSUIT
+	dw STOMP
+	dw OUTRAGE
+	dw FOCUS_ENERGY
+	dw ANCIENTPOWER
+	dw IRON_BASH
+	dw -1 ; end

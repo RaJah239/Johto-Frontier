@@ -235,6 +235,7 @@ NewPokedexOrder:
 	dw SNORLAX
 	dw HAXORUS
 	dw DRAGONITE
+	dw LARVITAR
 	dw PUPITAR
 	dw TYRANITAR
 	dw SALAMENCE

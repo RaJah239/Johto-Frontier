@@ -129,6 +129,7 @@ AlphabeticalPokedexOrder:
 	dw LANTURN
 	dw LAPRAS
 	dw LARVESTA
+	dw LARVITAR
 	dw LEAFEON
 	dw LILEEP
 	dw LOPUNNY

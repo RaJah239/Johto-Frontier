@@ -243,6 +243,7 @@ Footprints:
  INCBIN "gfx/footprints/snorlax.1bpp" 
  INCBIN "gfx/footprints/haxorus.1bpp"
  INCBIN "gfx/footprints/dragonite.1bpp" ; DRAGONITE
+ INCBIN "gfx/footprints/larvitar.1bpp" ; LARVITAR
  INCBIN "gfx/footprints/pupitar.1bpp" ; PUPITAR
  INCBIN "gfx/footprints/tyranitar.1bpp"
  INCBIN "gfx/footprints/salamence.1bpp"

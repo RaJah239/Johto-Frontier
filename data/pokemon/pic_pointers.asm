@@ -476,6 +476,8 @@ PokemonPicPointers::
  	dba HaxorusBackpic
  	dba DragoniteFrontpic
  	dba DragoniteBackpic
+ 	dba LarvitarFrontpic
+ 	dba LarvitarBackpic
  	dba PupitarFrontpic
  	dba PupitarBackpic
   	dba TyranitarFrontpic

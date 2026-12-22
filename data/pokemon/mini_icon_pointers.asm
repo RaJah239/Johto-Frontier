@@ -245,6 +245,7 @@ MiniIconPointers:
 	mini_gfx SnorlaxMini
 	mini_gfx HaxorusIcon
 	mini_gfx DragoniteMini
+	mini_gfx LarvitarMini
 	mini_gfx PupitarMini
 	mini_gfx TyranitarMini
 	mini_gfx SalamenceIcon
@@ -524,6 +525,7 @@ MiniMaskPointers:
 	mini_gfx SnorlaxMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx DragoniteMiniMask
+	mini_gfx LarvitarMiniMask
 	mini_gfx PupitarMiniMask
 	mini_gfx TyranitarMiniMask
 	mini_gfx BlankMiniMask

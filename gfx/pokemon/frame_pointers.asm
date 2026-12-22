@@ -233,6 +233,7 @@ FramesPointers:
 	dw SnorlaxFrames
 	dw HaxorusFrames
 	dw DragoniteFrames
+	dw LarvitarFrames
 	dw PupitarFrames
 	dw TyranitarFrames
 	dw SalamenceFrames

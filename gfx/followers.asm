@@ -891,3 +891,6 @@ Follower_swinub:: INCBIN "gfx/followers/swinub_masked.2bpp.lz"
 SECTION "Follower pupitar", ROMX
 Follower_pupitar:: INCBIN "gfx/followers/pupitar_masked.2bpp.lz"
 
+SECTION "Follower larvitar", ROMX
+Follower_larvitar:: INCBIN "gfx/followers/larvitar_masked.2bpp.lz"
+

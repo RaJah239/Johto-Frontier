@@ -233,6 +233,7 @@ BitmasksPointers:
 	dw SnorlaxBitmasks
 	dw HaxorusBitmasks
 	dw DragoniteBitmasks
+	dw LarvitarBitmasks
 	dw PupitarBitmasks
 	dw TyranitarBitmasks
 	dw SalamenceBitmasks

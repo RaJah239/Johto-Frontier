@@ -1,4 +1,4 @@
-	base_species GHOLDENGO ; 253
+	base_species GHOLDENGO ; 254
 
 	;   hp  atk  def  spd  sat  sdf
 	db  87,  60,  95,  84, 133,  91 ; 550 BST

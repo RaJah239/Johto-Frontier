@@ -233,6 +233,7 @@ FollowerGraphics:
 	dba Follower_snorlax
 	dba Follower_haxorus
 	dba Follower_dragonite
+	dba Follower_larvitar
 	dba Follower_pupitar
 	dba Follower_tyranitar
 	dba Follower_salamence
