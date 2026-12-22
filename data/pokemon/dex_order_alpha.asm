@@ -189,6 +189,7 @@ AlphabeticalPokedexOrder:
 	dw PORYGONZ
 	dw PRIMARINA
 	dw PRIMEAPE
+	dw PUPITAR
 	dw QUAGSIRE
 	dw QUILAVA
 	dw RAICHU

@@ -235,6 +235,7 @@ EvosAttacksPointers::
 	dw SnorlaxEvosAttacks
 	dw HaxorusEvosAttacks
 	dw DragoniteEvosAttacks
+	dw PupitarEvosAttacks
 	dw TyranitarEvosAttacks
 	dw SalamenceEvosAttacks
 	dw MetagrossEvosAttacks

@@ -233,6 +233,7 @@ AnimationPointers:
 	dw SnorlaxAnimation
 	dw HaxorusAnimation
 	dw DragoniteAnimation
+	dw PupitarAnimation
 	dw TyranitarAnimation
 	dw SalamenceAnimation
 	dw MetagrossAnimation

@@ -234,6 +234,7 @@ PokedexDataPointerTable:
  	dba SnorlaxPokedexEntry
   	dba HaxorusPokedexEntry
  	dba DragonitePokedexEntry
+ 	dba PupitarPokedexEntry
  	dba TyranitarPokedexEntry
   	dba SalamencePokedexEntry
   	dba MetagrossPokedexEntry

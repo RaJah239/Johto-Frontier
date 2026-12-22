@@ -238,6 +238,7 @@ IconPointers:
 	dw SnorlaxIcon
 	dw HaxorusIcon
 	dw DragoniteIcon
+	dw PupitarIcon
 	dw TyranitarIcon
 	dw SalamenceIcon
 	dw MetagrossIcon

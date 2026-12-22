@@ -888,3 +888,6 @@ Follower_murkrow:: INCBIN "gfx/followers/murkrow_masked.2bpp.lz"
 SECTION "Follower swinub", ROMX
 Follower_swinub:: INCBIN "gfx/followers/swinub_masked.2bpp.lz"
 
+SECTION "Follower pupitar", ROMX
+Follower_pupitar:: INCBIN "gfx/followers/pupitar_masked.2bpp.lz"
+

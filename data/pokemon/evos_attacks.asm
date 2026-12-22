@@ -362,6 +362,23 @@ SwinubEvosAttacks:
 	learnset 48, ICICLE_CRASH
 	db 0 ; no more level-up moves
 
+PupitarEvosAttacks:
+	evo EVOLVE_LEVEL, 55, TYRANITAR
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, LEER
+	learnset 1, BITE
+	learnset 5, ROCK_THROW
+	learnset 9, SANDSTORM
+	learnset 13, SCREECH
+	learnset 21, SCARY_FACE
+	learnset 24, ROCK_SLIDE
+	learnset 28, THRASH
+	learnset 34, DARK_PULSE
+	learnset 39, CRUNCH
+	learnset 45, EARTHQUAKE
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

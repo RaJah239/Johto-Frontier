@@ -489,6 +489,8 @@ INCBIN "gfx/pokemon/haxorus/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/haxorus/shiny.pal"
 INCBIN "gfx/pokemon/dragonite/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/dragonite/shiny.pal"
+INCBIN "gfx/pokemon/pupitar/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/pupitar/shiny.pal"
 INCBIN "gfx/pokemon/tyranitar/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/tyranitar/shiny.pal"
 INCBIN "gfx/pokemon/salamence/front.gbcpal", middle_colors
