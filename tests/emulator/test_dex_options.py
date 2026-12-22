@@ -246,7 +246,7 @@ def test_contact_icon_has_physical_colors(options_state):
             game.press("right", 2, 8)
         game.tick(30)
         for move in (DRAIN_KISS, DRAIN_PUNCH):
-            assert game.read("wMenuSelection")[0] == move
+            assert game.move_index(game.read("wMenuSelection")[0]) == move
             attr = game.symbol("wAttrmap")[1] + CONTACT_ROW * SCREEN_WIDTH + CONTACT_COL
             pal = game.gb.memory[attr] & 7
             assert pal == 4

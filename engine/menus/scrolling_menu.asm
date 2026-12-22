@@ -551,10 +551,8 @@ ScrollingMenu_GetListItemCoordAndFunctionArgs:
 	ld l, a
 	inc hl ; items
 	ld a, [wMenuData_ScrollingMenuItemFormat]
-	cp SCROLLINGMENU_ITEMS_NORMAL
-	jr z, .got_spacing
 	cp SCROLLINGMENU_ITEMS_QUANTITY
-.pointless_jump
+	jr nz, .got_spacing
 	add hl, de
 .got_spacing
 	add hl, de
@@ -562,10 +560,30 @@ ScrollingMenu_GetListItemCoordAndFunctionArgs:
 	call GetFarByte
 	ld [wMenuSelection], a
 	ld [wCurItem], a
+	ld a, [wMenuData_ScrollingMenuItemFormat]
+	cp SCROLLINGMENU_ITEMS_MOVE_INDEX
+	call z, .MoveID
 	inc hl
 	ld a, [wMenuData_ItemsPointerBank]
 	call GetFarByte
 	ld [wMenuSelectionQuantity], a
 	pop hl
 	pop de
+	ret
+
+.MoveID:
+; wMenuSelection (and wCurItem) holds a move index: make it the move's ID.
+; 0 and -1 (no move, cancel) stay. Preserves bc, de, hl.
+	ld a, [wMenuSelection]
+	inc a
+	cp 2
+	ret c
+	push hl
+	dec a
+	ld l, a
+	ld h, 0
+	call GetMoveIDFromIndex
+	ld [wMenuSelection], a
+	ld [wCurItem], a
+	pop hl
 	ret

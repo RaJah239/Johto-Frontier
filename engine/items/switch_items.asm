@@ -239,6 +239,7 @@ ItemSwitch_GetItemFormatSize:
 	dw 0 ; unused
 	dw 1 ; SCROLLINGMENU_ITEMS_NORMAL
 	dw 2 ; SCROLLINGMENU_ITEMS_QUANTITY
+	dw 1 ; SCROLLINGMENU_ITEMS_MOVE_INDEX
 
 ItemSwitch_GetItemQuantity:
 	push af

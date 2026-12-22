@@ -110,8 +110,13 @@ MoveDetailsMenu_Run:
 	ld a, [wMenuSelection]
 	and a
 	jr z, .input_loop
+	; the list position to come back to (wMenuSelection is a move ID, not
+	; its place in the list)
 	ld a, [wMenuScrollPosition]
-	push af
+	ld b, a
+	ld a, [wMenuCursorY]
+	ld c, a
+	push bc
 	ld a, [wMenuSelection]
 	push af
 	; Keep the visible Move Dex icons until the preview replaces the BG map.
@@ -121,12 +126,10 @@ MoveDetailsMenu_Run:
 	call OpenAllMovesDetailsScreen.DrawTitle
 	pop af
 	ld [wMenuSelection], a
-	ld b, a
-	pop af
-	ld [wMenuScrollPosition], a
-	ld c, a
+	pop bc
 	ld a, b
-	sub c ; the Move Dex list is numbered from 1
+	ld [wMenuScrollPosition], a
+	ld a, c
 	ld [wMenuCursorPosition], a
 	ld [wMenuCursorY], a
 	ld a, HP_GREEN
@@ -244,7 +247,7 @@ MoveDetailsMenuAllMovesHeader:
 MoveDetailsMenuAllMovesData:
 	db SCROLLINGMENU_DISPLAY_ARROWS | SCROLLINGMENU_ENABLE_LEFT | SCROLLINGMENU_ENABLE_RIGHT | SCROLLINGMENU_ENABLE_FUNCTION3
 	db 5, SCREEN_WIDTH + 2
-	db SCROLLINGMENU_ITEMS_NORMAL
+	db SCROLLINGMENU_ITEMS_MOVE_INDEX
 	dba MoveDetailsMenuAllMovesList
 	dba MoveDetailsMenu_PrintMoveName
 	dba MoveDetailsMenu_PrintPP
@@ -252,6 +255,7 @@ MoveDetailsMenuAllMovesData:
 
 	assert NUM_REAL_MOVES <= $fe
 MoveDetailsMenuAllMovesList:
+; move indexes (SCROLLINGMENU_ITEMS_MOVE_INDEX)
 	db NUM_REAL_MOVES
 for x, NUM_REAL_MOVES
 	db x + 1

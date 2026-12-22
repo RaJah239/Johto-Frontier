@@ -106,9 +106,9 @@ def test_preview_pads_hidden_bg_map_with_black(move_list_state):
 def preview_fly(game):
     # The list is on Absorb; swap in Fly, which plays a charge phase first.
     # The caller saves and restores wMenuSelection around the preview.
+    fly = bytes((game.move_id(FLY),))  # wMenuSelection holds the move ID
     game.gb.hook_register(*game.symbol("MoveDetailsMenu_PreviewMove"),
-                          lambda _: game.write("wMenuSelection", bytes((FLY,))),
-                          None)
+                          lambda _: game.write_raw("wMenuSelection", fly), None)
     game.press("a", 2, 0)
 
 
@@ -133,7 +133,7 @@ def test_b_during_charge_phase_skips_the_rest(move_list_state):
         game.press("b", 8, 0)
         back_at_list(game)
         assert len(anims) == 1
-        assert game.read("wMenuSelection") == bytes((ABSORB,))
+        assert game.read("wMenuSelection") == bytes((game.move_id(ABSORB),))
 
 
 def test_dig_preview_detaches_target_rows_despite_pokedex_order(move_list_state):
@@ -161,9 +161,9 @@ def test_dig_preview_detaches_target_rows_despite_pokedex_order(move_list_state)
             tiles = [m[0, base + r * 32 + c] for r in rows for c in cols]
             checked.append((turn, all(t == SPACE for t in tiles)))
 
+        dig = bytes((game.move_id(DIG),))
         game.gb.hook_register(*game.symbol("MoveDetailsMenu_PreviewMove"),
-                              lambda _: game.write("wMenuSelection", bytes((DIG,))),
-                              None)
+                              lambda _: game.write_raw("wMenuSelection", dig), None)
         game.gb.hook_register(*game.symbol("BattleBGEffect_Dig.zero"),
                               check_detached, None)
 
