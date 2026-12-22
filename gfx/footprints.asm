@@ -2,8 +2,12 @@
 ; (32 rows of 8 footprints per row).
 ; That means there's a row of the top two tiles for eight footprints,
 ; then a row of the bottom two tiles for those eight footprints.
+; EGG (-2), the -1 list end and index 0 read the entries above the table (see GetIndexedTableEntry)
+ INCBIN "gfx/footprints/blank.1bpp" ; EGG
+ INCBIN "gfx/footprints/blank.1bpp" ; -1
+ INCBIN "gfx/footprints/blank.1bpp" ; 0
 Footprints:
-; Entries correspond to Pokémon species, two apiece, 8 tops then 8 bottoms
+; Entries correspond to Pokémon species (16-bit indexes), 4 tiles apiece
 	table_width LEN_1BPP_TILE * 4, Footprints
 
  INCBIN "gfx/footprints/quilava.1bpp"
@@ -258,8 +262,5 @@ Footprints:
  INCBIN "gfx/footprints/celebi.1bpp"  
  INCBIN "gfx/footprints/blank.1bpp" ; DITTO
  INCBIN "gfx/footprints/mew.1bpp"  
- INCBIN "gfx/footprints/mewtwo.1bpp" 
- INCBIN "gfx/footprints/blank.1bpp" ; 254
- INCBIN "gfx/footprints/blank.1bpp" ; 255
- INCBIN "gfx/footprints/blank.1bpp" ; 256 
- 	assert_table_length $100
+ INCBIN "gfx/footprints/mewtwo.1bpp"
+ 	assert_table_length NUM_POKEMON
