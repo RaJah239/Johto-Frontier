@@ -119,6 +119,7 @@ MoveTable: ; every move, alphabetically by name
 	dw ICE_PUNCH     ; Ice Punch
 	dw ICE_SHARD     ; Ice Shard
 	dw ICICLE_CRASH  ; Icicle Crash
+	dw ICICLE_SPEAR  ; Icicle Spear
 	dw ICY_WIND      ; Icy Wind
 	dw IRON_BASH     ; Iron Bash
 	dw IRON_DUKES    ; Iron Dukes

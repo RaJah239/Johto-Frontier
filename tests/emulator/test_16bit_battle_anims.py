@@ -10,7 +10,7 @@ import pytest
 
 from harness import Game, ROOT
 
-NUM_ATTACKS = 253
+from test_16bit_move_checks import NUM_ATTACKS  # the release ROM's moves
 # special animations whose script label is not BattleAnim_ + the CamelCase name
 LABELS = {"ANIM_BATTLE_MISS": "BattleAnim_AnimBattleMiss", "ANIM_FLINCH": "BattleAnim_BattleFlinch"}
 

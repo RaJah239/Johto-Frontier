@@ -107,6 +107,7 @@ BattleAnimations::
 	dba BattleAnim_IcePunch
 	dba BattleAnim_IceShard
 	dba BattleAnim_IcicleCrash
+	dba BattleAnim_IcicleSpear
 	dba BattleAnim_IcyWind
 	dba BattleAnim_IronBash
 	dba BattleAnim_IronDukes
@@ -256,7 +257,7 @@ BattleAnimations::
 	dba BattleAnim_XScissor
 	dba BattleAnim_ZenHeadbutt
 if DEF(_DEBUG)
-rept 3
+rept 2
 	dba BattleAnim_Tackle
 endr
 endc

@@ -109,6 +109,7 @@ MoveDescriptions::
 	dw IcePunchDescription
 	dw IceShardDescription
 	dw IcicleCrashDescription
+	dw IcicleSpearDescription
 	dw IcyWindDescription
 	dw IronBashDescription
 	dw IronDukesDescription
@@ -258,7 +259,7 @@ MoveDescriptions::
 	dw XScissorDescription
 	dw ZenHeadbuttDescription
 if DEF(_DEBUG)
-rept 3
+rept 2
 	dw TackleDescription
 endr
 endc
@@ -796,6 +797,10 @@ FuryStrikesDescription:
 RockBlastDescription:
 	db   "An attack that"
 	line "hits 2-5 times.@"
+
+IcicleSpearDescription:
+	db   "Fires icicles to"
+	line "hit 2-5 times.@"
 
 FreezeDryDescription:
 	db   "Strong vs Water."

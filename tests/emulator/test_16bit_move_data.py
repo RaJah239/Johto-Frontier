@@ -4,7 +4,7 @@ import pytest
 
 from harness import Game
 
-NUM_ATTACKS = 253
+from test_16bit_move_checks import NUM_ATTACKS  # the release ROM's moves
 FIELDS = {"Effect": 1, "Power": 2, "Type": 3, "Accuracy": 4, "PP": 5, "Chance": 6}
 
 

@@ -5,7 +5,7 @@ import pytest
 
 from harness import Game, NUM_POKEMON
 
-NUM_ATTACKS = 253
+from test_16bit_move_checks import NUM_ATTACKS  # the release ROM's moves
 
 
 @pytest.fixture(scope="module")

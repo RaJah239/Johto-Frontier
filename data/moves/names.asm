@@ -105,6 +105,7 @@ MoveNames::
 	li "Ice Punch"
 	li "Ice Shard"
 	li "Icicle Crash"
+	li "Icicle Spear"
 	li "Icy Wind"
 	li "Iron Bash"
 	li "Iron Dukes"
@@ -254,7 +255,6 @@ MoveNames::
 	li "X-Scissor"
 	li "Zen Headbutt"
 if DEF(_DEBUG)
-	li "FakeMove254"
 	li "FakeMove255"
 	li "FakeMove256"
 endc

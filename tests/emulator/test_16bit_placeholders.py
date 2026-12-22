@@ -1,11 +1,12 @@
-"""Debug-build placeholder moves past the 8-bit range (Phase 7 of docs/16bit_upgrade_plan.md).
+"""Moves 254-256, past the 8-bit range (Phase 7 of docs/16bit_upgrade_plan.md).
 
-The debug ROM adds moves PLACEHOLDER_MOVE_254-256 (copies of Tackle). Three Mewtwos
-from givepoke, each taught one of them, run them through the real game with no fake
-index hooks: the data tables, a battle using the move, the Pokédex orders, the box,
-saving and reloading, and the link payload. Index 254's low byte is EGG's ID and
-255's is the list end, so each is checked where a stored low byte could be taken for
-one. The release ROM has none of them.
+The debug ROM fills indexes 254-256 past the real moves with placeholder moves
+PLACEHOLDER_MOVE_<index> (copies of Tackle); real moves take them over as they are
+added. Three Mewtwos from givepoke, each taught one of them, run them through the
+real game with no fake index hooks: the data tables, a battle using the move, the
+Pokédex orders, the box, saving and reloading, and the link payload. Index 254's low
+byte is EGG's ID and 255's is the list end, so each is checked where a stored low
+byte could be taken for one. The release ROM has no placeholders.
 
 The mons come from givepoke and the battles from loadwildmon, which take
 16-bit species indexes, run from a script in ROM0's spare header.
@@ -17,12 +18,29 @@ import pytest
 
 from battle_setup import MENU_PRESS_FRAMES, track_battle_menu_input
 from harness import SPECIES, ROOT, Game
+from test_quests import CHAR_MAP, encode_text
+
+CHAR_MAP.setdefault("-", 0xE3)
 
 DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
 pytestmark = pytest.mark.skipif(not DEBUG_ROM.exists(), reason="debug ROM not built")
 
 MEWTWO = SPECIES["MEWTWO"]
 PLACEHOLDERS = (254, 255, 256)  # move indexes
+
+
+def debug_placeholders():
+    """The debug-only placeholder moves' names, in order, and their first index."""
+    text = (ROOT / "constants/move_constants.asm").read_text(encoding="utf-8")
+    block = re.search(r"^if DEF\(_DEBUG\)\n((?:.*\n)*?)endc\nDEF NUM_ATTACKS", text, re.M)
+    names = re.findall(r"^\tconst (\w+)", block.group(1), re.M) if block else []
+    return names, len(re.findall(r"^\tconst (?!PLACEHOLDER|NO_MOVE)\w+", text.split("DEF NUM_ATTACKS")[0], re.M))
+
+
+def move_names():
+    """Every move name in the debug ROM's MoveNames, by index (1 first)."""
+    text = (ROOT / "data/moves/names.asm").read_text(encoding="utf-8")
+    return re.findall(r'^\tli "(.*)"', text, re.M)
 LEVELS = (9, 19, 30)
 NUM_POKEMON = len(SPECIES)
 MAX_DEX_ORDER_LENGTH = 0x200
@@ -142,29 +160,29 @@ def const(path, name):
 # --- data tables ----------------------------------------------------------
 
 
-def test_constants_follow_zen_headbutt():
+def test_placeholders_fill_254_to_256():
     mons = (ROOT / "constants/pokemon_constants.asm").read_text()
-    moves = (ROOT / "constants/move_constants.asm").read_text()
     assert "PLACEHOLDER" not in mons
-    assert re.search(r"const ZEN_HEADBUTT\n(?:;.*\n)*DEF NUM_REAL_MOVES EQU const_value - 1\n"
-                     r"if DEF\(_DEBUG\)\n(?:;.*\n)*\tconst PLACEHOLDER_MOVE_254\n"
-                     r"\tconst PLACEHOLDER_MOVE_255\n\tconst PLACEHOLDER_MOVE_256\nendc\n"
-                     r"DEF NUM_ATTACKS EQU const_value - 1\n", moves)
+    names, real = debug_placeholders()
+    assert real + len(names) == PLACEHOLDERS[-1]
+    assert names == [f"PLACEHOLDER_MOVE_{i}" for i in range(real + 1, PLACEHOLDERS[-1] + 1)]
 
 
 @pytest.mark.parametrize("index", PLACEHOLDERS)
 def test_move_tables(game, index):
     tackle = const("constants/move_constants.asm", "TACKLE")
     entry = [game.call("GetMoveDataEntry", A=move_id(game, m))["HL"] for m in (index, tackle)]
-    bank = game.symbol("Moves")[0]
+    bank, moves = game.symbol("Moves")
+    assert entry[0] == moves + 7 * (index - 1)
     data = [bytes(game.gb.memory[bank, a + i] for i in range(7)) for a in entry]
-    assert data[0][1:] == data[1][1:]  # Tackle's effect, power, type, accuracy, PP and chance
+    real = debug_placeholders()[1]
+    if index > real:
+        assert data[0][1:] == data[1][1:]  # Tackle's effect, power, type, accuracy, PP and chance
     out = game.call("GetMoveName", raw_writes={"wNamedObjectIndex": bytes((move_id(game, index),))},
                     reads=[("wStringBuffer1", 13)])
-    names = [out["wStringBuffer1"].split(b"\x50")[0]]
-    out = game.call("GetMoveName", raw_writes={"wNamedObjectIndex": bytes((move_id(game, tackle),))},
-                    reads=[("wStringBuffer1", 13)])
-    assert names[0] and names[0] != out["wStringBuffer1"].split(b"\x50")[0]
+    name = out["wStringBuffer1"].split(b"\x50")[0]
+    want = move_names()[index - 1]
+    assert name == encode_text(want) and (index <= real or want == f"FakeMove{index}")
 
 
 def test_party_knows_the_placeholder_moves(game):
@@ -302,7 +320,7 @@ def test_link_party_keeps_the_indexes(bare, party):
 
 def test_release_rom_has_no_placeholders():
     fake = bytes((0x85, 0xA0, 0xAA, 0xA4, 0x8C, 0xAE, 0xB5, 0xA4))  # "FakeMove" (move names)
-    assert DEBUG_ROM.read_bytes().count(fake) == 3
+    assert DEBUG_ROM.read_bytes().count(fake) == len(debug_placeholders()[0])
     assert fake not in (ROOT / "johtofrontier.gbc").read_bytes()
     with Game() as game:
         game.tick(400)

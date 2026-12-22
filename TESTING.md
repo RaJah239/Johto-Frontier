@@ -404,9 +404,11 @@ move). A full party or Bag, TMs, and the editor's graphics are not tested
 
 ## Placeholders past 255 (debug ROM)
 
-`tests/emulator/test_16bit_placeholders.py` runs the debug ROM's moves
-`PLACEHOLDER_MOVE_254`-`256` through the real game with no fake index hooks
-(`make test` builds the debug ROM; the file skips if it is missing). Three
+`tests/emulator/test_16bit_placeholders.py` runs the debug ROM's moves 254-256
+through the real game with no fake index hooks (`make test` builds the debug
+ROM; the file skips if it is missing). Indexes past the real moves are filled
+with `PLACEHOLDER_MOVE_<index>` (copies of Tackle); real moves take them over
+as they are added. Three
 Mewtwos from `givepoke`, each taught one of them, use them in battle (from
 `loadwildmon`, run from a script in ROM0's spare header). It also checks their
 table entries, the Pokédex orders, the box, a save and reload, and the link

@@ -111,6 +111,7 @@
 	const ICE_PUNCH
 	const ICE_SHARD
 	const ICICLE_CRASH
+	const ICICLE_SPEAR
 	const ICY_WIND
 	const IRON_BASH
 	const IRON_DUKES
@@ -263,7 +264,6 @@
 DEF NUM_REAL_MOVES EQU const_value - 1
 if DEF(_DEBUG)
 ; Placeholders (debug builds only) to test indexes past the 8-bit range: copies of Tackle.
-	const PLACEHOLDER_MOVE_254
 	const PLACEHOLDER_MOVE_255
 	const PLACEHOLDER_MOVE_256
 endc

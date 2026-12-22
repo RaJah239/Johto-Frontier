@@ -182,6 +182,7 @@
 | Ice      | Ice Punch    | Physical |   75  | 100% | 15 | 20% chance to frostbite the target                                   |
 | Ice      | Ice Shard    | Physical |   40  | 100% | 30 | Priority attack - usually goes first                                 |
 | Ice      | Icicle Crash | Physical |   90  | 100% | 10 | 30% chance to make the target flinch                                 |
+| Ice      | Icicle Spear | Physical |   25  | 100% | 30 | Hits 2-5 times in a row                                              |
 | Ice      | Icy Wind     | Special  |   60  | 100% | 15 | Drops target's Speed by 1 stage                                      |
 | Ice      | Mist         | Other    |  ---  | ---  | 30 | Prevents stat reduction for 5 turns                                  |
 | Ice      | Powder Snow  | Special  |   40  | 100% | 30 | 10% chance to frostbite the target                                   |

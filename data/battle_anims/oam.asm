@@ -255,6 +255,7 @@ BattleAnimOAMData:
 	battleanimoam $f8,  5, .OAMData_BugBuzz2 ; BATTLE_ANIM_OAMSET_BUG_BUZZ_2
 	battleanimoam $00, 20, .OAMData_MidGlow1 ; BATTLE_ANIM_OAMSET_MID_GLOW_1
 	battleanimoam $05, 16, .OAMData_MidGlow2 ; BATTLE_ANIM_OAMSET_MID_GLOW_2
+	battleanimoam $07,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_MEDIUM_HORN
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS
 
 .OAMData_Stats:

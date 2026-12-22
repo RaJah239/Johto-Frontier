@@ -212,6 +212,7 @@ BattleAnimFrameData:
 	dw .Frameset_Berry               ; BATTLE_ANIM_FRAMESET_BERRY
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
+	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
 	assert_table_length NUM_BATTLE_ANIM_FRAMESETS
 
 .Frameset_Berry:
@@ -1419,6 +1420,10 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET_14,         4, OAM_Y_FLIP
 	oamframe BATTLE_ANIM_OAMSET_BUG_BUZZ_1, 4, OAM_Y_FLIP
 	oamframe BATTLE_ANIM_OAMSET_BUG_BUZZ_2, 4, OAM_Y_FLIP
+	oamdelete
+
+.Frameset_MediumHorn:
+	oamframe BATTLE_ANIM_OAMSET_MEDIUM_HORN, 9
 	oamdelete
 
 .Frameset_MidGlowShrinking:
