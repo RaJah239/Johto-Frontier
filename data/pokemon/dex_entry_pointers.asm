@@ -56,6 +56,7 @@ PokedexDataPointerTable:
  	dba AmpharosPokedexEntry
  	dba MarillPokedexEntry
  	dba AzumarillPokedexEntry
+ 	dba PoliwagPokedexEntry
  	dba PoliwhirlPokedexEntry
  	dba PoliwrathPokedexEntry
  	dba PolitoedPokedexEntry

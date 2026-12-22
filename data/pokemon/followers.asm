@@ -55,6 +55,7 @@ FollowerGraphics:
 	dba Follower_ampharos
 	dba Follower_marill
 	dba Follower_azumarill
+	dba Follower_poliwag
 	dba Follower_poliwhirl
 	dba Follower_poliwrath
 	dba Follower_politoed

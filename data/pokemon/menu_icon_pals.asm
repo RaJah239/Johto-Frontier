@@ -66,6 +66,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  BLUE   ; AMPHAROS
 	icon_pals BLUE,   GREEN  ; MARILL
 	icon_pals BLUE,   BROWN  ; AZUMARILL
+	icon_pals RED,    PINK   ; POLIWAG
 	icon_pals BLUE,   YELLOW ; POLIWHIRL
 	icon_pals BLUE,   GRAY   ; POLIWRATH
 	icon_pals BLUE,   YELLOW ; POLITOED

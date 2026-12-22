@@ -120,6 +120,8 @@ PokemonPicPointers::
  	dba MarillBackpic
  	dba AzumarillFrontpic
  	dba AzumarillBackpic
+ 	dba PoliwagFrontpic
+ 	dba PoliwagBackpic
  	dba PoliwhirlFrontpic
  	dba PoliwhirlBackpic
  	dba PoliwrathFrontpic

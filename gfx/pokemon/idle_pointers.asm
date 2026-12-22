@@ -55,6 +55,7 @@ AnimationIdlePointers:
 	dw AmpharosAnimationIdle
 	dw MarillAnimationIdle
 	dw AzumarillAnimationIdle
+	dw PoliwagAnimationIdle
 	dw PoliwhirlAnimationIdle
 	dw PoliwrathAnimationIdle
 	dw PolitoedAnimationIdle

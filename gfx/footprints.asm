@@ -65,6 +65,7 @@ Footprints:
  INCBIN "gfx/footprints/ampharos.1bpp"
  INCBIN "gfx/footprints/marill.1bpp"
  INCBIN "gfx/footprints/azumarill.1bpp" 
+ INCBIN "gfx/footprints/poliwag.1bpp" ; POLIWAG
  INCBIN "gfx/footprints/poliwhirl.1bpp" ; POLIWHIRL
  INCBIN "gfx/footprints/poliwrath.1bpp" ; POLIWRATH
  INCBIN "gfx/footprints/politoed.1bpp" ; POLITOED

@@ -57,6 +57,7 @@ NewPokedexOrder:
 	dw AMPHAROS
 	dw MARILL
 	dw AZUMARILL
+	dw POLIWAG
 	dw POLIWHIRL
 	dw POLIWRATH
 	dw POLITOED

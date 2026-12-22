@@ -59,6 +59,7 @@ PokemonNames::
 	db "Ampharos@@"
 	db "Marill@@@@"
 	db "Azumarill@"
+	db "Poliwag@@@"
 	db "Poliwhirl@"
 	db "Poliwrath@"
 	db "Politoed@@"

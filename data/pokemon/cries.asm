@@ -61,6 +61,7 @@ PokemonCries::
 	mon_cry CRY_AMPHAROS,    -124,   232 ; AMPHAROS
 	mon_cry CRY_MARILL,       283,   288 ; MARILL
 	mon_cry CRY_MARILL,       182,   384 ; AZUMARILL
+	mon_cry CRY_PIDGEY,      255,  383 ; POLIWAG
 	mon_cry CRY_MARILL,       -40,   200 ; POLIWHIRL
 	mon_cry CRY_MARILL,      -160,   300 ; POLIWRATH
 	mon_cry CRY_MARILL,      -100,   260 ; POLITOED

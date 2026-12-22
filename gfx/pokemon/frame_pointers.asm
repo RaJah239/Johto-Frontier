@@ -55,6 +55,7 @@ FramesPointers:
 	dw AmpharosFrames
 	dw MarillFrames
 	dw AzumarillFrames
+	dw PoliwagFrames
 	dw PoliwhirlFrames
 	dw PoliwrathFrames
 	dw PolitoedFrames

@@ -57,6 +57,7 @@ EvosAttacksPointers::
 	dw AmpharosEvosAttacks
 	dw MarillEvosAttacks
 	dw AzumarillEvosAttacks
+	dw PoliwagEvosAttacks
 	dw PoliwhirlEvosAttacks
 	dw PoliwrathEvosAttacks
 	dw PolitoedEvosAttacks

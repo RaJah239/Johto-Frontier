@@ -55,6 +55,7 @@ AnimationPointers:
 	dw AmpharosAnimation
 	dw MarillAnimation
 	dw AzumarillAnimation
+	dw PoliwagAnimation
 	dw PoliwhirlAnimation
 	dw PoliwrathAnimation
 	dw PolitoedAnimation

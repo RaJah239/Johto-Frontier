@@ -78,3 +78,10 @@ ZubatEggMoves:
 	dw HEX
 	dw ZEN_HEADBUTT
 	dw -1 ; end
+
+PoliwagEggMoves:
+	dw MIST
+	dw SPLASH
+	dw BUBBLEBEAM
+	dw HAZE
+	dw -1 ; end

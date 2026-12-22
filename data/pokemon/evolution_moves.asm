@@ -55,6 +55,7 @@ EvolutionMoves::
    dw NO_MOVE      ; AMPHAROS
    dw NO_MOVE      ; MARILL
    dw NO_MOVE      ; AZUMARILL
+   dw NO_MOVE      ; POLIWAG
    dw NO_MOVE      ; POLIWHIRL
    dw NO_MOVE      ; POLIWRATH
    dw NO_MOVE      ; POLITOED

@@ -1,4 +1,4 @@
-	base_species STARYU ; 158
+	base_species STARYU ; 159
 
 	db  30,  45,  55,  85,  70,  55 ; 340 BST
 	evs  0,   0,   0,   1,   1,   0

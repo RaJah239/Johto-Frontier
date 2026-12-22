@@ -1,4 +1,4 @@
-	base_species DRAPION ; 81
+	base_species DRAPION ; 82
 
 	db  70,  95, 110,  95,  60,  75 ; 505 BST
 	evs  1,   2,   2,   2,   1,   1

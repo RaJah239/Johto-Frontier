@@ -1,4 +1,4 @@
-	base_species MISDREAVUS ; 213
+	base_species MISDREAVUS ; 214
 
 	db  60,  50,  60,  85,  85,  85 ; 425 BST
 	evs  1,   0,   1,   1,   1,   1

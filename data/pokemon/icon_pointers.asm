@@ -60,6 +60,7 @@ IconPointers:
 	dw AmpharosIcon
 	dw MarillIcon
 	dw AzumarillIcon
+	dw PoliwagIcon
 	dw PoliwhirlIcon
 	dw PoliwrathIcon
 	dw PolitoedIcon

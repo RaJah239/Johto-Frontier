@@ -1,4 +1,4 @@
-	base_species LAPRAS ; 155
+	base_species LAPRAS ; 156
 
 	db 130,  85,  80,  60,  85,  95 ; 535 BST
 	evs  3,   1,   1,   1,   1,   2

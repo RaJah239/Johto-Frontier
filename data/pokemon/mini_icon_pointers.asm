@@ -67,6 +67,7 @@ MiniIconPointers:
 	mini_gfx AmpharosMini
 	mini_gfx MarillMini
 	mini_gfx AzumarillMini
+	mini_gfx PoliwagMini
 	mini_gfx PoliwhirlMini
 	mini_gfx PoliwrathMini
 	mini_gfx PolitoedMini
@@ -333,6 +334,7 @@ MiniMaskPointers:
 	mini_gfx AmpharosMiniMask
 	mini_gfx MarillMiniMask
 	mini_gfx AzumarillMiniMask
+	mini_gfx PoliwagMiniMask
 	mini_gfx PoliwhirlMiniMask
 	mini_gfx PoliwrathMiniMask
 	mini_gfx PolitoedMiniMask

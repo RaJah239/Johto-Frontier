@@ -171,6 +171,7 @@ AlphabeticalPokedexOrder:
 	dw PIKACHU
 	dw PILOSWINE
 	dw POLITOED
+	dw POLIWAG
 	dw POLIWHIRL
 	dw POLIWRATH
 	dw PONYTA

@@ -1,4 +1,4 @@
-	base_species GRANBULL ; 130
+	base_species GRANBULL ; 131
 
 	db  90, 125,  75,  65,  70,  80 ; 505 BST
 	evs  2,   3,   1,   1,   1,   1

@@ -782,3 +782,8 @@ PidgeyBackpic:       INCBIN "gfx/pokemon/pidgey/back.2bpp.lz"
 SECTION "Pics Zubat", ROMX
 ZubatFrontpic:       INCBIN "gfx/pokemon/zubat/front.animated.2bpp.lz"
 ZubatBackpic:        INCBIN "gfx/pokemon/zubat/back.2bpp.lz"
+
+
+SECTION "Pics Poliwag", ROMX
+PoliwagFrontpic:     INCBIN "gfx/pokemon/poliwag/front.animated.2bpp.lz"
+PoliwagBackpic:      INCBIN "gfx/pokemon/poliwag/back.2bpp.lz"

@@ -180,6 +180,20 @@ ZubatEvosAttacks:
 	learnset 44, SLUDGE_BOMB
 	db 0 ; no more level-up moves
 
+PoliwagEvosAttacks:
+	evo EVOLVE_LEVEL, 25, POLIWHIRL
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, WATER_GUN
+	learnset 5, HYPNOSIS
+	learnset 12, AQUA_JET
+	learnset 15, MUD_SLAP
+	learnset 19, BUBBLEBEAM
+	learnset 24, RAIN_DANCE
+	learnset 28, BODY_SLAM
+	learnset 36, HYDRO_PUMP
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

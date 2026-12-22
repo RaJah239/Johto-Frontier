@@ -55,6 +55,7 @@ BitmasksPointers:
 	dw AmpharosBitmasks
 	dw MarillBitmasks
 	dw AzumarillBitmasks
+	dw PoliwagBitmasks
 	dw PoliwhirlBitmasks
 	dw PoliwrathBitmasks
 	dw PolitoedBitmasks
