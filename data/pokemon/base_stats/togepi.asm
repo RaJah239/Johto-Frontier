@@ -1,4 +1,4 @@
-	db TOGEPI ; 007
+	base_species TOGEPI ; 007
 
 	db  35,  20,  65,  20,  40,  65 ; 245 BST
 	evs   0,   0,   0,   0,   0,   1

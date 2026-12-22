@@ -1,4 +1,4 @@
-	db SHELLDER ; 152
+	base_species SHELLDER ; 152
 
 	;   hp  atk  def  spd  sat  sdf ; 305 BST
 	db  30,  65, 100,  40,  45,  25

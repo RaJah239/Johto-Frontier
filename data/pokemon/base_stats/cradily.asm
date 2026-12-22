@@ -1,4 +1,4 @@
-	db CRADILY ; 230
+	base_species CRADILY ; 230
 
 	db  96,  81,  97,  43,  81, 107 ; 505 BST
 	evs  2,   1,   2,   0,   1,   2

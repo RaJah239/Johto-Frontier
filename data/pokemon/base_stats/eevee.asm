@@ -1,4 +1,4 @@
-	db EEVEE ; 012
+	base_species EEVEE ; 012
 
 	db  65,  75,  70,  75,  65,  85 ; 435 BST
 	evs  1,   1,   1,   1,   1,   1

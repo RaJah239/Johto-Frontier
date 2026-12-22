@@ -1,3 +1,9 @@
+; the species a base data entry is for (tools/content_tools.py checks it);
+; GetBaseData overwrites this byte (BASE_DEX_NO) with the species ID
+MACRO base_species
+	db LOW(\1)
+ENDM
+
 MACRO evs
 	for n, 1, 7
 		assert 0 <= \<n> && \<n> <= 3, "EV yield must be 0-3"

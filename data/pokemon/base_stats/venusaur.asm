@@ -1,4 +1,4 @@
-	db VENUSAUR ; 136
+	base_species VENUSAUR ; 136
 
 	;   hp  atk  def  spd  sat  sdf ; 525 BST
 	db  80,  82,  83,  80, 100, 100

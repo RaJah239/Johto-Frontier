@@ -1,4 +1,4 @@
-	db TOGEKISS ; 009
+	base_species TOGEKISS ; 009
 
 	db  85,  40,  95,  80, 120, 115 ; 535 BST
 	evs  0,   0,   0,   0,   2,   1

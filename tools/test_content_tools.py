@@ -27,7 +27,7 @@ def fixture_root(root: Path, base_file: str) -> None:
     (root / "data/pokemon/base_stats").mkdir()
     (root / "data/pokemon/base_stats/alpha.asm").write_text(base_file, encoding="utf-8")
     (root / "data/pokemon/base_stats/beta.asm").write_text(
-        "db BETA ; 002\n\tdb 20, 21, 22, 23, 24, 25\n\tevs 0, 1, 2, 3, 0, 1\n",
+        "base_species BETA ; 002\n\tdb 20, 21, 22, 23, 24, 25\n\tevs 0, 1, 2, 3, 0, 1\n",
         encoding="utf-8",
     )
 
@@ -36,20 +36,20 @@ class ContentToolTests(unittest.TestCase):
     def test_validator_accepts_consistent_fixture_and_rejects_bad_species_id(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            fixture_root(root, "db ALPHA ; 001\n\tdb 10, 11, 12, 13, 14, 15\n\tevs 0, 1, 2, 3, 0, 1\n")
+            fixture_root(root, "base_species ALPHA ; 001\n\tdb 10, 11, 12, 13, 14, 15\n\tevs 0, 1, 2, 3, 0, 1\n")
             self.assertEqual(content_tools.validate(root), [])
             (root / "data/pokemon/base_stats/alpha.asm").write_text(
-                "db ALPHA ; 002\n\tdb 10, 11, 12, 13, 14, 15\n\tevs 0, 1, 2, 3, 0, 1\n",
+                "base_species ALPHA ; 002\n\tdb 10, 11, 12, 13, 14, 15\n\tevs 0, 1, 2, 3, 0, 1\n",
                 encoding="utf-8",
             )
             self.assertTrue(any("ALPHA is ID 1" in e for e in content_tools.validate(root)))
             (root / "data/pokemon/base_stats/alpha.asm").write_text(
-                "db ALPHA ; 001\n\tdb 10, 11, 12, 256, 14, 15\n\tevs 0, 1, 2, 3, 0, 1\n",
+                "base_species ALPHA ; 001\n\tdb 10, 11, 12, 256, 14, 15\n\tevs 0, 1, 2, 3, 0, 1\n",
                 encoding="utf-8",
             )
             self.assertTrue(any("db bytes" in e for e in content_tools.validate(root)))
             (root / "data/pokemon/base_stats/alpha.asm").write_text(
-                "db ALPHA ; 001\n\tdb 10, 11, 12, 13, 14, 15\n\tevs 0, 1, 4, 3, 0, 1\n",
+                "base_species ALPHA ; 001\n\tdb 10, 11, 12, 13, 14, 15\n\tevs 0, 1, 4, 3, 0, 1\n",
                 encoding="utf-8",
             )
             self.assertTrue(any("EV values" in e for e in content_tools.validate(root)))
@@ -57,7 +57,7 @@ class ContentToolTests(unittest.TestCase):
     def test_stat_editor_defaults_to_no_write_and_apply_preserves_rest(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            fixture_root(root, "db ALPHA ; 001\n\tdb  10,  11,  12,  13,  14,  15 ; stats\n\tevs 0, 1, 2, 3, 0, 1\n")
+            fixture_root(root, "base_species ALPHA ; 001\n\tdb  10,  11,  12,  13,  14,  15 ; stats\n\tevs 0, 1, 2, 3, 0, 1\n")
             path = root / "data/pokemon/base_stats/alpha.asm"
             original = path.read_text(encoding="utf-8")
             original = original.replace("\n", "\r\n")
@@ -74,7 +74,7 @@ class ContentToolTests(unittest.TestCase):
     def test_stat_editor_refuses_ambiguous_rows_and_out_of_range_value(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            fixture_root(root, "db ALPHA ; 001\n\tdb 1, 2, 3\n")
+            fixture_root(root, "base_species ALPHA ; 001\n\tdb 1, 2, 3\n")
             path = root / "data/pokemon/base_stats/alpha.asm"
             with self.assertRaisesRegex(ValueError, "unambiguous"):
                 content_tools.edit_stat(path, "ALPHA", "speed", 20, False, root)
