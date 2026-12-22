@@ -88,6 +88,8 @@ and checks each placed mon and score against the parsed contestant table. `test_
 Grand Gauntlet Party Keeper teams and runs the fallback sweep against the parsed species list. `test_16bit_base_data.py`
 checks `GetIndexedTableEntry` with indexes above 255 and reserved indexes, and `GetBaseData` for every mon against `BaseData`.
 `test_16bit_names.py` checks `GetPokemonName`, `GetMoveName`, `GetNthString16` and `PrintMoveDescription` (with EGG, `$ff` and 0).
+`test_16bit_decorations.py` checks `GetDecorationName` for every poster and doll, whose
+16-bit species indexes in `DecorationAttributes` reach past 255.
 `test_16bit_move_data.py` checks every `MoveData_Get*` field for every move against `Moves`, and `FillPP`.
 `test_16bit_evos_pointers.py` checks `GetEvosAttacksPointer` and `GetEggMovesPointer` for every species, and `GetPreEvolution` against the evolutions parsed from the ROM.
 `test_16bit_cries.py` checks `GetCryIndex` (with 0, EGG and `$ff` rejected) and `LoadCry` for every species.
