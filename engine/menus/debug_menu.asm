@@ -1071,9 +1071,9 @@ DebugGiveScore::
 	call JoyTextDelay
 	ldh a, [hJoyPressed]
 	bit A_BUTTON_F, a
-	jmp nz, .give
+	jr nz, .give
 	bit B_BUTTON_F, a
-	jmp nz, .back
+	jr nz, .back
 	ldh a, [hJoyLast]
 	ld b, a
 	ld hl, wDebugGiveCursor
