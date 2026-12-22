@@ -256,13 +256,10 @@ SkipEvolutions::
 ; in: a = 8-bit species ID
 ; out: z if it is Unown (compared by index); preserves a, bc, de, hl
 IsUnown::
-	assert HIGH(UNOWN) == 0
 	push hl
 	push af
 	call GetPokemonIndexFromID
-	ld a, l
-	xor LOW(UNOWN)
-	or h
+	cphl16 UNOWN
 	pop hl ; h = a
 	ld a, h
 	pop hl
