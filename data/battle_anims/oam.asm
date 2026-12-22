@@ -175,7 +175,7 @@ BattleAnimOAMData:
 	battleanimoam $12,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_B1
 	battleanimoam $16,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_B2
 	battleanimoam $1a,  4, .OAMData_04 ; BATTLE_ANIM_OAMSET_B4
-	battleanimoam $17,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_B6
+	battleanimoam $15,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_B6
 	battleanimoam $0a, 16, .OAMData_00 ; BATTLE_ANIM_OAMSET_B7
 	battleanimoam $10, 16, .OAMData_1c ; BATTLE_ANIM_OAMSET_B8
 	battleanimoam $00, 16, .OAMData_1c ; BATTLE_ANIM_OAMSET_B9
