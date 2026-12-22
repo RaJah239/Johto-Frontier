@@ -320,6 +320,14 @@ animation byte keeps only the low byte, which is fine: the move struct copies gi
 `CheckTrainerBattle` moved from Home to ROMX (`engine/overworld/trainer_sight.asm`), freeing
 205 bytes of ROM0. It reads the trainer's flag with `GetFarWord`.
 
+Status (2026-12-22): Phase 7 done. The full suite passes, and a manual play-test of the real
+game (party, PC, Day-Care, evolution, Pokédex, saving, Battle Tower, the move lists) and of the
+debug placeholders (`PLACEHOLDER_256` with `FakeMove256` in the box and in battle) found no
+issue. The play-test found that Debug Basics stored move indexes with `loadmem`; it now stores
+IDs, and `tools/16bit_audit.py --check` (now in the suite, `test_16bit_audit.py`) flags
+`loadmem` with a species or move constant. Steps 1 to 4 are done (the placeholders are
+debug-only). Still untested: a real two-game link and trade evolution.
+
 ## Road past 255 species (2026-12-21)
 
 Target: finish the engine work now so the species count can later go past 255 (likely about
