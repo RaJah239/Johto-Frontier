@@ -1425,7 +1425,7 @@ BattleAnimFrameData:
 	oamdelete
 
 .Frameset_MediumHorn:
-	oamframe BATTLE_ANIM_OAMSET_MEDIUM_HORN, 9
+	oamframe BATTLE_ANIM_OAMSET_MEDIUM_HORN, 9, OAM_X_FLIP ; the tiles point back at the user
 	oamdelete
 
 .Frameset_MidGlowShrinking:
