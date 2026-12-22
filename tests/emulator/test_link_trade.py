@@ -121,6 +121,9 @@ def linked_side(extra_ids):
         game.press("a", 2, 0)
         trade(game, 0, log)  # A: its first mon for Mewtwo
         trade(game, 0, log)  # A: Porygon for Ditto
+        # back at the trade menu: the save has finished (it was only entered)
+        game.hits.discard("LinkTradePartymonMenuLoop")
+        game.until(lambda: "LinkTradePartymonMenuLoop" in game.hits, limit=6000, step=10)
         return log, game.export_cartridge()
     return drive
 
