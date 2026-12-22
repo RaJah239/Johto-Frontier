@@ -1,4 +1,4 @@
-	base_species EXPLOUD ; 227
+	base_species EXPLOUD ; 228
 
 	;   hp  atk  def  spd  sat  sdf ; 490 BST
 	db 104,  91,  63,  68,  91,  73

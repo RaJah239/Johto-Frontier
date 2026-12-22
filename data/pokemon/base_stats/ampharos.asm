@@ -1,4 +1,4 @@
-	base_species AMPHAROS ; 56
+	base_species AMPHAROS ; 57
 
 	db  95,  60,  90,  50, 135, 105 ; 535 BST
 	evs  2,   1,   2,   0,   3,   2

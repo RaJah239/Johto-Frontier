@@ -54,6 +54,7 @@ EvolutionMoves::
    dw NO_MOVE      ; BELLSPROUT
    dw NO_MOVE      ; WEEPINBELL
    dw NO_MOVE      ; VICTREEBEL
+   dw NO_MOVE      ; MAREEP
    dw NO_MOVE      ; FLAAFFY
    dw NO_MOVE      ; AMPHAROS
    dw NO_MOVE      ; MARILL

@@ -56,6 +56,7 @@ NewPokedexOrder:
 	dw BELLSPROUT
 	dw WEEPINBELL
 	dw VICTREEBEL
+	dw MAREEP
 	dw FLAAFFY
 	dw AMPHAROS
 	dw MARILL

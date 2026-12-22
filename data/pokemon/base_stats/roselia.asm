@@ -1,4 +1,4 @@
-	base_species ROSELIA ; 129
+	base_species ROSELIA ; 130
 
 	;   hp  atk  def  spd  sat  sdf ; 400 BST
 	db  50,  60,  45,  65, 100,  80

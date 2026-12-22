@@ -58,6 +58,7 @@ PokemonNames::
 	db "Bellsprout"
 	db "Weepinbell"
 	db "Victreebel"
+	db "Mareep@@@@"
 	db "Flaaffy@@@"
 	db "Ampharos@@"
 	db "Marill@@@@"

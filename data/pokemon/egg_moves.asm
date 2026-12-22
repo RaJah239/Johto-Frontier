@@ -135,3 +135,12 @@ TotodileEggMoves:
 	dw ROCK_SLIDE
 	dw AQUA_JET
 	dw -1 ; end
+
+MareepEggMoves:
+	dw THUNDERBOLT
+	dw BODY_SLAM
+	dw SAFEGUARD
+	dw SCREECH
+	dw REFLECT
+	dw DRAGON_PULSE
+	dw -1 ; end

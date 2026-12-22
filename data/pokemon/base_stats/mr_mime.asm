@@ -1,4 +1,4 @@
-	base_species MR__MIME ; 140
+	base_species MR__MIME ; 141
 
 	db  60,  65,  65,  90, 100, 120 ; 500 BST
 	evs  1,   1,   1,   2,   2,   3

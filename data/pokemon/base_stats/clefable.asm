@@ -1,4 +1,4 @@
-	base_species CLEFABLE ; 187
+	base_species CLEFABLE ; 188
 
 	db  95,  72,  93,  60,  95,  90 ; 505 BST
 	evs  2,   1,   2,   1,   2,   2

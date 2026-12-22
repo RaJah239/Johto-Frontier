@@ -316,6 +316,21 @@ TotodileEvosAttacks:
 	learnset 48, THRASH
 	db 0 ; no more level-up moves
 
+MareepEvosAttacks:
+	evo EVOLVE_LEVEL, 15, FLAAFFY
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, GROWL
+	learnset 4, THUNDER_WAVE
+	learnset 8, THUNDERSHOCK
+	learnset 11, MUD_SLAP
+	learnset 21, SPARK
+	learnset 30, THUNDERBOLT
+	learnset 33, SAFEGUARD
+	learnset 39, LIGHT_SCREEN
+	learnset 42, THUNDER
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

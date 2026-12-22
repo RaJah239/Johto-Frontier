@@ -54,6 +54,7 @@ FollowerGraphics:
 	dba Follower_bellsprout
 	dba Follower_weepinbell
 	dba Follower_victreebel
+	dba Follower_mareep
 	dba Follower_flaaffy
 	dba Follower_ampharos
 	dba Follower_marill
