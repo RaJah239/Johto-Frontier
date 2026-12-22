@@ -6,12 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from harness import Game
-from test_16bit_wild import species_ids
+from harness import SPECIES, Game, NUM_POKEMON
 
 ROOT = Path(__file__).resolve().parents[2]
-NUM_POKEMON, EGG = 253, 0xFE
-SPECIES = [*range(0, NUM_POKEMON + 1), EGG, 0xFF]
+EGG = 0xFFFE  # reserved indexes: EGG, the list end
+ALL = [*range(0, NUM_POKEMON + 1), EGG, 0xFFFF]
 
 LISTS = [
     ("AI_Smart_HealLegendaries", "engine/battle/ai/layers/ai_smart.asm"),
@@ -60,13 +59,13 @@ def rom_list(game, label):
 
 @pytest.mark.parametrize("label,path", LISTS, ids=[label for label, _ in LISTS])
 def test_species_list(game, label, path):
-    ids = species_ids()
+    ids = SPECIES
     names = source_list(label, path)
     assert names, label
     expected = {ids[name] for name in names}
     assert rom_list(game, label) == [ids[name] for name in names]
     bank, addr = game.symbol(label)
-    for species in SPECIES:
+    for species in ALL:
         regs = game.call("IsInSpeciesList", A=game.mon_id(species), B=0x12, C=0x34, D=0x56, E=0x78,
                          HL=addr, rom_bank=bank)
         assert regs["carry"] == (species in expected), (label, species)
@@ -75,8 +74,8 @@ def test_species_list(game, label, path):
 
 
 def test_is_aegislash(game):
-    aegislash = species_ids()["AEGISLASH"]
-    for species in SPECIES:
+    aegislash = SPECIES["AEGISLASH"]
+    for species in ALL:
         regs = game.call("IsAegislash", A=game.mon_id(species), B=0x12, C=0x34, D=0x56, E=0x78)
         assert regs["zero"] == (species == aegislash), species
         assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (0x12, 0x34, 0x56, 0x78)
@@ -85,8 +84,8 @@ def test_is_aegislash(game):
 @pytest.mark.parametrize("routine,name", [("IsUnown", "UNOWN"), ("IsDitto", "DITTO")])
 def test_is_species(game, routine, name):
     """Drop-in for cp SPECIES: z by index, every register but f kept."""
-    target = species_ids()[name]
-    for species in SPECIES:
+    target = SPECIES[name]
+    for species in ALL:
         regs = game.call(routine, A=game.mon_id(species), B=0x12, C=0x34, D=0x56, E=0x78, HL=0x9ABC)
         assert regs["zero"] == (species == target), species
         assert (regs["A"], regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == \
@@ -95,7 +94,7 @@ def test_is_species(game, routine, name):
 
 def test_no_byte_species_compares_in_battle_code():
     """No cp/db/lb of a species constant is left in battle, AI or item code."""
-    names = "|".join(sorted(species_ids(), key=len, reverse=True))
+    names = "|".join(sorted(SPECIES, key=len, reverse=True))
     pattern = re.compile(rf"^\s*(?:\.?\w+:+\s*)?(cp|db|lb)\s[^;]*\b({names})\b")
     left = []
     for folder in ("engine/battle", "engine/abilities", "engine/items"):

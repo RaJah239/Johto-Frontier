@@ -10,7 +10,7 @@ fake_indexes maps species index 300 and move index 301 to stand-in IDs.
 import pytest
 
 import fake_indexes
-from harness import Game
+from harness import SPECIES, Game
 from opening import reach_town
 
 EGG = 0xFE
@@ -19,7 +19,7 @@ SERIAL_PREAMBLE_LENGTH = 6
 NAME_LENGTH = 11
 PARTY_LENGTH = 6
 TACKLE = 0x21
-PIKACHU, CELEBI, MEW = 0x0A, 0xFA, 0xFC
+PIKACHU, CELEBI, MEW = SPECIES["PIKACHU"], SPECIES["CELEBI"], SPECIES["MEW"]
 SPECIES_ID, SPECIES_INDEX = 0xF0, 300
 MOVE_ID, MOVE_INDEX = 0xF1, 301
 HIGH = (SPECIES_INDEX >> 8) | (MOVE_INDEX >> 8) << 3
@@ -119,11 +119,11 @@ def test_unpack_caps_bad_count(game):
     (CELEBI, PIKACHU, 2),
     (PIKACHU, CELEBI, 2),
     (CELEBI, MEW, 1),
-    (EGG, PIKACHU, 0),
+    (0xFF00 | EGG, PIKACHU, 0),  # EGG's reserved index
 ])
 def test_trade_check_byte(game, received, sent, byte):
     out = game.call("GetLinkTradeCheckByte", A=game.mon_id(received),
-                    writes={"wPlayerTrademonSpecies": bytes((sent,))})
+                    writes={"wPlayerTrademonSpecies": [sent]})
     assert out["B"] == byte
 
 

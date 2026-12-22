@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from harness import Game, ROOT
+from harness import SPECIES, Game, ROOT
 from opening import reach_town
 from test_battle import call_rom_routine
 
@@ -18,10 +18,10 @@ SHINY_NUMERATOR = 16  # of 65536: a 16-bit roll (high byte first) below this
 ITEM_88 = 0x88  # placeholder: was the Shiny Charm item
 MOD_HEALER_CHARM = 0
 MOD_SHINY_CHARM = 1
-MAGIKARP = 0x54
-GYARADOS = 0x55
-UNOWN = 0xF7
-DITTO = 0xFB
+MAGIKARP = SPECIES["MAGIKARP"]
+GYARADOS = SPECIES["GYARADOS"]
+UNOWN = SPECIES["UNOWN"]
+DITTO = SPECIES["DITTO"]
 CARRY = 0x10
 OLD_SHINY_DVS = b"\xaa\xff"  # the DV pattern that used to mean shiny
 
@@ -121,14 +121,14 @@ def test_shiny_bit_never_changes_the_unown_letter(town_state, letter, form_bits)
 def test_generated_unown_keeps_letter_and_shininess_apart(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wCurPartySpecies", bytes((UNOWN,)))
+        game.write("wCurPartySpecies", [UNOWN])
         for values in ((0, 0), (1,)):
             feed_battle_random(game, values)
             call_rom_routine(game, "GenerateUnownForm")
             form = game.gb.register_file.A
             assert form & SHINY_MASK == (SHINY_MASK if values == (0, 0) else 0)
             assert form & ~SHINY_MASK & 0xFF < NUM_UNOWN
-        game.write("wCurPartySpecies", bytes((MAGIKARP,)))
+        game.write("wCurPartySpecies", [MAGIKARP])
         feed_battle_random(game, (0, 0))
         call_rom_routine(game, "GenerateUnownForm")
         assert game.gb.register_file.A == SHINY_MASK  # letter 0 for others
@@ -194,7 +194,7 @@ def test_pokepic_preroll_rolls_the_shiny_bit(town_state, values, form):
         game.write("wBattleType", b"\x00")
         feed_battle_random(game, values + (0x12, 0x34))
         call_rom_routine(game, "PrerollWildPokepic")
-        assert game.read("wPokepicWildSpecies", 2) == bytes((MAGIKARP, 0))
+        assert game.read("wPokepicWildSpecies", 2) == MAGIKARP.to_bytes(2, "little")
         assert game.read("wPokepicWildForm")[0] == form
 
 
@@ -219,8 +219,8 @@ def test_eggs_roll_their_own_shininess(town_state, values, form):
         game.load_state(town_state)
         game.write("wDayCareLady", b"\x01")
         game.write("wDayCareMan", b"\x01")
-        game.write("wBreedMon1Species", bytes((MAGIKARP,)))
-        game.write("wBreedMon2Species", bytes((DITTO,)))
+        game.write("wBreedMon1Species", [MAGIKARP])
+        game.write("wBreedMon2Species", [DITTO])
         # Neither parent is shiny: the base 8/4096 odds.
         game.write("wBreedMon1UnownForm", b"\x00")
         game.write("wBreedMon2UnownForm", b"\x00")
@@ -257,8 +257,8 @@ def test_egg_odds_double_per_shiny_parent_and_charm(town_state, forms, shiny_par
     with Game() as game:
         game.load_state(town_state)
         give_shiny_charm(game, (OTHER, CHARM if charm else 0, 0))
-        game.write("wBreedMon1Species", bytes((MAGIKARP,)))
-        game.write("wBreedMon2Species", bytes((DITTO,)))
+        game.write("wBreedMon1Species", [MAGIKARP])
+        game.write("wBreedMon2Species", [DITTO])
         game.write("wBreedMon1UnownForm", bytes((forms[0],)))
         game.write("wBreedMon2UnownForm", bytes((forms[1],)))
         # The 1/16 gate: only a first roll with a low nibble of 0 can pass.
@@ -280,8 +280,8 @@ def test_egg_from_two_shiny_parents_uses_the_boosted_odds(town_state):
         give_shiny_charm(game, (0, 0, 0))
         game.write("wDayCareLady", b"\x01")
         game.write("wDayCareMan", b"\x01")
-        game.write("wBreedMon1Species", bytes((MAGIKARP,)))
-        game.write("wBreedMon2Species", bytes((DITTO,)))
+        game.write("wBreedMon1Species", [MAGIKARP])
+        game.write("wBreedMon2Species", [DITTO])
         game.write("wBreedMon1UnownForm", bytes((SHINY_MASK,)))
         game.write("wBreedMon2UnownForm", bytes((SHINY_MASK,)))
         game.write("wEggMonUnownForm", b"\x7f")
@@ -299,8 +299,8 @@ def test_egg_is_the_mothers_base_species(town_state, parent):
         game.load_state(town_state)
         game.write("wDayCareLady", b"\x01")
         game.write("wDayCareMan", b"\x01")
-        game.write("wBreedMon1Species", bytes((parent,)))
-        game.write("wBreedMon2Species", bytes((DITTO,)))
+        game.write("wBreedMon1Species", [parent])
+        game.write("wBreedMon2Species", [DITTO])
         call_rom_routine(game, "DayCare_InitBreeding")
         assert game.read("wDayCareMan")[0] & 1 << 5  # DAYCAREMAN_MONS_COMPATIBLE_F
-        assert game.read("wEggMonSpecies")[0] == MAGIKARP
+        assert game.read_species("wEggMonSpecies") == MAGIKARP

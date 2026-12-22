@@ -43,7 +43,7 @@ def enter_route1_grass(game):
 
 
 def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
-                          menu_step=24, exact=False):
+                          menu_step=24, exact=True):
     """Force the encounter rate and traverse grass; return whether battle began.
 
     menu_step is the frame granularity of the wait for the first battle menu.\n    A is pressed to get through the intro text, but not once the auto wild AI\n    has taken over (a real press would hand the battle back to the player).
@@ -138,7 +138,7 @@ def wait_for_battle_menu_input(game, limit=600):
     game.until(lambda: "BattleMenuInput" in game.hits, limit=limit, step=1)
 
 
-def start_wild_battle(game, *, enemy_species=None, menu_step=24, exact=False):
+def start_wild_battle(game, *, enemy_species=None, menu_step=24, exact=True):
     """Visit Mom, walk into Route 1 grass, and reach the first battle menu."""
     enter_route1_grass(game)
     traverse_route1_grass(game, enemy_species=enemy_species,

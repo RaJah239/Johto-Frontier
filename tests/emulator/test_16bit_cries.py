@@ -2,9 +2,8 @@
 
 import pytest
 
-from harness import Game
+from harness import Game, NUM_POKEMON
 
-NUM_POKEMON = 253
 MON_CRY_LENGTH = 6
 
 

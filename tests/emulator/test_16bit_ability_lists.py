@@ -6,11 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from harness import Game
-from test_16bit_wild import species_ids
+from harness import SPECIES, Game, NUM_POKEMON
 
 ROOT = Path(__file__).resolve().parents[2]
-EGG = 0xFE
+EGG = 0xFFFE  # its reserved index
 FILES = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "data/abilities").rglob("*.asm"))
 FILES.append("data/residual_damage/spike_immune_mons.asm")
 BYTE_SEARCHES = ("IsInByteArray", "IsInArray", "IsInFarByteList")
@@ -94,19 +93,19 @@ def test_no_byte_species_entries_left():
 
 @pytest.mark.parametrize("label", sorted(LABELS))
 def test_list_in_rom(game, label):
-    ids = species_ids()
+    ids = SPECIES
     assert rom_words(game, label) == [ids[n] for n in source_list(LABELS[label], label)]
 
 
 def test_is_in_ability_list(game):
     """Listed species (and their neighbours, 0, EGG, $ff) for every list."""
-    ids = species_ids()
+    ids = SPECIES
     for label in sorted(LABELS):
         listed = {ids[n] for n in source_list(LABELS[label], label)}
         bank, addr = game.symbol(label)
-        probes = sorted(listed | {s + d for s in listed for d in (-1, 1)} | {0, 1, EGG, 0xFF})
+        probes = sorted(listed | {s + d for s in listed for d in (-1, 1)} | {0, 1, EGG, 0xFFFF})
         for species in probes:
-            if not 0 <= species <= 0xFF:
+            if not 0 <= species <= NUM_POKEMON and species < 0xFF00:
                 continue
             regs = game.call("IsInAbilityList", A=game.mon_id(species), HL=addr, rom_bank=bank,
                              writes={"wNeutralizingGas": b"\0"})
@@ -114,11 +113,11 @@ def test_is_in_ability_list(game):
 
 
 def test_is_in_far_species_list(game):
-    ids = species_ids()
+    ids = SPECIES
     for label in ("SpikesImmunePokemon", "IntimidatePokemon", "SwiftSwimPokemon_AI"):
         listed = {ids[n] for n in source_list(LABELS[label], label)}
         bank, addr = game.symbol(label)
-        for species in range(0, 0x100):
+        for species in [*range(0, NUM_POKEMON + 1), EGG, 0xFFFF]:
             id_ = game.mon_id(species)
             regs = game.call("IsInFarSpeciesList", A=id_, B=0x12, C=0x34, D=bank, E=0x78,
                              HL=addr, rom_bank=1 if bank != 1 else 2)

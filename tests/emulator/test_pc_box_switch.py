@@ -1,6 +1,6 @@
 """Bill's PC with every box empty vs. all 320 slots full: box switching."""
 
-from harness import Game
+from harness import SPECIES, Game
 from opening import reach_town
 from pc_setup import fill_pc, open_bills_pc, DB_ENTRIES, NUM_BOXES, MONS_PER_BOX
 
@@ -29,7 +29,7 @@ def switch(game, button):
 
 
 ICON_TILE = 0x98  # the first box slot's 4 icon tiles in vTiles0, VRAM bank 1
-UNOWN = 0xF7  # its index in this dex order
+UNOWN = SPECIES["UNOWN"]  # its index in this dex order
 
 
 def expected_icon(game, index, form):

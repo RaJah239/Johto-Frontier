@@ -5,7 +5,7 @@ and Ambrosia."""
 import pytest
 
 from battle_setup import queue_script, start_wild_battle, MENU_PRESS_FRAMES
-from harness import ROM, ROOT, Game
+from harness import SPECIES, ROM, ROOT, Game
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 
 DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
@@ -601,9 +601,9 @@ def test_nomad_sigil_prevents_wild_encounters(town_state):
         game.load_state(town_state)
         game.hook("TryWildEncounter.EncounterRate")
         game.write("wModSlots", bytes((MOD_NOMAD_SIGIL + 1, 0, 0)))
-        game.write("wTempWildMonSpecies", b"\x01")
+        game.write("wTempWildMonSpecies", [SPECIES["QUILAVA"]])
         call_rom_routine(game, "TryWildEncounter")
-        assert game.read("wTempWildMonSpecies")[0] == 0
+        assert game.read_species("wTempWildMonSpecies") == 0
         assert "TryWildEncounter.EncounterRate" not in game.hits
 
 
@@ -790,7 +790,7 @@ def test_goldenrod_underground_gives_smoke_ball_mod(town_state):
         assert game.read("wTextboxIconPalsSaved")[0] == 0
 
 
-DRAGONITE = 0xD8  # evs 0, 2, 0, 0, 1, 0 (HP, Atk, Def, Spd, SpA, SpD)
+DRAGONITE = SPECIES["DRAGONITE"]  # evs 0, 2, 0, 0, 1, 0 (HP, Atk, Def, Spd, SpA, SpD)
 ZERO_EXP_F = 2
 MAX_EV = 252
 
@@ -822,7 +822,7 @@ def test_power_belt_doubles_evs(town_state, slots, pokerus, start, expected):
         game.load_state(town_state)
         own_mods(game, (1 << MOD_POWER_BELT) | (1 << MOD_HEALER_CHARM))
         game.write("wModSlots", bytes(slots))
-        game.write("wEnemyMonSpecies", bytes((DRAGONITE,)))
+        game.write("wEnemyMonSpecies", [DRAGONITE])
         game.write("wBattleParticipantsNotFainted", b"\x01")
         game.write("wPartyMon1EVs", bytes(start))
         game.write("wPartyMon1PokerusStatus", bytes((pokerus,)))
@@ -851,7 +851,7 @@ def test_power_belt_doubles_evs_in_a_real_wild_battle(town_state):
         assert list(game.read("wPartyMon1EVs", 6)) == [v * 2 for v in base_evs]
 
 
-CRADILY = 0xE6  # Suction Cups species
+CRADILY = SPECIES["CRADILY"]  # Suction Cups species
 FISHGROUP_SHORE = 1
 OLD_ROD, GOOD_ROD, SUPER_ROD = 0, 1, 2
 

@@ -5,9 +5,8 @@ and CanLearnTMHMMove for every mon and listed move against its wBaseTMHM bits.""
 
 import pytest
 
-from harness import Game
+from harness import Game, NUM_POKEMON
 
-NUM_POKEMON = 253
 
 
 @pytest.fixture(scope="module")

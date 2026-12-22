@@ -7,9 +7,8 @@ GetEggMove and GetRemindableEggMoves."""
 
 import pytest
 
-from harness import Game
+from harness import Game, NUM_POKEMON
 
-NUM_POKEMON = 253
 EVOLVE_LEVEL, EVOLVE_ITEM, EVOLVE_TRADE, EVOLVE_HAPPINESS, EVOLVE_STAT = 1, 2, 3, 4, 5
 
 

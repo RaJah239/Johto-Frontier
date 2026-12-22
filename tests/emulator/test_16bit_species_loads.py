@@ -7,12 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from harness import Game
+from harness import SPECIES, Game
 from test_16bit_move_checks import code_lines
-from test_16bit_wild import species_ids
 
 ROOT = Path(__file__).resolve().parents[2]
-SPECIES = species_ids()
 
 
 @pytest.fixture(scope="module")

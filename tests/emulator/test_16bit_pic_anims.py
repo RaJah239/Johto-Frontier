@@ -4,10 +4,8 @@ and BitmasksPointers. Unown still indexes its own tables by letter."""
 
 import pytest
 
-from harness import Game
-from test_16bit_wild import species_ids
+from harness import SPECIES, Game, NUM_POKEMON
 
-NUM_POKEMON = 253
 
 
 @pytest.fixture(scope="module")
@@ -19,7 +17,7 @@ def game():
 
 @pytest.fixture(scope="module")
 def ids():
-    return species_ids()
+    return SPECIES
 
 
 def word(mem, bank, addr):

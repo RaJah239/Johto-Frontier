@@ -4,7 +4,7 @@ it is On by default."""
 
 from battle_setup import (MENU_PRESS_FRAMES, enter_route1_grass,
                           start_wild_battle, traverse_route1_grass)
-from harness import Game
+from harness import SPECIES, Game
 from opening import reach_town
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 
@@ -66,7 +66,7 @@ def battle_color0s(game):
 def test_weather_tints_a_real_battle(town_state):
     with Game() as game:
         game.load_state(town_state)
-        start_wild_battle(game, enemy_species=0xD9)  # TYRANITAR: Sand Stream
+        start_wild_battle(game, enemy_species=SPECIES["TYRANITAR"])  # Sand Stream
         assert game.read("wBattleWeather") == bytes((WEATHER_SANDSTORM,))
         assert game.read("wBattleTint")[0] in (TINT_DAY, TINT_NIGHT)
         game.tick(120)  # the menu repaints the HUDs, and so the palettes
@@ -86,7 +86,7 @@ def test_move_info_box_is_not_tinted(town_state):
     PAL_PLAYER, PAL_TEXT = 0, 7
     with Game() as game:
         game.load_state(town_state)
-        start_wild_battle(game, enemy_species=0xD9)  # sandstorm tints the scene
+        start_wild_battle(game, enemy_species=SPECIES["TYRANITAR"])  # sandstorm tints the scene
         game.tick(120)
         assert attr_pal(game, 5, 9) == PAL_PLAYER
         game.press("a", MENU_PRESS_FRAMES, 60)  # Fight: the move menu with its info box
@@ -108,7 +108,7 @@ def test_ability_banner_tip_keeps_the_picture_palette(town_state):
     with Game() as game:
         game.load_state(town_state)
         game.gb.hook_register(*game.symbol("AbilityPopup_DrawText"), record, None)
-        start_wild_battle(game, enemy_species=0xDA)  # SALAMENCE: Intimidate
+        start_wild_battle(game, enemy_species=SPECIES["SALAMENCE"])  # Intimidate
         assert seen
         # the enemy's band comes from the right: its tip is the first column,
         # over the enemy's picture and HUD palettes (both tinted)

@@ -1,10 +1,9 @@
 """PokedexDataPointerTable read by 16-bit species index (GetDexEntryPointer)."""
 
-from harness import Game
+from harness import Game, NUM_POKEMON
 
 import pytest
 
-NUM_POKEMON = 253
 
 
 @pytest.fixture(scope="module")

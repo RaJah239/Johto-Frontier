@@ -3,10 +3,10 @@
 import pytest
 
 from battle_setup import start_wild_battle, MENU_PRESS_FRAMES
-from harness import Game
+from harness import SPECIES, Game
 from opening import reach_town
 
-MEWTWO, SALAMENCE = 0xFD, 0xDA
+MEWTWO, SALAMENCE = SPECIES["MEWTWO"], SPECIES["SALAMENCE"]
 GROWL, HAZE, KNOCK_OFF, ROAR = 0x53, 0x59, 0x71, 0xA5
 SEISMIC_TOSS, SPLASH, TACKLE = 0xB5, 0xCB, 0xDE
 THUNDER_WAVE, TOXIC = 0xE4, 0xE9
@@ -24,8 +24,8 @@ def town_state():
 
 def as_mewtwo(game):
     """Make the player's lead a Mewtwo (its stats are kept)."""
-    game.write("wPartySpecies", bytes((MEWTWO,)))
-    game.write("wPartyMon1Species", bytes((MEWTWO,)))
+    game.write("wPartySpecies", [MEWTWO])
+    game.write("wPartyMon1Species", [MEWTWO])
 
 
 def begin(game, state, *, moves, enemy_moves=(SPLASH,), enemy=None,
@@ -59,7 +59,7 @@ def test_wild_mewtwo_shows_its_popup_on_entry(town_state):
         game.load_state(town_state)
         game.hook("AnnounceNeutralizingGas.ultimate")
         start_wild_battle(game, enemy_species=MEWTWO)
-        assert game.read("wEnemyMonSpecies") == bytes((MEWTWO,))
+        assert game.read_species("wEnemyMonSpecies") == MEWTWO
         assert "AnnounceNeutralizingGas.ultimate" in game.hits
         assert game.read("wNeutralizingGas") == b"\x01"  # the player's suppressed
 
@@ -74,7 +74,7 @@ def test_blocked_moves_fail_against_mewtwo(town_state, move):
         take_turn(game)
         assert "UltimateMoveCheck.blocked" in game.hits
         assert game.read("wBattleMode") == b"\x01"  # Roar didn't end it
-        assert game.read("wEnemyMonSpecies") == bytes((MEWTWO,))
+        assert game.read_species("wEnemyMonSpecies") == MEWTWO
         assert game.read("wEnemyMonStatus") == b"\x00"
         assert game.read("wEnemyAtkLevel") == bytes((BASE_STAT_LEVEL,))
         assert hp(game, "wEnemyMonHP") == before
@@ -117,7 +117,7 @@ def test_player_mewtwo_suppresses_intimidate(town_state):
         game.load_state(town_state)
         as_mewtwo(game)
         start_wild_battle(game, enemy_species=SALAMENCE)
-        assert game.read("wEnemyMonSpecies") == bytes((SALAMENCE,))
+        assert game.read_species("wEnemyMonSpecies") == SALAMENCE
         assert game.read("wNeutralizingGas") == b"\x02"  # the enemy's suppressed
         assert game.read("wPlayerAtkLevel") == bytes((BASE_STAT_LEVEL,))
 

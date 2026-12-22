@@ -3,8 +3,7 @@
 
 import pytest
 
-from harness import Game
-from test_16bit_wild import SPECIES
+from harness import SPECIES, Game
 
 FOOTPRINT_SIZE = 4 * 8  # 4 1bpp tiles
 
@@ -16,7 +15,7 @@ def booted():
         yield game.save_state()
 
 
-@pytest.mark.parametrize("name", ["QUILAVA", "MEWTWO", list(SPECIES)[-1]])
+@pytest.mark.parametrize("name", ["QUILAVA", "DITTO", "MEWTWO"])
 def test_footprint_is_the_species_own(booted, name):
     index = SPECIES[name]
     with Game() as game:

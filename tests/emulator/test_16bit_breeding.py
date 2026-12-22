@@ -10,11 +10,11 @@ from pathlib import Path
 import pytest
 
 import fake_indexes
-from harness import Game
+from harness import SPECIES, Game
 from opening import reach_town
 
 ROOT = Path(__file__).resolve().parents[2]
-EEVEE, DITTO, EGG = 0x0C, 0xFB, 0xFE
+EEVEE, DITTO, EGG = SPECIES["EEVEE"], SPECIES["DITTO"], 0xFE
 INDEX = 300
 
 
@@ -61,10 +61,10 @@ def test_day_care_egg_stored_by_index(game):
     game.write("wDayCareLady", b"\x01")
     game.call("DayCare_InitBreeding", limit=60)
     assert game.read("wBreedingCompatibility")[0] != 0
-    assert game.read("wEggMonSpecies")[0] == EEVEE
+    assert game.read_species("wEggMonSpecies") == EEVEE
     assert not game.call("DayCare_GiveEgg", limit=60)["carry"]
     assert game.read("wPartySpecies", 5) == bytes((*game.read("wPartySpecies", 3), EGG, 0xFF))
-    assert game.read("wPartyMon4Species")[0] == EEVEE
+    assert game.read_species("wPartyMon4Species") == EEVEE
 
     # saved: index 300's low byte, its high bit in wPartyMonIndexHigh; Day-Care mons too
     game.call("SavePokemonData")
@@ -79,10 +79,10 @@ def test_day_care_egg_stored_by_index(game):
     game.write("wPartyMon4Species", b"\x00")
     game.write("wBreedMon1Species", b"\x00")
     game.call("LoadPokemonData")
-    assert game.read("wPartyMon4Species")[0] == EEVEE
+    assert game.read_species("wPartyMon4Species") == EEVEE
     assert game.read("wPartySpecies", 5)[3:] == bytes((EGG, 0xFF))
-    assert game.read("wBreedMon1Species")[0] == EEVEE
-    assert game.read("wBreedMon2Species")[0] == DITTO
+    assert game.read_species("wBreedMon1Species") == EEVEE
+    assert game.read_species("wBreedMon2Species") == DITTO
 
     # deposited: the Egg bit and index 300's high bit in AltSpecies
     assert game.call("SwapStorageBoxSlots", D=0, E=4, B=1, C=1)["A"] == 0
@@ -92,7 +92,7 @@ def test_day_care_egg_stored_by_index(game):
     stored = sram(game, "sNewBoxMons1Mon1Species", length, (entry - 1) * length)
     assert stored[0] == INDEX & 0xFF and stored[alt] == 0x80 | INDEX >> 8
     assert game.call("SwapStorageBoxSlots", D=1, E=1, B=0, C=0)["A"] == 0
-    assert game.read("wPartyMon4Species")[0] == EEVEE
+    assert game.read_species("wPartyMon4Species") == EEVEE
     assert game.read("wPartySpecies", 5)[3:] == bytes((EGG, 0xFF))
 
 

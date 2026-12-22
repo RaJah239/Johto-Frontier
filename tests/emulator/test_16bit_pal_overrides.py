@@ -8,7 +8,7 @@ from harness import Game
 
 SIZE = 10
 HIGH_SHIFT = 2
-EGG = 0xFE
+EGG = 0xFFFE  # its reserved index
 
 
 @pytest.fixture(scope="module")

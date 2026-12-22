@@ -8,9 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from harness import Game
+from harness import SPECIES, Game
 from test_16bit_species_checks import rom_list, source_list
-from test_16bit_wild import species_ids
 
 ROOT = Path(__file__).resolve().parents[2]
 MOVE_RESERVED = 0xFF
@@ -134,7 +133,7 @@ def test_compare_move_index(game):
 def test_sure_hit_ability_pairs(game):
     pairs = word_table("engine/battle/effect_commands_far.asm",
                        "SpeciesHasSureHitAbility.SureHitAbilities")
-    species = species_ids()
+    species = SPECIES
     lists = {}
     for move, label in pairs:
         path = next(p for p in (ROOT / "data/abilities").rglob("*.asm")

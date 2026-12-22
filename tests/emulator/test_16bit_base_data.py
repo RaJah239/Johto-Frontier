@@ -3,9 +3,9 @@ base stats readers that use it (GetBaseData)."""
 
 import pytest
 
-from harness import Game
+from harness import Game, NUM_POKEMON
 
-NUM_POKEMON, NUM_ATTACKS = 253, 253
+NUM_ATTACKS = 253
 
 
 @pytest.fixture(scope="module")

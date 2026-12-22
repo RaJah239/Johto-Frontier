@@ -3,7 +3,7 @@ the species' BASE_GENDER ratio constant (pokecrystal formula)."""
 
 import pytest
 
-from harness import Game
+from harness import SPECIES, Game
 from opening import reach_town
 from test_battle import call_rom_routine
 
@@ -17,12 +17,12 @@ TEMPMON = 3
 WILDMON = 4
 BUFFERMON = 5
 
-TOGEPI = 0x07   # GENDER_F12_5 ($1f)
-PIKACHU = 0x0A  # GENDER_F50   ($7f)
-MAGMAR = 0x8E   # GENDER_F25   ($3f)
-MILTANK = 0x93  # GENDER_F100  ($fe)
-TAUROS = 0x94   # GENDER_F0    ($00)
-DITTO = 0xFB    # GENDER_UNKNOWN ($ff)
+TOGEPI = SPECIES["TOGEPI"]   # GENDER_F12_5 ($1f)
+PIKACHU = SPECIES["PIKACHU"]  # GENDER_F50   ($7f)
+MAGMAR = SPECIES["MAGMAR"]   # GENDER_F25   ($3f)
+MILTANK = SPECIES["MILTANK"]  # GENDER_F100  ($fe)
+TAUROS = SPECIES["TAUROS"]   # GENDER_F0    ($00)
+DITTO = SPECIES["DITTO"]    # GENDER_UNKNOWN ($ff)
 
 
 @pytest.fixture(scope="module")

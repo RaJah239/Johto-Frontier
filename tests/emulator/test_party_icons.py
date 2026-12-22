@@ -3,7 +3,7 @@
 Still icons still shift right when the cursor is on them."""
 
 from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
-from harness import Game
+from harness import SPECIES, Game
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 
 ANIM_SEQ_ID = 2  # SPRITEANIMSTRUCT_ANIM_SEQ_ID
@@ -23,7 +23,7 @@ def first_icon_seq(game):
 
 
 def open_party(game, *, status=0, hp=None):
-    start_wild_battle(game, enemy_species=0xD9)
+    start_wild_battle(game, enemy_species=SPECIES["TYRANITAR"])
     game.tick(60)
     game.write("wPartyMon1Status", bytes((status,)))
     if hp is not None:

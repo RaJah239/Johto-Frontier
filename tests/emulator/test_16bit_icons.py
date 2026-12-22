@@ -3,11 +3,10 @@ bank split), MiniIconPointers, MiniMaskPointers and MonMenuIconPals."""
 
 import pytest
 
-from harness import Game
-from test_16bit_wild import species_ids
+from harness import SPECIES, Game, NUM_POKEMON
 
-NUM_POKEMON, EGG = 253, 0xFE
-SPECIES = [*range(0, NUM_POKEMON + 1), EGG]
+EGG = 0xFFFE  # its reserved index
+ALL = [*range(0, NUM_POKEMON + 1), EGG]
 
 
 def position(species):
@@ -29,9 +28,9 @@ def word(mem, bank, addr):
 def test_overworld_mon_icon(game):
     mem = game.gb.memory
     bank, table = game.symbol("IconPointers")
-    mr_mime = species_ids()["MR__MIME"]
+    mr_mime = SPECIES["MR__MIME"]
     icons2_bank, _ = game.symbol("MrMimeIcon")  # first icon in "Mon Icons 2"
-    for species in SPECIES:
+    for species in ALL:
         id_ = game.mon_id(species)
         regs = game.call("_LoadOverworldMonIcon", A=id_, writes={"wCurIcon": bytes([id_])})
         assert regs["D"] << 8 | regs["E"] == word(mem, bank, table + 2 * position(species)), species
@@ -43,7 +42,7 @@ def test_overworld_mon_icon(game):
 def test_mini_species_entry(game, table):
     mem = game.gb.memory
     bank, addr = game.symbol(table)
-    for species in SPECIES:
+    for species in ALL:
         regs = game.call("GetMiniSpeciesEntry", A=game.mon_id(species), D=addr >> 8, E=addr & 0xFF)
         entry = addr + 3 * position(species)
         assert regs["B"] == mem[bank, entry], species
@@ -56,7 +55,7 @@ def test_menu_icon_palette(game):
     bank, table = game.symbol("MonMenuIconPals")
     for species in [*range(1, NUM_POKEMON + 1), EGG]:
         regs = game.call("GetMenuMonIconPalette_PredeterminedShininess", D=0x56,
-                         writes={"wCurPartySpecies": bytes([species])})
+                         writes={"wCurPartySpecies": [species]})
         want = mem[bank, table + position(species) - 1]
         assert regs["E"] in (want, (want >> 4 | want << 4) & 0xFF), species
         assert regs["D"] == 0x56

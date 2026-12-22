@@ -6,8 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from harness import Game
-from test_16bit_wild import species_ids
+from harness import SPECIES, Game
 
 ROOT = Path(__file__).resolve().parents[2]
 WIDTH = 7  # FOLLOWER_INTERACTION_WIDTH
@@ -48,7 +47,7 @@ def expected_script(rows, landmark, map_number, species, types, default):
 
 
 def test_follower_interaction_rows_match_source(game):
-    ids = species_ids()
+    ids = SPECIES
     lines = (ROOT / "engine/events/follower.asm").read_text(encoding="utf-8").splitlines()
     names = [m.group(1) for line in lines
              if (m := re.match(r"\tfollower_interaction \w+, \w+, (\w+), \w+$", line))]
@@ -76,7 +75,7 @@ def test_follower_interaction_lookup(game):
 
 
 def test_follower_starters_home(game):
-    ids = species_ids()
+    ids = SPECIES
     starters = {ids[n] for n in ("BAYLEEF", "MEGANIUM", "QUILAVA", "TYPHLOSION", "CROCONAW", "FERALIGATR")}
     bank, addr = game.symbol("GetMonHomeLandmark.Starters")
     words = rom(game, "GetMonHomeLandmark.Starters", 2 * 7)
@@ -88,7 +87,7 @@ def test_follower_starters_home(game):
 
 
 def test_legendary_battle_music(game):
-    ids = species_ids()
+    ids = SPECIES
     lines = (ROOT / "data/battle/music.asm").read_text(encoding="utf-8").splitlines()
     start = lines.index("BattleMusic_Legendaries:")
     legendaries = [m.group(1) for line in lines[start + 1:]

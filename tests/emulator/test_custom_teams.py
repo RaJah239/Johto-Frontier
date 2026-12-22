@@ -3,7 +3,7 @@
 import pytest
 
 from battle_setup import queue_warp
-from harness import Game
+from harness import SPECIES, Game
 from opening import reach_town
 from test_battle import call_rom_routine
 
@@ -99,7 +99,7 @@ def test_registered_team_survives_changes_to_the_party_and_a_restart(house_state
         # Release two, "evolve" one and give the survivor new moves/DVs/item.
         game.write("wPartyCount", b"\x01")
         game.write("wPartySpecies", bytes((0x99, 0xFF)))
-        game.write("wPartyMon1Species", b"\x99")
+        game.write("wPartyMon1Species", [SPECIES["CLOYSTER"]])
         game.write("wPartyMon1Item", b"\x01")
         game.write("wPartyMon1Moves", bytes((1, 2, 3, 4)))
         game.write("wPartyMon1DVs", b"\x12\x34")

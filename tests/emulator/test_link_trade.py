@@ -12,9 +12,8 @@ from the save the trade made."""
 import pytest
 
 from battle_setup import queue_warp
-from harness import Game, link_games
+from harness import SPECIES, Game, link_games
 from test_16bit_placeholders import DEBUG_ROM, idle, run_script, teach
-from test_16bit_wild import SPECIES
 
 pytestmark = pytest.mark.skipif(not DEBUG_ROM.exists(), reason="debug ROM not built")
 

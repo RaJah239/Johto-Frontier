@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 import fake_indexes
-from harness import Game
+from harness import SPECIES, Game
 from opening import reach_town
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -269,7 +269,7 @@ def test_bad_egg_image(game):
 
     bank, bad = game.symbol("BadEgg")
     real = bytes(game.gb.memory[bank, bad:bad + 6])
-    assert real[0] == 0xFB  # DITTO
+    assert real[0] == SPECIES["DITTO"] & 0xFF  # stored form: the low byte
     out = game.call("GetStorageBoxMon", B=1, C=1)
     assert out["carry"]
     assert as_indexes(game, game.read("wBufferMon", 6)) == real

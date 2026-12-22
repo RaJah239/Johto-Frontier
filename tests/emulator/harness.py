@@ -13,6 +13,24 @@ from pyboy import PyBoy
 ROOT = Path(__file__).resolve().parents[2]
 ROM = ROOT / "johtofrontier.gbc"
 
+
+def _species():
+    """{name: 16-bit index} from constants/pokemon_constants.asm, in order."""
+    ids, value = {}, 0
+    for line in (ROOT / "constants/pokemon_constants.asm").read_text(encoding="utf-8").splitlines():
+        if line.startswith("DEF NUM_POKEMON"):
+            return ids
+        if line.strip().startswith("const_def"):
+            value = 1
+        elif m := re.match(r"\s*const\s+(\w+)", line):
+            ids[m.group(1)] = value
+            value += 1
+    raise AssertionError("no NUM_POKEMON")
+
+
+SPECIES = _species()  # species indexes by constant name
+NUM_POKEMON = len(SPECIES)
+
 # Species and move fields (symbol: bytes that are IDs). Through read and write
 # (when no longer than the field and a list end),
 # tests use indexes here (low bytes; 0 and the reserved IDs, such as EGG, pass as\n# they are); read_raw and
@@ -163,6 +181,11 @@ class Game:
         MOVE_FIELDS) read as indexes: tests deal in indexes, the game in IDs."""
         return self._from_ids(name, self.read_raw(name, length))
 
+    def read_species(self, name, count=1):
+        """The 16-bit species indexes at symbol name (any species, past 255 too)."""
+        ids = self.read_raw(name, count)
+        return [self.mon_index(i) for i in ids] if count > 1 else self.mon_index(ids[0])
+
     def write(self, name, data):
         """Store bytes at symbol name; species and move fields take indexes."""
         self.write_raw(name, self._to_ids(name, data))
@@ -184,7 +207,8 @@ class Game:
         raw block, such as a whole mon struct: it is not translated."""
         if self.identity_ids:
             return None  # an ID is its index
-        for fields, to_id, to_index in ((SPECIES_FIELDS, self.mon_id, self.mon_index),
+        mon_byte_id = functools.partial(self.mon_id, exact=False)  # $fe/$ff: EGG, list end
+        for fields, to_id, to_index in ((SPECIES_FIELDS, mon_byte_id, self.mon_index),
                                         (MOVE_FIELDS, self.move_id, self.move_index)):
             length = fields.get(name)
             if length is not None:
@@ -192,7 +216,14 @@ class Game:
         return None
 
     def _to_ids(self, name, data):
+        """A list or tuple holds 16-bit indexes (any species, $ffff the list end,
+        $fffe EGG); bytes hold indexes' low bytes ($fe EGG, $ff the list end)."""
         field = self._id_field(name, data)
+        if isinstance(data, (list, tuple)):
+            if field is None:
+                return bytes(data)
+            to_id = self.mon_id if field[1] == self.mon_index else self.move_id
+            return bytes(to_id(i, exact=True) if i < 0xFF00 else i & 0xFF for i in data)
         if field is None:
             return data
         to_id, _, length = field
@@ -229,7 +260,7 @@ class Game:
 
     def _id(self, index, table, routine, reserved, exact=False):
         # 0, reserved IDs given as bytes (EGG as $fe) and reserved indexes ($fffe)
-        # are their own IDs; exact takes $fe and $ff as indexes (the debug placeholders)
+        # are their own IDs; exact takes $fe and $ff as indexes (real species)
         if not index or index >= 0xFF00 or (reserved <= index <= 0xFF and not exact) \
                 or self.identity_ids:
             return index & 0xFF
@@ -280,8 +311,10 @@ class Game:
         assert index, f"ID {id_:#x} is not in {table}"
         return index
 
-    def mon_id(self, index, *, exact=False):
-        """The 8-bit ID of species index (0 for 0), allocated if it has none."""
+    def mon_id(self, index, *, exact=True):
+        """The 8-bit ID of species index (0 for 0), allocated if it has none.
+        Species 254 and 255 are real: pass EGG as $fffe, or exact=False to take
+        $fe and $ff as the reserved IDs (as a written species byte does)."""
         return self._id(index, "wPokemonIndexTable", "GetPokemonIDFromIndex", self._reserved("MON"), exact)
 
     def move_id(self, index, *, exact=False):

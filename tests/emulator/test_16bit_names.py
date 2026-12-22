@@ -7,9 +7,9 @@ above a table indexed from 1."""
 
 import pytest
 
-from harness import Game
+from harness import Game, NUM_POKEMON
 
-NUM_POKEMON, NUM_ATTACKS, EGG = 253, 253, 0xFE
+NUM_ATTACKS, EGG = 253, 0xFE
 TERM = 0x50
 
 

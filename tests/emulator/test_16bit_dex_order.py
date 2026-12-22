@@ -5,10 +5,10 @@ species indexes in WRAM bank 3) against the tables parsed from ROM."""
 
 import pytest
 
-from harness import Game
+from harness import Game, NUM_POKEMON
 
-NUM_POKEMON = 253
 MAX_DEX_ORDER_LENGTH = 0x200
+SEEN = (NUM_POKEMON + 7) // 8  # wPokedexSeen bytes
 NEW, OLD, ABC = 0, 1, 2
 
 
@@ -46,13 +46,13 @@ def order(game, mode, seen):
 def test_orders_match_tables(game, mode, label):
     want = table(game, label)
     assert sorted(want) == list(range(1, NUM_POKEMON + 1))
-    assert order(game, mode, bytes([0xFF] * 32)) == (want, NUM_POKEMON)
+    assert order(game, mode, bytes([0xFF] * SEEN)) == (want, NUM_POKEMON)
 
 
 def test_old_order_and_seen_filter(game):
-    assert order(game, OLD, bytes([0xFF] * 32)) == (list(range(1, NUM_POKEMON + 1)), NUM_POKEMON)
+    assert order(game, OLD, bytes([0xFF] * SEEN)) == (list(range(1, NUM_POKEMON + 1)), NUM_POKEMON)
     alpha = table(game, "AlphabeticalPokedexOrder")
-    seen = bytearray(32)
+    seen = bytearray(SEEN)
     picked = alpha[::9]
     for species in picked:
         seen[(species - 1) // 8] |= 1 << ((species - 1) % 8)
@@ -69,7 +69,7 @@ def test_order_lives_in_bank_3(game):
 
 def test_selected_mon_and_search_result(game):
     """Pokedex_GetSelectedMon reads an entry; Pokedex_AddSearchResult appends one once."""
-    order(game, OLD, bytes([0xFF] * 32))
+    order(game, OLD, bytes([0xFF] * SEEN))
     regs = game.call("Pokedex_GetSelectedMon", reads=[("wTempSpecies", 1)],
                      writes={"wDexListingCursor": bytes([3]), "wDexListingScrollOffset": bytes([200, 0])})
     assert regs["wTempSpecies"][0] == 204
@@ -107,7 +107,7 @@ def test_type_check_reads_base_data_by_index(game):
 
 def test_type_search_keeps_seen_mons_of_the_type(game):
     types = base_types(game)
-    seen = bytearray(32)
+    seen = bytearray(SEEN)
     for species in range(1, NUM_POKEMON + 1, 2):
         seen[(species - 1) // 8] |= 1 << ((species - 1) % 8)
     order(game, OLD, bytes(seen))
@@ -124,7 +124,7 @@ def test_type_search_keeps_seen_mons_of_the_type(game):
 
 @pytest.mark.parametrize("species", [1, 25, 200, NUM_POKEMON])
 def test_listing_entry_prints_number_and_name_by_index(game, species):
-    seen = bytearray(32)
+    seen = bytearray(SEEN)
     seen[(species - 1) // 8] |= 1 << ((species - 1) % 8)
     caught = bytes(seen)
     tilemap = game.symbol("wTilemap")[1]

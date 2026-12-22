@@ -5,9 +5,9 @@ Dex_Check_eventmons and the casino and event pages against them."""
 
 import pytest
 
-from harness import Game
+from harness import NUM_POKEMON, Game
 
-PROBES = (1, 4, 25, 150, 200, 253)
+PROBES = (1, 4, 25, 150, 200, NUM_POKEMON)
 
 
 @pytest.fixture(scope="module")
@@ -23,7 +23,7 @@ def species_list(game, label, size, skip=0):
     a += skip
     out = []
     while (s := mem[bank, a] | mem[bank, a + 1] << 8) != 0xFFFF:
-        assert 1 <= s <= 253, (label, s)
+        assert 1 <= s <= NUM_POKEMON, (label, s)
         out.append(s)
         a += size
     assert out, label

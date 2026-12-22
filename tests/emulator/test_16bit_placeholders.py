@@ -16,8 +16,7 @@ import re
 import pytest
 
 from battle_setup import MENU_PRESS_FRAMES, track_battle_menu_input
-from harness import ROOT, Game
-from test_16bit_wild import SPECIES
+from harness import SPECIES, ROOT, Game
 
 DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
 pytestmark = pytest.mark.skipif(not DEBUG_ROM.exists(), reason="debug ROM not built")
@@ -218,7 +217,7 @@ def test_placeholder_move_is_used(game, slot):
 @pytest.mark.parametrize("mode", [NEW, OLD, ABC])
 def test_dex_orders_list_every_species(game, mode):
     out = game.call("Pokedex_OrderMonsByMode", limit=600,
-                    raw_writes={"wCurDexMode": bytes([mode]), "wPokedexSeen": bytes([0xFF] * 32)},
+                    raw_writes={"wCurDexMode": bytes([mode]), "wPokedexSeen": bytes([0xFF] * ((NUM_POKEMON + 7) // 8))},
                     reads=[("wDexListingEnd", 2)])
     mem = game.gb.memory
     bank, a = game.symbol("wPokedexOrder")

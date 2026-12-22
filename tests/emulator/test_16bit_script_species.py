@@ -6,9 +6,9 @@ setmonval, setmoveval, loadwildmon, checkpoke, checkpokelevel and getmonname
 
 import pytest
 
-from harness import Game
+from harness import Game, NUM_POKEMON
 
-NUM_POKEMON, NUM_ATTACKS = 253, 253
+NUM_ATTACKS = 253
 BUFFER = "wStringBuffer5"
 
 

@@ -3,35 +3,13 @@
 Checks the table layout and the readers that no battle test reaches: the nest
 search (FindNest) and the Pokedex area slot scan (FarFindCurSpeciesInSlots)."""
 
-import re
-
 import pytest
 
-from harness import Game, ROOT
+from harness import SPECIES, Game
 
 NUM_GRASSMON, NUM_WATERMON, WILDMON_SIZE = 7, 3, 3
 GRASS_LENGTH = 2 + 3 + NUM_GRASSMON * WILDMON_SIZE * 3
 WATER_LENGTH = 2 + 1 + NUM_WATERMON * WILDMON_SIZE
-
-
-def species_ids():
-    """The release ROM's species (the debug placeholders left out)."""
-    ids, value = {}, 0
-    text = (ROOT / "constants/pokemon_constants.asm").read_text(encoding="utf-8")
-    text = re.sub(r"^if DEF\(_DEBUG\)\n(?:.*\n)*?endc\n", "", text, flags=re.M)
-    for line in text.splitlines():
-        if line.strip().startswith("DEF NUM_POKEMON"):
-            break
-        if line.strip().startswith("const_def"):
-            value = 1
-        m = re.match(r"\s*const\s+(\w+)", line)
-        if m:
-            ids[m.group(1)] = value
-            value += 1
-    return ids
-
-
-SPECIES = species_ids()
 
 
 def read_tables(game, label, grass):

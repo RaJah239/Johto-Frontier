@@ -6,9 +6,8 @@ View Animations' sweep. The normal ROM has no Debug entry."""
 import pytest
 
 from battle_setup import MENU_PRESS_FRAMES, track_battle_menu_input
-from harness import ROOT, Game
+from harness import SPECIES, ROOT, Game
 from test_16bit_move_checks import MOVES  # move indexes by name
-from test_16bit_wild import SPECIES
 from test_battle import town_state  # noqa: F401 (fixture)
 
 DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
@@ -331,7 +330,7 @@ def test_give_score_adds_points_gives_card_and_clamps():
         assert read_score(game) == 9_999_999
 
 
-UNOWN = 0xF7
+UNOWN = SPECIES["UNOWN"]
 NUM_UNOWN = 26
 STATUSFLAGS_POKEDEX_F, STATUSFLAGS_UNOWN_DEX_F = 0, 1
 MAP_CARD, RADIO_CARD, PHONE_CARD, PAGER_CARD, START_MENU_WARP, OBTAINED = 0, 1, 2, 3, 4, 7
@@ -431,7 +430,7 @@ def test_unown_dex_unlocks_unown_mode():
         assert game.read("wFirstUnownSeen")[0] != 0
         index = UNOWN - 1
         for flags in ("wPokedexCaught", "wPokedexSeen"):
-            assert game.read(flags, 32)[index // 8] & 1 << index % 8, flags
+            assert game.read(flags, index // 8 + 1)[index // 8] & 1 << index % 8, flags
 
 
 @needs_debug_rom

@@ -5,8 +5,7 @@ result against the tables parsed from ROM."""
 
 import pytest
 
-from harness import Game
-from test_16bit_wild import SPECIES
+from harness import SPECIES, Game
 
 NUM_FISHGROUPS = 13
 FISHGROUP_LENGTH = 7  # bite chance, 3 rod pointers
