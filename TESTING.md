@@ -47,6 +47,12 @@ WRAM bank 1 is mapped. Pass `writes={symbol: bytes}` to set inputs at entry and
 plain `write`/`read` around a call can race. `rom_bank=` maps a data bank for ROM0
 routines.
 
+ID table room: `test_16bit_id_room.py` fills a deliberately impossible peak of distinct
+species and moves (Bill's PC box view, a full party, a 6-mon trainer party, the Day-Care,
+roamers, dex grid and stale buffers). It allocates 400 fresh indexes per table, about
+four collections each, and checks that no held ID lost its index. Run it with `-s` to
+print the live counts and headroom, recorded in `docs/16bit_upgrade_plan.md`.
+
 `test_16bit_wild.py`, `test_16bit_wild_misc.py` and `test_16bit_wild_radio.py` (also in `make test`) check the wild
 tables that store 16-bit species: grass/water, fishing, trees/rocks, the Bug Contest and
 the flee and asleep lists, Oak's radio talk and the Pokegear swarm lookup. They call each encounter picker and Pokedex reader and compare

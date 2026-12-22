@@ -124,6 +124,19 @@ including LRU eviction and locking.
 - Garbage collection marks CSE's vanilla RAM roots plus every JA field found to hold a species or
   move ID (battle, AI simulation, follower, palette overrides, factory/custom teams, link buffers,
   Bill's PC, evolution, pic animation, dex grid): see `engine/16/table_functions.asm`.
+- **ID table room (2026-12-22).** `tests/emulator/test_16bit_id_room.py` opens Bill's PC on a full
+  box (with the party and box icon lists), with a full party of distinct species and moves, a
+  6-mon trainer party, the follower, the dex grid's cursor mon and pic animation, the Day-Care
+  pair and egg, the roamers, and stale box-view, wild, contest and TM fields. Box view and battle
+  never happen at once, so this is more than play can hold. It allocates 400 fresh species and
+  400 fresh moves, about four collections a table, and checks that every held ID keeps its index.
+  After one more collection: species, 43 held and 54 live of 100 entries (headroom 46); moves, 77
+  held and 93 live of 102 (headroom 9). The live counts add the recent-allocation lists (8 and
+  16 IDs), which collection always keeps. No size was raised: WRAM bank 7 is full (each table
+  fills its 256-byte page, and the stack takes the rest). A full table cannot recover:
+  allocation collects again and again, and the game hangs. The 30 species and 18 move lock slots
+  are unused; they could become 15 and 9 more entries at no cost if move room runs short. During
+  a Battle Tower trainer's generation the six records add up to 24 more moves.
 
 ## Phase 2: Static data to `dw` (Sonnet, scripted)
 
