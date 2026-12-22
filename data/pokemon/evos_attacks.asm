@@ -345,6 +345,23 @@ MurkrowEvosAttacks:
 	learnset 50, NASTY_PLOT
 	db 0 ; no more level-up moves
 
+SwinubEvosAttacks:
+	evo EVOLVE_LEVEL, 25, PILOSWINE
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, FORESIGHT
+	learnset 5, BITE
+	learnset 8, POWDER_SNOW
+	learnset 11, MUD_SLAP
+	learnset 21, ICY_WIND
+	learnset 25, SNOW
+	learnset 35, BULLDOZE
+	learnset 37, EARTHQUAKE
+	learnset 41, BLIZZARD
+	learnset 45, AMNESIA
+	learnset 48, ICICLE_CRASH
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

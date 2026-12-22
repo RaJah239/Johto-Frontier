@@ -837,3 +837,8 @@ MareepBackpic:       INCBIN "gfx/pokemon/mareep/back.2bpp.lz"
 SECTION "Pics Murkrow", ROMX
 MurkrowFrontpic:     INCBIN "gfx/pokemon/murkrow/front.animated.2bpp.lz"
 MurkrowBackpic:      INCBIN "gfx/pokemon/murkrow/back.2bpp.lz"
+
+
+SECTION "Pics Swinub", ROMX
+SwinubFrontpic:      INCBIN "gfx/pokemon/swinub/front.animated.2bpp.lz"
+SwinubBackpic:       INCBIN "gfx/pokemon/swinub/back.2bpp.lz"

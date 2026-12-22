@@ -217,6 +217,7 @@ Footprints:
  INCBIN "gfx/footprints/snorunt.1bpp"  
  INCBIN "gfx/footprints/blank.1bpp" ; GLALIE
  INCBIN "gfx/footprints/blank.1bpp" ; FROSLASS
+ INCBIN "gfx/footprints/swinub.1bpp" ; SWINUB
  INCBIN "gfx/footprints/piloswine.1bpp"
  INCBIN "gfx/footprints/mamoswine.1bpp"
  INCBIN "gfx/footprints/sneasel.1bpp" 

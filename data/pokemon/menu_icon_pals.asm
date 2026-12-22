@@ -218,6 +218,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  YELLOW ; SNORUNT
 	icon_pals BLUE,   RED    ; GLALIE
 	icon_pals BLUE,   PINK   ; FROSLASS
+	icon_pals BROWN,  GRAY   ; SWINUB
 	icon_pals BROWN,  YELLOW ; PILOSWINE
 	icon_pals BROWN,  YELLOW ; MAMOSWINE
 	icon_pals RED,    PINK   ; SNEASEL

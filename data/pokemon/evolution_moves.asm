@@ -207,6 +207,7 @@ EvolutionMoves::
    dw NO_MOVE      ; SNORUNT
    dw NO_MOVE      ; GLALIE
    dw NO_MOVE      ; FROSLASS
+   dw NO_MOVE      ; SWINUB
    dw NO_MOVE      ; PILOSWINE
    dw NO_MOVE      ; MAMOSWINE
    dw NO_MOVE      ; SNEASEL

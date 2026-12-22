@@ -211,6 +211,7 @@ PokemonNames::
 	db "Snorunt@@@"
 	db "Glalie@@@@"
 	db "Froslass@@"
+	db "Swinub@@@@"
 	db "Piloswine@"
 	db "Mamoswine@"
 	db "Sneasel@@@"

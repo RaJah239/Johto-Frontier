@@ -219,6 +219,7 @@ MiniIconPointers:
 	mini_gfx SnoruntIcon
 	mini_gfx GlalieIcon
 	mini_gfx FroslassIcon
+	mini_gfx SwinubMini
 	mini_gfx PiloswineMini
 	mini_gfx MamoswineMini
 	mini_gfx SneaselMini
@@ -496,6 +497,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx SwinubMiniMask
 	mini_gfx PiloswineMiniMask
 	mini_gfx MamoswineMiniMask
 	mini_gfx SneaselMiniMask

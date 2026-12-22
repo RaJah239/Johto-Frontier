@@ -234,6 +234,7 @@ AlphabeticalPokedexOrder:
 	dw SUICUNE
 	dw SWABLU
 	dw SWAMPERT
+	dw SWINUB
 	dw SYLVEON
 	dw TAUROS
 	dw TEDDIURSA

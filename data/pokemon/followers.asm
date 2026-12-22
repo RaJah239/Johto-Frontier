@@ -207,6 +207,7 @@ FollowerGraphics:
 	dba Follower_snorunt
 	dba Follower_glalie
 	dba Follower_froslass
+	dba Follower_swinub
 	dba Follower_piloswine
 	dba Follower_mamoswine
 	dba Follower_sneasel

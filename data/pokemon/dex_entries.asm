@@ -222,6 +222,7 @@ FroslassPokedexEntry::   INCLUDE "data/pokemon/dex_entries/froslass.asm"
 SECTION "Pokedex Entries 193-251", ROMX
 
 GrovylePokedexEntry::     INCLUDE "data/pokemon/dex_entries/grovyle.asm"
+SwinubPokedexEntry::    INCLUDE "data/pokemon/dex_entries/swinub.asm"
 PiloswinePokedexEntry::  INCLUDE "data/pokemon/dex_entries/piloswine.asm"
 MamoswinePokedexEntry::  INCLUDE "data/pokemon/dex_entries/mamoswine.asm"
 SneaselPokedexEntry::    INCLUDE "data/pokemon/dex_entries/sneasel.asm"

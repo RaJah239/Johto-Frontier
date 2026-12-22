@@ -151,3 +151,10 @@ MurkrowEggMoves:
 	dw WING_ATTACK
 	dw HURRICANE
 	dw -1 ; end
+
+SwinubEggMoves:
+	dw BITE
+	dw BODY_SLAM
+	dw ROCK_SLIDE
+	dw ANCIENTPOWER
+	dw -1 ; end

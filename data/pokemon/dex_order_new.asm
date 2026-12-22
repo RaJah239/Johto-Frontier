@@ -209,6 +209,7 @@ NewPokedexOrder:
 	dw SNORUNT
 	dw GLALIE
 	dw FROSLASS
+	dw SWINUB
 	dw PILOSWINE
 	dw MAMOSWINE
 	dw SNEASEL
