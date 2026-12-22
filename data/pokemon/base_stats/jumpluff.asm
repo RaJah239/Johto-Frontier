@@ -1,4 +1,4 @@
-	base_species JUMPLUFF ; 184
+	base_species JUMPLUFF ; 185
 
 	;   hp  atk  def  spd  sat  sdf ; 460 BST
 	db  75,  55,  70, 110,  55,  95

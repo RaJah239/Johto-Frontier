@@ -179,6 +179,7 @@ PokedexDataPointerTable:
  	dba ClefablePokedexEntry
  	dba SolrockPokedexEntry
  	dba LunatonePokedexEntry
+ 	dba SquirtlePokedexEntry
  	dba WartortlePokedexEntry
  	dba BlastoisePokedexEntry
  	dba HonchkrowPokedexEntry

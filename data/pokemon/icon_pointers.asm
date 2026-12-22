@@ -183,6 +183,7 @@ IconPointers:
 	dw ClefableIcon
 	dw SolrockIcon
 	dw LunatoneIcon
+	dw SquirtleIcon
 	dw WartortleIcon
 	dw BlastoiseIcon
 	dw HonchkrowIcon

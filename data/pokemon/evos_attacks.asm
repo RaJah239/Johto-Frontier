@@ -133,6 +133,22 @@ CharmanderEvosAttacks:
 	learnset 49, CRUNCH
 	db 0 ; no more level-up moves
 
+SquirtleEvosAttacks:
+	evo EVOLVE_LEVEL, 16, WARTORTLE
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 7, WATER_GUN
+	learnset 10, HARDEN
+	learnset 13, AQUA_JET
+	learnset 16, BITE
+	learnset 19, RAPID_SPIN
+	learnset 25, PROTECT
+	learnset 34, BUBBLEBEAM
+	learnset 40, SCALD
+	learnset 43, RAIN_DANCE
+	learnset 49, HYDRO_PUMP
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

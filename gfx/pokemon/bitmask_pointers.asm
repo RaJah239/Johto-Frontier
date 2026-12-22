@@ -178,6 +178,7 @@ BitmasksPointers:
 	dw ClefableBitmasks
 	dw SolrockBitmasks
 	dw LunatoneBitmasks
+	dw SquirtleBitmasks
 	dw WartortleBitmasks
 	dw BlastoiseBitmasks
 	dw HonchkrowBitmasks

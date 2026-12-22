@@ -180,6 +180,7 @@ EvosAttacksPointers::
 	dw ClefableEvosAttacks
 	dw SolrockEvosAttacks
 	dw LunatoneEvosAttacks
+	dw SquirtleEvosAttacks
 	dw WartortleEvosAttacks
 	dw BlastoiseEvosAttacks
 	dw HonchkrowEvosAttacks

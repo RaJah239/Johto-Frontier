@@ -184,6 +184,7 @@ PokemonCries::
 	mon_cry CRY_CLEFAIRY,     170,   160 ; CLEFABLE
 	mon_cry CRY_SQUIRTLE,   $ffda,  $097 ; SOLROCK
 	mon_cry CRY_SQUIRTLE,   $feda,  $097 ; LUNATONE
+	mon_cry CRY_SQUIRTLE,     96,  192 ; SQUIRTLE
 	mon_cry CRY_SQUIRTLE,      32,   192 ; WARTORTLE
 	mon_cry CRY_BLASTOISE,      0,   256 ; BLASTOISE
 	mon_cry CRY_FEAROW,       -60,   300 ; HONCHKROW

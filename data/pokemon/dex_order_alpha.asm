@@ -215,6 +215,7 @@ AlphabeticalPokedexOrder:
 	dw SNUBBULL
 	dw SOLROCK
 	dw SPINARAK
+	dw SQUIRTLE
 	dw STARMIE
 	dw STARYU
 	dw STEELIX

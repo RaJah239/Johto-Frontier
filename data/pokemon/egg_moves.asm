@@ -53,3 +53,13 @@ CharmanderEggMoves:
 	dw OUTRAGE
 	dw DRAGON_PULSE
 	dw -1 ; end
+
+SquirtleEggMoves:
+	dw MIRROR_COAT
+	dw HAZE
+	dw MIST
+	dw CONFUSION
+	dw FORESIGHT
+	dw DRAGON_PULSE
+	dw AQUA_JET
+	dw -1 ; end

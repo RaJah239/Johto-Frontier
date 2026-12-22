@@ -182,6 +182,7 @@ PokemonNames::
 	db "Clefable@@"
 	db "Solrock@@@"
 	db "Lunatone@@"
+	db "Squirtle@@"
 	db "Wartortle@"
 	db "Blastoise@"
 	db "Honchkrow@"

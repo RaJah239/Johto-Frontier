@@ -190,6 +190,7 @@ MiniIconPointers:
 	mini_gfx ClefableMini
 	mini_gfx SolrockIcon
 	mini_gfx LunatoneIcon
+	mini_gfx SquirtleMini
 	mini_gfx WartortleMini
 	mini_gfx BlastoiseMini
 	mini_gfx HonchkrowMini
@@ -453,6 +454,7 @@ MiniMaskPointers:
 	mini_gfx ClefableMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx SquirtleMiniMask
 	mini_gfx WartortleMiniMask
 	mini_gfx BlastoiseMiniMask
 	mini_gfx HonchkrowMiniMask

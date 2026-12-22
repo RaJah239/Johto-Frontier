@@ -178,6 +178,7 @@ AnimationPointers:
 	dw ClefableAnimation
 	dw SolrockAnimation
 	dw LunatoneAnimation
+	dw SquirtleAnimation
 	dw WartortleAnimation
 	dw BlastoiseAnimation
 	dw HonchkrowAnimation

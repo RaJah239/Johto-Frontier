@@ -843,3 +843,6 @@ Follower_bulbasaur:: INCBIN "gfx/followers/bulbasaur_masked.2bpp.lz"
 SECTION "Follower charmander", ROMX
 Follower_charmander:: INCBIN "gfx/followers/charmander_masked.2bpp.lz"
 
+SECTION "Follower squirtle", ROMX
+Follower_squirtle:: INCBIN "gfx/followers/squirtle_masked.2bpp.lz"
+
