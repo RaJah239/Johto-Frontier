@@ -251,6 +251,7 @@ gfx/battle_anims/rings.2bpp: tools/gfx += --trim-whitespace
 gfx/battle_anims/rocks.2bpp: tools/gfx += --trim-whitespace
 gfx/battle_anims/skyattack.2bpp: tools/gfx += --remove-whitespace
 gfx/battle_anims/smokepuff.2bpp: tools/gfx += --trim-whitespace
+gfx/battle_anims/stars.2bpp: tools/gfx += --trim-whitespace
 gfx/battle_anims/status.2bpp: tools/gfx += --remove-whitespace
 
 gfx/player/chris.2bpp: rgbgfx += -Z
