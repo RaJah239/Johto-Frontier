@@ -391,7 +391,12 @@ if it is missing). The mons come from `givepoke` and the battles from
 Master Ball, uses its move in battle, and 254 and 255 evolve by level. It also
 checks their table entries, the Pokédex orders and grid cells, a Day-Care egg
 (256's egg is 254, whose low byte is EGG's ID), the box, a save and reload, and
-the link party payload. The release ROM must have no placeholders. Not tested: a
+the link party payload. The release ROM must have no placeholders. `test_16bit_move_dex.py` scrolls the
+Move Dex (a word list of every move index, `SCROLLINGMENU_ITEMS_MOVE_INDEX`) to
+`PLACEHOLDER_MOVE_256`, checks the cancel row and the wrap both ways and Left/Right paging;
+`test_debug_menu.py` steps the Give #mon move rows (big-endian words) to 256 and back, and gives a
+mon `FakeMove256` with its PP. The Move Dex's scroll position never passes 255 in the debug ROM
+(252 at most): the high byte stays 0 in tests, though the entry position does carry past 255. Not tested: a
 real two-game link, trade evolution, the Pokédex and PC screens drawn.
 
 ## Facility regression

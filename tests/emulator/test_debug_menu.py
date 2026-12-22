@@ -11,6 +11,7 @@ from test_16bit_move_checks import MOVES  # move indexes by name
 from test_battle import town_state  # noqa: F401 (fixture)
 
 DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
+NUM_ATTACKS = 256  # the debug ROM ends with PLACEHOLDER_MOVE_254-256
 needs_debug_rom = pytest.mark.skipif(not DEBUG_ROM.exists(), reason="debug ROM not built")
 
 STARTMENUITEM_EXIT = 6
@@ -99,7 +100,13 @@ def party_mon(game, slot, field, length=1):
     start = address + slot * size
     data = bytes(game.gb.memory[bank, start:start + length])
     to_index = {"Species": game.mon_index, "Moves": game.move_index}.get(field)
-    return bytes(to_index(b) for b in data) if to_index else data  # indexes, not IDs
+    return [to_index(b) for b in data] if to_index else data  # indexes, not IDs
+
+
+def give_moves(game):
+    """The Give #mon move rows: big-endian 16-bit move indexes."""
+    data = game.read("wDebugGiveMoves", 8)
+    return [int.from_bytes(data[i:i + 2], "big") for i in range(0, 8, 2)]
 
 
 def test_no_debug_entry_in_the_normal_rom(town_state):
@@ -183,8 +190,8 @@ def test_give_mon_with_chosen_level_item_and_moves():
         assert game.read("wDebugGiveSpecies", 2) == b"\x00\x0e"  # big-endian index
         assert game.read("wDebugGiveLevel")[0] == 49
         assert game.read("wDebugGiveItem")[0] == 1
-        moves = game.read("wDebugGiveMoves", 4)
-        assert moves[0] == 2 and moves[1] > 2 and moves[2:] == b"\x00\x00"
+        moves = give_moves(game)
+        assert moves == [2, NUM_ATTACKS, 0, 0]
 
         # up from the top row wraps to the bottom one
         step(game, "up", 4)
@@ -478,3 +485,40 @@ def test_give_mon_species_row_wraps_over_its_16bit_index():
         step(game, "right", select=True)       # +10 reaches the last
         step(game, "right", select=True)       # at the last: wraps to 1
         assert game.read("wDebugGiveSpecies", 2) == b"\x00\x01"
+
+
+@needs_debug_rom
+def test_give_mon_move_rows_reach_the_moves_past_255_and_wrap():
+    """The move rows hold 16-bit indexes from 0 (none) to NUM_ATTACKS."""
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        open_editor(game, 0)
+        for _ in range(3):
+            step(game, "down")                 # Move 1
+        step(game, "left")                     # none wraps to the last move
+        assert give_moves(game)[0] == NUM_ATTACKS
+        step(game, "right")                    # and back to none
+        assert give_moves(game)[0] == 0
+        step(game, "left", select=True)        # none - 10 wraps to the last move
+        step(game, "left", select=True)        # -10 from the last
+        assert give_moves(game)[0] == NUM_ATTACKS - 10
+        step(game, "right", select=True)       # +10 reaches the last
+        assert give_moves(game)[0] == NUM_ATTACKS
+        step(game, "right", select=True)       # at the last: wraps to none
+        assert give_moves(game)[0] == 0
+        step(game, "left", 3)                  # 256, 255, 254
+        assert give_moves(game)[0] == NUM_ATTACKS - 2
+        step(game, "down")
+        step(game, "left")                     # Move 2: FakeMove256
+        assert give_moves(game) == [NUM_ATTACKS - 2, NUM_ATTACKS, 0, 0]
+        # the row names the move past 255
+        row = game.read("wTilemap", 20 * 18)[10 * 20:11 * 20]
+        fake256 = bytes((0x85, 0xA0, 0xAA, 0xA4, 0x8C, 0xAE, 0xB5, 0xA4, 0xF8, 0xFB, 0xFC))
+        assert bytes(row[3:3 + len(fake256)]) == fake256  # "FakeMove256"
+
+        game.press("a", 2, 60)  # give
+        assert game.read("wScriptVar")[0] == 1
+        moves = party_mon(game, 0, "Moves", 4)
+        assert moves == [NUM_ATTACKS - 2, NUM_ATTACKS, 0, 0]
+        assert list(party_mon(game, 0, "PP", 4)) == [move_pp(game, NUM_ATTACKS - 2),
+                                                     move_pp(game, NUM_ATTACKS), 0, 0]

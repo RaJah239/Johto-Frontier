@@ -36,7 +36,7 @@
 	const_def 1
 	const SCROLLINGMENU_ITEMS_NORMAL
 	const SCROLLINGMENU_ITEMS_QUANTITY
-	const SCROLLINGMENU_ITEMS_MOVE_INDEX ; 1-byte move indexes: wMenuSelection gets the ID
+	const SCROLLINGMENU_ITEMS_MOVE_INDEX ; a word count, then word move indexes: wMenuSelection gets the ID
 
 ; MonMenuOptions indexes (see data/mon_menu.asm)
 ; used by PokemonActionSubmenu (see engine/pokemon/mon_menu.asm)

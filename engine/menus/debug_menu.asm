@@ -493,16 +493,17 @@ DebugMenuScript::
 ; the editor's rows
 	const_def
 	const DEBUGROW_NUMBER  ; a plain number
-	const DEBUGROW_SPECIES ; a species: its number and name (a big-endian 16-bit index; min and max unused)
 	const DEBUGROW_ITEM    ; an item (or none): its number and name
-	const DEBUGROW_MOVE    ; a move (or none): its number and name (a move index)
+	const DEBUGROW_SPECIES ; a species: its number and name (a big-endian 16-bit index)
+	const DEBUGROW_MOVE    ; a move (or none): its number and name (a big-endian 16-bit index)
+DEF DEBUGROW_FIRST_WORD EQU DEBUGROW_SPECIES ; this kind and the ones after it hold words
 
 MACRO debug_row
-; label, value, min, max, DEBUGROW_* kind
-	dw \1, \2
-	db \3, \4, \5
+; label, value, min, max, DEBUGROW_* kind (byte rows use the low bytes of min and max)
+	dw \1, \2, \3, \4
+	db \5
 ENDM
-DEF DEBUGROW_LENGTH EQU 7
+DEF DEBUGROW_LENGTH EQU 9
 
 DEF DEBUGGIVE_NUM_X EQU 15 ; each row's number; its name is on the line below
 
@@ -572,7 +573,7 @@ DebugGiveMon::
 	xor a
 	ld [wDebugGiveItem], a
 	ld hl, wDebugGiveMoves
-rept NUM_MOVES
+rept NUM_MOVES * 2
 	ld [hli], a
 endr
 	ld hl, DebugGiveMonRows
@@ -597,32 +598,33 @@ endr
 	ld a, [wDebugGiveItem]
 	ld [hli], a
 	assert MON_MOVES == MON_ITEM + 1
-	ld a, [wDebugGiveMoves]
-	ld b, a
-	ld a, [wDebugGiveMoves + 1]
-	or b
-	ld b, a
-	ld a, [wDebugGiveMoves + 2]
-	or b
-	ld b, a
-	ld a, [wDebugGiveMoves + 3]
-	or b
+	push hl
+	ld hl, wDebugGiveMoves
+	ld b, NUM_MOVES * 2
+	xor a
+.any_move
+	or [hl]
+	inc hl
+	dec b
+	jr nz, .any_move
+	pop hl
+	and a
 	jr z, .named ; no moves picked
 	push hl
 	ld de, wDebugGiveMoves
 	ld b, NUM_MOVES
 .copy_moves
-	; the rows hold move indexes; the party holds IDs
-	ld a, [de]
-	inc de
-	and a
-	jr z, .got_move
+	; the rows hold big-endian move indexes; the party holds IDs
 	push hl
+	ld a, [de]
+	ld h, a
+	inc de
+	ld a, [de]
 	ld l, a
-	ld h, 0
-	call GetMoveIDFromIndex
+	inc de
+	or h
+	call nz, GetMoveIDFromIndex
 	pop hl
-.got_move
 	ld [hli], a
 	dec b
 	jr nz, .copy_moves
@@ -706,13 +708,13 @@ DebugGiveItem::
 	jr DebugGive_Given
 
 DebugGiveMonRows:
-	debug_row .Species, wDebugGiveSpecies,   0,       0,           DEBUGROW_SPECIES ; 1 to NUM_POKEMON
+	debug_row .Species, wDebugGiveSpecies,   1,       NUM_POKEMON, DEBUGROW_SPECIES
 	debug_row .Level,   wDebugGiveLevel,     1,       MAX_LEVEL,   DEBUGROW_NUMBER
 	debug_row .Item,    wDebugGiveItem,      NO_ITEM, NUM_ITEMS,   DEBUGROW_ITEM
-	debug_row .Move1,   wDebugGiveMoves + 0, NO_MOVE, NUM_REAL_MOVES, DEBUGROW_MOVE
-	debug_row .Move2,   wDebugGiveMoves + 1, NO_MOVE, NUM_REAL_MOVES, DEBUGROW_MOVE
-	debug_row .Move3,   wDebugGiveMoves + 2, NO_MOVE, NUM_REAL_MOVES, DEBUGROW_MOVE
-	debug_row .Move4,   wDebugGiveMoves + 3, NO_MOVE, NUM_REAL_MOVES, DEBUGROW_MOVE
+	debug_row .Move1,   wDebugGiveMoves + 0, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE
+	debug_row .Move2,   wDebugGiveMoves + 2, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE
+	debug_row .Move3,   wDebugGiveMoves + 4, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE
+	debug_row .Move4,   wDebugGiveMoves + 6, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE
 .End
 
 .Species: db "#mon@"
@@ -814,15 +816,16 @@ DebugGive_Edit:
 	add hl, bc
 	ld a, [hl] ; kind
 	pop hl
-	cp DEBUGROW_SPECIES
-	jr z, .change_species
 	inc hl
 	inc hl
+	cp DEBUGROW_FIRST_WORD
+	jr nc, .change_word
 	ld a, [hli]
 	ld c, a
 	ld a, [hli]
 	ld b, a ; bc = the value
 	ld a, [hli]
+	inc hl
 	ld h, [hl] ; h = max
 	ld l, a    ; l = min
 	ld a, [bc]
@@ -868,57 +871,85 @@ DebugGive_Edit:
 	ldh [hInMenu], a
 	ret
 
-.change_species
-; the 16-bit index from 1 to NUM_POKEMON, by step e, wrapping like the others
-	ld hl, wDebugGiveSpecies
+.change_word
+; a big-endian 16-bit value from min to max, by step e, wrapping like the others
 	ld a, [hli]
-	ld l, [hl]
+	ld c, a
+	ld a, [hli]
+	ld b, a ; bc = the value's address
+	push bc
+	ld bc, wDebugGiveWordMin
+rept 4 ; min and max
+	ld a, [hli]
+	ld [bc], a
+	inc bc
+endr
+	pop bc
+	push bc
+	ld a, [bc]
 	ld h, a
+	inc bc
+	ld a, [bc]
+	ld l, a ; hl = the value
 	ld b, 0
 	ld c, e
 	bit 0, d
-	jr nz, .species_lower
-	ld a, l
-	cp LOW(NUM_POKEMON)
-	jr nz, .species_raise
-	ld a, h
-	cp HIGH(NUM_POKEMON)
-	jr z, .species_min
-.species_raise
+	jr nz, .word_lower
+	ld a, [wDebugGiveWordMax]
+	cp l
+	jr nz, .word_raise
+	ld a, [wDebugGiveWordMax + 1]
+	cp h
+	jr z, .word_min
+.word_raise
 	add hl, bc
-	ld a, LOW(NUM_POKEMON)
+	jr c, .word_max
+	ld a, [wDebugGiveWordMax]
 	sub l
-	ld a, HIGH(NUM_POKEMON)
+	ld a, [wDebugGiveWordMax + 1]
 	sbc h
-	jr nc, .species_store
-.species_max
-	ld hl, NUM_POKEMON
-	jr .species_store
+	jr nc, .word_store
+.word_max
+	ld hl, wDebugGiveWordMax
+	jr .word_load
 
-.species_lower
-	ld a, h
-	and a
-	jr nz, .species_sub
-	ld a, l
-	dec a
-	jr z, .species_max
-.species_sub
+.word_lower
+	ld a, [wDebugGiveWordMin]
+	cp l
+	jr nz, .word_sub
+	ld a, [wDebugGiveWordMin + 1]
+	cp h
+	jr z, .word_max
+.word_sub
 	ld a, l
 	sub c
 	ld l, a
 	ld a, h
 	sbc b
 	ld h, a
-	jr c, .species_min
-	or l
-	jr nz, .species_store
-.species_min
-	ld hl, 1
-.species_store
-	ld a, h
-	ld [wDebugGiveSpecies], a
+	jr c, .word_min
+	ld a, [wDebugGiveWordMin]
+	ld c, a
 	ld a, l
-	ld [wDebugGiveSpecies + 1], a
+	sub c
+	ld a, [wDebugGiveWordMin + 1]
+	ld c, a
+	ld a, h
+	sbc c
+	jr nc, .word_store
+.word_min
+	ld hl, wDebugGiveWordMin
+.word_load
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+.word_store
+	pop bc ; the value's address
+	ld a, h
+	ld [bc], a
+	inc bc
+	ld a, l
+	ld [bc], a
 	jmp .redraw
 
 .MenuHeader:
@@ -1002,6 +1033,8 @@ DebugGive_Draw:
 	inc de
 	inc de
 	inc de
+	inc de
+	inc de
 	ld a, [de] ; kind
 	pop hl
 	ld de, DEBUGGIVE_NUM_X - 2
@@ -1016,8 +1049,8 @@ DebugGive_Draw:
 	jr z, .got_digits
 	assert DEBUGROW_NUMBER == 0
 	ld b, PRINTNUM_LEADINGZEROS | 1
-	cp DEBUGROW_SPECIES
-	jr nz, .got_digits
+	cp DEBUGROW_FIRST_WORD
+	jr c, .got_digits
 	ld b, PRINTNUM_LEADINGZEROS | 2
 .got_digits
 	call PrintNum
@@ -1029,37 +1062,36 @@ DebugGive_Draw:
 	ld bc, SCREEN_WIDTH - (DEBUGGIVE_NUM_X - 3)
 	add hl, bc ; (3, the next line)
 	push hl
-	ld b, a
-	ld a, [de]
+	cp DEBUGROW_FIRST_WORD
+	jr nc, .word
+	ld a, [de] ; an item
 	ld [wNamedObjectIndex], a
-	ld c, a
-	ld a, b
-	cp DEBUGROW_SPECIES
-	jr z, .species
-	ld a, c
 	and a
 	ld de, .None
 	jr z, .place
-	ld a, b
-	cp DEBUGROW_ITEM
-	jr z, .item
-	ld l, c
-	ld h, 0
-	call GetMoveIDFromIndex
-	ld [wNamedObjectIndex], a
-	call GetMoveName
-	jr .place
-
-.item
 	call GetItemName
 	jr .place
 
-.species
+.word
+	ld b, a
 	ld a, [de]
 	ld h, a
 	inc de
 	ld a, [de]
 	ld l, a
+	ld a, b
+	cp DEBUGROW_SPECIES
+	jr z, .species
+	ld a, h
+	or l
+	ld de, .None
+	jr z, .place
+	call GetMoveIDFromIndex
+	ld [wNamedObjectIndex], a
+	call GetMoveName
+	jr .place
+
+.species
 	call GetPokemonIDFromIndex
 	ld [wNamedObjectIndex], a
 	call GetPokemonName

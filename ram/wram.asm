@@ -770,7 +770,9 @@ wDebugGiveSpecies:: dw ; big-endian 16-bit index
 wDebugGiveLevel:: db
 wDebugGiveItem:: db
 wDebugGiveQuantity:: db
-wDebugGiveMoves:: ds NUM_MOVES
+wDebugGiveMoves:: ds NUM_MOVES * 2 ; big-endian 16-bit indexes
+wDebugGiveWordMin:: dw ; the word row being changed: its min and max
+wDebugGiveWordMax:: dw
 wDebugGiveScoreDigits:: ds 7
 wDebugGiveScoreValue:: ds 3
 endc
@@ -2074,7 +2076,9 @@ wSwitchItem::
 wSwappingMove::
 	db
 
-wMenuScrollPosition:: ds 4
+wMenuScrollPosition:: db
+wMenuScrollPositionHigh:: db ; word lists only (ScrollingMenu_IsWordList)
+	ds 2
 
 wQueuedScriptBank:: db
 wQueuedScriptAddr:: dw

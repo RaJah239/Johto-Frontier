@@ -158,6 +158,8 @@ ScrollingMenuJoyAction:
 	ld hl, w2DMenuFlags2
 	bit 7, [hl]
 	jmp z, xor_a
+	call ScrollingMenu_IsWordList
+	jr z, .word_up
 	ld hl, wMenuScrollPosition
 	ld a, [hl]
 	and a
@@ -173,6 +175,7 @@ ScrollingMenuJoyAction:
 	xor a ; list is shorter than the window: stay at the top
 .wrap_up_scroll
 	ld [wMenuScrollPosition], a
+.wrapped_up
 	ld a, [w2DMenuNumRows]
 	ld [wMenuCursorY], a
 	jmp xor_a
@@ -181,10 +184,35 @@ ScrollingMenuJoyAction:
 	dec [hl]
 	jmp xor_a
 
+.word_up
+	ld hl, wMenuScrollPosition
+	ld a, [hli]
+	or [hl]
+	jr z, .word_wrap_up
+	dec hl
+	ld a, [hl]
+	sub 1
+	ld [hli], a
+	jmp nc, xor_a
+	dec [hl]
+	jmp xor_a
+
+.word_wrap_up
+	call ScrollingMenu_CanWrap
+	jmp nc, xor_a_dec_a
+	call ScrollingMenu_GetLastWordScroll
+	ld a, l
+	ld [wMenuScrollPosition], a
+	ld a, h
+	ld [wMenuScrollPositionHigh], a
+	jr .wrapped_up
+
 .d_down
 	ld hl, w2DMenuFlags2
 	bit 7, [hl]
 	jmp z, xor_a
+	call ScrollingMenu_IsWordList
+	jr z, .word_down
 	ld hl, wMenuScrollPosition
 	ld a, [wMenuData_ScrollingMenuHeight]
 	add [hl]
@@ -192,18 +220,76 @@ ScrollingMenuJoyAction:
 	ld a, [wScrollingMenuListSize]
 	cp b
 	jr nc, .scroll_down
+.wrap_down
 	; On the last row: loop around to the first item.
 	call ScrollingMenu_CanWrap
 	jmp nc, xor_a_dec_a
 	xor a
 	ld [wMenuScrollPosition], a
-	ld a, 1
+	ld [wMenuScrollPositionHigh], a
+	inc a
 	ld [wMenuCursorY], a
 	jmp xor_a
 
 .scroll_down
 	inc [hl]
 	jmp xor_a
+
+.word_down
+	; scroll down while the scroll position is below the last one
+	call ScrollingMenu_GetLastWordScroll
+	call ScrollingMenu_GetWordScroll
+	ld a, e
+	sub l
+	ld a, d
+	sbc h
+	jr nc, .wrap_down
+	inc de
+	ld a, e
+	ld [wMenuScrollPosition], a
+	ld a, d
+	ld [wMenuScrollPositionHigh], a
+	jmp xor_a
+
+ScrollingMenu_IsWordList:
+; z if the list holds words: a word count, then word entries (SCROLLINGMENU_ITEMS_MOVE_INDEX).
+; Its scroll position is a word too (wMenuScrollPositionHigh).
+	ld a, [wMenuData_ScrollingMenuItemFormat]
+	cp SCROLLINGMENU_ITEMS_MOVE_INDEX
+	ret
+
+ScrollingMenu_GetWordScroll:
+; de = the word list's scroll position
+	ld a, [wMenuScrollPosition]
+	ld e, a
+	ld a, [wMenuScrollPositionHigh]
+	ld d, a
+	ret
+
+ScrollingMenu_GetWordListSize:
+; hl = the word list's size
+	ld hl, wMenuData_ItemsPointerAddr
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, [wMenuData_ItemsPointerBank]
+	jmp GetFarWord
+
+ScrollingMenu_GetLastWordScroll:
+; hl = the word list's last scroll position: size + 1 (the cancel row) - height, or 0
+	call ScrollingMenu_GetWordListSize
+	inc hl
+	ld a, [wMenuData_ScrollingMenuHeight]
+	ld c, a
+	ld a, l
+	sub c
+	ld l, a
+	ld a, h
+	sbc 0
+	ld h, a
+	ret nc
+	ld hl, 0
+	ret
 
 ScrollingMenu_CanWrap:
 ; Carry set if this menu should loop its list.
@@ -255,6 +341,8 @@ ScrollingMenu_ClearLeftColumn:
 	ret
 
 InitScrollingMenuCursor:
+	call ScrollingMenu_IsWordList
+	jr z, .word_list
 	ld hl, wMenuData_ItemsPointerAddr
 	ld a, [hli]
 	ld h, [hl]
@@ -299,6 +387,30 @@ InitScrollingMenuCursor:
 	ld [wMenuScrollPosition], a
 	ld a, $1
 	ld [wMenuCursorPosition], a
+	ret
+
+.word_list
+	; the byte size, capped at 255, is enough for the row count and the wrap check
+	call ScrollingMenu_GetWordListSize
+	ld a, h
+	and a
+	ld a, l
+	jr z, .got_size
+	ld a, $ff
+.got_size
+	ld [wScrollingMenuListSize], a
+	; no scrolling past the last position
+	call ScrollingMenu_GetLastWordScroll
+	call ScrollingMenu_GetWordScroll
+	ld a, l
+	sub e
+	ld a, h
+	sbc d
+	ret nc
+	ld a, l
+	ld [wMenuScrollPosition], a
+	ld a, h
+	ld [wMenuScrollPositionHigh], a
 	ret
 
 ScrollingMenu_InitFlags:
@@ -392,7 +504,13 @@ ScrollingMenu_UpdateDisplay:
 	jr z, .okay
 	ld a, [wMenuScrollPosition]
 	and a
+	jr nz, .up_arrow
+	call ScrollingMenu_IsWordList
+	jr nz, .okay
+	ld a, [wMenuScrollPositionHigh]
+	and a
 	jr z, .okay
+.up_arrow
 	ld a, [wMenuBorderTopCoord]
 	ld b, a
 	ld a, [wMenuBorderRightCoord]
@@ -541,6 +659,8 @@ ScrollingMenu_GetListItemCoordAndFunctionArgs:
 	push de
 	push hl
 	ld e, a
+	call ScrollingMenu_IsWordList
+	jr z, .word_list
 	ld a, [wMenuScrollPosition]
 	add e
 	ld e, a
@@ -560,9 +680,6 @@ ScrollingMenu_GetListItemCoordAndFunctionArgs:
 	call GetFarByte
 	ld [wMenuSelection], a
 	ld [wCurItem], a
-	ld a, [wMenuData_ScrollingMenuItemFormat]
-	cp SCROLLINGMENU_ITEMS_MOVE_INDEX
-	call z, .MoveID
 	inc hl
 	ld a, [wMenuData_ItemsPointerBank]
 	call GetFarByte
@@ -571,19 +688,45 @@ ScrollingMenu_GetListItemCoordAndFunctionArgs:
 	pop de
 	ret
 
-.MoveID:
-; wMenuSelection (and wCurItem) holds a move index: make it the move's ID.
-; 0 and -1 (no move, cancel) stay. Preserves bc, de, hl.
-	ld a, [wMenuSelection]
-	inc a
-	cp 2
-	ret c
-	push hl
-	dec a
+.word_list
+; Entries are move indexes: wMenuSelection (and wCurItem) gets the move's ID.
+; 0 and -1 (no move, cancel) stay, and so does 0 past the -1.
+	ld d, 0
+	ld a, [wMenuScrollPosition]
+	add e
+	ld e, a
+	ld a, [wMenuScrollPositionHigh]
+	adc d
+	ld d, a ; de = the entry's position
+	call ScrollingMenu_GetWordListSize
+	ld a, l
+	sub e
+	ld a, h
+	sbc d
+	ld a, 0
+	jr c, .got_id ; past the list's -1
+	ld hl, wMenuData_ItemsPointerAddr
+	ld a, [hli]
+	ld h, [hl]
 	ld l, a
-	ld h, 0
-	call GetMoveIDFromIndex
+	inc hl
+	inc hl ; entries
+	add hl, de
+	add hl, de
+	ld a, [wMenuData_ItemsPointerBank]
+	call GetFarWord
+	ld a, h
+	and l
+	inc a
+	ld a, -1
+	jr z, .got_id ; cancel
+	ld a, h
+	or l
+	call nz, GetMoveIDFromIndex
+.got_id
 	ld [wMenuSelection], a
 	ld [wCurItem], a
+	ld [wMenuSelectionQuantity], a
 	pop hl
+	pop de
 	ret

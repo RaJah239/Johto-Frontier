@@ -312,10 +312,21 @@ plain `DEF` rather than the constant after the last species.
 The debug build (`_DEBUG`) adds `PLACEHOLDER_254`-`256` (Mewtwo with a breedable egg group; 254
 evolves at level 10, 255 at level 20) and `PLACEHOLDER_MOVE_254`-`256` (copies of Tackle).
 `tests/emulator/test_16bit_placeholders.py` runs them through catching, battle, evolution, the
-Pokédex, breeding, the box, saving and the link payload (steps 1 and 2 done). Moves past 254 still
-have two byte-sized lists, the move details menu's list of every move and the debug menu's move
-rows: both stop at `NUM_REAL_MOVES`, the moves before the placeholders. The `move` macro's
+Pokédex, breeding, the box, saving and the link payload (steps 1 and 2 done). The `move` macro's
 animation byte keeps only the low byte, which is fine: the move struct copies give it the ID.
+
+Moves past 254 (2026-12-22): the Move Dex's list of every move (`MoveDetailsMenuAllMovesList`)
+and the debug Give #mon move rows held one byte per move and stopped at `NUM_REAL_MOVES`. Both
+now hold 16-bit indexes and run to `NUM_ATTACKS`. `SCROLLINGMENU_ITEMS_MOVE_INDEX` is a word list
+(a word count, word indexes, `dw -1`) with a word scroll position (`wMenuScrollPositionHigh`);
+entries become IDs only when shown or picked. The debug rows are big-endian words with word
+min/max (`debug_row`, `DEBUGROW_FIRST_WORD`). No other byte-sized move list or loop is left.
+Tests: test_16bit_move_dex.py, test_debug_menu.py.
+
+**Move cap: 511 indexes.** Stored mons keep a move index in 9 bits (`MAX_STORED_MOVE_INDEX`
+`$1ff`, asserted in stored_indexes.asm), and Metronome's random pick asserts
+`NUM_ATTACKS < $200`. Past 511, both need a new stored format. The move ID table
+(`MOVE_TABLE_ENTRIES`) is separate: it bounds how many moves are live at once, not the count.
 
 `CheckTrainerBattle` moved from Home to ROMX (`engine/overworld/trainer_sight.asm`), freeing
 205 bytes of ROM0. It reads the trainer's flag with `GetFarWord`.

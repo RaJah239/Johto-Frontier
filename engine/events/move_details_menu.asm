@@ -1,10 +1,13 @@
 DEF MOVE_DETAILS_PP_TILE EQU $5f
+DEF MOVE_DEX_ROWS EQU 5 ; moves on a Move Dex page
+DEF MOVE_DEX_LAST_SCROLL EQU NUM_ATTACKS + 1 - MOVE_DEX_ROWS ; the cancel row last
 
 MoveDetailsMenu_SetupScreen:
 	call CopyMenuHeader
 	xor a
 	ld [wMenuCursorPosition], a
 	ld [wMenuScrollPosition], a
+	ld [wMenuScrollPositionHigh], a
 
 	; build the list frame and reserve space for the title row
 	hlcoord 0, 0
@@ -114,9 +117,11 @@ MoveDetailsMenu_Run:
 	; its place in the list)
 	ld a, [wMenuScrollPosition]
 	ld b, a
-	ld a, [wMenuCursorY]
+	ld a, [wMenuScrollPositionHigh]
 	ld c, a
 	push bc
+	ld a, [wMenuCursorY]
+	push af
 	ld a, [wMenuSelection]
 	push af
 	; Keep the visible Move Dex icons until the preview replaces the BG map.
@@ -126,12 +131,14 @@ MoveDetailsMenu_Run:
 	call OpenAllMovesDetailsScreen.DrawTitle
 	pop af
 	ld [wMenuSelection], a
+	pop af
+	ld [wMenuCursorPosition], a
+	ld [wMenuCursorY], a
 	pop bc
 	ld a, b
 	ld [wMenuScrollPosition], a
 	ld a, c
-	ld [wMenuCursorPosition], a
-	ld [wMenuCursorY], a
+	ld [wMenuScrollPositionHigh], a
 	ld a, HP_GREEN
 	ld [wPlayerHPPal], a
 	jr .input_loop
@@ -144,69 +151,49 @@ MoveDetailsMenu_Run:
 	ret
 
 .page_down
-	ld b, 1
-	jr .page
+; Left and Right page through the Move Dex (the only list with them), wrapping
+; by the number of scroll positions
+	call .GetScroll
+	ld bc, MOVE_DEX_ROWS
+	add hl, bc
+	ld a, l
+	sub LOW(MOVE_DEX_LAST_SCROLL + 1)
+	ld c, a
+	ld a, h
+	sbc HIGH(MOVE_DEX_LAST_SCROLL + 1)
+	jr c, .store_scroll
+	ld h, a
+	ld l, c
+	jr .store_scroll
 
 .page_up
-	ld b, -1
-.page
-	ld a, [wMenuData_ScrollingMenuHeight] ; a page is as many moves as the list shows
+	call .GetScroll
+	ld a, l
+	sub MOVE_DEX_ROWS
 	ld c, a
-	ld a, [wMenuScrollPosition]
-	bit 7, b
-	jr nz, .page_up_do
-.page_down_do
-	ld a, [wMenuScrollPosition]
-	add a, c
-	ld d, a
-	ld a, [wScrollingMenuListSize]
-	inc a
-	ld b, a
-	ld a, [wMenuData_ScrollingMenuHeight]
-	ld e, a
-	ld a, b
-	sub e
-	jr nc, .have_max_dn
-	xor a
-.have_max_dn
-	inc a
-	ld e, a
-	ld a, d
-	sub e
-	jr nc, .wrapped_dn
-	ld a, d
-	jr .store_dn
-.wrapped_dn
-	ld a, d
-	sub e
-.store_dn
+	ld a, h
+	sbc 0
+	jr c, .wrap_up
+	ld h, a
+	ld l, c
+	jr .store_scroll
+
+.wrap_up
+	ld bc, MOVE_DEX_LAST_SCROLL + 1 - MOVE_DEX_ROWS
+	add hl, bc
+.store_scroll
+	ld a, l
 	ld [wMenuScrollPosition], a
+	ld a, h
+	ld [wMenuScrollPositionHigh], a
 	jmp .input_loop
 
-.page_up_do
+.GetScroll:
 	ld a, [wMenuScrollPosition]
-	sub c
-	jr nc, .store_up
-	ld a, [wScrollingMenuListSize]
-	inc a
-	ld b, a
-	ld a, [wMenuData_ScrollingMenuHeight]
-	ld e, a
-	ld a, b
-	sub e
-	jr nc, .have_max_up
-	xor a
-.have_max_up
-	inc a
-	ld e, a
-	ld a, [wMenuScrollPosition]
-	ld b, a
-	ld a, e
-	sub c
-	add a, b
-.store_up
-	ld [wMenuScrollPosition], a
-	jmp .input_loop
+	ld l, a
+	ld a, [wMenuScrollPositionHigh]
+	ld h, a
+	ret
 
 MoveDetailsMenuPartyMonHeader:
 	db MENU_BACKUP_TILES
@@ -246,21 +233,20 @@ MoveDetailsMenuAllMovesHeader:
 
 MoveDetailsMenuAllMovesData:
 	db SCROLLINGMENU_DISPLAY_ARROWS | SCROLLINGMENU_ENABLE_LEFT | SCROLLINGMENU_ENABLE_RIGHT | SCROLLINGMENU_ENABLE_FUNCTION3
-	db 5, SCREEN_WIDTH + 2
+	db MOVE_DEX_ROWS, SCREEN_WIDTH + 2
 	db SCROLLINGMENU_ITEMS_MOVE_INDEX
 	dba MoveDetailsMenuAllMovesList
 	dba MoveDetailsMenu_PrintMoveName
 	dba MoveDetailsMenu_PrintPP
 	dba MoveDetailsMenu_PrintMoveDetails
 
-	assert NUM_REAL_MOVES <= $fe
 MoveDetailsMenuAllMovesList:
-; move indexes (SCROLLINGMENU_ITEMS_MOVE_INDEX)
-	db NUM_REAL_MOVES
-for x, NUM_REAL_MOVES
-	db x + 1
+; every move index (SCROLLINGMENU_ITEMS_MOVE_INDEX: a word count, word indexes, -1)
+	dw NUM_ATTACKS
+for x, 1, NUM_ATTACKS + 1
+	dw x
 endr
-	db -1
+	dw -1
 
 MoveDetailsMenu_PrintMoveName:
 	push de
