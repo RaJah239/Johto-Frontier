@@ -12,12 +12,12 @@
 | Bug      | Megahorn     | Physical |  120  |  85% | 10 | No addional effect                                                   |
 | Bug      | Pounce       | Physical |   60  | 100% | 15 | 100% chance to drop target's Speed by 1 stage                        |
 | Bug      | Quiver Dance | Other    |  ---  | ---  | 20 | Raises user's Sp. Atk, Sp. Def and Speed by 1 stage                  |
+| Bug      | Signal Beam  | Special  |   80  | 100% | 15 | 20% chance to confuse the target                                     |
 | Bug      | Silver Wind  | Special  |   60  | 100% | 10 | 10% chance to raise all user's stats by 1 stage                      |
 | Bug      | Spider Web   | Other    |  ---  | ---  | 10 | Prevents target from switching out                                   |
 | Bug      | Sticky Web   | Other    |  ---  | ---  | 20 | Lowers Speed of opposing Pokémon that switch in                      |
 | Bug      | String Shot  | Other    |  ---  | ---  | 30 | Lowers target's Speed by 2 stages                                    |
 | Bug      | U-Turn       | Physical |   70  | 100% | 20 | User switches out after attacking                                    |
-| Bug      | Signal Beam  | Special  |   80  | 100% | 15 | 20% chance to confuse the target                                     |
 | Bug      | X-Scissor    | Physical |   80  | 100% | 15 | No addional effect                                                   |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 
@@ -81,8 +81,8 @@
 | Fighting | Bulk Up      | Other    |  ---  | ---  | 20 | Raises user's Attack and Defense by 1 stage                          |
 | Fighting | Close Combat | Physical |  120  | 100% |  5 | Lowers user's Defense and Sp. Def by 1 stage                         |
 | Fighting | Counter      | Physical |  ---  | 100% | 20 | Returns double the damage taken from a physical attack               |
-| Fighting | Dynamic Punch| Physical |  100  |  50% |  5 | An attack that always confuses                                       |
 | Fighting | Drain Punch  | Physical |   75  | 100% | 15 | User recovers 50% of the damage dealt                                |
+| Fighting | Dynamic Punch| Physical |  100  |  50% |  5 | An attack that always confuses                                       |
 | Fighting | Focus Blast  | Special  |  120  |  70% | 10 | 30% chance to drop target's Sp. Def by 1 stage                       |
 | Fighting | Hi-Jump Kick | Physical |  120  |  95% | 10 | User takes damage if it misses                                       |
 | Fighting | Karate Chop  | Physical |   50  | 100% | 25 | High critical hit ratio                                              |
@@ -99,9 +99,9 @@
 | Fire     | Fire Fang    | Physical |   60  | 100% | 15 | 10% chance to flinch or burn                                         |
 | Fire     | Fire Punch   | Physical |   75  | 100% | 15 | 20% chance to burn the target                                        |
 | Fire     | Fire Spin    | Special  |   40  |  95% | 20 | Traps target for 4-5 turns                                           |
-| Fire     | Flare Blitz  | Physical |  120  | 100% | 15 | User takes recoil damage & 10% chance to burn the target             |
 | Fire     | Flame Charge | Physical |   60  | 100% | 20 | Raises user's Speed by 1 stage                                       |
 | Fire     | Flamethrower | Special  |   95  | 100% | 15 | 10% chance to burn the target                                        |
+| Fire     | Flare Blitz  | Physical |  120  | 100% | 15 | User takes recoil damage & 10% chance to burn the target             |
 | Fire     | Sacred Fire  | Physical |   95  |  95% | 15 | User recovers 50% of the damage dealt & 10% chance to burn the target|
 | Fire     | Sunny Day    | Other    |  ---  | ---  |  5 | Boosts Fire-type moves for 5 turns                                   |
 | Fire     | Will-O-Wisp  | Other    |  ---  |  85% | 15 | Inflicts a burn on the target                                        |
@@ -114,13 +114,13 @@
 | Flying   | Aeroblast    | Special  |   95  |  95% | 15 | High critical hit ratio & user recovers 50% of the damage dealt      |
 | Flying   | Air Slash    | Special  |   80  | 100% | 15 | 30% chance to make the target flinch                                 |
 | Flying   | Defog        | Other    |  ---  | 100% | 15 | Clears entry hazards and screens                                     |
-| Flying   | Drill Peck   | Physical |   85  | 100% | 20 | 20% chance to make the target flinch                                 |
 | Flying   | Dive Bomb    | Physical |  100  |  95% | 15 | User takes damage if it misses                                       |
+| Flying   | Drill Peck   | Physical |   85  | 100% | 20 | 20% chance to make the target flinch                                 |
 | Flying   | Fly          | Physical |   90  | 100% | 15 | User flies up on turn 1, attacks on turn 2                           |
 | Flying   | Gust         | Special  |   40  | 100% | 30 | Double damage to airborne foes                                       |
+| Flying   | Hurricane    | Special  |  110  |  70% | 10 | 30% chance to confuse the target                                     |
 | Flying   | Peck         | Physical |   40  | 100% | 30 | 100% chance to steal target's held item                              |
 | Flying   | Roost        | Other    |  ---  | ---  | 10 | Restores 50% of user's max HP                                        |
-| Flying   | Hurricane    | Special  |  110  |  70% | 10 | 30% chance to confuse the target                                     |
 | Flying   | Sky Attack   | Physical |  120  | 100% | 15 | User takes recoil damage                                             |
 | Flying   | Wing Attack  | Physical |   65  | 100% | 30 | 30% chance to drop target's Defense by 1 stage                       |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
@@ -151,10 +151,10 @@
 | Grass    | Leech Seed   | Other    |  ---  |  95% | 10 | Steals HP from target every turn                                     |
 | Grass    | Mega Drain   | Special  |   60  | 100% | 20 | User recovers 50% of the damage dealt                                |
 | Grass    | Razor Leaf   | Physical |   55  |  95% | 25 | High critical hit ratio                                              |
-| Grass    | Spore        | Other    |  ---  | 100% | 15 | Puts the target to sleep                                             |
 | Grass    | Seed Bomb    | Physical |   95  | 100% | 15 | 10% chance to burn the target                                        |
 | Grass    | Sleep Powder | Other    |  ---  |  80% | 15 | Puts the target to sleep                                             |
 | Grass    | Solarbeam    | Special  |  140  | 100% | 10 | Requires a turn to charge unless sunny                               |
+| Grass    | Spore        | Other    |  ---  | 100% | 15 | Puts the target to sleep                                             |
 | Grass    | Stun Spore   | Other    |  ---  | 100% | 15 | Paralyzes the target                                                 |
 | Grass    | Vine Whip    | Physical |   40  | 100% | 30 | 10% chance to drop target's Defense by 1 stage                       |
 | Grass    | Wood Bash    | Physical |  140  | 100% | 15 | User takes recoil; 10% chance to lower target's Defense by 1 stage   |
@@ -289,11 +289,11 @@
 | Psychic  | Dream Eater  | Special  |  110  | 100% | 15 | Priority: User recovers 50% of damage dealt; target must be asleep   |
 | Psychic  | Hypnosis     | Other    |  ---  |  70% | 20 | Puts the target to sleep                                             |
 | Psychic  | Light Screen | Other    |  ---  | ---  | 30 | Reduces special damage for 5 turns                                   |
-| Psychic  | Psychic      | Special  |   90  | 100% | 15 | 10% chance to drop target's Sp. Def by 1 stage                       |
 | Psychic  | Mirror Coat  | Special  |   --- | 100% | 20 | Returns double the damage taken from a special attack                |
-| Psychic  | Psyshock     | Special  |   80  | 100% | 10 | A move that does physical damage                                     |
 | Psychic  | Psybeam      | Special  |   65  | 100% | 20 | 10% chance to confuse the target                                     |
 | Psychic  | Psyblast     | Special  |  100  | 100% | 15 | A move that does physical damage                                     |
+| Psychic  | Psychic      | Special  |   90  | 100% | 15 | 10% chance to drop target's Sp. Def by 1 stage                       |
+| Psychic  | Psyshock     | Special  |   80  | 100% | 10 | A move that does physical damage                                     |
 | Psychic  | Reflect      | Other    |  ---  | ---  | 30 | Reduces physical damage for 5 turns                                  |
 | Psychic  | Rest         | Other    |  ---  | ---  | 10 | User sleeps 2 turns to restore HP and status                         |
 | Psychic  | Teleport     | Other    |  ---  | ---  | 20 | User flees from battle                                               |

@@ -96,8 +96,8 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 - 59: `dw DISABLE`
 - 60: `dw DISARM_VOICE`
 - 61: `dw DIVE_BOMB`
-- 62: `dw DOUBLE_TEAM`
-- 63: `dw DOUBLE_EDGE`
+- 62: `dw DOUBLE_EDGE`
+- 63: `dw DOUBLE_TEAM`
 - 64: `dw DRAGON_CLAW`
 - 65: `dw DRAGON_DANCE`
 - 66: `dw DRAGON_PULSE`
@@ -240,9 +240,9 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 - 203: `dw SHADOW_PUNCH`
 - 204: `dw SHADOW_SNEAK`
 - 205: `dw SHELL_SMASH`
-- 206: `dw SILVER_WIND`
-- 207: `dw SING`
-- 208: `dw SIGNAL_BEAM`
+- 206: `dw SIGNAL_BEAM`
+- 207: `dw SILVER_WIND`
+- 208: `dw SING`
 - 209: `dw SKETCH`
 - 210: `dw SKY_ATTACK`
 - 211: `dw SLACK_OFF`

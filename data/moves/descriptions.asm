@@ -236,9 +236,9 @@ MoveDescriptions::
 	dw TeleportDescription
 	dw ThrashDescription
 	dw ThroatChopDescription
+	dw ThunderDescription
 	dw ThunderFangDescription
 	dw ThunderWaveDescription
-	dw ThunderDescription
 	dw ThunderboltDescription
 	dw ThundershockDescription
 	dw ThunderpunchDescription

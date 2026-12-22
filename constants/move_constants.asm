@@ -238,9 +238,9 @@
 	const TELEPORT
 	const THRASH
 	const THROAT_CHOP
+	const THUNDER
 	const THUNDER_FANG
 	const THUNDER_WAVE
-	const THUNDER
 	const THUNDERBOLT
 	const THUNDERPUNCH
 	const THUNDERSHOCK

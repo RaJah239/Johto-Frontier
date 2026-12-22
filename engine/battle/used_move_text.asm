@@ -59,8 +59,8 @@ MoveTable: ; every move, alphabetically by name
 	dw DISABLE       ; Disable
 	dw DISARM_VOICE  ; Disarm Voice
 	dw DIVE_BOMB     ; Dive Bomb
-	dw DOUBLE_TEAM   ; Double Team
 	dw DOUBLE_EDGE   ; Double-Edge
+	dw DOUBLE_TEAM   ; Double Team
 	dw DRAGON_CLAW   ; Dragon Claw
 	dw DRAGON_DANCE  ; Dragon Dance
 	dw DRAGON_PULSE  ; Dragon Pulse
@@ -203,9 +203,9 @@ MoveTable: ; every move, alphabetically by name
 	dw SHADOW_PUNCH  ; Shadow Punch
 	dw SHADOW_SNEAK  ; Shadow Sneak
 	dw SHELL_SMASH   ; Shell Smash
+	dw SIGNAL_BEAM   ; Signal Beam
 	dw SILVER_WIND   ; Silver Wind
 	dw SING          ; Sing
-	dw SIGNAL_BEAM   ; Signal Beam
 	dw SKETCH        ; Sketch
 	dw SKY_ATTACK    ; Sky Attack
 	dw SLACK_OFF     ; Slack Off

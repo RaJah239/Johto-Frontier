@@ -234,9 +234,9 @@ BattleAnimations::
 	dba BattleAnim_Teleport
 	dba BattleAnim_Thrash
 	dba BattleAnim_ThroatChop
+	dba BattleAnim_Thunder
 	dba BattleAnim_ThunderFang
 	dba BattleAnim_ThunderWave
-	dba BattleAnim_Thunder
 	dba BattleAnim_Thunderbolt
 	dba BattleAnim_Thunderpunch
 	dba BattleAnim_Thundershock
