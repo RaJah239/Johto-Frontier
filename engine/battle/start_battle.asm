@@ -98,9 +98,7 @@ PlayBattleMusic:
 	and a
 	jr nz, .trainermusic
 
-	ld a, [wTempEnemyMonSpecies]
-	ld hl, BattleMusic_Legendaries
-	call .loadfromarray
+	call .legendary
 	jr c, .done
 
 	ld e, MUSIC_JOHTO_WILD_BATTLE
@@ -153,6 +151,28 @@ PlayBattleMusic:
 .done
 	call PlayMusic
 	jmp PopBCDEHL
+
+.legendary
+; carry and e = the music if wTempEnemyMonSpecies is in BattleMusic_Legendaries
+	ld hl, BattleMusic_Legendaries
+.legendary_loop
+	ld a, [hli]
+	and [hl]
+	inc a
+	ret z ; nc: end of list
+	dec hl
+	ld a, [wTempEnemyMonSpecies]
+	call IsSpeciesAtHL
+	inc hl
+	inc hl
+	jr z, .legendary_found
+	inc hl
+	jr .legendary_loop
+
+.legendary_found
+	ld e, [hl]
+	scf
+	ret
 
 .loadfromarray
 	ld de, 2
