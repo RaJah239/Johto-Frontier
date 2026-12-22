@@ -62,11 +62,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--rom", type=Path, default=ROM,
+                        help="ROM to run (its .sym beside it); default: the repository build")
     args = parser.parse_args()
     if args.repeats < 2:
         parser.error("--repeats must be at least 2")
+    rom = args.rom.resolve()
+    if not rom.with_suffix(".sym").is_file():
+        parser.error(f"no symbol file beside {rom}")
     results = {}
-    with Game() as game:
+    with Game(rom) as game:
         game.gb.rtc_lock_experimental(True)
         reach_town(game)
         empty = game.save_state()
@@ -92,9 +97,10 @@ def main():
                 "fixture_sha256": digest(state),
                 "boundary": "ManageBoxes.pressed_right entry to next ManageBoxes.loop entry"}
     report = {"schema": 1,
+              # this checkout's HEAD: it names the ROM only for the default build
               "rom_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-              "rom_sha256": digest(ROM.read_bytes()),
-              "symbols_sha256": digest(ROM.with_suffix(".sym").read_bytes()),
+              "rom": str(rom), "rom_sha256": digest(rom.read_bytes()),
+              "symbols_sha256": digest(rom.with_suffix(".sym").read_bytes()),
               "pyboy": importlib.metadata.version("pyboy"), "python": platform.python_version(),
               "host": platform.platform(), "repeats": args.repeats,
               "rtc": "locked before boot via rtc_lock_experimental(True)",

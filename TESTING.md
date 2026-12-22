@@ -584,6 +584,20 @@ Comparison output shows median frame deltas; use the same emulator/scenario.
 ROM hashes may differ intentionally when comparing game revisions. These four
 scenarios are representative baselines, not a claim about all moves or AI teams.
 
+`--rom PATH` runs another build, such as an older checkout's ROM, without rebuilding
+this one. The harness loads the ROM and the `.sym` file beside it, so symbol lookups
+follow that build; the command fails if the `.sym` is missing. Call the tool directly,
+since `make benchmark` would first rebuild the repository ROM:
+
+```sh
+.venv/bin/python tools/benchmark.py --rom /tmp/jabase/johtofrontier.gbc --compare benchmarks/baseline.json
+```
+
+The report records the ROM's path and hashes. `rom_commit` is still this checkout's
+HEAD, so it names the ROM only for the default build. `tools/benchmark_pc.py` takes
+the same option, but its `fill_pc` writes this checkout's box layout: an older ROM
+with another layout fails the lap's icon check.
+
 ## Bill's PC box-switch benchmark
 
 ```sh
