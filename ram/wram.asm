@@ -766,7 +766,7 @@ NEXTU
 wDebugGiveTable:: dw ; the rows being edited
 wDebugGiveNumRows:: db
 wDebugGiveCursor:: db
-wDebugGiveSpecies:: db
+wDebugGiveSpecies:: dw ; big-endian 16-bit index
 wDebugGiveLevel:: db
 wDebugGiveItem:: db
 wDebugGiveQuantity:: db

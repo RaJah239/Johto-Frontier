@@ -177,7 +177,7 @@ def test_give_mon_with_chosen_level_item_and_moves():
         step(game, "right", 2)                 # move 1: 2
         step(game, "down")
         step(game, "left")                     # move 2: wraps to the last move
-        assert game.read("wDebugGiveSpecies")[0] == 14
+        assert game.read("wDebugGiveSpecies", 2) == b"\x00\x0e"  # big-endian index
         assert game.read("wDebugGiveLevel")[0] == 49
         assert game.read("wDebugGiveItem")[0] == 1
         moves = game.read("wDebugGiveMoves", 4)
@@ -454,3 +454,20 @@ def test_b_stops_the_animation_sweep():
         # regression: the sweep left its last move in place of the one picked
         assert game.read("wCurPlayerMove")[0] == party_mon(game, 0, "Moves")[0]
         assert game.read("wDebugFlags")[0] & (1 << DEBUG_BATTLE_F | 1 << DEBUG_ANIM_CANCELLED_F) == 0
+
+@needs_debug_rom
+def test_give_mon_species_row_wraps_over_its_16bit_index():
+    num_pokemon = 253
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        open_editor(game, 0)
+        step(game, "left")                     # 1 wraps to the last species
+        assert game.read("wDebugGiveSpecies", 2) == num_pokemon.to_bytes(2, "big")
+        step(game, "right")                    # and back to 1
+        assert game.read("wDebugGiveSpecies", 2) == b"\x00\x01"
+        step(game, "left", select=True)        # 1 - 10 wraps to the last species
+        step(game, "left", select=True)        # -10 from the last
+        assert game.read("wDebugGiveSpecies", 2) == (num_pokemon - 10).to_bytes(2, "big")
+        step(game, "right", select=True)       # +10 reaches the last
+        step(game, "right", select=True)       # at the last: wraps to 1
+        assert game.read("wDebugGiveSpecies", 2) == b"\x00\x01"

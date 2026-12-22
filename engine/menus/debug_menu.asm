@@ -496,9 +496,9 @@ DebugMenuScript::
 ; the editor's rows
 	const_def
 	const DEBUGROW_NUMBER  ; a plain number
-	const DEBUGROW_SPECIES ; a species: its number and name
+	const DEBUGROW_SPECIES ; a species: its number and name (a big-endian 16-bit index; min and max unused)
 	const DEBUGROW_ITEM    ; an item (or none): its number and name
-	const DEBUGROW_MOVE    ; a move (or none): its number and name
+	const DEBUGROW_MOVE    ; a move (or none): its number and name (a move index)
 
 MACRO debug_row
 ; label, value, min, max, DEBUGROW_* kind
@@ -536,8 +536,11 @@ DebugUnlockUnownDex::
 DebugGiveMon::
 ; wScriptVar = 0 if backed out, 1 if given (wStringBuffer3 = its name), 2 if the
 ; party is full. Moves left all "------" keep the ones it would learn by its level.
-	ld a, 1
-	ld [wDebugGiveSpecies], a
+	ld hl, wDebugGiveSpecies
+	xor a
+	ld [hli], a ; species index 1, big-endian
+	inc a
+	ld [hli], a
 	ld a, MAX_LEVEL
 	ld [wDebugGiveLevel], a
 	xor a
@@ -552,8 +555,8 @@ endr
 	jmp c, DebugGive_BackedOut
 	ld a, [wPartyCount]
 	cp PARTY_LENGTH
-	jr nc, DebugGive_NoRoom
-	ld a, [wDebugGiveSpecies]
+	jmp nc, DebugGive_NoRoom
+	call DebugGive_SpeciesID
 	ld [wCurPartySpecies], a
 	ld a, [wDebugGiveLevel]
 	ld [wCurPartyLevel], a
@@ -583,8 +586,17 @@ endr
 	ld de, wDebugGiveMoves
 	ld b, NUM_MOVES
 .copy_moves
+	; the rows hold move indexes; the party holds IDs
 	ld a, [de]
 	inc de
+	and a
+	jr z, .got_move
+	push hl
+	ld l, a
+	ld h, 0
+	call GetMoveIDFromIndex
+	pop hl
+.got_move
 	ld [hli], a
 	dec b
 	jr nz, .copy_moves
@@ -612,7 +624,7 @@ endr
 	dec b
 	jr nz, .pp
 .named
-	ld a, [wDebugGiveSpecies]
+	call DebugGive_SpeciesID
 	ld [wNamedObjectIndex], a
 	call GetPokemonName
 	; fallthrough
@@ -637,6 +649,14 @@ DebugGive_BackedOut:
 	ld [wScriptVar], a
 	ret
 
+DebugGive_SpeciesID:
+; a = the ID of species index [wDebugGiveSpecies] (big-endian)
+	ld hl, wDebugGiveSpecies
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+	jmp GetPokemonIDFromIndex
+
 DebugGiveItem::
 ; wScriptVar = 0 if backed out, 1 if given (wStringBuffer3 = its name), 2 if
 ; there's no room in the Bag.
@@ -660,7 +680,7 @@ DebugGiveItem::
 	jr DebugGive_Given
 
 DebugGiveMonRows:
-	debug_row .Species, wDebugGiveSpecies,   1,       NUM_POKEMON, DEBUGROW_SPECIES
+	debug_row .Species, wDebugGiveSpecies,   0,       0,           DEBUGROW_SPECIES ; 1 to NUM_POKEMON
 	debug_row .Level,   wDebugGiveLevel,     1,       MAX_LEVEL,   DEBUGROW_NUMBER
 	debug_row .Item,    wDebugGiveItem,      NO_ITEM, NUM_ITEMS,   DEBUGROW_ITEM
 	debug_row .Move1,   wDebugGiveMoves + 0, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE
@@ -712,9 +732,9 @@ DebugGive_Edit:
 	call JoyTextDelay
 	ldh a, [hJoyPressed]
 	bit A_BUTTON_F, a
-	jr nz, .give
+	jmp nz, .give
 	bit B_BUTTON_F, a
-	jr nz, .back
+	jmp nz, .back
 	ldh a, [hJoyLast]
 	ld b, a
 	ld hl, wDebugGiveCursor
@@ -763,6 +783,13 @@ DebugGive_Edit:
 .got_step
 	ld a, [wDebugGiveCursor]
 	call DebugGive_GetRow
+	push hl
+	ld bc, DEBUGROW_LENGTH - 1
+	add hl, bc
+	ld a, [hl] ; kind
+	pop hl
+	cp DEBUGROW_SPECIES
+	jr z, .change_species
 	inc hl
 	inc hl
 	ld a, [hli]
@@ -814,6 +841,59 @@ DebugGive_Edit:
 	ld a, b
 	ldh [hInMenu], a
 	ret
+
+.change_species
+; the 16-bit index from 1 to NUM_POKEMON, by step e, wrapping like the others
+	ld hl, wDebugGiveSpecies
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+	ld b, 0
+	ld c, e
+	bit 0, d
+	jr nz, .species_lower
+	ld a, l
+	cp LOW(NUM_POKEMON)
+	jr nz, .species_raise
+	ld a, h
+	cp HIGH(NUM_POKEMON)
+	jr z, .species_min
+.species_raise
+	add hl, bc
+	ld a, LOW(NUM_POKEMON)
+	sub l
+	ld a, HIGH(NUM_POKEMON)
+	sbc h
+	jr nc, .species_store
+.species_max
+	ld hl, NUM_POKEMON
+	jr .species_store
+
+.species_lower
+	ld a, h
+	and a
+	jr nz, .species_sub
+	ld a, l
+	dec a
+	jr z, .species_max
+.species_sub
+	ld a, l
+	sub c
+	ld l, a
+	ld a, h
+	sbc b
+	ld h, a
+	jr c, .species_min
+	or l
+	jr nz, .species_store
+.species_min
+	ld hl, 1
+.species_store
+	ld a, h
+	ld [wDebugGiveSpecies], a
+	ld a, l
+	ld [wDebugGiveSpecies + 1], a
+	jmp .redraw
 
 .MenuHeader:
 	db MENU_BACKUP_TILES ; flags
@@ -910,6 +990,9 @@ DebugGive_Draw:
 	jr z, .got_digits
 	assert DEBUGROW_NUMBER == 0
 	ld b, PRINTNUM_LEADINGZEROS | 1
+	cp DEBUGROW_SPECIES
+	jr nz, .got_digits
+	ld b, PRINTNUM_LEADINGZEROS | 2
 .got_digits
 	call PrintNum
 	pop hl
@@ -934,6 +1017,10 @@ DebugGive_Draw:
 	ld a, b
 	cp DEBUGROW_ITEM
 	jr z, .item
+	ld l, c
+	ld h, 0
+	call GetMoveIDFromIndex
+	ld [wNamedObjectIndex], a
 	call GetMoveName
 	jr .place
 
@@ -942,6 +1029,13 @@ DebugGive_Draw:
 	jr .place
 
 .species
+	ld a, [de]
+	ld h, a
+	inc de
+	ld a, [de]
+	ld l, a
+	call GetPokemonIDFromIndex
+	ld [wNamedObjectIndex], a
 	call GetPokemonName
 .place
 	pop hl
@@ -977,9 +1071,9 @@ DebugGiveScore::
 	call JoyTextDelay
 	ldh a, [hJoyPressed]
 	bit A_BUTTON_F, a
-	jr nz, .give
+	jmp nz, .give
 	bit B_BUTTON_F, a
-	jr nz, .back
+	jmp nz, .back
 	ldh a, [hJoyLast]
 	ld b, a
 	ld hl, wDebugGiveCursor
