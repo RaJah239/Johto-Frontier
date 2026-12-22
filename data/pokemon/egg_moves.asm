@@ -92,3 +92,9 @@ AbraEggMoves:
 	dw BARRIER
 	dw NASTY_PLOT
 	dw -1 ; end
+
+MachopEggMoves:
+	dw LIGHT_SCREEN
+	dw BULK_UP
+	dw ENCORE
+	dw -1 ; end

@@ -94,6 +94,7 @@ NewPokedexOrder:
 	dw MILOTIC
 	dw GLIGAR
 	dw GLISCOR
+	dw MACHOP
 	dw MACHOKE
 	dw MACHAMP
 	dw GABITE

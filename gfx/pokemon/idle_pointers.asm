@@ -92,6 +92,7 @@ AnimationIdlePointers:
 	dw MiloticAnimationIdle
 	dw GligarAnimationIdle
 	dw GliscorAnimationIdle
+	dw MachopAnimationIdle
 	dw MachokeAnimationIdle
 	dw MachampAnimationIdle
 	dw GabiteAnimationIdle

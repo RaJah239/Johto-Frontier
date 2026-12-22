@@ -97,6 +97,7 @@ IconPointers:
 	dw MiloticIcon
 	dw GligarIcon
 	dw GliscorIcon
+	dw MachopIcon
 	dw MachokeIcon
 	dw MachampIcon
 	dw GabiteIcon

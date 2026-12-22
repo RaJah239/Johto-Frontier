@@ -92,6 +92,7 @@ FollowerGraphics:
 	dba Follower_milotic
 	dba Follower_gligar
 	dba Follower_gliscor
+	dba Follower_machop
 	dba Follower_machoke
 	dba Follower_machamp
 	dba Follower_gabite

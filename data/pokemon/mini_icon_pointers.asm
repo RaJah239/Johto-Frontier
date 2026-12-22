@@ -104,6 +104,7 @@ MiniIconPointers:
 	mini_gfx MiloticIcon
 	mini_gfx GligarMini
 	mini_gfx GliscorMini
+	mini_gfx MachopMini
 	mini_gfx MachokeMini
 	mini_gfx MachampMini
 	mini_gfx GabiteIcon
@@ -372,6 +373,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx GligarMiniMask
 	mini_gfx GliscorMiniMask
+	mini_gfx MachopMiniMask
 	mini_gfx MachokeMiniMask
 	mini_gfx MachampMiniMask
 	mini_gfx BlankMiniMask

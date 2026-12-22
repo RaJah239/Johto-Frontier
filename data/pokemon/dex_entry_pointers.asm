@@ -93,6 +93,7 @@ PokedexDataPointerTable:
  	dba MiloticPokedexEntry
  	dba GligarPokedexEntry
  	dba GliscorPokedexEntry
+ 	dba MachopPokedexEntry
  	dba MachokePokedexEntry
  	dba MachampPokedexEntry
  	dba GabitePokedexEntry

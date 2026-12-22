@@ -133,6 +133,7 @@ AlphabeticalPokedexOrder:
 	dw LUNATONE
 	dw MACHAMP
 	dw MACHOKE
+	dw MACHOP
 	dw MAGIKARP
 	dw MAGMAR
 	dw MAGMORTAR

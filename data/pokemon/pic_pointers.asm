@@ -194,6 +194,8 @@ PokemonPicPointers::
  	dba GligarBackpic
  	dba GliscorFrontpic
  	dba GliscorBackpic
+ 	dba MachopFrontpic
+ 	dba MachopBackpic
  	dba MachokeFrontpic
  	dba MachokeBackpic
  	dba MachampFrontpic

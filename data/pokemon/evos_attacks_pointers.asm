@@ -94,6 +94,7 @@ EvosAttacksPointers::
 	dw MiloticEvosAttacks
 	dw GligarEvosAttacks
 	dw GliscorEvosAttacks
+	dw MachopEvosAttacks
 	dw MachokeEvosAttacks
 	dw MachampEvosAttacks
 	dw GabiteEvosAttacks

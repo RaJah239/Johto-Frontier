@@ -92,6 +92,7 @@ EvolutionMoves::
    dw NO_MOVE      ; MILOTIC
    dw NO_MOVE      ; GLIGAR
    dw NO_MOVE      ; GLISCOR
+   dw NO_MOVE      ; MACHOP
    dw NO_MOVE      ; MACHOKE
    dw NO_MOVE      ; MACHAMP
    dw NO_MOVE      ; GABITE

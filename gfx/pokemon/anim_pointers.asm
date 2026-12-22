@@ -92,6 +92,7 @@ AnimationPointers:
 	dw MiloticAnimation
 	dw GligarAnimation
 	dw GliscorAnimation
+	dw MachopAnimation
 	dw MachokeAnimation
 	dw MachampAnimation
 	dw GabiteAnimation

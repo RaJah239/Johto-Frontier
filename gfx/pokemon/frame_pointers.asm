@@ -92,6 +92,7 @@ FramesPointers:
 	dw MiloticFrames
 	dw GligarFrames
 	dw GliscorFrames
+	dw MachopFrames
 	dw MachokeFrames
 	dw MachampFrames
 	dw GabiteFrames

@@ -858,3 +858,6 @@ Follower_poliwag:: INCBIN "gfx/followers/poliwag_masked.2bpp.lz"
 SECTION "Follower abra", ROMX
 Follower_abra:: INCBIN "gfx/followers/abra_masked.2bpp.lz"
 
+SECTION "Follower machop", ROMX
+Follower_machop:: INCBIN "gfx/followers/machop_masked.2bpp.lz"
+

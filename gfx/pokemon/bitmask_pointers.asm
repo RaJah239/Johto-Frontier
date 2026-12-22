@@ -92,6 +92,7 @@ BitmasksPointers:
 	dw MiloticBitmasks
 	dw GligarBitmasks
 	dw GliscorBitmasks
+	dw MachopBitmasks
 	dw MachokeBitmasks
 	dw MachampBitmasks
 	dw GabiteBitmasks

@@ -98,6 +98,7 @@ PokemonCries::
 	mon_cry CRY_SQUIRTLE,    $084,  $23c ; MILOTIC SourApple
 	mon_cry CRY_GLIGAR,      -258,   256 ; GLIGAR
 	mon_cry CRY_NIDOQUEEN,   $73d,  $1b0 ; GLISCOR AzureKeys
+	mon_cry CRY_GROWLITHE,   238,  129 ; MACHOP
 	mon_cry CRY_RHYDON,       180,   220 ; MACHOKE Ferropexola
 	mon_cry CRY_RHYDON,        60,   300 ; MACHAMP Ferropexola
 	mon_cry CRY_NIDORAN_F,   $e15,  $200 ; GABITE SourApple

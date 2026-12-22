@@ -96,6 +96,7 @@ PokemonNames::
 	db "Milotic@@@"
 	db "Gligar@@@@"
 	db "Gliscor@@@"
+	db "Machop@@@@"
 	db "Machoke@@@"
 	db "Machamp@@@"
 	db "Gabite@@@@"

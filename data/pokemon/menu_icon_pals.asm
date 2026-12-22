@@ -103,6 +103,7 @@ MonMenuIconPals:
 	icon_pals RED,    BLUE   ; MILOTIC
 	icon_pals PURPLE, BLUE   ; GLIGAR
 	icon_pals PURPLE, BLUE   ; GLISCOR
+	icon_pals GRAY,   GREEN  ; MACHOP
 	icon_pals RED,    BROWN  ; MACHOKE
 	icon_pals RED,    BROWN  ; MACHAMP
 	icon_pals BLUE,   BLUE   ; GABITE

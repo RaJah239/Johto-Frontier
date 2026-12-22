@@ -102,6 +102,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; MILOTIC
  INCBIN "gfx/footprints/gligar.1bpp"  
  INCBIN "gfx/footprints/gliscor.1bpp"
+ INCBIN "gfx/footprints/machop.1bpp" ; MACHOP
  INCBIN "gfx/footprints/machoke.1bpp" ; MACHOKE
  INCBIN "gfx/footprints/machamp.1bpp" ; MACHAMP
  INCBIN "gfx/footprints/gabite.1bpp"

@@ -200,6 +200,22 @@ AbraEvosAttacks:
 	learnset 1, TELEPORT
 	db 0 ; no more level-up moves
 
+MachopEvosAttacks:
+	evo EVOLVE_LEVEL, 28, MACHOKE
+	db 0 ; no more evolutions
+	learnset 1, LOW_KICK
+	learnset 1, LEER
+	learnset 7, KARATE_CHOP
+	learnset 10, FOCUS_ENERGY
+	learnset 13, SEISMIC_TOSS
+	learnset 16, MACH_PUNCH
+	learnset 19, FORESIGHT
+	learnset 23, BULK_UP
+	learnset 35, SCARY_FACE
+	learnset 39, DRAIN_PUNCH
+	learnset 47, DYNAMICPUNCH
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

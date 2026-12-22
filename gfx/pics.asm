@@ -792,3 +792,8 @@ PoliwagBackpic:      INCBIN "gfx/pokemon/poliwag/back.2bpp.lz"
 SECTION "Pics Abra", ROMX
 AbraFrontpic:        INCBIN "gfx/pokemon/abra/front.animated.2bpp.lz"
 AbraBackpic:         INCBIN "gfx/pokemon/abra/back.2bpp.lz"
+
+
+SECTION "Pics Machop", ROMX
+MachopFrontpic:      INCBIN "gfx/pokemon/machop/front.animated.2bpp.lz"
+MachopBackpic:       INCBIN "gfx/pokemon/machop/back.2bpp.lz"
