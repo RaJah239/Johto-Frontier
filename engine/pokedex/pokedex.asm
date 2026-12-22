@@ -1934,14 +1934,20 @@ Pokedex_DrawDexEntryScreenBG:
  	call GetPokemonName
 	hlcoord 9, 2 ; (where the grid shows it)
  	call PlaceString ; mon species	
- ; .print_dex_num ; Print dex number
+ ; .print_dex_num ; Print dex number: the 16-bit index, not the 8-bit ID
+ 	ld a, [wTempSpecies]
+ 	call GetPokemonIndexFromID
+ 	ld a, h
+ 	ld [wDexListingNumber], a
+ 	ld a, l
+ 	ld [wDexListingNumber + 1], a
  	hlcoord 10, 1
  	ld a, $5c ; No
  	ld [hli], a
  	ld a, $e8 ; .
  	ld [hli], a
- 	ld de, wTempSpecies
- 	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
+ 	ld de, wDexListingNumber
+ 	lb bc, PRINTNUM_LEADINGZEROS | 2, 3
  	call PrintNum
  ; up/down arrow indicators (none when opened from the party menu)
  	ldh a, [hDexDirectEntry]

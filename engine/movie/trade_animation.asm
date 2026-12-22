@@ -991,8 +991,16 @@ TrademonStats_WaitBGMap:
 	ret
 
 TrademonStats_PrintSpeciesNumber:
+; de = species ID; prints its 16-bit index
+	ld a, [de]
+	call GetPokemonIndexFromID
+	ld a, h
+	ld [wNumSetBitsWord], a
+	ld a, l
+	ld [wNumSetBitsWord + 1], a
+	ld de, wNumSetBitsWord
 	hlcoord 10, 0
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
+	lb bc, PRINTNUM_LEADINGZEROS | 2, 3
 	call PrintNum
 	ld [hl], " "
 	ret

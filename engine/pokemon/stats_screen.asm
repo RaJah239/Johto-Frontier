@@ -408,14 +408,19 @@ StatsScreen_InitUpperHalf:
 	ld a, [wBaseDexNo]
 	ld [wTextDecimalByte], a
 	ld [wCurSpecies], a
+	call GetPokemonIndexFromID ; print the 16-bit index, not the 8-bit ID
+	ld a, h
+	ld [wNumSetBitsWord], a
+	ld a, l
+	ld [wNumSetBitsWord + 1], a
 	hlcoord 8, 0
 	ld [hl], "№"
 	inc hl
 	ld [hl], "."
 	inc hl
 	hlcoord 10, 0
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
-	ld de, wTextDecimalByte
+	lb bc, PRINTNUM_LEADINGZEROS | 2, 3
+	ld de, wNumSetBitsWord
 	call PrintNum
 	hlcoord 14, 0
 	call PrintCondensedLevel
