@@ -1,4 +1,4 @@
-	base_species ALTARIA ; 78
+	base_species ALTARIA ; 79
 
 	db  75,  75,  90,  80,  80, 105 ; 505 BST
 	evs  1,   1,   2,   1,   1,   2

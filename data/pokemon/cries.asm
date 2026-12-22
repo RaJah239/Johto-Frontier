@@ -77,6 +77,7 @@ PokemonCries::
 	mon_cry CRY_RHYDON,      -120,   450 ; RHYPERIOR SourApple
 	mon_cry CRY_DROWZEE,       80,   200 ; DUOSION
 	mon_cry CRY_DROWZEE,      -60,   300 ; REUNICLUS SourApple
+	mon_cry CRY_METAPOD,       0,  256 ; GASTLY
 	mon_cry CRY_METAPOD,       48,   192 ; HAUNTER
 	mon_cry CRY_MUK,            0,   383 ; GENGAR
 	mon_cry CRY_PICHU,       -538,   496 ; SMEARGLE

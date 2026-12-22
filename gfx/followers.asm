@@ -864,3 +864,6 @@ Follower_machop:: INCBIN "gfx/followers/machop_masked.2bpp.lz"
 SECTION "Follower magnemite", ROMX
 Follower_magnemite:: INCBIN "gfx/followers/magnemite_masked.2bpp.lz"
 
+SECTION "Follower gastly", ROMX
+Follower_gastly:: INCBIN "gfx/followers/gastly_masked.2bpp.lz"
+

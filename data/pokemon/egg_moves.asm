@@ -98,3 +98,8 @@ MachopEggMoves:
 	dw BULK_UP
 	dw ENCORE
 	dw -1 ; end
+
+GastlyEggMoves:
+	dw HAZE
+	dw WILL_O_WISP
+	dw -1 ; end

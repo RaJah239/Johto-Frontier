@@ -71,6 +71,7 @@ FramesPointers:
 	dw RhyperiorFrames
 	dw DuosionFrames
 	dw ReuniclusFrames
+	dw GastlyFrames
 	dw HaunterFrames
 	dw GengarFrames
 	dw SmeargleFrames

@@ -81,6 +81,7 @@ Footprints:
  INCBIN "gfx/footprints/rhyperior.1bpp" ; RHYPERIOR
  INCBIN "gfx/footprints/duosion.1bpp" ; DUOSION
  INCBIN "gfx/footprints/reuniclus.1bpp" ; REUNICLUS
+ INCBIN "gfx/footprints/gastly.1bpp" ; GASTLY
  INCBIN "gfx/footprints/blank.1bpp" ; HAUNTER
  INCBIN "gfx/footprints/gengar.1bpp"
  INCBIN "gfx/footprints/smeargle.1bpp" 

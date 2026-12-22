@@ -83,6 +83,7 @@ MiniIconPointers:
 	mini_gfx RhyperiorMini
 	mini_gfx DuosionIcon
 	mini_gfx ReuniclusIcon
+	mini_gfx GastlyMini
 	mini_gfx HaunterMini
 	mini_gfx GengarMini
 	mini_gfx SmeargleMini
@@ -353,6 +354,7 @@ MiniMaskPointers:
 	mini_gfx RhyperiorMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx GastlyMiniMask
 	mini_gfx HaunterMiniMask
 	mini_gfx GengarMiniMask
 	mini_gfx SmeargleMiniMask

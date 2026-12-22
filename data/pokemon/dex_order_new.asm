@@ -73,6 +73,7 @@ NewPokedexOrder:
 	dw RHYPERIOR
 	dw DUOSION
 	dw REUNICLUS
+	dw GASTLY
 	dw HAUNTER
 	dw GENGAR
 	dw SMEARGLE

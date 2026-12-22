@@ -802,3 +802,8 @@ MachopBackpic:       INCBIN "gfx/pokemon/machop/back.2bpp.lz"
 SECTION "Pics Magnemite", ROMX
 MagnemiteFrontpic:   INCBIN "gfx/pokemon/magnemite/front.animated.2bpp.lz"
 MagnemiteBackpic:    INCBIN "gfx/pokemon/magnemite/back.2bpp.lz"
+
+
+SECTION "Pics Gastly", ROMX
+GastlyFrontpic:      INCBIN "gfx/pokemon/gastly/front.animated.2bpp.lz"
+GastlyBackpic:       INCBIN "gfx/pokemon/gastly/back.2bpp.lz"

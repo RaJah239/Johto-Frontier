@@ -71,6 +71,7 @@ AnimationIdlePointers:
 	dw RhyperiorAnimationIdle
 	dw DuosionAnimationIdle
 	dw ReuniclusAnimationIdle
+	dw GastlyAnimationIdle
 	dw HaunterAnimationIdle
 	dw GengarAnimationIdle
 	dw SmeargleAnimationIdle

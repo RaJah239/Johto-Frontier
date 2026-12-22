@@ -73,6 +73,7 @@ EvosAttacksPointers::
 	dw RhyperiorEvosAttacks
 	dw DuosionEvosAttacks
 	dw ReuniclusEvosAttacks
+	dw GastlyEvosAttacks
 	dw HaunterEvosAttacks
 	dw GengarEvosAttacks
 	dw SmeargleEvosAttacks

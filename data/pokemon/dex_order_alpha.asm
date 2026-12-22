@@ -89,6 +89,7 @@ AlphabeticalPokedexOrder:
 	dw GALVANTULA
 	dw GARCHOMP
 	dw GARDEVOIR
+	dw GASTLY
 	dw GENGAR
 	dw GHOLDENGO
 	dw GLACEON

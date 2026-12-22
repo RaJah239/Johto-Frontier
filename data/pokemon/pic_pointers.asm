@@ -152,6 +152,8 @@ PokemonPicPointers::
  	dba DuosionBackpic
  	dba ReuniclusFrontpic
  	dba ReuniclusBackpic
+ 	dba GastlyFrontpic
+ 	dba GastlyBackpic
  	dba HaunterFrontpic
  	dba HaunterBackpic
  	dba GengarFrontpic

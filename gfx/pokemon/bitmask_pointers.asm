@@ -71,6 +71,7 @@ BitmasksPointers:
 	dw RhyperiorBitmasks
 	dw DuosionBitmasks
 	dw ReuniclusBitmasks
+	dw GastlyBitmasks
 	dw HaunterBitmasks
 	dw GengarBitmasks
 	dw SmeargleBitmasks

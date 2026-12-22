@@ -75,6 +75,7 @@ PokemonNames::
 	db "Rhyperior@"
 	db "Duosion@@@"
 	db "Reuniclus@"
+	db "Gastly@@@@"
 	db "Haunter@@@"
 	db "Gengar@@@@"
 	db "Smeargle@@"

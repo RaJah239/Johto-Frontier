@@ -72,6 +72,7 @@ PokedexDataPointerTable:
  	dba RhyperiorPokedexEntry
  	dba DuosionPokedexEntry
  	dba ReuniclusPokedexEntry
+ 	dba GastlyPokedexEntry
  	dba HaunterPokedexEntry
  	dba GengarPokedexEntry
  	dba SmearglePokedexEntry

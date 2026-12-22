@@ -165,6 +165,8 @@ INCBIN "gfx/pokemon/duosion/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/duosion/shiny.pal"
 INCBIN "gfx/pokemon/reuniclus/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/reuniclus/shiny.pal"
+INCBIN "gfx/pokemon/gastly/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/gastly/shiny.pal"
 INCBIN "gfx/pokemon/haunter/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/haunter/shiny.pal"
 INCBIN "gfx/pokemon/gengar/front.gbcpal", middle_colors

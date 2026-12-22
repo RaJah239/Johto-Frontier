@@ -71,6 +71,7 @@ AnimationPointers:
 	dw RhyperiorAnimation
 	dw DuosionAnimation
 	dw ReuniclusAnimation
+	dw GastlyAnimation
 	dw HaunterAnimation
 	dw GengarAnimation
 	dw SmeargleAnimation

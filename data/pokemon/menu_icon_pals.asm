@@ -82,6 +82,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  RED    ; RHYPERIOR
 	icon_pals PURPLE, PINK   ; DUOSION
 	icon_pals PURPLE, PINK   ; REUNICLUS
+	icon_pals PURPLE, BLUE   ; GASTLY
 	icon_pals RED,    BLUE   ; HAUNTER
 	icon_pals RED,    PURPLE ; GENGAR
 	icon_pals BROWN,  GREEN  ; SMEARGLE

@@ -71,6 +71,7 @@ FollowerGraphics:
 	dba Follower_rhyperior
 	dba Follower_duosion
 	dba Follower_reuniclus
+	dba Follower_gastly
 	dba Follower_haunter
 	dba Follower_gengar
 	dba Follower_smeargle

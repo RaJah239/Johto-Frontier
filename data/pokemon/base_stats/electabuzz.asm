@@ -1,4 +1,4 @@
-	base_species ELECTABUZZ ; 164
+	base_species ELECTABUZZ ; 165
 
 	db  70, 115,  70, 105,  70,  60 ; 490 BST
 	evs  1,   2,   1,   2,   1,   1

@@ -76,6 +76,7 @@ IconPointers:
 	dw RhyperiorIcon
 	dw DuosionIcon
 	dw ReuniclusIcon
+	dw GastlyIcon
 	dw HaunterIcon
 	dw GengarIcon
 	dw SmeargleIcon

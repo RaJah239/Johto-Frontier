@@ -1,4 +1,4 @@
-	base_species STEELIX ; 99
+	base_species STEELIX ; 100
 
 	;   hp  atk  def  spd  sat  sdf
 	db  75,  85, 200,  30,  55, 65 ; BST 510

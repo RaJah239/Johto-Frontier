@@ -71,6 +71,7 @@ EvolutionMoves::
    dw NO_MOVE      ; RHYPERIOR
    dw NO_MOVE      ; DUOSION
    dw NO_MOVE      ; REUNICLUS
+   dw NO_MOVE      ; GASTLY
    dw NO_MOVE      ; HAUNTER
    dw NO_MOVE      ; GENGAR
    dw NO_MOVE      ; SMEARGLE

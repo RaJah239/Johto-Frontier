@@ -233,6 +233,23 @@ MagnemiteEvosAttacks:
 	learnset 49, FLASH_CANNON
 	db 0 ; no more level-up moves
 
+GastlyEvosAttacks:
+	evo EVOLVE_LEVEL, 25, HAUNTER
+	db 0 ; no more evolutions
+	learnset 1, HYPNOSIS
+	learnset 1, LICK
+	learnset 7, SPITE
+	learnset 13, MEAN_LOOK
+	learnset 16, CURSE
+	learnset 20, NIGHT_SHADE
+	learnset 24, CONFUSE_RAY
+	learnset 28, SLUDGE
+	learnset 32, DARK_PULSE
+	learnset 36, DREAM_EATER
+	learnset 39, DESTINY_BOND
+	learnset 42, HEX
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:
