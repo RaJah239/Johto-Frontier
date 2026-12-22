@@ -241,7 +241,7 @@ BattleAnimOAMData:
 	battleanimoam $00, 16, .OAMData_VoltSwitch6 ; BATTLE_ANIM_OAMSET_VOLT_SWITCH_6
 	battleanimoam $0f,  1, .OAMData_0f ; BATTLE_ANIM_OAMSET_DISCHARGE_SPARKS_N_1
 	battleanimoam $0e,  1, .OAMData_0f ; BATTLE_ANIM_OAMSET_DISCHARGE_SPARKS_N_2
-	battleanimoam $1f,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_BULLET_PUNCH
+	battleanimoam $15,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_BULLET_PUNCH
 	battleanimoam $00, 12, .OAMData_fb ; BATTLE_ANIM_OAMSET_FB
 	battleanimoam $00,  6, .OAMData_IcicleCrash ; BATTLE_ANIM_OAMSET_ICICLE_CRASH
 	battleanimoam $03,  4, .OAMData_02 ; BATTLE_ANIM_OAMSET_EA

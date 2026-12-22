@@ -75,7 +75,7 @@ AnimObjGFX:
 	anim_obj_gfx 19, AnimObjPoison2GFX
 	anim_obj_gfx 48, AnimObjUTurnGFX
 	anim_obj_gfx 28, AnimObjVoltSwitchGFX
-	anim_obj_gfx 35, AnimObjHit3GFX
+	anim_obj_gfx 25, AnimObjHit3GFX
 	anim_obj_gfx  8, AnimObjGlowShadowGFX
 	anim_obj_gfx  6, AnimObjTrickRoomGFX
 	anim_obj_gfx  3, AnimObjObjectsSurprisedGFX
