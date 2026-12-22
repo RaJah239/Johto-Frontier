@@ -83,10 +83,13 @@ tools:
 	$(MAKE) -C tools/
 
 TEST_PYTHON ?= .venv/bin/python
+# pytest-xdist workers for make test (each file stays on one worker, so its
+# module fixtures run once); TEST_JOBS=0 runs serially
+TEST_JOBS ?= auto
 
 test: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py
-	$(TEST_PYTHON) -m pytest -q tests/emulator
+	$(TEST_PYTHON) -m pytest -q -n $(TEST_JOBS) --dist loadfile tests/emulator
 
 test-regression: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py

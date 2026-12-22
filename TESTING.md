@@ -28,8 +28,11 @@ make test
 
 This command builds `johtofrontier.gbc` and its matching `.sym` file,
 checks the actual 2 MiB MBC3 ROM with `tests/emulator/probe.py`, then runs every
-`test_*.py` in `tests/emulator` (the full suite, about 46 minutes; new test files
-need no registration). After setup, it needs no network access. The probe
+`test_*.py` in `tests/emulator` (the full suite; new test files need no
+registration). pytest-xdist runs it on every core, each test file on one worker
+(about 14 minutes on 4 cores, 47 serially); `make test TEST_JOBS=0` runs it
+serially, `TEST_JOBS=2` on two workers. A test must not depend on another
+file's tests having run first. After setup, it needs no network access. The probe
 checks the top ROM bank, symbol lookup, a title hook, and save-state support. The tests exercise
 banked ROM and WRAM reads, WRAM writes, state restore, a PNG screenshot, the
 opening, all three starters, and outdoor movement.
