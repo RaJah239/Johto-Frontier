@@ -275,7 +275,6 @@ DEF NUM_ATTACKS EQU const_value - 1
 ; BattleAnimations lists the moves; SpecialBattleAnimations these, from -1.
 	const_def -1, -1
 ; ANIM_MISS + BATTLEANIM_* (wNumHits) must give these four
-	const ANIM_SHAKE             ; -1
 	const ANIM_PLAYER_DAMAGE     ; -2
 	const ANIM_ENEMY_DAMAGE      ; -3
 	const ANIM_MISS              ; -4
@@ -293,7 +292,6 @@ DEF NUM_ATTACKS EQU const_value - 1
 	const ANIM_IN_LOVE
 	const ANIM_IN_SANDSTORM
 	const ANIM_IN_NIGHTMARE
-	const ANIM_IN_WHIRLPOOL
 	const ANIM_HIT_CONFUSION
 	const ANIM_IN_SNOW
 	const ANIM_STAT_UP
@@ -309,5 +307,3 @@ DEF NUM_BATTLE_ANIMS EQU -const_value - 1 ; special animations only
 	const BATTLEANIM_NONE
 	const BATTLEANIM_ENEMY_DAMAGE
 	const BATTLEANIM_PLAYER_DAMAGE
-	const BATTLEANIM_SHAKE
-	const BATTLEANIM_HIT_CONFUSION

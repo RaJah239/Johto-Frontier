@@ -421,11 +421,6 @@ BattleAnim_PlayerDamage:
 	anim_wait 40
 	anim_ret
 
-BattleAnim_Shake:
-	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $20, $2, $40
-	anim_wait 40
-	anim_ret
-
 BattleAnim_KarateChop:
 	anim_2gfx BATTLE_ANIM_GFX_HIT, BATTLE_ANIM_GFX_CHOP
  	anim_obj BATTLE_ANIM_OBJ_KARATE_CHOP, 136, 71, $0
@@ -5876,7 +5871,6 @@ BattleAnim_BrickBreak:
 	anim_wait 34
 	anim_ret
 
-BattleAnim_InWhirlpool:
 BattleAnim_Whirlpool:
 	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_WATER
 	anim_1gfx BATTLE_ANIM_GFX_WIND

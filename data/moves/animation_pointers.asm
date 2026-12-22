@@ -265,7 +265,6 @@ BattleAnimations::
 SpecialBattleAnimations::
 ; entries correspond to the ANIM_* constants, from -1 ($ffff) down
 	table_width 3, SpecialBattleAnimations
-	dba BattleAnim_Shake
 	dba BattleAnim_PlayerDamage
 	dba BattleAnim_EnemyDamage
 	dba BattleAnim_Miss
@@ -283,7 +282,6 @@ SpecialBattleAnimations::
 	dba BattleAnim_InLove
 	dba BattleAnim_InSandstorm
 	dba BattleAnim_InNightmare
-	dba BattleAnim_InWhirlpool
 	dba BattleAnim_HitConfusion
 	dba BattleAnim_InSnow
 	dba BattleAnim_StatUp
