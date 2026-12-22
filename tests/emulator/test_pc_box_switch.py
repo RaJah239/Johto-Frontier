@@ -10,8 +10,21 @@ def icons(game):
 
 
 def switch(game, button):
+    """Press button; once the box changes, wait until the screen reads input
+    again (ManageBoxes.loop; loading a box takes a varying number of frames),
+    then as long as the joypad delay lasts."""
     before = game.read("wCurBox")[0]
-    game.press(button, 2, 40)
+    loops = []
+    bank, address = game.symbol("ManageBoxes")
+    game.gb.hook_register(bank, address, lambda _: loops.append(1), None)
+    try:
+        game.press(button, 2, 0)
+        game.until(lambda: game.read("wCurBox")[0] != before, limit=300, step=1)
+        loops.clear()
+        game.until(lambda: loops, limit=300, step=1)
+    finally:
+        game.gb.hook_deregister(bank, address)
+    game.tick(20)
     return before, game.read("wCurBox")[0]
 
 

@@ -52,9 +52,9 @@ def entry(data, n):
 
 def test_a_full_table_keeps_the_battle_species(game):
     writes = full_table()
-    writes.update({name: bytes([n]) for name, n in BATTLE_FIELDS.items()})
+    raw = {name: bytes([n]) for name, n in BATTLE_FIELDS.items()}  # IDs
     regs = game.call("_GetPokemonIDFromIndex", HL=2000, wram_bank=TABLE_BANK, limit=600,
-                     writes=writes, reads=[("wPokemonIndexTableEntries", 2 * ENTRIES)])
+                     writes=writes, raw_writes=raw, reads=[("wPokemonIndexTableEntries", 2 * ENTRIES)])
     data = regs["wPokemonIndexTableEntries"]
     new_id = regs["A"]
     assert entry(data, new_id) == 2000
@@ -62,6 +62,45 @@ def test_a_full_table_keeps_the_battle_species(game):
     assert freed  # the collection ran and freed unused IDs
     for name, n in BATTLE_FIELDS.items():
         assert entry(data, n) == FAKE + n, name
+
+
+# species fields outside battle that hold an ID across allocations (two in
+# other WRAM banks)
+OTHER_FIELDS = {
+    "wFollowerSpecies": 37, "wEvolutionOldSpecies": 41, "wEvolutionNewSpecies": 43,
+    "wPokeAnimSpecies": 47, "wDexGridSpecies": 53,
+}
+
+
+def test_a_full_table_keeps_the_species_outside_battle(game):
+    raw = {name: bytes([n]) for name, n in OTHER_FIELDS.items()}  # IDs
+    regs = game.call("_GetPokemonIDFromIndex", HL=2000, wram_bank=TABLE_BANK, limit=600,
+                     writes=full_table(), raw_writes=raw,
+                     reads=[("wPokemonIndexTableEntries", 2 * ENTRIES)])
+    data = regs["wPokemonIndexTableEntries"]
+    assert entry(data, regs["A"]) == 2000
+    assert [n for n in range(1, ENTRIES + 1) if entry(data, n) == 0]
+    for name, n in OTHER_FIELDS.items():
+        assert entry(data, n) == FAKE + n, name
+
+
+BILLS_PC_OPEN = 1 << 2  # wStateFlags: BILLS_PC_OPEN_F
+
+
+@pytest.mark.parametrize("pc_open", [True, False])
+def test_a_full_table_keeps_the_bills_pc_icons_only_while_it_is_open(game, pc_open):
+    # wBillsPC_PartyList to wBillsPC_QuickIcon (the overworld map's union)
+    icons = bytes(range(70, 70 + 28))
+    flags = game.read("wStateFlags")[0] & ~BILLS_PC_OPEN
+    raw = {"wBillsPC_PartyList": icons,
+           "wStateFlags": bytes([flags | (BILLS_PC_OPEN if pc_open else 0)])}
+    raw.update({name: b"\0" for name in BATTLE_FIELDS})
+    regs = game.call("_GetPokemonIDFromIndex", HL=2000, wram_bank=TABLE_BANK, limit=600,
+                     writes=full_table(), raw_writes=raw,
+                     reads=[("wPokemonIndexTableEntries", 2 * ENTRIES)])
+    data = regs["wPokemonIndexTableEntries"]
+    kept = [entry(data, n) == FAKE + n for n in icons if n != regs["A"]]
+    assert all(kept) if pc_open else not any(kept)
 
 
 MOVE_ENTRIES = 102  # MOVE_TABLE_ENTRIES
@@ -74,9 +113,9 @@ BATTLE_MOVE_FIELDS = {
 
 def test_a_full_move_table_keeps_the_battle_moves(game):
     writes = full_table("wMoveIndexTable", MOVE_ENTRIES, locked=18, recent=16)
-    writes.update({name: bytes([n]) for name, n in BATTLE_MOVE_FIELDS.items()})
+    raw = {name: bytes([n]) for name, n in BATTLE_MOVE_FIELDS.items()}  # IDs
     regs = game.call("_GetMoveIDFromIndex", HL=2000, wram_bank=TABLE_BANK, limit=600,
-                     writes=writes, reads=[("wMoveIndexTableEntries", 2 * MOVE_ENTRIES)])
+                     writes=writes, raw_writes=raw, reads=[("wMoveIndexTableEntries", 2 * MOVE_ENTRIES)])
     data = regs["wMoveIndexTableEntries"]
     assert entry(data, regs["A"]) == 2000
     assert [n for n in range(1, MOVE_ENTRIES + 1) if entry(data, n) == 0]

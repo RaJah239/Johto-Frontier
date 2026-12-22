@@ -50,7 +50,12 @@ _BillsPC:
 	call ClearPalettes
 	call DelayFrame
 	call LoadStandardMenuHeader
+	; its species lists hold IDs: garbage collection must keep them meanwhile
+	ld hl, wStateFlags
+	set BILLS_PC_OPEN_F, [hl]
 	call UseBillsPC
+	ld hl, wStateFlags
+	res BILLS_PC_OPEN_F, [hl]
 
 	; Disable hblank before restoring blockdata, since blockdata and hblank pals
 	; overlap.

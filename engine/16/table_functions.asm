@@ -21,8 +21,8 @@ ForceGarbageCollection::
 	ret
 
 ; Note: ID = 8-bit ID used in memory, etc.; index = true 16-bit index into tables
-; Garbage collection keeps every ID found in the RAM below. TODO (Phase 7): add the
-; JA-specific places that hold species or move IDs before ID16_IDENTITY is cleared.
+; Garbage collection keeps every ID found in the RAM below. Any new RAM that holds a
+; species or move ID across an allocation must be added here (or hold an index).
 
 _GetPokemonIndexFromID::
 	___conversion_table_load wPokemonIndexTable, MON_TABLE
@@ -47,11 +47,44 @@ PokemonTableGarbageCollection:
 	___conversion_bitmap_check_structs wRoamMon1, wRoamMon2 - wRoamMon1, 3, .set_bit
 	___conversion_bitmap_check_structs wBugContestFirstPlaceMon, wBugContestSecondPlaceMon - wBugContestFirstPlaceMon, 3, .set_bit
 	___conversion_bitmap_check_values .set_bit, wBufferMonSpecies, wTempMonSpecies, wContestMonSpecies, \
-	                                            wBattleMonSpecies, wEnemyMonSpecies, wOddEggSpecies, wBaseDexNo
+	                                            wBattleMonSpecies, wEnemyMonSpecies, wOddEggSpecies, wBaseDexNo, \
+	                                            wBugContestSecondPartySpecies
 	; the battle's working species (the parties' are in their structs above), so
 	; no mon in battle loses its ID
 	___conversion_bitmap_check_values .set_bit, wTempEnemyMonSpecies, wTempBattleMonSpecies, wTempWildMonSpecies, \
 	                                            wCurPartySpecies, wCurSpecies, wTempSpecies, wAIProtectMon
+	; outside battle: the follower, an evolution, a pic animation and the Pokedex
+	; grid's cursor mon (wMSimSavedPlayerMon copies a party mon: nothing to add)
+	___conversion_bitmap_check_values .set_bit, wFollowerSpecies, wEvolutionOldSpecies, wEvolutionNewSpecies
+	ld a, BANK(wPokeAnimSpecies)
+	ldh [rSVBK], a
+	ld a, [wPokeAnimSpecies]
+	call .set_bit
+	ld a, BANK(wDexGridSpecies)
+	ldh [rSVBK], a
+	ld a, [wDexGridSpecies]
+	call .set_bit
+	ld a, 1
+	ldh [rSVBK], a
+	; Bill's PC's icon species (in the overworld map's union: only while it is open)
+	ld a, [wStateFlags]
+	bit BILLS_PC_OPEN_F, a
+	jr z, .no_bills_pc
+	assert wBillsPC_BoxList == wBillsPC_PartyList + PARTY_LENGTH
+	assert wBillsPC_HeldIcon == wBillsPC_BoxList + MONS_PER_BOX
+	assert wBillsPC_QuickIcon == wBillsPC_HeldIcon + 1
+	ld hl, wBillsPC_PartyList
+	ld c, PARTY_LENGTH + MONS_PER_BOX + 2
+.bills_pc_loop
+	ld a, [hli]
+	push hl
+	push bc
+	call .set_bit
+	pop bc
+	pop hl
+	dec c
+	jr nz, .bills_pc_loop
+.no_bills_pc
 	pop af
 	ldh [rSVBK], a
 	___conversion_bitmap_free_unused wPokemonIndexTable, MON_TABLE
