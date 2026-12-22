@@ -1,6 +1,8 @@
 ; 16-bit species/move index <-> 8-bit ID conversion (pokecrystal16 / CrystalShireEngine).
 ; Constants: constants/16_bit_translation_constants.asm. Table code: engine/16/table_functions.asm.
 
+INCLUDE "engine/16/macros.asm"
+
 if ID16_IDENTITY
 	; identity IDs are the indexes' low bytes, so indexes must stay below the reserved IDs
 	assert NUM_POKEMON < MON_TABLE_MINIMUM_RESERVED_INDEX, "species IDs overlap reserved IDs"
@@ -101,8 +103,9 @@ else
 
 ; in: a = 8-bit ID
 ; out: hl = 16-bit index; a clobbered
+; (in Home, with no bank switch: the Bill's PC icons and the battle AI call it often)
 GetPokemonIndexFromID::
-	___conversion_table_homecall read, _GetPokemonIndexFromID
+	___conversion_table_load wPokemonIndexTable, MON_TABLE
 
 ; in: hl = 16-bit index
 ; out: a = 8-bit ID, hl clobbered
@@ -112,7 +115,7 @@ GetPokemonIDFromIndex::
 ; in: a = 8-bit ID
 ; out: hl = 16-bit index; a clobbered
 GetMoveIndexFromID::
-	___conversion_table_homecall read, _GetMoveIndexFromID
+	___conversion_table_load wMoveIndexTable, MOVE_TABLE
 
 ; in: hl = 16-bit index
 ; out: a = 8-bit ID, hl clobbered

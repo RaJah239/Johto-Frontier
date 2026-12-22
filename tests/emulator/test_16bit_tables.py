@@ -44,7 +44,7 @@ def to_id(game, kind, index):
 
 
 def to_index(game, kind, id_):
-    return game.call(f"_Get{kind}IndexFromID", A=id_)["HL"]
+    return game.call(f"Get{kind}IndexFromID", A=id_)["HL"]  # the lookup runs in Home
 
 
 def test_home_routines(game):

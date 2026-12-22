@@ -24,9 +24,6 @@ ForceGarbageCollection::
 ; Garbage collection keeps every ID found in the RAM below. Any new RAM that holds a
 ; species or move ID across an allocation must be added here (or hold an index).
 
-_GetPokemonIndexFromID::
-	___conversion_table_load wPokemonIndexTable, MON_TABLE
-
 _GetPokemonIDFromIndex::
 	___conversion_table_store wPokemonIndexTable, MON_TABLE
 	; fallthrough - as required by the macro
@@ -101,9 +98,6 @@ _LockPokemonID::
 _LockPokemonIDAnyID::
 ; identity mode: IDs are not bounded by the table size
 	___conversion_table_lock_ID wPokemonIndexTable, MON_TABLE, 0
-
-_GetMoveIndexFromID::
-	___conversion_table_load wMoveIndexTable, MOVE_TABLE
 
 _GetMoveIDFromIndex::
 	___conversion_table_store wMoveIndexTable, MOVE_TABLE

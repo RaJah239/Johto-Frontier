@@ -419,9 +419,11 @@ Identity mode hid every place where an index low byte stood in for an ID. Found 
   (about 6 scanlines), so more icon copies missed their VBlank window (`BillsPC_SafeGet2bpp`
   waits for LY < $40). `wPokemonIndexTablePresence` (64 bytes, taken from the window stack)
   has a bit per species index below `MON_TABLE_PRESENCE_LIMIT` (512): allocation sets it,
-  collection rebuilds it from the entries, and a clear bit skips the search. The lap now takes
-  395 frames. What remains is mostly `GetPokemonIndexFromID`'s bank switch (4 per icon); ROM0
-  has no room to keep it in Home. The harness sets the bit when it allocates.
+  collection rebuilds it from the entries, and a clear bit skips the search. The lap then took
+  395 frames. The harness sets the bit when it allocates. Moving `CheckTrainerBattle` out of
+  Home made room to run `GetPokemonIndexFromID` and `GetMoveIndexFromID` in Home with no bank
+  switch (34 bytes): the lap takes 391 frames, and `make benchmark`'s battle turn start and
+  trainer AI decision take 6 frames, as in identity mode (7 before).
 - Garbage collection also keeps the IDs outside battle: `wFollowerSpecies`, the evolution's old
   and new species, `wPokeAnimSpecies` and `wDexGridSpecies` (`wMSimSavedPlayerMon` copies a party
   mon, which is kept already). `wTempSpecies` shares its byte with `wNamedObjectIndex` and
