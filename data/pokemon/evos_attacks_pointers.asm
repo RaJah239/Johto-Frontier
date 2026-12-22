@@ -255,9 +255,4 @@ EvosAttacksPointers::
 	dw DittoEvosAttacks
 	dw MewEvosAttacks
 	dw MewtwoEvosAttacks
-if DEF(_DEBUG)
-	dw Placeholder254EvosAttacks
-	dw Placeholder255EvosAttacks
-	dw Placeholder256EvosAttacks
-endc
 	assert_table_length NUM_POKEMON

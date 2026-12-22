@@ -254,9 +254,4 @@ PokedexDataPointerTable:
  	dba DittoPokedexEntry
  	dba MewPokedexEntry
  	dba MewtwoPokedexEntry
-if DEF(_DEBUG)
-rept 3
-	dba MewtwoPokedexEntry
-endr
-endc
 	assert_table_length NUM_POKEMON

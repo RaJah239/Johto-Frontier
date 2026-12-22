@@ -8,6 +8,7 @@ import pytest
 from battle_setup import MENU_PRESS_FRAMES, track_battle_menu_input
 from harness import ROOT, Game
 from test_16bit_move_checks import MOVES  # move indexes by name
+from test_16bit_wild import SPECIES
 from test_battle import town_state  # noqa: F401 (fixture)
 
 DEBUG_ROM = ROOT / "johtofrontier_debug.gbc"
@@ -471,7 +472,7 @@ def test_b_stops_the_animation_sweep():
 
 @needs_debug_rom
 def test_give_mon_species_row_wraps_over_its_16bit_index():
-    num_pokemon = 256  # the debug ROM ends with the placeholders past 255
+    num_pokemon = len(SPECIES)
     with Game(DEBUG_ROM) as game:
         new_debug_game(game)
         open_editor(game, 0)

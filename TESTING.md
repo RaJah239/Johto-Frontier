@@ -402,15 +402,13 @@ move). A full party or Bag, TMs, and the editor's graphics are not tested
 
 ## Placeholders past 255 (debug ROM)
 
-`tests/emulator/test_16bit_placeholders.py` runs the debug ROM's species
-`PLACEHOLDER_254`-`256` and moves `PLACEHOLDER_MOVE_254`-`256` through the real
-game with no fake index hooks (`make test` builds the debug ROM; the file skips
-if it is missing). The mons come from `givepoke` and the battles from
-`loadwildmon`, run from a script in ROM0's spare header: each is caught with a
-Master Ball, uses its move in battle, and 254 and 255 evolve by level. It also
-checks their table entries, the Pokédex orders and grid cells, a Day-Care egg
-(256's egg is 254, whose low byte is EGG's ID), the box, a save and reload, and
-the link party payload. The release ROM must have no placeholders. `test_16bit_move_dex.py` scrolls the
+`tests/emulator/test_16bit_placeholders.py` runs the debug ROM's moves
+`PLACEHOLDER_MOVE_254`-`256` through the real game with no fake index hooks
+(`make test` builds the debug ROM; the file skips if it is missing). Three
+Mewtwos from `givepoke`, each taught one of them, use them in battle (from
+`loadwildmon`, run from a script in ROM0's spare header). It also checks their
+table entries, the Pokédex orders, the box, a save and reload, and the link
+party payload. The release ROM must have no placeholders. `test_16bit_move_dex.py` scrolls the
 Move Dex (a word list of every move index, `SCROLLINGMENU_ITEMS_MOVE_INDEX`) to
 `PLACEHOLDER_MOVE_256`, checks the cancel row and the wrap both ways and Left/Right paging;
 `test_debug_menu.py` steps the Give #mon move rows (big-endian words) to 256 and back, and gives a
@@ -426,9 +424,9 @@ each in its own thread, joined by a `LinkCable`: PyBoy's `serial_shared_memory` 
 `serial_interrupt_based`), where each side's transfer waits at a barrier for the other's, as if
 one clocked the other. Linked games cannot take or load save states, so each side is prepared
 unlinked (a new game, `givepoke`, a warp to the receptionist, a quick-save) and handed over as
-cartridge RAM. Game A holds `PLACEHOLDER_256` (with `FakeMove256`) and a Porygon holding an
+cartridge RAM. Game A holds a Mew (taught `FakeMove256`) and a Porygon holding an
 Up-Grade; game B gives out 60 species and 60 move IDs first, so the ID tables differ. Through
-the real receptionist (who saves), the Trade Center console and the trade menus, A trades 256
+the real receptionist (who saves), the Trade Center console and the trade menus, A trades Mew
 for B's Mewtwo, then Porygon for B's Ditto, which evolves into Porygon2 on B's side. Each party
 is checked by index (species, item, moves) after each trade and after reloading the save the
 trade made. A failing side unplugs the cable, so the other cannot wait forever. The test takes

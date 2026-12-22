@@ -259,9 +259,4 @@ PokemonCries::
 	mon_cry CRY_PIDGEY,       255,  383  ; DITTO
 	mon_cry CRY_PARAS,        238,  383  ; MEW
 	mon_cry CRY_PARAS,        153,  383  ; MEWTWO
-if DEF(_DEBUG)
-rept 3
-	mon_cry CRY_PARAS,        153,  383
-endr
-endc
 	assert_table_length NUM_POKEMON ; reserved indexes have no cry (GetCryIndex)

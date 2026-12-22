@@ -258,9 +258,4 @@ IconPointers:
 	dw DittoIcon
 	dw MewIcon
 	dw MewtwoIcon
-if DEF(_DEBUG)
-rept 3
-	dw MewtwoIcon
-endr
-endc
 	assert_table_length NUM_POKEMON + 1

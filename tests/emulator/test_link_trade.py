@@ -1,11 +1,11 @@
 """A real Cable Club trade between two linked debug ROMs (harness.link_games:
 two Games in two threads, their serial ports joined by a LinkCable).
 
-Game A holds PLACEHOLDER_256 (knowing FakeMove256) and a Porygon holding an
+Game A holds a Mew knowing FakeMove256 and a Porygon holding an
 Up-Grade; game B holds other mons and gives out 60 species and 60 move IDs
 before linking, so the two ID tables differ. Both walk to the Trade Center
 through the receptionist (who saves), exchange parties, and trade twice:
-256 for B's Mewtwo, then Porygon for B's Ditto, which evolves on B's side into
+Mew for B's Mewtwo, then Porygon for B's Ditto, which evolves on B's side into
 Porygon2 (a trade evolution). Each party is then checked by index, and reloaded
 from the save the trade made."""
 
@@ -13,24 +13,29 @@ import pytest
 
 from battle_setup import queue_warp
 from harness import Game, link_games
-from test_16bit_placeholders import DEBUG_ROM, idle, run_script
+from test_16bit_placeholders import DEBUG_ROM, idle, run_script, teach
+from test_16bit_wild import SPECIES
 
 pytestmark = pytest.mark.skipif(not DEBUG_ROM.exists(), reason="debug ROM not built")
 
-PORYGON, PORYGON2, MEWTWO, DITTO, BLAZIKEN = 224, 225, 253, 251, 150
-PLACEHOLDER = 256
+PORYGON, PORYGON2, MEWTWO, DITTO, BLAZIKEN = (
+    SPECIES[name] for name in ("PORYGON", "PORYGON2", "MEWTWO", "DITTO", "BLAZIKEN"))
+PAST_255 = SPECIES["MEW"]  # knows FakeMove256
+FAKE_MOVE_256 = 256
 UP_GRADE = 0xAC
 CABLE_CLUB, POKECENTER_2F, TRADE_CENTER = 13, 1, 2
-A_PARTY = ((PLACEHOLDER, 30, 0), (PORYGON, 20, UP_GRADE))
-B_PARTY = ((MEWTWO, 40, 0), (DITTO, 20, 0), (BLAZIKEN, 20, 0))
+A_PARTY = ((PAST_255, 30, 0, FAKE_MOVE_256), (PORYGON, 20, UP_GRADE, None))
+B_PARTY = ((MEWTWO, 40, 0, None), (DITTO, 20, 0, None), (BLAZIKEN, 20, 0, None))
 
 
-def give(game, species, level, item):
+def give(game, species, level, item, move):
     count = game.read_raw("wPartyCount")[0]
     run_script(game, ("givepoke", species.to_bytes(2, "little") + bytes((level, item, 0))),
                ("end", b""))
     idle(game)
     assert game.read_raw("wPartyCount")[0] == count + 1
+    if move:
+        teach(game, count + 1, move)
 
 
 def saved_at_the_receptionist(mons):
@@ -115,7 +120,7 @@ def linked_side(extra_ids):
         for name in ("LinkTradePartymonMenuLoop", "LinkTrade", "SaveAfterLinkTrade"):
             game.hook(name)
         game.press("a", 2, 0)
-        trade(game, 0, log)  # A: 256 for Mewtwo
+        trade(game, 0, log)  # A: its first mon for Mewtwo
         trade(game, 0, log)  # A: Porygon for Ditto
         return log, game.export_cartridge()
     return drive
@@ -133,7 +138,7 @@ def test_trade_swaps_the_mons_by_index(traded):
     b_start, b_first, b_second = b_log
     placeholder, porygon = a_start
     mewtwo, ditto, blaziken = b_start
-    assert placeholder[0] == PLACEHOLDER and placeholder[2] == [PLACEHOLDER]
+    assert placeholder[0] == PAST_255 and placeholder[2] == [FAKE_MOVE_256]
     assert porygon[:2] == (PORYGON, UP_GRADE)
     assert [mon[0] for mon in b_start] == [MEWTWO, DITTO, BLAZIKEN]
 

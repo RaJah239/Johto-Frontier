@@ -291,9 +291,4 @@ INCLUDE "data/pokemon/base_stats/celebi.asm"
 INCLUDE "data/pokemon/base_stats/ditto.asm"
 INCLUDE "data/pokemon/base_stats/mew.asm"
 INCLUDE "data/pokemon/base_stats/mewtwo.asm"
-if DEF(_DEBUG)
-rept 3
-INCLUDE "data/pokemon/base_stats/placeholder.asm"
-endr
-endc
 	assert_table_length NUM_POKEMON

@@ -253,11 +253,6 @@ FollowerGraphics:
 	dba Follower_ditto
 	dba Follower_mew
 	dba Follower_mewtwo
-if DEF(_DEBUG)
-rept 3
-	dba Follower_mewtwo
-endr
-endc
 	assert_table_length NUM_POKEMON
 
 UnownFollowerGraphics:

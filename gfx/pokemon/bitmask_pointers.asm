@@ -253,9 +253,4 @@ BitmasksPointers:
 	dw DittoBitmasks
 	dw MewBitmasks
 	dw MewtwoBitmasks
-if DEF(_DEBUG)
-rept 3
-	dw MewtwoBitmasks
-endr
-endc
 	assert_table_length NUM_POKEMON

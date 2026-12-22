@@ -264,11 +264,6 @@ MonMenuIconPals:
 	icon_pals PURPLE, BLUE   ; DITTO
 	icon_pals PINK,   BLUE   ; MEW
 	icon_pals PURPLE, GREEN  ; MEWTWO
-if DEF(_DEBUG)
-rept 3
-	icon_pals PURPLE, GREEN
-endr
-endc
 	assert_table_length NUM_POKEMON
 
 MonMenuIconPalToNPCPalTable:

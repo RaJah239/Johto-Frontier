@@ -255,9 +255,4 @@ AlphabeticalPokedexOrder:
 	dw YANMA
 	dw YANMEGA
 	dw ZAPDOS
-if DEF(_DEBUG)
-	dw PLACEHOLDER_254
-	dw PLACEHOLDER_255
-	dw PLACEHOLDER_256
-endc
 	assert_table_length NUM_POKEMON

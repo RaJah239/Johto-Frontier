@@ -283,13 +283,6 @@ DEF JOHTO_POKEMON EQU const_value
 	const DITTO        ; fb
 	const MEW          ; fc
 	const MEWTWO       ; fd
-if DEF(_DEBUG)
-; Placeholders (debug builds only) to test indexes past the 8-bit range:
-; copies of Mewtwo, evolving 254 -> 255 -> 256 by level.
-	const PLACEHOLDER_254 ; fe
-	const PLACEHOLDER_255 ; ff
-	const PLACEHOLDER_256 ; 100
-endc
 DEF NUM_POKEMON EQU const_value - 1
 DEF MAX_DEX_ORDER_LENGTH EQU $200 ; wPokedexOrder's capacity in species
 ; the first reserved 8-bit ID (index $fffe, read above the species tables)
