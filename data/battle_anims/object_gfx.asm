@@ -54,8 +54,8 @@ AnimObjGFX:
  	anim_obj_gfx  6, AnimObjIcicleCrashGFX
  	anim_obj_gfx 12, AnimObjWaterBallGFX
 	anim_obj_gfx  2, AnimObjUnownGFX
-	anim_obj_gfx 13, AnimObjTaunt1GFX
-	anim_obj_gfx 13, AnimObjTaunt2GFX
+	anim_obj_gfx  4, AnimObjTaunt1GFX
+	anim_obj_gfx  4, AnimObjTaunt2GFX
 	anim_obj_gfx  8, AnimObjChopGFX
 	anim_obj_gfx 18, AnimObjHurricaneGFX
 	anim_obj_gfx 18, AnimObjBulkUpGFX
@@ -65,7 +65,7 @@ AnimObjGFX:
 	anim_obj_gfx 32, AnimObjVortexGFX
 	anim_obj_gfx  9, AnimObjSmokePuffGFX
 	anim_obj_gfx  2, AnimObjStatsGFX
-	anim_obj_gfx 18, AnimObjFocusBlastGFX
+	anim_obj_gfx  8, AnimObjFocusBlastGFX
 	anim_obj_gfx 13, AnimObjBigGlowClearGFX
 	anim_obj_gfx 22, AnimObjObjects2GFX
 	anim_obj_gfx  9, AnimObjHit2GFX
@@ -76,8 +76,8 @@ AnimObjGFX:
 	anim_obj_gfx 48, AnimObjUTurnGFX
 	anim_obj_gfx 28, AnimObjVoltSwitchGFX
 	anim_obj_gfx 35, AnimObjHit3GFX
-	anim_obj_gfx 10, AnimObjGlowShadowGFX
-	anim_obj_gfx 14, AnimObjTrickRoomGFX
+	anim_obj_gfx  8, AnimObjGlowShadowGFX
+	anim_obj_gfx  6, AnimObjTrickRoomGFX
 	anim_obj_gfx  3, AnimObjObjectsSurprisedGFX
 	anim_obj_gfx 18, AnimObjMushroomGFX
 	anim_obj_gfx 14, AnimObjBubbleSourGFX
