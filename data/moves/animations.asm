@@ -519,7 +519,7 @@ BattleAnim_Roost:
 	anim_bgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING, $0, $1, $40
 	anim_wait 16
 .loop
-	anim_call BattleAnim_SwordsStub
+	anim_call BattleAnimSub_RoostFeathers
 	anim_wait 34
 	anim_loop 2, .loop
 	anim_wait 28
@@ -3782,6 +3782,15 @@ BattleAnim_SwordsStub:
 	anim_obj BATTLE_ANIM_OBJ_SWORDS_DANCE, 48, 108, $1a
 	anim_obj BATTLE_ANIM_OBJ_SWORDS_DANCE, 48, 108, $27
 	anim_obj BATTLE_ANIM_OBJ_SWORDS_DANCE, 48, 108, $34
+	anim_ret
+
+BattleAnimSub_RoostFeathers:
+	anim_sound 0, 0, SFX_SWORDS_DANCE
+	anim_obj BATTLE_ANIM_OBJ_ROOST_FEATHER, 48, 108, $0
+	anim_obj BATTLE_ANIM_OBJ_ROOST_FEATHER, 48, 108, $d
+	anim_obj BATTLE_ANIM_OBJ_ROOST_FEATHER, 48, 108, $1a
+	anim_obj BATTLE_ANIM_OBJ_ROOST_FEATHER, 48, 108, $27
+	anim_obj BATTLE_ANIM_OBJ_ROOST_FEATHER, 48, 108, $34
 	anim_ret
 
 BattleAnim_QuickAttack:
