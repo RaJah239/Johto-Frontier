@@ -1,4 +1,4 @@
-	base_species LILEEP ; 242
+	base_species LILEEP ; 243
 
 	db  66,  41,  77,  23,  61,  87 ; 355 BST
 	evs  1,   0,   1,   0,   1,   1

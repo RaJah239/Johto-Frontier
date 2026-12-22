@@ -1,4 +1,4 @@
-	base_species BEAUTIFLY ; 28
+	base_species BEAUTIFLY ; 29
 
 	db  75,  75,  60,  85,  95,  60 ; 450 BST
 	evs  1,   1,   1,   1,   2,   1

@@ -15,6 +15,7 @@ MiniIconPointers:
 	mini_gfx CyndaquilMini
 	mini_gfx QuilavaMini
 	mini_gfx TyphlosionMini
+	mini_gfx TotodileMini
 	mini_gfx CroconawMini
 	mini_gfx FeraligatrMini
 	mini_gfx ChikoritaMini
@@ -289,6 +290,7 @@ MiniMaskPointers:
 	mini_gfx CyndaquilMiniMask
 	mini_gfx QuilavaMiniMask
 	mini_gfx TyphlosionMiniMask
+	mini_gfx TotodileMiniMask
 	mini_gfx CroconawMiniMask
 	mini_gfx FeraligatrMiniMask
 	mini_gfx ChikoritaMiniMask

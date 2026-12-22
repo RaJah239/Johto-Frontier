@@ -1,4 +1,4 @@
-	base_species CLAYDOL ; 48
+	base_species CLAYDOL ; 49
 
 	db  80,  50, 105,  50,  95, 120 ; 500 BST
 	evs  1,   0,   2,   0,   2,   3

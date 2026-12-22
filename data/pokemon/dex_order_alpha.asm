@@ -241,6 +241,7 @@ AlphabeticalPokedexOrder:
 	dw TOGEPI
 	dw TOGETIC
 	dw TORTERRA
+	dw TOTODILE
 	dw TYPHLOSION
 	dw TYRANITAR
 	dw UMBREON

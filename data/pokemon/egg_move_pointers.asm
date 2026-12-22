@@ -3,6 +3,7 @@ EggMovePointers::
 	dw CyndaquilEggMoves
 	dw QuilavaEggMoves
 	dw TyphlosionEggMoves
+	dw TotodileEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
 	dw ChikoritaEggMoves

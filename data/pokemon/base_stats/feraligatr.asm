@@ -1,4 +1,4 @@
-	base_species FERALIGATR ; 5
+	base_species FERALIGATR ; 6
 
 	;   hp  atk  def  spd  sat  sdf ; 535 BST
 	db  85, 125, 107,  78,  69,  71

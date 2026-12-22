@@ -1,4 +1,4 @@
-	base_species AZUMARILL ; 57
+	base_species AZUMARILL ; 58
 
 	db 100,  55,  80,  60,  60,  95 ; 450 BST
 	evs  2,   0,   1,   1,   1,   2

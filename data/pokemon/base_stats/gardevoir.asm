@@ -1,4 +1,4 @@
-	base_species GARDEVOIR ; 24
+	base_species GARDEVOIR ; 25
 
 	db  68,  65,  65,  80, 125, 115 ; 518 BST
 	evs  1,   1,   1,   1,   3,   2

@@ -876,3 +876,6 @@ Follower_chikorita:: INCBIN "gfx/followers/chikorita_masked.2bpp.lz"
 SECTION "Follower cyndaquil", ROMX
 Follower_cyndaquil:: INCBIN "gfx/followers/cyndaquil_masked.2bpp.lz"
 
+SECTION "Follower totodile", ROMX
+Follower_totodile:: INCBIN "gfx/followers/totodile_masked.2bpp.lz"
+

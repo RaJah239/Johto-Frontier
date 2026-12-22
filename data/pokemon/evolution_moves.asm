@@ -3,6 +3,7 @@ EvolutionMoves::
    dw NO_MOVE      ; CYNDAQUIL
    dw NO_MOVE      ; QUILAVA
    dw NO_MOVE      ; TYPHLOSION
+   dw NO_MOVE      ; TOTODILE
    dw NO_MOVE      ; CROCONAW
    dw NO_MOVE      ; FERALIGATR
    dw NO_MOVE      ; CHIKORITA

@@ -13,6 +13,7 @@ Footprints:
  INCBIN "gfx/footprints/cyndaquil.1bpp" ; CYNDAQUIL
  INCBIN "gfx/footprints/quilava.1bpp"
  INCBIN "gfx/footprints/typhlosion.1bpp"
+ INCBIN "gfx/footprints/totodile.1bpp" ; TOTODILE
  INCBIN "gfx/footprints/croconaw.1bpp" 
  INCBIN "gfx/footprints/feraligatr.1bpp"
  INCBIN "gfx/footprints/chikorita.1bpp" ; CHIKORITA

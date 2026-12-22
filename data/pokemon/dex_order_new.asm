@@ -5,6 +5,7 @@ NewPokedexOrder:
 	dw CYNDAQUIL
 	dw QUILAVA
 	dw TYPHLOSION
+	dw TOTODILE
 	dw CROCONAW
 	dw FERALIGATR
 	dw CHIKORITA

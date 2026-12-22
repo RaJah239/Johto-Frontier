@@ -126,3 +126,12 @@ CyndaquilEggMoves:
 	dw THRASH
 	dw FORESIGHT
 	dw -1 ; end
+
+TotodileEggMoves:
+	dw CRUNCH
+	dw THRASH
+	dw HYDRO_PUMP
+	dw ANCIENTPOWER
+	dw ROCK_SLIDE
+	dw AQUA_JET
+	dw -1 ; end

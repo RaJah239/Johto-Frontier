@@ -822,3 +822,8 @@ ChikoritaBackpic:    INCBIN "gfx/pokemon/chikorita/back.2bpp.lz"
 SECTION "Pics Cyndaquil", ROMX
 CyndaquilFrontpic:   INCBIN "gfx/pokemon/cyndaquil/front.animated.2bpp.lz"
 CyndaquilBackpic:    INCBIN "gfx/pokemon/cyndaquil/back.2bpp.lz"
+
+
+SECTION "Pics Totodile", ROMX
+TotodileFrontpic:    INCBIN "gfx/pokemon/totodile/front.animated.2bpp.lz"
+TotodileBackpic:     INCBIN "gfx/pokemon/totodile/back.2bpp.lz"

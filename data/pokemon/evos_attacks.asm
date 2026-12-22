@@ -300,6 +300,22 @@ ChikoritaEvosAttacks:
 	learnset 48, SOLARBEAM
 	db 0 ; no more level-up moves
 
+TotodileEvosAttacks:
+	evo EVOLVE_LEVEL, 18, CROCONAW
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 6, WATER_GUN
+	learnset 12, BITE
+	learnset 15, SCARY_FACE
+	learnset 19, METAL_CLAW
+	learnset 25, SCALD
+	learnset 28, CRUNCH
+	learnset 34, ANCIENTPOWER
+	learnset 37, SLASH
+	learnset 41, SCREECH
+	learnset 48, THRASH
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

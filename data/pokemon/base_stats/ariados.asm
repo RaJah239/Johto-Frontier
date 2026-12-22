@@ -1,4 +1,4 @@
-	base_species ARIADOS ; 39
+	base_species ARIADOS ; 40
 
 	;   hp  atk  def  spd  sat  sdf
 	db  80, 115,  90,  90,  45,  85 ; 505 BST

@@ -1,4 +1,4 @@
-	base_species QUAGSIRE ; 87
+	base_species QUAGSIRE ; 88
 
 	db    95,  85,  85,  35,  65,  65 ; 430 BST
 	evs    2,   1,   1,   0,   1,   1

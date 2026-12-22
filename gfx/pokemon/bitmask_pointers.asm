@@ -3,6 +3,7 @@ BitmasksPointers:
 	dw CyndaquilBitmasks
 	dw QuilavaBitmasks
 	dw TyphlosionBitmasks
+	dw TotodileBitmasks
 	dw CroconawBitmasks
 	dw FeraligatrBitmasks
 	dw ChikoritaBitmasks

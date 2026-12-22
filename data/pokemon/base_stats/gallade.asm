@@ -1,4 +1,4 @@
-	base_species GALLADE ; 25
+	base_species GALLADE ; 26
 
 	db  68, 125,  65,  80,  65, 115 ; 518 BST
 	evs  1,   3,   1,   1,   1,   2

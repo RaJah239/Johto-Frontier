@@ -1,4 +1,4 @@
-	base_species MEGANIUM ; 8
+	base_species MEGANIUM ; 9
 
 	;   hp  atk  def  spd  sat  sdf ; 535 BST
 	db 120, 100, 100,  63,  52, 100

@@ -1,4 +1,4 @@
-	base_species KIRLIA ; 23
+	base_species KIRLIA ; 24
 
 	db  38,  35,  35,  50,  65,  55 ; 278 BST
 	evs  0,   0,   0,   0,   1,   0

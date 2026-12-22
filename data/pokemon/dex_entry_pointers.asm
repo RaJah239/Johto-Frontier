@@ -4,6 +4,7 @@ PokedexDataPointerTable:
  	dba CyndaquilPokedexEntry
  	dba QuilavaPokedexEntry
  	dba TyphlosionPokedexEntry
+ 	dba TotodilePokedexEntry
  	dba CroconawPokedexEntry
  	dba FeraligatrPokedexEntry
  	dba ChikoritaPokedexEntry
