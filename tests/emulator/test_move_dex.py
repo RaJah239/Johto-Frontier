@@ -122,6 +122,21 @@ def test_fly_preview_plays_both_phases_on_both_sides(move_list_state):
         assert len(anims) == 4
 
 
+def test_energy_ball_preview_finishes_on_both_sides(move_list_state):
+    # Regression: its Solar Beam charge orbs left through a near jump into
+    # another bank, corrupting the BG effects and hanging the preview.
+    with Game() as game:
+        game.load_state(move_list_state)
+        game.hook("MoveDetailsMenu_Run.input_loop")
+        anims = count_calls(game, "PlayMoveDexBattleAnim")
+        energy_ball = bytes((game.move_id(MOVES["ENERGY_BALL"]),))
+        game.gb.hook_register(*game.symbol("MoveDetailsMenu_PreviewMove"),
+                              lambda _: game.write_raw("wMenuSelection", energy_ball), None)
+        game.press("a", 2, 0)
+        back_at_list(game)
+        assert len(anims) == 2
+
+
 def test_b_during_charge_phase_skips_the_rest(move_list_state):
     with Game() as game:
         game.load_state(move_list_state)

@@ -104,6 +104,7 @@ DoBattleAnimFrame:
 	dw BattleAnimFunc_AirCutter
 	dw BattleAnimFunc_SpiralDescentFast
 	dw BattleAnimFunc_RadialMoveOutSpore
+	dw BattleAnimFunc_SolarBeam
 	assert_table_length NUM_BATTLE_ANIM_FUNCS
 
 BattleAnimFunc_Null:
@@ -3878,6 +3879,58 @@ BattleAnimFunc_Flamethrower:
 	add hl, bc
 	adc 8
 	ld [hl], a
+	ret
+
+BattleAnimFunc_SolarBeam:
+; Spirals in to the user from radius $28, half a pixel each frame
+	call BattleAnim_AnonJumptable
+.anon_dw
+	dw .zero
+	dw .one
+
+.zero
+	call BattleAnim_IncAnonJumptableIndex
+	ld hl, BATTLEANIMSTRUCT_VAR1
+	add hl, bc
+	ld [hl], $28
+	inc hl
+	ld [hl], $0
+	; fallthrough
+.one
+	ld hl, BATTLEANIMSTRUCT_PARAM
+	add hl, bc
+	ld a, [hl]
+	ld hl, BATTLEANIMSTRUCT_VAR1
+	add hl, bc
+	ld d, [hl]
+	push af
+	push de
+	call BattleAnim_Sine
+	ld hl, BATTLEANIMSTRUCT_YOFFSET
+	add hl, bc
+	ld [hl], a
+	pop de
+	pop af
+	call BattleAnim_Cosine
+	ld hl, BATTLEANIMSTRUCT_XOFFSET
+	add hl, bc
+	ld [hl], a
+	ld hl, BATTLEANIMSTRUCT_VAR1
+	add hl, bc
+	ld a, [hli]
+	and a
+	jmp z, FarDeinitBattleAnimation
+	ld d, a
+	ld e, [hl]
+	ld hl, -$80
+	add hl, de
+	ld e, l
+	ld d, h
+	ld hl, BATTLEANIMSTRUCT_VAR2
+	add hl, bc
+	ld [hl], e
+	dec hl
+	ld [hl], d
 	ret
 
 BattleAnimFunc_RadialMoveIn:

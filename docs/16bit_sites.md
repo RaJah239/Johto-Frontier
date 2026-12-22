@@ -864,8 +864,8 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 
 ### `engine/battle_anims/bg_effects.asm` (2)
 
-- 1292: `cp HIGH(ROLLOUT)`
-- 1295: `cp LOW(ROLLOUT)`
+- 1302: `cp HIGH(ROLLOUT)`
+- 1305: `cp LOW(ROLLOUT)`
 
 ### `engine/events/shuckle.asm` (2)
 
@@ -1755,7 +1755,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ```
 ROM0: 16160 bytes used / 224 free
-ROMX: 1627641 bytes used / 453127 free in 127 banks
+ROMX: 1627543 bytes used / 453225 free in 127 banks
 SRAM: 32639 bytes used / 129 free in 4 banks
 WRAM0: 4096 bytes used / 0 free
 WRAMX: 28408 bytes used / 264 free in 7 banks

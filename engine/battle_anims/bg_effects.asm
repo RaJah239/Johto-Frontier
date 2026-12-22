@@ -115,6 +115,7 @@ BattleBGEffects:
 	dw BattleBGEffect_EndWater
 	dw BattleBGEffect_VibrateMon
 	dw BattleBGEffect_DoubleTeam
+	dw BattleBGEffect_FlashWhite
 
 BatttleBGEffects_GetNamedJumptablePointer:
 	ld hl, BG_EFFECT_STRUCT_JT_INDEX
@@ -148,7 +149,8 @@ BattleBGEffects_IncAnonJumptableIndex:
 	ret
 
 BattleBGEffect_FlashInverted:
-	ld de, .inverted
+	ld de, BattleBGEffect_FlashContinue.inverted
+BattleBGEffect_FlashContinue:
 ; current timer, flash duration, number of flashes
 	ld a, $1
 	ld [wBattleBGEffectTempID], a ; unused?
@@ -186,6 +188,14 @@ BattleBGEffect_FlashInverted:
 .inverted:
 	dc 3, 2, 1, 0
 	dc 0, 1, 2, 3
+
+BattleBGEffect_FlashWhite:
+	ld de, .white
+	jr BattleBGEffect_FlashContinue
+
+.white:
+	dc 3, 2, 1, 0
+	dc 0, 0, 0, 0
 
 BattleBGEffect_WhiteHues:
 	ld de, .Pals
