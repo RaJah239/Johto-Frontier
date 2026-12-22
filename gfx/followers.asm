@@ -867,3 +867,6 @@ Follower_magnemite:: INCBIN "gfx/followers/magnemite_masked.2bpp.lz"
 SECTION "Follower gastly", ROMX
 Follower_gastly:: INCBIN "gfx/followers/gastly_masked.2bpp.lz"
 
+SECTION "Follower horsea", ROMX
+Follower_horsea:: INCBIN "gfx/followers/horsea_masked.2bpp.lz"
+

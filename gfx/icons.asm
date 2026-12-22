@@ -182,6 +182,7 @@ ChinchouIcon::   INCBIN "gfx/icons/chinchou.2bpp"
 LanturnIcon::    INCBIN "gfx/icons/lanturn.2bpp"
 TentacoolIcon::  INCBIN "gfx/icons/tentacool.2bpp"
 TentacruelIcon:: INCBIN "gfx/icons/tentacruel.2bpp"
+HorseaIcon::     INCBIN "gfx/icons/horsea.2bpp"
 SeadraIcon::     INCBIN "gfx/icons/seadra.2bpp"
 KingdraIcon::    INCBIN "gfx/icons/kingdra.2bpp"
 

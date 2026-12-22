@@ -177,6 +177,7 @@ FramesPointers:
 	dw LanturnFrames
 	dw TentacoolFrames
 	dw TentacruelFrames
+	dw HorseaFrames
 	dw SeadraFrames
 	dw KingdraFrames
 	dw DhelmiseFrames

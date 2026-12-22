@@ -177,6 +177,7 @@ FollowerGraphics:
 	dba Follower_lanturn
 	dba Follower_tentacool
 	dba Follower_tentacruel
+	dba Follower_horsea
 	dba Follower_seadra
 	dba Follower_kingdra
 	dba Follower_dhelmise

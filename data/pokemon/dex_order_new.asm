@@ -179,6 +179,7 @@ NewPokedexOrder:
 	dw LANTURN
 	dw TENTACOOL
 	dw TENTACRUEL
+	dw HORSEA
 	dw SEADRA
 	dw KINGDRA
 	dw DHELMISE

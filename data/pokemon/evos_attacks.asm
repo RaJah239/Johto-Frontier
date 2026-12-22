@@ -250,6 +250,21 @@ GastlyEvosAttacks:
 	learnset 42, HEX
 	db 0 ; no more level-up moves
 
+HorseaEvosAttacks:
+	evo EVOLVE_LEVEL, 32, SEADRA
+	db 0 ; no more evolutions
+	learnset 1, WATER_GUN
+	learnset 4, SMOKESCREEN
+	learnset 7, LEER
+	learnset 10, AQUA_JET
+	learnset 18, FOCUS_ENERGY
+	learnset 22, BUBBLEBEAM
+	learnset 34, AGILITY
+	learnset 38, RAIN_DANCE
+	learnset 42, HYDRO_PUMP
+	learnset 48, DRAGON_PULSE
+	db 0 ; no more level-up moves
+
 MagikarpEvosAttacks:
 	evo EVOLVE_LEVEL, 20, GYARADOS
 GyaradosEvosAttacks:

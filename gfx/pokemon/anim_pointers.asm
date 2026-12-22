@@ -177,6 +177,7 @@ AnimationPointers:
 	dw LanturnAnimation
 	dw TentacoolAnimation
 	dw TentacruelAnimation
+	dw HorseaAnimation
 	dw SeadraAnimation
 	dw KingdraAnimation
 	dw DhelmiseAnimation

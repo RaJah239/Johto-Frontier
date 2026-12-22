@@ -182,6 +182,7 @@ IconPointers:
 	dw LanturnIcon
 	dw TentacoolIcon
 	dw TentacruelIcon
+	dw HorseaIcon
 	dw SeadraIcon
 	dw KingdraIcon
 	dw DhelmiseIcon

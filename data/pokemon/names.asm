@@ -181,6 +181,7 @@ PokemonNames::
 	db "Lanturn@@@"
 	db "Tentacool@"
 	db "Tentacruel"
+	db "Horsea@@@@"
 	db "Seadra@@@@"
 	db "Kingdra@@@"
 	db "Dhelmise@@"

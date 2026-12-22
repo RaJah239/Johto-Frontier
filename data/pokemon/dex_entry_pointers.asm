@@ -178,6 +178,7 @@ PokedexDataPointerTable:
  	dba LanturnPokedexEntry
  	dba TentacoolPokedexEntry
  	dba TentacruelPokedexEntry
+ 	dba HorseaPokedexEntry
  	dba SeadraPokedexEntry
  	dba KingdraPokedexEntry
  	dba DhelmisePokedexEntry

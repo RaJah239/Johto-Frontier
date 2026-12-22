@@ -103,3 +103,11 @@ GastlyEggMoves:
 	dw HAZE
 	dw WILL_O_WISP
 	dw -1 ; end
+
+HorseaEggMoves:
+	dw AURORA_BEAM
+	dw DISABLE
+	dw SPLASH
+	dw DRAGON_RAGE
+	dw SIGNAL_BEAM
+	dw -1 ; end
