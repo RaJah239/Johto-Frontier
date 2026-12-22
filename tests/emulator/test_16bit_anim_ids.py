@@ -78,7 +78,7 @@ BASE = {"wOptions": b"\x00", "wFXAnimID": b"\x00\xaa"}
 
 def test_bind_release_anim_is_trapping_move_index(game):
     for move in ("WRAP", "FIRE_SPIN", "WHIRLPOOL"):
-        writes = dict(BASE, wPlayerWrapCount=b"\x02", wPlayerTrappingMove=bytes([MOVES[move]]),
+        writes = dict(BASE, wPlayerWrapCount=b"\x02", wPlayerTrappingMove=[MOVES[move]],
                       wPlayerSubStatus3=b"\x00", wPlayerSubStatus4=b"\x00",
                       wEnemySubStatus3=b"\x00", wEnemySubStatus4=b"\x00")
         assert anim_played(game, "HandleWrap.do_it", writes=writes) == MOVES[move], move

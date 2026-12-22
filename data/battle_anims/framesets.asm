@@ -214,6 +214,7 @@ BattleAnimFrameData:
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
 	dw .Frameset_WithdrawShell        ; BATTLE_ANIM_FRAMESET_WITHDRAW_SHELL
+	dw .Frameset_RedStar              ; BATTLE_ANIM_FRAMESET_RED_STAR
 	assert_table_length NUM_BATTLE_ANIM_FRAMESETS
 
 .Frameset_Berry:
@@ -1443,3 +1444,7 @@ BattleAnimFrameData:
 .Frameset_WithdrawShell:
 	oamframe BATTLE_ANIM_OAMSET_WITHDRAW_SHELL, 8
 	oamend
+
+.Frameset_RedStar:
+	oamframe BATTLE_ANIM_OAMSET_14, 30
+	oamdelete

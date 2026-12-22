@@ -186,6 +186,7 @@ BattleAnimations::
 	dba BattleAnim_SeedBomb
 	dba BattleAnim_SeismicToss
 	dba BattleAnim_ShadowBall
+	dba BattleAnim_ShadowClaw
 	dba BattleAnim_ShadowPunch
 	dba BattleAnim_ShadowSneak
 	dba BattleAnim_ShellSmash

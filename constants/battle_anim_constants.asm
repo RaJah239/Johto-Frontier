@@ -300,6 +300,7 @@ DEF BATTLEANIM_BASE_TILE EQU 7 * 7  ; Maximum size of a pokemon picture
 	const BATTLE_ANIM_OBJ_SHELL_SMASH_DEBRIS
 	const BATTLE_ANIM_OBJ_SHELL_SMASH_SHELL
 	const BATTLE_ANIM_OBJ_SHELL_SMASH_HIT
+	const BATTLE_ANIM_OBJ_RED_STAR
 DEF NUM_BATTLE_ANIM_OBJS EQU const_value
 
 ; DoBattleAnimFrame arguments (see engine/battle_anims/functions.asm)
@@ -605,6 +606,7 @@ DEF NUM_BATTLE_ANIM_FUNCS EQU const_value
 	const BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	const BATTLE_ANIM_FRAMESET_MEDIUM_HORN
 	const BATTLE_ANIM_FRAMESET_WITHDRAW_SHELL
+	const BATTLE_ANIM_FRAMESET_RED_STAR
 DEF NUM_BATTLE_ANIM_FRAMESETS EQU const_value
 ; framesets from here on get their OAM flip/tile adjusted by BattleAnimVar3 (see core.asm SetDynamicTileData)
 DEF FIRST_DYNAMIC_FRAMESET EQU BATTLE_ANIM_FRAMESET_POISON_JAB

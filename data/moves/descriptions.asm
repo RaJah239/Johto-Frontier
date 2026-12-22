@@ -188,6 +188,7 @@ MoveDescriptions::
 	dw SeedBombDescription
 	dw SeismicTossDescription
 	dw ShadowBallDescription
+	dw ShadowClawDescription
 	dw ShadowPunchDescription
 	dw ShadowSneakDescription
 	dw ShellSmashDescription
@@ -293,6 +294,7 @@ StoneEdgeDescription:
 ThroatChopDescription:
 LeafBladeDescription:
 NightSlashDescription:
+ShadowClawDescription:
 SlashDescription:
 KarateChopDescription:
 	db   "Has a high criti-"

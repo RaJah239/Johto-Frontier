@@ -126,7 +126,7 @@ def test_apply_special_move_shift_duplicate_and_mode_guards(town_state):
 
         # Full 4-move set shifts left so Growth lands in slot 4.
         game.write("wBattleMode", bytes((WILD_BATTLE,)))
-        game.write("wEnemyMonMoves", bytes((ABSORB, ACID, AGILITY, BITE)))
+        game.write("wEnemyMonMoves", [ABSORB, ACID, AGILITY, BITE])
         call_rom_routine(game, "ApplyWildAreaSpecialMove")
         assert list(game.read("wEnemyMonMoves", 4)) == [ACID, AGILITY, BITE, GROWTH]
 

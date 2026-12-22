@@ -198,6 +198,7 @@ MoveTable: ; every move, alphabetically by name
 	dw SEED_BOMB     ; Seed Bomb
 	dw SEISMIC_TOSS  ; Seismic Toss
 	dw SHADOW_BALL   ; Shadow Ball
+	dw SHADOW_CLAW   ; Shadow Claw
 	dw SHADOW_PUNCH  ; Shadow Punch
 	dw SHADOW_SNEAK  ; Shadow Sneak
 	dw SHELL_SMASH   ; Shell Smash

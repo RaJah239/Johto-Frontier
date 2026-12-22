@@ -1265,6 +1265,23 @@ BattleAnim_ShellSmash:
 	anim_call BattleAnim_ShowMon_0
 	anim_ret
 
+BattleAnim_ShadowClaw:
+	anim_2gfx BATTLE_ANIM_GFX_CUT, BATTLE_ANIM_GFX_SPEED
+	anim_obp0 $ef
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $14, $2, $0
+	anim_bgeffect BATTLE_BG_EFFECT_BLACK_HUES, $0, $8, $0
+	anim_sound 0, 1, SFX_CUT
+	anim_obj BATTLE_ANIM_OBJ_CUT_DOWN_LEFT, 144, 48, $0
+	anim_obj BATTLE_ANIM_OBJ_CUT_DOWN_LEFT, 140, 44, $0
+	anim_obj BATTLE_ANIM_OBJ_CUT_DOWN_LEFT, 136, 40, $0
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_RED_STAR, 136, 56, $5c
+	anim_obj BATTLE_ANIM_OBJ_RED_STAR, 136, 56, $e8
+	anim_obj BATTLE_ANIM_OBJ_RED_STAR, 136, 56, $d0
+	anim_obj BATTLE_ANIM_OBJ_RED_STAR, 136, 56, $50
+	anim_wait 32
+	anim_ret
+
 BattleAnim_ShadowSneak:
 	anim_2gfx BATTLE_ANIM_GFX_HIT, BATTLE_ANIM_GFX_ANGELS
 	anim_bgp $f8

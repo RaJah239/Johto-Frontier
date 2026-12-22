@@ -184,6 +184,7 @@ MoveNames::
 	li "Seed Bomb"
 	li "Seismic Toss"
 	li "Shadow Ball"
+	li "Shadow Claw"
 	li "Shadow Punch"
 	li "Shadow Sneak"
 	li "Shell Smash"

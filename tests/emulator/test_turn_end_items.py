@@ -28,7 +28,7 @@ def begin(game, state, *, moves, pp, item=0, enemy_item=0):
     game.write("wPartyMon1PP", bytes(pp) + bytes(4 - len(pp)))
     game.write("wPartyMon1Item", bytes((item,)))
     start_wild_battle(game)
-    game.write("wEnemyMonMoves", bytes((GROWL, 0, 0, 0)))
+    game.write("wEnemyMonMoves", [GROWL, 0, 0, 0])
     game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
     game.write("wEnemyMonItem", bytes((enemy_item,)))
 
@@ -82,9 +82,9 @@ def test_mysteryberry_used_when_the_turns_own_move_empties_it(town_state):
 def test_enemy_mysteryberry_restores_wild_mon_pp(town_state):
     with Game() as game:
         begin(game, town_state, moves=(PROTECT,), pp=(5,), enemy_item=MYSTERYBERRY)
-        game.write("wEnemyMonMoves", bytes((GROWL, TACKLE, 0, 0)))
+        game.write("wEnemyMonMoves", [GROWL, TACKLE, 0, 0])
         game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
-        game.write("wWildMonMoves", bytes((GROWL, TACKLE, 0, 0)))
+        game.write("wWildMonMoves", [GROWL, TACKLE, 0, 0])
         game.write("wWildMonPP", b"\x20\x00\x00\x00")
         take_turn(game)
         assert game.read("wEnemyMonPP", 2)[1] == 5

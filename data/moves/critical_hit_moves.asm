@@ -5,6 +5,7 @@ CriticalHitMoves:
 	dw AEROBLAST
 	dw THROAT_CHOP
 	dw NIGHT_SLASH
+	dw SHADOW_CLAW
 	dw STONE_EDGE
 	dw CUT
 	dw -1

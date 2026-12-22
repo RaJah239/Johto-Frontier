@@ -1482,7 +1482,7 @@ def test_encored_enemy_uses_its_locked_moves_slot(town_state):
         game.load_state(town_state)
         start_wild_battle(game)
         game.write("wEnemyMonMoves", [TACKLE, GROWL, SURF, 0])
-        game.write("wLastEnemyMove", bytes((SURF,)))
+        game.write("wLastEnemyMove", [SURF])
         game.write("wCurEnemyMoveNum", b"\x00")
         call_rom_routine(game, "SetEncoredEnemyMoveNum")
         assert game.move_index(game.gb.register_file.A) == SURF
