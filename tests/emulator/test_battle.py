@@ -2319,3 +2319,22 @@ def test_ai_basic_status_type_immunities(town_state, move, player_type, score):
         game.write("wEnemySubStatus5", b"\x00")
         game.write("wEnemyMonMoves", [move_id(move), 0, 0, 0])
     assert ai_layer_score(town_state, "AI_Basic", setup) == score
+
+
+@pytest.mark.parametrize("trick_room, enemy_speed, faster", [
+    (0, 100, False),   # a tie isn't a sure first move
+    (3, 100, False),   # nor under Trick Room
+    (3, 99, True),     # Trick Room: slower moves first
+    (3, 101, False),
+    (0, 101, True),
+])
+def test_ai_speed_check_ties(town_state, trick_room, enemy_speed, faster):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleWeather", b"\x00")
+        game.write("wTrickRoomCount", bytes((trick_room,)))
+        game.write("wBattleMonSpeed", (100).to_bytes(2, "big"))
+        game.write("wEnemyMonSpeed", enemy_speed.to_bytes(2, "big"))
+        call_rom_routine(game, "DoesAIOutSpeedPlayer")
+        assert bool(game.gb.register_file.F & 0x10) == faster

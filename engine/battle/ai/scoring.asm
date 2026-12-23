@@ -402,8 +402,12 @@ DoesAIOutSpeedPlayer:
 	jr nc, .no
 
 .speed_check
-; Return carry if enemy is faster than player.
+; Return carry if enemy is faster than player (slower under Trick Room: a
+; speed tie is never a sure thing either way).
 	push bc
+	ld a, [wTrickRoomCount]
+	and a
+	jr nz, .trick_room
 	ld a, [wEnemyMonSpeed + 1]
 	ld b, a
 	ld a, [wBattleMonSpeed + 1]
@@ -413,26 +417,25 @@ DoesAIOutSpeedPlayer:
 	ld a, [wBattleMonSpeed]
 	sbc b
 	pop bc
-	jr nc, .no
-.yes
-	ld a, [wTrickRoomCount]
-	and a
-	jr z, .doYes
-	xor a
 	ret
 
-.doYes
+.trick_room
+	ld a, [wBattleMonSpeed + 1]
+	ld b, a
+	ld a, [wEnemyMonSpeed + 1]
+	cp b
+	ld a, [wBattleMonSpeed]
+	ld b, a
+	ld a, [wEnemyMonSpeed]
+	sbc b
+	pop bc
+	ret
+
+.yes
 	scf
 	ret
 
 .no
-	ld a, [wTrickRoomCount]
-	and a
-	jr z, .doNo
-	scf
-	ret
-
-.doNo
 	xor a
 	ret
 
