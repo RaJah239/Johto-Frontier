@@ -2398,3 +2398,27 @@ def test_ai_protect_at_low_hp_needs_something_to_gain(town_state, item, encourag
         set_hp(game, "wEnemyMon", 40, 100)
     scores = {ai_layer_score(town_state, "AI_Smart_Protect", setup) for _ in range(4)}
     assert all((s < 0x32) == encouraged for s in scores), scores
+
+
+@pytest.mark.parametrize("player_move, score", [
+    (GROWL, 0x2E),     # at 1/4 HP, no threat: heal
+    (TACKLE, 0x36),    # slower, and its Tackle KOs before the heal
+])
+def test_ai_heal_not_into_a_ko_when_slower(town_state, player_move, score):
+    def setup(game):
+        # 20/999 HP: Tackle (Attack 200 vs Defense 20) KOs it but can't
+        # 2HKO it from full
+        set_hp(game, "wEnemyMon", 20, 999)
+        game.write("wEnemyMonItem", b"\x00")
+        game.write("wEnemyEvaLevel", b"\x07")
+        game.write("wEnemySubStatus5", b"\x00")
+        game.write("wTrickRoomCount", b"\x00")
+        game.write("wBattleWeather", b"\x00")
+        game.write("wBattleMonSpeed", (200).to_bytes(2, "big"))
+        game.write("wEnemyMonSpeed", (10).to_bytes(2, "big"))
+        game.write("wBattleMonAttack", (200).to_bytes(2, "big"))
+        game.write("wEnemyMonDefense", (20).to_bytes(2, "big"))
+        game.write("wEnemyMonType", bytes((NORMAL, NORMAL)))
+        game.write("wBattleMonMoves", [player_move, 0, 0, 0])
+        game.write("wBattleMonPP", b"\x10\x00\x00\x00")
+    assert ai_layer_score(town_state, "AI_Smart_Heal", setup, move=RECOVER) == score

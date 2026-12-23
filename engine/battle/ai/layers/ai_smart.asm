@@ -2059,7 +2059,7 @@ AI_Smart_Heal:
 	; If evasion boosted (+2 or more), be more willing to heal
 	ld a, [wEnemyEvaLevel]
 	cp BASE_STAT_LEVEL + 2
-	jr nc, .heal_below_half_max_HP
+	jmp nc, .heal_below_half_max_HP
 
 	; If player has Smeargle, just attack it
 	ld a, [wBattleMonSpecies]
@@ -2135,7 +2135,10 @@ AI_Smart_Heal:
 	jr .check_quarter_max_hp
 
 .player_moves_first
-	; Player moves first: if player can 2HKO, encourage heal
+	; Player moves first: if its hit knocks us out, the heal never comes
+	call CanPlayerKO
+	jr c, .discourage
+	; if player can 2HKO, encourage heal
 	call CanPlayer2HKO
 	jr c, .encourage
 
