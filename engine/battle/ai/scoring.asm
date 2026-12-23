@@ -1118,12 +1118,25 @@ CanAIKO:
 
 CanAIMoveKO:
 ; carry if the damaging move in wEnemyMoveStruct KOs the player's pokemon
-; on its lowest roll: only count KOs that are guaranteed
+; on its lowest roll: only count KOs that are guaranteed. A Focus Sash or
+; Sturdy at full HP only falls to a second hit.
 	push hl
 	push de
 	push bc
 	call AIDamageCalc
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_MULTI_HIT
+	jr z, .check_roll
+	cp EFFECT_POISON_MULTI_HIT
+	jr z, .check_roll
+	cp EFFECT_DOUBLE_FLINCH_HIT
+	jr z, .check_roll
+	call DoesPlayerHaveIntactFocusSashOrSturdy
+	ccf
+	jr nc, .done
+.check_roll
 	farcall AI_MinRollKOsPlayer
+.done
 	jmp PopBCDEHL
 
 ; return carry if the AI has a move that can 2HKO the player Pokemon from current HP

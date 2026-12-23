@@ -4,7 +4,7 @@ import pytest
 
 from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
 from harness import ROOT, SPECIES, Game
-from test_battle import (call_rom_routine, clear_player_guards, const_value, give_ot_backup,
+from test_battle import (ai_layer_score, call_rom_routine, clear_player_guards, const_value, give_ot_backup,
                          move_id, physical_player, safe_to_boost, set_hp, town_state)  # noqa: F401
 
 ITEMS, EFFECTS, TYPES = ("constants/item_constants.asm", "constants/move_effect_constants.asm",
@@ -383,3 +383,30 @@ def test_ai_ko_checks_skip_unusable_moves(battle, routine, side):
     for number, ko in ((0, False), (1, True)):
         battle.write(slot, [number])
         assert kos() == ko
+
+
+@pytest.mark.parametrize("spare, held, score", [
+    (0, "NO_ITEM", 0x32 - 5), (1, "NO_ITEM", 0x32), (0, "FOCUS_SASH", 0x32)])
+def test_ai_priority_hit_needs_a_sure_ko(town_state, spare, held, score):
+    # Faster than the player: only a KO makes it special.
+    def setup(game):
+        clear_player_guards(game)
+        level_fifty(game)
+        game.write("wEnemyMonSpeed", b"\0\xc8")
+        game.write("wBattleMonSpecies", [PLAIN])
+        game.write("wBattleMonMoves", [move_id("SPLASH"), 0, 0, 0])
+        lowest = estimate(game, ENEMY, "EXTREMESPEED") * 217 // 255
+        set_hp(game, "wBattleMon", lowest + spare, lowest + spare)
+        game.write("wBattleMonItem", [item(held)])
+    assert ai_layer_score(town_state, "AI_Smart_PriorityHit", setup,
+                          move=move_id("EXTREMESPEED")) == score
+
+
+@pytest.mark.parametrize("move, kos", [("TACKLE", False), ("ROCK_BLAST", True)])
+def test_ai_multi_hits_break_a_focus_sash(battle, move, kos):
+    level_fifty(battle)
+    no_moves_but(battle, ENEMY, move)
+    set_hp(battle, "wBattleMon", 5, 5)
+    battle.write("wBattleMonItem", [item("FOCUS_SASH")])
+    call_rom_routine(battle, "CanAIKO")
+    assert carry(battle) == kos

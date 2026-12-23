@@ -3453,17 +3453,7 @@ AI_Smart_PriorityHit:
 	jmp nz, AIDiscourageMove
 
 ; greatly encourage this move if it will ko the player
-	push hl
-	call AIDamageCalc
-	pop hl
-	ld a, [wCurDamage + 1]
-	ld c, a
-	ld a, [wCurDamage]
-	ld b, a
-	ld a, [wBattleMonHP + 1]
-	cp c
-	ld a, [wBattleMonHP]
-	sbc b
+	call CanAIMoveKO
 	jr nc, .noKO
 	dec [hl]
 	dec [hl]
