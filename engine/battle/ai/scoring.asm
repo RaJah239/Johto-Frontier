@@ -611,8 +611,11 @@ ShouldAIBoost:
 	cpmove FURY_DRIVE
 	jr z, .enemy_moves_first
 
-; if player moves first consider if they can 2HKO
+; if player moves first consider if they can 2HKO, or KO with a move that
+; doesn't work twice in a row (Hyper Beam, Explosion)
 	call CanPlayer2HKO
+	jr c, .decide_not_to_boost
+	call CanPlayerKO
 	jmp nc, .boost
 
 .decide_not_to_boost

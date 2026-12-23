@@ -686,3 +686,15 @@ def test_ai_does_not_count_on_rapid_spin_into_a_ghost(battle):
     assert clears()
     battle.write("wBattleMonType", bytes((type_id("GHOST"),) * 2))
     assert not clears()
+
+
+@pytest.mark.parametrize("move", ["HYPER_BEAM", "EXPLOSION"])
+def test_ai_does_not_boost_into_a_single_big_hit(battle, move):
+    deadly_player(battle)
+    no_moves_but(battle, PLAYER, move)
+    battle.write("wAIBoostMove", [0])
+    call_rom_routine(battle, "ShouldAIBoost", hl=battle.symbol("wEnemyAIMoveScores")[1])
+    assert not carry(battle)
+    set_hp(battle, "wEnemyMon", 999, 999)
+    call_rom_routine(battle, "ShouldAIBoost", hl=battle.symbol("wEnemyAIMoveScores")[1])
+    assert carry(battle)
