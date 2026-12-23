@@ -557,9 +557,7 @@ ShadowSneakDescription:
 	db   "Lets the user get"
 	line "in the first hit.@"
 
-ShellSmashDescription:
-	db   "Lowers defenses,"
-	line "raises offenses.@"
+
 
 TeleportDescription:
 	db   "Wild: Flee."
@@ -650,6 +648,7 @@ SwiftDescription:
 	db   "An attack that"
 	line "never misses.@"
 
+ShellSmashDescription:
 FuryDriveDescription:
 	db "Drop Defenses to"
 	line "Up Attack & Speed.@"
