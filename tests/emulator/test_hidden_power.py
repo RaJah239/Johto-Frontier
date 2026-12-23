@@ -100,8 +100,9 @@ def test_hidden_power_damage_uses_battle_struct_type(town_state, turn, hp_type):
         game.write("wEnemyMonDVs", b"\x00\x00")
         game.write("wBattleMonHiddenPowerType", bytes((hp_type if turn == 0 else FIRE,)))
         game.write("wEnemyMonHiddenPowerType", bytes((hp_type if turn == 1 else GRASS,)))
-        game.write("wPlayerMoveStructType", b"\x00")
-        game.write("wEnemyMoveStructType", b"\x00")
+        # Hidden Power's own type byte: special (its category stays)
+        game.write("wPlayerMoveStructType", bytes((SPECIAL,)))
+        game.write("wEnemyMoveStructType", bytes((SPECIAL,)))
         call_rom_routine(game, "HiddenPowerDamage")
         sym = "wPlayerMoveStructType" if turn == 0 else "wEnemyMoveStructType"
         assert game.read(sym)[0] == (hp_type | SPECIAL)
