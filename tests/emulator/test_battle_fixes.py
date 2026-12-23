@@ -909,3 +909,22 @@ def test_ai_matchup_switch_leaves_the_mark_to_the_switch(battle):
     call_rom_routine(battle, "AI_MatchupSwitch")
     assert carry(battle) and battle.read("wEnemySwitchMonIndex") == b"\x02"
     assert battle.read("wMSimJustSwitched") == b"\0"
+
+
+def test_ai_fallback_picker_keeps_the_active_types(battle):
+    give_ot_backup(battle, True)
+    battle.write("wOTPartySpecies", [PLAIN, SPECIES["PIKACHU"]])
+    stub(battle, "AI_MatchupPick", code=(0x06, 0xFF, RET))  # ld b, $ff
+    battle.write("wEnemyMonType", bytes((type_id("GHOST"), type_id("DARK"))))
+    call_rom_routine(battle, "FindForcedReplacementInOTParty")
+    assert battle.read("wEnemyMonType", 2) == bytes((type_id("GHOST"), type_id("DARK")))
+
+
+@pytest.mark.parametrize("move, counts", [("SURF", True), ("TOXIC", False)])
+def test_ai_fallback_picker_wants_attacks(battle, move, counts):
+    weak_to = {"SURF": "FIRE", "TOXIC": "GRASS"}[move]
+    battle.write("wBattleMonType", bytes((type_id(weak_to),) * 2))
+    battle.write("wOTPartyMon1Moves", [move_id(move), 0, 0, 0])
+    battle.write("wEnemyEffectivenessVsPlayerMons", [0])
+    call_rom_routine(battle, "LookUpTheEffectivenessOfEveryEnemyMove", bc=0)
+    assert bool(battle.read("wEnemyEffectivenessVsPlayerMons")[0] & 1) == counts

@@ -22,6 +22,12 @@ FindForcedReplacementInOTParty:
 	push af
 	ld a, [wTypeModifier]
 	push af
+	; (the types of the mon that's out: it loads the others')
+	ld a, [wEnemyMonType1]
+	ld b, a
+	ld a, [wEnemyMonType2]
+	ld c, a
+	push bc
 	ld hl, wEnemyMoveStruct
 	ld de, wSwitchInSavedEnemyMove
 	ld bc, MOVE_LENGTH
@@ -43,6 +49,11 @@ FindForcedReplacementInOTParty:
 	ld bc, MOVE_LENGTH
 	call CopyBytes
 	pop bc
+	pop de
+	ld a, d
+	ld [wEnemyMonType1], a
+	ld a, e
+	ld [wEnemyMonType2], a
 	pop af
 	ld [wTypeModifier], a
 	pop af
@@ -144,6 +155,9 @@ LookUpTheEffectivenessOfEveryEnemyMove:
 	pop bc
 	pop de
 	pop hl
+	ld a, [wEnemyMoveStruct + MOVE_POWER]
+	and a
+	jr z, .loop ; a status move
 	ld a, [wTypeMatchup]
 	cp EFFECTIVE + 1
 	jr c, .loop
@@ -189,6 +203,9 @@ AreThePlayerMonMovesEffectiveAgainstOTMon:
 	callfar BattleCheckTypeMatchup ; consider type matchup
 	pop de
 	pop hl
+	ld a, [wPlayerMoveStruct + MOVE_POWER]
+	and a
+	jr z, .checkmove ; a status move
 	ld a, [wTypeMatchup]
 	cp EFFECTIVE + 1
 	jr c, .checkmove
