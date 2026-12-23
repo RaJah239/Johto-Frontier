@@ -167,7 +167,15 @@ AI_PlanSwitch::
 
 .smart_switch
 	; AI_Smart_Switch asked for a switch: only where AI_TrySwitch would make
-	; it (not trapped, not set up, another mon left)
+	; it (not trapped, not set up, another mon left), and not when the move
+	; choice found a move that wins against this mon
+	ld a, [wMSimMoveWinsVs]
+	and a
+	jr z, .no_winning_move
+	ld hl, wBattleMonSpecies
+	cp [hl]
+	jr z, .smart_stay
+.no_winning_move
 	call IsEnemyTrapped
 	jr c, .smart_stay
 	call IsEnemyStayInMon
@@ -194,6 +202,8 @@ AI_PlanSwitch::
 	inc b
 	ld a, b
 	ld [wEnemySwitchMonIndex], a
+	call AI_SwitchBackLoop
+	jr c, .smart_stay
 	xor a
 	ld [wEnemyIsSwitching], a ; (AI_Switch sets it again when it switches)
 	jr .would_switch

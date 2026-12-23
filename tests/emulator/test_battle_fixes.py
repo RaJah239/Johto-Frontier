@@ -757,3 +757,132 @@ def test_sim_knows_shell_smash(battle):
     bank = battle.symbol("MSim_BoostEntry")[0]
     hl = battle.gb.register_file.HL
     assert [battle.gb.memory[bank, hl + i] for i in range(5)] == [2, 0xFF, 2, 2, 0xFF]
+
+
+def plan_smart_switch(game):
+    """AI_PlanSwitch after AI_Smart_Switch asked for a switch: is it made?"""
+    give_ot_backup(game, True)
+    stub(game, "IsEnemyTrapped", "IsEnemyStayInMon", code=(XOR_A, RET))
+    stub(game, "AI_PivotInsteadOfSwitch", "AI_FindTeleportSlot", code=(XOR_A, RET))
+    stub(game, "FindForcedReplacementInOTParty", code=(0x06, 1, RET))  # ld b, 1
+    game.write("wBattleMode", b"\x02")
+    game.write("wEnemyIsSwitching", b"\x01")
+    call_rom_routine(game, "AI_PlanSwitch")
+    return game.read("wAITeleportPlan")[0] == const_value("constants/battle_constants.asm", "AI_TELEPORT_PLAN_SWITCH")
+
+
+@pytest.mark.parametrize("wins_vs, switches", [(None, True), ("another", True), ("this", False)])
+def test_ai_smart_switch_stays_in_with_a_winning_move(battle, wins_vs, switches):
+    battle.write("wAISwitchedTo", [0xFF])
+    mon = battle.read_raw("wBattleMonSpecies", 1)[0]
+    battle.write_raw("wMSimMoveWinsVs", bytes(({None: 0, "another": mon ^ 1, "this": mon}[wins_vs],)))
+    assert plan_smart_switch(battle) == switches
+
+
+@pytest.mark.parametrize("came_from, switches", [(1, False), (2, True)])
+def test_ai_smart_switch_does_not_go_back_and_forth(battle, came_from, switches):
+    battle.write("wMSimMoveWinsVs", [0])
+    battle.write("wAISwitchedTo", [0])
+    battle.write_raw("wAISwitchedVs", battle.read_raw("wBattleMonSpecies", 1))
+    battle.write("wAISwitchedFrom", [came_from])
+    assert plan_smart_switch(battle) == switches
+
+
+def test_ai_switch_marks_the_new_mon(battle):
+    stub(battle, "PursuitSwitch", "PrintText", "RegeneratorShowEnemy", "NewEnemyMonStatus", "ResetEnemyStatLevels",
+         "EnemySwitch", "ResetBattleParticipants", code=(XOR_A, RET))
+    battle.write("wMSimJustSwitched", [0])
+    call_rom_routine(battle, "AI_Switch")
+    assert battle.read("wMSimJustSwitched") == b"\x01"
+
+
+def test_ai_matchup_switch_leaves_the_mark_to_the_switch(battle):
+    # Its plan can still be called off (AI_SwitchBackLoop, a pivot move).
+    give_ot_backup(battle, True)
+    battle.write("wBattleMode", b"\x02")
+    battle.write("wMSimJustSwitched", [0])
+    battle.write("wMSimMoveWinsVs", [0])
+    battle.write("wMSimBestIndex", [1])
+    battle.write("wMSimBestTaken", [0])
+    stub(battle, "MSim_SetupActiveCached", "MSim_RunBest", "MSim_SlowPivot", "MSim_FindBest",
+         "MSim_SacrificeForWinner", "MSim_EagerSwitch", "AI_SwitchStayChance", code=(XOR_A, RET))
+    call_rom_routine(battle, "AI_MatchupSwitch")
+    assert carry(battle) and battle.read("wEnemySwitchMonIndex") == b"\x02"
+    assert battle.read("wMSimJustSwitched") == b"\0"
+
+
+def test_ai_fallback_picker_keeps_the_active_types(battle):
+    give_ot_backup(battle, True)
+    battle.write("wOTPartySpecies", [PLAIN, SPECIES["PIKACHU"]])
+    stub(battle, "AI_MatchupPick", code=(0x06, 0xFF, RET))  # ld b, $ff
+    battle.write("wEnemyMonType", bytes((type_id("GHOST"), type_id("DARK"))))
+    call_rom_routine(battle, "FindForcedReplacementInOTParty")
+    assert battle.read("wEnemyMonType", 2) == bytes((type_id("GHOST"), type_id("DARK")))
+
+
+@pytest.mark.parametrize("move, counts", [("SURF", True), ("TOXIC", False)])
+def test_ai_fallback_picker_wants_attacks(battle, move, counts):
+    weak_to = {"SURF": "FIRE", "TOXIC": "GRASS"}[move]
+    battle.write("wBattleMonType", bytes((type_id(weak_to),) * 2))
+    battle.write("wOTPartyMon1Moves", [move_id(move), 0, 0, 0])
+    battle.write("wEnemyEffectivenessVsPlayerMons", [0])
+    call_rom_routine(battle, "LookUpTheEffectivenessOfEveryEnemyMove", bc=0)
+    assert bool(battle.read("wEnemyEffectivenessVsPlayerMons")[0] & 1) == counts
+
+
+@pytest.mark.parametrize("move, switches", [("SPLASH", True), ("SURF", False)])
+def test_ai_switches_out_of_a_locked_status_move(battle, move, switches):
+    harmless_player(battle)
+    battle.write("wBattleMonType", bytes((type_id("NORMAL"),) * 2))
+    give_ot_backup(battle, True)
+    stub(battle, "IsEnemyTrapped", "IsEnemyStayInMon", "AI_LockedMoveWalled", code=(XOR_A, RET))
+    no_moves_but(battle, ENEMY, move)
+    battle.write("wCurEnemyMove", [move_id(move)])
+    battle.write("wCurEnemyMoveNum", [0])
+    battle.write("wEnemyIsSwitching", [0])
+    battle.write("wEnemySubStatus5", bytes((1 << const_value(BATTLE, "SUBSTATUS_ENCORED"),)))
+    call_rom_routine(battle, "AI_Smart_Switch")
+    assert bool(battle.read("wEnemyIsSwitching")[0]) == switches
+
+
+@pytest.mark.parametrize("hp, found", [(0, 0xFF), (10, 0xFF), (11, 1), (80, 1)])
+def test_ai_expects_a_healthy_switch_in(battle, hp, found):
+    battle.write("wPartyCount", [2])
+    battle.write("wCurBattleMon", [0])
+    battle.write("wAIPlayerSeenMons", [0b11])
+    battle.write("wPartySpecies", [PLAIN, PLAIN])
+    battle.write("wPartyMon2HP", bytes((0, hp, 0, 80)))
+    battle.write("wAIPredictMoves", [1])
+    no_moves_but(battle, ENEMY, "TACKLE")
+    battle.write("hBattleTurn", [1])
+    call_rom_routine(battle, "AI_FindSwitchIn")
+    assert battle.gb.register_file.E == found
+
+
+def plan_smart_switch(game):
+    """AI_PlanSwitch after AI_Smart_Switch asked for a switch: is it made?"""
+    give_ot_backup(game, True)
+    stub(game, "IsEnemyTrapped", "IsEnemyStayInMon", code=(XOR_A, RET))
+    stub(game, "AI_PivotInsteadOfSwitch", "AI_FindTeleportSlot", code=(XOR_A, RET))
+    stub(game, "FindForcedReplacementInOTParty", code=(0x06, 1, RET))  # ld b, 1
+    game.write("wBattleMode", b"\x02")
+    game.write("wEnemyIsSwitching", b"\x01")
+    call_rom_routine(game, "AI_PlanSwitch")
+    return game.read("wAITeleportPlan")[0] == const_value("constants/battle_constants.asm", "AI_TELEPORT_PLAN_SWITCH")
+
+
+@pytest.mark.parametrize("wins_vs, switches", [(None, True), ("another", True), ("this", False)])
+def test_ai_smart_switch_stays_in_with_a_winning_move(battle, wins_vs, switches):
+    battle.write("wAISwitchedTo", [0xFF])
+    mon = battle.read_raw("wBattleMonSpecies", 1)[0]
+    battle.write_raw("wMSimMoveWinsVs", bytes(({None: 0, "another": mon ^ 1, "this": mon}[wins_vs],)))
+    assert plan_smart_switch(battle) == switches
+
+
+@pytest.mark.parametrize("came_from, switches", [(1, False), (2, True)])
+def test_ai_smart_switch_does_not_go_back_and_forth(battle, came_from, switches):
+    battle.write("wMSimMoveWinsVs", [0])
+    battle.write("wAISwitchedTo", [0])
+    battle.write_raw("wAISwitchedVs", battle.read_raw("wBattleMonSpecies", 1))
+    battle.write("wAISwitchedFrom", [came_from])
+    assert plan_smart_switch(battle) == switches
