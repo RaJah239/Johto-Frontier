@@ -2300,3 +2300,22 @@ def test_ai_counter_scoring_leaves_battle_rng_alone(town_state, routine):
         game.gb.hook_register(*game.symbol("BattleRandom"), lambda _: calls.append(1), None)
     ai_layer_score(town_state, routine, setup)
     assert not calls
+
+
+@pytest.mark.parametrize("move, player_type, score", [
+    ("POISONPOWDER", STEEL, 0x32 + 20),
+    ("POISONPOWDER", 0x03, 0x32 + 20),            # Poison type
+    ("POISONPOWDER", NORMAL, 0x32),
+    ("WILL_O_WISP", FIRE, 0x32 + 20),
+    ("WILL_O_WISP", NORMAL, 0x32),
+])
+def test_ai_basic_status_type_immunities(town_state, move, player_type, score):
+    def setup(game):
+        clear_player_guards(game)
+        game.write("wBattleMonType", bytes((player_type, player_type)))
+        game.write("wBattleMonStatus", b"\x00")
+        game.write("wEnemyTauntCount", b"\x00")
+        game.write("wEnemyMonItem", b"\x00")
+        game.write("wEnemySubStatus5", b"\x00")
+        game.write("wEnemyMonMoves", [move_id(move), 0, 0, 0])
+    assert ai_layer_score(town_state, "AI_Basic", setup) == score

@@ -157,9 +157,37 @@ AI_Basic:
 	pop bc
 	pop de
 	pop hl
-	jr nc, .check_sub ; if not skip following
+	jmp nc, .check_sub ; if not skip following
 
+; Poison and Steel types can't be poisoned, nor Fire types burned
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_POISON
+	jr z, .poison
+	cp EFFECT_TOXIC
+	jr nz, .not_poison
+.poison
+	ld a, [wBattleMonType1]
+	cp POISON
+	jmp z, .discourage
+	cp STEEL
+	jmp z, .discourage
+	ld a, [wBattleMonType2]
+	cp POISON
+	jmp z, .discourage
+	cp STEEL
+	jmp z, .discourage
+	jr .not_paralyze
+.not_poison
+	cp EFFECT_BURN
+	jr nz, .not_burn
+	ld a, [wBattleMonType1]
+	cp FIRE
+	jmp z, .discourage
+	ld a, [wBattleMonType2]
+	cp FIRE
+	jmp z, .discourage
+	jr .not_paralyze
+.not_burn
 	cp EFFECT_PARALYZE
 	jr nz, .not_paralyze
 	ld a, [wBattleMonType1]
