@@ -604,3 +604,26 @@ def test_ai_sash_holder_does_not_help_the_player_with_weather(battle, routine, m
     battle.write("wBattleMonSpecies", [SPECIES["PIKACHU"]])
     give_ability(battle, ability, SPECIES["PIKACHU"])
     assert score(battle, routine, move) > 0x32
+
+
+def player_has_a_backup(game):
+    stub(game, "AICheckLastPlayerMon", code=(0xF6, 1, RET))  # or 1: nz
+
+
+def test_ai_evasion_and_hazards_not_into_a_knockout(battle):
+    player_has_a_backup(battle)
+    for routine, move in (("AI_Smart_EvasionUp", "DOUBLE_TEAM"), ("AI_Smart_Spikes", "SPIKES")):
+        harmless_player(battle)
+        assert score(battle, routine, move) < 0x32, move
+        deadly_player(battle)
+        assert score(battle, routine, move) > 0x32, move
+    # it gets them up first
+    battle.write("wEnemyMonSpeed", b"\x01\0")
+    assert score(battle, "AI_Smart_Spikes", "SPIKES") < 0x32
+
+
+def test_ai_hazards_neutral_into_a_spinner(battle):
+    player_has_a_backup(battle)
+    harmless_player(battle)
+    no_moves_but(battle, PLAYER, "RAPID_SPIN")
+    assert score(battle, "AI_Smart_Spikes", "SPIKES") == 0x32

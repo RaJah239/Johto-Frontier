@@ -950,19 +950,26 @@ AI_Smart_Spikes:
 	; fallthrough
 
 AI_Smart_Hazards:
-; Don't use if player has Rapid Spin or Defog
-	ld b, EFFECT_RAPID_SPIN
-	call PlayerHasMoveEffect
-	jmp c, StandardDiscourage
-	ld b, EFFECT_DEFOG
-	call PlayerHasMoveEffect
-	jmp c, StandardDiscourage
-
 ; don't use if player has only one pokemon left
 	push hl
 	call AICheckLastPlayerMon
 	pop hl
 	jmp z, StandardDiscourage
+
+; nor if it would be knocked out first
+	call DoesAIOutSpeedPlayer
+	jr c, .in_time
+	call CanPlayerKO
+	jmp c, StandardDiscourage
+
+.in_time
+; no hurry if the player's mon has Rapid Spin or Defog (it costs it a turn)
+	ld b, EFFECT_RAPID_SPIN
+	call PlayerHasMoveEffect
+	ret c
+	ld b, EFFECT_DEFOG
+	call PlayerHasMoveEffect
+	ret c
 
 ; use otherwise
 	jmp DoIt
@@ -1810,6 +1817,10 @@ AI_Smart_Explosion:
 	ret
 
 AI_Smart_EvasionUp:
+; not into a knockout
+	call CanPlayerKO
+	jr c, .discourage
+
 ; encourage to +4 and discourage after
 	ld a, [wEnemyEvaLevel]
 	cp BASE_STAT_LEVEL + 4
