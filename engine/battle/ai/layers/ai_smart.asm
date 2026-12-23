@@ -4257,19 +4257,42 @@ AI_Smart_Trick:
 	newfarcall IsUnburdenSpecies
 	jmp c, DoIt
 .not_unburden
-; encourage using the move when the enemy has any of these items held
+; encourage using the move when the enemy has any of these items held, but
+; not for another one of them
+	ld a, [wBattleMonItem]
+	call .IsBurden
+	jmp c, StandardDiscourage
 	ld a, [wEnemyMonItem]
-	cp CHOICE_BAND
-	jmp z, DoIt
-	cp CHOICE_SPECS
-	jmp z, DoIt
-	cp CHOICE_SCARF
-	jmp z, DoIt
+	call .IsBurden
+	jmp nc, StandardDiscourage
+; an Orb does nothing to a mon with a status
 	cp FLAME_ORB
-	jmp z, DoIt
+	jr z, .orb
 	cp TOXIC_ORB
-	jmp z, DoIt
-	jmp StandardDiscourage
+	jmp nz, DoIt
+.orb
+	ld a, [wBattleMonStatus]
+	and a
+	jmp nz, StandardDiscourage
+	jmp DoIt
+
+.IsBurden:
+; Carry if item a is a Choice item or a status Orb. Preserves a.
+	cp CHOICE_BAND
+	jr z, .burden
+	cp CHOICE_SPECS
+	jr z, .burden
+	cp CHOICE_SCARF
+	jr z, .burden
+	cp FLAME_ORB
+	jr z, .burden
+	cp TOXIC_ORB
+	jr z, .burden
+	and a
+	ret
+.burden
+	scf
+	ret
 
 AI_Smart_Attract:
 ; 90% chance to encourage this move during the first turn of player's Pokemon.

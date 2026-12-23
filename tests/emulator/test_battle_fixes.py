@@ -627,3 +627,14 @@ def test_ai_hazards_neutral_into_a_spinner(battle):
     harmless_player(battle)
     no_moves_but(battle, PLAYER, "RAPID_SPIN")
     assert score(battle, "AI_Smart_Spikes", "SPIKES") == 0x32
+
+
+@pytest.mark.parametrize("own, players, status, wanted", [
+    ("CHOICE_BAND", "NO_ITEM", 0, True), ("CHOICE_BAND", "CHOICE_SCARF", 0, False), ("CHOICE_BAND", "TOXIC_ORB", 0, False),
+    ("FLAME_ORB", "NO_ITEM", 0, True), ("FLAME_ORB", "NO_ITEM", 0x40, False), ("CHOICE_BAND", "NO_ITEM", 0x40, True),
+    ("LIFE_ORB", "NO_ITEM", 0, False)])
+def test_ai_trick_considers_both_items(battle, own, players, status, wanted):
+    battle.write("wEnemyMonItem", [item(own)])
+    battle.write("wBattleMonItem", [item(players)])
+    battle.write("wBattleMonStatus", [status])
+    assert (score(battle, "AI_Smart_Trick", "TRICK") < 0x32) == wanted
