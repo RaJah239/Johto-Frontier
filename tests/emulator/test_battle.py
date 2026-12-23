@@ -2440,3 +2440,21 @@ def test_ai_player_ko_check_counts_fixed_damage(town_state, move, hp, ko):
         set_hp(game, "wEnemyMon", hp, 999)
         call_rom_routine(game, "CanPlayerKO")
         assert bool(game.gb.register_file.F & 0x10) == ko
+
+
+@pytest.mark.parametrize("move, weather, ko", [
+    ("EXPLOSION", 0, True),       # it faints too, but the AI's mon goes down
+    ("SOLARBEAM", 0, False),      # charges first
+    ("SOLARBEAM", 2, True),       # WEATHER_SUN: hits this turn
+])
+def test_ai_player_ko_check_one_turn_moves(town_state, move, weather, ko):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleWeather", bytes((weather,)))
+        game.write("wPlayerSubStatus3", b"\x00")
+        game.write("wEnemyMonType", bytes((NORMAL, NORMAL)))
+        game.write("wBattleMonMoves", [move_id(move), 0, 0, 0])
+        set_hp(game, "wEnemyMon", 1, 999)
+        call_rom_routine(game, "CanPlayerKO")
+        assert bool(game.gb.register_file.F & 0x10) == ko

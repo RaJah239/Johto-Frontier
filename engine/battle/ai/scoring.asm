@@ -833,12 +833,18 @@ CanPlayerKO:
 	pop hl
 	jr c, .loop_player_KO_moves
 
-; skip moves that can't be used on consecutive turns, except hyper beam
+; one hit is all it takes: Explosion counts, and Solar Beam does in sun or
+; once charged
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
-	cp EFFECT_EXPLOSION
-	jr z, .loop_player_KO_moves
 	cp EFFECT_SOLARBEAM
+	jr nz, .ko
+	ld a, [wBattleWeather]
+	cp WEATHER_SUN
+	jr z, .ko
+	ld a, [wPlayerSubStatus3]
+	bit SUBSTATUS_CHARGED, a
 	jr z, .loop_player_KO_moves
+.ko
 	scf
 	ret
 
