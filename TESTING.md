@@ -79,7 +79,9 @@ moves) and calls `SkipEvolutions`, `CheckHowToEvolve`, `GetPreEvolution`, `FillM
 level-up move checks and `GetRemindableMoves` against it, and the egg move lists through
 `GetEggMove` and `GetRemindableEggMoves`. `test_16bit_tmhm.py` checks the TM/HM/tutor list through
 `GetTMHMMove`, `FindTMHMMove`, `CanLearnTMHMMove` (against `wBaseTMHM`) and egg TM inheritance. `test_16bit_battle_anims.py` calls
-`GetBattleAnimEntry` for every move and special animation ID (-1 down) and checks the script it points at. `test_16bit_dex_order.py` runs
+`GetBattleAnimEntry` for every move and special animation ID (-1 down) and checks the script it points at. `test_battle_anim_tiles.py`
+walks every battle animation script (no emulation), tracking the sprite tiles each gfx load fills, and checks each `anim_obj` finds its gfx loaded and
+draws only loaded tiles of its base frameset, plus the `anim_obj_gfx` counts against the built `.2bpp` files and `BATTLE_BALL_TILES` against every ball. `test_16bit_dex_order.py` runs
 `Pokedex_OrderMonsByMode` in each mode against the dex order tables, with all and some mons seen. `test_16bit_script_species.py` calls the script command handlers that take a
 16-bit species or move (`setmonval`, `setmoveval`, `loadwildmon`, `checkpoke`, `checkpokelevel`, `getmonname`). `test_16bit_npc_trades.py` checks `GetTradeAttr`, `GetTradeMonNames`, `DoNPCTrade`
 and the Pokedex trade check and page against the parsed NPC trade table. `test_16bit_event_mons.py` checks the Pokedex casino, event and gift
