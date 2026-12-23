@@ -616,6 +616,7 @@ ENDC
 	predef NewPokedexEntry
 
 .skip_pokedex
+	farcall DexTracker_EndChain
 	ld a, [wBattleType]
 	cp BATTLETYPE_CONTEST
 	jmp z, .catch_bug_contest_mon

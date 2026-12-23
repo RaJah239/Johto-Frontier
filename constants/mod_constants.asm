@@ -26,5 +26,5 @@ DEF MAX_MOD_SLOTS EQU 4 ; all open from the start
 
 ; The Dex Tracker's chain (wDexTrackerSpecies, wDexTrackerChain): each wild KO of
 ; the chained species adds 1, up to DEX_TRACKER_MAX_CHAIN; a KO of another species
-; starts a new chain at 1. Unequipping the mod ends the chain.
+; starts a new chain at 1. Catching a wild mon or unequipping the mod ends the chain.
 DEF DEX_TRACKER_MAX_CHAIN EQU 50

@@ -1,6 +1,6 @@
 """The Dex Tracker mod: wild KOs of one species chain up its shiny odds, from
 1/4096 to 1/256 at 50 KOs (1/128 with the Shiny Charm). A KO of another species
-starts a new chain; unequipping the mod ends it. The start menu shows the chain
+starts a new chain; catching a wild mon or unequipping the mod ends it. The start menu shows the chain
 above the day and time box: the species' mini, its KOs ("Max" at 50) and a bar."""
 
 import pytest
@@ -157,6 +157,32 @@ def test_a_real_wild_ko_starts_a_chain(town_state):
         game.until(lambda: "DexTrackerKO" in game.hits, limit=5000, button="a")
         game.tick(2)
         assert chain(game) == (species, 1)
+
+
+@pytest.mark.parametrize("same", [False, True], ids=["other-species", "chained-species"])
+def test_catching_ends_the_chain(town_state, same):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wModSlots", bytes((TRACKER, 0, 0)))
+        game.write("wNumBalls", b"\x01")
+        game.write("wBalls", bytes((1, 1, 0xFF)))  # one Master Ball
+        initial_party_count = game.read("wPartyCount")[0]
+        game.hook("BattlePack.BallsPocketMenu")
+        game.hook("PokeBallEffect.ThrowBallAnim")
+        start_wild_battle(game)
+        wild = game.read("wTempEnemyMonSpecies")[0]
+        chained = wild if same else (GYARADOS if wild != GYARADOS else MAGIKARP)
+        set_chain(game, chained, 23)
+        game.write("wEnemyMonHP", b"\x00\x01")
+        game.press("right", MENU_PRESS_FRAMES, 30)  # Pack
+        game.press("a", MENU_PRESS_FRAMES, 30)
+        game.until(lambda: "BattlePack.BallsPocketMenu" in game.hits, limit=2000)
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Master Ball
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Use
+        game.until(lambda: "PokeBallEffect.ThrowBallAnim" in game.hits, limit=2000, button="a")
+        game.until(lambda: game.read("wPartyCount")[0] > initial_party_count, limit=5000, button="a")
+        game.until(lambda: game.read("wBattleMode") == b"\x00", limit=6000, button="b")
+        assert chain(game) == (0, 0)
 
 
 def test_chain_compares_the_whole_index(town_state):

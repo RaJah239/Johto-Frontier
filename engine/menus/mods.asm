@@ -726,6 +726,10 @@ DexTracker_EndIfUnequipped:
 	ld a, MOD_DEX_TRACKER
 	call CheckMod
 	ret nz
+	; fallthrough
+
+DexTracker_EndChain::
+; Catching a wild Pokemon ends the chain too.
 	xor a
 	ld [wDexTrackerSpecies], a
 	ld [wDexTrackerSpecies + 1], a

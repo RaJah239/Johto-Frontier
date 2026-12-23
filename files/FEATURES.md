@@ -109,7 +109,8 @@ The Dex Tracker mod rewards hunting one species. While it's equipped, each wild 
 - The odds climb a little with every KO, from 1 in 4096 up to 1 in 256 at 50 KOs. The chain stops counting at 50
 - The Shiny Charm doubles every step of the boost, so a full chain with both equipped gives 1 in 128
 - Wild Pokepics use the chain too, so the picture and the battle agree
-- These don't break the chain: catching a Pokémon, running from a wild battle, changing area, saving, healing, Trainer battles and finding a shiny
+- Catching a wild Pokémon ends the chain, whatever its species
+- These don't break the chain: running from a wild battle, changing area, saving, healing, Trainer battles and finding a shiny
 - Moving the Dex Tracker to another mod slot keeps the chain. Unequipping it ends the chain
 
 | Chain | Without Shiny Charm | With Shiny Charm |
