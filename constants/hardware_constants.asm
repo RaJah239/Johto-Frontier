@@ -10,6 +10,10 @@ DEF MBC3SRamBank   EQU $4000
 DEF MBC3LatchClock EQU $6000
 DEF MBC3RTC        EQU $a000
 
+; MBC30: an MBC3 with an 8-bit ROM bank register. The word at the start of
+; bank $ff, which a 7-bit register reads from bank $7f (see CheckMBC30)
+DEF MBC30_MARKER EQU $30cb
+
 DEF SRAM_DISABLE EQU $00
 DEF SRAM_ENABLE  EQU $0a
 

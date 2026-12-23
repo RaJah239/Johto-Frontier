@@ -27,7 +27,7 @@ make test
 ```
 
 This command builds `johtofrontier.gbc` and its matching `.sym` file,
-checks the actual 2 MiB MBC3 ROM with `tests/emulator/probe.py`, then runs every
+checks the actual 4 MiB MBC30 ROM with `tests/emulator/probe.py`, then runs every
 `test_*.py` in `tests/emulator` (the full suite; new test files need no
 registration). pytest-xdist runs it on every core, each test file on one worker
 (about 14 minutes on 4 cores, 47 serially); `make test TEST_JOBS=0` runs it
@@ -470,13 +470,22 @@ it for three seeded arrivals. It verifies distinct trainer selection, sprite
 loading timing, and arrival animation timing; it passed three arrivals at 143
 frames each on revision `e45eabdf2`.
 
+## 4 MB ROM
+
+`tests/emulator/test_mbc30.py` (part of `make test`) checks both ROMs' headers, a far
+call into bank $85, and the startup check (`CheckMBC30`). It breaks the ROM the way an
+emulator without an MBC30 does (bank numbers cut to 7 bits, and a plain 2 MB MBC3) and
+checks that the message is on screen, the title is never reached and the save is
+untouched. It only runs in PyBoy: try the ROM by hand in other emulators.
+
 ## Custom team book
 
 `tests/emulator/test_custom_teams.py` (part of `make test-regression`) drives
 Dueling Book in `BattlePlazaRaJaHouse` through the real menus. It checks:
 registering stores species, item, moves and DVs per Pokémon (Eggs skipped);
-teams survive party changes and a cartridge export/reload; all six slots stay
-separate; level-50 opponents with level-derived EVs; empty/corrupt slots refuse
+teams survive party changes and a cartridge export/reload; all 30 slots stay
+separate, clear of the rest of the save and of new Hall of Fame entries; the list
+scrolls to slots 9, 10, 22 and 30 with the right number and name; level-50 opponents with level-derived EVs; empty/corrupt slots refuse
 to battle; a lost battle causes no whiteout and restores party items,
 happiness and HP; a won battle gives no EXP, money or Tower progress; the
 opponent's held item returns for the next fight.

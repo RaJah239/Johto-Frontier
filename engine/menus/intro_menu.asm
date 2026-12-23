@@ -1193,6 +1193,7 @@ CopyrightString:
 	db "@"
 
 GameInit::
+	farcall CheckMBC30 ; before anything in banks $80-$ff
 	farcall TryLoadSaveData
 	call ClearWindowData
 	call ClearBGPalettes

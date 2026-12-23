@@ -291,6 +291,7 @@ ROMX $74
 	"Pokedex Entries 193-251"
 ROMX $75
 	"The End"
+	"MBC30 Check"
 ROMX $76
 	"Base Data"
 ROMX $77
@@ -316,6 +317,10 @@ ROMX $7e
 	"Move Animations"
 ROMX $7f
 	"Battle Core"
+; Banks $80-$ff need an MBC30 (see engine/movie/mbc30_check.asm), and hold no
+; farjp or newfarcall targets (see macros/farcall.asm). $80-$fe are free.
+ROMX $ff
+	"MBC30 Marker"
 WRAM0
 	"Stack"
 	"Audio RAM"

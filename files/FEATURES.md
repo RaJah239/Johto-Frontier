@@ -96,6 +96,7 @@
  - The Shiny Ball, the Red Gyarados at Lake of Rage and the other forced shinies still work
  - Special trainers can have an all-shiny team
  - The Dueling Book holds 30 teams
+ - 4 MB ROM with a real time clock (MBC30): emulators and flashcarts that can't run it show a message at startup
  - Dueling Book teams remember which Pokémon are shiny
  - Shiny Unown keep their letter
 

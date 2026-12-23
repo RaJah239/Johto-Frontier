@@ -10,13 +10,17 @@ MACRO farcall ; bank, address
 	rst FarCall
 ENDM
 
+; BetterFarCall takes bit 7 of the bank as "jump, don't return" (farjp), so its
+; targets must be in banks $00-$7f. farcall, callfar and homecall reach any bank.
 MACRO newfarcall ; bank, address
+	assert BANK(\1) < $80, "newfarcall target is past bank $7f: use farcall"
 	; We can't replace previous farcalls because it breaks saves...
 	rst BetterFarCall
 	dbw BANK(\1), \1
 ENDM
 
 MACRO farjp
+	assert BANK(\1) < $80, "farjp target is past bank $7f: use farcall and ret"
 	rst BetterFarCall
 	dbw BANK(\1) | $80, \1
 ENDM
