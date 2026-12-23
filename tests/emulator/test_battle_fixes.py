@@ -198,3 +198,28 @@ def test_trick_only_ends_choice_locks(battle, count, kept):
     for side in ("Player", "Enemy"):
         assert bool(battle.read(f"w{side}SubStatus5")[0] & 0x10) == kept
         assert battle.read(f"w{side}TauntCount") == b"\x02"
+
+
+@pytest.mark.parametrize("who, status, foe_speed, announced", [
+    ("Enemy", 0, 7, True), ("Enemy", 0x40, 7, False), ("Enemy", 0, 9, False),
+    ("Player", 0, 7, True), ("Player", 0x40, 7, False), ("Player", 0, 9, False)])
+def test_quick_draw_only_shown_when_it_moves_first(battle, who, status, foe_speed, announced):
+    foe = "Player" if who == "Enemy" else "Enemy"
+    mon, other = ("wEnemyMon", "wBattleMon") if who == "Enemy" else ("wBattleMon", "wEnemyMon")
+    give_ability(battle, "QuickDrawPokemon", PLAIN)
+    battle.write(f"{other}Species", [SPECIES["ABRA"]])
+    stub(battle, "BattleRandom", code=(XOR_A, RET))
+    stub(battle, "ShowAbilityPopup", code=(0xA7, RET))  # and a: not suppressed
+    stub(battle, "StdBattleTextbox")
+    shown = []
+    battle.gb.hook_register(*battle.symbol("ShowAbilityPopup"), lambda _: shown.append(1), None)
+    battle.write(f"{mon}Status", bytes((status,)))
+    battle.write(f"w{foe}SpdLevel", bytes((foe_speed,)))
+    battle.write(f"{mon}Speed", b"\0\x0a")
+    battle.write(f"{other}Speed", b"\0\xc8")
+    battle.write("wBattlePlayerAction", b"\0")
+    for name in ("wCurPlayerMove", "wCurEnemyMove"):
+        battle.write(name, [move_id("TACKLE")])
+    call_rom_routine(battle, "DetermineMoveOrder")
+    assert bool(shown) == announced
+    assert carry(battle) == ((who == "Player") == announced)  # carry: the player is first

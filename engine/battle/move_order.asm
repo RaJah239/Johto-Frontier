@@ -217,7 +217,7 @@ DetermineMoveOrder:
     ld a, [wBattleMonSpecies]
 	ld hl, SwiftSwimPokemon
 	call IsInAbilityList
-	jmp c, .continue
+	jr c, .continue
     jr .SimulateEnemyDoubleSpeed
 
 .check_other_player_sun
@@ -248,6 +248,8 @@ DetermineMoveOrder:
 ; in which case compare speed as normal
 
 .SimulateEnemyQuickDrawDoubleSpeed
+	call .EnemySpeedCanDouble
+	jr nc, .continue
 	call BattleRandom
 	cp 33 percent + 1
 	jr nc, .continue ; it goes first 1/3 of the time
@@ -259,24 +261,20 @@ DetermineMoveOrder:
 
 	ld hl, BattleText_QuickDraw
 	call StdBattleTextbox
+	jr .enemy_first
 
 .SimulateEnemyDoubleSpeed
-	ld a, [wEnemyMonStatus]
-	and 1 << PAR
-	jr nz, .continue
-	ld a, [wPlayerSpdLevel]
-	cp BASE_STAT_LEVEL + 2
-	jr nc, .continue
-	ld a, [wEnemySpdLevel]
-	cp BASE_STAT_LEVEL - 1
-	jr c, .continue
-	jr .enemy_first
+	call .EnemySpeedCanDouble
+	jr c, .enemy_first
+	jr .continue
 
 ; player moves first unless player is paralysed
 ; or enemy is >+2 speed
 ; in which case compare speed as normal
 
 .SimulatePlayerQuickDrawDoubleSpeed
+	call .PlayerSpeedCanDouble
+	jr nc, .continue
 	call BattleRandom
 	cp 33 percent + 1
 	jr nc, .continue ; it goes first 1/3 of the time
@@ -288,17 +286,11 @@ DetermineMoveOrder:
 
 	ld hl, BattleText_QuickDraw
 	call StdBattleTextbox
+	jr .player_first
 
 .SimulatePlayerDoubleSpeed
-	ld a, [wBattleMonStatus]
-	and 1 << PAR
-	jr nz, .continue
-	ld a, [wEnemySpdLevel]
-	cp BASE_STAT_LEVEL + 2
-	jr nc, .continue
-	ld a, [wPlayerSpdLevel]
-	cp BASE_STAT_LEVEL - 1
-	jr nc, .player_first
+	call .PlayerSpeedCanDouble
+	jr c, .player_first
 
 .continue
 	ld de, wBattleMonSpeed
@@ -326,6 +318,34 @@ DetermineMoveOrder:
 
 .enemy_first
 	and a
+	ret
+
+.EnemySpeedCanDouble
+; Carry if the enemy's mon moves first with its Speed doubled: not paralysed, the foe
+; isn't at +2 Speed or more, and its own Speed isn't at -2 or less.
+	ld a, [wEnemyMonStatus]
+	and 1 << PAR
+	ret nz ; (no carry)
+	ld a, [wPlayerSpdLevel]
+	cp BASE_STAT_LEVEL + 2
+	ret nc
+	ld a, [wEnemySpdLevel]
+	cp BASE_STAT_LEVEL - 1
+	ccf
+	ret
+
+.PlayerSpeedCanDouble
+; Carry if the player's mon moves first with its Speed doubled: not paralysed, the foe
+; isn't at +2 Speed or more, and its own Speed isn't at -2 or less.
+	ld a, [wBattleMonStatus]
+	and 1 << PAR
+	ret nz ; (no carry)
+	ld a, [wEnemySpdLevel]
+	cp BASE_STAT_LEVEL + 2
+	ret nc
+	ld a, [wPlayerSpdLevel]
+	cp BASE_STAT_LEVEL - 1
+	ccf
 	ret
 
 .player_first_due_to_quick_claw
