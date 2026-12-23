@@ -1883,6 +1883,13 @@ BattleCommand_CheckFaint:
 	cp HELD_LIFE_ORB
 	pop hl
 	jr nz, .noLifeOrb
+	; Magic Guard: no indirect damage
+	push hl
+	call GetCurrentMon
+	ld hl, MagicGuardPokemon
+	call IsInAbilityList
+	pop hl
+	jr c, .noLifeOrb
 	farcall GetTenthMaxHP
 	farcall SubtractHPFromUser
 	ld hl, BattleText_UserLostSomeOfItsHP

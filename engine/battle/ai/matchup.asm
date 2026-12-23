@@ -7253,11 +7253,14 @@ MSim_StoreBestRecoil:
 
 MSim_EnemyLifeOrb:
 ; bc = the hit the enemy's mon just dealt (it didn't KO). A Life Orb costs it
-; 1/10 of its max HP (at least 1; in this game even with Magic Guard). Carry
-; if that knocks it out. Preserves bc.
+; 1/10 of its max HP (at least 1; nothing with Magic Guard). Carry if that
+; knocks it out. Preserves bc.
 	ld a, [wMSimFlags7]
 	and 1 << MSIM_E_LIFE_ORB_F
 	ret z
+	ld a, [wMSimFlags2]
+	and 1 << MSIM_E_MAGIC_GUARD_F
+	ret nz
 	ld hl, wEnemyMonMaxHP
 	ld de, wMSimEnemyHP
 	jr MSim_LifeOrb
@@ -7267,6 +7270,9 @@ MSim_PlayerLifeOrb:
 	ld a, [wMSimFlags7]
 	and 1 << MSIM_P_LIFE_ORB_F
 	ret z
+	ld a, [wMSimFlags2]
+	and 1 << MSIM_P_MAGIC_GUARD_F
+	ret nz
 	ld hl, wBattleMonMaxHP
 	ld de, wMSimPlayerHP
 	; fallthrough
