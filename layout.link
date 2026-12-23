@@ -381,7 +381,6 @@ SRAM $01
 	"Box Metadata"
 	"Link Battle Data"
 	"SRAM Hall of Fame"
-	"Custom Opponent Teams"
 	"SRAM Crystal Data"
 	"SRAM Battle Tower"
 	"GG Bag Stash Save"
@@ -389,6 +388,9 @@ SRAM $02
 	"PokeDB Bank 1"
 SRAM $03
 	"PokeDB Bank 2"
+; SRAM banks $04-$07 need an MBC30; $05-$07 are free
+SRAM $04
+	"Custom Opponent Teams"
 HRAM
 	"OAM DMA"
 	"HRAM"

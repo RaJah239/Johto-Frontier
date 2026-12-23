@@ -23,7 +23,7 @@ def test_save_reload():
             ("wYCoord", 1), ("wOptions3", 1))}
         ram, rtc = game.export_cartridge()
         checksum_bank, checksum_address = game.symbol("sChecksum")
-    assert len(ram) == 4 * 0x2000
+    assert len(ram) == 8 * 0x2000
     assert rtc
 
     with Game(ram=ram, rtc=rtc) as game:

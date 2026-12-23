@@ -483,9 +483,11 @@ untouched. It only runs in PyBoy: try the ROM by hand in other emulators.
 `tests/emulator/test_custom_teams.py` (part of `make test-regression`) drives
 Dueling Book in `BattlePlazaRaJaHouse` through the real menus. It checks:
 registering stores species, item, moves and DVs per Pokémon (Eggs skipped);
-teams survive party changes and a cartridge export/reload; all 30 slots stay
+teams survive party changes and a cartridge export/reload; all 90 slots stay
 separate, clear of the rest of the save and of new Hall of Fame entries; the list
-scrolls to slots 9, 10, 22 and 30 with the right number and name; level-50 opponents with level-derived EVs; empty/corrupt slots refuse
+scrolls to slots 9, 10, 22 and 90 with the right number and name, loops at both ends,
+and jumps 5 teams with Left and Right, stopping at teams 1 and 90; a 32 KB save padded
+with $ff gets an empty book; level-50 opponents with level-derived EVs; empty/corrupt slots refuse
 to battle; a lost battle causes no whiteout and restores party items,
 happiness and HP; a won battle gives no EXP, money or Tower progress; the
 opponent's held item returns for the next fight.

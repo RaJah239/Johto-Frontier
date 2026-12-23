@@ -30,7 +30,8 @@ def cut_to_2_mb(data):
     """A plain 2 MB MBC3 ROM: PyBoy itself then uses a 7-bit bank register."""
     rom = bytearray(data[:2 * MB])
     rom[0x148] = 6
-    rom[0x14D] = (rom[0x14D] + 1) & 0xFF  # header checksum
+    rom[0x149] = 3  # 32 KB of SRAM
+    rom[0x14D] = (rom[0x14D] + 1 + 2) & 0xFF  # header checksum
     return bytes(rom)
 
 
@@ -40,7 +41,7 @@ def test_header_is_a_4_mb_mbc3_with_rtc(path):
     assert len(data) == 4 * MB
     assert data[0x147] == 0x10  # MBC3+TIMER+RAM+BATTERY, an MBC30 by its size
     assert data[0x148] == 7     # 4 MB
-    assert data[0x149] == 3     # 32 KB of SRAM
+    assert data[0x149] == 5     # 64 KB of SRAM
     header = 0
     for byte in data[0x134:0x14D]:
         header = (header - byte - 1) & 0xFF
@@ -85,8 +86,9 @@ def test_supported_emulator_boots_past_the_check():
 
 @pytest.mark.parametrize("break_rom", (masked_to_7_bits, cut_to_2_mb))
 def test_unsupported_emulator_shows_the_message_and_keeps_the_save(tmp_path, break_rom):
-    save = bytes(range(256)) * (4 * 0x2000 // 256)
-    with Game(patched(tmp_path, break_rom(ROM.read_bytes())), ram=save) as game:
+    rom = break_rom(ROM.read_bytes())
+    save = bytes(range(256)) * ({3: 4, 5: 8}[rom[0x149]] * 0x2000 // 256)
+    with Game(patched(tmp_path, rom), ram=save) as game:
         for name in ("CheckMBC30.unsupported", "TryLoadSaveData", "_TitleScreen"):
             game.hook(name)
         for _ in range(60):  # buttons do not get past it

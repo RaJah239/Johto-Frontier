@@ -27,8 +27,8 @@
 - Sped up saving significantly
 - Press Up and Start on Suicune running screen to bring up the option to delete save file
 - Select + B resets the game
-- 4 MB ROM with a real time clock (MBC30): emulators and flashcarts that can't run it show a message at startup
-- The Dueling Book in RaJa's house at the Battle Plaza holds 30 teams
+- 4 MB ROM with a real time clock and 64 KB saves (MBC30): emulators and flashcarts that can't run it show a message at startup
+- The Dueling Book in RaJa's house at the Battle Plaza holds 90 teams: the list loops, and Left and Right jump 5 teams
 - Set time in PokéGear
 - "Set Time" added to the Main Menu
 - Display seconds in PokéGear and Main Menu

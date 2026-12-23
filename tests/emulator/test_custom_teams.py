@@ -12,7 +12,7 @@ RAJA_HOUSE = 9            # BATTLE_PLAZA_RAJA_HOUSE
 MON_LENGTH = 10           # CUSTOM_TEAM_MON_LENGTH: species, item, moves, hp type, form, DVs
 HIGH_BITS = 12 + 6 * MON_LENGTH    # CUSTOM_TEAM_HIGH_BITS: a word per Pokemon
 TEAM_LENGTH = HIGH_BITS + 6 * 2    # CUSTOM_TEAM_LENGTH
-NUM_TEAMS = 30
+NUM_TEAMS = 90
 SHINY_MASK = 0x80
 EGG = 0xFE  # NUM_POKEMON + 1 in this hack
 TOWER_STATE_BANK0 = ("sNrOfBeatenBattleTowerTrainers", "sBattleTowerChallengeState")
@@ -55,12 +55,13 @@ def number_text(slot):
     return bytes(0xF6 + int(digit) for digit in str(slot + 1))
 
 
-def bank_1_outside_the_teams(game):
-    """SRAM bank 1 without the book: the save, the boxes, the Hall of Fame and the rest."""
-    bank, start = game.symbol("sCustomTeamCheck")
+def sram_outside_the_teams(game):
+    """All of SRAM without the book: the save, its backup, the boxes, the Hall of Fame and the rest."""
+    book, start = game.symbol("sCustomTeamCheck")
     end = game.symbol("sCustomTeamsEnd")[1]
     mem = game.gb.memory
-    return bytes(mem[bank, 0xA000:start]) + bytes(mem[bank, a] for a in range(end, 0xC000))
+    return bytes(mem[bank, a] for bank in range(8) for a in range(0xA000, 0xC000)
+                 if bank != book or not start <= a < end)
 
 
 def party_mon(game, index):
@@ -131,7 +132,7 @@ def test_registered_team_survives_changes_to_the_party_and_a_restart(house_state
 def test_all_slots_are_separate(house_state):
     with Game() as game:
         game.load_state(house_state)
-        outside = bank_1_outside_the_teams(game)
+        outside = sram_outside_the_teams(game)
         call_rom_routine(game, "CustomTeams_Init")
         for slot in range(NUM_TEAMS):
             # Vary the party so each record is distinguishable.
@@ -146,7 +147,7 @@ def test_all_slots_are_separate(house_state):
             assert record[13] == slot + 1  # first Pokemon's held item
         assert slot_address(game, NUM_TEAMS) == game.symbol("sCustomTeamsEnd")[1]
         # Neither the wipe nor the last slots reach the rest of the save.
-        assert bank_1_outside_the_teams(game) == outside
+        assert sram_outside_the_teams(game) == outside
         ram, rtc = game.export_cartridge()
         teams = [team(game, slot) for slot in range(NUM_TEAMS)]
     with Game(ram=ram, rtc=rtc) as game:
@@ -181,7 +182,7 @@ def open_slot(game, slot):
     assert game.read("wMenuSelection")[0] == slot
 
 
-@pytest.mark.parametrize("slot", (8, 9, 21, 29))
+@pytest.mark.parametrize("slot", (8, 9, 21, 89))
 def test_book_menus_reach_every_slot(house_state, slot):
     """Scroll the real list to a slot, register, battle-check, then delete it."""
     with Game() as game:
@@ -216,6 +217,90 @@ def test_book_menus_reach_every_slot(house_state, slot):
         assert team(game, slot) == bytes(TEAM_LENGTH)
 
 
+CANCEL = 0xFF
+
+
+def selected_row(game):
+    """The row the cursor is on, as drawn."""
+    rows = [row for row in screen(game)[1:11] if row[1] == 0xED]  # the cursor
+    assert len(rows) == 1, screen(game)
+    return rows[0][2:]
+
+
+def check_selected(game, slot, step):
+    assert game.read("wMenuSelection")[0] == slot, step
+    label = b"\x82\xa0\xad\xa2\xa4\xab" if slot == CANCEL else number_text(slot).rjust(2, b"\x7f") + b"\x7f"
+    assert selected_row(game).startswith(label), (step, screen(game))
+
+
+@pytest.fixture(scope="module")
+def list_state(house_state):
+    """The book's list, just opened."""
+    with Game() as game:
+        game.load_state(house_state)
+        game.hook("CustomTeams_SlotMenu")
+        game.until(lambda: "CustomTeams_SlotMenu" in game.hits, limit=900, button="a", step=30)
+        game.tick(60)
+        check_selected(game, 0, "opened")
+        return game.save_state()
+
+
+def test_list_loops_and_left_right_jump_five_teams(list_state):
+    steps = (
+        ("up", CANCEL), ("down", 0),                    # loops both ways
+        ("down", 1), ("right", 6), ("right", 11), ("left", 6), ("left", 1),
+        ("left", 0), ("left", 0),                       # stops at the first team
+        ("down", 1), ("down", 2), ("left", 0),
+        ("up", CANCEL), ("right", CANCEL),              # Cancel stays put
+        ("left", 85), ("right", 89), ("right", 89),     # stops at the last team
+        ("up", 88), ("up", 87), ("right", 89),
+        ("down", CANCEL), ("down", 0), ("right", 5),
+    )
+    with Game() as game:
+        game.load_state(list_state)
+        for number, (button, slot) in enumerate(steps):
+            game.press(button, 2, 20)
+            check_selected(game, slot, (number, button))
+        game.press("a", 2, 60)
+        assert game.read("wCustomTeamSlot")[0] == 5  # the jump picks the team it shows
+
+
+def test_jumps_reach_every_team_from_every_row(list_state):
+    with Game() as game:
+        game.load_state(list_state)
+        for row in range(5):
+            for slot in range(row + 5, NUM_TEAMS, 5):
+                game.press("right", 2, 14)
+                check_selected(game, slot, (row, "right"))
+            for slot in range(NUM_TEAMS - 10 + row, -1, -5):
+                game.press("left", 2, 14)
+                check_selected(game, slot, (row, "left"))
+            game.press("down", 2, 14)
+
+
+def test_save_without_the_new_sram_banks_gets_an_empty_book(house_state):
+    """An emulator can pad an older 32 KB save with $ff: the save loads, the book is wiped."""
+    with Game() as game:
+        game.load_state(house_state)
+        call_rom_routine(game, "SaveGameData")
+        ram, rtc = game.export_cartridge()
+    assert len(ram) == 8 * 0x2000
+    with Game(ram=ram[:4 * 0x2000] + b"\xff" * (4 * 0x2000), rtc=rtc) as game:
+        for name in ("_TitleScreen", "MainMenuJoypadLoop", "Continue", "PlayerEvents", "TryLoadSaveFile.backup"):
+            game.hook(name)
+        game.until(lambda: "_TitleScreen" in game.hits, limit=4000, button="a")
+        game.until(lambda: "MainMenuJoypadLoop" in game.hits, limit=2000, button="start")
+        game.until(lambda: "Continue" in game.hits, limit=2000, button="a")
+        game.until(lambda: "PlayerEvents" in game.hits, limit=3000, button="a")
+        assert "TryLoadSaveFile.backup" not in game.hits
+        assert game.read("wMapGroup", 2) == bytes((PLAZA_GROUP, RAJA_HOUSE))
+        before = sram_outside_the_teams(game)
+        call_rom_routine(game, "CustomTeams_Init")
+        assert game.read("sCustomTeamCheck") == b"\xc6"
+        assert all(team(game, slot) == bytes(TEAM_LENGTH) for slot in range(NUM_TEAMS))
+        assert sram_outside_the_teams(game) == before
+
+
 def test_last_slot_battles_with_its_own_team(house_state):
     with Game() as game:
         game.load_state(house_state)
@@ -230,7 +315,7 @@ def test_last_slot_battles_with_its_own_team(house_state):
         for index, mon in enumerate(expected):
             assert game.mon_index(game.gb.memory[bank, base + index * stride]) & 0xFF == mon[0]
         name = game.symbol("wBT_OTName")[1]
-        assert bytes(game.gb.memory[bank, name:name + 8]) == b"\x93\xa4\xa0\xac\x7f\xf9\xf6\x50"
+        assert bytes(game.gb.memory[bank, name:name + 8]) == b"\x93\xa4\xa0\xac\x7f" + number_text(NUM_TEAMS - 1) + b"\x50"
 
 
 def test_eggs_are_not_registered_and_overwriting_keeps_the_name(house_state):

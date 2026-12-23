@@ -264,10 +264,15 @@ CustomTeams_SlotMenu:
 	ld [wMenuScrollPosition], a
 	call InitScrollingMenu
 	call UpdateSprites
+.menu
 	call ScrollingMenu
 	ld a, [wMenuJoypad]
 	cp B_BUTTON
 	jr z, .cancel
+	cp D_LEFT
+	jr z, .page_up
+	cp D_RIGHT
+	jr z, .page_down
 	ld a, [wScrollingMenuCursorPosition]
 	and a ; clear carry
 	ret
@@ -277,6 +282,54 @@ CustomTeams_SlotMenu:
 	scf
 	ret
 
+.page_up
+; Left: up a window of teams, stopping at the first
+	call .GetPosition
+	sub CUSTOM_TEAM_MENU_ROWS
+	jr nc, .got_up_position
+	xor a
+.got_up_position
+	ld b, a
+	ld a, [hl]
+	sub CUSTOM_TEAM_MENU_ROWS
+	jr nc, .set_position
+	xor a
+	jr .set_position
+
+.page_down
+; Right: down a window of teams, stopping at the last. Cancel stays put.
+	call .GetPosition
+	cp NUM_CUSTOM_TEAMS ; Cancel
+	jr z, .got_down_position
+	add CUSTOM_TEAM_MENU_ROWS
+	cp NUM_CUSTOM_TEAMS
+	jr c, .got_down_position
+	ld a, NUM_CUSTOM_TEAMS - 1
+.got_down_position
+	ld b, a
+	ld a, [hl]
+	add CUSTOM_TEAM_MENU_ROWS
+	cp NUM_CUSTOM_TEAMS + 1 - CUSTOM_TEAM_MENU_ROWS
+	jr c, .set_position
+	ld a, NUM_CUSTOM_TEAMS + 1 - CUSTOM_TEAM_MENU_ROWS
+.set_position
+; b = the row to select, a = the row at the top of the window
+	ld [hl], a
+	ld c, a
+	ld a, b
+	sub c
+	inc a
+	ld [wMenuCursorPosition], a
+	jr .menu
+
+.GetPosition:
+; Returns a = the selected row (NUM_CUSTOM_TEAMS is Cancel), hl = wMenuScrollPosition
+	ld hl, wMenuScrollPosition
+	ld a, [wMenuCursorY]
+	dec a
+	add [hl]
+	ret
+
 CustomTeams_SlotMenuHeader:
 	db MENU_BACKUP_TILES ; flags
 	menu_coords 1, 1, 18, 10 ; border is drawn 1 outside: fills the screen above the text box
@@ -284,13 +337,14 @@ CustomTeams_SlotMenuHeader:
 	db 1 ; default option
 
 .MenuData:
-	db SCROLLINGMENU_DISPLAY_ARROWS ; flags
+	; LEFT/RIGHT with FUNCTION3 also loops the list (see ScrollingMenu_CanWrap)
+	db SCROLLINGMENU_DISPLAY_ARROWS | SCROLLINGMENU_ENABLE_LEFT | SCROLLINGMENU_ENABLE_RIGHT | SCROLLINGMENU_ENABLE_FUNCTION3 ; flags
 	db CUSTOM_TEAM_MENU_ROWS, 0 ; rows, columns
 	db SCROLLINGMENU_ITEMS_NORMAL ; item format
 	dba CustomTeams_SlotList
 	dba CustomTeams_PlaceMenuEntry
 	dba NULL
-	dba NULL
+	dba DoNothing
 
 CustomTeams_SlotList:
 	db NUM_CUSTOM_TEAMS

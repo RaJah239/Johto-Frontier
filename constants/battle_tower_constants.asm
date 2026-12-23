@@ -19,7 +19,7 @@ DEF BATTLE_FACTORY_PARTY_DATA_LENGTH EQU 2 + PARTY_LENGTH + PARTY_LENGTH * (PART
 DEF BATTLE_FACTORY_CHECK EQU $bf
 
 ; Dueling Book: registered opponent teams (see engine/events/custom_teams.asm)
-DEF NUM_CUSTOM_TEAMS EQU 30
+DEF NUM_CUSTOM_TEAMS EQU 90
 DEF CUSTOM_TEAM_MENU_ROWS EQU 5
 DEF CUSTOM_TEAM_BATTLE_F EQU 1 ; wInBattleTowerBattle bit: registered-team battle
 DEF CUSTOM_TEAM_LEVEL EQU 50 ; registered teams always fight at this level

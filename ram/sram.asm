@@ -202,6 +202,10 @@ sHallOfFame{d:n}:: hall_of_fame sHallOfFame{d:n}
 endr
 sHallOfFameEnd::
 
+; free space: the 26 Hall of Fame slots that were never used, kept so the
+; sections after them stay where older saves have them
+	ds 26 * HOF_LENGTH
+
 
 SECTION "Custom Opponent Teams", SRAM
 
@@ -211,10 +215,6 @@ SECTION "Custom Opponent Teams", SRAM
 sCustomTeamCheck:: db
 sCustomTeams:: ds CUSTOM_TEAM_LENGTH * NUM_CUSTOM_TEAMS
 sCustomTeamsEnd::
-
-; free space: the book and this fill the 26 Hall of Fame slots that were
-; never used, so the sections after them stay where older saves have them
-	ds 26 * HOF_LENGTH - (sCustomTeamsEnd - sCustomTeamCheck)
 
 
 SECTION "SRAM Crystal Data", SRAM

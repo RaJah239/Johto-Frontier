@@ -73,7 +73,7 @@ class Game:
             assert self.call(name) & 0x80, name
         image = BytesIO()
         self.gb.stop(ram_file=image, rtc_file=BytesIO())
-        assert len(image.getvalue()) == 4 * 0x2000
+        assert len(image.getvalue()) == 8 * 0x2000
         return image.getvalue()
 
 
