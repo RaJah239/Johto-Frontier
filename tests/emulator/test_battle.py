@@ -2207,3 +2207,19 @@ def test_ai_defense_curl_at_plus_2_follows_players_attack(town_state, player_atk
         game.write("wPlayerDefLevel", bytes((player_def,)))
     assert ai_layer_score(town_state, "AI_Smart_LesserStatChange", setup,
                           move=move_id("DEFENSE_CURL")) == score
+
+
+@pytest.mark.parametrize("player_satk, player_sdef, score", [
+    (9, 7, 0x32 - 8),   # the player's Sp. Atk is boosted: keep raising Sp. Def
+    (7, 9, 0x33),       # only its Sp. Def is: stop at +2
+])
+def test_ai_amnesia_at_plus_2_follows_players_special_attack(town_state, player_satk,
+                                                            player_sdef, score):
+    def setup(game):
+        safe_to_boost(game)
+        physical_player(game, False)
+        game.write("wEnemySDefLevel", b"\x09")
+        game.write("wPlayerSAtkLevel", bytes((player_satk,)))
+        game.write("wPlayerSDefLevel", bytes((player_sdef,)))
+    assert ai_layer_score(town_state, "AI_Smart_SpDefenseUp2", setup,
+                          move=move_id("AMNESIA")) == score

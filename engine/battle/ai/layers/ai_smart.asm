@@ -2445,20 +2445,15 @@ AI_Smart_SpDefenseUp2:
 	cp BASE_STAT_LEVEL + 3
 	jr nc, .discourage
 
-; at +2 - only go higher if player is also boosting special defense
+; at +2 - only go higher if the player is boosting its special attack
 	cp BASE_STAT_LEVEL + 2
 	jr c, .continue
-	ld a, [wPlayerSDefLevel]
+	ld a, [wPlayerSAtkLevel]
 	cp BASE_STAT_LEVEL + 2
 	jr c, .discourage
 
 .continue
-; greatly encourage this move if
-; enemy's Special Defense level is lower than +3,
-; and the player's Pokémon is Special-oriented.
-	cp BASE_STAT_LEVEL + 3
-	ret nc
-
+; greatly encourage this move if the player's Pokémon is Special-oriented
 	call IsPlayerPhysicalOrSpecial
 	jr nc, .encourage
 	ret
