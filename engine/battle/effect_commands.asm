@@ -657,9 +657,6 @@ HitConfusion:
 	ld hl, HurtItselfText
 	call StdBattleTextbox
 
-	xor a
-	ld [wCriticalHit], a
-
 	call HitSelfInConfusion
 	call ConfusionDamageCalc
 	call BattleCommand_LowerSub
@@ -2699,6 +2696,11 @@ BattleCommand_ClearMissDamage:
 
 HitSelfInConfusion:
 	call ResetDamage
+	; no critical hit and no boosts (ConfusionDamageCalc)
+	xor a
+	ld [wCriticalHit], a
+	inc a
+	ld [wIsConfusionDamage], a
 	ldh a, [hBattleTurn]
 	and a
 	ld hl, wBattleMonDefense
@@ -2841,7 +2843,7 @@ ConfusionDamageCalc:
  ; Item boosts don't apply to confusion damage
  	ld a, [wIsConfusionDamage]
  	and a
- 	jr nz, .DoneItem
+ 	jmp nz, .continue
 
  	farcall CheckBoostingAbilities
 

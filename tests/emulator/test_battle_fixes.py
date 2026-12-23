@@ -1,0 +1,97 @@
+"""Regressions for the battle engine and trainer AI review (one test or more per fix)."""
+
+import pytest
+
+from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
+from harness import ROOT, SPECIES, Game
+from test_battle import (call_rom_routine, clear_player_guards, const_value, give_ot_backup,
+                         move_id, physical_player, safe_to_boost, set_hp, town_state)  # noqa: F401
+
+ITEMS, EFFECTS, TYPES = ("constants/item_constants.asm", "constants/move_effect_constants.asm",
+                         "constants/type_constants.asm")
+PHYSICAL, SPECIAL, STATUS = 0x40, 0x80, 0xC0
+RET, XOR_A = 0xC9, 0xAF
+PLAIN = SPECIES["MAGIKARP"]
+
+
+def item(name):
+    return const_value(ITEMS, name)
+
+
+def type_id(name):
+    """A type's value (const_value doesn't follow const_next)."""
+    value = 0
+    for line in (ROOT / TYPES).read_text(encoding="utf-8").splitlines():
+        words = line.split()
+        if words[:1] == ["const_next"]:
+            value = int(words[1])
+        elif words[:1] == ["const"]:
+            if words[1] == name:
+                return value
+            value += 1
+    raise KeyError(name)
+
+
+def stub(game, *names, code=(RET,)):
+    """Replace routines (text, animations) so that a probe can call their callers."""
+    for name in names:
+        bank, address = game.symbol(name)
+        game.gb.memory[bank, address:address + len(code)] = list(code)
+
+
+def give_ability(game, label, species):
+    """Make species the only one in an ability list."""
+    bank, address = game.symbol(label)
+    game.gb.memory[bank, address:address + 4] = [species & 0xFF, species >> 8, 0xFF, 0xFF]
+
+
+def word(game, name):
+    return int.from_bytes(game.read(name, 2), "big")
+
+
+def carry(game):
+    return bool(game.gb.register_file.F & 0x10)
+
+
+@pytest.fixture(scope="module")
+def battle_state(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        return game.save_state()
+
+
+@pytest.fixture
+def battle(battle_state):
+    """A wild battle at its first menu, with nothing up on either side."""
+    with Game() as game:
+        game.load_state(battle_state)
+        for name, value in (("wBattleMonItem", 0), ("wEnemyMonItem", 0), ("wBattleMonStatus", 0),
+                            ("wEnemyMonStatus", 0), ("wBattleWeather", 0), ("wTrickRoomCount", 0),
+                            ("wCriticalHit", 0), ("wNeutralizingGas", 0), ("wEnemyTauntCount", 0),
+                            ("wPlayerTauntCount", 0), ("hBattleTurn", 0)):
+            game.write(name, bytes((value,)))
+        clear_player_guards(game)
+        game.write("wPlayerSubStatus1", bytes(5))
+        game.write("wEnemySubStatus1", bytes(5))
+        game.write("wPlayerScreens", b"\0\0")
+        game.write("wPlayerStatLevels", b"\x07" * 7)
+        game.write("wEnemyStatLevels", b"\x07" * 7)
+        game.write("wBattleMonSpecies", [PLAIN])
+        game.write("wEnemyMonSpecies", [PLAIN])
+        yield game
+
+
+@pytest.mark.parametrize("held, crit", [("NO_ITEM", 1), ("LIFE_ORB", 0), ("MUSCLE_BAND", 0)])
+def test_confusion_self_hit_is_not_boosted(battle, held, crit):
+    def damage(held, crit):
+        battle.write("hBattleTurn", b"\x01")
+        battle.write("wEnemyMonLevel", b"\x32")
+        battle.write("wEnemyMonItem", bytes((item(held),)))
+        battle.write("wCriticalHit", bytes((crit,)))
+        call_rom_routine(battle, "HitSelfInConfusion")
+        call_rom_routine(battle, "ConfusionDamageCalc")
+        return word(battle, "wCurDamage")
+    plain = damage("NO_ITEM", 0)
+    assert plain > 10
+    assert damage(held, crit) == plain
