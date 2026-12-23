@@ -2369,6 +2369,32 @@ def test_ai_protect_follows_protect_count(town_state, routine, last_move,
         game.write("wPlayerSubStatus3", b"\x00")
         game.write("wPlayerSubStatus5", b"\x00")
         game.write("wEnemyDefLevel", b"\x07")
+        # Leftovers: protecting has something to gain
+        game.write("wEnemyMonItem", bytes((const_value("constants/item_constants.asm", "LEFTOVERS"),)))
+        game.write("wEnemyTurnStartMon", game.read("wCurOTMon"))
+        game.write("wBattleWeather", b"\x00")
         set_hp(game, "wEnemyMon", 40, 100)
     scores = {ai_layer_score(town_state, routine, setup) for _ in range(4)}
     assert all((s > 0x32) == blocked for s in scores), scores
+
+
+@pytest.mark.parametrize("item, encouraged", [("NO_ITEM", False), ("LEFTOVERS", True)])
+def test_ai_protect_at_low_hp_needs_something_to_gain(town_state, item, encouraged):
+    # Below half HP, protecting only stalls unless it regains HP meanwhile.
+    item_id = const_value("constants/item_constants.asm", item)
+
+    def setup(game):
+        clear_player_guards(game)
+        game.write("wEnemyProtectCount", b"\x00")
+        game.write("wEnemySubStatus4", b"\x00")
+        game.write("wPlayerSubStatus1", b"\x00")
+        game.write("wPlayerSubStatus3", b"\x00")
+        game.write("wPlayerSubStatus4", b"\x00")
+        game.write("wPlayerSubStatus5", b"\x00")
+        game.write("wEnemyMonStatus", b"\x00")
+        game.write("wBattleWeather", b"\x00")
+        game.write("wEnemyMonItem", bytes((item_id,)))
+        game.write("wEnemyTurnStartMon", game.read("wCurOTMon"))
+        set_hp(game, "wEnemyMon", 40, 100)
+    scores = {ai_layer_score(town_state, "AI_Smart_Protect", setup) for _ in range(4)}
+    assert all((s < 0x32) == encouraged for s in scores), scores

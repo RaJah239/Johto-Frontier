@@ -3810,9 +3810,9 @@ AI_Smart_Protect:
 	newfarcall AI_SpeedBoostProtects ; engine/battle/ai/speed_boost.asm
 	jr c, .use
 
-; discourage if at full HP
-	call AICheckEnemyMaxHP
-	jr c, .discourage
+; otherwise it only stalls: worth it for HP it regains at the turn's end
+	call AI_ProtectGetsRecovery
+	jr nc, .discourage
 
 ; use for sure if below half HP
 	call AICheckEnemyHalfHP
