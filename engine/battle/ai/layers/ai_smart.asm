@@ -2769,7 +2769,7 @@ AI_Smart_HyperBeam:
 	ret
 
 AI_Smart_Counter:
-	call BattleRandom
+	call Random
 	cp 10 percent + 1
 	ret c
 
@@ -4716,7 +4716,7 @@ AIGoodWeatherType:
 INCLUDE "data/battle/ai/sunny_day_moves.asm"
 
 AI_Smart_MirrorCoat:
-	call BattleRandom
+	call Random
 	cp 10 percent + 1
 	ret c
 

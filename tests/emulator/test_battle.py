@@ -2287,3 +2287,16 @@ def test_ai_disabled_move_outside_moveset_writes_no_score(town_state):
     trainer_ai_turn(town_state, (TACKLE,), on_choose=on_choose,
                     hooks=[("AIChooseMove.CheckPP", at_pp)])
     assert seen["after"] == seen["before"] != 80, seen
+
+
+@pytest.mark.parametrize("routine", ["AI_Smart_Counter", "AI_Smart_MirrorCoat"])
+def test_ai_counter_scoring_leaves_battle_rng_alone(town_state, routine):
+    # Scoring rolls the AI's own Random: the battle's (link-synced) stream of
+    # BattleRandom numbers must stay as it was.
+    calls = []
+
+    def setup(game):
+        game.write("wLastPlayerCounterMove", [TACKLE])
+        game.gb.hook_register(*game.symbol("BattleRandom"), lambda _: calls.append(1), None)
+    ai_layer_score(town_state, routine, setup)
+    assert not calls
