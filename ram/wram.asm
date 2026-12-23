@@ -3713,6 +3713,37 @@ SECTION "AI Matchup Save 3", WRAMX, BANK[5]
 wMSimSavedBoostDmg:: ds 8 + 1 + 1 + 4 + 4
 
 
+SECTION "AI Matchup Checkpoint", WRAMX, BANK[5]
+
+; MSim_BoostCheckpoint: the run after a set-up plan's last boost
+wMSimSavedCheckpoint::
+	ds 45 ; wMSimEnemyHP .. wMSimBoostPtr
+	ds 35 ; wMSimEnemyGWDmg .. wMSimFieldTurns
+	ds 4 ; wMSimPStatusThis .. wMSimLuckNext
+	ds 1 ; wMSimPlayerBoostTurns
+wMSimSavedCheckpointEnd::
+
+
+SECTION "AI Plain Fight WRAM", WRAMX, BANK[5]
+
+; what stays the same in a plain 1-on-1 (engine/battle/ai/plain_fight.asm);
+; little-endian words
+wPlainFight::
+wPlainEnemyMax:: dw
+wPlainEnemyLeftovers:: dw ; 0: none
+wPlainEnemyStatusDamage:: dw
+wPlainEnemyStatus:: db ; PLAIN_*_DAMAGE
+wPlainPlayerMax:: dw
+wPlainPlayerLeftovers:: dw
+wPlainPlayerStatusDamage:: dw
+wPlainPlayerStatus:: db
+wPlainEnemyDrain:: dw ; HP each hit drains (0: none)
+wPlainPlayerDrain:: dw
+wPlainEnemyRange:: dw ; the highest HP it heals at (0: never)
+wPlainPlayerRange:: dw
+wPlainOrder:: ds 4 ; nonzero: the enemy moves first (by PLAIN_*_HEALS_F)
+
+
 SECTION "AI Matchup Save Player", WRAMX, BANK[5]
 
 ; MSim_DoubleSwitch: the player's mon while its likely switch-in is played out
@@ -3748,6 +3779,13 @@ SECTION UNION "Pokedex Grid WRAM", WRAMX[$da00], BANK[5]
 ; can't be open then
 wMSimHitsCache:: ds 36 * PARTY_LENGTH ; MSIM_HITS_CACHE_SIZE each
 wMSimHitsActive:: ds 36 ; the mon that's out (MSIM_HITS_ACTIVE_SLOT; its wMSimFlags at + 8)
+; the last hits worked out (engine/battle/ai/hits_memo.asm)
+wMSimMemo:: ds MSIM_MEMO_ENTRY * MSIM_MEMO_ENTRIES
+wMSimMemoCount:: db ; entries used
+wMSimMemoNext:: db ; the oldest one, once they all are
+wMSimMemoEntry:: dw ; the current one, past its key
+wMSimMemoTable:: dw ; scratch
+wMSimMemoSide:: db
 
 
 SECTION UNION "Pokedex Grid WRAM", WRAMX[$da00], BANK[5]

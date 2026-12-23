@@ -346,3 +346,8 @@ DEF BATTLERESULT_BITMASK EQU (1 << BATTLERESULT_CAUGHT_CELEBI) | (1 << BATTLERES
 ; link_battle_record struct
 DEF LINK_BATTLE_RECORD_LENGTH EQU 2 + (NAME_LENGTH - 1) + 2 * 3
 DEF NUM_LINK_BATTLE_RECORDS EQU 5
+
+; wMSimMemo (engine/battle/ai/hits_memo.asm)
+DEF MSIM_MEMO_KEY     EQU 127 ; everything the hits depend on
+DEF MSIM_MEMO_ENTRY   EQU MSIM_MEMO_KEY + 1 + 6 + 2 * 12 ; and which sides are kept, and their hits
+DEF MSIM_MEMO_ENTRIES EQU 8

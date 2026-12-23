@@ -224,6 +224,12 @@ INCLUDE "engine/battle/auto_wild.asm"
 SECTION "Ability Popup", ROMX
 INCLUDE "engine/battle/ability_popup.asm"
 
+SECTION "AI Hits Memo", ROMX
+INCLUDE "engine/battle/ai/hits_memo.asm"
+
+SECTION "AI Plain Fight", ROMX
+INCLUDE "engine/battle/ai/plain_fight.asm"
+
 SECTION "Battle Menu", ROMX
 INCLUDE "engine/battle/menu.asm"
 

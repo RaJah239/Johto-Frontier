@@ -1980,6 +1980,10 @@ MSim_HoldsChoiceItem:
 
 MSim_ComputeEnemyHits:
 ; The enemy's side of MSim_ComputeHits: its best hits, priority and drain.
+	xor a ; MSIM_SIDE_ENEMY
+	farjp MSim_MemoHits ; engine/battle/ai/hits_memo.asm
+
+MSim_WorkOutEnemyHits::
 	xor a
 	ld hl, wMSimEnemyDmg
 	ld bc, 4 ; and wMSimEnemyPrioDmg
@@ -2067,6 +2071,10 @@ MSim_ComputeEnemyHits:
 
 MSim_ComputePlayerHits:
 ; The player's side of MSim_ComputeHits.
+	ld a, MSIM_SIDE_PLAYER
+	farjp MSim_MemoHits
+
+MSim_WorkOutPlayerHits::
 	xor a
 	ld hl, wMSimPlayerDmg
 	ld bc, 4 ; and wMSimPlayerPrioDmg
@@ -3432,6 +3440,8 @@ MSim_Run:
 MSim_RunOn:
 ; (MSim_RunBoostPlans) MSim_Run, counting on from the turns wMSimTurns has left.
 .turn
+	newfarcall MSim_PlainFight ; engine/battle/ai/plain_fight.asm
+	jr c, .finished
 	call MSim_ChooseActions
 	call MSim_PlayTurn
 	and a
@@ -3446,6 +3456,9 @@ MSim_RunOn:
 	jr nz, .turn
 	; out of turns: no win (a = 0, carry clear)
 	ret
+.finished
+	and a
+	ret z
 .result
 	cp MSIM_ENEMY_WINS
 	jr z, .enemy_wins
@@ -5523,60 +5536,15 @@ MSim_RunBoostPlans:
 	ld de, wMSimSavedBoostLevels
 	ld c, MSIM_SAVED_LEVELS_LENGTH
 	call MSim_ToSaveBank
-	ld a, 1
-	ld [wMSimBoostsPlanned], a
 	ld a, $ff
 	ld [wMSimBoostPlayerLeft], a
 	ld [wMSimBoostPlayerLeft + 1], a
-	; the damages at the start, worked out once
 	ld a, 1
+	ld [wMSimBoostsPlanned], a
+	ld [wMSimBoostsLeft], a
 	ldh [hBattleTurn], a
 	callfar CalcEnemyStats
 	call MSim_ComputeHits
-	ld hl, wMSimEnemyDmg
-	ld de, wMSimSavedBoostDmg
-	ld c, 8
-	call MSim_ToSaveBank
-	ld hl, wMSimFlags
-	ld c, 1
-	call MSim_ToSaveBank
-	ld hl, wMSimDrainRates
-	ld c, 1
-	call MSim_ToSaveBank
-	ld hl, wMSimEnemyGWDmg
-	ld c, 4
-	call MSim_ToSaveBank
-	ld hl, wMSimEnemyHBDmg
-	ld c, 4
-	call MSim_ToSaveBank
-
-.plan
-	ld a, [wMSimBoostsPlanned]
-	ld [wMSimBoostsLeft], a
-	; back to the start: stat stages and stats, damages, per-side state, HP
-	ld hl, wMSimSavedBoostLevels
-	ld de, wEnemyStatLevels
-	ld c, MSIM_SAVED_LEVELS_LENGTH
-	call MSim_FromSaveBank
-	ld a, 1
-	ldh [hBattleTurn], a
-	callfar CalcEnemyStats
-	ld hl, wMSimSavedBoostDmg
-	ld de, wMSimEnemyDmg
-	ld c, 8
-	call MSim_FromSaveBank
-	ld de, wMSimFlags
-	ld c, 1
-	call MSim_FromSaveBank
-	ld de, wMSimDrainRates
-	ld c, 1
-	call MSim_FromSaveBank
-	ld de, wMSimEnemyGWDmg
-	ld c, 4
-	call MSim_FromSaveBank
-	ld de, wMSimEnemyHBDmg
-	ld c, 4
-	call MSim_FromSaveBank
 	call MSim_SetupSides
 	ld hl, wMSimStartHP
 	ld de, wMSimEnemyHP
@@ -5610,8 +5578,9 @@ MSim_RunBoostPlans:
 	; fallthrough
 
 ; (A plan with more boosts plays the same turns until this one's last boost:
-; when this one ends before that, by losing or by fighting early, so would
-; every bigger plan, so there are no more.)
+; it goes on from there, MSim_BoostCheckpoint. When this one ends before that,
+; by losing or by fighting early, so would every bigger plan, so there are no
+; more.)
 .setup_turn
 	ld hl, wMSimTurns
 	dec [hl]
@@ -5682,6 +5651,8 @@ MSim_RunBoostPlans:
 	dec [hl]
 	jr nz, .setup_turn
 	; the fight starts next turn
+	xor a
+	call MSim_BoostCheckpoint
 	ld hl, wMSimTurns
 	dec [hl]
 	jr z, .no
@@ -5702,13 +5673,64 @@ MSim_RunBoostPlans:
 	cp MSIM_MAX_BOOSTS
 	jr nc, .no
 	inc [hl]
-	jmp .plan
+	ld a, 1
+	ld [wMSimBoostsLeft], a
+	call MSim_BoostCheckpoint
+	jmp .setup_turn
 .no
 	and a
 	ret
 
 .sun_growth
 	db 2, 0, 0, 2, 0 ; Attack, Defense, Speed, Sp. Atk, Sp. Def
+
+MSim_BoostCheckpoint:
+; a = 0: keep the state of the run after a plan's last boost, for the plan with
+; one more; else go back to it. (Not the plan's own variables:
+; wMSimBoostsPlanned .. wMSimBoostPlayerLeft.)
+	assert wMSimBoostsPlanned - wMSimEnemyHP + wMSimPlayerBoostPtr - wMSimEnemyGWDmg + wMSimLuckNext + 1 - wMSimPStatusThis + 1 == wMSimSavedCheckpointEnd - wMSimSavedCheckpoint
+	ld de, wMSimSavedCheckpoint
+	ld hl, wMSimEnemyHP
+	ld c, wMSimBoostsPlanned - wMSimEnemyHP
+	call .copy
+	ld hl, wMSimEnemyGWDmg
+	ld c, wMSimPlayerBoostPtr - wMSimEnemyGWDmg
+	call .copy
+	ld hl, wMSimPStatusThis
+	ld c, wMSimLuckNext + 1 - wMSimPStatusThis
+	call .copy
+	ld hl, wMSimPlayerBoostTurns
+	ld c, 1
+	; fallthrough
+
+.copy
+; (in WRAM0, so only the save's bank is needed)
+	ld b, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wMSimSavedCheckpoint)
+	ldh [rSVBK], a
+	ld a, b
+	and a
+	jr nz, .load
+.store
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .store
+	jr .copied
+.load
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec c
+	jr nz, .load
+.copied
+	pop af
+	ldh [rSVBK], a
+	ld a, b
+	ret
 
 MSim_BoostUseful:
 ; Carry if wMSimBoostPtr's changes would raise a stat stage that isn't maxed.
@@ -6992,6 +7014,7 @@ MSim_EvalKey:
 
 MSim_Begin:
 ; Save what the simulation overwrites.
+	newfarcall MSim_MemoBegin
 	xor a
 	ld [wMSimT1Kind], a
 	ld [wMSimLuckForce], a

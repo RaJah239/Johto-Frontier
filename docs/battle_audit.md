@@ -9,7 +9,8 @@ The working ledger. Read it first, then continue from **Next**. Update it after 
 
 ## Next
 
-1. Thinking time: profile the simulation and drop work that cannot change the result (see **What the player waits**).
+1. Thinking time: the worst turns are still over the 30-frame goal (see **What the player waits**). What is left is mostly real damage
+   calculations (about 160 moves on an offence v offence turn); the other way on is to keep thinking behind the move list.
 2. F75, the only finding still suspected.
 3. Turn-order pairs: Quick Claw or Quick Draw with Trick Room, through the engine and the simulation.
 4. The parts of `core.asm` still unread (see Coverage).
@@ -32,23 +33,35 @@ Limit: the worst case may rise by 30 frames **in total** over the baseline (176.
 | Everything up to F72 | 60.8 | 147.9 | stall v setup 6 |
 | F73-F74 (Eviolite: item checked first) | 60.3 | 146.9 | stall v setup 6 |
 | F76-F77 (Baton Pass) | 60.3 | 146.9 | stall v setup 6 |
+| Same decisions, less work (below) | 39.8 | 90.7 | offense v offense 3 |
+
+Less work, same result (each step: the 55 cases and 340 random turns gave the same choice, random state, move scores and stats):
+
+- Ability boosts check the move and the weather before the species list; the list search is a tighter loop.
+- A set-up plan with more boosts goes on from where the shorter one stopped (`MSim_BoostCheckpoint`), not from turn 1.
+- Hits already worked out for the same state are kept for the rest of the decision (`hits_memo.asm`). A new input to the hits must go in its key.
+- Fights with nothing special going on have their own short loop (`plain_fight.asm`). A new rule in the turn loop needs a check in its `.Special`.
+- Faster `_Multiply` and `_Divide`; one index lookup in `GetMovePriority`. (ROM0 has 47 bytes left at its end, from 141.)
+
+`tests/emulator/test_ai_shortcuts.py` switches the kept hits and the plain loop off and compares the decisions.
+Stack: 122 of 256 bytes at most, interrupts off.
 
 ### What the player waits
 
 The AI thinks behind the open battle menu (`BattleMenu`, `AI_Think`, `BattleMenuThinkingJoypad`): VBlank moves the cursor
 and keeps an early button for when the AI is done. Same 55 cases in real frames, interrupts on (`tools/benchmark_menu.py`);
-with sound and screen updates the worst decision takes 171 frames, not 146.9.
+with sound and screen updates the worst decision takes 106 frames, not 90.7.
 
 | A pressed | Average wait | Worst wait | Over 30 frames |
 |---|---|---|---|
 | (before: menu opened after the thinking) | 74.5 | 171 | |
-| as the menu opens (7 frames) | 71.2 | 171 | 38 of 55 |
-| 0.5 s later | 43.5 | 141 | 30 of 55 |
-| 1 s later | 26.0 | 111 | 19 of 55 |
-| 2 s later | 5.8 | 51 | 3 of 55 |
+| as the menu opens (7 frames) | 47.4 (was 71.2) | 106 (171) | 33 of 55 (38) |
+| 0.5 s later | 21.4 (43.5) | 76 (141) | 21 of 55 (30) |
+| 1 s later | 6.2 (26.0) | 46 (111) | 3 of 55 (19) |
+| 2 s later | 2.0 (5.8) | 2 (51) | none (3) |
 
 All 55 choices, and the random state after them, are the same as before. Not hidden: a turn the player is locked into (no menu).
-Goal: 30 frames at most, without a weaker AI. Next: the same decisions in fewer cycles.
+Goal: 30 frames at most, without a weaker AI. Not met if A is pressed within about 1.3 seconds on the slowest turns.
 
 The first figures committed (70.1 / 207.2) were wrong: the lab gave every mon the wrong types. The first two rows were measured
 again on their own ROMs after that was fixed.
