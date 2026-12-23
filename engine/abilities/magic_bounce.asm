@@ -284,7 +284,8 @@ MagicBounceIsReflectable:
 
 AI_MagicBounceBlocksMove::
 ; Carry if the enemy's move (wEnemyMoveStruct) is a status move that would
-; bounce off the player's Magic Bounce mon: the AI never uses one on it.
+; bounce off the player's Magic Bounce mon (not past Mold Breaker): the AI
+; never uses one on it.
 ; Use with newfarcall; preserves bc, de and hl.
 	push hl
 	push de
@@ -295,10 +296,7 @@ AI_MagicBounceBlocksMove::
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	ld hl, MagicBounceEffects
 	call IsInByteArray
-	jr nc, .done
-	ld a, [wBattleMonSpecies]
-	ld hl, MagicBouncePokemon
-	call IsInAbilityList
+	call c, AI_PlayerHasMagicBounce
 	jr .done
 .no
 	and a
