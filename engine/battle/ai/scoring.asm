@@ -69,6 +69,21 @@ AI_50_50:
 	cp 50 percent + 1
 	ret
 
+AIPlayerDamageCalc:
+; wCurDamage = the player's move in wPlayerMoveStruct against the enemy
+; (hBattleTurn = 0): fixed damage for Seismic Toss, Super Fang and the like.
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	ld de, 1
+	ld hl, ConstantDamageEffects
+	call IsInArray
+	jr nc, .notconstant
+	farjp BattleCommand_ConstantDamage
+
+.notconstant
+	callfar PlayerAttackDamage
+	callfar BattleCommand_DamageCalc
+	farjp BattleCommand_Stab
+
 AIDamageCalc:
 	ld a, 1
 	ldh [hBattleTurn], a
@@ -802,9 +817,7 @@ CanPlayerKO:
 	push hl
 	push de
 	push bc
-	callfar PlayerAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
+	call AIPlayerDamageCalc
 	; highest roll: the AI respects any hit that could KO it
 	; damage - HP: no borrow means damage >= HP, a KO
 	ld a, [wEnemyMonHP + 1]
@@ -854,9 +867,7 @@ CanPlayer2HKO:
 	push hl
 	push de
 	push bc
-	callfar PlayerAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
+	call AIPlayerDamageCalc
 ; double current damage
 	ld hl, wCurDamage + 1
 	ld a, [hld]
@@ -928,9 +939,7 @@ CanPlayer2HKOMaxHP:
 	push hl
 	push de
 	push bc
-	callfar PlayerAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
+	call AIPlayerDamageCalc
 ; double current damage
 	ld hl, wCurDamage + 1
 	ld a, [hld]
@@ -1000,9 +1009,7 @@ CanPlayer3HKOMaxHP:
 	push hl
 	push de
 	push bc
-	callfar PlayerAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
+	call AIPlayerDamageCalc
 ; triple current damage
 	ld hl, wCurDamage + 1
 	ld a, [hld]

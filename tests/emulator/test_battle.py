@@ -2422,3 +2422,21 @@ def test_ai_heal_not_into_a_ko_when_slower(town_state, player_move, score):
         game.write("wBattleMonMoves", [player_move, 0, 0, 0])
         game.write("wBattleMonPP", b"\x10\x00\x00\x00")
     assert ai_layer_score(town_state, "AI_Smart_Heal", setup, move=RECOVER) == score
+
+
+@pytest.mark.parametrize("move, hp, ko", [
+    ("SUPER_FANG", 1, True),      # half its HP, at least 1
+    ("SUPER_FANG", 2, False),
+    ("SEISMIC_TOSS", 5, True),    # its level (5) in damage
+    ("SEISMIC_TOSS", 6, False),
+])
+def test_ai_player_ko_check_counts_fixed_damage(town_state, move, hp, ko):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleMonLevel", b"\x05")
+        game.write("wEnemyMonType", bytes((NORMAL, NORMAL)))
+        game.write("wBattleMonMoves", [move_id(move), 0, 0, 0])
+        set_hp(game, "wEnemyMon", hp, 999)
+        call_rom_routine(game, "CanPlayerKO")
+        assert bool(game.gb.register_file.F & 0x10) == ko
