@@ -102,6 +102,7 @@ AnimationPointers:
 	dw MachopAnimation
 	dw MachokeAnimation
 	dw MachampAnimation
+	dw GibleAnimation
 	dw GabiteAnimation
 	dw GarchompAnimation
 	dw OnixAnimation

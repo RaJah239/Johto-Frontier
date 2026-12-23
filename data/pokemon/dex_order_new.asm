@@ -104,6 +104,7 @@ NewPokedexOrder:
 	dw MACHOP
 	dw MACHOKE
 	dw MACHAMP
+	dw GIBLE
 	dw GABITE
 	dw GARCHOMP
 	dw ONIX

@@ -214,6 +214,8 @@ PokemonPicPointers::
  	dba MachokeBackpic
  	dba MachampFrontpic
  	dba MachampBackpic
+	dba GibleFrontpic
+	dba GibleBackpic
  	dba GabiteFrontpic
  	dba GabiteBackpic
  	dba GarchompFrontpic

@@ -106,6 +106,7 @@ PokemonNames::
 	db "Machop@@@@"
 	db "Machoke@@@"
 	db "Machamp@@@"
+	db "Gible@@@@@"
 	db "Gabite@@@@"
 	db "Garchomp@@"
 	db "Onix@@@@@@"

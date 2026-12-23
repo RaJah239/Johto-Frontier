@@ -1472,3 +1472,15 @@ ElectabuzzEvosAttacks:
 	db 0 ; no more evolutions
 	learnset 1, SPLASH
 	db 0 ; no more level-up moves
+
+GibleEvosAttacks:
+	evo EVOLVE_LEVEL, 24, GABITE
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 7, DRAGON_RAGE
+	learnset 13, SANDSTORM
+	learnset 19, SAND_TOMB
+	learnset 25, SLASH
+	learnset 27, DRAGON_CLAW
+	learnset 31, DIG
+	db 0 ; no more level-up moves

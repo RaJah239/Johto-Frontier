@@ -114,6 +114,7 @@ MiniIconPointers:
 	mini_gfx MachopMini
 	mini_gfx MachokeMini
 	mini_gfx MachampMini
+	mini_gfx GibleIcon
 	mini_gfx GabiteIcon
 	mini_gfx GarchompIcon
 	mini_gfx OnixMini
@@ -440,6 +441,7 @@ MiniMaskPointers:
 	mini_gfx MachopMiniMask
 	mini_gfx MachokeMiniMask
 	mini_gfx MachampMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx OnixMiniMask

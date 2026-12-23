@@ -113,6 +113,7 @@ MonMenuIconPals:
 	icon_pals GRAY,   GREEN  ; MACHOP
 	icon_pals RED,    BROWN  ; MACHOKE
 	icon_pals RED,    BROWN  ; MACHAMP
+	icon_pals BLUE,   PINK   ; GIBLE
 	icon_pals BLUE,   BLUE   ; GABITE
 	icon_pals BLUE,   GRAY   ; GARCHOMP
 	icon_pals GRAY,   GREEN  ; ONIX

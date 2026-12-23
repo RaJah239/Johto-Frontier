@@ -1039,3 +1039,8 @@ SECTION "Pics Pichu", ROMX
 PichuFrontpic:       INCBIN "gfx/pokemon/pichu/front.animated.2bpp.lz"
 PichuBackpic:        INCBIN "gfx/pokemon/pichu/back.2bpp.lz"
 
+
+SECTION "Pics Gible", ROMX
+GibleFrontpic:       INCBIN "gfx/pokemon/gible/front.animated.2bpp.lz"
+GibleBackpic:        INCBIN "gfx/pokemon/gible/back.2bpp.lz"
+

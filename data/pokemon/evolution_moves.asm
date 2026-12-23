@@ -102,6 +102,7 @@ EvolutionMoves::
    dw NO_MOVE      ; MACHOP
    dw NO_MOVE      ; MACHOKE
    dw NO_MOVE      ; MACHAMP
+   dw NO_MOVE      ; GIBLE
    dw NO_MOVE      ; GABITE
    dw NO_MOVE      ; GARCHOMP
    dw NO_MOVE      ; ONIX

@@ -1033,3 +1033,7 @@ Follower_cleffa:: INCBIN "gfx/followers/cleffa_masked.2bpp.lz"
 SECTION "Follower pichu", ROMX
 Follower_pichu:: INCBIN "gfx/followers/pichu_masked.2bpp.lz"
 
+
+SECTION "Follower gible", ROMX
+Follower_gible:: INCBIN "gfx/followers/gible_masked.2bpp.lz"
+

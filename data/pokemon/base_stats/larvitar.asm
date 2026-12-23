@@ -1,4 +1,4 @@
-	base_species LARVITAR ; 271
+	base_species LARVITAR ; 272
 
 	db  50,  64,  50,  41,  45,  50 ; 300 BST
 	evs  0,   1,   0,   0,   0,   0

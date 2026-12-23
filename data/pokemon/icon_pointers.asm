@@ -107,6 +107,7 @@ IconPointers:
 	dw MachopIcon
 	dw MachokeIcon
 	dw MachampIcon
+	dw GibleIcon
 	dw GabiteIcon
 	dw GarchompIcon
 	dw OnixIcon

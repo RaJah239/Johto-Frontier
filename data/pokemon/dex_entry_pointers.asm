@@ -103,6 +103,7 @@ PokedexDataPointerTable:
  	dba MachopPokedexEntry
  	dba MachokePokedexEntry
  	dba MachampPokedexEntry
+	dba GiblePokedexEntry
  	dba GabitePokedexEntry
  	dba GarchompPokedexEntry
  	dba OnixPokedexEntry

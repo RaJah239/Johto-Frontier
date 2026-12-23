@@ -102,6 +102,7 @@ BitmasksPointers:
 	dw MachopBitmasks
 	dw MachokeBitmasks
 	dw MachampBitmasks
+	dw GibleBitmasks
 	dw GabiteBitmasks
 	dw GarchompBitmasks
 	dw OnixBitmasks

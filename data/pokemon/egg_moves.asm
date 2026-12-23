@@ -303,3 +303,13 @@ PichuEggMoves:
 	dw ENCORE
 	dw FLAIL
 	dw -1 ; end
+
+GibleEggMoves:
+	dw DOUBLE_EDGE
+	dw BODY_SLAM
+	dw METAL_CLAW
+	dw OUTRAGE
+	dw SAND_TOMB
+	dw SCARY_FACE
+	dw THRASH
+	dw -1 ; end

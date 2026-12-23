@@ -1,4 +1,4 @@
-	base_species NIDORAN_F ; 241
+	base_species NIDORAN_F ; 242
 	;BST: 275
 	db  55,  47,  52,  41,  40,  40 ; 275 BST
 	evs 1,  0,  0,  0,  0,  0

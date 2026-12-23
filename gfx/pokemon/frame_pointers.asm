@@ -102,6 +102,7 @@ FramesPointers:
 	dw MachopFrames
 	dw MachokeFrames
 	dw MachampFrames
+	dw GibleFrames
 	dw GabiteFrames
 	dw GarchompFrames
 	dw OnixFrames
