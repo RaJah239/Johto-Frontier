@@ -293,28 +293,28 @@ HandleWeatherItem:
 
 ;.RainAnim
 	ldanim RAIN_DANCE
-	call BattleItemAnimCommon
+	call .PlayWeatherAnim
 	ld hl, DownpourText
 	call StdBattleTextbox
 	jr .FinishAnim
 
 .SunAnim
 	ldanim SUNNY_DAY
-	call BattleItemAnimCommon
+	call .PlayWeatherAnim
 	ld hl, SunsRaysIntensifiedText
 	call StdBattleTextbox
 	jr .FinishAnim
 
 .SnowAnim
 	ldanim SNOW
-	call BattleItemAnimCommon
+	call .PlayWeatherAnim
 	ld hl, ItStartedToSnowText
 	call StdBattleTextbox
 	jr .FinishAnim
 
 .SandstormAnim
 	ldanim SANDSTORM
-	call BattleItemAnimCommon
+	call .PlayWeatherAnim
 	ld hl, SandstormBrewedText
 	call StdBattleTextbox
 	; fallthrough
@@ -325,6 +325,13 @@ HandleWeatherItem:
 	pop bc
 	pop de
 	ret
+
+.PlayWeatherAnim:
+; Play the weather's animation, then retint the battle palettes for the new
+; weather (as FieldWeather does): later animations rebuild the screen from
+; wBGPals1, so a stale tint there shows white and tinted palettes mixed.
+	call BattleItemAnimCommon
+	farjp RefreshBattleTint
 
 .GetShardWeather:
 ; b = held effect of a weather shard. Return the weather it sets in c.

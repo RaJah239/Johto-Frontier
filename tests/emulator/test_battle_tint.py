@@ -230,6 +230,37 @@ def test_weather_moves_and_weather_end_update_tint(town_state):
         assert battle_color0s(game)[:7] == [rgb15(base_tint)] * 7
 
 
+def test_weather_shard_retints_before_the_next_animation(town_state):
+    # A shard's weather is retinted as it starts, not only at the next battle
+    # menu: a move animation before then (the foe's move after a switch-in)
+    # rebuilds the screen from wBGPals1, mixing white and tinted palettes.
+    RAIN_SHARD, PROTECT = 0x31, MOVES["PROTECT"]
+    seen = []
+
+    def record(_):
+        seen.append((battle_color0s(game), game.read("wBattleTintApplied")[0]))
+
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", [PROTECT, 0, 0, 0])
+        game.write("wPartyMon1PP", b"\x05\x00\x00\x00")
+        start_wild_battle(game)
+        game.write("wEnemyMonMoves", [MOVES["GROWL"], 0, 0, 0])
+        game.write("wEnemyMonPP", b"\x20\x00\x00\x00")
+        game.write("wBattleMonItem", bytes((RAIN_SHARD,)))
+        game.write("wPartyMon1Item", bytes((RAIN_SHARD,)))
+        # BattleMenu calls this just before its own RefreshBattleTint
+        game.gb.hook_register(*game.symbol("GetTimeOfDayImage"), record, None)
+        game.hits.discard("BattleMenu")
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Protect: the shard fires at turn end
+        game.until(lambda: "BattleMenu" in game.hits, limit=6000, button="a")
+        assert game.read("wBattleWeather") == bytes((WEATHER_RAIN,))
+        color0s, applied = seen[-1]
+        assert applied == WEATHER_RAIN + 1  # BattleTintColors: rain
+        assert color0s[:7] == [rgb15(RAIN)] * 7
+
+
 def test_animation_palettes_keep_the_tint():
     # a stat change's colour over the user's picture keeps the tinted background;
     # a custom palette with its own colour 0 keeps it, and neither marks the
