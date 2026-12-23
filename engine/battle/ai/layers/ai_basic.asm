@@ -1,26 +1,6 @@
 SubstituteImmuneEffects:
-	db EFFECT_SLEEP
-	db EFFECT_POISON
-	db EFFECT_PARALYZE
-	db EFFECT_CONFUSE
-	db EFFECT_LEECH_SEED
-	db EFFECT_SPEED_DOWN
-	db EFFECT_SP_ATK_DOWN
-	db EFFECT_SP_DEF_DOWN
-	db EFFECT_EVASION_DOWN
-	db EFFECT_ACCURACY_DOWN
-	db EFFECT_DEFENSE_DOWN
-	db EFFECT_ATTACK_DOWN
-	db EFFECT_ATTACK_DOWN_2
-	db EFFECT_DEFENSE_DOWN_2
-	db EFFECT_SPEED_DOWN_2
-	db EFFECT_SP_ATK_DOWN_2
-	db EFFECT_SP_DEF_DOWN_2
-	db EFFECT_ACCURACY_DOWN_2
-	db EFFECT_EVASION_DOWN_2
+; (the others: AI_StatusMoveFails)
 	db EFFECT_TRANSFORM
-	db EFFECT_TOXIC
-	db EFFECT_BURN
 	db EFFECT_SWAGGER
 	db -1 ; end
 
@@ -147,81 +127,9 @@ AI_Basic:
 	jmp c, .discourage
 
 .check_status_immunity
-; Dismiss status-only moves if the player can't be statused.
-	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
-	push hl
-	push de
-	push bc
-	ld hl, StatusOnlyEffects ; is the move status only
-	call IsInByteArray
-	pop bc
-	pop de
-	pop hl
-	jmp nc, .check_sub ; if not skip following
-
-; Poison and Steel types can't be poisoned, nor Fire types burned
-	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
-	cp EFFECT_POISON
-	jr z, .poison
-	cp EFFECT_TOXIC
-	jr nz, .not_poison
-.poison
-	ld a, [wBattleMonType1]
-	cp POISON
-	jmp z, .discourage
-	cp STEEL
-	jmp z, .discourage
-	ld a, [wBattleMonType2]
-	cp POISON
-	jmp z, .discourage
-	cp STEEL
-	jmp z, .discourage
-	jr .not_paralyze
-.not_poison
-	cp EFFECT_BURN
-	jr nz, .not_burn
-	ld a, [wBattleMonType1]
-	cp FIRE
-	jmp z, .discourage
-	ld a, [wBattleMonType2]
-	cp FIRE
-	jmp z, .discourage
-	jr .not_paralyze
-.not_burn
-	cp EFFECT_PARALYZE
-	jr nz, .not_paralyze
-	ld a, [wBattleMonType1]
-	cp ELECTRIC
-	jmp z, .discourage
-	ld a, [wBattleMonType2]
-	cp ELECTRIC
-	jmp z, .discourage
-
-.not_paralyze
-	ld a, [wBattleMonStatus]
-	and a
-	jmp nz, .discourage ; discourage if the player is already statused - loop back to check move
-
-; don't use if enemy is immune to status
-; =========================
-; === Ability: Serenity ===
-; =========================
-	ld a, [wBattleMonSpecies]
-	push hl
-	push de
-	push bc
-	ld hl, SerenityPokemon_AI
-	call IsInAbilityList
-	pop bc
-	pop de
-	pop hl
-	jmp c, .discourage ; discourage if serenity pokemon - loop back to check move
-
-; ===========================
-; === Ability: Leaf Guard ===
-; ===========================
-; no status in the sun (unless we have Mold Breaker)
-	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
+; Dismiss status moves that would fail: types, Safeguard, Substitute, Serenity,
+; Leaf Guard... (this also covers the player already having a status)
+	newfarcall AI_StatusMoveFails ; engine/battle/ai/immune_moves.asm
 	jmp c, .discourage
 
 ; don't use if enemy is hydration mon and it is raining
@@ -234,7 +142,18 @@ AI_Basic:
 	cp WEATHER_RAIN
 	jr nz, .check_sub ; if not skip following
 
-; it is raining
+; it is raining: a major status?
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	push hl
+	push de
+	push bc
+	ld hl, StatusOnlyEffects
+	call IsInByteArray
+	pop bc
+	pop de
+	pop hl
+	jr nc, .check_sub
+
 ; don't use if enemy is hydration mon
 	ld a, [wBattleMonSpecies]
 	push hl
@@ -264,7 +183,11 @@ AI_Basic:
 	jmp c, .discourage ; discourage if sub is up and blocks move - loop back to check move
 
 .check_levitate
-; Dismiss moves the player's ability makes it immune to
+; Dismiss attacks the player's ability makes it immune to (status moves: above;
+; ones like Spikes or Rain Dance don't target the player's mon)
+	ld a, [wEnemyMoveStruct + MOVE_POWER]
+	and a
+	jmp z, .checkmove
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
 	and TYPE_MASK
 	push hl
@@ -276,11 +199,6 @@ AI_Basic:
 	pop de
 	pop hl
 	jr c, .discourage
-
-.check_power
-	ld a, [wEnemyMoveStruct + MOVE_POWER]
-	and a
-	jmp z, .checkmove
 
 ; if we are faster and player is flying or underground
 ; then don't encourage attacks

@@ -2,8 +2,9 @@
 ; player's types are immune to (Foresight, Odor Sleuth and Miracle Eye lift
 ; those immunities, as in battle) or its ability makes it immune to. It uses
 ; one only when no usable move would do anything. The same goes for a status
-; move aimed at a Magic Bounce player mon, and for the moves Ultimate blocks
-; against an Ultimate player mon (AI_UltimateBlocksMove).
+; move aimed at a Magic Bounce player mon, for the moves Ultimate blocks
+; against an Ultimate player mon (AI_UltimateBlocksMove), and for a status move
+; that would fail (AI_StatusMoveFails).
 
 AI_DismissImmuneMoves:
 ; Called by AIChooseMove after every scoring layer and NormalizeAIMoveScores.
@@ -22,7 +23,10 @@ AI_DismissImmuneMoves:
 	ld a, $ff
 	jr c, .set
 	call EnemyMoveSlotHasNoEffect
+	jr c, .no_effect
+	call AI_StatusMoveFails
 	jr nc, .next
+.no_effect
 	ld a, $fe
 .set
 	ld hl, wEnemyAIMoveScores
@@ -69,6 +73,181 @@ AI_WildRerollImmuneMove:
 	ld c, e
 	scf
 	ret
+
+AI_StatusMoveFails::
+; Carry if the enemy's move (wEnemyMoveStruct) is a status move that would do
+; nothing to the player's mon as things stand: the same checks as the move's
+; effect commands. A Contrary mon's stat counts too (it would rise).
+; Preserves bc, de, hl.
+	ld a, [wEnemyMoveStruct + MOVE_POWER]
+	and a
+	ret nz
+	push hl
+	push de
+	push bc
+	ldh a, [hBattleTurn]
+	push af
+	ld a, 1
+	ldh [hBattleTurn], a
+	call .Check
+	pop bc
+	ld a, b
+	ldh [hBattleTurn], a
+	jmp PopBCDEHL
+
+.Check:
+	ld a, [wEnemyMoveStruct + MOVE_ANIM]
+	ld hl, .PowderMoves
+	call IsInMoveList
+	ld a, GRASS
+	call c, .PlayerHasType
+	ret c
+
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_SLEEP
+	jr z, .check_status
+	cp EFFECT_CONFUSE
+	jmp z, .confuse
+	cp EFFECT_LEECH_SEED
+	jmp z, .leech_seed
+	cp EFFECT_TAUNT
+	jmp z, .taunt
+	cp EFFECT_PAIN_SPLIT
+	jr z, .check_substitute
+	ld c, FIRE
+	cp EFFECT_BURN
+	jr z, .check_type
+	ld c, ELECTRIC
+	cp EFFECT_PARALYZE
+	jr z, .check_type
+	ld c, POISON
+	cp EFFECT_POISON
+	jr z, .check_steel
+	cp EFFECT_TOXIC
+	jr z, .check_steel
+	ld c, a
+	sub EFFECT_ATTACK_DOWN
+	cp NUM_LEVEL_STATS - 1
+	jr c, .stat_down
+	ld a, c
+	sub EFFECT_ATTACK_DOWN_2
+	cp NUM_LEVEL_STATS - 1
+	jr c, .stat_down
+	and a
+	ret
+
+.check_steel
+	ld a, STEEL
+	call .PlayerHasType
+	ret c
+.check_type
+; c = the type that can't get this status; the move's own type counts too
+	ld a, c
+	call .PlayerHasType
+	ret c
+	farcall BattleCheckTypeMatchup
+	ld a, [wTypeMatchup]
+	and a
+	jr z, .fails
+	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+	and TYPE_MASK
+	ld b, a
+	farcall AI_IsPlayerImmuneByAbility
+	ret c
+.check_status
+	ld a, [wBattleMonStatus]
+	and a
+	jr nz, .fails
+	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
+	ret c
+.check_serenity
+	xor a
+	ldh [hBattleTurn], a
+	newfarcall UserHasSerenity
+	ld a, 1
+	ldh [hBattleTurn], a
+	ret c
+	ld a, [wPlayerScreens]
+	and a
+	bit SCREENS_SAFEGUARD, a
+	jr nz, .barrier
+.check_substitute
+	ld a, [wPlayerSubStatus4]
+	and a
+	bit SUBSTATUS_SUBSTITUTE, a
+	ret z
+.barrier
+; up, unless the enemy's Infiltrator gets past every one
+	newfarcall InfiltratorBypass ; engine/abilities/infiltrator.asm
+	ccf
+	ret
+
+.confuse
+	ld a, [wPlayerSubStatus3]
+	bit SUBSTATUS_CONFUSED, a
+	jr z, .check_serenity
+.fails
+	scf
+	ret
+
+.leech_seed
+	ld a, GRASS
+	call .PlayerHasType
+	ret c
+	ld a, [wPlayerSubStatus4]
+	bit SUBSTATUS_LEECH_SEED, a
+	jr z, .check_substitute
+	jr .fails
+
+.taunt
+	ld a, [wPlayerTauntCount]
+	and a
+	ret z
+	jr .fails
+
+.stat_down
+; a = the stat
+	ld c, a
+	ld b, 0
+	ld hl, wPlayerStatLevels
+	add hl, bc
+	ld a, [hl]
+	dec a
+	jr z, .fails
+	ld a, [wBattleMonSpecies]
+	newfarcall IsContrarySpecies ; engine/abilities/contrary.asm
+	ret c
+	ld e, a
+	call IsSpeciesSuppressed
+	jr c, .no_resilience
+	ld a, e
+	ld hl, ResiliencePokemon
+	ld d, BANK(ResiliencePokemon)
+	call IsInFarSpeciesList
+	ret c
+.no_resilience
+	ld a, [wPlayerScreens]
+	and a
+	bit SCREENS_MIST, a
+	jr nz, .barrier
+	jr .check_substitute
+
+.PlayerHasType:
+; Carry if the player's mon has type a. Preserves bc.
+	ld hl, wBattleMonType1
+	cp [hl]
+	jr z, .fails
+	inc hl
+	cp [hl]
+	jr z, .fails
+	and a
+	ret
+
+.PowderMoves:
+INCLUDE "data/moves/powder_moves.asm"
+
+	assert EFFECT_EVASION_DOWN - EFFECT_ATTACK_DOWN == EVASION
+	assert EFFECT_EVASION_DOWN_2 - EFFECT_ATTACK_DOWN_2 == EVASION
 
 EnemyMoveSlotUnusable:
 ; c = move slot (0-3). Return carry if it's empty, out of PP or disabled.

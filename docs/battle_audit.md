@@ -15,12 +15,16 @@ The working ledger. Read it first, then continue from **Next**. Update it after 
 
 `tools/benchmark_ai.py` times `AIChooseMove` + `AI_PlanSwitch` over 55 fixed cases (six-mon teams, four usable moves
 each, long stall matchups), interrupts off. One frame is 140448 cycles (double speed).
-Limit: the worst case may rise by 30 frames **in total** over the baseline (237.2 frames at most).
+Limit: the worst case may rise by 30 frames **in total** over the baseline (176.4 frames at most).
 
 | When | Average | Worst | Case |
 |---|---|---|---|
-| Baseline (`d6c2577af2`, `benchmarks/ai_thinking.json`) | 70.1 | 207.2 | switchy stall 3 |
-| A1, speed abilities | 70.2 | 207.6 | switchy stall 3 |
+| Baseline (`d6c2577af2`, `benchmarks/ai_thinking.json`) | 60.0 | 146.4 | stall v setup 6 |
+| A1, speed abilities | 60.1 | 146.6 | stall v setup 6 |
+| `AI_StatusMoveFails` | 60.1 | 146.9 | stall v setup 6 |
+
+The first figures committed (70.1 / 207.2) were wrong: the lab gave every mon the wrong types. Both rows were measured
+again on their own ROMs after that was fixed.
 
 ## Areas
 
@@ -49,19 +53,21 @@ turns or HP in common fights, L is rare or small. Many abilities have an empty s
 
 | ID | Where | Case | Sev | Status |
 |---|---|---|---|---|
-| F1 | `ai/matchup.asm:6957`, `layers/ai_smart.asm:2614` | No AI check knows Sleep Powder, Stun Spore and PoisonPowder fail on Grass types | H | suspected |
-| F2 | `ai/matchup.asm:6979-6987` | Sleep moves need a type matchup in the simulation; `DoSleep` has no type check (Hypnosis into Dark, Sing into Ghost) | M | suspected |
+| F1 | `ai/matchup.asm:6957`, `layers/ai_smart.asm:2614` | No AI check knows Sleep Powder, Stun Spore and PoisonPowder fail on Grass types | H | fixed (`AI_StatusMoveFails`) |
+| F2 | `ai/matchup.asm:6979-6987` | Sleep moves need a type matchup in the simulation; `DoSleep` has no type check (Hypnosis into Dark, Sing into Ghost) | M | fixed (`AI_StatusMoveFails`) |
 | F3 | `ai/matchup.asm:6647` | Simulated burn ignores Guts and Resilience | M | suspected |
-| F4 | `ai/matchup.asm:6895, 6968` | A first-turn status ignores Infiltrator against Substitute and Safeguard | L | suspected |
+| F4 | `ai/matchup.asm:6895, 6968` | A first-turn status ignores Infiltrator against Substitute and Safeguard | L | fixed (`AI_StatusMoveFails`) |
 | F5 | `ai/player_setup_sim.asm:690-715` | The enemy's paralysis ignores Resilience | L | suspected |
 | F6 | `ai/player_setup_sim.asm:439-640` | The player's status move always hits; plain poison, Leech Seed, confusion, Encore, Disable and Taunt aren't modelled | M | suspected |
 | F7 | `layers/ai_smart.asm:714-764, 790-837, 2243-2298, 2718-2738` | List gaps: Taunt; burning Guts mons; Toxic into Poison Heal, Immunity, Guts; plain poison against Substitute | M | suspected |
 | F8 | `layers/ai_smart.asm:2992` | Spite's PP check lacks `PP_MASK` | L | suspected |
-| F9 | `layers/ai_smart.asm` `AI_Smart_Paralyze` | Ground against Thunder Wave is hard-coded (Foresight, inverse battles) | L | suspected |
+| F9 | `layers/ai_smart.asm` `AI_Smart_Paralyze` | Ground against Thunder Wave is hard-coded (Foresight, inverse battles) | L | fixed (`AI_StatusMoveFails`) |
 | F10 | `ai/redundant.asm` `.Swagger` | No Safeguard check (may be covered elsewhere) | L | suspected |
 | F11 | `effect_commands.asm:2422-2430` | Unaware's stat redo applies the frostbite drop without a Resilience check | L | suspected |
 | F12 | `move_effects/disable.asm` | PP check without `PP_MASK` | L | suspected |
 | F13 | `ai/sim_moves.asm:737-783` | Speed-lowering hits credited through Contrary, Resilience, Substitute and Mist | M | suspected |
+| F14 | `layers/ai_basic.asm` `.check_levitate` | Spikes, Rain Dance, Sunny Day and Toxic Spikes were dismissed when the player's ability blocks that type (Mew's Levitate) | M | fixed |
+| F15 | `ai/immune_moves.asm` | The final choice only dismissed immune attacks: a status move that fails (Safeguard, Mist, lowest stat, Substitute, types) could still win | H | fixed (`AI_StatusMoveFails`) |
 
 ### Damage
 
@@ -129,6 +135,7 @@ boost; the strongest move is picked by damage alone.
 - D8: Solid Rock quarters 4x hits.
 - D9: Unburden gives +1 Speed stage when the item is lost (it doubles Speed in the main games). Left as it is: the change
   covered the abilities that made a mon move first. Speed Boost is +1 stage a turn, as in the main games.
+- D11: Transform works on a mon behind a Substitute (it fails in the main games). The AI never tries it there.
 - D10: fleeing from wild mons still compares the plain Speeds.
 
 ## Rules
@@ -138,6 +145,12 @@ Implementation, AI copies and state per rule. Rules are added as their area is w
 | Rule | Engine | AI copies | State |
 |---|---|---|---|
 | Swift Swim, Chlorophyll, Sand Rush, Slush Rush double Speed | `GetBattleSpeeds` (`move_order.asm`) | the same routine: `DoesAIOutSpeedPlayer`, `AI_WeatherMoveHelps`, the simulation's Speed changes | match for order, Trick Room and Info tab; the simulation's own Speed changes are untested |
+| A status move's failure: type, powder on Grass, status already there, Safeguard, Substitute, Mist, lowest stat, Taunt | the move's effect commands | `AI_StatusMoveFails`: `AI_Basic`, `AI_DismissImmuneMoves`, `MSim_T1Inflict` | match: 21 moves x 9 targets x 13 field states |
+| Abilities that stop one: Serenity, Leaf Guard, Overcoat, Magic Bounce, Oblivious, Resilience, Ultimate, Contrary, Grounded, Immunity, Flame Ward, Levitate, with Neutralizing Gas and Mold Breaker; Infiltrator | the same | the same | match |
+
+Skipped combinations (status moves): two field states at once, an ability with a field state other than sun, moves against a
+mon in the air or underground. Attract, Disable, Encore, Spite, Mean Look, Foresight, Roar, Transform and Perish Song were
+compared once by hand (types x field states) without a kept test: only Transform differed (D11).
 
 ## Coverage
 

@@ -6828,7 +6828,7 @@ BattleCommand_CheckPowder:
 .not_overcoat_move
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	ld hl, PowderMoves_EffectCommands ; ensure `PowderMoves_AIStatus` matches
+	ld hl, PowderMoves_EffectCommands
 	call IsInMoveList
 	ret nc
 
@@ -6851,10 +6851,7 @@ BattleCommand_CheckPowder:
 	jmp Eff_Comands_AttackedMissed
 
 PowderMoves_EffectCommands:
-	dw POISONPOWDER
-	dw SLEEP_POWDER
-	dw STUN_SPORE
-	dw -1 ; end
+INCLUDE "data/moves/powder_moves.asm"
 
 SpecialHitDefenseBoosts:
 ; bc = the stat a special move hits. Psyshock hits Defense: snow raises that

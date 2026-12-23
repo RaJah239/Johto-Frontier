@@ -16,7 +16,13 @@ STATS = ("Attack", "Defense", "Speed", "SpclAtk", "SpclDef")
 BASE_STAT_ORDER = ("HP",) + STATS
 SIDES = ("Player", "Enemy")
 PLAYER, ENEMY = 0, 1
-PARTY_STRUCT, MON_LEVEL = 48, 31
+SILENT = ("DelayFrame", "DelayFrames", "StdBattleTextbox", "PlayBattleAnim", "AnimateCurrentMove", "AnimateFailedMove",
+          "RefreshBattleHuds", "UpdateBattleHuds", "WaitBGMap", "PlayStereoCry", "PlaySFX", "WaitSFX", "PrintText",
+          "BattleTextbox", "UpdateEnemyHUD", "UpdatePlayerHUD", "ApplyTilemap",
+          "ShowAbilityPopupCore")
+WATCHED = {"wBattleMonStatus": 1, "wBattleMonItem": 1, "wBattleMonPP": 4, "wBattleMonHP": 2, "wPlayerScreens": 1,
+           "wPlayerDisableCount": 1, "wPlayerTauntCount": 1, "wPlayerEncoreCount": 1, "wPlayerConfuseCount": 1,
+           "wPlayerSubStatus1": 5, "wPlayerStatLevels": 7, "wEnemyMonHP": 2, "wEnemySubStatus5": 1}
 
 
 @functools.cache
@@ -89,6 +95,8 @@ class Lab:
             at = table + size * (SPECIES[species] - 1)
             return bytes(mem[bank, at:at + size])
         self.base = base
+        self.type_at = game.symbol("wBaseType1")[1] - game.symbol("wCurBaseData")[1]
+        self.party_struct = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
         bank_moves, moves = game.symbol("Moves")
 
         @functools.cache
@@ -121,6 +129,21 @@ class Lab:
             self.game.gb.hook_deregister(*self.game.symbol("IsInSpeciesList"))
             self.lists.clear()
 
+    def silence(self):
+        """No text, animations, sounds or waits, so whole moves run with interrupts off. Every move
+        hits, and other random rolls get 1."""
+        for name in SILENT:
+            self.patch(name, b"\xc9")
+        self.patch("BattleRandom", b"\x3e\x01\xc9")
+
+    def enemy_uses(self, move):
+        """The engine's whole move. Returns what it changed on the field: {symbol: (before, after)}."""
+        self.game.write("wCurEnemyMove", [MOVES[move]])
+        before = {name: self.game.read_raw(name, size) for name, size in WATCHED.items()}
+        self.run("DoEnemyTurn")
+        after = {name: self.game.read_raw(name, size) for name, size in WATCHED.items()}
+        return {name: (before[name], after[name]) for name in WATCHED if before[name] != after[name]}
+
     def ability(self, label, *species):
         """Make species (names) the only ones in an ability list, wherever it's read.
         A copy goes in the ROM header (always mapped); the list lookup is hooked to use it."""
@@ -150,7 +173,7 @@ class Lab:
         return out
 
     def types(self, mon):
-        return bytes(self.base(mon.species)[13:15])
+        return bytes(self.base(mon.species)[self.type_at:self.type_at + 2])
 
     def _moves(self, mon):
         ids = [self.game.move_id(MOVES[m]) for m in mon.moves]
@@ -165,7 +188,7 @@ class Lab:
             name = f"w{prefix}PartyMon{n}"
             stats = self.stats(mon)
             moves, pp = self._moves(mon)
-            game.write_raw(f"{name}Species", bytes(PARTY_STRUCT))
+            game.write_raw(f"{name}Species", bytes(self.party_struct))
             fields = {"Species": [ids[n - 1]], "Item": [item_id(mon.item)], "Moves": moves, "PP": pp,
                       "HPEV": [mon.evs.get(s, 0) for s in BASE_STAT_ORDER], "DVs": [255, 255],
                       "Happiness": [255], "Level": [mon.level], "Status": [STATUS[mon.status]],

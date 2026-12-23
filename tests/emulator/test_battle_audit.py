@@ -5,7 +5,7 @@ import itertools
 import pytest
 
 from battle_lab import ENEMY, PLAYER, STATUS, Lab, Mon, base_battle, battle_const
-from harness import Game
+from harness import MOVES, SPECIES, Game
 
 PLAIN = Mon("MAGIKARP", "TACKLE")
 
@@ -104,3 +104,125 @@ def test_info_tab_shows_the_doubled_speed(lab, side, weather, shown):
     row = tilemap + 20 * 11 + (5 if side == PLAYER else 15)
     tiles = lab.game.gb.memory[bank, row:row + 4]
     assert int("".join(str(t - 0xF6) for t in tiles if 0xF6 <= t <= 0xFF)) == shown
+
+
+# Status moves: does the engine's move do anything, and does the AI know?
+
+def bit(name):
+    return 1 << battle_const(name)
+
+
+STATUS_MOVES = ("STUN_SPORE THUNDER_WAVE HYPNOSIS SING LOVELY_KISS SLEEP_POWDER SPORE TOXIC POISONPOWDER WILL_O_WISP "
+                "CONFUSE_RAY GROWL CHARM LEER SCREECH SMOKESCREEN SCARY_FACE STRING_SHOT LEECH_SEED TAUNT PAIN_SPLIT").split()
+TARGETS = ("PIKACHU", "CHIKORITA", "GENGAR", "STEELIX", "CHARIZARD", "SNORLAX", "UMBREON", "METAGROSS", "TOGEKISS")
+FIELD = {
+    "plain": {},
+    "substitute": dict(wPlayerSubStatus4=bit("SUBSTATUS_SUBSTITUTE"), wPlayerSubstituteHP=30),
+    "safeguard": dict(wPlayerScreens=bit("SCREENS_SAFEGUARD"), wPlayerSafeguardCount=3),
+    "mist": dict(wPlayerScreens=bit("SCREENS_MIST")),
+    "poisoned": dict(wBattleMonStatus=8),
+    "asleep": dict(wBattleMonStatus=3),
+    "confused": dict(wPlayerSubStatus3=bit("SUBSTATUS_CONFUSED"), wPlayerConfuseCount=3),
+    "seeded": dict(wPlayerSubStatus4=bit("SUBSTATUS_LEECH_SEED")),
+    "sun": dict(wBattleWeather=battle_const("WEATHER_SUN"), wWeatherCount=4),
+    "rain": dict(wBattleWeather=battle_const("WEATHER_RAIN"), wWeatherCount=4),
+    "identified": dict(wPlayerSubStatus1=bit("SUBSTATUS_IDENTIFIED")),
+    "taunted": dict(wPlayerTauntCount=3),
+    "lowest stats": dict(wPlayerStatLevels=bytes([1] * 7)),
+}
+PLAYER_ABILITIES = ("Serenity", "LeafGuard", "Overcoat", "MagicBounce", "Oblivious", "Resilience", "Ultimate", "Contrary",
+                    "Grounded", "Immunity", "FlameWard", "Levitate")
+ENEMY_ABILITIES = ("Infiltrator", "MoldBreaker")
+
+
+def status_case(lab, move, target, field):
+    lab.setup([Mon(target, "TACKLE", "SPLASH")], [Mon("GARDEVOIR", move, "TACKLE", hp=0.5)], wCurPlayerMove="TACKLE",
+              wLastPlayerMove="TACKLE", wLastPlayerCounterMove="TACKLE", **FIELD[field])
+
+
+def status_differences(lab, move, cases):
+    """[(case, what the engine did)] wherever the AI's verdict isn't the engine's."""
+    out = []
+    for target, field in cases:
+        status_case(lab, move, target, field)
+        changed = lab.enemy_uses(move)
+        # Contrary: a raised stat is no use either; Magic Bounce: it lands on the enemy instead
+        before, after = changed.get("wPlayerStatLevels", (b"", b""))
+        works = any(name.startswith(("wPlayer", "wBattleMon")) for name in changed) and not any(a > b for b, a in zip(before, after))
+        status_case(lab, move, target, field)
+        lab.game.write_raw("wEnemyAIMoveScores", b"\x14" * 4)
+        lab.run("AI_DismissImmuneMoves")
+        dismissed = lab.game.read_raw("wEnemyAIMoveScores", 1)[0] == 0xFE
+        if works == dismissed:
+            out.append((target, field, changed))
+    return out
+
+
+@pytest.mark.parametrize("move", STATUS_MOVES)
+def test_ai_knows_when_a_status_move_fails(lab, move):
+    lab.silence()
+    assert status_differences(lab, move, itertools.product(TARGETS, FIELD)) == []
+
+
+@pytest.mark.parametrize("ability", PLAYER_ABILITIES)
+def test_ai_knows_which_abilities_stop_a_status_move(lab, ability):
+    lab.silence()
+    out = {}
+    for gas, breaker in ((0, False), (1, False), (0, True)):
+        lab.ability(f"{ability}Pokemon", "SNORLAX")
+        if breaker:
+            lab.ability("MoldBreakerPokemon", "GARDEVOIR")
+        FIELD["gas"] = dict(wNeutralizingGas=gas)
+        FIELD["gas, sun"] = dict(wNeutralizingGas=gas, **FIELD["sun"])
+        for move in STATUS_MOVES:
+            diff = status_differences(lab, move, [("SNORLAX", "gas"), ("SNORLAX", "gas, sun")])
+            if diff:
+                out[gas, breaker, move] = diff
+    assert out == {}
+
+
+def test_ai_knows_infiltrator_gets_a_status_move_through(lab):
+    lab.silence()
+    lab.ability("InfiltratorPokemon", "GARDEVOIR")
+    out = {move: status_differences(lab, move, [("SNORLAX", f) for f in ("substitute", "safeguard", "mist")])
+           for move in STATUS_MOVES}
+    assert {move: diff for move, diff in out.items() if diff} == {}
+
+
+def basic_score(lab, move, target, **fields):
+    """AI_Basic's change to the score of the enemy's only move."""
+    lab.setup([Mon(target, "TACKLE")], [Mon("GARDEVOIR", move)], **fields)
+    lab.game.write_raw("wEnemyAIMoveScores", b"\x14" * 4)
+    lab.run("AI_Basic")
+    return lab.game.read_raw("wEnemyAIMoveScores", 1)[0] - 20
+
+
+@pytest.mark.parametrize("ability, move", [("Levitate", "SPIKES"), ("Immunity", "TOXIC_SPIKES"), ("Waterproof", "RAIN_DANCE"),
+                                           ("FlameWard", "SUNNY_DAY")])
+def test_ai_field_moves_ignore_the_players_type_immunity_ability(lab, ability, move):
+    lab.ability(f"{ability}Pokemon", "SNORLAX")
+    assert basic_score(lab, move, "SNORLAX") == 0
+
+
+@pytest.mark.parametrize("move, field, blocked", [
+    ("SLEEP_POWDER", "plain", True), ("HYPNOSIS", "plain", False), ("HYPNOSIS", "safeguard", True), ("LEECH_SEED", "plain", True),
+    ("GROWL", "mist", True), ("GROWL", "plain", False), ("TOXIC", "plain", False), ("TOXIC", "substitute", True)])
+def test_ai_basic_and_the_simulation_use_the_same_check(lab, move, field, blocked):
+    # Chikorita is a Grass type
+    assert (basic_score(lab, move, "CHIKORITA", **FIELD[field]) > 0) == blocked
+    if move == "GROWL":
+        return  # (not a first-turn status)
+    lab.setup([Mon("CHIKORITA", "TACKLE")], [Mon("GARDEVOIR", move)], **FIELD[field])
+    lab.game.write("wCurEnemyMove", [MOVES[move]])
+    lab.run("EnemyMoveSlotHasNoEffect", bc=0)  # (loads the move)
+    lab.run("MSim_T1Inflict", bc=lab.game.read_raw("wEnemyMoveStruct", 2)[1])
+    assert (lab.game.gb.register_file.A == 0) == blocked
+
+
+def test_simulation_sleeps_a_mon_the_moves_type_cant_hit(lab):
+    # Hypnosis works on a Dark type, Sing on a Ghost: sleep has no type check
+    for move, target in (("HYPNOSIS", "UMBREON"), ("SING", "GENGAR")):
+        lab.setup([Mon(target, "TACKLE")], [Mon("GARDEVOIR", move)])
+        lab.run("EnemyMoveSlotHasNoEffect", bc=0)
+        lab.run("MSim_T1Inflict", bc=lab.game.read_raw("wEnemyMoveStruct", 2)[1])
+        assert lab.game.gb.register_file.A != 0, move

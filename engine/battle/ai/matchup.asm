@@ -6891,43 +6891,30 @@ MSim_T1Inflict:
 ; c = a status move's effect (wEnemyMoveStruct loaded). Return the
 ; MSIM_INF_* bits it would inflict on the player's mon, or z if it can't
 ; (or isn't simulated).
-	ld a, [wPlayerSubStatus4]
-	bit SUBSTATUS_SUBSTITUTE, a
-	jr nz, .none
 	; Ultimate blocks it; Magic Bounce sends it back
 	newfarcall AI_UltimateBlocksMove ; engine/abilities/ultimate.asm
 	jr c, .none
 	ld a, c
+	ld b, 1 << MSIM_INF_SEED_F
 	cp EFFECT_LEECH_SEED
-	jr z, .seed
+	jr z, .inflict
 	ld b, 1 << MSIM_INF_SLP_F
 	cp EFFECT_SLEEP
-	jr z, .status
+	jr z, .inflict
+	ld b, 1 << MSIM_INF_BRN_F
+	cp EFFECT_BURN
+	jr z, .inflict
+	ld b, 1 << MSIM_INF_PAR_F
+	cp EFFECT_PARALYZE
+	jr z, .inflict
 	ld b, 1 << MSIM_INF_PSN_F
 	cp EFFECT_POISON
 	jr z, .poison
 	ld b, 1 << MSIM_INF_TOX_F
 	cp EFFECT_TOXIC
 	jr z, .poison
-	ld b, 1 << MSIM_INF_BRN_F
-	cp EFFECT_BURN
-	jr z, .burn
-	ld b, 1 << MSIM_INF_PAR_F
-	cp EFFECT_PARALYZE
-	jr z, .status
 .none
 	xor a
-	ret
-
-.seed
-	ld a, [wPlayerSubStatus4]
-	bit SUBSTATUS_LEECH_SEED, a
-	jr nz, .none
-	ld a, GRASS
-	call .has_type
-	jr z, .none
-	ld a, 1 << MSIM_INF_SEED_F
-	and a
 	ret
 
 .poison
@@ -6939,62 +6926,11 @@ MSim_T1Inflict:
 	call MSim_IsInFarAbilityList
 	pop bc
 	jr c, .none
-	ld a, POISON
-	call .has_type
-	jr z, .none
-	ld a, STEEL
-	call .has_type
-	jr z, .none
-	jr .status
-
-.burn
-	ld a, FIRE
-	call .has_type
-	jr z, .none
-	; fallthrough
-
-.status
-	ld a, b
-	cp 1 << MSIM_INF_PAR_F
-	jr nz, .not_paralyze
-	ld a, ELECTRIC
-	call .has_type
-	jr z, .none
-.not_paralyze
-	ld a, [wBattleMonStatus]
-	and a
-	jr nz, .none
-	ld a, [wPlayerScreens]
-	bit SCREENS_SAFEGUARD, a
-	jr nz, .none
-	; Serenity
-	xor a
-	ldh [hBattleTurn], a
-	newfarcall UserHasSerenity
+.inflict
+	newfarcall AI_StatusMoveFails ; engine/battle/ai/immune_moves.asm
 	jr c, .none
-	; Leaf Guard in the sun
-	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
-	jr c, .none
-	; the move's type has to affect the player's mon
-	push bc
-	ld a, 1
-	ldh [hBattleTurn], a
-	callfar BattleCheckTypeMatchup
-	pop bc
-	ld a, [wTypeMatchup]
-	and a
-	jr z, .none
 	ld a, b
 	and a
-	ret
-
-.has_type
-; z if the player's mon has type a
-	ld hl, wBattleMonType1
-	cp [hl]
-	ret z
-	inc hl
-	cp [hl]
 	ret
 
 MSim_ApplyInflict:

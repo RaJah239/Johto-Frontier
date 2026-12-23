@@ -1,448 +1,448 @@
 {
  "unit": "cycles of AIChooseMove + AI_PlanSwitch, interrupts off; frames = cycles / one frame's",
- "average_frames": 70.1,
- "worst_frames": 207.2,
- "worst_case": "switchy stall 3",
+ "average_frames": 60.0,
+ "worst_frames": 146.4,
+ "worst_case": "stall v setup 6",
  "cases": {
   "stall v stall 1": {
-   "choice": [
-    "switch",
-    "SNORLAX"
-   ],
-   "cycles": 8425328,
-   "frames": 60.0
-  },
-  "stall v stall 5": {
    "choice": [
     "move",
     "TOXIC"
    ],
-   "cycles": 2176776,
-   "frames": 15.5
+   "cycles": 2105924,
+   "frames": 15.0
+  },
+  "stall v stall 5": {
+   "choice": [
+    "switch",
+    "SNORLAX"
+   ],
+   "cycles": 15131928,
+   "frames": 107.7
   },
   "stall v setup 3": {
    "choice": [
     "move",
     "SUBSTITUTE"
    ],
-   "cycles": 4714304,
-   "frames": 33.6
+   "cycles": 4381444,
+   "frames": 31.2
   },
   "setup v stall 1": {
    "choice": [
-    "switch",
-    "DRAGONITE"
+    "move",
+    "SWORDS_DANCE"
    ],
-   "cycles": 10967384,
-   "frames": 78.1
+   "cycles": 2318184,
+   "frames": 16.5
   },
   "setup v stall 5": {
    "choice": [
     "move",
-    "WATERFALL"
+    "DRAGON_DANCE"
    ],
-   "cycles": 14508488,
-   "frames": 103.3
+   "cycles": 4414960,
+   "frames": 31.4
   },
   "setup v setup 3": {
    "choice": [
     "move",
     "NASTY_PLOT"
    ],
-   "cycles": 3739216,
-   "frames": 26.6
+   "cycles": 3338824,
+   "frames": 23.8
   },
   "offense v offense 1": {
    "choice": [
-    "move",
-    "THUNDERBOLT"
+    "switch",
+    "STARMIE"
    ],
-   "cycles": 10124824,
-   "frames": 72.1
+   "cycles": 12193568,
+   "frames": 86.8
   },
   "offense v offense 5": {
    "choice": [
     "switch",
     "TYRANITAR"
    ],
-   "cycles": 8258376,
-   "frames": 58.8
+   "cycles": 8896344,
+   "frames": 63.3
   },
   "stall v offense 3": {
    "choice": [
     "move",
     "MOONBLAST"
    ],
-   "cycles": 2488608,
-   "frames": 17.7
+   "cycles": 2214672,
+   "frames": 15.8
   },
   "offense v stall 1": {
    "choice": [
     "switch",
     "GARCHOMP"
    ],
-   "cycles": 7415316,
-   "frames": 52.8
+   "cycles": 6413616,
+   "frames": 45.7
   },
   "offense v stall 5": {
    "choice": [
-    "switch",
-    "TYRANITAR"
+    "move",
+    "CLOSE_COMBAT"
    ],
-   "cycles": 10281084,
-   "frames": 73.2
+   "cycles": 3372768,
+   "frames": 24.0
   },
   "setup v offense 3": {
    "choice": [
     "move",
     "GIGA_DRAIN"
    ],
-   "cycles": 3743208,
-   "frames": 26.7
+   "cycles": 3167876,
+   "frames": 22.6
   },
   "switchy stall 1": {
    "choice": [
     "move",
     "TOXIC"
    ],
-   "cycles": 10487756,
-   "frames": 74.7
+   "cycles": 10089496,
+   "frames": 71.8
   },
   "switchy stall 5": {
    "choice": [
     "move",
     "TOXIC"
    ],
-   "cycles": 9582684,
-   "frames": 68.2
+   "cycles": 9446024,
+   "frames": 67.3
   },
   "stall v stall 2": {
    "choice": [
     "move",
     "SEISMIC_TOSS"
    ],
-   "cycles": 3309420,
-   "frames": 23.6
+   "cycles": 17530768,
+   "frames": 124.8
   },
   "stall v stall 6": {
    "choice": [
-    "move",
-    "TOXIC"
+    "switch",
+    "BLISSEY"
    ],
-   "cycles": 2817300,
-   "frames": 20.1
+   "cycles": 18707672,
+   "frames": 133.2
   },
   "stall v setup 4": {
    "choice": [
     "move",
     "CURSE"
    ],
-   "cycles": 3534796,
-   "frames": 25.2
+   "cycles": 3054100,
+   "frames": 21.7
   },
   "setup v stall 2": {
    "choice": [
     "move",
-    "DRAGON_DANCE"
+    "OUTRAGE"
    ],
-   "cycles": 5490452,
-   "frames": 39.1
+   "cycles": 12557476,
+   "frames": 89.4
   },
   "setup v stall 6": {
    "choice": [
-    "move",
-    "SUBSTITUTE"
+    "switch",
+    "VOLCARONA"
    ],
-   "cycles": 19500968,
-   "frames": 138.8
+   "cycles": 11540856,
+   "frames": 82.2
   },
   "setup v setup 4": {
    "choice": [
     "switch",
     "DRAGONITE"
    ],
-   "cycles": 10604432,
-   "frames": 75.5
+   "cycles": 8495112,
+   "frames": 60.5
   },
   "offense v offense 2": {
    "choice": [
     "move",
-    "OUTRAGE"
+    "EARTHQUAKE"
    ],
-   "cycles": 3769504,
-   "frames": 26.8
+   "cycles": 3955756,
+   "frames": 28.2
   },
   "offense v offense 6": {
    "choice": [
     "move",
-    "THUNDERBOLT"
+    "SURF"
    ],
-   "cycles": 10514320,
-   "frames": 74.9
+   "cycles": 2541288,
+   "frames": 18.1
   },
   "stall v offense 4": {
    "choice": [
     "move",
-    "CURSE"
+    "BODY_SLAM"
    ],
-   "cycles": 3376016,
-   "frames": 24.0
+   "cycles": 9069960,
+   "frames": 64.6
   },
   "offense v stall 2": {
    "choice": [
     "move",
-    "OUTRAGE"
+    "STONE_EDGE"
    ],
-   "cycles": 7574844,
-   "frames": 53.9
+   "cycles": 6385768,
+   "frames": 45.5
   },
   "offense v stall 6": {
    "choice": [
     "move",
-    "THUNDERBOLT"
+    "SURF"
    ],
-   "cycles": 8633164,
-   "frames": 61.5
+   "cycles": 8094320,
+   "frames": 57.6
   },
   "setup v offense 4": {
    "choice": [
     "move",
     "WILL_O_WISP"
    ],
-   "cycles": 6449344,
-   "frames": 45.9
+   "cycles": 16031144,
+   "frames": 114.1
   },
   "switchy stall 2": {
    "choice": [
-    "switch",
-    "CLEFABLE"
+    "move",
+    "CURSE"
    ],
-   "cycles": 18885832,
-   "frames": 134.5
+   "cycles": 17249412,
+   "frames": 122.8
   },
   "switchy stall 6": {
    "choice": [
-    "move",
-    "TOXIC"
+    "switch",
+    "BLISSEY"
    ],
-   "cycles": 7227224,
-   "frames": 51.5
+   "cycles": 18240452,
+   "frames": 129.9
   },
   "stall v stall 3": {
    "choice": [
     "move",
-    "MOONBLAST"
+    "SUBSTITUTE"
    ],
-   "cycles": 16353916,
-   "frames": 116.4
+   "cycles": 8979556,
+   "frames": 63.9
   },
   "stall v setup 1": {
-   "choice": [
-    "switch",
-    "SNORLAX"
-   ],
-   "cycles": 15363708,
-   "frames": 109.4
-  },
-  "stall v setup 5": {
    "choice": [
     "move",
     "TOXIC"
    ],
-   "cycles": 2467920,
-   "frames": 17.6
+   "cycles": 3258388,
+   "frames": 23.2
+  },
+  "stall v setup 5": {
+   "choice": [
+    "switch",
+    "SNORLAX"
+   ],
+   "cycles": 7491552,
+   "frames": 53.3
   },
   "setup v stall 3": {
    "choice": [
     "move",
-    "LEECH_SEED"
+    "NASTY_PLOT"
    ],
-   "cycles": 12160836,
-   "frames": 86.6
+   "cycles": 2872120,
+   "frames": 20.4
   },
   "setup v setup 1": {
    "choice": [
     "move",
     "AGILITY"
    ],
-   "cycles": 16863092,
-   "frames": 120.1
+   "cycles": 13615564,
+   "frames": 96.9
   },
   "setup v setup 5": {
    "choice": [
     "move",
-    "THUNDER_WAVE"
+    "DRAGON_DANCE"
    ],
-   "cycles": 4463068,
-   "frames": 31.8
+   "cycles": 3104020,
+   "frames": 22.1
   },
   "offense v offense 3": {
    "choice": [
-    "move",
-    "CRUNCH"
+    "switch",
+    "ALAKAZAM"
    ],
-   "cycles": 5541220,
-   "frames": 39.5
+   "cycles": 16621928,
+   "frames": 118.3
   },
   "stall v offense 1": {
    "choice": [
-    "switch",
-    "SNORLAX"
+    "move",
+    "SPIKES"
    ],
-   "cycles": 13599024,
-   "frames": 96.8
+   "cycles": 10863796,
+   "frames": 77.4
   },
   "stall v offense 5": {
    "choice": [
     "move",
     "TOXIC"
    ],
-   "cycles": 2335996,
-   "frames": 16.6
+   "cycles": 2009608,
+   "frames": 14.3
   },
   "offense v stall 3": {
    "choice": [
     "move",
-    "STONE_EDGE"
+    "CRUNCH"
    ],
-   "cycles": 13507736,
-   "frames": 96.2
+   "cycles": 4361000,
+   "frames": 31.1
   },
   "setup v offense 1": {
    "choice": [
     "move",
     "AGILITY"
    ],
-   "cycles": 15809768,
-   "frames": 112.6
+   "cycles": 13216100,
+   "frames": 94.1
   },
   "setup v offense 5": {
    "choice": [
     "move",
-    "THUNDER_WAVE"
+    "WATERFALL"
    ],
-   "cycles": 17131444,
-   "frames": 122.0
+   "cycles": 12437048,
+   "frames": 88.6
   },
   "switchy stall 3": {
    "choice": [
     "move",
-    "MOONBLAST"
+    "SUBSTITUTE"
    ],
-   "cycles": 29099680,
-   "frames": 207.2
+   "cycles": 17104568,
+   "frames": 121.8
   },
   "one v one": {
    "choice": [
     "move",
-    "THUNDERBOLT"
+    "PSYCHIC_M"
    ],
-   "cycles": 3962008,
-   "frames": 28.2
+   "cycles": 3222452,
+   "frames": 22.9
   },
   "stall v stall 4": {
    "choice": [
-    "switch",
-    "UMBREON"
+    "move",
+    "CURSE"
    ],
-   "cycles": 28646060,
-   "frames": 204.0
+   "cycles": 3849428,
+   "frames": 27.4
   },
   "stall v setup 2": {
    "choice": [
     "switch",
     "MILOTIC"
    ],
-   "cycles": 6910548,
-   "frames": 49.2
+   "cycles": 9717520,
+   "frames": 69.2
   },
   "stall v setup 6": {
    "choice": [
-    "move",
-    "TOXIC"
+    "switch",
+    "SNORLAX"
    ],
-   "cycles": 2965524,
-   "frames": 21.1
+   "cycles": 20560316,
+   "frames": 146.4
   },
   "setup v stall 4": {
    "choice": [
-    "switch",
-    "DRAGONITE"
+    "move",
+    "BUG_BUZZ"
    ],
-   "cycles": 16531232,
-   "frames": 117.7
+   "cycles": 2154204,
+   "frames": 15.3
   },
   "setup v setup 2": {
    "choice": [
     "move",
     "EARTHQUAKE"
    ],
-   "cycles": 3270652,
-   "frames": 23.3
+   "cycles": 3105820,
+   "frames": 22.1
   },
   "setup v setup 6": {
    "choice": [
     "move",
     "SUBSTITUTE"
    ],
-   "cycles": 20365664,
-   "frames": 145.0
+   "cycles": 14527888,
+   "frames": 103.4
   },
   "offense v offense 4": {
    "choice": [
     "move",
     "THUNDERBOLT"
    ],
-   "cycles": 9887704,
-   "frames": 70.4
+   "cycles": 2838392,
+   "frames": 20.2
   },
   "stall v offense 2": {
    "choice": [
     "move",
     "SEISMIC_TOSS"
    ],
-   "cycles": 1482400,
-   "frames": 10.6
+   "cycles": 1415376,
+   "frames": 10.1
   },
   "stall v offense 6": {
    "choice": [
     "move",
     "TOXIC"
    ],
-   "cycles": 13396428,
-   "frames": 95.4
+   "cycles": 10941968,
+   "frames": 77.9
   },
   "offense v stall 4": {
    "choice": [
     "move",
     "THUNDERBOLT"
    ],
-   "cycles": 10258932,
-   "frames": 73.0
+   "cycles": 9374544,
+   "frames": 66.7
   },
   "setup v offense 2": {
    "choice": [
     "move",
-    "EXTREMESPEED"
+    "DRAGON_DANCE"
    ],
-   "cycles": 2476496,
-   "frames": 17.6
+   "cycles": 3627132,
+   "frames": 25.8
   },
   "setup v offense 6": {
    "choice": [
     "move",
-    "PSYCHIC_M"
+    "BATON_PASS"
    ],
-   "cycles": 14661320,
-   "frames": 104.4
+   "cycles": 11555044,
+   "frames": 82.3
   },
   "switchy stall 4": {
    "choice": [
     "move",
     "TOXIC"
    ],
-   "cycles": 23148164,
-   "frames": 164.8
+   "cycles": 9589828,
+   "frames": 68.3
   }
  }
 }
