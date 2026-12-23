@@ -2265,3 +2265,25 @@ def test_ai_explosion_only_when_about_to_be_koed(town_state, item, player_move, 
         game.write("wPlayerProtectCount", b"\x00")
     assert ai_layer_score(town_state, "AI_Smart_Explosion", setup,
                           move=move_id("EXPLOSION")) == score
+
+
+def test_ai_disabled_move_outside_moveset_writes_no_score(town_state):
+    # A Disabled move it no longer knows (after Transform): the scan stops at
+    # its four moves instead of marking whatever byte follows them.
+    seen = {}
+
+    def on_choose(game):
+        game.write("wEnemyDisabledMove", [SURF])
+        planted = game.read_raw("wEnemyDisabledMove")
+        bank, moves = game.symbol("wEnemyMonMoves")
+        game.gb.memory[bank, moves + 4] = planted[0]  # the byte after the moves
+        bank, scores = game.symbol("wEnemyAIMoveScores")
+        seen["before"] = game.gb.memory[bank, scores + 4]
+
+    def at_pp(game):
+        bank, scores = game.symbol("wEnemyAIMoveScores")
+        seen.setdefault("after", game.gb.memory[bank, scores + 4])
+
+    trainer_ai_turn(town_state, (TACKLE,), on_choose=on_choose,
+                    hooks=[("AIChooseMove.CheckPP", at_pp)])
+    assert seen["after"] == seen["before"] != 80, seen

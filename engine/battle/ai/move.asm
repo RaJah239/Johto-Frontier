@@ -33,13 +33,15 @@ AIChooseMove:
 	jr z, .CheckPP
 
 	ld hl, wEnemyMonMoves
-	ld c, 0
+	lb bc, NUM_MOVES, 0
 .CheckDisabledMove:
 	cp [hl]
 	jr z, .ScoreDisabledMove
 	inc c
 	inc hl
-	jr .CheckDisabledMove
+	dec b
+	jr nz, .CheckDisabledMove
+	jr .CheckPP ; (not in its moveset now, e.g. after Transform)
 .ScoreDisabledMove:
 	ld hl, wEnemyAIMoveScores
 	ld b, 0
