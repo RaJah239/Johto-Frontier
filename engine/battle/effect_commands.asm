@@ -2133,8 +2133,7 @@ PlayerAttackDamage:
 	ld b, a
 	ld c, [hl]
 
-	call AssaultVestSpDefBoost
-	call SandstormSpDefBoost
+	call SpecialHitDefenseBoosts
 
 	ld a, [wCriticalHit]
 	and a
@@ -2644,8 +2643,7 @@ EnemyAttackDamage:
 	ld b, a
 	ld c, [hl]
 
-	call AssaultVestSpDefBoost
-	call SandstormSpDefBoost
+	call SpecialHitDefenseBoosts
 
 	ld a, [wCriticalHit]
 	and a
@@ -6848,6 +6846,16 @@ PowderMoves_EffectCommands:
 	dw SLEEP_POWDER
 	dw STUN_SPORE
 	dw -1 ; end
+
+SpecialHitDefenseBoosts:
+; bc = the stat a special move hits. Psyshock hits Defense: snow raises that
+; for Ice types; Assault Vest and sandstorm only raise Sp. Def.
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_PSYSHOCK
+	jr z, SnowDefenseBoost
+	call AssaultVestSpDefBoost
+	jr SandstormSpDefBoost
 
 AssaultVestSpDefBoost:
     push bc

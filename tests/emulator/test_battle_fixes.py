@@ -132,3 +132,25 @@ def test_blessing_doubles_each_roll_once(battle):
         call_rom_routine(battle, "BattleCommand_EffectChance")
         assert (battle.read("wEffectFailed") == b"\0") == hit, roll
         assert battle.gb.memory[bank, chance] == 77
+
+
+@pytest.mark.parametrize("move, held, weather, kind, boosted", [
+    ("PSYSHOCK", "ASSAULT_VEST", 0, "NORMAL", False), ("PSYCHIC_M", "ASSAULT_VEST", 0, "NORMAL", True),
+    ("PSYSHOCK", "NO_ITEM", "WEATHER_SANDSTORM", "ROCK", False),
+    ("PSYCHIC_M", "NO_ITEM", "WEATHER_SANDSTORM", "ROCK", True),
+    ("PSYSHOCK", "NO_ITEM", "WEATHER_SNOW", "ICE", True), ("PSYCHIC_M", "NO_ITEM", "WEATHER_SNOW", "ICE", False)])
+@pytest.mark.parametrize("turn", [0, 1])
+def test_psyshock_defense_modifiers(battle, move, held, weather, kind, boosted, turn):
+    user, target = ("Player", "Enemy") if turn == 0 else ("Enemy", "Player")
+    mon = "wEnemyMon" if turn == 0 else "wBattleMon"
+    battle.write("hBattleTurn", bytes((turn,)))
+    battle.write(f"{mon}Defense", b"\0\x28")
+    battle.write(f"{mon}SpclDef", b"\0\x28")
+    battle.write(f"{mon}Item", bytes((item(held),)))
+    battle.write(f"{mon}Type", bytes((type_id(kind),) * 2))
+    if weather:
+        battle.write("wBattleWeather", bytes((const_value("constants/battle_constants.asm", weather),)))
+    call_rom_routine(battle, f"AIGet{user}Move", a=battle.move_id(move_id(move)))
+    battle.write("hBattleTurn", bytes((turn,)))
+    call_rom_routine(battle, f"{user}AttackDamage")
+    assert battle.gb.register_file.C == (60 if boosted else 40)
