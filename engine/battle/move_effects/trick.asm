@@ -93,6 +93,14 @@ BattleCommand_Trick:
 	ld hl, TrickText
 	call StdBattleTextbox
 
+	; the items moved: Choice locks end (a real Encore stays)
+	ld a, [wPlayerEncoreCount]
+	ld hl, wPlayerSubStatus5
+	call .EndChoiceLock
+	ld a, [wEnemyEncoreCount]
+	ld hl, wEnemySubStatus5
+	call .EndChoiceLock
+
 	ld hl, wBattleMonItem
 	ldh a, [hBattleTurn]
 	and a
@@ -106,12 +114,6 @@ BattleCommand_Trick:
 	call GetItemName
 	ld hl, TrickUserObtainedText
 	call StdBattleTextbox
-	ld hl, wEnemySubStatus5
-	res SUBSTATUS_ENCORED, [hl]
-	ld hl, wPlayerSubStatus5
-	res SUBSTATUS_ENCORED, [hl]
-	xor a
-	ld [wEnemyTauntCount], a
 
 .get_target_item
 	ld hl, wEnemyMonItem
@@ -126,11 +128,11 @@ BattleCommand_Trick:
 	ld [wNamedObjectIndex], a
 	call GetItemName
 	ld hl, TrickTargetObtainedText
-	call StdBattleTextbox
-	ld hl, wEnemySubStatus5
+	jmp StdBattleTextbox
+
+.EndChoiceLock:
+; a = a side's Encore count ($ff: a Choice item's lock), hl = its substatus 5
+	inc a
+	ret nz
 	res SUBSTATUS_ENCORED, [hl]
-	ld hl, wPlayerSubStatus5
-	res SUBSTATUS_ENCORED, [hl]
-	xor a
-	ld [wPlayerTauntCount], a
 	ret

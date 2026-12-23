@@ -180,3 +180,21 @@ def test_rapid_spin_says_when_hazards_go(battle, own, foe, texts):
     call_rom_routine(battle, "BattleCommand_ClearHazards")
     assert len(shown) == texts
     assert battle.read("wPlayerScreens", 2) == b"\x10\0"
+
+
+@pytest.mark.parametrize("count, kept", [(3, True), (255, False)])
+def test_trick_only_ends_choice_locks(battle, count, kept):
+    stub(battle, "StdBattleTextbox", "AnimateCurrentMove", "RecalculateBothItemStats")
+    battle.write("wBattleMonItem", bytes((item("CHOICE_BAND"),)))
+    battle.write("wEnemyMonItem", bytes((item("LEFTOVERS"),)))
+    battle.write("wBattleMode", b"\x02")
+    battle.write("wAttackMissed", b"\0")
+    for side in ("Player", "Enemy"):
+        battle.write(f"w{side}SubStatus5", b"\x10")
+        battle.write(f"w{side}EncoreCount", bytes((count,)))
+        battle.write(f"w{side}TauntCount", b"\x02")
+    call_rom_routine(battle, "BattleCommand_Trick")
+    assert battle.read("wEnemyMonItem")[0] == item("CHOICE_BAND")
+    for side in ("Player", "Enemy"):
+        assert bool(battle.read(f"w{side}SubStatus5")[0] & 0x10) == kept
+        assert battle.read(f"w{side}TauntCount") == b"\x02"
