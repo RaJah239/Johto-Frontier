@@ -1573,7 +1573,14 @@ BattleCommand_ApplyDamage:
 	newfarcall NGIgnoresSturdy ; (Neutralizing Gas)
 	jr c, .no_sturdy
 	newfarcall MoldBreakerIgnoresSturdy
-	jr nc, .focus_sash_effect
+	jr c, .no_sturdy
+	farcall CheckOpponentFullHP
+	jr nz, .no_sturdy
+	farcall BattleCommand_FalseSwipe
+	ld b, 0
+	jr nc, .damage
+	ld b, 3
+	jr .damage
 .no_sturdy
 
 	call GetOpponentItem
@@ -1588,7 +1595,6 @@ BattleCommand_ApplyDamage:
 	jr nz, .damage
 
 ; check if target is at full hp
-.focus_sash_effect
 	farcall CheckOpponentFullHP
 	jr nz, .damage
 	farcall BattleCommand_FalseSwipe
@@ -1627,20 +1633,22 @@ BattleCommand_ApplyDamage:
 
 	dec a
 	ret z
+	dec a
+	jr nz, .sturdy
 
-	; Focus Band/Sash or Sturdy text and animation
+	; Focus Band/Sash text and animation
 	call GetOpponentItem
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
 
-	; Check which item/ability activated
+	; Check which item activated
 	call GetItemName
 	ld a, b
-	cp HELD_FOCUS_BAND
-	jr z, .item_recovery
 	cp HELD_FOCUS_SASH
 	jr z, .focus_sash
+	jr .item_recovery
 
+.sturdy
 	; Sturdy â€” skip item recovery animation
 	showdefensiveability SturdyText
 	ld hl, SturdyBattleText
@@ -5628,6 +5636,10 @@ BattleCommand_HeldFlinch:
 	cp c
 	ret nc
 	newfarcall UltimateBlocksTarget ; (it can't be made to flinch)
+	ret c
+	call GetOpposingMon
+	ld hl, UnshakenPokemon
+	call IsInAbilityListNG
 	ret c
 	call EndRechargeOpp
 	ld a, BATTLE_VARS_SUBSTATUS3_OPP
