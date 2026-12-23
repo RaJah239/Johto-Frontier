@@ -928,3 +928,18 @@ def test_ai_fallback_picker_wants_attacks(battle, move, counts):
     battle.write("wEnemyEffectivenessVsPlayerMons", [0])
     call_rom_routine(battle, "LookUpTheEffectivenessOfEveryEnemyMove", bc=0)
     assert bool(battle.read("wEnemyEffectivenessVsPlayerMons")[0] & 1) == counts
+
+
+@pytest.mark.parametrize("move, switches", [("SPLASH", True), ("SURF", False)])
+def test_ai_switches_out_of_a_locked_status_move(battle, move, switches):
+    harmless_player(battle)
+    battle.write("wBattleMonType", bytes((type_id("NORMAL"),) * 2))
+    give_ot_backup(battle, True)
+    stub(battle, "IsEnemyTrapped", "IsEnemyStayInMon", "AI_LockedMoveWalled", code=(XOR_A, RET))
+    no_moves_but(battle, ENEMY, move)
+    battle.write("wCurEnemyMove", [move_id(move)])
+    battle.write("wCurEnemyMoveNum", [0])
+    battle.write("wEnemyIsSwitching", [0])
+    battle.write("wEnemySubStatus5", bytes((1 << const_value(BATTLE, "SUBSTATUS_ENCORED"),)))
+    call_rom_routine(battle, "AI_Smart_Switch")
+    assert bool(battle.read("wEnemyIsSwitching")[0]) == switches

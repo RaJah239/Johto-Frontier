@@ -5,7 +5,7 @@ AI_Smart_Switch:
 ; switch if unboosted enemy is FRZ and player sets up
 ; 50% chance to switch if unboosted enemy is SLP and player sets up
 ; don't switch if enemy is weakened, just let it die
-; switch if enemy is choice locked into a resisted or immune move (or one
+; switch if enemy is choice locked into a status, resisted or immune move (or one
 ; the player's likely switch-in resists)
 ; switch if enemy accuracy at -2 or lower
 ; switch if enemy attack at -2 or lower and has unboosted special attack
@@ -13,7 +13,7 @@ AI_Smart_Switch:
 ; toxic only influences switching once the counter has ramped past 3 turns
 ; 50% chance to switch if enemy afflicted with leech seed
 
-; switch if choice locked into a resisted or immune move
+; switch if choice locked into a status, resisted or immune move
 	ld hl, wEnemySubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
 	jr z, .not_encored
@@ -21,6 +21,9 @@ AI_Smart_Switch:
 	ldh [hBattleTurn], a
 	ld a, [wCurEnemyMove]
 	call AIGetEnemyMove
+	ld a, [wEnemyMoveStruct + MOVE_POWER]
+	and a
+	jmp z, .switch
 	; the move doesn't affect the player's mon because of its ability
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
 	and TYPE_MASK
