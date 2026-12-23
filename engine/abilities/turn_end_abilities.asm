@@ -159,12 +159,18 @@ TurnEndAbility_AtMaxHP:
 	ret
 
 TurnEndAbility_CureStatus:
-; Cure the current side's mon's status; z if it had none.
+; Cure the current side's mon's status and work its stats out again; z if it
+; had none.
 	ld a, BATTLE_VARS_STATUS
 	call GetBattleVarAddr
 	and a
 	ret z
 	ld [hl], 0
+	ld a, BATTLE_VARS_SUBSTATUS5
+	call GetBattleVarAddr
+	res SUBSTATUS_TOXIC, [hl]
+	farcall CalcPokemonStats
+	or 1
 	ret
 
 Hydration_Activate:
@@ -183,7 +189,6 @@ Tenacity_Activate:
 	ret z
 	ShowActivationOrEntryOrKOAbilityPopup TenacityText
 	call TurnEndAbility_CureStatus
-	farcall CalcPokemonStats
 	ld hl, TenacityHealingText
 	jmp StdBattleTextbox
 

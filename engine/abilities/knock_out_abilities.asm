@@ -213,8 +213,10 @@ KOBoost:
 	ShowActivationOrEntryOrKOAbilityPopup RenewalText
 	ld a, BATTLE_VARS_STATUS
 	call GetBattleVarAddr
-	xor a
-	ld [hl], a
+	ld [hl], 0
+	ld a, BATTLE_VARS_SUBSTATUS5
+	call GetBattleVarAddr
+	res SUBSTATUS_TOXIC, [hl]
 	farjp CalcPokemonStats
 
 FlashStepText: db "Flash Step@"
