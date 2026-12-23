@@ -748,3 +748,12 @@ def test_ai_other_speed_boosts_before_a_ko(battle, move, players_speed, picked):
     battle.write("wEnemyAIMoveScores", b"\x32" * 4)
     call_rom_routine(battle, "AI_UseSpeedBoostBeforeKO")
     assert (battle.read("wEnemyAIMoveScores", 2)[1] == 0xE0) == picked
+
+
+def test_sim_knows_shell_smash(battle):
+    effect = const_value("constants/move_effect_constants.asm", "EFFECT_FURY_DRIVE")
+    call_rom_routine(battle, "MSim_BoostEntry", bc=effect)
+    assert carry(battle)
+    bank = battle.symbol("MSim_BoostEntry")[0]
+    hl = battle.gb.register_file.HL
+    assert [battle.gb.memory[bank, hl + i] for i in range(5)] == [2, 0xFF, 2, 2, 0xFF]
