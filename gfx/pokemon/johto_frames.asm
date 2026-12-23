@@ -1,6 +1,6 @@
 JohtoFrames: ; used only for BANK(JohtoFrames)
 
-; 102 mons with eggs last
+; 106 mons with eggs last
 ElectabuzzFrames: INCLUDE "gfx/pokemon/electabuzz/frames.asm"
 DusclopsFrames:   INCLUDE "gfx/pokemon/dusclops/frames.asm"
 DusknoirFrames:   INCLUDE "gfx/pokemon/dusknoir/frames.asm"

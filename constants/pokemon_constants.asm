@@ -25,7 +25,7 @@
 ; - Johto Frames (see gfx/pokemon/johto_frames.asm)
 ; - MonMenuIconPals (see data/pokemon/menu_icon_pals.asm)
 
-	; first 151 pokemon
+	; first 168 pokemon
 	const_def 1
 	const CYNDAQUIL    ; 1
 	const QUILAVA      ; 2
@@ -196,7 +196,7 @@
 	const STARMIE      ; a7
 	const VIKAVOLT     ; a8
 
-	; second 101 pokemon
+	; second 106 pokemon
 DEF JOHTO_POKEMON EQU const_value
 	const ELECTABUZZ   ; a9
 	const DUSCLOPS     ; aa
