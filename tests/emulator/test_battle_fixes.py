@@ -943,3 +943,17 @@ def test_ai_switches_out_of_a_locked_status_move(battle, move, switches):
     battle.write("wEnemySubStatus5", bytes((1 << const_value(BATTLE, "SUBSTATUS_ENCORED"),)))
     call_rom_routine(battle, "AI_Smart_Switch")
     assert bool(battle.read("wEnemyIsSwitching")[0]) == switches
+
+
+@pytest.mark.parametrize("hp, found", [(0, 0xFF), (10, 0xFF), (11, 1), (80, 1)])
+def test_ai_expects_a_healthy_switch_in(battle, hp, found):
+    battle.write("wPartyCount", [2])
+    battle.write("wCurBattleMon", [0])
+    battle.write("wAIPlayerSeenMons", [0b11])
+    battle.write("wPartySpecies", [PLAIN, PLAIN])
+    battle.write("wPartyMon2HP", bytes((0, hp, 0, 80)))
+    battle.write("wAIPredictMoves", [1])
+    no_moves_but(battle, ENEMY, "TACKLE")
+    battle.write("hBattleTurn", [1])
+    call_rom_routine(battle, "AI_FindSwitchIn")
+    assert battle.gb.register_file.E == found

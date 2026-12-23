@@ -181,7 +181,7 @@ AI_FindSwitchIn:
 ; wAIPredictMoves hit worst by type ($ff: none), d = the best matchup of
 ; those moves against it (lower is better for the player). Only mons the
 ; player has sent out this battle count (wAIPlayerSeenMons): the AI doesn't
-; know the rest of the team.
+; know the rest of the team. Nor do those at 1/8 of their max HP or less.
 	ld de, $ffff
 	ld c, 0
 .loop
@@ -211,12 +211,10 @@ AI_FindSwitchIn:
 	ld hl, wPartyMon1HP
 	ld a, c
 	call GetPartyLocation
-	pop af
-	ld b, a
-	ld a, [hli]
-	or [hl]
+	call .IsWornDown
+	pop bc ; b = species
+	jr nc, .worn_down
 	ld a, b
-	jr z, .fainted
 	call AI_PredictSwitchIn.LoadTypes
 	call AI_PredictSwitchIn.Matchups
 	ld a, b
@@ -228,12 +226,31 @@ AI_FindSwitchIn:
 	ld e, c
 	jr .next
 
-.fainted
+.worn_down
 	pop de
 	pop bc
 .next
 	inc c
 	jr .loop
+
+.IsWornDown:
+; hl = a party mon's HP: no carry if they're 1/8 of its max HP or less.
+	ld a, [hli]
+	ld d, a
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+rept 3
+	srl h
+	rr l
+endr
+	ld a, l
+	sub e
+	ld a, h
+	sbc d
+	ret
 
 
 AI_WallingSwitchIn::
