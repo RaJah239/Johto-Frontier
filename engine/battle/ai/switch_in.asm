@@ -165,9 +165,6 @@ LookUpTheEffectivenessOfEveryEnemyMove:
 	set 0, [hl]
 	ret
 
-.done
-	ret
-
 AreThePlayerMonMovesEffectiveAgainstOTMon:
 ; Calculates the effectiveness of the types of the PlayerMon
 ; against the OTMon

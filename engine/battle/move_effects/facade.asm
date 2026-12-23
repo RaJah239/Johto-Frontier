@@ -32,12 +32,9 @@ BattleCommand_Facade:
 	ld a, b
 	newfarcall DoesMonHaveResilience
 	jr c, DoubleDamageEffCmds2
-	; fallthrough
-
-QuadrupleDamage:
-	ld hl, wCurDamage + 1
 
 	; first doubling
+	ld hl, wCurDamage + 1
 	sla [hl]
 	dec hl
 	rl [hl]
