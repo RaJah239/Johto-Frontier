@@ -181,12 +181,10 @@ AI_Smart_EffectHandlers:
 	db -1 ; end
 
 AI_Smart_KingsShield:
-; discourage if the we already used Protecting move
-	ld a, [wCurEnemyMove]
-	cpmove PROTECT
-	jr z, .discourage
-    cpmove KINGS_SHIELD
-	jr z, .discourage
+; discourage if a consecutive protection would fail
+	ld a, [wEnemyProtectCount]
+	and a
+	jr nz, .discourage
 
 ; In defense mode, still protect an existing Substitute or gain recovery.
     ld a, [wEnemyDefLevel]
@@ -3771,11 +3769,9 @@ AI_Smart_Curse:
 
 AI_Smart_Protect:
 ; consecutive Protect or King's Shield would fail
-	ld a, [wCurEnemyMove]
-	cpmove PROTECT
-	jr z, .greatly_discourage
-	cpmove KINGS_SHIELD
-	jr z, .greatly_discourage
+	ld a, [wEnemyProtectCount]
+	and a
+	jr nz, .greatly_discourage
 
 ; set up Substitute first when it is safe and protection is not healing us
 	call AI_ShouldSetSubBeforeProtect

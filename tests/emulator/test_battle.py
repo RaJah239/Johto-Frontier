@@ -2352,3 +2352,23 @@ def test_ai_spite_speed_check_follows_trick_room(town_state, trick_room, discour
         game.write("wEnemyMonSpeed", (200).to_bytes(2, "big"))
     score = ai_layer_score(town_state, "AI_Smart_Spite", setup)
     assert (score >= 0x32 + 20) == discouraged, score
+
+
+@pytest.mark.parametrize("routine", ["AI_Smart_Protect", "AI_Smart_KingsShield"])
+@pytest.mark.parametrize("last_move, protect_count, blocked", [
+    ("PROTECT", 0, False),   # its last Protect failed: the next one works
+    ("TACKLE", 1, True),     # protected last turn: a second would fail
+])
+def test_ai_protect_follows_protect_count(town_state, routine, last_move,
+                                          protect_count, blocked):
+    def setup(game):
+        clear_player_guards(game)
+        game.write("wCurEnemyMove", [move_id(last_move)])
+        game.write("wEnemyProtectCount", bytes((protect_count,)))
+        game.write("wEnemySubStatus4", b"\x00")
+        game.write("wPlayerSubStatus3", b"\x00")
+        game.write("wPlayerSubStatus5", b"\x00")
+        game.write("wEnemyDefLevel", b"\x07")
+        set_hp(game, "wEnemyMon", 40, 100)
+    scores = {ai_layer_score(town_state, routine, setup) for _ in range(4)}
+    assert all((s > 0x32) == blocked for s in scores), scores
