@@ -74,12 +74,7 @@ DamageRace_EnemyMaxDamage:
 	ld de, wEnemyMoveStruct
 	call DamageRace_LoadMove
 	jr z, .next
-	ld a, 1
-	ldh [hBattleTurn], a
-	callfar EnemyAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
-	callfar AI_ApplyDoubleHit
+	farcall AIDamageCalc
 	call DamageRace_KeepMax
 .next
 	pop bc
@@ -97,7 +92,7 @@ DamageRace_PlayerMaxDamage:
 	jmp z, DamageRace_GetMax
 	ld a, [de]
 	and a
-	jmp z, DamageRace_GetMax
+	jr z, DamageRace_GetMax
 	inc de
 	push de
 	push bc
@@ -106,9 +101,7 @@ DamageRace_PlayerMaxDamage:
 	jr z, .next
 	xor a
 	ldh [hBattleTurn], a
-	callfar PlayerAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
+	farcall AIPlayerDamageCalc
 	call DamageRace_KeepMax
 .next
 	pop bc

@@ -103,12 +103,14 @@ AIDamageCalc:
 	; fallthrough
 
 AI_ApplyDoubleHit:
-; Double the enemy's estimated damage for two-hit moves (Iron Dukes,
-; Twineedle-like), and for 2-5 hit moves (Rock Blast, Fury Strikes: counted
+; What the move's script adds to its damage: conditional doubling
+; (AI_AdjustDamage), then two hits for two-hit moves (Iron Dukes,
+; Twineedle-like) and for 2-5 hit moves (Rock Blast, Fury Strikes: counted
 ; at 2 hits, the cautious estimate). The same for the player's, from
 ; AIPlayerDamageCalc.
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 .effect
+	newfarcall AI_AdjustDamage ; engine/battle/ai/ko_checks.asm
 	cp EFFECT_DOUBLE_FLINCH_HIT
 	jr z, .double
 	cp EFFECT_POISON_MULTI_HIT

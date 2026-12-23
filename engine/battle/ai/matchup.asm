@@ -2255,18 +2255,13 @@ MSim_PlayerMoveDamage:
 	xor a
 	ldh [hBattleTurn], a
 	newfarcall MSim_SureCrit
+	farcall AIPlayerDamageCalc
+	; 2-5 hits: it counts 2, but the player's average 3
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
-	ld hl, ConstantDamageEffects
-	call MSim_IsInFarList_Bank
-	jr nc, .normal
-	callfar BattleCommand_ConstantDamage
-	jr .got
-.normal
-	callfar PlayerAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
-	call MSim_PlayerMultiHit
-.got
+	cp EFFECT_MULTI_HIT
+	ld hl, wCurDamage
+	ld de, 3 << 8 | 2
+	call z, MSim_ScaleWord
 	xor a
 	ld [wCriticalHit], a
 	pop bc
@@ -7746,22 +7741,6 @@ MSim_PerishSongWins:
 .no
 	and a
 	ret
-
-MSim_PlayerMultiHit:
-; The player's multi-hit moves: two-hit ones (Iron Dukes, Twineedle-like)
-; x2, 2-5 hit ones (Rock Blast, Fury Strikes) x3 (about their average).
-	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
-	ld de, 3 << 8 | 1
-	cp EFFECT_MULTI_HIT
-	jr z, .scale
-	ld d, 2
-	cp EFFECT_POISON_MULTI_HIT
-	jr z, .scale
-	cp EFFECT_DOUBLE_FLINCH_HIT
-	ret nz
-.scale
-	ld hl, wCurDamage
-	jmp MSim_ScaleWord
 
 MSim_StoreBestTraps:
 ; (MSim_KeepBest, a new strongest move for side wMSimSide) Note whether it

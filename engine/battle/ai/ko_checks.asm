@@ -1,3 +1,52 @@
+AI_AdjustDamage::
+; (newfarcall) wCurDamage is the damage of the move in the move struct of the
+; mon whose turn it is (hBattleTurn), a = its effect. Double it when the move
+; would do so in battle. Preserves a, bc, de, hl.
+	push af
+	push bc
+	push de
+	push hl
+	cp EFFECT_HEX
+	jr z, .hex
+	cp EFFECT_VENOSHOCK
+	jr z, .venoshock
+	cp EFFECT_FACADE
+	jr z, .facade
+	cp EFFECT_ACROBATICS
+	jr z, .acrobatics
+	cp EFFECT_AVALANCHE
+	jr nz, .done
+; Avalanche doubles after taking a hit. Respect the player's when the enemy
+; moves first; the enemy's own isn't sure to be doubled.
+	ldh a, [hBattleTurn]
+	and a
+	jr nz, .done
+	farcall DoesAIOutSpeedPlayer
+	jr nc, .done
+	farcall DoubleDamage
+	jr .done
+
+.hex
+	farcall BattleCommand_Hex
+	jr .done
+
+.venoshock
+	farcall BattleCommand_Venoshock
+	jr .done
+
+.facade
+	farcall BattleCommand_Facade
+	jr .done
+
+.acrobatics
+	farcall BattleCommand_Acrobatics
+.done
+	pop hl
+	pop de
+	pop bc
+	pop af
+	ret
+
 AI_MinRollKOsPlayer:
 ; Return carry if wCurDamage at its lowest damage roll still KOs the
 ; player's mon (damage >= current HP). BattleCommand_DamageVariation

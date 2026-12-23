@@ -235,3 +235,55 @@ def test_focus_sash_works_once_and_not_behind_a_substitute(battle, substitute):
     call_rom_routine(battle, "BattleCommand_ApplyDamage")
     assert word(battle, "wCurDamage") == (200 if substitute else 39)
     assert battle.read("wEnemyMonItem")[0] == (item("FOCUS_SASH") if substitute else 0)
+
+
+PLAYER, ENEMY = 0, 1
+
+
+def estimate(game, side, name):
+    """The AI's damage estimate for a move of that side's mon."""
+    load, calc = (("AIGetPlayerMove", "AIPlayerDamageCalc"), ("AIGetEnemyMove", "AIDamageCalc"))[side]
+    call_rom_routine(game, load, a=game.move_id(move_id(name)))
+    game.write("hBattleTurn", bytes((side,)))
+    call_rom_routine(game, calc)
+    return word(game, "wCurDamage")
+
+
+def level_fifty(game):
+    """Even stats, big HP and no type matchups."""
+    water = type_id("WATER")
+    for mon in ("wBattleMon", "wEnemyMon"):
+        game.write(f"{mon}Level", [50])
+        game.write(f"{mon}Type", bytes((water, water)))
+        for stat in ("Attack", "Defense", "Speed", "SpclAtk", "SpclDef"):
+            game.write(f"{mon}{stat}", b"\0\x64")
+        set_hp(game, mon, 400, 400)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move, own_status, foe_status, times", [
+    ("HEX", 0, 0x40, 2), ("HEX", 0x40, 0, 1), ("VENOSHOCK", 0, 0x08, 2), ("VENOSHOCK", 0, 0x40, 1),
+    ("FACADE", 0x40, 0, 2), ("FACADE", 0, 0x40, 1)])
+def test_ai_counts_conditional_power(battle, side, move, own_status, foe_status, times):
+    level_fifty(battle)
+    own, foe = ("wBattleMon", "wEnemyMon")[::1 if side == PLAYER else -1]
+    plain = estimate(battle, side, move)
+    battle.write(f"{own}Status", bytes((own_status,)))
+    battle.write(f"{foe}Status", bytes((foe_status,)))
+    assert plain > 10 and estimate(battle, side, move) == times * plain
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_ai_counts_acrobatics_without_an_item(battle, side):
+    level_fifty(battle)
+    empty = estimate(battle, side, "ACROBATICS")
+    battle.write(("wBattleMonItem", "wEnemyMonItem")[side], [item("FOCUS_SASH")])
+    assert empty == 2 * estimate(battle, side, "ACROBATICS") > 0
+
+
+def test_ai_respects_a_slower_players_avalanche(battle):
+    level_fifty(battle)
+    battle.write("wEnemyMonSpeed", b"\0\x32")
+    plain = [estimate(battle, side, "AVALANCHE") for side in (PLAYER, ENEMY)]
+    battle.write("wEnemyMonSpeed", b"\0\xc8")
+    assert [estimate(battle, side, "AVALANCHE") for side in (PLAYER, ENEMY)] == [2 * plain[0], plain[1]]
