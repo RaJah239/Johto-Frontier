@@ -2072,7 +2072,7 @@ AI_Smart_Heal:
 	call AIHasMoveEffect
 	jr c, .check_rest_1hko
 	call CanPlayer3HKOMaxHP
-	jr c, .discourage
+	jmp c, .discourage
 	jr .rest_checked
 
 .check_rest_1hko
@@ -2090,9 +2090,14 @@ AI_Smart_Heal:
 	call AICheckEnemyMaxHP
 	jr c, .discourage
 
-	; Don't heal if toxiced (other heals don't cure status)
+	; Don't heal once the toxic damage outpaces it (other heals don't cure
+	; status): from 5/16 a turn on, as the switch layer counts it
 	call IsAIToxified
-	jr c, .discourage
+	jr nc, .not_toxic
+	ld a, [wEnemyToxicCount]
+	cp 4
+	jr nc, .discourage
+.not_toxic
 
 	; Don't heal if player can 2HKO from max HP (no point)
 	call CanPlayer2HKOMaxHP

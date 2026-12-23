@@ -1118,10 +1118,11 @@ RECOVER, REST = move_id("RECOVER"), move_id("REST")
 
 
 @pytest.mark.parametrize("move, hp, toxic, score", [
-    (RECOVER, 20, False, 0x2E),   # at 1/4 HP or less: heal
-    (RECOVER, 40, False, 0x36),   # between 1/4 and 1/2, no threat: wait
-    (RECOVER, 20, True, 0x36),    # badly poisoned: Recover doesn't cure it
-    (REST, 20, True, 0x2E),       # Rest cures the poison
+    (RECOVER, 20, 0, 0x2E),       # at 1/4 HP or less: heal
+    (RECOVER, 40, 0, 0x36),       # between 1/4 and 1/2, no threat: wait
+    (RECOVER, 20, 4, 0x36),       # badly poisoned: Recover doesn't cure it
+    (RECOVER, 20, 1, 0x2E),       # Toxic's damage still small: worth a heal
+    (REST, 20, 4, 0x2E),          # Rest cures the poison
 ])
 def test_ai_heal_thresholds(town_state, move, hp, toxic, score):
     def setup(game):
@@ -1129,6 +1130,7 @@ def test_ai_heal_thresholds(town_state, move, hp, toxic, score):
         game.write("wEnemyMonItem", b"\x00")
         game.write("wEnemyEvaLevel", b"\x07")
         game.write("wEnemySubStatus5", b"\x01" if toxic else b"\x00")
+        game.write("wEnemyToxicCount", bytes((toxic,)))
         game.write("wBattleMonMoves", [GROWL, 0, 0, 0])
         game.write("wBattleMonPP", b"\x10\x00\x00\x00")
     assert ai_layer_score(town_state, "AI_Smart_Heal", setup, move=move) == score
