@@ -2174,3 +2174,20 @@ def test_ai_screens_match_the_players_attack_kind(town_state, screen, physical, 
         physical_player(game, physical)
     routine = "AI_Smart_LightScreen" if screen == "LIGHT_SCREEN" else "AI_Smart_Reflect"
     assert ai_layer_score(town_state, routine, setup, move=move_id(screen)) == score
+
+
+@pytest.mark.parametrize("physical, item, score", [
+    (False, "CHOICE_BAND", 0x32),   # scored as Confuse Ray, not as Trick
+    (True, "NO_ITEM", 0x38),        # the Attack boost helps a physical attacker
+])
+def test_ai_swagger_scored_as_confusion(town_state, physical, item, score):
+    item_id = const_value("constants/item_constants.asm", item)
+
+    def setup(game):
+        clear_player_guards(game)
+        game.write("wBattleMonStatus", b"\x00")
+        set_hp(game, "wBattleMon", 100, 100)
+        game.write("wEnemyMonItem", bytes((item_id,)))
+        physical_player(game, physical)
+    assert ai_layer_score(town_state, "AI_Smart_Swagger", setup,
+                          move=move_id("SWAGGER")) == score

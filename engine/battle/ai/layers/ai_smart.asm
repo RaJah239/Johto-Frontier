@@ -4181,7 +4181,10 @@ AI_Smart_Rollout:
 
 AI_Smart_Swagger:
 	call AI_Smart_Confuse
-	; fallthrough
+; it also raises the player's Attack two stages: not against a physical attacker
+	call IsPlayerPhysicalOrSpecial
+	ret nc
+	jmp StandardDiscourage
 
 AI_Smart_Trick:
 ; never use if player has substitute
