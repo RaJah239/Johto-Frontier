@@ -2223,3 +2223,23 @@ def test_ai_amnesia_at_plus_2_follows_players_special_attack(town_state, player_
         game.write("wPlayerSDefLevel", bytes((player_sdef,)))
     assert ai_layer_score(town_state, "AI_Smart_SpDefenseUp2", setup,
                           move=move_id("AMNESIA")) == score
+
+
+@pytest.mark.parametrize("last", ["SWORDS_DANCE", "RECOVER", "SUCKER_PUNCH"])
+def test_should_ai_boost_never_into_a_ko(town_state, last):
+    # The player's last move set it up, healed or was Sucker Punch: those
+    # paths roll for a boost, but never while the player's Tackle KOs it.
+    def setup_with(seed):
+        def setup(game):
+            safe_to_boost(game)
+            game.gb.memory[game.symbol("hRandomState")[1]:game.symbol("hRandomState")[1] + 4] = list(seed)
+            game.write("wBattleHasJustStarted", b"\x00")
+            game.write("wLastPlayerMove", [move_id(last)])
+            game.write("wBattleMonMoves", [TACKLE, 0, 0, 0])
+            set_hp(game, "wEnemyMon", 1, 100)
+            set_hp(game, "wBattleMon", 999, 999)
+        return setup
+    for seed in (b"\x12\x34\x56\x78", b"\x9a\xbc\xde\xf1", b"\x01\x02\x03\x05",
+                 b"\x77\x31\x0c\xe9", b"\xfe\x10\x45\x2b", b"\x3c\x99\xa7\x64"):
+        carry, _ = should_ai_boost(town_state, setup_with(seed))
+        assert not carry, seed

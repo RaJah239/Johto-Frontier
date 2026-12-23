@@ -502,7 +502,11 @@ ShouldAIBoost:
 	cp EFFECT_SUCKER_PUNCH
 	jr nz, .not_using_sucker_punch
 	call AI_50_50
-	ret c
+	jr nc, .not_using_sucker_punch
+	; (a boost makes Sucker Punch fail, but not the player's other attacks)
+	call CanPlayerKO
+	jmp c, .dont_boost
+	jmp .boost
 
 .not_using_sucker_punch
 ; if we are faster and player is flying or underground just boost
@@ -625,6 +629,10 @@ ShouldAIBoost:
 	jr nc, .boost
 
 .keep_going
+; never boost into a hit that knocks it out
+	call CanPlayerKO
+	jr c, .dont_boost
+
 ; is the player behind a sub, if so don't boost, just attack
 ; unless we have baton pass, in which case boost up
 	ld b, EFFECT_BATON_PASS
