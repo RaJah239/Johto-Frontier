@@ -874,7 +874,7 @@ def test_angler_pro_fishing_bite(town_state, slots, party_species, rod, always_b
             game.write("wModSlots", bytes(slots))
             if party_species is not None:
                 game.write("wPartyCount", b"\x01")
-                game.write("wPartySpecies", bytes((party_species, 0xFF)))
+                game.write("wPartySpecies", [party_species, 0xFFFF])
             rng = game.symbol("hRandomState")[1]
             game.gb.memory[rng:rng + 4] = [seed, seed * 7 & 0xFF, 0x5A, 0xA5]
             call_rom_routine(game, "Fish", de=(FISHGROUP_SHORE << 8) | rod)
