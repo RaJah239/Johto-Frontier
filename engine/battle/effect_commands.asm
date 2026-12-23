@@ -1558,6 +1558,11 @@ BattleCommand_FailureText:
 	jmp EndMoveEffect
 
 BattleCommand_ApplyDamage:
+; a Substitute takes the hit: nothing to endure
+	call CheckSubstituteOpp
+	ld b, 0
+	jr nz, .damage
+
 ; =======================
 ; === Ability: Sturdy ===
 ; =======================
@@ -1634,7 +1639,7 @@ BattleCommand_ApplyDamage:
 	cp HELD_FOCUS_BAND
 	jr z, .item_recovery
 	cp HELD_FOCUS_SASH
-	jr z, .item_recovery
+	jr z, .focus_sash
 
 	; Sturdy â€” skip item recovery animation
 	showdefensiveability SturdyText
@@ -1645,6 +1650,10 @@ BattleCommand_ApplyDamage:
 	farcall ItemRecoveryAnim
 	ld hl, HungOnText
 	jmp StdBattleTextbox
+
+.focus_sash
+	call .item_recovery
+	farjp ConsumeHeldItem ; (the target's)
 
 .update_damage_taken
 	call CheckSubstituteOpp

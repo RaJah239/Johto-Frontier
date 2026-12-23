@@ -223,3 +223,15 @@ def test_quick_draw_only_shown_when_it_moves_first(battle, who, status, foe_spee
     call_rom_routine(battle, "DetermineMoveOrder")
     assert bool(shown) == announced
     assert carry(battle) == ((who == "Player") == announced)  # carry: the player is first
+
+
+@pytest.mark.parametrize("substitute", [False, True])
+def test_focus_sash_works_once_and_not_behind_a_substitute(battle, substitute):
+    stub(battle, "StdBattleTextbox", "ItemRecoveryAnim", "DoEnemyDamage")
+    battle.write("wEnemyMonItem", bytes((item("FOCUS_SASH"),)))
+    battle.write("wEnemySubStatus4", b"\x10" if substitute else b"\0")
+    set_hp(battle, "wEnemyMon", 40, 40)
+    battle.write("wCurDamage", b"\0\xc8")
+    call_rom_routine(battle, "BattleCommand_ApplyDamage")
+    assert word(battle, "wCurDamage") == (200 if substitute else 39)
+    assert battle.read("wEnemyMonItem")[0] == (item("FOCUS_SASH") if substitute else 0)
