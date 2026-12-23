@@ -14,6 +14,7 @@ BattleCommand_SuckerPunch:
 	push af
 	farcall BattleCommand_SwitchTurn
 	pop af
+	and ~TYPE_MASK & $ff ; the move's category
 	cp STATUS
 	ret nz
 .failed

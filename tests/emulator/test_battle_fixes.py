@@ -95,3 +95,15 @@ def test_confusion_self_hit_is_not_boosted(battle, held, crit):
     plain = damage("NO_ITEM", 0)
     assert plain > 10
     assert damage(held, crit) == plain
+
+
+@pytest.mark.parametrize("kind, category, halved", [
+    ("NORMAL", STATUS, True), ("POISON", STATUS, True), ("FIRE", STATUS, True),
+    ("POISON", PHYSICAL, False), ("FIRE", SPECIAL, False)])
+def test_sucker_punch_halved_against_any_status_move(battle, kind, category, halved):
+    battle.write("wEnemyGoesFirst", b"\0")
+    battle.write("wHalfDamage", b"\0")
+    moves = battle.symbol("wEnemyMoveStruct")
+    battle.gb.memory[moves[0], moves[1] + 3] = type_id(kind) | category  # MOVE_TYPE
+    call_rom_routine(battle, "BattleCommand_SuckerPunch")
+    assert bool(battle.read("wHalfDamage")[0]) == halved
