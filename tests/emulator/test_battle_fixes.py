@@ -698,3 +698,26 @@ def test_ai_does_not_boost_into_a_single_big_hit(battle, move):
     set_hp(battle, "wEnemyMon", 999, 999)
     call_rom_routine(battle, "ShouldAIBoost", hl=battle.symbol("wEnemyAIMoveScores")[1])
     assert carry(battle)
+
+
+@pytest.mark.parametrize("move, block, picked", [
+    ("AGILITY", None, True), ("AGILITY", "taunt", False), ("AGILITY", "vest", False), ("AGILITY", "contrary", False),
+    ("FLAME_CHARGE", None, True), ("FLAME_CHARGE", "taunt", True), ("FLAME_CHARGE", "contrary", False)])
+def test_ai_speed_boost_before_a_ko_must_work(battle, move, block, picked):
+    harmless_player(battle)
+    no_moves_but(battle, ENEMY, "TACKLE", move)
+    set_hp(battle, "wBattleMon", 1, 400)
+    # (its stats are worked out again from the unmodified ones)
+    battle.write("wEnemyStats", b"\0\x64" * 5)
+    battle.write("wEnemyMonSpeed", b"\0\x64")
+    battle.write("wBattleMonSpeed", b"\0\x78")
+    battle.write("wEnemyAIMoveScores", b"\x32" * 4)
+    if block == "taunt":
+        battle.write("wEnemyTauntCount", [2])
+    elif block == "vest":
+        battle.write("wEnemyMonItem", [item("ASSAULT_VEST")])
+    elif block == "contrary":
+        battle.write("wEnemyMonSpecies", [SPECIES["PIKACHU"]])
+        give_ability(battle, "ContraryPokemon", SPECIES["PIKACHU"])
+    call_rom_routine(battle, "AI_UseSpeedBoostBeforeKO")
+    assert (battle.read("wEnemyAIMoveScores", 2)[1] == 0xE0) == picked

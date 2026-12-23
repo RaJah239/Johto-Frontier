@@ -68,6 +68,14 @@ AI_UseSpeedBoostBeforeKO:
 	; how many Speed stages does it add?
 	ld a, b
 	newfarcall MoveData_GetEffect
+	; no status move while Taunted or holding an Assault Vest
+	cp EFFECT_SPEED_UP_HIT
+	jr z, .usable
+	ld d, a
+	newfarcall MSim_StatusMovesBlocked
+	jr c, .next
+	ld a, d
+.usable
 	; a weather move that turns on the enemy's weather speed ability?
 	call AI_WeatherMoveHelps
 	jr c, .pick
@@ -171,7 +179,14 @@ AI_HasPriorityKO:
 AI_FasterAfterSpeedBoost:
 ; b = Speed stages the move adds. Return carry if, with those stages, the
 ; enemy would outspeed the player's mon (DoesAIOutSpeedPlayer). Uses the
-; engine's own stat calculation and restores everything afterwards.
+; engine's own stat calculation and restores everything afterwards. (Not with
+; Contrary: they lower it.)
+	push bc
+	ld a, [wEnemyMonSpecies]
+	newfarcall IsContrarySpecies
+	pop bc
+	ccf
+	ret nc
 	ld a, [wEnemySpdLevel]
 	cp MAX_STAT_LEVEL
 	ret nc ; already maxed (carry is clear)
