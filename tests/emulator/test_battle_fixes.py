@@ -355,3 +355,31 @@ def test_ai_2hko_from_full_hp_uses_the_lowest_roll(battle):
         set_hp(battle, "wBattleMon", 1, hp)
         call_rom_routine(battle, "CanAI2HKOMaxHP")
         assert carry(battle) == ko, hp
+
+
+@pytest.mark.parametrize("routine, side", [
+    ("CanPlayerKO", PLAYER), ("CanPlayer2HKO", PLAYER), ("CanPlayer2HKOMaxHP", PLAYER),
+    ("CanPlayer3HKOMaxHP", PLAYER), ("CanAIKO", ENEMY), ("CanAI2HKO", ENEMY), ("CanAI2HKOMaxHP", ENEMY)])
+def test_ai_ko_checks_skip_unusable_moves(battle, routine, side):
+    level_fifty(battle)
+    no_moves_but(battle, side, "SPLASH", "TACKLE")
+    own, foe = ("wBattleMon", "wEnemyMon")[::1 if side == PLAYER else -1]
+    locked, disabled, slot = (("wPlayerSubStatus5", "wDisabledMove", "wCurMoveNum"),
+                              ("wEnemySubStatus5", "wEnemyDisabledMove", "wCurEnemyMoveNum"))[side]
+    set_hp(battle, foe, 1, 1)
+
+    def kos():
+        call_rom_routine(battle, routine)
+        return carry(battle)
+    battle.write(disabled, [0])
+    assert kos()
+    battle.write(f"{own}PP", [5, 0, 5, 5])
+    assert not kos()
+    battle.write(f"{own}PP", [5, 0xC5, 5, 5])
+    battle.write(disabled, [move_id("TACKLE")])
+    assert not kos()
+    battle.write(disabled, [0])
+    battle.write(locked, bytes((1 << const_value("constants/battle_constants.asm", "SUBSTATUS_ENCORED"),)))
+    for number, ko in ((0, False), (1, True)):
+        battle.write(slot, [number])
+        assert kos() == ko

@@ -818,6 +818,8 @@ CanPlayerKO:
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_player_KO_moves ; skip moves with 0 power
+	newfarcall AI_PlayerSlotUnusable
+	jr c, .loop_player_KO_moves
 	ld a, 0
 	ldh [hBattleTurn], a
 	push hl
@@ -874,6 +876,8 @@ CanPlayer2HKO:
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_player_2HKO_moves ; skip moves with 0 power
+	newfarcall AI_PlayerSlotUnusable
+	jr c, .loop_player_2HKO_moves
 	ld a, 0
 	ldh [hBattleTurn], a
 	push hl
@@ -946,6 +950,8 @@ CanPlayer2HKOMaxHP:
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_player_2HKO_max_HP_moves ; skip moves with 0 power
+	newfarcall AI_PlayerSlotUnusable
+	jr c, .loop_player_2HKO_max_HP_moves
 	ld a, 0
 	ldh [hBattleTurn], a
 	push hl
@@ -1016,6 +1022,8 @@ CanPlayer3HKOMaxHP:
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_player_3HKO_max_HP_moves ; skip moves with 0 power
+	newfarcall AI_PlayerSlotUnusable
+	jr c, .loop_player_3HKO_max_HP_moves
 	ld a, 0
 	ldh [hBattleTurn], a
 	push hl
@@ -1088,6 +1096,8 @@ CanAIKO:
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_AI_KO_moves ; skip moves with 0 power
+	newfarcall AI_EnemySlotUnusable
+	jr c, .loop_AI_KO_moves
 
 	call CanAIMoveKO
 	jr nc, .loop_AI_KO_moves
@@ -1131,6 +1141,8 @@ CanAI2HKO:
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_moves ; skip moves with 0 power
+	newfarcall AI_EnemySlotUnusable
+	jr c, .loop_moves
 
 	push hl
 	push de
@@ -1197,6 +1209,8 @@ CanAI2HKOMaxHP:
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_moves ; skip moves with 0 power
+	newfarcall AI_EnemySlotUnusable
+	jr c, .loop_moves
 
 	push hl
 	push de

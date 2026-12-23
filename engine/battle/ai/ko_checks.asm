@@ -68,6 +68,82 @@ AI_AdjustDamage::
 	pop af
 	ret
 
+AI_PlayerSlotUnusable::
+; (newfarcall) b = NUM_MOVES - slot. Carry if the player's mon can't use the
+; move there: out of PP, Disabled, or locked into another one (Encore, a
+; Choice item, a rampage, Rollout). Preserves bc, de, hl.
+	push hl
+	push bc
+	call .slot
+	ld a, [wPlayerSubStatus3]
+	bit SUBSTATUS_RAMPAGE, a
+	jr nz, .forced
+	ld a, [wPlayerSubStatus1]
+	bit SUBSTATUS_ROLLOUT, a
+	jr nz, .forced
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_ENCORED, a
+	jr z, .free
+	ld a, [wCurMoveNum]
+	cp c
+	jr nz, .unusable
+.free
+	ld hl, wBattleMonPP
+	add hl, bc
+	ld a, [hl]
+	and PP_MASK
+	jr z, .unusable
+	ld hl, wBattleMonMoves
+	add hl, bc
+	ld a, [wDisabledMove]
+	cp [hl]
+	jr z, .unusable
+.usable
+	and a
+	jr .done
+
+.forced ; (the PP is already spent)
+	ld a, [wCurMoveNum]
+	cp c
+	jr z, .usable
+.unusable
+	scf
+.done
+	pop bc
+	pop hl
+	ret
+
+.slot
+	ld a, NUM_MOVES
+	sub b
+	ld c, a
+	ld b, 0
+	ret
+
+AI_EnemySlotUnusable::
+; The same for the enemy's mon.
+	push hl
+	push bc
+	call AI_PlayerSlotUnusable.slot
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_ENCORED, a
+	jr z, .free
+	ld a, [wCurEnemyMoveNum]
+	cp c
+	jr nz, AI_PlayerSlotUnusable.unusable
+.free
+	ld hl, wEnemyMonPP
+	add hl, bc
+	ld a, [hl]
+	and PP_MASK
+	jr z, AI_PlayerSlotUnusable.unusable
+	ld hl, wEnemyMonMoves
+	add hl, bc
+	ld a, [wEnemyDisabledMove]
+	cp [hl]
+	jr z, AI_PlayerSlotUnusable.unusable
+	jr AI_PlayerSlotUnusable.usable
+
 AI_FixedDamage::
 ; wCurDamage = the fixed damage of the move of the mon whose turn it is
 ; (hBattleTurn): none if the target's types are immune to it.
