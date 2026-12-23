@@ -13,11 +13,13 @@ Pokecenter2F_MapEvents:
 	object_event  5,  2, SPRITE_LINK_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, LinkReceptionistScript_Trade, -1
 	object_event  9,  2, SPRITE_LINK_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, LinkReceptionistScript_Battle, -1
 	object_event  1,  1, SPRITE_OFFICER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Pokecenter2FOfficerScript, EVENT_MYSTERY_GIFT_DELIVERY_GUY
+	object_event 11,  4, SPRITE_LINK_RECEPTIONIST, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Pokecenter2FGenderChangerScript, -1
 
 	object_const_def
 	const POKECENTER2F_TRADE_RECEPTIONIST
 	const POKECENTER2F_BATTLE_RECEPTIONIST
 	const POKECENTER2F_OFFICER
+	const POKECENTER2F_GENDER_CHANGER
 
 Pokecenter2F_MapScripts:
 	def_scene_scripts
@@ -278,6 +280,40 @@ Pokecenter2FOfficerScript:
 	waitbutton
 	closetext
 	end
+
+Pokecenter2FGenderChangerScript:
+	faceplayeropentext
+	writethistext
+		text "Fancy a new look?"
+
+		para "I can change you"
+		line "from a boy to a"
+		cont "girl, or back."
+
+		para "Shall I?"
+		done
+	yesorno
+	iffalse .Refused
+	writethistext
+		text "Hold still!"
+		done
+	waitbutton
+	closetext
+	playsound SFX_TINGLE
+	applymovement PLAYER, Pokecenter2FMovementData_PlayerSpinsClockwiseEndsFacingRight
+	special TogglePlayerGender
+	applymovement PLAYER, Pokecenter2FMovementData_PlayerSpinsClockwiseEndsFacingLeft
+	faceobject PLAYER, POKECENTER2F_GENDER_CHANGER
+	jumpthistext
+		text "There! Come back"
+		line "any time."
+		done
+
+.Refused:
+	jumpthisopenedtext
+		text "Come back if you"
+		line "change your mind."
+		done
 
 Pokecenter2FMovementData_ReceptionistWalksUpAndLeft_LookRight:
 	slow_step UP

@@ -211,6 +211,10 @@ leaves every BG palette in `wBGPals2` white until the fade-in starts, so the
 day and weather badges and the mini fade in with the rest instead of showing
 first.
 
+`test_gender_changer.py` talks to the Pokecenter 2F gender changer (part of `make test`).
+Yes swaps Chris and Kris: `wPlayerGender`, the player sprite, the palette index (red to
+blue) and the loaded OBJ palette slot all follow, the player stays put, and a second
+visit swaps back. No changes nothing. The spin animation is checked by eye only.
 `test_custom_teams.py` checks that a registered team keeps its form byte.
 `test_follower_palette.py` checks that the follower's colours follow the bit. The trainer AI case
 uses the final-attack scoring layer and a fixed tie-break to verify it chooses

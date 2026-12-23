@@ -148,6 +148,7 @@ SpecialsPointers::
 	add_special CheckHiddenPowerType
 	add_special ChangeMonNature
 	add_special WildAreaSpecialMovesMenu
+	add_special TogglePlayerGender
 
 if DEF(_DEBUG)
 	add_special SetAllUnownCaught

@@ -54,6 +54,22 @@ SpawnPlayer:
 	ld [wCenteredObject], a
 	ret
 
+TogglePlayerGender:
+; Switch between Chris and Kris, then redraw the player's sprite and colors.
+	ld hl, wPlayerGender
+	ld a, [hl]
+	xor 1 << PLAYERGENDER_FEMALE_F
+	ld [hl], a
+	assert PLAYERGENDER_FEMALE_F == 0
+	and 1 << PLAYERGENDER_FEMALE_F
+	assert PAL_NPC_RED + 1 == PAL_NPC_BLUE
+	add PAL_NPC_RED
+	ld [wMapObjects + MAPOBJECT_PALETTE], a
+	dec a ; PAL_NPC_* - 1 == PAL_OW_*
+	ld [wPlayerPalIndex], a
+	call UpdatePlayerSprite
+	farjp CheckForUsedObjPals
+
 PlayerObjectTemplate:
 ; A dummy map object used to initialize the player object.
 ; Shorter than the actual amount copied by two bytes.
