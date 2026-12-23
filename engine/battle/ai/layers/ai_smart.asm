@@ -686,7 +686,7 @@ AI_Smart_Taunt:
 ; if player is already taunted - discourage
 	ld a, [wPlayerTauntCount]
 	and a
-	jmp nz, .discourage
+	jr nz, .discourage
 
 ; Oblivious can't be taunted
 	ld a, [wBattleMonSpecies]
@@ -696,71 +696,25 @@ AI_Smart_Taunt:
 
 ; if player can KO - discourage
 	call ShouldAIBoost
-	jmp nc, .discourage
+	jr nc, .discourage
 
 ; if player is already set up - discourage
 	ld a, [wPlayerAtkLevel]
 	cp BASE_STAT_LEVEL + 2
-	jmp nc, .discourage
+	jr nc, .discourage
 	ld a, [wPlayerSAtkLevel]
 	cp BASE_STAT_LEVEL + 2
-	jmp nc, .discourage
+	jr nc, .discourage
 
 ; if we can KO - discourage
 	call CanAIKO
-	jmp c, .discourage
+	jr c, .discourage
 
 ; if player has a setup move, status move, or healing move - encourage
-    ld b, EFFECT_TAUNT
-	call PlayerHasMoveEffect
-	jmp c, .encourage
-    ld b, EFFECT_BULK_UP
-	call PlayerHasMoveEffect
-	jmp c, .encourage
-    ld b, EFFECT_CALM_MIND
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_CURSE
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_ATTACK_UP_2
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_SP_ATK_UP_2
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_DRAGON_DANCE
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_FURY_DRIVE
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_QUIVER_DANCE
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_GROWTH
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_PARALYZE
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_BURN
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_TOXIC
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_HEAL
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_SLACK_OFF
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_LEECH_SEED
-	call PlayerHasMoveEffect
-	jr c, .encourage
-    ld b, EFFECT_STEALTH_ROCK
-	call PlayerHasMoveEffect
+	push hl
+	ld hl, .TauntEffects
+	call PlayerHasMoveEffectInList
+	pop hl
 	jr c, .encourage
 
 ; if players last move had 0 power - 50% chance to encourage
@@ -787,39 +741,61 @@ rept 12
 endr
 	ret
 
-AI_Smart_Burn:
-; if enemy is already statused - discourage
-	ld a, [wBattleMonStatus]
-	and a
-	jr nz, .discourage
+.TauntEffects:
+; what Taunt is worth stopping
+	db EFFECT_TAUNT
+	db EFFECT_BULK_UP
+	db EFFECT_CALM_MIND
+	db EFFECT_CURSE
+	db EFFECT_ATTACK_UP_2
+	db EFFECT_SP_ATK_UP_2
+	db EFFECT_SP_DEF_UP_2
+	db EFFECT_SPEED_UP_2
+	db EFFECT_DRAGON_DANCE
+	db EFFECT_FURY_DRIVE
+	db EFFECT_QUIVER_DANCE
+	db EFFECT_MYSTIC_DANCE
+	db EFFECT_BARRIER
+	db EFFECT_GROWTH
+	db EFFECT_PARALYZE
+	db EFFECT_BURN
+	db EFFECT_TOXIC
+	db EFFECT_POISON
+	db EFFECT_SLEEP
+	db EFFECT_CONFUSE
+	db EFFECT_SWAGGER
+	db EFFECT_HEAL
+	db EFFECT_SLACK_OFF
+	db EFFECT_WEATHER_HEAL
+	db EFFECT_LEECH_SEED
+	db EFFECT_SUBSTITUTE
+	db EFFECT_REFLECT
+	db EFFECT_LIGHT_SCREEN
+	db EFFECT_STEALTH_ROCK
+	db EFFECT_SPIKES
+	db EFFECT_TOXIC_SPIKES
+	db EFFECT_STICKY_WEB
+	db -1 ; end
 
-; never use if player has substitute
-	ld a, [wPlayerSubStatus4]
-	bit SUBSTATUS_SUBSTITUTE, a
-	jr nz, .discourage
-
-; never use if player has safeguard
-	ld a, [wPlayerScreens]
-	bit SCREENS_SAFEGUARD, a
-	jr nz, .discourage
-
-; if enemy is fire type - discourage
-	ld a, [wBattleMonType1]
-	cp FIRE
-	jr z, .discourage
-	ld a, [wBattleMonType2]
-	cp FIRE
-	jr z, .discourage
-
-; don't use against serenity pokemon as they are immune to status
-	ld a, [wBattleMonSpecies]
+AI_PlayerHasGuts:
+; Carry if a burn or poison would power up the player's mon. Preserves hl.
 	push hl
-	ld hl, SerenityPokemon_AI
-	call IsInAbilityList
+	ld a, [wBattleMonSpecies]
+	call IsSpeciesSuppressed
+	ccf
+	jr nc, .done
+	ld hl, GutsPokemon
+	ld d, BANK(GutsPokemon)
+	call IsInFarSpeciesList
+.done
 	pop hl
+	ret
+
+AI_Smart_Burn:
+; discourage if it would fail
+	newfarcall AI_StatusMoveFails ; engine/battle/ai/immune_moves.asm
 	jr c, .discourage
-; or Leaf Guard pokemon in the sun
-	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
+	call AI_PlayerHasGuts
 	jr c, .discourage
 
 ; strongly encourage if enemy is physical
@@ -2241,41 +2217,19 @@ AI_HealMovesFirst:
 	ret
 
 AI_Smart_Toxic:
-; never use if player has substitute
-	ld a, [wPlayerSubStatus4]
-	bit SUBSTATUS_SUBSTITUTE, a
-	jr nz, .discourage
-
-; never use if player has safeguard
-	ld a, [wPlayerScreens]
-	bit SCREENS_SAFEGUARD, a
-	jr nz, .discourage
-
-; never use against steel types
-	ld a, [wBattleMonType1]
-	cp STEEL
-	jr z, .discourage
-	ld a, [wBattleMonType2]
-	cp STEEL
-	jr z, .discourage
-
-; never use against poison types
-	ld a, [wBattleMonType1]
-	cp POISON
-	jr z, .discourage
-	ld a, [wBattleMonType2]
-	cp POISON
-	jr z, .discourage
-
-; never use against Pokemon immune to status
-	ld a, [wBattleMonSpecies]
-	push hl
-	ld hl, SerenityPokemon_AI
-	call IsInAbilityList
-	pop hl
+; discourage if it would fail
+	newfarcall AI_StatusMoveFails ; engine/battle/ai/immune_moves.asm
 	jr c, .discourage
-; or Leaf Guard pokemon in the sun
-	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
+
+; never use if it would help the player
+	call AI_PlayerHasGuts
+	jr c, .discourage
+	push hl
+	ld a, [wBattleMonSpecies]
+	ld hl, PoisonHealPokemon
+	ld d, BANK(PoisonHealPokemon)
+	call IsInFarSpeciesList
+	pop hl
 	jr c, .discourage
 
 ; never use against Pokemon with magic guard
@@ -2361,13 +2315,6 @@ AI_Smart_LightScreen:
 	call AI_ScreenIsSafe
 	jmp nc, StandardDiscourage
 
-	; Light Clay extends screens and gives them priority
-	ld a, [wEnemyMonItem]
-	cp LIGHT_CLAY
-	jr nz, .no_clay
-	call DoesAIOutSpeedPlayer
-	jmp nc, StandardEncourage   ; slower: priority matters most
-.no_clay
 ; Light Screen halves special damage: only against a special attacker
 	call IsPlayerPhysicalOrSpecial
 	jmp nc, StandardEncourage
@@ -2377,13 +2324,6 @@ AI_Smart_Reflect:
 	call AI_ScreenIsSafe
 	jmp nc, StandardDiscourage
 
-	; Light Clay extends screens and gives them priority
-	ld a, [wEnemyMonItem]
-	cp LIGHT_CLAY
-	jr nz, .no_clay
-	call DoesAIOutSpeedPlayer
-	jmp nc, StandardEncourage   ; slower: priority matters most
-.no_clay
 ; Reflect halves physical damage: only against a physical attacker
 	call IsPlayerPhysicalOrSpecial
 	jmp c, StandardEncourage
@@ -2555,57 +2495,15 @@ AI_Smart_SuperFang:
 AI_Smart_Paralyze:
 ; thunder wave, stun spore
 
-; never use if player already has a status
-	ld a, [wBattleMonStatus]
-	and a
-	jmp nz, .discourage
-
-; never use if player has substitute
-	ld a, [wPlayerSubStatus4]
-	bit SUBSTATUS_SUBSTITUTE, a
-	jmp nz, .discourage
-
-; never use if player has safeguard
-	ld a, [wPlayerScreens]
-	bit SCREENS_SAFEGUARD, a
-	jmp nz, .discourage
+; discourage if it would fail
+	newfarcall AI_StatusMoveFails ; engine/battle/ai/immune_moves.asm
+	jr c, .discourage
 
 ; never use while in trick room
 	ld a, [wTrickRoomCount]
 	and a
-	jmp nz, .discourage
+	jr nz, .discourage
 
-; Electric types can't be paralyzed
-	ld a, [wBattleMonType1]
-	cp ELECTRIC
-	jmp z, .discourage
-	ld a, [wBattleMonType2]
-	cp ELECTRIC
-	jmp z, .discourage
-
-; never use against Pokemon immune to status
-	ld a, [wBattleMonSpecies]
-	push hl
-	ld hl, SerenityPokemon_AI
-	call IsInAbilityList
-	pop hl
-	jmp c, .discourage
-; or Leaf Guard pokemon in the sun
-	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
-	jmp c, .discourage
-
-; never use Thunder Wave against Ground types
-	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	cpmove THUNDER_WAVE
-	jr nz, .not_thunder_wave
-	ld a, [wBattleMonType1]
-	cp GROUND
-	jr z, .discourage
-	ld a, [wBattleMonType2]
-	cp GROUND
-	jr z, .discourage
-
-.not_thunder_wave
 ; encourage if enemy is slower than player.
 ; 50% chance to discourage otherwise
 	call DoesAIOutSpeedPlayer
@@ -2696,7 +2594,7 @@ AI_Smart_SpeedDownHit:
 AI_Smart_Substitute:
 ; don't sub if choice locked
 	call DoesEnemyHaveChoiceItem
-	jmp c, .discourage
+	jr c, .discourage
 
 ; Set up the Substitute before protecting when the combo is usable.
 	ldmove PROTECT
@@ -2715,26 +2613,10 @@ AI_Smart_Substitute:
 	jr nc, .discourage
 
 ; if player has status moves then don't consider player damage
-	ld b, EFFECT_PARALYZE
-	call PlayerHasMoveEffect
-	jr c, .hasStatus
-	ld b, EFFECT_SLEEP
-	call PlayerHasMoveEffect
-	jr c, .hasStatus
-	ld b, EFFECT_TOXIC
-	call PlayerHasMoveEffect
-	jr c, .hasStatus
-	ld b, EFFECT_CONFUSE
-	call PlayerHasMoveEffect
-	jr c, .hasStatus
-	ld b, EFFECT_BURN
-	call PlayerHasMoveEffect
-	jr c, .hasStatus
-	ld b, EFFECT_LEECH_SEED
-	call PlayerHasMoveEffect
-	jr c, .hasStatus
-	ld b, EFFECT_ACCURACY_DOWN
-	call PlayerHasMoveEffect
+	push hl
+	ld hl, .StatusEffects
+	call PlayerHasMoveEffectInList
+	pop hl
 	jr c, .hasStatus
 
 ; if player can 3HKO from max hp the discourage sub
@@ -2789,6 +2671,17 @@ AI_Smart_Substitute:
 	inc [hl]
 	ret
 
+.StatusEffects:
+	db EFFECT_PARALYZE
+	db EFFECT_SLEEP
+	db EFFECT_TOXIC
+	db EFFECT_POISON
+	db EFFECT_CONFUSE
+	db EFFECT_SWAGGER
+	db EFFECT_BURN
+	db EFFECT_LEECH_SEED
+	db EFFECT_ACCURACY_DOWN
+	db -1 ; end
 AI_Smart_HyperBeam:
 	ld a, [wEnemyMonSpecies]
 	push hl
@@ -2990,6 +2883,7 @@ AI_Smart_Spite:
 .foundmove
 	pop hl
 	ld a, [de]
+	and PP_MASK
 	cp 6
 	jr c, .encourage
 	cp 15

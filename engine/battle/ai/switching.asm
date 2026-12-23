@@ -243,7 +243,14 @@ AI_SwitchBackLoop:
 AI_FindTeleportSlot:
 ; Carry and c = the slot (0-3) if the enemy's mon can use Teleport now: it
 ; knows it with PP left, it isn't disabled or locked into another move
-; (Encore, a Choice item), and another of its mons can come in.
+; (Encore, a Choice item), nothing stops its status moves (Taunt, its Assault
+; Vest), and another of its mons can come in.
+	ld a, [wEnemyTauntCount]
+	and a
+	jr nz, .no
+	ld a, [wEnemyMonItem]
+	cp ASSAULT_VEST
+	jr z, .no
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_ENCORED, a
 	jr nz, .no

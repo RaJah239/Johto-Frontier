@@ -226,3 +226,45 @@ def test_simulation_sleeps_a_mon_the_moves_type_cant_hit(lab):
         lab.run("EnemyMoveSlotHasNoEffect", bc=0)
         lab.run("MSim_T1Inflict", bc=lab.game.read_raw("wEnemyMoveStruct", 2)[1])
         assert lab.game.gb.register_file.A != 0, move
+
+
+def smart_change(lab, routine, player, enemy, **fields):
+    """A smart layer routine's change to the score of the enemy's first move (loaded)."""
+    lab.setup([player], [enemy], **fields)
+    lab.game.write_raw("wEnemyAIMoveScores", b"\x50" * 4)
+    lab.run("EnemyMoveSlotHasNoEffect", bc=0)  # (loads the move)
+    lab.run(routine, hl=lab.game.symbol("wEnemyAIMoveScores")[1], turn=ENEMY)
+    return lab.game.read_raw("wEnemyAIMoveScores", 1)[0] - 0x50
+
+
+@pytest.mark.parametrize("move, worth", [
+    ("SPORE", True), ("POISONPOWDER", True), ("BARRIER", True), ("MYSTIC_DANCE", True), ("AGILITY", True), ("SPIKES", True),
+    ("STICKY_WEB", True), ("SUBSTITUTE", True), ("HEALING_LIGHT", True), ("RECOVER", True), ("SPLASH", False)])
+def test_ai_taunts_players_with_a_status_move_worth_stopping(lab, move, worth):
+    change = smart_change(lab, "AI_Smart_Taunt", Mon("CHANSEY", "TACKLE", move), Mon("UMBREON", "TAUNT"),
+                          wLastPlayerMove="TACKLE")
+    assert (change < 0) == worth
+
+
+@pytest.mark.parametrize("routine, screen, attacker", [
+    ("AI_Smart_LightScreen", "LIGHT_SCREEN", "MACHAMP"), ("AI_Smart_Reflect", "REFLECT", "ALAKAZAM")])
+def test_ai_light_clay_doesnt_pick_the_wrong_screen(lab, routine, screen, attacker):
+    enemy = Mon("BLISSEY", screen, item="LIGHT_CLAY")  # slower: the clay gives its screens priority
+    assert smart_change(lab, routine, Mon(attacker, "TACKLE"), enemy) >= 0
+
+
+@pytest.mark.parametrize("ability, routine, move", [
+    ("Guts", "AI_Smart_Burn", "WILL_O_WISP"), ("Guts", "AI_Smart_Toxic", "TOXIC"), ("PoisonHeal", "AI_Smart_Toxic", "TOXIC")])
+def test_ai_gives_no_status_that_helps_the_player(lab, ability, routine, move):
+    player, enemy = Mon("MACHAMP", "TACKLE"), Mon("UMBREON", move)
+    assert smart_change(lab, routine, player, enemy) < 0
+    lab.ability(f"{ability}Pokemon", "MACHAMP")
+    assert smart_change(lab, routine, player, enemy) > 0
+
+
+@pytest.mark.parametrize("fields, item, found", [
+    ({}, None, True), (dict(wEnemyTauntCount=2), None, False), ({}, "ASSAULT_VEST", False)])
+def test_ai_plans_teleport_only_when_it_can_use_it(lab, fields, item, found):
+    lab.setup([PLAIN], [Mon("ALAKAZAM", "PSYCHIC_M", "TELEPORT", item=item), Mon("SNORLAX", "TACKLE")], **fields)
+    lab.run("AI_FindTeleportSlot")
+    assert lab.carry() == found

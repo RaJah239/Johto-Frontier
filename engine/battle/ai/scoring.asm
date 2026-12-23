@@ -314,6 +314,37 @@ PlayerHasMoveEffect:
 	scf
 	ret
 
+PlayerHasMoveEffectInList:
+; Return carry if the player has a move whose effect is in the db list hl
+; (in this bank). Clobbers a, b, c, d, e, hl.
+	ld de, wBattleMonMoves
+	ld c, NUM_MOVES
+.loop
+	ld a, [de]
+	and a
+	ret z
+	push hl
+	push de
+	push bc
+	call AIGetPlayerMove
+	pop bc
+	pop de
+	pop hl
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	push hl
+	push de
+	push bc
+	call IsInByteArray
+	pop bc
+	pop de
+	pop hl
+	ret c
+	inc de
+	dec c
+	jr nz, .loop
+	and a
+	ret
+
 PlayerHasPriorityMove:
 ; Return carry if the player has a priority attack: a Quick Attack-like move,
 ; or a Flying move Gale Wings gives priority (it's at full HP). Like
