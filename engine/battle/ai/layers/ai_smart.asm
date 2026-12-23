@@ -1960,42 +1960,54 @@ AI_Smart_AccuracyDown:
 	ret
 
 AI_Smart_ResetStats:
-; 85% chance to encourage this move if any of enemy's stat levels is lower than -2.
+; Haze resets both sides' stat stages. Strongly encourage it when the player
+; is up 2 or more boosts on it; discourage it when it would throw away boosts
+; of its own worth as much; encourage it when its stats are at -2 or lower.
 	push hl
-	ld hl, wEnemyAtkLevel
-	ld c, NUM_LEVEL_STATS
-.enemystatsloop
-	dec c
-	jr z, .enemystatsdone
-	ld a, [hli]
-	cp BASE_STAT_LEVEL - 2
-	jr c, .encourage
-	jr .enemystatsloop
-
-; 85% chance to encourage this move if any of player's stat levels is higher than +2.
-.enemystatsdone
+	lb de, 0, 0 ; d = the player's boosts, e = the enemy's
+	ld b, d ; b = how many of its stats are at -2 or lower
 	ld hl, wPlayerAtkLevel
-	ld c, NUM_LEVEL_STATS
-.playerstatsloop
-	dec c
-	jr z, .discourage
+	ld c, NUM_LEVEL_STATS - 1 ; (not ABILITY)
+.player_loop
 	ld a, [hli]
-	cp BASE_STAT_LEVEL + 3
-	jr c, .playerstatsloop
-
-.encourage
+	sub BASE_STAT_LEVEL
+	jr c, .player_next
+	add d
+	ld d, a
+.player_next
+	dec c
+	jr nz, .player_loop
+	ld hl, wEnemyAtkLevel
+	ld c, NUM_LEVEL_STATS - 1
+.enemy_loop
+	ld a, [hli]
+	sub BASE_STAT_LEVEL
+	jr nc, .enemy_boost
+	cp -1
+	jr z, .enemy_next ; only -1
+	inc b
+	jr .enemy_next
+.enemy_boost
+	add e
+	ld e, a
+.enemy_next
+	dec c
+	jr nz, .enemy_loop
 	pop hl
-	call Random
-	cp 16 percent
-	ret c
-	dec [hl]
-	ret
-
-; Discourage this move if neither:
-; Any of enemy's stat levels is lower than -2.
-; Any of player's stat levels is higher than +2.
-.discourage
-	pop hl
+	ld a, e
+	cp d
+	jr nc, .not_for_player
+	ld a, d
+	sub e
+	cp 2
+	jmp nc, StrongEncourage
+.not_for_player
+	ld a, e
+	and a
+	jmp nz, StandardDiscourage
+	ld a, b
+	and a
+	jmp nz, StandardEncourage
 	inc [hl]
 	ret
 

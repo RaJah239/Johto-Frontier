@@ -2514,3 +2514,18 @@ def test_ai_notes_player_protect_while_locked_in(town_state):
         game.write("wEnemySubStatus4", bytes((1 << 5,)))  # SUBSTATUS_RECHARGE
         call_rom_routine(game, "AIChooseMove")
         assert game.read("wAIProtectHist") == b"\x01"
+
+
+@pytest.mark.parametrize("player_atk, enemy_atk, enemy_spd, score", [
+    (9, 7, 7, 0x32 - 3),   # the player is up +2: strongly encourage
+    (9, 9, 7, 0x32 + 6),   # its own +2 counts as much: keep it
+    (8, 7, 7, 0x32 + 1),   # only +1: not worth a turn
+    (7, 7, 5, 0x32 - 2),   # its Speed at -2: reset it
+    (7, 8, 7, 0x32 + 6),   # only its own boost would go
+])
+def test_ai_haze_weighs_both_sides_boosts(town_state, player_atk, enemy_atk,
+                                          enemy_spd, score):
+    def setup(game):
+        game.write("wPlayerStatLevels", bytes((player_atk,) + (7,) * 7))
+        game.write("wEnemyStatLevels", bytes((enemy_atk, 7, enemy_spd) + (7,) * 5))
+    assert ai_layer_score(town_state, "AI_Smart_ResetStats", setup) == score
