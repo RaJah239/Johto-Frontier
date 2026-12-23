@@ -80,7 +80,6 @@ NewGame:
 	call ResetWRAM
 	farcall ClearSavedObjPals
 	call NewGame_ClearTilemapEtc
-	call CheckVBA
 	call PlayerProfileSetup
 	call OakSpeech
 	call InitializeWorld
@@ -275,7 +274,6 @@ Continue:
 	call DelayFrames
 	call ConfirmContinue
 	jmp c, CloseWindow
-	call CheckVBA
 	call Continue_CheckRTC_RestartClock
 	jmp c, CloseWindow
 
@@ -349,20 +347,6 @@ ConfirmContinue:
 	jr z, .loop
 	scf
 	ret
-
-CheckVBA:
-	xor a
-	ldh [rSC], a
-	ldh a, [rSC]
-	and %01111100
-	cp %01111100
-	ret z
-	ld hl, .WarnVBAText
-	jmp PrintText
-
-.WarnVBAText:
-	text_jump _WarnVBAText
-	text_end
 
 Continue_CheckRTC_RestartClock:
 	call CheckRTCStatus
