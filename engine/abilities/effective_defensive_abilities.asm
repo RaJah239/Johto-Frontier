@@ -11,8 +11,8 @@ HandleTintedLens:
 
 	ld a, [wTypeModifier]
 	and EFFECTIVENESS_MASK
-	cp NOT_VERY_EFFECTIVE
-	ret nz
+	cp NOT_VERY_EFFECTIVE + 1 ; (a double resist too)
+	ret nc
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ret c

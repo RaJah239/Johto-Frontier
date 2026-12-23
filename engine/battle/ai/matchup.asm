@@ -2004,9 +2004,13 @@ MSim_ComputeEnemyHits:
 	; infatuated: it only gets to attack half the time
 	ld a, [wEnemySubStatus1]
 	bit SUBSTATUS_IN_LOVE, a
+	ret z
+	ld hl, wMSimEnemyHBDmg
+	call MSim_HalveHits.word
+	ld hl, wMSimEnemyGWDmg
+	call MSim_HalveHits.word
 	ld hl, wMSimEnemyDmg
-	jmp nz, MSim_HalveHits
-	ret
+	jmp MSim_HalveHits
 
 MSim_ComputePlayerHits:
 ; The player's side of MSim_ComputeHits.
@@ -2094,9 +2098,13 @@ MSim_ComputePlayerHits:
 	call c, MSim_PlayerMoveDamage
 	ld a, [wPlayerSubStatus1]
 	bit SUBSTATUS_IN_LOVE, a
+	ret z
+	ld hl, wMSimPlayerHBDmg
+	call MSim_HalveHits.word
+	ld hl, wMSimPlayerGWDmg
+	call MSim_HalveHits.word
 	ld hl, wMSimPlayerDmg
-	jr nz, MSim_HalveHits
-	ret
+	jr MSim_HalveHits
 
 MSim_NoUsableMove:
 ; hl = PP, de = moves, c = Disabled move: carry and b = STRUGGLE if none is
@@ -2161,12 +2169,6 @@ MSim_EnemyMoveDamage:
 	pop bc
 	ret c
 	push bc
-	ld a, [wEnemyMonSpecies]
-	ld d, a
-	ld a, [wBattleMonSpecies]
-	ld e, a
-	ld a, [wEnemyMoveStruct + MOVE_TYPE]
-	call MSim_DefensiveAbilities
 	ld a, [wMSimFlags]
 	bit MSIM_DMG_CONSTANT_F, a
 	call z, MSim_LowestRoll
@@ -2282,14 +2284,6 @@ MSim_PlayerMoveDamage:
 	farcall AI_IsEnemyImmuneByAbility
 	pop bc
 	ret c
-	push bc
-	ld a, [wBattleMonSpecies]
-	ld d, a
-	ld a, [wEnemyMonSpecies]
-	ld e, a
-	ld a, [wPlayerMoveStruct + MOVE_TYPE]
-	call MSim_DefensiveAbilities
-	pop bc
 	farcall GetPlayerMovePriority_Far
 	; Gale Wings only works at full HP: MSim_ChooseActions adds it per turn
 	ld a, [wPlayerMoveStruct + MOVE_ANIM]
@@ -3041,73 +3035,6 @@ MSim_LoadMove:
 	set MSIM_DMG_CONSTANT_F, [hl]
 .done
 	or 1 ; nz
-	ret
-
-MSim_DefensiveAbilities:
-; wCurDamage after the abilities BattleCommand_DamageVariation applies
-; (EffectiveDefensiveAbilities, without its popups). d = attacker's species,
-; e = defender's species, a = the move's type byte (category bits included).
-	ld [wMSimMoveType], a
-	; Tinted Lens: not very effective moves do double
-	push de
-	ld a, d
-	ld hl, TintedLensPokemon
-	ld d, BANK(TintedLensPokemon)
-	call MSim_IsInFarAbilityList
-	pop de
-	jr nc, .solid_rock
-	ld a, [wTypeModifier]
-	and EFFECTIVENESS_MASK
-	cp NOT_VERY_EFFECTIVE
-	call z, MSim_DoubleDamage
-.solid_rock
-	; Solid Rock: super effective moves do half (4x: a quarter)
-	push de
-	ld a, e
-	ld hl, SolidRockPokemon
-	ld d, BANK(SolidRockPokemon)
-	call MSim_IsInFarAbilityList
-	pop de
-	jr nc, .fur_coat
-	ld a, [wTypeModifier]
-	and EFFECTIVENESS_MASK
-	cp EXTREMELY_EFFECTIVE
-	jr nz, .not_4x
-	call MSim_HalveDamage
-	jr .half
-.not_4x
-	cp SUPER_EFFECTIVE
-	jr nz, .fur_coat
-.half
-	call MSim_HalveDamage
-.fur_coat
-	; Fur Coat: physical moves do half
-	ld a, e
-	ld hl, FurCoatPokemon
-	ld d, BANK(FurCoatPokemon)
-	call MSim_IsInFarAbilityList
-	ret nc
-	ld a, [wMSimMoveType]
-	cp SPECIAL
-	ret nc
-	; fallthrough
-
-MSim_HalveDamage:
-	ld hl, wCurDamage
-	srl [hl]
-	inc hl
-	rr [hl]
-	ret
-
-MSim_DoubleDamage:
-	ld hl, wCurDamage + 1
-	sla [hl]
-	dec hl
-	rl [hl]
-	ret nc
-	ld a, $ff
-	ld [hli], a
-	ld [hl], a
 	ret
 
 MSim_LowestRoll:

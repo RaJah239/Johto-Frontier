@@ -268,3 +268,126 @@ def test_ai_plans_teleport_only_when_it_can_use_it(lab, fields, item, found):
     lab.setup([PLAIN], [Mon("ALAKAZAM", "PSYCHIC_M", "TELEPORT", item=item), Mon("SNORLAX", "TACKLE")], **fields)
     lab.run("AI_FindTeleportSlot")
     assert lab.carry() == found
+
+
+# Damage: the engine's hit against the simulation's estimate
+
+LOWEST_ROLL, HIGHEST_ROLL = 0xB3, 0xFF  # what BattleRandom returns: 85% and 100%, no added effect
+
+
+def engine_damage(lab, attacker, defender, side, roll, **fields):
+    """HP the defender loses to the attacker's first move."""
+    teams = ([attacker], [defender]) if side == PLAYER else ([defender], [attacker])
+    foe, name = ("wEnemyMon", "wCurPlayerMove") if side == PLAYER else ("wBattleMon", "wCurEnemyMove")
+    lab.setup(*teams, **{**fields, name: attacker.moves[0]})
+    lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
+    crit = lab.game.symbol("wCriticalHit")[1]
+    lab.patch("_BattleCommand_Critical", bytes((0xAF, 0xEA, crit & 0xFF, crit >> 8, 0xC9)))
+    # (X Accuracy: every move hits)
+    lab.game.write_raw(("wPlayerSubStatus4", "wEnemySubStatus4")[side], bytes([bit("SUBSTATUS_X_ACCURACY")]))
+    before = lab.word(f"{foe}HP")
+    lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
+    return before - lab.word(f"{foe}HP"), before
+
+
+def simulated_damage(lab, attacker, defender, side, **fields):
+    """The simulation's hit: the enemy's lowest roll, the player's highest."""
+    lab.setup(*(([attacker], [defender]) if side == PLAYER else ([defender], [attacker])), **fields)
+    lab.game.write_raw("wMSimT1Kind", b"\0")
+    lab.run("MSim_SetupActive")
+    who = ("Player", "Enemy")[side]
+    return max(lab.word(f"wMSim{who}{kind}") for kind in ("Dmg", "PrioDmg", "GWDmg", "HBDmg"))
+
+
+def damage_differences(lab, cases):
+    out = []
+    for attacker, defender, fields in cases:
+        for side, roll in ((ENEMY, LOWEST_ROLL), (PLAYER, HIGHEST_ROLL)):
+            real, hp = engine_damage(lab, attacker, defender, side, roll, **fields)
+            guess = min(simulated_damage(lab, attacker, defender, side, **fields), hp)
+            if abs(real - guess) > 2 + real // 50:  # (rounding)
+                out.append((attacker, defender, fields, ("player", "enemy")[side], real, guess))
+    return out
+
+
+def mon(species, *moves, **kw):
+    return Mon(species, *(moves or ("SPLASH",)), **kw)
+
+
+WEATHER = {name: dict(wBattleWeather=battle_const(f"WEATHER_{name}"), wWeatherCount=4) for name in ("SUN", "RAIN", "SANDSTORM", "SNOW")}
+DAMAGE_CASES = {
+    "types": [(mon(a, m), mon(d), {}) for a, m in (("CHARIZARD", "FLAMETHROWER"), ("GARCHOMP", "EARTHQUAKE"), ("GENGAR", "SHADOW_BALL"),
+                                                  ("WEAVILE", "ICE_BEAM"), ("ALAKAZAM", "PSYCHIC_M"), ("STARMIE", "SURF"))
+              for d in ("SNORLAX", "SCIZOR", "AGGRON", "DRAGONITE", "FLAREON", "UMBREON", "MEW", "JOLTEON", "TYRANITAR")],
+    "abilities": [(mon(a, m), mon(d), {}) for a, m, d in (
+        ("METAGROSS", "METEOR_MASH", "SNORLAX"), ("ESPEON", "PSYCHIC_M", "SNORLAX"), ("VAPOREON", "SURF", "SNORLAX"),
+        ("AERODACTYL", "STONE_EDGE", "SNORLAX"), ("AERODACTYL", "DOUBLE_EDGE", "SNORLAX"), ("PORYGONZ", "TRI_ATTACK", "SNORLAX"),
+        ("HAXORUS", "EARTHQUAKE", "MEW"), ("PIDGEOT", "HURRICANE", "SNORLAX"), ("MACHAMP", "CLOSE_COMBAT", "AGGRON"),
+        ("MACHAMP", "TACKLE", "FLAREON"), ("AEGISLASH", "IRON_HEAD", "SNORLAX"), ("SALAMENCE", "DRAGON_CLAW", "DRAGONITE"))
+        if m in MOVES],
+    "items": [(mon(a, m, item=i), mon("SNORLAX", item=d), {}) for a, m, i, d in (
+        ("TYRANITAR", "CRUNCH", "CHOICE_BAND", None), ("ALAKAZAM", "PSYCHIC_M", "CHOICE_SPECS", None),
+        ("TYRANITAR", "CRUNCH", "MUSCLE_BAND", None), ("ALAKAZAM", "PSYCHIC_M", "WISE_GLASSES", None),
+        ("TYRANITAR", "CRUNCH", "LIFE_ORB", None), ("MACHAMP", "CLOSE_COMBAT", "EXPERT_BELT", None),
+        ("PIKACHU", "THUNDERBOLT", "LIGHT_BALL", None), ("MAROWAK", "EARTHQUAKE", "THICK_CLUB", None),
+        ("STARMIE", "SURF", "MYSTIC_WATER", None), ("ALAKAZAM", "PSYCHIC_M", None, "ASSAULT_VEST")) if a in SPECIES],
+    "weather": [(mon(a, m), mon(d), w) for w in WEATHER.values() for a, m, d in (
+        ("CHARIZARD", "FLAMETHROWER", "SNORLAX"), ("STARMIE", "SURF", "TYRANITAR"), ("MACHAMP", "TACKLE", "ABOMASNOW"),
+        ("VENUSAUR", "SOLARBEAM", "SNORLAX"), ("ALAKAZAM", "SHADOW_BALL", "AERODACTYL"))],
+    "moves": [(mon("MACHAMP", m), mon(d), {}) for d in ("MILOTIC", "AGGRON", "GENGAR") for m in (
+        "SEISMIC_TOSS", "NIGHT_SHADE", "SUPER_FANG", "DRAGON_RAGE", "HYPER_BEAM", "FACADE", "HEX", "VENOSHOCK", "ACROBATICS", "REVERSAL",
+        "BODY_PRESS", "PSYSHOCK", "FREEZE_DRY", "BRICK_BREAK", "KNOCK_OFF", "RETURN", "DRAIN_PUNCH", "HIDDEN_POWER") if m in MOVES],
+    "states": [(mon("MACHAMP", m, **kw), mon("MILOTIC", **dk), {}) for m, kw, dk in (
+        ("FACADE", dict(status="BRN"), {}), ("TACKLE", dict(status="BRN"), {}), ("HEX", {}, dict(status="PSN")),
+        ("VENOSHOCK", {}, dict(status="PSN")), ("KNOCK_OFF", {}, dict(item="LEFTOVERS")), ("ACROBATICS", dict(item="LEFTOVERS"), {}),
+        ("REVERSAL", dict(hp=0.1), {})) if m in MOVES]
+    + [(mon(a, m), mon("MILOTIC"), {"wPlayerScreens": s, "wEnemyScreens": s}) for s in (bit("SCREENS_REFLECT"), bit("SCREENS_LIGHT_SCREEN"))
+       for a, m in (("MACHAMP", "TACKLE"), ("ALAKAZAM", "PSYCHIC_M"), ("MACHAMP", "BRICK_BREAK"))]
+    + [(mon("MACHAMP", "TACKLE"), mon("MILOTIC"), {"wPlayerStatLevels": bytes(p), "wEnemyStatLevels": bytes(e)})
+       for p, e in (([9, 7, 7, 7, 7, 7, 7], [7, 9, 7, 7, 7, 7, 7]), ([5, 7, 7, 7, 7, 7, 7], [7, 5, 7, 7, 7, 7, 7]))],
+}
+
+
+@pytest.mark.parametrize("group", DAMAGE_CASES)
+def test_simulation_expects_the_engines_damage(lab, group):
+    lab.silence()
+    assert damage_differences(lab, DAMAGE_CASES[group]) == []
+
+
+def test_scoring_layers_expect_the_engines_highest_roll(lab):
+    lab.silence()
+    out = []
+    for attacker, defender, fields in DAMAGE_CASES["types"] + DAMAGE_CASES["abilities"] + DAMAGE_CASES["states"]:
+        real, hp = engine_damage(lab, attacker, defender, ENEMY, HIGHEST_ROLL, **fields)
+        lab.setup([defender], [attacker], **fields)
+        lab.run("EnemyMoveSlotHasNoEffect", bc=0)  # (loads the move)
+        lab.run("AIDamageCalc")
+        guess = min(lab.word("wCurDamage"), hp)
+        if abs(real - guess) > 2 + real // 50:
+            out.append((attacker, defender, fields, real, guess))
+    assert out == []
+
+
+def test_tinted_lens_doubles_a_double_resist(lab):
+    lab.silence()
+    weak, _ = engine_damage(lab, mon("ALAKAZAM", "SOLARBEAM"), mon("SCIZOR"), ENEMY, HIGHEST_ROLL, **WEATHER["SUN"])
+    lab.ability("TintedLensPokemon", "ALAKAZAM")
+    full, _ = engine_damage(lab, mon("ALAKAZAM", "SOLARBEAM"), mon("SCIZOR"), ENEMY, HIGHEST_ROLL, **WEATHER["SUN"])
+    assert abs(full - 2 * weak) <= 2
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_simulation_leaves_fixed_damage_alone(lab, side):
+    # Fur Coat and Solid Rock don't change Seismic Toss
+    lab.silence()
+    for defender in ("FLAREON", "AGGRON"):
+        assert simulated_damage(lab, mon("MACHAMP", "SEISMIC_TOSS"), mon(defender), side) == 50
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("species, move", [("SNORLAX", "HYPER_BEAM"), ("PIDGEOT", "DRILL_PECK")])
+def test_an_infatuated_mons_recharge_and_gale_wings_hits_count_half(lab, side, species, move):
+    lab.silence()
+    full = simulated_damage(lab, mon(species, move), mon("MILOTIC"), side)
+    love = {("wPlayerSubStatus1", "wEnemySubStatus1")[side]: bit("SUBSTATUS_IN_LOVE")}
+    assert simulated_damage(lab, mon(species, move), mon("MILOTIC"), side, **love) == full // 2

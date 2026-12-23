@@ -80,7 +80,19 @@ AIPlayerDamageCalc:
 	farjp AI_FixedDamage ; engine/battle/ai/ko_checks.asm
 
 .notconstant
+	ld hl, wEnemyScreens
+	ld a, [hl]
+	push af
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	cp EFFECT_BRICK_BREAK
+	jr nz, .screens_up
+	; it breaks them before it hits
+	res SCREENS_REFLECT, [hl]
+	res SCREENS_LIGHT_SCREEN, [hl]
+.screens_up
 	callfar PlayerAttackDamage
+	pop af
+	ld [wEnemyScreens], a
 	callfar BattleCommand_DamageCalc
 	callfar BattleCommand_Stab
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
@@ -97,14 +109,26 @@ AIDamageCalc:
 	farjp AI_FixedDamage ; engine/battle/ai/ko_checks.asm
 
 .notconstant
+	ld hl, wPlayerScreens
+	ld a, [hl]
+	push af
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_BRICK_BREAK
+	jr nz, .screens_up
+	; it breaks them before it hits
+	res SCREENS_REFLECT, [hl]
+	res SCREENS_LIGHT_SCREEN, [hl]
+.screens_up
 	callfar EnemyAttackDamage
+	pop af
+	ld [wPlayerScreens], a
 	callfar BattleCommand_DamageCalc
 	callfar BattleCommand_Stab
 	; fallthrough
 
 AI_ApplyDoubleHit:
 ; What the move's script adds to its damage: conditional doubling
-; (AI_AdjustDamage), then two hits for two-hit moves (Iron Dukes,
+; and Tinted Lens, Solid Rock, Fur Coat (AI_AdjustDamage), then two hits for two-hit moves (Iron Dukes,
 ; Twineedle-like) and for 2-5 hit moves (Rock Blast, Fury Strikes: counted
 ; at 2 hits, the cautious estimate). The same for the player's, from
 ; AIPlayerDamageCalc.

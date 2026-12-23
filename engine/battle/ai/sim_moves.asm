@@ -262,10 +262,10 @@ MSim_ExplosionShare::
 ; takes off (0 if it goes down first). Not with its last mon, nor through a
 ; Substitute.
 	farcall FindAliveEnemyMons
-	jmp c, .zero
+	jr c, .zero
 	ld a, [wPlayerSubStatus4]
 	bit SUBSTATUS_SUBSTITUTE, a
-	jmp nz, .zero
+	jr nz, .zero
 	; its damage (lowest roll; the Defense halving is in the damage formula)
 	farcall AIDamageCalc
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
@@ -273,12 +273,6 @@ MSim_ExplosionShare::
 	ld b, a
 	farcall AI_IsPlayerImmuneByAbility
 	jr c, .zero
-	ld a, [wEnemyMonSpecies]
-	ld d, a
-	ld a, [wBattleMonSpecies]
-	ld e, a
-	ld a, [wEnemyMoveStruct + MOVE_TYPE]
-	newfarcall MSim_DefensiveAbilities
 	newfarcall MSim_LowestRoll
 	; the player's hit first (it's faster, or uses priority)?
 	ld a, MSIM_T1_STATUS
@@ -484,12 +478,6 @@ AI_PursuitSwitch::
 	ld b, a
 	farcall AI_IsPlayerImmuneByAbility
 	jr c, .no
-	ld a, [wEnemyMonSpecies]
-	ld d, a
-	ld a, [wBattleMonSpecies]
-	ld e, a
-	ld a, [wEnemyMoveStruct + MOVE_TYPE]
-	newfarcall MSim_DefensiveAbilities
 	newfarcall MSim_LowestRoll
 	; a KO?
 	ld a, [wCurDamage + 1]
@@ -935,12 +923,6 @@ AI_LastingValue::
 	ld b, a
 	farcall AI_IsPlayerImmuneByAbility
 	jr c, .dealt_none
-	ld a, [wEnemyMonSpecies]
-	ld d, a
-	ld a, [wBattleMonSpecies]
-	ld e, a
-	ld a, [wEnemyMoveStruct + MOVE_TYPE]
-	newfarcall MSim_DefensiveAbilities
 	newfarcall MSim_LowestRoll
 	ld a, [wCurDamage]
 	ld b, a

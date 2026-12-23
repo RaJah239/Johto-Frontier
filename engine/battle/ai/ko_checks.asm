@@ -1,7 +1,9 @@
 AI_AdjustDamage::
 ; (newfarcall) wCurDamage is the damage of the move in the move struct of the
 ; mon whose turn it is (hBattleTurn), a = its effect. Double it when the move
-; would do so in battle; none if the target's ability makes it immune.
+; would do so in battle; none if the target's ability makes it immune. Then
+; the abilities BattleCommand_DamageVariation applies (Tinted Lens, Solid Rock,
+; Fur Coat).
 ; Preserves a, bc, de, hl.
 	push af
 	push bc
@@ -61,7 +63,32 @@ AI_AdjustDamage::
 	xor a
 	ld [wCurDamage], a
 	ld [wCurDamage + 1], a
+	jr .restore
+
 .done
+	xor a
+	ldh [hMultiplicand + 0], a
+	ld hl, wCurDamage
+	ld a, [hli]
+	ldh [hMultiplicand + 1], a
+	ld a, [hl]
+	ldh [hMultiplicand + 2], a
+	farcall EffectiveDefensiveAbilities ; engine/abilities/effective_defensive_abilities.asm
+	ldh a, [hMultiplicand + 0]
+	and a
+	ld a, $ff
+	ld hl, wCurDamage + 1
+	jr nz, .cap
+	ldh a, [hMultiplicand + 2]
+	ld [hld], a
+	ldh a, [hMultiplicand + 1]
+	ld [hl], a
+	jr .restore
+
+.cap
+	ld [hld], a
+	ld [hl], a
+.restore
 	pop hl
 	pop de
 	pop bc
