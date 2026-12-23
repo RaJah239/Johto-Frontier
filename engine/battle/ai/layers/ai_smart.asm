@@ -1128,7 +1128,7 @@ AI_Smart_AttackDown:
 	call ShouldAIBoost
 	jr nc, .discourage
 
-; discourage after player is at -3
+; discourage once the player is at -2 or lower
 	ld a, [wPlayerAtkLevel]
 	cp BASE_STAT_LEVEL - 1
 	jr c, .discourage

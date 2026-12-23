@@ -1090,7 +1090,8 @@ CanAIKO:
 	call CanAIMoveKO
 	jr nc, .loop_AI_KO_moves
 
-; skip moves that can't be used on consecutive turns, except hyper beam
+; Explosion (it faints too) and Solar Beam (it charges first) aren't a KO to
+; play for; Hyper Beam is
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_EXPLOSION
 	jr z, .loop_AI_KO_moves
