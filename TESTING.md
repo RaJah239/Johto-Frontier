@@ -483,7 +483,7 @@ frames each on revision `e45eabdf2`.
 `tests/emulator/test_mbc30.py` (part of `make test`) checks both ROMs' headers, a far
 call into bank $85, and the startup check (`CheckMBC30`). It breaks the ROM the way an
 emulator without an MBC30 does (bank numbers cut to 7 bits, and a plain 2 MB MBC3) and
-checks that the message is on screen, the title is never reached and the save is
+checks that A turns the message's two pages, the title is never reached and the save is
 untouched. It only runs in PyBoy: try the ROM by hand in other emulators.
 
 ## Custom team book

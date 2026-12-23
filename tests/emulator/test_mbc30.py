@@ -91,25 +91,41 @@ def test_unsupported_emulator_shows_the_message_and_keeps_the_save(tmp_path, bre
     with Game(patched(tmp_path, rom), ram=save) as game:
         for name in ("CheckMBC30.unsupported", "TryLoadSaveData", "_TitleScreen"):
             game.hook(name)
+        game.until(lambda: "CheckMBC30.unsupported" in game.hits, limit=2000)
+        game.tick(60)
+        check_page(game, PAGE_1, tmp_path / "page1.png")
+        game.press("start", 2, 30)  # only A turns the page
+        check_page(game, PAGE_1, tmp_path / "page1.png")
+        game.press("a", 60, 30)  # once per press, however long
+        check_page(game, PAGE_2, tmp_path / "page2.png")
+        game.press("a", 2, 30)
+        check_page(game, PAGE_1, tmp_path / "page1.png")
         for _ in range(60):  # buttons do not get past it
             game.press("a", 2, 8)
             game.press("start", 2, 8)
         assert game.hits == {"CheckMBC30.unsupported"}
-        game.tick(1)
-        rows = game.read("wTilemap", 20 * 18)
-        assert rows[21:37] == bytes(charmap(c) for c in "This emulator or")
-        assert rows[20 * 9 + 1:20 * 9 + 17] == bytes(charmap(c) for c in "SameBoy, mGBA or")
-        # The same tiles are on the visible background map, in dark on light.
-        mem = game.gb.memory
-        assert bytes(mem[0, 0x9800 + 33:0x9800 + 33 + 16]) == rows[21:37]
-        game.screenshot(tmp_path / "message.png")  # renders a frame
-        image = game.gb.screen.image.convert("L")
-        levels = image.getcolors()
-        assert len(levels) >= 2
-        assert min(level for _, level in levels) < 64 and max(level for _, level in levels) > 192
         ram, _ = game.export_cartridge()
     # Init clears the first 32 bytes of sScratch on every boot; nothing else changes.
     assert ram[32:] == save[32:]
+
+
+PAGE_1 = ("This emulator or", "flashcart does not", "support the MBC30", "cartridge type.", "",
+          "Please switch to", "one that does.", "", "A: Next page")
+PAGE_2 = ("Try SameBoy, mGBA,", "BGB or any other", "that supports", "MBC30.", "",
+          "In RetroArch, use", "the mGBA or", "SameBoy core.", "A: Previous page")
+
+
+def check_page(game, lines, png):
+    """Exactly these lines are on the tilemap and the visible background map, in dark on light."""
+    expected = "".join(" " * 20 + f" {line}".ljust(20) for line in lines)
+    expected = bytes(charmap(c) for c in expected)
+    assert game.read("wTilemap", 20 * 18) == expected
+    for y in range(18):
+        row = 0x9800 + 32 * y
+        assert bytes(game.gb.memory[0, row:row + 20]) == expected[20 * y:20 * y + 20]
+    game.screenshot(png)  # renders a frame
+    levels = [level for _, level in game.gb.screen.image.convert("L").getcolors()]
+    assert min(levels) < 64 and max(levels) > 192
 
 
 def charmap(char):
@@ -117,7 +133,9 @@ def charmap(char):
         return 0x80 + ord(char) - ord("A")
     if char.islower():
         return 0xA0 + ord(char) - ord("a")
-    return {" ": 0x7F, ",": 0xF4}[char]
+    if char.isdigit():
+        return 0xF6 + int(char)
+    return {" ": 0x7F, ":": 0x9C, ".": 0xE8, ",": 0xF4}[char]
 
 
 def test_nothing_else_uses_the_high_banks_through_farjp():
