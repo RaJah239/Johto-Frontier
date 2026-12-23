@@ -3694,9 +3694,6 @@ wMSimSavedStruct:: ds 35 ; wEnemyMonSpecies .. wEnemyMonStructEnd (MSIM_SAVED_ST
 wMSimSavedStats:: ds NUM_BATTLE_STATS * 2
 wMSimSavedLevels:: ds 7
 wMSimSavedSubStatus:: ds 6 ; and wEnemyDisabledMove
-wMSimSavedDmg:: ds 10 ; AI_SimMoveChoice: wMSimEnemyDmg .. wMSimPlayerPrioDmg, wMSimFlags, wMSimDrainRates
-wMSimSavedGWDmg:: ds 4 ; and wMSimEnemyGWDmg, wMSimPlayerGWDmg
-wMSimSavedHBDmg:: ds 4 ; and wMSimEnemyHBDmg, wMSimPlayerHBDmg
 wMSimSavedBoostLevels:: ds 7 ; MSim_RunBoost: wEnemyAtkLevel .. wEnemyEvaLevel before setting up
 
 
@@ -3714,12 +3711,12 @@ wMSimSavedPlayerMon:: ds 35 + NUM_BATTLE_STATS * 2 + 3 ; wBattleMon, wPlayerStat
 
 SECTION "AI Matchup Save Field Copy", WRAMX, BANK[5]
 
-wMSimSavedFieldCopy:: ds 7 + NUM_BATTLE_STATS * 2 + 13 + 4 + 1 + 1 + 1 + 2 ; wMSimSavedField
+wMSimSavedFieldCopy:: ds 7 + NUM_BATTLE_STATS * 2 + 13 + 4 + 1 + 1 + 1 + 2 + 2 ; wMSimSavedField
 
 SECTION "AI Matchup Save 2", WRAMX, BANK[5]
 
 ; the real field while candidates' entry abilities change it (MSim_SaveField)
-wMSimSavedField:: ds 7 + NUM_BATTLE_STATS * 2 + 13 + 4 + 1 + 1 + 1 + 2
+wMSimSavedField:: ds 7 + NUM_BATTLE_STATS * 2 + 13 + 4 + 1 + 1 + 1 + 2 + 2
 ; a candidate's and the player's stat stages and stats before it tries Haze /
 ; Roar (MSim_TryCandidate)
 wMSimSavedPreReset:: ds 2 * (7 + NUM_BATTLE_STATS * 2)
@@ -3740,7 +3737,8 @@ SECTION UNION "Pokedex Grid WRAM", WRAMX[$da00], BANK[5]
 ; the 1-on-1 sim's hits per OT party mon, kept for one AI call (MSim_TryCandidate:
 ; MSim_FindBest can run twice); shares space with the grid Pokedex, which
 ; can't be open then
-wMSimHitsCache:: ds 36 * (PARTY_LENGTH + 1) ; MSIM_HITS_CACHE_SIZE; the last: MSIM_HITS_ACTIVE_SLOT
+wMSimHitsCache:: ds 36 * PARTY_LENGTH ; MSIM_HITS_CACHE_SIZE each
+wMSimHitsActive:: ds 36 ; the mon that's out (MSIM_HITS_ACTIVE_SLOT; its wMSimFlags at + 8)
 
 
 SECTION UNION "Pokedex Grid WRAM", WRAMX[$da00], BANK[5]

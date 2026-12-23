@@ -148,17 +148,22 @@ class Lab:
         """Make species (names) the only ones in an ability list, wherever it's read.
         A copy goes in the ROM header (always mapped); the list lookup is hooked to use it."""
         mem = self.game.gb.memory
-        at = 0x104 + sum(len(words) for words, _ in self.lists.values())
+        at = 0x104 + sum(len(words) for words, _ in set(self.lists.values()))
         words = b"".join(SPECIES[s].to_bytes(2, "little") for s in species) + b"\xff\xff"
         assert at + len(words) <= 0x134, "too many lists"
         mem[0, at:at + len(words)] = list(words)
         if not self.lists:
             self.game.gb.hook_register(*self.game.symbol("IsInSpeciesList"), self._list_lookup, None)
         self.lists[self.game.symbol(label)] = words, at
+        copy = self.game.gb.symbol_lookup
+        try:
+            self.lists[copy(label + "_AI")] = words, at  # the AI's own copy of the list
+        except ValueError:
+            pass
 
     def _list_lookup(self, _):
         reg = self.game.gb.register_file
-        found = self.lists.get((self.game.gb.memory[self.rom_bank], reg.HL))
+        found = self.lists.get((self.game.gb.memory[self.rom_bank] if reg.HL >= 0x4000 else 0, reg.HL))
         if found:
             reg.HL = found[1]
 

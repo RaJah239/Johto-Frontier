@@ -241,7 +241,7 @@ DEF MSIM_SAVED_SUBSTATUS_LENGTH EQU 6
 	assert wMSimSavedStats - wMSimSavedStruct == MSIM_SAVED_STRUCT_LENGTH
 	assert wMSimSavedLevels - wMSimSavedStats == NUM_BATTLE_STATS * 2
 	assert wMSimSavedSubStatus - wMSimSavedLevels == MSIM_SAVED_LEVELS_LENGTH
-	assert wMSimSavedDmg - wMSimSavedSubStatus == MSIM_SAVED_SUBSTATUS_LENGTH
+	assert wMSimSavedBoostLevels - wMSimSavedSubStatus == MSIM_SAVED_SUBSTATUS_LENGTH
 	assert wEnemySpDef - wEnemyStats + 2 == NUM_BATTLE_STATS * 2
 
 AI_MatchupSwitch:
@@ -432,19 +432,13 @@ MSim_SlowPivot:
 	ld a, [wMSimFlags]
 	bit MSIM_E_FASTER_F, a
 	jr nz, .no
-	; its HP now > the player's best hit
-	ld a, [wMSimPlayerDmg]
-	ld b, a
-	ld a, [wMSimPlayerDmg + 1]
-	ld c, a
-	ld a, [wEnemyMonHP + 1]
-	sub c
-	ld e, a
-	ld a, [wEnemyMonHP]
-	sbc b
-	jr c, .no
-	or e
-	jr z, .no
+	; its HP now > the player's best hit (a recharge move's too)
+	ld hl, wMSimPlayerDmg
+	call .lives
+	jr nc, .no
+	ld hl, wMSimPlayerHBDmg
+	call .lives
+	jr nc, .no
 	ld c, 0
 .loop
 	ld hl, wEnemyMonMoves
@@ -502,6 +496,24 @@ MSim_SlowPivot:
 	cp NUM_MOVES
 	jr nz, .loop
 .no
+	and a
+	ret
+
+.lives
+; carry if the hit at hl leaves the mon that's out some HP
+	ld a, [wEnemyMonHP]
+	cp [hl]
+	jr c, .faints
+	jr nz, .survives
+	inc hl
+	ld a, [hl]
+	ld hl, wEnemyMonHP + 1
+	cp [hl]
+	ret
+.survives
+	scf
+	ret
+.faints
 	and a
 	ret
 
@@ -1201,7 +1213,7 @@ MSim_SpeedTieWin:
 	cp l
 	ret nz
 	; the saved flags (MSim_ResetActive): it moves first
-	ld hl, wMSimSavedDmg + 8
+	ld hl, wMSimHitsActive + 8
 	ld de, wMSimFlags
 	ld c, 1
 	call MSim_FromSaveBank
@@ -1210,7 +1222,7 @@ MSim_SpeedTieWin:
 	set MSIM_E_FASTER_F, a
 	ld [wMSimFlags], a
 	ld hl, wMSimFlags
-	ld de, wMSimSavedDmg + 8
+	ld de, wMSimHitsActive + 8
 	ld c, 1
 	call MSim_ToSaveBank
 	ld a, [wMSimDealtIndex]
@@ -1227,7 +1239,7 @@ MSim_SpeedTieWin:
 	pop af
 	ld [wMSimFlags], a
 	ld hl, wMSimFlags
-	ld de, wMSimSavedDmg + 8
+	ld de, wMSimHitsActive + 8
 	ld c, 1
 	jmp MSim_ToSaveBank
 
@@ -1459,10 +1471,12 @@ MSim_LoadCandidate:
 	ld c, MSIM_SAVED_LEVELS_LENGTH
 	call MSim_FromSaveBank
 .no_pass
-	; (nor is it Taunted or Disabled)
+	; (nor is it Taunted or Disabled; a switch ends both sides' traps)
 	ld hl, wEnemySubStatus1
 	xor a
 	ld [wEnemyTauntCount], a
+	ld [wPlayerWrapCount], a
+	ld [wEnemyWrapCount], a
 	ld bc, MSIM_SAVED_SUBSTATUS_LENGTH
 	call ByteFill
 
@@ -1479,8 +1493,26 @@ MSim_LoadCandidate:
 	jr c, .stats
 	call MSim_Grounded
 	jr nc, .stats
-	ld a, BASE_STAT_LEVEL - 1
-	ld [wEnemySpdLevel], a
+	; Contrary raises it; Resilience stops it
+	ld a, [wEnemyMonSpecies]
+	newfarcall IsContrarySpecies
+	jr nc, .web_lowers
+	ld hl, wEnemySpdLevel
+	ld a, [hl]
+	cp MAX_STAT_LEVEL
+	jr nc, .stats
+	inc [hl]
+	jr .stats
+.web_lowers
+	ld a, [wEnemyMonSpecies]
+	ld hl, ResiliencePokemon_AI
+	ld d, BANK(ResiliencePokemon_AI)
+	call MSim_IsInFarAbilityList
+	jr c, .stats
+	ld hl, wEnemySpdLevel
+	dec [hl]
+	jr nz, .stats
+	inc [hl]
 .stats
 	call MSim_ToxicSpikes
 	ld a, 1
@@ -1682,7 +1714,8 @@ MSim_ComputeDamages:
 	jmp MSim_SetupSides
 
 DEF MSIM_HITS_CACHE_SIZE EQU 8 + 1 + 4 + 4 + 9 + 8 + 2
-DEF MSIM_HITS_ACTIVE_SLOT EQU PARTY_LENGTH ; (the mon that's out, for AI_MatchupSwitch)
+DEF MSIM_HITS_ACTIVE_SLOT EQU PARTY_LENGTH ; (the mon that's out: MSim_ResetActive, AI_MatchupSwitch)
+	assert wMSimHitsActive - wMSimHitsCache == MSIM_HITS_CACHE_SIZE * MSIM_HITS_ACTIVE_SLOT
 	assert wMSimPlayerPrioDmg + 2 - wMSimEnemyDmg == 8
 	assert wMSimPlayerHBDmg + 2 - wMSimEnemyHBDmg == 4
 	assert wMSimPlayerGWDmg + 2 - wMSimEnemyGWDmg == 4
@@ -4141,15 +4174,11 @@ MACRO msim_residual
 ; \5 = its substatus prefix (wEnemySubStatus / wPlayerSubStatus),
 ; \6 = the other side (Enemy / Player)
 MSim_\1Residual:
-; Poison / burn / frostbite, Leech Seed, Curse after this side acts.
+; Poison / burn / frostbite, Leech Seed, Nightmare, Curse after this side acts.
 ; a = 0, or the other side's win code if this KOs it.
 	ld a, [wMSimFlags2]
 	bit MSIM_\2_MAGIC_GUARD_F, a
-	IF !STRCMP("\1", "Enemy")
-	jr nz, .none
-	ELSE
 	jmp nz, .none
-	ENDC
 	ld a, [wMSimFlags3]
 	bit MSIM_\2_CURED_F, a
 	jr nz, .seed
@@ -4219,8 +4248,22 @@ MSim_\1Residual:
 	call MSim_Heal\6
 .curse
 	ld a, [\51]
+	and 1 << SUBSTATUS_NIGHTMARE | 1 << SUBSTATUS_CURSE
+	jr z, .none
+	bit SUBSTATUS_NIGHTMARE, a
+	jr z, .cursed
+	ld a, [wMSim\1Sleep]
+	and a
+	jr z, .no_nightmare
+	ld a, 3
+	call MSim_\1MaxShare
+	call MSim_Subtract\1HP
+	jr c, .faints
+.no_nightmare
+	ld a, [\51]
 	bit SUBSTATUS_CURSE, a
 	jr z, .none
+.cursed
 	ld a, 2
 	call MSim_\1MaxShare
 	call MSim_Subtract\1HP
@@ -6049,26 +6092,6 @@ AI_SimMoveChoice:
 	call MSim_HitsStore
 	ld a, 1
 	ld [wMSimActiveCached], a
-	ld hl, wMSimEnemyDmg
-	ld de, wMSimSavedDmg
-	ld c, 8
-	call MSim_ToSaveBank
-	ld hl, wMSimFlags
-	ld de, wMSimSavedDmg + 8
-	ld c, 1
-	call MSim_ToSaveBank
-	ld hl, wMSimDrainRates
-	ld de, wMSimSavedDmg + 9
-	ld c, 1
-	call MSim_ToSaveBank
-	ld hl, wMSimEnemyGWDmg
-	ld de, wMSimSavedGWDmg
-	ld c, 4
-	call MSim_ToSaveBank
-	ld hl, wMSimEnemyHBDmg
-	ld de, wMSimSavedHBDmg
-	ld c, 4
-	call MSim_ToSaveBank
 
 	; d = the lowest score of a usable move
 	ld d, $fe
@@ -6896,29 +6919,18 @@ MSim_ApplyInflict:
 	ret
 
 MSim_ResetActive:
-; Back to the start for the mon that's out: HP, the damages AI_SimMoveChoice
-; saved, and the per-side state.
+; Back to the start for the mon that's out: HP, the hits AI_SimMoveChoice
+; kept (with their contact, recoil and item flags), and the per-side state.
 	call MSim_SetActiveHP
-	ld hl, wMSimSavedDmg
-	ld de, wMSimEnemyDmg
-	ld c, 8
-	call MSim_FromSaveBank
-	ld hl, wMSimSavedDmg + 8
-	ld de, wMSimFlags
-	ld c, 1
-	call MSim_FromSaveBank
-	ld hl, wMSimSavedDmg + 9
-	ld de, wMSimDrainRates
-	ld c, 1
-	call MSim_FromSaveBank
-	ld hl, wMSimSavedGWDmg
-	ld de, wMSimEnemyGWDmg
-	ld c, 4
-	call MSim_FromSaveBank
-	ld hl, wMSimSavedHBDmg
-	ld de, wMSimEnemyHBDmg
-	ld c, 4
-	call MSim_FromSaveBank
+	ld a, [wMSimRecoil]
+	and 1 << MSIM_T1_RECOIL_F ; (the forced first-turn move's)
+	push af
+	ld a, MSIM_HITS_ACTIVE_SLOT
+	call MSim_HitsLoad
+	pop af
+	ld hl, wMSimRecoil
+	or [hl]
+	ld [hl], a
 	jmp MSim_SetupSides
 
 MSim_EvalKey:
@@ -7006,6 +7018,7 @@ DEF MSIM_FIELD_SCREENS_LENGTH EQU 13
 	assert wPlayerEvaLevel - wPlayerAtkLevel + 1 == MSIM_SAVED_LEVELS_LENGTH
 	assert wPlayerSubStatus4 - wPlayerSubStatus1 == 3
 	assert wPlayerTauntCount == wEnemyTauntCount + 1
+	assert wEnemyWrapCount == wPlayerWrapCount + 1
 
 MSim_SaveField:
 	; (a new player's mon or field: no hits kept from before)
@@ -7037,6 +7050,9 @@ MSim_SaveField:
 	call MSim_ToSaveBank
 	ld hl, wEnemyTauntCount
 	ld c, 2
+	call MSim_ToSaveBank
+	ld hl, wPlayerWrapCount
+	ld c, 2
 	jmp MSim_ToSaveBank
 
 MSim_RestoreField:
@@ -7063,6 +7079,9 @@ MSim_RestoreField:
 	ld c, 1
 	call MSim_FromSaveBank
 	ld de, wEnemyTauntCount
+	ld c, 2
+	call MSim_FromSaveBank
+	ld de, wPlayerWrapCount
 	ld c, 2
 	jr MSim_FromSaveBank
 

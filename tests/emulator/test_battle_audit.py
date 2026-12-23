@@ -4,7 +4,7 @@ import itertools
 
 import pytest
 
-from battle_lab import ENEMY, PLAYER, STATUS, Lab, Mon, base_battle, battle_const
+from battle_lab import ENEMY, PLAYER, STATUS, Lab, Mon, base_battle, battle_const, item_id
 from harness import MOVES, SPECIES, Game
 
 PLAIN = Mon("MAGIKARP", "TACKLE")
@@ -393,6 +393,18 @@ def test_an_infatuated_mons_recharge_and_gale_wings_hits_count_half(lab, side, s
     assert simulated_damage(lab, mon(species, move), mon("MILOTIC"), side, **love) == full // 2
 
 
+@pytest.mark.parametrize("item, hp, left, kept", [
+    ("FOCUS_SASH", 1, True, True), ("FOCUS_BAND", 0.5, True, True), (None, 1, True, True), (None, 0.5, False, True)])
+def test_sturdy_goes_before_the_focus_items(lab, item, hp, left, kept):
+    # Sturdy at full HP keeps the Sash; hurt, the Focus Band still gets its chance (BattleRandom returns 1)
+    lab.silence()
+    lab.ability("SturdyPokemon", "MAGIKARP")
+    lab.setup([mon("MAGIKARP", item=item, hp=hp)], [PLAIN], wCurDamage=b"\3\0")
+    lab.run("BattleCommand_ApplyDamage", turn=ENEMY)
+    assert lab.word("wBattleMonHP") == int(left)
+    assert (lab.game.read_raw("wBattleMonItem", 1)[0] == item_id(item)) == kept
+
+
 # Turn order
 
 @pytest.mark.parametrize("player, enemy", [(100, 150), (150, 100)])
@@ -452,3 +464,299 @@ def test_ai_reads_move_priority_as_the_engine_does(lab, species, ability):
                 if order != want:
                     out.append((item, move, hp, gas, name, seen[side], order))
     assert out == []
+
+
+# End of turn
+
+def end_of_turn(lab, player, enemy, turns, **fields):
+    """Both sides' HP after each end of turn: [(engine's, simulation's)]."""
+    real, guess = [], []
+    lab.setup([player], [enemy], **fields)
+    for _ in range(turns):
+        lab.run("ResidualDamage", turn=PLAYER)
+        lab.run("ResidualDamage", turn=ENEMY)
+        hp = lab.word("wBattleMonHP"), lab.word("wEnemyMonHP")
+        if not all(hp):  # (a faint ends the comparison)
+            real.append(hp)
+            break
+        lab.run("HandleBetweenTurnEffects")
+        real.append((lab.word("wBattleMonHP"), lab.word("wEnemyMonHP")))
+    lab.setup([player], [enemy], **fields)
+    lab.game.write_raw("wMSimT1Kind", b"\0")
+    lab.game.write_raw("wMSimInflict", b"\0")
+    lab.run("MSim_SetupActive")
+    lab.run("MSim_SetupSides")
+    for turn in range(turns):
+        lab.game.write_raw("wMSimTurns", bytes([32 - turn]))
+        lab.run("MSim_PlayerResidual")
+        lab.run("MSim_EnemyResidual")
+        hp = lab.word("wMSimPlayerHP"), lab.word("wMSimEnemyHP")
+        if not all(hp):
+            guess.append(hp)
+            break
+        lab.run("MSim_EndOfTurn")
+        guess.append((lab.word("wMSimPlayerHP"), lab.word("wMSimEnemyHP")))
+    return real, guess
+
+
+TOXIC = {"wPlayerSubStatus5": bit("SUBSTATUS_TOXIC"), "wEnemySubStatus5": bit("SUBSTATUS_TOXIC"),
+         "wPlayerToxicCount": 2, "wEnemyToxicCount": 2}
+SEEDED = {"wPlayerSubStatus4": bit("SUBSTATUS_LEECH_SEED")}
+CURSED = {"wEnemySubStatus1": bit("SUBSTATUS_CURSE")}
+END_OF_TURN = {
+    "nothing": ({}, {}), "poison": (dict(status="PSN"), {}), "burn": (dict(status="BRN"), {}),
+    "frostbite": (dict(status="FRZ"), {}), "toxic": (dict(status="PSN"), TOXIC), "seed": ({}, SEEDED),
+    "seed and toxic": (dict(status="PSN"), {**TOXIC, **SEEDED}), "curse": ({}, CURSED),
+    "leftovers": (dict(item="LEFTOVERS"), {}), "leftovers and burn": (dict(item="LEFTOVERS", status="BRN"), {}),
+    "toxic orb": (dict(item="TOXIC_ORB"), {}), "flame orb": (dict(item="FLAME_ORB"), {}),
+    "berry": (dict(item="BERRY"), {}), "gold berry": (dict(item="GOLD_BERRY"), {}),
+    "silver berry": (dict(item="SILVER_BERRY"), {}), "miracleberry": (dict(item="MIRACLEBERRY", status="BRN"), {}),
+    **{name.lower(): ({}, field) for name, field in WEATHER.items()},
+    "nightmare": (dict(status="SLP"), {"wPlayerSubStatus1": bit("SUBSTATUS_NIGHTMARE")}),
+    "wrap": ({}, {"wPlayerWrapCount": 5, "wPlayerTrappingMove": "WRAP"}),
+}
+# (Bad Dreams is not modelled: no mon has it)
+END_OF_TURN_ABILITIES = ("MagicGuard", "PoisonHeal", "Recovery", "RainDish", "IceBody", "SandBody", "Photosynthesis", "Hydration",
+                         "SolarPowerHPLoss", "Overcoat", "Ultimate", "Serenity", "Immunity")
+
+
+@pytest.mark.parametrize("case", END_OF_TURN)
+def test_simulated_end_of_turn_matches_the_engine(lab, case):
+    lab.silence()
+    kw, fields = END_OF_TURN[case]
+    out = []
+    for ability in (None,) + END_OF_TURN_ABILITIES:
+        lab.unpatch()
+        lab.silence()
+        if ability:
+            lab.ability(f"{ability}Pokemon", "MILOTIC")
+        for hp in (0.7, 0.45):
+            real, guess = end_of_turn(lab, mon("MILOTIC", hp=hp, **kw), mon("MILOTIC", hp=hp, **kw), 3, **fields)
+            if any(abs(a - b) > 1 for r, g in itertools.zip_longest(real, guess, fillvalue=(0, 0)) for a, b in zip(r, g)):
+                out.append((ability, hp, real, guess))
+    assert out == []
+
+
+# Switch-ins
+
+ENTERED = {"wEnemyMonHP": 2, "wEnemyMonItem": 1, "wEnemyMonStatus": 1, "wEnemyMonAttack": 10, "wEnemyStatLevels": 7,
+           "wEnemyMonType": 2, "wEnemyMonMoves": 4, "wBattleMonItem": 1, "wBattleMonAttack": 10, "wPlayerStatLevels": 7,
+           "wPlayerTauntCount": 1, "wPlayerSubStatus1": 1, "wPlayerSubStatus4": 1, "wBattleWeather": 1, "wWeatherCount": 1,
+           "wTrickRoomCount": 1, "wNeutralizingGas": 1}
+LASTING = bit("SCREENS_REFLECT") | bit("SCREENS_LIGHT_SCREEN") | bit("SCREENS_SAFEGUARD")
+
+
+def came_in(lab, screens_hidden=0):
+    out = {name: lab.game.read_raw(name, size) for name, size in ENTERED.items()}
+    for name in ("wPlayerScreens", "wEnemyScreens"):
+        out[name] = lab.game.read_raw(name, 1)[0] & LASTING  # (hazard layers: MSim_TeamValue)
+    if out["wBattleWeather"] == b"\0":
+        del out["wWeatherCount"]  # (means nothing)
+    return out
+
+
+def entry_differences(lab, player, candidate, **fields):
+    """{field: (engine's, simulation's)} once the candidate has come in."""
+    lab.setup([player], [candidate], **fields, wBattleHasJustStarted=0)
+    lab.run("CalcPlayerStats", turn=PLAYER)  # (with their stat stages and status)
+    lab.run("CalcEnemyStats", turn=ENEMY)
+    lab.run("SpikesDamage", turn=ENEMY)
+    real = came_in(lab)
+    lab.setup([player], [PLAIN, candidate], **fields, wBattleHasJustStarted=0)
+    lab.run("CalcPlayerStats", turn=PLAYER)
+    lab.run("MSim_SaveField")
+    lab.run("MSim_LoadCandidate", bc=0x100)
+    lab.run("MSim_HazardDamage")
+    lab.run("MSim_SubtractEnemyHP")
+    lab.game.write_raw("wEnemyMonHP", lab.game.read_raw("wMSimEnemyHP", 2))
+    guess = came_in(lab)
+    return {name: (real[name], guess[name]) for name in real if real[name] != guess.get(name)}
+
+
+HAZARDS = {name.lower(): {"wEnemyScreens": bit(f"SCREENS_{name}")} for name in ("SPIKES", "STEALTH_ROCK", "TOXIC_SPIKES", "STICKY_WEB")}
+HAZARDS["all hazards"] = {"wEnemyScreens": sum(f["wEnemyScreens"] for f in HAZARDS.values())}
+HAZARDS["toxic spikes, Safeguard"] = {"wEnemyScreens": bit("SCREENS_TOXIC_SPIKES") | bit("SCREENS_SAFEGUARD")}
+ENTRY_MONS = ("MILOTIC", "CHARIZARD", "SCIZOR", "GENGAR", "MEW", "AGGRON", "METAGROSS", "TYRANITAR", "SALAMENCE", "CRADILY", "AEGISLASH",
+              "PORYGONZ", "MEWTWO", "VENUSAUR")
+ENTRY_FIELDS = {
+    "clear": {}, "rain": WEATHER["RAIN"],
+    "boosted player": {"wPlayerStatLevels": bytes([9, 7, 8, 7, 6, 7, 7])},
+    "player's Substitute": {"wPlayerSubStatus4": bit("SUBSTATUS_SUBSTITUTE"), "wPlayerSubstituteHP": 40},
+    "screens": {"wPlayerScreens": LASTING, "wEnemyScreens": LASTING, "wPlayerReflectCount": 3, "wEnemyReflectCount": 3},
+    "Trick Room": {"wTrickRoomCount": 3},
+}
+ENTRY_ABILITIES = ("Drizzle", "Drought", "SandStream", "SnowWarning", "NaturalCure", "Seedfall", "DefenseMode", "Fortify", "BattleStance",
+                   "BattleDrive", "FadeIn", "Download", "Intimidate", "StiflingAura", "InfernalHowl", "CleanSweep", "LightBarrier",
+                   "ReflectBarrier", "ChronoShift", "Sanctuary", "TrueSight", "FogOfWar", "Siegebreaker", "Disarm", "Provocateur",
+                   "SnowCloak", "NeutralizingGas", "Contrary", "MagicGuard", "Levitate", "Serenity", "Immunity", "LeafGuard")
+
+
+@pytest.mark.parametrize("hazard", HAZARDS)
+def test_simulated_hazards_match_the_engine(lab, hazard):
+    lab.silence()
+    out = []
+    for species in ENTRY_MONS:
+        for kw in ({}, dict(item="HEAVY_BOOTS"), dict(status="PAR")):
+            changed = entry_differences(lab, mon("MILOTIC"), mon(species, **kw), **HAZARDS[hazard])
+            if changed:
+                out.append((species, kw, changed))
+    assert out == []
+
+
+@pytest.mark.parametrize("field", ENTRY_FIELDS)
+def test_simulated_entry_abilities_match_the_engine(lab, field):
+    lab.silence()
+    out = []
+    cases = [(None, s, p) for s in ENTRY_MONS for p in ("MILOTIC", "METAGROSS", "VENUSAUR", "MEWTWO")]
+    cases += [(a, "MILOTIC", p) for a in ENTRY_ABILITIES for p in ("SNORLAX", "METAGROSS")]
+    for ability, species, player in cases:
+        lab.unpatch()
+        lab.silence()
+        if ability:
+            lab.ability(f"{ability}Pokemon", species)
+        changed = entry_differences(lab, mon(player, item="LEFTOVERS"), mon(species, status="BRN"), **ENTRY_FIELDS[field])
+        if changed:
+            out.append((ability, species, player, changed))
+    assert out == []
+
+
+@pytest.mark.parametrize("item", ["RAIN_SHARD", "SUN_SHARD", "SAND_SHARD", "FROST_SHARD"])
+def test_simulated_entry_items_match_the_engine(lab, item):
+    lab.silence()
+    for field in ({}, *WEATHER.values()):
+        assert entry_differences(lab, mon("SNORLAX"), mon("MILOTIC", item=item), **field) == {}
+
+
+@pytest.mark.parametrize("ability", ["Contrary", "Resilience", "MagicGuard", "Levitate", "Serenity", "Immunity", "LeafGuard"])
+def test_simulated_hazards_know_the_candidates_ability(lab, ability):
+    lab.silence()
+    lab.ability(f"{ability}Pokemon", "MILOTIC")
+    for field in (*HAZARDS.values(), {**HAZARDS["all hazards"], **WEATHER["SUN"]}):
+        assert entry_differences(lab, mon("SNORLAX"), mon("MILOTIC"), **field) == {}, field
+
+
+def test_a_sun_shard_doesnt_hide_the_sticky_web(lab):
+    # (Unburden's +1 comes on top of the web's -1)
+    lab.silence()
+    lab.ability("UnburdenPokemon", "MILOTIC")
+    assert entry_differences(lab, mon("SNORLAX"), mon("MILOTIC", item="SUN_SHARD"), **HAZARDS["sticky_web"]) == {}
+
+
+@pytest.mark.parametrize("species, fell", [("MILOTIC", True), ("METAGROSS", False)])
+def test_sticky_web_keeps_the_turn_and_only_says_what_happened(lab, species, fell):
+    lab.silence()
+    said = []
+    lab.game.gb.hook_register(*lab.game.symbol("BattleTextbox"), lambda _: said.append(1), None)
+    lab.setup([PLAIN], [mon(species)], wBattleHasJustStarted=0, **HAZARDS["sticky_web"])
+    lab.run("SpikesDamage", turn=ENEMY)
+    lab.game.gb.hook_deregister(*lab.game.symbol("BattleTextbox"))
+    assert lab.game.gb.memory[lab.game.symbol("hBattleTurn")[1]] == ENEMY
+    assert lab.game.read_raw("wEnemyStatLevels", 7)[2] == (6 if fell else 7)
+    assert bool(said) == fell
+
+
+def test_kings_rock_doesnt_flinch_an_unshaken_mon(lab):
+    lab.silence()
+    for ability, flinched in ((None, True), ("Unshaken", False)):
+        if ability:
+            lab.ability(f"{ability}Pokemon", "SNORLAX")
+        lab.setup([mon("SNORLAX")], [mon("MACHAMP", item="KINGS_ROCK")])
+        lab.run("BattleCommand_HeldFlinch", turn=ENEMY)
+        assert bool(lab.game.read_raw("wPlayerSubStatus3", 1)[0] & bit("SUBSTATUS_FLINCHED")) == flinched
+
+
+def test_a_fainted_magic_guard_mon_counts_as_fainted_at_the_end_of_its_turn(lab):
+    lab.silence()
+    lab.ability("MagicGuardPokemon", "MILOTIC")
+    for hp in (0, 1):
+        lab.setup([mon("MILOTIC", hp=hp)], [PLAIN])
+        lab.run("ResidualDamage", turn=PLAYER)
+        assert bool(lab.game.gb.register_file.F & 0x80) == (hp == 0)
+
+
+ENTERED_PLAYER = {"wBattleMonHP": 2, "wBattleMonItem": 1, "wBattleMonStatus": 1, "wBattleMonAttack": 10, "wPlayerStatLevels": 7,
+                  "wBattleMonType": 2, "wEnemyMonAttack": 10, "wEnemyStatLevels": 7, "wEnemyTauntCount": 1,
+                  "wEnemySubStatus4": 1, "wBattleWeather": 1, "wWeatherCount": 1, "wTrickRoomCount": 1}
+
+
+def player_entry_differences(lab, player, enemy, **fields):
+    """The same for one of the player's mons coming in (MSim_LoadPlayerMon)."""
+    results = []
+    for team in ([player], [PLAIN, player]):
+        lab.setup(team, [enemy], **fields, wBattleHasJustStarted=0)
+        lab.run("CalcEnemyStats", turn=ENEMY)
+        if len(team) == 1:
+            lab.run("CalcPlayerStats", turn=PLAYER)
+            lab.run("SpikesDamage", turn=PLAYER)
+        else:
+            lab.run("MSim_LoadPlayerMon", bc=1)
+        out = {name: lab.game.read_raw(name, size) for name, size in ENTERED_PLAYER.items()}
+        for name in ("wPlayerScreens", "wEnemyScreens"):
+            out[name] = lab.game.read_raw(name, 1)[0] & LASTING
+        if out["wBattleWeather"] == b"\0":
+            out["wWeatherCount"] = b""
+        results.append(out)
+    real, guess = results
+    return {name: (real[name], guess[name]) for name in real if real[name] != guess[name]}
+
+
+PLAYER_ENTRY = [(None, s) for s in ENTRY_MONS] + [(a, "MILOTIC") for a in (
+    "Drizzle", "Drought", "SandStream", "SnowWarning", "NaturalCure", "Seedfall", "DefenseMode", "Fortify", "BattleStance", "BattleDrive",
+    "FadeIn", "Download", "Intimidate", "StiflingAura", "InfernalHowl", "CleanSweep", "LightBarrier", "ReflectBarrier", "ChronoShift",
+    "Sanctuary", "FogOfWar", "Siegebreaker", "Provocateur", "Contrary", "Resilience", "MagicGuard", "Levitate", "Serenity", "Immunity")]
+
+
+@pytest.mark.parametrize("field", ["clear", "rain", "screens", "boosted enemy", *HAZARDS])
+def test_the_players_simulated_switch_in_matches_the_engine(lab, field):
+    fields = {**ENTRY_FIELDS, **{name: {"wPlayerScreens": f["wEnemyScreens"]} for name, f in HAZARDS.items()},
+              "boosted enemy": {"wEnemyStatLevels": bytes([9, 7, 8, 7, 6, 7, 7])}}[field]
+    out = []
+    for ability, species in PLAYER_ENTRY:
+        for status in (None, "PAR", "BRN"):  # (and a Choice Scarf)
+            lab.unpatch()
+            lab.silence()
+            if ability:
+                lab.ability(f"{ability}Pokemon", species)
+            changed = player_entry_differences(lab, mon(species, item="CHOICE_SCARF" if status else None, status=status), mon("SNORLAX", status=status), **fields)
+            if changed:
+                out.append((ability, species, status, changed))
+    assert out == []
+
+
+def test_a_mon_that_comes_in_isnt_trapped(lab):
+    # a switch ends both sides' traps, in the simulation too
+    lab.silence()
+    trapped = {"wPlayerWrapCount": 4, "wEnemyWrapCount": 4}
+    lab.setup([mon("MILOTIC")], [PLAIN, mon("MILOTIC")], **trapped)
+    lab.run("MSim_SaveField")
+    lab.run("MSim_LoadCandidate", bc=0x100)
+    lab.run("MSim_CandidateDamages")
+    assert lab.game.read_raw("wMSimTrapTurns", 1) == b"\0"
+    lab.run("MSim_RestoreField")
+    assert lab.game.read_raw("wPlayerWrapCount", 2) == b"\4\4"
+
+
+# Decisions
+
+def test_a_moves_simulation_doesnt_depend_on_the_moves_before_it(lab):
+    # Rain changes the player's best move, whose contact and Knock Off flags stayed for the next move
+    lab.silence()
+    moves = ["TRICK_ROOM", "CALM_MIND", "RAIN_DANCE", "HYPER_BEAM"]
+    seen = set()
+    for n in range(4):
+        order = moves[n:] + moves[:n]
+        lab.setup([mon("AERODACTYL", "SHADOW_BALL", "KNOCK_OFF", "SURF", "SWORDS_DANCE", item="FOCUS_SASH")],
+                  [mon("UMBREON", *order, item="ROCKY_HELMET", hp=0.6)])
+        lab.run("AI_SimMoveChoice")
+        dealt = dict(zip(order, lab.game.read_raw("wMSimSlotDealt", 4)))
+        seen.add(tuple(dealt[move] for move in moves))
+    assert len(seen) == 1
+
+
+@pytest.mark.parametrize("move, hp, lives", [("HYPER_BEAM", 0.1, False), ("HYPER_BEAM", 1, True), ("TACKLE", 0.05, False), ("TACKLE", 1, True)])
+def test_a_slow_pivot_must_live_the_players_recharge_move_too(lab, move, hp, lives):
+    lab.silence()
+    lab.setup([mon("SALAMENCE", move)], [mon("SNORLAX", "U_TURN", hp=hp)])
+    lab.run("MSim_SetupActive")
+    lab.run("MSim_SlowPivot")
+    assert lab.carry() == lives

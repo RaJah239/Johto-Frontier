@@ -148,6 +148,9 @@ MSim_EntryAbilities:
 	ld hl, SeedfallPokemon
 	call .has
 	jr nc, .no_seed
+	ld a, [wPlayerSubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
+	jr nz, .no_seed
 	ld a, [wBattleMonType1]
 	cp GRASS
 	jr z, .no_seed
@@ -239,15 +242,12 @@ MSim_EntryAbilities:
 	ld hl, CleanSweepPokemon
 	call .has
 	jr nc, .no_clean_sweep
-	xor a ; WEATHER_NONE
-	ld [wBattleWeather], a
+	; (as Defog: the weather ends this turn)
+	ld a, 1
 	ld [wWeatherCount], a
-	ld hl, wPlayerScreens
-	res SCREENS_REFLECT, [hl]
-	res SCREENS_LIGHT_SCREEN, [hl]
-	ld hl, wEnemyScreens
-	res SCREENS_REFLECT, [hl]
-	res SCREENS_LIGHT_SCREEN, [hl]
+	xor a
+	ld [wPlayerScreens], a
+	ld [wEnemyScreens], a
 .no_clean_sweep
 	ld hl, LightBarrierPokemon
 	call .has
@@ -436,6 +436,9 @@ MSim_EntryAbilities:
 	call .has
 	pop bc
 	ret nc
+	ld a, [wBattleWeather]
+	cp b
+	ret z ; already up: its turns stay as they are
 	ld a, b
 	ld [wBattleWeather], a
 	ld a, 255
@@ -546,6 +549,9 @@ MSim_PlayerEntryAbilities::
 	ld hl, SeedfallPokemon
 	call .has
 	jr nc, .no_seed
+	ld a, [wEnemySubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
+	jr nz, .no_seed
 	ld a, [wEnemyMonType1]
 	cp GRASS
 	jr z, .no_seed
@@ -637,32 +643,33 @@ MSim_PlayerEntryAbilities::
 	ld hl, wEnemyStatLevels
 	ld c, wEnemyEvaLevel - wEnemyAtkLevel + 1
 .fog
-	ld a, [hl]
+	ld a, [hli]
 	cp BASE_STAT_LEVEL + 1
-	jr c, .fog_next
-	ld [hl], BASE_STAT_LEVEL
+	jr nc, .haze
+	dec c
+	jr nz, .fog
+	jr .no_fog
+.haze
+	; (lowered stages go too)
+	ld hl, wEnemyStatLevels
+	ld a, BASE_STAT_LEVEL
+	ld bc, wEnemyEvaLevel - wEnemyAtkLevel + 1
+	call ByteFill
 	ld a, [wMSimEntryPlayerStats]
 	or %10
 	ld [wMSimEntryPlayerStats], a
-.fog_next
-	inc hl
-	dec c
-	jr nz, .fog
 .no_fog
 
 	; the field
 	ld hl, CleanSweepPokemon
 	call .has
 	jr nc, .no_clean_sweep
-	xor a ; WEATHER_NONE
-	ld [wBattleWeather], a
+	; (as Defog: the weather ends this turn)
+	ld a, 1
 	ld [wWeatherCount], a
-	ld hl, wPlayerScreens
-	res SCREENS_REFLECT, [hl]
-	res SCREENS_LIGHT_SCREEN, [hl]
-	ld hl, wEnemyScreens
-	res SCREENS_REFLECT, [hl]
-	res SCREENS_LIGHT_SCREEN, [hl]
+	xor a
+	ld [wPlayerScreens], a
+	ld [wEnemyScreens], a
 .no_clean_sweep
 	ld hl, LightBarrierPokemon
 	call .has
@@ -730,6 +737,9 @@ MSim_PlayerEntryAbilities::
 	call .has
 	pop bc
 	ret nc
+	ld a, [wBattleWeather]
+	cp b
+	ret z ; already up: its turns stay as they are
 	ld a, b
 	ld [wBattleWeather], a
 	ld a, 255

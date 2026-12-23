@@ -1,6 +1,6 @@
 ; Switching against the player's likely switch-in.
 
-DEF MSIM_SAVED_FIELD_LENGTH EQU 7 + NUM_BATTLE_STATS * 2 + 13 + 4 + 1 + 1 + 1 + 2
+DEF MSIM_SAVED_FIELD_LENGTH EQU 7 + NUM_BATTLE_STATS * 2 + 13 + 4 + 1 + 1 + 1 + 2 + 2
 	assert wMSimSavedPreReset - wMSimSavedField == MSIM_SAVED_FIELD_LENGTH
 DEF MSIM_SAVED_PLAYER_LENGTH EQU 35 ; wBattleMonSpecies .. wBattleMonStructEnd
 	assert wBattleMonStructEnd - wBattleMonSpecies == MSIM_SAVED_PLAYER_LENGTH
@@ -166,6 +166,8 @@ MSim_LoadPlayerMon:
 	ld [wPlayerEncoreCount], a
 	ld [wPlayerToxicCount], a
 	ld [wPlayerTauntCount], a
+	ld [wPlayerWrapCount], a
+	ld [wEnemyWrapCount], a
 	; as it comes in: its entry ability, the hazards on its side, its weather
 	; shard
 	newfarcall MSim_PlayerEntryAbilities ; engine/abilities/entry_sim.asm
@@ -176,15 +178,14 @@ MSim_LoadPlayerMon:
 	jr z, .player_stats
 	ld a, 1
 	ldh [hBattleTurn], a
-	callfar CalcEnemyStats
-	callfar ApplyStatusEffectOnEnemyStats
+	callfar CalcEnemyStats ; (status included)
 .player_stats
 	ld a, [wMSimEntryPlayerStats]
 	bit 0, a
 	jr z, .status
 	xor a
 	ldh [hBattleTurn], a
-	callfar CalcPlayerStats
+	farjp CalcPlayerStats ; (status included)
 .status
 	; paralysis and burn change its stats, as in battle
 	farjp ApplyStatusEffectOnPlayerStats
@@ -194,7 +195,8 @@ MSim_PlayerHazards:
 ; in, as SpikesDamage does: Spikes 1/8 (not Flying or SpikesImmunePokemon),
 ; Stealth Rock by type (not Magic Guard), Toxic Spikes poison (grounded; a
 ; Poison type absorbs them; not Steel, a status, Safeguard, Leaf Guard in the
-; sun, Serenity, Immunity), Sticky Web -1 Speed (grounded). Spin Guard clears
+; sun, Serenity, Immunity), Sticky Web -1 Speed (grounded; not
+; Resilience, +1 with Contrary). Spin Guard clears
 ; them first; Ultimate, Hazard Guard and Heavy Boots ignore them. Its HP stay
 ; at 1 or more.
 	ld a, [wPlayerScreens]
@@ -308,8 +310,22 @@ MSim_PlayerHazards:
 	ret z
 	call .Grounded
 	ret nc
+	; Contrary raises it; Resilience stops it
+	ld a, [wBattleMonSpecies]
+	newfarcall IsContrarySpecies
+	ld hl, wPlayerSpdLevel
+	jr nc, .web_lowers
+	inc [hl]
+	jr .web_done
+.web_lowers
+	ld a, [wBattleMonSpecies]
+	ld hl, ResiliencePokemon_AI
+	ld d, BANK(ResiliencePokemon_AI)
+	call MSim_IsInFarAbilityList
+	ret c
 	ld hl, wPlayerSpdLevel
 	dec [hl]
+.web_done
 	ld a, [wMSimEntryPlayerStats]
 	or %01
 	ld [wMSimEntryPlayerStats], a
