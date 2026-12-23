@@ -980,7 +980,27 @@ AI_Smart_TrickRoom:
 	jmp c, StandardDiscourage
 	jmp StandardEncourage
 
+AI_SpeedBoostKOs:
+; Carry if more Speed would let the enemy KO first: it can KO, it's slower
+; (not because of Trick Room), and the player's mon has no priority move.
+	ld a, [wTrickRoomCount]
+	and a
+	ret nz
+	call CanAIKO
+	ret nc
+	call DoesAIOutSpeedPlayer
+	ccf
+	ret nc
+	call PlayerHasPriorityMove
+	ccf
+	ret
+
 AI_Smart_Agility:
+; never use while in trick room
+	ld a, [wTrickRoomCount]
+	and a
+	jmp nz, StandardDiscourage
+
 ; discourage if we are faster
 	call DoesAIOutSpeedPlayer
 	jmp c, StandardDiscourage
@@ -995,14 +1015,9 @@ AI_Smart_Agility:
 	jmp c, StandardDiscourage
 
 ; if we can KO but are slower, and player has no priority move, encourage speed boost
-	call CanAIKO
-	jr nc, .no_ko
-	call DoesAIOutSpeedPlayer
-	jr c, .no_ko
-	call PlayerHasPriorityMove
-	jmp nc, StrongEncourage
+	call AI_SpeedBoostKOs
+	jmp c, StrongEncourage
 
-.no_ko
 ; discourage if speed already at +2
 	ld a, [wEnemySpdLevel]
 	cp BASE_STAT_LEVEL + 2
@@ -1071,6 +1086,11 @@ AI_Smart_SpeedDown:
 ; never use if player has mist
 	ld a, [wPlayerScreens]
 	bit SCREENS_MIST, a
+	jr nz, .discourage
+
+; never use while in trick room
+	ld a, [wTrickRoomCount]
+	and a
 	jr nz, .discourage
 
 	call ShouldAIBoost
@@ -1245,14 +1265,9 @@ AI_Smart_QuiverDance:
 
 .should_boost
 ; if we can KO but are slower, and player has no priority move, encourage speed boost
-	call CanAIKO
-	jr nc, .no_ko_qd
-	call DoesAIOutSpeedPlayer
-	jr c, .no_ko_qd
-	call PlayerHasPriorityMove
-	jmp nc, StrongEncourage
+	call AI_SpeedBoostKOs
+	jmp c, StrongEncourage
 
-.no_ko_qd
 	call ShouldAIBoost
 	jmp nc, StandardDiscourage
 
@@ -1356,14 +1371,9 @@ AI_Smart_SetupDance:
 	jmp c, StandardDiscourage
 
 ; if we can KO but are slower, and player has no priority move
-	call CanAIKO
-	jr nc, .no_ko
-	call DoesAIOutSpeedPlayer
-	jr c, .no_ko
-	call PlayerHasPriorityMove
-	jmp nc, StrongEncourage
+	call AI_SpeedBoostKOs
+	jmp c, StrongEncourage
 
-.no_ko
 ; should boost
 	call ShouldAIBoost
 	jmp nc, StandardDiscourage
@@ -2644,6 +2654,11 @@ AI_Smart_SpeedDownHit:
 	ld a, [wBattleMonSpecies]
 	newfarcall IsContrarySpecies
 	jmp c, StandardDiscourage
+
+; never use while in trick room
+	ld a, [wTrickRoomCount]
+	and a
+	jmp nz, StandardDiscourage
 
 	call DoesAIOutSpeedPlayer
 	ret c

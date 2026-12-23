@@ -578,3 +578,18 @@ def test_ai_uses_focus_energy_once(battle):
 def test_ai_sleep_talk_only_while_asleep(battle, sleep, wanted):
     battle.write("wEnemyMonStatus", [sleep])
     assert (score(battle, "AI_Smart_SleepTalk", "SLEEP_TALK") < 0x32) == wanted
+
+
+@pytest.mark.parametrize("routine, move", [
+    ("AI_Smart_Agility", "AGILITY"), ("AI_Smart_QuiverDance", "QUIVER_DANCE"), ("AI_Smart_DragonDance", "DRAGON_DANCE"),
+    ("AI_Smart_SpeedDown", "SCARY_FACE"), ("AI_Smart_SpeedDownHit", "ICY_WIND")])
+def test_ai_leaves_speed_alone_in_trick_room(battle, routine, move):
+    # It can knock the player out and moves second, both times.
+    harmless_player(battle)
+    no_moves_but(battle, ENEMY, "TACKLE")
+    set_hp(battle, "wBattleMon", 1, 400)
+    battle.write("wEnemyMonSpeed", b"\0\x32")
+    assert score(battle, routine, move) < 0x32
+    battle.write("wEnemyMonSpeed", b"\0\xc8")
+    battle.write("wTrickRoomCount", [3])
+    assert score(battle, routine, move) > 0x32
