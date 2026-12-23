@@ -217,6 +217,9 @@ uses the final-attack scoring layer and a fixed tie-break to verify it chooses
 Tackle over Growl when the player can KO the enemy.
 The Focus Sash case gives the lead mon a full-HP Focus Sash and verifies it
 survives a lethal hit at 1 HP.
+`test_battle_fixes.py` has a regression test for each fix to the battle engine and the
+trainer AI's damage estimates, 1-on-1 simulation, move choice and switching. Most call one
+ROM routine on a set-up battle, so they don't cover its place in a whole turn.
 Snow's move case uses it in a real battle and checks that snow remains active
 after the first turn. It checks the five-turn timer normally and the 16-turn
 extension from Weather Rock. The
