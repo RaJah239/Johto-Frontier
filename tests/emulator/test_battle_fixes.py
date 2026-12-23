@@ -410,3 +410,35 @@ def test_ai_multi_hits_break_a_focus_sash(battle, move, kos):
     battle.write("wBattleMonItem", [item("FOCUS_SASH")])
     call_rom_routine(battle, "CanAIKO")
     assert carry(battle) == kos
+
+
+def sim_hits(game):
+    """The simulation's best hit of each side: (player's, enemy's)."""
+    call_rom_routine(game, "MSim_ComputeHits")
+    return word(game, "wMSimPlayerDmg"), word(game, "wMSimEnemyDmg")
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_sim_skips_a_disabled_move(battle, side):
+    level_fifty(battle)
+    no_moves_but(battle, side, "TACKLE", "SURF", "RECOVER", "SWORDS_DANCE")
+    own = ("wBattleMon", "wEnemyMon")[side]
+    set_hp(battle, own, 100, 400)
+    disabled = ("wDisabledMove", "wEnemyDisabledMove")[side]
+    heal = ("wMSimPlayerHeal", "wMSimEnemyHeal")[side]
+    find_boost = ("MSim_PlayerSetupFind", "MSim_FindBoost")[side]
+    battle.write("wDisabledMove", [0])
+    battle.write("wEnemyDisabledMove", [0])
+    best = sim_hits(battle)[side]
+    call_rom_routine(battle, "MSim_FindHeal", a=1 - side)
+    assert word(battle, heal) == 200
+    call_rom_routine(battle, find_boost)
+    assert carry(battle)
+    battle.write(disabled, [move_id("SURF")])
+    assert 0 < sim_hits(battle)[side] < best
+    battle.write(disabled, [move_id("RECOVER")])
+    call_rom_routine(battle, "MSim_FindHeal", a=1 - side)
+    assert word(battle, heal) == 0
+    battle.write(disabled, [move_id("SWORDS_DANCE")])
+    call_rom_routine(battle, find_boost)
+    assert not carry(battle)

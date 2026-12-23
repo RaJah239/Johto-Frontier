@@ -1164,6 +1164,18 @@ AI_LockedMoveWalled::
 	cp EFFECTIVE
 	ret ; carry: resisted or immune
 
+MSim_SideMoveDisabled::
+; (newfarcall) z if move c of side wMSimSide's mon is Disabled. Preserves bc,
+; de, hl.
+	ld a, [wMSimSide]
+	and a
+	ld a, [wEnemyDisabledMove]
+	jr z, .got_move
+	ld a, [wDisabledMove]
+.got_move
+	cp c
+	ret
+
 MSim_SureCrit:
 ; (hBattleTurn = the attacker, its move struct loaded) wCriticalHit = 1 if
 ; the move always lands a critical hit (AI_CritStage 3: Slash Crits / Leaf

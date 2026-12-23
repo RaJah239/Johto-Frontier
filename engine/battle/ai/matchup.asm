@@ -228,11 +228,11 @@ DEF MSIM_MODE_SETUP_F     EQU 1 ; AI_SimMoveChoice's 2nd pass: boosting and stat
 
 DEF MSIM_SAVED_STRUCT_LENGTH EQU 35 ; wEnemyMonSpecies .. wEnemyMonStructEnd
 DEF MSIM_SAVED_LEVELS_LENGTH EQU 7  ; wEnemyAtkLevel .. wEnemyEvaLevel
-DEF MSIM_SAVED_SUBSTATUS_LENGTH EQU 5
+DEF MSIM_SAVED_SUBSTATUS_LENGTH EQU 6
 
 	assert wEnemyMonStructEnd - wEnemyMonSpecies == MSIM_SAVED_STRUCT_LENGTH
 	assert wEnemyEvaLevel - wEnemyAtkLevel + 1 == MSIM_SAVED_LEVELS_LENGTH
-	assert wEnemySubStatus5 - wEnemySubStatus1 + 1 == MSIM_SAVED_SUBSTATUS_LENGTH
+	assert wEnemyDisabledMove - wEnemySubStatus1 + 1 == MSIM_SAVED_SUBSTATUS_LENGTH
 	assert wMSimSavedStats - wMSimSavedStruct == MSIM_SAVED_STRUCT_LENGTH
 	assert wMSimSavedLevels - wMSimSavedStats == NUM_BATTLE_STATS * 2
 	assert wMSimSavedSubStatus - wMSimSavedLevels == MSIM_SAVED_LEVELS_LENGTH
@@ -1457,8 +1457,10 @@ MSim_LoadCandidate:
 	ld c, MSIM_SAVED_LEVELS_LENGTH
 	call MSim_FromSaveBank
 .no_pass
+	; (nor is it Taunted or Disabled)
 	ld hl, wEnemySubStatus1
 	xor a
+	ld [wEnemyTauntCount], a
 	ld bc, MSIM_SAVED_SUBSTATUS_LENGTH
 	call ByteFill
 
@@ -1974,9 +1976,13 @@ MSim_ComputeEnemyHits:
 	push de
 	push hl
 	ld b, a
+	ld a, [wEnemyDisabledMove]
+	cp b
+	jr z, .enemy_next
 	ld a, [hl]
 	and PP_MASK
 	call nz, MSim_EnemyMoveDamage
+.enemy_next
 	pop hl
 	pop de
 	pop bc
@@ -2061,9 +2067,13 @@ MSim_ComputePlayerHits:
 	push de
 	push hl
 	ld b, a
+	ld a, [wDisabledMove]
+	cp b
+	jr z, .player_next
 	ld a, [hl]
 	and PP_MASK
 	call nz, MSim_PlayerMoveDamage
+.player_next
 	pop hl
 	pop de
 	pop bc
@@ -3312,6 +3322,8 @@ MSim_FindHeal:
 	ld a, [de]
 	inc de
 	and PP_MASK
+	jr z, .next
+	newfarcall MSim_SideMoveDisabled
 	jr z, .next
 	ld a, c
 	newfarcall MoveData_GetEffect
@@ -5970,6 +5982,9 @@ MSim_FindBoost:
 	ld a, [de]
 	inc de
 	and PP_MASK
+	jr z, .next
+	ld a, [wEnemyDisabledMove]
+	cp c
 	jr z, .next
 	push hl
 	push de

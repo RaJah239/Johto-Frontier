@@ -341,6 +341,7 @@ wEnemySubStatus2:: db
 wEnemySubStatus3:: db
 wEnemySubStatus4:: db
 wEnemySubStatus5:: db
+wEnemyDisabledMove:: db ; must follow wEnemySubStatus5 (MSim_LoadCandidate)
 
 wPlayerRolloutCount:: db
 wPlayerConfuseCount:: db
@@ -461,7 +462,6 @@ wEnemyBackupUnownForm:: db ; must follow wEnemyBackupHiddenPowerType
 wEnemyBackupDVs:: dw ; must follow wEnemyBackupUnownForm
 
 wDisabledMove:: db
-wEnemyDisabledMove:: db
 wWhichMonFaintedFirst:: db
 
 ; exists so you can't counter on switch
@@ -3694,7 +3694,7 @@ SECTION "AI Matchup Save", WRAMX, BANK[5]
 wMSimSavedStruct:: ds 35 ; wEnemyMonSpecies .. wEnemyMonStructEnd (MSIM_SAVED_STRUCT_LENGTH)
 wMSimSavedStats:: ds NUM_BATTLE_STATS * 2
 wMSimSavedLevels:: ds 7
-wMSimSavedSubStatus:: ds 5
+wMSimSavedSubStatus:: ds 6 ; and wEnemyDisabledMove
 wMSimSavedDmg:: ds 10 ; AI_SimMoveChoice: wMSimEnemyDmg .. wMSimPlayerPrioDmg, wMSimFlags, wMSimDrainRates
 wMSimSavedGWDmg:: ds 4 ; and wMSimEnemyGWDmg, wMSimPlayerGWDmg
 wMSimSavedHBDmg:: ds 4 ; and wMSimEnemyHBDmg, wMSimPlayerHBDmg

@@ -178,6 +178,9 @@ MSim_PlayerSetupFind:
 	inc de
 	and PP_MASK
 	jr z, .next
+	ld a, [wDisabledMove]
+	cp c
+	jr z, .next
 	push hl
 	push de
 	push bc
@@ -564,6 +567,9 @@ MSim_PlayerStatusFind:
 	pop bc
 	ld a, [hl]
 	and PP_MASK
+	jr z, .next
+	ld a, [wDisabledMove]
+	cp b
 	jr z, .next
 	push bc
 	ld a, b
