@@ -407,6 +407,12 @@ HandleWrap:
 	dec [hl]
 	jr z, .release_from_bounds
 
+	; Magic Guard: still trapped, but not hurt
+	call GetCurrentMon
+	ld hl, MagicGuardPokemon
+	call IsInAbilityList
+	ret c
+
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVar
 	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND

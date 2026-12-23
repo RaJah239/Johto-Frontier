@@ -154,3 +154,17 @@ def test_psyshock_defense_modifiers(battle, move, held, weather, kind, boosted, 
     battle.write("hBattleTurn", bytes((turn,)))
     call_rom_routine(battle, f"{user}AttackDamage")
     assert battle.gb.register_file.C == (60 if boosted else 40)
+
+
+@pytest.mark.parametrize("guard, hurt", [(True, False), (False, True)])
+def test_magic_guard_stops_trap_damage(battle, guard, hurt):
+    give_ability(battle, "MagicGuardPokemon", PLAIN if guard else SPECIES["ABRA"])
+    stub(battle, "StdBattleTextbox", "PlayBattleAnim", "SubtractHPFromUser")
+    subtracted = []
+    battle.gb.hook_register(*battle.symbol("SubtractHPFromUser"), lambda _: subtracted.append(1), None)
+    battle.write("wPlayerWrapCount", b"\x03")
+    battle.write("wPlayerTrappingMove", [move_id("FIRE_SPIN")])
+    battle.write("wPlayerSubStatus3", b"\x20")  # (underground: no animation)
+    call_rom_routine(battle, "HandleWrap.do_it")
+    assert battle.read("wPlayerWrapCount") == b"\x02"
+    assert bool(subtracted) == hurt
