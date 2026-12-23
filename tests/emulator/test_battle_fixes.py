@@ -734,3 +734,17 @@ def test_ai_screens_need_a_safe_turn(battle, hp, attack_level, held, wanted):
     battle.write("wEnemyMonItem", [item(held)])
     set_hp(battle, "wEnemyMon", hp, 400)
     assert (score(battle, "AI_Smart_Reflect", "REFLECT") < 0x32) == wanted
+
+
+@pytest.mark.parametrize("move, players_speed, picked", [
+    ("SHELL_SMASH", 180, True), ("FURY_DRIVE", 180, True), ("MYSTIC_DANCE", 120, True), ("MYSTIC_DANCE", 180, False)])
+def test_ai_other_speed_boosts_before_a_ko(battle, move, players_speed, picked):
+    harmless_player(battle)
+    no_moves_but(battle, ENEMY, "TACKLE", move)
+    set_hp(battle, "wBattleMon", 1, 400)
+    battle.write("wEnemyStats", b"\0\x64" * 5)
+    battle.write("wEnemyMonSpeed", b"\0\x64")
+    battle.write("wBattleMonSpeed", bytes((0, players_speed)))
+    battle.write("wEnemyAIMoveScores", b"\x32" * 4)
+    call_rom_routine(battle, "AI_UseSpeedBoostBeforeKO")
+    assert (battle.read("wEnemyAIMoveScores", 2)[1] == 0xE0) == picked

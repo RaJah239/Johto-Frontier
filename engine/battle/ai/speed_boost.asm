@@ -4,7 +4,8 @@ AI_UseSpeedBoostBeforeKO:
 ; player's hit this turn, and has a usable move that raises its Speed enough
 ; to outspeed the player's mon, make that move the clear pick. It boosts now
 ; and KOs next turn, and stays faster than whatever the player sends in next.
-; Speed boosters: Agility (+2), Dragon Dance, Quiver Dance, Flame Charge (+1).
+; Speed boosters: Agility, Shell Smash, Fury Drive (+2), Dragon Dance, Quiver
+; Dance, Mystic Dance, Flame Charge (+1).
 ; Weather moves count too: Rain Dance / Sunny Day / Sandstorm / Snow when the
 ; enemy has Swift Swim / Chlorophyll / Sand Rush / Slush Rush, since those
 ; abilities make it move first in their weather (see AI_WeatherMoveHelps).
@@ -82,12 +83,16 @@ AI_UseSpeedBoostBeforeKO:
 	ld b, 2
 	cp EFFECT_SPEED_UP_2
 	jr z, .speed_move
+	cp EFFECT_FURY_DRIVE
+	jr z, .speed_move
 	ld b, 1
 	cp EFFECT_SPEED_UP
 	jr z, .speed_move
 	cp EFFECT_SPEED_UP_HIT
 	jr z, .speed_move
 	cp EFFECT_DRAGON_DANCE
+	jr z, .speed_move
+	cp EFFECT_MYSTIC_DANCE
 	jr z, .speed_move
 	cp EFFECT_QUIVER_DANCE
 	jr nz, .next
