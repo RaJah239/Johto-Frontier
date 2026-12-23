@@ -308,10 +308,11 @@ AILoadMoveStruct::
 
 AICopyMoveStruct::
 ; For the AI: copy move struct hl (in Moves; bc = MOVE_LENGTH) to de, which is
-; wEnemyMoveStruct or wPlayerMoveStruct, as FarCopyBytes. Hidden Power gets
-; its user's Hidden Power type (special), as HiddenPowerDamage gives it in
-; battle, and Flail its power from its user's HP, as ConstantDamage gives it,
-; so the AI sees their real type and damage.
+; wEnemyMoveStruct or wPlayerMoveStruct, as FarCopyBytes. Hidden Power and
+; Hidden Force get their user's Hidden Power type (keeping their category),
+; as HiddenPowerDamage gives it in battle, and Flail its power from its
+; user's HP, as ConstantDamage gives it, so the AI sees their real type and
+; damage.
 	ld a, BANK(Moves)
 	call FarCopyBytes
 	push hl
@@ -336,7 +337,10 @@ AICopyMoveStruct::
 	jr z, .got_type
 	ld a, [wEnemyMonHiddenPowerType]
 .got_type
-	or SPECIAL
+	; a = the type with [hl]'s category bits
+	xor [hl]
+	and TYPE_MASK
+	xor [hl]
 	ld [hl], a
 .done
 	pop hl

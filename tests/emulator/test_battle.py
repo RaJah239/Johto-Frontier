@@ -2529,3 +2529,31 @@ def test_ai_haze_weighs_both_sides_boosts(town_state, player_atk, enemy_atk,
         game.write("wPlayerStatLevels", bytes((player_atk,) + (7,) * 7))
         game.write("wEnemyStatLevels", bytes((enemy_atk, 7, enemy_spd) + (7,) * 5))
     assert ai_layer_score(town_state, "AI_Smart_ResetStats", setup) == score
+
+
+@pytest.mark.parametrize("move, category", [("HIDDEN_POWER", 0x80), ("HIDDEN_FORCE", 0x40)])
+def test_hidden_power_type_keeps_the_move_category(town_state, move, category):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        fire = const_value("constants/type_constants.asm", "FIRE")
+        game.write("wEnemyMonHiddenPowerType", bytes((fire,)))
+        game.write("wEnemyMonMoves", [move_id(move), 0, 0, 0])
+        call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move_id(move)))
+        game.write("hBattleTurn", b"\x01")
+        call_rom_routine(game, "HiddenPowerDamage")
+        kind = game.read_raw("wEnemyMoveStruct", 4)[3]  # MOVE_TYPE
+        assert kind & 0xc0 == category
+        assert kind & 0x3f == fire
+
+
+def test_ai_move_struct_keeps_hidden_force_physical(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        fire = const_value("constants/type_constants.asm", "FIRE")
+        game.write("wEnemyMonHiddenPowerType", bytes((fire,)))
+        move = move_id("HIDDEN_FORCE")
+        game.write("wEnemyMonMoves", [move, 0, 0, 0])
+        call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move))
+        assert game.read_raw("wEnemyMoveStruct", 4)[3] == 0x40 | fire  # PHYSICAL
