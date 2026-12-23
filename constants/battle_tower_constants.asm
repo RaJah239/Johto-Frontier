@@ -19,7 +19,7 @@ DEF BATTLE_FACTORY_PARTY_DATA_LENGTH EQU 2 + PARTY_LENGTH + PARTY_LENGTH * (PART
 DEF BATTLE_FACTORY_CHECK EQU $bf
 
 ; Dueling Book: registered opponent teams (see engine/events/custom_teams.asm)
-DEF NUM_CUSTOM_TEAMS EQU 6
+DEF NUM_CUSTOM_TEAMS EQU 30
 DEF CUSTOM_TEAM_MENU_ROWS EQU 5
 DEF CUSTOM_TEAM_BATTLE_F EQU 1 ; wInBattleTowerBattle bit: registered-team battle
 DEF CUSTOM_TEAM_LEVEL EQU 50 ; registered teams always fight at this level
@@ -29,12 +29,12 @@ DEF CUSTOM_TEAM_CHECK EQU $c6
 ; one registered Pokemon: species, held item, moves, Hidden Power type, Unown
 ; form (letter and shininess), DVs
 DEF CUSTOM_TEAM_MON_LENGTH EQU 1 + 1 + NUM_MOVES + 1 + 1 + 2
-; the first records fill a gap of SRAM bank 0, the others another one
-DEF NUM_CUSTOM_TEAMS_LOW EQU 4
-; one team: size (0 = empty slot), name, then PARTY_LENGTH Pokemon (unused ones zeroed)
+; one team: size (0 = empty slot), name, PARTY_LENGTH Pokemon (unused ones zeroed),
+; then a word per Pokemon with index bits 8-10 of its species and moves
 DEF CUSTOM_TEAM_NAME EQU 1
 DEF CUSTOM_TEAM_MONS EQU CUSTOM_TEAM_NAME + NAME_LENGTH
-DEF CUSTOM_TEAM_LENGTH EQU CUSTOM_TEAM_MONS + PARTY_LENGTH * CUSTOM_TEAM_MON_LENGTH
+DEF CUSTOM_TEAM_HIGH_BITS EQU CUSTOM_TEAM_MONS + PARTY_LENGTH * CUSTOM_TEAM_MON_LENGTH
+DEF CUSTOM_TEAM_LENGTH EQU CUSTOM_TEAM_HIGH_BITS + PARTY_LENGTH * 2
 
 	const_def
 	const FACTORY_REVIEW_TEAM

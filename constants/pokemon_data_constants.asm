@@ -322,9 +322,8 @@ DEF NUM_BOXES       EQU (MONDB_ENTRIES * 2 - MIN_MONDB_SLACK) / MONS_PER_BOX ; 1
 DEF HOF_MON_LENGTH EQU 2 + 2 + 1 + 2 + 1 + (MON_NAME_LENGTH - 1) ; $12
 ; hall_of_fame: win count, party, terminator
 DEF HOF_LENGTH EQU 1 + HOF_MON_LENGTH * PARTY_LENGTH + 1 ; $6e
-; Only slots 0 (latest) and 1 (first) hold teams (see AddHallOfFameEntry).
-; 28 slots of $6e fit where 30 of $68 did.
-DEF NUM_HOF_TEAMS EQU 28
+; Slots 0 (latest) and 1 (first), see AddHallOfFameEntry.
+DEF NUM_HOF_TEAMS EQU 2
 
 ; evolution types (used in data/pokemon/evos_attacks.asm)
 	const_def 1

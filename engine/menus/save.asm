@@ -86,27 +86,17 @@ AddHallOfFameEntry:
 	and a
 	jr z, .write ; no team stored yet
 
-	; Move it to slot 1 (unless it already is there), then free every
-	; slot after that.
+	; Move it to slot 1 (unless it already is there).
 	ld de, sHallOfFame + HOF_LENGTH
 	ld a, h
 	cp d
 	jr nz, .move
 	ld a, l
 	cp e
-	jr z, .moved
+	jr z, .write
 .move
 	ld bc, HOF_LENGTH
 	call .CopyTeam
-.moved
-	ld hl, sHallOfFame + HOF_LENGTH * 2
-	ld de, HOF_LENGTH
-	ld b, NUM_HOF_TEAMS - 2
-.clear
-	ld [hl], 0
-	add hl, de
-	dec b
-	jr nz, .clear
 
 .write
 	ld hl, wHallOfFamePokemonList

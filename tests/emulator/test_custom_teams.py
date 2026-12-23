@@ -1,4 +1,4 @@
-"""Dueling Book: registered opponent teams, stored in SRAM bank 0."""
+"""Dueling Book: registered opponent teams, stored in SRAM."""
 
 import pytest
 
@@ -10,9 +10,9 @@ from test_battle import call_rom_routine
 PLAZA_GROUP = 17          # BATTLE_PLAZA
 RAJA_HOUSE = 9            # BATTLE_PLAZA_RAJA_HOUSE
 MON_LENGTH = 10           # CUSTOM_TEAM_MON_LENGTH: species, item, moves, hp type, form, DVs
-TEAM_LENGTH = 12 + 6 * MON_LENGTH  # CUSTOM_TEAM_LENGTH
-NUM_TEAMS = 6
-NUM_TEAMS_LOW = 4         # NUM_CUSTOM_TEAMS_LOW: records in the first SRAM gap
+HIGH_BITS = 12 + 6 * MON_LENGTH    # CUSTOM_TEAM_HIGH_BITS: a word per Pokemon
+TEAM_LENGTH = HIGH_BITS + 6 * 2    # CUSTOM_TEAM_LENGTH
+NUM_TEAMS = 30
 SHINY_MASK = 0x80
 EGG = 0xFE  # NUM_POKEMON + 1 in this hack
 TOWER_STATE_BANK0 = ("sNrOfBeatenBattleTowerTrainers", "sBattleTowerChallengeState")
@@ -31,18 +31,36 @@ def house_state():
         return game.save_state()
 
 
-def sram(game, address, length):
-    return bytes(game.gb.memory[0, address:address + length])
-
-
 def slot_address(game, slot):
-    if slot < NUM_TEAMS_LOW:
-        return game.symbol("sCustomTeams")[1] + slot * TEAM_LENGTH
-    return game.symbol("sCustomTeamsHigh")[1] + (slot - NUM_TEAMS_LOW) * TEAM_LENGTH
+    return game.symbol("sCustomTeams")[1] + slot * TEAM_LENGTH
 
 
 def team(game, slot):
-    return sram(game, slot_address(game, slot), TEAM_LENGTH)
+    start = slot_address(game, slot)
+    return bytes(game.gb.memory[game.symbol("sCustomTeams")[0], start:start + TEAM_LENGTH])
+
+
+def poke_team(game, slot, offset, data):
+    start = slot_address(game, slot) + offset
+    game.gb.memory[game.symbol("sCustomTeams")[0], start:start + len(data)] = list(data)
+
+
+def wipe_check_byte(game):
+    bank, address = game.symbol("sCustomTeamCheck")
+    game.gb.memory[bank, address] = 0
+
+
+def number_text(slot):
+    """A slot's number (slot + 1) as the game prints it."""
+    return bytes(0xF6 + int(digit) for digit in str(slot + 1))
+
+
+def bank_1_outside_the_teams(game):
+    """SRAM bank 1 without the book: the save, the boxes, the Hall of Fame and the rest."""
+    bank, start = game.symbol("sCustomTeamCheck")
+    end = game.symbol("sCustomTeamsEnd")[1]
+    mem = game.gb.memory
+    return bytes(mem[bank, 0xA000:start]) + bytes(mem[bank, a] for a in range(end, 0xC000))
 
 
 def party_mon(game, index):
@@ -110,9 +128,10 @@ def test_registered_team_survives_changes_to_the_party_and_a_restart(house_state
         assert game.read("sCustomTeamCheck") == b"\xc6"
 
 
-def test_all_six_slots_are_separate(house_state):
+def test_all_slots_are_separate(house_state):
     with Game() as game:
         game.load_state(house_state)
+        outside = bank_1_outside_the_teams(game)
         call_rom_routine(game, "CustomTeams_Init")
         for slot in range(NUM_TEAMS):
             # Vary the party so each record is distinguishable.
@@ -123,13 +142,95 @@ def test_all_six_slots_are_separate(house_state):
         for slot in range(NUM_TEAMS):
             record = team(game, slot)
             assert record[0] == 1 + slot % 3
-            assert record[1:12].startswith(b"\x93\xa4\xa0\xac\x7f" + bytes((0xF7 + slot,)))
+            assert record[1:12] == (b"\x93\xa4\xa0\xac\x7f" + number_text(slot)).ljust(11, b"\x50")
             assert record[13] == slot + 1  # first Pokemon's held item
-        # The fifth and sixth records are in the second SRAM gap, apart from
-        # the first four.
-        assert slot_address(game, 4) > slot_address(game, 3) + TEAM_LENGTH
-        assert slot_address(game, 5) == slot_address(game, 4) + TEAM_LENGTH
-        assert slot_address(game, 5) + TEAM_LENGTH <= 0xC000
+        assert slot_address(game, NUM_TEAMS) == game.symbol("sCustomTeamsEnd")[1]
+        # Neither the wipe nor the last slots reach the rest of the save.
+        assert bank_1_outside_the_teams(game) == outside
+        ram, rtc = game.export_cartridge()
+        teams = [team(game, slot) for slot in range(NUM_TEAMS)]
+    with Game(ram=ram, rtc=rtc) as game:
+        assert [team(game, slot) for slot in range(NUM_TEAMS)] == teams
+
+
+def test_hall_of_fame_entries_leave_the_teams_alone(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        for slot in range(NUM_TEAMS):
+            poke_team(game, slot, 0, bytes((slot + 1,)) * TEAM_LENGTH)
+        teams = [team(game, slot) for slot in range(NUM_TEAMS)]
+        check = game.read("sCustomTeamCheck")
+        for count in range(1, 5):
+            length = game.symbol("sHallOfFame2")[1] - game.symbol("sHallOfFame")[1]
+            game.write("wHallOfFamePokemonList", bytes((count,)) * length)
+            call_rom_routine(game, "AddHallOfFameEntry")
+        assert [team(game, slot) for slot in range(NUM_TEAMS)] == teams
+        assert game.read("sCustomTeamCheck") == check
+
+
+def screen(game):
+    data = game.read("wTilemap", 20 * 18)
+    return [data[row * 20:row * 20 + 20] for row in range(18)]
+
+
+def open_slot(game, slot):
+    """From the book's list, scroll to a slot. The list must show its number and name."""
+    for _ in range(slot):
+        game.press("down", 2, 12)
+    game.tick(10)
+    assert game.read("wMenuSelection")[0] == slot
+
+
+@pytest.mark.parametrize("slot", (8, 9, 21, 29))
+def test_book_menus_reach_every_slot(house_state, slot):
+    """Scroll the real list to a slot, register, battle-check, then delete it."""
+    with Game() as game:
+        game.load_state(house_state)
+        game.hook("CustomTeams_SlotMenu")
+        game.until(lambda: "CustomTeams_SlotMenu" in game.hits, limit=900, button="a", step=30)
+        game.tick(60)
+        open_slot(game, slot)
+        label = number_text(slot).rjust(2, b"\x7f") + b"\x7f"
+        assert any(label + b"\xe3\x7f\x84" in row for row in screen(game)), screen(game)  # "- E"
+        game.press("a", 2, 60)  # the empty slot's menu
+        game.hook("CustomTeams_WritePartyToSlot")
+        game.press("a", 2, 90)  # Register
+        assert "CustomTeams_WritePartyToSlot" in game.hits
+        assert team(game, slot)[0] == 3
+        assert all(team(game, other) == bytes(TEAM_LENGTH) for other in range(NUM_TEAMS) if other != slot)
+        game.hits.discard("CustomTeams_SlotMenu")
+        game.until(lambda: "CustomTeams_SlotMenu" in game.hits, limit=900, button="b", step=30)
+        game.tick(60)
+        # The cursor is back on the team, now listed by name.
+        assert game.read("wMenuSelection")[0] == slot
+        name = b"\x93\xa4\xa0\xac\x7f" + number_text(slot)
+        assert any(label + name in row for row in screen(game)), screen(game)
+        game.press("a", 2, 60)
+        for _ in range(3):
+            game.press("down", 2, 12)
+        game.hook("CustomTeams_Delete")
+        game.press("a", 2, 60)  # Delete
+        assert "CustomTeams_Delete" in game.hits
+        game.hits.discard("CustomTeams_SlotMenu")
+        game.until(lambda: "CustomTeams_SlotMenu" in game.hits, limit=900, button="a", step=30)
+        assert team(game, slot) == bytes(TEAM_LENGTH)
+
+
+def test_last_slot_battles_with_its_own_team(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        call_rom_routine(game, "CustomTeams_Init")
+        expected = [party_mon(game, i) for i in range(3)]
+        game.write("wCustomTeamSlot", bytes((NUM_TEAMS - 1,)))
+        call_rom_routine(game, "CustomTeams_WritePartyToSlot")
+        assert build_opponent(game, NUM_TEAMS - 1)
+        assert game.read("wCustomTeamCount") == b"\x03"
+        bank, base = game.symbol("wBT_OTMon1Species")
+        stride = game.symbol("wBT_OTMon2Species")[1] - base
+        for index, mon in enumerate(expected):
+            assert game.mon_index(game.gb.memory[bank, base + index * stride]) & 0xFF == mon[0]
+        name = game.symbol("wBT_OTName")[1]
+        assert bytes(game.gb.memory[bank, name:name + 8]) == b"\x93\xa4\xa0\xac\x7f\xf9\xf6\x50"
 
 
 def test_eggs_are_not_registered_and_overwriting_keeps_the_name(house_state):
@@ -159,9 +260,9 @@ def test_delete_and_erased_sram_reset_the_book(house_state):
         game.load_state(house_state)
         register_slot_one(game)
         assert team(game, 0)[0] == 3
-        # Wiping bank 0 (EmptyAllSRAMBanks) drops the check byte, so the book
+        # Wiping SRAM (EmptyAllSRAMBanks) drops the check byte, so the book
         # starts clean instead of trusting garbage.
-        game.gb.memory[0, game.symbol("sCustomTeamCheck")[1]] = 0
+        wipe_check_byte(game)
         call_rom_routine(game, "CustomTeams_Init")
         assert game.read("sCustomTeamCheck") == b"\xc6"
         assert team(game, 0) == bytes(TEAM_LENGTH)
@@ -225,7 +326,7 @@ def test_empty_or_corrupt_slots_cannot_be_battled(house_state):
         game.load_state(house_state)
         call_rom_routine(game, "CustomTeams_Init")
         assert not build_opponent(game, 3)
-        game.gb.memory[0, slot_address(game, 3)] = 9  # size past six
+        poke_team(game, 3, 0, b"\x09")  # size past six
         assert not build_opponent(game, 3)
 
 
@@ -335,11 +436,8 @@ def test_opponent_items_come_back_for_the_next_battle(house_state):
         assert game.read("wOTPartyMon1Item")[0] == stored_item
 
 
-HIGH_BITS_LENGTH = NUM_TEAMS * 6 * 2  # sCustomTeamHighBits: one word per Pokemon
-
-
-def high_bits(game):
-    return sram(game, game.symbol("sCustomTeamHighBits")[1], HIGH_BITS_LENGTH)
+def high_bits(game, slot):
+    return team(game, slot)[HIGH_BITS:]
 
 
 def test_index_high_bits_are_kept_per_slot(house_state):
@@ -347,22 +445,19 @@ def test_index_high_bits_are_kept_per_slot(house_state):
     with Game() as game:
         game.load_state(house_state)
         call_rom_routine(game, "CustomTeams_Init")
-        assert high_bits(game) == bytes(HIGH_BITS_LENGTH)
-        start = game.symbol("sCustomTeamHighBits")[1]
-        game.gb.memory[0, start:start + HIGH_BITS_LENGTH] = [0xFF] * HIGH_BITS_LENGTH
-        game.write("wCustomTeamSlot", b"\x01")
-        call_rom_routine(game, "CustomTeams_WritePartyToSlot")
-        # Every species and move index is below 256 today, so team 2's words are 0.
-        assert high_bits(game) == b"\xff" * 12 + bytes(12) + b"\xff" * 48
-        game.gb.memory[0, start + 12:start + 24] = [0xFF] * 12
-        game.write("wCustomTeamSlot", b"\x05")
-        game.gb.memory[0x4000] = 0  # SRAM bank 0, opened as Delete does
-        game.gb.memory[0x0000] = 0x0A
-        call_rom_routine(game, "CustomTeams_ClearHighBits")
-        assert high_bits(game)[60:] == bytes(12) and high_bits(game)[:60] == b"\xff" * 60
-        game.gb.memory[0, game.symbol("sCustomTeamCheck")[1]] = 0
+        for slot in range(NUM_TEAMS):
+            assert high_bits(game, slot) == bytes(12)
+            poke_team(game, slot, HIGH_BITS, b"\xff" * 12)
+        for slot in (1, 21, NUM_TEAMS - 1):
+            game.write("wCustomTeamSlot", bytes((slot,)))
+            call_rom_routine(game, "CustomTeams_WritePartyToSlot")
+        # Every species and move index is below 256 today, so those teams' words are 0.
+        for slot in range(NUM_TEAMS):
+            expected = bytes(12) if slot in (1, 21, NUM_TEAMS - 1) else b"\xff" * 12
+            assert high_bits(game, slot) == expected, slot
+        wipe_check_byte(game)
         call_rom_routine(game, "CustomTeams_Init")
-        assert high_bits(game) == bytes(HIGH_BITS_LENGTH)
+        assert all(team(game, slot) == bytes(TEAM_LENGTH) for slot in range(NUM_TEAMS))
 
 
 def test_read_index_unpacks_three_bits_per_field(house_state):
@@ -392,8 +487,7 @@ def test_species_high_bits_are_read_per_position(house_state):
         game.load_state(house_state)
         expected = [party_mon(game, i) for i in range(3)]
         register_slot_one(game)
-        start = game.symbol("sCustomTeamHighBits")[1]
-        game.gb.memory[0, start + 2] = 0b111  # team 1, second Pokemon: species index + 00
+        poke_team(game, 0, HIGH_BITS + 2, b"\x07")  # second Pokemon: species index + $700
         assert build_opponent(game, 0)
         assert game.read("wCustomTeamCount") == b"\x02"
         bank, base = game.symbol("wBT_OTMon1Species")

@@ -95,6 +95,7 @@
  - Pokepics of wild Pokémon show whether they're shiny, and the battle that follows matches the picture
  - The Shiny Ball, the Red Gyarados at Lake of Rage and the other forced shinies still work
  - Special trainers can have an all-shiny team
+ - The Dueling Book holds 30 teams
  - Dueling Book teams remember which Pokémon are shiny
  - Shiny Unown keep their letter
 

@@ -369,15 +369,14 @@ SRAM $00
 	"SRAM Bank 0"
 	"GG Bag Stash Backup"
 	"Battle Factory Rentals"
-	"Custom Opponent Teams"
 	org $b200
 	"Backup Save"
-	"Custom Opponent Team Last"
 SRAM $01
 	"Save"
 	"Box Metadata"
 	"Link Battle Data"
 	"SRAM Hall of Fame"
+	"Custom Opponent Teams"
 	"SRAM Crystal Data"
 	"SRAM Battle Tower"
 	"GG Bag Stash Save"

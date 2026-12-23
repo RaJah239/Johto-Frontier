@@ -1,10 +1,10 @@
 ; Dueling Book team: register your party as a custom opponent team, then battle it.
 ;
-; Teams live in SRAM bank 0 outside the save and checksum regions (sCustomTeams),
-; so they survive releasing, evolving or trading the originals and a soft reset.
+; Teams live in SRAM outside the save and checksum regions (sCustomTeams), so
+; they survive releasing, evolving or trading the originals and a soft reset.
 ; Each Pokemon keeps only its species, held item, moves, Unown form (letter and
 ; shininess) and DVs. Records hold bits 0-7 of the species and move indexes;
-; bits 8-10 sit in sCustomTeamHighBits (one word per Pokemon). A battle rebuilds
+; bits 8-10 sit at the record's end (one word per Pokemon). A battle rebuilds
 ; every one at CUSTOM_TEAM_LEVEL with level-derived EVs, then reuses the Battle
 ; Tower battle rules: no EXP, no whiteout and no prize money.
 
@@ -22,7 +22,7 @@
 	assert TYPES_END <= %00100000 ; bits 5-7 of Hidden Power hold nature bits 0-2
 	assert (UNOWN_FORM_MASK | SHINY_MASK) == %10011111 ; bits 5-6 of Unown form hold nature bits 3-4
 	assert MON_NATURE_SHIFT == 1
-	assert PARTY_LENGTH == 6 ; CustomTeams_GetHighBitsAddress scales by 12
+	assert NUM_CUSTOM_TEAMS < 100 ; CustomTeams_GetSlotDigits
 
 CustomTeamBook::
 ; callasm from the book, with the text box open.
@@ -127,12 +127,7 @@ CustomTeams_Init:
 	cp CUSTOM_TEAM_CHECK
 	jr z, .done
 	ld hl, sCustomTeamCheck
-	ld bc, 1 + CUSTOM_TEAM_LENGTH * NUM_CUSTOM_TEAMS_LOW
-	xor a
-	call ByteFill
-	ld hl, sCustomTeamsHigh
-	ld bc, CUSTOM_TEAM_LENGTH * (NUM_CUSTOM_TEAMS - NUM_CUSTOM_TEAMS_LOW) + NUM_CUSTOM_TEAMS * PARTY_LENGTH * 2
-	assert sCustomTeamHighBits == sCustomTeamsHigh + CUSTOM_TEAM_LENGTH * (NUM_CUSTOM_TEAMS - NUM_CUSTOM_TEAMS_LOW)
+	ld bc, 1 + CUSTOM_TEAM_LENGTH * NUM_CUSTOM_TEAMS
 	xor a
 	call ByteFill
 	ld a, CUSTOM_TEAM_CHECK
@@ -143,29 +138,33 @@ CustomTeams_Init:
 CustomTeams_GetSlotAddress:
 ; a = slot. Returns hl = its SRAM record.
 	ld hl, sCustomTeams
-	cp NUM_CUSTOM_TEAMS_LOW
-	jr c, .got_area
-	sub NUM_CUSTOM_TEAMS_LOW
-	ld hl, sCustomTeamsHigh
-.got_area
 	ld bc, CUSTOM_TEAM_LENGTH
 	jmp AddNTimes
 
-CustomTeams_GetHighBitsAddress:
-; a = Pokemon position in team wCustomTeamSlot. Returns hl = its word in
-; sCustomTeamHighBits. Preserves de.
+CustomTeams_GetSlotDigits:
+; a = slot. Returns its number (slot + 1) in text: b = tens, c = ones.
+	inc a
+	ld b, "0" - 1
+.tens
+	inc b
+	sub 10
+	jr nc, .tens
+	add 10
+	add "0"
 	ld c, a
+	ret
+
+CustomTeams_GetHighBitsAddress:
+; a = Pokemon position in team wCustomTeamSlot. Returns hl = its high-bits
+; word. Preserves de.
+	add a
+	add CUSTOM_TEAM_HIGH_BITS
+	push af
 	ld a, [wCustomTeamSlot]
-	ld b, a
-	add a
-	add b
-	add a
-	add a ; slot * PARTY_LENGTH * 2
-	add c
-	add c
+	call CustomTeams_GetSlotAddress
+	pop af
 	ld c, a
 	ld b, 0
-	ld hl, sCustomTeamHighBits
 	add hl, bc
 	ret
 
@@ -245,17 +244,6 @@ CustomTeams_ReadCount:
 CustomTeams_SlotMenu:
 ; Show the team list. Its window stays open after a pick; carry if cancelled
 ; (window closed), else a = the chosen slot.
-	ld hl, wCustomTeamList
-	ld a, NUM_CUSTOM_TEAMS
-	ld [hli], a
-	xor a
-.fill_list
-	ld [hli], a
-	inc a
-	cp NUM_CUSTOM_TEAMS
-	jr nz, .fill_list
-	ld [hl], -1
-
 	call LoadStandardMenuHeader
 	ld hl, CustomTeams_WhichTeamText
 	call PrintText
@@ -299,22 +287,37 @@ CustomTeams_SlotMenuHeader:
 	db SCROLLINGMENU_DISPLAY_ARROWS ; flags
 	db CUSTOM_TEAM_MENU_ROWS, 0 ; rows, columns
 	db SCROLLINGMENU_ITEMS_NORMAL ; item format
-	dbw 0, wCustomTeamList
+	dba CustomTeams_SlotList
 	dba CustomTeams_PlaceMenuEntry
 	dba NULL
 	dba NULL
 
+CustomTeams_SlotList:
+	db NUM_CUSTOM_TEAMS
+for n, NUM_CUSTOM_TEAMS
+	db n
+endr
+	db -1
+
 CustomTeams_PlaceMenuEntry:
-; "1 Name" or "1 - Empty -" for the slot in wMenuSelection, drawn at de.
+; " 1 Name" or "10 - Empty -" for the slot in wMenuSelection, drawn at de.
 	push de
 	ld a, [wMenuSelection]
 	push af
 	call CustomTeams_GetSlotAddress
 	ld a, BANK(sCustomTeamCheck)
 	call OpenSRAM
-	ld de, wStringBuffer2
 	pop af
-	add "1"
+	call CustomTeams_GetSlotDigits
+	ld de, wStringBuffer2
+	ld a, b
+	cp "0"
+	jr nz, .got_tens
+	ld a, " "
+.got_tens
+	ld [de], a
+	inc de
+	ld a, c
 	ld [de], a
 	inc de
 	ld a, " "
@@ -588,20 +591,24 @@ CustomTeams_WritePartyToSlot:
 	ld [hli], a
 	pop af
 	jr nz, .keep_name
-	ld d, h
-	ld e, l
+	push hl
+	ld a, "@"
+	ld bc, NAME_LENGTH
+	call ByteFill
+	pop de
 	ld hl, .TeamString
 	ld bc, .TeamStringEnd - .TeamString
 	call CopyBytes
 	ld a, [wCustomTeamSlot]
-	add "1"
+	call CustomTeams_GetSlotDigits
+	ld a, b
+	cp "0"
+	jr z, .no_tens
 	ld [de], a
 	inc de
-	ld h, d
-	ld l, e
-	ld a, "@"
-	ld bc, NAME_LENGTH - (.TeamStringEnd - .TeamString) - 1
-	call ByteFill
+.no_tens
+	ld a, c
+	ld [de], a
 	ld a, TRUE
 	ld [wCustomTeamIndex], a
 	jmp CloseSRAM
@@ -669,7 +676,6 @@ CustomTeams_Delete:
 	ld bc, CUSTOM_TEAM_LENGTH
 	xor a
 	call ByteFill
-	call CustomTeams_ClearHighBits
 	call CloseSRAM
 	ld hl, CustomTeams_DeletedText
 	jmp PrintText

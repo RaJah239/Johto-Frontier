@@ -77,22 +77,6 @@ sFactoryMoveSlot:: db ; zero-based rental to move; -1 when not rearranging
 
 assert BATTLE_FACTORY_PARTY_DATA_LENGTH == wPartyMonIndexHighEnd - wPartyCount
 
-SECTION "Custom Opponent Teams", SRAM
-
-; Dueling Book. Outside both save/checksum regions, like the Factory
-; rentals: registered teams survive releasing, trading or resetting. The six
-; records are split over the two free gaps of SRAM bank 0 (see layout.link).
-sCustomTeamCheck:: db
-sCustomTeams:: ds CUSTOM_TEAM_LENGTH * NUM_CUSTOM_TEAMS_LOW
-
-SECTION "Custom Opponent Team Last", SRAM
-
-sCustomTeamsHigh:: ds CUSTOM_TEAM_LENGTH * (NUM_CUSTOM_TEAMS - NUM_CUSTOM_TEAMS_LOW)
-; Index bits 8-10 of each registered Pokemon's species and moves (the records
-; hold bits 0-7): one word per Pokemon, NUM_CUSTOM_TEAMS * PARTY_LENGTH words.
-; Species in bits 0-2, move N (1-4) in bits 3N to 3N+2. See CustomTeams_PackHighBits.
-sCustomTeamHighBits:: ds NUM_CUSTOM_TEAMS * PARTY_LENGTH * 2
-
 SECTION "Backup Save", SRAM
 
 sBackupOptions:: ds wOptionsEnd - wOptions
@@ -212,11 +196,25 @@ sLinkBattleStatsEnd::
 SECTION "SRAM Hall of Fame", SRAM
 
 sHallOfFame::
-; sHallOfFame1 - sHallOfFame30
+; sHallOfFame1 (the latest team) - sHallOfFame2 (the very first)
 for n, 1, NUM_HOF_TEAMS + 1
 sHallOfFame{d:n}:: hall_of_fame sHallOfFame{d:n}
 endr
 sHallOfFameEnd::
+
+
+SECTION "Custom Opponent Teams", SRAM
+
+; Dueling Book. Outside both save/checksum regions, like the Factory
+; rentals: registered teams survive releasing, trading or resetting.
+; Each record is a CUSTOM_TEAM_LENGTH team (see battle_tower_constants.asm).
+sCustomTeamCheck:: db
+sCustomTeams:: ds CUSTOM_TEAM_LENGTH * NUM_CUSTOM_TEAMS
+sCustomTeamsEnd::
+
+; free space: the book and this fill the 26 Hall of Fame slots that were
+; never used, so the sections after them stay where older saves have them
+	ds 26 * HOF_LENGTH - (sCustomTeamsEnd - sCustomTeamCheck)
 
 
 SECTION "SRAM Crystal Data", SRAM

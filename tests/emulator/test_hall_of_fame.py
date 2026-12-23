@@ -23,7 +23,11 @@ def test_hall_of_fame_keeps_first_and_latest_team():
         reach_town(game)
         bank, address = game.symbol("sHallOfFame")
         slot = game.symbol("sHallOfFame2")[1] - address
-        game.gb.memory[bank, address:address + slot * 3] = bytes(slot * 3)
+        game.gb.memory[bank, address:address + slot * 2] = bytes(slot * 2)
+        # what follows the two slots (the Dueling Book) must stay as it is
+        end = game.symbol("sHallOfFameEnd")[1]
+        assert end == address + slot * 2
+        after = bytes(game.gb.memory[bank, a] for a in range(end, 0xC000))
 
         def stored(n):
             return bytes(game.gb.memory[bank, address + slot * n:
@@ -43,4 +47,4 @@ def test_hall_of_fame_keeps_first_and_latest_team():
         add(game, third)
         assert stored(0) == third
         assert stored(1) == first  # slot 1 untouched, not blanked
-        assert stored(2)[0] == 0
+        assert bytes(game.gb.memory[bank, a] for a in range(end, 0xC000)) == after

@@ -1591,7 +1591,6 @@ wUsingHMItem:: db
 wPidgeotCallFlight:: db
 
 ; Dueling Book team (engine/events/custom_teams.asm); never saved
-wCustomTeamList:: ds NUM_CUSTOM_TEAMS + 2 ; scrolling menu list: size, slots, -1
 wCustomTeamSlot:: db ; slot being viewed
 wCustomTeamIndex:: db ; scratch counter
 wCustomTeamCount:: db ; scratch counter, then the opponent's team size
