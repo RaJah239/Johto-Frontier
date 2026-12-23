@@ -2149,8 +2149,7 @@ MSim_EnemyMoveDamage:
 	ldh [hBattleTurn], a
 	newfarcall MSim_SureCrit
 	farcall AIDamageCalc ; (hBattleTurn = 1; handles fixed-damage moves)
-	xor a
-	ld [wCriticalHit], a
+	newfarcall MSim_TwoTurnDamage
 	pop bc
 	push bc
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
@@ -2272,8 +2271,7 @@ MSim_PlayerMoveDamage:
 	ld hl, wCurDamage
 	ld de, 3 << 8 | 2
 	call z, MSim_ScaleWord
-	xor a
-	ld [wCriticalHit], a
+	newfarcall MSim_TwoTurnDamage
 	pop bc
 	push bc
 	ld a, [wPlayerMoveStruct + MOVE_TYPE]

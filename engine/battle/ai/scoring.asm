@@ -1102,12 +1102,14 @@ CanAIKO:
 	call CanAIMoveKO
 	jr nc, .loop_AI_KO_moves
 
-; Explosion (it faints too) and Solar Beam (it charges first) aren't a KO to
-; play for; Hyper Beam is
+; Explosion (it faints too) and Solar Beam, Fly and Dig (they charge first)
+; aren't a KO to play for; Hyper Beam is
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_EXPLOSION
 	jr z, .loop_AI_KO_moves
 	cp EFFECT_SOLARBEAM
+	jr z, .loop_AI_KO_moves
+	cp EFFECT_FLY
 	jr z, .loop_AI_KO_moves
 	scf
 	ret
@@ -1198,6 +1200,8 @@ CanAI2HKO:
 	jr z, .loop_moves
 	cp EFFECT_SOLARBEAM
 	jr z, .loop_moves
+	cp EFFECT_FLY
+	jr z, .loop_moves
 
 .set_flag
 	scf
@@ -1265,6 +1269,8 @@ CanAI2HKOMaxHP:
 	cp EFFECT_HYPER_BEAM
 	jr z, .loop_moves
 	cp EFFECT_SOLARBEAM
+	jr z, .loop_moves
+	cp EFFECT_FLY
 	jr z, .loop_moves
 
 .set_flag

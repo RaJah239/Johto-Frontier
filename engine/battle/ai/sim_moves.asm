@@ -1164,6 +1164,30 @@ AI_LockedMoveWalled::
 	cp EFFECTIVE
 	ret ; carry: resisted or immune
 
+MSim_TwoTurnDamage::
+; (newfarcall) wCurDamage is the damage of the move of the mon whose turn it
+; is (hBattleTurn): half for Fly and Dig, which take a turn to go up, unless
+; it's up already. wCriticalHit = 0 (after MSim_SureCrit).
+	xor a
+	ld [wCriticalHit], a
+	ldh a, [hBattleTurn]
+	and a
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	ld hl, wPlayerSubStatus3
+	jr z, .got_side
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	ld hl, wEnemySubStatus3
+.got_side
+	cp EFFECT_FLY
+	ret nz
+	bit SUBSTATUS_CHARGED, [hl]
+	ret nz
+	ld hl, wCurDamage
+	srl [hl]
+	inc hl
+	rr [hl]
+	ret
+
 MSim_SideMoveDisabled::
 ; (newfarcall) z if move c of side wMSimSide's mon is Disabled. Preserves bc,
 ; de, hl.

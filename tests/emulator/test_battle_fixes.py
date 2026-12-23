@@ -442,3 +442,28 @@ def test_sim_skips_a_disabled_move(battle, side):
     battle.write(disabled, [move_id("SWORDS_DANCE")])
     call_rom_routine(battle, find_boost)
     assert not carry(battle)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_sim_halves_fly_and_dig(battle, side):
+    level_fifty(battle)
+    no_moves_but(battle, side, "DIG")
+    battle.write("wDisabledMove", [0])
+    battle.write("wEnemyDisabledMove", [0])
+    full = estimate(battle, side, "DIG")
+    if side == ENEMY:
+        full = full * 217 // 255  # its lowest roll
+    assert abs(sim_hits(battle)[side] - full // 2) <= 1
+    battle.write(("wPlayerSubStatus3", "wEnemySubStatus3")[side],
+                 bytes((1 << const_value("constants/battle_constants.asm", "SUBSTATUS_CHARGED"),)))
+    battle.write(("wCurMoveNum", "wCurEnemyMoveNum")[side], [0])
+    assert abs(sim_hits(battle)[side] - full) <= 1
+
+
+def test_ai_dig_is_no_knock_out_this_turn(battle):
+    level_fifty(battle)
+    set_hp(battle, "wBattleMon", 1, 400)
+    for move, ko in (("DIG", False), ("EARTHQUAKE", True)):
+        no_moves_but(battle, ENEMY, move)
+        call_rom_routine(battle, "CanAIKO")
+        assert carry(battle) == ko, move
