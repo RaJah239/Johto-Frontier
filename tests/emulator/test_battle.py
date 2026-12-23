@@ -2672,3 +2672,23 @@ def test_ai_sandstorm_chip_only_favours_a_sand_immune_user(town_state, enemy_typ
             set_hp(game, "wEnemyMon", 100, 100)
         scores.add(ai_layer_score(town_state, "AI_Smart_Sandstorm", setup))
     assert (min(scores) < 0x32) == can_encourage, scores
+
+
+def test_ai_ko_check_counts_its_multi_hit_moves(town_state):
+    # Fury Strikes (counted at two hits) KOs what one hit can't.
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleMonType", bytes((NORMAL, NORMAL)))
+        move = move_id("FURY_STRIKES")
+        game.write("wEnemyMonMoves", [move, 0, 0, 0])
+        call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move))
+        game.write("hBattleTurn", b"\x01")
+        for routine in ("EnemyAttackDamage", "BattleCommand_DamageCalc", "BattleCommand_Stab"):
+            call_rom_routine(game, routine)
+        one_hit = int.from_bytes(game.read("wCurDamage", 2), "big")
+        assert one_hit >= 4
+        set_hp(game, "wBattleMon", one_hit + 1, 999)
+        call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move))
+        call_rom_routine(game, "CanAIMoveKO")
+        assert game.gb.register_file.F & 0x10

@@ -1115,6 +1115,7 @@ CanAIMoveKO:
 	callfar EnemyAttackDamage
 	callfar BattleCommand_DamageCalc
 	callfar BattleCommand_Stab
+	call AI_ApplyDoubleHit
 	farcall AI_MinRollKOsPlayer
 	jmp PopBCDEHL
 
