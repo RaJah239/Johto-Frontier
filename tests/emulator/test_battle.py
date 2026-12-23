@@ -2557,3 +2557,26 @@ def test_ai_move_struct_keeps_hidden_force_physical(town_state):
         game.write("wEnemyMonMoves", [move, 0, 0, 0])
         call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move))
         assert game.read_raw("wEnemyMoveStruct", 4)[3] == 0x40 | fire  # PHYSICAL
+
+
+@pytest.mark.parametrize("move, hits", [("FURY_STRIKES", 2), ("TACKLE", 1)])
+def test_ai_player_damage_counts_multi_hit_moves(town_state, move, hits):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wEnemyMonType", bytes((NORMAL, NORMAL)))
+        index = move_id(move)
+
+        def one_hit():
+            game.write("hBattleTurn", b"\x00")
+            call_rom_routine(game, "AIGetPlayerMove", a=game.move_id(index))
+            for routine in ("PlayerAttackDamage", "BattleCommand_DamageCalc", "BattleCommand_Stab"):
+                call_rom_routine(game, routine)
+            return int.from_bytes(game.read("wCurDamage", 2), "big")
+
+        single = one_hit()
+        call_rom_routine(game, "AIGetPlayerMove", a=game.move_id(index))
+        game.write("hBattleTurn", b"\x00")
+        call_rom_routine(game, "AIPlayerDamageCalc")
+        assert single > 0
+        assert int.from_bytes(game.read("wCurDamage", 2), "big") == single * hits

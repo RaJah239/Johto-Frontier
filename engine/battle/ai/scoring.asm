@@ -82,7 +82,9 @@ AIPlayerDamageCalc:
 .notconstant
 	callfar PlayerAttackDamage
 	callfar BattleCommand_DamageCalc
-	farjp BattleCommand_Stab
+	callfar BattleCommand_Stab
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	jr AI_ApplyDoubleHit.effect
 
 AIDamageCalc:
 	ld a, 1
@@ -103,8 +105,10 @@ AIDamageCalc:
 AI_ApplyDoubleHit:
 ; Double the enemy's estimated damage for two-hit moves (Iron Dukes,
 ; Twineedle-like), and for 2-5 hit moves (Rock Blast, Fury Strikes: counted
-; at 2 hits, the cautious estimate).
+; at 2 hits, the cautious estimate). The same for the player's, from
+; AIPlayerDamageCalc.
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+.effect
 	cp EFFECT_DOUBLE_FLINCH_HIT
 	jr z, .double
 	cp EFFECT_POISON_MULTI_HIT
