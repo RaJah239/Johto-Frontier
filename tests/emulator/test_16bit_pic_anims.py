@@ -2,9 +2,11 @@
 AnimationIdlePointers, FramesPointers (and the Kanto/Johto frames bank split)
 and BitmasksPointers. Unown still indexes its own tables by letter."""
 
+import re
+
 import pytest
 
-from harness import SPECIES, Game, NUM_POKEMON
+from harness import ROOT, SPECIES, Game, NUM_POKEMON
 
 
 
@@ -57,9 +59,10 @@ def test_anim_pointer(game, ids, idle):
 
 def test_frames_pointer(game, ids):
     mem = game.gb.memory
-    johto = ids["ELECTABUZZ"]  # JOHTO_POKEMON
-    kanto_bank = game.symbol("KantoFrames")[0]
-    johto_bank = game.symbol("JohtoFrames")[0]
+    # the bank each species' frames were placed in (KantoFrames or JohtoFrames)
+    text = (ROOT / "gfx/pokemon/frame_pointers.asm").read_text(encoding="utf-8")
+    labels = [None, *re.findall(r"^\s*dw (\w+)", text, re.M)]
+    assert len({game.symbol(label)[0] for label in labels[1:]}) == 2
     for species, index, entry in cases(ids):
         unown = species == ids["UNOWN"]
         bank, table = game.symbol("UnownFramesPointers" if unown else "FramesPointers")
@@ -68,7 +71,7 @@ def test_frames_pointer(game, ids):
         if unown:
             want_bank = game.symbol("UnownsFrames")[0]
         else:
-            want_bank = kanto_bank if species < johto else johto_bank
+            want_bank = game.symbol(labels[species])[0]
         assert regs["wPokeAnimFramesBank"][0] == want_bank, species
         assert int.from_bytes(regs["wPokeAnimFramesAddr"], "little") == \
             word(mem, bank, table + 2 * (entry - 1)), (species, index)

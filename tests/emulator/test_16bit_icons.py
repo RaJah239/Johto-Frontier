@@ -1,12 +1,22 @@
 """Mon icon tables read by 16-bit species index: IconPointers (and the icon
 bank split), MiniIconPointers, MiniMaskPointers and MonMenuIconPals."""
 
+import re
+
 import pytest
 
-from harness import SPECIES, Game, NUM_POKEMON
+from harness import ROOT, Game, NUM_POKEMON
 
 EGG = 0xFFFE  # its reserved index
 ALL = [*range(0, NUM_POKEMON + 1), EGG]
+
+
+def icon_labels():
+    """{index: icon label} from IconPointers (0 = NullIcon), EGG's EggIcon."""
+    text = (ROOT / "data/pokemon/icon_pointers.asm").read_text(encoding="utf-8")
+    table = text.split("table_width 2, IconPointers", 1)[1]
+    labels = re.findall(r"^\s*dw (\w+)", table, re.M)
+    return {**dict(enumerate(labels)), EGG: "EggIcon"}
 
 
 def position(species):
@@ -28,14 +38,14 @@ def word(mem, bank, addr):
 def test_overworld_mon_icon(game):
     mem = game.gb.memory
     bank, table = game.symbol("IconPointers")
-    # "Mon Icons 2" and "3" start at Feebas and Dhelmise (EGG's $fffe is past both)
-    banks = [game.symbol(icon)[0] for icon in ("NullIcon", "FeebasIcon", "DhelmiseIcon")]
-    assert len(set(banks)) == 3
+    # GetIconBank must give the bank each icon was placed in ("Mon Icons 1"-"3")
+    labels = icon_labels()
+    assert len({game.symbol(label)[0] for label in labels.values()}) == 3
     for species in ALL:
         id_ = game.mon_id(species)
         regs = game.call("_LoadOverworldMonIcon", A=id_, writes={"wCurIcon": bytes([id_])})
         assert regs["D"] << 8 | regs["E"] == word(mem, bank, table + 2 * position(species)), species
-        assert regs["B"] == banks[(species >= SPECIES["FEEBAS"]) + (species >= SPECIES["DHELMISE"])], species
+        assert regs["B"] == game.symbol(labels[species])[0], species
         assert regs["C"] == 8
 
 
