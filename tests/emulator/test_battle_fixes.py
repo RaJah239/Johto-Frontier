@@ -886,3 +886,26 @@ def test_ai_smart_switch_does_not_go_back_and_forth(battle, came_from, switches)
     battle.write_raw("wAISwitchedVs", battle.read_raw("wBattleMonSpecies", 1))
     battle.write("wAISwitchedFrom", [came_from])
     assert plan_smart_switch(battle) == switches
+
+
+def test_ai_switch_marks_the_new_mon(battle):
+    stub(battle, "PursuitSwitch", "PrintText", "RegeneratorShowEnemy", "NewEnemyMonStatus", "ResetEnemyStatLevels",
+         "EnemySwitch", "ResetBattleParticipants", code=(XOR_A, RET))
+    battle.write("wMSimJustSwitched", [0])
+    call_rom_routine(battle, "AI_Switch")
+    assert battle.read("wMSimJustSwitched") == b"\x01"
+
+
+def test_ai_matchup_switch_leaves_the_mark_to_the_switch(battle):
+    # Its plan can still be called off (AI_SwitchBackLoop, a pivot move).
+    give_ot_backup(battle, True)
+    battle.write("wBattleMode", b"\x02")
+    battle.write("wMSimJustSwitched", [0])
+    battle.write("wMSimMoveWinsVs", [0])
+    battle.write("wMSimBestIndex", [1])
+    battle.write("wMSimBestTaken", [0])
+    stub(battle, "MSim_SetupActiveCached", "MSim_RunBest", "MSim_SlowPivot", "MSim_FindBest",
+         "MSim_SacrificeForWinner", "MSim_EagerSwitch", "AI_SwitchStayChance", code=(XOR_A, RET))
+    call_rom_routine(battle, "AI_MatchupSwitch")
+    assert carry(battle) and battle.read("wEnemySwitchMonIndex") == b"\x02"
+    assert battle.read("wMSimJustSwitched") == b"\0"

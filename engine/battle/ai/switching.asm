@@ -561,6 +561,8 @@ AI_Switch:
 	ld [wAISwitchedTo], a
 	ld a, [wBattleMonSpecies]
 	ld [wAISwitchedVs], a
+	ld a, 1
+	ld [wMSimJustSwitched], a ; (AI_MatchupSwitch: it stays a turn)
 	farcall ResetBattleParticipants
 	xor a
 	ld [wBattleHasJustStarted], a

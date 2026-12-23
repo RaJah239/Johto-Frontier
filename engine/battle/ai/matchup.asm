@@ -372,8 +372,6 @@ AI_MatchupSwitch:
 	ld a, b
 	inc a
 	ld [wEnemySwitchMonIndex], a
-	ld a, 1
-	ld [wMSimJustSwitched], a
 	scf
 	ret
 
