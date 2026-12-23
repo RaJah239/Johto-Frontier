@@ -227,7 +227,9 @@ UltimateFixedDamage::
 ; (BattleCommand_ConstantDamage) a:b = the fixed damage; 0 against an Ultimate
 ; target. Silent: the move itself fails at UltimateMoveCheck (this is for the
 ; AI's and the move info's damage). Use with newfarcall.
+	ld c, a ; (UltimateTargetActive doesn't keep a)
 	call UltimateTargetActive
+	ld a, c
 	ret nc
 	xor a
 	ld b, a

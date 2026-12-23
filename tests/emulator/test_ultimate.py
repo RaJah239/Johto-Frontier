@@ -144,3 +144,17 @@ def test_wild_ai_skips_moves_blocked_by_ultimate(town_state):
         for _ in range(4):
             take_turn(game)
         assert "UltimateMoveCheck.blocked" not in game.hits
+
+
+def test_seismic_toss_deals_its_level_to_a_non_ultimate_mon(town_state):
+    # UltimateFixedDamage once lost the damage's high byte (left the species
+    # there): Seismic Toss hit for species * 256 + level.
+    with Game() as game:
+        begin(game, town_state, moves=(SEISMIC_TOSS,), enemy=SALAMENCE)
+        game.write("wEnemyMonType", b"\x00\x00")  # Normal: Fighting hits it
+        level = game.read("wBattleMonLevel")[0]
+        before = hp(game, "wEnemyMonHP")
+        assert before > level
+        game.hook("UltimateMoveCheck.blocked")
+        take_turn(game)
+        assert hp(game, "wEnemyMonHP") == before - level
