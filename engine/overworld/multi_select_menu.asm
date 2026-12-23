@@ -35,7 +35,7 @@ ToggleRegisteredItem:
 	ret
 
 DEF SELECT_WHEEL_ICON_TILE      EQU $80 ; 36 tiles in vTiles4 ($80-$a3), 9 per slot
-DEF SELECT_WHEEL_GFX_TILE       EQU $a4 ; 6 tiles in vTiles4 ($a4-$a9)
+DEF SELECT_WHEEL_GFX_TILE       EQU $a4 ; 9 tiles in vTiles4 ($a4-$ac)
 	const_def SELECT_WHEEL_GFX_TILE
 	const SELECT_WHEEL_BORDER_TL
 	const SELECT_WHEEL_BORDER_T
@@ -43,6 +43,14 @@ DEF SELECT_WHEEL_GFX_TILE       EQU $a4 ; 6 tiles in vTiles4 ($a4-$a9)
 	const SELECT_WHEEL_BORDER_T_ARROW
 	const SELECT_WHEEL_BORDER_L_ARROW
 	const SELECT_WHEEL_BLANK_TILE
+	const SELECT_WHEEL_SELECT_1 ; SELECT button icon, 3 tiles
+	const SELECT_WHEEL_SELECT_2
+	const SELECT_WHEEL_SELECT_3
+DEF SELECT_WHEEL_NUM_GFX_TILES EQU const_value - SELECT_WHEEL_GFX_TILE
+
+; SelectWheel_InputLoop results with carry set (stored in wScriptVar)
+DEF SELECT_WHEEL_CANCEL   EQU 1
+DEF SELECT_WHEEL_POKEGEAR EQU 2
 
 DEF SELECT_WHEEL_BOX_ATTR       EQU VRAM_BANK_1 | PAL_BG_TEXT
 
@@ -61,6 +69,8 @@ SelectRegisteredItem:
 	call SelectWheel_DimOverworld
 	call SelectWheel_LoadGFX
 	call SelectWheel_DrawAllSlots
+	call SelectWheel_HasPokegear
+	call nz, SelectWheel_DrawPokegearHint
 	call SelectWheel_HideOtherSprites
 	call CopyTilemapAtOnce
 	ld a, TRUE
@@ -70,6 +80,15 @@ SelectRegisteredItem:
 	call SelectWheel_InputLoop
 	pop de ; d = saved hMapAnims
 	push af ; save carry & selected item id
+	jr nc, .restore
+	cp SELECT_WHEEL_POKEGEAR
+	jr nz, .restore
+	; Fade the wheel itself out, so the overworld is restored behind a white
+	; screen instead of flashing up before the Pokégear's fade.
+	push de
+	farcall FadeOutPalettes
+	pop de
+.restore
 	ld a, d
 	ldh [hMapAnims], a
 	call SelectWheel_RestorePalettes
@@ -92,8 +111,7 @@ SelectRegisteredItem:
 	ret
 
 .canceled
-	ld a, 1
-	ld [wScriptVar], a
+	ld [wScriptVar], a ; SELECT_WHEEL_CANCEL or SELECT_WHEEL_POKEGEAR
 	scf
 	ret
 
@@ -186,11 +204,40 @@ SelectWheel_LoadGFX:
 	ldh [rVBK], a
 	ld hl, vTiles4 tile (SELECT_WHEEL_GFX_TILE - $80)
 	ld de, SelectWheelGFX
-	lb bc, BANK(SelectWheelGFX), 6
+	lb bc, BANK(SelectWheelGFX), SELECT_WHEEL_NUM_GFX_TILES
 	call SafeHDMATransfer
 	pop af
 	ldh [rVBK], a
 	ret
+
+SelectWheel_HasPokegear:
+; Return nz if the player has the Pokégear.
+	ld de, ENGINE_POKEGEAR
+	ld b, CHECK_FLAG
+	farcall EngineFlagAction
+	ld a, c
+	and a
+	ret
+
+SelectWheel_DrawPokegearHint:
+; Textbox on rows 15-17 below the wheel: "[SELECT]▶#Gear".
+; ReanchorMap already loaded the standard font and frame.
+	hlcoord 0, 15
+	lb bc, 1, SCREEN_WIDTH - 2
+	call Textbox
+	hlcoord 1, 16
+	ld a, SELECT_WHEEL_SELECT_1
+	ld b, SELECT_WHEEL_BOX_ATTR
+	call SelectWheel_DrawBoxFrame.put
+	inc a ; SELECT_WHEEL_SELECT_2
+	call SelectWheel_DrawBoxFrame.put
+	inc a ; SELECT_WHEEL_SELECT_3
+	call SelectWheel_DrawBoxFrame.put
+	ld de, .HintText
+	jmp PlaceString
+
+.HintText:
+	db "▶#Gear@"
 
 SelectWheel_DrawAllSlots:
 	ld e, 0
@@ -391,14 +438,18 @@ SelectWheel_DrawBoxFrame:
 SelectWheel_InputLoop:
 ; Instant-tap input:
 ;   Up/Right/Down/Left -> use slot 0/1/2/3 if occupied (SFX_WRONG if blank)
-;   B or Select        -> cancel (carry set)
+;   B                  -> cancel (carry set, a = SELECT_WHEEL_CANCEL)
+;   Select             -> open the Pokégear (carry set, a = SELECT_WHEEL_POKEGEAR),
+;                         or cancel if the player has no Pokégear
 .loop
 	call DelayFrame
 	call GetJoypad
 	ldh a, [hJoyPressed]
 	ld c, a
-	and B_BUTTON | SELECT
+	bit B_BUTTON_F, c
 	jr nz, .cancel
+	bit SELECT_F, c
+	jr nz, .select
 	bit D_UP_F, c
 	ld e, 0
 	jr nz, .try_slot
@@ -433,8 +484,17 @@ SelectWheel_InputLoop:
 	call PlaySFX
 	jr .loop
 
+.select
+	call SelectWheel_HasPokegear
+	jr z, .cancel
+	call MenuClickSound
+	ld a, SELECT_WHEEL_POKEGEAR
+	scf
+	ret
+
 .cancel
 	call MenuClickSound
+	ld a, SELECT_WHEEL_CANCEL
 	scf
 	ret
 
@@ -488,6 +548,31 @@ SelectWheelGFX:
 	rept 8
 	db %00000000, %00000000
 	endr
+; SELECT_WHEEL_SELECT_1-3 (rounded black SELECT button, white letters)
+	db %01111111, %01111111
+	db %11001001, %11001001
+	db %11011011, %11011011
+	db %11001001, %11001001
+	db %11101011, %11101011
+	db %11101011, %11101011
+	db %11001001, %11001001
+	db %01111111, %01111111
+
+	db %11111111, %11111111
+	db %01100100, %01100100
+	db %01101101, %01101101
+	db %01100101, %01100101
+	db %01101101, %01101101
+	db %01101101, %01101101
+	db %00100100, %00100100
+	db %11111111, %11111111
+
+	db %11110000, %11110000
+	db %10001100, %10001100
+	rept 5
+	db %11011100, %11011100
+	endr
+	db %11110000, %11110000
 
 ValidateRegisteredItems:
 	xor a

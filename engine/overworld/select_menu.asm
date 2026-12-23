@@ -3,7 +3,29 @@ SelectMenu::
 	jr nc, .UseRegisteredItem
 	ld a, [wScriptVar]
 	and a
-	ret nz
+	jr z, .NotRegistered
+	dec a ; SELECT_WHEEL_CANCEL?
+	ret z
+	; SELECT_WHEEL_POKEGEAR: Select was pressed on the wheel
+	call FadeToMenu
+	; CloseText left the overworld font, whose sign tiles replace the frame
+	call LoadStandardFont
+	call LoadFontsExtra
+	xor a
+	ld [wPackUsedItem], a
+	farcall PokeGear
+	ld a, [wPackUsedItem]
+	and a
+	jr nz, .UsedPokegearCall
+	call CloseSubmenu
+	jmp CloseText
+
+.UsedPokegearCall:
+	; a PPS Call queued a script
+	call ExitAllMenus
+	ld a, HMENURETURN_SCRIPT
+	ldh [hMenuReturn], a
+	ret
 
 .NotRegistered:
 	call OpenText

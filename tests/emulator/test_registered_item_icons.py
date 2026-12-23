@@ -20,6 +20,11 @@ SELECT_WHEEL_BORDER_L = 0xA6
 SELECT_WHEEL_BORDER_T_ARROW = 0xA7
 SELECT_WHEEL_BORDER_L_ARROW = 0xA8
 SELECT_WHEEL_BLANK_TILE = 0xA9
+SELECT_WHEEL_SELECT_1 = 0xAA
+SELECT_WHEEL_SELECT_2 = 0xAB
+SELECT_WHEEL_SELECT_3 = 0xAC
+CHAR_RIGHT_ARROW = 0xED  # "▶"
+POKEGEAR_OBTAINED = 0x80
 
 VRAM_BANK_1 = 0x08
 X_FLIP = 0x20
@@ -43,6 +48,11 @@ def setup_registered_items(game, items):
     game.write("wRegisteredItemSlot2", bytes([slots[1]]))
     game.write("wRegisteredItemSlot3", bytes([slots[2]]))
     game.write("wRegisteredItemSlot4", bytes([slots[3]]))
+
+
+def set_pokegear(game, obtained):
+    flags = game.read("wPokegearFlags")[0] & ~POKEGEAR_OBTAINED
+    game.write("wPokegearFlags", bytes([flags | (POKEGEAR_OBTAINED if obtained else 0)]))
 
 
 def open_select_wheel(game):
@@ -154,13 +164,66 @@ def test_select_wheel_cancel_restores_overworld(town_state):
         assert game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT) == orig_tilemap
         assert game.read("wAttrmap", SCREEN_WIDTH * SCREEN_HEIGHT) == orig_attrmap
 
-        # Cancel with Select.
+        # Without the Pokégear, Select also cancels and no hint box is drawn.
+        set_pokegear(game, False)
         open_select_wheel(game)
         assert bg_pal2_colors(game, 1) == expected_icon_colors(game, BICYCLE)
+        assert tilemap_box(game, 1, 16, 3, 1)[0] != [
+            SELECT_WHEEL_SELECT_1, SELECT_WHEEL_SELECT_2, SELECT_WHEEL_SELECT_3]
+        game.hook("PokeGear")
         game.press("select", 2, 30)
+        assert "PokeGear" not in game.hits
         assert bg_pal2_colors(game, 1) != expected_icon_colors(game, BICYCLE)
         assert game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT) == orig_tilemap
         assert game.read("wAttrmap", SCREEN_WIDTH * SCREEN_HEIGHT) == orig_attrmap
+
+
+def test_select_wheel_pokegear_hint_and_select_opens_pokegear(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        setup_registered_items(game, [BICYCLE, ITEMFINDER])
+        set_pokegear(game, True)
+        orig_tilemap = game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)
+        game.gb.tick(1, True)
+        ow_corner = game.gb.screen.image.getpixel((0, 0))[:3]
+        assert max(ow_corner) - min(ow_corner) >= 24  # coloured, unlike the dimmed wheel
+
+        open_select_wheel(game)
+
+        # Textbox on rows 15-17 with "[SELECT]▶#Gear" on row 16.
+        box = tilemap_box(game, 0, 15, SCREEN_WIDTH, 3)
+        attrs = attrmap_box(game, 0, 15, SCREEN_WIDTH, 3)
+        assert box[1][1:5] == [SELECT_WHEEL_SELECT_1, SELECT_WHEEL_SELECT_2,
+                               SELECT_WHEEL_SELECT_3, CHAR_RIGHT_ARROW]
+        assert attrs[1][1:4] == [BOX_ATTR] * 3
+        assert attrs[1][4] == PAL_BG_TEXT
+        assert all(a == PAL_BG_TEXT for a in attrs[0] + attrs[2])
+        # The wheel's Down box still ends on row 14, above the hint box.
+        assert tilemap_box(game, 9, 14, 1, 1)[0][0] == SELECT_WHEEL_BORDER_T_ARROW
+
+        # The wheel loaded the standard textbox frame; the Pokégear must get it too.
+        frame_tl = 0x8000 + 0xBA * 16  # "┌"
+        frame_gfx = bytes(game.gb.memory[0, frame_tl:frame_tl + 6 * 16])
+        game.gb.tick(1, True)
+        dimmed_corner = game.gb.screen.image.getpixel((0, 0))[:3]
+        assert dimmed_corner != ow_corner
+
+        # Select fades the wheel out: the full-colour overworld never shows.
+        game.hook("PokeGear")
+        game.press("select", 2, 0)
+        for _ in range(40):
+            game.gb.tick(1, True)
+            corner = game.gb.screen.image.getpixel((0, 0))[:3]
+            assert corner in (dimmed_corner, (248, 248, 248)) or "PokeGear" in game.hits \
+                or max(corner) - min(corner) < 24, corner
+        game.tick(30)
+        assert "PokeGear" in game.hits
+        assert bytes(game.gb.memory[0, frame_tl:frame_tl + 6 * 16]) == frame_gfx
+
+        # B leaves the Pokégear straight back to the overworld.
+        game.until(lambda: game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT) == orig_tilemap,
+                   limit=600, button="b")
+        assert game.read("wPlayerState")[0] != PLAYER_BIKE
 
 
 def test_select_wheel_pauses_map_anims_so_down_slot_does_not_blink(town_state):
