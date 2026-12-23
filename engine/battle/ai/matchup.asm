@@ -6970,6 +6970,11 @@ MSim_T1Inflict:
 	ld a, [wPlayerScreens]
 	bit SCREENS_SAFEGUARD, a
 	jr nz, .none
+	; Serenity
+	xor a
+	ldh [hBattleTurn], a
+	newfarcall UserHasSerenity
+	jr c, .none
 	; Leaf Guard in the sun
 	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
 	jr c, .none

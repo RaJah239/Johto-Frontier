@@ -125,7 +125,7 @@ AI_LastTurn:
 	dbw EFFECT_POISON,       .Status
 	dbw EFFECT_PARALYZE,     .Status
 	dbw EFFECT_BURN,         .Status
-	dbw EFFECT_LEECH_SEED,   .LeechSeed
+	dbw EFFECT_LEECH_SEED,   .Status
 	db -1 ; end
 
 ; Each: carry if it would work.
@@ -166,25 +166,19 @@ AI_LastTurn:
 	ret
 
 .Status:
-	ld a, [wBattleMonStatus]
-	and a
-	ret nz
-	ld a, [wPlayerScreens]
-	bit SCREENS_SAFEGUARD, a
-	ret nz
-	; fallthrough
-.NoSubstitute:
-	ld a, [wPlayerSubStatus4]
-	bit SUBSTATUS_SUBSTITUTE, a
-	ret nz
+	; it lands (types, abilities and Substitute included)
+	ld hl, wEnemyMonMoves
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	ld de, wEnemyMoveStruct
+	newfarcall MSim_LoadMove
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	ld c, a
+	newfarcall MSim_T1Inflict
+	ret z ; (carry clear)
 	scf
 	ret
-
-.LeechSeed:
-	ld a, [wPlayerSubStatus4]
-	bit SUBSTATUS_LEECH_SEED, a
-	ret nz
-	jr .NoSubstitute
 
 AI_FreeLastingMove:
 ; Farcalled by AIChooseMove after AI_LastTurn. A move wins already: if its mon
@@ -471,8 +465,9 @@ AI_HazardRemoval:
 	ret
 
 .Remover:
-; c = slot: carry if it's Rapid Spin or Defog (with PP, not Disabled; Defog:
-; no Reflect, Light Screen or Safeguard of its own up). Preserves bc.
+; c = slot: carry if it's Rapid Spin or Defog (with PP, not Disabled; Rapid
+; Spin: the player's mon isn't immune; Defog: no Reflect,
+; Light Screen or Safeguard of its own up). Preserves bc.
 	push bc
 	ld b, 0
 	ld hl, wEnemyMonPP
@@ -492,7 +487,7 @@ AI_HazardRemoval:
 	ld a, b
 	call AI_LastTurn.MoveEffect
 	cp EFFECT_RAPID_SPIN
-	jr z, .yes
+	jr z, .spin
 	cp EFFECT_DEFOG
 	jr nz, .no
 	ld a, [wEnemyTauntCount]
@@ -501,6 +496,10 @@ AI_HazardRemoval:
 	ld a, [wEnemyScreens]
 	and (1 << SCREENS_REFLECT) | (1 << SCREENS_LIGHT_SCREEN) | (1 << SCREENS_SAFEGUARD)
 	jr nz, .no
+	jr .yes
+.spin
+	farcall EnemyMoveSlotHasNoEffect ; (into a Ghost: it clears nothing)
+	jr c, .no
 .yes
 	pop bc
 	scf

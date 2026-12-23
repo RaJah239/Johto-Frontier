@@ -651,3 +651,38 @@ def test_ai_faster_knockout_beats_healing_at_low_hp(battle):
         call_rom_routine(battle, "AI_Basic")
         return battle.read("wEnemyAIMoveScores")[0]
     assert (tackle(50), tackle(200)) == (0x32 - 3, 0x32 - 9)
+
+
+def lasting(game, move):
+    no_moves_but(game, ENEMY, move)
+    call_rom_routine(game, "AI_LastTurn.Lasting", bc=0)
+    return carry(game)
+
+
+@pytest.mark.parametrize("move, immune_type", [
+    ("TOXIC", "STEEL"), ("THUNDER_WAVE", "GROUND"), ("WILL_O_WISP", "FIRE"), ("LEECH_SEED", "GRASS")])
+def test_ai_lasting_status_must_land(battle, move, immune_type):
+    harmless_player(battle)
+    assert lasting(battle, move)
+    battle.write("wBattleMonType", bytes((type_id(immune_type),) * 2))
+    assert not lasting(battle, move)
+
+
+def test_ai_lasting_status_knows_serenity(battle):
+    harmless_player(battle)
+    battle.write("wBattleMonSpecies", [SPECIES["PIKACHU"]])
+    assert lasting(battle, "TOXIC")
+    give_ability(battle, "SerenityPokemon", SPECIES["PIKACHU"])
+    assert not lasting(battle, "TOXIC")
+
+
+def test_ai_does_not_count_on_rapid_spin_into_a_ghost(battle):
+    harmless_player(battle)
+    no_moves_but(battle, ENEMY, "RAPID_SPIN")
+
+    def clears():
+        call_rom_routine(battle, "AI_HazardRemoval.Remover", bc=0)
+        return carry(battle)
+    assert clears()
+    battle.write("wBattleMonType", bytes((type_id("GHOST"),) * 2))
+    assert not clears()
