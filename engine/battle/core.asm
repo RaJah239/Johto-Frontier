@@ -3478,14 +3478,23 @@ SendOutPlayerMon:
 
 NewBattleMonStatus:
 	xor a
-	ld [wLastPlayerCounterMove], a
-	ld [wLastEnemyCounterMove], a
-	ld [wLastPlayerMove], a
 	ld hl, wPlayerSubStatus1
 rept 4
 	ld [hli], a
 endr
 	ld [hl], a
+	ld [wPlayerTauntCount], a
+	ld hl, wEnemySubStatus5
+	res SUBSTATUS_CANT_RUN, [hl]
+	; fallthrough
+
+PassedBattleMonStatus:
+; What even Baton Pass doesn't pass (as for the enemy, it passes the substatus,
+; Taunt and being trapped).
+	xor a
+	ld [wLastPlayerCounterMove], a
+	ld [wLastEnemyCounterMove], a
+	ld [wLastPlayerMove], a
 	ld hl, wPlayerUsedMoves
 	ld [hli], a
 	ld [hli], a
@@ -3498,9 +3507,6 @@ endr
 	ld [wEnemyWrapCount], a
 	ld [wPlayerWrapCount], a
 	ld [wPlayerTurnsTaken], a
-	ld [wPlayerTauntCount], a
-	ld hl, wEnemySubStatus5
-	res SUBSTATUS_CANT_RUN, [hl]
 	ret
 
 BreakAttraction:
@@ -5076,7 +5082,8 @@ PassedBattleMonEntrance:
 	call AddBattleParticipant
 	call InitBattleMon
 	call SendOutMonText
-	call NewBattleMonStatus
+	; (ResetBatonPassStatus clears the substatus that isn't passed)
+	call PassedBattleMonStatus
 	call BreakAttraction
 	call SendOutPlayerMon
 	xor a ; FALSE

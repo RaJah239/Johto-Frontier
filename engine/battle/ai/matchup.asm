@@ -742,6 +742,9 @@ MSim_TryCandidate:
 .entry_kind
 	call MSim_UseContactKind
 .entry_hit
+	; (Baton Pass: the Substitute it was passed takes it)
+	call MSim_PlayerHitsSubstitute
+	jr c, .fight
 	ld a, [wMSimPlayerHit]
 	ld b, a
 	ld a, [wMSimPlayerHit + 1]
@@ -1462,23 +1465,40 @@ MSim_LoadCandidate:
 	ld a, BASE_STAT_LEVEL
 	ld bc, MSIM_SAVED_LEVELS_LENGTH
 	call ByteFill
-	; (Baton Pass: it gets the stat stages of the mon that's out)
 	ld a, [wAIBatonPass]
 	and a
 	jr z, .no_pass
+	; (Baton Pass: it gets the stat stages and substatus of the mon that's out,
+	; and its Taunt, but for what ResetBatonPassStatus clears)
 	ld hl, wMSimSavedLevels
 	ld de, wEnemyStatLevels
 	ld c, MSIM_SAVED_LEVELS_LENGTH
 	call MSim_FromSaveBank
+	ld hl, wMSimSavedSubStatus
+	ld de, wEnemySubStatus1
+	ld c, MSIM_SAVED_SUBSTATUS_LENGTH
+	call MSim_FromSaveBank
+	ld hl, wEnemySubStatus1
+	res SUBSTATUS_NIGHTMARE, [hl]
+	res SUBSTATUS_IN_LOVE, [hl]
+	ld hl, wEnemySubStatus5
+	res SUBSTATUS_TRANSFORMED, [hl]
+	res SUBSTATUS_ENCORED, [hl]
+	xor a
+	ld [wEnemyDisabledMove], a
+	jr .got_substatus
 .no_pass
-	; (nor is it Taunted or Disabled; a switch ends both sides' traps)
+	; (nor is it Taunted or Disabled)
 	ld hl, wEnemySubStatus1
 	xor a
 	ld [wEnemyTauntCount], a
-	ld [wPlayerWrapCount], a
-	ld [wEnemyWrapCount], a
 	ld bc, MSIM_SAVED_SUBSTATUS_LENGTH
 	call ByteFill
+.got_substatus
+	; (a switch ends both sides' traps)
+	xor a
+	ld [wPlayerWrapCount], a
+	ld [wEnemyWrapCount], a
 
 	; its entry ability (first: Neutralizing Gas can switch off Hazard Guard)
 	ld a, [wBattleWeather]
@@ -8321,7 +8341,8 @@ MSim_BatonPassWins:
 ; stage and a teammate that gets those stages wins the 1-on-1 (coming in to
 ; the player's hit when its mon is faster: the player hasn't moved yet). The
 ; Baton Pass switch-in pick (AI_MatchupPick with wAIBatonPass) counts the
-; stages too. Puts the mon that's out and the field back.
+; stages too, and both count the Substitute, Leech Seed... passed with them.
+; Puts the mon that's out and the field back.
 	ld hl, wEnemyStatLevels
 	ld c, MSIM_SAVED_LEVELS_LENGTH
 .raised

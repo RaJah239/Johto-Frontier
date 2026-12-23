@@ -30,6 +30,7 @@ Limit: the worst case may rise by 30 frames **in total** over the baseline (176.
 | Switch-ins and end of turn | 60.7 | 147.8 | stall v setup 6 |
 | Everything up to F72 | 60.8 | 147.9 | stall v setup 6 |
 | F73-F74 (Eviolite: item checked first) | 60.3 | 146.9 | stall v setup 6 |
+| F76-F77 (Baton Pass) | 60.3 | 146.9 | stall v setup 6 |
 
 The first figures committed (70.1 / 207.2) were wrong: the lab gave every mon the wrong types. The first two rows were measured
 again on their own ROMs after that was fixed.
@@ -128,6 +129,8 @@ turns or HP in common fights, L is rare or small. Many abilities have an empty s
 | F59 | `ai/matchup.asm` | Seedfall was credited through a Substitute | L | fixed |
 | F68 | `ai/matchup.asm` `MSim_Endures` | A simulated Focus Sash was never used up: it saved a healed mon again, and Unburden didn't go off | M | fixed |
 | F75 | `core.asm` `UseConfusionHealingItem` | A Bitter Berry (or a Miracleberry that only cures confusion) doesn't go through `ConsumeHeldItem`, so Harvest can't regrow it (latent: no mon has Harvest) | L | suspected |
+| F76 | `core.asm` `PassedBattleMonEntrance` | The player's Baton Pass passed the stat stages only; the enemy's also passes Substitute, Focus Energy, Leech Seed, Curse, confusion, Taunt, the bad-poison flag and being trapped (was D13; decided: the player's passes the same) | M | fixed |
+| F77 | `ai/matchup.asm` `MSim_LoadCandidate` | The AI's simulation of its own Baton Pass passed the stat stages only: no Substitute (nor its taking the hit on the way in), Leech Seed or Taunt | M | fixed |
 
 ### Decisions
 
@@ -163,9 +166,6 @@ boost; the strongest move is picked by damage alone.
 - D11: Transform works on a mon behind a Substitute (it fails in the main games). The AI never tries it there.
 - D12: Mist stops Intimidate and Sticky Web only if the last move used was a stat-lowering one (`CheckMist` reads a
   stale move effect).
-- D13: Baton Pass isn't the same for both sides. The player's mon passes stat stages only (`PassedBattleMonEntrance`
-  clears the rest); the enemy's also passes Substitute, Focus Energy, Leech Seed, confusion, Taunt and the bad-poison
-  flag.
 - D10: fleeing from wild mons still compares the plain Speeds.
 
 ## Rules

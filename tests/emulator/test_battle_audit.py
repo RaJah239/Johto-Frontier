@@ -1122,3 +1122,78 @@ def test_eviolite_raises_defense_by_half(lab, defense):
         lab.run("PlayerAttackDamage", turn=PLAYER)
         seen.append(lab.game.gb.register_file.C)  # Defense, as the damage formula gets it
     assert abs(seen[0] - seen[1]) <= 1, seen
+
+
+PASSED = {"SubStatus1": ("SUBSTATUS_CURSE",), "SubStatus3": ("SUBSTATUS_CONFUSED",),
+          "SubStatus4": ("SUBSTATUS_FOCUS_ENERGY", "SUBSTATUS_SUBSTITUTE", "SUBSTATUS_LEECH_SEED"), "SubStatus5": ("SUBSTATUS_TOXIC",)}
+NOT_PASSED = {"SubStatus1": ("SUBSTATUS_NIGHTMARE", "SUBSTATUS_IN_LOVE"), "SubStatus5": ("SUBSTATUS_ENCORED",)}
+
+
+def flag_byte(flags, var):
+    return bytes([sum(1 << battle_const(flag) for flag in flags.get(var, ()))])
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_baton_pass_passes_the_same_for_both_sides(lab, side):
+    lab.silence()
+    for name in ("SetUpBattlePartyMenu", "ForcePickSwitchMonInBattle", "LoadStandardMenuHeader", "CloseWindow",
+                 "ClearPalettes", "_LoadBattleFontsHPBar", "GetSGBLayout", "SetDefaultBGPAndOBP", "SendOutMonText",
+                 "SendOutPlayerMon", "SlideBattlePicOut", "ShowBattleTextEnemySentOut"):
+        lab.patch(name, b"\xc9")
+    # (it leaves the enemy's turn set)
+    lab.patch("ShowSetEnemyMonAndSendOutAnimation", bytes([0x3E, 1, 0xE0, lab.game.symbol("hBattleTurn")[1] & 0xFF, 0xC9]))
+    who, mon_name = (("Player", "Battle"), ("Enemy", "Enemy"))[side]
+    team = [Mon("PIKACHU", "BATON_PASS"), Mon("SNORLAX", "TACKLE")]
+    lab.setup(*((team, [PLAIN]) if side == PLAYER else ([PLAIN], team)), wCurPartyMon=1)
+    stages = bytes([9, 8, 7, 6, 7, 7, 8])
+    lab.game.write_raw(f"w{who}StatLevels", stages)
+    for n in range(1, 6):
+        var = f"SubStatus{n}"
+        lab.game.write_raw(f"w{who}{var}", bytes([flag_byte(PASSED, var)[0] | flag_byte(NOT_PASSED, var)[0]]))
+    counts = {"SubstituteHP": 40, "TauntCount": 3, "ConfuseCount": 2, "ToxicCount": 4}
+    for name, value in counts.items():
+        lab.game.write_raw(f"w{who}{name}", bytes([value]))
+    lab.run("BattleCommand_BatonPass", turn=side)
+    assert lab.game.read_species(f"w{mon_name}MonSpecies") == SPECIES["SNORLAX"]
+    assert lab.game.read_raw(f"w{who}StatLevels", 7) == stages
+    for n in range(1, 6):
+        assert lab.game.read_raw(f"w{who}SubStatus{n}", 1) == flag_byte(PASSED, f"SubStatus{n}"), n
+    assert {name: lab.game.read_raw(f"w{who}{name}", 1)[0] for name in counts} == counts
+
+
+def test_the_players_ordinary_switch_still_clears_everything(lab):
+    lab.setup([PLAIN], [PLAIN], wPlayerTauntCount=3)
+    lab.game.write_raw("wPlayerSubStatus1", b"\xff" * 5)
+    lab.game.write_raw("wEnemySubStatus5", flag_byte({"x": ("SUBSTATUS_CANT_RUN",)}, "x"))
+    lab.run("NewBattleMonStatus")
+    assert lab.game.read_raw("wPlayerSubStatus1", 5) == bytes(5)
+    assert lab.game.read_raw("wPlayerTauntCount", 1) == lab.game.read_raw("wEnemySubStatus5", 1) == b"\0"
+
+
+@pytest.mark.parametrize("passing", [0, 1])
+def test_a_simulated_baton_pass_passes_what_the_engine_does(lab, passing):
+    lab.setup([PLAIN], [PLAIN, Mon("SNORLAX", "TACKLE")], wEnemyTauntCount=3, wAIBatonPass=passing)
+    lab.run("MSim_SaveField")
+    lab.game.write_raw("wMSimSavedLevels", b"\7" * 7)
+    lab.game.write_raw("wMSimSavedSubStatus", bytes(
+        flag_byte(PASSED, f"SubStatus{n}")[0] | flag_byte(NOT_PASSED, f"SubStatus{n}")[0] for n in range(1, 6)) + b"\1")
+    lab.run("MSim_LoadCandidate", bc=0x100)
+    expected = b"".join(flag_byte(PASSED, f"SubStatus{n}") for n in range(1, 6)) if passing else bytes(5)
+    assert lab.game.read_raw("wEnemySubStatus1", 6) == expected + b"\0"
+    assert lab.game.read_raw("wEnemyTauntCount", 1) == (b"\3" if passing else b"\0")
+
+
+def test_a_passed_substitute_takes_the_hit_as_the_mon_comes_in(lab):
+    def lost(substitute):
+        lab.setup([Mon("MACHAMP", "BODY_SLAM")], [PLAIN, Mon("SNORLAX", "BODY_SLAM")], wAIBatonPass=1,
+                  wMSimMode=1, wEnemySubstituteHP=1)
+        lab.run("MSim_SaveField")
+        lab.game.write_raw("wMSimSavedLevels", b"\7" * 7)
+        lab.game.write_raw("wMSimSavedSubStatus", bytes([0, 0, 0, flag_byte(PASSED, "SubStatus4")[0] & (
+            1 << battle_const("SUBSTATUS_SUBSTITUTE")) if substitute else 0, 0, 0]))
+        lab.patch("MSim_RunBest", b"\xc9")  # (only the way in)
+        lab.patch("MSim_TryResetFirst", b"\xa7\xc9")
+        lab.run("MSim_TryCandidate", bc=0x100)
+        return lab.word("wEnemyMonHP") - lab.word("wMSimEnemyHP")
+    assert lost(False) > 0
+    assert lost(True) == 0
