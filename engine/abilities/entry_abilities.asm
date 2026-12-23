@@ -379,7 +379,7 @@ EntryNGCancel:
 NeutralizingGasEntryText: db "@"
 
 SetEntryWeather:
-; Set weather a for 255 turns. Return z if that weather was already up (or
+; Set weather a permanently. Return z if that weather was already up (or
 ; Neutralizing Gas suppresses the ability).
 	ld hl, wBattleWeather
 	cp [hl]
@@ -393,7 +393,7 @@ SetEntryWeather:
 .set
 	pop af
 	ld [hl], a
-	ld a, 255
+	ld a, WEATHER_PERMANENT
 	ld [wWeatherCount], a
 	ret ; nz
 

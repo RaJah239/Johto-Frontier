@@ -442,6 +442,9 @@ HandleWeather:
 	ret z
 
 	ld hl, wWeatherCount
+	ld a, [hl]
+	inc a ; WEATHER_PERMANENT: ability weather never counts down
+	jr z, .continues
 	dec [hl]
 	jr nz, .continues
 

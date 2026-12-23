@@ -176,12 +176,12 @@ def test_weather_shard_kept_when_that_weather_is_already_up(town_state):
     with Game() as game:
         begin(game, town_state, moves=(PROTECT,), pp=(5,))
         game.write("wBattleWeather", bytes((WEATHER_SUN,)))
-        game.write("wWeatherCount", b"\xff")
+        game.write("wWeatherCount", b"\x07")
         game.write("wBattleMonItem", bytes((SUN_SHARD,)))
         game.write("wPartyMon1Item", bytes((SUN_SHARD,)))
         take_turn(game)
-        # only the normal end-of-turn tick: the shard did not reset it to 8
-        assert game.read("wWeatherCount") == b"\xfe"
+        # only the normal end-of-turn tick: the shard did not reset it
+        assert game.read("wWeatherCount") == b"\x06"
         assert game.read("wBattleMonItem") == bytes((SUN_SHARD,))
         assert game.read("wPartyMon1Item") == bytes((SUN_SHARD,))
         assert game.read("wBattleMonItem") == bytes((SUN_SHARD,))

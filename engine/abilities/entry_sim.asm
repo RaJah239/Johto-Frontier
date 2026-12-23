@@ -441,7 +441,7 @@ MSim_EntryAbilities:
 	ret z ; already up: its turns stay as they are
 	ld a, b
 	ld [wBattleWeather], a
-	ld a, 255
+	ld a, WEATHER_PERMANENT
 	ld [wWeatherCount], a
 	ret
 
@@ -742,7 +742,7 @@ MSim_PlayerEntryAbilities::
 	ret z ; already up: its turns stay as they are
 	ld a, b
 	ld [wBattleWeather], a
-	ld a, 255
+	ld a, WEATHER_PERMANENT
 	ld [wWeatherCount], a
 	ret
 

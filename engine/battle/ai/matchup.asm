@@ -4359,7 +4359,10 @@ MSim_EndOfTurn:
 	ld a, [hl]
 	and a
 	jr z, .leftovers
+	inc a ; WEATHER_PERMANENT: never counts down
+	jr z, .weather_up
 	dec [hl]
+.weather_up
 	ld a, [wBattleWeather]
 	cp WEATHER_SANDSTORM
 	jr nz, .leftovers

@@ -452,8 +452,8 @@ FieldWeather:
 	cp WEATHER_NONE
 	jr nz, .doWeather
 
-	; set weather and count to 255 turns
-	ld a, 255
+	; set field weather permanently
+	ld a, WEATHER_PERMANENT
 	ld [wWeatherCount], a
 	ld a, [wFieldWeather]
 	cp WEATHER_SNOW + 1

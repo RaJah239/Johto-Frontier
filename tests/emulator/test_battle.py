@@ -360,15 +360,16 @@ def test_sand_stream_on_enemy_entry(town_state):
         assert game.read("wBattleWeather") == b"\x03"  # SANDSTORM
         assert game.read("wWeatherCount") == b"\xff"
 
-        # Entry weather persists through the first completed battle turn, then
-        # its turn counter advances instead of immediately expiring.
+        # Ability weather is permanent: turn ends never count it down.
         game.hook("HandleWeather")
+        game.hits.discard("BattleMenu")
         game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
         game.press("a", MENU_PRESS_FRAMES, 30)  # first move
         game.until(lambda: "HandleWeather" in game.hits
-                   and game.read("wWeatherCount") == b"\xfe",
+                   and "BattleMenu" in game.hits,
                    limit=5000, button="a")
         assert game.read("wBattleWeather") == b"\x03"
+        assert game.read("wWeatherCount") == b"\xff"
 
 
 def test_swift_swim_changes_move_order_in_rain(town_state):
