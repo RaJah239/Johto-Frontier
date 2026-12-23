@@ -83,6 +83,9 @@ PartyMenuCanChooseFollower:
 	ld a, [wLinkMode]
 	and a
 	ret nz
+	ld a, [wCopyEnemyParty]
+	and a
+	ret nz
 	ld a, [wPartyMenuActionText]
 	and a
 	ret
@@ -199,6 +202,10 @@ PlacePartyMenuFollowerIcon:
 	dec c
 	jr nz, .clear
 
+	; Factory rentals and copied teams aren't the player's own party.
+	ld a, [wCopyEnemyParty]
+	and a
+	ret nz
 	ld a, [wSelectedFollower]
 	and a
 	ret z
