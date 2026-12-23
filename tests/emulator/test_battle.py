@@ -2580,3 +2580,20 @@ def test_ai_player_damage_counts_multi_hit_moves(town_state, move, hits):
         call_rom_routine(game, "AIPlayerDamageCalc")
         assert single > 0
         assert int.from_bytes(game.read("wCurDamage", 2), "big") == single * hits
+
+
+def test_trainer_ai_stays_in_at_low_accuracy_when_it_can_ko(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleMode", b"\x02")  # trainer AI
+        game.write("wEnemyAccLevel", b"\x05")  # -2 Accuracy
+        game.write("wEnemyMonMoves", [TACKLE, 0, 0, 0])
+        game.write("wEnemyMonPP", b"\x10\x00\x00\x00")
+        game.write("wBattleMonType", bytes((NORMAL, NORMAL)))
+        game.write("wBattleMonItem", b"\x00")
+        game.write("wLastPlayerMove", b"\x00")
+        game.write("wBattleMonHP", b"\x00\x01")  # its Tackle still KOs
+        game.write("wEnemyIsSwitching", b"\x00")
+        call_rom_routine(game, "AI_Smart_Switch")
+        assert game.read("wEnemyIsSwitching") == b"\x00"
