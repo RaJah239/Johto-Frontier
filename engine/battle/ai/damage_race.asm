@@ -140,7 +140,8 @@ DamageRace_GetUsableMoves:
 
 DamageRace_LoadMove:
 ; Copy move a into the move struct at de.
-; Returns z to skip it: no power, Explosion, or a two-turn (Solar Beam) move.
+; Returns z to skip it: no power, Explosion, or Solar Beam with a turn to
+; charge.
 	push de
 	call AILoadMoveStruct
 	pop hl
@@ -153,7 +154,7 @@ DamageRace_LoadMove:
 	ld a, b
 	cp EFFECT_EXPLOSION
 	ret z
-	cp EFFECT_SOLARBEAM
+	newfarcall MSim_SkipsCharge
 	ret z
 	or 1 ; nz
 	ret

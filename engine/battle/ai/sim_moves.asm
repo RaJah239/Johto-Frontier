@@ -1188,6 +1188,38 @@ MSim_TwoTurnDamage::
 	rr [hl]
 	ret
 
+MSim_SkipsCharge::
+; (newfarcall) a = the effect of the move in the struct hl points into. z if
+; it's Solar Beam and has to charge first: not in the sun, nor charged.
+; Preserves a, bc, de, hl.
+	cp EFFECT_SOLARBEAM
+	jr nz, .usable
+	push af
+	ld a, [wBattleWeather]
+	cp WEATHER_SUN
+	jr z, .usable_pop
+	assert LOW(wPlayerMoveStruct) != LOW(wEnemyMoveStruct)
+	ld a, l
+	cp LOW(wPlayerMoveStruct + MOVE_POWER)
+	ld a, [wPlayerSubStatus3]
+	jr z, .got_side
+	ld a, [wEnemySubStatus3]
+.got_side
+	bit SUBSTATUS_CHARGED, a
+	jr nz, .usable_pop
+	pop af
+	cp a ; z
+	ret
+.usable_pop
+	pop af
+.usable
+	push bc
+	ld b, a
+	or 1 ; nz
+	ld a, b
+	pop bc
+	ret
+
 MSim_SideMoveDisabled::
 ; (newfarcall) z if move c of side wMSimSide's mon is Disabled. Preserves bc,
 ; de, hl.

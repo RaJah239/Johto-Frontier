@@ -467,3 +467,17 @@ def test_ai_dig_is_no_knock_out_this_turn(battle):
         no_moves_but(battle, ENEMY, move)
         call_rom_routine(battle, "CanAIKO")
         assert carry(battle) == ko, move
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("sun, charged, counted", [(0, 0, False), (1, 0, True), (0, 1, True)])
+def test_sim_counts_solar_beam_when_it_fires_now(battle, side, sun, charged, counted):
+    level_fifty(battle)
+    battle.write("wDisabledMove", [0])
+    battle.write("wEnemyDisabledMove", [0])
+    no_moves_but(battle, side, "SPLASH", "SOLARBEAM")
+    battle.write(("wCurMoveNum", "wCurEnemyMoveNum")[side], [1])
+    battle.write("wBattleWeather", bytes((sun * const_value("constants/battle_constants.asm", "WEATHER_SUN"),)))
+    battle.write(("wPlayerSubStatus3", "wEnemySubStatus3")[side],
+                 bytes((charged << const_value("constants/battle_constants.asm", "SUBSTATUS_CHARGED"),)))
+    assert (sim_hits(battle)[side] > 0) == counted

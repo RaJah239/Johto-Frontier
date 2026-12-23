@@ -2033,12 +2033,12 @@ MSim_ComputePlayerHits:
 	ld hl, wBattleMonPP
 	ld b, NUM_MOVES
 	; locked into one move: Choice item / Encore, or a rampage (Outrage,
-	; Thrash) or Rollout in progress
+	; Thrash), a charged move or Rollout in progress
 	ld a, [wPlayerSubStatus5]
 	bit SUBSTATUS_ENCORED, a
 	jr nz, .player_locked
 	ld a, [wPlayerSubStatus3]
-	bit SUBSTATUS_RAMPAGE, a
+	and 1 << SUBSTATUS_RAMPAGE | 1 << SUBSTATUS_CHARGED
 	jr nz, .player_locked
 	ld a, [wPlayerSubStatus1]
 	bit SUBSTATUS_ROLLOUT, a
@@ -3009,7 +3009,7 @@ MSim_IsInFarList_Bank:
 
 MSim_LoadMove:
 ; Copy move a into the move struct at de. Return z to skip it: no power,
-; Explosion, or a two-turn (Solar Beam) move. Sets MSIM_DMG_CONSTANT_F for
+; Explosion, or Solar Beam with a turn to charge. Sets MSIM_DMG_CONSTANT_F for
 ; fixed-damage moves.
 	push de
 	push af
@@ -3027,7 +3027,7 @@ MSim_LoadMove:
 	ld a, b
 	cp EFFECT_EXPLOSION
 	ret z
-	cp EFFECT_SOLARBEAM
+	newfarcall MSim_SkipsCharge
 	ret z
 	push bc
 	ld hl, ConstantDamageEffects
