@@ -275,7 +275,7 @@ AI_Basic:
 	pop bc
 	pop de
 	pop hl
-	jmp c, .discourage
+	jr c, .discourage
 
 .check_power
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
@@ -291,15 +291,10 @@ AI_Basic:
 	jmp nz, .checkmove
 
 .calc_damage
-	ld a, 1
-	ldh [hBattleTurn], a
 	push hl
 	push de
 	push bc
-	callfar EnemyAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
-	call AI_ApplyDoubleHit
+	call AIDamageCalc
 ; damage - HP: no borrow means damage >= HP, a KO
 	ld a, [wBattleMonHP + 1]
 	ld c, a

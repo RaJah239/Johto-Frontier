@@ -287,3 +287,36 @@ def test_ai_respects_a_slower_players_avalanche(battle):
     plain = [estimate(battle, side, "AVALANCHE") for side in (PLAYER, ENEMY)]
     battle.write("wEnemyMonSpeed", b"\0\xc8")
     assert [estimate(battle, side, "AVALANCHE") for side in (PLAYER, ENEMY)] == [2 * plain[0], plain[1]]
+
+
+def no_moves_but(game, side, *names):
+    """That side's moves (all with PP)."""
+    mon = ("wBattleMon", "wEnemyMon")[side]
+    moves = [move_id(name) for name in names]
+    game.write(f"{mon}Moves", moves + [0] * (4 - len(moves)))
+    game.write(f"{mon}PP", [5] * 4)
+
+
+def test_ai_ko_checks_count_fixed_damage(battle):
+    level_fifty(battle)
+    no_moves_but(battle, ENEMY, "SEISMIC_TOSS")
+
+    def check(routine, hp):
+        set_hp(battle, "wBattleMon", hp, 400)
+        call_rom_routine(battle, routine)
+        return carry(battle)
+    assert [check("CanAIKO", hp) for hp in (50, 51)] == [True, False]
+    assert [check("CanAI2HKO", hp) for hp in (100, 101)] == [True, False]
+    no_moves_but(battle, ENEMY, "SUPER_FANG")
+    assert not check("CanAIKO", 100) and not check("CanAI2HKO", 100)
+
+
+@pytest.mark.parametrize("move", ["ROCK_BLAST", "TACKLE"])
+def test_ai_2hko_counts_multi_hits(battle, move):
+    level_fifty(battle)
+    no_moves_but(battle, ENEMY, move)
+    two_uses = 2 * estimate(battle, ENEMY, move) * 217 // 255
+    for hp, ko in ((two_uses, True), (two_uses + 1, False)):
+        set_hp(battle, "wBattleMon", hp, 999)
+        call_rom_routine(battle, "CanAI2HKO")
+        assert carry(battle) == ko, hp

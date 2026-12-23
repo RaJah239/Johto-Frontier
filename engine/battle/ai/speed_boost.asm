@@ -106,7 +106,7 @@ AI_UseSpeedBoostBeforeKO:
 AI_HasPriorityKO:
 ; Return carry and the move slot in c if the enemy has a usable damaging move
 ; with above-normal priority (GetMovePriority, e.g. ExtremeSpeed) that KOs
-; the player's mon even at its lowest damage roll (AI_MinRollKOsPlayer).
+; the player's mon even at its lowest damage roll (CanAIMoveKO).
 	ld c, 0 ; move slot
 .loop
 	ld a, c
@@ -151,12 +151,7 @@ AI_HasPriorityKO:
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jr z, .pop_next
-	ld a, 1
-	ldh [hBattleTurn], a
-	callfar EnemyAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
-	farcall AI_MinRollKOsPlayer
+	farcall CanAIMoveKO
 	jr c, .pop_yes
 .pop_next
 	pop bc

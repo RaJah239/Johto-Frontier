@@ -52,14 +52,25 @@ AI_MinRollKOsPlayer:
 ; player's mon (damage >= current HP). BattleCommand_DamageVariation
 ; multiplies damage by (85 percent + 1) to 100 percent, divided by 100 percent,
 ; so the lowest roll is wCurDamage * (85 percent + 1) / (100 percent).
-; Used by CanAIKO, so the AI only counts on KOs that are guaranteed.
+; Fixed damage doesn't vary. Used by CanAIKO, so the AI only counts on KOs
+; that are guaranteed.
 	xor a
 	ldh [hMultiplicand + 0], a
 	ld a, [wCurDamage]
 	ldh [hMultiplicand + 1], a
 	ld a, [wCurDamage + 1]
 	ldh [hMultiplicand + 2], a
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_SUPER_FANG
+	jr z, .fixed
+	cp EFFECT_STATIC_DAMAGE
+	jr z, .fixed
+	cp EFFECT_LEVEL_DAMAGE
 	ld a, 85 percent + 1
+	jr nz, .got_roll
+.fixed
+	ld a, 100 percent
+.got_roll
 	ldh [hMultiplier], a
 	call Multiply
 	ld a, 100 percent

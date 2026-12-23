@@ -3453,13 +3453,8 @@ AI_Smart_PriorityHit:
 	jmp nz, AIDiscourageMove
 
 ; greatly encourage this move if it will ko the player
-	ld a, 1
-	ldh [hBattleTurn], a
 	push hl
-	callfar EnemyAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
-	call AI_ApplyDoubleHit
+	call AIDamageCalc
 	pop hl
 	ld a, [wCurDamage + 1]
 	ld c, a

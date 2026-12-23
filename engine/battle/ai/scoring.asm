@@ -1109,15 +1109,10 @@ CanAIKO:
 CanAIMoveKO:
 ; carry if the damaging move in wEnemyMoveStruct KOs the player's pokemon
 ; on its lowest roll: only count KOs that are guaranteed
-	ld a, 1
-	ldh [hBattleTurn], a
 	push hl
 	push de
 	push bc
-	callfar EnemyAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
-	call AI_ApplyDoubleHit
+	call AIDamageCalc
 	farcall AI_MinRollKOsPlayer
 	jmp PopBCDEHL
 
@@ -1137,14 +1132,10 @@ CanAI2HKO:
 	and a
 	jr z, .loop_moves ; skip moves with 0 power
 
-	ld a, 1
-	ldh [hBattleTurn], a
 	push hl
 	push de
 	push bc
-	callfar EnemyAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
+	call AIDamageCalc
 ; double current damage
 	ld hl, wCurDamage + 1
 	ld a, [hld]
@@ -1161,6 +1152,11 @@ CanAI2HKO:
 	pop de
 	pop hl
 	jr nc, .loop_moves
+
+; Super Fang only halves what's left
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_SUPER_FANG
+	jr z, .loop_moves
 
 ; skip moves that can't be used on consecutive turns, except hyper beam
 	ld a, [wEnemyMonSpecies]
@@ -1202,14 +1198,10 @@ CanAI2HKOMaxHP:
 	and a
 	jr z, .loop_moves ; skip moves with 0 power
 
-	ld a, 1
-	ldh [hBattleTurn], a
 	push hl
 	push de
 	push bc
-	callfar EnemyAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
+	call AIDamageCalc
 ; double current damage
 	ld hl, wCurDamage + 1
 	ld a, [hld]
@@ -1233,6 +1225,11 @@ CanAI2HKOMaxHP:
 	pop de
 	pop hl
 	jr c, .loop_moves
+
+; Super Fang only halves what's left
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_SUPER_FANG
+	jr z, .loop_moves
 
 ; skip moves that can't be used on consecutive turns, except hyper beam
 	ld a, [wEnemyMonSpecies]
