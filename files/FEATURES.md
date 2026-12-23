@@ -27,6 +27,8 @@
 - Sped up saving significantly
 - Press Up and Start on Suicune running screen to bring up the option to delete save file
 - Select + B resets the game
+- 4 MB ROM with a real time clock (MBC30): emulators and flashcarts that can't run it show a message at startup
+- The Dueling Book in RaJa's house at the Battle Plaza holds 30 teams
 - Set time in PokéGear
 - "Set Time" added to the Main Menu
 - Display seconds in PokéGear and Main Menu
@@ -95,8 +97,6 @@
  - Pokepics of wild Pokémon show whether they're shiny, and the battle that follows matches the picture
  - The Shiny Ball, the Red Gyarados at Lake of Rage and the other forced shinies still work
  - Special trainers can have an all-shiny team
- - The Dueling Book holds 30 teams
- - 4 MB ROM with a real time clock (MBC30): emulators and flashcarts that can't run it show a message at startup
  - Dueling Book teams remember which Pokémon are shiny
  - Shiny Unown keep their letter
 
