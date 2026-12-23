@@ -721,3 +721,16 @@ def test_ai_speed_boost_before_a_ko_must_work(battle, move, block, picked):
         give_ability(battle, "ContraryPokemon", SPECIES["PIKACHU"])
     call_rom_routine(battle, "AI_UseSpeedBoostBeforeKO")
     assert (battle.read("wEnemyAIMoveScores", 2)[1] == 0xE0) == picked
+
+
+@pytest.mark.parametrize("hp, attack_level, held, wanted", [
+    (400, 7, "NO_ITEM", True), (400, 11, "NO_ITEM", True), (1, 7, "NO_ITEM", False), (400, 7, "CHOICE_BAND", False)])
+def test_ai_screens_need_a_safe_turn(battle, hp, attack_level, held, wanted):
+    harmless_player(battle)
+    no_moves_but(battle, PLAYER, "TACKLE")
+    battle.write("wBattleMonAttack", b"\0\x64")
+    battle.write("wBattleMonSpclAtk", b"\0\x0a")
+    battle.write("wEnemyAtkLevel", [attack_level])
+    battle.write("wEnemyMonItem", [item(held)])
+    set_hp(battle, "wEnemyMon", hp, 400)
+    assert (score(battle, "AI_Smart_Reflect", "REFLECT") < 0x32) == wanted

@@ -2344,8 +2344,21 @@ endr
 	inc [hl]
 	ret
 
+AI_ScreenIsSafe:
+; Carry if the enemy can afford the turn a screen takes: it isn't Choice
+; locked, and the player can't KO it first (Focus Sash or Sturdy: not
+; through them).
+	call DoesEnemyHaveChoiceItem
+	ccf
+	ret nc
+	call DoesEnemyHaveIntactFocusSashOrSturdy
+	ret c
+	call CanPlayerKO
+	ccf
+	ret
+
 AI_Smart_LightScreen:
-	call ShouldAIBoost
+	call AI_ScreenIsSafe
 	jmp nc, StandardDiscourage
 
 	; Light Clay extends screens and gives them priority
@@ -2361,7 +2374,7 @@ AI_Smart_LightScreen:
 	jmp StandardDiscourage
 
 AI_Smart_Reflect:
-	call ShouldAIBoost
+	call AI_ScreenIsSafe
 	jmp nc, StandardDiscourage
 
 	; Light Clay extends screens and gives them priority
