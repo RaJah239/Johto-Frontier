@@ -11,6 +11,10 @@ AIChooseMove:
 	and a
 	ret nz
 
+; Keep up with the player's habits (Protect, switching) every turn, also when
+; locked in, and before the layers read them.
+	farcall AI_UpdatePlayerHabits
+
 ; No use picking a move if there's no choice.
 	farcall CheckEnemyLockedIn
 	ret nz
@@ -127,7 +131,6 @@ AIChooseMove:
 	; never pick a move that can't affect the player while another works
 	; never pick a move that can't hit while another works, then play out
 	; each move with the 1-on-1 simulation (engine/battle/ai/matchup.asm)
-	farcall AI_UpdatePlayerHabits
 	farcall AI_MoveChoiceFinal
 	farcall AI_NotePlayerMatchup
 	; a doomed mon spends its last move on something that outlasts it

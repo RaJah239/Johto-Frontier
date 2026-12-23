@@ -2498,3 +2498,19 @@ def test_ai_sim_skips_unusable_move_slots(town_state, pp, disabled):
         hooks=[("AI_SimMoveChoice", level_scores), ("MSim_EvalSlot", on_eval)])
     assert slots and 1 not in slots, slots
     assert choice == TACKLE
+
+
+def test_ai_notes_player_protect_while_locked_in(town_state):
+    # Recharging (locked in), the AI still records that the player's mon
+    # protected itself last turn.
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleMode", b"\x02")
+        game.write("wLinkMode", b"\x00")
+        game.write_raw("wAIProtectMon", game.read_raw("wBattleMonSpecies"))
+        game.write("wAIProtectHist", b"\x00")
+        game.write("wPlayerProtectCount", b"\x01")
+        game.write("wEnemySubStatus4", bytes((1 << 5,)))  # SUBSTATUS_RECHARGE
+        call_rom_routine(game, "AIChooseMove")
+        assert game.read("wAIProtectHist") == b"\x01"
