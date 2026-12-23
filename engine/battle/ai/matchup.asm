@@ -5712,12 +5712,14 @@ MSim_BoostUseful:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+.changes ; (hl)
 	ld de, wEnemyStatLevels
 	ld c, NUM_BATTLE_STATS
 .loop
 	ld a, [hli]
-	and a
-	jr z, .next
+	dec a
+	add a
+	jr c, .next ; 0 or lowered (Curse's Speed)
 	ld a, [de]
 	cp MAX_STAT_LEVEL
 	ret c
@@ -5745,6 +5747,10 @@ MSim_RaiseBoost:
 	jr c, .got_level
 	ld a, MAX_STAT_LEVEL
 .got_level
+	and a
+	jr nz, .in_range
+	inc a ; (at -6 already)
+.in_range
 	ld [de], a
 	inc de
 	inc hl
@@ -5969,26 +5975,42 @@ MSim_PlayerBoostThreat:
 
 MSim_FindBoost:
 ; Carry and hl = the stat changes (Atk, Def, Spe, SpA, SpD) of the enemy
-; mon's first usable boosting move.
+; mon's first usable boosting move (MSim_FirstBoost).
 ; (none with Contrary: they would lower its stats)
 	ld a, [wEnemyMonSpecies]
 	newfarcall IsContrarySpecies
 	ccf
 	ret nc
+	; nor when it can't use status moves, or is locked into a move
+	newfarcall MSim_StatusMovesBlocked
+	ccf
+	ret nc
+	ld a, [wEnemySubStatus5]
+	and 1 << SUBSTATUS_ENCORED
+	ret nz ; (carry clear)
+	xor a
 	ld hl, wEnemyMonMoves
 	ld de, wEnemyMonPP
+	; fallthrough
+
+MSim_FirstBoost:
+; a = side, hl = its mon's moves, de = their PP. Carry and hl = the stat
+; changes of its first usable boosting move: the first that raises an
+; attacking stat, if any.
+	ld [wMSimSide], a
+	xor a
+	ld [wCurDamage], a ; (free scratch: the first defensive one)
 	ld b, NUM_MOVES
 .loop
 	ld a, [hli]
 	and a
-	ret z ; (carry clear)
+	jr z, .none
 	ld c, a
 	ld a, [de]
 	inc de
 	and PP_MASK
 	jr z, .next
-	ld a, [wEnemyDisabledMove]
-	cp c
+	newfarcall MSim_SideMoveDisabled
 	jr z, .next
 	push hl
 	push de
@@ -5996,31 +6018,63 @@ MSim_FindBoost:
 	ld a, c
 	newfarcall MoveData_GetEffect
 	ld c, a
-	ld hl, MSim_BoostEffects
-.find
-	ld a, [hli]
-	cp -1
-	jr z, .not_boost
-	cp c
-	jr z, .found
-	ld de, NUM_BATTLE_STATS
-	add hl, de
-	jr .find
-.found
+	call MSim_BoostEntry
 	pop bc
 	pop de
-	pop de ; (hl stays the table entry)
-	scf
-	ret
-.not_boost
-	pop bc
-	pop de
+	jr nc, .next_pop
+	push hl
+	ld a, [hli] ; Attack
+	inc hl
+	inc hl
+	or [hl] ; Sp. Atk
+	pop hl
+	jr nz, .found
+	ld a, [wCurDamage]
+	and a
+	jr nz, .next_pop
+	ld a, h
+	ld [wCurDamage], a
+	ld a, l
+	ld [wCurDamage + 1], a
+.next_pop
 	pop hl
 .next
 	dec b
 	jr nz, .loop
-	and a
+.none
+	ld a, [wCurDamage + 1]
+	ld l, a
+	ld a, [wCurDamage]
+	ld h, a
+	add $ff ; carry if there's one
 	ret
+.found
+	pop de ; (hl stays the table entry)
+	scf
+	ret
+
+MSim_BoostEntry:
+; c = the effect of a move of side wMSimSide's mon. Carry and hl = its stat
+; changes in MSim_BoostEffects if it's a boosting move (a Ghost's Curse
+; isn't).
+	ld a, c
+	cp EFFECT_CURSE
+	jr nz, .find_effect
+	newfarcall MSim_SideIsGhost
+	ccf
+	ret nc
+.find_effect
+	ld hl, MSim_BoostEffects
+.find
+	ld a, [hli]
+	cp -1
+	ret z ; (no carry)
+	cp c
+	scf
+	ret z
+	ld de, NUM_BATTLE_STATS
+	add hl, de
+	jr .find
 
 MSim_BoostEffects:
 ; effect, then stat stage changes: Attack, Defense, Speed, Sp. Atk, Sp. Def
@@ -6035,6 +6089,10 @@ MSim_BoostEffects:
 	db EFFECT_GROWTH,       1, 0, 0, 1, 0
 	db EFFECT_MYSTIC_DANCE, 0, 0, 1, 1, 0
 	db EFFECT_FURY_DRIVE,   1, 0, 1, 1, 0
+	db EFFECT_CURSE,        1, 1, -1, 0, 0
+	db EFFECT_BARRIER,      0, 1, 0, 0, 1
+	db EFFECT_DEFENSE_UP,   0, 1, 0, 0, 0 ; Harden
+	db EFFECT_DEFENSE_CURL, 0, 1, 0, 0, 0
 	db -1
 
 ; ===== Move choice by simulation =====
@@ -6479,6 +6537,8 @@ MSim_EvalSlotFree:
 	jmp .run
 
 .non_damaging
+	newfarcall MSim_StatusMovesBlocked
+	jmp c, .not_simulated
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_BATON_PASS
 	jr nz, .not_baton_pass
@@ -6495,17 +6555,10 @@ MSim_EvalSlotFree:
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	ld c, a
 	; boosting move
-	ld hl, MSim_BoostEffects
-.find_boost
-	ld a, [hli]
-	cp -1
-	jr z, .not_boost
-	cp c
-	jr z, .boost
-	ld de, NUM_BATTLE_STATS
-	add hl, de
-	jr .find_boost
-.boost
+	xor a
+	ld [wMSimSide], a
+	call MSim_BoostEntry
+	jr nc, .not_boost
 	ld a, [wMSimMode]
 	bit MSIM_MODE_SETUP_F, a
 	jmp z, .not_simulated ; (2nd pass)
@@ -6515,23 +6568,9 @@ MSim_EvalSlotFree:
 	jmp c, .not_simulated
 	; a boost that raises nothing (its stats are all maxed) isn't played out
 	push hl
-	ld de, wEnemyStatLevels
-	ld b, NUM_BATTLE_STATS
-.useful
-	ld a, [hli]
-	and a
-	jr z, .useful_next
-	ld a, [de]
-	cp MAX_STAT_LEVEL
-	jr c, .is_useful
-.useful_next
-	inc de
-	dec b
-	jr nz, .useful
+	call MSim_BoostUseful.changes
 	pop hl
-	jmp .not_simulated
-.is_useful
-	pop hl
+	jmp nc, .not_simulated
 	push hl
 	call MSim_SaveStart
 	pop hl

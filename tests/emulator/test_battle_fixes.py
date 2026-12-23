@@ -496,3 +496,42 @@ def test_sim_attacker_kind_is_its_best_moves(battle, routine, side):
         call_rom_routine(battle, "MSim_ComputeHits")
         call_rom_routine(battle, routine)
         assert battle.gb.register_file.A == special
+
+
+def boost_found(game, side):
+    """The stat changes the simulation sets that side's mon up with, or None."""
+    call_rom_routine(game, ("MSim_PlayerSetupFind", "MSim_FindBoost")[side])
+    if not carry(game):
+        return None
+    bank = game.symbol("MSim_BoostEffects")[0]
+    pointer = game.gb.register_file.HL
+    return [(value + 128) % 256 - 128 for value in game.gb.memory[bank, pointer:pointer + 5]]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_sim_finds_every_kind_of_boosting_move(battle, side):
+    level_fifty(battle)
+    battle.write("wDisabledMove", [0])
+    battle.write("wEnemyDisabledMove", [0])
+    own = ("wBattleMon", "wEnemyMon")[side]
+    for moves, changes in ((("CURSE",), [1, 1, -1, 0, 0]), (("BARRIER",), [0, 1, 0, 0, 1]),
+                           (("HARDEN", "SWORDS_DANCE"), [2, 0, 0, 0, 0]),
+                           (("TACKLE", "HARDEN"), [0, 1, 0, 0, 0]), (("TACKLE",), None)):
+        no_moves_but(battle, side, *moves)
+        assert boost_found(battle, side) == changes, moves
+    battle.write(f"{own}Type", bytes((type_id("GHOST"),) * 2))
+    no_moves_but(battle, side, "CURSE")
+    assert boost_found(battle, side) is None
+
+
+@pytest.mark.parametrize("name, value", [("wEnemyTauntCount", 2), ("wEnemyMonItem", "ASSAULT_VEST"),
+                                         ("wEnemySubStatus5", 0x10)])
+def test_sim_does_not_set_up_when_it_cannot(battle, name, value):
+    level_fifty(battle)
+    battle.write("wEnemyDisabledMove", [0])
+    no_moves_but(battle, ENEMY, "SWORDS_DANCE", "TACKLE")
+    assert boost_found(battle, ENEMY)
+    if name == "wEnemySubStatus5":
+        value = 1 << const_value("constants/battle_constants.asm", "SUBSTATUS_ENCORED")
+    battle.write(name, [item(value) if isinstance(value, str) else value])
+    assert boost_found(battle, ENEMY) is None

@@ -1241,6 +1241,37 @@ MSim_StoreBestCategory::
 	set MSIM_E_SPECIAL_F, [hl]
 	ret
 
+MSim_StatusMovesBlocked::
+; (newfarcall) Carry if the enemy's mon can't use status moves: Taunted, or
+; holding an Assault Vest.
+	ld a, [wEnemyMonItem]
+	cp ASSAULT_VEST
+	scf
+	ret z
+	ld a, [wEnemyTauntCount]
+	add $ff ; carry if it isn't 0
+	ret
+
+MSim_SideIsGhost::
+; (newfarcall) Carry if side wMSimSide's mon is a Ghost type. Preserves bc, de.
+	ld hl, wEnemyMonType1
+	ld a, [wMSimSide]
+	and a
+	jr z, .got_types
+	ld hl, wBattleMonType1
+.got_types
+	ld a, [hli]
+	cp GHOST
+	jr z, .yes
+	ld a, [hl]
+	cp GHOST
+	jr z, .yes
+	and a
+	ret
+.yes
+	scf
+	ret
+
 MSim_SideMoveDisabled::
 ; (newfarcall) z if move c of side wMSimSide's mon is Disabled. Preserves bc,
 ; de, hl.

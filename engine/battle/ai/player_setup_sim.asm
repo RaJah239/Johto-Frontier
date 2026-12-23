@@ -137,7 +137,7 @@ MSim_PlayerSetupTurn:
 
 MSim_PlayerSetupFind:
 ; Carry and wMSimPlayerBoostPtr = the stat changes of the player's mon's
-; first boosting move with PP left (MSim_BoostEffects), if it can set up: not
+; first usable boosting move (MSim_FirstBoost), if it can set up: not
 ; Taunted, Encored (or Choice-locked), in a rampage, Rollout or a charging
 ; move, asleep past this turn, or Contrary; and the enemy's mon doesn't have
 ; Unaware (it ignores the boosts).
@@ -168,52 +168,14 @@ MSim_PlayerSetupFind:
 
 	ld hl, wBattleMonMoves
 	ld de, wBattleMonPP
-	ld b, NUM_MOVES
-.loop
-	ld a, [hli]
-	and a
-	jr z, .no
-	ld c, a
-	ld a, [de]
-	inc de
-	and PP_MASK
-	jr z, .next
-	ld a, [wDisabledMove]
-	cp c
-	jr z, .next
-	push hl
-	push de
-	push bc
-	ld a, c
-	newfarcall MoveData_GetEffect
-	ld c, a
-	ld hl, MSim_BoostEffects
-.find
-	ld a, [hli]
-	cp -1
-	jr z, .not_boost
-	cp c
-	jr z, .found
-	ld de, NUM_BATTLE_STATS
-	add hl, de
-	jr .find
-.found
+	ld a, MSIM_SIDE_PLAYER
+	call MSim_FirstBoost
+	ret nc
 	ld a, l
 	ld [wMSimPlayerBoostPtr], a
 	ld a, h
 	ld [wMSimPlayerBoostPtr + 1], a
-	pop bc
-	pop de
-	pop hl
-	scf
-	ret
-.not_boost
-	pop bc
-	pop de
-	pop hl
-.next
-	dec b
-	jr nz, .loop
+	ret ; (carry)
 .no
 	and a
 	ret
