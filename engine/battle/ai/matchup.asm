@@ -6080,6 +6080,8 @@ AI_SimMoveChoice:
 .find_min
 	call .slot
 	jr z, .min_done
+	call .unusable
+	jr c, .next_min
 	ld a, [hl]
 	cp d
 	jr nc, .next_min
@@ -6124,6 +6126,8 @@ AI_SimMoveChoice:
 .eval_loop
 	call .slot
 	jr z, .evaluated
+	call .unusable
+	jr c, .eval_next
 	ld a, [hl]
 	cp d
 	jr nc, .eval_next
@@ -6286,6 +6290,28 @@ AI_SimMoveChoice:
 	ld a, [hl]
 	ld hl, wEnemyAIMoveScores
 	add hl, bc
+	and a
+	ret
+
+.unusable
+; c = slot: carry if it's out of PP or disabled (can't win: it can't be
+; picked). Preserves bc, hl.
+	push hl
+	ld hl, wEnemyMonPP
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	pop hl
+	and PP_MASK
+	scf
+	ret z
+	ld a, [wEnemyDisableCount]
+	swap a
+	and $f
+	dec a ; disabled slot, or $ff
+	cp c
+	scf
+	ret z
 	and a
 	ret
 

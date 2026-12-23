@@ -2474,3 +2474,27 @@ def test_ai_heals_against_smeargle_too(town_state):
         game.write("wBattleMonMoves", [GROWL, 0, 0, 0])
         game.write("wBattleMonPP", b"\x10\x00\x00\x00")
     assert ai_layer_score(town_state, "AI_Smart_Heal", setup, move=RECOVER) == 0x2E
+
+
+@pytest.mark.parametrize("pp, disabled", [(0, False), (10, True)])
+def test_ai_sim_skips_unusable_move_slots(town_state, pp, disabled):
+    # Out of PP or disabled, a move can't be picked: the 1-on-1 sim mustn't
+    # play it out (a winner would score 1 and be chosen) even when every
+    # score is level.
+    slots = []
+
+    def on_choose(game):
+        game.write("wEnemyMonPP", bytes((10, pp, 0, 0)))
+        game.write("wEnemyDisableCount", b"\x25" if disabled else b"\x00")
+
+    def level_scores(game):
+        game.write("wEnemyAIMoveScores", b"\x14\x14\x50\x50")
+
+    def on_eval(game):
+        slots.append(game.gb.register_file.C)
+
+    choice, _ = trainer_ai_turn(
+        town_state, (TACKLE, STONE_EDGE), on_choose=on_choose,
+        hooks=[("AI_SimMoveChoice", level_scores), ("MSim_EvalSlot", on_eval)])
+    assert slots and 1 not in slots, slots
+    assert choice == TACKLE
