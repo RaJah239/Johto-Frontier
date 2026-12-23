@@ -293,17 +293,10 @@ MSim_PlayerBoost:
 	; its hits: Attack for a physical attacker, else Sp. Atk
 	push hl
 	push bc
-	ld a, [wBattleMonSpclAtk]
-	ld d, a
-	ld a, [wBattleMonSpclAtk + 1]
-	ld e, a
-	ld a, [wBattleMonAttack + 1]
-	sub e
-	ld a, [wBattleMonAttack]
-	sbc d
+	call MSim_PlayerHitsSpecial
 	ld a, [hl] ; Attack
 	ld de, wPlayerAtkLevel
-	jr nc, .got_offense
+	jr z, .got_offense
 	inc hl
 	inc hl
 	inc hl
@@ -327,18 +320,11 @@ MSim_PlayerBoost:
 	; the enemy's hits on it: Defense against a physical attacker, else Sp. Def
 	push hl
 	push bc
-	ld a, [wEnemyMonSpclAtk]
-	ld d, a
-	ld a, [wEnemyMonSpclAtk + 1]
-	ld e, a
-	ld a, [wEnemyMonAttack + 1]
-	sub e
-	ld a, [wEnemyMonAttack]
-	sbc d
 	inc hl
+	call MSim_EnemyHitsSpecial
 	ld a, [hl] ; Defense
 	ld de, wPlayerDefLevel
-	jr nc, .got_defense
+	jr z, .got_defense
 	inc hl
 	inc hl
 	inc hl

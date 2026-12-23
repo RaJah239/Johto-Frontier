@@ -481,3 +481,18 @@ def test_sim_counts_solar_beam_when_it_fires_now(battle, side, sun, charged, cou
     battle.write(("wPlayerSubStatus3", "wEnemySubStatus3")[side],
                  bytes((charged << const_value("constants/battle_constants.asm", "SUBSTATUS_CHARGED"),)))
     assert (sim_hits(battle)[side] > 0) == counted
+
+
+@pytest.mark.parametrize("routine, side", [("MSim_PlayerHitsSpecial", PLAYER), ("MSim_EnemyHitsSpecial", ENEMY)])
+def test_sim_attacker_kind_is_its_best_moves(battle, routine, side):
+    level_fifty(battle)
+    battle.write("wDisabledMove", [0])
+    battle.write("wEnemyDisabledMove", [0])
+    own = ("wBattleMon", "wEnemyMon")[side]
+    for high, move, special in (("Attack", "SURF", 1), ("SpclAtk", "EARTHQUAKE", 0)):
+        for stat in ("Attack", "SpclAtk"):
+            battle.write(f"{own}{stat}", (120 if stat == high else 100).to_bytes(2, "big"))
+        no_moves_but(battle, side, move)
+        call_rom_routine(battle, "MSim_ComputeHits")
+        call_rom_routine(battle, routine)
+        assert battle.gb.register_file.A == special

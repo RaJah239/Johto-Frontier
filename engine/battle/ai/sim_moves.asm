@@ -1220,6 +1220,27 @@ MSim_SkipsCharge::
 	pop bc
 	ret
 
+MSim_StoreBestCategory::
+; (newfarcall, MSim_KeepBest: a new strongest move for side wMSimSide)
+; wMSimDrainRates = whether it's special.
+	ld a, [wMSimSide]
+	cp MSIM_E_BEST_DRAIN_F
+	ld hl, wMSimDrainRates
+	jr z, .enemy
+	res MSIM_P_SPECIAL_F, [hl]
+	ld a, [wPlayerMoveStruct + MOVE_TYPE]
+	cp SPECIAL
+	ret c
+	set MSIM_P_SPECIAL_F, [hl]
+	ret
+.enemy
+	res MSIM_E_SPECIAL_F, [hl]
+	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+	cp SPECIAL
+	ret c
+	set MSIM_E_SPECIAL_F, [hl]
+	ret
+
 MSim_SideMoveDisabled::
 ; (newfarcall) z if move c of side wMSimSide's mon is Disabled. Preserves bc,
 ; de, hl.

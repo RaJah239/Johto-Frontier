@@ -154,6 +154,11 @@ DEF MSIM_TRAP_PLAYER_MASK EQU %00111000
 ; wMSimDrainRates: each side's best move heals 3/4 rather than 1/2.
 DEF MSIM_E_DRAIN_KISS_F   EQU MSIM_E_BEST_DRAIN_F
 DEF MSIM_P_DRAIN_KISS_F   EQU MSIM_P_BEST_DRAIN_F
+; and whether each side's best move is special
+DEF MSIM_E_SPECIAL_F      EQU 0
+DEF MSIM_P_SPECIAL_F      EQU 1
+	assert MSIM_E_SPECIAL_F != MSIM_E_DRAIN_KISS_F && MSIM_E_SPECIAL_F != MSIM_P_DRAIN_KISS_F
+	assert MSIM_P_SPECIAL_F != MSIM_E_DRAIN_KISS_F && MSIM_P_SPECIAL_F != MSIM_P_DRAIN_KISS_F
 
 DEF MSIM_SIDE_ENEMY  EQU 0
 DEF MSIM_SIDE_PLAYER EQU 1
@@ -2491,6 +2496,7 @@ MSim_KeepBest:
 	ld hl, wMSimDrainRates
 	ld a, [wMSimSide]
 	call MSim_SetFlagCarry
+	newfarcall MSim_StoreBestCategory
 	ld a, [wMSimSide]
 	cp MSIM_E_BEST_DRAIN_F
 	ld a, MSIM_C_E_BEST
@@ -4891,7 +4897,7 @@ MSim_TurnEndOrbs:
 	ld hl, wMSimInflict
 	set MSIM_INF_BRN_F, [hl]
 .hits
-	; physical hits only (by its higher attacking stat)
+	; physical hits only (by its best move)
 	ld a, c
 	and a
 	jr nz, .player_special
@@ -8042,20 +8048,12 @@ MSim_ApplyT1Field:
 	ret
 
 MSim_PlayerHitsSpecial:
-; a = 1 if the player's mon hits with special moves (its Sp. Atk is above its
-; Attack), else 0 (as MSim_PlayerBoost). Preserves bc, de.
-	push de
-	ld a, [wBattleMonSpclAtk]
-	ld d, a
-	ld a, [wBattleMonSpclAtk + 1]
-	ld e, a
-	ld a, [wBattleMonAttack + 1]
-	sub e
-	ld a, [wBattleMonAttack]
-	sbc d
-	pop de
-	ld a, 0
-	rla
+; a = 1 (nz) if the player's mon's best move is special, else 0 (z).
+; Preserves bc, de, hl.
+	ld a, [wMSimDrainRates]
+	and 1 << MSIM_P_SPECIAL_F
+	ret z
+	ld a, 1
 	ret
 
 MSim_ScalePlayerHits:
@@ -8306,20 +8304,12 @@ MSim_ApplyStatDrop:
 	ret
 
 MSim_EnemyHitsSpecial:
-; a = 1 if the enemy's mon hits with special moves (its Sp. Atk is above its
-; Attack), else 0. Preserves bc, de.
-	push de
-	ld a, [wEnemyMonSpclAtk]
-	ld d, a
-	ld a, [wEnemyMonSpclAtk + 1]
-	ld e, a
-	ld a, [wEnemyMonAttack + 1]
-	sub e
-	ld a, [wEnemyMonAttack]
-	sbc d
-	pop de
-	ld a, 0
-	rla
+; a = 1 (nz) if the enemy's mon's best move is special, else 0 (z).
+; Preserves bc, de, hl.
+	ld a, [wMSimDrainRates]
+	and 1 << MSIM_E_SPECIAL_F
+	ret z
+	ld a, 1
 	ret
 
 MSim_ScaleEnemyHits:
