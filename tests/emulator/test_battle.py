@@ -2628,6 +2628,7 @@ def test_ai_paralyze_not_prioritised_over_a_ko(town_state):
         set_hp(game, "wBattleMon", 1, 100)
         tw = move_id("THUNDER_WAVE")
         game.write("wEnemyMonMoves", [tw, TACKLE, 0, 0])
+        game.write("wEnemyMonPP", b"\x05\x05\x00\x00")  # the KO check skips moves without PP
         call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(tw))
         call_rom_routine(game, "AI_Smart_Paralyze", hl=game.symbol("wEnemyAIMoveScores")[1])
         assert game.read("wEnemyAIMoveScores")[0] > 0x32 - 20
