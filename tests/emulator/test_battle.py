@@ -2652,3 +2652,23 @@ def test_choice_lock_neither_counts_down_nor_says_encore_ended(town_state, pp, l
         assert bool(game.read("wEnemySubStatus5")[0] & 1 << 4) == locked
         assert game.read("wEnemyEncoreCount") == b"\xff"
         assert not texts
+
+
+@pytest.mark.parametrize("enemy_type, can_encourage", [(NORMAL, False), (0x05, True)])  # ROCK
+def test_ai_sandstorm_chip_only_favours_a_sand_immune_user(town_state, enemy_type, can_encourage):
+    rock = const_value("constants/type_constants.asm", "ROCK")
+    if enemy_type != NORMAL:
+        enemy_type = rock
+    scores = set()
+    for seed in (b"\x12\x34\x56\x78", b"\x9a\xbc\xde\xf1", b"\x01\x02\x03\x05",
+                 b"\x77\x31\x0c\xe9", b"\xfe\x10\x45\x2b", b"\x3c\x99\xa7\x64"):
+        def setup(game, seed=seed):
+            safe_to_boost(game)
+            game.write_raw("hRandomState", seed)
+            game.write("wBattleWeather", b"\x00")
+            game.write("wEnemyMonType", bytes((enemy_type, enemy_type)))
+            game.write("wBattleMonType", bytes((NORMAL, NORMAL)))
+            set_hp(game, "wBattleMon", 100, 100)
+            set_hp(game, "wEnemyMon", 100, 100)
+        scores.add(ai_layer_score(town_state, "AI_Smart_Sandstorm", setup))
+    assert (min(scores) < 0x32) == can_encourage, scores

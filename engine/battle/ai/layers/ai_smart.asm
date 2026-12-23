@@ -3932,7 +3932,7 @@ AI_Smart_Sandstorm:
 ; don't use if already sandy
 	ld a, [wBattleWeather]
 	cp WEATHER_SANDSTORM
-	jr z, .discourage
+	jmp z, .discourage
 
 ; Overcoat (or Ultimate) takes no Sandstorm damage: only use it if we benefit
 	ld a, [wBattleMonSpecies]
@@ -3944,7 +3944,7 @@ AI_Smart_Sandstorm:
 .no_overcoat
 ; don't use if choice locked
 	call DoesEnemyHaveChoiceItem
-	jr c, .discourage
+	jmp c, .discourage
 
 ; even if we benefit from weather, don't use if we will be koed
 	call DoesEnemyHaveIntactFocusSashOrSturdy
@@ -4006,6 +4006,24 @@ AI_Smart_Sandstorm:
 	call AICheckPlayerHalfHP
 	jr nc, .discourage
 
+; the chip damage only favors us if we don't take it too
+	ld a, [wEnemyMonType1]
+	push hl
+	ld hl, .SandstormImmuneTypes
+	call IsInByteArray
+	pop hl
+	jr c, .we_are_immune
+	ld a, [wEnemyMonType2]
+	push hl
+	ld hl, .SandstormImmuneTypes
+	call IsInByteArray
+	pop hl
+	jr c, .we_are_immune
+	ld a, [wEnemyMonSpecies]
+	newfarcall IsSandImmuneSpecies
+	ret nc
+
+.we_are_immune
 ; 50% chance to encourage this move otherwise.
 	call AI_50_50
 	ret c
