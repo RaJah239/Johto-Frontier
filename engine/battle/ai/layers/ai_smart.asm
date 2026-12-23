@@ -2071,7 +2071,7 @@ AI_Smart_Heal:
 	; If evasion boosted (+2 or more), be more willing to heal
 	ld a, [wEnemyEvaLevel]
 	cp BASE_STAT_LEVEL + 2
-	jmp nc, .heal_below_half_max_HP
+	jr nc, .heal_below_half_max_HP
 
 	; Rest needs special handling
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
