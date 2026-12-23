@@ -1,5 +1,13 @@
 BattleCommand_ClearHazards:
 ; clear all hazards
+	ldh a, [hBattleTurn]
+	and a
+	ld a, [wPlayerScreens]
+	jr z, .got_screens
+	ld a, [wEnemyScreens]
+.got_screens
+	and 1 << SCREENS_SPIKES | 1 << SCREENS_STEALTH_ROCK | 1 << SCREENS_TOXIC_SPIKES | 1 << SCREENS_STICKY_WEB
+	push af ; nz: hazards on the user's side
     ld hl, wPlayerScreens
     res SCREENS_SPIKES, [hl]
 	res SCREENS_STEALTH_ROCK, [hl]
@@ -20,23 +28,16 @@ BattleCommand_ClearHazards:
 	call StdBattleTextbox
 
 .not_leeched
-	ld hl, wPlayerScreens
+	pop af
+	ld hl, BlewSpikesText
+	call nz, StdBattleTextbox
+
 	ld de, wPlayerWrapCount
 	ldh a, [hBattleTurn]
 	and a
-	jr z, .got_screens_wrap
-	ld hl, wEnemyScreens
+	jr z, .got_wrap
 	ld de, wEnemyWrapCount
-.got_screens_wrap
-	bit SCREENS_SPIKES, [hl]
-	jr z, .no_spikes
-	res SCREENS_SPIKES, [hl]
-	ld hl, BlewSpikesText
-	push de
-	call StdBattleTextbox
-	pop de
-.no_spikes
-
+.got_wrap
 	ld a, [de]
 	and a
 	ret z

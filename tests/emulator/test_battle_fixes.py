@@ -168,3 +168,15 @@ def test_magic_guard_stops_trap_damage(battle, guard, hurt):
     call_rom_routine(battle, "HandleWrap.do_it")
     assert battle.read("wPlayerWrapCount") == b"\x02"
     assert bool(subtracted) == hurt
+
+
+@pytest.mark.parametrize("own, foe, texts", [(0x20, 0, 1), (0x01, 0x01, 1), (0, 0x01, 0), (0, 0, 0)])
+def test_rapid_spin_says_when_hazards_go(battle, own, foe, texts):
+    stub(battle, "StdBattleTextbox")
+    shown = []
+    battle.gb.hook_register(*battle.symbol("StdBattleTextbox"), lambda _: shown.append(1), None)
+    battle.write("wPlayerScreens", bytes((own | 0x10, foe)))
+    battle.write("wPlayerWrapCount", b"\0")
+    call_rom_routine(battle, "BattleCommand_ClearHazards")
+    assert len(shown) == texts
+    assert battle.read("wPlayerScreens", 2) == b"\x10\0"
