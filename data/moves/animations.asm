@@ -1212,6 +1212,7 @@ BattleAnim_EnergyBall:
 	anim_obj BATTLE_ANIM_OBJ_ENERGY_BALL, 64, 92, $10
 	anim_wait 36
 	anim_sound 0, 1, SFX_EGG_BOMB
+	anim_setobjpal PAL_BATTLE_OB_RED, PAL_BTLCUSTOM_FIRE
 	anim_obj BATTLE_ANIM_OBJ_EXPLOSION2, 136, 56, $0
 	anim_wait 16
 	anim_ret
