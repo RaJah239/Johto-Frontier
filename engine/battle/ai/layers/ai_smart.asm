@@ -2905,7 +2905,7 @@ AI_Smart_Spite:
 	and a
 	jr nz, .usedmove
 
-	call AICompareSpeed
+	call DoesAIOutSpeedPlayer
 	jmp c, AIDiscourageMove
 
 	call AI_50_50
@@ -3508,7 +3508,7 @@ endr
 AI_Smart_Disable:
 ; 90% chance to discourage this move if player is faster than enemy
 ; (no chance to encourage.)
-	call AICompareSpeed
+	call DoesAIOutSpeedPlayer
 	jr nc, .discourage
 
 ; encourage this move if the player's last used move is in the list of useful moves
@@ -4257,7 +4257,7 @@ AI_Smart_Earthquake:
 	bit SUBSTATUS_UNDERGROUND, a
 	jr z, .could_dig
 
-	call AICompareSpeed
+	call DoesAIOutSpeedPlayer
 	ret nc
 	dec [hl]
 	dec [hl]
@@ -4267,7 +4267,7 @@ AI_Smart_Earthquake:
 	; Try to predict if the player will use Dig this turn.
 
 	; 50% chance to encourage this move if the enemy is slower than the player.
-	call AICompareSpeed
+	call DoesAIOutSpeedPlayer
 	ret c
 
 	call AI_50_50
@@ -4748,7 +4748,7 @@ AI_Smart_Gust:
 	bit SUBSTATUS_FLYING, a
 	jr z, .couldFly
 
-	call AICompareSpeed
+	call DoesAIOutSpeedPlayer
 	ret nc
 
 	dec [hl]
@@ -4759,7 +4759,7 @@ AI_Smart_Gust:
 .couldFly
 
 ; 50% chance to encourage this move if the enemy is slower than the player.
-	call AICompareSpeed
+	call DoesAIOutSpeedPlayer
 	ret c
 	call AI_50_50
 	ret c

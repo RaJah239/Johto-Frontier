@@ -115,21 +115,6 @@ AI_ApplyDoubleHit:
 
 INCLUDE "data/battle/ai/constant_damage_effects.asm"
 
-AICompareSpeed:
-; Return carry if enemy is faster than player.
-
-	push bc
-	ld a, [wEnemyMonSpeed + 1]
-	ld b, a
-	ld a, [wBattleMonSpeed + 1]
-	cp b
-	ld a, [wEnemyMonSpeed]
-	ld b, a
-	ld a, [wBattleMonSpeed]
-	sbc b
-	pop bc
-	ret
-
 AICheckPlayerMaxHP:
 	push hl
 	push de

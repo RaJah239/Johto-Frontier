@@ -2338,3 +2338,17 @@ def test_ai_speed_check_ties(town_state, trick_room, enemy_speed, faster):
         game.write("wEnemyMonSpeed", enemy_speed.to_bytes(2, "big"))
         call_rom_routine(game, "DoesAIOutSpeedPlayer")
         assert bool(game.gb.register_file.F & 0x10) == faster
+
+
+@pytest.mark.parametrize("trick_room, discouraged", [(0, True), (3, False)])
+def test_ai_spite_speed_check_follows_trick_room(town_state, trick_room, discouraged):
+    # Spite with no last move to drain: the enemy moving first wastes it, and
+    # under Trick Room the faster enemy moves second.
+    def setup(game):
+        game.write("wLastPlayerCounterMove", [0])
+        game.write("wBattleWeather", b"\x00")
+        game.write("wTrickRoomCount", bytes((trick_room,)))
+        game.write("wBattleMonSpeed", (10).to_bytes(2, "big"))
+        game.write("wEnemyMonSpeed", (200).to_bytes(2, "big"))
+    score = ai_layer_score(town_state, "AI_Smart_Spite", setup)
+    assert (score >= 0x32 + 20) == discouraged, score
