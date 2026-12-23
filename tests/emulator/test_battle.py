@@ -2191,3 +2191,19 @@ def test_ai_swagger_scored_as_confusion(town_state, physical, item, score):
         physical_player(game, physical)
     assert ai_layer_score(town_state, "AI_Smart_Swagger", setup,
                           move=move_id("SWAGGER")) == score
+
+
+@pytest.mark.parametrize("player_atk, player_def, score", [
+    (9, 7, 0x32),    # the player's Attack is boosted: keep raising Defense
+    (7, 9, 0x38),    # only its Defense is: stop at +2
+])
+def test_ai_defense_curl_at_plus_2_follows_players_attack(town_state, player_atk,
+                                                          player_def, score):
+    def setup(game):
+        safe_to_boost(game)
+        set_hp(game, "wEnemyMon", 100, 100)
+        game.write("wEnemyDefLevel", b"\x09")
+        game.write("wPlayerAtkLevel", bytes((player_atk,)))
+        game.write("wPlayerDefLevel", bytes((player_def,)))
+    assert ai_layer_score(town_state, "AI_Smart_LesserStatChange", setup,
+                          move=move_id("DEFENSE_CURL")) == score

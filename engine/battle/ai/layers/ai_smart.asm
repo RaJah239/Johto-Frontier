@@ -889,10 +889,11 @@ AI_Smart_LesserStatChange:
 	ret
 
 .check_defense
+; at +2 Defense, only go higher if the player is boosting its Attack
 	ld a, [wEnemyDefLevel]
 	cp BASE_STAT_LEVEL + 2
 	ret c
-	ld a, [wPlayerDefLevel]
+	ld a, [wPlayerAtkLevel]
 	cp BASE_STAT_LEVEL + 2
 	ret nc
 	jmp StandardDiscourage
