@@ -163,6 +163,26 @@ DEF MAGIC_BOUNCE_GOES_FIRST_F EQU 7 ; wEnemyGoesFirst, saved while it bounces a 
 ; wBattleMenuThinking (0: the AI is done)
 DEF BATTLE_MENU_THINK    EQU $01 ; it thinks once the menu is open
 DEF BATTLE_MENU_THINKING EQU $80 ; it's thinking (bit 7: VBlank0 checks it)
+DEF BATTLE_MENU_LIST_F   EQU 6   ; and the move list is open (VBlank0 checks this too)
+
+; wBattleMenuList (0: no prepared move list). Once the AI is done: 0, or the
+; open list's cursor (from 1) for MoveSelectionScreen.
+	const_def
+	const MOVE_LIST_READY_F ; prepared: Fight can open it while the AI thinks
+	const MOVE_LIST_DRAWN_F ; open, and drawn in wTilemap
+	const MOVE_LIST_ATTRS_F ; VBlank has to send the info box's attributes
+	const MOVE_LIST_SEND_F  ; VBlank has to send the cursor, info box and icons
+	const MOVE_LIST_FULL_F  ; and the rest of the list (it has just opened)
+
+; wMoveListIcons
+	const_def
+	const MOVE_LIST_ICONS_F
+	const MOVE_LIST_CONTACT_F
+
+DEF MOVE_LIST_INFO_WIDTH EQU 9
+DEF MOVE_LIST_INFO_SIZE  EQU MOVE_LIST_INFO_WIDTH * 4 ; (Battle Info on: 4 rows)
+DEF MOVE_LIST_NAME_WIDTH EQU 14
+DEF MOVE_LIST_SAVED_SIZE EQU 80
 
 DEF SEND_OUT_POPUP_BYTES EQU (NUM_SEND_OUT_POPUPS + 7) / 8 ; per side
 

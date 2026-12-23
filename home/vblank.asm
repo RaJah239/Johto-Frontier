@@ -126,13 +126,20 @@ VBlank0::
 
 	call UpdateJoypad
 
-	; the AI is thinking behind the open battle menu: move its cursor
+	; the AI is thinking behind the open battle menu: move its cursor,
+	; or the move list's
 	ld a, [wBattleMenuThinking]
 	add a ; BATTLE_MENU_THINKING?
 	jr nc, .not_thinking
+	add a ; BATTLE_MENU_LIST_F?
 	ld a, BANK(BattleMenuThinkingJoypad)
+	ld hl, BattleMenuThinkingJoypad
+	jr nc, .got_menu
+	ld a, BANK(MoveListThinkingJoypad)
+	ld hl, MoveListThinkingJoypad
+.got_menu
 	rst Bankswitch
-	call BattleMenuThinkingJoypad
+	call _hl_
 .not_thinking
 
 	ld a, BANK(_UpdateSound)

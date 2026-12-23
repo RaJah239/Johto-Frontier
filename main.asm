@@ -793,6 +793,10 @@ SECTION "Move Icons", ROMX
 INCLUDE "engine/gfx/move_icons.asm"
 
 
+SECTION "Thinking Move List", ROMX ; (after move_icons.asm: it uses its constants)
+INCLUDE "engine/battle/thinking_list.asm"
+
+
 SECTION "Status Icons", ROMX
 INCLUDE "engine/gfx/status_icons.asm"
 

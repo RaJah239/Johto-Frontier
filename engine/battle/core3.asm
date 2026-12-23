@@ -46,6 +46,7 @@ _MoveInfoBox:
 	call Textbox
 	farcall SetBattleMoveBoxPal ; keeps the Battle Tint off the box
 
+.contents ; (PrepareThinkingMoveList: no box, nothing sent to the screen)
 	ld a, [wPlayerDisableCount]
 	and a
 	jr z, .not_disabled

@@ -27,8 +27,21 @@ OpenTrainerBattleMenu:
 
 ResumeTrainerBattleMenu:
 ; The AI is done: LoadBattleMenu from here on, with the menu already open.
+; If Fight opened the move list meanwhile, that is the choice.
+	di ; (until VBlank has let go of the menu)
+	ld a, [wBattleMenuThinking]
+	bit BATTLE_MENU_LIST_F, a
+	jr nz, .move_list
+	xor a
+	ld [wBattleMenuList], a
 	farcall _ResumeBattleMenu
 	jr CommonBattleMenu.picked
+
+.move_list
+	farcall MoveListThinkingDone
+	ld a, 1 ; Fight
+	ld [wBattleMenuCursorPosition], a
+	jmp ExitMenu
 
 ContestBattleMenu:
 	ld hl, ContestBattleMenuHeader

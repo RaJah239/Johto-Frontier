@@ -3335,12 +3335,28 @@ SECTION "Sound Engine Backup", WRAMX[$d800], BANK [5]
 wSoundEngineBackup:: ds $1c0
 wSoundEngineBackupEnd::
 
-SECTION "Battle Evolution Backup", WRAMX, BANK[2]
+SECTION "Battle Evolution Backup", WRAMX, BANK[2], ALIGN[4]
 
+UNION
 ; Evolution and move learning both reuse wTempTilemap. Keep the battle's
 ; screen and current music separately; wSoundEngineBackup holds map music.
 wBattleEvolutionTilemap:: ds SCREEN_WIDTH * SCREEN_HEIGHT
 wBattleEvolutionMusic:: ds wMapMusic - wMusicPlaying
+NEXTU
+; The move list as prepared before the AI thinks (engine/battle/thinking_list.asm),
+; used only while the battle menu is open. The AI never uses this bank.
+wMoveListIconTiles:: ds NUM_MOVES * 6 tiles ; category, type (16-byte aligned for GDMA)
+wMoveListWeatherTiles:: ds 4 tiles
+wMoveListIconPals:: ds NUM_MOVES palettes
+wMoveListInfo:: ds NUM_MOVES * MOVE_LIST_INFO_SIZE ; the inside of each info box
+wMoveListNames:: ds NUM_MOVES * MOVE_LIST_NAME_WIDTH
+wMoveListIcons:: ds NUM_MOVES ; MOVE_LIST_ICONS_F, MOVE_LIST_CONTACT_F (0: "Disabled!")
+wMoveListWeatherPal:: db ; the weather sprites' palette ($ff: no sprites)
+wMoveListTint:: db ; not 0: the info box needs its own attributes
+wMoveListCount:: db
+wMoveListCursor:: db ; from 0
+wMoveListSaved:: ds MOVE_LIST_SAVED_SIZE ; what preparing the list overwrites
+ENDU
 
 
 SECTION "Attributes", WRAMX
@@ -3659,6 +3675,8 @@ SECTION "Battle Menu Thinking", WRAM0
 wBattleMenuThinking:: db
 ; the button pressed in the menu meanwhile (0: none), for when it's done
 wBattleMenuPress:: db
+; the move list Fight can open meanwhile (MOVE_LIST_*_F)
+wBattleMenuList:: db
 
 ; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
 SECTION "AI Teleport Plan", WRAM0

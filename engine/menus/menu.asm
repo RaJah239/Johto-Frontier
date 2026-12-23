@@ -73,6 +73,25 @@ BattleMenuThinkingPress:
 	jr .move
 
 .keep
+	cp A_BUTTON
+	jr nz, .store
+	; Fight: open the move list, if it's prepared (MoveListThinkingJoypad)
+	ld a, [wMenuCursorY]
+	ld b, a
+	ld a, [wMenuCursorX]
+	and b
+	dec a ; row 1, column 1?
+	ld a, [wBattleMenuList]
+	jr nz, .store_a
+	and a
+	jr z, .store_a
+	ld hl, wBattleMenuThinking
+	set BATTLE_MENU_LIST_F, [hl]
+	jmp PlayClickSFX
+
+.store_a
+	ld a, A_BUTTON
+.store
 	ld [wBattleMenuPress], a
 	bit A_BUTTON_F, a
 	ret z

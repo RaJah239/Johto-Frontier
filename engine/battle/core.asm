@@ -4657,6 +4657,7 @@ BattleMenu:
 	and a
 	jr z, .loop
 	; the AI thinks behind the open menu
+	farcall PrepareThinkingMoveList
 	farcall OpenTrainerBattleMenu
 	call AI_Think
 	farcall ResumeTrainerBattleMenu
@@ -4686,7 +4687,10 @@ BattleMenu:
 	ret c
 
 .next
-	ld a, $1
+	ld a, [wBattleMenuList]
+	and a
+	jr nz, BattleMenu_ThinkingFight
+	inc a
 	ldh [hBGMapMode], a
 	ld a, [wBattleMenuCursorPosition]
 	cp $1
@@ -4698,6 +4702,17 @@ BattleMenu:
 	cp $4
 	jmp z, BattleMenu_Run
 	jr .loop
+
+BattleMenu_ThinkingFight:
+; The move list is on screen already: MoveSelectionScreen draws the same one
+; over it, so nothing may be sent to the screen before that.
+	ld a, 1
+	ld [wCurrentBattleWindow], a
+	xor a
+	ld [wNumFleeAttempts], a
+	call LoadTempTilemapToTilemap
+	and a
+	ret
 
 BattleMenu_Fight:
 	ld a, 1
@@ -5232,6 +5247,14 @@ MoveSelectionScreen:
 	ld [w2DMenuFlags2], a
 	ld a, $10
 	ld [w2DMenuCursorOffsets], a
+	; from the list that was open while the AI thought: keep its cursor on screen
+	ld hl, wBattleMenuList
+	ld a, [hl]
+	ld [hl], 0
+	and a
+	jr z, .menu_loop
+	ld [wMenuCursorY], a
+	farcall Place2DMenuCursor
 .menu_loop
 	ld a, [wMoveSelectionMenuType]
 	and a

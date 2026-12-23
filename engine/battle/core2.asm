@@ -389,29 +389,8 @@ SetUpSelfDVs:
 	ret
 
 GetWeatherImage:
-	ld a, [wBattleWeather]
-	ld de, ClearWeatherImage
-	lb bc, PAL_BATTLE_OB_BLUE, 4
-	cp WEATHER_NONE
-	jr z, .done
-	ld de, RainWeatherImage
-	lb bc, PAL_BATTLE_OB_BLUE, 4
-	dec a
-	jr z, .done
-	ld de, SunWeatherImage
-	ld b, PAL_BATTLE_OB_YELLOW
-	dec a
-	jr z, .done
-	ld de, SandstormWeatherImage
-	ld b, PAL_BATTLE_OB_BROWN
-	dec a
-	jr z, .done
-	ld de, SnowWeatherImage
-	ld b, PAL_BATTLE_OB_BLUE
-	dec a
+	call GetWeatherImageGFX
 	ret nz
-	
-.done
 	push bc
 	ld b, BANK(WeatherImages) ; c = 4
 	ld hl, vTiles0
@@ -441,6 +420,31 @@ GetWeatherImage:
 	db $88, $14 ; y/x - bottom left
 	db $80, $1c ; y/x - top right
 	db $80, $14 ; y/x - top left
+
+GetWeatherImageGFX:
+; de = the weather's image (4 tiles in BANK(WeatherImages)), b = its palette,
+; c = 4. nz if there is none.
+	ld a, [wBattleWeather]
+	ld de, ClearWeatherImage
+	lb bc, PAL_BATTLE_OB_BLUE, 4
+	cp WEATHER_NONE
+	ret z
+	ld de, RainWeatherImage
+	lb bc, PAL_BATTLE_OB_BLUE, 4
+	dec a
+	ret z
+	ld de, SunWeatherImage
+	ld b, PAL_BATTLE_OB_YELLOW
+	dec a
+	ret z
+	ld de, SandstormWeatherImage
+	ld b, PAL_BATTLE_OB_BROWN
+	dec a
+	ret z
+	ld de, SnowWeatherImage
+	ld b, PAL_BATTLE_OB_BLUE
+	dec a
+	ret
 
 FieldWeather:
 	; is weather already set up
