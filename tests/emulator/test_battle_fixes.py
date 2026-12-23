@@ -638,3 +638,16 @@ def test_ai_trick_considers_both_items(battle, own, players, status, wanted):
     battle.write("wBattleMonItem", [item(players)])
     battle.write("wBattleMonStatus", [status])
     assert (score(battle, "AI_Smart_Trick", "TRICK") < 0x32) == wanted
+
+
+def test_ai_faster_knockout_beats_healing_at_low_hp(battle):
+    def tackle(speed):
+        harmless_player(battle)
+        no_moves_but(battle, ENEMY, "TACKLE", "RECOVER")
+        set_hp(battle, "wBattleMon", 1, 400)
+        set_hp(battle, "wEnemyMon", 50, 400)
+        battle.write("wEnemyMonSpeed", speed.to_bytes(2, "big"))
+        battle.write("wEnemyAIMoveScores", b"\x32" * 4)
+        call_rom_routine(battle, "AI_Basic")
+        return battle.read("wEnemyAIMoveScores")[0]
+    assert (tackle(50), tackle(200)) == (0x32 - 3, 0x32 - 9)

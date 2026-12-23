@@ -314,8 +314,11 @@ AI_Basic:
 	cp EFFECT_EXPLOSION
 	jr z, .explode_or_heal
 
-; At or below quarter HP, give a knockout the smaller bonus if we can heal.
+; At or below quarter HP, give a knockout the smaller bonus if we can heal
+; and the player moves first.
 	call AICheckEnemyQuarterHP
+	jr c, .check_accuracy
+	call DoesAIOutSpeedPlayer
 	jr c, .check_accuracy
 	push bc ; b counts the move slots left in the outer loop
 	ld b, EFFECT_HEAL
