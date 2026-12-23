@@ -2610,3 +2610,24 @@ def test_trainer_ai_keeps_speed_or_evasion_boosts_in(town_state, stat):
         game.write("wEnemyIsSwitching", b"\x00")
         call_rom_routine(game, "AI_Smart_Switch")
         assert game.read("wEnemyIsSwitching") == b"\x00"
+
+
+def test_ai_paralyze_not_prioritised_over_a_ko(town_state):
+    # Slower, but its Tackle KOs the player now: no big Thunder Wave bonus.
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        clear_player_guards(game)
+        game.write("wEnemyAIMoveScores", b"\x32\x32\x32\x32")
+        game.write("wBattleMonStatus", b"\x00")
+        game.write("wTrickRoomCount", b"\x00")
+        game.write("wBattleMonSpeed", b"\x00\xc8")
+        game.write("wEnemyMonSpeed", b"\x00\x0a")
+        game.write("wEnemyMonItem", b"\x00")
+        game.write("wBattleMonType", bytes((NORMAL, NORMAL)))
+        set_hp(game, "wBattleMon", 1, 100)
+        tw = move_id("THUNDER_WAVE")
+        game.write("wEnemyMonMoves", [tw, TACKLE, 0, 0])
+        call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(tw))
+        call_rom_routine(game, "AI_Smart_Paralyze", hl=game.symbol("wEnemyAIMoveScores")[1])
+        assert game.read("wEnemyAIMoveScores")[0] > 0x32 - 20

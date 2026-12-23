@@ -2584,6 +2584,9 @@ AI_Smart_Paralyze:
 	cpmove STUN_SPORE
 	jr nz, .not_tw_ss_slower
 .prioritize_tw_ss
+	; (not when an attack knocks it out now: that's worth more)
+	call CanAIKO
+	jr c, .not_tw_ss_slower
 	rept 20
 	dec [hl]
 	endr
