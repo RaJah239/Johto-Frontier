@@ -593,3 +593,14 @@ def test_ai_leaves_speed_alone_in_trick_room(battle, routine, move):
     battle.write("wEnemyMonSpeed", b"\0\xc8")
     battle.write("wTrickRoomCount", [3])
     assert score(battle, routine, move) > 0x32
+
+
+@pytest.mark.parametrize("routine, move, ability", [
+    ("AI_Smart_Sandstorm", "SANDSTORM", "SandRushPokemon_AI"), ("AI_Smart_RainDance", "RAIN_DANCE", "SwiftSwimPokemon_AI"),
+    ("AI_Smart_SunnyDay", "SUNNY_DAY", "ChlorophyllPokemon_AI")])
+def test_ai_sash_holder_does_not_help_the_player_with_weather(battle, routine, move, ability):
+    harmless_player(battle)
+    battle.write("wEnemyMonItem", [item("FOCUS_SASH")])
+    battle.write("wBattleMonSpecies", [SPECIES["PIKACHU"]])
+    give_ability(battle, ability, SPECIES["PIKACHU"])
+    assert score(battle, routine, move) > 0x32

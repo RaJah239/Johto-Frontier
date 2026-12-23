@@ -3946,13 +3946,13 @@ AI_Smart_Sandstorm:
 	call DoesEnemyHaveChoiceItem
 	jmp c, .discourage
 
-; even if we benefit from weather, don't use if we will be koed
-	call DoesEnemyHaveIntactFocusSashOrSturdy
-	jr c, .skipKOCheck
 ; not when the weather would help the player's mon (Sand Body, Sand Rush)
 	call AI_PlayerLikesSand
 	jr c, .discourage
 
+; even if we benefit from weather, don't use if we will be koed
+	call DoesEnemyHaveIntactFocusSashOrSturdy
+	jr c, .skipKOCheck
 	call CanPlayerKO
 	jr c, .discourage
 
@@ -4520,13 +4520,13 @@ AI_Smart_RainDance:
 	call DoesEnemyHaveChoiceItem
 	jr c, .discourage
 
-; even if we benefit from weather, don't use if we will be koed
-	call DoesEnemyHaveIntactFocusSashOrSturdy
-	jr c, .skipKOCheck
 ; not when the weather would help the player's mon (Rain Dish, Hydration, Swift Swim)
 	call AI_PlayerLikesRain
 	jr c, .discourage
 
+; even if we benefit from weather, don't use if we will be koed
+	call DoesEnemyHaveIntactFocusSashOrSturdy
+	jr c, .skipKOCheck
 	call CanPlayerKO
 	jr c, .discourage
 
@@ -4611,13 +4611,13 @@ AI_Smart_SunnyDay:
 	call DoesEnemyHaveChoiceItem
 	jr c, .discourage
 
-; even if we benefit from weather, don't use if we will be koed
-	call DoesEnemyHaveIntactFocusSashOrSturdy
-	jr c, .skipKOCheck
 ; not when the weather would help the player's mon (Photosynthesis, Chlorophyll)
 	call AI_PlayerLikesSun
 	jr c, .discourage
 
+; even if we benefit from weather, don't use if we will be koed
+	call DoesEnemyHaveIntactFocusSashOrSturdy
+	jr c, .skipKOCheck
 	call CanPlayerKO
 	jr c, .discourage
 
