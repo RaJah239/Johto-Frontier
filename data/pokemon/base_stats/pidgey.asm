@@ -1,4 +1,4 @@
-	base_species PIDGEY ; 36
+	base_species PIDGEY ; 38
 
 	db  40,  45,  40,  56,  35,  35 ; 251 BST
 	evs  0,   0,   0,   1,   0,   0

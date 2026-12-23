@@ -176,3 +176,130 @@ DratiniEggMoves:
 	dw DRAGON_PULSE
 	dw AQUA_JET
 	dw -1 ; end
+
+TreeckoEggMoves:
+	dw CRUNCH
+	dw PURSUIT
+	dw SCREECH
+	dw AGILITY
+	dw -1 ; end
+
+TorchicEggMoves:
+	dw COUNTER
+	dw ROCK_SLIDE
+	dw LOW_KICK
+	dw FIRE_SPIN
+	dw -1 ; end
+
+MudkipEggMoves:
+	dw MIRROR_COAT
+	dw STOMP
+	dw COUNTER
+	dw HAZE
+	dw DOUBLE_EDGE
+	dw -1 ; end
+
+RaltsEggMoves:
+	dw DESTINY_BOND
+	dw DISABLE
+	dw MEAN_LOOK
+	dw -1 ; end
+
+RowletEggMoves:
+	dw HAZE
+	dw CONFUSE_RAY
+	dw BATON_PASS
+	dw DEFOG
+	dw -1 ; end
+
+LittenEggMoves:
+	dw PURSUIT
+	dw NIGHT_SLASH
+	dw -1 ; end
+
+PopplioEggMoves:
+	dw CHARM
+	dw AQUA_JET
+	dw MIST
+	dw -1 ; end
+
+AronEggMoves:
+	dw BODY_SLAM
+	dw STOMP
+	dw STEALTH_ROCK
+	dw -1 ; end
+
+DuskullEggMoves:
+	dw DARK_PULSE
+	dw HAZE
+	dw -1 ; end
+
+BagonEggMoves:
+	dw HYDRO_PUMP
+	dw THRASH
+	dw DRAGON_RAGE
+	dw DEFENSE_CURL
+	dw FIRE_SPIN
+	dw -1 ; end
+
+BeldumEggMoves:
+	dw -1 ; end
+
+VulpixAEggMoves:
+	dw -1 ; end
+
+GrowlitheHEggMoves:
+	dw THRASH
+	dw -1 ; end
+
+DiglettAEggMoves:
+	dw THRASH
+	dw -1 ; end
+
+ElekidEggMoves:
+	dw KARATE_CHOP
+	dw BARRIER
+	dw -1 ; end
+
+MagbyEggMoves:
+	dw KARATE_CHOP
+	dw BARRIER
+	dw SCREECH
+	dw FOCUS_ENERGY
+	dw -1 ; end
+
+SmoochumEggMoves:
+	dw ICY_WIND
+	dw SING
+	dw -1 ; end
+
+ExeggcuteEggMoves:
+	dw ANCIENTPOWER
+	dw -1 ; end
+
+NidoranFEggMoves:
+	dw SUPERSONIC
+	dw DISABLE
+	dw FOCUS_ENERGY
+	dw CHARM
+	dw COUNTER
+	dw -1 ; end
+
+NidoranMEggMoves:
+	dw SUPERSONIC
+	dw DISABLE
+	dw CONFUSION
+	dw AMNESIA
+	dw COUNTER
+	dw -1 ; end
+
+CleffaEggMoves:
+	dw AMNESIA
+	dw SPLASH
+	dw SUBSTITUTE
+	dw -1 ; end
+
+PichuEggMoves:
+	dw ENCORE
+	dw FLAIL
+	dw -1 ; end

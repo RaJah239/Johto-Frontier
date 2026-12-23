@@ -3,7 +3,7 @@
 
 import pytest
 
-from harness import Game, NUM_POKEMON
+from harness import Game, NUM_POKEMON, SPECIES
 
 EVOLVE_STAT = 5
 
@@ -46,6 +46,33 @@ def evolutions(game):
             addr += 2
         evos[species] = targets
     return evos
+
+
+PORTED_EVOLUTIONS = [
+    ("TREECKO", "GROVYLE"), ("TORCHIC", "COMBUSKEN"), ("MUDKIP", "MARSHTOMP"), ("RALTS", "KIRLIA"),
+    ("ROWLET", "DARTRIX"), ("DARTRIX", "DECIDUEYE"), ("LITTEN", "TORRACAT"),
+    ("TORRACAT", "INCINEROAR"), ("POPPLIO", "BRIONNE"), ("BRIONNE", "PRIMARINA"),
+    ("ARON", "LAIRON"), ("LAIRON", "AGGRON"), ("DUSKULL", "DUSCLOPS"), ("BAGON", "SHELGON"),
+    ("SHELGON", "SALAMENCE"), ("BELDUM", "METANG"), ("METANG", "METAGROSS"),
+    ("VULPIX_A", "NINETALES_A"), ("VOLTORB_H", "ELECTRODE_H"), ("GROWLITHE_H", "ARCANINE_H"),
+    ("DIGLETT_A", "DUGTRIO_A"), ("ELEKID", "ELECTABUZZ"), ("ELECTABUZZ", "ELECTIVIRE"),
+    ("MAGBY", "MAGMAR"), ("SMOOCHUM", "JYNX"), ("EXEGGCUTE", "EXEGGUTOR"),
+    ("NIDORAN_F", "NIDORINA"), ("NIDORINA", "NIDOQUEEN"), ("NIDORAN_M", "NIDORINO"),
+    ("NIDORINO", "NIDOKING"), ("CLEFFA", "CLEFAIRY"), ("PICHU", "PIKACHU"),
+]
+
+
+@pytest.mark.parametrize("species,into", PORTED_EVOLUTIONS)
+def test_ported_evolutions(game, species, into):
+    assert SPECIES[into] in evolutions(game)[SPECIES[species]]
+
+
+def test_electivire_only_from_electabuzz(game):
+    # Electabuzz's EvosAttacks label used to share one placeholder block
+    # with many other species, so an evolution added there leaked to all of them
+    evos = evolutions(game)
+    pre = [s for s, targets in evos.items() if SPECIES["ELECTIVIRE"] in targets]
+    assert pre == [SPECIES["ELECTABUZZ"]]
 
 
 def test_get_pre_evolution(game):

@@ -12,6 +12,7 @@ AnimationPointers:
 	dw TogepiAnimation
 	dw TogeticAnimation
 	dw TogekissAnimation
+	dw PichuAnimation
 	dw PikachuAnimation
 	dw RaichuAnimation
 	dw EeveeAnimation
@@ -23,6 +24,7 @@ AnimationPointers:
 	dw SylveonAnimation
 	dw UmbreonAnimation
 	dw VaporeonAnimation
+	dw RaltsAnimation
 	dw KirliaAnimation
 	dw GardevoirAnimation
 	dw GalladeAnimation
@@ -143,6 +145,7 @@ AnimationPointers:
 	dw MrMimeAnimation
 	dw VulpixAnimation
 	dw NinetalesAnimation
+	dw VulpixAAnimation
 	dw NinetalesAAnimation
 	dw BulbasaurAnimation
 	dw IvysaurAnimation
@@ -152,6 +155,7 @@ AnimationPointers:
 	dw WeezingAnimation
 	dw GrimerAnimation
 	dw MukAnimation
+	dw MagbyAnimation
 	dw MagmarAnimation
 	dw MagmortarAnimation
 	dw SableyeAnimation
@@ -160,6 +164,7 @@ AnimationPointers:
 	dw CharizardAnimation
 	dw MiltankAnimation
 	dw TaurosAnimation
+	dw TorchicAnimation
 	dw CombuskenAnimation
 	dw BlazikenAnimation
 	dw LaprasAnimation
@@ -168,7 +173,10 @@ AnimationPointers:
 	dw StaryuAnimation
 	dw StarmieAnimation
 	dw VikavoltAnimation
+	dw ElekidAnimation
 	dw ElectabuzzAnimation
+	dw ElectivireAnimation
+	dw DuskullAnimation
 	dw DusclopsAnimation
 	dw DusknoirAnimation
 	dw MagnemiteAnimation
@@ -186,6 +194,7 @@ AnimationPointers:
 	dw KingdraAnimation
 	dw DhelmiseAnimation
 	dw DragalgeAnimation
+	dw CleffaAnimation
 	dw ClefairyAnimation
 	dw ClefableAnimation
 	dw SolrockAnimation
@@ -195,14 +204,17 @@ AnimationPointers:
 	dw BlastoiseAnimation
 	dw MurkrowAnimation
 	dw HonchkrowAnimation
+	dw MudkipAnimation
 	dw MarshtompAnimation
 	dw SwampertAnimation
 	dw JumpluffAnimation
 	dw SnoverAnimation
 	dw AbomasnowAnimation
+	dw TreeckoAnimation
 	dw GrovyleAnimation
 	dw SceptileAnimation
 	dw DelibirdAnimation
+	dw SmoochumAnimation
 	dw JynxAnimation
 	dw SnoruntAnimation
 	dw GlalieAnimation
@@ -220,14 +232,37 @@ AnimationPointers:
 	dw TorterraAnimation
 	dw ChandelureAnimation
 	dw MimikyuAnimation
+	dw DiglettAAnimation
 	dw DugtrioAAnimation
+	dw VoltorbHAnimation
+	dw ElectrodeHAnimation
+	dw GrowlitheHAnimation
+	dw ArcanineHAnimation
+	dw ExeggcuteAnimation
+	dw ExeggutorAnimation
+	dw NidoranFAnimation
+	dw NidorinaAnimation
+	dw NidoqueenAnimation
+	dw NidoranMAnimation
+	dw NidorinoAnimation
+	dw NidokingAnimation
 	dw LucarioAnimation
+	dw AronAnimation
+	dw LaironAnimation
 	dw AggronAnimation
 	dw AegislashAnimation
 	dw MisdreavusAnimation
 	dw MismagiusAnimation
 	dw ChanseyAnimation
 	dw BlisseyAnimation
+	dw RowletAnimation
+	dw DartrixAnimation
+	dw DecidueyeAnimation
+	dw LittenAnimation
+	dw TorracatAnimation
+	dw IncineroarAnimation
+	dw PopplioAnimation
+	dw BrionneAnimation
 	dw PrimarinaAnimation
 	dw ExploudAnimation
 	dw SnorlaxAnimation
@@ -238,7 +273,11 @@ AnimationPointers:
 	dw LarvitarAnimation
 	dw PupitarAnimation
 	dw TyranitarAnimation
+	dw BagonAnimation
+	dw ShelgonAnimation
 	dw SalamenceAnimation
+	dw BeldumAnimation
+	dw MetangAnimation
 	dw MetagrossAnimation
 	dw HydreigonAnimation
 	dw GoodraAnimation
@@ -267,6 +306,11 @@ AnimationPointers:
 	dw EnteiAnimation
 	dw SuicuneAnimation
 	dw HoOhAnimation
+	dw LatiasAnimation
+	dw LatiosAnimation
+	dw KyogreAnimation
+	dw GroudonAnimation
+	dw RayquazaAnimation
 	dw UnownAnimation
 	dw NownAnimation
 	dw JirachiAnimation

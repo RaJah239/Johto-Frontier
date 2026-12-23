@@ -900,3 +900,136 @@ Follower_dragonair:: INCBIN "gfx/followers/dragonair_masked.2bpp.lz"
 SECTION "Follower dratini", ROMX
 Follower_dratini:: INCBIN "gfx/followers/dratini_masked.2bpp.lz"
 
+
+SECTION "Follower treecko", ROMX
+Follower_treecko:: INCBIN "gfx/followers/treecko_masked.2bpp.lz"
+
+SECTION "Follower torchic", ROMX
+Follower_torchic:: INCBIN "gfx/followers/torchic_masked.2bpp.lz"
+
+SECTION "Follower mudkip", ROMX
+Follower_mudkip:: INCBIN "gfx/followers/mudkip_masked.2bpp.lz"
+
+SECTION "Follower ralts", ROMX
+Follower_ralts:: INCBIN "gfx/followers/ralts_masked.2bpp.lz"
+
+SECTION "Follower rowlet", ROMX
+Follower_rowlet:: INCBIN "gfx/followers/rowlet_masked.2bpp.lz"
+
+SECTION "Follower dartrix", ROMX
+Follower_dartrix:: INCBIN "gfx/followers/dartrix_masked.2bpp.lz"
+
+SECTION "Follower decidueye", ROMX
+Follower_decidueye:: INCBIN "gfx/followers/decidueye_masked.2bpp.lz"
+
+SECTION "Follower litten", ROMX
+Follower_litten:: INCBIN "gfx/followers/litten_masked.2bpp.lz"
+
+SECTION "Follower torracat", ROMX
+Follower_torracat:: INCBIN "gfx/followers/torracat_masked.2bpp.lz"
+
+SECTION "Follower incineroar", ROMX
+Follower_incineroar:: INCBIN "gfx/followers/incineroar_masked.2bpp.lz"
+
+SECTION "Follower popplio", ROMX
+Follower_popplio:: INCBIN "gfx/followers/popplio_masked.2bpp.lz"
+
+SECTION "Follower brionne", ROMX
+Follower_brionne:: INCBIN "gfx/followers/brionne_masked.2bpp.lz"
+
+SECTION "Follower aron", ROMX
+Follower_aron:: INCBIN "gfx/followers/aron_masked.2bpp.lz"
+
+SECTION "Follower lairon", ROMX
+Follower_lairon:: INCBIN "gfx/followers/lairon_masked.2bpp.lz"
+
+SECTION "Follower duskull", ROMX
+Follower_duskull:: INCBIN "gfx/followers/duskull_masked.2bpp.lz"
+
+SECTION "Follower bagon", ROMX
+Follower_bagon:: INCBIN "gfx/followers/bagon_masked.2bpp.lz"
+
+SECTION "Follower shelgon", ROMX
+Follower_shelgon:: INCBIN "gfx/followers/shelgon_masked.2bpp.lz"
+
+SECTION "Follower beldum", ROMX
+Follower_beldum:: INCBIN "gfx/followers/beldum_masked.2bpp.lz"
+
+SECTION "Follower metang", ROMX
+Follower_metang:: INCBIN "gfx/followers/metang_masked.2bpp.lz"
+
+SECTION "Follower latias", ROMX
+Follower_latias:: INCBIN "gfx/followers/latias_masked.2bpp.lz"
+
+SECTION "Follower latios", ROMX
+Follower_latios:: INCBIN "gfx/followers/latios_masked.2bpp.lz"
+
+SECTION "Follower kyogre", ROMX
+Follower_kyogre:: INCBIN "gfx/followers/kyogre_masked.2bpp.lz"
+
+SECTION "Follower groudon", ROMX
+Follower_groudon:: INCBIN "gfx/followers/groudon_masked.2bpp.lz"
+
+SECTION "Follower rayquaza", ROMX
+Follower_rayquaza:: INCBIN "gfx/followers/rayquaza_masked.2bpp.lz"
+
+SECTION "Follower vulpix_a", ROMX
+Follower_vulpix_a:: INCBIN "gfx/followers/vulpix_a_masked.2bpp.lz"
+
+SECTION "Follower voltorb_h", ROMX
+Follower_voltorb_h:: INCBIN "gfx/followers/voltorb_h_masked.2bpp.lz"
+
+SECTION "Follower electrode_h", ROMX
+Follower_electrode_h:: INCBIN "gfx/followers/electrode_h_masked.2bpp.lz"
+
+SECTION "Follower growlithe_h", ROMX
+Follower_growlithe_h:: INCBIN "gfx/followers/growlithe_h_masked.2bpp.lz"
+
+SECTION "Follower arcanine_h", ROMX
+Follower_arcanine_h:: INCBIN "gfx/followers/arcanine_h_masked.2bpp.lz"
+
+SECTION "Follower diglett_a", ROMX
+Follower_diglett_a:: INCBIN "gfx/followers/diglett_a_masked.2bpp.lz"
+
+SECTION "Follower elekid", ROMX
+Follower_elekid:: INCBIN "gfx/followers/elekid_masked.2bpp.lz"
+
+SECTION "Follower magby", ROMX
+Follower_magby:: INCBIN "gfx/followers/magby_masked.2bpp.lz"
+
+SECTION "Follower smoochum", ROMX
+Follower_smoochum:: INCBIN "gfx/followers/smoochum_masked.2bpp.lz"
+
+SECTION "Follower electivire", ROMX
+Follower_electivire:: INCBIN "gfx/followers/electivire_masked.2bpp.lz"
+
+SECTION "Follower exeggcute", ROMX
+Follower_exeggcute:: INCBIN "gfx/followers/exeggcute_masked.2bpp.lz"
+
+SECTION "Follower exeggutor", ROMX
+Follower_exeggutor:: INCBIN "gfx/followers/exeggutor_masked.2bpp.lz"
+
+SECTION "Follower nidoran_f", ROMX
+Follower_nidoran_f:: INCBIN "gfx/followers/nidoran_f_masked.2bpp.lz"
+
+SECTION "Follower nidorina", ROMX
+Follower_nidorina:: INCBIN "gfx/followers/nidorina_masked.2bpp.lz"
+
+SECTION "Follower nidoqueen", ROMX
+Follower_nidoqueen:: INCBIN "gfx/followers/nidoqueen_masked.2bpp.lz"
+
+SECTION "Follower nidoran_m", ROMX
+Follower_nidoran_m:: INCBIN "gfx/followers/nidoran_m_masked.2bpp.lz"
+
+SECTION "Follower nidorino", ROMX
+Follower_nidorino:: INCBIN "gfx/followers/nidorino_masked.2bpp.lz"
+
+SECTION "Follower nidoking", ROMX
+Follower_nidoking:: INCBIN "gfx/followers/nidoking_masked.2bpp.lz"
+
+SECTION "Follower cleffa", ROMX
+Follower_cleffa:: INCBIN "gfx/followers/cleffa_masked.2bpp.lz"
+
+SECTION "Follower pichu", ROMX
+Follower_pichu:: INCBIN "gfx/followers/pichu_masked.2bpp.lz"
+

@@ -34,6 +34,8 @@ PokemonPicPointers::
  	dba TogeticBackpic
  	dba TogekissFrontpic
  	dba TogekissBackpic
+	dba PichuFrontpic
+	dba PichuBackpic
  	dba PikachuFrontpic
  	dba PikachuBackpic
  	dba RaichuFrontpic
@@ -56,6 +58,8 @@ PokemonPicPointers::
  	dba UmbreonBackpic
  	dba VaporeonFrontpic
  	dba VaporeonBackpic
+	dba RaltsFrontpic
+	dba RaltsBackpic
  	dba KirliaFrontpic
  	dba KirliaBackpic
  	dba GardevoirFrontpic
@@ -296,6 +300,8 @@ PokemonPicPointers::
  	dba VulpixBackpic
  	dba NinetalesFrontpic
  	dba NinetalesBackpic
+	dba VulpixAFrontpic
+	dba VulpixABackpic
  	dba NinetalesAFrontpic
  	dba NinetalesABackpic
  	dba BulbasaurFrontpic
@@ -314,6 +320,8 @@ PokemonPicPointers::
  	dba GrimerBackpic
  	dba MukFrontpic
  	dba MukBackpic
+	dba MagbyFrontpic
+	dba MagbyBackpic
  	dba MagmarFrontpic
  	dba MagmarBackpic
  	dba MagmortarFrontpic
@@ -330,6 +338,8 @@ PokemonPicPointers::
  	dba MiltankBackpic
  	dba TaurosFrontpic
  	dba TaurosBackpic
+	dba TorchicFrontpic
+	dba TorchicBackpic
  	dba CombuskenFrontpic
  	dba CombuskenBackpic
  	dba BlazikenFrontpic
@@ -346,8 +356,14 @@ PokemonPicPointers::
  	dba StarmieBackpic
  	dba VikavoltFrontpic
  	dba VikavoltBackpic
+	dba ElekidFrontpic
+	dba ElekidBackpic
  	dba ElectabuzzFrontpic
  	dba ElectabuzzBackpic
+	dba ElectivireFrontpic
+	dba ElectivireBackpic
+	dba DuskullFrontpic
+	dba DuskullBackpic
  	dba DusclopsFrontpic
  	dba DusclopsBackpic
  	dba DusknoirFrontpic
@@ -382,6 +398,8 @@ PokemonPicPointers::
  	dba DhelmiseBackpic
  	dba DragalgeFrontpic
  	dba DragalgeBackpic
+	dba CleffaFrontpic
+	dba CleffaBackpic
  	dba ClefairyFrontpic
  	dba ClefairyBackpic
  	dba ClefableFrontpic
@@ -400,6 +418,8 @@ PokemonPicPointers::
  	dba MurkrowBackpic
  	dba HonchkrowFrontpic
  	dba HonchkrowBackpic
+	dba MudkipFrontpic
+	dba MudkipBackpic
  	dba MarshtompFrontpic
  	dba MarshtompBackpic
  	dba SwampertFrontpic
@@ -410,12 +430,16 @@ PokemonPicPointers::
  	dba SnoverBackpic
  	dba AbomasnowFrontpic
  	dba AbomasnowBackpic
+	dba TreeckoFrontpic
+	dba TreeckoBackpic
  	dba GrovyleFrontpic
  	dba GrovyleBackpic
  	dba SceptileFrontpic
  	dba SceptileBackpic
  	dba DelibirdFrontpic
  	dba DelibirdBackpic
+	dba SmoochumFrontpic
+	dba SmoochumBackpic
  	dba JynxFrontpic
  	dba JynxBackpic
  	dba SnoruntFrontpic
@@ -450,10 +474,40 @@ PokemonPicPointers::
  	dba ChandelureBackpic
  	dba MimikyuFrontpic
  	dba MimikyuBackpic
+	dba DiglettAFrontpic
+	dba DiglettABackpic
  	dba DugtrioAFrontpic
  	dba DugtrioABackpic
+	dba VoltorbHFrontpic
+	dba VoltorbHBackpic
+	dba ElectrodeHFrontpic
+	dba ElectrodeHBackpic
+	dba GrowlitheHFrontpic
+	dba GrowlitheHBackpic
+	dba ArcanineHFrontpic
+	dba ArcanineHBackpic
+	dba ExeggcuteFrontpic
+	dba ExeggcuteBackpic
+	dba ExeggutorFrontpic
+	dba ExeggutorBackpic
+	dba NidoranFFrontpic
+	dba NidoranFBackpic
+	dba NidorinaFrontpic
+	dba NidorinaBackpic
+	dba NidoqueenFrontpic
+	dba NidoqueenBackpic
+	dba NidoranMFrontpic
+	dba NidoranMBackpic
+	dba NidorinoFrontpic
+	dba NidorinoBackpic
+	dba NidokingFrontpic
+	dba NidokingBackpic
  	dba LucarioFrontpic
  	dba LucarioBackpic
+	dba AronFrontpic
+	dba AronBackpic
+	dba LaironFrontpic
+	dba LaironBackpic
  	dba AggronFrontpic
  	dba AggronBackpic
   	dba AegislashFrontpic
@@ -466,6 +520,22 @@ PokemonPicPointers::
  	dba ChanseyBackpic
  	dba BlisseyFrontpic
  	dba BlisseyBackpic
+	dba RowletFrontpic
+	dba RowletBackpic
+	dba DartrixFrontpic
+	dba DartrixBackpic
+	dba DecidueyeFrontpic
+	dba DecidueyeBackpic
+	dba LittenFrontpic
+	dba LittenBackpic
+	dba TorracatFrontpic
+	dba TorracatBackpic
+	dba IncineroarFrontpic
+	dba IncineroarBackpic
+	dba PopplioFrontpic
+	dba PopplioBackpic
+	dba BrionneFrontpic
+	dba BrionneBackpic
  	dba PrimarinaFrontpic
  	dba PrimarinaBackpic
  	dba ExploudFrontpic
@@ -486,8 +556,16 @@ PokemonPicPointers::
  	dba PupitarBackpic
   	dba TyranitarFrontpic
  	dba TyranitarBackpic
+	dba BagonFrontpic
+	dba BagonBackpic
+	dba ShelgonFrontpic
+	dba ShelgonBackpic
   	dba SalamenceFrontpic
  	dba SalamenceBackpic
+	dba BeldumFrontpic
+	dba BeldumBackpic
+	dba MetangFrontpic
+	dba MetangBackpic
   	dba MetagrossFrontpic
  	dba MetagrossBackpic
  	dba HydreigonFrontpic
@@ -544,6 +622,16 @@ PokemonPicPointers::
  	dba SuicuneBackpic
  	dba HoOhFrontpic
  	dba HoOhBackpic 
+	dba LatiasFrontpic
+	dba LatiasBackpic
+	dba LatiosFrontpic
+	dba LatiosBackpic
+	dba KyogreFrontpic
+	dba KyogreBackpic
+	dba GroudonFrontpic
+	dba GroudonBackpic
+	dba RayquazaFrontpic
+	dba RayquazaBackpic
 	dbw -1, -1
 	dbw -1, -1
  	dba NownFrontpic

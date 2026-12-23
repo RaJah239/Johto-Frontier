@@ -12,6 +12,7 @@ AnimationIdlePointers:
 	dw TogepiAnimationIdle
 	dw TogeticAnimationIdle
 	dw TogekissAnimationIdle
+	dw PichuAnimationIdle
 	dw PikachuAnimationIdle
 	dw RaichuAnimationIdle
 	dw EeveeAnimationIdle
@@ -23,6 +24,7 @@ AnimationIdlePointers:
 	dw SylveonAnimationIdle
 	dw UmbreonAnimationIdle
 	dw VaporeonAnimationIdle
+	dw RaltsAnimationIdle
 	dw KirliaAnimationIdle
 	dw GardevoirAnimationIdle
 	dw GalladeAnimationIdle
@@ -143,6 +145,7 @@ AnimationIdlePointers:
 	dw MrMimeAnimationIdle
 	dw VulpixAnimationIdle
 	dw NinetalesAnimationIdle
+	dw VulpixAAnimationIdle
 	dw NinetalesAAnimationIdle
 	dw BulbasaurAnimationIdle
 	dw IvysaurAnimationIdle
@@ -152,6 +155,7 @@ AnimationIdlePointers:
 	dw WeezingAnimationIdle
 	dw GrimerAnimationIdle
 	dw MukAnimationIdle
+	dw MagbyAnimationIdle
 	dw MagmarAnimationIdle
 	dw MagmortarAnimationIdle
 	dw SableyeAnimationIdle
@@ -160,6 +164,7 @@ AnimationIdlePointers:
 	dw CharizardAnimationIdle
 	dw MiltankAnimationIdle
 	dw TaurosAnimationIdle
+	dw TorchicAnimationIdle
 	dw CombuskenAnimationIdle
 	dw BlazikenAnimationIdle
 	dw LaprasAnimationIdle
@@ -168,7 +173,10 @@ AnimationIdlePointers:
 	dw StaryuAnimationIdle
 	dw StarmieAnimationIdle
 	dw VikavoltAnimationIdle
+	dw ElekidAnimationIdle
 	dw ElectabuzzAnimationIdle
+	dw ElectivireAnimationIdle
+	dw DuskullAnimationIdle
 	dw DusclopsAnimationIdle
 	dw DusknoirAnimationIdle
 	dw MagnemiteAnimationIdle
@@ -186,6 +194,7 @@ AnimationIdlePointers:
 	dw KingdraAnimationIdle
 	dw DhelmiseAnimationIdle
 	dw DragalgeAnimationIdle
+	dw CleffaAnimationIdle
 	dw ClefairyAnimationIdle
 	dw ClefableAnimationIdle
 	dw SolrockAnimationIdle
@@ -195,14 +204,17 @@ AnimationIdlePointers:
 	dw BlastoiseAnimationIdle
 	dw MurkrowAnimationIdle
 	dw HonchkrowAnimationIdle
+	dw MudkipAnimationIdle
 	dw MarshtompAnimationIdle
 	dw SwampertAnimationIdle
 	dw JumpluffAnimationIdle
 	dw SnoverAnimationIdle
 	dw AbomasnowAnimationIdle
+	dw TreeckoAnimationIdle
 	dw GrovyleAnimationIdle
 	dw SceptileAnimationIdle
 	dw DelibirdAnimationIdle
+	dw SmoochumAnimationIdle
 	dw JynxAnimationIdle
 	dw SnoruntAnimationIdle
 	dw GlalieAnimationIdle
@@ -220,14 +232,37 @@ AnimationIdlePointers:
 	dw TorterraAnimationIdle
 	dw ChandelureAnimationIdle
 	dw MimikyuAnimationIdle
+	dw DiglettAAnimationIdle
 	dw DugtrioAAnimationIdle
+	dw VoltorbHAnimationIdle
+	dw ElectrodeHAnimationIdle
+	dw GrowlitheHAnimationIdle
+	dw ArcanineHAnimationIdle
+	dw ExeggcuteAnimationIdle
+	dw ExeggutorAnimationIdle
+	dw NidoranFAnimationIdle
+	dw NidorinaAnimationIdle
+	dw NidoqueenAnimationIdle
+	dw NidoranMAnimationIdle
+	dw NidorinoAnimationIdle
+	dw NidokingAnimationIdle
 	dw LucarioAnimationIdle
+	dw AronAnimationIdle
+	dw LaironAnimationIdle
 	dw AggronAnimationIdle
 	dw AegislashAnimationIdle
 	dw MisdreavusAnimationIdle
 	dw MismagiusAnimationIdle
 	dw ChanseyAnimationIdle
 	dw BlisseyAnimationIdle
+	dw RowletAnimationIdle
+	dw DartrixAnimationIdle
+	dw DecidueyeAnimationIdle
+	dw LittenAnimationIdle
+	dw TorracatAnimationIdle
+	dw IncineroarAnimationIdle
+	dw PopplioAnimationIdle
+	dw BrionneAnimationIdle
 	dw PrimarinaAnimationIdle
 	dw ExploudAnimationIdle
 	dw SnorlaxAnimationIdle
@@ -238,7 +273,11 @@ AnimationIdlePointers:
 	dw LarvitarAnimationIdle
 	dw PupitarAnimationIdle
 	dw TyranitarAnimationIdle
+	dw BagonAnimationIdle
+	dw ShelgonAnimationIdle
 	dw SalamenceAnimationIdle
+	dw BeldumAnimationIdle
+	dw MetangAnimationIdle
 	dw MetagrossAnimationIdle
 	dw HydreigonAnimationIdle
 	dw GoodraAnimationIdle
@@ -267,6 +306,11 @@ AnimationIdlePointers:
 	dw EnteiAnimationIdle
 	dw SuicuneAnimationIdle
 	dw HoOhAnimationIdle
+	dw LatiasAnimationIdle
+	dw LatiosAnimationIdle
+	dw KyogreAnimationIdle
+	dw GroudonAnimationIdle
+	dw RayquazaAnimationIdle
 	dw UnownAnimationIdle
 	dw NownAnimationIdle
 	dw JirachiAnimationIdle

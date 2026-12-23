@@ -12,6 +12,7 @@ FollowerGraphics:
 	dba Follower_togepi
 	dba Follower_togetic
 	dba Follower_togekiss
+	dba Follower_pichu
 	dba Follower_pikachu
 	dba Follower_raichu
 	dba Follower_eevee
@@ -23,6 +24,7 @@ FollowerGraphics:
 	dba Follower_sylveon
 	dba Follower_umbreon
 	dba Follower_vaporeon
+	dba Follower_ralts
 	dba Follower_kirlia
 	dba Follower_gardevoir
 	dba Follower_gallade
@@ -143,6 +145,7 @@ FollowerGraphics:
 	dba Follower_mr_mime
 	dba Follower_vulpix
 	dba Follower_ninetales
+	dba Follower_vulpix_a
 	dba Follower_ninetales_a
 	dba Follower_bulbasaur
 	dba Follower_ivysaur
@@ -152,6 +155,7 @@ FollowerGraphics:
 	dba Follower_weezing
 	dba Follower_grimer
 	dba Follower_muk
+	dba Follower_magby
 	dba Follower_magmar
 	dba Follower_magmortar
 	dba Follower_sableye
@@ -160,6 +164,7 @@ FollowerGraphics:
 	dba Follower_charizard
 	dba Follower_miltank
 	dba Follower_tauros
+	dba Follower_torchic
 	dba Follower_combusken
 	dba Follower_blaziken
 	dba Follower_lapras
@@ -168,7 +173,10 @@ FollowerGraphics:
 	dba Follower_staryu
 	dba Follower_starmie
 	dba Follower_vikavolt
+	dba Follower_elekid
 	dba Follower_electabuzz
+	dba Follower_electivire
+	dba Follower_duskull
 	dba Follower_dusclops
 	dba Follower_dusknoir
 	dba Follower_magnemite
@@ -186,6 +194,7 @@ FollowerGraphics:
 	dba Follower_kingdra
 	dba Follower_dhelmise
 	dba Follower_dragalge
+	dba Follower_cleffa
 	dba Follower_clefairy
 	dba Follower_clefable
 	dba Follower_solrock
@@ -195,14 +204,17 @@ FollowerGraphics:
 	dba Follower_blastoise
 	dba Follower_murkrow
 	dba Follower_honchkrow
+	dba Follower_mudkip
 	dba Follower_marshtomp
 	dba Follower_swampert
 	dba Follower_jumpluff
 	dba Follower_snover
 	dba Follower_abomasnow
+	dba Follower_treecko
 	dba Follower_grovyle
 	dba Follower_sceptile
 	dba Follower_delibird
+	dba Follower_smoochum
 	dba Follower_jynx
 	dba Follower_snorunt
 	dba Follower_glalie
@@ -220,14 +232,37 @@ FollowerGraphics:
 	dba Follower_torterra
 	dba Follower_chandelure
 	dba Follower_mimikyu
+	dba Follower_diglett_a
 	dba Follower_dugtrio_a
+	dba Follower_voltorb_h
+	dba Follower_electrode_h
+	dba Follower_growlithe_h
+	dba Follower_arcanine_h
+	dba Follower_exeggcute
+	dba Follower_exeggutor
+	dba Follower_nidoran_f
+	dba Follower_nidorina
+	dba Follower_nidoqueen
+	dba Follower_nidoran_m
+	dba Follower_nidorino
+	dba Follower_nidoking
 	dba Follower_lucario
+	dba Follower_aron
+	dba Follower_lairon
 	dba Follower_aggron
 	dba Follower_aegislash
 	dba Follower_misdreavus
 	dba Follower_mismagius
 	dba Follower_chansey
 	dba Follower_blissey
+	dba Follower_rowlet
+	dba Follower_dartrix
+	dba Follower_decidueye
+	dba Follower_litten
+	dba Follower_torracat
+	dba Follower_incineroar
+	dba Follower_popplio
+	dba Follower_brionne
 	dba Follower_primarina
 	dba Follower_exploud
 	dba Follower_snorlax
@@ -238,7 +273,11 @@ FollowerGraphics:
 	dba Follower_larvitar
 	dba Follower_pupitar
 	dba Follower_tyranitar
+	dba Follower_bagon
+	dba Follower_shelgon
 	dba Follower_salamence
+	dba Follower_beldum
+	dba Follower_metang
 	dba Follower_metagross
 	dba Follower_hydreigon
 	dba Follower_goodra
@@ -267,6 +306,11 @@ FollowerGraphics:
 	dba Follower_entei
 	dba Follower_suicune
 	dba Follower_ho_oh
+	dba Follower_latias
+	dba Follower_latios
+	dba Follower_kyogre
+	dba Follower_groudon
+	dba Follower_rayquaza
 	dba Follower_unown_a
 	dba Follower_nown
 	dba Follower_jirachi

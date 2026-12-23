@@ -12,6 +12,7 @@ EvolutionMoves::
    dw NO_MOVE      ; TOGEPI
    dw NO_MOVE      ; TOGETIC
    dw NO_MOVE      ; TOGEKISS
+   dw NO_MOVE      ; PICHU
    dw NO_MOVE      ; PIKACHU
    dw NO_MOVE      ; RAICHU
    dw NO_MOVE      ; EEVEE
@@ -23,6 +24,7 @@ EvolutionMoves::
    dw NO_MOVE      ; SYLVEON
    dw NO_MOVE      ; UMBREON
    dw NO_MOVE      ; VAPOREON
+   dw NO_MOVE      ; RALTS
    dw NO_MOVE      ; KIRLIA
    dw NO_MOVE      ; GARDEVOIR
    dw NO_MOVE      ; GALLADE
@@ -143,6 +145,7 @@ EvolutionMoves::
    dw NO_MOVE      ; MR__MIME
    dw NO_MOVE      ; VULPIX
    dw NO_MOVE      ; NINETALES
+   dw NO_MOVE      ; VULPIX_A
    dw NO_MOVE      ; NINETALES_A
    dw NO_MOVE      ; BULBASAUR
    dw NO_MOVE      ; IVYSAUR
@@ -152,6 +155,7 @@ EvolutionMoves::
    dw NO_MOVE      ; WEEZING
    dw NO_MOVE      ; GRIMER
    dw NO_MOVE      ; MUK
+   dw NO_MOVE      ; MAGBY
    dw NO_MOVE      ; MAGMAR
    dw NO_MOVE      ; MAGMORTAR
    dw NO_MOVE      ; SABLEYE
@@ -160,6 +164,7 @@ EvolutionMoves::
    dw NO_MOVE      ; CHARIZARD
    dw NO_MOVE      ; MILTANK
    dw NO_MOVE      ; TAUROS
+   dw NO_MOVE      ; TORCHIC
    dw NO_MOVE      ; COMBUSKEN
    dw NO_MOVE      ; BLAZIKEN
    dw NO_MOVE      ; LAPRAS
@@ -168,7 +173,10 @@ EvolutionMoves::
    dw NO_MOVE      ; STARYU
    dw NO_MOVE      ; STARMIE
    dw NO_MOVE      ; VIKAVOLT
+   dw NO_MOVE      ; ELEKID
    dw NO_MOVE      ; ELECTABUZZ
+   dw NO_MOVE      ; ELECTIVIRE
+   dw NO_MOVE      ; DUSKULL
    dw NO_MOVE      ; DUSCLOPS
    dw NO_MOVE      ; DUSKNOIR
    dw NO_MOVE      ; MAGNEMITE
@@ -186,6 +194,7 @@ EvolutionMoves::
    dw NO_MOVE      ; KINGDRA
    dw NO_MOVE      ; DHELMISE
    dw NO_MOVE      ; DRAGALGE
+   dw NO_MOVE      ; CLEFFA
    dw NO_MOVE      ; CLEFAIRY
    dw NO_MOVE      ; CLEFABLE
    dw NO_MOVE      ; SOLROCK
@@ -195,14 +204,17 @@ EvolutionMoves::
    dw NO_MOVE      ; BLASTOISE
    dw NO_MOVE      ; MURKROW
    dw NO_MOVE      ; HONCHKROW
+   dw NO_MOVE      ; MUDKIP
    dw NO_MOVE      ; MARSHTOMP
    dw NO_MOVE      ; SWAMPERT
    dw NO_MOVE      ; JUMPLUFF
    dw NO_MOVE      ; SNOVER
    dw NO_MOVE      ; ABOMASNOW
+   dw NO_MOVE      ; TREECKO
    dw NO_MOVE      ; GROVYLE
    dw NO_MOVE      ; SCEPTILE
    dw NO_MOVE      ; DELIBIRD
+   dw NO_MOVE      ; SMOOCHUM
    dw NO_MOVE      ; JYNX
    dw NO_MOVE      ; SNORUNT
    dw NO_MOVE      ; GLALIE
@@ -220,14 +232,37 @@ EvolutionMoves::
    dw NO_MOVE      ; TORTERRA
    dw NO_MOVE      ; CHANDELURE
    dw NO_MOVE      ; MIMIKYU
+   dw NO_MOVE      ; DIGLETT_A
    dw NO_MOVE      ; DUGTRIO_A
+   dw NO_MOVE      ; VOLTORB_H
+   dw NO_MOVE      ; ELECTRODE_H
+   dw NO_MOVE      ; GROWLITHE_H
+   dw NO_MOVE      ; ARCANINE_H
+   dw NO_MOVE      ; EXEGGCUTE
+   dw NO_MOVE      ; EXEGGUTOR
+   dw NO_MOVE      ; NIDORAN_F
+   dw NO_MOVE      ; NIDORINA
+   dw NO_MOVE      ; NIDOQUEEN
+   dw NO_MOVE      ; NIDORAN_M
+   dw NO_MOVE      ; NIDORINO
+   dw NO_MOVE      ; NIDOKING
    dw NO_MOVE      ; LUCARIO
+   dw NO_MOVE      ; ARON
+   dw NO_MOVE      ; LAIRON
    dw NO_MOVE      ; AGGRON
    dw NO_MOVE      ; AEGISLASH
    dw NO_MOVE      ; MISDREAVUS
    dw NO_MOVE      ; MISMAGIUS
    dw NO_MOVE      ; CHANSEY
    dw NO_MOVE      ; BLISSEY
+   dw NO_MOVE      ; ROWLET
+   dw NO_MOVE      ; DARTRIX
+   dw NO_MOVE      ; DECIDUEYE
+   dw NO_MOVE      ; LITTEN
+   dw NO_MOVE      ; TORRACAT
+   dw NO_MOVE      ; INCINEROAR
+   dw NO_MOVE      ; POPPLIO
+   dw NO_MOVE      ; BRIONNE
    dw NO_MOVE      ; PRIMARINA
    dw NO_MOVE      ; EXPLOUD
    dw NO_MOVE      ; SNORLAX
@@ -238,7 +273,11 @@ EvolutionMoves::
    dw NO_MOVE      ; LARVITAR
    dw NO_MOVE      ; PUPITAR
    dw NO_MOVE      ; TYRANITAR
+   dw NO_MOVE      ; BAGON
+   dw NO_MOVE      ; SHELGON
    dw NO_MOVE      ; SALAMENCE
+   dw NO_MOVE      ; BELDUM
+   dw NO_MOVE      ; METANG
    dw NO_MOVE      ; METAGROSS
    dw NO_MOVE      ; HYDREIGON
    dw NO_MOVE      ; GOODRA
@@ -267,6 +306,11 @@ EvolutionMoves::
    dw NO_MOVE      ; ENTEI
    dw NO_MOVE      ; SUICUNE
    dw NO_MOVE      ; HO_OH
+   dw NO_MOVE      ; LATIAS
+   dw NO_MOVE      ; LATIOS
+   dw NO_MOVE      ; KYOGRE
+   dw NO_MOVE      ; GROUDON
+   dw NO_MOVE      ; RAYQUAZA
    dw NO_MOVE      ; UNOWN
    dw NO_MOVE      ; NOWN
    dw NO_MOVE      ; JIRACHI

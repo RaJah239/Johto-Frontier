@@ -862,3 +862,180 @@ DragonairBackpic:    INCBIN "gfx/pokemon/dragonair/back.2bpp.lz"
 SECTION "Pics Dratini", ROMX
 DratiniFrontpic:     INCBIN "gfx/pokemon/dratini/front.animated.2bpp.lz"
 DratiniBackpic:      INCBIN "gfx/pokemon/dratini/back.2bpp.lz"
+
+SECTION "Pics Treecko", ROMX
+TreeckoFrontpic:     INCBIN "gfx/pokemon/treecko/front.animated.2bpp.lz"
+TreeckoBackpic:      INCBIN "gfx/pokemon/treecko/back.2bpp.lz"
+
+SECTION "Pics Torchic", ROMX
+TorchicFrontpic:     INCBIN "gfx/pokemon/torchic/front.animated.2bpp.lz"
+TorchicBackpic:      INCBIN "gfx/pokemon/torchic/back.2bpp.lz"
+
+SECTION "Pics Mudkip", ROMX
+MudkipFrontpic:      INCBIN "gfx/pokemon/mudkip/front.animated.2bpp.lz"
+MudkipBackpic:       INCBIN "gfx/pokemon/mudkip/back.2bpp.lz"
+
+SECTION "Pics Ralts", ROMX
+RaltsFrontpic:       INCBIN "gfx/pokemon/ralts/front.animated.2bpp.lz"
+RaltsBackpic:        INCBIN "gfx/pokemon/ralts/back.2bpp.lz"
+
+SECTION "Pics Rowlet", ROMX
+RowletFrontpic:      INCBIN "gfx/pokemon/rowlet/front.animated.2bpp.lz"
+RowletBackpic:       INCBIN "gfx/pokemon/rowlet/back.2bpp.lz"
+
+SECTION "Pics Dartrix", ROMX
+DartrixFrontpic:     INCBIN "gfx/pokemon/dartrix/front.animated.2bpp.lz"
+DartrixBackpic:      INCBIN "gfx/pokemon/dartrix/back.2bpp.lz"
+
+SECTION "Pics Decidueye", ROMX
+DecidueyeFrontpic:   INCBIN "gfx/pokemon/decidueye/front.animated.2bpp.lz"
+DecidueyeBackpic:    INCBIN "gfx/pokemon/decidueye/back.2bpp.lz"
+
+SECTION "Pics Litten", ROMX
+LittenFrontpic:      INCBIN "gfx/pokemon/litten/front.animated.2bpp.lz"
+LittenBackpic:       INCBIN "gfx/pokemon/litten/back.2bpp.lz"
+
+SECTION "Pics Torracat", ROMX
+TorracatFrontpic:    INCBIN "gfx/pokemon/torracat/front.animated.2bpp.lz"
+TorracatBackpic:     INCBIN "gfx/pokemon/torracat/back.2bpp.lz"
+
+SECTION "Pics Incineroar", ROMX
+IncineroarFrontpic:  INCBIN "gfx/pokemon/incineroar/front.animated.2bpp.lz"
+IncineroarBackpic:   INCBIN "gfx/pokemon/incineroar/back.2bpp.lz"
+
+SECTION "Pics Popplio", ROMX
+PopplioFrontpic:     INCBIN "gfx/pokemon/popplio/front.animated.2bpp.lz"
+PopplioBackpic:      INCBIN "gfx/pokemon/popplio/back.2bpp.lz"
+
+SECTION "Pics Brionne", ROMX
+BrionneFrontpic:     INCBIN "gfx/pokemon/brionne/front.animated.2bpp.lz"
+BrionneBackpic:      INCBIN "gfx/pokemon/brionne/back.2bpp.lz"
+
+SECTION "Pics Aron", ROMX
+AronFrontpic:        INCBIN "gfx/pokemon/aron/front.animated.2bpp.lz"
+AronBackpic:         INCBIN "gfx/pokemon/aron/back.2bpp.lz"
+
+SECTION "Pics Lairon", ROMX
+LaironFrontpic:      INCBIN "gfx/pokemon/lairon/front.animated.2bpp.lz"
+LaironBackpic:       INCBIN "gfx/pokemon/lairon/back.2bpp.lz"
+
+SECTION "Pics Duskull", ROMX
+DuskullFrontpic:     INCBIN "gfx/pokemon/duskull/front.animated.2bpp.lz"
+DuskullBackpic:      INCBIN "gfx/pokemon/duskull/back.2bpp.lz"
+
+SECTION "Pics Bagon", ROMX
+BagonFrontpic:       INCBIN "gfx/pokemon/bagon/front.animated.2bpp.lz"
+BagonBackpic:        INCBIN "gfx/pokemon/bagon/back.2bpp.lz"
+
+SECTION "Pics Shelgon", ROMX
+ShelgonFrontpic:     INCBIN "gfx/pokemon/shelgon/front.animated.2bpp.lz"
+ShelgonBackpic:      INCBIN "gfx/pokemon/shelgon/back.2bpp.lz"
+
+SECTION "Pics Beldum", ROMX
+BeldumFrontpic:      INCBIN "gfx/pokemon/beldum/front.animated.2bpp.lz"
+BeldumBackpic:       INCBIN "gfx/pokemon/beldum/back.2bpp.lz"
+
+SECTION "Pics Metang", ROMX
+MetangFrontpic:      INCBIN "gfx/pokemon/metang/front.animated.2bpp.lz"
+MetangBackpic:       INCBIN "gfx/pokemon/metang/back.2bpp.lz"
+
+SECTION "Pics Latias", ROMX
+LatiasFrontpic:      INCBIN "gfx/pokemon/latias/front.animated.2bpp.lz"
+LatiasBackpic:       INCBIN "gfx/pokemon/latias/back.2bpp.lz"
+
+SECTION "Pics Latios", ROMX
+LatiosFrontpic:      INCBIN "gfx/pokemon/latios/front.animated.2bpp.lz"
+LatiosBackpic:       INCBIN "gfx/pokemon/latios/back.2bpp.lz"
+
+SECTION "Pics Kyogre", ROMX
+KyogreFrontpic:      INCBIN "gfx/pokemon/kyogre/front.animated.2bpp.lz"
+KyogreBackpic:       INCBIN "gfx/pokemon/kyogre/back.2bpp.lz"
+
+SECTION "Pics Groudon", ROMX
+GroudonFrontpic:     INCBIN "gfx/pokemon/groudon/front.animated.2bpp.lz"
+GroudonBackpic:      INCBIN "gfx/pokemon/groudon/back.2bpp.lz"
+
+SECTION "Pics Rayquaza", ROMX
+RayquazaFrontpic:    INCBIN "gfx/pokemon/rayquaza/front.animated.2bpp.lz"
+RayquazaBackpic:     INCBIN "gfx/pokemon/rayquaza/back.2bpp.lz"
+
+SECTION "Pics VulpixA", ROMX
+VulpixAFrontpic:     INCBIN "gfx/pokemon/vulpix_a/front.animated.2bpp.lz"
+VulpixABackpic:      INCBIN "gfx/pokemon/vulpix_a/back.2bpp.lz"
+
+SECTION "Pics VoltorbH", ROMX
+VoltorbHFrontpic:    INCBIN "gfx/pokemon/voltorb_h/front.animated.2bpp.lz"
+VoltorbHBackpic:     INCBIN "gfx/pokemon/voltorb_h/back.2bpp.lz"
+
+SECTION "Pics ElectrodeH", ROMX
+ElectrodeHFrontpic:  INCBIN "gfx/pokemon/electrode_h/front.animated.2bpp.lz"
+ElectrodeHBackpic:   INCBIN "gfx/pokemon/electrode_h/back.2bpp.lz"
+
+SECTION "Pics GrowlitheH", ROMX
+GrowlitheHFrontpic:  INCBIN "gfx/pokemon/growlithe_h/front.animated.2bpp.lz"
+GrowlitheHBackpic:   INCBIN "gfx/pokemon/growlithe_h/back.2bpp.lz"
+
+SECTION "Pics ArcanineH", ROMX
+ArcanineHFrontpic:   INCBIN "gfx/pokemon/arcanine_h/front.animated.2bpp.lz"
+ArcanineHBackpic:    INCBIN "gfx/pokemon/arcanine_h/back.2bpp.lz"
+
+SECTION "Pics DiglettA", ROMX
+DiglettAFrontpic:    INCBIN "gfx/pokemon/diglett_a/front.animated.2bpp.lz"
+DiglettABackpic:     INCBIN "gfx/pokemon/diglett_a/back.2bpp.lz"
+
+SECTION "Pics Elekid", ROMX
+ElekidFrontpic:      INCBIN "gfx/pokemon/elekid/front.animated.2bpp.lz"
+ElekidBackpic:       INCBIN "gfx/pokemon/elekid/back.2bpp.lz"
+
+SECTION "Pics Magby", ROMX
+MagbyFrontpic:       INCBIN "gfx/pokemon/magby/front.animated.2bpp.lz"
+MagbyBackpic:        INCBIN "gfx/pokemon/magby/back.2bpp.lz"
+
+SECTION "Pics Smoochum", ROMX
+SmoochumFrontpic:    INCBIN "gfx/pokemon/smoochum/front.animated.2bpp.lz"
+SmoochumBackpic:     INCBIN "gfx/pokemon/smoochum/back.2bpp.lz"
+
+SECTION "Pics Electivire", ROMX
+ElectivireFrontpic:  INCBIN "gfx/pokemon/electivire/front.animated.2bpp.lz"
+ElectivireBackpic:   INCBIN "gfx/pokemon/electivire/back.2bpp.lz"
+
+SECTION "Pics Exeggcute", ROMX
+ExeggcuteFrontpic:   INCBIN "gfx/pokemon/exeggcute/front.animated.2bpp.lz"
+ExeggcuteBackpic:    INCBIN "gfx/pokemon/exeggcute/back.2bpp.lz"
+
+SECTION "Pics Exeggutor", ROMX
+ExeggutorFrontpic:   INCBIN "gfx/pokemon/exeggutor/front.animated.2bpp.lz"
+ExeggutorBackpic:    INCBIN "gfx/pokemon/exeggutor/back.2bpp.lz"
+
+SECTION "Pics NidoranF", ROMX
+NidoranFFrontpic:    INCBIN "gfx/pokemon/nidoran_f/front.animated.2bpp.lz"
+NidoranFBackpic:     INCBIN "gfx/pokemon/nidoran_f/back.2bpp.lz"
+
+SECTION "Pics Nidorina", ROMX
+NidorinaFrontpic:    INCBIN "gfx/pokemon/nidorina/front.animated.2bpp.lz"
+NidorinaBackpic:     INCBIN "gfx/pokemon/nidorina/back.2bpp.lz"
+
+SECTION "Pics Nidoqueen", ROMX
+NidoqueenFrontpic:   INCBIN "gfx/pokemon/nidoqueen/front.animated.2bpp.lz"
+NidoqueenBackpic:    INCBIN "gfx/pokemon/nidoqueen/back.2bpp.lz"
+
+SECTION "Pics NidoranM", ROMX
+NidoranMFrontpic:    INCBIN "gfx/pokemon/nidoran_m/front.animated.2bpp.lz"
+NidoranMBackpic:     INCBIN "gfx/pokemon/nidoran_m/back.2bpp.lz"
+
+SECTION "Pics Nidorino", ROMX
+NidorinoFrontpic:    INCBIN "gfx/pokemon/nidorino/front.animated.2bpp.lz"
+NidorinoBackpic:     INCBIN "gfx/pokemon/nidorino/back.2bpp.lz"
+
+SECTION "Pics Nidoking", ROMX
+NidokingFrontpic:    INCBIN "gfx/pokemon/nidoking/front.animated.2bpp.lz"
+NidokingBackpic:     INCBIN "gfx/pokemon/nidoking/back.2bpp.lz"
+
+SECTION "Pics Cleffa", ROMX
+CleffaFrontpic:      INCBIN "gfx/pokemon/cleffa/front.animated.2bpp.lz"
+CleffaBackpic:       INCBIN "gfx/pokemon/cleffa/back.2bpp.lz"
+
+SECTION "Pics Pichu", ROMX
+PichuFrontpic:       INCBIN "gfx/pokemon/pichu/front.animated.2bpp.lz"
+PichuBackpic:        INCBIN "gfx/pokemon/pichu/back.2bpp.lz"
+

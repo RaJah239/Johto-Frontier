@@ -1,0 +1,19 @@
+	base_species NIDORINA ; 242
+	;BST: 400
+	db  70,  72,  67,  66,  55,  70 ; 400 BST
+	evs 2,  0,  0,  0,  0,  0
+	;   hp  atk  def  spd  sat  sdf
+
+	db POISON, POISON ; type
+	db 120 ; catch rate
+	db 117 ; base exp
+	db NO_ITEM, NO_ITEM ; items
+	db GENDER_F100 ; gender ratio
+	db 20 ; step cycles to hatch
+	INCBIN "gfx/pokemon/nidorina/front.dimensions"
+	db GROWTH_MEDIUM_SLOW ; growth rate
+	dn EGG_NONE, EGG_NONE ; egg groups
+
+	; tm/hm learnset
+	tmhm CURSE, SUNNY_DAY, BLIZZARD, HYPER_BEAM, ICY_WIND, RAIN_DANCE, THUNDER, SHADOW_BALL, ICE_PUNCH, SANDSTORM, FIRE_BLAST, THUNDERPUNCH, FIRE_PUNCH, CALM_MIND, ROCK_SLIDE, SURF, FLAMETHROWER, THUNDERBOLT, ICE_BEAM
+	; end

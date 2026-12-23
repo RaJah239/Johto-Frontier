@@ -1,4 +1,4 @@
-	base_species VAPOREON ; 23
+	base_species VAPOREON ; 24
 
 	db  130, 65,  60,  65, 110,  95 ; 525 BST
 	evs   3,  1,   1,   1,   2,   2

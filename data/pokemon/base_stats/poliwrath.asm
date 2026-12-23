@@ -1,4 +1,4 @@
-	base_species POLIWRATH ; 62
+	base_species POLIWRATH ; 64
 
 	;   hp  atk  def  spd  sat  sdf ; 550 BST
 	db 100, 130, 100,  97,  63,  60

@@ -1,4 +1,4 @@
-	base_species ZUBAT ; 43
+	base_species ZUBAT ; 45
 
 	db  40,  45,  35,  55,  30,  40 ; 245 BST
 	evs  0,   0,   0,   1,   0,   0

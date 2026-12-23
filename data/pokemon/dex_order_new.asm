@@ -14,6 +14,7 @@ NewPokedexOrder:
 	dw TOGEPI
 	dw TOGETIC
 	dw TOGEKISS
+	dw PICHU
 	dw PIKACHU
 	dw RAICHU
 	dw EEVEE
@@ -25,6 +26,7 @@ NewPokedexOrder:
 	dw SYLVEON
 	dw UMBREON
 	dw VAPOREON
+	dw RALTS
 	dw KIRLIA
 	dw GARDEVOIR
 	dw GALLADE
@@ -145,6 +147,7 @@ NewPokedexOrder:
 	dw MR__MIME
 	dw VULPIX
 	dw NINETALES
+	dw VULPIX_A
 	dw NINETALES_A
 	dw BULBASAUR
 	dw IVYSAUR
@@ -154,6 +157,7 @@ NewPokedexOrder:
 	dw WEEZING
 	dw GRIMER
 	dw MUK
+	dw MAGBY
 	dw MAGMAR
 	dw MAGMORTAR
 	dw SABLEYE
@@ -162,6 +166,7 @@ NewPokedexOrder:
 	dw CHARIZARD
 	dw MILTANK
 	dw TAUROS
+	dw TORCHIC
 	dw COMBUSKEN
 	dw BLAZIKEN
 	dw LAPRAS
@@ -170,7 +175,10 @@ NewPokedexOrder:
 	dw STARYU
 	dw STARMIE
 	dw VIKAVOLT
+	dw ELEKID
 	dw ELECTABUZZ
+	dw ELECTIVIRE
+	dw DUSKULL
 	dw DUSCLOPS
 	dw DUSKNOIR
 	dw MAGNEMITE
@@ -188,6 +196,7 @@ NewPokedexOrder:
 	dw KINGDRA
 	dw DHELMISE
 	dw DRAGALGE
+	dw CLEFFA
 	dw CLEFAIRY
 	dw CLEFABLE
 	dw SOLROCK
@@ -197,14 +206,17 @@ NewPokedexOrder:
 	dw BLASTOISE
 	dw MURKROW
 	dw HONCHKROW
+	dw MUDKIP
 	dw MARSHTOMP
 	dw SWAMPERT
 	dw JUMPLUFF
 	dw SNOVER
 	dw ABOMASNOW
+	dw TREECKO
 	dw GROVYLE
 	dw SCEPTILE
 	dw DELIBIRD
+	dw SMOOCHUM
 	dw JYNX
 	dw SNORUNT
 	dw GLALIE
@@ -222,14 +234,37 @@ NewPokedexOrder:
 	dw TORTERRA
 	dw CHANDELURE
 	dw MIMIKYU
+	dw DIGLETT_A
 	dw DUGTRIO_A
+	dw VOLTORB_H
+	dw ELECTRODE_H
+	dw GROWLITHE_H
+	dw ARCANINE_H
+	dw EXEGGCUTE
+	dw EXEGGUTOR
+	dw NIDORAN_F
+	dw NIDORINA
+	dw NIDOQUEEN
+	dw NIDORAN_M
+	dw NIDORINO
+	dw NIDOKING
 	dw LUCARIO
+	dw ARON
+	dw LAIRON
 	dw AGGRON
 	dw AEGISLASH
 	dw MISDREAVUS
 	dw MISMAGIUS
 	dw CHANSEY
 	dw BLISSEY
+	dw ROWLET
+	dw DARTRIX
+	dw DECIDUEYE
+	dw LITTEN
+	dw TORRACAT
+	dw INCINEROAR
+	dw POPPLIO
+	dw BRIONNE
 	dw PRIMARINA
 	dw EXPLOUD
 	dw SNORLAX
@@ -240,7 +275,11 @@ NewPokedexOrder:
 	dw LARVITAR
 	dw PUPITAR
 	dw TYRANITAR
+	dw BAGON
+	dw SHELGON
 	dw SALAMENCE
+	dw BELDUM
+	dw METANG
 	dw METAGROSS
 	dw HYDREIGON
 	dw GOODRA
@@ -269,6 +308,11 @@ NewPokedexOrder:
 	dw ENTEI
 	dw SUICUNE
 	dw HO_OH
+	dw LATIAS
+	dw LATIOS
+	dw KYOGRE
+	dw GROUDON
+	dw RAYQUAZA
 	dw UNOWN
 	dw NOWN
 	dw JIRACHI

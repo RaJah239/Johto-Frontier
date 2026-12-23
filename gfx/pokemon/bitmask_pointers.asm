@@ -12,6 +12,7 @@ BitmasksPointers:
 	dw TogepiBitmasks
 	dw TogeticBitmasks
 	dw TogekissBitmasks
+	dw PichuBitmasks
 	dw PikachuBitmasks
 	dw RaichuBitmasks
 	dw EeveeBitmasks
@@ -23,6 +24,7 @@ BitmasksPointers:
 	dw SylveonBitmasks
 	dw UmbreonBitmasks
 	dw VaporeonBitmasks
+	dw RaltsBitmasks
 	dw KirliaBitmasks
 	dw GardevoirBitmasks
 	dw GalladeBitmasks
@@ -143,6 +145,7 @@ BitmasksPointers:
 	dw MrMimeBitmasks
 	dw VulpixBitmasks
 	dw NinetalesBitmasks
+	dw VulpixABitmasks
 	dw NinetalesABitmasks
 	dw BulbasaurBitmasks
 	dw IvysaurBitmasks
@@ -152,6 +155,7 @@ BitmasksPointers:
 	dw WeezingBitmasks
 	dw GrimerBitmasks
 	dw MukBitmasks
+	dw MagbyBitmasks
 	dw MagmarBitmasks
 	dw MagmortarBitmasks
 	dw SableyeBitmasks
@@ -160,6 +164,7 @@ BitmasksPointers:
 	dw CharizardBitmasks
 	dw MiltankBitmasks
 	dw TaurosBitmasks
+	dw TorchicBitmasks
 	dw CombuskenBitmasks
 	dw BlazikenBitmasks
 	dw LaprasBitmasks
@@ -168,7 +173,10 @@ BitmasksPointers:
 	dw StaryuBitmasks
 	dw StarmieBitmasks
 	dw VikavoltBitmasks
+	dw ElekidBitmasks
 	dw ElectabuzzBitmasks
+	dw ElectivireBitmasks
+	dw DuskullBitmasks
 	dw DusclopsBitmasks
 	dw DusknoirBitmasks
 	dw MagnemiteBitmasks
@@ -186,6 +194,7 @@ BitmasksPointers:
 	dw KingdraBitmasks
 	dw DhelmiseBitmasks
 	dw DragalgeBitmasks
+	dw CleffaBitmasks
 	dw ClefairyBitmasks
 	dw ClefableBitmasks
 	dw SolrockBitmasks
@@ -195,14 +204,17 @@ BitmasksPointers:
 	dw BlastoiseBitmasks
 	dw MurkrowBitmasks
 	dw HonchkrowBitmasks
+	dw MudkipBitmasks
 	dw MarshtompBitmasks
 	dw SwampertBitmasks
 	dw JumpluffBitmasks
 	dw SnoverBitmasks
 	dw AbomasnowBitmasks
+	dw TreeckoBitmasks
 	dw GrovyleBitmasks
 	dw SceptileBitmasks
 	dw DelibirdBitmasks
+	dw SmoochumBitmasks
 	dw JynxBitmasks
 	dw SnoruntBitmasks
 	dw GlalieBitmasks
@@ -220,14 +232,37 @@ BitmasksPointers:
 	dw TorterraBitmasks
 	dw ChandelureBitmasks
 	dw MimikyuBitmasks
+	dw DiglettABitmasks
 	dw DugtrioABitmasks
+	dw VoltorbHBitmasks
+	dw ElectrodeHBitmasks
+	dw GrowlitheHBitmasks
+	dw ArcanineHBitmasks
+	dw ExeggcuteBitmasks
+	dw ExeggutorBitmasks
+	dw NidoranFBitmasks
+	dw NidorinaBitmasks
+	dw NidoqueenBitmasks
+	dw NidoranMBitmasks
+	dw NidorinoBitmasks
+	dw NidokingBitmasks
 	dw LucarioBitmasks
+	dw AronBitmasks
+	dw LaironBitmasks
 	dw AggronBitmasks
 	dw AegislashBitmasks
 	dw MisdreavusBitmasks
 	dw MismagiusBitmasks
 	dw ChanseyBitmasks
 	dw BlisseyBitmasks
+	dw RowletBitmasks
+	dw DartrixBitmasks
+	dw DecidueyeBitmasks
+	dw LittenBitmasks
+	dw TorracatBitmasks
+	dw IncineroarBitmasks
+	dw PopplioBitmasks
+	dw BrionneBitmasks
 	dw PrimarinaBitmasks
 	dw ExploudBitmasks
 	dw SnorlaxBitmasks
@@ -238,7 +273,11 @@ BitmasksPointers:
 	dw LarvitarBitmasks
 	dw PupitarBitmasks
 	dw TyranitarBitmasks
+	dw BagonBitmasks
+	dw ShelgonBitmasks
 	dw SalamenceBitmasks
+	dw BeldumBitmasks
+	dw MetangBitmasks
 	dw MetagrossBitmasks
 	dw HydreigonBitmasks
 	dw GoodraBitmasks
@@ -267,6 +306,11 @@ BitmasksPointers:
 	dw EnteiBitmasks
 	dw SuicuneBitmasks
 	dw HoOhBitmasks
+	dw LatiasBitmasks
+	dw LatiosBitmasks
+	dw KyogreBitmasks
+	dw GroudonBitmasks
+	dw RayquazaBitmasks
 	dw UnownBitmasks
 	dw NownBitmasks
 	dw JirachiBitmasks

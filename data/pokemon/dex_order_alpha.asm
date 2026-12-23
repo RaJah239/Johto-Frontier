@@ -13,18 +13,23 @@ AlphabeticalPokedexOrder:
 	dw AMOONGUSS
 	dw AMPHAROS
 	dw ANNIHILAPE
+	dw ARCANINE_H
 	dw ARIADOS
+	dw ARON
 	dw ARTICUNO
 	dw AZUMARILL
+	dw BAGON
 	dw BALTOY
 	dw BAXCALIBUR
 	dw BAYLEEF
 	dw BEAUTIFLY
+	dw BELDUM
 	dw BELLSPROUT
 	dw BLASTOISE
 	dw BLAZIKEN
 	dw BLISSEY
 	dw BRELOOM
+	dw BRIONNE
 	dw BRONZONG
 	dw BRONZOR
 	dw BULBASAUR
@@ -41,6 +46,7 @@ AlphabeticalPokedexOrder:
 	dw CLAYDOL
 	dw CLEFABLE
 	dw CLEFAIRY
+	dw CLEFFA
 	dw CLOYSTER
 	dw COMBUSKEN
 	dw CORSOLA
@@ -52,8 +58,11 @@ AlphabeticalPokedexOrder:
 	dw CYCLIZAR
 	dw CYNDAQUIL
 	dw DARKRAI
+	dw DARTRIX
+	dw DECIDUEYE
 	dw DELIBIRD
 	dw DHELMISE
+	dw DIGLETT_A
 	dw DITTO
 	dw DODRIO
 	dw DODUO
@@ -72,13 +81,19 @@ AlphabeticalPokedexOrder:
 	dw DURALUDON
 	dw DUSCLOPS
 	dw DUSKNOIR
+	dw DUSKULL
 	dw DUSTOX
 	dw EELEKTROSS
 	dw EEVEE
 	dw ELECTABUZZ
+	dw ELECTIVIRE
+	dw ELECTRODE_H
+	dw ELEKID
 	dw ENTEI
 	dw ESPEON
 	dw EXCADRILL
+	dw EXEGGCUTE
+	dw EXEGGUTOR
 	dw EXPLOUD
 	dw FEEBAS
 	dw FERALIGATR
@@ -104,7 +119,9 @@ AlphabeticalPokedexOrder:
 	dw GOODRA
 	dw GRANBULL
 	dw GRIMER
+	dw GROUDON
 	dw GROVYLE
+	dw GROWLITHE_H
 	dw GYARADOS
 	dw HAUNTER
 	dw HAXORUS
@@ -117,6 +134,7 @@ AlphabeticalPokedexOrder:
 	dw HOUNDOUR
 	dw HYDREIGON
 	dw HYPNO
+	dw INCINEROAR
 	dw IVYSAUR
 	dw JIRACHI
 	dw JOLTEON
@@ -128,12 +146,17 @@ AlphabeticalPokedexOrder:
 	dw KIRLIA
 	dw KLEAVOR
 	dw KOFFING
+	dw KYOGRE
+	dw LAIRON
 	dw LANTURN
 	dw LAPRAS
 	dw LARVESTA
 	dw LARVITAR
+	dw LATIAS
+	dw LATIOS
 	dw LEAFEON
 	dw LILEEP
+	dw LITTEN
 	dw LOPUNNY
 	dw LUCARIO
 	dw LUGIA
@@ -141,6 +164,7 @@ AlphabeticalPokedexOrder:
 	dw MACHAMP
 	dw MACHOKE
 	dw MACHOP
+	dw MAGBY
 	dw MAGIKARP
 	dw MAGMAR
 	dw MAGMORTAR
@@ -157,6 +181,7 @@ AlphabeticalPokedexOrder:
 	dw MELMETAL
 	dw MEOWTH
 	dw METAGROSS
+	dw METANG
 	dw MEW
 	dw MEWTWO
 	dw MILOTIC
@@ -166,8 +191,15 @@ AlphabeticalPokedexOrder:
 	dw MISMAGIUS
 	dw MOLTRES
 	dw MR__MIME
+	dw MUDKIP
 	dw MUK
 	dw MURKROW
+	dw NIDOKING
+	dw NIDOQUEEN
+	dw NIDORAN_F
+	dw NIDORAN_M
+	dw NIDORINA
+	dw NIDORINO
 	dw NINETALES
 	dw NINETALES_A
 	dw NOCTOWL
@@ -177,6 +209,7 @@ AlphabeticalPokedexOrder:
 	dw ONIX
 	dw PERSIAN
 	dw PHANPY
+	dw PICHU
 	dw PIDGEOT
 	dw PIDGEOTTO
 	dw PIDGEY
@@ -187,6 +220,7 @@ AlphabeticalPokedexOrder:
 	dw POLIWHIRL
 	dw POLIWRATH
 	dw PONYTA
+	dw POPPLIO
 	dw PORYGON
 	dw PORYGON2
 	dw PORYGONZ
@@ -197,7 +231,9 @@ AlphabeticalPokedexOrder:
 	dw QUILAVA
 	dw RAICHU
 	dw RAIKOU
+	dw RALTS
 	dw RAPIDASH
+	dw RAYQUAZA
 	dw REUNICLUS
 	dw RHYDON
 	dw RHYHORN
@@ -205,6 +241,7 @@ AlphabeticalPokedexOrder:
 	dw ROSELIA
 	dw ROSERADE
 	dw ROTOM
+	dw ROWLET
 	dw SABLEYE
 	dw SALAMENCE
 	dw SCEPTILE
@@ -212,6 +249,7 @@ AlphabeticalPokedexOrder:
 	dw SCOLIPEDE
 	dw SCYTHER
 	dw SEADRA
+	dw SHELGON
 	dw SHELLDER
 	dw SHROOMISH
 	dw SHUCKLE
@@ -222,6 +260,7 @@ AlphabeticalPokedexOrder:
 	dw SLOWKING
 	dw SLOWPOKE
 	dw SMEARGLE
+	dw SMOOCHUM
 	dw SNEASEL
 	dw SNEASLER
 	dw SNORLAX
@@ -247,8 +286,11 @@ AlphabeticalPokedexOrder:
 	dw TOGEKISS
 	dw TOGEPI
 	dw TOGETIC
+	dw TORCHIC
+	dw TORRACAT
 	dw TORTERRA
 	dw TOTODILE
+	dw TREECKO
 	dw TYPHLOSION
 	dw TYRANITAR
 	dw UMBREON
@@ -263,7 +305,9 @@ AlphabeticalPokedexOrder:
 	dw VIKAVOLT
 	dw VOLCANION
 	dw VOLCARONA
+	dw VOLTORB_H
 	dw VULPIX
+	dw VULPIX_A
 	dw WARTORTLE
 	dw WEAVILE
 	dw WEEPINBELL

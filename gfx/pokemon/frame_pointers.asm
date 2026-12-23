@@ -12,6 +12,7 @@ FramesPointers:
 	dw TogepiFrames
 	dw TogeticFrames
 	dw TogekissFrames
+	dw PichuFrames
 	dw PikachuFrames
 	dw RaichuFrames
 	dw EeveeFrames
@@ -23,6 +24,7 @@ FramesPointers:
 	dw SylveonFrames
 	dw UmbreonFrames
 	dw VaporeonFrames
+	dw RaltsFrames
 	dw KirliaFrames
 	dw GardevoirFrames
 	dw GalladeFrames
@@ -143,6 +145,7 @@ FramesPointers:
 	dw MrMimeFrames
 	dw VulpixFrames
 	dw NinetalesFrames
+	dw VulpixAFrames
 	dw NinetalesAFrames
 	dw BulbasaurFrames
 	dw IvysaurFrames
@@ -152,6 +155,7 @@ FramesPointers:
 	dw WeezingFrames
 	dw GrimerFrames
 	dw MukFrames
+	dw MagbyFrames
 	dw MagmarFrames
 	dw MagmortarFrames
 	dw SableyeFrames
@@ -160,6 +164,7 @@ FramesPointers:
 	dw CharizardFrames
 	dw MiltankFrames
 	dw TaurosFrames
+	dw TorchicFrames
 	dw CombuskenFrames
 	dw BlazikenFrames
 	dw LaprasFrames
@@ -168,7 +173,10 @@ FramesPointers:
 	dw StaryuFrames
 	dw StarmieFrames
 	dw VikavoltFrames
+	dw ElekidFrames
 	dw ElectabuzzFrames
+	dw ElectivireFrames
+	dw DuskullFrames
 	dw DusclopsFrames
 	dw DusknoirFrames
 	dw MagnemiteFrames
@@ -186,6 +194,7 @@ FramesPointers:
 	dw KingdraFrames
 	dw DhelmiseFrames
 	dw DragalgeFrames
+	dw CleffaFrames
 	dw ClefairyFrames
 	dw ClefableFrames
 	dw SolrockFrames
@@ -195,14 +204,17 @@ FramesPointers:
 	dw BlastoiseFrames
 	dw MurkrowFrames
 	dw HonchkrowFrames
+	dw MudkipFrames
 	dw MarshtompFrames
 	dw SwampertFrames
 	dw JumpluffFrames
 	dw SnoverFrames
 	dw AbomasnowFrames
+	dw TreeckoFrames
 	dw GrovyleFrames
 	dw SceptileFrames
 	dw DelibirdFrames
+	dw SmoochumFrames
 	dw JynxFrames
 	dw SnoruntFrames
 	dw GlalieFrames
@@ -220,14 +232,37 @@ FramesPointers:
 	dw TorterraFrames
 	dw ChandelureFrames
 	dw MimikyuFrames
+	dw DiglettAFrames
 	dw DugtrioAFrames
+	dw VoltorbHFrames
+	dw ElectrodeHFrames
+	dw GrowlitheHFrames
+	dw ArcanineHFrames
+	dw ExeggcuteFrames
+	dw ExeggutorFrames
+	dw NidoranFFrames
+	dw NidorinaFrames
+	dw NidoqueenFrames
+	dw NidoranMFrames
+	dw NidorinoFrames
+	dw NidokingFrames
 	dw LucarioFrames
+	dw AronFrames
+	dw LaironFrames
 	dw AggronFrames
 	dw AegislashFrames
 	dw MisdreavusFrames
 	dw MismagiusFrames
 	dw ChanseyFrames
 	dw BlisseyFrames
+	dw RowletFrames
+	dw DartrixFrames
+	dw DecidueyeFrames
+	dw LittenFrames
+	dw TorracatFrames
+	dw IncineroarFrames
+	dw PopplioFrames
+	dw BrionneFrames
 	dw PrimarinaFrames
 	dw ExploudFrames
 	dw SnorlaxFrames
@@ -238,7 +273,11 @@ FramesPointers:
 	dw LarvitarFrames
 	dw PupitarFrames
 	dw TyranitarFrames
+	dw BagonFrames
+	dw ShelgonFrames
 	dw SalamenceFrames
+	dw BeldumFrames
+	dw MetangFrames
 	dw MetagrossFrames
 	dw HydreigonFrames
 	dw GoodraFrames
@@ -267,6 +306,11 @@ FramesPointers:
 	dw EnteiFrames
 	dw SuicuneFrames
 	dw HoOhFrames
+	dw LatiasFrames
+	dw LatiosFrames
+	dw KyogreFrames
+	dw GroudonFrames
+	dw RayquazaFrames
 	dw UnownFrames
 	dw NownFrames
 	dw JirachiFrames

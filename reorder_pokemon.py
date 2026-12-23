@@ -33,10 +33,10 @@ from pathlib import Path
 # Party icons fill three ROM banks in species order ("Mon Icons 1"-"3").
 # Name the first species of the second and of the third bank.
 ICON_BANK_2_FIRST = "FEEBAS"
-ICON_BANK_3_FIRST = "DHELMISE"
+ICON_BANK_3_FIRST = "SNOVER"
 # Pic animation frames fill two ROM banks in species order (KantoFrames, then
 # JohtoFrames). Name the first species of the second bank (JOHTO_POKEMON).
-FRAMES_BANK_2_FIRST = "ELECTABUZZ"
+FRAMES_BANK_2_FIRST = "LAPRAS"
 # ------------------------------------------------------------------------------
 
 ROOT = Path(__file__).resolve().parent

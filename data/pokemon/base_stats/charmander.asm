@@ -1,4 +1,4 @@
-	base_species CHARMANDER ; 156
+	base_species CHARMANDER ; 160
 
 	db  39,  52,  43,  65,  60,  50 ; 309 BST
 	evs  0,   0,   0,   1,   0,   0

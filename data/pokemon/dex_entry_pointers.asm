@@ -13,6 +13,7 @@ PokedexDataPointerTable:
  	dba TogepiPokedexEntry
  	dba TogeticPokedexEntry
  	dba TogekissPokedexEntry
+	dba PichuPokedexEntry
  	dba PikachuPokedexEntry
  	dba RaichuPokedexEntry
  	dba EeveePokedexEntry
@@ -24,6 +25,7 @@ PokedexDataPointerTable:
  	dba SylveonPokedexEntry
   	dba UmbreonPokedexEntry
    	dba VaporeonPokedexEntry
+	dba RaltsPokedexEntry
  	dba KirliaPokedexEntry
  	dba GardevoirPokedexEntry
  	dba GalladePokedexEntry
@@ -144,6 +146,7 @@ PokedexDataPointerTable:
  	dba MrMimePokedexEntry
  	dba VulpixPokedexEntry
  	dba NinetalesPokedexEntry
+	dba VulpixAPokedexEntry
  	dba NinetalesAPokedexEntry
  	dba BulbasaurPokedexEntry
  	dba IvysaurPokedexEntry
@@ -153,6 +156,7 @@ PokedexDataPointerTable:
  	dba WeezingPokedexEntry
  	dba GrimerPokedexEntry
  	dba MukPokedexEntry
+	dba MagbyPokedexEntry
  	dba MagmarPokedexEntry
  	dba MagmortarPokedexEntry
  	dba SableyePokedexEntry
@@ -161,6 +165,7 @@ PokedexDataPointerTable:
  	dba CharizardPokedexEntry
  	dba MiltankPokedexEntry
  	dba TaurosPokedexEntry
+	dba TorchicPokedexEntry
  	dba CombuskenPokedexEntry
  	dba BlazikenPokedexEntry
  	dba LaprasPokedexEntry
@@ -169,7 +174,10 @@ PokedexDataPointerTable:
  	dba StaryuPokedexEntry
  	dba StarmiePokedexEntry
  	dba VikavoltPokedexEntry
+	dba ElekidPokedexEntry
  	dba ElectabuzzPokedexEntry
+	dba ElectivirePokedexEntry
+	dba DuskullPokedexEntry
  	dba DusclopsPokedexEntry
  	dba DusknoirPokedexEntry
  	dba MagnemitePokedexEntry
@@ -187,6 +195,7 @@ PokedexDataPointerTable:
  	dba KingdraPokedexEntry
  	dba DhelmisePokedexEntry
  	dba DragalgePokedexEntry
+	dba CleffaPokedexEntry
  	dba ClefairyPokedexEntry
  	dba ClefablePokedexEntry
  	dba SolrockPokedexEntry
@@ -196,14 +205,17 @@ PokedexDataPointerTable:
  	dba BlastoisePokedexEntry
  	dba MurkrowPokedexEntry
  	dba HonchkrowPokedexEntry
+	dba MudkipPokedexEntry
  	dba MarshtompPokedexEntry
  	dba SwampertPokedexEntry
  	dba JumpluffPokedexEntry
  	dba SnoverPokedexEntry
  	dba AbomasnowPokedexEntry
+	dba TreeckoPokedexEntry
  	dba GrovylePokedexEntry
  	dba SceptilePokedexEntry
  	dba DelibirdPokedexEntry
+	dba SmoochumPokedexEntry
  	dba JynxPokedexEntry
  	dba SnoruntPokedexEntry
  	dba GlaliePokedexEntry
@@ -221,14 +233,37 @@ PokedexDataPointerTable:
  	dba TorterraPokedexEntry
  	dba ChandelurePokedexEntry
  	dba MimikyuPokedexEntry
+	dba DiglettAPokedexEntry
  	dba DugtrioAPokedexEntry
+	dba VoltorbHPokedexEntry
+	dba ElectrodeHPokedexEntry
+	dba GrowlitheHPokedexEntry
+	dba ArcanineHPokedexEntry
+	dba ExeggcutePokedexEntry
+	dba ExeggutorPokedexEntry
+	dba NidoranFPokedexEntry
+	dba NidorinaPokedexEntry
+	dba NidoqueenPokedexEntry
+	dba NidoranMPokedexEntry
+	dba NidorinoPokedexEntry
+	dba NidokingPokedexEntry
  	dba LucarioPokedexEntry
+	dba AronPokedexEntry
+	dba LaironPokedexEntry
  	dba AggronPokedexEntry
  	dba AegislashPokedexEntry
  	dba MisdreavusPokedexEntry
  	dba MismagiusPokedexEntry
  	dba ChanseyPokedexEntry
  	dba BlisseyPokedexEntry
+	dba RowletPokedexEntry
+	dba DartrixPokedexEntry
+	dba DecidueyePokedexEntry
+	dba LittenPokedexEntry
+	dba TorracatPokedexEntry
+	dba IncineroarPokedexEntry
+	dba PopplioPokedexEntry
+	dba BrionnePokedexEntry
  	dba PrimarinaPokedexEntry
  	dba ExploudPokedexEntry
  	dba SnorlaxPokedexEntry
@@ -239,7 +274,11 @@ PokedexDataPointerTable:
  	dba LarvitarPokedexEntry
  	dba PupitarPokedexEntry
  	dba TyranitarPokedexEntry
+	dba BagonPokedexEntry
+	dba ShelgonPokedexEntry
   	dba SalamencePokedexEntry
+	dba BeldumPokedexEntry
+	dba MetangPokedexEntry
   	dba MetagrossPokedexEntry
  	dba HydreigonPokedexEntry
  	dba GoodraPokedexEntry
@@ -268,6 +307,11 @@ PokedexDataPointerTable:
  	dba EnteiPokedexEntry
  	dba SuicunePokedexEntry
  	dba HoOhPokedexEntry
+	dba LatiasPokedexEntry
+	dba LatiosPokedexEntry
+	dba KyogrePokedexEntry
+	dba GroudonPokedexEntry
+	dba RayquazaPokedexEntry
  	dba UnownPokedexEntry
  	dba NownPokedexEntry
  	dba JirachiPokedexEntry

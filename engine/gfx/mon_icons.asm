@@ -634,9 +634,9 @@ GetIconBank:
 	lb bc, BANK("Mon Icons 1"), 8
 	ret c
 	ld a, l
-	sub LOW(DHELMISE)
+	sub LOW(SNOVER)
 	ld a, h
-	sbc HIGH(DHELMISE) ; first species in "Mon Icons 3" (EGG's $fffe too)
+	sbc HIGH(SNOVER) ; first species in "Mon Icons 3" (EGG's $fffe too)
 	ld b, BANK("Mon Icons 2")
 	ret c
 	ld b, BANK("Mon Icons 3")

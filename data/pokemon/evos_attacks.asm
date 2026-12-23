@@ -597,7 +597,6 @@ MukEvosAttacks:
 ChandelureEvosAttacks:
 MiltankEvosAttacks:
 TaurosEvosAttacks:
-ElectabuzzEvosAttacks:
 MagnetonEvosAttacks:
 MagnezoneEvosAttacks:
 ShuckleEvosAttacks:
@@ -695,4 +694,781 @@ NownEvosAttacks:
 UmbreonEvosAttacks:
 	db 0 ; no more evolutions
 	learnset 1, PAIN_SPLIT
+	db 0 ; no more level-up moves
+
+TreeckoEvosAttacks:
+	evo EVOLVE_LEVEL, 16, GROVYLE
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 1, ABSORB
+	learnset 4, QUICK_ATTACK
+	learnset 7, MEGA_DRAIN
+	learnset 16, LEECH_SEED
+	learnset 19, RAZOR_LEAF
+	learnset 25, DRAGON_RAGE
+	learnset 28, SUBSTITUTE
+	learnset 31, FALSE_SWIPE
+	learnset 34, LEAF_BLADE
+	learnset 40, GIGA_DRAIN
+	learnset 43, NIGHT_SLASH
+	learnset 46, SUNNY_DAY
+	learnset 49, DRAGON_CLAW
+	db 0 ; no more level-up moves
+
+TorchicEvosAttacks:
+	evo EVOLVE_LEVEL, 16, COMBUSKEN
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 1, EMBER
+	learnset 4, QUICK_ATTACK
+	learnset 7, PECK
+	learnset 10, FLAME_CHARGE
+	learnset 19, MACH_PUNCH
+	learnset 28, FOCUS_ENERGY
+	learnset 31, SLASH
+	learnset 34, BULK_UP
+	learnset 46, SUNNY_DAY
+	learnset 49, FLAMETHROWER
+	db 0 ; no more level-up moves
+
+MudkipEvosAttacks:
+	evo EVOLVE_LEVEL, 16, MARSHTOMP
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, GROWL
+	learnset 1, WATER_GUN
+	learnset 4, MUD_SLAP
+	learnset 7, ROCK_THROW
+	learnset 16, BULLDOZE
+	learnset 22, ROCK_SLIDE
+	learnset 28, AMNESIA
+	learnset 31, SPIKES
+	learnset 34, RAIN_DANCE
+	learnset 40, SCREECH
+	learnset 43, CURSE
+	db 0 ; no more level-up moves
+
+RaltsEvosAttacks:
+	evo EVOLVE_LEVEL, 20, KIRLIA
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 1, CONFUSION
+	learnset 4, TELEPORT
+	learnset 10, CHARM
+	learnset 13, CONFUSE_RAY
+	learnset 19, HYPNOSIS
+	learnset 22, PSYBEAM
+	learnset 25, SAFEGUARD
+	learnset 28, LIGHT_SCREEN
+	learnset 31, REFLECT
+	learnset 37, CALM_MIND
+	learnset 40, PSYCHIC_M
+	learnset 45, TRICK_ROOM
+	learnset 46, MOONBLAST
+	learnset 49, DREAM_EATER
+	db 0 ; no more level-up moves
+
+RowletEvosAttacks:
+	evo EVOLVE_LEVEL, 17, DARTRIX
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, GROWL
+	learnset 1, ABSORB
+	learnset 4, ASTONISH
+	learnset 7, PECK
+	learnset 13, SPITE
+	learnset 19, MEAN_LOOK
+	learnset 22, RAZOR_LEAF
+	learnset 31, HEX
+	learnset 34, U_TURN
+	learnset 37, SUCKER_PUNCH
+	learnset 40, LEAF_BLADE
+	learnset 43, SHADOW_CLAW
+	learnset 46, SWORDS_DANCE
+	learnset 49, GIGA_DRAIN
+	db 0 ; no more level-up moves
+
+DartrixEvosAttacks:
+	evo EVOLVE_LEVEL, 34, DECIDUEYE
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, GROWL
+	learnset 1, ABSORB
+	learnset 4, ASTONISH
+	learnset 7, PECK
+	learnset 13, SPITE
+	learnset 19, MEAN_LOOK
+	learnset 22, RAZOR_LEAF
+	learnset 31, HEX
+	learnset 34, U_TURN
+	learnset 37, SUCKER_PUNCH
+	learnset 40, LEAF_BLADE
+	learnset 43, SHADOW_CLAW
+	learnset 46, SWORDS_DANCE
+	learnset 49, GIGA_DRAIN
+	db 0 ; no more level-up moves
+
+DecidueyeEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, GROWL
+	learnset 1, ABSORB
+	learnset 4, ASTONISH
+	learnset 7, PECK
+	learnset 13, SPITE
+	learnset 19, MEAN_LOOK
+	learnset 22, RAZOR_LEAF
+	learnset 31, HEX
+	learnset 34, U_TURN
+	learnset 37, SUCKER_PUNCH
+	learnset 40, LEAF_BLADE
+	learnset 43, SHADOW_CLAW
+	learnset 46, SWORDS_DANCE
+	learnset 49, GIGA_DRAIN
+	db 0 ; no more level-up moves
+
+LittenEvosAttacks:
+	evo EVOLVE_LEVEL, 17, TORRACAT
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 1, EMBER
+	learnset 10, BITE
+	learnset 13, FLAME_CHARGE
+	learnset 16, SCARY_FACE
+	learnset 19, LOW_KICK
+	learnset 25, FACADE
+	learnset 28, FIRE_FANG
+	learnset 31, SEISMIC_TOSS
+	learnset 34, SUCKER_PUNCH
+	learnset 37, U_TURN
+	learnset 40, BULK_UP
+	learnset 43, KNOCK_OFF
+	learnset 46, SWORDS_DANCE
+	learnset 49, CRUNCH
+	db 0 ; no more level-up moves
+
+TorracatEvosAttacks:
+	evo EVOLVE_LEVEL, 34, INCINEROAR
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 1, EMBER
+	learnset 10, BITE
+	learnset 13, FLAME_CHARGE
+	learnset 16, SCARY_FACE
+	learnset 19, LOW_KICK
+	learnset 25, FACADE
+	learnset 28, FIRE_FANG
+	learnset 31, SEISMIC_TOSS
+	learnset 34, SUCKER_PUNCH
+	learnset 37, U_TURN
+	learnset 40, BULK_UP
+	learnset 43, KNOCK_OFF
+	learnset 46, SWORDS_DANCE
+	learnset 49, CRUNCH
+	db 0 ; no more level-up moves
+
+IncineroarEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 1, EMBER
+	learnset 10, BITE
+	learnset 13, FLAME_CHARGE
+	learnset 16, SCARY_FACE
+	learnset 19, LOW_KICK
+	learnset 25, FACADE
+	learnset 28, FIRE_FANG
+	learnset 31, SEISMIC_TOSS
+	learnset 34, SUCKER_PUNCH
+	learnset 37, U_TURN
+	learnset 40, BULK_UP
+	learnset 43, KNOCK_OFF
+	learnset 46, SWORDS_DANCE
+	learnset 49, CRUNCH
+	db 0 ; no more level-up moves
+
+PopplioEvosAttacks:
+	evo EVOLVE_LEVEL, 17, BRIONNE
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 1, WATER_GUN
+	learnset 7, SING
+	learnset 13, ICY_WIND
+	learnset 16, ENCORE
+	learnset 19, BUBBLEBEAM
+	learnset 31, RAIN_DANCE
+	learnset 34, CALM_MIND
+	learnset 40, MOONBLAST
+	learnset 43, PERISH_SONG
+	learnset 46, MIRROR_COAT
+	learnset 49, HEAL_BELL
+	db 0 ; no more level-up moves
+
+BrionneEvosAttacks:
+	evo EVOLVE_LEVEL, 34, PRIMARINA
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 1, WATER_GUN
+	learnset 7, SING
+	learnset 13, ICY_WIND
+	learnset 16, ENCORE
+	learnset 19, BUBBLEBEAM
+	learnset 31, RAIN_DANCE
+	learnset 34, CALM_MIND
+	learnset 40, MOONBLAST
+	learnset 43, PERISH_SONG
+	learnset 46, MIRROR_COAT
+	learnset 49, HEAL_BELL
+	db 0 ; no more level-up moves
+
+AronEvosAttacks:
+	evo EVOLVE_LEVEL, 25, LAIRON
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, HARDEN
+	learnset 1, METAL_CLAW
+	learnset 4, MUD_SLAP
+	learnset 7, ROCK_THROW
+	learnset 10, HEADBUTT
+	learnset 13, ROCK_TOMB
+	learnset 16, ROAR
+	learnset 19, BULLDOZE
+	learnset 25, SCREECH
+	learnset 28, CURSE
+	learnset 34, ROCK_SLIDE
+	learnset 43, BODY_PRESS
+	learnset 46, EARTHQUAKE
+	learnset 49, DOUBLE_EDGE
+	db 0 ; no more level-up moves
+
+LaironEvosAttacks:
+	evo EVOLVE_LEVEL, 45, AGGRON
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, HARDEN
+	learnset 1, METAL_CLAW
+	learnset 4, MUD_SLAP
+	learnset 7, ROCK_THROW
+	learnset 10, HEADBUTT
+	learnset 13, ROCK_TOMB
+	learnset 16, ROAR
+	learnset 19, BULLDOZE
+	learnset 25, SCREECH
+	learnset 28, CURSE
+	learnset 34, ROCK_SLIDE
+	learnset 43, BODY_PRESS
+	learnset 46, EARTHQUAKE
+	learnset 49, DOUBLE_EDGE
+	db 0 ; no more level-up moves
+
+DuskullEvosAttacks:
+	evo EVOLVE_LEVEL, 30, DUSCLOPS
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 1, NIGHT_SHADE
+	learnset 1, ASTONISH
+	learnset 5, DISABLE
+	learnset 9, FORESIGHT
+	learnset 13, CONFUSE_RAY
+	learnset 21, HEX
+	learnset 25, CURSE
+	learnset 30, SHADOW_PUNCH
+	learnset 33, PAIN_SPLIT
+	learnset 39, MEAN_LOOK
+	learnset 42, FIRE_PUNCH
+	learnset 45, ICE_PUNCH
+	learnset 46, TRICK_ROOM
+	learnset 48, THUNDERPUNCH
+	db 0 ; no more level-up moves
+
+BagonEvosAttacks:
+	evo EVOLVE_LEVEL, 30, SHELGON
+	db 0 ; no more evolutions
+	learnset 1, EMBER
+	learnset 1, LEER
+	learnset 1, BITE
+	learnset 9, HEADBUTT
+	learnset 13, SCARY_FACE
+	learnset 21, FIRE_FANG
+	learnset 29, ZEN_HEADBUTT
+	learnset 30, PROTECT
+	learnset 33, DRAGON_CLAW
+	learnset 39, CRUNCH
+	learnset 42, FOCUS_ENERGY
+	learnset 45, DRAGON_DANCE
+	learnset 48, FLAMETHROWER
+	learnset 50, FLY
+	db 0 ; no more level-up moves
+
+ShelgonEvosAttacks:
+	evo EVOLVE_LEVEL, 50, SALAMENCE
+	db 0 ; no more evolutions
+	learnset 1, EMBER
+	learnset 1, LEER
+	learnset 1, BITE
+	learnset 9, HEADBUTT
+	learnset 13, SCARY_FACE
+	learnset 21, FIRE_FANG
+	learnset 29, ZEN_HEADBUTT
+	learnset 30, PROTECT
+	learnset 33, DRAGON_CLAW
+	learnset 39, CRUNCH
+	learnset 42, FOCUS_ENERGY
+	learnset 45, DRAGON_DANCE
+	learnset 48, FLAMETHROWER
+	learnset 50, FLY
+	db 0 ; no more level-up moves
+
+BeldumEvosAttacks:
+	evo EVOLVE_LEVEL, 20, METANG
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, CONFUSION
+	learnset 5, METAL_CLAW
+	learnset 9, SCARY_FACE
+	learnset 13, HEADBUTT
+	learnset 17, PSYBEAM
+	learnset 20, BULLET_PUNCH
+	learnset 28, REFLECT
+	learnset 31, ICE_PUNCH
+	learnset 34, THUNDERPUNCH
+	learnset 37, ZEN_HEADBUTT
+	learnset 40, AGILITY
+	learnset 43, PSYCHIC_M
+	learnset 45, METEOR_MASH
+	db 0 ; no more level-up moves
+
+MetangEvosAttacks:
+	evo EVOLVE_LEVEL, 45, METAGROSS
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, CONFUSION
+	learnset 5, METAL_CLAW
+	learnset 9, SCARY_FACE
+	learnset 13, HEADBUTT
+	learnset 17, PSYBEAM
+	learnset 20, BULLET_PUNCH
+	learnset 28, REFLECT
+	learnset 31, ICE_PUNCH
+	learnset 34, THUNDERPUNCH
+	learnset 37, ZEN_HEADBUTT
+	learnset 40, AGILITY
+	learnset 43, PSYCHIC_M
+	learnset 45, METEOR_MASH
+	db 0 ; no more level-up moves
+
+LatiasEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, CONFUSION
+	learnset 5, CHARM
+	learnset 10, RECOVER
+	learnset 15, SAFEGUARD
+	learnset 20, PSYBEAM
+	learnset 25, LIGHT_SCREEN
+	learnset 30, REFLECT
+	learnset 45, CALM_MIND
+	learnset 50, PSYCHIC_M
+	db 0 ; no more level-up moves
+
+LatiosEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, CONFUSION
+	learnset 1, DRAGON_DANCE
+	learnset 10, RECOVER
+	learnset 15, SAFEGUARD
+	learnset 20, PSYBEAM
+	learnset 30, ZEN_HEADBUTT
+	learnset 35, AGILITY
+	learnset 45, CALM_MIND
+	learnset 50, PSYCHIC_M
+	db 0 ; no more level-up moves
+
+KyogreEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, WATER_GUN
+	learnset 1, ANCIENTPOWER
+	learnset 7, SCARY_FACE
+	learnset 30, RAIN_DANCE
+	learnset 36, ICE_BEAM
+	learnset 40, CALM_MIND
+	learnset 43, SCALD
+	learnset 46, REST
+	learnset 50, HYDRO_PUMP
+	db 0 ; no more level-up moves
+
+GroudonEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, MUD_SLAP
+	learnset 1, ANCIENTPOWER
+	learnset 7, SCARY_FACE
+	learnset 30, SUNNY_DAY
+	learnset 33, BULK_UP
+	learnset 36, EARTHQUAKE
+	learnset 40, FIRE_PUNCH
+	learnset 43, STONE_EDGE
+	learnset 46, REST
+	learnset 50, FIRE_BLAST
+	db 0 ; no more level-up moves
+
+RayquazaEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, ANCIENTPOWER
+	learnset 7, SCARY_FACE
+	learnset 14, WING_ATTACK
+	learnset 27, EXTREMESPEED
+	learnset 33, DRAGON_DANCE
+	learnset 36, DRAGON_CLAW
+	learnset 40, EARTHQUAKE
+	learnset 46, REST
+	learnset 50, FLY
+	db 0 ; no more level-up moves
+
+VulpixAEvosAttacks:
+	evo EVOLVE_LEVEL, 30, NINETALES_A
+	evo EVOLVE_ITEM, FIRE_STONE, VULPIX
+	db 0 ; no more evolutions
+	learnset 1, POWDER_SNOW
+	learnset 4, QUICK_ATTACK
+	learnset 7, DISABLE
+	learnset 10, SPITE
+	learnset 13, ICY_WIND
+	learnset 22, AURORA_BEAM
+	learnset 25, HEX
+	learnset 31, FREEZE_DRY
+	learnset 34, HYPNOSIS
+	learnset 37, MIST
+	learnset 40, ICE_BEAM
+	learnset 49, CALM_MIND
+	db 0 ; no more level-up moves
+
+VoltorbHEvosAttacks:
+	evo EVOLVE_LEVEL, 30, ELECTRODE_H
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, THUNDERSHOCK
+	learnset 4, ABSORB
+	learnset 7, STUN_SPORE
+	learnset 19, SPARK
+	learnset 25, RAZOR_LEAF
+	learnset 28, LEECH_SEED
+	learnset 31, LIGHT_SCREEN
+	learnset 40, THUNDERBOLT
+	learnset 43, GIGA_DRAIN
+	learnset 46, MIRROR_COAT
+	db 0 ; no more level-up moves
+
+ElectrodeHEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, THUNDERSHOCK
+	learnset 4, ABSORB
+	learnset 7, STUN_SPORE
+	learnset 19, SPARK
+	learnset 25, RAZOR_LEAF
+	learnset 28, LEECH_SEED
+	learnset 31, LIGHT_SCREEN
+	learnset 40, THUNDERBOLT
+	learnset 43, GIGA_DRAIN
+	learnset 46, MIRROR_COAT
+	db 0 ; no more level-up moves
+
+GrowlitheHEvosAttacks:
+	evo EVOLVE_ITEM, FIRE_STONE, ARCANINE_H
+	evo EVOLVE_LEVEL, 36, ARCANINE_H
+	db 0 ; no more evolutions
+	learnset 1, BITE
+	learnset 1, EMBER
+	learnset 4, ROAR
+	learnset 7, ROCK_THROW
+	learnset 10, QUICK_ATTACK
+	learnset 13, FLAME_CHARGE
+	learnset 16, FIRE_SPIN
+	learnset 22, FIRE_FANG
+	learnset 28, ROCK_BLAST
+	learnset 34, CRUNCH
+	learnset 37, ROCK_SLIDE
+	learnset 43, BULLDOZE
+	learnset 46, DOUBLE_EDGE
+	db 0 ; no more level-up moves
+
+ArcanineHEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, BITE
+	learnset 1, EMBER
+	learnset 4, ROAR
+	learnset 7, ROCK_THROW
+	learnset 10, QUICK_ATTACK
+	learnset 13, FLAME_CHARGE
+	learnset 16, FIRE_SPIN
+	learnset 22, FIRE_FANG
+	learnset 28, ROCK_BLAST
+	learnset 34, CRUNCH
+	learnset 37, ROCK_SLIDE
+	learnset 43, BULLDOZE
+	learnset 46, DOUBLE_EDGE
+	db 0 ; no more level-up moves
+
+DiglettAEvosAttacks:
+	evo EVOLVE_LEVEL, 26, DUGTRIO_A
+	db 0 ; no more evolutions
+	learnset 1, METAL_CLAW
+	learnset 4, GROWL
+	learnset 7, ASTONISH
+	learnset 13, ROCK_THROW
+	learnset 16, BULLDOZE
+	learnset 19, SUCKER_PUNCH
+	learnset 22, PURSUIT
+	learnset 25, SANDSTORM
+	learnset 37, EARTHQUAKE
+	learnset 40, ROCK_SLIDE
+	learnset 43, SWORDS_DANCE
+	learnset 46, METEOR_MASH
+	learnset 49, KNOCK_OFF
+	db 0 ; no more level-up moves
+
+ElekidEvosAttacks:
+	evo EVOLVE_LEVEL, 30, ELECTABUZZ
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 1, THUNDERSHOCK
+	learnset 4, QUICK_ATTACK
+	learnset 7, THUNDER_WAVE
+	learnset 10, MACH_PUNCH
+	learnset 16, LIGHT_SCREEN
+	learnset 22, SCREECH
+	learnset 25, THUNDERPUNCH
+	learnset 31, LOW_KICK
+	learnset 37, CONFUSE_RAY
+	learnset 40, THUNDERBOLT
+	db 0 ; no more level-up moves
+
+MagbyEvosAttacks:
+	evo EVOLVE_LEVEL, 30, MAGMAR
+	db 0 ; no more evolutions
+	learnset 1, EMBER
+	learnset 1, LEER
+	learnset 7, SMOKESCREEN
+	learnset 10, MACH_PUNCH
+	learnset 13, FIRE_SPIN
+	learnset 19, SCARY_FACE
+	learnset 22, FIRE_PUNCH
+	learnset 31, LOW_KICK
+	learnset 37, CONFUSE_RAY
+	learnset 40, FLAMETHROWER
+	learnset 50, BRICK_BREAK
+	db 0 ; no more level-up moves
+
+SmoochumEvosAttacks:
+	evo EVOLVE_LEVEL, 30, JYNX
+	db 0 ; no more evolutions
+	learnset 1, LICK
+	learnset 4, POWDER_SNOW
+	learnset 7, CONFUSION
+	learnset 10, LOVELY_KISS
+	learnset 25, ICE_PUNCH
+	learnset 28, PSYBEAM
+	learnset 31, MEAN_LOOK
+	learnset 34, HEX
+	learnset 40, PSYCHIC_M
+	learnset 43, ICE_BEAM
+	learnset 45, TRICK_ROOM
+	learnset 46, CALM_MIND
+	db 0 ; no more level-up moves
+
+ElectivireEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 1, THUNDERSHOCK
+	learnset 4, QUICK_ATTACK
+	learnset 7, THUNDER_WAVE
+	learnset 10, MACH_PUNCH
+	learnset 16, LIGHT_SCREEN
+	learnset 22, SCREECH
+	learnset 25, THUNDERPUNCH
+	learnset 31, LOW_KICK
+	learnset 37, CONFUSE_RAY
+	learnset 40, THUNDERBOLT
+	db 0 ; no more level-up moves
+
+ExeggcuteEvosAttacks:
+	evo EVOLVE_ITEM, LEAF_STONE, EXEGGUTOR
+	evo EVOLVE_LEVEL, 36, EXEGGUTOR
+	db 0 ; no more evolutions
+	learnset 1, ABSORB
+	learnset 1, HYPNOSIS
+	learnset 7, REFLECT
+	learnset 10, LEECH_SEED
+	learnset 13, CONFUSION
+	learnset 16, POISONPOWDER
+	learnset 19, STUN_SPORE
+	learnset 22, MEGA_DRAIN
+	learnset 28, PSYBEAM
+	learnset 31, SLEEP_POWDER
+	learnset 34, GIGA_DRAIN
+	learnset 40, PSYCHIC_M
+	learnset 45, TRICK_ROOM
+	learnset 50, CALM_MIND
+	db 0 ; no more level-up moves
+
+ExeggutorEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, ABSORB
+	learnset 1, HYPNOSIS
+	learnset 7, REFLECT
+	learnset 10, LEECH_SEED
+	learnset 13, CONFUSION
+	learnset 16, POISONPOWDER
+	learnset 19, STUN_SPORE
+	learnset 22, MEGA_DRAIN
+	learnset 28, PSYBEAM
+	learnset 31, SLEEP_POWDER
+	learnset 34, GIGA_DRAIN
+	learnset 40, PSYCHIC_M
+	learnset 45, TRICK_ROOM
+	learnset 50, CALM_MIND
+	db 0 ; no more level-up moves
+
+NidoranFEvosAttacks:
+	evo EVOLVE_LEVEL, 16, NIDORINA
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 1, TACKLE
+	learnset 7, POISON_STING
+	learnset 13, BITE
+	learnset 20, TOXIC_SPIKES
+	learnset 22, STOMP
+	learnset 28, SPIKES
+	learnset 31, TOXIC
+	learnset 34, BODY_SLAM
+	learnset 37, CRUNCH
+	learnset 40, EARTHQUAKE
+	learnset 45, SLUDGE_BOMB
+	learnset 48, BODY_PRESS
+	db 0 ; no more level-up moves
+
+NidorinaEvosAttacks:
+	evo EVOLVE_ITEM, MOON_STONE, NIDOQUEEN
+	evo EVOLVE_LEVEL, 36, NIDOQUEEN
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 1, TACKLE
+	learnset 7, POISON_STING
+	learnset 13, BITE
+	learnset 20, TOXIC_SPIKES
+	learnset 22, STOMP
+	learnset 28, SPIKES
+	learnset 31, TOXIC
+	learnset 34, BODY_SLAM
+	learnset 37, CRUNCH
+	learnset 40, EARTHQUAKE
+	learnset 45, SLUDGE_BOMB
+	learnset 48, BODY_PRESS
+	db 0 ; no more level-up moves
+
+NidoqueenEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 1, TACKLE
+	learnset 7, POISON_STING
+	learnset 13, BITE
+	learnset 20, TOXIC_SPIKES
+	learnset 22, STOMP
+	learnset 28, SPIKES
+	learnset 31, TOXIC
+	learnset 34, BODY_SLAM
+	learnset 37, CRUNCH
+	learnset 40, EARTHQUAKE
+	learnset 45, SLUDGE_BOMB
+	learnset 48, BODY_PRESS
+	db 0 ; no more level-up moves
+
+NidoranMEvosAttacks:
+	evo EVOLVE_LEVEL, 16, NIDORINO
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 1, PECK
+	learnset 4, POISON_STING
+	learnset 7, FOCUS_ENERGY
+	learnset 19, HORN_ATTACK
+	learnset 20, TOXIC_SPIKES
+	learnset 25, SUCKER_PUNCH
+	learnset 28, BULLDOZE
+	learnset 34, BRICK_BREAK
+	learnset 37, POISON_JAB
+	learnset 40, EARTHQUAKE
+	learnset 45, SLUDGE_BOMB
+	learnset 48, THRASH
+	db 0 ; no more level-up moves
+
+NidorinoEvosAttacks:
+	evo EVOLVE_ITEM, MOON_STONE, NIDOKING
+	evo EVOLVE_LEVEL, 36, NIDOKING
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 1, PECK
+	learnset 4, POISON_STING
+	learnset 7, FOCUS_ENERGY
+	learnset 19, HORN_ATTACK
+	learnset 20, TOXIC_SPIKES
+	learnset 25, SUCKER_PUNCH
+	learnset 28, BULLDOZE
+	learnset 34, BRICK_BREAK
+	learnset 37, POISON_JAB
+	learnset 40, EARTHQUAKE
+	learnset 45, SLUDGE_BOMB
+	learnset 48, THRASH
+	db 0 ; no more level-up moves
+
+NidokingEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 1, PECK
+	learnset 4, POISON_STING
+	learnset 7, FOCUS_ENERGY
+	learnset 19, HORN_ATTACK
+	learnset 20, TOXIC_SPIKES
+	learnset 25, SUCKER_PUNCH
+	learnset 28, BULLDOZE
+	learnset 34, BRICK_BREAK
+	learnset 37, POISON_JAB
+	learnset 40, EARTHQUAKE
+	learnset 45, SLUDGE_BOMB
+	learnset 48, THRASH
+	db 0 ; no more level-up moves
+
+CleffaEvosAttacks:
+	evo EVOLVE_HAPPINESS, TR_ANYTIME, CLEFAIRY
+	evo EVOLVE_LEVEL, 20, CLEFAIRY
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 7, ENCORE
+	learnset 10, SING
+	learnset 16, METRONOME
+	learnset 34, LIGHT_SCREEN
+	learnset 38, REFLECT
+	learnset 41, MOONBLAST
+	learnset 47, CALM_MIND
+	db 0 ; no more level-up moves
+
+PichuEvosAttacks:
+	evo EVOLVE_HAPPINESS, TR_ANYTIME, PIKACHU
+	evo EVOLVE_LEVEL, 20, PIKACHU
+	db 0 ; no more evolutions
+	learnset 1, THUNDERSHOCK
+	learnset 1, GROWL
+	learnset 7, QUICK_ATTACK
+	learnset 10, THUNDER_WAVE
+	learnset 16, DOUBLE_TEAM
+	learnset 22, SPARK
+	learnset 25, CHARM
+	learnset 30, GROWTH
+	learnset 32, AGILITY
+	learnset 35, VOLT_SWITCH
+	learnset 41, THUNDERBOLT
+	learnset 44, LIGHT_SCREEN
+	db 0 ; no more level-up moves
+
+ElectabuzzEvosAttacks:
+	evo EVOLVE_LEVEL, 40, ELECTIVIRE
+	db 0 ; no more evolutions
+	learnset 1, SPLASH
 	db 0 ; no more level-up moves

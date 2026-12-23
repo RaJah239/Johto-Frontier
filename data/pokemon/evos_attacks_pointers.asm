@@ -14,6 +14,7 @@ EvosAttacksPointers::
 	dw TogepiEvosAttacks
 	dw TogeticEvosAttacks
 	dw TogekissEvosAttacks
+	dw PichuEvosAttacks
 	dw PikachuEvosAttacks
 	dw RaichuEvosAttacks
 	dw EeveeEvosAttacks
@@ -25,6 +26,7 @@ EvosAttacksPointers::
 	dw SylveonEvosAttacks
 	dw UmbreonEvosAttacks
 	dw VaporeonEvosAttacks
+	dw RaltsEvosAttacks
 	dw KirliaEvosAttacks
 	dw GardevoirEvosAttacks
 	dw GalladeEvosAttacks
@@ -145,6 +147,7 @@ EvosAttacksPointers::
 	dw MrMimeEvosAttacks
 	dw VulpixEvosAttacks
 	dw NinetalesEvosAttacks
+	dw VulpixAEvosAttacks
 	dw NinetalesAEvosAttacks
 	dw BulbasaurEvosAttacks
 	dw IvysaurEvosAttacks
@@ -154,6 +157,7 @@ EvosAttacksPointers::
 	dw WeezingEvosAttacks
 	dw GrimerEvosAttacks
 	dw MukEvosAttacks
+	dw MagbyEvosAttacks
 	dw MagmarEvosAttacks
 	dw MagmortarEvosAttacks
 	dw SableyeEvosAttacks
@@ -162,6 +166,7 @@ EvosAttacksPointers::
 	dw CharizardEvosAttacks
 	dw MiltankEvosAttacks
 	dw TaurosEvosAttacks
+	dw TorchicEvosAttacks
 	dw CombuskenEvosAttacks
 	dw BlazikenEvosAttacks
 	dw LaprasEvosAttacks
@@ -170,7 +175,10 @@ EvosAttacksPointers::
 	dw StaryuEvosAttacks
 	dw StarmieEvosAttacks
 	dw VikavoltEvosAttacks
+	dw ElekidEvosAttacks
 	dw ElectabuzzEvosAttacks
+	dw ElectivireEvosAttacks
+	dw DuskullEvosAttacks
 	dw DusclopsEvosAttacks
 	dw DusknoirEvosAttacks
 	dw MagnemiteEvosAttacks
@@ -188,6 +196,7 @@ EvosAttacksPointers::
 	dw KingdraEvosAttacks
 	dw DhelmiseEvosAttacks
 	dw DragalgeEvosAttacks
+	dw CleffaEvosAttacks
 	dw ClefairyEvosAttacks
 	dw ClefableEvosAttacks
 	dw SolrockEvosAttacks
@@ -197,14 +206,17 @@ EvosAttacksPointers::
 	dw BlastoiseEvosAttacks
 	dw MurkrowEvosAttacks
 	dw HonchkrowEvosAttacks
+	dw MudkipEvosAttacks
 	dw MarshtompEvosAttacks
 	dw SwampertEvosAttacks
 	dw JumpluffEvosAttacks
 	dw SnoverEvosAttacks
 	dw AbomasnowEvosAttacks
+	dw TreeckoEvosAttacks
 	dw GrovyleEvosAttacks
 	dw SceptileEvosAttacks
 	dw DelibirdEvosAttacks
+	dw SmoochumEvosAttacks
 	dw JynxEvosAttacks
 	dw SnoruntEvosAttacks
 	dw GlalieEvosAttacks
@@ -222,14 +234,37 @@ EvosAttacksPointers::
 	dw TorterraEvosAttacks
 	dw ChandelureEvosAttacks
 	dw MimikyuEvosAttacks
+	dw DiglettAEvosAttacks
 	dw DugtrioAEvosAttacks
+	dw VoltorbHEvosAttacks
+	dw ElectrodeHEvosAttacks
+	dw GrowlitheHEvosAttacks
+	dw ArcanineHEvosAttacks
+	dw ExeggcuteEvosAttacks
+	dw ExeggutorEvosAttacks
+	dw NidoranFEvosAttacks
+	dw NidorinaEvosAttacks
+	dw NidoqueenEvosAttacks
+	dw NidoranMEvosAttacks
+	dw NidorinoEvosAttacks
+	dw NidokingEvosAttacks
 	dw LucarioEvosAttacks
+	dw AronEvosAttacks
+	dw LaironEvosAttacks
 	dw AggronEvosAttacks
 	dw AegislashEvosAttacks
 	dw MisdreavusEvosAttacks
 	dw MismagiusEvosAttacks
 	dw ChanseyEvosAttacks
 	dw BlisseyEvosAttacks
+	dw RowletEvosAttacks
+	dw DartrixEvosAttacks
+	dw DecidueyeEvosAttacks
+	dw LittenEvosAttacks
+	dw TorracatEvosAttacks
+	dw IncineroarEvosAttacks
+	dw PopplioEvosAttacks
+	dw BrionneEvosAttacks
 	dw PrimarinaEvosAttacks
 	dw ExploudEvosAttacks
 	dw SnorlaxEvosAttacks
@@ -240,7 +275,11 @@ EvosAttacksPointers::
 	dw LarvitarEvosAttacks
 	dw PupitarEvosAttacks
 	dw TyranitarEvosAttacks
+	dw BagonEvosAttacks
+	dw ShelgonEvosAttacks
 	dw SalamenceEvosAttacks
+	dw BeldumEvosAttacks
+	dw MetangEvosAttacks
 	dw MetagrossEvosAttacks
 	dw HydreigonEvosAttacks
 	dw GoodraEvosAttacks
@@ -269,6 +308,11 @@ EvosAttacksPointers::
 	dw EnteiEvosAttacks
 	dw SuicuneEvosAttacks
 	dw HoOhEvosAttacks
+	dw LatiasEvosAttacks
+	dw LatiosEvosAttacks
+	dw KyogreEvosAttacks
+	dw GroudonEvosAttacks
+	dw RayquazaEvosAttacks
 	dw UnownEvosAttacks
 	dw NownEvosAttacks
 	dw JirachiEvosAttacks

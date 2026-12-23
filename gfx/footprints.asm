@@ -22,6 +22,7 @@ Footprints:
  INCBIN "gfx/footprints/togepi.1bpp"
  INCBIN "gfx/footprints/togetic.1bpp"
  INCBIN "gfx/footprints/togekiss.1bpp"
+ INCBIN "gfx/footprints/pichu.1bpp" ; PICHU
  INCBIN "gfx/footprints/pikachu.1bpp" 
  INCBIN "gfx/footprints/raichu.1bpp"
  INCBIN "gfx/footprints/eevee.1bpp"
@@ -33,6 +34,7 @@ Footprints:
  INCBIN "gfx/footprints/sylveon.1bpp"
  INCBIN "gfx/footprints/umbreon.1bpp"
  INCBIN "gfx/footprints/vaporeon.1bpp"
+ INCBIN "gfx/footprints/ralts.1bpp" ; RALTS
  INCBIN "gfx/footprints/kirlia.1bpp"
  INCBIN "gfx/footprints/gardevoir.1bpp"
  INCBIN "gfx/footprints/gallade.1bpp"
@@ -153,6 +155,7 @@ Footprints:
  INCBIN "gfx/footprints/mr_mime.1bpp" 
  INCBIN "gfx/footprints/vulpix.1bpp" ; VULPIX
  INCBIN "gfx/footprints/ninetales.1bpp" ; NINETALES
+ INCBIN "gfx/footprints/vulpix_a.1bpp" ; VULPIX_A
  INCBIN "gfx/footprints/ninetales_a.1bpp" ; NINETALES_A
  INCBIN "gfx/footprints/bulbasaur.1bpp" ; BULBASAUR
  INCBIN "gfx/footprints/ivysaur.1bpp" ; IVYSAUR
@@ -162,6 +165,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; WEEZING
  INCBIN "gfx/footprints/blank.1bpp" ; GRIMER
  INCBIN "gfx/footprints/blank.1bpp" ; MUK
+ INCBIN "gfx/footprints/magby.1bpp" ; MAGBY
  INCBIN "gfx/footprints/blank.1bpp" ; MAGMAR
  INCBIN "gfx/footprints/magmortar.1bpp" ; MAGMORTAR
  INCBIN "gfx/footprints/sableye.1bpp" ; SABLEYE
@@ -170,6 +174,7 @@ Footprints:
  INCBIN "gfx/footprints/charizard.1bpp"
  INCBIN "gfx/footprints/miltank.1bpp"  
  INCBIN "gfx/footprints/tauros.1bpp" 
+ INCBIN "gfx/footprints/torchic.1bpp" ; TORCHIC
  INCBIN "gfx/footprints/combusken.1bpp"
  INCBIN "gfx/footprints/blaziken.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; LAPRAS
@@ -178,7 +183,10 @@ Footprints:
  INCBIN "gfx/footprints/dot.1bpp"  
  INCBIN "gfx/footprints/dot.1bpp" ; STARMIE
  INCBIN "gfx/footprints/vikavolt.1bpp" ; VIKAVOLT
+ INCBIN "gfx/footprints/elekid.1bpp" ; ELEKID
  INCBIN "gfx/footprints/electabuzz.1bpp"
+ INCBIN "gfx/footprints/electivire.1bpp" ; ELECTIVIRE
+ INCBIN "gfx/footprints/duskull.1bpp" ; DUSKULL
  INCBIN "gfx/footprints/dusclops.1bpp" ; DUSCLOPS
  INCBIN "gfx/footprints/dusknoir.1bpp" ; DUSKNOIR
  INCBIN "gfx/footprints/magnemite.1bpp" ; MAGNEMITE
@@ -196,6 +204,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; KINGDRA
  INCBIN "gfx/footprints/dhelmise.1bpp" ; DHELMISE
  INCBIN "gfx/footprints/dragalge.1bpp" ; DRAGALGE
+ INCBIN "gfx/footprints/cleffa.1bpp" ; CLEFFA
  INCBIN "gfx/footprints/clefairy.1bpp" 
  INCBIN "gfx/footprints/clefable.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; SOLROCK
@@ -205,14 +214,17 @@ Footprints:
  INCBIN "gfx/footprints/blastoise.1bpp"
  INCBIN "gfx/footprints/murkrow.1bpp" ; MURKROW
  INCBIN "gfx/footprints/honchkrow.1bpp" ; HONCHKROW
+ INCBIN "gfx/footprints/mudkip.1bpp" ; MUDKIP
  INCBIN "gfx/footprints/marshtomp.1bpp" ; MARSHTOMP
  INCBIN "gfx/footprints/swampert.1bpp" ; SWAMPERT
  INCBIN "gfx/footprints/jumpluff.1bpp" ; JUMPLUFF
  INCBIN "gfx/footprints/snover.1bpp"  
  INCBIN "gfx/footprints/abomasnow.1bpp"
+ INCBIN "gfx/footprints/treecko.1bpp" ; TREECKO
  INCBIN "gfx/footprints/grovyle.1bpp" ; GROVYLE
  INCBIN "gfx/footprints/sceptile.1bpp" ; SCEPTILE
  INCBIN "gfx/footprints/delibird.1bpp"
+ INCBIN "gfx/footprints/smoochum.1bpp" ; SMOOCHUM
  INCBIN "gfx/footprints/blank.1bpp" ; JYNX
  INCBIN "gfx/footprints/snorunt.1bpp"  
  INCBIN "gfx/footprints/blank.1bpp" ; GLALIE
@@ -230,14 +242,37 @@ Footprints:
  INCBIN "gfx/footprints/torterra.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; CHANDELURE
  INCBIN "gfx/footprints/mimikyu.1bpp" ; MIMIKYU
+ INCBIN "gfx/footprints/diglett_a.1bpp" ; DIGLETT_A
  INCBIN "gfx/footprints/dugtrio_a.1bpp" ; DUGTRIO_A
+ INCBIN "gfx/footprints/voltorb_h.1bpp" ; VOLTORB_H
+ INCBIN "gfx/footprints/electrode_h.1bpp" ; ELECTRODE_H
+ INCBIN "gfx/footprints/growlithe_h.1bpp" ; GROWLITHE_H
+ INCBIN "gfx/footprints/arcanine_h.1bpp" ; ARCANINE_H
+ INCBIN "gfx/footprints/exeggcute.1bpp" ; EXEGGCUTE
+ INCBIN "gfx/footprints/exeggutor.1bpp" ; EXEGGUTOR
+ INCBIN "gfx/footprints/nidoran_f.1bpp" ; NIDORAN_F
+ INCBIN "gfx/footprints/nidorina.1bpp" ; NIDORINA
+ INCBIN "gfx/footprints/nidoqueen.1bpp" ; NIDOQUEEN
+ INCBIN "gfx/footprints/nidoran_m.1bpp" ; NIDORAN_M
+ INCBIN "gfx/footprints/nidorino.1bpp" ; NIDORINO
+ INCBIN "gfx/footprints/nidoking.1bpp" ; NIDOKING
  INCBIN "gfx/footprints/lucario.1bpp"
+ INCBIN "gfx/footprints/aron.1bpp" ; ARON
+ INCBIN "gfx/footprints/lairon.1bpp" ; LAIRON
  INCBIN "gfx/footprints/aggron.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; AEGISLASH
  INCBIN "gfx/footprints/blank.1bpp" ; MISDREAVUS
  INCBIN "gfx/footprints/blank.1bpp" ; MISMAGIUS
  INCBIN "gfx/footprints/chansey.1bpp"  
  INCBIN "gfx/footprints/blissey.1bpp" 
+ INCBIN "gfx/footprints/rowlet.1bpp" ; ROWLET
+ INCBIN "gfx/footprints/dartrix.1bpp" ; DARTRIX
+ INCBIN "gfx/footprints/decidueye.1bpp" ; DECIDUEYE
+ INCBIN "gfx/footprints/litten.1bpp" ; LITTEN
+ INCBIN "gfx/footprints/torracat.1bpp" ; TORRACAT
+ INCBIN "gfx/footprints/incineroar.1bpp" ; INCINEROAR
+ INCBIN "gfx/footprints/popplio.1bpp" ; POPPLIO
+ INCBIN "gfx/footprints/brionne.1bpp" ; BRIONNE
  INCBIN "gfx/footprints/primarina.1bpp" ; PRIMARINA
  INCBIN "gfx/footprints/exploud.1bpp" ; EXPLOUD
  INCBIN "gfx/footprints/snorlax.1bpp" 
@@ -248,7 +283,11 @@ Footprints:
  INCBIN "gfx/footprints/larvitar.1bpp" ; LARVITAR
  INCBIN "gfx/footprints/pupitar.1bpp" ; PUPITAR
  INCBIN "gfx/footprints/tyranitar.1bpp"
+ INCBIN "gfx/footprints/bagon.1bpp" ; BAGON
+ INCBIN "gfx/footprints/shelgon.1bpp" ; SHELGON
  INCBIN "gfx/footprints/salamence.1bpp"
+ INCBIN "gfx/footprints/beldum.1bpp" ; BELDUM
+ INCBIN "gfx/footprints/metang.1bpp" ; METANG
  INCBIN "gfx/footprints/metagross.1bpp"
  INCBIN "gfx/footprints/hydreigon.1bpp" ; HYDREIGON
  INCBIN "gfx/footprints/goodra.1bpp" ; GOODRA
@@ -277,6 +316,11 @@ Footprints:
  INCBIN "gfx/footprints/entei.1bpp"
  INCBIN "gfx/footprints/suicune.1bpp"
  INCBIN "gfx/footprints/ho_oh.1bpp"  
+ INCBIN "gfx/footprints/latias.1bpp" ; LATIAS
+ INCBIN "gfx/footprints/latios.1bpp" ; LATIOS
+ INCBIN "gfx/footprints/kyogre.1bpp" ; KYOGRE
+ INCBIN "gfx/footprints/groudon.1bpp" ; GROUDON
+ INCBIN "gfx/footprints/rayquaza.1bpp" ; RAYQUAZA
  INCBIN "gfx/footprints/blank.1bpp" ; UNOWN
  INCBIN "gfx/footprints/blank.1bpp" ; NOWN 
  INCBIN "gfx/footprints/jirachi.1bpp"

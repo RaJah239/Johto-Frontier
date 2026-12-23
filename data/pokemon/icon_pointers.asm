@@ -17,6 +17,7 @@ IconPointers:
 	dw TogepiIcon
 	dw TogeticIcon
 	dw TogekissIcon
+	dw PichuIcon
 	dw PikachuIcon
 	dw RaichuIcon
 	dw EeveeIcon
@@ -28,6 +29,7 @@ IconPointers:
 	dw SylveonIcon
 	dw UmbreonIcon
 	dw VaporeonIcon
+	dw RaltsIcon
 	dw KirliaIcon
 	dw GardevoirIcon
 	dw GalladeIcon
@@ -148,6 +150,7 @@ IconPointers:
 	dw MrMimeIcon
 	dw VulpixIcon
 	dw NinetalesIcon
+	dw VulpixAIcon
 	dw NinetalesAIcon
 	dw BulbasaurIcon
 	dw IvysaurIcon
@@ -157,6 +160,7 @@ IconPointers:
 	dw WeezingIcon
 	dw GrimerIcon
 	dw MukIcon
+	dw MagbyIcon
 	dw MagmarIcon
 	dw MagmortarIcon
 	dw SableyeIcon
@@ -165,6 +169,7 @@ IconPointers:
 	dw CharizardIcon
 	dw MiltankIcon
 	dw TaurosIcon
+	dw TorchicIcon
 	dw CombuskenIcon
 	dw BlazikenIcon
 	dw LaprasIcon
@@ -173,7 +178,10 @@ IconPointers:
 	dw StaryuIcon
 	dw StarmieIcon
 	dw VikavoltIcon
+	dw ElekidIcon
 	dw ElectabuzzIcon
+	dw ElectivireIcon
+	dw DuskullIcon
 	dw DusclopsIcon
 	dw DusknoirIcon
 	dw MagnemiteIcon
@@ -191,6 +199,7 @@ IconPointers:
 	dw KingdraIcon
 	dw DhelmiseIcon
 	dw DragalgeIcon
+	dw CleffaIcon
 	dw ClefairyIcon
 	dw ClefableIcon
 	dw SolrockIcon
@@ -200,14 +209,17 @@ IconPointers:
 	dw BlastoiseIcon
 	dw MurkrowIcon
 	dw HonchkrowIcon
+	dw MudkipIcon
 	dw MarshtompIcon
 	dw SwampertIcon
 	dw JumpluffIcon
 	dw SnoverIcon
 	dw AbomasnowIcon
+	dw TreeckoIcon
 	dw GrovyleIcon
 	dw SceptileIcon
 	dw DelibirdIcon
+	dw SmoochumIcon
 	dw JynxIcon
 	dw SnoruntIcon
 	dw GlalieIcon
@@ -225,14 +237,37 @@ IconPointers:
 	dw TorterraIcon
 	dw ChandelureIcon
 	dw MimikyuIcon
+	dw DiglettAIcon
 	dw DugtrioAIcon
+	dw VoltorbHIcon
+	dw ElectrodeHIcon
+	dw GrowlitheHIcon
+	dw ArcanineHIcon
+	dw ExeggcuteIcon
+	dw ExeggutorIcon
+	dw NidoranFIcon
+	dw NidorinaIcon
+	dw NidoqueenIcon
+	dw NidoranMIcon
+	dw NidorinoIcon
+	dw NidokingIcon
 	dw LucarioIcon
+	dw AronIcon
+	dw LaironIcon
 	dw AggronIcon
 	dw AegislashIcon
 	dw MisdreavusIcon
 	dw MismagiusIcon
 	dw ChanseyIcon
 	dw BlisseyIcon
+	dw RowletIcon
+	dw DartrixIcon
+	dw DecidueyeIcon
+	dw LittenIcon
+	dw TorracatIcon
+	dw IncineroarIcon
+	dw PopplioIcon
+	dw BrionneIcon
 	dw PrimarinaIcon
 	dw ExploudIcon
 	dw SnorlaxIcon
@@ -243,7 +278,11 @@ IconPointers:
 	dw LarvitarIcon
 	dw PupitarIcon
 	dw TyranitarIcon
+	dw BagonIcon
+	dw ShelgonIcon
 	dw SalamenceIcon
+	dw BeldumIcon
+	dw MetangIcon
 	dw MetagrossIcon
 	dw HydreigonIcon
 	dw GoodraIcon
@@ -272,6 +311,11 @@ IconPointers:
 	dw EnteiIcon
 	dw SuicuneIcon
 	dw HoOhIcon
+	dw LatiasIcon
+	dw LatiosIcon
+	dw KyogreIcon
+	dw GroudonIcon
+	dw RayquazaIcon
 	dw UnownIcon
 	dw NownIcon
 	dw JirachiIcon
