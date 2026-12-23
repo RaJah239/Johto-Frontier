@@ -1,11 +1,26 @@
 AI_AdjustDamage::
 ; (newfarcall) wCurDamage is the damage of the move in the move struct of the
 ; mon whose turn it is (hBattleTurn), a = its effect. Double it when the move
-; would do so in battle. Preserves a, bc, de, hl.
+; would do so in battle; none if the target's ability makes it immune.
+; Preserves a, bc, de, hl.
 	push af
 	push bc
 	push de
 	push hl
+	ld c, a
+	ldh a, [hBattleTurn]
+	and a
+	ld a, [wPlayerMoveStruct + MOVE_TYPE]
+	jr z, .got_type
+	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+.got_type
+	and TYPE_MASK
+	ld b, a
+	push bc
+	farcall AI_IsTargetImmuneByAbility
+	pop bc
+	jr c, .immune
+	ld a, c
 	cp EFFECT_HEX
 	jr z, .hex
 	cp EFFECT_VENOSHOCK
@@ -40,11 +55,29 @@ AI_AdjustDamage::
 
 .acrobatics
 	farcall BattleCommand_Acrobatics
+	jr .done
+
+.immune
+	xor a
+	ld [wCurDamage], a
+	ld [wCurDamage + 1], a
 .done
 	pop hl
 	pop de
 	pop bc
 	pop af
+	ret
+
+AI_FixedDamage::
+; wCurDamage = the fixed damage of the move of the mon whose turn it is
+; (hBattleTurn): none if the target's types are immune to it.
+	farcall BattleCommand_ConstantDamage
+	farcall BattleCheckTypeMatchup
+	ld a, [wTypeMatchup]
+	and a
+	ret nz
+	ld [wCurDamage], a
+	ld [wCurDamage + 1], a
 	ret
 
 AI_MinRollKOsPlayer:

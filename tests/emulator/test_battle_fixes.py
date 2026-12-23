@@ -320,3 +320,28 @@ def test_ai_2hko_counts_multi_hits(battle, move):
         set_hp(battle, "wBattleMon", hp, 999)
         call_rom_routine(battle, "CanAI2HKO")
         assert carry(battle) == ko, hp
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_ai_estimates_no_damage_into_immunities(battle, side):
+    level_fifty(battle)
+    foe = ("wEnemyMon", "wBattleMon")[side]
+    assert estimate(battle, side, "EARTHQUAKE") and estimate(battle, side, "SEISMIC_TOSS") == 50
+    battle.write(f"{foe}Type", bytes((type_id("GHOST"),) * 2))
+    assert estimate(battle, side, "SEISMIC_TOSS") == 0
+    battle.write(f"{foe}Species", [SPECIES["PIKACHU"]])
+    give_ability(battle, "LevitatePokemon", SPECIES["PIKACHU"])
+    assert estimate(battle, side, "EARTHQUAKE") == 0
+    assert estimate(battle, side, "SURF") > 0
+
+
+def test_ai_ko_check_ignores_an_absorbed_move(battle):
+    level_fifty(battle)
+    no_moves_but(battle, ENEMY, "EARTHQUAKE")
+    battle.write("wBattleMonSpecies", [SPECIES["PIKACHU"]])
+    set_hp(battle, "wBattleMon", 1, 100)
+    call_rom_routine(battle, "CanAIKO")
+    assert carry(battle)
+    give_ability(battle, "LevitatePokemon", SPECIES["PIKACHU"])
+    call_rom_routine(battle, "CanAIKO")
+    assert not carry(battle)

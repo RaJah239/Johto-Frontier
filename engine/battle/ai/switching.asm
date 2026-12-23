@@ -332,18 +332,11 @@ AI_PivotInsteadOfSwitch:
 	jr nz, .next_pop
 	push bc
 	push de
-	ld a, [wEnemyMoveStruct + MOVE_TYPE]
-	and TYPE_MASK
-	ld b, a
-	farcall AI_IsPlayerImmuneByAbility
-	jr c, .immune
 	call AIDamageCalc
-	and a
-.immune
 	pop de
 	pop bc
-	jr c, .next_pop
-	; damage 0: the player's type is immune (Electric into Ground)
+	; damage 0: the player's type is immune (Electric into Ground) or its
+	; ability is
 	ld a, [wCurDamage]
 	ld h, a
 	ld a, [wCurDamage + 1]

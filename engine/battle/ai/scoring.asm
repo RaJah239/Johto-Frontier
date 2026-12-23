@@ -77,7 +77,7 @@ AIPlayerDamageCalc:
 	ld hl, ConstantDamageEffects
 	call IsInArray
 	jr nc, .notconstant
-	farjp BattleCommand_ConstantDamage
+	farjp AI_FixedDamage ; engine/battle/ai/ko_checks.asm
 
 .notconstant
 	callfar PlayerAttackDamage
@@ -94,7 +94,7 @@ AIDamageCalc:
 	ld hl, ConstantDamageEffects
 	call IsInArray
 	jr nc, .notconstant
-	farjp BattleCommand_ConstantDamage
+	farjp AI_FixedDamage ; engine/battle/ai/ko_checks.asm
 
 .notconstant
 	callfar EnemyAttackDamage
