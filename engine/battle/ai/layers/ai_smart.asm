@@ -898,7 +898,7 @@ AI_Smart_LesserStatChange:
 
 .check_focus_energy
 ; focus energy - don't use if already have focus energy
-	ld a, [wEnemySubStatus5]
+	ld a, [wEnemySubStatus4]
 	bit SUBSTATUS_FOCUS_ENERGY, a
 	jmp nz, StandardDiscourage
 	ret

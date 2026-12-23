@@ -535,3 +535,40 @@ def test_sim_does_not_set_up_when_it_cannot(battle, name, value):
         value = 1 << const_value("constants/battle_constants.asm", "SUBSTATUS_ENCORED")
     battle.write(name, [item(value) if isinstance(value, str) else value])
     assert boost_found(battle, ENEMY) is None
+
+
+BATTLE = "constants/battle_constants.asm"
+
+
+def score(game, routine, move):
+    """The score (from 0x32) an AI_Smart handler gives the enemy's move in slot 1."""
+    game.write("wEnemyAIMoveScores", b"\x32" * 4)
+    moves = [value for value in game.read("wEnemyMonMoves", 4)]
+    call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move_id(move)))
+    call_rom_routine(game, routine, hl=game.symbol("wEnemyAIMoveScores")[1])
+    return game.read("wEnemyAIMoveScores")[0]
+
+
+def harmless_player(game):
+    """An even fight in which the player's mon only knows Splash."""
+    level_fifty(game)
+    game.write("wDisabledMove", [0])
+    game.write("wEnemyDisabledMove", [0])
+    no_moves_but(game, PLAYER, "SPLASH")
+    no_moves_but(game, ENEMY, "SPLASH")
+
+
+def deadly_player(game):
+    """The player's mon moves first and knocks the enemy's out."""
+    harmless_player(game)
+    no_moves_but(game, PLAYER, "TACKLE")
+    game.write("wBattleMonSpeed", b"\0\xc8")
+    set_hp(game, "wEnemyMon", 1, 400)
+
+
+def test_ai_uses_focus_energy_once(battle):
+    harmless_player(battle)
+    battle.write("wEnemyMonSpeed", b"\0\xc8")
+    first = score(battle, "AI_Smart_LesserStatChange", "FOCUS_ENERGY")
+    battle.write("wEnemySubStatus4", bytes((1 << const_value(BATTLE, "SUBSTATUS_FOCUS_ENERGY"),)))
+    assert score(battle, "AI_Smart_LesserStatChange", "FOCUS_ENERGY") > first
