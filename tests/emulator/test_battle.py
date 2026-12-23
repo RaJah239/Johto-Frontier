@@ -2631,3 +2631,24 @@ def test_ai_paralyze_not_prioritised_over_a_ko(town_state):
         call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(tw))
         call_rom_routine(game, "AI_Smart_Paralyze", hl=game.symbol("wEnemyAIMoveScores")[1])
         assert game.read("wEnemyAIMoveScores")[0] > 0x32 - 20
+
+
+@pytest.mark.parametrize("pp, locked", [(5, True), (0, False)])
+def test_choice_lock_neither_counts_down_nor_says_encore_ended(town_state, pp, locked):
+    # Choice items lock with SUBSTATUS_ENCORED and a count of 255: the turn's
+    # end leaves the count alone, and a lock whose move runs out of PP ends
+    # without "Encore ended".
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        texts = []
+        game.gb.hook_register(*game.symbol("StdBattleTextbox"), lambda _: texts.append(1), None)
+        game.write("wPlayerSubStatus5", b"\x00")
+        game.write("wEnemySubStatus5", bytes((1 << 4,)))  # SUBSTATUS_ENCORED
+        game.write("wEnemyEncoreCount", b"\xff")
+        game.write("wCurEnemyMoveNum", b"\x00")
+        game.write("wEnemyMonPP", bytes((pp, 5, 5, 5)))
+        call_rom_routine(game, "HandleEncore.do_enemy")
+        assert bool(game.read("wEnemySubStatus5")[0] & 1 << 4) == locked
+        assert game.read("wEnemyEncoreCount") == b"\xff"
+        assert not texts

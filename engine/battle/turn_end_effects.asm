@@ -24,10 +24,13 @@ HandleEncore:
 	ld hl, wPlayerSubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
 	ret z
-	ld a, [wPlayerEncoreCount]
-	dec a
-	ld [wPlayerEncoreCount], a
+	ld hl, wPlayerEncoreCount
+	ld a, [hl]
+	inc a
+	jr z, .player_pp ; a Choice lock (255) doesn't count down
+	dec [hl]
 	jr z, .end_player_encore
+.player_pp
 	ld hl, wBattleMonPP
 	ld a, [wCurMoveNum]
 	ld c, a
@@ -36,6 +39,13 @@ HandleEncore:
 	ld a, [hl]
 	and PP_MASK
 	ret nz
+	; out of PP: a Choice lock ends without the Encore text
+	ld a, [wPlayerEncoreCount]
+	inc a
+	jr nz, .end_player_encore
+	ld hl, wPlayerSubStatus5
+	res SUBSTATUS_ENCORED, [hl]
+	ret
 
 .end_player_encore
 	ld hl, wPlayerSubStatus5
@@ -48,10 +58,13 @@ HandleEncore:
 	ld hl, wEnemySubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
 	ret z
-	ld a, [wEnemyEncoreCount]
-	dec a
-	ld [wEnemyEncoreCount], a
+	ld hl, wEnemyEncoreCount
+	ld a, [hl]
+	inc a
+	jr z, .enemy_pp ; a Choice lock (255) doesn't count down
+	dec [hl]
 	jr z, .end_enemy_encore
+.enemy_pp
 	ld hl, wEnemyMonPP
 	ld a, [wCurEnemyMoveNum]
 	ld c, a
@@ -60,6 +73,13 @@ HandleEncore:
 	ld a, [hl]
 	and PP_MASK
 	ret nz
+	; out of PP: a Choice lock ends without the Encore text
+	ld a, [wEnemyEncoreCount]
+	inc a
+	jr nz, .end_enemy_encore
+	ld hl, wEnemySubStatus5
+	res SUBSTATUS_ENCORED, [hl]
+	ret
 
 .end_enemy_encore
 	ld hl, wEnemySubStatus5
