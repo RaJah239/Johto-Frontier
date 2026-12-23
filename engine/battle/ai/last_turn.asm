@@ -1,3 +1,24 @@
+AI_DemoteOtherMoves::
+; Add b to the score of every usable move but those in e (bit 0: slot 0). The
+; favoured moves get ahead without being lowered: scores can't go below 1, so
+; two moves already there would stay tied.
+	ld hl, wEnemyAIMoveScores
+	ld c, NUM_MOVES
+.loop
+	srl e
+	jr c, .next
+	ld a, [hl]
+	add b
+	jr c, .next
+	cp $fe
+	jr nc, .next
+	ld [hl], a
+.next
+	inc hl
+	dec c
+	jr nz, .loop
+	ret
+
 AI_LastTurn:
 ; Farcalled by AIChooseMove after AI_MoveChoiceFinal.
 ; Its mon is doomed: no move wins, it moves first but can't survive the
@@ -5,8 +26,11 @@ AI_LastTurn:
 ; priority move to worry about), and its best attack would take off less than
 ; AI_SACK_CHIP of the player's max HP. Its last move is then better spent on
 ; something that outlasts it: entry hazards, a screen, a status or Leech
-; Seed get AI_SACK_BONUS (when they would work).
+; Seed get AI_SACK_BONUS (when they would work; the other moves' scores rise).
 	ld a, [wMSimMoveWinsVs]
+	and a
+	ret nz
+	ld a, [wEnemyTauntCount]
 	and a
 	ret nz
 	ld a, [wMSimBestDealt]
@@ -34,24 +58,20 @@ AI_LastTurn:
 	call CanPlayerKO
 	ret nc
 
-	ld c, 0
+	; e = the slots of such moves
+	ld c, NUM_MOVES
+	ld e, 0
 .bonus
+	dec c
+	push de
 	call .Lasting
-	jr nc, .next
-	ld a, [hl]
-	sub AI_SACK_BONUS
-	jr c, .floor
-	jr nz, .store
-.floor
-	ld a, 1
-.store
-	ld [hl], a
-.next
-	inc c
+	pop de
+	rl e
 	ld a, c
-	cp NUM_MOVES
+	and a
 	jr nz, .bonus
-	ret
+	ld b, AI_SACK_BONUS
+	jr AI_DemoteOtherMoves
 
 .Lasting:
 ; c = slot: carry if its move outlasts its user and would work now; hl = its
@@ -141,10 +161,13 @@ AI_LastTurn:
 .StickyWeb:
 	ld b, 1 << SCREENS_STICKY_WEB
 .Hazard:
-	; not up yet, and the player has a mon left to send in
+	; not up yet, not bounced back, and the player has a mon left to send in
 	ld a, [wPlayerScreens]
 	and b
 	ret nz ; (carry clear)
+	newfarcall AI_PlayerHasMagicBounce
+	ccf
+	ret nc
 	call AICheckLastPlayerMon
 	jr z, .last_mon
 	scf
@@ -440,6 +463,7 @@ AI_HazardRemoval:
 	newfarcall MSim_FreeTurnWins
 	pop bc
 	ret nc
+.demote_others
 	ld hl, wEnemyAIMoveScores
 	ld b, NUM_MOVES
 .demote
@@ -456,7 +480,8 @@ AI_HazardRemoval:
 .losing
 	ld a, [wMSimBestDealt]
 	cp AI_SACK_CHIP
-	ret nc
+	jr c, .demote_others
+	ret
 .use
 	ld hl, wEnemyAIMoveScores
 	ld b, 0

@@ -46,7 +46,13 @@ AI_PlayerLikelySwitches:
 AI_UpdatePlayerHabits:
 ; (AIChooseMove, before the 1-on-1 check) If the player's mon lost last
 ; turn's 1-on-1 (wAILastWinsVs): count whether the player switched it out
-; from the menu, or stayed in (the same mon still out).
+; from the menu, or stayed in (the same mon still out). wMSimMoveWinsVs (last
+; turn's, until the new check) means nothing for a mon that just came in.
+	ld a, [wEnemyTurnsTaken]
+	and a
+	jr nz, .not_new
+	ld [wMSimMoveWinsVs], a
+.not_new
 	call AI_NotePlayerProtect
 	ld a, [wAILastWinsVs]
 	and a

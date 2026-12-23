@@ -798,9 +798,12 @@ AI_Smart_Burn:
 	call AI_PlayerHasGuts
 	jr c, .discourage
 
-; strongly encourage if enemy is physical
+; strongly encourage if enemy is physical (a burn doesn't weaken Resilience's hits)
 	call IsPlayerPhysicalOrSpecial
 	ret nc
+	ld a, [wBattleMonSpecies]
+	call DoesPokemonHaveResilience
+	ret c
 
 	dec [hl]
 	dec [hl]
@@ -1405,6 +1408,14 @@ AI_Smart_SetupDance:
 	jmp StandardDiscourage
 
 .normal_encourage
+; encourage to +2 (the stat it hits with: the other one stays at 0)
+	ld a, [wEnemyAtkLevel]
+	cp BASE_STAT_LEVEL + 2
+	jr nc, .boosted
+	ld a, [wEnemySAtkLevel]
+	cp BASE_STAT_LEVEL + 2
+	jmp c, StandardEncourage
+.boosted
 ; discourage after boost if afflicted with toxic
 	call IsAIToxified
 	jmp c, StandardDiscourage
@@ -2508,6 +2519,10 @@ AI_Smart_Paralyze:
 ; 50% chance to discourage otherwise
 	call DoesAIOutSpeedPlayer
 	jr c, .AIFaster
+	; Resilience keeps its Speed
+	ld a, [wBattleMonSpecies]
+	call DoesPokemonHaveResilience
+	jr c, .AIFaster
 
 ; Prioritize Thunder Wave and Stun Spore whenever the enemy is slower
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
@@ -2585,8 +2600,8 @@ AI_Smart_SpeedDownHit:
 	call DoesAIOutSpeedPlayer
 	ret c
 
-    ld a, [wBattleMonSpecies]
-    call DoesPokemonHaveResilience
+	ld a, SPEED
+	newfarcall AI_StatDropFails ; engine/battle/ai/immune_moves.asm
 	jmp c, StandardDiscourage
 
 	jmp StandardEncourage

@@ -198,7 +198,7 @@ AI_Basic:
 	pop bc
 	pop de
 	pop hl
-	jr c, .discourage
+	jmp c, .discourage
 
 ; if we are faster and player is flying or underground
 ; then don't encourage attacks
@@ -227,10 +227,24 @@ AI_Basic:
 	pop hl
 	jmp c, .checkmove
 
-; don't encourage explosion as much
+; no knockout through an intact Focus Sash or Sturdy
+	push bc
+	call DoesPlayerHaveIntactFocusSashOrSturdy
+	pop bc
+	jmp c, .checkmove
+
+; don't encourage explosion as much, nor moves that charge first
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_EXPLOSION
 	jr z, .explode_or_heal
+	cp EFFECT_FLY
+	jr z, .explode_or_heal
+	cp EFFECT_SOLARBEAM
+	jr nz, .no_charge
+	ld a, [wBattleWeather]
+	cp WEATHER_SUN
+	jr nz, .explode_or_heal
+.no_charge
 
 ; At or below quarter HP, give a knockout the smaller bonus if we can heal
 ; and the player moves first.

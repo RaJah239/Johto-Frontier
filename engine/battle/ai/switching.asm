@@ -195,18 +195,31 @@ AI_PlanSwitch::
 	farcall FindAliveEnemyMons
 	jr c, .smart_stay
 	; which mon: the switch-in picker, against the player's mon now (it takes
-	; that mon's hit coming in)
+	; that mon's hit coming in): one that wins, or that does more than staying
+	ld a, [wMSimBestDealt]
+	push af
 	ld a, 1 ; MSIM_MODE_ENTRY_HIT
 	ld [wMSimMode], a
-	farcall FindForcedReplacementInOTParty
+	farcall AI_MatchupPick ; b = the mon, or $ff
+	pop af
+	ld c, a
+	ld a, [wMSimBestIndex]
+	inc a
+	jr nz, .better
+	ld a, c
+	ld hl, wMSimBestDealt
+	cp [hl]
+	jr nc, .smart_stay
+.better
 	inc b
+	jr z, .smart_stay
 	ld a, b
 	ld [wEnemySwitchMonIndex], a
 	call AI_SwitchBackLoop
 	jr c, .smart_stay
 	xor a
 	ld [wEnemyIsSwitching], a ; (AI_Switch sets it again when it switches)
-	jr .would_switch
+	jmp .would_switch
 
 .teleport
 	; Teleport is its move this turn
@@ -308,6 +321,10 @@ AI_PivotInsteadOfSwitch:
 	jmp c, .no
 	call DoesAIOutSpeedPlayer
 	ret nc
+	; (it would miss a mon in the air or underground, and not switch)
+	ld a, [wPlayerSubStatus3]
+	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	jmp nz, .no
 .slow
 	ld hl, wCurDamage
 	ld a, [hli]

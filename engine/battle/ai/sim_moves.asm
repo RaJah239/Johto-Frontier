@@ -530,7 +530,8 @@ AI_LastingValue::
 ; - Icy Wind and other Speed-lowering attacks (the player's mon isn't at -6
 ;   and isn't likely to switch out; no Trick Room): 1/8 per other mon of its
 ;   own left that the drop lets outspeed it (at most 2), plus its damage
-; The move worth the most, if that's more, gets AI_SACK_BONUS off its score.
+; The move worth the most, if that's more, gets ahead of the others by
+; AI_SACK_BONUS.
 	ld a, [wMSimMoveWinsVs]
 	and a
 	ret nz
@@ -565,20 +566,16 @@ AI_LastingValue::
 	ld a, [wMSimBestDealt]
 	cp e
 	ret nc
+	; e = its slot's bit
+	ld e, 1
+.bit
 	dec d
-	ld c, d
-	ld b, 0
-	ld hl, wEnemyAIMoveScores
-	add hl, bc
-	ld a, [hl]
-	sub AI_SACK_BONUS
-	jr c, .floor
-	jr nz, .store
-.floor
-	ld a, 1
-.store
-	ld [hl], a
-	ret
+	jr z, .got_bit
+	sla e
+	jr .bit
+.got_bit
+	ld b, AI_SACK_BONUS
+	farjp AI_DemoteOtherMoves ; engine/battle/ai/last_turn.asm
 
 .Worth:
 ; c = slot: carry and a = its move's worth (above), if it has one. Preserves
@@ -723,8 +720,8 @@ AI_LastingValue::
 	ld a, [wTrickRoomCount]
 	and a
 	jr nz, .none
-	ld a, [wPlayerSpdLevel]
-	cp 2
+	ld a, SPEED
+	newfarcall AI_StatDropFails ; engine/battle/ai/immune_moves.asm
 	jr c, .none
 	farcall AI_PlayerLikelySwitches
 	jr c, .none
@@ -810,7 +807,11 @@ AI_LastingValue::
 	pop de
 	pop bc
 	and a
-	jr z, .status_mons
+	jr nz, .status_half
+	; (a burn doesn't weaken Resilience's hits)
+	ld a, [wBattleMonSpecies]
+	newfarcall DoesPokemonHaveResilience
+	jr nc, .status_mons
 .status_half
 	srl d
 .status_mons
@@ -1507,9 +1508,9 @@ MSim_NearEqualWinners:
 DEF MSIM_NEAR_DEALT EQU 255 / 32 ; losing attacks this close to the best one share its nudge
 
 MSim_NudgeNearBest:
-; (AI_SimMoveChoice, nothing wins) Nudge (-2) the attack that took the most
-; off the player's mon in its losing run, and every one within MSIM_NEAR_DEALT
-; of it: AI_AddedEffectTiebreak then picks the one whose added effect works
+; (AI_SimMoveChoice, nothing wins) Nudge the attack that took the most off the
+; player's mon in its losing run, and every one within MSIM_NEAR_DEALT of it
+; (the others +2): AI_AddedEffectTiebreak then picks the one whose added effect works
 ; (a flinch, a status, a stat drop), else AIChooseMove picks at random.
 	ld a, [wMSimBestDealt]
 	sub MSIM_NEAR_DEALT
@@ -1517,35 +1518,19 @@ MSim_NudgeNearBest:
 	xor a
 .got_floor
 	ld b, a
-	ld c, 0
+	; e = their slots
+	ld hl, wMSimSlotDealt + NUM_MOVES - 1
+	ld c, NUM_MOVES
+	ld e, 0
 .loop
-	push bc
-	ld b, 0
-	ld hl, wEnemyMonMoves
-	add hl, bc
-	ld a, [hl]
+	ld a, [hld]
 	and a
-	jr z, .next
-	ld hl, wMSimSlotDealt
-	add hl, bc
-	ld a, [hl]
-	ld hl, wEnemyAIMoveScores
-	add hl, bc
-	pop bc
-	push bc
-	and a
-	jr z, .next
+	jr z, .got_slot ; (carry clear)
 	cp b
-	jr c, .next
-	ld a, [hl]
-	cp 3
-	jr c, .next
-	sub 2
-	ld [hl], a
-.next
-	pop bc
-	inc c
-	ld a, c
-	cp NUM_MOVES
+	ccf
+.got_slot
+	rl e
+	dec c
 	jr nz, .loop
-	ret
+	ld b, 2
+	farjp AI_DemoteOtherMoves ; engine/battle/ai/last_turn.asm

@@ -41,7 +41,16 @@ AI_Types:
 	jr z, .checkmove
 	jr c, .noteffective
 
-; super effective; doubly so (4x) counts twice
+; super effective; doubly so (4x) counts twice; not for fixed damage
+	ld c, a
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_SUPER_FANG
+	jr z, .checkmove
+	cp EFFECT_STATIC_DAMAGE
+	jr z, .checkmove
+	cp EFFECT_LEVEL_DAMAGE
+	jr z, .checkmove
+	ld a, c
 	dec [hl]
 	cp SUPER_EFFECTIVE * 2
 	jr c, .checkmove
@@ -50,7 +59,7 @@ AI_Types:
 
 .noteffective
 ; Discourage this move if there are any moves of a different type that do
-; at least neutral damage.
+; at least neutral damage (and can be used: a score below 80).
 	push hl
 	push de
 	push bc
@@ -67,6 +76,17 @@ AI_Types:
 	and a
 	jr z, .movesdone
 
+	push af
+	push hl
+	push de
+	ld de, wEnemyAIMoveScores - wEnemyMonMoves - 1
+	add hl, de
+	ld a, [hl]
+	pop de
+	pop hl
+	cp 80
+	jr nc, .unusable
+	pop af
 	call AIGetEnemyMove
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
 	and TYPE_MASK
@@ -87,7 +107,6 @@ AI_Types:
 	cp EFFECTIVE
 	jr c, .checkmove2
 
-.damaging
 	ld c, a
 .movesdone
 	ld a, c
@@ -95,10 +114,14 @@ AI_Types:
 	pop de
 	pop hl
 	and a
-	jr z, .checkmove
+	jmp z, .checkmove
 	inc [hl]
-	jr .checkmove
+	jmp .checkmove
+
+.unusable
+	pop af
+	jr .checkmove2
 
 .immune
 	call AIDiscourageMove
-	jr .checkmove
+	jmp .checkmove

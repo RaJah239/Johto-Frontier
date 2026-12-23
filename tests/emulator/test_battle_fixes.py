@@ -764,7 +764,8 @@ def plan_smart_switch(game):
     give_ot_backup(game, True)
     stub(game, "IsEnemyTrapped", "IsEnemyStayInMon", code=(XOR_A, RET))
     stub(game, "AI_PivotInsteadOfSwitch", "AI_FindTeleportSlot", code=(XOR_A, RET))
-    stub(game, "FindForcedReplacementInOTParty", code=(0x06, 1, RET))  # ld b, 1
+    stub(game, "AI_MatchupPick", code=(0x06, 1, RET))  # ld b, 1: the mon in slot 1 wins
+    game.write("wMSimBestIndex", b"\x01")
     game.write("wBattleMode", b"\x02")
     game.write("wEnemyIsSwitching", b"\x01")
     call_rom_routine(game, "AI_PlanSwitch")
@@ -864,7 +865,8 @@ def plan_smart_switch(game):
     give_ot_backup(game, True)
     stub(game, "IsEnemyTrapped", "IsEnemyStayInMon", code=(XOR_A, RET))
     stub(game, "AI_PivotInsteadOfSwitch", "AI_FindTeleportSlot", code=(XOR_A, RET))
-    stub(game, "FindForcedReplacementInOTParty", code=(0x06, 1, RET))  # ld b, 1
+    stub(game, "AI_MatchupPick", code=(0x06, 1, RET))  # ld b, 1: the mon in slot 1 wins
+    game.write("wMSimBestIndex", b"\x01")
     game.write("wBattleMode", b"\x02")
     game.write("wEnemyIsSwitching", b"\x01")
     call_rom_routine(game, "AI_PlanSwitch")

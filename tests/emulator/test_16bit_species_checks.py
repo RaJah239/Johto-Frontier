@@ -29,13 +29,16 @@ def game():
 
 
 def source_list(label, path):
-    """Species names in the dw list `label` of `path`, up to dw -1."""
+    """Species names in the dw list `label` of `path`, up to dw -1 (its lines may be in an INCLUDE)."""
     lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
     name = label.split(".")[-1]
     start = next(i for i, line in enumerate(lines) if re.match(rf"\.?{name}::?\s*$", line))
-    names = []
-    for line in lines[start + 1:]:
-        if line.lstrip().startswith(";"):
+    lines, names = lines[start + 1:], []
+    include = re.match(r'INCLUDE "(.+)"', lines[0])
+    if include:
+        lines = (ROOT / include.group(1)).read_text(encoding="utf-8").splitlines()
+    for line in lines:
+        if line.lstrip().startswith(";") or (include and not line.strip()):
             continue
         m = re.match(r"\s*dw\s+(-?\w+)", line)
         assert m, f"{label}: not a dw list: {line!r}"

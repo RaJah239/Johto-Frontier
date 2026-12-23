@@ -27,6 +27,9 @@ BoostingMoveEffects:
 	db EFFECT_QUIVER_DANCE
 	db EFFECT_FURY_DRIVE
 	db EFFECT_GROWTH
+	db EFFECT_MYSTIC_DANCE
+	db EFFECT_SPEED_UP_2
+	db EFFECT_BARRIER
 	db -1 ; end
 
 AIDiscourageMove:

@@ -760,3 +760,365 @@ def test_a_slow_pivot_must_live_the_players_recharge_move_too(lab, move, hp, liv
     lab.run("MSim_SetupActive")
     lab.run("MSim_SlowPivot")
     assert lab.carry() == lives
+
+
+FIGHTS = {
+    "attack": ([mon("SNORLAX", "TACKLE", "EARTHQUAKE", "REST", "CURSE")], [mon("MACHAMP", "CLOSE_COMBAT", "EARTHQUAKE", "TOXIC")]),
+    "status": ([mon("MILOTIC", "SURF", "RECOVER", "ICE_BEAM")], [mon("SNORLAX", "TOXIC", "REST", "TACKLE")]),
+    "switch": ([mon("JOLTEON", "THUNDERBOLT", "SHADOW_BALL")], [mon("GYARADOS", "SURF", "TACKLE"), mon("GARCHOMP", "EARTHQUAKE", "DRAGON_CLAW")]),
+}
+
+
+@pytest.mark.parametrize("fight", FIGHTS)
+def test_the_players_action_this_turn_never_changes_the_ais_choice(lab, fight):
+    lab.silence()
+    game, mem = lab.game, lab.game.gb.memory
+    player, enemy = FIGHTS[fight]
+    player = player + [mon("SNORLAX", "TACKLE")]
+    decision = lambda: tuple(game.read_raw(name, 1)[0] for name in (
+        "wCurEnemyMove", "wCurEnemyMoveNum", "wAITeleportPlan", "wEnemySwitchMonIndex"))
+    lab.patch("BattleMenu", b"\x37\xc9")  # (scf, ret: BattleTurn stops there)
+    lab.patch("AI_Switch", b"\xc9")
+    lab.setup(player, enemy, wEnemyTurnsTaken=3, wPlayerTurnsTaken=3)
+    lab.run("BattleTurn", limit=6000)
+    before = decision()
+    assert before[0] in game.read_raw("wEnemyMonMoves", 4)
+    assert (before[2] == battle_const("AI_TELEPORT_PLAN_SWITCH")) == (fight == "switch")
+    at_menu = game.save_state()
+    use, item, switch = (battle_const(f"BATTLEPLAYERACTION_{a}") for a in ("USEMOVE", "USEITEM", "SWITCH"))
+    for action, slot in [(use, n) for n in range(len(player[0].moves))] + [(item, 0), (switch, 0)]:
+        game.load_state(at_menu)
+        game.write_raw("wBattlePlayerAction", bytes([action]))
+        if action == use:
+            game.write_raw("wCurMoveNum", bytes([slot]))
+            game.write("wCurPlayerMove", [MOVES[player[0].moves[slot]]])
+            lab.run("UpdateMoveData", turn=PLAYER)
+        lab.run("DetermineMoveOrder")
+        lab.run("ParseEnemyAction")
+        lab.run("TryEnemySwitch")
+        assert decision() == before, (action, slot)
+
+
+# (what, the player's team, the enemy's, the field, the moves that are right)
+RAIN = {"wBattleWeather": battle_const("WEATHER_RAIN"), "wWeatherCount": 4}
+STRONG = dict(evs=dict(Attack=252))
+CHOICE_LOCKED = {"wEnemySubStatus5": bit("SUBSTATUS_ENCORED"), "wCurEnemyMove": "TACKLE", "wLastEnemyMove": "TACKLE"}
+SCENARIOS = [
+    ("priority finishes a faster mon", [mon("JOLTEON", "THUNDERBOLT", hp=0.08)],
+     [mon("SCIZOR", "BULLET_PUNCH", "X_SCISSOR", "SWORDS_DANCE", "ROOST", hp=0.3)], {}, "BULLET_PUNCH"),
+    ("no Toxic into Steel", [mon("AGGRON", "STONE_EDGE", "EARTHQUAKE")], [mon("UMBREON", "TOXIC", "CRUNCH")], {}, "CRUNCH"),
+    ("Toxic for a wall", [mon("SNORLAX", "TACKLE")], [mon("UMBREON", "TOXIC", "TACKLE", "PROTECT")], {}, "TOXIC"),
+    ("no Thunder Wave into Ground", [mon("GARCHOMP", "EARTHQUAKE")], [mon("MILOTIC", "THUNDER_WAVE", "ICE_BEAM", "RECOVER")], {}, "ICE_BEAM"),
+    ("no second screen", [mon("SNORLAX", "TACKLE")], [mon("MILOTIC", "REFLECT", "SURF")],
+     {"wEnemyScreens": bit("SCREENS_REFLECT"), "wEnemyReflectCount": 4}, "SURF"),
+    ("no weather that is up", [mon("SNORLAX", "TACKLE")], [mon("MILOTIC", "RAIN_DANCE", "SURF")], RAIN, "SURF"),
+    ("no setting up about to faint", [mon("JOLTEON", "THUNDERBOLT")], [mon("GYARADOS", "DRAGON_DANCE", "SURF", "EARTHQUAKE", hp=0.2)], {}, "EARTHQUAKE"),
+    ("Haze a sweeper", [mon("SNORLAX", "BODY_SLAM")], [mon("MILOTIC", "HAZE", "SURF")],
+     {"wPlayerStatLevels": bytes([13, 13, 7, 7, 7, 7, 7])}, "HAZE"),
+    ("heal before the KO", [mon("SNORLAX", "EARTHQUAKE", "BODY_SLAM", **STRONG)], [mon("MILOTIC", "RECOVER", "SURF", hp=0.4)], {}, "RECOVER"),
+    ("no healing at full HP", [mon("SNORLAX", "TACKLE")], [mon("MILOTIC", "RECOVER", "SURF")], {}, "SURF"),
+    ("no status into a Substitute", [mon("MACHAMP", "CLOSE_COMBAT")], [mon("GENGAR", "HYPNOSIS", "WILL_O_WISP", "SHADOW_BALL")],
+     {"wPlayerSubStatus4": bit("SUBSTATUS_SUBSTITUTE"), "wPlayerSubstituteHP": 20}, "SHADOW_BALL"),
+    ("burn a physical attacker", [mon("MACHAMP", "CLOSE_COMBAT", "EARTHQUAKE", **STRONG)], [mon("MILOTIC", "WILL_O_WISP", "SURF", "RECOVER")], {}, "WILL_O_WISP"),
+    ("no Sleep Powder on Grass", [mon("VENUSAUR", "GIGA_DRAIN")], [mon("VENUSAUR", "SLEEP_POWDER", "SLUDGE_BOMB")], {}, "SLUDGE_BOMB"),
+    ("switch out of a 4x weakness", [mon("JOLTEON", "THUNDERBOLT", "SHADOW_BALL")],
+     [mon("GYARADOS", "SURF"), mon("GARCHOMP", "EARTHQUAKE", "DRAGON_CLAW")], {}, "switch GARCHOMP"),
+    ("stay in to finish it", [mon("JOLTEON", "THUNDERBOLT", hp=0.1)], [mon("GYARADOS", "AQUA_JET", "EARTHQUAKE"), mon("GARCHOMP", "EARTHQUAKE")], {}, "AQUA_JET"),
+    ("coverage over STAB", [mon("SALAMENCE", "DRAGON_CLAW")], [mon("MILOTIC", "SURF", "ICE_BEAM")], {}, "ICE_BEAM"),
+    ("no Ground move into Levitate", [mon("MEW", "PSYCHIC_M")], [mon("GARCHOMP", "EARTHQUAKE", "CRUNCH")], {}, "CRUNCH"),
+    ("Rapid Spin for the team behind", [mon("SNORLAX")], [mon("STARMIE", "RAPID_SPIN", "SURF"), mon("CHARIZARD", "FLAMETHROWER"), mon("DRAGONITE", "DRAGON_CLAW")],
+     {"wEnemyScreens": bit("SCREENS_STEALTH_ROCK") | bit("SCREENS_SPIKES")}, "RAPID_SPIN"),
+    ("hazards against a team", [mon("SNORLAX", "TACKLE"), mon("CHARIZARD", "FLAMETHROWER"), mon("DRAGONITE", "DRAGON_CLAW"), mon("JOLTEON", "THUNDERBOLT")],
+     [mon("AGGRON", "STEALTH_ROCK", "TACKLE"), mon("SNORLAX", "TACKLE")], {}, "STEALTH_ROCK"),
+    ("no Dream Eater on an awake mon", [mon("SNORLAX", "TACKLE")], [mon("GENGAR", "DREAM_EATER", "SHADOW_BALL", "SLUDGE_BOMB")], {}, "SLUDGE_BOMB"),
+    ("set up on a harmless mon that heals", [mon("SNORLAX", "SPLASH", "RECOVER")], [mon("SCIZOR", "SWORDS_DANCE", "BULLET_PUNCH", "X_SCISSOR")], {}, "SWORDS_DANCE"),
+    ("Taunt a healer that sets up", [mon("MILOTIC", "RECOVER", "CALM_MIND", "SURF")], [mon("GENGAR", "TAUNT", "TACKLE", "SHADOW_BALL")], {}, "TAUNT"),
+    ("no Hyper Beam that doesn't finish", [mon("SNORLAX", "BODY_SLAM")], [mon("DRAGONITE", "HYPER_BEAM", "DRAGON_CLAW")], {}, "DRAGON_CLAW"),
+    ("no Counter against a special attacker", [mon("ALAKAZAM", "PSYCHIC_M")], [mon("MACHAMP", "COUNTER", "CLOSE_COMBAT")], {}, "CLOSE_COMBAT"),
+    ("no Swagger into Safeguard", [mon("SNORLAX", "TACKLE")], [mon("GENGAR", "SWAGGER", "SHADOW_BALL", "SLUDGE_BOMB")],
+     {"wPlayerScreens": bit("SCREENS_SAFEGUARD"), "wPlayerSafeguardCount": 4}, "SLUDGE_BOMB"),
+    ("a doomed mon leaves Stealth Rock", [mon("MILOTIC", "SURF"), mon("CHARIZARD", "FLAMETHROWER"), mon("DRAGONITE", "DRAGON_CLAW")],
+     [mon("JOLTEON", "STEALTH_ROCK", "TACKLE", hp=0.05)], {}, "STEALTH_ROCK"),
+    ("a Taunted doomed mon attacks", [mon("MILOTIC", "SURF"), mon("CHARIZARD", "FLAMETHROWER")],
+     [mon("JOLTEON", "STEALTH_ROCK", "THUNDER_WAVE", "TACKLE", hp=0.05)], {"wEnemyTauntCount": 2}, "TACKLE"),
+    ("Protect as it comes down from the air", [mon("CHARIZARD", "FLY", "FLAMETHROWER")], [mon("JOLTEON", "PROTECT", "THUNDERBOLT")],
+     {"wPlayerSubStatus3": bit("SUBSTATUS_CHARGED") | bit("SUBSTATUS_FLYING"), "wCurPlayerMove": "FLY", "wLastPlayerMove": "FLY"}, "PROTECT"),
+    ("no switch to a mon that faints coming in", [mon("STEELIX", "EARTHQUAKE", "ROCK_SLIDE")],
+     [mon("SNORLAX", "TACKLE", "EARTHQUAKE", item="CHOICE_BAND"), mon("PIKACHU", "THUNDERBOLT")], CHOICE_LOCKED, "TACKLE"),
+    ("out of a move it's locked into for a mon that wins", [mon("STEELIX", "EARTHQUAKE", "ROCK_SLIDE")],
+     [mon("SNORLAX", "TACKLE", "EARTHQUAKE", item="CHOICE_BAND"), mon("MILOTIC", "SURF", "RECOVER")], CHOICE_LOCKED, "switch MILOTIC"),
+    ("no pivot into a mon in the air", [mon("CHARIZARD", "FLY", "FLAMETHROWER")],
+     [mon("JOLTEON", "VOLT_SWITCH", "SHADOW_BALL", hp=0.5), mon("AGGRON", "STONE_EDGE")],
+     {"wPlayerSubStatus3": bit("SUBSTATUS_CHARGED") | bit("SUBSTATUS_FLYING"), "wCurPlayerMove": "FLY", "wLastPlayerMove": "FLY"}, "switch AGGRON"),
+    ("Counter a physical attacker", [mon("SNORLAX", "BODY_SLAM")], [mon("SNORLAX", "COUNTER", "TACKLE")], {}, "COUNTER"),
+    ("no Counter when a physical mon hits with a special move", [mon("MACHAMP", "THUNDERBOLT")],
+     [mon("SNORLAX", "COUNTER", "TACKLE")], {}, "TACKLE"),
+    ("a likely win over a sure loss", [mon("MILOTIC", "ICE_BEAM", hp=0.5)], [mon("GARCHOMP", "STONE_EDGE", "TACKLE")], {}, "STONE_EDGE"),
+    ("a sure win over a likely one", [mon("MILOTIC", "ICE_BEAM", hp=0.3)], [mon("GARCHOMP", "STONE_EDGE", "TACKLE")], {}, "TACKLE"),
+    ("the stronger move first in Trick Room", [mon("JOLTEON", "THUNDERBOLT", hp=0.25)], [mon("SNORLAX", "QUICK_ATTACK", "BODY_SLAM", "EARTHQUAKE")],
+     {"wTrickRoomCount": 255}, "EARTHQUAKE"),
+]
+
+
+@pytest.mark.parametrize("player, enemy, fields, right", [s[1:] for s in SCENARIOS], ids=[s[0] for s in SCENARIOS])
+def test_ai_makes_the_clearly_right_choice(lab, player, enemy, fields, right):
+    for n in range(5):
+        lab.setup(player, enemy, wEnemyTurnsTaken=3, wPlayerTurnsTaken=3, **fields)
+        lab.seed(17 * n + 5, 41 * n + 9)
+        (kind, name), _ = lab.think()
+        assert (name if kind == "move" else f"switch {name}") == right
+
+
+# The player's status moves in the 1-on-1 (MSim_PlayerStatusFind)
+PLAYER_STATUS_MOVES = [m for m in ("THUNDER_WAVE", "STUN_SPORE", "SLEEP_POWDER", "SPORE", "HYPNOSIS", "SING", "LOVELY_KISS",
+                                   "TOXIC", "WILL_O_WISP") if m in MOVES]
+PLAYER_STATUS_FIELD = {
+    "plain": {},
+    "substitute": dict(wEnemySubStatus4=bit("SUBSTATUS_SUBSTITUTE"), wEnemySubstituteHP=40),
+    "safeguard": dict(wEnemyScreens=bit("SCREENS_SAFEGUARD")),
+    "poisoned": dict(wEnemyMonStatus=8),
+    "sun": WEATHER["SUN"],
+}
+
+
+def player_status_differences(lab, targets, move):
+    out = []
+    for target in targets:
+        for name, field in PLAYER_STATUS_FIELD.items():
+            lab.setup([mon("MACHAMP", move)], [mon(target)], wCurPlayerMove=move, **field)
+            before = lab.game.read_raw("wEnemyMonStatus", 1)
+            lab.run("DoPlayerTurn")
+            works = lab.game.read_raw("wEnemyMonStatus", 1) != before
+            lab.setup([mon("MACHAMP", move)], [mon(target)], **field)
+            lab.run("MSim_PlayerStatusFind")
+            if works != (lab.game.read_raw("wMSimPStatusPlans", 1)[0] != 0):
+                out.append((move, target, name, works))
+    return out
+
+
+@pytest.mark.parametrize("move", PLAYER_STATUS_MOVES)
+def test_the_simulation_knows_which_player_status_moves_work(lab, move):
+    lab.silence()
+    differences = player_status_differences(lab, TARGETS, move)
+    for ability in PLAYER_ABILITIES + ENEMY_ABILITIES:
+        lab.unpatch()
+        lab.silence()
+        lab.ability(f"{ability}Pokemon", "MACHAMP" if ability in ENEMY_ABILITIES else "SNORLAX")
+        differences += [(ability, *d) for d in player_status_differences(lab, ("SNORLAX",), move)]
+    assert not differences
+
+
+MSIM_T1_STATUS = 2  # engine/battle/ai/matchup.asm
+
+
+@pytest.mark.parametrize("move, stat", [("THUNDER_WAVE", "wBattleMonSpeed"), ("WILL_O_WISP", "wBattleMonAttack")])
+@pytest.mark.parametrize("target, ability", [("SNORLAX", None), ("SNORLAX", "GutsPokemon"), ("METAGROSS", None)])
+def test_a_simulated_status_changes_the_stats_as_the_real_one(lab, target, ability, move, stat):
+    lab.silence()
+    if ability:
+        lab.ability(ability, target)
+    team = [mon(target, "EARTHQUAKE")], [mon("UMBREON", move, "TACKLE")]
+    lab.setup(*team, wCurEnemyMove=move)
+    lab.run("DoEnemyTurn")
+    assert lab.game.read_raw("wBattleMonStatus", 1)[0]
+    real = lab.word(stat)
+
+    lab.setup(*team)
+    seen = []
+    address, bank = lab.game.symbol("MSim_RunVsSetup")[::-1]
+
+    def note(_):
+        if lab.game.read_raw("wMSimT1Kind", 1)[0] == MSIM_T1_STATUS:
+            seen.append(lab.word(stat))
+
+    lab.game.gb.hook_register(bank, address, note, None)
+    try:
+        lab.think()
+    finally:
+        lab.game.gb.hook_deregister(bank, address)
+    assert seen and set(seen) == {real}
+
+
+STAT_DROP_FIELD = {
+    "plain": {},
+    "substitute": dict(wPlayerSubStatus4=bit("SUBSTATUS_SUBSTITUTE"), wPlayerSubstituteHP=200),
+    "mist": dict(wPlayerScreens=bit("SCREENS_MIST")),
+    "lowest": dict(wPlayerStatLevels=bytes([7, 7, 1, 7, 7, 7, 7])),
+}
+
+
+@pytest.mark.parametrize("field", STAT_DROP_FIELD)
+def test_ai_knows_when_a_hit_lowers_speed(lab, field):
+    wrong = []
+    for species, ability in (("SNORLAX", None), ("SNORLAX", "ResiliencePokemon"), ("SNORLAX", "ContraryPokemon"),
+                             ("SNORLAX", "UltimatePokemon"), ("GARDEVOIR", "InfiltratorPokemon")):
+        lab.unpatch()
+        lab.silence()
+        if ability:
+            lab.ability(ability, species)
+        lab.patch("BattleCommand_DamageVariation", b"\xc9")  # (it would wait for a high roll)
+        case = [mon("SNORLAX", "TACKLE")], [mon("GARDEVOIR", "ICY_WIND")]
+        lab.setup(*case, wCurEnemyMove="ICY_WIND", **STAT_DROP_FIELD[field])
+        before = lab.game.read_raw("wPlayerSpdLevel", 1)[0]
+        lab.run("DoEnemyTurn")
+        lowered = lab.game.read_raw("wPlayerSpdLevel", 1)[0] < before
+        lab.setup(*case, **STAT_DROP_FIELD[field])
+        lab.run("AI_StatDropFails", a=battle_const("SPEED"), turn=ENEMY)
+        fails = lab.carry()
+        if lowered == fails:
+            wrong.append((ability, lowered, fails))
+    assert not wrong
+
+
+@pytest.mark.parametrize("item", [None, "LIGHT_BALL"])
+def test_a_benched_pikachus_light_ball_counts(lab, item):
+    pikachu = mon("PIKACHU", "THUNDERBOLT", item=item)
+    out = simulated_damage(lab, pikachu, mon("SNORLAX"), ENEMY)
+    lab.setup([mon("SNORLAX")], [mon("SNORLAX"), pikachu])
+    lab.run("MSim_SaveField")
+    lab.game.write_raw("wMSimCandIndex", b"\1")
+    lab.run("MSim_LoadCandidate", bc=0x0100)
+    lab.run("MSim_CandidateDamages")
+    assert lab.word("wMSimEnemyDmg") == out
+
+
+def layer(lab, name, player, enemy, **fields):
+    """The enemy's move scores after one scoring layer, from 20 each."""
+    lab.setup(player, enemy, wEnemyTurnsTaken=3, wPlayerTurnsTaken=3, **fields)
+    lab.game.write_raw("wEnemyAIMoveScores", bytes([20] * 4))
+    if "wEnemyMonPP" in fields:
+        lab.game.write_raw("wEnemyAIMoveScores", bytes(20 if pp else 80 for pp in fields["wEnemyMonPP"]))
+    lab.run(name)
+    return tuple(lab.game.read_raw("wEnemyAIMoveScores", len(enemy[0].moves)))
+
+
+def test_types_layer_ignores_fixed_damage_and_unusable_moves(lab):
+    # Seismic Toss isn't stronger against Steel
+    toss, chop = layer(lab, "AI_Types", [mon("AGGRON")], [mon("MACHAMP", "SEISMIC_TOSS", "CLOSE_COMBAT")])
+    assert toss == 20 and chop < 20
+    # a resisted move isn't held back by a better one that can't be used
+    moves = mon("MILOTIC", "SURF", "ICE_BEAM")
+    assert layer(lab, "AI_Types", [mon("VENUSAUR")], [moves])[0] == 21
+    assert layer(lab, "AI_Types", [mon("VENUSAUR")], [moves], wEnemyMonPP=bytes([10, 0, 0, 0]))[0] == 20
+
+
+def test_basic_layer_knows_when_a_hit_doesnt_knock_out(lab):
+    enemy = [mon("SCIZOR", "X_SCISSOR", "SPLASH")]
+    plain = layer(lab, "AI_Basic", [mon("ALAKAZAM")], enemy)[0]
+    sash = layer(lab, "AI_Basic", [mon("ALAKAZAM", item="FOCUS_SASH")], enemy)[0]
+    assert plain < sash == 20
+    # Solar Beam charges first, except in the sun
+    enemy, target = [mon("VENUSAUR", "SOLARBEAM")], [mon("MILOTIC", hp=0.2)]
+    assert layer(lab, "AI_Basic", target, enemy)[0] > layer(lab, "AI_Basic", target, enemy, **WEATHER["SUN"])[0]
+
+
+def test_ai_dances_up_to_two_stages(lab):
+    lab.silence()
+    team = [mon("SNORLAX")], [mon("DRAGONITE", "DRAGON_DANCE", "DRAGON_CLAW")]
+    assert layer(lab, "AI_Smart", *team)[0] < 20
+    assert layer(lab, "AI_Smart", *team, wEnemyStatLevels=bytes([9, 7, 9, 7, 7, 7, 7]))[0] > 20
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_a_simulated_focus_sash_is_used_up(lab, side):
+    holder = mon("MACHAMP", item="FOCUS_SASH")
+    lab.setup(*(([holder], [PLAIN]) if side == PLAYER else ([PLAIN], [holder])))
+    lab.game.write_raw("wMSimT1Kind", b"\0")
+    lab.run("MSim_SetupActive")
+    lab.game.write_raw("wMSimLuckNext", b"\0")
+    saved = []
+    for _ in range(2):  # (its HP stay full, as after healing)
+        lab.run(f"MSim_{('Player', 'Enemy')[side]}Endures", bc=0x7FFF)
+        saved.append(lab.carry())
+    assert saved == [True, False]
+
+
+@pytest.mark.parametrize("cure,ability", [("BattleCommand_HealBell", None), ("KOBoost", "RenewalPokemon"),
+                                          ("Hydration_Activate", None), ("Tenacity_Activate", None)])
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_a_cured_mon_is_as_good_as_new(lab, cure, ability, side):
+    # The bad poison's flag goes too (or the next poison is a bad one), and the stats come back.
+    lab.silence()
+    lab.patch("BattleRandom", b"\xaf\xc9")  # xor a / ret
+    if ability:
+        lab.ability(ability, "PIKACHU")
+    name = ("BattleMon", "EnemyMon")[side]
+    speed = {}
+    for status in (None, "PSN", "PAR"):
+        holder = [Mon("PIKACHU", "TACKLE", status=status)]
+        lab.setup(*((holder, [PLAIN]) if side == PLAYER else ([PLAIN], holder)))
+        flags = f"w{('Player', 'Enemy')[side]}SubStatus5"
+        toxic = 1 << battle_const("SUBSTATUS_TOXIC")
+        if status == "PSN":
+            lab.game.write_raw(flags, bytes([toxic]))
+        if status:
+            lab.run(cure, turn=side)
+        assert lab.game.read_raw(f"w{name}Status", 1) == b"\0"
+        assert not lab.game.read_raw(flags, 1)[0] & toxic, status
+        speed[status] = lab.word(f"w{name}Speed")
+    assert len(set(speed.values())) == 1, speed
+
+
+@pytest.mark.parametrize("user,bounces", [("MACHAMP", True), ("HAXORUS", False)])
+@pytest.mark.parametrize("move", ["TOXIC", "TAUNT", "SPIKES"])
+def test_mold_breaker_gets_a_status_move_past_magic_bounce(lab, user, bounces, move):
+    lab.silence()
+    lab.setup([Mon("ESPEON", "TACKLE")], [Mon(user, move)])
+    lab.enemy_uses(move)
+    lab.run("AI_MagicBounceBlocksMove", turn=ENEMY)
+    assert lab.carry() == bounces
+    # and in the battle
+    lab.run("DoEnemyTurn", turn=ENEMY)
+    landed = {"TOXIC": "wBattleMonStatus", "TAUNT": "wPlayerTauntCount", "SPIKES": "wPlayerScreens"}[move]
+    assert (lab.game.read_raw(landed, 1) != b"\0") != bounces
+
+
+@pytest.mark.parametrize("item", [None, "CHOICE_SCARF"])
+@pytest.mark.parametrize("status", [None, "PAR"])
+def test_ai_knows_who_moves_first(lab, item, status):
+    # Speed, paralysis, stages, Choice Scarf and Trick Room, on either side.
+    lab.silence()
+    seen = set()
+    for side, foe, stage, trick_room in itertools.product((PLAYER, ENEMY), ("SNORLAX", "PIKACHU", "JOLTEON"),
+                                                          (5, 7, 9), (0, 3)):
+        holder, other = Mon("MACHAMP", "TACKLE", item=item, status=status), Mon(foe, "TACKLE")
+        teams = ([holder], [other]) if side == PLAYER else ([other], [holder])
+        lab.setup(*teams, wCurPlayerMove="TACKLE", wCurEnemyMove="TACKLE", wTrickRoomCount=trick_room)
+        lab.game.write_raw(("wPlayerSpdLevel", "wEnemySpdLevel")[side], bytes([stage]))
+        lab.run(("CalcPlayerStats", "CalcEnemyStats")[side], turn=side)
+        lab.run("DetermineMoveOrder")
+        player_first = lab.carry()
+        lab.run("DoesAIOutSpeedPlayer", turn=ENEMY)
+        assert lab.carry() != player_first, (side, foe, stage, trick_room)
+        seen.add(player_first)
+    assert seen == {True, False}
+
+
+def test_a_benched_mons_eviolite_counts(lab):
+    # The Everstone is the Eviolite. Snorlax, out now, has no evolution; Chansey, on the bench, has one.
+    seen = []
+    for item in (None, "EVERSTONE"):
+        chansey = mon("CHANSEY", item=item)
+        seen.append(simulated_damage(lab, mon("PIKACHU", "TACKLE"), chansey, PLAYER))
+        lab.setup([mon("PIKACHU", "TACKLE")], [mon("SNORLAX"), chansey])
+        lab.run("MSim_SaveField")
+        lab.game.write_raw("wMSimCandIndex", b"\1")
+        lab.run("MSim_LoadCandidate", bc=0x0100)
+        lab.run("MSim_CandidateDamages")
+        assert lab.word("wMSimPlayerDmg") == seen[-1], item
+    assert seen[1] < seen[0]
+
+
+@pytest.mark.parametrize("defense", [60, 120, 180, 240, 300, 600])
+def test_eviolite_raises_defense_by_half(lab, defense):
+    # at any size: the boost used to add to the low byte alone
+    lab.silence()
+    seen = []
+    for item, value in (("EVERSTONE", defense), (None, defense * 3 // 2)):
+        lab.setup([Mon("SNORLAX", "BODY_SLAM")], [Mon("CHANSEY", "TACKLE", item=item)],
+                  wEnemyMonDefense=value.to_bytes(2, "big"), wEnemyDefense=value.to_bytes(2, "big"))
+        lab.game.write("wCurPlayerMove", [MOVES["BODY_SLAM"]])
+        lab.run("UpdateMoveData", turn=PLAYER)
+        lab.run("PlayerAttackDamage", turn=PLAYER)
+        seen.append(lab.game.gb.register_file.C)  # Defense, as the damage formula gets it
+    assert abs(seen[0] - seen[1]) <= 1, seen

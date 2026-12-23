@@ -74,6 +74,28 @@ AI_WildRerollImmuneMove:
 	scf
 	ret
 
+AI_StatDropFails::
+; Carry if a hit's drop of stat a (ATTACK...) would do nothing to the player's
+; mon, or raise it (Contrary). Preserves bc, de, hl.
+	push hl
+	push de
+	push bc
+	ld c, a
+	ld a, [wBattleMonSpecies]
+	call IsUltimateSpecies
+	jr c, .done
+	ldh a, [hBattleTurn]
+	push af
+	ld a, 1
+	ldh [hBattleTurn], a
+	ld a, c
+	call AI_StatusMoveFails.stat_down
+	pop bc
+	ld a, b
+	ldh [hBattleTurn], a
+.done
+	jmp PopBCDEHL
+
 AI_StatusMoveFails::
 ; Carry if the enemy's move (wEnemyMoveStruct) is a status move that would do
 ; nothing to the player's mon as things stand: the same checks as the move's

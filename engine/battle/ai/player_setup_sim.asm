@@ -454,7 +454,8 @@ MSim_PlayerStatusFind:
 ; a move; the enemy's mon has no status, Substitute, Safeguard, Ultimate,
 ; Magic Bounce (without Mold Breaker), Serenity or Leaf Guard in the sun; the
 ; move's type affects it; not Electric types for paralysis, Fire for a burn,
-; Poison / Steel or Immunity for bad poison.
+; Poison / Steel or Immunity for bad poison. Its Substitute and Safeguard
+; don't stop Infiltrator; powder moves need no Grass type or Overcoat.
 	xor a
 	ld [wMSimPStatusPlans], a
 	ld a, [wEnemyMonSpecies]
@@ -477,10 +478,20 @@ MSim_PlayerStatusFind:
 	ret nz
 	ld a, [wEnemySubStatus4]
 	bit SUBSTATUS_SUBSTITUTE, a
-	ret nz
+	jr nz, .barrier
 	ld a, [wEnemyScreens]
 	bit SCREENS_SAFEGUARD, a
-	ret nz
+	jr z, .no_barrier
+.barrier
+	ldh a, [hBattleTurn]
+	ld b, a
+	xor a ; (the player's mon)
+	ldh [hBattleTurn], a
+	newfarcall InfiltratorBypass
+	ld a, b
+	ldh [hBattleTurn], a
+	ret nc
+.no_barrier
 	ld a, [wEnemyMonSpecies]
 	ld hl, MagicBouncePokemon
 	ld d, BANK(MagicBouncePokemon)
@@ -527,9 +538,21 @@ MSim_PlayerStatusFind:
 	pop bc
 	call .Kind
 	jr z, .next
-	; the move's type has to affect it
+	ld d, a
+	call .Powder
+	jr c, .next
+	ld a, d
+	; sleep moves work whatever their type
+	cp 1 << MSIM_PSTATUS_SLP_F
+	jr z, .works
+	; the move's type has to affect it, its ability too
 	push bc
 	push af
+	ld a, [wPlayerMoveStruct + MOVE_TYPE]
+	and TYPE_MASK
+	ld b, a
+	farcall AI_IsEnemyImmuneByAbility
+	jr c, .immune
 	xor a
 	ldh [hBattleTurn], a
 	callfar BattleCheckTypeMatchup
@@ -541,6 +564,7 @@ MSim_PlayerStatusFind:
 	ld a, b
 	pop bc
 	jr z, .next
+.works
 	ld hl, wMSimPStatusPlans
 	or [hl]
 	ld [hl], a
@@ -552,6 +576,28 @@ MSim_PlayerStatusFind:
 .done
 	pop af
 	ldh [hBattleTurn], a
+	ret
+
+.immune
+	pop af
+	pop bc
+	jr .next
+
+.Powder:
+; Carry if (wPlayerMoveStruct) is a powder move that a Grass type (not Spore)
+; or Overcoat stops. Preserves bc, de.
+	ld a, [wPlayerMoveStruct + MOVE_ANIM]
+	newfarcall IsOvercoatBlockedMove
+	ret nc
+	cpmove SPORE
+	jr z, .not_grass
+	ld a, GRASS
+	call .HasType
+	scf
+	ret z
+.not_grass
+	ld a, [wEnemyMonSpecies]
+	newfarcall IsOvercoatSpecies
 	ret
 
 .Kind:
@@ -690,7 +736,13 @@ MSim_PlayerStatusTurn:
 
 .Paralyze:
 ; Its Speed drops to 1/4: it's slower unless that's still above the player's
-; mon's (not under Trick Room, where being slower is better).
+; mon's (not under Trick Room, where being slower is better) or it has
+; Resilience.
+	ld a, [wEnemyMonSpecies]
+	ld hl, ResiliencePokemon
+	ld d, BANK(ResiliencePokemon)
+	call MSim_IsInFarAbilityList
+	ret c
 	ld a, [wTrickRoomCount]
 	and a
 	ret nz

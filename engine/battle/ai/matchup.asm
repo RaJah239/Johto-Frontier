@@ -109,7 +109,7 @@ DEF MSIM_E_HARVEST_F      EQU 2 ; Harvest regrows it
 DEF MSIM_P_HARVEST_F      EQU 3
 DEF MSIM_E_UNBURDEN_F     EQU 4 ; Unburden: +1 Speed each time it loses its item
 DEF MSIM_P_UNBURDEN_F     EQU 5
-DEF MSIM_E_SASH_F         EQU 6 ; it holds a Focus Sash (never used up)
+DEF MSIM_E_SASH_F         EQU 6 ; it holds a Focus Sash (not used up yet)
 DEF MSIM_P_SASH_F         EQU 7
 
 ; wMSimFlags7 (set by MSim_SetupItems; the ORB_ON bits per run)
@@ -4047,13 +4047,21 @@ ENDM
 MSim_EnemyEndures:
 ; bc = a hit on the enemy's mon. If Sturdy or a Focus Sash would save it
 ; (it's at full HP and the hit would KO it), the hit leaves it at 1 HP.
-; (In this game a Focus Sash isn't used up: no Unburden from it.)
 	ld a, [wMSimFlags3]
 	and 1 << MSIM_E_ENDURES_F
-	ld a, [wMSimFlags6]
 	jr nz, .check
+	ld a, [wMSimFlags6]
 	bit MSIM_E_SASH_F, a
 	ret z
+	call .check
+	ret nc
+	; the Focus Sash is used up
+	ld hl, wMSimFlags6
+	res MSIM_E_SASH_F, [hl]
+	ld a, 0
+	call MSim_LostItem
+	scf
+	ret
 .check
 	ld hl, wMSimEnemyHP
 	ld de, wEnemyMonMaxHP
@@ -4082,10 +4090,19 @@ MSim_PlayerEndures:
 .usual
 	ld a, [wMSimFlags3]
 	and 1 << MSIM_P_ENDURES_F
-	ld a, [wMSimFlags6]
 	jr nz, .check
+	ld a, [wMSimFlags6]
 	bit MSIM_P_SASH_F, a
 	ret z
+	call .check
+	ret nc
+	; the Focus Sash is used up
+	ld hl, wMSimFlags6
+	res MSIM_P_SASH_F, [hl]
+	ld a, 1
+	call MSim_LostItem
+	scf
+	ret
 .check
 	ld hl, wMSimPlayerHP
 	ld de, wBattleMonMaxHP
@@ -4120,8 +4137,8 @@ MSim_Endures:
 	ret
 
 MSim_LostItem:
-; Side a (0: enemy, 1: player) has just lost its held item (a Berry eaten):
-; Unburden raises its Speed. Preserves bc.
+; Side a (0: enemy, 1: player) has just lost its held item (a Berry eaten, a
+; Focus Sash used up): Unburden raises its Speed. Preserves bc.
 	push bc
 	ld b, 1 << MSIM_E_UNBURDEN_F
 	and a
@@ -6586,21 +6603,27 @@ MSim_EvalSlotFree:
 	ld e, a
 	push de
 	ld a, [wMSimT1Effect]
-	and 1 << MSIM_INF_PAR_F | 1 << MSIM_INF_BRN_F
-	jr z, .status_run
-	ld a, [wMSimT1Effect]
+	ld b, 1 << PAR
 	bit MSIM_INF_PAR_F, a
-	jr z, .burn
-	ld hl, wBattleMonSpeed
-	call .quarter
-.burn
-	ld a, [wMSimT1Effect]
+	jr nz, .got_stat_status
+	ld b, 1 << BRN
 	bit MSIM_INF_BRN_F, a
-	jr z, .recompute
-	ld hl, wBattleMonAttack
-	call .half
-.recompute
+	jr z, .status_run
+.got_stat_status
+	; (it has no status now: AI_StatusMoveFails)
+	ld a, b
+	ld [wBattleMonStatus], a
+	ldh a, [hBattleTurn]
+	push af
+	ld a, 1 ; the player's mon is the target
+	ldh [hBattleTurn], a
+	newfarcall ApplyPrzEffectOnSpeed ; (Resilience)
+	newfarcall ApplyBrnEffectOnAttack ; (Resilience, Guts)
+	pop af
+	ldh [hBattleTurn], a
 	call MSim_ComputeDamages
+	xor a
+	ld [wBattleMonStatus], a
 .status_run
 	call MSim_RunVsSetup
 	pop de
@@ -6741,7 +6764,7 @@ MSim_EvalSlotFree:
 .heal
 	ld a, [wMSimMode]
 	bit MSIM_MODE_SETUP_F, a
-	jr nz, .not_simulated ; (1st pass)
+	jmp nz, .not_simulated ; (1st pass)
 	; only when the healing rule would heal now (it can't KO first, it's in
 	; KO range, and the heal beats the player's hit); otherwise healing
 	; first just wastes a turn, though it would end the fight with more HP
@@ -6779,7 +6802,14 @@ MSim_EvalSlotFree:
 	pop af ; accuracy
 	push af
 	call MSim_MissStillWins
-	jr .run_result
+	jr c, .run_result
+	; it wins unless it misses
+	pop af ; accuracy
+	push af
+	ld c, a
+	call MSim_GambleWorth
+	ld b, a
+	jr .lost
 .result
 	; the turns it had left when it won (AI_SimMoveChoice: a quicker win
 	; first; MSim_AllHitChance for a status move that can miss)
@@ -6821,20 +6851,6 @@ MSim_EvalSlotFree:
 .not_simulated
 	pop af
 	xor a
-	ret
-
-.quarter
-	call .half
-.half
-	srl [hl]
-	inc hl
-	rr [hl]
-	ld a, [hld]
-	or [hl]
-	ret nz
-	inc hl
-	inc [hl] ; at least 1
-	dec hl
 	ret
 
 MSim_T1Inflict:
@@ -7471,6 +7487,36 @@ MSim_MissStillWins:
 	scf
 	ret
 
+MSim_GambleWorth:
+; (MSim_EvalSlot, an attack that wins when it hits, but loses after a miss on
+; the first turn) c = its accuracy: a = what it's worth as a losing move (the
+; share of the player's HP it takes off): the chance that it hits every turn
+; the win took, but too little for MSim_NearWin (it's no win), and at least
+; what it took off in the run with the miss.
+	call MSim_AllHitChance
+	push af
+	ld a, [wBattleMonHP]
+	ld b, a
+	ld a, [wBattleMonHP + 1]
+	ld c, a
+	call MSim_PlayerShare
+	pop bc ; b = the chance
+	sub MSIM_NEAR_WIN_LEFT + 1
+	jr nc, .got_cap
+	xor a
+.got_cap
+	cp b
+	jr c, .capped
+	ld a, b
+.capped
+	push af
+	call MSim_PlayerDealtShare
+	pop bc
+	cp b
+	ret nc
+	ld a, b
+	ret
+
 MSim_BossCritCheck:
 ; (MSim_EvalSlot, an attack that won) b = its first-turn kind.
 ; wMSimCritRobust = 0 if a replay where the player's first hit is a critical
@@ -7857,9 +7903,9 @@ MSim_ApplyT1Field:
 	cp MSIM_FIELD_MIRROR_COAT
 	jr z, .mirror_coat
 	cp MSIM_FIELD_REFLECT
-	jr z, .reflect
+	jmp z, .reflect
 	cp MSIM_FIELD_LIGHT_SCREEN
-	jr z, .light_screen
+	jmp z, .light_screen
 	cp MSIM_FIELD_SUBSTITUTE
 	jmp z, MSim_ApplySubstitute
 	cp MSIM_FIELD_TRICK_ROOM
@@ -7896,18 +7942,8 @@ MSim_ApplyT1Field:
 	ld a, [wMSimPlayerSleep]
 	and a
 	jr nz, .none
-	; with the right kind of hit: physical when its Attack is at least its
-	; Sp. Atk (as MSim_PlayerBoost)
-	ld a, [wBattleMonSpclAtk]
-	ld d, a
-	ld a, [wBattleMonSpclAtk + 1]
-	ld e, a
-	ld a, [wBattleMonAttack + 1]
-	sub e
-	ld a, [wBattleMonAttack]
-	sbc d
-	ld a, 0
-	rla ; 1: special
+	; with the right kind of hit
+	call MSim_PlayerHitsSpecial
 	cp c
 	jr nz, .none
 	ld a, [wMSimPlayerHit]
@@ -7921,10 +7957,32 @@ MSim_ApplyT1Field:
 	jr nc, .got
 	ld bc, $ffff
 .got
+	; (it's the highest roll: down to the lowest, 217 / 255 of it, by taking
+	; off 1/8 and 1/32)
+	ld d, b
+	ld e, c
+	ld l, 3
+	call .take_off
+	ld l, 2
+	call .take_off
 	call MSim_SubtractPlayerHP
 	ld a, MSIM_ENEMY_WINS
 	ret c
 	xor a
+	ret
+
+.take_off
+; de >>= l, bc -= de
+	srl d
+	rr e
+	dec l
+	jr nz, .take_off
+	ld a, c
+	sub e
+	ld c, a
+	ld a, b
+	sbc d
+	ld b, a
 	ret
 
 .trick_room
@@ -7951,10 +8009,10 @@ MSim_ApplyT1Field:
 	ld d, BANK(InfiltratorPokemon)
 	call MSim_IsInFarAbilityList
 	pop bc
-	jr c, .none
+	jmp c, .none
 	call MSim_PlayerHitsSpecial
 	cp c
-	jr nz, .none ; (it doesn't stop the player's hits)
+	jmp nz, .none ; (it doesn't stop the player's hits)
 	ld hl, wMSimRecoil
 	res MSIM_SCREEN_SPECIAL_F, [hl]
 	dec c
@@ -8016,20 +8074,8 @@ MSim_T1FieldCode:
 	ret
 
 .stat_drop
-	; lowers one of the player's stats: not through a Substitute or Mist,
-	; nor against Contrary or Magic Bounce, nor below -6
+	; lowers one of the player's stats (not against Magic Bounce)
 	ld b, [hl] ; stat << 3 | stages
-	ld a, [wPlayerSubStatus4]
-	bit SUBSTATUS_SUBSTITUTE, a
-	jr nz, .none
-	ld a, [wPlayerScreens]
-	bit SCREENS_MIST, a
-	jr nz, .none
-	push bc
-	ld a, [wBattleMonSpecies]
-	newfarcall IsContrarySpecies
-	pop bc
-	jr c, .none
 	push bc
 	newfarcall AI_MagicBounceBlocksMove
 	pop bc
@@ -8039,12 +8085,7 @@ MSim_T1FieldCode:
 	rrca
 	rrca
 	and 7
-	ld e, a
-	ld d, 0
-	ld hl, wPlayerStatLevels
-	add hl, de
-	ld a, [hl]
-	cp 2
+	newfarcall AI_StatDropFails ; engine/battle/ai/immune_moves.asm
 	jr c, .none
 	ld a, b
 	or 1 << MSIM_FIELD_F | 1 << MSIM_FIELD_STAT_DROP_F

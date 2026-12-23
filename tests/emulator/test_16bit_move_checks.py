@@ -57,6 +57,7 @@ LISTS = [
     ("StrongJawMoves", "engine/abilities/boosting_abilities.asm"),
     ("OvercoatBlockedMoves", "engine/abilities/overcoat.asm"),
     ("PowderMoves_EffectCommands", "engine/battle/effect_commands.asm"),
+    ("AI_StatusMoveFails.PowderMoves", "engine/battle/ai/immune_moves.asm"),
     ("AI_Smart_Snow.GoodSnowMoves", "engine/battle/ai/layers/ai_smart.asm"),
 ]
 WORD_TABLES = [

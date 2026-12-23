@@ -98,12 +98,12 @@ AI_AdjustDamage::
 AI_PlayerSlotUnusable::
 ; (newfarcall) b = NUM_MOVES - slot. Carry if the player's mon can't use the
 ; move there: out of PP, Disabled, or locked into another one (Encore, a
-; Choice item, a rampage, Rollout). Preserves bc, de, hl.
+; Choice item, a rampage, Rollout, a charged move). Preserves bc, de, hl.
 	push hl
 	push bc
 	call .slot
 	ld a, [wPlayerSubStatus3]
-	bit SUBSTATUS_RAMPAGE, a
+	and 1 << SUBSTATUS_RAMPAGE | 1 << SUBSTATUS_CHARGED
 	jr nz, .forced
 	ld a, [wPlayerSubStatus1]
 	bit SUBSTATUS_ROLLOUT, a
