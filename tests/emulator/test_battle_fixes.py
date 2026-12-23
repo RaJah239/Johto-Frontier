@@ -107,3 +107,15 @@ def test_sucker_punch_halved_against_any_status_move(battle, kind, category, hal
     battle.gb.memory[moves[0], moves[1] + 3] = type_id(kind) | category  # MOVE_TYPE
     call_rom_routine(battle, "BattleCommand_SuckerPunch")
     assert bool(battle.read("wHalfDamage")[0]) == halved
+
+
+@pytest.mark.parametrize("ability, status, damage", [
+    (None, "BRN", 40), ("Core_GutsPokemon", "BRN", 20), ("Core_ResiliencePokemon", "BRN", 20),
+    (None, "PSN", 20), (None, None, 10)])
+def test_facade_burn_doubling(battle, ability, status, damage):
+    if ability:
+        give_ability(battle, ability, PLAIN)
+    battle.write("wBattleMonStatus", bytes(({None: 0, "PSN": 8, "BRN": 16}[status],)))
+    battle.write("wCurDamage", b"\0\x0a")
+    call_rom_routine(battle, "BattleCommand_Facade")
+    assert word(battle, "wCurDamage") == damage

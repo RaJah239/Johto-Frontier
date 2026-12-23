@@ -10,11 +10,29 @@ BattleCommand_Facade:
 	jr nz, DoubleDamageEffCmds2
 
 	bit BRN, [hl]
-	jr nz, QuadrupleDamage
+	jr nz, .burned
 
 	bit PSN, [hl]
 	jr nz, DoubleDamageEffCmds2
 	ret
+
+.burned
+; The second doubling makes up for the burn's halved Attack, which Guts and
+; Resilience mons don't have.
+	ldh a, [hBattleTurn]
+	and a
+	ld a, [wBattleMonSpecies]
+	jr z, .got_species
+	ld a, [wEnemyMonSpecies]
+.got_species
+	push af
+	newfarcall DoesMonHaveGuts
+	pop bc ; b = species
+	jr c, DoubleDamageEffCmds2
+	ld a, b
+	newfarcall DoesMonHaveResilience
+	jr c, DoubleDamageEffCmds2
+	; fallthrough
 
 QuadrupleDamage:
 	ld hl, wCurDamage + 1
