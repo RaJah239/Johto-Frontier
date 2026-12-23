@@ -2243,3 +2243,25 @@ def test_should_ai_boost_never_into_a_ko(town_state, last):
                  b"\x77\x31\x0c\xe9", b"\xfe\x10\x45\x2b", b"\x3c\x99\xa7\x64"):
         carry, _ = should_ai_boost(town_state, setup_with(seed))
         assert not carry, seed
+
+
+@pytest.mark.parametrize("item, player_move, score", [
+    ("CHOICE_BAND", GROWL, 0x36),   # a Choice item isn't a reason to explode
+    ("NO_ITEM", TACKLE, 0x31),      # the player's hit KOs it: explode first
+])
+def test_ai_explosion_only_when_about_to_be_koed(town_state, item, player_move, score):
+    item_id = const_value("constants/item_constants.asm", item)
+
+    def setup(game):
+        safe_to_boost(game)
+        game.write("wEnemyMonItem", bytes((item_id,)))
+        game.write("wBattleMonType", bytes((NORMAL, NORMAL)))
+        game.write("wBattleMonMoves", [player_move, 0, 0, 0])
+        give_ot_backup(game, True)
+        set_hp(game, "wEnemyMon", 60, 100)
+        if player_move == TACKLE:
+            set_hp(game, "wEnemyMon", 30, 100)
+            game.write("wEnemyMonDefense", b"\x00\x01")
+        game.write("wPlayerProtectCount", b"\x00")
+    assert ai_layer_score(town_state, "AI_Smart_Explosion", setup,
+                          move=move_id("EXPLOSION")) == score

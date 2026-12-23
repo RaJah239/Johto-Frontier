@@ -1779,8 +1779,8 @@ AI_Smart_Explosion:
 	jr nc, .encourage
 
 ; use if we are about to be KOd
-	call ShouldAIBoost
-	jr nc, .encourage
+	call CanPlayerKO
+	jr c, .encourage
 
 .continue
 ; greatly discourage this move if enemy's HP is above 50%.
