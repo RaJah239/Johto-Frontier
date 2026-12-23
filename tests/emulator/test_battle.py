@@ -2597,3 +2597,16 @@ def test_trainer_ai_stays_in_at_low_accuracy_when_it_can_ko(town_state):
         game.write("wEnemyIsSwitching", b"\x00")
         call_rom_routine(game, "AI_Smart_Switch")
         assert game.read("wEnemyIsSwitching") == b"\x00"
+
+
+@pytest.mark.parametrize("stat", ["wEnemySpdLevel", "wEnemyEvaLevel"])
+def test_trainer_ai_keeps_speed_or_evasion_boosts_in(town_state, stat):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.write("wBattleMode", b"\x02")  # trainer AI
+        game.write("wEnemyAccLevel", b"\x05")  # -2 Accuracy: would switch
+        game.write(stat, b"\x09")  # but +2 here is worth keeping
+        game.write("wEnemyIsSwitching", b"\x00")
+        call_rom_routine(game, "AI_Smart_Switch")
+        assert game.read("wEnemyIsSwitching") == b"\x00"

@@ -1482,11 +1482,18 @@ DoesPokemonHaveResilience:
 	ret
 
 IsAISetup:
-; don't switch if enemy mon is already set up
+; don't switch if enemy mon is already set up: +2 Attack, Sp. Atk, Speed or
+; evasion would all be lost
 	ld a, [wEnemyAtkLevel]
 	cp BASE_STAT_LEVEL + 2
 	jr nc, .yes
 	ld a, [wEnemySAtkLevel]
+	cp BASE_STAT_LEVEL + 2
+	jr nc, .yes
+	ld a, [wEnemySpdLevel]
+	cp BASE_STAT_LEVEL + 2
+	jr nc, .yes
+	ld a, [wEnemyEvaLevel]
 	cp BASE_STAT_LEVEL + 2
 	jr nc, .yes
 	xor a
