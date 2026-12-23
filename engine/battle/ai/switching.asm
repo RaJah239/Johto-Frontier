@@ -97,7 +97,8 @@ AI_TrySwitch:
 	ret
 
 AI_PlanSwitch::
-; Before the player's menu opens (BattleTurn, right after AIChooseMove):
+; Before the player's choice is known (AI_Think, right after AIChooseMove; the
+; menu may be open already, but nothing here reads it):
 ; decide now whether the enemy's mon switches out this turn, against the
 ; player's mon that's out at the start of the turn, so the AI never reacts to
 ; what the player picks (a move, or a switch of its own). The decision is

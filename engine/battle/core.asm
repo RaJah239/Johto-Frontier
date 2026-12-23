@@ -165,14 +165,23 @@ BattleTurn:
 	farcall TrapAbilities
 
 	call UpdateBattleMonInParty
-	farcall AIChooseMove
-	; and whether it switches out, before the player picks anything
-	farcall AI_PlanSwitch
-	xor a ; (the hits AI_SimMoveChoice kept are for AI_PlanSwitch only)
-	ld [wMSimActiveCached], a
-
 	farcall CheckPlayerLockedIn
-	jr c, .skip_iteration
+	jr c, .locked_in
+	ld a, [wLinkMode]
+	and a
+	jr nz, .think_first
+	ld a, [wBattleMode]
+	cp TRAINER_BATTLE
+	jr nz, .think_first
+	; a trainer: BattleMenu opens first, so the player doesn't wait for the AI
+	ld a, BATTLE_MENU_THINK
+	ld [wBattleMenuThinking], a
+	jr .loop1
+.locked_in
+	call AI_Think
+	jr .skip_iteration
+.think_first
+	call AI_Think
 .loop1
 	call BattleMenu
 	ret c
@@ -212,6 +221,16 @@ BattleTurn:
 	and a
 	ret nz
 	jmp .loop
+
+AI_Think:
+; The enemy's whole decision for this turn. It never depends on the player's
+; input: BattleMenu may be open meanwhile.
+	farcall AIChooseMove
+	; and whether it switches out, before the player's choice is known
+	farcall AI_PlanSwitch
+	xor a ; (the hits AI_SimMoveChoice kept are for AI_PlanSwitch only)
+	ld [wMSimActiveCached], a
+	ret
 
 WildFled_EnemyFled_LinkBattleCanceled:
 	call SafeLoadTempTilemapToTilemap
@@ -4632,6 +4651,15 @@ BattleMenu:
 .ok
 ; weather that started or ended since the palettes were loaded
 	farcall RefreshBattleTint
+
+	ld a, [wBattleMenuThinking]
+	and a
+	jr z, .loop
+	; the AI thinks behind the open menu
+	farcall OpenTrainerBattleMenu
+	call AI_Think
+	farcall ResumeTrainerBattleMenu
+	jr .next
 
 .loop
 	ld a, [wBattleType]

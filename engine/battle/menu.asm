@@ -15,6 +15,21 @@ LoadBattleMenu:
 	ld [wBattleMenuCursorPosition], a
 	jmp ExitMenu
 
+OpenTrainerBattleMenu:
+; Draw the menu and return: the AI thinks while VBlank handles the cursor.
+	ld hl, BattleMenuHeaderTrainer
+	call LoadMenuHeader
+	ld a, [wBattleMenuCursorPosition]
+	ld [wMenuCursorPosition], a
+	ld a, BANK(BattleMenuHeaderTrainer)
+	ld [wMenuData_2DMenuItemStringsBank], a
+	farjp _OpenBattleMenu
+
+ResumeTrainerBattleMenu:
+; The AI is done: LoadBattleMenu from here on, with the menu already open.
+	farcall _ResumeBattleMenu
+	jr CommonBattleMenu.picked
+
 ContestBattleMenu:
 	ld hl, ContestBattleMenuHeader
 	call LoadMenuHeader
@@ -24,6 +39,7 @@ CommonBattleMenu:
 	ld a, [wBattleMenuCursorPosition]
 	ld [wMenuCursorPosition], a
 	call InterpretBattleMenu
+.picked
 	ld a, [wMenuCursorPosition]
 	ld [wBattleMenuCursorPosition], a
 	jmp ExitMenu

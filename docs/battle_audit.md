@@ -9,10 +9,11 @@ The working ledger. Read it first, then continue from **Next**. Update it after 
 
 ## Next
 
-1. F75, the only finding still suspected.
-2. Turn-order pairs: Quick Claw or Quick Draw with Trick Room, through the engine and the simulation.
-3. The parts of `core.asm` still unread (see Coverage).
-4. The answers to **Needs decision**.
+1. Thinking time: profile the simulation and drop work that cannot change the result (see **What the player waits**).
+2. F75, the only finding still suspected.
+3. Turn-order pairs: Quick Claw or Quick Draw with Trick Room, through the engine and the simulation.
+4. The parts of `core.asm` still unread (see Coverage).
+5. The answers to **Needs decision**.
 
 ## Thinking time
 
@@ -31,6 +32,23 @@ Limit: the worst case may rise by 30 frames **in total** over the baseline (176.
 | Everything up to F72 | 60.8 | 147.9 | stall v setup 6 |
 | F73-F74 (Eviolite: item checked first) | 60.3 | 146.9 | stall v setup 6 |
 | F76-F77 (Baton Pass) | 60.3 | 146.9 | stall v setup 6 |
+
+### What the player waits
+
+The AI thinks behind the open battle menu (`BattleMenu`, `AI_Think`, `BattleMenuThinkingJoypad`): VBlank moves the cursor
+and keeps an early button for when the AI is done. Same 55 cases in real frames, interrupts on (`tools/benchmark_menu.py`);
+with sound and screen updates the worst decision takes 171 frames, not 146.9.
+
+| A pressed | Average wait | Worst wait | Over 30 frames |
+|---|---|---|---|
+| (before: menu opened after the thinking) | 74.5 | 171 | |
+| as the menu opens (7 frames) | 71.2 | 171 | 38 of 55 |
+| 0.5 s later | 43.5 | 141 | 30 of 55 |
+| 1 s later | 26.0 | 111 | 19 of 55 |
+| 2 s later | 5.8 | 51 | 3 of 55 |
+
+All 55 choices, and the random state after them, are the same as before. Not hidden: a turn the player is locked into (no menu).
+Goal: 30 frames at most, without a weaker AI. Next: the same decisions in fewer cycles.
 
 The first figures committed (70.1 / 207.2) were wrong: the lab gave every mon the wrong types. The first two rows were measured
 again on their own ROMs after that was fixed.

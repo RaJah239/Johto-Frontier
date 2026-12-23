@@ -6,9 +6,9 @@ _2DMenu_::
 	call Draw2DMenu
 	call UpdateSprites
 	call ApplyTilemap
-	jr Get2DMenuSelection
+	jmp Get2DMenuSelection
 
-_InterpretBattleMenu::
+CopyBattleMenuData:
 	ld hl, CopyMenuData
 	ld a, [wMenuData_2DMenuItemStringsBank]
 	rst FarCall
@@ -16,11 +16,95 @@ _InterpretBattleMenu::
 	ld a, [wMenuDataFlags]
 	res 0, a ; Allows quitting the 2DMenu by pressing B.
 	ld [wMenuDataFlags], a
+	ret
 
+_OpenBattleMenu::
+; Draw the battle menu with its cursor, and leave it to VBlank
+; (BattleMenuThinkingJoypad) until _ResumeBattleMenu.
+	call CopyBattleMenuData
+	call Draw2DMenu
+	call UpdateSprites
+	call Init2DMenuCursorPosition
+	call Place2DMenuCursor
+	call ApplyTilemap
+	di
+	xor a
+	ld [wBattleMenuPress], a
+	ld a, BATTLE_MENU_THINKING
+	ld [wBattleMenuThinking], a
+	; a button pressed since the last GetJoypad counts, as it does for a menu
+	call GetJoypad
+	ldh a, [hJoyPressed]
+	call BattleMenuThinkingPress
+	reti
+
+BattleMenuThinkingJoypad::
+; (VBlank, while the AI thinks: nothing here may touch what the AI uses, and
+; the AI never reads any of it) Move the menu's cursor. Another button is kept
+; for _ResumeBattleMenu, and the cursor stays where it was pressed.
+	ldh a, [hJoypadPressed]
+BattleMenuThinkingPress:
+	ld b, a
+	ld a, [wBattleMenuPress]
+	and a
+	ret nz
+	ld a, b
+	and A_BUTTON | SELECT | START
+	jr nz, .keep
+	bit B_BUTTON_F, b
+	jr nz, .run
+	ld a, b
+	and D_PAD
+	ret z
+	ldh [hJoyLast], a
+	xor a
+	ldh [hJoyPressed], a
+	call _2DMenuInterpretJoypad
+.move
+	ld a, 1
+	ldh [hBGMapMode], a
+	jmp Move2DMenuCursor
+
+.run
+	; (as in _InterpretBattleMenu)
+	ld a, 2
+	ld [wMenuCursorX], a
+	ld [wMenuCursorY], a
+	jr .move
+
+.keep
+	ld [wBattleMenuPress], a
+	bit A_BUTTON_F, a
+	ret z
+	; (show that the choice was taken)
+	ld a, 1
+	ldh [hBGMapMode], a
+	jmp PlaceHollowCursor
+
+_ResumeBattleMenu::
+	di
+	xor a
+	ld [wBattleMenuThinking], a
+	call GetJoypad ; (VBlank has handled these)
+	ei
+	ldh [hBGMapMode], a
+	; back to no cursor, and its position: Get2DMenuSelection starts from there
+	ld hl, wCursorCurrentTile
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, [wCursorOffCharacter]
+	ld [hl], a
+	call Get2DMenuSelection.skip2
+	jr _InterpretBattleMenu.select
+
+_InterpretBattleMenu::
+	call CopyBattleMenuData
 .display
 	call Draw2DMenu
 	call UpdateSprites
 	call ApplyTilemap
+.select
 	call Get2DMenuSelection
 	ret nc
 
@@ -395,6 +479,15 @@ Menu_WasButtonPressed:
 ; battle menu first runs, which drew the enemy type box over the HUD the
 ; instant a wild mon appeared. Refresh first, then test.
 	call JoyTextDelay
+; the button pressed in the battle menu while the AI was thinking
+	ld hl, wBattleMenuPress
+	ld a, [hl]
+	and a
+	jr z, .live
+	ld [hl], 0
+	ldh [hJoyPressed], a
+	ldh [hJoyLast], a
+.live
 	ldh a, [hJoyPressed]
 	cp SELECT
 	call z, DisplayEnemyTypes

@@ -159,6 +159,11 @@ DEF MAGIC_BOUNCE_GOES_FIRST_F EQU 7 ; wEnemyGoesFirst, saved while it bounces a 
 	const AI_TELEPORT_PLAN_MOVE   ; use its move (Teleport, a pivot move, or a locked-in move)
 	const AI_TELEPORT_PLAN_SWITCH ; switch out (to wEnemySwitchMonIndex)
 	const AI_TELEPORT_PLAN_STAY   ; stay in and use the selected move
+
+; wBattleMenuThinking (0: the AI is done)
+DEF BATTLE_MENU_THINK    EQU $01 ; it thinks once the menu is open
+DEF BATTLE_MENU_THINKING EQU $80 ; it's thinking (bit 7: VBlank0 checks it)
+
 DEF SEND_OUT_POPUP_BYTES EQU (NUM_SEND_OUT_POPUPS + 7) / 8 ; per side
 
 DEF ABILITY_SLIDE_WIDTH EQU 10 ; tiles (the player's HUD starts at column 10)

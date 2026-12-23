@@ -3652,6 +3652,15 @@ wContactHitPending:: db
 
 ; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
 
+SECTION "Battle Menu Thinking", WRAM0
+
+; BATTLE_MENU_THINK: the AI hasn't thought yet this turn; BATTLE_MENU_THINKING:
+; it's thinking behind the open menu, and VBlank moves the cursor (BattleMenu)
+wBattleMenuThinking:: db
+; the button pressed in the menu meanwhile (0: none), for when it's done
+wBattleMenuPress:: db
+
+; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
 SECTION "AI Teleport Plan", WRAM0
 
 wAITeleportPlan:: db ; AI_TELEPORT_PLAN_*: this turn's switch decision

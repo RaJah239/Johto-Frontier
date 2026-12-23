@@ -239,6 +239,9 @@ their weather for the turn order (Trick Room, paralysis and stages included), th
 `tools/benchmark_ai.py --compare benchmarks/ai_thinking.json` times the AI's whole decision
 (`AIChooseMove` + `AI_PlanSwitch`) over 55 battles and prints each one's choice.
 
+`tools/benchmark_menu.py` plays the same battles in real frames and presses A at 0, 30, 60 and 120 frames after the
+menu opens: how long the player waits for the AI, which thinks behind the menu (`test_battle_menu_thinking.py`).
+
 The save regression now corrupts the primary checksum and verifies backup
 recovery. The current batch does not test frostbite infliction odds or
 immunities, weather duration across many turns, or the remaining Phase 2

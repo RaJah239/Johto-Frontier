@@ -105,7 +105,6 @@ INCLUDE "engine/menus/scrolling_menu.asm"
 INCLUDE "engine/items/switch_items.asm"
 INCLUDE "engine/menus/menu_2.asm"
 INCLUDE "engine/pokemon/mon_submenu.asm"
-INCLUDE "engine/battle/menu.asm"
 INCLUDE "engine/items/buy_sell_toss.asm"
 INCLUDE "engine/menus/trainer_card.asm"
 INCLUDE "engine/events/prof_oaks_pc.asm"
@@ -224,6 +223,9 @@ INCLUDE "engine/battle/auto_wild.asm"
 
 SECTION "Ability Popup", ROMX
 INCLUDE "engine/battle/ability_popup.asm"
+
+SECTION "Battle Menu", ROMX
+INCLUDE "engine/battle/menu.asm"
 
 SECTION "Battle Core 2", ROMX
 INCLUDE "engine/battle/core2.asm"

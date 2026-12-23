@@ -777,7 +777,8 @@ def test_the_players_action_this_turn_never_changes_the_ais_choice(lab, fight):
     player = player + [mon("SNORLAX", "TACKLE")]
     decision = lambda: tuple(game.read_raw(name, 1)[0] for name in (
         "wCurEnemyMove", "wCurEnemyMoveNum", "wAITeleportPlan", "wEnemySwitchMonIndex"))
-    lab.patch("BattleMenu", b"\x37\xc9")  # (scf, ret: BattleTurn stops there)
+    # (no menu: the AI thinks, then scf, ret: BattleTurn stops there. test_battle_menu_thinking.py plays the real one)
+    lab.patch("BattleMenu", bytes([0xCD, *game.symbol("AI_Think")[1].to_bytes(2, "little"), 0x37, 0xC9]))
     lab.patch("AI_Switch", b"\xc9")
     lab.setup(player, enemy, wEnemyTurnsTaken=3, wPlayerTurnsTaken=3)
     lab.run("BattleTurn", limit=6000)
