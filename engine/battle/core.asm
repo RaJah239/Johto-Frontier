@@ -639,24 +639,25 @@ GetMovePriority:
 ;	ld a, 0
 ;	ret z
 
-	; check move
-	cpmove IRON_HEAD
+	; check move (one index lookup for all of them)
+	call GetMoveIndexFromID
+	cphl16 IRON_HEAD
 	jr z, .mon_check
-	cpmove ZEN_HEADBUTT
+	cphl16 ZEN_HEADBUTT
 	jr z, .mon_check3
 
 	; check if a Weather move was used
-	cpmove SUNNY_DAY
+	cphl16 SUNNY_DAY
 	jr z, .check_rock
-	cpmove RAIN_DANCE
+	cphl16 RAIN_DANCE
 	jr z, .check_rock
-	cpmove SANDSTORM
+	cphl16 SANDSTORM
 	jr z, .check_rock
-	cpmove SNOW
+	cphl16 SNOW
 	jr z, .check_rock
 
 	; check if Trick Room was used
-	cpmove TRICK_ROOM
+	cphl16 TRICK_ROOM
 	jr z, .check_trick_stick
 
 	; standard priority

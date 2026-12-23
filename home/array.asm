@@ -52,8 +52,21 @@ _IsInIndexList:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ld de, 2
-	call IsInWordArray
+.loop
+	ld a, [hli]
+	cp c
+	ld a, [hli]
+	jr z, .low_matches
+.next
+	inc a
+	jr nz, .loop
+	and a ; the end of the list
+	jr .done
+.low_matches
+	cp b
+	jr nz, .next
+	cp -1 ; carry, unless that was the end of the list
+.done
 	pop bc
 	ld a, b
 	jmp PopBCDEHL

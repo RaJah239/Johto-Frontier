@@ -1,6 +1,8 @@
 _Multiply::
 ; hMultiplier is one byte.
 	ldh a, [hMultiplicand]
+	and a
+	jr z, .word
 	ld e, a
 	ldh a, [hMultiplicand + 1]
 	ld h, a
@@ -45,6 +47,38 @@ _Multiply::
 	jr nz, .loop
 	ret
 
+.word
+; The usual case, a 2-byte multiplicand: the product (a:hl) shifts in as the
+; multiplier shifts out of a.
+	ld h, a
+	ld l, a
+	ldh a, [hMultiplicand + 1]
+	ld d, a
+	ldh a, [hMultiplicand + 2]
+	ld e, a
+	ldh a, [hMultiplier]
+	ld b, 8
+.bit
+	add hl, hl
+	rla
+	jr nc, .no_add
+	add hl, de
+	adc 0
+.no_add
+	dec b
+	jr nz, .bit
+	ldh [hProduct + 1], a
+	ld a, h
+	ldh [hProduct + 2], a
+	ld a, l
+	ldh [hProduct + 3], a
+	xor a
+	ldh [hProduct], a
+	ret
+
+; (its own section: it fits between the joypad vector and the header)
+SECTION "Division", ROM0
+
 _Divide::
 	ldh a, [hDivisor]
 	and a
@@ -59,26 +93,21 @@ _Divide::
 	; a zero byte with nothing left over divides to a zero byte
 	or e
 	jr z, .store
-	push bc
-	ld b, 8
-.loop2
+	ld a, e
+	rept 8
 	; shift the next dividend bit into the remainder; h's freed low bit
 	; takes the quotient bit
 	sla h
-	rl e
-	jr c, .subtract ; (9-bit remainder: more than the divisor)
-	ld a, e
+	rla
+	jr c, .subtract\@ ; (9-bit remainder: more than the divisor)
 	cp d
-	jr c, .next
-.subtract
-	ld a, e
+	jr c, .next\@
+.subtract\@
 	sub d
-	ld e, a
 	inc h
-.next
-	dec b
-	jr nz, .loop2
-	pop bc
+.next\@
+	endr
+	ld e, a
 .store
 	ld a, c
 	add hMathBuffer - hDividend

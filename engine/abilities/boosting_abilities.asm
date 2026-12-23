@@ -46,15 +46,16 @@ CheckIfHardModeAndBoost:
 	jmp TwentyPercentBoost
 
 HandleGuts:
+	ld a, BATTLE_VARS_STATUS
+	call GetBattleVar
+	and 1 << PSN | 1 << BRN | 1 << PAR | 1 << FRZ
+	ret z
+
 	call GetCurrentMon
 	ld hl, GutsPokemon
 	call IsInSpeciesList
 	ret nc
 
-	ld a, BATTLE_VARS_STATUS
-	call GetBattleVar
-	and 1 << PSN | 1 << BRN | 1 << PAR | 1 << FRZ
-	ret z
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
 	cp SPECIAL
@@ -84,6 +85,10 @@ HandleRivalry:
 INCLUDE "data/abilities/attack_boosting_abilities/rivalry_mons.asm"
 
 HandleSandForce:
+	ld a, [wBattleWeather]
+	cp WEATHER_SANDSTORM
+	ret nz
+
 	; get move type
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
@@ -113,10 +118,6 @@ HandleSandForce:
 	call IsInSpeciesList
 	ret nc
 
-	ld a, [wBattleWeather]
-	cp WEATHER_SANDSTORM
-	ret nz
-
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
 	and TYPE_MASK
@@ -136,15 +137,16 @@ HandleSandForce:
 INCLUDE "data/abilities/weather_abilities/sand_force_mons.asm"
 
 HandleTechnician:
+	ld a, BATTLE_VARS_MOVE_POWER
+	call GetBattleVar
+	cp 61            ; power < 61 → boost
+	ret nc           ; power >= 61, no boost
+
 	call GetCurrentMon
 	ld hl, TechnicianPokemon
 	call IsInSpeciesList
 	ret nc
 
-	ld a, BATTLE_VARS_MOVE_POWER
-	call GetBattleVar
-	cp 61            ; power < 61 → boost
-	ret nc           ; power >= 61, no boost
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ret c
@@ -197,19 +199,19 @@ HandleMultiscale:
 INCLUDE "data/abilities/defense_boosting_abilities/multiscale_mons.asm"
 
 HandleThickFat:
+	ld a, BATTLE_VARS_MOVE_TYPE
+	call GetBattleVar
+	and TYPE_MASK
+	cp FIRE
+	jr z, .fire_or_ice
+	cp ICE
+	ret nz
+.fire_or_ice
 	call GetOpposingMon
 	ld hl, ThickFatPokemon
 	call IsInSpeciesList
 	ret nc
 
-	ld a, BATTLE_VARS_MOVE_TYPE
-	call GetBattleVar
-	and TYPE_MASK
-	cp FIRE
-	jr z, .nerf
-	cp ICE
-	ret nz
-.nerf
 	newfarcall AttackerHasMoldBreaker ; (no popup)
 	ret c
 	; the target's ability (unless Neutralizing Gas suppresses it)
@@ -223,15 +225,16 @@ INCLUDE "data/abilities/defense_boosting_abilities/thick_fat_mons.asm"
 
 ; handle the HP loss in engine/abilities/turn_end_abilities.asm 
 HandleSolarPowerBoost:
+	; check if it is sunny
+	ld a, [wBattleWeather]
+	cp WEATHER_SUN
+	ret nz
+
 	call GetCurrentMon
 	ld hl, SolarPowerPokemon
 	call IsInSpeciesList
 	ret nc
 
-	; check if it is sunny
-	ld a, [wBattleWeather]
-	cp WEATHER_SUN
-	ret nz
 
 	; boost special type attacks by 50 percent
 	ld a, BATTLE_VARS_MOVE_TYPE
@@ -247,16 +250,17 @@ SolarPowerPokemon:
 INCLUDE "data/abilities/weather_abilities/solar_power_mons.asm"
 
 HandleIronArm:
-	call GetCurrentMon
-	ld hl, IronArmPokemon
-	call IsInSpeciesList
-	ret nc
-
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
 	and TYPE_MASK
 	cp STEEL
 	ret nz
+
+	call GetCurrentMon
+	ld hl, IronArmPokemon
+	call IsInSpeciesList
+	ret nc
+
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ret c
@@ -265,16 +269,17 @@ HandleIronArm:
 INCLUDE "data/abilities/attack_boosting_abilities/iron_arm_mons.asm"
 
 HandleZenFocus:
-	call GetCurrentMon
-	ld hl, ZenFocusPokemon
-	call IsInSpeciesList
-	ret nc
-
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
 	and TYPE_MASK
 	cp PSYCHIC_TYPE
 	ret nz
+
+	call GetCurrentMon
+	ld hl, ZenFocusPokemon
+	call IsInSpeciesList
+	ret nc
+
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ret c
@@ -283,15 +288,16 @@ HandleZenFocus:
 INCLUDE "data/abilities/attack_boosting_abilities/zen_focus_mons.asm"
 
 HandleRainSurge:
+	; check if it is raining
+	ld a, [wBattleWeather]
+	cp WEATHER_RAIN
+	ret nz
+
 	call GetCurrentMon
 	ld hl, RainSurgePokemon
 	call IsInSpeciesList
 	ret nc
 
-	; check if it is raining
-	ld a, [wBattleWeather]
-	cp WEATHER_RAIN
-	ret nz
 
 	; boost special type attacks by 50 percent
 	ld a, BATTLE_VARS_MOVE_TYPE
@@ -306,15 +312,16 @@ HandleRainSurge:
 INCLUDE "data/abilities/weather_abilities/rain_surge_mons.asm"
 
 HandlePillowFort:
+	ld a, BATTLE_VARS_MOVE_TYPE
+	call GetBattleVar
+	cp SPECIAL
+	ret nc
+
 	call GetOpposingMon
 	ld hl, PillowFortPokemon
 	call IsInSpeciesList
 	ret nc
 
-	ld a, BATTLE_VARS_MOVE_TYPE
-	call GetBattleVar
-	cp SPECIAL
-	ret nc
 	newfarcall AttackerHasMoldBreaker ; (no popup)
 	ret c
 	; the target's ability (unless Neutralizing Gas suppresses it)
@@ -327,15 +334,16 @@ HandlePillowFort:
 INCLUDE "data/abilities/defense_boosting_abilities/pillow_fort_mons.asm"
 
 HandleChrysalisHide:
+	ld a, BATTLE_VARS_MOVE_TYPE
+	call GetBattleVar
+	cp SPECIAL
+	ret c
+
 	call GetOpposingMon
 	ld hl, ChrysalisHidePokemon
 	call IsInAbilityList
 	ret nc
 
-	ld a, BATTLE_VARS_MOVE_TYPE
-	call GetBattleVar
-	cp SPECIAL
-	ret c
 	newfarcall AttackerHasMoldBreaker ; (no popup)
 	ret c
 	jmp FiftyPercentNerf
