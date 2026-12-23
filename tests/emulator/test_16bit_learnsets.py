@@ -58,7 +58,7 @@ def data(game):
     bank, mons = parse(game)
     assert any(m["evos"] for m in mons.values())
     for m in mons.values():
-        assert all(0 < sp <= 0xFD for *_, sp, _ in m["evos"])
+        assert all(0 < sp <= NUM_POKEMON for *_, sp, _ in m["evos"])
         assert all(0 < mv < len(MOVES) for _, mv in m["learnset"])
     return bank, mons
 

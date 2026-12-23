@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 import fake_indexes
-from harness import SPECIES, Game
+from harness import NUM_POKEMON, SPECIES, Game
 from opening import reach_town
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,7 +43,7 @@ def sram(game, name, length, offset=0):
 
 
 def test_is_ditto(game):
-    for species, ditto in ((DITTO, True), (EEVEE, False), (DITTO + 1, False), (0, False)):
+    for species, ditto in ((DITTO, True), (EEVEE, False), (DITTO % NUM_POKEMON + 1, False), (0, False)):
         id_ = game.mon_id(species)
         out = game.call("IsDitto", A=id_, HL=0x1234)
         assert out["zero"] == ditto and out["A"] == id_ and out["HL"] == 0x1234
@@ -62,8 +62,10 @@ def test_day_care_egg_stored_by_index(game):
     game.call("DayCare_InitBreeding", limit=60)
     assert game.read("wBreedingCompatibility")[0] != 0
     assert game.read_species("wEggMonSpecies") == EEVEE
+    party = game.read_species("wPartySpecies", 3)
     assert not game.call("DayCare_GiveEgg", limit=60)["carry"]
-    assert game.read("wPartySpecies", 5) == bytes((*game.read("wPartySpecies", 3), EGG, 0xFF))
+    assert game.read_species("wPartySpecies", 3) == party
+    assert game.read_raw("wPartySpecies", 5)[3:] == bytes((EGG, 0xFF))
     assert game.read_species("wPartyMon4Species") == EEVEE
 
     # saved: index 300's low byte, its high bit in wPartyMonIndexHigh; Day-Care mons too
@@ -73,14 +75,14 @@ def test_day_care_egg_stored_by_index(game):
     mon4 = address(game, "wPartyMon1") + 3 * stride - base
     high = address(game, "wPartyMonIndexHigh") - base
     assert sram(game, "sPokemonData", 1, mon4)[0] == INDEX & 0xFF
-    assert sram(game, "sPokemonData", 4, high) == bytes((0, 0, 0, INDEX >> 8))
+    assert sram(game, "sPokemonData", 4, high) == bytes((*(s >> 8 for s in party), INDEX >> 8))
     assert sram(game, "sPokemonData", 1, address(game, "wBreedMon1") - base)[0] == INDEX & 0xFF
     assert sram(game, "sPokemonData", 2, address(game, "wBreedMonIndexHigh") - base) == bytes((1, DITTO >> 8))
     game.write("wPartyMon4Species", b"\x00")
     game.write("wBreedMon1Species", b"\x00")
     game.call("LoadPokemonData")
     assert game.read_species("wPartyMon4Species") == EEVEE
-    assert game.read("wPartySpecies", 5)[3:] == bytes((EGG, 0xFF))
+    assert game.read_raw("wPartySpecies", 5)[3:] == bytes((EGG, 0xFF))
     assert game.read_species("wBreedMon1Species") == EEVEE
     assert game.read_species("wBreedMon2Species") == DITTO
 
@@ -93,7 +95,7 @@ def test_day_care_egg_stored_by_index(game):
     assert stored[0] == INDEX & 0xFF and stored[alt] == 0x80 | INDEX >> 8
     assert game.call("SwapStorageBoxSlots", D=1, E=1, B=0, C=0)["A"] == 0
     assert game.read_species("wPartyMon4Species") == EEVEE
-    assert game.read("wPartySpecies", 5)[3:] == bytes((EGG, 0xFF))
+    assert game.read_raw("wPartySpecies", 5)[3:] == bytes((EGG, 0xFF))
 
 
 def species_constants():

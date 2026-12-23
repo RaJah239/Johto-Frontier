@@ -242,7 +242,7 @@ def test_odd_egg_image(game):
     real = bytes(game.gb.memory[bank, odd:odd + 6])
     game.call("GiveOddEgg", limit=2000)
     assert game.read("wPartyCount")[0] == count + 1
-    assert game.read("wPartySpecies", count + 2)[count:] == bytes((EGG, 0xFF))
+    assert game.read_raw("wPartySpecies", count + 2)[count:] == bytes((EGG, 0xFF))
     mon = address(game, "wPartyMon1") + count * mon_stride(game)
     assert as_indexes(game, game.gb.memory[1, mon:mon + 6]) == real
 
