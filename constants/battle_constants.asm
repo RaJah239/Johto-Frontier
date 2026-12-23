@@ -295,6 +295,8 @@ DEF ALL_STATUS EQU (1 << PSN) | (1 << BRN) | (1 << FRZ) | (1 << PAR) | SLP_MASK
 	const WEATHER_SANDSTORM_END
 	const WEATHER_SNOW_END
 
+DEF TRICK_ROOM_PERMANENT EQU 255 ; in wTrickRoomCount: a Trick Room battle
+
 ; values in wBattleTint
 	const_def
 	const BATTLE_TINT_NONE  ; plain white: outside battle, or Battle Tint is Off

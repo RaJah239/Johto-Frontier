@@ -1764,6 +1764,9 @@ FieldStatusPagesLayout:
 	hlcoord 11, 1
 	call PlaceString
 	ld de, wTrickRoomCount
+	ld a, [de]
+	inc a ; TRICK_ROOM_PERMANENT: no countdown
+	jr z, .headings
 	hlcoord 11, 2
 	call .turns
 .headings

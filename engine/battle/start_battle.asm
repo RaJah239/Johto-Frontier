@@ -185,6 +185,19 @@ PlayBattleMusic:
 
 INCLUDE "data/battle/music.asm"
 
+InitBattleTypeTrickRoom:
+; A Trick Room battle (Battle Tower) has it up from start to end.
+	ld a, [wBattleType]
+	sub BATTLETYPE_TRICK_ROOM
+	jr nz, .none
+	ld a, TRICK_ROOM_PERMANENT
+	jr .set
+.none
+	xor a
+.set
+	ld [wTrickRoomCount], a
+	ret
+
 ClearBattleRAM:
 	xor a
 	ld [wBattlePlayerAction], a
@@ -229,6 +242,7 @@ ClearBattleRAM:
 	ld bc, wBattleEnd - wBattle
 	xor a
 	call ByteFill
+	call InitBattleTypeTrickRoom
 
 	callfar ResetEnemyStatLevels
 

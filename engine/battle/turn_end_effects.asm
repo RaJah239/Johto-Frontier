@@ -93,6 +93,8 @@ HandleTrickRoom:
 	ld a, [hl]
 	and a
 	ret z
+	inc a ; TRICK_ROOM_PERMANENT
+	ret z
 	dec [hl]
 	ret nz
 	ld hl, TrickRoomEndedText

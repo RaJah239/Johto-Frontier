@@ -606,8 +606,7 @@ GetMovePriority_Far:
 	ld b, a
 	pop af
 	ld c, a
-	; Gale Wings (the AI didn't count Prankster before, so it still doesn't)
-	newfarcall GaleWingsPriority_Far
+	newfarcall MovePriorityAbilities ; engine/abilities/gale_wings.asm
 	pop de
 	ret
 

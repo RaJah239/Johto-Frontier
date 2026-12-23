@@ -1,5 +1,10 @@
 BattleCommand_TrickRoom:
+	ld a, [wTrickRoomCount]
+	inc a ; TRICK_ROOM_PERMANENT
+	jr nz, .not_permanent
+	farjp FailMove
 
+.not_permanent
 	farcall AnimateCurrentMove
 
 ; BattleCommand_TrickRoomHit:

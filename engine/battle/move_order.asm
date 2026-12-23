@@ -89,16 +89,11 @@ DetermineMoveOrder:
 	; Trick Room
 	; The slower Pokemon attacks first
 .trick_room_check
-	ld a, [wBattleType]
-	cp BATTLETYPE_TRICK_ROOM
-	jr z, .trick_room_active
 	ld a, [wTrickRoomCount]
 	and a
 	jr z, .speed_check
 
-.trick_room_active
-
-	; if Trick Room is active (from move or battle type)
+	; if Trick Room is active (from move or battle type: InitBattleTypeTrickRoom)
 	; reverse the turn order
 	call .CompareSpeeds
 	jmp z, .speed_tie

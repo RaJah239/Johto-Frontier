@@ -114,6 +114,8 @@ AI_StatusMoveFails::
 	jmp z, .taunt
 	cp EFFECT_PAIN_SPLIT
 	jr z, .check_substitute
+	cp EFFECT_TRICK_ROOM
+	jmp z, .trick_room
 	ld c, FIRE
 	cp EFFECT_BURN
 	jr z, .check_type
@@ -128,7 +130,7 @@ AI_StatusMoveFails::
 	ld c, a
 	sub EFFECT_ATTACK_DOWN
 	cp NUM_LEVEL_STATS - 1
-	jr c, .stat_down
+	jmp c, .stat_down
 	ld a, c
 	sub EFFECT_ATTACK_DOWN_2
 	cp NUM_LEVEL_STATS - 1
@@ -204,6 +206,13 @@ AI_StatusMoveFails::
 	and a
 	ret z
 	jr .fails
+
+.trick_room
+	ld a, [wTrickRoomCount]
+	inc a ; TRICK_ROOM_PERMANENT
+	jr z, .fails
+	and a
+	ret
 
 .stat_down
 ; a = the stat

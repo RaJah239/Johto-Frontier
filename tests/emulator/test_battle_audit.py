@@ -391,3 +391,64 @@ def test_an_infatuated_mons_recharge_and_gale_wings_hits_count_half(lab, side, s
     full = simulated_damage(lab, mon(species, move), mon("MILOTIC"), side)
     love = {("wPlayerSubStatus1", "wEnemySubStatus1")[side]: bit("SUBSTATUS_IN_LOVE")}
     assert simulated_damage(lab, mon(species, move), mon("MILOTIC"), side, **love) == full // 2
+
+
+# Turn order
+
+@pytest.mark.parametrize("player, enemy", [(100, 150), (150, 100)])
+def test_battle_towers_trick_room_mode_reverses_speed_for_the_ai_too(lab, player, enemy):
+    speeds(lab, player, enemy, wBattleType=battle_const("BATTLETYPE_TRICK_ROOM"))
+    lab.run("InitBattleTypeTrickRoom")
+    for _ in range(9):  # (a used Trick Room lasts 5 turns)
+        lab.run("DetermineMoveOrder")
+        assert lab.carry() == (player < enemy)
+        lab.run("DoesAIOutSpeedPlayer")
+        assert lab.carry() == (enemy < player)
+        lab.run("HandleTrickRoom")
+
+
+def test_trick_room_fails_in_trick_room_mode_and_the_ai_knows(lab):
+    lab.silence()
+    for permanent in (True, False):
+        def field():
+            lab.setup([PLAIN], [Mon("ALAKAZAM", "TRICK_ROOM", "TACKLE")])
+            lab.game.write_raw("wTrickRoomCount", bytes([255 * permanent]))
+        field()
+        lab.enemy_uses("TRICK_ROOM")
+        assert lab.game.read_raw("wTrickRoomCount", 1)[0] == (255 if permanent else 5)
+        field()
+        lab.game.write_raw("wEnemyAIMoveScores", b"\x14" * 4)
+        lab.run("AI_DismissImmuneMoves")
+        assert (lab.game.read_raw("wEnemyAIMoveScores", 1)[0] == 0xFE) == permanent
+
+
+PRIORITY_MOVES = ("TACKLE", "QUICK_ATTACK", "EXTREMESPEED", "PROTECT", "SUCKER_PUNCH", "IRON_HEAD", "ZEN_HEADBUTT", "RAIN_DANCE",
+                  "TRICK_ROOM", "REFLECT", "DRILL_PECK", "THUNDER_WAVE", "ROAR", "COUNTER", "SLACK_OFF", "TELEPORT")
+
+
+@pytest.mark.parametrize("species, ability", [
+    ("SNORLAX", None), ("BLASTOISE", None), ("HYPNO", None), ("PIDGEOT", None), ("SABLEYE", "Prankster")])
+def test_ai_reads_move_priority_as_the_engine_does(lab, species, ability):
+    if ability:
+        lab.ability(f"{ability}Pokemon", species)
+    out = []
+    for item in (None, "LIGHT_CLAY", "WEATHER_ROCK", "TRICK_STICK"):
+        for move, hp, gas in itertools.product(PRIORITY_MOVES, (1, 0.5), (0, 3)):
+            lab.setup([Mon(species, move, item=item, hp=hp)], [Mon(species, move, item=item, hp=hp)], wNeutralizingGas=gas)
+            move_id, reg = lab.game.move_id(MOVES[move]), lab.game.gb.register_file
+            seen = []
+            for side, name in ((PLAYER, "Player"), (ENEMY, "Enemy")):
+                lab.run(f"Get{name}MovePriority_Far", bc=move_id << 8)
+                seen.append(reg.B)
+            # the engine's, against Tackle
+            for side, name in ((PLAYER, "Player"), (ENEMY, "Enemy")):
+                other = ("Enemy", "Player")[side]
+                lab.game.write(f"wCur{name}Move", [MOVES[move]])
+                lab.game.write(f"wCur{other}Move", [MOVES["TACKLE"]])
+                lab.run("CompareMovePriority")
+                carry, zero = lab.carry(), bool(reg.F & 0x80)
+                order = 0 if zero else 1 if carry == (side == PLAYER) else -1
+                want = (seen[side] > 1) - (seen[side] < 1)
+                if order != want:
+                    out.append((item, move, hp, gas, name, seen[side], order))
+    assert out == []
