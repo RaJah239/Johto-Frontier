@@ -2141,3 +2141,36 @@ def test_thunder_hurricane_sun_rain_accuracy_and_menu(town_state, move_id, cmd_n
 
 
 
+def safe_to_boost(game):
+    """ShouldAIBoost says yes: the enemy is faster and the player only knows
+    Growl (it can't KO), nothing is boosted and the AI holds no item."""
+    game.write("wEnemyMonItem", b"\x00")
+    game.write("wLastPlayerMove", b"\x00")
+    game.write("wPlayerSubStatus3", b"\x00")
+    game.write("wPlayerSubStatus4", b"\x00")
+    game.write("wTrickRoomCount", b"\x00")
+    game.write("wPlayerStatLevels", b"\x07" * 7)
+    game.write("wEnemyStatLevels", b"\x07" * 7)
+    game.write("wBattleMonSpeed", b"\x00\x0a")
+    game.write("wEnemyMonSpeed", b"\x00\xc8")
+    game.write("wBattleMonMoves", [GROWL, 0, 0, 0])
+    game.write("wBattleMonPP", b"\x10\x00\x00\x00")
+
+
+def physical_player(game, physical):
+    game.write("wBattleMonAttack", b"\x00\x32" if physical else b"\x00\x0a")
+    game.write("wBattleMonSpclAtk", b"\x00\x0a" if physical else b"\x00\x32")
+
+
+@pytest.mark.parametrize("screen, physical, score", [
+    ("LIGHT_SCREEN", False, 0x30),   # special attacker: halve its hits
+    ("LIGHT_SCREEN", True, 0x38),
+    ("REFLECT", True, 0x30),         # physical attacker: halve its hits
+    ("REFLECT", False, 0x38),
+])
+def test_ai_screens_match_the_players_attack_kind(town_state, screen, physical, score):
+    def setup(game):
+        safe_to_boost(game)
+        physical_player(game, physical)
+    routine = "AI_Smart_LightScreen" if screen == "LIGHT_SCREEN" else "AI_Smart_Reflect"
+    assert ai_layer_score(town_state, routine, setup, move=move_id(screen)) == score

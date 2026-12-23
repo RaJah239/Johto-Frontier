@@ -2320,8 +2320,9 @@ AI_Smart_LightScreen:
 	call DoesAIOutSpeedPlayer
 	jmp nc, StandardEncourage   ; slower: priority matters most
 .no_clay
+; Light Screen halves special damage: only against a special attacker
 	call IsPlayerPhysicalOrSpecial
-	jmp c, StandardEncourage
+	jmp nc, StandardEncourage
 	jmp StandardDiscourage
 
 AI_Smart_Reflect:
@@ -2335,8 +2336,9 @@ AI_Smart_Reflect:
 	call DoesAIOutSpeedPlayer
 	jmp nc, StandardEncourage   ; slower: priority matters most
 .no_clay
+; Reflect halves physical damage: only against a physical attacker
 	call IsPlayerPhysicalOrSpecial
-	jmp nc, StandardEncourage
+	jmp c, StandardEncourage
 	jmp StandardDiscourage
 
 AI_Smart_TrapTarget:
