@@ -20,11 +20,6 @@ AttackModeText:
     line "an Attack stance!"
     prompt
 
-TargetsSpeedFellText:
-	text "<TARGET>'s"
-	line "Speed fell!"
-	prompt
-
 TrickText:
 	text "<USER>"
 	line "swapped items with"

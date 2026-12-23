@@ -940,7 +940,7 @@ ResidualDamage:
     call GetCurrentMon
 	ld hl, MagicGuardPokemon
 	call IsInAbilityList
-	jmp c, .check_fainted
+	jmp c, .not_cursed
 
 ; Return z if the user fainted before
 ; or as a result of residual damage.
@@ -3687,23 +3687,23 @@ SpikesDamage:
 	cp POISON
 	jr z, .AbsorbToxicSpikes
 
+; Toxic Spikes can't poison a mon behind its side's Safeguard
+	bit SCREENS_SAFEGUARD, [hl]
+	ret nz
+
 	push bc
 	push hl
 	push de
 
-; Toxic Spikes can't poison a Safeguarded target
-	farcall CheckSafeguardIgnoreAbilities
-	jmp nz, .pop
-
 ; Leaf Guard: no Toxic Spikes poisoning in the sun
 	newfarcall UserHasLeafGuardInSun ; engine/abilities/leaf_guard.asm
-	jmp c, .pop
+	jr c, .pop
 
 ; Serenity and Immunity: no Toxic Spikes poisoning
 	newfarcall UserHasSerenity ; engine/battle/effect_commands.asm
-	jmp c, .pop
+	jr c, .pop
 	newfarcall UserHasImmunity ; engine/abilities/defensive_abilities.asm
-	jmp c, .pop
+	jr c, .pop
 
 ; Toxic Spikes can't poison a Pokemon that already has a status condition
 	ld a, BATTLE_VARS_STATUS
@@ -3780,19 +3780,11 @@ SpikesDamage:
 	push hl
 	push de
 
-	; Sticky Web lowers Speed; colour the animation accordingly.
-	ld a, SPEED
-	ld [wBattleAnimParam], a
-	ld [wLoweredStat], a ; one stage, for anim_statloop
-	ld de, ANIM_STAT_DOWN
-	call Call_PlayBattleAnim
+	; as the foe's move would: Mist, Resilience and Contrary count
 	call SwitchTurnCore
 	farcall BattleCommand_SpeedDown
-	ld a, [wOptions3]
-	bit STAT_MESSAGES, a
-	jr nz, .pop
-	ld hl, TargetsSpeedFellText
-	call StdBattleTextbox
+	farcall BattleCommand_StatDownMessage
+	call SwitchTurnCore
 	; fallthrough
 
 .pop
