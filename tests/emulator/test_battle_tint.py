@@ -96,6 +96,26 @@ def test_move_info_box_is_not_tinted(town_state):
         assert attr_pal(game, 5, 9) == PAL_PLAYER
 
 
+def test_forfeit_yes_no_box_is_not_tinted(town_state):
+    PAL_PLAYER_HP, PAL_TEXT = 3, 7
+    box = {(x, y) for x in range(14, 20) for y in range(7, 12)}
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game, enemy_species=SPECIES["TYRANITAR"])  # sandstorm tints the scene
+        game.tick(120)
+        assert attr_pal(game, 14, 9) == PAL_PLAYER_HP
+        game.write("wBattleMode", b"\x02")  # trainer battles ask to forfeit instead of the Pack
+        game.hook("NoYesBox")
+        game.press("right", MENU_PRESS_FRAMES, 15)
+        game.press("a", MENU_PRESS_FRAMES, 0)  # Quit: "Forfeit Battle?"
+        game.until(lambda: "NoYesBox" in game.hits, limit=2000)
+        game.tick(60)
+        assert all(attr_pal(game, x, y) == PAL_TEXT for x, y in box)
+        game.press("a", MENU_PRESS_FRAMES, 120)  # No: back to the battle menu
+        assert game.read("wBattleMoveBoxPal") == b"\x00"
+        assert attr_pal(game, 14, 9) == PAL_PLAYER_HP
+
+
 def test_ability_banner_tip_keeps_the_picture_palette(town_state):
     # the band's text is white on the textbox palette, but its tip (no text)
     # keeps the picture's palette, so the background around it stays tinted

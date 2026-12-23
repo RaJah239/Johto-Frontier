@@ -212,6 +212,18 @@ SetBattleMoveBoxPal::
 	call FillBoxCGB
 	jmp ApplyAttrmap
 
+SetBattleYesNoBoxPal::
+; The default yes/no box (YesNoBox, NoYesBox) covers the player's HUD too:
+; give it the textbox palette while a tint is on, as SetBattleMoveBoxPal does.
+	call GetBattleTintIndex
+	and a
+	ret z
+	ld a, 1
+	ld [wBattleMoveBoxPal], a
+	hlcoord SCREEN_WIDTH - 6, 7, wAttrmap
+	lb bc, 5, 6
+	jr SetBattleMoveBoxPal.fill
+
 RestoreBattleScreenAttrs::
 ; Rebuild the battle screen's BG attributes when the move menu has closed.
 	ld a, [wBattleMoveBoxPal]

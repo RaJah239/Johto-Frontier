@@ -598,7 +598,12 @@ AskForfeitBattle:
 ; Return carry if the player chose not to forfeit.
 	ld hl, ForfeitMatchText
 	call PrintText
-	jmp NoYesBox
+	farcall SetBattleYesNoBoxPal
+	call NoYesBox
+	push af
+	farcall RestoreBattleScreenAttrs
+	pop af
+	ret
 
 TrainerBattleInfo:
 	push hl
