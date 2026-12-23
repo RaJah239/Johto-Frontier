@@ -231,6 +231,14 @@ hazard flags. EXP cases verify that Zero awards no EXP, Scaled EXP
 reduces gain for a lower-level wild enemy, and EXP Share awards a nonparticipant
 less than the active mon.
 
+`battle_lab.py` sets up any two teams in a trainer battle (`Lab.setup`), gives any ability to any
+species (`Lab.ability`) and times one routine in CPU cycles (`Lab.run`). `test_battle_audit.py`
+uses it to compare the engine's rules with the AI's copies; `docs/battle_audit.md` is its ledger.
+Its Speed cases check that Swift Swim, Chlorophyll, Sand Rush and Slush Rush double Speed in
+their weather for the turn order (Trick Room, paralysis and stages included), the AI and the Info tab.
+`tools/benchmark_ai.py --compare benchmarks/ai_thinking.json` times the AI's whole decision
+(`AIChooseMove` + `AI_PlanSwitch`) over 55 battles and prints each one's choice.
+
 The save regression now corrupts the primary checksum and verifies backup
 recovery. The current batch does not test frostbite infliction odds or
 immunities, weather duration across many turns, or the remaining Phase 2

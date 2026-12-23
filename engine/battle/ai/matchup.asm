@@ -1193,13 +1193,12 @@ MSim_SpeedTieWin:
 	ld a, [wTrickRoomCount]
 	and a
 	ret nz
-	ld a, [wEnemyMonSpeed]
-	ld hl, wBattleMonSpeed
-	cp [hl]
+	newfarcall GetBattleSpeeds
+	ld a, d
+	cp h
 	ret nz
-	ld a, [wEnemyMonSpeed + 1]
-	inc hl
-	cp [hl]
+	ld a, e
+	cp l
 	ret nz
 	; the saved flags (MSim_ResetActive): it moves first
 	ld hl, wMSimSavedDmg + 8
@@ -8316,26 +8315,31 @@ MSim_ApplyStatDrop:
 	ld a, [wTrickRoomCount]
 	and a
 	jr nz, .done
-	ld a, [wBattleMonSpeed]
+	push de
+	newfarcall GetBattleSpeeds
+	ld a, d
 	ld [wCurDamage], a
-	ld a, [wBattleMonSpeed + 1]
+	ld a, e
 	ld [wCurDamage + 1], a
+	pop de
+	push hl ; the enemy's Speed
 	ld hl, wCurDamage
 	call MSim_ScaleWord
+	pop hl
 	; the enemy's mon is faster now
 	ld a, [wCurDamage + 1]
 	ld c, a
 	ld a, [wCurDamage]
 	ld b, a
-	ld a, [wEnemyMonSpeed + 1]
+	ld a, l
 	sub c
-	ld a, [wEnemyMonSpeed]
+	ld a, h
 	sbc b
 	jr c, .done
-	ld a, [wEnemyMonSpeed + 1]
+	ld a, l
 	cp c
 	jr nz, .faster
-	ld a, [wEnemyMonSpeed]
+	ld a, h
 	cp b
 	jr z, .done ; a tie: the player first
 .faster

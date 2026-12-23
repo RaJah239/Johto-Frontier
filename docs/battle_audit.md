@@ -9,8 +9,7 @@ The working ledger. Read it first, then continue from **Next**. Update it after 
 
 ## Next
 
-1. A1: speed abilities double Speed (first change asked for).
-2. Status-move comparison (area a), starting with F1.
+1. Status-move comparison (area a), starting with F1.
 
 ## Thinking time
 
@@ -21,12 +20,13 @@ Limit: the worst case may rise by 30 frames **in total** over the baseline (237.
 | When | Average | Worst | Case |
 |---|---|---|---|
 | Baseline (`d6c2577af2`, `benchmarks/ai_thinking.json`) | 70.1 | 207.2 | switchy stall 3 |
+| A1, speed abilities | 70.2 | 207.6 | switchy stall 3 |
 
 ## Areas
 
 | Area | State |
 |---|---|
-| Speed abilities (first change) | open |
+| Speed abilities (first change) | done, except D9 |
 | a. Status moves | open |
 | b. Damage | open |
 | c. Turn order | open |
@@ -43,7 +43,7 @@ turns or HP in common fights, L is rare or small. Many abilities have an empty s
 
 | ID | Where | Case | Sev | Status |
 |---|---|---|---|---|
-| A1 | `move_order.asm:111-349` | Swift Swim, Chlorophyll, Sand Rush and Slush Rush make the mon move first outright; they should double its Speed, shown in the Info tab | H | open |
+| A1 | `move_order.asm:111-349` | Swift Swim, Chlorophyll, Sand Rush and Slush Rush make the mon move first outright; they should double its Speed, shown in the Info tab | H | fixed (`GetBattleSpeeds`, `HasWeatherSpeed`) |
 
 ### Status moves
 
@@ -83,7 +83,7 @@ turns or HP in common fights, L is rare or small. Many abilities have an empty s
 
 | ID | Where | Case | Sev | Status |
 |---|---|---|---|---|
-| F40 | `move_order.asm:111-138, 250-280` | A failed Quick Draw roll, or both sides having it, skips the weather speed abilities | M | suspected |
+| F40 | `move_order.asm:111-138, 250-280` | A failed Quick Draw roll, or both sides having it, skips the weather speed abilities | M | fixed with A1 |
 | F41 | `core.asm:609` | Prankster is missing from the AI's priority helpers | M | suspected |
 | F42 | `ai/matchup.asm:1182-1233` | A Speed tie counts as a win | L | suspected |
 
@@ -127,6 +127,9 @@ boost; the strongest move is picked by damage alone.
 - D6: Rapid Spin clears the hazards on both sides (`rapid_spin.asm:10`).
 - D7: a Steel / Poison mon with Steel first doesn't absorb Toxic Spikes (`core.asm:3673-3689`).
 - D8: Solid Rock quarters 4x hits.
+- D9: Unburden gives +1 Speed stage when the item is lost (it doubles Speed in the main games). Left as it is: the change
+  covered the abilities that made a mon move first. Speed Boost is +1 stage a turn, as in the main games.
+- D10: fleeing from wild mons still compares the plain Speeds.
 
 ## Rules
 
@@ -134,6 +137,7 @@ Implementation, AI copies and state per rule. Rules are added as their area is w
 
 | Rule | Engine | AI copies | State |
 |---|---|---|---|
+| Swift Swim, Chlorophyll, Sand Rush, Slush Rush double Speed | `GetBattleSpeeds` (`move_order.asm`) | the same routine: `DoesAIOutSpeedPlayer`, `AI_WeatherMoveHelps`, the simulation's Speed changes | match for order, Trick Room and Info tab; the simulation's own Speed changes are untested |
 
 ## Coverage
 

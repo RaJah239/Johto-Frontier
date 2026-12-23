@@ -78,6 +78,8 @@ class Lab:
         self.game, self.state = game, state
         self.returned = None
         self.patched = {}
+        self.lists = {}  # (bank, address) of an ability list: its test copy
+        self.rom_bank = game.symbol("hROMBank")[1]
         mem = game.gb.memory
         bank, table = game.symbol("BaseData")
         size = game.symbol("wCurBaseDataEnd")[1] - game.symbol("wCurBaseData")[1]
@@ -115,12 +117,27 @@ class Lab:
             for old in reversed(olds):
                 self.game.gb.memory[bank, address:address + len(old)] = list(old)
         self.patched.clear()
+        if self.lists:
+            self.game.gb.hook_deregister(*self.game.symbol("IsInSpeciesList"))
+            self.lists.clear()
 
     def ability(self, label, *species):
-        """Make species (names) the only ones in an ability list; none empties it.
-        Never more than the list held: it would overwrite what follows it."""
-        words = [SPECIES[s] for s in species] + [0xFFFF]
-        self.patch(label, b"".join(w.to_bytes(2, "little") for w in words))
+        """Make species (names) the only ones in an ability list, wherever it's read.
+        A copy goes in the ROM header (always mapped); the list lookup is hooked to use it."""
+        mem = self.game.gb.memory
+        at = 0x104 + sum(len(words) for words, _ in self.lists.values())
+        words = b"".join(SPECIES[s].to_bytes(2, "little") for s in species) + b"\xff\xff"
+        assert at + len(words) <= 0x134, "too many lists"
+        mem[0, at:at + len(words)] = list(words)
+        if not self.lists:
+            self.game.gb.hook_register(*self.game.symbol("IsInSpeciesList"), self._list_lookup, None)
+        self.lists[self.game.symbol(label)] = words, at
+
+    def _list_lookup(self, _):
+        reg = self.game.gb.register_file
+        found = self.lists.get((self.game.gb.memory[self.rom_bank], reg.HL))
+        if found:
+            reg.HL = found[1]
 
     # the field
 

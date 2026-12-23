@@ -100,10 +100,7 @@ DetermineMoveOrder:
 
 	; if Trick Room is active (from move or battle type)
 	; reverse the turn order
-	ld de, wBattleMonSpeed
-	ld hl, wEnemyMonSpeed
-	ld c, 2
-	call CompareBytes
+	call .CompareSpeeds
 	jmp z, .speed_tie
 	jmp nc, .enemy_first
 	jmp .player_first
@@ -119,7 +116,7 @@ DetermineMoveOrder:
 	ld a, [wEnemyMonSpecies]
 	ld hl, QuickDrawPokemon
 	call IsInAbilityList
-	jmp c, .continue
+	jr c, .continue
 
 	; if we reach here
 	; both player and foe are Quick Draw Pokemon
@@ -129,119 +126,15 @@ DetermineMoveOrder:
 	ld a, [wBattleMonSpecies]
 	ld hl, QuickDrawPokemon
 	call IsInSpeciesList
-	jmp c, .SimulatePlayerQuickDrawDoubleSpeed
+	jr c, .SimulatePlayerQuickDrawDoubleSpeed
 
 	; check if foe is using a Quick Draw Pokemon
 	ld a, [wEnemyMonSpecies]
 	ld hl, QuickDrawPokemon
 	call IsInSpeciesList
-	jmp c, .SimulateEnemyQuickDrawDoubleSpeed
+	jr c, .SimulateEnemyQuickDrawDoubleSpeed
 
-; Weather speed boosting abilities
-; ===========================
-; === Ability: Swift Swim ===
-; ===========================
-    ld a, [wBattleWeather]
-    cp WEATHER_RAIN
-    jr nz, .check_sun
-
-    ld a, [wEnemyMonSpecies]
-	ld hl, SwiftSwimPokemon
-	call IsInAbilityList
-	jr c, .check_other_player_rain
-
-    ld a, [wBattleMonSpecies]
-	ld hl, SwiftSwimPokemon
-	call IsInAbilityList
-	jmp c, .SimulatePlayerDoubleSpeed
-
-.check_sun
-; ============================
-; === Ability: Chlorophyll ===
-; ============================
-    ld a, [wBattleWeather]
-    cp WEATHER_SUN
-    jr nz, .check_sand
-
-    ld a, [wEnemyMonSpecies]
-	ld hl, ChlorophyllPokemon
-	call IsInAbilityList
-	jr c, .check_other_player_sun
-
-    ld a, [wBattleMonSpecies]
-	ld hl, ChlorophyllPokemon
-	call IsInAbilityList
-	jmp c, .SimulatePlayerDoubleSpeed
-
-.check_sand
-; ==========================
-; === Ability: Sand Rush ===
-; ==========================
-	ld a, [wBattleWeather]
-	cp WEATHER_SANDSTORM
-	jr nz, .check_snow
-
-	ld a, [wEnemyMonSpecies]
-	ld hl, SandRushPokemon
-	call IsInAbilityList
-	jr c, .check_other_player_sand
-
-	ld a, [wBattleMonSpecies]
-	ld hl, SandRushPokemon
-	call IsInAbilityList
-	jmp c, .SimulatePlayerDoubleSpeed
-
-.check_snow
-; ===========================
-; === Ability: Slush Rush ===
-; ===========================
-	ld a, [wBattleWeather]
-	cp WEATHER_SNOW
-	jmp nz, .continue
-
-	ld a, [wEnemyMonSpecies]
-	ld hl, SlushRushPokemon
-	call IsInAbilityList
-	jr c, .check_other_player_snow
-
-	ld a, [wBattleMonSpecies]
-	ld hl, SlushRushPokemon
-	call IsInAbilityList
-	jmp c, .SimulatePlayerDoubleSpeed
-	jmp .continue
-
-; --------------------------------------------------------
-; continuing weather speed boosting abilities 
-
-.check_other_player_rain
-    ld a, [wBattleMonSpecies]
-	ld hl, SwiftSwimPokemon
-	call IsInAbilityList
-	jr c, .continue
-    jr .SimulateEnemyDoubleSpeed
-
-.check_other_player_sun
-    ld a, [wBattleMonSpecies]
-	ld hl, ChlorophyllPokemon
-	call IsInAbilityList
-	jr c, .continue
-    jr .SimulateEnemyDoubleSpeed
-
-.check_other_player_sand
-	ld a, [wBattleMonSpecies]
-	ld hl, SandRushPokemon
-	call IsInAbilityList
-	jr c, .continue
-	jr .SimulateEnemyDoubleSpeed
-
-.check_other_player_snow
-	ld a, [wBattleMonSpecies]
-	ld hl, SlushRushPokemon
-	call IsInAbilityList
-	jr c, .continue
-	jr .SimulateEnemyDoubleSpeed
-
-; --------------------------------------------------------
+	jr .continue
 
 ; enemy moves first unless enemy is paralysed
 ; or enemy is >+2 speed
@@ -263,11 +156,6 @@ DetermineMoveOrder:
 	call StdBattleTextbox
 	jr .enemy_first
 
-.SimulateEnemyDoubleSpeed
-	call .EnemySpeedCanDouble
-	jr c, .enemy_first
-	jr .continue
-
 ; player moves first unless player is paralysed
 ; or enemy is >+2 speed
 ; in which case compare speed as normal
@@ -288,15 +176,8 @@ DetermineMoveOrder:
 	call StdBattleTextbox
 	jr .player_first
 
-.SimulatePlayerDoubleSpeed
-	call .PlayerSpeedCanDouble
-	jr c, .player_first
-
 .continue
-	ld de, wBattleMonSpeed
-	ld hl, wEnemyMonSpeed
-	ld c, 2
-	call CompareBytes
+	call .CompareSpeeds
 	jr z, .speed_tie
 	jr nc, .player_first
 	jr .enemy_first
@@ -320,9 +201,19 @@ DetermineMoveOrder:
 	and a
 	ret
 
+.CompareSpeeds:
+; The player's Speed against the enemy's: carry if it's lower, z on a tie.
+	call GetBattleSpeeds
+	ld a, d
+	cp h
+	ret nz
+	ld a, e
+	cp l
+	ret
+
 .EnemySpeedCanDouble
-; Carry if the enemy's mon moves first with its Speed doubled: not paralysed, the foe
-; isn't at +2 Speed or more, and its own Speed isn't at -2 or less.
+; (Quick Draw) Carry if the enemy's mon would move first with its Speed doubled: not
+; paralysed, the foe isn't at +2 Speed or more, and its own Speed isn't at -2 or less.
 	ld a, [wEnemyMonStatus]
 	and 1 << PAR
 	ret nz ; (no carry)
@@ -335,8 +226,8 @@ DetermineMoveOrder:
 	ret
 
 .PlayerSpeedCanDouble
-; Carry if the player's mon moves first with its Speed doubled: not paralysed, the foe
-; isn't at +2 Speed or more, and its own Speed isn't at -2 or less.
+; (Quick Draw) Carry if the player's mon would move first with its Speed doubled: not
+; paralysed, the foe isn't at +2 Speed or more, and its own Speed isn't at -2 or less.
 	ld a, [wBattleMonStatus]
 	and 1 << PAR
 	ret nz ; (no carry)
@@ -361,6 +252,61 @@ DetermineMoveOrder:
 	ld hl, BattleText_QuickClaw
 	call StdBattleTextbox
 	and a
+	ret
+
+; === Abilities: Swift Swim, Chlorophyll, Sand Rush, Slush Rush ===
+; They double their mon's Speed in rain, sun, a sandstorm or snow. The turn order,
+; the AI and the battle Info tab all count it through these two routines; the Speed
+; in the battle struct stays as it is.
+
+GetBattleSpeeds::
+; de = the player's Speed, hl = the enemy's, doubled by a weather speed ability.
+; Preserves bc.
+	ld hl, wBattleMonSpeed
+	ld a, [wBattleMonSpecies]
+	call .Speed
+	push hl
+	ld hl, wEnemyMonSpeed
+	ld a, [wEnemyMonSpecies]
+	call .Speed
+	pop de
+	ret
+
+.Speed:
+	call HasWeatherSpeed
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+	ret nc
+	add hl, hl
+	ret
+
+HasWeatherSpeed::
+; Carry if species a has a weather speed ability that this weather turns on (not
+; under Neutralizing Gas). Preserves a, bc, de, hl.
+	push hl
+	push af
+	ld a, [wBattleWeather]
+	ld hl, SwiftSwimPokemon
+	cp WEATHER_RAIN
+	jr z, .weather_found
+	ld hl, ChlorophyllPokemon
+	cp WEATHER_SUN
+	jr z, .weather_found
+	ld hl, SandRushPokemon
+	cp WEATHER_SANDSTORM
+	jr z, .weather_found
+	ld hl, SlushRushPokemon
+	cp WEATHER_SNOW
+	jr z, .weather_found
+	pop af
+	pop hl
+	and a
+	ret
+.weather_found
+	pop af
+	call IsInAbilityList
+	pop hl
 	ret
 
 INCLUDE "data/abilities/speed_abilities/quick_draw_mons.asm"

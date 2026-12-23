@@ -14,7 +14,7 @@ How opposing trainers decide what to do each turn: which move to use, when to sw
 - Before deciding, it works out:
   - how much damage its moves do to you, and yours to it, with the game's real damage formula. So every ability that changes damage counts automatically: Huge Power, Technician, Iron Fist, Strong Jaw, Sharpness, Sheer Force, Guts, Sand Force, Solar Power, Multiscale, Thick Fat, Tinted Lens, Solid Rock, Fur Coat, Unaware, Type Sync, weather, and so on
   - how many hits it needs to knock you out, and how many you need to knock it out
-  - who is faster (counting paralysis, Trick Room, Choice Scarf, Stall, and weather speed abilities like Swift Swim)
+  - who is faster (counting paralysis, Trick Room, Choice Scarf, Stall, and weather speed abilities like Swift Swim, which double Speed in their weather)
   - which moves have no effect because of type matchups or abilities like Levitate
   - Hidden Power's real type, for its own Pokémon and yours (also for the Pokémon it plays out switching in)
   - each of its moves' chance to hit you, as the real accuracy check works it out: accuracy and evasion stages, Keen Eye, Unaware, No Guard, Wide Lens, Zoom Lens, BrightPowder, weather (Thunder, Hurricane, Blizzard), X Accuracy and the never-miss abilities. Working it out is silent: Keen Eye's popup and the lens and BrightPowder animations only show when a real move's hit or miss came down to them
@@ -179,7 +179,7 @@ These run after everything above and can override it.
   It only does this when:
   - the move would actually make it faster than you
   - it can survive your attack that turn
-  - for weather moves: that weather isn't already up, your Pokémon doesn't have the same ability, it isn't paralyzed or at -2 Speed or lower, your Pokémon isn't at +2 Speed or higher, Trick Room isn't active, and it can still knock you out in the new weather
+  - for weather moves: that weather isn't already up, twice its Speed is more than yours (counting your own weather ability too), and it can still knock you out in the new weather
 - **Draining moves** (Absorb, Mega Drain, Giga Drain, Drain Punch, Drain Kiss, Leech Life, Aeroblast, Sacred Fire, and Dream Eater on a sleeping target) give back half the damage they deal:
   - **Finish and heal:** when it is at half HP or less, moves first (it is faster, or the move has priority) and a draining move would knock you out for sure, it always uses that move
   - **Drain to win:** if it would lose the one-on-one by just attacking, but wins it by using a draining move every turn and healing each time, it strongly favors that move. It plays this out with its weakest damage roll against your strongest

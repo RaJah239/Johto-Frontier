@@ -725,10 +725,7 @@ AI_LastingValue::
 	and a
 	jr nz, .none
 	push bc
-	ld hl, wBattleMonSpeed
-	ld a, [hli]
-	ld d, a
-	ld e, [hl]
+	newfarcall GetBattleSpeeds
 	ld bc, 0
 	call .Mates
 	pop bc
@@ -745,10 +742,7 @@ AI_LastingValue::
 	jr c, .none
 	push bc
 	; mons faster than 2/3 of its Speed (-1), not faster than it now
-	ld hl, wBattleMonSpeed
-	ld a, [hli]
-	ld d, a
-	ld e, [hl]
+	newfarcall GetBattleSpeeds
 	push de
 	sla e
 	rl d

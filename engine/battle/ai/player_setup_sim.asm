@@ -330,17 +330,18 @@ MSim_PlayerBoost:
 	ld a, e ; real stage
 	call .Multipliers
 	; (wCurDamage: free scratch while a run is played out)
-	ld a, [wBattleMonSpeed]
+	push de
+	newfarcall GetBattleSpeeds
+	ld a, d
 	ld [wCurDamage], a
-	ld a, [wBattleMonSpeed + 1]
+	ld a, e
 	ld [wCurDamage + 1], a
+	pop de
+	push hl ; the enemy's Speed
 	ld hl, wCurDamage
 	call MSim_ScaleWord
+	pop bc
 	; as fast as the enemy's mon or faster: it moves first now
-	ld a, [wEnemyMonSpeed + 1]
-	ld c, a
-	ld a, [wEnemyMonSpeed]
-	ld b, a
 	ld a, [wCurDamage + 1]
 	sub c
 	ld a, [wCurDamage]
@@ -696,18 +697,15 @@ MSim_PlayerStatusTurn:
 	ld a, [wMSimFieldTurns]
 	and MSIM_FIELD_TR_MASK
 	ret nz
-	ld a, [wEnemyMonSpeed]
-	ld h, a
-	ld a, [wEnemyMonSpeed + 1]
-	ld l, a
+	newfarcall GetBattleSpeeds
 	srl h
 	rr l
 	srl h
 	rr l
 	; 1/4 > the player's Speed: still faster
-	ld a, [wBattleMonSpeed + 1]
+	ld a, e
 	sub l
-	ld a, [wBattleMonSpeed]
+	ld a, d
 	sbc h
 	ret c
 	ld hl, wMSimFlags

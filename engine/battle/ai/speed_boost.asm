@@ -7,8 +7,8 @@ AI_UseSpeedBoostBeforeKO:
 ; Speed boosters: Agility, Shell Smash, Fury Drive (+2), Dragon Dance, Quiver
 ; Dance, Mystic Dance, Flame Charge (+1).
 ; Weather moves count too: Rain Dance / Sunny Day / Sandstorm / Snow when the
-; enemy has Swift Swim / Chlorophyll / Sand Rush / Slush Rush, since those
-; abilities make it move first in their weather (see AI_WeatherMoveHelps).
+; enemy has Swift Swim / Chlorophyll / Sand Rush / Slush Rush and doubling its
+; Speed makes it faster (see AI_WeatherMoveHelps).
 ; Exception: if a priority move (e.g. ExtremeSpeed) KOs right now even at its
 ; lowest roll, that move is picked instead.
 
@@ -248,13 +248,9 @@ AI_FasterAfterSpeedBoost:
 AI_WeatherMoveHelps:
 ; a = move effect. Return carry if it's a weather move whose weather turns on
 ; the enemy's weather speed ability (Rain Dance + Swift Swim, Sunny Day +
-; Chlorophyll, Sandstorm + Sand Rush, Snow + Slush Rush), so the enemy moves
-; first from next turn, and it can still KO the player's mon in that weather.
-; Follows the engine's rules for these abilities (DetermineMoveOrder): the
-; weather isn't already up, the player's mon doesn't have the same ability,
-; the enemy isn't paralyzed or at -2 Speed or lower, the player's mon isn't at
-; +2 Speed or higher, and Trick Room isn't active.
-; Uses the real ability lists (data/abilities/**/*_mons.asm).
+; Chlorophyll, Sandstorm + Sand Rush, Snow + Slush Rush), that makes it faster
+; than the player's mon (DoesAIOutSpeedPlayer) from next turn, and it can still KO
+; the player's mon in that weather.
 ; Preserves a and bc.
 	push bc
 	push af
@@ -273,21 +269,18 @@ AI_WeatherMoveHelps:
 
 .check
 	ld b, WEATHER_RAIN
-	ld hl, SwiftSwimPokemon
 	cp EFFECT_RAIN_DANCE
 	jr z, .got_weather
 	ld b, WEATHER_SUN
-	ld hl, ChlorophyllPokemon
 	cp EFFECT_SUNNY_DAY
 	jr z, .got_weather
 	ld b, WEATHER_SANDSTORM
-	ld hl, SandRushPokemon
 	cp EFFECT_SANDSTORM
 	jr z, .got_weather
 	ld b, WEATHER_SNOW
-	ld hl, SlushRushPokemon
 	cp EFFECT_SNOW
 	jr z, .got_weather
+.no
 	and a
 	ret
 
@@ -295,63 +288,22 @@ AI_WeatherMoveHelps:
 	ld a, [wBattleWeather]
 	cp b
 	jr z, .no ; already up
-
-	; the enemy has the ability and the player's mon doesn't
-	ld a, [wEnemyMonSpecies]
-	call .InAbilityList
-	jr nc, .no
-	ld a, [wBattleMonSpecies]
-	call .InAbilityList
-	jr c, .no
-
-	ld a, [wEnemyMonStatus]
-	and 1 << PAR
-	jr nz, .no
-	ld a, [wPlayerSpdLevel]
-	cp BASE_STAT_LEVEL + 2
-	jr nc, .no
-	ld a, [wEnemySpdLevel]
-	cp BASE_STAT_LEVEL - 1
-	jr c, .no
-	ld a, [wBattleType]
-	cp BATTLETYPE_TRICK_ROOM
-	jr z, .no
-	ld a, [wTrickRoomCount]
-	and a
-	jr nz, .no
-
-	; still a KO once the weather changes? (rain / sun change damage)
-	ld a, [wBattleWeather]
 	ld c, a
 	ld a, b
 	ld [wBattleWeather], a
 	push bc
+	ld a, [wEnemyMonSpecies]
+	newfarcall HasWeatherSpeed
+	jr nc, .checked
+	farcall DoesAIOutSpeedPlayer
+	jr nc, .checked
+	; still a KO once the weather changes? (rain / sun change damage)
 	farcall CanAIKO
+.checked
 	pop bc ; flags untouched
 	ld a, c
 	ld [wBattleWeather], a
 	ret
-
-.no
-	and a
-	ret
-
-.InAbilityList:
-; a = species, hl = ability list. Return carry if listed (and not suppressed
-; by Neutralizing Gas). Preserves bc, hl.
-	call IsSpeciesSuppressed
-	ccf
-	ret nc
-	push de
-	ld d, BANK(SwiftSwimPokemon)
-	call IsInFarSpeciesList
-	pop de
-	ret
-
-	assert BANK(SwiftSwimPokemon) == BANK(ChlorophyllPokemon) && \
-		BANK(SwiftSwimPokemon) == BANK(SandRushPokemon) && \
-		BANK(SwiftSwimPokemon) == BANK(SlushRushPokemon), \
-		"weather speed ability lists must share a bank"
 
 AI_SpeedBoostProtects:
 ; Carry if the enemy's mon has Speed Boost, is slower than the player's now,

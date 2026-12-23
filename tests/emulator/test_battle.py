@@ -1373,14 +1373,15 @@ def test_ai_expected_damage_caps_after_crits(town_state, damage, expected):
         assert int.from_bytes(game.read("wCurDamage", 2), "big") == expected
 
 
-@pytest.mark.parametrize("player_omastar, trick_room, enemy_speed_level, faster", [
-    (False, 0, 7, True),     # its Swift Swim: it moves first
-    (True, 0, 7, False),     # both: plain Speed (it's slower)
-    (False, 3, 7, True),     # Trick Room: plain (reversed) Speed
-    (False, 0, 5, False),    # at -2 Speed its Swift Swim doesn't count
+@pytest.mark.parametrize("player_omastar, trick_room, enemy_speed, faster", [
+    (False, 0, 101, True),   # its Swift Swim doubles its Speed
+    (False, 0, 99, False),   # twice its Speed is still slower
+    (True, 0, 101, False),   # both: the slower one stays slower
+    (False, 3, 101, False),  # Trick Room: the doubled Speed counts
+    (False, 3, 99, True),
 ])
 def test_ai_speed_check_weather_abilities(town_state, player_omastar, trick_room,
-                                         enemy_speed_level, faster):
+                                         enemy_speed, faster):
     omastar = const_value("constants/pokemon_constants.asm", "OMASTAR")
     with Game() as game:
         game.load_state(town_state)
@@ -1392,10 +1393,10 @@ def test_ai_speed_check_weather_abilities(town_state, player_omastar, trick_room
         game.write("wEnemyMonStatus", b"\x00")
         game.write("wBattleMonStatus", b"\x00")
         game.write("wPlayerSpdLevel", b"\x07")
-        game.write("wEnemySpdLevel", bytes((enemy_speed_level,)))
+        game.write("wEnemySpdLevel", b"\x07")
         game.write("wTrickRoomCount", bytes((trick_room,)))
         game.write("wBattleMonSpeed", b"\x00\xc8")
-        game.write("wEnemyMonSpeed", b"\x00\x0a")
+        game.write("wEnemyMonSpeed", bytes((0, enemy_speed)))
         call_rom_routine(game, "DoesAIOutSpeedPlayer")
         assert bool(game.gb.register_file.F & 0x10) == faster
 

@@ -369,109 +369,29 @@ StandardDiscourage:
 ; === Speed Checks - Simulated ===
 ; ================================
 DoesAIOutSpeedPlayer:
-; Weather speed abilities (Swift Swim...) don't raise Speed: as in
-; DetermineMoveOrder, their user just moves first, unless both have one,
-; it's paralyzed, it's at -2 Speed or lower, or the other side is at +2 or
-; higher. Not under Trick Room.
-	ld a, [wTrickRoomCount]
-	and a
-	jr nz, .speed_check
-	ld a, [wEnemyMonSpecies]
-	call .WeatherSpeedActive
-	jr nc, .enemy_no_weather
-	ld a, [wBattleMonSpecies]
-	call .WeatherSpeedActive
-	jr c, .speed_check ; both
-	ld a, [wEnemyMonStatus]
-	and 1 << PAR
-	jr nz, .speed_check
-	ld a, [wPlayerSpdLevel]
-	cp BASE_STAT_LEVEL + 2
-	jr nc, .speed_check
-	ld a, [wEnemySpdLevel]
-	cp BASE_STAT_LEVEL - 1
-	jr nc, .yes
-	jr .speed_check
-
-.enemy_no_weather
-	ld a, [wBattleMonSpecies]
-	call .WeatherSpeedActive
-	jr nc, .speed_check
-	ld a, [wBattleMonStatus]
-	and 1 << PAR
-	jr nz, .speed_check
-	ld a, [wEnemySpdLevel]
-	cp BASE_STAT_LEVEL + 2
-	jr nc, .speed_check
-	ld a, [wPlayerSpdLevel]
-	cp BASE_STAT_LEVEL - 1
-	jr nc, .no
-
-.speed_check
-; Return carry if enemy is faster than player (slower under Trick Room: a
-; speed tie is never a sure thing either way).
-	push bc
+; Return carry if the enemy is faster than the player (slower under Trick Room: a
+; speed tie is never a sure thing either way), as DetermineMoveOrder compares
+; them: weather speed abilities (Swift Swim...) double Speed. Preserves bc, de, hl.
+	push hl
+	push de
+	newfarcall GetBattleSpeeds ; de = the player's, hl = the enemy's
 	ld a, [wTrickRoomCount]
 	and a
 	jr nz, .trick_room
-	ld a, [wEnemyMonSpeed + 1]
-	ld b, a
-	ld a, [wBattleMonSpeed + 1]
-	cp b
-	ld a, [wEnemyMonSpeed]
-	ld b, a
-	ld a, [wBattleMonSpeed]
-	sbc b
-	pop bc
-	ret
-
+	ld a, e
+	sub l
+	ld a, d
+	sbc h
+	jr .done
 .trick_room
-	ld a, [wBattleMonSpeed + 1]
-	ld b, a
-	ld a, [wEnemyMonSpeed + 1]
-	cp b
-	ld a, [wBattleMonSpeed]
-	ld b, a
-	ld a, [wEnemyMonSpeed]
-	sbc b
-	pop bc
+	ld a, l
+	sub e
+	ld a, h
+	sbc d
+.done
+	pop de
+	pop hl
 	ret
-
-.yes
-	scf
-	ret
-
-.no
-	xor a
-	ret
-
-.WeatherSpeedActive:
-; a = species: carry if its weather speed ability works in this weather.
-; Preserves bc, de, hl.
-	push hl
-	push de
-	push bc
-	ld b, a
-	ld a, [wBattleWeather]
-	ld hl, SwiftSwimPokemon_AI
-	cp WEATHER_RAIN
-	jr z, .weather_check
-	ld hl, ChlorophyllPokemon_AI
-	cp WEATHER_SUN
-	jr z, .weather_check
-	ld hl, SandRushPokemon_AI
-	cp WEATHER_SANDSTORM
-	jr z, .weather_check
-	ld hl, SlushRushPokemon_AI
-	cp WEATHER_SNOW
-	jr z, .weather_check
-	and a
-	jmp PopBCDEHL
-
-.weather_check
-	ld a, b
-	call IsInAbilityList
-	jmp PopBCDEHL
 
 ; functions to check if the player can KO the AI
 ; and decide to use boosting moves

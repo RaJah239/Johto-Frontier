@@ -844,7 +844,8 @@ StatsInfoBox:
 
 .CopyStats:
 ; Copy the max HP and stats at hl to wStringBuffer1, with the boosts the
-; mon's ability and item give them: Huge Power doubles Attack (species d);
+; mon's ability and item give them: Huge Power doubles Attack and a weather
+; speed ability (Swift Swim...) Speed (species d);
 ; Choice Band (x1.5) and Muscle Band (x1.1) Attack, Choice Specs (x1.5) and
 ; Wise Glasses (x1.1) Sp. Atk, and Everstone (the Eviolite effect, x1.5)
 ; Defense and Sp. Def if the mon can still evolve (item e). a is nonzero for
@@ -870,6 +871,15 @@ StatsInfoBox:
 	dec hl
 	rl [hl]
 .no_huge_power
+
+	ld a, d
+	newfarcall HasWeatherSpeed
+	jr nc, .no_weather_speed
+	ld hl, wStringBuffer1 + 7 ; Speed, low byte
+	sla [hl]
+	dec hl
+	rl [hl]
+.no_weather_speed
 
 	ld a, e
 	ld hl, wStringBuffer1 + 2 ; Attack
