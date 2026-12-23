@@ -3780,7 +3780,7 @@ SpikesDamage:
 	push hl
 	push de
 
-	; as the foe's move would: Mist, Resilience and Contrary count
+	; as the foe's move would: Resilience and Contrary count
 	call SwitchTurnCore
 	farcall BattleCommand_SpeedDown
 	farcall BattleCommand_StatDownMessage

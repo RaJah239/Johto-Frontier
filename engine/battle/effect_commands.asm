@@ -2010,14 +2010,31 @@ EndMoveEffect:
 	ret
 
 UnevolvedEviolite:
-; get the defender's species
+; check if the defender's item has the Eviolite effect
+	push bc
+	call GetOpponentItem
+	ld a, b
+	cp HELD_EVIOLITE
+	pop bc
+	ret nz
+
+; get the defender's species: its own if it's transformed, otherwise the
+; battle struct's (the AI's simulation loads mons that aren't out there)
+	ld a, BATTLE_VARS_SUBSTATUS5_OPP
+	call GetBattleVar
+	bit SUBSTATUS_TRANSFORMED, a
+	jr z, .in_battle
 	ld a, MON_SPECIES
-	call BattlePartyAttr
+	call OpponentPartyAttr
 	ldh a, [hBattleTurn]
 	and a
 	ld a, [hl]
 	jr nz, .got_species
 	ld a, [wTempEnemyMonSpecies]
+	jr .got_species
+
+.in_battle
+	call GetOpposingMon
 
 .got_species
 ; check if the defender has any evolutions
@@ -2032,29 +2049,14 @@ UnevolvedEviolite:
 	pop hl
 	ret z
 
-; check if the defender's item has the Eviolite effect
-	push bc
-	call GetOpponentItem
-	ld a, b
-	cp HELD_EVIOLITE
-	pop bc
-	ret nz
-
-; boost the relevant defense stat in bc by 50%
-	ld a, c
-	srl a
-	add c
-	ld c, a
-	ret nc
-
-	srl b
-	ld a, b
-	and a
-	jr nz, .done
-	inc b
-.done
-	scf
-	rr c
+; boost the relevant defense stat in bc by 50% (clobbers hl)
+	ld h, b
+	ld l, c
+	srl h
+	rr l
+	add hl, bc
+	ld b, h
+	ld c, l
 	ret
 
 BattleCommand_DamageStats:
@@ -2430,6 +2432,9 @@ UnawareRedoStatus:
 .frostbite
 	bit FRZ, c
 	jr z, .done
+	ld a, b
+	newfarcall DoesMonHaveResilience
+	jr c, .done
 .halve
 	srl h
 	rr l
@@ -2465,30 +2470,10 @@ PolarFangorLightBallBoost:
 	push bc
 	push de
 
-	push hl
-	ld a, MON_SPECIES
-	call BattlePartyAttr
-	ldh a, [hBattleTurn]
-	and a
-	ld a, [hl]
-	jr z, .checkpikachu
-	ld a, [wTempEnemyMonSpecies]
-.checkpikachu:
-	pop hl
-	cpspecies PIKACHU
-	jr z, .lightball
-; not Pikachu: just load the stat value
-	ld a, [hli]
-	ld l, [hl]
-	ld h, a
-	jr .done
-
-.lightball
 	ld bc, PIKACHU
 	ld d, LIGHT_BALL
 	call SpeciesItemBoost
 
-.done
 ; Huge Power doubles the Attack stat (not the Defense used by Body Press)
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
@@ -2522,23 +2507,20 @@ LightBallBoost:
 SpeciesItemBoost:
 ; Return in hl the stat value at hl.
 
-; If the attacking monster is species bc (a 16-bit index) and
-; it's holding item d, double it.
+; If the attacking monster is species bc (a 16-bit index), not by Transform,
+; and it's holding item d, double it. (By the battle struct: the AI's
+; simulation loads mons that aren't out there.)
 
 	ld a, [hli]
 	ld l, [hl]
 	ld h, a
 
 	push hl
-	ld a, MON_SPECIES
-	call BattlePartyAttr
-
-	ldh a, [hBattleTurn]
-	and a
-	ld a, [hl]
-	jr z, .CompareSpecies
-	ld a, [wTempEnemyMonSpecies]
-.CompareSpecies:
+	ld a, BATTLE_VARS_SUBSTATUS5
+	call GetBattleVar
+	bit SUBSTATUS_TRANSFORMED, a
+	jr nz, .got_species
+	call GetCurrentMon
 	call GetPokemonIndexFromID
 	ld a, l
 	cp c
