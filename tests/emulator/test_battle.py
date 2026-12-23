@@ -2458,3 +2458,17 @@ def test_ai_player_ko_check_one_turn_moves(town_state, move, weather, ko):
         set_hp(game, "wEnemyMon", 1, 999)
         call_rom_routine(game, "CanPlayerKO")
         assert bool(game.gb.register_file.F & 0x10) == ko
+
+
+def test_ai_heals_against_smeargle_too(town_state):
+    smeargle = const_value("constants/pokemon_constants.asm", "SMEARGLE")
+
+    def setup(game):
+        set_hp(game, "wEnemyMon", 20, 100)
+        game.write("wEnemyMonItem", b"\x00")
+        game.write("wEnemyEvaLevel", b"\x07")
+        game.write("wEnemySubStatus5", b"\x00")
+        game.write("wBattleMonSpecies", [smeargle])
+        game.write("wBattleMonMoves", [GROWL, 0, 0, 0])
+        game.write("wBattleMonPP", b"\x10\x00\x00\x00")
+    assert ai_layer_score(town_state, "AI_Smart_Heal", setup, move=RECOVER) == 0x2E

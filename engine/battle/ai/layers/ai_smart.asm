@@ -2061,11 +2061,6 @@ AI_Smart_Heal:
 	cp BASE_STAT_LEVEL + 2
 	jmp nc, .heal_below_half_max_HP
 
-	; If player has Smeargle, just attack it
-	ld a, [wBattleMonSpecies]
-	cpspecies SMEARGLE
-	jmp z, .discourage
-
 	; Rest needs special handling
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
 	cpmove REST
