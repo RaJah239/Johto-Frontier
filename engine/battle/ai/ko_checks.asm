@@ -80,6 +80,11 @@ AI_FixedDamage::
 	ld [wCurDamage + 1], a
 	ret
 
+AI_MinRollKOsPlayerMaxHP:
+; AI_MinRollKOsPlayer from the player's mon's max HP.
+	ld de, wBattleMonMaxHP
+	jr AI_MinRollCheckHP
+
 AI_MinRollKOsPlayer:
 ; Return carry if wCurDamage at its lowest damage roll still KOs the
 ; player's mon (damage >= current HP). BattleCommand_DamageVariation
@@ -87,6 +92,8 @@ AI_MinRollKOsPlayer:
 ; so the lowest roll is wCurDamage * (85 percent + 1) / (100 percent).
 ; Fixed damage doesn't vary. Used by CanAIKO, so the AI only counts on KOs
 ; that are guaranteed.
+	ld de, wBattleMonHP
+AI_MinRollCheckHP:
 	xor a
 	ldh [hMultiplicand + 0], a
 	ld a, [wCurDamage]
@@ -112,10 +119,11 @@ AI_MinRollKOsPlayer:
 	call Divide
 
 	; lowest roll - HP: no borrow means it KOs
-	ld a, [wBattleMonHP + 1]
-	ld c, a
-	ld a, [wBattleMonHP]
+	ld a, [de]
 	ld b, a
+	inc de
+	ld a, [de]
+	ld c, a
 	ldh a, [hQuotient + 3]
 	sub c
 	ldh a, [hQuotient + 2]

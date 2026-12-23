@@ -1182,7 +1182,7 @@ CanAI2HKO:
 	xor a ; clear carry flag
 	ret
 
-; return carry if the AI has a move that can 2HKO the player Pokemon from current HP
+; return carry if the AI has a move that can 2HKO the player Pokemon from Max HP
 CanAI2HKOMaxHP:
 	ld de, wEnemyMonMoves ; load AI moves
 	ld b, NUM_MOVES + 1
@@ -1212,19 +1212,12 @@ CanAI2HKOMaxHP:
 	ld [wCurDamage], a
 	ld a, l
 	ld [wCurDamage + 1], a
-; damage - HP: no borrow means damage >= HP, a KO
-	ld a, [wBattleMonMaxHP + 1]
-	ld c, a
-	ld a, [wBattleMonMaxHP]
-	ld b, a
-	ld a, [wCurDamage + 1]
-	sub c
-	ld a, [wCurDamage]
-	sbc b
+; lowest roll, as CanAI2HKO
+	farcall AI_MinRollKOsPlayerMaxHP
 	pop bc
 	pop de
 	pop hl
-	jr c, .loop_moves
+	jr nc, .loop_moves
 
 ; Super Fang only halves what's left
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]

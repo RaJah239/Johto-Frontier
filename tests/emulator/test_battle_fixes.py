@@ -345,3 +345,13 @@ def test_ai_ko_check_ignores_an_absorbed_move(battle):
     give_ability(battle, "LevitatePokemon", SPECIES["PIKACHU"])
     call_rom_routine(battle, "CanAIKO")
     assert not carry(battle)
+
+
+def test_ai_2hko_from_full_hp_uses_the_lowest_roll(battle):
+    level_fifty(battle)
+    no_moves_but(battle, ENEMY, "TACKLE")
+    two_uses = 2 * estimate(battle, ENEMY, "TACKLE") * 217 // 255
+    for hp, ko in ((two_uses, True), (two_uses + 1, False)):
+        set_hp(battle, "wBattleMon", 1, hp)
+        call_rom_routine(battle, "CanAI2HKOMaxHP")
+        assert carry(battle) == ko, hp
