@@ -271,7 +271,7 @@ Move00Description:
 
 KingsShieldDescription:
 	db   "Defensive stance."
-	next "Fails if repeated.@"
+	line "Fails if repeated.@"
 
 TauntDescription:
 	db   "Provokes enemy"
@@ -398,8 +398,8 @@ RoarDescription:
 	line "to end battle.@"
 
 GrowthDescription:
-	db   "Atk & Sp.Atk +1."
-	line "+2 in sunlight.@"
+	db   "Atk & Sp.Atk <+>1."
+	line "<+>2 in sunlight.@"
 
 NastyPlotDescription:
 	db   "Sharply increases"
