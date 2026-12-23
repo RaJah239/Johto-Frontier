@@ -1312,27 +1312,30 @@ BattleCommand_EffectChance:
 	pop hl
 	pop de
 	pop bc
+	push bc
+	ld b, [hl] ; the move's struct keeps its chance: a move can roll twice
 	jr nc, .finish_blessing
 
 	; double effect chance
 .blessing
-	push hl
+	push bc
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
-	pop hl
+	pop bc
 	jr c, .finish_blessing ; suppressed by Neutralizing Gas
 
-	sla [hl] ; 2x effect chance
+	sla b ; 2x effect chance
 	jr nc, .finish_blessing
-	ld [hl], 100 percent ; cap at 100%
+	ld b, 100 percent ; cap at 100%
 
 .finish_blessing
- 	ld a, [hl]
+ 	ld a, b
  	sub 100 percent
  	; If chance was 100%, RNG won't be called (carry not set)
  	; Thus chance will be subtracted from 0, guaranteeing a carry
  	call c, BattleRandom
-	cp [hl]
+	cp b
+	pop bc
 	pop hl
 	ret c
 

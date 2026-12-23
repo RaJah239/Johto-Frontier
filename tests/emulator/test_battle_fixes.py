@@ -119,3 +119,16 @@ def test_facade_burn_doubling(battle, ability, status, damage):
     battle.write("wCurDamage", b"\0\x0a")
     call_rom_routine(battle, "BattleCommand_Facade")
     assert word(battle, "wCurDamage") == damage
+
+
+def test_blessing_doubles_each_roll_once(battle):
+    # Ice Fang and the like roll twice: 30% is 60% both times.
+    give_ability(battle, "BlessingPokemon", PLAIN)
+    bank, address = battle.symbol("wPlayerMoveStruct")
+    chance = address + 6  # MOVE_CHANCE
+    battle.gb.memory[bank, chance] = 77
+    for roll, hit in ((153, True), (154, False), (153, True), (200, False)):
+        stub(battle, "BattleRandom", code=(0x3E, roll, RET))  # ld a, roll
+        call_rom_routine(battle, "BattleCommand_EffectChance")
+        assert (battle.read("wEffectFailed") == b"\0") == hit, roll
+        assert battle.gb.memory[bank, chance] == 77
