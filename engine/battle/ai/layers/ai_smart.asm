@@ -2902,8 +2902,8 @@ AI_Smart_SleepTalk:
 
 	ld a, [wEnemyMonStatus]
 	and SLP_MASK
-	cp 1
-	jr z, .discourage
+	cp 2
+	jr c, .discourage ; awake, or waking up now
 
 rept 12
 	dec [hl]

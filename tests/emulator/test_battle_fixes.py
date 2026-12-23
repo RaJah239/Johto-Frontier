@@ -572,3 +572,9 @@ def test_ai_uses_focus_energy_once(battle):
     first = score(battle, "AI_Smart_LesserStatChange", "FOCUS_ENERGY")
     battle.write("wEnemySubStatus4", bytes((1 << const_value(BATTLE, "SUBSTATUS_FOCUS_ENERGY"),)))
     assert score(battle, "AI_Smart_LesserStatChange", "FOCUS_ENERGY") > first
+
+
+@pytest.mark.parametrize("sleep, wanted", [(0, False), (1, False), (2, True), (3, True)])
+def test_ai_sleep_talk_only_while_asleep(battle, sleep, wanted):
+    battle.write("wEnemyMonStatus", [sleep])
+    assert (score(battle, "AI_Smart_SleepTalk", "SLEEP_TALK") < 0x32) == wanted
