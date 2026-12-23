@@ -2334,6 +2334,7 @@ PrintBattleTowerOrCustomText:
 LostBattle:
 	ld a, 1
 	ld [wBattleEnded], a
+	call ShowFoeMonsRemainingOnLoss
 
 	ld a, [wInBattleTowerBattle]
 	bit 0, a
@@ -2344,19 +2345,13 @@ LostBattle:
 	jr nz, .not_canlose
 
 ; Remove the enemy from the screen.
-	hlcoord 0, 0
-	lb bc, 8, 21
-	call ClearBox
-	call BattleWinSlideInEnemyTrainerFrontpic
+	call LossSlideInEnemyTrainer
 
 	jmp PrintWinLossText
 
 .battle_tower
 ; Remove the enemy from the screen.
-	hlcoord 0, 0
-	lb bc, 8, 21
-	call ClearBox
-	call BattleWinSlideInEnemyTrainerFrontpic
+	call LossSlideInEnemyTrainer
 
 	call EmptyBattleTextbox
 	ld c, BATTLETOWERTEXT_WIN_TEXT
@@ -2380,13 +2375,7 @@ LostBattle:
 	jr z, .no_loss_text
 
 ; remove the enemy from the screen and bring in the trainer.
-	hlcoord 0, 0
-	lb bc, 8, 21
-	call ClearBox
-	call BattleWinSlideInEnemyTrainerFrontpic
-
-	ld c, 40
-	call DelayFrames
+	call LossSlideInEnemyTrainer
 	call PrintWinLossText
 
 .no_loss_text
@@ -2397,7 +2386,6 @@ LostBattle:
 	jr .end
 
 .LostLinkBattle:
-	call UpdateEnemyMonInParty
 	call CheckEnemyTrainerDefeated
 	jr nz, .not_tied
 	ld hl, TiedAgainstText
@@ -2416,6 +2404,33 @@ LostBattle:
 .end
 	scf
 	ret
+
+ShowFoeMonsRemainingOnLoss:
+; Show the foe's party balls over its HUD for 90 frames. They stay up
+; through the trainer's slide-in and text. Ties show every ball fainted.
+	ld a, [wBattleMode]
+	dec a
+	ret z ; wild
+	call UpdateEnemyMonInParty
+	farcall EnemySwitch_TrainerHud
+; Clear the mon's name, level and HP bar, keeping the balls' bracket.
+	hlcoord 1, 0
+	lb bc, 2, 11
+	call ClearBox
+	hlcoord 2, 2
+	lb bc, 1, 10
+	call ClearBox
+	ld a, 1
+	ldh [hBGMapMode], a
+	ld c, 90
+	jmp DelayFrames
+
+LossSlideInEnemyTrainer:
+; Remove the enemy's pic, keeping the party balls' HUD, and bring in the trainer.
+	hlcoord 12, 0
+	lb bc, 8, 8
+	call ClearBox
+	jmp BattleWinSlideInEnemyTrainerFrontpic
 
 EnemyMonFaintedAnimation:
 	hlcoord 12, 5

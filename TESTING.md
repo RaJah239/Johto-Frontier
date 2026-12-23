@@ -505,6 +505,10 @@ with $ff gets an empty book; level-50 opponents with level-derived EVs; empty/co
 to battle; a lost battle causes no whiteout and restores party items,
 happiness and HP; a won battle gives no EXP, money or Tower progress; the
 opponent's held item returns for the next fight.
+On a loss, the foe's party balls (healthy, statused, fainted, empty) show over its HUD
+at once, the trainer slides in 90 frames later and the balls stay through its text; the
+active foe's HP counts before it reaches its party slot, a tie shows every ball fainted,
+and a wild loss shows none. The link, can-lose and loss-text paths are not tested.
 
 `tests/emulator/test_move_dex.py` (part of `make test-regression`) opens the
 Move Dex from the Pokédex option screen and previews a move. The old Move Dex

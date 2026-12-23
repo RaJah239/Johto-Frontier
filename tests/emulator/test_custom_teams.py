@@ -472,6 +472,96 @@ def test_lost_battle_is_not_a_whiteout_and_the_party_is_put_back(house_state):
         assert game.read("wInBattleTowerBattle") == b"\x00"
 
 
+BALL_NORMAL, BALL_STATUSED, BALL_FAINTED, BALL_EMPTY = 0x31, 0x32, 0x33, 0x34
+PARTY_LENGTH = 6
+
+
+def foe_ball_tiles(game):
+    """The tile of each of the foe's six party ball sprites (after the player's six)."""
+    start = game.symbol("wShadowOAMSprite00")[1] + PARTY_LENGTH * 4
+    mem = game.gb.memory
+    return [mem[start + 4 * n + 2] for n in range(PARTY_LENGTH)]
+
+
+SCREEN_WIDTH = 20
+BLANK = 0x7F
+# The foe's HUD (rows 0-3, columns 1-11) with only the balls' bracket left
+BALLS_HUD = [[BLANK] * 11, [BLANK] * 11, [0x6D] + [BLANK] * 10, [0x74] + [0x76] * 8 + [0x78]]
+
+
+def foe_hud(game):
+    """Rows 0-3 of the tilemap, columns 1-11 (row 3: 1-10, the bracket's width)."""
+    start = game.symbol("wTilemap")[1]
+    mem = game.gb.memory
+    return [[mem[start + SCREEN_WIDTH * row + col] for col in range(1, 11 if row == 3 else 12)]
+            for row in range(4)]
+
+
+def watch_loss(game):
+    """{routine: (frame, foe ball tiles, foe HUD)} at the entry of each step of a loss."""
+    seen = {}
+
+    def hit(name):
+        game.hits.add(name)
+        seen.setdefault(name, (game.gb.frame_count, foe_ball_tiles(game), foe_hud(game)))
+    for name in ("ShowFoeMonsRemainingOnLoss", "BattleWinSlideInEnemyTrainerFrontpic",
+                 "PrintBattleTowerOrCustomText"):
+        game.gb.hook_register(*game.symbol(name), hit, name)
+        game._hooks.add(name)  # game.hook() leaves these to us
+    return seen
+
+
+def lose_book_battle(game, house_state, foe_hp):
+    game.load_state(house_state)
+    seen = watch_loss(game)
+    start_battle_from_the_book(game)
+    for index, hp in enumerate(foe_hp, 1):
+        game.write(f"wOTPartyMon{index}HP", hp.to_bytes(2, "big"))
+    for index in (1, 2, 3):
+        game.write(f"wPartyMon{index}HP", b"\x00\x00")
+    game.write("wBattleMonHP", b"\x00\x00")
+    return seen
+
+
+def test_lost_battle_shows_the_foes_balls_before_the_slide_in(house_state):
+    with Game() as game:
+        seen = lose_book_battle(game, house_state, (40, 40, 0))
+        game.write("wOTPartyMon2Status", b"\x08")  # poisoned
+        # The active foe's HP lives in the battle struct, not yet in its party slot.
+        game.write("wEnemyMonHP", b"\x00\x14")
+        finish_battle(game)
+        assert "LostBattle" in game.hits
+        shown, _, _ = seen["ShowFoeMonsRemainingOnLoss"]
+        slide, tiles, hud = seen["BattleWinSlideInEnemyTrainerFrontpic"]
+        expected = [BALL_NORMAL, BALL_STATUSED, BALL_FAINTED] + [BALL_EMPTY] * 3
+        assert tiles == expected
+        assert hud == BALLS_HUD  # name, level and HP bar gone; the bracket stays
+        assert 90 <= slide - shown <= 92  # shown at once, held 90 frames, then the slide-in
+        # balls and bracket still up through the trainer's text
+        _, tiles, hud = seen["PrintBattleTowerOrCustomText"]
+        assert tiles == expected
+        assert hud == BALLS_HUD
+
+
+def test_tied_battle_shows_every_foe_ball_fainted(house_state):
+    with Game() as game:
+        seen = lose_book_battle(game, house_state, (40, 0, 0))
+        game.write("wEnemyMonHP", b"\x00\x00")  # the last foe goes down with the player
+        finish_battle(game)
+        assert "LostBattle" in game.hits
+        assert seen["BattleWinSlideInEnemyTrainerFrontpic"][1] == [BALL_FAINTED] * 3 + [BALL_EMPTY] * 3
+
+
+def test_wild_loss_shows_no_balls(house_state):
+    with Game() as game:
+        game.load_state(house_state)
+        before = foe_ball_tiles(game)
+        game.hook("EnemySwitch_TrainerHud")
+        game.call("ShowFoeMonsRemainingOnLoss", raw_writes={"wBattleMode": b"\x01"})
+        assert "EnemySwitch_TrainerHud" not in game.hits
+        assert foe_ball_tiles(game) == before
+
+
 def test_won_battle_gives_no_exp_or_money_and_tower_progress_is_untouched(house_state):
     with Game() as game:
         game.load_state(house_state)
