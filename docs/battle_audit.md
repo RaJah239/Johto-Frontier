@@ -10,7 +10,7 @@ The working ledger. Read it first, then continue from **Next**. Update it after 
 ## Next
 
 1. Thinking time: the worst turns are still over the 30-frame goal (see **What the player waits**). What is left is mostly real damage
-   calculations (about 160 moves on an offence v offence turn); the other way on is to keep thinking behind the move list.
+   calculations (about 160 moves on an offence v offence turn). The AI thinks behind the battle menu and the move list.
 2. F75, the only finding still suspected.
 3. Turn-order pairs: Quick Claw or Quick Draw with Trick Room, through the engine and the simulation.
 4. The parts of `core.asm` still unread (see Coverage).
@@ -41,10 +41,10 @@ Less work, same result (each step: the 55 cases and 340 random turns gave the sa
 - A set-up plan with more boosts goes on from where the shorter one stopped (`MSim_BoostCheckpoint`), not from turn 1.
 - Hits already worked out for the same state are kept for the rest of the decision (`hits_memo.asm`). A new input to the hits must go in its key.
 - Fights with nothing special going on have their own short loop (`plain_fight.asm`). A new rule in the turn loop needs a check in its `.Special`.
-- Faster `_Multiply` and `_Divide`; one index lookup in `GetMovePriority`. (ROM0 has 47 bytes left at its end, from 141.)
+- Faster `_Multiply` and `_Divide`; one index lookup in `GetMovePriority`. (ROM0 has 36 bytes left at its end, from 141.)
 
 `tests/emulator/test_ai_shortcuts.py` switches the kept hits and the plain loop off and compares the decisions.
-Stack: 122 of 256 bytes at most, interrupts off.
+Stack: 122 of 256 bytes at most, interrupts off; 146 with the menu or move list open (the test allows 160).
 
 ### What the player waits
 
@@ -59,6 +59,23 @@ with sound and screen updates the worst decision takes 106 frames, not 90.7.
 | 0.5 s later | 21.4 (43.5) | 76 (141) | 21 of 55 (30) |
 | 1 s later | 6.2 (26.0) | 46 (111) | 3 of 55 (19) |
 | 2 s later | 2.0 (5.8) | 2 (51) | none (3) |
+
+Fight doesn't wait: it opens the move list while the AI thinks (`engine/battle/thinking_list.asm`). `PrepareThinkingMoveList`
+works out every move's name, info box and icons before the menu opens and keeps them in WRAM bank 2, in the memory of the
+mid-battle evolution backup; the AI never uses that bank. VBlank only copies from there: the ordinary drawing code shares the
+math HRAM, `wBattleMon` and the name buffers with the AI. A, B, Select or Start is kept for `MoveSelectionScreen`, which takes
+over with the same cursor. Encore, Struggle and a swap in progress wait as in the table above. The menu opens 4 frames later
+(11, was 7; at most 5 later in the cases tried: 16, was 11, in weather). Fight pressed as the menu opens, then a move some frames after the
+list shows (menu to choice = the whole time from the menu opening until the move is accepted):
+
+| | Before | Now |
+|---|---|---|
+| The list shows after | 53.1 average, 112 worst | 6 always |
+| Menu to choice, move picked at once | 55.1, 114 worst | 51.5, 109 worst |
+| picked after 0.5 s | 85.1, 144 worst | 56.0, 109 worst |
+| picked after 1 s | 115.1, 174 worst | 71.3, 109 worst |
+| picked after 2 s | 175.1, 234 worst | 128.0, 128 worst |
+| Wait after picking (at once / 0.5 s / 1 s / 2 s), worst | 2 / 2 / 2 / 2 | 103 / 73 / 43 / 2 |
 
 All 55 choices, and the random state after them, are the same as before. Not hidden: a turn the player is locked into (no menu).
 Goal: 30 frames at most, without a weaker AI. Not met if A is pressed within about 1.3 seconds on the slowest turns.

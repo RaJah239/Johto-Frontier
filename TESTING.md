@@ -241,6 +241,9 @@ their weather for the turn order (Trick Room, paralysis and stages included), th
 
 `tools/benchmark_menu.py` plays the same battles in real frames and presses A at 0, 30, 60 and 120 frames after the
 menu opens: how long the player waits for the AI, which thinks behind the menu (`test_battle_menu_thinking.py`).
+It then presses Fight at once and picks a move 0 to 120 frames after the move list shows. `--rom` times another build.
+The same test file checks the move list that opens while the AI thinks: tiles, colors and sprites against the usual list for
+every move, each button's outcome, the AI's choice, the memory preparing it touches, stack use, and that VBlank sends it in time.
 
 The save regression now corrupts the primary checksum and verifies backup
 recovery. The current batch does not test frostbite infliction odds or
