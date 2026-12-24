@@ -265,6 +265,7 @@ BattleAnimations::
 	dba BattleAnim_SuckerPunch
 	dba BattleAnim_SunnyDay
 	dba BattleAnim_SuperFang
+	dba BattleAnim_Superpower
 	dba BattleAnim_Supersonic
 	dba BattleAnim_Surf
 	dba BattleAnim_Swagger

@@ -164,4 +164,5 @@ MoveEffectsPointers:
 	dw SnoreEffect
 	dw FakeOutEffect
 	dw BellyDrumEffect
+	dw Superpower
 	assert_table_length NUM_MOVE_EFFECTS

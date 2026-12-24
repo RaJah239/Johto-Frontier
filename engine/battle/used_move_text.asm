@@ -277,6 +277,7 @@ MoveTable: ; every move, alphabetically by name
 	dw SUCKER_PUNCH  ; Sucker Punch
 	dw SUNNY_DAY     ; Sunny Day
 	dw SUPER_FANG    ; Super Fang
+	dw SUPERPOWER    ; Superpower
 	dw SUPERSONIC    ; Supersonic
 	dw SURF          ; Surf
 	dw SWAGGER       ; Swagger

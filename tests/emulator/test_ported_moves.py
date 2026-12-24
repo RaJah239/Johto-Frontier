@@ -113,6 +113,15 @@ def test_belly_drum_pays_half_for_max_attack(town_state, start, works):
         assert game.read("wPlayerAtkLevel")[0] == (13 if works else BASE_STAT_LEVEL)
 
 
+def test_superpower_lowers_its_users_attack_and_defense(town_state):
+    with Game() as game:
+        begin(game, town_state, moves=("SUPERPOWER",))
+        foe = hp(game, "wEnemyMonHP")
+        take_turn(game)
+        assert hp(game, "wEnemyMonHP") < foe
+        assert game.read("wPlayerAtkLevel")[0] == BASE_STAT_LEVEL - 1
+        assert game.read("wPlayerDefLevel")[0] == BASE_STAT_LEVEL - 1
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

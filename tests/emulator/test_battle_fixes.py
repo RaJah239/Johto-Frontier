@@ -326,6 +326,21 @@ def test_ai_counts_fake_out_only_on_the_first_turn(battle, side):
     assert first > 0 == estimate(battle, side, "FAKE_OUT")
 
 
+def ai_smart_handler(battle, effect):
+    """The AI_Smart_EffectHandlers routine for an effect, as (bank, address)."""
+    bank, at = battle.symbol("AI_Smart_EffectHandlers")
+    mem = battle.gb.memory
+    want = const_value("constants/move_effect_constants.asm", effect)
+    while mem[bank, at] != 0xFF:
+        if mem[bank, at] == want:
+            return bank, mem[bank, at + 1] | mem[bank, at + 2] << 8
+        at += 3
+    return None
+
+
+def test_ai_weighs_superpower_as_close_combat(battle):
+    assert ai_smart_handler(battle, "EFFECT_SUPERPOWER") == battle.symbol("AI_Smart_CloseCombat")
+
 @pytest.mark.parametrize("hp, max_hp, can_pay", [(101, 200, True), (100, 200, False), (51, 101, True), (50, 101, False)])
 def test_sim_belly_drum_needs_more_than_half_hp(battle, hp, max_hp, can_pay):
     set_hp(battle, "wEnemyMon", max_hp, max_hp)

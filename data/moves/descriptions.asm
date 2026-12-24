@@ -268,6 +268,7 @@ MoveDescriptions::
 	dw SunnyDayDescription
 	dw SuperFangDescription
 	dw SupersonicDescription
+	dw SuperpowerDescription
 	dw SurfDescription
 	dw SwaggerDescription
 	dw SwiftDescription
@@ -1128,3 +1129,7 @@ FakeOutDescription:
 BellyDrumDescription:
 	db   "Maxes Attack at"
 	line "the cost of HP.@"
+
+SuperpowerDescription:
+	db   "Lowers the user's"
+	line "Attack & Defense.@"

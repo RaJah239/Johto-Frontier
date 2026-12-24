@@ -269,6 +269,7 @@
 	const SUCKER_PUNCH
 	const SUNNY_DAY
 	const SUPER_FANG
+	const SUPERPOWER
 	const SUPERSONIC
 	const SURF
 	const SWAGGER

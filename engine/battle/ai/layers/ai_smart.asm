@@ -176,6 +176,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_FLARE_BLITZ,      AI_Smart_RecoilHit
 	dbw EFFECT_RECOIL_PARA_HIT,  AI_Smart_RecoilHit
 	dbw EFFECT_CLOSE_COMBAT,     AI_Smart_CloseCombat
+	dbw EFFECT_SUPERPOWER,       AI_Smart_CloseCombat
 	dbw EFFECT_KNOCK_OFF,        AI_Smart_KnockOff
 	dbw EFFECT_GROWTH,           AI_Smart_Growth
 	dbw EFFECT_HIT_AND_SWITCH,   AI_Smart_HitAndSwitch
@@ -568,8 +569,8 @@ AI_UnburdenDiscourage:
 	ret
 
 AI_Smart_CloseCombat:
-; 60% chance to discourage this move if enemy's HP is at least 50% (the
-; Defense drops cost it more), unless it KOs: then the drops don't matter.
+; (and Superpower) 60% chance to discourage this move if enemy's HP is at least
+; 50% (the stat drops cost it more), unless it KOs: then the drops don't matter.
 	call AICheckEnemyHalfHP
 	ret nc
 	call CanAIMoveKO

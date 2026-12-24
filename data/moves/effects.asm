@@ -2012,3 +2012,22 @@ BellyDrumEffect:
 	doturn
 	farcommand
 	endmove
+
+Superpower:
+	usedmovetext
+	doturn
+	critical
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	checkhit
+	moveanim
+	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	farcommand
+	checkfaint
+	kingsrock
+	endmove

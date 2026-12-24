@@ -99,6 +99,7 @@
 | Fighting | Revenge      | Physical |   60  | 100% | 10 | Double damage if user was hit first                                  |
 | Fighting | Reversal     | Physical |  ---  | 100% | 15 | The less HP user has, the greater the power                          |
 | Fighting | Seismic Toss | Physical |   --- | 100% | 20 | Inflicts damage equal to user's level                                |
+| Fighting | Superpower   | Physical |  120  | 100% |  5 | Lowers user's Attack and Defense by 1 stage                          |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+

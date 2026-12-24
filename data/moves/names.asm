@@ -263,6 +263,7 @@ MoveNames::
 	li "Sucker Punch"
 	li "Sunny Day"
 	li "Super Fang"
+	li "Superpower"
 	li "Supersonic"
 	li "Surf"
 	li "Swagger"
