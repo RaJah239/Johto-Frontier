@@ -179,6 +179,7 @@
 	const PAIN_SPLIT
 	const PECK
 	const PERISH_SONG
+	const PETAL_DANCE
 	const PHOTON_BLAST
 	const PLAY_ROUGH
 	const POISON_JAB

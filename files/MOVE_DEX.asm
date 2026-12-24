@@ -165,6 +165,7 @@
 | Grass    | Leech Seed   | Other    |  ---  |  95% | 10 | Steals HP from target every turn                                     |
 | Grass    | Mega Drain   | Special  |   60  | 100% | 20 | User recovers 50% of the damage dealt                                |
 | Grass    | Needle Arm   | Physical |   60  | 100% | 15 | 30% chance to make the target flinch                                 |
+| Grass    | Petal Dance  | Special  |  120  | 100% | 10 | User attacks for 2-3 turns, then becomes confused                    |
 | Grass    | Razor Leaf   | Physical |   55  |  95% | 25 | High critical hit ratio                                              |
 | Grass    | Seed Bomb    | Physical |   95  | 100% | 15 | 10% chance to burn the target                                        |
 | Grass    | Sleep Powder | Other    |  ---  |  80% | 15 | Puts the target to sleep                                             |

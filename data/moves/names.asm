@@ -173,6 +173,7 @@ MoveNames::
 	li "Pain Split"
 	li "Peck"
 	li "Perish Song"
+	li "Petal Dance"
 	li "Photon Blast"
 	li "Play Rough"
 	li "Poison Jab"

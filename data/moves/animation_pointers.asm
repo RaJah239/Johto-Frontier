@@ -175,6 +175,7 @@ BattleAnimations::
 	dba BattleAnim_PainSplit
 	dba BattleAnim_Peck
 	dba BattleAnim_PerishSong
+	dba BattleAnim_PetalDance
 	dba BattleAnim_PhotonBlast
 	dba BattleAnim_PlayRough
 	dba BattleAnim_PoisonJab

@@ -177,6 +177,7 @@ MoveDescriptions::
 	dw PainSplitDescription
 	dw PeckDescription
 	dw PerishSongDescription
+	dw PetalDanceDescription
 	dw PhotonBlastDescription
 	dw PlayRoughDescription
 	dw PoisonJabDescription
@@ -414,6 +415,7 @@ SkyAttackDescription:
 	db "An attack with"
 	line "counterimpact.@"
 
+PetalDanceDescription:
 ThrashDescription:
 OutrageDescription:
 	db   "Works 2-3 turns"

@@ -187,6 +187,7 @@ MoveTable: ; every move, alphabetically by name
 	dw PAIN_SPLIT    ; Pain Split
 	dw PECK          ; Peck
 	dw PERISH_SONG   ; Perish Song
+	dw PETAL_DANCE   ; Petal Dance
 	dw PHOTON_BLAST  ; Photon Blast
 	dw PLAY_ROUGH    ; Play Rough
 	dw POISON_JAB    ; Poison Jab
