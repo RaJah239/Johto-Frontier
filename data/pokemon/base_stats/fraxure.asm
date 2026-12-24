@@ -1,4 +1,4 @@
-	base_species FRAXURE ; 304
+	base_species FRAXURE ; 305
 
 	db  66, 117,  70,  67,  40,  50 ; 410 BST
 	evs 0, 2, 0, 0, 0, 0

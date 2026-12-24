@@ -1279,3 +1279,8 @@ SECTION "Pics Hoppip", ROMX
 HoppipFrontpic:INCBIN "gfx/pokemon/hoppip/front.animated.2bpp.lz"
 HoppipBackpic:        INCBIN "gfx/pokemon/hoppip/back.2bpp.lz"
 
+
+SECTION "Pics Azurill", ROMX
+AzurillFrontpic:INCBIN "gfx/pokemon/azurill/front.animated.2bpp.lz"
+AzurillBackpic:       INCBIN "gfx/pokemon/azurill/back.2bpp.lz"
+

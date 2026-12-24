@@ -71,6 +71,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   PINK   ; MAREEP
 	icon_pals PINK,   PINK   ; FLAAFFY
 	icon_pals BROWN,  BLUE   ; AMPHAROS
+	icon_pals BLUE,   GREEN  ; AZURILL
 	icon_pals BLUE,   GREEN  ; MARILL
 	icon_pals BLUE,   BROWN  ; AZUMARILL
 	icon_pals RED,    PINK   ; POLIWAG

@@ -1,4 +1,4 @@
-	base_species DUSCLOPS ; 196
+	base_species DUSCLOPS ; 197
 
 	;   hp  atk  def  spd  sat  sdf ; 455 BST
 	db  40,  70, 130,  25,  60, 130

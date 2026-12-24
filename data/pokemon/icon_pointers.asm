@@ -65,6 +65,7 @@ IconPointers:
 	dw MareepIcon
 	dw FlaaffyIcon
 	dw AmpharosIcon
+	dw AzurillIcon
 	dw MarillIcon
 	dw AzumarillIcon
 	dw PoliwagIcon

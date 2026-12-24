@@ -1,4 +1,4 @@
-	base_species HAPPINY ; 288
+	base_species HAPPINY ; 289
 
 	db 100,   5,   5,  30,  15,  65 ; 220 BST
 	evs 1, 0, 0, 0, 0, 0

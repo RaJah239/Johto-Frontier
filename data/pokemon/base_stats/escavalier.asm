@@ -1,4 +1,4 @@
-	base_species ESCAVALIER ; 140
+	base_species ESCAVALIER ; 141
 
 	db  70, 135, 105,  20,  60, 105 ; 495 BST
 	evs 0, 2, 0, 0, 0, 0

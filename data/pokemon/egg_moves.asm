@@ -436,3 +436,13 @@ HoppipEggMoves:
 	dw REFLECT
 	dw AMNESIA
 	dw -1 ; end
+
+AzurillEggMoves:
+	dw AMNESIA
+	dw PERISH_SONG
+	dw SUPERSONIC
+	dw FORESIGHT
+	dw BODY_SLAM
+	dw ENCORE
+	dw SING
+	dw -1 ; end

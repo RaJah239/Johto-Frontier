@@ -1225,3 +1225,7 @@ Follower_skiploom:: INCBIN "gfx/followers/skiploom_masked.2bpp.lz"
 SECTION "Follower hoppip", ROMX
 Follower_hoppip:: INCBIN "gfx/followers/hoppip_masked.2bpp.lz"
 
+
+SECTION "Follower azurill", ROMX
+Follower_azurill:: INCBIN "gfx/followers/azurill_masked.2bpp.lz"
+

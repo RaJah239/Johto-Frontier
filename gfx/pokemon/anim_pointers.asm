@@ -60,6 +60,7 @@ AnimationPointers:
 	dw MareepAnimation
 	dw FlaaffyAnimation
 	dw AmpharosAnimation
+	dw AzurillAnimation
 	dw MarillAnimation
 	dw AzumarillAnimation
 	dw PoliwagAnimation

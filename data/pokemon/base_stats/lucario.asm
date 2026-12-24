@@ -1,4 +1,4 @@
-	base_species LUCARIO ; 281
+	base_species LUCARIO ; 282
 
 	db  70, 110,  70,  90, 115,  70 ; 525 BST
 	evs  0,   1,   0,   0,   1,   0

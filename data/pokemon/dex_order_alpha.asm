@@ -20,6 +20,7 @@ AlphabeticalPokedexOrder:
 	dw ARTICUNO
 	dw AXEW
 	dw AZUMARILL
+	dw AZURILL
 	dw BAGON
 	dw BALTOY
 	dw BAXCALIBUR

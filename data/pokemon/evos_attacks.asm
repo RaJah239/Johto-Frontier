@@ -2156,3 +2156,12 @@ HoppipEvosAttacks:
 	learnset 32, GIGA_DRAIN
 	learnset 36, ENERGY_BALL
 	db 0 ; no more level-up moves
+
+AzurillEvosAttacks:
+	evo EVOLVE_HAPPINESS, TR_ANYTIME, MARILL
+	db 0 ; no more evolutions
+	learnset 1, SPLASH
+	learnset 1, WATER_GUN
+	learnset 10, CHARM
+	learnset 13, BUBBLEBEAM
+	db 0 ; no more level-up moves

@@ -1,4 +1,4 @@
-	base_species LAMPENT ; 260
+	base_species LAMPENT ; 261
 
 	db  60,  40,  60,  55,  95,  60 ; 370 BST
 	evs 0, 0, 0, 0, 2, 0

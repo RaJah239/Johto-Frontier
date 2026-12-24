@@ -60,6 +60,7 @@ EvolutionMoves::
    dw NO_MOVE      ; MAREEP
    dw NO_MOVE      ; FLAAFFY
    dw NO_MOVE      ; AMPHAROS
+   dw NO_MOVE      ; AZURILL
    dw NO_MOVE      ; MARILL
    dw NO_MOVE      ; AZUMARILL
    dw NO_MOVE      ; POLIWAG

@@ -72,6 +72,7 @@ MiniIconPointers:
 	mini_gfx MareepMini
 	mini_gfx FlaaffyMini
 	mini_gfx AmpharosMini
+	mini_gfx AzurillIcon
 	mini_gfx MarillMini
 	mini_gfx AzumarillMini
 	mini_gfx PoliwagMini
@@ -446,6 +447,7 @@ MiniMaskPointers:
 	mini_gfx MareepMiniMask
 	mini_gfx FlaaffyMiniMask
 	mini_gfx AmpharosMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx MarillMiniMask
 	mini_gfx AzumarillMiniMask
 	mini_gfx PoliwagMiniMask
