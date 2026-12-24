@@ -61,6 +61,7 @@ Moves::
 	move CURSE,        EFFECT_CURSE,               0, CURSE_TYPE,    STATUS,   100, 10,   0
 	move CUT,          EFFECT_NORMAL_HIT,         55, STEEL,         PHYSICAL, 100, 30,   0
 	move DARK_PULSE,   EFFECT_FLINCH_HIT,         90, DARK,          SPECIAL,  100, 15,  20
+	move DARK_VOID,    EFFECT_SLEEP,               0, DARK,          STATUS,    80, 10,   0
 	move DEFENSE_CURL, EFFECT_DEFENSE_CURL,        0, NORMAL,        STATUS,   100, 30,   0
 	move DEFOG,        EFFECT_DEFOG,               0, FLYING,        STATUS,   100, 15,   0
 	move DESTINY_BOND, EFFECT_DESTINY_BOND,        0, GHOST,         STATUS,   100,  5,   0

@@ -46,6 +46,7 @@ BattleAnimations::
 	dba BattleAnim_Curse
 	dba BattleAnim_Cut
 	dba BattleAnim_DarkPulse
+	dba BattleAnim_DarkVoid
 	dba BattleAnim_DefenseCurl
 	dba BattleAnim_Defog
 	dba BattleAnim_DestinyBond

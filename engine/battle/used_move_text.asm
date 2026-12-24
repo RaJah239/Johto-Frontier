@@ -58,6 +58,7 @@ MoveTable: ; every move, alphabetically by name
 	dw CURSE         ; Curse
 	dw CUT           ; Cut
 	dw DARK_PULSE    ; Dark Pulse
+	dw DARK_VOID     ; Dark Void
 	dw DEFENSE_CURL  ; Defense Curl
 	dw DEFOG         ; Defog
 	dw DESTINY_BOND  ; Destiny Bond

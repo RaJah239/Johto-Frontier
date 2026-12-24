@@ -50,6 +50,7 @@
 	const CURSE
 	const CUT
 	const DARK_PULSE
+	const DARK_VOID
 	const DEFENSE_CURL
 	const DEFOG
 	const DESTINY_BOND

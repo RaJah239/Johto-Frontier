@@ -44,6 +44,7 @@ MoveNames::
 	li "Curse"
 	li "Cut"
 	li "Dark Pulse"
+	li "Dark Void"
 	li "Defense Curl"
 	li "Defog"
 	li "Destiny Bond"

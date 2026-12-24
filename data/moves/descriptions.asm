@@ -48,6 +48,7 @@ MoveDescriptions::
 	dw CurseDescription
 	dw CutDescription
 	dw DarkPulseDescription
+	dw DarkVoidDescription
 	dw DefenseCurlDescription
 	dw DefogDescription
 	dw DestinyBondDescription
@@ -507,6 +508,7 @@ LovelyKissDescription:
 	db   "A move that"
 	line "induces sleep.@"
 
+DarkVoidDescription:
 HypnosisDescription:
 SingDescription:
 SleepPowderDescription:

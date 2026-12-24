@@ -27,6 +27,7 @@
 | Dark     | Bite         | Physical |   60  | 100% | 25 | 30% chance to make the target flinch                                 |
 | Dark     | Crunch       | Physical |   80  | 100% | 15 | 20% chance to drop target's Defense by 1 stage                       |
 | Dark     | Dark Pulse   | Special  |   90  | 100% | 15 | 20% chance to make the target flinch                                 |
+| Dark     | Dark Void    | Other    |  ---  |  80% | 10 | Puts the target to sleep                                             |
 | Dark     | Feint Attack | Physical |   60  | ---  | 20 | This move does not check accuracy                                    |
 | Dark     | Knock Off    | Physical |   65  | 100% | 20 | Removes the target's held item, 1.5× power if the item was removed   |
 | Dark     | Nasty Plot   | Other    |  ---  | ---  | 20 | Sharply raises user's Sp. Atk by 2 stages                            |

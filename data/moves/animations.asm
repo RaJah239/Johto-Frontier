@@ -6280,3 +6280,25 @@ BattleAnim_BlueFlare:
 	anim_obj BATTLE_ANIM_OBJ_BLUE_FLARE_2, 136, 56, $5
 	anim_wait 64
 	anim_ret
+
+BattleAnim_DarkVoid:
+	anim_1gfx BATTLE_ANIM_GFX_ANGELS
+	anim_sound 0, 0, SFX_WARP_TO
+	anim_bgeffect BATTLE_BG_EFFECT_RETURN_MON, $0, $1, $0
+	anim_wait 16
+	anim_bgp $f8
+	anim_sound 6, 2, SFX_CURSE
+	anim_obj BATTLE_ANIM_OBJ_DESTINY_BOND, 44, 120, $2
+	anim_wait 48
+	anim_bgeffect BATTLE_BG_EFFECT_DIG, $0, $0, $1
+.loop
+	anim_sound 0, 0, SFX_SLUDGE_BOMB
+	anim_wait 16
+	anim_loop 6, .loop
+	anim_wait 32
+	anim_bgeffect BATTLE_BG_EFFECT_HIDE_MON, $0, $0, $0
+	anim_wait 8
+	anim_incbgeffect BATTLE_BG_EFFECT_DIG
+	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, $0, $0
+	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, $1, $0
+	anim_ret
