@@ -1899,7 +1899,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ```
 ROM0: 16308 bytes used / 76 free
-ROMX: 1827833 bytes used / 2350087 free in 255 banks
+ROMX: 1827903 bytes used / 2350017 free in 255 banks
 SRAM: 39689 bytes used / 1271 free in 5 banks
 WRAM0: 4091 bytes used / 5 free
 WRAMX: 28541 bytes used / 131 free in 7 banks

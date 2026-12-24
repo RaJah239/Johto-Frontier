@@ -109,6 +109,7 @@ DoBattleAnimFrame:
 	dw BattleAnimFunc_PetalDance
 	dw BattleAnimFunc_LeafStorm
 	dw BattleAnimFunc_Drill
+	dw BattleAnimFunc_RadialMoveOut_Fast
 	assert_table_length NUM_BATTLE_ANIM_FUNCS
 
 BattleAnimFunc_Null:
@@ -3778,6 +3779,21 @@ Step_Short:
 	ld hl, 6.0 ; speed
 	call Set_Rad_Pos
 	cp 60 ; final position
+	jmp nc, FarDeinitBattleAnimation
+	jr Rad_Move
+
+BattleAnimFunc_RadialMoveOut_Fast:
+; Volt Tackle's sparks (chattycrystal): 10 pixels per frame, out to 160.
+	call BattleAnim_AnonJumptable
+
+	dw InitRadial
+	dw Step_Fast
+
+Step_Fast:
+	call Get_Rad_Pos
+	ld hl, 10.0 ; speed
+	call Set_Rad_Pos
+	cp 160 ; final position
 	jmp nc, FarDeinitBattleAnimation
 	jr Rad_Move
 

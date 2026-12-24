@@ -87,7 +87,7 @@ AnimObjGFX:
 	anim_obj_gfx 12, AnimObjBerryGFX
 	anim_obj_gfx 16, AnimObjPsystrikeGFX
 	anim_obj_gfx 16, AnimObjHornLeechGFX
-	anim_obj_gfx  3, AnimObjLightningExtraGFX
+	anim_obj_gfx   3, AnimObjLightningExtraGFX
 	anim_obj_gfx  1, AnimObjCutExtraGFX
 	anim_obj_gfx  6, AnimObjMiscExtraGFX
 	anim_obj_gfx  9, AnimObjPoisonExtraGFX

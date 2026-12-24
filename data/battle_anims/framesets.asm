@@ -228,6 +228,7 @@ BattleAnimFrameData:
 	dw .Frameset_Vortex2            ; BATTLE_ANIM_FRAMESET_VORTEX_2
 	dw .Frameset_PsyCut             ; BATTLE_ANIM_FRAMESET_PSY_CUT
 	dw .Frameset_Drill              ; BATTLE_ANIM_FRAMESET_DRILL
+	dw .Frameset_VoltTackle         ; BATTLE_ANIM_FRAMESET_VOLT_TACKLE
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1555,3 +1556,7 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET2_CC_FC, 1
 	oamframe BATTLE_ANIM_OAMSET2_CC_FD, 1
 	oamrestart
+
+.Frameset_VoltTackle:
+	oamframe BATTLE_ANIM_OAMSET2_CC_20_HORN_EXTRA, 8
+	oamend
