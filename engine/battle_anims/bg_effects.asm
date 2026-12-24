@@ -115,6 +115,7 @@ BattleBGEffects:
 	dw BattleBGEffect_VibrateMon
 	dw BattleBGEffect_DoubleTeam
 	dw BattleBGEffect_FlashWhite
+	dw BattleBGEffect_FadeMonToWhiteWaitFadeBack
 
 BatttleBGEffects_GetNamedJumptablePointer:
 	ld hl, BG_EFFECT_STRUCT_JT_INDEX
@@ -1697,6 +1698,14 @@ BattleBGEffect_FadeMonToLight:
 
 .Pals:
 	db $e4, $90, $40, $ff
+
+BattleBGEffect_FadeMonToWhiteWaitFadeBack:
+; BG_EFFECT_STRUCT_BATTLE_TURN = BG_EFFECT_TARGET or BG_EFFECT_USER
+	ld de, .Pals
+	jmp BGEffect_RapidCyclePals
+
+.Pals:
+	db $e4, $90, $40, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $40, $90, $e4, $ff
 
 BattleBGEffect_FadeMonToLightRepeating:
 ; BG_EFFECT_STRUCT_BATTLE_TURN = BG_EFFECT_TARGET or BG_EFFECT_USER
