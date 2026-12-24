@@ -289,6 +289,8 @@ FlyDigMovesMiss:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	cpmove EARTHQUAKE
+	ret z
+	cpmove MAGNITUDE
 	ret
 
 HurricaneRain:

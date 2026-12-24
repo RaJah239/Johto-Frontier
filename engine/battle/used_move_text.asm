@@ -167,6 +167,7 @@ MoveTable: ; every move, alphabetically by name
 	dw LOVELY_KISS   ; Lovely Kiss
 	dw LOW_KICK      ; Low Kick
 	dw MACH_PUNCH    ; Mach Punch
+	dw MAGNITUDE     ; Magnitude
 	dw MEAN_LOOK     ; Mean Look
 	dw MEDITATE      ; Meditate
 	dw MEGA_DRAIN    ; Mega Drain

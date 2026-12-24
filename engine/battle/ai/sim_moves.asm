@@ -1422,7 +1422,7 @@ MSim_T1MissesInAir:
 ; (MSim_EvalSlotFree, an attack) Carry if the player's mon is in the air (Fly)
 ; or underground (Dig) and this attack comes first this turn (faster, or
 ; priority), so it misses and isn't played out: Gust / Whirlwind / Thunder /
-; Hurricane still reach a flyer and Earthquake a digger, and No Guard hits
+; Hurricane still reach a flyer and Earthquake / Magnitude a digger, and No Guard hits
 ; anyway. (A slower attack hits once the player's mon comes back.)
 	ld a, [wPlayerSubStatus3]
 	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
@@ -1452,6 +1452,8 @@ MSim_T1MissesInAir:
 	ret
 .underground
 	cpmove EARTHQUAKE
+	jr z, .no
+	cpmove MAGNITUDE
 	jr z, .no
 	scf
 	ret

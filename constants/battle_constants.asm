@@ -308,6 +308,9 @@ DEF ALL_STATUS EQU (1 << PSN) | (1 << BRN) | (1 << FRZ) | (1 << PAR) | SLP_MASK
 	const SCREENS_TOXIC_SPIKES
 	const SCREENS_STICKY_WEB
 
+; Magnitude's power on average (BattleCommand_Magnitude's MagnitudePower)
+DEF MAGNITUDE_AVERAGE_POWER EQU 71
+
 ; values in wBattleWeather
 	const_def
 	const WEATHER_NONE

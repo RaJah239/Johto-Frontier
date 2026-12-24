@@ -155,6 +155,7 @@ BattleAnimations::
 	dba BattleAnim_LovelyKiss
 	dba BattleAnim_LowKick
 	dba BattleAnim_MachPunch
+	dba BattleAnim_Magnitude
 	dba BattleAnim_MeanLook
 	dba BattleAnim_Meditate
 	dba BattleAnim_MegaDrain

@@ -2761,6 +2761,18 @@ BattleCommand_DamageCalc:
 	jr .not_dream_eater
 
 .not_frustration
+; Magnitude's, before it's rolled (the AI's estimates: power 1), is its average.
+	cp EFFECT_MAGNITUDE
+	jr nz, .not_magnitude
+	dec d
+	jr z, .average
+	inc d
+	jr .not_dream_eater
+.average
+	ld d, MAGNITUDE_AVERAGE_POWER
+	jr .not_dream_eater
+
+.not_magnitude
 ; Explosion halves defense
 	cp EFFECT_EXPLOSION
 	jr nz, .not_explosion

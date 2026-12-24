@@ -82,4 +82,5 @@ FarCommand_BattleCommands:
 	dbw EFFECT_SUPERPOWER,      BattleCommand_Superpower
 	dbw EFFECT_SELF_SPATK_DN_2_HIT, BattleCommand_SelfSpAtkDown2Hit
 	dbw EFFECT_SELF_SPEED_DOWN_HIT, BattleCommand_SelfSpeedDownHit
+	dbw EFFECT_MAGNITUDE,       BattleCommand_Magnitude
 	db -1 ; end

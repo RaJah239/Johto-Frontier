@@ -159,6 +159,7 @@
 	const LOVELY_KISS
 	const LOW_KICK
 	const MACH_PUNCH
+	const MAGNITUDE
 	const MEAN_LOOK
 	const MEDITATE
 	const MEGA_DRAIN

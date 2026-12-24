@@ -270,4 +270,11 @@ MACRO anim_checkcriticalcapture
 	db anim_checkcriticalcapture_command
 ENDM
 
+	const anim_jumpuntil_command
+MACRO anim_jumpuntil
+; Jump to the address while wBattleAnimParam counts down to 0.
+	db anim_jumpuntil_command
+	dw \1 ; address
+ENDM
+
 DEF NUM_BATTLE_ANIM_COMMANDS EQU const_value - FIRST_BATTLE_ANIM_CMD

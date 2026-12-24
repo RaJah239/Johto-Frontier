@@ -7186,3 +7186,22 @@ BattleAnim_Frustration:
 	anim_incbgeffect BATTLE_BG_EFFECT_WOBBLE_MON
 	anim_wait 1
 	anim_jump BattleAnim_ShowMon_0
+
+BattleAnim_Magnitude:
+	anim_1gfx BATTLE_ANIM_GFX_ROCKS
+.loop
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $e, $4, $0
+	anim_sound 0, 1, SFX_STRENGTH
+	anim_obj BATTLE_ANIM_OBJ_SMALL_ROCK, 128, 64, $40
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_SMALL_ROCK, 120, 68, $30
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_SMALL_ROCK, 152, 68, $30
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_SMALL_ROCK, 144, 64, $40
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_SMALL_ROCK, 136, 68, $30
+	anim_wait 2
+	anim_jumpuntil .loop
+	anim_wait 96
+	anim_ret

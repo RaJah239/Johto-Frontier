@@ -461,6 +461,7 @@ BattleAnimCommands::
 	dw BattleAnimCmd_HiObj
 	dw BattleAnimCmd_SetBgPal
 	dw BattleAnimCmd_CheckCriticalCapture
+	dw BattleAnimCmd_JumpUntil
 	assert_table_length NUM_BATTLE_ANIM_COMMANDS
 
 BattleAnimCmd_ClearOpponentHud:
@@ -591,12 +592,22 @@ BattleAnimCmd_IncVar:
 	inc [hl]
 	ret
 
+BattleAnimCmd_JumpUntil:
+; address: jump there, counting wBattleAnimParam down, until it's 0
+	ld hl, wBattleAnimParam
+	ld a, [hl]
+	and a
+	jr z, BattleAnimCmd_IfVarEqual.skip
+	dec [hl]
+	jr BattleAnimCmd_IfVarEqual.jump
+
 BattleAnimCmd_IfVarEqual:
 	call GetBattleAnimByte
 	ld hl, wBattleAnimVar
 	cp [hl]
 	jr z, .jump
 
+.skip
 	ld hl, wBattleAnimAddress
 	ld e, [hl]
 	inc hl

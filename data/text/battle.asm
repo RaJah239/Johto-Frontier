@@ -939,6 +939,12 @@ BellyDrumContraryText:
 	cont "minimized Attack!"
 	prompt
 
+MagnitudeText:
+	text "Magnitude @"
+	text_decimal wTextDecimalByte, 1, 2
+	text "!"
+	prompt
+
 RecoilText:
 	text "<USER>'s"
 	line "hit with recoil!"

@@ -168,4 +168,5 @@ MoveEffectsPointers:
 	dw SelfSpAtkDown2Hit
 	dw SelfSpeedDownHit
 	dw Frustration
+	dw Magnitude
 	assert_table_length NUM_MOVE_EFFECTS

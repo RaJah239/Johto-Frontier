@@ -2087,3 +2087,23 @@ Frustration:
 	checkfaint
 	kingsrock
 	endmove
+
+Magnitude:
+	usedmovetext
+	doturn
+	farcommand
+	critical
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	doubleundergrounddamage
+	checkhit
+	moveanim
+	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	checkfaint
+	kingsrock
+	endmove

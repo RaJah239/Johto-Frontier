@@ -128,6 +128,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_SUNNY_DAY,        AI_Smart_SunnyDay
 	dbw EFFECT_MIRROR_COAT,      AI_Smart_MirrorCoat
 	dbw EFFECT_EARTHQUAKE,       AI_Smart_Earthquake
+	dbw EFFECT_MAGNITUDE,        AI_Smart_Earthquake
 	dbw EFFECT_GUST,             AI_Smart_Gust
 	dbw EFFECT_SOLARBEAM,        AI_Smart_Solarbeam
 	dbw EFFECT_THUNDER,          AI_Smart_Thunder
@@ -4280,7 +4281,7 @@ AI_Smart_Attract:
 	ret
 
 AI_Smart_Earthquake:
-; Greatly encourage this move if the player is underground and the enemy is faster.
+; (and Magnitude) Greatly encourage this move if the player is underground and the enemy is faster.
 	ld a, [wLastPlayerCounterMove]
 	cpmove DIG
 	ret nz

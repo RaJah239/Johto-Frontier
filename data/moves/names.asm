@@ -153,6 +153,7 @@ MoveNames::
 	li "Lovely Kiss"
 	li "Low Kick"
 	li "Mach Punch"
+	li "Magnitude"
 	li "Mean Look"
 	li "Meditate"
 	li "Mega Drain"

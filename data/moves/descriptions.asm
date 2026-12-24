@@ -157,6 +157,7 @@ MoveDescriptions::
 	dw LovelyKissDescription
 	dw LowKickDescription
 	dw MachPunchDescription
+	dw MagnitudeDescription
 	dw MeanLookDescription
 	dw MeditateDescription
 	dw MegaDrainDescription
@@ -1154,3 +1155,7 @@ HammerArmDescription:
 FrustrationDescription:
 	db   "Stronger the less"
 	line "it likes trainer.@"
+
+MagnitudeDescription:
+	db   "Power varies from"
+	line "10 to 150.@"
