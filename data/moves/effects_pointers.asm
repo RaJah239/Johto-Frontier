@@ -172,4 +172,5 @@ MoveEffectsPointers:
 	dw GrassKnot
 	dw FoulPlay
 	dw WorkUp
+	dw ToxicHit
 	assert_table_length NUM_MOVE_EFFECTS

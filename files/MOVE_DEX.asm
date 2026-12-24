@@ -315,6 +315,7 @@
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 | Poison   | Acid         | Special  |   40  | 100% | 30 | 20% chance to burn the target                                        |
 | Poison   | Gunk Shot    | Physical |  120  |  85% | 10 | 20% chance to poison the target                                      |
+| Poison   | Poison Fang  | Physical |   50  | 100% | 15 | 50% chance to badly poison the target                                |
 | Poison   | Poison Jab   | Physical |   80  | 100% | 15 | 30% chance to poison the target                                      |
 | Poison   | Poison Sting | Physical |   40  | 100% | 30 | 30% chance to poison the target                                      |
 | Poison   | PoisonPowder | Other    |  ---  | 100% | 15 | Poisons the target                                                   |

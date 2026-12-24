@@ -194,6 +194,7 @@
 	const PETAL_DANCE
 	const PHOTON_BLAST
 	const PLAY_ROUGH
+	const POISON_FANG
 	const POISON_JAB
 	const POISON_STING
 	const POISONPOWDER

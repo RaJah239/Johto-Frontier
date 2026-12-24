@@ -3278,6 +3278,7 @@ AI_SecondaryStatusEffects:
 ; damaging moves' side-effect statuses
 	db EFFECT_POISON_HIT,       1 << PSN
 	db EFFECT_POISON_MULTI_HIT, 1 << PSN
+	db EFFECT_TOXIC_HIT,        1 << PSN
 	db EFFECT_BURN_HIT,         1 << BRN
 	db EFFECT_SACRED_FIRE,      1 << BRN
 	db EFFECT_SOLARBEAM,        1 << BRN

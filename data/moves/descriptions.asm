@@ -192,6 +192,7 @@ MoveDescriptions::
 	dw PetalDanceDescription
 	dw PhotonBlastDescription
 	dw PlayRoughDescription
+	dw PoisonFangDescription
 	dw PoisonJabDescription
 	dw PoisonStingDescription
 	dw PoisonpowderDescription
@@ -1174,3 +1175,7 @@ FoulPlayDescription:
 WorkUpDescription:
 	db   "Raises Attack and"
 	line "Special Attack.@"
+
+PoisonFangDescription:
+	db   "May badly poison"
+	line "the foe.@"

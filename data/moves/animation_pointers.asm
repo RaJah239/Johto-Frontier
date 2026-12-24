@@ -190,6 +190,7 @@ BattleAnimations::
 	dba BattleAnim_PetalDance
 	dba BattleAnim_PhotonBlast
 	dba BattleAnim_PlayRough
+	dba BattleAnim_PoisonFang
 	dba BattleAnim_PoisonJab
 	dba BattleAnim_PoisonSting
 	dba BattleAnim_Poisonpowder

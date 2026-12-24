@@ -173,6 +173,19 @@ def test_work_up_raises_attack_and_sp_atk(town_state, move, weather, stages):
         take_turn(game)
         assert game.read("wPlayerAtkLevel")[0] == game.read("wPlayerSAtkLevel")[0] == BASE_STAT_LEVEL + stages
 
+@pytest.mark.parametrize("move, toxic", [("POISON_FANG", True), ("POISON_STING", False)])
+def test_poison_fang_poisons_badly(town_state, move, toxic):
+    with Game() as game:
+        begin(game, town_state, moves=(move,))
+        game.write("wPlayerAccLevel", bytes((13,)))  # it can't miss
+        game.write("wEnemyMonType1", b"\x00\x00")  # Normal: it can be poisoned
+        game.write("wEnemyMonItem", b"\x00")  # no berry to cure it
+        hook = game.symbol("BattleCommand_PoisonTarget")
+        game.gb.hook_register(*hook, lambda _: game.write("wEffectFailed", b"\x00"), None)  # the chance hits
+        take_turn(game)
+        assert game.read("wEnemyMonStatus")[0] & 1 << 3  # PSN
+        assert bool(game.read("wEnemySubStatus5")[0] & 1) == toxic  # SUBSTATUS_TOXIC
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

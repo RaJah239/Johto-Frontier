@@ -2149,3 +2149,22 @@ WorkUp:
 	doturn
 	farcommand
 	endmove
+
+ToxicHit:
+	usedmovetext
+	doturn
+	critical
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	checkhit
+	effectchance
+	moveanim
+	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	checkfaint
+	poisontarget
+	endmove

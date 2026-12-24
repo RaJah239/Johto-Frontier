@@ -578,6 +578,7 @@ StrongJawMoves:
 	dw CRUNCH
 	dw FIRE_FANG
 	dw ICE_FANG
+	dw POISON_FANG
 	dw THUNDER_FANG
 	dw -1 ; end
 

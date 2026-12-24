@@ -188,6 +188,7 @@ MoveNames::
 	li "Petal Dance"
 	li "Photon Blast"
 	li "Play Rough"
+	li "Poison Fang"
 	li "Poison Jab"
 	li "Poison Sting"
 	li "PoisonPowder"

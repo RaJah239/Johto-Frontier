@@ -3693,6 +3693,17 @@ BattleCommand_PoisonTarget:
 	call RefreshBattleHuds
 
 	ld hl, WasPoisonedText
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_TOXIC_HIT
+	jr nz, .got_text
+	; Poison Fang poisons badly
+	call BattleCommand_Poison.check_toxic ; hl = its substatus 5, de = its toxic count
+	set SUBSTATUS_TOXIC, [hl]
+	xor a
+	ld [de], a
+	ld hl, BadlyPoisonedText
+.got_text
 	call StdBattleTextbox
 	farjp UseHeldStatusHealingItem
 

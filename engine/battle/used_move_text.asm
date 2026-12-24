@@ -202,6 +202,7 @@ MoveTable: ; every move, alphabetically by name
 	dw PETAL_DANCE   ; Petal Dance
 	dw PHOTON_BLAST  ; Photon Blast
 	dw PLAY_ROUGH    ; Play Rough
+	dw POISON_FANG   ; Poison Fang
 	dw POISON_JAB    ; Poison Jab
 	dw POISON_STING  ; Poison Sting
 	dw POISONPOWDER  ; PoisonPowder
