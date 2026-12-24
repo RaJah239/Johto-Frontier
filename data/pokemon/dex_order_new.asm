@@ -109,6 +109,7 @@ NewPokedexOrder:
 	dw GARCHOMP
 	dw ONIX
 	dw STEELIX
+	dw SPEAROW
 	dw FEAROW
 	dw DODUO
 	dw DODRIO

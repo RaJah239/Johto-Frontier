@@ -270,6 +270,7 @@ AlphabeticalPokedexOrder:
 	dw SNOVER
 	dw SNUBBULL
 	dw SOLROCK
+	dw SPEAROW
 	dw SPINARAK
 	dw SQUIRTLE
 	dw STARMIE

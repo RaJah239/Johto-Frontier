@@ -313,3 +313,10 @@ GibleEggMoves:
 	dw SCARY_FACE
 	dw THRASH
 	dw -1 ; end
+
+SpearowEggMoves:
+	dw FALSE_SWIPE
+	dw SCARY_FACE
+	dw QUICK_ATTACK
+	dw HURRICANE
+	dw -1 ; end

@@ -107,6 +107,7 @@ EvolutionMoves::
    dw NO_MOVE      ; GARCHOMP
    dw NO_MOVE      ; ONIX
    dw NO_MOVE      ; STEELIX
+   dw NO_MOVE      ; SPEAROW
    dw NO_MOVE      ; FEAROW
    dw NO_MOVE      ; DODUO
    dw NO_MOVE      ; DODRIO

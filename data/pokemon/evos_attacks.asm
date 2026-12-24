@@ -1498,3 +1498,17 @@ FearowEvosAttacks:
 	learnset 41, DRILL_PECK
 	learnset 46, HURRICANE
 	db 0 ; no more level-up moves
+
+SpearowEvosAttacks:
+	evo EVOLVE_LEVEL, 20, FEAROW
+	db 0 ; no more evolutions
+	learnset 1, PECK
+	learnset 1, GROWL
+	learnset 4, LEER
+	learnset 8, PURSUIT
+	learnset 11, FURY_STRIKES
+	learnset 25, AGILITY
+	learnset 29, WING_ATTACK
+	learnset 31, FOCUS_ENERGY
+	learnset 37, DRILL_PECK
+	db 0 ; no more level-up moves

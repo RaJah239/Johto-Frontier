@@ -107,6 +107,7 @@ BitmasksPointers:
 	dw GarchompBitmasks
 	dw OnixBitmasks
 	dw SteelixBitmasks
+	dw SpearowBitmasks
 	dw FearowBitmasks
 	dw DoduoBitmasks
 	dw DodrioBitmasks

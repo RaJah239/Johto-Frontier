@@ -107,6 +107,7 @@ FramesPointers:
 	dw GarchompFrames
 	dw OnixFrames
 	dw SteelixFrames
+	dw SpearowFrames
 	dw FearowFrames
 	dw DoduoFrames
 	dw DodrioFrames

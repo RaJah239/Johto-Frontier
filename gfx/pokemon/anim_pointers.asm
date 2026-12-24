@@ -107,6 +107,7 @@ AnimationPointers:
 	dw GarchompAnimation
 	dw OnixAnimation
 	dw SteelixAnimation
+	dw SpearowAnimation
 	dw FearowAnimation
 	dw DoduoAnimation
 	dw DodrioAnimation

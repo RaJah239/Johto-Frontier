@@ -224,6 +224,8 @@ PokemonPicPointers::
  	dba OnixBackpic
  	dba SteelixFrontpic
  	dba SteelixBackpic
+	dba SpearowFrontpic
+	dba SpearowBackpic
 	dba FearowFrontpic
 	dba FearowBackpic
  	dba DoduoFrontpic

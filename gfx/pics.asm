@@ -1049,3 +1049,8 @@ SECTION "Pics Fearow", ROMX
 FearowFrontpic:INCBIN "gfx/pokemon/fearow/front.animated.2bpp.lz"
 FearowBackpic:        INCBIN "gfx/pokemon/fearow/back.2bpp.lz"
 
+
+SECTION "Pics Spearow", ROMX
+SpearowFrontpic:INCBIN "gfx/pokemon/spearow/front.animated.2bpp.lz"
+SpearowBackpic:       INCBIN "gfx/pokemon/spearow/back.2bpp.lz"
+

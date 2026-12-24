@@ -113,6 +113,7 @@ PokemonCries::
 	mon_cry CRY_RAICHU,      $f1f,  $130 ; GARCHOMP SourApple
 	mon_cry CRY_EKANS,        255,   320 ; ONIX
 	mon_cry CRY_TYPHLOSION,   239,   247 ; STEELIX
+	mon_cry CRY_SPEAROW,     0,   256 ; SPEAROW
 	mon_cry CRY_FEAROW,    64,   288 ; FEAROW
 	mon_cry CRY_DIGLETT,      187,   129 ; DODUO
 	mon_cry CRY_DIGLETT,      153,   160 ; DODRIO

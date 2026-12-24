@@ -108,6 +108,7 @@ PokedexDataPointerTable:
  	dba GarchompPokedexEntry
  	dba OnixPokedexEntry
  	dba SteelixPokedexEntry
+	dba SpearowPokedexEntry
 	dba FearowPokedexEntry
  	dba DoduoPokedexEntry
  	dba DodrioPokedexEntry

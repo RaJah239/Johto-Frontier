@@ -109,6 +109,7 @@ EvosAttacksPointers::
 	dw GarchompEvosAttacks
 	dw OnixEvosAttacks
 	dw SteelixEvosAttacks
+	dw SpearowEvosAttacks
 	dw FearowEvosAttacks
 	dw DoduoEvosAttacks
 	dw DodrioEvosAttacks
