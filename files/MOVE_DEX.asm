@@ -147,6 +147,7 @@
 |   Type   |     Name     | Category | Power | Acc  | PP | Description                                                          |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 | Grass    | Absorb       | Special  |   40  | 100% | 30 | User recovers 50% of the damage dealt                                |
+| Grass    | Cotton Spore | Other    |  ---  | 100% | 40 | Sharply lowers target's Speed by 2 stages                            |
 | Grass    | Energy Ball  | Special  |   90  | 100% | 10 | 10% chance to drop target's Sp. Def by 1 stage                       |
 | Grass    | Giga Drain   | Special  |   80  | 100% | 15 | User recovers 50% of the damage dealt                                |
 | Grass    | Leaf Blade   | Physical |   70  | 100% | 20 | High critical hit ratio                                              |

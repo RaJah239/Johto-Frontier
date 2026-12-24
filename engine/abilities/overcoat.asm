@@ -67,6 +67,7 @@ ShowOvercoatPopupOnTarget::
 OvercoatText: db "Overcoat@"
 
 OvercoatBlockedMoves:
+	dw COTTON_SPORE
 	dw SPORE
 	dw SLEEP_POWDER
 	dw STUN_SPORE

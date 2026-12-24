@@ -42,6 +42,7 @@
 	const CLOSE_COMBAT
 	const CONFUSE_RAY
 	const CONFUSION
+	const COTTON_SPORE
 	const COUNTER
 	const CRUNCH
 	const CURSE

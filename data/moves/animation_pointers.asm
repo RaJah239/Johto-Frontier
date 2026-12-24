@@ -38,6 +38,7 @@ BattleAnimations::
 	dba BattleAnim_CloseCombat
 	dba BattleAnim_ConfuseRay
 	dba BattleAnim_Confusion
+	dba BattleAnim_CottonSpore
 	dba BattleAnim_Counter
 	dba BattleAnim_Crunch
 	dba BattleAnim_Curse

@@ -36,6 +36,7 @@ MoveNames::
 	li "Close Combat"
 	li "Confuse Ray"
 	li "Confusion"
+	li "Cotton Spore"
 	li "Counter"
 	li "Crunch"
 	li "Curse"

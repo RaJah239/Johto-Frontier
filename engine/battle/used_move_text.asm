@@ -50,6 +50,7 @@ MoveTable: ; every move, alphabetically by name
 	dw CLOSE_COMBAT  ; Close Combat
 	dw CONFUSE_RAY   ; Confuse Ray
 	dw CONFUSION     ; Confusion
+	dw COTTON_SPORE  ; Cotton Spore
 	dw COUNTER       ; Counter
 	dw CRUNCH        ; Crunch
 	dw CURSE         ; Curse

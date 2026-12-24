@@ -40,6 +40,7 @@ MoveDescriptions::
 	dw CloseCombatDescription
 	dw ConfuseRayDescription
 	dw ConfusionDescription
+	dw CottonSporeDescription
 	dw CounterDescription
 	dw CrunchDescription
 	dw CurseDescription
@@ -505,6 +506,7 @@ SleepPowderDescription:
 	db   "May cause the foe"
 	line "to fall asleep.@"
 
+CottonSporeDescription:
 StringShotDescription:
 ScaryFaceDescription:
 	db   "Sharply reduces"
