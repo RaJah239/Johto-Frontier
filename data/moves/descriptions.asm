@@ -214,6 +214,7 @@ MoveDescriptions::
 	dw ScreechDescription
 	dw SeedBombDescription
 	dw SeismicTossDescription
+	dw SelfdestructDescription
 	dw ShadowBallDescription
 	dw ShadowClawDescription
 	dw ShadowPunchDescription
@@ -1083,3 +1084,7 @@ PollenPuffDescription:
 SpikeCannonDescription:
 	db   "Fires spikes to"
 	line "hit 2-5 times.@"
+
+SelfdestructDescription:
+	db   "Powerful but makes"
+	line "the user faint.@"

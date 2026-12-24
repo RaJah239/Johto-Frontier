@@ -6652,3 +6652,19 @@ BattleAnim_WaterPulse:
 	anim_incbgeffect BATTLE_BG_EFFECT_NIGHT_SHADE
 	anim_jump BattleAnim_ShowMon_1
 	anim_ret
+
+BattleAnim_Selfdestruct:
+	anim_1gfx BATTLE_ANIM_GFX_EXPLOSION
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $8, $24
+	anim_if_param_equal $1, .loop
+	anim_call BattleAnimSub_Explosion2
+	anim_wait 16
+	anim_ret
+
+.loop
+	anim_call BattleAnimSub_Explosion1
+	anim_wait 5
+	anim_bgeffect BATTLE_BG_EFFECT_HIDE_MON, $0, $1, $0
+	anim_loop 2, .loop
+	anim_wait 16
+	anim_ret

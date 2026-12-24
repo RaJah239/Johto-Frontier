@@ -588,6 +588,8 @@ MoveDetailsMenu_PreviewMove:
 	jr z, .first_phase
 	cpmove EXPLOSION
 	jr z, .first_phase
+	cpmove SELFDESTRUCT
+	jr z, .first_phase
 	cpmove SOLARBEAM
 	jr z, .first_phase
 	cpmove DIG
@@ -611,6 +613,8 @@ MoveDetailsMenu_PreviewMove:
 	jr .Animate
 .not_double
 	cpmove EXPLOSION
+	jr z, .appear_user
+	cpmove SELFDESTRUCT
 	jr z, .appear_user
 	and a
 	ret

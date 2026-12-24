@@ -224,6 +224,7 @@ MoveTable: ; every move, alphabetically by name
 	dw SCREECH       ; Screech
 	dw SEED_BOMB     ; Seed Bomb
 	dw SEISMIC_TOSS  ; Seismic Toss
+	dw SELFDESTRUCT  ; Selfdestruct
 	dw SHADOW_BALL   ; Shadow Ball
 	dw SHADOW_CLAW   ; Shadow Claw
 	dw SHADOW_PUNCH  ; Shadow Punch
@@ -394,6 +395,8 @@ DisplayUsedMoveText:
 	cpmove DIG
 	jr z, .first_phase
 	cpmove EXPLOSION
+	jr z, .first_phase
+	cpmove SELFDESTRUCT
 	jr z, .first_phase
 	cpmove FLY
 	jr nz, .animate

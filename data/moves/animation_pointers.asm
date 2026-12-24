@@ -212,6 +212,7 @@ BattleAnimations::
 	dba BattleAnim_Screech
 	dba BattleAnim_SeedBomb
 	dba BattleAnim_SeismicToss
+	dba BattleAnim_Selfdestruct
 	dba BattleAnim_ShadowBall
 	dba BattleAnim_ShadowClaw
 	dba BattleAnim_ShadowPunch

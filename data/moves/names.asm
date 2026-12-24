@@ -210,6 +210,7 @@ MoveNames::
 	li "Screech"
 	li "Seed Bomb"
 	li "Seismic Toss"
+	li "Selfdestruct"
 	li "Shadow Ball"
 	li "Shadow Claw"
 	li "Shadow Punch"

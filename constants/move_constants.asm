@@ -216,6 +216,7 @@
 	const SCREECH
 	const SEED_BOMB
 	const SEISMIC_TOSS
+	const SELFDESTRUCT
 	const SHADOW_BALL
 	const SHADOW_CLAW
 	const SHADOW_PUNCH
