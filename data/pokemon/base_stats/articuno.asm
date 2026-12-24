@@ -1,4 +1,4 @@
-	base_species ARTICUNO ; 328
+	base_species ARTICUNO ; 329
 
 	db  90,  85, 100, 105,  95, 125 ; 600 BST
 	evs  2,   1,   2,   2,   2,   3

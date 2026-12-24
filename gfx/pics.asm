@@ -1214,3 +1214,8 @@ SECTION "Pics Karrablast", ROMX
 KarrablastFrontpic:INCBIN "gfx/pokemon/karrablast/front.animated.2bpp.lz"
 KarrablastBackpic:    INCBIN "gfx/pokemon/karrablast/back.2bpp.lz"
 
+
+SECTION "Pics Accelgor", ROMX
+AccelgorFrontpic:INCBIN "gfx/pokemon/accelgor/front.animated.2bpp.lz"
+AccelgorBackpic:      INCBIN "gfx/pokemon/accelgor/back.2bpp.lz"
+

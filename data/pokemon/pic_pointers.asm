@@ -288,6 +288,8 @@ PokemonPicPointers::
 	dba KarrablastBackpic
 	dba EscavalierFrontpic
 	dba EscavalierBackpic
+	dba AccelgorFrontpic
+	dba AccelgorBackpic
  	dba MankeyFrontpic
  	dba MankeyBackpic
  	dba PrimeapeFrontpic

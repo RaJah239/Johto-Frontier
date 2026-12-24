@@ -143,6 +143,7 @@ PokemonNames::
 	db "Kleavor@@@"
 	db "Karrablast"
 	db "Escavalier"
+	db "Accelgor@@"
 	db "Mankey@@@@"
 	db "Primeape@@"
 	db "Annihilape"

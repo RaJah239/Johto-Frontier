@@ -1,4 +1,4 @@
-	base_species HYDREIGON ; 307
+	base_species HYDREIGON ; 308
 
 	;   hp  atk  def  spd  sat  sdf ; 600 BST
 	db  92, 105,  90,  98, 125,  90

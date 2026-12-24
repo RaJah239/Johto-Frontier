@@ -81,4 +81,5 @@ Cries:
 	dba Cry_Kangaskhan
 	dba Cry_Cubchoo
 	dba Cry_Karrablast
+	dba Cry_Shelmet
 	assert_table_length NUM_CRIES

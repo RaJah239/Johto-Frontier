@@ -1963,3 +1963,19 @@ KarrablastEvosAttacks:
 	learnset 44, X_SCISSOR
 	learnset 49, FLAIL
 	db 0 ; no more level-up moves
+
+AccelgorEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, ABSORB
+	learnset 4, ACID
+	learnset 8, MEGA_DRAIN
+	learnset 13, CURSE
+	learnset 16, SIGNAL_BEAM
+	learnset 20, REST
+	learnset 25, GIGA_DRAIN
+	learnset 28, PROTECT
+	learnset 32, AGILITY
+	learnset 37, BUG_BUZZ
+	learnset 40, U_TURN
+	learnset 49, RECOVER
+	db 0 ; no more level-up moves

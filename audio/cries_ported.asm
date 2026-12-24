@@ -1498,3 +1498,24 @@ Cry_Karrablast_Ch6:
 	square_note 4, 14, 8, 1814
 	square_note 8, 14, 4, 1826
 	sound_ret
+
+Cry_Shelmet:
+	channel_count 2
+	channel 5, Cry_Shelmet_Ch5
+	channel 6, Cry_Shelmet_Ch6
+
+Cry_Shelmet_Ch5:
+	duty_cycle_pattern 3, 0, 0, 3
+	square_note 9, 15, 8, 1858
+	square_note 7, 15, 8, 1868
+	square_note 9, 10, 8, 1848
+	square_note 12, 15, 1, 1868
+	sound_ret
+
+Cry_Shelmet_Ch6:
+	duty_cycle_pattern 2, 0, 2, 3
+	square_note 9, 8, -7, 1848
+	square_note 8, 8, -7, 1858
+	square_note 8, 4, -7, 1838
+	square_note 12, 8, 1, 1858
+	sound_ret

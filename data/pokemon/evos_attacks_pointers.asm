@@ -141,6 +141,7 @@ EvosAttacksPointers::
 	dw KleavorEvosAttacks
 	dw KarrablastEvosAttacks
 	dw EscavalierEvosAttacks
+	dw AccelgorEvosAttacks
 	dw MankeyEvosAttacks
 	dw PrimeapeEvosAttacks
 	dw AnnihilapeEvosAttacks

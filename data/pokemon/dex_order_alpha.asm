@@ -5,6 +5,7 @@ AlphabeticalPokedexOrder:
 	dw ABOMASNOW
 	dw ABRA
 	dw ABSOL
+	dw ACCELGOR
 	dw AEGISLASH
 	dw AERODACTYL
 	dw AGGRON

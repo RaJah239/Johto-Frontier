@@ -1,4 +1,4 @@
-	base_species CORSOLA ; 200
+	base_species CORSOLA ; 201
 
 	db  65,  95, 115,  45,  65, 115 ; 500 BST
 	evs  1,   2,   2,   0,   1,   2

@@ -139,6 +139,7 @@ FollowerGraphics:
 	dba Follower_kleavor
 	dba Follower_karrablast
 	dba Follower_escavalier
+	dba Follower_accelgor
 	dba Follower_mankey
 	dba Follower_primeape
 	dba Follower_annihilape

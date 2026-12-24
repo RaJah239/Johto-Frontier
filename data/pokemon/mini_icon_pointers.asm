@@ -151,6 +151,7 @@ MiniIconPointers:
 	mini_gfx KleavorIcon
 	mini_gfx KarrablastIcon
 	mini_gfx EscavalierIcon
+	mini_gfx AccelgorIcon
 	mini_gfx MankeyMini
 	mini_gfx PrimeapeMini
 	mini_gfx AnnihilapeIcon
@@ -509,6 +510,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx ScytherMiniMask
 	mini_gfx ScizorMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

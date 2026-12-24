@@ -145,6 +145,7 @@ PokemonCries::
 	mon_cry CRY_CATERPIE,     -64,   256 ; KLEAVOR
 	mon_cry CRY_KARRABLAST,  $00e,  $0d7 ; KARRABLAST
 	mon_cry CRY_CUBCHOO, -$047,  $160 ; ESCAVALIER
+	mon_cry CRY_SHELMET, -$2c3,  $0c4 ; ACCELGOR
 	mon_cry CRY_NIDOQUEEN,    221,   224 ; MANKEY
 	mon_cry CRY_NIDOQUEEN,    175,   192 ; PRIMEAPE
 	mon_cry CRY_NIDOQUEEN,   -275,   212 ; ANNIHILAPE

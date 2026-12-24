@@ -1,4 +1,4 @@
-	base_species MEWTWO ; 353
+	base_species MEWTWO ; 354
 
 	db 106, 110,  90, 130, 154, 154 ; 744 BST
 	evs  2,   2,   2,   3,   3,   3

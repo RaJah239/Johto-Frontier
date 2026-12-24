@@ -139,6 +139,7 @@ EvolutionMoves::
    dw NO_MOVE      ; KLEAVOR
    dw NO_MOVE      ; KARRABLAST
    dw NO_MOVE      ; ESCAVALIER
+   dw NO_MOVE      ; ACCELGOR
    dw NO_MOVE      ; MANKEY
    dw NO_MOVE      ; PRIMEAPE
    dw NO_MOVE      ; ANNIHILAPE
