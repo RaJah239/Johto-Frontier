@@ -149,6 +149,7 @@ MoveDescriptions::
 	dw MeditateDescription
 	dw MegaDrainDescription
 	dw MegaKickDescription
+	dw MegaPunchDescription
 	dw MegahornDescription
 	dw MetalClawDescription
 	dw MeteorMashDescription
@@ -1053,3 +1054,7 @@ HowlDescription:
 MegaKickDescription:
 	db   "A powerful kicking"
 	line "attack.@"
+
+MegaPunchDescription:
+	db   "A powerful punch"
+	line "thrown very hard.@"

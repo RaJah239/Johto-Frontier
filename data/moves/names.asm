@@ -145,6 +145,7 @@ MoveNames::
 	li "Meditate"
 	li "Mega Drain"
 	li "Mega Kick"
+	li "Mega Punch"
 	li "Megahorn"
 	li "Metal Claw"
 	li "Meteor Mash"

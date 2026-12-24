@@ -151,6 +151,7 @@
 	const MEDITATE
 	const MEGA_DRAIN
 	const MEGA_KICK
+	const MEGA_PUNCH
 	const MEGAHORN
 	const METAL_CLAW
 	const METEOR_MASH

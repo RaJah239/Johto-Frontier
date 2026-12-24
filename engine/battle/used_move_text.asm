@@ -159,6 +159,7 @@ MoveTable: ; every move, alphabetically by name
 	dw MEDITATE      ; Meditate
 	dw MEGA_DRAIN    ; Mega Drain
 	dw MEGA_KICK     ; Mega Kick
+	dw MEGA_PUNCH    ; Mega Punch
 	dw MEGAHORN      ; Megahorn
 	dw METAL_CLAW    ; Metal Claw
 	dw METEOR_MASH   ; Meteor Mash

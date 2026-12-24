@@ -244,6 +244,7 @@
 | Normal   | Lovely Kiss  | Other    |  ---  |  80% | 10 | Puts the target to sleep                                             |
 | Normal   | Mean Look    | Other    |  ---  | ---  |  5 | Prevents target from switching out                                   |
 | Normal   | Mega Kick    | Physical |  120  |  75% |  5 | No addional effect                                                   |
+| Normal   | Mega Punch   | Physical |   80  |  85% | 20 | No addional effect                                                   |
 | Normal   | Metronome    | Other    |  ---  | ---  | 10 | Randomly uses any move                                               |
 | Normal   | Milk Drink   | Other    |  ---  | ---  | 10 | Restores 50% of user's max HP                                        |
 | Normal   | Pain Split   | Other    |  ---  | 100% | 20 | Shares total HP of user and target equally                           |
