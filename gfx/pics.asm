@@ -1234,3 +1234,8 @@ SECTION "Pics Riolu", ROMX
 RioluFrontpic:INCBIN "gfx/pokemon/riolu/front.animated.2bpp.lz"
 RioluBackpic:         INCBIN "gfx/pokemon/riolu/back.2bpp.lz"
 
+
+SECTION "Pics Toxapex", ROMX
+ToxapexFrontpic:INCBIN "gfx/pokemon/toxapex/front.animated.2bpp.lz"
+ToxapexBackpic:       INCBIN "gfx/pokemon/toxapex/back.2bpp.lz"
+

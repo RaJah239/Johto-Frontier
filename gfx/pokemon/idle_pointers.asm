@@ -206,6 +206,7 @@ AnimationIdlePointers:
 	dw LanturnAnimationIdle
 	dw TentacoolAnimationIdle
 	dw TentacruelAnimationIdle
+	dw ToxapexAnimationIdle
 	dw HorseaAnimationIdle
 	dw SeadraAnimationIdle
 	dw KingdraAnimationIdle

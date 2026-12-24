@@ -2026,3 +2026,16 @@ RioluEvosAttacks:
 	learnset 47, NASTY_PLOT
 	learnset 50, DESTINY_BOND
 	db 0 ; no more level-up moves
+
+ToxapexEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, POISON_STING
+	learnset 5, PECK
+	learnset 9, BITE
+	learnset 13, SPIKES
+	learnset 21, TOXIC
+	learnset 25, VENOSHOCK
+	learnset 33, RECOVER
+	learnset 37, POISON_JAB
+	learnset 44, KNOCK_OFF
+	db 0 ; no more level-up moves

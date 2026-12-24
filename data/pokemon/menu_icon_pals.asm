@@ -217,6 +217,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   PURPLE ; LANTURN
 	icon_pals BLUE,   YELLOW ; TENTACOOL
 	icon_pals BLUE,   YELLOW ; TENTACRUEL
+	icon_pals BLUE,   PINK   ; TOXAPEX
 	icon_pals BLUE,   GRAY   ; HORSEA
 	icon_pals BLUE,   PURPLE ; SEADRA
 	icon_pals BLUE,   PURPLE ; KINGDRA

@@ -1189,3 +1189,7 @@ Follower_munchlax:: INCBIN "gfx/followers/munchlax_masked.2bpp.lz"
 SECTION "Follower riolu", ROMX
 Follower_riolu:: INCBIN "gfx/followers/riolu_masked.2bpp.lz"
 
+
+SECTION "Follower toxapex", ROMX
+Follower_toxapex:: INCBIN "gfx/followers/toxapex_masked.2bpp.lz"
+

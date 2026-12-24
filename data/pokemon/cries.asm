@@ -212,6 +212,7 @@ PokemonCries::
 	mon_cry CRY_CYNDAQUIL,    720,   272 ; LANTURN
 	mon_cry CRY_VENONAT,        0,   256 ; TENTACOOL
 	mon_cry CRY_VENONAT,      238,   383 ; TENTACRUEL
+	mon_cry CRY_VOLTORB,  $850,  $1d0 ; TOXAPEX
 	mon_cry CRY_CLEFAIRY,    153,  144 ; HORSEA
 	mon_cry CRY_CLEFAIRY,      60,   129 ; SEADRA
 	mon_cry CRY_SLUGMA,       763,   256 ; KINGDRA

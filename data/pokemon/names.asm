@@ -210,6 +210,7 @@ PokemonNames::
 	db "Lanturn@@@"
 	db "Tentacool@"
 	db "Tentacruel"
+	db "Toxapex@@@"
 	db "Horsea@@@@"
 	db "Seadra@@@@"
 	db "Kingdra@@@"

@@ -1,4 +1,4 @@
-	base_species GEODUDE_A ; 257
+	base_species GEODUDE_A ; 258
 
 	db  40,  80, 100,  20,  30,  30 ; 300 BST
 	evs 0, 0, 1, 0, 0, 0

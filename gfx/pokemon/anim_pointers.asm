@@ -206,6 +206,7 @@ AnimationPointers:
 	dw LanturnAnimation
 	dw TentacoolAnimation
 	dw TentacruelAnimation
+	dw ToxapexAnimation
 	dw HorseaAnimation
 	dw SeadraAnimation
 	dw KingdraAnimation

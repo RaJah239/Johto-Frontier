@@ -206,6 +206,7 @@ FramesPointers:
 	dw LanturnFrames
 	dw TentacoolFrames
 	dw TentacruelFrames
+	dw ToxapexFrames
 	dw HorseaFrames
 	dw SeadraFrames
 	dw KingdraFrames

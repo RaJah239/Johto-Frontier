@@ -1,4 +1,4 @@
-	base_species TORRACAT ; 286
+	base_species TORRACAT ; 287
 	;BST: 420
 	db  65,  85,  50,  90,  80,  50 ; 420 BST
 	evs 0,  0,  0,  0,  0,  2

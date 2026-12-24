@@ -422,6 +422,8 @@ PokemonPicPointers::
  	dba TentacoolBackpic
  	dba TentacruelFrontpic
  	dba TentacruelBackpic
+	dba ToxapexFrontpic
+	dba ToxapexBackpic
  	dba HorseaFrontpic
  	dba HorseaBackpic
  	dba SeadraFrontpic

@@ -206,6 +206,7 @@ EvolutionMoves::
    dw NO_MOVE      ; LANTURN
    dw NO_MOVE      ; TENTACOOL
    dw NO_MOVE      ; TENTACRUEL
+   dw NO_MOVE      ; TOXAPEX
    dw NO_MOVE      ; HORSEA
    dw NO_MOVE      ; SEADRA
    dw NO_MOVE      ; KINGDRA
