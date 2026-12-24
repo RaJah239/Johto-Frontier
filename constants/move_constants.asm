@@ -44,6 +44,7 @@
 	const CONFUSION
 	const COTTON_SPORE
 	const COUNTER
+	const COVET
 	const CRUNCH
 	const CURSE
 	const CUT

@@ -6186,3 +6186,31 @@ BattleAnim_CottonSpore:
 	anim_loop 5, .loop
 	anim_wait 96
 	anim_ret
+
+BattleAnim_Covet:
+	anim_1gfx BATTLE_ANIM_GFX_HEARTS
+	anim_battlergfx_2row
+	anim_bgeffect BATTLE_BG_EFFECT_BATTLEROBJ_1ROW, $0, $0, $0
+	anim_bgeffect BATTLE_BG_EFFECT_WOBBLE_MON, $0, $1, $0
+	anim_sound 0, 0, SFX_ATTRACT
+	anim_obj BATTLE_ANIM_OBJ_HEART_SMALL, 62, 80, $0
+	anim_wait 12
+	anim_sound 0, 0, SFX_ATTRACT
+	anim_obj BATTLE_ANIM_OBJ_HEART_SMALL, 42, 80, $0
+	anim_wait 12
+	anim_sound 0, 0, SFX_ATTRACT
+	anim_obj BATTLE_ANIM_OBJ_HEART_SMALL, 32, 80, $0
+	anim_wait 12
+	anim_sound 0, 0, SFX_ATTRACT
+	anim_obj BATTLE_ANIM_OBJ_HEART_SMALL, 54, 80, $0
+	anim_wait 32
+	anim_clearobjs
+	anim_incbgeffect BATTLE_BG_EFFECT_WOBBLE_MON
+	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, $0, $0
+	anim_wait 4
+	anim_bgeffect BATTLE_BG_EFFECT_BATTLEROBJ_1ROW, $0, $1, $0
+	anim_wait 4
+	anim_bgeffect BATTLE_BG_EFFECT_VIBRATE_MON, $0, $0, $0
+	anim_wait 32
+	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, $1, $0
+	anim_ret

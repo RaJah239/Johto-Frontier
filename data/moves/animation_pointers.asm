@@ -40,6 +40,7 @@ BattleAnimations::
 	dba BattleAnim_Confusion
 	dba BattleAnim_CottonSpore
 	dba BattleAnim_Counter
+	dba BattleAnim_Covet
 	dba BattleAnim_Crunch
 	dba BattleAnim_Curse
 	dba BattleAnim_Cut

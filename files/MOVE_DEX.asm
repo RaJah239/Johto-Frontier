@@ -204,6 +204,7 @@
 | Normal   | Baton Pass   | Other    |  ---  | ---  | 30 | Switches user, passing stat changes to replacement                   |
 | Normal   | Body Slam    | Physical |   85  | 100% | 15 | 30% chance to paralyze the target                                    |
 | Normal   | Boomburst    | Special  |  140  | 100% | 10 | No addional effect                                                   |
+| Normal   | Covet        | Physical |   60  | 100% | 25 | Steals the target's held item                                        |
 | Normal   | Defense Curl | Other    |  ---  | 100% | 30 | Raises user's Defense by 1 stage, doubles Rollout power              |
 | Normal   | Disable      | Other    |  ---  | 100% | 20 | Disables target's last used move                                     |
 | Normal   | Double-Edge  | Physical |  120  | 100% | 15 | User takes recoil damage                                             |

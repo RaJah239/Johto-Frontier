@@ -38,6 +38,7 @@ MoveNames::
 	li "Confusion"
 	li "Cotton Spore"
 	li "Counter"
+	li "Covet"
 	li "Crunch"
 	li "Curse"
 	li "Cut"

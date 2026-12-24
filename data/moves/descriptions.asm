@@ -42,6 +42,7 @@ MoveDescriptions::
 	dw ConfusionDescription
 	dw CottonSporeDescription
 	dw CounterDescription
+	dw CovetDescription
 	dw CrunchDescription
 	dw CurseDescription
 	dw CutDescription
@@ -725,6 +726,7 @@ SketchDescription:
 	db   "Copies the foe's"
 	line "move permanently.@"
 
+CovetDescription:
 PeckDescription:
 BugBiteDescription:
 	db   "Steals foe's item"

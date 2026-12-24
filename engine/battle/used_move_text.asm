@@ -52,6 +52,7 @@ MoveTable: ; every move, alphabetically by name
 	dw CONFUSION     ; Confusion
 	dw COTTON_SPORE  ; Cotton Spore
 	dw COUNTER       ; Counter
+	dw COVET         ; Covet
 	dw CRUNCH        ; Crunch
 	dw CURSE         ; Curse
 	dw CUT           ; Cut
