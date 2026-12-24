@@ -1,4 +1,4 @@
-	base_species PUPITAR ; 292
+	base_species PUPITAR ; 293
 
 	db  70,  84,  70,  51,  65,  70 ; 410 BST
 	evs  0,   2,   0,   0,   0,   0

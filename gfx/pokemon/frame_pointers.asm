@@ -244,6 +244,7 @@ FramesPointers:
 	dw CyclizarFrames
 	dw SkarmoryFrames
 	dw TorterraFrames
+	dw LitwickFrames
 	dw LampentFrames
 	dw ChandelureFrames
 	dw MimikyuFrames

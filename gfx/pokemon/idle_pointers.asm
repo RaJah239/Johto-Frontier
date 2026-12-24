@@ -244,6 +244,7 @@ AnimationIdlePointers:
 	dw CyclizarAnimationIdle
 	dw SkarmoryAnimationIdle
 	dw TorterraAnimationIdle
+	dw LitwickAnimationIdle
 	dw LampentAnimationIdle
 	dw ChandelureAnimationIdle
 	dw MimikyuAnimationIdle

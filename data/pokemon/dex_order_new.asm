@@ -246,6 +246,7 @@ NewPokedexOrder:
 	dw CYCLIZAR
 	dw SKARMORY
 	dw TORTERRA
+	dw LITWICK
 	dw LAMPENT
 	dw CHANDELURE
 	dw MIMIKYU

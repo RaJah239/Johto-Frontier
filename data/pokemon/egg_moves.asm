@@ -366,3 +366,8 @@ AxewEggMoves:
 	dw HARDEN
 	dw NIGHT_SLASH
 	dw -1 ; end
+
+LitwickEggMoves:
+	dw ACID
+	dw HAZE
+	dw -1 ; end

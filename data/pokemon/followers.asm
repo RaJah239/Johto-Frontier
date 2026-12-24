@@ -244,6 +244,7 @@ FollowerGraphics:
 	dba Follower_cyclizar
 	dba Follower_skarmory
 	dba Follower_torterra
+	dba Follower_litwick
 	dba Follower_lampent
 	dba Follower_chandelure
 	dba Follower_mimikyu

@@ -1153,3 +1153,7 @@ Follower_orthworm:: INCBIN "gfx/followers/orthworm_masked.2bpp.lz"
 SECTION "Follower lampent", ROMX
 Follower_lampent:: INCBIN "gfx/followers/lampent_masked.2bpp.lz"
 
+
+SECTION "Follower litwick", ROMX
+Follower_litwick:: INCBIN "gfx/followers/litwick_masked.2bpp.lz"
+

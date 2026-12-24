@@ -1890,3 +1890,18 @@ LampentEvosAttacks:
 	learnset 28, HEX
 	learnset 45, CURSE
 	db 0 ; no more level-up moves
+
+LitwickEvosAttacks:
+	evo EVOLVE_LEVEL, 41, LAMPENT
+	db 0 ; no more evolutions
+	learnset 1, EMBER
+	learnset 1, ASTONISH
+	learnset 7, FIRE_SPIN
+	learnset 10, CONFUSE_RAY
+	learnset 13, NIGHT_SHADE
+	learnset 16, WILL_O_WISP
+	learnset 24, DESTINY_BOND
+	learnset 28, HEX
+	learnset 43, CURSE
+	learnset 49, SHADOW_BALL
+	db 0 ; no more level-up moves

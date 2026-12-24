@@ -244,6 +244,7 @@ EvolutionMoves::
    dw NO_MOVE      ; CYCLIZAR
    dw NO_MOVE      ; SKARMORY
    dw NO_MOVE      ; TORTERRA
+   dw NO_MOVE      ; LITWICK
    dw NO_MOVE      ; LAMPENT
    dw NO_MOVE      ; CHANDELURE
    dw NO_MOVE      ; MIMIKYU

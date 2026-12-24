@@ -169,6 +169,7 @@ AlphabeticalPokedexOrder:
 	dw LEAFEON
 	dw LILEEP
 	dw LITTEN
+	dw LITWICK
 	dw LOPUNNY
 	dw LUCARIO
 	dw LUGIA

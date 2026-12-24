@@ -1189,3 +1189,8 @@ SECTION "Pics Lampent", ROMX
 LampentFrontpic:INCBIN "gfx/pokemon/lampent/front.animated.2bpp.lz"
 LampentBackpic:       INCBIN "gfx/pokemon/lampent/back.2bpp.lz"
 
+
+SECTION "Pics Litwick", ROMX
+LitwickFrontpic:INCBIN "gfx/pokemon/litwick/front.animated.2bpp.lz"
+LitwickBackpic:       INCBIN "gfx/pokemon/litwick/back.2bpp.lz"
+

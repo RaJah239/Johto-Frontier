@@ -250,6 +250,7 @@ PokemonCries::
 	mon_cry CRY_DUNSPARCE,    100,   280 ; CYCLIZAR SourApple
 	mon_cry CRY_AMPHAROS,    2217,   384 ; SKARMORY
 	mon_cry CRY_ENTEI,       $eee,  $270 ; TORTERRA SourApple
+	mon_cry CRY_WOOPER,  $030,  $0d0 ; LITWICK
 	mon_cry CRY_CLEFAIRY, -$02e,  $1dd ; LAMPENT
 	mon_cry CRY_ENTEI,       $078,  $4c0 ; CHANDELURE Ax6
 	mon_cry CRY_PICHU,       -100,   160 ; MIMIKYU SourApple

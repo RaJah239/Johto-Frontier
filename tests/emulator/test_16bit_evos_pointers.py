@@ -75,6 +75,7 @@ PORTED_EVOLUTIONS = [
     ("FRAXURE", "HAXORUS"),
     ("AXEW", "FRAXURE"),
     ("LAMPENT", "CHANDELURE"),
+    ("LITWICK", "LAMPENT"),
 ]
 
 

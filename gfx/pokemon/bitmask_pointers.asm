@@ -244,6 +244,7 @@ BitmasksPointers:
 	dw CyclizarBitmasks
 	dw SkarmoryBitmasks
 	dw TorterraBitmasks
+	dw LitwickBitmasks
 	dw LampentBitmasks
 	dw ChandelureBitmasks
 	dw MimikyuBitmasks
