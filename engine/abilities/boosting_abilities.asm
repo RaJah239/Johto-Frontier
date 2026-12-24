@@ -558,6 +558,7 @@ BallisticsMoves:
 	dw FLASH_CANNON
 	dw GUNK_SHOT
 	dw HYPER_BEAM
+	dw ICE_BALL
 	dw ICE_BEAM
 	dw PSYBEAM
 	dw ROCK_BLAST

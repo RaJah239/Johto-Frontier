@@ -118,6 +118,7 @@ BattleAnimations::
 	dba BattleAnim_HydroPump
 	dba BattleAnim_HyperBeam
 	dba BattleAnim_Hypnosis
+	dba BattleAnim_IceBall
 	dba BattleAnim_IceBeam
 	dba BattleAnim_IceFang
 	dba BattleAnim_IcePunch

@@ -120,6 +120,7 @@ MoveDescriptions::
 	dw HydroPumpDescription
 	dw HyperBeamDescription
 	dw HypnosisDescription
+	dw IceBallDescription
 	dw IceBeamDescription
 	dw IceFangDescription
 	dw IcePunchDescription
@@ -865,6 +866,7 @@ CharmDescription:
 	db   "Sharply lowers the"
 	line "foe's Attack.@"
 
+IceBallDescription:
 RolloutDescription:
 	db   "Attacks 5 turns"
 	line "with rising power.@"

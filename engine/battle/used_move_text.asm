@@ -130,6 +130,7 @@ MoveTable: ; every move, alphabetically by name
 	dw HYDRO_PUMP    ; Hydro Pump
 	dw HYPER_BEAM    ; Hyper Beam
 	dw HYPNOSIS      ; Hypnosis
+	dw ICE_BALL      ; Ice Ball
 	dw ICE_BEAM      ; Ice Beam
 	dw ICE_FANG      ; Ice Fang
 	dw ICE_PUNCH     ; Ice Punch

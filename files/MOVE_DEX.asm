@@ -190,6 +190,7 @@
 | Ice      | Blizzard     | Special  |  120  |  70% | 10 | 30% chance to frostbite the target                                   |
 | Ice      | Freeze-Dry   | Special  |   95  | 100% | 20 | 10% chance to frostbite the target                                   |
 | Ice      | Haze         | Other    |  ---  | ---  | 30 | Eliminates all stat changes                                          |
+| Ice      | Ice Ball     | Physical |   30  |  90% | 20 | Power increases with each hit; continues for 5 turns                 |
 | Ice      | Ice Beam     | Special  |   95  | 100% | 15 | 10% chance to frostbite the target                                   |
 | Ice      | Ice Fang     | Physical |   60  | 100% | 15 | 10% chance to flinch or frostbite                                    |
 | Ice      | Ice Punch    | Physical |   75  | 100% | 15 | 20% chance to frostbite the target                                   |

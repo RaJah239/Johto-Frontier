@@ -211,6 +211,7 @@ BattleAnimFrameData:
 	dw .Frameset_Berry               ; BATTLE_ANIM_FRAMESET_BERRY
 	dw .Frameset_AerialAce          ; BATTLE_ANIM_FRAMESET_AERIAL_ACE
 	dw .Frameset_Absorb             ; BATTLE_ANIM_FRAMESET_ABSORB
+	dw .Frameset_IceBall            ; BATTLE_ANIM_FRAMESET_ICE_BALL
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1456,4 +1457,8 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET_20, 8
 	oamframe BATTLE_ANIM_OAMSET_1F, 8
 	oamframe BATTLE_ANIM_OAMSET_1E, 8
+	oamend
+
+.Frameset_IceBall:
+	oamframe BATTLE_ANIM_OAMSET_F3, 8
 	oamend

@@ -116,6 +116,7 @@ MoveNames::
 	li "Hydro Pump"
 	li "Hyper Beam"
 	li "Hypnosis"
+	li "Ice Ball"
 	li "Ice Beam"
 	li "Ice Fang"
 	li "Ice Punch"

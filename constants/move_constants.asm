@@ -122,6 +122,7 @@
 	const HYDRO_PUMP
 	const HYPER_BEAM
 	const HYPNOSIS
+	const ICE_BALL
 	const ICE_BEAM
 	const ICE_FANG
 	const ICE_PUNCH
