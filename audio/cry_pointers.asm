@@ -72,4 +72,5 @@ Cries:
 	dba Cry_Shroomish
 	dba Cry_Breloom
 	dba Cry_Budew
+	dba Cry_Regirock
 	assert_table_length NUM_CRIES

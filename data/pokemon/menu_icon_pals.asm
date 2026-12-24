@@ -338,6 +338,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   PURPLE ; KYOGRE
 	icon_pals RED,    BROWN  ; GROUDON
 	icon_pals GREEN,  GRAY   ; RAYQUAZA
+	icon_pals RED,    BROWN  ; REGIROCK
 	icon_pals GRAY,   BLUE   ; UNOWN
 	icon_pals BROWN,  BLUE   ; NOWN
 	icon_pals BLUE,   RED    ; JIRACHI

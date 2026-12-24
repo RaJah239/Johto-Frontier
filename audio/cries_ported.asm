@@ -1,0 +1,328 @@
+; Cries ported from other repos (see tools/port_pokemon.py)
+
+Cry_Regirock:
+	channel_count 3
+	channel 5, Cry_Regirock_Ch5
+	channel 6, Cry_Regirock_Ch6
+	channel 8, Cry_Regirock_Ch8
+
+Cry_Regirock_Ch5:
+	duty_cycle 3
+	square_note 0, 13, 8, 1098
+	duty_cycle 1
+	square_note 0, 13, 8, 1055
+	duty_cycle 2
+	square_note 0, 13, 8, 1497
+	square_note 0, 13, 8, 1229
+	duty_cycle 1
+	square_note 0, 13, 8, 1229
+	duty_cycle 2
+	square_note 0, 13, 8, 1528
+	duty_cycle 0
+	square_note 0, 13, 8, 1524
+	duty_cycle 2
+	square_note 0, 13, 8, 1580
+	square_note 0, 13, 8, 1656
+	duty_cycle 0
+	square_note 0, 13, 8, 1555
+	duty_cycle 2
+	square_note 0, 13, 8, 1651
+	square_note 0, 13, 8, 1524
+	square_note 0, 13, 8, 410
+	duty_cycle 1
+	square_note 0, 13, 8, 488
+	duty_cycle 2
+	square_note 0, 13, 8, 1656
+	square_note 0, 13, 8, 1653
+	square_note 0, 13, 8, 1671
+	duty_cycle 1
+	square_note 0, 13, 8, 1229
+	square_note 0, 13, 8, 1197
+	square_note 0, 13, 8, 1239
+	duty_cycle 2
+	square_note 0, 13, 8, 1430
+	square_note 0, 13, 8, 1312
+	square_note 0, 13, 8, 410
+	square_note 0, 13, 8, 1286
+	duty_cycle 1
+	square_note 0, 13, 8, 1040
+	duty_cycle 2
+	square_note 0, 13, 8, 1393
+	duty_cycle 1
+	square_note 0, 13, 8, 1070
+	square_note 0, 12, 8, 1295
+	duty_cycle 0
+	square_note 0, 13, 8, 1641
+	square_note 0, 13, 8, 488
+	square_note 0, 10, 8, 410
+	duty_cycle 2
+	square_note 0, 13, 8, 488
+	duty_cycle 1
+	square_note 0, 13, 8, 524
+	duty_cycle 2
+	square_note 0, 13, 8, 1544
+	duty_cycle 1
+	square_note 0, 13, 8, 410
+	square_note 0, 13, 8, 1186
+	square_note 0, 13, 8, 410
+	duty_cycle 2
+	square_note 0, 13, 8, 1511
+	square_note 0, 13, 8, 1939
+	duty_cycle 1
+	square_note 0, 13, 8, 1162
+	duty_cycle 2
+	square_note 0, 13, 8, 1229
+	duty_cycle 1
+	square_note 0, 13, 8, 410
+	duty_cycle 2
+	square_note 0, 13, 8, 1605
+	duty_cycle 0
+	square_note 0, 13, 8, 1478
+	duty_cycle 2
+	square_note 0, 13, 8, 1605
+	square_note 0, 13, 8, 1943
+	square_note 0, 13, 8, 1620
+	duty_cycle 1
+	square_note 0, 13, 8, 1112
+	duty_cycle 0
+	square_note 0, 13, 8, 1125
+	square_note 0, 13, 8, 1084
+	duty_cycle 3
+	square_note 0, 13, 8, 410
+	duty_cycle 2
+	square_note 0, 13, 8, 1358
+	square_note 0, 11, 8, 1351
+	square_note 0, 13, 8, 1336
+	square_note 0, 13, 8, 1268
+	square_note 0, 13, 8, 1138
+	duty_cycle 1
+	square_note 0, 13, 8, 410
+	duty_cycle 2
+	square_note 0, 13, 8, 410
+	square_note 0, 13, 8, 450
+	duty_cycle 1
+	square_note 0, 13, 8, 410
+	square_note 0, 12, 8, 410
+	duty_cycle 2
+	square_note 0, 12, 8, 1268
+	duty_cycle 1
+	square_note 0, 11, 8, 856
+	duty_cycle 2
+	square_note 0, 9, 8, 1186
+	duty_cycle 0
+	square_note 0, 6, 8, 1393
+	duty_cycle 3
+	square_note 0, 6, 8, 956
+	duty_cycle 1
+	square_note 0, 10, 8, 1424
+	duty_cycle 2
+	square_note 0, 11, 8, 1586
+	square_note 0, 7, 8, 1590
+	duty_cycle 0
+	square_note 0, 10, 8, 1162
+	duty_cycle 2
+	square_note 0, 5, 8, 592
+	duty_cycle 1
+	square_note 0, 4, 8, 974
+	square_note 0, 7, 8, 524
+	duty_cycle 2
+	square_note 0, 5, 8, 1790
+	duty_cycle 1
+	square_note 0, 5, 8, 1794
+	duty_cycle 2
+	square_note 0, 4, 8, 1793
+	duty_cycle 0
+	square_note 0, 5, 8, 737
+	duty_cycle 2
+	square_note 0, 10, 8, 488
+	square_note 0, 6, 8, 488
+	square_note 0, 8, 8, 410
+	square_note 0, 7, 8, 488
+	duty_cycle 3
+	square_note 0, 6, 8, 1150
+	duty_cycle 2
+	square_note 0, 6, 8, 1112
+	square_note 0, 5, 8, 1412
+	square_note 0, 4, 8, 1229
+	duty_cycle 1
+	square_note 0, 2, 8, 683
+.loop
+	square_note 0, 0, 8, 0
+	sound_loop 4, .loop
+	sound_ret
+
+Cry_Regirock_Ch6:
+	duty_cycle 2
+	square_note 0, 6, 8, 1418
+	square_note 0, 6, 8, 1493
+	square_note 0, 7, 8, 1555
+	square_note 0, 8, 8, 1515
+	square_note 0, 6, 8, 1463
+	square_note 0, 0, 8, 0
+	square_note 0, 6, 8, 1458
+	duty_cycle 3
+	square_note 0, 6, 8, 1528
+	duty_cycle 2
+	square_note 0, 7, 8, 1452
+	square_note 0, 6, 8, 1605
+	duty_cycle 0
+	square_note 0, 8, 8, 1336
+	duty_cycle 2
+	square_note 0, 6, 8, 1458
+	square_note 0, 8, 8, 1441
+	square_note 0, 5, 8, 1555
+	square_note 0, 6, 8, 1473
+	duty_cycle 3
+	square_note 0, 6, 8, 1483
+	square_note 0, 6, 8, 1502
+	duty_cycle 2
+	square_note 0, 8, 8, 1674
+	square_note 0, 7, 8, 1658
+	duty_cycle 0
+	square_note 0, 6, 8, 1676
+	square_note 0, 6, 8, 1596
+	duty_cycle 2
+	square_note 0, 7, 8, 1611
+	square_note 0, 7, 8, 1599
+	duty_cycle 0
+	square_note 0, 6, 8, 1617
+	duty_cycle 3
+	square_note 0, 6, 8, 1478
+	duty_cycle 2
+	square_note 0, 6, 8, 1286
+	square_note 0, 7, 8, 1502
+	square_note 0, 5, 8, 1399
+	square_note 0, 6, 8, 1320
+	duty_cycle 0
+	square_note 0, 6, 8, 1638
+	square_note 0, 6, 8, 1665
+	duty_cycle 2
+	square_note 0, 5, 8, 1563
+	square_note 0, 6, 8, 1566
+	duty_cycle 3
+	square_note 0, 6, 8, 1844
+	duty_cycle 2
+	square_note 0, 7, 8, 1943
+	square_note 0, 5, 8, 1943
+	square_note 0, 5, 8, 1933
+	square_note 0, 6, 8, 1929
+	square_note 0, 7, 8, 1928
+	square_note 0, 7, 8, 1940
+	square_note 0, 0, 8, 0
+	square_note 0, 6, 8, 1931
+	square_note 0, 5, 8, 1931
+	square_note 0, 7, 8, 1943
+	square_note 0, 5, 8, 1931
+	square_note 0, 6, 8, 1932
+	duty_cycle 0
+	square_note 0, 6, 8, 1809
+	square_note 0, 0, 8, 0
+	duty_cycle 3
+	square_note 0, 6, 8, 1804
+	duty_cycle 2
+	square_note 0, 6, 8, 1802
+	square_note 0, 7, 8, 1800
+	duty_cycle 3
+	square_note 0, 7, 8, 1447
+	square_note 0, 6, 8, 1441
+	square_note 0, 6, 8, 1430
+	duty_cycle 2
+	square_note 0, 6, 8, 1379
+	square_note 0, 6, 8, 1286
+	square_note 0, 0, 8, 0
+	square_note 0, 0, 8, 0
+	square_note 0, 4, 8, 1583
+	duty_cycle 0
+	square_note 0, 5, 8, 1515
+	duty_cycle 2
+	square_note 0, 6, 8, 1351
+	square_note 0, 0, 8, 0
+	square_note 0, 6, 8, 1286
+	duty_cycle 3
+	square_note 0, 4, 8, 1452
+	duty_cycle 2
+	square_note 0, 3, 8, 1473
+	duty_cycle 3
+	square_note 0, 3, 8, 1586
+	duty_cycle 1
+	square_note 0, 5, 8, 1614
+	duty_cycle 2
+	square_note 0, 6, 8, 1631
+	duty_cycle 0
+	square_note 0, 3, 8, 1678
+	duty_cycle 2
+	square_note 0, 6, 8, 1559
+	square_note 0, 2, 8, 1816
+	duty_cycle 3
+	square_note 0, 2, 8, 1831
+	square_note 0, 4, 8, 1827
+	duty_cycle 2
+	square_note 0, 2, 8, 1833
+	square_note 0, 2, 8, 1830
+	square_note 0, 2, 8, 1835
+	square_note 0, 3, 8, 1791
+.loop
+	square_note 0, 0, 8, 0
+	sound_loop 4, .loop
+	square_note 0, 2, 8, 1779
+	duty_cycle 1
+	square_note 0, 2, 8, 1776
+	duty_cycle 2
+	square_note 0, 2, 8, 1929
+	square_note 0, 2, 8, 1932
+	square_note 0, 1, 8, 1929
+.loop2
+	square_note 0, 0, 8, 0
+	sound_loop 4, .loop2
+	sound_ret
+
+Cry_Regirock_Ch8:
+.loop
+	noise_note 0, 1, 8, 75
+	sound_loop 12, .loop
+.loop2
+	noise_note 0, 0, 8, 75
+	sound_loop 7, .loop2
+.loop3
+	noise_note 0, 1, 8, 75
+	sound_loop 11, .loop3
+	noise_note 0, 0, 8, 75
+.loop4
+	noise_note 0, 0, 8, 75
+	noise_note 0, 1, 8, 75
+	sound_loop 2, .loop4
+.loop5
+	noise_note 0, 0, 8, 75
+	sound_loop 6, .loop5
+.loop6
+	noise_note 0, 1, 8, 75
+	sound_loop 3, .loop6
+	noise_note 0, 2, 8, 75
+	noise_note 0, 1, 8, 75
+.loop7
+	noise_note 0, 0, 8, 75
+	sound_loop 3, .loop7
+	noise_note 0, 1, 8, 75
+.loop8
+	noise_note 0, 0, 8, 75
+	sound_loop 3, .loop8
+.loop9
+	noise_note 0, 1, 8, 75
+	sound_loop 9, .loop9
+	noise_note 0, 2, 8, 75
+.loop10
+	noise_note 0, 1, 8, 75
+	sound_loop 7, .loop10
+	noise_note 0, 0, 8, 75
+	noise_note 0, 1, 8, 75
+.loop11
+	noise_note 0, 0, 8, 75
+	sound_loop 8, .loop11
+.loop12
+	noise_note 0, 1, 8, 75
+	noise_note 0, 0, 8, 75
+	sound_loop 2, .loop12
+.loop13
+	noise_note 0, 0, 8, 75
+	sound_loop 5, .loop13
+	sound_ret

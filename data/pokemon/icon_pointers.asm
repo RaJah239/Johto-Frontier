@@ -332,6 +332,7 @@ IconPointers:
 	dw KyogreIcon
 	dw GroudonIcon
 	dw RayquazaIcon
+	dw RegirockIcon
 	dw UnownIcon
 	dw NownIcon
 	dw JirachiIcon

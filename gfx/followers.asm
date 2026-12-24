@@ -1097,3 +1097,7 @@ Follower_sneasel_h:: INCBIN "gfx/followers/sneasel_h_masked.2bpp.lz"
 SECTION "Follower budew", ROMX
 Follower_budew:: INCBIN "gfx/followers/budew_masked.2bpp.lz"
 
+
+SECTION "Follower regirock", ROMX
+Follower_regirock:: INCBIN "gfx/followers/regirock_masked.2bpp.lz"
+

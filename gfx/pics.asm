@@ -1119,3 +1119,8 @@ SECTION "Pics Budew", ROMX
 BudewFrontpic:INCBIN "gfx/pokemon/budew/front.animated.2bpp.lz"
 BudewBackpic:         INCBIN "gfx/pokemon/budew/back.2bpp.lz"
 
+
+SECTION "Pics Regirock", ROMX
+RegirockFrontpic:INCBIN "gfx/pokemon/regirock/front.animated.2bpp.lz"
+RegirockBackpic:      INCBIN "gfx/pokemon/regirock/back.2bpp.lz"
+

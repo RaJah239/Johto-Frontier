@@ -337,6 +337,7 @@ Footprints:
  INCBIN "gfx/footprints/kyogre.1bpp" ; KYOGRE
  INCBIN "gfx/footprints/groudon.1bpp" ; GROUDON
  INCBIN "gfx/footprints/rayquaza.1bpp" ; RAYQUAZA
+ INCBIN "gfx/footprints/regirock.1bpp" ; REGIROCK
  INCBIN "gfx/footprints/blank.1bpp" ; UNOWN
  INCBIN "gfx/footprints/blank.1bpp" ; NOWN 
  INCBIN "gfx/footprints/jirachi.1bpp"

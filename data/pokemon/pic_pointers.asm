@@ -664,6 +664,8 @@ PokemonPicPointers::
 	dba GroudonBackpic
 	dba RayquazaFrontpic
 	dba RayquazaBackpic
+	dba RegirockFrontpic
+	dba RegirockBackpic
 	dbw -1, -1
 	dbw -1, -1
  	dba NownFrontpic

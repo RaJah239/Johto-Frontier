@@ -327,6 +327,7 @@ FollowerGraphics:
 	dba Follower_kyogre
 	dba Follower_groudon
 	dba Follower_rayquaza
+	dba Follower_regirock
 	dba Follower_unown_a
 	dba Follower_nown
 	dba Follower_jirachi

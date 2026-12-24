@@ -329,6 +329,7 @@ NewPokedexOrder:
 	dw KYOGRE
 	dw GROUDON
 	dw RAYQUAZA
+	dw REGIROCK
 	dw UNOWN
 	dw NOWN
 	dw JIRACHI

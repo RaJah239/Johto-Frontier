@@ -1710,3 +1710,14 @@ BudewEvosAttacks:
 	learnset 13, MEGA_DRAIN
 	learnset 16, SLEEP_POWDER
 	db 0 ; no more level-up moves
+
+RegirockEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, EXPLOSION
+	learnset 1, STOMP
+	learnset 7, ROCK_THROW
+	learnset 19, BULLDOZE
+	learnset 25, CURSE
+	learnset 31, ANCIENTPOWER
+	learnset 43, STONE_EDGE
+	db 0 ; no more level-up moves

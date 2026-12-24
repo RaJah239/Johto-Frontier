@@ -327,6 +327,7 @@ AnimationPointers:
 	dw KyogreAnimation
 	dw GroudonAnimation
 	dw RayquazaAnimation
+	dw RegirockAnimation
 	dw UnownAnimation
 	dw NownAnimation
 	dw JirachiAnimation
