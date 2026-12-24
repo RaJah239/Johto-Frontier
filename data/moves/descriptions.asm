@@ -62,6 +62,7 @@ MoveDescriptions::
 	dw DizzyPunchDescription
 	dw DoubleEdgeDescription
 	dw DoubleTeamDescription
+	dw DracoMeteorDescription
 	dw DragonClawDescription
 	dw DragonDanceDescription
 	dw DragonPulseDescription
@@ -1137,6 +1138,7 @@ SuperpowerDescription:
 	line "Attack & Defense.@"
 
 LeafStormDescription:
+DracoMeteorDescription:
 OverheatDescription:
 	db   "Sharply lowers the"
 	line "user's Spcl.Atk.@"

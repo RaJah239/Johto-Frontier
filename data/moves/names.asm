@@ -58,6 +58,7 @@ MoveNames::
 	li "Dizzy Punch"
 	li "Double-Edge"
 	li "Double Team"
+	li "Draco Meteor"
 	li "Dragon Claw"
 	li "Dragon Dance"
 	li "Dragon Pulse"

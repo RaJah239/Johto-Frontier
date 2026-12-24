@@ -72,6 +72,7 @@ MoveTable: ; every move, alphabetically by name
 	dw DIZZY_PUNCH   ; Dizzy Punch
 	dw DOUBLE_EDGE   ; Double-Edge
 	dw DOUBLE_TEAM   ; Double Team
+	dw DRACO_METEOR  ; Draco Meteor
 	dw DRAGON_CLAW   ; Dragon Claw
 	dw DRAGON_DANCE  ; Dragon Dance
 	dw DRAGON_PULSE  ; Dragon Pulse

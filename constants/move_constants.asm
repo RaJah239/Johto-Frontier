@@ -64,6 +64,7 @@
 	const DIZZY_PUNCH
 	const DOUBLE_EDGE
 	const DOUBLE_TEAM
+	const DRACO_METEOR
 	const DRAGON_CLAW
 	const DRAGON_DANCE
 	const DRAGON_PULSE

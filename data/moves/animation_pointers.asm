@@ -60,6 +60,7 @@ BattleAnimations::
 	dba BattleAnim_DizzyPunch
 	dba BattleAnim_DoubleEdge
 	dba BattleAnim_DoubleTeam
+	dba BattleAnim_DracoMeteor
 	dba BattleAnim_DragonClaw
 	dba BattleAnim_DragonDance
 	dba BattleAnim_DragonPulse

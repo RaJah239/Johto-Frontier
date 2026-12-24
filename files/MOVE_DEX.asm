@@ -42,6 +42,7 @@
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 |   Type   |     Name     | Category | Power | Acc  | PP | Description                                                          |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
+| Dragon   | Draco Meteor | Special  |  140  |  90% |  5 | Sharply lowers user's Sp. Atk by 2 stages                            |
 | Dragon   | Dragon Breath| Special  |   60  | 100% | 20 | 30% chance to paralyze the target                                    |
 | Dragon   | Dragon Claw  | Physical |   95  | 100% | 15 | No addional effect                                                   |
 | Dragon   | Dragon Dance | Other    |  ---  | ---  | 20 | Raises user's Attack and Speed by 1 stage                            |
