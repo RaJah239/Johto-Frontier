@@ -243,6 +243,7 @@ MoveDescriptions::
 	dw SludgeBombDescription
 	dw SmokescreenDescription
 	dw SnowDescription
+	dw SnoreDescription
 	dw SoftboiledDescription
 	dw SolarbeamDescription
 	dw SparkDescription
@@ -1113,3 +1114,7 @@ SelfdestructDescription:
 DualChopDescription:
 	db   "Hits the foe"
 	line "twice in a row.@"
+
+SnoreDescription:
+	db   "Only usable while"
+	line "asleep. May flinch@"

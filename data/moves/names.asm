@@ -238,6 +238,7 @@ MoveNames::
 	li "Sludge"
 	li "Sludge Bomb"
 	li "Smokescreen"
+	li "Snore"
 	li "Snow"
 	li "Softboiled"
 	li "Solarbeam"

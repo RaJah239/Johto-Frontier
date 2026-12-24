@@ -279,6 +279,7 @@
 | Normal   | Slash        | Physical |   70  | 100% | 20 | High critical hit ratio                                              |
 | Normal   | Sleep Talk   | Other    |  ---  | ---  | 15 | Uses a random move while asleep                                      |
 | Normal   | Smokescreen  | Other    |  ---  | 100% | 20 | Lowers target's Accuracy by 1 stage                                  |
+| Normal   | Snore        | Special  |   50  | 100% | 15 | Only usable while asleep; 30% chance to make the target flinch       |
 | Normal   | Softboiled   | Other    |  ---  | ---  | 10 | Restores 50% of user's max HP                                        |
 | Normal   | Spike Cannon | Physical |   20  | 100% | 15 | Hits 2-5 times in one turn                                           |
 | Normal   | Splash       | Other    |  ---  | ---  | 30 | Has no effect                                                        |

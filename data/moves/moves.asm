@@ -255,6 +255,7 @@ Moves::
 	move SLUDGE,       EFFECT_POISON_HIT,         65, POISON,        SPECIAL,  100, 20,  30
 	move SLUDGE_BOMB,  EFFECT_POISON_HIT,         95, POISON,        SPECIAL,  100, 15,  30
 	move SMOKESCREEN,  EFFECT_ACCURACY_DOWN,       0, NORMAL,        STATUS,   100, 20,   0
+	move SNORE,        EFFECT_SNORE,              50, NORMAL,        SPECIAL,  100, 15,  30
 	move SNOW,         EFFECT_SNOW,                0, ICE,           STATUS,   100,  5,   0
 	move SOFTBOILED,   EFFECT_HEAL,                0, NORMAL,        STATUS,   100, 10,   0
 	move SOLARBEAM,    EFFECT_SOLARBEAM,         140, GRASS,         SPECIAL,  100, 10,  10

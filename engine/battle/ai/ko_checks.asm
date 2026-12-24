@@ -31,6 +31,8 @@ AI_AdjustDamage::
 	jr z, .facade
 	cp EFFECT_ACROBATICS
 	jr z, .acrobatics
+	cp EFFECT_SNORE
+	jr z, .snore
 	cp EFFECT_AVALANCHE
 	jr nz, .done
 ; Avalanche doubles after taking a hit. Respect the player's when the enemy
@@ -57,6 +59,15 @@ AI_AdjustDamage::
 
 .acrobatics
 	farcall BattleCommand_Acrobatics
+	jr .done
+
+.snore
+; Snore fails unless its user sleeps through this turn
+	ld a, BATTLE_VARS_STATUS
+	call GetBattleVar
+	and SLP_MASK
+	cp 2
+	jr c, .immune
 	jr .done
 
 .immune

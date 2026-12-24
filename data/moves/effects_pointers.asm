@@ -161,4 +161,5 @@ MoveEffectsPointers:
 	dw HitAndSwitch
 	dw MysticDance
 	dw KingsShield
+	dw SnoreEffect
 	assert_table_length NUM_MOVE_EFFECTS

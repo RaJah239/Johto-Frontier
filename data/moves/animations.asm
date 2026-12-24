@@ -6931,3 +6931,16 @@ BattleAnim_Revenge:
 	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $14, $2, $0
 	anim_wait 32
 	anim_ret
+
+BattleAnim_Snore:
+	anim_2gfx BATTLE_ANIM_GFX_STATUS, BATTLE_ANIM_GFX_NOISE
+	anim_obj BATTLE_ANIM_OBJ_ASLEEP, 64, 80, $0
+	anim_wait 32
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $60, $2, $0
+	anim_sound 0, 0, SFX_SNORE
+.loop
+	anim_call BattleAnimSub_Sound
+	anim_wait 16
+	anim_loop 2, .loop
+	anim_wait 8
+	anim_ret

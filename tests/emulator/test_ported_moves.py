@@ -79,6 +79,17 @@ def test_dual_chop_hits_twice(town_state):
         assert hp(game, "wEnemyMonHP") < before
 
 
+@pytest.mark.parametrize("sleep, hurts", [(0, False), (3, True)])
+def test_snore_works_only_while_asleep(town_state, sleep, hurts):
+    with Game() as game:
+        begin(game, town_state, moves=("SNORE",))
+        game.write("wBattleMonStatus", bytes((sleep,)))
+        game.write("wPartyMon1Status", bytes((sleep,)))
+        before = hp(game, "wEnemyMonHP")
+        take_turn(game)
+        assert (hp(game, "wEnemyMonHP") < before) == hurts
+
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

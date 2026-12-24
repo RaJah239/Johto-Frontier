@@ -102,6 +102,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_ENCORE,           AI_Smart_Encore
 	dbw EFFECT_PAIN_SPLIT,       AI_Smart_PainSplit
 	dbw EFFECT_SLEEP_TALK,       AI_Smart_SleepTalk
+	dbw EFFECT_SNORE,            AI_Smart_Snore
 	dbw EFFECT_DESTINY_BOND,     AI_Smart_DestinyBond
 	dbw EFFECT_FLAIL,            AI_Smart_Flail
 	dbw EFFECT_SPITE,            AI_Smart_Spite
@@ -2861,6 +2862,18 @@ endr
 	inc [hl]
 	inc [hl]
 	inc [hl]
+	ret
+
+AI_Smart_Snore:
+; Encourage this move while the enemy is fast asleep: it's its only way to
+; hit back (AI_Redundant drops it otherwise).
+	ld a, [wEnemyMonStatus]
+	and SLP_MASK
+	cp 2
+	ret c
+	dec [hl]
+	dec [hl]
+	dec [hl]
 	ret
 
 AI_Smart_Spite:

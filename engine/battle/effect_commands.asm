@@ -187,9 +187,11 @@ BattleCommand_CheckTurn:
 	call StdBattleTextbox
 
 .skip_fast_asleep_text
-	; Sleep Talk bypass sleep.
+	; Sleep Talk and Snore bypass sleep.
 	ld a, [wCurPlayerMove]
 	cpmove SLEEP_TALK
+	jr z, .not_asleep
+	cpmove SNORE
 	jr z, .not_asleep
 
 	call CantMove
@@ -439,9 +441,11 @@ CheckEnemyTurn:
 	jr .not_asleep
 
 .fast_asleep
-	; Sleep Talk bypass sleep.
+	; Sleep Talk and Snore bypass sleep.
 	ld a, [wCurEnemyMove]
 	cpmove SLEEP_TALK
+	jr z, .not_asleep
+	cpmove SNORE
 	jr z, .not_asleep
 	call CantMove
 	jmp EndTurn

@@ -240,6 +240,7 @@ BattleAnimations::
 	dba BattleAnim_Sludge
 	dba BattleAnim_SludgeBomb
 	dba BattleAnim_Smokescreen
+	dba BattleAnim_Snore
 	dba BattleAnim_Snow
 	dba BattleAnim_Softboiled
 	dba BattleAnim_Solarbeam

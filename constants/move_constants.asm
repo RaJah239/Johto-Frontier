@@ -244,6 +244,7 @@
 	const SLUDGE
 	const SLUDGE_BOMB
 	const SMOKESCREEN
+	const SNORE
 	const SNOW
 	const SOFTBOILED
 	const SOLARBEAM

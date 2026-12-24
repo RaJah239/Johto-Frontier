@@ -28,6 +28,7 @@ AI_Redundant:
 	dbw EFFECT_DISABLE,      .Disable
 	dbw EFFECT_ENCORE,       .Encore
 	dbw EFFECT_SLEEP_TALK,   .SleepTalk
+	dbw EFFECT_SNORE,        .Snore
 	dbw EFFECT_MEAN_LOOK,    .MeanLook
 	dbw EFFECT_SPIKES,       .Spikes
 	dbw EFFECT_FORESIGHT,    .Foresight
@@ -113,9 +114,16 @@ AI_Redundant:
 	bit SUBSTATUS_ENCORED, a
 	ret
 
+.Snore:
+; it fails unless the enemy sleeps through this turn
+	ld a, [wEnemyMonStatus]
+	and SLP_MASK & ~1 ; z if awake or waking up now
+	jr .sleep_check
+
 .SleepTalk:
 	ld a, [wEnemyMonStatus]
 	and SLP_MASK
+.sleep_check
 	jr z, .Redundant
 	jr .NotRedundant
 

@@ -305,6 +305,16 @@ def test_sheer_force_boosts_only_secondary_effects(battle, effect, boosted):
     assert bool(battle.gb.register_file.F & 0x10) == boosted
 
 
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_ai_counts_snore_only_through_sleep(battle, side):
+    level_fifty(battle)
+    status = ("wBattleMonStatus", "wEnemyMonStatus")[side]
+    damage = []
+    for sleep in (0, 1, 2):
+        battle.write(status, bytes((sleep,)))
+        damage.append(estimate(battle, side, "SNORE"))
+    assert damage[0] == damage[1] == 0 < damage[2]
+
 
 def surefire_abilities():
     text = (ROOT / "engine/battle/effect_commands_far.asm").read_text(encoding="utf-8")
