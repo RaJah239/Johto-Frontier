@@ -299,6 +299,7 @@ AnimationIdlePointers:
 	dw ZweilousAnimationIdle
 	dw HydreigonAnimationIdle
 	dw GoodraAnimationIdle
+	dw DreepyAnimationIdle
 	dw DrakloakAnimationIdle
 	dw DragapultAnimationIdle
 	dw BaxcaliburAnimationIdle

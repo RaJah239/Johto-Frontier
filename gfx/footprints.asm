@@ -309,6 +309,7 @@ Footprints:
  INCBIN "gfx/footprints/zweilous.1bpp" ; ZWEILOUS
  INCBIN "gfx/footprints/hydreigon.1bpp" ; HYDREIGON
  INCBIN "gfx/footprints/goodra.1bpp" ; GOODRA
+ INCBIN "gfx/footprints/dreepy.1bpp" ; DREEPY
  INCBIN "gfx/footprints/drakloak.1bpp" ; DRAKLOAK
  INCBIN "gfx/footprints/dragapult.1bpp" ; DRAGAPULT
  INCBIN "gfx/footprints/baxcalibur.1bpp" ; BAXCALIBUR

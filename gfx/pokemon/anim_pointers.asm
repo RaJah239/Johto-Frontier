@@ -299,6 +299,7 @@ AnimationPointers:
 	dw ZweilousAnimation
 	dw HydreigonAnimation
 	dw GoodraAnimation
+	dw DreepyAnimation
 	dw DrakloakAnimation
 	dw DragapultAnimation
 	dw BaxcaliburAnimation

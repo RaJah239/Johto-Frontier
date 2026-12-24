@@ -1164,3 +1164,8 @@ SECTION "Pics Drakloak", ROMX
 DrakloakFrontpic:INCBIN "gfx/pokemon/drakloak/front.animated.2bpp.lz"
 DrakloakBackpic:      INCBIN "gfx/pokemon/drakloak/back.2bpp.lz"
 
+
+SECTION "Pics Dreepy", ROMX
+DreepyFrontpic:INCBIN "gfx/pokemon/dreepy/front.animated.2bpp.lz"
+DreepyBackpic:        INCBIN "gfx/pokemon/dreepy/back.2bpp.lz"
+

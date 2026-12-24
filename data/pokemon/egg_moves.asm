@@ -352,3 +352,9 @@ DeinoEggMoves:
 	dw EARTH_POWER
 	dw SCREECH
 	dw -1 ; end
+
+DreepyEggMoves:
+	dw CONFUSE_RAY
+	dw DISABLE
+	dw SUCKER_PUNCH
+	dw -1 ; end

@@ -71,6 +71,7 @@ PORTED_EVOLUTIONS = [
     ("ZWEILOUS", "HYDREIGON"),
     ("DEINO", "ZWEILOUS"),
     ("DRAKLOAK", "DRAGAPULT"),
+    ("DREEPY", "DRAKLOAK"),
 ]
 
 

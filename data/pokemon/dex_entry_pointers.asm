@@ -300,6 +300,7 @@ PokedexDataPointerTable:
 	dba ZweilousPokedexEntry
  	dba HydreigonPokedexEntry
  	dba GoodraPokedexEntry
+	dba DreepyPokedexEntry
 	dba DrakloakPokedexEntry
  	dba DragapultPokedexEntry
  	dba BaxcaliburPokedexEntry

@@ -303,6 +303,7 @@ PokemonNames::
 	db "Zweilous@@"
 	db "Hydreigon@"
 	db "Goodra@@@@"
+	db "Dreepy@@@@"
 	db "Drakloak@@"
 	db "Dragapult@"
 	db "Baxcalibur"

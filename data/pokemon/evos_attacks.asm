@@ -1821,3 +1821,12 @@ DrakloakEvosAttacks:
 	learnset 36, U_TURN
 	learnset 42, DRAGON_DANCE
 	db 0 ; no more level-up moves
+
+DreepyEvosAttacks:
+	evo EVOLVE_LEVEL, 40, DRAKLOAK
+	db 0 ; no more evolutions
+	learnset 1, ASTONISH
+	learnset 1, DRAGON_RAGE
+	learnset 1, QUICK_ATTACK
+	learnset 1, BITE
+	db 0 ; no more level-up moves

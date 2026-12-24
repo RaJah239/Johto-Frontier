@@ -310,6 +310,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   GREEN  ; ZWEILOUS
 	icon_pals PURPLE, PINK   ; HYDREIGON
 	icon_pals PURPLE, GREEN  ; GOODRA
+	icon_pals GREEN,  BLUE   ; DREEPY
 	icon_pals RED,    BLUE   ; DRAKLOAK
 	icon_pals PURPLE, PINK   ; DRAGAPULT
 	icon_pals BLUE,   PURPLE ; BAXCALIBUR

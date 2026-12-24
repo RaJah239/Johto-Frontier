@@ -77,6 +77,7 @@ AlphabeticalPokedexOrder:
 	dw DRAKLOAK
 	dw DRAPION
 	dw DRATINI
+	dw DREEPY
 	dw DRILBUR
 	dw DROWZEE
 	dw DUGTRIO_A

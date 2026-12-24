@@ -299,6 +299,7 @@ EvolutionMoves::
    dw NO_MOVE      ; ZWEILOUS
    dw NO_MOVE      ; HYDREIGON
    dw NO_MOVE      ; GOODRA
+   dw NO_MOVE      ; DREEPY
    dw DRAGON_PULSE ; DRAKLOAK
    dw NO_MOVE      ; DRAGAPULT
    dw NO_MOVE      ; BAXCALIBUR

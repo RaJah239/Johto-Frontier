@@ -311,6 +311,7 @@ MiniIconPointers:
 	mini_gfx ZweilousIcon
 	mini_gfx HydreigonIcon
 	mini_gfx GoodraIcon
+	mini_gfx DreepyIcon
 	mini_gfx DrakloakIcon
 	mini_gfx DragapultIcon
 	mini_gfx BaxcaliburIcon
@@ -652,6 +653,7 @@ MiniMaskPointers:
 	mini_gfx LarvitarMiniMask
 	mini_gfx PupitarMiniMask
 	mini_gfx TyranitarMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
