@@ -6133,7 +6133,7 @@ BattleAnim_AquaTail:
 	anim_wait 1
 	anim_call BattleAnim_TargetObj_1Row
 	anim_2gfx BATTLE_ANIM_GFX_HIT, BATTLE_ANIM_GFX_SAND
-	anim_bgeffect BATTLE_BG_EFFECT_WATER, $0, $1, $0
+	anim_bgeffect BATTLE_BG_EFFECT_WOBBLE_MON, $0, $1, $0
 	anim_wait 16
 	anim_sound 0, 1, SFX_BUBBLEBEAM
 	anim_obj BATTLE_ANIM_OBJ_AQUA_TAIL, 104, 60, $0
@@ -6156,7 +6156,7 @@ BattleAnim_AquaTail:
 	anim_sound 0, 1, SFX_MEGA_KICK
 	anim_obj BATTLE_ANIM_OBJ_HIT_BIG_YFIX, 136, 48, $0
 	anim_wait 16
-	anim_incbgeffect BATTLE_BG_EFFECT_WATER
+	anim_incbgeffect BATTLE_BG_EFFECT_WOBBLE_MON
 	anim_jump BattleAnim_ShowMon_0
 
 BattleAnim_BlazeKick:
