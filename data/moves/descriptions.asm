@@ -7,6 +7,7 @@ MoveDescriptions::
 	dw AbsorbDescription
 	dw AcidDescription
 	dw AcrobaticsDescription
+	dw AerialAceDescription
 	dw AeroblastDescription
 	dw AgilityDescription
 	dw AirSlashDescription
@@ -644,6 +645,7 @@ FireBlastDescription:
 
 DisarmVoiceDescription:
 AuraSphereDescription:
+AerialAceDescription:
 SwiftDescription:
 	db   "An attack that"
 	line "never misses.@"

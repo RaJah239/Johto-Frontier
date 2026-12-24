@@ -17,6 +17,7 @@ MoveTable: ; every move, alphabetically by name
 	dw ABSORB        ; Absorb
 	dw ACID          ; Acid
 	dw ACROBATICS    ; Acrobatics
+	dw AERIAL_ACE    ; Aerial Ace
 	dw AEROBLAST     ; Aeroblast
 	dw AGILITY       ; Agility
 	dw AIR_SLASH     ; Air Slash

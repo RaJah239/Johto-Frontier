@@ -209,6 +209,7 @@ BattleAnimFrameData:
 	dw .Frameset_DropletL            ; BATTLE_ANIM_FRAMESET_DROPLET_L
 	dw .Frameset_MidGlowShrinking    ; BATTLE_ANIM_FRAMESET_MID_GLOW_SHRINKING
 	dw .Frameset_Berry               ; BATTLE_ANIM_FRAMESET_BERRY
+	dw .Frameset_AerialAce          ; BATTLE_ANIM_FRAMESET_AERIAL_ACE
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1432,4 +1433,20 @@ BattleAnimFrameData:
 
 .Frameset_RedStar:
 	oamframe BATTLE_ANIM_OAMSET_14, 30
+	oamdelete
+
+.Frameset_AerialAce:
+	oamframe BATTLE_ANIM_OAMSET_4B,  1, OAM_X_FLIP, OAM_Y_FLIP
+	oamframe BATTLE_ANIM_OAMSET_4C,  1, OAM_X_FLIP, OAM_Y_FLIP
+	oamframe BATTLE_ANIM_OAMSET_4D,  1, OAM_X_FLIP, OAM_Y_FLIP
+	oamframe BATTLE_ANIM_OAMSET_4F,  1, OAM_X_FLIP, OAM_Y_FLIP
+	oamframe BATTLE_ANIM_OAMSET_50,  1, OAM_X_FLIP, OAM_Y_FLIP
+	oamframe BATTLE_ANIM_OAMSET_51,  1, OAM_X_FLIP, OAM_Y_FLIP
+	oamframe BATTLE_ANIM_OAMSET_52,  2, OAM_X_FLIP, OAM_Y_FLIP
+	oamwait 2
+	oamframe BATTLE_ANIM_OAMSET_52,  2, OAM_X_FLIP, OAM_Y_FLIP
+	oamwait 2
+	oamframe BATTLE_ANIM_OAMSET_52,  2, OAM_X_FLIP, OAM_Y_FLIP
+	oamwait 2
+	oamframe BATTLE_ANIM_OAMSET_52,  2, OAM_X_FLIP, OAM_Y_FLIP
 	oamdelete

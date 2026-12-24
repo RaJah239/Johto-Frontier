@@ -3,6 +3,7 @@ MoveNames::
 	li "Absorb"
 	li "Acid"
 	li "Acrobatics"
+	li "Aerial Ace"
 	li "Aeroblast"
 	li "Agility"
 	li "Air Slash"

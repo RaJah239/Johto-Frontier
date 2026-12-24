@@ -540,6 +540,7 @@ PunchingMoves:
 	dw -1 ; end
 
 SharpMoves:
+	dw AERIAL_ACE
 	dw CUT
 	dw DRAGON_CLAW
 	dw LEAF_BLADE

@@ -5,6 +5,7 @@ BattleAnimations::
 	dba BattleAnim_Absorb
 	dba BattleAnim_Acid
 	dba BattleAnim_Acrobatics
+	dba BattleAnim_AerialAce
 	dba BattleAnim_Aeroblast
 	dba BattleAnim_Agility
 	dba BattleAnim_AirSlash

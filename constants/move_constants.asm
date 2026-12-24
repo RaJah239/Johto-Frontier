@@ -9,6 +9,7 @@
 	const ABSORB
 	const ACID
 	const ACROBATICS
+	const AERIAL_ACE
 	const AEROBLAST
 	const AGILITY
 	const AIR_SLASH

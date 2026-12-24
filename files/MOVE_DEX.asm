@@ -111,6 +111,7 @@
 |   Type   |     Name     | Category | Power | Acc  | PP | Description                                                          |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 | Flying   | Acrobatics   | Physical |   55  | 100% | 15 | Damage doubles if user has no item equipped                          |
+| Flying   | Aerial Ace   | Physical |   60  | ---  | 20 | This move does not check accuracy                                    |
 | Flying   | Aeroblast    | Special  |   95  |  95% | 15 | High critical hit ratio & user recovers 50% of the damage dealt      |
 | Flying   | Air Slash    | Special  |   80  | 100% | 15 | 30% chance to make the target flinch                                 |
 | Flying   | Defog        | Other    |  ---  | 100% | 15 | Clears entry hazards and screens                                     |

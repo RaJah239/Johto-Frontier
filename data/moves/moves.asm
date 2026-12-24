@@ -20,6 +20,7 @@ Moves::
 	move ABSORB,       EFFECT_LEECH_HIT,          40, GRASS,         SPECIAL,  100, 30,   0
 	move ACID,         EFFECT_BURN_HIT,           40, POISON,        SPECIAL,  100, 30,  20
 	move ACROBATICS,   EFFECT_ACROBATICS,         55, FLYING,        PHYSICAL, 100, 15,   0
+	move AERIAL_ACE,   EFFECT_ALWAYS_HIT,         60, FLYING,        PHYSICAL, 100, 20,   0
 	move AEROBLAST,    EFFECT_LEECH_HIT,          95, FLYING,        SPECIAL,   95, 15,   0
 	move AGILITY,      EFFECT_SPEED_UP_2,          0, NORMAL,        STATUS,   100, 30,   0
 	move AIR_SLASH,    EFFECT_FLINCH_HIT,         80, FLYING,        SPECIAL,  100, 15,  30
