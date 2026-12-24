@@ -85,6 +85,7 @@ PORTED_EVOLUTIONS = [
     ("SOLOSIS", "DUOSION"),
     ("BOLDORE", "GIGALITH"),
     ("ROGGENROLA", "BOLDORE"),
+    ("HAPPINY", "CHANSEY"),
 ]
 
 

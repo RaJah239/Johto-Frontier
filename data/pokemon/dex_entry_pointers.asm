@@ -286,6 +286,7 @@ PokedexDataPointerTable:
  	dba AegislashPokedexEntry
  	dba MisdreavusPokedexEntry
  	dba MismagiusPokedexEntry
+	dba HappinyPokedexEntry
  	dba ChanseyPokedexEntry
  	dba BlisseyPokedexEntry
 	dba RowletPokedexEntry

@@ -285,6 +285,7 @@ BitmasksPointers:
 	dw AegislashBitmasks
 	dw MisdreavusBitmasks
 	dw MismagiusBitmasks
+	dw HappinyBitmasks
 	dw ChanseyBitmasks
 	dw BlisseyBitmasks
 	dw RowletBitmasks

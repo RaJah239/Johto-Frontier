@@ -138,6 +138,7 @@ AlphabeticalPokedexOrder:
 	dw GROVYLE
 	dw GROWLITHE_H
 	dw GYARADOS
+	dw HAPPINY
 	dw HAUNTER
 	dw HAXORUS
 	dw HERACROSS

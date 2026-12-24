@@ -2116,3 +2116,13 @@ RoggenrolaEvosAttacks:
 	learnset 36, STONE_EDGE
 	learnset 40, EXPLOSION
 	db 0 ; no more level-up moves
+
+HappinyEvosAttacks:
+	evo EVOLVE_LEVEL, 16, CHANSEY
+	db 0 ; no more evolutions
+	learnset 1, SPLASH
+	learnset 4, DEFENSE_CURL
+	learnset 12, DISARM_VOICE
+	learnset 16, SAFEGUARD
+	learnset 20, CHARM
+	db 0 ; no more level-up moves

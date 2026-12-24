@@ -287,6 +287,7 @@ NewPokedexOrder:
 	dw AEGISLASH
 	dw MISDREAVUS
 	dw MISMAGIUS
+	dw HAPPINY
 	dw CHANSEY
 	dw BLISSEY
 	dw ROWLET

@@ -422,3 +422,9 @@ SolosisEggMoves:
 	dw CONFUSE_RAY
 	dw NIGHT_SHADE
 	dw -1 ; end
+
+HappinyEggMoves:
+	dw METRONOME
+	dw HEAL_BELL
+	dw SEISMIC_TOSS
+	dw -1 ; end

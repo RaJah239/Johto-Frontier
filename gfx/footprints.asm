@@ -295,6 +295,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; AEGISLASH
  INCBIN "gfx/footprints/blank.1bpp" ; MISDREAVUS
  INCBIN "gfx/footprints/blank.1bpp" ; MISMAGIUS
+ INCBIN "gfx/footprints/happiny.1bpp" ; HAPPINY
  INCBIN "gfx/footprints/chansey.1bpp"  
  INCBIN "gfx/footprints/blissey.1bpp" 
  INCBIN "gfx/footprints/rowlet.1bpp" ; ROWLET

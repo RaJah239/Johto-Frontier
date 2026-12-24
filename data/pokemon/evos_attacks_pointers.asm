@@ -287,6 +287,7 @@ EvosAttacksPointers::
 	dw AegislashEvosAttacks
 	dw MisdreavusEvosAttacks
 	dw MismagiusEvosAttacks
+	dw HappinyEvosAttacks
 	dw ChanseyEvosAttacks
 	dw BlisseyEvosAttacks
 	dw RowletEvosAttacks

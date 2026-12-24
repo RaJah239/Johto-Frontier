@@ -1,6 +1,6 @@
 Frames3: ; used only for BANK(Frames3)
 
-; 116 mons with eggs last
+; 117 mons with eggs last
 SneaselFrames:    INCLUDE "gfx/pokemon/sneasel/frames.asm"
 WeavileFrames:    INCLUDE "gfx/pokemon/weavile/frames.asm"
 SneaselHFrames:   INCLUDE "gfx/pokemon/sneasel_h/frames.asm"
@@ -39,6 +39,7 @@ AggronFrames:     INCLUDE "gfx/pokemon/aggron/frames.asm"
 AegislashFrames:  INCLUDE "gfx/pokemon/aegislash/frames.asm"
 MisdreavusFrames: INCLUDE "gfx/pokemon/misdreavus/frames.asm"
 MismagiusFrames:  INCLUDE "gfx/pokemon/mismagius/frames.asm"
+HappinyFrames:    INCLUDE "gfx/pokemon/happiny/frames.asm"
 ChanseyFrames:    INCLUDE "gfx/pokemon/chansey/frames.asm"
 BlisseyFrames:    INCLUDE "gfx/pokemon/blissey/frames.asm"
 RowletFrames:     INCLUDE "gfx/pokemon/rowlet/frames.asm"

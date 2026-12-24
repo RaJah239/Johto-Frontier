@@ -296,6 +296,7 @@ MonMenuIconPals:
 	icon_pals PURPLE, RED    ; AEGISLASH
 	icon_pals PURPLE, BROWN  ; MISDREAVUS
 	icon_pals PURPLE, BROWN  ; MISMAGIUS
+	icon_pals PINK,   PURPLE ; HAPPINY
 	icon_pals PINK,   GREEN  ; CHANSEY
 	icon_pals RED,    PINK   ; BLISSEY
 	icon_pals GREEN,  BLUE   ; ROWLET

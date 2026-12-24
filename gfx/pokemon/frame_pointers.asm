@@ -285,6 +285,7 @@ FramesPointers:
 	dw AegislashFrames
 	dw MisdreavusFrames
 	dw MismagiusFrames
+	dw HappinyFrames
 	dw ChanseyFrames
 	dw BlisseyFrames
 	dw RowletFrames

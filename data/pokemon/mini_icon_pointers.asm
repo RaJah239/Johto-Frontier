@@ -297,6 +297,7 @@ MiniIconPointers:
 	mini_gfx AegislashIcon
 	mini_gfx MisdreavusMini
 	mini_gfx MismagiusMini
+	mini_gfx HappinyIcon
 	mini_gfx ChanseyMini
 	mini_gfx BlisseyMini
 	mini_gfx RowletIcon
@@ -668,6 +669,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx MisdreavusMiniMask
 	mini_gfx MismagiusMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx ChanseyMiniMask
 	mini_gfx BlisseyMiniMask
 	mini_gfx BlankMiniMask

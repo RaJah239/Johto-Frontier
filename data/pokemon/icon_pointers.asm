@@ -290,6 +290,7 @@ IconPointers:
 	dw AegislashIcon
 	dw MisdreavusIcon
 	dw MismagiusIcon
+	dw HappinyIcon
 	dw ChanseyIcon
 	dw BlisseyIcon
 	dw RowletIcon

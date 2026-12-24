@@ -285,6 +285,7 @@ EvolutionMoves::
    dw NO_MOVE      ; AEGISLASH
    dw NO_MOVE      ; MISDREAVUS
    dw NO_MOVE      ; MISMAGIUS
+   dw NO_MOVE      ; HAPPINY
    dw NO_MOVE      ; CHANSEY
    dw NO_MOVE      ; BLISSEY
    dw NO_MOVE      ; ROWLET

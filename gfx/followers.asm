@@ -1213,3 +1213,7 @@ Follower_boldore:: INCBIN "gfx/followers/boldore_masked.2bpp.lz"
 SECTION "Follower roggenrola", ROMX
 Follower_roggenrola:: INCBIN "gfx/followers/roggenrola_masked.2bpp.lz"
 
+
+SECTION "Follower happiny", ROMX
+Follower_happiny:: INCBIN "gfx/followers/happiny_masked.2bpp.lz"
+

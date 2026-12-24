@@ -1264,3 +1264,8 @@ SECTION "Pics Roggenrola", ROMX
 RoggenrolaFrontpic:INCBIN "gfx/pokemon/roggenrola/front.animated.2bpp.lz"
 RoggenrolaBackpic:    INCBIN "gfx/pokemon/roggenrola/back.2bpp.lz"
 
+
+SECTION "Pics Happiny", ROMX
+HappinyFrontpic:INCBIN "gfx/pokemon/happiny/front.animated.2bpp.lz"
+HappinyBackpic:       INCBIN "gfx/pokemon/happiny/back.2bpp.lz"
+

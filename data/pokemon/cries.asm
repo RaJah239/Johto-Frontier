@@ -291,6 +291,7 @@ PokemonCries::
 	mon_cry CRY_WEEDLE,      $2fe,   $51 ; AEGISLASH
 	mon_cry CRY_HOOTHOOT,     304,   232 ; MISDREAVUS
 	mon_cry CRY_HOOTHOOT,    $1b4,  $1e8 ; MISMAGIUS
+	mon_cry CRY_PIDGEOTTO,  $000,  $0a0 ; HAPPINY
 	mon_cry CRY_PIDGEOTTO,     10,   320 ; CHANSEY
 	mon_cry CRY_SLOWKING,     659,   320 ; BLISSEY
 	mon_cry CRY_BULBASAUR,   238,   129 ; ROWLET

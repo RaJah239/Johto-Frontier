@@ -580,6 +580,8 @@ PokemonPicPointers::
  	dba MisdreavusBackpic
  	dba MismagiusFrontpic
  	dba MismagiusBackpic
+	dba HappinyFrontpic
+	dba HappinyBackpic
  	dba ChanseyFrontpic
  	dba ChanseyBackpic
  	dba BlisseyFrontpic

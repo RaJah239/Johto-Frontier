@@ -285,6 +285,7 @@ FollowerGraphics:
 	dba Follower_aegislash
 	dba Follower_misdreavus
 	dba Follower_mismagius
+	dba Follower_happiny
 	dba Follower_chansey
 	dba Follower_blissey
 	dba Follower_rowlet

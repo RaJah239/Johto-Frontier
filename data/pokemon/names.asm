@@ -289,6 +289,7 @@ PokemonNames::
 	db "Aegislash@"
 	db "Misdreavus"
 	db "Mismagius@"
+	db "Happiny@@@"
 	db "Chansey@@@"
 	db "Blissey@@@"
 	db "Rowlet@@@@"

@@ -285,6 +285,7 @@ AnimationPointers:
 	dw AegislashAnimation
 	dw MisdreavusAnimation
 	dw MismagiusAnimation
+	dw HappinyAnimation
 	dw ChanseyAnimation
 	dw BlisseyAnimation
 	dw RowletAnimation

@@ -285,6 +285,7 @@ AnimationIdlePointers:
 	dw AegislashAnimationIdle
 	dw MisdreavusAnimationIdle
 	dw MismagiusAnimationIdle
+	dw HappinyAnimationIdle
 	dw ChanseyAnimationIdle
 	dw BlisseyAnimationIdle
 	dw RowletAnimationIdle
