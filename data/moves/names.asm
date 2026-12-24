@@ -156,6 +156,7 @@ MoveNames::
 	li "Mirror Shot"
 	li "Mist"
 	li "Moonblast"
+	li "Mud Shot"
 	li "Mud-Slap"
 	li "Mystic Dance"
 	li "Nasty Plot"

@@ -162,6 +162,7 @@
 	const MIRROR_SHOT
 	const MIST
 	const MOONBLAST
+	const MUD_SHOT
 	const MUD_SLAP
 	const MYSTIC_DANCE
 	const NASTY_PLOT

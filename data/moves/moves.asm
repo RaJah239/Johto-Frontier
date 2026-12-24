@@ -173,6 +173,7 @@ Moves::
 	move MIRROR_SHOT,  EFFECT_ACCURACY_DOWN_HIT,  60, STEEL,         SPECIAL,  100, 20,  10
 	move MIST,         EFFECT_MIST,                0, ICE,           STATUS,   100, 30,   0
 	move MOONBLAST,    EFFECT_SP_ATK_DOWN_HIT,    95, FAIRY,         SPECIAL,  100, 15,  30
+	move MUD_SHOT,     EFFECT_SPEED_DOWN_HIT,     55, GROUND,        SPECIAL,   95, 15, 100
 	move MUD_SLAP,     EFFECT_ACCURACY_DOWN_HIT,  40, GROUND,        SPECIAL,  100, 30,  10
 	move MYSTIC_DANCE, EFFECT_MYSTIC_DANCE,        0, FAIRY,         STATUS,   100, 20,   0
 	move NASTY_PLOT,   EFFECT_SP_ATK_UP_2,         0, DARK,          STATUS,   100, 20,   0

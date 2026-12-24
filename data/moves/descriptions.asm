@@ -160,6 +160,7 @@ MoveDescriptions::
 	dw MirrorShotDescription
 	dw MistDescription
 	dw MoonblastDescription
+	dw MudShotDescription
 	dw MudSlapDescription
 	dw MysticDanceDescription
 	dw NastyPlotDescription
@@ -825,6 +826,7 @@ PerishSongDescription:
 	db   "Both user and foe"
 	line "faint in 3 turns.@"
 
+MudShotDescription:
 PounceDescription:
 RockTombDescription:
 BulldozeDescription:

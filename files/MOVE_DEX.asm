@@ -178,6 +178,7 @@
 | Ground   | Dig          | Physical |   90  | 100% | 15 | User digs underground on turn 1, attacks on turn 2                   |
 | Ground   | Earth Power  | Special  |   90  | 100% | 15 | 10% chance to drop target's Sp. Def by 1 stage                       |
 | Ground   | Earthquake   | Physical |  100  | 100% | 15 | Double power vs burrowed foes                                        |
+| Ground   | Mud Shot     | Special  |   55  |  95% | 15 | 100% chance to drop target's Speed by 1 stage                        |
 | Ground   | Mud-Slap     | Special  |   40  | 100% | 30 | 10% chance to lower target's Accuracy                                |
 | Ground   | Sand Tomb    | Physical |   40  |  95% | 20 | Traps target for 4-5 turns                                           |
 | Ground   | Spikes       | Other    |  ---  | 100% | 20 | Sets up entry hazard that damages switching Pokémon                  |

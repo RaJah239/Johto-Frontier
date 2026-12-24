@@ -158,6 +158,7 @@ BattleAnimations::
 	dba BattleAnim_MirrorShot
 	dba BattleAnim_Mist
 	dba BattleAnim_Moonblast
+	dba BattleAnim_MudShot
 	dba BattleAnim_MudSlap
 	dba BattleAnim_MysticDance
 	dba BattleAnim_NastyPlot

@@ -6503,3 +6503,19 @@ BattleAnim_MetalSound:
 	anim_loop 3, .loop
 	anim_wait 62
 	anim_ret
+
+BattleAnim_MudShot:
+	anim_1gfx BATTLE_ANIM_GFX_POISON
+.loop
+	anim_sound 6, 2, SFX_BUBBLEBEAM
+	anim_obj BATTLE_ANIM_OBJ_MUD_SHOT_2, 64, 92, $4
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_MUD_SHOT_2, 64, 92, $4
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_MUD_SPLASH, 136, 56, $5c
+	anim_obj BATTLE_ANIM_OBJ_MUD_SPLASH, 136, 56, $e8
+	anim_obj BATTLE_ANIM_OBJ_MUD_SPLASH, 136, 56, $d0
+	anim_obj BATTLE_ANIM_OBJ_MUD_SPLASH, 136, 56, $50
+	anim_loop 8, .loop
+	anim_wait 16
+	anim_ret
