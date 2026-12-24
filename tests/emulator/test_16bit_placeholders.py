@@ -248,6 +248,12 @@ def test_placeholder_move_is_used(game, slot):
     if move_data(index)[0]:  # a damaging move: wait for the hit
         game.until(lambda: int.from_bytes(game.read_raw("wEnemyMonHP", 2), "big") < hp,
                    limit=5000, button="a")
+    if move_names()[index - 1] == "Transform":
+        # a real move took this index over: Transform clears the last move and
+        # gives the copied moves their own PP, so check that it transformed
+        transformed = 1 << 3  # SUBSTATUS_TRANSFORMED
+        game.until(lambda: game.read_raw("wPlayerSubStatus5")[0] & transformed, limit=5000, button="a")
+        return
     assert game.move_index(game.read_raw("wLastPlayerMove")[0]) == index
     assert game.read_raw("wBattleMonPP")[0] & 0x3F == pp - 1
 
