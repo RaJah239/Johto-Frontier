@@ -19,10 +19,15 @@ TreeMons::
 	assert_table_length NUM_TREEMON_SETS
 
 RockSmashMons::
- 	; broke off from the above table, for nayru's pokedex
- 	table_width 2, RockSmashMons
- 	dw TreeMonSet_Rock
- 	assert_table_length NUM_ROCKSMASH_SETS
+; entries correspond to ROCKSMASH_SET_* constants
+	table_width 2, RockSmashMons
+	dw RockSmashSet_Cave
+	dw RockSmashSet_Ruins
+	dw RockSmashSet_Coast
+	dw RockSmashSet_Mountain
+	dw RockSmashSet_Cliff
+	dw RockSmashSet_Glacier
+	assert_table_length NUM_ROCKSMASH_SETS
 
 ; One table per set; every tree in a mapped area can hold a Pokemon.
 ; Structure:
@@ -113,10 +118,61 @@ TreeMonSet_Summit:
 	treemon  2, URSALUNA,   40
 	db -1
 
-; Rock smash sets
- ; can have as many entries as you want as long as the % adds up to 100
- ; feel free to add new rock smash sets
-TreeMonSet_Rock:
-	treemon 90, HERACROSS,  15
-	treemon 10, SHUCKLE,    15
+; Rock Smash sets: same structure; every rock in a mapped area can hold a Pokemon.
+
+RockSmashSet_Cave:
+	treemon 25, DRILBUR,    20
+	treemon 20, ONIX,       20
+	treemon 20, ARON,       20
+	treemon 15, DIGLETT_A,  21
+	treemon 10, SABLEYE,    22
+	treemon 10, SHUCKLE,    22
+	db -1
+
+RockSmashSet_Ruins:
+	treemon 25, MAGBY,       21
+	treemon 25, HOUNDOUR,    21
+	treemon 20, DUSKULL,     21
+	treemon 10, MISDREAVUS,  22
+	treemon 10, SABLEYE,     22
+	treemon 10, GROWLITHE_H, 23
+	db -1
+
+RockSmashSet_Coast:
+	treemon 30, SHUCKLE,    25
+	treemon 25, CORSOLA,    25
+	treemon 20, MACHOP,     25
+	treemon 10, HERACROSS,  27
+	treemon 10, OMANYTE,    26
+	treemon  5, SKARMORY,   28
+	db -1
+
+RockSmashSet_Mountain:
+	treemon 25, MACHOP,     25
+	treemon 20, ONIX,       26
+	treemon 15, PHANPY,     25
+	treemon 15, BALTOY,     26
+	treemon 10, MACHOKE,    28
+	treemon 10, LAIRON,     28
+	treemon  5, LARVITAR,   27
+	db -1
+
+RockSmashSet_Cliff:
+	treemon 25, RHYHORN,    28
+	treemon 20, ONIX,       29
+	treemon 15, LAIRON,     29
+	treemon 15, LILEEP,     28
+	treemon 10, OMANYTE,    28
+	treemon 10, SHUCKLE,    30
+	treemon  5, AERODACTYL, 32
+	db -1
+
+RockSmashSet_Glacier:
+	treemon 25, SWINUB,       31
+	treemon 20, SNORUNT,      31
+	treemon 15, SNEASEL,      32
+	treemon 15, PILOSWINE,    33
+	treemon 10, VULPIX_A,     31
+	treemon 10, PUPITAR,      33
+	treemon  5, CRABOMINABLE, 34
 	db -1

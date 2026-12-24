@@ -40,8 +40,10 @@ TreeMonMaps::
 	db -1
 
 RockMonMaps::
-	treemon_map CIANWOOD_CITY,             TREEMON_SET_ROCK
-	treemon_map ROUTE_12,                  TREEMON_SET_ROCK
-	treemon_map DARK_CAVE_VIOLET_ENTRANCE, TREEMON_SET_ROCK
-	treemon_map SLOWPOKE_WELL_B1F,         TREEMON_SET_ROCK
+	treemon_map DARK_CAVE_VIOLET_ENTRANCE, ROCKSMASH_SET_CAVE
+	treemon_map BURNED_TOWER_1F,           ROCKSMASH_SET_RUINS
+	treemon_map CIANWOOD_CITY,             ROCKSMASH_SET_COAST
+	treemon_map MT_MORTAR_SQUARE,          ROCKSMASH_SET_MOUNTAIN
+	treemon_map ROUTE_12,                  ROCKSMASH_SET_CLIFF
+	treemon_map ICE_PATH_B3F,              ROCKSMASH_SET_GLACIER
 	db -1

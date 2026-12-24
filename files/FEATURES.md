@@ -66,6 +66,7 @@
 - Name Rater and Move Deleter's menu loops to party after use
 - With the Angler Pro mod equipped, every fishing rod gets 100% bites
 - With the Tree Shaker mod equipped, every Headbutt tree in a tree area holds a Pokémon (70% without it)
+- Every smashable rock in a rock area holds a Pokémon 70% of the time, from a set matching its area
 - Allow fishing while surfing
 - Headbutting trees, smashing rocks and fishing may yield items if a Pokémon is encountered or not
 - Slot Machines payout adjusted

@@ -375,11 +375,19 @@ DEF NUM_TREEMON_SETS EQU const_value
 ; % chance that a headbutted tree holds a Pokemon
 DEF TREEMON_ENCOUNTER_CHANCE EQU 70
 
-; rock smash groups, for Nayru's pokedex
- ; const TREEMON_SET_ROCK is originally within NUM_TREEMON_SETS
- 	const_def
- 	const TREEMON_SET_ROCK
+; rock smash sets
+; RockSmashMons indexes (see data/wild/treemons.asm)
+	const_def
+	const ROCKSMASH_SET_CAVE     ; Dark Cave
+	const ROCKSMASH_SET_RUINS    ; Burned Tower
+	const ROCKSMASH_SET_COAST    ; Cianwood
+	const ROCKSMASH_SET_MOUNTAIN ; Mt. Mortar
+	const ROCKSMASH_SET_CLIFF    ; Route 12
+	const ROCKSMASH_SET_GLACIER  ; Ice Path
 DEF NUM_ROCKSMASH_SETS EQU const_value
+
+; % chance that a smashed rock holds a Pokemon
+DEF ROCKSMASH_ENCOUNTER_CHANCE EQU 70
 
 ; ChangeHappiness arguments (see data/events/happiness_changes.asm)
 	const_def 1

@@ -42,26 +42,17 @@ RockMonEncounter:
 
 	ld hl, RockMonMaps
 	call GetTreeMonSet
-	jr nc, .no_battle
+	ret nc
 
 	call GetRockMons
-	jr nc, .no_battle
+	ret nc
 
-	; 40% chance of an encounter
-	ld a, 10
+	ld a, 100
 	call RandomRange
-	cp 4
-	jr nc, .no_battle
+	cp ROCKSMASH_ENCOUNTER_CHANCE
+	ret nc
 
-	call SelectTreeMon
-	ret c
-
-
-.no_battle
-	xor a
-	ret
-
-	db $05 ; ????
+	jmp SelectTreeMon
 
 GetTreeMonSet:
 ; Return carry and treemon set in a
@@ -128,28 +119,28 @@ GetTreeMons:
 INCLUDE "data/wild/treemons.asm"
 
 GetRockMons:
- ; Return the address of TreeMon table a in hl.
- ; Return nc if table a doesn't exist.
- 	
- 	cp NUM_ROCKSMASH_SETS
- 	jr nc, .quit
- 
- 	ld e, a
- 	ld d, 0
- 	ld hl, RockSmashMons
- 	add hl, de
- 	add hl, de
- 
- 	ld a, [hli]
- 	ld h, [hl]
- 	ld l, a
- 
- 	scf
- 	ret
- 
- .quit
- 	xor a
- 	ret
+; Return the address of RockSmashMons table a in hl.
+; Return nc if table a doesn't exist.
+
+	cp NUM_ROCKSMASH_SETS
+	jr nc, .quit
+
+	ld e, a
+	ld d, 0
+	ld hl, RockSmashMons
+	add hl, de
+	add hl, de
+
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+
+	scf
+	ret
+
+.quit
+	xor a
+	ret
 
 SelectTreeMon:
 ; Read a TreeMons table and pick one monster at random.

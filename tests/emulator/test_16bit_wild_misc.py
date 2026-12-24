@@ -206,6 +206,86 @@ def test_dex_check_trees(game, name):
     assert found == present, name
 
 
+NUM_ROCKSMASH_SETS = 6
+
+
+def rock_sets(game):
+    """[(list address, entries)] for every Rock Smash set."""
+    mem = game.gb.memory
+    bank, table = game.symbol("RockSmashMons")
+    sets = []
+    for i in range(NUM_ROCKSMASH_SETS):
+        start = word(mem, bank, table + 2 * i)
+        sets.append((start, tree_list(game, start)[0]))
+    return sets
+
+
+def rock_maps(game):
+    """[(group, number, set)] for every RockMonMaps entry."""
+    mem = game.gb.memory
+    bank, p = game.symbol("RockMonMaps")
+    out = []
+    while mem[bank, p] != 0xFF:
+        out.append((mem[bank, p], mem[bank, p + 1], mem[bank, p + 2]))
+        p += 3
+    return out
+
+
+def test_rock_sets_are_valid_and_distinct(game):
+    sets = rock_sets(game)
+    assert len({start for start, _ in sets}) == NUM_ROCKSMASH_SETS
+    pools = set()
+    for start, entries in sets:
+        assert sum(c for c, _, _ in entries) == 100, hex(start)
+        for _, species, level in entries:
+            assert 1 <= species <= len(SPECIES) and 1 <= level <= 100
+        pools.add(frozenset(sp for _, sp, _ in entries))
+    assert len(pools) == NUM_ROCKSMASH_SETS
+
+
+def test_rock_maps_cover_every_rock_map(game):
+    maps = rock_maps(game)
+    assert len({(g, n) for g, n, _ in maps}) == len(maps)
+    assert {s for _, _, s in maps} == set(range(NUM_ROCKSMASH_SETS))
+    assert len(maps) == 6  # every map with a smashable rock
+
+
+@pytest.mark.parametrize("index", range(NUM_ROCKSMASH_SETS))
+def test_rock_encounter_on_mapped_map(game, index):
+    """Every rock in a mapped area uses the flat chance and picks from its set."""
+    group, number, rock_set = rock_maps(game)[index]
+    _, entries = rock_sets(game)[rock_set]
+    allowed = {(sp, lvl) for _, sp, lvl in entries}
+    state = {"wMapGroup": [group], "wMapNumber": [number]}
+    hits = 0
+    for _ in range(60):
+        regs = game.call("RockMonEncounter", writes=state, reads=PICKED)
+        species, level = regs["wTempWildMonSpecies"][0], regs["wCurPartyLevel"][0]
+        if species:
+            hits += 1
+            assert regs["carry"] and (species, level) in allowed
+        else:
+            assert level == 0 and not regs["carry"]
+    assert 25 <= hits <= 55  # ROCKSMASH_ENCOUNTER_CHANCE is 70%
+
+
+def test_rock_encounter_off_map_never_battles(game):
+    mapped = {(g, n) for g, n, _ in rock_maps(game)}
+    group, number = next((g, n) for g in range(1, 30) for n in range(1, 30) if (g, n) not in mapped)
+    for _ in range(10):
+        regs = game.call("RockMonEncounter", writes={"wMapGroup": [group], "wMapNumber": [number]},
+                         reads=PICKED)
+        assert regs["wTempWildMonSpecies"][0] == 0 and not regs["carry"]
+
+
+@pytest.mark.parametrize("name", ["DRILBUR", "PUPITAR", "AERODACTYL", "HOOTHOOT", "MEWTWO"])
+def test_dex_check_rocksmash(game, name):
+    species = SPECIES[name]
+    present = any(sp == species for _, entries in rock_sets(game) for _, sp, _ in entries)
+    found = game.call("Dex_Check_rocksmash", writes={"wCurSpecies": [species]})["A"] == 0
+    assert found == present, name
+
+
 def contest_mons(game):
     mem = game.gb.memory
     bank, p = game.symbol("ContestMons")

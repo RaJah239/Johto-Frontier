@@ -18,7 +18,7 @@ Pokedex_DetailedArea_Trees:
 	; using wPokedexStatus/TreeMonMaps entry index, calculate ptr
 .map_loop	
 ; RockMonMaps::
-; 	treemon_map CIANWOOD_CITY,             TREEMON_SET_ROCK
+; 	treemon_map CIANWOOD_CITY,             ROCKSMASH_SET_COAST
 	ld hl, TreeMonMaps
 	ld bc, 3 ; bytes per entry in TreeMonMaps, two for map group& and ID, and one for tree set
 	ld a, [wPokedexStatus]; TreeMonMaps entry index
@@ -105,7 +105,7 @@ AnyRemaining_trees:
 	; given map index in wPokedexStatus, return 0 if species match, else 1
 .map_loop	
 ; RockMonMaps::
-; 	treemon_map CIANWOOD_CITY,             TREEMON_SET_ROCK
+; 	treemon_map CIANWOOD_CITY,             ROCKSMASH_SET_COAST
 	ld hl, TreeMonMaps
 	ld bc, 3 ; bytes per entry in TreeMonMaps, two for map group& and ID, and one for rocksmash set
 	ld a, [wPokedexStatus]; TreeMonMaps entry index
@@ -231,7 +231,7 @@ Pokedex_DetailedArea_rocksmash:
 	; using wPokedexStatus/RockMonMaps entry index, calculate ptr
 .map_loop	
 ; RockMonMaps::
-; 	treemon_map CIANWOOD_CITY,             TREEMON_SET_ROCK
+; 	treemon_map CIANWOOD_CITY,             ROCKSMASH_SET_COAST
 	ld hl, RockMonMaps
 	ld bc, 3 ; bytes per entry in RockMonMaps, two for map group& and ID, and one for rocksmash set
 	ld a, [wPokedexStatus]; RockMonMaps entry index
@@ -319,7 +319,7 @@ AnyRemaining_RockSmash:
 	; given map index in wPokedexStatus, return 0 if species match, else 1
 .map_loop	
 ; RockMonMaps::
-; 	treemon_map CIANWOOD_CITY,             TREEMON_SET_ROCK
+; 	treemon_map CIANWOOD_CITY,             ROCKSMASH_SET_COAST
 	ld hl, RockMonMaps
 	ld bc, 3 ; bytes per entry in RockMonMaps, two for map group& and ID, and one for rocksmash set
 	ld a, [wPokedexStatus]; RockMonMaps entry index
