@@ -14,6 +14,7 @@ MoveDescriptions::
 	dw AmnesiaDescription
 	dw AncientpowerDescription
 	dw AquaJetDescription
+	dw AquaTailDescription
 	dw AstonishDescription
 	dw AttractDescription
 	dw AuraSphereDescription
@@ -1002,3 +1003,7 @@ WildChargeDescription:
 WoodBashDescription:
 	db   "Hurts the user but"
 	line "may lower Defense.@"
+
+AquaTailDescription:
+	db   "Swings with a tail"
+	line "like a big wave.@"

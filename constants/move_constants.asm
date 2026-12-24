@@ -16,6 +16,7 @@
 	const AMNESIA
 	const ANCIENTPOWER
 	const AQUA_JET
+	const AQUA_TAIL
 	const ASTONISH
 	const ATTRACT
 	const AURA_SPHERE

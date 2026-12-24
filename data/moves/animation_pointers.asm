@@ -12,6 +12,7 @@ BattleAnimations::
 	dba BattleAnim_Amnesia
 	dba BattleAnim_Ancientpower
 	dba BattleAnim_AquaJet
+	dba BattleAnim_AquaTail
 	dba BattleAnim_Astonish
 	dba BattleAnim_Attract
 	dba BattleAnim_AuraSphere

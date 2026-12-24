@@ -10,6 +10,7 @@ MoveNames::
 	li "Amnesia"
 	li "AncientPower"
 	li "Aqua Jet"
+	li "Aqua Tail"
 	li "Astonish"
 	li "Attract"
 	li "Aura Sphere"

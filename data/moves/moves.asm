@@ -27,6 +27,7 @@ Moves::
 	move AMNESIA,      EFFECT_SP_DEF_UP_2,         0, PSYCHIC_TYPE,  STATUS,   100, 20,   0
 	move ANCIENTPOWER, EFFECT_ALL_UP_HIT,         60, ROCK,          SPECIAL,  100, 10,  10
 	move AQUA_JET,     EFFECT_PRIORITY_HIT,       40, WATER,         PHYSICAL, 100, 20,   0
+	move AQUA_TAIL,    EFFECT_NORMAL_HIT,         90, WATER,         PHYSICAL,  90, 10,   0
 	move ASTONISH,     EFFECT_FLINCH_HIT,         30, GHOST,         PHYSICAL, 100, 15,  30
 	move ATTRACT,      EFFECT_ATTRACT,             0, NORMAL,        STATUS,   100, 15,   0
 	move AURA_SPHERE,  EFFECT_ALWAYS_HIT,         90, FIGHTING,      SPECIAL,  100, 15,   0
