@@ -69,6 +69,7 @@ BattleAnimations::
 	dba BattleAnim_DreamEater
 	dba BattleAnim_DrillPeck
 	dba BattleAnim_DrillRun
+	dba BattleAnim_DualChop
 	dba BattleAnim_Dynamicpunch
 	dba BattleAnim_EarthPower
 	dba BattleAnim_Earthquake

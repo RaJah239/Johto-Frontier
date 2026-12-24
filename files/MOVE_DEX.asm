@@ -47,6 +47,7 @@
 | Dragon   | Dragon Dance | Other    |  ---  | ---  | 20 | Raises user's Attack and Speed by 1 stage                            |
 | Dragon   | Dragon Pulse | Special  |   90  | 100% | 15 | 10% chance to raise user's Sp. Atk by 1 stage                        |
 | Dragon   | Dragon Rage  | Special  |   65  | 100% | 15 | 30% chance to burn the target                                        |
+| Dragon   | Dual Chop    | Physical |   40  |  90% | 15 | Hits twice in one turn                                               |
 | Dragon   | Outrage      | Physical |  120  | 100% | 15 | User attacks for 2-3 turns, then becomes confused                    |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 

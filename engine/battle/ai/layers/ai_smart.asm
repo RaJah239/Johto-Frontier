@@ -3027,6 +3027,11 @@ AI_Smart_Flinch:
 	jmp c, AI_Smart_PriorityHit
 
 .not_preempt_move
+; nothing to gain without a flinch chance (Dual Chop)
+	ld a, [wEnemyMoveStruct + MOVE_CHANCE]
+	and a
+	ret z
+
 ; do nothing if slower than player
 	call DoesAIOutSpeedPlayer
 	ret nc

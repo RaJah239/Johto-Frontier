@@ -71,6 +71,7 @@ MoveDescriptions::
 	dw DreamEaterDescription
 	dw DrillPeckDescription
 	dw DrillRunDescription
+	dw DualChopDescription
 	dw DynamicPunchDescription
 	dw EarthPowerDescription
 	dw EarthquakeDescription
@@ -1106,3 +1107,7 @@ SpikeCannonDescription:
 SelfdestructDescription:
 	db   "Powerful but makes"
 	line "the user faint.@"
+
+DualChopDescription:
+	db   "Hits the foe"
+	line "twice in a row.@"
