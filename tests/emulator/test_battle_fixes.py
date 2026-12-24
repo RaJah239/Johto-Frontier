@@ -289,6 +289,20 @@ def test_ai_respects_a_slower_players_avalanche(battle):
     assert [estimate(battle, side, "AVALANCHE") for side in (PLAYER, ENEMY)] == [2 * plain[0], plain[1]]
 
 
+@pytest.mark.parametrize("effect, boosted", [
+    ("EFFECT_BURN_HIT", True), ("EFFECT_AVALANCHE", False), ("EFFECT_THIEF", False), ("EFFECT_KNOCK_OFF", False)])
+def test_sheer_force_boosts_only_secondary_effects(battle, effect, boosted):
+    # Revenge has a 100% chance but nothing to give up
+    give_ability(battle, "SheerForcePokemon", PLAIN)
+    battle.write("hBattleTurn", b"\0")
+    bank, address = battle.symbol("wPlayerMoveStruct")
+    battle.gb.memory[bank, address + 1] = const_value(EFFECTS, effect)  # MOVE_EFFECT
+    battle.gb.memory[bank, address + 2] = 60  # MOVE_POWER
+    battle.gb.memory[bank, address + 6] = 100  # MOVE_CHANCE
+    call_rom_routine(battle, "SheerForceApplies")
+    assert bool(battle.gb.register_file.F & 0x10) == boosted
+
+
 def no_moves_but(game, side, *names):
     """That side's moves (all with PP)."""
     mon = ("wBattleMon", "wEnemyMon")[side]

@@ -96,6 +96,7 @@
 | Fighting | Karate Chop  | Physical |   50  | 100% | 25 | High critical hit ratio                                              |
 | Fighting | Low Kick     | Physical |   50  | 100% | 20 | 10% chance to flinch the target                                      |
 | Fighting | Mach Punch   | Physical |   40  | 100% | 20 | Priority attack - usually goes first                                 |
+| Fighting | Revenge      | Physical |   60  | 100% | 10 | Double damage if user was hit first                                  |
 | Fighting | Reversal     | Physical |  ---  | 100% | 15 | The less HP user has, the greater the power                          |
 | Fighting | Seismic Toss | Physical |   --- | 100% | 20 | Inflicts damage equal to user's level                                |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+

@@ -217,6 +217,7 @@ Moves::
 	move REFLECT,      EFFECT_REFLECT,             0, PSYCHIC_TYPE,  STATUS,   100, 30,   0
 	move REST,         EFFECT_HEAL,                0, PSYCHIC_TYPE,  STATUS,   100, 10,   0
 	move RETURN,       EFFECT_RETURN,              1, NORMAL,        PHYSICAL, 100, 20,   0
+	move REVENGE,      EFFECT_AVALANCHE,          60, FIGHTING,      PHYSICAL, 100, 10, 100
 	move REVERSAL,     EFFECT_FLAIL,               1, FIGHTING,      PHYSICAL, 100, 15,   0
 	move ROAR,         EFFECT_FORCE_SWITCH,        0, NORMAL,        STATUS,   100, 20,   0
 	move ROCK_BLAST,   EFFECT_MULTI_HIT,          30, ROCK,          PHYSICAL,  95, 10,   0

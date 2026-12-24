@@ -214,6 +214,7 @@ MoveTable: ; every move, alphabetically by name
 	dw REFLECT       ; Reflect
 	dw REST          ; Rest
 	dw RETURN        ; Return
+	dw REVENGE       ; Revenge
 	dw REVERSAL      ; Reversal
 	dw ROAR          ; Roar
 	dw ROCK_BLAST    ; Rock Blast

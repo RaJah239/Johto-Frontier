@@ -204,6 +204,7 @@ MoveDescriptions::
 	dw ReflectDescription
 	dw RestDescription
 	dw ReturnDescription
+	dw RevengeDescription
 	dw ReversalDescription
 	dw RoarDescription
 	dw RockBlastDescription
@@ -347,6 +348,7 @@ SporeDescription:
 	db   "A move that"
 	line "induces sleep.@"
 
+RevengeDescription:
 AvalancheDescription:
 	db   "Damage doubles if"
 	line "user is hit first.@"

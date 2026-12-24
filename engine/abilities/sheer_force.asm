@@ -34,13 +34,16 @@ SheerForceApplies::
 	ld a, [hl]
 	and a
 	jr z, .done ; nc
-	; ...that is a secondary effect (not Thief or Knock Off's item steal)
+	; ...that is a secondary effect (not Thief or Knock Off's item steal, or
+	; Revenge's doubling)
 	ld de, MOVE_EFFECT - MOVE_CHANCE
 	add hl, de
 	ld a, [hl]
 	cp EFFECT_THIEF
 	jr z, .no
 	cp EFFECT_KNOCK_OFF
+	jr z, .no
+	cp EFFECT_AVALANCHE
 	jr z, .no
 	scf
 	jr .done

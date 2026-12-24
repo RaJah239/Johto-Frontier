@@ -200,6 +200,7 @@ MoveNames::
 	li "Reflect"
 	li "Rest"
 	li "Return"
+	li "Revenge"
 	li "Reversal"
 	li "Roar"
 	li "Rock Blast"

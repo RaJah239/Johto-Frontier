@@ -206,6 +206,7 @@
 	const REFLECT
 	const REST
 	const RETURN
+	const REVENGE
 	const REVERSAL
 	const ROAR
 	const ROCK_BLAST
