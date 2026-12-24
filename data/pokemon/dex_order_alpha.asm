@@ -346,6 +346,7 @@ AlphabeticalPokedexOrder:
 	dw WHIRLIPEDE
 	dw WOOPER
 	dw WURMPLE
+	dw XATU
 	dw YANMA
 	dw YANMEGA
 	dw ZAPDOS

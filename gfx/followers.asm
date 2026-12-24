@@ -1157,3 +1157,7 @@ Follower_lampent:: INCBIN "gfx/followers/lampent_masked.2bpp.lz"
 SECTION "Follower litwick", ROMX
 Follower_litwick:: INCBIN "gfx/followers/litwick_masked.2bpp.lz"
 
+
+SECTION "Follower xatu", ROMX
+Follower_xatu:: INCBIN "gfx/followers/xatu_masked.2bpp.lz"
+

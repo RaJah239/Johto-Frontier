@@ -228,6 +228,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   PURPLE ; BLASTOISE
 	icon_pals BLUE,   PURPLE ; MURKROW
 	icon_pals GRAY,   RED    ; HONCHKROW
+	icon_pals GREEN,  BLUE   ; XATU
 	icon_pals BLUE,   PURPLE ; MUDKIP
 	icon_pals BLUE,   GREEN  ; MARSHTOMP
 	icon_pals BLUE,   GREEN  ; SWAMPERT

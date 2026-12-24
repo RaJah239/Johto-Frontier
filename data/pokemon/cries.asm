@@ -223,6 +223,7 @@ PokemonCries::
 	mon_cry CRY_BLASTOISE,      0,   256 ; BLASTOISE
 	mon_cry CRY_MARILL,      -31,  384 ; MURKROW
 	mon_cry CRY_FEAROW,       -60,   300 ; HONCHKROW
+	mon_cry CRY_NATU, -$0a7,  $168 ; XATU
 	mon_cry CRY_BULBASAUR,   238,   129 ; MUDKIP
 	mon_cry CRY_WOOPER,       -60,   280 ; MARSHTOMP
 	mon_cry CRY_WOOPER,      -160,   400 ; SWAMPERT

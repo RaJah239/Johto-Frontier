@@ -217,6 +217,7 @@ AnimationPointers:
 	dw BlastoiseAnimation
 	dw MurkrowAnimation
 	dw HonchkrowAnimation
+	dw XatuAnimation
 	dw MudkipAnimation
 	dw MarshtompAnimation
 	dw SwampertAnimation

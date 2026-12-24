@@ -218,6 +218,7 @@ PokedexDataPointerTable:
  	dba BlastoisePokedexEntry
  	dba MurkrowPokedexEntry
  	dba HonchkrowPokedexEntry
+	dba XatuPokedexEntry
 	dba MudkipPokedexEntry
  	dba MarshtompPokedexEntry
  	dba SwampertPokedexEntry

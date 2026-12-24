@@ -1905,3 +1905,18 @@ LitwickEvosAttacks:
 	learnset 43, CURSE
 	learnset 49, SHADOW_BALL
 	db 0 ; no more level-up moves
+
+XatuEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, AIR_SLASH
+	learnset 1, PECK
+	learnset 1, LEER
+	learnset 6, NIGHT_SHADE
+	learnset 9, TELEPORT
+	learnset 12, CONFUSION
+	learnset 23, CONFUSE_RAY
+	learnset 29, ROOST
+	learnset 35, PSYCHIC_M
+	learnset 39, AMNESIA
+	learnset 43, BATON_PASS
+	db 0 ; no more level-up moves

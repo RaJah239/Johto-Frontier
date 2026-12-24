@@ -1194,3 +1194,8 @@ SECTION "Pics Litwick", ROMX
 LitwickFrontpic:INCBIN "gfx/pokemon/litwick/front.animated.2bpp.lz"
 LitwickBackpic:       INCBIN "gfx/pokemon/litwick/back.2bpp.lz"
 
+
+SECTION "Pics Xatu", ROMX
+XatuFrontpic:INCBIN "gfx/pokemon/xatu/front.animated.2bpp.lz"
+XatuBackpic:          INCBIN "gfx/pokemon/xatu/back.2bpp.lz"
+

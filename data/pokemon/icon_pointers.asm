@@ -222,6 +222,7 @@ IconPointers:
 	dw BlastoiseIcon
 	dw MurkrowIcon
 	dw HonchkrowIcon
+	dw XatuIcon
 	dw MudkipIcon
 	dw MarshtompIcon
 	dw SwampertIcon

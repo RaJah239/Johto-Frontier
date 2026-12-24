@@ -217,6 +217,7 @@ EvolutionMoves::
    dw NO_MOVE      ; BLASTOISE
    dw NO_MOVE      ; MURKROW
    dw NO_MOVE      ; HONCHKROW
+   dw AIR_SLASH    ; XATU
    dw NO_MOVE      ; MUDKIP
    dw NO_MOVE      ; MARSHTOMP
    dw NO_MOVE      ; SWAMPERT

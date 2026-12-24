@@ -1,4 +1,4 @@
-	base_species DREEPY ; 305
+	base_species DREEPY ; 306
 
 	db  28,  60,  30,  82,  40,  30 ; 270 BST
 	evs 0, 0, 0, 1, 0, 0

@@ -1,4 +1,4 @@
-	base_species SWAMPERT ; 220
+	base_species SWAMPERT ; 221
 
 	;   hp  atk  def  spd  sat  sdf ; 535 BST
 	db 100, 110,  90,  60,  85,  90

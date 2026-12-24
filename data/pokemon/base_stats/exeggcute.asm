@@ -1,4 +1,4 @@
-	base_species EXEGGCUTE ; 258
+	base_species EXEGGCUTE ; 259
 	;BST: 360
 	db  70,  40,  80,  50,  60,  60 ; 360 BST
 	evs 0,  0,  1,  0,  0,  0

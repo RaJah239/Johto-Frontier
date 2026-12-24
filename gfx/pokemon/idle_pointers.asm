@@ -217,6 +217,7 @@ AnimationIdlePointers:
 	dw BlastoiseAnimationIdle
 	dw MurkrowAnimationIdle
 	dw HonchkrowAnimationIdle
+	dw XatuAnimationIdle
 	dw MudkipAnimationIdle
 	dw MarshtompAnimationIdle
 	dw SwampertAnimationIdle

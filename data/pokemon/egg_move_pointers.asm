@@ -217,6 +217,7 @@ EggMovePointers::
 	dw NoEggMoves
 	dw MurkrowEggMoves
 	dw NoEggMoves
+	dw NoEggMoves
 	dw MudkipEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
