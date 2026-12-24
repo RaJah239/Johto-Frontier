@@ -125,6 +125,7 @@ MiniIconPointers:
 	mini_gfx DodrioMini
 	mini_gfx PonytaMini
 	mini_gfx RapidashMini
+	mini_gfx RapidashGIcon
 	mini_gfx SlowpokeMini
 	mini_gfx SlowbroMini
 	mini_gfx SlowkingMini
@@ -459,6 +460,7 @@ MiniMaskPointers:
 	mini_gfx DodrioMiniMask
 	mini_gfx PonytaMiniMask
 	mini_gfx RapidashMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx SlowpokeMiniMask
 	mini_gfx SlowbroMiniMask
 	mini_gfx SlowkingMiniMask

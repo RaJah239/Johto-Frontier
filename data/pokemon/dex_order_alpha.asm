@@ -238,6 +238,7 @@ AlphabeticalPokedexOrder:
 	dw RAIKOU
 	dw RALTS
 	dw RAPIDASH
+	dw RAPIDASH_G
 	dw RAYQUAZA
 	dw REUNICLUS
 	dw RHYDON

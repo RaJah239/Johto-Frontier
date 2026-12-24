@@ -113,6 +113,7 @@ AnimationIdlePointers:
 	dw DodrioAnimationIdle
 	dw PonytaAnimationIdle
 	dw RapidashAnimationIdle
+	dw RapidashGAnimationIdle
 	dw SlowpokeAnimationIdle
 	dw SlowbroAnimationIdle
 	dw SlowkingAnimationIdle

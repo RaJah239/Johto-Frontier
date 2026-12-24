@@ -1079,3 +1079,8 @@ SECTION "Pics GeodudeA", ROMX
 GeodudeAFrontpic:INCBIN "gfx/pokemon/geodude_a/front.animated.2bpp.lz"
 GeodudeABackpic:      INCBIN "gfx/pokemon/geodude_a/back.2bpp.lz"
 
+
+SECTION "Pics RapidashG", ROMX
+RapidashGFrontpic:INCBIN "gfx/pokemon/rapidash_g/front.animated.2bpp.lz"
+RapidashGBackpic:     INCBIN "gfx/pokemon/rapidash_g/back.2bpp.lz"
+

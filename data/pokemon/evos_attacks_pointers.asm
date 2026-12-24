@@ -115,6 +115,7 @@ EvosAttacksPointers::
 	dw DodrioEvosAttacks
 	dw PonytaEvosAttacks
 	dw RapidashEvosAttacks
+	dw RapidashGEvosAttacks
 	dw SlowpokeEvosAttacks
 	dw SlowbroEvosAttacks
 	dw SlowkingEvosAttacks

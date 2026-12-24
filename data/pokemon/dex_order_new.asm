@@ -115,6 +115,7 @@ NewPokedexOrder:
 	dw DODRIO
 	dw PONYTA
 	dw RAPIDASH
+	dw RAPIDASH_G
 	dw SLOWPOKE
 	dw SLOWBRO
 	dw SLOWKING

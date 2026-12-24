@@ -113,6 +113,7 @@ EvolutionMoves::
    dw NO_MOVE      ; DODRIO
    dw NO_MOVE      ; PONYTA
    dw NO_MOVE      ; RAPIDASH
+   dw NO_MOVE      ; RAPIDASH_G
    dw NO_MOVE      ; SLOWPOKE
    dw NO_MOVE      ; SLOWBRO
    dw NO_MOVE      ; SLOWKING

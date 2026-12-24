@@ -117,6 +117,7 @@ PokemonNames::
 	db "Dodrio@@@@"
 	db "Ponyta@@@@"
 	db "Rapidash@@"
+	db "Rapidash@@"
 	db "Slowpoke@@"
 	db "Slowbro@@@"
 	db "Slowking@@"

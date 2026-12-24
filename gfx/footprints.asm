@@ -123,6 +123,7 @@ Footprints:
  INCBIN "gfx/footprints/dodrio.1bpp"
  INCBIN "gfx/footprints/ponyta.1bpp"
  INCBIN "gfx/footprints/rapidash.1bpp"  
+ INCBIN "gfx/footprints/rapidash_g.1bpp" ; RAPIDASH_G
  INCBIN "gfx/footprints/slowpoke.1bpp"
  INCBIN "gfx/footprints/slowbro.1bpp" 
  INCBIN "gfx/footprints/slowking.1bpp" ; SLOWKING

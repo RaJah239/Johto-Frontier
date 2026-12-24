@@ -113,6 +113,7 @@ BitmasksPointers:
 	dw DodrioBitmasks
 	dw PonytaBitmasks
 	dw RapidashBitmasks
+	dw RapidashGBitmasks
 	dw SlowpokeBitmasks
 	dw SlowbroBitmasks
 	dw SlowkingBitmasks

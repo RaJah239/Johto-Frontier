@@ -113,6 +113,7 @@ FollowerGraphics:
 	dba Follower_dodrio
 	dba Follower_ponyta
 	dba Follower_rapidash
+	dba Follower_rapidash_g
 	dba Follower_slowpoke
 	dba Follower_slowbro
 	dba Follower_slowking
