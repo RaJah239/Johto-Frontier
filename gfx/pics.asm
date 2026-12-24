@@ -1209,3 +1209,8 @@ SECTION "Pics Escavalier", ROMX
 EscavalierFrontpic:INCBIN "gfx/pokemon/escavalier/front.animated.2bpp.lz"
 EscavalierBackpic:    INCBIN "gfx/pokemon/escavalier/back.2bpp.lz"
 
+
+SECTION "Pics Karrablast", ROMX
+KarrablastFrontpic:INCBIN "gfx/pokemon/karrablast/front.animated.2bpp.lz"
+KarrablastBackpic:    INCBIN "gfx/pokemon/karrablast/back.2bpp.lz"
+

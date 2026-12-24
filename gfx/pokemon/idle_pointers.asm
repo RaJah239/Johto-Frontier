@@ -137,6 +137,7 @@ AnimationIdlePointers:
 	dw ScytherAnimationIdle
 	dw ScizorAnimationIdle
 	dw KleavorAnimationIdle
+	dw KarrablastAnimationIdle
 	dw EscavalierAnimationIdle
 	dw MankeyAnimationIdle
 	dw PrimeapeAnimationIdle

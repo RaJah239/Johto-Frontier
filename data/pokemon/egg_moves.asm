@@ -379,3 +379,12 @@ NatuEggMoves:
 	dw ZEN_HEADBUTT
 	dw SUCKER_PUNCH
 	dw -1 ; end
+
+KarrablastEggMoves:
+	dw COUNTER
+	dw HORN_ATTACK
+	dw KNOCK_OFF
+	dw MEGAHORN
+	dw PURSUIT
+	dw SCREECH
+	dw -1 ; end

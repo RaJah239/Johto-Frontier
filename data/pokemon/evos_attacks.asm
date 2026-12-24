@@ -1949,3 +1949,17 @@ EscavalierEvosAttacks:
 	learnset 37, IRON_HEAD
 	learnset 44, X_SCISSOR
 	db 0 ; no more level-up moves
+
+KarrablastEvosAttacks:
+	evo EVOLVE_TRADE, -1, ESCAVALIER
+	db 0 ; no more evolutions
+	learnset 1, PECK
+	learnset 4, LEER
+	learnset 20, HEADBUTT
+	learnset 25, FALSE_SWIPE
+	learnset 28, BUG_BUZZ
+	learnset 32, SLASH
+	learnset 40, SCARY_FACE
+	learnset 44, X_SCISSOR
+	learnset 49, FLAIL
+	db 0 ; no more level-up moves

@@ -1169,3 +1169,7 @@ Follower_natu:: INCBIN "gfx/followers/natu_masked.2bpp.lz"
 SECTION "Follower escavalier", ROMX
 Follower_escavalier:: INCBIN "gfx/followers/escavalier_masked.2bpp.lz"
 
+
+SECTION "Follower karrablast", ROMX
+Follower_karrablast:: INCBIN "gfx/followers/karrablast_masked.2bpp.lz"
+

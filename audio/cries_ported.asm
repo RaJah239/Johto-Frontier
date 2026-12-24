@@ -1477,3 +1477,24 @@ Cry_Cubchoo_Growlithe_Body_2:
 	square_note 8, 13, 5, 1752
 	square_note 8, 13, 1, 1756
 	sound_ret
+
+Cry_Karrablast:
+	channel_count 2
+	channel 5, Cry_Karrablast_Ch5
+	channel 6, Cry_Karrablast_Ch6
+
+Cry_Karrablast_Ch5:
+	duty_cycle_pattern 1, 0, 3, 0
+	square_note 12, 15, 2, 1858
+	square_note 4, 15, 8, 1868
+	square_note 4, 14, 8, 1744
+	square_note 8, 14, 2, 1756
+	sound_ret
+
+Cry_Karrablast_Ch6:
+	duty_cycle_pattern 3, 0, 1, 0
+	square_note 12, 0, 2, 0
+	square_note 4, 0, 8, 0
+	square_note 4, 14, 8, 1814
+	square_note 8, 14, 4, 1826
+	sound_ret

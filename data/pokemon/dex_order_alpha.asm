@@ -154,6 +154,7 @@ AlphabeticalPokedexOrder:
 	dw JUMPLUFF
 	dw JYNX
 	dw KADABRA
+	dw KARRABLAST
 	dw KINGDRA
 	dw KIRLIA
 	dw KLEAVOR

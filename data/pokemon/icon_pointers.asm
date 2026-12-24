@@ -142,6 +142,7 @@ IconPointers:
 	dw ScytherIcon
 	dw ScizorIcon
 	dw KleavorIcon
+	dw KarrablastIcon
 	dw EscavalierIcon
 	dw MankeyIcon
 	dw PrimeapeIcon

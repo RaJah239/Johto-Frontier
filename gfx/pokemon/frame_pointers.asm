@@ -137,6 +137,7 @@ FramesPointers:
 	dw ScytherFrames
 	dw ScizorFrames
 	dw KleavorFrames
+	dw KarrablastFrames
 	dw EscavalierFrames
 	dw MankeyFrames
 	dw PrimeapeFrames

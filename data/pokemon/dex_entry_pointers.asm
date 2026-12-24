@@ -138,6 +138,7 @@ PokedexDataPointerTable:
  	dba ScytherPokedexEntry
  	dba ScizorPokedexEntry
  	dba KleavorPokedexEntry
+	dba KarrablastPokedexEntry
 	dba EscavalierPokedexEntry
  	dba MankeyPokedexEntry
  	dba PrimeapePokedexEntry

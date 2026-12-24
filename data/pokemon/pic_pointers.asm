@@ -284,6 +284,8 @@ PokemonPicPointers::
  	dba ScizorBackpic
  	dba KleavorFrontpic
  	dba KleavorBackpic
+	dba KarrablastFrontpic
+	dba KarrablastBackpic
 	dba EscavalierFrontpic
 	dba EscavalierBackpic
  	dba MankeyFrontpic

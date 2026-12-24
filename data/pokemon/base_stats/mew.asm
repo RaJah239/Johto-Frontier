@@ -1,4 +1,4 @@
-	base_species MEW ; 351
+	base_species MEW ; 352
 
 	db 100, 100, 100, 100, 100, 100 ; 600 BST
 	evs  2,   2,   2,   2,   2,   2
