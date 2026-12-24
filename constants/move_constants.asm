@@ -50,6 +50,7 @@
 	const COUNTER
 	const COVET
 	const CRUNCH
+	const CRYSTAL_BOLT
 	const CURSE
 	const CUT
 	const DARK_PULSE

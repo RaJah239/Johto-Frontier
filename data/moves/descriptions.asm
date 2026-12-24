@@ -48,6 +48,7 @@ MoveDescriptions::
 	dw CounterDescription
 	dw CovetDescription
 	dw CrunchDescription
+	dw CrystalBoltDescription
 	dw CurseDescription
 	dw CutDescription
 	dw DarkPulseDescription
@@ -1189,3 +1190,7 @@ TickleDescription:
 AquaRingDescription:
 	db   "Restores some HP"
 	line "every turn.@"
+
+CrystalBoltDescription:
+	db   "Electric move that"
+	line "hits Ground types.@"

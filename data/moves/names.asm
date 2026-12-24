@@ -44,6 +44,7 @@ MoveNames::
 	li "Counter"
 	li "Covet"
 	li "Crunch"
+	li "Crystal Bolt"
 	li "Curse"
 	li "Cut"
 	li "Dark Pulse"

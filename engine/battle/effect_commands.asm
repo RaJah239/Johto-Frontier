@@ -985,6 +985,18 @@ BattleCommand_Stab:
 	call GetBattleVar
 	and TYPE_MASK
 	ld b, a
+	; Crystal Bolt: Ground reads as Normal (CrystalBoltTypes)
+	push bc
+	ld a, d
+	ld d, b
+	ld b, a
+	ld c, e
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	call CrystalBoltTypes
+	ld d, b
+	ld e, c
+	pop bc
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
 	cpmove FALSE_SWIPE
@@ -1055,7 +1067,7 @@ CheckStealthRockTypeMatchup:
 	ld hl, wEnemyMonType1
 .get_type
 	ld a, ROCK
-	jr CheckTypeMatchup
+	jmp CheckTypeMatchup
 
 CheckIgnoreGhostImmunity:
 ; Return nz if the target's Ghost immunities (the matchups after -2 in
@@ -1092,8 +1104,65 @@ BattleCheckTypeMatchup:
 	inc e
 .move_checked
 	pop af
-	call CheckTypeMatchupWithGhostBypass
+	call .scan
 	pop de
+	ret
+
+.scan
+; CheckTypeMatchupWithGhostBypass, with Crystal Bolt's Ground matchup
+	push hl
+	push de
+	push bc
+	ld d, a
+	ld b, [hl]
+	inc hl
+	ld c, [hl]
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	call CrystalBoltTypes
+	jr CheckTypeMatchupWithGhostBypass.got_types
+
+CheckMoveTypeMatchup::
+; wTypeMatchup = how move a's type hits the types at hl, Crystal Bolt's Ground
+; matchup included (for the AI's type-only checks). Use with newfarcall;
+; preserves bc, de, hl.
+	push hl
+	push de
+	push bc
+	ld c, a
+	newfarcall MoveData_GetType
+	and TYPE_MASK
+	ld d, a
+	ld a, c
+	newfarcall MoveData_GetEffect
+	ld e, 0 ; (no Ghost bypass)
+	ld b, [hl]
+	inc hl
+	ld c, [hl]
+	call CrystalBoltTypes
+	jr CheckTypeMatchupWithGhostBypass.got_types
+
+CrystalBoltTypes:
+; a = the move's effect, d = its type, b and c = the target's types. Crystal
+; Bolt hits Ground neutrally: for an Electric one, Ground reads as Normal.
+; Preserves de, hl.
+	cp EFFECT_CRYSTAL_BOLT
+	ret nz
+	ld a, d
+	cp ELECTRIC
+	ret nz
+	ld a, b
+	call .ground_as_normal
+	ld b, a
+	ld a, c
+	call .ground_as_normal
+	ld c, a
+	ret
+
+.ground_as_normal
+	cp GROUND
+	ret nz
+	ld a, NORMAL
 	ret
 
 CheckTypeMatchup:
@@ -1110,6 +1179,7 @@ CheckTypeMatchupWithGhostBypass:
 	ld b, [hl]
 	inc hl
 	ld c, [hl]
+.got_types
 	push bc
 	ld c, e
 	call GetTypeChart

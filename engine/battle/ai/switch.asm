@@ -21,10 +21,8 @@ CheckPlayerMoveTypeMatchups:
 	jr z, .next
 
 	ld a, c
-	newfarcall MoveData_GetType
-	and TYPE_MASK
 	ld hl, wEnemyMonType
-	newfarcall CheckTypeMatchup
+	newfarcall CheckMoveTypeMatchup ; (Crystal Bolt's Ground matchup too)
 	ld a, [wTypeMatchup]
 	cp EFFECTIVE + 1
 	jr nc, .super_effective

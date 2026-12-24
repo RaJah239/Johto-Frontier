@@ -61,6 +61,7 @@ Moves::
 	move COUNTER,      EFFECT_COUNTER,             1, FIGHTING,      PHYSICAL, 100, 20,   0
 	move COVET,        EFFECT_THIEF,              60, NORMAL,        PHYSICAL, 100, 25, 100
 	move CRUNCH,       EFFECT_DEFENSE_DOWN_HIT,   80, DARK,          PHYSICAL, 100, 15,  20
+	move CRYSTAL_BOLT, EFFECT_CRYSTAL_BOLT,       70, ELECTRIC,      SPECIAL,  100, 20,   0
 	move CURSE,        EFFECT_CURSE,               0, CURSE_TYPE,    STATUS,   100, 10,   0
 	move CUT,          EFFECT_NORMAL_HIT,         55, STEEL,         PHYSICAL, 100, 30,   0
 	move DARK_PULSE,   EFFECT_FLINCH_HIT,         90, DARK,          SPECIAL,  100, 15,  20

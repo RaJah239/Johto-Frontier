@@ -211,6 +211,15 @@ def test_aqua_ring_heals_every_turn(town_state):
         take_turn(game)  # it fails, and still heals
         assert hp(game, "wBattleMonHP") == 100 + 2 * (300 // 16)
 
+def test_crystal_bolt_hits_a_ground_type(town_state):
+    with Game() as game:
+        begin(game, town_state, moves=("CRYSTAL_BOLT",))
+        game.write("wPlayerAccLevel", bytes((13,)))  # it can't miss
+        game.write("wEnemyMonType1", bytes((4, 4)))  # GROUND
+        foe = hp(game, "wEnemyMonHP")
+        take_turn(game)
+        assert hp(game, "wEnemyMonHP") < foe
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

@@ -58,6 +58,7 @@ MoveTable: ; every move, alphabetically by name
 	dw COUNTER       ; Counter
 	dw COVET         ; Covet
 	dw CRUNCH        ; Crunch
+	dw CRYSTAL_BOLT  ; Crystal Bolt
 	dw CURSE         ; Curse
 	dw CUT           ; Cut
 	dw DARK_PULSE    ; Dark Pulse

@@ -56,6 +56,7 @@
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 |   Type   |     Name     | Category | Power | Acc  | PP | Description                                                          |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
+| Electric | Crystal Bolt | Special  |   70  | 100% | 20 | Hits Ground types as if they had no Ground typing                    |
 | Electric | Discharge    | Special  |   80  | 100% | 15 | 30% chance to paralyze the target                                    |
 | Electric | Spark        | Physical |   65  | 100% | 20 | 30% chance to paralyze the target                                    |
 | Electric | Thunder      | Special  |  120  |  70% | 10 | 30% chance to paralyze the target, hits in rain                      |

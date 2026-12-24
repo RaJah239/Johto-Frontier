@@ -46,6 +46,7 @@ BattleAnimations::
 	dba BattleAnim_Counter
 	dba BattleAnim_Covet
 	dba BattleAnim_Crunch
+	dba BattleAnim_CrystalBolt
 	dba BattleAnim_Curse
 	dba BattleAnim_Cut
 	dba BattleAnim_DarkPulse

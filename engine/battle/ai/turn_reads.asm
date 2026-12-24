@@ -141,11 +141,7 @@ AI_PlayerLockedIntoWeakMove:
 	pop hl
 	and a
 	jr z, .yes ; a status move
-	ld bc, MOVE_TYPE
-	add hl, bc
-	ld a, BANK(Moves)
-	call GetFarByte
-	and TYPE_MASK
+	ld a, [wLastPlayerMove]
 	ld b, a
 	ldh a, [hBattleTurn]
 	push af
@@ -153,7 +149,7 @@ AI_PlayerLockedIntoWeakMove:
 	ldh [hBattleTurn], a
 	ld a, b
 	ld hl, wEnemyMonType1
-	newfarcall CheckTypeMatchup
+	newfarcall CheckMoveTypeMatchup ; (Crystal Bolt's Ground matchup too)
 	pop af
 	ldh [hBattleTurn], a
 	ld a, [wTypeMatchup]

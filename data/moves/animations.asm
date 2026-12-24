@@ -7309,3 +7309,26 @@ BattleAnim_AquaRing:
 	anim_wait 96
 	anim_incbgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING
 	anim_ret
+
+BattleAnim_CrystalBolt:
+	anim_3gfx BATTLE_ANIM_GFX_ICE, BATTLE_ANIM_GFX_LIGHTNING, BATTLE_ANIM_GFX_LIGHTNING_EXTRA
+	anim_sound 0, 0, SFX_ZAP_CANNON
+.loop
+	anim_obj BATTLE_ANIM_OBJ_CRYSTAL_BOLT_1, 48, 88, $30
+	anim_wait 2
+	anim_loop 10, .loop
+	anim_wait 16
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $6, $20
+	anim_sound 0, 1, SFX_THUNDER
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $28, $2, $0
+.loop2
+	anim_obj BATTLE_ANIM_OBJ_CRYSTAL_BOLT_2, 136, 68, $0
+	anim_wait 8
+	anim_obj BATTLE_ANIM_OBJ_CRYSTALS, 136, 72, $5c
+	anim_obj BATTLE_ANIM_OBJ_CRYSTALS, 136, 72, $e8
+	anim_obj BATTLE_ANIM_OBJ_CRYSTALS, 136, 72, $d0
+	anim_obj BATTLE_ANIM_OBJ_CRYSTALS, 136, 72, $50
+	anim_wait 8
+	anim_loop 4, .loop2
+	anim_wait 8
+	anim_ret

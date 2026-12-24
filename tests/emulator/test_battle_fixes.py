@@ -421,6 +421,26 @@ def test_foul_play_hits_with_its_targets_attack(battle, side):
     battle.write(foe, b"\0\xc8")  # ...but its target's, 200
     assert estimate(battle, side, "FOUL_PLAY") > plain * 18 // 10
 
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("types, like", [(("GROUND", "GROUND"), ("NORMAL", "NORMAL")),
+                                         (("WATER", "GROUND"), ("WATER", "NORMAL")),
+                                         (("GROUND", "FLYING"), ("NORMAL", "FLYING"))])
+def test_crystal_bolt_hits_ground_types(battle, side, types, like):
+    level_fifty(battle)  # (Water users: no STAB)
+    foe = ("wEnemyMonType", "wBattleMonType")[side]
+    battle.write(foe, bytes(type_id(t) for t in like))
+    expected = estimate(battle, side, "CRYSTAL_BOLT")
+    battle.write(foe, bytes(type_id(t) for t in types))
+    assert expected > 0 and estimate(battle, side, "CRYSTAL_BOLT") == expected
+    assert estimate(battle, side, "THUNDERSHOCK") == 0  # other Electric moves don't
+    # the AI's type-only checks see it too
+    call_rom_routine(battle, "CheckMoveTypeMatchup", a=battle.move_id(move_id("CRYSTAL_BOLT")),
+                     hl=battle.symbol(foe)[1])
+    matchup = battle.read("wTypeMatchup")[0]
+    call_rom_routine(battle, "CheckMoveTypeMatchup", a=battle.move_id(move_id("THUNDERSHOCK")),
+                     hl=battle.symbol(foe)[1])
+    assert matchup >= 10 and battle.read("wTypeMatchup")[0] == 0
+
 @pytest.mark.parametrize("hp, max_hp, can_pay", [(101, 200, True), (100, 200, False), (51, 101, True), (50, 101, False)])
 def test_sim_belly_drum_needs_more_than_half_hp(battle, hp, max_hp, can_pay):
     set_hp(battle, "wEnemyMon", max_hp, max_hp)

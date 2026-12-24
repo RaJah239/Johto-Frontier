@@ -2806,11 +2806,10 @@ AI_Smart_Encore:
 	push af
 	xor a ; the player's move
 	ldh [hBattleTurn], a
-	ld a, [wPlayerMoveStruct + MOVE_TYPE]
-	and TYPE_MASK
+	ld a, [wPlayerMoveStruct + MOVE_ANIM] ; the move
 	ld hl, wEnemyMonType1
 	; (not predef: that would pass the predef id as the type)
-	newfarcall CheckTypeMatchup
+	newfarcall CheckMoveTypeMatchup ; (Crystal Bolt's Ground matchup too)
 	pop af
 	ldh [hBattleTurn], a
 

@@ -153,10 +153,8 @@ AI_PredictSwitchIn:
 	push bc
 	push de
 	call .SlotMove
-	newfarcall MoveData_GetType
-	and TYPE_MASK
 	ld hl, wAIPredictTypes
-	newfarcall CheckTypeMatchup
+	newfarcall CheckMoveTypeMatchup ; (Crystal Bolt's Ground matchup too)
 	pop de
 	pop bc
 	ld a, [wTypeMatchup]
