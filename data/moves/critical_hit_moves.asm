@@ -1,4 +1,5 @@
 CriticalHitMoves:
+	dw BLAZE_KICK
 	dw KARATE_CHOP
 	dw LEAF_BLADE
 	dw RAZOR_LEAF

@@ -23,6 +23,7 @@ MoveDescriptions::
 	dw BarrierDescription
 	dw BatonPassDescription
 	dw BiteDescription
+	dw BlazeKickDescription
 	dw BlizzardDescription
 	dw BodyPressDescription
 	dw BodySlamDescription
@@ -1007,3 +1008,7 @@ WoodBashDescription:
 AquaTailDescription:
 	db   "Swings with a tail"
 	line "like a big wave.@"
+
+BlazeKickDescription:
+	db   "High critical hit"
+	line "ratio. May burn.@"

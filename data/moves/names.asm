@@ -19,6 +19,7 @@ MoveNames::
 	li "Barrier"
 	li "Baton Pass"
 	li "Bite"
+	li "Blaze Kick"
 	li "Blizzard"
 	li "Body Press"
 	li "Body Slam"

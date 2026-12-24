@@ -21,6 +21,7 @@ BattleAnimations::
 	dba BattleAnim_Barrier
 	dba BattleAnim_BatonPass
 	dba BattleAnim_Bite
+	dba BattleAnim_BlazeKick
 	dba BattleAnim_Blizzard
 	dba BattleAnim_BodyPress
 	dba BattleAnim_BodySlam

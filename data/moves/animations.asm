@@ -6158,3 +6158,20 @@ BattleAnim_AquaTail:
 	anim_wait 16
 	anim_incbgeffect BATTLE_BG_EFFECT_WATER
 	anim_jump BattleAnim_ShowMon_0
+
+BattleAnim_BlazeKick:
+	anim_2gfx BATTLE_ANIM_GFX_HIT, BATTLE_ANIM_GFX_FIRE
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $05, $2, $0
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $8, $3
+	anim_obj BATTLE_ANIM_OBJ_KICK, 136, 48, $43
+	anim_sound 0, 1, SFX_EMBER
+.loop
+	anim_obj BATTLE_ANIM_OBJ_FIRE_BLAST, 136, 48, $1
+	anim_obj BATTLE_ANIM_OBJ_FIRE_BLAST, 136, 48, $4
+	anim_obj BATTLE_ANIM_OBJ_FIRE_BLAST, 136, 48, $5
+	anim_obj BATTLE_ANIM_OBJ_KICK, 136, 48, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_BIG_YFIX, 136, 48, $0
+	anim_wait 16
+	anim_loop 3, .loop
+	anim_wait 32
+	anim_ret

@@ -94,6 +94,7 @@
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 |   Type   |     Name     | Category | Power | Acc  | PP | Description                                                          |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
+| Fire     | Blaze Kick   | Physical |   85  |  90% | 10 | High critical hit ratio & 10% chance to burn the target              |
 | Fire     | Ember        | Special  |   40  | 100% | 30 | 10% chance to burn the target                                        |
 | Fire     | Fire Blast   | Special  |  120  |  85% | 10 | 10% chance to burn the target                                        |
 | Fire     | Fire Fang    | Physical |   60  | 100% | 15 | 10% chance to flinch or burn                                         |

@@ -25,6 +25,7 @@
 	const BARRIER
 	const BATON_PASS
 	const BITE
+	const BLAZE_KICK
 	const BLIZZARD
 	const BODY_PRESS
 	const BODY_SLAM
