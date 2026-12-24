@@ -499,6 +499,10 @@ INCLUDE "engine/battle/hidden_power.asm"
 INCLUDE "engine/battle/misc.asm"
 
 
+SECTION "Footprints", ROMX
+INCLUDE "gfx/footprints.asm"
+
+
 SECTION "bank3F", ROMX
 INCLUDE "engine/tilesets/tileset_anims.asm"
 INCLUDE "engine/events/npc_trade.asm"
