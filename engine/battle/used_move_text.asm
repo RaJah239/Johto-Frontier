@@ -174,6 +174,7 @@ MoveTable: ; every move, alphabetically by name
 	dw MIRROR_SHOT   ; Mirror Shot
 	dw MIST          ; Mist
 	dw MOONBLAST     ; Moonblast
+	dw MUD_BOMB      ; Mud Bomb
 	dw MUD_SHOT      ; Mud Shot
 	dw MUD_SLAP      ; Mud-Slap
 	dw MUDDY_WATER   ; Muddy Water

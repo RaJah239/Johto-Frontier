@@ -166,6 +166,7 @@
 	const MIRROR_SHOT
 	const MIST
 	const MOONBLAST
+	const MUD_BOMB
 	const MUD_SHOT
 	const MUD_SLAP
 	const MUDDY_WATER

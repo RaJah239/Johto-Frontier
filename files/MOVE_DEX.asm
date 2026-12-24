@@ -182,6 +182,7 @@
 | Ground   | Drill Run    | Physical |   80  |  95% | 10 | High critical hit ratio                                              |
 | Ground   | Earth Power  | Special  |   90  | 100% | 15 | 10% chance to drop target's Sp. Def by 1 stage                       |
 | Ground   | Earthquake   | Physical |  100  | 100% | 15 | Double power vs burrowed foes                                        |
+| Ground   | Mud Bomb     | Special  |   65  |  85% | 10 | 30% chance to lower target's Accuracy                                |
 | Ground   | Mud Shot     | Special  |   55  |  95% | 15 | 100% chance to drop target's Speed by 1 stage                        |
 | Ground   | Mud-Slap     | Special  |   40  | 100% | 30 | 10% chance to lower target's Accuracy                                |
 | Ground   | Sand Tomb    | Physical |   40  |  95% | 20 | Traps target for 4-5 turns                                           |

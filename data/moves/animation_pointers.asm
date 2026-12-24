@@ -162,6 +162,7 @@ BattleAnimations::
 	dba BattleAnim_MirrorShot
 	dba BattleAnim_Mist
 	dba BattleAnim_Moonblast
+	dba BattleAnim_MudBomb
 	dba BattleAnim_MudShot
 	dba BattleAnim_MudSlap
 	dba BattleAnim_MuddyWater

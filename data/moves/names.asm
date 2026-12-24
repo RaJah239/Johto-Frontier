@@ -160,6 +160,7 @@ MoveNames::
 	li "Mirror Shot"
 	li "Mist"
 	li "Moonblast"
+	li "Mud Bomb"
 	li "Mud Shot"
 	li "Mud-Slap"
 	li "Muddy Water"

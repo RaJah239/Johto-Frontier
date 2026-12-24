@@ -164,6 +164,7 @@ MoveDescriptions::
 	dw MirrorShotDescription
 	dw MistDescription
 	dw MoonblastDescription
+	dw MudBombDescription
 	dw MudShotDescription
 	dw MudSlapDescription
 	dw MuddyWaterDescription
@@ -724,6 +725,7 @@ CalmMindDescription:
 	line "Sp.Def stats.@"
 
 MuddyWaterDescription:
+MudBombDescription:
 MudSlapDescription:
 MirrorShotDescription:
 	db   "An attack thay may"
