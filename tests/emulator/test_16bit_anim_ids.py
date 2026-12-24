@@ -108,8 +108,10 @@ def test_rain_item_anim(game):
 # --- static checks --------------------------------------------------------
 
 ANIM_PLAYERS = re.compile(r"\b(call|jmp|jp|farcall|newfarcall|farjp|callfar)\s+(?:nz,\s*|z,\s*)?"
-                          r"(LoadAnim|BattleItemAnimCommon|\.LoadAimFarcall)\s*$")
+                          r"(LoadAnim|BattleItemAnimCommon|\.LoadAimFarcall|\.PlayWeatherAnim)\s*$")
 BODIES = {"LoadAnim", "BattleItemAnimCommon"}
+# local helpers that play the animation their callers set: check the callers instead
+RELAYS = {".LoadAimFarcall", ".PlayWeatherAnim:"}
 
 
 def test_constant_anims_use_ldanim():
@@ -119,7 +121,9 @@ def test_constant_anims_use_ldanim():
     for rel, n, code, lines in code_lines(("engine", "home")):
         if rel.startswith("engine/battle_anims/") or not ANIM_PLAYERS.search(code):
             continue
-        if lines[n - 2].split(";")[0].strip() == ".LoadAimFarcall":
+        label = next((l.split(";")[0].strip() for l in reversed(lines[max(0, n - 6):n - 1])
+                      if l.split(";")[0].strip() and not l.lstrip().startswith(";")), "")
+        if label in RELAYS:
             continue  # its callers are checked
         before = " ".join(l.split(";")[0] for l in lines[max(0, n - 5):n - 1])
         if "ldanim" not in before:
