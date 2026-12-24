@@ -186,7 +186,7 @@ ItemDescriptions:
  	dw CatchCharmDesc
 	dw RockyHelmetDesc
 	dw ItemB9Desc
-	dw ScoreCardDesc
+	dw ItemBADesc
 	dw MusicPlayerDesc
 	dw ChoiceScarfDesc
 	dw ExpCandyXSDesc
@@ -1028,9 +1028,6 @@ CatchCharmDesc:
 	db   "Doubles catch rate"
 	next "of statused foes.@"
 
-ScoreCardDesc:
-	db   "Shows your score.@"
-
 GauntletBallDesc:
 	db   "Grand Gauntlet"
 	next "keepsake ball.@"
@@ -1040,6 +1037,7 @@ Item45Desc:
 Item6ADesc:
 Item88Desc:
 ItemB9Desc:
+ItemBADesc:
 TeruSama27Desc:
 TeruSama28Desc:
 TeruSama29Desc:

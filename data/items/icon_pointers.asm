@@ -187,7 +187,7 @@ ItemIconPointers::
 	dba CatchCharmIcon ; CATCH_CHARM
 	dba RockyHelmetIcon ; ROCKY_HELMET
 	dba NoItemIcon ; ITEM_B9
-	dba ScoreCardIcon ; SCORE_CARD
+	dba NoItemIcon ; ITEM_BA
 	dba MusicPlayerIcon ; MUSIC_PLAYER
 	dba ScarfIcon ; CHOICE_SCARF
 	dba ExpCandyXSIcon ; EXP_CANDY_XS

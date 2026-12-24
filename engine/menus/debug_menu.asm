@@ -99,7 +99,6 @@ DebugMenuScript::
 ;	giveitem MUSIC_PLAYER
 	giveitem POCKET_PC
 	giveitem TYPE_CHART
-	giveitem SCORE_CARD
 	giveitem BICYCLE
 	clearflag ENGINE_BIKE_SHOP_CALL_ENABLED
 	setevent EVENT_GOT_BICYCLE
@@ -1102,8 +1101,8 @@ DebugGive_Draw:
 .None: db "------@"
 
 DebugGiveScore::
-; Edit 7 score digits; A adds them to wScore (clamped at 9,999,999), gives
-; SCORE_CARD if not already owned, and stays on the screen. B exits.
+; Edit 7 score digits; A adds them to wScore (clamped at 9,999,999) and
+; stays on the screen. B exits.
 	ld hl, wDebugGiveScoreDigits
 	xor a
 	ld b, 7
@@ -1202,15 +1201,6 @@ DebugGiveScore::
 
 .give
 	call PlayClickSFX
-	ld a, SCORE_CARD
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-	jr c, .has_card
-	ld a, 1
-	ld [wItemQuantityChange], a
-	call ReceiveItem
-.has_card
 	call DebugScore_DigitsTo24Bit
 	; wScore += wDebugGiveScoreValue, clamped at 9,999,999 ($98967F)
 	ld hl, wScore
@@ -1317,7 +1307,7 @@ DebugGiveScore_Draw:
 	call PlaceString
 	jmp ApplyTilemap
 
-.Title:     db "Score Card@"
+.Title:     db "Give Score@"
 .Current:   db "Current:@"
 .AddPoints: db "Add Points:@"
 .Help1:     db "←→:Digit  ▲▼:0-9@"

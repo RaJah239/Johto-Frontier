@@ -244,7 +244,6 @@ ItemNameOrder:
 ; Permanent Key Items
 ; Items that are possibly frequently used
 	db MUSIC_PLAYER
-	db SCORE_CARD
 	db TYPE_CHART
 	db BICYCLE
 	db COIN_CASE
@@ -283,6 +282,7 @@ ItemNameOrder:
 	db ITEM_6A
 	db ITEM_88
 	db ITEM_B9
+	db ITEM_BA
 
 	assert_table_length NUM_ITEMS + 1
 	db -1 ; end
@@ -299,6 +299,7 @@ ItemAlphaOrder:
 	db ITEM_6A ; unused
 	db ITEM_88 ; unused
 	db ITEM_B9 ; unused
+	db ITEM_BA ; unused
 	db AMULET_COIN
 	db ANTIDOTE
 	db ASSAULT_VEST
@@ -459,7 +460,6 @@ ItemAlphaOrder:
 	db SACRED_ASH
 	db SAND_SHARD
 	db SCOPE_LENS
-	db SCORE_CARD
 	db SCYTHER_CALL
 	db MILOTIC_CALL
 	db SHARP_BEAK

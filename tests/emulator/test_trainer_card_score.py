@@ -1,5 +1,5 @@
 """Trainer card page 1 shows the score under Play Time: PrintScoreRightAligned
-(engine/items/score_card.asm) prints wScore with thousands separators so its
+(engine/items/score.asm) prints wScore with thousands separators so its
 last tile is just left of de, clamping it to 9,999,999 first."""
 
 import pytest

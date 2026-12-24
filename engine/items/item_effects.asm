@@ -199,7 +199,7 @@ ItemEffects:
 	dw NoEffect            ; CATCH_CHARM
 	dw NoEffect            ; ROCKY_HELMET
 	dw NoEffect            ; ITEM_B9
-	dw ScoreCardEffect     ; SCORE_CARD
+	dw NoEffect            ; ITEM_BA
 	dw MusicPlayerEffect   ; MUSIC_PLAYER
 	dw NoEffect            ; CHOICE_SCARF
 	dw ExpCandyEffect      ; EXP_CANDY_XS
@@ -3331,20 +3331,6 @@ ItemEffects_GetThirdMaxHP:
 TypeChartEffect:
 	call FadeToMenu
 	farcall _TypeChart
-	call Call_ExitMenu
-	xor a
-	ldh [hBGMapMode], a
-	farcall Pack_InitGFX
-	farcall WaitBGMap_DrawPackGFX
-	farjp Pack_InitColors
-
-ScoreCardEffect:
-	call FadeToMenu
-	farcall BlankScreen
-	call LoadFontsBattleExtra
-	farcall LoadOW_BGPal7
-	call FadePalettes
-	farcall _ScoreCard
 	call Call_ExitMenu
 	xor a
 	ldh [hBGMapMode], a

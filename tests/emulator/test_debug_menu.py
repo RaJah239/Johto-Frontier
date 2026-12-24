@@ -282,7 +282,7 @@ def key_items(game):
 
 
 @needs_debug_rom
-def test_give_score_adds_points_gives_card_and_clamps():
+def test_give_score_adds_points_and_clamps():
     with Game(DEBUG_ROM) as game:
         new_debug_game(game)
         assert read_score(game) == 0
@@ -296,20 +296,19 @@ def test_give_score_adds_points_gives_card_and_clamps():
         assert game.read("wDebugGiveCursor")[0] == 3
         step(game, "up")                   # thousands = 1 -> 1,005
 
-        # A gives points, grants SCORE_CARD, and stays in the Give Score menu
+        # A gives points, gives no item, and stays in the Give Score menu
         game.hits.discard("DebugGiveScore_Draw")
         game.press("a", 2, 30)
         assert "DebugGiveScore_Draw" in game.hits
         assert read_score(game) == 1005
-        cards = key_items(game)
-        assert len(cards) == 1             # SCORE_CARD granted once
+        assert key_items(game) == []
 
-        # Pressing A again in the same menu adds another 1,005 without duplicating SCORE_CARD
+        # Pressing A again in the same menu adds another 1,005
         game.hits.discard("DebugGiveScore_Draw")
         game.press("a", 2, 30)
         assert "DebugGiveScore_Draw" in game.hits
         assert read_score(game) == 2010
-        assert key_items(game) == cards
+        assert key_items(game) == []
 
         # Move to millions (index 0) and set 9,000,000 + existing 1,005 -> 9,001,005;
         # then add 9,001,005 again to exceed 9,999,999 and verify clamp
@@ -320,7 +319,7 @@ def test_give_score_adds_points_gives_card_and_clamps():
         assert read_score(game) == 9_003_015
         game.press("a", 2, 30)
         assert read_score(game) == 9_999_999
-        assert key_items(game) == cards
+        assert key_items(game) == []
 
         # Edit a digit and exit with B -> returns to Freebies without adding
         game.hook("Script_verticalmenu")

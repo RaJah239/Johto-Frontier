@@ -685,6 +685,17 @@ def test_old_nomad_sigil_item_has_no_effect():
         assert int.from_bytes(entry, "little") == game.symbol("NoEffect")[1]
 
 
+def test_old_score_card_item_is_a_placeholder():
+    ITEM_BA = 0xBA  # placeholder: was the Score Card item
+    with Game() as game:
+        table = game.read("ItemEffects", ITEM_BA * 2)
+        entry = table[(ITEM_BA - 1) * 2:]
+        assert int.from_bytes(entry, "little") == game.symbol("NoEffect")[1]
+        # the Grand Gauntlet dungeon bag no longer starts with it
+        bag = game.read("GGDungeonBagKeyItems", 8)
+        assert ITEM_BA not in bag[:bag.index(0xFF)]
+
+
 def test_old_smoke_ball_item_has_no_effect():
     ITEM_6A = 0x6A  # placeholder: was the Smoke Ball item
     with Game() as game:

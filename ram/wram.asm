@@ -2913,8 +2913,6 @@ wGrandGauntletPrevExpMode:: db
 wGrandGauntletPrevExpShare:: db
 
 wScore:: ds 3
-wScoreCardPage:: db
-wScoreCardDelay:: db
 wScoreValue:: ds 3
 wScoreDigits:: ds 7
 wScorePlace:: ds 3

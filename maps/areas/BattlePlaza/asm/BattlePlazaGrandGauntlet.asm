@@ -94,8 +94,8 @@ GrandGauntletInfoSignScript:
 		line "first floor with"
 		cont "a Dungeon Bag that"
 		cont "holds a Music"
-		cont "Player, Type Chart"
-		cont "and Score Card."
+		cont "Player and a Type"
+		cont "Chart."
 		cont "Anything you"
 		cont "find goes in it."
 

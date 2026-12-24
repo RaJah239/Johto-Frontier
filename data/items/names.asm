@@ -185,7 +185,7 @@ ItemNames::
 	li "Catch Charm"
 	li "Rocky Helmet"
 	li "?????"
-	li "Score Card"
+	li "?????"
 	li "Music Player"
 	li "Choice Scarf"
 	li "Exp.Candy XS"

@@ -191,7 +191,7 @@
  	const CATCH_CHARM  ; dc
 	const ROCKY_HELMET
 	const ITEM_B9      ; b9: placeholder
- 	const SCORE_CARD
+	const ITEM_BA      ; ba: placeholder
  	const MUSIC_PLAYER
  	const CHOICE_SCARF
  	const EXP_CANDY_XS
