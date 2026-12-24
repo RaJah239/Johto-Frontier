@@ -58,6 +58,7 @@
 	const DIG
 	const DISABLE
 	const DISARM_VOICE
+	const DISCHARGE
 	const DIVE_BOMB
 	const DIZZY_PUNCH
 	const DOUBLE_EDGE

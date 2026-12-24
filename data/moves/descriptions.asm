@@ -56,6 +56,7 @@ MoveDescriptions::
 	dw DigDescription
 	dw DisableDescription
 	dw DisarmVoiceDescription
+	dw DischargeDescription
 	dw DiveBombDescription
 	dw DizzyPunchDescription
 	dw DoubleEdgeDescription
@@ -547,6 +548,7 @@ ScaryFaceDescription:
 	line "the foe's Speed.@"
 
 DragonBreathDescription:
+DischargeDescription:
 BodySlamDescription:
 ThunderpunchDescription:
 SparkDescription:

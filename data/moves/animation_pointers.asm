@@ -54,6 +54,7 @@ BattleAnimations::
 	dba BattleAnim_Dig
 	dba BattleAnim_Disable
 	dba BattleAnim_DisarmVoice
+	dba BattleAnim_Discharge
 	dba BattleAnim_DiveBomb
 	dba BattleAnim_DizzyPunch
 	dba BattleAnim_DoubleEdge

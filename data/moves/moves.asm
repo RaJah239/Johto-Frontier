@@ -69,6 +69,7 @@ Moves::
 	move DIG,          EFFECT_FLY,                90, GROUND,        PHYSICAL, 100, 15,   0
 	move DISABLE,      EFFECT_DISABLE,             0, NORMAL,        STATUS,   100, 20,   0
 	move DISARM_VOICE, EFFECT_ALWAYS_HIT,         40, FAIRY,         SPECIAL,  100, 30,   0
+	move DISCHARGE,    EFFECT_PARALYZE_HIT,       80, ELECTRIC,      SPECIAL,  100, 15,  30
 	move DIVE_BOMB,    EFFECT_JUMP_KICK,         100, FLYING,        PHYSICAL,  95, 15,   0
 	move DIZZY_PUNCH,  EFFECT_CONFUSE_HIT,        70, NORMAL,        PHYSICAL, 100, 10,  20
 	move DOUBLE_EDGE,  EFFECT_RECOIL_HIT,        120, NORMAL,        PHYSICAL, 100, 15,   0

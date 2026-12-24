@@ -6681,3 +6681,43 @@ BattleAnim_Clamp:
 	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 128, 64, $18
 	anim_wait 16
 	anim_ret
+
+BattleAnim_Discharge:
+	anim_2gfx BATTLE_ANIM_GFX_LIGHTNING, BATTLE_ANIM_GFX_EXPLOSION
+	anim_battlergfx_2row
+	anim_sound 0, 1, SFX_THUNDERSHOCK
+	anim_obj BATTLE_ANIM_OBJ_THUNDERSHOCK_BALL, 48, 88, $2
+	anim_obj BATTLE_ANIM_OBJ_SPARKS_CIRCLE, 48, 88, $0
+	anim_wait 4
+	anim_sound 0, 1, SFX_THUNDERSHOCK
+	anim_wait 4
+	anim_sound 0, 1, SFX_THUNDERSHOCK
+	anim_wait 4
+	anim_clearobjs
+	anim_sound 0, 1, SFX_THUNDERSHOCK
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $4, $2
+	anim_obj BATTLE_ANIM_OBJ_THUNDERBOLT_BALL, 48, 88, $2
+	anim_obj BATTLE_ANIM_OBJ_SPARKS_CIRCLE, 48, 88, $0
+	anim_wait 4
+	anim_sound 0, 1, SFX_THUNDERSHOCK
+	anim_wait 4
+	anim_clearobjs
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $4, $2
+	anim_sound 0, 1, SFX_THUNDERSHOCK
+	anim_obj BATTLE_ANIM_OBJ_THUNDERBOLT_BALL, 48, 88, $2
+	anim_obj BATTLE_ANIM_OBJ_SPARKS_CIRCLE_BIG, 48, 88, $0
+	anim_wait 4
+	anim_sound 0, 1, SFX_THUNDERSHOCK
+	anim_obj BATTLE_ANIM_OBJ_SPARKS_CIRCLE_BIG, 48, 88, $0
+.loop
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $4, $2
+	anim_wait 16
+	anim_loop 6, .loop
+	anim_clearobjs
+	anim_bgeffect BATTLE_BG_EFFECT_BATTLEROBJ_1ROW, $0, $1, $0
+	anim_sound 0, 0, SFX_ZAP_CANNON
+	anim_bgeffect BATTLE_BG_EFFECT_VIBRATE_MON, $0, $0, $0
+	anim_obj BATTLE_ANIM_OBJ_SPARKS_CIRCLE, 136, 56, $0
+	anim_wait 32
+	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, $1, $0
+	anim_ret

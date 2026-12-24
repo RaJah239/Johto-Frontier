@@ -53,6 +53,7 @@
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 |   Type   |     Name     | Category | Power | Acc  | PP | Description                                                          |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
+| Electric | Discharge    | Special  |   80  | 100% | 15 | 30% chance to paralyze the target                                    |
 | Electric | Spark        | Physical |   65  | 100% | 20 | 30% chance to paralyze the target                                    |
 | Electric | Thunder      | Special  |  120  |  70% | 10 | 30% chance to paralyze the target, hits in rain                      |
 | Electric | Thunder Fang | Physical |   60  | 100% | 15 | 10% chance to flinch or paralyze                                     |

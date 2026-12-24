@@ -52,6 +52,7 @@ MoveNames::
 	li "Dig"
 	li "Disable"
 	li "Disarm Voice"
+	li "Discharge"
 	li "Dive Bomb"
 	li "Dizzy Punch"
 	li "Double-Edge"
