@@ -77,7 +77,7 @@ def setup(game, *, accuracy=0xFF, acc_stage=BASE_STAGE - 1, user_item=0,
         species = game.read("wBattleMonSpecies")[0]
         patch(game, "KeenEyePokemon", (species, 0, 0xFF, 0xFF))
     set_hram(game, "hBattleTurn", 0)
-    game.write("wPlayerMoveStruct", bytes((TACKLE, 0, 40, 0, accuracy, 35, 0)))
+    game.write("wPlayerMoveStruct", bytes((game.move_id(TACKLE), 0, 40, 0, accuracy, 35, 0)))
     game.write("wPlayerAccLevel", bytes((acc_stage,)))
     game.write("wEnemyEvaLevel", bytes((BASE_STAGE,)))
     game.write("wBattleMonItem", bytes((user_item,)))
@@ -200,7 +200,7 @@ def test_ai_accuracy_estimate_is_silent(battle_state):
         game.load_state(battle_state)
         setup(game, keen_eye=True, target_item=item("BRIGHTPOWDER"))
         game.write("wEnemyMonItem", bytes((item("WIDE_LENS"),)))
-        game.write("wEnemyMoveStruct", bytes((TACKLE, 0, 40, 0, 200, 35, 0)))
+        game.write("wEnemyMoveStruct", bytes((game.move_id(TACKLE), 0, 40, 0, 200, 35, 0)))
         call_rom_routine(game, "AI_EnemyMoveAccuracy")
         assert count(game, POPUP) == count(game, USER_ITEM_ANIM) == 0
         assert count(game, TARGET_ITEM_ANIM) == 0
