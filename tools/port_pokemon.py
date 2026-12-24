@@ -13,6 +13,12 @@ are dropped. Graphics:
   * follower: timkun55's follower and mask, else a pokewilds overworld.png
     (frames reversed into JA's order), else built from the party icon.
   * mini: timkun55's mini and mask, else the party icon and BlankMiniMask.
+  * chattycrystal (cc): pics coloured from front.gbcpal; EVs and icon art come
+    from the spec (`evs`, `icon`: a png path under the home folder). Missing
+    icons, followers and minis are shrunk from the battle pics.
+
+    python3 tools/port_pokemon.py --replace-pics CONST REPO [SRC]
+replaces an existing species' pics, anims and shiny palette.
 """
 
 import json
@@ -28,7 +34,8 @@ import png  # noqa: E402
 import reorder_pokemon as R  # noqa: E402
 
 HOME = ROOT.parent
-REPOS = {"tk": HOME / "timkun55", "jl": HOME / "JohtoLegends", "tj": HOME / "TemporalJade"}
+REPOS = {"tk": HOME / "timkun55", "jl": HOME / "JohtoLegends", "tj": HOME / "TemporalJade",
+         "cc": HOME / "chattycrystal"}
 WILDS = HOME / "pokewilds/pokemon/pokemon"
 MAX_LEVEL = 50
 
@@ -183,7 +190,8 @@ def parse_base(path):
     out = {}
     stats = [x for x in dbs if re.fullmatch(r"\d+(\s*,\s*\d+){5}", x[0])]
     out["stats"] = [int(v) for v in stats[0][0].split(",")]
-    out["evs"] = [int(v) for v in re.search(r"^\s*evs\s+([\d,\s]+)", t, re.M)[1].split(",")]
+    m = re.search(r"^\s*evs\s+([\d,\s]+)", t, re.M)
+    out["evs"] = [int(v) for v in m[1].split(",")] if m else None
     for val, comment in dbs:
         c = comment.strip()
         if c.startswith("type"):
@@ -306,14 +314,24 @@ def main():
     cries = (repo / "data/pokemon/cries.asm").read_text(encoding="utf-8")
     m = re.search(rf"^\s*mon_cry\s+(\w+),\s*([^,]+),\s*([^;\n]+?)\s*;\s*{src.upper()}\s*$", cries, re.M)
     cry = spec.get("cry") or [m[1], m[2].strip(), m[3].strip()]
-    pals_file = "menu_icon_pals.asm" if repo_key == "tk" else "menu_icons_pals.asm"
-    m = re.search(rf"^\s*icon_pals\s+(\w+),\s*(\w+)\s*;\s*{src.upper()}\s*$",
-                  (repo / f"data/pokemon/{pals_file}").read_text(encoding="utf-8"), re.M)
-    icon_pals = spec.get("icon_pals") or [m[1], m[2]]
-    name = spec.get("name") or base_name(repo, repo_key, src, slabel)
+    if spec.get("icon_pals"):
+        icon_pals = spec["icon_pals"]
+    elif repo_key == "cc":  # no icon palettes there: pick by hue
+        sdir_ = repo / "gfx/pokemon" / src
+        icon_pals = [icon_pal(read_gbcpal(sdir_ / "front.gbcpal")), icon_pal([rgb5(c) for c in read_pal(sdir_ / "shiny.pal")])]
+    else:
+        pals_file = "menu_icon_pals.asm" if repo_key == "tk" else "menu_icons_pals.asm"
+        m = re.search(rf"^\s*icon_pals\s+(\w+),\s*(\w+)\s*;\s*{src.upper()}\s*$",
+                      (repo / f"data/pokemon/{pals_file}").read_text(encoding="utf-8"), re.M)
+        icon_pals = [m[1], m[2]]
+    name = spec.get("name") or (const if repo_key == "cc" else base_name(repo, repo_key, src, slabel))
 
     # -- overrides and filtering
     base.update(spec.get("base", {}))
+    if spec.get("evs"):
+        base["evs"] = spec["evs"]
+    if base["evs"] is None:
+        sys.exit("no EVs in the source: give `evs` in the spec")
     if "family" in spec:
         fam = parse_base(ROOT / f"data/pokemon/base_stats/{spec['family'].lower()}.asm")
         for k in ("gender", "growth"):
@@ -362,27 +380,18 @@ def main():
     gdir = ROOT / "gfx/pokemon" / low
     sdir = repo / "gfx/pokemon" / src
     if not dry:
-        gdir.mkdir(exist_ok=True)
-        for f in ("anim.asm", "anim_idle.asm", "shiny.pal"):
-            shutil.copyfile(sdir / f, gdir / f)
-        front, own = pic_shades(sdir / "front.png")
-        if (sdir / "normal.pal").exists():
-            mid = [rgb5(c) for c in read_pal(sdir / "normal.pal")]
-        elif own and len(own) == 4:
-            mid = own[1:3]
+        front, back = copy_pics(sdir, gdir, spec)
+        if repo_key == "cc":
+            icon_art = make_cc_icon(spec.get("icon"), front, low)
+            foot = make_footprint(repo, src, low, spec.get("footprint_src"))
+            wilds = spec.get("wilds", src)
+            follower = make_follower(repo_key, repo, src, low, wilds if (WILDS / wilds / "overworld.png").exists() else None, (front, back))
+            mini = make_shrunk_mini(front, low) if icon_art else "icon"
         else:
-            sys.exit("no colours for the pic")
-        palette = [(255, 255, 255)] + [tuple(c) for c in mid] + [(0, 0, 0)]
-        if spec.get("reverse_pal"):  # timkun55's `tools/gbcpal --reverse`
-            palette[1], palette[2] = palette[2], palette[1]
-            front = [[{1: 2, 2: 1}.get(v, v) for v in row] for row in front]
-        write_indexed(gdir / "front.png", front, palette)
-        back, _ = pic_shades(sdir / "back.png", palette)
-        write_indexed(gdir / "back.png", back, palette)
-        make_icon(repo, src, low)
-        foot = make_footprint(repo, src, low, spec.get("footprint_src"))
-        follower = make_follower(repo_key, repo, src, low, spec.get("wilds"))
-        mini = make_mini(repo_key, repo, src, low)
+            make_icon(repo, src, low)
+            foot = make_footprint(repo, src, low, spec.get("footprint_src"))
+            follower = make_follower(repo_key, repo, src, low, spec.get("wilds"))
+            mini = make_mini(repo_key, repo, src, low)
     else:
         foot = follower = mini = "dry"
 
@@ -677,7 +686,169 @@ def mask_from(rows, opaque=None):
     return out
 
 
-def make_follower(repo_key, repo, src, low, wilds):
+def read_gbcpal(path):
+    """The 4 colours of a .gbcpal (little-endian RGB555) as 8-bit RGB."""
+    data = Path(path).read_bytes()
+    words = [data[i] | data[i + 1] << 8 for i in range(0, len(data), 2)]
+    return [rgb5((w & 31, w >> 5 & 31, w >> 10 & 31)) for w in words]
+
+
+def icon_pal(colors):
+    """The PAL_ICON_* name nearest a pic's middle colours."""
+    import colorsys
+    mids = colors[1:3] if len(colors) == 4 else colors[:2]
+    hsv = [colorsys.rgb_to_hsv(*(v / 255 for v in c)) for c in mids]
+    h, s, v = hsv[0]
+    if s < 0.2 and hsv[1][1] >= 0.3:
+        h, s, v = hsv[1]
+    if s < 0.2:
+        return "GRAY"
+    deg = h * 360
+    if deg < 15 or deg >= 340:
+        return "RED"
+    if deg < 35:
+        return "BROWN" if v < 0.75 else "RED"
+    if deg < 70:
+        return "YELLOW"
+    if deg < 165:
+        return "GREEN"
+    if deg < 255:
+        return "BLUE"
+    if deg < 300:
+        return "PURPLE"
+    return "PINK"
+
+
+def copy_pics(sdir, gdir, spec):
+    """Copy a species' pics, anims and shiny palette. Returns the shades of the
+    first front frame and of the back pic."""
+    gdir.mkdir(exist_ok=True)
+    for f in ("anim.asm", "anim_idle.asm", "shiny.pal"):
+        shutil.copyfile(sdir / f, gdir / f)
+    if (sdir / "normal.pal").exists():
+        palette = [(255, 255, 255)] + [rgb5(c) for c in read_pal(sdir / "normal.pal")] + [(0, 0, 0)]
+        front, _ = pic_shades(sdir / "front.png")
+    elif (sdir / "front.gbcpal").exists() and not (sdir / "front.gbcpal").stat().st_size < 8:
+        palette = [(255, 255, 255)] + read_gbcpal(sdir / "front.gbcpal")[1:3] + [(0, 0, 0)]
+        front, _ = pic_shades(sdir / "front.png", palette)
+    else:
+        front, own = pic_shades(sdir / "front.png")
+        if not (own and len(own) == 4):
+            sys.exit("no colours for the pic")
+        palette = [(255, 255, 255)] + [tuple(c) for c in own[1:3]] + [(0, 0, 0)]
+    if spec.get("reverse_pal"):  # timkun55's `tools/gbcpal --reverse`
+        palette[1], palette[2] = palette[2], palette[1]
+        front = [[{1: 2, 2: 1}.get(v, v) for v in row] for row in front]
+    write_indexed(gdir / "front.png", front, palette)
+    back, _ = pic_shades(sdir / "back.png", palette)
+    write_indexed(gdir / "back.png", back, palette)
+    return front[:len(front[0])], back[:len(back[0])]
+
+
+# ---- shrinking battle pics into 16x16 frames ----------------------------------------
+
+def foreground(shades):
+    """True where a pic is not white background reached from its border."""
+    h, w = len(shades), len(shades[0])
+    bg = [[False] * w for _ in range(h)]
+    stack = [(x, y) for y in range(h) for x in range(w) if x in (0, w - 1) or y in (0, h - 1)]
+    while stack:
+        x, y = stack.pop()
+        if not (0 <= x < w and 0 <= y < h) or bg[y][x] or shades[y][x] != 0:
+            continue
+        bg[y][x] = True
+        stack += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    return [[not b for b in row] for row in bg]
+
+
+def shrink(shades, max_w, max_h):
+    """Area-sample a pic's foreground into at most max_w x max_h (None transparent)."""
+    fg = foreground(shades)
+    ys = [y for y, row in enumerate(fg) if any(row)]
+    xs = [x for x in range(len(fg[0])) if any(row[x] for row in fg)]
+    x0, y0, bw, bh = xs[0], ys[0], xs[-1] - xs[0] + 1, ys[-1] - ys[0] + 1
+    s = max(bw / max_w, bh / max_h, 1.0)
+    tw, th = min(max_w, max(1, round(bw / s))), min(max_h, max(1, round(bh / s)))
+    out = []
+    for j in range(th):
+        ya, yb = y0 + int(j * bh / th), y0 + max(int(j * bh / th) + 1, int((j + 1) * bh / th))
+        row = []
+        for i in range(tw):
+            xa, xb = x0 + int(i * bw / tw), x0 + max(int(i * bw / tw) + 1, int((i + 1) * bw / tw))
+            cells = [shades[y][x] for y in range(ya, yb) for x in range(xa, xb) if fg[y][x]]
+            if len(cells) < 0.45 * (yb - ya) * (xb - xa):
+                row.append(None)
+                continue
+            mean = sum(cells) / len(cells)
+            row.append(1 if mean < 1.6 else 2 if mean < 2.5 else 3)
+        out.append(row)
+    return out
+
+
+def frame16(small, drop=0):
+    """A shrunk pic centred at the bottom of a 16x16 frame with a black outline.
+    Returns (shades with 0 for transparent, mask with 1 for transparent)."""
+    grid = [[None] * 16 for _ in range(16)]
+    th, tw = len(small), len(small[0])
+    ox, oy = (16 - tw) // 2, 15 - th + drop - 1
+    for j in range(th):
+        for i in range(tw):
+            grid[oy + j][ox + i] = small[j][i]
+    lined = [row[:] for row in grid]
+    for y in range(16):
+        for x in range(16):
+            if grid[y][x] is None and any(0 <= x + dx < 16 and 0 <= y + dy < 16 and grid[y + dy][x + dx] is not None
+                                          for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                lined[y][x] = 3
+    return ([[0 if v is None else v for v in row] for row in lined],
+            [[1 if v is None else 0 for v in row] for row in lined])
+
+
+def shrunk_frames(pic):
+    """Two 16x16 frames of a pic, the second a pixel lower."""
+    small = shrink(pic, 14, 13)
+    return [frame16(small), frame16(small, 1)]
+
+
+def make_cc_icon(icon_src, front, low):
+    """Icon art from another repo if given, else shrunk from the front pic.
+    True if the art came from a file."""
+    if icon_src:
+        p = HOME / icon_src
+        w, h, _ = read_rgba(p)
+        if (w, h) != (16, 32):
+            sys.exit(f"{p}: icon is {w}x{h}")
+        write_gray8(ROOT / f"gfx/icons/{low}.png", gray_shades(p))
+        note(f"icon from {icon_src}")
+        return True
+    frames = shrunk_frames(front)
+    write_gray8(ROOT / f"gfx/icons/{low}.png", [r for f in frames for r in f[0]])
+    note("icon shrunk from the front pic")
+    return False
+
+
+def make_shrunk_mini(front, low):
+    frames = shrunk_frames(front)
+    write_gray8(ROOT / f"gfx/minis/{low}.png", [r for f in frames for r in f[0]])
+    write_gray1(ROOT / f"gfx/minis/{low}_mask.png", [r for f in frames for r in f[1]])
+    note("mini shrunk from the front pic")
+    return "own"
+
+
+def replace_pics(const, repo_key, src):
+    low = const.lower()
+    gdir = ROOT / "gfx/pokemon" / low
+    if not gdir.exists():
+        sys.exit(f"{const} has no pics to replace")
+    copy_pics(REPOS[repo_key] / "gfx/pokemon" / src, gdir, {})
+    for f in ("front.2bpp", "front.dimensions", "front.animated.2bpp", "front.animated.2bpp.lz",
+              "front.animated.tilemap", "back.2bpp", "back.2bpp.lz", "front.gbcpal",
+              "bitmask.asm", "frames.asm"):
+        (gdir / f).unlink(missing_ok=True)
+    print(f"{const}: pics, anims and shiny palette from {REPOS[repo_key].name} {src}")
+
+
+def make_follower(repo_key, repo, src, low, wilds, pics=None):
     dst = ROOT / f"gfx/followers/{low}.png"
     dmask = ROOT / f"gfx/followers/{low}_mask.png"
     if repo_key == "tk" and (repo / f"gfx/followers/{src}.png").exists():
@@ -696,6 +867,14 @@ def make_follower(repo_key, repo, src, low, wilds):
             write_gray8(dst, [[0 if v is None else v for v in row] for row in rows])
             write_gray1(dmask, [[1 if v is None else 0 for v in row] for row in rows])
             return f"pokewilds {name}"
+    if pics:
+        # JA order: down, down walk, up, up walk, side, side walk
+        front, back = pics
+        frames = shrunk_frames(front) + shrunk_frames(back) + shrunk_frames(front)
+        write_gray8(dst, [r for f in frames for r in f[0]])
+        write_gray1(dmask, [r for f in frames for r in f[1]])
+        note("follower shrunk from the battle pics")
+        return "pics"
     icon = gray_shades(ROOT / f"gfx/icons/{low}.png")
     rows = icon * 3
     write_gray8(dst, rows)
@@ -715,6 +894,9 @@ def make_mini(repo_key, repo, src, low):
 
 if __name__ == "__main__":
     try:
-        main()
+        if sys.argv[1] == "--replace-pics":
+            replace_pics(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else sys.argv[2].lower())
+        else:
+            main()
     except R.Abort as e:
         sys.exit(f"error: {e}")
