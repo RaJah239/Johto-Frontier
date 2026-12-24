@@ -343,6 +343,17 @@ def ai_smart_handler(battle, effect):
 def test_ai_weighs_self_stat_drop_hits_as_close_combat(battle, effect):
     assert ai_smart_handler(battle, effect) == battle.symbol("AI_Smart_CloseCombat")
 
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_frustration_grows_as_return_shrinks_with_happiness(battle, side):
+    level_fifty(battle)
+    happiness = ("wBattleMonHappiness", "wEnemyMonHappiness")[side]
+    damage = {}
+    for value in (0, 255):
+        battle.write(happiness, [value])
+        damage[value] = (estimate(battle, side, "RETURN"), estimate(battle, side, "FRUSTRATION"))
+    assert damage[255][0] == damage[0][1] > 4 * damage[255][1]
+    assert damage[0][0] == damage[255][1]
+
 @pytest.mark.parametrize("hp, max_hp, can_pay", [(101, 200, True), (100, 200, False), (51, 101, True), (50, 101, False)])
 def test_sim_belly_drum_needs_more_than_half_hp(battle, hp, max_hp, can_pay):
     set_hp(battle, "wEnemyMon", max_hp, max_hp)

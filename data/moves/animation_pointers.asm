@@ -99,6 +99,7 @@ BattleAnimations::
 	dba BattleAnim_FocusEnergy
 	dba BattleAnim_Foresight
 	dba BattleAnim_FreezeDry
+	dba BattleAnim_Frustration
 	dba BattleAnim_FuryDrive
 	dba BattleAnim_FuryStrikes
 	dba BattleAnim_GigaDrain

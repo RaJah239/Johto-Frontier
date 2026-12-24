@@ -101,6 +101,7 @@ MoveDescriptions::
 	dw FocusEnergyDescription
 	dw ForesightDescription
 	dw FreezeDryDescription
+	dw FrustrationDescription
 	dw FuryDriveDescription
 	dw FuryStrikesDescription
 	dw GigaDrainDescription
@@ -1149,3 +1150,7 @@ IceHammerDescription:
 HammerArmDescription:
 	db   "Lowers the user's"
 	line "Speed after use.@"
+
+FrustrationDescription:
+	db   "Stronger the less"
+	line "it likes trainer.@"

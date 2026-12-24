@@ -2754,6 +2754,13 @@ BattleCommand_DamageCalc:
 	jr .not_dream_eater
 
 .not_return
+; Frustration's from its unhappiness.
+	cp EFFECT_FRUSTRATION
+	jr nz, .not_frustration
+	call BattleCommand_FrustrationPower
+	jr .not_dream_eater
+
+.not_frustration
 ; Explosion halves defense
 	cp EFFECT_EXPLOSION
 	jr nz, .not_explosion

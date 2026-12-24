@@ -246,6 +246,7 @@
 | Normal   | Flail        | Physical |   --- | 100% | 15 | The less HP user has, the greater the power                          |
 | Normal   | Focus Energy | Other    |  ---  | 100% | 30 | Raises user's critical hit ratio                                     |
 | Normal   | Foresight    | Other    |  ---  | 100% | 30 | Negates target's evasion; allows Normal to hit Ghost                 |
+| Normal   | Frustration  | Physical |  ---  | 100% | 20 | Power increases as the user's happiness falls                        |
 | Normal   | Fury Drive   | Other    |  ---  | ---  | 15 | Drop defense and Increse by 2 stages: Speed, Attack & Special Attack |
 | Normal   | Fury Strikes | Physical |   30  |  95% | 20 | Hits 2-5 times in one turn                                           |
 | Normal   | Giga Impact  | Physical |  140  | 100% |  5 | User must recharge next turn, if not KO foe                          |

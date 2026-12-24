@@ -114,6 +114,7 @@ Moves::
 	move FOCUS_ENERGY, EFFECT_FOCUS_ENERGY,        0, NORMAL,        STATUS,   100, 30,   0
 	move FORESIGHT,    EFFECT_FORESIGHT,           0, NORMAL,        STATUS,   100, 30,   0
 	move FREEZE_DRY,   EFFECT_FREEZE_HIT,         95, ICE2,          SPECIAL,  100, 20,  10
+	move FRUSTRATION,  EFFECT_FRUSTRATION,         1, NORMAL,        PHYSICAL, 100, 20,   0
 	move FURY_DRIVE,   EFFECT_FURY_DRIVE,          0, NORMAL,        STATUS,   100, 15,   0
 	move FURY_STRIKES, EFFECT_MULTI_HIT,          30, NORMAL,        PHYSICAL,  95, 20,   0
 	move GIGA_DRAIN,   EFFECT_LEECH_HIT,          80, GRASS,         SPECIAL,  100, 15,   0

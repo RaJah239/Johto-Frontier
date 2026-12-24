@@ -7164,3 +7164,25 @@ BattleAnim_IceHammer:
 	anim_call BattleAnimSub_Ice
 	anim_wait 32
 	anim_ret
+
+BattleAnim_Frustration:
+	anim_2gfx BATTLE_ANIM_GFX_MISC, BATTLE_ANIM_GFX_MISC_EXTRA
+	anim_sound 0, 0, SFX_KINESIS_2
+	anim_obj BATTLE_ANIM_OBJ_ANGER_2, 72, 80, $0
+	anim_wait 40
+	anim_1gfx BATTLE_ANIM_GFX_HIT
+	anim_call BattleAnim_TargetObj_1Row
+	anim_bgeffect BATTLE_BG_EFFECT_WOBBLE_MON, $0, $1, $0
+	anim_wait 8
+	anim_sound 0, 1, SFX_COMET_PUNCH
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 120, 48, $0
+	anim_wait 8
+	anim_sound 0, 1, SFX_COMET_PUNCH
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 152, 48, $0
+	anim_wait 8
+	anim_sound 0, 1, SFX_COMET_PUNCH
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 48, $0
+	anim_wait 8
+	anim_incbgeffect BATTLE_BG_EFFECT_WOBBLE_MON
+	anim_wait 1
+	anim_jump BattleAnim_ShowMon_0

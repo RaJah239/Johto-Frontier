@@ -90,7 +90,7 @@ DamagePreview_Compute:
 	cp EFFECT_STATIC_DAMAGE
 	jmp z, .constant
 	cp EFFECT_LEVEL_DAMAGE
-	jr z, .constant
+	jmp z, .constant
 
 	; Flail: power from HP, no random roll (constantdamage + stab)
 	cp EFFECT_FLAIL
@@ -98,6 +98,8 @@ DamagePreview_Compute:
 
 	cp EFFECT_RETURN
 	jr z, .return
+	cp EFFECT_FRUSTRATION
+	jr z, .return ; (BattleCommand_DamageCalc works out its power)
 	cp EFFECT_HIDDEN_POWER
 	jr z, .hidden_power
 

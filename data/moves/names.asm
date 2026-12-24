@@ -97,6 +97,7 @@ MoveNames::
 	li "Focus Energy"
 	li "Foresight"
 	li "Freeze-Dry"
+	li "Frustration"
 	li "Fury Drive"
 	li "Fury Strikes"
 	li "Giga Drain"

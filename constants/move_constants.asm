@@ -103,6 +103,7 @@
 	const FOCUS_ENERGY
 	const FORESIGHT
 	const FREEZE_DRY
+	const FRUSTRATION
 	const FURY_DRIVE
 	const FURY_STRIKES
 	const GIGA_DRAIN

@@ -101,10 +101,12 @@ AI_Aggressive:
 
 ; Ignore this move if its power is 0 or 1.
 ; Moves such as Seismic Toss, Hidden Power,
-; Counter have a base power of 1. Return also has a base power of 1,
-; but its real power comes from happiness, so it is still discouraged.
+; Counter have a base power of 1. Return and Frustration also have a base power
+; of 1, but their real power comes from happiness, so they are still discouraged.
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_RETURN
+	jr z, .discourage
+	cp EFFECT_FRUSTRATION
 	jr z, .discourage
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	cp 2

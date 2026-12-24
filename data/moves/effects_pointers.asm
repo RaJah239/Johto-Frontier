@@ -167,4 +167,5 @@ MoveEffectsPointers:
 	dw Superpower
 	dw SelfSpAtkDown2Hit
 	dw SelfSpeedDownHit
+	dw Frustration
 	assert_table_length NUM_MOVE_EFFECTS

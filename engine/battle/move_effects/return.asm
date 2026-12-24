@@ -1,5 +1,14 @@
+BattleCommand_FrustrationPower:
+; d = Frustration's power: from the user's unhappiness
+	ld a, $ff
+	jr HappinessPower
+
 BattleCommand_HappinessPower:
+; d = Return's power: from the user's happiness
+	xor a
+HappinessPower:
 	push bc
+	ld b, a
 	ld hl, wBattleMonHappiness
 	ldh a, [hBattleTurn]
 	and a
@@ -10,6 +19,7 @@ BattleCommand_HappinessPower:
 	ldh [hMultiplicand + 0], a
 	ldh [hMultiplicand + 1], a
 	ld a, [hl]
+	xor b
 	ldh [hMultiplicand + 2], a
 	ld a, 10
 	ldh [hMultiplier], a
