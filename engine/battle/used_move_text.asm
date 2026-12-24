@@ -141,6 +141,7 @@ MoveTable: ; every move, alphabetically by name
 	dw ICE_BALL      ; Ice Ball
 	dw ICE_BEAM      ; Ice Beam
 	dw ICE_FANG      ; Ice Fang
+	dw ICE_HAMMER    ; Ice Hammer
 	dw ICE_PUNCH     ; Ice Punch
 	dw ICE_SHARD     ; Ice Shard
 	dw ICICLE_CRASH  ; Icicle Crash

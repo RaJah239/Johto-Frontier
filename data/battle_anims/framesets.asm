@@ -238,6 +238,7 @@ BattleAnimFrameData:
 	dw .Frameset_LeafStormBig       ; BATTLE_ANIM_FRAMESET_LEAF_STORM_BIG
 	dw .Frameset_Meteor             ; BATTLE_ANIM_FRAMESET_METEOR
 	dw .Frameset_HammerArm          ; BATTLE_ANIM_FRAMESET_HAMMER_ARM
+	dw .Frameset_HammerArm2         ; BATTLE_ANIM_FRAMESET_HAMMER_ARM_2
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1624,5 +1625,9 @@ BattleAnimFrameData:
 	oamdelete
 
 .Frameset_HammerArm:
+	oamframe BATTLE_ANIM_OAMSET2_1B, 8
+	oamend
+
+.Frameset_HammerArm2:
 	oamframe BATTLE_ANIM_OAMSET2_1B, 8
 	oamend

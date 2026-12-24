@@ -144,6 +144,7 @@ Moves::
 	move ICE_BALL,     EFFECT_ROLLOUT,            30, ICE,           PHYSICAL,  90, 20,   0
 	move ICE_BEAM,     EFFECT_FREEZE_HIT,         95, ICE,           SPECIAL,  100, 15,  10
 	move ICE_FANG,     EFFECT_ICE_FANG,           60, ICE,           PHYSICAL, 100, 15,  10
+	move ICE_HAMMER,   EFFECT_SELF_SPEED_DOWN_HIT, 100, ICE,         PHYSICAL,  90, 10, 100
 	move ICE_PUNCH,    EFFECT_FREEZE_HIT,         75, ICE,           PHYSICAL, 100, 15,  20
 	move ICE_SHARD,    EFFECT_PRIORITY_HIT,       40, ICE,           PHYSICAL, 100, 30,   0
 	move ICICLE_CRASH, EFFECT_FLINCH_HIT,         90, ICE,           PHYSICAL, 100, 10,  30

@@ -211,6 +211,7 @@
 | Ice      | Ice Ball     | Physical |   30  |  90% | 20 | Power increases with each hit; continues for 5 turns                 |
 | Ice      | Ice Beam     | Special  |   95  | 100% | 15 | 10% chance to frostbite the target                                   |
 | Ice      | Ice Fang     | Physical |   60  | 100% | 15 | 10% chance to flinch or frostbite                                    |
+| Ice      | Ice Hammer   | Physical |  100  |  90% | 10 | Lowers user's Speed by 1 stage                                       |
 | Ice      | Ice Punch    | Physical |   75  | 100% | 15 | 20% chance to frostbite the target                                   |
 | Ice      | Ice Shard    | Physical |   40  | 100% | 30 | Priority attack - usually goes first                                 |
 | Ice      | Icicle Crash | Physical |   90  | 100% | 10 | 30% chance to make the target flinch                                 |

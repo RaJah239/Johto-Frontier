@@ -131,6 +131,7 @@ MoveDescriptions::
 	dw IceBallDescription
 	dw IceBeamDescription
 	dw IceFangDescription
+	dw IceHammerDescription
 	dw IcePunchDescription
 	dw IceShardDescription
 	dw IcicleCrashDescription
@@ -1144,6 +1145,7 @@ OverheatDescription:
 	db   "Sharply lowers the"
 	line "user's Spcl.Atk.@"
 
+IceHammerDescription:
 HammerArmDescription:
 	db   "Lowers the user's"
 	line "Speed after use.@"

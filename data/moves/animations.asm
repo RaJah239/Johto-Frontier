@@ -7152,3 +7152,15 @@ BattleAnim_HammerArm:
 	anim_sound 0, 1, SFX_EGG_BOMB
 	anim_wait 44
 	anim_ret
+
+BattleAnim_IceHammer:
+	anim_3gfx BATTLE_ANIM_GFX_HIT, BATTLE_ANIM_GFX_HIT_EXTRA, BATTLE_ANIM_GFX_ICE
+	anim_obj BATTLE_ANIM_OBJ_HAMMER_ARM_2, 136, 68, $30
+	anim_wait 18
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $4, $2
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $60, $4, $10
+	anim_sound 0, 1, SFX_EGG_BOMB
+	anim_wait 12
+	anim_call BattleAnimSub_Ice
+	anim_wait 32
+	anim_ret

@@ -127,6 +127,7 @@ MoveNames::
 	li "Ice Ball"
 	li "Ice Beam"
 	li "Ice Fang"
+	li "Ice Hammer"
 	li "Ice Punch"
 	li "Ice Shard"
 	li "Icicle Crash"

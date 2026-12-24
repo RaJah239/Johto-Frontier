@@ -534,6 +534,7 @@ PunchingMoves:
 	dw DRAIN_PUNCH
 	dw FIRE_PUNCH
 	dw HAMMER_ARM
+	dw ICE_HAMMER
 	dw ICE_PUNCH
 	dw MACH_PUNCH
 	dw MEGA_PUNCH

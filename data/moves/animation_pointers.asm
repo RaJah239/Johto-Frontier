@@ -129,6 +129,7 @@ BattleAnimations::
 	dba BattleAnim_IceBall
 	dba BattleAnim_IceBeam
 	dba BattleAnim_IceFang
+	dba BattleAnim_IceHammer
 	dba BattleAnim_IcePunch
 	dba BattleAnim_IceShard
 	dba BattleAnim_IcicleCrash

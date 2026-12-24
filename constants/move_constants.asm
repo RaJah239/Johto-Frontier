@@ -133,6 +133,7 @@
 	const ICE_BALL
 	const ICE_BEAM
 	const ICE_FANG
+	const ICE_HAMMER
 	const ICE_PUNCH
 	const ICE_SHARD
 	const ICICLE_CRASH
