@@ -6283,6 +6283,7 @@ BattleAnim_BlueFlare:
 
 BattleAnim_DarkVoid:
 	anim_1gfx BATTLE_ANIM_GFX_ANGELS
+	anim_clearopponenthud
 	anim_sound 0, 0, SFX_WARP_TO
 	anim_bgeffect BATTLE_BG_EFFECT_RETURN_MON, $0, $1, $0
 	anim_wait 16
