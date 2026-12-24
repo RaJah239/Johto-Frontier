@@ -229,6 +229,8 @@ BattleAnimFrameData:
 	dw .Frameset_Drill              ; BATTLE_ANIM_FRAMESET_DRILL
 	dw .Frameset_VoltTackle         ; BATTLE_ANIM_FRAMESET_VOLT_TACKLE
 	dw .Frameset_IceBall           ; BATTLE_ANIM_FRAMESET_ICE_BALL
+	dw .Frameset_MudShot2           ; BATTLE_ANIM_FRAMESET_MUD_SHOT_2
+	dw .Frameset_MudSplash          ; BATTLE_ANIM_FRAMESET_MUD_SPLASH
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1559,4 +1561,12 @@ BattleAnimFrameData:
 
 .Frameset_IceBall:
 	oamframe BATTLE_ANIM_OAMSET2_CC_DA_ICE_EXTRA, 8
+	oamend
+
+.Frameset_MudShot2:
+	oamframe BATTLE_ANIM_OAMSET2_CC_1D_POISON_EXTRA, 8
+	oamend
+
+.Frameset_MudSplash:
+	oamframe BATTLE_ANIM_OAMSET2_CC_DC_POISON_EXTRA, 8
 	oamend

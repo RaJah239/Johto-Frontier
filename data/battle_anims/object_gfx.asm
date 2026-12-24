@@ -90,7 +90,7 @@ AnimObjGFX:
 	anim_obj_gfx   3, AnimObjLightningExtraGFX
 	anim_obj_gfx  1, AnimObjCutExtraGFX
 	anim_obj_gfx  6, AnimObjMiscExtraGFX
-	anim_obj_gfx  9, AnimObjPoisonExtraGFX
+	anim_obj_gfx  11, AnimObjPoisonExtraGFX
 	anim_obj_gfx  2, AnimObjHornExtraGFX
 	anim_obj_gfx  8, AnimObjFlowerGFX
 	anim_obj_gfx 56, AnimObjLeafStormGFX

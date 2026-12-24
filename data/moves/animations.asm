@@ -6505,7 +6505,7 @@ BattleAnim_MetalSound:
 	anim_ret
 
 BattleAnim_MudShot:
-	anim_1gfx BATTLE_ANIM_GFX_POISON
+	anim_2gfx BATTLE_ANIM_GFX_POISON, BATTLE_ANIM_GFX_POISON_EXTRA
 .loop
 	anim_sound 6, 2, SFX_BUBBLEBEAM
 	anim_obj BATTLE_ANIM_OBJ_MUD_SHOT_2, 64, 92, $4

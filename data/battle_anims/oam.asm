@@ -1539,6 +1539,15 @@ endr
 .OAMData_CC20HornExtra:
 	dbsprite  -1,  -1, 4, 4, $01, $0
 
+.OAMData_CC1dPoisonExtra:
+	dbsprite  -1,  -1, 0, 0, $09, $0
+	dbsprite   0,  -1, 0, 0, $09, X_FLIP
+	dbsprite  -1,   0, 0, 0, $09, Y_FLIP
+	dbsprite   0,   0, 0, 0, $09, X_FLIP | Y_FLIP
+
+.OAMData_CCDcPoisonExtra:
+	dbsprite  -1,  -1, 4, 4, $0a, $0
+
 BattleAnimOAMData2:
 ; entries correspond to BATTLE_ANIM_OAMSET2_* constants (data: BattleAnimOAMData's)
 	table_width 4, BattleAnimOAMData2
@@ -1563,4 +1572,6 @@ BattleAnimOAMData2:
 	battleanimoam $06,  6, BattleAnimOAMData.OAMData_93 ; BATTLE_ANIM_OAMSET2_CC_FC
 	battleanimoam $0c,  6, BattleAnimOAMData.OAMData_93 ; BATTLE_ANIM_OAMSET2_CC_FD
 	battleanimoam $00,  9, BattleAnimOAMData.OAMData_f3 ; BATTLE_ANIM_OAMSET2_CC_DA_ICE_EXTRA
+	battleanimoam $00,  4, BattleAnimOAMData.OAMData_CC1dPoisonExtra ; BATTLE_ANIM_OAMSET2_CC_1D_POISON_EXTRA
+	battleanimoam $00,  1, BattleAnimOAMData.OAMData_CCDcPoisonExtra ; BATTLE_ANIM_OAMSET2_CC_DC_POISON_EXTRA
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS2
