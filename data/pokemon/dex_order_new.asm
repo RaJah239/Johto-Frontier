@@ -241,6 +241,7 @@ NewPokedexOrder:
 	dw MIMIKYU
 	dw DIGLETT_A
 	dw DUGTRIO_A
+	dw GEODUDE_A
 	dw GRAVELER_A
 	dw GOLEM_A
 	dw VOLTORB_H

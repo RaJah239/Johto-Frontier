@@ -111,6 +111,7 @@ AlphabeticalPokedexOrder:
 	dw GARDEVOIR
 	dw GASTLY
 	dw GENGAR
+	dw GEODUDE_A
 	dw GHOLDENGO
 	dw GIBLE
 	dw GLACEON

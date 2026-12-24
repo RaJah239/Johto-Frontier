@@ -241,6 +241,7 @@ EvosAttacksPointers::
 	dw MimikyuEvosAttacks
 	dw DiglettAEvosAttacks
 	dw DugtrioAEvosAttacks
+	dw GeodudeAEvosAttacks
 	dw GravelerAEvosAttacks
 	dw GolemAEvosAttacks
 	dw VoltorbHEvosAttacks

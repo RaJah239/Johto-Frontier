@@ -1074,3 +1074,8 @@ SECTION "Pics GravelerA", ROMX
 GravelerAFrontpic:INCBIN "gfx/pokemon/graveler_a/front.animated.2bpp.lz"
 GravelerABackpic:     INCBIN "gfx/pokemon/graveler_a/back.2bpp.lz"
 
+
+SECTION "Pics GeodudeA", ROMX
+GeodudeAFrontpic:INCBIN "gfx/pokemon/geodude_a/front.animated.2bpp.lz"
+GeodudeABackpic:      INCBIN "gfx/pokemon/geodude_a/back.2bpp.lz"
+

@@ -240,6 +240,7 @@ PokedexDataPointerTable:
  	dba MimikyuPokedexEntry
 	dba DiglettAPokedexEntry
  	dba DugtrioAPokedexEntry
+	dba GeodudeAPokedexEntry
 	dba GravelerAPokedexEntry
 	dba GolemAPokedexEntry
 	dba VoltorbHPokedexEntry

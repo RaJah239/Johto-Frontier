@@ -239,6 +239,7 @@ BitmasksPointers:
 	dw MimikyuBitmasks
 	dw DiglettABitmasks
 	dw DugtrioABitmasks
+	dw GeodudeABitmasks
 	dw GravelerABitmasks
 	dw GolemABitmasks
 	dw VoltorbHBitmasks

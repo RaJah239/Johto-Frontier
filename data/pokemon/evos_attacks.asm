@@ -1577,3 +1577,21 @@ GravelerAEvosAttacks:
 	learnset 44, EXPLOSION
 	learnset 50, DOUBLE_EDGE
 	db 0 ; no more level-up moves
+
+GeodudeAEvosAttacks:
+	evo EVOLVE_LEVEL, 25, GRAVELER_A
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, DEFENSE_CURL
+	learnset 4, MUD_SLAP
+	learnset 10, ROLLOUT
+	learnset 12, SPARK
+	learnset 16, ROCK_THROW
+	learnset 18, ROCK_TOMB
+	learnset 22, THUNDERPUNCH
+	learnset 28, STEALTH_ROCK
+	learnset 30, ROCK_BLAST
+	learnset 36, EXPLOSION
+	learnset 40, DOUBLE_EDGE
+	learnset 42, STONE_EDGE
+	db 0 ; no more level-up moves

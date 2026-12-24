@@ -62,6 +62,7 @@ PORTED_EVOLUTIONS = [
     ("SPEAROW", "FEAROW"),
     ("TANGELA", "TANGROWTH"),
     ("GRAVELER_A", "GOLEM_A"),
+    ("GEODUDE_A", "GRAVELER_A"),
 ]
 
 

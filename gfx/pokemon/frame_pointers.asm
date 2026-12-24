@@ -239,6 +239,7 @@ FramesPointers:
 	dw MimikyuFrames
 	dw DiglettAFrames
 	dw DugtrioAFrames
+	dw GeodudeAFrames
 	dw GravelerAFrames
 	dw GolemAFrames
 	dw VoltorbHFrames

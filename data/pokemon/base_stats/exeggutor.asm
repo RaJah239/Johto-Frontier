@@ -1,4 +1,4 @@
-	base_species EXEGGUTOR ; 247
+	base_species EXEGGUTOR ; 248
 	;BST: 530
 	db  95,  95,  85,  55, 125,  75 ; 530 BST
 	evs 0,  0,  0,  0,  2,  0

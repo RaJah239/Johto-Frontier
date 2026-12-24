@@ -243,6 +243,7 @@ EggMovePointers::
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw NoEggMoves
 	dw GrowlitheHEggMoves
 	dw NoEggMoves
 	dw ExeggcuteEggMoves

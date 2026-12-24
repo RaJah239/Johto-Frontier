@@ -1061,3 +1061,7 @@ Follower_golem_a:: INCBIN "gfx/followers/golem_a_masked.2bpp.lz"
 SECTION "Follower graveler_a", ROMX
 Follower_graveler_a:: INCBIN "gfx/followers/graveler_a_masked.2bpp.lz"
 
+
+SECTION "Follower geodude_a", ROMX
+Follower_geodude_a:: INCBIN "gfx/followers/geodude_a_masked.2bpp.lz"
+
