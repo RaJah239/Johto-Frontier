@@ -221,6 +221,7 @@ NewPokedexOrder:
 	dw CLEFABLE
 	dw SOLROCK
 	dw LUNATONE
+	dw ROGGENROLA
 	dw BOLDORE
 	dw GIGALITH
 	dw SQUIRTLE

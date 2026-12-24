@@ -231,6 +231,7 @@ MiniIconPointers:
 	mini_gfx ClefableMini
 	mini_gfx SolrockIcon
 	mini_gfx LunatoneIcon
+	mini_gfx RoggenrolaIcon
 	mini_gfx BoldoreIcon
 	mini_gfx GigalithIcon
 	mini_gfx SquirtleMini
@@ -599,6 +600,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx ClefairyMiniMask
 	mini_gfx ClefableMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

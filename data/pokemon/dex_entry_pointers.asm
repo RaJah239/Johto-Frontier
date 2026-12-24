@@ -220,6 +220,7 @@ PokedexDataPointerTable:
  	dba ClefablePokedexEntry
  	dba SolrockPokedexEntry
  	dba LunatonePokedexEntry
+	dba RoggenrolaPokedexEntry
 	dba BoldorePokedexEntry
 	dba GigalithPokedexEntry
  	dba SquirtlePokedexEntry

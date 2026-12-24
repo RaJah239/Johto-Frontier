@@ -1,4 +1,4 @@
-	base_species SNORLAX ; 298
+	base_species SNORLAX ; 299
 
 	db 160, 110,  65,  30,  65, 110 ; 540 BST
 	evs  3,   2,   1,   0,   1,   3

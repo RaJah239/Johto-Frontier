@@ -1259,3 +1259,8 @@ SECTION "Pics Boldore", ROMX
 BoldoreFrontpic:INCBIN "gfx/pokemon/boldore/front.animated.2bpp.lz"
 BoldoreBackpic:       INCBIN "gfx/pokemon/boldore/back.2bpp.lz"
 
+
+SECTION "Pics Roggenrola", ROMX
+RoggenrolaFrontpic:INCBIN "gfx/pokemon/roggenrola/front.animated.2bpp.lz"
+RoggenrolaBackpic:    INCBIN "gfx/pokemon/roggenrola/back.2bpp.lz"
+

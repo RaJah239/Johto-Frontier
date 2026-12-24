@@ -221,6 +221,7 @@ EvosAttacksPointers::
 	dw ClefableEvosAttacks
 	dw SolrockEvosAttacks
 	dw LunatoneEvosAttacks
+	dw RoggenrolaEvosAttacks
 	dw BoldoreEvosAttacks
 	dw GigalithEvosAttacks
 	dw SquirtleEvosAttacks

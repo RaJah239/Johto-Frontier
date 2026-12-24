@@ -2101,3 +2101,18 @@ BoldoreEvosAttacks:
 	learnset 42, SANDSTORM
 	learnset 48, STONE_EDGE
 	db 0 ; no more level-up moves
+
+RoggenrolaEvosAttacks:
+	evo EVOLVE_LEVEL, 25, BOLDORE
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 4, HARDEN
+	learnset 14, ROCK_BLAST
+	learnset 17, MUD_SLAP
+	learnset 23, ROCK_TOMB
+	learnset 27, ROCK_SLIDE
+	learnset 30, SPIKES
+	learnset 33, SANDSTORM
+	learnset 36, STONE_EDGE
+	learnset 40, EXPLOSION
+	db 0 ; no more level-up moves

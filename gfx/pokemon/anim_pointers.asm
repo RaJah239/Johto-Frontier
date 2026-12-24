@@ -219,6 +219,7 @@ AnimationPointers:
 	dw ClefableAnimation
 	dw SolrockAnimation
 	dw LunatoneAnimation
+	dw RoggenrolaAnimation
 	dw BoldoreAnimation
 	dw GigalithAnimation
 	dw SquirtleAnimation

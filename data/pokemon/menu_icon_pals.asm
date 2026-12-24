@@ -230,6 +230,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  GREEN  ; CLEFABLE
 	icon_pals RED,    RED    ; SOLROCK
 	icon_pals RED,    BLUE   ; LUNATONE
+	icon_pals BLUE,   PURPLE ; ROGGENROLA
 	icon_pals BLUE,   BLUE   ; BOLDORE
 	icon_pals RED,    BLUE   ; GIGALITH
 	icon_pals BLUE,   GRAY   ; SQUIRTLE

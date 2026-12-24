@@ -229,6 +229,7 @@ Footprints:
  INCBIN "gfx/footprints/clefable.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; SOLROCK
  INCBIN "gfx/footprints/blank.1bpp" ; LUNATONE
+ INCBIN "gfx/footprints/roggenrola.1bpp" ; ROGGENROLA
  INCBIN "gfx/footprints/boldore.1bpp" ; BOLDORE
  INCBIN "gfx/footprints/gigalith.1bpp" ; GIGALITH
  INCBIN "gfx/footprints/squirtle.1bpp" ; SQUIRTLE

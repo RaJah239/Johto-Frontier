@@ -219,6 +219,7 @@ EvolutionMoves::
    dw NO_MOVE      ; CLEFABLE
    dw NO_MOVE      ; SOLROCK
    dw NO_MOVE      ; LUNATONE
+   dw NO_MOVE      ; ROGGENROLA
    dw POWER_GEM    ; BOLDORE
    dw NO_MOVE      ; GIGALITH
    dw NO_MOVE      ; SQUIRTLE
