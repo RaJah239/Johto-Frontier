@@ -49,7 +49,9 @@ A move is strongly avoided when:
   - Rest for a Leaf Guard Pokémon in the sun
   - a screen, Mist, Safeguard, Substitute, Leech Seed, Spikes, weather or Perish Song that is already up
   - Encore, Disable, Mean Look, Attract or Foresight when they're already in effect or can't work
-  - Sleep Talk while awake
+  - Sleep Talk while awake, or Snore unless it sleeps through this turn
+  - Fake Out after its Pokémon's first turn out
+  - Aqua Ring when it's already up
   - Teleport, unless it's the Teleport switch (see [Teleport](#teleport))
 - it's a status move (no damage) and it's Taunted or holding an Assault Vest
 - it only inflicts a status and you:
@@ -79,13 +81,16 @@ If it's faster and you're in the air (Fly) or underground (Dig), there's no KO b
 Decides whether it wants to switch out this turn (see [Smart switching](#smart-switching)).
 
 ### 3. Type matchups
+Crystal Bolt counts as hitting Ground types for neutral damage, as it does in battle (here and wherever the AI weighs types).
+
 - Super-effective moves are favoured, 4x ones twice as much
 - Not very effective moves are avoided if it has a damaging move of another type that isn't resisted too
 - Moves your type is immune to are strongly avoided
 
 ### 4. Smart play
 Each kind of move gets its own check. The main ones:
-- **Setting up** (Swords Dance, Nasty Plot, Calm Mind, Bulk Up, Dragon Dance, Quiver Dance, Growth, Agility, Amnesia…):
+- **Setting up** (Swords Dance, Nasty Plot, Calm Mind, Bulk Up, Dragon Dance, Quiver Dance, Growth, Work Up, Belly Drum, Agility, Amnesia…):
+  - Belly Drum never at half HP or less (it fails), nor while you could knock it out in two hits (paying half its HP would make that one)
   - only when you can't knock it out this turn
   - Agility only when it's slower
   - it won't boost while you can force it out (Roar, Whirlwind, Haze, Reset Stats) or when you're behind a Substitute
@@ -101,6 +106,8 @@ Each kind of move gets its own check. The main ones:
   - Thunder Wave and Stun Spore are strongly favoured when it's slower than you
   - confusion is favoured when you're paralyzed
   - Leech Seed is never used on Grass types
+  - Poison Fang counts as a poisoning attack
+  - Tickle counts as an Attack drop (like Growl): not against Contrary, Mist or a Substitute, nor Magic Bounce or Ultimate
   - against Magic Bounce, attacks that may inflict a status (Flamethrower, Thunderbolt…) get no bonus for it, and are slightly avoided if the status would bounce back onto its own Pokémon (more so when the status is certain, like Kindle Flamethrower or Sure Shock Thunderbolt)
 - **Weather:**
   - Rain Dance, Sunny Day, Sandstorm and Snow aren't used when that weather is already up
@@ -129,16 +136,17 @@ Each kind of move gets its own check. The main ones:
   - Acrobatics with no held item
   - Brick Break after you set up a screen
   - Body Press at +1 Defense
-  - Earthquake when you're underground
+  - Earthquake and Magnitude when you're underground
+  - Snore while it's fast asleep, and Fake Out on its first turn out (a free hit and a flinch)
   - Gust when you're flying (and it's faster)
 - **Risky moves:**
   - Explosion and Seismic Toss are never used on Ghost types, unless its Pokémon has Scrappy (and it isn't switched off by your Neutralizing Gas)
   - Explosion is held back while you have Protect, except right after you protected yourself: Protect always fails twice in a row
   - a Ghost type's Curse costs half its max HP: it's avoided at half HP or less (it would faint), never used then by its last Pokémon, never through a Substitute, and favoured against your last Pokémon (it can't switch the curse away)
-  - Close Combat is less likely above half HP, unless it knocks you out
+  - Close Combat, Superpower, Overheat, Leaf Storm and Draco Meteor are less likely above half HP, unless they knock you out
   - Flail is held back until 1/4 HP; its damage estimates use its real power from its HP (up to 200)
   - Super Fang is avoided when you're low
-  - Avalanche is avoided when it's low, and favoured when it's slower and survives your attack (it doubles after being hit)
+  - Avalanche and Revenge are avoided when it's low, and favoured when it's slower and survives your attack (they double after being hit)
   - Sucker Punch may be avoided after you used a status move
 - **Other:**
   - Recover and the like: favoured below half HP when you could knock it out before it moves again, and always at 1/4 HP or less; not while badly poisoned or when you could knock it out in two hits from full HP. Rest cures the poison, so only your three hits from full HP (one with Sleep Talk) hold Rest back. Slack Off has priority, so unless you have a priority attack too it counts as healing before you hit
@@ -150,7 +158,9 @@ Each kind of move gets its own check. The main ones:
   - Counter and Mirror Coat are usually favoured right after you used a physical (Counter) or special (Mirror Coat) attack
   - Encore only when faster: favoured when your last move is resisted or does nothing to its Pokémon, never when it's super effective
   - Attract mostly on your Pokémon's first turn, never on Oblivious
-  - U-turn and other pivot moves are favoured when you could knock it out in two hits but it can't do the same to you
+  - U-turn, Flip Turn and other pivot moves are favoured when you could knock it out in two hits but it can't do the same to you
+  - Aqua Ring (it heals 1/16 each turn but can't switch out) is avoided when you could knock it out, or when it would rather switch out of a bad matchup
+  - Snatch only when it's faster than you and your Pokémon has a move Snatch would steal (a boost, a heal, a screen, Substitute, Aqua Ring…), and not when you could knock it out
 - **Rocky Helmet and Rough Skin:** a damaging move that makes contact against your Pokémon with a Rocky Helmet or Rough Skin is discouraged for each of them (once more when its Pokémon is at or below 1/4 HP). Magic Guard Pokémon and Protect Pads holders aren't discouraged, since they take no recoil. See "Playing around Rocky Helmet and Rough Skin" below.
 - **Flinch moves:** only favoured when it's faster and you're paralyzed, or when it has Blessing (Serene Grace)
 - **Thunderbolt, Flamethrower and similar attacks** aren't avoided just because you can't be paralyzed or burned
@@ -166,7 +176,7 @@ It finds its single most damaging move against you and slightly avoids every oth
 - Explosion
 - moves your ability makes you immune to
 
-Moves with fixed or variable damage (Seismic Toss, Counter…) are left alone.
+Moves with fixed or variable damage (Seismic Toss, Counter…) are left alone. Return and Frustration count, by their power from happiness, and so do Grass Knot (by your weight), Magnitude, Flail and Reversal (by its HP) and Foul Play (with your Attack).
 
 ### 7. Final checks
 These run after everything above and can override it.
@@ -210,7 +220,7 @@ Last of all, the AI plays out every move it was seriously considering: any move 
 - **Haze, Roar and Whirlwind** are played out when they'd undo something: your raised stats (and, for Haze, its own lowered ones). You still get your hit that turn: boosted if you move first (always against Roar and Whirlwind, which go last), otherwise after your stats are back to normal. Then the fight goes on without your boosts. Roar and Whirlwind count as if the Pokémon you'd send in were the same one without its boosts. They aren't played out against your last Pokémon or Suction Cups.
 - **Counter and Mirror Coat** go after your hit on the first turn and deal twice it back when it was physical (Counter) or special (Mirror Coat; judged by the attack your Pokémon hits hardest with), counted at its lowest roll. Ghost types are immune to Counter, Dark types to Mirror Coat.
 - **Reflect and Light Screen** (not when already up): from the turn they go up, your hits of that kind are halved for 5 turns. Not against Infiltrator.
-- **Stat-lowering moves** (Growl, Charm, Screech, Scary Face and the like, 1 or 2 stages, down to -6): from the turn they land, your hits (Attack or Sp. Atk, whichever you hit with), its hits on you (Defense or Sp. Def, whichever it hits) or the turn order (Speed) change by the stage multipliers. Not through a Substitute or Mist, nor against Contrary or Magic Bounce.
+- **Stat-lowering moves** (Growl, Charm, Screech, Scary Face, Tickle (its Attack drop) and the like, 1 or 2 stages, down to -6): from the turn they land, your hits (Attack or Sp. Atk, whichever you hit with), its hits on you (Defense or Sp. Def, whichever it hits) or the turn order (Speed) change by the stage multipliers. Not through a Substitute or Mist, nor against Contrary or Magic Bounce.
 - **Weather moves** (Rain Dance, Sunny Day, Sandstorm, Snow; not when that weather is up): the weather is set for 5 turns (16 with a Weather Rock), damage and speed are worked out again for it, and the fight goes on.
 - **Substitute:** costs 1/4 of its max HP (fails at or below that) and takes your next hits until they add up to its HP (1 to 3 hits; Infiltrator goes through it). If fighting on behind it loses and its Pokémon has a boosting move, it also plays out putting the Substitute up and then setting up behind it. Your hit that turn lands on its Pokémon if you're faster, else on the Substitute.
 - **Baton Pass:** when its Pokémon has raised stats and nothing wins, it plays out each teammate coming in with those stages (after your hit if you're faster; free if it's faster). If one wins, Baton Pass wins, and that teammate is the one it passes to. It also counts a passed Substitute (it takes your hit on the way in), Leech Seed, Curse, Taunt and the bad-poison flag. Focus Energy, confusion and being trapped are passed too, but the play-out leaves them out. Your Baton Pass passes the same things.
@@ -229,7 +239,7 @@ Last of all, the AI plays out every move it was seriously considering: any move 
 
 Attacks and healing moves are played out first. **Boosting, status and anti-boost moves are only played out if no attack wins**: when attacking already wins, setting up only gives you time to heal, switch or set up yourself.
 
-**You setting up:** an attack, heal or status move only counts as a win if your Pokémon couldn't turn the fight around by using its boosting move (Swords Dance, Nasty Plot, Dragon Dance, Calm Mind, Bulk Up, Quiver Dance, Agility, Amnesia, Growth, Mystic Dance or Fury Drive) once or twice first and then attacking. On those turns you boost instead of attacking (unless your hit would already knock it out, or you heal, sleep or recharge), and it hits you every turn, before the boost if it moves first. This also covers its own set-up plans: Swords Dance only wins if it still wins when you boost back. Each boost changes your hits, its hits on you and the turn order by the usual stat stage multipliers (worked out from your current stages, up to +6). It isn't checked when your Pokémon:
+**You setting up:** an attack, heal or status move only counts as a win if your Pokémon couldn't turn the fight around by using its boosting move (Swords Dance, Nasty Plot, Dragon Dance, Calm Mind, Bulk Up, Quiver Dance, Agility, Amnesia, Growth, Work Up, Belly Drum (+6 Attack for half its HP), Mystic Dance or Fury Drive) once or twice first and then attacking. On those turns you boost instead of attacking (unless your hit would already knock it out, or you heal, sleep or recharge), and it hits you every turn, before the boost if it moves first. This also covers its own set-up plans: Swords Dance only wins if it still wins when you boost back. Each boost changes your hits, its hits on you and the turn order by the usual stat stage multipliers (worked out from your current stages, up to +6). It isn't checked when your Pokémon:
 - is Taunted, Encored, locked into a move by a Choice item, in the middle of Outrage, Thrash, Rollout or a charging move, asleep for more than this turn, or recharging
 - has Contrary
 - faces its Pokémon with Unaware, which ignores your boosts
@@ -262,6 +272,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 
 **How a 1-on-1 is played out:**
 - Each side uses its strongest attack every turn. **Hyper Beam and Giga Impact** are only used when they'd knock the other out and the strongest other attack wouldn't, or when they'd do more than twice its damage; the side that uses one then loses its next turn (not with Overdrive, unless Neutralizing Gas stops it). A Pokémon that's already recharging in the real battle loses its first turn too. If you're locked into one move (a Choice item, Encore, or the middle of Outrage, Thrash or Rollout), only that move counts for you, so it will bring in a Pokémon that's immune to it. It uses a priority move instead when that move would knock the other out for sure. Blastoise's Iron Head, Drowzee's and Hypno's Zen Headbutt, and Gale Wings Flying moves at full HP count as priority moves.
+- **Damage:** worked out as in battle: Foul Play with your Attack, Grass Knot by your weight, Flail and Reversal from its HP (they don't vary, and Solid Rock, Tinted Lens and Fur Coat don't apply to them, as in battle), Crystal Bolt neutral on Ground types. Snore only counts while its user sleeps through the turn. Fake Out only counts on its user's first turn out, but the play-out uses it every turn (it doesn't model the failure after that).
 - Each fight is played out from scratch: abilities and items (Speed Boost, Poison Heal, Tenacity...) count only for the two Pokémon in it, never for one played out before.
 - The AI's attacks use their **weakest** damage roll and yours your **strongest**, so it only counts on what's certain. There are no critical hits and every move hits (the move choice checks a first-turn miss: see [8. Playing out each move](#8-playing-out-each-move)).
 - Turn order:
@@ -293,12 +304,12 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
   - at the end of each turn: sandstorm 1/16 while it lasts (not for Rock, Ground and Steel types or Overcoat); snow does no damage in this game; Solar Power loses 1/8 in the sun
   - Magic Guard ignores all of this damage
 - **Healing at the end of each turn:**
-  - Leftovers 1/16
+  - Leftovers 1/16; Aqua Ring 1/16 (with Leftovers too, it only counts once). Aqua Ring also keeps a Pokémon from switching out, so Perish Song counts it as stuck
   - Recovery 1/16; Rain Dish (rain), Ice Body (snow), Sand Body (sand) and Photosynthesis (sun) 1/16 while their weather lasts
   - Hydration cures its status in the rain
   - **Tenacity** (a 1/3 chance each turn) counts as curing its status on the third turn
 - **Berries:** an HP Berry (Berry, Gold Berry, Silver Berry…) is eaten at the end of a turn below half HP, a status Berry when the Pokémon has its status. **Harvest** regrows the Berry, also one eaten before this fight: every turn in the sun, otherwise every other turn (it's a 50% chance).
-- **Setting up:** if its Pokémon has a boosting move (Swords Dance, Nasty Plot, Dragon Dance, Calm Mind, Bulk Up, Quiver Dance, Agility, Amnesia, Growth, Mystic Dance or Fury Drive), the AI also tries setting up before attacking (not with Contrary):
+- **Setting up:** if its Pokémon has a boosting move (Swords Dance, Nasty Plot, Dragon Dance, Calm Mind, Bulk Up, Quiver Dance, Agility, Amnesia, Growth, Work Up, Belly Drum (+6 Attack for half its HP), Mystic Dance or Fury Drive), the AI also tries setting up before attacking (not with Contrary):
   - it plays out boosting 1, 2, 3… times (up to 6) and keeps the fewest boosts that win
   - on each set-up turn after the first it heals instead when the healing rule above says so, and it stops boosting early as soon as its attack would knock you out
   - you get a hit every set-up turn; if you're faster (or use priority) your hit lands before the boost, otherwise after it
@@ -348,6 +359,9 @@ Two more rules stop it being exploited:
 - critical hits (except that it prefers wins that hold against one, below) and added effects (paralysis chances, flinching, confusion), and the chance a trap lasts longer than the counted turns
 - you switching (except as described above)
 - Pursuit (only the move scoring counts it)
+- your Snatch (it doesn't expect you to steal its boost or heal)
+- the stat drops its own attacks cause (Superpower, Overheat, Hammer Arm, Ice Hammer, Draco Meteor, Leaf Storm), and Tickle's Defense drop (only its Attack drop counts)
+- Poison Fang's bad poison chance counts as plain poison in its move scores
 - held items other than Leftovers, Berries, Focus Sash, Life Orb, Toxic Orb and Flame Orb, beyond their effect on damage. **Focus Band** isn't counted (it's a 12% chance, like critical hits).
 
 ### Entry abilities and weather shards
