@@ -3100,7 +3100,11 @@ MSim_LoadMove:
 
 MSim_LowestRoll:
 ; wCurDamage = its lowest damage roll (as BattleCommand_DamageVariation:
-; * (85 percent + 1) / (100 percent), not below 1 or 0 damage).
+; * (85 percent + 1) / (100 percent), not below 1 or 0 damage). None for
+; Flail and Reversal, which don't vary (constantdamage, no damagevariation).
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_FLAIL
+	ret z
 	ld a, [wCurDamage]
 	and a
 	jr nz, .go

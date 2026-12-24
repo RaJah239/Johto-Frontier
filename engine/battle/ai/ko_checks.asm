@@ -3,7 +3,7 @@ AI_AdjustDamage::
 ; mon whose turn it is (hBattleTurn), a = its effect. Double it when the move
 ; would do so in battle; none if the target's ability makes it immune. Then
 ; the abilities BattleCommand_DamageVariation applies (Tinted Lens, Solid Rock,
-; Fur Coat).
+; Fur Coat): none for Flail and Reversal, whose script has no damagevariation.
 ; Preserves a, bc, de, hl.
 	push af
 	push bc
@@ -23,6 +23,8 @@ AI_AdjustDamage::
 	pop bc
 	jr c, .immune
 	ld a, c
+	cp EFFECT_FLAIL
+	jmp z, .restore
 	cp EFFECT_HEX
 	jr z, .hex
 	cp EFFECT_VENOSHOCK
