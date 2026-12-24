@@ -296,6 +296,7 @@ PokemonCries::
 	mon_cry CRY_SEEL,  -100,   320 ; BRIONNE
 	mon_cry CRY_SEEL,        -100,   320 ; PRIMARINA
 	mon_cry CRY_LAPRAS,       100,   360 ; EXPLOUD
+	mon_cry CRY_GRIMER,  $055,  $081 ; MUNCHLAX
 	mon_cry CRY_GRIMER,        85,   129 ; SNORLAX
 	mon_cry CRY_CATERPIE,  $83c,  $0c0 ; AXEW
 	mon_cry CRY_EKANS,  $9c5,  $170 ; FRAXURE

@@ -396,3 +396,11 @@ ShelmetEggMoves:
 	dw PURSUIT
 	dw SPIKES
 	dw -1 ; end
+
+MunchlaxEggMoves:
+	dw LICK
+	dw COUNTER
+	dw DOUBLE_EDGE
+	dw ZEN_HEADBUTT
+	dw SLACK_OFF
+	dw -1 ; end

@@ -290,6 +290,7 @@ AnimationIdlePointers:
 	dw BrionneAnimationIdle
 	dw PrimarinaAnimationIdle
 	dw ExploudAnimationIdle
+	dw MunchlaxAnimationIdle
 	dw SnorlaxAnimationIdle
 	dw AxewAnimationIdle
 	dw FraxureAnimationIdle

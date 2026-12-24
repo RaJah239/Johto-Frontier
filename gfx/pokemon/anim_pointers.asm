@@ -290,6 +290,7 @@ AnimationPointers:
 	dw BrionneAnimation
 	dw PrimarinaAnimation
 	dw ExploudAnimation
+	dw MunchlaxAnimation
 	dw SnorlaxAnimation
 	dw AxewAnimation
 	dw FraxureAnimation

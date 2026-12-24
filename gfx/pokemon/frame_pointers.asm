@@ -290,6 +290,7 @@ FramesPointers:
 	dw BrionneFrames
 	dw PrimarinaFrames
 	dw ExploudFrames
+	dw MunchlaxFrames
 	dw SnorlaxFrames
 	dw AxewFrames
 	dw FraxureFrames

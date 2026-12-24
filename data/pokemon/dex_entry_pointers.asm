@@ -291,6 +291,7 @@ PokedexDataPointerTable:
 	dba BrionnePokedexEntry
  	dba PrimarinaPokedexEntry
  	dba ExploudPokedexEntry
+	dba MunchlaxPokedexEntry
  	dba SnorlaxPokedexEntry
 	dba AxewPokedexEntry
 	dba FraxurePokedexEntry

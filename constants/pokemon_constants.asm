@@ -274,7 +274,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const MAMOSWINE    ; f1
 	const SNEASEL      ; f2
 
-	; third 113 pokemon
+	; third 114 pokemon
 DEF FRAMES_3_POKEMON EQU const_value
 	const WEAVILE      ; f3
 	const SNEASEL_H    ; f4
@@ -324,71 +324,72 @@ DEF FRAMES_3_POKEMON EQU const_value
 	const BRIONNE      ; 120
 	const PRIMARINA    ; 121
 	const EXPLOUD      ; 122
-	const SNORLAX      ; 123
-	const AXEW         ; 124
-	const FRAXURE      ; 125
-	const HAXORUS      ; 126
-	const DRATINI      ; 127
-	const DRAGONAIR    ; 128
-	const DRAGONITE    ; 129
-	const LARVITAR     ; 12a
-	const PUPITAR      ; 12b
-	const TYRANITAR    ; 12c
-	const BAGON        ; 12d
-	const SHELGON      ; 12e
-	const SALAMENCE    ; 12f
-	const BELDUM       ; 130
-	const METANG       ; 131
-	const METAGROSS    ; 132
-	const DEINO        ; 133
-	const ZWEILOUS     ; 134
-	const HYDREIGON    ; 135
-	const GOODRA       ; 136
-	const DREEPY       ; 137
-	const DRAKLOAK     ; 138
-	const DRAGAPULT    ; 139
-	const BAXCALIBUR   ; 13a
-	const PORYGON      ; 13b
-	const PORYGON2     ; 13c
-	const PORYGONZ     ; 13d
-	const OMANYTE      ; 13e
-	const OMASTAR      ; 13f
-	const LILEEP       ; 140
-	const CRADILY      ; 141
-	const AERODACTYL   ; 142
-	const DURALUDON    ; 143
-	const ROTOM        ; 144
-	const ABSOL        ; 145
-	const GHOLDENGO    ; 146
-	const VOLCANION    ; 147
-	const DARKRAI      ; 148
-	const MELMETAL     ; 149
-	const ARTICUNO     ; 14a
-	const ZAPDOS       ; 14b
-	const MOLTRES      ; 14c
-	const LUGIA        ; 14d
-	const RAIKOU       ; 14e
-	const ENTEI        ; 14f
-	const SUICUNE      ; 150
-	const HO_OH        ; 151
-	const LATIAS       ; 152
-	const LATIOS       ; 153
-	const KYOGRE       ; 154
-	const GROUDON      ; 155
-	const RAYQUAZA     ; 156
-	const REGIROCK     ; 157
-	const REGICE       ; 158
-	const REGISTEEL    ; 159
-	const REGIELEKI    ; 15a
-	const REGIDRAGO    ; 15b
-	const REGIGIGAS    ; 15c
-	const UNOWN        ; 15d
-	const NOWN         ; 15e
-	const JIRACHI      ; 15f
-	const CELEBI       ; 160
-	const DITTO        ; 161
-	const MEW          ; 162
-	const MEWTWO       ; 163
+	const MUNCHLAX     ; 123
+	const SNORLAX      ; 124
+	const AXEW         ; 125
+	const FRAXURE      ; 126
+	const HAXORUS      ; 127
+	const DRATINI      ; 128
+	const DRAGONAIR    ; 129
+	const DRAGONITE    ; 12a
+	const LARVITAR     ; 12b
+	const PUPITAR      ; 12c
+	const TYRANITAR    ; 12d
+	const BAGON        ; 12e
+	const SHELGON      ; 12f
+	const SALAMENCE    ; 130
+	const BELDUM       ; 131
+	const METANG       ; 132
+	const METAGROSS    ; 133
+	const DEINO        ; 134
+	const ZWEILOUS     ; 135
+	const HYDREIGON    ; 136
+	const GOODRA       ; 137
+	const DREEPY       ; 138
+	const DRAKLOAK     ; 139
+	const DRAGAPULT    ; 13a
+	const BAXCALIBUR   ; 13b
+	const PORYGON      ; 13c
+	const PORYGON2     ; 13d
+	const PORYGONZ     ; 13e
+	const OMANYTE      ; 13f
+	const OMASTAR      ; 140
+	const LILEEP       ; 141
+	const CRADILY      ; 142
+	const AERODACTYL   ; 143
+	const DURALUDON    ; 144
+	const ROTOM        ; 145
+	const ABSOL        ; 146
+	const GHOLDENGO    ; 147
+	const VOLCANION    ; 148
+	const DARKRAI      ; 149
+	const MELMETAL     ; 14a
+	const ARTICUNO     ; 14b
+	const ZAPDOS       ; 14c
+	const MOLTRES      ; 14d
+	const LUGIA        ; 14e
+	const RAIKOU       ; 14f
+	const ENTEI        ; 150
+	const SUICUNE      ; 151
+	const HO_OH        ; 152
+	const LATIAS       ; 153
+	const LATIOS       ; 154
+	const KYOGRE       ; 155
+	const GROUDON      ; 156
+	const RAYQUAZA     ; 157
+	const REGIROCK     ; 158
+	const REGICE       ; 159
+	const REGISTEEL    ; 15a
+	const REGIELEKI    ; 15b
+	const REGIDRAGO    ; 15c
+	const REGIGIGAS    ; 15d
+	const UNOWN        ; 15e
+	const NOWN         ; 15f
+	const JIRACHI      ; 160
+	const CELEBI       ; 161
+	const DITTO        ; 162
+	const MEW          ; 163
+	const MEWTWO       ; 164
 DEF NUM_POKEMON EQU const_value - 1
 DEF MAX_DEX_ORDER_LENGTH EQU $200 ; wPokedexOrder's capacity in species
 ; the first reserved 8-bit ID (index $fffe, read above the species tables)

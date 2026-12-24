@@ -301,6 +301,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   PURPLE ; BRIONNE
 	icon_pals BLUE,   YELLOW ; PRIMARINA
 	icon_pals BROWN,  GRAY   ; EXPLOUD
+	icon_pals BROWN,  BLUE   ; MUNCHLAX
 	icon_pals BROWN,  BLUE   ; SNORLAX
 	icon_pals GREEN,  PINK   ; AXEW
 	icon_pals GREEN,  BLUE   ; FRAXURE

@@ -603,6 +603,8 @@ INCBIN "gfx/pokemon/primarina/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/primarina/shiny.pal"
 INCBIN "gfx/pokemon/exploud/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/exploud/shiny.pal"
+INCBIN "gfx/pokemon/munchlax/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/munchlax/shiny.pal"
 INCBIN "gfx/pokemon/snorlax/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/snorlax/shiny.pal"
 INCBIN "gfx/pokemon/axew/front.gbcpal", middle_colors

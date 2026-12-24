@@ -290,6 +290,7 @@ EvolutionMoves::
    dw NO_MOVE      ; BRIONNE
    dw NO_MOVE      ; PRIMARINA
    dw NO_MOVE      ; EXPLOUD
+   dw NO_MOVE      ; MUNCHLAX
    dw NO_MOVE      ; SNORLAX
    dw NO_MOVE      ; AXEW
    dw NO_MOVE      ; FRAXURE

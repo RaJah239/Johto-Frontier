@@ -292,6 +292,7 @@ NewPokedexOrder:
 	dw BRIONNE
 	dw PRIMARINA
 	dw EXPLOUD
+	dw MUNCHLAX
 	dw SNORLAX
 	dw AXEW
 	dw FRAXURE

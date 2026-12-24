@@ -290,6 +290,7 @@ BitmasksPointers:
 	dw BrionneBitmasks
 	dw PrimarinaBitmasks
 	dw ExploudBitmasks
+	dw MunchlaxBitmasks
 	dw SnorlaxBitmasks
 	dw AxewBitmasks
 	dw FraxureBitmasks

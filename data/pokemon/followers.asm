@@ -290,6 +290,7 @@ FollowerGraphics:
 	dba Follower_brionne
 	dba Follower_primarina
 	dba Follower_exploud
+	dba Follower_munchlax
 	dba Follower_snorlax
 	dba Follower_axew
 	dba Follower_fraxure

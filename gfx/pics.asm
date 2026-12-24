@@ -1224,3 +1224,8 @@ SECTION "Pics Shelmet", ROMX
 ShelmetFrontpic:INCBIN "gfx/pokemon/shelmet/front.animated.2bpp.lz"
 ShelmetBackpic:       INCBIN "gfx/pokemon/shelmet/back.2bpp.lz"
 
+
+SECTION "Pics Munchlax", ROMX
+MunchlaxFrontpic:INCBIN "gfx/pokemon/munchlax/front.animated.2bpp.lz"
+MunchlaxBackpic:      INCBIN "gfx/pokemon/munchlax/back.2bpp.lz"
+

@@ -1996,3 +1996,21 @@ ShelmetEvosAttacks:
 	learnset 49, RECOVER
 	learnset 50, POWER_GEM
 	db 0 ; no more level-up moves
+
+MunchlaxEvosAttacks:
+	evo EVOLVE_HAPPINESS, TR_ANYTIME, SNORLAX
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, METRONOME
+	learnset 1, LICK
+	learnset 4, DEFENSE_CURL
+	learnset 9, AMNESIA
+	learnset 12, LICK
+	learnset 17, HEADBUTT
+	learnset 20, SCREECH
+	learnset 25, BODY_SLAM
+	learnset 28, REST
+	learnset 36, ROLLOUT
+	learnset 41, CURSE
+	learnset 49, CRUNCH
+	db 0 ; no more level-up moves

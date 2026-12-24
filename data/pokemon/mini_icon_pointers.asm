@@ -302,6 +302,7 @@ MiniIconPointers:
 	mini_gfx BrionneIcon
 	mini_gfx PrimarinaIcon
 	mini_gfx ExploudIcon
+	mini_gfx MunchlaxIcon
 	mini_gfx SnorlaxMini
 	mini_gfx AxewIcon
 	mini_gfx FraxureIcon
@@ -655,6 +656,7 @@ MiniMaskPointers:
 	mini_gfx MismagiusMiniMask
 	mini_gfx ChanseyMiniMask
 	mini_gfx BlisseyMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

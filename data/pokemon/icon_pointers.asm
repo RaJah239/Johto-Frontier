@@ -295,6 +295,7 @@ IconPointers:
 	dw BrionneIcon
 	dw PrimarinaIcon
 	dw ExploudIcon
+	dw MunchlaxIcon
 	dw SnorlaxIcon
 	dw AxewIcon
 	dw FraxureIcon

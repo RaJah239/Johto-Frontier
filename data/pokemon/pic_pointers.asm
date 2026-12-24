@@ -590,6 +590,8 @@ PokemonPicPointers::
  	dba PrimarinaBackpic
  	dba ExploudFrontpic
  	dba ExploudBackpic
+	dba MunchlaxFrontpic
+	dba MunchlaxBackpic
  	dba SnorlaxFrontpic
  	dba SnorlaxBackpic
 	dba AxewFrontpic

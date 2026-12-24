@@ -79,6 +79,7 @@ PORTED_EVOLUTIONS = [
     ("NATU", "XATU"),
     ("KARRABLAST", "ESCAVALIER"),
     ("SHELMET", "ACCELGOR"),
+    ("MUNCHLAX", "SNORLAX"),
 ]
 
 

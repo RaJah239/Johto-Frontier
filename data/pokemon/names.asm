@@ -294,6 +294,7 @@ PokemonNames::
 	db "Brionne@@@"
 	db "Primarina@"
 	db "Exploud@@@"
+	db "Munchlax@@"
 	db "Snorlax@@@"
 	db "Axew@@@@@@"
 	db "Fraxure@@@"
