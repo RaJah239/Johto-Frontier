@@ -100,10 +100,6 @@ HoundourIcon::   INCBIN "gfx/icons/houndour.2bpp"
 HoundoomIcon::   INCBIN "gfx/icons/houndoom.2bpp"
 MagikarpIcon::   INCBIN "gfx/icons/magikarp.2bpp"
 GyaradosIcon::   INCBIN "gfx/icons/gyarados.2bpp"
-
-
-SECTION "Mon Icons 2", ROMX, ALIGN[4]
-
 FeebasIcon::     INCBIN "gfx/icons/feebas.2bpp"
 MiloticIcon::    INCBIN "gfx/icons/milotic.2bpp"
 GligarIcon::     INCBIN "gfx/icons/gligar.2bpp"
@@ -121,6 +117,10 @@ FearowIcon::     INCBIN "gfx/icons/fearow.2bpp"
 DoduoIcon::      INCBIN "gfx/icons/doduo.2bpp"
 DodrioIcon::     INCBIN "gfx/icons/dodrio.2bpp"
 PonytaIcon::     INCBIN "gfx/icons/ponyta.2bpp"
+
+
+SECTION "Mon Icons 2", ROMX, ALIGN[4]
+
 RapidashIcon::   INCBIN "gfx/icons/rapidash.2bpp"
 PonytaGIcon::    INCBIN "gfx/icons/ponyta_g.2bpp"
 RapidashGIcon::  INCBIN "gfx/icons/rapidash_g.2bpp"
@@ -228,10 +228,6 @@ MudkipIcon::     INCBIN "gfx/icons/mudkip.2bpp"
 MarshtompIcon::  INCBIN "gfx/icons/marshtomp.2bpp"
 SwampertIcon::   INCBIN "gfx/icons/swampert.2bpp"
 JumpluffIcon::   INCBIN "gfx/icons/jumpluff.2bpp"
-
-
-SECTION "Mon Icons 3", ROMX, ALIGN[4]
-
 SnoverIcon::     INCBIN "gfx/icons/snover.2bpp"
 AbomasnowIcon::  INCBIN "gfx/icons/abomasnow.2bpp"
 TreeckoIcon::    INCBIN "gfx/icons/treecko.2bpp"
@@ -240,6 +236,10 @@ SceptileIcon::   INCBIN "gfx/icons/sceptile.2bpp"
 DelibirdIcon::   INCBIN "gfx/icons/delibird.2bpp"
 SmoochumIcon::   INCBIN "gfx/icons/smoochum.2bpp"
 JynxIcon::       INCBIN "gfx/icons/jynx.2bpp"
+
+
+SECTION "Mon Icons 3", ROMX, ALIGN[4]
+
 SnoruntIcon::    INCBIN "gfx/icons/snorunt.2bpp"
 GlalieIcon::     INCBIN "gfx/icons/glalie.2bpp"
 FroslassIcon::   INCBIN "gfx/icons/froslass.2bpp"

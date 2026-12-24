@@ -26,7 +26,7 @@
 ; - Frames 3 (see gfx/pokemon/frames_3.asm)
 ; - MonMenuIconPals (see data/pokemon/menu_icon_pals.asm)
 
-	; first 171 pokemon
+	; first 114 pokemon
 	const_def 1
 	const CYNDAQUIL    ; 1
 	const QUILAVA      ; 2
@@ -142,6 +142,9 @@
 	const DODRIO       ; 70
 	const PONYTA       ; 71
 	const RAPIDASH     ; 72
+
+	; second 121 pokemon
+DEF JOHTO_POKEMON EQU const_value
 	const PONYTA_G     ; 73
 	const RAPIDASH_G   ; 74
 	const SLOWPOKE     ; 75
@@ -199,9 +202,6 @@
 	const MAGMAR       ; a9
 	const MAGMORTAR    ; aa
 	const SABLEYE      ; ab
-
-	; second 112 pokemon
-DEF JOHTO_POKEMON EQU const_value
 	const CHARMANDER   ; ac
 	const CHARMELEON   ; ad
 	const CHARIZARD    ; ae
@@ -266,6 +266,9 @@ DEF JOHTO_POKEMON EQU const_value
 	const PILOSWINE    ; e9
 	const MAMOSWINE    ; ea
 	const SNEASEL      ; eb
+
+	; third 107 pokemon
+DEF FRAMES_3_POKEMON EQU const_value
 	const WEAVILE      ; ec
 	const SNEASEL_H    ; ed
 	const SNEASLER     ; ee
@@ -314,9 +317,6 @@ DEF JOHTO_POKEMON EQU const_value
 	const EXPLOUD      ; 119
 	const SNORLAX      ; 11a
 	const HAXORUS      ; 11b
-
-	; third 59 pokemon
-DEF FRAMES_3_POKEMON EQU const_value
 	const DRATINI      ; 11c
 	const DRAGONAIR    ; 11d
 	const DRAGONITE    ; 11e

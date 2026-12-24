@@ -628,15 +628,15 @@ GetIconBank:
 	ld a, [wCurIcon]
 	call GetPokemonIndexFromID
 	ld a, l
-	sub LOW(FEEBAS)
+	sub LOW(RAPIDASH)
 	ld a, h
-	sbc HIGH(FEEBAS) ; first species in "Mon Icons 2"
+	sbc HIGH(RAPIDASH) ; first species in "Mon Icons 2"
 	lb bc, BANK("Mon Icons 1"), 8
 	ret c
 	ld a, l
-	sub LOW(SNOVER)
+	sub LOW(SNORUNT)
 	ld a, h
-	sbc HIGH(SNOVER) ; first species in "Mon Icons 3" (EGG's $fffe too)
+	sbc HIGH(SNORUNT) ; first species in "Mon Icons 3" (EGG's $fffe too)
 	ld b, BANK("Mon Icons 2")
 	ret c
 	ld b, BANK("Mon Icons 3")
