@@ -24,6 +24,7 @@ MoveTable: ; every move, alphabetically by name
 	dw AMNESIA       ; Amnesia
 	dw ANCIENTPOWER  ; AncientPower
 	dw AQUA_JET      ; Aqua Jet
+	dw AQUA_RING     ; Aqua Ring
 	dw AQUA_TAIL     ; Aqua Tail
 	dw ASTONISH      ; Astonish
 	dw ATTRACT       ; Attract

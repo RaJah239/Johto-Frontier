@@ -116,6 +116,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_PROTECT,          AI_Smart_Protect
 	dbw EFFECT_FORESIGHT,        AI_Smart_Foresight
 	dbw EFFECT_PERISH_SONG,      AI_Smart_PerishSong
+	dbw EFFECT_AQUA_RING,        AI_Smart_AquaRing
 	dbw EFFECT_SANDSTORM,        AI_Smart_Sandstorm
 	dbw EFFECT_ROLLOUT,          AI_Smart_Rollout
 	dbw EFFECT_SWAGGER,          AI_Smart_Swagger
@@ -3876,6 +3877,19 @@ AI_Smart_Foresight:
 	dec [hl]
 	ret
 
+AI_Smart_AquaRing:
+; (AI_Redundant drops it once it's up) Pointless if the player KOs it first;
+; it roots its user, so not while one of the player's moves is super effective.
+	call CanPlayerKO
+	jmp c, StandardDiscourage
+	push hl
+	callfar CheckPlayerMoveTypeMatchups
+	pop hl
+	ld a, [wEnemyAISwitchScore]
+	cp BASE_AI_SWITCH_SCORE
+	jmp c, StandardDiscourage
+	ret
+
 AI_Smart_PerishSong:
 	push hl
 	callfar FindAliveEnemyMons
@@ -3883,8 +3897,13 @@ AI_Smart_PerishSong:
 	jr c, .discourage ; if this is the last enemy mon don't use
 
 	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_AQUA_RING, a ; our Aqua Ring: we can't leave either
+	jr nz, .discourage
 	bit SUBSTATUS_CANT_RUN, a ; (our Mean Look: the player can't leave)
 	jr nz, .encourage ; if player is trapped then encourage
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_AQUA_RING, a ; (rooted by its Aqua Ring)
+	jr nz, .encourage
 
 ; encourage if player has only one pokemon left
 	push hl

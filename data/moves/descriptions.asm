@@ -14,6 +14,7 @@ MoveDescriptions::
 	dw AmnesiaDescription
 	dw AncientpowerDescription
 	dw AquaJetDescription
+	dw AquaRingDescription
 	dw AquaTailDescription
 	dw AstonishDescription
 	dw AttractDescription
@@ -1184,3 +1185,7 @@ PoisonFangDescription:
 TickleDescription:
 	db   "Lowers the foe's"
 	line "Attack & Defense.@"
+
+AquaRingDescription:
+	db   "Restores some HP"
+	line "every turn.@"

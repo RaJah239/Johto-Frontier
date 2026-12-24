@@ -315,7 +315,21 @@ HandleLeftovers:
 	call .do_it
 	call SetPlayerTurn
 .do_it
-
+; Aqua Ring heals 1/16 of max HP, then Leftovers do
+	ld a, BATTLE_VARS_SUBSTATUS5
+	call GetBattleVar
+	bit SUBSTATUS_AQUA_RING, a
+	jr z, .item
+	ld hl, AQUA_RING
+	call GetMoveIDFromIndex
+	ld [wNamedObjectIndex], a
+	call GetMoveName
+	ldh a, [hBattleTurn]
+	push af
+	call .heal
+	pop af
+	ldh [hBattleTurn], a ; (.heal may switch it to word the text)
+.item
 	callfar GetUserItem
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
@@ -324,6 +338,7 @@ HandleLeftovers:
 	cp HELD_LEFTOVERS
 	ret nz
 
+.heal
 	ld hl, wBattleMonHP
 	ldh a, [hBattleTurn]
 	and a
@@ -529,6 +544,10 @@ TryEnemyFlee:
 
 	ld a, [wPlayerSubStatus5]
 	bit SUBSTATUS_CANT_RUN, a
+	jr nz, .Stay
+
+	ld a, [wEnemySubStatus5] ; rooted by its Aqua Ring
+	bit SUBSTATUS_AQUA_RING, a
 	jr nz, .Stay
 
 	ld a, [wEnemyWrapCount]
@@ -3197,6 +3216,9 @@ TryToRunAwayFromBattle:
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_CANT_RUN, a
 	jr nz, .cant_escape
+	ld a, [wPlayerSubStatus5] ; rooted by its Aqua Ring
+	bit SUBSTATUS_AQUA_RING, a
+	jr nz, .cant_escape
 	newfarcall TryWildFleeBattle
 	jr c, .can_escape
 	and a
@@ -4976,6 +4998,9 @@ TryPlayerSwitch:
 	jmp BattleMenuPKMN_Loop
 
 .check_trapped
+	ld a, [wPlayerSubStatus5] ; rooted by its Aqua Ring
+	bit SUBSTATUS_AQUA_RING, a
+	jr nz, .trapped
 	call GetOpposingMon
 	ld hl, RunAwayPokemon
 	call IsInAbilityList
@@ -5073,11 +5098,15 @@ TeleportUserTrapped::
 ; Carry if the mon whose turn it is (hBattleTurn) can't leave the battle,
 ; like the battle menu's switch check: the other mon trapped it (Mean Look,
 ; Spider Web, a trapping ability: its SUBSTATUS_CANT_RUN) or it's bound
-; (Wrap, Fire Spin...). Run Away escapes both. Use with newfarcall;
-; preserves bc, de and hl.
+; (Wrap, Fire Spin...). Run Away escapes both. Its own Aqua Ring roots it
+; (Run Away or not). Use with newfarcall; preserves bc, de and hl.
 	push hl
 	push de
 	push bc
+	ld a, BATTLE_VARS_SUBSTATUS5
+	call GetBattleVar
+	bit SUBSTATUS_AQUA_RING, a
+	jr nz, .trapped
 	call GetCurrentMon
 	ld hl, RunAwayPokemon
 	call IsInAbilityList

@@ -200,6 +200,17 @@ def test_tickle_lowers_attack_and_defense(town_state, missed, mist, drops):
         atk, dfn = game.read("wEnemyAtkLevel", 2)
         assert atk == dfn == BASE_STAT_LEVEL - drops
 
+def test_aqua_ring_heals_every_turn(town_state):
+    with Game() as game:
+        begin(game, town_state, moves=("AQUA_RING",))
+        game.write("wBattleMonHP", (100).to_bytes(2, "big"))
+        game.write("wBattleMonItem", b"\x00")  # no Leftovers
+        take_turn(game)
+        assert game.read("wPlayerSubStatus5")[0] & 1 << 1  # SUBSTATUS_AQUA_RING
+        assert hp(game, "wBattleMonHP") == 100 + 300 // 16
+        take_turn(game)  # it fails, and still heals
+        assert hp(game, "wBattleMonHP") == 100 + 2 * (300 // 16)
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

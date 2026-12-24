@@ -85,4 +85,5 @@ FarCommand_BattleCommands:
 	dbw EFFECT_SELF_SPEED_DOWN_HIT, BattleCommand_SelfSpeedDownHit
 	dbw EFFECT_MAGNITUDE,       BattleCommand_Magnitude
 	dbw EFFECT_TICKLE,          BattleCommand_Tickle
+	dbw EFFECT_AQUA_RING,       BattleCommand_AquaRing
 	db -1 ; end

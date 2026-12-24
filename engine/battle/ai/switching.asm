@@ -477,9 +477,12 @@ IsEnemyTrapped:
 ; carry if the enemy's mon can't switch out: the player used Mean Look or
 ; Spider Web (the user's SUBSTATUS_CANT_RUN means "my opponent can't leave"),
 ; the enemy is caught by Wrap / Fire Spin / Sand Tomb / Whirlpool, or the
-; player's ability traps it
+; player's ability traps it, or its own Aqua Ring roots it
 	ld a, [wPlayerSubStatus5]
 	bit SUBSTATUS_CANT_RUN, a
+	jr nz, .trapped
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_AQUA_RING, a
 	jr nz, .trapped
 	ld a, [wEnemyWrapCount]
 	and a

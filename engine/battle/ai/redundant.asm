@@ -44,7 +44,13 @@ AI_Redundant:
 	dbw EFFECT_SWAGGER,      .Swagger
 	dbw EFFECT_SNOW,         .Snow
 	dbw EFFECT_TRICK,        .Trick
+	dbw EFFECT_AQUA_RING,    .AquaRing
 	db -1
+
+.AquaRing:
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_AQUA_RING, a
+	ret
 
 .Trick:
 	ld a, [wEnemyMonItem]

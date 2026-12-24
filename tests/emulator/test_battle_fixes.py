@@ -339,6 +339,29 @@ def ai_smart_handler(battle, effect):
     return None
 
 
+AQUA_RING_BIT = 1 << 1  # SUBSTATUS_AQUA_RING, in wPlayerSubStatus5 / wEnemySubStatus5
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("rooted", [False, True])
+def test_aqua_ring_roots_its_user(battle, side, rooted):
+    for name in ("wPlayerSubStatus5", "wEnemySubStatus5", "wPlayerWrapCount", "wEnemyWrapCount"):
+        battle.write(name, b"\0")
+    battle.write(("wPlayerSubStatus5", "wEnemySubStatus5")[side], bytes((AQUA_RING_BIT * rooted,)))
+    battle.write("hBattleTurn", bytes((side,)))
+    call_rom_routine(battle, "TeleportUserTrapped")
+    assert bool(battle.gb.register_file.F & 0x10) == rooted
+    if side == ENEMY:  # the AI knows it can't switch out
+        call_rom_routine(battle, "IsEnemyTrapped")
+        assert bool(battle.gb.register_file.F & 0x10) == rooted
+
+
+@pytest.mark.parametrize("rooted", [False, True])
+def test_ai_doesnt_repeat_aqua_ring(battle, rooted):
+    battle.write("wEnemySubStatus5", bytes((AQUA_RING_BIT * rooted,)))
+    call_rom_routine(battle, "AI_Redundant", bc=const_value("constants/move_effect_constants.asm", "EFFECT_AQUA_RING"))
+    assert (not battle.gb.register_file.F & 0x80) == rooted  # nz: redundant
+
 def test_ai_weighs_tickle_as_an_attack_drop(battle):
     assert ai_smart_handler(battle, "EFFECT_TICKLE") == battle.symbol("AI_Smart_AttackDown")
 

@@ -242,6 +242,8 @@ BattleAnimFrameData:
 	dw .Frameset_Anger              ; BATTLE_ANIM_FRAMESET_ANGER
 	dw .Frameset_Anger2             ; BATTLE_ANIM_FRAMESET_ANGER_2
 	dw .Frameset_GrassKnot          ; BATTLE_ANIM_FRAMESET_GRASS_KNOT
+	dw .Frameset_AquaRingCenter     ; BATTLE_ANIM_FRAMESET_AQUA_RING_CENTER
+	dw .Frameset_AquaRing           ; BATTLE_ANIM_FRAMESET_AQUA_RING
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1648,3 +1650,15 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET2_CC_CE, 2
 	oamframe BATTLE_ANIM_OAMSET2_CC_CE_POISON_EXTRA, 2
 	oamend
+
+.Frameset_AquaRingCenter:
+	oamframe BATTLE_ANIM_OAMSET2_18, 1
+	oamframe BATTLE_ANIM_OAMSET2_CC_EF_CHARGE_EXTRA, 1
+	oamrestart
+
+.Frameset_AquaRing:
+	oamframe BATTLE_ANIM_OAMSET2_CC_F0, 2
+	oamframe BATTLE_ANIM_OAMSET2_CC_F1, 2
+	oamframe BATTLE_ANIM_OAMSET2_CC_F2, 2
+	oamframe BATTLE_ANIM_OAMSET2_CC_F1, 2, OAM_X_FLIP
+	oamrestart

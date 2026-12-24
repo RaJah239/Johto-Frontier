@@ -2175,3 +2175,9 @@ Tickle:
 	checkhit
 	farcommand
 	endmove
+
+AquaRing:
+	usedmovetext
+	doturn
+	farcommand
+	endmove

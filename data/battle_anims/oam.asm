@@ -1566,6 +1566,34 @@ endr
 	dbsprite  -1,   0, 0, 0, $06, Y_FLIP
 	dbsprite   0,   0, 0, 0, $06, X_FLIP | Y_FLIP
 
+.OAMData_CCEfChargeExtra:
+	dbsprite  -1,  -1, 0, 0, $01, $0
+	dbsprite   0,  -1, 0, 0, $01, X_FLIP
+	dbsprite  -1,   0, 0, 0, $01, Y_FLIP
+	dbsprite   0,   0, 0, 0, $01, X_FLIP | Y_FLIP
+
+.OAMData_CCF0:
+	dbsprite  -1,  -3, 4, 0, $00, $0
+	dbsprite  -1,  -2, 4, 0, $01, $0
+	dbsprite  -1,  -1, 4, 0, $02, $0
+	dbsprite  -1,   0, 4, 0, $02, Y_FLIP
+	dbsprite  -1,   1, 4, 0, $01, Y_FLIP
+	dbsprite  -1,   2, 4, 0, $00, Y_FLIP
+
+.OAMData_CCF1:
+	dbsprite  -3,   0, 5, 0, $00, $0
+	dbsprite  -2,   0, 5, 0, $01, $0
+	dbsprite  -1,   0, 5, 0, $02, $0
+	dbsprite  -3,   1, 5, 0, $03, $0
+	dbsprite  -2,   1, 5, 0, $04, $0
+	dbsprite  -3,   2, 5, 0, $05, $0
+	dbsprite   1,  -1, 2, 0, $00, X_FLIP | Y_FLIP
+	dbsprite   0,  -1, 2, 0, $01, X_FLIP | Y_FLIP
+	dbsprite  -1,  -1, 2, 0, $02, X_FLIP | Y_FLIP
+	dbsprite   1,  -2, 2, 0, $03, X_FLIP | Y_FLIP
+	dbsprite   0,  -2, 2, 0, $04, X_FLIP | Y_FLIP
+	dbsprite   1,  -3, 2, 0, $05, X_FLIP | Y_FLIP
+
 BattleAnimOAMData2:
 ; entries correspond to BATTLE_ANIM_OAMSET2_* constants (data: BattleAnimOAMData's)
 	table_width 4, BattleAnimOAMData2
@@ -1598,4 +1626,9 @@ BattleAnimOAMData2:
 	battleanimoam $00,  1, BattleAnimOAMData.OAMData_CC0fFireExtra ; BATTLE_ANIM_OAMSET2_CC_0F_FIRE_EXTRA
 	battleanimoam $00,  4, BattleAnimOAMData.OAMData_CCB0MiscExtra ; BATTLE_ANIM_OAMSET2_CC_B0_MISC_EXTRA
 	battleanimoam $12,  9, BattleAnimOAMData.OAMData_CCCePoisonExtra ; BATTLE_ANIM_OAMSET2_CC_FB
+	battleanimoam $00,  4, BattleAnimOAMData.OAMData_02 ; BATTLE_ANIM_OAMSET2_18
+	battleanimoam $00,  4, BattleAnimOAMData.OAMData_CCEfChargeExtra ; BATTLE_ANIM_OAMSET2_CC_EF_CHARGE_EXTRA
+	battleanimoam $00,  6, BattleAnimOAMData.OAMData_CCF0 ; BATTLE_ANIM_OAMSET2_CC_F0
+	battleanimoam $03, 12, BattleAnimOAMData.OAMData_CCF1 ; BATTLE_ANIM_OAMSET2_CC_F1
+	battleanimoam $09,  6, BattleAnimOAMData.OAMData_bc ; BATTLE_ANIM_OAMSET2_CC_F2
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS2

@@ -174,4 +174,5 @@ MoveEffectsPointers:
 	dw WorkUp
 	dw ToxicHit
 	dw Tickle
+	dw AquaRing
 	assert_table_length NUM_MOVE_EFFECTS

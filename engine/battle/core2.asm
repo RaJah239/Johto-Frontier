@@ -1860,6 +1860,7 @@ OtherInfoEffects:
 ; Trapping is recorded on the opponent, not on the affected mon.
 	battle_info_effect 1 << SUBSTATUS_DESTINY_BOND, wPlayerSubStatus5, destiny_bond, 0, 0
 	battle_info_effect 1 << SUBSTATUS_CANT_RUN, wEnemySubStatus5, trapped, 0, 0
+	battle_info_effect 1 << SUBSTATUS_AQUA_RING, wPlayerSubStatus5, aqua_ring, 0, 0
 	battle_info_effect $ff, wPlayerWrapCount, bound, wPlayerWrapCount, 2
 	battle_info_effect 1 << SUBSTATUS_SUBSTITUTE, wPlayerSubStatus4, sub_hp, wPlayerSubstituteHP, 3
 	battle_info_effect 1 << SUBSTATUS_FOCUS_ENERGY, wPlayerSubStatus4, focus, 0, 0
@@ -1870,6 +1871,7 @@ OtherInfoEffects:
 ; Trapping is recorded on the opponent, not on the affected mon.
 	battle_info_effect 1 << SUBSTATUS_DESTINY_BOND, wEnemySubStatus5, destiny_bond, 0, 0
 	battle_info_effect 1 << SUBSTATUS_CANT_RUN, wPlayerSubStatus5, trapped, 0, 0
+	battle_info_effect 1 << SUBSTATUS_AQUA_RING, wEnemySubStatus5, aqua_ring, 0, 0
 	battle_info_effect $ff, wEnemyWrapCount, bound, wEnemyWrapCount, 2
 	battle_info_effect 1 << SUBSTATUS_SUBSTITUTE, wEnemySubStatus4, sub_hp, wEnemySubstituteHP, 3
 	battle_info_effect 1 << SUBSTATUS_FOCUS_ENERGY, wEnemySubStatus4, focus, 0, 0
@@ -1946,6 +1948,7 @@ FieldTexts:
 .in_love:     db "In Love@"
 .destiny_bond: db "D.Bond@"
 .trapped:     db "Trapped@"
+.aqua_ring:   db "A.Ring@"
 .bound:       db "Bound@"
 .sub_hp:      db "SubHP@"
 .focus:       db "Focus@"

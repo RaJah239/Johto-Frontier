@@ -290,6 +290,12 @@ BattleText_Null:
 	text " "
 	done
 
+SurroundedByWaterText:
+	text "<USER>"
+	line "surrounds itself"
+	cont "with water!"
+	prompt
+
 BattleText_TargetRecoveredWithItem:
 	text "<TARGET>"
 	line "@"

@@ -7297,3 +7297,15 @@ BattleAnim_Tickle:
 	anim_wait 32
 	anim_incbgeffect BATTLE_BG_EFFECT_WOBBLE_MON
 	anim_jump BattleAnim_ShowMon_1
+
+BattleAnim_AquaRing:
+	anim_3gfx BATTLE_ANIM_GFX_AQUA_RING, BATTLE_ANIM_GFX_CHARGE, BATTLE_ANIM_GFX_CHARGE_EXTRA
+	anim_bgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING, $0, $1, $40
+	anim_obj BATTLE_ANIM_OBJ_AQUA_RING_CENTER, 48, 96, $0
+	anim_obj BATTLE_ANIM_OBJ_AQUA_RING, 48, 96, $0
+	anim_wait 1
+	anim_obj BATTLE_ANIM_OBJ_AQUA_RING, 48, 96, $0
+	anim_sound 0, 1, SFX_GAME_FREAK_LOGO_GS
+	anim_wait 96
+	anim_incbgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING
+	anim_ret

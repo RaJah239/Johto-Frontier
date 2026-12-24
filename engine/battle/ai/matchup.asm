@@ -3192,21 +3192,30 @@ MSim_SetupSides:
 	ld hl, wMSimKnock
 	res MSIM_K_E_DONE, [hl]
 	res MSIM_K_P_DONE, [hl]
+; Aqua Ring heals as Leftovers do (with both, the sim heals only once)
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_AQUA_RING, a
+	jr nz, .enemy_leftovers
 	ld a, [wEnemyMonItem]
 	ld b, a
 	callfar GetItemHeldEffect
 	ld a, b
 	cp HELD_LEFTOVERS
 	jr nz, .player_leftovers
+.enemy_leftovers
 	ld hl, wMSimFlags2
 	set MSIM_E_LEFTOVERS_F, [hl]
 .player_leftovers
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_AQUA_RING, a
+	jr nz, .player_heals
 	ld a, [wBattleMonItem]
 	ld b, a
 	callfar GetItemHeldEffect
 	ld a, b
 	cp HELD_LEFTOVERS
 	jr nz, .magic_guard
+.player_heals
 	ld hl, wMSimFlags2
 	set MSIM_P_LEFTOVERS_F, [hl]
 .magic_guard
@@ -7767,6 +7776,9 @@ MSim_PerishSongWins:
 	jr nz, .no
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_CANT_RUN, a
+	jr nz, .player_stuck
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_AQUA_RING, a ; rooted
 	jr nz, .player_stuck
 	ld a, [wPlayerWrapCount]
 	and a
