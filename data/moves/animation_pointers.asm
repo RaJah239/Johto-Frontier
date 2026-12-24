@@ -112,6 +112,7 @@ BattleAnimations::
 	dba BattleAnim_HiddenForce
 	dba BattleAnim_HiddenPower
 	dba BattleAnim_HornAttack
+	dba BattleAnim_HornLeech
 	dba BattleAnim_Hurricane
 	dba BattleAnim_HydroPump
 	dba BattleAnim_HyperBeam

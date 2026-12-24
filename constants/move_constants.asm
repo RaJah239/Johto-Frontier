@@ -116,6 +116,7 @@
 	const HIDDEN_FORCE
 	const HIDDEN_POWER
 	const HORN_ATTACK
+	const HORN_LEECH
 	const HURRICANE
 	const HYDRO_PUMP
 	const HYPER_BEAM

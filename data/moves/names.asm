@@ -110,6 +110,7 @@ MoveNames::
 	li "Hidden Force"
 	li "Hidden Power"
 	li "Horn Attack"
+	li "Horn Leech"
 	li "Hurricane"
 	li "Hydro Pump"
 	li "Hyper Beam"

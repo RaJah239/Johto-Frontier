@@ -124,6 +124,7 @@ MoveTable: ; every move, alphabetically by name
 	dw HIDDEN_FORCE  ; Hidden Force
 	dw HIDDEN_POWER  ; Hidden Power
 	dw HORN_ATTACK   ; Horn Attack
+	dw HORN_LEECH    ; Horn Leech
 	dw HURRICANE     ; Hurricane
 	dw HYDRO_PUMP    ; Hydro Pump
 	dw HYPER_BEAM    ; Hyper Beam

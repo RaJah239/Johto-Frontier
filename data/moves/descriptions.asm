@@ -114,6 +114,7 @@ MoveDescriptions::
 	dw HiddenForceDescription
 	dw HiddenPowerDescription
 	dw HornAttackDescription
+	dw HornLeechDescription
 	dw HurricaneDescription
 	dw HydroPumpDescription
 	dw HyperBeamDescription
@@ -838,6 +839,7 @@ DrainKissDescription:
 	db   "Steals 3/4 of the"
 	line "damage inflicted.@"
 
+HornLeechDescription:
 DrainPunchDescription:
 LeechLifeDescription:
 AbsorbDescription:

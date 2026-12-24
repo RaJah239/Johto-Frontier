@@ -210,6 +210,7 @@ BattleAnimFrameData:
 	dw .Frameset_MidGlowShrinking    ; BATTLE_ANIM_FRAMESET_MID_GLOW_SHRINKING
 	dw .Frameset_Berry               ; BATTLE_ANIM_FRAMESET_BERRY
 	dw .Frameset_AerialAce          ; BATTLE_ANIM_FRAMESET_AERIAL_ACE
+	dw .Frameset_Absorb             ; BATTLE_ANIM_FRAMESET_ABSORB
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1450,3 +1451,9 @@ BattleAnimFrameData:
 	oamwait 2
 	oamframe BATTLE_ANIM_OAMSET_52,  2, OAM_X_FLIP, OAM_Y_FLIP
 	oamdelete
+
+.Frameset_Absorb:
+	oamframe BATTLE_ANIM_OAMSET_20, 8
+	oamframe BATTLE_ANIM_OAMSET_1F, 8
+	oamframe BATTLE_ANIM_OAMSET_1E, 8
+	oamend
