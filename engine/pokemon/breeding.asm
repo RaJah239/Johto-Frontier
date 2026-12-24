@@ -523,10 +523,7 @@ GetEggMove:
 	jr .loop4
 
 .inherit_tmhm
-	ld a, [de]
-	farcall FindTMHMMove ; nc for move 0: the list ends at index 0
-	jr nc, .done
-	ld a, [de]
+	ld a, [de] ; CanLearnTMHMMove gives c = 0 for a move not in TMHMMoves (and move 0)
 	ld [wPutativeTMHMMove], a
 	predef CanLearnTMHMMove
 	ld a, c

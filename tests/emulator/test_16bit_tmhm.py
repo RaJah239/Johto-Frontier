@@ -58,6 +58,30 @@ def test_can_learn_tmhm_move(game, moves):
     assert regs["C"] == 0
 
 
+def test_egg_inherits_learnable_tm_move(game, moves):
+    """Regression: GetEggMove lost the move ID to farcall's bank in a, so no TM
+    move was ever inherited. Every species with no egg moves that can learn the
+    first TM, and one that cannot, are checked."""
+    _, de = game.symbol("wTempMonMoves")
+    mem = game.gb.memory
+    bank, table = game.symbol("EggMovePointers")
+    _, none = game.symbol("NoEggMoves")
+    seen = {True: 0, False: 0}
+    for species in range(1, NUM_POKEMON + 1):
+        if mem[bank, table + 2 * species - 2] | mem[bank, table + 2 * species - 1] << 8 != none:
+            continue
+        move = moves[0]
+        learn = bool(game.call("CanLearnTMHMMove", writes={"wCurPartySpecies": [species],
+                                                           "wPutativeTMHMMove": [move]})["C"])
+        regs = game.call("GetEggMove", D=de >> 8, E=de & 0xFF,
+                         writes={"wEggMonSpecies": [species], "wCurPartySpecies": [species],
+                                 "wTempMonMoves": [move],
+                                 "wBreedMon1Moves": bytes(4), "wBreedMon2Moves": bytes(4)})
+        assert regs["carry"] == learn, (species, move)
+        seen[learn] += 1
+    assert seen[True] and seen[False]
+
+
 def test_egg_inherits_tm_moves(game, moves):
     """GetEggMove for a move no parent knows checks the TM list (FindTMHMMove)."""
     _, de = game.symbol("wTempMonMoves")
