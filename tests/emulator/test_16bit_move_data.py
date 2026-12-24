@@ -36,8 +36,13 @@ def test_fill_pp(game, moves):
     _, src = game.symbol("wStringBuffer2")
     _, dst = game.symbol("wStringBuffer3")
     for chunk in ([1, 2, 3, 4], [NUM_ATTACKS, 0, 0, 0], [57, 0, 100, 200]):
+        # with the ID table full (after test_move_data_fields), allocating one
+        # move's ID can reclaim the slot just given to another: ask again
+        ids = [game.move_id(m) for m in chunk]
+        ids = [game.move_id(m) for m in chunk]
+        assert [game.move_index(i) if i else 0 for i in ids] == chunk
         regs = game.call("FillPP", HL=src, D=dst >> 8, E=dst & 0xFF,
-                         writes={"wStringBuffer2": bytes(game.move_id(m) for m in chunk), "wStringBuffer3": bytes([0xAA] * 4)},
+                         writes={"wStringBuffer2": bytes(ids), "wStringBuffer3": bytes([0xAA] * 4)},
                          reads=[("wStringBuffer3", 4)])
         want = bytes(moves(m, FIELDS["PP"]) if m else 0 for m in chunk)
         assert regs["wStringBuffer3"] == want, chunk
