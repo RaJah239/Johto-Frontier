@@ -270,6 +270,50 @@ def test_run_mode_takes_over_on_any_button(town_state):
         game.tick(400)
         assert game.read("wBattleMode") == b"\x01"  # still in battle: the player's turn
 
+# constants/battle_constants.asm BATTLETYPE_* order
+BATTLETYPE_NORMAL, BATTLETYPE_CANLOSE, BATTLETYPE_FISH, BATTLETYPE_CONTEST, BATTLETYPE_TREE = 0, 1, 4, 5, 7
+
+
+@pytest.mark.parametrize("battle_type, run, expected", [
+    (BATTLETYPE_NORMAL, 0, 1),
+    (BATTLETYPE_TREE, 0, 1),   # Headbutt
+    (BATTLETYPE_TREE, 1, 2),
+    (BATTLETYPE_FISH, 0, 1),   # fishing
+    (BATTLETYPE_FISH, 1, 2),
+    (BATTLETYPE_CANLOSE, 0, 0),
+    (BATTLETYPE_CONTEST, 1, 0),
+], ids=["normal", "tree-auto", "tree-run", "fish-auto", "fish-run", "canlose", "contest"])
+def test_battle_start_arms_for_tree_and_fish_battles(town_state, battle_type, run, expected):
+    with Game() as game:
+        game.load_state(town_state)
+        out = game.call("AutoWild_BattleStart", reads=[("wAutoWildActive", 1)], writes={
+            "wOptions5": bytes((game.read("wOptions5")[0] | AUTO_WILD,)),
+            "wAutoWildRun": bytes((run,)),
+            "wBattleType": bytes((battle_type,)),
+            "wBattleMode": b"\x01",  # WILD_BATTLE
+            "wLinkMode": b"\x00",
+        })
+        assert out["wAutoWildActive"] == bytes((expected,))
+
+
+def test_run_mode_runs_from_a_tree_battle(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        lead_moves(game, (GROWL, TACKLE, HYPER_BEAM, GROWL))
+        game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+        game.write("wAutoWildRun", b"\x01")
+        # the grass battle becomes a Headbutt one before the AI decides to arm
+        game.gb.hook_register(*game.symbol("InitEnemy"),
+                              lambda _: game.write("wBattleType", bytes((BATTLETYPE_TREE,))), None)
+        start_wild_battle(game, menu_step=3)
+        assert game.read("wBattleType")[0] == BATTLETYPE_TREE
+        assert game.read("wAutoWildActive") == b"\x02"
+        game.write("wBattleMonSpeed", b"\xff\xff")  # a sure escape
+        game.write("wEnemyMonSpeed", b"\x00\x01")
+        game.until(lambda: game.read("wBattleMode") == b"\x00", limit=1500)
+        assert pp(game) == [10, 10, 10, 10]  # it ran, never fought
+
+
 def test_ai_advances_text_and_finishes_the_battle_without_presses(town_state):
     with Game() as game:
         game.load_state(town_state)

@@ -21,8 +21,8 @@ DEF AUTOWILD_FIGHT         EQU 1
 DEF AUTOWILD_RUN           EQU 2
 
 AutoWild_BattleStart::
-; Arm the AI for this battle: ordinary wild battle, no link.
-; Dex Lock overrides the Wild Encounters option: auto-KO the last wild
+; Arm the AI for this battle: ordinary, headbutt tree or fishing wild battle,
+; no link. Dex Lock overrides the Wild Encounters option: auto-KO the last wild
 ; species KO'd, else auto-run. Otherwise follow AUTO_WILD / wAutoWildRun.
 	xor a
 	ld [wAutoWildActive], a
@@ -32,7 +32,12 @@ AutoWild_BattleStart::
 	ld a, [wBattleType]
 	assert BATTLETYPE_NORMAL == 0
 	and a
+	jr z, .wild_type
+	cp BATTLETYPE_TREE
+	jr z, .wild_type
+	cp BATTLETYPE_FISH
 	ret nz
+.wild_type
 	ld a, [wBattleMode]
 	dec a ; WILD_BATTLE
 	ret nz
