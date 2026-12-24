@@ -50,6 +50,7 @@ MoveNames::
 	li "Disable"
 	li "Disarm Voice"
 	li "Dive Bomb"
+	li "Dizzy Punch"
 	li "Double-Edge"
 	li "Double Team"
 	li "Dragon Claw"

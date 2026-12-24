@@ -54,6 +54,7 @@ MoveDescriptions::
 	dw DisableDescription
 	dw DisarmVoiceDescription
 	dw DiveBombDescription
+	dw DizzyPunchDescription
 	dw DoubleEdgeDescription
 	dw DoubleTeamDescription
 	dw DragonClawDescription
@@ -435,6 +436,7 @@ BlizzardDescription:
 	db   "An attack that may"
 	line "cause frostbite.@"
 
+DizzyPunchDescription:
 SupersonicDescription:
 ConfusionDescription:
 SignalBeamDescription:

@@ -530,6 +530,7 @@ FinishBoost:
 
 PunchingMoves:
 	dw BULLET_PUNCH
+	dw DIZZY_PUNCH
 	dw DRAIN_PUNCH
 	dw FIRE_PUNCH
 	dw ICE_PUNCH

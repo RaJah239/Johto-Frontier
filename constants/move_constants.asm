@@ -56,6 +56,7 @@
 	const DISABLE
 	const DISARM_VOICE
 	const DIVE_BOMB
+	const DIZZY_PUNCH
 	const DOUBLE_EDGE
 	const DOUBLE_TEAM
 	const DRAGON_CLAW

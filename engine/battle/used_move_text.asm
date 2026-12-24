@@ -64,6 +64,7 @@ MoveTable: ; every move, alphabetically by name
 	dw DISABLE       ; Disable
 	dw DISARM_VOICE  ; Disarm Voice
 	dw DIVE_BOMB     ; Dive Bomb
+	dw DIZZY_PUNCH   ; Dizzy Punch
 	dw DOUBLE_EDGE   ; Double-Edge
 	dw DOUBLE_TEAM   ; Double Team
 	dw DRAGON_CLAW   ; Dragon Claw
