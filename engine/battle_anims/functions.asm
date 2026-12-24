@@ -4374,7 +4374,7 @@ BattleAnimFunc_Drill:
 	call BattleAnim_AnonJumptable
 
 	dw .zero
-	dw DeinitBattleAnimation
+	dw FarDeinitBattleAnimation
 
 .zero
 	ld hl, BATTLEANIMSTRUCT_XCOORD
