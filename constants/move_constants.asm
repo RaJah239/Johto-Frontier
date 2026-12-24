@@ -172,6 +172,7 @@
 	const MUDDY_WATER
 	const MYSTIC_DANCE
 	const NASTY_PLOT
+	const NEEDLE_ARM
 	const NIGHT_SHADE
 	const NIGHT_SLASH
 	const OUTRAGE

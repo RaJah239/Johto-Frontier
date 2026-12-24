@@ -180,6 +180,7 @@ MoveTable: ; every move, alphabetically by name
 	dw MUDDY_WATER   ; Muddy Water
 	dw MYSTIC_DANCE  ; Mystic Dance
 	dw NASTY_PLOT    ; Nasty Plot
+	dw NEEDLE_ARM    ; Needle Arm
 	dw NIGHT_SHADE   ; Night Shade
 	dw NIGHT_SLASH   ; Night Slash
 	dw OUTRAGE       ; Outrage

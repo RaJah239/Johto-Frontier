@@ -6778,3 +6778,23 @@ BattleAnim_MudBomb:
 	anim_obj BATTLE_ANIM_OBJ_EXPLOSION2, 144, 68, $0
 	anim_wait 24
 	anim_ret
+
+BattleAnim_NeedleArm:
+	anim_1gfx BATTLE_ANIM_GFX_HIT
+	anim_sound 0, 1, SFX_MEGA_PUNCH
+	anim_obj BATTLE_ANIM_OBJ_LONG_PUNCH, 136, 56, $0
+	anim_wait 8
+.loop
+	anim_sound 0, 1, SFX_POISON_STING
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL, 128, 48, $0
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL, 144, 52, $0
+	anim_wait 4
+	anim_sound 0, 1, SFX_POISON_STING
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL, 132, 64, $0
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL, 140, 44, $0
+	anim_wait 4
+	anim_loop 3, .loop
+	anim_wait 16
+	anim_ret

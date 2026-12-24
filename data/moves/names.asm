@@ -166,6 +166,7 @@ MoveNames::
 	li "Muddy Water"
 	li "Mystic Dance"
 	li "Nasty Plot"
+	li "Needle Arm"
 	li "Night Shade"
 	li "Night Slash"
 	li "Outrage"

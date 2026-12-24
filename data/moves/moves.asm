@@ -183,6 +183,7 @@ Moves::
 	move MUDDY_WATER,  EFFECT_ACCURACY_DOWN_HIT,  90, WATER,         SPECIAL,   85, 10,  30
 	move MYSTIC_DANCE, EFFECT_MYSTIC_DANCE,        0, FAIRY,         STATUS,   100, 20,   0
 	move NASTY_PLOT,   EFFECT_SP_ATK_UP_2,         0, DARK,          STATUS,   100, 20,   0
+	move NEEDLE_ARM,   EFFECT_FLINCH_HIT,         60, GRASS,         PHYSICAL, 100, 15,  30
 	move NIGHT_SHADE,  EFFECT_SP_DEF_DOWN_HIT,    60, GHOST,         SPECIAL,  100, 20,  20
 	move NIGHT_SLASH,  EFFECT_NORMAL_HIT,         70, DARK,          PHYSICAL, 100, 20,   0
 	move OUTRAGE,      EFFECT_RAMPAGE,           120, DRAGON,        PHYSICAL, 100, 15,   0

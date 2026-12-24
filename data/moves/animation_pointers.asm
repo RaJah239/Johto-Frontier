@@ -168,6 +168,7 @@ BattleAnimations::
 	dba BattleAnim_MuddyWater
 	dba BattleAnim_MysticDance
 	dba BattleAnim_NastyPlot
+	dba BattleAnim_NeedleArm
 	dba BattleAnim_NightShade
 	dba BattleAnim_NightSlash
 	dba BattleAnim_Outrage

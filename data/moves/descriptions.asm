@@ -170,6 +170,7 @@ MoveDescriptions::
 	dw MuddyWaterDescription
 	dw MysticDanceDescription
 	dw NastyPlotDescription
+	dw NeedleArmDescription
 	dw NightShadeDescription
 	dw NightSlashDescription
 	dw OutrageDescription
@@ -369,6 +370,7 @@ StickyWebDescription:
 	db   "Slows foes when"
 	line "they switch in.@"
 
+NeedleArmDescription:
 WaterfallDescription:
 AirSlashDescription:
 RockSlideDescription:
