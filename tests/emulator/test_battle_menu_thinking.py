@@ -66,6 +66,11 @@ class Turn:
         self.mem[0, 0x140:0x144] = [0xFB, 0xC3, address & 0xFF, address >> 8]  # ei, then jp
         self.mem[0x2000] = self.mem[self.game.symbol("hROMBank")[1]] = bank
         self.mem[0xFF70] = 1
+        # (the save state may be in the middle of a sprite update, which this jump abandons, and
+        # remembers the buttons held then: they are all released, as above)
+        for name in ("hOAMUpdate", "hJoypadDown", "hJoypadPressed", "hJoypadReleased", "hJoyDown", "hJoyPressed",
+                     "hJoyReleased", "hJoyLast"):
+            self.mem[self.game.symbol(name)[1]] = 0
         self.game.gb.register_file.SP, self.game.gb.register_file.PC = top - 2, 0x140
         self.frames = 0
 
