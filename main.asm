@@ -208,6 +208,9 @@ INCLUDE "engine/battle/ai/double_switch.asm"
 SECTION "AI Sim Moves", ROMX
 INCLUDE "engine/battle/ai/sim_moves.asm"
 
+SECTION "AI Sim Hazards", ROMX
+INCLUDE "engine/battle/ai/sim_hazards.asm"
+
 SECTION "AI Immune Moves", ROMX
 INCLUDE "engine/battle/ai/immune_moves.asm"
 
