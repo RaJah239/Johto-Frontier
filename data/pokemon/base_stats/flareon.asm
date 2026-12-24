@@ -1,4 +1,4 @@
-	base_species FLAREON ; 18
+	base_species FLAREON ; 19
 
 	db  65,  65,  60,  95, 130, 110 ; 525 BST
 	evs  1,   1,   1,   2,   3,   2

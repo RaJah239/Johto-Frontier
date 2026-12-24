@@ -1,4 +1,4 @@
-	base_species MILOTIC ; 97
+	base_species MILOTIC ; 98
 
 	db  95, 60,  79,  81,  100, 125 ; 540 BST
 	evs  2,  1,   1,   1,    2,   3

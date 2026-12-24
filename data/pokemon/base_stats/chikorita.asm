@@ -1,4 +1,4 @@
-	base_species CHIKORITA ; 7
+	base_species CHIKORITA ; 8
 
 	db  45,  49,  65,  45,  49,  65 ; 318 BST
 	evs  0,   0,   0,   0,   0,   1

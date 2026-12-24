@@ -1,4 +1,4 @@
-	base_species RHYHORN ; 73
+	base_species RHYHORN ; 74
 
 	db  80,  85,  95,  25,  30,  30 ; 345 BST
 	evs   0,   0,   1,   0,   0,   0

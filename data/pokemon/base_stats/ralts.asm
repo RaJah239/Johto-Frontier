@@ -1,4 +1,4 @@
-	base_species RALTS ; 25
+	base_species RALTS ; 26
 	;BST: 198
 	db  28,  25,  25,  40,  45,  35 ; 198 BST
 	evs 0,  0,  0,  0,  1,  0

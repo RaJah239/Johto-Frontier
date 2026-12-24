@@ -1,4 +1,4 @@
-	base_species SYLVEON ; 22
+	base_species SYLVEON ; 23
 
 	db  95,  65,  65,  60, 110, 130 ; 525 BST
 	evs  2,   1,   1,   1,   2,   3

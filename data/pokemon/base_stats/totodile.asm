@@ -1,4 +1,4 @@
-	base_species TOTODILE ; 4
+	base_species TOTODILE ; 5
 
 	db  50,  65,  64,  43,  44,  48 ; 314 BST
 	evs  0,   1,   0,   0,   0,   0

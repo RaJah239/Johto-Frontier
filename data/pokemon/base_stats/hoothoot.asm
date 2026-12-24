@@ -1,4 +1,4 @@
-	base_species HOOTHOOT ; 43
+	base_species HOOTHOOT ; 44
 
 	db  60,  30,  48,  50,  46,  66 ; 300 BST
 	evs  1,   0,   0,   0,   0,   1

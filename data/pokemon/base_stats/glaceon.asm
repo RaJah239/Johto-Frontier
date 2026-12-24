@@ -1,4 +1,4 @@
-	base_species GLACEON ; 19
+	base_species GLACEON ; 20
 
 	;   hp  atk  def  spd  sat  sdf ; 525 BST
 	db  65,  60, 110,  65, 130,  95

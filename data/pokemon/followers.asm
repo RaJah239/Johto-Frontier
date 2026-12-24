@@ -3,6 +3,7 @@ FollowerGraphics:
 	dba Follower_cyndaquil
 	dba Follower_quilava
 	dba Follower_typhlosion
+	dba Follower_typhlosion_h
 	dba Follower_totodile
 	dba Follower_croconaw
 	dba Follower_feraligatr

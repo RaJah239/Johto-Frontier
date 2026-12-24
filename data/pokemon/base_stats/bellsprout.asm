@@ -1,4 +1,4 @@
-	base_species BELLSPROUT ; 54
+	base_species BELLSPROUT ; 55
 
 	db  50,  75,  35,  40,  70,  30 ; 300 BST
 	evs  0,   1,   0,   0,   1,   0

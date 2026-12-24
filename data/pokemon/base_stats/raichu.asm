@@ -1,4 +1,4 @@
-	base_species RAICHU ; 15
+	base_species RAICHU ; 16
 
 	db  75,  60,  60, 110, 120,  80 ; 505 BST
 	evs  1,   1,   1,   2,   3,   1

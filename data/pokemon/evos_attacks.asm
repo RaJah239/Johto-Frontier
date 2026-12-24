@@ -1669,3 +1669,16 @@ SlowpokeGEvosAttacks:
 	learnset 45, PSYCHIC_M
 	learnset 49, RAIN_DANCE
 	db 0 ; no more level-up moves
+
+TyphlosionHEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, LEER
+	learnset 6, SMOKESCREEN
+	learnset 10, EMBER
+	learnset 13, QUICK_ATTACK
+	learnset 24, DEFENSE_CURL
+	learnset 31, SWIFT
+	learnset 35, FLAME_CHARGE
+	learnset 48, FLAMETHROWER
+	db 0 ; no more level-up moves

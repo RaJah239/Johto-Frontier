@@ -1104,3 +1104,8 @@ SECTION "Pics SlowpokeG", ROMX
 SlowpokeGFrontpic:INCBIN "gfx/pokemon/slowpoke_g/front.animated.2bpp.lz"
 SlowpokeGBackpic:     INCBIN "gfx/pokemon/slowpoke_g/back.2bpp.lz"
 
+
+SECTION "Pics TyphlosionH", ROMX
+TyphlosionHFrontpic:INCBIN "gfx/pokemon/typhlosion_h/front.animated.2bpp.lz"
+TyphlosionHBackpic:   INCBIN "gfx/pokemon/typhlosion_h/back.2bpp.lz"
+

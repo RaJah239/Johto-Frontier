@@ -1,4 +1,4 @@
-	base_species WARTORTLE ; 211
+	base_species WARTORTLE ; 212
 
 	db  59,  63,  80,  58,  65,  80 ; 405 BST
 	evs  0,   1,   1,   0,   1,   1

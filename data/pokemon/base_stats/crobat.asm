@@ -1,4 +1,4 @@
-	base_species CROBAT ; 47
+	base_species CROBAT ; 48
 
 	db  85,  90,  80, 130,  70,  80 ; 535 BST
 	evs  1,   2,   1,   3,   1,   1

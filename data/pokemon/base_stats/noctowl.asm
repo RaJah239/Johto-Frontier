@@ -1,4 +1,4 @@
-	base_species NOCTOWL ; 44
+	base_species NOCTOWL ; 45
 
 	db 100,  60,  60,  70,  94, 121 ; 505 BST
 	evs  2,   1,   1,   1,   2,   3

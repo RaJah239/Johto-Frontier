@@ -1,4 +1,4 @@
-	base_species CROCONAW ; 5
+	base_species CROCONAW ; 6
 
 	;   hp  atk  def  spd  sat  sdf ; 405 BST
 	db  65,  80,  80,  58,  59,  63

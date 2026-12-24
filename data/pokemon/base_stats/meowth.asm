@@ -1,4 +1,4 @@
-	base_species MEOWTH ; 147
+	base_species MEOWTH ; 148
 
 	db  40,  45,  35,  90,  50,  40 ; 300 BST
 	evs  0,   0,   0,   2,   0,   0

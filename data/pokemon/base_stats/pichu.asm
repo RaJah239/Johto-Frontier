@@ -1,4 +1,4 @@
-	base_species PICHU ; 13
+	base_species PICHU ; 14
 	;BST: 205
 	db  20,  40,  15,  60,  35,  35 ; 205 BST
 	evs 0,  0,  0,  1,  0,  0

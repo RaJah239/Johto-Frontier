@@ -1,4 +1,4 @@
-	base_species PHANPY ; 48
+	base_species PHANPY ; 49
 
 	db  80,  65,  60,  40,  40,  45 ; 330 BST
 	evs  1,   1,   1,   0,   0,   0

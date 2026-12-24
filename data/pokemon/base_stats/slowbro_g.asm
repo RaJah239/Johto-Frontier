@@ -1,4 +1,4 @@
-	base_species SLOWBRO_G ; 120
+	base_species SLOWBRO_G ; 121
 
 	db  95, 100,  95,  30, 100,  70 ; 490 BST
 	evs 0, 2, 0, 0, 0, 0

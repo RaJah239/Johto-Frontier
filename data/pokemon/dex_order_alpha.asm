@@ -305,6 +305,7 @@ AlphabeticalPokedexOrder:
 	dw TOTODILE
 	dw TREECKO
 	dw TYPHLOSION
+	dw TYPHLOSION_H
 	dw TYRANITAR
 	dw UMBREON
 	dw UNOWN

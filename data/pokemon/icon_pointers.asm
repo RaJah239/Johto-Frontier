@@ -8,6 +8,7 @@ IconPointers:
 	dw CyndaquilIcon
 	dw QuilavaIcon
 	dw TyphlosionIcon
+	dw TyphlosionHIcon
 	dw TotodileIcon
 	dw CroconawIcon
 	dw FeraligatrIcon

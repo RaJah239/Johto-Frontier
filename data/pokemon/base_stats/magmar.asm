@@ -1,4 +1,4 @@
-	base_species MAGMAR ; 167
+	base_species MAGMAR ; 168
 
 	db  65,  95,  57,  93, 100,  85 ; 495 BST
 	evs   0,   0,   0,   0,   2,   0

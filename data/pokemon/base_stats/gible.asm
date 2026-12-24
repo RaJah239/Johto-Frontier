@@ -1,4 +1,4 @@
-	base_species GIBLE ; 103
+	base_species GIBLE ; 104
 
 	db  58,  70,  45,  42,  40,  45 ; 300 BST
 	evs 0,  1,  0,  0,  0,  0

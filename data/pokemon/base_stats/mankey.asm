@@ -1,4 +1,4 @@
-	base_species MANKEY ; 136
+	base_species MANKEY ; 137
 
 	db  40,  80,  35,  70,  35,  45 ; 305 BST
 	evs  0,   1,   0,   1,   0,   0
