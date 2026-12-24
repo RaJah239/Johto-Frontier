@@ -122,6 +122,15 @@ def test_superpower_lowers_its_users_attack_and_defense(town_state):
         assert game.read("wPlayerAtkLevel")[0] == BASE_STAT_LEVEL - 1
         assert game.read("wPlayerDefLevel")[0] == BASE_STAT_LEVEL - 1
 
+@pytest.mark.parametrize("move", moves_with_effect("EFFECT_SELF_SPATK_DN_2_HIT"))
+def test_self_sp_atk_drop_hits_sharply_lower_their_user(town_state, move):
+    with Game() as game:
+        begin(game, town_state, moves=(move,))
+        foe = hp(game, "wEnemyMonHP")
+        take_turn(game)
+        assert hp(game, "wEnemyMonHP") < foe
+        assert game.read("wPlayerSAtkLevel")[0] == BASE_STAT_LEVEL - 2
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

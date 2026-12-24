@@ -165,4 +165,5 @@ MoveEffectsPointers:
 	dw FakeOutEffect
 	dw BellyDrumEffect
 	dw Superpower
+	dw SelfSpAtkDown2Hit
 	assert_table_length NUM_MOVE_EFFECTS

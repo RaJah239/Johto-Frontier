@@ -117,6 +117,7 @@
 | Fire     | Flare Blitz  | Physical |  120  | 100% | 15 | User takes recoil damage & 10% chance to burn the target             |
 | Fire     | Heat Wave    | Special  |   95  |  90% | 10 | 10% chance to burn the target                                        |
 | Fire     | Lava Plume   | Special  |   80  | 100% | 15 | 30% chance to burn the target                                        |
+| Fire     | Overheat     | Special  |  140  |  90% |  5 | Sharply lowers user's Sp. Atk by 2 stages                            |
 | Fire     | Sacred Fire  | Physical |   95  |  95% | 15 | User recovers 50% of the damage dealt & 10% chance to burn the target|
 | Fire     | Sunny Day    | Other    |  ---  | ---  |  5 | Boosts Fire-type moves for 5 turns                                   |
 | Fire     | Will-O-Wisp  | Other    |  ---  |  85% | 15 | Inflicts a burn on the target                                        |

@@ -7023,3 +7023,35 @@ BattleAnim_Superpower:
 	anim_loop 3, .loop2
 	anim_wait 16
 	anim_ret
+
+BattleAnim_Overheat:
+	anim_1gfx BATTLE_ANIM_GFX_FIRE
+	anim_bgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING, $0, $1, $40
+	anim_sound 0, 0, SFX_OUTRAGE
+	anim_wait 72
+	anim_incbgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING
+	anim_wait 1
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $44, $2, $0
+	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_OBPALS_GRAY_AND_YELLOW, $0, $2, $0
+	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_BGPALS_INVERTED, $0, $4, $0
+	anim_sound 0, 0, SFX_EMBER
+.loop
+	anim_obj BATTLE_ANIM_OBJ_OVERHEAT, 44, 88, $0
+	anim_obj BATTLE_ANIM_OBJ_OVERHEAT, 44, 88, $8
+	anim_obj BATTLE_ANIM_OBJ_OVERHEAT, 44, 88, $10
+	anim_obj BATTLE_ANIM_OBJ_OVERHEAT, 44, 88, $18
+	anim_obj BATTLE_ANIM_OBJ_OVERHEAT, 44, 88, $20
+	anim_obj BATTLE_ANIM_OBJ_OVERHEAT, 44, 88, $28
+	anim_obj BATTLE_ANIM_OBJ_OVERHEAT, 44, 88, $30
+	anim_obj BATTLE_ANIM_OBJ_OVERHEAT, 44, 88, $38
+	anim_wait 8
+	anim_loop 6, .loop
+.loop2
+	anim_sound 0, 0, SFX_BURN
+	anim_obj BATTLE_ANIM_OBJ_FIRE_BLAST, 136, 48, $1
+	anim_obj BATTLE_ANIM_OBJ_FIRE_BLAST, 136, 48, $4
+	anim_obj BATTLE_ANIM_OBJ_FIRE_BLAST, 136, 48, $5
+	anim_wait 4
+	anim_loop 3, .loop2
+	anim_wait 32
+	anim_ret

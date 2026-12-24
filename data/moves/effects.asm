@@ -2031,3 +2031,22 @@ Superpower:
 	checkfaint
 	kingsrock
 	endmove
+
+SelfSpAtkDown2Hit:
+	usedmovetext
+	doturn
+	critical
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	checkhit
+	moveanim
+	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	farcommand
+	checkfaint
+	kingsrock
+	endmove

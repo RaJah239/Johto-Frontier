@@ -338,8 +338,9 @@ def ai_smart_handler(battle, effect):
     return None
 
 
-def test_ai_weighs_superpower_as_close_combat(battle):
-    assert ai_smart_handler(battle, "EFFECT_SUPERPOWER") == battle.symbol("AI_Smart_CloseCombat")
+@pytest.mark.parametrize("effect", ["EFFECT_SUPERPOWER", "EFFECT_SELF_SPATK_DN_2_HIT"])
+def test_ai_weighs_self_stat_drop_hits_as_close_combat(battle, effect):
+    assert ai_smart_handler(battle, effect) == battle.symbol("AI_Smart_CloseCombat")
 
 @pytest.mark.parametrize("hp, max_hp, can_pay", [(101, 200, True), (100, 200, False), (51, 101, True), (50, 101, False)])
 def test_sim_belly_drum_needs_more_than_half_hp(battle, hp, max_hp, can_pay):

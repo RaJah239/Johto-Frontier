@@ -64,6 +64,7 @@ INCLUDE "engine/battle/move_effects/snore.asm"
 INCLUDE "engine/battle/move_effects/fake_out.asm"
 INCLUDE "engine/battle/move_effects/belly_drum.asm"
 INCLUDE "engine/battle/move_effects/superpower.asm"
+INCLUDE "engine/battle/move_effects/self_stat_down_hit.asm"
 
 ; Weather duration when Weather Rock is equipped
 ; Rock: 16, No Rock: 5

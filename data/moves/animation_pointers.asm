@@ -175,6 +175,7 @@ BattleAnimations::
 	dba BattleAnim_NightShade
 	dba BattleAnim_NightSlash
 	dba BattleAnim_Outrage
+	dba BattleAnim_Overheat
 	dba BattleAnim_PainSplit
 	dba BattleAnim_Peck
 	dba BattleAnim_PerishSong

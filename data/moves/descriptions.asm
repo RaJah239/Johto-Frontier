@@ -177,6 +177,7 @@ MoveDescriptions::
 	dw NightShadeDescription
 	dw NightSlashDescription
 	dw OutrageDescription
+	dw OverheatDescription
 	dw PainSplitDescription
 	dw PeckDescription
 	dw PerishSongDescription
@@ -1133,3 +1134,7 @@ BellyDrumDescription:
 SuperpowerDescription:
 	db   "Lowers the user's"
 	line "Attack & Defense.@"
+
+OverheatDescription:
+	db   "Sharply lowers the"
+	line "user's Spcl.Atk.@"

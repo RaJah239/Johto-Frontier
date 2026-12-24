@@ -340,6 +340,7 @@ DEF BATTLEANIM_BASE_TILE EQU 7 * 7  ; Maximum size of a pokemon picture
 	const BATTLE_ANIM_OBJ_VOLT_TACKLE
 	const BATTLE_ANIM_OBJ_AA
 	const BATTLE_ANIM_OBJ_AB
+	const BATTLE_ANIM_OBJ_OVERHEAT
 DEF NUM_BATTLE_ANIM_OBJS EQU const_value
 
 ; DoBattleAnimFrame arguments (see engine/battle_anims/functions.asm)
@@ -434,6 +435,7 @@ DEF NUM_BATTLE_ANIM_OBJS EQU const_value
 	const BATTLE_ANIM_FUNC_LEAF_STORM
 	const BATTLE_ANIM_FUNC_DRILL
 	const BATTLE_ANIM_FUNC_RADIAL_MOVE_OUT_FAST
+	const BATTLE_ANIM_FUNC_OVERHEAT
 DEF NUM_BATTLE_ANIM_FUNCS EQU const_value
 
 ; BattleAnimFrameData indexes (see data/battle_anims/framesets.asm)

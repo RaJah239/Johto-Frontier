@@ -187,6 +187,7 @@ MoveTable: ; every move, alphabetically by name
 	dw NIGHT_SHADE   ; Night Shade
 	dw NIGHT_SLASH   ; Night Slash
 	dw OUTRAGE       ; Outrage
+	dw OVERHEAT      ; Overheat
 	dw PAIN_SPLIT    ; Pain Split
 	dw PECK          ; Peck
 	dw PERISH_SONG   ; Perish Song

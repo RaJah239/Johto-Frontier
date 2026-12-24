@@ -110,6 +110,7 @@ DoBattleAnimFrame:
 	dw BattleAnimFunc_LeafStorm
 	dw BattleAnimFunc_Drill
 	dw BattleAnimFunc_RadialMoveOut_Fast
+	dw BattleAnimFunc_Overheat
 	assert_table_length NUM_BATTLE_ANIM_FUNCS
 
 BattleAnimFunc_Null:
@@ -4402,3 +4403,18 @@ BattleAnimFunc_Drill:
 	add hl, bc
 	ld a, [hl]
 	jmp BattleAnim_StepToTarget
+
+BattleAnimFunc_Overheat:
+; Moves object out from its position in a straight line, 8 pixels per frame, then disappears at radius $40. Obj Param: Defines the angle
+	ld hl, BATTLEANIMSTRUCT_VAR1
+	add hl, bc
+	ld a, [hl]
+	cp $40
+	jmp nc, FarDeinitBattleAnimation
+	ld d, a
+	add 8
+	ld [hl], a
+	ld hl, BATTLEANIMSTRUCT_PARAM
+	add hl, bc
+	ld a, [hl]
+	jmp BattleAnim_StepCircle

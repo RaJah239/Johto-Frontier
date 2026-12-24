@@ -173,6 +173,7 @@ MoveNames::
 	li "Night Shade"
 	li "Night Slash"
 	li "Outrage"
+	li "Overheat"
 	li "Pain Split"
 	li "Peck"
 	li "Perish Song"

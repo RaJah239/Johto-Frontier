@@ -80,4 +80,5 @@ FarCommand_BattleCommands:
 	dbw EFFECT_FAKE_OUT,        BattleCommand_FakeOut
 	dbw EFFECT_BELLY_DRUM,      BattleCommand_BellyDrum
 	dbw EFFECT_SUPERPOWER,      BattleCommand_Superpower
+	dbw EFFECT_SELF_SPATK_DN_2_HIT, BattleCommand_SelfSpAtkDown2Hit
 	db -1 ; end

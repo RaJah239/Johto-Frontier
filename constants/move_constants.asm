@@ -179,6 +179,7 @@
 	const NIGHT_SHADE
 	const NIGHT_SLASH
 	const OUTRAGE
+	const OVERHEAT
 	const PAIN_SPLIT
 	const PECK
 	const PERISH_SONG
