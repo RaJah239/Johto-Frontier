@@ -119,6 +119,7 @@ MiniIconPointers:
 	mini_gfx GarchompIcon
 	mini_gfx OnixMini
 	mini_gfx SteelixMini
+	mini_gfx FearowMini
 	mini_gfx DoduoMini
 	mini_gfx DodrioMini
 	mini_gfx PonytaMini
@@ -446,6 +447,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx OnixMiniMask
 	mini_gfx SteelixMiniMask
+	mini_gfx FearowMiniMask
 	mini_gfx DoduoMiniMask
 	mini_gfx DodrioMiniMask
 	mini_gfx PonytaMiniMask

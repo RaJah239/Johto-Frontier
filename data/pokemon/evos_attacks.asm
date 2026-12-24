@@ -1484,3 +1484,17 @@ GibleEvosAttacks:
 	learnset 27, DRAGON_CLAW
 	learnset 31, DIG
 	db 0 ; no more level-up moves
+
+FearowEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, PECK
+	learnset 1, GROWL
+	learnset 4, LEER
+	learnset 8, PURSUIT
+	learnset 11, FURY_STRIKES
+	learnset 28, AGILITY
+	learnset 32, WING_ATTACK
+	learnset 36, FOCUS_ENERGY
+	learnset 41, DRILL_PECK
+	learnset 46, HURRICANE
+	db 0 ; no more level-up moves

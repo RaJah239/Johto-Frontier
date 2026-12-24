@@ -1037,3 +1037,7 @@ Follower_pichu:: INCBIN "gfx/followers/pichu_masked.2bpp.lz"
 SECTION "Follower gible", ROMX
 Follower_gible:: INCBIN "gfx/followers/gible_masked.2bpp.lz"
 
+
+SECTION "Follower fearow", ROMX
+Follower_fearow:: INCBIN "gfx/followers/fearow_masked.2bpp.lz"
+

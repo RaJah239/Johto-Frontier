@@ -118,6 +118,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   GRAY   ; GARCHOMP
 	icon_pals GRAY,   GREEN  ; ONIX
 	icon_pals GRAY,   BROWN  ; STEELIX
+	icon_pals BROWN,  YELLOW ; FEAROW
 	icon_pals BROWN,  YELLOW ; DODUO
 	icon_pals BROWN,  YELLOW ; DODRIO
 	icon_pals RED,    BLUE   ; PONYTA

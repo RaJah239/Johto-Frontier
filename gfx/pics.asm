@@ -1044,3 +1044,8 @@ SECTION "Pics Gible", ROMX
 GibleFrontpic:       INCBIN "gfx/pokemon/gible/front.animated.2bpp.lz"
 GibleBackpic:        INCBIN "gfx/pokemon/gible/back.2bpp.lz"
 
+
+SECTION "Pics Fearow", ROMX
+FearowFrontpic:INCBIN "gfx/pokemon/fearow/front.animated.2bpp.lz"
+FearowBackpic:        INCBIN "gfx/pokemon/fearow/back.2bpp.lz"
+

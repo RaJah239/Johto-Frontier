@@ -111,6 +111,7 @@ PokemonNames::
 	db "Garchomp@@"
 	db "Onix@@@@@@"
 	db "Steelix@@@"
+	db "Fearow@@@@"
 	db "Doduo@@@@@"
 	db "Dodrio@@@@"
 	db "Ponyta@@@@"

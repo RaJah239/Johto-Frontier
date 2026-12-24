@@ -107,6 +107,7 @@ FollowerGraphics:
 	dba Follower_garchomp
 	dba Follower_onix
 	dba Follower_steelix
+	dba Follower_fearow
 	dba Follower_doduo
 	dba Follower_dodrio
 	dba Follower_ponyta

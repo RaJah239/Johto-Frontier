@@ -1,4 +1,4 @@
-	base_species ARCANINE_H ; 239
+	base_species ARCANINE_H ; 240
 	;BST: 555
 	db  95, 115,  80,  90,  95,  80 ; 555 BST
 	evs 0,  2,  0,  0,  0,  0

@@ -95,6 +95,7 @@ AlphabeticalPokedexOrder:
 	dw EXEGGCUTE
 	dw EXEGGUTOR
 	dw EXPLOUD
+	dw FEAROW
 	dw FEEBAS
 	dw FERALIGATR
 	dw FERROSEED

@@ -107,6 +107,7 @@ AnimationIdlePointers:
 	dw GarchompAnimationIdle
 	dw OnixAnimationIdle
 	dw SteelixAnimationIdle
+	dw FearowAnimationIdle
 	dw DoduoAnimationIdle
 	dw DodrioAnimationIdle
 	dw PonytaAnimationIdle

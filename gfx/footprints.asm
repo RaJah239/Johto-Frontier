@@ -117,6 +117,7 @@ Footprints:
  INCBIN "gfx/footprints/garchomp.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; ONIX
  INCBIN "gfx/footprints/blank.1bpp" ; STEELIX
+ INCBIN "gfx/footprints/fearow.1bpp" ; FEAROW
  INCBIN "gfx/footprints/doduo.1bpp"
  INCBIN "gfx/footprints/dodrio.1bpp"
  INCBIN "gfx/footprints/ponyta.1bpp"

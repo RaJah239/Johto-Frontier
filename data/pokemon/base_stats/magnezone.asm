@@ -1,4 +1,4 @@
-	base_species MAGNEZONE ; 183
+	base_species MAGNEZONE ; 184
 
 	db  70,  70, 115,  60, 130,  90 ; 535 BST
 	evs  1,   1,   2,   1,   3,   2

@@ -1,4 +1,4 @@
-	base_species ALAKAZAM ; 137
+	base_species ALAKAZAM ; 138
 
 	;   hp  atk  def  spd  sat  sdf ; 500 BST
 	db  55,  50,  45, 120, 135,  95

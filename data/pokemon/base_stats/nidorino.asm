@@ -1,4 +1,4 @@
-	base_species NIDORINO ; 246
+	base_species NIDORINO ; 247
 	;BST: 400
 	db  76,  82,  57,  75,  55,  55 ; 400 BST
 	evs 0,  2,  0,  0,  0,  0

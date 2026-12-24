@@ -112,6 +112,7 @@ IconPointers:
 	dw GarchompIcon
 	dw OnixIcon
 	dw SteelixIcon
+	dw FearowIcon
 	dw DoduoIcon
 	dw DodrioIcon
 	dw PonytaIcon
