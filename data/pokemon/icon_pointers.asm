@@ -244,6 +244,7 @@ IconPointers:
 	dw MimikyuIcon
 	dw DiglettAIcon
 	dw DugtrioAIcon
+	dw GravelerAIcon
 	dw GolemAIcon
 	dw VoltorbHIcon
 	dw ElectrodeHIcon

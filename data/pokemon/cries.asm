@@ -245,6 +245,7 @@ PokemonCries::
 	mon_cry CRY_PICHU,       -100,   160 ; MIMIKYU SourApple
 	mon_cry CRY_DIGLETT,   170,   129 ; DIGLETT_A
 	mon_cry CRY_DIGLETT,      -80,   260 ; DUGTRIO_A
+	mon_cry CRY_VULPIX,  $000,  $100 ; GRAVELER_A
 	mon_cry CRY_GOLEM,  $0e0,  $0c0 ; GOLEM_A
 	mon_cry CRY_VOLTORB,   237,   256 ; VOLTORB_H
 	mon_cry CRY_VOLTORB,   168,   272 ; ELECTRODE_H

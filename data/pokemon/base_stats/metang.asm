@@ -1,4 +1,4 @@
-	base_species METANG ; 284
+	base_species METANG ; 285
 
 	db  60,  75, 100,  50,  55,  80 ; 420 BST
 	evs 0,  0,  2,  0,  0,  0

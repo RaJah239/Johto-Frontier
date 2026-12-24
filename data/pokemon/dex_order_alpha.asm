@@ -121,6 +121,7 @@ AlphabeticalPokedexOrder:
 	dw GOLEM_A
 	dw GOODRA
 	dw GRANBULL
+	dw GRAVELER_A
 	dw GRIMER
 	dw GROUDON
 	dw GROVYLE

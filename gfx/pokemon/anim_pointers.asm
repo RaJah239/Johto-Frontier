@@ -239,6 +239,7 @@ AnimationPointers:
 	dw MimikyuAnimation
 	dw DiglettAAnimation
 	dw DugtrioAAnimation
+	dw GravelerAAnimation
 	dw GolemAAnimation
 	dw VoltorbHAnimation
 	dw ElectrodeHAnimation

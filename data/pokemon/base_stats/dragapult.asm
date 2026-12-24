@@ -1,4 +1,4 @@
-	base_species DRAGAPULT ; 288
+	base_species DRAGAPULT ; 289
 
 	;   hp  atk  def  spd  sat  sdf ; 600 BST
 	db  88, 120,  75, 142, 100,  75

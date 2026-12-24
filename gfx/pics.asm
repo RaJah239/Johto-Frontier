@@ -1069,3 +1069,8 @@ SECTION "Pics GolemA", ROMX
 GolemAFrontpic:INCBIN "gfx/pokemon/golem_a/front.animated.2bpp.lz"
 GolemABackpic:        INCBIN "gfx/pokemon/golem_a/back.2bpp.lz"
 
+
+SECTION "Pics GravelerA", ROMX
+GravelerAFrontpic:INCBIN "gfx/pokemon/graveler_a/front.animated.2bpp.lz"
+GravelerABackpic:     INCBIN "gfx/pokemon/graveler_a/back.2bpp.lz"
+

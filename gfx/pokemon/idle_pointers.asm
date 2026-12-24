@@ -239,6 +239,7 @@ AnimationIdlePointers:
 	dw MimikyuAnimationIdle
 	dw DiglettAAnimationIdle
 	dw DugtrioAAnimationIdle
+	dw GravelerAAnimationIdle
 	dw GolemAAnimationIdle
 	dw VoltorbHAnimationIdle
 	dw ElectrodeHAnimationIdle

@@ -1560,3 +1560,20 @@ GolemAEvosAttacks:
 	learnset 44, EXPLOSION
 	learnset 50, DOUBLE_EDGE
 	db 0 ; no more level-up moves
+
+GravelerAEvosAttacks:
+	evo EVOLVE_TRADE, -1, GOLEM_A
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, DEFENSE_CURL
+	learnset 4, MUD_SLAP
+	learnset 10, ROLLOUT
+	learnset 12, SPARK
+	learnset 16, ROCK_THROW
+	learnset 18, ROCK_TOMB
+	learnset 22, THUNDERPUNCH
+	learnset 30, STEALTH_ROCK
+	learnset 34, ROCK_BLAST
+	learnset 44, EXPLOSION
+	learnset 50, DOUBLE_EDGE
+	db 0 ; no more level-up moves
