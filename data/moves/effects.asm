@@ -2006,3 +2006,9 @@ FakeOutEffect:
 	checkfaint
 	flinchtarget
 	endmove
+
+BellyDrumEffect:
+	usedmovetext
+	doturn
+	farcommand
+	endmove

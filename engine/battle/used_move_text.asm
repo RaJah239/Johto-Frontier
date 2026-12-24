@@ -32,6 +32,7 @@ MoveTable: ; every move, alphabetically by name
 	dw AVALANCHE     ; Avalanche
 	dw BARRIER       ; Barrier
 	dw BATON_PASS    ; Baton Pass
+	dw BELLY_DRUM    ; Belly Drum
 	dw BITE          ; Bite
 	dw BLAZE_KICK    ; Blaze Kick
 	dw BLIZZARD      ; Blizzard

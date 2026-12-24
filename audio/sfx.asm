@@ -4862,3 +4862,19 @@ Sfx_Gravity:
 	noise_note 11, 14, -2, 107
 	noise_note 11, 14, 1, 108
 	sound_ret
+
+Sfx_BellyDrum:
+	channel_count 2
+	channel 5, .Ch5
+	channel 8, .Ch8
+
+.Ch5:
+	duty_cycle 2
+	pitch_sweep 10, -4
+	square_note 12, 15, 1, 1443
+	pitch_sweep 0, 8
+	sound_ret
+
+.Ch8:
+	noise_note 12, 11, 1, 108
+	sound_ret

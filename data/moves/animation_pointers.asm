@@ -20,6 +20,7 @@ BattleAnimations::
 	dba BattleAnim_Avalanche
 	dba BattleAnim_Barrier
 	dba BattleAnim_BatonPass
+	dba BattleAnim_BellyDrum
 	dba BattleAnim_Bite
 	dba BattleAnim_BlazeKick
 	dba BattleAnim_Blizzard

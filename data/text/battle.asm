@@ -927,6 +927,18 @@ GettingPumpedText:
 	line "getting pumped!"
 	prompt
 
+BellyDrumText:
+	text "<USER>"
+	line "cut its HP and"
+	cont "maximized Attack!"
+	prompt
+
+BellyDrumContraryText:
+	text "<USER>"
+	line "cut its HP and"
+	cont "minimized Attack!"
+	prompt
+
 RecoilText:
 	text "<USER>'s"
 	line "hit with recoil!"

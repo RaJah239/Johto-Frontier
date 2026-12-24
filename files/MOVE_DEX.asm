@@ -222,6 +222,7 @@
 | Normal   | Agility      | Other    |  ---  | ---  | 30 | Sharply raises user's Speed by 2 stages                              |
 | Normal   | Attract      | Other    |  ---  | ---  | 15 | Opposite gender gets infatuated                                      |
 | Normal   | Baton Pass   | Other    |  ---  | ---  | 30 | Switches user, passing stat changes to replacement                   |
+| Normal   | Belly Drum   | Other    |  ---  | ---  | 10 | Halves user's max HP to maximize its Attack                          |
 | Normal   | Body Slam    | Physical |   85  | 100% | 15 | 30% chance to paralyze the target                                    |
 | Normal   | Boomburst    | Special  |  140  | 100% | 10 | No addional effect                                                   |
 | Normal   | Covet        | Physical |   60  | 100% | 25 | Steals the target's held item                                        |

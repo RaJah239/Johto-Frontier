@@ -148,6 +148,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_CALM_MIND,        AI_Smart_CalmMind
 	dbw EFFECT_QUIVER_DANCE,     AI_Smart_QuiverDance
 	dbw EFFECT_ATTACK_UP_2,      AI_Smart_SwordsDance
+	dbw EFFECT_BELLY_DRUM,       AI_Smart_BellyDrum
 	dbw EFFECT_SP_ATK_UP_2,      AI_Smart_NastyPlot
 	dbw EFFECT_BULK_UP,          AI_Smart_BulkUp
 	dbw EFFECT_BARRIER,          AI_Smart_Barrier
@@ -750,6 +751,7 @@ endr
 	db EFFECT_CALM_MIND
 	db EFFECT_CURSE
 	db EFFECT_ATTACK_UP_2
+	db EFFECT_BELLY_DRUM
 	db EFFECT_SP_ATK_UP_2
 	db EFFECT_SP_DEF_UP_2
 	db EFFECT_SPEED_UP_2
@@ -1241,6 +1243,15 @@ AI_Smart_SwordsDance:
 	jmp nc, StandardEncourage
 
 	jmp StandardDiscourage
+
+AI_Smart_BellyDrum:
+; Dismiss it at half HP or less (it fails). Else Swords Dance's reasoning, but
+; not while the player could 2HKO it: paying half its HP would make that a KO.
+	call AICheckEnemyHalfHP
+	jmp nc, AIDiscourageMove
+	call CanPlayer2HKO
+	jmp c, StandardDiscourage
+	jr AI_Smart_SwordsDance
 
 AI_Smart_QuiverDance:
 ; discourage if player can ko at current HP

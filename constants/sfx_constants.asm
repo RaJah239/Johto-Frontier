@@ -199,4 +199,5 @@
 	const SFX_CRITICAL_CAPTURE
 	const SFX_THUNDER_OW
 	const SFX_GRAVITY
+	const SFX_BELLY_DRUM
 DEF NUM_SFX EQU const_value

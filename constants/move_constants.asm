@@ -24,6 +24,7 @@
 	const AVALANCHE
 	const BARRIER
 	const BATON_PASS
+	const BELLY_DRUM
 	const BITE
 	const BLAZE_KICK
 	const BLIZZARD

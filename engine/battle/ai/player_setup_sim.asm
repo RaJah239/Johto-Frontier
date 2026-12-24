@@ -171,11 +171,20 @@ MSim_PlayerSetupFind:
 	ld a, MSIM_SIDE_PLAYER
 	call MSim_FirstBoost
 	ret nc
+	; Belly Drum: only with more than half its HP to pay
+	call MSim_IsBellyDrum
+	jr nz, .got_boost
+	ld de, wBattleMonHP
+	ld bc, wBattleMonMaxHP
+	newfarcall MSim_CanPayHalf
+	ret nc
+.got_boost
 	ld a, l
 	ld [wMSimPlayerBoostPtr], a
 	ld a, h
 	ld [wMSimPlayerBoostPtr + 1], a
-	ret ; (carry)
+	scf
+	ret
 .no
 	and a
 	ret
@@ -234,7 +243,8 @@ MSim_PlayerSetupRestore:
 	ret
 
 MSim_PlayerBoost:
-; The player's mon uses its boosting move (wMSimPlayerBoostPtr). Its stages
+; The player's mon uses its boosting move (wMSimPlayerBoostPtr), paying Belly
+; Drum's HP. Its stages
 ; are worked out from the real ones (up to +6); its hits, the enemy's hits on
 ; it and the turn order change by the stat stage multipliers.
 	ld hl, wMSimPlayerBoostTurns
@@ -251,6 +261,26 @@ MSim_PlayerBoost:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+
+	; Belly Drum costs half its max HP (the first time: then it's maxed)
+	call MSim_IsBellyDrum
+	jr nz, .paid
+	ld a, c
+	and a
+	jr nz, .paid
+	push hl
+	push bc
+	ld de, wMSimPlayerHP
+	ld bc, wBattleMonMaxHP
+	newfarcall MSim_CanPayHalf
+	jr nc, .paid_pop ; (it would fail: count the boost anyway)
+	ld a, 1
+	call MSim_PlayerMaxShare
+	call MSim_SubtractPlayerHP
+.paid_pop
+	pop bc
+	pop hl
+.paid
 
 	; its hits: Attack for a physical attacker, else Sp. Atk
 	push hl

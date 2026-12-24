@@ -102,6 +102,17 @@ def test_fake_out_flinches_only_on_the_first_turn(town_state):
         assert hp(game, "wEnemyMonHP") >= foe and hp(game, "wBattleMonHP") < me  # failed (the foe may heal)
 
 
+@pytest.mark.parametrize("start, works", [(300, True), (151, True), (150, False)])
+def test_belly_drum_pays_half_for_max_attack(town_state, start, works):
+    with Game() as game:
+        begin(game, town_state, moves=("BELLY_DRUM",))
+        game.write("wBattleMonHP", start.to_bytes(2, "big"))
+        game.write("wBattleMonItem", b"\x00")  # no berry
+        take_turn(game)
+        assert hp(game, "wBattleMonHP") == (start - 150 if works else start)
+        assert game.read("wPlayerAtkLevel")[0] == (13 if works else BASE_STAT_LEVEL)
+
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

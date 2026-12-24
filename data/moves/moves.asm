@@ -35,6 +35,7 @@ Moves::
 	move AVALANCHE,    EFFECT_AVALANCHE,          65, ICE,           PHYSICAL, 100, 15,   0
 	move BARRIER,      EFFECT_BARRIER,             0, PSYCHIC_TYPE,  STATUS,   100, 20,   0
 	move BATON_PASS,   EFFECT_BATON_PASS,          0, NORMAL,        STATUS,   100, 30,   0
+	move BELLY_DRUM,   EFFECT_BELLY_DRUM,          0, NORMAL,        STATUS,   100, 10,   0
 	move BITE,         EFFECT_FLINCH_HIT,         60, DARK,          PHYSICAL, 100, 25,  30
 	move BLAZE_KICK,   EFFECT_BURN_HIT,           85, FIRE,          PHYSICAL,  90, 10,  10
 	move BLIZZARD,     EFFECT_BLIZZARD,          120, ICE,           SPECIAL,   70, 10,  30

@@ -201,4 +201,5 @@ SFX:
 	dba Sfx_CriticalCapture
 	dba Sfx_Thunder_OW
 	dba Sfx_Gravity
+	dba Sfx_BellyDrum
 	assert_table_length NUM_SFX

@@ -326,6 +326,23 @@ def test_ai_counts_fake_out_only_on_the_first_turn(battle, side):
     assert first > 0 == estimate(battle, side, "FAKE_OUT")
 
 
+@pytest.mark.parametrize("hp, max_hp, can_pay", [(101, 200, True), (100, 200, False), (51, 101, True), (50, 101, False)])
+def test_sim_belly_drum_needs_more_than_half_hp(battle, hp, max_hp, can_pay):
+    set_hp(battle, "wEnemyMon", max_hp, max_hp)
+    battle.write("wEnemyAtkLevel", b"\x07")
+    battle.write("wMSimEnemyHP", hp.to_bytes(2, "big"))
+    call_rom_routine(battle, "MSim_BoostUseful.changes", hl=battle.symbol("MSim_BellyDrumChanges")[1])
+    assert carry(battle) == can_pay
+
+
+@pytest.mark.parametrize("hp, dismissed", [(150, True), (151, False)])
+def test_ai_dismisses_belly_drum_it_cannot_pay(town_state, hp, dismissed):
+    def setup(game):
+        set_hp(game, "wEnemyMon", hp, 300)
+    score = ai_layer_score(town_state, "AI_Smart_BellyDrum", setup, move=move_id("BELLY_DRUM"))
+    assert (score >= 0x32 + 20) == dismissed
+
+
 def surefire_abilities():
     text = (ROOT / "engine/battle/effect_commands_far.asm").read_text(encoding="utf-8")
     return re.findall(r"^\tsurefire_ability (\w+), (\w+)", text, re.M)

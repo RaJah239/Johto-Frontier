@@ -233,6 +233,7 @@ BattleAnimFrameData:
 	dw .Frameset_MudSplash          ; BATTLE_ANIM_FRAMESET_MUD_SPLASH
 	dw .Frameset_BlueFlare2         ; BATTLE_ANIM_FRAMESET_BLUE_FLARE_2
 	dw .Frameset_Dragonbreath       ; BATTLE_ANIM_FRAMESET_DRAGONBREATH
+	dw .Frameset_Ab                 ; BATTLE_ANIM_FRAMESET_AB
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1588,3 +1589,7 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET2_CC_0E_FIRE_EXTRA, 4
 	oamframe BATTLE_ANIM_OAMSET2_0A, 4
 	oamdelete
+
+.Frameset_Ab:
+	oamframe BATTLE_ANIM_OAMSET2_1B, 8
+	oamend

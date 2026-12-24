@@ -78,4 +78,5 @@ FarCommand_BattleCommands:
 	dbw EFFECT_KINGS_SHIELD,    BattleCommand_KingsShield
 	dbw EFFECT_SNORE,           BattleCommand_Snore
 	dbw EFFECT_FAKE_OUT,        BattleCommand_FakeOut
+	dbw EFFECT_BELLY_DRUM,      BattleCommand_BellyDrum
 	db -1 ; end

@@ -18,6 +18,7 @@ MoveNames::
 	li "Avalanche"
 	li "Barrier"
 	li "Baton Pass"
+	li "Belly Drum"
 	li "Bite"
 	li "Blaze Kick"
 	li "Blizzard"

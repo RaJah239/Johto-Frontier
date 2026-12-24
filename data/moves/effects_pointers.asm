@@ -163,4 +163,5 @@ MoveEffectsPointers:
 	dw KingsShield
 	dw SnoreEffect
 	dw FakeOutEffect
+	dw BellyDrumEffect
 	assert_table_length NUM_MOVE_EFFECTS

@@ -17,6 +17,7 @@ INCLUDE "data/battle/ai/status_only_effects.asm"
 
 BoostingMoveEffects:
 	db EFFECT_ATTACK_UP_2
+	db EFFECT_BELLY_DRUM
 	db EFFECT_SP_ATK_UP
 	db EFFECT_SP_ATK_UP_2
 	db EFFECT_SUBSTITUTE

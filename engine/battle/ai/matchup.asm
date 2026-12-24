@@ -5736,12 +5736,19 @@ MSim_BoostCheckpoint:
 	ret
 
 MSim_BoostUseful:
-; Carry if wMSimBoostPtr's changes would raise a stat stage that isn't maxed.
+; Carry if wMSimBoostPtr's changes would raise a stat stage that isn't maxed
+; (and Belly Drum's HP cost can be paid).
 	ld hl, wMSimBoostPtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 .changes ; (hl)
+	call MSim_IsBellyDrum
+	jr nz, .not_belly_drum
+	ld de, wMSimEnemyHP
+	newfarcall MSim_EnemyCanPayHalf
+	ret nc
+.not_belly_drum
 	ld de, wEnemyStatLevels
 	ld c, NUM_BATTLE_STATS
 .loop
@@ -5759,14 +5766,32 @@ MSim_BoostUseful:
 	and a
 	ret
 
+MSim_IsBellyDrum:
+; z if hl (the stat changes of an MSim_BoostEffects entry, or .sun_growth) are
+; Belly Drum's: no other has their low byte.
+	ld a, l
+	cp LOW(MSim_BellyDrumChanges)
+	ret
+	assert LOW(MSim_BellyDrumChanges) != LOW(MSim_RunBoostPlans.sun_growth)
+	assert MSim_BellyDrumChanges.end - MSim_BoostEffects <= 256
+
 MSim_RaiseBoost:
 ; Raise the enemy's stat stages by wMSimBoostPtr's changes (up to
 ; MAX_STAT_LEVEL), then work out its stats, both sides' hits and who's
-; faster again. (The per-side state of the run stays.)
+; faster again (Belly Drum: after paying half its max HP). (The per-side state
+; of the run stays.)
 	ld hl, wMSimBoostPtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	call MSim_IsBellyDrum
+	jr nz, .raise_stats
+	push hl
+	ld a, 1
+	call MSim_EnemyMaxShare
+	call MSim_SubtractEnemyHP ; (MSim_BoostUseful: it has more)
+	pop hl
+.raise_stats
 	ld de, wEnemyStatLevels
 	ld c, NUM_BATTLE_STATS
 .raise
@@ -6118,11 +6143,15 @@ MSim_BoostEffects:
 	db EFFECT_GROWTH,       1, 0, 0, 1, 0
 	db EFFECT_MYSTIC_DANCE, 0, 0, 1, 1, 0
 	db EFFECT_FURY_DRIVE,   2, -1, 2, 2, -1 ; Shell Smash
+	db EFFECT_BELLY_DRUM
+MSim_BellyDrumChanges: ; (and half the max HP: MSim_RaiseBoost)
+	db 12, 0, 0, 0, 0
 	db EFFECT_CURSE,        1, 1, -1, 0, 0
 	db EFFECT_BARRIER,      0, 1, 0, 0, 1
 	db EFFECT_DEFENSE_UP,   0, 1, 0, 0, 0 ; Harden
 	db EFFECT_DEFENSE_CURL, 0, 1, 0, 0, 0
 	db -1
+.end
 
 ; ===== Move choice by simulation =====
 ;

@@ -1534,3 +1534,31 @@ MSim_NudgeNearBest:
 	jr nz, .loop
 	ld b, 2
 	farjp AI_DemoteOtherMoves ; engine/battle/ai/last_turn.asm
+
+MSim_EnemyCanPayHalf::
+; Carry if the HP word at de is more than half the enemy mon's max HP.
+; Preserves de, hl.
+	ld bc, wEnemyMonMaxHP
+	; fallthrough
+
+MSim_CanPayHalf::
+; Carry if the HP word at de is more than half the max HP word at bc.
+; Preserves de, hl.
+	push hl
+	ld h, b
+	ld l, c
+	ld a, [hli]
+	ld c, [hl]
+	srl a
+	rr c
+	ld b, a ; bc = max HP / 2
+	ld h, d
+	ld l, e
+	inc hl
+	ld a, c
+	sub [hl]
+	dec hl
+	ld a, b
+	sbc [hl]
+	pop hl
+	ret

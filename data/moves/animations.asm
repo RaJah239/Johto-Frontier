@@ -6958,3 +6958,43 @@ BattleAnim_FakeOut:
 	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $14, $2, $0
 	anim_wait 32
 	anim_ret
+
+BattleAnim_BellyDrum:
+	anim_3gfx BATTLE_ANIM_GFX_HIT, BATTLE_ANIM_GFX_NOISE, BATTLE_ANIM_GFX_NOISE_EXTRA
+	anim_sound 0, 0, SFX_BELLY_DRUM
+	anim_obj BATTLE_ANIM_OBJ_AA, 64, 104, $0
+	anim_obj BATTLE_ANIM_OBJ_AB, 64, 92, $f8
+	anim_wait 24
+	anim_sound 0, 0, SFX_BELLY_DRUM
+	anim_obj BATTLE_ANIM_OBJ_AA, 64, 104, $0
+	anim_obj BATTLE_ANIM_OBJ_AB, 64, 92, $f8
+	anim_wait 24
+	anim_sound 0, 0, SFX_BELLY_DRUM
+	anim_obj BATTLE_ANIM_OBJ_AA, 64, 104, $0
+	anim_obj BATTLE_ANIM_OBJ_AB, 64, 92, $f8
+	anim_wait 12
+	anim_sound 0, 0, SFX_BELLY_DRUM
+	anim_obj BATTLE_ANIM_OBJ_AA, 64, 104, $0
+	anim_obj BATTLE_ANIM_OBJ_AB, 64, 92, $f8
+	anim_wait 12
+	anim_sound 0, 0, SFX_BELLY_DRUM
+	anim_obj BATTLE_ANIM_OBJ_AA, 64, 104, $0
+	anim_obj BATTLE_ANIM_OBJ_AB, 64, 92, $f8
+	anim_wait 24
+	anim_sound 0, 0, SFX_BELLY_DRUM
+	anim_obj BATTLE_ANIM_OBJ_AA, 64, 104, $0
+	anim_obj BATTLE_ANIM_OBJ_AB, 64, 92, $f8
+	anim_wait 12
+	anim_sound 0, 0, SFX_BELLY_DRUM
+	anim_obj BATTLE_ANIM_OBJ_AA, 64, 104, $0
+	anim_obj BATTLE_ANIM_OBJ_AB, 64, 92, $f8
+	anim_wait 12
+	anim_sound 0, 0, SFX_BELLY_DRUM
+	anim_obj BATTLE_ANIM_OBJ_AA, 64, 104, $0
+	anim_obj BATTLE_ANIM_OBJ_AB, 64, 92, $f8
+	anim_wait 12
+	anim_sound 0, 0, SFX_BELLY_DRUM
+	anim_obj BATTLE_ANIM_OBJ_AA, 64, 104, $0
+	anim_obj BATTLE_ANIM_OBJ_AB, 64, 92, $f8
+	anim_wait 12
+	anim_ret

@@ -22,6 +22,7 @@ MoveDescriptions::
 	dw AvalancheDescription
 	dw BarrierDescription
 	dw BatonPassDescription
+	dw BellyDrumDescription
 	dw BiteDescription
 	dw BlazeKickDescription
 	dw BlizzardDescription
@@ -1123,3 +1124,7 @@ SnoreDescription:
 FakeOutDescription:
 	db   "Makes the foe"
 	line "flinch. 1st turn.@"
+
+BellyDrumDescription:
+	db   "Maxes Attack at"
+	line "the cost of HP.@"

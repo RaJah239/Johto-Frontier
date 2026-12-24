@@ -320,6 +320,8 @@ AI_IsSelfBoostEffect:
 	ret c
 	cp EFFECT_BULK_UP
 	jr z, .yes
+	cp EFFECT_BELLY_DRUM
+	jr z, .yes
 	cp EFFECT_CALM_MIND
 	jr z, .yes
 	cp EFFECT_DRAGON_DANCE
