@@ -6746,9 +6746,9 @@ BattleAnim_DrillRun:
 	anim_ret
 
 BattleAnim_Kinesis:
-	anim_2gfx BATTLE_ANIM_GFX_MISC, BATTLE_ANIM_GFX_NOISE
+	anim_3gfx BATTLE_ANIM_GFX_MISC, BATTLE_ANIM_GFX_MISC_EXTRA, BATTLE_ANIM_GFX_NOISE
 	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_OBPALS_GRAY_AND_YELLOW, $0, $2, $0
-	anim_obj BATTLE_ANIM_OBJ_METRONOME_HAND, 72, 88, $0
+	anim_obj BATTLE_ANIM_OBJ_KINESIS, 80, 76, $0
 	anim_wait 32
 .loop
 	anim_sound 0, 0, SFX_KINESIS

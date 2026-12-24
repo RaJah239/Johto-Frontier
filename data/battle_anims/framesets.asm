@@ -214,6 +214,7 @@ BattleAnimFrameData:
 	dw .Frameset_IceBall            ; BATTLE_ANIM_FRAMESET_ICE_BALL
 	dw .Frameset_Discharge          ; BATTLE_ANIM_FRAMESET_DISCHARGE
 	dw .Frameset_Clamp              ; BATTLE_ANIM_FRAMESET_CLAMP
+	dw .Frameset_Kinesis            ; BATTLE_ANIM_FRAMESET_KINESIS
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1474,4 +1475,13 @@ BattleAnimFrameData:
 
 .Frameset_Clamp:
 	oamframe BATTLE_ANIM_OAMSET2_CC_48_CUT_EXTRA, 8
+	oamend
+
+.Frameset_Kinesis:
+	oamframe BATTLE_ANIM_OAMSET2_CC_99_MISC_EXTRA, 32
+	oamframe BATTLE_ANIM_OAMSET2_CC_99_MISC_EXTRA, 32
+	oamframe BATTLE_ANIM_OAMSET2_CC_99_MISC_EXTRA, 32
+	oamframe BATTLE_ANIM_OAMSET2_CC_99_MISC_EXTRA, 32
+	oamframe BATTLE_ANIM_OAMSET2_CC_99_MISC_EXTRA, 32
+	oamframe BATTLE_ANIM_OAMSET2_CC_9A_MISC_EXTRA, 8
 	oamend
