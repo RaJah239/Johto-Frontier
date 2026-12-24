@@ -1,6 +1,6 @@
 Frames3: ; used only for BANK(Frames3)
 
-; 57 mons with eggs last
+; 58 mons with eggs last
 DratiniFrames:    INCLUDE "gfx/pokemon/dratini/frames.asm"
 DragonairFrames:  INCLUDE "gfx/pokemon/dragonair/frames.asm"
 DragoniteFrames:  INCLUDE "gfx/pokemon/dragonite/frames.asm"
@@ -13,6 +13,7 @@ SalamenceFrames:  INCLUDE "gfx/pokemon/salamence/frames.asm"
 BeldumFrames:     INCLUDE "gfx/pokemon/beldum/frames.asm"
 MetangFrames:     INCLUDE "gfx/pokemon/metang/frames.asm"
 MetagrossFrames:  INCLUDE "gfx/pokemon/metagross/frames.asm"
+ZweilousFrames:   INCLUDE "gfx/pokemon/zweilous/frames.asm"
 HydreigonFrames:  INCLUDE "gfx/pokemon/hydreigon/frames.asm"
 GoodraFrames:     INCLUDE "gfx/pokemon/goodra/frames.asm"
 DragapultFrames:  INCLUDE "gfx/pokemon/dragapult/frames.asm"

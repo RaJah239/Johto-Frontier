@@ -68,6 +68,7 @@ PORTED_EVOLUTIONS = [
     ("SLOWPOKE_G", "SLOWBRO_G"),
     ("SNEASEL_H", "SNEASLER"),
     ("BUDEW", "ROSELIA"),
+    ("ZWEILOUS", "HYDREIGON"),
 ]
 
 

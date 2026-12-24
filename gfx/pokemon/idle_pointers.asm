@@ -295,6 +295,7 @@ AnimationIdlePointers:
 	dw BeldumAnimationIdle
 	dw MetangAnimationIdle
 	dw MetagrossAnimationIdle
+	dw ZweilousAnimationIdle
 	dw HydreigonAnimationIdle
 	dw GoodraAnimationIdle
 	dw DragapultAnimationIdle

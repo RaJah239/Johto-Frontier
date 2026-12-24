@@ -1149,3 +1149,8 @@ SECTION "Pics Regigigas", ROMX
 RegigigasFrontpic:INCBIN "gfx/pokemon/regigigas/front.animated.2bpp.lz"
 RegigigasBackpic:     INCBIN "gfx/pokemon/regigigas/back.2bpp.lz"
 
+
+SECTION "Pics Zweilous", ROMX
+ZweilousFrontpic:INCBIN "gfx/pokemon/zweilous/front.animated.2bpp.lz"
+ZweilousBackpic:      INCBIN "gfx/pokemon/zweilous/back.2bpp.lz"
+

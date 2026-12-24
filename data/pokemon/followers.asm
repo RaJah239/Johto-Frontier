@@ -295,6 +295,7 @@ FollowerGraphics:
 	dba Follower_beldum
 	dba Follower_metang
 	dba Follower_metagross
+	dba Follower_zweilous
 	dba Follower_hydreigon
 	dba Follower_goodra
 	dba Follower_dragapult

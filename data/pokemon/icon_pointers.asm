@@ -300,6 +300,7 @@ IconPointers:
 	dw BeldumIcon
 	dw MetangIcon
 	dw MetagrossIcon
+	dw ZweilousIcon
 	dw HydreigonIcon
 	dw GoodraIcon
 	dw DragapultIcon

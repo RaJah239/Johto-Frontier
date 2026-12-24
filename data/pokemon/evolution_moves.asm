@@ -295,6 +295,7 @@ EvolutionMoves::
    dw NO_MOVE      ; BELDUM
    dw NO_MOVE      ; METANG
    dw NO_MOVE      ; METAGROSS
+   dw NO_MOVE      ; ZWEILOUS
    dw NO_MOVE      ; HYDREIGON
    dw NO_MOVE      ; GOODRA
    dw NO_MOVE      ; DRAGAPULT

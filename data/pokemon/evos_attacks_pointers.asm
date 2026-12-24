@@ -297,6 +297,7 @@ EvosAttacksPointers::
 	dw BeldumEvosAttacks
 	dw MetangEvosAttacks
 	dw MetagrossEvosAttacks
+	dw ZweilousEvosAttacks
 	dw HydreigonEvosAttacks
 	dw GoodraEvosAttacks
 	dw DragapultEvosAttacks

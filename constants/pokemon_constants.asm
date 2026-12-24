@@ -315,7 +315,7 @@ DEF JOHTO_POKEMON EQU const_value
 	const SNORLAX      ; 11a
 	const HAXORUS      ; 11b
 
-	; third 57 pokemon
+	; third 58 pokemon
 DEF FRAMES_3_POKEMON EQU const_value
 	const DRATINI      ; 11c
 	const DRAGONAIR    ; 11d
@@ -329,51 +329,52 @@ DEF FRAMES_3_POKEMON EQU const_value
 	const BELDUM       ; 125
 	const METANG       ; 126
 	const METAGROSS    ; 127
-	const HYDREIGON    ; 128
-	const GOODRA       ; 129
-	const DRAGAPULT    ; 12a
-	const BAXCALIBUR   ; 12b
-	const PORYGON      ; 12c
-	const PORYGON2     ; 12d
-	const PORYGONZ     ; 12e
-	const OMANYTE      ; 12f
-	const OMASTAR      ; 130
-	const LILEEP       ; 131
-	const CRADILY      ; 132
-	const AERODACTYL   ; 133
-	const DURALUDON    ; 134
-	const ROTOM        ; 135
-	const ABSOL        ; 136
-	const GHOLDENGO    ; 137
-	const VOLCANION    ; 138
-	const DARKRAI      ; 139
-	const MELMETAL     ; 13a
-	const ARTICUNO     ; 13b
-	const ZAPDOS       ; 13c
-	const MOLTRES      ; 13d
-	const LUGIA        ; 13e
-	const RAIKOU       ; 13f
-	const ENTEI        ; 140
-	const SUICUNE      ; 141
-	const HO_OH        ; 142
-	const LATIAS       ; 143
-	const LATIOS       ; 144
-	const KYOGRE       ; 145
-	const GROUDON      ; 146
-	const RAYQUAZA     ; 147
-	const REGIROCK     ; 148
-	const REGICE       ; 149
-	const REGISTEEL    ; 14a
-	const REGIELEKI    ; 14b
-	const REGIDRAGO    ; 14c
-	const REGIGIGAS    ; 14d
-	const UNOWN        ; 14e
-	const NOWN         ; 14f
-	const JIRACHI      ; 150
-	const CELEBI       ; 151
-	const DITTO        ; 152
-	const MEW          ; 153
-	const MEWTWO       ; 154
+	const ZWEILOUS     ; 128
+	const HYDREIGON    ; 129
+	const GOODRA       ; 12a
+	const DRAGAPULT    ; 12b
+	const BAXCALIBUR   ; 12c
+	const PORYGON      ; 12d
+	const PORYGON2     ; 12e
+	const PORYGONZ     ; 12f
+	const OMANYTE      ; 130
+	const OMASTAR      ; 131
+	const LILEEP       ; 132
+	const CRADILY      ; 133
+	const AERODACTYL   ; 134
+	const DURALUDON    ; 135
+	const ROTOM        ; 136
+	const ABSOL        ; 137
+	const GHOLDENGO    ; 138
+	const VOLCANION    ; 139
+	const DARKRAI      ; 13a
+	const MELMETAL     ; 13b
+	const ARTICUNO     ; 13c
+	const ZAPDOS       ; 13d
+	const MOLTRES      ; 13e
+	const LUGIA        ; 13f
+	const RAIKOU       ; 140
+	const ENTEI        ; 141
+	const SUICUNE      ; 142
+	const HO_OH        ; 143
+	const LATIAS       ; 144
+	const LATIOS       ; 145
+	const KYOGRE       ; 146
+	const GROUDON      ; 147
+	const RAYQUAZA     ; 148
+	const REGIROCK     ; 149
+	const REGICE       ; 14a
+	const REGISTEEL    ; 14b
+	const REGIELEKI    ; 14c
+	const REGIDRAGO    ; 14d
+	const REGIGIGAS    ; 14e
+	const UNOWN        ; 14f
+	const NOWN         ; 150
+	const JIRACHI      ; 151
+	const CELEBI       ; 152
+	const DITTO        ; 153
+	const MEW          ; 154
+	const MEWTWO       ; 155
 DEF NUM_POKEMON EQU const_value - 1
 DEF MAX_DEX_ORDER_LENGTH EQU $200 ; wPokedexOrder's capacity in species
 ; the first reserved 8-bit ID (index $fffe, read above the species tables)

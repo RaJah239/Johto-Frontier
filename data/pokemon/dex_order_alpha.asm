@@ -342,4 +342,5 @@ AlphabeticalPokedexOrder:
 	dw YANMEGA
 	dw ZAPDOS
 	dw ZUBAT
+	dw ZWEILOUS
 	assert_table_length NUM_POKEMON

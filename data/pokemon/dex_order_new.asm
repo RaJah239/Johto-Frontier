@@ -297,6 +297,7 @@ NewPokedexOrder:
 	dw BELDUM
 	dw METANG
 	dw METAGROSS
+	dw ZWEILOUS
 	dw HYDREIGON
 	dw GOODRA
 	dw DRAGAPULT

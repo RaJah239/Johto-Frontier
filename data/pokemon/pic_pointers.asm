@@ -600,6 +600,8 @@ PokemonPicPointers::
 	dba MetangBackpic
   	dba MetagrossFrontpic
  	dba MetagrossBackpic
+	dba ZweilousFrontpic
+	dba ZweilousBackpic
  	dba HydreigonFrontpic
  	dba HydreigonBackpic
  	dba GoodraFrontpic
