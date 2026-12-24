@@ -167,6 +167,7 @@
 | Grass    | Giga Drain   | Special  |   80  | 100% | 15 | User recovers 50% of the damage dealt                                |
 | Grass    | Horn Leech   | Physical |   75  | 100% | 10 | User recovers 50% of the damage dealt                                |
 | Grass    | Leaf Blade   | Physical |   70  | 100% | 20 | High critical hit ratio                                              |
+| Grass    | Leaf Storm   | Special  |  140  |  90% |  5 | Sharply lowers user's Sp. Atk by 2 stages                            |
 | Grass    | Leech Seed   | Other    |  ---  |  95% | 10 | Steals HP from target every turn                                     |
 | Grass    | Mega Drain   | Special  |   60  | 100% | 20 | User recovers 50% of the damage dealt                                |
 | Grass    | Needle Arm   | Physical |   60  | 100% | 15 | 30% chance to make the target flinch                                 |

@@ -144,6 +144,7 @@ MoveDescriptions::
 	dw KnockOffDescription
 	dw LavaPlumeDescription
 	dw LeafBladeDescription
+	dw LeafStormDescription
 	dw LeechLifeDescription
 	dw LeechSeedDescription
 	dw LeerDescription
@@ -1135,6 +1136,7 @@ SuperpowerDescription:
 	db   "Lowers the user's"
 	line "Attack & Defense.@"
 
+LeafStormDescription:
 OverheatDescription:
 	db   "Sharply lowers the"
 	line "user's Spcl.Atk.@"

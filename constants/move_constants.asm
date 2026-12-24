@@ -146,6 +146,7 @@
 	const KNOCK_OFF
 	const LAVA_PLUME
 	const LEAF_BLADE
+	const LEAF_STORM
 	const LEECH_LIFE
 	const LEECH_SEED
 	const LEER

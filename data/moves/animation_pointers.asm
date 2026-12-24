@@ -142,6 +142,7 @@ BattleAnimations::
 	dba BattleAnim_KnockOff
 	dba BattleAnim_LavaPlume
 	dba BattleAnim_LeafBlade
+	dba BattleAnim_LeafStorm
 	dba BattleAnim_LeechLife
 	dba BattleAnim_LeechSeed
 	dba BattleAnim_Leer

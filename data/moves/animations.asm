@@ -7055,3 +7055,37 @@ BattleAnim_Overheat:
 	anim_loop 3, .loop2
 	anim_wait 32
 	anim_ret
+
+BattleAnim_LeafStorm:
+	anim_1gfx BATTLE_ANIM_GFX_LEAF_STORM
+	anim_bgeffect BATTLE_BG_EFFECT_ALTERNATE_HUES, $0, $2, $0
+	anim_obj BATTLE_ANIM_OBJ_LEAF_STORM_SMALL, 44, 80, $18
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_LEAF_STORM_BIG, 44, 92, $18
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_LEAF_STORM_SMALL, 44, 112, $18
+	anim_wait 2
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $55, $2, $0
+.loop
+	anim_sound 0, 0, SFX_RAZOR_WIND
+	anim_obj BATTLE_ANIM_OBJ_LEAF_STORM_BIG, 44, 96, $18
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_LEAF_STORM_SMALL, 44, 80, $18
+	anim_wait 2
+	anim_sound 0, 0, SFX_RAZOR_WIND
+	anim_obj BATTLE_ANIM_OBJ_LEAF_STORM_SMALL, 44, 112, $18
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_LEAF_STORM_SMALL, 44, 80, $18
+	anim_wait 2
+	anim_sound 0, 0, SFX_RAZOR_WIND
+	anim_obj BATTLE_ANIM_OBJ_LEAF_STORM_BIG, 44, 92, $18
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_LEAF_STORM_SMALL, 44, 112, $18
+	anim_wait 2
+	anim_loop 5, .loop
+	anim_incbgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X
+	anim_sound 0, 0, SFX_RAZOR_WIND
+	anim_wait 4
+	anim_sound 0, 0, SFX_RAZOR_WIND
+	anim_wait 32
+	anim_ret

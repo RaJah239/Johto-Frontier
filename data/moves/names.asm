@@ -140,6 +140,7 @@ MoveNames::
 	li "Knock Off"
 	li "Lava Plume"
 	li "Leaf Blade"
+	li "Leaf Storm"
 	li "Leech Life"
 	li "Leech Seed"
 	li "Leer"

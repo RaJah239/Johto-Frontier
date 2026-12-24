@@ -154,6 +154,7 @@ MoveTable: ; every move, alphabetically by name
 	dw KNOCK_OFF     ; Knock Off
 	dw LAVA_PLUME    ; Lava Plume
 	dw LEAF_BLADE    ; Leaf Blade
+	dw LEAF_STORM    ; Leaf Storm
 	dw LEECH_LIFE    ; Leech Life
 	dw LEECH_SEED    ; Leech Seed
 	dw LEER          ; Leer

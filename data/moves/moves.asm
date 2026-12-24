@@ -157,6 +157,7 @@ Moves::
 	move KNOCK_OFF,    EFFECT_KNOCK_OFF,          65, DARK,          PHYSICAL, 100, 20, 100
 	move LAVA_PLUME,   EFFECT_BURN_HIT,           80, FIRE,          SPECIAL,  100, 15,  30
 	move LEAF_BLADE,   EFFECT_NORMAL_HIT,         70, GRASS,         PHYSICAL, 100, 20,   0
+	move LEAF_STORM,   EFFECT_SELF_SPATK_DN_2_HIT, 140, GRASS,       SPECIAL,   90,  5,   0
 	move LEECH_LIFE,   EFFECT_LEECH_HIT,          80, BUG,           PHYSICAL, 100, 15,   0
 	move LEECH_SEED,   EFFECT_LEECH_SEED,          0, GRASS,         STATUS,    95, 10,   0
 	move LEER,         EFFECT_DEFENSE_DOWN,        0, NORMAL,        STATUS,   100, 30,   0
