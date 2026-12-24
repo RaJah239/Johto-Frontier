@@ -216,6 +216,14 @@ BattleAnimFrameData:
 	dw .Frameset_Clamp              ; BATTLE_ANIM_FRAMESET_CLAMP
 	dw .Frameset_Kinesis            ; BATTLE_ANIM_FRAMESET_KINESIS
 	dw .Frameset_MudBomb            ; BATTLE_ANIM_FRAMESET_MUD_BOMB
+	dw .Frameset_NeedleArmN         ; BATTLE_ANIM_FRAMESET_NEEDLE_ARM_N
+	dw .Frameset_NeedleArmNe        ; BATTLE_ANIM_FRAMESET_NEEDLE_ARM_NE
+	dw .Frameset_NeedleArmE         ; BATTLE_ANIM_FRAMESET_NEEDLE_ARM_E
+	dw .Frameset_NeedleArmSe        ; BATTLE_ANIM_FRAMESET_NEEDLE_ARM_SE
+	dw .Frameset_NeedleArmS         ; BATTLE_ANIM_FRAMESET_NEEDLE_ARM_S
+	dw .Frameset_NeedleArmSw        ; BATTLE_ANIM_FRAMESET_NEEDLE_ARM_SW
+	dw .Frameset_NeedleArmW         ; BATTLE_ANIM_FRAMESET_NEEDLE_ARM_W
+	dw .Frameset_NeedleArmNw        ; BATTLE_ANIM_FRAMESET_NEEDLE_ARM_NW
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1489,4 +1497,36 @@ BattleAnimFrameData:
 
 .Frameset_MudBomb:
 	oamframe BATTLE_ANIM_OAMSET2_CC_CE_POISON_EXTRA, 2
+	oamend
+
+.Frameset_NeedleArmN:
+	oamframe BATTLE_ANIM_OAMSET2_14, 16, OAM_Y_FLIP
+	oamend
+
+.Frameset_NeedleArmNe:
+	oamframe BATTLE_ANIM_OAMSET2_1E, 16, OAM_X_FLIP, OAM_Y_FLIP
+	oamend
+
+.Frameset_NeedleArmE:
+	oamframe BATTLE_ANIM_OAMSET2_CC_20_HORN_EXTRA, 16, OAM_X_FLIP
+	oamend
+
+.Frameset_NeedleArmSe:
+	oamframe BATTLE_ANIM_OAMSET2_1E, 16, OAM_X_FLIP
+	oamend
+
+.Frameset_NeedleArmS:
+	oamframe BATTLE_ANIM_OAMSET2_14, 16
+	oamend
+
+.Frameset_NeedleArmSw:
+	oamframe BATTLE_ANIM_OAMSET2_1E, 16
+	oamend
+
+.Frameset_NeedleArmW:
+	oamframe BATTLE_ANIM_OAMSET2_CC_20_HORN_EXTRA, 16
+	oamend
+
+.Frameset_NeedleArmNw:
+	oamframe BATTLE_ANIM_OAMSET2_1E, 16, OAM_Y_FLIP
 	oamend
