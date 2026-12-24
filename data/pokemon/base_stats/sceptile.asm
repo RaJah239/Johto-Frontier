@@ -1,4 +1,4 @@
-	base_species SCEPTILE ; 217
+	base_species SCEPTILE ; 218
 
 	;   hp  atk  def  spd  sat  sdf ; 530 BST
 	db  70,  85,  65, 120, 105,  85

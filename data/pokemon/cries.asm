@@ -124,6 +124,7 @@ PokemonCries::
 	mon_cry CRY_SLOWKING,       0,   256 ; SLOWKING Ferropexola
 	mon_cry CRY_SHROOMISH,    255,   112 ; SHROOMISH PiaCRT
 	mon_cry CRY_BRELOOM,       80,   278 ; BRELOOM PiaCRT
+	mon_cry CRY_GOLEM,     0,   256 ; TANGELA
 	mon_cry CRY_GOLEM,     1,   512 ; TANGROWTH
 	mon_cry CRY_SHROOMISH,    100,   160 ; FOONGUS SourApple
 	mon_cry CRY_BRELOOM,        0,   250 ; AMOONGUSS

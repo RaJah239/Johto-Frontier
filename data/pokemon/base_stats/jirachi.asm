@@ -1,4 +1,4 @@
-	base_species JIRACHI ; 318
+	base_species JIRACHI ; 319
 
 	db  100, 100, 100, 100, 100, 100 ; 600 BST
 	evs   2,   2,   2,   2,   2,   2

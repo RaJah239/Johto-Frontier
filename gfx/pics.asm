@@ -1059,3 +1059,8 @@ SECTION "Pics Tangrowth", ROMX
 TangrowthFrontpic:INCBIN "gfx/pokemon/tangrowth/front.animated.2bpp.lz"
 TangrowthBackpic:     INCBIN "gfx/pokemon/tangrowth/back.2bpp.lz"
 
+
+SECTION "Pics Tangela", ROMX
+TangelaFrontpic:INCBIN "gfx/pokemon/tangela/front.animated.2bpp.lz"
+TangelaBackpic:       INCBIN "gfx/pokemon/tangela/back.2bpp.lz"
+

@@ -1,4 +1,4 @@
-	base_species BULBASAUR ; 152
+	base_species BULBASAUR ; 153
 
 	db  45,  49,  49,  45,  65,  65 ; 318 BST
 	evs  0,   0,   0,   0,   1,   0

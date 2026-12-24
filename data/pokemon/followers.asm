@@ -118,6 +118,7 @@ FollowerGraphics:
 	dba Follower_slowking
 	dba Follower_shroomish
 	dba Follower_breloom
+	dba Follower_tangela
 	dba Follower_tangrowth
 	dba Follower_foongus
 	dba Follower_amoonguss

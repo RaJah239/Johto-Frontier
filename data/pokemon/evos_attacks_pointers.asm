@@ -120,6 +120,7 @@ EvosAttacksPointers::
 	dw SlowkingEvosAttacks
 	dw ShroomishEvosAttacks
 	dw BreloomEvosAttacks
+	dw TangelaEvosAttacks
 	dw TangrowthEvosAttacks
 	dw FoongusEvosAttacks
 	dw AmoongussEvosAttacks

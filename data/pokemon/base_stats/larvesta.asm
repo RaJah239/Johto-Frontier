@@ -1,4 +1,4 @@
-	base_species LARVESTA ; 125
+	base_species LARVESTA ; 126
 
 	db  55,  85,  55,  60,  50,  55 ; 360 BST
 	evs  0,   1,   0,   1,   3,   0

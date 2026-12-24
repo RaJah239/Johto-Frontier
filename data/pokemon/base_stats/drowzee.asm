@@ -1,4 +1,4 @@
-	base_species DROWZEE ; 145
+	base_species DROWZEE ; 146
 
 	db  60,  50,  45,  42,  43,  90 ; 330 BST
 	evs  1,   0,   0,   0,   0,   2

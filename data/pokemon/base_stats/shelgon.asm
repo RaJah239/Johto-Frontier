@@ -1,4 +1,4 @@
-	base_species SHELGON ; 279
+	base_species SHELGON ; 280
 
 	db  65,  95, 100,  50,  60,  50 ; 420 BST
 	evs 0,  0,  2,  0,  0,  0

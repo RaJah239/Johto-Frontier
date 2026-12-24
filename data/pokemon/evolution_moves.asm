@@ -118,6 +118,7 @@ EvolutionMoves::
    dw NO_MOVE      ; SLOWKING
    dw NO_MOVE      ; SHROOMISH
    dw NO_MOVE      ; BRELOOM
+   dw NO_MOVE      ; TANGELA
    dw NO_MOVE      ; TANGROWTH
    dw NO_MOVE      ; FOONGUS
    dw NO_MOVE      ; AMOONGUSS

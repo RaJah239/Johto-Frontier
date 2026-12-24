@@ -118,6 +118,7 @@ FramesPointers:
 	dw SlowkingFrames
 	dw ShroomishFrames
 	dw BreloomFrames
+	dw TangelaFrames
 	dw TangrowthFrames
 	dw FoongusFrames
 	dw AmoongussFrames

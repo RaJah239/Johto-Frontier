@@ -320,3 +320,10 @@ SpearowEggMoves:
 	dw QUICK_ATTACK
 	dw HURRICANE
 	dw -1 ; end
+
+TangelaEggMoves:
+	dw CONFUSION
+	dw MEGA_DRAIN
+	dw REFLECT
+	dw AMNESIA
+	dw -1 ; end

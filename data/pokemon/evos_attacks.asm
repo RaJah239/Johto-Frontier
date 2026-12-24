@@ -1527,3 +1527,20 @@ TangrowthEvosAttacks:
 	learnset 43, ANCIENTPOWER
 	learnset 48, BODY_SLAM
 	db 0 ; no more level-up moves
+
+TangelaEvosAttacks:
+	evo EVOLVE_LEVEL, 37, TANGROWTH
+	db 0 ; no more evolutions
+	learnset 4, SLEEP_POWDER
+	learnset 7, ABSORB
+	learnset 10, WRAP
+	learnset 13, POISONPOWDER
+	learnset 15, VINE_WHIP
+	learnset 18, GROWTH
+	learnset 21, MEGA_DRAIN
+	learnset 24, STUN_SPORE
+	learnset 33, GIGA_DRAIN
+	learnset 37, ANCIENTPOWER
+	learnset 40, BODY_SLAM
+	learnset 45, ENERGY_BALL
+	db 0 ; no more level-up moves
