@@ -221,7 +221,7 @@ BattleAnimFrameData:
 
 .Frameset_Berry:
 	oamframe BATTLE_ANIM_OAMSET_1B, 48
-	oamframe BATTLE_ANIM_OAMSET_94, 24
+	oamframe BATTLE_ANIM_OAMSET_21, 24
 	oamframe BATTLE_ANIM_OAMSET_7F, 24
 	oamdelete
 
@@ -849,12 +849,12 @@ BattleAnimFrameData:
 
 .Frameset_Chick1:
 	oamframe BATTLE_ANIM_OAMSET_1B,  4
-	oamframe BATTLE_ANIM_OAMSET_7E,  4
+	oamframe BATTLE_ANIM_OAMSET_21,  4
 	oamrestart
 
 .Frameset_Chick2:
 	oamframe BATTLE_ANIM_OAMSET_1B,  4, OAM_X_FLIP
-	oamframe BATTLE_ANIM_OAMSET_7E,  4, OAM_X_FLIP
+	oamframe BATTLE_ANIM_OAMSET_21,  4, OAM_X_FLIP
 	oamrestart
 
 .Frameset_Amnesia1:
@@ -882,7 +882,7 @@ BattleAnimFrameData:
 .Frameset_DigPile:
 	oamwait 15
 	oamframe BATTLE_ANIM_OAMSET_84, 15
-	oamframe BATTLE_ANIM_OAMSET_85, 15
+	oamframe BATTLE_ANIM_OAMSET_6A, 15
 	oamframe BATTLE_ANIM_OAMSET_29, 15
 	oamframe BATTLE_ANIM_OAMSET_28, 15
 	oamframe BATTLE_ANIM_OAMSET_86, 32
@@ -938,7 +938,7 @@ BattleAnimFrameData:
 
 .Frameset_BarrageBall:
 .Frameset_Heart:
-	oamframe BATTLE_ANIM_OAMSET_95,  8
+	oamframe BATTLE_ANIM_OAMSET_86,  8
 	oamend
 
 .Frameset_Star:
@@ -991,11 +991,11 @@ BattleAnimFrameData:
 	oamend
 
 .Frameset_MilkBottle:
-	oamframe BATTLE_ANIM_OAMSET_AE,  8
+	oamframe BATTLE_ANIM_OAMSET_86,  8
 	oamend
 
 .Frameset_Spike:
-	oamframe BATTLE_ANIM_OAMSET_AF,  8
+	oamframe BATTLE_ANIM_OAMSET_82,  8
 	oamend
 
 .Frameset_AngerVein:
@@ -1032,11 +1032,11 @@ BattleAnimFrameData:
 	oamend
 
 .Frameset_Cherub:
-	oamframe BATTLE_ANIM_OAMSET_B9, 32
+	oamframe BATTLE_ANIM_OAMSET_A3, 32
 	oamend
 
 .Frameset_Pencil:
-	oamframe BATTLE_ANIM_OAMSET_BA, 32
+	oamframe BATTLE_ANIM_OAMSET_21, 32
 	oamend
 
 .Frameset_EncoreHand:
@@ -1052,8 +1052,8 @@ BattleAnimFrameData:
 	oamend
 
 .Frameset_MorningSun:
-	oamframe BATTLE_ANIM_OAMSET_BD, 11
-	oamframe BATTLE_ANIM_OAMSET_BE, 11
+	oamframe BATTLE_ANIM_OAMSET_20, 11
+	oamframe BATTLE_ANIM_OAMSET_21, 11
 	oamframe BATTLE_ANIM_OAMSET_1B, 11
 	oamdelete
 
@@ -1069,15 +1069,15 @@ BattleAnimFrameData:
 	oamdelete
 
 .Frameset_CrossChop1:
-	oamframe BATTLE_ANIM_OAMSET_94,  8
+	oamframe BATTLE_ANIM_OAMSET_21,  8
  	oamend
 
 .Frameset_CrossChop2:
-	oamframe BATTLE_ANIM_OAMSET_94,  8, OAM_X_FLIP
+	oamframe BATTLE_ANIM_OAMSET_21,  8, OAM_X_FLIP
  	oamend
 
 .Frameset_CurseNail:
-	oamframe BATTLE_ANIM_OAMSET_C4, 32
+	oamframe BATTLE_ANIM_OAMSET_6D, 32
 	oamend
 
 .Frameset_ForesightShine:
@@ -1236,7 +1236,7 @@ BattleAnimFrameData:
 
 .Frameset_BigGlowClear:
 	oamframe BATTLE_ANIM_OAMSET_BIG_GLOW_CLEAR_2, 1
-	oamframe BATTLE_ANIM_OAMSET_BIG_GLOW_CLEAR_1, 1
+	oamframe BATTLE_ANIM_OAMSET_08, 1
 	oamrestart
 
 .Frameset_PoisonJab:
@@ -1267,7 +1267,7 @@ BattleAnimFrameData:
 .Frameset_GunkShot:
 	oamwait 20
 	oamframe BATTLE_ANIM_OAMSET_1F, 20
-	oamframe BATTLE_ANIM_OAMSET_EE, 20
+	oamframe BATTLE_ANIM_OAMSET_02, 20
 	oamframe BATTLE_ANIM_OAMSET_F3, 10
 	oamwait 4
 	oamframe BATTLE_ANIM_OAMSET_F3, 4
@@ -1282,7 +1282,7 @@ BattleAnimFrameData:
 	oamend
 
 .Frameset_MudShot:
-	oamframe BATTLE_ANIM_OAMSET_EE, 8
+	oamframe BATTLE_ANIM_OAMSET_02, 8
 	oamend
 
 .Frameset_UTurnFall:
@@ -1316,13 +1316,13 @@ BattleAnimFrameData:
 	oamrestart
 
 .Frameset_BulletPunch:
-	oamframe BATTLE_ANIM_OAMSET_BULLET_PUNCH, 4
+	oamframe BATTLE_ANIM_OAMSET_B6, 4
 	oamframe BATTLE_ANIM_OAMSET_02, 1
-	oamframe BATTLE_ANIM_OAMSET_BULLET_PUNCH, 4
+	oamframe BATTLE_ANIM_OAMSET_B6, 4
 	oamframe BATTLE_ANIM_OAMSET_02, 1
-	oamframe BATTLE_ANIM_OAMSET_BULLET_PUNCH, 4
+	oamframe BATTLE_ANIM_OAMSET_B6, 4
 	oamframe BATTLE_ANIM_OAMSET_02, 1
-	oamframe BATTLE_ANIM_OAMSET_BULLET_PUNCH, 4
+	oamframe BATTLE_ANIM_OAMSET_B6, 4
 	oamframe BATTLE_ANIM_OAMSET_02, 1
 	oamdelete
 

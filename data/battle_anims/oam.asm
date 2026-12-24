@@ -130,14 +130,12 @@ BattleAnimOAMData:
 	battleanimoam $00, 12, .OAMData_7b ; BATTLE_ANIM_OAMSET_7B
 	battleanimoam $00, 14, .OAMData_7c ; BATTLE_ANIM_OAMSET_7C
 	battleanimoam $00, 15, .OAMData_7d ; BATTLE_ANIM_OAMSET_7D
-	battleanimoam $04,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_7E
 	battleanimoam $08,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_7F
 	battleanimoam $0d,  1, .OAMData_0f ; BATTLE_ANIM_OAMSET_80
 	battleanimoam $0e,  4, .OAMData_30 ; BATTLE_ANIM_OAMSET_81
 	battleanimoam $10,  1, .OAMData_0f ; BATTLE_ANIM_OAMSET_82
 	battleanimoam $11,  1, .OAMData_0f ; BATTLE_ANIM_OAMSET_83
 	battleanimoam $04,  2, .OAMData_6a ; BATTLE_ANIM_OAMSET_84
-	battleanimoam $05,  2, .OAMData_6a ; BATTLE_ANIM_OAMSET_85
 	battleanimoam $0a,  4, .OAMData_04 ; BATTLE_ANIM_OAMSET_86
 	battleanimoam $00,  8, .OAMData_87 ; BATTLE_ANIM_OAMSET_87
 	battleanimoam $00, 12, .OAMData_88 ; BATTLE_ANIM_OAMSET_88
@@ -152,8 +150,6 @@ BattleAnimOAMData:
 	battleanimoam $08,  4, .OAMData_8f ; BATTLE_ANIM_OAMSET_91
 	battleanimoam $0c,  4, .OAMData_8f ; BATTLE_ANIM_OAMSET_92
 	battleanimoam $00,  6, .OAMData_93 ; BATTLE_ANIM_OAMSET_93
-	battleanimoam $04,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_94
-	battleanimoam $0a,  4, .OAMData_04 ; BATTLE_ANIM_OAMSET_95
 	battleanimoam $0c,  4, .OAMData_04 ; BATTLE_ANIM_OAMSET_98
 	battleanimoam $00, 36, .OAMData_9b ; BATTLE_ANIM_OAMSET_9B
 	battleanimoam $0d,  2, .OAMData_9c ; BATTLE_ANIM_OAMSET_9C
@@ -169,8 +165,6 @@ BattleAnimOAMData:
 	battleanimoam $12,  9, .OAMData_a4 ; BATTLE_ANIM_OAMSET_AB
 	battleanimoam $03,  4, .OAMData_59 ; BATTLE_ANIM_OAMSET_AC
 	battleanimoam $0c,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_AD
-	battleanimoam $0a,  4, .OAMData_04 ; BATTLE_ANIM_OAMSET_AE
-	battleanimoam $10,  1, .OAMData_0f ; BATTLE_ANIM_OAMSET_AF
 	battleanimoam $11,  4, .OAMData_02 ; BATTLE_ANIM_OAMSET_B0
 	battleanimoam $12,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_B1
 	battleanimoam $16,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_B2
@@ -178,17 +172,12 @@ BattleAnimOAMData:
 	battleanimoam $15,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_B6
 	battleanimoam $0a, 16, .OAMData_00 ; BATTLE_ANIM_OAMSET_B7
 	battleanimoam $10, 16, .OAMData_1c ; BATTLE_ANIM_OAMSET_B8
-	battleanimoam $00, 16, .OAMData_1c ; BATTLE_ANIM_OAMSET_B9
-	battleanimoam $04,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_BA
 	battleanimoam $08,  2, .OAMData_11 ; BATTLE_ANIM_OAMSET_BB
 	battleanimoam $20,  6, .OAMData_bc ; BATTLE_ANIM_OAMSET_BC
-	battleanimoam $08,  1, .OAMData_0f ; BATTLE_ANIM_OAMSET_BD
-	battleanimoam $04,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_BE
 	battleanimoam $18,  4, .OAMData_30 ; BATTLE_ANIM_OAMSET_BF
 	battleanimoam $14,  9, .OAMData_01 ; BATTLE_ANIM_OAMSET_C0
 	battleanimoam $0e, 16, .OAMData_c1 ; BATTLE_ANIM_OAMSET_C1
 	battleanimoam $09,  6, .OAMData_c2 ; BATTLE_ANIM_OAMSET_C2
-	battleanimoam $0e,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_C4
 	battleanimoam $0b,  4, .OAMData_30 ; BATTLE_ANIM_OAMSET_C5
 	battleanimoam $1a,  6, .OAMData_02 ; BATTLE_ANIM_OAMSET_C6
 	battleanimoam $1c, 16, .OAMData_c1 ; BATTLE_ANIM_OAMSET_C7
@@ -223,14 +212,12 @@ BattleAnimOAMData:
 	battleanimoam $10, 16, .OAMData_e0 ; BATTLE_ANIM_OAMSET_DD
 	battleanimoam $18, 16, .OAMData_e0 ; BATTLE_ANIM_OAMSET_DE
 	battleanimoam $00, 16, .OAMData_Stats ; BATTLE_ANIM_OAMSET_STAT
-	battleanimoam $08, 16, .OAMData_00 ; BATTLE_ANIM_OAMSET_BIG_GLOW_CLEAR_1
 	battleanimoam $00, 29, .OAMData_BigGlowClear ; BATTLE_ANIM_OAMSET_BIG_GLOW_CLEAR_2
 	battleanimoam $00, 12, .OAMData_AquaJetSmall ; BATTLE_ANIM_OAMSET_AQUA_JET_1
 	battleanimoam $06, 16, .OAMData_AquaJetLarge ; BATTLE_ANIM_OAMSET_AQUA_JET_2
 	battleanimoam $0e, 16, .OAMData_AquaJetLarge ; BATTLE_ANIM_OAMSET_AQUA_JET_3
 	battleanimoam $16, 12, .OAMData_AquaJetSmall ; BATTLE_ANIM_OAMSET_AQUA_JET_4
 	battleanimoam $00,  4, .OAMData_59 ; BATTLE_ANIM_OAMSET_AGILITY_WIND_BG
-	battleanimoam $08,  4, .OAMData_02 ; BATTLE_ANIM_OAMSET_EE
 	battleanimoam $09,  9, .OAMData_f3 ; BATTLE_ANIM_OAMSET_F3
 	battleanimoam $20, 16, .OAMData_1c ; BATTLE_ANIM_OAMSET_U_TURN_FALL
 	battleanimoam $00, 16, .OAMData_VoltSwitch1 ; BATTLE_ANIM_OAMSET_VOLT_SWITCH_1
@@ -241,7 +228,6 @@ BattleAnimOAMData:
 	battleanimoam $00, 16, .OAMData_VoltSwitch6 ; BATTLE_ANIM_OAMSET_VOLT_SWITCH_6
 	battleanimoam $0f,  1, .OAMData_0f ; BATTLE_ANIM_OAMSET_DISCHARGE_SPARKS_N_1
 	battleanimoam $0e,  1, .OAMData_0f ; BATTLE_ANIM_OAMSET_DISCHARGE_SPARKS_N_2
-	battleanimoam $15,  4, .OAMData_03 ; BATTLE_ANIM_OAMSET_BULLET_PUNCH
 	battleanimoam $00, 12, .OAMData_fb ; BATTLE_ANIM_OAMSET_FB
 	battleanimoam $00,  6, .OAMData_IcicleCrash ; BATTLE_ANIM_OAMSET_ICICLE_CRASH
 	battleanimoam $03,  4, .OAMData_02 ; BATTLE_ANIM_OAMSET_EA
