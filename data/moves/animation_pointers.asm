@@ -134,6 +134,7 @@ BattleAnimations::
 	dba BattleAnim_IronHead
 	dba BattleAnim_JumpKick
 	dba BattleAnim_KarateChop
+	dba BattleAnim_Kinesis
 	dba BattleAnim_KingsShield
 	dba BattleAnim_KnockOff
 	dba BattleAnim_LavaPlume

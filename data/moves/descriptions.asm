@@ -136,6 +136,7 @@ MoveDescriptions::
 	dw IronHeadDescription
 	dw JumpKickDescription
 	dw KarateChopDescription
+	dw KinesisDescription
 	dw KingsShieldDescription
 	dw KnockOffDescription
 	dw LavaPlumeDescription
@@ -634,6 +635,7 @@ ThunderFangDescription:
 	db   "May paralyze or"
 	line "cause flinching.@"
 
+KinesisDescription:
 SmokescreenDescription:
 	db   "Lowers the foe's"
 	line "accuracy.@"

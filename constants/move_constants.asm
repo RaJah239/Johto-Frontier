@@ -138,6 +138,7 @@
 	const IRON_HEAD
 	const JUMP_KICK
 	const KARATE_CHOP
+	const KINESIS
 	const KINGS_SHIELD
 	const KNOCK_OFF
 	const LAVA_PLUME

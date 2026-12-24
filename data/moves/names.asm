@@ -132,6 +132,7 @@ MoveNames::
 	li "Iron Head"
 	li "Jump Kick"
 	li "Karate Chop"
+	li "Kinesis"
 	li "King's Shield"
 	li "Knock Off"
 	li "Lava Plume"
