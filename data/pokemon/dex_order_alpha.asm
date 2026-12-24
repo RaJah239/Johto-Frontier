@@ -30,6 +30,7 @@ AlphabeticalPokedexOrder:
 	dw BLASTOISE
 	dw BLAZIKEN
 	dw BLISSEY
+	dw BOLDORE
 	dw BRELOOM
 	dw BRIONNE
 	dw BRONZONG

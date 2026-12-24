@@ -219,6 +219,7 @@ AnimationIdlePointers:
 	dw ClefableAnimationIdle
 	dw SolrockAnimationIdle
 	dw LunatoneAnimationIdle
+	dw BoldoreAnimationIdle
 	dw GigalithAnimationIdle
 	dw SquirtleAnimationIdle
 	dw WartortleAnimationIdle

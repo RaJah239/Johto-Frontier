@@ -83,6 +83,7 @@ PORTED_EVOLUTIONS = [
     ("RIOLU", "LUCARIO"),
     ("MAREANIE", "TOXAPEX"),
     ("SOLOSIS", "DUOSION"),
+    ("BOLDORE", "GIGALITH"),
 ]
 
 

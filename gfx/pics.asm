@@ -1254,3 +1254,8 @@ SECTION "Pics Gigalith", ROMX
 GigalithFrontpic:INCBIN "gfx/pokemon/gigalith/front.animated.2bpp.lz"
 GigalithBackpic:      INCBIN "gfx/pokemon/gigalith/back.2bpp.lz"
 
+
+SECTION "Pics Boldore", ROMX
+BoldoreFrontpic:INCBIN "gfx/pokemon/boldore/front.animated.2bpp.lz"
+BoldoreBackpic:       INCBIN "gfx/pokemon/boldore/back.2bpp.lz"
+

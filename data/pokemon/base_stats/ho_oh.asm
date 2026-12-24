@@ -1,4 +1,4 @@
-	base_species HO_OH ; 343
+	base_species HO_OH ; 344
 
 	;   hp  atk  def  spd  sat  sdf
 	db 106, 130,  90,  90, 110, 154 ; 680 BST

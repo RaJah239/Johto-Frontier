@@ -1,4 +1,4 @@
-	base_species ABOMASNOW ; 233
+	base_species ABOMASNOW ; 234
 
 	db  101,  92,  75,  60,  92,  85 ; 505 BST
 	evs   2,   2,   1,   1,   2,   1

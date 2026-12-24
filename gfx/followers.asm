@@ -1205,3 +1205,7 @@ Follower_solosis:: INCBIN "gfx/followers/solosis_masked.2bpp.lz"
 SECTION "Follower gigalith", ROMX
 Follower_gigalith:: INCBIN "gfx/followers/gigalith_masked.2bpp.lz"
 
+
+SECTION "Follower boldore", ROMX
+Follower_boldore:: INCBIN "gfx/followers/boldore_masked.2bpp.lz"
+

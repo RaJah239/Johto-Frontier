@@ -1,4 +1,4 @@
-	base_species REGIGIGAS ; 354
+	base_species REGIGIGAS ; 355
 
 	db 110, 160, 110, 100,  80, 110 ; 670 BST
 	evs 0, 3, 0, 0, 0, 0
