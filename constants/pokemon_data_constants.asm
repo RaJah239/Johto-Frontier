@@ -362,21 +362,18 @@ DEF NUM_ROAMMONS EQU 2 ; G/S is three, and wram still has 3 roamers
 ; treemon sets
 ; TreeMons indexes (see data/wild/treemons.asm)
 	const_def
-	const TREEMON_SET_CITY
-	const TREEMON_SET_CANYON
-	const TREEMON_SET_TOWN
-	const TREEMON_SET_ROUTE
-	const TREEMON_SET_KANTO
-	const TREEMON_SET_LAKE
-	const TREEMON_SET_FOREST
-;	const TREEMON_SET_ROCK
+	const TREEMON_SET_GROVE    ; early towns and routes
+	const TREEMON_SET_FOREST   ; Ilex Forest, Azalea
+	const TREEMON_SET_MEADOW   ; mid-game routes
+	const TREEMON_SET_CITY     ; mid-game cities
+	const TREEMON_SET_LAKE     ; Lake of Rage area
+	const TREEMON_SET_CANYON   ; rocky routes
+	const TREEMON_SET_HIGHLAND ; late routes
+	const TREEMON_SET_SUMMIT   ; Blackthorn, Silver Cave
 DEF NUM_TREEMON_SETS EQU const_value
 
-; treemon scores
-	const_def
-	const TREEMON_SCORE_BAD  ; 0
-	const TREEMON_SCORE_GOOD ; 1
-	const TREEMON_SCORE_RARE ; 2
+; % chance that a headbutted tree holds a Pokemon
+DEF TREEMON_ENCOUNTER_CHANCE EQU 70
 
 ; rock smash groups, for Nayru's pokedex
  ; const TREEMON_SET_ROCK is originally within NUM_TREEMON_SETS

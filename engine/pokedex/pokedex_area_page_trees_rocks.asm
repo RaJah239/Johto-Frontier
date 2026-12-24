@@ -11,8 +11,10 @@ Pokedex_DetailedArea_Trees:
 	xor a
 	ld [wPokedexEvoStage2], a ; lines printed
 	ld [wPokedexEvoStage3], a ; encounter % total
-	; print the title, HEADBUTT TREES - COMMON
-	call Print_TreeTitle
+	; print the title, HEADBUTT TREES
+	ld hl, .trees_text
+	ld de, .headbutt_text
+	call Print_Category_text
 	; using wPokedexStatus/TreeMonMaps entry index, calculate ptr
 .map_loop	
 ; RockMonMaps::
@@ -43,14 +45,7 @@ Pokedex_DetailedArea_Trees:
 	call AddNTimes  	
 	; check the set for species match
 	; if match, encounter % in wPokedexEvoStage3
-	ld a, [wPokedexEntryType]
-	cp DEXENTRY_AREA_TREES_RARE
-	jr z, .rare
 	call Dex_Check_commontree_rocksmash_set
-	jr .setcheckdone
-.rare
-	call Dex_Check_raretree_set
-.setcheckdone	
 	pop de ; map
 	and a
 	jr z, .print_tree
@@ -76,39 +71,20 @@ Pokedex_DetailedArea_Trees:
 	and a
 	jr nz, .donedone
 	jmp DexEntry_IncPageNum
+.headbutt_text:
+	db "Headbutt   @"
+.trees_text:
+	db " Trees   @"
 
-; these two are called in pokedex_area_page.asm
-Dex_Check_Trees_firstcommon:
-	ld a, DEXENTRY_AREA_TREES_COMMON
-	jr Dex_Check_Trees_firstrare.stub
-Dex_Check_Trees_firstrare: ; these two are called in pokedex_area_page.asm
-	ld a, DEXENTRY_AREA_TREES_RARE
-.stub	
-	ld [wPokedexEntryType], a
-	call Dex_Check_Trees
-	ld b, a ; results of check trees
-	xor a
-	ld [wPokedexEntryType], a
-	ld a, b ; results of check trees
-	ret
-
-Dex_Check_Trees:
-; check for matching mons in RockSmashMons
+Dex_Check_Trees: ; called in pokedex_area_page.asm
+; check for matching mons in TreeMons
 ; return zero in 'a' if found, else 1 in 'a'
-	ld hl, TreeMons ; table of pointers, NUM_ROCKSMASH_SETS
+	ld hl, TreeMons ; table of pointers, NUM_TREEMON_SETS
 	ld b, 0 ; corresponds to NUM_TREEMON_SETS, so we check each entry
-.setloop	
+.setloop
 	push bc ; tree set index
 	push hl ; TreeMons ptr
-	ld a, [wPokedexEntryType]
-	cp DEXENTRY_AREA_TREES_RARE
-	jr z, .rare
-.common
 	call Dex_Check_commontree_rocksmash_set
-	jr .setcheckdone
-.rare
-	call Dex_Check_raretree_set
-.setcheckdone	
 	pop hl ; TreeMons ptr
 	pop bc ; tree set index
 	and a ; if zero, found, exit with zero in 'a'
@@ -148,14 +124,7 @@ AnyRemaining_trees:
 	ld bc, 2 ; table of ptrs
 	call AddNTimes  	
 	; check the set for species match
-	ld a, [wPokedexEntryType]
-	cp DEXENTRY_AREA_TREES_RARE
-	jr z, .rare
 	call Dex_Check_commontree_rocksmash_set
-	jr .setcheckdone
-.rare
-	call Dex_Check_raretree_set
-.setcheckdone
 	and a
 	ret z
 	call inc_trees_rocksmash_map_index
@@ -218,24 +187,6 @@ Print_Trees_Rocksmash:
 	lb bc, 1, 3
 	jmp PrintNum
 
-Print_TreeTitle:
-	ld a, [wPokedexEntryType]
-	cp DEXENTRY_AREA_TREES_COMMON
-	jr z, .common
-	ld de, .headbutt_tree_rare_text
-	jr .print
-.common
-	ld de, .headbutt_tree_common_text
-.print	
-	ld hl, .trees_text
-	jmp Print_Category_text
-.headbutt_tree_common_text:
-	db "COMMON     @"
-.headbutt_tree_rare_text:
-	db "RARE       @"
-.trees_text:	
-	db " TREES   @"
-
 inc_trees_rocksmash_map_index:
 	ld a, [wPokedexStatus]
 	inc a
@@ -252,19 +203,6 @@ Dex_Check_commontree_rocksmash_set:
 	call GetFarWord
 	ld a, BANK(TreeMons)
 	call FarSumCurSpeciesChances
-	jr Dex_Check_TreeSetResult
-
-;;;;;;;;;;; RARE TREES ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-Dex_Check_raretree_set:
-; as above, for the rare set (the list after the common one)
-	ld a, BANK(TreeMons)
-	call GetFarWord
-	ld a, BANK(TreeMons)
-	call FarSumCurSpeciesChances ; (past the common set)
-	ld a, BANK(TreeMons)
-	call FarSumCurSpeciesChances
-Dex_Check_TreeSetResult:
 	ld a, b
 	ld [wPokedexEvoStage3], a ; encounter % total
 	xor a

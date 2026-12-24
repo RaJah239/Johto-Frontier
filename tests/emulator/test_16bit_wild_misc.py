@@ -48,17 +48,29 @@ def tree_list(game, p):
     return entries, p + 1
 
 
+NUM_TREEMON_SETS = 8
+
+
 def tree_sets(game):
-    """[(common list address, common, rare)] for every tree set."""
+    """[(list address, entries)] for every tree set."""
     mem = game.gb.memory
     bank, table = game.symbol("TreeMons")
     sets = []
-    for i in range(7):
+    for i in range(NUM_TREEMON_SETS):
         start = word(mem, bank, table + 2 * i)
-        common, p = tree_list(game, start)
-        rare, _ = tree_list(game, p)
-        sets.append((start, common, rare))
+        sets.append((start, tree_list(game, start)[0]))
     return sets
+
+
+def tree_maps(game):
+    """[(group, number, set)] for every TreeMonMaps entry."""
+    mem = game.gb.memory
+    bank, p = game.symbol("TreeMonMaps")
+    out = []
+    while mem[bank, p] != 0xFF:
+        out.append((mem[bank, p], mem[bank, p + 1], mem[bank, p + 2]))
+        p += 3
+    return out
 
 
 @pytest.fixture(scope="module")
@@ -122,31 +134,76 @@ def test_dex_fish_rod_sums_match_table(game):
                 assert tuple(regs["wPokedexEvoStage2"]) == (day & 0xFF, nite & 0xFF), (name, group, rod)
 
 
+def test_tree_sets_are_valid_and_distinct(game):
+    sets = tree_sets(game)
+    assert len({start for start, _ in sets}) == NUM_TREEMON_SETS
+    pools = set()
+    for start, entries in sets:
+        assert sum(c for c, _, _ in entries) == 100, hex(start)
+        for _, species, level in entries:
+            assert 1 <= species <= len(SPECIES) and 1 <= level <= 100
+        pools.add(frozenset(sp for _, sp, _ in entries))
+    assert len(pools) == NUM_TREEMON_SETS
+
+
+def test_tree_maps_use_valid_sets(game):
+    maps = tree_maps(game)
+    assert len({(g, n) for g, n, _ in maps}) == len(maps)
+    assert {s for _, _, s in maps} == set(range(NUM_TREEMON_SETS))
+
+
 def test_select_tree_mon_returns_a_table_entry(game):
-    for start, common, rare in tree_sets(game):
-        allowed = {(sp, lvl) for _, sp, lvl in common}
+    for start, entries in tree_sets(game):
+        allowed = {(sp, lvl) for _, sp, lvl in entries}
         for _ in range(6):
             regs = game.call("SelectTreeMon", reads=PICKED, HL=start)
             got = regs["wTempWildMonSpecies"][0], regs["wCurPartyLevel"][0]
             assert regs["carry"] and got in allowed
 
 
-def test_rare_tree_skip_reaches_rare_list(game):
-    bank, _ = game.symbol("TreeMons")
-    for start, common, rare in tree_sets(game):
-        allowed = {(sp, lvl) for _, sp, lvl in rare}
-        regs = game.call("GetTreeMon.skip", reads=PICKED, HL=start)
+@pytest.mark.parametrize("index", [0, -1])
+def test_tree_encounter_on_mapped_map(game, index):
+    """Every tree in a mapped area uses the flat chance and picks from its set."""
+    group, number, tree_set = tree_maps(game)[index]
+    start, entries = tree_sets(game)[tree_set]
+    allowed = {(sp, lvl) for _, sp, lvl in entries}
+    state = {"wMapGroup": [group], "wMapNumber": [number]}
+    hits = 0
+    for _ in range(60):
+        regs = game.call("TreeMonEncounter", writes=state, reads=PICKED + [("wScriptVar", 1)])
         got = regs["wTempWildMonSpecies"][0], regs["wCurPartyLevel"][0]
-        assert regs["carry"] and got in allowed
+        if regs["wScriptVar"][0]:
+            hits += 1
+            assert got in allowed
+        else:
+            assert got == (0, 0)
+    assert 25 <= hits <= 55  # TREEMON_ENCOUNTER_CHANCE is 70%
+
+
+def test_tree_encounter_off_map_never_battles(game):
+    mapped = {(g, n) for g, n, _ in tree_maps(game)}
+    group, number = next((g, n) for g in range(1, 30) for n in range(1, 30) if (g, n) not in mapped)
+    for _ in range(10):
+        regs = game.call("TreeMonEncounter", writes={"wMapGroup": [group], "wMapNumber": [number]},
+                         reads=[("wScriptVar", 1)])
+        assert regs["wScriptVar"][0] == 0
 
 
 def test_tree_chance_sums_match_table(game):
     bank, _ = game.symbol("TreeMons")
-    for start, common, _ in tree_sets(game):
-        for species in {sp for _, sp, _ in common} | {SPECIES["MEWTWO"]}:
+    for start, entries in tree_sets(game):
+        for species in {sp for _, sp, _ in entries} | {SPECIES["MEWTWO"]}:
             regs = game.call("FarSumCurSpeciesChances", writes={"wCurSpecies": [species]}, A=bank, HL=start)
-            assert regs["B"] == sum(c for c, sp, _ in common if sp == species)
+            assert regs["B"] == sum(c for c, sp, _ in entries if sp == species)
             assert regs["HL"] == tree_list(game, start)[1]
+
+
+@pytest.mark.parametrize("name", ["HOOTHOOT", "SCYTHER", "URSALUNA", "SHUCKLE", "MEWTWO"])
+def test_dex_check_trees(game, name):
+    species = SPECIES[name]
+    present = any(sp == species for _, entries in tree_sets(game) for _, sp, _ in entries)
+    found = game.call("Dex_Check_Trees", writes={"wCurSpecies": [species]})["A"] == 0
+    assert found == present, name
 
 
 def contest_mons(game):

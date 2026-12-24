@@ -67,10 +67,8 @@ Pokedex_DetailedArea:
 	cp DEXENTRY_AREA_RODS
 	jr z, .rods
 
-	cp DEXENTRY_AREA_TREES_COMMON
+	cp DEXENTRY_AREA_TREES
 	jr z, .trees
-	cp DEXENTRY_AREA_TREES_RARE
-	jr z, .trees	
 	cp DEXENTRY_AREA_ROCKSMASH
 	jr z, .rocksmash
 
@@ -208,13 +206,9 @@ Dex_FindFirstList:
 	and a
 	jr z, .rods
 
-	call Dex_Check_Trees_firstcommon
+	call Dex_Check_Trees
 	and a
-	jr z, .commontrees
-
-	call Dex_Check_Trees_firstrare
-	and a
-	jr z, .raretrees
+	jr z, .trees
 
 	call Dex_Check_rocksmash
 	and a
@@ -264,11 +258,8 @@ Dex_FindFirstList:
 .rods
 	ld a, DEXENTRY_AREA_RODS
 	ret
-.commontrees
-	ld a, DEXENTRY_AREA_TREES_COMMON
-	ret
-.raretrees
-	ld a, DEXENTRY_AREA_TREES_RARE
+.trees
+	ld a, DEXENTRY_AREA_TREES
 	ret
 .rocksmash
 	ld a, DEXENTRY_AREA_ROCKSMASH
