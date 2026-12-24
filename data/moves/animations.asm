@@ -6257,7 +6257,7 @@ BattleAnim_Glare:
 	anim_ret
 
 BattleAnim_BlueFlare:
-	anim_1gfx BATTLE_ANIM_GFX_FIRE
+	anim_2gfx BATTLE_ANIM_GFX_FIRE, BATTLE_ANIM_GFX_FIRE_EXTRA
 	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_BGPALS_INVERTED, $0, $4, $0
 .loop
 	anim_sound 6, 2, SFX_EMBER

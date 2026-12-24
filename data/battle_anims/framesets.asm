@@ -231,6 +231,7 @@ BattleAnimFrameData:
 	dw .Frameset_IceBall           ; BATTLE_ANIM_FRAMESET_ICE_BALL
 	dw .Frameset_MudShot2           ; BATTLE_ANIM_FRAMESET_MUD_SHOT_2
 	dw .Frameset_MudSplash          ; BATTLE_ANIM_FRAMESET_MUD_SPLASH
+	dw .Frameset_BlueFlare2         ; BATTLE_ANIM_FRAMESET_BLUE_FLARE_2
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1570,3 +1571,8 @@ BattleAnimFrameData:
 .Frameset_MudSplash:
 	oamframe BATTLE_ANIM_OAMSET2_CC_DC_POISON_EXTRA, 8
 	oamend
+
+.Frameset_BlueFlare2:
+	oamframe BATTLE_ANIM_OAMSET2_0A, 4
+	oamframe BATTLE_ANIM_OAMSET2_CC_0E_FIRE_EXTRA, 4
+	oamrestart

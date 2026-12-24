@@ -97,4 +97,5 @@ AnimObjGFX:
 	anim_obj_gfx 18, AnimObjWoodGFX
 	anim_obj_gfx 18, AnimObjDrillGFX
 	anim_obj_gfx  9, AnimObjIceExtraGFX
+	anim_obj_gfx  4, AnimObjFireExtraGFX
 	assert_table_length NUM_BATTLE_ANIM_GFX + 1
