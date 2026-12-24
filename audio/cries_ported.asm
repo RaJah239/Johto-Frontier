@@ -743,3 +743,166 @@ Cry_Registeel_loop:
 	noise_note 1, 15, 8, 75
 	sound_loop 6, .loop
 	sound_ret
+
+Cry_Regieleki:
+	channel_count 3
+	channel 5, Cry_Regieleki_Ch5
+	channel 6, Cry_Regieleki_Ch6
+	channel 8, Cry_Regieleki_Ch8
+
+Cry_Regieleki_Ch5:
+	duty_cycle 2
+	square_note 1, 3, 8, 1286
+	square_note 1, 7, 8, 1186
+	duty_cycle 3
+	square_note 1, 10, 8, 991
+	duty_cycle 2
+	square_note 1, 13, 8, 1174
+	square_note 1, 11, 8, 1715
+	duty_cycle 0
+	square_note 1, 12, 8, 1138
+	duty_cycle 1
+	square_note 1, 13, 8, 1506
+	duty_cycle 0
+	square_note 1, 11, 8, 1532
+	duty_cycle 2
+	square_note 1, 12, 8, 1710
+	duty_cycle 1
+	square_note 1, 9, 8, 1488
+	duty_cycle 3
+	square_note 1, 12, 8, 1643
+	duty_cycle 2
+	square_note 1, 12, 8, 1573
+	square_note 1, 11, 8, 1573
+	duty_cycle 1
+	square_note 1, 8, 8, 1573
+	duty_cycle 2
+	square_note 1, 9, 8, 1573
+	square_note 1, 13, 8, 1336
+	square_note 1, 11, 8, 1328
+	duty_cycle 3
+	square_note 1, 13, 8, 1328
+	duty_cycle 2
+	square_note 1, 13, 8, 1328
+	square_note 1, 13, 8, 1343
+	duty_cycle 0
+	square_note 1, 12, 8, 1339
+	duty_cycle 2
+	square_note 1, 13, 8, 1336
+	square_note 1, 12, 8, 1365
+	square_note 1, 11, 8, 1365
+	square_note 1, 13, 8, 1393
+	duty_cycle 1
+	square_note 1, 10, 8, 1424
+	duty_cycle 2
+	square_note 1, 12, 8, 1667
+	square_note 1, 11, 8, 1365
+	duty_cycle 0
+	square_note 1, 11, 8, 1468
+	duty_cycle 2
+	square_note 1, 10, 8, 1412
+	square_note 1, 8, 8, 1418
+	square_note 1, 4, 8, 1570
+	duty_cycle 1
+	square_note 1, 3, 8, 1580
+	duty_cycle 2
+	square_note 1, 2, 8, 1418
+.loop
+	square_note 1, 0, 8, 0
+	sound_loop 9, .loop
+	sound_ret
+
+Cry_Regieleki_Ch6:
+	square_note 1, 0, 8, 0
+	duty_cycle 2
+	square_note 1, 4, 8, 1875
+	square_note 1, 7, 8, 1874
+	square_note 1, 7, 8, 1858
+	square_note 1, 8, 8, 1782
+	square_note 1, 6, 8, 1722
+	square_note 1, 7, 8, 1719
+	square_note 1, 8, 8, 1708
+	duty_cycle 3
+	square_note 1, 6, 8, 1641
+	square_note 1, 6, 8, 1674
+	duty_cycle 2
+	square_note 1, 7, 8, 1757
+	square_note 1, 7, 8, 1758
+	square_note 1, 7, 8, 1757
+	square_note 1, 5, 8, 1768
+	square_note 1, 5, 8, 1759
+	square_note 1, 0, 8, 0
+	duty_cycle 1
+	square_note 1, 7, 8, 1656
+	duty_cycle 0
+	square_note 1, 6, 8, 1779
+	square_note 1, 0, 8, 0
+	square_note 1, 0, 8, 0
+	duty_cycle 2
+	square_note 1, 8, 8, 1848
+	square_note 1, 0, 8, 0
+	square_note 1, 7, 8, 1851
+	square_note 1, 7, 8, 1867
+	duty_cycle 3
+	square_note 1, 7, 8, 1855
+	duty_cycle 2
+	square_note 1, 5, 8, 1882
+	square_note 1, 9, 8, 1892
+	square_note 1, 5, 8, 1909
+	duty_cycle 3
+	square_note 1, 6, 8, 1902
+	duty_cycle 2
+	square_note 1, 5, 8, 1922
+	square_note 1, 3, 8, 1923
+	square_note 1, 2, 8, 1920
+	square_note 1, 2, 8, 1921
+	square_note 1, 1, 8, 1566
+.loop
+	square_note 1, 0, 8, 0
+	sound_loop 9, .loop
+	square_note 0, 0, 8, 0
+	sound_ret
+
+Cry_Regieleki_Ch8:
+	noise_note 1, 1, 8, 75
+	noise_note 1, 1, 8, 75
+	sound_call Cry_Regieleki_34
+.loop
+	noise_note 1, 5, 8, 75
+	sound_loop 4, .loop
+	noise_note 1, 3, 8, 75
+	sound_call Cry_Regieleki_132
+	noise_note 1, 2, 8, 75
+	noise_note 1, 4, 8, 75
+	noise_note 1, 2, 8, 75
+	sound_call Cry_Regieleki_34
+	noise_note 1, 5, 8, 75
+	noise_note 1, 5, 8, 75
+.loop2
+	noise_note 1, 4, 8, 75
+	sound_loop 3, .loop2
+	noise_note 1, 3, 8, 75
+	sound_call Cry_Regieleki_34
+	sound_call Cry_Regieleki_132
+	noise_note 1, 4, 8, 75
+	noise_note 1, 5, 8, 75
+	noise_note 1, 4, 8, 75
+	sound_call Cry_Regieleki_132
+.loop3
+	noise_note 1, 1, 8, 75
+	sound_loop 3, .loop3
+.loop4
+	noise_note 1, 0, 8, 75
+	sound_loop 9, .loop4
+	noise_note 0, 0, 8, 75
+	sound_ret
+
+Cry_Regieleki_34:
+	noise_note 1, 3, 8, 75
+	noise_note 1, 4, 8, 75
+	sound_ret
+
+Cry_Regieleki_132:
+	noise_note 1, 3, 8, 75
+	noise_note 1, 2, 8, 75
+	sound_ret

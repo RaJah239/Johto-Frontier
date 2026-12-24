@@ -330,6 +330,7 @@ AnimationIdlePointers:
 	dw RegirockAnimationIdle
 	dw RegiceAnimationIdle
 	dw RegisteelAnimationIdle
+	dw RegielekiAnimationIdle
 	dw UnownAnimationIdle
 	dw NownAnimationIdle
 	dw JirachiAnimationIdle

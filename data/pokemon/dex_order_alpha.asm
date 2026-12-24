@@ -243,6 +243,7 @@ AlphabeticalPokedexOrder:
 	dw RAPIDASH_G
 	dw RAYQUAZA
 	dw REGICE
+	dw REGIELEKI
 	dw REGIROCK
 	dw REGISTEEL
 	dw REUNICLUS

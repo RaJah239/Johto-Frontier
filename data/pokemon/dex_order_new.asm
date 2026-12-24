@@ -332,6 +332,7 @@ NewPokedexOrder:
 	dw REGIROCK
 	dw REGICE
 	dw REGISTEEL
+	dw REGIELEKI
 	dw UNOWN
 	dw NOWN
 	dw JIRACHI

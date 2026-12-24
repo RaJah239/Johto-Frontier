@@ -330,6 +330,7 @@ FramesPointers:
 	dw RegirockFrames
 	dw RegiceFrames
 	dw RegisteelFrames
+	dw RegielekiFrames
 	dw UnownFrames
 	dw NownFrames
 	dw JirachiFrames

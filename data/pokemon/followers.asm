@@ -330,6 +330,7 @@ FollowerGraphics:
 	dba Follower_regirock
 	dba Follower_regice
 	dba Follower_registeel
+	dba Follower_regieleki
 	dba Follower_unown_a
 	dba Follower_nown
 	dba Follower_jirachi

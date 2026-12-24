@@ -80,4 +80,5 @@
 	const CRY_REGIROCK
 	const CRY_REGICE
 	const CRY_REGISTEEL
+	const CRY_REGIELEKI
 DEF NUM_CRIES EQU const_value

@@ -331,6 +331,7 @@ PokedexDataPointerTable:
 	dba RegirockPokedexEntry
 	dba RegicePokedexEntry
 	dba RegisteelPokedexEntry
+	dba RegielekiPokedexEntry
  	dba UnownPokedexEntry
  	dba NownPokedexEntry
  	dba JirachiPokedexEntry

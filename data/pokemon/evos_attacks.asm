@@ -1745,3 +1745,16 @@ RegisteelEvosAttacks:
 	learnset 37, AMNESIA
 	learnset 43, IRON_HEAD
 	db 0 ; no more level-up moves
+
+RegielekiEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, EXPLOSION
+	learnset 1, RAPID_SPIN
+	learnset 7, THUNDERSHOCK
+	learnset 19, BULLDOZE
+	learnset 25, CURSE
+	learnset 31, ANCIENTPOWER
+	learnset 37, AGILITY
+	learnset 43, THUNDERBOLT
+	learnset 49, EXTREMESPEED
+	db 0 ; no more level-up moves

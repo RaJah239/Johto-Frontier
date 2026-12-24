@@ -330,6 +330,7 @@ AnimationPointers:
 	dw RegirockAnimation
 	dw RegiceAnimation
 	dw RegisteelAnimation
+	dw RegielekiAnimation
 	dw UnownAnimation
 	dw NownAnimation
 	dw JirachiAnimation
