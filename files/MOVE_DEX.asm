@@ -306,6 +306,7 @@
 | Normal   | Thrash       | Physical |  120  | 100% | 15 | User attacks for 2-3 turns, then becomes confused                    |
 | Normal   | Transform    | Other    |  ---  | 100% | 30 | User transforms into the target                                      |
 | Normal   | Whirlwind    | Other    |  ---  | 100% | 20 | Blows away target and ends wild battle or forces switch              |
+| Normal   | Work Up      | Other    |  ---  | ---  | 30 | Raises user's Attack and Sp. Atk by 1 stage                          |
 | Normal   | Wrap         | Physical |   40  |  95% | 20 | Traps target for 4-5 turns                                           |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 

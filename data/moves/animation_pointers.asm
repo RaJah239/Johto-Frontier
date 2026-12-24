@@ -311,6 +311,7 @@ BattleAnimations::
 	dba BattleAnim_WillOWisp
 	dba BattleAnim_WingAttack
 	dba BattleAnim_WoodBash
+	dba BattleAnim_WorkUp
 	dba BattleAnim_Wrap
 	dba BattleAnim_XScissor
 	dba BattleAnim_ZenHeadbutt

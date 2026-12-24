@@ -181,6 +181,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_SELF_SPATK_DN_2_HIT, AI_Smart_CloseCombat
 	dbw EFFECT_KNOCK_OFF,        AI_Smart_KnockOff
 	dbw EFFECT_GROWTH,           AI_Smart_Growth
+	dbw EFFECT_WORK_UP,          AI_Smart_Growth
 	dbw EFFECT_HIT_AND_SWITCH,   AI_Smart_HitAndSwitch
 	dbw EFFECT_LEVEL_DAMAGE,     AI_Smart_StaticDamage
 	dbw EFFECT_KINGS_SHIELD,     AI_Smart_KingsShield
@@ -467,7 +468,7 @@ AI_Smart_HitAndSwitch:
 	ret
 
 AI_Smart_Growth:
-; discourage if player can ko at current HP
+; (and Work Up) discourage if player can ko at current HP
 	call CanPlayerKO
 	jmp c, StandardDiscourage
 
@@ -765,6 +766,7 @@ endr
 	db EFFECT_MYSTIC_DANCE
 	db EFFECT_BARRIER
 	db EFFECT_GROWTH
+	db EFFECT_WORK_UP
 	db EFFECT_PARALYZE
 	db EFFECT_BURN
 	db EFFECT_TOXIC

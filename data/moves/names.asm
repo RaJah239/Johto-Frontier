@@ -309,6 +309,7 @@ MoveNames::
 	li "Will-O-Wisp"
 	li "Wing Attack"
 	li "Wood Bash"
+	li "Work Up"
 	li "Wrap"
 	li "X-Scissor"
 	li "Zen Headbutt"

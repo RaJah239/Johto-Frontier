@@ -326,6 +326,7 @@ Moves::
 	move WILL_O_WISP,  EFFECT_BURN,                0, FIRE,          STATUS,    85, 15,   0
 	move WING_ATTACK,  EFFECT_DEFENSE_DOWN_HIT,   65, FLYING,        PHYSICAL, 100, 30,  30
 	move WOOD_BASH,    EFFECT_RECOIL_DEF_DN_HIT, 120, GRASS,         PHYSICAL, 100, 15,  10
+	move WORK_UP,      EFFECT_WORK_UP,             0, NORMAL,        STATUS,   100, 30, 100
 	move WRAP,         EFFECT_TRAP_TARGET,        40, NORMAL,        PHYSICAL,  95, 20,   0
 	move X_SCISSOR,    EFFECT_NORMAL_HIT,         80, BUG,           PHYSICAL, 100, 15,   0
 	move ZEN_HEADBUTT, EFFECT_FLINCH_HIT,         80, PSYCHIC_TYPE,  PHYSICAL, 100, 15,  30

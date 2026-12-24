@@ -2143,3 +2143,9 @@ FoulPlay:
 	checkfaint
 	kingsrock
 	endmove
+
+WorkUp:
+	usedmovetext
+	doturn
+	farcommand
+	endmove

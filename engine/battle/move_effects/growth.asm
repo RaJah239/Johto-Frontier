@@ -1,6 +1,13 @@
+BattleCommand_WorkUp:
+; Raise Attack and Sp. Atk: Growth, without the sun's boost.
+	xor a ; WEATHER_NONE
+	jr GrowthWorkUp
+
 BattleCommand_Growth:
 ; growth
-
+	ld a, [wBattleWeather]
+GrowthWorkUp:
+	ld e, a
 	ld bc, wPlayerStatLevels
 	ldh a, [hBattleTurn]
 	and a
@@ -9,7 +16,7 @@ BattleCommand_Growth:
 
 .go
 ; Sharply raise stats in sunny weather.
-	ld a, [wBattleWeather]
+	ld a, e
 	cp WEATHER_SUN
 	jr z, .trysharplyraise
 

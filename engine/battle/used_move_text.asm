@@ -323,6 +323,7 @@ MoveTable: ; every move, alphabetically by name
 	dw WILL_O_WISP   ; Will-O-Wisp
 	dw WING_ATTACK   ; Wing Attack
 	dw WOOD_BASH     ; Wood Bash
+	dw WORK_UP       ; Work Up
 	dw WRAP          ; Wrap
 	dw X_SCISSOR     ; X-Scissor
 	dw ZEN_HEADBUTT  ; Zen Headbutt

@@ -339,6 +339,10 @@ def ai_smart_handler(battle, effect):
     return None
 
 
+def test_ai_weighs_work_up_as_growth(battle):
+    assert ai_smart_handler(battle, "EFFECT_WORK_UP") == battle.symbol("AI_Smart_Growth")
+
+
 @pytest.mark.parametrize("effect", ["EFFECT_SUPERPOWER", "EFFECT_SELF_SPATK_DN_2_HIT"])
 def test_ai_weighs_self_stat_drop_hits_as_close_combat(battle, effect):
     assert ai_smart_handler(battle, effect) == battle.symbol("AI_Smart_CloseCombat")
@@ -654,7 +658,7 @@ def test_sim_finds_every_kind_of_boosting_move(battle, side):
     battle.write("wDisabledMove", [0])
     battle.write("wEnemyDisabledMove", [0])
     own = ("wBattleMon", "wEnemyMon")[side]
-    for moves, changes in ((("CURSE",), [1, 1, -1, 0, 0]), (("BARRIER",), [0, 1, 0, 0, 1]),
+    for moves, changes in ((("CURSE",), [1, 1, -1, 0, 0]), (("BARRIER",), [0, 1, 0, 0, 1]), (("WORK_UP",), [1, 0, 0, 1, 0]),
                            (("HARDEN", "SWORDS_DANCE"), [2, 0, 0, 0, 0]),
                            (("TACKLE", "HARDEN"), [0, 1, 0, 0, 0]), (("TACKLE",), None)):
         no_moves_but(battle, side, *moves)

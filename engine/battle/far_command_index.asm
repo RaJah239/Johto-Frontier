@@ -39,6 +39,7 @@ FarCommand_BattleCommands:
 	dbw EFFECT_TRICK,           BattleCommand_Trick
 	dbw EFFECT_KNOCK_OFF,       BattleCommand_KnockOff
 	dbw EFFECT_GROWTH,          BattleCommand_Growth
+	dbw EFFECT_WORK_UP,         BattleCommand_WorkUp
 	dbw EFFECT_CURSE,           BattleCommand_Curse
 	dbw EFFECT_PROTECT,         BattleCommand_Protect
 	dbw EFFECT_BULK_UP,         BattleCommand_BulkUp

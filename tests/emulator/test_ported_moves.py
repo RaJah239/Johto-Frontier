@@ -163,6 +163,16 @@ def test_foul_play_hits(town_state):
         take_turn(game)
         assert hp(game, "wEnemyMonHP") < foe
 
+@pytest.mark.parametrize("move, weather, stages", [("WORK_UP", 0, 1), ("WORK_UP", 2, 1), ("GROWTH", 2, 2)])
+def test_work_up_raises_attack_and_sp_atk(town_state, move, weather, stages):
+    # (unlike Growth, no more in the sun)
+    with Game() as game:
+        begin(game, town_state, moves=(move,))
+        game.write("wBattleWeather", [weather])
+        game.write("wWeatherCount", [5])
+        take_turn(game)
+        assert game.read("wPlayerAtkLevel")[0] == game.read("wPlayerSAtkLevel")[0] == BASE_STAT_LEVEL + stages
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

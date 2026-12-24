@@ -314,6 +314,7 @@ MoveDescriptions::
 	dw WingAttackDescription
 	dw WoodBashDescription
 	dw WrapDescription
+	dw WorkUpDescription
 	dw XScissorDescription
 	dw ZenHeadbuttDescription
 	assert_table_length NUM_ATTACKS
@@ -1169,3 +1170,7 @@ GrassKnotDescription:
 FoulPlayDescription:
 	db   "Uses the foe's"
 	line "Attack stat.@"
+
+WorkUpDescription:
+	db   "Raises Attack and"
+	line "Special Attack.@"

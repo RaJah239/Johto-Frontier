@@ -315,6 +315,7 @@
 	const WILL_O_WISP
 	const WING_ATTACK
 	const WOOD_BASH
+	const WORK_UP
 	const WRAP
 	const X_SCISSOR
 	const ZEN_HEADBUTT

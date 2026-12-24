@@ -7243,3 +7243,19 @@ BattleAnim_FoulPlay:
 	anim_obj BATTLE_ANIM_OBJ_FORESIGHT, 120, 59, $0
 	anim_wait 24
 	anim_ret
+
+BattleAnim_WorkUp:
+	anim_1gfx BATTLE_ANIM_GFX_WIND
+	anim_call BattleAnim_TargetObj_2Row
+	anim_sound 0, 0, SFX_AEROBLAST
+	anim_bgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING, $0, $1, $40
+.loop
+	anim_bgeffect BATTLE_BG_EFFECT_WITHDRAW, $0, $1, $50
+	anim_wait 3
+	anim_incbgeffect BATTLE_BG_EFFECT_WITHDRAW
+	anim_loop 16, .loop
+	anim_wait 32
+	anim_sound 0, 0, SFX_MENU
+	anim_obj BATTLE_ANIM_OBJ_SWAGGER, 72, 88, $44
+	anim_wait 32
+	anim_jump BattleAnim_ShowMon_0

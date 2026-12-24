@@ -6141,6 +6141,7 @@ MSim_BoostEffects:
 	db EFFECT_BULK_UP,      1, 1, 0, 0, 0
 	db EFFECT_QUIVER_DANCE, 0, 0, 1, 1, 1
 	db EFFECT_GROWTH,       1, 0, 0, 1, 0
+	db EFFECT_WORK_UP,      1, 0, 0, 1, 0
 	db EFFECT_MYSTIC_DANCE, 0, 0, 1, 1, 0
 	db EFFECT_FURY_DRIVE,   2, -1, 2, 2, -1 ; Shell Smash
 	db EFFECT_BELLY_DRUM
