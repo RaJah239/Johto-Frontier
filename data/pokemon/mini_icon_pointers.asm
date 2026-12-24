@@ -251,6 +251,7 @@ MiniIconPointers:
 	mini_gfx MimikyuIcon
 	mini_gfx DiglettAIcon
 	mini_gfx DugtrioAIcon
+	mini_gfx GolemAIcon
 	mini_gfx VoltorbHIcon
 	mini_gfx ElectrodeHIcon
 	mini_gfx GrowlitheHIcon
@@ -577,6 +578,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx SkarmoryMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

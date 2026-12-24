@@ -239,6 +239,7 @@ FollowerGraphics:
 	dba Follower_mimikyu
 	dba Follower_diglett_a
 	dba Follower_dugtrio_a
+	dba Follower_golem_a
 	dba Follower_voltorb_h
 	dba Follower_electrode_h
 	dba Follower_growlithe_h

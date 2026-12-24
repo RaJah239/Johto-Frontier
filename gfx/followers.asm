@@ -1053,3 +1053,7 @@ Follower_tangrowth:: INCBIN "gfx/followers/tangrowth_masked.2bpp.lz"
 SECTION "Follower tangela", ROMX
 Follower_tangela:: INCBIN "gfx/followers/tangela_masked.2bpp.lz"
 
+
+SECTION "Follower golem_a", ROMX
+Follower_golem_a:: INCBIN "gfx/followers/golem_a_masked.2bpp.lz"
+

@@ -1064,3 +1064,8 @@ SECTION "Pics Tangela", ROMX
 TangelaFrontpic:INCBIN "gfx/pokemon/tangela/front.animated.2bpp.lz"
 TangelaBackpic:       INCBIN "gfx/pokemon/tangela/back.2bpp.lz"
 
+
+SECTION "Pics GolemA", ROMX
+GolemAFrontpic:INCBIN "gfx/pokemon/golem_a/front.animated.2bpp.lz"
+GolemABackpic:        INCBIN "gfx/pokemon/golem_a/back.2bpp.lz"
+

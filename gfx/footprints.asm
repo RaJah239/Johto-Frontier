@@ -249,6 +249,7 @@ Footprints:
  INCBIN "gfx/footprints/mimikyu.1bpp" ; MIMIKYU
  INCBIN "gfx/footprints/diglett_a.1bpp" ; DIGLETT_A
  INCBIN "gfx/footprints/dugtrio_a.1bpp" ; DUGTRIO_A
+ INCBIN "gfx/footprints/golem_a.1bpp" ; GOLEM_A
  INCBIN "gfx/footprints/voltorb_h.1bpp" ; VOLTORB_H
  INCBIN "gfx/footprints/electrode_h.1bpp" ; ELECTRODE_H
  INCBIN "gfx/footprints/growlithe_h.1bpp" ; GROWLITHE_H

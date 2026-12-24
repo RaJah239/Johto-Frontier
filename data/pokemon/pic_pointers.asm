@@ -488,6 +488,8 @@ PokemonPicPointers::
 	dba DiglettABackpic
  	dba DugtrioAFrontpic
  	dba DugtrioABackpic
+	dba GolemAFrontpic
+	dba GolemABackpic
 	dba VoltorbHFrontpic
 	dba VoltorbHBackpic
 	dba ElectrodeHFrontpic

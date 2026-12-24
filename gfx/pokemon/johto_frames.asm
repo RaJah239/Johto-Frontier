@@ -1,6 +1,6 @@
 JohtoFrames: ; used only for BANK(JohtoFrames)
 
-; 151 mons with eggs last
+; 152 mons with eggs last
 LaprasFrames:     INCLUDE "gfx/pokemon/lapras/frames.asm"
 ShellderFrames:   INCLUDE "gfx/pokemon/shellder/frames.asm"
 CloysterFrames:   INCLUDE "gfx/pokemon/cloyster/frames.asm"
@@ -68,6 +68,7 @@ ChandelureFrames: INCLUDE "gfx/pokemon/chandelure/frames.asm"
 MimikyuFrames:    INCLUDE "gfx/pokemon/mimikyu/frames.asm"
 DiglettAFrames:   INCLUDE "gfx/pokemon/diglett_a/frames.asm"
 DugtrioAFrames:   INCLUDE "gfx/pokemon/dugtrio_a/frames.asm"
+GolemAFrames:     INCLUDE "gfx/pokemon/golem_a/frames.asm"
 VoltorbHFrames:   INCLUDE "gfx/pokemon/voltorb_h/frames.asm"
 ElectrodeHFrames: INCLUDE "gfx/pokemon/electrode_h/frames.asm"
 GrowlitheHFrames: INCLUDE "gfx/pokemon/growlithe_h/frames.asm"

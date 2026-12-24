@@ -239,6 +239,7 @@ FramesPointers:
 	dw MimikyuFrames
 	dw DiglettAFrames
 	dw DugtrioAFrames
+	dw GolemAFrames
 	dw VoltorbHFrames
 	dw ElectrodeHFrames
 	dw GrowlitheHFrames

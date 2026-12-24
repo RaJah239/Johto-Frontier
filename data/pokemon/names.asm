@@ -243,6 +243,7 @@ PokemonNames::
 	db "Mimikyu@@@"
 	db "Diglett@@@"
 	db "Dugtrio A@"
+	db "Golem@@@@@"
 	db "Voltorb@@@"
 	db "Electrode@"
 	db "Growlithe@"

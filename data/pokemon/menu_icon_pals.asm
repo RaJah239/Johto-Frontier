@@ -250,6 +250,7 @@ MonMenuIconPals:
 	icon_pals PURPLE, PINK   ; MIMIKYU
 	icon_pals BROWN,  BLUE   ; DIGLETT_A
 	icon_pals GRAY,   BROWN  ; DUGTRIO_A
+	icon_pals GRAY,   RED    ; GOLEM_A
 	icon_pals RED,    PURPLE ; VOLTORB_H
 	icon_pals RED,    PURPLE ; ELECTRODE_H
 	icon_pals RED,    BROWN  ; GROWLITHE_H

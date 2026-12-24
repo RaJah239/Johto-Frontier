@@ -239,6 +239,7 @@ EvolutionMoves::
    dw NO_MOVE      ; MIMIKYU
    dw NO_MOVE      ; DIGLETT_A
    dw NO_MOVE      ; DUGTRIO_A
+   dw NO_MOVE      ; GOLEM_A
    dw NO_MOVE      ; VOLTORB_H
    dw NO_MOVE      ; ELECTRODE_H
    dw NO_MOVE      ; GROWLITHE_H

@@ -118,6 +118,7 @@ AlphabeticalPokedexOrder:
 	dw GLIGAR
 	dw GLISCOR
 	dw GOLBAT
+	dw GOLEM_A
 	dw GOODRA
 	dw GRANBULL
 	dw GRIMER
