@@ -1,4 +1,4 @@
-	base_species SNOVER ; 224
+	base_species SNOVER ; 225
 
 	db  60,  62,  50,  40,  62,  60 ; 334 BST
 	evs  1,   1,   0,   0,   1,   1

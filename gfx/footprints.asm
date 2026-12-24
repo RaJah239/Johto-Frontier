@@ -147,6 +147,7 @@ Footprints:
  INCBIN "gfx/footprints/scyther.1bpp"
  INCBIN "gfx/footprints/scizor.1bpp"
  INCBIN "gfx/footprints/kleavor.1bpp" 
+ INCBIN "gfx/footprints/escavalier.1bpp" ; ESCAVALIER
  INCBIN "gfx/footprints/mankey.1bpp"
  INCBIN "gfx/footprints/primeape.1bpp"
  INCBIN "gfx/footprints/annihilape.1bpp"  

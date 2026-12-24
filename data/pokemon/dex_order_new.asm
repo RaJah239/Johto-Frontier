@@ -139,6 +139,7 @@ NewPokedexOrder:
 	dw SCYTHER
 	dw SCIZOR
 	dw KLEAVOR
+	dw ESCAVALIER
 	dw MANKEY
 	dw PRIMEAPE
 	dw ANNIHILAPE

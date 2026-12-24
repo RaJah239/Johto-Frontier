@@ -148,6 +148,7 @@ MonMenuIconPals:
 	icon_pals GREEN,  GREEN  ; SCYTHER
 	icon_pals RED,    GRAY   ; SCIZOR
 	icon_pals BROWN,  GREEN  ; KLEAVOR
+	icon_pals RED,    PINK   ; ESCAVALIER
 	icon_pals BROWN,  BROWN  ; MANKEY
 	icon_pals BROWN,  GREEN  ; PRIMEAPE
 	icon_pals GRAY,   GRAY   ; ANNIHILAPE

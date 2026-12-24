@@ -95,6 +95,7 @@ AlphabeticalPokedexOrder:
 	dw ELECTRODE_H
 	dw ELEKID
 	dw ENTEI
+	dw ESCAVALIER
 	dw ESPEON
 	dw EXCADRILL
 	dw EXEGGCUTE

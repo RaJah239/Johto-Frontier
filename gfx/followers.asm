@@ -1165,3 +1165,7 @@ Follower_xatu:: INCBIN "gfx/followers/xatu_masked.2bpp.lz"
 SECTION "Follower natu", ROMX
 Follower_natu:: INCBIN "gfx/followers/natu_masked.2bpp.lz"
 
+
+SECTION "Follower escavalier", ROMX
+Follower_escavalier:: INCBIN "gfx/followers/escavalier_masked.2bpp.lz"
+

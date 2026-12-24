@@ -84,4 +84,5 @@
 	const CRY_REGIDRAGO
 	const CRY_REGIGIGAS
 	const CRY_KANGASKHAN
+	const CRY_CUBCHOO
 DEF NUM_CRIES EQU const_value

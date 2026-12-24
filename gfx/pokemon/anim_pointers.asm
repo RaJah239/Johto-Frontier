@@ -137,6 +137,7 @@ AnimationPointers:
 	dw ScytherAnimation
 	dw ScizorAnimation
 	dw KleavorAnimation
+	dw EscavalierAnimation
 	dw MankeyAnimation
 	dw PrimeapeAnimation
 	dw AnnihilapeAnimation

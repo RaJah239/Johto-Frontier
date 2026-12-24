@@ -141,6 +141,7 @@ PokemonNames::
 	db "Scyther@@@"
 	db "Scizor@@@@"
 	db "Kleavor@@@"
+	db "Escavalier"
 	db "Mankey@@@@"
 	db "Primeape@@"
 	db "Annihilape"

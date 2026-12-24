@@ -1,4 +1,4 @@
-	base_species LUGIA ; 329
+	base_species LUGIA ; 330
 
 	db 106,  90, 130, 110,  90, 154 ; 680 BST
 	evs  2,   2,   3,   2,   2,   3

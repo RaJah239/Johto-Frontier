@@ -1450,3 +1450,30 @@ Cry_Kangaskhan_Ch8:
 	noise_note 12, 11, 6, 76
 	noise_note 15, 10, 2, 92
 	sound_ret
+
+Cry_Cubchoo:
+	channel_count 2
+	channel 5, Cry_Cubchoo_Ch5
+	channel 6, Cry_Cubchoo_Ch6
+
+Cry_Cubchoo_Ch5:
+	duty_cycle_pattern 3, 2, 1, 0
+	sound_jump Cry_Cubchoo_Growlithe_Body_1
+
+Cry_Cubchoo_Ch6:
+	duty_cycle $0
+	sound_jump Cry_Cubchoo_Growlithe_Body_2
+
+Cry_Cubchoo_Growlithe_Body_1:
+	square_note 3, 15, 4, 1601
+	square_note 13, 13, 6, 1825
+	square_note 8, 15, 4, 1817
+	square_note 8, 12, 1, 1818
+	sound_ret
+
+Cry_Cubchoo_Growlithe_Body_2:
+	square_note 4, 15, 4, 1408
+	square_note 14, 14, 6, 1760
+	square_note 8, 13, 5, 1752
+	square_note 8, 13, 1, 1756
+	sound_ret

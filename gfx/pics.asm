@@ -1204,3 +1204,8 @@ SECTION "Pics Natu", ROMX
 NatuFrontpic:INCBIN "gfx/pokemon/natu/front.animated.2bpp.lz"
 NatuBackpic:          INCBIN "gfx/pokemon/natu/back.2bpp.lz"
 
+
+SECTION "Pics Escavalier", ROMX
+EscavalierFrontpic:INCBIN "gfx/pokemon/escavalier/front.animated.2bpp.lz"
+EscavalierBackpic:    INCBIN "gfx/pokemon/escavalier/back.2bpp.lz"
+

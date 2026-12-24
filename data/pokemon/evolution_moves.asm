@@ -137,6 +137,7 @@ EvolutionMoves::
    dw NO_MOVE      ; SCYTHER
    dw NO_MOVE      ; SCIZOR
    dw NO_MOVE      ; KLEAVOR
+   dw NO_MOVE      ; ESCAVALIER
    dw NO_MOVE      ; MANKEY
    dw NO_MOVE      ; PRIMEAPE
    dw NO_MOVE      ; ANNIHILAPE

@@ -137,6 +137,7 @@ BitmasksPointers:
 	dw ScytherBitmasks
 	dw ScizorBitmasks
 	dw KleavorBitmasks
+	dw EscavalierBitmasks
 	dw MankeyBitmasks
 	dw PrimeapeBitmasks
 	dw AnnihilapeBitmasks
