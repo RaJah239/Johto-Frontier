@@ -118,6 +118,7 @@ AnimationPointers:
 	dw SlowpokeAnimation
 	dw SlowbroAnimation
 	dw SlowkingAnimation
+	dw SlowbroGAnimation
 	dw SlowkingGAnimation
 	dw ShroomishAnimation
 	dw BreloomAnimation

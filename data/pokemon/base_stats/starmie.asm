@@ -1,4 +1,4 @@
-	base_species STARMIE ; 180
+	base_species STARMIE ; 181
 
 	db  60,  75,  85, 115, 100,  85 ; 520 BST
 	evs  1,   1,   1,   2,   2,   1

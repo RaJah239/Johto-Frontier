@@ -1,4 +1,4 @@
-	base_species BLISSEY ; 266
+	base_species BLISSEY ; 267
 
 	db 255,  10,  10,  55,  75, 135 ; 540 BST
 	evs  3,   0,   0,   0,   1,   3

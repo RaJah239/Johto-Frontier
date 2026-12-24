@@ -1,4 +1,4 @@
-	base_species ROSERADE ; 141
+	base_species ROSERADE ; 142
 
 	;   hp  atk  def  spd  sat  sdf ; 515 BST
 	db  60,  70,  65,  90, 125, 105

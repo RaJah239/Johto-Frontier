@@ -118,6 +118,7 @@ EvolutionMoves::
    dw NO_MOVE      ; SLOWPOKE
    dw NO_MOVE      ; SLOWBRO
    dw NO_MOVE      ; SLOWKING
+   dw NO_MOVE      ; SLOWBRO_G
    dw NO_MOVE      ; SLOWKING_G
    dw NO_MOVE      ; SHROOMISH
    dw NO_MOVE      ; BRELOOM

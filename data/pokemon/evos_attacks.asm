@@ -1636,3 +1636,18 @@ SlowkingGEvosAttacks:
 	learnset 45, PSYCHIC_M
 	learnset 49, RAIN_DANCE
 	db 0 ; no more level-up moves
+
+SlowbroGEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, CURSE
+	learnset 1, TACKLE
+	learnset 5, GROWL
+	learnset 9, WATER_GUN
+	learnset 14, CONFUSION
+	learnset 19, DISABLE
+	learnset 23, HEADBUTT
+	learnset 32, ZEN_HEADBUTT
+	learnset 36, SLACK_OFF
+	learnset 43, AMNESIA
+	learnset 49, PSYCHIC_M
+	db 0 ; no more level-up moves

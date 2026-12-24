@@ -264,6 +264,7 @@ AlphabeticalPokedexOrder:
 	dw SKARMORY
 	dw SKORUPI
 	dw SLOWBRO
+	dw SLOWBRO_G
 	dw SLOWKING
 	dw SLOWKING_G
 	dw SLOWPOKE

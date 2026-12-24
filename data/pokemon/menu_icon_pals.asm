@@ -129,6 +129,7 @@ MonMenuIconPals:
 	icon_pals PINK,   PINK   ; SLOWPOKE
 	icon_pals PINK,   PURPLE ; SLOWBRO
 	icon_pals PINK,   PURPLE ; SLOWKING
+	icon_pals PURPLE, BLUE   ; SLOWBRO_G
 	icon_pals PURPLE, BLUE   ; SLOWKING_G
 	icon_pals GREEN,  BROWN  ; SHROOMISH
 	icon_pals GREEN,  RED    ; BRELOOM

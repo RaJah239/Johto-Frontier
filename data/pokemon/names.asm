@@ -122,6 +122,7 @@ PokemonNames::
 	db "Slowpoke@@"
 	db "Slowbro@@@"
 	db "Slowking@@"
+	db "Slowbro@@@"
 	db "Slowking@@"
 	db "Shroomish@"
 	db "Breloom@@@"

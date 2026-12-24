@@ -1077,3 +1077,7 @@ Follower_ponyta_g:: INCBIN "gfx/followers/ponyta_g_masked.2bpp.lz"
 SECTION "Follower slowking_g", ROMX
 Follower_slowking_g:: INCBIN "gfx/followers/slowking_g_masked.2bpp.lz"
 
+
+SECTION "Follower slowbro_g", ROMX
+Follower_slowbro_g:: INCBIN "gfx/followers/slowbro_g_masked.2bpp.lz"
+

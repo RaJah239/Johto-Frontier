@@ -124,6 +124,7 @@ PokemonCries::
 	mon_cry CRY_SLOWPOKE,       0,   256 ; SLOWPOKE
 	mon_cry CRY_GROWLITHE,      0,   256 ; SLOWBRO
 	mon_cry CRY_SLOWKING,       0,   256 ; SLOWKING Ferropexola
+	mon_cry CRY_GROWLITHE,  $000,  $100 ; SLOWBRO_G
 	mon_cry CRY_SLOWKING,  $104,  $200 ; SLOWKING_G
 	mon_cry CRY_SHROOMISH,    255,   112 ; SHROOMISH PiaCRT
 	mon_cry CRY_BRELOOM,       80,   278 ; BRELOOM PiaCRT
