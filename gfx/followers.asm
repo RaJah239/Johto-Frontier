@@ -1201,3 +1201,7 @@ Follower_mareanie:: INCBIN "gfx/followers/mareanie_masked.2bpp.lz"
 SECTION "Follower solosis", ROMX
 Follower_solosis:: INCBIN "gfx/followers/solosis_masked.2bpp.lz"
 
+
+SECTION "Follower gigalith", ROMX
+Follower_gigalith:: INCBIN "gfx/followers/gigalith_masked.2bpp.lz"
+

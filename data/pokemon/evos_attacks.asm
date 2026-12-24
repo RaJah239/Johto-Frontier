@@ -2072,3 +2072,17 @@ SolosisEvosAttacks:
 	learnset 46, MIRROR_COAT
 	learnset 48, EXPLOSION
 	db 0 ; no more level-up moves
+
+GigalithEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, POWER_GEM
+	learnset 1, TACKLE
+	learnset 4, HARDEN
+	learnset 14, ROCK_BLAST
+	learnset 17, MUD_SLAP
+	learnset 23, ROCK_TOMB
+	learnset 30, ROCK_SLIDE
+	learnset 36, SPIKES
+	learnset 42, SANDSTORM
+	learnset 48, STONE_EDGE
+	db 0 ; no more level-up moves

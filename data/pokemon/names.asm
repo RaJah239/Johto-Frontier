@@ -223,6 +223,7 @@ PokemonNames::
 	db "Clefable@@"
 	db "Solrock@@@"
 	db "Lunatone@@"
+	db "Gigalith@@"
 	db "Squirtle@@"
 	db "Wartortle@"
 	db "Blastoise@"

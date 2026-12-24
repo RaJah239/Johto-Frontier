@@ -224,6 +224,7 @@ IconPointers:
 	dw ClefableIcon
 	dw SolrockIcon
 	dw LunatoneIcon
+	dw GigalithIcon
 	dw SquirtleIcon
 	dw WartortleIcon
 	dw BlastoiseIcon

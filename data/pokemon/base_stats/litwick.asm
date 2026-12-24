@@ -1,4 +1,4 @@
-	base_species LITWICK ; 254
+	base_species LITWICK ; 255
 
 	db  50,  30,  55,  20,  65,  55 ; 275 BST
 	evs 0, 0, 0, 0, 1, 0

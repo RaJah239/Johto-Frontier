@@ -448,6 +448,8 @@ PokemonPicPointers::
  	dba SolrockBackpic
  	dba LunatoneFrontpic
  	dba LunatoneBackpic
+	dba GigalithFrontpic
+	dba GigalithBackpic
  	dba SquirtleFrontpic
  	dba SquirtleBackpic
  	dba WartortleFrontpic

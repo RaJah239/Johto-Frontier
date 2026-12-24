@@ -122,6 +122,7 @@ AlphabeticalPokedexOrder:
 	dw GEODUDE_A
 	dw GHOLDENGO
 	dw GIBLE
+	dw GIGALITH
 	dw GLACEON
 	dw GLALIE
 	dw GLIGAR

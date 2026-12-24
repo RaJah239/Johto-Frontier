@@ -219,6 +219,7 @@ FramesPointers:
 	dw ClefableFrames
 	dw SolrockFrames
 	dw LunatoneFrames
+	dw GigalithFrames
 	dw SquirtleFrames
 	dw WartortleFrames
 	dw BlastoiseFrames

@@ -221,6 +221,7 @@ NewPokedexOrder:
 	dw CLEFABLE
 	dw SOLROCK
 	dw LUNATONE
+	dw GIGALITH
 	dw SQUIRTLE
 	dw WARTORTLE
 	dw BLASTOISE

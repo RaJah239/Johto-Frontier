@@ -1,4 +1,4 @@
-	base_species GROWLITHE_H ; 265
+	base_species GROWLITHE_H ; 266
 	;BST: 350
 	db  60,  75,  45,  55,  65,  50 ; 350 BST
 	evs 0,  1,  0,  0,  0,  0

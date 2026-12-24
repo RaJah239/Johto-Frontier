@@ -219,6 +219,7 @@ FollowerGraphics:
 	dba Follower_clefable
 	dba Follower_solrock
 	dba Follower_lunatone
+	dba Follower_gigalith
 	dba Follower_squirtle
 	dba Follower_wartortle
 	dba Follower_blastoise

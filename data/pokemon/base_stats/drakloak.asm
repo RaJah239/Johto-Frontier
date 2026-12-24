@@ -1,4 +1,4 @@
-	base_species DRAKLOAK ; 317
+	base_species DRAKLOAK ; 318
 
 	db  68,  80,  50, 102,  60,  50 ; 410 BST
 	evs 0, 0, 0, 2, 0, 0

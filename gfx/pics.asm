@@ -1249,3 +1249,8 @@ SECTION "Pics Solosis", ROMX
 SolosisFrontpic:INCBIN "gfx/pokemon/solosis/front.animated.2bpp.lz"
 SolosisBackpic:       INCBIN "gfx/pokemon/solosis/back.2bpp.lz"
 
+
+SECTION "Pics Gigalith", ROMX
+GigalithFrontpic:INCBIN "gfx/pokemon/gigalith/front.animated.2bpp.lz"
+GigalithBackpic:      INCBIN "gfx/pokemon/gigalith/back.2bpp.lz"
+
