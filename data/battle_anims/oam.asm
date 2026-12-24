@@ -1505,6 +1505,14 @@ endr
 	dbsprite  -7,   5, 5, 6, $00, X_FLIP | Y_FLIP
 	dbsprite   5,   5, 6, 6, $00, Y_FLIP
 
+.OAMData_CC48CutExtra:
+	dbsprite  -1,  -3, 4, 0, $00, $0
+	dbsprite  -1,  -2, 2, 0, $00, $0
+	dbsprite  -1,  -1, 0, 0, $00, $0
+	dbsprite  -1,   0, 0, 0, $00, $0
+	dbsprite  -1,   1, 2, 0, $00, $0
+	dbsprite  -1,   2, 4, 0, $00, $0
+
 BattleAnimOAMData2:
 ; entries correspond to BATTLE_ANIM_OAMSET2_* constants (data: BattleAnimOAMData's)
 	table_width 4, BattleAnimOAMData2
@@ -1512,4 +1520,5 @@ BattleAnimOAMData2:
 	battleanimoam $00,  8, BattleAnimOAMData.OAMData_CCE6LightningExtra ; BATTLE_ANIM_OAMSET2_CC_E6_LIGHTNING_EXTRA
 	battleanimoam $00,  4, BattleAnimOAMData.OAMData_CCE8LightningExtra ; BATTLE_ANIM_OAMSET2_CC_E7_LIGHTNING_EXTRA
 	battleanimoam $00,  8, BattleAnimOAMData.OAMData_CCE8LightningExtra ; BATTLE_ANIM_OAMSET2_CC_E8_LIGHTNING_EXTRA
+	battleanimoam $00,  6, BattleAnimOAMData.OAMData_CC48CutExtra ; BATTLE_ANIM_OAMSET2_CC_48_CUT_EXTRA
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS2

@@ -88,4 +88,5 @@ AnimObjGFX:
 	anim_obj_gfx 16, AnimObjPsystrikeGFX
 	anim_obj_gfx 16, AnimObjHornLeechGFX
 	anim_obj_gfx  3, AnimObjLightningExtraGFX
+	anim_obj_gfx  1, AnimObjCutExtraGFX
 	assert_table_length NUM_BATTLE_ANIM_GFX + 1
