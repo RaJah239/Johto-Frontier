@@ -66,6 +66,7 @@ MoveNames::
 	li "Drain Punch"
 	li "Dream Eater"
 	li "Drill Peck"
+	li "Drill Run"
 	li "DynamicPunch"
 	li "Earth Power"
 	li "Earthquake"

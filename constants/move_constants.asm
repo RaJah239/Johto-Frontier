@@ -72,6 +72,7 @@
 	const DRAIN_PUNCH
 	const DREAM_EATER
 	const DRILL_PECK
+	const DRILL_RUN
 	const DYNAMICPUNCH
 	const EARTH_POWER
 	const EARTHQUAKE

@@ -70,6 +70,7 @@ MoveDescriptions::
 	dw DrainPunchDescription
 	dw DreamEaterDescription
 	dw DrillPeckDescription
+	dw DrillRunDescription
 	dw DynamicPunchDescription
 	dw EarthPowerDescription
 	dw EarthquakeDescription
@@ -321,6 +322,7 @@ IronDukesDescription:
 	db   "Hits twice and may"
 	line "flinch target.@"
 
+DrillRunDescription:
 CutDescription:
 StoneEdgeDescription:
 ThroatChopDescription:

@@ -179,6 +179,7 @@
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 | Ground   | Bulldoze     | Physical |   60  | 100% | 15 | 100% chance to drop target's Speed by 1 stage                        |
 | Ground   | Dig          | Physical |   90  | 100% | 15 | User digs underground on turn 1, attacks on turn 2                   |
+| Ground   | Drill Run    | Physical |   80  |  95% | 10 | High critical hit ratio                                              |
 | Ground   | Earth Power  | Special  |   90  | 100% | 15 | 10% chance to drop target's Sp. Def by 1 stage                       |
 | Ground   | Earthquake   | Physical |  100  | 100% | 15 | Double power vs burrowed foes                                        |
 | Ground   | Mud Shot     | Special  |   55  |  95% | 15 | 100% chance to drop target's Speed by 1 stage                        |

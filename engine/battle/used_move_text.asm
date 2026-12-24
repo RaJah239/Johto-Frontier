@@ -80,6 +80,7 @@ MoveTable: ; every move, alphabetically by name
 	dw DRAIN_PUNCH   ; Drain Punch
 	dw DREAM_EATER   ; Dream Eater
 	dw DRILL_PECK    ; Drill Peck
+	dw DRILL_RUN     ; Drill Run
 	dw DYNAMICPUNCH  ; DynamicPunch
 	dw EARTH_POWER   ; Earth Power
 	dw EARTHQUAKE    ; Earthquake
