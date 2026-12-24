@@ -6819,24 +6819,25 @@ BattleAnim_PetalDance:
 	anim_ret
 
 BattleAnim_PsychoCut:
-	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_PINK
-	anim_2gfx BATTLE_ANIM_GFX_SHINE, BATTLE_ANIM_GFX_CUT
+	anim_2gfx BATTLE_ANIM_GFX_LEAF_STORM, BATTLE_ANIM_GFX_WOOD
 	anim_bgeffect BATTLE_BG_EFFECT_ALTERNATE_HUES, $0, $2, $0
 	anim_sound 6, 2, SFX_SUPERSONIC
-	anim_obj BATTLE_ANIM_OBJ_GLIMMER, 44, 96, $0
-	anim_wait 32
+	anim_obj BATTLE_ANIM_OBJ_VORTEX_2, 48, 96, $30
+	anim_wait 64
 	anim_clearobjs
 	anim_sound 0, 1, SFX_CUT
-	anim_obj BATTLE_ANIM_OBJ_CUT_LONG_DOWN_LEFT, 152, 40, $0
+	anim_obj BATTLE_ANIM_OBJ_PSY_CUT, 48, 96, $18
 	anim_wait 20
 	anim_incbgeffect BATTLE_BG_EFFECT_ALTERNATE_HUES
 	anim_sound 0, 1, SFX_PSYCHIC
 	anim_clearobjs
-	anim_call BattleAnim_UserObj_2Row
-	anim_bgeffect BATTLE_BG_EFFECT_NIGHT_SHADE, $0, BG_EFFECT_TARGET, $8
+	anim_battlergfx_1row
+	anim_bgeffect BATTLE_BG_EFFECT_BATTLEROBJ_2ROW, $0, $1, $0
+	anim_bgeffect BATTLE_BG_EFFECT_NIGHT_SHADE, $0, $0, $8
 	anim_wait 64
 	anim_incbgeffect BATTLE_BG_EFFECT_NIGHT_SHADE
 	anim_jump BattleAnim_ShowMon_1
+	anim_ret
 
 BattleAnim_VoltTackle:
 	anim_3gfx BATTLE_ANIM_GFX_LIGHTNING, BATTLE_ANIM_GFX_EXPLOSION, BATTLE_ANIM_GFX_SPEED

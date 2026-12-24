@@ -1555,4 +1555,8 @@ BattleAnimOAMData2:
 	battleanimoam $00,  1, BattleAnimOAMData.OAMData_CC20HornExtra ; BATTLE_ANIM_OAMSET2_CC_20_HORN_EXTRA
 	battleanimoam $00,  4, BattleAnimOAMData.OAMData_03 ; BATTLE_ANIM_OAMSET2_1B
 	battleanimoam $04,  4, BattleAnimOAMData.OAMData_03 ; BATTLE_ANIM_OAMSET2_21
+	battleanimoam $08, 16, BattleAnimOAMData.OAMData_1c ; BATTLE_ANIM_OAMSET2_CC_E9
+	battleanimoam $18, 16, BattleAnimOAMData.OAMData_1c ; BATTLE_ANIM_OAMSET2_CC_EA
+	battleanimoam $28, 16, BattleAnimOAMData.OAMData_1c ; BATTLE_ANIM_OAMSET2_CC_EB
+	battleanimoam $09,  9, BattleAnimOAMData.OAMData_CCCePoisonExtra ; BATTLE_ANIM_OAMSET2_CC_CE
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS2
