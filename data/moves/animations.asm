@@ -6381,3 +6381,25 @@ BattleAnim_IceBall:
 	anim_call BattleAnimSub_Ice
 	anim_wait 32
 	anim_ret
+
+BattleAnim_JumpKick:
+	anim_1gfx BATTLE_ANIM_GFX_HIT
+	anim_if_param_equal $1, .branch_c96f1
+	anim_sound 0, 1, SFX_JUMP_KICK
+	anim_obj BATTLE_ANIM_OBJ_KICK, 112, 72, $0
+	anim_obj BATTLE_ANIM_OBJ_KICK, 100, 60, $0
+	anim_setobj $1, $2
+	anim_setobj $2, $2
+	anim_wait 24
+	anim_sound 0, 1, SFX_DOUBLE_KICK
+	anim_obj BATTLE_ANIM_OBJ_HIT, 136, 48, $0
+	anim_wait 16
+	anim_ret
+
+
+.branch_c96f1
+	anim_wait 8
+	anim_sound 0, 0, SFX_DOUBLE_KICK
+	anim_obj BATTLE_ANIM_OBJ_HIT, 44, 88, $0
+	anim_wait 16
+	anim_ret

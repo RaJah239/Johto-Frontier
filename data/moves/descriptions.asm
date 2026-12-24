@@ -131,6 +131,7 @@ MoveDescriptions::
 	dw IronBashDescription
 	dw IronDukesDescription
 	dw IronHeadDescription
+	dw JumpKickDescription
 	dw KarateChopDescription
 	dw KingsShieldDescription
 	dw KnockOffDescription
@@ -681,6 +682,7 @@ AmnesiaDescription:
 	line "user's SPCL.DEF.@"
 
 DiveBombDescription:
+JumpKickDescription:
 HiJumpKickDescription:
 	db   "May miss and hurt"
 	line "the user.@"

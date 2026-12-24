@@ -129,6 +129,7 @@ BattleAnimations::
 	dba BattleAnim_IronBash
 	dba BattleAnim_IronDukes
 	dba BattleAnim_IronHead
+	dba BattleAnim_JumpKick
 	dba BattleAnim_KarateChop
 	dba BattleAnim_KingsShield
 	dba BattleAnim_KnockOff

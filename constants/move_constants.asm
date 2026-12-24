@@ -133,6 +133,7 @@
 	const IRON_BASH
 	const IRON_DUKES
 	const IRON_HEAD
+	const JUMP_KICK
 	const KARATE_CHOP
 	const KINGS_SHIELD
 	const KNOCK_OFF

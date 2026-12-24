@@ -88,6 +88,7 @@
 | Fighting | Dynamic Punch| Physical |  100  |  50% |  5 | An attack that always confuses                                       |
 | Fighting | Focus Blast  | Special  |  120  |  70% | 10 | 30% chance to drop target's Sp. Def by 1 stage                       |
 | Fighting | Hi-Jump Kick | Physical |  120  |  95% | 10 | User takes damage if it misses                                       |
+| Fighting | Jump Kick    | Physical |  100  |  95% | 10 | User takes damage if it misses                                       |
 | Fighting | Karate Chop  | Physical |   50  | 100% | 25 | High critical hit ratio                                              |
 | Fighting | Low Kick     | Physical |   50  | 100% | 20 | 10% chance to flinch the target                                      |
 | Fighting | Mach Punch   | Physical |   40  | 100% | 20 | Priority attack - usually goes first                                 |

@@ -127,6 +127,7 @@ MoveNames::
 	li "Iron Bash"
 	li "Iron Dukes"
 	li "Iron Head"
+	li "Jump Kick"
 	li "Karate Chop"
 	li "King's Shield"
 	li "Knock Off"

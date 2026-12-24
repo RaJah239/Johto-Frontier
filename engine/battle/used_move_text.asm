@@ -141,6 +141,7 @@ MoveTable: ; every move, alphabetically by name
 	dw IRON_BASH     ; Iron Bash
 	dw IRON_DUKES    ; Iron Dukes
 	dw IRON_HEAD     ; Iron Head
+	dw JUMP_KICK     ; Jump Kick
 	dw KARATE_CHOP   ; Karate Chop
 	dw KINGS_SHIELD  ; King's Shield
 	dw KNOCK_OFF     ; Knock Off
