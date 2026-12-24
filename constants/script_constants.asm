@@ -71,7 +71,6 @@ DEF STRING_BUFFER_LENGTH EQU 19
 	const VAR_CALLERID         ; 17
 	const VAR_BLUECARDBALANCE  ; 18
 	const VAR_BUENASPASSWORD   ; 19
-	const VAR_BATTLEPOINTS     ; 1b
 	const VAR_KENJI_BREAK      ; 1a
 	const VAR_ITEM_POCKET      ; 1b
 	const VAR_BALL_POCKET      ; 1c

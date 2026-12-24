@@ -2940,8 +2940,6 @@ wChartScrollDelay:: db
 
 wMemberCard:: db
 
-wBattlePoints:: db
-
 wAbilityPageMode:: db
 
 ; low bytes of a mon's stats before a level-up (SaveLevelUpOldStats)

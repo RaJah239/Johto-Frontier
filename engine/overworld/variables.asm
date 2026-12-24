@@ -63,7 +63,6 @@ _GetVarAction::
 	dwb wCurCaller,                     RETVAR_ADDR_DE
 	dwb wBlueCardBalance,               RETVAR_ADDR_DE
 	dwb wBuenasPassword,                RETVAR_ADDR_DE
-	dwb wBattlePoints,                  RETVAR_ADDR_DE
 	dwb NULL,                           RETVAR_STRBUF2
 	dwb wNumItems,                      RETVAR_ADDR_DE
 	dwb wNumBalls,                      RETVAR_ADDR_DE
