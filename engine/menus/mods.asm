@@ -1221,6 +1221,7 @@ ModNames:
 	li "Pickup Loot"
 	li "Dex Lock"
 	li "Tree Shaker"
+	li "Rock Breaker"
 	assert_list_length NUM_MODS
 
 ModDescriptions:
@@ -1247,6 +1248,8 @@ ModDescriptions:
 	next "KO; run the rest.@"
 	db   "Headbutted trees"
 	next "all hold #mon.@"
+	db   "Smashed rocks"
+	next "all hold #mon.@"
 
 ModConflicts:
 ; MOD_* order: the mod unequipped when this one is equipped (-1: none)
@@ -1261,6 +1264,7 @@ ModConflicts:
 	db -1           ; MOD_PICKUP_LOOT
 	db -1           ; MOD_DEX_LOCK
 	db -1           ; MOD_TREE_SHAKER
+	db -1           ; MOD_ROCK_BREAKER
 	assert @ - ModConflicts == NUM_MODS
 
 ModsLabelGFX:

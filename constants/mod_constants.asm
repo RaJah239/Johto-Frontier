@@ -12,6 +12,7 @@
 	const MOD_PICKUP_LOOT   ; 10% chance for bonus loot after wild KO (_TryPickupLoot)
 	const MOD_DEX_LOCK      ; auto-KO last wild KO'd species, else auto-run (AutoWild_BattleStart)
 	const MOD_TREE_SHAKER   ; every headbutted tree in a tree area holds a mon (TreeMonEncounter)
+	const MOD_ROCK_BREAKER  ; every smashed rock in a rock area holds a mon (RockMonEncounter)
 DEF NUM_MODS EQU const_value
 
 DEF MOD_BYTES EQU 4 ; wModsOwned: a bit per mod

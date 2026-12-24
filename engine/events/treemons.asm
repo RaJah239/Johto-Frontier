@@ -47,11 +47,17 @@ RockMonEncounter:
 	call GetRockMons
 	ret nc
 
+	; Rock Breaker mod: every rock holds a mon
+	ld a, MOD_ROCK_BREAKER
+	newfarcall CheckMod
+	jr nz, .smash
+
 	ld a, 100
 	call RandomRange
 	cp ROCKSMASH_ENCOUNTER_CHANCE
 	ret nc
 
+.smash
 	jmp SelectTreeMon
 
 GetTreeMonSet:

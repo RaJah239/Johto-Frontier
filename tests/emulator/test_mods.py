@@ -26,6 +26,7 @@ MOD_ANGLER_PRO = 7
 MOD_PICKUP_LOOT = 8
 MOD_DEX_LOCK = 9
 MOD_TREE_SHAKER = 10
+MOD_ROCK_BREAKER = 11
 SCREEN_WIDTH = 20
 SCREEN_HEIGHT = 18
 START_MENU_COL1_CURSOR_X = 1
@@ -289,6 +290,7 @@ MOD_ICONS = (
     ("pickup_loot", ((30, 24, 10), (20, 12, 4))),    # MOD_PICKUP_LOOT
     ("dex_lock", ((28, 24, 14), (26, 6, 8))),        # MOD_DEX_LOCK
     ("tree_shaker", ((12, 26, 8), (20, 12, 4))),     # MOD_TREE_SHAKER
+    ("rock_breaker", ((22, 20, 16), (12, 10, 8))),   # MOD_ROCK_BREAKER
 )
 PAL_MODS_SLOT1 = 1
 
@@ -408,6 +410,15 @@ def test_tree_shaker_slot_icon(town_state):
         own_mods(game, 1 << MOD_TREE_SHAKER)
         game.write("wModSlots", bytes((0, 0, MOD_TREE_SHAKER + 1)))
         check_slot_icons(game, (None, None, MOD_TREE_SHAKER))
+
+
+def test_rock_breaker_slot_icon(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game, 1 << MOD_ROCK_BREAKER)
+        game.write("wModSlots", bytes((MOD_ROCK_BREAKER + 1, 0, 0)))
+        check_slot_icons(game, (MOD_ROCK_BREAKER, None, None))
 
 
 def check_slot_icons(game, slots):
@@ -960,6 +971,54 @@ def test_tree_shaker_needs_a_tree_area(town_state):
                  "wModSlots": bytes((MOD_TREE_SHAKER + 1, 0, 0, 0))}
         for _ in range(5):
             assert game.call("TreeMonEncounter", writes=state, reads=[("wScriptVar", 1)])["wScriptVar"][0] == 0
+
+
+def rock_maps(game):
+    """[(group, number)] of every RockMonMaps entry."""
+    bank, p = game.symbol("RockMonMaps")
+    out = []
+    while game.gb.memory[bank, p] != 0xFF:
+        out.append((game.gb.memory[bank, p], game.gb.memory[bank, p + 1]))
+        p += 3
+    return out
+
+
+@pytest.mark.parametrize("slots, always", [
+    ((0, 0, 0, 0), False),
+    ((MOD_TREE_SHAKER + 1, 0, 0, 0), False),
+    ((MOD_ROCK_BREAKER + 1, 0, 0, 0), True),
+    ((0, 0, 0, MOD_ROCK_BREAKER + 1), True),
+], ids=["unequipped", "other_mod", "slot1", "slot4"])
+def test_rock_breaker_every_rock_battles(town_state, slots, always):
+    with Game() as game:
+        game.load_state(town_state)
+        own_mods(game, (1 << MOD_ROCK_BREAKER) | (1 << MOD_TREE_SHAKER))
+        group, number = rock_maps(game)[0]
+        state = {"wMapGroup": [group], "wMapNumber": [number], "wModSlots": bytes(slots)}
+        hits = 0
+        for _ in range(40):
+            regs = game.call("RockMonEncounter", writes=state,
+                             reads=[("wTempWildMonSpecies", 1), ("wCurPartyLevel", 1)])
+            if regs["wTempWildMonSpecies"][0]:
+                hits += 1
+                assert regs["carry"] and regs["wCurPartyLevel"][0]
+        if always:
+            assert hits == 40
+        else:
+            assert 0 < hits < 40
+
+
+def test_rock_breaker_needs_a_rock_area(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        own_mods(game, 1 << MOD_ROCK_BREAKER)
+        mapped = set(rock_maps(game))
+        group, number = next((g, n) for g in range(1, 30) for n in range(1, 30) if (g, n) not in mapped)
+        state = {"wMapGroup": [group], "wMapNumber": [number],
+                 "wModSlots": bytes((MOD_ROCK_BREAKER + 1, 0, 0, 0))}
+        for _ in range(5):
+            regs = game.call("RockMonEncounter", writes=state, reads=[("wTempWildMonSpecies", 1)])
+            assert regs["wTempWildMonSpecies"][0] == 0 and not regs["carry"]
 
 
 ANTIDOTE = 0x0B  # held item not in PickupLootItems
