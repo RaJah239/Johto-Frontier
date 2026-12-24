@@ -106,6 +106,7 @@ MoveNames::
 	li "Growth"
 	li "Gunk Shot"
 	li "Gust"
+	li "Hammer Arm"
 	li "Harden"
 	li "Haze"
 	li "Headbutt"

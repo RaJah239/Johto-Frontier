@@ -123,6 +123,7 @@ Moves::
 	move GROWTH,       EFFECT_GROWTH,              0, NORMAL,        STATUS,   100, 20,   0
 	move GUNK_SHOT,    EFFECT_POISON_HIT,        120, POISON,        PHYSICAL,  85, 10,  20
 	move GUST,         EFFECT_GUST,               40, FLYING,        SPECIAL,  100, 30,   0
+	move HAMMER_ARM,   EFFECT_SELF_SPEED_DOWN_HIT, 100, FIGHTING,    PHYSICAL,  90, 10, 100
 	move HARDEN,       EFFECT_DEFENSE_UP,          0, NORMAL,        STATUS,   100, 30,   0
 	move HAZE,         EFFECT_RESET_STATS,         0, ICE,           STATUS,   100, 30,   0
 	move HEADBUTT,     EFFECT_FLINCH_HIT,         70, NORMAL,        PHYSICAL, 100, 15,  30

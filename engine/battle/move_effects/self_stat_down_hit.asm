@@ -1,3 +1,8 @@
+BattleCommand_SelfSpeedDownHit:
+; After a hit, lower the user's Speed (Hammer Arm, Ice Hammer).
+	ld a, SPEED
+	jr LowerUserStatIfHit
+
 BattleCommand_SelfSpAtkDown2Hit:
 ; After a hit, sharply lower the user's Sp. Atk (Overheat, Leaf Storm, Draco
 ; Meteor).

@@ -108,6 +108,7 @@ BattleAnimations::
 	dba BattleAnim_Growth
 	dba BattleAnim_GunkShot
 	dba BattleAnim_Gust
+	dba BattleAnim_HammerArm
 	dba BattleAnim_Harden
 	dba BattleAnim_Haze
 	dba BattleAnim_Headbutt

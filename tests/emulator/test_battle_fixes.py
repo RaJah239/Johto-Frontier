@@ -292,9 +292,10 @@ def test_ai_respects_a_slower_players_avalanche(battle):
 
 
 @pytest.mark.parametrize("effect, boosted", [
-    ("EFFECT_BURN_HIT", True), ("EFFECT_AVALANCHE", False), ("EFFECT_THIEF", False), ("EFFECT_KNOCK_OFF", False)])
+    ("EFFECT_BURN_HIT", True), ("EFFECT_AVALANCHE", False), ("EFFECT_THIEF", False), ("EFFECT_KNOCK_OFF", False),
+    ("EFFECT_SELF_SPEED_DOWN_HIT", False)])
 def test_sheer_force_boosts_only_secondary_effects(battle, effect, boosted):
-    # Revenge has a 100% chance but nothing to give up
+    # Revenge and Hammer Arm have a 100% chance but nothing to give up
     give_ability(battle, "SheerForcePokemon", PLAIN)
     battle.write("hBattleTurn", b"\0")
     bank, address = battle.symbol("wPlayerMoveStruct")

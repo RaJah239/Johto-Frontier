@@ -112,6 +112,7 @@
 	const GROWTH
 	const GUNK_SHOT
 	const GUST
+	const HAMMER_ARM
 	const HARDEN
 	const HAZE
 	const HEADBUTT

@@ -131,6 +131,15 @@ def test_self_sp_atk_drop_hits_sharply_lower_their_user(town_state, move):
         assert hp(game, "wEnemyMonHP") < foe
         assert game.read("wPlayerSAtkLevel")[0] == BASE_STAT_LEVEL - 2
 
+@pytest.mark.parametrize("move", moves_with_effect("EFFECT_SELF_SPEED_DOWN_HIT"))
+def test_self_speed_drop_hits_lower_their_user(town_state, move):
+    with Game() as game:
+        begin(game, town_state, moves=(move,))
+        foe = hp(game, "wEnemyMonHP")
+        take_turn(game)
+        assert hp(game, "wEnemyMonHP") < foe
+        assert game.read("wPlayerSpdLevel")[0] == BASE_STAT_LEVEL - 1
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

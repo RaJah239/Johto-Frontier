@@ -110,6 +110,7 @@ MoveDescriptions::
 	dw GrowthDescription
 	dw GunkShotDescription
 	dw GustDescription
+	dw HammerArmDescription
 	dw HardenDescription
 	dw HazeDescription
 	dw HeadbuttDescription
@@ -1142,3 +1143,7 @@ DracoMeteorDescription:
 OverheatDescription:
 	db   "Sharply lowers the"
 	line "user's Spcl.Atk.@"
+
+HammerArmDescription:
+	db   "Lowers the user's"
+	line "Speed after use.@"

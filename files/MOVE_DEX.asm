@@ -92,6 +92,7 @@
 | Fighting | Drain Punch  | Physical |   75  | 100% | 15 | User recovers 50% of the damage dealt                                |
 | Fighting | Dynamic Punch| Physical |  100  |  50% |  5 | An attack that always confuses                                       |
 | Fighting | Focus Blast  | Special  |  120  |  70% | 10 | 30% chance to drop target's Sp. Def by 1 stage                       |
+| Fighting | Hammer Arm   | Physical |  100  |  90% | 10 | Lowers user's Speed by 1 stage                                       |
 | Fighting | Hi-Jump Kick | Physical |  120  |  95% | 10 | User takes damage if it misses                                       |
 | Fighting | Jump Kick    | Physical |  100  |  95% | 10 | User takes damage if it misses                                       |
 | Fighting | Karate Chop  | Physical |   50  | 100% | 25 | High critical hit ratio                                              |

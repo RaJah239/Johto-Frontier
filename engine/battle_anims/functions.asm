@@ -111,6 +111,7 @@ DoBattleAnimFrame:
 	dw BattleAnimFunc_Drill
 	dw BattleAnimFunc_RadialMoveOut_Fast
 	dw BattleAnimFunc_Overheat
+	dw BattleAnimFunc_HammerArm
 	assert_table_length NUM_BATTLE_ANIM_FUNCS
 
 BattleAnimFunc_Null:
@@ -4418,3 +4419,38 @@ BattleAnimFunc_Overheat:
 	add hl, bc
 	ld a, [hl]
 	jmp BattleAnim_StepCircle
+
+BattleAnimFunc_HammerArm:
+; Swings object down along a sine arc for 16 frames, then holds it there. Obj Param: unused
+	call BattleAnim_AnonJumptable
+
+	dw .zero
+	dw .one
+	dw .done
+
+.zero
+	call BattleAnim_IncAnonJumptableIndex
+	ld hl, BATTLEANIMSTRUCT_VAR1
+	add hl, bc
+	ld [hl], $30
+	inc hl
+	ld [hl], $48
+.one
+	ld hl, BATTLEANIMSTRUCT_VAR1
+	add hl, bc
+	ld a, [hli]
+	ld d, [hl]
+	call BattleAnim_Sine
+	ld hl, BATTLEANIMSTRUCT_YOFFSET
+	add hl, bc
+	ld [hl], a
+	ld hl, BATTLEANIMSTRUCT_VAR1
+	add hl, bc
+	inc [hl]
+	ld a, [hl]
+	and $3f
+	ret nz
+	jmp BattleAnim_IncAnonJumptableIndex
+
+.done
+	ret

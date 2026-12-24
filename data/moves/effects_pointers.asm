@@ -166,4 +166,5 @@ MoveEffectsPointers:
 	dw BellyDrumEffect
 	dw Superpower
 	dw SelfSpAtkDown2Hit
+	dw SelfSpeedDownHit
 	assert_table_length NUM_MOVE_EFFECTS

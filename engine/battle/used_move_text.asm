@@ -120,6 +120,7 @@ MoveTable: ; every move, alphabetically by name
 	dw GROWTH        ; Growth
 	dw GUNK_SHOT     ; Gunk Shot
 	dw GUST          ; Gust
+	dw HAMMER_ARM    ; Hammer Arm
 	dw HARDEN        ; Harden
 	dw HAZE          ; Haze
 	dw HEADBUTT      ; Headbutt
