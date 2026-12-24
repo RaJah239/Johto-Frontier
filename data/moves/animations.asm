@@ -7376,3 +7376,44 @@ BattleAnim_Snatch:
 	anim_incbgeffect BATTLE_BG_EFFECT_SNATCH
 	anim_wait 16
 	anim_jump BattleAnim_ShowMon_0
+
+BattleAnim_FlipTurn:
+	anim_setobjpal PAL_BATTLE_OB_BLUE, PAL_BTLCUSTOM_BUBBLE
+	anim_4gfx BATTLE_ANIM_GFX_HIT_2, BATTLE_ANIM_GFX_AQUA_JET, BATTLE_ANIM_GFX_BUBBLE, BATTLE_ANIM_GFX_SPEED
+	anim_sound 0, 0, SFX_MENU
+	anim_bgeffect BATTLE_BG_EFFECT_HIDE_MON, $0, $1, $0
+	anim_call BattleAnimSub_SpeedLines
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_BUBBLE
+	anim_sound 0, 1, SFX_SURF
+	anim_wait 1
+	anim_obj BATTLE_ANIM_OBJ_AQUA_JET, 72, 89, $0
+	anim_obj BATTLE_ANIM_OBJ_AQUA_JET_BUBBLE, 72, 89, $d0
+	anim_obj BATTLE_ANIM_OBJ_AQUA_JET_BUBBLE, 72, 89, $50
+	anim_wait 6
+	anim_obj BATTLE_ANIM_OBJ_AQUA_JET, 92, 78, $0
+	anim_obj BATTLE_ANIM_OBJ_AQUA_JET_BUBBLE, 92, 78, $d0
+	anim_obj BATTLE_ANIM_OBJ_AQUA_JET_BUBBLE, 92, 78, $50
+	anim_wait 6
+	anim_obj BATTLE_ANIM_OBJ_AQUA_JET, 112, 67, $0
+	anim_obj BATTLE_ANIM_OBJ_AQUA_JET_BUBBLE, 112, 67, $d0
+	anim_obj BATTLE_ANIM_OBJ_AQUA_JET_BUBBLE, 112, 67, $50
+	anim_wait 6
+	anim_sound 0, 1, SFX_DOUBLE_KICK
+	anim_obj BATTLE_ANIM_OBJ_AQUA_JET, 132, 56, $0
+	anim_obj BATTLE_ANIM_OBJ_HIT_2_YFIX, 136, 56, $0
+	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 140, 56, $d0
+	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 140, 56, $50
+	anim_wait 12
+	anim_clearobjs
+	anim_wait 1
+	anim_1gfx BATTLE_ANIM_GFX_U_TURN
+	anim_wait 1
+	anim_sound 0, 0, SFX_RETURN
+	anim_obj BATTLE_ANIM_OBJ_BLUR_VERTICAL_UP, 132, 30, $30
+	anim_wait 32
+	anim_clearobjs
+	anim_obj BATTLE_ANIM_OBJ_BLUR_VERTICAL_DOWN, 48, 0, $10
+	anim_wait 16
+	anim_clearobjs
+	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, $1, $0
+	anim_ret

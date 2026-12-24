@@ -762,6 +762,16 @@ def test_a_slow_pivot_must_live_the_players_recharge_move_too(lab, move, hp, liv
     assert lab.carry() == lives
 
 
+@pytest.mark.parametrize("pivot", ["U_TURN", "FLIP_TURN"])
+@pytest.mark.parametrize("hp, lives", [(0.05, False), (1, True)])
+def test_the_sim_plays_every_pivot_move(lab, pivot, hp, lives):
+    lab.silence()
+    lab.setup([mon("SALAMENCE", "TACKLE")], [mon("SNORLAX", pivot, hp=hp)])
+    lab.run("MSim_SetupActive")
+    lab.run("MSim_SlowPivot")
+    assert lab.carry() == lives
+
+
 FIGHTS = {
     "attack": ([mon("SNORLAX", "TACKLE", "EARTHQUAKE", "REST", "CURSE")], [mon("MACHAMP", "CLOSE_COMBAT", "EARTHQUAKE", "TOXIC")]),
     "status": ([mon("MILOTIC", "SURF", "RECOVER", "ICE_BEAM")], [mon("SNORLAX", "TOXIC", "REST", "TACKLE")]),

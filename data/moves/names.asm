@@ -94,6 +94,7 @@ MoveNames::
 	li "Flamethrower"
 	li "Flare Blitz"
 	li "Flash Cannon"
+	li "Flip Turn"
 	li "Fly"
 	li "Focus Blast"
 	li "Focus Energy"

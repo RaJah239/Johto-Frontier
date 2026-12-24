@@ -100,6 +100,7 @@
 	const FLAMETHROWER
 	const FLARE_BLITZ
 	const FLASH_CANNON
+	const FLIP_TURN
 	const FLY
 	const FOCUS_BLAST
 	const FOCUS_ENERGY

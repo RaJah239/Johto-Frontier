@@ -98,6 +98,7 @@ MoveDescriptions::
 	dw FlamethrowerDescription
 	dw FlareBlitzDescription
 	dw FlashCannonDescription
+	dw FlipTurnDescription
 	dw FlyDescription
 	dw FocusBlastDescription
 	dw FocusEnergyDescription
@@ -342,6 +343,7 @@ TrickRoomDescription:
 	line "order for 5 turns.@"
 
 VoltSwitchDescription:
+FlipTurnDescription:
 UTurnDescription:
 	db   "Attacks, then swap"
 	line "out if possible.@"

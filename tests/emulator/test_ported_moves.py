@@ -230,7 +230,7 @@ def test_pay_day_money_is_picked_up_after_winning(town_state, amulet):
         money = int.from_bytes(game.read("wMoney", 3), "big")
         coins = 2 * game.read("wBattleMonLevel")[0]
         game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
-        game.press("a", MENU_PRESS_FRAMES, 30)
+        game.until(lambda: game.read("wPayDayMoney", 3) != bytes(3), limit=3000, button="a")  # Pay Day
         game.until(lambda: game.read("wBattleMode") == b"\x00", limit=6000, button="b")
         assert int.from_bytes(game.read("wMoney", 3), "big") == money + coins * (1 + amulet)
 
@@ -248,6 +248,17 @@ def test_snatch_steals_self_moves(town_state, foe_move, faster, mine, theirs):
         take_turn(game)
         assert game.read("wPlayerAtkLevel")[0] == BASE_STAT_LEVEL + mine
         assert game.read("wEnemyAtkLevel")[0] == BASE_STAT_LEVEL + theirs
+
+def test_flip_turn_hits(town_state):
+    with Game() as game:
+        begin(game, town_state, moves=("FLIP_TURN",))
+        game.write("wPlayerAccLevel", bytes((13,)))  # it can't miss
+        foe = hp(game, "wEnemyMonHP")
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)
+        # (as U-turn: no other mon to switch to, so no menu to wait for)
+        game.until(lambda: hp(game, "wEnemyMonHP") < foe, limit=3000, button="a")
+        assert game.read("wBattleMode") == b"\x01"
 
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
@@ -303,6 +314,7 @@ def test_animation_draws_its_extra_sheet(town_state, move, gfx):
     with Game() as game:
         begin(game, town_state, moves=(move,))
         game.write("wOptions", bytes((game.read("wOptions")[0] & 0x7F,)))  # battle scene on
+        game.write("wPlayerAccLevel", bytes((13,)))  # it can't miss (no animation)
         game.hits.discard("BattleMenu")
         game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
         game.press("a", MENU_PRESS_FRAMES, 2)

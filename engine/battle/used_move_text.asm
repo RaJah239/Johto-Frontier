@@ -108,6 +108,7 @@ MoveTable: ; every move, alphabetically by name
 	dw FLAMETHROWER  ; Flamethrower
 	dw FLARE_BLITZ   ; Flare Blitz
 	dw FLASH_CANNON  ; Flash Cannon
+	dw FLIP_TURN     ; Flip Turn
 	dw FLY           ; Fly
 	dw FOCUS_BLAST   ; Focus Blast
 	dw FOCUS_ENERGY  ; Focus Energy

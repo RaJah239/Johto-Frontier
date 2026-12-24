@@ -96,6 +96,7 @@ BattleAnimations::
 	dba BattleAnim_Flamethrower
 	dba BattleAnim_FlareBlitz
 	dba BattleAnim_FlashCannon
+	dba BattleAnim_FlipTurn
 	dba BattleAnim_Fly
 	dba BattleAnim_FocusBlast
 	dba BattleAnim_FocusEnergy
