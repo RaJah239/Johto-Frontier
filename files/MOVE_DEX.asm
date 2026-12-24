@@ -371,6 +371,7 @@
 | Water    | Scald        | Special  |   80  | 100% | 15 | 30% chance to burn the target                                        |
 | Water    | Surf         | Special  |   95  | 100% | 15 | No addional effect                                                   |
 | Water    | Water Gun    | Special  |   40  | 100% | 30 | 10% chance to raise user's Sp. Atk by 1 stage                        |
+| Water    | Water Pulse  | Special  |   60  | 100% | 20 | 20% chance to confuse the target                                     |
 | Water    | Waterfall    | Physical |   85  | 100% | 15 | 20% chance to make the target flinch                                 |
 | Water    | Whirlpool    | Special  |   40  |  95% | 20 | Traps target for 4-5 turns                                           |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+

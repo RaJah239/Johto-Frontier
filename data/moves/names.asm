@@ -276,6 +276,7 @@ MoveNames::
 	li "Vine Whip"
 	li "Volt Switch"
 	li "Water Gun"
+	li "Water Pulse"
 	li "Waterfall"
 	li "Whirlpool"
 	li "Whirlwind"

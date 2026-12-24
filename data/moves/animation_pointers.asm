@@ -278,6 +278,7 @@ BattleAnimations::
 	dba BattleAnim_VineWhip
 	dba BattleAnim_VoltSwitch
 	dba BattleAnim_WaterGun
+	dba BattleAnim_WaterPulse
 	dba BattleAnim_Waterfall
 	dba BattleAnim_Whirlpool
 	dba BattleAnim_Whirlwind

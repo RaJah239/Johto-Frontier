@@ -281,6 +281,7 @@ MoveDescriptions::
 	dw VoltSwitchDescription
 	dw WaterGunDescription
 	dw WaterfallDescription
+	dw WaterPulseDescription
 	dw WhirlpoolDescription
 	dw WhirlwindDescription
 	dw WildChargeDescription
@@ -461,6 +462,7 @@ BlizzardDescription:
 
 DizzyPunchDescription:
 RockClimbDescription:
+WaterPulseDescription:
 SupersonicDescription:
 ConfusionDescription:
 SignalBeamDescription:

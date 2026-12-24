@@ -282,6 +282,7 @@
 	const VINE_WHIP
 	const VOLT_SWITCH
 	const WATER_GUN
+	const WATER_PULSE
 	const WATERFALL
 	const WHIRLPOOL
 	const WHIRLWIND
