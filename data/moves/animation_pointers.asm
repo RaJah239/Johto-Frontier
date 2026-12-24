@@ -36,6 +36,7 @@ BattleAnimations::
 	dba BattleAnim_BulletPunch
 	dba BattleAnim_CalmMind
 	dba BattleAnim_Charm
+	dba BattleAnim_Clamp
 	dba BattleAnim_CloseCombat
 	dba BattleAnim_ConfuseRay
 	dba BattleAnim_Confusion

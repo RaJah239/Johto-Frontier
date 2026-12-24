@@ -5799,6 +5799,7 @@ BattleCommand_TrapTarget:
 
 .Traps:
 	dw WRAP,      WrappedByText     ; 'was WRAPPED by'
+	dw CLAMP,     ClampedByText     ; 'was CLAMPED by'
 	dw FIRE_SPIN, FireSpinTrapText  ; 'was trapped!'
 	dw WHIRLPOOL, WhirlpoolTrapText ; 'was trapped!'
 	dw SAND_TOMB, SandTombTrapText  ; 'was trapped!'

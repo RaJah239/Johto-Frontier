@@ -38,6 +38,7 @@ MoveDescriptions::
 	dw BulletPunchDescription
 	dw CalmMindDescription
 	dw CharmDescription
+	dw ClampDescription
 	dw CloseCombatDescription
 	dw ConfuseRayDescription
 	dw ConfusionDescription
@@ -393,6 +394,7 @@ DoubleTeamDescription:
 	db   "Increases evasion"
 	line "by 1 stage.@"
 
+ClampDescription:
 FireSpinDescription:
 SandTombDescription:
 WhirlpoolDescription:

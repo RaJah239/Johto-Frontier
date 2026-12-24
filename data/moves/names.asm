@@ -34,6 +34,7 @@ MoveNames::
 	li "Bullet Punch"
 	li "Calm Mind"
 	li "Charm"
+	li "Clamp"
 	li "Close Combat"
 	li "Confuse Ray"
 	li "Confusion"

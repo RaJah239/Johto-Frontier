@@ -40,6 +40,7 @@
 	const BULLET_PUNCH
 	const CALM_MIND
 	const CHARM
+	const CLAMP
 	const CLOSE_COMBAT
 	const CONFUSE_RAY
 	const CONFUSION

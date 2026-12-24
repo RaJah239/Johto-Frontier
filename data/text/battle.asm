@@ -643,6 +643,12 @@ WrappedByText:
 	cont "<USER>!"
 	prompt
 
+ClampedByText:
+	text "<TARGET>"
+	line "was CLAMPED by"
+	cont "<USER>!"
+	prompt
+
 HungOnText:
 	text "<TARGET>"
 	line "hung on with"

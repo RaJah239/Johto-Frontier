@@ -48,6 +48,7 @@ MoveTable: ; every move, alphabetically by name
 	dw BULLET_PUNCH  ; Bullet Punch
 	dw CALM_MIND     ; Calm Mind
 	dw CHARM         ; Charm
+	dw CLAMP         ; Clamp
 	dw CLOSE_COMBAT  ; Close Combat
 	dw CONFUSE_RAY   ; Confuse Ray
 	dw CONFUSION     ; Confusion
