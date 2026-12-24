@@ -249,6 +249,7 @@ Moves::
 	move SOLARBEAM,    EFFECT_SOLARBEAM,         140, GRASS,         SPECIAL,  100, 10,  10
 	move SPARK,        EFFECT_PARALYZE_HIT,       65, ELECTRIC,      PHYSICAL, 100, 20,  30
 	move SPIDER_WEB,   EFFECT_MEAN_LOOK,           0, BUG,           STATUS,   100, 10,   0
+	move SPIKE_CANNON, EFFECT_MULTI_HIT,          20, NORMAL,        PHYSICAL, 100, 15,   0
 	move SPIKES,       EFFECT_SPIKES,              0, GROUND,        STATUS,   100, 20,   0
 	move SPITE,        EFFECT_SPITE,               0, GHOST,         STATUS,   100,  5,   0
 	move SPLASH,       EFFECT_SPLASH,              0, NORMAL,        STATUS,   100, 30,   0

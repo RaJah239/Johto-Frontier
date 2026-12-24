@@ -238,6 +238,7 @@
 	const SOLARBEAM
 	const SPARK
 	const SPIDER_WEB
+	const SPIKE_CANNON
 	const SPIKES
 	const SPITE
 	const SPLASH

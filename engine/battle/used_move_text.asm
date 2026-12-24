@@ -246,6 +246,7 @@ MoveTable: ; every move, alphabetically by name
 	dw SOLARBEAM     ; Solarbeam
 	dw SPARK         ; Spark
 	dw SPIDER_WEB    ; Spider Web
+	dw SPIKE_CANNON  ; Spike Cannon
 	dw SPIKES        ; Spikes
 	dw SPITE         ; Spite
 	dw SPLASH        ; Splash

@@ -234,6 +234,7 @@ BattleAnimations::
 	dba BattleAnim_Solarbeam
 	dba BattleAnim_Spark
 	dba BattleAnim_SpiderWeb
+	dba BattleAnim_SpikeCannon
 	dba BattleAnim_Spikes
 	dba BattleAnim_Spite
 	dba BattleAnim_Splash

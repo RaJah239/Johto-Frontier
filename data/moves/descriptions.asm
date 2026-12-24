@@ -237,6 +237,7 @@ MoveDescriptions::
 	dw SparkDescription
 	dw SpiderWebDescription
 	dw SpikesDescription
+	dw SpikeCannonDescription
 	dw SpiteDescription
 	dw SplashDescription
 	dw SporeDescription
@@ -1076,3 +1077,7 @@ MetalSoundDescription:
 PollenPuffDescription:
 	db   "Attacks with"
 	line "explosive pollen.@"
+
+SpikeCannonDescription:
+	db   "Fires spikes to"
+	line "hit 2-5 times.@"

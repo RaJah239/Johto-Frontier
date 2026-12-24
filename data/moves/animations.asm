@@ -6609,3 +6609,22 @@ BattleAnim_RockClimb:
 	anim_obj BATTLE_ANIM_OBJ_ROCK_SMASH, 136, 24, $e8
 	anim_wait 8
 	anim_ret
+
+BattleAnim_SpikeCannon:
+	anim_2gfx BATTLE_ANIM_GFX_HORN, BATTLE_ANIM_GFX_HIT
+.loop
+	anim_obj BATTLE_ANIM_OBJ_NEEDLE, 64, 92, $18
+	anim_wait 8
+	anim_obj BATTLE_ANIM_OBJ_NEEDLE, 56, 84, $18
+	anim_sound 0, 1, SFX_POISON_STING
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL, 136, 56, $0
+	anim_wait 8
+	anim_obj BATTLE_ANIM_OBJ_NEEDLE, 52, 88, $18
+	anim_sound 0, 1, SFX_POISON_STING
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL, 128, 48, $0
+	anim_wait 8
+	anim_sound 0, 1, SFX_POISON_STING
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL, 132, 52, $0
+	anim_loop 3, .loop
+	anim_wait 16
+	anim_ret

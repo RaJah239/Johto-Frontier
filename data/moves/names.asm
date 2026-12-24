@@ -232,6 +232,7 @@ MoveNames::
 	li "Solarbeam"
 	li "Spark"
 	li "Spider Web"
+	li "Spike Cannon"
 	li "Spikes"
 	li "Spite"
 	li "Splash"

@@ -17,6 +17,7 @@ NonContactMoves:
 	dw SAND_TOMB
 	dw SEED_BOMB
 	dw SKY_ATTACK
+	dw SPIKE_CANNON
 	dw STONE_EDGE
 	dw TREMOR
 	dw VOLT_SWITCH 
