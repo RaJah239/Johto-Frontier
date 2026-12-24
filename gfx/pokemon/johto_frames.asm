@@ -1,6 +1,14 @@
 JohtoFrames: ; used only for BANK(JohtoFrames)
 
-; 154 mons with eggs last
+; 162 mons with eggs last
+CharmanderFrames: INCLUDE "gfx/pokemon/charmander/frames.asm"
+CharmeleonFrames: INCLUDE "gfx/pokemon/charmeleon/frames.asm"
+CharizardFrames:  INCLUDE "gfx/pokemon/charizard/frames.asm"
+MiltankFrames:    INCLUDE "gfx/pokemon/miltank/frames.asm"
+TaurosFrames:     INCLUDE "gfx/pokemon/tauros/frames.asm"
+TorchicFrames:    INCLUDE "gfx/pokemon/torchic/frames.asm"
+CombuskenFrames:  INCLUDE "gfx/pokemon/combusken/frames.asm"
+BlazikenFrames:   INCLUDE "gfx/pokemon/blaziken/frames.asm"
 LaprasFrames:     INCLUDE "gfx/pokemon/lapras/frames.asm"
 ShellderFrames:   INCLUDE "gfx/pokemon/shellder/frames.asm"
 CloysterFrames:   INCLUDE "gfx/pokemon/cloyster/frames.asm"

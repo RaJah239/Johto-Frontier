@@ -25,7 +25,7 @@
 ; - Johto Frames (see gfx/pokemon/johto_frames.asm)
 ; - MonMenuIconPals (see data/pokemon/menu_icon_pals.asm)
 
-	; first 174 pokemon
+	; first 166 pokemon
 	const_def 1
 	const CYNDAQUIL    ; 1
 	const QUILAVA      ; 2
@@ -193,6 +193,9 @@
 	const MAGMAR       ; a4
 	const MAGMORTAR    ; a5
 	const SABLEYE      ; a6
+
+	; second 162 pokemon
+DEF JOHTO_POKEMON EQU const_value
 	const CHARMANDER   ; a7
 	const CHARMELEON   ; a8
 	const CHARIZARD    ; a9
@@ -201,9 +204,6 @@
 	const TORCHIC      ; ac
 	const COMBUSKEN    ; ad
 	const BLAZIKEN     ; ae
-
-	; second 154 pokemon
-DEF JOHTO_POKEMON EQU const_value
 	const LAPRAS       ; af
 	const SHELLDER     ; b0
 	const CLOYSTER     ; b1

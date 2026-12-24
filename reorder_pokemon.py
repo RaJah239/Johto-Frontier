@@ -36,7 +36,7 @@ ICON_BANK_2_FIRST = "FEEBAS"
 ICON_BANK_3_FIRST = "SNOVER"
 # Pic animation frames fill two ROM banks in species order (KantoFrames, then
 # JohtoFrames). Name the first species of the second bank (JOHTO_POKEMON).
-FRAMES_BANK_2_FIRST = "LAPRAS"
+FRAMES_BANK_2_FIRST = "CHARMANDER"
 # ------------------------------------------------------------------------------
 
 ROOT = Path(__file__).resolve().parent
