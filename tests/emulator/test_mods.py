@@ -25,6 +25,7 @@ MOD_POWER_BELT = 6
 MOD_ANGLER_PRO = 7
 MOD_PICKUP_LOOT = 8
 MOD_DEX_LOCK = 9
+MOD_TREE_SHAKER = 10
 SCREEN_WIDTH = 20
 SCREEN_HEIGHT = 18
 START_MENU_COL1_CURSOR_X = 1
@@ -287,6 +288,7 @@ MOD_ICONS = (
     ("angler_pro", ((14, 24, 30), (28, 6, 6))),      # MOD_ANGLER_PRO
     ("pickup_loot", ((30, 24, 10), (20, 12, 4))),    # MOD_PICKUP_LOOT
     ("dex_lock", ((28, 24, 14), (26, 6, 8))),        # MOD_DEX_LOCK
+    ("tree_shaker", ((12, 26, 8), (20, 12, 4))),     # MOD_TREE_SHAKER
 )
 PAL_MODS_SLOT1 = 1
 
@@ -397,6 +399,15 @@ def test_dex_lock_slot_icon(town_state):
         own_mods(game, 1 << MOD_DEX_LOCK)
         game.write("wModSlots", bytes((0, MOD_DEX_LOCK + 1, 0)))
         check_slot_icons(game, (None, MOD_DEX_LOCK, None))
+
+
+def test_tree_shaker_slot_icon(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game, 1 << MOD_TREE_SHAKER)
+        game.write("wModSlots", bytes((0, 0, MOD_TREE_SHAKER + 1)))
+        check_slot_icons(game, (None, None, MOD_TREE_SHAKER))
 
 
 def check_slot_icons(game, slots):
@@ -901,6 +912,54 @@ def test_angler_pro_fishing_bite(town_state, slots, party_species, rod, always_b
             assert misses == 0 and bites == 32
         else:
             assert misses > 0 and bites > 0
+
+
+def tree_map(game, index=0):
+    """(group, number) of TreeMonMaps entry index."""
+    bank, p = game.symbol("TreeMonMaps")
+    p += 3 * index
+    return game.gb.memory[bank, p], game.gb.memory[bank, p + 1]
+
+
+@pytest.mark.parametrize("slots, always", [
+    ((0, 0, 0, 0), False),
+    ((MOD_ANGLER_PRO + 1, 0, 0, 0), False),
+    ((MOD_TREE_SHAKER + 1, 0, 0, 0), True),
+    ((0, 0, 0, MOD_TREE_SHAKER + 1), True),
+], ids=["unequipped", "other_mod", "slot1", "slot4"])
+def test_tree_shaker_every_tree_battles(town_state, slots, always):
+    with Game() as game:
+        game.load_state(town_state)
+        own_mods(game, (1 << MOD_TREE_SHAKER) | (1 << MOD_ANGLER_PRO))
+        group, number = tree_map(game)
+        state = {"wMapGroup": [group], "wMapNumber": [number], "wModSlots": bytes(slots)}
+        hits = 0
+        for _ in range(40):
+            regs = game.call("TreeMonEncounter", writes=state,
+                             reads=[("wScriptVar", 1), ("wTempWildMonSpecies", 1), ("wCurPartyLevel", 1)])
+            if regs["wScriptVar"][0]:
+                hits += 1
+                assert regs["wTempWildMonSpecies"][0] and regs["wCurPartyLevel"][0]
+        if always:
+            assert hits == 40
+        else:
+            assert 0 < hits < 40
+
+
+def test_tree_shaker_needs_a_tree_area(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        own_mods(game, 1 << MOD_TREE_SHAKER)
+        bank, p = game.symbol("TreeMonMaps")
+        mapped = set()
+        while game.gb.memory[bank, p] != 0xFF:
+            mapped.add((game.gb.memory[bank, p], game.gb.memory[bank, p + 1]))
+            p += 3
+        group, number = next((g, n) for g in range(1, 30) for n in range(1, 30) if (g, n) not in mapped)
+        state = {"wMapGroup": [group], "wMapNumber": [number],
+                 "wModSlots": bytes((MOD_TREE_SHAKER + 1, 0, 0, 0))}
+        for _ in range(5):
+            assert game.call("TreeMonEncounter", writes=state, reads=[("wScriptVar", 1)])["wScriptVar"][0] == 0
 
 
 ANTIDOTE = 0x0B  # held item not in PickupLootItems

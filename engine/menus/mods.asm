@@ -1220,6 +1220,7 @@ ModNames:
 	li "Angler Pro"
 	li "Pickup Loot"
 	li "Dex Lock"
+	li "Tree Shaker"
 	assert_list_length NUM_MODS
 
 ModDescriptions:
@@ -1244,6 +1245,8 @@ ModDescriptions:
 	next "loot on wild KO.@"
 	db   "Auto-KO last wild"
 	next "KO; run the rest.@"
+	db   "Headbutted trees"
+	next "all hold #mon.@"
 
 ModConflicts:
 ; MOD_* order: the mod unequipped when this one is equipped (-1: none)
@@ -1257,6 +1260,7 @@ ModConflicts:
 	db -1           ; MOD_ANGLER_PRO
 	db -1           ; MOD_PICKUP_LOOT
 	db -1           ; MOD_DEX_LOCK
+	db -1           ; MOD_TREE_SHAKER
 	assert @ - ModConflicts == NUM_MODS
 
 ModsLabelGFX:

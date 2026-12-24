@@ -10,11 +10,17 @@ TreeMonEncounter:
 	call GetTreeMons
 	jr nc, .no_battle
 
+	; Tree Shaker mod: every tree holds a mon
+	ld a, MOD_TREE_SHAKER
+	newfarcall CheckMod
+	jr nz, .shake
+
 	ld a, 100
 	call RandomRange
 	cp TREEMON_ENCOUNTER_CHANCE
 	jr nc, .no_battle
 
+.shake
 	call SelectTreeMon
 	jr nc, .no_battle
 
