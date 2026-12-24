@@ -176,6 +176,7 @@ MoveDescriptions::
 	dw PoisonJabDescription
 	dw PoisonStingDescription
 	dw PoisonpowderDescription
+	dw PollenPuffDescription
 	dw PounceDescription
 	dw PowderSnowDescription
 	dw PowerGemDescription
@@ -1067,3 +1068,7 @@ MegaPunchDescription:
 MetalSoundDescription:
 	db   "Sharply lowers the"
 	line "foe's Spcl.Def.@"
+
+PollenPuffDescription:
+	db   "Attacks with"
+	line "explosive pollen.@"

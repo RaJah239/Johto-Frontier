@@ -172,6 +172,7 @@ MoveNames::
 	li "Poison Jab"
 	li "Poison Sting"
 	li "PoisonPowder"
+	li "Pollen Puff"
 	li "Pounce"
 	li "Powder Snow"
 	li "Power Gem"

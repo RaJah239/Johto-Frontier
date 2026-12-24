@@ -186,6 +186,7 @@ MoveTable: ; every move, alphabetically by name
 	dw POISON_JAB    ; Poison Jab
 	dw POISON_STING  ; Poison Sting
 	dw POISONPOWDER  ; PoisonPowder
+	dw POLLEN_PUFF   ; Pollen Puff
 	dw POUNCE        ; Pounce
 	dw POWDER_SNOW   ; Powder Snow
 	dw POWER_GEM     ; Power Gem

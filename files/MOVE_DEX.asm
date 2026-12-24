@@ -10,6 +10,7 @@
 | Bug      | Bug Buzz     | Special  |   95  | 100% | 15 | 30% chance to drop target's Sp. Def by 1 stage                       |
 | Bug      | Leech Life   | Physical |   80  | 100% | 15 | User recovers 50% of the damage dealt                                |
 | Bug      | Megahorn     | Physical |  120  |  85% | 10 | No addional effect                                                   |
+| Bug      | Pollen Puff  | Special  |   90  | 100% | 15 | No addional effect                                                   |
 | Bug      | Pounce       | Physical |   60  | 100% | 15 | 100% chance to drop target's Speed by 1 stage                        |
 | Bug      | Quiver Dance | Other    |  ---  | ---  | 20 | Raises user's Sp. Atk, Sp. Def and Speed by 1 stage                  |
 | Bug      | Signal Beam  | Special  |   80  | 100% | 15 | 20% chance to confuse the target                                     |

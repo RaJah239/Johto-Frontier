@@ -561,6 +561,7 @@ BallisticsMoves:
 	dw HYPER_BEAM
 	dw ICE_BALL
 	dw ICE_BEAM
+	dw POLLEN_PUFF
 	dw PSYBEAM
 	dw ROCK_BLAST
 	dw SIGNAL_BEAM

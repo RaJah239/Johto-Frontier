@@ -6532,3 +6532,14 @@ BattleAnim_MuddyWater:
 	anim_incobj 1
 	anim_wait 56
 	anim_ret
+
+BattleAnim_PollenPuff:
+	anim_2gfx BATTLE_ANIM_GFX_SMOKE, BATTLE_ANIM_GFX_MISC
+	anim_bgeffect BATTLE_BG_EFFECT_ALTERNATE_HUES, $0, $2, $0
+	anim_sound 0, 0, SFX_SWEET_SCENT
+	anim_obj BATTLE_ANIM_OBJ_POLLEN_PUFF, 64, 92, $10
+	anim_wait 32
+	anim_sound 0, 1, SFX_JUMP_OVER_LEDGE
+	anim_obj BATTLE_ANIM_OBJ_BALL_POOF_YELLOW, 132, 56, $10
+	anim_wait 24
+	anim_ret

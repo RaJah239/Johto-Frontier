@@ -178,6 +178,7 @@
 	const POISON_JAB
 	const POISON_STING
 	const POISONPOWDER
+	const POLLEN_PUFF
 	const POUNCE
 	const POWDER_SNOW
 	const POWER_GEM

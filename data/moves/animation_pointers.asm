@@ -174,6 +174,7 @@ BattleAnimations::
 	dba BattleAnim_PoisonJab
 	dba BattleAnim_PoisonSting
 	dba BattleAnim_Poisonpowder
+	dba BattleAnim_PollenPuff
 	dba BattleAnim_Pounce
 	dba BattleAnim_PowderSnow
 	dba BattleAnim_PowerGem

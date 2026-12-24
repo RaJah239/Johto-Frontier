@@ -189,6 +189,7 @@ Moves::
 	move POISON_JAB,   EFFECT_POISON_HIT,         80, POISON,        PHYSICAL, 100, 15,  30
 	move POISON_STING, EFFECT_POISON_HIT,         40, POISON,        PHYSICAL, 100, 30,  30
 	move POISONPOWDER, EFFECT_POISON,              0, POISON,        STATUS,   100, 15,   0
+	move POLLEN_PUFF,  EFFECT_NORMAL_HIT,         90, BUG,           SPECIAL,  100, 15,   0
 	move POUNCE,       EFFECT_SPEED_DOWN_HIT,     60, BUG,           PHYSICAL, 100, 15, 100
 	move POWDER_SNOW,  EFFECT_FREEZE_HIT,         40, ICE,           SPECIAL,  100, 30,  10
 	move POWER_GEM,    EFFECT_SP_DEF_DOWN_HIT,    90, ROCK,          SPECIAL,  100, 15,  10
