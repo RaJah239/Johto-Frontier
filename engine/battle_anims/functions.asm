@@ -4322,7 +4322,7 @@ BattleAnimFunc_PetalDance:
 	ret
 
 BattleAnimFunc_LeafStorm:
-; Psycho Cut and Leaf Storm (chattycrystal): to the target, straight (param \\\) or bouncing (\\\)
+; Psycho Cut and Leaf Storm (chattycrystal): to the target, straight (param $1x) or bouncing ($2x)
 	call BattleAnim_AnonJumptable
 
 	dw .zero
