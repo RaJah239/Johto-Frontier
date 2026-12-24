@@ -341,6 +341,7 @@ Footprints:
  INCBIN "gfx/footprints/regice.1bpp" ; REGICE
  INCBIN "gfx/footprints/registeel.1bpp" ; REGISTEEL
  INCBIN "gfx/footprints/regieleki.1bpp" ; REGIELEKI
+ INCBIN "gfx/footprints/regidrago.1bpp" ; REGIDRAGO
  INCBIN "gfx/footprints/blank.1bpp" ; UNOWN
  INCBIN "gfx/footprints/blank.1bpp" ; NOWN 
  INCBIN "gfx/footprints/jirachi.1bpp"

@@ -1139,3 +1139,8 @@ SECTION "Pics Regieleki", ROMX
 RegielekiFrontpic:INCBIN "gfx/pokemon/regieleki/front.animated.2bpp.lz"
 RegielekiBackpic:     INCBIN "gfx/pokemon/regieleki/back.2bpp.lz"
 
+
+SECTION "Pics Regidrago", ROMX
+RegidragoFrontpic:INCBIN "gfx/pokemon/regidrago/front.animated.2bpp.lz"
+RegidragoBackpic:     INCBIN "gfx/pokemon/regidrago/back.2bpp.lz"
+

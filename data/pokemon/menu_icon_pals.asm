@@ -342,6 +342,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   BLUE   ; REGICE
 	icon_pals GRAY,   BLUE   ; REGISTEEL
 	icon_pals BLUE,   GRAY   ; REGIELEKI
+	icon_pals RED,    BLUE   ; REGIDRAGO
 	icon_pals GRAY,   BLUE   ; UNOWN
 	icon_pals BROWN,  BLUE   ; NOWN
 	icon_pals BLUE,   RED    ; JIRACHI

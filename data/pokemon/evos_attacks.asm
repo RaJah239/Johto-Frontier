@@ -1758,3 +1758,13 @@ RegielekiEvosAttacks:
 	learnset 43, THUNDERBOLT
 	learnset 49, EXTREMESPEED
 	db 0 ; no more level-up moves
+
+RegidragoEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, EXPLOSION
+	learnset 19, BULLDOZE
+	learnset 25, CURSE
+	learnset 31, ANCIENTPOWER
+	learnset 37, DRAGON_DANCE
+	learnset 43, DRAGON_CLAW
+	db 0 ; no more level-up moves

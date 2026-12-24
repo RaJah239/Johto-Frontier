@@ -333,6 +333,7 @@ EvosAttacksPointers::
 	dw RegiceEvosAttacks
 	dw RegisteelEvosAttacks
 	dw RegielekiEvosAttacks
+	dw RegidragoEvosAttacks
 	dw UnownEvosAttacks
 	dw NownEvosAttacks
 	dw JirachiEvosAttacks

@@ -331,6 +331,7 @@ EvolutionMoves::
    dw NO_MOVE      ; REGICE
    dw NO_MOVE      ; REGISTEEL
    dw NO_MOVE      ; REGIELEKI
+   dw NO_MOVE      ; REGIDRAGO
    dw NO_MOVE      ; UNOWN
    dw NO_MOVE      ; NOWN
    dw NO_MOVE      ; JIRACHI

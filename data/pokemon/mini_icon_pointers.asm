@@ -343,6 +343,7 @@ MiniIconPointers:
 	mini_gfx RegiceIcon
 	mini_gfx RegisteelIcon
 	mini_gfx RegielekiIcon
+	mini_gfx RegidragoIcon
 	mini_gfx UnownIcon
 	mini_gfx NownIcon
 	mini_gfx JirachiIcon
@@ -680,6 +681,7 @@ MiniMaskPointers:
 	mini_gfx EnteiMiniMask
 	mini_gfx SuicuneMiniMask
 	mini_gfx HoOhMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

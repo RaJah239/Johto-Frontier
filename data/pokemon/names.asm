@@ -335,6 +335,7 @@ PokemonNames::
 	db "Regice@@@@"
 	db "Registeel@"
 	db "Regieleki@"
+	db "Regidrago@"
 	db "Unown@@@@@"
 	db "Nown@@@@@@"
 	db "Jirachi@@@"

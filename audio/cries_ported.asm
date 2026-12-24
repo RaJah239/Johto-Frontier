@@ -906,3 +906,368 @@ Cry_Regieleki_132:
 	noise_note 1, 3, 8, 75
 	noise_note 1, 2, 8, 75
 	sound_ret
+
+Cry_Regidrago:
+	channel_count 3
+	channel 5, Cry_Regidrago_Ch5
+	channel 6, Cry_Regidrago_Ch6
+	channel 8, Cry_Regidrago_Ch8
+
+Cry_Regidrago_Ch5:
+	square_note 0, 0, 8, 0
+	duty_cycle 2
+	square_note 0, 1, 8, 410
+	square_note 0, 5, 8, 410
+	duty_cycle 1
+	square_note 0, 10, 8, 410
+	duty_cycle 2
+	square_note 0, 13, 8, 410
+	square_note 0, 13, 8, 410
+	square_note 0, 12, 8, 410
+	square_note 0, 13, 8, 1493
+	duty_cycle 1
+	square_note 0, 9, 8, 1436
+	duty_cycle 2
+	square_note 0, 12, 8, 410
+	square_note 0, 13, 8, 450
+	square_note 0, 9, 8, 1430
+	duty_cycle 1
+	square_note 0, 13, 8, 654
+	duty_cycle 0
+	square_note 0, 9, 8, 763
+	duty_cycle 1
+	square_note 0, 10, 8, 683
+	duty_cycle 2
+	square_note 0, 13, 8, 1386
+	duty_cycle 1
+	square_note 0, 12, 8, 834
+	square_note 0, 12, 8, 1506
+	square_note 0, 10, 8, 737
+	duty_cycle 2
+	square_note 0, 13, 8, 1412
+	duty_cycle 1
+	square_note 0, 11, 8, 763
+	duty_cycle 0
+	square_note 0, 9, 8, 592
+	square_note 0, 8, 8, 856
+	duty_cycle 3
+	square_note 0, 7, 8, 811
+	duty_cycle 2
+	square_note 0, 7, 8, 410
+	square_note 0, 6, 8, 1399
+	duty_cycle 3
+	square_note 0, 5, 8, 683
+	duty_cycle 2
+	square_note 0, 6, 8, 410
+	duty_cycle 0
+	square_note 0, 5, 8, 410
+	duty_cycle 2
+	square_note 0, 3, 8, 654
+	square_note 0, 3, 8, 410
+	square_note 0, 4, 8, 683
+	square_note 0, 8, 8, 711
+	square_note 0, 11, 8, 683
+	square_note 0, 13, 8, 559
+	square_note 0, 12, 8, 524
+	square_note 0, 13, 8, 524
+	square_note 0, 13, 8, 711
+	square_note 0, 11, 8, 737
+	duty_cycle 1
+	square_note 0, 13, 8, 918
+	square_note 0, 10, 8, 410
+	duty_cycle 2
+	square_note 0, 7, 8, 1098
+	square_note 0, 7, 8, 1593
+	duty_cycle 3
+	square_note 0, 4, 8, 1605
+	duty_cycle 2
+	square_note 0, 5, 8, 1502
+	square_note 0, 6, 8, 623
+	square_note 0, 8, 8, 623
+	square_note 0, 11, 8, 683
+	square_note 0, 13, 8, 524
+	square_note 0, 13, 8, 524
+	square_note 0, 13, 8, 711
+	square_note 0, 12, 8, 737
+	square_note 0, 12, 8, 763
+	duty_cycle 1
+	square_note 0, 13, 8, 1125
+	square_note 0, 8, 8, 1098
+	square_note 0, 8, 8, 811
+	duty_cycle 3
+	square_note 0, 4, 8, 1608
+	duty_cycle 1
+	square_note 0, 4, 8, 1611
+	duty_cycle 2
+	square_note 0, 5, 8, 1098
+	square_note 0, 8, 8, 1055
+	duty_cycle 0
+	square_note 0, 10, 8, 592
+	duty_cycle 2
+	square_note 0, 13, 8, 1138
+	duty_cycle 3
+	square_note 0, 13, 8, 918
+	duty_cycle 2
+	square_note 0, 13, 8, 1447
+	square_note 0, 10, 8, 956
+	square_note 0, 13, 8, 1055
+	square_note 0, 12, 8, 1365
+	square_note 0, 13, 8, 1320
+	square_note 0, 13, 8, 1186
+	square_note 0, 11, 8, 1379
+	square_note 0, 13, 8, 1386
+	square_note 0, 13, 8, 1197
+	duty_cycle 1
+	square_note 0, 11, 8, 991
+	duty_cycle 2
+	square_note 0, 13, 8, 1040
+	square_note 0, 12, 8, 1186
+	duty_cycle 1
+	square_note 0, 9, 8, 1024
+	duty_cycle 3
+	square_note 0, 10, 8, 1430
+	duty_cycle 1
+	square_note 0, 8, 8, 918
+	duty_cycle 3
+	square_note 0, 9, 8, 410
+	duty_cycle 1
+	square_note 0, 8, 8, 811
+	square_note 0, 5, 8, 811
+	duty_cycle 2
+	square_note 0, 4, 8, 1412
+	square_note 0, 3, 8, 1386
+	square_note 0, 2, 8, 1424
+	duty_cycle 1
+	square_note 0, 2, 8, 1424
+	duty_cycle 2
+	square_note 0, 1, 8, 1430
+	duty_cycle 1
+	square_note 0, 1, 8, 1825
+.loop
+	square_note 0, 0, 8, 0
+	sound_loop 8, .loop
+	sound_ret
+
+Cry_Regidrago_Ch6:
+	square_note 0, 0, 8, 0
+	duty_cycle 3
+	square_note 0, 1, 8, 1488
+	duty_cycle 1
+	square_note 0, 2, 8, 1424
+.loop
+	square_note 0, 0, 8, 0
+	sound_loop 3, .loop
+	duty_cycle 2
+	square_note 0, 4, 8, 1536
+	square_note 0, 6, 8, 1418
+	square_note 0, 4, 8, 1506
+	square_note 0, 0, 8, 0
+	duty_cycle 0
+	square_note 0, 6, 8, 1430
+	duty_cycle 2
+	square_note 0, 4, 8, 1506
+	square_note 0, 0, 8, 0
+	duty_cycle 0
+	square_note 0, 4, 8, 1258
+	duty_cycle 2
+	square_note 0, 5, 8, 1452
+	square_note 0, 0, 8, 0
+	square_note 0, 5, 8, 1351
+	square_note 0, 6, 8, 1430
+	duty_cycle 3
+	square_note 0, 6, 8, 1473
+	duty_cycle 2
+	square_note 0, 6, 8, 1312
+	square_note 0, 0, 8, 0
+	duty_cycle 3
+	square_note 0, 3, 8, 1548
+	duty_cycle 2
+	square_note 0, 5, 8, 1524
+	duty_cycle 3
+	square_note 0, 3, 8, 1502
+	duty_cycle 2
+	square_note 0, 4, 8, 1412
+	duty_cycle 0
+	square_note 0, 2, 8, 974
+	duty_cycle 3
+	square_note 0, 2, 8, 991
+	duty_cycle 1
+	square_note 0, 3, 8, 834
+	duty_cycle 3
+	square_note 0, 2, 8, 878
+	square_note 0, 1, 8, 1511
+	duty_cycle 2
+	square_note 0, 2, 8, 1599
+	duty_cycle 3
+	square_note 0, 2, 8, 1577
+	duty_cycle 2
+	square_note 0, 4, 8, 1008
+	square_note 0, 0, 8, 0
+	square_note 0, 0, 8, 0
+	duty_cycle 3
+	square_note 0, 6, 8, 898
+	duty_cycle 1
+	square_note 0, 6, 8, 898
+	duty_cycle 2
+	square_note 0, 6, 8, 1008
+	duty_cycle 1
+	square_note 0, 5, 8, 1605
+	square_note 0, 0, 8, 0
+	duty_cycle 3
+	square_note 0, 3, 8, 1596
+	duty_cycle 1
+	square_note 0, 2, 8, 1617
+	duty_cycle 2
+	square_note 0, 4, 8, 1544
+	square_note 0, 2, 8, 1555
+	square_note 0, 3, 8, 1559
+	square_note 0, 2, 8, 1555
+	square_note 0, 3, 8, 1593
+	duty_cycle 1
+	square_note 0, 6, 8, 1611
+	duty_cycle 2
+	square_note 0, 6, 8, 898
+	duty_cycle 3
+	square_note 0, 7, 8, 898
+	duty_cycle 2
+	square_note 0, 6, 8, 1008
+	duty_cycle 0
+	square_note 0, 4, 8, 1150
+	duty_cycle 2
+	square_note 0, 6, 8, 1040
+	square_note 0, 6, 8, 592
+	square_note 0, 2, 8, 856
+	square_note 0, 4, 8, 1070
+	square_note 0, 2, 8, 1563
+	square_note 0, 2, 8, 1412
+	duty_cycle 3
+	square_note 0, 2, 8, 856
+	duty_cycle 2
+	square_note 0, 5, 8, 788
+	square_note 0, 6, 8, 1186
+	duty_cycle 3
+	square_note 0, 6, 8, 1424
+	duty_cycle 2
+	square_note 0, 7, 8, 1138
+	duty_cycle 0
+	square_note 0, 5, 8, 1150
+	duty_cycle 2
+	square_note 0, 6, 8, 1174
+	square_note 0, 6, 8, 1229
+	duty_cycle 0
+	square_note 0, 5, 8, 1249
+	duty_cycle 3
+	square_note 0, 4, 8, 1186
+	square_note 0, 6, 8, 974
+	duty_cycle 0
+	square_note 0, 6, 8, 991
+	duty_cycle 2
+	square_note 0, 6, 8, 1055
+	duty_cycle 3
+	square_note 0, 7, 8, 1008
+	duty_cycle 2
+	square_note 0, 6, 8, 1365
+	duty_cycle 0
+	square_note 0, 7, 8, 1372
+	duty_cycle 2
+	square_note 0, 6, 8, 991
+	square_note 0, 5, 8, 1208
+	square_note 0, 5, 8, 1502
+	duty_cycle 0
+	square_note 0, 3, 8, 1405
+	duty_cycle 1
+	square_note 0, 4, 8, 1436
+	square_note 0, 0, 8, 0
+	duty_cycle 3
+	square_note 0, 2, 8, 1515
+	duty_cycle 1
+	square_note 0, 2, 8, 1488
+	duty_cycle 3
+	square_note 0, 2, 8, 1473
+	duty_cycle 2
+	square_note 0, 1, 8, 1846
+	square_note 0, 1, 8, 1843
+	duty_cycle 0
+	square_note 0, 1, 8, 1837
+	duty_cycle 3
+	square_note 0, 1, 8, 1773
+.loop2
+	square_note 0, 0, 8, 0
+	sound_loop 8, .loop2
+	sound_ret
+
+Cry_Regidrago_Ch8:
+	noise_note 0, 0, 8, 75
+	sound_call Cry_Regidrago_0
+	noise_note 0, 2, 8, 75
+.loop
+	noise_note 0, 3, 8, 75
+	sound_loop 4, .loop
+	noise_note 0, 2, 8, 75
+	noise_note 0, 2, 8, 75
+	noise_note 0, 3, 8, 75
+	noise_note 0, 1, 8, 75
+	noise_note 0, 4, 8, 75
+	sound_call Cry_Regidrago_0284
+.loop3
+	noise_note 0, 3, 8, 75
+	sound_loop 5, .loop3
+	sound_call Cry_Regidrago_0
+	noise_note 0, 2, 8, 75
+.loop4
+	noise_note 0, 1, 8, 75
+	sound_loop 8, .loop4
+	sound_call Cry_Regidrago_0284
+	sound_call Cry_Regidrago_0283
+	noise_note 0, 3, 8, 75
+	sound_call Cry_Regidrago_0283
+	sound_call Cry_Regidrago_018
+.loop8
+	noise_note 0, 1, 8, 75
+	sound_loop 3, .loop8
+.loop9
+	noise_note 0, 2, 8, 75
+	sound_loop 6, .loop9
+.loop10
+	sound_call Cry_Regidrago_018
+	sound_loop 2, .loop10
+.loop11
+	noise_note 0, 1, 8, 75
+	sound_loop 4, .loop11
+	sound_call Cry_Regidrago_0283
+	noise_note 0, 3, 8, 75
+	noise_note 0, 1, 8, 75
+	sound_call Cry_Regidrago_0284
+	sound_call Cry_Regidrago_018
+	noise_note 0, 2, 8, 75
+.loop14
+	noise_note 0, 1, 8, 75
+	sound_loop 5, .loop14
+	noise_note 0, 0, 8, 75
+	sound_call Cry_Regidrago_0
+.loop15
+	noise_note 0, 0, 8, 75
+	sound_loop 15, .loop15
+	sound_ret
+
+Cry_Regidrago_0:
+	noise_note 0, 1, 8, 75
+	noise_note 0, 1, 8, 75
+	sound_ret
+
+Cry_Regidrago_0284:
+.loop
+	noise_note 0, 2, 8, 75
+	sound_loop 4, .loop
+	sound_ret
+
+Cry_Regidrago_0283:
+.loop
+	noise_note 0, 2, 8, 75
+	sound_loop 3, .loop
+	sound_ret
+
+Cry_Regidrago_018:
+	noise_note 0, 1, 8, 75
+	noise_note 0, 2, 8, 75
+	sound_ret
