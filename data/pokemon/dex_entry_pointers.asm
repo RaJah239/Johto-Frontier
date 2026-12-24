@@ -119,6 +119,7 @@ PokedexDataPointerTable:
  	dba SlowkingPokedexEntry
  	dba ShroomishPokedexEntry
  	dba BreloomPokedexEntry
+	dba TangrowthPokedexEntry
  	dba FoongusPokedexEntry
  	dba AmoongussPokedexEntry
  	dba VenipedePokedexEntry

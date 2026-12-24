@@ -1,4 +1,4 @@
-	base_species KLEAVOR ; 128
+	base_species KLEAVOR ; 129
 
 	db  70, 135,  95,  85,  50,  70 ; 505 BST
 	evs  1,   3,   2,   1,   0,   1

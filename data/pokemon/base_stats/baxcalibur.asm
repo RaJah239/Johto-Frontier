@@ -1,4 +1,4 @@
-	base_species BAXCALIBUR ; 286
+	base_species BAXCALIBUR ; 287
 
 	;   hp  atk  def  spd  sat  sdf ; 600 BST
 	db 115, 145,  92,  87,  75,  86

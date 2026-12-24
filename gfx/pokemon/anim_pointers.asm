@@ -118,6 +118,7 @@ AnimationPointers:
 	dw SlowkingAnimation
 	dw ShroomishAnimation
 	dw BreloomAnimation
+	dw TangrowthAnimation
 	dw FoongusAnimation
 	dw AmoongussAnimation
 	dw VenipedeAnimation

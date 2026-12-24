@@ -118,6 +118,7 @@ BitmasksPointers:
 	dw SlowkingBitmasks
 	dw ShroomishBitmasks
 	dw BreloomBitmasks
+	dw TangrowthBitmasks
 	dw FoongusBitmasks
 	dw AmoongussBitmasks
 	dw VenipedeBitmasks

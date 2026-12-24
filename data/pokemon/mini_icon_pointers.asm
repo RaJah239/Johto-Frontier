@@ -130,6 +130,7 @@ MiniIconPointers:
 	mini_gfx SlowkingMini
 	mini_gfx ShroomishIcon
 	mini_gfx BreloomIcon
+	mini_gfx TangrowthMini
 	mini_gfx FoongusIcon
 	mini_gfx AmoongussIcon
 	mini_gfx VenipedeIcon
@@ -459,6 +460,7 @@ MiniMaskPointers:
 	mini_gfx SlowkingMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx TangrowthMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

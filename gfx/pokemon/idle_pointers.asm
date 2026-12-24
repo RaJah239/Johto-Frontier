@@ -118,6 +118,7 @@ AnimationIdlePointers:
 	dw SlowkingAnimationIdle
 	dw ShroomishAnimationIdle
 	dw BreloomAnimationIdle
+	dw TangrowthAnimationIdle
 	dw FoongusAnimationIdle
 	dw AmoongussAnimationIdle
 	dw VenipedeAnimationIdle

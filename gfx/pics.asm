@@ -1054,3 +1054,8 @@ SECTION "Pics Spearow", ROMX
 SpearowFrontpic:INCBIN "gfx/pokemon/spearow/front.animated.2bpp.lz"
 SpearowBackpic:       INCBIN "gfx/pokemon/spearow/back.2bpp.lz"
 
+
+SECTION "Pics Tangrowth", ROMX
+TangrowthFrontpic:INCBIN "gfx/pokemon/tangrowth/front.animated.2bpp.lz"
+TangrowthBackpic:     INCBIN "gfx/pokemon/tangrowth/back.2bpp.lz"
+

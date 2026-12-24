@@ -1512,3 +1512,18 @@ SpearowEvosAttacks:
 	learnset 31, FOCUS_ENERGY
 	learnset 37, DRILL_PECK
 	db 0 ; no more level-up moves
+
+TangrowthEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 4, SLEEP_POWDER
+	learnset 7, ABSORB
+	learnset 10, WRAP
+	learnset 13, POISONPOWDER
+	learnset 15, VINE_WHIP
+	learnset 18, GROWTH
+	learnset 21, MEGA_DRAIN
+	learnset 24, STUN_SPORE
+	learnset 37, GIGA_DRAIN
+	learnset 43, ANCIENTPOWER
+	learnset 48, BODY_SLAM
+	db 0 ; no more level-up moves

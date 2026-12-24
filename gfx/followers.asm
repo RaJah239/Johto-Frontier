@@ -1045,3 +1045,7 @@ Follower_fearow:: INCBIN "gfx/followers/fearow_masked.2bpp.lz"
 SECTION "Follower spearow", ROMX
 Follower_spearow:: INCBIN "gfx/followers/spearow_masked.2bpp.lz"
 
+
+SECTION "Follower tangrowth", ROMX
+Follower_tangrowth:: INCBIN "gfx/followers/tangrowth_masked.2bpp.lz"
+

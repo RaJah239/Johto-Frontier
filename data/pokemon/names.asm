@@ -122,6 +122,7 @@ PokemonNames::
 	db "Slowking@@"
 	db "Shroomish@"
 	db "Breloom@@@"
+	db "Tangrowth@"
 	db "Foongus@@@"
 	db "Amoonguss@"
 	db "Venipede@@"

@@ -246,6 +246,8 @@ PokemonPicPointers::
  	dba ShroomishBackpic
  	dba BreloomFrontpic
  	dba BreloomBackpic
+	dba TangrowthFrontpic
+	dba TangrowthBackpic
  	dba FoongusFrontpic
  	dba FoongusBackpic
  	dba AmoongussFrontpic

@@ -120,6 +120,7 @@ NewPokedexOrder:
 	dw SLOWKING
 	dw SHROOMISH
 	dw BRELOOM
+	dw TANGROWTH
 	dw FOONGUS
 	dw AMOONGUSS
 	dw VENIPEDE

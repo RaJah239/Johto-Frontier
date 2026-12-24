@@ -282,6 +282,7 @@ AlphabeticalPokedexOrder:
 	dw SWAMPERT
 	dw SWINUB
 	dw SYLVEON
+	dw TANGROWTH
 	dw TAUROS
 	dw TEDDIURSA
 	dw TENTACOOL

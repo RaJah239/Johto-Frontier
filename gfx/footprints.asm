@@ -128,6 +128,7 @@ Footprints:
  INCBIN "gfx/footprints/slowking.1bpp" ; SLOWKING
  INCBIN "gfx/footprints/shroomish.1bpp"
  INCBIN "gfx/footprints/breloom.1bpp" 
+ INCBIN "gfx/footprints/tangrowth.1bpp" ; TANGROWTH
  INCBIN "gfx/footprints/foongus.1bpp" ; FOONGUS
  INCBIN "gfx/footprints/amoonguss.1bpp" ; AMOONGUSS
  INCBIN "gfx/footprints/venipede.1bpp"

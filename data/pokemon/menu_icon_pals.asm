@@ -129,6 +129,7 @@ MonMenuIconPals:
 	icon_pals PINK,   PURPLE ; SLOWKING
 	icon_pals GREEN,  BROWN  ; SHROOMISH
 	icon_pals GREEN,  RED    ; BRELOOM
+	icon_pals BLUE,   GREEN  ; TANGROWTH
 	icon_pals GREEN,  YELLOW ; FOONGUS
 	icon_pals RED,    GREEN  ; AMOONGUSS
 	icon_pals RED,    BROWN  ; VENIPEDE

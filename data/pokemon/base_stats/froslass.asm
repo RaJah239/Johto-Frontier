@@ -1,4 +1,4 @@
-	base_species FROSLASS ; 222
+	base_species FROSLASS ; 223
 
 	db  70,  80,  70, 110, 105,  70 ; 505 BST
 	evs  1,   1,   1,   2,   2,   1
