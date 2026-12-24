@@ -95,6 +95,7 @@ MoveDescriptions::
 	dw FuryStrikesDescription
 	dw GigaDrainDescription
 	dw GigaImpactDescription
+	dw GlareDescription
 	dw GrowlDescription
 	dw GrowthDescription
 	dw GunkShotDescription
@@ -488,6 +489,7 @@ PoisonpowderDescription:
 	db   "A move that may"
 	line "poison the foe.@"
 
+GlareDescription:
 ThunderWaveDescription:
 	db   "A move that causes"
 	line "paralysis.@"

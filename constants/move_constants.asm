@@ -97,6 +97,7 @@
 	const FURY_STRIKES
 	const GIGA_DRAIN
 	const GIGA_IMPACT
+	const GLARE
 	const GROWL
 	const GROWTH
 	const GUNK_SHOT

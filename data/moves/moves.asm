@@ -108,6 +108,7 @@ Moves::
 	move FURY_STRIKES, EFFECT_MULTI_HIT,          30, NORMAL,        PHYSICAL,  95, 20,   0
 	move GIGA_DRAIN,   EFFECT_LEECH_HIT,          80, GRASS,         SPECIAL,  100, 15,   0
 	move GIGA_IMPACT,  EFFECT_HYPER_BEAM,        140, NORMAL,        PHYSICAL, 100,  5,   0
+	move GLARE,        EFFECT_PARALYZE,            0, NORMAL,        STATUS,   100, 30,   0
 	move GROWL,        EFFECT_ATTACK_DOWN,         0, NORMAL,        STATUS,   100, 30,   0
 	move GROWTH,       EFFECT_GROWTH,              0, NORMAL,        STATUS,   100, 20,   0
 	move GUNK_SHOT,    EFFECT_POISON_HIT,        120, POISON,        PHYSICAL,  85, 10,  20

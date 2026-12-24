@@ -91,6 +91,7 @@ MoveNames::
 	li "Fury Strikes"
 	li "Giga Drain"
 	li "Giga Impact"
+	li "Glare"
 	li "Growl"
 	li "Growth"
 	li "Gunk Shot"

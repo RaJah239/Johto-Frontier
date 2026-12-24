@@ -105,6 +105,7 @@ MoveTable: ; every move, alphabetically by name
 	dw FURY_STRIKES  ; Fury Strikes
 	dw GIGA_DRAIN    ; Giga Drain
 	dw GIGA_IMPACT   ; Giga Impact
+	dw GLARE         ; Glare
 	dw GROWL         ; Growl
 	dw GROWTH        ; Growth
 	dw GUNK_SHOT     ; Gunk Shot

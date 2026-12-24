@@ -93,6 +93,7 @@ BattleAnimations::
 	dba BattleAnim_FuryStrikes
 	dba BattleAnim_GigaDrain
 	dba BattleAnim_GigaImpact
+	dba BattleAnim_Glare
 	dba BattleAnim_Growl
 	dba BattleAnim_Growth
 	dba BattleAnim_GunkShot

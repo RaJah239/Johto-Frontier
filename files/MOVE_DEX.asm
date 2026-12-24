@@ -222,6 +222,7 @@
 | Normal   | Fury Drive   | Other    |  ---  | ---  | 15 | Drop defense and Increse by 2 stages: Speed, Attack & Special Attack |
 | Normal   | Fury Strikes | Physical |   30  |  95% | 20 | Hits 2-5 times in one turn                                           |
 | Normal   | Giga Impact  | Physical |  140  | 100% |  5 | User must recharge next turn, if not KO foe                          |
+| Normal   | Glare        | Other    |  ---  | 100% | 30 | Paralyzes the target                                                 |
 | Normal   | Growl        | Other    |  ---  | 100% | 30 | Lowers target's Attack by 1 stage                                    |
 | Normal   | Growth       | Other    |  ---  | ---  | 20 | Raises user's Attack and Sp. Atk by 1 stage                          |
 | Normal   | Harden       | Other    |  ---  | 100% | 30 | Raises user's Defense by 1 stage                                     |
