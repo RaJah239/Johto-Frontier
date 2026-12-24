@@ -328,6 +328,7 @@ BitmasksPointers:
 	dw GroudonBitmasks
 	dw RayquazaBitmasks
 	dw RegirockBitmasks
+	dw RegiceBitmasks
 	dw UnownBitmasks
 	dw NownBitmasks
 	dw JirachiBitmasks

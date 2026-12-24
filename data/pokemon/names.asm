@@ -332,6 +332,7 @@ PokemonNames::
 	db "Groudon@@@"
 	db "Rayquaza@@"
 	db "Regirock@@"
+	db "Regice@@@@"
 	db "Unown@@@@@"
 	db "Nown@@@@@@"
 	db "Jirachi@@@"

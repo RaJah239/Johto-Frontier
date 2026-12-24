@@ -1124,3 +1124,8 @@ SECTION "Pics Regirock", ROMX
 RegirockFrontpic:INCBIN "gfx/pokemon/regirock/front.animated.2bpp.lz"
 RegirockBackpic:      INCBIN "gfx/pokemon/regirock/back.2bpp.lz"
 
+
+SECTION "Pics Regice", ROMX
+RegiceFrontpic:INCBIN "gfx/pokemon/regice/front.animated.2bpp.lz"
+RegiceBackpic:        INCBIN "gfx/pokemon/regice/back.2bpp.lz"
+

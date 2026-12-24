@@ -328,6 +328,7 @@ FramesPointers:
 	dw GroudonFrames
 	dw RayquazaFrames
 	dw RegirockFrames
+	dw RegiceFrames
 	dw UnownFrames
 	dw NownFrames
 	dw JirachiFrames

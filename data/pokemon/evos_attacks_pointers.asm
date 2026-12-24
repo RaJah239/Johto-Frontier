@@ -330,6 +330,7 @@ EvosAttacksPointers::
 	dw GroudonEvosAttacks
 	dw RayquazaEvosAttacks
 	dw RegirockEvosAttacks
+	dw RegiceEvosAttacks
 	dw UnownEvosAttacks
 	dw NownEvosAttacks
 	dw JirachiEvosAttacks

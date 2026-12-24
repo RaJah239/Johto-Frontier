@@ -78,4 +78,5 @@
 	const CRY_BRELOOM
 	const CRY_BUDEW
 	const CRY_REGIROCK
+	const CRY_REGICE
 DEF NUM_CRIES EQU const_value

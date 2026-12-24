@@ -329,6 +329,7 @@ PokedexDataPointerTable:
 	dba GroudonPokedexEntry
 	dba RayquazaPokedexEntry
 	dba RegirockPokedexEntry
+	dba RegicePokedexEntry
  	dba UnownPokedexEntry
  	dba NownPokedexEntry
  	dba JirachiPokedexEntry

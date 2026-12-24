@@ -199,7 +199,7 @@
 	const MAGMORTAR    ; aa
 	const SABLEYE      ; ab
 
-	; second 164 pokemon
+	; second 165 pokemon
 DEF JOHTO_POKEMON EQU const_value
 	const CHARMANDER   ; ac
 	const CHARMELEON   ; ad
@@ -358,13 +358,14 @@ DEF JOHTO_POKEMON EQU const_value
 	const GROUDON      ; 146
 	const RAYQUAZA     ; 147
 	const REGIROCK     ; 148
-	const UNOWN        ; 149
-	const NOWN         ; 14a
-	const JIRACHI      ; 14b
-	const CELEBI       ; 14c
-	const DITTO        ; 14d
-	const MEW          ; 14e
-	const MEWTWO       ; 14f
+	const REGICE       ; 149
+	const UNOWN        ; 14a
+	const NOWN         ; 14b
+	const JIRACHI      ; 14c
+	const CELEBI       ; 14d
+	const DITTO        ; 14e
+	const MEW          ; 14f
+	const MEWTWO       ; 150
 DEF NUM_POKEMON EQU const_value - 1
 DEF MAX_DEX_ORDER_LENGTH EQU $200 ; wPokedexOrder's capacity in species
 ; the first reserved 8-bit ID (index $fffe, read above the species tables)

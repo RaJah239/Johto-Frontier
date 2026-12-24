@@ -242,6 +242,7 @@ AlphabeticalPokedexOrder:
 	dw RAPIDASH
 	dw RAPIDASH_G
 	dw RAYQUAZA
+	dw REGICE
 	dw REGIROCK
 	dw REUNICLUS
 	dw RHYDON

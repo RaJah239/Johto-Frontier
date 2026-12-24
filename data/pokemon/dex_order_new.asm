@@ -330,6 +330,7 @@ NewPokedexOrder:
 	dw GROUDON
 	dw RAYQUAZA
 	dw REGIROCK
+	dw REGICE
 	dw UNOWN
 	dw NOWN
 	dw JIRACHI

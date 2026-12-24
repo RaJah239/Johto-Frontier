@@ -334,6 +334,7 @@ PokemonCries::
 	mon_cry CRY_KRABBY,   238,   352 ; GROUDON
 	mon_cry CRY_KRABBY,   238,   352 ; RAYQUAZA
 	mon_cry CRY_REGIROCK,  $000,  $0ff ; REGIROCK
+	mon_cry CRY_REGICE,  $000,  $0ff ; REGICE
 	mon_cry CRY_HOOTHOOT,     354,  256  ; UNOWN
 	mon_cry CRY_HOOTHOOT,    $172,  $190 ; NOWN
 	mon_cry CRY_CATERPIE,     $a2,   $a1 ; JIRACHI

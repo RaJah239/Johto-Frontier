@@ -333,6 +333,7 @@ IconPointers:
 	dw GroudonIcon
 	dw RayquazaIcon
 	dw RegirockIcon
+	dw RegiceIcon
 	dw UnownIcon
 	dw NownIcon
 	dw JirachiIcon

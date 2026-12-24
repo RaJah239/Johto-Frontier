@@ -1721,3 +1721,15 @@ RegirockEvosAttacks:
 	learnset 31, ANCIENTPOWER
 	learnset 43, STONE_EDGE
 	db 0 ; no more level-up moves
+
+RegiceEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, EXPLOSION
+	learnset 1, STOMP
+	learnset 7, ICY_WIND
+	learnset 19, BULLDOZE
+	learnset 25, CURSE
+	learnset 31, ANCIENTPOWER
+	learnset 37, AMNESIA
+	learnset 43, ICE_BEAM
+	db 0 ; no more level-up moves
