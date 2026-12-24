@@ -26,7 +26,7 @@
 ; - Frames 3 (see gfx/pokemon/frames_3.asm)
 ; - MonMenuIconPals (see data/pokemon/menu_icon_pals.asm)
 
-	; first 116 pokemon
+	; first 118 pokemon
 	const_def 1
 	const CYNDAQUIL    ; 1
 	const QUILAVA      ; 2
@@ -144,11 +144,11 @@
 	const DODRIO       ; 72
 	const PONYTA       ; 73
 	const RAPIDASH     ; 74
-
-	; second 132 pokemon
-DEF JOHTO_POKEMON EQU const_value
 	const PONYTA_G     ; 75
 	const RAPIDASH_G   ; 76
+
+	; second 129 pokemon
+DEF JOHTO_POKEMON EQU const_value
 	const SLOWPOKE     ; 77
 	const SLOWBRO      ; 78
 	const SLOWKING     ; 79
@@ -278,10 +278,10 @@ DEF JOHTO_POKEMON EQU const_value
 	const SWINUB       ; f5
 	const PILOSWINE    ; f6
 	const MAMOSWINE    ; f7
-	const SNEASEL      ; f8
 
-	; third 115 pokemon
+	; third 116 pokemon
 DEF FRAMES_3_POKEMON EQU const_value
+	const SNEASEL      ; f8
 	const WEAVILE      ; f9
 	const SNEASEL_H    ; fa
 	const SNEASLER     ; fb

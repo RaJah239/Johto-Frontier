@@ -119,15 +119,15 @@ FearowIcon::     INCBIN "gfx/icons/fearow.2bpp"
 DoduoIcon::      INCBIN "gfx/icons/doduo.2bpp"
 DodrioIcon::     INCBIN "gfx/icons/dodrio.2bpp"
 PonytaIcon::     INCBIN "gfx/icons/ponyta.2bpp"
-
-
-SECTION "Mon Icons 2", ROMX, ALIGN[4]
-
 RapidashIcon::   INCBIN "gfx/icons/rapidash.2bpp"
 PonytaGIcon::    INCBIN "gfx/icons/ponyta_g.2bpp"
 RapidashGIcon::  INCBIN "gfx/icons/rapidash_g.2bpp"
 SlowpokeIcon::   INCBIN "gfx/icons/slowpoke.2bpp"
 SlowbroIcon::    INCBIN "gfx/icons/slowbro.2bpp"
+
+
+SECTION "Mon Icons 2", ROMX, ALIGN[4]
+
 SlowkingIcon::   INCBIN "gfx/icons/slowking.2bpp"
 SlowpokeGIcon::  INCBIN "gfx/icons/slowpoke_g.2bpp"
 SlowbroGIcon::   INCBIN "gfx/icons/slowbro_g.2bpp"
@@ -249,11 +249,11 @@ SceptileIcon::   INCBIN "gfx/icons/sceptile.2bpp"
 DelibirdIcon::   INCBIN "gfx/icons/delibird.2bpp"
 SmoochumIcon::   INCBIN "gfx/icons/smoochum.2bpp"
 JynxIcon::       INCBIN "gfx/icons/jynx.2bpp"
+SnoruntIcon::    INCBIN "gfx/icons/snorunt.2bpp"
 
 
 SECTION "Mon Icons 3", ROMX, ALIGN[4]
 
-SnoruntIcon::    INCBIN "gfx/icons/snorunt.2bpp"
 GlalieIcon::     INCBIN "gfx/icons/glalie.2bpp"
 FroslassIcon::   INCBIN "gfx/icons/froslass.2bpp"
 SwinubIcon::     INCBIN "gfx/icons/swinub.2bpp"
