@@ -1,6 +1,6 @@
 KantoFrames: ; used only for BANK(KantoFrames)
 
-; 168 mons
+; 169 mons
 CyndaquilFrames:  INCLUDE "gfx/pokemon/cyndaquil/frames.asm"
 QuilavaFrames:    INCLUDE "gfx/pokemon/quilava/frames.asm"
 TyphlosionFrames: INCLUDE "gfx/pokemon/typhlosion/frames.asm"
@@ -119,6 +119,7 @@ RapidashGFrames:  INCLUDE "gfx/pokemon/rapidash_g/frames.asm"
 SlowpokeFrames:   INCLUDE "gfx/pokemon/slowpoke/frames.asm"
 SlowbroFrames:    INCLUDE "gfx/pokemon/slowbro/frames.asm"
 SlowkingFrames:   INCLUDE "gfx/pokemon/slowking/frames.asm"
+SlowpokeGFrames:  INCLUDE "gfx/pokemon/slowpoke_g/frames.asm"
 SlowbroGFrames:   INCLUDE "gfx/pokemon/slowbro_g/frames.asm"
 SlowkingGFrames:  INCLUDE "gfx/pokemon/slowking_g/frames.asm"
 ShroomishFrames:  INCLUDE "gfx/pokemon/shroomish/frames.asm"

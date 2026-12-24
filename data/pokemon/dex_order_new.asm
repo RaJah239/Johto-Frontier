@@ -120,6 +120,7 @@ NewPokedexOrder:
 	dw SLOWPOKE
 	dw SLOWBRO
 	dw SLOWKING
+	dw SLOWPOKE_G
 	dw SLOWBRO_G
 	dw SLOWKING_G
 	dw SHROOMISH

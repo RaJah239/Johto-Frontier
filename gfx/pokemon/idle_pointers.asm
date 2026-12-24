@@ -118,6 +118,7 @@ AnimationIdlePointers:
 	dw SlowpokeAnimationIdle
 	dw SlowbroAnimationIdle
 	dw SlowkingAnimationIdle
+	dw SlowpokeGAnimationIdle
 	dw SlowbroGAnimationIdle
 	dw SlowkingGAnimationIdle
 	dw ShroomishAnimationIdle

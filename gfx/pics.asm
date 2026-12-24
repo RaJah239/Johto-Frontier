@@ -1099,3 +1099,8 @@ SECTION "Pics SlowbroG", ROMX
 SlowbroGFrontpic:INCBIN "gfx/pokemon/slowbro_g/front.animated.2bpp.lz"
 SlowbroGBackpic:      INCBIN "gfx/pokemon/slowbro_g/back.2bpp.lz"
 
+
+SECTION "Pics SlowpokeG", ROMX
+SlowpokeGFrontpic:INCBIN "gfx/pokemon/slowpoke_g/front.animated.2bpp.lz"
+SlowpokeGBackpic:     INCBIN "gfx/pokemon/slowpoke_g/back.2bpp.lz"
+

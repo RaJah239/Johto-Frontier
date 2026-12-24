@@ -1081,3 +1081,7 @@ Follower_slowking_g:: INCBIN "gfx/followers/slowking_g_masked.2bpp.lz"
 SECTION "Follower slowbro_g", ROMX
 Follower_slowbro_g:: INCBIN "gfx/followers/slowbro_g_masked.2bpp.lz"
 
+
+SECTION "Follower slowpoke_g", ROMX
+Follower_slowpoke_g:: INCBIN "gfx/followers/slowpoke_g_masked.2bpp.lz"
+

@@ -1,4 +1,4 @@
-	base_species LITTEN ; 271
+	base_species LITTEN ; 272
 	;BST: 320
 	db  45,  65,  40,  70,  60,  40 ; 320 BST
 	evs 0,  0,  0,  0,  0,  1

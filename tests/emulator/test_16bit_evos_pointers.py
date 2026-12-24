@@ -64,6 +64,8 @@ PORTED_EVOLUTIONS = [
     ("GRAVELER_A", "GOLEM_A"),
     ("GEODUDE_A", "GRAVELER_A"),
     ("PONYTA_G", "RAPIDASH_G"),
+    ("SLOWPOKE_G", "SLOWKING_G"),
+    ("SLOWPOKE_G", "SLOWBRO_G"),
 ]
 
 

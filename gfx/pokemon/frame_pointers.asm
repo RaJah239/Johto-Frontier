@@ -118,6 +118,7 @@ FramesPointers:
 	dw SlowpokeFrames
 	dw SlowbroFrames
 	dw SlowkingFrames
+	dw SlowpokeGFrames
 	dw SlowbroGFrames
 	dw SlowkingGFrames
 	dw ShroomishFrames

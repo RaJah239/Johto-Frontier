@@ -259,6 +259,8 @@ INCBIN "gfx/pokemon/slowbro/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/slowbro/shiny.pal"
 INCBIN "gfx/pokemon/slowking/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/slowking/shiny.pal"
+INCBIN "gfx/pokemon/slowpoke_g/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/slowpoke_g/shiny.pal"
 INCBIN "gfx/pokemon/slowbro_g/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/slowbro_g/shiny.pal"
 INCBIN "gfx/pokemon/slowking_g/front.gbcpal", middle_colors

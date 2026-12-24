@@ -130,6 +130,7 @@ MiniIconPointers:
 	mini_gfx SlowpokeMini
 	mini_gfx SlowbroMini
 	mini_gfx SlowkingMini
+	mini_gfx SlowpokeGIcon
 	mini_gfx SlowbroGIcon
 	mini_gfx SlowkingGIcon
 	mini_gfx ShroomishIcon
@@ -468,6 +469,7 @@ MiniMaskPointers:
 	mini_gfx SlowpokeMiniMask
 	mini_gfx SlowbroMiniMask
 	mini_gfx SlowkingMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

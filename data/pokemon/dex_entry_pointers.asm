@@ -119,6 +119,7 @@ PokedexDataPointerTable:
  	dba SlowpokePokedexEntry
  	dba SlowbroPokedexEntry
  	dba SlowkingPokedexEntry
+	dba SlowpokeGPokedexEntry
 	dba SlowbroGPokedexEntry
 	dba SlowkingGPokedexEntry
  	dba ShroomishPokedexEntry

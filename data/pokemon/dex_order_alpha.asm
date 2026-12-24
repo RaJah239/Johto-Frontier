@@ -268,6 +268,7 @@ AlphabeticalPokedexOrder:
 	dw SLOWKING
 	dw SLOWKING_G
 	dw SLOWPOKE
+	dw SLOWPOKE_G
 	dw SMEARGLE
 	dw SMOOCHUM
 	dw SNEASEL

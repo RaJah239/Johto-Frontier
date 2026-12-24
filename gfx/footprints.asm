@@ -128,6 +128,7 @@ Footprints:
  INCBIN "gfx/footprints/slowpoke.1bpp"
  INCBIN "gfx/footprints/slowbro.1bpp" 
  INCBIN "gfx/footprints/slowking.1bpp" ; SLOWKING
+ INCBIN "gfx/footprints/slowpoke_g.1bpp" ; SLOWPOKE_G
  INCBIN "gfx/footprints/slowbro_g.1bpp" ; SLOWBRO_G
  INCBIN "gfx/footprints/slowking_g.1bpp" ; SLOWKING_G
  INCBIN "gfx/footprints/shroomish.1bpp"
