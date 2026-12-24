@@ -77,6 +77,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_ALWAYS_HIT,       AI_Smart_AlwaysHit
 	dbw EFFECT_ACCURACY_DOWN,    AI_Smart_AccuracyDown
 	dbw EFFECT_ATTACK_DOWN,      AI_Smart_AttackDown
+	dbw EFFECT_TICKLE,           AI_Smart_AttackDown
 	dbw EFFECT_ATTACK_DOWN_2,    AI_Smart_AttackDown
 	dbw EFFECT_DEFENSE_DOWN,     AI_Smart_DefenseDown
 	dbw EFFECT_DEFENSE_DOWN_2,   AI_Smart_DefenseDown

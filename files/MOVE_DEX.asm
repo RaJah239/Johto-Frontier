@@ -304,6 +304,7 @@
 | Normal   | Swords Dance | Other    |  ---  | ---  | 20 | Sharply raises user's Attack by 2 stages                             |
 | Normal   | Tackle       | Physical |   40  | 100% | 30 | No addional effect                                                   |
 | Normal   | Thrash       | Physical |  120  | 100% | 15 | User attacks for 2-3 turns, then becomes confused                    |
+| Normal   | Tickle       | Other    |  ---  | 100% | 20 | Lowers target's Attack and Defense by 1 stage                        |
 | Normal   | Transform    | Other    |  ---  | 100% | 30 | User transforms into the target                                      |
 | Normal   | Whirlwind    | Other    |  ---  | 100% | 20 | Blows away target and ends wild battle or forces switch              |
 | Normal   | Work Up      | Other    |  ---  | ---  | 30 | Raises user's Attack and Sp. Atk by 1 stage                          |

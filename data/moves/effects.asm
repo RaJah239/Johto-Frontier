@@ -2168,3 +2168,10 @@ ToxicHit:
 	checkfaint
 	poisontarget
 	endmove
+
+Tickle:
+	usedmovetext
+	doturn
+	checkhit
+	farcommand
+	endmove

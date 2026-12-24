@@ -186,6 +186,20 @@ def test_poison_fang_poisons_badly(town_state, move, toxic):
         assert game.read("wEnemyMonStatus")[0] & 1 << 3  # PSN
         assert bool(game.read("wEnemySubStatus5")[0] & 1) == toxic  # SUBSTATUS_TOXIC
 
+@pytest.mark.parametrize("missed, mist, drops", [(False, False, 1), (True, False, 0), (False, True, 0)])
+def test_tickle_lowers_attack_and_defense(town_state, missed, mist, drops):
+    with Game() as game:
+        begin(game, town_state, moves=("TICKLE",))
+        game.write("wPlayerAccLevel", bytes((13,)))
+        if missed:  # checkhit missed: neither stat drops
+            hook = game.symbol("BattleCommand_Tickle")
+            game.gb.hook_register(*hook, lambda _: game.write("wAttackMissed", b"\x01"), None)
+        if mist:
+            game.write("wEnemyScreens", bytes((1 << 1,)))  # SCREENS_MIST
+        take_turn(game)
+        atk, dfn = game.read("wEnemyAtkLevel", 2)
+        assert atk == dfn == BASE_STAT_LEVEL - drops
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

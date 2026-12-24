@@ -173,4 +173,5 @@ MoveEffectsPointers:
 	dw FoulPlay
 	dw WorkUp
 	dw ToxicHit
+	dw Tickle
 	assert_table_length NUM_MOVE_EFFECTS

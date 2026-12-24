@@ -8233,6 +8233,7 @@ MSim_StatDropEffects:
 ; << 3 | the stages it drops
 	db EFFECT_ATTACK_DOWN,    0 << 3 | 1
 	db EFFECT_ATTACK_DOWN_2,  0 << 3 | 2
+	db EFFECT_TICKLE,         0 << 3 | 1 ; (and Defense: not modelled)
 	db EFFECT_DEFENSE_DOWN,   1 << 3 | 1
 	db EFFECT_DEFENSE_DOWN_2, 1 << 3 | 2
 	db EFFECT_SPEED_DOWN,     2 << 3 | 1

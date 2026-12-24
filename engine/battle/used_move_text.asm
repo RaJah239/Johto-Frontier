@@ -304,6 +304,7 @@ MoveTable: ; every move, alphabetically by name
 	dw THUNDERBOLT   ; Thunderbolt
 	dw THUNDERPUNCH  ; ThunderPunch
 	dw THUNDERSHOCK  ; Thundershock
+	dw TICKLE        ; Tickle
 	dw TOXIC         ; Toxic
 	dw TOXIC_SPIKES  ; Toxic Spikes
 	dw TRANSFORM     ; Transform

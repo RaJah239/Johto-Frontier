@@ -67,6 +67,7 @@ INCLUDE "engine/battle/move_effects/superpower.asm"
 INCLUDE "engine/battle/move_effects/self_stat_down_hit.asm"
 INCLUDE "engine/battle/move_effects/magnitude.asm"
 INCLUDE "engine/battle/move_effects/grass_knot.asm"
+INCLUDE "engine/battle/move_effects/tickle.asm"
 
 ; Weather duration when Weather Rock is equipped
 ; Rock: 16, No Rock: 5

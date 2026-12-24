@@ -4559,6 +4559,8 @@ INCLUDE "data/abilities/defensive_abilities/resilience_mons.asm"
 CheckMist:
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
+	cp EFFECT_TICKLE
+	jr z, .check_mist
 	cp EFFECT_ATTACK_DOWN
 	jr c, .dont_check_mist
 	cp EFFECT_EVASION_DOWN + 1

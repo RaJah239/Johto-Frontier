@@ -295,6 +295,7 @@ MoveDescriptions::
 	dw ThundershockDescription
 	dw ThunderpunchDescription
 	dw ToxicDescription
+	dw TickleDescription
 	dw ToxicSpikesDescription
 	dw TransformDescription
 	dw TremorDescription
@@ -1179,3 +1180,7 @@ WorkUpDescription:
 PoisonFangDescription:
 	db   "May badly poison"
 	line "the foe.@"
+
+TickleDescription:
+	db   "Lowers the foe's"
+	line "Attack & Defense.@"

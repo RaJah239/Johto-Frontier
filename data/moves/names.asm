@@ -290,6 +290,7 @@ MoveNames::
 	li "Thunderbolt"
 	li "ThunderPunch"
 	li "Thundershock"
+	li "Tickle"
 	li "Toxic"
 	li "Toxic Spikes"
 	li "Transform"

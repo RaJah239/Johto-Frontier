@@ -113,6 +113,8 @@ AI_Basic:
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_STICKY_WEB
 	jr z, .stat_lowering
+	cp EFFECT_TICKLE
+	jr z, .stat_lowering
 	cp EFFECT_ATTACK_DOWN
 	jr c, .check_status_immunity
 	cp EFFECT_EVASION_DOWN + 1

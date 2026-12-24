@@ -339,6 +339,10 @@ def ai_smart_handler(battle, effect):
     return None
 
 
+def test_ai_weighs_tickle_as_an_attack_drop(battle):
+    assert ai_smart_handler(battle, "EFFECT_TICKLE") == battle.symbol("AI_Smart_AttackDown")
+
+
 def test_ai_weighs_work_up_as_growth(battle):
     assert ai_smart_handler(battle, "EFFECT_WORK_UP") == battle.symbol("AI_Smart_Growth")
 

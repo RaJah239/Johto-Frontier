@@ -84,4 +84,5 @@ FarCommand_BattleCommands:
 	dbw EFFECT_SELF_SPATK_DN_2_HIT, BattleCommand_SelfSpAtkDown2Hit
 	dbw EFFECT_SELF_SPEED_DOWN_HIT, BattleCommand_SelfSpeedDownHit
 	dbw EFFECT_MAGNITUDE,       BattleCommand_Magnitude
+	dbw EFFECT_TICKLE,          BattleCommand_Tickle
 	db -1 ; end

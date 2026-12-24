@@ -296,6 +296,7 @@
 	const THUNDERBOLT
 	const THUNDERPUNCH
 	const THUNDERSHOCK
+	const TICKLE
 	const TOXIC
 	const TOXIC_SPIKES
 	const TRANSFORM

@@ -292,6 +292,7 @@ BattleAnimations::
 	dba BattleAnim_Thunderbolt
 	dba BattleAnim_Thunderpunch
 	dba BattleAnim_Thundershock
+	dba BattleAnim_Tickle
 	dba BattleAnim_Toxic
 	dba BattleAnim_ToxicSpikes
 	dba BattleAnim_Transform
