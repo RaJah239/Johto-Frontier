@@ -6723,8 +6723,8 @@ BattleAnim_Discharge:
 	anim_ret
 
 BattleAnim_DrillRun:
-	anim_2gfx BATTLE_ANIM_GFX_HORN, BATTLE_ANIM_GFX_HIT
-	anim_obj BATTLE_ANIM_OBJ_HORN, 72, 80, $3
+	anim_2gfx BATTLE_ANIM_GFX_DRILL, BATTLE_ANIM_GFX_HIT
+	anim_obj BATTLE_ANIM_OBJ_DRILL, 72, 80, $4
 	anim_wait 8
 	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $50, $1, $0
 .loop

@@ -108,6 +108,7 @@ DoBattleAnimFrame:
 	dw BattleAnimFunc_NeedleArm
 	dw BattleAnimFunc_PetalDance
 	dw BattleAnimFunc_LeafStorm
+	dw BattleAnimFunc_Drill
 	assert_table_length NUM_BATTLE_ANIM_FUNCS
 
 BattleAnimFunc_Null:
@@ -4363,6 +4364,24 @@ BattleAnimFunc_LeafStorm:
 	ld a, [hl]
 	cp $e4
 	jmp nc, FarDeinitBattleAnimation
+	ld hl, BATTLEANIMSTRUCT_PARAM
+	add hl, bc
+	ld a, [hl]
+	jmp BattleAnim_StepToTarget
+
+BattleAnimFunc_Drill:
+; Drill Run (chattycrystal): the drill heads for the target, stopping at x 120
+	call BattleAnim_AnonJumptable
+
+	dw .zero
+	dw DeinitBattleAnimation
+
+.zero
+	ld hl, BATTLEANIMSTRUCT_XCOORD
+	add hl, bc
+	ld a, [hl]
+	cp $78
+	ret nc
 	ld hl, BATTLEANIMSTRUCT_PARAM
 	add hl, bc
 	ld a, [hl]
