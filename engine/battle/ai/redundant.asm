@@ -29,6 +29,7 @@ AI_Redundant:
 	dbw EFFECT_ENCORE,       .Encore
 	dbw EFFECT_SLEEP_TALK,   .SleepTalk
 	dbw EFFECT_SNORE,        .Snore
+	dbw EFFECT_FAKE_OUT,     .FakeOut
 	dbw EFFECT_MEAN_LOOK,    .MeanLook
 	dbw EFFECT_SPIKES,       .Spikes
 	dbw EFFECT_FORESIGHT,    .Foresight
@@ -112,6 +113,12 @@ AI_Redundant:
 .Encore:
 	ld a, [wPlayerSubStatus5]
 	bit SUBSTATUS_ENCORED, a
+	ret
+
+.FakeOut:
+; it fails after the enemy's first turn out
+	ld a, [wEnemyTurnsTaken]
+	and a
 	ret
 
 .Snore:

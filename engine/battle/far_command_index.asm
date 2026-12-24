@@ -77,4 +77,5 @@ FarCommand_BattleCommands:
 	dbw EFFECT_MYSTIC_DANCE,    BattleCommand_MysticDance
 	dbw EFFECT_KINGS_SHIELD,    BattleCommand_KingsShield
 	dbw EFFECT_SNORE,           BattleCommand_Snore
+	dbw EFFECT_FAKE_OUT,        BattleCommand_FakeOut
 	db -1 ; end

@@ -82,6 +82,7 @@ MoveDescriptions::
 	dw ExtremespeedDescription
 	dw FacadeDescription
 	dw FairyFlashDescription
+	dw FakeOutDescription
 	dw FalseSwipeDescription
 	dw FeintAttackDescription
 	dw FireBlastDescription
@@ -1118,3 +1119,7 @@ DualChopDescription:
 SnoreDescription:
 	db   "Only usable while"
 	line "asleep. May flinch@"
+
+FakeOutDescription:
+	db   "Makes the foe"
+	line "flinch. 1st turn.@"

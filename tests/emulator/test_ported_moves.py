@@ -90,6 +90,18 @@ def test_snore_works_only_while_asleep(town_state, sleep, hurts):
         assert (hp(game, "wEnemyMonHP") < before) == hurts
 
 
+def test_fake_out_flinches_only_on_the_first_turn(town_state):
+    with Game() as game:
+        begin(game, town_state, moves=("FAKE_OUT",))
+        game.write("wEnemyMonMoves", [game.move_id(MOVES["ACID"]), 0, 0, 0])
+        foe, me = hp(game, "wEnemyMonHP"), hp(game, "wBattleMonHP")
+        take_turn(game)
+        assert hp(game, "wEnemyMonHP") < foe and hp(game, "wBattleMonHP") == me  # hit, and the foe flinched
+        foe = hp(game, "wEnemyMonHP")
+        take_turn(game)
+        assert hp(game, "wEnemyMonHP") >= foe and hp(game, "wBattleMonHP") < me  # failed (the foe may heal)
+
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

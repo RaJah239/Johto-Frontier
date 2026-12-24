@@ -84,6 +84,7 @@
 	const EXTREMESPEED
 	const FACADE
 	const FAIRY_FLASH
+	const FAKE_OUT
 	const FALSE_SWIPE
 	const FEINT_ATTACK
 	const FIRE_BLAST

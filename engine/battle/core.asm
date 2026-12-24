@@ -630,7 +630,7 @@ GetMovePriority_Far:
 	ret
 
 GetMovePriority:
-; Return the priority (0-3) of move a used by species d holding item c.
+; Return the priority (0-4) of move a used by species d holding item c.
 
 	ld b, a
 

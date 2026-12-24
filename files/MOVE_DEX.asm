@@ -234,6 +234,7 @@
 | Normal   | Explosion    | Physical |  250  | 100% |  1 | 500 attack move, user faints after using this move                   |
 | Normal   | ExtremeSpeed | Physical |   80  | 100% | 10 | User almost always moves first                                       |
 | Normal   | Facade       | Physical |   70  | 100% | 20 | Power doubles if user is burned, poisoned, or paralyzed              |
+| Normal   | Fake Out     | Physical |   40  | 100% | 10 | Makes the target flinch; only works on the user's first turn         |
 | Normal   | False Swipe  | Physical |   65  | 100% | 30 | Leaves target with at least 1 HP                                     |
 | Normal   | Flail        | Physical |   --- | 100% | 15 | The less HP user has, the greater the power                          |
 | Normal   | Focus Energy | Other    |  ---  | 100% | 30 | Raises user's critical hit ratio                                     |

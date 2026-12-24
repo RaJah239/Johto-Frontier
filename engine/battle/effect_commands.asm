@@ -789,10 +789,12 @@ DoTurn_PayForMove:
 	ld bc, wEnemyTurnsTaken
 
 .proceed
-; If we've gotten this far, this counts as a turn.
+; If we've gotten this far, this counts as a turn (up to 255).
 	ld a, [bc]
 	inc a
+	jr z, .counted
 	ld [bc], a
+.counted
 
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar

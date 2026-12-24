@@ -80,6 +80,7 @@ BattleAnimations::
 	dba BattleAnim_Extremespeed
 	dba BattleAnim_Facade
 	dba BattleAnim_FairyFlash
+	dba BattleAnim_FakeOut
 	dba BattleAnim_FalseSwipe
 	dba BattleAnim_FeintAttack
 	dba BattleAnim_FireBlast

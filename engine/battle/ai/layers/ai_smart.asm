@@ -103,6 +103,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_PAIN_SPLIT,       AI_Smart_PainSplit
 	dbw EFFECT_SLEEP_TALK,       AI_Smart_SleepTalk
 	dbw EFFECT_SNORE,            AI_Smart_Snore
+	dbw EFFECT_FAKE_OUT,         AI_Smart_FakeOut
 	dbw EFFECT_DESTINY_BOND,     AI_Smart_DestinyBond
 	dbw EFFECT_FLAIL,            AI_Smart_Flail
 	dbw EFFECT_SPITE,            AI_Smart_Spite
@@ -2871,6 +2872,17 @@ AI_Smart_Snore:
 	and SLP_MASK
 	cp 2
 	ret c
+	dec [hl]
+	dec [hl]
+	dec [hl]
+	ret
+
+AI_Smart_FakeOut:
+; Encourage this move on the enemy's first turn out: a free hit and a flinch
+; (AI_Redundant drops it afterwards).
+	ld a, [wEnemyTurnsTaken]
+	and a
+	ret nz
 	dec [hl]
 	dec [hl]
 	dec [hl]

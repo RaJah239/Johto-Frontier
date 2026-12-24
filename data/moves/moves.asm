@@ -95,6 +95,7 @@ Moves::
 	move EXTREMESPEED, EFFECT_PRIORITY_HIT,       80, NORMAL,        PHYSICAL, 100, 10,   0
 	move FACADE,       EFFECT_FACADE,             70, NORMAL,        PHYSICAL, 100, 20,   0
 	move FAIRY_FLASH,  EFFECT_ATTACK_DOWN_HIT,    80, FAIRY,         SPECIAL,  100, 15,  20
+	move FAKE_OUT,     EFFECT_FAKE_OUT,           40, NORMAL,        PHYSICAL, 100, 10, 100
 	move FALSE_SWIPE,  EFFECT_FALSE_SWIPE,        65, NORMAL,        PHYSICAL, 100, 30,   0
 	move FEINT_ATTACK, EFFECT_ALWAYS_HIT,         60, DARK,          PHYSICAL, 100, 20,   0
 	move FIRE_BLAST,   EFFECT_BURN_HIT,          120, FIRE,          SPECIAL,   85, 10,  10

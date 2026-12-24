@@ -61,6 +61,7 @@ INCLUDE "engine/battle/move_effects/focus_energy.asm"
 INCLUDE "engine/battle/move_effects/mystic_dance.asm"
 INCLUDE "engine/battle/move_effects/kingsshield.asm"
 INCLUDE "engine/battle/move_effects/snore.asm"
+INCLUDE "engine/battle/move_effects/fake_out.asm"
 
 ; Weather duration when Weather Rock is equipped
 ; Rock: 16, No Rock: 5

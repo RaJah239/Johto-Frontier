@@ -6944,3 +6944,17 @@ BattleAnim_Snore:
 	anim_loop 2, .loop
 	anim_wait 8
 	anim_ret
+
+BattleAnim_FakeOut:
+	anim_1gfx BATTLE_ANIM_GFX_OBJECTS
+	anim_obj BATTLE_ANIM_OBJ_ENCORE_HAND, 136, 46, $e0
+	anim_obj BATTLE_ANIM_OBJ_ENCORE_HAND, 136, 46, $20
+	anim_wait 16
+	anim_sound 0, 0, SFX_CUT
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $8, $2
+	anim_clearobjs
+	anim_wait 1
+	anim_sound 0, 0, SFX_RAGE
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $14, $2, $0
+	anim_wait 32
+	anim_ret

@@ -33,6 +33,8 @@ AI_AdjustDamage::
 	jr z, .acrobatics
 	cp EFFECT_SNORE
 	jr z, .snore
+	cp EFFECT_FAKE_OUT
+	jr z, .fake_out
 	cp EFFECT_AVALANCHE
 	jr nz, .done
 ; Avalanche doubles after taking a hit. Respect the player's when the enemy
@@ -68,6 +70,18 @@ AI_AdjustDamage::
 	and SLP_MASK
 	cp 2
 	jr c, .immune
+	jr .done
+
+.fake_out
+; Fake Out fails after its user's first turn out
+	ldh a, [hBattleTurn]
+	and a
+	ld a, [wPlayerTurnsTaken]
+	jr z, .got_turns
+	ld a, [wEnemyTurnsTaken]
+.got_turns
+	and a
+	jr nz, .immune
 	jr .done
 
 .immune

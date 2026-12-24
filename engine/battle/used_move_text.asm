@@ -92,6 +92,7 @@ MoveTable: ; every move, alphabetically by name
 	dw EXTREMESPEED  ; ExtremeSpeed
 	dw FACADE        ; Facade
 	dw FAIRY_FLASH   ; Fairy Flash
+	dw FAKE_OUT      ; Fake Out
 	dw FALSE_SWIPE   ; False Swipe
 	dw FEINT_ATTACK  ; Feint Attack
 	dw FIRE_BLAST    ; Fire Blast

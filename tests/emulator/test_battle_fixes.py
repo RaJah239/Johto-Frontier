@@ -316,6 +316,16 @@ def test_ai_counts_snore_only_through_sleep(battle, side):
     assert damage[0] == damage[1] == 0 < damage[2]
 
 
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_ai_counts_fake_out_only_on_the_first_turn(battle, side):
+    level_fifty(battle)
+    turns = ("wPlayerTurnsTaken", "wEnemyTurnsTaken")[side]
+    battle.write(turns, b"\0")
+    first = estimate(battle, side, "FAKE_OUT")
+    battle.write(turns, b"\1")
+    assert first > 0 == estimate(battle, side, "FAKE_OUT")
+
+
 def surefire_abilities():
     text = (ROOT / "engine/battle/effect_commands_far.asm").read_text(encoding="utf-8")
     return re.findall(r"^\tsurefire_ability (\w+), (\w+)", text, re.M)

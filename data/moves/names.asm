@@ -78,6 +78,7 @@ MoveNames::
 	li "ExtremeSpeed"
 	li "Facade"
 	li "Fairy Flash"
+	li "Fake Out"
 	li "False Swipe"
 	li "Feint Attack"
 	li "Fire Blast"
