@@ -320,7 +320,7 @@ def main():
             if fam[k] != base[k]:
                 note(f"{k}: {base[k]} -> {fam[k]} (follows {spec['family']})")
                 base[k] = fam[k]
-    alias = spec.get("alias", {})
+    alias = {"PSYCHIC": "PSYCHIC_TYPE"} | spec.get("alias", {})
 
     def keep(kind_, value, where):
         value = alias.get(value, value)
@@ -349,10 +349,14 @@ def main():
     if evo_move:
         evo_move = keep("moves", evo_move, "evolution move")
     if cry[0] not in sym["cries"]:
-        sys.exit(f"cry {cry[0]} missing in JA: port it first")
-    for p in icon_pals:
+        port_cry(files, repo, cry[0])
+    pal_alias = {"TEAL": "BLUE", "ORANGE": "RED", "BLACK": "GRAY", "WHITE": "GRAY"}
+    for i, p in enumerate(icon_pals):
         if p not in sym["pals"]:
-            sys.exit(f"icon pal {p} missing")
+            if p not in pal_alias:
+                sys.exit(f"icon pal {p} missing")
+            note(f"icon pal {p} -> {pal_alias[p]}")
+            icon_pals[i] = pal_alias[p]
 
     # -- graphics
     gdir = ROOT / "gfx/pokemon" / low
@@ -525,6 +529,87 @@ def base_name(repo, repo_key, src, slabel):
     return names[consts_.index(src.upper())].rstrip("@")
 
 
+# ---- cries --------------------------------------------------------------------------
+
+def legacy_note(a, b):
+    return (0 if a == "__" else int(a, 0)) << 4 | (int(b, 0) - 1)
+
+
+def convert_cry_line(line, rename):
+    """One line of a legacy pokecrystal cry as JA's audio macros (same bytes)."""
+    m = re.match(r"(\s*)(\w+)\s*(.*?)\s*(;.*)?$", line)
+    if not m or line.lstrip().startswith(";") or not line.strip():
+        return line
+    ind, cmd, args, _ = m.groups()
+    a = [x.strip() for x in args.split(",")] if args else []
+    a = [rename.get(x, x) for x in a]
+    if cmd in ("sound", "noise"):
+        env = int(a[2].replace("$", "0x"), 0)
+        new = "square_note" if cmd == "sound" else "noise_note"
+        return f"{ind}{new} {legacy_note(a[0], a[1])}, {env >> 4}, {env & 15}, {a[3]}"
+    if cmd == "dutycycle":
+        return f"{ind}duty_cycle {int(a[0].replace('$', '0x'), 0)}"
+    if cmd == "sound_duty" and len(a) == 4:
+        return f"{ind}duty_cycle_pattern {a[3]}, {a[2]}, {a[1]}, {a[0]}"
+    if cmd == "loopchannel":
+        return f"{ind}sound_loop {a[0]}, {a[1]}"
+    if cmd == "callchannel":
+        return f"{ind}sound_call {a[0]}"
+    if cmd == "endchannel":
+        return f"{ind}sound_ret"
+    sys.exit(f"cry: unknown command {line.strip()}")
+
+
+def port_cry(files, repo, cry_const):
+    """Copy a cry from a legacy-macro repo: constant, pointer and data."""
+    text = src_text(repo, "audio/cries*.asm")
+    lines = text.splitlines()
+    tops = {m: i for i, l in enumerate(lines) if (m := (re.match(r"^(\w+):", l) or [None, None])[1])}
+
+    def body(label):
+        i = tops[label] + 1
+        out = []
+        while i < len(lines) and not re.match(r"^\w+:", lines[i]):
+            out.append(lines[i])
+            i += 1
+        while out and not out[-1].strip():
+            out.pop()
+        return out
+
+    consts_ = re.findall(r"^\s*const (CRY_\w+)", (repo / "constants/cry_constants.asm").read_text(encoding="utf-8"), re.M)
+    ptrs = re.findall(r"^\s*dba (\w+)", (repo / "audio/cry_pointers.asm").read_text(encoding="utf-8"), re.M)
+    head = ptrs[consts_.index(cry_const)]
+    ja_text = (ROOT / "audio/cries.asm").read_text(encoding="utf-8")
+    order, todo = [], [head]
+    while todo:
+        lab = todo.pop(0)
+        if lab in order:
+            continue
+        order.append(lab)
+        for l in body(lab):
+            for t in re.findall(r"(?:musicheader\s+\d+,\s*\d+,|callchannel|loopchannel\s+\d+,)\s*(\w+)", l):
+                todo.append(t)
+    # every label gets the cry's own prefix so it cannot clash with JA's
+    rename = {lab: lab if lab == head else f"{head}_{lab}" for lab in order}
+    out = [f"\n{head}:"]
+    hdr = [l for l in body(head) if l.strip()]
+    out.append(f"\tchannel_count {re.search(r'musicheader\s+(\d+)', hdr[0])[1]}")
+    for l in hdr:
+        n, ch, lab = re.search(r"musicheader\s+(\d+),\s*(\d+),\s*(\w+)", l).groups()
+        out.append(f"\tchannel {ch}, {rename[lab]}")
+    for lab in order[1:]:
+        out.append(f"\n{rename[lab]}:")
+        out += [convert_cry_line(l, rename) for l in body(lab)]
+    append_text(files, "audio/cries.asm", "\n".join(out) + "\n")
+    path = "constants/cry_constants.asm"
+    files.set(path, files.get(path).replace("DEF NUM_CRIES EQU", f"\tconst {cry_const}\nDEF NUM_CRIES EQU", 1))
+    path = "audio/cry_pointers.asm"
+    files.set(path, re.sub(r"(\n)(\s*assert_table_length NUM_CRIES)", rf"\1\tdba {head}\n\2", files.get(path), count=1))
+    if head in ja_text:
+        sys.exit(f"{head} already in audio/cries.asm")
+    note(f"cry {cry_const} ported from {repo.name} ({len(order)} blocks)")
+
+
 # ---- graphics builders --------------------------------------------------------------
 
 def gray_shades(path):
@@ -537,13 +622,14 @@ def make_icon(repo, src, low):
 
 
 def make_footprint(repo, src, low, alt):
-    for name in [src] + ([alt] if alt else []):
-        p = repo / f"gfx/footprints/{name}.png"
+    tries = [(r, n) for n in [src] + ([alt] if alt else []) for r in [repo] + [r for r in REPOS.values() if r != repo]]
+    for r, name in tries:
+        p = r / f"gfx/footprints/{name}.png"
         if p.exists():
             rows = gray_shades(p)
             write_gray8(ROOT / f"gfx/footprints/{low}.png", [[0 if v < 2 else 3 for v in row] for row in rows])
-            if name != src:
-                note(f"footprint from {name}")
+            if name != src or r != repo:
+                note(f"footprint from {r.name} {name}")
             return low
     note("footprint: blank")
     return "blank"
