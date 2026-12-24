@@ -208,6 +208,7 @@ NewPokedexOrder:
 	dw LANTURN
 	dw TENTACOOL
 	dw TENTACRUEL
+	dw MAREANIE
 	dw TOXAPEX
 	dw HORSEA
 	dw SEADRA

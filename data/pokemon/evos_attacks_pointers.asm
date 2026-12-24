@@ -208,6 +208,7 @@ EvosAttacksPointers::
 	dw LanturnEvosAttacks
 	dw TentacoolEvosAttacks
 	dw TentacruelEvosAttacks
+	dw MareanieEvosAttacks
 	dw ToxapexEvosAttacks
 	dw HorseaEvosAttacks
 	dw SeadraEvosAttacks

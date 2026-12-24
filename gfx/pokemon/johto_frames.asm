@@ -1,6 +1,6 @@
 JohtoFrames: ; used only for BANK(JohtoFrames)
 
-; 128 mons
+; 129 mons
 PonytaGFrames:    INCLUDE "gfx/pokemon/ponyta_g/frames.asm"
 RapidashGFrames:  INCLUDE "gfx/pokemon/rapidash_g/frames.asm"
 SlowpokeFrames:   INCLUDE "gfx/pokemon/slowpoke/frames.asm"
@@ -92,6 +92,7 @@ ChinchouFrames:   INCLUDE "gfx/pokemon/chinchou/frames.asm"
 LanturnFrames:    INCLUDE "gfx/pokemon/lanturn/frames.asm"
 TentacoolFrames:  INCLUDE "gfx/pokemon/tentacool/frames.asm"
 TentacruelFrames: INCLUDE "gfx/pokemon/tentacruel/frames.asm"
+MareanieFrames:   INCLUDE "gfx/pokemon/mareanie/frames.asm"
 ToxapexFrames:    INCLUDE "gfx/pokemon/toxapex/frames.asm"
 HorseaFrames:     INCLUDE "gfx/pokemon/horsea/frames.asm"
 SeadraFrames:     INCLUDE "gfx/pokemon/seadra/frames.asm"

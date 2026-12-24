@@ -1193,3 +1193,7 @@ Follower_riolu:: INCBIN "gfx/followers/riolu_masked.2bpp.lz"
 SECTION "Follower toxapex", ROMX
 Follower_toxapex:: INCBIN "gfx/followers/toxapex_masked.2bpp.lz"
 
+
+SECTION "Follower mareanie", ROMX
+Follower_mareanie:: INCBIN "gfx/followers/mareanie_masked.2bpp.lz"
+

@@ -1,4 +1,4 @@
-	base_species SALAMENCE ; 306
+	base_species SALAMENCE ; 307
 
 	db  100, 120,  80, 100, 120,  80 ; BST 600
 	evs   2,   3,   1,   2,   3,   1

@@ -412,3 +412,7 @@ RioluEggMoves:
 	dw HI_JUMP_KICK
 	dw LOW_KICK
 	dw -1 ; end
+
+MareanieEggMoves:
+	dw HAZE
+	dw -1 ; end

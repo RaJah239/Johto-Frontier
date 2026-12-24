@@ -435,6 +435,8 @@ INCBIN "gfx/pokemon/tentacool/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/tentacool/shiny.pal"
 INCBIN "gfx/pokemon/tentacruel/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/tentacruel/shiny.pal"
+INCBIN "gfx/pokemon/mareanie/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/mareanie/shiny.pal"
 INCBIN "gfx/pokemon/toxapex/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/toxapex/shiny.pal"
 INCBIN "gfx/pokemon/horsea/front.gbcpal", middle_colors

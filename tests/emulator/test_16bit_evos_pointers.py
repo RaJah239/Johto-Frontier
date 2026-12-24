@@ -81,6 +81,7 @@ PORTED_EVOLUTIONS = [
     ("SHELMET", "ACCELGOR"),
     ("MUNCHLAX", "SNORLAX"),
     ("RIOLU", "LUCARIO"),
+    ("MAREANIE", "TOXAPEX"),
 ]
 
 

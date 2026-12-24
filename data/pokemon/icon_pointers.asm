@@ -211,6 +211,7 @@ IconPointers:
 	dw LanturnIcon
 	dw TentacoolIcon
 	dw TentacruelIcon
+	dw MareanieIcon
 	dw ToxapexIcon
 	dw HorseaIcon
 	dw SeadraIcon

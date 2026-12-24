@@ -1239,3 +1239,8 @@ SECTION "Pics Toxapex", ROMX
 ToxapexFrontpic:INCBIN "gfx/pokemon/toxapex/front.animated.2bpp.lz"
 ToxapexBackpic:       INCBIN "gfx/pokemon/toxapex/back.2bpp.lz"
 
+
+SECTION "Pics Mareanie", ROMX
+MareanieFrontpic:INCBIN "gfx/pokemon/mareanie/front.animated.2bpp.lz"
+MareanieBackpic:      INCBIN "gfx/pokemon/mareanie/back.2bpp.lz"
+

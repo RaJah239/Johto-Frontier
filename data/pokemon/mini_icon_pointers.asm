@@ -218,6 +218,7 @@ MiniIconPointers:
 	mini_gfx LanturnMini
 	mini_gfx TentacoolMini
 	mini_gfx TentacruelMini
+	mini_gfx MareanieIcon
 	mini_gfx ToxapexIcon
 	mini_gfx HorseaMini
 	mini_gfx SeadraMini
@@ -584,6 +585,7 @@ MiniMaskPointers:
 	mini_gfx LanturnMiniMask
 	mini_gfx TentacoolMiniMask
 	mini_gfx TentacruelMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx HorseaMiniMask
 	mini_gfx SeadraMiniMask
