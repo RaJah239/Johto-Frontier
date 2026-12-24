@@ -228,6 +228,44 @@ ScoreSubOne::
 	ld [wScore], a
 	ret
 
+ScoreSubThree::
+; Subtracts 3 from wScore, floored at 0.
+; Called from map scripts with callasm.
+	ld hl, wScore
+	ld a, [hl]
+	sub 3
+	ld [hli], a
+	ret nc
+	ld a, [hl]
+	sub 1
+	ld [hli], a
+	ret nc
+	ld a, [hl]
+	sub 1
+	ld [hl], a
+	ret nc
+	; went below 0
+	xor a
+	ld [hld], a
+	ld [hld], a
+	ld [hl], a
+	ret
+
+ScoreAddThree::
+; Adds 3 to wScore, clamped at 9,999,999.
+; Called from map scripts with callasm.
+	ld hl, wScore
+	ld a, [hl]
+	add 3
+	ld [hli], a
+	jr nc, ScoreClamp
+	inc [hl]
+	jr nz, ScoreClamp
+	inc hl
+	inc [hl]
+	jr z, ScoreClamp.clamp ; wrapped past $FFFFFF (garbage)
+	; fallthrough
+
 ScoreClamp:
 ; Ensures wScore is at most 9,999,999 (guards against
 ; garbage left in an old save file's padding).

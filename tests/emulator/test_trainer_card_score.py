@@ -49,3 +49,27 @@ def test_score_is_right_aligned(booted, score, text):
     rest = regs["wTilemap"][:ROW * SCREEN_WIDTH] + regs["wTilemap"][(ROW + 1) * SCREEN_WIDTH:]
     assert rest == bytes([BLANK]) * len(rest)
     assert int.from_bytes(regs["wScore"], "little") == min(score, 9_999_999)
+
+
+@pytest.mark.parametrize("routine,score,want", [
+    ("ScoreAddThree", 0, 3),
+    ("ScoreAddThree", 0xFD, 0x100),          # carry into the middle byte
+    ("ScoreAddThree", 0xFFFE, 0x10001),      # carry into the high byte
+    ("ScoreAddThree", 9_999_996, 9_999_999),
+    ("ScoreAddThree", 9_999_997, 9_999_999),  # clamped
+    ("ScoreAddThree", 9_999_999, 9_999_999),
+    ("ScoreAddThree", 0xFFFFFF, 9_999_999),   # garbage above the cap
+    ("ScoreSubThree", 10, 7),
+    ("ScoreSubThree", 0x100, 0xFD),          # borrow from the middle byte
+    ("ScoreSubThree", 0x10001, 0xFFFE),      # borrow from the high byte
+    ("ScoreSubThree", 3, 0),
+    ("ScoreSubThree", 2, 0),                 # floored
+    ("ScoreSubThree", 0, 0),
+    ("ScoreSubThree", 9_999_999, 9_999_996),
+])
+def test_score_add_sub_three(booted, routine, score, want):
+    with Game() as game:
+        game.load_state(booted)
+        regs = game.call(routine, writes={"wScore": score.to_bytes(3, "little")},
+                         reads=[("wScore", 3)])
+    assert int.from_bytes(regs["wScore"], "little") == want
