@@ -331,6 +331,7 @@ EvosAttacksPointers::
 	dw RayquazaEvosAttacks
 	dw RegirockEvosAttacks
 	dw RegiceEvosAttacks
+	dw RegisteelEvosAttacks
 	dw UnownEvosAttacks
 	dw NownEvosAttacks
 	dw JirachiEvosAttacks

@@ -329,6 +329,7 @@ AnimationPointers:
 	dw RayquazaAnimation
 	dw RegirockAnimation
 	dw RegiceAnimation
+	dw RegisteelAnimation
 	dw UnownAnimation
 	dw NownAnimation
 	dw JirachiAnimation

@@ -74,4 +74,5 @@ Cries:
 	dba Cry_Budew
 	dba Cry_Regirock
 	dba Cry_Regice
+	dba Cry_Registeel
 	assert_table_length NUM_CRIES

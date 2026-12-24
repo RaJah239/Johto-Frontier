@@ -329,6 +329,7 @@ AnimationIdlePointers:
 	dw RayquazaAnimationIdle
 	dw RegirockAnimationIdle
 	dw RegiceAnimationIdle
+	dw RegisteelAnimationIdle
 	dw UnownAnimationIdle
 	dw NownAnimationIdle
 	dw JirachiAnimationIdle

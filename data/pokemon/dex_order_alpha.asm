@@ -244,6 +244,7 @@ AlphabeticalPokedexOrder:
 	dw RAYQUAZA
 	dw REGICE
 	dw REGIROCK
+	dw REGISTEEL
 	dw REUNICLUS
 	dw RHYDON
 	dw RHYHORN

@@ -668,6 +668,8 @@ PokemonPicPointers::
 	dba RegirockBackpic
 	dba RegiceFrontpic
 	dba RegiceBackpic
+	dba RegisteelFrontpic
+	dba RegisteelBackpic
 	dbw -1, -1
 	dbw -1, -1
  	dba NownFrontpic

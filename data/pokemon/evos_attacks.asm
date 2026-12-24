@@ -1733,3 +1733,15 @@ RegiceEvosAttacks:
 	learnset 37, AMNESIA
 	learnset 43, ICE_BEAM
 	db 0 ; no more level-up moves
+
+RegisteelEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, EXPLOSION
+	learnset 1, STOMP
+	learnset 7, METAL_CLAW
+	learnset 19, BULLDOZE
+	learnset 25, CURSE
+	learnset 31, ANCIENTPOWER
+	learnset 37, AMNESIA
+	learnset 43, IRON_HEAD
+	db 0 ; no more level-up moves

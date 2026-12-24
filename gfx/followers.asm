@@ -1105,3 +1105,7 @@ Follower_regirock:: INCBIN "gfx/followers/regirock_masked.2bpp.lz"
 SECTION "Follower regice", ROMX
 Follower_regice:: INCBIN "gfx/followers/regice_masked.2bpp.lz"
 
+
+SECTION "Follower registeel", ROMX
+Follower_registeel:: INCBIN "gfx/followers/registeel_masked.2bpp.lz"
+

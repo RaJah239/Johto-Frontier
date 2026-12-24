@@ -331,6 +331,7 @@ NewPokedexOrder:
 	dw RAYQUAZA
 	dw REGIROCK
 	dw REGICE
+	dw REGISTEEL
 	dw UNOWN
 	dw NOWN
 	dw JIRACHI

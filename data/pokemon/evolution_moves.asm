@@ -329,6 +329,7 @@ EvolutionMoves::
    dw NO_MOVE      ; RAYQUAZA
    dw NO_MOVE      ; REGIROCK
    dw NO_MOVE      ; REGICE
+   dw NO_MOVE      ; REGISTEEL
    dw NO_MOVE      ; UNOWN
    dw NO_MOVE      ; NOWN
    dw NO_MOVE      ; JIRACHI
