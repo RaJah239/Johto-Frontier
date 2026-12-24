@@ -139,6 +139,7 @@ AnimationPointers:
 	dw KleavorAnimation
 	dw KarrablastAnimation
 	dw EscavalierAnimation
+	dw ShelmetAnimation
 	dw AccelgorAnimation
 	dw MankeyAnimation
 	dw PrimeapeAnimation

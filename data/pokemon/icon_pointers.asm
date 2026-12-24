@@ -144,6 +144,7 @@ IconPointers:
 	dw KleavorIcon
 	dw KarrablastIcon
 	dw EscavalierIcon
+	dw ShelmetIcon
 	dw AccelgorIcon
 	dw MankeyIcon
 	dw PrimeapeIcon

@@ -1177,3 +1177,7 @@ Follower_karrablast:: INCBIN "gfx/followers/karrablast_masked.2bpp.lz"
 SECTION "Follower accelgor", ROMX
 Follower_accelgor:: INCBIN "gfx/followers/accelgor_masked.2bpp.lz"
 
+
+SECTION "Follower shelmet", ROMX
+Follower_shelmet:: INCBIN "gfx/followers/shelmet_masked.2bpp.lz"
+

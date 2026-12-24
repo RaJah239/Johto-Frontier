@@ -1,4 +1,4 @@
-	base_species DITTO ; 352
+	base_species DITTO ; 353
 
 	db  60,  48,  48,  48,  48,  48 ; 300 BST
 	evs  1,   0,   0,   0,   0,   0

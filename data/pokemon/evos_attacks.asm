@@ -1979,3 +1979,20 @@ AccelgorEvosAttacks:
 	learnset 40, U_TURN
 	learnset 49, RECOVER
 	db 0 ; no more level-up moves
+
+ShelmetEvosAttacks:
+	evo EVOLVE_TRADE, -1, ACCELGOR
+	db 0 ; no more evolutions
+	learnset 1, ABSORB
+	learnset 4, ACID
+	learnset 8, MEGA_DRAIN
+	learnset 13, CURSE
+	learnset 16, SIGNAL_BEAM
+	learnset 20, REST
+	learnset 25, GIGA_DRAIN
+	learnset 28, PROTECT
+	learnset 37, BUG_BUZZ
+	learnset 40, BODY_SLAM
+	learnset 49, RECOVER
+	learnset 50, POWER_GEM
+	db 0 ; no more level-up moves

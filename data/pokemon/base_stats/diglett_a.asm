@@ -1,4 +1,4 @@
-	base_species DIGLETT_A ; 254
+	base_species DIGLETT_A ; 255
 	;BST: 300
 	db  25,  55,  45,  95,  35,  45 ; 300 BST
 	evs 0,  0,  0,  1,  0,  0

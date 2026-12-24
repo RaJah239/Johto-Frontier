@@ -141,6 +141,7 @@ NewPokedexOrder:
 	dw KLEAVOR
 	dw KARRABLAST
 	dw ESCAVALIER
+	dw SHELMET
 	dw ACCELGOR
 	dw MANKEY
 	dw PRIMEAPE

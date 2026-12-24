@@ -140,6 +140,7 @@ PokedexDataPointerTable:
  	dba KleavorPokedexEntry
 	dba KarrablastPokedexEntry
 	dba EscavalierPokedexEntry
+	dba ShelmetPokedexEntry
 	dba AccelgorPokedexEntry
  	dba MankeyPokedexEntry
  	dba PrimeapePokedexEntry

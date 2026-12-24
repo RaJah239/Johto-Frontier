@@ -150,6 +150,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  GREEN  ; KLEAVOR
 	icon_pals BLUE,   BLUE   ; KARRABLAST
 	icon_pals RED,    PINK   ; ESCAVALIER
+	icon_pals RED,    PINK   ; SHELMET
 	icon_pals RED,    PINK   ; ACCELGOR
 	icon_pals BROWN,  BROWN  ; MANKEY
 	icon_pals BROWN,  GREEN  ; PRIMEAPE

@@ -277,6 +277,7 @@ AlphabeticalPokedexOrder:
 	dw SEADRA
 	dw SHELGON
 	dw SHELLDER
+	dw SHELMET
 	dw SHROOMISH
 	dw SHUCKLE
 	dw SILCOON

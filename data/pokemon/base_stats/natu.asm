@@ -1,4 +1,4 @@
-	base_species NATU ; 221
+	base_species NATU ; 222
 
 	db  40,  50,  45,  70,  70,  45 ; 320 BST
 	evs 0, 0, 0, 0, 1, 0

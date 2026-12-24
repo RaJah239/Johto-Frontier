@@ -388,3 +388,11 @@ KarrablastEggMoves:
 	dw PURSUIT
 	dw SCREECH
 	dw -1 ; end
+
+ShelmetEggMoves:
+	dw BATON_PASS
+	dw DOUBLE_EDGE
+	dw MUD_SLAP
+	dw PURSUIT
+	dw SPIKES
+	dw -1 ; end

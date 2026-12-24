@@ -1219,3 +1219,8 @@ SECTION "Pics Accelgor", ROMX
 AccelgorFrontpic:INCBIN "gfx/pokemon/accelgor/front.animated.2bpp.lz"
 AccelgorBackpic:      INCBIN "gfx/pokemon/accelgor/back.2bpp.lz"
 
+
+SECTION "Pics Shelmet", ROMX
+ShelmetFrontpic:INCBIN "gfx/pokemon/shelmet/front.animated.2bpp.lz"
+ShelmetBackpic:       INCBIN "gfx/pokemon/shelmet/back.2bpp.lz"
+

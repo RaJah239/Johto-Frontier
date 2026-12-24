@@ -139,6 +139,7 @@ FramesPointers:
 	dw KleavorFrames
 	dw KarrablastFrames
 	dw EscavalierFrames
+	dw ShelmetFrames
 	dw AccelgorFrames
 	dw MankeyFrames
 	dw PrimeapeFrames
