@@ -284,6 +284,7 @@ EvosAttacksPointers::
 	dw PrimarinaEvosAttacks
 	dw ExploudEvosAttacks
 	dw SnorlaxEvosAttacks
+	dw FraxureEvosAttacks
 	dw HaxorusEvosAttacks
 	dw DratiniEvosAttacks
 	dw DragonairEvosAttacks

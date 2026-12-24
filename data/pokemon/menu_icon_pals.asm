@@ -293,6 +293,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   YELLOW ; PRIMARINA
 	icon_pals BROWN,  GRAY   ; EXPLOUD
 	icon_pals BROWN,  BLUE   ; SNORLAX
+	icon_pals GREEN,  BLUE   ; FRAXURE
 	icon_pals BROWN,  GRAY   ; HAXORUS
 	icon_pals BLUE,   PINK   ; DRATINI
 	icon_pals BLUE,   PINK   ; DRAGONAIR

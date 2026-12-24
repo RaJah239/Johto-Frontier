@@ -107,6 +107,7 @@ AlphabeticalPokedexOrder:
 	dw FLAAFFY
 	dw FLAREON
 	dw FOONGUS
+	dw FRAXURE
 	dw FROSLASS
 	dw GABITE
 	dw GALLADE

@@ -1169,3 +1169,8 @@ SECTION "Pics Dreepy", ROMX
 DreepyFrontpic:INCBIN "gfx/pokemon/dreepy/front.animated.2bpp.lz"
 DreepyBackpic:        INCBIN "gfx/pokemon/dreepy/back.2bpp.lz"
 
+
+SECTION "Pics Fraxure", ROMX
+FraxureFrontpic:INCBIN "gfx/pokemon/fraxure/front.animated.2bpp.lz"
+FraxureBackpic:       INCBIN "gfx/pokemon/fraxure/back.2bpp.lz"
+

@@ -294,6 +294,7 @@ MiniIconPointers:
 	mini_gfx PrimarinaIcon
 	mini_gfx ExploudIcon
 	mini_gfx SnorlaxMini
+	mini_gfx FraxureIcon
 	mini_gfx HaxorusIcon
 	mini_gfx DratiniMini
 	mini_gfx DragonairMini
@@ -646,6 +647,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx SnorlaxMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx DratiniMiniMask
 	mini_gfx DragonairMiniMask

@@ -1830,3 +1830,19 @@ DreepyEvosAttacks:
 	learnset 1, QUICK_ATTACK
 	learnset 1, BITE
 	db 0 ; no more level-up moves
+
+FraxureEvosAttacks:
+	evo EVOLVE_LEVEL, 48, HAXORUS
+	db 0 ; no more evolutions
+	learnset 4, LEER
+	learnset 7, BITE
+	learnset 10, DRAGON_RAGE
+	learnset 16, SCARY_FACE
+	learnset 20, SLASH
+	learnset 24, FALSE_SWIPE
+	learnset 28, DRAGON_CLAW
+	learnset 32, DRAGON_DANCE
+	learnset 36, SWAGGER
+	learnset 42, DRAGON_PULSE
+	learnset 48, SWORDS_DANCE
+	db 0 ; no more level-up moves

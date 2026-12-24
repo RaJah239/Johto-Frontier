@@ -283,6 +283,7 @@ PokedexDataPointerTable:
  	dba PrimarinaPokedexEntry
  	dba ExploudPokedexEntry
  	dba SnorlaxPokedexEntry
+	dba FraxurePokedexEntry
   	dba HaxorusPokedexEntry
  	dba DratiniPokedexEntry
  	dba DragonairPokedexEntry

@@ -1137,3 +1137,7 @@ Follower_drakloak:: INCBIN "gfx/followers/drakloak_masked.2bpp.lz"
 SECTION "Follower dreepy", ROMX
 Follower_dreepy:: INCBIN "gfx/followers/dreepy_masked.2bpp.lz"
 
+
+SECTION "Follower fraxure", ROMX
+Follower_fraxure:: INCBIN "gfx/followers/fraxure_masked.2bpp.lz"
+

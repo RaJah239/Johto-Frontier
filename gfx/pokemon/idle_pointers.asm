@@ -282,6 +282,7 @@ AnimationIdlePointers:
 	dw PrimarinaAnimationIdle
 	dw ExploudAnimationIdle
 	dw SnorlaxAnimationIdle
+	dw FraxureAnimationIdle
 	dw HaxorusAnimationIdle
 	dw DratiniAnimationIdle
 	dw DragonairAnimationIdle

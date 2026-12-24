@@ -282,6 +282,7 @@ FollowerGraphics:
 	dba Follower_primarina
 	dba Follower_exploud
 	dba Follower_snorlax
+	dba Follower_fraxure
 	dba Follower_haxorus
 	dba Follower_dratini
 	dba Follower_dragonair
