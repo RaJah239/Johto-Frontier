@@ -6371,7 +6371,7 @@ BattleAnim_Howl:
 	anim_jump BattleAnim_ShowMon_0
 
 BattleAnim_IceBall:
-	anim_2gfx BATTLE_ANIM_GFX_ICE, BATTLE_ANIM_GFX_HIT
+	anim_3gfx BATTLE_ANIM_GFX_ICE, BATTLE_ANIM_GFX_ICE_EXTRA, BATTLE_ANIM_GFX_HIT
 	anim_sound 6, 2, SFX_THROW_BALL
 	anim_obj BATTLE_ANIM_OBJ_ICE_BALL, 64, 92, $10
 	anim_wait 36

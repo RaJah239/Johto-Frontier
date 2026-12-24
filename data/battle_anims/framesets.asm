@@ -211,7 +211,6 @@ BattleAnimFrameData:
 	dw .Frameset_Berry               ; BATTLE_ANIM_FRAMESET_BERRY
 	dw .Frameset_AerialAce          ; BATTLE_ANIM_FRAMESET_AERIAL_ACE
 	dw .Frameset_Absorb             ; BATTLE_ANIM_FRAMESET_ABSORB
-	dw .Frameset_IceBall            ; BATTLE_ANIM_FRAMESET_ICE_BALL
 	dw .Frameset_Discharge          ; BATTLE_ANIM_FRAMESET_DISCHARGE
 	dw .Frameset_Clamp              ; BATTLE_ANIM_FRAMESET_CLAMP
 	dw .Frameset_Kinesis            ; BATTLE_ANIM_FRAMESET_KINESIS
@@ -229,6 +228,7 @@ BattleAnimFrameData:
 	dw .Frameset_PsyCut             ; BATTLE_ANIM_FRAMESET_PSY_CUT
 	dw .Frameset_Drill              ; BATTLE_ANIM_FRAMESET_DRILL
 	dw .Frameset_VoltTackle         ; BATTLE_ANIM_FRAMESET_VOLT_TACKLE
+	dw .Frameset_IceBall           ; BATTLE_ANIM_FRAMESET_ICE_BALL
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1476,10 +1476,6 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET_1E, 8
 	oamend
 
-.Frameset_IceBall:
-	oamframe BATTLE_ANIM_OAMSET_F3, 8
-	oamend
-
 .Frameset_Discharge:
 	oamframe BATTLE_ANIM_OAMSET2_CC_E5_LIGHTNING_EXTRA, 2
 	oamframe BATTLE_ANIM_OAMSET2_CC_E6_LIGHTNING_EXTRA, 2
@@ -1559,4 +1555,8 @@ BattleAnimFrameData:
 
 .Frameset_VoltTackle:
 	oamframe BATTLE_ANIM_OAMSET2_CC_20_HORN_EXTRA, 8
+	oamend
+
+.Frameset_IceBall:
+	oamframe BATTLE_ANIM_OAMSET2_CC_DA_ICE_EXTRA, 8
 	oamend

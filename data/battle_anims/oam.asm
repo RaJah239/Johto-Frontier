@@ -1562,4 +1562,5 @@ BattleAnimOAMData2:
 	battleanimoam $00,  6, BattleAnimOAMData.OAMData_93 ; BATTLE_ANIM_OAMSET2_93
 	battleanimoam $06,  6, BattleAnimOAMData.OAMData_93 ; BATTLE_ANIM_OAMSET2_CC_FC
 	battleanimoam $0c,  6, BattleAnimOAMData.OAMData_93 ; BATTLE_ANIM_OAMSET2_CC_FD
+	battleanimoam $00,  9, BattleAnimOAMData.OAMData_f3 ; BATTLE_ANIM_OAMSET2_CC_DA_ICE_EXTRA
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS2
