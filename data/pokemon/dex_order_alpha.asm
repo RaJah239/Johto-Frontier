@@ -207,6 +207,7 @@ AlphabeticalPokedexOrder:
 	dw MUDKIP
 	dw MUK
 	dw MURKROW
+	dw NATU
 	dw NIDOKING
 	dw NIDOQUEEN
 	dw NIDORAN_F

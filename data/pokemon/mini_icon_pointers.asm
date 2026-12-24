@@ -229,6 +229,7 @@ MiniIconPointers:
 	mini_gfx BlastoiseMini
 	mini_gfx MurkrowMini
 	mini_gfx HonchkrowMini
+	mini_gfx NatuIcon
 	mini_gfx XatuIcon
 	mini_gfx MudkipIcon
 	mini_gfx MarshtompIcon
@@ -587,6 +588,7 @@ MiniMaskPointers:
 	mini_gfx BlastoiseMiniMask
 	mini_gfx MurkrowMiniMask
 	mini_gfx HonchkrowMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

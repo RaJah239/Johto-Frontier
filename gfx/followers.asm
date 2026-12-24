@@ -1161,3 +1161,7 @@ Follower_litwick:: INCBIN "gfx/followers/litwick_masked.2bpp.lz"
 SECTION "Follower xatu", ROMX
 Follower_xatu:: INCBIN "gfx/followers/xatu_masked.2bpp.lz"
 
+
+SECTION "Follower natu", ROMX
+Follower_natu:: INCBIN "gfx/followers/natu_masked.2bpp.lz"
+

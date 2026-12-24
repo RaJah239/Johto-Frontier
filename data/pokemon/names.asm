@@ -221,6 +221,7 @@ PokemonNames::
 	db "Blastoise@"
 	db "Murkrow@@@"
 	db "Honchkrow@"
+	db "Natu@@@@@@"
 	db "Xatu@@@@@@"
 	db "Mudkip@@@@"
 	db "Marshtomp@"

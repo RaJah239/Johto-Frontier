@@ -217,6 +217,7 @@ FollowerGraphics:
 	dba Follower_blastoise
 	dba Follower_murkrow
 	dba Follower_honchkrow
+	dba Follower_natu
 	dba Follower_xatu
 	dba Follower_mudkip
 	dba Follower_marshtomp

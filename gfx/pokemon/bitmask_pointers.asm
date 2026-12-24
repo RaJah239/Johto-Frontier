@@ -217,6 +217,7 @@ BitmasksPointers:
 	dw BlastoiseBitmasks
 	dw MurkrowBitmasks
 	dw HonchkrowBitmasks
+	dw NatuBitmasks
 	dw XatuBitmasks
 	dw MudkipBitmasks
 	dw MarshtompBitmasks

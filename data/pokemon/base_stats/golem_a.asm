@@ -1,4 +1,4 @@
-	base_species GOLEM_A ; 254
+	base_species GOLEM_A ; 255
 
 	db  80, 120, 130,  55,  55,  65 ; 505 BST
 	evs 0, 0, 3, 0, 0, 0

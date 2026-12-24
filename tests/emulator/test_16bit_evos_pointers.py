@@ -76,6 +76,7 @@ PORTED_EVOLUTIONS = [
     ("AXEW", "FRAXURE"),
     ("LAMPENT", "CHANDELURE"),
     ("LITWICK", "LAMPENT"),
+    ("NATU", "XATU"),
 ]
 
 

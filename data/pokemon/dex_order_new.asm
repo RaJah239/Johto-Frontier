@@ -219,6 +219,7 @@ NewPokedexOrder:
 	dw BLASTOISE
 	dw MURKROW
 	dw HONCHKROW
+	dw NATU
 	dw XATU
 	dw MUDKIP
 	dw MARSHTOMP

@@ -1199,3 +1199,8 @@ SECTION "Pics Xatu", ROMX
 XatuFrontpic:INCBIN "gfx/pokemon/xatu/front.animated.2bpp.lz"
 XatuBackpic:          INCBIN "gfx/pokemon/xatu/back.2bpp.lz"
 
+
+SECTION "Pics Natu", ROMX
+NatuFrontpic:INCBIN "gfx/pokemon/natu/front.animated.2bpp.lz"
+NatuBackpic:          INCBIN "gfx/pokemon/natu/back.2bpp.lz"
+

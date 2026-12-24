@@ -219,6 +219,7 @@ EvosAttacksPointers::
 	dw BlastoiseEvosAttacks
 	dw MurkrowEvosAttacks
 	dw HonchkrowEvosAttacks
+	dw NatuEvosAttacks
 	dw XatuEvosAttacks
 	dw MudkipEvosAttacks
 	dw MarshtompEvosAttacks

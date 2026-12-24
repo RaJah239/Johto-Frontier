@@ -227,6 +227,7 @@ Footprints:
  INCBIN "gfx/footprints/blastoise.1bpp"
  INCBIN "gfx/footprints/murkrow.1bpp" ; MURKROW
  INCBIN "gfx/footprints/honchkrow.1bpp" ; HONCHKROW
+ INCBIN "gfx/footprints/natu.1bpp" ; NATU
  INCBIN "gfx/footprints/xatu.1bpp" ; XATU
  INCBIN "gfx/footprints/mudkip.1bpp" ; MUDKIP
  INCBIN "gfx/footprints/marshtomp.1bpp" ; MARSHTOMP

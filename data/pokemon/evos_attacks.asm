@@ -1920,3 +1920,20 @@ XatuEvosAttacks:
 	learnset 39, AMNESIA
 	learnset 43, BATON_PASS
 	db 0 ; no more level-up moves
+
+NatuEvosAttacks:
+	evo EVOLVE_LEVEL, 25, XATU
+	db 0 ; no more evolutions
+	learnset 1, PECK
+	learnset 1, LEER
+	learnset 6, NIGHT_SHADE
+	learnset 9, TELEPORT
+	learnset 12, CONFUSION
+	learnset 23, CONFUSE_RAY
+	learnset 28, ROOST
+	learnset 33, PSYCHIC_M
+	learnset 36, AMNESIA
+	learnset 39, BATON_PASS
+	learnset 47, DARK_PULSE
+	learnset 50, NASTY_PLOT
+	db 0 ; no more level-up moves

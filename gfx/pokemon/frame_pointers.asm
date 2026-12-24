@@ -217,6 +217,7 @@ FramesPointers:
 	dw BlastoiseFrames
 	dw MurkrowFrames
 	dw HonchkrowFrames
+	dw NatuFrames
 	dw XatuFrames
 	dw MudkipFrames
 	dw MarshtompFrames

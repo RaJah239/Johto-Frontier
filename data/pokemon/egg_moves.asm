@@ -371,3 +371,11 @@ LitwickEggMoves:
 	dw ACID
 	dw HAZE
 	dw -1 ; end
+
+NatuEggMoves:
+	dw HAZE
+	dw DRILL_PECK
+	dw QUICK_ATTACK
+	dw ZEN_HEADBUTT
+	dw SUCKER_PUNCH
+	dw -1 ; end

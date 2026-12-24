@@ -444,6 +444,8 @@ PokemonPicPointers::
  	dba MurkrowBackpic
  	dba HonchkrowFrontpic
  	dba HonchkrowBackpic
+	dba NatuFrontpic
+	dba NatuBackpic
 	dba XatuFrontpic
 	dba XatuBackpic
 	dba MudkipFrontpic
