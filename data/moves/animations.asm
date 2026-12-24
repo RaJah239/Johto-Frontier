@@ -6304,7 +6304,7 @@ BattleAnim_DarkVoid:
 	anim_ret
 
 BattleAnim_DragonBreath:
-	anim_1gfx BATTLE_ANIM_GFX_FIRE
+	anim_2gfx BATTLE_ANIM_GFX_FIRE, BATTLE_ANIM_GFX_FIRE_EXTRA
 	anim_sound 6, 2, SFX_EMBER
 .loop
 	anim_obj BATTLE_ANIM_OBJ_DRAGONBREATH, 64, 92, $4

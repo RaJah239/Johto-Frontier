@@ -1554,6 +1554,12 @@ endr
 	dbsprite  -1,   0, 0, 0, $03, $0
 	dbsprite   0,   0, 0, 0, $03, X_FLIP
 
+.OAMData_CC10FireExtra:
+	dbsprite  -1,  -1, 4, 4, $05, $0
+
+.OAMData_CC0fFireExtra:
+	dbsprite  -1,  -1, 4, 4, $04, $0
+
 BattleAnimOAMData2:
 ; entries correspond to BATTLE_ANIM_OAMSET2_* constants (data: BattleAnimOAMData's)
 	table_width 4, BattleAnimOAMData2
@@ -1582,4 +1588,6 @@ BattleAnimOAMData2:
 	battleanimoam $00,  1, BattleAnimOAMData.OAMData_CCDcPoisonExtra ; BATTLE_ANIM_OAMSET2_CC_DC_POISON_EXTRA
 	battleanimoam $00,  4, BattleAnimOAMData.OAMData_04 ; BATTLE_ANIM_OAMSET2_0A
 	battleanimoam $00,  4, BattleAnimOAMData.OAMData_CC0eFireExtra ; BATTLE_ANIM_OAMSET2_CC_0E_FIRE_EXTRA
+	battleanimoam $00,  1, BattleAnimOAMData.OAMData_CC10FireExtra ; BATTLE_ANIM_OAMSET2_CC_10_FIRE_EXTRA
+	battleanimoam $00,  1, BattleAnimOAMData.OAMData_CC0fFireExtra ; BATTLE_ANIM_OAMSET2_CC_0F_FIRE_EXTRA
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS2
