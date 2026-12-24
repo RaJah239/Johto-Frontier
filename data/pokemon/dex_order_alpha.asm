@@ -142,6 +142,7 @@ AlphabeticalPokedexOrder:
 	dw HAUNTER
 	dw HAXORUS
 	dw HERACROSS
+	dw HOPPIP
 	dw HORSEA
 	dw HO_OH
 	dw HONCHKROW

@@ -2141,3 +2141,18 @@ SkiploomEvosAttacks:
 	learnset 35, GIGA_DRAIN
 	learnset 40, ENERGY_BALL
 	db 0 ; no more level-up moves
+
+HoppipEvosAttacks:
+	evo EVOLVE_LEVEL, 18, SKIPLOOM
+	db 0 ; no more evolutions
+	learnset 1, ABSORB
+	learnset 7, TACKLE
+	learnset 10, GUST
+	learnset 13, POISONPOWDER
+	learnset 15, LEECH_SEED
+	learnset 17, SLEEP_POWDER
+	learnset 20, MEGA_DRAIN
+	learnset 28, ACROBATICS
+	learnset 32, GIGA_DRAIN
+	learnset 36, ENERGY_BALL
+	db 0 ; no more level-up moves

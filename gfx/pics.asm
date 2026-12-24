@@ -1274,3 +1274,8 @@ SECTION "Pics Skiploom", ROMX
 SkiploomFrontpic:INCBIN "gfx/pokemon/skiploom/front.animated.2bpp.lz"
 SkiploomBackpic:      INCBIN "gfx/pokemon/skiploom/back.2bpp.lz"
 
+
+SECTION "Pics Hoppip", ROMX
+HoppipFrontpic:INCBIN "gfx/pokemon/hoppip/front.animated.2bpp.lz"
+HoppipBackpic:        INCBIN "gfx/pokemon/hoppip/back.2bpp.lz"
+

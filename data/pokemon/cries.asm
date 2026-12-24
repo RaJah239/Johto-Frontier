@@ -238,6 +238,7 @@ PokemonCries::
 	mon_cry CRY_BULBASAUR,   238,   129 ; MUDKIP
 	mon_cry CRY_WOOPER,       -60,   280 ; MARSHTOMP
 	mon_cry CRY_WOOPER,      -160,   400 ; SWAMPERT
+	mon_cry CRY_CLEFFA,    59,   200 ; HOPPIP
 	mon_cry CRY_CLEFFA,    39,   312 ; SKIPLOOM
 	mon_cry CRY_SUNFLORA,      80,   220 ; JUMPLUFF
 	mon_cry CRY_CYNDAQUIL,   $10e,  $050 ; SNOVER SourApple

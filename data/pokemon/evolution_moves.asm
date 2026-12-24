@@ -232,6 +232,7 @@ EvolutionMoves::
    dw NO_MOVE      ; MUDKIP
    dw NO_MOVE      ; MARSHTOMP
    dw NO_MOVE      ; SWAMPERT
+   dw NO_MOVE      ; HOPPIP
    dw NO_MOVE      ; SKIPLOOM
    dw NO_MOVE      ; JUMPLUFF
    dw NO_MOVE      ; SNOVER

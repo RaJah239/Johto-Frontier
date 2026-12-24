@@ -474,6 +474,8 @@ PokemonPicPointers::
  	dba MarshtompBackpic
  	dba SwampertFrontpic
  	dba SwampertBackpic
+	dba HoppipFrontpic
+	dba HoppipBackpic
 	dba SkiploomFrontpic
 	dba SkiploomBackpic
  	dba JumpluffFrontpic

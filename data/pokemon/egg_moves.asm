@@ -428,3 +428,11 @@ HappinyEggMoves:
 	dw HEAL_BELL
 	dw SEISMIC_TOSS
 	dw -1 ; end
+
+HoppipEggMoves:
+	dw CONFUSION
+	dw GROWL
+	dw ENCORE
+	dw REFLECT
+	dw AMNESIA
+	dw -1 ; end

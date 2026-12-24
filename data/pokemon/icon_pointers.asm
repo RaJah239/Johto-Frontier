@@ -237,6 +237,7 @@ IconPointers:
 	dw MudkipIcon
 	dw MarshtompIcon
 	dw SwampertIcon
+	dw HoppipIcon
 	dw SkiploomIcon
 	dw JumpluffIcon
 	dw SnoverIcon

@@ -242,6 +242,7 @@ Footprints:
  INCBIN "gfx/footprints/mudkip.1bpp" ; MUDKIP
  INCBIN "gfx/footprints/marshtomp.1bpp" ; MARSHTOMP
  INCBIN "gfx/footprints/swampert.1bpp" ; SWAMPERT
+ INCBIN "gfx/footprints/hoppip.1bpp" ; HOPPIP
  INCBIN "gfx/footprints/skiploom.1bpp" ; SKIPLOOM
  INCBIN "gfx/footprints/jumpluff.1bpp" ; JUMPLUFF
  INCBIN "gfx/footprints/snover.1bpp"  

@@ -234,6 +234,7 @@ NewPokedexOrder:
 	dw MUDKIP
 	dw MARSHTOMP
 	dw SWAMPERT
+	dw HOPPIP
 	dw SKIPLOOM
 	dw JUMPLUFF
 	dw SNOVER

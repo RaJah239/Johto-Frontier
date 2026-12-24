@@ -244,6 +244,7 @@ MiniIconPointers:
 	mini_gfx MudkipIcon
 	mini_gfx MarshtompIcon
 	mini_gfx SwampertIcon
+	mini_gfx HoppipMini
 	mini_gfx SkiploomMini
 	mini_gfx JumpluffMini
 	mini_gfx SnoverIcon
@@ -617,6 +618,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx HoppipMiniMask
 	mini_gfx SkiploomMiniMask
 	mini_gfx JumpluffMiniMask
 	mini_gfx BlankMiniMask
