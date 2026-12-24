@@ -28,7 +28,7 @@ import png  # noqa: E402
 import reorder_pokemon as R  # noqa: E402
 
 HOME = ROOT.parent
-REPOS = {"tk": HOME / "timkun55", "jl": HOME / "JohtoLegends"}
+REPOS = {"tk": HOME / "timkun55", "jl": HOME / "JohtoLegends", "tj": HOME / "TemporalJade"}
 WILDS = HOME / "pokewilds/pokemon/pokemon"
 MAX_LEVEL = 50
 
@@ -279,7 +279,7 @@ def main():
     spec = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     dry = "--dry-run" in sys.argv
     const = spec["const"]                      # JA constant, e.g. GEODUDE_A
-    repo_key = spec["repo"]                    # tk | jl
+    repo_key = spec["repo"]                    # tk | jl | tj
     repo = REPOS[repo_key]
     src = spec.get("src", const.lower())       # source file stem
     slabel = spec.get("src_label", camel(src))  # source label stem
@@ -580,6 +580,10 @@ def port_cry(files, repo, cry_const):
     ptrs = re.findall(r"^\s*dba (\w+)", (repo / "audio/cry_pointers.asm").read_text(encoding="utf-8"), re.M)
     head = ptrs[consts_.index(cry_const)]
     ja_text = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "audio").glob("cries*.asm"))
+    # legacy macros (musicheader, callchannel) are converted; JA-style ones are copied
+    modern = any("channel_count" in l for l in body(head))
+    refs = (r"(?:channel\s+\d+,|sound_call|sound_jump|sound_loop\s+\d+,)\s*(\w+)" if modern else
+            r"(?:musicheader\s+\d+,\s*\d+,|callchannel|loopchannel\s+\d+,)\s*(\w+)")
     order, todo = [], [head]
     while todo:
         lab = todo.pop(0)
@@ -587,8 +591,7 @@ def port_cry(files, repo, cry_const):
             continue
         order.append(lab)
         for l in body(lab):
-            for t in re.findall(r"(?:musicheader\s+\d+,\s*\d+,|callchannel|loopchannel\s+\d+,)\s*(\w+)", l):
-                todo.append(t)
+            todo += re.findall(refs, l)
     # every label gets the cry's own prefix so it cannot clash with JA's
     def own(lab):
         if lab.lower().startswith(head.lower()):
@@ -600,13 +603,20 @@ def port_cry(files, repo, cry_const):
             sys.exit(f"{lab} already in audio/cries.asm")
     out = [f"\n{head}:"]
     hdr = [l for l in body(head) if l.strip()]
-    out.append(f"\tchannel_count {re.search(r'musicheader\s+(\d+)', hdr[0])[1]}")
-    for l in hdr:
-        n, ch, lab = re.search(r"musicheader\s+(\d+),\s*(\d+),\s*(\w+)", l).groups()
-        out.append(f"\tchannel {ch}, {rename[lab]}")
-    for lab in order[1:]:
-        out.append(f"\n{rename[lab]}:")
-        out += [convert_cry_line(l, rename) for l in body(lab)]
+    if modern:
+        relabel = lambda l: re.sub(r"\b\w+\b", lambda m: rename.get(m[0], m[0]), l).rstrip()
+        out += [relabel(l) for l in hdr]
+        for lab in order[1:]:
+            out.append(f"\n{rename[lab]}:")
+            out += [relabel(l) for l in body(lab)]
+    else:
+        out.append(f"\tchannel_count {re.search(r'musicheader\s+(\d+)', hdr[0])[1]}")
+        for l in hdr:
+            n, ch, lab = re.search(r"musicheader\s+(\d+),\s*(\d+),\s*(\w+)", l).groups()
+            out.append(f"\tchannel {ch}, {rename[lab]}")
+        for lab in order[1:]:
+            out.append(f"\n{rename[lab]}:")
+            out += [convert_cry_line(l, rename) for l in body(lab)]
     # "Cries" is full: ported cries get their own section (the pointers are dba)
     ported = "audio/cries_ported.asm"
     if not (ROOT / ported).exists() and ported not in files.new:
