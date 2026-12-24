@@ -172,6 +172,7 @@ MoveTable: ; every move, alphabetically by name
 	dw MOONBLAST     ; Moonblast
 	dw MUD_SHOT      ; Mud Shot
 	dw MUD_SLAP      ; Mud-Slap
+	dw MUDDY_WATER   ; Muddy Water
 	dw MYSTIC_DANCE  ; Mystic Dance
 	dw NASTY_PLOT    ; Nasty Plot
 	dw NIGHT_SHADE   ; Night Shade

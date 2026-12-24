@@ -158,6 +158,7 @@ MoveNames::
 	li "Moonblast"
 	li "Mud Shot"
 	li "Mud-Slap"
+	li "Muddy Water"
 	li "Mystic Dance"
 	li "Nasty Plot"
 	li "Night Shade"

@@ -160,6 +160,7 @@ BattleAnimations::
 	dba BattleAnim_Moonblast
 	dba BattleAnim_MudShot
 	dba BattleAnim_MudSlap
+	dba BattleAnim_MuddyWater
 	dba BattleAnim_MysticDance
 	dba BattleAnim_NastyPlot
 	dba BattleAnim_NightShade

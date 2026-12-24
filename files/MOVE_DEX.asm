@@ -362,6 +362,7 @@
 | Water    | Aqua Tail    | Physical |   90  |  90% | 10 | No addional effect                                                   |
 | Water    | Bubble Beam  | Special  |   65  | 100% | 20 | 20% chance to drop target Speed by 1 stage                           |
 | Water    | Hydro Pump   | Special  |  120  |  85% | 10 | 10% chance to raise user's Sp. Atk by 1 stage                        |
+| Water    | Muddy Water  | Special  |   90  |  85% | 10 | 30% chance to lower target's Accuracy                                |
 | Water    | Rain Dance   | Other    |  ---  | ---  |  5 | Boosts Water-type moves for 5 turns                                  |
 | Water    | Scald        | Special  |   80  | 100% | 15 | 30% chance to burn the target                                        |
 | Water    | Surf         | Special  |   95  | 100% | 15 | No addional effect                                                   |

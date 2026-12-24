@@ -164,6 +164,7 @@
 	const MOONBLAST
 	const MUD_SHOT
 	const MUD_SLAP
+	const MUDDY_WATER
 	const MYSTIC_DANCE
 	const NASTY_PLOT
 	const NIGHT_SHADE

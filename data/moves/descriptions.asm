@@ -162,6 +162,7 @@ MoveDescriptions::
 	dw MoonblastDescription
 	dw MudShotDescription
 	dw MudSlapDescription
+	dw MuddyWaterDescription
 	dw MysticDanceDescription
 	dw NastyPlotDescription
 	dw NightShadeDescription
@@ -706,6 +707,7 @@ CalmMindDescription:
 	db   "Raise Sp.Atk and"
 	line "Sp.Def stats.@"
 
+MuddyWaterDescription:
 MudSlapDescription:
 MirrorShotDescription:
 	db   "An attack thay may"
