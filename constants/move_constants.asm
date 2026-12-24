@@ -290,6 +290,7 @@
 	const VENOSHOCK
 	const VINE_WHIP
 	const VOLT_SWITCH
+	const VOLT_TACKLE
 	const WATER_GUN
 	const WATER_PULSE
 	const WATERFALL

@@ -62,6 +62,7 @@
 | Electric | Thunder Wave | Other    |  ---  | 100% | 20 | Paralyzes the target                                                 |
 | Electric | Thunderbolt  | Special  |   95  | 100% | 15 | 10% chance to paralyze the target                                    |
 | Electric | Volt Switch  | Physical |   70  | 100% | 20 | User switches out after attacking                                    |
+| Electric | Volt Tackle  | Physical |  120  | 100% | 15 | User takes recoil damage & 10% chance to paralyze the target         |
 | Electric | Wild Charge  | Physical |  120  | 100% | 15 | User takes recoil damage                                             |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 

@@ -289,6 +289,7 @@ MoveDescriptions::
 	dw VineWhipDescription
 	dw VoltSwitchDescription
 	dw WaterGunDescription
+	dw VoltTackleDescription
 	dw WaterfallDescription
 	dw WaterPulseDescription
 	dw WhirlpoolDescription
@@ -1056,6 +1057,7 @@ FlareBlitzDescription:
 	db   "Hurts the user but"
 	line "may cause a burn.@"
 
+VoltTackleDescription:
 WildChargeDescription:
 	db   "Hurts the user but"
 	line "may paralyze.@"

@@ -286,6 +286,7 @@ BattleAnimations::
 	dba BattleAnim_Venoshock
 	dba BattleAnim_VineWhip
 	dba BattleAnim_VoltSwitch
+	dba BattleAnim_VoltTackle
 	dba BattleAnim_WaterGun
 	dba BattleAnim_WaterPulse
 	dba BattleAnim_Waterfall

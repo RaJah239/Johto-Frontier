@@ -284,6 +284,7 @@ MoveNames::
 	li "Venoshock"
 	li "Vine Whip"
 	li "Volt Switch"
+	li "Volt Tackle"
 	li "Water Gun"
 	li "Water Pulse"
 	li "Waterfall"

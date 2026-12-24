@@ -298,6 +298,7 @@ MoveTable: ; every move, alphabetically by name
 	dw VENOSHOCK     ; Venoshock
 	dw VINE_WHIP     ; Vine Whip
 	dw VOLT_SWITCH   ; Volt Switch
+	dw VOLT_TACKLE   ; Volt Tackle
 	dw WATER_GUN     ; Water Gun
 	dw WATER_PULSE   ; Water Pulse
 	dw WATERFALL     ; Waterfall
