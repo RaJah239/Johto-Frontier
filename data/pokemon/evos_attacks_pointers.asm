@@ -301,6 +301,7 @@ EvosAttacksPointers::
 	dw ZweilousEvosAttacks
 	dw HydreigonEvosAttacks
 	dw GoodraEvosAttacks
+	dw DrakloakEvosAttacks
 	dw DragapultEvosAttacks
 	dw BaxcaliburEvosAttacks
 	dw PorygonEvosAttacks

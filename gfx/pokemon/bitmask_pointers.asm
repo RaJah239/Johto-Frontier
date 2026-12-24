@@ -299,6 +299,7 @@ BitmasksPointers:
 	dw ZweilousBitmasks
 	dw HydreigonBitmasks
 	dw GoodraBitmasks
+	dw DrakloakBitmasks
 	dw DragapultBitmasks
 	dw BaxcaliburBitmasks
 	dw PorygonBitmasks

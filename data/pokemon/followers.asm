@@ -299,6 +299,7 @@ FollowerGraphics:
 	dba Follower_zweilous
 	dba Follower_hydreigon
 	dba Follower_goodra
+	dba Follower_drakloak
 	dba Follower_dragapult
 	dba Follower_baxcalibur
 	dba Follower_porygon

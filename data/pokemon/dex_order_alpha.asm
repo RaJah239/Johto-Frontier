@@ -74,6 +74,7 @@ AlphabeticalPokedexOrder:
 	dw DRAGAPULT
 	dw DRAGONAIR
 	dw DRAGONITE
+	dw DRAKLOAK
 	dw DRAPION
 	dw DRATINI
 	dw DRILBUR

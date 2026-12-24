@@ -301,6 +301,7 @@ NewPokedexOrder:
 	dw ZWEILOUS
 	dw HYDREIGON
 	dw GOODRA
+	dw DRAKLOAK
 	dw DRAGAPULT
 	dw BAXCALIBUR
 	dw PORYGON

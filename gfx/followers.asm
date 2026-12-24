@@ -1129,3 +1129,7 @@ Follower_zweilous:: INCBIN "gfx/followers/zweilous_masked.2bpp.lz"
 SECTION "Follower deino", ROMX
 Follower_deino:: INCBIN "gfx/followers/deino_masked.2bpp.lz"
 
+
+SECTION "Follower drakloak", ROMX
+Follower_drakloak:: INCBIN "gfx/followers/drakloak_masked.2bpp.lz"
+

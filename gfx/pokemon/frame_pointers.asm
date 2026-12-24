@@ -299,6 +299,7 @@ FramesPointers:
 	dw ZweilousFrames
 	dw HydreigonFrames
 	dw GoodraFrames
+	dw DrakloakFrames
 	dw DragapultFrames
 	dw BaxcaliburFrames
 	dw PorygonFrames

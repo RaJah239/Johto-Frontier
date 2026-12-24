@@ -304,6 +304,7 @@ IconPointers:
 	dw ZweilousIcon
 	dw HydreigonIcon
 	dw GoodraIcon
+	dw DrakloakIcon
 	dw DragapultIcon
 	dw BaxcaliburIcon
 	dw PorygonIcon

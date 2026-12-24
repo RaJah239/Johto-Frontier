@@ -1159,3 +1159,8 @@ SECTION "Pics Deino", ROMX
 DeinoFrontpic:INCBIN "gfx/pokemon/deino/front.animated.2bpp.lz"
 DeinoBackpic:         INCBIN "gfx/pokemon/deino/back.2bpp.lz"
 
+
+SECTION "Pics Drakloak", ROMX
+DrakloakFrontpic:INCBIN "gfx/pokemon/drakloak/front.animated.2bpp.lz"
+DrakloakBackpic:      INCBIN "gfx/pokemon/drakloak/back.2bpp.lz"
+

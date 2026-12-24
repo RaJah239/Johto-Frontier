@@ -608,6 +608,8 @@ PokemonPicPointers::
  	dba HydreigonBackpic
  	dba GoodraFrontpic
  	dba GoodraBackpic
+	dba DrakloakFrontpic
+	dba DrakloakBackpic
  	dba DragapultFrontpic
  	dba DragapultBackpic
  	dba BaxcaliburFrontpic

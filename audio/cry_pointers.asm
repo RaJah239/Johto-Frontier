@@ -78,4 +78,5 @@ Cries:
 	dba Cry_Regieleki
 	dba Cry_Regidrago
 	dba Cry_Regigigas
+	dba Cry_Kangaskhan
 	assert_table_length NUM_CRIES

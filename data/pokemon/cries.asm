@@ -305,6 +305,7 @@ PokemonCries::
 	mon_cry CRY_VULPIX, -$0ee,  $090 ; ZWEILOUS
 	mon_cry CRY_GOLEM,       -200,   450 ; HYDREIGON SourApple
 	mon_cry CRY_SLOWPOKE,    -150,   420 ; GOODRA
+	mon_cry CRY_KANGASKHAN,  $800,  $1d0 ; DRAKLOAK
 	mon_cry CRY_FEAROW,      -200,   420 ; DRAGAPULT
 	mon_cry CRY_RHYDON,      -220,   520 ; BAXCALIBUR
 	mon_cry CRY_WEEPINBELL,   170,   383 ; PORYGON

@@ -1807,3 +1807,17 @@ DeinoEvosAttacks:
 	learnset 48, BODY_SLAM
 	learnset 50, SCARY_FACE
 	db 0 ; no more level-up moves
+
+DrakloakEvosAttacks:
+	evo EVOLVE_LEVEL, 50, DRAGAPULT
+	db 0 ; no more evolutions
+	learnset 1, DRAGON_PULSE
+	learnset 1, ASTONISH
+	learnset 1, DRAGON_RAGE
+	learnset 1, QUICK_ATTACK
+	learnset 1, BITE
+	learnset 18, HEX
+	learnset 24, AGILITY
+	learnset 36, U_TURN
+	learnset 42, DRAGON_DANCE
+	db 0 ; no more level-up moves
