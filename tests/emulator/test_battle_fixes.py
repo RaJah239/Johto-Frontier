@@ -1,5 +1,7 @@
 """Regressions for the battle engine and trainer AI review (one test or more per fix)."""
 
+import re
+
 import pytest
 
 from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
@@ -301,6 +303,29 @@ def test_sheer_force_boosts_only_secondary_effects(battle, effect, boosted):
     battle.gb.memory[bank, address + 6] = 100  # MOVE_CHANCE
     call_rom_routine(battle, "SheerForceApplies")
     assert bool(battle.gb.register_file.F & 0x10) == boosted
+
+
+
+def surefire_abilities():
+    text = (ROOT / "engine/battle/effect_commands_far.asm").read_text(encoding="utf-8")
+    return re.findall(r"^\tsurefire_ability (\w+), (\w+)", text, re.M)
+
+
+@pytest.mark.parametrize("move, mons", surefire_abilities())
+@pytest.mark.parametrize("has_it", [True, False])
+def test_surefire_abilities_hit_with_their_move(battle, move, mons, has_it):
+    # their moves compare by 16-bit index (Thunder is past 255)
+    if has_it:
+        give_ability(battle, mons, PLAIN)
+    battle.write("hBattleTurn", b"\0")
+    battle.write("wAttackMissed", b"\0")
+    bank, address = battle.symbol("wPlayerMoveStruct")
+    battle.gb.memory[bank, address] = battle.move_id(move_id(move))  # MOVE_ANIM
+    battle.gb.memory[bank, address + 5] = 1  # MOVE_ACC
+    stub(battle, "BattleRandom", code=(0x3E, 0xFF, RET))  # ld a, $ff: a miss
+    stub(battle, "_ShowOncePerSendOutPopup", code=(XOR_A, RET))  # shown, not suppressed
+    call_rom_routine(battle, "_BattleCommand_CheckHit")
+    assert (battle.read("wAttackMissed") == b"\0") == has_it
 
 
 def no_moves_but(game, side, *names):

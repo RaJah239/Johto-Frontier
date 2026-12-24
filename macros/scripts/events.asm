@@ -1284,7 +1284,7 @@ MACRO surefire_ability
 	; Check if the specific move was used
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cp \1
+	cpmove \1
 	jr nz, .skip\@
 
 	; Check if the user has the ability
