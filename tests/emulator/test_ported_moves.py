@@ -77,3 +77,28 @@ def test_dual_chop_hits_twice(town_state):
         take_turn(game)
         assert len(hits) == 2
         assert hp(game, "wEnemyMonHP") < before
+
+
+def frameset_bounds():
+    """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
+    text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")
+    block = text[text.index("\tconst BATTLE_ANIM_FRAMESET_"):text.index("DEF NUM_BATTLE_ANIM_FRAMESETS")]
+    first = len(re.findall(r"^\tconst ", block[:block.index("DEF FIRST_OAMSET2_FRAMESET")], re.M))
+    dynamic = re.findall(r"^\tconst (\w+)", block, re.M).index("BATTLE_ANIM_FRAMESET_POISON_JAB")
+    return first, dynamic
+
+
+@pytest.mark.parametrize("table", ["BattleAnimOAMData", "BattleAnimOAMData2"])
+def test_framesets_pick_their_oamset_table(town_state, table):
+    first, dynamic = frameset_bounds()
+    framesets = {"BattleAnimOAMData": (first - 1, dynamic), "BattleAnimOAMData2": (first, dynamic - 1)}[table]
+    if first == dynamic and table == "BattleAnimOAMData2":
+        pytest.skip("no framesets use BattleAnimOAMData2 yet")
+    with Game() as game:
+        game.load_state(town_state)
+        struct = game.symbol("wActiveAnimObjects")[1]
+        bank, base = game.symbol(table)
+        for frameset in framesets:
+            game.gb.memory[struct + 3] = frameset  # BATTLEANIMSTRUCT_FRAMESET_ID
+            regs = game.call("GetBattleAnimOAMPointer", A=5, B=struct >> 8, C=struct & 0xFF)
+            assert regs["HL"] == base + 5 * 4, frameset

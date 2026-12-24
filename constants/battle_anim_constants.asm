@@ -625,6 +625,8 @@ DEF NUM_BATTLE_ANIM_FUNCS EQU const_value
 	const BATTLE_ANIM_FRAMESET_AERIAL_ACE
 	const BATTLE_ANIM_FRAMESET_ABSORB
 	const BATTLE_ANIM_FRAMESET_ICE_BALL
+; framesets from here up to FIRST_DYNAMIC_FRAMESET take their oamsets from BattleAnimOAMData2
+DEF FIRST_OAMSET2_FRAMESET EQU const_value
 	const BATTLE_ANIM_FRAMESET_POISON_JAB
 	const BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	const BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -875,6 +877,14 @@ DEF NUM_BATTLE_ANIM_OAMSETS EQU const_value
 
 assert NUM_BATTLE_ANIM_OAMSETS <= FIRST_OAM_CMD, \
 	"BATTLE_ANIM_OAMSET_* constants overlap oam*_command constants"
+
+; BattleAnimOAMData2 indexes (see data/battle_anims/oam.asm), for the framesets from
+; FIRST_OAMSET2_FRAMESET up to FIRST_DYNAMIC_FRAMESET
+	const_def
+DEF NUM_BATTLE_ANIM_OAMSETS2 EQU const_value
+
+assert NUM_BATTLE_ANIM_OAMSETS2 <= FIRST_OAM_CMD, \
+	"BATTLE_ANIM_OAMSET2_* constants overlap oam*_command constants"
 
 ; BattleBGEffects indexes (see engine/battle_anims/bg_effects.asm)
 	const_def 1

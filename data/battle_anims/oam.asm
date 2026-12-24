@@ -1484,3 +1484,8 @@ endr
 	dbsprite  -1,   0, 0, 0, $05, $0
 	dbsprite   0,   0, 0, 0, $06, $0
 	dbsprite   1,   0, 0, 0, $07, $0
+
+BattleAnimOAMData2:
+; entries correspond to BATTLE_ANIM_OAMSET2_* constants (data: BattleAnimOAMData's)
+	table_width 4, BattleAnimOAMData2
+	assert_table_length NUM_BATTLE_ANIM_OAMSETS2

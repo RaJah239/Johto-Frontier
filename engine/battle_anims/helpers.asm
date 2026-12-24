@@ -94,9 +94,22 @@ GetBattleAnimFrame:
 	ret
 
 GetBattleAnimOAMPointer:
+; hl = oamset a's entry; object bc's frameset picks the table
 	ld l, a
 	ld h, 0
+	ld a, BATTLEANIMSTRUCT_FRAMESET_ID
+	add c
+	ld e, a
+	adc b
+	sub e
+	ld d, a
+	ld a, [de]
+	sub FIRST_OAMSET2_FRAMESET
+	cp FIRST_DYNAMIC_FRAMESET - FIRST_OAMSET2_FRAMESET
 	ld de, BattleAnimOAMData
+	jr nc, .got_table
+	ld de, BattleAnimOAMData2
+.got_table
 	add hl, hl
 	add hl, hl
 	add hl, de
