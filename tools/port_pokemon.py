@@ -579,7 +579,7 @@ def port_cry(files, repo, cry_const):
     consts_ = re.findall(r"^\s*const (CRY_\w+)", (repo / "constants/cry_constants.asm").read_text(encoding="utf-8"), re.M)
     ptrs = re.findall(r"^\s*dba (\w+)", (repo / "audio/cry_pointers.asm").read_text(encoding="utf-8"), re.M)
     head = ptrs[consts_.index(cry_const)]
-    ja_text = (ROOT / "audio/cries.asm").read_text(encoding="utf-8")
+    ja_text = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "audio").glob("cries*.asm"))
     order, todo = [], [head]
     while todo:
         lab = todo.pop(0)
@@ -607,13 +607,16 @@ def port_cry(files, repo, cry_const):
     for lab in order[1:]:
         out.append(f"\n{rename[lab]}:")
         out += [convert_cry_line(l, rename) for l in body(lab)]
-    append_text(files, "audio/cries.asm", "\n".join(out) + "\n")
+    # "Cries" is full: ported cries get their own section (the pointers are dba)
+    ported = "audio/cries_ported.asm"
+    if not (ROOT / ported).exists() and ported not in files.new:
+        new_file(files, ported, "; Cries ported from other repos (see tools/port_pokemon.py)\n")
+        append_text(files, "audio.asm", f'\n\nSECTION "Ported Cries", ROMX\n\nINCLUDE "{ported}"\n')
+    append_text(files, ported, "\n".join(out) + "\n")
     path = "constants/cry_constants.asm"
     files.set(path, files.get(path).replace("DEF NUM_CRIES EQU", f"\tconst {cry_const}\nDEF NUM_CRIES EQU", 1))
     path = "audio/cry_pointers.asm"
     files.set(path, re.sub(r"(\n)(\s*assert_table_length NUM_CRIES)", rf"\1\tdba {head}\n\2", files.get(path), count=1))
-    if head in ja_text:
-        sys.exit(f"{head} already in audio/cries.asm")
     note(f"cry {cry_const} ported from {repo.name} ({len(order)} blocks)")
 
 
