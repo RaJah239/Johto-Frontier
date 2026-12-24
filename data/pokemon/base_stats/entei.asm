@@ -1,4 +1,4 @@
-	base_species ENTEI ; 318
+	base_species ENTEI ; 319
 
 	db 125, 125,  85, 100,  90,  75 ; 600 BST
 	evs  3,   3,   1,   2,   2,   1

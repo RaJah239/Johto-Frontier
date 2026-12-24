@@ -235,6 +235,7 @@ FollowerGraphics:
 	dba Follower_mamoswine
 	dba Follower_sneasel
 	dba Follower_weavile
+	dba Follower_sneasel_h
 	dba Follower_sneasler
 	dba Follower_crabominable
 	dba Follower_dondozo

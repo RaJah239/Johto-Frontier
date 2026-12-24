@@ -332,3 +332,8 @@ PonytaGEggMoves:
 	dw DOUBLE_EDGE
 	dw THRASH
 	dw -1 ; end
+
+SneaselHEggMoves:
+	dw COUNTER
+	dw NIGHT_SLASH
+	dw -1 ; end

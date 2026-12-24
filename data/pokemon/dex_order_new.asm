@@ -237,6 +237,7 @@ NewPokedexOrder:
 	dw MAMOSWINE
 	dw SNEASEL
 	dw WEAVILE
+	dw SNEASEL_H
 	dw SNEASLER
 	dw CRABOMINABLE
 	dw DONDOZO

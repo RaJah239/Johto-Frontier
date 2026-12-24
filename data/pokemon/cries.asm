@@ -241,6 +241,7 @@ PokemonCries::
 	mon_cry CRY_TYPHLOSION, -$160,  $0d3 ; MAMOSWINE AzureKeys
 	mon_cry CRY_WOOPER,        83,   175 ; SNEASEL
 	mon_cry CRY_WOOPER,      $073,  $151 ; WEAVILE
+	mon_cry CRY_WOOPER,  $053,  $0af ; SNEASEL_H
     mon_cry CRY_SNEASLER,       0,   256 ; SNEASLER PiaCRT
 	mon_cry CRY_KRABBY,      -180,   400 ; CRABOMINABLE
 	mon_cry CRY_MANTINE,     -200,   500 ; DONDOZO SourApple

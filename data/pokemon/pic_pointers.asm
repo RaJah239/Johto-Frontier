@@ -480,6 +480,8 @@ PokemonPicPointers::
  	dba SneaselBackpic
  	dba WeavileFrontpic
  	dba WeavileBackpic
+	dba SneaselHFrontpic
+	dba SneaselHBackpic
  	dba SneaslerFrontpic
  	dba SneaslerBackpic
  	dba CrabominableFrontpic

@@ -66,6 +66,7 @@ PORTED_EVOLUTIONS = [
     ("PONYTA_G", "RAPIDASH_G"),
     ("SLOWPOKE_G", "SLOWKING_G"),
     ("SLOWPOKE_G", "SLOWBRO_G"),
+    ("SNEASEL_H", "SNEASLER"),
 ]
 
 

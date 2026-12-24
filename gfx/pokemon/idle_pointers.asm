@@ -235,6 +235,7 @@ AnimationIdlePointers:
 	dw MamoswineAnimationIdle
 	dw SneaselAnimationIdle
 	dw WeavileAnimationIdle
+	dw SneaselHAnimationIdle
 	dw SneaslerAnimationIdle
 	dw CrabominableAnimationIdle
 	dw DondozoAnimationIdle

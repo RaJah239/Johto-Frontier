@@ -235,6 +235,7 @@ BitmasksPointers:
 	dw MamoswineBitmasks
 	dw SneaselBitmasks
 	dw WeavileBitmasks
+	dw SneaselHBitmasks
 	dw SneaslerBitmasks
 	dw CrabominableBitmasks
 	dw DondozoBitmasks

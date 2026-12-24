@@ -235,6 +235,7 @@ FramesPointers:
 	dw MamoswineFrames
 	dw SneaselFrames
 	dw WeavileFrames
+	dw SneaselHFrames
 	dw SneaslerFrames
 	dw CrabominableFrames
 	dw DondozoFrames

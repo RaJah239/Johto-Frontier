@@ -1682,3 +1682,20 @@ TyphlosionHEvosAttacks:
 	learnset 35, FLAME_CHARGE
 	learnset 48, FLAMETHROWER
 	db 0 ; no more level-up moves
+
+SneaselHEvosAttacks:
+	evo EVOLVE_LEVEL, 40, SNEASLER
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 8, QUICK_ATTACK
+	learnset 10, POISON_STING
+	learnset 14, MACH_PUNCH
+	learnset 20, AGILITY
+	learnset 22, METAL_CLAW
+	learnset 28, BRICK_BREAK
+	learnset 32, SCREECH
+	learnset 35, SLASH
+	learnset 40, POISON_JAB
+	learnset 44, GUNK_SHOT
+	learnset 47, CLOSE_COMBAT
+	db 0 ; no more level-up moves

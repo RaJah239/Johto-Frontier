@@ -235,6 +235,7 @@ EvolutionMoves::
    dw NO_MOVE      ; MAMOSWINE
    dw NO_MOVE      ; SNEASEL
    dw NO_MOVE      ; WEAVILE
+   dw NO_MOVE      ; SNEASEL_H
    dw NO_MOVE      ; SNEASLER
    dw NO_MOVE      ; CRABOMINABLE
    dw NO_MOVE      ; DONDOZO

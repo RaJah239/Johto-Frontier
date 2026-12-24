@@ -246,6 +246,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  YELLOW ; MAMOSWINE
 	icon_pals RED,    PINK   ; SNEASEL
 	icon_pals RED,    PINK   ; WEAVILE
+	icon_pals PURPLE, GRAY   ; SNEASEL_H
 	icon_pals GRAY,   GRAY   ; SNEASLER
 	icon_pals BLUE,   YELLOW ; CRABOMINABLE
 	icon_pals BLUE,   YELLOW ; DONDOZO

@@ -240,6 +240,7 @@ IconPointers:
 	dw MamoswineIcon
 	dw SneaselIcon
 	dw WeavileIcon
+	dw SneaselHIcon
 	dw SneaslerIcon
 	dw CrabominableIcon
 	dw DondozoIcon

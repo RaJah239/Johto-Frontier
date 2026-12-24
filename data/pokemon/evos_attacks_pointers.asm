@@ -237,6 +237,7 @@ EvosAttacksPointers::
 	dw MamoswineEvosAttacks
 	dw SneaselEvosAttacks
 	dw WeavileEvosAttacks
+	dw SneaselHEvosAttacks
 	dw SneaslerEvosAttacks
 	dw CrabominableEvosAttacks
 	dw DondozoEvosAttacks

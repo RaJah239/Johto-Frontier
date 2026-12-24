@@ -239,6 +239,7 @@ PokemonNames::
 	db "Mamoswine@"
 	db "Sneasel@@@"
 	db "Weavile@@@"
+	db "Sneasel@@@"
 	db "Sneasler@@"
 	db "Crabominal"
 	db "Dondozo@@@"
