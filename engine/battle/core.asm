@@ -201,6 +201,11 @@ BattleTurn:
 	call EnemyTriesToFlee
 	ret c
 
+	; Snatch waits only for this turn's move
+	ld hl, wPlayerSubStatus2
+	res SUBSTATUS_SNATCH, [hl]
+	ld hl, wEnemySubStatus2
+	res SUBSTATUS_SNATCH, [hl]
 	farcall DetermineMoveOrder
 	jr c, .false
 	call Battle_EnemyFirst

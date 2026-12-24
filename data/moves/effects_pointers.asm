@@ -177,4 +177,5 @@ MoveEffectsPointers:
 	dw AquaRing
 	dw CrystalBolt
 	dw PayDay
+	dw Snatch
 	assert_table_length NUM_MOVE_EFFECTS

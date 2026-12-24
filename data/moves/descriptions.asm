@@ -258,6 +258,7 @@ MoveDescriptions::
 	dw SludgeBombDescription
 	dw SmokescreenDescription
 	dw SnowDescription
+	dw SnatchDescription
 	dw SnoreDescription
 	dw SoftboiledDescription
 	dw SolarbeamDescription
@@ -1199,3 +1200,7 @@ CrystalBoltDescription:
 PayDayDescription:
 	db   "Scatters coins to"
 	line "pick up after.@"
+
+SnatchDescription:
+	db   "Steals the foe's"
+	line "self-help move.@"

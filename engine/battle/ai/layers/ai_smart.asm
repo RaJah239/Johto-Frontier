@@ -117,6 +117,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_FORESIGHT,        AI_Smart_Foresight
 	dbw EFFECT_PERISH_SONG,      AI_Smart_PerishSong
 	dbw EFFECT_AQUA_RING,        AI_Smart_AquaRing
+	dbw EFFECT_SNATCH,           AI_Smart_Snatch
 	dbw EFFECT_SANDSTORM,        AI_Smart_Sandstorm
 	dbw EFFECT_ROLLOUT,          AI_Smart_Rollout
 	dbw EFFECT_SWAGGER,          AI_Smart_Swagger
@@ -3874,6 +3875,17 @@ AI_Smart_Foresight:
 
 	dec [hl]
 	dec [hl]
+	ret
+
+AI_Smart_Snatch:
+; It only works if we move first, on a move it steals: not unless we outspeed
+; the player's mon and it has such a move, nor when it can KO us.
+	call CanPlayerKO
+	jmp c, StandardDiscourage
+	call DoesAIOutSpeedPlayer
+	jmp nc, StandardDiscourage
+	newfarcall AI_PlayerHasSnatchableMove ; engine/abilities/magic_bounce.asm
+	jmp nc, StandardDiscourage
 	ret
 
 AI_Smart_AquaRing:

@@ -105,4 +105,5 @@ AnimObjGFX:
 	anim_obj_gfx 12, AnimObjAquaRingGFX
 	anim_obj_gfx  2, AnimObjChargeExtraGFX
 	anim_obj_gfx   2, AnimObjStatusExtraGFX
+	anim_obj_gfx 16, AnimObjSnatchGFX
 	assert_table_length NUM_BATTLE_ANIM_GFX + 1

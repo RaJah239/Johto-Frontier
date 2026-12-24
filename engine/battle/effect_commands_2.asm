@@ -70,6 +70,7 @@ INCLUDE "engine/battle/move_effects/grass_knot.asm"
 INCLUDE "engine/battle/move_effects/tickle.asm"
 INCLUDE "engine/battle/move_effects/aqua_ring.asm"
 INCLUDE "engine/battle/move_effects/pay_day.asm"
+INCLUDE "engine/battle/move_effects/snatch.asm"
 
 ; Weather duration when Weather Rock is equipped
 ; Rock: 16, No Rock: 5

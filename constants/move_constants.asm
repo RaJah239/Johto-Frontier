@@ -259,6 +259,7 @@
 	const SLUDGE
 	const SLUDGE_BOMB
 	const SMOKESCREEN
+	const SNATCH
 	const SNORE
 	const SNOW
 	const SOFTBOILED
@@ -358,6 +359,7 @@ DEF NUM_ATTACKS EQU const_value - 1
 	const ANIM_SPIN_GUARD
 	const ANIM_FLINCH
 	const ANIM_EAT_BERRY
+	const ANIM_SNATCHED
 DEF NUM_BATTLE_ANIMS EQU -const_value - 1 ; special animations only
 	assert NUM_BATTLE_ANIMS <= $100 && NUM_ATTACKS < $ff00, "battle animation IDs overlap"
 

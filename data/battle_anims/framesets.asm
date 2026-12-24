@@ -246,6 +246,7 @@ BattleAnimFrameData:
 	dw .Frameset_AquaRing           ; BATTLE_ANIM_FRAMESET_AQUA_RING
 	dw .Frameset_CrystalBolt1       ; BATTLE_ANIM_FRAMESET_CRYSTAL_BOLT_1
 	dw .Frameset_PayDay             ; BATTLE_ANIM_FRAMESET_PAY_DAY
+	dw .Frameset_Snatch2            ; BATTLE_ANIM_FRAMESET_SNATCH_2
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1671,4 +1672,8 @@ BattleAnimFrameData:
 
 .Frameset_PayDay:
 	oamframe BATTLE_ANIM_OAMSET2_CC_96_STATUS_EXTRA, 8
+	oamend
+
+.Frameset_Snatch2:
+	oamframe BATTLE_ANIM_OAMSET2_A3, 8, OAM_X_FLIP
 	oamend
