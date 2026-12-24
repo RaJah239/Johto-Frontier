@@ -608,12 +608,32 @@ Script_promptbutton:
 	ret
 
 Script_yesorno:
+	call ArmOWTurboAYesNo
 	call YesNoBox
+	; fallthrough
+
+YesNoToScriptVar:
 	ld a, FALSE
 	jr c, .no
 	ld a, TRUE
 .no
 	ld [wScriptVar], a
+	xor a
+	ld [wOWTurboAYesNo], a ; disarm OW Turbo A
+	ret
+
+ArmOWTurboAYesNo:
+; With OW Turbo A on, the box's menu presses A after OW_TURBO_A_FRAMES idle
+; frames (OWTurboA_YesNoFrame), picking the answer under the cursor,
+; unless a button already took this script back (wOWTurboAManual).
+	ld a, [wOWTurboAManual]
+	and a
+	ld a, [wTextboxFrame]
+	jr z, .arm
+	xor a
+.arm
+	and 1 << OW_TURBO_A_F ; $80 = armed
+	ld [wOWTurboAYesNo], a
 	ret
 
 Script_loadmenu:
@@ -2455,13 +2475,9 @@ Script_writeunusedbyte:
 	ret
 
 Script_nooryes:
+	call ArmOWTurboAYesNo
 	call NoYesBox
-	ld a, FALSE
-	jr c, .no
-	ld a, TRUE
-.no
-	ld [wScriptVar], a
-	ret
+	jmp YesNoToScriptVar
 
 Script_showtextfaceplayer:
 	call Script_faceplayer

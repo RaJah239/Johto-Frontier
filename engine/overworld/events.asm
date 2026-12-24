@@ -439,7 +439,10 @@ OWPlayerInput:
 CheckAPressOW:
 	ldh a, [hJoyPressed]
 	and A_BUTTON
-	ret z
+	jr nz, .pressed
+	call OWTurboA
+	ret nc
+.pressed
 	call TryObjectEvent
 	ret c
 	newfarcall TryTalkToFollower
@@ -1229,6 +1232,75 @@ TryTileCollisionEvent::
 	ld a, PLAYEREVENT_MAPSCRIPT
 	scf
 	ret
+
+OWTurboA:
+; "OW Turbo A" option: while no button is held, act as an A press every
+; OW_TURBO_A_FRAMES frames, so objects, trees, rocks and water are tried
+; again and again. Holding any button stops it. Only reached from
+; CheckAPressOW, so scripts, menus and movement stop it too
+; (script text and yes/no boxes have their own: OWTurboA_TextFrame and
+; OWTurboA_YesNoFrame). Back here, they are handed to turbo again.
+; Returns carry to press A.
+	xor a
+	ld [wOWTurboAManual], a
+	ld hl, wOWTurboATimer
+	ld a, [wTextboxFrame]
+	bit OW_TURBO_A_F, a
+	jr z, .reset
+	ld a, [wCurInput]
+	and a
+	jr nz, .reset
+	inc [hl]
+	ld a, [hl]
+	cp OW_TURBO_A_FRAMES
+	ccf
+	ret nc
+	ld [hl], 0 ; carry still set
+	ret
+
+.reset
+	xor a
+	ld [hl], a
+	ret
+
+OWTurboA_TextFrame::
+; Called on each frame a text prompt waits for A or B (PromptButton,
+; JoyWaitAorB). With OW Turbo A on, in an overworld script, press A after
+; OW_TURBO_A_FRAMES frames with no button held: return carry. Any button
+; but A hands the rest of the script's text and yes/no boxes to the player.
+	assert OW_TURBO_A_F == 7
+	ld a, [wTextboxFrame]
+	add a ; carry = OW_TURBO_A_F
+	ret nc
+	ld a, [wScriptRunning]
+	and a
+	ret z
+	ld a, [wBattleMode]
+	ld hl, wOWTurboAManual
+	or [hl]
+	jr nz, .no
+	ld hl, wOWTurboATimer
+	ldh a, [hJoyDown]
+	and a
+	jr z, .idle
+	ld [hl], 0
+	and ~A_BUTTON
+	ret z ; a real A advances the text itself
+	ld [wOWTurboAManual], a
+.no
+	xor a
+	ret
+
+.idle
+	inc [hl]
+	ld a, [hl]
+	cp OW_TURBO_A_FRAMES
+	ccf
+	ret nc
+	ld [hl], 0
+	ld a, A_BUTTON
+	ldh [hJoyPressed], a
+	ret ; carry still set
 
 DEF IDLE_SPIN_FRAMES EQU 5
 

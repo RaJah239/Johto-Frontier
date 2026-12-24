@@ -507,6 +507,9 @@ Menu_WasButtonPressed:
 	ldh [hJoyPressed], a
 	ldh [hJoyLast], a
 .live
+	ld a, [wOWTurboAYesNo]
+	and a
+	call nz, OWTurboA_YesNoFrame
 	ldh a, [hJoyPressed]
 	cp SELECT
 	call z, DisplayEnemyTypes
@@ -514,6 +517,33 @@ Menu_WasButtonPressed:
 	and a
 	ret z
 	scf
+	ret
+
+OWTurboA_YesNoFrame:
+; OW Turbo A in a script yes/no box (armed by ArmOWTurboAYesNo): wait a
+; frame per pass, and after OW_TURBO_A_FRAMES frames with no button held,
+; press A. Any button but A hands the box, and the rest of the script's
+; text, back to the player.
+	call DelayFrame
+	ld hl, wOWTurboAYesNo
+	ldh a, [hJoyDown]
+	and a
+	jr z, .idle
+	and ~A_BUTTON
+	ret z ; a real A picks the answer itself
+	ld [hl], 0
+	ld [wOWTurboAManual], a
+	ret
+
+.idle
+	inc [hl]
+	ld a, [hl]
+	cp $80 + OW_TURBO_A_FRAMES
+	ret c
+	ld [hl], $80
+	ld a, A_BUTTON
+	ldh [hJoyPressed], a
+	ldh [hJoyLast], a
 	ret
 
 _2DMenuInterpretJoypad:

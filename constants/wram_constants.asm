@@ -54,7 +54,9 @@ DEF TEXT_DELAY_NONE EQU %000 ; 0
 	const FRAME_7 ; 6
 	const FRAME_8 ; 7
 DEF NUM_FRAMES EQU const_value
-DEF IDLE_SPIN_F EQU 6 ; "Idle Spin" On: the idle player spins in the overworld (bits 3-5, 7 are free)
+DEF IDLE_SPIN_F EQU 6 ; "Idle Spin" On: the idle player spins in the overworld (bits 3-5 are free)
+DEF OW_TURBO_A_F EQU 7 ; "OW Turbo A" On: the idle player presses A repeatedly in the overworld
+DEF OW_TURBO_A_FRAMES EQU 8 ; frames between OW Turbo A presses
 
 ; wTextboxFlags::
 	const_def

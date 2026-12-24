@@ -1,6 +1,6 @@
-DEF NUM_OPTIONS EQU 40
+DEF NUM_OPTIONS EQU 41
 DEF OPTIONS_VISIBLE_ROWS EQU 7
-DEF EXPERIENCE_OPTION EQU 25
+DEF EXPERIENCE_OPTION EQU 26
 DEF EXPERIENCE_DESCRIPTION_PAGES EQU 5
 DEF DESCRIPTION_BOX_Y EQU SCREEN_HEIGHT - 4
 DEF DESCRIPTION_TEXT_Y EQU DESCRIPTION_BOX_Y + 1
@@ -157,6 +157,7 @@ OptionsMenu_DrawLabels:
 	dw .RunningShoes
 	dw .MinimalDialogue
 	dw .IdleSpin
+	dw .OWTurboA
 	dw .WildEncounters
 	dw .TimeOfDayTint
 	dw .BattleTint
@@ -200,6 +201,7 @@ OptionsMenu_DrawLabels:
 .RunningShoes:     db "Running Shoes@"
 .MinimalDialogue:  db "Dialogue/Text@"
 .IdleSpin:         db "Idle Spin@"
+.OWTurboA:         db "OW Turbo A@"
 .WildEncounters:   db "Wild Encounters@"
 .TimeOfDayTint:    db "Time Tint@"
 .BattleTint:       db "Battle Tint@"
@@ -269,6 +271,7 @@ GetOptionPointer:
 	dw Options_RunningShoes
 	dw Options_MinimalDialogue
 	dw Options_IdleSpin
+	dw Options_OWTurboA
 	dw Options_WildEncounters
 	dw Options_TimeOfDayTint
 	dw Options_BattleTint
@@ -1017,16 +1020,27 @@ Options_DamageInfo:
 
 Options_IdleSpin:
 ; The idle player spins on the spot in the overworld (IDLE_SPIN_F set = On)
+	ld b, 1 << IDLE_SPIN_F
+	jr Options_TextboxFrameToggle
+
+Options_OWTurboA:
+; The idle player presses A repeatedly in the overworld (OW_TURBO_A_F set = On)
+	ld b, 1 << OW_TURBO_A_F
+	; fallthrough
+
+Options_TextboxFrameToggle:
+; Toggle the wTextboxFrame bit in b on left or right, and show Off/On
 	ld hl, wTextboxFrame
 	ldh a, [hJoyPressed]
 	and D_LEFT | D_RIGHT
 	jr z, .Display
 	ld a, [hl]
-	xor 1 << IDLE_SPIN_F
+	xor b
 	ld [hl], a
 .Display:
+	ld a, [hl]
+	and b
 	ld de, .Off
-	bit IDLE_SPIN_F, [hl]
 	jr z, .Place
 	ld de, .On
 .Place:
@@ -2215,6 +2229,7 @@ OptionsMenu_DrawDescription:
 	dw .DescRunningShoes
 	dw .DescMinimalDialogue
 	dw .DescIdleSpin
+	dw .DescOWTurboA
 	dw .DescWildEncounters
 	dw .DescTimeOfDayTint
 	dw .DescBattleTint
@@ -2285,6 +2300,10 @@ OptionsMenu_DrawDescription:
 .DescIdleSpin:
 	db "Stand still to<LF>spin on the spot.@"
 	db "Spins find #mon<LF>but aren't steps.@"
+
+.DescOWTurboA:
+	db "Stand still to<LF>keep pressing A.@"
+	db "Text, Yes/No too.<LF>Other buttons stop.@"
 
 .DescWildEncounters:
 	db "Auto: the game's AI<LF>fights wild.@"

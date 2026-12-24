@@ -3,7 +3,7 @@ DefaultOptions:
 	db TEXT_DELAY_NONE
 ; wSaveFileExists: no
 	db FALSE
-; wTextboxFrame: frame 1
+; wTextboxFrame: frame 1, Idle Spin and OW Turbo A off
 	db FRAME_1
 ; wTextboxFlags: use text speed, Knockout Flair on
 	db (1 << FAST_TEXT_DELAY_F) | (1 << KNOCKOUT_FLAIR_F)

@@ -318,6 +318,32 @@ The toggle is checked by calling `Options_IdleSpin`, and `Options_Frame` must
 keep the bit. Surf, caves and map scripts are not tested directly: they use
 the same `OWPlayerInput` path and `RandomEncounter`.
 
+## OW Turbo A
+
+`tests/emulator/test_ow_turbo_a.py` (part of `make test-regression`) covers the
+OW Turbo A option (`wTextboxFrame` bit 7, `OW_TURBO_A_F`; off by default). With
+it on and no button held, `CheckAPressOW` runs its A-press checks every 8
+frames (`OWTurboA`), exactly as a real A press does. Holding B, Select or a
+direction stops it, and it resumes once released. Facing Elm's Lab sign in New
+Bark Town, turbo reads the sign without a press or a step; with the option off
+it does not, and holding a direction walks the player away with no read. The
+toggle is checked by calling `Options_OWTurboA`, which must leave Idle Spin and
+the frame bits alone, and `Options_IdleSpin` must leave the turbo bit alone.
+NPCs, trees, rocks, water, waterfalls, whirlpools and the follower are not
+tested one by one: turbo enters the same chain as A (`CheckAPressOW.pressed`).
+A script's `yesorno`/`nooryes` box is armed too (`ArmOWTurboAYesNo`): at the
+Pokecenter 2F gender changer, turbo answers Yes (the cursor's default) after
+8 idle frames and disarms when the box closes; with the option off the box
+waits; any button but A hands the box back (it then waits for the player).
+Non-script yes/no boxes (saving, the PC, tossing items) are never armed.
+A script's text prompts (`PromptButton`, `JoyWaitAorB`) advance too
+(`OWTurboA_TextFrame`): with no input, turbo talks to the gender changer, reads
+its text, answers Yes and ends the script. A button other than A at a prompt
+sets `wOWTurboAManual`, so the rest of that script's text and yes/no boxes wait
+for the player; the overworld clears it. Called directly, the routine presses
+every 8 idle frames and never with the option off, outside a script, in
+battle, after a take-over, or while A is held.
+
 ## Turn-end held items
 
 `tests/emulator/test_turn_end_items.py` (part of `make test-regression`) runs one real

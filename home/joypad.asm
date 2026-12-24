@@ -371,6 +371,8 @@ JoyWaitAorB::
 	ldh a, [hJoyPressed]
 	and A_BUTTON | B_BUTTON
 	ret nz
+	farcall OWTurboA_TextFrame
+	ret c
 	call UpdateTimeAndPals
 	jr .loop
 
@@ -487,6 +489,8 @@ PromptButton::
 	ldh a, [hJoyPressed]
 	and A_BUTTON | B_BUTTON
 	jr nz, .received_input
+	farcall OWTurboA_TextFrame
+	jr c, .received_input
 	call UpdateTimeAndPals
 	ld a, $1
 	ldh [hBGMapMode], a
