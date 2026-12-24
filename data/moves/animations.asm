@@ -6683,7 +6683,7 @@ BattleAnim_Clamp:
 	anim_ret
 
 BattleAnim_Discharge:
-	anim_2gfx BATTLE_ANIM_GFX_LIGHTNING, BATTLE_ANIM_GFX_EXPLOSION
+	anim_3gfx BATTLE_ANIM_GFX_LIGHTNING, BATTLE_ANIM_GFX_LIGHTNING_EXTRA, BATTLE_ANIM_GFX_EXPLOSION
 	anim_battlergfx_2row
 	anim_sound 0, 1, SFX_THUNDERSHOCK
 	anim_obj BATTLE_ANIM_OBJ_THUNDERSHOCK_BALL, 48, 88, $2
@@ -6708,7 +6708,7 @@ BattleAnim_Discharge:
 	anim_obj BATTLE_ANIM_OBJ_SPARKS_CIRCLE_BIG, 48, 88, $0
 	anim_wait 4
 	anim_sound 0, 1, SFX_THUNDERSHOCK
-	anim_obj BATTLE_ANIM_OBJ_SPARKS_CIRCLE_BIG, 48, 88, $0
+	anim_obj BATTLE_ANIM_OBJ_DISCHARGE, 48, 88, $0
 .loop
 	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $4, $2
 	anim_wait 16

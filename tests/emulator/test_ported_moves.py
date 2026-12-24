@@ -102,3 +102,51 @@ def test_framesets_pick_their_oamset_table(town_state, table):
             game.gb.memory[struct + 3] = frameset  # BATTLEANIMSTRUCT_FRAMESET_ID
             regs = game.call("GetBattleAnimOAMPointer", A=5, B=struct >> 8, C=struct & 0xFF)
             assert regs["HL"] == base + 5 * 4, frameset
+
+
+def gfx_ids():
+    """{BATTLE_ANIM_GFX_* name: (index, tile count)}"""
+    text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")
+    block = text[text.index("\tconst BATTLE_ANIM_GFX_HIT"):text.index("DEF NUM_BATTLE_ANIM_GFX")]
+    names = re.findall(r"^\s*const (\w+)", block, re.M)
+    counts = re.findall(r"^\s*anim_obj_gfx\s+(\d+),", (ROOT / "data/battle_anims/object_gfx.asm").read_text(encoding="utf-8"), re.M)
+    return {n: (i + 1, int(counts[i + 1])) for i, n in enumerate(names)}
+
+
+def extra_sheet_moves():
+    """(move, extra gfx) for each move whose animation loads an _EXTRA sheet."""
+    anims = (ROOT / "data/moves/animations.asm").read_text(encoding="utf-8")
+    pointers = re.findall(r"^\tdba BattleAnim_(\w+)", (ROOT / "data/moves/animation_pointers.asm").read_text(encoding="utf-8"), re.M)
+    moves = re.findall(r"^\tconst (\w+)", (ROOT / "constants/move_constants.asm").read_text(encoding="utf-8"), re.M)
+    out = []
+    for label, body in re.findall(r"^BattleAnim_(\w+):\n(.*?)(?=^\S)", anims + "\nX", re.M | re.S):
+        for gfx in sorted(set(re.findall(r"\b(BATTLE_ANIM_GFX_\w+_EXTRA)\b", body))):
+            if label in pointers:
+                out.append((moves[pointers.index(label)], gfx))
+    return out
+
+
+@pytest.mark.parametrize("move, gfx", extra_sheet_moves())
+def test_animation_draws_its_extra_sheet(town_state, move, gfx):
+    # the particles chattycrystal draws from tiles JA's own sheets lack
+    index, count = gfx_ids()[gfx]
+    with Game() as game:
+        begin(game, town_state, moves=(move,))
+        game.write("wOptions", bytes((game.read("wOptions")[0] & 0x7F,)))  # battle scene on
+        game.hits.discard("BattleMenu")
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 2)
+        drawn = False
+        for frame in range(3000):
+            game.tick(1)
+            if frame % 24 == 23:
+                game.press("a", 2)
+            tiles = game.read("wBattleAnimTileDict", 10)
+            offsets = [tiles[k + 1] for k in range(0, 10, 2) if tiles[k] == index]
+            if offsets:
+                first = 7 * 7 + offsets[0]  # BATTLEANIM_BASE_TILE
+                oam = game.read("wShadowOAM", 160)
+                drawn |= any(first <= oam[k + 2] < first + count for k in range(0, 160, 4) if oam[k])
+            if drawn or "BattleMenu" in game.hits:
+                break
+        assert drawn

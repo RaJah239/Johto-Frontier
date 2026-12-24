@@ -43,6 +43,8 @@ def constants():
             value += 1
         elif line == "const_skip":
             value += 1
+        elif m := re.match(r"DEF (\w+) EQU (\w+)$", line):
+            values[m.group(1)] = value if m.group(2) == "const_value" else values.get(m.group(2))
     return values
 
 
@@ -64,11 +66,14 @@ def gfx_files():
 
 
 def oam_data():
+    """(BattleAnimOAMData, BattleAnimOAMData2): each oamset's tile offset and sprite tiles"""
     lines = read("data/battle_anims/oam.asm").splitlines()
     end = next(n for n, l in enumerate(lines) if "assert_table_length" in l)
-    table = [(int(r[0].replace("$", "0x"), 16), int(r[1]), r[2].strip())
-             for r in (l.split(";")[0].strip()[len("battleanimoam"):].split(",")
-                       for l in lines[:end] if l.strip().startswith("battleanimoam"))]
+    second = next(n for n, l in enumerate(lines) if l.startswith("BattleAnimOAMData2:"))
+    rows = lambda part: [(int(r[0].replace("$", "0x"), 16), int(r[1]), r[2].strip().replace("BattleAnimOAMData.", "."))
+                         for r in (l.split(";")[0].strip()[len("battleanimoam"):].split(",")
+                                   for l in part if l.strip().startswith("battleanimoam"))]
+    table, table2 = rows(lines[:end]), rows(lines[second:])
     flat, labels, n = [], {}, end + 1
     while n < len(lines):
         line = strip(lines[n])
@@ -86,8 +91,8 @@ def oam_data():
             flat.append(line.split(",")[4].strip())
         n += 1
     tile = lambda t: int(t.replace("$", "0x"), 16) if t.startswith("$") else int(t)
-    return [(off, [tile(t) for t in flat[labels[label]:labels[label] + length]])
-            for off, length, label in table]
+    return tuple([(off, [tile(t) for t in flat[labels[label]:labels[label] + length]])
+                  for off, length, label in part] for part in (table, table2))
 
 
 def framesets(c):
@@ -201,11 +206,15 @@ def test_objects_draw_loaded_tiles(anim):
                 if base is None:
                     errors.add(f"{scope}: {args[0]} gfx not loaded")
                 elif g not in battler:
-                    for oamset in anim["framesets"][c[obj[2]]]:
-                        off, tiles = anim["oam"][oamset]
+                    frameset = c[obj[2]]
+                    # (framesets using the second table, all ported ones, draw only their own gfx)
+                    second = c["FIRST_OAMSET2_FRAMESET"] <= frameset < c["FIRST_DYNAMIC_FRAMESET"]
+                    for oamset in anim["framesets"][frameset]:
+                        off, tiles = anim["oam"][second][oamset]
                         for t in tiles:
                             hit = vram.get((base + off + t) & 0xff)
-                            if hit is None or (hit[0] != "battler" and hit[1] >= file_tiles.get(hit[0], 0)):
+                            if hit is None or (hit[0] != "battler" and hit[1] >= file_tiles.get(hit[0], 0)) \
+                                    or (second and hit[0] != g):
                                 errors.add(f"{scope}: {args[0]} oamset {oamset} tile {(base + off + t) & 0xff}")
             if op == "anim_call":
                 stack.append((labels[args[0]], events, calls + (i + 1,)))
