@@ -96,6 +96,7 @@ MoveNames::
 	li "Focus Blast"
 	li "Focus Energy"
 	li "Foresight"
+	li "Foul Play"
 	li "Freeze-Dry"
 	li "Frustration"
 	li "Fury Drive"

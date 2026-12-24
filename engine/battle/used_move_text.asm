@@ -110,6 +110,7 @@ MoveTable: ; every move, alphabetically by name
 	dw FOCUS_BLAST   ; Focus Blast
 	dw FOCUS_ENERGY  ; Focus Energy
 	dw FORESIGHT     ; Foresight
+	dw FOUL_PLAY     ; Foul Play
 	dw FREEZE_DRY    ; Freeze-Dry
 	dw FRUSTRATION   ; Frustration
 	dw FURY_DRIVE    ; Fury Drive

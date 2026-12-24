@@ -100,6 +100,7 @@ MoveDescriptions::
 	dw FocusBlastDescription
 	dw FocusEnergyDescription
 	dw ForesightDescription
+	dw FoulPlayDescription
 	dw FreezeDryDescription
 	dw FrustrationDescription
 	dw FuryDriveDescription
@@ -1164,3 +1165,7 @@ MagnitudeDescription:
 GrassKnotDescription:
 	db   "Stronger against"
 	line "heavier foes.@"
+
+FoulPlayDescription:
+	db   "Uses the foe's"
+	line "Attack stat.@"

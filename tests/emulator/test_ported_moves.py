@@ -156,6 +156,13 @@ def test_grass_knot_hits(town_state):
         take_turn(game)
         assert hp(game, "wEnemyMonHP") < foe
 
+def test_foul_play_hits(town_state):
+    with Game() as game:
+        begin(game, town_state, moves=("FOUL_PLAY",))
+        foe = hp(game, "wEnemyMonHP")
+        take_turn(game)
+        assert hp(game, "wEnemyMonHP") < foe
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

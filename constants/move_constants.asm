@@ -102,6 +102,7 @@
 	const FOCUS_BLAST
 	const FOCUS_ENERGY
 	const FORESIGHT
+	const FOUL_PLAY
 	const FREEZE_DRY
 	const FRUSTRATION
 	const FURY_DRIVE

@@ -170,4 +170,5 @@ MoveEffectsPointers:
 	dw Frustration
 	dw Magnitude
 	dw GrassKnot
+	dw FoulPlay
 	assert_table_length NUM_MOVE_EFFECTS

@@ -98,6 +98,7 @@ BattleAnimations::
 	dba BattleAnim_FocusBlast
 	dba BattleAnim_FocusEnergy
 	dba BattleAnim_Foresight
+	dba BattleAnim_FoulPlay
 	dba BattleAnim_FreezeDry
 	dba BattleAnim_Frustration
 	dba BattleAnim_FuryDrive

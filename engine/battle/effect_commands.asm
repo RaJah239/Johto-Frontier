@@ -2114,6 +2114,8 @@ PlayerAttackDamage:
 	call GetBattleVar
 	cp EFFECT_BODY_PRESS
 	jr z, .body_press
+	cp EFFECT_FOUL_PLAY
+	jr z, .foul_play
 
 	ld hl, wBattleMonAttack
 	xor a ; Attack
@@ -2133,6 +2135,10 @@ PlayerAttackDamage:
 	call CriticalAttackStat
 	ld e, UNAWARE_REDO_BURN ; Body Press is physical, so burn still reduces it
 	jr .PolarFangorLightBall
+
+.foul_play
+	call FoulPlayAttackStat
+	jr .done
 
 .special
 ; Psyshock is a special move, but targets the foe's defense stat.
@@ -2242,6 +2248,25 @@ TruncateHL_BC:
 .done
 	ld b, l
 	ret
+
+FoulPlayAttackStat:
+; hl = the value of the target's Attack for Foul Play: its stage-applied stat (its status
+; included, as chattycrystal's), or on a critical hit its unboosted one if that
+; stage is lowered. e = 0: no status to redo (UnawareRedoStatus).
+	call BattleCommand_SwitchTurn
+	ld hl, wBattleMonAttack
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_stat
+	ld hl, wEnemyMonAttack
+.got_stat
+	xor a ; Attack
+	call CriticalAttackStat
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+	ld e, 0
+	jmp BattleCommand_SwitchTurn
 
 CriticalDefenseStat:
 ; a = defender's stage, bc = unboosted stat, hl = stat selected by Unaware.
@@ -2604,6 +2629,8 @@ EnemyAttackDamage:
 	call GetBattleVar
 	cp EFFECT_BODY_PRESS
 	jr z, .body_press
+	cp EFFECT_FOUL_PLAY
+	jr z, .foul_play
 
 	ld hl, wEnemyMonAttack
 	xor a ; Attack
@@ -2623,6 +2650,10 @@ EnemyAttackDamage:
 	call CriticalAttackStat
 	ld e, UNAWARE_REDO_BURN ; Body Press is physical, so burn still reduces it
 	jr .PolarFangorLightBall
+
+.foul_play
+	call FoulPlayAttackStat
+	jr .done
 
 .special
 ; Psyshock is a special move, but targets the player's defense stat.
