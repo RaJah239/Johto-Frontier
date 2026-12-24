@@ -176,4 +176,5 @@ MoveEffectsPointers:
 	dw Tickle
 	dw AquaRing
 	dw CrystalBolt
+	dw PayDay
 	assert_table_length NUM_MOVE_EFFECTS

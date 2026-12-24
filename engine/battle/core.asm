@@ -1830,7 +1830,7 @@ WinTrainerBattle:
 	ld c, BATTLETOWERTEXT_LOSS_TEXT
 	call PrintBattleTowerOrCustomText
 	call WaitPressAorB_BlinkCursor
-	ld hl, wPayDayMoney ; need to remove this
+	ld hl, wPayDayMoney
 	ld a, [hli]
 	or [hl]
 	inc hl
@@ -1960,6 +1960,36 @@ WinTrainerBattle:
 	sbc HIGH(MAX_MONEY >> 8)
 	ret
 
+CheckPayDay::
+; After a won battle, pick up the coins Pay Day scattered (doubled by an
+; Amulet Coin, as the reward is).
+	ld hl, wPayDayMoney
+	ld a, [hli]
+	or [hl]
+	inc hl
+	or [hl]
+	ret z
+	ld a, [wAmuletCoin]
+	and a
+	jr z, .got_money
+	ld hl, wPayDayMoney + 2
+	sla [hl]
+	dec hl
+	rl [hl]
+	dec hl
+	rl [hl]
+	jr nc, .got_money
+	ld a, $ff
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+.got_money
+	ld hl, wPayDayMoney + 2
+	ld de, wMoney + 2
+	call AddBattleMoneyToAccount
+	ld hl, BattleText_PlayerPickedUpPayDayMoney
+	jmp StdBattleTextbox
+
 AddBattleMoneyToAccount:
 	ld c, 3
 	and a
@@ -2002,7 +2032,7 @@ PlayVictoryMusic:
 	ld a, [wBattleMode]
 	dec a
 	jr nz, .trainer_victory
-	ld hl, wPayDayMoney ; need to remove this
+	ld hl, wPayDayMoney
 	ld a, [hli]
 	or [hl]
 	jr nz, .play_music

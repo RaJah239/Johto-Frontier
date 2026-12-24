@@ -104,4 +104,5 @@ AnimObjGFX:
 	anim_obj_gfx 27, AnimObjGrassKnotGFX
 	anim_obj_gfx 12, AnimObjAquaRingGFX
 	anim_obj_gfx  2, AnimObjChargeExtraGFX
+	anim_obj_gfx   2, AnimObjStatusExtraGFX
 	assert_table_length NUM_BATTLE_ANIM_GFX + 1

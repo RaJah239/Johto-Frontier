@@ -189,6 +189,7 @@ MoveDescriptions::
 	dw OutrageDescription
 	dw OverheatDescription
 	dw PainSplitDescription
+	dw PayDayDescription
 	dw PeckDescription
 	dw PerishSongDescription
 	dw PetalDanceDescription
@@ -1194,3 +1195,7 @@ AquaRingDescription:
 CrystalBoltDescription:
 	db   "Electric move that"
 	line "hits Ground types.@"
+
+PayDayDescription:
+	db   "Scatters coins to"
+	line "pick up after.@"

@@ -311,13 +311,19 @@ InitBattleAnimBuffer:
 .check_softboiled_milk_drink
 	sub d
 	push af
-	ld a, [wFXAnimID + 1]
-	assert HIGH(SOFTBOILED) == HIGH(MILK_DRINK)
-	cp HIGH(SOFTBOILED)
-	jr nz, .no_sub
 	ld a, [wFXAnimID]
+	ld e, a
+	ld a, [wFXAnimID + 1]
+	cp HIGH(SOFTBOILED)
+	jr nz, .not_softboiled
+	ld a, e
 	cp LOW(SOFTBOILED)
 	jr z, .do_sub
+	ld a, [wFXAnimID + 1]
+.not_softboiled
+	cp HIGH(MILK_DRINK)
+	jr nz, .no_sub
+	ld a, e
 	cp LOW(MILK_DRINK)
 	jr nz, .no_sub
 .do_sub

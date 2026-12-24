@@ -187,6 +187,7 @@ BattleAnimations::
 	dba BattleAnim_Outrage
 	dba BattleAnim_Overheat
 	dba BattleAnim_PainSplit
+	dba BattleAnim_PayDay
 	dba BattleAnim_Peck
 	dba BattleAnim_PerishSong
 	dba BattleAnim_PetalDance

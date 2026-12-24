@@ -443,7 +443,7 @@ wTypeChartInBattle:: db
 wCurEnemyMoveNum:: db
 
 wEnemyHPAtTimeOfPlayerSwitch:: dw
-wPayDayMoney:: ds 3 ; need to remove this
+wPayDayMoney:: ds 3 ; Pay Day's coins, picked up after a won battle
 
 wCurrentBattleWindow:: db
 ; 0 - Main menu

@@ -7332,3 +7332,13 @@ BattleAnim_CrystalBolt:
 	anim_loop 4, .loop2
 	anim_wait 8
 	anim_ret
+
+BattleAnim_PayDay:
+	anim_3gfx BATTLE_ANIM_GFX_HIT, BATTLE_ANIM_GFX_STATUS, BATTLE_ANIM_GFX_STATUS_EXTRA
+	anim_sound 0, 1, SFX_POUND
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 128, 56, $0
+	anim_wait 16
+	anim_sound 0, 1, SFX_PAY_DAY
+	anim_obj BATTLE_ANIM_OBJ_PAY_DAY, 120, 76, $1
+	anim_wait 64
+	anim_ret

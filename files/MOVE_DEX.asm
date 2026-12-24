@@ -272,6 +272,7 @@
 | Normal   | Metronome    | Other    |  ---  | ---  | 10 | Randomly uses any move                                               |
 | Normal   | Milk Drink   | Other    |  ---  | ---  | 10 | Restores 50% of user's max HP                                        |
 | Normal   | Pain Split   | Other    |  ---  | 100% | 20 | Shares total HP of user and target equally                           |
+| Normal   | Pay Day      | Physical |   40  | 100% | 20 | Scatters money to pick up after winning the battle                   |
 | Normal   | Perish Song  | Other    |  ---  | 100% |  5 | All Pokémon faint in 3 turns                                         |
 | Normal   | Photon Blast | Special  |   80  | 100% | 15 | 30% chance to burn, frostbite or paralyze the target                 |
 | Normal   | Protect      | Other    |  ---  | ---  | 15 | Prevents attacks from hitting user this turn                         |

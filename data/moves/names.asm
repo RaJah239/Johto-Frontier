@@ -185,6 +185,7 @@ MoveNames::
 	li "Outrage"
 	li "Overheat"
 	li "Pain Split"
+	li "Pay Day"
 	li "Peck"
 	li "Perish Song"
 	li "Petal Dance"

@@ -220,6 +220,20 @@ def test_crystal_bolt_hits_a_ground_type(town_state):
         take_turn(game)
         assert hp(game, "wEnemyMonHP") < foe
 
+@pytest.mark.parametrize("amulet", [False, True])
+def test_pay_day_money_is_picked_up_after_winning(town_state, amulet):
+    with Game() as game:
+        begin(game, town_state, moves=("PAY_DAY",))
+        game.write("wPlayerAccLevel", bytes((13,)))  # it can't miss
+        game.write("wEnemyMonHP", b"\x00\x01")  # it KOs
+        game.write("wAmuletCoin", bytes((amulet,)))  # (set at the send-out)
+        money = int.from_bytes(game.read("wMoney", 3), "big")
+        coins = 2 * game.read("wBattleMonLevel")[0]
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)
+        game.until(lambda: game.read("wBattleMode") == b"\x00", limit=6000, button="b")
+        assert int.from_bytes(game.read("wMoney", 3), "big") == money + coins * (1 + amulet)
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

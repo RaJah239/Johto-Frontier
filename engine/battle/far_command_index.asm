@@ -86,4 +86,5 @@ FarCommand_BattleCommands:
 	dbw EFFECT_MAGNITUDE,       BattleCommand_Magnitude
 	dbw EFFECT_TICKLE,          BattleCommand_Tickle
 	dbw EFFECT_AQUA_RING,       BattleCommand_AquaRing
+	dbw EFFECT_PAY_DAY,         BattleCommand_PayDay
 	db -1 ; end

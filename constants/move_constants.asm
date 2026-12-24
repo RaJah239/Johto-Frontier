@@ -191,6 +191,7 @@
 	const OUTRAGE
 	const OVERHEAT
 	const PAIN_SPLIT
+	const PAY_DAY
 	const PECK
 	const PERISH_SONG
 	const PETAL_DANCE

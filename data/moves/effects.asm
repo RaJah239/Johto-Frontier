@@ -2199,3 +2199,22 @@ CrystalBolt:
 	checkfaint
 	kingsrock
 	endmove
+
+PayDay:
+	usedmovetext
+	doturn
+	critical
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	checkhit
+	moveanim
+	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	farcommand
+	checkfaint
+	kingsrock
+	endmove

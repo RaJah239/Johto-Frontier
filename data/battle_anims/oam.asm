@@ -1635,4 +1635,5 @@ BattleAnimOAMData2:
 	battleanimoam $03, 12, BattleAnimOAMData.OAMData_CCF1 ; BATTLE_ANIM_OAMSET2_CC_F1
 	battleanimoam $09,  6, BattleAnimOAMData.OAMData_bc ; BATTLE_ANIM_OAMSET2_CC_F2
 	battleanimoam $00,  1, BattleAnimOAMData.OAMData_CC82LightningExtra ; BATTLE_ANIM_OAMSET2_CC_82_LIGHTNING_EXTRA
+	battleanimoam $00,  4, BattleAnimOAMData.OAMData_30 ; BATTLE_ANIM_OAMSET2_CC_96_STATUS_EXTRA
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS2

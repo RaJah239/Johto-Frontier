@@ -69,6 +69,7 @@ ExitBattle:
 	ld a, [wBattleResult]
 	and $f
 	ret nz
+	farcall CheckPayDay
 	xor a
 	ld [wForceEvolution], a
 	predef EvolveAfterBattle

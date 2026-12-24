@@ -199,6 +199,7 @@ MoveTable: ; every move, alphabetically by name
 	dw OUTRAGE       ; Outrage
 	dw OVERHEAT      ; Overheat
 	dw PAIN_SPLIT    ; Pain Split
+	dw PAY_DAY       ; Pay Day
 	dw PECK          ; Peck
 	dw PERISH_SONG   ; Perish Song
 	dw PETAL_DANCE   ; Petal Dance

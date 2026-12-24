@@ -376,6 +376,18 @@ BattleText_EnemyMonFainted:
 	line "fainted!"
 	prompt
 
+CoinsScatteredText:
+	text "Coins scattered"
+	line "everywhere!"
+	prompt
+
+BattleText_PlayerPickedUpPayDayMoney:
+	text "<PLAYER> picked up"
+	line "¥@"
+	text_decimal wPayDayMoney, 3, 6
+	text "!"
+	prompt
+
 GotMoneyForWinningText:
 	text "<PLAYER> got ¥@"
 	text_decimal wBattleReward, 3, 6

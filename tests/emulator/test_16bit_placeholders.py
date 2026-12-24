@@ -211,6 +211,11 @@ def move_data(index):
     return int(power), type_
 
 
+def move_effect(index):
+    text = (ROOT / "data/moves/moves.asm").read_text(encoding="utf-8")
+    return re.findall(r"^\tmove (?!NO_MOVE)\w+,\s*(\w+),", text, re.M)[index - 1]
+
+
 def target_for(index, candidates=("QUILAVA", "SQUIRTLE")):
     """The first candidate species (an index) whose types take damage from move index."""
     immune = re.findall(r"^\ttype_matchup (\w+),\s*(\w+),\s*NO_EFFECT",
@@ -239,6 +244,8 @@ def test_placeholder_move_is_used(game, slot):
     game.write_raw("wEnemyMonPP", b"\x20\x00\x00\x00")
     game.write_raw("wBattleMonSpeed", b"\xff\xff")
     game.write_raw("wEnemyMonSpeed", b"\x00\x01")
+    if move_effect(index) == "EFFECT_SNORE":  # it only works while its user sleeps
+        game.write_raw("wBattleMonStatus", b"\x03")
     hp = int.from_bytes(game.read_raw("wEnemyMonHP", 2), "big")
     pp = game.read_raw("wBattleMonPP")[0] & 0x3F
     game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
