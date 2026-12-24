@@ -76,6 +76,7 @@ MoveDescriptions::
 	dw FacadeDescription
 	dw FairyFlashDescription
 	dw FalseSwipeDescription
+	dw FeintAttackDescription
 	dw FireBlastDescription
 	dw FireFangDescription
 	dw FirePunchDescription
@@ -653,6 +654,7 @@ FireBlastDescription:
 DisarmVoiceDescription:
 AuraSphereDescription:
 AerialAceDescription:
+FeintAttackDescription:
 SwiftDescription:
 	db   "An attack that"
 	line "never misses.@"

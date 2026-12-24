@@ -72,6 +72,7 @@ MoveNames::
 	li "Facade"
 	li "Fairy Flash"
 	li "False Swipe"
+	li "Feint Attack"
 	li "Fire Blast"
 	li "Fire Fang"
 	li "Fire Punch"

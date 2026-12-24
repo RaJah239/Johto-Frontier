@@ -89,6 +89,7 @@ Moves::
 	move FACADE,       EFFECT_FACADE,             70, NORMAL,        PHYSICAL, 100, 20,   0
 	move FAIRY_FLASH,  EFFECT_ATTACK_DOWN_HIT,    80, FAIRY,         SPECIAL,  100, 15,  20
 	move FALSE_SWIPE,  EFFECT_FALSE_SWIPE,        65, NORMAL,        PHYSICAL, 100, 30,   0
+	move FEINT_ATTACK, EFFECT_ALWAYS_HIT,         60, DARK,          PHYSICAL, 100, 20,   0
 	move FIRE_BLAST,   EFFECT_BURN_HIT,          120, FIRE,          SPECIAL,   85, 10,  10
 	move FIRE_FANG,    EFFECT_FIRE_FANG,          60, FIRE,          PHYSICAL, 100, 15,  10
 	move FIRE_PUNCH,   EFFECT_BURN_HIT,           75, FIRE,          PHYSICAL, 100, 15,  20

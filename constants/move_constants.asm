@@ -78,6 +78,7 @@
 	const FACADE
 	const FAIRY_FLASH
 	const FALSE_SWIPE
+	const FEINT_ATTACK
 	const FIRE_BLAST
 	const FIRE_FANG
 	const FIRE_PUNCH
