@@ -1229,3 +1229,8 @@ SECTION "Pics Munchlax", ROMX
 MunchlaxFrontpic:INCBIN "gfx/pokemon/munchlax/front.animated.2bpp.lz"
 MunchlaxBackpic:      INCBIN "gfx/pokemon/munchlax/back.2bpp.lz"
 
+
+SECTION "Pics Riolu", ROMX
+RioluFrontpic:INCBIN "gfx/pokemon/riolu/front.animated.2bpp.lz"
+RioluBackpic:         INCBIN "gfx/pokemon/riolu/back.2bpp.lz"
+

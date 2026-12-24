@@ -272,6 +272,7 @@ PokedexDataPointerTable:
 	dba NidoranMPokedexEntry
 	dba NidorinoPokedexEntry
 	dba NidokingPokedexEntry
+	dba RioluPokedexEntry
  	dba LucarioPokedexEntry
 	dba AronPokedexEntry
 	dba LaironPokedexEntry

@@ -276,6 +276,7 @@ IconPointers:
 	dw NidoranMIcon
 	dw NidorinoIcon
 	dw NidokingIcon
+	dw RioluIcon
 	dw LucarioIcon
 	dw AronIcon
 	dw LaironIcon

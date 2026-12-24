@@ -271,6 +271,7 @@ AnimationIdlePointers:
 	dw NidoranMAnimationIdle
 	dw NidorinoAnimationIdle
 	dw NidokingAnimationIdle
+	dw RioluAnimationIdle
 	dw LucarioAnimationIdle
 	dw AronAnimationIdle
 	dw LaironAnimationIdle

@@ -271,6 +271,7 @@ AnimationPointers:
 	dw NidoranMAnimation
 	dw NidorinoAnimation
 	dw NidokingAnimation
+	dw RioluAnimation
 	dw LucarioAnimation
 	dw AronAnimation
 	dw LaironAnimation

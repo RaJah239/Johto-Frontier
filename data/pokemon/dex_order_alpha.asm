@@ -265,6 +265,7 @@ AlphabeticalPokedexOrder:
 	dw RHYDON
 	dw RHYHORN
 	dw RHYPERIOR
+	dw RIOLU
 	dw ROSELIA
 	dw ROSERADE
 	dw ROTOM

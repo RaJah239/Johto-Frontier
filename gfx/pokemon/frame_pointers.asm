@@ -271,6 +271,7 @@ FramesPointers:
 	dw NidoranMFrames
 	dw NidorinoFrames
 	dw NidokingFrames
+	dw RioluFrames
 	dw LucarioFrames
 	dw AronFrames
 	dw LaironFrames

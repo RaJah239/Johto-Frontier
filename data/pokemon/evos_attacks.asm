@@ -2014,3 +2014,15 @@ MunchlaxEvosAttacks:
 	learnset 41, CURSE
 	learnset 49, CRUNCH
 	db 0 ; no more level-up moves
+
+RioluEvosAttacks:
+	evo EVOLVE_HAPPINESS, TR_ANYTIME, LUCARIO
+	db 0 ; no more evolutions
+	learnset 1, FORESIGHT
+	learnset 1, QUICK_ATTACK
+	learnset 6, COUNTER
+	learnset 15, KARATE_CHOP
+	learnset 24, SCREECH
+	learnset 47, NASTY_PLOT
+	learnset 50, DESTINY_BOND
+	db 0 ; no more level-up moves

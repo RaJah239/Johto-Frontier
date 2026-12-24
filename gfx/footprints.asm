@@ -281,6 +281,7 @@ Footprints:
  INCBIN "gfx/footprints/nidoran_m.1bpp" ; NIDORAN_M
  INCBIN "gfx/footprints/nidorino.1bpp" ; NIDORINO
  INCBIN "gfx/footprints/nidoking.1bpp" ; NIDOKING
+ INCBIN "gfx/footprints/riolu.1bpp" ; RIOLU
  INCBIN "gfx/footprints/lucario.1bpp"
  INCBIN "gfx/footprints/aron.1bpp" ; ARON
  INCBIN "gfx/footprints/lairon.1bpp" ; LAIRON

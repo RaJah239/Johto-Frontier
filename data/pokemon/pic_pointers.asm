@@ -552,6 +552,8 @@ PokemonPicPointers::
 	dba NidorinoBackpic
 	dba NidokingFrontpic
 	dba NidokingBackpic
+	dba RioluFrontpic
+	dba RioluBackpic
  	dba LucarioFrontpic
  	dba LucarioBackpic
 	dba AronFrontpic

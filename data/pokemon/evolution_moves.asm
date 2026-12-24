@@ -271,6 +271,7 @@ EvolutionMoves::
    dw NO_MOVE      ; NIDORAN_M
    dw NO_MOVE      ; NIDORINO
    dw NO_MOVE      ; NIDOKING
+   dw NO_MOVE      ; RIOLU
    dw NO_MOVE      ; LUCARIO
    dw NO_MOVE      ; ARON
    dw NO_MOVE      ; LAIRON

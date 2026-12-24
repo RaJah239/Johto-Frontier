@@ -283,6 +283,7 @@ MiniIconPointers:
 	mini_gfx NidoranMIcon
 	mini_gfx NidorinoIcon
 	mini_gfx NidokingIcon
+	mini_gfx RioluIcon
 	mini_gfx LucarioIcon
 	mini_gfx AronIcon
 	mini_gfx LaironIcon
@@ -625,6 +626,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx SkarmoryMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

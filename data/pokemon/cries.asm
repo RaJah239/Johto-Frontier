@@ -277,6 +277,7 @@ PokemonCries::
 	mon_cry CRY_NIDORAN_M,     0,   256 ; NIDORAN_M
 	mon_cry CRY_NIDORAN_M,    44,   320 ; NIDORINO
 	mon_cry CRY_RAICHU,     0,   256 ; NIDOKING
+	mon_cry CRY_SUNFLORA,  $702,  $100 ; RIOLU
 	mon_cry CRY_SLUGMA,     -$25c,  $0e0 ; LUCARIO AzureKeys
 	mon_cry CRY_BULBASAUR,   238,   129 ; ARON
 	mon_cry CRY_BULBASAUR,   238,   129 ; LAIRON

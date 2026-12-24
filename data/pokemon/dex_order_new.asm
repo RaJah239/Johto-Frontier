@@ -273,6 +273,7 @@ NewPokedexOrder:
 	dw NIDORAN_M
 	dw NIDORINO
 	dw NIDOKING
+	dw RIOLU
 	dw LUCARIO
 	dw ARON
 	dw LAIRON

@@ -1,4 +1,4 @@
-	base_species CHANSEY ; 279
+	base_species CHANSEY ; 280
 
 	db 250,  05,  05,  50,  35, 105 ; 450 BST
 	evs  3,   0,   0,   0,   0,   2

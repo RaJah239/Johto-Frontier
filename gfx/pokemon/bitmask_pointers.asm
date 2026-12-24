@@ -271,6 +271,7 @@ BitmasksPointers:
 	dw NidoranMBitmasks
 	dw NidorinoBitmasks
 	dw NidokingBitmasks
+	dw RioluBitmasks
 	dw LucarioBitmasks
 	dw AronBitmasks
 	dw LaironBitmasks

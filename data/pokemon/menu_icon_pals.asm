@@ -282,6 +282,7 @@ MonMenuIconPals:
 	icon_pals PURPLE, BLUE   ; NIDORAN_M
 	icon_pals PURPLE, BLUE   ; NIDORINO
 	icon_pals PURPLE, BLUE   ; NIDOKING
+	icon_pals BLUE,   PINK   ; RIOLU
 	icon_pals BLUE,   RED    ; LUCARIO
 	icon_pals GRAY,   RED    ; ARON
 	icon_pals GRAY,   RED    ; LAIRON

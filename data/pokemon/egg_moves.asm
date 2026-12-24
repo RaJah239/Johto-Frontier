@@ -404,3 +404,11 @@ MunchlaxEggMoves:
 	dw ZEN_HEADBUTT
 	dw SLACK_OFF
 	dw -1 ; end
+
+RioluEggMoves:
+	dw AGILITY
+	dw BITE
+	dw CRUNCH
+	dw HI_JUMP_KICK
+	dw LOW_KICK
+	dw -1 ; end

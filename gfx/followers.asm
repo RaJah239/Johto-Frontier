@@ -1185,3 +1185,7 @@ Follower_shelmet:: INCBIN "gfx/followers/shelmet_masked.2bpp.lz"
 SECTION "Follower munchlax", ROMX
 Follower_munchlax:: INCBIN "gfx/followers/munchlax_masked.2bpp.lz"
 
+
+SECTION "Follower riolu", ROMX
+Follower_riolu:: INCBIN "gfx/followers/riolu_masked.2bpp.lz"
+

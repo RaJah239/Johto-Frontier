@@ -275,6 +275,7 @@ PokemonNames::
 	db "Nidoran♂@@"
 	db "Nidorino@@"
 	db "Nidoking@@"
+	db "Riolu@@@@@"
 	db "Lucario@@@"
 	db "Aron@@@@@@"
 	db "Lairon@@@@"

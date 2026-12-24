@@ -271,6 +271,7 @@ FollowerGraphics:
 	dba Follower_nidoran_m
 	dba Follower_nidorino
 	dba Follower_nidoking
+	dba Follower_riolu
 	dba Follower_lucario
 	dba Follower_aron
 	dba Follower_lairon

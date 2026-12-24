@@ -271,6 +271,7 @@ EggMovePointers::
 	dw NidoranMEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw RioluEggMoves
 	dw NoEggMoves
 	dw AronEggMoves
 	dw NoEggMoves

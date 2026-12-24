@@ -273,6 +273,7 @@ EvosAttacksPointers::
 	dw NidoranMEvosAttacks
 	dw NidorinoEvosAttacks
 	dw NidokingEvosAttacks
+	dw RioluEvosAttacks
 	dw LucarioEvosAttacks
 	dw AronEvosAttacks
 	dw LaironEvosAttacks
