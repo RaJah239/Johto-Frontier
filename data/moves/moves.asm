@@ -121,6 +121,7 @@ Moves::
 	move HEADBUTT,     EFFECT_FLINCH_HIT,         70, NORMAL,        PHYSICAL, 100, 15,  30
 	move HEAL_BELL,    EFFECT_HEAL_BELL,           0, NORMAL,        STATUS,   100,  5,   0
 	move HEALING_LIGHT,EFFECT_WEATHER_HEAL,        0, NORMAL,        STATUS,   100, 10,   0
+	move HEAT_WAVE,    EFFECT_BURN_HIT,           95, FIRE,          SPECIAL,   90, 10,  10
 	move HEX,          EFFECT_HEX,                65, GHOST,         SPECIAL,  100, 10,   0
 	move HI_JUMP_KICK, EFFECT_JUMP_KICK,         120, FIGHTING,      PHYSICAL,  95, 10,   0
 	move HIDDEN_FORCE, EFFECT_HIDDEN_POWER,       70, CURSE_TYPE,    PHYSICAL, 100, 15,   0

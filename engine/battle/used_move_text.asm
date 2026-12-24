@@ -118,6 +118,7 @@ MoveTable: ; every move, alphabetically by name
 	dw HEADBUTT      ; Headbutt
 	dw HEAL_BELL     ; Heal Bell
 	dw HEALING_LIGHT ; HealingLight
+	dw HEAT_WAVE     ; Heat Wave
 	dw HEX           ; Hex
 	dw HI_JUMP_KICK  ; Hi-Jump Kick
 	dw HIDDEN_FORCE  ; Hidden Force

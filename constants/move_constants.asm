@@ -110,6 +110,7 @@
 	const HEADBUTT
 	const HEAL_BELL
 	const HEALING_LIGHT
+	const HEAT_WAVE
 	const HEX
 	const HI_JUMP_KICK
 	const HIDDEN_FORCE

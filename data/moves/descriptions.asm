@@ -108,6 +108,7 @@ MoveDescriptions::
 	dw HeadbuttDescription
 	dw HealBellDescription
 	dw HealingLightDescription
+	dw HeatWaveDescription
 	dw HexDescription
 	dw HiJumpKickDescription
 	dw HiddenForceDescription
@@ -420,6 +421,7 @@ DisableDescription:
 	db   "Disables the foe's"
 	line "most recent move.@"
 
+HeatWaveDescription:
 DragonRageDescription:
 AcidDescription:
 FirePunchDescription:

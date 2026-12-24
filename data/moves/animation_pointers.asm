@@ -106,6 +106,7 @@ BattleAnimations::
 	dba BattleAnim_Headbutt
 	dba BattleAnim_HealBell
 	dba BattleAnim_HealingLight
+	dba BattleAnim_HeatWave
 	dba BattleAnim_Hex
 	dba BattleAnim_HiJumpKick
 	dba BattleAnim_HiddenForce

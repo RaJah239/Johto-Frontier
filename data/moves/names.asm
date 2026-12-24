@@ -104,6 +104,7 @@ MoveNames::
 	li "Headbutt"
 	li "Heal Bell"
 	li "HealingLight"
+	li "Heat Wave"
 	li "Hex"
 	li "Hi-Jump Kick"
 	li "Hidden Force"

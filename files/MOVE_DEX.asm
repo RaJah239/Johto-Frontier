@@ -107,6 +107,7 @@
 | Fire     | Flame Charge | Physical |   60  | 100% | 20 | Raises user's Speed by 1 stage                                       |
 | Fire     | Flamethrower | Special  |   95  | 100% | 15 | 10% chance to burn the target                                        |
 | Fire     | Flare Blitz  | Physical |  120  | 100% | 15 | User takes recoil damage & 10% chance to burn the target             |
+| Fire     | Heat Wave    | Special  |   95  |  90% | 10 | 10% chance to burn the target                                        |
 | Fire     | Sacred Fire  | Physical |   95  |  95% | 15 | User recovers 50% of the damage dealt & 10% chance to burn the target|
 | Fire     | Sunny Day    | Other    |  ---  | ---  |  5 | Boosts Fire-type moves for 5 turns                                   |
 | Fire     | Will-O-Wisp  | Other    |  ---  |  85% | 15 | Inflicts a burn on the target                                        |
