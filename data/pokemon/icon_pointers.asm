@@ -337,6 +337,7 @@ IconPointers:
 	dw RegisteelIcon
 	dw RegielekiIcon
 	dw RegidragoIcon
+	dw RegigigasIcon
 	dw UnownIcon
 	dw NownIcon
 	dw JirachiIcon

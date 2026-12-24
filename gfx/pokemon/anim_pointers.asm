@@ -332,6 +332,7 @@ AnimationPointers:
 	dw RegisteelAnimation
 	dw RegielekiAnimation
 	dw RegidragoAnimation
+	dw RegigigasAnimation
 	dw UnownAnimation
 	dw NownAnimation
 	dw JirachiAnimation

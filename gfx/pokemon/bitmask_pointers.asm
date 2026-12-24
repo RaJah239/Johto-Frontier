@@ -332,6 +332,7 @@ BitmasksPointers:
 	dw RegisteelBitmasks
 	dw RegielekiBitmasks
 	dw RegidragoBitmasks
+	dw RegigigasBitmasks
 	dw UnownBitmasks
 	dw NownBitmasks
 	dw JirachiBitmasks

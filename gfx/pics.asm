@@ -1144,3 +1144,8 @@ SECTION "Pics Regidrago", ROMX
 RegidragoFrontpic:INCBIN "gfx/pokemon/regidrago/front.animated.2bpp.lz"
 RegidragoBackpic:     INCBIN "gfx/pokemon/regidrago/back.2bpp.lz"
 
+
+SECTION "Pics Regigigas", ROMX
+RegigigasFrontpic:INCBIN "gfx/pokemon/regigigas/front.animated.2bpp.lz"
+RegigigasBackpic:     INCBIN "gfx/pokemon/regigigas/back.2bpp.lz"
+

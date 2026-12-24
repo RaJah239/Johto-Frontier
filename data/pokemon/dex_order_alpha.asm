@@ -245,6 +245,7 @@ AlphabeticalPokedexOrder:
 	dw REGICE
 	dw REGIDRAGO
 	dw REGIELEKI
+	dw REGIGIGAS
 	dw REGIROCK
 	dw REGISTEEL
 	dw REUNICLUS

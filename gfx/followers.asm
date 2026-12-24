@@ -1117,3 +1117,7 @@ Follower_regieleki:: INCBIN "gfx/followers/regieleki_masked.2bpp.lz"
 SECTION "Follower regidrago", ROMX
 Follower_regidrago:: INCBIN "gfx/followers/regidrago_masked.2bpp.lz"
 
+
+SECTION "Follower regigigas", ROMX
+Follower_regigigas:: INCBIN "gfx/followers/regigigas_masked.2bpp.lz"
+

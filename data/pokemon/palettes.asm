@@ -687,6 +687,8 @@ INCBIN "gfx/pokemon/regieleki/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/regieleki/shiny.pal"
 INCBIN "gfx/pokemon/regidrago/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/regidrago/shiny.pal"
+INCBIN "gfx/pokemon/regigigas/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/regigigas/shiny.pal"
 INCLUDE "gfx/pokemon/unown/normal.pal" ; not front.gbcpal
 INCLUDE "gfx/pokemon/unown/shiny.pal"
 INCBIN "gfx/pokemon/nown/front.gbcpal", middle_colors

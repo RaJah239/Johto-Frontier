@@ -1271,3 +1271,147 @@ Cry_Regidrago_018:
 	noise_note 0, 1, 8, 75
 	noise_note 0, 2, 8, 75
 	sound_ret
+
+Cry_Regigigas:
+	channel_count 4
+	channel 5, Cry_Regigigas_Ch5
+	channel 6, Cry_Regigigas_Ch6
+	channel 7, Cry_Regigigas_Ch7
+	channel 8, Cry_Regigigas_Ch8
+
+Cry_Regigigas_Ch5:
+	duty_cycle_pattern 2, 2, 1, 1
+	square_note 2, 11, 8, 228
+	square_note 2, 12, 8, 176
+	square_note 2, 12, 8, 176
+	square_note 2, 13, 8, 763
+	square_note 2, 12, 8, 559
+	square_note 2, 12, 8, 488
+	square_note 2, 14, 8, 1441
+	square_note 2, 12, 8, 1755
+	square_note 2, 12, 8, 1800
+	square_note 2, 12, 8, 1823
+	square_note 2, 13, 8, 120
+	square_note 2, 13, 8, 1758
+	square_note 2, 13, 8, 410
+	square_note 2, 13, 8, 1796
+	square_note 2, 12, 8, 1758
+	square_note 2, 13, 8, 1806
+	square_note 2, 12, 8, 1447
+	square_note 2, 12, 8, 1751
+	square_note 2, 12, 8, 1915
+	square_note 2, 12, 8, 1743
+	square_note 2, 12, 8, 1915
+	square_note 2, 12, 8, 1430
+	square_note 2, 12, 8, 1463
+	square_note 2, 12, 8, 1524
+	square_note 2, 12, 8, 1418
+	square_note 2, 11, 8, 1916
+	square_note 2, 13, 8, 1797
+	square_note 2, 12, 8, 1515
+	square_note 2, 11, 8, 1524
+	square_note 2, 10, 8, 1430
+	square_note 2, 9, 8, 1430
+	square_note 2, 9, 8, 1782
+	square_note 2, 9, 8, 1788
+	square_note 2, 7, 8, 1792
+	square_note 1, 4, 8, 1779
+	sound_ret
+
+Cry_Regigigas_Ch6:
+	duty_cycle_pattern 0, 3, 0, 3
+	square_note 2, 9, 8, 1857
+	square_note 2, 9, 8, 1866
+	square_note 2, 10, 8, 1972
+	square_note 2, 11, 8, 1925
+	square_note 2, 10, 8, 1928
+	square_note 2, 10, 8, 1775
+	square_note 2, 11, 8, 1745
+	square_note 2, 10, 8, 1807
+	square_note 2, 9, 8, 1835
+	square_note 2, 10, 8, 1848
+	square_note 2, 11, 8, 1916
+	square_note 2, 10, 8, 1944
+	square_note 2, 10, 8, 1917
+	square_note 2, 10, 8, 1944
+	square_note 2, 10, 8, 1812
+	square_note 2, 11, 8, 1762
+	square_note 2, 9, 8, 1916
+	square_note 2, 10, 8, 1915
+	square_note 2, 9, 8, 1943
+	square_note 2, 10, 8, 1943
+	square_note 2, 9, 8, 1918
+	square_note 2, 9, 8, 1888
+	square_note 2, 10, 8, 1786
+	square_note 2, 9, 8, 1837
+	square_note 2, 10, 8, 1753
+	square_note 2, 9, 8, 1834
+	square_note 2, 10, 8, 1849
+	square_note 2, 10, 8, 1803
+	square_note 2, 9, 8, 1763
+	square_note 2, 8, 8, 1502
+	square_note 2, 7, 8, 1515
+	square_note 2, 7, 8, 1789
+	square_note 2, 7, 8, 1856
+	square_note 2, 5, 8, 1841
+	square_note 1, 3, 8, 1908
+	sound_ret
+
+Cry_Regigigas_Ch7:
+	square_note 2, 2, 8, 1138
+	square_note 2, 2, 8, 1112
+	square_note 2, 2, 8, 1112
+	square_note 2, 2, 7, 1406
+	square_note 2, 2, 9, 1304
+	square_note 2, 2, 7, 1268
+	square_note 2, 2, 6, 1745
+	square_note 2, 2, 4, 1902
+	square_note 2, 2, 7, 1924
+	square_note 2, 2, 4, 1936
+	square_note 2, 2, 7, 1084
+	square_note 2, 2, 1, 1903
+	square_note 2, 2, 7, 1229
+	square_note 2, 2, 0, 1922
+	square_note 2, 2, 1, 1903
+	square_note 2, 2, 3, 1927
+	square_note 2, 2, 6, 1748
+	square_note 2, 2, 3, 1900
+	square_note 2, 2, 1, 1982
+	square_note 2, 2, 5, 1896
+	square_note 2, 2, 4, 1982
+	square_note 2, 2, 7, 1739
+	square_note 2, 2, 4, 1756
+	square_note 2, 2, 7, 1786
+	square_note 2, 2, 7, 1733
+	square_note 2, 2, 1, 1982
+	square_note 2, 2, 1, 1923
+	square_note 2, 2, 2, 1782
+	square_note 2, 2, 6, 1786
+	square_note 2, 2, 5, 1739
+	square_note 2, 2, 4, 1739
+	square_note 2, 2, 4, 1915
+	square_note 2, 2, 9, 1918
+	square_note 2, 3, 9, 1920
+	square_note 1, 3, 2, 1914
+	sound_ret
+
+Cry_Regigigas_Ch8:
+	noise_note 5, 12, 8, 36
+	noise_note 5, 13, 2, 36
+	noise_note 5, 13, 2, 52
+	noise_note 5, 13, 2, 68
+	noise_note 5, 13, 5, 92
+	noise_note 5, 13, 8, 76
+	noise_note 5, 12, 3, 76
+	noise_note 5, 11, 8, 76
+	noise_note 5, 11, 4, 76
+	noise_note 5, 11, 4, 76
+	noise_note 5, 11, 3, 76
+	noise_note 5, 11, 3, 76
+	noise_note 5, 11, 8, 76
+	noise_note 5, 11, 2, 76
+	noise_note 5, 10, 3, 92
+	noise_note 5, 8, 8, 76
+	noise_note 5, 7, 2, 76
+	noise_note 1, 4, 1, 76
+	sound_ret

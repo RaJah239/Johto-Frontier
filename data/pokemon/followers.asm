@@ -332,6 +332,7 @@ FollowerGraphics:
 	dba Follower_registeel
 	dba Follower_regieleki
 	dba Follower_regidrago
+	dba Follower_regigigas
 	dba Follower_unown_a
 	dba Follower_nown
 	dba Follower_jirachi

@@ -338,6 +338,7 @@ PokemonCries::
 	mon_cry CRY_REGISTEEL,  $000,  $0ff ; REGISTEEL
 	mon_cry CRY_REGIELEKI,  $000,  $0ff ; REGIELEKI
 	mon_cry CRY_REGIDRAGO,  $000,  $0ff ; REGIDRAGO
+	mon_cry CRY_REGIGIGAS,  $000,  $0ff ; REGIGIGAS
 	mon_cry CRY_HOOTHOOT,     354,  256  ; UNOWN
 	mon_cry CRY_HOOTHOOT,    $172,  $190 ; NOWN
 	mon_cry CRY_CATERPIE,     $a2,   $a1 ; JIRACHI

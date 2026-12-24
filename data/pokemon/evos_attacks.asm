@@ -1768,3 +1768,12 @@ RegidragoEvosAttacks:
 	learnset 37, DRAGON_DANCE
 	learnset 43, DRAGON_CLAW
 	db 0 ; no more level-up moves
+
+RegigigasEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, KNOCK_OFF
+	learnset 1, CONFUSE_RAY
+	learnset 1, FORESIGHT
+	learnset 40, PROTECT
+	learnset 50, ZEN_HEADBUTT
+	db 0 ; no more level-up moves
