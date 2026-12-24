@@ -65,6 +65,7 @@
 	const DRAGON_DANCE
 	const DRAGON_PULSE
 	const DRAGON_RAGE
+	const DRAGONBREATH
 	const DRAIN_KISS
 	const DRAIN_PUNCH
 	const DREAM_EATER

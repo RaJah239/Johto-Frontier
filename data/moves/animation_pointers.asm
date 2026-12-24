@@ -61,6 +61,7 @@ BattleAnimations::
 	dba BattleAnim_DragonDance
 	dba BattleAnim_DragonPulse
 	dba BattleAnim_DragonRage
+	dba BattleAnim_DragonBreath
 	dba BattleAnim_DrainKiss
 	dba BattleAnim_DrainPunch
 	dba BattleAnim_DreamEater

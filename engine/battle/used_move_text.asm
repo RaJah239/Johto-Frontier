@@ -73,6 +73,7 @@ MoveTable: ; every move, alphabetically by name
 	dw DRAGON_DANCE  ; Dragon Dance
 	dw DRAGON_PULSE  ; Dragon Pulse
 	dw DRAGON_RAGE   ; Dragon Rage
+	dw DRAGONBREATH  ; DragonBreath
 	dw DRAIN_KISS    ; Drain Kiss
 	dw DRAIN_PUNCH   ; Drain Punch
 	dw DREAM_EATER   ; Dream Eater

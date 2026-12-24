@@ -6302,3 +6302,13 @@ BattleAnim_DarkVoid:
 	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, $0, $0
 	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, $1, $0
 	anim_ret
+
+BattleAnim_DragonBreath:
+	anim_1gfx BATTLE_ANIM_GFX_FIRE
+	anim_sound 6, 2, SFX_EMBER
+.loop
+	anim_obj BATTLE_ANIM_OBJ_DRAGONBREATH, 64, 92, $4
+	anim_wait 4
+	anim_loop 10, .loop
+	anim_wait 64
+	anim_ret

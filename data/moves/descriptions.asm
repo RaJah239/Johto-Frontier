@@ -63,6 +63,7 @@ MoveDescriptions::
 	dw DragonDanceDescription
 	dw DragonPulseDescription
 	dw DragonRageDescription
+	dw DragonBreathDescription
 	dw DrainKissDescription
 	dw DrainPunchDescription
 	dw DreamEaterDescription
@@ -521,6 +522,7 @@ ScaryFaceDescription:
 	db   "Sharply reduces"
 	line "the foe's Speed.@"
 
+DragonBreathDescription:
 BodySlamDescription:
 ThunderpunchDescription:
 SparkDescription:

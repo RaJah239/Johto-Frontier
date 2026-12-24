@@ -41,6 +41,7 @@
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 |   Type   |     Name     | Category | Power | Acc  | PP | Description                                                          |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
+| Dragon   | Dragon Breath| Special  |   60  | 100% | 20 | 30% chance to paralyze the target                                    |
 | Dragon   | Dragon Claw  | Physical |   95  | 100% | 15 | No addional effect                                                   |
 | Dragon   | Dragon Dance | Other    |  ---  | ---  | 20 | Raises user's Attack and Speed by 1 stage                            |
 | Dragon   | Dragon Pulse | Special  |   90  | 100% | 15 | 10% chance to raise user's Sp. Atk by 1 stage                        |

@@ -59,6 +59,7 @@ MoveNames::
 	li "Dragon Dance"
 	li "Dragon Pulse"
 	li "Dragon Rage"
+	li "DragonBreath"
 	li "Drain Kiss"
 	li "Drain Punch"
 	li "Dream Eater"
