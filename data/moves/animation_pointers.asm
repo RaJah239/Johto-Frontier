@@ -133,6 +133,7 @@ BattleAnimations::
 	dba BattleAnim_KarateChop
 	dba BattleAnim_KingsShield
 	dba BattleAnim_KnockOff
+	dba BattleAnim_LavaPlume
 	dba BattleAnim_LeafBlade
 	dba BattleAnim_LeechLife
 	dba BattleAnim_LeechSeed

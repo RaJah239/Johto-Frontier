@@ -135,6 +135,7 @@ MoveDescriptions::
 	dw KarateChopDescription
 	dw KingsShieldDescription
 	dw KnockOffDescription
+	dw LavaPlumeDescription
 	dw LeafBladeDescription
 	dw LeechLifeDescription
 	dw LeechSeedDescription
@@ -426,6 +427,7 @@ DisableDescription:
 	line "most recent move.@"
 
 HeatWaveDescription:
+LavaPlumeDescription:
 DragonRageDescription:
 AcidDescription:
 FirePunchDescription:

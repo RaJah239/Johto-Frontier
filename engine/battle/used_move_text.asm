@@ -145,6 +145,7 @@ MoveTable: ; every move, alphabetically by name
 	dw KARATE_CHOP   ; Karate Chop
 	dw KINGS_SHIELD  ; King's Shield
 	dw KNOCK_OFF     ; Knock Off
+	dw LAVA_PLUME    ; Lava Plume
 	dw LEAF_BLADE    ; Leaf Blade
 	dw LEECH_LIFE    ; Leech Life
 	dw LEECH_SEED    ; Leech Seed

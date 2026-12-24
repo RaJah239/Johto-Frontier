@@ -137,6 +137,7 @@
 	const KARATE_CHOP
 	const KINGS_SHIELD
 	const KNOCK_OFF
+	const LAVA_PLUME
 	const LEAF_BLADE
 	const LEECH_LIFE
 	const LEECH_SEED

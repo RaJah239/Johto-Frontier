@@ -131,6 +131,7 @@ MoveNames::
 	li "Karate Chop"
 	li "King's Shield"
 	li "Knock Off"
+	li "Lava Plume"
 	li "Leaf Blade"
 	li "Leech Life"
 	li "Leech Seed"
