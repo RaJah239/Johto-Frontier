@@ -106,6 +106,7 @@ DoBattleAnimFrame:
 	dw BattleAnimFunc_RadialMoveOutSpore
 	dw BattleAnimFunc_SolarBeam
 	dw BattleAnimFunc_NeedleArm
+	dw BattleAnimFunc_PetalDance
 	assert_table_length NUM_BATTLE_ANIM_FUNCS
 
 BattleAnimFunc_Null:
@@ -4279,4 +4280,42 @@ BattleAnimFunc_NeedleArm:
 	ld a, e
 	ld [hld], a
 	ld [hl], d
+	ret
+
+BattleAnimFunc_PetalDance:
+; Petal Dance (chattycrystal): petals falling in a widening spiral
+	ld hl, BATTLEANIMSTRUCT_VAR1
+	add hl, bc
+	ld a, [hl]
+	ld d, $18
+	push af
+	push de
+	call BattleAnim_Sine
+	sra a
+	sra a
+	sra a
+	ld hl, BATTLEANIMSTRUCT_VAR2
+	add hl, bc
+	add [hl]
+	ld hl, BATTLEANIMSTRUCT_YOFFSET
+	add hl, bc
+	ld [hl], a
+	pop de
+	pop af
+	call BattleAnim_Cosine
+	ld hl, BATTLEANIMSTRUCT_XOFFSET
+	add hl, bc
+	ld [hl], a
+	ld hl, BATTLEANIMSTRUCT_VAR1
+	add hl, bc
+	inc [hl]
+	ld a, [hl]
+	and $3
+	ret nz
+	ld hl, BATTLEANIMSTRUCT_VAR2
+	add hl, bc
+	ld a, [hl]
+	cp $28
+	jmp nc, FarDeinitBattleAnimation
+	inc [hl]
 	ret

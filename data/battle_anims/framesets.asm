@@ -224,6 +224,7 @@ BattleAnimFrameData:
 	dw .Frameset_NeedleArmSw        ; BATTLE_ANIM_FRAMESET_NEEDLE_ARM_SW
 	dw .Frameset_NeedleArmW         ; BATTLE_ANIM_FRAMESET_NEEDLE_ARM_W
 	dw .Frameset_NeedleArmNw        ; BATTLE_ANIM_FRAMESET_NEEDLE_ARM_NW
+	dw .Frameset_PetalDance         ; BATTLE_ANIM_FRAMESET_PETAL_DANCE
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1530,3 +1531,8 @@ BattleAnimFrameData:
 .Frameset_NeedleArmNw:
 	oamframe BATTLE_ANIM_OAMSET2_1E, 16, OAM_Y_FLIP
 	oamend
+
+.Frameset_PetalDance:
+	oamframe BATTLE_ANIM_OAMSET2_1B, 7
+	oamframe BATTLE_ANIM_OAMSET2_21, 7
+	oamrestart

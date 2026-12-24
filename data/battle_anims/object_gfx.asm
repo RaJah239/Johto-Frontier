@@ -92,4 +92,5 @@ AnimObjGFX:
 	anim_obj_gfx  6, AnimObjMiscExtraGFX
 	anim_obj_gfx  9, AnimObjPoisonExtraGFX
 	anim_obj_gfx  2, AnimObjHornExtraGFX
+	anim_obj_gfx  8, AnimObjFlowerGFX
 	assert_table_length NUM_BATTLE_ANIM_GFX + 1
