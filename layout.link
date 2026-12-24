@@ -122,6 +122,7 @@ ROMX $28
 	"Phone Scripts 1"
 ROMX $29
 ; used to be "Phone Text"
+	"AI Matchup" ; fills the bank, so pin it below $80 for its farjp targets
 ROMX $2a
 	"Map Blocks 1"
 ROMX $2b
