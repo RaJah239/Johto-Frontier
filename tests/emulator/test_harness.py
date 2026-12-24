@@ -13,7 +13,7 @@ def test_banked_memory_and_state():
         assert game.gb.memory[127, 0x4000] == data[127 * 0x4000]
         assert game.gb.memory[1, 0x4000] == data[0x4000]
         assert game.symbol("wPokeAnimSceneIndex") == (2, 0xD168)
-        assert game.symbol("wMapGroup") == (1, 0xDCB3)
+        assert game.symbol("wMapGroup") == (1, 0xDCB0)
         game.write("wPokeAnimSceneIndex", b"\x42")
         assert game.read("wPokeAnimSceneIndex") == b"\x42"
         assert game.gb.memory[1, 0xD168] != 0x42

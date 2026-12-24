@@ -23,7 +23,7 @@ def main():
         assert gb.memory[0, 0x100] == data[0x100]
         for bank in (127, 255):
             assert gb.memory[bank, 0x4000] == data[bank * 0x4000]
-        assert gb.symbol_lookup("wMapGroup") == (1, 0xDCB3)
+        assert gb.symbol_lookup("wMapGroup") == (1, 0xDCB0)
         gb.hook_register(*gb.symbol_lookup("_TitleScreen"), seen.append, "title")
         for _ in range(3000):
             if seen:
