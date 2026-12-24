@@ -1,6 +1,6 @@
 JohtoFrames: ; used only for BANK(JohtoFrames)
 
-; 129 mons
+; 130 mons
 SlowpokeFrames:   INCLUDE "gfx/pokemon/slowpoke/frames.asm"
 SlowbroFrames:    INCLUDE "gfx/pokemon/slowbro/frames.asm"
 SlowkingFrames:   INCLUDE "gfx/pokemon/slowking/frames.asm"
@@ -115,6 +115,7 @@ XatuFrames:       INCLUDE "gfx/pokemon/xatu/frames.asm"
 MudkipFrames:     INCLUDE "gfx/pokemon/mudkip/frames.asm"
 MarshtompFrames:  INCLUDE "gfx/pokemon/marshtomp/frames.asm"
 SwampertFrames:   INCLUDE "gfx/pokemon/swampert/frames.asm"
+SkiploomFrames:   INCLUDE "gfx/pokemon/skiploom/frames.asm"
 JumpluffFrames:   INCLUDE "gfx/pokemon/jumpluff/frames.asm"
 SnoverFrames:     INCLUDE "gfx/pokemon/snover/frames.asm"
 AbomasnowFrames:  INCLUDE "gfx/pokemon/abomasnow/frames.asm"

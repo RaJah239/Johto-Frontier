@@ -236,6 +236,7 @@ PokemonNames::
 	db "Mudkip@@@@"
 	db "Marshtomp@"
 	db "Swampert@@"
+	db "Skiploom@@"
 	db "Jumpluff@@"
 	db "Snover@@@@"
 	db "Abomasnow@"

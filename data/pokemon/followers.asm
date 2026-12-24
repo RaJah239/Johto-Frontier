@@ -232,6 +232,7 @@ FollowerGraphics:
 	dba Follower_mudkip
 	dba Follower_marshtomp
 	dba Follower_swampert
+	dba Follower_skiploom
 	dba Follower_jumpluff
 	dba Follower_snover
 	dba Follower_abomasnow

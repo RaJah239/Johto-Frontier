@@ -289,6 +289,7 @@ AlphabeticalPokedexOrder:
 	dw SHUCKLE
 	dw SILCOON
 	dw SKARMORY
+	dw SKIPLOOM
 	dw SKORUPI
 	dw SLOWBRO
 	dw SLOWBRO_G

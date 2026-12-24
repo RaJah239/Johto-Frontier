@@ -2126,3 +2126,18 @@ HappinyEvosAttacks:
 	learnset 16, SAFEGUARD
 	learnset 20, CHARM
 	db 0 ; no more level-up moves
+
+SkiploomEvosAttacks:
+	evo EVOLVE_LEVEL, 27, JUMPLUFF
+	db 0 ; no more evolutions
+	learnset 1, ABSORB
+	learnset 7, TACKLE
+	learnset 10, GUST
+	learnset 13, POISONPOWDER
+	learnset 15, LEECH_SEED
+	learnset 17, SLEEP_POWDER
+	learnset 22, MEGA_DRAIN
+	learnset 31, ACROBATICS
+	learnset 35, GIGA_DRAIN
+	learnset 40, ENERGY_BALL
+	db 0 ; no more level-up moves

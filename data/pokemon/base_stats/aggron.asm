@@ -1,4 +1,4 @@
-	base_species AGGRON ; 282
+	base_species AGGRON ; 283
 
 	db  70, 110, 150,  50,  60,  60 ; 500 BST
 	evs  1,   2,   3,   0,   1,   1

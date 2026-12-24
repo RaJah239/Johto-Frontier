@@ -232,6 +232,7 @@ BitmasksPointers:
 	dw MudkipBitmasks
 	dw MarshtompBitmasks
 	dw SwampertBitmasks
+	dw SkiploomBitmasks
 	dw JumpluffBitmasks
 	dw SnoverBitmasks
 	dw AbomasnowBitmasks

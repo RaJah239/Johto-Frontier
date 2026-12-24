@@ -232,6 +232,7 @@ AnimationIdlePointers:
 	dw MudkipAnimationIdle
 	dw MarshtompAnimationIdle
 	dw SwampertAnimationIdle
+	dw SkiploomAnimationIdle
 	dw JumpluffAnimationIdle
 	dw SnoverAnimationIdle
 	dw AbomasnowAnimationIdle

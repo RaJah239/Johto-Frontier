@@ -232,6 +232,7 @@ AnimationPointers:
 	dw MudkipAnimation
 	dw MarshtompAnimation
 	dw SwampertAnimation
+	dw SkiploomAnimation
 	dw JumpluffAnimation
 	dw SnoverAnimation
 	dw AbomasnowAnimation

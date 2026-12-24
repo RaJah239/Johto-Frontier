@@ -234,6 +234,7 @@ EvosAttacksPointers::
 	dw MudkipEvosAttacks
 	dw MarshtompEvosAttacks
 	dw SwampertEvosAttacks
+	dw SkiploomEvosAttacks
 	dw JumpluffEvosAttacks
 	dw SnoverEvosAttacks
 	dw AbomasnowEvosAttacks

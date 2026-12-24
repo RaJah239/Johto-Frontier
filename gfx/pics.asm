@@ -1269,3 +1269,8 @@ SECTION "Pics Happiny", ROMX
 HappinyFrontpic:INCBIN "gfx/pokemon/happiny/front.animated.2bpp.lz"
 HappinyBackpic:       INCBIN "gfx/pokemon/happiny/back.2bpp.lz"
 
+
+SECTION "Pics Skiploom", ROMX
+SkiploomFrontpic:INCBIN "gfx/pokemon/skiploom/front.animated.2bpp.lz"
+SkiploomBackpic:      INCBIN "gfx/pokemon/skiploom/back.2bpp.lz"
+

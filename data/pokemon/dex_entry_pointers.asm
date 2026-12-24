@@ -233,6 +233,7 @@ PokedexDataPointerTable:
 	dba MudkipPokedexEntry
  	dba MarshtompPokedexEntry
  	dba SwampertPokedexEntry
+	dba SkiploomPokedexEntry
  	dba JumpluffPokedexEntry
  	dba SnoverPokedexEntry
  	dba AbomasnowPokedexEntry

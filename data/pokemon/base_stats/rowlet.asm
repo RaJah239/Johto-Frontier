@@ -1,4 +1,4 @@
-	base_species ROWLET ; 289
+	base_species ROWLET ; 290
 	;BST: 320
 	db  68,  55,  55,  45,  49,  65 ; 337 BST
 	evs 1,  0,  0,  0,  0,  0

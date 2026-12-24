@@ -243,6 +243,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   PURPLE ; MUDKIP
 	icon_pals BLUE,   GREEN  ; MARSHTOMP
 	icon_pals BLUE,   GREEN  ; SWAMPERT
+	icon_pals GREEN,  PURPLE ; SKIPLOOM
 	icon_pals GREEN,  YELLOW ; JUMPLUFF
 	icon_pals GREEN,  BLUE   ; SNOVER
 	icon_pals GREEN,  BLUE   ; ABOMASNOW

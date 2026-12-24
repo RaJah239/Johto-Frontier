@@ -232,6 +232,7 @@ FramesPointers:
 	dw MudkipFrames
 	dw MarshtompFrames
 	dw SwampertFrames
+	dw SkiploomFrames
 	dw JumpluffFrames
 	dw SnoverFrames
 	dw AbomasnowFrames
