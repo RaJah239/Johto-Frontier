@@ -6451,3 +6451,13 @@ BattleAnim_LavaPlume:
 	anim_wait 32
 	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, $1, $0
 	anim_ret
+
+BattleAnim_Meditate:
+	anim_1gfx BATTLE_ANIM_GFX_HIT
+	anim_call BattleAnim_TargetObj_1Row
+	anim_sound 0, 0, SFX_PSYBEAM
+	anim_bgeffect BATTLE_BG_EFFECT_WAVE_DEFORM_MON, $0, $1, $0
+	anim_wait 48
+	anim_incbgeffect BATTLE_BG_EFFECT_WAVE_DEFORM_MON
+	anim_wait 48
+	anim_jump BattleAnim_ShowMon_0

@@ -148,6 +148,7 @@
 	const LOW_KICK
 	const MACH_PUNCH
 	const MEAN_LOOK
+	const MEDITATE
 	const MEGA_DRAIN
 	const MEGAHORN
 	const METAL_CLAW

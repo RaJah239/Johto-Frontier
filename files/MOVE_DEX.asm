@@ -305,6 +305,7 @@
 | Psychic  | Dream Eater  | Special  |  110  | 100% | 15 | Priority: User recovers 50% of damage dealt; target must be asleep   |
 | Psychic  | Hypnosis     | Other    |  ---  |  70% | 20 | Puts the target to sleep                                             |
 | Psychic  | Light Screen | Other    |  ---  | ---  | 30 | Reduces special damage for 5 turns                                   |
+| Psychic  | Meditate     | Other    |  ---  | ---  | 40 | Raises user's Attack by 1 stage                                      |
 | Psychic  | Mirror Coat  | Special  |   --- | 100% | 20 | Returns double the damage taken from a special attack                |
 | Psychic  | Psybeam      | Special  |   65  | 100% | 20 | 10% chance to confuse the target                                     |
 | Psychic  | Psyblast     | Special  |  100  | 100% | 15 | A move that does physical damage                                     |

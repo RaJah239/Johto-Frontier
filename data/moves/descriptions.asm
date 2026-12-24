@@ -146,6 +146,7 @@ MoveDescriptions::
 	dw LowKickDescription
 	dw MachPunchDescription
 	dw MeanLookDescription
+	dw MeditateDescription
 	dw MegaDrainDescription
 	dw MegahornDescription
 	dw MetalClawDescription
@@ -1043,6 +1044,7 @@ BlueFlareDescription:
 	db   "Blue flame which"
 	line "may burn the foe.@"
 
+MeditateDescription:
 HowlDescription:
 	db   "Raises the user's"
 	line "Attack.@"

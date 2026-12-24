@@ -156,6 +156,7 @@ MoveTable: ; every move, alphabetically by name
 	dw LOW_KICK      ; Low Kick
 	dw MACH_PUNCH    ; Mach Punch
 	dw MEAN_LOOK     ; Mean Look
+	dw MEDITATE      ; Meditate
 	dw MEGA_DRAIN    ; Mega Drain
 	dw MEGAHORN      ; Megahorn
 	dw METAL_CLAW    ; Metal Claw

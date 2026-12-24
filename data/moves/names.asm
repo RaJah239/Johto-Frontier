@@ -142,6 +142,7 @@ MoveNames::
 	li "Low Kick"
 	li "Mach Punch"
 	li "Mean Look"
+	li "Meditate"
 	li "Mega Drain"
 	li "Megahorn"
 	li "Metal Claw"
