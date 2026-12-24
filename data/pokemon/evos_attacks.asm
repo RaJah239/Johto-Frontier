@@ -1607,3 +1607,16 @@ RapidashGEvosAttacks:
 	learnset 41, PSYCHIC_M
 	learnset 49, MOONBLAST
 	db 0 ; no more level-up moves
+
+PonytaGEvosAttacks:
+	evo EVOLVE_LEVEL, 30, RAPIDASH_G
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, GROWL
+	learnset 9, CONFUSION
+	learnset 17, STOMP
+	learnset 21, PSYBEAM
+	learnset 37, AGILITY
+	learnset 41, PSYCHIC_M
+	learnset 49, MOONBLAST
+	db 0 ; no more level-up moves

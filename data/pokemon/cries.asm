@@ -119,6 +119,7 @@ PokemonCries::
 	mon_cry CRY_DIGLETT,      153,   160 ; DODRIO
 	mon_cry CRY_WEEPINBELL,     0,   256 ; PONYTA
 	mon_cry CRY_WEEPINBELL,    32,   320 ; RAPIDASH
+	mon_cry CRY_WEEPINBELL,  $000,  $100 ; PONYTA_G
 	mon_cry CRY_WEEPINBELL,  $020,  $140 ; RAPIDASH_G
 	mon_cry CRY_SLOWPOKE,       0,   256 ; SLOWPOKE
 	mon_cry CRY_GROWLITHE,      0,   256 ; SLOWBRO

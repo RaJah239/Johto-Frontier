@@ -1,4 +1,4 @@
-	base_species MAGNETON ; 187
+	base_species MAGNETON ; 188
 
 	db  50,  60,  95,  70, 120,  70 ; 465 BST
 	evs  0,   1,   2,   1,   3,   1

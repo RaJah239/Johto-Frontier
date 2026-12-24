@@ -1069,3 +1069,7 @@ Follower_geodude_a:: INCBIN "gfx/followers/geodude_a_masked.2bpp.lz"
 SECTION "Follower rapidash_g", ROMX
 Follower_rapidash_g:: INCBIN "gfx/followers/rapidash_g_masked.2bpp.lz"
 
+
+SECTION "Follower ponyta_g", ROMX
+Follower_ponyta_g:: INCBIN "gfx/followers/ponyta_g_masked.2bpp.lz"
+

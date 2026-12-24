@@ -327,3 +327,8 @@ TangelaEggMoves:
 	dw REFLECT
 	dw AMNESIA
 	dw -1 ; end
+
+PonytaGEggMoves:
+	dw DOUBLE_EDGE
+	dw THRASH
+	dw -1 ; end

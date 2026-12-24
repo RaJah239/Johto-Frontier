@@ -225,6 +225,7 @@ AlphabeticalPokedexOrder:
 	dw POLIWHIRL
 	dw POLIWRATH
 	dw PONYTA
+	dw PONYTA_G
 	dw POPPLIO
 	dw PORYGON
 	dw PORYGON2

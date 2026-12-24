@@ -113,6 +113,7 @@ AnimationPointers:
 	dw DodrioAnimation
 	dw PonytaAnimation
 	dw RapidashAnimation
+	dw PonytaGAnimation
 	dw RapidashGAnimation
 	dw SlowpokeAnimation
 	dw SlowbroAnimation

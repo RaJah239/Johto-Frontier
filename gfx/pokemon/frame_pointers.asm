@@ -113,6 +113,7 @@ FramesPointers:
 	dw DodrioFrames
 	dw PonytaFrames
 	dw RapidashFrames
+	dw PonytaGFrames
 	dw RapidashGFrames
 	dw SlowpokeFrames
 	dw SlowbroFrames

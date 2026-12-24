@@ -1084,3 +1084,8 @@ SECTION "Pics RapidashG", ROMX
 RapidashGFrontpic:INCBIN "gfx/pokemon/rapidash_g/front.animated.2bpp.lz"
 RapidashGBackpic:     INCBIN "gfx/pokemon/rapidash_g/back.2bpp.lz"
 
+
+SECTION "Pics PonytaG", ROMX
+PonytaGFrontpic:INCBIN "gfx/pokemon/ponyta_g/front.animated.2bpp.lz"
+PonytaGBackpic:       INCBIN "gfx/pokemon/ponyta_g/back.2bpp.lz"
+

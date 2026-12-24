@@ -118,6 +118,7 @@ IconPointers:
 	dw DodrioIcon
 	dw PonytaIcon
 	dw RapidashIcon
+	dw PonytaGIcon
 	dw RapidashGIcon
 	dw SlowpokeIcon
 	dw SlowbroIcon

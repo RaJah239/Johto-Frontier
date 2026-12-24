@@ -1,4 +1,4 @@
-	base_species FERROTHORN ; 136
+	base_species FERROTHORN ; 137
 
 	db  85,  94, 131,  20,  59, 116 ; 505 BST
 	evs  1,   2,   3,   0,   0,   2

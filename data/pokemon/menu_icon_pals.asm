@@ -124,6 +124,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  YELLOW ; DODRIO
 	icon_pals RED,    BLUE   ; PONYTA
 	icon_pals RED,    BLUE   ; RAPIDASH
+	icon_pals PURPLE, BLUE   ; PONYTA_G
 	icon_pals PURPLE, BLUE   ; RAPIDASH_G
 	icon_pals PINK,   PINK   ; SLOWPOKE
 	icon_pals PINK,   PURPLE ; SLOWBRO

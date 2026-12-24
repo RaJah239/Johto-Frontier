@@ -236,6 +236,8 @@ PokemonPicPointers::
  	dba PonytaBackpic
  	dba RapidashFrontpic
  	dba RapidashBackpic
+	dba PonytaGFrontpic
+	dba PonytaGBackpic
 	dba RapidashGFrontpic
 	dba RapidashGBackpic
  	dba SlowpokeFrontpic

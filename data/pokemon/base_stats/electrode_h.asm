@@ -1,4 +1,4 @@
-	base_species ELECTRODE_H ; 245
+	base_species ELECTRODE_H ; 246
 	;BST: 490
 	db  60,  50,  70, 150,  80,  80 ; 490 BST
 	evs 0,  0,  0,  2,  0,  0

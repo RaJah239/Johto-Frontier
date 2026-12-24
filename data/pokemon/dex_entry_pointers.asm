@@ -114,6 +114,7 @@ PokedexDataPointerTable:
  	dba DodrioPokedexEntry
  	dba PonytaPokedexEntry
  	dba RapidashPokedexEntry
+	dba PonytaGPokedexEntry
 	dba RapidashGPokedexEntry
  	dba SlowpokePokedexEntry
  	dba SlowbroPokedexEntry
