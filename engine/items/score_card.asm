@@ -224,9 +224,31 @@ DecreaseScoreCardPage:
 ; ========================
 ; Score printing (with commas)
 ; ========================
+PrintScoreRightAligned::
+; Prints wScore with thousands separators so that its last
+; tile sits just left of de (farcall clobbers hl). Used by
+; the trainer card.
+	push de
+	call ScoreClamp
+	ld hl, wStringBuffer1
+	call PrintScoreWithCommas
+	ld a, "@"
+	ld [de], a
+	; bc = -(string length); at most 9, so the low byte is enough
+	ld a, e
+	sub LOW(wStringBuffer1)
+	cpl
+	inc a
+	ld c, a
+	ld b, -1
+	pop hl
+	add hl, bc
+	ld de, wStringBuffer1
+	jmp PlaceString
+
 PrintScoreWithCommas:
 ; Prints wScore at hl as a decimal string with thousands
-; separators (e.g. "9,999,999").
+; separators (e.g. "9,999,999"). Returns de = end of string.
 	push hl                     ; screen position
 
 	; wScoreValue = wScore
@@ -308,9 +330,10 @@ PrintScoreWithCommas:
 	jr c, .find_first
 
 	; The score is zero: print a single "0"
-	pop hl
+	pop de
 	ld a, "0"
-	ld [hl], a
+	ld [de], a
+	inc de
 	ret
 
 .found

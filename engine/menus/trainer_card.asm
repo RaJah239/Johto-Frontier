@@ -233,6 +233,10 @@ TrainerCard_Page1_PrintDexCaught_GameTime:
 	lb bc, 2, 3
 	call PrintNum
 
+; Score, right-aligned to column 17
+	decoord 18, 14
+	farcall PrintScoreRightAligned
+
 ; Check if Battle Points have been unlocked, else skip
 	ld de, EVENT_BATTLE_POINTS_UNLOCKED
 	ld b, CHECK_FLAG
@@ -259,7 +263,8 @@ TrainerCard_Page1_PrintDexCaught_GameTime:
 
 .Dex_PlayTime:
 	db   "#dex"
-	next "Play Time@"
+	next "Play Time"
+	next "Score@"
 
 .Battle_Points: db "Battle Points:@"
 .Badges: db "←Badges→@"
