@@ -3,6 +3,7 @@ CriticalHitMoves:
 	dw DRILL_RUN
 	dw KARATE_CHOP
 	dw LEAF_BLADE
+	dw PSYCHO_CUT
 	dw RAZOR_LEAF
 	dw SLASH
 	dw AEROBLAST

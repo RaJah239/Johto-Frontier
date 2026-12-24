@@ -189,6 +189,7 @@ BattleAnimations::
 	dba BattleAnim_Psybeam
 	dba BattleAnim_Psyblast
 	dba BattleAnim_PsychicM
+	dba BattleAnim_PsychoCut
 	dba BattleAnim_Psyshock
 	dba BattleAnim_Pursuit
 	dba BattleAnim_QuickAttack

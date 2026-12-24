@@ -193,6 +193,7 @@
 	const PSYBEAM
 	const PSYBLAST
 	const PSYCHIC_M
+	const PSYCHO_CUT
 	const PSYSHOCK
 	const PURSUIT
 	const QUICK_ATTACK

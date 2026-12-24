@@ -324,6 +324,7 @@
 | Psychic  | Psybeam      | Special  |   65  | 100% | 20 | 10% chance to confuse the target                                     |
 | Psychic  | Psyblast     | Special  |  100  | 100% | 15 | A move that does physical damage                                     |
 | Psychic  | Psychic      | Special  |   90  | 100% | 15 | 10% chance to drop target's Sp. Def by 1 stage                       |
+| Psychic  | Psycho Cut   | Physical |   70  | 100% | 20 | High critical hit ratio                                              |
 | Psychic  | Psyshock     | Special  |   80  | 100% | 10 | A move that does physical damage                                     |
 | Psychic  | Reflect      | Other    |  ---  | ---  | 30 | Reduces physical damage for 5 turns                                  |
 | Psychic  | Rest         | Other    |  ---  | ---  | 10 | User sleeps 2 turns to restore HP and status                         |

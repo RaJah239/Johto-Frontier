@@ -9,6 +9,7 @@ NonContactMoves:
 	dw ICE_SHARD
 	dw ICICLE_CRASH
 	dw POISON_STING
+	dw PSYCHO_CUT
 	dw ROCK_BLAST
 	dw ROCK_SLIDE
 	dw ROCK_THROW

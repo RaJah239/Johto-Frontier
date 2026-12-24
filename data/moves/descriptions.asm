@@ -191,6 +191,7 @@ MoveDescriptions::
 	dw PsybeamDescription
 	dw PsyblastDescription
 	dw PsychicMDescription
+	dw PsychoCutDescription
 	dw PsyshockDescription
 	dw PursuitDescription
 	dw QuickAttackDescription
@@ -327,6 +328,7 @@ IronDukesDescription:
 	line "flinch target.@"
 
 DrillRunDescription:
+PsychoCutDescription:
 CutDescription:
 StoneEdgeDescription:
 ThroatChopDescription:

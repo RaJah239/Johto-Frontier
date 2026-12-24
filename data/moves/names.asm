@@ -187,6 +187,7 @@ MoveNames::
 	li "Psybeam"
 	li "Psyblast"
 	li "Psychic"
+	li "Psycho Cut"
 	li "Psyshock"
 	li "Pursuit"
 	li "Quick Attack"

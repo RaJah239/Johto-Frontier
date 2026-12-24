@@ -201,6 +201,7 @@ MoveTable: ; every move, alphabetically by name
 	dw PSYBEAM       ; Psybeam
 	dw PSYBLAST      ; Psyblast
 	dw PSYCHIC_M     ; Psychic
+	dw PSYCHO_CUT    ; Psycho Cut
 	dw PSYSHOCK      ; Psyshock
 	dw PURSUIT       ; Pursuit
 	dw QUICK_ATTACK  ; Quick Attack
