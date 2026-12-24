@@ -115,6 +115,7 @@ MoveDescriptions::
 	dw HiddenPowerDescription
 	dw HornAttackDescription
 	dw HornLeechDescription
+	dw HowlDescription
 	dw HurricaneDescription
 	dw HydroPumpDescription
 	dw HyperBeamDescription
@@ -1035,3 +1036,7 @@ BlazeKickDescription:
 BlueFlareDescription:
 	db   "Blue flame which"
 	line "may burn the foe.@"
+
+HowlDescription:
+	db   "Raises the user's"
+	line "Attack.@"
