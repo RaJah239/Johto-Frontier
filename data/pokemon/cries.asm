@@ -74,6 +74,7 @@ PokemonCries::
 	mon_cry CRY_MARILL,      -100,   260 ; POLITOED
 	mon_cry CRY_TEDDIURSA,  -$018,  $0b3 ; DRILBUR Ax6
 	mon_cry CRY_NIDOQUEEN,  -$108,  $14d ; EXCADRILL Ax6
+	mon_cry CRY_SLOWKING,  $104,  $200 ; ORTHWORM
 	mon_cry CRY_TEDDIURSA,      $7a2,  $06e ; TEDDIURSA
 	mon_cry CRY_TEDDIURSA,   1600,   216 ; URSARING
 	mon_cry CRY_TEDDIURSA,   $58e,  $0c8 ; URSALUNA

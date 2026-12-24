@@ -1,4 +1,4 @@
-	base_species HERACROSS ; 142
+	base_species HERACROSS ; 143
 
 	db  80, 130,  75,  85,  40,  95 ; 505 BST
 	evs  1,   3,   1,   1,   0,   2

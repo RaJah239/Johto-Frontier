@@ -218,6 +218,7 @@ AlphabeticalPokedexOrder:
 	dw OMANYTE
 	dw OMASTAR
 	dw ONIX
+	dw ORTHWORM
 	dw PERSIAN
 	dw PHANPY
 	dw PICHU

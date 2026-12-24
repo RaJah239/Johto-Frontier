@@ -1,4 +1,4 @@
-	base_species ELECTIVIRE ; 188
+	base_species ELECTIVIRE ; 189
 	;BST: 540
 	db  75, 123,  67,  95,  95,  85 ; 540 BST
 	evs 0,  0,  0,  2,  0,  0

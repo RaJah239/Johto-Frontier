@@ -1,4 +1,4 @@
-	base_species VOLCARONA ; 133
+	base_species VOLCARONA ; 134
 
 	db  85,  60,  65, 100, 135, 105 ; 550 BST
 	evs  1,   1,   1,   2,   3,   2

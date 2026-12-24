@@ -69,6 +69,7 @@ PokedexDataPointerTable:
  	dba PolitoedPokedexEntry
  	dba DrilburPokedexEntry
  	dba ExcadrillPokedexEntry
+	dba OrthwormPokedexEntry
  	dba TeddiursaPokedexEntry
  	dba UrsaringPokedexEntry
  	dba UrsalunaPokedexEntry

@@ -68,6 +68,7 @@ BitmasksPointers:
 	dw PolitoedBitmasks
 	dw DrilburBitmasks
 	dw ExcadrillBitmasks
+	dw OrthwormBitmasks
 	dw TeddiursaBitmasks
 	dw UrsaringBitmasks
 	dw UrsalunaBitmasks

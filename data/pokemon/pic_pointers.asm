@@ -146,6 +146,8 @@ PokemonPicPointers::
  	dba DrilburBackpic
  	dba ExcadrillFrontpic
  	dba ExcadrillBackpic
+	dba OrthwormFrontpic
+	dba OrthwormBackpic
  	dba TeddiursaFrontpic
  	dba TeddiursaBackpic
  	dba UrsaringFrontpic

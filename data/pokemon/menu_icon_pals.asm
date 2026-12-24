@@ -79,6 +79,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   YELLOW ; POLITOED
 	icon_pals BLUE,   PINK   ; DRILBUR
 	icon_pals GRAY,   RED    ; EXCADRILL
+	icon_pals RED,    BLUE   ; ORTHWORM
 	icon_pals BROWN, GREEN  ; TEDDIURSA
 	icon_pals BROWN,  GREEN  ; URSARING
 	icon_pals BROWN,  RED    ; URSALUNA

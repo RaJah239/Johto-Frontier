@@ -70,6 +70,7 @@ NewPokedexOrder:
 	dw POLITOED
 	dw DRILBUR
 	dw EXCADRILL
+	dw ORTHWORM
 	dw TEDDIURSA
 	dw URSARING
 	dw URSALUNA

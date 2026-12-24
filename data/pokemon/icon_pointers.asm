@@ -73,6 +73,7 @@ IconPointers:
 	dw PolitoedIcon
 	dw DrilburIcon
 	dw ExcadrillIcon
+	dw OrthwormIcon
 	dw TeddiursaIcon
 	dw UrsaringIcon
 	dw UrsalunaIcon

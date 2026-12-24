@@ -1,4 +1,4 @@
-	base_species NIDORINA ; 258
+	base_species NIDORINA ; 259
 	;BST: 400
 	db  70,  72,  67,  66,  55,  70 ; 400 BST
 	evs 2,  0,  0,  0,  0,  0

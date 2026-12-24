@@ -1862,3 +1862,17 @@ AxewEvosAttacks:
 	learnset 41, DRAGON_PULSE
 	learnset 46, SWORDS_DANCE
 	db 0 ; no more level-up moves
+
+OrthwormEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, WRAP
+	learnset 1, HARDEN
+	learnset 7, MUD_SLAP
+	learnset 12, ROCK_TOMB
+	learnset 16, BULLDOZE
+	learnset 21, IRON_HEAD
+	learnset 30, DIG
+	learnset 34, SANDSTORM
+	learnset 47, EARTHQUAKE
+	db 0 ; no more level-up moves

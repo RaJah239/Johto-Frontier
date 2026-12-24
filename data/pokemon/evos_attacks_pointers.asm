@@ -70,6 +70,7 @@ EvosAttacksPointers::
 	dw PolitoedEvosAttacks
 	dw DrilburEvosAttacks
 	dw ExcadrillEvosAttacks
+	dw OrthwormEvosAttacks
 	dw TeddiursaEvosAttacks
 	dw UrsaringEvosAttacks
 	dw UrsalunaEvosAttacks

@@ -1,4 +1,4 @@
-	base_species KINGDRA ; 204
+	base_species KINGDRA ; 205
 
 	db  75,  95,  95,  85,  95,  95 ; 540 BST
 	evs  1,   2,   2,   1,   2,   2

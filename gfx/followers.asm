@@ -1145,3 +1145,7 @@ Follower_fraxure:: INCBIN "gfx/followers/fraxure_masked.2bpp.lz"
 SECTION "Follower axew", ROMX
 Follower_axew:: INCBIN "gfx/followers/axew_masked.2bpp.lz"
 
+
+SECTION "Follower orthworm", ROMX
+Follower_orthworm:: INCBIN "gfx/followers/orthworm_masked.2bpp.lz"
+

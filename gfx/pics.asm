@@ -1179,3 +1179,8 @@ SECTION "Pics Axew", ROMX
 AxewFrontpic:INCBIN "gfx/pokemon/axew/front.animated.2bpp.lz"
 AxewBackpic:          INCBIN "gfx/pokemon/axew/back.2bpp.lz"
 
+
+SECTION "Pics Orthworm", ROMX
+OrthwormFrontpic:INCBIN "gfx/pokemon/orthworm/front.animated.2bpp.lz"
+OrthwormBackpic:      INCBIN "gfx/pokemon/orthworm/back.2bpp.lz"
+

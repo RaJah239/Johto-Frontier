@@ -72,6 +72,7 @@ PokemonNames::
 	db "Politoed@@"
 	db "Drilbur@@@"
 	db "Excadrill@"
+	db "Orthworm@@"
 	db "Teddiursa@"
 	db "Ursaring@@"
 	db "Ursaluna@@"

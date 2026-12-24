@@ -1,4 +1,4 @@
-	base_species MACHOP ; 101
+	base_species MACHOP ; 102
 
 	db  70,  80,  50,  35,  35,  35 ; 305 BST
 	evs  0,   1,   0,   0,   0,   0

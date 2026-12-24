@@ -68,6 +68,7 @@ EvolutionMoves::
    dw NO_MOVE      ; POLITOED
    dw NO_MOVE      ; DRILBUR
    dw NO_MOVE      ; EXCADRILL
+   dw NO_MOVE      ; ORTHWORM
    dw NO_MOVE      ; TEDDIURSA
    dw NO_MOVE      ; URSARING
    dw NO_MOVE      ; URSALUNA

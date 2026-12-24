@@ -78,6 +78,7 @@ Footprints:
  INCBIN "gfx/footprints/politoed.1bpp" ; POLITOED
  INCBIN "gfx/footprints/drilbur.1bpp"
  INCBIN "gfx/footprints/excadrill.1bpp"
+ INCBIN "gfx/footprints/orthworm.1bpp" ; ORTHWORM
  INCBIN "gfx/footprints/teddiursa.1bpp"
  INCBIN "gfx/footprints/ursaring.1bpp" 
  INCBIN "gfx/footprints/ursaluna.1bpp" ; URSALUNA

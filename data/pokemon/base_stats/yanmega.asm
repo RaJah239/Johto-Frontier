@@ -1,4 +1,4 @@
-	base_species YANMEGA ; 88
+	base_species YANMEGA ; 89
 
 	db  86,  76,  86, 105, 126,  56 ; 535 BST
 	evs  1,   1,   1,   2,   3,   0
