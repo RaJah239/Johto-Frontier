@@ -197,6 +197,7 @@
 	const REFLECT
 	const REST
 	const RETURN
+	const REVERSAL
 	const ROAR
 	const ROCK_BLAST
 	const ROCK_SLIDE

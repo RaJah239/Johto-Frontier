@@ -191,6 +191,7 @@ MoveNames::
 	li "Reflect"
 	li "Rest"
 	li "Return"
+	li "Reversal"
 	li "Roar"
 	li "Rock Blast"
 	li "Rock Slide"

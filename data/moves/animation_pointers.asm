@@ -193,6 +193,7 @@ BattleAnimations::
 	dba BattleAnim_Reflect
 	dba BattleAnim_Rest
 	dba BattleAnim_Return
+	dba BattleAnim_Reversal
 	dba BattleAnim_Roar
 	dba BattleAnim_RockBlast
 	dba BattleAnim_RockSlide

@@ -195,6 +195,7 @@ MoveDescriptions::
 	dw ReflectDescription
 	dw RestDescription
 	dw ReturnDescription
+	dw ReversalDescription
 	dw RoarDescription
 	dw RockBlastDescription
 	dw RockSlideDescription
@@ -784,6 +785,7 @@ CurseDescription:
 	db   "Works differently"
 	line "for ghost-types.@"
 
+ReversalDescription:
 FlailDescription:
 	db   "Stronger if the"
 	line "user's HP is low.@"
