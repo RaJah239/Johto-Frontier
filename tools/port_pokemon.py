@@ -590,7 +590,14 @@ def port_cry(files, repo, cry_const):
             for t in re.findall(r"(?:musicheader\s+\d+,\s*\d+,|callchannel|loopchannel\s+\d+,)\s*(\w+)", l):
                 todo.append(t)
     # every label gets the cry's own prefix so it cannot clash with JA's
-    rename = {lab: lab if lab == head else f"{head}_{lab}" for lab in order}
+    def own(lab):
+        if lab.lower().startswith(head.lower()):
+            return head + lab[len(head):]
+        return f"{head}_{lab.removeprefix('Cry_')}"
+    rename = {lab: own(lab) for lab in order}
+    for lab in rename.values():
+        if re.search(rf"^{lab}:", ja_text, re.M):
+            sys.exit(f"{lab} already in audio/cries.asm")
     out = [f"\n{head}:"]
     hdr = [l for l in body(head) if l.strip()]
     out.append(f"\tchannel_count {re.search(r'musicheader\s+(\d+)', hdr[0])[1]}")
