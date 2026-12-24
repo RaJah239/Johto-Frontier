@@ -101,4 +101,5 @@ AnimObjGFX:
 	anim_obj_gfx  4, AnimObjNoiseExtraGFX
 	anim_obj_gfx 18, AnimObjMeteorGFX
 	anim_obj_gfx   4, AnimObjHitExtraGFX
+	anim_obj_gfx 27, AnimObjGrassKnotGFX
 	assert_table_length NUM_BATTLE_ANIM_GFX + 1

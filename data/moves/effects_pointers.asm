@@ -169,4 +169,5 @@ MoveEffectsPointers:
 	dw SelfSpeedDownHit
 	dw Frustration
 	dw Magnitude
+	dw GrassKnot
 	assert_table_length NUM_MOVE_EFFECTS

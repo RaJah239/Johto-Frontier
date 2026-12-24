@@ -109,6 +109,7 @@
 	const GIGA_DRAIN
 	const GIGA_IMPACT
 	const GLARE
+	const GRASS_KNOT
 	const GROWL
 	const GROWTH
 	const GUNK_SHOT

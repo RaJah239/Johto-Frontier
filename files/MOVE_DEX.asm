@@ -167,6 +167,7 @@
 | Grass    | Cotton Spore | Other    |  ---  | 100% | 40 | Sharply lowers target's Speed by 2 stages                            |
 | Grass    | Energy Ball  | Special  |   90  | 100% | 10 | 10% chance to drop target's Sp. Def by 1 stage                       |
 | Grass    | Giga Drain   | Special  |   80  | 100% | 15 | User recovers 50% of the damage dealt                                |
+| Grass    | Grass Knot   | Special  |  ---  | 100% | 20 | Power increases with the target's weight                             |
 | Grass    | Horn Leech   | Physical |   75  | 100% | 10 | User recovers 50% of the damage dealt                                |
 | Grass    | Leaf Blade   | Physical |   70  | 100% | 20 | High critical hit ratio                                              |
 | Grass    | Leaf Storm   | Special  |  140  |  90% |  5 | Sharply lowers user's Sp. Atk by 2 stages                            |

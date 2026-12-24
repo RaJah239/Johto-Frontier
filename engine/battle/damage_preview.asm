@@ -100,6 +100,8 @@ DamagePreview_Compute:
 	jr z, .return
 	cp EFFECT_FRUSTRATION
 	jr z, .return ; (BattleCommand_DamageCalc works out its power)
+	cp EFFECT_GRASS_KNOT
+	jr z, .return ; (likewise)
 	cp EFFECT_HIDDEN_POWER
 	jr z, .hidden_power
 

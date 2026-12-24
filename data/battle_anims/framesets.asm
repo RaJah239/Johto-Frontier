@@ -241,6 +241,7 @@ BattleAnimFrameData:
 	dw .Frameset_HammerArm2         ; BATTLE_ANIM_FRAMESET_HAMMER_ARM_2
 	dw .Frameset_Anger              ; BATTLE_ANIM_FRAMESET_ANGER
 	dw .Frameset_Anger2             ; BATTLE_ANIM_FRAMESET_ANGER_2
+	dw .Frameset_GrassKnot          ; BATTLE_ANIM_FRAMESET_GRASS_KNOT
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1641,3 +1642,9 @@ BattleAnimFrameData:
 .Frameset_Anger2:
 	oamframe BATTLE_ANIM_OAMSET2_CC_B0_MISC_EXTRA, 32
 	oamdelete
+
+.Frameset_GrassKnot:
+	oamframe BATTLE_ANIM_OAMSET2_CC_FB, 22
+	oamframe BATTLE_ANIM_OAMSET2_CC_CE, 2
+	oamframe BATTLE_ANIM_OAMSET2_CC_CE_POISON_EXTRA, 2
+	oamend

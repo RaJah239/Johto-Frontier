@@ -103,6 +103,7 @@ MoveNames::
 	li "Giga Drain"
 	li "Giga Impact"
 	li "Glare"
+	li "Grass Knot"
 	li "Growl"
 	li "Growth"
 	li "Gunk Shot"

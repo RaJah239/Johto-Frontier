@@ -370,6 +370,16 @@ def test_quakes_reach_a_digger(battle, move, hits):
     call_rom_routine(battle, "FlyDigMovesMiss")
     assert bool(battle.gb.register_file.F & 0x80) == hits
 
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_grass_knot_hits_heavier_targets_harder(battle, side):
+    level_fifty(battle)
+    target = ("wEnemyMonSpecies", "wBattleMonSpecies")[side]
+    damage = []
+    for species in ("PIKACHU", "RAICHU", "SNORLAX"):  # 13.0, 66.0, 1014.0 lb: power 20, 60, 120
+        battle.write(target, [SPECIES[species]])
+        damage.append(estimate(battle, side, "GRASS_KNOT"))
+    assert 0 < 2 * damage[0] < damage[1] < damage[2] and 5 * damage[0] < damage[2]
+
 @pytest.mark.parametrize("hp, max_hp, can_pay", [(101, 200, True), (100, 200, False), (51, 101, True), (50, 101, False)])
 def test_sim_belly_drum_needs_more_than_half_hp(battle, hp, max_hp, can_pay):
     set_hp(battle, "wEnemyMon", max_hp, max_hp)

@@ -1597,4 +1597,5 @@ BattleAnimOAMData2:
 	battleanimoam $00,  1, BattleAnimOAMData.OAMData_CC10FireExtra ; BATTLE_ANIM_OAMSET2_CC_10_FIRE_EXTRA
 	battleanimoam $00,  1, BattleAnimOAMData.OAMData_CC0fFireExtra ; BATTLE_ANIM_OAMSET2_CC_0F_FIRE_EXTRA
 	battleanimoam $00,  4, BattleAnimOAMData.OAMData_CCB0MiscExtra ; BATTLE_ANIM_OAMSET2_CC_B0_MISC_EXTRA
+	battleanimoam $12,  9, BattleAnimOAMData.OAMData_CCCePoisonExtra ; BATTLE_ANIM_OAMSET2_CC_FB
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS2

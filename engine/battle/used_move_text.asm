@@ -117,6 +117,7 @@ MoveTable: ; every move, alphabetically by name
 	dw GIGA_DRAIN    ; Giga Drain
 	dw GIGA_IMPACT   ; Giga Impact
 	dw GLARE         ; Glare
+	dw GRASS_KNOT    ; Grass Knot
 	dw GROWL         ; Growl
 	dw GROWTH        ; Growth
 	dw GUNK_SHOT     ; Gunk Shot

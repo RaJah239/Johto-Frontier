@@ -2773,6 +2773,13 @@ BattleCommand_DamageCalc:
 	jr .not_dream_eater
 
 .not_magnitude
+; Grass Knot's from its target's weight.
+	cp EFFECT_GRASS_KNOT
+	jr nz, .not_grass_knot
+	newfarcall GrassKnotPower
+	jr .not_dream_eater
+
+.not_grass_knot
 ; Explosion halves defense
 	cp EFFECT_EXPLOSION
 	jr nz, .not_explosion

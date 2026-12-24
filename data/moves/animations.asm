@@ -7205,3 +7205,18 @@ BattleAnim_Magnitude:
 	anim_jumpuntil .loop
 	anim_wait 96
 	anim_ret
+
+BattleAnim_GrassKnot:
+	anim_2gfx BATTLE_ANIM_GFX_GRASS_KNOT, BATTLE_ANIM_GFX_PLANT
+	anim_call BattleAnim_UserObj_1Row
+	anim_obj BATTLE_ANIM_OBJ_GRASS_KNOT, 136, 56, $0
+	anim_wait 26
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $4, $2
+	anim_sound 0, 1, SFX_RAZOR_WIND
+	anim_obj BATTLE_ANIM_OBJ_RAZOR_LEAF, 136, 40, $28
+	anim_obj BATTLE_ANIM_OBJ_RAZOR_LEAF, 136, 40, $5c
+	anim_bgeffect BATTLE_BG_EFFECT_VIBRATE_MON, $0, $0, $0
+	anim_wait 8
+	anim_wait 32
+	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, $1, $0
+	anim_ret

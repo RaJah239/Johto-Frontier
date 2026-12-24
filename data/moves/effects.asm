@@ -2107,3 +2107,21 @@ Magnitude:
 	checkfaint
 	kingsrock
 	endmove
+
+GrassKnot:
+	usedmovetext
+	doturn
+	critical
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	checkhit
+	moveanim
+	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	checkfaint
+	kingsrock
+	endmove

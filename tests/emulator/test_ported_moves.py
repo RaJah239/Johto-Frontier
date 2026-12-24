@@ -149,6 +149,13 @@ def test_magnitude_rolls_its_power(town_state):
         assert game.read("wPlayerMoveStruct", 3)[2] in (10, 30, 50, 70, 90, 110, 150)  # MOVE_POWER
         assert 4 <= game.read("wTextDecimalByte")[0] <= 10
 
+def test_grass_knot_hits(town_state):
+    with Game() as game:
+        begin(game, town_state, moves=("GRASS_KNOT",))
+        foe = hp(game, "wEnemyMonHP")
+        take_turn(game)
+        assert hp(game, "wEnemyMonHP") < foe
+
 def frameset_bounds():
     """(FIRST_OAMSET2_FRAMESET, FIRST_DYNAMIC_FRAMESET)"""
     text = (ROOT / "constants/battle_anim_constants.asm").read_text(encoding="utf-8")

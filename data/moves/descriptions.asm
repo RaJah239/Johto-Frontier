@@ -107,6 +107,7 @@ MoveDescriptions::
 	dw GigaDrainDescription
 	dw GigaImpactDescription
 	dw GlareDescription
+	dw GrassKnotDescription
 	dw GrowlDescription
 	dw GrowthDescription
 	dw GunkShotDescription
@@ -1159,3 +1160,7 @@ FrustrationDescription:
 MagnitudeDescription:
 	db   "Power varies from"
 	line "10 to 150.@"
+
+GrassKnotDescription:
+	db   "Stronger against"
+	line "heavier foes.@"
