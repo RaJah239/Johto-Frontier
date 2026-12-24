@@ -245,6 +245,7 @@ PokedexDataPointerTable:
  	dba CyclizarPokedexEntry
  	dba SkarmoryPokedexEntry
  	dba TorterraPokedexEntry
+	dba LampentPokedexEntry
  	dba ChandelurePokedexEntry
  	dba MimikyuPokedexEntry
 	dba DiglettAPokedexEntry

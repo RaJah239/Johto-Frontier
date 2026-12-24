@@ -1876,3 +1876,17 @@ OrthwormEvosAttacks:
 	learnset 34, SANDSTORM
 	learnset 47, EARTHQUAKE
 	db 0 ; no more level-up moves
+
+LampentEvosAttacks:
+	evo EVOLVE_LEVEL, 48, CHANDELURE
+	db 0 ; no more evolutions
+	learnset 1, EMBER
+	learnset 1, ASTONISH
+	learnset 7, FIRE_SPIN
+	learnset 10, CONFUSE_RAY
+	learnset 13, NIGHT_SHADE
+	learnset 16, WILL_O_WISP
+	learnset 24, DESTINY_BOND
+	learnset 28, HEX
+	learnset 45, CURSE
+	db 0 ; no more level-up moves

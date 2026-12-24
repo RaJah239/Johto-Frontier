@@ -256,6 +256,7 @@ MiniIconPointers:
 	mini_gfx CyclizarIcon
 	mini_gfx SkarmoryMini
 	mini_gfx TorterraIcon
+	mini_gfx LampentIcon
 	mini_gfx ChandelureIcon
 	mini_gfx MimikyuIcon
 	mini_gfx DiglettAIcon
@@ -610,6 +611,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx SkarmoryMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

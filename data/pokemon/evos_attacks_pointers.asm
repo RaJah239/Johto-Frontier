@@ -246,6 +246,7 @@ EvosAttacksPointers::
 	dw CyclizarEvosAttacks
 	dw SkarmoryEvosAttacks
 	dw TorterraEvosAttacks
+	dw LampentEvosAttacks
 	dw ChandelureEvosAttacks
 	dw MimikyuEvosAttacks
 	dw DiglettAEvosAttacks

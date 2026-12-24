@@ -246,6 +246,7 @@ NewPokedexOrder:
 	dw CYCLIZAR
 	dw SKARMORY
 	dw TORTERRA
+	dw LAMPENT
 	dw CHANDELURE
 	dw MIMIKYU
 	dw DIGLETT_A

@@ -74,6 +74,7 @@ PORTED_EVOLUTIONS = [
     ("DREEPY", "DRAKLOAK"),
     ("FRAXURE", "HAXORUS"),
     ("AXEW", "FRAXURE"),
+    ("LAMPENT", "CHANDELURE"),
 ]
 
 

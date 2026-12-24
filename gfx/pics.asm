@@ -1184,3 +1184,8 @@ SECTION "Pics Orthworm", ROMX
 OrthwormFrontpic:INCBIN "gfx/pokemon/orthworm/front.animated.2bpp.lz"
 OrthwormBackpic:      INCBIN "gfx/pokemon/orthworm/back.2bpp.lz"
 
+
+SECTION "Pics Lampent", ROMX
+LampentFrontpic:INCBIN "gfx/pokemon/lampent/front.animated.2bpp.lz"
+LampentBackpic:       INCBIN "gfx/pokemon/lampent/back.2bpp.lz"
+

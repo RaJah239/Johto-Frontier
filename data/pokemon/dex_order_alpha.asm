@@ -159,6 +159,7 @@ AlphabeticalPokedexOrder:
 	dw KOFFING
 	dw KYOGRE
 	dw LAIRON
+	dw LAMPENT
 	dw LANTURN
 	dw LAPRAS
 	dw LARVESTA

@@ -254,6 +254,7 @@ Footprints:
  INCBIN "gfx/footprints/cyclizar.1bpp" ; CYCLIZAR
  INCBIN "gfx/footprints/skarmory.1bpp"
  INCBIN "gfx/footprints/torterra.1bpp"
+ INCBIN "gfx/footprints/lampent.1bpp" ; LAMPENT
  INCBIN "gfx/footprints/blank.1bpp" ; CHANDELURE
  INCBIN "gfx/footprints/mimikyu.1bpp" ; MIMIKYU
  INCBIN "gfx/footprints/diglett_a.1bpp" ; DIGLETT_A

@@ -1,4 +1,4 @@
-	base_species GRAVELER_A ; 250
+	base_species GRAVELER_A ; 251
 
 	db  55,  95, 115,  35,  45,  45 ; 390 BST
 	evs 0, 0, 2, 0, 0, 0

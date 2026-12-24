@@ -255,6 +255,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  GRAY   ; CYCLIZAR
 	icon_pals GRAY,   BROWN  ; SKARMORY
 	icon_pals GREEN,  PURPLE ; TORTERRA
+	icon_pals BLUE,   RED    ; LAMPENT
 	icon_pals BLUE,   RED    ; CHANDELURE
 	icon_pals PURPLE, PINK   ; MIMIKYU
 	icon_pals BROWN,  BLUE   ; DIGLETT_A

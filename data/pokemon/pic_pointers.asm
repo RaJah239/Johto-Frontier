@@ -498,6 +498,8 @@ PokemonPicPointers::
  	dba SkarmoryBackpic
  	dba TorterraFrontpic
  	dba TorterraBackpic
+	dba LampentFrontpic
+	dba LampentBackpic
  	dba ChandelureFrontpic
  	dba ChandelureBackpic
  	dba MimikyuFrontpic

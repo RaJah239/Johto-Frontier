@@ -249,6 +249,7 @@ IconPointers:
 	dw CyclizarIcon
 	dw SkarmoryIcon
 	dw TorterraIcon
+	dw LampentIcon
 	dw ChandelureIcon
 	dw MimikyuIcon
 	dw DiglettAIcon

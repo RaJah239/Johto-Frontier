@@ -248,6 +248,7 @@ PokemonNames::
 	db "Cyclizar@@"
 	db "Skarmory@@"
 	db "Torterra@@"
+	db "Lampent@@@"
 	db "Chandelure"
 	db "Mimikyu@@@"
 	db "Diglett@@@"

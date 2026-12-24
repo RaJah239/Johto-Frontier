@@ -244,6 +244,7 @@ AnimationPointers:
 	dw CyclizarAnimation
 	dw SkarmoryAnimation
 	dw TorterraAnimation
+	dw LampentAnimation
 	dw ChandelureAnimation
 	dw MimikyuAnimation
 	dw DiglettAAnimation
