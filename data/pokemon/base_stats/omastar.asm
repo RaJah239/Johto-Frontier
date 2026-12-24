@@ -1,4 +1,4 @@
-	base_species OMASTAR ; 305
+	base_species OMASTAR ; 306
 
 	db  70,  60, 125,  55, 125,  70 ; 505 BST
 	evs  1,   1,   3,   0,   3,   1

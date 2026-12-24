@@ -295,6 +295,7 @@ EggMovePointers::
 	dw BeldumEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw DeinoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves

@@ -295,6 +295,7 @@ AnimationPointers:
 	dw BeldumAnimation
 	dw MetangAnimation
 	dw MetagrossAnimation
+	dw DeinoAnimation
 	dw ZweilousAnimation
 	dw HydreigonAnimation
 	dw GoodraAnimation

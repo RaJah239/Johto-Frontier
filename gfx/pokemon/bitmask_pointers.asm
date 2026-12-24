@@ -295,6 +295,7 @@ BitmasksPointers:
 	dw BeldumBitmasks
 	dw MetangBitmasks
 	dw MetagrossBitmasks
+	dw DeinoBitmasks
 	dw ZweilousBitmasks
 	dw HydreigonBitmasks
 	dw GoodraBitmasks

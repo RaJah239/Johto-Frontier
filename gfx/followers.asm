@@ -1125,3 +1125,7 @@ Follower_regigigas:: INCBIN "gfx/followers/regigigas_masked.2bpp.lz"
 SECTION "Follower zweilous", ROMX
 Follower_zweilous:: INCBIN "gfx/followers/zweilous_masked.2bpp.lz"
 
+
+SECTION "Follower deino", ROMX
+Follower_deino:: INCBIN "gfx/followers/deino_masked.2bpp.lz"
+

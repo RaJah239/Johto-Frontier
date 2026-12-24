@@ -306,6 +306,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   GRAY   ; BELDUM
 	icon_pals BLUE,   GRAY   ; METANG
 	icon_pals BLUE,   GRAY   ; METAGROSS
+	icon_pals BLUE,   GREEN  ; DEINO
 	icon_pals BLUE,   GREEN  ; ZWEILOUS
 	icon_pals PURPLE, PINK   ; HYDREIGON
 	icon_pals PURPLE, GREEN  ; GOODRA

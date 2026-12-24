@@ -295,6 +295,7 @@ FramesPointers:
 	dw BeldumFrames
 	dw MetangFrames
 	dw MetagrossFrames
+	dw DeinoFrames
 	dw ZweilousFrames
 	dw HydreigonFrames
 	dw GoodraFrames

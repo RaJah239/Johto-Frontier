@@ -1154,3 +1154,8 @@ SECTION "Pics Zweilous", ROMX
 ZweilousFrontpic:INCBIN "gfx/pokemon/zweilous/front.animated.2bpp.lz"
 ZweilousBackpic:      INCBIN "gfx/pokemon/zweilous/back.2bpp.lz"
 
+
+SECTION "Pics Deino", ROMX
+DeinoFrontpic:INCBIN "gfx/pokemon/deino/front.animated.2bpp.lz"
+DeinoBackpic:         INCBIN "gfx/pokemon/deino/back.2bpp.lz"
+

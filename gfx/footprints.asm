@@ -305,6 +305,7 @@ Footprints:
  INCBIN "gfx/footprints/beldum.1bpp" ; BELDUM
  INCBIN "gfx/footprints/metang.1bpp" ; METANG
  INCBIN "gfx/footprints/metagross.1bpp"
+ INCBIN "gfx/footprints/deino.1bpp" ; DEINO
  INCBIN "gfx/footprints/zweilous.1bpp" ; ZWEILOUS
  INCBIN "gfx/footprints/hydreigon.1bpp" ; HYDREIGON
  INCBIN "gfx/footprints/goodra.1bpp" ; GOODRA

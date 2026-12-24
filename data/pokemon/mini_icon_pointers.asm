@@ -307,6 +307,7 @@ MiniIconPointers:
 	mini_gfx BeldumIcon
 	mini_gfx MetangIcon
 	mini_gfx MetagrossIcon
+	mini_gfx DeinoIcon
 	mini_gfx ZweilousIcon
 	mini_gfx HydreigonIcon
 	mini_gfx GoodraIcon
@@ -650,6 +651,7 @@ MiniMaskPointers:
 	mini_gfx LarvitarMiniMask
 	mini_gfx PupitarMiniMask
 	mini_gfx TyranitarMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

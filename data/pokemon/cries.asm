@@ -301,6 +301,7 @@ PokemonCries::
 	mon_cry CRY_KRABBY,   238,   352 ; BELDUM
 	mon_cry CRY_KRABBY,   238,   352 ; METANG
 	mon_cry CRY_METAPOD,     $def,  $25a ; METAGROSS
+	mon_cry CRY_METAPOD,  $094,  $100 ; DEINO
 	mon_cry CRY_VULPIX, -$0ee,  $090 ; ZWEILOUS
 	mon_cry CRY_GOLEM,       -200,   450 ; HYDREIGON SourApple
 	mon_cry CRY_SLOWPOKE,    -150,   420 ; GOODRA

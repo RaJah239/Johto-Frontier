@@ -345,3 +345,10 @@ BudewEggMoves:
 	dw SLEEP_POWDER
 	dw SPIKES
 	dw -1 ; end
+
+DeinoEggMoves:
+	dw ASTONISH
+	dw DARK_PULSE
+	dw EARTH_POWER
+	dw SCREECH
+	dw -1 ; end

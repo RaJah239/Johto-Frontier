@@ -296,6 +296,7 @@ PokedexDataPointerTable:
 	dba BeldumPokedexEntry
 	dba MetangPokedexEntry
   	dba MetagrossPokedexEntry
+	dba DeinoPokedexEntry
 	dba ZweilousPokedexEntry
  	dba HydreigonPokedexEntry
  	dba GoodraPokedexEntry

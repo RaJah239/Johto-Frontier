@@ -299,6 +299,7 @@ PokemonNames::
 	db "Beldum@@@@"
 	db "Metang@@@@"
 	db "Metagross@"
+	db "Deino@@@@@"
 	db "Zweilous@@"
 	db "Hydreigon@"
 	db "Goodra@@@@"

@@ -1792,3 +1792,18 @@ ZweilousEvosAttacks:
 	learnset 48, BODY_SLAM
 	learnset 50, SCARY_FACE
 	db 0 ; no more level-up moves
+
+DeinoEvosAttacks:
+	evo EVOLVE_LEVEL, 40, ZWEILOUS
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, DRAGON_RAGE
+	learnset 4, FOCUS_ENERGY
+	learnset 9, BITE
+	learnset 12, HEADBUTT
+	learnset 20, ROAR
+	learnset 25, CRUNCH
+	learnset 32, DRAGON_PULSE
+	learnset 48, BODY_SLAM
+	learnset 50, SCARY_FACE
+	db 0 ; no more level-up moves

@@ -61,6 +61,7 @@ AlphabeticalPokedexOrder:
 	dw DARKRAI
 	dw DARTRIX
 	dw DECIDUEYE
+	dw DEINO
 	dw DELIBIRD
 	dw DHELMISE
 	dw DIGLETT_A
