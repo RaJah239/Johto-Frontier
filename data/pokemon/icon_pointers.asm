@@ -287,6 +287,7 @@ IconPointers:
 	dw PrimarinaIcon
 	dw ExploudIcon
 	dw SnorlaxIcon
+	dw AxewIcon
 	dw FraxureIcon
 	dw HaxorusIcon
 	dw DratiniIcon

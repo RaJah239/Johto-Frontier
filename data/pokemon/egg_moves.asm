@@ -358,3 +358,11 @@ DreepyEggMoves:
 	dw DISABLE
 	dw SUCKER_PUNCH
 	dw -1 ; end
+
+AxewEggMoves:
+	dw COUNTER
+	dw DRAGON_PULSE
+	dw FOCUS_ENERGY
+	dw HARDEN
+	dw NIGHT_SLASH
+	dw -1 ; end

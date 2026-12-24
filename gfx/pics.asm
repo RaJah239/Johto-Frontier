@@ -1174,3 +1174,8 @@ SECTION "Pics Fraxure", ROMX
 FraxureFrontpic:INCBIN "gfx/pokemon/fraxure/front.animated.2bpp.lz"
 FraxureBackpic:       INCBIN "gfx/pokemon/fraxure/back.2bpp.lz"
 
+
+SECTION "Pics Axew", ROMX
+AxewFrontpic:INCBIN "gfx/pokemon/axew/front.animated.2bpp.lz"
+AxewBackpic:          INCBIN "gfx/pokemon/axew/back.2bpp.lz"
+

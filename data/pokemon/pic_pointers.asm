@@ -574,6 +574,8 @@ PokemonPicPointers::
  	dba ExploudBackpic
  	dba SnorlaxFrontpic
  	dba SnorlaxBackpic
+	dba AxewFrontpic
+	dba AxewBackpic
 	dba FraxureFrontpic
 	dba FraxureBackpic
  	dba HaxorusFrontpic

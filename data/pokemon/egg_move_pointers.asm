@@ -282,6 +282,7 @@ EggMovePointers::
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw AxewEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
 	dw DratiniEggMoves

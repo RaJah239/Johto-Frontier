@@ -17,6 +17,7 @@ AlphabeticalPokedexOrder:
 	dw ARIADOS
 	dw ARON
 	dw ARTICUNO
+	dw AXEW
 	dw AZUMARILL
 	dw BAGON
 	dw BALTOY

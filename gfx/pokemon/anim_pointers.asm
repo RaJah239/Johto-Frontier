@@ -282,6 +282,7 @@ AnimationPointers:
 	dw PrimarinaAnimation
 	dw ExploudAnimation
 	dw SnorlaxAnimation
+	dw AxewAnimation
 	dw FraxureAnimation
 	dw HaxorusAnimation
 	dw DratiniAnimation

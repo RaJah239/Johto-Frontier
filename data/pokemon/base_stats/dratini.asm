@@ -1,4 +1,4 @@
-	base_species DRATINI ; 285
+	base_species DRATINI ; 286
 
 	db  41,  64,  45,  50,  50,  50 ; 300 BST
 	evs  0,   1,   0,   0,   0,   0

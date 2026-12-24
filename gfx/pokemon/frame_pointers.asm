@@ -282,6 +282,7 @@ FramesPointers:
 	dw PrimarinaFrames
 	dw ExploudFrames
 	dw SnorlaxFrames
+	dw AxewFrames
 	dw FraxureFrames
 	dw HaxorusFrames
 	dw DratiniFrames

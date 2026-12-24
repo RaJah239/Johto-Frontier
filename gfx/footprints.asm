@@ -292,6 +292,7 @@ Footprints:
  INCBIN "gfx/footprints/primarina.1bpp" ; PRIMARINA
  INCBIN "gfx/footprints/exploud.1bpp" ; EXPLOUD
  INCBIN "gfx/footprints/snorlax.1bpp" 
+ INCBIN "gfx/footprints/axew.1bpp" ; AXEW
  INCBIN "gfx/footprints/fraxure.1bpp" ; FRAXURE
  INCBIN "gfx/footprints/haxorus.1bpp"
  INCBIN "gfx/footprints/dratini.1bpp" ; DRATINI

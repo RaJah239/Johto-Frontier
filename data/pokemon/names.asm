@@ -286,6 +286,7 @@ PokemonNames::
 	db "Primarina@"
 	db "Exploud@@@"
 	db "Snorlax@@@"
+	db "Axew@@@@@@"
 	db "Fraxure@@@"
 	db "Haxorus@@@"
 	db "Dratini@@@"

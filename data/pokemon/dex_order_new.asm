@@ -284,6 +284,7 @@ NewPokedexOrder:
 	dw PRIMARINA
 	dw EXPLOUD
 	dw SNORLAX
+	dw AXEW
 	dw FRAXURE
 	dw HAXORUS
 	dw DRATINI

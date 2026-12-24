@@ -282,6 +282,7 @@ EvolutionMoves::
    dw NO_MOVE      ; PRIMARINA
    dw NO_MOVE      ; EXPLOUD
    dw NO_MOVE      ; SNORLAX
+   dw NO_MOVE      ; AXEW
    dw NO_MOVE      ; FRAXURE
    dw NO_MOVE      ; HAXORUS
    dw NO_MOVE      ; DRATINI

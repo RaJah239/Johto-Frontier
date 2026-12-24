@@ -282,6 +282,7 @@ BitmasksPointers:
 	dw PrimarinaBitmasks
 	dw ExploudBitmasks
 	dw SnorlaxBitmasks
+	dw AxewBitmasks
 	dw FraxureBitmasks
 	dw HaxorusBitmasks
 	dw DratiniBitmasks
