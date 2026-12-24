@@ -142,6 +142,7 @@ FollowerGraphics:
 	dba Follower_ferroseed
 	dba Follower_ferrothorn
 	dba Follower_heracross
+	dba Follower_budew
 	dba Follower_roselia
 	dba Follower_roserade
 	dba Follower_abra

@@ -146,6 +146,7 @@ PokemonNames::
 	db "Ferroseed@"
 	db "Ferrothorn"
 	db "Heracross@"
+	db "Budew@@@@@"
 	db "Roselia@@@"
 	db "Roserade@@"
 	db "Abra@@@@@@"

@@ -1114,3 +1114,8 @@ SECTION "Pics SneaselH", ROMX
 SneaselHFrontpic:INCBIN "gfx/pokemon/sneasel_h/front.animated.2bpp.lz"
 SneaselHBackpic:      INCBIN "gfx/pokemon/sneasel_h/back.2bpp.lz"
 
+
+SECTION "Pics Budew", ROMX
+BudewFrontpic:INCBIN "gfx/pokemon/budew/front.animated.2bpp.lz"
+BudewBackpic:         INCBIN "gfx/pokemon/budew/back.2bpp.lz"
+

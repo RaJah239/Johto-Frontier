@@ -1,4 +1,4 @@
-	base_species SNEASEL_H ; 236
+	base_species SNEASEL_H ; 237
 
 	db  55,  95,  55, 115,  35,  75 ; 430 BST
 	evs 0, 0, 0, 1, 0, 0

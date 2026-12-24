@@ -143,6 +143,7 @@ PokedexDataPointerTable:
  	dba FerroseedPokedexEntry
  	dba FerrothornPokedexEntry
  	dba HeracrossPokedexEntry
+	dba BudewPokedexEntry
  	dba RoseliaPokedexEntry
  	dba RoseradePokedexEntry
  	dba AbraPokedexEntry

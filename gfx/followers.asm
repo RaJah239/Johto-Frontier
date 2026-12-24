@@ -1093,3 +1093,7 @@ Follower_typhlosion_h:: INCBIN "gfx/followers/typhlosion_h_masked.2bpp.lz"
 SECTION "Follower sneasel_h", ROMX
 Follower_sneasel_h:: INCBIN "gfx/followers/sneasel_h_masked.2bpp.lz"
 
+
+SECTION "Follower budew", ROMX
+Follower_budew:: INCBIN "gfx/followers/budew_masked.2bpp.lz"
+

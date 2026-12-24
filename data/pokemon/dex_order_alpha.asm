@@ -32,6 +32,7 @@ AlphabeticalPokedexOrder:
 	dw BRIONNE
 	dw BRONZONG
 	dw BRONZOR
+	dw BUDEW
 	dw BULBASAUR
 	dw BUNEARY
 	dw CASCOON

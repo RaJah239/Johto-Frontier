@@ -142,6 +142,7 @@ AnimationPointers:
 	dw FerroseedAnimation
 	dw FerrothornAnimation
 	dw HeracrossAnimation
+	dw BudewAnimation
 	dw RoseliaAnimation
 	dw RoseradeAnimation
 	dw AbraAnimation

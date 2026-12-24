@@ -294,6 +294,8 @@ PokemonPicPointers::
  	dba FerrothornBackpic
  	dba HeracrossFrontpic
  	dba HeracrossBackpic
+	dba BudewFrontpic
+	dba BudewBackpic
  	dba RoseliaFrontpic
  	dba RoseliaBackpic
  	dba RoseradeFrontpic

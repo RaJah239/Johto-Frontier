@@ -142,6 +142,7 @@ BitmasksPointers:
 	dw FerroseedBitmasks
 	dw FerrothornBitmasks
 	dw HeracrossBitmasks
+	dw BudewBitmasks
 	dw RoseliaBitmasks
 	dw RoseradeBitmasks
 	dw AbraBitmasks

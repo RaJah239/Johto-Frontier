@@ -152,6 +152,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; FERROSEED
  INCBIN "gfx/footprints/ferrothorn.1bpp"
  INCBIN "gfx/footprints/heracross.1bpp" 
+ INCBIN "gfx/footprints/budew.1bpp" ; BUDEW
  INCBIN "gfx/footprints/roselia.1bpp" ; ROSELIA
  INCBIN "gfx/footprints/roserade.1bpp" ; ROSERADE
  INCBIN "gfx/footprints/abra.1bpp" ; ABRA

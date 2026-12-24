@@ -148,6 +148,7 @@ PokemonCries::
 	mon_cry CRY_MANTINE,     $032,  $080 ; FERROSEED AzureKeys
 	mon_cry CRY_MANTINE,     $184,  $0a0 ; FERROTHORN AzureKeys
 	mon_cry CRY_AMPHAROS,      53,   224 ; HERACROSS
+	mon_cry CRY_BUDEW,  $000,  $0ff ; BUDEW
 	mon_cry CRY_WEEPINBELL,   120,   200 ; ROSELIA
 	mon_cry CRY_WEEPINBELL,    40,   280 ; ROSERADE
 	mon_cry CRY_METAPOD,     192,  129 ; ABRA

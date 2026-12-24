@@ -144,6 +144,7 @@ NewPokedexOrder:
 	dw FERROSEED
 	dw FERROTHORN
 	dw HERACROSS
+	dw BUDEW
 	dw ROSELIA
 	dw ROSERADE
 	dw ABRA

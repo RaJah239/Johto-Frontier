@@ -142,6 +142,7 @@ EvolutionMoves::
    dw NO_MOVE      ; FERROSEED
    dw NO_MOVE      ; FERROTHORN
    dw NO_MOVE      ; HERACROSS
+   dw NO_MOVE      ; BUDEW
    dw NO_MOVE      ; ROSELIA
    dw NO_MOVE      ; ROSERADE
    dw NO_MOVE      ; ABRA

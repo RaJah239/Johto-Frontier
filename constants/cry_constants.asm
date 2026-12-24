@@ -76,4 +76,5 @@
 	const CRY_ROTOM
 	const CRY_SHROOMISH
 	const CRY_BRELOOM
+	const CRY_BUDEW
 DEF NUM_CRIES EQU const_value

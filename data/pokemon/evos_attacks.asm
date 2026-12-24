@@ -1699,3 +1699,14 @@ SneaselHEvosAttacks:
 	learnset 44, GUNK_SHOT
 	learnset 47, CLOSE_COMBAT
 	db 0 ; no more level-up moves
+
+BudewEvosAttacks:
+	evo EVOLVE_HAPPINESS, TR_ANYTIME, ROSELIA
+	db 0 ; no more evolutions
+	learnset 1, ABSORB
+	learnset 4, GROWTH
+	learnset 7, ACID
+	learnset 10, STUN_SPORE
+	learnset 13, MEGA_DRAIN
+	learnset 16, SLEEP_POWDER
+	db 0 ; no more level-up moves

@@ -337,3 +337,11 @@ SneaselHEggMoves:
 	dw COUNTER
 	dw NIGHT_SLASH
 	dw -1 ; end
+
+BudewEggMoves:
+	dw GIGA_DRAIN
+	dw SEED_BOMB
+	dw RAZOR_LEAF
+	dw SLEEP_POWDER
+	dw SPIKES
+	dw -1 ; end
