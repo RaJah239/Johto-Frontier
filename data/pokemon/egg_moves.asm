@@ -416,3 +416,9 @@ RioluEggMoves:
 MareanieEggMoves:
 	dw HAZE
 	dw -1 ; end
+
+SolosisEggMoves:
+	dw ASTONISH
+	dw CONFUSE_RAY
+	dw NIGHT_SHADE
+	dw -1 ; end

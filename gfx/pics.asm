@@ -1244,3 +1244,8 @@ SECTION "Pics Mareanie", ROMX
 MareanieFrontpic:INCBIN "gfx/pokemon/mareanie/front.animated.2bpp.lz"
 MareanieBackpic:      INCBIN "gfx/pokemon/mareanie/back.2bpp.lz"
 
+
+SECTION "Pics Solosis", ROMX
+SolosisFrontpic:INCBIN "gfx/pokemon/solosis/front.animated.2bpp.lz"
+SolosisBackpic:       INCBIN "gfx/pokemon/solosis/back.2bpp.lz"
+

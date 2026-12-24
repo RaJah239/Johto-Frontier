@@ -74,6 +74,7 @@ FramesPointers:
 	dw UrsalunaFrames
 	dw UrsalunaBFrames
 	dw MawileFrames
+	dw SolosisFrames
 	dw RhyhornFrames
 	dw RhydonFrames
 	dw RhyperiorFrames

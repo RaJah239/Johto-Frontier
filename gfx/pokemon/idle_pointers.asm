@@ -74,6 +74,7 @@ AnimationIdlePointers:
 	dw UrsalunaAnimationIdle
 	dw UrsalunaBAnimationIdle
 	dw MawileAnimationIdle
+	dw SolosisAnimationIdle
 	dw RhyhornAnimationIdle
 	dw RhydonAnimationIdle
 	dw RhyperiorAnimationIdle

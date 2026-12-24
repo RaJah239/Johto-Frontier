@@ -2053,3 +2053,22 @@ MareanieEvosAttacks:
 	learnset 37, POISON_JAB
 	learnset 41, KNOCK_OFF
 	db 0 ; no more level-up moves
+
+SolosisEvosAttacks:
+	evo EVOLVE_LEVEL, 32, DUOSION
+	db 0 ; no more evolutions
+	learnset 1, CONFUSION
+	learnset 3, REFLECT
+	learnset 7, ROLLOUT
+	learnset 10, DEFENSE_CURL
+	learnset 14, HIDDEN_POWER
+	learnset 16, LIGHT_SCREEN
+	learnset 19, CHARM
+	learnset 24, RECOVER
+	learnset 25, PSYBEAM
+	learnset 33, PAIN_SPLIT
+	learnset 37, PSYCHIC_M
+	learnset 40, CALM_MIND
+	learnset 46, MIRROR_COAT
+	learnset 48, EXPLOSION
+	db 0 ; no more level-up moves

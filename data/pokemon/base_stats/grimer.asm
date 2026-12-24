@@ -1,4 +1,4 @@
-	base_species GRIMER ; 171
+	base_species GRIMER ; 172
 
 	db  80,  80,  50,  25,  40,  55 ; 330 BST
 	evs  1,   1,   0,   0,   0,   0

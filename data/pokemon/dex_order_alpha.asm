@@ -301,6 +301,7 @@ AlphabeticalPokedexOrder:
 	dw SNORUNT
 	dw SNOVER
 	dw SNUBBULL
+	dw SOLOSIS
 	dw SOLROCK
 	dw SPEAROW
 	dw SPINARAK

@@ -1,4 +1,4 @@
-	base_species SMOOCHUM ; 236
+	base_species SMOOCHUM ; 237
 	;BST: 305
 	db  45,  30,  15,  65,  85,  65 ; 305 BST
 	evs 0,  0,  0,  0,  1,  0

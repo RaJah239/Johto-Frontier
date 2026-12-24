@@ -85,6 +85,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  RED    ; URSALUNA
 	icon_pals BROWN,  RED    ; URSALUNA_B
 	icon_pals GRAY,   BROWN  ; MAWILE
+	icon_pals GREEN,  BLUE   ; SOLOSIS
 	icon_pals GRAY,  RED    ; RHYHORN
 	icon_pals GRAY,   BROWN  ; RHYDON
 	icon_pals BROWN,  RED    ; RHYPERIOR

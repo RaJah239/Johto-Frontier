@@ -84,6 +84,7 @@ Footprints:
  INCBIN "gfx/footprints/ursaluna.1bpp" ; URSALUNA
  INCBIN "gfx/footprints/ursaluna.1bpp" ; URSALUNA_B
  INCBIN "gfx/footprints/mawile.1bpp" ; MAWILE
+ INCBIN "gfx/footprints/solosis.1bpp" ; SOLOSIS
  INCBIN "gfx/footprints/rhyhorn.1bpp" ; RHYHORN
  INCBIN "gfx/footprints/rhydon.1bpp"
  INCBIN "gfx/footprints/rhyperior.1bpp" ; RHYPERIOR

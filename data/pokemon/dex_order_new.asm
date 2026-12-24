@@ -76,6 +76,7 @@ NewPokedexOrder:
 	dw URSALUNA
 	dw URSALUNA_B
 	dw MAWILE
+	dw SOLOSIS
 	dw RHYHORN
 	dw RHYDON
 	dw RHYPERIOR

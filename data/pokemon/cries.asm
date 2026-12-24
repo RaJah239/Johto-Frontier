@@ -80,6 +80,7 @@ PokemonCries::
 	mon_cry CRY_TEDDIURSA,   $58e,  $0c8 ; URSALUNA
 	mon_cry CRY_TEDDIURSA,   $68c,  $0c8 ; URSALUNA_B
 	mon_cry CRY_CLEFAIRY,     -40,   220 ; MAWILE
+	mon_cry CRY_EKANS,  $200,  $090 ; SOLOSIS
 	mon_cry CRY_CHARMANDER,      $000,  $100 ; RHYHORN
 	mon_cry CRY_RHYDON,         0,   256 ; RHYDON
 	mon_cry CRY_RHYDON,      -120,   450 ; RHYPERIOR SourApple

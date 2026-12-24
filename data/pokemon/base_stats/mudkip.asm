@@ -1,4 +1,4 @@
-	base_species MUDKIP ; 226
+	base_species MUDKIP ; 227
 
 	db  50,  70,  50,  40,  50,  50 ; 310 BST
 	evs 0,  1,  0,  0,  0,  0

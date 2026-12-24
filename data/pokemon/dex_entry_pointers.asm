@@ -75,6 +75,7 @@ PokedexDataPointerTable:
  	dba UrsalunaPokedexEntry
  	dba UrsalunaBPokedexEntry
  	dba MawilePokedexEntry
+	dba SolosisPokedexEntry
  	dba RhyhornPokedexEntry
  	dba RhydonPokedexEntry
  	dba RhyperiorPokedexEntry

@@ -74,6 +74,7 @@ FollowerGraphics:
 	dba Follower_ursaluna
 	dba Follower_ursaluna_b
 	dba Follower_mawile
+	dba Follower_solosis
 	dba Follower_rhyhorn
 	dba Follower_rhydon
 	dba Follower_rhyperior

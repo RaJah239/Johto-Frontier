@@ -86,6 +86,7 @@ MiniIconPointers:
 	mini_gfx UrsalunaIcon
 	mini_gfx UrsalunaBIcon
 	mini_gfx MawileIcon
+	mini_gfx SolosisIcon
 	mini_gfx RhyhornMini
 	mini_gfx RhydonMini
 	mini_gfx RhyperiorMini
@@ -450,6 +451,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx TeddiursaMiniMask
 	mini_gfx UrsaringMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

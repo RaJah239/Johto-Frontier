@@ -78,6 +78,7 @@ PokemonNames::
 	db "Ursaluna@@"
 	db "Ursaluna@@"
 	db "Mawile@@@@"
+	db "Solosis@@@"
 	db "Rhyhorn@@@"
 	db "Rhydon@@@@"
 	db "Rhyperior@"

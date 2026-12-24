@@ -74,6 +74,7 @@ EvolutionMoves::
    dw NO_MOVE      ; URSALUNA
    dw NO_MOVE      ; URSALUNA_B
    dw NO_MOVE      ; MAWILE
+   dw NO_MOVE      ; SOLOSIS
    dw NO_MOVE      ; RHYHORN
    dw NO_MOVE      ; RHYDON
    dw NO_MOVE      ; RHYPERIOR

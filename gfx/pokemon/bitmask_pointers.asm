@@ -74,6 +74,7 @@ BitmasksPointers:
 	dw UrsalunaBitmasks
 	dw UrsalunaBBitmasks
 	dw MawileBitmasks
+	dw SolosisBitmasks
 	dw RhyhornBitmasks
 	dw RhydonBitmasks
 	dw RhyperiorBitmasks

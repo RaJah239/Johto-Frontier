@@ -76,6 +76,7 @@ EvosAttacksPointers::
 	dw UrsalunaEvosAttacks
 	dw UrsalunaBEvosAttacks
 	dw MawileEvosAttacks
+	dw SolosisEvosAttacks
 	dw RhyhornEvosAttacks
 	dw RhydonEvosAttacks
 	dw RhyperiorEvosAttacks

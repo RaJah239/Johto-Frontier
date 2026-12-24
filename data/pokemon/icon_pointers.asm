@@ -79,6 +79,7 @@ IconPointers:
 	dw UrsalunaIcon
 	dw UrsalunaBIcon
 	dw MawileIcon
+	dw SolosisIcon
 	dw RhyhornIcon
 	dw RhydonIcon
 	dw RhyperiorIcon

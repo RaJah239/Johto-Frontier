@@ -74,6 +74,7 @@ AnimationPointers:
 	dw UrsalunaAnimation
 	dw UrsalunaBAnimation
 	dw MawileAnimation
+	dw SolosisAnimation
 	dw RhyhornAnimation
 	dw RhydonAnimation
 	dw RhyperiorAnimation

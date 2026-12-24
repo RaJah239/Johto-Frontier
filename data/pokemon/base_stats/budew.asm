@@ -1,4 +1,4 @@
-	base_species BUDEW ; 148
+	base_species BUDEW ; 149
 
 	db  40,  30,  35,  55,  50,  70 ; 280 BST
 	evs 0, 0, 0, 0, 1, 0

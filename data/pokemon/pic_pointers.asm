@@ -158,6 +158,8 @@ PokemonPicPointers::
  	dba UrsalunaBBackpic
  	dba MawileFrontpic
  	dba MawileBackpic
+	dba SolosisFrontpic
+	dba SolosisBackpic
  	dba RhyhornFrontpic
  	dba RhyhornBackpic
  	dba RhydonFrontpic
