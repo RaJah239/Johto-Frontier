@@ -246,6 +246,8 @@ PokemonPicPointers::
  	dba SlowbroBackpic
  	dba SlowkingFrontpic
  	dba SlowkingBackpic
+	dba SlowkingGFrontpic
+	dba SlowkingGBackpic
  	dba ShroomishFrontpic
  	dba ShroomishBackpic
  	dba BreloomFrontpic

@@ -265,6 +265,7 @@ AlphabeticalPokedexOrder:
 	dw SKORUPI
 	dw SLOWBRO
 	dw SLOWKING
+	dw SLOWKING_G
 	dw SLOWPOKE
 	dw SMEARGLE
 	dw SMOOCHUM

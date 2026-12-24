@@ -1,4 +1,4 @@
-	base_species NOWN ; 323
+	base_species NOWN ; 324
 
 	db 115,  64, 121,  64, 115, 121 ; 600 BST
 	evs  2,   1,   3,   1,   2,   3

@@ -123,6 +123,7 @@ IconPointers:
 	dw SlowpokeIcon
 	dw SlowbroIcon
 	dw SlowkingIcon
+	dw SlowkingGIcon
 	dw ShroomishIcon
 	dw BreloomIcon
 	dw TangelaIcon

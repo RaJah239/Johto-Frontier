@@ -1,4 +1,4 @@
-	base_species TANGROWTH ; 122
+	base_species TANGROWTH ; 123
 
 	db 105, 100, 125,  50, 110,  50 ; 540 BST
 	evs 0, 0, 2, 0, 0, 0

@@ -120,6 +120,7 @@ NewPokedexOrder:
 	dw SLOWPOKE
 	dw SLOWBRO
 	dw SLOWKING
+	dw SLOWKING_G
 	dw SHROOMISH
 	dw BRELOOM
 	dw TANGELA

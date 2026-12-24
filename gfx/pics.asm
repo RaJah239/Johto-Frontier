@@ -1089,3 +1089,8 @@ SECTION "Pics PonytaG", ROMX
 PonytaGFrontpic:INCBIN "gfx/pokemon/ponyta_g/front.animated.2bpp.lz"
 PonytaGBackpic:       INCBIN "gfx/pokemon/ponyta_g/back.2bpp.lz"
 
+
+SECTION "Pics SlowkingG", ROMX
+SlowkingGFrontpic:INCBIN "gfx/pokemon/slowking_g/front.animated.2bpp.lz"
+SlowkingGBackpic:     INCBIN "gfx/pokemon/slowking_g/back.2bpp.lz"
+

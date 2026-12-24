@@ -1,4 +1,4 @@
-	base_species VIKAVOLT ; 180
+	base_species VIKAVOLT ; 181
 
 	;   hp  atk  def  spd  sat  sdf ; 500 BST
 	db  77,  70,  90,  43, 145,  75
