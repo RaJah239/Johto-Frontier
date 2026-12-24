@@ -154,6 +154,7 @@
 	const MEGA_PUNCH
 	const MEGAHORN
 	const METAL_CLAW
+	const METAL_SOUND
 	const METEOR_MASH
 	const METRONOME
 	const MILK_DRINK

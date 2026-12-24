@@ -150,6 +150,7 @@ BattleAnimations::
 	dba BattleAnim_MegaPunch
 	dba BattleAnim_Megahorn
 	dba BattleAnim_MetalClaw
+	dba BattleAnim_MetalSound
 	dba BattleAnim_MeteorMash
 	dba BattleAnim_Metronome
 	dba BattleAnim_MilkDrink

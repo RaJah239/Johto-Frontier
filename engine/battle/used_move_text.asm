@@ -162,6 +162,7 @@ MoveTable: ; every move, alphabetically by name
 	dw MEGA_PUNCH    ; Mega Punch
 	dw MEGAHORN      ; Megahorn
 	dw METAL_CLAW    ; Metal Claw
+	dw METAL_SOUND   ; Metal Sound
 	dw METEOR_MASH   ; Meteor Mash
 	dw METRONOME     ; Metronome
 	dw MILK_DRINK    ; Milk Drink

@@ -152,6 +152,7 @@ MoveDescriptions::
 	dw MegaPunchDescription
 	dw MegahornDescription
 	dw MetalClawDescription
+	dw MetalSoundDescription
 	dw MeteorMashDescription
 	dw MetronomeDescription
 	dw MilkDrinkDescription
@@ -1058,3 +1059,7 @@ MegaKickDescription:
 MegaPunchDescription:
 	db   "A powerful punch"
 	line "thrown very hard.@"
+
+MetalSoundDescription:
+	db   "Sharply lowers the"
+	line "foe's Spcl.Def.@"

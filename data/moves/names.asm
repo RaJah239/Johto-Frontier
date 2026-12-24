@@ -148,6 +148,7 @@ MoveNames::
 	li "Mega Punch"
 	li "Megahorn"
 	li "Metal Claw"
+	li "Metal Sound"
 	li "Meteor Mash"
 	li "Metronome"
 	li "Milk Drink"
