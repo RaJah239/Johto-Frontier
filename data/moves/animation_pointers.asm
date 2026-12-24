@@ -196,6 +196,7 @@ BattleAnimations::
 	dba BattleAnim_Reversal
 	dba BattleAnim_Roar
 	dba BattleAnim_RockBlast
+	dba BattleAnim_RockClimb
 	dba BattleAnim_RockSlide
 	dba BattleAnim_RockThrow
 	dba BattleAnim_RockTomb

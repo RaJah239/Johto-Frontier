@@ -194,6 +194,7 @@ MoveNames::
 	li "Reversal"
 	li "Roar"
 	li "Rock Blast"
+	li "Rock Climb"
 	li "Rock Slide"
 	li "Rock Throw"
 	li "Rock Tomb"

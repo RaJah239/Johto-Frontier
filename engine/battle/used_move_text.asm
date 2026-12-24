@@ -208,6 +208,7 @@ MoveTable: ; every move, alphabetically by name
 	dw REVERSAL      ; Reversal
 	dw ROAR          ; Roar
 	dw ROCK_BLAST    ; Rock Blast
+	dw ROCK_CLIMB    ; Rock Climb
 	dw ROCK_SLIDE    ; Rock Slide
 	dw ROCK_THROW    ; Rock Throw
 	dw ROCK_TOMB     ; Rock Tomb

@@ -211,6 +211,7 @@ Moves::
 	move REVERSAL,     EFFECT_FLAIL,               1, FIGHTING,      PHYSICAL, 100, 15,   0
 	move ROAR,         EFFECT_FORCE_SWITCH,        0, NORMAL,        STATUS,   100, 20,   0
 	move ROCK_BLAST,   EFFECT_MULTI_HIT,          30, ROCK,          PHYSICAL,  95, 10,   0
+	move ROCK_CLIMB,   EFFECT_CONFUSE_HIT,        90, NORMAL,        PHYSICAL,  85, 20,  20
 	move ROCK_SLIDE,   EFFECT_FLINCH_HIT,         80, ROCK,          PHYSICAL,  95, 15,  30
 	move ROCK_THROW,   EFFECT_NORMAL_HIT,         50, ROCK,          PHYSICAL, 100, 20,   0
 	move ROCK_TOMB,    EFFECT_SPEED_DOWN_HIT,     60, ROCK,          PHYSICAL, 100, 15, 100

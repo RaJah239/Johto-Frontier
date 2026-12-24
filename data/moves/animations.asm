@@ -6566,3 +6566,46 @@ BattleAnim_Reversal:
 	anim_obj BATTLE_ANIM_OBJ_FORESIGHT, 152, 40, $0
 	anim_wait 24
 	anim_ret
+
+BattleAnim_RockClimb:
+	anim_2gfx BATTLE_ANIM_GFX_ROCKS, BATTLE_ANIM_GFX_HIT
+	anim_call BattleAnim_TargetObj_2Row
+	anim_bgeffect BATTLE_BG_EFFECT_BOUNCE_DOWN, $0, $1, $0
+	anim_wait 8
+.loop
+	anim_obj BATTLE_ANIM_OBJ_ROCK_CLIMB, 56, 112, $5c
+	anim_obj BATTLE_ANIM_OBJ_ROCK_CLIMB, 40, 112, $e8
+	anim_sound 6, 2, SFX_SPARK
+	anim_wait 28
+	anim_loop 2, .loop
+	anim_incbgeffect BATTLE_BG_EFFECT_BOUNCE_DOWN
+	anim_wait 8
+	anim_bgeffect BATTLE_BG_EFFECT_BODY_SLAM, $0, $1, $0
+	anim_wait 16
+	anim_call BattleAnim_ShowMon_0
+	anim_sound 0, 1, SFX_KARATE_CHOP
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 56, $0
+	anim_obj BATTLE_ANIM_OBJ_ROCK_SMASH, 136, 56, $5c
+	anim_obj BATTLE_ANIM_OBJ_ROCK_SMASH, 136, 56, $e8
+	anim_wait 3
+	anim_sound 0, 1, SFX_KARATE_CHOP
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 48, $0
+	anim_obj BATTLE_ANIM_OBJ_ROCK_SMASH, 136, 48, $5c
+	anim_obj BATTLE_ANIM_OBJ_ROCK_SMASH, 136, 48, $e8
+	anim_wait 3
+	anim_sound 0, 1, SFX_KARATE_CHOP
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 40, $0
+	anim_obj BATTLE_ANIM_OBJ_ROCK_SMASH, 136, 40, $5c
+	anim_obj BATTLE_ANIM_OBJ_ROCK_SMASH, 136, 40, $e8
+	anim_wait 3
+	anim_sound 0, 1, SFX_KARATE_CHOP
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 32, $0
+	anim_obj BATTLE_ANIM_OBJ_ROCK_SMASH, 136, 32, $5c
+	anim_obj BATTLE_ANIM_OBJ_ROCK_SMASH, 136, 32, $e8
+	anim_wait 3
+	anim_sound 0, 1, SFX_KARATE_CHOP
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 24, $0
+	anim_obj BATTLE_ANIM_OBJ_ROCK_SMASH, 136, 24, $5c
+	anim_obj BATTLE_ANIM_OBJ_ROCK_SMASH, 136, 24, $e8
+	anim_wait 8
+	anim_ret

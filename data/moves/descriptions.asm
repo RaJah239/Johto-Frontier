@@ -198,6 +198,7 @@ MoveDescriptions::
 	dw ReversalDescription
 	dw RoarDescription
 	dw RockBlastDescription
+	dw RockClimbDescription
 	dw RockSlideDescription
 	dw RockThrowDescription
 	dw RockTombDescription
@@ -458,6 +459,7 @@ BlizzardDescription:
 	line "cause frostbite.@"
 
 DizzyPunchDescription:
+RockClimbDescription:
 SupersonicDescription:
 ConfusionDescription:
 SignalBeamDescription:

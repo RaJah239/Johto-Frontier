@@ -259,6 +259,7 @@
 | Normal   | Recover      | Other    |  ---  | ---  | 10 | Restores 50% of user's max HP                                        |
 | Normal   | Return       | Physical |   --- | 100% | 20 | Power increases with user's happiness                                |
 | Normal   | Roar         | Other    |  ---  | 100% | 20 | Forces target to switch out                                          |
+| Normal   | Rock Climb   | Physical |   90  |  85% | 20 | 20% chance to confuse the target                                     |
 | Normal   | Safeguard    | Other    |  ---  | ---  | 25 | Protects user's party from status conditions                         |
 | Normal   | Scary Face   | Other    |  ---  | 100% | 10 | Sharply lowers target's Speed by 2 stages                            |
 | Normal   | Screech      | Other    |  ---  | 100% | 30 | Sharply lowers target's Defense by 2 stages                          |

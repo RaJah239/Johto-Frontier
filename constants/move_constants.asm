@@ -200,6 +200,7 @@
 	const REVERSAL
 	const ROAR
 	const ROCK_BLAST
+	const ROCK_CLIMB
 	const ROCK_SLIDE
 	const ROCK_THROW
 	const ROCK_TOMB
