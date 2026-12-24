@@ -146,6 +146,7 @@ BattleAnimations::
 	dba BattleAnim_MeanLook
 	dba BattleAnim_Meditate
 	dba BattleAnim_MegaDrain
+	dba BattleAnim_MegaKick
 	dba BattleAnim_Megahorn
 	dba BattleAnim_MetalClaw
 	dba BattleAnim_MeteorMash

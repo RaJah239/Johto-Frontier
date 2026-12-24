@@ -150,6 +150,7 @@
 	const MEAN_LOOK
 	const MEDITATE
 	const MEGA_DRAIN
+	const MEGA_KICK
 	const MEGAHORN
 	const METAL_CLAW
 	const METEOR_MASH

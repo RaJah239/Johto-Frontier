@@ -148,6 +148,7 @@ MoveDescriptions::
 	dw MeanLookDescription
 	dw MeditateDescription
 	dw MegaDrainDescription
+	dw MegaKickDescription
 	dw MegahornDescription
 	dw MetalClawDescription
 	dw MeteorMashDescription
@@ -1048,3 +1049,7 @@ MeditateDescription:
 HowlDescription:
 	db   "Raises the user's"
 	line "Attack.@"
+
+MegaKickDescription:
+	db   "A powerful kicking"
+	line "attack.@"
