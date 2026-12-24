@@ -59,10 +59,10 @@ def test_anim_pointer(game, ids, idle):
 
 def test_frames_pointer(game, ids):
     mem = game.gb.memory
-    # the bank each species' frames were placed in (KantoFrames or JohtoFrames)
+    # the bank each species' frames were placed in (KantoFrames, JohtoFrames or Frames3)
     text = (ROOT / "gfx/pokemon/frame_pointers.asm").read_text(encoding="utf-8")
     labels = [None, *re.findall(r"^\s*dw (\w+)", text, re.M)]
-    assert len({game.symbol(label)[0] for label in labels[1:]}) == 2
+    assert len({game.symbol(label)[0] for label in labels[1:]}) == 3
     for species, index, entry in cases(ids):
         unown = species == ids["UNOWN"]
         bank, table = game.symbol("UnownFramesPointers" if unown else "FramesPointers")

@@ -23,6 +23,7 @@
 ; - FramesPointers (see gfx/pokemon/frame_pointers.asm)
 ; - Kanto Frames (see gfx/pokemon/kanto_frames.asm)
 ; - Johto Frames (see gfx/pokemon/johto_frames.asm)
+; - Frames 3 (see gfx/pokemon/frames_3.asm)
 ; - MonMenuIconPals (see data/pokemon/menu_icon_pals.asm)
 
 	; first 171 pokemon
@@ -199,7 +200,7 @@
 	const MAGMORTAR    ; aa
 	const SABLEYE      ; ab
 
-	; second 169 pokemon
+	; second 112 pokemon
 DEF JOHTO_POKEMON EQU const_value
 	const CHARMANDER   ; ac
 	const CHARMELEON   ; ad
@@ -313,6 +314,9 @@ DEF JOHTO_POKEMON EQU const_value
 	const EXPLOUD      ; 119
 	const SNORLAX      ; 11a
 	const HAXORUS      ; 11b
+
+	; third 57 pokemon
+DEF FRAMES_3_POKEMON EQU const_value
 	const DRATINI      ; 11c
 	const DRAGONAIR    ; 11d
 	const DRAGONITE    ; 11e

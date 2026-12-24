@@ -480,7 +480,7 @@ def main():
     lines, start, end, _ = R.constants_block(files)
     files.set(R.CONSTANTS, "".join(lines[:end] + [f"\tconst {const}{nl}"] + lines[end:]))
     insert_before_line(files, R.ICONS, "EggIcon::", f"{label}Icon::".ljust(17) + f'INCBIN "gfx/icons/{low}.2bpp"{nl}')
-    insert_before_line(files, R.JOHTO_FRAMES, "EggFrames:", f"{label}Frames:".ljust(18) + f'INCLUDE "gfx/pokemon/{low}/frames.asm"{nl}')
+    insert_before_line(files, R.FRAMES_3, "EggFrames:", f"{label}Frames:".ljust(18) + f'INCLUDE "gfx/pokemon/{low}/frames.asm"{nl}')
 
     # move it after the anchor
     appended = old + [const]

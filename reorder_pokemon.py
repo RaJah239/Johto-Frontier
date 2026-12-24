@@ -34,9 +34,11 @@ from pathlib import Path
 # Name the first species of the second and of the third bank.
 ICON_BANK_2_FIRST = "FEEBAS"
 ICON_BANK_3_FIRST = "SNOVER"
-# Pic animation frames fill two ROM banks in species order (KantoFrames, then
-# JohtoFrames). Name the first species of the second bank (JOHTO_POKEMON).
+# Pic animation frames fill three ROM banks in species order (KantoFrames,
+# JohtoFrames, then Frames3). Name the first species of the second bank
+# (JOHTO_POKEMON) and of the third (FRAMES_3_POKEMON).
 FRAMES_BANK_2_FIRST = "CHARMANDER"
+FRAMES_BANK_3_FIRST = "DRATINI"
 # ------------------------------------------------------------------------------
 
 ROOT = Path(__file__).resolve().parent
@@ -45,6 +47,8 @@ CONSTANTS = "constants/pokemon_constants.asm"
 ICONS = "gfx/icons.asm"
 KANTO_FRAMES = "gfx/pokemon/kanto_frames.asm"
 JOHTO_FRAMES = "gfx/pokemon/johto_frames.asm"
+FRAMES_3 = "gfx/pokemon/frames_3.asm"
+FRAME_MARKERS = ("JOHTO_POKEMON", "FRAMES_3_POKEMON")
 ICON_BANK_CODE = "engine/gfx/mon_icons.asm"
 ICON_POINTERS = "data/pokemon/icon_pointers.asm"
 FRAME_POINTERS = "gfx/pokemon/frame_pointers.asm"
@@ -148,7 +152,7 @@ def constants_split(lines):
         if m:
             names.append(m[1])
         elif line.strip() and not line.strip().startswith(";") \
-                and not line.startswith("DEF JOHTO_POKEMON"):
+                and not any(line.startswith(f"DEF {m} ") for m in FRAME_MARKERS):
             raise Abort(f"{CONSTANTS}: unexpected line in the species list: {line.strip()}")
     return lines, start, end, names
 
@@ -160,12 +164,14 @@ def current_order(files):
 def rewrite_constants(files, order):
     lines, start, end, _ = constants_block(files)
     nl = files.nl(CONSTANTS)
-    first = order.index(FRAMES_BANK_2_FIRST)
+    first, third = order.index(FRAMES_BANK_2_FIRST), order.index(FRAMES_BANK_3_FIRST)
+    marks = {first: ("second", third - first, FRAME_MARKERS[0]),
+             third: ("third", len(order) - third, FRAME_MARKERS[1])}
     out = lines[:start + 1]
     for i, name in enumerate(order):
-        if i == first:
-            out += [nl, f"\t; second {len(order) - first} pokemon{nl}",
-                    f"DEF JOHTO_POKEMON EQU const_value{nl}"]
+        if i in marks:
+            which, count, marker = marks[i]
+            out += [nl, f"\t; {which} {count} pokemon{nl}", f"DEF {marker} EQU const_value{nl}"]
         out.append(f"\tconst {name.ljust(12)} ; {i + 1:x}{nl}")
     text = "".join(out + lines[end:])
     text = re.sub(r"(\t; first )\d+( pokemon)", rf"\g<1>{first}\g<2>", text, count=1)
@@ -365,12 +371,14 @@ def rewrite_icons(files, order):
 def rewrite_frames(files, order):
     """Frames go in FramesPointers order (already rewritten), split into the banks."""
     khead, kanto, krest = split_frames(files.lines(KANTO_FRAMES), KANTO_FRAMES, None)
-    jhead, johto, jtail = split_frames(files.lines(JOHTO_FRAMES), JOHTO_FRAMES, "EggFrames")
-    new = by_label(kanto + johto, FRAMES_LINE, frame_labels(files.lines(FRAME_POINTERS)), "frames")
-    a = order.index(FRAMES_BANK_2_FIRST)
+    jhead, johto, jrest = split_frames(files.lines(JOHTO_FRAMES), JOHTO_FRAMES, None)
+    head3, third, tail3 = split_frames(files.lines(FRAMES_3), FRAMES_3, "EggFrames")
+    new = by_label(kanto + johto + third, FRAMES_LINE, frame_labels(files.lines(FRAME_POINTERS)), "frames")
+    a, b = order.index(FRAMES_BANK_2_FIRST), order.index(FRAMES_BANK_3_FIRST)
     count = lambda head, n: re.sub(r"; \d+ mons", f"; {n} mons", "".join(head), count=1)
     files.set(KANTO_FRAMES, count(khead, a) + "".join(new[:a] + krest))
-    files.set(JOHTO_FRAMES, count(jhead, len(new) - a) + "".join(new[a:] + jtail))
+    files.set(JOHTO_FRAMES, count(jhead, b - a) + "".join(new[a:b] + jrest))
+    files.set(FRAMES_3, count(head3, len(new) - b) + "".join(new[b:] + tail3))
 
 
 # ---- bank usage ---------------------------------------------------------------------
@@ -436,11 +444,16 @@ def suggest_frames(frames, egg, pointers):
     total = [0]
     for s in frames:
         total.append(total[-1] + s)
-    n = len(frames)
-    return min((max(pointers + total[a], total[n] - total[a] + egg), a) for a in range(1, n))
+    n, best = len(frames), None
+    for a in range(1, n):
+        for b in range(a + 1, n):
+            worst = max(pointers + total[a], total[b] - total[a], total[n] - total[b] + egg)
+            if best is None or worst < best[0]:
+                best = (worst, a, b)
+    return best
 
 
-def bank_report(files, order, icon_firsts, frames_first):
+def bank_report(files, order, icon_firsts, frames_firsts):
     """(report lines, True if a bank overflows). Firsts are species names."""
     plan = bank_plan(files, order)
     if plan is None:
@@ -449,13 +462,14 @@ def bank_report(files, order, icon_firsts, frames_first):
         return [plan], False
     icons, egg_icon, frames, egg_frames, pointers = plan
     a, b = (order.index(f) for f in icon_firsts)
-    f = order.index(frames_first)
+    f, g = (order.index(n) for n in frames_firsts)
     rows = [
         ('"Mon Icons 1"', 0, a, sum(icons[:a])),
         ('"Mon Icons 2"', a, b, sum(icons[a:b])),
         ('"Mon Icons 3"', b, len(order), sum(icons[b:]) + egg_icon),
         ('"Pic Animations 2" (KantoFrames)', 0, f, pointers + sum(frames[:f])),
-        ('"Pic Animations 3" (JohtoFrames)', f, len(order), sum(frames[f:]) + egg_frames),
+        ('"Pic Animations 3" (JohtoFrames)', f, g, sum(frames[f:g])),
+        ('"Pic Animations 5" (Frames3)', g, len(order), sum(frames[g:]) + egg_frames),
     ]
     out, over = ["Bank usage:"], False
     for section, lo, hi, size in rows:
@@ -465,23 +479,26 @@ def bank_report(files, order, icon_firsts, frames_first):
                    f"${size:04x} of ${BANK_SIZE:04x}{flag}")
     if over:
         worst, a, b = suggest_icons(icons, egg_icon)
-        fworst, f = suggest_frames(frames, egg_frames, pointers)
+        fworst, f, g = suggest_frames(frames, egg_frames, pointers)
         out.append("Split points that fit (set them at the top of reorder_pokemon.py):")
         out.append(f'  ICON_BANK_2_FIRST = "{order[a]}"')
         out.append(f'  ICON_BANK_3_FIRST = "{order[b]}"   (fullest icon bank ${worst:04x})')
-        out.append(f'  FRAMES_BANK_2_FIRST = "{order[f]}"   (fullest frames bank ${fworst:04x})')
+        out.append(f'  FRAMES_BANK_2_FIRST = "{order[f]}"')
+        out.append(f'  FRAMES_BANK_3_FIRST = "{order[g]}"   (fullest frames bank ${fworst:04x})')
         if max(worst, fworst) > BANK_SIZE:
             out.append("  Even these overflow: the data no longer fits in those banks.")
     return out, over
 
 
 def current_splits(files):
-    """The species GetIconBank starts icon banks 2 and 3 at, and JOHTO_POKEMON."""
+    """The species GetIconBank starts icon banks 2 and 3 at, and the first species
+    after JOHTO_POKEMON and FRAMES_3_POKEMON."""
     code = files.get(ICON_BANK_CODE)
     icons = tuple(re.search(rf"sbc HIGH\((\w+)\) ; first species in \"Mon Icons {bank}\"", code)[1]
                   for bank in (2, 3))
-    johto = re.search(r"DEF JOHTO_POKEMON EQU const_value\s*\n\s*const (\w+)", files.get(CONSTANTS))[1]
-    return icons, johto
+    frames = tuple(re.search(rf"DEF {m} EQU const_value\s*\n\s*const (\w+)", files.get(CONSTANTS))[1]
+                   for m in FRAME_MARKERS)
+    return icons, frames
 
 
 # ---- main ------------------------------------------------------------------------------
@@ -508,13 +525,14 @@ def read_order(old):
         raise Abort(f"{ORDER_FILE.name}: " + "; ".join(errors))
     for setting, name in (("ICON_BANK_2_FIRST", ICON_BANK_2_FIRST),
                           ("ICON_BANK_3_FIRST", ICON_BANK_3_FIRST),
-                          ("FRAMES_BANK_2_FIRST", FRAMES_BANK_2_FIRST)):
+                          ("FRAMES_BANK_2_FIRST", FRAMES_BANK_2_FIRST),
+                          ("FRAMES_BANK_3_FIRST", FRAMES_BANK_3_FIRST)):
         if name not in seen:
             raise Abort(f"{setting} = {name!r} is not a species")
     if not 0 < order.index(ICON_BANK_2_FIRST) < order.index(ICON_BANK_3_FIRST):
         raise Abort("ICON_BANK_2_FIRST must come after species #1 and before ICON_BANK_3_FIRST")
-    if order.index(FRAMES_BANK_2_FIRST) == 0:
-        raise Abort("FRAMES_BANK_2_FIRST cannot be species #1")
+    if not 0 < order.index(FRAMES_BANK_2_FIRST) < order.index(FRAMES_BANK_3_FIRST):
+        raise Abort("FRAMES_BANK_2_FIRST must come after species #1 and before FRAMES_BANK_3_FIRST")
     return order
 
 
@@ -573,7 +591,8 @@ def main():
     print(f"{len(changed)} files would change:" if args.dry_run else f"{len(changed)} files changed:")
     for path in sorted(changed):
         print(f"  {path}")
-    report, over = bank_report(files, order, (ICON_BANK_2_FIRST, ICON_BANK_3_FIRST), FRAMES_BANK_2_FIRST)
+    report, over = bank_report(files, order, (ICON_BANK_2_FIRST, ICON_BANK_3_FIRST),
+                               (FRAMES_BANK_2_FIRST, FRAMES_BANK_3_FIRST))
     print("\n".join(report))
 
     if args.dry_run:

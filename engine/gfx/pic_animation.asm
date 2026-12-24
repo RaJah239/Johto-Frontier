@@ -987,15 +987,22 @@ GetMonFramesPointer:
 	ld hl, UnownFramesPointers
 	jr z, .got_frames
 	ld a, [wPokeAnimSpecies]
-	call GetPokemonIndexFromID ; carry if before JOHTO_POKEMON
-	ld a, l
+	call GetPokemonIndexFromID
+	lb bc, BANK(FramesPointers), BANK(KantoFrames)
+	ld a, l ; carry if before JOHTO_POKEMON
 	sub LOW(JOHTO_POKEMON)
 	ld a, h
 	sbc HIGH(JOHTO_POKEMON)
-	lb bc, BANK(FramesPointers), BANK(KantoFrames)
-	ld hl, FramesPointers
-	jr c, .got_frames
+	jr c, .got_frames_bank
 	ld c, BANK(JohtoFrames)
+	ld a, l ; carry if before FRAMES_3_POKEMON
+	sub LOW(FRAMES_3_POKEMON)
+	ld a, h
+	sbc HIGH(FRAMES_3_POKEMON)
+	jr c, .got_frames_bank
+	ld c, BANK(Frames3)
+.got_frames_bank
+	ld hl, FramesPointers
 .got_frames
 	ld a, c
 	ld [wPokeAnimFramesBank], a

@@ -458,6 +458,10 @@ SECTION "Pic Animations 3", ROMX
 INCLUDE "gfx/pokemon/johto_frames.asm"
 
 
+SECTION "Pic Animations 5", ROMX
+INCLUDE "gfx/pokemon/frames_3.asm"
+
+
 SECTION "Unown Animations", ROMX
 INCLUDE "gfx/pokemon/unown_frame_pointers.asm"
 INCLUDE "gfx/pokemon/unown_frames.asm"
