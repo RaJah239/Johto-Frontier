@@ -6255,3 +6255,28 @@ BattleAnim_Glare:
 	anim_call BattleAnimSub_EyeBeams
 	anim_wait 16
 	anim_ret
+
+BattleAnim_BlueFlare:
+	anim_1gfx BATTLE_ANIM_GFX_FIRE
+	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_BGPALS_INVERTED, $0, $4, $0
+.loop
+	anim_sound 6, 2, SFX_EMBER
+	anim_obj BATTLE_ANIM_OBJ_BLUE_FLARE_1, 64, 88, $63
+	anim_wait 2
+	anim_sound 6, 2, SFX_EMBER
+	anim_obj BATTLE_ANIM_OBJ_BLUE_FLARE_1, 64, 80, $64
+	anim_wait 2
+	anim_sound 6, 2, SFX_EMBER
+	anim_obj BATTLE_ANIM_OBJ_BLUE_FLARE_1, 64, 96, $63
+	anim_wait 2
+	anim_loop 3, .loop
+	anim_wait 116
+	anim_clearobjs
+	anim_sound 0, 1, SFX_EMBER
+	anim_obj BATTLE_ANIM_OBJ_BLUE_FLARE_2, 136, 56, $1
+	anim_obj BATTLE_ANIM_OBJ_BLUE_FLARE_2, 136, 56, $2
+	anim_obj BATTLE_ANIM_OBJ_BLUE_FLARE_2, 136, 56, $3
+	anim_obj BATTLE_ANIM_OBJ_BLUE_FLARE_2, 136, 56, $4
+	anim_obj BATTLE_ANIM_OBJ_BLUE_FLARE_2, 136, 56, $5
+	anim_wait 64
+	anim_ret

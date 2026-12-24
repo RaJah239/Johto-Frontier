@@ -27,6 +27,7 @@
 	const BITE
 	const BLAZE_KICK
 	const BLIZZARD
+	const BLUE_FLARE
 	const BODY_PRESS
 	const BODY_SLAM
 	const BOOMBURST

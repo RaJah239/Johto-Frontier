@@ -21,6 +21,7 @@ MoveNames::
 	li "Bite"
 	li "Blaze Kick"
 	li "Blizzard"
+	li "Blue Flare"
 	li "Body Press"
 	li "Body Slam"
 	li "Boomburst"

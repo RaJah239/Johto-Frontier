@@ -35,6 +35,7 @@ MoveTable: ; every move, alphabetically by name
 	dw BITE          ; Bite
 	dw BLAZE_KICK    ; Blaze Kick
 	dw BLIZZARD      ; Blizzard
+	dw BLUE_FLARE    ; Blue Flare
 	dw BODY_PRESS    ; Body Press
 	dw BODY_SLAM     ; Body Slam
 	dw BOOMBURST     ; Boomburst

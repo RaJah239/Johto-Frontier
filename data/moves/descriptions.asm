@@ -25,6 +25,7 @@ MoveDescriptions::
 	dw BiteDescription
 	dw BlazeKickDescription
 	dw BlizzardDescription
+	dw BlueFlareDescription
 	dw BodyPressDescription
 	dw BodySlamDescription
 	dw BoomburstDescription
@@ -1022,3 +1023,7 @@ AquaTailDescription:
 BlazeKickDescription:
 	db   "High critical hit"
 	line "ratio. May burn.@"
+
+BlueFlareDescription:
+	db   "Blue flame which"
+	line "may burn the foe.@"

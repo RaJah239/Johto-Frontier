@@ -38,6 +38,7 @@ Moves::
 	move BITE,         EFFECT_FLINCH_HIT,         60, DARK,          PHYSICAL, 100, 25,  30
 	move BLAZE_KICK,   EFFECT_BURN_HIT,           85, FIRE,          PHYSICAL,  90, 10,  10
 	move BLIZZARD,     EFFECT_BLIZZARD,          120, ICE,           SPECIAL,   70, 10,  30
+	move BLUE_FLARE,   EFFECT_BURN_HIT,          120, FIRE,          SPECIAL,   85,  5,  20
 	move BODY_PRESS,   EFFECT_BODY_PRESS,         80, FIGHTING,      PHYSICAL, 100, 10,   0
 	move BODY_SLAM,    EFFECT_PARALYZE_HIT,       85, NORMAL,        PHYSICAL, 100, 15,  30
 	move BOOMBURST,    EFFECT_NORMAL_HIT,        140, NORMAL,        SPECIAL,  100, 10,   0

@@ -23,6 +23,7 @@ BattleAnimations::
 	dba BattleAnim_Bite
 	dba BattleAnim_BlazeKick
 	dba BattleAnim_Blizzard
+	dba BattleAnim_BlueFlare
 	dba BattleAnim_BodyPress
 	dba BattleAnim_BodySlam
 	dba BattleAnim_Boomburst
