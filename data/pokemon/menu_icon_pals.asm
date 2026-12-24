@@ -78,6 +78,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   YELLOW ; POLIWHIRL
 	icon_pals BLUE,   GRAY   ; POLIWRATH
 	icon_pals BLUE,   YELLOW ; POLITOED
+	icon_pals GREEN,  BLUE   ; LUDICOLO
 	icon_pals BLUE,   PINK   ; DRILBUR
 	icon_pals GRAY,   RED    ; EXCADRILL
 	icon_pals RED,    BLUE   ; ORTHWORM

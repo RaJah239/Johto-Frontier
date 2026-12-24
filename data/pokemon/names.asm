@@ -71,6 +71,7 @@ PokemonNames::
 	db "Poliwhirl@"
 	db "Poliwrath@"
 	db "Politoed@@"
+	db "LUDICOLO@@"
 	db "Drilbur@@@"
 	db "Excadrill@"
 	db "Orthworm@@"

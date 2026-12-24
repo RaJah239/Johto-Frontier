@@ -77,6 +77,7 @@ Footprints:
  INCBIN "gfx/footprints/poliwhirl.1bpp" ; POLIWHIRL
  INCBIN "gfx/footprints/poliwrath.1bpp" ; POLIWRATH
  INCBIN "gfx/footprints/politoed.1bpp" ; POLITOED
+ INCBIN "gfx/footprints/ludicolo.1bpp" ; LUDICOLO
  INCBIN "gfx/footprints/drilbur.1bpp"
  INCBIN "gfx/footprints/excadrill.1bpp"
  INCBIN "gfx/footprints/orthworm.1bpp" ; ORTHWORM

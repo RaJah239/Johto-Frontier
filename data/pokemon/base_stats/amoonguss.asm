@@ -1,4 +1,4 @@
-	base_species AMOONGUSS ; 131
+	base_species AMOONGUSS ; 132
 
 	;   hp  atk  def  spd  sat  sdf ; 464 BST
 	db 114,  85,  70,  30,  85,  80

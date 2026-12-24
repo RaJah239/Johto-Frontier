@@ -1,4 +1,4 @@
-	base_species GYARADOS ; 99
+	base_species GYARADOS ; 100
 
 	db  95, 125,  79,  81,  60, 100 ; 540 BST
 	evs  2,   3,   1,   1,   1,   2

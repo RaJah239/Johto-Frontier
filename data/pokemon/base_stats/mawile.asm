@@ -1,4 +1,4 @@
-	base_species MAWILE ; 75
+	base_species MAWILE ; 76
 
 	;   hp  atk  def  spd  sat  sdf ; 380 BST
 	db  50,  85,  85,  50,  55,  55

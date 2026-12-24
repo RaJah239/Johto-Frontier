@@ -2165,3 +2165,12 @@ AzurillEvosAttacks:
 	learnset 10, CHARM
 	learnset 13, BUBBLEBEAM
 	db 0 ; no more level-up moves
+
+LudicoloEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, BUBBLEBEAM
+	learnset 1, MEGA_DRAIN
+	learnset 1, FLAIL
+	learnset 1, RAIN_DANCE
+	learnset 50, ZEN_HEADBUTT
+	db 0 ; no more level-up moves

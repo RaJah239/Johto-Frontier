@@ -67,6 +67,7 @@ AnimationIdlePointers:
 	dw PoliwhirlAnimationIdle
 	dw PoliwrathAnimationIdle
 	dw PolitoedAnimationIdle
+	dw LudicoloAnimationIdle
 	dw DrilburAnimationIdle
 	dw ExcadrillAnimationIdle
 	dw OrthwormAnimationIdle

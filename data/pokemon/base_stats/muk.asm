@@ -1,4 +1,4 @@
-	base_species MUK ; 174
+	base_species MUK ; 175
 
 	db 105, 110,  75,  50,  65, 100 ; 505 BST
 	evs  2,   2,   1,   0,   1,   2

@@ -1284,3 +1284,8 @@ SECTION "Pics Azurill", ROMX
 AzurillFrontpic:INCBIN "gfx/pokemon/azurill/front.animated.2bpp.lz"
 AzurillBackpic:       INCBIN "gfx/pokemon/azurill/back.2bpp.lz"
 
+
+SECTION "Pics Ludicolo", ROMX
+LudicoloFrontpic:INCBIN "gfx/pokemon/ludicolo/front.animated.2bpp.lz"
+LudicoloBackpic:      INCBIN "gfx/pokemon/ludicolo/back.2bpp.lz"
+

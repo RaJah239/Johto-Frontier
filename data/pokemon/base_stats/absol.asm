@@ -1,4 +1,4 @@
-	base_species ABSOL ; 337
+	base_species ABSOL ; 338
 
 	db  65, 154,  60, 151,  75,  60 ; 565 BST
 	evs  1,   3,   1,   3,   1,   1

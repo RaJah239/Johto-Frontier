@@ -180,6 +180,7 @@ AlphabeticalPokedexOrder:
 	dw LITWICK
 	dw LOPUNNY
 	dw LUCARIO
+	dw LUDICOLO
 	dw LUGIA
 	dw LUNATONE
 	dw MACHAMP
