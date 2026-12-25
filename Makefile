@@ -92,11 +92,13 @@ test: johtofrontier.gbc johtofrontier_debug.gbc
 	$(TEST_PYTHON) -m pytest -q -n $(TEST_JOBS) --dist loadfile tests/emulator
 
 # the battle engine's tests: run after battle engine edits instead of make test
+# (loadgroup: each file on one worker, but test_battle.py spread over all of
+# them; tests/emulator/conftest.py)
 BATTLE_TESTS = test_engine_audit test_battle_fixes test_battle test_battle_audit test_hit_cues test_ultimate
 
 test-battle: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py
-	$(TEST_PYTHON) -m pytest -q -n $(TEST_JOBS) --dist loadfile $(BATTLE_TESTS:%=tests/emulator/%.py)
+	$(TEST_PYTHON) -m pytest -q -n $(TEST_JOBS) --dist loadgroup $(BATTLE_TESTS:%=tests/emulator/%.py)
 
 test-regression: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py

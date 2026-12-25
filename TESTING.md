@@ -48,7 +48,10 @@ in parallel, the same way as `make test` (`TEST_JOBS` works the same):
 test for each battle fix), `test_battle.py` (real battles and whole turns),
 `test_battle_audit.py` (the engine's rules against the AI's copies),
 `test_hit_cues.py` and `test_ultimate.py`. The list is `BATTLE_TESTS` in the Makefile.
-About 21 minutes (1315 tests): one file runs on one worker, so `test_battle.py` sets the time.
+About 11 minutes on 4 cores (1315 tests). It runs with `--dist loadgroup`: each file
+stays on one worker, except `test_battle.py`, whose tests are spread over all of them
+(about 21 minutes on one worker). `SPLIT` in `tests/emulator/conftest.py` lists the
+files spread this way; their tests must not depend on each other.
 
 `make test` also runs `test_16bit_tables.py`, which covers the 16-bit species and move
 index tables (`docs/16bit_upgrade_plan.md`). It checks the identity-mode home routines,
