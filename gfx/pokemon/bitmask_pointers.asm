@@ -228,6 +228,7 @@ BitmasksPointers:
 	dw MagnemiteBitmasks
 	dw MagnetonBitmasks
 	dw MagnezoneBitmasks
+	dw TynamoBitmasks
 	dw EelektrikBitmasks
 	dw EelektrossBitmasks
 	dw ShuckleBitmasks

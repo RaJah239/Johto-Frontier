@@ -362,6 +362,7 @@ AlphabeticalPokedexOrder:
 	dw TOXICROAK
 	dw TRAPINCH
 	dw TREECKO
+	dw TYNAMO
 	dw TYPHLOSION
 	dw TYPHLOSION_H
 	dw TYRANITAR

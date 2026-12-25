@@ -1424,3 +1424,8 @@ SECTION "Pics Eelektrik", ROMX
 EelektrikFrontpic:INCBIN "gfx/pokemon/eelektrik/front.animated.2bpp.lz"
 EelektrikBackpic:     INCBIN "gfx/pokemon/eelektrik/back.2bpp.lz"
 
+
+SECTION "Pics Tynamo", ROMX
+TynamoFrontpic:INCBIN "gfx/pokemon/tynamo/front.animated.2bpp.lz"
+TynamoBackpic:        INCBIN "gfx/pokemon/tynamo/back.2bpp.lz"
+

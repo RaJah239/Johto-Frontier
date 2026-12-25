@@ -466,6 +466,8 @@ PokemonPicPointers::
  	dba MagnetonBackpic
  	dba MagnezoneFrontpic
  	dba MagnezoneBackpic
+	dba TynamoFrontpic
+	dba TynamoBackpic
 	dba EelektrikFrontpic
 	dba EelektrikBackpic
  	dba EelektrossFrontpic

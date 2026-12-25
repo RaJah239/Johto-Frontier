@@ -228,6 +228,7 @@ FollowerGraphics:
 	dba Follower_magnemite
 	dba Follower_magneton
 	dba Follower_magnezone
+	dba Follower_tynamo
 	dba Follower_eelektrik
 	dba Follower_eelektross
 	dba Follower_shuckle

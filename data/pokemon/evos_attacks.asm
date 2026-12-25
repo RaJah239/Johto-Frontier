@@ -2573,3 +2573,11 @@ EelektrikEvosAttacks:
 	learnset 44, CRUNCH
 	learnset 49, THUNDERBOLT
 	db 0 ; no more level-up moves
+
+TynamoEvosAttacks:
+	evo EVOLVE_LEVEL, 39, EELEKTRIK
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, THUNDER_WAVE
+	learnset 1, SPARK
+	db 0 ; no more level-up moves

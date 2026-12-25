@@ -238,6 +238,7 @@ Footprints:
  INCBIN "gfx/footprints/magnemite.1bpp" ; MAGNEMITE
  INCBIN "gfx/footprints/magneton.1bpp" 
  INCBIN "gfx/footprints/magneton.1bpp" ; MAGNEZONE
+ INCBIN "gfx/footprints/tynamo.1bpp" ; TYNAMO
  INCBIN "gfx/footprints/eelektrik.1bpp" ; EELEKTRIK
  INCBIN "gfx/footprints/eelektross.1bpp" ; EELEKTROSS
  INCBIN "gfx/footprints/shuckle.1bpp"

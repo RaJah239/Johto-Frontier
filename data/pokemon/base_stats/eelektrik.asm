@@ -1,4 +1,4 @@
-	base_species EELEKTRIK ; 229
+	base_species EELEKTRIK ; 230
 
 	db  65,  85,  70,  40,  75,  70 ; 405 BST
 	evs 0, 2, 0, 0, 0, 0

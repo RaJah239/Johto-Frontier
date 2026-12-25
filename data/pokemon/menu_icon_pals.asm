@@ -239,6 +239,7 @@ MonMenuIconPals:
 	icon_pals GRAY,   BROWN  ; MAGNEMITE
 	icon_pals GRAY,   GRAY   ; MAGNETON
 	icon_pals BLUE,   GRAY   ; MAGNEZONE
+	icon_pals BLUE,   YELLOW ; TYNAMO
 	icon_pals BLUE,   GREEN  ; EELEKTRIK
 	icon_pals BROWN,  GRAY   ; EELEKTROSS
 	icon_pals RED,    BLUE   ; SHUCKLE

@@ -230,6 +230,7 @@ EvosAttacksPointers::
 	dw MagnemiteEvosAttacks
 	dw MagnetonEvosAttacks
 	dw MagnezoneEvosAttacks
+	dw TynamoEvosAttacks
 	dw EelektrikEvosAttacks
 	dw EelektrossEvosAttacks
 	dw ShuckleEvosAttacks

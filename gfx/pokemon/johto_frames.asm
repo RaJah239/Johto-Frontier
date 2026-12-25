@@ -1,6 +1,6 @@
 JohtoFrames: ; used only for BANK(JohtoFrames)
 
-; 135 mons
+; 136 mons
 SlowpokeFrames:   INCLUDE "gfx/pokemon/slowpoke/frames.asm"
 SlowbroFrames:    INCLUDE "gfx/pokemon/slowbro/frames.asm"
 SlowkingFrames:   INCLUDE "gfx/pokemon/slowking/frames.asm"
@@ -86,6 +86,7 @@ DusknoirFrames:   INCLUDE "gfx/pokemon/dusknoir/frames.asm"
 MagnemiteFrames:  INCLUDE "gfx/pokemon/magnemite/frames.asm"
 MagnetonFrames:   INCLUDE "gfx/pokemon/magneton/frames.asm"
 MagnezoneFrames:  INCLUDE "gfx/pokemon/magnezone/frames.asm"
+TynamoFrames:     INCLUDE "gfx/pokemon/tynamo/frames.asm"
 EelektrikFrames:  INCLUDE "gfx/pokemon/eelektrik/frames.asm"
 EelektrossFrames: INCLUDE "gfx/pokemon/eelektross/frames.asm"
 ShuckleFrames:    INCLUDE "gfx/pokemon/shuckle/frames.asm"

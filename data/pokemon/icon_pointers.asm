@@ -233,6 +233,7 @@ IconPointers:
 	dw MagnemiteIcon
 	dw MagnetonIcon
 	dw MagnezoneIcon
+	dw TynamoIcon
 	dw EelektrikIcon
 	dw EelektrossIcon
 	dw ShuckleIcon
