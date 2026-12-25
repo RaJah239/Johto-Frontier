@@ -104,6 +104,7 @@ StartMenu::
 	dw .ExitMenuRunScript
 	dw .ReturnEnd
 	dw .ReturnRedraw
+	dw .RunScript
 
 .Exit:
 	ldh a, [hOAMUpdate]
@@ -121,6 +122,7 @@ StartMenu::
 
 .ExitMenuRunScript:
 	call .ExitMenuRestore
+.RunScript:
 	ld a, HMENURETURN_SCRIPT
 	ldh [hMenuReturn], a
 	ret
@@ -1366,23 +1368,38 @@ StartMenu_Pokegear:
 
 .used_call
 	; a PPS Call queued a script
-	call ExitAllMenus
-	ld a, 4
-	ret
+	jr StartMenu_ExitToMapForScript
 
 StartMenu_Pack:
 	call StartMenu_FadeToMenu
 	call Pack
 	ld a, [wPackUsedItem]
 	and a
-	jr nz, .used_item
+	jr nz, StartMenu_ExitToMapForScript
 	call CloseSubmenu
 	ld a, 0
 	ret
 
-.used_item
-	call ExitAllMenus
-	ld a, 4
+StartMenu_ExitToMapForScript:
+; A submenu queued a script (an item used, a PPS Call): close it and the start
+; menu under it together, so the map fades straight in. ExitAllMenus would fade
+; the start menu in first, its day/time box redrawn, only for the script to
+; drop it a moment later.
+	call Call_ExitMenu ; the submenu's backup: the start menu's screen
+	; the reload below gives the map its own palettes back: there is nothing
+	; borrowed to return, and FinishExitMenu must not redraw the start menu's box
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wStartMenuTextPaletteSaved)
+	ldh [rSVBK], a
+	xor a
+	ld [wStartMenuTextPaletteSaved], a
+	assert BANK(wStartMenuTrackerPalette) == BANK(wStartMenuTextPaletteSaved)
+	ld [wStartMenuTrackerPalette], a
+	pop af
+	ldh [rSVBK], a
+	call CloseSubmenu ; the start menu's backup: the map
+	ld a, 7 ; StartMenu.RunScript
 	ret
 
 StartMenu_Pokemon:
