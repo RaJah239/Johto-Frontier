@@ -96,7 +96,7 @@
 	const SILVERPOWDER ; 58
 	const BLU_APRICORN ; 59
 	const KINGDRA_CALL ; a2
-	const AMULET_COIN  ; 5b
+	const ITEM_5B      ; 5b: placeholder
 	const YLW_APRICORN ; 5c
 	const GRN_APRICORN ; 5d
 	const CLEANSE_TAG  ; 5e

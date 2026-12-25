@@ -104,7 +104,7 @@ ItemEffects:
 	dw NoEffect            ; SILVERPOWDER
 	dw NoEffect            ; BLU_APRICORN
 	dw KingdraCallEffect   ; KINGDRA_CALL
-	dw NoEffect            ; AMULET_COIN
+	dw NoEffect            ; ITEM_5B
 	dw NoEffect            ; YLW_APRICORN
 	dw NoEffect            ; GRN_APRICORN
 	dw NoEffect            ; CLEANSE_TAG

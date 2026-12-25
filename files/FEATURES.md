@@ -68,6 +68,7 @@
 - With the Tree Shaker mod equipped, every Headbutt tree in a tree area holds a Pokémon (70% without it)
 - Every smashable rock in a rock area holds a Pokémon 70% of the time, from a set matching its area
 - With the Rock Breaker mod equipped, every smashable rock in a rock area holds a Pokémon (70% without it)
+- With the Amulet Coin mod equipped, money won in battle is doubled, Pay Day's coins too (Goldenrod Dept. Store B1F)
 - Allow fishing while surfing
 - Headbutting trees, smashing rocks and fishing may yield items if a Pokémon is encountered or not
 - Slot Machines payout adjusted
@@ -278,7 +279,6 @@ Shiny Pokémon — especially stationary: A mon's shininess comes from its shiny
 - While Pokemon are asleep, all moves can't miss and moves' accuracy displays this
 - Reduced happiness required for Pokémon that evolve via happiness
 - Life Orb still reduces HP with Pokémon that has Magic Guard ability
-- Amulet Coin doubles earnings regardless of Pokémon equipping it
 
 
 ## Battle Factory

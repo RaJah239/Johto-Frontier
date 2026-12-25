@@ -91,7 +91,7 @@ ItemDescriptions:
 	dw SilverPowderDesc
 	dw BluApricornDesc
 	dw KingdraCallDesc
-	dw AmuletCoinDesc
+	dw Item5BDesc
 	dw YlwApricornDesc
 	dw GrnApricornDesc
 	dw CleanseTagDesc
@@ -634,10 +634,6 @@ KingdraCallDesc:
 	db "Calls a KINGDRA to"
 	next "cross whirlpools.@"
 
-AmuletCoinDesc:
-	db   "Doubles monetary"
-	next "earnings.@"
-
 YlwApricornDesc:
 	db   "A yellow APRICORN.@"
 
@@ -1034,6 +1030,7 @@ GauntletBallDesc:
 
 Item43Desc:
 Item45Desc:
+Item5BDesc:
 Item6ADesc:
 Item88Desc:
 ItemB9Desc:

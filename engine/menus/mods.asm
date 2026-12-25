@@ -1222,6 +1222,7 @@ ModNames:
 	li "Dex Lock"
 	li "Tree Shaker"
 	li "Rock Breaker"
+	li "Amulet Coin"
 	assert_list_length NUM_MODS
 
 ModDescriptions:
@@ -1250,6 +1251,8 @@ ModDescriptions:
 	next "all hold #mon.@"
 	db   "Smashed rocks"
 	next "all hold #mon.@"
+	db   "Doubles the money"
+	next "won in battle.@"
 
 ModConflicts:
 ; MOD_* order: the mod unequipped when this one is equipped (-1: none)
@@ -1265,6 +1268,7 @@ ModConflicts:
 	db -1           ; MOD_DEX_LOCK
 	db -1           ; MOD_TREE_SHAKER
 	db -1           ; MOD_ROCK_BREAKER
+	db -1           ; MOD_AMULET_COIN
 	assert @ - ModConflicts == NUM_MODS
 
 ModsLabelGFX:

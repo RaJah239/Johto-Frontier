@@ -1865,8 +1865,8 @@ WinTrainerBattle:
 	rr [hl]
 
 .full_reward
-	ld a, [wAmuletCoin]
-	and a
+	ld a, MOD_AMULET_COIN
+	newfarcall CheckMod
 	call nz, .DoubleReward
 	call .CheckMaxedOutMomMoney
 	push af
@@ -1939,6 +1939,9 @@ WinTrainerBattle:
 
 .DoubleReward:
 	ld hl, wBattleReward + 2
+	; fallthrough
+.DoubleMoney:
+; double the 3-byte amount ending at hl, capped at $ffffff
 	sla [hl]
 	dec hl
 	rl [hl]
@@ -1968,29 +1971,17 @@ WinTrainerBattle:
 	ret
 
 CheckPayDay::
-; After a won battle, pick up the coins Pay Day scattered (doubled by an
-; Amulet Coin, as the reward is).
+; After a won battle, pick up the coins Pay Day scattered (doubled by the
+; Amulet Coin mod, as the reward is).
 	ld hl, wPayDayMoney
 	ld a, [hli]
 	or [hl]
 	inc hl
 	or [hl]
 	ret z
-	ld a, [wAmuletCoin]
-	and a
-	jr z, .got_money
-	ld hl, wPayDayMoney + 2
-	sla [hl]
-	dec hl
-	rl [hl]
-	dec hl
-	rl [hl]
-	jr nc, .got_money
-	ld a, $ff
-	ld [hli], a
-	ld [hli], a
-	ld [hl], a
-.got_money
+	ld a, MOD_AMULET_COIN
+	newfarcall CheckMod
+	call nz, WinTrainerBattle.DoubleMoney ; hl = wPayDayMoney + 2
 	ld hl, wPayDayMoney + 2
 	ld de, wMoney + 2
 	call AddBattleMoneyToAccount
@@ -3545,7 +3536,6 @@ SendOutPlayerMon:
 	ld [wLastPlayerCounterMove], a
 	ld [wLastEnemyCounterMove], a
 	ld [wLastPlayerMove], a
-	farcall CheckAmuletCoin
 	call FinishBattleAnim
 	xor a
 	ld [wEnemyWrapCount], a

@@ -143,7 +143,7 @@ DEF MAIL_STRUCT_LENGTH    EQU $2f ; mailmsg struct
 	const HELD_CRITICAL_UP
 	const HELD_QUICK_CLAW
 	const HELD_FLINCH
-	const HELD_AMULET_COIN
+	const_skip
 	const HELD_BRIGHTPOWDER
 	const HELD_ASSAULT_VEST
 	const HELD_FOCUS_BAND

@@ -23,4 +23,5 @@ ModIcons:
 	mod_icon DexLockModIcon,     28, 24, 14,  26, 06, 08 ; MOD_DEX_LOCK
 	mod_icon TreeShakerModIcon,  12, 26, 08,  20, 12, 04 ; MOD_TREE_SHAKER
 	mod_icon RockBreakerModIcon, 22, 20, 16,  12, 10, 08 ; MOD_ROCK_BREAKER
+	mod_icon AmuletCoinModIcon,  31, 30, 06,  30, 22, 06 ; MOD_AMULET_COIN
 	assert_table_length NUM_MODS

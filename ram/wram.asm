@@ -589,11 +589,9 @@ wBattleEnded:: db
 wWildMonMoves:: ds NUM_MOVES
 wWildMonPP:: ds NUM_MOVES
 
-wAmuletCoin:: db
-
 wSomeoneIsRampaging:: db
 
-	ds 2
+	ds 3
 
 wBattleEnd::
 

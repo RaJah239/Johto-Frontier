@@ -226,7 +226,8 @@ def test_pay_day_money_is_picked_up_after_winning(town_state, amulet):
         begin(game, town_state, moves=("PAY_DAY",))
         game.write("wPlayerAccLevel", bytes((13,)))  # it can't miss
         game.write("wEnemyMonHP", b"\x00\x01")  # it KOs
-        game.write("wAmuletCoin", bytes((amulet,)))  # (set at the send-out)
+        MOD_AMULET_COIN = 12
+        game.write("wModSlots", bytes((0, MOD_AMULET_COIN + 1 if amulet else 0, 0, 0)))
         money = int.from_bytes(game.read("wMoney", 3), "big")
         coins = 2 * game.read("wBattleMonLevel")[0]
         game.press("a", MENU_PRESS_FRAMES, 30)  # Fight

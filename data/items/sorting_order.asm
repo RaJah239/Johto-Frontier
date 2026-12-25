@@ -148,10 +148,9 @@ ItemNameOrder:
 
 
 ; NEXT POCKET
-; Battle Pocket - 58 total
+; Battle Pocket - 57 total
 
 ; Battle related Held Items
-	db AMULET_COIN
 	db ASSAULT_VEST
 	db BERRY_JUICE
 	db BLACKBELT_I
@@ -279,6 +278,7 @@ ItemNameOrder:
 ; Placeholders
 	db ITEM_43
 	db ITEM_45
+	db ITEM_5B
 	db ITEM_6A
 	db ITEM_88
 	db ITEM_B9
@@ -296,11 +296,11 @@ ItemAlphaOrder:
 	db NO_ITEM
 	db ITEM_43 ; unused
 	db ITEM_45 ; unused
+	db ITEM_5B ; unused
 	db ITEM_6A ; unused
 	db ITEM_88 ; unused
 	db ITEM_B9 ; unused
 	db ITEM_BA ; unused
-	db AMULET_COIN
 	db ANTIDOTE
 	db ASSAULT_VEST
 	db AWAKENING

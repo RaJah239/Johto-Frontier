@@ -98,7 +98,7 @@ EchoChamberReceptionistScript:
 	special HealParty
 .GivePrize:
 	writetext BattlePlazasPrizeText
-	verbosegiveitem AMULET_COIN
+	verbosegiveitem CRYSTAL
 	iffalse EchoChamberPackFull
 	clearevent EVENT_DID_NOT_GET_ECHO_CHAMBER_PRIZE
 	endtext
@@ -114,5 +114,5 @@ EchoChamberInfoSignText:
 	cont "team here."
 
 	para "Each victory nets"
-	line "an Amulet Coin."
+	line "a Crystal."
 	done

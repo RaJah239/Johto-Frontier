@@ -27,6 +27,7 @@ MOD_PICKUP_LOOT = 8
 MOD_DEX_LOCK = 9
 MOD_TREE_SHAKER = 10
 MOD_ROCK_BREAKER = 11
+MOD_AMULET_COIN = 12
 SCREEN_WIDTH = 20
 SCREEN_HEIGHT = 18
 START_MENU_COL1_CURSOR_X = 1
@@ -291,6 +292,7 @@ MOD_ICONS = (
     ("dex_lock", ((28, 24, 14), (26, 6, 8))),        # MOD_DEX_LOCK
     ("tree_shaker", ((12, 26, 8), (20, 12, 4))),     # MOD_TREE_SHAKER
     ("rock_breaker", ((22, 20, 16), (12, 10, 8))),   # MOD_ROCK_BREAKER
+    ("amulet_coin", ((31, 30, 6), (30, 22, 6))),     # MOD_AMULET_COIN
 )
 PAL_MODS_SLOT1 = 1
 
@@ -419,6 +421,15 @@ def test_rock_breaker_slot_icon(town_state):
         own_mods(game, 1 << MOD_ROCK_BREAKER)
         game.write("wModSlots", bytes((MOD_ROCK_BREAKER + 1, 0, 0)))
         check_slot_icons(game, (MOD_ROCK_BREAKER, None, None))
+
+
+def test_amulet_coin_slot_icon(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game, 1 << MOD_AMULET_COIN)
+        game.write("wModSlots", bytes((0, MOD_AMULET_COIN + 1, 0)))
+        check_slot_icons(game, (None, MOD_AMULET_COIN, None))
 
 
 def check_slot_icons(game, slots):
@@ -724,6 +735,72 @@ def test_old_smoke_ball_item_has_no_effect():
         table = game.read("ItemEffects", ITEM_6A * 2)
         entry = table[(ITEM_6A - 1) * 2:]
         assert int.from_bytes(entry, "little") == game.symbol("NoEffect")[1]
+
+
+def test_old_amulet_coin_item_is_a_placeholder():
+    ITEM_5B = 0x5B  # placeholder: was the Amulet Coin item
+    HELD_NONE = 0
+    ITEM_ATTRIBUTES_LENGTH = 7
+    with Game() as game:
+        table = game.read("ItemEffects", ITEM_5B * 2)
+        entry = table[(ITEM_5B - 1) * 2:]
+        assert int.from_bytes(entry, "little") == game.symbol("NoEffect")[1]
+        attrs = game.read("ItemAttributes", ITEM_5B * ITEM_ATTRIBUTES_LENGTH)
+        assert attrs[(ITEM_5B - 1) * ITEM_ATTRIBUTES_LENGTH + 2] == HELD_NONE
+
+
+def win_trainer_reward(game, slots):
+    """The money WinTrainerBattle gives for a wBattleReward of 100, from .full_reward
+    (Mom saves none) with wModSlots slots."""
+    rf = game.gb.register_file
+
+    def skip_text(_):  # .full_reward ends by jumping to it: return to the caller
+        sp = rf.SP
+        rf.PC = game.gb.memory[sp] | game.gb.memory[sp + 1] << 8
+        rf.SP = sp + 2
+
+    hook = game.symbol("StdBattleTextbox")
+    game.gb.hook_register(*hook, skip_text, None)
+    try:
+        regs = game.call("WinTrainerBattle.full_reward", reads=[("wMoney", 3)], writes={
+            "wBattleReward": (100).to_bytes(3, "big"), "wMoney": bytes(3),
+            "wMomSavingMoney": b"\x00", "wModSlots": bytes(slots)})
+    finally:
+        game.gb.hook_deregister(*hook)
+    return int.from_bytes(regs["wMoney"], "big")
+
+
+@pytest.mark.parametrize("slots, doubled", [
+    ((0, 0, 0, 0), False),
+    ((MOD_ROCK_BREAKER + 1, 0, 0, 0), False),
+    ((MOD_AMULET_COIN + 1, 0, 0, 0), True),
+    ((0, 0, 0, MOD_AMULET_COIN + 1), True),
+], ids=["unequipped", "other_mod", "slot1", "slot4"])
+def test_amulet_coin_mod_doubles_trainer_reward(town_state, slots, doubled):
+    with Game() as game:
+        game.load_state(town_state)
+        own_mods(game, (1 << MOD_AMULET_COIN) | (1 << MOD_ROCK_BREAKER))
+        assert win_trainer_reward(game, slots) == 4 * 100 * (2 if doubled else 1)
+
+
+def test_goldenrod_dept_store_b1f_gives_amulet_coin_mod(town_state):
+    TEXTBOX_ICON_TILE = 0xC0
+    ICON_VRAM = 0x8800 + (TEXTBOX_ICON_TILE - 0x80) * 16
+    with Game() as game:
+        game.load_state(town_state)
+        assert game.read("wModsOwned", 4) == bytes(4)
+        game.hook("ShowModIcon")
+        game.hook("PlaySFX")
+        queue_script(game, "GoldenrodDeptStoreB1FAmuletCoin")
+        game.until(lambda: "ShowModIcon" in game.hits and "PlaySFX" in game.hits, limit=600)
+        assert int.from_bytes(game.read("wMusicID", 2), "little") == 0x8A  # SFX_KEY_ITEM
+        assert game.read("wModsOwned", 4) == (1 << MOD_AMULET_COIN).to_bytes(4, "little")
+        name, _ = MOD_ICONS[MOD_AMULET_COIN]
+        want = bytearray((ROOT / "gfx" / "mods" / f"{name}.2bpp").read_bytes())
+        for tile, y, bit in ((0, 0, 0x80), (2, 0, 0x01), (6, 7, 0x80), (8, 7, 0x01)):
+            want[tile * 16 + y * 2] &= ~bit
+            want[tile * 16 + y * 2 + 1] &= ~bit
+        assert bytes(game.gb.memory[ICON_VRAM:ICON_VRAM + 9 * 16]) == bytes(want)
 
 
 def choose_run(game):

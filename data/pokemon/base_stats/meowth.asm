@@ -7,7 +7,7 @@
 	db NORMAL, NORMAL ; type
 	db 255 ; catch rate
 	db 70 ; base exp
-	db BERRY, AMULET_COIN ; items
+	db BERRY, NUGGET ; items
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/meowth/front.dimensions"

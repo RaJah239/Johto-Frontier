@@ -476,7 +476,6 @@ endc
 ; own, so this list only ever filters the battle walk.
 ; =========================================================================
 PartyKeeperBanList:
-	db AMULET_COIN
 	db DRAGON_SCALE
 PartyKeeperBanListEnd:
 

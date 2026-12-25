@@ -92,7 +92,7 @@ ItemIconPointers::
 	dba PowderIcon ; SILVERPOWDER
 	dba ApricornIcon ; BLU_APRICORN
 	dba PokeCallIcon ; KINGDRA_CALL
-	dba AmuletCoinIcon ; AMULET_COIN
+	dba NoItemIcon ; ITEM_5B
 	dba ApricornIcon ; YLW_APRICORN
 	dba ApricornIcon ; GRN_APRICORN
 	dba CleanseTagIcon ; CLEANSE_TAG

@@ -7,7 +7,7 @@
 	db NORMAL, NORMAL ; type
 	db 90 ; catch rate
 	db 200 ; base exp
-	db NO_ITEM, AMULET_COIN ; items
+	db NO_ITEM, NUGGET ; items
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/persian/front.dimensions"
