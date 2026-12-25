@@ -1,4 +1,4 @@
-	base_species SWINUB ; 251
+	base_species SWINUB ; 252
 
 	db  50,  50,  40,  50,  30,  30 ; 250 BST
 	evs  0,   1,   0,   0,   0,   0

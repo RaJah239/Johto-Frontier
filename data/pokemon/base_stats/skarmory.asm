@@ -1,4 +1,4 @@
-	base_species SKARMORY ; 261
+	base_species SKARMORY ; 262
 
 	db  65,  80, 140,  70,  40,  70 ; 465 BST
 	evs  1,   1,   3,   1,   0,   1

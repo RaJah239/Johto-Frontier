@@ -88,4 +88,5 @@
 	const CRY_KARRABLAST
 	const CRY_SHELMET
 	const CRY_AZURILL
+	const CRY_HELIOLISK
 DEF NUM_CRIES EQU const_value

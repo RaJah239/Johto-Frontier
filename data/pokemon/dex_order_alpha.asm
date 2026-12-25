@@ -142,6 +142,7 @@ AlphabeticalPokedexOrder:
 	dw HAPPINY
 	dw HAUNTER
 	dw HAXORUS
+	dw HELIOLISK
 	dw HERACROSS
 	dw HOPPIP
 	dw HORSEA

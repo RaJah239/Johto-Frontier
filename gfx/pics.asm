@@ -1299,3 +1299,8 @@ SECTION "Pics Lotad", ROMX
 LotadFrontpic:INCBIN "gfx/pokemon/lotad/front.animated.2bpp.lz"
 LotadBackpic:         INCBIN "gfx/pokemon/lotad/back.2bpp.lz"
 
+
+SECTION "Pics Heliolisk", ROMX
+HelioliskFrontpic:INCBIN "gfx/pokemon/heliolisk/front.animated.2bpp.lz"
+HelioliskBackpic:     INCBIN "gfx/pokemon/heliolisk/back.2bpp.lz"
+

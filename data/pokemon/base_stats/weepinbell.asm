@@ -1,4 +1,4 @@
-	base_species WEEPINBELL ; 56
+	base_species WEEPINBELL ; 57
 
 	db  65,  90,  50,  55,  85,  45
 	evs  1,   2,   0,   0,   1,   0

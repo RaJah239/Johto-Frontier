@@ -38,6 +38,7 @@ FramesPointers:
 	dw LopunnyFrames
 	dw JoltikFrames
 	dw GalvantulaFrames
+	dw HelioliskFrames
 	dw PidgeyFrames
 	dw PidgeottoFrames
 	dw PidgeotFrames

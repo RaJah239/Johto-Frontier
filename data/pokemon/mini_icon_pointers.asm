@@ -50,6 +50,7 @@ MiniIconPointers:
 	mini_gfx LopunnyIcon
 	mini_gfx JoltikIcon
 	mini_gfx GalvantulaIcon
+	mini_gfx HelioliskIcon
 	mini_gfx PidgeyMini
 	mini_gfx PidgeottoMini
 	mini_gfx PidgeotMini
@@ -415,6 +416,7 @@ MiniMaskPointers:
 	mini_gfx SylveonMiniMask
 	mini_gfx UmbreonMiniMask
 	mini_gfx VaporeonMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

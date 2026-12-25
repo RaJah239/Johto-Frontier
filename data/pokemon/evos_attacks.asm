@@ -2206,3 +2206,10 @@ LotadEvosAttacks:
 	learnset 40, ZEN_HEADBUTT
 	learnset 44, ENERGY_BALL
 	db 0 ; no more level-up moves
+
+HelioliskEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, LIGHT_SCREEN
+	learnset 1, QUICK_ATTACK
+	learnset 1, THUNDER
+	db 0 ; no more level-up moves

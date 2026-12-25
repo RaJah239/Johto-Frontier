@@ -1,4 +1,4 @@
-	base_species SUICUNE ; 351
+	base_species SUICUNE ; 352
 
 	db 100,  75, 125,  85,  90, 125 ; 600 BST
 	evs  2,   1,   3,   1,   2,   3

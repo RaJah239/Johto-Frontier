@@ -1586,3 +1586,47 @@ Cry_Azurill_1f888:
 	noise_note 0, 15, 8, 92
 	noise_note 0, 8, 8, 92
 	sound_ret
+
+Cry_Heliolisk:
+	channel_count 3
+	channel 5, Cry_Heliolisk_Ch5
+	channel 6, Cry_Heliolisk_Ch6
+	channel 8, Cry_Heliolisk_Ch8
+
+Cry_Heliolisk_Ch5:
+	duty_cycle 0
+	square_note 7, 12, 6, $0720
+	square_note 2, 0, 0, $0000
+	square_note 7, 12, 6, $0700
+	square_note 2, 0, 0, $0000
+	square_note 3, 12, 7, $0740
+	square_note 1, 0, 0, $0000
+	square_note 7, 12, 6, $0720
+	square_note 3, 0, 0, $0000
+	square_note 15, 12, 4, $0700
+	square_note 15, 12, 4, $0760
+	square_note 3, 12, 6, $0750
+	sound_ret
+
+Cry_Heliolisk_Ch6:
+	duty_cycle 1
+	square_note 7, 11, 6, $071a
+	square_note 2, 0, 0, $0000
+	square_note 7, 11, 6, $06fa
+	square_note 2, 0, 0, $0000
+	square_note 3, 11, 7, $073c
+	square_note 1, 0, 0, $0000
+	square_note 7, 12, 6, $071c
+	square_note 3, 0, 0, $0000
+	square_note 15, 11, 4, $0700
+	square_note 15, 11, 4, $0760
+	square_note 3, 12, 6, $0750
+	sound_ret
+
+Cry_Heliolisk_Ch8:
+	noise_note 7, 0, 0, $00
+	sound_loop 5, Cry_Heliolisk_Ch8
+	noise_note 15, 9, 4, $60
+	noise_note 15, 9, 4, $68
+	noise_note 3, 9, 6, $64
+	sound_ret

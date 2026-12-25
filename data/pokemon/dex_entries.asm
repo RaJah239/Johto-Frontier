@@ -382,3 +382,7 @@ AzurillPokedexEntry::     INCLUDE "data/pokemon/dex_entries/azurill.asm"
 LudicoloPokedexEntry::    INCLUDE "data/pokemon/dex_entries/ludicolo.asm"
 LombrePokedexEntry::      INCLUDE "data/pokemon/dex_entries/lombre.asm"
 LotadPokedexEntry::       INCLUDE "data/pokemon/dex_entries/lotad.asm"
+
+SECTION "Pokedex Entries 5", ROMX
+
+HelioliskPokedexEntry::   INCLUDE "data/pokemon/dex_entries/heliolisk.asm"

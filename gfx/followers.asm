@@ -1241,3 +1241,7 @@ Follower_lombre:: INCBIN "gfx/followers/lombre_masked.2bpp.lz"
 SECTION "Follower lotad", ROMX
 Follower_lotad:: INCBIN "gfx/followers/lotad_masked.2bpp.lz"
 
+
+SECTION "Follower heliolisk", ROMX
+Follower_heliolisk:: INCBIN "gfx/followers/heliolisk_masked.2bpp.lz"
+

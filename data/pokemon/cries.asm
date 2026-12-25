@@ -44,6 +44,7 @@ PokemonCries::
 	mon_cry CRY_VULPIX,     -$00f,  $0a9 ; LOPUNNY Ax6
 	mon_cry CRY_PIDGEY,      $16a,  $0d4 ; JOLTIK AzureKeys
 	mon_cry CRY_NIDOQUEEN,   $035,  $0b6 ; GALVANTULA AzureKeys
+	mon_cry CRY_HELIOLISK, -$005,  $0f8 ; HELIOLISK
 	mon_cry CRY_PIDGEY,      223,  132 ; PIDGEY
 	mon_cry CRY_PIDGEOTTO,     40,   320 ; PIDGEOTTO
 	mon_cry CRY_PIDGEOTTO,     17,   383 ; PIDGEOT

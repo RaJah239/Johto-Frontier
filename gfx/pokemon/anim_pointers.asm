@@ -38,6 +38,7 @@ AnimationPointers:
 	dw LopunnyAnimation
 	dw JoltikAnimation
 	dw GalvantulaAnimation
+	dw HelioliskAnimation
 	dw PidgeyAnimation
 	dw PidgeottoAnimation
 	dw PidgeotAnimation

@@ -1,4 +1,4 @@
-	base_species URSALUNA ; 76
+	base_species URSALUNA ; 77
 
 	db 130, 140, 105,  50,  45,  80 ; 550 BST
 	evs  3,   3,   2,   0,   0,   1

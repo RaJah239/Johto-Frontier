@@ -1,4 +1,4 @@
-	base_species MACHOKE ; 108
+	base_species MACHOKE ; 109
 
 	;   hp  atk  def  spd  sat  sdf ; 405 BST
 	db  80, 100,  70,  45,  50,  60
