@@ -64,6 +64,7 @@ AnimationPointers:
 	dw AmpharosAnimation
 	dw ElectrikeAnimation
 	dw ManectricAnimation
+	dw LuxrayAnimation
 	dw AzurillAnimation
 	dw MarillAnimation
 	dw AzumarillAnimation

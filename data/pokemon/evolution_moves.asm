@@ -64,6 +64,7 @@ EvolutionMoves::
    dw NO_MOVE      ; AMPHAROS
    dw NO_MOVE      ; ELECTRIKE
    dw NO_MOVE      ; MANECTRIC
+   dw NO_MOVE      ; LUXRAY
    dw NO_MOVE      ; AZURILL
    dw NO_MOVE      ; MARILL
    dw NO_MOVE      ; AZUMARILL

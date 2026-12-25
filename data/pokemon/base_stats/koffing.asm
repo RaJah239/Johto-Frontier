@@ -1,4 +1,4 @@
-	base_species KOFFING ; 178
+	base_species KOFFING ; 179
 
 	db  40,  65,  95,  35,  60,  45 ; 340 BST
 	evs  0,   1,   2,   0,   1,   0

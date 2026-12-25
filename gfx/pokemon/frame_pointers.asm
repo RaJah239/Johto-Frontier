@@ -64,6 +64,7 @@ FramesPointers:
 	dw AmpharosFrames
 	dw ElectrikeFrames
 	dw ManectricFrames
+	dw LuxrayFrames
 	dw AzurillFrames
 	dw MarillFrames
 	dw AzumarillFrames

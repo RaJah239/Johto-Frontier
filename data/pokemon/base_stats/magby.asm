@@ -1,4 +1,4 @@
-	base_species MAGBY ; 182
+	base_species MAGBY ; 183
 	;BST: 365
 	db  45,  75,  37,  83,  70,  55 ; 365 BST
 	evs 0,  0,  0,  1,  0,  0

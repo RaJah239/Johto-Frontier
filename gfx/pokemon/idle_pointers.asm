@@ -64,6 +64,7 @@ AnimationIdlePointers:
 	dw AmpharosAnimationIdle
 	dw ElectrikeAnimationIdle
 	dw ManectricAnimationIdle
+	dw LuxrayAnimationIdle
 	dw AzurillAnimationIdle
 	dw MarillAnimationIdle
 	dw AzumarillAnimationIdle

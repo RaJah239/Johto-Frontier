@@ -1,4 +1,4 @@
-	base_species SLOWPOKE ; 127
+	base_species SLOWPOKE ; 128
 
 	db  90,  40,  60,  15,  60,  50 ; 315 BST
 	evs  2,   0,   1,   0,   1,   0

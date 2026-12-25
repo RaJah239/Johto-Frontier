@@ -1319,3 +1319,8 @@ SECTION "Pics Electrike", ROMX
 ElectrikeFrontpic:INCBIN "gfx/pokemon/electrike/front.animated.2bpp.lz"
 ElectrikeBackpic:     INCBIN "gfx/pokemon/electrike/back.2bpp.lz"
 
+
+SECTION "Pics Luxray", ROMX
+LuxrayFrontpic:INCBIN "gfx/pokemon/luxray/front.animated.2bpp.lz"
+LuxrayBackpic:        INCBIN "gfx/pokemon/luxray/back.2bpp.lz"
+

@@ -138,6 +138,8 @@ PokemonPicPointers::
 	dba ElectrikeBackpic
 	dba ManectricFrontpic
 	dba ManectricBackpic
+	dba LuxrayFrontpic
+	dba LuxrayBackpic
 	dba AzurillFrontpic
 	dba AzurillBackpic
  	dba MarillFrontpic

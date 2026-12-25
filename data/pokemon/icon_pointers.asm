@@ -69,6 +69,7 @@ IconPointers:
 	dw AmpharosIcon
 	dw ElectrikeIcon
 	dw ManectricIcon
+	dw LuxrayIcon
 	dw AzurillIcon
 	dw MarillIcon
 	dw AzumarillIcon

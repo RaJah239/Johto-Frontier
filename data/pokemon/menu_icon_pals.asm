@@ -75,6 +75,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  BLUE   ; AMPHAROS
 	icon_pals GREEN,  BLUE   ; ELECTRIKE
 	icon_pals BLUE,   YELLOW ; MANECTRIC
+	icon_pals BLUE,   YELLOW ; LUXRAY
 	icon_pals BLUE,   GREEN  ; AZURILL
 	icon_pals BLUE,   GREEN  ; MARILL
 	icon_pals BLUE,   BROWN  ; AZUMARILL

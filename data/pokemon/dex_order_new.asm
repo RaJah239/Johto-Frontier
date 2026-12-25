@@ -66,6 +66,7 @@ NewPokedexOrder:
 	dw AMPHAROS
 	dw ELECTRIKE
 	dw MANECTRIC
+	dw LUXRAY
 	dw AZURILL
 	dw MARILL
 	dw AZUMARILL

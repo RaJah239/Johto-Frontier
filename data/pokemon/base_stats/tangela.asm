@@ -1,4 +1,4 @@
-	base_species TANGELA ; 135
+	base_species TANGELA ; 136
 
 	db  65,  55, 115,  60, 100,  40 ; 435 BST
 	evs 0, 0, 1, 0, 0, 0

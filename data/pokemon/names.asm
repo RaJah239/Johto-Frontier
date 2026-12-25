@@ -68,6 +68,7 @@ PokemonNames::
 	db "Ampharos@@"
 	db "ELECTRIKE@"
 	db "MANECTRIC@"
+	db "LUXRAY@@@@"
 	db "Azurill@@@"
 	db "Marill@@@@"
 	db "Azumarill@"

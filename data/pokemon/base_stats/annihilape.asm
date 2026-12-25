@@ -1,4 +1,4 @@
-	base_species ANNIHILAPE ; 153
+	base_species ANNIHILAPE ; 154
 
 	db  85,  80, 60,  95,  115,  70 ; 505 BST
 	evs  2,   1,   1,   2,   2,   1

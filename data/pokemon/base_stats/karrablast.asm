@@ -1,4 +1,4 @@
-	base_species KARRABLAST ; 147
+	base_species KARRABLAST ; 148
 
 	db  50,  75,  45,  60,  40,  45 ; 315 BST
 	evs 0, 1, 0, 0, 0, 0

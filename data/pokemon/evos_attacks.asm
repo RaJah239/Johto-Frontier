@@ -2255,3 +2255,17 @@ ElectrikeEvosAttacks:
 	learnset 34, DISCHARGE
 	learnset 44, THUNDER
 	db 0 ; no more level-up moves
+
+LuxrayEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, LEER
+	learnset 1, THUNDERSHOCK
+	learnset 13, BITE
+	learnset 18, SPARK
+	learnset 23, ROAR
+	learnset 28, THUNDER_FANG
+	learnset 35, SCARY_FACE
+	learnset 42, THUNDER_WAVE
+	learnset 49, CRUNCH
+	db 0 ; no more level-up moves
