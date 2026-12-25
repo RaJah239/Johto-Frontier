@@ -44,7 +44,7 @@ RGBLINK ?= $(RGBDS)rgblink
 ### Build targets
 
 .SUFFIXES:
-.PHONY: all crystal clean tidy compare tools test test-regression test-tools
+.PHONY: all crystal clean tidy compare tools test test-battle test-regression test-tools
 .SECONDEXPANSION:
 .PRECIOUS:
 .SECONDARY:
@@ -90,6 +90,13 @@ TEST_JOBS ?= auto
 test: johtofrontier.gbc johtofrontier_debug.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py
 	$(TEST_PYTHON) -m pytest -q -n $(TEST_JOBS) --dist loadfile tests/emulator
+
+# the battle engine's tests: run after battle engine edits instead of make test
+BATTLE_TESTS = test_engine_audit test_battle_fixes test_battle test_battle_audit test_hit_cues test_ultimate
+
+test-battle: johtofrontier.gbc
+	$(TEST_PYTHON) tests/emulator/probe.py
+	$(TEST_PYTHON) -m pytest -q -n $(TEST_JOBS) --dist loadfile $(BATTLE_TESTS:%=tests/emulator/%.py)
 
 test-regression: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py

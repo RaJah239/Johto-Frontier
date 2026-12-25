@@ -37,6 +37,19 @@ checks the top ROM bank, symbol lookup, a title hook, and save-state support. Th
 banked ROM and WRAM reads, WRAM writes, state restore, a PNG screenshot, the
 opening, all three starters, and outdoor movement.
 
+```sh
+make test-battle
+```
+
+After battle engine edits, run this instead of the full suite. It builds
+`johtofrontier.gbc`, runs the probe, then runs only the battle engine's tests
+in parallel, the same way as `make test` (`TEST_JOBS` works the same):
+`test_engine_audit.py` (the engine's rules), `test_battle_fixes.py` (a regression
+test for each battle fix), `test_battle.py` (real battles and whole turns),
+`test_battle_audit.py` (the engine's rules against the AI's copies),
+`test_hit_cues.py` and `test_ultimate.py`. The list is `BATTLE_TESTS` in the Makefile.
+About 21 minutes (1315 tests): one file runs on one worker, so `test_battle.py` sets the time.
+
 `make test` also runs `test_16bit_tables.py`, which covers the 16-bit species and move
 index tables (`docs/16bit_upgrade_plan.md`). It checks the identity-mode home routines,
 and calls the real table routines directly to check round trips, reserved IDs, locks, and
