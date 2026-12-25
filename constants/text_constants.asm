@@ -61,9 +61,14 @@ DEF FAILSAFE_VWF_CHAR EQU "."
 DEF START_MENU_VERSION_TILE  EQU $c6
 DEF START_MENU_VERSION_WIDTH EQU 5
 ; the font slots the start menu draws its own tiles in ("<half>" to
-; "'l": the version label, the Dex Tracker box and the SELECT hint)
-DEF START_MENU_KEPT_TILE  EQU $c0
-DEF START_MENU_KEPT_TILES EQU 18
+; "'s": the version label, the Dex Tracker box, the SELECT hint and the
+; Hard Mode label's first half; "☎" to "<BOLD_S>": its second half)
+DEF START_MENU_KEPT_TILE   EQU $c0
+DEF START_MENU_KEPT_TILES  EQU 21
+DEF START_MENU_KEPT2_TILE  EQU $d9
+DEF START_MENU_KEPT2_TILES EQU 3
+assert START_MENU_KEPT2_TILE >= START_MENU_KEPT_TILE + START_MENU_KEPT_TILES
+assert START_MENU_KEPT2_TILE + START_MENU_KEPT2_TILES <= $e0 ; up to "←"
 assert START_MENU_VERSION_TILE >= START_MENU_KEPT_TILE
 assert START_MENU_VERSION_TILE + START_MENU_VERSION_WIDTH <= START_MENU_KEPT_TILE + START_MENU_KEPT_TILES
 ; a copy of "<se><le><ct>" for the start menu's sort hint ("″" to "'l"),
@@ -71,3 +76,13 @@ assert START_MENU_VERSION_TILE + START_MENU_VERSION_WIDTH <= START_MENU_KEPT_TIL
 DEF START_MENU_SELECT_TILE EQU $cf
 assert START_MENU_SELECT_TILE >= START_MENU_KEPT_TILE
 assert START_MENU_SELECT_TILE + 3 <= START_MENU_KEPT_TILE + START_MENU_KEPT_TILES
+; the start menu's Hard Mode label: 44 px of VWF text centred in 6 tiles on
+; its box's top border, in two runs of 3 slots ("'m" to "'s", "☎" to
+; "<BOLD_S>"). They skip "'t" (the save prompts' "can't"), "■" (the warp's
+; black fill), "▲" (the carrying hint) and "<COLON>" (the save box's time),
+; which show while the menu's glyphs are loaded.
+DEF START_MENU_HARD_MODE_TILE  EQU START_MENU_SELECT_TILE + 3
+DEF START_MENU_HARD_MODE_TILE2 EQU START_MENU_KEPT2_TILE
+DEF START_MENU_HARD_MODE_HALF  EQU 3
+assert START_MENU_HARD_MODE_TILE + START_MENU_HARD_MODE_HALF == START_MENU_KEPT_TILE + START_MENU_KEPT_TILES
+assert START_MENU_HARD_MODE_HALF == START_MENU_KEPT2_TILES

@@ -692,41 +692,11 @@ endc
 	call Textbox
 
 	; Dex Tracker box: top-right (x=10..19, y=0..3), or y=4..7 in Bug Contest
-	farcall DexTracker_DrawBox
-
-	ld de, ENGINE_BUG_CONTEST_TIMER
-	ld b, CHECK_FLAG
-	farcall EngineFlagAction
-	ret nz
-
-	ld a, [wOptions2]
-	bit HARD_MODE, a
-	ret z
-
-	; Hard Mode box under Day/Time: x=0..10, y=4..6
-	hlcoord 0, 4
-	lb bc, 3, 11
-	call ClearBox
-
-	hlcoord 0, 4
-	lb bc, 1, 9
-	jmp Textbox
+	farjp DexTracker_DrawBox
 
 .PrintDayTime:
 	call .PrintTimeOnly
-	call .PlaceIcons
-	ld a, [wOptions2]
-	bit HARD_MODE, a
-	ret z
-
-	ld de, ENGINE_BUG_CONTEST_TIMER
-	ld b, CHECK_FLAG
-	farcall EngineFlagAction
-	ret nz
-
-	hlcoord 1, 5
-	ld de, .HardModeString
-	jmp PlaceString
+	jr .PlaceIcons
 
 .PrintTimeOnly:
 	ldh a, [hHours]
@@ -750,9 +720,6 @@ endc
 	call .OffsetContestY
 	ld [hl], " "
 	ret
-
-.HardModeString:
-	db "Hard Mode@"
 
 ; Day and weather icons: 24x8 badges (3 tiles), the day on the left
 ; weather on the right of the box's first line (the box is 8 tiles wide inside)
@@ -919,9 +886,28 @@ DEF START_MENU_ICON_WIDTH EQU 3
 .PlaceVersion:
 ; The sort hint, left on the bottom border (y=17), and the version label,
 ; right-aligned on it: one string from x=1, with the border between them.
+; In Hard Mode, its label goes centred on the top border.
 	hlcoord 1, SCREEN_HEIGHT - 1
 	ld de, .BottomBorder
-	jmp PlaceString
+	call PlaceString
+	ld a, [wOptions2]
+	bit HARD_MODE, a
+	ret z
+	ld a, [wMenuBorderTopCoord]
+	hlcoord (SCREEN_WIDTH - 2 * START_MENU_HARD_MODE_HALF) / 2, 0
+	ld bc, SCREEN_WIDTH
+	call AddNTimes
+	ld a, START_MENU_HARD_MODE_TILE
+	call .PlaceHalf
+	ld a, START_MENU_HARD_MODE_TILE2
+.PlaceHalf:
+	ld c, START_MENU_HARD_MODE_HALF
+.half_loop
+	ld [hli], a
+	inc a
+	dec c
+	jr nz, .half_loop
+	ret
 
 .BottomBorder:
 	db START_MENU_SELECT_TILE, START_MENU_SELECT_TILE + 1, START_MENU_SELECT_TILE + 2, ":Sort"

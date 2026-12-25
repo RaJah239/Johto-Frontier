@@ -279,17 +279,17 @@ def test_four_way_select_reorder_save_and_cancel(town_state):
         assert visible_entries(game) == orig
 
 
-def test_hard_mode_box_under_day_time(town_state):
-    """Normal mode places Hard Mode box at x=0..10, y=4..6 under Day/Time (y=0..3)."""
+def test_hard_mode_no_box_under_day_time(town_state):
+    """Hard Mode draws no box under Day/Time: its label is on the drawer's
+    top border (test_start_menu_hard_mode.py)."""
     with Game() as game:
         game.load_state(town_state)
         game.write("wOptions2", bytes((game.read("wOptions2")[0] | HARD_MODE_BIT,)))
         game.press("start", 2, 60)
         # Day/Time badges at y=1
         assert tile_slice(game, 1, 1, 3) == [ICON_TILE, ICON_TILE + 1, ICON_TILE + 2]
-        # Hard Mode box top-left corner at (0, 4), text "Hard Mode" at (1, 5)
-        assert tile(game, 0, 4) == tile(game, 0, 0)
-        assert tile_slice(game, 1, 5, 9) == encode_text("Hard Mode")
+        assert tile(game, 0, 4) != tile(game, 0, 0)
+        assert tile_slice(game, 1, 5, 9) != encode_text("Hard Mode")
 
 
 def test_bug_contest_hud_layout(town_state):

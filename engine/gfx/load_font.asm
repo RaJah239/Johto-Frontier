@@ -5,7 +5,11 @@ _LoadStandardFont::
 	; fallthrough
 
 _LoadStandardFontKeptSlots::
-; The font slots the start menu borrows ("<half>" to "'l").
+; The font slots the start menu borrows ("<half>" to "'s", "☎" to "<BOLD_S>").
+	ld de, Font + (START_MENU_KEPT2_TILE - $80) * LEN_1BPP_TILE
+	ld hl, vTiles1 tile (START_MENU_KEPT2_TILE - $80)
+	lb bc, BANK(Font), START_MENU_KEPT2_TILES
+	call Get1bppViaHDMA
 	ld de, Font + (START_MENU_KEPT_TILE - $80) * LEN_1BPP_TILE
 	ld hl, vTiles1 tile (START_MENU_KEPT_TILE - $80)
 	lb bc, BANK(Font), START_MENU_KEPT_TILES
@@ -13,18 +17,18 @@ _LoadStandardFontKeptSlots::
 
 _LoadStartMenuGlyphs::
 ; The start menu's own glyphs, in font slots it borrows (here, as bank4 has no
-; room): "ver. x.x.x" in the small font, "◀", and a copy of "<se><le><ct>" for
-; the sort hint. The menu's own font reload skips these slots;
-; StartMenu_FadeToMenu restores the glyphs for a submenu, so they are drawn
-; again on each return.
-; The version label is drawn in wScratchTilemap (16-byte aligned, and the bank
-; the GDMA reads while rSVBK stays on it) and sent straight to VRAM.
+; room): "ver. x.x.x" and, in Hard Mode, "Hard Mode" in the small font, "◀",
+; and a copy of "<se><le><ct>" for the sort hint. The menu's own font reload
+; skips these slots; StartMenu_FadeToMenu restores the glyphs for a submenu,
+; so they are drawn again on each return.
+; The labels are drawn in wScratchTilemap (16-byte aligned, and the bank the
+; GDMA reads while rSVBK stays on it) and sent straight to VRAM.
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wScratchTilemap)
 	ldh [rSVBK], a
 	ld hl, wScratchTilemap
-	ld bc, START_MENU_VERSION_WIDTH tiles
+	ld bc, (START_MENU_VERSION_WIDTH + 2 * START_MENU_HARD_MODE_HALF) tiles
 	xor a
 	call ByteFill
 	ld hl, wScratchTilemap
@@ -35,6 +39,22 @@ _LoadStartMenuGlyphs::
 	ld hl, vTiles1 tile (START_MENU_VERSION_TILE - $80)
 	lb bc, BANK(@), START_MENU_VERSION_WIDTH
 	call SafeHDMATransfer
+	ld a, [wOptions2]
+	bit HARD_MODE, a
+	jr z, .no_hard_mode
+	ld hl, wScratchTilemap + START_MENU_VERSION_WIDTH tiles
+	ld de, .HardModeString
+	ld c, 2 ; 44 px centred in 48
+	call PlaceVWFString
+	ld de, wScratchTilemap + START_MENU_VERSION_WIDTH tiles
+	ld hl, vTiles1 tile (START_MENU_HARD_MODE_TILE - $80)
+	lb bc, BANK(@), START_MENU_HARD_MODE_HALF
+	call SafeHDMATransfer
+	ld de, wScratchTilemap + START_MENU_VERSION_WIDTH tiles + START_MENU_HARD_MODE_HALF tiles
+	ld hl, vTiles1 tile (START_MENU_HARD_MODE_TILE2 - $80)
+	lb bc, BANK(@), START_MENU_HARD_MODE_HALF
+	call SafeHDMATransfer
+.no_hard_mode
 	pop af
 	ldh [rSVBK], a
 	ld de, FontBattleExtra + ("◀" - $60) tiles
@@ -49,10 +69,12 @@ _LoadStartMenuGlyphs::
 .VersionString:
 	db "ver. {GAME_VERSION}@"
 
+.HardModeString:
+	db "Hard Mode@"
+
 _LoadStandardFontKeepVersion::
 ; The standard font, except the slots the start menu draws its own tiles in
-; (its version label, the Dex Tracker box), so they survive the menu's font
-; reload.
+; (its labels, the Dex Tracker box), so they survive the menu's font reload.
 	assert START_MENU_KEPT_TILE == $c0 ; the slots right after the frame's
 	ld de, Font
 	ld hl, vTiles1
@@ -64,7 +86,11 @@ _LoadStandardFontKeepVersion::
 	call Get1bppViaHDMA
 	ld de, Font + (START_MENU_KEPT_TILE - $80 + START_MENU_KEPT_TILES) * LEN_1BPP_TILE
 	ld hl, vTiles1 tile (START_MENU_KEPT_TILE - $80 + START_MENU_KEPT_TILES)
-	lb bc, BANK(Font), $e0 - START_MENU_KEPT_TILE - START_MENU_KEPT_TILES ; to "←"
+	lb bc, BANK(Font), START_MENU_KEPT2_TILE - START_MENU_KEPT_TILE - START_MENU_KEPT_TILES ; "'t" to "▲"
+	call Get1bppViaHDMA
+	ld de, Font + (START_MENU_KEPT2_TILE - $80 + START_MENU_KEPT2_TILES) * LEN_1BPP_TILE
+	ld hl, vTiles1 tile (START_MENU_KEPT2_TILE - $80 + START_MENU_KEPT2_TILES)
+	lb bc, BANK(Font), $e0 - START_MENU_KEPT2_TILE - START_MENU_KEPT2_TILES ; to "←"
 	call Get1bppViaHDMA
 	ld de, Font + 96 * LEN_1BPP_TILE
 	ld hl, vTiles1 tile $60
