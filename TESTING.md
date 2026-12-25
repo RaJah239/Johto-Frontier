@@ -708,19 +708,19 @@ PIP_NO_INDEX=1 make benchmark-pc BENCHMARK_ARGS="--repeats 5 --output benchmarks
 ```
 
 `tests/emulator/test_pc_box_switch.py` (regression) and `tools/benchmark_pc.py`
-share `tests/emulator/pc_setup.py`. `fill_pc` writes 320 mons (16 boxes x 20) straight into
+share `tests/emulator/pc_setup.py`. `fill_pc` writes 500 mons (25 boxes x 20, across the 3 PokeDB banks) straight into
 SRAM: species, AltSpecies (icon), DVs, the box entry/bank tables and the WRAM
 used-entry flags. Checksums are not written, so these mons are valid for the box
 screen and icons only (Stats would show a Bad Egg). Bill's PC is opened through
 the real `Script_LoadPocketPC_Register` script and its first menu entry.
 
-The test does a full 16-box lap (plus a Left wrap) with every box empty and with
+The test does a full 25-box lap (plus a Left wrap) with every box empty and with
 every box full, checking `wCurBox` and that the icon list has 0 or 20 mons each
 time. `test_box_icons_reach_vram` compares each slot's icon tiles (VRAM bank 1,
 from tile $98) with the mini in ROM, an Unown's by its form, and checks that a box
 with empty slots blanks them after a full box. The benchmark times one Right press on the box name, from
 `ManageBoxes.pressed_right` to the next `ManageBoxes.loop` entry, for each of the
-16 switches. Frame-quantized, no thresholds. `PCIconLoop` reads every slot
+25 switches. Frame-quantized, no thresholds. `PCIconLoop` reads every slot
 first, then copies the icons, and the blank tiles use GDMA, so an empty box takes
 3 frames. The full per-switch spread (11-23 frames) depends on ID allocation,
 garbage collection and frame phase. Baseline: `benchmarks/pc_box_switch.json`

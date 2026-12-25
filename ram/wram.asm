@@ -3403,11 +3403,13 @@ ENDU
 wLYOverridesBackupEnd::
 
 
-SECTION "Used Storage", WRAMX
+SECTION "Used Storage", WRAMX, BANK[5]
 
+; wPokeDB1UsedEntries - wPokeDB{NUM_POKEDB_BANKS}UsedEntries, one per PokeDB bank
 wPokeDBUsedEntries::
-wPokeDB1UsedEntries:: flag_array MONDB_ENTRIES
-wPokeDB2UsedEntries:: flag_array MONDB_ENTRIES
+for n, 1, NUM_POKEDB_BANKS + 1
+wPokeDB{d:n}UsedEntries:: flag_array MONDB_ENTRIES
+endr
 wPokeDBUsedEntriesEnd::
 
 

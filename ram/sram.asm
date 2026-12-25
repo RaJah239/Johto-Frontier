@@ -202,10 +202,6 @@ sHallOfFame{d:n}:: hall_of_fame sHallOfFame{d:n}
 endr
 sHallOfFameEnd::
 
-; free space: the 26 Hall of Fame slots that were never used, kept so the
-; sections after them stay where older saves have them
-	ds 26 * HOF_LENGTH
-
 
 SECTION "Custom Opponent Teams", SRAM
 
@@ -259,14 +255,12 @@ sBTMonOfTrainersEnd::
 sBattleTowerStreakSlot:: db
 
 
-SECTION "PokeDB Bank 1", SRAM
+; sNewBoxMons1 - sNewBoxMons{NUM_POKEDB_BANKS}, one SRAM bank each (see layout.link)
+for n, 1, NUM_POKEDB_BANKS + 1
+SECTION "PokeDB Bank {d:n}", SRAM
 
-sNewBoxMons1:: pokedb sNewBoxMons1, MONDB_ENTRIES
-
-
-SECTION "PokeDB Bank 2", SRAM
-
-sNewBoxMons2:: pokedb sNewBoxMons2, MONDB_ENTRIES
+sNewBoxMons{d:n}:: pokedb sNewBoxMons{d:n}, MONDB_ENTRIES
+endr
 
 
 SECTION "GG Bag Stash Save", SRAM

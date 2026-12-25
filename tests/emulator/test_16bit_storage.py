@@ -14,6 +14,7 @@ import pytest
 import fake_indexes
 from harness import SPECIES, Game, move_index_bits, packed_index_high
 from opening import reach_town
+from pc_setup import slot_db
 
 ROOT = Path(__file__).resolve().parents[2]
 EGG = 0xFE
@@ -147,8 +148,7 @@ def box_entry(game, slot):
     """Bytes of box 1 slot `slot`'s pokedb entry."""
     entry = sram(game, "sNewBox1Entries", 1, slot - 1)[0]
     assert entry
-    in_db2 = sram(game, "sNewBox1Banks", 1, (slot - 1) // 8)[0] >> ((slot - 1) % 8) & 1
-    base = "sNewBoxMons2Mon1Species" if in_db2 else "sNewBoxMons1Mon1Species"
+    base = f"sNewBoxMons{slot_db(game, 0, slot - 1) + 1}Mon1Species"
     length = address(game, "sNewBoxMons1Mon2Species") - address(game, "sNewBoxMons1Mon1Species")
     return sram(game, base, length, (entry - 1) * length)
 
@@ -265,8 +265,7 @@ def test_bad_egg_image(game):
     assert game.call("SwapStorageBoxSlots", D=0, E=2, B=1, C=1)["A"] == 0
     # damage the stored entry so its checksum fails
     entry = sram(game, "sNewBox1Entries", 1)[0]
-    in_db2 = sram(game, "sNewBox1Banks", 1)[0] & 1
-    base = "sNewBoxMons2Mon1Species" if in_db2 else "sNewBoxMons1Mon1Species"
+    base = f"sNewBoxMons{slot_db(game, 0, 0) + 1}Mon1Species"
     length = address(game, "sNewBoxMons1Mon2Species") - address(game, "sNewBoxMons1Mon1Species")
     bank, addr = game.symbol(base)
     ot_id = addr + (entry - 1) * length + 6

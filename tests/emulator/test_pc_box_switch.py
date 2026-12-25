@@ -2,11 +2,21 @@
 
 from harness import SPECIES, Game
 from opening import reach_town
-from pc_setup import fill_pc, open_bills_pc, DB_ENTRIES, NUM_BOXES, MONS_PER_BOX
+from pc_setup import fill_pc, open_bills_pc, db_location, NUM_BOXES, MONS_PER_BOX
 
 
 def icons(game):
     return [b for b in game.read("wBillsPC_BoxList", MONS_PER_BOX) if b]
+
+
+def icon_indexes(game):
+    """The box icons' species indexes (their 8-bit IDs are reallocated)."""
+    return tuple(game.mon_index(b) for b in icons(game))
+
+
+def filled_box(box):
+    """The species indexes fill_pc puts in box (0-based)."""
+    return tuple((box * MONS_PER_BOX + slot) % 251 + 1 for slot in range(MONS_PER_BOX))
 
 
 def switch(game, button):
@@ -62,12 +72,12 @@ def test_box_icons_reach_vram():
         mon1 = sym("sNewBoxMons1Mon1Species")
         length = sym("sNewBoxMons1Mon2Species")[1] - mon1[1]
         form_off = sym("sNewBoxMons1Mon1DVs")[1] - mon1[1] - 1
-        # fill_pc puts Unown in box 13 slot 7, in PokeDB bank 2 (its first 174 mons are in bank 1)
+        # fill_pc puts mon index i in box i // 20, PokeDB bank and entry per db_location
         unown_box, unown_slot = divmod(UNOWN - 1, MONS_PER_BOX)
-        bank2 = sym("sNewBoxMons2Mon1Species")
-        unown_entry = UNOWN - 1 - DB_ENTRIES[0]
+        unown_db, unown_entry = db_location(UNOWN - 1)
+        db = sym(f"sNewBoxMons{unown_db + 1}Mon1Species")
         form = 7  # H: the form byte holds the letter minus one
-        mem[bank2[0], bank2[1] + unown_entry * length + form_off] = form
+        mem[db[0], db[1] + (unown_entry - 1) * length + form_off] = form
         # the second box: empty every other slot
         entries, stride = sym("sNewBox1Entries"), sym("sNewBox2Entries")[1] - sym("sNewBox1Entries")[1]
         for slot in range(0, MONS_PER_BOX, 2):
@@ -104,15 +114,13 @@ def test_switch_all_boxes_empty_and_full():
             open_bills_pc(game)
             game.press("up", 2, 20)
             assert game.read("wBillsPC_CursorPos")[0] < 0x10
-            seen = []
             for step in range(NUM_BOXES):
                 before, after = switch(game, "right")
                 assert (before, after) == (step, (step + 1) % NUM_BOXES)
                 assert len(icons(game)) == expected, (step, icons(game))
-                seen.append(tuple(icons(game)))
-            assert game.read("wCurBox")[0] == 0  # wrapped after 16 switches
-            if expected:
-                assert len(set(seen)) == NUM_BOXES  # every box shows other mons
+                if expected:  # every box shows its own mons, in every PokeDB bank
+                    assert icon_indexes(game) == filled_box(after), after
+            assert game.read("wCurBox")[0] == 0  # wrapped after NUM_BOXES switches
             # Left wraps backwards from box 1 to the last box.
             assert switch(game, "left")[1] == NUM_BOXES - 1
             assert len(icons(game)) == expected

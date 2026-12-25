@@ -71,7 +71,10 @@ ENDM
 
 MACRO newbox
 \1Entries:: ds MONS_PER_BOX
-\1Banks::   flag_array MONS_PER_BOX
+\1Banks::   flag_array MONS_PER_BOX ; bit 0 of each slot's PokeDB bank - 1
+if NUM_POKEDB_BANKS > 2
+\1BanksHi:: flag_array MONS_PER_BOX ; bit 1 of each slot's PokeDB bank - 1
+endc
 \1Name::    ds BOX_NAME_LENGTH
 \1Theme::   db
 ENDM

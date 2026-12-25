@@ -313,9 +313,13 @@ DEF PARTY_LENGTH EQU 6
 ; boxes
 DEF MONS_PER_BOX EQU 20
 
-DEF MONDB_ENTRIES   EQU 174
-DEF MIN_MONDB_SLACK EQU 10
-DEF NUM_BOXES       EQU (MONDB_ENTRIES * 2 - MIN_MONDB_SLACK) / MONS_PER_BOX ; 16
+DEF MONDB_ENTRIES    EQU 174 ; per PokeDB bank (one 8 KB SRAM bank each)
+DEF NUM_POKEDB_BANKS EQU 3   ; SRAM banks 2, 3 and 5 (see layout.link)
+DEF MIN_MONDB_SLACK  EQU 10
+DEF NUM_BOXES        EQU (MONDB_ENTRIES * NUM_POKEDB_BANKS - MIN_MONDB_SLACK) / MONS_PER_BOX ; 25
+; Each box slot stores its PokeDB bank minus 1 in 2 bits (newbox Banks/BanksHi).
+assert 2 <= NUM_POKEDB_BANKS && NUM_POKEDB_BANKS <= 4
+assert NUM_BOXES < 100 ; default box names have at most 2 digits
 
 ; hall of fame
 ; hof_mon: species (16-bit index, high byte first), id, unown form, dvs, level, nicknames

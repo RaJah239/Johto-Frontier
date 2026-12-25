@@ -427,7 +427,7 @@ NewStoragePointer:
 	jr nz, .inner_loop
 	inc d
 	ld a, d
-	cp 3
+	cp NUM_POKEDB_BANKS + 1
 	ccf
 	jr nc, .outer_loop
 	ret
@@ -508,11 +508,36 @@ GetStorageBoxPointer:
 	dec c
 	ld d, 1 ; will cause a useless bankswitch in flag checking, but that's OK
 	ld b, CHECK_FLAG
+if NUM_POKEDB_BANKS > 2
+	push bc
+endc
 	predef SmallFarFlagAction
-	pop bc
+	jr z, .got_low_bit
+	inc d
+.got_low_bit
+if NUM_POKEDB_BANKS > 2
+	; Bit 1 of the bank - 1 is in BanksHi.
+	pop bc ; slot - 1 and CHECK_FLAG, clobbered by SmallFarFlagAction
+	push de
+	ld de, sNewBox1BanksHi - sNewBox1Banks
+	add hl, de
+	pop de
+	predef SmallFarFlagAction
 	jr z, .got_bank
 	inc d
+	inc d
 .got_bank
+endc
+	pop bc
+if NUM_POKEDB_BANKS < 4
+	; Garbage (an uninitialised backup box) can name a bank past the last one:
+	; treat that slot as empty.
+	ld a, d
+	cp NUM_POKEDB_BANKS + 1
+	jr c, .valid_bank
+	ld e, 0
+.valid_bank
+endc
 	pop hl
 	jmp CloseSRAM
 
@@ -593,16 +618,31 @@ SetStorageBoxPointer:
 	ld [hl], e
 	pop hl
 
-	; Write the db bank.
+	; Write the db bank - 1: bit 0 to Banks, bit 1 to BanksHi.
 	ld a, c
 	ld c, sNewBox1Banks - sNewBox1Entries
 	add hl, bc
 	ld c, a
-	ld b, RESET_FLAG
 	dec d
+	ld b, RESET_FLAG
+	bit 0, d
 	jr z, .got_flag_action
 	ld b, SET_FLAG
 .got_flag_action
+if NUM_POKEDB_BANKS > 2
+	push bc
+	predef SmallFarFlagAction
+	pop bc ; slot - 1, clobbered by SmallFarFlagAction
+	push de
+	ld de, sNewBox1BanksHi - sNewBox1Banks
+	add hl, de
+	pop de
+	ld b, RESET_FLAG
+	bit 1, d
+	jr z, .got_high_flag_action
+	ld b, SET_FLAG
+.got_high_flag_action
+endc
 	predef SmallFarFlagAction
 	jr .done
 
@@ -739,11 +779,13 @@ OpenPokeDB:
 ; Opens pokedb bank and sets hl to relevant entry in de.
 	push bc
 	ld a, d
-	dec a
-	ld hl, .Bank1Pointers
-	jr z, .got_bank
-	ld hl, .Bank2Pointers
-.got_bank
+	add a
+	add a ; * 4, the size of one pokedb_section
+	add LOW(.BankPointers - 4)
+	ld l, a
+	adc HIGH(.BankPointers - 4)
+	sub l
+	ld h, a
 	ld a, e
 	dec a
 .loop
@@ -774,10 +816,10 @@ MACRO pokedb_section
 	dba \1
 ENDM
 
-.Bank1Pointers:
-	pokedb_section sNewBoxMons1
-.Bank2Pointers:
-	pokedb_section sNewBoxMons2
+.BankPointers:
+for n, 1, NUM_POKEDB_BANKS + 1
+	pokedb_section sNewBoxMons{d:n}
+endr
 
 EncodeBufferMon:
 ; Encodes party_struct wBufferMon in-place to savemon_struct wEncodedBufferMon.
@@ -1091,23 +1133,40 @@ _CheckFreeDatabaseEntries:
 	ret
 
 .Function:
-	ld hl, wPokeDB1UsedEntries
-	call .CountEntries
-	push bc
-	ld hl, wPokeDB2UsedEntries
-	call .CountEntries
-	pop bc
-	add c
-	ret nc
-	ld a, 255
+	push de
+	ld e, 0
+for n, 1, NUM_POKEDB_BANKS + 1
+	ld hl, wPokeDB{d:n}UsedEntries
+	call .AddFreeEntries
+endr
+	ld a, e
+	pop de
 	ret
 
-.CountEntries:
+.AddFreeEntries:
+; Adds the unused entries in used-entry flags hl to e, capped at 255.
+; Counts here rather than with CountSetBits, which writes its result to
+; bank 1 WRAM while the used-entry flags' bank is selected.
 	ld b, (MONDB_ENTRIES + 7) / 8
-	call CountSetBits
-	cpl
-	add MONDB_ENTRIES + 1
-	ld c, a
+	ld c, MONDB_ENTRIES
+.byte_loop
+	ld a, [hli]
+.bit_loop
+	and a
+	jr z, .next_byte
+	srl a
+	jr nc, .bit_loop
+	dec c
+	jr .bit_loop
+.next_byte
+	dec b
+	jr nz, .byte_loop
+	ld a, c
+	add e
+	jr nc, .not_capped
+	ld a, 255
+.not_capped
+	ld e, a
 	ret
 
 InitializeBoxes:
@@ -1128,14 +1187,23 @@ InitializeBoxes:
 	call CopyName2
 	dec hl
 	pop de
+	; Append the box number (1 or 2 digits).
 	ld a, NUM_BOXES + 1
 	sub e
+	ld d, "0" - 1
+.tens_loop
+	inc d
 	sub 10
-	jr c, .next
-	ld [hl], "1"
-	inc hl
-	sub 10
-.next
+	jr nc, .tens_loop
+	ld e, a ; ones digit - 10
+	ld a, d
+	cp "0"
+	jr z, .ones
+	ld [hli], a
+.ones
+	ld a, e
+	add 10
+	add "0"
 	ld [hli], a
 	ld [hl], "@"
 	pop hl
@@ -1469,13 +1537,14 @@ StorageFlagAction:
 	ret
 
 .Function:
-	ld a, d
-	dec a
-	ld hl, wPokeDB1UsedEntries
-	jr z, .got_entries
-	ld hl, wPokeDB2UsedEntries
-.got_entries
 	ld c, e
 	dec c
-	ld d, 0
+	ld a, d
+	ld hl, wPokeDB1UsedEntries - (wPokeDB2UsedEntries - wPokeDB1UsedEntries)
+	ld de, wPokeDB2UsedEntries - wPokeDB1UsedEntries
+.bank_loop
+	add hl, de
+	dec a
+	jr nz, .bank_loop
+	ld d, a ; 0
 	predef_jump SmallFarFlagAction
