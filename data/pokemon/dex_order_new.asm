@@ -130,6 +130,7 @@ NewPokedexOrder:
 	dw GIBLE
 	dw GABITE
 	dw GARCHOMP
+	dw FLYGON
 	dw ONIX
 	dw STEELIX
 	dw SPEAROW

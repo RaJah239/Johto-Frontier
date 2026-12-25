@@ -1,4 +1,4 @@
-	base_species LATIOS ; 370
+	base_species LATIOS ; 371
 
 	db  80,  90,  80, 110, 130, 110 ; 600 BST
 	evs 0,  0,  0,  0,  3,  0

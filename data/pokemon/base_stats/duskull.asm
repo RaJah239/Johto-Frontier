@@ -1,4 +1,4 @@
-	base_species DUSKULL ; 215
+	base_species DUSKULL ; 216
 
 	db  20,  40,  90,  25,  30,  90 ; 295 BST
 	evs 0,  0,  0,  0,  0,  1

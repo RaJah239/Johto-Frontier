@@ -140,6 +140,7 @@ MiniIconPointers:
 	mini_gfx GibleIcon
 	mini_gfx GabiteIcon
 	mini_gfx GarchompIcon
+	mini_gfx FlygonMini
 	mini_gfx OnixMini
 	mini_gfx SteelixMini
 	mini_gfx SpearowMini
@@ -534,6 +535,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx FlygonMiniMask
 	mini_gfx OnixMiniMask
 	mini_gfx SteelixMiniMask
 	mini_gfx SpearowMiniMask

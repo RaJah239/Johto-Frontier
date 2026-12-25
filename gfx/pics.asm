@@ -1379,3 +1379,8 @@ SECTION "Pics Wailmer", ROMX
 WailmerFrontpic:INCBIN "gfx/pokemon/wailmer/front.animated.2bpp.lz"
 WailmerBackpic:       INCBIN "gfx/pokemon/wailmer/back.2bpp.lz"
 
+
+SECTION "Pics Flygon", ROMX
+FlygonFrontpic:INCBIN "gfx/pokemon/flygon/front.animated.2bpp.lz"
+FlygonBackpic:        INCBIN "gfx/pokemon/flygon/back.2bpp.lz"
+

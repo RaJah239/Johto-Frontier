@@ -113,6 +113,7 @@ AlphabeticalPokedexOrder:
 	dw FERROTHORN
 	dw FLAAFFY
 	dw FLAREON
+	dw FLYGON
 	dw FOONGUS
 	dw FRAXURE
 	dw FROSLASS

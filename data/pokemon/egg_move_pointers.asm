@@ -130,6 +130,7 @@ EggMovePointers::
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw NoEggMoves
 	dw SpearowEggMoves
 	dw NoEggMoves
 	dw NoEggMoves

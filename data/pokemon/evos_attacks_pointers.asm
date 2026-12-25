@@ -130,6 +130,7 @@ EvosAttacksPointers::
 	dw GibleEvosAttacks
 	dw GabiteEvosAttacks
 	dw GarchompEvosAttacks
+	dw FlygonEvosAttacks
 	dw OnixEvosAttacks
 	dw SteelixEvosAttacks
 	dw SpearowEvosAttacks

@@ -1,4 +1,4 @@
-	base_species GROVYLE ; 259
+	base_species GROVYLE ; 260
 
 	;   hp  atk  def  spd  sat  sdf ; 405 BST
 	db  50,  65,  45,  95,  85,  65
