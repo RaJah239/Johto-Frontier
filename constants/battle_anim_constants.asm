@@ -354,6 +354,8 @@ DEF BATTLEANIM_BASE_TILE EQU 7 * 7  ; Maximum size of a pokemon picture
 	const BATTLE_ANIM_OBJ_CRYSTALS
 	const BATTLE_ANIM_OBJ_PAY_DAY
 	const BATTLE_ANIM_OBJ_ERUPTION_FIREBALL
+	const BATTLE_ANIM_OBJ_DEFOG
+	const BATTLE_ANIM_OBJ_DEFOG_GUST
 DEF NUM_BATTLE_ANIM_OBJS EQU const_value
 
 ; DoBattleAnimFrame arguments (see engine/battle_anims/functions.asm)
@@ -451,6 +453,7 @@ DEF NUM_BATTLE_ANIM_OBJS EQU const_value
 	const BATTLE_ANIM_FUNC_OVERHEAT
 	const BATTLE_ANIM_FUNC_HAMMER_ARM
 	const BATTLE_ANIM_FUNC_PAY_DAY
+	const BATTLE_ANIM_FUNC_DEFOG_GUST ; Gust, falling on the enemy's turn
 DEF NUM_BATTLE_ANIM_FUNCS EQU const_value
 
 ; BattleAnimFrameData indexes (see data/battle_anims/framesets.asm)

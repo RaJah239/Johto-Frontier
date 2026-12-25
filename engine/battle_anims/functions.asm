@@ -113,6 +113,7 @@ DoBattleAnimFrame:
 	dw BattleAnimFunc_Overheat
 	dw BattleAnimFunc_HammerArm
 	dw BattleAnimFunc_PayDay
+	dw BattleAnimFunc_Gust ; BATTLE_ANIM_FUNC_DEFOG_GUST
 	assert_table_length NUM_BATTLE_ANIM_FUNCS
 
 BattleAnimFunc_Null:
@@ -1690,9 +1691,25 @@ BattleAnimFunc_Gust:
 	sra a
 	sra a
 	sra a
+	ld e, a
+	; Param is how far the gust has risen; Defog's gusts fall instead on the enemy's turn
 	ld hl, BATTLEANIMSTRUCT_PARAM
 	add hl, bc
-	add [hl]
+	ld d, [hl]
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .gust_rise
+	ld hl, BATTLEANIMSTRUCT_FUNCTION
+	add hl, bc
+	ld a, [hl]
+	cp BATTLE_ANIM_FUNC_DEFOG_GUST
+	jr nz, .gust_rise
+	xor a
+	sub d
+	ld d, a
+.gust_rise
+	ld a, d
+	add e
 	ld hl, BATTLEANIMSTRUCT_YOFFSET
 	add hl, bc
 	ld [hl], a

@@ -2973,6 +2973,37 @@ BattleAnim_CloseCombat:
 	anim_ret
 
 BattleAnim_Defog:
+	anim_2gfx BATTLE_ANIM_GFX_HAZE, BATTLE_ANIM_GFX_WIND
+	anim_sound 0, 1, SFX_SURF
+	anim_obj BATTLE_ANIM_OBJ_DEFOG, 124, 28, $2
+	anim_obj BATTLE_ANIM_OBJ_DEFOG, 148, 36, $2
+	anim_obj BATTLE_ANIM_OBJ_DEFOG, 120, 52, $2
+	anim_obj BATTLE_ANIM_OBJ_DEFOG, 144, 60, $2
+	anim_wait 16
+.loop
+	anim_sound 0, 0, SFX_RAZOR_WIND
+	anim_obj BATTLE_ANIM_OBJ_DEFOG_GUST, 64, 112, $0
+	anim_wait 6
+	anim_loop 4, .loop
+	anim_incobj 5
+	anim_incobj 6
+	anim_incobj 7
+	anim_incobj 8
+	anim_sound 16, 2, SFX_WHIRLWIND
+	anim_wait 76
+	anim_incobj 1
+	anim_incobj 2
+	anim_incobj 3
+	anim_incobj 4
+	anim_incobj 5
+	anim_incobj 6
+	anim_incobj 7
+	anim_incobj 8
+	anim_wait 48
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_WHITE, $0, $4, $2
+	anim_wait 16
+	anim_ret
+
 BattleAnim_Whirlwind:
 	anim_1gfx BATTLE_ANIM_GFX_WIND
 .loop
