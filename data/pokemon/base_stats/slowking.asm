@@ -1,4 +1,4 @@
-	base_species SLOWKING ; 142
+	base_species SLOWKING ; 143
 
 	;   hp  atk  def  spd  sat  sdf ; 490 BST
 	db  95,  75,  80,  30, 100, 110

@@ -139,6 +139,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   PINK   ; GIBLE
 	icon_pals BLUE,   BLUE   ; GABITE
 	icon_pals BLUE,   GRAY   ; GARCHOMP
+	icon_pals GREEN,  YELLOW ; VIBRAVA
 	icon_pals GREEN,  GREEN  ; FLYGON
 	icon_pals GRAY,   GREEN  ; ONIX
 	icon_pals GRAY,   BROWN  ; STEELIX

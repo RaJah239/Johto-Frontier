@@ -366,6 +366,7 @@ AlphabeticalPokedexOrder:
 	dw VAPOREON
 	dw VENIPEDE
 	dw VENUSAUR
+	dw VIBRAVA
 	dw VICTREEBEL
 	dw VIKAVOLT
 	dw VOLCANION

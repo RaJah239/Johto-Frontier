@@ -133,6 +133,7 @@ IconPointers:
 	dw GibleIcon
 	dw GabiteIcon
 	dw GarchompIcon
+	dw VibravaIcon
 	dw FlygonIcon
 	dw OnixIcon
 	dw SteelixIcon

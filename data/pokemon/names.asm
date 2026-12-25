@@ -132,6 +132,7 @@ PokemonNames::
 	db "Gible@@@@@"
 	db "Gabite@@@@"
 	db "Garchomp@@"
+	db "VIBRAVA@@@"
 	db "FLYGON@@@@"
 	db "Onix@@@@@@"
 	db "Steelix@@@"

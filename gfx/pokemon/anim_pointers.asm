@@ -128,6 +128,7 @@ AnimationPointers:
 	dw GibleAnimation
 	dw GabiteAnimation
 	dw GarchompAnimation
+	dw VibravaAnimation
 	dw FlygonAnimation
 	dw OnixAnimation
 	dw SteelixAnimation

@@ -1,4 +1,4 @@
-	base_species LANTURN ; 226
+	base_species LANTURN ; 227
 
 	db 130,  58,  73,  67, 101,  76 ; 505 BST
 	evs  3,   0,   1,   1,   2,   1

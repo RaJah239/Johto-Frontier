@@ -128,6 +128,7 @@ AnimationIdlePointers:
 	dw GibleAnimationIdle
 	dw GabiteAnimationIdle
 	dw GarchompAnimationIdle
+	dw VibravaAnimationIdle
 	dw FlygonAnimationIdle
 	dw OnixAnimationIdle
 	dw SteelixAnimationIdle

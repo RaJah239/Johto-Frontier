@@ -1,4 +1,4 @@
-	base_species CLEFFA ; 236
+	base_species CLEFFA ; 237
 	;BST: 218
 	db  50,  25,  28,  15,  45,  55 ; 218 BST
 	evs 0,  0,  0,  0,  0,  1

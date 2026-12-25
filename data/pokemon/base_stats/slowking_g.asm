@@ -1,4 +1,4 @@
-	base_species SLOWKING_G ; 145
+	base_species SLOWKING_G ; 146
 
 	db  95,  65,  80,  30, 110, 110 ; 490 BST
 	evs 0, 0, 0, 0, 0, 2

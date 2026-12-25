@@ -134,6 +134,7 @@ PokemonCries::
 	mon_cry CRY_NIDORAN_F,  $e15,  $200 ; GIBLE
 	mon_cry CRY_NIDORAN_F,   $e15,  $200 ; GABITE SourApple
 	mon_cry CRY_RAICHU,      $f1f,  $130 ; GARCHOMP SourApple
+	mon_cry CRY_SLUGMA,  $2c2,  $0f3 ; VIBRAVA
 	mon_cry CRY_KRABBY,  $cda,  $132 ; FLYGON
 	mon_cry CRY_EKANS,        255,   320 ; ONIX
 	mon_cry CRY_TYPHLOSION,   239,   247 ; STEELIX

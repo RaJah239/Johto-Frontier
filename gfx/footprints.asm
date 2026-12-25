@@ -138,6 +138,7 @@ Footprints:
  INCBIN "gfx/footprints/gible.1bpp" ; GIBLE
  INCBIN "gfx/footprints/gabite.1bpp"
  INCBIN "gfx/footprints/garchomp.1bpp"
+ INCBIN "gfx/footprints/vibrava.1bpp" ; VIBRAVA
  INCBIN "gfx/footprints/flygon.1bpp" ; FLYGON
  INCBIN "gfx/footprints/blank.1bpp" ; ONIX
  INCBIN "gfx/footprints/blank.1bpp" ; STEELIX

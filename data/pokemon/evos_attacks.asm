@@ -2457,3 +2457,21 @@ FlygonEvosAttacks:
 	learnset 44, SANDSTORM
 	learnset 45, DRAGON_CLAW
 	db 0 ; no more level-up moves
+
+VibravaEvosAttacks:
+	evo EVOLVE_LEVEL, 45, FLYGON
+	db 0 ; no more evolutions
+	learnset 1, FEINT_ATTACK
+	learnset 5, MUD_SLAP
+	learnset 8, BULLDOZE
+	learnset 12, SAND_TOMB
+	learnset 15, ROCK_SLIDE
+	learnset 19, SUPERSONIC
+	learnset 22, SCREECH
+	learnset 26, EARTH_POWER
+	learnset 29, BUG_BUZZ
+	learnset 33, EARTHQUAKE
+	learnset 35, DRAGONBREATH
+	learnset 44, SANDSTORM
+	learnset 49, HYPER_BEAM
+	db 0 ; no more level-up moves
