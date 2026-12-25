@@ -1469,30 +1469,7 @@ ReadCopyOfTrainerParty:
 	ld a, [wOTPartyMon6Item]
 	ld [wPartyMon6Item], a
 
-	; dvs: the trainer's own DVs if it has them, else its class's DVs
-	ld a, [wOtherTrainerType]
-	bit TRAINERTYPE_DVS_F, a
-	jr nz, .trainer_dvs
-	push bc
-	farcall GetTrainerDVs
-	ld a, b
-	ld [wPartyMon1DVs], a
-	ld [wPartyMon2DVs], a
-	ld [wPartyMon3DVs], a
-	ld [wPartyMon4DVs], a
-	ld [wPartyMon5DVs], a
-	ld [wPartyMon6DVs], a
-	ld a, c
-	ld [wPartyMon1DVs + 1], a
-	ld [wPartyMon2DVs + 1], a
-	ld [wPartyMon3DVs + 1], a
-	ld [wPartyMon4DVs + 1], a
-	ld [wPartyMon5DVs + 1], a
-	ld [wPartyMon6DVs + 1], a
-	pop bc
-	jr .dvs_done
-
-.trainer_dvs
+	; dvs: the trainer's (specified, or rolled when its party was read)
 	ld a, [wOTPartyMon1DVs]
 	ld [wPartyMon1DVs], a
 	ld a, [wOTPartyMon1DVs + 1]
@@ -1518,7 +1495,6 @@ ReadCopyOfTrainerParty:
 	ld a, [wOTPartyMon6DVs + 1]
 	ld [wPartyMon6DVs + 1], a
 
-.dvs_done
 	; natures, Hidden Power types and Unown forms (letter and shininess): the trainer's,
 	; not the rolls TryAddMonToParty made for the borrowed party
 	ld hl, wOTPartyMon1Away

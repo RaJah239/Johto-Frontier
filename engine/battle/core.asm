@@ -5957,12 +5957,6 @@ endr
 	jmp .Happiness
 
 .InitDVs:
-; Trainer DVs
-
-; All trainers have preset DVs, determined by class
-; See GetTrainerDVs for more on that
-	farcall GetTrainerDVs
-; These are the DVs we'll use if we're actually in a trainer battle
 	ld a, [wBattleMode]
 	dec a
 	jr z, .WildDVs
@@ -6910,7 +6904,8 @@ _LoadHPBar:
 
 RollWildDVs::
 ; Random wild DVs in bc. Shininess is rolled apart (RollShininess). Also used
-; for a wild pokepic (PrerollWildPokepic).
+; for a wild pokepic (PrerollWildPokepic) and for trainer mons without
+; specified DVs (TryAddMonToParty).
 	call BattleRandom
 	ld b, a
 	call BattleRandom

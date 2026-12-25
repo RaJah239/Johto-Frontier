@@ -271,8 +271,9 @@ endr
 	and $f
 	jr z, .registerpokedex
 
+	; random DVs; ReadTrainerParty overwrites them with any specified DVs
 	push hl
-	farcall GetTrainerDVs
+	farcall RollWildDVs
 	pop hl
 	call GenerateNature
 	ld [de], a

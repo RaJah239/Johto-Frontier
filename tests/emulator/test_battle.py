@@ -1,11 +1,13 @@
 """Initial Phase 2 battle regressions on disposable emulator instances."""
 
 from pathlib import Path
+import re
+
 import pytest
 
 from battle_setup import (enter_route1_grass, start_wild_battle, traverse_route1_grass, queue_script,
                           queue_warp, wait_for_battle_menu_input, MENU_PRESS_FRAMES)
-from harness import MOVES, SPECIES, Game, moves as move_list
+from harness import MOVES, ROOT, SPECIES, Game, moves as move_list
 from opening import reach_town
 
 
@@ -294,6 +296,44 @@ def test_falkner_scaled_party_tracks_players_highest_level(town_state):
         call_rom_routine(game, "ReadTrainerParty")
         high_level_party_count = game.read("wOTPartyCount")[0]
         assert high_level_party_count == 3
+
+
+def ot_party_dvs(game):
+    bank, base = game.symbol("wOTPartyMon1DVs")
+    stride = game.symbol("wOTPartyMon2")[1] - game.symbol("wOTPartyMon1")[1]
+    return [bytes(game.gb.memory[bank, base + i * stride + j] for j in range(2))
+            for i in range(game.read("wOTPartyCount")[0])]
+
+
+def test_trainer_mons_roll_their_own_dvs(town_state):
+    """Trainer mons without TRAINERTYPE_DVS roll random DVs each, not one set per
+    class; specified DVs are kept; a borrowed party copies the trainer's DVs."""
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wOtherTrainerClass", b"\x01")  # FALKNER (no TRAINERTYPE_DVS)
+        game.write("wOtherTrainerID", b"\x01")
+        game.write("wPartyMon1Level", b"\x0b")  # 3 mons
+        call_rom_routine(game, "ReadTrainerParty")
+        first = ot_party_dvs(game)
+        assert len(first) == 3 and len(set(first)) > 1, first
+        call_rom_routine(game, "ReadTrainerParty")
+        assert ot_party_dvs(game) != first
+
+        call_rom_routine(game, "OverridePlayerParty")
+        borrowed = ot_party_dvs(game)
+        bank, base = game.symbol("wPartyMon1DVs")
+        stride = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
+        assert [bytes(game.gb.memory[bank, base + i * stride + j] for j in range(2))
+                for i in range(len(borrowed))] == borrowed
+
+        game.load_state(town_state)
+        classes = re.findall(r"^\s*trainerclass\s+(\w+)",
+                             (ROOT / "constants/trainer_constants.asm").read_text(), re.MULTILINE)
+        game.write("wOtherTrainerClass", bytes((classes.index("INSAF"),)))  # TRAINERTYPE_DVS: $ff, $ff
+        game.write("wOtherTrainerID", b"\x01")
+        game.write("wPartyMon1Level", b"\x32")
+        call_rom_routine(game, "ReadTrainerParty")
+        assert ot_party_dvs(game) == [b"\xff\xff"] * game.read("wOTPartyCount")[0]
 
 
 def test_species_and_move_tables_resolve_all_valid_ids(town_state):
