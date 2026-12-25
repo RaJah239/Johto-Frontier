@@ -173,9 +173,12 @@ SECTION "Cries", ROMX
 
 INCLUDE "data/pokemon/cries.asm"
 
-INCLUDE "audio/cries.asm"
-
 INCLUDE "data/music/musicplayer_songs.asm"
+
+
+SECTION "Cry Data", ROMX
+
+INCLUDE "audio/cries.asm"
 
 
 SECTION "Ported Cries", ROMX
