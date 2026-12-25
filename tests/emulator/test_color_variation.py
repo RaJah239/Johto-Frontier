@@ -10,9 +10,13 @@ import pytest
 
 from harness import SPECIES, Game
 from opening import reach_town
+from test_battle import town_state  # noqa: F401 (fixture)
 from test_follower_palette import load_follower, set_daytime_untinted
+from test_start_menu_daytime import move_to_entry
 
 EGG = 0xFFFE  # its reserved index
+OPTIONS_ENTRY = 5  # STARTMENUITEM_OPTION
+MON_COLORS_ROW = 11  # below Battle Tint in the Options menu
 SHINY_MASK = 0x80
 NO_COLOR_VARY = 1 << 6
 D_RIGHT = 0x10
@@ -210,6 +214,51 @@ def test_option_is_listed_below_battle_tint(game):
     pointers = words(bytes(game.gb.memory[bank, table:table + 2 * 42]))
     tint = pointers.index(game.symbol("Options_BattleTint")[1])
     assert pointers[tint + 1] == game.symbol("Options_MonColors")[1]
+
+
+def follower_slot_colors(game, slot):
+    return words(game.read("wOBPals1", 64)[slot * 8:slot * 8 + 8])
+
+
+def test_follower_refreshes_when_the_option_is_toggled(town_state):
+    # Through the Start menu's Options: leaving it rebuilds the follower's
+    # palette (RefreshSprites -> LoadPartyFollower) with the new setting.
+    with Game() as game:
+        game.load_state(town_state)
+        set_option(game, off=False)
+        set_daytime_untinted(game)
+        party_slot = game.read("wSelectedFollower")[0]
+        assert party_slot and game.read("wFollowerPalette")[0] < 8
+        dvs = bytes((0x9E, 0x3B))
+        bank, form = game.symbol("wPartyMon1UnownForm")
+        stride = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
+        start = form + stride * (party_slot - 1)
+        game.gb.memory[bank, start:start + 3] = b"\x00" + dvs
+        species = game.read("wFollowerSpecies")[0]
+        plain = rom_colors(game, species, False)
+        varied = expected(game, species, dvs, plain)
+        assert varied != plain
+        # The slot still has the colours from before the DVs were written.
+        assert follower_slot_colors(game, game.read("wFollowerPalette")[0])[2:] != varied
+        for want_off, want in ((True, plain), (False, varied)):
+            game.press("start", 2, 60)
+            move_to_entry(game, OPTIONS_ENTRY)
+            game.press("a", 2, 150)
+            assert game.read("wJumptableIndex")[0] == 0  # Options opened at the top
+            for _ in range(2 * MON_COLORS_ROW):
+                if game.read("wJumptableIndex")[0] == MON_COLORS_ROW:
+                    break
+                game.press("down", 2, 12)
+            assert game.read("wJumptableIndex")[0] == MON_COLORS_ROW
+            for _ in range(4):  # a short press can fall between the menu's polls
+                if bool(game.read("wOptions3")[0] & NO_COLOR_VARY) == want_off:
+                    break
+                game.press("right", 4, 12)
+            assert bool(game.read("wOptions3")[0] & NO_COLOR_VARY) == want_off
+            game.press("b", 2, 150)  # back to the start menu
+            game.press("b", 2, 60)  # back to the map
+            slot = game.read("wFollowerPalette")[0]
+            assert follower_slot_colors(game, slot)[2:] == want, want_off
 
 
 def test_follower_uses_varied_colors():
