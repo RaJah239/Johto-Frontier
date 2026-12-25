@@ -24,11 +24,12 @@ SCREEN_WIDTH = 20
 BOX_X = 10
 BOX_Y = 0
 STARTMENUITEM_MODS = 11
-ICON_TILE = 0xCA  # "<⁂>"
+ICON_TILE = 0xCB  # "<star>"
+SHINY_TILE = 0xCA  # "<⁂>"
 BAR_TILE = 0xC0  # "<half>"
 BAR_WIDTH = 5
 VERSION_TILE = 0xC6  # START_MENU_VERSION_TILE
-VERSION_WIDTH = 4
+VERSION_WIDTH = 5
 # the borrowed font slots on screen: the bar, the version label, the mini
 SHOWN_TILES = [*range(BAR_TILE, BAR_TILE + BAR_WIDTH),
                *range(VERSION_TILE, VERSION_TILE + VERSION_WIDTH),
@@ -411,7 +412,7 @@ def test_borrowed_colors_fade_in_with_the_rest(town_state, entry, tracker):
         assert game.read("wBGPals2", 64) == game.read("wBGPals1", 64)
 
 
-KEPT_TILES = range(BAR_TILE, BAR_TILE + 14)  # START_MENU_KEPT_TILE(S)
+KEPT_TILES = range(BAR_TILE, BAR_TILE + 15)  # START_MENU_KEPT_TILE(S)
 
 
 @pytest.mark.parametrize("tracker", [False, True], ids=["no-tracker", "tracker"])
@@ -427,11 +428,11 @@ def test_submenus_get_the_borrowed_font_slots_back(town_state, entry, tracker):
         font = [bytes(x for b in rom[(t - 0x80) * 8:(t - 0x7F) * 8] for x in (b, b))
                 for t in KEPT_TILES]
         game.press("start", 2, 60)
-        assert vram_tile(game, VERSION_TILE + VERSION_WIDTH - 1) != font[0xC9 - BAR_TILE]
+        assert vram_tile(game, VERSION_TILE + VERSION_WIDTH - 1) != font[VERSION_TILE + VERSION_WIDTH - 1 - BAR_TILE]
         move_to_start_entry(game, entry)
         game.press("a", 2, 150)
         # the party menu loads its own "<⁂>" (and beyond)
-        kept = KEPT_TILES if entry == 5 else range(BAR_TILE, ICON_TILE)
+        kept = KEPT_TILES if entry == 5 else range(BAR_TILE, SHINY_TILE)
         assert [vram_tile(game, t) for t in kept] == font[:len(kept)]
 
 

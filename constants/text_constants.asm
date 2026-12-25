@@ -56,13 +56,13 @@ DEF FIRST_VWF_CHAR    EQU " " ; first printable character
 DEF LAST_VWF_CHAR     EQU "9" ; last printable character
 DEF FAILSAFE_VWF_CHAR EQU "."
 
-; the start menu's version label: 32 px of VWF text in 4 font slots
-; ("<physical>" to "<%>"), which its font reload skips
+; the start menu's version label: 40 px of VWF text in 5 font slots
+; ("<physical>" to "<⁂>"), which its font reload skips
 DEF START_MENU_VERSION_TILE  EQU $c6
-DEF START_MENU_VERSION_WIDTH EQU 4
+DEF START_MENU_VERSION_WIDTH EQU 5
 ; the font slots the start menu draws its own tiles in ("<half>" to
-; "<quarter>": the version label and the Dex Tracker box)
+; "′": the version label and the Dex Tracker box)
 DEF START_MENU_KEPT_TILE  EQU $c0
-DEF START_MENU_KEPT_TILES EQU 14
+DEF START_MENU_KEPT_TILES EQU 15
 assert START_MENU_VERSION_TILE >= START_MENU_KEPT_TILE
 assert START_MENU_VERSION_TILE + START_MENU_VERSION_WIDTH <= START_MENU_KEPT_TILE + START_MENU_KEPT_TILES

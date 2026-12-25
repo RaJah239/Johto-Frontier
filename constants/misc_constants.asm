@@ -15,8 +15,8 @@ DEF FEMALE EQU 1
 ; G/S version ID: 0 = Gold, 1 = Silver (used by checkver)
 DEF GS_VERSION EQU 0
 
-; game version shown on the continue screen and the start menu
-DEF GAME_VERSION EQUS "0.1"
+; game version shown on the start menu
+DEF GAME_VERSION EQUS "0.0.1"
 
 ; "Real Time Clock" Off: the game keeps its own clock, which runs this many
 ; times faster than real time while you play (24 / 6 = a day lasts 4 hours)

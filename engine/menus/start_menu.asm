@@ -927,7 +927,7 @@ DEF START_MENU_ICON_WIDTH EQU 3
 	ret
 
 .LoadVersionTiles:
-; "ver. x.x" in the small font, drawn into 4 font slots the menu borrows.
+; "ver. x.x.x" in the small font, drawn into 5 font slots the menu borrows.
 ; The menu's own font reload skips them; StartMenu_FadeToMenu restores the
 ; glyphs for a submenu, so they are drawn again on each return.
 ; The glyphs are drawn in wScratchTilemap (16-byte aligned, and the bank

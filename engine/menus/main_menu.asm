@@ -122,7 +122,6 @@ MainMenu_GetWhichMenu:
 
 MainMenuJoypadLoop:
 	call SetUpMenu
-	call MainMenu_PrintCurrentVersion
 .loop
 	ld a, [wSaveFileExists]
 	and a
@@ -151,43 +150,6 @@ MainMenuJoypadLoop:
 .b_button
 	scf
 	ret
-
-MainMenu_PrintCurrentVersion:
-	lb bc, 2, 3
-	ld a, [wSaveFileExists]
-	and a
-	jr nz, .has_save_file
-
-	; no save file
-	hlcoord 15, 14
-	call Textbox
-	hlcoord 16, 15
-	jr .no_save_file
-
-.time_unset_version_number
-	; Keep the two-line version box above the unset-time textbox.
-	hlcoord 15, 8
-	call Textbox
-	hlcoord 16, 9
-	jr .no_save_file
-
-.has_save_file
-	; check if time is unset
-	call CheckRTCStatus
-	and $80
-	jr nz, .time_unset_version_number
-
-	; Keep the two-line version box above the time textbox.
-	hlcoord 15, 10
-	call Textbox
-	hlcoord 16, 11
-.no_save_file
-	ld de, .VersionString
-	jmp PlaceString
-
-.VersionString
-	db   "ver"
-	feed "{GAME_VERSION}@"
 
 MainMenu_PrintCurrentTimeAndDay:
 	ld a, [wSaveFileExists]
