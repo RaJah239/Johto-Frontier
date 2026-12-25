@@ -237,6 +237,8 @@ Shiny Pokémon — especially stationary: A mon's shininess comes from its shiny
 - Move Pokémon in party menu with Select button (only outside battles)
 - Reorder the Start menu: press Select on an entry to pick it up, Up/Down to move it, A or Select to drop it, B to cancel (the order is saved; locked entries are skipped)
 - Can swap held items of Pokémon outside of battles
+- After a trainer battle, your party's held items are all given back, even ones used up (Berries, Focus Sash...) or knocked off, stolen or swapped
+- After a wild battle, items Knock Off, Thief or Trick took from your Pokémon are given back; an item your Pokémon steals from a wild Pokémon is kept
 - Battle HUD Update
 - All Pokémon DVs get calculated as 15 per stat
 - Show an icon for the current weather and time of day in battle
