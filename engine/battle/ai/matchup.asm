@@ -7874,7 +7874,7 @@ MSim_SetupTraps:
 MSim_EnemyTraps:
 ; (the enemy's mon just hit the player's) Its strongest move traps: the
 ; player's mon takes 1/8 of its max HP at the end of the next 2 turns (the
-; shortest trap; a Grip Claw: 6), unless trapped already, behind a
+; shortest trap; a Grip Claw: 7), unless trapped already, behind a
 ; Substitute or Ultimate. Preserves bc.
 	ld a, [wMSimRecoil]
 	bit MSIM_E_TRAPS_F, a
@@ -7917,11 +7917,11 @@ MSim_EnemyTraps:
 	cp HELD_GRIP_CLAW
 	ld a, 2
 	ret nz
-	ld a, 6
+	ld a, 7
 	ret
 
 MSim_PlayerTraps:
-; The same for the player's mon: the longest trap (5 turns; Grip Claw: 6).
+; The same for the player's mon: the longest trap (5 turns; Grip Claw: 7).
 	ld a, [wMSimRecoil]
 	bit MSIM_P_TRAPS_F, a
 	ret z
@@ -7942,7 +7942,7 @@ MSim_PlayerTraps:
 	ret nz
 	ld a, [wBattleMonItem]
 	call MSim_EnemyTraps.turns
-	cp 6
+	cp 7
 	jr z, .got
 	ld a, 5
 .got

@@ -5903,7 +5903,7 @@ BattleCommand_TrapTarget:
 	ret c
 
 	; here we check for Grip Claw
-	; and have trapping moves last 7 turns
+	; and have trapping moves hurt for 7 turns (freed on the 8th)
 	push bc
 	push de
 	push hl
@@ -5924,7 +5924,7 @@ BattleCommand_TrapTarget:
 	jr .got_trap_count
 
 .seven_turn_trapping
-	ld a, 7
+	ld a, 8
 .got_trap_count
 	ld [hl], a
 	ld a, BATTLE_VARS_MOVE_ANIM

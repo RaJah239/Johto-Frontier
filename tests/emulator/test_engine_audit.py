@@ -362,9 +362,9 @@ def test_shard_descriptions_give_the_shards_weather_turns(lab):
 # Held items: when they trigger, and when they must not (both sides)
 
 @pytest.mark.parametrize("side", [PLAYER, ENEMY])
-@pytest.mark.parametrize("item, roll, count", [(None, r, r + 3) for r in range(4)] + [("GRIP_CLAW", 0, 7), ("GRIP_CLAW", 3, 7)])
+@pytest.mark.parametrize("item, roll, count", [(None, r, r + 3) for r in range(4)] + [("GRIP_CLAW", 0, 8), ("GRIP_CLAW", 3, 8)])
 def test_trap_count_and_grip_claw(lab, side, item, roll, count):
-    """BattleCommand_TrapTarget: a count of 3-6 (2-5 hurting turns, see E4); Grip Claw 7."""
+    """BattleCommand_TrapTarget: a count of 3-6 (2-5 hurting turns, see E4); Grip Claw 8 (its "7 turns")."""
     attacker, defender = mon("MACHAMP", "WRAP", item=item), mon("SNORLAX", "TACKLE")
     teams = ([attacker], [defender]) if side == PLAYER else ([defender], [attacker])
     lab.setup(*teams, wAttackMissed=0, **{("wCurPlayerMove", "wCurEnemyMove")[side]: "WRAP"})

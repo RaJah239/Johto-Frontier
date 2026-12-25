@@ -1022,7 +1022,7 @@ TypeChartDesc:
 
 GripClawDesc:
 	db   "Trapping moves"
-	next "last 6 turns.@"
+	next "last 7 turns.@"
 
 CatchCharmDesc:
 	db   "Doubles catch rate"
