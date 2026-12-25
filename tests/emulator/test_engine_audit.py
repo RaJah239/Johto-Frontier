@@ -1082,3 +1082,16 @@ def test_transform_copies_the_target(lab, side):
     assert g.read_raw(f"w{us}SubStatus5")[0] & bit("SUBSTATUS_TRANSFORMED")
     if side == ENEMY:
         assert g.read_raw("wEnemyBackupAway", 5) == bytes((0x11, 0x22, 0x33, 0x44, 0x55))
+
+# Pairs: Mold Breaker (Haxorus) against the abilities it ignores, both sides
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("attacker, move, target, lands", [
+    ("HAXORUS", "EARTHQUAKE", "MEW", True), ("MACHAMP", "EARTHQUAKE", "MEW", False),          # Levitate
+    ("HAXORUS", "THUNDERBOLT", "JOLTEON", True), ("MACHAMP", "THUNDERBOLT", "JOLTEON", False),  # Grounded
+])
+def test_mold_breaker_ignores_immunity_abilities(lab, side, attacker, move, target, lands):
+    """mold_breaker_mons.asm: its moves ignore the target's Levitate and Grounded (among others)."""
+    lab.silence()
+    lost = hit(lab, mon(attacker, move), mon(target, "TACKLE"), side, HIGHEST_ROLL, 0)
+    assert (lost > 0) == lands, lost

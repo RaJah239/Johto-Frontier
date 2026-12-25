@@ -14,7 +14,7 @@ F1-F77 and decisions D1-D12 are not repeated here.
 ## Next
 
 1. Move effects with no test yet: Attract, Metronome (both read, no finding).
-2. Pairs left: Neutralizing Gas, Mold Breaker, Trick Room with abilities and items (Substitute and Protect done). Then send-outs, both sides: entry abilities, then hazards, then entry items (`SpikesDamage`), for a switch, a replacement after a faint and Baton Pass. Switching, Baton Pass and double faints done. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
+2. Pairs left: Trick Room with Speed items and abilities (Substitute, Protect, Transform, Mold Breaker done; Neutralizing Gas has no mon). Then send-outs, both sides: entry abilities, then hazards, then entry items (`SpikesDamage`), for a switch, a replacement after a faint and Baton Pass. Switching, Baton Pass and double faints done. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
 3. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
@@ -84,6 +84,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Substitute blocks Toxic, Thunder Wave, Growl, Leech Seed and added effects; the decoy takes the hit | `CheckSubstituteOpp` callers | | description | correct (`test_substitute_blocks_status_drops_and_added_effects`) |
 | Protect blocks attacks, status and drops aimed at it (Swift too); the user's own boosts still work | `core2.asm` `ProtectMiss` | | description | correct (`test_protect_blocks_moves_aimed_at_it`) |
 | Transform copies species, moves, types, stats but HP, stages, DVs; keeps its nature and HP | `transform.asm` | | description, code comment | fixed E22 |
+| Mold Breaker (Haxorus) ignores Levitate (Mew) and Grounded (Jolteon) | `mold_breaker.asm` | | list comment | correct (`test_mold_breaker_ignores_immunity_abilities`); the other abilities it ignores have no mons |
+| Neutralizing Gas | `neutralizing_gas.asm` | | list comment | untested: no mon has it |
 | Attract | `attract.asm` | opposite genders (by DVs), not Oblivious | description | read, no finding; untested (genders come from DVs the lab doesn't set) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
