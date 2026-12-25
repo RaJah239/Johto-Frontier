@@ -8,7 +8,6 @@ LearnMove:
 	ld bc, MON_NAME_LENGTH
 	call CopyBytes
 
-.loop
 	ld hl, wPartyMon1Moves
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld a, [wCurPartyMon]
@@ -37,6 +36,7 @@ LearnMove:
 	pop hl
 	push de
 	call ForgetMove
+.chose
 	pop de
 	jr c, .cancel
 
@@ -110,18 +110,21 @@ LearnMove:
 	ld hl, StopLearningMoveText
 	call PrintText
 	call YesNoBox
-	jmp c, .loop
+	jr nc, .stop
+; NO: straight back to the move screen
+	push de
+	call ForgetMove.loop
+	jmp .chose
 
+.stop
 	ld b, 0
 	ret
 
 ForgetMove:
 	push hl
-	ld hl, AskForgetMoveText
+	ld hl, TryingToLearnText
 	call PrintText
-	call YesNoBox
 	pop hl
-	ret c
 .loop
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMon1Moves
@@ -274,8 +277,8 @@ StopLearningMoveText:
 	text_far _StopLearningMoveText
 	text_end
 
-AskForgetMoveText:
-	text_far _AskForgetMoveText
+TryingToLearnText:
+	text_far _TryingToLearnText
 	text_end
 
 Text_1_2_and_Poof:

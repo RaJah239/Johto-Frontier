@@ -1,0 +1,85 @@
+"""Learning a fifth move: the text goes straight to the move screen, no YES/NO."""
+
+import pytest
+
+from battle_setup import start_wild_battle
+from harness import MOVES, Game
+from opening import reach_town
+
+GROWL, TACKLE, HYPER_BEAM, SURF = (MOVES[m] for m in ("GROWL", "TACKLE", "HYPER_BEAM", "SURF"))
+FULL = (TACKLE, GROWL, HYPER_BEAM, SURF)
+AUTO_WILD = 0x80  # wOptions5 bit 7: the AI fights, then lets go before a move is forgotten
+
+
+@pytest.fixture(scope="module")
+def town_state():
+    with Game() as game:
+        reach_town(game)
+        return game.save_state()
+
+
+def moves(game):
+    return tuple(game.read("wPartyMon1Moves", 4))
+
+
+def reach_trying_to_learn(game):
+    """Win a wild battle with four moves known; stop at "is trying to learn"."""
+    game.write("wPartyMon1Moves", list(FULL))
+    game.write("wPartyMon1PP", bytes((10, 10, 10, 10)))
+    game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
+    start_wild_battle(game, menu_step=3)
+    for name in ("ForgetMove", "ChooseMoveToReplace", "YesNoBox"):
+        game.hook(name)
+    game.hits.clear()
+    game.write("wBattleMonSpeed", b"\xff\xff")
+    game.write("wEnemyMonHP", b"\x00\x01")  # one hit finishes it
+    game.write("wEnemyMonLevel", b"\x32")  # a big EXP gain: levels with new moves
+    game.until(lambda: "ForgetMove" in game.hits, limit=4000, step=1)
+
+
+def open_move_screen(game):
+    game.until(lambda: "ChooseMoveToReplace" in game.hits, limit=600, button="a", step=8)
+    game.tick(60)  # the screen fades in and waits
+
+
+def ask_stop_learning(game):
+    """B on the move screen: "Stop learning X?" and its YES/NO."""
+    game.hits.clear()
+    game.until(lambda: "YesNoBox" in game.hits, limit=600, button="b", step=8)
+    game.tick(30)
+
+
+def test_trying_to_learn_text_opens_the_move_screen_without_a_yes_no(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        reach_trying_to_learn(game)
+        open_move_screen(game)
+        assert "YesNoBox" not in game.hits  # no "Delete an older move?" question
+        assert moves(game) == FULL
+
+
+def test_no_to_stop_learning_reopens_the_move_screen_directly(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        reach_trying_to_learn(game)
+        open_move_screen(game)
+        ask_stop_learning(game)
+        game.hits.clear()
+        game.press("b", 2, 0)  # NO
+        game.until(lambda: "ChooseMoveToReplace" in game.hits, limit=300, step=1)
+        assert "ForgetMove" not in game.hits  # the "trying to learn" text was skipped
+        assert moves(game) == FULL
+        assert game.read("wBattleMode") == b"\x01"
+
+
+def test_yes_to_stop_learning_keeps_the_old_moves(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        reach_trying_to_learn(game)
+        open_move_screen(game)
+        ask_stop_learning(game)
+        game.hits.clear()
+        game.press("a", 2, 0)  # YES
+        game.tick(300)
+        assert "ChooseMoveToReplace" not in game.hits  # no press: the screen stays shut
+        assert moves(game) == FULL
