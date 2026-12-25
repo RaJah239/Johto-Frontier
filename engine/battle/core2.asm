@@ -77,7 +77,8 @@ ExitBattle:
 	farjp GivePokerusAndConvertBerries
 
 ReturnLentItems:
-; Give back the items Knock Off, Thief and Trick moved (RecordPlayerItemLent).
+; Give back the items Knock Off, Thief and Trick moved (RecordPlayerItemLent),
+; or after a trainer battle every held item (InitLentItems).
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wPartyItemsLent)

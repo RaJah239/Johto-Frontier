@@ -149,6 +149,8 @@ None open. Decided 2026-12-25 (the user's answers), all done:
 - N3: items Knock Off, Thief and Trick move from or to the player's mons come back after the battle (233ac36042):
   `RecordPlayerItemLent` (thief.asm) keeps each slot's first item in `wPartyItemsBefore` (WRAMX bank 2), `ReturnLentItems`
   (core2.asm, from `ExitBattle`) puts it back. Used-up items stay used; what the player's Thief takes from a wild mon is kept.
+  A trainer battle (not linked) lends every slot at the start (`InitLentItems`, start_battle.asm): all held items come
+  back after it, used-up ones too.
 - N4: the dead heal checks in `WinTrainerBattle` are gone (0f380e4762).
 - N5: a bind counts down behind a Substitute, without damage (e138db1eea).
 - N6/N7: the move menu blocks status moves with an Assault Vest as with Taunt, each with its own message; with none left,

@@ -198,6 +198,47 @@ InitBattleTypeTrickRoom:
 	ld [wTrickRoomCount], a
 	ret
 
+InitLentItems:
+; No items lent yet (ReturnLentItems), except in a trainer battle (not linked):
+; it lends every party slot, so all held items come back after it, used up,
+; knocked off, stolen or swapped.
+	ldh a, [rSVBK]
+	push af
+	ld b, 0
+	ld a, [wLinkMode]
+	and a
+	jr nz, .got_slots
+	ld a, [wBattleMode]
+	cp TRAINER_BATTLE
+	jr nz, .got_slots
+	ld hl, wPartyMon1Item
+	ld de, wPartyItemsBefore
+	ld c, PARTY_LENGTH
+.copy
+	ld a, BANK(wPartyMon1Item)
+	ldh [rSVBK], a
+	ld b, [hl]
+	ld a, BANK(wPartyItemsBefore)
+	ldh [rSVBK], a
+	ld a, b
+	ld [de], a
+	inc de
+	ld a, c
+	ld bc, PARTYMON_STRUCT_LENGTH
+	add hl, bc
+	ld c, a
+	dec c
+	jr nz, .copy
+	ld b, (1 << PARTY_LENGTH) - 1
+.got_slots
+	ld a, BANK(wPartyItemsLent)
+	ldh [rSVBK], a
+	ld a, b
+	ld [wPartyItemsLent], a
+	pop af
+	ldh [rSVBK], a
+	ret
+
 ClearBattleRAM:
 	xor a
 	ld [wBattlePlayerAction], a
@@ -225,15 +266,7 @@ ClearBattleRAM:
 	ld [wRegeneratorShown], a
 	ld [wEvolvableFlags], a
 
-	; no items lent yet (ReturnLentItems)
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wPartyItemsLent)
-	ldh [rSVBK], a
-	xor a
-	ld [wPartyItemsLent], a
-	pop af
-	ldh [rSVBK], a
+	call InitLentItems
 	xor a
 
 	ld hl, wPlayerHPPal

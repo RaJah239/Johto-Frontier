@@ -3915,10 +3915,11 @@ wSendOutPopupsShown:: ds 2 * SEND_OUT_POPUP_BYTES
 
 
 SECTION "Lent Items", WRAMX, BANK[2]
-; Knock Off, Thief and Trick: the player's items come back after the battle
-; (engine/battle/move_effects/thief.asm; switch WRAM banks to reach them)
-wPartyItemsLent:: db ; bit n: party slot n's item was moved (RecordPlayerItemLent)
-wPartyItemsBefore:: ds PARTY_LENGTH ; each such slot's item before the first move
+; Knock Off, Thief and Trick: the player's items come back after the battle;
+; after a trainer battle, all of them (engine/battle/move_effects/thief.asm,
+; InitLentItems; switch WRAM banks to reach them)
+wPartyItemsLent:: db ; bit n: party slot n's item comes back (RecordPlayerItemLent)
+wPartyItemsBefore:: ds PARTY_LENGTH ; each such slot's item to give back
 
 
 SECTION "Harvest Berries", WRAMX, BANK[1]

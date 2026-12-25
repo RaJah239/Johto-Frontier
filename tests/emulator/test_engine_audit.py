@@ -1404,7 +1404,7 @@ def test_moved_items_come_back_after_the_battle(lab, case):
     lab.silence()
     lab.setup([mon("SNORLAX", "TACKLE", item=ours), mon("MACHAMP", "TACKLE")],
               [mon("MACHAMP", "TACKLE", item=theirs)], wBattleMode=mode, wLinkMode=0, wEffectFailed=0, wAttackMissed=0)
-    assert lab.game.read_raw("wPartyItemsLent")[0] == 0
+    lab.run("InitLentItems", limit=20000)
     lab.run(command, turn=side, limit=60000)
     assert lab.game.read_raw("wPartyMon1Item")[0] != item_id(ours)  # (it moved)
     lab.run("ReturnLentItems", limit=20000)
@@ -1412,14 +1412,24 @@ def test_moved_items_come_back_after_the_battle(lab, case):
     assert lab.game.read_raw("wPartyItemsLent")[0] == 0
 
 
-def test_an_item_used_up_stays_used(lab):
-    """A Berry eaten in battle is not given back (only moved items are)."""
+@pytest.mark.parametrize("mode, link, given_back", [(1, 0, False), (2, 0, True), (2, 1, False)],
+                         ids=["wild", "trainer", "link"])
+def test_an_item_used_up_comes_back_only_after_a_trainer_battle(lab, mode, link, given_back):
+    """A Berry eaten in battle stays used after a wild or link battle (only moved items come back); after a trainer
+    battle every held item comes back (InitLentItems), the benched mons' too."""
+    from battle_lab import item_id
     lab.silence()
-    lab.setup([mon("SNORLAX", "TACKLE", item="GOLD_BERRY", hp=0.3)], [mon("MACHAMP", "TACKLE")])
+    lab.setup([mon("SNORLAX", "TACKLE", item="GOLD_BERRY", hp=0.3), mon("MACHAMP", "TACKLE", item="LEFTOVERS")],
+              [mon("MACHAMP", "TACKLE")], wBattleMode=mode, wLinkMode=link)
+    lab.run("InitLentItems", limit=20000)
+    assert lab.game.read_raw("wPartyItemsLent")[0] == (0x3f if given_back else 0)
     lab.run("HandleHealingItems", limit=20000)
     assert lab.game.read_raw("wPartyMon1Item")[0] == 0
+    lab.game.write_raw("wPartyMon2Item", b"\0")  # (as if it had used its item too)
     lab.run("ReturnLentItems", limit=20000)
-    assert lab.game.read_raw("wPartyMon1Item")[0] == 0
+    assert lab.game.read_raw("wPartyMon1Item")[0] == (item_id("GOLD_BERRY") if given_back else 0)
+    assert lab.game.read_raw("wPartyMon2Item")[0] == (item_id("LEFTOVERS") if given_back else 0)
+    assert lab.game.read_raw("wPartyItemsLent")[0] == 0
 
 
 @pytest.mark.parametrize("side", [PLAYER, ENEMY])

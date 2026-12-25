@@ -162,7 +162,8 @@ RecalculateOpponentItemStats:
 RecordPlayerItemLent:
 ; Knock Off, Thief or Trick is about to change the player's battle mon's item:
 ; the first time this battle, remember the item it holds now, for
-; ReturnLentItems. Preserves bc, de, hl.
+; ReturnLentItems. (A trainer battle, not linked, lent every slot at the start:
+; InitLentItems.) Preserves bc, de, hl.
 	push hl
 	push bc
 	push de
