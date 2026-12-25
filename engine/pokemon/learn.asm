@@ -135,7 +135,7 @@ ForgetMove:
 	push de
 	call ChooseMoveToForget
 	pop de
-	jr c, .cancel
+	ret c
 	ld c, a
 	ld b, 0
 	ld h, d
@@ -144,12 +144,6 @@ ForgetMove:
 	ld a, [hl]
 	ld d, a
 	and a
-	ret
-
-.cancel
-	farcall GetBattleMonBackpic
-	call SafeLoadTempTilemapToTilemap
-	scf
 	ret
 
 ChooseMoveToForget:

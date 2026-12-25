@@ -5,10 +5,14 @@ import pytest
 from battle_setup import start_wild_battle
 from harness import MOVES, Game
 from opening import reach_town
+from test_mods import move_to_start_entry, open_start_menu
 
 GROWL, TACKLE, HYPER_BEAM, SURF = (MOVES[m] for m in ("GROWL", "TACKLE", "HYPER_BEAM", "SURF"))
 FULL = (TACKLE, GROWL, HYPER_BEAM, SURF)
 AUTO_WILD = 0x80  # wOptions5 bit 7: the AI fights, then lets go before a move is forgotten
+RARE_CANDY = 0x20
+STARTMENUITEM_PACK = 2
+HEALTH = bytes((0x87, 0xA4, 0xA0, 0xAB, 0xB3, 0xA7))  # "Health": the level-up stats box
 
 
 @pytest.fixture(scope="module")
@@ -47,6 +51,28 @@ def ask_stop_learning(game):
     game.hits.clear()
     game.until(lambda: "YesNoBox" in game.hits, limit=600, button="b", step=8)
     game.tick(30)
+
+
+def test_backing_out_after_a_rare_candy_leaves_no_stats_box(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wNumItems", bytes((1, RARE_CANDY, 5, 0xFF)))
+        game.write("wPartyMon1Level", bytes((9,)))
+        game.write("wPartyMon1Moves", list(FULL))
+        for name in ("ForgetMove", "ChooseMoveToReplace", "YesNoBox"):
+            game.hook(name)
+        open_start_menu(game)
+        move_to_start_entry(game, STARTMENUITEM_PACK)
+        game.press("a", 2, 90)  # the Pack, on the Rare Candy
+        game.press("a", 2, 40)  # USE
+        game.press("a", 2, 90)  # "Use on which?": the lead
+        # level-up text and stats box, more candies until a move needs a slot
+        game.until(lambda: "ForgetMove" in game.hits, limit=1500, button="a", step=30)
+        assert HEALTH in game.read_raw("wTilemap", 20 * 18)  # the box is up
+        open_move_screen(game)
+        ask_stop_learning(game)  # back on the party menu: "Stop learning?"
+        assert HEALTH not in game.read_raw("wTilemap", 20 * 18)
+        assert moves(game) == FULL
 
 
 def record_palettes_at_close(game):
