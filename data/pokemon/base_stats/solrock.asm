@@ -1,4 +1,4 @@
-	base_species SOLROCK ; 233
+	base_species SOLROCK ; 234
 
 	db  100, 105,  85,  70,  55,  85 ; 500 BST
 	evs   2,   2,   1,   1,   0,   1

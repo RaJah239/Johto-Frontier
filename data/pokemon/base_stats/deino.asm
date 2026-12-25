@@ -1,4 +1,4 @@
-	base_species DEINO ; 333
+	base_species DEINO ; 334
 
 	db  52,  65,  50,  38,  45,  50 ; 300 BST
 	evs 0, 1, 0, 0, 0, 0

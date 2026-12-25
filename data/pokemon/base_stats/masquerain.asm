@@ -1,4 +1,4 @@
-	base_species MASQUERAIN ; 105
+	base_species MASQUERAIN ; 106
 
 	db  70,  60,  62,  60,  80,  82 ; 414 BST
 	evs 0, 0, 0, 0, 1, 1

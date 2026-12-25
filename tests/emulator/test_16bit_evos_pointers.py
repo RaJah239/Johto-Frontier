@@ -97,6 +97,7 @@ PORTED_EVOLUTIONS = [
     ("SHINX", "LUXIO"),
     ("KROKOROK", "KROOKODILE"),
     ("SANDILE", "KROKOROK"),
+    ("SURSKIT", "MASQUERAIN"),
 ]
 
 

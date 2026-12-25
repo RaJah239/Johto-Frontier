@@ -105,6 +105,7 @@ PokedexDataPointerTable:
  	dba AltariaPokedexEntry
  	dba YanmaPokedexEntry
  	dba YanmegaPokedexEntry
+	dba SurskitPokedexEntry
 	dba MasquerainPokedexEntry
  	dba SkorupiPokedexEntry
  	dba DrapionPokedexEntry

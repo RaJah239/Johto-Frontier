@@ -2356,3 +2356,16 @@ MasquerainEvosAttacks:
 	learnset 42, BUG_BUZZ
 	learnset 48, WHIRLWIND
 	db 0 ; no more level-up moves
+
+SurskitEvosAttacks:
+	evo EVOLVE_LEVEL, 22, MASQUERAIN
+	db 0 ; no more evolutions
+	learnset 6, QUICK_ATTACK
+	learnset 14, FORESIGHT
+	learnset 17, BUBBLEBEAM
+	learnset 22, AGILITY
+	learnset 25, MIST
+	learnset 25, HAZE
+	learnset 30, AQUA_JET
+	learnset 35, BATON_PASS
+	db 0 ; no more level-up moves

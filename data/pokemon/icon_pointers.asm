@@ -109,6 +109,7 @@ IconPointers:
 	dw AltariaIcon
 	dw YanmaIcon
 	dw YanmegaIcon
+	dw SurskitIcon
 	dw MasquerainIcon
 	dw SkorupiIcon
 	dw DrapionIcon

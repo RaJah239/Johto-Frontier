@@ -116,6 +116,7 @@ MiniIconPointers:
 	mini_gfx AltariaIcon
 	mini_gfx YanmaMini
 	mini_gfx YanmegaMini
+	mini_gfx SurskitMini
 	mini_gfx MasquerainMini
 	mini_gfx SkorupiIcon
 	mini_gfx DrapionIcon
@@ -505,6 +506,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx YanmaMiniMask
 	mini_gfx YanmegaMiniMask
+	mini_gfx SurskitMiniMask
 	mini_gfx MasquerainMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

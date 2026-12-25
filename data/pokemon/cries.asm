@@ -110,6 +110,7 @@ PokemonCries::
 	mon_cry CRY_NIDORAN_M,   $045,  $155 ; ALTARIA SourApple
 	mon_cry CRY_TOTODILE,      49,   200 ; YANMA
 	mon_cry CRY_TOTODILE,   -$16f,  $168 ; YANMEGA AzureKeys
+	mon_cry CRY_GROWLITHE,  $1bd,  $0f0 ; SURSKIT
 	mon_cry CRY_KRABBY,  $1b0,  $0c0 ; MASQUERAIN
 	mon_cry CRY_AMPHAROS,    $1c8,  $190 ; SKORUPI AzureKeys
 	mon_cry CRY_CLEFFA,     -$33e,  $200 ; DRAPION AzureKeys

@@ -1,4 +1,4 @@
-	base_species FEEBAS ; 114
+	base_species FEEBAS ; 115
 
 	db  20, 15,  20,  80,  10,  55 ; 200 BST
 	evs  0,  0,   0,   1,   0,   0

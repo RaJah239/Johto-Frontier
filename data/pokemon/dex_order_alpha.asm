@@ -332,6 +332,7 @@ AlphabeticalPokedexOrder:
 	dw STEELIX
 	dw SUDOWOODO
 	dw SUICUNE
+	dw SURSKIT
 	dw SWABLU
 	dw SWAMPERT
 	dw SWINUB

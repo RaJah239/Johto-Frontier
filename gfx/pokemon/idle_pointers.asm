@@ -104,6 +104,7 @@ AnimationIdlePointers:
 	dw AltariaAnimationIdle
 	dw YanmaAnimationIdle
 	dw YanmegaAnimationIdle
+	dw SurskitAnimationIdle
 	dw MasquerainAnimationIdle
 	dw SkorupiAnimationIdle
 	dw DrapionAnimationIdle

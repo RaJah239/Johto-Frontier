@@ -1285,3 +1285,7 @@ Follower_sandile:: INCBIN "gfx/followers/sandile_masked.2bpp.lz"
 SECTION "Follower masquerain", ROMX
 Follower_masquerain:: INCBIN "gfx/followers/masquerain_masked.2bpp.lz"
 
+
+SECTION "Follower surskit", ROMX
+Follower_surskit:: INCBIN "gfx/followers/surskit_masked.2bpp.lz"
+

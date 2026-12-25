@@ -1,4 +1,4 @@
-	base_species MACHAMP ; 120
+	base_species MACHAMP ; 121
 
 	;   hp  atk  def  spd  sat  sdf ; 505 BST
 	db  90, 130,  80,  55,  65,  85

@@ -108,6 +108,7 @@ PokemonNames::
 	db "Altaria@@@"
 	db "Yanma@@@@@"
 	db "Yanmega@@@"
+	db "SURSKIT@@@"
 	db "MASQUERAIN"
 	db "Skorupi@@@"
 	db "Drapion@@@"

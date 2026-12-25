@@ -489,3 +489,11 @@ SandileEggMoves:
 	dw ROCK_CLIMB
 	dw THUNDER_FANG
 	dw -1 ; end
+
+SurskitEggMoves:
+	dw AQUA_JET
+	dw FORESIGHT
+	dw HYDRO_PUMP
+	dw MUD_SHOT
+	dw PSYBEAM
+	dw -1 ; end

@@ -104,6 +104,7 @@ EggMovePointers::
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw SurskitEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves

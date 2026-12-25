@@ -218,6 +218,8 @@ PokemonPicPointers::
  	dba YanmaBackpic
  	dba YanmegaFrontpic
  	dba YanmegaBackpic
+	dba SurskitFrontpic
+	dba SurskitBackpic
 	dba MasquerainFrontpic
 	dba MasquerainBackpic
  	dba SkorupiFrontpic

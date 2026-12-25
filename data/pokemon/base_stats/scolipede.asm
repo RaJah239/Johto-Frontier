@@ -1,4 +1,4 @@
-	base_species SCOLIPEDE ; 148
+	base_species SCOLIPEDE ; 149
 
 	db  60, 100,  89, 112,  75,  69 ; 505 BST
 	evs  1,   2,   1,   3,   1,   1
