@@ -350,10 +350,12 @@ def test_debug_basics_gives_the_old_debug_radio_kit():
         assert game.read("wPokegearFlags")[0] == 0
         open_debug_menu(game)
         game.hook("Script_warp")
+        game.hook("GiveANickname_YesNo")
         pick(game, 0, 0)  # Debug Basics: everything, then the map reloads
-        # B: no nicknames
-        game.until(lambda: "Script_warp" in game.hits, limit=6000, button="b")
+        # no nickname prompts to answer: no buttons pressed
+        game.until(lambda: "Script_warp" in game.hits, limit=6000)
         game.tick(60)
+        assert "GiveANickname_YesNo" not in game.hits
         party = [
             ("MAGIKARP", 49, ("ZEN_HEADBUTT", "SPLASH", "LOVELY_KISS", "EXTREMESPEED")),
             ("TYRANITAR", 55, ("CRUNCH", "STONE_EDGE", "EARTHQUAKE", "DRAGON_DANCE")),

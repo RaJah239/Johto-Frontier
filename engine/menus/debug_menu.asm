@@ -45,14 +45,8 @@ DebugMenuScript::
 	db "View Animations@"
 
 .DebugBasics
-	opentext
-	; party
-	givepoke MAGIKARP, 49
-	givepoke TYRANITAR, 55, LEFTOVERS
-	givepoke GENGAR, 50, SPELL_TAG
-	givepoke SCIZOR, 50, METAL_COAT
-	givepoke DRAGONITE, 55, LIFE_ORB
-	givepoke LAPRAS, 50, MYSTIC_WATER
+	; party, with no nickname prompts
+	callasm DebugGiveBasicsParty
 	; party moves
 	callasm DebugGiveBasicsMoves
 	closetext
@@ -510,6 +504,63 @@ ENDM
 DEF DEBUGROW_LENGTH EQU 9
 
 DEF DEBUGGIVE_NUM_X EQU 15 ; each row's number; its name is on the line below
+
+DebugGiveBasicsParty:
+; Debug Basics' party: each .mons entry joins the party (if there's room) with
+; its held item and caught data, without asking for a nickname.
+	ld hl, .mons
+	ld c, (.mons_end - .mons) / 4
+.loop
+	ld a, [wPartyCount]
+	cp PARTY_LENGTH
+	ret nc
+	push bc
+	ld a, [hli]
+	push hl
+	ld h, [hl]
+	ld l, a
+	call GetPokemonIDFromIndex
+	ld [wCurPartySpecies], a
+	pop hl
+	inc hl
+	ld a, [hli]
+	ld [wCurPartyLevel], a
+	ld a, [hli]
+	push hl
+	push af
+	xor a ; PARTYMON
+	ld [wMonType], a
+	farcall TryAddMonToParty
+	ld a, [wPartyCount]
+	dec a
+	ld hl, wPartyMon1Item
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	pop af
+	ld [hl], a
+	farcall SetCaughtData
+	pop hl
+	pop bc
+	dec c
+	jr nz, .loop
+	ret
+
+.mons
+	; species, level, item
+	dw MAGIKARP
+	db 49, NO_ITEM
+	dw TYRANITAR
+	db 55, LEFTOVERS
+	dw GENGAR
+	db 50, SPELL_TAG
+	dw SCIZOR
+	db 50, METAL_COAT
+	dw DRAGONITE
+	db 55, LIFE_ORB
+	dw LAPRAS
+	db 50, MYSTIC_WATER
+.mons_end
+	assert .mons_end - .mons == PARTY_LENGTH * 4
 
 DebugGiveBasicsMoves:
 ; Debug Basics' party (slots 1-6, in .moves order) gets these moves, stored as
