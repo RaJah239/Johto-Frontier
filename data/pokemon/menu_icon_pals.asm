@@ -90,6 +90,7 @@ MonMenuIconPals:
 	icon_pals GREEN,  BLUE   ; LUDICOLO
 	icon_pals BLUE,   PINK   ; DRILBUR
 	icon_pals GRAY,   RED    ; EXCADRILL
+	icon_pals BROWN,  YELLOW ; SANDILE
 	icon_pals BROWN,  YELLOW ; KROKOROK
 	icon_pals RED,    YELLOW ; KROOKODILE
 	icon_pals RED,    BLUE   ; ORTHWORM

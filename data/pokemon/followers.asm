@@ -79,6 +79,7 @@ FollowerGraphics:
 	dba Follower_ludicolo
 	dba Follower_drilbur
 	dba Follower_excadrill
+	dba Follower_sandile
 	dba Follower_krokorok
 	dba Follower_krookodile
 	dba Follower_orthworm

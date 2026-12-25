@@ -290,6 +290,7 @@ AlphabeticalPokedexOrder:
 	dw ROWLET
 	dw SABLEYE
 	dw SALAMENCE
+	dw SANDILE
 	dw SCEPTILE
 	dw SCIZOR
 	dw SCOLIPEDE

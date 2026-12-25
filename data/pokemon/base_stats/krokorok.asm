@@ -1,4 +1,4 @@
-	base_species KROKOROK ; 80
+	base_species KROKOROK ; 81
 
 	db  60,  82,  45,  74,  45,  45 ; 351 BST
 	evs 0, 2, 0, 0, 0, 0

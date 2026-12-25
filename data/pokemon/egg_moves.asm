@@ -477,3 +477,15 @@ ShinxEggMoves:
 	dw QUICK_ATTACK
 	dw THUNDER_FANG
 	dw -1 ; end
+
+SandileEggMoves:
+	dw AQUA_TAIL
+	dw COUNTER
+	dw DOUBLE_EDGE
+	dw FIRE_FANG
+	dw FOCUS_ENERGY
+	dw MEAN_LOOK
+	dw PURSUIT
+	dw ROCK_CLIMB
+	dw THUNDER_FANG
+	dw -1 ; end

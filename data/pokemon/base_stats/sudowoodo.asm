@@ -1,4 +1,4 @@
-	base_species SUDOWOODO ; 182
+	base_species SUDOWOODO ; 183
 
 	;   hp  atk  def spd  sat  sdf
 	db  85, 115, 100, 75,  60,  65 ; 500 BST

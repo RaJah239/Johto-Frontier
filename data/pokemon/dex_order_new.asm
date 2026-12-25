@@ -81,6 +81,7 @@ NewPokedexOrder:
 	dw LUDICOLO
 	dw DRILBUR
 	dw EXCADRILL
+	dw SANDILE
 	dw KROKOROK
 	dw KROOKODILE
 	dw ORTHWORM

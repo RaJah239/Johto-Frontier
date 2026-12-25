@@ -168,6 +168,8 @@ PokemonPicPointers::
  	dba DrilburBackpic
  	dba ExcadrillFrontpic
  	dba ExcadrillBackpic
+	dba SandileFrontpic
+	dba SandileBackpic
 	dba KrokorokFrontpic
 	dba KrokorokBackpic
 	dba KrookodileFrontpic

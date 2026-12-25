@@ -79,6 +79,7 @@ AnimationPointers:
 	dw LudicoloAnimation
 	dw DrilburAnimation
 	dw ExcadrillAnimation
+	dw SandileAnimation
 	dw KrokorokAnimation
 	dw KrookodileAnimation
 	dw OrthwormAnimation

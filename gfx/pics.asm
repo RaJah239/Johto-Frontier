@@ -1344,3 +1344,8 @@ SECTION "Pics Krokorok", ROMX
 KrokorokFrontpic:INCBIN "gfx/pokemon/krokorok/front.animated.2bpp.lz"
 KrokorokBackpic:      INCBIN "gfx/pokemon/krokorok/back.2bpp.lz"
 
+
+SECTION "Pics Sandile", ROMX
+SandileFrontpic:INCBIN "gfx/pokemon/sandile/front.animated.2bpp.lz"
+SandileBackpic:       INCBIN "gfx/pokemon/sandile/back.2bpp.lz"
+

@@ -89,6 +89,7 @@ Footprints:
  INCBIN "gfx/footprints/ludicolo.1bpp" ; LUDICOLO
  INCBIN "gfx/footprints/drilbur.1bpp"
  INCBIN "gfx/footprints/excadrill.1bpp"
+ INCBIN "gfx/footprints/sandile.1bpp" ; SANDILE
  INCBIN "gfx/footprints/krokorok.1bpp" ; KROKOROK
  INCBIN "gfx/footprints/krookodile.1bpp" ; KROOKODILE
  INCBIN "gfx/footprints/orthworm.1bpp" ; ORTHWORM

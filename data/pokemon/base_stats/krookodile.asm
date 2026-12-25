@@ -1,4 +1,4 @@
-	base_species KROOKODILE ; 81
+	base_species KROOKODILE ; 82
 
 	db  95, 117,  70,  92,  65,  70 ; 509 BST
 	evs 0, 3, 0, 0, 0, 0

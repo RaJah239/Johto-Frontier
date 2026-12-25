@@ -84,6 +84,7 @@ IconPointers:
 	dw LudicoloIcon
 	dw DrilburIcon
 	dw ExcadrillIcon
+	dw SandileIcon
 	dw KrokorokIcon
 	dw KrookodileIcon
 	dw OrthwormIcon
