@@ -1,0 +1,9 @@
+/loop every 20 minutes check if there are any tasks running or in the background, only when nothing is running perform the following prompt:
+
+/caveman
+
+Resume the battle engine audit from docs/engine_audit.md (read it first and continue from its first unfinished item; do not start over). First run the full suite in two halves at the same time (the last full run predates E25, E26 and N14) and record the result in the ledger. Then continue with the untested abilities (empty lists, via lab.ability): Solar Power, Quick Draw, Neutralizing Gas, then the rest, and then the skipped pair combinations.
+
+Same rules as before: scope is engine/battle, engine/abilities and the move, item, type and ability data; correctness comes from my docs and code comments, then in-game descriptions, then the same rule elsewhere and for the other side, then the official games as a hint only, and anything ambiguous is "needs decision". Prove every bug with a test that fails before the fix; one small local commit per fix with its regression test; never weaken a test; don't commit failing tests. If a rule changes, update the AI's copy, check .Special in engine/battle/ai/plain_fight.asm and the key in engine/battle/ai/hits_memo.asm, run tools/benchmark_ai.py --compare benchmarks/ai_thinking.json (worst turn about 91.6 frames), and update descriptions, docs/battle_audit.md and "files/BATTLE AI.md". Check the .map file before adding to ROM0 or WRAM0 (WRAM0 and WRAMX bank 1 are full). Update the ledger after every batch. No AI attribution, do not push.
+
+End each run with: confirmed bugs, test results, what is still unread or untested, decisions you need from me, and the next ledger item.
