@@ -1170,3 +1170,29 @@ def test_send_out_order_ability_hazard_item(lab, side, item, weather):
     assert lab.word(f"{name}HP") == max_hp - max_hp // 8   # (Rock on Rock/Dark: neutral)
     assert lab.game.read_raw("wBattleWeather")[0] == battle_const(weather)
     assert lab.game.read_raw("wEntryAbilitiesPending")[0] == 0
+
+
+# Entry abilities that mons have, through a real switch-in (SpikesDamage), both sides
+ENTRY_CASES = [  # species, foe, (whose, stat index, stage), foe leech seeded
+    ("SALAMENCE", "MACHAMP", ("foe", 0, 6), False),     # Intimidate: foe's Attack -1
+    ("PORYGON2", "SNORLAX", ("own", 0, 8), False),      # Download: Defense < Sp.Def: Attack +1
+    ("PORYGON2", "STEELIX", ("own", 3, 8), False),      # Download: else Sp.Atk +1
+    ("CRADILY", "MACHAMP", None, True),                 # Seedfall: Leech Seed on entry
+    ("CRADILY", "VENUSAUR", None, False),               # (not a Grass type)
+]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("species, foe, stage, seeded", ENTRY_CASES)
+def test_entry_abilities(lab, side, species, foe, stage, seeded):
+    """The ability lists' comments: Intimidate, Download (the foe's weaker defense), Seedfall."""
+    lab.silence()
+    us, them = ("Player", "Enemy") if side == PLAYER else ("Enemy", "Player")
+    who, other = mon(species, "TACKLE"), mon(foe, "TACKLE")
+    lab.setup(*(([who], [other]) if side == PLAYER else ([other], [who])), wBattleHasJustStarted=0,
+              wEntryAbilitiesPending=0)
+    lab.run("SpikesDamage", turn=side, limit=20000)
+    if stage:
+        whose, index, level = stage
+        assert stat_levels(lab, us if whose == "own" else them)[index] == level
+    assert bool(lab.game.read_raw(f"w{them}SubStatus4")[0] & bit("SUBSTATUS_LEECH_SEED")) == seeded
