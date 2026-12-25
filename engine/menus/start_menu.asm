@@ -917,48 +917,21 @@ DEF START_MENU_ICON_WIDTH EQU 3
 	ret
 
 .PlaceVersion:
-; The version label, right-aligned on the bottom border (y=17).
-	hlcoord SCREEN_WIDTH - 2 - START_MENU_VERSION_WIDTH, SCREEN_HEIGHT - 1
-	ld a, START_MENU_VERSION_TILE
-	ld c, START_MENU_VERSION_WIDTH
-.version_loop
-	ld [hli], a
-	inc a
-	dec c
-	jr nz, .version_loop
-	ret
+; The sort hint, left on the bottom border (y=17), and the version label,
+; right-aligned on it: one string from x=1, with the border between them.
+	hlcoord 1, SCREEN_HEIGHT - 1
+	ld de, .BottomBorder
+	jmp PlaceString
 
-.LoadVersionTiles:
-; "ver. x.x.x" in the small font, drawn into 5 font slots the menu borrows.
-; The menu's own font reload skips them; StartMenu_FadeToMenu restores the
-; glyphs for a submenu, so they are drawn again on each return.
-; The glyphs are drawn in wScratchTilemap (16-byte aligned, and the bank
-; the GDMA reads while rSVBK stays on it) and sent straight to VRAM.
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wScratchTilemap)
-	ldh [rSVBK], a
-	ld hl, wScratchTilemap
-	ld bc, START_MENU_VERSION_WIDTH tiles
-	xor a
-	call ByteFill
-	ld hl, wScratchTilemap
-	ld de, .VersionString
-	ld c, 0
-	call PlaceVWFString
-	ld de, wScratchTilemap
-	ld hl, vTiles1 tile (START_MENU_VERSION_TILE - $80)
-	lb bc, BANK(@), START_MENU_VERSION_WIDTH
-	call SafeHDMATransfer
-	pop af
-	ldh [rSVBK], a
-	ld de, FontBattleExtra + ("◀" - $60) tiles
-	ld hl, vTiles1 tile (START_MENU_LEFT_ARROW_TILE - $80)
-	lb bc, BANK(FontBattleExtra), 1
-	jmp Get2bppViaHDMA
-
-.VersionString:
-	db "ver. {GAME_VERSION}@"
+.BottomBorder:
+	db START_MENU_SELECT_TILE, START_MENU_SELECT_TILE + 1, START_MENU_SELECT_TILE + 2, ":Sort"
+	rept SCREEN_WIDTH - 2 - START_MENU_VERSION_WIDTH - 9
+		db "─"
+	endr
+	for n, START_MENU_VERSION_WIDTH
+		db START_MENU_VERSION_TILE + n
+	endr
+	db "@"
 
 .PrepareIcons:
 ; Load the badges for today's day and weather. They are drawn in the text
@@ -977,7 +950,7 @@ DEF START_MENU_ICON_WIDTH EQU 3
 ; The version label, the badges, and their colors in the text palette
 ; (saved first), with the badges placed on the box.
 	call .SaveTextPalette
-	call .LoadVersionTiles
+	farcall _LoadStartMenuGlyphs
 	call .WeatherBadgeIndex
 	push af
 	ld de, WeatherBadgeGFX

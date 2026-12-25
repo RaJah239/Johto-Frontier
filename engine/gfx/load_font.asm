@@ -5,11 +5,49 @@ _LoadStandardFont::
 	; fallthrough
 
 _LoadStandardFontKeptSlots::
-; The font slots the start menu borrows ("<half>" to "<quarter>").
+; The font slots the start menu borrows ("<half>" to "'l").
 	ld de, Font + (START_MENU_KEPT_TILE - $80) * LEN_1BPP_TILE
 	ld hl, vTiles1 tile (START_MENU_KEPT_TILE - $80)
 	lb bc, BANK(Font), START_MENU_KEPT_TILES
 	jmp Get1bppViaHDMA
+
+_LoadStartMenuGlyphs::
+; The start menu's own glyphs, in font slots it borrows (here, as bank4 has no
+; room): "ver. x.x.x" in the small font, "◀", and a copy of "<se><le><ct>" for
+; the sort hint. The menu's own font reload skips these slots;
+; StartMenu_FadeToMenu restores the glyphs for a submenu, so they are drawn
+; again on each return.
+; The version label is drawn in wScratchTilemap (16-byte aligned, and the bank
+; the GDMA reads while rSVBK stays on it) and sent straight to VRAM.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	ld hl, wScratchTilemap
+	ld bc, START_MENU_VERSION_WIDTH tiles
+	xor a
+	call ByteFill
+	ld hl, wScratchTilemap
+	ld de, .VersionString
+	ld c, 0
+	call PlaceVWFString
+	ld de, wScratchTilemap
+	ld hl, vTiles1 tile (START_MENU_VERSION_TILE - $80)
+	lb bc, BANK(@), START_MENU_VERSION_WIDTH
+	call SafeHDMATransfer
+	pop af
+	ldh [rSVBK], a
+	ld de, FontBattleExtra + ("◀" - $60) tiles
+	ld hl, vTiles1 tile (START_MENU_LEFT_ARROW_TILE - $80)
+	lb bc, BANK(FontBattleExtra), 1
+	call Get2bppViaHDMA
+	ld de, Font + ("<se>" - $80) * LEN_1BPP_TILE
+	ld hl, vTiles1 tile (START_MENU_SELECT_TILE - $80)
+	lb bc, BANK(Font), 3
+	jmp Get1bppViaHDMA
+
+.VersionString:
+	db "ver. {GAME_VERSION}@"
 
 _LoadStandardFontKeepVersion::
 ; The standard font, except the slots the start menu draws its own tiles in

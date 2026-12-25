@@ -30,10 +30,14 @@ BAR_TILE = 0xC0  # "<half>"
 BAR_WIDTH = 5
 VERSION_TILE = 0xC6  # START_MENU_VERSION_TILE
 VERSION_WIDTH = 5
-# the borrowed font slots on screen: the bar, the version label, the mini
+SELECT_TILE = 0xCF  # START_MENU_SELECT_TILE: a copy of "<se><le><ct>"
+FONT_SE = 0xC3  # "<se>"
+# the borrowed font slots on screen: the bar, the version label, the mini,
+# the sort hint
 SHOWN_TILES = [*range(BAR_TILE, BAR_TILE + BAR_WIDTH),
                *range(VERSION_TILE, VERSION_TILE + VERSION_WIDTH),
-               *range(ICON_TILE, ICON_TILE + 4)]
+               *range(ICON_TILE, ICON_TILE + 4),
+               *range(SELECT_TILE, SELECT_TILE + 3)]
 TIMES = 0xF1  # "×"
 DIGIT_0 = 0xF6
 
@@ -412,7 +416,7 @@ def test_borrowed_colors_fade_in_with_the_rest(town_state, entry, tracker):
         assert game.read("wBGPals2", 64) == game.read("wBGPals1", 64)
 
 
-KEPT_TILES = range(BAR_TILE, BAR_TILE + 15)  # START_MENU_KEPT_TILE(S)
+KEPT_TILES = range(BAR_TILE, BAR_TILE + 18)  # START_MENU_KEPT_TILE(S)
 
 
 @pytest.mark.parametrize("tracker", [False, True], ids=["no-tracker", "tracker"])
@@ -434,6 +438,29 @@ def test_submenus_get_the_borrowed_font_slots_back(town_state, entry, tracker):
         # the party menu loads its own "<⁂>" (and beyond)
         kept = KEPT_TILES if entry == 5 else range(BAR_TILE, SHINY_TILE)
         assert [vram_tile(game, t) for t in kept] == font[:len(kept)]
+
+
+@pytest.mark.parametrize("tracker", [False, True], ids=["no-tracker", "tracker"])
+def test_start_menu_shows_the_sort_hint(town_state, tracker):
+    # "<se><le><ct>:Sort" on the left of the bottom border, its SELECT glyphs
+    # copied to slots the bar and "◀" don't draw over, the version label kept
+    with Game() as game:
+        game.load_state(town_state)
+        if tracker:
+            game.write("wModSlots", bytes((TRACKER, 0, 0)))
+            set_chain(game, MAGIKARP, 23)
+        rom = game.read("Font", (FONT_SE + 3 - 0x80) * 8)
+        glyphs = [bytes(x for b in rom[(t - 0x80) * 8:(t - 0x7F) * 8] for x in (b, b))
+                  for t in range(FONT_SE, FONT_SE + 3)]
+        game.press("start", 2, 60)
+        y = 17
+        assert [at(game, 1 + i, y) for i in range(8)] == \
+            [SELECT_TILE, SELECT_TILE + 1, SELECT_TILE + 2,
+             0x9C, 0x92, 0xAE, 0xB1, 0xB3]  # ":Sort"
+        assert [vram_tile(game, SELECT_TILE + i) for i in range(3)] == glyphs
+        assert [at(game, SCREEN_WIDTH - 2 - VERSION_WIDTH + i, y) for i in range(VERSION_WIDTH)] == \
+            [VERSION_TILE + i for i in range(VERSION_WIDTH)]
+        assert at(game, 9, y) == at(game, 18, y)  # border between the two
 
 
 def test_start_menu_box_shows_max_and_a_full_bar(town_state):

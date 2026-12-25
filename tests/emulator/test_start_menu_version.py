@@ -65,7 +65,7 @@ def test_version_label_follows_short_menu(town_state):
 
 def test_version_label_text_fits_its_tiles():
     with Game() as game:
-        text = game.read_raw("StartMenu.VersionString", 16)
+        text = game.read_raw("_LoadStartMenuGlyphs.VersionString", 16)
         text = text[:text.index(0x50)]  # "@"
         assert text == bytes((0xB5, 0xA4, 0xB1, 0xE8, 0x7F, 0xF6, 0xE8, 0xF6, 0xE8, 0xF7))  # "ver. 0.0.1"
         widths = game.read_raw("VWFWidths", 0x100 - 0x7F)
