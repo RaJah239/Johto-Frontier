@@ -14,7 +14,7 @@ F1-F77 and decisions D1-D12 are not repeated here.
 ## Next
 
 1. Move effects with no test yet: Attract, Metronome (both read, no finding).
-2. End of turn, switching, fainting and send-outs, both sides: list what the earlier tests cover, then test the rest. (Skipped: the 50 empty ability lists, no mon has them.)
+2. Switching, fainting and send-outs, both sides: what resets on a switch (stat levels, substatus, counters, Disable, Encore, Perish, Toxic counter) and what Baton Pass keeps. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
 3. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
@@ -76,6 +76,9 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Hazard Guard (Aggron), Heavy Boots: no entry hazard damage | `SpikesDamage .Hazards` | | list comment, description | correct (`test_hazard_guard_and_heavy_boots`) |
 | Bloodlust (Salamence): +1 Attack and Sp.Atk after a KO | `KOBoost .bloodlust` | | list comment | correct (`test_bloodlust`) |
 | Preempt Iron Head (Blastoise), Preempt Zen Headbutt (Drowzee, Hypno): priority 2 for that move | `GetMovePriority` | | list comments | correct (`test_preempt_moves_go_first`) |
+| Safeguard, Mist, Light Screen, Reflect: count down at the end of the turn, end at 0, per side | `turn_end_effects.asm` `TickSideTimer`, `HandleScreens` | | descriptions | correct (`test_side_timers_count_down`) |
+| Perish Song: count down each turn, faint at 0 (battle and party), per side | `core3.asm` `HandlePerishSong` | | description | correct (`test_perish_song_counts_down_and_faints`) |
+| Solar Power HP loss | `turn_end_abilities.asm` | | list comment | untested: no mon has it |
 | Attract | `attract.asm` | opposite genders (by DVs), not Oblivious | description | read, no finding; untested (genders come from DVs the lab doesn't set) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |

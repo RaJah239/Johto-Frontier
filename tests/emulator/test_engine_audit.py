@@ -850,3 +850,45 @@ def test_preempt_moves_go_first(lab, side, species, move, first):
     lab.patch("BattleRandom", bytes((0x3E, 0xFF, 0xC9)))
     lab.run("DetermineMoveOrder")
     assert lab.carry() == (first if side == PLAYER else not first)
+
+
+# End of turn (FarTurnEndEffects): side timers, both sides
+
+SIDE_TIMERS = [("HandleSafeguard", "SCREENS_SAFEGUARD", "Safeguard"), ("HandleMist", "SCREENS_MIST", "Mist"),
+               ("HandleScreens", "SCREENS_LIGHT_SCREEN", "LightScreen"), ("HandleScreens", "SCREENS_REFLECT", "Reflect")]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("routine, flag, name", SIDE_TIMERS)
+@pytest.mark.parametrize("count", [1, 2])
+def test_side_timers_count_down(lab, side, routine, flag, name, count):
+    """Safeguard, Mist, Light Screen and Reflect count down at the end of each turn and end at 0,
+    for that side only (the other side's same timer stays)."""
+    who, other = ("Player", "Enemy") if side == PLAYER else ("Enemy", "Player")
+    lab.setup([mon("MACHAMP", "TACKLE")], [mon("SNORLAX", "TACKLE")],
+              **{f"w{who}Screens": bit(flag), f"w{who}{name}Count": count,
+                 f"w{other}Screens": bit(flag), f"w{other}{name}Count": 5})
+    lab.silence()
+    lab.run(routine, limit=6000)
+    assert lab.game.read_raw(f"w{who}{name}Count")[0] == count - 1
+    assert bool(lab.game.read_raw(f"w{who}Screens")[0] & bit(flag)) == (count > 1)
+    assert lab.game.read_raw(f"w{other}{name}Count")[0] == 4
+    assert lab.game.read_raw(f"w{other}Screens")[0] & bit(flag)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("count", [1, 2])
+def test_perish_song_counts_down_and_faints(lab, side, count):
+    """'Both mons faint in 3 turns.': the count goes down each turn; at 0 the mon faints, in battle and in the
+    party (HandlePerishSong). Only a side with the Perish flag counts."""
+    who = ("Player", "Enemy")[side]
+    hp, party = (("wBattleMonHP", "wPartyMon1HP"), ("wEnemyMonHP", "wOTPartyMon1HP"))[side]
+    lab.setup([mon("MACHAMP", "TACKLE")], [mon("SNORLAX", "TACKLE")], wBattleMode=2,
+              **{f"w{who}SubStatus1": bit("SUBSTATUS_PERISH"), f"w{who}PerishCount": count,
+                 ("wEnemyPerishCount", "wPlayerPerishCount")[side]: 1})
+    lab.silence()
+    lab.run("HandlePerishSong", limit=6000)
+    assert lab.game.read_raw(f"w{who}PerishCount")[0] == count - 1
+    assert (lab.word(hp) == 0, lab.word(party) == 0) == ((count == 1),) * 2
+    other_hp = ("wEnemyMonHP", "wBattleMonHP")[side]
+    assert lab.word(other_hp) > 0
