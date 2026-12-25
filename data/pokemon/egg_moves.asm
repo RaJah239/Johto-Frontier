@@ -575,3 +575,10 @@ PiplupEggMoves:
 	dw HYDRO_PUMP
 	dw SUPERSONIC
 	dw -1 ; end
+
+ChimcharEggMoves:
+	dw BLAZE_KICK
+	dw COUNTER
+	dw FAKE_OUT
+	dw FOCUS_ENERGY
+	dw -1 ; end

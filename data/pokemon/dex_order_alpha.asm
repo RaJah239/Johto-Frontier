@@ -48,6 +48,7 @@ AlphabeticalPokedexOrder:
 	dw CHARMANDER
 	dw CHARMELEON
 	dw CHIKORITA
+	dw CHIMCHAR
 	dw CHINCHOU
 	dw CLAUNCHER
 	dw CLAWITZER

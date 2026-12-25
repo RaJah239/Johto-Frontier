@@ -297,6 +297,7 @@ PokemonNames::
 	db "TURTWIG@@@"
 	db "GROTLE@@@@"
 	db "Torterra@@"
+	db "CHIMCHAR@@"
 	db "MONFERNO@@"
 	db "INFERNAPE@"
 	db "PIPLUP@@@@"

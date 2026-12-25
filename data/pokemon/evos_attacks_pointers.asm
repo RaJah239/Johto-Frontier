@@ -295,6 +295,7 @@ EvosAttacksPointers::
 	dw TurtwigEvosAttacks
 	dw GrotleEvosAttacks
 	dw TorterraEvosAttacks
+	dw ChimcharEvosAttacks
 	dw MonfernoEvosAttacks
 	dw InfernapeEvosAttacks
 	dw PiplupEvosAttacks

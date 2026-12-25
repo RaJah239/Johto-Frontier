@@ -293,6 +293,7 @@ AnimationIdlePointers:
 	dw TurtwigAnimationIdle
 	dw GrotleAnimationIdle
 	dw TorterraAnimationIdle
+	dw ChimcharAnimationIdle
 	dw MonfernoAnimationIdle
 	dw InfernapeAnimationIdle
 	dw PiplupAnimationIdle

@@ -1479,3 +1479,8 @@ SECTION "Pics Monferno", ROMX
 MonfernoFrontpic:INCBIN "gfx/pokemon/monferno/front.animated.2bpp.lz"
 MonfernoBackpic:      INCBIN "gfx/pokemon/monferno/back.2bpp.lz"
 
+
+SECTION "Pics Chimchar", ROMX
+ChimcharFrontpic:INCBIN "gfx/pokemon/chimchar/front.animated.2bpp.lz"
+ChimcharBackpic:      INCBIN "gfx/pokemon/chimchar/back.2bpp.lz"
+

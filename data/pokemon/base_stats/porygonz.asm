@@ -1,4 +1,4 @@
-	base_species PORYGONZ ; 368
+	base_species PORYGONZ ; 369
 
 	db  85,  70,  80,  90, 135,  75 ; 535 BST
 	evs  1,   1,   1,   2,   3,   1

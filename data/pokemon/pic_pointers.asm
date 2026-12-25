@@ -596,6 +596,8 @@ PokemonPicPointers::
 	dba GrotleBackpic
  	dba TorterraFrontpic
  	dba TorterraBackpic
+	dba ChimcharFrontpic
+	dba ChimcharBackpic
 	dba MonfernoFrontpic
 	dba MonfernoBackpic
 	dba InfernapeFrontpic

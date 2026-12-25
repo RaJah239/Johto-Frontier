@@ -304,6 +304,7 @@ MonMenuIconPals:
 	icon_pals GREEN,  RED    ; TURTWIG
 	icon_pals GREEN,  RED    ; GROTLE
 	icon_pals GREEN,  PURPLE ; TORTERRA
+	icon_pals YELLOW, BLUE   ; CHIMCHAR
 	icon_pals RED,    BLUE   ; MONFERNO
 	icon_pals RED,    BLUE   ; INFERNAPE
 	icon_pals BLUE,   RED    ; PIPLUP

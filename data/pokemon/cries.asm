@@ -299,6 +299,7 @@ PokemonCries::
 	mon_cry CRY_TOGETIC,  $d00,  $050 ; TURTWIG
 	mon_cry CRY_MARILL,  $eec,  $180 ; GROTLE
 	mon_cry CRY_ENTEI,       $eee,  $270 ; TORTERRA SourApple
+	mon_cry CRY_CLEFAIRY,  $06a,  $200 ; CHIMCHAR
 	mon_cry CRY_PIDGEOTTO,  $fef,  $200 ; MONFERNO
 	mon_cry CRY_PIDGEOTTO,  $ef6,  $300 ; INFERNAPE
 	mon_cry CRY_PSYDUCK,  $250,  $0a0 ; PIPLUP

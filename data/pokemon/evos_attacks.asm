@@ -2719,3 +2719,18 @@ MonfernoEvosAttacks:
 	learnset 46, FOCUS_ENERGY
 	learnset 49, REST
 	db 0 ; no more level-up moves
+
+ChimcharEvosAttacks:
+	evo EVOLVE_LEVEL, 14, MONFERNO
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 7, EMBER
+	learnset 9, TAUNT
+	learnset 23, ENCORE
+	learnset 25, NASTY_PLOT
+	learnset 31, COVET
+	learnset 33, FIRE_SPIN
+	learnset 39, FOCUS_ENERGY
+	learnset 41, REST
+	learnset 47, FLAMETHROWER
+	db 0 ; no more level-up moves

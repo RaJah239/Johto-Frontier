@@ -1,4 +1,4 @@
-	base_species AEGISLASH ; 325
+	base_species AEGISLASH ; 326
 
 	db  60, 150, 60,  20, 150,  60 ; 500 BST
 	evs  1,   3,  1,   0,   3,   1

@@ -1,4 +1,4 @@
-	base_species CHANDELURE ; 301
+	base_species CHANDELURE ; 302
 
 	db  60,  55,  90,  80, 145,  90 ; 520 BST
 	evs  1,   0,   2,   1,   3,   2

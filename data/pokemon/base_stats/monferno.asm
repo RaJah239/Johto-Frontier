@@ -1,4 +1,4 @@
-	base_species MONFERNO ; 294
+	base_species MONFERNO ; 295
 
 	db  64,  78,  52,  81,  78,  52 ; 405 BST
 	evs 0, 0, 0, 1, 1, 0

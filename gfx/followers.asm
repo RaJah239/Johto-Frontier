@@ -1385,3 +1385,7 @@ Follower_infernape:: INCBIN "gfx/followers/infernape_masked.2bpp.lz"
 SECTION "Follower monferno", ROMX
 Follower_monferno:: INCBIN "gfx/followers/monferno_masked.2bpp.lz"
 
+
+SECTION "Follower chimchar", ROMX
+Follower_chimchar:: INCBIN "gfx/followers/chimchar_masked.2bpp.lz"
+

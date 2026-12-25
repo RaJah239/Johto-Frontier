@@ -1,4 +1,4 @@
-	base_species LAIRON ; 323
+	base_species LAIRON ; 324
 	;BST: 430
 	db  60,  90, 140,  40,  50,  50 ; 430 BST
 	evs 0,  0,  2,  0,  0,  0

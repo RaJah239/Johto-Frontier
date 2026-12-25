@@ -1,4 +1,4 @@
-	base_species ARON ; 322
+	base_species ARON ; 323
 	;BST: 330
 	db  50,  70, 100,  30,  40,  40 ; 330 BST
 	evs 0,  0,  1,  0,  0,  0
