@@ -1008,3 +1008,30 @@ def test_a_double_faint_handles_the_players_mon_the_same_either_way(lab):
     player_first = double_faint(lab, "HandlePlayerMonFaint")
     assert player_first == (0, True)
     assert double_faint(lab, "HandleEnemyMonFaint") == player_first
+
+
+# Pairs: Substitute
+
+SUBSTITUTE_CASES = [  # move, the target's status / Attack stage that must not change
+    "TOXIC", "THUNDER_WAVE", "GROWL", "THUNDERBOLT", "LEECH_SEED",
+]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move", SUBSTITUTE_CASES)
+def test_substitute_blocks_status_drops_and_added_effects(lab, side, move):
+    """'Makes a decoy with 1/4 of max HP.': the decoy takes the hit; the mon behind it gets no status, stat drop,
+    added effect or Leech Seed, and loses no HP (only the decoy's HP)."""
+    lab.silence()
+    always_effect(lab)
+    target = ("Enemy", "Player")[side]
+    mon_name = ("wEnemyMon", "wBattleMon")[side]
+    fields = {f"w{target}SubStatus4": bit("SUBSTATUS_SUBSTITUTE"), f"w{target}SubstituteHP": 200}
+    hit(lab, mon("JOLTEON", move), mon("SNORLAX", "TACKLE"), side, HIGHEST_ROLL, 0, **fields)
+    full = lab.word(f"{mon_name}MaxHP")
+    assert lab.word(f"{mon_name}HP") == full
+    assert lab.game.read_raw(f"{mon_name}Status")[0] == 0
+    assert stat_levels(lab, target)[0] == 7
+    assert not lab.game.read_raw(f"w{target}SubStatus4")[0] & bit("SUBSTATUS_LEECH_SEED")
+    sub_hp = lab.game.read_raw(f"w{target}SubstituteHP")[0]
+    assert (sub_hp < 200) == (move == "THUNDERBOLT")

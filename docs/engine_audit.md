@@ -81,6 +81,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Solar Power HP loss | `turn_end_abilities.asm` | | list comment | untested: no mon has it |
 | Avalanche: x2 when hit first this turn | `avalanche.asm`, `BattleTurn` | | description | fixed E18 (`test_avalanche_*`) |
 | Switch-in resets substatus, Disable, Protect, Minimize, Taunt, turns taken, Wrap, last moves; frees the foe from Mean Look; leaves the other side's alone | `NewBattleMonStatus`, `NewEnemyMonStatus` | | | correct (`test_switch_in_resets_the_same_for_both_sides`) |
+| Substitute blocks Toxic, Thunder Wave, Growl, Leech Seed and added effects; the decoy takes the hit | `CheckSubstituteOpp` callers | | description | correct (`test_substitute_blocks_status_drops_and_added_effects`) |
 | Attract | `attract.asm` | opposite genders (by DVs), not Oblivious | description | read, no finding; untested (genders come from DVs the lab doesn't set) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
