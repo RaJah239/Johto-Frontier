@@ -27,6 +27,9 @@ BattleCommand_Disable:
 	ld c, $ff
 .loop
 	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr z, .failed ; (a move it doesn't know, like a transformed mon's Transform)
 	ld a, [hli]
 	cp b
 	jr nz, .loop

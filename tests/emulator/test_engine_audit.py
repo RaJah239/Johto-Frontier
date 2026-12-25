@@ -678,3 +678,16 @@ def test_disable_stops_the_targets_move(lab, side):
     lab.game.write_raw(("wCurEnemyMove", "wCurPlayerMove")[side], lab.game.read_raw(("wEnemyDisabledMove", "wDisabledMove")[side]))
     lab.run(("DoEnemyTurn", "DoPlayerTurn")[side])
     assert lab.word(user_hp) == before
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move", ["DISABLE", "SPITE"])
+def test_disable_and_spite_fail_when_the_last_move_is_not_known(lab, side, move):
+    """E16: a transformed Ditto's last move is Transform, which its copied moves don't have. Disable and
+    Spite searched the moves with no end and disabled (or cut the PP of) whatever byte matched past them."""
+    lab.silence()
+    last = {"wLastEnemyCounterMove": "TRANSFORM"} if side == PLAYER else {"wLastPlayerCounterMove": "TRANSFORM"}
+    hit(lab, mon("MACHAMP", move), mon("SNORLAX", "TACKLE", "THUNDERPUNCH"), side, HIGHEST_ROLL, 0, **last)
+    target = ("Enemy", "Player")[side]
+    assert lab.game.read_raw(f"w{target}DisableCount")[0] == 0
+    assert list(lab.game.read_raw(("wEnemyMonPP", "wBattleMonPP")[side], 2)) == [10, 10]

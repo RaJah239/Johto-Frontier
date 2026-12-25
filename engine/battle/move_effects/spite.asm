@@ -1,7 +1,7 @@
 BattleCommand_Spite:
 	ld a, [wAttackMissed]
 	and a
-	jr nz, .failed
+	jmp nz, .failed
 	ld hl, wEnemyMonMoves
 	ldh a, [hBattleTurn]
 	and a
@@ -18,6 +18,9 @@ BattleCommand_Spite:
 	ld c, -1
 .loop
 	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr z, .failed ; (a move it doesn't know, like a transformed mon's Transform)
 	ld a, [hli]
 	cp b
 	jr nz, .loop
