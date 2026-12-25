@@ -38,9 +38,9 @@ def word(mem, bank, addr):
 def test_overworld_mon_icon(game):
     mem = game.gb.memory
     bank, table = game.symbol("IconPointers")
-    # GetIconBank must give the bank each icon was placed in ("Mon Icons 1"-"3")
+    # GetIconBank must give the bank each icon was placed in ("Mon Icons 1"-"4")
     labels = icon_labels()
-    assert len({game.symbol(label)[0] for label in labels.values()}) == 3
+    assert len({game.symbol(label)[0] for label in labels.values()}) == 4
     for species in ALL:
         id_ = game.mon_id(species)
         regs = game.call("_LoadOverworldMonIcon", A=id_, writes={"wCurIcon": bytes([id_])})

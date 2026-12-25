@@ -628,18 +628,24 @@ GetIconBank:
 	ld a, [wCurIcon]
 	call GetPokemonIndexFromID
 	ld a, l
-	sub LOW(SLOWKING)
+	sub LOW(WHIMSICOTT)
 	ld a, h
-	sbc HIGH(SLOWKING) ; first species in "Mon Icons 2"
+	sbc HIGH(WHIMSICOTT) ; first species in "Mon Icons 2"
 	lb bc, BANK("Mon Icons 1"), 8
 	ret c
 	ld a, l
-	sub LOW(GLALIE)
+	sub LOW(CHARMELEON)
 	ld a, h
-	sbc HIGH(GLALIE) ; first species in "Mon Icons 3" (EGG's $fffe too)
+	sbc HIGH(CHARMELEON) ; first species in "Mon Icons 3"
 	ld b, BANK("Mon Icons 2")
 	ret c
+	ld a, l
+	sub LOW(EXEGGCUTE)
+	ld a, h
+	sbc HIGH(EXEGGCUTE) ; first species in "Mon Icons 4" (EGG's $fffe too)
 	ld b, BANK("Mon Icons 3")
+	ret c
+	ld b, BANK("Mon Icons 4")
 	ret
 
 CopyMenuIconTiles:

@@ -30,10 +30,9 @@ import sys
 from pathlib import Path
 
 # ---- Bank splits: edit these -------------------------------------------------
-# Party icons fill three ROM banks in species order ("Mon Icons 1"-"3").
-# Name the first species of the second and of the third bank.
-ICON_BANK_2_FIRST = "SLOWKING"
-ICON_BANK_3_FIRST = "GLALIE"
+# Party icons fill ROM banks in species order ("Mon Icons 1"-"4").
+# Name the first species of each bank after the first.
+ICON_BANK_FIRSTS = ("WHIMSICOTT", "CHARMELEON", "EXEGGCUTE")
 # Pic animation frames fill three ROM banks in species order (KantoFrames,
 # JohtoFrames, then Frames3). Name the first species of the second bank
 # (JOHTO_POKEMON) and of the third (FRAMES_3_POKEMON).
@@ -306,13 +305,14 @@ def gap(lines, i, pattern, path):
 
 
 def split_icons(lines):
-    """(head, [bank 1, 2, 3 icon lines], [gap 1-2, gap 2-3], tail from EggIcon)."""
+    """(head, [icon lines per bank], [gaps between banks], tail from EggIcon)."""
     null = next(i for i, l in enumerate(lines) if l.startswith("NullIcon::"))
     banks, gaps, i = [], [], null + 1
-    for bank in range(3):
+    count = len(ICON_BANK_FIRSTS) + 1
+    for bank in range(count):
         icons, i = take(lines, i, ICON_LINE, "EggIcon")
         banks.append(icons)
-        if bank < 2:
+        if bank < count - 1:
             between, i = gap(lines, i, ICON_LINE, ICONS)
             if f'"Mon Icons {bank + 2}"' not in "".join(between):
                 raise Abort(f'{ICONS}: expected SECTION "Mon Icons {bank + 2}"')
@@ -354,11 +354,14 @@ def rewrite_icons(files, order):
     """Icons go in IconPointers order (already rewritten), split into the banks."""
     head, banks, gaps, tail = split_icons(files.lines(ICONS))
     new = by_label(flat(banks), ICON_LINE, icon_labels(files.lines(ICON_POINTERS)), ICONS)
-    a, b = order.index(ICON_BANK_2_FIRST), order.index(ICON_BANK_3_FIRST)
-    files.set(ICONS, "".join(head + new[:a] + gaps[0] + new[a:b] + gaps[1] + new[b:] + tail))
+    cuts = [0] + [order.index(f) for f in ICON_BANK_FIRSTS] + [len(new)]
+    out = list(head)
+    for k in range(len(cuts) - 1):
+        out += (gaps[k - 1] if k else []) + new[cuts[k]:cuts[k + 1]]
+    files.set(ICONS, "".join(out + tail))
 
     text = files.get(ICON_BANK_CODE)
-    for bank, first in ((2, ICON_BANK_2_FIRST), (3, ICON_BANK_3_FIRST)):
+    for bank, first in enumerate(ICON_BANK_FIRSTS, 2):
         text, n = re.subn(
             rf"(sub LOW\()\w+(\)\s*\n\s*ld a, h\s*\n\s*sbc HIGH\()\w+"
             rf"(\) ; first species in \"Mon Icons {bank}\")",
@@ -427,17 +430,18 @@ def bank_plan(files, order):
             [sizes[frame_label[n]] for n in order], sizes["EggFrames"], 2 * len(order))
 
 
-def suggest_icons(icons, egg):
-    total = [0]
-    for s in icons:
-        total.append(total[-1] + s)
-    n, best = len(icons), None
-    for a in range(1, n):
-        for b in range(a + 1, n):
-            worst = max(total[a], total[b] - total[a], total[n] - total[b] + egg)
-            if best is None or worst < best[0]:
-                best = (worst, a, b)
-    return best
+def suggest_icons(icons, egg, banks):
+    """(fullest bank, [first index of banks 2..]) splitting the icons evenly."""
+    total = sum(icons) + egg
+    cuts, run = [], 0
+    for i, s in enumerate(icons):
+        if run + s > total * (len(cuts) + 1) / banks and len(cuts) < banks - 1:
+            cuts.append(i)
+        run += s
+    edges = [0] + cuts + [len(icons)]
+    sizes = [sum(icons[edges[k]:edges[k + 1]]) for k in range(banks)]
+    sizes[-1] += egg
+    return max(sizes), cuts
 
 
 def suggest_frames(frames, egg, pointers):
@@ -461,12 +465,11 @@ def bank_report(files, order, icon_firsts, frames_firsts):
     if isinstance(plan, str):
         return [plan], False
     icons, egg_icon, frames, egg_frames, pointers = plan
-    a, b = (order.index(f) for f in icon_firsts)
+    cuts = [0] + [order.index(f) for f in icon_firsts] + [len(order)]
     f, g = (order.index(n) for n in frames_firsts)
-    rows = [
-        ('"Mon Icons 1"', 0, a, sum(icons[:a])),
-        ('"Mon Icons 2"', a, b, sum(icons[a:b])),
-        ('"Mon Icons 3"', b, len(order), sum(icons[b:]) + egg_icon),
+    rows = [(f'"Mon Icons {k + 1}"', cuts[k], cuts[k + 1], sum(icons[cuts[k]:cuts[k + 1]])
+             + (egg_icon if k == len(cuts) - 2 else 0)) for k in range(len(cuts) - 1)]
+    rows += [
         ('"Pic Animations 2" (KantoFrames)', 0, f, pointers + sum(frames[:f])),
         ('"Pic Animations 3" (JohtoFrames)', f, g, sum(frames[f:g])),
         ('"Pic Animations 5" (Frames3)', g, len(order), sum(frames[g:]) + egg_frames),
@@ -478,11 +481,11 @@ def bank_report(files, order, icon_firsts, frames_firsts):
         out.append(f"  {section}: {order[lo]}-{order[hi - 1]} ({hi - lo}), "
                    f"${size:04x} of ${BANK_SIZE:04x}{flag}")
     if over:
-        worst, a, b = suggest_icons(icons, egg_icon)
+        worst, icuts = suggest_icons(icons, egg_icon, len(icon_firsts) + 1)
         fworst, f, g = suggest_frames(frames, egg_frames, pointers)
         out.append("Split points that fit (set them at the top of reorder_pokemon.py):")
-        out.append(f'  ICON_BANK_2_FIRST = "{order[a]}"')
-        out.append(f'  ICON_BANK_3_FIRST = "{order[b]}"   (fullest icon bank ${worst:04x})')
+        out.append(f'  ICON_BANK_FIRSTS = ({", ".join(chr(34) + order[i] + chr(34) for i in icuts)})'
+                   f'   (fullest icon bank ${worst:04x})')
         out.append(f'  FRAMES_BANK_2_FIRST = "{order[f]}"')
         out.append(f'  FRAMES_BANK_3_FIRST = "{order[g]}"   (fullest frames bank ${fworst:04x})')
         if max(worst, fworst) > BANK_SIZE:
@@ -491,11 +494,11 @@ def bank_report(files, order, icon_firsts, frames_firsts):
 
 
 def current_splits(files):
-    """The species GetIconBank starts icon banks 2 and 3 at, and the first species
+    """The species GetIconBank starts icon banks 2 and on at, and the first species
     after JOHTO_POKEMON and FRAMES_3_POKEMON."""
     code = files.get(ICON_BANK_CODE)
     icons = tuple(re.search(rf"sbc HIGH\((\w+)\) ; first species in \"Mon Icons {bank}\"", code)[1]
-                  for bank in (2, 3))
+                  for bank in range(2, len(ICON_BANK_FIRSTS) + 2))
     frames = tuple(re.search(rf"DEF {m} EQU const_value\s*\n\s*const (\w+)", files.get(CONSTANTS))[1]
                    for m in FRAME_MARKERS)
     return icons, frames
@@ -523,14 +526,14 @@ def read_order(old):
     errors += [f"{name} is missing" for name in old if name not in seen]
     if errors:
         raise Abort(f"{ORDER_FILE.name}: " + "; ".join(errors))
-    for setting, name in (("ICON_BANK_2_FIRST", ICON_BANK_2_FIRST),
-                          ("ICON_BANK_3_FIRST", ICON_BANK_3_FIRST),
+    for setting, name in tuple(("ICON_BANK_FIRSTS", n) for n in ICON_BANK_FIRSTS) + (
                           ("FRAMES_BANK_2_FIRST", FRAMES_BANK_2_FIRST),
                           ("FRAMES_BANK_3_FIRST", FRAMES_BANK_3_FIRST)):
         if name not in seen:
             raise Abort(f"{setting} = {name!r} is not a species")
-    if not 0 < order.index(ICON_BANK_2_FIRST) < order.index(ICON_BANK_3_FIRST):
-        raise Abort("ICON_BANK_2_FIRST must come after species #1 and before ICON_BANK_3_FIRST")
+    idx = [order.index(n) for n in ICON_BANK_FIRSTS]
+    if not 0 < idx[0] or idx != sorted(set(idx)):
+        raise Abort("ICON_BANK_FIRSTS must come after species #1, in species order")
     if not 0 < order.index(FRAMES_BANK_2_FIRST) < order.index(FRAMES_BANK_3_FIRST):
         raise Abort("FRAMES_BANK_2_FIRST must come after species #1 and before FRAMES_BANK_3_FIRST")
     return order
@@ -591,7 +594,7 @@ def main():
     print(f"{len(changed)} files would change:" if args.dry_run else f"{len(changed)} files changed:")
     for path in sorted(changed):
         print(f"  {path}")
-    report, over = bank_report(files, order, (ICON_BANK_2_FIRST, ICON_BANK_3_FIRST),
+    report, over = bank_report(files, order, ICON_BANK_FIRSTS,
                                (FRAMES_BANK_2_FIRST, FRAMES_BANK_3_FIRST))
     print("\n".join(report))
 

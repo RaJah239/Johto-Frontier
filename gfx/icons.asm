@@ -1,5 +1,5 @@
-; Icons go in species order, a third of them per bank (128 icons fit in one):
-; GetIconBank picks the bank by the first species of "Mon Icons 2" and "3".
+; Icons go in species order, a quarter of them per bank (128 icons fit in one):
+; GetIconBank picks the bank by the first species of "Mon Icons 2"-"4".
 
 SECTION "Mon Icons 1", ROMX, ALIGN[4]
 
@@ -97,6 +97,10 @@ HaunterIcon::    INCBIN "gfx/icons/haunter.2bpp"
 GengarIcon::     INCBIN "gfx/icons/gengar.2bpp"
 SmeargleIcon::   INCBIN "gfx/icons/smeargle.2bpp"
 CottoneeIcon::   INCBIN "gfx/icons/cottonee.2bpp"
+
+
+SECTION "Mon Icons 2", ROMX, ALIGN[4]
+
 WhimsicottIcon:: INCBIN "gfx/icons/whimsicott.2bpp"
 SwabluIcon::     INCBIN "gfx/icons/swablu.2bpp"
 AltariaIcon::    INCBIN "gfx/icons/altaria.2bpp"
@@ -132,10 +136,6 @@ PonytaGIcon::    INCBIN "gfx/icons/ponyta_g.2bpp"
 RapidashGIcon::  INCBIN "gfx/icons/rapidash_g.2bpp"
 SlowpokeIcon::   INCBIN "gfx/icons/slowpoke.2bpp"
 SlowbroIcon::    INCBIN "gfx/icons/slowbro.2bpp"
-
-
-SECTION "Mon Icons 2", ROMX, ALIGN[4]
-
 SlowkingIcon::   INCBIN "gfx/icons/slowking.2bpp"
 SlowpokeGIcon::  INCBIN "gfx/icons/slowpoke_g.2bpp"
 SlowbroGIcon::   INCBIN "gfx/icons/slowbro_g.2bpp"
@@ -194,6 +194,10 @@ MagmarIcon::        INCBIN "gfx/icons/magmar.2bpp"
 MagmortarIcon::  INCBIN "gfx/icons/magmortar.2bpp"
 SableyeIcon::    INCBIN "gfx/icons/sableye.2bpp"
 CharmanderIcon:: INCBIN "gfx/icons/charmander.2bpp"
+
+
+SECTION "Mon Icons 3", ROMX, ALIGN[4]
+
 CharmeleonIcon:: INCBIN "gfx/icons/charmeleon.2bpp"
 CharizardIcon::  INCBIN "gfx/icons/charizard.2bpp"
 MiltankIcon::    INCBIN "gfx/icons/miltank.2bpp"
@@ -260,10 +264,6 @@ DelibirdIcon::   INCBIN "gfx/icons/delibird.2bpp"
 SmoochumIcon::   INCBIN "gfx/icons/smoochum.2bpp"
 JynxIcon::       INCBIN "gfx/icons/jynx.2bpp"
 SnoruntIcon::    INCBIN "gfx/icons/snorunt.2bpp"
-
-
-SECTION "Mon Icons 3", ROMX, ALIGN[4]
-
 GlalieIcon::     INCBIN "gfx/icons/glalie.2bpp"
 FroslassIcon::   INCBIN "gfx/icons/froslass.2bpp"
 SwinubIcon::     INCBIN "gfx/icons/swinub.2bpp"
@@ -291,6 +291,10 @@ VoltorbHIcon::   INCBIN "gfx/icons/voltorb_h.2bpp"
 ElectrodeHIcon:: INCBIN "gfx/icons/electrode_h.2bpp"
 GrowlitheHIcon:: INCBIN "gfx/icons/growlithe_h.2bpp"
 ArcanineHIcon::  INCBIN "gfx/icons/arcanine_h.2bpp"
+
+
+SECTION "Mon Icons 4", ROMX, ALIGN[4]
+
 ExeggcuteIcon::  INCBIN "gfx/icons/exeggcute.2bpp"
 ExeggutorIcon::  INCBIN "gfx/icons/exeggutor.2bpp"
 NidoranFIcon::   INCBIN "gfx/icons/nidoran_f.2bpp"
