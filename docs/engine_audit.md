@@ -111,6 +111,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
   plus 3 that the normal chart does not have: Grass vs Ice, Ghost vs Steel and Dark vs Steel are super effective in an inverse
   battle though they are neutral normally (Ghost/Dark vs Steel look like Gen 2 leftovers). Recommendation: drop the 3, so the
   inverse chart is exactly the normal one flipped (and add a test comparing the two matrices).
+- N11: Grip Claw's description says trapping moves "last 7 turns"; it sets a count of 7, which by the count Wrap's "2-5 turns"
+  uses (E4) is 6 hurting turns, freed on the 7th. Recommendation: set 8 if 7 hurting turns are meant, else say "6 turns".
 - N9: trainers' automatic EVs (`read_trainer_party.asm` `.auto_evs`) go by the highest level among the mons read so far,
   so they depend on the party's order: listed weakest first, each mon gets EVs for its own level; listed ace first,
   all get the ace's. Recommendation: use the whole party's highest level (or each mon's own), whichever is meant.

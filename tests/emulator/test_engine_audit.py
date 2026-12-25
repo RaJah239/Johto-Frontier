@@ -94,6 +94,9 @@ FACTORS = [
     ("Reflect on a crit", PHYSICAL, None, dict(wEnemyScreens=REFLECT, wEnemyReflectCount=5), 1, 1.5),
     ("Light Screen on a crit", SPECIAL, None, dict(wEnemyScreens=LIGHT_SCREEN, wEnemyLightScreenCount=5), 1, 1.5),
     ("own Reflect", PHYSICAL, None, dict(wPlayerScreens=REFLECT, wPlayerReflectCount=5), 0, 1.0),
+    # Expert Belt: +20% on super and extremely effective hits only (its description, BattleCommand_Stab's comment)
+    ("Expert Belt, super effective", ("MACHAMP", "KARATE_CHOP"), "EXPERT_BELT", {}, 0, 1.2),
+    ("Expert Belt, neutral", PHYSICAL, "EXPERT_BELT", {}, 0, 1.0),
 ]
 WEATHER_FACTORS = [  # data/battle/weather_modifiers.asm
     ("sun, Fire", ("CHARIZARD", "FLAMETHROWER"), "WEATHER_SUN", 1.5),
@@ -348,3 +351,30 @@ def test_shard_descriptions_give_the_shards_weather_turns(lab):
     for shard in ("RainShard", "SunShard", "SandShard", "FrostShard"):
         body = text.split(f"\n{shard}Desc:\n", 1)[1].split("@", 1)[0]
         assert f"Sets {turns} turn" in body, shard
+
+
+# Held items: when they trigger, and when they must not (both sides)
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("item, roll, count", [(None, r, r + 3) for r in range(4)] + [("GRIP_CLAW", 0, 7), ("GRIP_CLAW", 3, 7)])
+def test_trap_count_and_grip_claw(lab, side, item, roll, count):
+    """BattleCommand_TrapTarget: a count of 3-6 (2-5 hurting turns, see E4); Grip Claw 7."""
+    attacker, defender = mon("MACHAMP", "WRAP", item=item), mon("SNORLAX", "TACKLE")
+    teams = ([attacker], [defender]) if side == PLAYER else ([defender], [attacker])
+    lab.setup(*teams, wAttackMissed=0, **{("wCurPlayerMove", "wCurEnemyMove")[side]: "WRAP"})
+    lab.silence()
+    lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
+    lab.run("BattleCommand_TrapTarget", turn=side)
+    assert lab.game.read_raw(("wEnemyWrapCount", "wPlayerWrapCount")[side])[0] == count
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("pads, move, hurt", [(None, "TACKLE", True), ("PROTECT_PADS", "TACKLE", False), (None, "SURF", False)])
+def test_rocky_helmet_and_protect_pads(lab, side, pads, move, hurt):
+    """Rocky Helmet hurts a contact attacker; Protect Pads block it (its description); no contact, no hurt."""
+    attacker = mon("MACHAMP", move, item=pads)
+    lab.silence()
+    hp = ("wBattleMonHP", "wEnemyMonHP")[side]
+    damage = side_hit(lab, attacker, mon("SNORLAX", item="ROCKY_HELMET"), side)
+    assert damage > 0
+    assert (lab.word(hp) < lab.word(hp.replace("HP", "MaxHP"))) == hurt
