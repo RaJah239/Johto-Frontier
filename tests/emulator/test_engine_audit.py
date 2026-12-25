@@ -1149,3 +1149,24 @@ def test_entry_hazards(lab, side, flag, species, share, status, speed, stays):
     assert lab.game.read_raw(f"{name}Status")[0] == (1 << battle_const(status) if status else 0)
     assert stat_levels(lab, s)[2] == speed
     assert bool(lab.game.read_raw(screens)[0] & bit(flag)) == stays
+
+
+# Send-outs: entry ability, then hazard damage, then entry item (SpikesDamage), both sides
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("item, weather", [("RAIN_SHARD", "WEATHER_RAIN"), (None, "WEATHER_SANDSTORM")])
+def test_send_out_order_ability_hazard_item(lab, side, item, weather):
+    """A switch-in mid-battle: its entry ability (Sand Stream: sandstorm), then the hazard (Stealth Rock hurts
+    it), then its entry item (Rain Shard: rain) - the last one's weather stays."""
+    from battle_lab import battle_const
+    lab.silence()
+    who, foe = mon("TYRANITAR", "TACKLE", item=item), mon("MACHAMP", "TACKLE")
+    screens = ("wPlayerScreens", "wEnemyScreens")[side]
+    lab.setup(*(([who], [foe]) if side == PLAYER else ([foe], [who])), wBattleHasJustStarted=0,
+              wBattleWeather=0, wEntryAbilitiesPending=0, **{screens: bit("SCREENS_STEALTH_ROCK")})
+    name = ("wBattleMon", "wEnemyMon")[side]
+    max_hp = lab.word(f"{name}MaxHP")
+    lab.run("SpikesDamage", turn=side, limit=20000)
+    assert lab.word(f"{name}HP") == max_hp - max_hp // 8   # (Rock on Rock/Dark: neutral)
+    assert lab.game.read_raw("wBattleWeather")[0] == battle_const(weather)
+    assert lab.game.read_raw("wEntryAbilitiesPending")[0] == 0
