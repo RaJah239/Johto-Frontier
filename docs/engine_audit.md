@@ -55,6 +55,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Type-boost items (18): +parameter% (20) on their type only; Never-Melt Ice also ICE2 | `BattleCommand_DamageCalc` `TypeBoostItems` | 1.2x own type, 1x other | descriptions, comment | correct (`test_type_boost_items`) |
 | Haste Herb / X Accuracy: +1 Speed / accuracy at the end of a turn the holder started, then used up | `HandleStatBoostingHeldItems` | not on the turn it was sent out | descriptions, `SentOutThisTurn` comment | correct (`test_end_of_turn_stat_up_items`) |
 | Quick Claw: holder first when BattleRandom < 60 (equal priority, before Trick Room) | `DetermineMoveOrder` | | description | correct (`test_quick_claw`) |
+| Status berries cure their own status only, then are used up; MiracleBerry all (and confusion) | `UseHeldStatusHealingItem` | | `held_heal_status.asm`, descriptions | correct (`test_status_berries`) |
+| Bitter Berry / MiracleBerry cure confusion, then are used up | `UseConfusionHealingItem` | | descriptions | correct (`test_confusion_berries`) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
 | Reflect / Light Screen double the defense, by category; not on a crit; not the user's own | `PlayerAttackDamage`, `EnemyAttackDamage` | halve the hit | Gen 2 rule, code | correct |

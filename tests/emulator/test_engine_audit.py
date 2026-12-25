@@ -438,3 +438,46 @@ def test_quick_claw(lab, side, roll, first):
     lab.run("DetermineMoveOrder")
     player_first = lab.carry()
     assert player_first == (first if side == PLAYER else not first)
+
+def status_byte(name):
+    from battle_lab import battle_const
+    return 2 if name == "SLP" else 1 << battle_const(name)
+
+
+# data/battle/held_heal_status.asm and the descriptions (Burnt Berry cures frostbite, Ice Berry a burn here)
+BERRY_CURES = {"PSNCUREBERRY": {"PSN"}, "PRZCUREBERRY": {"PAR"}, "BURNT_BERRY": {"FRZ"}, "ICE_BERRY": {"BRN"},
+               "MINT_BERRY": {"SLP"}, "MIRACLEBERRY": {"PSN", "PAR", "FRZ", "BRN", "SLP"}}
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("berry", sorted(BERRY_CURES))
+def test_status_berries(lab, side, berry):
+    """UseHeldStatusHealingItem: each berry cures its own status (and is used up), and no other."""
+    lab.silence()
+    who = ("wBattleMon", "wEnemyMon")[side]
+    wrong = []
+    for status in ("PSN", "PAR", "FRZ", "BRN", "SLP"):
+        holder, other = mon("SNORLAX", "TACKLE", item=berry), mon("MACHAMP", "TACKLE")
+        teams = ([holder], [other]) if side == PLAYER else ([other], [holder])
+        lab.setup(*teams, **{f"{who}Status": status_byte(status)})
+        lab.run("UseHeldStatusHealingItem", turn=1 - side)  # the holder is the opponent
+        cured = lab.game.read_raw(f"{who}Status")[0] == 0
+        used = lab.game.read_raw(f"{who}Item")[0] == 0
+        if (cured, used) != ((status in BERRY_CURES[berry],) * 2):
+            wrong.append((status, cured, used))
+    assert wrong == []
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("berry, cures", [("BITTER_BERRY", True), ("MIRACLEBERRY", True), ("MINT_BERRY", False)])
+def test_confusion_berries(lab, side, berry, cures):
+    """UseConfusionHealingItem: Bitter Berry and MiracleBerry cure confusion and are used up."""
+    lab.silence()
+    who = ("Player", "Enemy")[side]
+    holder, other = mon("SNORLAX", "TACKLE", item=berry), mon("MACHAMP", "TACKLE")
+    teams = ([holder], [other]) if side == PLAYER else ([other], [holder])
+    lab.setup(*teams, **{f"w{who}SubStatus3": bit("SUBSTATUS_CONFUSED"), f"w{who}ConfuseCount": 3})
+    lab.run("UseConfusionHealingItem", turn=1 - side)
+    confused = lab.game.read_raw(f"w{who}SubStatus3")[0] & bit("SUBSTATUS_CONFUSED")
+    used = lab.game.read_raw(("wBattleMonItem", "wEnemyMonItem")[side])[0] == 0
+    assert (not confused, used) == (cures, cures)
