@@ -244,6 +244,7 @@ ChooseMoveToForget:
 	farcall GetBattleMonBackpic
 	farcall GetEnemyMonFrontpic
 	farcall _LoadBattleFontsHPBar
+	farcall ReloadBattleStatusIconTiles
 	call UpdateSprites
 	call SafeLoadTempTilemapToTilemap
 	farjp FinishBattleAnim ; battle colours, then a frame
