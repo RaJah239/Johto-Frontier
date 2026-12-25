@@ -122,6 +122,7 @@ PokemonNames::
 	db "Gyarados@@"
 	db "Feebas@@@@"
 	db "Milotic@@@"
+	db "WAILMER@@@"
 	db "WAILORD@@@"
 	db "Gligar@@@@"
 	db "Gliscor@@@"

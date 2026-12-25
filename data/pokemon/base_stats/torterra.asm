@@ -1,4 +1,4 @@
-	base_species TORTERRA ; 277
+	base_species TORTERRA ; 278
 
 	db  95, 109, 105,  56,  75,  95 ; 535 BST
 	evs  0,   2,   1,   0,   0,   0

@@ -118,6 +118,7 @@ FramesPointers:
 	dw GyaradosFrames
 	dw FeebasFrames
 	dw MiloticFrames
+	dw WailmerFrames
 	dw WailordFrames
 	dw GligarFrames
 	dw GliscorFrames

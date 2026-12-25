@@ -1,4 +1,4 @@
-	base_species WAILORD ; 119
+	base_species WAILORD ; 120
 
 	db 170,  90,  46,  60,  90,  45 ; 501 BST
 	evs 2, 0, 0, 0, 0, 0

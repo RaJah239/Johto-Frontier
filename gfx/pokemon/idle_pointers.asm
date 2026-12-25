@@ -118,6 +118,7 @@ AnimationIdlePointers:
 	dw GyaradosAnimationIdle
 	dw FeebasAnimationIdle
 	dw MiloticAnimationIdle
+	dw WailmerAnimationIdle
 	dw WailordAnimationIdle
 	dw GligarAnimationIdle
 	dw GliscorAnimationIdle

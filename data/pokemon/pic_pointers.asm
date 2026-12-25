@@ -246,6 +246,8 @@ PokemonPicPointers::
  	dba FeebasBackpic
  	dba MiloticFrontpic
  	dba MiloticBackpic
+	dba WailmerFrontpic
+	dba WailmerBackpic
 	dba WailordFrontpic
 	dba WailordBackpic
  	dba GligarFrontpic

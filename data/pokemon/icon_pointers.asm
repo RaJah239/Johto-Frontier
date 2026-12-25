@@ -123,6 +123,7 @@ IconPointers:
 	dw GyaradosIcon
 	dw FeebasIcon
 	dw MiloticIcon
+	dw WailmerIcon
 	dw WailordIcon
 	dw GligarIcon
 	dw GliscorIcon

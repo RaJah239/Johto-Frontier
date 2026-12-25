@@ -118,6 +118,7 @@ FollowerGraphics:
 	dba Follower_gyarados
 	dba Follower_feebas
 	dba Follower_milotic
+	dba Follower_wailmer
 	dba Follower_wailord
 	dba Follower_gligar
 	dba Follower_gliscor

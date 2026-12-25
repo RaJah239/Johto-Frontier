@@ -118,6 +118,7 @@ BitmasksPointers:
 	dw GyaradosBitmasks
 	dw FeebasBitmasks
 	dw MiloticBitmasks
+	dw WailmerBitmasks
 	dw WailordBitmasks
 	dw GligarBitmasks
 	dw GliscorBitmasks

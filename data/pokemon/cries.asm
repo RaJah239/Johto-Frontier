@@ -124,6 +124,7 @@ PokemonCries::
 	mon_cry CRY_EKANS,          0,   256 ; GYARADOS
 	mon_cry CRY_GRIMER,      $04d,  $0f0 ; FEEBAS SourApple
 	mon_cry CRY_SQUIRTLE,    $084,  $23c ; MILOTIC SourApple
+	mon_cry CRY_TEDDIURSA,  $58e,  $0c8 ; WAILMER
 	mon_cry CRY_TEDDIURSA,  $5bf,  $188 ; WAILORD
 	mon_cry CRY_GLIGAR,      -258,   256 ; GLIGAR
 	mon_cry CRY_NIDOQUEEN,   $73d,  $1b0 ; GLISCOR AzureKeys

@@ -504,3 +504,13 @@ CroagunkEggMoves:
 	dw FAKE_OUT
 	dw MEDITATE
 	dw -1 ; end
+
+WailmerEggMoves:
+	dw AQUA_RING
+	dw BODY_SLAM
+	dw DOUBLE_EDGE
+	dw THRASH
+	dw TICKLE
+	dw AQUA_RING
+	dw ZEN_HEADBUTT
+	dw -1 ; end

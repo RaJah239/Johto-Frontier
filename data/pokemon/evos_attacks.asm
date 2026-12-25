@@ -2422,3 +2422,20 @@ WailordEvosAttacks:
 	learnset 43, AMNESIA
 	learnset 48, HYDRO_PUMP
 	db 0 ; no more level-up moves
+
+WailmerEvosAttacks:
+	evo EVOLVE_LEVEL, 40, WAILORD
+	db 0 ; no more evolutions
+	learnset 1, SPLASH
+	learnset 4, GROWL
+	learnset 7, WATER_GUN
+	learnset 10, ASTONISH
+	learnset 13, MIST
+	learnset 16, WATER_PULSE
+	learnset 19, ROLLOUT
+	learnset 22, WHIRLPOOL
+	learnset 33, BODY_SLAM
+	learnset 37, REST
+	learnset 41, AMNESIA
+	learnset 45, HYDRO_PUMP
+	db 0 ; no more level-up moves

@@ -1301,3 +1301,7 @@ Follower_croagunk:: INCBIN "gfx/followers/croagunk_masked.2bpp.lz"
 SECTION "Follower wailord", ROMX
 Follower_wailord:: INCBIN "gfx/followers/wailord_masked.2bpp.lz"
 
+
+SECTION "Follower wailmer", ROMX
+Follower_wailmer:: INCBIN "gfx/followers/wailmer_masked.2bpp.lz"
+

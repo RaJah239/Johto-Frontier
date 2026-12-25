@@ -130,6 +130,7 @@ MiniIconPointers:
 	mini_gfx GyaradosMini
 	mini_gfx FeebasIcon
 	mini_gfx MiloticIcon
+	mini_gfx WailmerMini
 	mini_gfx WailordMini
 	mini_gfx GligarMini
 	mini_gfx GliscorMini
@@ -523,6 +524,7 @@ MiniMaskPointers:
 	mini_gfx GyaradosMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx WailmerMiniMask
 	mini_gfx WailordMiniMask
 	mini_gfx GligarMiniMask
 	mini_gfx GliscorMiniMask

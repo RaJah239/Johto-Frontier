@@ -1374,3 +1374,8 @@ SECTION "Pics Wailord", ROMX
 WailordFrontpic:INCBIN "gfx/pokemon/wailord/front.animated.2bpp.lz"
 WailordBackpic:       INCBIN "gfx/pokemon/wailord/back.2bpp.lz"
 
+
+SECTION "Pics Wailmer", ROMX
+WailmerFrontpic:INCBIN "gfx/pokemon/wailmer/front.animated.2bpp.lz"
+WailmerBackpic:       INCBIN "gfx/pokemon/wailmer/back.2bpp.lz"
+
