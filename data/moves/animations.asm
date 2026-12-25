@@ -3086,19 +3086,19 @@ BattleAnim_DoubleEdge:
 BattleAnim_RockTomb:
 	anim_1gfx BATTLE_ANIM_GFX_ROCKS
 	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $4, $2, $0
-	anim_obj BATTLE_ANIM_OBJ_ROCK_TOMB, 128, 18, $10
+	anim_obj BATTLE_ANIM_OBJ_ROCK_TOMB, 128, 43, $10
 	anim_wait 12
 	anim_sound 0, 1, SFX_EGG_BOMB	
 	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $4, $2, $0
-	anim_obj BATTLE_ANIM_OBJ_ROCK_TOMB, 152, 17, $10
+	anim_obj BATTLE_ANIM_OBJ_ROCK_TOMB, 152, 42, $10
 	anim_wait 12
 	anim_sound 0, 1, SFX_EGG_BOMB
 	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $4, $2, $0
-	anim_obj BATTLE_ANIM_OBJ_ROCK_TOMB, 112, 17, $10
+	anim_obj BATTLE_ANIM_OBJ_ROCK_TOMB, 112, 42, $10
 	anim_wait 12
 	anim_sound 0, 1, SFX_EGG_BOMB
 	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $20, $2, $0
-	anim_obj BATTLE_ANIM_OBJ_ROCK_TOMB, 136, 16, $10
+	anim_obj BATTLE_ANIM_OBJ_ROCK_TOMB, 136, 41, $10
 	anim_wait 12
 	anim_sound 0, 1, SFX_EGG_BOMB
 	anim_wait 36
