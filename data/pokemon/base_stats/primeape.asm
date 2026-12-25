@@ -1,4 +1,4 @@
-	base_species PRIMEAPE ; 146
+	base_species PRIMEAPE ; 147
 
 	db  85, 115,  60,  95,  80,  70 ; 505 BST
 	evs  2,   2,   1,   2,   1,   1

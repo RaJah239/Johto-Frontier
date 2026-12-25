@@ -1289,3 +1289,8 @@ SECTION "Pics Ludicolo", ROMX
 LudicoloFrontpic:INCBIN "gfx/pokemon/ludicolo/front.animated.2bpp.lz"
 LudicoloBackpic:      INCBIN "gfx/pokemon/ludicolo/back.2bpp.lz"
 
+
+SECTION "Pics Lombre", ROMX
+LombreFrontpic:INCBIN "gfx/pokemon/lombre/front.animated.2bpp.lz"
+LombreBackpic:        INCBIN "gfx/pokemon/lombre/back.2bpp.lz"
+

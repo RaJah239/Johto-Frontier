@@ -1,4 +1,4 @@
-	base_species URSARING ; 73
+	base_species URSARING ; 74
 
 	db  90, 130,  75,  55,  75,  75 ; 500 BST
 	evs  2,   3,   1,   0,   1,   1

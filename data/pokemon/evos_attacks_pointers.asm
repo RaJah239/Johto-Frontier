@@ -69,6 +69,7 @@ EvosAttacksPointers::
 	dw PoliwhirlEvosAttacks
 	dw PoliwrathEvosAttacks
 	dw PolitoedEvosAttacks
+	dw LombreEvosAttacks
 	dw LudicoloEvosAttacks
 	dw DrilburEvosAttacks
 	dw ExcadrillEvosAttacks

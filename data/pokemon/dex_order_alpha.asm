@@ -178,6 +178,7 @@ AlphabeticalPokedexOrder:
 	dw LILEEP
 	dw LITTEN
 	dw LITWICK
+	dw LOMBRE
 	dw LOPUNNY
 	dw LUCARIO
 	dw LUDICOLO

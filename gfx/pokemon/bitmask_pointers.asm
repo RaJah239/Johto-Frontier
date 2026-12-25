@@ -67,6 +67,7 @@ BitmasksPointers:
 	dw PoliwhirlBitmasks
 	dw PoliwrathBitmasks
 	dw PolitoedBitmasks
+	dw LombreBitmasks
 	dw LudicoloBitmasks
 	dw DrilburBitmasks
 	dw ExcadrillBitmasks

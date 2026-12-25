@@ -72,6 +72,7 @@ IconPointers:
 	dw PoliwhirlIcon
 	dw PoliwrathIcon
 	dw PolitoedIcon
+	dw LombreIcon
 	dw LudicoloIcon
 	dw DrilburIcon
 	dw ExcadrillIcon

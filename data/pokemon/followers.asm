@@ -67,6 +67,7 @@ FollowerGraphics:
 	dba Follower_poliwhirl
 	dba Follower_poliwrath
 	dba Follower_politoed
+	dba Follower_lombre
 	dba Follower_ludicolo
 	dba Follower_drilbur
 	dba Follower_excadrill

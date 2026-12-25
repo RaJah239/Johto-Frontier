@@ -1,4 +1,4 @@
-	base_species WHIRLIPEDE ; 134
+	base_species WHIRLIPEDE ; 135
 
 	db  40,  55,  99,  47,  40,  79 ; 360 BST
 	evs  0,   0,   2,   0,   0,   1

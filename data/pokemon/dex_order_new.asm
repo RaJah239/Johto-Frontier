@@ -69,6 +69,7 @@ NewPokedexOrder:
 	dw POLIWHIRL
 	dw POLIWRATH
 	dw POLITOED
+	dw LOMBRE
 	dw LUDICOLO
 	dw DRILBUR
 	dw EXCADRILL

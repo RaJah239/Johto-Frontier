@@ -1,4 +1,4 @@
-	base_species EELEKTROSS ; 203
+	base_species EELEKTROSS ; 204
 
 	;   hp  atk  def  spd  sat  sdf ; 515 BST
 	db  85, 115,  80,  50, 105,  80

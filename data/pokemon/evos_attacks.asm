@@ -2174,3 +2174,19 @@ LudicoloEvosAttacks:
 	learnset 1, RAIN_DANCE
 	learnset 50, ZEN_HEADBUTT
 	db 0 ; no more level-up moves
+
+LombreEvosAttacks:
+	evo EVOLVE_ITEM, WATER_STONE, LUDICOLO
+	db 0 ; no more evolutions
+	learnset 1, ASTONISH
+	learnset 3, GROWL
+	learnset 6, ABSORB
+	learnset 15, FAKE_OUT
+	learnset 18, MEGA_DRAIN
+	learnset 22, FLAIL
+	learnset 26, BUBBLEBEAM
+	learnset 38, KNOCK_OFF
+	learnset 42, GIGA_DRAIN
+	learnset 46, RAIN_DANCE
+	learnset 50, ZEN_HEADBUTT
+	db 0 ; no more level-up moves

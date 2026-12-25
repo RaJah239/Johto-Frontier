@@ -67,6 +67,7 @@ AnimationPointers:
 	dw PoliwhirlAnimation
 	dw PoliwrathAnimation
 	dw PolitoedAnimation
+	dw LombreAnimation
 	dw LudicoloAnimation
 	dw DrilburAnimation
 	dw ExcadrillAnimation

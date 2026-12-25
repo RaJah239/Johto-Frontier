@@ -1233,3 +1233,7 @@ Follower_azurill:: INCBIN "gfx/followers/azurill_masked.2bpp.lz"
 SECTION "Follower ludicolo", ROMX
 Follower_ludicolo:: INCBIN "gfx/followers/ludicolo_masked.2bpp.lz"
 
+
+SECTION "Follower lombre", ROMX
+Follower_lombre:: INCBIN "gfx/followers/lombre_masked.2bpp.lz"
+

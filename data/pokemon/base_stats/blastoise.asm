@@ -1,4 +1,4 @@
-	base_species BLASTOISE ; 227
+	base_species BLASTOISE ; 228
 
 	db  84,  83, 100,  78,  85, 105 ; 535 BST
 	evs  1,   1,   2,   1,   1,   2
