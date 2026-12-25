@@ -212,6 +212,7 @@ BattleAnimFrameData:
 	dw .Frameset_AerialAce          ; BATTLE_ANIM_FRAMESET_AERIAL_ACE
 	dw .Frameset_Discharge          ; BATTLE_ANIM_FRAMESET_DISCHARGE
 	dw .Frameset_Clamp              ; BATTLE_ANIM_FRAMESET_CLAMP
+	dw .Frameset_ClampFlipped       ; BATTLE_ANIM_FRAMESET_CLAMP_FLIPPED
 	dw .Frameset_Kinesis            ; BATTLE_ANIM_FRAMESET_KINESIS
 	dw .Frameset_MudBomb            ; BATTLE_ANIM_FRAMESET_MUD_BOMB
 	dw .Frameset_NeedleArmN         ; BATTLE_ANIM_FRAMESET_NEEDLE_ARM_N
@@ -1495,6 +1496,10 @@ BattleAnimFrameData:
 
 .Frameset_Clamp:
 	oamframe BATTLE_ANIM_OAMSET2_CC_48_CUT_EXTRA, 8
+	oamend
+
+.Frameset_ClampFlipped:
+	oamframe BATTLE_ANIM_OAMSET2_CC_48_CUT_EXTRA, 8, OAM_X_FLIP
 	oamend
 
 .Frameset_Kinesis:

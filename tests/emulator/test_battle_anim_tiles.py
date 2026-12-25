@@ -177,6 +177,19 @@ def test_ball_tiles(anim):
             assert (ROOT / path).stat().st_size // 16 == balls, path
 
 
+def test_clamp_encore_flipped_framesets(anim):
+    """BattleAnimFunc_Clamp_Encore switches to frameset + 1 for the flipped half.
+
+    Regression: Clamp's frameset moved to the second oamset table without a
+    flipped twin, so one claw drew Kinesis's spoon."""
+    c = anim["c"]
+    users = [o for o in anim["objects"] if o[3] == "BATTLE_ANIM_FUNC_CLAMP_ENCORE"]
+    assert len(users) >= 2
+    for obj in users:
+        frameset = c[obj[2]]
+        assert anim["framesets"][frameset + 1] == anim["framesets"][frameset], obj[2]
+
+
 def test_objects_draw_loaded_tiles(anim):
     c, counts, file_tiles = anim["c"], anim["counts"], anim["file_tiles"]
     battler = {c["BATTLE_ANIM_GFX_PLAYERHEAD"], c["BATTLE_ANIM_GFX_ENEMYFEET"]}
