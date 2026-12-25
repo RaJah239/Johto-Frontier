@@ -6384,51 +6384,63 @@ BattleAnim_JumpKick:
 	anim_ret
 
 BattleAnim_LavaPlume:
-	anim_1gfx BATTLE_ANIM_GFX_FIRE
-	anim_battlergfx_2row
-	anim_sound 6, 2, SFX_EMBER
-	anim_bgeffect BATTLE_BG_EFFECT_ALTERNATE_HUES, $0, $2, $0
-.loop
-	anim_obj BATTLE_ANIM_OBJ_RADIAL_FLAME, 48, 96, $38
-	anim_wait 1
-	anim_obj BATTLE_ANIM_OBJ_RADIAL_FLAME, 48, 96, $10
-	anim_wait 1
-	anim_obj BATTLE_ANIM_OBJ_RADIAL_FLAME, 48, 96, $36
-	anim_wait 1
-	anim_obj BATTLE_ANIM_OBJ_RADIAL_FLAME, 48, 96, $4
-	anim_wait 1
-	anim_obj BATTLE_ANIM_OBJ_RADIAL_FLAME, 48, 96, $18
-	anim_wait 1
-	anim_obj BATTLE_ANIM_OBJ_RADIAL_FLAME, 48, 96, $28
-	anim_wait 1
-	anim_obj BATTLE_ANIM_OBJ_RADIAL_FLAME, 48, 96, $40
-	anim_wait 1
-	anim_obj BATTLE_ANIM_OBJ_RADIAL_FLAME, 48, 96, $32
-	anim_wait 1
-	anim_obj BATTLE_ANIM_OBJ_RADIAL_FLAME, 48, 96, $20
-	anim_wait 1
-	anim_obj BATTLE_ANIM_OBJ_RADIAL_FLAME, 48, 96, $30
-	anim_wait 1
-	anim_obj BATTLE_ANIM_OBJ_RADIAL_FLAME, 48, 96, $0
-	anim_wait 1
-	anim_obj BATTLE_ANIM_OBJ_RADIAL_FLAME, 48, 96, $24
-	anim_wait 1
-	anim_obj BATTLE_ANIM_OBJ_RADIAL_FLAME, 48, 96, $8
-	anim_wait 1
-	anim_loop 2, .loop
-	anim_wait 32
-	anim_bgeffect BATTLE_BG_EFFECT_BATTLEROBJ_1ROW, $0, $1, $0
-	anim_wait 1
-	anim_bgeffect BATTLE_BG_EFFECT_VIBRATE_MON, $0, $0, $0
-	anim_obj BATTLE_ANIM_OBJ_FIRE_BLAST, 136, 48, $1
-	anim_obj BATTLE_ANIM_OBJ_FIRE_BLAST, 136, 48, $4
-	anim_obj BATTLE_ANIM_OBJ_FIRE_BLAST, 136, 48, $5
-.loop2
-	anim_sound 0, 0, SFX_BURN
+	anim_2gfx BATTLE_ANIM_GFX_FIRE, BATTLE_ANIM_GFX_EXPLOSION
+	anim_setobjpal PAL_BATTLE_OB_RED, PAL_BTLCUSTOM_FIRE
+	anim_bgp $1b ; darken the background
+	anim_sound 0, 0, SFX_EMBER
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $24, $1, $0 ; 36 frames, until the rain
+.eruption
+	anim_obj BATTLE_ANIM_OBJ_SACRED_FIRE, 48, 104, $0
 	anim_wait 4
-	anim_loop 3, .loop2
-	anim_wait 32
-	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, $1, $0
+	anim_loop 5, .eruption
+	anim_wait 16
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $40, $3, $0
+	anim_obj BATTLE_ANIM_OBJ_ERUPTION_FIREBALL, 128, 64, $48
+	anim_wait 6
+	anim_obj BATTLE_ANIM_OBJ_ERUPTION_FIREBALL, 148, 60, $48
+	anim_wait 6
+	anim_obj BATTLE_ANIM_OBJ_ERUPTION_FIREBALL, 120, 56, $48
+	anim_wait 4
+	anim_sound 0, 1, SFX_EGG_BOMB
+	anim_obj BATTLE_ANIM_OBJ_EXPLOSION2, 128, 64, $0
+	anim_bgp %00000000 ; white flash
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_ERUPTION_FIREBALL, 140, 50, $48
+	anim_bgp $1b ; back to dark
+	anim_wait 4
+	anim_sound 0, 1, SFX_EGG_BOMB
+	anim_obj BATTLE_ANIM_OBJ_EXPLOSION2, 148, 60, $0
+	anim_bgp %00000000 ; white flash
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_ERUPTION_FIREBALL, 132, 68, $48
+	anim_bgp $1b ; back to dark
+	anim_wait 4
+	anim_sound 0, 1, SFX_EGG_BOMB
+	anim_obj BATTLE_ANIM_OBJ_EXPLOSION2, 120, 56, $0
+	anim_bgp %00000000 ; white flash
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_ERUPTION_FIREBALL, 152, 54, $48
+	anim_bgp $1b ; back to dark
+	anim_wait 4
+	anim_sound 0, 1, SFX_EGG_BOMB
+	anim_obj BATTLE_ANIM_OBJ_EXPLOSION2, 140, 50, $0
+	anim_bgp %00000000 ; white flash
+	anim_wait 2
+	anim_bgp $1b ; back to dark
+	anim_wait 4
+	anim_sound 0, 1, SFX_EGG_BOMB
+	anim_obj BATTLE_ANIM_OBJ_EXPLOSION2, 132, 68, $0
+	anim_bgp %00000000 ; white flash
+	anim_wait 2
+	anim_bgp $1b ; back to dark
+	anim_wait 4
+	anim_sound 0, 1, SFX_EGG_BOMB
+	anim_obj BATTLE_ANIM_OBJ_EXPLOSION2, 152, 54, $0
+	anim_bgp %00000000 ; white flash
+	anim_wait 2
+	anim_bgp $1b ; back to dark
+	anim_wait 24
+	anim_clearobjs
 	anim_ret
 
 BattleAnim_Meditate:
