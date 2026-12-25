@@ -1394,3 +1394,8 @@ SECTION "Pics Trapinch", ROMX
 TrapinchFrontpic:INCBIN "gfx/pokemon/trapinch/front.animated.2bpp.lz"
 TrapinchBackpic:      INCBIN "gfx/pokemon/trapinch/back.2bpp.lz"
 
+
+SECTION "Pics Hariyama", ROMX
+HariyamaFrontpic:INCBIN "gfx/pokemon/hariyama/front.animated.2bpp.lz"
+HariyamaBackpic:      INCBIN "gfx/pokemon/hariyama/back.2bpp.lz"
+

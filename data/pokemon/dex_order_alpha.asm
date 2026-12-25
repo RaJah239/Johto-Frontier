@@ -143,6 +143,7 @@ AlphabeticalPokedexOrder:
 	dw GROWLITHE_H
 	dw GYARADOS
 	dw HAPPINY
+	dw HARIYAMA
 	dw HAUNTER
 	dw HAXORUS
 	dw HELIOLISK

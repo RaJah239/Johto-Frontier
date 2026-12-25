@@ -1,4 +1,4 @@
-	base_species FLYGON ; 131
+	base_species FLYGON ; 132
 
 	db  80, 100,  80, 100,  80,  80 ; 520 BST
 	evs 0, 1, 0, 2, 0, 0

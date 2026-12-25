@@ -126,6 +126,7 @@ PokedexDataPointerTable:
  	dba MachopPokedexEntry
  	dba MachokePokedexEntry
  	dba MachampPokedexEntry
+	dba HariyamaPokedexEntry
 	dba GiblePokedexEntry
  	dba GabitePokedexEntry
  	dba GarchompPokedexEntry

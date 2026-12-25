@@ -125,6 +125,7 @@ FollowerGraphics:
 	dba Follower_machop
 	dba Follower_machoke
 	dba Follower_machamp
+	dba Follower_hariyama
 	dba Follower_gible
 	dba Follower_gabite
 	dba Follower_garchomp

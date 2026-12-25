@@ -1,4 +1,4 @@
-	base_species GROUDON ; 375
+	base_species GROUDON ; 376
 
 	db 100, 150, 140,  90, 100,  90 ; 670 BST
 	evs 0,  3,  0,  0,  0,  0

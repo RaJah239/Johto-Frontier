@@ -1,4 +1,4 @@
-	base_species BRELOOM ; 149
+	base_species BRELOOM ; 150
 
 	db  60, 135,  75,  80,  80,  75 ; 505 BST
 	evs  1,   3,   1,   1,   1,   1

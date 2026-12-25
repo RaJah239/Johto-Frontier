@@ -2494,3 +2494,16 @@ TrapinchEvosAttacks:
 	learnset 40, SANDSTORM
 	learnset 43, HYPER_BEAM
 	db 0 ; no more level-up moves
+
+HariyamaEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, FOCUS_ENERGY
+	learnset 11, FAKE_OUT
+	learnset 15, REVENGE
+	learnset 18, WHIRLWIND
+	learnset 22, KNOCK_OFF
+	learnset 31, BELLY_DRUM
+	learnset 35, SEISMIC_TOSS
+	learnset 49, CLOSE_COMBAT
+	db 0 ; no more level-up moves

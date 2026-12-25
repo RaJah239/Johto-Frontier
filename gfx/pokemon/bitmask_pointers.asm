@@ -125,6 +125,7 @@ BitmasksPointers:
 	dw MachopBitmasks
 	dw MachokeBitmasks
 	dw MachampBitmasks
+	dw HariyamaBitmasks
 	dw GibleBitmasks
 	dw GabiteBitmasks
 	dw GarchompBitmasks

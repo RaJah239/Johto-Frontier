@@ -260,6 +260,8 @@ PokemonPicPointers::
  	dba MachokeBackpic
  	dba MachampFrontpic
  	dba MachampBackpic
+	dba HariyamaFrontpic
+	dba HariyamaBackpic
 	dba GibleFrontpic
 	dba GibleBackpic
  	dba GabiteFrontpic

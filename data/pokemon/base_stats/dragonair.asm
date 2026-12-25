@@ -1,4 +1,4 @@
-	base_species DRAGONAIR ; 330
+	base_species DRAGONAIR ; 331
 
 	db  61,  84,  65,  70,  70,  70 ; 420 BST
 	evs  0,   2,   0,   0,   0,   0

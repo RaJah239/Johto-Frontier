@@ -1317,3 +1317,7 @@ Follower_vibrava:: INCBIN "gfx/followers/vibrava_masked.2bpp.lz"
 SECTION "Follower trapinch", ROMX
 Follower_trapinch:: INCBIN "gfx/followers/trapinch_masked.2bpp.lz"
 
+
+SECTION "Follower hariyama", ROMX
+Follower_hariyama:: INCBIN "gfx/followers/hariyama_masked.2bpp.lz"
+

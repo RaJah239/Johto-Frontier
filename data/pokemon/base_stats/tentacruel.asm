@@ -1,4 +1,4 @@
-	base_species TENTACRUEL ; 230
+	base_species TENTACRUEL ; 231
 
 	db  80,  70,  65, 100,  80, 120 ; 515 BST
 	evs  1,   1,   1,   2,   1,   3

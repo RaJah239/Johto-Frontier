@@ -131,6 +131,7 @@ PokemonCries::
 	mon_cry CRY_GROWLITHE,   238,  129 ; MACHOP
 	mon_cry CRY_RHYDON,       180,   220 ; MACHOKE Ferropexola
 	mon_cry CRY_RHYDON,        60,   300 ; MACHAMP Ferropexola
+	mon_cry CRY_MUK,   $e22,  $1d0 ; HARIYAMA
 	mon_cry CRY_NIDORAN_F,  $e15,  $200 ; GIBLE
 	mon_cry CRY_NIDORAN_F,   $e15,  $200 ; GABITE SourApple
 	mon_cry CRY_RAICHU,      $f1f,  $130 ; GARCHOMP SourApple

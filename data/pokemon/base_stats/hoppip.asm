@@ -1,4 +1,4 @@
-	base_species HOPPIP ; 256
+	base_species HOPPIP ; 257
 
 	db  35,  35,  40,  50,  35,  55 ; 250 BST
 	evs 0, 0, 0, 0, 0, 1
