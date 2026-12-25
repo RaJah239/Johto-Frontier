@@ -15,8 +15,8 @@ F1-F77 and decisions D1-D12 are not repeated here.
 
 Last full suite: 3404 passed (2026-12-25, after E18, E19, E22).
 
-1. Move effects with no test yet: Attract, Metronome (both read, no finding).
-2. Pairs done for the abilities mons have (Substitute, Protect, Transform, Mold Breaker, Trick Room with Quick Claw). Send-out order done for a switch (`SpikesDamage`); a replacement after a faint and Baton Pass call the same routine. Entry abilities with mons done. Next: Attract and Metronome; then the Coverage rows still partly read (see Coverage). Switching, Baton Pass and double faints done. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
+1. Move effects with no test yet: Attract (read, no finding; genders come from DVs).
+2. Pairs done for the abilities mons have (Substitute, Protect, Transform, Mold Breaker, Trick Room with Quick Claw). Send-out order done for a switch (`SpikesDamage`); a replacement after a faint and Baton Pass call the same routine. Entry abilities with mons done. Next: the Coverage rows still partly read (see Coverage). Switching, Baton Pass and double faints done. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
 3. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
@@ -93,6 +93,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Send-out order mid-battle: entry ability, then hazards, then entry item (Tyranitar: sandstorm, Stealth Rock, then a Rain Shard's rain stays) | `SpikesDamage` | | code comments | correct (`test_send_out_order_ability_hazard_item`) |
 | Intimidate (Salamence) -1 foe's Attack; Download (Porygons) +1 Attack or Sp.Atk against the weaker defense; Seedfall (Cradily) seeds a non-Grass foe | `entry_abilities.asm` | | list comments | correct (`test_entry_abilities`) |
 | Swift Swim (Omastar) x2 Speed in rain; Hydration (Vaporeon) cures status at the end of a rainy turn | `move_order.asm`, `TurnEndAbilities` | | list comments | correct (`test_swift_swim_and_hydration`) |
+| Metronome: a random move (not its exclusions or the user's own), which runs; Metronome's PP down 1 | `metronome.asm` | | description, list comment | correct (`test_metronome_uses_the_random_move`); King's Shield: N13 |
 | Attract | `attract.asm` | opposite genders (by DVs), not Oblivious | description | read, no finding; untested (genders come from DVs the lab doesn't set) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
@@ -167,6 +168,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
   inverse chart is exactly the normal one flipped (and add a test comparing the two matrices).
 - N11: Grip Claw's description says trapping moves "last 7 turns"; it sets a count of 7, which by the count Wrap's "2-5 turns"
   uses (E4) is 6 hurting turns, freed on the 7th. Recommendation: set 8 if 7 hurting turns are meant, else say "6 turns".
+- N13: Metronome's exclusions (`metronome_exception_moves.asm`) leave out King's Shield, though Protect is in (and Transform, which only copies).
+  Recommendation: add King's Shield; leave Transform.
 - N12: Iron Fist's `PunchingMoves` (`boosting_abilities.asm`) leaves out DynamicPunch, though its name and the official games call it a punch.
   Recommendation: add it (unless its sure confusion is meant to stay unboosted).
 - N9: trainers' automatic EVs (`read_trainer_party.asm` `.auto_evs`) go by the highest level among the mons read so far,

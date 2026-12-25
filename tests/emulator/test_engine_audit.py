@@ -1217,3 +1217,21 @@ def test_swift_swim_and_hydration(lab, side, rain):
     own, other = ("wBattleMonStatus", "wEnemyMonStatus")[::1 if side == PLAYER else -1]
     assert (lab.game.read_raw(own)[0] == 0) == rain
     assert lab.game.read_raw(other)[0] != 0
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_metronome_uses_the_random_move(lab, side):
+    """'Uses a random move.': the roll picks Flamethrower (index 92), which runs (the foe is hurt, the move in
+    play is Flamethrower); Metronome's own PP goes down by 1."""
+    from harness import MOVES
+    lab.silence()
+    user = ("wBattleMon", "wEnemyMon")[side]
+    teams = ([mon("CLEFABLE", "METRONOME")], [mon("SNORLAX", "TACKLE")])
+    lab.setup(*(teams if side == PLAYER else teams[::-1]))
+    pp = lab.game.read_raw(f"{user}PP")[0] & 0x3F
+    # its roll: call BattleRandom / ld c, a / call BattleRandom / and 1 -> ld a, 92 / ld c, a / ld a, 0 / and 1
+    lab.patch("BattleCommand_Metronome.GetMove", bytes((0x3E, 92, 0x00, 0x4F, 0x3E, 0x00, 0x00, 0xE6, 0x01)))
+    lost = hit(lab, mon("CLEFABLE", "METRONOME"), mon("SNORLAX", "TACKLE"), side, HIGHEST_ROLL, 0)
+    assert lost > 0
+    assert lab.game.read(("wCurPlayerMove", "wCurEnemyMove")[side], 1)[0] == MOVES["FLAMETHROWER"]
+    assert lab.game.read_raw(f"{user}PP")[0] & 0x3F == pp - 1
