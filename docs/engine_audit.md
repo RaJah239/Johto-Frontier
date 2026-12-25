@@ -39,7 +39,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | `far_command_index.asm`, `wild_area_special_moves.asm`, `menu.asm`, `final_text.asm`, `returntobattle_useball.asm` | read | |
 | `used_move_text.asm`, `start_battle.asm` | read | |
 | display: `check_battle_scene.asm`, `link_record.asm`, `sliding_intro.asm`, `trainer_huds.asm`, `update_battle_huds.asm`, `vs_intro.asm`, `thinking_list.asm` | unread (`thinking_list.asm` 42-90 read) | |
-| `data/moves/*`, `data/items/*`, `data/types/*`, `data/abilities/*` | partly read | moves.asm, move descriptions, crit list, effect priorities, item attributes (held effects) and descriptions: cross-checked. Unread: type_matchups, abilities/*, item text vs every held effect's code |
+| `data/moves/*`, `data/items/*`, `data/types/*`, `data/abilities/*` | partly read | moves.asm, move descriptions, crit list, effect priorities, item attributes (held effects) and descriptions: cross-checked. Types: normal vs inverse chart compared (N10). Abilities: all 121 lists well-formed (dw, -1 end, real species, no duplicates). Items with tests now: damage items, type boosts, Quick Claw, Haste Herb, X Accuracy, Grip Claw, Rocky Helmet, Protect Pads, status and confusion berries. Untested: Berry Juice, Amulet Coin, Catch Charm, Brightpowder, King's Rock, Focus Band, Scope Lens |
 | `engine/battle/ai/*` | out of scope (AI audit) | |
 
 ## Rules
