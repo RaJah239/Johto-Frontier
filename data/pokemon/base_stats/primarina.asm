@@ -1,4 +1,4 @@
-	base_species PRIMARINA ; 308
+	base_species PRIMARINA ; 309
 
 	;   hp  atk  def  spd  sat  sdf ; 530 BST
 	db  80,  74,  74,  60, 126, 116

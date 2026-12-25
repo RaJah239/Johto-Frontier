@@ -1,4 +1,4 @@
-	base_species LOMBRE ; 74
+	base_species LOMBRE ; 75
 
 	db  60,  50,  50,  50,  60,  70 ; 340 BST
 	evs 0, 0, 0, 0, 0, 2

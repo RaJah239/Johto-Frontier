@@ -1,4 +1,4 @@
-	base_species MOLTRES ; 352
+	base_species MOLTRES ; 353
 
 	db  90, 100,  90, 110, 125,  85 ; 600 BST
 	evs  2,   2,   2,   2,   3,   1

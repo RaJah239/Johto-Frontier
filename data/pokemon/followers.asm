@@ -64,6 +64,7 @@ FollowerGraphics:
 	dba Follower_ampharos
 	dba Follower_electrike
 	dba Follower_manectric
+	dba Follower_luxio
 	dba Follower_luxray
 	dba Follower_azurill
 	dba Follower_marill

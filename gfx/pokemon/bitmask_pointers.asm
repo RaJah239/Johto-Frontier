@@ -64,6 +64,7 @@ BitmasksPointers:
 	dw AmpharosBitmasks
 	dw ElectrikeBitmasks
 	dw ManectricBitmasks
+	dw LuxioBitmasks
 	dw LuxrayBitmasks
 	dw AzurillBitmasks
 	dw MarillBitmasks

@@ -1261,3 +1261,7 @@ Follower_electrike:: INCBIN "gfx/followers/electrike_masked.2bpp.lz"
 SECTION "Follower luxray", ROMX
 Follower_luxray:: INCBIN "gfx/followers/luxray_masked.2bpp.lz"
 
+
+SECTION "Follower luxio", ROMX
+Follower_luxio:: INCBIN "gfx/followers/luxio_masked.2bpp.lz"
+

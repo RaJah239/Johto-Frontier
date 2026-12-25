@@ -93,6 +93,7 @@ PORTED_EVOLUTIONS = [
     ("LOTAD", "LOMBRE"),
     ("HELIOPTILE", "HELIOLISK"),
     ("ELECTRIKE", "MANECTRIC"),
+    ("LUXIO", "LUXRAY"),
 ]
 
 

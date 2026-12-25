@@ -2269,3 +2269,19 @@ LuxrayEvosAttacks:
 	learnset 42, THUNDER_WAVE
 	learnset 49, CRUNCH
 	db 0 ; no more level-up moves
+
+LuxioEvosAttacks:
+	evo EVOLVE_LEVEL, 30, LUXRAY
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, LEER
+	learnset 1, THUNDERSHOCK
+	learnset 13, BITE
+	learnset 18, SPARK
+	learnset 23, ROAR
+	learnset 28, THUNDER_FANG
+	learnset 33, SCARY_FACE
+	learnset 38, THUNDER_WAVE
+	learnset 43, CRUNCH
+	learnset 48, DISCHARGE
+	db 0 ; no more level-up moves

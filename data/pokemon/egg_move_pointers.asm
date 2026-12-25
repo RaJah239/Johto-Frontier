@@ -65,6 +65,7 @@ EggMovePointers::
 	dw ElectrikeEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw NoEggMoves
 	dw AzurillEggMoves
 	dw NoEggMoves
 	dw NoEggMoves

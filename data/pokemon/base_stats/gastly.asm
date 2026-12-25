@@ -1,4 +1,4 @@
-	base_species GASTLY ; 90
+	base_species GASTLY ; 91
 
 	db  30,  35,  30,  80, 100,  35 ; 310 BST
 	evs  0,   0,   0,   0,   1,   0

@@ -1,4 +1,4 @@
-	base_species FEAROW ; 121
+	base_species FEAROW ; 122
 
 	db  65,  90,  65, 100,  61,  61 ; 442 BST
 	evs 0, 0, 0, 2, 0, 0

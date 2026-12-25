@@ -1,4 +1,4 @@
-	base_species SABLEYE ; 186
+	base_species SABLEYE ; 187
 
 	;   hp  atk  def  spd  sat  sdf ; 380 BST
 	db  50,  75,  75,  50,  65,  65

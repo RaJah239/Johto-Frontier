@@ -1,4 +1,4 @@
-	base_species VOLCANION ; 347
+	base_species VOLCANION ; 348
 
 	;   hp  atk  def  spd  sat  sdf ; 600 BST
 	db  80, 110, 120,  70, 130,  90

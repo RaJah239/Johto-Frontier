@@ -1,4 +1,4 @@
-	base_species KYOGRE ; 360
+	base_species KYOGRE ; 361
 
 	db 100, 100,  90,  90, 150, 140 ; 670 BST
 	evs 0,  0,  0,  0,  3,  0

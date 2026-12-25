@@ -1,4 +1,4 @@
-	base_species CHARIZARD ; 189
+	base_species CHARIZARD ; 190
 
 	db  78,  84,  78, 101, 109,  85 ; 535 BST
 	evs  1,   1,   1,   2,   2,   1

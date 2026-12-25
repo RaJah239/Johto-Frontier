@@ -1,4 +1,4 @@
-	base_species MAGIKARP ; 106
+	base_species MAGIKARP ; 107
 
 	db  20,  10,  55,  80,  15,  20 ; 200 BST
 	evs  0,   0,   0,   1,   0,   0
