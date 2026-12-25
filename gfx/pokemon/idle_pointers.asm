@@ -363,6 +363,7 @@ AnimationIdlePointers:
 	dw DeinoAnimationIdle
 	dw ZweilousAnimationIdle
 	dw HydreigonAnimationIdle
+	dw SliggooAnimationIdle
 	dw GoodraAnimationIdle
 	dw DreepyAnimationIdle
 	dw DrakloakAnimationIdle

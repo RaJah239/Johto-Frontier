@@ -1397,3 +1397,7 @@ Follower_loudred:: INCBIN "gfx/followers/loudred_masked.2bpp.lz"
 SECTION "Follower whismur", ROMX
 Follower_whismur:: INCBIN "gfx/followers/whismur_masked.2bpp.lz"
 
+
+SECTION "Follower sliggoo", ROMX
+Follower_sliggoo:: INCBIN "gfx/followers/sliggoo_masked.2bpp.lz"
+

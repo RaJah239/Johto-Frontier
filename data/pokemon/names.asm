@@ -367,6 +367,7 @@ PokemonNames::
 	db "Deino@@@@@"
 	db "Zweilous@@"
 	db "Hydreigon@"
+	db "SLIGGOO@@@"
 	db "Goodra@@@@"
 	db "Dreepy@@@@"
 	db "Drakloak@@"

@@ -364,6 +364,7 @@ PokedexDataPointerTable:
 	dba DeinoPokedexEntry
 	dba ZweilousPokedexEntry
  	dba HydreigonPokedexEntry
+	dba SliggooPokedexEntry
  	dba GoodraPokedexEntry
 	dba DreepyPokedexEntry
 	dba DrakloakPokedexEntry

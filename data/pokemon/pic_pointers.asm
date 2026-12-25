@@ -736,6 +736,8 @@ PokemonPicPointers::
 	dba ZweilousBackpic
  	dba HydreigonFrontpic
  	dba HydreigonBackpic
+	dba SliggooFrontpic
+	dba SliggooBackpic
  	dba GoodraFrontpic
  	dba GoodraBackpic
 	dba DreepyFrontpic

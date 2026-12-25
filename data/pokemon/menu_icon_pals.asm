@@ -374,6 +374,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   GREEN  ; DEINO
 	icon_pals BLUE,   GREEN  ; ZWEILOUS
 	icon_pals PURPLE, PINK   ; HYDREIGON
+	icon_pals PURPLE, YELLOW ; SLIGGOO
 	icon_pals PURPLE, GREEN  ; GOODRA
 	icon_pals GREEN,  BLUE   ; DREEPY
 	icon_pals RED,    BLUE   ; DRAKLOAK

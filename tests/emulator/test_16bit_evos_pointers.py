@@ -117,6 +117,7 @@ PORTED_EVOLUTIONS = [
     ("CHIMCHAR", "MONFERNO"),
     ("LOUDRED", "EXPLOUD"),
     ("WHISMUR", "LOUDRED"),
+    ("SLIGGOO", "GOODRA"),
 ]
 
 

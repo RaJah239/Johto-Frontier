@@ -363,6 +363,7 @@ FollowerGraphics:
 	dba Follower_deino
 	dba Follower_zweilous
 	dba Follower_hydreigon
+	dba Follower_sliggoo
 	dba Follower_goodra
 	dba Follower_dreepy
 	dba Follower_drakloak

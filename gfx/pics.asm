@@ -1494,3 +1494,8 @@ SECTION "Pics Whismur", ROMX
 WhismurFrontpic:INCBIN "gfx/pokemon/whismur/front.animated.2bpp.lz"
 WhismurBackpic:       INCBIN "gfx/pokemon/whismur/back.2bpp.lz"
 
+
+SECTION "Pics Sliggoo", ROMX
+SliggooFrontpic:INCBIN "gfx/pokemon/sliggoo/front.animated.2bpp.lz"
+SliggooBackpic:       INCBIN "gfx/pokemon/sliggoo/back.2bpp.lz"
+

@@ -326,6 +326,7 @@ AlphabeticalPokedexOrder:
 	dw SKIPLOOM
 	dw SKITTY
 	dw SKORUPI
+	dw SLIGGOO
 	dw SLOWBRO
 	dw SLOWBRO_G
 	dw SLOWKING

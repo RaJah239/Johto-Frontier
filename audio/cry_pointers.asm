@@ -86,4 +86,5 @@ Cries:
 	dba Cry_Heliolisk
 	dba Cry_Manectric
 	dba Cry_Crabrawler
+	dba Cry_Chatot
 	assert_table_length NUM_CRIES

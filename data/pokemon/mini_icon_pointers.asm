@@ -375,6 +375,7 @@ MiniIconPointers:
 	mini_gfx DeinoIcon
 	mini_gfx ZweilousIcon
 	mini_gfx HydreigonIcon
+	mini_gfx SliggooMini
 	mini_gfx GoodraIcon
 	mini_gfx DreepyIcon
 	mini_gfx DrakloakIcon
@@ -792,6 +793,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx SliggooMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

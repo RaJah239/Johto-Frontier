@@ -91,4 +91,5 @@
 	const CRY_HELIOLISK
 	const CRY_MANECTRIC
 	const CRY_CRABRAWLER
+	const CRY_CHATOT
 DEF NUM_CRIES EQU const_value

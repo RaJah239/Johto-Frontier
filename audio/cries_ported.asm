@@ -1687,3 +1687,28 @@ Cry_Crabrawler_Ch6:
 	square_note 7, 0, 0, $0000
 	square_note 16, 15, 4, $07a7
 	sound_ret
+
+Cry_Chatot:
+	channel_count 3
+	channel 5, Cry_Chatot_Ch5
+	channel 6, Cry_Chatot_Ch6
+	channel 8, Cry_Chatot_Ch8
+
+Cry_Chatot_Ch5:
+	duty_cycle_pattern 0, 1, 2, 3
+	square_note 4, 13, 3, $0740
+	square_note 9, 12, 6, $0720
+	square_note 0, 0, 0, $0000
+	square_note 15, 14, 5, $0760
+	sound_ret
+
+Cry_Chatot_Ch6:
+	duty_cycle_pattern 2, 0, 0, 1
+	square_note 1, 12, 3, $0701
+	square_note 2, 12, 3, $0708
+	square_note 9, 10, 6, $06f1
+	square_note 0, 0, 0, $0000
+	square_note 15, 13, 7, $0741
+
+Cry_Chatot_Ch8:
+	sound_ret

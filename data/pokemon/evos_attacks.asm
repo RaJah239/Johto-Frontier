@@ -2761,3 +2761,19 @@ WhismurEvosAttacks:
 	learnset 32, REST
 	learnset 36, SLEEP_TALK
 	db 0 ; no more level-up moves
+
+SliggooEvosAttacks:
+	evo EVOLVE_LEVEL, 50, GOODRA
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, ABSORB
+	learnset 9, DRAGONBREATH
+	learnset 18, PROTECT
+	learnset 23, WATER_PULSE
+	learnset 27, RAIN_DANCE
+	learnset 32, DRAGON_PULSE
+	learnset 36, FLAIL
+	learnset 40, ACID
+	learnset 43, CURSE
+	learnset 49, BODY_SLAM
+	db 0 ; no more level-up moves
