@@ -350,6 +350,7 @@ Footprints:
  INCBIN "gfx/footprints/popplio.1bpp" ; POPPLIO
  INCBIN "gfx/footprints/brionne.1bpp" ; BRIONNE
  INCBIN "gfx/footprints/primarina.1bpp" ; PRIMARINA
+ INCBIN "gfx/footprints/loudred.1bpp" ; LOUDRED
  INCBIN "gfx/footprints/exploud.1bpp" ; EXPLOUD
  INCBIN "gfx/footprints/munchlax.1bpp" ; MUNCHLAX
  INCBIN "gfx/footprints/snorlax.1bpp" 

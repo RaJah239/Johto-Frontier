@@ -342,6 +342,7 @@ EvosAttacksPointers::
 	dw PopplioEvosAttacks
 	dw BrionneEvosAttacks
 	dw PrimarinaEvosAttacks
+	dw LoudredEvosAttacks
 	dw ExploudEvosAttacks
 	dw MunchlaxEvosAttacks
 	dw SnorlaxEvosAttacks

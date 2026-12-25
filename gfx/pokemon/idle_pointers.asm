@@ -340,6 +340,7 @@ AnimationIdlePointers:
 	dw PopplioAnimationIdle
 	dw BrionneAnimationIdle
 	dw PrimarinaAnimationIdle
+	dw LoudredAnimationIdle
 	dw ExploudAnimationIdle
 	dw MunchlaxAnimationIdle
 	dw SnorlaxAnimationIdle

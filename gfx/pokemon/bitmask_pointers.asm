@@ -340,6 +340,7 @@ BitmasksPointers:
 	dw PopplioBitmasks
 	dw BrionneBitmasks
 	dw PrimarinaBitmasks
+	dw LoudredBitmasks
 	dw ExploudBitmasks
 	dw MunchlaxBitmasks
 	dw SnorlaxBitmasks

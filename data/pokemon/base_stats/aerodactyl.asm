@@ -1,4 +1,4 @@
-	base_species AERODACTYL ; 374
+	base_species AERODACTYL ; 375
 
 	db  80, 105,  65, 130,  45,  75 ; 500 BST
 	evs  1,   2,   1,   3,   0,   1

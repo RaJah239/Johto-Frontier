@@ -690,6 +690,8 @@ PokemonPicPointers::
 	dba BrionneBackpic
  	dba PrimarinaFrontpic
  	dba PrimarinaBackpic
+	dba LoudredFrontpic
+	dba LoudredBackpic
  	dba ExploudFrontpic
  	dba ExploudBackpic
 	dba MunchlaxFrontpic

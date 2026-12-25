@@ -115,6 +115,7 @@ PORTED_EVOLUTIONS = [
     ("PIPLUP", "PRINPLUP"),
     ("MONFERNO", "INFERNAPE"),
     ("CHIMCHAR", "MONFERNO"),
+    ("LOUDRED", "EXPLOUD"),
 ]
 
 

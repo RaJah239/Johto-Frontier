@@ -1484,3 +1484,8 @@ SECTION "Pics Chimchar", ROMX
 ChimcharFrontpic:INCBIN "gfx/pokemon/chimchar/front.animated.2bpp.lz"
 ChimcharBackpic:      INCBIN "gfx/pokemon/chimchar/back.2bpp.lz"
 
+
+SECTION "Pics Loudred", ROMX
+LoudredFrontpic:INCBIN "gfx/pokemon/loudred/front.animated.2bpp.lz"
+LoudredBackpic:       INCBIN "gfx/pokemon/loudred/back.2bpp.lz"
+

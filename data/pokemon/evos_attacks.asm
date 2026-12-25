@@ -2734,3 +2734,17 @@ ChimcharEvosAttacks:
 	learnset 41, REST
 	learnset 47, FLAMETHROWER
 	db 0 ; no more level-up moves
+
+LoudredEvosAttacks:
+	evo EVOLVE_LEVEL, 40, EXPLOUD
+	db 0 ; no more evolutions
+	learnset 1, ASTONISH
+	learnset 12, HOWL
+	learnset 16, SCREECH
+	learnset 20, SUPERSONIC
+	learnset 20, BITE
+	learnset 25, STOMP
+	learnset 30, ROAR
+	learnset 35, REST
+	learnset 40, SLEEP_TALK
+	db 0 ; no more level-up moves

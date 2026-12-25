@@ -345,6 +345,7 @@ IconPointers:
 	dw PopplioIcon
 	dw BrionneIcon
 	dw PrimarinaIcon
+	dw LoudredIcon
 	dw ExploudIcon
 	dw MunchlaxIcon
 	dw SnorlaxIcon

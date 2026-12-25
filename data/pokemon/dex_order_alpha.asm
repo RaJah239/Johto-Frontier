@@ -199,6 +199,7 @@ AlphabeticalPokedexOrder:
 	dw LOMBRE
 	dw LOPUNNY
 	dw LOTAD
+	dw LOUDRED
 	dw LUCARIO
 	dw LUDICOLO
 	dw LUGIA
