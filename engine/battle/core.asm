@@ -5035,7 +5035,7 @@ TryPlayerSwitch:
 	ld a, [wPlayerSubStatus5] ; rooted by its Aqua Ring
 	bit SUBSTATUS_AQUA_RING, a
 	jr nz, .trapped
-	call GetOpposingMon
+	ld a, [wBattleMonSpecies] ; its own Run Away (TeleportUserTrapped)
 	ld hl, RunAwayPokemon
 	call IsInAbilityList
 	jr c, .try_switch

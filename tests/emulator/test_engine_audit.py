@@ -175,6 +175,26 @@ def test_roar_on_a_transformed_foe_brings_in_its_own_dvs(lab):
     assert not game.read_raw("wEnemySubStatus5")[0] & bit("SUBSTATUS_TRANSFORMED")
 
 
+MENU_SHOW = ("BattleMenuPKMN_Loop", "PlayerSwitch", "StdBattleTextbox", "ClearPalettes", "ClearSprites", "_LoadHPBar",
+             "GetBattleMonBackpic", "CloseWindow", "GetMemSGBLayout", "SetDefaultBGPAndOBP", "WaitBGMap")
+
+
+@pytest.mark.parametrize("turn", [0, 1])  # whoever moved last: the menu's check mustn't depend on it
+@pytest.mark.parametrize("holder, free", [("MACHAMP", True), ("SNORLAX", False), (None, False)])
+def test_run_away_frees_a_bound_mon_in_the_switch_menu(lab, turn, holder, free):
+    # The player's Machamp is bound (Wrap): only its own Run Away lets it switch (TeleportUserTrapped's rule).
+    lab.setup([mon("MACHAMP", "TACKLE"), mon("PIKACHU", "TACKLE")], [mon("SNORLAX", "TACKLE")],
+              wPlayerWrapCount=3, wCurPartyMon=1, wBattlePlayerAction=0)
+    lab.ability("RunAwayPokemon", *([holder] if holder else []))
+    lab.silence()
+    for name in MENU_SHOW:
+        lab.patch(name, b"\xc9")
+    lab.run("TryPlayerSwitch", turn=turn)
+    assert (lab.game.read_raw("wBattlePlayerAction")[0] != 0) == free  # BATTLEPLAYERACTION_SWITCH
+    lab.run("TeleportUserTrapped", turn=PLAYER)
+    assert lab.carry() == (not free)
+
+
 @pytest.mark.parametrize("group", DAMAGE_CASES)
 @pytest.mark.parametrize("crit", [0, 1])
 def test_damage_is_the_same_for_both_sides(lab, group, crit):
