@@ -13,7 +13,7 @@ F1-F77 and decisions D1-D12 are not repeated here.
 
 ## Next
 
-Last full suite: 3404 passed (2026-12-25, after E18, E19, E22).
+Last full suite: 3523 passed (2026-12-25, after N1-N13, Grip Claw 7 turns and Run Away; AI benchmark worst 91.6 frames, 91.5 before; its two changed choices predate these commits).
 
 1. Move effects with no test yet: Attract (read, no finding; genders come from DVs).
 2. Pairs done for the abilities mons have (Substitute, Protect, Transform, Mold Breaker, Trick Room with Quick Claw). Send-out order done for a switch (`SpikesDamage`); a replacement after a faint and Baton Pass call the same routine. Entry abilities with mons done. Held items: every one in a battle has a test now (Amulet Coin is prize money, out of scope). `data/types`: read (the build asserts no duplicate matchup; inverse chart: N10). Battle Info's effect lists (`core2.asm` `FieldInfoEffects`, `StatusInfoEffects`, `OtherInfoEffects`): read, the same for both sides; Disable now reads the right byte (E15); "Trapped" reads the trapper's `CANT_RUN` as the escape checks do (Mean Look sets it on its user). Next: the HUD and HP bar files and `send_out_popup.asm`. Switching, Baton Pass and double faints done. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
@@ -53,7 +53,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Critical hit 1.5x; Sniper 2.25x | `.CriticalMultiplier` | 1.5x after the +2, cap 999 | comment | correct for 1.5x; Sniper untested |
 | Life Orb 1.3x | `DamageCalc .life_orb` | 1.3x | description, comment | correct |
 | Expert Belt 1.2x on super / extremely effective only | `BattleCommand_Stab` Expert Belt block | 1.2x on SE, 1x neutral | description, comment | correct (`test_damage_factors`) |
-| Trap count 3-6, Grip Claw 7 | `BattleCommand_TrapTarget` | 2-5 hurting turns; Grip Claw: see N11 | description | correct (`test_trap_count_and_grip_claw`) |
+| Trap count 3-6, Grip Claw 8 | `BattleCommand_TrapTarget` | 2-5 hurting turns; Grip Claw 7 | description, N11 | correct (`test_trap_count_and_grip_claw`) |
 | Rocky Helmet hurts contact attackers; Protect Pads block it | `contact_recoil.asm` | no hurt with Pads or a non-contact move | descriptions | correct (`test_rocky_helmet_and_protect_pads`) |
 | Type-boost items (18): +parameter% (20) on their type only; Never-Melt Ice also ICE2 | `BattleCommand_DamageCalc` `TypeBoostItems` | 1.2x own type, 1x other | descriptions, comment | correct (`test_type_boost_items`) |
 | Haste Herb / X Accuracy: +1 Speed / accuracy at the end of a turn the holder started, then used up | `HandleStatBoostingHeldItems` | not on the turn it was sent out | descriptions, `SentOutThisTurn` comment | correct (`test_end_of_turn_stat_up_items`) |
@@ -100,7 +100,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
 | Reflect / Light Screen double the defense, by category; not on a crit; not the user's own | `PlayerAttackDamage`, `EnemyAttackDamage` | halve the hit | Gen 2 rule, code | correct |
 | Sun: Fire 1.5x, Water 0.5x; rain the reverse; sand and snow: neither | `DoWeatherModifiers`, `data/battle/weather_modifiers.asm` | as the table | data | correct |
-| Solar Beam halved in rain and snow | `WeatherMoveModifiers` | halved | data | untested; see N2 |
+| Solar Beam halved in rain, snow and sandstorm | `WeatherMoveModifiers` | halved | N2 | correct (`test_weather_damage_factors`) |
 | Morning Sun / Moonlight / Synthesis heal | `BattleCommand_WeatherBasedHeal` | 1/2; 2/3 in sun; 1/3 in other weather | code | untested; see N1 |
 | Choice lock: Encore's bit with count 255, no countdown, ends when the move has no PP, when the item goes (Knock Off, Thief, Trick) or on a switch | `DoTurn_PayForMove`, `HandleEncore`, `knock_off.asm`, `thief.asm`, `trick.asm` | locked to the first move | code | untested (Battle Info: E1) |
 | Encore lasts 3-6 turns | `encore.asm` | | code | untested |
@@ -139,48 +139,25 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 
 ## Needs decision
 
-- N1: Morning Sun, Moonlight and Synthesis heal 1/3 in rain, sandstorm and snow; the comment at
-  `effect_commands.asm:6703` says "/2 in rain/sandstorm" (the main games: 1/4). Recommendation: keep 1/3, fix the comment.
-- N2: Solar Beam is halved in rain and snow, not in a sandstorm (the main games halve it in all three).
-  Recommendation: add sandstorm to `WeatherMoveModifiers` (and the AI's copy) if the main-game rule is wanted.
-- N3: Knock Off, Thief (the enemy's) and Trick change the player's party item for good: a Leftovers knocked off is gone
-  after the battle (Thief's comment says that's meant; the main games give a knocked-off item back since Gen 5).
-  Recommendation: keep (Gen 2 style), say so in the descriptions.
+None open. Decided 2026-12-25 (the user's answers), all done:
 
-- N4: `WinTrainerBattle` (`core.asm:1796-1802`) means to heal the party after a won Can-Lose, Inverse or Trick Room
-  battle, but the checks can never reach `.do_heal` (only Can-Lose passes the first, and it fails the last). No effect
-  today: the Grand Gauntlet and Battle Plaza scripts heal, and Battle Tower wins leave earlier. Recommendation: delete the
-  dead checks (or fix them to `jr z, .do_heal` for each type).
-
-- N5: a bound mon that makes a Substitute stops its bind count (`core3.asm` `HandleWrap` returns before `dec [hl]`), so it
-  stays unable to switch for as long as the Substitute stands; Magic Guard keeps the count going. Same as Gen 2.
-  Recommendation: count down behind a Substitute too (no damage).
-
-- N6: the move menu answers a Taunted status move with "The move is disabled!" (no Taunt text). Recommendation: add a
-  Taunt line if there's room.
-- N7: Assault Vest doesn't block status moves in the move menu (Taunt does): the move is picked and fails in the turn
-  (both sides alike). Recommendation: keep (the turn's message explains it), or block it in the menu like Taunt.
-
-- N8 (not a battle rule): `PlayBattleMusic` plays the champion theme only for `RIVAL2_2_CHIKORITA` (`jr z` after the
-  `cp`): the Indigo Plateau rival with Cyndaquil or Totodile gets the plain rival theme (Crystal: all three).
-  Recommendation: `jr .done`, unless meant. Done as E24 (6cbc5cc064) before this was noticed: revert if the Chikorita-only theme was meant.
-- N10: the inverse type chart (`data/types/type_matchups.asm` `InverseTypeMatchups`) flips all 130 entries of the normal chart,
-  plus 3 that the normal chart does not have: Grass vs Ice, Ghost vs Steel and Dark vs Steel are super effective in an inverse
-  battle though they are neutral normally (Ghost/Dark vs Steel look like Gen 2 leftovers). Recommendation: drop the 3, so the
-  inverse chart is exactly the normal one flipped (and add a test comparing the two matrices).
-- N11: Grip Claw's description says trapping moves "last 7 turns"; it sets a count of 7, which by the count Wrap's "2-5 turns"
-  uses (E4) is 6 hurting turns, freed on the 7th. Recommendation: set 8 if 7 hurting turns are meant, else say "6 turns".
-- N13: Metronome's exclusions (`metronome_exception_moves.asm`) leave out King's Shield, though Protect is in (and Transform, which only copies).
-  Recommendation: add King's Shield; leave Transform.
-- N12: Iron Fist's `PunchingMoves` (`boosting_abilities.asm`) leaves out DynamicPunch, though its name and the official games call it a punch.
-  Recommendation: add it (unless its sure confusion is meant to stay unboosted).
-- N9: trainers' automatic EVs (`read_trainer_party.asm` `.auto_evs`) go by the highest level among the mons read so far,
-  so they depend on the party's order: listed weakest first, each mon gets EVs for its own level; listed ace first,
-  all get the ace's. Recommendation: use the whole party's highest level (or each mon's own), whichever is meant.
-
-AI note (not engine): `IsEnemyTrapped` (`ai/switching.asm:485`) doesn't let Run Away free the enemy from a bind, though
-`TeleportUserTrapped` does (latent: check which mons have Run Away).
-
+- N1: weather heal stays 1/3 in rain, sandstorm and snow; the comment now says so (95243183aa).
+- N2: Solar Beam is halved in a sandstorm too (5171997868; the AI's damage reads the same table).
+- N3: items Knock Off, Thief and Trick move from or to the player's mons come back after the battle (233ac36042):
+  `RecordPlayerItemLent` (thief.asm) keeps each slot's first item in `wPartyItemsBefore` (WRAMX bank 2), `ReturnLentItems`
+  (core2.asm, from `ExitBattle`) puts it back. Used-up items stay used; what the player's Thief takes from a wild mon is kept.
+- N4: the dead heal checks in `WinTrainerBattle` are gone (0f380e4762).
+- N5: a bind counts down behind a Substitute, without damage (e138db1eea).
+- N6/N7: the move menu blocks status moves with an Assault Vest as with Taunt, each with its own message; with none left,
+  Struggle (7726b3d993).
+- N8: the Champion theme for every Indigo Plateau rival (E24, 6cbc5cc064) stays.
+- N9: trainers' automatic EVs go by each mon's own level (6fb3d1e515; every party in the data has one level, so no trainer changes today).
+- N10: the inverse chart is exactly the normal one flipped (369ad122b8, `test_inverse_chart_is_the_normal_one_flipped`).
+- N11: Grip Claw's traps hurt for 7 turns (count 8), as its description says; the AI's copy too (49345b7c24).
+- N12: Iron Fist boosts DynamicPunch (db9a7c8142).
+- N13: Metronome can't call King's Shield (43511ef390).
+- Run Away (the user's note): it frees a bound or Mean Looked mon when fleeing (both sides) and in the AI's switch checks
+  (`IsEnemyTrapped`, the sim's player-switch check) (63d6ca928e). The Run Away list is empty today.
 ## Skipped combinations
 
 - Damage factors: one attacker per category against Snorlax, the highest roll; Sniper, type-boosting items and the
