@@ -129,6 +129,7 @@ PokedexDataPointerTable:
 	dba GiblePokedexEntry
  	dba GabitePokedexEntry
  	dba GarchompPokedexEntry
+	dba TrapinchPokedexEntry
 	dba VibravaPokedexEntry
 	dba FlygonPokedexEntry
  	dba OnixPokedexEntry

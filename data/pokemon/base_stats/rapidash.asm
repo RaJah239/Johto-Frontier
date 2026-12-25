@@ -1,4 +1,4 @@
-	base_species RAPIDASH ; 138
+	base_species RAPIDASH ; 139
 
 	db  105, 140,  55,  95,  30,  55 ; 480 BST
 	evs   2,   3,   0,   2,   0,   0

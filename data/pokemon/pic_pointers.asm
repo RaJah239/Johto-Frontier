@@ -266,6 +266,8 @@ PokemonPicPointers::
  	dba GabiteBackpic
  	dba GarchompFrontpic
  	dba GarchompBackpic
+	dba TrapinchFrontpic
+	dba TrapinchBackpic
 	dba VibravaFrontpic
 	dba VibravaBackpic
 	dba FlygonFrontpic

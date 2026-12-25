@@ -1,4 +1,4 @@
-	base_species DODUO ; 135
+	base_species DODUO ; 136
 
 	;   hp  atk  def  spd  sat  sdf
 	db  45,  75,  40,  85,  35,  35 ; 315 BST

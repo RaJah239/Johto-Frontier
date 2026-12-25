@@ -1313,3 +1313,7 @@ Follower_flygon:: INCBIN "gfx/followers/flygon_masked.2bpp.lz"
 SECTION "Follower vibrava", ROMX
 Follower_vibrava:: INCBIN "gfx/followers/vibrava_masked.2bpp.lz"
 
+
+SECTION "Follower trapinch", ROMX
+Follower_trapinch:: INCBIN "gfx/followers/trapinch_masked.2bpp.lz"
+

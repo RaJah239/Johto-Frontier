@@ -128,6 +128,7 @@ FollowerGraphics:
 	dba Follower_gible
 	dba Follower_gabite
 	dba Follower_garchomp
+	dba Follower_trapinch
 	dba Follower_vibrava
 	dba Follower_flygon
 	dba Follower_onix

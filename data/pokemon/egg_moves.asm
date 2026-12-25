@@ -514,3 +514,12 @@ WailmerEggMoves:
 	dw AQUA_RING
 	dw ZEN_HEADBUTT
 	dw -1 ; end
+
+TrapinchEggMoves:
+	dw EARTH_POWER
+	dw FLAIL
+	dw FOCUS_ENERGY
+	dw GUST
+	dw MUD_SHOT
+	dw QUICK_ATTACK
+	dw -1 ; end

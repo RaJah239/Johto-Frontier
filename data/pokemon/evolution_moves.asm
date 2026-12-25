@@ -128,6 +128,7 @@ EvolutionMoves::
    dw NO_MOVE      ; GIBLE
    dw NO_MOVE      ; GABITE
    dw NO_MOVE      ; GARCHOMP
+   dw NO_MOVE      ; TRAPINCH
    dw NO_MOVE      ; VIBRAVA
    dw NO_MOVE      ; FLYGON
    dw NO_MOVE      ; ONIX

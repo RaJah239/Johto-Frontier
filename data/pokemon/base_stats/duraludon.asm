@@ -1,4 +1,4 @@
-	base_species DURALUDON ; 356
+	base_species DURALUDON ; 357
 
 	db  70,  95, 115,  85, 120,  50 ; 535 BST
 	evs  1,   2,   2,   1,   3,   0

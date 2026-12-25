@@ -1389,3 +1389,8 @@ SECTION "Pics Vibrava", ROMX
 VibravaFrontpic:INCBIN "gfx/pokemon/vibrava/front.animated.2bpp.lz"
 VibravaBackpic:       INCBIN "gfx/pokemon/vibrava/back.2bpp.lz"
 
+
+SECTION "Pics Trapinch", ROMX
+TrapinchFrontpic:INCBIN "gfx/pokemon/trapinch/front.animated.2bpp.lz"
+TrapinchBackpic:      INCBIN "gfx/pokemon/trapinch/back.2bpp.lz"
+

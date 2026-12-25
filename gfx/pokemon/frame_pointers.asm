@@ -128,6 +128,7 @@ FramesPointers:
 	dw GibleFrames
 	dw GabiteFrames
 	dw GarchompFrames
+	dw TrapinchFrames
 	dw VibravaFrames
 	dw FlygonFrames
 	dw OnixFrames

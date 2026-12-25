@@ -128,6 +128,7 @@ BitmasksPointers:
 	dw GibleBitmasks
 	dw GabiteBitmasks
 	dw GarchompBitmasks
+	dw TrapinchBitmasks
 	dw VibravaBitmasks
 	dw FlygonBitmasks
 	dw OnixBitmasks

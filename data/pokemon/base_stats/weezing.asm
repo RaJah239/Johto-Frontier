@@ -1,4 +1,4 @@
-	base_species WEEZING ; 193
+	base_species WEEZING ; 194
 
 	db  100,  95, 120,  60,  60,  70 ; 505 BST
 	evs   2,   2,   3,   1,   1,   1

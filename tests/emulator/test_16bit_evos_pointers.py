@@ -101,6 +101,7 @@ PORTED_EVOLUTIONS = [
     ("CROAGUNK", "TOXICROAK"),
     ("WAILMER", "WAILORD"),
     ("VIBRAVA", "FLYGON"),
+    ("TRAPINCH", "VIBRAVA"),
 ]
 
 

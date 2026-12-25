@@ -1,4 +1,4 @@
-	base_species TORCHIC ; 205
+	base_species TORCHIC ; 206
 
 	db  45,  60,  40,  45,  70,  50 ; 310 BST
 	evs 0,  0,  0,  0,  1,  0

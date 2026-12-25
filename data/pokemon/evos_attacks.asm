@@ -2475,3 +2475,22 @@ VibravaEvosAttacks:
 	learnset 44, SANDSTORM
 	learnset 49, HYPER_BEAM
 	db 0 ; no more level-up moves
+
+TrapinchEvosAttacks:
+	evo EVOLVE_LEVEL, 35, VIBRAVA
+	db 0 ; no more evolutions
+	learnset 1, BITE
+	learnset 1, FEINT_ATTACK
+	learnset 5, MUD_SLAP
+	learnset 8, BULLDOZE
+	learnset 12, SAND_TOMB
+	learnset 15, ROCK_SLIDE
+	learnset 19, DIG
+	learnset 22, CRUNCH
+	learnset 26, EARTH_POWER
+	learnset 29, FLAIL
+	learnset 33, EARTHQUAKE
+	learnset 36, SUPERPOWER
+	learnset 40, SANDSTORM
+	learnset 43, HYPER_BEAM
+	db 0 ; no more level-up moves
