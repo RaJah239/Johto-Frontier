@@ -1460,3 +1460,28 @@ def test_hud_float_icon_follows_transform(lab, side, into):
     x, y = (18, 8) if side == PLAYER else (9, 1)
     tile = g.read_raw("wTilemap", 20 * 18)[y * 20 + x]
     assert (tile == 0x72) == (into == "levitating"), hex(tile)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case, user_dvs, target_dvs, oblivious, falls", [
+    ("opposite genders", 0xFF, 0x00, False, True), ("both male", 0xFF, 0xFF, False, False),
+    ("both female", 0x00, 0x00, False, False), ("Oblivious target", 0xFF, 0x00, True, False)])
+def test_attract(lab, side, case, user_dvs, target_dvs, oblivious, falls):
+    """'Makes the opposite gender infatuated.': genders from the DVs (Snorlax: female with an Attack DV under 2);
+    not the same gender; Oblivious can't be infatuated."""
+    lab.silence()
+    g = lab.game
+    lab.setup([mon("SNORLAX", "ATTRACT")], [mon("SNORLAX", "ATTRACT")])
+    if oblivious:
+        lab.ability("ObliviousPokemon", "SNORLAX")
+    player_dvs, enemy_dvs = (user_dvs, target_dvs) if side == PLAYER else (target_dvs, user_dvs)
+    g.write_raw("wPartyMon1DVs", bytes([player_dvs, player_dvs]))
+    g.write_raw("wBattleMonDVs", bytes([player_dvs, player_dvs]))
+    g.write_raw("wEnemyMonDVs", bytes([enemy_dvs, enemy_dvs]))
+    us, them = ("Player", "Enemy")[side], ("Enemy", "Player")[side]
+    g.write_raw(f"w{us}SubStatus4", bytes([bit("SUBSTATUS_X_ACCURACY")]))
+    g.write_raw(f"w{them}SubStatus1", b"\0")
+    from harness import MOVES
+    g.write(("wCurPlayerMove", "wCurEnemyMove")[side], [MOVES["ATTRACT"]])
+    lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
+    assert bool(g.read_raw(f"w{them}SubStatus1")[0] & bit("SUBSTATUS_IN_LOVE")) == falls
