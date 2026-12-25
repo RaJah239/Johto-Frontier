@@ -1357,3 +1357,7 @@ Follower_clauncher:: INCBIN "gfx/followers/clauncher_masked.2bpp.lz"
 SECTION "Follower crabrawler", ROMX
 Follower_crabrawler:: INCBIN "gfx/followers/crabrawler_masked.2bpp.lz"
 
+
+SECTION "Follower grotle", ROMX
+Follower_grotle:: INCBIN "gfx/followers/grotle_masked.2bpp.lz"
+

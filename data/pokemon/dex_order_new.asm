@@ -292,6 +292,7 @@ NewPokedexOrder:
 	dw DONDOZO
 	dw CYCLIZAR
 	dw SKARMORY
+	dw GROTLE
 	dw TORTERRA
 	dw LITWICK
 	dw LAMPENT

@@ -1,4 +1,4 @@
-	base_species MELMETAL ; 373
+	base_species MELMETAL ; 374
 
 	;   hp  atk  def  spd  sat  sdf ; 600 BST
 	db 135, 143, 143,  34,  80,  65

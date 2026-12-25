@@ -1,4 +1,4 @@
-	base_species BAGON ; 345
+	base_species BAGON ; 346
 
 	db  45,  75,  60,  50,  40,  30 ; 300 BST
 	evs 0,  1,  0,  0,  0,  0

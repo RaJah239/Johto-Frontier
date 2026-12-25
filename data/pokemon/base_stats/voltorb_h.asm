@@ -1,4 +1,4 @@
-	base_species VOLTORB_H ; 301
+	base_species VOLTORB_H ; 302
 	;BST: 330
 	db  40,  30,  50, 100,  55,  55 ; 330 BST
 	evs 0,  0,  0,  1,  0,  0

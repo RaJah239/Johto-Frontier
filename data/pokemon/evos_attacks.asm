@@ -2625,3 +2625,17 @@ CrabrawlerEvosAttacks:
 	learnset 37, DYNAMICPUNCH
 	learnset 42, CLOSE_COMBAT
 	db 0 ; no more level-up moves
+
+GrotleEvosAttacks:
+	evo EVOLVE_LEVEL, 32, TORTERRA
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 9, ABSORB
+	learnset 13, RAZOR_LEAF
+	learnset 17, CURSE
+	learnset 21, BITE
+	learnset 27, MEGA_DRAIN
+	learnset 32, LEECH_SEED
+	learnset 42, CRUNCH
+	learnset 47, GIGA_DRAIN
+	db 0 ; no more level-up moves

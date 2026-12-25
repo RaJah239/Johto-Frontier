@@ -144,6 +144,7 @@ AlphabeticalPokedexOrder:
 	dw GRANBULL
 	dw GRAVELER_A
 	dw GRIMER
+	dw GROTLE
 	dw GROUDON
 	dw GROVYLE
 	dw GROWLITHE_H

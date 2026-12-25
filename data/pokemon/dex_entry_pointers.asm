@@ -291,6 +291,7 @@ PokedexDataPointerTable:
  	dba DondozoPokedexEntry
  	dba CyclizarPokedexEntry
  	dba SkarmoryPokedexEntry
+	dba GrotlePokedexEntry
  	dba TorterraPokedexEntry
 	dba LitwickPokedexEntry
 	dba LampentPokedexEntry

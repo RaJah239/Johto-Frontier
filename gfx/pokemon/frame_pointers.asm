@@ -290,6 +290,7 @@ FramesPointers:
 	dw DondozoFrames
 	dw CyclizarFrames
 	dw SkarmoryFrames
+	dw GrotleFrames
 	dw TorterraFrames
 	dw LitwickFrames
 	dw LampentFrames

@@ -1444,3 +1444,8 @@ SECTION "Pics Crabrawler", ROMX
 CrabrawlerFrontpic:INCBIN "gfx/pokemon/crabrawler/front.animated.2bpp.lz"
 CrabrawlerBackpic:    INCBIN "gfx/pokemon/crabrawler/back.2bpp.lz"
 
+
+SECTION "Pics Grotle", ROMX
+GrotleFrontpic:INCBIN "gfx/pokemon/grotle/front.animated.2bpp.lz"
+GrotleBackpic:        INCBIN "gfx/pokemon/grotle/back.2bpp.lz"
+

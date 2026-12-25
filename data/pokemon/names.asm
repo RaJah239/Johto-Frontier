@@ -294,6 +294,7 @@ PokemonNames::
 	db "Dondozo@@@"
 	db "Cyclizar@@"
 	db "Skarmory@@"
+	db "GROTLE@@@@"
 	db "Torterra@@"
 	db "Litwick@@@"
 	db "Lampent@@@"
