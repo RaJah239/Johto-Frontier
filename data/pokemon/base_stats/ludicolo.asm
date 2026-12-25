@@ -1,4 +1,4 @@
-	base_species LUDICOLO ; 76
+	base_species LUDICOLO ; 77
 
 	db  80,  70,  70,  70,  90, 100 ; 480 BST
 	evs 0, 0, 0, 0, 0, 3

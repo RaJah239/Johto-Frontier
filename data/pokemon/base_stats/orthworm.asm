@@ -1,4 +1,4 @@
-	base_species ORTHWORM ; 79
+	base_species ORTHWORM ; 80
 
 	db  70,  85, 145,  75,  60,  65 ; 500 BST
 	evs 0, 0, 2, 0, 0, 0

@@ -1,4 +1,4 @@
-	base_species SOLOSIS ; 85
+	base_species SOLOSIS ; 86
 
 	db  45,  30,  40,  20, 105,  50 ; 290 BST
 	evs 0, 0, 0, 0, 1, 0

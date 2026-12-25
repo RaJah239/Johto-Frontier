@@ -1,4 +1,4 @@
-	base_species VULPIX ; 172
+	base_species VULPIX ; 173
 
 	;   hp  atk  def  spd  sat  sdf ; 299 BST
 	db  38,  41,  40,  65,  50,  65

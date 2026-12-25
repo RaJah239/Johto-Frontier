@@ -1,4 +1,4 @@
-	base_species MAGMORTAR ; 186
+	base_species MAGMORTAR ; 187
 
 	;   hp  atk  def  spd  sat  sdf ; 540 BST
 	db  75,  95,  67,  83, 125,  95

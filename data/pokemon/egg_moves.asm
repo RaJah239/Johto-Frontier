@@ -468,3 +468,12 @@ ElectrikeEggMoves:
 	dw ICE_FANG
 	dw THUNDER_FANG
 	dw -1 ; end
+
+ShinxEggMoves:
+	dw FIRE_FANG
+	dw HOWL
+	dw ICE_FANG
+	dw NIGHT_SLASH
+	dw QUICK_ATTACK
+	dw THUNDER_FANG
+	dw -1 ; end

@@ -66,6 +66,7 @@ EvosAttacksPointers::
 	dw AmpharosEvosAttacks
 	dw ElectrikeEvosAttacks
 	dw ManectricEvosAttacks
+	dw ShinxEvosAttacks
 	dw LuxioEvosAttacks
 	dw LuxrayEvosAttacks
 	dw AzurillEvosAttacks

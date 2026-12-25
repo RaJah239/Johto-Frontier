@@ -1,4 +1,4 @@
-	base_species VULPIX_A ; 174
+	base_species VULPIX_A ; 175
 	;BST: 360
 	db  48,  41,  65,  71,  70,  65 ; 360 BST
 	evs 0,  0,  0,  1,  0,  0

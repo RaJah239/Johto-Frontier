@@ -94,6 +94,7 @@ PORTED_EVOLUTIONS = [
     ("HELIOPTILE", "HELIOLISK"),
     ("ELECTRIKE", "MANECTRIC"),
     ("LUXIO", "LUXRAY"),
+    ("SHINX", "LUXIO"),
 ]
 
 

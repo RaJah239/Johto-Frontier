@@ -1,4 +1,4 @@
-	base_species ROGGENROLA ; 230
+	base_species ROGGENROLA ; 231
 
 	db  55,  75,  85,  15,  25,  25 ; 280 BST
 	evs 0, 0, 1, 0, 0, 0

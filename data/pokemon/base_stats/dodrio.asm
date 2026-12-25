@@ -1,4 +1,4 @@
-	base_species DODRIO ; 124
+	base_species DODRIO ; 125
 
 	;   hp  atk  def  spd  sat  sdf
 	db  80, 120,  77, 118,  50,  60 ; 505 BST

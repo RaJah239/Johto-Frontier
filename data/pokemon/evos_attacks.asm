@@ -2285,3 +2285,20 @@ LuxioEvosAttacks:
 	learnset 43, CRUNCH
 	learnset 48, DISCHARGE
 	db 0 ; no more level-up moves
+
+ShinxEvosAttacks:
+	evo EVOLVE_LEVEL, 15, LUXIO
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, LEER
+	learnset 5, THUNDERSHOCK
+	learnset 13, BITE
+	learnset 17, SPARK
+	learnset 21, ROAR
+	learnset 25, THUNDER_FANG
+	learnset 29, SCARY_FACE
+	learnset 33, THUNDER_WAVE
+	learnset 37, CRUNCH
+	learnset 41, DISCHARGE
+	learnset 45, SWAGGER
+	db 0 ; no more level-up moves

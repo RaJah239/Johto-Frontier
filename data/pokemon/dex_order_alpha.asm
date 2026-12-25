@@ -296,6 +296,7 @@ AlphabeticalPokedexOrder:
 	dw SHELGON
 	dw SHELLDER
 	dw SHELMET
+	dw SHINX
 	dw SHROOMISH
 	dw SHUCKLE
 	dw SILCOON

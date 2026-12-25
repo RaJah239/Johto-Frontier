@@ -76,6 +76,7 @@ MiniIconPointers:
 	mini_gfx AmpharosMini
 	mini_gfx ElectrikeMini
 	mini_gfx ManectricMini
+	mini_gfx ShinxIcon
 	mini_gfx LuxioIcon
 	mini_gfx LuxrayIcon
 	mini_gfx AzurillIcon
@@ -460,6 +461,7 @@ MiniMaskPointers:
 	mini_gfx AmpharosMiniMask
 	mini_gfx ElectrikeMiniMask
 	mini_gfx ManectricMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

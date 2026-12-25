@@ -1,4 +1,4 @@
-	base_species POLITOED ; 73
+	base_species POLITOED ; 74
 
 	;   hp  atk  def  spd  sat  sdf ; 500 BST
 	db  90,  75,  75,  70,  90, 100

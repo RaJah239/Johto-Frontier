@@ -65,6 +65,7 @@ PokedexDataPointerTable:
  	dba AmpharosPokedexEntry
 	dba ElectrikePokedexEntry
 	dba ManectricPokedexEntry
+	dba ShinxPokedexEntry
 	dba LuxioPokedexEntry
 	dba LuxrayPokedexEntry
 	dba AzurillPokedexEntry

@@ -1,4 +1,4 @@
-	base_species LUXRAY ; 66
+	base_species LUXRAY ; 67
 
 	db  80, 120,  79,  70,  95,  79 ; 523 BST
 	evs 0, 3, 0, 0, 0, 0

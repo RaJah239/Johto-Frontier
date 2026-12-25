@@ -1,4 +1,4 @@
-	base_species DUOSION ; 89
+	base_species DUOSION ; 90
 
 	;   hp  atk  def  spd  sat  sdf ; 370 BST
 	db  65,  40,  50,  30, 125,  60

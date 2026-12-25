@@ -1,4 +1,4 @@
-	base_species SKORUPI ; 101
+	base_species SKORUPI ; 102
 
 	db  40,  50,  90,  65,  30,  55 ; 330 BST
 	evs  0,   0,   2,   1,   0,   0

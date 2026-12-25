@@ -1,4 +1,4 @@
-	base_species LUXIO ; 65
+	base_species LUXIO ; 66
 
 	db  60,  85,  49,  60,  60,  49 ; 363 BST
 	evs 0, 2, 0, 0, 0, 0

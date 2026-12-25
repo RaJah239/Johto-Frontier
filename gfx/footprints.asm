@@ -74,6 +74,7 @@ Footprints:
  INCBIN "gfx/footprints/ampharos.1bpp"
  INCBIN "gfx/footprints/electrike.1bpp" ; ELECTRIKE
  INCBIN "gfx/footprints/manectric.1bpp" ; MANECTRIC
+ INCBIN "gfx/footprints/shinx.1bpp" ; SHINX
  INCBIN "gfx/footprints/luxio.1bpp" ; LUXIO
  INCBIN "gfx/footprints/luxray.1bpp" ; LUXRAY
  INCBIN "gfx/footprints/azurill.1bpp" ; AZURILL

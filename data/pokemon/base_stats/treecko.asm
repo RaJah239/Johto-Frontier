@@ -1,4 +1,4 @@
-	base_species TREECKO ; 248
+	base_species TREECKO ; 249
 
 	db  40,  45,  35,  70,  65,  55 ; 310 BST
 	evs 0,  0,  0,  1,  0,  0
