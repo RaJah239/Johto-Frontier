@@ -1266,7 +1266,7 @@ def test_rival_at_indigo_plateau_gets_the_champion_theme(lab, trainer_id, music)
 
 
 @pytest.mark.parametrize("side", [PLAYER, ENEMY])
-@pytest.mark.parametrize("berry, heal", [("BERRY", lambda m: 10), ("GOLD_BERRY", lambda m: m // 3),
+@pytest.mark.parametrize("berry, heal", [("BERRY", lambda m: 10), ("BERRY_JUICE", lambda m: 20), ("GOLD_BERRY", lambda m: m // 3),
                                          ("SILVER_BERRY", lambda m: m // 4)])
 @pytest.mark.parametrize("share", [0.4, 0.8])
 def test_healing_berries(lab, side, berry, heal, share):

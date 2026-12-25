@@ -16,7 +16,7 @@ F1-F77 and decisions D1-D12 are not repeated here.
 Last full suite: 3404 passed (2026-12-25, after E18, E19, E22).
 
 1. Move effects with no test yet: Attract (read, no finding; genders come from DVs).
-2. Pairs done for the abilities mons have (Substitute, Protect, Transform, Mold Breaker, Trick Room with Quick Claw). Send-out order done for a switch (`SpikesDamage`); a replacement after a faint and Baton Pass call the same routine. Entry abilities with mons done. Next: the Coverage rows still partly read (see Coverage). Switching, Baton Pass and double faints done. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
+2. Pairs done for the abilities mons have (Substitute, Protect, Transform, Mold Breaker, Trick Room with Quick Claw). Send-out order done for a switch (`SpikesDamage`); a replacement after a faint and Baton Pass call the same routine. Entry abilities with mons done. Held items: every one in a battle has a test now (Amulet Coin is prize money, out of scope). Next: the Coverage rows still partly read (`data/types`, display files, `send_out_popup.asm`). Switching, Baton Pass and double faints done. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
 3. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
@@ -94,7 +94,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Intimidate (Salamence) -1 foe's Attack; Download (Porygons) +1 Attack or Sp.Atk against the weaker defense; Seedfall (Cradily) seeds a non-Grass foe | `entry_abilities.asm` | | list comments | correct (`test_entry_abilities`) |
 | Swift Swim (Omastar) x2 Speed in rain; Hydration (Vaporeon) cures status at the end of a rainy turn | `move_order.asm`, `TurnEndAbilities` | | list comments | correct (`test_swift_swim_and_hydration`) |
 | Metronome: a random move (not its exclusions or the user's own), which runs; Metronome's PP down 1 | `metronome.asm` | | description, list comment | correct (`test_metronome_uses_the_random_move`); King's Shield: N13 |
-| Berry 10 HP, Gold Berry 1/3, Silver Berry 1/4 at half HP or less, used up | `HandleHealingItems` | | descriptions | correct (`test_healing_berries`) |
+| Berry 10 HP, Berry Juice 20, Gold Berry 1/3, Silver Berry 1/4 at half HP or less, used up | `HandleHealingItems` | | descriptions | correct (`test_healing_berries`) |
 | Attract | `attract.asm` | opposite genders (by DVs), not Oblivious | description | read, no finding; untested (genders come from DVs the lab doesn't set) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
