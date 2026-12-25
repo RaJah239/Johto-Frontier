@@ -1489,3 +1489,8 @@ SECTION "Pics Loudred", ROMX
 LoudredFrontpic:INCBIN "gfx/pokemon/loudred/front.animated.2bpp.lz"
 LoudredBackpic:       INCBIN "gfx/pokemon/loudred/back.2bpp.lz"
 
+
+SECTION "Pics Whismur", ROMX
+WhismurFrontpic:INCBIN "gfx/pokemon/whismur/front.animated.2bpp.lz"
+WhismurBackpic:       INCBIN "gfx/pokemon/whismur/back.2bpp.lz"
+

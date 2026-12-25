@@ -402,6 +402,7 @@ AlphabeticalPokedexOrder:
 	dw WEEZING
 	dw WHIMSICOTT
 	dw WHIRLIPEDE
+	dw WHISMUR
 	dw WOOPER
 	dw WURMPLE
 	dw XATU

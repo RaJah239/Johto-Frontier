@@ -340,6 +340,7 @@ FollowerGraphics:
 	dba Follower_popplio
 	dba Follower_brionne
 	dba Follower_primarina
+	dba Follower_whismur
 	dba Follower_loudred
 	dba Follower_exploud
 	dba Follower_munchlax

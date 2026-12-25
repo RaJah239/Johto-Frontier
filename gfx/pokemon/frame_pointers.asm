@@ -340,6 +340,7 @@ FramesPointers:
 	dw PopplioFrames
 	dw BrionneFrames
 	dw PrimarinaFrames
+	dw WhismurFrames
 	dw LoudredFrames
 	dw ExploudFrames
 	dw MunchlaxFrames

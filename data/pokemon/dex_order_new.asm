@@ -342,6 +342,7 @@ NewPokedexOrder:
 	dw POPPLIO
 	dw BRIONNE
 	dw PRIMARINA
+	dw WHISMUR
 	dw LOUDRED
 	dw EXPLOUD
 	dw MUNCHLAX

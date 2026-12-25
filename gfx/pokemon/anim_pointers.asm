@@ -340,6 +340,7 @@ AnimationPointers:
 	dw PopplioAnimation
 	dw BrionneAnimation
 	dw PrimarinaAnimation
+	dw WhismurAnimation
 	dw LoudredAnimation
 	dw ExploudAnimation
 	dw MunchlaxAnimation

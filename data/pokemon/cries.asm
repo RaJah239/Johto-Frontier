@@ -346,6 +346,7 @@ PokemonCries::
 	mon_cry CRY_SEEL,  -100,   320 ; POPPLIO
 	mon_cry CRY_SEEL,  -100,   320 ; BRIONNE
 	mon_cry CRY_SEEL,        -100,   320 ; PRIMARINA
+	mon_cry CRY_TOGETIC,  $00b,  $04a ; WHISMUR
 	mon_cry CRY_SLOWKING,  $8df,  $10a ; LOUDRED
 	mon_cry CRY_LAPRAS,       100,   360 ; EXPLOUD
 	mon_cry CRY_GRIMER,  $055,  $081 ; MUNCHLAX

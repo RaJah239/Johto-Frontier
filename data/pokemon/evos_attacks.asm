@@ -2748,3 +2748,16 @@ LoudredEvosAttacks:
 	learnset 35, REST
 	learnset 40, SLEEP_TALK
 	db 0 ; no more level-up moves
+
+WhismurEvosAttacks:
+	evo EVOLVE_LEVEL, 20, LOUDRED
+	db 0 ; no more evolutions
+	learnset 8, ASTONISH
+	learnset 12, HOWL
+	learnset 16, SCREECH
+	learnset 20, SUPERSONIC
+	learnset 24, STOMP
+	learnset 28, ROAR
+	learnset 32, REST
+	learnset 36, SLEEP_TALK
+	db 0 ; no more level-up moves

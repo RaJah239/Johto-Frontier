@@ -1,4 +1,4 @@
-	base_species DARKRAI ; 381
+	base_species DARKRAI ; 382
 
 	db  70,  90,  90, 125, 135,  90 ; 600 BST
 	evs  1,   2,   2,   3,   3,   2

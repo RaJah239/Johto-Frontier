@@ -582,3 +582,8 @@ ChimcharEggMoves:
 	dw FAKE_OUT
 	dw FOCUS_ENERGY
 	dw -1 ; end
+
+WhismurEggMoves:
+	dw HAMMER_ARM
+	dw SMOKESCREEN
+	dw -1 ; end

@@ -352,6 +352,7 @@ MiniIconPointers:
 	mini_gfx PopplioIcon
 	mini_gfx BrionneIcon
 	mini_gfx PrimarinaIcon
+	mini_gfx WhismurIcon
 	mini_gfx LoudredIcon
 	mini_gfx ExploudIcon
 	mini_gfx MunchlaxIcon
@@ -759,6 +760,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx ChanseyMiniMask
 	mini_gfx BlisseyMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

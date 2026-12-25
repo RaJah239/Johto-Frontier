@@ -340,6 +340,7 @@ EvolutionMoves::
    dw NO_MOVE      ; POPPLIO
    dw NO_MOVE      ; BRIONNE
    dw NO_MOVE      ; PRIMARINA
+   dw NO_MOVE      ; WHISMUR
    dw NO_MOVE      ; LOUDRED
    dw NO_MOVE      ; EXPLOUD
    dw NO_MOVE      ; MUNCHLAX
