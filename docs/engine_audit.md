@@ -58,6 +58,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Bitter Berry / MiracleBerry cure confusion, then are used up | `UseConfusionHealingItem` | | descriptions | correct (`test_confusion_berries`) |
 | King's Rock: flinch when BattleRandom < 30 | `BattleCommand_HeldFlinch` | | description | correct (`test_kings_rock`) |
 | Focus Band: 1 HP left from a KO when its roll < 30 | `BattleCommand_ApplyDamage .focus_band` | | description | correct (`test_focus_band`) |
+| Stat-change effects (Kinesis, Mud-Slap, AncientPower, Steel Wing, Charm, Aurora Beam, Howl, Bulk Up, Leer, Screech, Metal Sound, Wood Bash): the stages each changes, on whom | effect scripts | | effect names, descriptions | correct (`test_stat_change_effects`) |
+| Secondary effects: Confusion, Blizzard, Flare Blitz / Volt Tackle / Wild Charge (and 1/3 recoil), Sacred Fire (and 1/2 drain), the fangs (status and flinch), Photon Blast | effect scripts | | descriptions | correct (`test_secondary_effects`) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
 | Reflect / Light Screen double the defense, by category; not on a crit; not the user's own | `PlayerAttackDamage`, `EnemyAttackDamage` | halve the hit | Gen 2 rule, code | correct |

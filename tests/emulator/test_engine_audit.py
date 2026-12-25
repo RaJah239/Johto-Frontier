@@ -505,3 +505,69 @@ def test_focus_band(lab, side, item, roll, left):
     lab.patch("BattleCommand_ApplyDamage.focus_band", bytes((0x3E, roll, 0x00)))  # its own BattleRandom call
     side_hit(lab, mon("MACHAMP", "TACKLE"), mon("SNORLAX", item=item, hp=0.02), side)
     assert lab.word(("wEnemyMonHP", "wBattleMonHP")[side]) == left
+
+
+# Move effects: what they change (real turns, both sides)
+
+STATS = ("Atk", "Def", "Spd", "SAtk", "SDef", "Acc", "Eva")  # wPlayerStatLevels order
+
+
+def stat_levels(lab, who):
+    return list(lab.game.read_raw(f"w{who}StatLevels", 7))
+
+
+def always_effect(lab):
+    """BattleCommand_EffectChance always succeeds (xor a / ld [wEffectFailed], a / ret)."""
+    at = lab.game.symbol("wEffectFailed")[1]
+    lab.patch("BattleCommand_EffectChance", bytes((0xAF, 0xEA, at & 0xFF, at >> 8, 0xC9)))
+
+
+# move: (user's changes, target's changes), from the effect names and the descriptions
+STAT_EFFECTS = {
+    "KINESIS": ({}, {"Acc": -1}), "MUD_SLAP": ({}, {"Acc": -1}),
+    "ANCIENTPOWER": ({"Atk": 1, "Def": 1, "Spd": 1, "SAtk": 1, "SDef": 1}, {}),
+    "STEEL_WING": ({"Atk": 1, "Def": 1}, {}), "CHARM": ({}, {"Atk": -2}), "AURORA_BEAM": ({}, {"Atk": -1}),
+    "HOWL": ({"Atk": 1}, {}), "BULK_UP": ({"Atk": 1, "Def": 1}, {}), "LEER": ({}, {"Def": -1}),
+    "SCREECH": ({}, {"Def": -2}), "METAL_SOUND": ({}, {"SDef": -2}), "WOOD_BASH": ({}, {"Def": -1}),
+}
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move", sorted(STAT_EFFECTS))
+def test_stat_change_effects(lab, side, move):
+    lab.silence()
+    always_effect(lab)
+    hit(lab, mon("MACHAMP", move), mon("SNORLAX", "TACKLE"), side, HIGHEST_ROLL, 0)
+    user, target = ("Player", "Enemy") if side == PLAYER else ("Enemy", "Player")
+    want_user, want_target = STAT_EFFECTS[move]
+    assert stat_levels(lab, user) == [7 + want_user.get(s, 0) for s in STATS]
+    assert stat_levels(lab, target) == [7 + want_target.get(s, 0) for s in STATS]
+
+
+# move: (target's status, target flinches/confused, user's HP change as a share of the damage), from the descriptions
+SECONDARY_EFFECTS = {
+    "CONFUSION": (None, "SUBSTATUS_CONFUSED", 0), "BLIZZARD": ("FRZ", None, 0),
+    "FLARE_BLITZ": ("BRN", None, -1 / 3), "VOLT_TACKLE": ("PAR", None, -1 / 3), "WILD_CHARGE": ("PAR", None, -1 / 3),
+    "SACRED_FIRE": ("BRN", None, 1 / 2),
+    "FIRE_FANG": ("BRN", "SUBSTATUS_FLINCHED", 0), "ICE_FANG": ("FRZ", "SUBSTATUS_FLINCHED", 0),
+    "THUNDER_FANG": ("PAR", "SUBSTATUS_FLINCHED", 0),
+    "PHOTON_BLAST": ("BRN", None, 0),  # paralysis, burn or frostbite by roll: 0xFF picks the burn
+}
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move", sorted(SECONDARY_EFFECTS))
+def test_secondary_effects(lab, side, move):
+    from battle_lab import battle_const
+    lab.silence()
+    always_effect(lab)
+    # the target moves after the attacker, so a flinch counts
+    damage = hit(lab, mon("MACHAMP", move, hp=0.5), mon("SNORLAX", "TACKLE"), side, HIGHEST_ROLL, 0,
+                 wEnemyGoesFirst=side)
+    user, target = ("wBattleMon", "wEnemyMon") if side == PLAYER else ("wEnemyMon", "wBattleMon")
+    status, substatus, share = SECONDARY_EFFECTS[move]
+    assert lab.game.read_raw(f"{target}Status")[0] == (1 << battle_const(status) if status else 0)
+    sub3 = lab.game.read_raw(("wEnemySubStatus3", "wPlayerSubStatus3")[side])[0]
+    assert sub3 & (bit("SUBSTATUS_CONFUSED") | bit("SUBSTATUS_FLINCHED")) == (bit(substatus) if substatus else 0)
+    change = lab.word(f"{user}HP") - lab.word(f"{user}MaxHP") // 2
+    assert damage > 0 and abs(change - int(damage * share)) <= 1, (damage, change)
