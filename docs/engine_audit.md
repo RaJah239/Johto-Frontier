@@ -49,6 +49,9 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | The same hit does the same damage whichever side uses it | `BattleCommand_DamageStats`, `DamageCalc`, `Stab`, `ApplyDamage` | equal | rule 3 | correct: the AI audit's 120 damage cases (types, abilities, items, weather, fixed-damage and conditional moves, burn, screens, stages), both rolls, with and without a crit (`test_damage_is_the_same_for_both_sides`) |
 | Critical hit 1.5x; Sniper 2.25x | `.CriticalMultiplier` | 1.5x after the +2, cap 999 | comment | correct for 1.5x; Sniper untested |
 | Life Orb 1.3x | `DamageCalc .life_orb` | 1.3x | description, comment | correct |
+| Expert Belt 1.2x on super / extremely effective only | `BattleCommand_Stab` Expert Belt block | 1.2x on SE, 1x neutral | description, comment | correct (`test_damage_factors`) |
+| Trap count 3-6, Grip Claw 7 | `BattleCommand_TrapTarget` | 2-5 hurting turns; Grip Claw: see N11 | description | correct (`test_trap_count_and_grip_claw`) |
+| Rocky Helmet hurts contact attackers; Protect Pads block it | `contact_recoil.asm` | no hurt with Pads or a non-contact move | descriptions | correct (`test_rocky_helmet_and_protect_pads`) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
 | Reflect / Light Screen double the defense, by category; not on a crit; not the user's own | `PlayerAttackDamage`, `EnemyAttackDamage` | halve the hit | Gen 2 rule, code | correct |
