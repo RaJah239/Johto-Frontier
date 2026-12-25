@@ -541,8 +541,13 @@ def base_name(repo, repo_key, src, slabel):
 
 # ---- cries --------------------------------------------------------------------------
 
+LEGACY_PITCHES = ["__", "C_", "C#", "D_", "D#", "E_", "F_", "F#", "G_", "G#", "A_", "A#", "B_"]
+
+
 def legacy_note(a, b):
-    return (0 if a == "__" else int(a, 0)) << 4 | (int(b, 0) - 1)
+    """The byte of a legacy `sound`/`noise` pitch (a name or number) and length."""
+    pitch = LEGACY_PITCHES.index(a) if a in LEGACY_PITCHES else int(a.replace("$", "0x"), 0)
+    return pitch << 4 | (int(b, 0) - 1)
 
 
 def convert_cry_line(line, rename):
