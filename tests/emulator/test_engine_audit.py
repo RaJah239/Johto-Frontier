@@ -1420,3 +1420,20 @@ def test_an_item_used_up_stays_used(lab):
     assert lab.game.read_raw("wPartyMon1Item")[0] == 0
     lab.run("ReturnLentItems", limit=20000)
     assert lab.game.read_raw("wPartyMon1Item")[0] == 0
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("item, pending, icon", [("RAIN_SHARD", True, False), ("RAIN_SHARD", False, True),
+                                                 ("LEFTOVERS", True, True)])
+def test_hud_hides_a_weather_shard_about_to_be_used(lab, side, item, pending, icon):
+    """The HUD's held-item icon: not for a weather shard its mon uses as it comes in (PrintPlayerHUD's comment;
+    E25: the foe's HUD alike)."""
+    lab.silence()
+    holder, other = mon("SNORLAX", "TACKLE", item=item), mon("MACHAMP", "TACKLE")
+    flag = (2, 3)[side]  # ENTRY_ITEM_PLAYER_F, ENTRY_ITEM_ENEMY_F
+    lab.setup(*(([holder], [other]) if side == PLAYER else ([other], [holder])),
+              wEntryAbilitiesPending=(1 << flag) if pending else 0)
+    lab.run("DrawPlayerHUD" if side == PLAYER else "DrawEnemyHUD", limit=200000)
+    x, y = (10, 8) if side == PLAYER else (1, 1)
+    tile = lab.game.read_raw("wTilemap", 20 * 18)[y * 20 + x]
+    assert (tile == 0x70) == icon, hex(tile)

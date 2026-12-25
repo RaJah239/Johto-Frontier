@@ -172,6 +172,21 @@ DrawEnemyHUDBorder:
 	cp NO_ITEM
 	ret z
 
+	; not a weather shard it's about to use as it comes in (as PrintPlayerHUD)
+	ld b, a
+	ld a, [wEntryAbilitiesPending]
+	bit ENTRY_ITEM_ENEMY_F, a
+	ld a, b
+	jr z, .draw_item
+	cp FROST_SHARD
+	ret z
+	cp RAIN_SHARD
+	ret z
+	cp SUN_SHARD
+	ret z
+	cp SAND_SHARD
+	ret z
+.draw_item
 	; Draw the held item icon
 	hlcoord 1, 1 ; coordinates of held item
 	ld [hl], $70 ; battle held item icon
