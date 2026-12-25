@@ -1,4 +1,4 @@
-	base_species CRABRAWLER ; 286
+	base_species CRABRAWLER ; 287
 
 	db  47,  82,  57,  63,  42,  47 ; 338 BST
 	evs 0, 1, 0, 0, 0, 0

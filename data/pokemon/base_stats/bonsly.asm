@@ -1,4 +1,4 @@
-	base_species BONSLY ; 196
+	base_species BONSLY ; 197
 
 	db  50,  80,  95,  10,  10,  45 ; 290 BST
 	evs 0, 0, 1, 0, 0, 0

@@ -1,4 +1,4 @@
-	base_species SLIGGOO ; 365
+	base_species SLIGGOO ; 366
 
 	db  68,  75,  53,  60,  83, 113 ; 452 BST
 	evs 0, 0, 0, 0, 0, 2

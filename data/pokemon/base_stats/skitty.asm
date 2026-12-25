@@ -1,4 +1,4 @@
-	base_species SKITTY ; 182
+	base_species SKITTY ; 183
 
 	db  50,  45,  45,  50,  35,  35 ; 260 BST
 	evs 0, 0, 0, 1, 0, 0

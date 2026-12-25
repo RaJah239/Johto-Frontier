@@ -184,6 +184,7 @@ MonMenuIconPals:
 	icon_pals GRAY,   BLUE   ; FERROSEED
 	icon_pals GRAY,   BLUE   ; FERROTHORN
 	icon_pals BLUE,   PURPLE ; HERACROSS
+	icon_pals BROWN,  BLUE   ; PINSIR
 	icon_pals GREEN,  BLUE   ; BUDEW
 	icon_pals PINK,   BLUE   ; ROSELIA
 	icon_pals PINK,   BLUE   ; ROSERADE

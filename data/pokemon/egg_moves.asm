@@ -599,3 +599,9 @@ AmauraEggMoves:
 	dw HAZE
 	dw MIRROR_COAT
 	dw -1 ; end
+
+PinsirEggMoves:
+	dw FURY_STRIKES
+	dw REVERSAL
+	dw FALSE_SWIPE
+	dw -1 ; end

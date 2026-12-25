@@ -175,6 +175,7 @@ EvosAttacksPointers::
 	dw FerroseedEvosAttacks
 	dw FerrothornEvosAttacks
 	dw HeracrossEvosAttacks
+	dw PinsirEvosAttacks
 	dw BudewEvosAttacks
 	dw RoseliaEvosAttacks
 	dw RoseradeEvosAttacks

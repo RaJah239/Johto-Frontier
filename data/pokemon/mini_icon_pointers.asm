@@ -185,6 +185,7 @@ MiniIconPointers:
 	mini_gfx FerroseedIcon
 	mini_gfx FerrothornIcon
 	mini_gfx HeracrossMini
+	mini_gfx PinsirMini
 	mini_gfx BudewIcon
 	mini_gfx RoseliaIcon
 	mini_gfx RoseradeIcon
@@ -606,6 +607,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx HeracrossMiniMask
+	mini_gfx PinsirMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

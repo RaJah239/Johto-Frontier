@@ -178,6 +178,7 @@ IconPointers:
 	dw FerroseedIcon
 	dw FerrothornIcon
 	dw HeracrossIcon
+	dw PinsirIcon
 	dw BudewIcon
 	dw RoseliaIcon
 	dw RoseradeIcon

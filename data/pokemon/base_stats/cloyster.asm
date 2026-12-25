@@ -1,4 +1,4 @@
-	base_species CLOYSTER ; 216
+	base_species CLOYSTER ; 217
 
 	;   hp  atk  def  spd  sat  sdf ; 525 BST
 	db  50,  95, 180,  70,  85,  45

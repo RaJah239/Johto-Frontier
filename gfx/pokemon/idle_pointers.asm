@@ -173,6 +173,7 @@ AnimationIdlePointers:
 	dw FerroseedAnimationIdle
 	dw FerrothornAnimationIdle
 	dw HeracrossAnimationIdle
+	dw PinsirAnimationIdle
 	dw BudewAnimationIdle
 	dw RoseliaAnimationIdle
 	dw RoseradeAnimationIdle

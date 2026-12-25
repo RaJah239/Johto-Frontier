@@ -1,4 +1,4 @@
-	base_species DELCATTY ; 183
+	base_species DELCATTY ; 184
 
 	db  70,  65,  65,  70,  55,  55 ; 380 BST
 	evs 1, 0, 0, 1, 0, 0

@@ -1514,3 +1514,8 @@ SECTION "Pics Amaura", ROMX
 AmauraFrontpic:INCBIN "gfx/pokemon/amaura/front.animated.2bpp.lz"
 AmauraBackpic:        INCBIN "gfx/pokemon/amaura/back.2bpp.lz"
 
+
+SECTION "Pics Pinsir", ROMX
+PinsirFrontpic:INCBIN "gfx/pokemon/pinsir/front.animated.2bpp.lz"
+PinsirBackpic:        INCBIN "gfx/pokemon/pinsir/back.2bpp.lz"
+

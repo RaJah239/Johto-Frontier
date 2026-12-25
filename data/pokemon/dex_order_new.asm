@@ -175,6 +175,7 @@ NewPokedexOrder:
 	dw FERROSEED
 	dw FERROTHORN
 	dw HERACROSS
+	dw PINSIR
 	dw BUDEW
 	dw ROSELIA
 	dw ROSERADE

@@ -1,4 +1,4 @@
-	base_species INCINEROAR ; 337
+	base_species INCINEROAR ; 338
 	;BST: 530
 	db  95, 115,  90,  60,  80,  90 ; 530 BST
 	evs 0,  3,  0,  0,  0,  0

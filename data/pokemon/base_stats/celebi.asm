@@ -1,4 +1,4 @@
-	base_species CELEBI ; 410
+	base_species CELEBI ; 411
 
 	db 100, 100, 100, 100, 100, 100 ; 600 BST
 	evs  2,   2,   2,   2,   2,   2

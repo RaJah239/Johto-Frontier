@@ -1,4 +1,4 @@
-	base_species LOUDRED ; 342
+	base_species LOUDRED ; 343
 
 	db  84,  71,  43,  48,  71,  43 ; 360 BST
 	evs 2, 0, 0, 0, 0, 0

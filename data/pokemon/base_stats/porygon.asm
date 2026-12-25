@@ -1,4 +1,4 @@
-	base_species PORYGON ; 371
+	base_species PORYGON ; 372
 
 	db  65,  60,  70,  40,  85,  75 ; 395 BST
 	evs  1,   1,   1,   0,   1,   1

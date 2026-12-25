@@ -1,4 +1,4 @@
-	base_species AMAURA ; 378
+	base_species AMAURA ; 379
 
 	db  77,  59,  50,  46,  67,  63 ; 362 BST
 	evs 1, 0, 0, 0, 0, 0

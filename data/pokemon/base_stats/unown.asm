@@ -1,4 +1,4 @@
-	base_species UNOWN ; 407
+	base_species UNOWN ; 408
 
 	db  72,  72,  72,  72,  72,  72 ; 432 BST
 	evs  1,   1,   1,   1,   1,   1

@@ -1,4 +1,4 @@
-	base_species SHUCKLE ; 232
+	base_species SHUCKLE ; 233
 
 	db  20,  10, 230,  05,  10, 230 ; 505 BST
 	evs  0,   0,   3,   0,   0,   3

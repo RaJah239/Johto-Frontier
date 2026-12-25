@@ -1,4 +1,4 @@
-	base_species CLAWITZER ; 246
+	base_species CLAWITZER ; 247
 
 	db  71,  73,  88,  59, 120,  89 ; 500 BST
 	evs 0, 0, 0, 0, 2, 0

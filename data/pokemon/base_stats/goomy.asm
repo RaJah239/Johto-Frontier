@@ -1,4 +1,4 @@
-	base_species GOOMY ; 364
+	base_species GOOMY ; 365
 
 	db  45,  50,  35,  40,  55,  75 ; 300 BST
 	evs 0, 0, 0, 0, 0, 1

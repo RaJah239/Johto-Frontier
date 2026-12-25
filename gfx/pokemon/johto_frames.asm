@@ -1,6 +1,6 @@
 JohtoFrames: ; used only for BANK(JohtoFrames)
 
-; 138 mons
+; 139 mons
 SlowpokeFrames:   INCLUDE "gfx/pokemon/slowpoke/frames.asm"
 SlowbroFrames:    INCLUDE "gfx/pokemon/slowbro/frames.asm"
 SlowkingFrames:   INCLUDE "gfx/pokemon/slowking/frames.asm"
@@ -31,6 +31,7 @@ AnnihilapeFrames: INCLUDE "gfx/pokemon/annihilape/frames.asm"
 FerroseedFrames:  INCLUDE "gfx/pokemon/ferroseed/frames.asm"
 FerrothornFrames: INCLUDE "gfx/pokemon/ferrothorn/frames.asm"
 HeracrossFrames:  INCLUDE "gfx/pokemon/heracross/frames.asm"
+PinsirFrames:     INCLUDE "gfx/pokemon/pinsir/frames.asm"
 BudewFrames:      INCLUDE "gfx/pokemon/budew/frames.asm"
 RoseliaFrames:    INCLUDE "gfx/pokemon/roselia/frames.asm"
 RoseradeFrames:   INCLUDE "gfx/pokemon/roserade/frames.asm"

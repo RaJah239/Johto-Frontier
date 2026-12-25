@@ -173,6 +173,7 @@ FramesPointers:
 	dw FerroseedFrames
 	dw FerrothornFrames
 	dw HeracrossFrames
+	dw PinsirFrames
 	dw BudewFrames
 	dw RoseliaFrames
 	dw RoseradeFrames

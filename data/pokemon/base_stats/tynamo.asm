@@ -1,4 +1,4 @@
-	base_species TYNAMO ; 229
+	base_species TYNAMO ; 230
 
 	db  35,  55,  40,  60,  45,  40 ; 275 BST
 	evs 0, 0, 0, 1, 0, 0

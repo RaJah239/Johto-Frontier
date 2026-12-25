@@ -1,4 +1,4 @@
-	base_species CLAUNCHER ; 245
+	base_species CLAUNCHER ; 246
 
 	db  50,  53,  62,  44,  58,  63 ; 330 BST
 	evs 0, 0, 0, 0, 1, 0

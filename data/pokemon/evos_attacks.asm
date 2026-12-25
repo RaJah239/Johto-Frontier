@@ -2830,3 +2830,19 @@ AmauraEvosAttacks:
 	learnset 44, HYPER_BEAM
 	learnset 47, BLIZZARD
 	db 0 ; no more level-up moves
+
+PinsirEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, FOCUS_ENERGY
+	learnset 1, TACKLE
+	learnset 4, WRAP
+	learnset 8, BUG_BITE
+	learnset 12, SEISMIC_TOSS
+	learnset 15, HARDEN
+	learnset 21, ROCK_THROW
+	learnset 28, X_SCISSOR
+	learnset 33, FEINT_ATTACK
+	learnset 38, FOCUS_BLAST
+	learnset 44, MEGAHORN
+	learnset 50, SWORDS_DANCE
+	db 0 ; no more level-up moves

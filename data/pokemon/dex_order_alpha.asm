@@ -271,6 +271,7 @@ AlphabeticalPokedexOrder:
 	dw PIDGEY
 	dw PIKACHU
 	dw PILOSWINE
+	dw PINSIR
 	dw PIPLUP
 	dw POLITOED
 	dw POLIWAG

@@ -1,4 +1,4 @@
-	base_species TURTWIG ; 291
+	base_species TURTWIG ; 292
 
 	db  55,  68,  64,  31,  45,  55 ; 318 BST
 	evs 0, 1, 0, 0, 0, 0

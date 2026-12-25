@@ -1,4 +1,4 @@
-	base_species WHISMUR ; 341
+	base_species WHISMUR ; 342
 
 	db  64,  51,  23,  28,  51,  23 ; 240 BST
 	evs 1, 0, 0, 0, 0, 0
