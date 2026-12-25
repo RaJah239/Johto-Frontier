@@ -214,6 +214,34 @@ def test_struggle_when_no_move_can_be_picked(lab, moves, taunt, disable, struggl
     assert bool(lab.game.gb.register_file.F & 0x80) == struggle  # z: use Struggle
 
 
+@pytest.mark.parametrize("case", ["active", "benched", "transformed"])
+def test_party_move_screen_swap_follows_into_battle(lab, case):
+    # In battle, PKMN > MOVES swaps the party mon's moves 1 and 2 (Toxic and Tackle): the mon that's out must follow,
+    # or the menu shows the old order and PP is paid from the other move (PP is paid by slot, wCurMoveNum).
+    from battle_lab import MOVES
+    moves = ("TOXIC", "TACKLE", "PROTECT")
+    lab.setup([mon("CHANSEY", *moves), mon("MACHAMP", "TACKLE", "KARATE_CHOP")], [mon("SNORLAX", "TACKLE")],
+              wCurPartyMon=1 if case == "benched" else 0, wCurBattleMon=0, wMenuCursorY=2,
+              wPlayerDisableCount=0x13, wCurMoveNum=0,
+              wPlayerSubStatus5=bit("SUBSTATUS_TRANSFORMED") if case == "transformed" else 0)
+    game = lab.game
+    game.write_raw("wSwappingMove", b"\1")  # (setup takes a name ending in Move as a move)
+    pp = bytes([10, 35, 10, 0])
+    game.write_raw("wBattleMonPP", pp)
+    game.write_raw("wPartyMon1PP", pp)
+    lab.silence()
+    lab.patch("MoveScreenLoop.swap_moves", b"\xc9")
+    lab.run("MoveScreenLoop.place_move")
+    swapped = case == "active"
+    first, second = (MOVES["TACKLE"], MOVES["TOXIC"]) if swapped else (MOVES["TOXIC"], MOVES["TACKLE"])
+    assert list(game.read("wBattleMonMoves", 3)) == [first, second, MOVES["PROTECT"]]
+    assert game.read_raw("wBattleMonPP", 4) == (bytes([35, 10, 10, 0]) if swapped else pp)
+    assert game.read_raw("wPlayerDisableCount")[0] == (0x23 if swapped else 0x13)  # Disable follows Toxic
+    assert game.read_raw("wCurMoveNum")[0] == (1 if swapped else 0)  # so does an Encore's slot
+    if case != "benched":
+        assert list(game.read("wPartyMon1Moves", 3)) == [MOVES["TACKLE"], MOVES["TOXIC"], MOVES["PROTECT"]]
+
+
 @pytest.mark.parametrize("group", DAMAGE_CASES)
 @pytest.mark.parametrize("crit", [0, 1])
 def test_damage_is_the_same_for_both_sides(lab, group, crit):

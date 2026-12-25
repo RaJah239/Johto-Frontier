@@ -5480,40 +5480,8 @@ MoveSelectionScreen:
 	ld a, [wSwappingMove]
 	and a
 	jr z, .start_swap
-	ld hl, wBattleMonMoves
-	call .swap_bytes
-	ld hl, wBattleMonPP
-	call .swap_bytes
-	ld hl, wPlayerDisableCount
-	ld a, [hl]
-	swap a
-	and $f
-	ld b, a
-	ld a, [wMenuCursorY]
-	cp b
-	jr nz, .not_swapping_disabled_move
-	ld a, [hl]
-	and $f
-	ld b, a
-	ld a, [wSwappingMove]
-	swap a
-	add b
-	ld [hl], a
-	jr .swap_moves_in_party_struct
+	call SwapBattleMonMoves
 
-.not_swapping_disabled_move
-	ld a, [wSwappingMove]
-	cp b
-	jr nz, .swap_moves_in_party_struct
-	ld a, [hl]
-	and $f
-	ld b, a
-	ld a, [wMenuCursorY]
-	swap a
-	add b
-	ld [hl], a
-
-.swap_moves_in_party_struct
 ; Fixes the COOLTRAINER glitch
 	ld a, [wPlayerSubStatus5]
 	bit SUBSTATUS_TRANSFORMED, a
@@ -5522,38 +5490,16 @@ MoveSelectionScreen:
 	ld a, [wCurBattleMon]
 	call GetPartyLocation
 	push hl
-	call .swap_bytes
+	call SwapMoveSlots
 	pop hl
 	ld bc, MON_PP - MON_MOVES
 	add hl, bc
-	call .swap_bytes
+	call SwapMoveSlots
 
 .transformed
 	xor a
 	ld [wSwappingMove], a
 	jmp MoveSelectionScreen
-
-.swap_bytes
-	push hl
-	ld a, [wSwappingMove]
-	dec a
-	ld c, a
-	ld b, 0
-	add hl, bc
-	ld d, h
-	ld e, l
-	pop hl
-	ld a, [wMenuCursorY]
-	dec a
-	ld c, a
-	ld b, 0
-	add hl, bc
-	ld a, [de]
-	ld b, [hl]
-	ld [hl], a
-	ld a, b
-	ld [de], a
-	ret
 
 .start_swap
 	ld a, [wMenuCursorY]
@@ -5587,6 +5533,97 @@ MoveSelectionScreen:
 
 	farcall ShowBattleMoveInfo
 	jmp MoveSelectionScreen
+
+PartyMenuSwapBattleMonMoves::
+; The party's move screen swapped moves wSwappingMove and wMenuCursorY of party
+; mon wCurPartyMon: the same in battle, if it's the mon out (not Transformed:
+; its moves are the copied ones). Its Encore or Choice lock keeps its move.
+	ld a, [wCurPartyMon]
+	ld hl, wCurBattleMon
+	cp [hl]
+	ret nz
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_TRANSFORMED, a
+	ret nz
+	call SwapBattleMonMoves
+	ld a, [wSwappingMove]
+	dec a
+	ld b, a
+	ld a, [wMenuCursorY]
+	dec a
+	ld c, a
+	ld hl, wCurMoveNum
+	ld a, [hl]
+	cp b
+	jr nz, .not_first
+	ld [hl], c
+	ret
+
+.not_first
+	cp c
+	ret nz
+	ld [hl], b
+	ret
+
+SwapBattleMonMoves:
+; Swap the battle mon's moves wSwappingMove and wMenuCursorY (from 1), their PP,
+; and which of them is Disabled.
+	ld hl, wBattleMonMoves
+	call SwapMoveSlots
+	ld hl, wBattleMonPP
+	call SwapMoveSlots
+	ld hl, wPlayerDisableCount
+	ld a, [hl]
+	swap a
+	and $f
+	ld b, a
+	ld a, [wMenuCursorY]
+	cp b
+	jr nz, .not_swapping_disabled_move
+	ld a, [hl]
+	and $f
+	ld b, a
+	ld a, [wSwappingMove]
+	swap a
+	add b
+	ld [hl], a
+	ret
+
+.not_swapping_disabled_move
+	ld a, [wSwappingMove]
+	cp b
+	ret nz
+	ld a, [hl]
+	and $f
+	ld b, a
+	ld a, [wMenuCursorY]
+	swap a
+	add b
+	ld [hl], a
+	ret
+
+SwapMoveSlots:
+; Swap bytes wSwappingMove and wMenuCursorY (from 1) of the four at hl.
+	push hl
+	ld a, [wSwappingMove]
+	dec a
+	ld c, a
+	ld b, 0
+	add hl, bc
+	ld d, h
+	ld e, l
+	pop hl
+	ld a, [wMenuCursorY]
+	dec a
+	ld c, a
+	ld b, 0
+	add hl, bc
+	ld a, [de]
+	ld b, [hl]
+	ld [hl], a
+	ld a, b
+	ld [de], a
+	ret
 
 CheckPlayerHasUsableMoves:
 	ldmove STRUGGLE

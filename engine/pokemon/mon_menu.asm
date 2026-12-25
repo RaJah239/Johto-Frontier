@@ -1096,17 +1096,9 @@ MoveScreenLoop:
 	add hl, bc
 	call .copy_move
 	ld a, [wBattleMode]
+	and a
 	jr z, .swap_moves
-	ld hl, wBattleMonMoves
-	ld bc, wBattleMonStructEnd - wBattleMon
-	ld a, [wCurPartyMon]
-	call AddNTimes
-	push hl
-	call .copy_move
-	pop hl
-	ld bc, wBattleMonPP - wBattleMonMoves
-	add hl, bc
-	call .copy_move
+	farcall PartyMenuSwapBattleMonMoves
 
 .swap_moves
 	ld de, SFX_SWITCH_POKEMON
