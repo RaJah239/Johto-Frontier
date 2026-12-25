@@ -1,0 +1,139 @@
+"""The engine audit (docs/engine_audit.md): the engine's own rules, for both sides."""
+
+import re
+
+import pytest
+
+from battle_lab import ENEMY, PLAYER, Lab, base_battle
+from harness import Game
+from test_battle_audit import DAMAGE_CASES, HIGHEST_ROLL, LOWEST_ROLL, bit, mon
+
+
+@pytest.fixture(scope="module")
+def state():
+    return base_battle()
+
+
+@pytest.fixture(scope="module")
+def shared(state):
+    with Game() as game:
+        yield Lab(game, state)
+
+
+@pytest.fixture
+def lab(shared):
+    yield shared
+    shared.unpatch()
+
+
+# Damage: the same hit is the same for both sides
+
+SIDE_WORDS = {"Player": "Enemy", "Enemy": "Player", "BattleMon": "EnemyMon", "EnemyMon": "BattleMon"}
+
+
+def mirror(fields):
+    """The same field with the sides swapped (wPlayerScreens <-> wEnemyScreens...)."""
+    swap = lambda name: re.sub("Player|Enemy|BattleMon|EnemyMon", lambda m: SIDE_WORDS[m.group()], name)
+    return {swap(name): value for name, value in fields.items()}
+
+
+def hit(lab, attacker, defender, side, roll, crit, **fields):
+    """HP the defender loses to the attacker's first move (no miss, no added effect)."""
+    teams = ([attacker], [defender]) if side == PLAYER else ([defender], [attacker])
+    foe, name = ("wEnemyMon", "wCurPlayerMove") if side == PLAYER else ("wBattleMon", "wCurEnemyMove")
+    lab.setup(*teams, **{**fields, name: attacker.moves[0]})
+    lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
+    at = lab.game.symbol("wCriticalHit")[1]
+    lab.patch("_BattleCommand_Critical", bytes((0x3E, crit, 0xEA, at & 0xFF, at >> 8, 0xC9)))
+    substatus4 = ("wPlayerSubStatus4", "wEnemySubStatus4")[side]
+    lab.game.write_raw(substatus4, bytes([lab.game.read_raw(substatus4)[0] | bit("SUBSTATUS_X_ACCURACY")]))
+    before = lab.word(f"{foe}HP")
+    lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
+    return before - lab.word(f"{foe}HP")
+
+
+def mirrored_damage(lab, cases, crit):
+    out, hits = [], 0
+    for attacker, defender, fields in cases:
+        for roll in (LOWEST_ROLL, HIGHEST_ROLL):
+            player = hit(lab, attacker, defender, PLAYER, roll, crit, **fields)
+            enemy = hit(lab, attacker, defender, ENEMY, roll, crit, **mirror(fields))
+            hits += player > 0
+            if player != enemy:
+                out.append((attacker, defender, fields, roll, player, enemy))
+    return out, hits
+
+
+def side_hit(lab, attacker, defender, side, crit=0, roll=HIGHEST_ROLL, **fields):
+    """fields as if the player attacks; mirrored when the enemy does."""
+    return hit(lab, attacker, defender, side, roll, crit, **(fields if side == PLAYER else mirror(fields)))
+
+
+PHYSICAL, SPECIAL = ("MACHAMP", "TACKLE"), ("ALAKAZAM", "PSYCHIC_M")
+REFLECT, LIGHT_SCREEN = bit("SCREENS_REFLECT"), bit("SCREENS_LIGHT_SCREEN")
+
+# (name, attacker, held item, field (player attacking), crit, factor): the hit against the same without it.
+# Sources: the comments in BattleCommand_DamageCalc (crits 1.5x, Life Orb 1.3x, Choice 1.5x, Muscle Band and
+# Wise Glasses 1.1x), the item descriptions, and BattleCommand_DamageStats (screens double the defense, not on a crit).
+FACTORS = [
+    ("crit, physical", PHYSICAL, None, {}, 1, 1.5),
+    ("crit, special", SPECIAL, None, {}, 1, 1.5),
+    ("Life Orb", PHYSICAL, "LIFE_ORB", {}, 0, 1.3),
+    ("Choice Band, physical", PHYSICAL, "CHOICE_BAND", {}, 0, 1.5),
+    ("Choice Band, special", SPECIAL, "CHOICE_BAND", {}, 0, 1.0),
+    ("Choice Specs, special", SPECIAL, "CHOICE_SPECS", {}, 0, 1.5),
+    ("Choice Specs, physical", PHYSICAL, "CHOICE_SPECS", {}, 0, 1.0),
+    ("Muscle Band, physical", PHYSICAL, "MUSCLE_BAND", {}, 0, 1.1),
+    ("Muscle Band, special", SPECIAL, "MUSCLE_BAND", {}, 0, 1.0),
+    ("Wise Glasses, special", SPECIAL, "WISE_GLASSES", {}, 0, 1.1),
+    ("Wise Glasses, physical", PHYSICAL, "WISE_GLASSES", {}, 0, 1.0),
+    ("Reflect, physical", PHYSICAL, None, dict(wEnemyScreens=REFLECT, wEnemyReflectCount=5), 0, 0.5),
+    ("Reflect, special", SPECIAL, None, dict(wEnemyScreens=REFLECT, wEnemyReflectCount=5), 0, 1.0),
+    ("Light Screen, special", SPECIAL, None, dict(wEnemyScreens=LIGHT_SCREEN, wEnemyLightScreenCount=5), 0, 0.5),
+    ("Light Screen, physical", PHYSICAL, None, dict(wEnemyScreens=LIGHT_SCREEN, wEnemyLightScreenCount=5), 0, 1.0),
+    ("Reflect on a crit", PHYSICAL, None, dict(wEnemyScreens=REFLECT, wEnemyReflectCount=5), 1, 1.5),
+    ("Light Screen on a crit", SPECIAL, None, dict(wEnemyScreens=LIGHT_SCREEN, wEnemyLightScreenCount=5), 1, 1.5),
+    ("own Reflect", PHYSICAL, None, dict(wPlayerScreens=REFLECT, wPlayerReflectCount=5), 0, 1.0),
+]
+WEATHER_FACTORS = [  # data/battle/weather_modifiers.asm
+    ("sun, Fire", ("CHARIZARD", "FLAMETHROWER"), "WEATHER_SUN", 1.5),
+    ("sun, Water", ("STARMIE", "SURF"), "WEATHER_SUN", 0.5),
+    ("rain, Water", ("STARMIE", "SURF"), "WEATHER_RAIN", 1.5),
+    ("rain, Fire", ("CHARIZARD", "FLAMETHROWER"), "WEATHER_RAIN", 0.5),
+    ("sandstorm, Fire", ("CHARIZARD", "FLAMETHROWER"), "WEATHER_SANDSTORM", 1.0),
+    ("snow, Water", ("STARMIE", "SURF"), "WEATHER_SNOW", 1.0),
+]
+
+
+def close(got, base, factor):
+    return abs(got - base * factor) <= 2 + base * factor / 50  # (rounding at each step)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case", FACTORS, ids=[c[0] for c in FACTORS])
+def test_damage_factors(lab, side, case):
+    _, (species, move), item, fields, crit, factor = case
+    lab.silence()
+    base = side_hit(lab, mon(species, move), mon("SNORLAX"), side)
+    got = side_hit(lab, mon(species, move, item=item), mon("SNORLAX"), side, crit, **fields)
+    assert base > 20 and close(got, base, factor), (base, got)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case", WEATHER_FACTORS, ids=[c[0] for c in WEATHER_FACTORS])
+def test_weather_damage_factors(lab, side, case):
+    from battle_lab import battle_const
+    _, (species, move), weather, factor = case
+    lab.silence()
+    base = side_hit(lab, mon(species, move), mon("SNORLAX"), side)
+    got = side_hit(lab, mon(species, move), mon("SNORLAX"), side, wBattleWeather=battle_const(weather), wWeatherCount=4)
+    assert base > 20 and close(got, base, factor), (base, got)
+
+
+@pytest.mark.parametrize("group", DAMAGE_CASES)
+@pytest.mark.parametrize("crit", [0, 1])
+def test_damage_is_the_same_for_both_sides(lab, group, crit):
+    lab.silence()
+    out, hits = mirrored_damage(lab, DAMAGE_CASES[group], crit)
+    assert out == []
+    assert hits > len(DAMAGE_CASES[group])  # most of them hurt (some are immunities)
