@@ -1035,3 +1035,17 @@ def test_substitute_blocks_status_drops_and_added_effects(lab, side, move):
     assert not lab.game.read_raw(f"w{target}SubStatus4")[0] & bit("SUBSTATUS_LEECH_SEED")
     sub_hp = lab.game.read_raw(f"w{target}SubstituteHP")[0]
     assert (sub_hp < 200) == (move == "THUNDERBOLT")
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move", ["TACKLE", "TOXIC", "GROWL", "SWIFT", "SWORDS_DANCE"])
+def test_protect_blocks_moves_aimed_at_it(lab, side, move):
+    """'Prevents attacks for one turn.': no damage, status or drop through Protect (Swift too); the user's own
+    boost still works."""
+    lab.silence()
+    user, target = ("Player", "Enemy") if side == PLAYER else ("Enemy", "Player")
+    mon_name = ("wEnemyMon", "wBattleMon")[side]
+    lost = hit(lab, mon("JOLTEON", move), mon("SNORLAX", "TACKLE"), side, HIGHEST_ROLL, 0,
+               **{f"w{target}SubStatus1": bit("SUBSTATUS_PROTECT")})
+    assert (lost, lab.game.read_raw(f"{mon_name}Status")[0], stat_levels(lab, target)[0]) == (0, 0, 7)
+    assert stat_levels(lab, user)[0] == (9 if move == "SWORDS_DANCE" else 7)
