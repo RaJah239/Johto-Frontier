@@ -50,7 +50,7 @@ def test_move_animations(game):
 
 def test_special_animations(game):
     anims = specials()
-    assert len(anims) == 25 and anims["ANIM_MISS"] == 0xFFFD
+    assert len(anims) == 24 and anims["ANIM_MISS"] == 0xFFFD
     # wNumHits (BATTLEANIM_*) counts up from ANIM_MISS
     for name in ("ANIM_ENEMY_DAMAGE", "ANIM_PLAYER_DAMAGE"):
         assert anims[name] == anims["ANIM_MISS"] + 1 + ["ANIM_ENEMY_DAMAGE",

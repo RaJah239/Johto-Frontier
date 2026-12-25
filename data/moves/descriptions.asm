@@ -128,7 +128,6 @@ MoveDescriptions::
 	dw HiddenForceDescription
 	dw HiddenPowerDescription
 	dw HornAttackDescription
-	dw HornLeechDescription
 	dw HowlDescription
 	dw HurricaneDescription
 	dw HydroPumpDescription
@@ -259,7 +258,6 @@ MoveDescriptions::
 	dw SludgeBombDescription
 	dw SmokescreenDescription
 	dw SnowDescription
-	dw SnatchDescription
 	dw SnoreDescription
 	dw SoftboiledDescription
 	dw SolarbeamDescription
@@ -904,7 +902,6 @@ DrainKissDescription:
 	db   "Steals 3/4 of the"
 	line "damage inflicted.@"
 
-HornLeechDescription:
 DrainPunchDescription:
 LeechLifeDescription:
 AbsorbDescription:
@@ -1202,7 +1199,3 @@ CrystalBoltDescription:
 PayDayDescription:
 	db   "Scatters coins to"
 	line "pick up after.@"
-
-SnatchDescription:
-	db   "Steals the foe's"
-	line "self-help move.@"

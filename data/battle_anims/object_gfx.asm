@@ -86,7 +86,6 @@ AnimObjGFX:
 	anim_obj_gfx  9, AnimObjMidGlowClearGFX
 	anim_obj_gfx 12, AnimObjBerryGFX
 	anim_obj_gfx 16, AnimObjPsystrikeGFX
-	anim_obj_gfx 16, AnimObjHornLeechGFX
 	anim_obj_gfx    3, AnimObjLightningExtraGFX
 	anim_obj_gfx  1, AnimObjCutExtraGFX
 	anim_obj_gfx    7, AnimObjMiscExtraGFX
@@ -105,5 +104,4 @@ AnimObjGFX:
 	anim_obj_gfx 12, AnimObjAquaRingGFX
 	anim_obj_gfx  2, AnimObjChargeExtraGFX
 	anim_obj_gfx   2, AnimObjStatusExtraGFX
-	anim_obj_gfx 16, AnimObjSnatchGFX
 	assert_table_length NUM_BATTLE_ANIM_GFX + 1

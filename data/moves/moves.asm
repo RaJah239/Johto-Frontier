@@ -141,7 +141,6 @@ Moves::
 	move HIDDEN_FORCE, EFFECT_HIDDEN_POWER,       70, CURSE_TYPE,    PHYSICAL, 100, 15,   0
 	move HIDDEN_POWER, EFFECT_HIDDEN_POWER,       70, CURSE_TYPE,    SPECIAL,  100, 15,   0
 	move HORN_ATTACK,  EFFECT_DEFENSE_DOWN_HIT,   65, NORMAL,        PHYSICAL, 100, 25,  20
-	move HORN_LEECH,   EFFECT_LEECH_HIT,          75, GRASS,         PHYSICAL, 100, 10,   0
 	move HOWL,         EFFECT_ATTACK_UP,           0, NORMAL,        STATUS,   100, 40,   0
 	move HURRICANE,    EFFECT_HURRICANE,         110, FLYING,        SPECIAL,   70, 10,  30
 	move HYDRO_PUMP,   EFFECT_SP_ATK_UP_HIT,     120, WATER,         SPECIAL,   85, 10,  10
@@ -271,7 +270,6 @@ Moves::
 	move SLUDGE,       EFFECT_POISON_HIT,         65, POISON,        SPECIAL,  100, 20,  30
 	move SLUDGE_BOMB,  EFFECT_POISON_HIT,         95, POISON,        SPECIAL,  100, 15,  30
 	move SMOKESCREEN,  EFFECT_ACCURACY_DOWN,       0, NORMAL,        STATUS,   100, 20,   0
-	move SNATCH,       EFFECT_SNATCH,              0, DARK,          STATUS,   100, 10,   0
 	move SNORE,        EFFECT_SNORE,              50, NORMAL,        SPECIAL,  100, 15,  30
 	move SNOW,         EFFECT_SNOW,                0, ICE,           STATUS,   100,  5,   0
 	move SOFTBOILED,   EFFECT_HEAL,                0, NORMAL,        STATUS,   100, 10,   0

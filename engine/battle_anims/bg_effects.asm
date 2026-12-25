@@ -116,7 +116,6 @@ BattleBGEffects:
 	dw BattleBGEffect_DoubleTeam
 	dw BattleBGEffect_FlashWhite
 	dw BattleBGEffect_FadeMonToWhiteWaitFadeBack
-	dw BattleBGEffect_Snatch
 
 BatttleBGEffects_GetNamedJumptablePointer:
 	ld hl, BG_EFFECT_STRUCT_JT_INDEX
@@ -1211,45 +1210,6 @@ BattleBGEffect_Tackle:
 	ret
 
 .three
-	jmp BattleAnim_ResetLCDStatCustom
-
-BattleBGEffect_Snatch:
-; (chattycrystal's) Like Tackle, the other way, and it holds there until
-; anim_incbgeffect moves it back
-	call BattleBGEffects_AnonJumptable
-.anon_dw
-	dw .zero
-	dw Tackle_MoveForward
-	dw .hold
-	dw Tackle_ReturnMove
-	dw .four
-
-.zero
-	call BattleBGEffects_IncAnonJumptableIndex
-	call BattleBGEffects_ClearLYOverrides
-	ld a, JP_INSTRUCTION
-	ldh [hFunctionInstruction], a
-	ld a, LOW(rSCX)
-	call BattleBGEffect_SetLCDStatCustoms1
-	ldh a, [hLYOverrideEnd]
-	inc a
-	ldh [hLYOverrideEnd], a
-	ld hl, BG_EFFECT_STRUCT_PARAM
-	add hl, bc
-	ld [hl], 0
-	call BGEffect_CheckBattleTurn
-	jr nz, .player_side
-	ld a, -2
-	jr .okay
-
-.player_side
-	ld a, 2
-.okay
-	ld [hl], a
-.hold
-	ret
-
-.four
 	jmp BattleAnim_ResetLCDStatCustom
 
 BattleBGEffect_BodySlam:

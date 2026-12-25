@@ -160,7 +160,6 @@ Each kind of move gets its own check. The main ones:
   - Attract mostly on your Pokémon's first turn, never on Oblivious
   - U-turn, Flip Turn and other pivot moves are favoured when you could knock it out in two hits but it can't do the same to you
   - Aqua Ring (it heals 1/16 each turn but can't switch out) is avoided when you could knock it out, or when it would rather switch out of a bad matchup
-  - Snatch only when it's faster than you and your Pokémon has a move Snatch would steal (a boost, a heal, a screen, Substitute, Aqua Ring…), and not when you could knock it out
 - **Rocky Helmet and Rough Skin:** a damaging move that makes contact against your Pokémon with a Rocky Helmet or Rough Skin is discouraged for each of them (once more when its Pokémon is at or below 1/4 HP). Magic Guard Pokémon and Protect Pads holders aren't discouraged, since they take no recoil. See "Playing around Rocky Helmet and Rough Skin" below.
 - **Flinch moves:** only favoured when it's faster and you're paralyzed, or when it has Blessing (Serene Grace)
 - **Thunderbolt, Flamethrower and similar attacks** aren't avoided just because you can't be paralyzed or burned
@@ -359,7 +358,6 @@ Two more rules stop it being exploited:
 - critical hits (except that it prefers wins that hold against one, below) and added effects (paralysis chances, flinching, confusion), and the chance a trap lasts longer than the counted turns
 - you switching (except as described above)
 - Pursuit (only the move scoring counts it)
-- your Snatch (it doesn't expect you to steal its boost or heal)
 - the stat drops its own attacks cause (Superpower, Overheat, Hammer Arm, Ice Hammer, Draco Meteor, Leaf Storm), and Tickle's Defense drop (only its Attack drop counts)
 - Poison Fang's bad poison chance counts as plain poison in its move scores
 - held items other than Leftovers, Berries, Focus Sash, Life Orb, Toxic Orb and Flame Orb, beyond their effect on damage. **Focus Band** isn't counted (it's a 12% chance, like critical hits).

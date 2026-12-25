@@ -210,7 +210,6 @@ BattleAnimFrameData:
 	dw .Frameset_MidGlowShrinking    ; BATTLE_ANIM_FRAMESET_MID_GLOW_SHRINKING
 	dw .Frameset_Berry               ; BATTLE_ANIM_FRAMESET_BERRY
 	dw .Frameset_AerialAce          ; BATTLE_ANIM_FRAMESET_AERIAL_ACE
-	dw .Frameset_Absorb             ; BATTLE_ANIM_FRAMESET_ABSORB
 	dw .Frameset_Discharge          ; BATTLE_ANIM_FRAMESET_DISCHARGE
 	dw .Frameset_Clamp              ; BATTLE_ANIM_FRAMESET_CLAMP
 	dw .Frameset_Kinesis            ; BATTLE_ANIM_FRAMESET_KINESIS
@@ -246,7 +245,6 @@ BattleAnimFrameData:
 	dw .Frameset_AquaRing           ; BATTLE_ANIM_FRAMESET_AQUA_RING
 	dw .Frameset_CrystalBolt1       ; BATTLE_ANIM_FRAMESET_CRYSTAL_BOLT_1
 	dw .Frameset_PayDay             ; BATTLE_ANIM_FRAMESET_PAY_DAY
-	dw .Frameset_Snatch2            ; BATTLE_ANIM_FRAMESET_SNATCH_2
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1488,12 +1486,6 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET_52,  2, OAM_X_FLIP, OAM_Y_FLIP
 	oamdelete
 
-.Frameset_Absorb:
-	oamframe BATTLE_ANIM_OAMSET_20, 8
-	oamframe BATTLE_ANIM_OAMSET_1F, 8
-	oamframe BATTLE_ANIM_OAMSET_1E, 8
-	oamend
-
 .Frameset_Discharge:
 	oamframe BATTLE_ANIM_OAMSET2_CC_E5_LIGHTNING_EXTRA, 2
 	oamframe BATTLE_ANIM_OAMSET2_CC_E6_LIGHTNING_EXTRA, 2
@@ -1672,8 +1664,4 @@ BattleAnimFrameData:
 
 .Frameset_PayDay:
 	oamframe BATTLE_ANIM_OAMSET2_CC_96_STATUS_EXTRA, 8
-	oamend
-
-.Frameset_Snatch2:
-	oamframe BATTLE_ANIM_OAMSET2_A3, 8, OAM_X_FLIP
 	oamend

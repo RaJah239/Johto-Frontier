@@ -87,5 +87,4 @@ FarCommand_BattleCommands:
 	dbw EFFECT_TICKLE,          BattleCommand_Tickle
 	dbw EFFECT_AQUA_RING,       BattleCommand_AquaRing
 	dbw EFFECT_PAY_DAY,         BattleCommand_PayDay
-	dbw EFFECT_SNATCH,          BattleCommand_Snatch
 	db -1 ; end

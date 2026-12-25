@@ -362,14 +362,6 @@ def test_ai_doesnt_repeat_aqua_ring(battle, rooted):
     call_rom_routine(battle, "AI_Redundant", bc=const_value("constants/move_effect_constants.asm", "EFFECT_AQUA_RING"))
     assert (not battle.gb.register_file.F & 0x80) == rooted  # nz: redundant
 
-@pytest.mark.parametrize("move, snatchable", [("SWORDS_DANCE", True), ("RECOVER", True), ("TACKLE", False)])
-def test_ai_sees_moves_snatch_can_steal(battle, move, snatchable):
-    assert ai_smart_handler(battle, "EFFECT_SNATCH") == battle.symbol("AI_Smart_Snatch")
-    battle.write("wBattleMonMoves", [move_id(move), 0, 0, 0])
-    battle.write("wBattleMonPP", b"\x10\0\0\0")
-    call_rom_routine(battle, "AI_PlayerHasSnatchableMove")
-    assert bool(battle.gb.register_file.F & 0x10) == snatchable
-
 def test_ai_weighs_tickle_as_an_attack_drop(battle):
     assert ai_smart_handler(battle, "EFFECT_TICKLE") == battle.symbol("AI_Smart_AttackDown")
 

@@ -2218,9 +2218,3 @@ PayDay:
 	checkfaint
 	kingsrock
 	endmove
-
-Snatch:
-	usedmovetext
-	doturn
-	farcommand
-	endmove

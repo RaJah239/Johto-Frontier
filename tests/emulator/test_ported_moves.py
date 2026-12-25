@@ -234,21 +234,6 @@ def test_pay_day_money_is_picked_up_after_winning(town_state, amulet):
         game.until(lambda: game.read("wBattleMode") == b"\x00", limit=6000, button="b")
         assert int.from_bytes(game.read("wMoney", 3), "big") == money + coins * (1 + amulet)
 
-@pytest.mark.parametrize("foe_move, faster, mine, theirs", [
-    ("SWORDS_DANCE", True, 2, 0),   # snatched: the user gets the boost
-    ("SWORDS_DANCE", False, 0, 2),  # the foe moved first: Snatch fails
-    ("GROWL", True, -1, 0),         # not a move Snatch steals
-])
-def test_snatch_steals_self_moves(town_state, foe_move, faster, mine, theirs):
-    with Game() as game:
-        begin(game, town_state, moves=("SNATCH",), enemy_moves=(MOVES[foe_move],))
-        fast, slow = b"\x03\xe7", b"\x00\x01"
-        game.write("wBattleMonSpeed", fast if faster else slow)
-        game.write("wEnemyMonSpeed", slow if faster else fast)
-        take_turn(game)
-        assert game.read("wPlayerAtkLevel")[0] == BASE_STAT_LEVEL + mine
-        assert game.read("wEnemyAtkLevel")[0] == BASE_STAT_LEVEL + theirs
-
 def test_flip_turn_hits(town_state):
     with Game() as game:
         begin(game, town_state, moves=("FLIP_TURN",))

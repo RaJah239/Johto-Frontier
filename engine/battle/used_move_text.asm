@@ -138,7 +138,6 @@ MoveTable: ; every move, alphabetically by name
 	dw HIDDEN_FORCE  ; Hidden Force
 	dw HIDDEN_POWER  ; Hidden Power
 	dw HORN_ATTACK   ; Horn Attack
-	dw HORN_LEECH    ; Horn Leech
 	dw HOWL          ; Howl
 	dw HURRICANE     ; Hurricane
 	dw HYDRO_PUMP    ; Hydro Pump
@@ -268,7 +267,6 @@ MoveTable: ; every move, alphabetically by name
 	dw SLUDGE        ; Sludge
 	dw SLUDGE_BOMB   ; Sludge Bomb
 	dw SMOKESCREEN   ; Smokescreen
-	dw SNATCH        ; Snatch
 	dw SNORE         ; Snore
 	dw SNOW          ; Snow
 	dw SOFTBOILED    ; Softboiled

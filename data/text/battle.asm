@@ -376,18 +376,6 @@ BattleText_EnemyMonFainted:
 	line "fainted!"
 	prompt
 
-WaitForOpponentMoveText:
-	text "<USER>"
-	line "waits for"
-	cont "<TARGET> to"
-	cont "make a move!"
-	prompt
-
-UserSnatchedOpponentMoveText:
-	text "<USER>"
-	line "snatched the move!"
-	prompt
-
 CoinsScatteredText:
 	text "Coins scattered"
 	line "everywhere!"

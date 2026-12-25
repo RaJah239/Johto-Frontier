@@ -44,8 +44,6 @@ MagicBounceCheck::
 	ld a, [hl]
 	cp endmove_command
 	ret z
-	call SnatchCheck
-	ret c
 	call MagicBounceIsReflectable
 	ret nc
 	; the target must be standing, and not in the air or underground
@@ -74,9 +72,6 @@ MagicBounceCheck::
 	call ShowDefensiveAbilityBanner
 	ret c
 	; ...and it uses the move on the user
-MagicBounceTakeMove:
-; The foe (hBattleTurn's) uses the user's move: it becomes its move until
-; MagicBounceEnd, and it's its turn.
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
 	ld b, a
@@ -350,138 +345,3 @@ MagicBounceEffects:
 MagicBounceText: db "Magic Bounce@"
 
 INCLUDE "data/abilities/defensive_abilities/magic_bounce_mons.asm"
-
-; ===============
-; === Snatch  ===
-; ===============
-; A mon that used Snatch this turn (before its foe moved: SUBSTATUS_SNATCH)
-; snatches its foe's next move if Snatch can steal it (SnatchEffects: moves
-; that boost, heal or protect their user or its side): it uses the move
-; itself, as Magic Bounce has a mon use a bounced move (the foe has paid its
-; PP). It snatches one move.
-
-SnatchCheck:
-; (MagicBounceCheck) Carry if the foe snatched the user's move.
-	ld a, BATTLE_VARS_SUBSTATUS2_OPP
-	call GetBattleVarAddr
-	bit SUBSTATUS_SNATCH, [hl]
-	jr z, .no
-	push hl
-	ld a, BATTLE_VARS_MOVE_EFFECT
-	call GetBattleVar
-	ld hl, SnatchEffects
-	call IsInByteArray
-	pop hl
-	ret nc
-	; the snatcher must be standing
-	push hl
-	ldh a, [hBattleTurn]
-	and a
-	ld hl, wEnemyMonHP
-	jr z, .got_hp
-	ld hl, wBattleMonHP
-.got_hp
-	ld a, [hli]
-	or [hl]
-	pop hl
-	jr z, .no
-	res SUBSTATUS_SNATCH, [hl]
-	call MagicBounceTakeMove
-	; (the snatcher's turn now) it dashes in for it, unless the battle scene
-	; is off
-	ld a, [wOptions]
-	bit BATTLE_SCENE, a
-	ld a, 1
-	jr z, .got_param
-	xor a
-.got_param
-	ld [wBattleAnimParam], a
-	ld de, ANIM_SNATCHED
-	farcall PlayFXAnimID
-	ld hl, UserSnatchedOpponentMoveText
-	call StdBattleTextbox
-	scf
-	ret
-
-.no
-	and a
-	ret
-
-AI_PlayerHasSnatchableMove::
-; Carry if the player's mon has a move with PP left that Snatch would steal.
-; Use with newfarcall; preserves bc, de and hl.
-	push hl
-	push de
-	push bc
-	ld hl, wBattleMonMoves
-	ld de, wBattleMonPP
-	ld b, NUM_MOVES
-.loop
-	ld a, [hli]
-	and a
-	jr z, .no
-	ld c, a
-	ld a, [de]
-	inc de
-	and PP_MASK
-	jr z, .next
-	push hl
-	push bc
-	ld a, c
-	call GetMoveDataEntry
-	ld bc, MOVE_EFFECT
-	add hl, bc
-	ld a, BANK(Moves)
-	call GetFarByte
-	ld hl, SnatchEffects
-	call IsInByteArray
-	pop bc
-	pop hl
-	jr c, .done
-.next
-	dec b
-	jr nz, .loop
-.no
-	and a
-.done
-	jmp PopBCDEHL
-
-SnatchEffects:
-; moves Snatch steals: they boost, heal or protect their user or its side
-	db EFFECT_ATTACK_UP
-	db EFFECT_DEFENSE_UP
-	db EFFECT_SPEED_UP
-	db EFFECT_SP_ATK_UP
-	db EFFECT_SP_DEF_UP
-	db EFFECT_ACCURACY_UP
-	db EFFECT_EVASION_UP
-	db EFFECT_ATTACK_UP_2
-	db EFFECT_DEFENSE_UP_2
-	db EFFECT_SPEED_UP_2
-	db EFFECT_SP_ATK_UP_2
-	db EFFECT_SP_DEF_UP_2
-	db EFFECT_ACCURACY_UP_2
-	db EFFECT_EVASION_UP_2
-	db EFFECT_BULK_UP
-	db EFFECT_CALM_MIND
-	db EFFECT_DRAGON_DANCE
-	db EFFECT_QUIVER_DANCE
-	db EFFECT_MYSTIC_DANCE
-	db EFFECT_FURY_DRIVE
-	db EFFECT_GROWTH
-	db EFFECT_WORK_UP
-	db EFFECT_BARRIER
-	db EFFECT_BELLY_DRUM
-	db EFFECT_DEFENSE_CURL
-	db EFFECT_FOCUS_ENERGY
-	db EFFECT_HEAL
-	db EFFECT_SLACK_OFF
-	db EFFECT_WEATHER_HEAL
-	db EFFECT_HEAL_BELL
-	db EFFECT_AQUA_RING
-	db EFFECT_SUBSTITUTE
-	db EFFECT_MIST
-	db EFFECT_SAFEGUARD
-	db EFFECT_REFLECT
-	db EFFECT_LIGHT_SCREEN
-	db -1

@@ -1,25 +1,3 @@
-BattleAnim_Snatched:
-	anim_if_param_equal $0, .off
-	anim_2gfx BATTLE_ANIM_GFX_SNATCH, BATTLE_ANIM_GFX_SPEED
-	anim_sound 0, 0, SFX_MENU
-	anim_bgeffect BATTLE_BG_EFFECT_HIDE_MON, $0, $1, $0
-	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 24, 88, $2
-	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 32, 88, $1
-	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 40, 88, $0
-	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 48, 88, $80
-	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 56, 88, $81
-	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 64, 88, $82
-	anim_wait 12
-	anim_sound 0, 0, SFX_RAZOR_WIND
-	anim_obj BATTLE_ANIM_OBJ_SNATCH, 48, 88, $0
-	anim_wait 16
-	anim_sound 0, 0, SFX_RAZOR_WIND
-	anim_obj BATTLE_ANIM_OBJ_SNATCH_2, 158, 56, $20
-.off
-	anim_wait 32
-	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, $1, $0
-	anim_ret
-
 BattleAnim_EatBerry:
 	anim_setobjpal PAL_BATTLE_OB_BROWN, PAL_BTLCUSTOM_BERRY
 	anim_3gfx BATTLE_ANIM_GFX_BERRY, BATTLE_ANIM_GFX_BUBBLE, BATTLE_ANIM_GFX_SHINE
@@ -6355,28 +6333,6 @@ BattleAnim_HeatWave:
 	anim_incbgeffect BATTLE_BG_EFFECT_WHIRLPOOL
 	anim_ret
 
-BattleAnim_HornLeech:
-	anim_3gfx BATTLE_ANIM_GFX_HORN_LEECH, BATTLE_ANIM_GFX_HIT, BATTLE_ANIM_GFX_CHARGE
-	anim_obj BATTLE_ANIM_OBJ_HORN_LEECH, 72, 80, $1
-	anim_wait 16
-	anim_sound 0, 1, SFX_HORN_ATTACK
-	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 56, $0
-	anim_wait 16
-	anim_setvar $0
-.loop
-	anim_sound 6, 3, SFX_WATER_GUN
-	anim_obj BATTLE_ANIM_OBJ_ABSORB_3, 128, 48, $2
-	anim_wait 3
-	anim_sound 6, 3, SFX_WATER_GUN
-	anim_obj BATTLE_ANIM_OBJ_ABSORB_3, 136, 64, $3
-	anim_wait 4
-	anim_sound 6, 3, SFX_WATER_GUN
-	anim_obj BATTLE_ANIM_OBJ_ABSORB_3, 136, 32, $4
-	anim_wait 3
-	anim_loop 6, .loop
-	anim_wait 32
-	anim_ret
-
 BattleAnim_Howl:
 	anim_1gfx BATTLE_ANIM_GFX_NOISE
 	anim_battlergfx_2row
@@ -7364,18 +7320,6 @@ BattleAnim_PayDay:
 	anim_obj BATTLE_ANIM_OBJ_PAY_DAY, 120, 76, $1
 	anim_wait 64
 	anim_ret
-
-BattleAnim_Snatch:
-	anim_1gfx BATTLE_ANIM_GFX_SHINE
-	anim_call BattleAnim_TargetObj_1Row
-	anim_bgeffect BATTLE_BG_EFFECT_SNATCH, $0, $1, $0
-	anim_wait 16
-	anim_sound 0, 1, SFX_FORESIGHT
-	anim_obj BATTLE_ANIM_OBJ_FORESIGHT, 48, 88, $0
-	anim_wait 32
-	anim_incbgeffect BATTLE_BG_EFFECT_SNATCH
-	anim_wait 16
-	anim_jump BattleAnim_ShowMon_0
 
 BattleAnim_FlipTurn:
 	anim_setobjpal PAL_BATTLE_OB_BLUE, PAL_BTLCUSTOM_BUBBLE
