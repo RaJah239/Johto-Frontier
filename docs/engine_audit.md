@@ -87,6 +87,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Mold Breaker (Haxorus) ignores Levitate (Mew) and Grounded (Jolteon) | `mold_breaker.asm` | | list comment | correct (`test_mold_breaker_ignores_immunity_abilities`); the other abilities it ignores have no mons |
 | Neutralizing Gas | `neutralizing_gas.asm` | | list comment | untested: no mon has it |
 | Turn order: faster first; Trick Room reverses it; Quick Claw puts its holder first either way | `move_order.asm` | | Trick Room, Quick Claw descriptions | correct (`test_turn_order`); Quick Draw untested: no mon has it |
+| Entry hazards: Spikes 1/8 (not Flying/Levitate); Stealth Rock 1/16-1/4 by type; Toxic Spikes poison (not Flying/Steel, a grounded Poison type absorbs them); Sticky Web -1 Speed (not Flying/Levitate) | `core.asm` `SpikesDamage .Hazards` | | descriptions | correct (`test_entry_hazards`) |
 | Attract | `attract.asm` | opposite genders (by DVs), not Oblivious | description | read, no finding; untested (genders come from DVs the lab doesn't set) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |

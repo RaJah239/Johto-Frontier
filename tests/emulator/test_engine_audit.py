@@ -1115,3 +1115,37 @@ def test_turn_order(lab, trick_room, player, enemy, item, player_first):
     lab.run("DetermineMoveOrder")
     expected = player_first if (item or not trick_room) else not player_first
     assert lab.carry() == expected
+
+
+# Send-outs: each entry hazard on its own (SpikesDamage.Hazards), both sides
+# (flag, species, HP lost as a share of max HP, status set, Speed stage, hazard still down)
+HAZARD_CASES = [
+    ("SCREENS_SPIKES", "SNORLAX", 1 / 8, 0, 7, True), ("SCREENS_SPIKES", "GYARADOS", 0, 0, 7, True),
+    ("SCREENS_SPIKES", "MEW", 0, 0, 7, True),
+    ("SCREENS_STEALTH_ROCK", "SNORLAX", 1 / 8, 0, 7, True), ("SCREENS_STEALTH_ROCK", "GYARADOS", 1 / 4, 0, 7, True),
+    ("SCREENS_STEALTH_ROCK", "MACHAMP", 1 / 16, 0, 7, True),
+    ("SCREENS_TOXIC_SPIKES", "SNORLAX", 0, "PSN", 7, True), ("SCREENS_TOXIC_SPIKES", "GYARADOS", 0, 0, 7, True),
+    ("SCREENS_TOXIC_SPIKES", "STEELIX", 0, 0, 7, True), ("SCREENS_TOXIC_SPIKES", "NIDOKING", 0, 0, 7, False),
+    ("SCREENS_STICKY_WEB", "SNORLAX", 0, 0, 6, True), ("SCREENS_STICKY_WEB", "GYARADOS", 0, 0, 7, True),
+    ("SCREENS_STICKY_WEB", "MEW", 0, 0, 7, True),
+]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("flag, species, share, status, speed, stays", HAZARD_CASES)
+def test_entry_hazards(lab, side, flag, species, share, status, speed, stays):
+    """Spikes 1/8 (not Flying or Levitate); Stealth Rock 1/8 by Rock's effectiveness (x2: 1/4, x0.5: 1/16);
+    Toxic Spikes poison (not Flying or Steel; a grounded Poison type absorbs them); Sticky Web -1 Speed
+    (not Flying or Levitate). 'Hurts / Poisons / Slows foes when they switch in.'"""
+    from battle_lab import battle_const
+    lab.silence()
+    who, foe = mon(species, "TACKLE"), mon("MACHAMP" if species != "MACHAMP" else "SNORLAX", "TACKLE")
+    screens = ("wPlayerScreens", "wEnemyScreens")[side]
+    lab.setup(*(([who], [foe]) if side == PLAYER else ([foe], [who])), **{screens: bit(flag)})
+    name, s = ("wBattleMon", "Player") if side == PLAYER else ("wEnemyMon", "Enemy")
+    max_hp = lab.word(f"{name}MaxHP")
+    lab.run("SpikesDamage.Hazards", turn=side, limit=6000)
+    assert max_hp - lab.word(f"{name}HP") == int(max_hp * share)
+    assert lab.game.read_raw(f"{name}Status")[0] == (1 << battle_const(status) if status else 0)
+    assert stat_levels(lab, s)[2] == speed
+    assert bool(lab.game.read_raw(screens)[0] & bit(flag)) == stays
