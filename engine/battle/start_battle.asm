@@ -115,8 +115,8 @@ PlayBattleMusic:
 	ld a, [wOtherTrainerID]
 	cp RIVAL2_2_CHIKORITA ; Rival in Indigo Plateau
 	jr c, .othertrainer
- 	ld e, MUSIC_CHAMPION_BATTLE
- 	jr z, .done
+	ld e, MUSIC_CHAMPION_BATTLE ; (whichever starter he took)
+	jr .done
 
 .othertrainer
 	ld a, [wOtherTrainerClass]

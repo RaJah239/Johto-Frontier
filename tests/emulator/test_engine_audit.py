@@ -1235,3 +1235,31 @@ def test_metronome_uses_the_random_move(lab, side):
     assert lost > 0
     assert lab.game.read(("wCurPlayerMove", "wCurEnemyMove")[side], 1)[0] == MOVES["FLAMETHROWER"]
     assert lab.game.read_raw(f"{user}PP")[0] & 0x3F == pp - 1
+
+
+@pytest.mark.parametrize("trainer_id, music", [("RIVAL2_1_CHIKORITA", "MUSIC_RIVAL_BATTLE"),
+                                               ("RIVAL2_2_CHIKORITA", "MUSIC_CHAMPION_BATTLE"),
+                                               ("RIVAL2_2_CYNDAQUIL", "MUSIC_CHAMPION_BATTLE"),
+                                               ("RIVAL2_2_TOTODILE", "MUSIC_CHAMPION_BATTLE")])
+def test_rival_at_indigo_plateau_gets_the_champion_theme(lab, trainer_id, music):
+    """PlayBattleMusic's comment: the rival from RIVAL2_2_CHIKORITA on is the one at Indigo Plateau, whichever
+    starter he took."""
+    from battle_lab import ROOT, constants
+    classes, ids, count = {}, {}, 0
+    for line in (ROOT / "constants/trainer_constants.asm").read_text(encoding="utf-8").splitlines():
+        words = line.split(";")[0].split()
+        if words[:1] == ["trainerclass"]:  # (TRAINER_NONE is 0; the files' hex comments are stale)
+            current, index = words[1], 1
+            classes[current], count = count, count + 1
+        elif words[:1] == ["const"] and classes.get("RIVAL2") and current == "RIVAL2":
+            ids[words[1]], index = index, index + 1
+    lab.silence()
+    lab.setup([mon("MACHAMP", "TACKLE")], [mon("SNORLAX", "TACKLE")], wInBattleTowerBattle=0,
+              wPersistentBattleMusicOverride=b"\0\0", wOtherTrainerClass=classes["RIVAL2"],
+              wOtherTrainerID=ids[trainer_id])
+    store = lab.game.symbol("wStringBuffer1")[1]
+    lab.patch("PlayMusic", bytes((0x7B, 0xEA, store & 0xFF, store >> 8, 0xC9)))  # ld a, e / ld [store], a / ret
+    for name in ("SaveMusic", "DelayFrame", "MaxVolume"):
+        lab.patch(name, b"\xc9")
+    lab.run("PlayBattleMusic")
+    assert lab.game.read_raw("wStringBuffer1")[0] == constants("music_constants.asm")[music]
