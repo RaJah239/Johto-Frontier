@@ -16,7 +16,7 @@ F1-F77 and decisions D1-D12 are not repeated here.
 Last full suite: 3404 passed (2026-12-25, after E18, E19, E22).
 
 1. Move effects with no test yet: Attract, Metronome (both read, no finding).
-2. Pairs done for the abilities mons have (Substitute, Protect, Transform, Mold Breaker, Trick Room with Quick Claw). Send-out order done for a switch (`SpikesDamage`); a replacement after a faint and Baton Pass call the same routine. Entry abilities with mons done. Next: Hydration (Vaporeon), Swift Swim (Omastar), Sand Stream's weather end-of-turn damage, both sides; then Attract and Metronome. Switching, Baton Pass and double faints done. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
+2. Pairs done for the abilities mons have (Substitute, Protect, Transform, Mold Breaker, Trick Room with Quick Claw). Send-out order done for a switch (`SpikesDamage`); a replacement after a faint and Baton Pass call the same routine. Entry abilities with mons done. Next: Attract and Metronome; then the Coverage rows still partly read (see Coverage). Switching, Baton Pass and double faints done. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
 3. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
@@ -92,6 +92,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Entry hazards: Spikes 1/8 (not Flying/Levitate); Stealth Rock 1/16-1/4 by type; Toxic Spikes poison (not Flying/Steel, a grounded Poison type absorbs them); Sticky Web -1 Speed (not Flying/Levitate) | `core.asm` `SpikesDamage .Hazards` | | descriptions | correct (`test_entry_hazards`) |
 | Send-out order mid-battle: entry ability, then hazards, then entry item (Tyranitar: sandstorm, Stealth Rock, then a Rain Shard's rain stays) | `SpikesDamage` | | code comments | correct (`test_send_out_order_ability_hazard_item`) |
 | Intimidate (Salamence) -1 foe's Attack; Download (Porygons) +1 Attack or Sp.Atk against the weaker defense; Seedfall (Cradily) seeds a non-Grass foe | `entry_abilities.asm` | | list comments | correct (`test_entry_abilities`) |
+| Swift Swim (Omastar) x2 Speed in rain; Hydration (Vaporeon) cures status at the end of a rainy turn | `move_order.asm`, `TurnEndAbilities` | | list comments | correct (`test_swift_swim_and_hydration`) |
 | Attract | `attract.asm` | opposite genders (by DVs), not Oblivious | description | read, no finding; untested (genders come from DVs the lab doesn't set) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |

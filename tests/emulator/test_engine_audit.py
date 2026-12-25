@@ -1196,3 +1196,24 @@ def test_entry_abilities(lab, side, species, foe, stage, seeded):
         whose, index, level = stage
         assert stat_levels(lab, us if whose == "own" else them)[index] == level
     assert bool(lab.game.read_raw(f"w{them}SubStatus4")[0] & bit("SUBSTATUS_LEECH_SEED")) == seeded
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("rain", [False, True])
+def test_swift_swim_and_hydration(lab, side, rain):
+    """Swift Swim (Omastar): Speed x2 in rain (move_order.asm), so it outruns Gyarados only then.
+    Hydration (Vaporeon): cures its status at the end of the turn in rain."""
+    from battle_lab import battle_const
+    lab.silence()
+    weather = {"wBattleWeather": battle_const("WEATHER_RAIN") if rain else 0, "wWeatherCount": 4}
+    teams = ([mon("OMASTAR", "TACKLE")], [mon("GYARADOS", "TACKLE")])
+    lab.setup(*(teams if side == PLAYER else teams[::-1]), wBattlePlayerAction=0, wCurPlayerMove="TACKLE",
+              wCurEnemyMove="TACKLE", **weather)
+    lab.run("DetermineMoveOrder")
+    assert lab.carry() == (rain if side == PLAYER else not rain)
+    teams = ([mon("VAPOREON", "TACKLE", status="BRN")], [mon("SNORLAX", "TACKLE", status="BRN")])
+    lab.setup(*(teams if side == PLAYER else teams[::-1]), **weather)
+    lab.run("TurnEndAbilities", limit=20000)
+    own, other = ("wBattleMonStatus", "wEnemyMonStatus")[::1 if side == PLAYER else -1]
+    assert (lab.game.read_raw(own)[0] == 0) == rain
+    assert lab.game.read_raw(other)[0] != 0
