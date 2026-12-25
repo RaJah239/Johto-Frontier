@@ -225,6 +225,17 @@ ClearBattleRAM:
 	ld [wRegeneratorShown], a
 	ld [wEvolvableFlags], a
 
+	; no items lent yet (ReturnLentItems)
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPartyItemsLent)
+	ldh [rSVBK], a
+	xor a
+	ld [wPartyItemsLent], a
+	pop af
+	ldh [rSVBK], a
+	xor a
+
 	ld hl, wPlayerHPPal
 	ld [hli], a
 	ld [hl], a

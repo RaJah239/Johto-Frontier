@@ -1383,3 +1383,40 @@ def test_assault_vest_leaves_only_attacks_to_pick(lab, item, moves, pickable):
     lab.setup([mon("SNORLAX", *moves, item=item)], [mon("MACHAMP", "TACKLE")], wPlayerTauntCount=0, wPlayerDisableCount=0)
     lab.run("PlayerHasPickableMove", limit=20000)
     assert (lab.game.gb.register_file.F & 0x80 == 0) == pickable  # nz: a move to pick
+
+
+ITEM_MOVES = [  # (whose turn, command, the player's item, the foe's, battle mode, the player's item after the battle)
+    ("enemy Knock Off", ENEMY, "BattleCommand_KnockOff", "LEFTOVERS", None, 2, "LEFTOVERS"),
+    ("enemy Thief", ENEMY, "BattleCommand_Thief", "LEFTOVERS", None, 2, "LEFTOVERS"),
+    ("player's Trick", PLAYER, "BattleCommand_Trick", "LEFTOVERS", "CHOICE_SCARF", 2, "LEFTOVERS"),
+    ("enemy Trick, wild", ENEMY, "BattleCommand_Trick", "LEFTOVERS", "CHOICE_SCARF", 1, "LEFTOVERS"),
+    ("player's Thief, trainer", PLAYER, "BattleCommand_Thief", None, "LEFTOVERS", 2, None),
+    ("player's Thief, wild: kept", PLAYER, "BattleCommand_Thief", None, "LEFTOVERS", 1, "LEFTOVERS"),
+]
+
+
+@pytest.mark.parametrize("case", ITEM_MOVES, ids=[c[0] for c in ITEM_MOVES])
+def test_moved_items_come_back_after_the_battle(lab, case):
+    """N3: what Knock Off, Thief and Trick take from or swap with the player's mon comes back after the battle
+    (ReturnLentItems, from ExitBattle); an item the player's Thief takes from a wild mon is kept."""
+    from battle_lab import item_id
+    _, side, command, ours, theirs, mode, after = case
+    lab.silence()
+    lab.setup([mon("SNORLAX", "TACKLE", item=ours), mon("MACHAMP", "TACKLE")],
+              [mon("MACHAMP", "TACKLE", item=theirs)], wBattleMode=mode, wLinkMode=0, wEffectFailed=0, wAttackMissed=0)
+    assert lab.game.read_raw("wPartyItemsLent")[0] == 0
+    lab.run(command, turn=side, limit=60000)
+    assert lab.game.read_raw("wPartyMon1Item")[0] != item_id(ours)  # (it moved)
+    lab.run("ReturnLentItems", limit=20000)
+    assert lab.game.read_raw("wPartyMon1Item")[0] == item_id(after)
+    assert lab.game.read_raw("wPartyItemsLent")[0] == 0
+
+
+def test_an_item_used_up_stays_used(lab):
+    """A Berry eaten in battle is not given back (only moved items are)."""
+    lab.silence()
+    lab.setup([mon("SNORLAX", "TACKLE", item="GOLD_BERRY", hp=0.3)], [mon("MACHAMP", "TACKLE")])
+    lab.run("HandleHealingItems", limit=20000)
+    assert lab.game.read_raw("wPartyMon1Item")[0] == 0
+    lab.run("ReturnLentItems", limit=20000)
+    assert lab.game.read_raw("wPartyMon1Item")[0] == 0

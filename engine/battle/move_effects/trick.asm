@@ -47,12 +47,14 @@ BattleCommand_Trick:
 	ld a, [wLinkMode]
 	and a
 	jr z, .trade_items
+	call RecordPlayerItemLent ; (the player's item comes back after the battle)
 
 	ld a, [wBattleMode]
 	dec a
 	jr z, .failed
 
 .trade_items
+	call RecordPlayerItemLent ; (the player's item comes back after the battle)
 ; Put enemy's item in wNamedObjectIndex
 	ld hl, wEnemyMonItem
 	ld a, [hl]

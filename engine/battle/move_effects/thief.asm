@@ -41,6 +41,9 @@ BattleCommand_Thief:
 	ret z
 
 .stealenemyitem
+	ld a, [wBattleMode]
+	dec a
+	call nz, RecordPlayerItemLent ; (from a trainer: given back; from a wild mon: kept)
 	call .enemyitem
 	xor a
 	ld [hl], a
@@ -83,9 +86,9 @@ BattleCommand_Thief:
 	newfarcall UltimateKeepsItem
 	ret c
 
-; If the enemy steals your item,
-; it's gone for good if you don't get it back.
+; If the enemy steals your item, it comes back after the battle.
 
+	call RecordPlayerItemLent
 	call .playeritem
 	xor a
 	ld [hl], a
@@ -154,4 +157,44 @@ RecalculateOpponentItemStats:
 	farcall CalcPokemonStats
 	pop af
 	ldh [hBattleTurn], a
+	ret
+
+RecordPlayerItemLent:
+; Knock Off, Thief or Trick is about to change the player's battle mon's item:
+; the first time this battle, remember the item it holds now, for
+; ReturnLentItems. Preserves bc, de, hl.
+	push hl
+	push bc
+	push de
+	ld a, [wCurBattleMon]
+	ld c, a
+	ld a, [wBattleMonItem]
+	ld d, a
+	ldh a, [rSVBK]
+	ld e, a
+	ld a, BANK(wPartyItemsLent)
+	ldh [rSVBK], a
+	ld b, 0
+	ld hl, wPartyItemsBefore
+	add hl, bc
+	inc c
+	ld a, 1 << 7
+.mask
+	rlca
+	dec c
+	jr nz, .mask
+	ld b, a
+	ld a, [wPartyItemsLent]
+	and b
+	jr nz, .done
+	ld a, [wPartyItemsLent]
+	or b
+	ld [wPartyItemsLent], a
+	ld [hl], d
+.done
+	ld a, e
+	ldh [rSVBK], a
+	pop de
+	pop bc
+	pop hl
 	ret

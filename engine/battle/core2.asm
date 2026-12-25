@@ -51,6 +51,7 @@ CopyBackpic:
 ExitBattle:
 	xor a
 	ld [wTrainerRematchReduced], a
+	call ReturnLentItems
 	farcall UpdatePartyStats
 	call .HandleEndOfBattle
 	farcall AmbrosiaAfterBattle
@@ -74,6 +75,44 @@ ExitBattle:
 	ld [wForceEvolution], a
 	predef EvolveAfterBattle
 	farjp GivePokerusAndConvertBerries
+
+ReturnLentItems:
+; Give back the items Knock Off, Thief and Trick moved (RecordPlayerItemLent).
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPartyItemsLent)
+	ldh [rSVBK], a
+	ld hl, wPartyItemsLent
+	ld b, [hl]
+	ld [hl], 0
+	inc hl
+	assert wPartyItemsBefore == wPartyItemsLent + 1
+	ld de, wPartyMon1Item
+	ld c, PARTY_LENGTH
+.loop
+	srl b
+	jr nc, .next
+	ld a, BANK(wPartyItemsLent)
+	ldh [rSVBK], a
+	ld a, [hl]
+	push af
+	ld a, BANK(wPartyMon1Item)
+	ldh [rSVBK], a
+	pop af
+	ld [de], a
+.next
+	inc hl
+	push hl
+	ld hl, PARTYMON_STRUCT_LENGTH
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	dec c
+	jr nz, .loop
+	pop af
+	ldh [rSVBK], a
+	ret
 
 GetTrainerBackpic:
 ; Load the player character's backpic (6x6) into VRAM starting from vTiles2 tile $31.

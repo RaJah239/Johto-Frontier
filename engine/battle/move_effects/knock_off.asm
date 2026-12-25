@@ -64,7 +64,8 @@ BattleCommand_KnockOff:
 	newfarcall UltimateKeepsItem
 	ret c
 
-; Remove player item
+; Remove player item (it comes back after the battle)
+	call RecordPlayerItemLent
 	call .playeritem
 	xor a
 	ld [hl], a
