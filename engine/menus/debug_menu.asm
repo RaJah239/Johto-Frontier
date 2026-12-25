@@ -561,16 +561,16 @@ DebugGiveBasicsParty:
 
 .mons
 	; species, level, item
-	dw MAGIKARP
-	db 49, NO_ITEM
+	dw GYARADOS
+	db 50, NO_ITEM
 	dw TYRANITAR
-	db 55, LEFTOVERS
+	db 50, LEFTOVERS
 	dw GENGAR
 	db 50, SPELL_TAG
 	dw SCIZOR
 	db 50, METAL_COAT
 	dw DRAGONITE
-	db 55, LIFE_ORB
+	db 50, LIFE_ORB
 	dw LAPRAS
 	db 50, MYSTIC_WATER
 .mons_end
