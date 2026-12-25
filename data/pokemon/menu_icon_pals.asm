@@ -304,6 +304,7 @@ MonMenuIconPals:
 	icon_pals GREEN,  RED    ; TURTWIG
 	icon_pals GREEN,  RED    ; GROTLE
 	icon_pals GREEN,  PURPLE ; TORTERRA
+	icon_pals BLUE,   YELLOW ; EMPOLEON
 	icon_pals BLUE,   RED    ; LITWICK
 	icon_pals BLUE,   RED    ; LAMPENT
 	icon_pals BLUE,   RED    ; CHANDELURE

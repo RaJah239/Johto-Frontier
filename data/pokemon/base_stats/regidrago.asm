@@ -1,4 +1,4 @@
-	base_species REGIDRAGO ; 393
+	base_species REGIDRAGO ; 394
 
 	db 200, 100,  50,  80, 100,  50 ; 580 BST
 	evs 3, 0, 0, 0, 0, 0

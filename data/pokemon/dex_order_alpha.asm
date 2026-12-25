@@ -105,6 +105,7 @@ AlphabeticalPokedexOrder:
 	dw ELECTRIKE
 	dw ELECTRODE_H
 	dw ELEKID
+	dw EMPOLEON
 	dw ENTEI
 	dw ESCAVALIER
 	dw ESPEON

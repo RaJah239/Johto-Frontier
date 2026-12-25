@@ -297,6 +297,7 @@ PokemonNames::
 	db "TURTWIG@@@"
 	db "GROTLE@@@@"
 	db "Torterra@@"
+	db "EMPOLEON@@"
 	db "Litwick@@@"
 	db "Lampent@@@"
 	db "Chandelure"

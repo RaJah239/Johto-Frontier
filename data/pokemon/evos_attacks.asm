@@ -2654,3 +2654,16 @@ TurtwigEvosAttacks:
 	learnset 41, GIGA_DRAIN
 	learnset 45, LEAF_STORM
 	db 0 ; no more level-up moves
+
+EmpoleonEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 1, PECK
+	learnset 15, BUBBLEBEAM
+	learnset 16, METAL_CLAW
+	learnset 20, SWAGGER
+	learnset 36, WHIRLPOOL
+	learnset 36, AQUA_JET
+	learnset 43, MIST
+	learnset 49, DRILL_PECK
+	db 0 ; no more level-up moves

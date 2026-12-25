@@ -303,6 +303,7 @@ Footprints:
  INCBIN "gfx/footprints/turtwig.1bpp" ; TURTWIG
  INCBIN "gfx/footprints/grotle.1bpp" ; GROTLE
  INCBIN "gfx/footprints/torterra.1bpp"
+ INCBIN "gfx/footprints/empoleon.1bpp" ; EMPOLEON
  INCBIN "gfx/footprints/litwick.1bpp" ; LITWICK
  INCBIN "gfx/footprints/lampent.1bpp" ; LAMPENT
  INCBIN "gfx/footprints/blank.1bpp" ; CHANDELURE

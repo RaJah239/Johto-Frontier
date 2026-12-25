@@ -305,6 +305,7 @@ MiniIconPointers:
 	mini_gfx TurtwigMini
 	mini_gfx GrotleMini
 	mini_gfx TorterraIcon
+	mini_gfx EmpoleonIcon
 	mini_gfx LitwickIcon
 	mini_gfx LampentIcon
 	mini_gfx ChandelureIcon
@@ -713,6 +714,7 @@ MiniMaskPointers:
 	mini_gfx SkarmoryMiniMask
 	mini_gfx TurtwigMiniMask
 	mini_gfx GrotleMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

@@ -295,6 +295,7 @@ NewPokedexOrder:
 	dw TURTWIG
 	dw GROTLE
 	dw TORTERRA
+	dw EMPOLEON
 	dw LITWICK
 	dw LAMPENT
 	dw CHANDELURE
