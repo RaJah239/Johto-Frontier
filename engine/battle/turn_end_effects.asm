@@ -151,7 +151,7 @@ GetSideHeldItem:
 	ret
 
 HandleStatBoostingHeldItems:
-; The effects handled here are not used in-game.
+; Haste Herb (Speed) and X Accuracy (accuracy): +1 at the end of a turn the holder started.
 	ld hl, .Side
 	jr TurnEndForBothSides
 

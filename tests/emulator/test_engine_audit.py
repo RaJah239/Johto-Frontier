@@ -378,3 +378,63 @@ def test_rocky_helmet_and_protect_pads(lab, side, pads, move, hurt):
     damage = side_hit(lab, attacker, mon("SNORLAX", item="ROCKY_HELMET"), side)
     assert damage > 0
     assert (lab.word(hp) < lab.word(hp.replace("HP", "MaxHP"))) == hurt
+
+
+def type_boost_cases():
+    """(item, its type's move, another type's move) for every type-boost item, from the item and move data."""
+    from battle_lab import ROOT
+    attrs = (ROOT / "data" / "items" / "attributes.asm").read_text(encoding="utf-8")
+    items = re.findall(r"^\s*; (\w+)\n\s*item_attribute [^,]+, HELD_(\w+)_BOOST, (\d+)", attrs, re.M)
+    moves = (ROOT / "data" / "moves" / "moves.asm").read_text(encoding="utf-8").split("Moves::")[1]
+    simple = {"NORMAL_HIT", "BURN_HIT", "PARALYZE_HIT", "FREEZE_HIT", "POISON_HIT", "FLINCH_HIT", "CONFUSE_HIT", "ALWAYS_HIT"}
+    best = {}
+    for name, effect, power, typ, cat in re.findall(r"^\s*move (\w+),\s*EFFECT_(\w+),\s*(\d+),\s*(\w+),\s*(\w+)", moves, re.M):
+        if effect in simple and cat != "STATUS" and 30 <= int(power) <= 80:
+            typ = typ.replace("_TYPE", "")
+            if typ not in best or int(power) < best[typ][1]:
+                best[typ] = (name, int(power))
+    return [(item, best[typ][0], best["FIRE" if typ == "NORMAL" else "NORMAL"][0], int(boost))
+            for item, typ, boost in items]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("item, move, other, boost", type_boost_cases(), ids=[c[0] for c in type_boost_cases()])
+def test_type_boost_items(lab, side, item, move, other, boost):
+    """(100 + parameter)% on the item's type only (BattleCommand_DamageCalc, the descriptions)."""
+    lab.silence()
+    defender = mon("MACHAMP") if move in ("ASTONISH", "LICK", "SHADOW_SNEAK", "SHADOW_CLAW", "NIGHT_SHADE", "SHADOW_PUNCH") else mon("SNORLAX")
+    for used, factor in ((move, 1 + boost / 100), (other, 1.0)):
+        base = side_hit(lab, mon("MACHAMP", used), defender, side)
+        got = side_hit(lab, mon("MACHAMP", used, item=item), defender, side)
+        assert base > 10 and close(got, base, factor), (used, base, got)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("item, stat", [("HASTE_HERB", "Spd"), ("X_ACCURACY", "Acc")])
+@pytest.mark.parametrize("sent_out", [False, True])
+def test_end_of_turn_stat_up_items(lab, side, item, stat, sent_out):
+    """Haste Herb / X Accuracy: +1 at the end of a turn the holder started, then used up;
+    not on the turn it was sent out (SentOutThisTurn)."""
+    holder, other = mon("MACHAMP", "TACKLE", item=item), mon("SNORLAX", "TACKLE")
+    teams = ([holder], [other]) if side == PLAYER else ([other], [holder])
+    who = ("Player", "Enemy")[side]
+    lab.setup(*teams, **{"wPlayerTurnStartMon": 0, "wEnemyTurnStartMon": 0, f"w{who}TurnStartMon": 1 if sent_out else 0})
+    lab.silence()
+    lab.run("HandleStatBoostingHeldItems")
+    level = lab.game.read_raw(f"w{who}{stat}Level")[0]
+    held = lab.game.read_raw(("wBattleMonItem", "wEnemyMonItem")[side])[0]
+    assert (level, held == 0) == ((7, False) if sent_out else (8, True))
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("roll, first", [(0, True), (59, True), (60, False), (255, False)])
+def test_quick_claw(lab, side, roll, first):
+    """Quick Claw (parameter 60): a slower holder moves first when BattleRandom < 60 (DetermineMoveOrder)."""
+    holder, other = mon("SNORLAX", "TACKLE", item="QUICK_CLAW"), mon("MACHAMP", "TACKLE")
+    teams = ([holder], [other]) if side == PLAYER else ([other], [holder])
+    lab.setup(*teams, wCurPlayerMove="TACKLE", wCurEnemyMove="TACKLE", wBattlePlayerAction=0)
+    lab.silence()
+    lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
+    lab.run("DetermineMoveOrder")
+    player_first = lab.carry()
+    assert player_first == (first if side == PLAYER else not first)

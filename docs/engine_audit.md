@@ -52,6 +52,9 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Expert Belt 1.2x on super / extremely effective only | `BattleCommand_Stab` Expert Belt block | 1.2x on SE, 1x neutral | description, comment | correct (`test_damage_factors`) |
 | Trap count 3-6, Grip Claw 7 | `BattleCommand_TrapTarget` | 2-5 hurting turns; Grip Claw: see N11 | description | correct (`test_trap_count_and_grip_claw`) |
 | Rocky Helmet hurts contact attackers; Protect Pads block it | `contact_recoil.asm` | no hurt with Pads or a non-contact move | descriptions | correct (`test_rocky_helmet_and_protect_pads`) |
+| Type-boost items (18): +parameter% (20) on their type only; Never-Melt Ice also ICE2 | `BattleCommand_DamageCalc` `TypeBoostItems` | 1.2x own type, 1x other | descriptions, comment | correct (`test_type_boost_items`) |
+| Haste Herb / X Accuracy: +1 Speed / accuracy at the end of a turn the holder started, then used up | `HandleStatBoostingHeldItems` | not on the turn it was sent out | descriptions, `SentOutThisTurn` comment | correct (`test_end_of_turn_stat_up_items`) |
+| Quick Claw: holder first when BattleRandom < 60 (equal priority, before Trick Room) | `DetermineMoveOrder` | | description | correct (`test_quick_claw`) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
 | Reflect / Light Screen double the defense, by category; not on a crit; not the user's own | `PlayerAttackDamage`, `EnemyAttackDamage` | halve the hit | Gen 2 rule, code | correct |
