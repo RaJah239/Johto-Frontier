@@ -181,6 +181,7 @@ BitmasksPointers:
 	dw AlakazamBitmasks
 	dw MeowthBitmasks
 	dw PersianBitmasks
+	dw SkittyBitmasks
 	dw DelcattyBitmasks
 	dw SnubbullBitmasks
 	dw GranbullBitmasks

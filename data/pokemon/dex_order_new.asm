@@ -183,6 +183,7 @@ NewPokedexOrder:
 	dw ALAKAZAM
 	dw MEOWTH
 	dw PERSIAN
+	dw SKITTY
 	dw DELCATTY
 	dw SNUBBULL
 	dw GRANBULL

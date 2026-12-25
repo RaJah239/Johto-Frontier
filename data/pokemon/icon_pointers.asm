@@ -186,6 +186,7 @@ IconPointers:
 	dw AlakazamIcon
 	dw MeowthIcon
 	dw PersianIcon
+	dw SkittyIcon
 	dw DelcattyIcon
 	dw SnubbullIcon
 	dw GranbullIcon

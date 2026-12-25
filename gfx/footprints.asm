@@ -191,6 +191,7 @@ Footprints:
  INCBIN "gfx/footprints/alakazam.1bpp" ; ALAKAZAM
  INCBIN "gfx/footprints/meowth.1bpp"
  INCBIN "gfx/footprints/persian.1bpp"
+ INCBIN "gfx/footprints/skitty.1bpp" ; SKITTY
  INCBIN "gfx/footprints/delcatty.1bpp" ; DELCATTY
  INCBIN "gfx/footprints/snubbull.1bpp" 
  INCBIN "gfx/footprints/granbull.1bpp"

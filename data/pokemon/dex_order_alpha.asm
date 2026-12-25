@@ -311,6 +311,7 @@ AlphabeticalPokedexOrder:
 	dw SILCOON
 	dw SKARMORY
 	dw SKIPLOOM
+	dw SKITTY
 	dw SKORUPI
 	dw SLOWBRO
 	dw SLOWBRO_G

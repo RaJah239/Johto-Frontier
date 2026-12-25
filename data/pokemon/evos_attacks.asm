@@ -2529,3 +2529,21 @@ DelcattyEvosAttacks:
 	learnset 1, SING
 	learnset 1, ATTRACT
 	db 0 ; no more level-up moves
+
+SkittyEvosAttacks:
+	evo EVOLVE_ITEM, MOON_STONE, DELCATTY
+	db 0 ; no more evolutions
+	learnset 1, FAKE_OUT
+	learnset 1, GROWL
+	learnset 1, TACKLE
+	learnset 4, FORESIGHT
+	learnset 8, SING
+	learnset 11, ATTRACT
+	learnset 18, FEINT_ATTACK
+	learnset 22, CHARM
+	learnset 32, COVET
+	learnset 36, HEAL_BELL
+	learnset 39, DOUBLE_EDGE
+	learnset 43, TICKLE
+	learnset 46, PLAY_ROUGH
+	db 0 ; no more level-up moves

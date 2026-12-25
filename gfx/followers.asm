@@ -1329,3 +1329,7 @@ Follower_makuhita:: INCBIN "gfx/followers/makuhita_masked.2bpp.lz"
 SECTION "Follower delcatty", ROMX
 Follower_delcatty:: INCBIN "gfx/followers/delcatty_masked.2bpp.lz"
 
+
+SECTION "Follower skitty", ROMX
+Follower_skitty:: INCBIN "gfx/followers/skitty_masked.2bpp.lz"
+

@@ -1409,3 +1409,8 @@ SECTION "Pics Delcatty", ROMX
 DelcattyFrontpic:INCBIN "gfx/pokemon/delcatty/front.animated.2bpp.lz"
 DelcattyBackpic:      INCBIN "gfx/pokemon/delcatty/back.2bpp.lz"
 
+
+SECTION "Pics Skitty", ROMX
+SkittyFrontpic:INCBIN "gfx/pokemon/skitty/front.animated.2bpp.lz"
+SkittyBackpic:        INCBIN "gfx/pokemon/skitty/back.2bpp.lz"
+

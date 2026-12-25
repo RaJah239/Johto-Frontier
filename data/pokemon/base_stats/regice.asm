@@ -1,4 +1,4 @@
-	base_species REGICE ; 381
+	base_species REGICE ; 382
 
 	db  80,  50, 100,  50, 100, 200 ; 580 BST
 	evs 0, 0, 0, 0, 0, 3

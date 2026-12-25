@@ -531,3 +531,13 @@ MakuhitaEggMoves:
 	dw FORESIGHT
 	dw REVENGE
 	dw -1 ; end
+
+SkittyEggMoves:
+	dw BATON_PASS
+	dw FAKE_OUT
+	dw MUD_BOMB
+	dw PAY_DAY
+	dw SUCKER_PUNCH
+	dw TICKLE
+	dw ZEN_HEADBUTT
+	dw -1 ; end

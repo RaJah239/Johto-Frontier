@@ -103,6 +103,7 @@ PORTED_EVOLUTIONS = [
     ("VIBRAVA", "FLYGON"),
     ("TRAPINCH", "VIBRAVA"),
     ("MAKUHITA", "HARIYAMA"),
+    ("SKITTY", "DELCATTY"),
 ]
 
 
