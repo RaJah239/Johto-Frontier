@@ -13,8 +13,7 @@ F1-F77 and decisions D1-D12 are not repeated here.
 
 ## Next
 
-1. Test the held items still untested (see the data row in Coverage), both sides.
-2. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
+1. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
 
@@ -39,7 +38,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | `far_command_index.asm`, `wild_area_special_moves.asm`, `menu.asm`, `final_text.asm`, `returntobattle_useball.asm` | read | |
 | `used_move_text.asm`, `start_battle.asm` | read | |
 | display: `check_battle_scene.asm`, `link_record.asm`, `sliding_intro.asm`, `trainer_huds.asm`, `update_battle_huds.asm`, `vs_intro.asm`, `thinking_list.asm` | unread (`thinking_list.asm` 42-90 read) | |
-| `data/moves/*`, `data/items/*`, `data/types/*`, `data/abilities/*` | partly read | moves.asm, move descriptions, crit list, effect priorities, item attributes (held effects) and descriptions: cross-checked. Types: normal vs inverse chart compared (N10). Abilities: all 121 lists well-formed (dw, -1 end, real species, no duplicates). Items with tests now: damage items, type boosts, Quick Claw, Haste Herb, X Accuracy, Grip Claw, Rocky Helmet, Protect Pads, status and confusion berries. Untested: Berry Juice, Amulet Coin, Catch Charm, Brightpowder, King's Rock, Focus Band, Scope Lens |
+| `data/moves/*`, `data/items/*`, `data/types/*`, `data/abilities/*` | partly read | moves.asm, move descriptions, crit list, effect priorities, item attributes (held effects) and descriptions: cross-checked. Types: normal vs inverse chart compared (N10). Abilities: all 121 lists well-formed (dw, -1 end, real species, no duplicates). Items with tests now: damage items, type boosts, Quick Claw, Haste Herb, X Accuracy, Grip Claw, Rocky Helmet, Protect Pads, status and confusion berries. King's Rock and Focus Band tested here; Scope Lens and Brightpowder by earlier tests; Berry Juice shares HELD_BERRY with Berry. Out of the battle engine: Amulet Coin (prize money), Catch Charm (catching) |
 | `engine/battle/ai/*` | out of scope (AI audit) | |
 
 ## Rules
@@ -57,6 +56,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Quick Claw: holder first when BattleRandom < 60 (equal priority, before Trick Room) | `DetermineMoveOrder` | | description | correct (`test_quick_claw`) |
 | Status berries cure their own status only, then are used up; MiracleBerry all (and confusion) | `UseHeldStatusHealingItem` | | `held_heal_status.asm`, descriptions | correct (`test_status_berries`) |
 | Bitter Berry / MiracleBerry cure confusion, then are used up | `UseConfusionHealingItem` | | descriptions | correct (`test_confusion_berries`) |
+| King's Rock: flinch when BattleRandom < 30 | `BattleCommand_HeldFlinch` | | description | correct (`test_kings_rock`) |
+| Focus Band: 1 HP left from a KO when its roll < 30 | `BattleCommand_ApplyDamage .focus_band` | | description | correct (`test_focus_band`) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
 | Reflect / Light Screen double the defense, by category; not on a crit; not the user's own | `PlayerAttackDamage`, `EnemyAttackDamage` | halve the hit | Gen 2 rule, code | correct |

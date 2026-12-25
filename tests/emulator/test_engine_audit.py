@@ -481,3 +481,27 @@ def test_confusion_berries(lab, side, berry, cures):
     confused = lab.game.read_raw(f"w{who}SubStatus3")[0] & bit("SUBSTATUS_CONFUSED")
     used = lab.game.read_raw(("wBattleMonItem", "wEnemyMonItem")[side])[0] == 0
     assert (not confused, used) == (cures, cures)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("item, roll, flinch", [("KINGS_ROCK", 29, True), ("KINGS_ROCK", 30, False), (None, 0, False)])
+def test_kings_rock(lab, side, item, roll, flinch):
+    """BattleCommand_HeldFlinch: King's Rock (parameter 30) flinches the target when BattleRandom < 30."""
+    attacker, defender = mon("MACHAMP", "TACKLE", item=item), mon("SNORLAX", "TACKLE")
+    teams = ([attacker], [defender]) if side == PLAYER else ([defender], [attacker])
+    lab.setup(*teams, wAttackMissed=0)
+    lab.silence()
+    lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
+    lab.run("BattleCommand_HeldFlinch", turn=side)
+    target = ("wEnemySubStatus3", "wPlayerSubStatus3")[side]
+    assert bool(lab.game.read_raw(target)[0] & bit("SUBSTATUS_FLINCHED")) == flinch
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("item, roll, left", [("FOCUS_BAND", 29, 1), ("FOCUS_BAND", 30, 0), (None, 0, 0)])
+def test_focus_band(lab, side, item, roll, left):
+    """BattleCommand_ApplyDamage: Focus Band (parameter 30) leaves 1 HP from a KO when its roll < 30."""
+    lab.silence()
+    lab.patch("BattleCommand_ApplyDamage.focus_band", bytes((0x3E, roll, 0x00)))  # its own BattleRandom call
+    side_hit(lab, mon("MACHAMP", "TACKLE"), mon("SNORLAX", item=item, hp=0.02), side)
+    assert lab.word(("wEnemyMonHP", "wBattleMonHP")[side]) == left
