@@ -1469,3 +1469,8 @@ SECTION "Pics Piplup", ROMX
 PiplupFrontpic:INCBIN "gfx/pokemon/piplup/front.animated.2bpp.lz"
 PiplupBackpic:        INCBIN "gfx/pokemon/piplup/back.2bpp.lz"
 
+
+SECTION "Pics Infernape", ROMX
+InfernapeFrontpic:INCBIN "gfx/pokemon/infernape/front.animated.2bpp.lz"
+InfernapeBackpic:     INCBIN "gfx/pokemon/infernape/back.2bpp.lz"
+

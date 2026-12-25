@@ -293,6 +293,7 @@ BitmasksPointers:
 	dw TurtwigBitmasks
 	dw GrotleBitmasks
 	dw TorterraBitmasks
+	dw InfernapeBitmasks
 	dw PiplupBitmasks
 	dw PrinplupBitmasks
 	dw EmpoleonBitmasks

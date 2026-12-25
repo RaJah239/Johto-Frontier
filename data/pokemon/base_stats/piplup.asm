@@ -1,4 +1,4 @@
-	base_species PIPLUP ; 294
+	base_species PIPLUP ; 295
 
 	db  53,  51,  53,  40,  61,  56 ; 314 BST
 	evs 0, 0, 0, 0, 1, 0

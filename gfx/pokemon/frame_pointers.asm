@@ -293,6 +293,7 @@ FramesPointers:
 	dw TurtwigFrames
 	dw GrotleFrames
 	dw TorterraFrames
+	dw InfernapeFrames
 	dw PiplupFrames
 	dw PrinplupFrames
 	dw EmpoleonFrames

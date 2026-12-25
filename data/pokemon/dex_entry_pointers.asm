@@ -294,6 +294,7 @@ PokedexDataPointerTable:
 	dba TurtwigPokedexEntry
 	dba GrotlePokedexEntry
  	dba TorterraPokedexEntry
+	dba InfernapePokedexEntry
 	dba PiplupPokedexEntry
 	dba PrinplupPokedexEntry
 	dba EmpoleonPokedexEntry

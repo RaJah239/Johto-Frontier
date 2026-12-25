@@ -2692,3 +2692,15 @@ PiplupEvosAttacks:
 	learnset 37, DRILL_PECK
 	learnset 41, HYDRO_PUMP
 	db 0 ; no more level-up moves
+
+InfernapeEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 1, EMBER
+	learnset 1, TAUNT
+	learnset 14, MACH_PUNCH
+	learnset 26, FAKE_OUT
+	learnset 29, NASTY_PLOT
+	learnset 36, CLOSE_COMBAT
+	learnset 42, FIRE_SPIN
+	db 0 ; no more level-up moves

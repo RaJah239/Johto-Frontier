@@ -167,6 +167,7 @@ AlphabeticalPokedexOrder:
 	dw HYDREIGON
 	dw HYPNO
 	dw INCINEROAR
+	dw INFERNAPE
 	dw IVYSAUR
 	dw JIRACHI
 	dw JOLTEON
