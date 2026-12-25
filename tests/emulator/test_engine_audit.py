@@ -774,3 +774,51 @@ def test_iron_fist(lab, side, move, factor):
     lab.patch("HandleIronFist", bytes((0xC9,)))
     base = side_hit(lab, mon("METAGROSS", move), mon("SNORLAX"), side)
     assert base > 10 and close(got, base, factor), (base, got)
+
+
+# Abilities: when they trigger, and when they must not (both sides; sources: the lists' comments)
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("species, recoil", [("AERODACTYL", False), ("MACHAMP", True)])
+def test_rock_head_takes_no_recoil(lab, side, species, recoil):
+    lab.silence()
+    dealt, lost = hit_can_miss(lab, mon(species, "DOUBLE_EDGE"), mon("SNORLAX"), side, 0xB3,
+                               **{("wPlayerSubStatus4", "wEnemySubStatus4")[side]: bit("SUBSTATUS_X_ACCURACY")})
+    assert dealt > 0 and (lost > 0) == recoil
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("species, move, lands", [("AERODACTYL", "STONE_EDGE", True), ("AERODACTYL", "ROCK_SLIDE", True),
+                                                  ("MACHAMP", "STONE_EDGE", False), ("MACHAMP", "ROCK_SLIDE", False)])
+def test_stonebound_and_stonefall_never_miss(lab, side, species, move, lands):
+    """Stonebound: Stone Edge never misses; Stonefall: Rock Slide (Aerodactyl). +6 evasion, the worst roll."""
+    lab.silence()
+    dealt, _ = hit_can_miss(lab, mon(species, move), mon("SNORLAX"), side, 0xFF, **(EVASIVE if side == PLAYER else mirror(EVASIVE)))
+    assert (dealt > 0) == lands
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("target, crit", [("OMASTAR", 0), ("SNORLAX", 1)])
+def test_crit_guard(lab, side, target, crit):
+    """Crit Guard (Omastar) can't be critically hit: the crit that would land is cancelled."""
+    attacker, defender = mon("MACHAMP", "SLASH"), mon(target, "TACKLE")
+    teams = ([attacker], [defender]) if side == PLAYER else ([defender], [attacker])
+    lab.setup(*teams, wCriticalHit=0)
+    lab.silence()
+    lab.run("_BattleCommand_Critical.CritGuard", turn=side)
+    assert lab.game.read_raw("wCriticalHit")[0] == crit
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("species, item, hurt", [("AGGRON", None, False), ("SNORLAX", "HEAVY_BOOTS", False), ("SNORLAX", None, True)])
+def test_hazard_guard_and_heavy_boots(lab, side, species, item, hurt):
+    """Hazard Guard (Aggron) and Heavy Boots: no entry hazard damage (Spikes and Stealth Rock up)."""
+    holder, other = mon(species, "TACKLE", item=item), mon("MACHAMP", "TACKLE")
+    teams = ([holder], [other]) if side == PLAYER else ([other], [holder])
+    who = ("wPlayerScreens", "wEnemyScreens")[side]
+    lab.setup(*teams, **{who: bit("SCREENS_SPIKES") | bit("SCREENS_STEALTH_ROCK")})
+    lab.silence()
+    hp = ("wBattleMonHP", "wEnemyMonHP")[side]
+    before = lab.word(hp)
+    lab.run("SpikesDamage.Hazards", turn=side)
+    assert (lab.word(hp) < before) == hurt

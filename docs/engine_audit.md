@@ -14,7 +14,7 @@ F1-F77 and decisions D1-D12 are not repeated here.
 ## Next
 
 1. Move effects with no test yet: Attract, Metronome (both read, no finding).
-2. Abilities: when they trigger and when they must not, both sides (reuse the earlier audit's ability tests; list what's missing).
+2. Abilities in use with no test naming them: Bloodlust (Salamence), Preempt Iron Head (Blastoise), Preempt Zen Headbutt (Drowzee, Hypno). 50 more ability lists are empty (no mon has them): untested, listed as skipped.
 3. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
@@ -70,6 +70,10 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Heal Bell cures the user's whole party, not the foe; Rollout doubles each hit in a row; Sketch copies the foe's last move into its slot, in battle and in the party | `move_effects` | | descriptions | correct (`test_heal_bell_cures_the_whole_party`, `test_rollout_doubles_each_hit`, `test_sketch_copies_the_foes_last_move`) |
 | Type Sync (Espeon, Flareon, Jolteon, Porygon-Z, Vaporeon): STAB 2x, not 1.5x | `BattleCommand_Stab` | | list comment | correct (`test_type_sync_stab`) |
 | Iron Fist (Metagross): +20% on `PunchingMoves` only | `HandleIronFist` | | list comment | correct (`test_iron_fist`); DynamicPunch: N12 |
+| Rock Head (Aerodactyl): no recoil | `effect_commands.asm` `RockHeadPokemon` | | list comment | correct (`test_rock_head_takes_no_recoil`) |
+| Stonebound / Stonefall (Aerodactyl): Stone Edge / Rock Slide never miss | `surefire_ability` | | list comments | correct (`test_stonebound_and_stonefall_never_miss`) |
+| Crit Guard (Omastar): no crits against it | `_BattleCommand_Critical .CritGuard` | | list comment | correct (`test_crit_guard`) |
+| Hazard Guard (Aggron), Heavy Boots: no entry hazard damage | `SpikesDamage .Hazards` | | list comment, description | correct (`test_hazard_guard_and_heavy_boots`) |
 | Attract | `attract.asm` | opposite genders (by DVs), not Oblivious | description | read, no finding; untested (genders come from DVs the lab doesn't set) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
