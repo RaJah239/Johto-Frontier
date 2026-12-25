@@ -2639,3 +2639,18 @@ GrotleEvosAttacks:
 	learnset 42, CRUNCH
 	learnset 47, GIGA_DRAIN
 	db 0 ; no more level-up moves
+
+TurtwigEvosAttacks:
+	evo EVOLVE_LEVEL, 18, GROTLE
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 9, ABSORB
+	learnset 13, RAZOR_LEAF
+	learnset 17, CURSE
+	learnset 21, BITE
+	learnset 25, MEGA_DRAIN
+	learnset 29, LEECH_SEED
+	learnset 37, CRUNCH
+	learnset 41, GIGA_DRAIN
+	learnset 45, LEAF_STORM
+	db 0 ; no more level-up moves

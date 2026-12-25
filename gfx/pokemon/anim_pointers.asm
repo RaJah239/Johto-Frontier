@@ -290,6 +290,7 @@ AnimationPointers:
 	dw DondozoAnimation
 	dw CyclizarAnimation
 	dw SkarmoryAnimation
+	dw TurtwigAnimation
 	dw GrotleAnimation
 	dw TorterraAnimation
 	dw LitwickAnimation

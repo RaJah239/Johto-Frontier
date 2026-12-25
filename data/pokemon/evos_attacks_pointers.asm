@@ -292,6 +292,7 @@ EvosAttacksPointers::
 	dw DondozoEvosAttacks
 	dw CyclizarEvosAttacks
 	dw SkarmoryEvosAttacks
+	dw TurtwigEvosAttacks
 	dw GrotleEvosAttacks
 	dw TorterraEvosAttacks
 	dw LitwickEvosAttacks

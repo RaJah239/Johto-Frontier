@@ -296,6 +296,7 @@ PokemonCries::
 	mon_cry CRY_MANTINE,     -200,   500 ; DONDOZO SourApple
 	mon_cry CRY_DUNSPARCE,    100,   280 ; CYCLIZAR SourApple
 	mon_cry CRY_AMPHAROS,    2217,   384 ; SKARMORY
+	mon_cry CRY_TOGETIC,  $d00,  $050 ; TURTWIG
 	mon_cry CRY_MARILL,  $eec,  $180 ; GROTLE
 	mon_cry CRY_ENTEI,       $eee,  $270 ; TORTERRA SourApple
 	mon_cry CRY_WOOPER,  $030,  $0d0 ; LITWICK

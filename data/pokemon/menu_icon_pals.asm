@@ -301,6 +301,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   YELLOW ; DONDOZO
 	icon_pals BROWN,  GRAY   ; CYCLIZAR
 	icon_pals GRAY,   BROWN  ; SKARMORY
+	icon_pals GREEN,  RED    ; TURTWIG
 	icon_pals GREEN,  RED    ; GROTLE
 	icon_pals GREEN,  PURPLE ; TORTERRA
 	icon_pals BLUE,   RED    ; LITWICK

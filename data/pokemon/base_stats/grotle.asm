@@ -1,4 +1,4 @@
-	base_species GROTLE ; 291
+	base_species GROTLE ; 292
 
 	db  75,  89,  85,  36,  55,  65 ; 405 BST
 	evs 0, 1, 1, 0, 0, 0

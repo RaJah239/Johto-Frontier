@@ -290,6 +290,7 @@ FollowerGraphics:
 	dba Follower_dondozo
 	dba Follower_cyclizar
 	dba Follower_skarmory
+	dba Follower_turtwig
 	dba Follower_grotle
 	dba Follower_torterra
 	dba Follower_litwick

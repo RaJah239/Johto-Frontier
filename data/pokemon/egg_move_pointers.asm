@@ -290,6 +290,7 @@ EggMovePointers::
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw TurtwigEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
 	dw LitwickEggMoves

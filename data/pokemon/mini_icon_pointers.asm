@@ -302,6 +302,7 @@ MiniIconPointers:
 	mini_gfx DondozoIcon
 	mini_gfx CyclizarIcon
 	mini_gfx SkarmoryMini
+	mini_gfx TurtwigMini
 	mini_gfx GrotleMini
 	mini_gfx TorterraIcon
 	mini_gfx LitwickIcon
@@ -710,6 +711,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx SkarmoryMiniMask
+	mini_gfx TurtwigMiniMask
 	mini_gfx GrotleMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

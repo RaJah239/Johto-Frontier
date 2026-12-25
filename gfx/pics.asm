@@ -1449,3 +1449,8 @@ SECTION "Pics Grotle", ROMX
 GrotleFrontpic:INCBIN "gfx/pokemon/grotle/front.animated.2bpp.lz"
 GrotleBackpic:        INCBIN "gfx/pokemon/grotle/back.2bpp.lz"
 
+
+SECTION "Pics Turtwig", ROMX
+TurtwigFrontpic:INCBIN "gfx/pokemon/turtwig/front.animated.2bpp.lz"
+TurtwigBackpic:       INCBIN "gfx/pokemon/turtwig/back.2bpp.lz"
+

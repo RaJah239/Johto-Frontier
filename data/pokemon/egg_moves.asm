@@ -557,3 +557,13 @@ CrabrawlerEggMoves:
 	dw AMNESIA
 	dw STONE_EDGE
 	dw -1 ; end
+
+TurtwigEggMoves:
+	dw AMNESIA
+	dw BODY_SLAM
+	dw DOUBLE_EDGE
+	dw EARTH_POWER
+	dw GROWTH
+	dw THRASH
+	dw TICKLE
+	dw -1 ; end

@@ -1,4 +1,4 @@
-	base_species NIDOKING ; 313
+	base_species NIDOKING ; 314
 	;BST: 505
 	db  81, 102,  77,  85,  85,  75 ; 505 BST
 	evs 0,  3,  0,  0,  0,  0

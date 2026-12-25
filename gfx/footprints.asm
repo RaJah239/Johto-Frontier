@@ -300,6 +300,7 @@ Footprints:
  INCBIN "gfx/footprints/dondozo.1bpp" ; DONDOZO
  INCBIN "gfx/footprints/cyclizar.1bpp" ; CYCLIZAR
  INCBIN "gfx/footprints/skarmory.1bpp"
+ INCBIN "gfx/footprints/turtwig.1bpp" ; TURTWIG
  INCBIN "gfx/footprints/grotle.1bpp" ; GROTLE
  INCBIN "gfx/footprints/torterra.1bpp"
  INCBIN "gfx/footprints/litwick.1bpp" ; LITWICK

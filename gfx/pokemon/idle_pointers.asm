@@ -290,6 +290,7 @@ AnimationIdlePointers:
 	dw DondozoAnimationIdle
 	dw CyclizarAnimationIdle
 	dw SkarmoryAnimationIdle
+	dw TurtwigAnimationIdle
 	dw GrotleAnimationIdle
 	dw TorterraAnimationIdle
 	dw LitwickAnimationIdle

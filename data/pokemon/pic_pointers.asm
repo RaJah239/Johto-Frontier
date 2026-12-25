@@ -590,6 +590,8 @@ PokemonPicPointers::
  	dba CyclizarBackpic
  	dba SkarmoryFrontpic
  	dba SkarmoryBackpic
+	dba TurtwigFrontpic
+	dba TurtwigBackpic
 	dba GrotleFrontpic
 	dba GrotleBackpic
  	dba TorterraFrontpic

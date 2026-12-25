@@ -290,6 +290,7 @@ EvolutionMoves::
    dw NO_MOVE      ; DONDOZO
    dw NO_MOVE      ; CYCLIZAR
    dw NO_MOVE      ; SKARMORY
+   dw NO_MOVE      ; TURTWIG
    dw NO_MOVE      ; GROTLE
    dw NO_MOVE      ; TORTERRA
    dw NO_MOVE      ; LITWICK

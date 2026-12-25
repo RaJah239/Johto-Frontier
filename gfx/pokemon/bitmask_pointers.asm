@@ -290,6 +290,7 @@ BitmasksPointers:
 	dw DondozoBitmasks
 	dw CyclizarBitmasks
 	dw SkarmoryBitmasks
+	dw TurtwigBitmasks
 	dw GrotleBitmasks
 	dw TorterraBitmasks
 	dw LitwickBitmasks

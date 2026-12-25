@@ -295,6 +295,7 @@ IconPointers:
 	dw DondozoIcon
 	dw CyclizarIcon
 	dw SkarmoryIcon
+	dw TurtwigIcon
 	dw GrotleIcon
 	dw TorterraIcon
 	dw LitwickIcon
