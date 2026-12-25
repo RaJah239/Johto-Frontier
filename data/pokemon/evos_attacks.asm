@@ -2343,3 +2343,16 @@ SandileEvosAttacks:
 	learnset 43, EARTHQUAKE
 	learnset 46, THRASH
 	db 0 ; no more level-up moves
+
+MasquerainEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, QUICK_ATTACK
+	learnset 1, FORESIGHT
+	learnset 17, GUST
+	learnset 22, SCARY_FACE
+	learnset 26, STUN_SPORE
+	learnset 32, SIGNAL_BEAM
+	learnset 38, AIR_SLASH
+	learnset 42, BUG_BUZZ
+	learnset 48, WHIRLWIND
+	db 0 ; no more level-up moves

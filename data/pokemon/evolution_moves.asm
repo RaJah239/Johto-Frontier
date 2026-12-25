@@ -104,6 +104,7 @@ EvolutionMoves::
    dw NO_MOVE      ; ALTARIA
    dw NO_MOVE      ; YANMA
    dw NO_MOVE      ; YANMEGA
+   dw NO_MOVE      ; MASQUERAIN
    dw NO_MOVE      ; SKORUPI
    dw NO_MOVE      ; DRAPION
    dw NO_MOVE      ; WOOPER

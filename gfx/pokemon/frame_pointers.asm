@@ -104,6 +104,7 @@ FramesPointers:
 	dw AltariaFrames
 	dw YanmaFrames
 	dw YanmegaFrames
+	dw MasquerainFrames
 	dw SkorupiFrames
 	dw DrapionFrames
 	dw WooperFrames

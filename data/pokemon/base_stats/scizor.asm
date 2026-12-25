@@ -1,4 +1,4 @@
-	base_species SCIZOR ; 151
+	base_species SCIZOR ; 152
 
 	db  70, 130, 100,  65,  60,  80 ; 505 BST
 	evs  1,   3,   2,   1,   1,   1

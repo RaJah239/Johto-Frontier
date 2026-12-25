@@ -106,6 +106,7 @@ NewPokedexOrder:
 	dw ALTARIA
 	dw YANMA
 	dw YANMEGA
+	dw MASQUERAIN
 	dw SKORUPI
 	dw DRAPION
 	dw WOOPER

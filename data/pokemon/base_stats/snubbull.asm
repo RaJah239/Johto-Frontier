@@ -1,4 +1,4 @@
-	base_species SNUBBULL ; 171
+	base_species SNUBBULL ; 172
 
 	db  60,  80,  50,  30,  40,  40 ; 300 BST
 	evs  1,   1,   0,   0,   0,   0

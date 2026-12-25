@@ -115,6 +115,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   BROWN  ; ALTARIA
 	icon_pals RED,    BLUE   ; YANMA
 	icon_pals GREEN,  BLUE   ; YANMEGA
+	icon_pals BLUE,   YELLOW ; MASQUERAIN
 	icon_pals PURPLE, RED    ; SKORUPI
 	icon_pals PURPLE, RED    ; DRAPION
 	icon_pals BLUE,   PINK   ; WOOPER

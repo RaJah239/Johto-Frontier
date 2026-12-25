@@ -1,4 +1,4 @@
-	base_species NINETALES ; 177
+	base_species NINETALES ; 178
 
 	;   hp  atk  def  spd  sat  sdf ; 505 BST
 	db  73,  76,  75, 100,  81, 100

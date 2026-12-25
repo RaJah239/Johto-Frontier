@@ -114,6 +114,7 @@ Footprints:
  INCBIN "gfx/footprints/altaria.1bpp" 
  INCBIN "gfx/footprints/yanma.1bpp"  
  INCBIN "gfx/footprints/yanmega.1bpp"
+ INCBIN "gfx/footprints/masquerain.1bpp" ; MASQUERAIN
  INCBIN "gfx/footprints/skorupi_line.1bpp" 
  INCBIN "gfx/footprints/skorupi_line.1bpp" ; DRAPION
  INCBIN "gfx/footprints/wooper.1bpp"  

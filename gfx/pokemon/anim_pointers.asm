@@ -104,6 +104,7 @@ AnimationPointers:
 	dw AltariaAnimation
 	dw YanmaAnimation
 	dw YanmegaAnimation
+	dw MasquerainAnimation
 	dw SkorupiAnimation
 	dw DrapionAnimation
 	dw WooperAnimation

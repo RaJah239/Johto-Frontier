@@ -209,6 +209,7 @@ AlphabeticalPokedexOrder:
 	dw MAREEP
 	dw MARILL
 	dw MARSHTOMP
+	dw MASQUERAIN
 	dw MAWILE
 	dw MEGANIUM
 	dw MELMETAL

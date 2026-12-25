@@ -1,4 +1,4 @@
-	base_species MARSHTOMP ; 245
+	base_species MARSHTOMP ; 246
 
 	;   hp  atk  def  spd  sat  sdf ; 405 BST
 	db  70,  85,  70,  50,  60,  70

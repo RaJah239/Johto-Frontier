@@ -1,4 +1,4 @@
-	base_species BRIONNE ; 312
+	base_species BRIONNE ; 313
 	;bst 420
 	db  60,  69,  69,  50,  91,  81 ; 420 BST
 	evs 0,  0,  0,  0,  0,  2

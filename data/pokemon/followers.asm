@@ -104,6 +104,7 @@ FollowerGraphics:
 	dba Follower_altaria
 	dba Follower_yanma
 	dba Follower_yanmega
+	dba Follower_masquerain
 	dba Follower_skorupi
 	dba Follower_drapion
 	dba Follower_wooper

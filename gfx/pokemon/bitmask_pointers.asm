@@ -104,6 +104,7 @@ BitmasksPointers:
 	dw AltariaBitmasks
 	dw YanmaBitmasks
 	dw YanmegaBitmasks
+	dw MasquerainBitmasks
 	dw SkorupiBitmasks
 	dw DrapionBitmasks
 	dw WooperBitmasks

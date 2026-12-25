@@ -106,6 +106,7 @@ EvosAttacksPointers::
 	dw AltariaEvosAttacks
 	dw YanmaEvosAttacks
 	dw YanmegaEvosAttacks
+	dw MasquerainEvosAttacks
 	dw SkorupiEvosAttacks
 	dw DrapionEvosAttacks
 	dw WooperEvosAttacks

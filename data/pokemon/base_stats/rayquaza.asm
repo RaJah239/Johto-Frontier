@@ -1,4 +1,4 @@
-	base_species RAYQUAZA ; 367
+	base_species RAYQUAZA ; 368
 
 	db 105, 150,  90,  95, 150,  90 ; 680 BST
 	evs 0,  2,  0,  0,  1,  0

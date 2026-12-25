@@ -1349,3 +1349,8 @@ SECTION "Pics Sandile", ROMX
 SandileFrontpic:INCBIN "gfx/pokemon/sandile/front.animated.2bpp.lz"
 SandileBackpic:       INCBIN "gfx/pokemon/sandile/back.2bpp.lz"
 
+
+SECTION "Pics Masquerain", ROMX
+MasquerainFrontpic:INCBIN "gfx/pokemon/masquerain/front.animated.2bpp.lz"
+MasquerainBackpic:    INCBIN "gfx/pokemon/masquerain/back.2bpp.lz"
+

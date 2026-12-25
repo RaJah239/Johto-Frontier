@@ -1,4 +1,4 @@
-	base_species DUGTRIO_A ; 278
+	base_species DUGTRIO_A ; 279
 
 	;   hp  atk  def  spd  sat  sdf ; 425 BST
 	db  35, 100,  60, 110,  50,  70

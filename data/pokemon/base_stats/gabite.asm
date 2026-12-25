@@ -1,4 +1,4 @@
-	base_species GABITE ; 121
+	base_species GABITE ; 122
 
 	db  68,  90,  65,  82,  50,  55 ; 410 BST
 	evs  1,   2,   1,   1,   0,   0
