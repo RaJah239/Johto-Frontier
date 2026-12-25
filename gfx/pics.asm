@@ -1464,3 +1464,8 @@ SECTION "Pics Prinplup", ROMX
 PrinplupFrontpic:INCBIN "gfx/pokemon/prinplup/front.animated.2bpp.lz"
 PrinplupBackpic:      INCBIN "gfx/pokemon/prinplup/back.2bpp.lz"
 
+
+SECTION "Pics Piplup", ROMX
+PiplupFrontpic:INCBIN "gfx/pokemon/piplup/front.animated.2bpp.lz"
+PiplupBackpic:        INCBIN "gfx/pokemon/piplup/back.2bpp.lz"
+

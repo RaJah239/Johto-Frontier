@@ -298,6 +298,7 @@ IconPointers:
 	dw TurtwigIcon
 	dw GrotleIcon
 	dw TorterraIcon
+	dw PiplupIcon
 	dw PrinplupIcon
 	dw EmpoleonIcon
 	dw LitwickIcon

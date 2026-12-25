@@ -567,3 +567,11 @@ TurtwigEggMoves:
 	dw THRASH
 	dw TICKLE
 	dw -1 ; end
+
+PiplupEggMoves:
+	dw AGILITY
+	dw AQUA_RING
+	dw FLAIL
+	dw HYDRO_PUMP
+	dw SUPERSONIC
+	dw -1 ; end

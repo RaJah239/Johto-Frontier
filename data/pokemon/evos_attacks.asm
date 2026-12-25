@@ -2680,3 +2680,15 @@ PrinplupEvosAttacks:
 	learnset 46, DRILL_PECK
 	learnset 50, HYDRO_PUMP
 	db 0 ; no more level-up moves
+
+PiplupEvosAttacks:
+	evo EVOLVE_LEVEL, 16, PRINPLUP
+	db 0 ; no more evolutions
+	learnset 4, GROWL
+	learnset 12, PECK
+	learnset 15, BUBBLEBEAM
+	learnset 30, WHIRLPOOL
+	learnset 34, MIST
+	learnset 37, DRILL_PECK
+	learnset 41, HYDRO_PUMP
+	db 0 ; no more level-up moves

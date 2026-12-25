@@ -1,4 +1,4 @@
-	base_species GOODRA ; 358
+	base_species GOODRA ; 359
 
 	;   hp  atk  def  spd  sat  sdf ; 600 BST
 	db  90, 100,  70,  80, 110, 150

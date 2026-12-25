@@ -293,6 +293,7 @@ EvolutionMoves::
    dw NO_MOVE      ; TURTWIG
    dw NO_MOVE      ; GROTLE
    dw NO_MOVE      ; TORTERRA
+   dw NO_MOVE      ; PIPLUP
    dw NO_MOVE      ; PRINPLUP
    dw NO_MOVE      ; EMPOLEON
    dw NO_MOVE      ; LITWICK

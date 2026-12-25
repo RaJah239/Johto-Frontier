@@ -1373,3 +1373,7 @@ Follower_empoleon:: INCBIN "gfx/followers/empoleon_masked.2bpp.lz"
 SECTION "Follower prinplup", ROMX
 Follower_prinplup:: INCBIN "gfx/followers/prinplup_masked.2bpp.lz"
 
+
+SECTION "Follower piplup", ROMX
+Follower_piplup:: INCBIN "gfx/followers/piplup_masked.2bpp.lz"
+

@@ -1,4 +1,4 @@
-	base_species PRINPLUP ; 294
+	base_species PRINPLUP ; 295
 
 	db  64,  66,  68,  50,  81,  76 ; 405 BST
 	evs 0, 0, 0, 0, 2, 0
