@@ -390,11 +390,6 @@ HandleWrap:
 	and a
 	ret z
 
-	ld a, BATTLE_VARS_SUBSTATUS4
-	call GetBattleVar
-	bit SUBSTATUS_SUBSTITUTE, a
-	ret nz
-
 	ld a, [de]
 	ld [wNamedObjectIndex], a
 	push hl
@@ -413,6 +408,12 @@ HandleWrap:
 	ld hl, MagicGuardPokemon
 	call IsInAbilityList
 	ret c
+
+	; behind a Substitute: still counting down, but not hurt
+	ld a, BATTLE_VARS_SUBSTATUS4
+	call GetBattleVar
+	bit SUBSTATUS_SUBSTITUTE, a
+	ret nz
 
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVar

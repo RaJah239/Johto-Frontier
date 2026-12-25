@@ -1304,3 +1304,19 @@ def test_inverse_chart_is_the_normal_one_flipped():
     inverse = {(a, d): m for a, d, m in entry.findall(inverse_part)}
     assert inverse == normal, (sorted(set(inverse.items()) - set(normal.items())),
                                sorted(set(normal.items()) - set(inverse.items())))
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("count", [3, 1])
+def test_bind_counts_down_behind_a_substitute(lab, side, count):
+    """A bound mon that makes a Substitute takes no bind damage, but the bind still counts down and frees it (N5)."""
+    lab.silence()
+    us, them = ("Player", "Enemy") if side == PLAYER else ("Enemy", "Player")
+    lab.setup([mon("SNORLAX", "TACKLE")], [mon("MACHAMP", "TACKLE")], **{
+        f"w{us}WrapCount": count, f"w{us}TrappingMove": "WRAP", f"w{us}SubStatus4": bit("SUBSTATUS_SUBSTITUTE"),
+        f"w{them}WrapCount": 0})
+    name = ("wBattleMon", "wEnemyMon")[side]
+    before = lab.word(f"{name}HP")
+    lab.run("HandleWrap", limit=20000)
+    assert lab.game.read_raw(f"w{us}WrapCount")[0] == count - 1
+    assert lab.word(f"{name}HP") == before
