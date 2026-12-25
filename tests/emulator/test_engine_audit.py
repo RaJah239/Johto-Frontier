@@ -822,3 +822,31 @@ def test_hazard_guard_and_heavy_boots(lab, side, species, item, hurt):
     before = lab.word(hp)
     lab.run("SpikesDamage.Hazards", turn=side)
     assert (lab.word(hp) < before) == hurt
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("species, boost", [("SALAMENCE", 1), ("MACHAMP", 0)])
+def test_bloodlust(lab, side, species, boost):
+    """Bloodlust (Salamence): +1 Attack and Sp.Atk after a KO (its list's comment; KOBoost)."""
+    user, other = mon(species, "TACKLE"), mon("SNORLAX", "TACKLE")
+    teams = ([user], [other]) if side == PLAYER else ([other], [user])
+    lab.setup(*teams)
+    lab.silence()
+    lab.run("KOBoost", turn=side, limit=6000)
+    levels = stat_levels(lab, ("Player", "Enemy")[side])
+    assert (levels[0], levels[3]) == (7 + boost, 7 + boost)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("species, move, first", [("BLASTOISE", "IRON_HEAD", True), ("BLASTOISE", "TACKLE", False),
+                                                  ("HYPNO", "ZEN_HEADBUTT", True), ("MACHAMP", "IRON_HEAD", False)])
+def test_preempt_moves_go_first(lab, side, species, move, first):
+    """Preempt: Blastoise's Iron Head and Drowzee's / Hypno's Zen Headbutt get priority 2 (GetMovePriority)."""
+    user, other = mon(species, move), mon("JOLTEON", "TACKLE")
+    teams = ([user], [other]) if side == PLAYER else ([other], [user])
+    mine, theirs = ("wCurPlayerMove", "wCurEnemyMove") if side == PLAYER else ("wCurEnemyMove", "wCurPlayerMove")
+    lab.setup(*teams, wBattlePlayerAction=0, **{mine: move, theirs: "TACKLE"})
+    lab.silence()
+    lab.patch("BattleRandom", bytes((0x3E, 0xFF, 0xC9)))
+    lab.run("DetermineMoveOrder")
+    assert lab.carry() == (first if side == PLAYER else not first)

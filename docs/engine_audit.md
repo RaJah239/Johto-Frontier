@@ -14,7 +14,7 @@ F1-F77 and decisions D1-D12 are not repeated here.
 ## Next
 
 1. Move effects with no test yet: Attract, Metronome (both read, no finding).
-2. Abilities in use with no test naming them: Bloodlust (Salamence), Preempt Iron Head (Blastoise), Preempt Zen Headbutt (Drowzee, Hypno). 50 more ability lists are empty (no mon has them): untested, listed as skipped.
+2. End of turn, switching, fainting and send-outs, both sides: list what the earlier tests cover, then test the rest. (Skipped: the 50 empty ability lists, no mon has them.)
 3. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
@@ -74,6 +74,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Stonebound / Stonefall (Aerodactyl): Stone Edge / Rock Slide never miss | `surefire_ability` | | list comments | correct (`test_stonebound_and_stonefall_never_miss`) |
 | Crit Guard (Omastar): no crits against it | `_BattleCommand_Critical .CritGuard` | | list comment | correct (`test_crit_guard`) |
 | Hazard Guard (Aggron), Heavy Boots: no entry hazard damage | `SpikesDamage .Hazards` | | list comment, description | correct (`test_hazard_guard_and_heavy_boots`) |
+| Bloodlust (Salamence): +1 Attack and Sp.Atk after a KO | `KOBoost .bloodlust` | | list comment | correct (`test_bloodlust`) |
+| Preempt Iron Head (Blastoise), Preempt Zen Headbutt (Drowzee, Hypno): priority 2 for that move | `GetMovePriority` | | list comments | correct (`test_preempt_moves_go_first`) |
 | Attract | `attract.asm` | opposite genders (by DVs), not Oblivious | description | read, no finding; untested (genders come from DVs the lab doesn't set) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
