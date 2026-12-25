@@ -79,6 +79,31 @@ def test_generate_nature_covers_all_25_and_rejects_out_of_range(town_state):
         assert seen == list(range(NUM_NATURES))
 
 
+def test_calc_mon_stats_uses_15_for_every_dv(town_state):
+    """CalcMonStats uses a DV of 15 for every stat, whatever the mon's DVs."""
+    level, ev = 50, 100
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wCurSpecies", [MEWTWO])
+        game.write("wCurPartySpecies", [MEWTWO])
+        game.write("wCurPartyLevel", bytes((level,)))
+        call_rom_routine(game, "GetBaseData")
+        base = game.read("wBaseStats", 6)
+        results = set()
+        for dvs in (b"\x00\x00", b"\x5A\xA5", b"\xFF\xFF"):
+            game.write("wTempMonEVs", bytes([ev] * 6))
+            game.write("wTempMonAway", bytes((HARDY << 1,)))
+            game.write("wTempMonDVs", dvs)
+            hl = game.symbol("wTempMonEVs")[1] - 1
+            de = game.symbol("wTempMonMaxHP")[1]
+            call_rom_routine(game, "CalcMonStats", bc=0x0100, de=de, hl=hl)
+            raw = game.read("wTempMonMaxHP", 12)
+            results.add(tuple(_read_u16_be(raw, i * 2) for i in range(6)))
+        assert len(results) == 1, results
+        core = [((b + 15) * 2 + ev // 4) * level // 100 for b in base]
+        assert results.pop() == (core[0] + level + 10, *(s + 5 for s in core[1:]))
+
+
 def test_calc_mon_stats_applies_nature_modifiers_and_ignores_away_bit(town_state):
     """CalcMonStats applies +10% / -10% to non-HP stats and ignores MON_AWAY_F (bit 0)."""
     def calc_stats(game, nature, away_bit=0):

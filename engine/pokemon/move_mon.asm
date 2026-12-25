@@ -1329,93 +1329,23 @@ CalcMonStatC:
 	push hl
 	push de
 	push bc
-	ld a, b
-	ld d, a
+	ld d, b
 	push hl
-	ld hl, wBaseStats
-	dec hl ; has to be decreased, because 'c' begins with 1
+	ld hl, wBaseStats - 1 ; 'c' begins with 1
 	ld b, 0
 	add hl, bc
-	ld a, [hl]
-	ld e, a
+	ld e, [hl]
 	pop hl
-	push hl
 
 	ld a, d
 	and a
 	jr z, .no_evs
 	add hl, bc
-	ld a, [hl]
-	ld b, a
+	ld b, [hl]
 
 .no_evs
-	pop hl
-	push bc
-	ld bc, MON_DVS - MON_HP_EV + 1
-	add hl, bc
-	pop bc
-	ld a, c
-	cp STAT_ATK
-	jr z, .Attack
-	cp STAT_DEF
-	jr z, .Defense
-	cp STAT_SPD
-	jr z, .Speed
-	cp STAT_SATK
-	jr z, .Special
-	cp STAT_SDEF
-	jr z, .Special
-; DV_HP = (DV_ATK & 1) << 3 | (DV_DEF & 1) << 2 | (DV_SPD & 1) << 1 | (DV_SPC & 1)
-	push bc
-	ld a, 240
-	swap a
-	and 1
-	add a
-	add a
-	add a
-	ld b, a
+; Every stat uses a DV of 15, whatever the mon's DVs
 	ld a, 15
-	and 1
-	add a
-	add a
-	add b
-	ld b, a
-	ld a, 240
-	swap a
-	and 1
-	add a
-	add b
-	ld b, a
-	ld a, 15
-	and 1
-	add b
-	pop bc
-	jr .GotDV
-
-.Attack:
-	ld a, 240
-	swap a
-	and $f
-	jr .GotDV
-
-.Defense:
-	ld a, 15
-	and $f
-	jr .GotDV
-
-.Speed:
-	inc hl
-	ld a, 240
-	swap a
-	and $f
-	jr .GotDV
-
-.Special:
-	inc hl
-	ld a, 15
-	and $f
-
-.GotDV:
 	ld d, 0
 	add e
 	ld e, a
