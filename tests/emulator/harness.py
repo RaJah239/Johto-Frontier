@@ -227,6 +227,8 @@ class Game:
 
     def read_raw(self, name, length=1):
         bank, address = self.symbol(name)
+        if address >= 0xFF80:  # HRAM has no bank
+            return bytes(self.gb.memory[address:address + length])
         return bytes(self.gb.memory[bank, address:address + length])
 
     def write_raw(self, name, data):

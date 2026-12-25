@@ -289,18 +289,7 @@ ContestScore:
 	and a
 	ret z
 
-	; Tally the following:
-
-	; Max HP * 4 (its low byte)
-	ld a, [wContestMonMaxHP + 1]
-	ld b, a
-	call .AddContestStat
-	ld a, b
-	call .AddContestStat
-	ld a, b
-	call .AddContestStat
-	ld a, b
-	call .AddContestStat
+	; Tally the following (HP is not counted):
 
 	; Stats
 	ld a, [wContestMonAttack  + 1]
@@ -343,13 +332,6 @@ ContestScore:
 	add d
 	add d
 
-	call .AddContestStat
-
-	; Remaining HP / 8
-	ld a, [wContestMonHP + 1]
-	srl a
-	srl a
-	srl a
 	call .AddContestStat
 
 	; A shiny bonus

@@ -102,7 +102,8 @@ draws only loaded tiles of its base frameset, plus the `anim_obj_gfx` counts aga
 16-bit species or move (`setmonval`, `setmoveval`, `loadwildmon`, `checkpoke`, `checkpokelevel`, `getmonname`). `test_16bit_npc_trades.py` checks `GetTradeAttr`, `GetTradeMonNames`, `DoNPCTrade`
 and the Pokedex trade check and page against the parsed NPC trade table. `test_16bit_event_mons.py` checks the Pokedex casino, event and gift
 mon lists through their area checks and pages. `test_16bit_bug_contest.py` runs `ComputeAIContestantScores`
-and checks each placed mon and score against the parsed contestant table. `test_16bit_party_keeper.py` draws
+and checks each placed mon and score against the parsed contestant table. `test_bug_contest_score.py` runs
+the player's `ContestScore` (stats, DV, shiny and item bonuses; HP not counted). `test_16bit_party_keeper.py` draws
 Grand Gauntlet Party Keeper teams and runs the fallback sweep against the parsed species list. `test_16bit_base_data.py`
 checks `GetIndexedTableEntry` with indexes above 255 and reserved indexes, and `GetBaseData` for every mon against `BaseData`.
 `test_16bit_names.py` checks `GetPokemonName`, `GetMoveName`, `GetNthString16` and `PrintMoveDescription` (with EGG, `$ff` and 0).
