@@ -1,4 +1,4 @@
-	base_species SWABLU ; 98
+	base_species SWABLU ; 99
 
 	db  45,  40,  60,  50,  40,  75 ; 310 BST
 	evs  0,   0,   1,   0,   0,   1

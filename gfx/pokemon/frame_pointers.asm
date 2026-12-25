@@ -79,6 +79,7 @@ FramesPointers:
 	dw LudicoloFrames
 	dw DrilburFrames
 	dw ExcadrillFrames
+	dw KrookodileFrames
 	dw OrthwormFrames
 	dw TeddiursaFrames
 	dw UrsaringFrames

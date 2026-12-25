@@ -81,6 +81,7 @@ EvosAttacksPointers::
 	dw LudicoloEvosAttacks
 	dw DrilburEvosAttacks
 	dw ExcadrillEvosAttacks
+	dw KrookodileEvosAttacks
 	dw OrthwormEvosAttacks
 	dw TeddiursaEvosAttacks
 	dw UrsaringEvosAttacks

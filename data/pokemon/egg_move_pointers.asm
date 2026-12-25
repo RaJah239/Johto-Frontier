@@ -85,6 +85,7 @@ EggMovePointers::
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw NoEggMoves
 	dw SolosisEggMoves
 	dw NoEggMoves
 	dw NoEggMoves

@@ -79,6 +79,7 @@ EvolutionMoves::
    dw NO_MOVE      ; LUDICOLO
    dw NO_MOVE      ; DRILBUR
    dw NO_MOVE      ; EXCADRILL
+   dw NO_MOVE      ; KROOKODILE
    dw NO_MOVE      ; ORTHWORM
    dw NO_MOVE      ; TEDDIURSA
    dw NO_MOVE      ; URSARING

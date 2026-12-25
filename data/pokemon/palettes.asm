@@ -181,6 +181,8 @@ INCBIN "gfx/pokemon/drilbur/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/drilbur/shiny.pal"
 INCBIN "gfx/pokemon/excadrill/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/excadrill/shiny.pal"
+INCBIN "gfx/pokemon/krookodile/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/krookodile/shiny.pal"
 INCBIN "gfx/pokemon/orthworm/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/orthworm/shiny.pal"
 INCBIN "gfx/pokemon/teddiursa/front.gbcpal", middle_colors

@@ -2302,3 +2302,15 @@ ShinxEvosAttacks:
 	learnset 41, DISCHARGE
 	learnset 45, SWAGGER
 	db 0 ; no more level-up moves
+
+KrookodileEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 1, BITE
+	learnset 13, SAND_TOMB
+	learnset 25, DIG
+	learnset 28, CRUNCH
+	learnset 32, SWAGGER
+	learnset 42, SANDSTORM
+	learnset 48, FOUL_PLAY
+	db 0 ; no more level-up moves

@@ -1334,3 +1334,8 @@ SECTION "Pics Shinx", ROMX
 ShinxFrontpic:INCBIN "gfx/pokemon/shinx/front.animated.2bpp.lz"
 ShinxBackpic:         INCBIN "gfx/pokemon/shinx/back.2bpp.lz"
 
+
+SECTION "Pics Krookodile", ROMX
+KrookodileFrontpic:INCBIN "gfx/pokemon/krookodile/front.animated.2bpp.lz"
+KrookodileBackpic:    INCBIN "gfx/pokemon/krookodile/back.2bpp.lz"
+

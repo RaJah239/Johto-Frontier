@@ -79,6 +79,7 @@ BitmasksPointers:
 	dw LudicoloBitmasks
 	dw DrilburBitmasks
 	dw ExcadrillBitmasks
+	dw KrookodileBitmasks
 	dw OrthwormBitmasks
 	dw TeddiursaBitmasks
 	dw UrsaringBitmasks

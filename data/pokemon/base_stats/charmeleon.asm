@@ -1,4 +1,4 @@
-	base_species CHARMELEON ; 190
+	base_species CHARMELEON ; 191
 
 	db  58,  64,  58,  80,  80,  65 ; 405 BST
 	evs  0,   1,   0,   1,   1,   1

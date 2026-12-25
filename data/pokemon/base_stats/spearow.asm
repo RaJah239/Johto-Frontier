@@ -1,4 +1,4 @@
-	base_species SPEAROW ; 122
+	base_species SPEAROW ; 123
 
 	db  40,  60,  30,  70,  31,  31 ; 262 BST
 	evs 0, 0, 0, 1, 0, 0

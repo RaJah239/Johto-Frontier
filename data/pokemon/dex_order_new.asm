@@ -81,6 +81,7 @@ NewPokedexOrder:
 	dw LUDICOLO
 	dw DRILBUR
 	dw EXCADRILL
+	dw KROOKODILE
 	dw ORTHWORM
 	dw TEDDIURSA
 	dw URSARING
