@@ -571,3 +571,51 @@ def test_secondary_effects(lab, side, move):
     assert sub3 & (bit("SUBSTATUS_CONFUSED") | bit("SUBSTATUS_FLINCHED")) == (bit(substatus) if substatus else 0)
     change = lab.word(f"{user}HP") - lab.word(f"{user}MaxHP") // 2
     assert damage > 0 and abs(change - int(damage * share)) <= 1, (damage, change)
+
+
+# move: {symbol (player using it): value}; the enemy's case uses the mirrored symbols. Sources: the descriptions.
+FIELD_EFFECTS = {
+    "PERISH_SONG": {"wPlayerPerishCount": 4, "wEnemyPerishCount": 4},
+    "SAFEGUARD": {"wPlayerScreens": bit("SCREENS_SAFEGUARD"), "wPlayerSafeguardCount": 5, "wEnemyScreens": 0},
+    "MIST": {"wPlayerScreens": bit("SCREENS_MIST"), "wEnemyScreens": 0},
+    "DESTINY_BOND": {"wPlayerSubStatus5": bit("SUBSTATUS_DESTINY_BOND"), "wEnemySubStatus5": 0},
+    "FORESIGHT": {"wEnemySubStatus1": bit("SUBSTATUS_IDENTIFIED"), "wPlayerSubStatus1": 0},
+}
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move", sorted(FIELD_EFFECTS))
+def test_field_and_substatus_effects(lab, side, move):
+    lab.silence()
+    hit(lab, mon("MACHAMP", move), mon("GENGAR" if move == "FORESIGHT" else "SNORLAX", "TACKLE"), side, HIGHEST_ROLL, 0)
+    want = FIELD_EFFECTS[move] if side == PLAYER else mirror(FIELD_EFFECTS[move])
+    got = {name: lab.game.read_raw(name)[0] for name in want}
+    if move == "PERISH_SONG":  # (it also sets SUBSTATUS_PERISH on both)
+        assert all(lab.game.read_raw(f"w{who}SubStatus1")[0] & bit("SUBSTATUS_PERISH") for who in ("Player", "Enemy"))
+    assert got == want
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_false_swipe(lab, side):
+    """It leaves 1 HP, and it hits Ghost-types (its description)."""
+    lab.silence()
+    assert side_hit(lab, mon("MACHAMP", "FALSE_SWIPE"), mon("SNORLAX", hp=0.02), side) > 0
+    assert lab.word(("wEnemyMonHP", "wBattleMonHP")[side]) == 1
+    assert side_hit(lab, mon("MACHAMP", "FALSE_SWIPE"), mon("GENGAR"), side) > 0
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_pain_split(lab, side):
+    """Both mons get the average of their HP (its description)."""
+    lab.silence()
+    side_hit(lab, mon("MACHAMP", "PAIN_SPLIT", hp=0.2), mon("SNORLAX"), side)
+    user, target = ("wBattleMon", "wEnemyMon") if side == PLAYER else ("wEnemyMon", "wBattleMon")
+    assert lab.word(f"{user}HP") == lab.word(f"{target}HP") == (39 + 266) // 2
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_gust_doubles_against_a_flying_target(lab, side):
+    lab.silence()
+    base = side_hit(lab, mon("MACHAMP", "GUST"), mon("SNORLAX"), side)
+    flying = side_hit(lab, mon("MACHAMP", "GUST"), mon("SNORLAX"), side, wEnemySubStatus3=bit("SUBSTATUS_FLYING"))
+    assert base > 5 and close(flying, base, 2.0), (base, flying)

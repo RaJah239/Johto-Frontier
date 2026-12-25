@@ -13,7 +13,8 @@ F1-F77 and decisions D1-D12 are not repeated here.
 
 ## Next
 
-1. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
+1. Move effects with no test yet: Always Hit, Attract, Disable, Heal Bell, Jump Kick (crash), King's Shield, Metronome, Rollout, Sketch, Spite.
+2. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
 
@@ -60,6 +61,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Focus Band: 1 HP left from a KO when its roll < 30 | `BattleCommand_ApplyDamage .focus_band` | | description | correct (`test_focus_band`) |
 | Stat-change effects (Kinesis, Mud-Slap, AncientPower, Steel Wing, Charm, Aurora Beam, Howl, Bulk Up, Leer, Screech, Metal Sound, Wood Bash): the stages each changes, on whom | effect scripts | | effect names, descriptions | correct (`test_stat_change_effects`) |
 | Secondary effects: Confusion, Blizzard, Flare Blitz / Volt Tackle / Wild Charge (and 1/3 recoil), Sacred Fire (and 1/2 drain), the fangs (status and flinch), Photon Blast | effect scripts | | descriptions | correct (`test_secondary_effects`) |
+| Perish Song (4 on both), Safeguard (5 turns), Mist, Destiny Bond, Foresight: what each sets, on whom | effect scripts | | descriptions | correct (`test_field_and_substatus_effects`) |
+| False Swipe leaves 1 HP and hits Ghosts; Pain Split averages HP; Gust x2 against a mon in the air (Fly) | effect scripts | | descriptions | correct (`test_false_swipe`, `test_pain_split`, `test_gust_doubles_against_a_flying_target`) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
 | Reflect / Light Screen double the defense, by category; not on a crit; not the user's own | `PlayerAttackDamage`, `EnemyAttackDamage` | halve the hit | Gen 2 rule, code | correct |
