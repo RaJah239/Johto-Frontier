@@ -701,6 +701,10 @@ INCLUDE "engine/gfx/sprite_palettes.asm"
 INCLUDE "engine/gfx/dynamic_pals.asm"
 
 
+SECTION "Color Variation", ROMX
+INCLUDE "engine/gfx/vary_colors.asm"
+
+
 SECTION "Fade System", ROMX
 INCLUDE "engine/gfx/fade.asm"
 INCLUDE "engine/events/poisonstep_pals.asm"

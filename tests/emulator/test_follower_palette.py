@@ -15,6 +15,7 @@ SHINY_MASK = 0x80
 OLD_SHINY_DVS = bytes((0xAA, 0xFF))
 NORMAL_DVS = bytes((0x55, 0x55))
 DAY_WHITE = (27 << 0) | (31 << 5) | (27 << 10)
+NO_COLOR_VARY = 1 << 6  # wOptions3
 WEATHER_NONE = 0
 
 
@@ -63,6 +64,9 @@ def test_follower_palette_is_built_from_species_colors():
         reach_town(game)
         game.tick(60)
         set_daytime_untinted(game)
+        # Plain species colours: DV colour variation (test_color_variation) off.
+        options = game.read("wOptions3")[0] | NO_COLOR_VARY
+        game.write("wOptions3", bytes((options,)))
         seen = set()
         for party_slot in (1, 2, 3):
             for shiny, dvs, form in ((False, NORMAL_DVS, 0),

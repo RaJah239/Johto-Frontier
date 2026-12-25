@@ -1161,7 +1161,7 @@ _GetCursorMon:
 	newfarcall GetMonNormalOrShinyPalettePointer
 	ldh a, [rSVBK]
 	push af
-	ld a, BANK(wBGPals1) ; palette overrides live in this WRAM bank
+	ld a, BANK(wBGPals1) ; wMonPalBuffer lives in this WRAM bank
 	ldh [rSVBK], a
 	ld de, wBillsPC_PokepicPal
 	push de

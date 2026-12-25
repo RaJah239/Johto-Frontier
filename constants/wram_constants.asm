@@ -88,7 +88,7 @@ DEF OW_TURBO_A_FRAMES EQU 8 ; frames between OW Turbo A presses
 	const QUICK_SAVE ; 3
 	const TURBO_B_BUTTON ; 4
 	const NO_MUSIC ; 5
-	const_skip ; 6 (unused)
+	const NO_COLOR_VARY ; 6
 	const STAT_MESSAGES ; 7
 
 ; wOptions4::

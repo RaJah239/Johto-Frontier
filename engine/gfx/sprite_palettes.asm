@@ -152,7 +152,7 @@ LoadFollowerSpeciesColors:
 	ld b, h
 	ld c, l
 	newfarcall GetMonNormalOrShinyPalettePointer
-	; The colours are in ROM, or in the palette bank if they were edited.
+	; The colours are in the palette bank (wMonPalBuffer).
 	ld a, BANK(wOBPals1)
 	ldh [rSVBK], a
 	pop bc ; WRAM bank

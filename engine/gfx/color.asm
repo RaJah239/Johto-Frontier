@@ -511,7 +511,7 @@ GetStorageMonPalInBCDE::
 	call GetMonNormalOrShinyPalettePointer
 	ldh a, [rSVBK]
 	push af
-	ld a, BANK(wBGPals1) ; palette overrides live in this WRAM bank
+	ld a, BANK(wBGPals1) ; wMonPalBuffer lives in this WRAM bank
 	ldh [rSVBK], a
 	ld a, [hli]
 	ld c, a
@@ -819,7 +819,7 @@ GetMonROMPalettePointer::
 	pop de
 	ret
 
-_GetMonPalettePointer:
+_GetMonPalettePointer::
 	; Input: a = species. Output: hl = pointer to a 4-byte normal palette
 	; followed immediately by a 4-byte shiny palette, plus a (species).
 	; Preserves de. Clobbers bc, hl.
@@ -931,17 +931,10 @@ GetMonPalettePointerByIndex:
 	ret
 
 GetMonNormalOrShinyPalettePointer:
-	push bc
-	call _GetMonPalettePointer
-	pop bc
-	push hl
-	call CheckShininess
-	pop hl
-	ret nc
-rept 4
-	inc hl
-endr
-	ret
+; a = species, bc = DVs -> hl = the normal or shiny colours, varied by the DVs,
+; in the WRAM bank of wBGPals1. Preserves bc and de.
+	farjp _GetMonNormalOrShinyPalettePointer
+
 InitCGBPals::
 	call CheckCGB
 	ret z

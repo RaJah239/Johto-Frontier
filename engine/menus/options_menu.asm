@@ -1,6 +1,6 @@
-DEF NUM_OPTIONS EQU 41
+DEF NUM_OPTIONS EQU 42
 DEF OPTIONS_VISIBLE_ROWS EQU 7
-DEF EXPERIENCE_OPTION EQU 26
+DEF EXPERIENCE_OPTION EQU 27
 DEF EXPERIENCE_DESCRIPTION_PAGES EQU 5
 DEF DESCRIPTION_BOX_Y EQU SCREEN_HEIGHT - 4
 DEF DESCRIPTION_TEXT_Y EQU DESCRIPTION_BOX_Y + 1
@@ -161,6 +161,7 @@ OptionsMenu_DrawLabels:
 	dw .WildEncounters
 	dw .TimeOfDayTint
 	dw .BattleTint
+	dw .MonColors
 	dw .WeatherEffects
 	dw .QuickNurse
 	dw .FieldActions
@@ -205,6 +206,7 @@ OptionsMenu_DrawLabels:
 .WildEncounters:   db "Wild Encounters@"
 .TimeOfDayTint:    db "Time Tint@"
 .BattleTint:       db "Battle Tint@"
+.MonColors:        db "#mon Colors@"
 .WeatherEffects:   db "Weather Effects@"
 .QuickNurse:       db "#mon Center@"
 .FieldActions:     db "Field Actions@"
@@ -275,6 +277,7 @@ GetOptionPointer:
 	dw Options_WildEncounters
 	dw Options_TimeOfDayTint
 	dw Options_BattleTint
+	dw Options_MonColors
 	dw Options_WeatherEffects
 	dw Options_QuickNurse
 	dw Options_FieldActions
@@ -1163,6 +1166,26 @@ Options_BattleTint:
 
 .On:  db "On @"
 .Off: db "Off@"
+
+Options_MonColors:
+; Each mon's colors varied by its DVs (NO_COLOR_VARY set = Off)
+	ld hl, wOptions3
+	ldh a, [hJoyPressed]
+	and D_LEFT | D_RIGHT
+	jr z, .Display
+	ld a, [hl]
+	xor 1 << NO_COLOR_VARY
+	ld [hl], a
+.Display:
+	ld de, Options_BattleTint.On
+	bit NO_COLOR_VARY, [hl]
+	jr z, .Place
+	ld de, Options_BattleTint.Off
+.Place:
+	call OptionsMenu_PlaceValue
+	call PlaceString
+	and a
+	ret
 
 Options_WeatherEffects:
 ; Overworld weather particles, tints and sun shimmer (set = Off)
@@ -2233,6 +2256,7 @@ OptionsMenu_DrawDescription:
 	dw .DescWildEncounters
 	dw .DescTimeOfDayTint
 	dw .DescBattleTint
+	dw .DescMonColors
 	dw .DescWeatherEffects
 	dw .DescQuickNurse
 	dw .DescFieldActions
@@ -2316,6 +2340,10 @@ OptionsMenu_DrawDescription:
 .DescBattleTint:
 	db "Night & weather<LF>battle colors.@"
 	db "Off: Always use<LF>plain colors.@"
+
+.DescMonColors:
+	db "Each #mon's<LF>colors vary by DVs@"
+	db "Off: Standard<LF>species colors.@"
 
 .DescWeatherEffects:
 	db "Overworld rain,<LF>snow, sand & sun.@"

@@ -1552,7 +1552,7 @@ wOptions3::
 ; bit 3: quick save
 ; bit 4: turbo b
 ; bit 5: music off/on
-; bit 6: unused
+; bit 6: mon colours varied by DVs on/off (NO_COLOR_VARY set = off)
 ; bit 7: stat up/down message skip
 	db
 
@@ -3562,6 +3562,13 @@ wMonPalOverrideCount:: db
 ; Each entry: index and flags, normal palette (4 bytes), shiny palette (4 bytes)
 ; (see MON_PAL_OVERRIDE_SIZE). Found by scanning (FindMonPalOverride).
 wMonPalOverrideEntries:: ds MAX_MON_PAL_OVERRIDES * MON_PAL_OVERRIDE_SIZE
+
+
+SECTION "Mon Palette Buffer", WRAMX, BANK[5]
+
+; The light and dark colours GetMonNormalOrShinyPalettePointer returns,
+; varied by the mon's DVs. In the palette overrides' bank, for the same reason.
+wMonPalBuffer:: ds 2 * PAL_COLOR_SIZE
 
 
 SECTION "GG Bag Stash", WRAMX, BANK[2]
