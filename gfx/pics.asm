@@ -1419,3 +1419,8 @@ SECTION "Pics Bonsly", ROMX
 BonslyFrontpic:INCBIN "gfx/pokemon/bonsly/front.animated.2bpp.lz"
 BonslyBackpic:        INCBIN "gfx/pokemon/bonsly/back.2bpp.lz"
 
+
+SECTION "Pics Eelektrik", ROMX
+EelektrikFrontpic:INCBIN "gfx/pokemon/eelektrik/front.animated.2bpp.lz"
+EelektrikBackpic:     INCBIN "gfx/pokemon/eelektrik/back.2bpp.lz"
+

@@ -234,6 +234,7 @@ PokemonCries::
 	mon_cry CRY_METAPOD,     128,  224 ; MAGNEMITE
 	mon_cry CRY_METAPOD,       32,   320 ; MAGNETON
 	mon_cry CRY_METAPOD,      -17,   512 ; MAGNEZONE
+	mon_cry CRY_LAPRAS, -$159,  $145 ; EELEKTRIK
 	mon_cry CRY_EKANS,       -140,   400 ; EELEKTROSS
 	mon_cry CRY_DUNSPARCE,    656,   168 ; SHUCKLE
 	mon_cry CRY_MAGCARGO,     161,   232 ; CORSOLA

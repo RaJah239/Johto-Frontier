@@ -232,6 +232,7 @@ PokemonNames::
 	db "Magnemite@"
 	db "Magneton@@"
 	db "Magnezone@"
+	db "EELEKTRIK@"
 	db "Eelektross"
 	db "Shuckle@@@"
 	db "Corsola@@@"

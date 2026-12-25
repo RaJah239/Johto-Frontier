@@ -1337,3 +1337,7 @@ Follower_skitty:: INCBIN "gfx/followers/skitty_masked.2bpp.lz"
 SECTION "Follower bonsly", ROMX
 Follower_bonsly:: INCBIN "gfx/followers/bonsly_masked.2bpp.lz"
 
+
+SECTION "Follower eelektrik", ROMX
+Follower_eelektrik:: INCBIN "gfx/followers/eelektrik_masked.2bpp.lz"
+

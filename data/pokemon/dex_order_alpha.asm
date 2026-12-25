@@ -94,6 +94,7 @@ AlphabeticalPokedexOrder:
 	dw DUSKNOIR
 	dw DUSKULL
 	dw DUSTOX
+	dw EELEKTRIK
 	dw EELEKTROSS
 	dw EEVEE
 	dw ELECTABUZZ

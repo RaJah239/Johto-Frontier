@@ -2561,3 +2561,15 @@ BonslyEvosAttacks:
 	learnset 37, SUCKER_PUNCH
 	learnset 42, DOUBLE_EDGE
 	db 0 ; no more level-up moves
+
+EelektrikEvosAttacks:
+	evo EVOLVE_ITEM, THUNDERSTONE, EELEKTROSS
+	db 0 ; no more evolutions
+	learnset 1, HEADBUTT
+	learnset 1, THUNDER_WAVE
+	learnset 1, SPARK
+	learnset 19, ACID
+	learnset 29, DISCHARGE
+	learnset 44, CRUNCH
+	learnset 49, THUNDERBOLT
+	db 0 ; no more level-up moves

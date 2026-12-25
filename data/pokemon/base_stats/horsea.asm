@@ -1,4 +1,4 @@
-	base_species HORSEA ; 238
+	base_species HORSEA ; 239
 
 	db  30,  40,  70,  60,  70,  25 ; 295 BST
 	evs  0,   0,   0,   0,   1,   0

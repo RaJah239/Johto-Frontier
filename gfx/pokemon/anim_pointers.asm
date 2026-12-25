@@ -228,6 +228,7 @@ AnimationPointers:
 	dw MagnemiteAnimation
 	dw MagnetonAnimation
 	dw MagnezoneAnimation
+	dw EelektrikAnimation
 	dw EelektrossAnimation
 	dw ShuckleAnimation
 	dw CorsolaAnimation

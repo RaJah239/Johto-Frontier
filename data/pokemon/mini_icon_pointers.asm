@@ -240,6 +240,7 @@ MiniIconPointers:
 	mini_gfx MagnemiteMini
 	mini_gfx MagnetonMini
 	mini_gfx MagnezoneMini
+	mini_gfx EelektrikMini
 	mini_gfx EelektrossIcon
 	mini_gfx ShuckleMini
 	mini_gfx CorsolaMini
@@ -642,6 +643,7 @@ MiniMaskPointers:
 	mini_gfx MagnemiteMiniMask
 	mini_gfx MagnetonMiniMask
 	mini_gfx MagnezoneMiniMask
+	mini_gfx EelektrikMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx ShuckleMiniMask
 	mini_gfx CorsolaMiniMask

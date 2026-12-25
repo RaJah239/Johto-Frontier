@@ -229,6 +229,7 @@ PokedexDataPointerTable:
  	dba MagnemitePokedexEntry
  	dba MagnetonPokedexEntry
  	dba MagnezonePokedexEntry
+	dba EelektrikPokedexEntry
  	dba EelektrossPokedexEntry
  	dba ShucklePokedexEntry
  	dba CorsolaPokedexEntry

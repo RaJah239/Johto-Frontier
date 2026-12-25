@@ -1,4 +1,4 @@
-	base_species CLEFAIRY ; 244
+	base_species CLEFAIRY ; 245
 
 	db  70,  45,  48,  35,  62,  65 ; 325 BST
 	evs  1,   0,   0,   0,   1,   1

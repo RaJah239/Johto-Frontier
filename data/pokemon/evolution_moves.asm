@@ -228,6 +228,7 @@ EvolutionMoves::
    dw NO_MOVE      ; MAGNEMITE
    dw NO_MOVE      ; MAGNETON
    dw NO_MOVE      ; MAGNEZONE
+   dw NO_MOVE      ; EELEKTRIK
    dw NO_MOVE      ; EELEKTROSS
    dw NO_MOVE      ; SHUCKLE
    dw NO_MOVE      ; CORSOLA

@@ -228,6 +228,7 @@ AnimationIdlePointers:
 	dw MagnemiteAnimationIdle
 	dw MagnetonAnimationIdle
 	dw MagnezoneAnimationIdle
+	dw EelektrikAnimationIdle
 	dw EelektrossAnimationIdle
 	dw ShuckleAnimationIdle
 	dw CorsolaAnimationIdle

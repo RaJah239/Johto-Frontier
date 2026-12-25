@@ -228,6 +228,7 @@ FramesPointers:
 	dw MagnemiteFrames
 	dw MagnetonFrames
 	dw MagnezoneFrames
+	dw EelektrikFrames
 	dw EelektrossFrames
 	dw ShuckleFrames
 	dw CorsolaFrames
