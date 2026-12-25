@@ -627,6 +627,8 @@ _TryingToLearnText::
 	cont "@"
 	text_ram wStringBuffer2
 	text "!"
+	para "Choose a move to"
+	line "to replace."
 	prompt
 
 Text_MoveForgetCount::
