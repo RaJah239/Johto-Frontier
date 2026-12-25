@@ -351,15 +351,26 @@ def test_debug_basics_gives_the_old_debug_radio_kit():
         open_debug_menu(game)
         game.hook("Script_warp")
         pick(game, 0, 0)  # Debug Basics: everything, then the map reloads
-        # B: no nickname for the Magikarp
-        game.until(lambda: "Script_warp" in game.hits, limit=3000, button="b")
+        # B: no nicknames
+        game.until(lambda: "Script_warp" in game.hits, limit=6000, button="b")
         game.tick(60)
-        assert game.read("wPartyCount")[0] == 1
-        assert party_mon(game, 0, "Level")[0] == 49
-        # Move IDs from the move table (a raw index byte showed as the wrong move), full PP
-        moves = [MOVES[name] for name in ("ZEN_HEADBUTT", "SPLASH", "LOVELY_KISS", "EXTREMESPEED")]
-        assert list(party_mon(game, 0, "Moves", 4)) == moves
-        assert list(party_mon(game, 0, "PP", 4)) == [move_pp(game, move) for move in moves]
+        party = [
+            ("MAGIKARP", 49, ("ZEN_HEADBUTT", "SPLASH", "LOVELY_KISS", "EXTREMESPEED")),
+            ("TYRANITAR", 55, ("CRUNCH", "STONE_EDGE", "EARTHQUAKE", "DRAGON_DANCE")),
+            ("GENGAR", 50, ("SHADOW_BALL", "SLUDGE_BOMB", "THUNDERBOLT", "HYPNOSIS")),
+            ("SCIZOR", 50, ("BULLET_PUNCH", "X_SCISSOR", "SWORDS_DANCE", "ROOST")),
+            ("DRAGONITE", 55, ("OUTRAGE", "EXTREMESPEED", "FIRE_PUNCH", "DRAGON_DANCE")),
+            ("LAPRAS", 50, ("SURF", "ICE_BEAM", "THUNDERBOLT", "CONFUSE_RAY")),
+        ]
+        assert game.read("wPartyCount")[0] == len(party)
+        for slot, (species, level, names) in enumerate(party):
+            assert party_mon(game, slot, "Species") == [SPECIES[species]]
+            assert party_mon(game, slot, "Level")[0] == level
+            assert (party_mon(game, slot, "Item")[0] != 0) == (slot != 0)
+            # Move IDs from the move table (a raw index byte showed as the wrong move), full PP
+            moves = [MOVES[name] for name in names]
+            assert list(party_mon(game, slot, "Moves", 4)) == moves
+            assert list(party_mon(game, slot, "PP", 4)) == [move_pp(game, move) for move in moves]
         assert game.read("wTMsHMs")[0] == 10
         assert game.read("wStatusFlags")[0] & bits(STATUSFLAGS_POKEDEX_F)
         assert game.read("wPokegearFlags")[0] & 0x9F == bits(

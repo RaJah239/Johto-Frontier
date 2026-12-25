@@ -48,7 +48,12 @@ DebugMenuScript::
 	opentext
 	; party
 	givepoke MAGIKARP, 49
-	; 1st mon moves
+	givepoke TYRANITAR, 55, LEFTOVERS
+	givepoke GENGAR, 50, SPELL_TAG
+	givepoke SCIZOR, 50, METAL_COAT
+	givepoke DRAGONITE, 55, LIFE_ORB
+	givepoke LAPRAS, 50, MYSTIC_WATER
+	; party moves
 	callasm DebugGiveBasicsMoves
 	closetext
 	; tms
@@ -507,10 +512,12 @@ DEF DEBUGROW_LENGTH EQU 9
 DEF DEBUGGIVE_NUM_X EQU 15 ; each row's number; its name is on the line below
 
 DebugGiveBasicsMoves:
-; Debug Basics' Magikarp (party slot 1) gets these moves, stored as move IDs
-; (the indexes go through the move table), with full PP.
+; Debug Basics' party (slots 1-6, in .moves order) gets these moves, stored as
+; move IDs (the indexes go through the move table), with full PP.
 	ld hl, .moves
 	ld de, wPartyMon1Moves
+	ld c, (.moves_end - .moves) / (NUM_MOVES * 2)
+.mon
 	ld b, NUM_MOVES
 .loop
 	push hl
@@ -519,7 +526,9 @@ DebugGiveBasicsMoves:
 	ld l, a
 	call GetMoveIDFromIndex
 	ld [de], a
+	push bc
 	newfarcall MoveData_GetPP
+	pop bc
 	ld hl, wPartyMon1PP - wPartyMon1Moves
 	add hl, de
 	ld [hl], a
@@ -529,11 +538,26 @@ DebugGiveBasicsMoves:
 	inc de
 	dec b
 	jr nz, .loop
+	; next party mon's moves
+	push hl
+	ld hl, PARTYMON_STRUCT_LENGTH - NUM_MOVES
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	dec c
+	jr nz, .mon
 	ret
 
 .moves
-	dw ZEN_HEADBUTT, SPLASH, LOVELY_KISS, EXTREMESPEED
-	assert @ - .moves == NUM_MOVES * 2
+	dw ZEN_HEADBUTT, SPLASH, LOVELY_KISS, EXTREMESPEED   ; Magikarp
+	dw CRUNCH, STONE_EDGE, EARTHQUAKE, DRAGON_DANCE      ; Tyranitar
+	dw SHADOW_BALL, SLUDGE_BOMB, THUNDERBOLT, HYPNOSIS   ; Gengar
+	dw BULLET_PUNCH, X_SCISSOR, SWORDS_DANCE, ROOST      ; Scizor
+	dw OUTRAGE, EXTREMESPEED, FIRE_PUNCH, DRAGON_DANCE   ; Dragonite
+	dw SURF, ICE_BEAM, THUNDERBOLT, CONFUSE_RAY          ; Lapras
+.moves_end
+	assert .moves_end - .moves == PARTY_LENGTH * NUM_MOVES * 2
 
 DebugGiveTenOfEachTM:
 ; wTMsHMs is a count per TM/HM, TMs first.

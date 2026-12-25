@@ -448,7 +448,8 @@ the start menu, and the normal ROM has no Debug entry. B in the Debug menu reope
 start menu with the cursor on Debug, and Debug opens again from there; Save or
 Exit from that start menu closes it without rerunning the Debug menu
 (regression: `hMenuReturn` still held the Debug pick's script). Debug Basics (the old debug radio's
-kit) gives a level 49 Magikarp, 10 of each TM, the Pokédex, every Pokégear card
+kit) gives a full party (level 49 Magikarp, then Tyranitar, Gengar, Scizor,
+Dragonite and Lapras with held items), each with its set moves and full PP, 10 of each TM, the Pokédex, every Pokégear card
 and the Warp Menu, then reloads the map. Through the real menus, #mon & Item's
 Give #mon
 sets the species, level, held item and moves with left/right (SELECT held: by
