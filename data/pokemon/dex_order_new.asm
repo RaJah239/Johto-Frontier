@@ -120,6 +120,7 @@ NewPokedexOrder:
 	dw GYARADOS
 	dw FEEBAS
 	dw MILOTIC
+	dw WAILORD
 	dw GLIGAR
 	dw GLISCOR
 	dw MACHOP

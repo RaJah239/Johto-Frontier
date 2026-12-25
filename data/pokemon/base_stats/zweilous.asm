@@ -1,4 +1,4 @@
-	base_species ZWEILOUS ; 337
+	base_species ZWEILOUS ; 338
 
 	db  72,  85,  70,  58,  65,  70 ; 420 BST
 	evs 0, 2, 0, 0, 0, 0

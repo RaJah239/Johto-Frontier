@@ -118,6 +118,7 @@ AnimationPointers:
 	dw GyaradosAnimation
 	dw FeebasAnimation
 	dw MiloticAnimation
+	dw WailordAnimation
 	dw GligarAnimation
 	dw GliscorAnimation
 	dw MachopAnimation

@@ -119,6 +119,7 @@ PokedexDataPointerTable:
  	dba GyaradosPokedexEntry
  	dba FeebasPokedexEntry
  	dba MiloticPokedexEntry
+	dba WailordPokedexEntry
  	dba GligarPokedexEntry
  	dba GliscorPokedexEntry
  	dba MachopPokedexEntry

@@ -1297,3 +1297,7 @@ Follower_toxicroak:: INCBIN "gfx/followers/toxicroak_masked.2bpp.lz"
 SECTION "Follower croagunk", ROMX
 Follower_croagunk:: INCBIN "gfx/followers/croagunk_masked.2bpp.lz"
 
+
+SECTION "Follower wailord", ROMX
+Follower_wailord:: INCBIN "gfx/followers/wailord_masked.2bpp.lz"
+

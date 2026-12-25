@@ -128,6 +128,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; GYARADOS
  INCBIN "gfx/footprints/blank.1bpp" ; FEEBAS
  INCBIN "gfx/footprints/blank.1bpp" ; MILOTIC
+ INCBIN "gfx/footprints/wailord.1bpp" ; WAILORD
  INCBIN "gfx/footprints/gligar.1bpp"  
  INCBIN "gfx/footprints/gliscor.1bpp"
  INCBIN "gfx/footprints/machop.1bpp" ; MACHOP

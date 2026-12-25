@@ -1369,3 +1369,8 @@ SECTION "Pics Croagunk", ROMX
 CroagunkFrontpic:INCBIN "gfx/pokemon/croagunk/front.animated.2bpp.lz"
 CroagunkBackpic:      INCBIN "gfx/pokemon/croagunk/back.2bpp.lz"
 
+
+SECTION "Pics Wailord", ROMX
+WailordFrontpic:INCBIN "gfx/pokemon/wailord/front.animated.2bpp.lz"
+WailordBackpic:       INCBIN "gfx/pokemon/wailord/back.2bpp.lz"
+

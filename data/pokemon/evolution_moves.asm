@@ -118,6 +118,7 @@ EvolutionMoves::
    dw NO_MOVE      ; GYARADOS
    dw NO_MOVE      ; FEEBAS
    dw NO_MOVE      ; MILOTIC
+   dw NO_MOVE      ; WAILORD
    dw NO_MOVE      ; GLIGAR
    dw NO_MOVE      ; GLISCOR
    dw NO_MOVE      ; MACHOP

@@ -129,6 +129,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   RED    ; GYARADOS
 	icon_pals BLUE,   PURPLE ; FEEBAS
 	icon_pals RED,    BLUE   ; MILOTIC
+	icon_pals BLUE,   PURPLE ; WAILORD
 	icon_pals PURPLE, BLUE   ; GLIGAR
 	icon_pals PURPLE, BLUE   ; GLISCOR
 	icon_pals GRAY,   GREEN  ; MACHOP

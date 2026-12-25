@@ -372,6 +372,7 @@ AlphabeticalPokedexOrder:
 	dw VOLTORB_H
 	dw VULPIX
 	dw VULPIX_A
+	dw WAILORD
 	dw WARTORTLE
 	dw WEAVILE
 	dw WEEPINBELL

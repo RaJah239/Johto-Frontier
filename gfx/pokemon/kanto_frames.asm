@@ -1,6 +1,6 @@
 KantoFrames: ; used only for BANK(KantoFrames)
 
-; 136 mons
+; 137 mons
 CyndaquilFrames:  INCLUDE "gfx/pokemon/cyndaquil/frames.asm"
 QuilavaFrames:    INCLUDE "gfx/pokemon/quilava/frames.asm"
 TyphlosionFrames: INCLUDE "gfx/pokemon/typhlosion/frames.asm"
@@ -119,6 +119,7 @@ MagikarpFrames:   INCLUDE "gfx/pokemon/magikarp/frames.asm"
 GyaradosFrames:   INCLUDE "gfx/pokemon/gyarados/frames.asm"
 FeebasFrames:     INCLUDE "gfx/pokemon/feebas/frames.asm"
 MiloticFrames:    INCLUDE "gfx/pokemon/milotic/frames.asm"
+WailordFrames:    INCLUDE "gfx/pokemon/wailord/frames.asm"
 GligarFrames:     INCLUDE "gfx/pokemon/gligar/frames.asm"
 GliscorFrames:    INCLUDE "gfx/pokemon/gliscor/frames.asm"
 MachopFrames:     INCLUDE "gfx/pokemon/machop/frames.asm"

@@ -120,6 +120,7 @@ EvosAttacksPointers::
 	dw GyaradosEvosAttacks
 	dw FeebasEvosAttacks
 	dw MiloticEvosAttacks
+	dw WailordEvosAttacks
 	dw GligarEvosAttacks
 	dw GliscorEvosAttacks
 	dw MachopEvosAttacks
