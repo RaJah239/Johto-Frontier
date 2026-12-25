@@ -387,6 +387,7 @@ Footprints:
  INCBIN "gfx/footprints/omastar.1bpp"
  INCBIN "gfx/footprints/lileep.1bpp"
  INCBIN "gfx/footprints/cradily.1bpp"
+ INCBIN "gfx/footprints/aurorus.1bpp" ; AURORUS
  INCBIN "gfx/footprints/aerodactyl.1bpp"
  INCBIN "gfx/footprints/duraludon.1bpp"
  INCBIN "gfx/footprints/blank.1bpp" ; ROTOM

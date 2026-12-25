@@ -18,6 +18,7 @@ AlphabeticalPokedexOrder:
 	dw ARIADOS
 	dw ARON
 	dw ARTICUNO
+	dw AURORUS
 	dw AXEW
 	dw AZUMARILL
 	dw AZURILL

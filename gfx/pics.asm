@@ -1504,3 +1504,8 @@ SECTION "Pics Goomy", ROMX
 GoomyFrontpic:INCBIN "gfx/pokemon/goomy/front.animated.2bpp.lz"
 GoomyBackpic:         INCBIN "gfx/pokemon/goomy/back.2bpp.lz"
 
+
+SECTION "Pics Aurorus", ROMX
+AurorusFrontpic:INCBIN "gfx/pokemon/aurorus/front.animated.2bpp.lz"
+AurorusBackpic:       INCBIN "gfx/pokemon/aurorus/back.2bpp.lz"
+

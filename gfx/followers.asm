@@ -1405,3 +1405,7 @@ Follower_sliggoo:: INCBIN "gfx/followers/sliggoo_masked.2bpp.lz"
 SECTION "Follower goomy", ROMX
 Follower_goomy:: INCBIN "gfx/followers/goomy_masked.2bpp.lz"
 
+
+SECTION "Follower aurorus", ROMX
+Follower_aurorus:: INCBIN "gfx/followers/aurorus_masked.2bpp.lz"
+

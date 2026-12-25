@@ -2793,3 +2793,21 @@ GoomyEvosAttacks:
 	learnset 45, BODY_SLAM
 	learnset 50, MUDDY_WATER
 	db 0 ; no more level-up moves
+
+AurorusEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 1, POWDER_SNOW
+	learnset 1, THUNDER_WAVE
+	learnset 10, ROCK_THROW
+	learnset 13, ICY_WIND
+	learnset 18, MIST
+	learnset 20, AURORA_BEAM
+	learnset 26, ANCIENTPOWER
+	learnset 30, ENCORE
+	learnset 34, FREEZE_DRY
+	learnset 38, LIGHT_SCREEN
+	learnset 43, ICE_BEAM
+	learnset 46, HYPER_BEAM
+	learnset 50, BLIZZARD
+	db 0 ; no more level-up moves

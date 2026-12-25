@@ -388,6 +388,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   PURPLE ; OMASTAR
 	icon_pals PURPLE, GREEN  ; LILEEP
 	icon_pals GREEN,  PURPLE ; CRADILY
+	icon_pals BLUE,   BLUE   ; AURORUS
 	icon_pals GRAY,   PURPLE ; AERODACTYL
 	icon_pals GRAY,   RED    ; DURALUDON
 	icon_pals RED,    RED    ; ROTOM

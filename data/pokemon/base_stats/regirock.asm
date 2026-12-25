@@ -1,4 +1,4 @@
-	base_species REGIROCK ; 399
+	base_species REGIROCK ; 400
 
 	db  80, 100, 200,  50,  50, 100 ; 580 BST
 	evs 0, 0, 3, 0, 0, 0

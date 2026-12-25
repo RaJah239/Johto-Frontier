@@ -377,6 +377,7 @@ FollowerGraphics:
 	dba Follower_omastar
 	dba Follower_lileep
 	dba Follower_cradily
+	dba Follower_aurorus
 	dba Follower_aerodactyl
 	dba Follower_duraludon
 	dba Follower_rotom

@@ -383,6 +383,7 @@ PokemonCries::
 	mon_cry CRY_GROWLITHE,    255,   192 ; OMASTAR
 	mon_cry CRY_RATTATA,     $1fd,  $170 ; LILEEP SourApple
 	mon_cry CRY_VILEPLUME,   $eea,  $200 ; CRADILY SourApple
+	mon_cry CRY_BLASTOISE,  $103,  $0ea ; AURORUS
 	mon_cry CRY_VILEPLUME,     32,  368  ; AERODACTYL
 	mon_cry CRY_VULPIX,     -$107,  $0ca ; DURALUDON Ax6
 	mon_cry CRY_ROTOM,         32,  556  ; ROTOM PiaCRT

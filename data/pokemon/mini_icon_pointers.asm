@@ -389,6 +389,7 @@ MiniIconPointers:
 	mini_gfx OmastarMini
 	mini_gfx LileepIcon
 	mini_gfx CradilyIcon
+	mini_gfx AurorusMini
 	mini_gfx AerodactylMini
 	mini_gfx DuraludonIcon
 	mini_gfx RotomIcon
@@ -808,6 +809,7 @@ MiniMaskPointers:
 	mini_gfx OmastarMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx AurorusMiniMask
 	mini_gfx AerodactylMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
