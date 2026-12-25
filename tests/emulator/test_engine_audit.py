@@ -1049,3 +1049,36 @@ def test_protect_blocks_moves_aimed_at_it(lab, side, move):
                **{f"w{target}SubStatus1": bit("SUBSTATUS_PROTECT")})
     assert (lost, lab.game.read_raw(f"{mon_name}Status")[0], stat_levels(lab, target)[0]) == (0, 0, 7)
     assert stat_levels(lab, user)[0] == (9 if move == "SWORDS_DANCE" else 7)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_transform_copies_the_target(lab, side):
+    """'Transforms into the foe.': species, moves (full PP), both types, stats but HP, stat stages, and Hidden
+    Power type, Unown form and DVs (transform.asm's comment), not the nature; HP and max HP stay the user's.
+    The enemy keeps its own nature, Hidden Power type, form and DVs in wEnemyBackupAway (5 bytes, as
+    item_effects.asm and the restore in core.asm read them)."""
+    lab.silence()
+    user, target = ("BattleMon", "EnemyMon") if side == PLAYER else ("EnemyMon", "BattleMon")
+    us, them = ("Player", "Enemy") if side == PLAYER else ("Enemy", "Player")
+    g = lab.game
+    teams = ([mon("DITTO", "TRANSFORM")], [mon("GYARADOS", "TACKLE", "EARTHQUAKE")])
+    lab.setup(*(teams if side == PLAYER else teams[::-1]), **{f"w{them}AtkLevel": 9})
+    g.write_raw(f"w{user}Away", bytes((0x11, 0x22, 0x33, 0x44, 0x55)))
+    g.write_raw(f"w{target}Away", bytes((0x66, 0x77, 0x88, 0x99, 0xAA)))
+    hp, max_hp = lab.word(f"w{user}HP"), lab.word(f"w{user}MaxHP")
+    g.write_raw(f"w{us}SubStatus4", bytes([bit("SUBSTATUS_X_ACCURACY")]))
+    from harness import MOVES
+    g.write(("wCurPlayerMove", "wCurEnemyMove")[side], [MOVES["TRANSFORM"]])
+    lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
+    assert g.read_raw(f"w{user}Species")[0] == g.read_raw(f"w{target}Species")[0]
+    assert g.read_raw(f"w{user}Moves", 4) == g.read_raw(f"w{target}Moves", 4)
+    assert g.read_raw(f"w{user}Type1", 2) == g.read_raw(f"w{target}Type1", 2)
+    assert g.read_raw(f"w{user}Attack", 10) == g.read_raw(f"w{target}Attack", 10)
+    assert g.read_raw(f"w{us}StatLevels", 7) == g.read_raw(f"w{them}StatLevels", 7)
+    assert (lab.word(f"w{user}HP"), lab.word(f"w{user}MaxHP")) == (hp, max_hp)
+    assert g.read_raw(f"w{user}Away", 5) == bytes((0x11, 0x77, 0x88, 0x99, 0xAA))
+    pp = [p & 0x3F for p in g.read_raw(f"w{user}PP", 2)]
+    assert pp[0] > 5 and pp[1] > 5
+    assert g.read_raw(f"w{us}SubStatus5")[0] & bit("SUBSTATUS_TRANSFORMED")
+    if side == ENEMY:
+        assert g.read_raw("wEnemyBackupAway", 5) == bytes((0x11, 0x22, 0x33, 0x44, 0x55))

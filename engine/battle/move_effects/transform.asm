@@ -53,13 +53,17 @@ BattleCommand_Transform:
 	push de
 	ld h, d
 	ld l, e
-	ld de, wEnemyBackupHiddenPowerType
-	ld bc, 4 ; Hidden Power type, Unown form, and DVs
+	ld de, wEnemyBackupAway
+	ld bc, 5 ; nature, Hidden Power type, Unown form, and DVs
 	call CopyBytes
 	pop de
 	pop hl
 .mimic_enemy_backup
-; copy Hidden Power type, Unown form, and DVs
+; copy Hidden Power type, Unown form, and DVs (the user keeps its nature)
+	assert wBattleMonHiddenPowerType == wBattleMonAway + 1
+	assert wBattleMonPP == wBattleMonDVs + 2
+	inc hl
+	inc de
 rept 4
 	ld a, [hli]
 	ld [de], a
