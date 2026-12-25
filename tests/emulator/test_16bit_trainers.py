@@ -229,3 +229,35 @@ def test_trainer_name_and_battle_level(game, trainers):
                                                          "wTeamMaxLevel": bytes([team_max])},
                          reads=[("wCurPartyLevel", 1)])
         assert regs["wCurPartyLevel"][0] == dynamic(t["mons"][0]["level"], team_max), (cls, tid)
+
+
+EV_STEPS = [(9, 31), (14, 63), (19, 95), (24, 127), (30, 159), (34, 191), (38, 223), (42, 252)]
+
+
+def auto_ev(level):
+    return max((ev for lv, ev in EV_STEPS if level >= lv), default=0)
+
+
+def test_trainer_auto_evs_follow_each_mons_own_level(game, trainers):
+    """Trainers without set EVs get them by each mon's own level (.TrainerLevelEVValues), whatever the party's
+    order (N9: not the highest level read so far). Every party in the data has one level, so the level reader
+    is made to hand out 42, 26, 10: ace first."""
+    base = game.symbol("wOTPartyMon1Species")[1]
+    evs, level = game.symbol("wOTPartyMon1EVs")[1] - base, game.symbol("wOTPartyMon1Level")[1] - base
+    cls, tid = next(k for k, t in trainers.items() if not t["kind"] & (RANDOM | EVS | RANDOM_ORDER)
+                    and len(t["mons"]) == 3)
+    count = game.symbol("wOTPartyCount")[1]
+    bank, address = game.symbol("SetDynamicLevel")
+    mem = game.gb.memory
+    code = [0xFA, count & 0xFF, count >> 8, 0xCB, 0x37, 0x2F, 0xC6, 0x2B, 0xC9]  # a = 42 - 16 * party count
+    old = list(mem[bank, address:address + len(code)])
+    mem[bank, address:address + len(code)] = code
+    try:
+        regs = game.call("ReadTrainerParty", limit=60, writes=battle_state(cls, tid),
+                         reads=[("wOTPartyMon1Species", MON_LENGTH * 3)])
+    finally:
+        mem[bank, address:address + len(code)] = old
+    party = regs["wOTPartyMon1Species"]
+    got = [(party[i * MON_LENGTH + level], list(party[i * MON_LENGTH + evs:i * MON_LENGTH + evs + 6])) for i in range(3)]
+    assert [lv for lv, _ in got] == [42, 26, 10]
+    assert all(ev == [auto_ev(lv)] * 6 for lv, ev in got), got

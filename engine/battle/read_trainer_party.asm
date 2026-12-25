@@ -573,7 +573,7 @@ ReadTrainerPartyPieces:
 .NotInBattlePlaza
 	push de
 	push hl
-	call GetOTPartyMaxLevel
+	ld a, [wCurPartyLevel] ; this mon's own level
 	ld hl, .TrainerLevelEVValues
 	ld c, a
 	cp 9
@@ -759,26 +759,6 @@ ReadTrainerPartyPieces:
 	db 38, 223 ; lv 38-41
 	db 42, 252 ; lv 42-50
 	db $ff, 0
-
-GetOTPartyMaxLevel:
-	ld a, [wOTPartyCount]
-	and a
-	ret z
-	ld d, a
-	ld e, 0
-	ld hl, wOTPartyMon1Level
-	ld bc, PARTYMON_STRUCT_LENGTH
-.loop
-	ld a, [hl]
-	cp e
-	jr c, .next
-	ld e, a
-.next
-	add hl, bc
-	dec d
-	jr nz, .loop
-	ld a, e
-	ret
 
 ReadPlayerPartyAsTrainerParty:
     ; clear OT party count
