@@ -246,7 +246,7 @@ HandleWeatherItem:
 	cp b
 	jr nz, .loop
 	; that weather is already up: keep the shard (using it would only reset
-	; the weather to 8 turns, cutting a longer or permanent weather short)
+	; the weather to 4 turns, cutting a longer or permanent weather short)
 	call .GetShardWeather
 	ld a, [wBattleWeather]
 	cp c

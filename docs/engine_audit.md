@@ -39,7 +39,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | `far_command_index.asm`, `wild_area_special_moves.asm`, `menu.asm`, `final_text.asm`, `returntobattle_useball.asm` | read | |
 | `used_move_text.asm`, `start_battle.asm` | read | |
 | display: `check_battle_scene.asm`, `link_record.asm`, `sliding_intro.asm`, `trainer_huds.asm`, `update_battle_huds.asm`, `vs_intro.asm`, `thinking_list.asm` | unread (`thinking_list.asm` 42-90 read) | |
-| `data/moves/*`, `data/items/*`, `data/types/*`, `data/abilities/*` | unread | |
+| `data/moves/*`, `data/items/*`, `data/types/*`, `data/abilities/*` | partly read | moves.asm, move descriptions, crit list, effect priorities, item attributes (held effects) and descriptions: cross-checked. Unread: type_matchups, abilities/*, item text vs every held effect's code |
 | `engine/battle/ai/*` | out of scope (AI audit) | |
 
 ## Rules
@@ -72,6 +72,9 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | E7 | `engine/pokemon/mon_menu.asm` `MoveScreenLoop.place_move` | In battle, PKMN > (the mon that's out) > Moves: swap Toxic and Tackle | only the party copy changes (`ld a, [wBattleMode]` sets no flags and `AddNTimes` leaves Z, so the battle copy is always skipped; it would also have indexed the battle struct by party slot). The move menu keeps the old order and PP is paid by slot from the party's other move; Disable and an Encore's slot stay put | the mon out swaps too, with its PP, Disable slot and `wCurMoveNum` (not when Transformed) | M | fixed (`test_party_move_screen_swap_follows_into_battle`) |
 | E9 | `read_trainer_party.asm` `ReadPlayerPartyAsTrainerPartyPieces .recalc` | Cal (the Copy Trainer) copies the player's Adamant Machamp | its DVs, EVs, moves, PP and item are the player's, but its nature is a random roll, and its stats are computed with that nature (so not the player's mon's stats) | the player's nature, before the stats are computed | M | fixed (`test_copy_trainer_mirrors_the_players_nature`) |
 | E10 | `read_trainer_party.asm` `ReadCopyOfTrainerParty` | A borrowed team (the trainer's party copied to the player) | the stats are the trainer's, but each mon keeps the nature TryAddMonToParty rolled: the stats screen shows the wrong one, and a stat recalculation (level up) would use it | the trainer's nature (`CopyPartyUnownForms` now copies `MON_AWAY` too) | L | fixed (`test_borrowed_party_keeps_the_trainers_nature`) |
+| E12 | `data/moves/descriptions.asm` `MoveDescriptions` | Look at Toxic in the move menu, the party screen or the move tutor | 8 pairs of pointers are out of the move-ID order (Snore/Snow, Spike Cannon/Spikes, Superpower/Supersonic, Thunderpunch/Thundershock, Tickle/Toxic, Volt Tackle/Water Gun, Water Pulse/Waterfall, Work Up/Wrap), so 14 moves show their neighbour's text: Toxic reads "Lowers the foe's Attack & Defense.", Wrap reads "Raises Attack and Special Attack." | each move's own text | M | fixed (`test_every_move_shows_its_own_description`) |
+| E13 | `data/moves/descriptions.asm` `SpikesDescription` | Spikes' description | "Hurts foes when they switch out."; it hurts them as they come in (`SpikesDamage` on entry), like the other three hazards' texts say | "switch in." (also fixed the "thay" typo in the accuracy-down text) | L | fixed (`test_entry_hazard_descriptions_say_switch_in`) |
+| E14 | `data/items/descriptions.asm` shard texts, `turn_end_effects.asm:249` | Rain/Sun/Sand/Frost Shard descriptions | "EOT: Sets 8 turn Rain."; since d0ba22aac5 (Set "Shards" to last 4 turns) `StartWeatherItem` sets 4 | "Sets 4 turn" (comment too) | L | fixed (`test_shard_descriptions_give_the_shards_weather_turns`) |
 | E4 | `effect_commands.asm` `BattleCommand_TrapTarget` | Wrap sets a count of 3-6; the description says "2-5 turns" | `HandleWrap` hurts while the count goes down and frees on the last: 2-5 hurting turns (Grip Claw: 6, freed on the 7th) | | L | rejected: matches the description |
 | E8 | `core.asm` `CleanUpBattleRAM` | Battle end clears `wPlayerSubStatus1` up to, not including, `wEnemyTauntCount` | both Taunt counts outlive the battle | | L | rejected: `ClearBattleRAM` clears all of `wBattle` before the next one |
 | E11 | `read_trainer_party.asm` `SetDynamicLevel` | A relative level below `PARTY_LV` (negative offset) with a low-level team | wraps and is capped at 100 | | L | rejected: no party uses a negative offset |
@@ -104,10 +107,13 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 - N8 (not a battle rule): `PlayBattleMusic` plays the champion theme only for `RIVAL2_2_CHIKORITA` (`jr z` after the
   `cp`): the Indigo Plateau rival with Cyndaquil or Totodile gets the plain rival theme (Crystal: all three).
   Recommendation: `jr .done`, unless meant.
+- N10: the inverse type chart (`data/types/type_matchups.asm` `InverseTypeMatchups`) flips all 130 entries of the normal chart,
+  plus 3 that the normal chart does not have: Grass vs Ice, Ghost vs Steel and Dark vs Steel are super effective in an inverse
+  battle though they are neutral normally (Ghost/Dark vs Steel look like Gen 2 leftovers). Recommendation: drop the 3, so the
+  inverse chart is exactly the normal one flipped (and add a test comparing the two matrices).
 - N9: trainers' automatic EVs (`read_trainer_party.asm` `.auto_evs`) go by the highest level among the mons read so far,
   so they depend on the party's order: listed weakest first, each mon gets EVs for its own level; listed ace first,
   all get the ace's. Recommendation: use the whole party's highest level (or each mon's own), whichever is meant.
-- Comment: `turn_end_effects.asm:249` says a shard resets the weather "to 8 turns"; `StartWeatherItem` sets 4.
 
 AI note (not engine): `IsEnemyTrapped` (`ai/switching.asm:485`) doesn't let Run Away free the enemy from a bind, though
 `TeleportUserTrapped` does (latent: check which mons have Run Away).

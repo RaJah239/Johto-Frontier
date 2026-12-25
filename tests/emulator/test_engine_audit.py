@@ -334,3 +334,17 @@ def test_entry_hazard_descriptions_say_switch_in():
     for move in ("Spikes", "ToxicSpikes", "StealthRock", "StickyWeb"):
         body = text.split(f"\n{move}Description:\n", 1)[1].split("@", 1)[0]
         assert "switch in" in body and "switch out" not in body, move
+
+
+def test_shard_descriptions_give_the_shards_weather_turns(lab):
+    """The weather shards set the count StartWeatherItem gives (4 since 'Set "Shards" to last 4 turns')."""
+    from battle_lab import ROOT
+    lab.silence()
+    lab.setup([mon("MACHAMP", "TACKLE")], [mon("SNORLAX", "TACKLE")], wWeatherCount=0)
+    lab.run("BattleCommand_ItemRain", turn=0)
+    turns = lab.game.read("wWeatherCount")[0]
+    assert turns > 0
+    text = (ROOT / "data" / "items" / "descriptions.asm").read_text(encoding="utf-8")
+    for shard in ("RainShard", "SunShard", "SandShard", "FrostShard"):
+        body = text.split(f"\n{shard}Desc:\n", 1)[1].split("@", 1)[0]
+        assert f"Sets {turns} turn" in body, shard

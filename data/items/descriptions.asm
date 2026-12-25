@@ -465,19 +465,19 @@ LemonadeDesc:
 	next "HP by 80.@"
 
 RainShardDesc:
-	db   "EOT: Sets 8 turn"
+	db   "EOT: Sets 4 turn"
 	next "Rain.@"
 
 SunShardDesc:
-	db   "EOT: Sets 8 turn"
+	db   "EOT: Sets 4 turn"
 	next "Sun.@"
 
 SandShardDesc:
-	db   "EOT: Sets 8 turn"
+	db   "EOT: Sets 4 turn"
 	next "Sandstorm.@"
 
 FrostShardDesc:
-	db   "EOT: Sets 8 turn"
+	db   "EOT: Sets 4 turn"
 	next "Snow.@"
 
 DonphanCallDesc:
