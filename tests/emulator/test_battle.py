@@ -712,6 +712,32 @@ def test_full_party_capture_stores_mon_in_pc(town_state):
         assert game.read("wBufferMonSpecies") == bytes((wild_species,))
 
 
+@pytest.mark.parametrize("substatus3", [0x20, 0x40],
+                         ids=["underground", "flying"])
+def test_ball_menu_quit_only_vs_semi_invulnerable_wild(town_state, substatus3):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wNumBalls", b"\x01")
+        game.write("wBalls", b"\x01\x01\xff")  # one Master Ball
+        start_wild_battle(game)
+        game.write("wEnemySubStatus3", bytes((substatus3,)))
+        game.hook("BattlePack.BallsPocketMenu")
+        game.hook("TMHMSubmenu.NoUse")
+        game.hook("PokeBallEffect")
+
+        game.press("right", MENU_PRESS_FRAMES, 30)  # Pack
+        game.press("a", MENU_PRESS_FRAMES, 30)
+        game.until(lambda: "BattlePack.BallsPocketMenu" in game.hits,
+                   limit=2000)
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Master Ball
+        game.until(lambda: "TMHMSubmenu.NoUse" in game.hits, limit=500)
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Quit (only option)
+        game.press("b", MENU_PRESS_FRAMES, 60)  # leave pack
+        assert "PokeBallEffect" not in game.hits
+        assert game.read("wBalls", 3) == b"\x01\x01\xff"
+        assert game.read("wBattleMode") == b"\x01"
+
+
 def test_tyranitar_no_guard_hits_underground_target(town_state):
     with Game() as game:
         game.load_state(town_state)

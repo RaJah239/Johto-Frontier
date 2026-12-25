@@ -767,7 +767,15 @@ BattlePack:
 	lb bc, PACKSTATE_INITKEYITEMSPOCKET, PACKSTATE_INITTMHMPOCKET ; left then right
 	call Pack_InterpretJoypad
 	ret c
-	jr ItemSubmenu
+	; a wild mon that is underground or flying can't be targeted: Quit only
+	ld a, [wBattleMode]
+	dec a ; WILD_BATTLE?
+	jr nz, ItemSubmenu
+	ld a, [wEnemySubStatus3]
+	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	jr z, ItemSubmenu
+	xor a
+	jr TMHMSubmenu
 
 .InitFruitPocket:
 	ld a, FRUIT_POCKET
