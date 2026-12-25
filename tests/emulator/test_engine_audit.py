@@ -705,3 +705,49 @@ def test_kings_shield(lab, side, repeated):
     levels = stat_levels(lab, who)
     protected = lab.game.read_raw(f"w{who}SubStatus1")[0] & bit("SUBSTATUS_PROTECT")
     assert (bool(protected), levels[1], levels[4]) == ((False, 7, 7) if repeated else (True, 9, 9))
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_heal_bell_cures_the_whole_party(lab, side):
+    """'Eliminates team's status problems.': the user and its benched mons; not the foe."""
+    from battle_lab import battle_const
+    lab.silence()
+    psn = 1 << battle_const("PSN")
+    users = [mon("MACHAMP", "HEAL_BELL", status="PSN"), mon("GENGAR", "TACKLE", status="PAR")]
+    foes = [mon("SNORLAX", "TACKLE", status="BRN")]
+    teams = (users, foes) if side == PLAYER else (foes, users)
+    who, foe, party = ("wBattleMon", "wEnemyMon", "wPartyMon") if side == PLAYER else ("wEnemyMon", "wBattleMon", "wOTPartyMon")
+    lab.setup(*teams, **{("wCurPlayerMove", "wCurEnemyMove")[side]: "HEAL_BELL"})
+    lab.game.write_raw(("wPlayerSubStatus4", "wEnemySubStatus4")[side], bytes([bit("SUBSTATUS_X_ACCURACY")]))
+    lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
+    assert lab.game.read_raw(f"{who}Status")[0] == 0
+    assert [lab.game.read_raw(f"{party}{n}Status")[0] for n in (1, 2)] == [0, 0]
+    assert lab.game.read_raw(f"{foe}Status")[0] == 1 << battle_const("BRN")
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_rollout_doubles_each_hit(lab, side):
+    """'Attacks 5 turns with rising power.': each hit in a row doubles (BattleCommand_RolloutPower)."""
+    lab.silence()
+    who = ("Player", "Enemy")[side]
+    first = side_hit(lab, mon("MACHAMP", "ROLLOUT"), mon("SNORLAX"), side)
+    sub1 = lab.game.read_raw(f"w{who}SubStatus1")[0]
+    count = lab.game.read_raw(f"w{who}RolloutCount")[0]
+    assert sub1 & bit("SUBSTATUS_ROLLOUT") and count == 1
+    second = side_hit(lab, mon("MACHAMP", "ROLLOUT"), mon("SNORLAX"), side,
+                      wPlayerSubStatus1=sub1, wPlayerRolloutCount=1)
+    assert first > 5 and close(second, first, 2.0), (first, second)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_sketch_copies_the_foes_last_move(lab, side):
+    """'Copies the foe's move permanently.': into Sketch's slot, in battle and in the party."""
+    lab.silence()
+    last = {"wLastEnemyCounterMove": "THUNDERPUNCH"} if side == PLAYER else {"wLastPlayerCounterMove": "THUNDERPUNCH"}
+    hit(lab, mon("SMEARGLE", "SKETCH", "TACKLE"), mon("SNORLAX", "THUNDERPUNCH"), side, HIGHEST_ROLL, 0,
+        wBattleMode=2, **last)
+    battle = ("wBattleMonMoves", "wEnemyMonMoves")[side]
+    party = ("wPartyMon1Moves", "wOTPartyMon1Moves")[side]
+    tpunch = lab.game.read_raw(("wEnemyMonMoves", "wBattleMonMoves")[side])[0]
+    assert lab.game.read_raw(battle)[0] == tpunch
+    assert lab.game.read_raw(party)[0] == tpunch

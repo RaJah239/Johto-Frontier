@@ -13,8 +13,9 @@ F1-F77 and decisions D1-D12 are not repeated here.
 
 ## Next
 
-1. Move effects with no test yet: Attract, Heal Bell, Metronome, Rollout, Sketch (all read, no finding).
-2. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
+1. Move effects with no test yet: Attract, Metronome (both read, no finding).
+2. Abilities: when they trigger and when they must not, both sides (reuse the earlier audit's ability tests; list what's missing).
+3. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
 
@@ -66,7 +67,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Always Hit (Swift, Aerial Ace) lands through +6 evasion; Jump Kick hurts the user when it misses, not when it hits | accuracy check, `EFFECT_JUMP_KICK` | | descriptions | correct (`test_always_hit_moves_ignore_evasion`, `test_jump_kick_crash`) |
 | Disable: the target's last move, a slot and count; it can't use it. Spite: -5 PP | `disable.asm`, `spite.asm` | fail if the target doesn't know the move | descriptions | fixed E15, E16 |
 | King's Shield: Protect, +2 Def and Sp.Def; fails if repeated | `kingsshield.asm` | no boost when it fails | description | correct (`test_kings_shield`) |
-| Heal Bell, Attract, Rollout | `move_effects` | | descriptions | read, no finding; untested |
+| Heal Bell cures the user's whole party, not the foe; Rollout doubles each hit in a row; Sketch copies the foe's last move into its slot, in battle and in the party | `move_effects` | | descriptions | correct (`test_heal_bell_cures_the_whole_party`, `test_rollout_doubles_each_hit`, `test_sketch_copies_the_foes_last_move`) |
+| Attract | `attract.asm` | opposite genders (by DVs), not Oblivious | description | read, no finding; untested (genders come from DVs the lab doesn't set) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
 | Reflect / Light Screen double the defense, by category; not on a crit; not the user's own | `PlayerAttackDamage`, `EnemyAttackDamage` | halve the hit | Gen 2 rule, code | correct |
