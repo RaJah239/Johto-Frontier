@@ -1289,3 +1289,18 @@ def test_healing_berries(lab, side, berry, heal, share):
     used = share < 0.5
     assert lab.word(f"{name}HP") - before == (heal(max_hp) if used else 0)
     assert (lab.game.read_raw(f"{name}Item")[0] == 0) == used
+
+
+def test_inverse_chart_is_the_normal_one_flipped():
+    """Inverse battles: every matchup of the normal chart flipped (super effective <-> not very effective; no effect
+    becomes super effective), and no other (N10)."""
+    text = (ROOT / "data/types/type_matchups.asm").read_text(encoding="utf-8")
+    normal_part = text.split("TypeMatchups:", 1)[1].split("db -1", 1)[0]  # (with the Foresight part)
+    inverse_part = text.split("InverseTypeMatchups:", 1)[1].split("db -1", 1)[0]
+    entry = re.compile(r"^\s*type_matchup\s+(\w+),\s*(\w+),\s*(\w+)", re.M)
+    flip = {"SUPER_EFFECTIVE": "NOT_VERY_EFFECTIVE", "NOT_VERY_EFFECTIVE": "SUPER_EFFECTIVE",
+            "NO_EFFECT": "SUPER_EFFECTIVE"}
+    normal = {(a, d): flip[m] for a, d, m in entry.findall(normal_part)}
+    inverse = {(a, d): m for a, d, m in entry.findall(inverse_part)}
+    assert inverse == normal, (sorted(set(inverse.items()) - set(normal.items())),
+                               sorted(set(normal.items()) - set(inverse.items())))

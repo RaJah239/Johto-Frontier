@@ -231,7 +231,6 @@ InverseTypeMatchups:
 	type_matchup GRASS,        WATER,        NOT_VERY_EFFECTIVE
 	type_matchup GRASS,        GRASS,        SUPER_EFFECTIVE
 	type_matchup GRASS,        POISON,       SUPER_EFFECTIVE
-	type_matchup GRASS,        ICE,          SUPER_EFFECTIVE
 	type_matchup GRASS,        GROUND,       NOT_VERY_EFFECTIVE
 	type_matchup GRASS,        FLYING,       SUPER_EFFECTIVE
 	type_matchup GRASS,        BUG,          SUPER_EFFECTIVE
@@ -299,7 +298,6 @@ InverseTypeMatchups:
 	type_matchup GHOST,        NORMAL,       SUPER_EFFECTIVE
 	type_matchup GHOST,        PSYCHIC_TYPE, NOT_VERY_EFFECTIVE
 	type_matchup GHOST,        DARK,         SUPER_EFFECTIVE
-	type_matchup GHOST,        STEEL,        SUPER_EFFECTIVE
 	type_matchup GHOST,        GHOST,        NOT_VERY_EFFECTIVE
 	type_matchup DRAGON,       DRAGON,       NOT_VERY_EFFECTIVE
 	type_matchup DRAGON,       STEEL,        SUPER_EFFECTIVE
@@ -307,7 +305,6 @@ InverseTypeMatchups:
 	type_matchup DARK,         PSYCHIC_TYPE, NOT_VERY_EFFECTIVE
 	type_matchup DARK,         GHOST,        NOT_VERY_EFFECTIVE
 	type_matchup DARK,         DARK,         SUPER_EFFECTIVE
-	type_matchup DARK,         STEEL,        SUPER_EFFECTIVE
 	type_matchup STEEL,        FIRE,         SUPER_EFFECTIVE
 	type_matchup STEEL,        WATER,        SUPER_EFFECTIVE
 	type_matchup STEEL,        ELECTRIC,     SUPER_EFFECTIVE
