@@ -1039,8 +1039,8 @@ SandstormDescription:
 	line "for 5 turns.@"
 
 SnowDescription:
-	db   "Boosts ICE-types'"
-	line "DEF for 5 turns.@"
+	db   "Boosts Ice-types'"
+	line "Def for 5 turns.@"
 
 MirrorCoatDescription:
 	db   "Counters a SPCL."
