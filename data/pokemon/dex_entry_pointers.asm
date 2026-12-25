@@ -245,6 +245,7 @@ PokedexDataPointerTable:
  	dba KingdraPokedexEntry
  	dba DhelmisePokedexEntry
  	dba DragalgePokedexEntry
+	dba ClawitzerPokedexEntry
 	dba CleffaPokedexEntry
  	dba ClefairyPokedexEntry
  	dba ClefablePokedexEntry

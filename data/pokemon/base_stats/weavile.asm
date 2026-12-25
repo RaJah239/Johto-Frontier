@@ -1,4 +1,4 @@
-	base_species WEAVILE ; 281
+	base_species WEAVILE ; 282
 
 	db  70, 120,  65, 125,  45,  85 ; 510 BST
 	evs  1,   3,   1,   3,   0,   1

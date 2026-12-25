@@ -244,6 +244,7 @@ AnimationIdlePointers:
 	dw KingdraAnimationIdle
 	dw DhelmiseAnimationIdle
 	dw DragalgeAnimationIdle
+	dw ClawitzerAnimationIdle
 	dw CleffaAnimationIdle
 	dw ClefairyAnimationIdle
 	dw ClefableAnimationIdle

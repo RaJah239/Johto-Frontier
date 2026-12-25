@@ -511,6 +511,8 @@ INCBIN "gfx/pokemon/dhelmise/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/dhelmise/shiny.pal"
 INCBIN "gfx/pokemon/dragalge/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/dragalge/shiny.pal"
+INCBIN "gfx/pokemon/clawitzer/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/clawitzer/shiny.pal"
 INCBIN "gfx/pokemon/cleffa/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/cleffa/shiny.pal"
 INCBIN "gfx/pokemon/clefairy/front.gbcpal", middle_colors

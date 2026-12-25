@@ -256,6 +256,7 @@ MiniIconPointers:
 	mini_gfx KingdraMini
 	mini_gfx DhelmiseIcon
 	mini_gfx DragalgeIcon
+	mini_gfx ClawitzerIcon
 	mini_gfx CleffaIcon
 	mini_gfx ClefairyMini
 	mini_gfx ClefableMini
@@ -658,6 +659,7 @@ MiniMaskPointers:
 	mini_gfx HorseaMiniMask
 	mini_gfx SeadraMiniMask
 	mini_gfx KingdraMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

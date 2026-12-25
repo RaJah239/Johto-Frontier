@@ -254,6 +254,7 @@ Footprints:
  INCBIN "gfx/footprints/blank.1bpp" ; KINGDRA
  INCBIN "gfx/footprints/dhelmise.1bpp" ; DHELMISE
  INCBIN "gfx/footprints/dragalge.1bpp" ; DRAGALGE
+ INCBIN "gfx/footprints/clawitzer.1bpp" ; CLAWITZER
  INCBIN "gfx/footprints/cleffa.1bpp" ; CLEFFA
  INCBIN "gfx/footprints/clefairy.1bpp" 
  INCBIN "gfx/footprints/clefable.1bpp"

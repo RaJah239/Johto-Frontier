@@ -248,6 +248,7 @@ PokemonNames::
 	db "Kingdra@@@"
 	db "Dhelmise@@"
 	db "Dragalge@@"
+	db "CLAWITZER@"
 	db "Cleffa@@@@"
 	db "Clefairy@@"
 	db "Clefable@@"

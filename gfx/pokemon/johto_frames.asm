@@ -1,6 +1,6 @@
 JohtoFrames: ; used only for BANK(JohtoFrames)
 
-; 136 mons
+; 137 mons
 SlowpokeFrames:   INCLUDE "gfx/pokemon/slowpoke/frames.asm"
 SlowbroFrames:    INCLUDE "gfx/pokemon/slowbro/frames.asm"
 SlowkingFrames:   INCLUDE "gfx/pokemon/slowking/frames.asm"
@@ -102,6 +102,7 @@ SeadraFrames:     INCLUDE "gfx/pokemon/seadra/frames.asm"
 KingdraFrames:    INCLUDE "gfx/pokemon/kingdra/frames.asm"
 DhelmiseFrames:   INCLUDE "gfx/pokemon/dhelmise/frames.asm"
 DragalgeFrames:   INCLUDE "gfx/pokemon/dragalge/frames.asm"
+ClawitzerFrames:  INCLUDE "gfx/pokemon/clawitzer/frames.asm"
 CleffaFrames:     INCLUDE "gfx/pokemon/cleffa/frames.asm"
 ClefairyFrames:   INCLUDE "gfx/pokemon/clefairy/frames.asm"
 ClefableFrames:   INCLUDE "gfx/pokemon/clefable/frames.asm"

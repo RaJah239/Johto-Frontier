@@ -246,6 +246,7 @@ NewPokedexOrder:
 	dw KINGDRA
 	dw DHELMISE
 	dw DRAGALGE
+	dw CLAWITZER
 	dw CLEFFA
 	dw CLEFAIRY
 	dw CLEFABLE

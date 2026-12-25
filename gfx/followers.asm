@@ -1345,3 +1345,7 @@ Follower_eelektrik:: INCBIN "gfx/followers/eelektrik_masked.2bpp.lz"
 SECTION "Follower tynamo", ROMX
 Follower_tynamo:: INCBIN "gfx/followers/tynamo_masked.2bpp.lz"
 
+
+SECTION "Follower clawitzer", ROMX
+Follower_clawitzer:: INCBIN "gfx/followers/clawitzer_masked.2bpp.lz"
+

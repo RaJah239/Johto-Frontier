@@ -246,6 +246,7 @@ EvosAttacksPointers::
 	dw KingdraEvosAttacks
 	dw DhelmiseEvosAttacks
 	dw DragalgeEvosAttacks
+	dw ClawitzerEvosAttacks
 	dw CleffaEvosAttacks
 	dw ClefairyEvosAttacks
 	dw ClefableEvosAttacks

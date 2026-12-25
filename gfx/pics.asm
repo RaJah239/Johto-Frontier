@@ -1429,3 +1429,8 @@ SECTION "Pics Tynamo", ROMX
 TynamoFrontpic:INCBIN "gfx/pokemon/tynamo/front.animated.2bpp.lz"
 TynamoBackpic:        INCBIN "gfx/pokemon/tynamo/back.2bpp.lz"
 
+
+SECTION "Pics Clawitzer", ROMX
+ClawitzerFrontpic:INCBIN "gfx/pokemon/clawitzer/front.animated.2bpp.lz"
+ClawitzerBackpic:     INCBIN "gfx/pokemon/clawitzer/back.2bpp.lz"
+

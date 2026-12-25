@@ -244,6 +244,7 @@ FollowerGraphics:
 	dba Follower_kingdra
 	dba Follower_dhelmise
 	dba Follower_dragalge
+	dba Follower_clawitzer
 	dba Follower_cleffa
 	dba Follower_clefairy
 	dba Follower_clefable

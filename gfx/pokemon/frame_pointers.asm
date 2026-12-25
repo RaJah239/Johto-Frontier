@@ -244,6 +244,7 @@ FramesPointers:
 	dw KingdraFrames
 	dw DhelmiseFrames
 	dw DragalgeFrames
+	dw ClawitzerFrames
 	dw CleffaFrames
 	dw ClefairyFrames
 	dw ClefableFrames

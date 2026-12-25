@@ -2581,3 +2581,18 @@ TynamoEvosAttacks:
 	learnset 1, THUNDER_WAVE
 	learnset 1, SPARK
 	db 0 ; no more level-up moves
+
+ClawitzerEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, DARK_PULSE
+	learnset 1, DRAGON_PULSE
+	learnset 1, SPLASH
+	learnset 1, WATER_GUN
+	learnset 12, FLAIL
+	learnset 16, AQUA_JET
+	learnset 20, ROCK_THROW
+	learnset 23, BUBBLEBEAM
+	learnset 31, WATER_PULSE
+	learnset 34, SWORDS_DANCE
+	learnset 41, AURA_SPHERE
+	db 0 ; no more level-up moves

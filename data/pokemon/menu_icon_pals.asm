@@ -255,6 +255,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   PURPLE ; KINGDRA
 	icon_pals PURPLE, PINK   ; DHELMISE
 	icon_pals PURPLE, PINK   ; DRAGALGE
+	icon_pals BLUE,   RED    ; CLAWITZER
 	icon_pals PINK,   GREEN  ; CLEFFA
 	icon_pals BROWN,  GREEN  ; CLEFAIRY
 	icon_pals BROWN,  GREEN  ; CLEFABLE
