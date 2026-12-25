@@ -4323,6 +4323,29 @@ BattleAnim_KnockOff:
 	anim_ret
 
 BattleAnim_StickyWeb:
+	anim_3gfx BATTLE_ANIM_GFX_WEB, BATTLE_ANIM_GFX_BUBBLE, BATTLE_ANIM_GFX_SHINE
+	anim_sound 6, 2, SFX_MENU
+	anim_obj BATTLE_ANIM_OBJ_STICKY_WEB_SILK, 48, 88, $20
+	anim_wait 8
+	anim_sound 6, 2, SFX_MENU
+	anim_obj BATTLE_ANIM_OBJ_STICKY_WEB_SILK, 48, 88, $30
+	anim_wait 8
+	anim_sound 6, 2, SFX_MENU
+	anim_obj BATTLE_ANIM_OBJ_STICKY_WEB_SILK, 48, 88, $28
+	anim_wait 40
+	anim_sound 0, 1, SFX_SPIDER_WEB
+	anim_obj BATTLE_ANIM_OBJ_STICKY_WEB_STRAND, 124, 80, $1
+	anim_obj BATTLE_ANIM_OBJ_STICKY_WEB_STRAND, 124, 86, $2
+	anim_wait 16
+	anim_sound 0, 1, SFX_SHINE
+	anim_obj BATTLE_ANIM_OBJ_STICKY_WEB_DEW, 108, 76, $0
+	anim_wait 6
+	anim_obj BATTLE_ANIM_OBJ_STICKY_WEB_DEW, 140, 80, $0
+	anim_wait 6
+	anim_obj BATTLE_ANIM_OBJ_STICKY_WEB_DEW, 124, 84, $0
+	anim_wait 24
+	anim_ret
+
 BattleAnim_SpiderWeb:
 	anim_1gfx BATTLE_ANIM_GFX_WEB
 	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_MID_OBPALS_GRAY_AND_YELLOW, $0, $2, $0
