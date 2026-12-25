@@ -2811,3 +2811,22 @@ AurorusEvosAttacks:
 	learnset 46, HYPER_BEAM
 	learnset 50, BLIZZARD
 	db 0 ; no more level-up moves
+
+AmauraEvosAttacks:
+	evo EVOLVE_LEVEL, 39, AURORUS
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 1, POWDER_SNOW
+	learnset 5, THUNDER_WAVE
+	learnset 10, ROCK_THROW
+	learnset 13, ICY_WIND
+	learnset 18, MIST
+	learnset 20, AURORA_BEAM
+	learnset 26, ANCIENTPOWER
+	learnset 30, ENCORE
+	learnset 34, FREEZE_DRY
+	learnset 38, LIGHT_SCREEN
+	learnset 41, ICE_BEAM
+	learnset 44, HYPER_BEAM
+	learnset 47, BLIZZARD
+	db 0 ; no more level-up moves

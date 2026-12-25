@@ -379,6 +379,7 @@ EvosAttacksPointers::
 	dw OmastarEvosAttacks
 	dw LileepEvosAttacks
 	dw CradilyEvosAttacks
+	dw AmauraEvosAttacks
 	dw AurorusEvosAttacks
 	dw AerodactylEvosAttacks
 	dw DuraludonEvosAttacks

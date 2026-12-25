@@ -377,6 +377,7 @@ BitmasksPointers:
 	dw OmastarBitmasks
 	dw LileepBitmasks
 	dw CradilyBitmasks
+	dw AmauraBitmasks
 	dw AurorusBitmasks
 	dw AerodactylBitmasks
 	dw DuraludonBitmasks

@@ -382,6 +382,7 @@ IconPointers:
 	dw OmastarIcon
 	dw LileepIcon
 	dw CradilyIcon
+	dw AmauraIcon
 	dw AurorusIcon
 	dw AerodactylIcon
 	dw DuraludonIcon

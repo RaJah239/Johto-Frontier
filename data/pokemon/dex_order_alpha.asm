@@ -11,6 +11,7 @@ AlphabeticalPokedexOrder:
 	dw AGGRON
 	dw ALAKAZAM
 	dw ALTARIA
+	dw AMAURA
 	dw AMOONGUSS
 	dw AMPHAROS
 	dw ANNIHILAPE

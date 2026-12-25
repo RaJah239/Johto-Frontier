@@ -379,6 +379,7 @@ NewPokedexOrder:
 	dw OMASTAR
 	dw LILEEP
 	dw CRADILY
+	dw AMAURA
 	dw AURORUS
 	dw AERODACTYL
 	dw DURALUDON

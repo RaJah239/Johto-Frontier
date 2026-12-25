@@ -1751,3 +1751,34 @@ Cry_Goomy_Ch6:
 
 Cry_Goomy_Ch8:
 	noise_note 1, 0, 1, $00
+
+Cry_Amaura:
+	channel_count 2
+	channel 5, Cry_Amaura_Ch5
+	channel 6, Cry_Amaura_Ch6
+
+Cry_Amaura_Ch5:
+	duty_cycle 1
+	square_note 4, 6, 8, $075c
+	square_note 2, 14, 8, $0764
+	square_note 2, 14, 8, $076b
+	square_note 2, 14, 8, $0770
+	square_note 3, 15, 4, $076b
+	square_note 4, 7, 9, $075d
+	square_note 6, 14, 8, $0782
+	square_note 6, 14, 8, $0780
+	square_note 6, 15, 1, $077e
+	sound_ret
+
+Cry_Amaura_Ch6:
+	duty_cycle_pattern 1, 0, 0, 1
+	square_note 4, 6, 8, $0758
+	square_note 2, 14, 8, $0760
+	square_note 2, 14, 8, $0767
+	square_note 2, 14, 8, $076c
+	square_note 3, 15, 4, $0767
+	square_note 4, 7, 9, $0759
+	square_note 6, 14, 8, $077e
+	square_note 6, 14, 8, $077c
+	square_note 6, 15, 1, $077a
+	sound_ret

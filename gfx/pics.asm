@@ -1509,3 +1509,8 @@ SECTION "Pics Aurorus", ROMX
 AurorusFrontpic:INCBIN "gfx/pokemon/aurorus/front.animated.2bpp.lz"
 AurorusBackpic:       INCBIN "gfx/pokemon/aurorus/back.2bpp.lz"
 
+
+SECTION "Pics Amaura", ROMX
+AmauraFrontpic:INCBIN "gfx/pokemon/amaura/front.animated.2bpp.lz"
+AmauraBackpic:        INCBIN "gfx/pokemon/amaura/back.2bpp.lz"
+

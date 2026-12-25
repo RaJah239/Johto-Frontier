@@ -381,6 +381,7 @@ PokemonNames::
 	db "Omastar@@@"
 	db "Lileep@@@@"
 	db "Cradily@@@"
+	db "AMAURA@@@@"
 	db "AURORUS@@@"
 	db "Aerodactyl"
 	db "Duraludon@"

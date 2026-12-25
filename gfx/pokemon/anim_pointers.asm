@@ -377,6 +377,7 @@ AnimationPointers:
 	dw OmastarAnimation
 	dw LileepAnimation
 	dw CradilyAnimation
+	dw AmauraAnimation
 	dw AurorusAnimation
 	dw AerodactylAnimation
 	dw DuraludonAnimation

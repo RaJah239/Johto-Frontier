@@ -93,4 +93,5 @@
 	const CRY_CRABRAWLER
 	const CRY_CHATOT
 	const CRY_GOOMY
+	const CRY_AMAURA
 DEF NUM_CRIES EQU const_value

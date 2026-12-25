@@ -378,6 +378,7 @@ PokedexDataPointerTable:
  	dba OmastarPokedexEntry
  	dba LileepPokedexEntry
  	dba CradilyPokedexEntry
+	dba AmauraPokedexEntry
 	dba AurorusPokedexEntry
  	dba AerodactylPokedexEntry
  	dba DuraludonPokedexEntry

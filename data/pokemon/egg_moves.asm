@@ -592,3 +592,10 @@ GoomyEggMoves:
 	dw COUNTER
 	dw OUTRAGE
 	dw -1 ; end
+
+AmauraEggMoves:
+	dw BARRIER
+	dw DISCHARGE
+	dw HAZE
+	dw MIRROR_COAT
+	dw -1 ; end

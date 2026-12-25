@@ -764,6 +764,8 @@ PokemonPicPointers::
  	dba LileepBackpic
  	dba CradilyFrontpic
  	dba CradilyBackpic
+	dba AmauraFrontpic
+	dba AmauraBackpic
 	dba AurorusFrontpic
 	dba AurorusBackpic
  	dba AerodactylFrontpic

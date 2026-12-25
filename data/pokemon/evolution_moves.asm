@@ -377,6 +377,7 @@ EvolutionMoves::
    dw NO_MOVE      ; OMASTAR
    dw NO_MOVE      ; LILEEP
    dw NO_MOVE      ; CRADILY
+   dw NO_MOVE      ; AMAURA
    dw NO_MOVE      ; AURORUS
    dw NO_MOVE      ; AERODACTYL
    dw NO_MOVE      ; DURALUDON

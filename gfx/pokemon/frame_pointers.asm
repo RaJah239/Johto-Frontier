@@ -377,6 +377,7 @@ FramesPointers:
 	dw OmastarFrames
 	dw LileepFrames
 	dw CradilyFrames
+	dw AmauraFrames
 	dw AurorusFrames
 	dw AerodactylFrames
 	dw DuraludonFrames

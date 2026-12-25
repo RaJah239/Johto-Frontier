@@ -377,6 +377,7 @@ AnimationIdlePointers:
 	dw OmastarAnimationIdle
 	dw LileepAnimationIdle
 	dw CradilyAnimationIdle
+	dw AmauraAnimationIdle
 	dw AurorusAnimationIdle
 	dw AerodactylAnimationIdle
 	dw DuraludonAnimationIdle

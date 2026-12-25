@@ -1,4 +1,4 @@
-	base_species AURORUS ; 378
+	base_species AURORUS ; 379
 
 	db 123,  77,  72,  58,  99,  92 ; 521 BST
 	evs 2, 0, 0, 0, 0, 0
