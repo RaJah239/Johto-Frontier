@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from battle_lab import ENEMY, PLAYER, Lab, base_battle
+from battle_lab import ENEMY, PLAYER, ROOT, Lab, base_battle
 from harness import Game
 from test_battle_audit import DAMAGE_CASES, HIGHEST_ROLL, LOWEST_ROLL, bit, mon
 
@@ -765,7 +765,7 @@ def test_type_sync_stab(lab, side, species, stab):
 
 
 @pytest.mark.parametrize("side", [PLAYER, ENEMY])
-@pytest.mark.parametrize("move, factor", [("MEGA_PUNCH", 1.2), ("THUNDERPUNCH", 1.2), ("TACKLE", 1.0)])
+@pytest.mark.parametrize("move, factor", [("MEGA_PUNCH", 1.2), ("THUNDERPUNCH", 1.2), ("DYNAMICPUNCH", 1.2), ("TACKLE", 1.0)])
 def test_iron_fist(lab, side, move, factor):
     """Iron Fist (Metagross): +20% on PunchingMoves only (its list's comment): against the same hit
     with HandleIronFist turned off."""
@@ -1233,6 +1233,8 @@ def test_metronome_uses_the_random_move(lab, side):
     lab.patch("BattleCommand_Metronome.GetMove", bytes((0x3E, 92, 0x00, 0x4F, 0x3E, 0x00, 0x00, 0xE6, 0x01)))
     lost = hit(lab, mon("CLEFABLE", "METRONOME"), mon("SNORLAX", "TACKLE"), side, HIGHEST_ROLL, 0)
     assert lost > 0
+    excluded = re.findall(r"dw (\w+)", (ROOT / "data/moves/metronome_exception_moves.asm").read_text(encoding="utf-8"))
+    assert {"PROTECT", "KINGS_SHIELD"} <= set(excluded)  # (N13: like Protect)
     assert lab.game.read(("wCurPlayerMove", "wCurEnemyMove")[side], 1)[0] == MOVES["FLAMETHROWER"]
     assert lab.game.read_raw(f"{user}PP")[0] & 0x3F == pp - 1
 
