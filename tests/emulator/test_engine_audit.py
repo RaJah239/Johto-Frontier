@@ -242,6 +242,51 @@ def test_party_move_screen_swap_follows_into_battle(lab, case):
         assert list(game.read("wPartyMon1Moves", 3)) == [MOVES["TACKLE"], MOVES["TOXIC"], MOVES["PROTECT"]]
 
 
+# Copied parties: the copy is the same mon (nature too, since it changes the stats)
+
+def trainer_class(name):
+    from battle_lab import ROOT
+    text = (ROOT / "constants" / "trainer_constants.asm").read_text(encoding="utf-8")
+    return re.findall(r"^\s*trainerclass (\w+)", text, re.M).index(name)
+
+
+def test_copy_trainer_mirrors_the_players_nature(lab):
+    # Cal's party is the player's own: same DVs, EVs, moves... and nature.
+    from battle_lab import constants
+    natures = constants("pokemon_data_constants.asm")
+    stats = {}
+    for nature in ("ADAMANT", "MODEST"):
+        lab.setup([mon("MACHAMP", "TACKLE")], [mon("SNORLAX", "TACKLE")],
+                  wOtherTrainerClass=trainer_class("CAL"), wOtherTrainerID=1)
+        game = lab.game
+        game.write_raw("wPartyMon1Away", bytes([natures[nature] << 1]))
+        lab.silence()
+        lab.run("ReadPlayerPartyAsTrainerParty", limit=6000)
+        assert game.read_raw("wOTPartyCount")[0] == 1
+        assert (game.read_raw("wOTPartyMon1Away")[0] & 0x3E) >> 1 == natures[nature]
+        stats[nature] = (lab.word("wOTPartyMon1Attack"), lab.word("wOTPartyMon1SpclAtk"))
+    assert stats["ADAMANT"][0] > stats["MODEST"][0] and stats["ADAMANT"][1] < stats["MODEST"][1]
+
+
+def test_borrowed_party_keeps_the_trainers_nature(lab):
+    # A borrowed (copied) team takes the trainer's stats as they are: its nature must be the one they were made with.
+    from battle_lab import constants
+    adamant = constants("pokemon_data_constants.asm")["ADAMANT"]
+    lab.setup([mon("PIKACHU", "TACKLE")], [mon("MACHAMP", "TACKLE"), mon("SNORLAX", "TACKLE")], wOtherTrainerType=0)
+    game = lab.game
+    stride = game.symbol("wOTPartyMon2")[1] - game.symbol("wOTPartyMon1")[1]
+    bank, away = game.symbol("wOTPartyMon1Away")
+    for slot in range(2):
+        game.gb.memory[bank, away + slot * stride] = (adamant << 1) | 1
+    lab.silence()
+    lab.run("ReadCopyOfTrainerParty", limit=6000)
+    assert game.read_raw("wPartyCount")[0] == 2
+    bank, away = game.symbol("wPartyMon1Away")
+    for slot in range(2):
+        assert (game.gb.memory[bank, away + slot * stride] & 0x3E) >> 1 == adamant
+    assert game.read_raw("wPartyMon1Attack", 2) == game.read_raw("wOTPartyMon1Attack", 2)
+
+
 @pytest.mark.parametrize("group", DAMAGE_CASES)
 @pytest.mark.parametrize("crit", [0, 1])
 def test_damage_is_the_same_for_both_sides(lab, group, crit):

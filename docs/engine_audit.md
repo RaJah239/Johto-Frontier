@@ -13,11 +13,8 @@ F1-F77 and decisions D1-D12 are not repeated here.
 
 ## Next
 
-1. Read `core.asm` 2841-3120 (enemy send-out display) and 7200-end (Exp, intro, battle start).
-2. Read `start_battle.asm` 1-139, `used_move_text.asm`.
-3. Read `core2.asm`, `effect_commands.asm` 6860-end, `read_trainer_party.asm` 140-end.
-4. Read the unread small files (see Coverage).
-5. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
+1. Read the unread small files (see Coverage).
+2. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
 
@@ -25,9 +22,9 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 
 | File | State | Read |
 |---|---|---|
-| `core.asm` (8640) | partly read | AI audit: 127-1146, 3500-4450, 5512-5745, 6306-6900. Here: 1140-1760 (residual tail, HP fractions, SubtractHP, RestoreHP, enemy faint, Exp. Share), 1761-2081 (win, money, Pay Day, victory music), 2082-2260 (player faint, send-out), 2383-2482 (loss), 2592-2840 (forced and AI enemy switch, LoadEnemyMonToSwitchTo, final-mon music), 5808-6305 (LoadEnemyMon), 3153-3336 (fit-mon check, running away, link forfeit), 5020-5167 (player switch, TeleportUserTrapped), 3121-3152, 3346-3499, 5164-5213, 5636-5807, 6961-7200 (EVs, Exp), 5214-5640 (Run, MoveSelectionScreen, move swap, CheckPlayerHasUsableMoves), 2261-2591 (party menu, faint animation), 4450-5019 (HUDs, battle menu, Pack, PKMN menu) |
-| `core2.asm` | partly read | AI audit: 560-980, 1500-1850. Here: 1600-1870 (Battle Info effect rows) |
-| `effect_commands.asm` | partly read | AI audit: 46-6860. Here again: 700-810 (DoTurn, Choice lock), 905-995 (weather, STAB), 2140-2280 (player's damage stats), 2860-3250 (damage formula, items, cap, crits), 6640-6800 (weather heal), 7075-7100, 200-360 and 480-625 (turn checks: Disable, Taunt, confusion, attraction, Assault Vest; both sides match) |
+| `core.asm` (8680) | read (all; 2841-3120 send-out display and 7200-end Exp bar, intro, battle start read here last) | AI audit: 127-1146, 3500-4450, 5512-5745, 6306-6900. Here: 1140-1760 (residual tail, HP fractions, SubtractHP, RestoreHP, enemy faint, Exp. Share), 1761-2081 (win, money, Pay Day, victory music), 2082-2260 (player faint, send-out), 2383-2482 (loss), 2592-2840 (forced and AI enemy switch, LoadEnemyMonToSwitchTo, final-mon music), 5808-6305 (LoadEnemyMon), 3153-3336 (fit-mon check, running away, link forfeit), 5020-5167 (player switch, TeleportUserTrapped), 3121-3152, 3346-3499, 5164-5213, 5636-5807, 6961-7200 (EVs, Exp), 5214-5640 (Run, MoveSelectionScreen, move swap, CheckPlayerHasUsableMoves), 2261-2591 (party menu, faint animation), 4450-5019 (HUDs, battle menu, Pack, PKMN menu) |
+| `core2.asm` | read | AI audit: 560-980, 1500-1850. Here: all the rest (accuracy helpers, field weather, Exp. Share EVs, Battle Info pages) |
+| `effect_commands.asm` | read | AI audit: 46-6860. Here again: 700-810 (DoTurn, Choice lock), 905-995 (weather, STAB), 2140-2280 (player's damage stats), 2860-3250 (damage formula, items, cap, crits), 6640-6800 (weather heal), 6860-end (weather shards, Type Sync), 200-360 and 480-625 (turn checks: Disable, Taunt, confusion, attraction, Assault Vest; both sides match) |
 | `misc.asm` | read | `DoWeatherModifiers` again |
 | `core3.asm` 365-438 (`HandleWrap`) | read again | |
 | `wild_flee.asm`, `wild_item_drop.asm`, `move_info.asm`, `evolve_battle.asm` | read | |
@@ -35,12 +32,12 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | `move_effects/baton_pass.asm`, `knock_off.asm`, `thief.asm`, `trick.asm`, `hitandswitch.asm`, `encore.asm` 30-55 | read again | |
 | `turn_end_effects.asm` 1-100 (Encore, Trick Room) | read again | |
 | `entry_abilities.asm` 1-190 | read again | |
-| `read_trainer_party.asm` | partly read | AI audit: 1-140 |
+| `read_trainer_party.asm` | read | AI audit: 1-140. Here: the rest (scaled parties, PP, traits, EVs, Cal, shuffle, borrowed party, reward, dynamic levels) |
 | `move_effects/*` | read | AI audit |
 | `engine/abilities/*` | read | AI audit (`send_out_popup.asm`: display, unread) |
 | `core3.asm`, `effect_commands_2.asm`, `effect_commands_far.asm`, `consume_held_item.asm`, `contact_recoil.asm`, `damage_preview.asm`, `hidden_power.asm`, `misc.asm`, `move_order.asm`, `read_trainer_attributes.asm`, `read_trainer_dvs.asm`, `turn_end_effects.asm`, `type_chart_scan.asm` | read | AI audit |
 | `far_command_index.asm`, `wild_area_special_moves.asm`, `menu.asm`, `final_text.asm`, `returntobattle_useball.asm` | read | |
-| `used_move_text.asm`, `start_battle.asm` 1-139 | unread | |
+| `used_move_text.asm`, `start_battle.asm` | read | |
 | display: `check_battle_scene.asm`, `link_record.asm`, `sliding_intro.asm`, `trainer_huds.asm`, `update_battle_huds.asm`, `vs_intro.asm`, `thinking_list.asm` | unread (`thinking_list.asm` 42-90 read) | |
 | `data/moves/*`, `data/items/*`, `data/types/*`, `data/abilities/*` | unread | |
 | `engine/battle/ai/*` | out of scope (AI audit) | |
@@ -73,7 +70,11 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | E5 | `core.asm` `TryPlayerSwitch` | The player's bound (or Mean Looked) mon tries to switch from the menu | Run Away was read from `GetOpposingMon`, so with `hBattleTurn` 0 (the player moved last) the foe's Run Away freed it and its own didn't | its own Run Away frees it, whoever moved last (`TeleportUserTrapped`'s rule) | M | fixed (`test_run_away_frees_a_bound_mon_in_the_switch_menu`) |
 | E6 | `core.asm` `CheckPlayerHasUsableMoves` | The player's last mon, Taunted, has PP only in status moves (Chansey: Toxic, Protect, Softboiled) | the menu refuses each move and Struggle is never forced; Taunt only counts down when the mon moves, so in a trainer battle it can never act again (softlock) | Struggle (the enemy, in the same spot, picks a status move, fails and counts Taunt down) | H | fixed (`test_struggle_when_no_move_can_be_picked`) |
 | E7 | `engine/pokemon/mon_menu.asm` `MoveScreenLoop.place_move` | In battle, PKMN > (the mon that's out) > Moves: swap Toxic and Tackle | only the party copy changes (`ld a, [wBattleMode]` sets no flags and `AddNTimes` leaves Z, so the battle copy is always skipped; it would also have indexed the battle struct by party slot). The move menu keeps the old order and PP is paid by slot from the party's other move; Disable and an Encore's slot stay put | the mon out swaps too, with its PP, Disable slot and `wCurMoveNum` (not when Transformed) | M | fixed (`test_party_move_screen_swap_follows_into_battle`) |
+| E9 | `read_trainer_party.asm` `ReadPlayerPartyAsTrainerPartyPieces .recalc` | Cal (the Copy Trainer) copies the player's Adamant Machamp | its DVs, EVs, moves, PP and item are the player's, but its nature is a random roll, and its stats are computed with that nature (so not the player's mon's stats) | the player's nature, before the stats are computed | M | fixed (`test_copy_trainer_mirrors_the_players_nature`) |
+| E10 | `read_trainer_party.asm` `ReadCopyOfTrainerParty` | A borrowed team (the trainer's party copied to the player) | the stats are the trainer's, but each mon keeps the nature TryAddMonToParty rolled: the stats screen shows the wrong one, and a stat recalculation (level up) would use it | the trainer's nature (`CopyPartyUnownForms` now copies `MON_AWAY` too) | L | fixed (`test_borrowed_party_keeps_the_trainers_nature`) |
 | E4 | `effect_commands.asm` `BattleCommand_TrapTarget` | Wrap sets a count of 3-6; the description says "2-5 turns" | `HandleWrap` hurts while the count goes down and frees on the last: 2-5 hurting turns (Grip Claw: 6, freed on the 7th) | | L | rejected: matches the description |
+| E8 | `core.asm` `CleanUpBattleRAM` | Battle end clears `wPlayerSubStatus1` up to, not including, `wEnemyTauntCount` | both Taunt counts outlive the battle | | L | rejected: `ClearBattleRAM` clears all of `wBattle` before the next one |
+| E11 | `read_trainer_party.asm` `SetDynamicLevel` | A relative level below `PARTY_LV` (negative offset) with a low-level team | wraps and is capped at 100 | | L | rejected: no party uses a negative offset |
 | E2 | `knock_off.asm`, `thief.asm` | Knock Off or Thief takes a Choice item from a mon under a real Encore | the Encore ends too (Trick keeps it) | | L | rejected: a Choice holder's next move turns any Encore into the item's lock (count 255), and Encore fails on a locked mon, so the two never stand together |
 
 ## Needs decision
@@ -99,6 +100,14 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
   Taunt line if there's room.
 - N7: Assault Vest doesn't block status moves in the move menu (Taunt does): the move is picked and fails in the turn
   (both sides alike). Recommendation: keep (the turn's message explains it), or block it in the menu like Taunt.
+
+- N8 (not a battle rule): `PlayBattleMusic` plays the champion theme only for `RIVAL2_2_CHIKORITA` (`jr z` after the
+  `cp`): the Indigo Plateau rival with Cyndaquil or Totodile gets the plain rival theme (Crystal: all three).
+  Recommendation: `jr .done`, unless meant.
+- N9: trainers' automatic EVs (`read_trainer_party.asm` `.auto_evs`) go by the highest level among the mons read so far,
+  so they depend on the party's order: listed weakest first, each mon gets EVs for its own level; listed ace first,
+  all get the ace's. Recommendation: use the whole party's highest level (or each mon's own), whichever is meant.
+- Comment: `turn_end_effects.asm:249` says a shard resets the weather "to 8 turns"; `StartWeatherItem` sets 4.
 
 AI note (not engine): `IsEnemyTrapped` (`ai/switching.asm:485`) doesn't let Run Away free the enemy from a bind, though
 `TeleportUserTrapped` does (latent: check which mons have Run Away).

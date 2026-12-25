@@ -1167,6 +1167,18 @@ ReadPlayerPartyAsTrainerPartyPieces:
 ; so recalculate them after TryAddMonToParty
 	push hl
 
+	; the nature too: the player's mon's, not TryAddMonToParty's roll
+	ld a, [wOTPartyCount]
+	dec a
+	push af
+	ld hl, wPartyMon1Away
+	call GetPartyLocation
+	ld d, [hl]
+	pop af
+	ld hl, wOTPartyMon1Away
+	call GetPartyLocation
+	ld [hl], d
+
 	ld a, [wOTPartyCount]
 	dec a
 	ld hl, wOTPartyMon1MaxHP
@@ -1325,20 +1337,24 @@ ReadPlayerPartyAsTrainerPartyPieces:
     ld a, [wPartyMon6PP + 3]
     ld [wOTPartyMon6PP + 3], a
 
-; Hidden Power types and Unown forms (letter and shininess)
-	ld hl, wPartyMon1HiddenPowerType
-	ld de, wOTPartyMon1HiddenPowerType
+; natures, Hidden Power types and Unown forms (letter and shininess)
+	ld hl, wPartyMon1Away
+	ld de, wOTPartyMon1Away
 	ld a, [wPartyCount]
 	; fallthrough
 
 CopyPartyUnownForms:
-; Copy the Hidden Power type and Unown form bytes of a mons from the
-; party struct list at hl to the one at de.
+; Copy the nature (MON_AWAY), Hidden Power type and Unown form bytes of a mons
+; from the party struct list at hl (at MON_AWAY) to the one at de.
+	assert MON_AWAY + 1 == MON_HIDDEN_POWER && MON_AWAY + 2 == MON_UNOWN_FORM
 	and a
 	ret z
-	ld bc, PARTYMON_STRUCT_LENGTH - 1
+	ld bc, PARTYMON_STRUCT_LENGTH - 2
 .loop
 	push af
+	ld a, [hli]
+	ld [de], a
+	inc de
 	ld a, [hli]
 	ld [de], a
 	inc de
@@ -1355,7 +1371,7 @@ CopyPartyUnownForms:
 	dec a
 	jr nz, .loop
 	ret
-	assert HIGH(PARTYMON_STRUCT_LENGTH - 1) == 0
+	assert HIGH(PARTYMON_STRUCT_LENGTH - 2) == 0
 
 IncrementToCurrentMon:
     ld a, b
@@ -1523,10 +1539,10 @@ ReadCopyOfTrainerParty:
 	ld [wPartyMon6DVs + 1], a
 
 .dvs_done
-	; Hidden Power types and Unown forms (letter and shininess): the trainer's,
+	; natures, Hidden Power types and Unown forms (letter and shininess): the trainer's,
 	; not the rolls TryAddMonToParty made for the borrowed party
-	ld hl, wOTPartyMon1HiddenPowerType
-	ld de, wPartyMon1HiddenPowerType
+	ld hl, wOTPartyMon1Away
+	ld de, wPartyMon1Away
 	ld a, [wPartyCount]
 	call CopyPartyUnownForms
 
