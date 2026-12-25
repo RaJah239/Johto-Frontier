@@ -13,7 +13,7 @@ F1-F77 and decisions D1-D12 are not repeated here.
 
 ## Next
 
-1. Read the unread small files (see Coverage).
+1. Test the held items still untested (see the data row in Coverage), both sides.
 2. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
