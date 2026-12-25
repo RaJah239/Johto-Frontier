@@ -1095,3 +1095,23 @@ def test_mold_breaker_ignores_immunity_abilities(lab, side, attacker, move, targ
     lab.silence()
     lost = hit(lab, mon(attacker, move), mon(target, "TACKLE"), side, HIGHEST_ROLL, 0)
     assert (lost > 0) == lands, lost
+
+
+# Turn order: Speed, Trick Room and Quick Claw (DetermineMoveOrder; carry = the player first)
+
+@pytest.mark.parametrize("trick_room", [0, 3])
+@pytest.mark.parametrize("player, enemy, item, player_first", [
+    ("JOLTEON", "SNORLAX", None, True), ("SNORLAX", "JOLTEON", None, False),
+    ("SNORLAX", "JOLTEON", "player", True), ("JOLTEON", "SNORLAX", "enemy", False),
+])
+def test_turn_order(lab, trick_room, player, enemy, item, player_first):
+    """The faster mon moves first; in Trick Room the slower one ('Reverses the move order for 5 turns.').
+    Quick Claw (it activates: roll 0) puts its holder first either way."""
+    lab.silence()
+    lab.setup([mon(player, "TACKLE", item="QUICK_CLAW" if item == "player" else None)],
+              [mon(enemy, "TACKLE", item="QUICK_CLAW" if item == "enemy" else None)],
+              wTrickRoomCount=trick_room, wBattlePlayerAction=0, wCurPlayerMove="TACKLE", wCurEnemyMove="TACKLE")
+    lab.patch("BattleRandom", bytes((0x3E, 0, 0xC9)))
+    lab.run("DetermineMoveOrder")
+    expected = player_first if (item or not trick_room) else not player_first
+    assert lab.carry() == expected
