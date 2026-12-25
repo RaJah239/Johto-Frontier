@@ -619,3 +619,62 @@ def test_gust_doubles_against_a_flying_target(lab, side):
     base = side_hit(lab, mon("MACHAMP", "GUST"), mon("SNORLAX"), side)
     flying = side_hit(lab, mon("MACHAMP", "GUST"), mon("SNORLAX"), side, wEnemySubStatus3=bit("SUBSTATUS_FLYING"))
     assert base > 5 and close(flying, base, 2.0), (base, flying)
+
+
+def hit_can_miss(lab, attacker, defender, side, roll, **fields):
+    """hit() without X Accuracy: (the defender's HP lost, the attacker's HP lost)."""
+    teams = ([attacker], [defender]) if side == PLAYER else ([defender], [attacker])
+    name = ("wCurPlayerMove", "wCurEnemyMove")[side]
+    lab.setup(*teams, **{**fields, name: attacker.moves[0]})
+    lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
+    at = lab.game.symbol("wCriticalHit")[1]
+    lab.patch("_BattleCommand_Critical", bytes((0x3E, 0, 0xEA, at & 0xFF, at >> 8, 0xC9)))
+    user, foe = ("wBattleMon", "wEnemyMon") if side == PLAYER else ("wEnemyMon", "wBattleMon")
+    before = lab.word(f"{foe}HP"), lab.word(f"{user}HP")
+    lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
+    return before[0] - lab.word(f"{foe}HP"), before[1] - lab.word(f"{user}HP")
+
+
+EVASIVE = {"wEnemyStatLevels": bytes([7, 7, 7, 7, 7, 7, 13])}  # +6 evasion (player attacking)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move, lands", [("SWIFT", True), ("AERIAL_ACE", True), ("TACKLE", False)])
+def test_always_hit_moves_ignore_evasion(lab, side, move, lands):
+    """EFFECT_ALWAYS_HIT: 'An attack that never misses.' (+6 evasion, the worst roll)."""
+    lab.silence()
+    fields = EVASIVE if side == PLAYER else mirror(EVASIVE)
+    dealt, _ = hit_can_miss(lab, mon("MACHAMP", move), mon("SNORLAX"), side, 0xFF, **fields)
+    assert (dealt > 0) == lands
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_jump_kick_crash(lab, side):
+    """EFFECT_JUMP_KICK: 'May miss and hurt the user.' A miss costs the user HP; a hit doesn't."""
+    lab.silence()
+    fields = EVASIVE if side == PLAYER else mirror(EVASIVE)
+    dealt, crash = hit_can_miss(lab, mon("MACHAMP", "HI_JUMP_KICK"), mon("SNORLAX"), side, 0xFF, **fields)
+    assert dealt == 0 and crash > 0
+    dealt, crash = hit_can_miss(lab, mon("MACHAMP", "HI_JUMP_KICK"), mon("SNORLAX"), side, 0xB3)
+    assert dealt > 0 and crash == 0
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_disable_stops_the_targets_move(lab, side):
+    """Disable: the target's last move is disabled, and it can't use it next (E15: the player's Disable
+    wrote the enemy's move to wDisabledMove + 1, which is wWhichMonFaintedFirst, not wEnemyDisabledMove)."""
+    lab.silence()
+    last = {"wLastEnemyCounterMove": "THUNDERPUNCH"} if side == PLAYER else {"wLastPlayerCounterMove": "THUNDERPUNCH"}
+    hit(lab, mon("MACHAMP", "DISABLE"), mon("SNORLAX", "TACKLE", "THUNDERPUNCH"), side, HIGHEST_ROLL, 0,
+        wWhichMonFaintedFirst=0, **last)
+    target = ("Enemy", "Player")[side]
+    assert lab.game.read_raw(f"w{target}DisableCount")[0] >> 4 == 2  # slot 2 (1-based)
+    slot2 = lab.game.read_raw(("wEnemyMonMoves", "wBattleMonMoves")[side], 2)[1]  # Thunderpunch's ID
+    assert lab.game.read_raw(("wEnemyDisabledMove", "wDisabledMove")[side])[0] == slot2
+    assert lab.game.read_raw("wWhichMonFaintedFirst")[0] == 0
+    # the target tries it: no damage
+    user_hp = ("wBattleMonHP", "wEnemyMonHP")[side]
+    before = lab.word(user_hp)
+    lab.game.write_raw(("wCurEnemyMove", "wCurPlayerMove")[side], lab.game.read_raw(("wEnemyDisabledMove", "wDisabledMove")[side]))
+    lab.run(("DoEnemyTurn", "DoPlayerTurn")[side])
+    assert lab.word(user_hp) == before

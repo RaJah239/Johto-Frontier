@@ -13,7 +13,7 @@ F1-F77 and decisions D1-D12 are not repeated here.
 
 ## Next
 
-1. Move effects with no test yet: Always Hit, Attract, Disable, Heal Bell, Jump Kick (crash), King's Shield, Metronome, Rollout, Sketch, Spite.
+1. Move effects with no test yet: Attract, Heal Bell, King's Shield, Metronome, Rollout, Sketch (its search for itself has no end either: only safe if nothing calls Sketch from outside the moveset; check Metronome's and Sleep Talk's exceptions).
 2. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
@@ -89,6 +89,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | E12 | `data/moves/descriptions.asm` `MoveDescriptions` | Look at Toxic in the move menu, the party screen or the move tutor | 8 pairs of pointers are out of the move-ID order (Snore/Snow, Spike Cannon/Spikes, Superpower/Supersonic, Thunderpunch/Thundershock, Tickle/Toxic, Volt Tackle/Water Gun, Water Pulse/Waterfall, Work Up/Wrap), so 14 moves show their neighbour's text: Toxic reads "Lowers the foe's Attack & Defense.", Wrap reads "Raises Attack and Special Attack." | each move's own text | M | fixed (`test_every_move_shows_its_own_description`) |
 | E13 | `data/moves/descriptions.asm` `SpikesDescription` | Spikes' description | "Hurts foes when they switch out."; it hurts them as they come in (`SpikesDamage` on entry), like the other three hazards' texts say | "switch in." (also fixed the "thay" typo in the accuracy-down text) | L | fixed (`test_entry_hazard_descriptions_say_switch_in`) |
 | E14 | `data/items/descriptions.asm` shard texts, `turn_end_effects.asm:249` | Rain/Sun/Sand/Frost Shard descriptions | "EOT: Sets 8 turn Rain."; since d0ba22aac5 (Set "Shards" to last 4 turns) `StartWeatherItem` sets 4 | "Sets 4 turn" (comment too) | L | fixed (`test_shard_descriptions_give_the_shards_weather_turns`) |
+| E15 | `move_effects/disable.asm` `BattleCommand_Disable` | The player Disables the enemy's Thunderpunch | the disable count is set, but the move is written to `wDisabledMove + 1` (once `wEnemyDisabledMove`, now `wWhichMonFaintedFirst`): `wEnemyDisabledMove` stays 0, so the enemy can go on using Thunderpunch, Battle Info shows nothing, and the faint-order byte is overwritten | the enemy's move in `wEnemyDisabledMove`; it can't use it | H | fixed (`test_disable_stops_the_targets_move`) |
+| E16 | `move_effects/disable.asm`, `spite.asm` | Disable or Spite on a transformed Ditto (its last move is Transform, which its copied moves don't have) | the search for the move runs past the 4 slots and acts on whatever byte matches: the player's Disable set a count for "slot 15" | it fails | M | fixed (`test_disable_and_spite_fail_when_the_last_move_is_not_known`) |
 | E4 | `effect_commands.asm` `BattleCommand_TrapTarget` | Wrap sets a count of 3-6; the description says "2-5 turns" | `HandleWrap` hurts while the count goes down and frees on the last: 2-5 hurting turns (Grip Claw: 6, freed on the 7th) | | L | rejected: matches the description |
 | E8 | `core.asm` `CleanUpBattleRAM` | Battle end clears `wPlayerSubStatus1` up to, not including, `wEnemyTauntCount` | both Taunt counts outlive the battle | | L | rejected: `ClearBattleRAM` clears all of `wBattle` before the next one |
 | E11 | `read_trainer_party.asm` `SetDynamicLevel` | A relative level below `PARTY_LV` (negative offset) with a low-level team | wraps and is capped at 100 | | L | rejected: no party uses a negative offset |

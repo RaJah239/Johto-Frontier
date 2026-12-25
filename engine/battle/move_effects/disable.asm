@@ -52,11 +52,11 @@ BattleCommand_Disable:
 	add c
 	ld [de], a
 	farcall AnimateCurrentMove
-	ld hl, wDisabledMove
+	ld hl, wEnemyDisabledMove ; (not next to wDisabledMove)
 	ldh a, [hBattleTurn]
 	and a
-	jr nz, .got_disabled_move_pointer
-	inc hl
+	jr z, .got_disabled_move_pointer
+	ld hl, wDisabledMove
 .got_disabled_move_pointer
 	ld a, BATTLE_VARS_LAST_COUNTER_MOVE_OPP
 	call GetBattleVar
