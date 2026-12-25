@@ -943,3 +943,24 @@ def test_avalanche_doubles_after_a_hit_this_turn(lab, side):
     clean = hit(lab, mon("MACHAMP", "AVALANCHE"), mon("SNORLAX"), side, HIGHEST_ROLL, 0, **order)
     doubled = hit(lab, mon("MACHAMP", "AVALANCHE"), mon("SNORLAX"), side, HIGHEST_ROLL, 0, **order, **taken)
     assert clean > 10 and close(doubled, clean, 2.0), (clean, doubled)
+
+# Switching: what a switch-in resets (NewBattleMonStatus / NewEnemyMonStatus), the same for both sides
+
+SWITCH_RESETS = ["w{s}SubStatus1", "w{s}SubStatus2", "w{s}SubStatus3", "w{s}SubStatus4", "w{s}SubStatus5",
+                 "w{s}DisableCount", "w{s}ProtectCount", "w{s}Minimized", "w{s}TauntCount", "w{s}TurnsTaken",
+                 "wPlayerWrapCount", "wEnemyWrapCount", "wLastPlayerCounterMove", "wLastEnemyCounterMove", "wLast{s}Move"]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_switch_in_resets_the_same_for_both_sides(lab, side):
+    s, o = ("Player", "Enemy") if side == PLAYER else ("Enemy", "Player")
+    names = [n.format(s=s) for n in SWITCH_RESETS] + [("wDisabledMove", "wEnemyDisabledMove")[side]]
+    kept = [n.format(s=o) for n in ("w{s}SubStatus1", "w{s}DisableCount", "w{s}TauntCount", "w{s}TurnsTaken")]
+    lab.setup([mon("MACHAMP", "TACKLE")], [mon("SNORLAX", "TACKLE")])
+    for n in names + kept:
+        lab.game.write_raw(n, b"\x05")
+    lab.game.write_raw(f"w{o}SubStatus5", bytes([bit("SUBSTATUS_CANT_RUN")]))
+    lab.run(("NewBattleMonStatus", "NewEnemyMonStatus")[side])
+    assert {n: lab.game.read_raw(n)[0] for n in names} == dict.fromkeys(names, 0)
+    assert {n: lab.game.read_raw(n)[0] for n in kept} == dict.fromkeys(kept, 5)
+    assert not lab.game.read_raw(f"w{o}SubStatus5")[0] & bit("SUBSTATUS_CANT_RUN")  # (Mean Look ends)
