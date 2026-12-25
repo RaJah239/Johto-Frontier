@@ -294,3 +294,43 @@ def test_damage_is_the_same_for_both_sides(lab, group, crit):
     out, hits = mirrored_damage(lab, DAMAGE_CASES[group], crit)
     assert out == []
     assert hits > len(DAMAGE_CASES[group])  # most of them hurt (some are immunities)
+
+
+# Data: each move's description is its own
+
+
+def test_every_move_shows_its_own_description(lab):
+    """MoveDescriptions follows the move IDs (index 1 = the table's first entry)."""
+    from battle_lab import ROOT
+    norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
+    consts = re.findall(r"^\s*const (\w+)", (ROOT / "constants" / "move_constants.asm").read_text(encoding="utf-8"), re.M)
+    count = len(re.findall(r"^\s*move \w+,", (ROOT / "data" / "moves" / "moves.asm").read_text(encoding="utf-8").split("Moves::")[1], re.M))
+    moves = consts[consts.index("NO_MOVE") + 1:][:count]
+    bank, table = lab.game.symbol("MoveDescriptions")
+    labels = {}
+    for line in (ROOT / "johtofrontier.sym").read_text().splitlines():
+        m = re.match(r"([0-9a-f]+):([0-9a-f]+) (\w+)[Dd]escription$", line)
+        if m and int(m.group(1), 16) == bank:
+            labels[norm(m.group(3))] = int(m.group(2), 16)
+    mem = lab.game.gb.memory
+    wrong, checked = [], 0
+    for move_id, name in enumerate(moves, 1):
+        if norm(name) not in labels:
+            wrong.append(name + " (no label)")
+            continue
+        address = table + 2 * (move_id - 1)
+        pointer = mem[bank, address] | mem[bank, address + 1] << 8
+        checked += 1
+        if pointer != labels[norm(name)]:
+            wrong.append(name)
+    assert checked > 300
+    assert wrong == []
+
+
+def test_entry_hazard_descriptions_say_switch_in():
+    """Spikes, Toxic Spikes, Stealth Rock and Sticky Web all act as the foe comes in (SpikesDamage)."""
+    from battle_lab import ROOT
+    text = (ROOT / "data" / "moves" / "descriptions.asm").read_text(encoding="utf-8")
+    for move in ("Spikes", "ToxicSpikes", "StealthRock", "StickyWeb"):
+        body = text.split(f"\n{move}Description:\n", 1)[1].split("@", 1)[0]
+        assert "switch in" in body and "switch out" not in body, move

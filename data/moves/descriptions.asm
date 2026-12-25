@@ -257,14 +257,14 @@ MoveDescriptions::
 	dw SludgeDescription
 	dw SludgeBombDescription
 	dw SmokescreenDescription
-	dw SnowDescription
 	dw SnoreDescription
+	dw SnowDescription
 	dw SoftboiledDescription
 	dw SolarbeamDescription
 	dw SparkDescription
 	dw SpiderWebDescription
-	dw SpikesDescription
 	dw SpikeCannonDescription
+	dw SpikesDescription
 	dw SpiteDescription
 	dw SplashDescription
 	dw SporeDescription
@@ -280,8 +280,8 @@ MoveDescriptions::
 	dw SuckerPunchDescription
 	dw SunnyDayDescription
 	dw SuperFangDescription
-	dw SupersonicDescription
 	dw SuperpowerDescription
+	dw SupersonicDescription
 	dw SurfDescription
 	dw SwaggerDescription
 	dw SwiftDescription
@@ -295,10 +295,10 @@ MoveDescriptions::
 	dw ThunderFangDescription
 	dw ThunderWaveDescription
 	dw ThunderboltDescription
-	dw ThundershockDescription
 	dw ThunderpunchDescription
-	dw ToxicDescription
+	dw ThundershockDescription
 	dw TickleDescription
+	dw ToxicDescription
 	dw ToxicSpikesDescription
 	dw TransformDescription
 	dw TremorDescription
@@ -308,18 +308,18 @@ MoveDescriptions::
 	dw VenoshockDescription
 	dw VineWhipDescription
 	dw VoltSwitchDescription
-	dw WaterGunDescription
 	dw VoltTackleDescription
-	dw WaterfallDescription
+	dw WaterGunDescription
 	dw WaterPulseDescription
+	dw WaterfallDescription
 	dw WhirlpoolDescription
 	dw WhirlwindDescription
 	dw WildChargeDescription
 	dw WillOWispDescription
 	dw WingAttackDescription
 	dw WoodBashDescription
-	dw WrapDescription
 	dw WorkUpDescription
+	dw WrapDescription
 	dw XScissorDescription
 	dw ZenHeadbuttDescription
 	assert_table_length NUM_ATTACKS
@@ -758,7 +758,7 @@ MuddyWaterDescription:
 MudBombDescription:
 MudSlapDescription:
 MirrorShotDescription:
-	db   "An attack thay may"
+	db   "An attack that may"
 	line "reduce accuracy.@"
 
 SplashDescription:
@@ -863,7 +863,7 @@ PsyshockDescription:
 
 SpikesDescription:
 	db   "Hurts foes when"
-	line "they switch out.@"
+	line "they switch in.@"
 
 ForesightDescription:
 	db   "Negates accuracy"
