@@ -144,6 +144,8 @@ PokemonPicPointers::
  	dba PoliwrathBackpic
  	dba PolitoedFrontpic
  	dba PolitoedBackpic
+	dba LotadFrontpic
+	dba LotadBackpic
 	dba LombreFrontpic
 	dba LombreBackpic
 	dba LudicoloFrontpic

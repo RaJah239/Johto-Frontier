@@ -1237,3 +1237,7 @@ Follower_ludicolo:: INCBIN "gfx/followers/ludicolo_masked.2bpp.lz"
 SECTION "Follower lombre", ROMX
 Follower_lombre:: INCBIN "gfx/followers/lombre_masked.2bpp.lz"
 
+
+SECTION "Follower lotad", ROMX
+Follower_lotad:: INCBIN "gfx/followers/lotad_masked.2bpp.lz"
+

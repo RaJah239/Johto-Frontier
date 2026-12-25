@@ -73,6 +73,7 @@ PokemonCries::
 	mon_cry CRY_MARILL,       -40,   200 ; POLIWHIRL
 	mon_cry CRY_MARILL,      -160,   300 ; POLIWRATH
 	mon_cry CRY_MARILL,      -100,   260 ; POLITOED
+	mon_cry CRY_SPINARAK,  $ff3,  $060 ; LOTAD
 	mon_cry CRY_FEAROW,  $680,  $090 ; LOMBRE
 	mon_cry CRY_KRABBY,  $0d0,  $0fa ; LUDICOLO
 	mon_cry CRY_TEDDIURSA,  -$018,  $0b3 ; DRILBUR Ax6

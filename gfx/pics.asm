@@ -1294,3 +1294,8 @@ SECTION "Pics Lombre", ROMX
 LombreFrontpic:INCBIN "gfx/pokemon/lombre/front.animated.2bpp.lz"
 LombreBackpic:        INCBIN "gfx/pokemon/lombre/back.2bpp.lz"
 
+
+SECTION "Pics Lotad", ROMX
+LotadFrontpic:INCBIN "gfx/pokemon/lotad/front.animated.2bpp.lz"
+LotadBackpic:         INCBIN "gfx/pokemon/lotad/back.2bpp.lz"
+

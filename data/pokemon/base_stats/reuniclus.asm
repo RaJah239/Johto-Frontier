@@ -1,4 +1,4 @@
-	base_species REUNICLUS ; 83
+	base_species REUNICLUS ; 84
 
 	;   hp  atk  def  spd  sat  sdf ; 490 BST
 	db 110,  65,  75,  30, 125,  85

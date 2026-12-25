@@ -67,6 +67,7 @@ FramesPointers:
 	dw PoliwhirlFrames
 	dw PoliwrathFrames
 	dw PolitoedFrames
+	dw LotadFrames
 	dw LombreFrames
 	dw LudicoloFrames
 	dw DrilburFrames

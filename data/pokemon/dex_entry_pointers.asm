@@ -68,6 +68,7 @@ PokedexDataPointerTable:
  	dba PoliwhirlPokedexEntry
  	dba PoliwrathPokedexEntry
  	dba PolitoedPokedexEntry
+	dba LotadPokedexEntry
 	dba LombrePokedexEntry
 	dba LudicoloPokedexEntry
  	dba DrilburPokedexEntry

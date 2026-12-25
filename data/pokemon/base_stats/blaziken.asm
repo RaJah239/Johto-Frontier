@@ -1,4 +1,4 @@
-	base_species BLAZIKEN ; 188
+	base_species BLAZIKEN ; 189
 
 	db  80, 125,  70,  80, 110,  70 ; 535 BST
 	evs  1,   3,   1,   1,   2,   1

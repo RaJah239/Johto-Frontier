@@ -90,6 +90,7 @@ PORTED_EVOLUTIONS = [
     ("HOPPIP", "SKIPLOOM"),
     ("AZURILL", "MARILL"),
     ("LOMBRE", "LUDICOLO"),
+    ("LOTAD", "LOMBRE"),
 ]
 
 

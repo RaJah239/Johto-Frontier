@@ -1,4 +1,4 @@
-	base_species RHYDON ; 80
+	base_species RHYDON ; 81
 
 	db  105, 130, 120,  40,  45,  45 ; 485 BST
 	evs   2,   3,   3,   0,   0,   0

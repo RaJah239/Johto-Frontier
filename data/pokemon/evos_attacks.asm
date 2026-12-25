@@ -2190,3 +2190,19 @@ LombreEvosAttacks:
 	learnset 46, RAIN_DANCE
 	learnset 50, ZEN_HEADBUTT
 	db 0 ; no more level-up moves
+
+LotadEvosAttacks:
+	evo EVOLVE_LEVEL, 14, LOMBRE
+	db 0 ; no more evolutions
+	learnset 1, ASTONISH
+	learnset 3, GROWL
+	learnset 6, ABSORB
+	learnset 15, MIST
+	learnset 18, MEGA_DRAIN
+	learnset 21, FLAIL
+	learnset 24, BUBBLEBEAM
+	learnset 32, GIGA_DRAIN
+	learnset 36, RAIN_DANCE
+	learnset 40, ZEN_HEADBUTT
+	learnset 44, ENERGY_BALL
+	db 0 ; no more level-up moves

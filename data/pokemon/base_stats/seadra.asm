@@ -1,4 +1,4 @@
-	base_species SEADRA ; 214
+	base_species SEADRA ; 215
 
 	db  55,  65,  95,  85,  95,  45 ; 440 BST
 	evs  0,   1,   2,   1,   2,   0

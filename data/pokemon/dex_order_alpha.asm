@@ -180,6 +180,7 @@ AlphabeticalPokedexOrder:
 	dw LITWICK
 	dw LOMBRE
 	dw LOPUNNY
+	dw LOTAD
 	dw LUCARIO
 	dw LUDICOLO
 	dw LUGIA

@@ -79,6 +79,7 @@ MiniIconPointers:
 	mini_gfx PoliwhirlMini
 	mini_gfx PoliwrathMini
 	mini_gfx PolitoedMini
+	mini_gfx LotadMini
 	mini_gfx LombreMini
 	mini_gfx LudicoloMini
 	mini_gfx DrilburIcon
@@ -456,6 +457,7 @@ MiniMaskPointers:
 	mini_gfx PoliwhirlMiniMask
 	mini_gfx PoliwrathMiniMask
 	mini_gfx PolitoedMiniMask
+	mini_gfx LotadMiniMask
 	mini_gfx LombreMiniMask
 	mini_gfx LudicoloMiniMask
 	mini_gfx BlankMiniMask

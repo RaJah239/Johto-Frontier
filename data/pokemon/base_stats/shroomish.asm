@@ -1,4 +1,4 @@
-	base_species SHROOMISH ; 128
+	base_species SHROOMISH ; 129
 
 	db  60,  40,  60,  35,  45,  60 ; 300 BST
 	evs  1,   0,   1,   0,   0,   1

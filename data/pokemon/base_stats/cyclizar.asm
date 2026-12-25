@@ -1,4 +1,4 @@
-	base_species CYCLIZAR ; 259
+	base_species CYCLIZAR ; 260
 
 	;   hp  atk  def  spd  sat  sdf ; 501 BST
 	db  70,  95,  65, 121,  85,  65

@@ -446,3 +446,12 @@ AzurillEggMoves:
 	dw ENCORE
 	dw SING
 	dw -1 ; end
+
+LotadEggMoves:
+	dw COUNTER
+	dw FLAIL
+	dw LEECH_SEED
+	dw RAZOR_LEAF
+	dw TICKLE
+	dw WATER_GUN
+	dw -1 ; end

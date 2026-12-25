@@ -1,4 +1,4 @@
-	base_species IVYSAUR ; 170
+	base_species IVYSAUR ; 171
 
 	;   hp  atk  def  spd  sat  sdf ; 405 BST
 	db  60,  62,  63,  60,  80,  80

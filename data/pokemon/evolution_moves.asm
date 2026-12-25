@@ -67,6 +67,7 @@ EvolutionMoves::
    dw NO_MOVE      ; POLIWHIRL
    dw NO_MOVE      ; POLIWRATH
    dw NO_MOVE      ; POLITOED
+   dw NO_MOVE      ; LOTAD
    dw NO_MOVE      ; LOMBRE
    dw NO_MOVE      ; LUDICOLO
    dw NO_MOVE      ; DRILBUR
