@@ -477,12 +477,17 @@ IsEnemyTrapped:
 ; carry if the enemy's mon can't switch out: the player used Mean Look or
 ; Spider Web (the user's SUBSTATUS_CANT_RUN means "my opponent can't leave"),
 ; the enemy is caught by Wrap / Fire Spin / Sand Tomb / Whirlpool, or the
-; player's ability traps it, or its own Aqua Ring roots it
-	ld a, [wPlayerSubStatus5]
-	bit SUBSTATUS_CANT_RUN, a
-	jr nz, .trapped
+; player's ability traps it, or its own Aqua Ring roots it. Run Away escapes
+; all but the Aqua Ring (as TeleportUserTrapped).
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_AQUA_RING, a
+	jr nz, .trapped
+	ld a, [wEnemyMonSpecies]
+	ld hl, RunAwayPokemon_AI
+	call IsInAbilityList
+	jr c, .free
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_CANT_RUN, a
 	jr nz, .trapped
 	ld a, [wEnemyWrapCount]
 	and a
@@ -490,6 +495,15 @@ IsEnemyTrapped:
 .trapped
 	scf
 	ret
+.free
+	and a
+	ret
+
+IsPlayerRunAway::
+; (farcall) carry if the player's mon has Run Away.
+	ld a, [wBattleMonSpecies]
+	ld hl, RunAwayPokemon_AI
+	jmp IsInAbilityList
 
 IsEnemyTrappedByPlayerAbility:
 ; carry if the player's mon traps the enemy's: Shadow Tag; Arena Trap (unless

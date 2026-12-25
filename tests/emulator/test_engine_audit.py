@@ -1320,3 +1320,56 @@ def test_bind_counts_down_behind_a_substitute(lab, side, count):
     lab.run("HandleWrap", limit=20000)
     assert lab.game.read_raw(f"w{us}WrapCount")[0] == count - 1
     assert lab.word(f"{name}HP") == before
+
+
+RUN_AWAY_TRAPS = {"bound": "WrapCount", "Mean Look": "CANT_RUN"}
+
+
+def trap_fields(trapped, how):
+    """The fields that trap `trapped` (Player/Enemy): a bind on it, or Mean Look's mark on its foe."""
+    foe = "Enemy" if trapped == "Player" else "Player"
+    if how == "bound":
+        return {f"w{trapped}WrapCount": 3, f"w{trapped}TrappingMove": "WRAP"}
+    return {f"w{foe}SubStatus5": bit("SUBSTATUS_CANT_RUN")}
+
+
+@pytest.mark.parametrize("how", RUN_AWAY_TRAPS)
+@pytest.mark.parametrize("run_away", [False, True])
+def test_run_away_frees_the_ais_mon(lab, how, run_away):
+    """IsEnemyTrapped: Run Away lets the AI's mon switch out of a bind or Mean Look, as TeleportUserTrapped and the
+    player's switch menu do."""
+    lab.silence()
+    lab.setup([mon("SNORLAX", "TACKLE")], [mon("MEOWTH", "TACKLE"), mon("MACHAMP", "TACKLE")],
+              **trap_fields("Enemy", how))
+    if run_away:
+        lab.ability("RunAwayPokemon", "MEOWTH")
+    lab.run("IsEnemyTrapped", limit=20000)
+    assert lab.carry() == (not run_away)
+
+
+@pytest.mark.parametrize("how", RUN_AWAY_TRAPS)
+@pytest.mark.parametrize("run_away", [False, True])
+def test_run_away_lets_a_wild_mon_flee(lab, how, run_away):
+    """TryEnemyFlee: a wild mon with Run Away can flee though bound or Mean Looked (silence: the 30% roll passes)."""
+    lab.silence()
+    lab.setup([mon("SNORLAX", "TACKLE")], [mon("MEOWTH", "TACKLE")], wBattleMode=1,
+              **trap_fields("Enemy", how))
+    if run_away:
+        lab.ability("RunAwayPokemon", "MEOWTH")
+    lab.run("TryEnemyFlee", limit=20000)
+    assert lab.carry() == run_away
+
+
+@pytest.mark.parametrize("how", RUN_AWAY_TRAPS)
+@pytest.mark.parametrize("run_away", [False, True])
+def test_run_away_lets_the_player_flee(lab, how, run_away):
+    """TryToRunAwayFromBattle (wild): the player's mon with Run Away gets away though bound or Mean Looked; without it
+    Mean Look stops it, and a bind does not (it never did)."""
+    lab.silence()
+    lab.setup([mon("STARMIE", "TACKLE")], [mon("SNORLAX", "TACKLE")], wBattleMode=1, wBattleType=0, wLinkMode=0,
+              **trap_fields("Player", how))
+    if run_away:
+        lab.ability("RunAwayPokemon", "STARMIE")
+    lab.run("TryToRunAwayFromBattle", hl=lab.game.symbol("wBattleMonSpeed")[1],
+            de=lab.game.symbol("wEnemyMonSpeed")[1], limit=40000)
+    assert lab.carry() == (run_away or how == "bound")

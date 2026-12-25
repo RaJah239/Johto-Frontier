@@ -548,17 +548,23 @@ TryEnemyFlee:
 	dec a
 	jr nz, .Stay
 
-	ld a, [wPlayerSubStatus5]
-	bit SUBSTATUS_CANT_RUN, a
-	jr nz, .Stay
-
 	ld a, [wEnemySubStatus5] ; rooted by its Aqua Ring
 	bit SUBSTATUS_AQUA_RING, a
+	jr nz, .Stay
+
+	ld a, [wEnemyMonSpecies] ; Run Away escapes Mean Look and binds
+	ld hl, RunAwayPokemon
+	call IsInAbilityList
+	jr c, .free
+
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_CANT_RUN, a
 	jr nz, .Stay
 
 	ld a, [wEnemyWrapCount]
 	and a
 	jr nz, .Stay
+.free
 
 	ld a, [wEnemyMonStatus]
 	and SLP_MASK
@@ -3243,7 +3249,14 @@ TryToRunAwayFromBattle:
 
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_CANT_RUN, a
-	jr nz, .cant_escape
+	jr z, .not_held
+	push hl
+	ld a, [wBattleMonSpecies] ; Run Away escapes Mean Look
+	ld hl, RunAwayPokemon
+	call IsInAbilityList
+	pop hl
+	jr nc, .cant_escape
+.not_held
 	ld a, [wPlayerSubStatus5] ; rooted by its Aqua Ring
 	bit SUBSTATUS_AQUA_RING, a
 	jr nz, .cant_escape

@@ -7778,15 +7778,18 @@ MSim_PerishSongWins:
 	ld a, [wPlayerSubStatus1]
 	bit SUBSTATUS_PERISH, a
 	jr nz, .no
-	ld a, [wEnemySubStatus5]
-	bit SUBSTATUS_CANT_RUN, a
-	jr nz, .player_stuck
 	ld a, [wPlayerSubStatus5]
 	bit SUBSTATUS_AQUA_RING, a ; rooted
+	jr nz, .player_stuck
+	farcall IsPlayerRunAway ; (escapes Mean Look and binds)
+	jr c, .player_free
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_CANT_RUN, a
 	jr nz, .player_stuck
 	ld a, [wPlayerWrapCount]
 	and a
 	jr nz, .player_stuck
+.player_free
 	call MSim_PlayerHasBench
 	jr c, .no
 .player_stuck
