@@ -7375,7 +7375,7 @@ MSim_LifeOrb:
 
 MSim_EnemyMoveRecoil:
 ; bc = the hit the enemy's mon just dealt (it didn't KO). A recoil move costs
-; it 1/3 of that (at least 1; not with Rock Head). Carry if that knocks it
+; it 1/3 of that (at least 1; not with Rock Head or Magic Guard). Carry if that knocks it
 ; out. Preserves bc.
 	ld a, [wMSimT1Kind]
 	and $7f
@@ -7400,6 +7400,9 @@ MSim_EnemyMoveRecoil:
 	cp 1 << MSIM_E_PRIO_THIS_F | 1 << MSIM_E_BEST_PRIO_F
 	jr nz, MSim_NoRecoil
 .recoil
+	ld a, [wMSimFlags2] ; (Magic Guard: none)
+	and 1 << MSIM_E_MAGIC_GUARD_F
+	jr nz, MSim_NoRecoil
 	ld a, [wEnemyMonSpecies]
 	ld hl, wMSimEnemyHP
 	jr MSim_MoveRecoil
@@ -7418,6 +7421,9 @@ MSim_PlayerMoveRecoil:
 	cp 1 << MSIM_P_PRIO_THIS_F | 1 << MSIM_P_BEST_PRIO_F
 	jr nz, MSim_NoRecoil
 .recoil
+	ld a, [wMSimFlags2] ; (Magic Guard: none)
+	and 1 << MSIM_P_MAGIC_GUARD_F
+	jr nz, MSim_NoRecoil
 	ld a, [wBattleMonSpecies]
 	ld hl, wMSimPlayerHP
 	; fallthrough

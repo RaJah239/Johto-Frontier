@@ -5986,6 +5986,22 @@ BattleCommand_Recoil:
 	ret nc ; Rock Head blocked recoil
 
 .finish_rock_head
+	; Magic Guard: no recoil (but Struggle's)
+	ld a, BATTLE_VARS_MOVE
+	call GetBattleVar
+	cpmove STRUGGLE
+	jr z, .recoil
+	push bc
+	push de
+	push hl
+	call GetCurrentMon
+	ld hl, MagicGuardPokemon
+	call IsInAbilityList
+	pop hl
+	pop de
+	pop bc
+	ret c
+.recoil
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld d, a

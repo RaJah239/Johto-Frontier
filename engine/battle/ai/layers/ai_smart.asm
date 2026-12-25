@@ -588,13 +588,18 @@ AI_Smart_CloseCombat:
 	ret
 
 AI_Smart_RecoilHit:
-; At half HP or less, discourage recoil unless Rock Head prevents it.
+; At half HP or less, discourage recoil unless Rock Head or Magic Guard prevents it.
 	call AICheckEnemyHalfHP
 	ret c
 	push hl
 	ld a, [wEnemyMonSpecies]
 	ld hl, RockHeadPokemon_AI
 	call IsInAbilityList
+	jr c, .no_recoil
+	ld a, [wEnemyMonSpecies]
+	ld hl, MagicGuardPokemon
+	call IsInAbilityList
+.no_recoil
 	pop hl
 	ret c
 	inc [hl]

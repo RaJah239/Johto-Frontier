@@ -1525,10 +1525,10 @@ def test_magic_guard_takes_no_indirect_damage(lab, side, guard, case):
 @pytest.mark.parametrize("guard", [False, True])
 @pytest.mark.parametrize("case, move, item, foe_item", [
     ("Life Orb", "TACKLE", "LIFE_ORB", None), ("Rocky Helmet", "TACKLE", None, "ROCKY_HELMET"),
-    ("recoil move", "DOUBLE_EDGE", None, None)])
+    ("recoil move", "DOUBLE_EDGE", None, None), ("Struggle", "STRUGGLE", None, None)])
 def test_magic_guard_against_hit_side_damage(lab, side, guard, case, move, item, foe_item):
     """The attacker's own cost of a hit: Life Orb's 1/10 and Rocky Helmet skip Magic Guard (their code comments);
-    a recoil move (Double-Edge) hurts it either way (Magic Guard is 'immune to residual damage'; see N14)."""
+    a recoil move's recoil (Double-Edge) too (N14); Struggle's recoil hurts it either way."""
     lab.silence()
     if guard:
         lab.ability("MagicGuardPokemon", "SNORLAX")
@@ -1537,4 +1537,4 @@ def test_magic_guard_against_hit_side_damage(lab, side, guard, case, move, item,
     hit(lab, attacker, mon("MACHAMP", "TACKLE", item=foe_item), side, HIGHEST_ROLL, 0)
     after, full = lab.word(f"{name}HP"), lab.word(f"{name}MaxHP")
     hurt = after < int(full * 0.8) - 1
-    assert hurt == (case == "recoil move" or not guard), (after, full)
+    assert hurt == (case == "Struggle" or not guard), (after, full)
