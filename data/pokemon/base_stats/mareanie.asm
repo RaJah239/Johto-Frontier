@@ -1,4 +1,4 @@
-	base_species MAREANIE ; 213
+	base_species MAREANIE ; 214
 
 	db  50,  53,  62,  45,  43,  52 ; 305 BST
 	evs 0, 0, 1, 0, 0, 0

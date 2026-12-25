@@ -38,6 +38,7 @@ AnimationIdlePointers:
 	dw LopunnyAnimationIdle
 	dw JoltikAnimationIdle
 	dw GalvantulaAnimationIdle
+	dw HelioptileAnimationIdle
 	dw HelioliskAnimationIdle
 	dw PidgeyAnimationIdle
 	dw PidgeottoAnimationIdle

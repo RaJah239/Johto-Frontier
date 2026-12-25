@@ -40,6 +40,7 @@ NewPokedexOrder:
 	dw LOPUNNY
 	dw JOLTIK
 	dw GALVANTULA
+	dw HELIOPTILE
 	dw HELIOLISK
 	dw PIDGEY
 	dw PIDGEOTTO

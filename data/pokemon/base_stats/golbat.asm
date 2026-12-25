@@ -1,4 +1,4 @@
-	base_species GOLBAT ; 48
+	base_species GOLBAT ; 49
 
 	db  75,  80,  70,  90,  65,  75 ; 455 BST
 	evs  1,   1,   1,   2,   1,   1

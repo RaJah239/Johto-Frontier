@@ -1304,3 +1304,8 @@ SECTION "Pics Heliolisk", ROMX
 HelioliskFrontpic:INCBIN "gfx/pokemon/heliolisk/front.animated.2bpp.lz"
 HelioliskBackpic:     INCBIN "gfx/pokemon/heliolisk/back.2bpp.lz"
 
+
+SECTION "Pics Helioptile", ROMX
+HelioptileFrontpic:INCBIN "gfx/pokemon/helioptile/front.animated.2bpp.lz"
+HelioptileBackpic:    INCBIN "gfx/pokemon/helioptile/back.2bpp.lz"
+

@@ -48,6 +48,7 @@ Footprints:
  INCBIN "gfx/footprints/lopunny.1bpp"
  INCBIN "gfx/footprints/joltik.1bpp" 
  INCBIN "gfx/footprints/galvantula.1bpp"
+ INCBIN "gfx/footprints/helioptile.1bpp" ; HELIOPTILE
  INCBIN "gfx/footprints/heliolisk.1bpp" ; HELIOLISK
  INCBIN "gfx/footprints/pidgey.1bpp" ; PIDGEY
  INCBIN "gfx/footprints/pidgeotto.1bpp"

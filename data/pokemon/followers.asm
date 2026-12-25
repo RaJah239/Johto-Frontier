@@ -38,6 +38,7 @@ FollowerGraphics:
 	dba Follower_lopunny
 	dba Follower_joltik
 	dba Follower_galvantula
+	dba Follower_helioptile
 	dba Follower_heliolisk
 	dba Follower_pidgey
 	dba Follower_pidgeotto

@@ -38,6 +38,7 @@ BitmasksPointers:
 	dw LopunnyBitmasks
 	dw JoltikBitmasks
 	dw GalvantulaBitmasks
+	dw HelioptileBitmasks
 	dw HelioliskBitmasks
 	dw PidgeyBitmasks
 	dw PidgeottoBitmasks

@@ -1,4 +1,4 @@
-	base_species BRONZOR ; 54
+	base_species BRONZOR ; 55
 
 	db  57,  24,  86,  23,  24,  86 ; 300 BST
 	evs  0,   0,   1,   0,   0,   1

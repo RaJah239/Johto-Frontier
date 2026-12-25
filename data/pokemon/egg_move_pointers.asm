@@ -38,6 +38,7 @@ EggMovePointers::
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw HelioptileEggMoves
 	dw NoEggMoves
 	dw PidgeyEggMoves
 	dw NoEggMoves

@@ -38,6 +38,7 @@ EvolutionMoves::
    dw NO_MOVE      ; LOPUNNY
    dw NO_MOVE      ; JOLTIK
    dw NO_MOVE      ; GALVANTULA
+   dw NO_MOVE      ; HELIOPTILE
    dw NO_MOVE      ; HELIOLISK
    dw NO_MOVE      ; PIDGEY
    dw NO_MOVE      ; PIDGEOTTO

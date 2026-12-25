@@ -1,4 +1,4 @@
-	base_species MUNCHLAX ; 306
+	base_species MUNCHLAX ; 307
 
 	db 135,  85,  40,   5,  40,  85 ; 390 BST
 	evs 1, 0, 0, 0, 0, 0

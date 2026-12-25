@@ -49,6 +49,7 @@ MonMenuIconPals:
 	icon_pals BROWN,  PINK   ; LOPUNNY
 	icon_pals BLUE,   PURPLE ; JOLTIK
 	icon_pals PURPLE, GRAY   ; GALVANTULA
+	icon_pals YELLOW, RED    ; HELIOPTILE
 	icon_pals YELLOW, RED    ; HELIOLISK
 	icon_pals BROWN,  YELLOW ; PIDGEY
 	icon_pals BROWN,  BROWN  ; PIDGEOTTO

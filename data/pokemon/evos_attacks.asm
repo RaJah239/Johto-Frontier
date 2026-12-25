@@ -2213,3 +2213,15 @@ HelioliskEvosAttacks:
 	learnset 1, QUICK_ATTACK
 	learnset 1, THUNDER
 	db 0 ; no more level-up moves
+
+HelioptileEvosAttacks:
+	evo EVOLVE_ITEM, SUN_STONE, HELIOLISK
+	db 0 ; no more evolutions
+	learnset 6, THUNDERSHOCK
+	learnset 13, MUD_SLAP
+	learnset 17, QUICK_ATTACK
+	learnset 31, THUNDER_WAVE
+	learnset 40, BULLDOZE
+	learnset 40, LIGHT_SCREEN
+	learnset 45, THUNDERBOLT
+	db 0 ; no more level-up moves

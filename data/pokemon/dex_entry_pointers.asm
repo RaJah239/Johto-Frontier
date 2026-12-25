@@ -39,6 +39,7 @@ PokedexDataPointerTable:
  	dba LopunnyPokedexEntry
  	dba JoltikPokedexEntry
  	dba GalvantulaPokedexEntry
+	dba HelioptilePokedexEntry
 	dba HelioliskPokedexEntry
  	dba PidgeyPokedexEntry
  	dba PidgeottoPokedexEntry

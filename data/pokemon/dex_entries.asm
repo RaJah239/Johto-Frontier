@@ -386,3 +386,4 @@ LotadPokedexEntry::       INCLUDE "data/pokemon/dex_entries/lotad.asm"
 SECTION "Pokedex Entries 5", ROMX
 
 HelioliskPokedexEntry::   INCLUDE "data/pokemon/dex_entries/heliolisk.asm"
+HelioptilePokedexEntry::  INCLUDE "data/pokemon/dex_entries/helioptile.asm"

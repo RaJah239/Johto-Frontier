@@ -455,3 +455,8 @@ LotadEggMoves:
 	dw TICKLE
 	dw WATER_GUN
 	dw -1 ; end
+
+HelioptileEggMoves:
+	dw AGILITY
+	dw GLARE
+	dw -1 ; end

@@ -1,4 +1,4 @@
-	base_species HELIOLISK ; 39
+	base_species HELIOLISK ; 40
 
 	db  62,  55,  52, 109, 109,  94 ; 481 BST
 	evs 0, 0, 0, 1, 1, 0

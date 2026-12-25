@@ -1,4 +1,4 @@
-	base_species SHELMET ; 146
+	base_species SHELMET ; 147
 
 	db  50,  40,  85,  25,  40,  65 ; 305 BST
 	evs 0, 0, 1, 0, 0, 0

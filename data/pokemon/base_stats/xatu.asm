@@ -1,4 +1,4 @@
-	base_species XATU ; 234
+	base_species XATU ; 235
 
 	db  85,  75,  70,  95,  95,  70 ; 490 BST
 	evs 0, 0, 0, 1, 1, 0

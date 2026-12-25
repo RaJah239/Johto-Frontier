@@ -1,4 +1,4 @@
-	base_species LOTAD ; 69
+	base_species LOTAD ; 70
 
 	db  40,  30,  30,  30,  40,  50 ; 220 BST
 	evs 0, 0, 0, 0, 0, 1

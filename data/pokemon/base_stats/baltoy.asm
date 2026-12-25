@@ -1,4 +1,4 @@
-	base_species BALTOY ; 52
+	base_species BALTOY ; 53
 
 	db  40,  40,  55,  55,  40,  70 ; 300 BST
 	evs  0,   0,   0,   0,   0,   1

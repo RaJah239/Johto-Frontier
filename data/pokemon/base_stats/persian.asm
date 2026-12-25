@@ -1,4 +1,4 @@
-	base_species PERSIAN ; 161
+	base_species PERSIAN ; 162
 
 	db  75,  70,  60, 115, 115,  70 ; 505 BST
 	evs  1,   1,   1,   2,   2,   1
