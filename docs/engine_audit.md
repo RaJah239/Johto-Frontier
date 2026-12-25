@@ -13,7 +13,7 @@ F1-F77 and decisions D1-D12 are not repeated here.
 
 ## Next
 
-1. Move effects with no test yet: Attract, Heal Bell, King's Shield, Metronome, Rollout, Sketch.
+1. Move effects with no test yet: Attract, Heal Bell, Metronome, Rollout, Sketch (all read, no finding).
 2. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
@@ -63,6 +63,10 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Secondary effects: Confusion, Blizzard, Flare Blitz / Volt Tackle / Wild Charge (and 1/3 recoil), Sacred Fire (and 1/2 drain), the fangs (status and flinch), Photon Blast | effect scripts | | descriptions | correct (`test_secondary_effects`) |
 | Perish Song (4 on both), Safeguard (5 turns), Mist, Destiny Bond, Foresight: what each sets, on whom | effect scripts | | descriptions | correct (`test_field_and_substatus_effects`) |
 | False Swipe leaves 1 HP and hits Ghosts; Pain Split averages HP; Gust x2 against a mon in the air (Fly) | effect scripts | | descriptions | correct (`test_false_swipe`, `test_pain_split`, `test_gust_doubles_against_a_flying_target`) |
+| Always Hit (Swift, Aerial Ace) lands through +6 evasion; Jump Kick hurts the user when it misses, not when it hits | accuracy check, `EFFECT_JUMP_KICK` | | descriptions | correct (`test_always_hit_moves_ignore_evasion`, `test_jump_kick_crash`) |
+| Disable: the target's last move, a slot and count; it can't use it. Spite: -5 PP | `disable.asm`, `spite.asm` | fail if the target doesn't know the move | descriptions | fixed E15, E16 |
+| King's Shield: Protect, +2 Def and Sp.Def; fails if repeated | `kingsshield.asm` | no boost when it fails | description | correct (`test_kings_shield`) |
+| Heal Bell, Attract, Rollout | `move_effects` | | descriptions | read, no finding; untested |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
 | Reflect / Light Screen double the defense, by category; not on a crit; not the user's own | `PlayerAttackDamage`, `EnemyAttackDamage` | halve the hit | Gen 2 rule, code | correct |
@@ -89,7 +93,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | E12 | `data/moves/descriptions.asm` `MoveDescriptions` | Look at Toxic in the move menu, the party screen or the move tutor | 8 pairs of pointers are out of the move-ID order (Snore/Snow, Spike Cannon/Spikes, Superpower/Supersonic, Thunderpunch/Thundershock, Tickle/Toxic, Volt Tackle/Water Gun, Water Pulse/Waterfall, Work Up/Wrap), so 14 moves show their neighbour's text: Toxic reads "Lowers the foe's Attack & Defense.", Wrap reads "Raises Attack and Special Attack." | each move's own text | M | fixed (`test_every_move_shows_its_own_description`) |
 | E13 | `data/moves/descriptions.asm` `SpikesDescription` | Spikes' description | "Hurts foes when they switch out."; it hurts them as they come in (`SpikesDamage` on entry), like the other three hazards' texts say | "switch in." (also fixed the "thay" typo in the accuracy-down text) | L | fixed (`test_entry_hazard_descriptions_say_switch_in`) |
 | E14 | `data/items/descriptions.asm` shard texts, `turn_end_effects.asm:249` | Rain/Sun/Sand/Frost Shard descriptions | "EOT: Sets 8 turn Rain."; since d0ba22aac5 (Set "Shards" to last 4 turns) `StartWeatherItem` sets 4 | "Sets 4 turn" (comment too) | L | fixed (`test_shard_descriptions_give_the_shards_weather_turns`) |
-| E15 | `move_effects/disable.asm` `BattleCommand_Disable` | The player Disables the enemy's Thunderpunch | the disable count is set, but the move is written to `wDisabledMove + 1` (once `wEnemyDisabledMove`, now `wWhichMonFaintedFirst`): `wEnemyDisabledMove` stays 0, so the enemy can go on using Thunderpunch, Battle Info shows nothing, and the faint-order byte is overwritten | the enemy's move in `wEnemyDisabledMove`; it can't use it | H | fixed (`test_disable_stops_the_targets_move`) |
+| E15 | `move_effects/disable.asm` `BattleCommand_Disable` | The player Disables the enemy's Thunderpunch | the disable count is set, but the move is written to `wDisabledMove + 1` (`wEnemyDisabledMove` until b0573c1ff7 moved it after `wEnemySubStatus5`; now `wWhichMonFaintedFirst`): `wEnemyDisabledMove` stays 0, so the enemy can go on using Thunderpunch, Battle Info shows nothing, and the faint-order byte is overwritten | the enemy's move in `wEnemyDisabledMove`; it can't use it | H | fixed (`test_disable_stops_the_targets_move`) |
 | E16 | `move_effects/disable.asm`, `spite.asm` | Disable or Spite on a transformed Ditto (its last move is Transform, which its copied moves don't have) | the search for the move runs past the 4 slots and acts on whatever byte matches: the player's Disable set a count for "slot 15" | it fails | M | fixed (`test_disable_and_spite_fail_when_the_last_move_is_not_known`) |
 | E17 | `move_effects/sketch.asm` `.find_sketch` | Sketch's search for itself in the user's moves has no end | | | L | rejected: Sketch only runs from the moveset (Metronome excludes it; Sleep Talk picks the user's own moves) |
 | E4 | `effect_commands.asm` `BattleCommand_TrapTarget` | Wrap sets a count of 3-6; the description says "2-5 turns" | `HandleWrap` hurts while the count goes down and frees on the last: 2-5 hurting turns (Grip Claw: 6, freed on the 7th) | | L | rejected: matches the description |

@@ -691,3 +691,17 @@ def test_disable_and_spite_fail_when_the_last_move_is_not_known(lab, side, move)
     target = ("Enemy", "Player")[side]
     assert lab.game.read_raw(f"w{target}DisableCount")[0] == 0
     assert list(lab.game.read_raw(("wEnemyMonPP", "wBattleMonPP")[side], 2)) == [10, 10]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("repeated", [False, True])
+def test_kings_shield(lab, side, repeated):
+    """King's Shield: Protect, and +2 Defense and Sp.Def (up to +2) when it works (BattleCommand_KingsShield);
+    'Fails if repeated': then no Protect and no boost."""
+    lab.silence()
+    who = ("Player", "Enemy")[side]
+    hit(lab, mon("MACHAMP", "KINGS_SHIELD"), mon("SNORLAX", "TACKLE"), side, HIGHEST_ROLL, 0,
+        wEnemyGoesFirst=side, **{f"w{who}ProtectCount": 1 if repeated else 0})
+    levels = stat_levels(lab, who)
+    protected = lab.game.read_raw(f"w{who}SubStatus1")[0] & bit("SUBSTATUS_PROTECT")
+    assert (bool(protected), levels[1], levels[4]) == ((False, 7, 7) if repeated else (True, 9, 9))
