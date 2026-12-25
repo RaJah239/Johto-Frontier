@@ -892,3 +892,54 @@ def test_perish_song_counts_down_and_faints(lab, side, count):
     assert (lab.word(hp) == 0, lab.word(party) == 0) == ((count == 1),) * 2
     other_hp = ("wEnemyMonHP", "wBattleMonHP")[side]
     assert lab.word(other_hp) > 0
+
+
+def avalanche_after(lab, side, earlier):
+    """Avalanche's damage this turn, after the foe's Growl went first; earlier: what happened last turn.
+    A real new turn (BattleTurn, up to the menu) runs between the two."""
+    from harness import MOVES
+    lab.silence()
+    game = lab.game
+    user, foe = mon("MACHAMP", "AVALANCHE", "ICICLE_SPEAR"), mon("SNORLAX", "GROWL", "TACKLE")
+    teams = ([user], [foe]) if side == PLAYER else ([foe], [user])
+    mine, theirs = ("wCurPlayerMove", "wCurEnemyMove") if side == PLAYER else ("wCurEnemyMove", "wCurPlayerMove")
+    turn = ("DoPlayerTurn", "DoEnemyTurn")
+    lab.setup(*teams, wEnemyGoesFirst=1 if side == PLAYER else 0)
+    lab.patch("BattleRandom", bytes((0x3E, HIGHEST_ROLL, 0xC9)))
+    at = game.symbol("wCriticalHit")[1]
+    lab.patch("_BattleCommand_Critical", bytes((0x3E, 0, 0xEA, at & 0xFF, at >> 8, 0xC9)))
+    lab.patch("BattleMenu", bytes((0x37, 0xC9)))  # BattleTurn stops at the menu
+    for name in ("wPlayerSubStatus4", "wEnemySubStatus4"):
+        game.write_raw(name, bytes([bit("SUBSTATUS_X_ACCURACY")]))
+    if earlier:
+        game.write(*((theirs, [MOVES["TACKLE"]]) if earlier == "foe_hit" else (mine, [MOVES["ICICLE_SPEAR"]])))
+        lab.run(turn[1 - side] if earlier == "foe_hit" else turn[side])
+    lab.run("BattleTurn", limit=6000)
+    game.write(theirs, [MOVES["GROWL"]])
+    lab.run(turn[1 - side])
+    game.write(mine, [MOVES["AVALANCHE"]])
+    hp = ("wEnemyMonHP", "wBattleMonHP")[side]
+    before = lab.word(hp)
+    lab.run(turn[side])
+    return before - lab.word(hp)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("earlier", ["foe_hit", "own_multi_hit"])
+def test_avalanche_needs_a_hit_this_turn(lab, side, earlier):
+    """'Damage doubles if user is hit first.': not for a hit on an earlier turn, nor for the user's own
+    multi-hit count of last turn (BattleCommand_EndLoop keeps it in the same word)."""
+    clean = avalanche_after(lab, side, None)
+    got = avalanche_after(lab, side, earlier)
+    assert clean > 10 and got == clean, (got, clean)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_avalanche_doubles_after_a_hit_this_turn(lab, side):
+    """Hit first this turn (the damage it took): double."""
+    lab.silence()
+    order = {"wEnemyGoesFirst": 1 if side == PLAYER else 0}
+    taken = {("wPlayerDamageTaken", "wEnemyDamageTaken")[side]: bytes((0, 20))}
+    clean = hit(lab, mon("MACHAMP", "AVALANCHE"), mon("SNORLAX"), side, HIGHEST_ROLL, 0, **order)
+    doubled = hit(lab, mon("MACHAMP", "AVALANCHE"), mon("SNORLAX"), side, HIGHEST_ROLL, 0, **order, **taken)
+    assert clean > 10 and close(doubled, clean, 2.0), (clean, doubled)

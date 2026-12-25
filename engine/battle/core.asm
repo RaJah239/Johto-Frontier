@@ -153,6 +153,12 @@ BattleTurn:
 	ld [wBattleHasJustStarted], a
 	ld [wCurDamage], a
 	ld [wCurDamage + 1], a
+	; damage taken counts this turn only (Avalanche: "if user is hit first")
+	assert wEnemyDamageTaken == wPlayerDamageTaken + 2
+	ld hl, wPlayerDamageTaken
+rept 4
+	ld [hli], a
+endr
 	; mons that come in from here on are "sent out this turn" (SentOutThisTurn)
 	ld a, [wCurBattleMon]
 	ld [wPlayerTurnStartMon], a
