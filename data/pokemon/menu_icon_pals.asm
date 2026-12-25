@@ -192,6 +192,7 @@ MonMenuIconPals:
 	icon_pals PINK,   BLUE   ; ALAKAZAM
 	icon_pals BROWN,  PINK   ; MEOWTH
 	icon_pals BROWN,  PINK   ; PERSIAN
+	icon_pals PURPLE, RED    ; DELCATTY
 	icon_pals PINK,   GRAY   ; SNUBBULL
 	icon_pals PURPLE, GRAY   ; GRANBULL
 	icon_pals BROWN,  PINK   ; DROWZEE

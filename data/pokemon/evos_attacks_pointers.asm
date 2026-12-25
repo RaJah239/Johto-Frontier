@@ -183,6 +183,7 @@ EvosAttacksPointers::
 	dw AlakazamEvosAttacks
 	dw MeowthEvosAttacks
 	dw PersianEvosAttacks
+	dw DelcattyEvosAttacks
 	dw SnubbullEvosAttacks
 	dw GranbullEvosAttacks
 	dw DrowzeeEvosAttacks

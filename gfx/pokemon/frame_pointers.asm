@@ -181,6 +181,7 @@ FramesPointers:
 	dw AlakazamFrames
 	dw MeowthFrames
 	dw PersianFrames
+	dw DelcattyFrames
 	dw SnubbullFrames
 	dw GranbullFrames
 	dw DrowzeeFrames

@@ -1404,3 +1404,8 @@ SECTION "Pics Makuhita", ROMX
 MakuhitaFrontpic:INCBIN "gfx/pokemon/makuhita/front.animated.2bpp.lz"
 MakuhitaBackpic:      INCBIN "gfx/pokemon/makuhita/back.2bpp.lz"
 
+
+SECTION "Pics Delcatty", ROMX
+DelcattyFrontpic:INCBIN "gfx/pokemon/delcatty/front.animated.2bpp.lz"
+DelcattyBackpic:      INCBIN "gfx/pokemon/delcatty/back.2bpp.lz"
+

@@ -187,6 +187,7 @@ PokemonCries::
 	mon_cry CRY_DROWZEE,      140,   300 ; ALAKAZAM
 	mon_cry CRY_CLEFAIRY,     119,   144 ; MEOWTH
 	mon_cry CRY_CLEFAIRY,     153,   383 ; PERSIAN
+	mon_cry CRY_GIRAFARIG,  $058,  $400 ; DELCATTY
 	mon_cry CRY_DUNSPARCE,    274,   232 ; SNUBBULL
 	mon_cry CRY_DUNSPARCE,      0,   384 ; GRANBULL
 	mon_cry CRY_DROWZEE,      136,   160 ; DROWZEE

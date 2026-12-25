@@ -1,4 +1,4 @@
-	base_species LUNATONE ; 244
+	base_species LUNATONE ; 245
 
 	db  100, 55,  85,  70, 105,  85 ; 500 BST
 	evs   2,  0,   1,   1,   2,   1

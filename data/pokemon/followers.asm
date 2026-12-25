@@ -181,6 +181,7 @@ FollowerGraphics:
 	dba Follower_alakazam
 	dba Follower_meowth
 	dba Follower_persian
+	dba Follower_delcatty
 	dba Follower_snubbull
 	dba Follower_granbull
 	dba Follower_drowzee

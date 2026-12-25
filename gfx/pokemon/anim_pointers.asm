@@ -181,6 +181,7 @@ AnimationPointers:
 	dw AlakazamAnimation
 	dw MeowthAnimation
 	dw PersianAnimation
+	dw DelcattyAnimation
 	dw SnubbullAnimation
 	dw GranbullAnimation
 	dw DrowzeeAnimation

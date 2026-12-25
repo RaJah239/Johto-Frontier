@@ -2522,3 +2522,10 @@ MakuhitaEvosAttacks:
 	learnset 42, CLOSE_COMBAT
 	learnset 45, REVERSAL
 	db 0 ; no more level-up moves
+
+DelcattyEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, FAKE_OUT
+	learnset 1, SING
+	learnset 1, ATTRACT
+	db 0 ; no more level-up moves

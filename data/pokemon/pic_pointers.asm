@@ -372,6 +372,8 @@ PokemonPicPointers::
  	dba MeowthBackpic
  	dba PersianFrontpic
  	dba PersianBackpic
+	dba DelcattyFrontpic
+	dba DelcattyBackpic
  	dba SnubbullFrontpic
  	dba SnubbullBackpic
  	dba GranbullFrontpic

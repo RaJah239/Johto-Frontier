@@ -181,6 +181,7 @@ EvolutionMoves::
    dw NO_MOVE      ; ALAKAZAM
    dw NO_MOVE      ; MEOWTH
    dw NO_MOVE      ; PERSIAN
+   dw NO_MOVE      ; DELCATTY
    dw NO_MOVE      ; SNUBBULL
    dw NO_MOVE      ; GRANBULL
    dw NO_MOVE      ; DROWZEE

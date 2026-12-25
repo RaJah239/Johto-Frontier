@@ -193,6 +193,7 @@ MiniIconPointers:
 	mini_gfx AlakazamMini
 	mini_gfx MeowthMini
 	mini_gfx PersianMini
+	mini_gfx DelcattyMini
 	mini_gfx SnubbullMini
 	mini_gfx GranbullMini
 	mini_gfx DrowzeeMini
@@ -592,6 +593,7 @@ MiniMaskPointers:
 	mini_gfx AlakazamMiniMask
 	mini_gfx MeowthMiniMask
 	mini_gfx PersianMiniMask
+	mini_gfx DelcattyMiniMask
 	mini_gfx SnubbullMiniMask
 	mini_gfx GranbullMiniMask
 	mini_gfx DrowzeeMiniMask

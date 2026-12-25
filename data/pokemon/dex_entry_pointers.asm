@@ -182,6 +182,7 @@ PokedexDataPointerTable:
  	dba AlakazamPokedexEntry
  	dba MeowthPokedexEntry
  	dba PersianPokedexEntry
+	dba DelcattyPokedexEntry
  	dba SnubbullPokedexEntry
  	dba GranbullPokedexEntry
  	dba DrowzeePokedexEntry

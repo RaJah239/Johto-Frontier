@@ -181,6 +181,7 @@ AnimationIdlePointers:
 	dw AlakazamAnimationIdle
 	dw MeowthAnimationIdle
 	dw PersianAnimationIdle
+	dw DelcattyAnimationIdle
 	dw SnubbullAnimationIdle
 	dw GranbullAnimationIdle
 	dw DrowzeeAnimationIdle

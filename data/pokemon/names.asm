@@ -185,6 +185,7 @@ PokemonNames::
 	db "Alakazam@@"
 	db "Meowth@@@@"
 	db "Persian@@@"
+	db "DELCATTY@@"
 	db "Snubbull@@"
 	db "Granbull@@"
 	db "Drowzee@@@"
