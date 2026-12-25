@@ -130,6 +130,26 @@ def test_weather_damage_factors(lab, side, case):
     assert base > 20 and close(got, base, factor), (base, got)
 
 
+# Battle Info: what it shows is what's in force
+
+def info_row_digits(lab, side, row):
+    bank, tilemap = lab.game.symbol("wTilemap")
+    start = tilemap + 20 * row + (1 if side == PLAYER else 11)
+    tiles = lab.game.gb.memory[bank, start:start + 9]
+    return "".join(str(t - 0xF6) for t in tiles if 0xF6 <= t <= 0xFF)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("count, shown", [(4, "4"), (255, "")])  # 255: a Choice item's lock, no countdown
+def test_battle_info_encore_turns(lab, side, count, shown):
+    who = ("Player", "Enemy")[side]
+    lab.setup([mon("MACHAMP", "TACKLE")], [mon("SNORLAX", "TACKLE")], wTrainerInfoEffectView=1,
+              **{f"w{who}SubStatus5": bit("SUBSTATUS_ENCORED"), f"w{who}EncoreCount": count})
+    lab.silence()
+    lab.run("FieldStatusInfoBox")
+    assert info_row_digits(lab, side, 10) == shown  # Encore's row (the 6th)
+
+
 @pytest.mark.parametrize("group", DAMAGE_CASES)
 @pytest.mark.parametrize("crit", [0, 1])
 def test_damage_is_the_same_for_both_sides(lab, group, crit):

@@ -1702,6 +1702,13 @@ BattleInfoEffectColumn:
 	ld a, [hli] ; 0: label only; 2/3: digits; $82: packed Disable timer
 	and a
 	ret z
+	cp 2
+	jr nz, .digits
+	ld a, [de]
+	inc a ; $ff: no countdown (a Choice item's lock is Encore's for good)
+	ret z
+	ld a, 2
+.digits
 	push hl
 	push bc
 	bit 7, a
