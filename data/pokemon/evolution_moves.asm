@@ -244,6 +244,7 @@ EvolutionMoves::
    dw NO_MOVE      ; KINGDRA
    dw NO_MOVE      ; DHELMISE
    dw NO_MOVE      ; DRAGALGE
+   dw NO_MOVE      ; CLAUNCHER
    dw NO_MOVE      ; CLAWITZER
    dw NO_MOVE      ; CLEFFA
    dw NO_MOVE      ; CLEFAIRY

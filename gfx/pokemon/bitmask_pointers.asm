@@ -244,6 +244,7 @@ BitmasksPointers:
 	dw KingdraBitmasks
 	dw DhelmiseBitmasks
 	dw DragalgeBitmasks
+	dw ClauncherBitmasks
 	dw ClawitzerBitmasks
 	dw CleffaBitmasks
 	dw ClefairyBitmasks

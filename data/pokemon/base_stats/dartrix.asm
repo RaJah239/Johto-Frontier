@@ -1,4 +1,4 @@
-	base_species DARTRIX ; 323
+	base_species DARTRIX ; 324
 	;BST: 420
 	db  78,  75,  75,  52,  70,  70 ; 420 BST
 	evs 2,  0,  0,  0,  0,  0

@@ -244,6 +244,7 @@ AnimationPointers:
 	dw KingdraAnimation
 	dw DhelmiseAnimation
 	dw DragalgeAnimation
+	dw ClauncherAnimation
 	dw ClawitzerAnimation
 	dw CleffaAnimation
 	dw ClefairyAnimation

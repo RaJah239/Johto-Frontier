@@ -49,6 +49,7 @@ AlphabeticalPokedexOrder:
 	dw CHARMELEON
 	dw CHIKORITA
 	dw CHINCHOU
+	dw CLAUNCHER
 	dw CLAWITZER
 	dw CLAYDOL
 	dw CLEFABLE

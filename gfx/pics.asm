@@ -1434,3 +1434,8 @@ SECTION "Pics Clawitzer", ROMX
 ClawitzerFrontpic:INCBIN "gfx/pokemon/clawitzer/front.animated.2bpp.lz"
 ClawitzerBackpic:     INCBIN "gfx/pokemon/clawitzer/back.2bpp.lz"
 
+
+SECTION "Pics Clauncher", ROMX
+ClauncherFrontpic:INCBIN "gfx/pokemon/clauncher/front.animated.2bpp.lz"
+ClauncherBackpic:     INCBIN "gfx/pokemon/clauncher/back.2bpp.lz"
+

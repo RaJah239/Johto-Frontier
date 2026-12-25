@@ -547,3 +547,8 @@ BonslyEggMoves:
 	dw SAND_TOMB
 	dw SELFDESTRUCT
 	dw -1 ; end
+
+ClauncherEggMoves:
+	dw AQUA_JET
+	dw FLASH_CANNON
+	dw -1 ; end

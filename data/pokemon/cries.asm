@@ -250,6 +250,7 @@ PokemonCries::
 	mon_cry CRY_SLUGMA,       763,   256 ; KINGDRA
 	mon_cry CRY_MUK,         -120,   360 ; DHELMISE
 	mon_cry CRY_EKANS,        -60,   320 ; DRAGALGE
+	mon_cry CRY_KRABBY,  $035,  $0ac ; CLAUNCHER
 	mon_cry CRY_SQUIRTLE, -$026,  $097 ; CLAWITZER
 	mon_cry CRY_CLEFFA,    97,   145 ; CLEFFA
 	mon_cry CRY_CLEFAIRY,     204,   129 ; CLEFAIRY

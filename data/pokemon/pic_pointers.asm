@@ -498,6 +498,8 @@ PokemonPicPointers::
  	dba DhelmiseBackpic
  	dba DragalgeFrontpic
  	dba DragalgeBackpic
+	dba ClauncherFrontpic
+	dba ClauncherBackpic
 	dba ClawitzerFrontpic
 	dba ClawitzerBackpic
 	dba CleffaFrontpic

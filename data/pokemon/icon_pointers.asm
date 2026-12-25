@@ -249,6 +249,7 @@ IconPointers:
 	dw KingdraIcon
 	dw DhelmiseIcon
 	dw DragalgeIcon
+	dw ClauncherIcon
 	dw ClawitzerIcon
 	dw CleffaIcon
 	dw ClefairyIcon

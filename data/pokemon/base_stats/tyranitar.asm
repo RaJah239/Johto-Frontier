@@ -1,4 +1,4 @@
-	base_species TYRANITAR ; 342
+	base_species TYRANITAR ; 343
 
 	db 100, 134, 110,  61,  95, 100 ; 600 BST
 	evs  2,   3,   2,   1,   2,   2
