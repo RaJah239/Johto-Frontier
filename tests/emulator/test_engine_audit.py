@@ -195,6 +195,25 @@ def test_run_away_frees_a_bound_mon_in_the_switch_menu(lab, turn, holder, free):
     assert lab.carry() == (not free)
 
 
+# Move selection: Struggle when no move can be picked
+
+@pytest.mark.parametrize("moves, taunt, disable, struggle", [
+    (("TOXIC", "PROTECT"), 0, 0, False),
+    (("TOXIC", "PROTECT"), 3, 0, True),  # Taunt blocks both in the menu: nothing to pick, ever
+    (("TOXIC", "TACKLE"), 3, 0, False),
+    (("TOXIC", "TACKLE"), 3, 0x24, True),  # Tackle (slot 2) Disabled, Toxic Taunted
+    (("TOXIC", "TACKLE"), 0, 0x24, False),
+    (("TACKLE", "SEISMIC_TOSS"), 3, 0x14, False),  # variable power: Taunt doesn't block it
+])
+def test_struggle_when_no_move_can_be_picked(lab, moves, taunt, disable, struggle):
+    lab.setup([mon("CHANSEY", *moves)], [mon("SNORLAX", "TACKLE")],
+              wPlayerTauntCount=taunt, wPlayerDisableCount=disable)
+    lab.silence()
+    lab.patch("StdBattleTextbox", b"\xc9")
+    lab.run("CheckPlayerHasUsableMoves")
+    assert bool(lab.game.gb.register_file.F & 0x80) == struggle  # z: use Struggle
+
+
 @pytest.mark.parametrize("group", DAMAGE_CASES)
 @pytest.mark.parametrize("crit", [0, 1])
 def test_damage_is_the_same_for_both_sides(lab, group, crit):

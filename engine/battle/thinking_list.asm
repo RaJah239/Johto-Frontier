@@ -51,24 +51,8 @@ PrepareThinkingMoveList::
 	and a
 	ret nz
 
-	; any PP left in a move that isn't disabled? (CheckPlayerHasUsableMoves)
-	ld a, [wPlayerDisableCount]
-	swap a
-	and $f
-	ld b, a
-	ld hl, wBattleMonPP
-	lb de, NUM_MOVES, 0
-.pp
-	ld a, [hli]
-	dec b
-	jr z, .next_pp
-	or e
-	ld e, a
-.next_pp
-	dec d
-	jr nz, .pp
-	ld a, e
-	and PP_MASK
+	; a move to pick, or Struggle? (CheckPlayerHasUsableMoves)
+	newfarcall PlayerHasPickableMove
 	ret z
 
 	ld hl, wBattleMonMoves

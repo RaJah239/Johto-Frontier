@@ -13,10 +13,8 @@ F1-F77 and decisions D1-D12 are not repeated here.
 
 ## Next
 
-1. Read `core.asm` 2261-2591 and 2841-3120 (party menu, enemy send-out display), 4450-5019 and 5214-5511 (HUDs,
-   menus, move selection), 7200-end (Exp, intro, battle start).
-2. Read `start_battle.asm` 1-139, `used_move_text.asm`, `far_command_index.asm`, `menu.asm`, `final_text.asm`,
-   `returntobattle_useball.asm`, `wild_area_special_moves.asm`.
+1. Read `core.asm` 2841-3120 (enemy send-out display) and 7200-end (Exp, intro, battle start).
+2. Read `start_battle.asm` 1-139, `used_move_text.asm`.
 3. Read `core2.asm`, `effect_commands.asm` 6860-end, `read_trainer_party.asm` 140-end.
 4. Read the unread small files (see Coverage).
 5. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
@@ -27,9 +25,9 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 
 | File | State | Read |
 |---|---|---|
-| `core.asm` (8640) | partly read | AI audit: 127-1146, 3500-4450, 5512-5745, 6306-6900. Here: 1140-1760 (residual tail, HP fractions, SubtractHP, RestoreHP, enemy faint, Exp. Share), 1761-2081 (win, money, Pay Day, victory music), 2082-2260 (player faint, send-out), 2383-2482 (loss), 2592-2840 (forced and AI enemy switch, LoadEnemyMonToSwitchTo, final-mon music), 5808-6305 (LoadEnemyMon), 3153-3336 (fit-mon check, running away, link forfeit), 5020-5167 (player switch, TeleportUserTrapped), 3121-3152, 3346-3499, 5164-5213, 5636-5807, 6961-7200 (EVs, Exp) |
+| `core.asm` (8640) | partly read | AI audit: 127-1146, 3500-4450, 5512-5745, 6306-6900. Here: 1140-1760 (residual tail, HP fractions, SubtractHP, RestoreHP, enemy faint, Exp. Share), 1761-2081 (win, money, Pay Day, victory music), 2082-2260 (player faint, send-out), 2383-2482 (loss), 2592-2840 (forced and AI enemy switch, LoadEnemyMonToSwitchTo, final-mon music), 5808-6305 (LoadEnemyMon), 3153-3336 (fit-mon check, running away, link forfeit), 5020-5167 (player switch, TeleportUserTrapped), 3121-3152, 3346-3499, 5164-5213, 5636-5807, 6961-7200 (EVs, Exp), 5214-5640 (Run, MoveSelectionScreen, move swap, CheckPlayerHasUsableMoves), 2261-2591 (party menu, faint animation), 4450-5019 (HUDs, battle menu, Pack, PKMN menu) |
 | `core2.asm` | partly read | AI audit: 560-980, 1500-1850. Here: 1600-1870 (Battle Info effect rows) |
-| `effect_commands.asm` | partly read | AI audit: 46-6860. Here again: 700-810 (DoTurn, Choice lock), 905-995 (weather, STAB), 2140-2280 (player's damage stats), 2860-3250 (damage formula, items, cap, crits), 6640-6800 (weather heal), 7075-7100 |
+| `effect_commands.asm` | partly read | AI audit: 46-6860. Here again: 700-810 (DoTurn, Choice lock), 905-995 (weather, STAB), 2140-2280 (player's damage stats), 2860-3250 (damage formula, items, cap, crits), 6640-6800 (weather heal), 7075-7100, 200-360 and 480-625 (turn checks: Disable, Taunt, confusion, attraction, Assault Vest; both sides match) |
 | `misc.asm` | read | `DoWeatherModifiers` again |
 | `core3.asm` 365-438 (`HandleWrap`) | read again | |
 | `wild_flee.asm`, `wild_item_drop.asm`, `move_info.asm`, `evolve_battle.asm` | read | |
@@ -41,8 +39,9 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | `move_effects/*` | read | AI audit |
 | `engine/abilities/*` | read | AI audit (`send_out_popup.asm`: display, unread) |
 | `core3.asm`, `effect_commands_2.asm`, `effect_commands_far.asm`, `consume_held_item.asm`, `contact_recoil.asm`, `damage_preview.asm`, `hidden_power.asm`, `misc.asm`, `move_order.asm`, `read_trainer_attributes.asm`, `read_trainer_dvs.asm`, `turn_end_effects.asm`, `type_chart_scan.asm` | read | AI audit |
-| `far_command_index.asm`, `move_info.asm`, `start_battle.asm`, `used_move_text.asm`, `wild_flee.asm`, `wild_item_drop.asm`, `wild_area_special_moves.asm`, `evolve_battle.asm`, `menu.asm`, `final_text.asm`, `returntobattle_useball.asm` | unread | |
-| display: `check_battle_scene.asm`, `link_record.asm`, `sliding_intro.asm`, `trainer_huds.asm`, `update_battle_huds.asm`, `vs_intro.asm`, `thinking_list.asm` | unread | |
+| `far_command_index.asm`, `wild_area_special_moves.asm`, `menu.asm`, `final_text.asm`, `returntobattle_useball.asm` | read | |
+| `used_move_text.asm`, `start_battle.asm` 1-139 | unread | |
+| display: `check_battle_scene.asm`, `link_record.asm`, `sliding_intro.asm`, `trainer_huds.asm`, `update_battle_huds.asm`, `vs_intro.asm`, `thinking_list.asm` | unread (`thinking_list.asm` 42-90 read) | |
 | `data/moves/*`, `data/items/*`, `data/types/*`, `data/abilities/*` | unread | |
 | `engine/battle/ai/*` | out of scope (AI audit) | |
 
@@ -61,6 +60,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Morning Sun / Moonlight / Synthesis heal | `BattleCommand_WeatherBasedHeal` | 1/2; 2/3 in sun; 1/3 in other weather | code | untested; see N1 |
 | Choice lock: Encore's bit with count 255, no countdown, ends when the move has no PP, when the item goes (Knock Off, Thief, Trick) or on a switch | `DoTurn_PayForMove`, `HandleEncore`, `knock_off.asm`, `thief.asm`, `trick.asm` | locked to the first move | code | untested (Battle Info: E1) |
 | Encore lasts 3-6 turns | `encore.asm` | | code | untested |
+| Struggle when no move can be picked: no PP, Disabled, or a status move while Taunted | `PlayerHasPickableMove` (`core.asm`), used by `CheckPlayerHasUsableMoves` and `PrepareThinkingMoveList` | Struggle | the menu's own blocks, main games | correct (`test_struggle_when_no_move_can_be_picked`) |
+| Taunt blocks power-0 moves (variable-power moves have power 1), counts down only when the mon moves | `MoveSelectionScreen`, `CheckPlayerTurn`/`CheckEnemyTurn` | | code | partly tested (E6) |
 | HP fractions: at least 1; 1/3 needs max HP < 768 | `GetSixteenthMaxHP` ... `GetThirdMaxHP` | | code | correct by reading (max HP 714 at most) |
 
 ## Findings
@@ -70,6 +71,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | E1 | `core2.asm` `BattleInfoEffectColumn` | A Choice-locked mon (count 255) on Battle Info's status page | "Encor 5": a turn count that isn't there | no count (as permanent weather and Trick Room) | L | fixed (`test_battle_info_encore_turns`) |
 | E3 | `core.asm` `ForceEnemySwitch` / `LoadEnemyMonToSwitchTo` | The trainer's Ditto Transforms, then the player's Roar (or the Ditto's U-turn or Baton Pass) brings in Snorlax | Snorlax gets the Ditto's DVs, nature and Hidden Power type: `LoadEnemyMon` restores the transformed backup because `SUBSTATUS_TRANSFORMED` is only cleared after the load | the new mon's own | M | fixed (`test_roar_on_a_transformed_foe_brings_in_its_own_dvs`) |
 | E5 | `core.asm` `TryPlayerSwitch` | The player's bound (or Mean Looked) mon tries to switch from the menu | Run Away was read from `GetOpposingMon`, so with `hBattleTurn` 0 (the player moved last) the foe's Run Away freed it and its own didn't | its own Run Away frees it, whoever moved last (`TeleportUserTrapped`'s rule) | M | fixed (`test_run_away_frees_a_bound_mon_in_the_switch_menu`) |
+| E6 | `core.asm` `CheckPlayerHasUsableMoves` | The player's last mon, Taunted, has PP only in status moves (Chansey: Toxic, Protect, Softboiled) | the menu refuses each move and Struggle is never forced; Taunt only counts down when the mon moves, so in a trainer battle it can never act again (softlock) | Struggle (the enemy, in the same spot, picks a status move, fails and counts Taunt down) | H | fixed (`test_struggle_when_no_move_can_be_picked`) |
 | E4 | `effect_commands.asm` `BattleCommand_TrapTarget` | Wrap sets a count of 3-6; the description says "2-5 turns" | `HandleWrap` hurts while the count goes down and frees on the last: 2-5 hurting turns (Grip Claw: 6, freed on the 7th) | | L | rejected: matches the description |
 | E2 | `knock_off.asm`, `thief.asm` | Knock Off or Thief takes a Choice item from a mon under a real Encore | the Encore ends too (Trick keeps it) | | L | rejected: a Choice holder's next move turns any Encore into the item's lock (count 255), and Encore fails on a locked mon, so the two never stand together |
 
@@ -91,6 +93,11 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 - N5: a bound mon that makes a Substitute stops its bind count (`core3.asm` `HandleWrap` returns before `dec [hl]`), so it
   stays unable to switch for as long as the Substitute stands; Magic Guard keeps the count going. Same as Gen 2.
   Recommendation: count down behind a Substitute too (no damage).
+
+- N6: the move menu answers a Taunted status move with "The move is disabled!" (no Taunt text). Recommendation: add a
+  Taunt line if there's room.
+- N7: Assault Vest doesn't block status moves in the move menu (Taunt does): the move is picked and fails in the turn
+  (both sides alike). Recommendation: keep (the turn's message explains it), or block it in the menu like Taunt.
 
 AI note (not engine): `IsEnemyTrapped` (`ai/switching.asm:485`) doesn't let Run Away free the enemy from a bind, though
 `TeleportUserTrapped` does (latent: check which mons have Run Away).

@@ -5591,50 +5591,48 @@ MoveSelectionScreen:
 CheckPlayerHasUsableMoves:
 	ldmove STRUGGLE
 	ld [wCurPlayerMove], a
-	ld a, [wPlayerDisableCount]
-	and a
-	ld hl, wBattleMonPP
-	jr nz, .disabled
-
-	; Taunt
-	; force struggle if there are no usable moves
-	; if the move has 0 power and 
-	; taunted maybe we can jump to disabled
-
-	ld a, [hli]
-	or [hl]
-	inc hl
-	or [hl]
-	inc hl
-	or [hl]
-	and PP_MASK
+	call PlayerHasPickableMove
 	ret nz
-	jr .force_struggle
-
-.disabled
-	swap a
-	and $f
-	ld b, a
-	ld d, NUM_MOVES + 1
-	xor a
-.loop
-	dec d
-	jr z, .done
-	ld c, [hl]
-	inc hl
-	dec b
-	jr z, .loop
-	or c
-	jr .loop
-
-.done
-	and PP_MASK
-	ret nz
-
 .force_struggle
 	ld hl, BattleText_MonHasNoMovesLeft
 	call StdBattleTextbox
 	xor a
+	ret
+
+PlayerHasPickableMove::
+; nz if the player's mon has a move MoveSelectionScreen lets it pick: PP left,
+; not Disabled, and not a status move (power 0) while Taunted. Else Struggle.
+	ld a, [wPlayerDisableCount]
+	swap a
+	and $f
+	ld e, a ; the Disabled move's slot + 1 (0: none)
+	ld hl, wBattleMonPP
+	ld bc, wBattleMonMoves
+	ld d, 0
+.loop
+	inc d
+	ld a, d
+	cp NUM_MOVES + 1
+	ret z
+	ld a, [hli]
+	and PP_MASK
+	jr z, .next
+	ld a, d
+	cp e
+	jr z, .next
+	ld a, [wPlayerTauntCount]
+	and a
+	jr z, .found
+	ld a, [bc]
+	newfarcall MoveData_GetPower
+	and a
+	ret nz
+.next
+	inc bc
+	jr .loop
+
+.found
+	inc a ; nz
 	ret
 
 ParseEnemyAction:
