@@ -110,6 +110,7 @@ EvosAttacksPointers::
 	dw MasquerainEvosAttacks
 	dw SkorupiEvosAttacks
 	dw DrapionEvosAttacks
+	dw ToxicroakEvosAttacks
 	dw WooperEvosAttacks
 	dw QuagsireEvosAttacks
 	dw HoundourEvosAttacks

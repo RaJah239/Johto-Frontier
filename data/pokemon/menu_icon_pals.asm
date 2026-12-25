@@ -119,6 +119,7 @@ MonMenuIconPals:
 	icon_pals BLUE,   YELLOW ; MASQUERAIN
 	icon_pals PURPLE, RED    ; SKORUPI
 	icon_pals PURPLE, RED    ; DRAPION
+	icon_pals BLUE,   BLUE   ; TOXICROAK
 	icon_pals BLUE,   PINK   ; WOOPER
 	icon_pals BLUE,   PINK   ; QUAGSIRE
 	icon_pals RED,    BLUE   ; HOUNDOUR

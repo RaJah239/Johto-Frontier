@@ -108,6 +108,7 @@ EvolutionMoves::
    dw NO_MOVE      ; MASQUERAIN
    dw NO_MOVE      ; SKORUPI
    dw NO_MOVE      ; DRAPION
+   dw NO_MOVE      ; TOXICROAK
    dw NO_MOVE      ; WOOPER
    dw NO_MOVE      ; QUAGSIRE
    dw NO_MOVE      ; HOUNDOUR

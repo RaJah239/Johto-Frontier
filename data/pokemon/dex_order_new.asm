@@ -110,6 +110,7 @@ NewPokedexOrder:
 	dw MASQUERAIN
 	dw SKORUPI
 	dw DRAPION
+	dw TOXICROAK
 	dw WOOPER
 	dw QUAGSIRE
 	dw HOUNDOUR

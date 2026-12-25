@@ -108,6 +108,7 @@ FramesPointers:
 	dw MasquerainFrames
 	dw SkorupiFrames
 	dw DrapionFrames
+	dw ToxicroakFrames
 	dw WooperFrames
 	dw QuagsireFrames
 	dw HoundourFrames

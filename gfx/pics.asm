@@ -1359,3 +1359,8 @@ SECTION "Pics Surskit", ROMX
 SurskitFrontpic:INCBIN "gfx/pokemon/surskit/front.animated.2bpp.lz"
 SurskitBackpic:       INCBIN "gfx/pokemon/surskit/back.2bpp.lz"
 
+
+SECTION "Pics Toxicroak", ROMX
+ToxicroakFrontpic:INCBIN "gfx/pokemon/toxicroak/front.animated.2bpp.lz"
+ToxicroakBackpic:     INCBIN "gfx/pokemon/toxicroak/back.2bpp.lz"
+

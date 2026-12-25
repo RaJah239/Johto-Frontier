@@ -108,6 +108,7 @@ FollowerGraphics:
 	dba Follower_masquerain
 	dba Follower_skorupi
 	dba Follower_drapion
+	dba Follower_toxicroak
 	dba Follower_wooper
 	dba Follower_quagsire
 	dba Follower_houndour

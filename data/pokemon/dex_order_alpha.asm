@@ -351,6 +351,7 @@ AlphabeticalPokedexOrder:
 	dw TORTERRA
 	dw TOTODILE
 	dw TOXAPEX
+	dw TOXICROAK
 	dw TREECKO
 	dw TYPHLOSION
 	dw TYPHLOSION_H

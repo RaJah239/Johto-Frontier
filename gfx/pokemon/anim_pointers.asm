@@ -108,6 +108,7 @@ AnimationPointers:
 	dw MasquerainAnimation
 	dw SkorupiAnimation
 	dw DrapionAnimation
+	dw ToxicroakAnimation
 	dw WooperAnimation
 	dw QuagsireAnimation
 	dw HoundourAnimation

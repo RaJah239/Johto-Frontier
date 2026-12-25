@@ -108,6 +108,7 @@ BitmasksPointers:
 	dw MasquerainBitmasks
 	dw SkorupiBitmasks
 	dw DrapionBitmasks
+	dw ToxicroakBitmasks
 	dw WooperBitmasks
 	dw QuagsireBitmasks
 	dw HoundourBitmasks

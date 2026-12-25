@@ -2369,3 +2369,21 @@ SurskitEvosAttacks:
 	learnset 30, AQUA_JET
 	learnset 35, BATON_PASS
 	db 0 ; no more level-up moves
+
+ToxicroakEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, POISON_STING
+	learnset 1, MUD_SLAP
+	learnset 1, ASTONISH
+	learnset 1, TAUNT
+	learnset 15, PURSUIT
+	learnset 17, FEINT_ATTACK
+	learnset 22, REVENGE
+	learnset 24, SWAGGER
+	learnset 29, MUD_BOMB
+	learnset 31, POISON_JAB
+	learnset 36, TOXIC
+	learnset 40, SUCKER_PUNCH
+	learnset 46, NASTY_PLOT
+	learnset 50, SLUDGE_BOMB
+	db 0 ; no more level-up moves

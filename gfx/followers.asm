@@ -1289,3 +1289,7 @@ Follower_masquerain:: INCBIN "gfx/followers/masquerain_masked.2bpp.lz"
 SECTION "Follower surskit", ROMX
 Follower_surskit:: INCBIN "gfx/followers/surskit_masked.2bpp.lz"
 
+
+SECTION "Follower toxicroak", ROMX
+Follower_toxicroak:: INCBIN "gfx/followers/toxicroak_masked.2bpp.lz"
+

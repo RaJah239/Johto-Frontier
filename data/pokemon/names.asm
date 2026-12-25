@@ -112,6 +112,7 @@ PokemonNames::
 	db "MASQUERAIN"
 	db "Skorupi@@@"
 	db "Drapion@@@"
+	db "TOXICROAK@"
 	db "Wooper@@@@"
 	db "Quagsire@@"
 	db "Houndour@@"

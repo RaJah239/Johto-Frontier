@@ -109,6 +109,7 @@ PokedexDataPointerTable:
 	dba MasquerainPokedexEntry
  	dba SkorupiPokedexEntry
  	dba DrapionPokedexEntry
+	dba ToxicroakPokedexEntry
  	dba WooperPokedexEntry
  	dba QuagsirePokedexEntry
  	dba HoundourPokedexEntry

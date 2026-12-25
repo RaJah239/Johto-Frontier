@@ -113,6 +113,7 @@ IconPointers:
 	dw MasquerainIcon
 	dw SkorupiIcon
 	dw DrapionIcon
+	dw ToxicroakIcon
 	dw WooperIcon
 	dw QuagsireIcon
 	dw HoundourIcon
