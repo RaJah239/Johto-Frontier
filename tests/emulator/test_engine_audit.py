@@ -1263,3 +1263,21 @@ def test_rival_at_indigo_plateau_gets_the_champion_theme(lab, trainer_id, music)
         lab.patch(name, b"\xc9")
     lab.run("PlayBattleMusic")
     assert lab.game.read_raw("wStringBuffer1")[0] == constants("music_constants.asm")[music]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("berry, heal", [("BERRY", lambda m: 10), ("GOLD_BERRY", lambda m: m // 3),
+                                         ("SILVER_BERRY", lambda m: m // 4)])
+@pytest.mark.parametrize("share", [0.4, 0.8])
+def test_healing_berries(lab, side, berry, heal, share):
+    """'A self-restore item. (10HP)', 'Self-restore item. (1/3 max HP)', '(1/4 max HP)': used at the end of the
+    turn at half HP or less (HandleHealingItems), and used up; not above half."""
+    lab.silence()
+    holder, other = mon("SNORLAX", "TACKLE", item=berry, hp=share), mon("MACHAMP", "TACKLE")
+    lab.setup(*(([holder], [other]) if side == PLAYER else ([other], [holder])))
+    name = ("wBattleMon", "wEnemyMon")[side]
+    before, max_hp = lab.word(f"{name}HP"), lab.word(f"{name}MaxHP")
+    lab.run("HandleHealingItems", limit=20000)
+    used = share < 0.5
+    assert lab.word(f"{name}HP") - before == (heal(max_hp) if used else 0)
+    assert (lab.game.read_raw(f"{name}Item")[0] == 0) == used

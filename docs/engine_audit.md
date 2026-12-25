@@ -94,6 +94,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Intimidate (Salamence) -1 foe's Attack; Download (Porygons) +1 Attack or Sp.Atk against the weaker defense; Seedfall (Cradily) seeds a non-Grass foe | `entry_abilities.asm` | | list comments | correct (`test_entry_abilities`) |
 | Swift Swim (Omastar) x2 Speed in rain; Hydration (Vaporeon) cures status at the end of a rainy turn | `move_order.asm`, `TurnEndAbilities` | | list comments | correct (`test_swift_swim_and_hydration`) |
 | Metronome: a random move (not its exclusions or the user's own), which runs; Metronome's PP down 1 | `metronome.asm` | | description, list comment | correct (`test_metronome_uses_the_random_move`); King's Shield: N13 |
+| Berry 10 HP, Gold Berry 1/3, Silver Berry 1/4 at half HP or less, used up | `HandleHealingItems` | | descriptions | correct (`test_healing_berries`) |
 | Attract | `attract.asm` | opposite genders (by DVs), not Oblivious | description | read, no finding; untested (genders come from DVs the lab doesn't set) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
