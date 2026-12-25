@@ -507,7 +507,8 @@ DEF DEBUGGIVE_NUM_X EQU 15 ; each row's number; its name is on the line below
 
 DebugGiveBasicsParty:
 ; Debug Basics' party: each .mons entry joins the party (if there's room) with
-; its held item and caught data, without asking for a nickname.
+; its held item, caught data and MAX_EV in every stat, without asking for a
+; nickname.
 	ld hl, .mons
 	ld c, (.mons_end - .mons) / 4
 .loop
@@ -539,6 +540,19 @@ DebugGiveBasicsParty:
 	pop af
 	ld [hl], a
 	farcall SetCaughtData
+	; max EVs, then its stats (and HP) from them
+	ld a, [wPartyCount]
+	dec a
+	ld [wCurPartyMon], a
+	ld a, MON_EVS
+	call GetPartyParamLocation
+	ld a, MAX_EV
+	ld b, NUM_STATS
+.evs
+	ld [hli], a
+	dec b
+	jr nz, .evs
+	farcall ComputeNPCTrademonStats
 	pop hl
 	pop bc
 	dec c
@@ -564,7 +578,7 @@ DebugGiveBasicsParty:
 
 DebugGiveBasicsMoves:
 ; Debug Basics' party (slots 1-6, in .moves order) gets these moves, stored as
-; move IDs (the indexes go through the move table), with full PP.
+; move IDs (the indexes go through the move table), with three PP Ups and full PP.
 	ld hl, .moves
 	ld de, wPartyMon1Moves
 	ld c, (.moves_end - .moves) / (NUM_MOVES * 2)
@@ -579,6 +593,7 @@ DebugGiveBasicsMoves:
 	ld [de], a
 	push bc
 	newfarcall MoveData_GetPP
+	call DebugMaxPP
 	pop bc
 	ld hl, wPartyMon1PP - wPartyMon1Moves
 	add hl, de
@@ -609,6 +624,29 @@ DebugGiveBasicsMoves:
 	dw SURF, ICE_BEAM, THUNDERBOLT, CONFUSE_RAY          ; Lapras
 .moves_end
 	assert .moves_end - .moves == PARTY_LENGTH * NUM_MOVES * 2
+
+DebugMaxPP:
+; a = base PP a -> its PP byte with three PP Ups: PP_UP_MASK | (base + 3 extra),
+; each extra base / 5 capped at 7, as ComputeMaxPP does. Preserves bc.
+	push bc
+	ld b, a
+	ld c, -1
+.div5
+	inc c
+	sub 5
+	jr nc, .div5
+	ld a, c
+	cp 8
+	jr c, .extra
+	ld a, 7
+.extra
+	ld c, a
+	add a
+	add c
+	add b
+	or PP_UP_MASK
+	pop bc
+	ret
 
 DebugGiveTenOfEachTM:
 ; wTMsHMs is a count per TM/HM, TMs first.

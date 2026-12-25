@@ -95,6 +95,13 @@ def move_pp(game, move):
     return game.gb.memory[bank, moves + (move - 1) * MOVE_LENGTH + MOVE_PP]
 
 
+def mon_base_hp(game, index):
+    bank, base = game.symbol("BaseData")
+    size = game.symbol("wCurBaseDataEnd")[1] - game.symbol("wCurBaseData")[1]
+    at = game.symbol("wBaseHP")[1] - game.symbol("wCurBaseData")[1]
+    return game.gb.memory[bank, base + (index - 1) * size + at]
+
+
 def party_mon(game, slot, field, length=1):
     size = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
     bank, address = game.symbol(f"wPartyMon1{field}")
@@ -369,10 +376,18 @@ def test_debug_basics_gives_the_old_debug_radio_kit():
             assert party_mon(game, slot, "Species") == [SPECIES[species]]
             assert party_mon(game, slot, "Level")[0] == level
             assert (party_mon(game, slot, "Item")[0] != 0) == (slot != 0)
-            # Move IDs from the move table (a raw index byte showed as the wrong move), full PP
+            # Move IDs from the move table (a raw index byte showed as the wrong move),
+            # three PP Ups (ComputeMaxPP's +base/5 each, capped at 7) and full PP
             moves = [MOVES[name] for name in names]
             assert list(party_mon(game, slot, "Moves", 4)) == moves
-            assert list(party_mon(game, slot, "PP", 4)) == [move_pp(game, move) for move in moves]
+            assert list(party_mon(game, slot, "PP", 4)) == [
+                0xC0 | (pp + 3 * min(pp // 5, 7)) for pp in (move_pp(game, m) for m in moves)]
+            # 252 EVs in every stat, with stats (and full HP) worked out from them
+            assert list(party_mon(game, slot, "EVs", 6)) == [252] * 6
+            base_hp = mon_base_hp(game, SPECIES[species])
+            max_hp = ((base_hp + 15) * 2 + 252 // 4) * level // 100 + level + 10
+            assert int.from_bytes(party_mon(game, slot, "MaxHP", 2), "big") == max_hp
+            assert party_mon(game, slot, "HP", 2) == party_mon(game, slot, "MaxHP", 2)
         assert game.read("wTMsHMs")[0] == 10
         assert game.read("wStatusFlags")[0] & bits(STATUSFLAGS_POKEDEX_F)
         assert game.read("wPokegearFlags")[0] & 0x9F == bits(
