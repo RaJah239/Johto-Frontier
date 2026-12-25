@@ -2746,6 +2746,10 @@ LoadEnemyMonToSwitchTo:
 	ld a, [hl]
 	ld [wTempEnemyMonSpecies], a
 	ld [wCurPartySpecies], a
+	; A new mon: LoadEnemyMon mustn't give it the transformed one's backup
+	; DVs, nature and Hidden Power type (Roar or U-turn before NewEnemyMonStatus)
+	ld hl, wEnemySubStatus5
+	res SUBSTATUS_TRANSFORMED, [hl]
 	call LoadEnemyMon
 	; This slot has been committed to the send-out, including forced switches.
 	ld a, [wCurOTMon]

@@ -13,7 +13,8 @@ F1-F77 and decisions D1-D12 are not repeated here.
 
 ## Next
 
-1. Read `core.asm` 1761-2081 and 2261-3120 (win and loss, enemy switch and send-out), then 3153-3345.
+1. Read `core.asm` 2261-2591 and 2841-3120 (party menu, loss, enemy send-out display), then 3153-3345; LoadEnemyMon
+   6068-6305.
 2. Read `core.asm` 4450-5163 and 5214-5511, 5808-6305 (HUDs, menus, player switch, LoadEnemyMon).
 3. Read `core2.asm`, `effect_commands.asm` 6860-end, `read_trainer_party.asm` 140-end.
 4. Read the unread small files (see Coverage).
@@ -25,7 +26,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 
 | File | State | Read |
 |---|---|---|
-| `core.asm` (8640) | partly read | AI audit: 127-1146, 3500-4450, 5512-5745, 6306-6900. Here: 1140-1760 (residual tail, HP fractions, SubtractHP, RestoreHP, enemy faint, Exp. Share), 2082-2260 (player faint, send-out), 3121-3152, 3346-3499, 5164-5213, 5636-5807, 6961-7200 (EVs, Exp) |
+| `core.asm` (8640) | partly read | AI audit: 127-1146, 3500-4450, 5512-5745, 6306-6900. Here: 1140-1760 (residual tail, HP fractions, SubtractHP, RestoreHP, enemy faint, Exp. Share), 1761-2081 (win, money, Pay Day, victory music), 2082-2260 (player faint, send-out), 2383-2482 (loss), 2592-2840 (forced and AI enemy switch, LoadEnemyMonToSwitchTo, final-mon music), 5808-6067 (LoadEnemyMon: item, DVs, Unown, Magikarp), 3121-3152, 3346-3499, 5164-5213, 5636-5807, 6961-7200 (EVs, Exp) |
 | `core2.asm` | partly read | AI audit: 560-980, 1500-1850. Here: 1600-1870 (Battle Info effect rows) |
 | `effect_commands.asm` | partly read | AI audit: 46-6860. Here again: 700-810 (DoTurn, Choice lock), 905-995 (weather, STAB), 2140-2280 (player's damage stats), 2860-3250 (damage formula, items, cap, crits), 6640-6800 (weather heal), 7075-7100 |
 | `misc.asm` | read | `DoWeatherModifiers` again |
@@ -63,6 +64,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | ID | Where | Case | Happens | Should | Sev | Status |
 |---|---|---|---|---|---|---|
 | E1 | `core2.asm` `BattleInfoEffectColumn` | A Choice-locked mon (count 255) on Battle Info's status page | "Encor 5": a turn count that isn't there | no count (as permanent weather and Trick Room) | L | fixed (`test_battle_info_encore_turns`) |
+| E3 | `core.asm` `ForceEnemySwitch` / `LoadEnemyMonToSwitchTo` | The trainer's Ditto Transforms, then the player's Roar (or the Ditto's U-turn or Baton Pass) brings in Snorlax | Snorlax gets the Ditto's DVs, nature and Hidden Power type: `LoadEnemyMon` restores the transformed backup because `SUBSTATUS_TRANSFORMED` is only cleared after the load | the new mon's own | M | fixed (`test_roar_on_a_transformed_foe_brings_in_its_own_dvs`) |
+| E4 | `effect_commands.asm` `BattleCommand_TrapTarget` | Wrap sets a count of 3-6; the description says "2-5 turns" | `HandleWrap` hurts while the count goes down and frees on the last: 2-5 hurting turns (Grip Claw: 6, freed on the 7th) | | L | rejected: matches the description |
 | E2 | `knock_off.asm`, `thief.asm` | Knock Off or Thief takes a Choice item from a mon under a real Encore | the Encore ends too (Trick keeps it) | | L | rejected: a Choice holder's next move turns any Encore into the item's lock (count 255), and Encore fails on a locked mon, so the two never stand together |
 
 ## Needs decision
@@ -74,6 +77,15 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 - N3: Knock Off, Thief (the enemy's) and Trick change the player's party item for good: a Leftovers knocked off is gone
   after the battle (Thief's comment says that's meant; the main games give a knocked-off item back since Gen 5).
   Recommendation: keep (Gen 2 style), say so in the descriptions.
+
+- N4: `WinTrainerBattle` (`core.asm:1796-1802`) means to heal the party after a won Can-Lose, Inverse or Trick Room
+  battle, but the checks can never reach `.do_heal` (only Can-Lose passes the first, and it fails the last). No effect
+  today: the Grand Gauntlet and Battle Plaza scripts heal, and Battle Tower wins leave earlier. Recommendation: delete the
+  dead checks (or fix them to `jr z, .do_heal` for each type).
+
+- N5: a bound mon that makes a Substitute stops its bind count (`core3.asm` `HandleWrap` returns before `dec [hl]`), so it
+  stays unable to switch for as long as the Substitute stands; Magic Guard keeps the count going. Same as Gen 2.
+  Recommendation: count down behind a Substitute too (no damage).
 
 ## Skipped combinations
 

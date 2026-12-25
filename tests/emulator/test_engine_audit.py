@@ -150,6 +150,31 @@ def test_battle_info_encore_turns(lab, side, count, shown):
     assert info_row_digits(lab, side, 10) == shown  # Encore's row (the 6th)
 
 
+# Switching: nothing of the mon that left stays on the one that came in
+
+SEND_OUT_SHOW = ("SlideBattlePicOut", "LoadStandardMenuHeader", "ShowSetEnemyMonAndSendOutAnimation", "ClearEnemyMonBox",
+                 "EmptyBattleTextbox", "ClearBox", "SpikesDamage")
+
+
+def test_roar_on_a_transformed_foe_brings_in_its_own_dvs(lab):
+    # The foe Transformed (its own DVs, nature and Hidden Power type are in the backup), then is Roared out.
+    from battle_lab import type_id
+    lab.setup([mon("MACHAMP", "ROAR")], [mon("DITTO", "TRANSFORM"), mon("SNORLAX", "TACKLE")],
+              wCurPlayerMove="ROAR", wEnemyGoesFirst=1, wEnemySubStatus5=bit("SUBSTATUS_TRANSFORMED"),
+              wEnemyBackupAway=bytes([9, type_id("FIRE"), 0, 0x12, 0x34]))
+    lab.silence()
+    for name in SEND_OUT_SHOW:
+        lab.patch(name, b"\xc9")
+    lab.game.write_raw("wPlayerSubStatus4", bytes([bit("SUBSTATUS_X_ACCURACY")]))
+    lab.run("DoPlayerTurn", limit=3000)
+    game = lab.game
+    assert game.read_raw("wCurOTMon")[0] == 1  # Snorlax came in
+    assert game.read_raw("wEnemyMonDVs", 2) == game.read_raw("wOTPartyMon2DVs", 2)
+    assert game.read_raw("wEnemyMonHiddenPowerType")[0] == type_id("ICE")
+    assert game.read_raw("wEnemyMonAway")[0] == game.read_raw("wOTPartyMon2Away")[0]
+    assert not game.read_raw("wEnemySubStatus5")[0] & bit("SUBSTATUS_TRANSFORMED")
+
+
 @pytest.mark.parametrize("group", DAMAGE_CASES)
 @pytest.mark.parametrize("crit", [0, 1])
 def test_damage_is_the_same_for_both_sides(lab, group, crit):
