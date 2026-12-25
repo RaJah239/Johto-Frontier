@@ -14,7 +14,7 @@ F1-F77 and decisions D1-D12 are not repeated here.
 ## Next
 
 1. Move effects with no test yet: Attract, Metronome (both read, no finding).
-2. Pairs done for the abilities mons have (Substitute, Protect, Transform, Mold Breaker, Trick Room with Quick Claw). Next: send-outs, both sides: Then send-outs, both sides: entry abilities, then hazards, then entry items (`SpikesDamage`), for a switch, a replacement after a faint and Baton Pass. Switching, Baton Pass and double faints done. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
+2. Pairs done for the abilities mons have (Substitute, Protect, Transform, Mold Breaker, Trick Room with Quick Claw). Next: send-outs, both sides: entry abilities, then hazards, then entry items (`SpikesDamage`), for a switch, a replacement after a faint and Baton Pass. Switching, Baton Pass and double faints done. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
 3. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
