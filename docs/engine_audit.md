@@ -16,7 +16,7 @@ F1-F77 and decisions D1-D12 are not repeated here.
 Last full suite: 3523 passed (2026-12-25, after N1-N13, Grip Claw 7 turns and Run Away; AI benchmark worst 91.6 frames, 91.5 before; its two changed choices predate these commits).
 
 1. Every move effect has a test now.
-2. Pairs done for the abilities mons have (Substitute, Protect, Transform, Mold Breaker, Trick Room with Quick Claw). Send-out order done for a switch (`SpikesDamage`); a replacement after a faint and Baton Pass call the same routine. Entry abilities with mons done. Held items: every one in a battle has a test now (Amulet Coin is prize money, out of scope). `data/types`: read (the build asserts no duplicate matchup; inverse chart: N10). Battle Info's effect lists (`core2.asm` `FieldInfoEffects`, `StatusInfoEffects`, `OtherInfoEffects`): read, the same for both sides; Disable now reads the right byte (E15); "Trapped" reads the trapper's `CANT_RUN` as the escape checks do (Mean Look sets it on its user). HUD files and `send_out_popup.asm`: read (E25). HUD drawing in `core.asm` read (E26; gender from the original mon, shininess from the copied DVs, both sides). Attract tested. Next: the untested abilities (empty lists, via `lab.ability`), starting with Magic Guard, Solar Power, Quick Draw and Neutralizing Gas. Switching, Baton Pass and double faints done. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
+2. Pairs done for the abilities mons have (Substitute, Protect, Transform, Mold Breaker, Trick Room with Quick Claw). Send-out order done for a switch (`SpikesDamage`); a replacement after a faint and Baton Pass call the same routine. Entry abilities with mons done. Held items: every one in a battle has a test now (Amulet Coin is prize money, out of scope). `data/types`: read (the build asserts no duplicate matchup; inverse chart: N10). Battle Info's effect lists (`core2.asm` `FieldInfoEffects`, `StatusInfoEffects`, `OtherInfoEffects`): read, the same for both sides; Disable now reads the right byte (E15); "Trapped" reads the trapper's `CANT_RUN` as the escape checks do (Mean Look sets it on its user). HUD files and `send_out_popup.asm`: read (E25). HUD drawing in `core.asm` read (E26; gender from the original mon, shininess from the copied DVs, both sides). Attract tested. Magic Guard tested (N14 open). Next: the other untested abilities (empty lists, via `lab.ability`): Solar Power, Quick Draw, Neutralizing Gas, then the rest of the 50. Switching, Baton Pass and double faints done. End of turn done: timers, Perish Song (Leftovers, weather, Wrap, orbs and Trick Room had tests already). (Skipped: the 50 empty ability lists, no mon has them.)
 3. Rules table: fill in from the move effects, abilities and items; write the table-driven tests.
 
 ## Coverage
@@ -142,7 +142,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 
 ## Needs decision
 
-None open. Decided 2026-12-25 (the user's answers), all done:
+Open: N14 (below). Decided 2026-12-25 (the user's answers), all done:
 
 - N1: weather heal stays 1/3 in rain, sandstorm and snow; the comment now says so (95243183aa).
 - N2: Solar Beam is halved in a sandstorm too (5171997868; the AI's damage reads the same table).
@@ -161,6 +161,12 @@ None open. Decided 2026-12-25 (the user's answers), all done:
 - N13: Metronome can't call King's Shield (43511ef390).
 - Run Away (the user's note): it frees a bound or Mean Looked mon when fleeing (both sides) and in the AI's switch checks
   (`IsEnemyTrapped`, the sim's player-switch check) (63d6ca928e). The Run Away list is empty today.
+- N14: Magic Guard doesn't stop recoil from recoil moves (Double-Edge, Sky Attack, Struggle): `BattleCommand_Recoil`
+  has no check, while Life Orb, Rocky Helmet, poison, burn, Leech Seed, Curse, sandstorm, binds and Stealth Rock all skip it
+  (`test_magic_guard_takes_no_indirect_damage`, `test_magic_guard_against_hit_side_damage`). Its list calls it "immune to
+  residual damage"; the official games block recoil too (not Struggle's). Recommendation: block recoil moves' recoil (and the
+  AI's copy), keep Struggle's.
+
 ## Skipped combinations
 
 - Damage factors: one attacker per category against Snorlax, the highest roll; Sniper, type-boosting items and the

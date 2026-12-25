@@ -288,7 +288,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 - **Multi-hit moves:** its own 2-5 hit moves (Rock Blast, Fury Strikes) count as 2 hits, yours as 3; two-hit moves (Iron Dukes, Twineedle) as 2 for both.
 - **Trapping moves** (Wrap, Fire Spin, Whirlpool, Sand Tomb): the trapped Pokémon loses 1/8 of its max HP at the end of each turn, for 2 turns when it traps you (the shortest trap) and 5 when you trap it (the longest; Grip Claw 7). Not through a Substitute or with Magic Guard. Traps already in place count too.
 - **Substitutes** already up, on either side, take hits until those add up to their HP (at most 3; not against Infiltrator).
-- **Life Orb** costs its holder 1/10 of its max HP after each hit it deals (in this game, even with Magic Guard), which can knock it out. Its 1.3x boost is in the damage already.
+- **Life Orb** costs its holder 1/10 of its max HP after each hit it deals (not with Magic Guard), which can knock it out. Its 1.3x boost is in the damage already.
 - **Toxic Orb and Flame Orb:** at the end of a turn, a holder with no status gets bad poison or a burn (not Poison or Steel types or Immunity for the Toxic Orb, not Fire types for the Flame Orb, not Serenity or Leaf Guard in the sun). The poison or burn damage follows; Poison Heal heals instead. A burn halves a physical attacker's hits (not with Resilience), and **Guts** makes them 1.5x with either Orb.
 - **Recoil moves** (Double-Edge, Flare Blitz, Wild Charge, Wood Hammer...) cost their user 1/3 of the damage they deal, which can knock it out (not with Rock Head).
 - **Aegislash** leaves Defense Mode with its first attack: its Defense and Sp. Def drop by 2, so hits on it get stronger for the rest of the fight.

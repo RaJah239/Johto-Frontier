@@ -1485,3 +1485,56 @@ def test_attract(lab, side, case, user_dvs, target_dvs, oblivious, falls):
     g.write(("wCurPlayerMove", "wCurEnemyMove")[side], [MOVES["ATTRACT"]])
     lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
     assert bool(g.read_raw(f"w{them}SubStatus1")[0] & bit("SUBSTATUS_IN_LOVE")) == falls
+
+
+MAGIC_GUARD_CASES = {  # fields as for the player's mon (mirrored for the foe), the routine, the holder's item
+    "poison": (dict(status="PSN"), "ResidualDamage", None),
+    "burn": (dict(status="BRN"), "ResidualDamage", None),
+    "Leech Seed": (dict(wPlayerSubStatus4=bit("SUBSTATUS_LEECH_SEED")), "ResidualDamage", None),
+    "Curse": (dict(wPlayerSubStatus1=bit("SUBSTATUS_CURSE")), "ResidualDamage", None),
+    "sandstorm": (dict(wBattleWeather="WEATHER_SANDSTORM", wWeatherCount=4), "HandleWeather", None),
+    "Stealth Rock": (dict(wPlayerScreens=bit("SCREENS_STEALTH_ROCK")), "SpikesDamage", None),
+}
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("guard", [False, True])
+@pytest.mark.parametrize("case", MAGIC_GUARD_CASES)
+def test_magic_guard_takes_no_indirect_damage(lab, side, guard, case):
+    """Magic Guard ('immune to residual damage', magic_guard_mons.asm): no poison, burn, Leech Seed, Curse,
+    sandstorm or Stealth Rock damage; without it, each hurts."""
+    fields, routine, item = MAGIC_GUARD_CASES[case]
+    lab.silence()
+    status = fields.get("status")
+    from battle_lab import battle_const
+    fields = {"wBattleWeather": 0, **{k: battle_const(v) if isinstance(v, str) else v for k, v in fields.items() if k != "status"}}
+    holder, other = mon("SNORLAX", "TACKLE", item=item, status=status, hp=0.8), mon("MACHAMP", "TACKLE")
+    if guard:
+        lab.ability("MagicGuardPokemon", "SNORLAX")
+    teams = ([holder], [other]) if side == PLAYER else ([other], [holder])
+    lab.setup(*teams, **(fields if side == PLAYER else mirror(fields)))
+    if guard:
+        lab.ability("MagicGuardPokemon", "SNORLAX")
+    name = ("wBattleMon", "wEnemyMon")[side]
+    before = lab.word(f"{name}HP")
+    lab.run(routine, turn=side, limit=60000)
+    assert (lab.word(f"{name}HP") < before) == (not guard), (before, lab.word(f"{name}HP"))
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("guard", [False, True])
+@pytest.mark.parametrize("case, move, item, foe_item", [
+    ("Life Orb", "TACKLE", "LIFE_ORB", None), ("Rocky Helmet", "TACKLE", None, "ROCKY_HELMET"),
+    ("recoil move", "DOUBLE_EDGE", None, None)])
+def test_magic_guard_against_hit_side_damage(lab, side, guard, case, move, item, foe_item):
+    """The attacker's own cost of a hit: Life Orb's 1/10 and Rocky Helmet skip Magic Guard (their code comments);
+    a recoil move (Double-Edge) hurts it either way (Magic Guard is 'immune to residual damage'; see N14)."""
+    lab.silence()
+    if guard:
+        lab.ability("MagicGuardPokemon", "SNORLAX")
+    name = ("wBattleMon", "wEnemyMon")[side]
+    attacker = mon("SNORLAX", move, item=item, hp=0.8)
+    hit(lab, attacker, mon("MACHAMP", "TACKLE", item=foe_item), side, HIGHEST_ROLL, 0)
+    after, full = lab.word(f"{name}HP"), lab.word(f"{name}MaxHP")
+    hurt = after < int(full * 0.8) - 1
+    assert hurt == (case == "recoil move" or not guard), (after, full)
