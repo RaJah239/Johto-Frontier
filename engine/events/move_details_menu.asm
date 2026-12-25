@@ -93,7 +93,7 @@ MoveDetailsMenu_Run:
 	cp D_RIGHT
 	jr z, .page_down
 	cp D_LEFT
-	jr z, .page_up
+	jmp z, .page_up
 	cp B_BUTTON
 	jr z, .carry
 	ld a, [wMenuJoypad]
@@ -107,6 +107,7 @@ MoveDetailsMenu_Run:
 	ld [wPutativeTMHMMove], a
 	and a
 	push af
+	call .BlankIfReplacing
 	farcall PartyMoveIcons_Close
 	pop af
 	ret
@@ -148,6 +149,7 @@ MoveDetailsMenu_Run:
 .carry
 	scf
 	push af
+	call .BlankIfReplacing
 	farcall PartyMoveIcons_Close
 	pop af
 	ret
@@ -196,6 +198,15 @@ MoveDetailsMenu_Run:
 	ld a, [wMenuScrollPositionHigh]
 	ld h, a
 	ret
+
+.BlankIfReplacing:
+; The replace screen hands back to a battle or party screen rebuilt from
+; scratch: go white first, so its icons and tilemap are not seen clearing.
+	ld a, [wMenuDataFlags]
+	cp SCROLLINGMENU_ENABLE_FUNCTION3 ; MoveDetailsMenuReplaceData's flags alone
+	ret nz
+	call ClearPalettes
+	jmp DelayFrame ; white is applied at VBlank
 
 MoveDetailsMenuPartyMonHeader:
 	db MENU_BACKUP_TILES

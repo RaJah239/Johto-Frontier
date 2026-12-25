@@ -249,7 +249,8 @@ ChooseMoveToForget:
 	farcall _LoadBattleFontsHPBar
 	farcall ReloadBattleStatusIconTiles
 	call UpdateSprites
-	call SafeLoadTempTilemapToTilemap
+	call LoadTempTilemapToTilemap
+	call WaitBGMap ; both halves drawn while still white
 	farjp FinishBattleAnim ; battle colours, then a frame
 
 .overworld

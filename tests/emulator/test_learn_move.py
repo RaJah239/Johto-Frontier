@@ -49,6 +49,29 @@ def ask_stop_learning(game):
     game.tick(30)
 
 
+def record_palettes_at_close(game):
+    """At PartyMoveIcons_Close: (BG palettes all white, palette update applied)."""
+    seen = []
+
+    def check(_):
+        white = set(game.read_raw("wBGPals2", 8 * 8)) == {0xFF}
+        update = game.gb.memory[game.symbol("hCGBPalUpdate")[1]]  # HRAM has no bank
+        seen.append((white, update == 0))
+    game.gb.hook_register(*game.symbol("PartyMoveIcons_Close"), check, None)
+    return seen
+
+
+@pytest.mark.parametrize("button", ("a", "b"))  # forget Tackle, or back out
+def test_move_screen_goes_white_before_its_icons_clear(town_state, button):
+    with Game() as game:
+        game.load_state(town_state)
+        reach_trying_to_learn(game)
+        open_move_screen(game)
+        seen = record_palettes_at_close(game)
+        game.until(lambda: seen, limit=300, button=button, step=8)
+        assert seen == [(True, True)]
+
+
 def test_trying_to_learn_text_opens_the_move_screen_without_a_yes_no(town_state):
     with Game() as game:
         game.load_state(town_state)
