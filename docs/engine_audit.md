@@ -68,6 +68,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Disable: the target's last move, a slot and count; it can't use it. Spite: -5 PP | `disable.asm`, `spite.asm` | fail if the target doesn't know the move | descriptions | fixed E15, E16 |
 | King's Shield: Protect, +2 Def and Sp.Def; fails if repeated | `kingsshield.asm` | no boost when it fails | description | correct (`test_kings_shield`) |
 | Heal Bell cures the user's whole party, not the foe; Rollout doubles each hit in a row; Sketch copies the foe's last move into its slot, in battle and in the party | `move_effects` | | descriptions | correct (`test_heal_bell_cures_the_whole_party`, `test_rollout_doubles_each_hit`, `test_sketch_copies_the_foes_last_move`) |
+| Type Sync (Espeon, Flareon, Jolteon, Porygon-Z, Vaporeon): STAB 2x, not 1.5x | `BattleCommand_Stab` | | list comment | correct (`test_type_sync_stab`) |
+| Iron Fist (Metagross): +20% on `PunchingMoves` only | `HandleIronFist` | | list comment | correct (`test_iron_fist`); DynamicPunch: N12 |
 | Attract | `attract.asm` | opposite genders (by DVs), not Oblivious | description | read, no finding; untested (genders come from DVs the lab doesn't set) |
 | Choice Band / Specs 1.5x, physical / special only | `DamageCalc` | as said | comment (`core2.asm:861`) | correct |
 | Muscle Band / Wise Glasses 1.1x, physical / special only | `DamageCalc` | as said | comment | correct |
@@ -136,6 +138,8 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
   inverse chart is exactly the normal one flipped (and add a test comparing the two matrices).
 - N11: Grip Claw's description says trapping moves "last 7 turns"; it sets a count of 7, which by the count Wrap's "2-5 turns"
   uses (E4) is 6 hurting turns, freed on the 7th. Recommendation: set 8 if 7 hurting turns are meant, else say "6 turns".
+- N12: Iron Fist's `PunchingMoves` (`boosting_abilities.asm`) leaves out DynamicPunch, though its name and the official games call it a punch.
+  Recommendation: add it (unless its sure confusion is meant to stay unboosted).
 - N9: trainers' automatic EVs (`read_trainer_party.asm` `.auto_evs`) go by the highest level among the mons read so far,
   so they depend on the party's order: listed weakest first, each mon gets EVs for its own level; listed ace first,
   all get the ace's. Recommendation: use the whole party's highest level (or each mon's own), whichever is meant.

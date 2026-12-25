@@ -751,3 +751,26 @@ def test_sketch_copies_the_foes_last_move(lab, side):
     tpunch = lab.game.read_raw(("wEnemyMonMoves", "wBattleMonMoves")[side])[0]
     assert lab.game.read_raw(battle)[0] == tpunch
     assert lab.game.read_raw(party)[0] == tpunch
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("species, stab", [("JOLTEON", 2.0), ("RAICHU", 1.5)])
+def test_type_sync_stab(lab, side, species, stab):
+    """Type Sync: STAB 2x instead of 1.5x (its list's comment). Thunderbolt against Flamethrower (same power,
+    both neutral on Snorlax)."""
+    lab.silence()
+    other = side_hit(lab, mon(species, "FLAMETHROWER"), mon("SNORLAX"), side)
+    own = side_hit(lab, mon(species, "THUNDERBOLT"), mon("SNORLAX"), side)
+    assert other > 10 and close(own, other, stab), (other, own)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move, factor", [("MEGA_PUNCH", 1.2), ("THUNDERPUNCH", 1.2), ("TACKLE", 1.0)])
+def test_iron_fist(lab, side, move, factor):
+    """Iron Fist (Metagross): +20% on PunchingMoves only (its list's comment): against the same hit
+    with HandleIronFist turned off."""
+    lab.silence()
+    got = side_hit(lab, mon("METAGROSS", move), mon("SNORLAX"), side)
+    lab.patch("HandleIronFist", bytes((0xC9,)))
+    base = side_hit(lab, mon("METAGROSS", move), mon("SNORLAX"), side)
+    assert base > 10 and close(got, base, factor), (base, got)
