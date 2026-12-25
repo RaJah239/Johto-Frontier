@@ -271,6 +271,25 @@ HandleMapDefaultWeather:
 	jr nz, .indoor_done
 	ld hl, wWeatherChain
 	set 0, [hl]
+; every floor of Ice Path is misty
+	assert GROUP_ICE_PATH_B1F == GROUP_ICE_PATH_1F && \
+		GROUP_ICE_PATH_B2F_MAHOGANY_SIDE == GROUP_ICE_PATH_1F && \
+		GROUP_ICE_PATH_B2F_BLACKTHORN_SIDE == GROUP_ICE_PATH_1F && \
+		GROUP_ICE_PATH_B3F == GROUP_ICE_PATH_1F
+	assert MAP_ICE_PATH_B1F == MAP_ICE_PATH_1F + 1 && \
+		MAP_ICE_PATH_B2F_MAHOGANY_SIDE == MAP_ICE_PATH_1F + 2 && \
+		MAP_ICE_PATH_B2F_BLACKTHORN_SIDE == MAP_ICE_PATH_1F + 3 && \
+		MAP_ICE_PATH_B3F == MAP_ICE_PATH_1F + 4
+	ld a, [wMapGroup]
+	cp GROUP_ICE_PATH_1F
+	jr nz, .no_cave_weather
+	ld a, [wMapNumber]
+	sub MAP_ICE_PATH_1F
+	cp MAP_ICE_PATH_B3F - MAP_ICE_PATH_1F + 1
+	ld a, WEATHER_MIST
+	jr c, .indoor_done
+.no_cave_weather
+	xor a ; WEATHER_NONE
 .indoor_done
 	jmp .done_weather
 

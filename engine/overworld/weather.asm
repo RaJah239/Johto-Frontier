@@ -1,4 +1,4 @@
-; Overworld rain, snow, sandstorm and cherry blossom particles
+; Overworld rain, snow, sandstorm, cherry blossom and mist particles
 ; Weather uses free OAM entries from the end so map objects keep priority.
 
 UpdateOverworldWeatherFrame::
@@ -138,6 +138,7 @@ DoOverworldWeather::
 	dw DoOverworldSnow
 	dw DoOverworldSandstorm
 	dw DoOverworldCherryBlossoms
+	dw DoOverworldMist
 	assert_table_length NUM_OVERWORLD_WEATHER_TYPES
 
 .FallOnly:
@@ -147,6 +148,7 @@ DoOverworldWeather::
 	dw DoSnowFall
 	dw DoSandFall
 	dw DoCherryBlossomFall
+	dw DoMistDrift
 	assert_table_length NUM_OVERWORLD_WEATHER_TYPES
 
 GetActiveOverworldWeather:
@@ -171,6 +173,8 @@ GetOverworldWeatherType::
 TranslateFieldWeatherToOverworld:
 	cp WEATHER_CHERRY_BLOSSOMS
 	jr z, .blossoms
+	cp WEATHER_MIST
+	jr z, .mist
 	cp WEATHER_SNOW + 1
 	jr nc, .none
 	push hl
@@ -193,6 +197,11 @@ TranslateFieldWeatherToOverworld:
 	and a ; nz
 	ret
 
+.mist
+	ld a, OVERWORLD_WEATHER_MIST
+	and a ; nz
+	ret
+
 .FieldWeatherTypes:
 	table_width 1
 	db OVERWORLD_WEATHER_NONE      ; WEATHER_NONE
@@ -212,6 +221,8 @@ GetWeatherTint::
 	bit OW_WEATHER_OFF_F, a
 	jr nz, .none
 	ld a, [wFieldWeather]
+	cp WEATHER_MIST
+	jr z, .mist
 	cp WEATHER_SNOW + 1
 	jr nc, .none
 	push hl
@@ -227,6 +238,10 @@ GetWeatherTint::
 	ret
 .none
 	xor a
+	ret
+.mist
+	ld a, WEATHER_TINT_MIST
+	and a ; nz
 	ret
 
 .FieldWeatherTints:
@@ -488,6 +503,7 @@ WeatherGraphics:
 	weather_gfx SnowGFX, 1
 	weather_gfx SandGFX, 1
 	weather_gfx CherryBlossomGFX, 1
+	weather_gfx MistGFX, 1
 	assert_table_length NUM_OVERWORLD_WEATHER_TYPES - 1
 
 GetWeatherObjectPalettePointer:
@@ -630,6 +646,11 @@ WeatherObjectPalettes:
 	RGB 27, 31, 27, 31, 19, 10, 31, 10, 11, 00, 00, 00 ; day
 	RGB 15, 14, 24, 16, 09, 09, 17, 07, 08, 00, 00, 00 ; nite
 	RGB 31, 21, 14, 31, 19, 10, 31, 10, 11, 00, 00, 00 ; eve
+; mist (pale white wisps)
+	RGB 28, 31, 16, 31, 31, 31, 26, 27, 29, 00, 00, 00 ; morn
+	RGB 27, 31, 27, 31, 31, 31, 26, 27, 29, 00, 00, 00 ; day
+	RGB 15, 14, 24, 22, 22, 27, 17, 17, 22, 00, 00, 00 ; nite
+	RGB 31, 21, 14, 31, 29, 28, 25, 23, 23, 00, 00, 00 ; eve
 	assert_table_length (NUM_OVERWORLD_WEATHER_TYPES - 1) * NUM_DAYTIMES
 
 ; OAM helpers
@@ -1076,6 +1097,79 @@ SpawnCherryBlossom:
 	inc l
 .finish
 	ld a, CHERRYLEAF_TILE
+	jmp SetWeatherParticle
+
+; Mist (Ice Path). Wisps appear anywhere on screen, drift slowly left with
+; the world and fade out at random (about 4 on screen).
+
+DoOverworldMist:
+	call ScanForEmptyOAM
+	call nc, SpawnMistWisp
+	; fallthrough
+
+DoMistDrift:
+	ld hl, .Update
+	jmp ForEachWeatherSprite
+
+.Update:
+	; Fade out at random (after about 128 ticks).
+	call WeatherRandom
+	cp 2
+	jmp c, Despawn
+
+	; y moves only with the camera
+	call GetPlayerStepY
+	add a
+	ld c, a
+	ld a, [de]
+	sub c
+	cp OAM_YCOORD_HIDDEN
+	jmp nc, Despawn
+	and a
+	jmp z, Despawn
+	ld [de], a
+
+	; x: 1 pixel left every 2 ticks (every 4 for every other slot), minus the camera
+	ld a, [wPlayerStepVectorX]
+	add a
+	ld c, a
+	call IsEvenSpriteIndex
+	add a
+	inc a ; 1 or 3
+	ld b, a
+	ld a, [wOverworldWeatherTimer]
+	rrca ; the weather runs every other frame: ticks count from bit 1
+	and b
+	cp b
+	jr nz, .no_drift
+	inc c
+.no_drift
+	ld h, d
+	ld l, e
+	inc l
+	ld a, [hl]
+	sub c ; c is negative while walking left, so ignore the carry
+	jmp z, Despawn ; reached the left edge
+	cp SCREEN_WIDTH_PX + 2 * TILE_WIDTH
+	jmp nc, Despawn ; off the right edge, or wrapped past the left edge
+	ld [hl], a
+	ret
+
+SpawnMistWisp:
+; hl = free OAM entry
+	; 3% chance to spawn.
+	call WeatherRandom
+	cp 3 percent
+	ret nc
+	ld a, SCREEN_HEIGHT_PX
+	call WeatherRandomRange
+	add 2 * TILE_WIDTH
+	ld [hli], a ; y
+	ld a, SCREEN_WIDTH_PX
+	call WeatherRandomRange
+	add TILE_WIDTH
+	ld [hli], a ; x
+	ld a, MIST_TILE
 	jmp SetWeatherParticle
 
 ; Sandstorm
@@ -2160,8 +2254,11 @@ SandGFXEnd:
 CherryBlossomGFX: INCBIN "gfx/overworld/cherry_blossom.2bpp"
 CherryBlossomGFXEnd:
 	assert CherryBlossomGFXEnd - CherryBlossomGFX == 1 tiles
+MistGFX: INCBIN "gfx/overworld/mist.2bpp"
+MistGFXEnd:
+	assert MistGFXEnd - MistGFX == 1 tiles
 
-	assert BANK(RainGFX) == BANK(SnowGFX) && BANK(RainGFX) == BANK(SandGFX) && BANK(RainGFX) == BANK(CherryBlossomGFX)
+	assert BANK(RainGFX) == BANK(SnowGFX) && BANK(RainGFX) == BANK(SandGFX) && BANK(RainGFX) == BANK(CherryBlossomGFX) && BANK(RainGFX) == BANK(MistGFX)
 
 ; 128-byte aligned rows let ApplyWeatherTint index them without carries. It
 ; reads them from its own bank (the "Overworld Weather" section, bank $7B in
@@ -2190,6 +2287,11 @@ WeatherTintTables:
 	weather_tint 16, 2, 16, 2, 16, 2 ; day
 	weather_tint 16, 1, 16, 1, 16, 1 ; nite
 	weather_tint 16, 2, 16, 1, 16, 0 ; eve
+; mist (pale, lower contrast)
+	weather_tint 11, 7, 11, 7, 11, 8 ; morn
+	weather_tint 11, 7, 11, 7, 11, 8 ; day
+	weather_tint 10, 3, 10, 3, 10, 4 ; nite
+	weather_tint 11, 6, 11, 6, 11, 6 ; eve
 	assert_table_length (NUM_WEATHER_TINTS - 1) * NUM_DAYTIMES
 
 	assert BANK(WeatherTintTables) == BANK(ApplyWeatherTint), \
