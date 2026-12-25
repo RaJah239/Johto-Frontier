@@ -4484,8 +4484,8 @@ PrintPlayerHUD:
 	ld [hl], a
 
 .not_shiny
-	; place floaticon
-	ld a, [wCurSpecies]
+	; place floaticon (the species abilities come from: Transform's copy)
+	ld a, [wBattleMonSpecies]
 	ld hl, LevitatePokemon
 	call IsInAbilityList
 	jr nc, .skip_floaticon
@@ -4605,8 +4605,8 @@ DrawEnemyHUD:
 	ld [wTempMonLevel], a
 	call _PrintCondensedLevel
 
-	; place floaticon
-	ld a, [wCurSpecies]
+	; place floaticon (the species abilities come from: Transform's copy)
+	ld a, [wEnemyMonSpecies]
 	ld hl, LevitatePokemon
 	call IsInAbilityList
 	jr nc, .skip_floaticon

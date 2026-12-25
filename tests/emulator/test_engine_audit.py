@@ -1437,3 +1437,26 @@ def test_hud_hides_a_weather_shard_about_to_be_used(lab, side, item, pending, ic
     x, y = (10, 8) if side == PLAYER else (1, 1)
     tile = lab.game.read_raw("wTilemap", 20 * 18)[y * 20 + x]
     assert (tile == 0x70) == icon, hex(tile)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("into", ["levitating", "grounded"])
+def test_hud_float_icon_follows_transform(lab, side, into):
+    """The HUD's float icon (Levitate) follows the species the engine reads abilities from: a mon that Transforms
+    into a Levitate mon floats (GetCurrentMon: the copied species), so its HUD shows the icon; one that Transforms
+    out of Levitate doesn't (E26)."""
+    lab.silence()
+    g = lab.game
+    user, target = ("DITTO", "GENGAR") if into == "levitating" else ("GENGAR", "DITTO")
+    teams = ([mon(user, "TRANSFORM")], [mon(target, "TACKLE")])
+    lab.setup(*(teams if side == PLAYER else teams[::-1]))
+    lab.ability("LevitatePokemon", "GENGAR")
+    us = ("Player", "Enemy")[side]
+    g.write_raw(f"w{us}SubStatus4", bytes([bit("SUBSTATUS_X_ACCURACY")]))
+    from harness import MOVES
+    g.write(("wCurPlayerMove", "wCurEnemyMove")[side], [MOVES["TRANSFORM"]])
+    lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
+    lab.run("DrawPlayerHUD" if side == PLAYER else "DrawEnemyHUD", limit=200000)
+    x, y = (18, 8) if side == PLAYER else (9, 1)
+    tile = g.read_raw("wTilemap", 20 * 18)[y * 20 + x]
+    assert (tile == 0x72) == (into == "levitating"), hex(tile)
