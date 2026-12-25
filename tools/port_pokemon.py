@@ -314,11 +314,12 @@ def main():
     cries = (repo / "data/pokemon/cries.asm").read_text(encoding="utf-8")
     m = re.search(rf"^\s*mon_cry\s+(\w+),\s*([^,]+),\s*([^;\n]+?)\s*;\s*{src.upper()}\s*$", cries, re.M)
     cry = spec.get("cry") or [m[1], m[2].strip(), m[3].strip()]
-    if spec.get("icon_pals"):
-        icon_pals = spec["icon_pals"]
-    elif repo_key == "cc":  # no icon palettes there: pick by hue
+    if repo_key == "cc":  # no icon palettes there: pick by hue (null in the spec's icon_pals)
         sdir_ = repo / "gfx/pokemon" / src
-        icon_pals = [icon_pal(read_gbcpal(sdir_ / "front.gbcpal")), icon_pal([rgb5(c) for c in read_pal(sdir_ / "shiny.pal")])]
+        auto = [icon_pal(read_gbcpal(sdir_ / "front.gbcpal")), icon_pal([rgb5(c) for c in read_pal(sdir_ / "shiny.pal")])]
+        icon_pals = [p or a for p, a in zip(spec.get("icon_pals") or [None, None], auto)]
+    elif spec.get("icon_pals"):
+        icon_pals = spec["icon_pals"]
     else:
         pals_file = "menu_icon_pals.asm" if repo_key == "tk" else "menu_icons_pals.asm"
         m = re.search(rf"^\s*icon_pals\s+(\w+),\s*(\w+)\s*;\s*{src.upper()}\s*$",
