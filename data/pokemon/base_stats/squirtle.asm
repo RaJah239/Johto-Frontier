@@ -1,4 +1,4 @@
-	base_species SQUIRTLE ; 229
+	base_species SQUIRTLE ; 230
 
 	db  44,  48,  65,  43,  50,  64 ; 314 BST
 	evs  0,   0,   1,   0,   0,   0

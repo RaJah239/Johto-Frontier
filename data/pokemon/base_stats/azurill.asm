@@ -1,4 +1,4 @@
-	base_species AZURILL ; 63
+	base_species AZURILL ; 64
 
 	db  50,  40,  40,  20,  20,  40 ; 210 BST
 	evs 1, 0, 0, 0, 0, 0

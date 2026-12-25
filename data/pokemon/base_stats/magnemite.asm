@@ -1,4 +1,4 @@
-	base_species MAGNEMITE ; 204
+	base_species MAGNEMITE ; 205
 
 	db  25,  35,  70,  45,  95,  55 ; 325 BST
 	evs  0,   0,   0,   0,   1,   0

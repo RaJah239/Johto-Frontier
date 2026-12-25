@@ -1,4 +1,4 @@
-	base_species CRABOMINABLE ; 260
+	base_species CRABOMINABLE ; 261
 
 	;   hp  atk  def  spd  sat  sdf ; 478 BST
 	db  97, 132,  77,  43,  62,  67

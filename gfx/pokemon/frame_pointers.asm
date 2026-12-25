@@ -62,6 +62,7 @@ FramesPointers:
 	dw MareepFrames
 	dw FlaaffyFrames
 	dw AmpharosFrames
+	dw ManectricFrames
 	dw AzurillFrames
 	dw MarillFrames
 	dw AzumarillFrames

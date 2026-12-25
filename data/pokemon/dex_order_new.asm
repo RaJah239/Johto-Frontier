@@ -64,6 +64,7 @@ NewPokedexOrder:
 	dw MAREEP
 	dw FLAAFFY
 	dw AMPHAROS
+	dw MANECTRIC
 	dw AZURILL
 	dw MARILL
 	dw AZUMARILL

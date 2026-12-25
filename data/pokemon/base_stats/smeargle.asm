@@ -1,4 +1,4 @@
-	base_species SMEARGLE ; 90
+	base_species SMEARGLE ; 91
 
 	db  55,  20,  35,  75,  20,  45
 	evs  0,   0,   0,   1,   0,   0

@@ -1249,3 +1249,7 @@ Follower_heliolisk:: INCBIN "gfx/followers/heliolisk_masked.2bpp.lz"
 SECTION "Follower helioptile", ROMX
 Follower_helioptile:: INCBIN "gfx/followers/helioptile_masked.2bpp.lz"
 
+
+SECTION "Follower manectric", ROMX
+Follower_manectric:: INCBIN "gfx/followers/manectric_masked.2bpp.lz"
+

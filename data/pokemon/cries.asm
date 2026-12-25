@@ -68,6 +68,7 @@ PokemonCries::
 	mon_cry CRY_MAREEP,       34,  216 ; MAREEP
 	mon_cry CRY_MAREEP,        -7,   384 ; FLAAFFY
 	mon_cry CRY_AMPHAROS,    -124,   232 ; AMPHAROS
+	mon_cry CRY_MANECTRIC,  $f27,  $080 ; MANECTRIC
 	mon_cry CRY_AZURILL,  $000,  $0ff ; AZURILL
 	mon_cry CRY_MARILL,       283,   288 ; MARILL
 	mon_cry CRY_MARILL,       182,   384 ; AZUMARILL

@@ -1,4 +1,4 @@
-	base_species GLIGAR ; 107
+	base_species GLIGAR ; 108
 
 	db  65,  75, 105,  85,  35,  65 ; 430 BST
 	evs  1,   1,   2,   1,   0,   1

@@ -1,4 +1,4 @@
-	base_species MARILL ; 64
+	base_species MARILL ; 65
 
 	db  70,  30,  50,  40,  20,  55 ; 265 BST
 	evs  1,   0,   0,   0,   0,   0

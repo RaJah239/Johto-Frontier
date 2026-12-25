@@ -1,4 +1,4 @@
-	base_species COTTONEE ; 91
+	base_species COTTONEE ; 92
 
 	;   hp  atk  def  spd  sat  sdf ; 280 BST
 	db  40,  27,  60,  66,  37,  50

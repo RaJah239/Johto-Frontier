@@ -1,4 +1,4 @@
-	base_species TAUROS ; 188
+	base_species TAUROS ; 189
 
 	db  75, 120,  95, 110,  30,  70 ; 500 BST
 	evs  1,   3,   2,   2,   0,   1

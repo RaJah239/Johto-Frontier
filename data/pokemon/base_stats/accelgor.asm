@@ -1,4 +1,4 @@
-	base_species ACCELGOR ; 148
+	base_species ACCELGOR ; 149
 
 	db  80,  70,  40, 145, 100,  60 ; 495 BST
 	evs 0, 0, 0, 2, 0, 0

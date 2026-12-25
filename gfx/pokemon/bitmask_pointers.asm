@@ -62,6 +62,7 @@ BitmasksPointers:
 	dw MareepBitmasks
 	dw FlaaffyBitmasks
 	dw AmpharosBitmasks
+	dw ManectricBitmasks
 	dw AzurillBitmasks
 	dw MarillBitmasks
 	dw AzumarillBitmasks

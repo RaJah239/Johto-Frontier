@@ -198,6 +198,7 @@ AlphabeticalPokedexOrder:
 	dw MAGNETON
 	dw MAGNEZONE
 	dw MAMOSWINE
+	dw MANECTRIC
 	dw MANKEY
 	dw MAREANIE
 	dw MAREEP

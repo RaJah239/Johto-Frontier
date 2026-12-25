@@ -62,6 +62,7 @@ FollowerGraphics:
 	dba Follower_mareep
 	dba Follower_flaaffy
 	dba Follower_ampharos
+	dba Follower_manectric
 	dba Follower_azurill
 	dba Follower_marill
 	dba Follower_azumarill

@@ -2225,3 +2225,18 @@ HelioptileEvosAttacks:
 	learnset 40, LIGHT_SCREEN
 	learnset 45, THUNDERBOLT
 	db 0 ; no more level-up moves
+
+ManectricEvosAttacks:
+	db 0 ; no more evolutions
+	learnset 1, FIRE_FANG
+	learnset 1, TACKLE
+	learnset 1, THUNDER_WAVE
+	learnset 1, LEER
+	learnset 1, HOWL
+	learnset 10, QUICK_ATTACK
+	learnset 20, BITE
+	learnset 24, THUNDER_FANG
+	learnset 30, ROAR
+	learnset 36, DISCHARGE
+	learnset 50, THUNDER
+	db 0 ; no more level-up moves

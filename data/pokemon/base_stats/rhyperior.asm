@@ -1,4 +1,4 @@
-	base_species RHYPERIOR ; 84
+	base_species RHYPERIOR ; 85
 
 	;   hp  atk  def  spd  sat  sdf ; 535 BST
 	db 115, 140, 130,  40,  55,  55

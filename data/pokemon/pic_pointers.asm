@@ -134,6 +134,8 @@ PokemonPicPointers::
  	dba FlaaffyBackpic
  	dba AmpharosFrontpic
  	dba AmpharosBackpic
+	dba ManectricFrontpic
+	dba ManectricBackpic
 	dba AzurillFrontpic
 	dba AzurillBackpic
  	dba MarillFrontpic

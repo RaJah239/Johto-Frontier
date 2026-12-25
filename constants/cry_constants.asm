@@ -89,4 +89,5 @@
 	const CRY_SHELMET
 	const CRY_AZURILL
 	const CRY_HELIOLISK
+	const CRY_MANECTRIC
 DEF NUM_CRIES EQU const_value

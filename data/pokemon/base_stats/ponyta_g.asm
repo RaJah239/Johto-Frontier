@@ -1,4 +1,4 @@
-	base_species PONYTA_G ; 123
+	base_species PONYTA_G ; 124
 
 	db  50,  85,  55,  90,  65,  65 ; 410 BST
 	evs 0, 0, 0, 1, 0, 0

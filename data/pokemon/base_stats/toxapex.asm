@@ -1,4 +1,4 @@
-	base_species TOXAPEX ; 215
+	base_species TOXAPEX ; 216
 
 	db  50,  63, 152,  35,  53, 142 ; 495 BST
 	evs 0, 0, 2, 0, 0, 0

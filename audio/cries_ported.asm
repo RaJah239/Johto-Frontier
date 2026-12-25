@@ -1630,3 +1630,39 @@ Cry_Heliolisk_Ch8:
 	noise_note 15, 9, 4, $68
 	noise_note 3, 9, 6, $64
 	sound_ret
+
+Cry_Manectric:
+	channel_count 3
+	channel 5, Cry_Manectric_Ch5
+	channel 6, Cry_Manectric_Ch6
+	channel 8, Cry_Manectric_Ch8
+
+Cry_Manectric_Ch5:
+	duty_cycle_pattern 3, 3, 0, 0
+	square_note 15, 14, 0, $0780
+	square_note 15, 15, 0, $0784
+	square_note 15, 12, 3, $05e0
+	square_note 15, 12, 4, $0600
+	square_note 10, 6, 12, $0780
+	square_note 8, 7, 1, $0784
+	sound_ret
+
+Cry_Manectric_Ch6:
+	duty_cycle_pattern 0, 0, 1, 1
+	square_note 15, 10, 0, $0741
+	square_note 15, 11, 0, $0743
+	square_note 15, 9, 3, $05b1
+	square_note 15, 9, 4, $05c1
+	square_note 10, 4, 12, $0741
+	square_note 8, 3, 1, $0746
+	sound_ret
+
+Cry_Manectric_Ch8:
+	noise_note 2, 15, 2, $4c
+	noise_note 6, 14, 0, $3a
+	noise_note 15, 13, 0, $3a
+	noise_note 8, 13, 0, $2c
+	noise_note 6, 14, 6, $4c
+	noise_note 12, 7, 13, $4c
+	noise_note 15, 13, 3, $4c
+	sound_ret

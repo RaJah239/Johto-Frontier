@@ -1,4 +1,4 @@
-	base_species BOLDORE ; 227
+	base_species BOLDORE ; 228
 
 	db  70, 105, 105,  20,  50,  40 ; 390 BST
 	evs 0, 1, 1, 0, 0, 0
