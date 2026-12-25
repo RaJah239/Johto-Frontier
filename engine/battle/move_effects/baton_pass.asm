@@ -46,7 +46,7 @@ BattleCommand_BatonPass:
 	jmp z, FailedBatonPass
 
 	call CheckAnyOtherAliveEnemyMons
-	jr z, FailedBatonPass
+	jmp z, FailedBatonPass
 
 	call UpdateEnemyMonInParty
 	call AnimateCurrentMove
@@ -63,6 +63,10 @@ BattleCommand_BatonPass:
 	call CallBattleCore
 	xor a
 	ld [wAIBatonPass], a
+	; what the player's PassedBattleMonStatus doesn't pass either
+	ld [wEnemyMinimized], a
+	ld [wEnemyProtectCount], a
+	ld [wEnemyTurnsTaken], a
 	ld hl, ResetBattleParticipants
 	call CallBattleCore
 	ld a, TRUE

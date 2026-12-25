@@ -964,3 +964,47 @@ def test_switch_in_resets_the_same_for_both_sides(lab, side):
     assert {n: lab.game.read_raw(n)[0] for n in names} == dict.fromkeys(names, 0)
     assert {n: lab.game.read_raw(n)[0] for n in kept} == dict.fromkeys(kept, 5)
     assert not lab.game.read_raw(f"w{o}SubStatus5")[0] & bit("SUBSTATUS_CANT_RUN")  # (Mean Look ends)
+
+
+BATON_PASS_RESETS = ["w{s}Minimized", "w{s}TurnsTaken", "w{s}ProtectCount", "w{s}DisableCount"]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_baton_pass_recipient_starts_fresh(lab, side):
+    """What Baton Pass doesn't pass, the same for both sides (the player's PassedBattleMonStatus): Minimize,
+    turns taken (Fake Out works on the recipient's first turn), the Protect and Disable counts."""
+    lab.silence()
+    for name in ("SetUpBattlePartyMenu", "ForcePickSwitchMonInBattle", "LoadStandardMenuHeader", "CloseWindow",
+                 "ClearPalettes", "_LoadBattleFontsHPBar", "GetSGBLayout", "SetDefaultBGPAndOBP", "SendOutMonText",
+                 "SendOutPlayerMon", "SlideBattlePicOut", "ShowBattleTextEnemySentOut"):
+        lab.patch(name, b"\xc9")
+    lab.patch("ShowSetEnemyMonAndSendOutAnimation", bytes([0x3E, 1, 0xE0, lab.game.symbol("hBattleTurn")[1] & 0xFF, 0xC9]))
+    s = ("Player", "Enemy")[side]
+    names = [n.format(s=s) for n in BATON_PASS_RESETS]
+    team = [mon("PIKACHU", "BATON_PASS"), mon("SNORLAX", "TACKLE")]
+    lab.setup(*((team, [mon("MACHAMP", "TACKLE")]) if side == PLAYER else ([mon("MACHAMP", "TACKLE")], team)), wCurPartyMon=1)
+    for n in names:
+        lab.game.write_raw(n, b"\x03")
+    lab.run("BattleCommand_BatonPass", turn=side, limit=6000)
+    assert lab.game.read_raw(("wCurBattleMon", "wCurOTMon")[side])[0] == 1
+    assert {n: lab.game.read_raw(n)[0] for n in names} == dict.fromkeys(names, 0)
+
+# Fainting: both mons at once, whichever is checked first
+
+def double_faint(lab, handler):
+    lab.silence()
+    lab.setup([mon("MACHAMP", "TACKLE", status="BRN"), mon("GENGAR", "TACKLE")], [mon("SNORLAX", "TACKLE")],
+              wBattleMode=1, wBattleParticipantsNotFainted=1)
+    for name in ("wBattleMonHP", "wPartyMon1HP", "wEnemyMonHP"):
+        lab.game.write_raw(name, b"\0\0")
+    happy = lab.game.read_raw("wPartyMon1Happiness")[0]
+    lab.run(handler, limit=20000)
+    return lab.game.read_raw("wBattleMonStatus")[0], lab.game.read_raw("wPartyMon1Happiness")[0] < happy
+
+
+def test_a_double_faint_handles_the_players_mon_the_same_either_way(lab):
+    """The player's fainted mon: status cleared, happiness down (UpdateFaintedPlayerMon),
+    whether HandlePlayerMonFaint or HandleEnemyMonFaint (both fainted from one move: recoil, Rocky Helmet...) runs."""
+    player_first = double_faint(lab, "HandlePlayerMonFaint")
+    assert player_first == (0, True)
+    assert double_faint(lab, "HandleEnemyMonFaint") == player_first
