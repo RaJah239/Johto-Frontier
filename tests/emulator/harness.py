@@ -86,6 +86,18 @@ MOVE_FIELDS = {
 WINDOW_STACK_LOG = os.environ.get("JA_WINDOW_STACK_LOG")
 
 
+def move_index_bits(game, moves):
+    """The bits PackMonIndexes packs for move IDs `moves`: each one's index bit 8,
+    at bits 3 to 6 (MON_INDEX_MOVE1_F + slot)."""
+    return sum((game.move_index(m) >> 8 & 1) << 3 + n for n, m in enumerate(moves) if m)
+
+
+def packed_index_high(game, mon):
+    """The byte PackMonIndexes packs for a struct's first 6 bytes of IDs (species,
+    item, moves): the species' index bits 8-10, then the move bits."""
+    return (game.mon_index(mon[0]) >> 8 & 7) | move_index_bits(game, mon[2:6])
+
+
 class LinkCable:
     """A link cable between two Games, each run in its own thread (see link_games).
 

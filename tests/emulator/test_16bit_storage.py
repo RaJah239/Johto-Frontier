@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 import fake_indexes
-from harness import SPECIES, Game
+from harness import SPECIES, Game, move_index_bits, packed_index_high
 from opening import reach_town
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -96,6 +96,8 @@ def test_save_and_reload_party_and_day_care(town):
         game.load_state(town)
         fake_indexes.install(game)
         first, third = give_fake_mons(game)
+        party_high = bytes((packed_index_high(game, game.read_raw("wPartyMon1", 6)), HIGH,
+                            packed_index_high(game, game.read_raw("wPartyMon3", 6))))
         breed = address(game, "wBreedMon1")
         game.gb.memory[1, breed:breed + 6] = fake_mon(game)
         game.write("wDayCareMan", bytes((game.read("wDayCareMan")[0] | 1,)))
@@ -112,7 +114,7 @@ def test_save_and_reload_party_and_day_care(town):
         breed_off = breed - address(game, "wPokemonData")
         for copy in ("sPokemonData", "sBackupPokemonData"):
             assert sram(game, copy, 6, mons + stride) == STORED_MON, copy
-            assert sram(game, copy, 3, high) == bytes((0, HIGH, 0)), copy
+            assert sram(game, copy, 3, high) == party_high, copy
             assert sram(game, copy, 6, breed_off) == STORED_MON, copy
             assert sram(game, copy, 1, breed_high)[0] == HIGH, copy
             assert sram(game, copy, 1, mons)[0] == first, copy
@@ -153,6 +155,7 @@ def box_entry(game, slot):
 
 def test_box_deposit_and_withdraw(game):
     first, third = give_fake_mons(game)
+    egg_moves = move_index_bits(game, game.read_raw("wPartyMon3Moves", 4))
     alt = address(game, "sNewBoxMons1Mon1AltSpecies") - address(game, "sNewBoxMons1Mon1Species")
     assert game.call("SwapStorageBoxSlots", D=0, E=2, B=1, C=1)["A"] == 0
     stored = box_entry(game, 1)
@@ -170,7 +173,7 @@ def test_box_deposit_and_withdraw(game):
     # an Egg keeps its species, with the Egg bit in AltSpecies
     assert game.call("SwapStorageBoxSlots", D=0, E=2, B=1, C=2)["A"] == 0
     stored = box_entry(game, 2)
-    assert stored[0] == third and stored[alt] == 0x80
+    assert stored[0] == third and stored[alt] == 0x80 | egg_moves
     game.call("GetStorageIconMon", B=1, C=2)
     assert game.read("wBufferMonAltSpecies")[0] == EGG
 
@@ -211,11 +214,13 @@ def test_battle_factory_rentals(game):
     mons = address(game, "wPartyMons") - party
     high = address(game, "wPartyMonIndexHigh") - party
     stride = mon_stride(game)
+    party_high = bytes((packed_index_high(game, game.read_raw("wPartyMon1", 6)), HIGH,
+                        packed_index_high(game, game.read_raw("wPartyMon3", 6))))
     for save, copy in (("BattleFactory_SaveTeam", "sBattleFactoryTeam"),
                        ("BattleFactory_SaveOffers", "sBattleFactoryOffers")):
         game.call(save)
         assert sram(game, copy, 6, mons + stride) == STORED_MON, copy
-        assert sram(game, copy, 3, high) == bytes((0, HIGH, 0)), copy
+        assert sram(game, copy, 3, high) == party_high, copy
     assert game.read("wPartyMon2", 6) == fake_mon(game)
 
     game.write("wPartyMon2", bytes(6))

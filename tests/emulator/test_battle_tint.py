@@ -212,7 +212,7 @@ def test_weather_moves_and_weather_end_update_tint(town_state):
     with Game() as game:
         game.load_state(town_state)
         game.write("wPartyMon1Moves",
-                   bytes((RAIN_DANCE, SUNNY_DAY, SANDSTORM_MOVE, SNOW_MOVE)))
+                   [RAIN_DANCE, SUNNY_DAY, SANDSTORM_MOVE, SNOW_MOVE])
         game.write("wPartyMon1PP", b"\x05\x05\x05\x05")
         start_wild_battle(game)
         game.write("wEnemyMonMoves", [GROWL, 0, 0, 0])

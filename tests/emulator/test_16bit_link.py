@@ -10,7 +10,7 @@ fake_indexes maps species index 300 and move index 301 to stand-in IDs.
 import pytest
 
 import fake_indexes
-from harness import SPECIES, Game
+from harness import SPECIES, Game, packed_index_high
 from opening import reach_town
 
 EGG = 0xFE
@@ -63,6 +63,7 @@ def setup_party(game):
 
 def test_pack_and_unpack_link_party(game):
     stride, first = setup_party(game)
+    first_high = packed_index_high(game, game.read_raw("wPartyMon1", 6))  # (mon 3 is a copy)
     party = address(game, "wLinkData") + SERIAL_PREAMBLE_LENGTH + NAME_LENGTH
     header_len = NAME_LENGTH + 1 + PARTY_LENGTH + 1
     # wLinkData shares RAM with other buffers, so hand the copy from call to call
@@ -78,10 +79,10 @@ def test_pack_and_unpack_link_party(game):
     assert data[off:off + 1 + PARTY_LENGTH + 1] == bytes((3, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF))
     mons = off + 1 + PARTY_LENGTH + 1 + 2
     mon = lambda n: data[mons + n * stride:mons + (n + 1) * stride]
-    assert mon(0)[0] == first and mon(0)[STATUS2] == 0
+    assert mon(0)[0] == first and mon(0)[STATUS2] == first_high
     assert mon(1)[:6] == bytes((SPECIES_INDEX & 0xFF, 0, MOVE_INDEX & 0xFF, TACKLE, 0, 0))
     assert mon(1)[STATUS2] == HIGH
-    assert mon(2)[0] == first and mon(2)[STATUS2] == LINK_MON_EGG
+    assert mon(2)[0] == first and mon(2)[STATUS2] == LINK_MON_EGG | first_high
 
     # receive: copy as Gen2ToGen2LinkComms does (Link_CopyOTData drops $fe)
     mons_len = address(game, "wOTPartyDataEnd") - address(game, "wOTPartyMons")

@@ -64,15 +64,27 @@ def sram_outside_the_teams(game):
                  if bank != book or not start <= a < end)
 
 
+def party_field(game, index, name, length):
+    """`length` bytes of party member `index`'s field `name` (as wPartyMon1...)."""
+    stride = game.symbol("wPartyMon2Species")[1] - game.symbol("wPartyMon1Species")[1]
+    start = game.symbol(name)[1] + index * stride
+    return bytes(game.gb.memory[1, start:start + length])
+
+
+def party_high_bits(game, index):
+    """Party member `index`'s word of index bits 8-10, as a record stores it:
+    the species' in bits 0-2, then each move's three bits in turn."""
+    indexes = [game.mon_index(party_field(game, index, "wPartyMon1Species", 1)[0])]
+    indexes += [game.move_index(m) for m in party_field(game, index, "wPartyMon1Moves", 4)]
+    word = sum((value >> 8 & 7) << 3 * n for n, value in enumerate(indexes))
+    return word.to_bytes(2, "little")
+
+
 def party_mon(game, index):
     """species, item, moves, Unown form, DVs of party member `index` (0-based),
     as a record stores them."""
-    stride = game.symbol("wPartyMon2Species")[1] - game.symbol("wPartyMon1Species")[1]
-    base = game.symbol("wPartyMon1Species")[1] + index * stride
-
     def field(name, length):
-        start = base + game.symbol(name)[1] - game.symbol("wPartyMon1Species")[1]
-        return bytes(game.gb.memory[1, start:start + length])
+        return party_field(game, index, name, length)
 
     away = field("wPartyMon1Away", 1)[0] & 0x3E
     hp = (field("wPartyMon1HiddenPowerType", 1)[0] & 0x1F) | ((away & 0x0E) << 4)
@@ -104,7 +116,8 @@ def test_register_keeps_species_item_moves_and_dvs(house_state):
         for index, mon in enumerate(expected):
             start = 12 + index * MON_LENGTH
             assert record[start:start + MON_LENGTH] == mon
-        assert record[12 + 3 * MON_LENGTH:] == bytes(TEAM_LENGTH - 12 - 3 * MON_LENGTH)
+        assert record[12 + 3 * MON_LENGTH:HIGH_BITS] == bytes(HIGH_BITS - 12 - 3 * MON_LENGTH)
+        assert record[HIGH_BITS:] == b"".join(party_high_bits(game, i) for i in range(3)) + bytes(6)
         assert game.read("sCustomTeamCheck") == b"\xc6"
         for slot in range(1, NUM_TEAMS):
             assert team(game, slot) == bytes(TEAM_LENGTH)
@@ -336,7 +349,9 @@ def test_eggs_are_not_registered_and_overwriting_keeps_the_name(house_state):
         call_rom_routine(game, "CustomTeams_WritePartyToSlot")
         record = team(game, 2)
         assert record[0] == 1 and record[1:12] == name
-        assert record[12 + MON_LENGTH:] == bytes(TEAM_LENGTH - 12 - MON_LENGTH)  # stale entries cleared
+        # stale entries cleared
+        assert record[12 + MON_LENGTH:HIGH_BITS] == bytes(HIGH_BITS - 12 - MON_LENGTH)
+        assert record[HIGH_BITS:] == party_high_bits(game, 0) + bytes(10)
         assert game.read("wCustomTeamIndex") == b"\x00"
 
 
@@ -626,9 +641,11 @@ def test_index_high_bits_are_kept_per_slot(house_state):
         for slot in (1, 21, NUM_TEAMS - 1):
             game.write("wCustomTeamSlot", bytes((slot,)))
             call_rom_routine(game, "CustomTeams_WritePartyToSlot")
-        # Every species and move index is below 256 today, so those teams' words are 0.
+        # those teams' words hold the party's index bits 8-10 (some moves are past 255)
+        party = b"".join(party_high_bits(game, i) for i in range(3)) + bytes(6)
+        assert party != bytes(12)
         for slot in range(NUM_TEAMS):
-            expected = bytes(12) if slot in (1, 21, NUM_TEAMS - 1) else b"\xff" * 12
+            expected = party if slot in (1, 21, NUM_TEAMS - 1) else b"\xff" * 12
             assert high_bits(game, slot) == expected, slot
         wipe_check_byte(game)
         call_rom_routine(game, "CustomTeams_Init")
@@ -653,7 +670,8 @@ def test_pack_high_bits_of_a_party_mon(house_state):
         game.load_state(house_state)
         call_rom_routine(game, "CustomTeams_PackHighBits", hl=game.symbol("wPartyMon1")[1])
         rf = game.gb.register_file
-        assert (rf.D << 8 | rf.E, rf.HL) == (0, game.symbol("wPartyMon1")[1])
+        word = int.from_bytes(party_high_bits(game, 0), "little")
+        assert (rf.D << 8 | rf.E, rf.HL) == (word, game.symbol("wPartyMon1")[1])
 
 
 def test_species_high_bits_are_read_per_position(house_state):

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 import fake_indexes
-from harness import NUM_POKEMON, SPECIES, Game
+from harness import NUM_POKEMON, SPECIES, Game, move_index_bits, packed_index_high
 from opening import reach_town
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -69,15 +69,19 @@ def test_day_care_egg_stored_by_index(game):
     assert game.read_species("wPartyMon4Species") == EEVEE
 
     # saved: index 300's low byte, its high bit in wPartyMonIndexHigh; Day-Care mons too
+    # (with each mon's move index bits)
+    party_high = [packed_index_high(game, game.read_raw(f"wPartyMon{n}", 6)) for n in (1, 2, 3)]
+    egg_moves = move_index_bits(game, game.read_raw("wPartyMon4Moves", 4))
+    breed_moves = [move_index_bits(game, game.read_raw(f"wBreedMon{n}Moves", 4)) for n in (1, 2)]
     game.call("SavePokemonData")
     base = address(game, "wPokemonData")
     stride = address(game, "wPartyMon2") - address(game, "wPartyMon1")
     mon4 = address(game, "wPartyMon1") + 3 * stride - base
     high = address(game, "wPartyMonIndexHigh") - base
     assert sram(game, "sPokemonData", 1, mon4)[0] == INDEX & 0xFF
-    assert sram(game, "sPokemonData", 4, high) == bytes((*(s >> 8 for s in party), INDEX >> 8))
+    assert sram(game, "sPokemonData", 4, high) == bytes((*party_high, INDEX >> 8 | egg_moves))
     assert sram(game, "sPokemonData", 1, address(game, "wBreedMon1") - base)[0] == INDEX & 0xFF
-    assert sram(game, "sPokemonData", 2, address(game, "wBreedMonIndexHigh") - base) == bytes((1, DITTO >> 8))
+    assert sram(game, "sPokemonData", 2, address(game, "wBreedMonIndexHigh") - base) == bytes((1 | breed_moves[0], DITTO >> 8 | breed_moves[1]))
     game.write("wPartyMon4Species", b"\x00")
     game.write("wBreedMon1Species", b"\x00")
     game.call("LoadPokemonData")
@@ -92,7 +96,7 @@ def test_day_care_egg_stored_by_index(game):
     alt = address(game, "sNewBoxMons1Mon1AltSpecies") - address(game, "sNewBoxMons1Mon1Species")
     length = address(game, "sNewBoxMons1Mon2Species") - address(game, "sNewBoxMons1Mon1Species")
     stored = sram(game, "sNewBoxMons1Mon1Species", length, (entry - 1) * length)
-    assert stored[0] == INDEX & 0xFF and stored[alt] == 0x80 | INDEX >> 8
+    assert stored[0] == INDEX & 0xFF and stored[alt] == 0x80 | INDEX >> 8 | egg_moves
     assert game.call("SwapStorageBoxSlots", D=1, E=1, B=0, C=0)["A"] == 0
     assert game.read_species("wPartyMon4Species") == EEVEE
     assert game.read_raw("wPartySpecies", 5)[3:] == bytes((EGG, 0xFF))
