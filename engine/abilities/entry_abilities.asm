@@ -182,8 +182,8 @@ RunPendingEntryItems::
 	jmp RunPendingEntrySides
 
 RunEntryItems:
-; Side a's mon just came in: use its weather shard
-; (engine/battle/turn_end_effects.asm).
+; Side a's mon just came in: use its weather shard, then its Haste Herb if
+; it came in at 1/3 of its max HP or less (engine/battle/turn_end_effects.asm).
 	ldh [hBattleTurn], a
 	xor a
 	ld [wFailedMessage], a
@@ -191,7 +191,8 @@ RunEntryItems:
 	ld [wAttackMissed], a
 	farcall UseHeldWeatherShard
 	call SnowCloakCheck
-	; Unburden, if it used its shard
+	farcall UseHeldHasteHerb
+	; Unburden, if it used its shard or herb
 	ldh a, [hBattleTurn]
 	newfarcall CheckUnburdenSide ; engine/abilities/unburden.asm
 	; the player's HUD hid its shard until now (PrintPlayerHUD): show it

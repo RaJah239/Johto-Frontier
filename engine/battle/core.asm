@@ -303,6 +303,7 @@ HandleBetweenTurnEffects:
 	farcall FarTurnEndEffects
 	farcall TurnEndAbilities
 	call HandleHealingItems
+	farcall CheckHasteHerbs ; engine/battle/turn_end_effects.asm
 	farcall CheckUnburden ; engine/abilities/unburden.asm
 	call UpdateBattleMonInParty
 	jmp LoadTilemapToTempTilemap
@@ -403,6 +404,8 @@ CheckFaint_PlayerThenEnemy:
 	jr nz, .BattleIsOver
 
 .BattleContinues:
+	; (after each end-of-turn HP loss)
+	farcall CheckHasteHerbs ; engine/battle/turn_end_effects.asm
 	and a
 	ret
 
@@ -435,6 +438,8 @@ CheckFaint_EnemyThenPlayer:
 	jr nz, .BattleIsOver
 
 .BattleContinues:
+	; (after each end-of-turn HP loss)
+	farcall CheckHasteHerbs ; engine/battle/turn_end_effects.asm
 	and a
 	ret
 
@@ -943,6 +948,7 @@ PlayerTurn_EndOpponentProtectEndureDestinyBond:
 	call SetPlayerTurn
 	call EndUserDestinyBond
 	callfar DoPlayerTurn
+	farcall CheckHasteHerbs ; engine/battle/turn_end_effects.asm
 	farcall CheckUnburden ; engine/abilities/unburden.asm
 	; fallthrough
 
@@ -959,6 +965,7 @@ EnemyTurn_EndOpponentProtectEndureDestinyBond:
 	call SetEnemyTurn
 	call EndUserDestinyBond
 	callfar DoEnemyTurn
+	farcall CheckHasteHerbs ; engine/battle/turn_end_effects.asm
 	farcall CheckUnburden ; engine/abilities/unburden.asm
 	jr EndOpponentProtectEndureDestinyBond
 

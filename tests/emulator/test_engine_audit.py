@@ -419,9 +419,11 @@ def test_type_boost_items(lab, side, item, move, other, boost):
 @pytest.mark.parametrize("item, stat", [("HASTE_HERB", "Spd"), ("X_ACCURACY", "Acc")])
 @pytest.mark.parametrize("sent_out", [False, True])
 def test_end_of_turn_stat_up_items(lab, side, item, stat, sent_out):
-    """Haste Herb / X Accuracy: +1 at the end of a turn the holder started, then used up;
-    not on the turn it was sent out (SentOutThisTurn)."""
-    holder, other = mon("MACHAMP", "TACKLE", item=item), mon("SNORLAX", "TACKLE")
+    """X Accuracy: +1 at the end of a turn the holder started, then used up;
+    not on the turn it was sent out (SentOutThisTurn). Haste Herb never here (CheckHasteHerbs),
+    even at 30% HP."""
+    holder = mon("MACHAMP", "TACKLE", item=item, hp=0.3 if item == "HASTE_HERB" else 1.0)
+    other = mon("SNORLAX", "TACKLE")
     teams = ([holder], [other]) if side == PLAYER else ([other], [holder])
     who = ("Player", "Enemy")[side]
     lab.setup(*teams, **{"wPlayerTurnStartMon": 0, "wEnemyTurnStartMon": 0, f"w{who}TurnStartMon": 1 if sent_out else 0})
@@ -429,7 +431,81 @@ def test_end_of_turn_stat_up_items(lab, side, item, stat, sent_out):
     lab.run("HandleStatBoostingHeldItems")
     level = lab.game.read_raw(f"w{who}{stat}Level")[0]
     held = lab.game.read_raw(("wBattleMonItem", "wEnemyMonItem")[side])[0]
-    assert (level, held == 0) == ((7, False) if sent_out else (8, True))
+    used = not sent_out and item == "X_ACCURACY"
+    assert (level, held == 0) == ((8, True) if used else (7, False))
+
+
+def haste_herb_state(lab, side):
+    """(the holder's Speed level, whether its Haste Herb is used up)."""
+    level = lab.game.read_raw(("wPlayerSpdLevel", "wEnemySpdLevel")[side])[0]
+    return level, lab.game.read_raw(("wBattleMonItem", "wEnemyMonItem")[side])[0] == 0
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("hp, used", [("third", True), ("third+1", False), ("one", True), ("zero", False)])
+def test_haste_herb_third_hp(lab, side, hp, used):
+    """CheckHasteHerbs: only at 1/3 max HP (GetThirdMaxHP) or less, never on a fainted holder;
+    keeps hBattleTurn and the move's results (wAttackMissed, wEffectFailed, wFailedMessage)."""
+    holder, other = mon("MACHAMP", "TACKLE", item="HASTE_HERB"), mon("SNORLAX", "TACKLE")
+    teams = ([holder], [other]) if side == PLAYER else ([other], [holder])
+    mon_hp = ("wBattleMonHP", "wEnemyMonHP")[side]
+    lab.setup(*teams, wAttackMissed=1, wEffectFailed=1, wFailedMessage=1)
+    third = max(lab.word(mon_hp.replace("HP", "MaxHP")) // 3, 1)
+    value = {"third": third, "third+1": third + 1, "one": 1, "zero": 0}[hp]
+    lab.game.write_raw(mon_hp, value.to_bytes(2, "big"))
+    lab.silence()
+    lab.run("CheckHasteHerbs", turn=1 - side)
+    assert haste_herb_state(lab, side) == ((8, True) if used else (7, False))
+    assert lab.game.gb.memory[lab.game.symbol("hBattleTurn")[1]] == 1 - side
+    assert [lab.game.read_raw(n)[0] for n in ("wAttackMissed", "wEffectFailed", "wFailedMessage")] == [1, 1, 1]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("hp, used", [(0.4, True), (1.0, False)])
+def test_haste_herb_right_after_hit(lab, side, hp, used):
+    """Haste Herb goes off right after the move that brings its holder to 1/3 HP or less
+    (PlayerTurn_ / EnemyTurn_EndOpponentProtectEndureDestinyBond), not at the end of the turn."""
+    attacker, holder = mon("MACHAMP", "TACKLE"), mon("SNORLAX", "TACKLE", item="HASTE_HERB", hp=hp)
+    teams = ([attacker], [holder]) if side == PLAYER else ([holder], [attacker])
+    holder_side, foe_hp = 1 - side, ("wEnemyMonHP", "wBattleMonHP")[side]
+    lab.setup(*teams, wCurPlayerMove="TACKLE", wCurEnemyMove="TACKLE", wBattlePlayerAction=0)
+    lab.silence()
+    lab.patch("BattleRandom", bytes((0x3E, HIGHEST_ROLL, 0xC9)))  # as hit(): no crit, no miss
+    at = lab.game.symbol("wCriticalHit")[1]
+    lab.patch("_BattleCommand_Critical", bytes((0x3E, 0, 0xEA, at & 0xFF, at >> 8, 0xC9)))
+    substatus4 = ("wPlayerSubStatus4", "wEnemySubStatus4")[side]
+    lab.game.write_raw(substatus4, bytes([lab.game.read_raw(substatus4)[0] | bit("SUBSTATUS_X_ACCURACY")]))
+    before = lab.word(foe_hp)
+    lab.run(("PlayerTurn_EndOpponentProtectEndureDestinyBond", "EnemyTurn_EndOpponentProtectEndureDestinyBond")[side])
+    after = lab.word(foe_hp)
+    assert 0 < after < before
+    assert (after <= lab.word(foe_hp.replace("HP", "MaxHP")) // 3) == used
+    assert haste_herb_state(lab, holder_side) == ((8, True) if used else (7, False))
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("routine", ["CheckFaint_PlayerThenEnemy", "CheckFaint_EnemyThenPlayer"])
+@pytest.mark.parametrize("hp, used", [(0.3, True), (0.5, False)])
+def test_haste_herb_after_residual_damage(lab, side, routine, hp, used):
+    """HandleBetweenTurnEffects: right after each end-of-turn HP loss (its CheckFaint calls)."""
+    holder, other = mon("MACHAMP", "TACKLE", item="HASTE_HERB", hp=hp), mon("SNORLAX", "TACKLE")
+    teams = ([holder], [other]) if side == PLAYER else ([other], [holder])
+    lab.setup(*teams)
+    lab.silence()
+    lab.run(routine)
+    assert haste_herb_state(lab, side) == ((8, True) if used else (7, False))
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("hp, used", [(0.3, True), (0.5, False)])
+def test_haste_herb_on_entry(lab, side, hp, used):
+    """RunEntryItems: a holder that comes in at 1/3 HP or less uses its Haste Herb at once."""
+    holder, other = mon("MACHAMP", "TACKLE", item="HASTE_HERB", hp=hp), mon("SNORLAX", "TACKLE")
+    teams = ([holder], [other]) if side == PLAYER else ([other], [holder])
+    lab.setup(*teams)
+    lab.silence()
+    lab.run("RunEntryItems", a=side)
+    assert haste_herb_state(lab, side) == ((8, True) if used else (7, False))
 
 
 @pytest.mark.parametrize("side", [PLAYER, ENEMY])

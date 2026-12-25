@@ -139,6 +139,11 @@ GetSideHeldItem:
 ; struct's copy at hl, unless its mon was sent out this turn (then nz).
 	call SentOutThisTurn
 	ret nz
+	; fallthrough
+
+GetSideItem:
+; Return the current side's (hBattleTurn) held item at bc and its party
+; struct's copy at hl (z).
 	ldh a, [hBattleTurn]
 	and a
 	jr nz, .enemy
@@ -151,22 +156,73 @@ GetSideHeldItem:
 	ret
 
 HandleStatBoostingHeldItems:
-; Haste Herb (Speed) and X Accuracy (accuracy): +1 at the end of a turn the holder started.
+; X Accuracy (accuracy): +1 at the end of a turn the holder started.
+; (Haste Herb: CheckHasteHerbs)
 	ld hl, .Side
 	jr TurnEndForBothSides
 
 .Side:
 	call GetSideHeldItem
 	ret nz
-.HandleItem:
-	ld d, h
-	ld e, l
-	push de
+	ld de, HeldStatUpItems
+	jr UseHeldStatUpItem
+
+CheckHasteHerbs::
+; Both sides: Haste Herb raises its holder's Speed as soon as the holder is
+; at 1/3 of its max HP or less: after each move, after each end-of-turn HP
+; loss and when it comes in (RunEntryItems). Then it's used up.
+; Use with farcall. Preserves hBattleTurn and the move's results.
+	ldh a, [hBattleTurn]
+	push af
+	ld a, [wAttackMissed]
+	push af
+	ld a, [wEffectFailed]
+	push af
+	ld a, [wFailedMessage]
+	push af
+	ld hl, UseHeldHasteHerb
+	call TurnEndForBothSides
+	pop af
+	ld [wFailedMessage], a
+	pop af
+	ld [wEffectFailed], a
+	pop af
+	ld [wAttackMissed], a
+	pop af
+	ldh [hBattleTurn], a
+	ret
+
+UseHeldHasteHerb::
+; The current side's (hBattleTurn) Haste Herb, if its mon is at 1/3 of its
+; max HP or less (and hasn't fainted). Clobbers the move's results, but only
+; for a Haste Herb holder: others just read their item.
+	call GetSideItem
+	ld a, [bc]
+	cp HASTE_HERB
+	ret nz
+	push hl
 	push bc
+	call HPAboveThird
+	pop bc
+	pop hl
+	ret c
+	xor a
+	ld [wAttackMissed], a
+	ld [wEffectFailed], a
+	ld [wFailedMessage], a
+	ld de, HeldPinchStatUpItems
+	; fallthrough
+
+UseHeldStatUpItem:
+; bc = the held item, hl = its party struct copy: use it if its held effect
+; is in table de.
+	push hl
+	push bc
+	push de
 	ld a, [bc]
 	ld b, a
 	callfar GetItemHeldEffect
-	ld hl, HeldStatUpItems
+	pop hl
 .loop
 	ld a, [hli]
 	cp -1
@@ -205,6 +261,27 @@ HandleStatBoostingHeldItems:
 .finish
 	pop bc
 	pop de
+	ret
+
+HPAboveThird:
+; Return c if the current side's (hBattleTurn) mon has more than 1/3 of its
+; max HP, or has fainted.
+	farcall GetThirdMaxHP ; bc
+	ld hl, wBattleMonHP
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_hp
+	ld hl, wEnemyMonHP
+.got_hp
+	ld a, [hli]
+	or [hl]
+	scf
+	ret z
+	ld a, c
+	sub [hl]
+	dec hl
+	ld a, b
+	sbc [hl]
 	ret
 
 INCLUDE "data/battle/held_stat_up.asm"

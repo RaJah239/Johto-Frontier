@@ -489,8 +489,8 @@ ProtectPadsDesc:
 	next "& Rocky Helmet.@"
 
 HasteHerbDesc:
-	db   "Raises Speed at"
-	next "end of turn 1.@"
+	db   "Raises Speed once"
+	next "HP is 1/3 or less.@"
 
 XAccuracyDesc:
 	db   "Raises accuracy at"
