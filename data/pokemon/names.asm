@@ -66,6 +66,7 @@ PokemonNames::
 	db "Mareep@@@@"
 	db "Flaaffy@@@"
 	db "Ampharos@@"
+	db "ELECTRIKE@"
 	db "MANECTRIC@"
 	db "Azurill@@@"
 	db "Marill@@@@"

@@ -1,4 +1,4 @@
-	base_species MANECTRIC ; 63
+	base_species MANECTRIC ; 64
 
 	db  70,  75,  60, 105, 105,  60 ; 475 BST
 	evs 0, 0, 0, 2, 0, 0

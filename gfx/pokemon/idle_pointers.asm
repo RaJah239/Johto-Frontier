@@ -62,6 +62,7 @@ AnimationIdlePointers:
 	dw MareepAnimationIdle
 	dw FlaaffyAnimationIdle
 	dw AmpharosAnimationIdle
+	dw ElectrikeAnimationIdle
 	dw ManectricAnimationIdle
 	dw AzurillAnimationIdle
 	dw MarillAnimationIdle

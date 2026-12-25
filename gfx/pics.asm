@@ -1314,3 +1314,8 @@ SECTION "Pics Manectric", ROMX
 ManectricFrontpic:INCBIN "gfx/pokemon/manectric/front.animated.2bpp.lz"
 ManectricBackpic:     INCBIN "gfx/pokemon/manectric/back.2bpp.lz"
 
+
+SECTION "Pics Electrike", ROMX
+ElectrikeFrontpic:INCBIN "gfx/pokemon/electrike/front.animated.2bpp.lz"
+ElectrikeBackpic:     INCBIN "gfx/pokemon/electrike/back.2bpp.lz"
+

@@ -1,4 +1,4 @@
-	base_species ELEKID ; 199
+	base_species ELEKID ; 200
 	;BST: 360
 	db  45,  63,  37,  95,  65,  55 ; 360 BST
 	evs 0,  0,  0,  1,  0,  0

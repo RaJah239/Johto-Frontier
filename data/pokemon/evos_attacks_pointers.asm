@@ -64,6 +64,7 @@ EvosAttacksPointers::
 	dw MareepEvosAttacks
 	dw FlaaffyEvosAttacks
 	dw AmpharosEvosAttacks
+	dw ElectrikeEvosAttacks
 	dw ManectricEvosAttacks
 	dw AzurillEvosAttacks
 	dw MarillEvosAttacks

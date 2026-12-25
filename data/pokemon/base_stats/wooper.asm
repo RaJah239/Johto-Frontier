@@ -1,4 +1,4 @@
-	base_species WOOPER ; 100
+	base_species WOOPER ; 101
 
 	db  60,  50,  50,  15,  40,  45 ; 260 BST
 	evs  1,   0,   0,   0,   0,   0

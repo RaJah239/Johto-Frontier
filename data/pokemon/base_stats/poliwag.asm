@@ -1,4 +1,4 @@
-	base_species POLIWAG ; 67
+	base_species POLIWAG ; 68
 
 	db  40,  50,  40,  90,  40,  40 ; 300 BST
 	evs  0,   0,   0,   1,   0,   0

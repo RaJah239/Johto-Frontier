@@ -63,6 +63,7 @@ PokedexDataPointerTable:
  	dba MareepPokedexEntry
  	dba FlaaffyPokedexEntry
  	dba AmpharosPokedexEntry
+	dba ElectrikePokedexEntry
 	dba ManectricPokedexEntry
 	dba AzurillPokedexEntry
  	dba MarillPokedexEntry

@@ -72,6 +72,7 @@ Footprints:
  INCBIN "gfx/footprints/mareep.1bpp" ; MAREEP
  INCBIN "gfx/footprints/flaaffy.1bpp"
  INCBIN "gfx/footprints/ampharos.1bpp"
+ INCBIN "gfx/footprints/electrike.1bpp" ; ELECTRIKE
  INCBIN "gfx/footprints/manectric.1bpp" ; MANECTRIC
  INCBIN "gfx/footprints/azurill.1bpp" ; AZURILL
  INCBIN "gfx/footprints/marill.1bpp"

@@ -2240,3 +2240,18 @@ ManectricEvosAttacks:
 	learnset 36, DISCHARGE
 	learnset 50, THUNDER
 	db 0 ; no more level-up moves
+
+ElectrikeEvosAttacks:
+	evo EVOLVE_LEVEL, 26, MANECTRIC
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, THUNDER_WAVE
+	learnset 4, LEER
+	learnset 7, HOWL
+	learnset 10, QUICK_ATTACK
+	learnset 20, BITE
+	learnset 24, THUNDER_FANG
+	learnset 29, ROAR
+	learnset 34, DISCHARGE
+	learnset 44, THUNDER
+	db 0 ; no more level-up moves

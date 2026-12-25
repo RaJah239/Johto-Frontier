@@ -67,6 +67,7 @@ IconPointers:
 	dw MareepIcon
 	dw FlaaffyIcon
 	dw AmpharosIcon
+	dw ElectrikeIcon
 	dw ManectricIcon
 	dw AzurillIcon
 	dw MarillIcon

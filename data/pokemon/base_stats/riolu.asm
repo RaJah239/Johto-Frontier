@@ -1,4 +1,4 @@
-	base_species RIOLU ; 287
+	base_species RIOLU ; 288
 
 	db  40,  70,  40,  60,  35,  40 ; 285 BST
 	evs 0, 1, 0, 0, 0, 0

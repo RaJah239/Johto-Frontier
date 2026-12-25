@@ -95,6 +95,7 @@ AlphabeticalPokedexOrder:
 	dw EEVEE
 	dw ELECTABUZZ
 	dw ELECTIVIRE
+	dw ELECTRIKE
 	dw ELECTRODE_H
 	dw ELEKID
 	dw ENTEI

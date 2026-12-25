@@ -1,4 +1,4 @@
-	base_species DECIDUEYE ; 300
+	base_species DECIDUEYE ; 301
 	;BST: 530
 	db  78, 107,  75,  70, 100, 100 ; 530 BST
 	evs 0,  3,  0,  0,  0,  0

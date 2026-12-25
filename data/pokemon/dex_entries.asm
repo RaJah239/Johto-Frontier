@@ -388,3 +388,4 @@ SECTION "Pokedex Entries 5", ROMX
 HelioliskPokedexEntry::   INCLUDE "data/pokemon/dex_entries/heliolisk.asm"
 HelioptilePokedexEntry::  INCLUDE "data/pokemon/dex_entries/helioptile.asm"
 ManectricPokedexEntry::   INCLUDE "data/pokemon/dex_entries/manectric.asm"
+ElectrikePokedexEntry::   INCLUDE "data/pokemon/dex_entries/electrike.asm"

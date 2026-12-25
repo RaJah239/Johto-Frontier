@@ -92,6 +92,7 @@ PORTED_EVOLUTIONS = [
     ("LOMBRE", "LUDICOLO"),
     ("LOTAD", "LOMBRE"),
     ("HELIOPTILE", "HELIOLISK"),
+    ("ELECTRIKE", "MANECTRIC"),
 ]
 
 

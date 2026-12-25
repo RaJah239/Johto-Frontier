@@ -460,3 +460,11 @@ HelioptileEggMoves:
 	dw AGILITY
 	dw GLARE
 	dw -1 ; end
+
+ElectrikeEggMoves:
+	dw CRUNCH
+	dw DISCHARGE
+	dw FIRE_FANG
+	dw ICE_FANG
+	dw THUNDER_FANG
+	dw -1 ; end
