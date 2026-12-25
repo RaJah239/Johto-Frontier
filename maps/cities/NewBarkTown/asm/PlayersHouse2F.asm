@@ -115,25 +115,21 @@ PlayersHousePCScript:
 if DEF(_DEBUG)
 RandomPartyTrainerScript:
 	faceplayer
-	special BackupPartyHeldItems
 	special HealParty
 	winlosstext TestText, 0
 	loadtrainer MAXIMA, MAXIMA1
 	startbattle
 	reloadmap
-	special RestorePartyHeldItems
 	special HealParty
 	end
 
 TestTrainerScript:
 	faceplayer
-	special BackupPartyHeldItems
 	special HealParty
 	winlosstext TestText, 0
 	loadtrainer SCARLET, SCARLET1
 	startbattle
 	reloadmap
-	special RestorePartyHeldItems
 	special HealParty
 	end
 

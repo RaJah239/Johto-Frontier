@@ -1369,7 +1369,6 @@ MACRO gg_trainer
 	checkevent \1
 	iftrue_end
 	faceplayer
-	special BackupPartyHeldItems
 	winlosstext NoText, NoText
 	loadtrainer SCARLET, \2
 	loadvar VAR_BATTLETYPE, BATTLETYPE_CANLOSE
@@ -1380,7 +1379,6 @@ MACRO gg_trainer
 .done
 	setevent \1
 .heal
-	special RestorePartyHeldItems
 	special HealParty
 	end
 ENDM
@@ -1395,7 +1393,6 @@ MACRO gg_trainer_random
 	checkevent \1
 	iftrue_end
 	faceplayer
-	special BackupPartyHeldItems
 	winlosstext NoText, NoText
 	random 2
 	ifequal 0, .alt_trainer
@@ -1409,7 +1406,6 @@ MACRO gg_trainer_random
 .done
 	setevent \1
 .heal
-	special RestorePartyHeldItems
 	special HealParty
 	end
 
@@ -1426,7 +1422,6 @@ MACRO gg_trainer2
 	checkevent \1
 	iftrue_end
 	faceplayer
-	special BackupPartyHeldItems
 	winlosstext NoText2, NoText2
 	loadtrainer SCARLET, \2
 	loadvar VAR_BATTLETYPE, BATTLETYPE_CANLOSE
@@ -1434,7 +1429,6 @@ MACRO gg_trainer2
 	reloadmapafterbattle
 	callasm FadeInPalettes_EnableDynNoApply
 	setevent \1
-	special RestorePartyHeldItems
 	special HealParty
 	end
 ENDM
@@ -1451,7 +1445,6 @@ MACRO gg_trainer_random2
 	checkevent \1
 	iftrue_end
 	faceplayer
-	special BackupPartyHeldItems
 	winlosstext NoText2, NoText2
 	random 2
 	ifequal 0, .alt_trainer
@@ -1462,7 +1455,6 @@ MACRO gg_trainer_random2
 	reloadmapafterbattle
 	callasm FadeInPalettes_EnableDynNoApply
 	setevent \1
-	special RestorePartyHeldItems
 	special HealParty
 	end
 

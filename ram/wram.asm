@@ -3130,9 +3130,7 @@ wContestMonIndexHigh:: db
 wBugContestSecondSpeciesHigh:: db
 wRoamMonSpeciesHigh:: ds 3 ; wRoamMon1-3
 
-	ds 19 - PARTY_LENGTH - 2 - 3 - 3
-
-wPartyMonItemBackup:: ds PARTY_LENGTH
+	ds 19 - 2 - 3 - 3
 
 ; a flag per 16-bit species index - 1 (wPokedexCaught is in wPlayerData)
 wPokedexSeen:: flag_array MAX_DEX_ORDER_LENGTH

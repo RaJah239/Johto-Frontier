@@ -68,7 +68,6 @@ NurseJoyTrainingNurseJoyScript:
 	iffalse_endtext
 .FirstTimeChallenge
 	special HealParty
-	special BackupPartyHeldItems
 	special SaveMusic
 	writethistext
 		text "Choose a team of"
@@ -112,7 +111,6 @@ NurseJoyTrainingNurseJoyScript:
 		line "I'm here for you!"
 		done
 	special HealParty
-	special RestorePartyHeldItems
 	special RestoreMusic
 	end
 

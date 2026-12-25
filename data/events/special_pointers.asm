@@ -116,8 +116,6 @@ SpecialsPointers::
 	add_special MonPaletteEditor
 	add_special MonPaletteReset
 	add_special _VoltorbFlip
-	add_special BackupPartyHeldItems
-	add_special RestorePartyHeldItems
 	add_special FadeInPalettes_EnableDynNoApply
 	add_special FadeOutPalettes
 	add_special TradebackNPC
