@@ -293,6 +293,7 @@ FollowerGraphics:
 	dba Follower_turtwig
 	dba Follower_grotle
 	dba Follower_torterra
+	dba Follower_prinplup
 	dba Follower_empoleon
 	dba Follower_litwick
 	dba Follower_lampent

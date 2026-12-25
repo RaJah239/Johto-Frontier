@@ -1,4 +1,4 @@
-	base_species EMPOLEON ; 294
+	base_species EMPOLEON ; 295
 
 	db  84,  86,  88,  60, 111, 101 ; 530 BST
 	evs 0, 0, 0, 0, 3, 0

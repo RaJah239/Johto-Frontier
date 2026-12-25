@@ -1369,3 +1369,7 @@ Follower_turtwig:: INCBIN "gfx/followers/turtwig_masked.2bpp.lz"
 SECTION "Follower empoleon", ROMX
 Follower_empoleon:: INCBIN "gfx/followers/empoleon_masked.2bpp.lz"
 
+
+SECTION "Follower prinplup", ROMX
+Follower_prinplup:: INCBIN "gfx/followers/prinplup_masked.2bpp.lz"
+

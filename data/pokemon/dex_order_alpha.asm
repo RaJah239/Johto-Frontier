@@ -276,6 +276,7 @@ AlphabeticalPokedexOrder:
 	dw PORYGONZ
 	dw PRIMARINA
 	dw PRIMEAPE
+	dw PRINPLUP
 	dw PUPITAR
 	dw QUAGSIRE
 	dw QUILAVA

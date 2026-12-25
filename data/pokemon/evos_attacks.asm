@@ -2667,3 +2667,16 @@ EmpoleonEvosAttacks:
 	learnset 43, MIST
 	learnset 49, DRILL_PECK
 	db 0 ; no more level-up moves
+
+PrinplupEvosAttacks:
+	evo EVOLVE_LEVEL, 36, EMPOLEON
+	db 0 ; no more evolutions
+	learnset 1, GROWL
+	learnset 12, PECK
+	learnset 15, BUBBLEBEAM
+	learnset 16, METAL_CLAW
+	learnset 36, WHIRLPOOL
+	learnset 40, MIST
+	learnset 46, DRILL_PECK
+	learnset 50, HYDRO_PUMP
+	db 0 ; no more level-up moves

@@ -1459,3 +1459,8 @@ SECTION "Pics Empoleon", ROMX
 EmpoleonFrontpic:INCBIN "gfx/pokemon/empoleon/front.animated.2bpp.lz"
 EmpoleonBackpic:      INCBIN "gfx/pokemon/empoleon/back.2bpp.lz"
 
+
+SECTION "Pics Prinplup", ROMX
+PrinplupFrontpic:INCBIN "gfx/pokemon/prinplup/front.animated.2bpp.lz"
+PrinplupBackpic:      INCBIN "gfx/pokemon/prinplup/back.2bpp.lz"
+
