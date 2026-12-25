@@ -529,6 +529,16 @@ BattleText_TheMoveIsDisabled:
 	line "Disabled!"
 	prompt
 
+BattleText_TauntedNoStatusMoves:
+	text "It's Taunted: no"
+	line "status moves!"
+	prompt
+
+BattleText_AssaultVestNoStatusMoves:
+	text "Its Assault Vest"
+	line "bars status moves!"
+	prompt
+
 BattleText_MonHasNoMovesLeft:
 	text_ram wBattleMonNickname
 	text_start

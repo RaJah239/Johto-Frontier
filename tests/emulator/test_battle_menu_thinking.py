@@ -30,7 +30,8 @@ FIGHT, QUIT, PKMN, INFO = 1, 2, 3, 4
 HOOKS = ("PrepareThinkingMoveList", "OpenTrainerBattleMenu", "BattleMenuThinkingPress", "ResumeTrainerBattleMenu", "BattleMenu.next", "LoadBattleMenu",
          "DisplayEnemyTypes", "ShowBattleTypeChart", "ParsePlayerAction", "MoveSelectionScreen",
          "MoveSelectionScreen.interpret_joypad", "MoveSelectionScreen.use_move", "MoveSelectionScreen.start_swap",
-         "MoveSelectionScreen.no_pp_left", "MoveSelectionScreen.move_disabled", "MoveSelectionScreen.skip2",
+         "MoveSelectionScreen.no_pp_left", "MoveSelectionScreen.move_disabled", "MoveSelectionScreen.taunted",
+         "MoveSelectionScreen.vest", "MoveSelectionScreen.skip2",
          "CheckPlayerHasUsableMoves.force_struggle", "ShowBattleMoveInfo", "BattleMenu", "DetermineMoveOrder")
 
 
@@ -397,7 +398,8 @@ def test_an_early_button_does_what_it_does_in_the_usual_list(live, moves, button
 BLOCKED = {
     "no pp": ({}, "MoveSelectionScreen.no_pp_left"),
     "disabled": ({"wPlayerDisableCount": 0x13}, "MoveSelectionScreen.move_disabled"),
-    "taunt": ({"wPlayerTauntCount": 3}, "MoveSelectionScreen.move_disabled"),
+    "taunt": ({"wPlayerTauntCount": 3}, "MoveSelectionScreen.taunted"),  # (N6: its own message)
+    "assault vest": ({}, "MoveSelectionScreen.vest"),  # (N7: blocked in the menu, like Taunt)
 }
 
 
@@ -405,7 +407,7 @@ BLOCKED = {
 def test_a_move_that_cant_be_used_gets_its_usual_message(live, name):
     fields, label = BLOCKED[name]
     player = [Mon("CELEBI", "NASTY_PLOT", "GIGA_DRAIN", "LEECH_SEED", "RECOVER", evs=BULKY,
-                  pp=[0 if name == "no pp" else 5, 5, 5, 5])] + SETTERS
+                  pp=[0 if name == "no pp" else 5, 5, 5, 5], item="ASSAULT_VEST" if name == "assault vest" else None)] + SETTERS
     turn = early_list(Turn(live, player, **fields)).tap("a")
     assert label not in turn.game.hits
     turn.until(label)

@@ -5426,20 +5426,35 @@ MoveSelectionScreen:
 	add hl, bc
 	ld a, [hl]
 
-	; Taunt
-	; block the use of moves with 0 power when taunted
-	; maybe we can just use the taunt count and not actually care about the taunt substatus
-	ld b, a                         ; a and b are the index of the current move
-	ld a, [wPlayerTauntCount]       ; a is now the player taunt count
-	and a                           ; is the player taunt count 0
-	ld a, b                         ; a is again the index of the current move
-	jr z, .skip2                    ; if player taunt count is 0 we continue
-	push bc                         ; save b
-	newfarcall GetMovePower         ; get the move power in a
-	pop bc                          ; retrieve b
-	and a                           ; is the move power 0
-	ld a, b                         ; a in now index of the current move
-	jr z, .move_disabled            ; if power is 0 the move is disabled
+	; Taunt and Assault Vest block the use of moves with 0 power
+	ld b, a ; the index of the current move
+	ld hl, BattleText_TauntedNoStatusMoves
+	ld a, [wPlayerTauntCount]
+	and a
+	jr nz, .status_blocked
+	ld hl, BattleText_AssaultVestNoStatusMoves
+	ld a, [wBattleMonItem]
+	cp ASSAULT_VEST
+	ld a, b
+	jr nz, .skip2
+.status_blocked
+	push hl
+	push bc
+	ld a, b
+	newfarcall GetMovePower
+	pop bc
+	pop hl
+	and a
+	ld a, b
+	jr nz, .skip2
+	ld a, [wPlayerTauntCount]
+	and a
+	jr z, .vest
+.taunted
+	jr .place_textbox_start_over
+.vest
+	jr .place_textbox_start_over
+
 .skip2
 	ld [wCurPlayerMove], a
 	xor a
@@ -5645,7 +5660,8 @@ CheckPlayerHasUsableMoves:
 
 PlayerHasPickableMove::
 ; nz if the player's mon has a move MoveSelectionScreen lets it pick: PP left,
-; not Disabled, and not a status move (power 0) while Taunted. Else Struggle.
+; not Disabled, and not a status move (power 0) while Taunted or holding an
+; Assault Vest. Else Struggle.
 	ld a, [wPlayerDisableCount]
 	swap a
 	and $f
@@ -5666,7 +5682,11 @@ PlayerHasPickableMove::
 	jr z, .next
 	ld a, [wPlayerTauntCount]
 	and a
-	jr z, .found
+	jr nz, .status_blocked
+	ld a, [wBattleMonItem]
+	cp ASSAULT_VEST
+	jr nz, .found
+.status_blocked
 	ld a, [bc]
 	newfarcall MoveData_GetPower
 	and a

@@ -1373,3 +1373,13 @@ def test_run_away_lets_the_player_flee(lab, how, run_away):
     lab.run("TryToRunAwayFromBattle", hl=lab.game.symbol("wBattleMonSpeed")[1],
             de=lab.game.symbol("wEnemyMonSpeed")[1], limit=40000)
     assert lab.carry() == (run_away or how == "bound")
+
+
+@pytest.mark.parametrize("item, moves, pickable", [
+    ("ASSAULT_VEST", ("GROWL", "TACKLE"), True), ("ASSAULT_VEST", ("GROWL", "LEER"), False), (None, ("GROWL", "LEER"), True)])
+def test_assault_vest_leaves_only_attacks_to_pick(lab, item, moves, pickable):
+    """PlayerHasPickableMove: with an Assault Vest the menu offers no status move, like Taunt; none left: Struggle (N7)."""
+    lab.silence()
+    lab.setup([mon("SNORLAX", *moves, item=item)], [mon("MACHAMP", "TACKLE")], wPlayerTauntCount=0, wPlayerDisableCount=0)
+    lab.run("PlayerHasPickableMove", limit=20000)
+    assert (lab.game.gb.register_file.F & 0x80 == 0) == pickable  # nz: a move to pick
