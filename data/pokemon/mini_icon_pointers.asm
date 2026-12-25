@@ -305,6 +305,7 @@ MiniIconPointers:
 	mini_gfx TurtwigMini
 	mini_gfx GrotleMini
 	mini_gfx TorterraIcon
+	mini_gfx MonfernoIcon
 	mini_gfx InfernapeIcon
 	mini_gfx PiplupMini
 	mini_gfx PrinplupIcon
@@ -717,6 +718,7 @@ MiniMaskPointers:
 	mini_gfx SkarmoryMiniMask
 	mini_gfx TurtwigMiniMask
 	mini_gfx GrotleMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx PiplupMiniMask

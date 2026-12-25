@@ -1,4 +1,4 @@
-	base_species REGIELEKI ; 396
+	base_species REGIELEKI ; 397
 
 	db  80, 100,  50, 200, 100,  50 ; 580 BST
 	evs 0, 0, 0, 3, 0, 0

@@ -295,6 +295,7 @@ NewPokedexOrder:
 	dw TURTWIG
 	dw GROTLE
 	dw TORTERRA
+	dw MONFERNO
 	dw INFERNAPE
 	dw PIPLUP
 	dw PRINPLUP

@@ -1474,3 +1474,8 @@ SECTION "Pics Infernape", ROMX
 InfernapeFrontpic:INCBIN "gfx/pokemon/infernape/front.animated.2bpp.lz"
 InfernapeBackpic:     INCBIN "gfx/pokemon/infernape/back.2bpp.lz"
 
+
+SECTION "Pics Monferno", ROMX
+MonfernoFrontpic:INCBIN "gfx/pokemon/monferno/front.animated.2bpp.lz"
+MonfernoBackpic:      INCBIN "gfx/pokemon/monferno/back.2bpp.lz"
+

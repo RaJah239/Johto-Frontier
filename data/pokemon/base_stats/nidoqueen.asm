@@ -1,4 +1,4 @@
-	base_species NIDOQUEEN ; 315
+	base_species NIDOQUEEN ; 316
 	;BST: 505
 	db  90,  92,  87,  76,  75,  85 ; 505 BST
 	evs 3,  0,  0,  0,  0,  0

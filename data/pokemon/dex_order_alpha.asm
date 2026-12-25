@@ -237,6 +237,7 @@ AlphabeticalPokedexOrder:
 	dw MISDREAVUS
 	dw MISMAGIUS
 	dw MOLTRES
+	dw MONFERNO
 	dw MR__MIME
 	dw MUDKIP
 	dw MUK

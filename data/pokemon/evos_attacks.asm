@@ -2704,3 +2704,18 @@ InfernapeEvosAttacks:
 	learnset 36, CLOSE_COMBAT
 	learnset 42, FIRE_SPIN
 	db 0 ; no more level-up moves
+
+MonfernoEvosAttacks:
+	evo EVOLVE_LEVEL, 36, INFERNAPE
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 1, EMBER
+	learnset 9, TAUNT
+	learnset 14, MACH_PUNCH
+	learnset 26, FAKE_OUT
+	learnset 29, NASTY_PLOT
+	learnset 36, CLOSE_COMBAT
+	learnset 39, FIRE_SPIN
+	learnset 46, FOCUS_ENERGY
+	learnset 49, REST
+	db 0 ; no more level-up moves

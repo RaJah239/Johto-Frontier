@@ -1,4 +1,4 @@
-	base_species BELDUM ; 354
+	base_species BELDUM ; 355
 
 	db  40,  55,  80,  30,  35,  60 ; 300 BST
 	evs 0,  0,  1,  0,  0,  0

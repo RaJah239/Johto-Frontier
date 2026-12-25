@@ -293,6 +293,7 @@ AnimationPointers:
 	dw TurtwigAnimation
 	dw GrotleAnimation
 	dw TorterraAnimation
+	dw MonfernoAnimation
 	dw InfernapeAnimation
 	dw PiplupAnimation
 	dw PrinplupAnimation

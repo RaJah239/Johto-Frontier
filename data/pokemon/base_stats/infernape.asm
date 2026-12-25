@@ -1,4 +1,4 @@
-	base_species INFERNAPE ; 294
+	base_species INFERNAPE ; 295
 
 	db  76, 104,  71, 108, 104,  71 ; 534 BST
 	evs 0, 1, 0, 1, 1, 0

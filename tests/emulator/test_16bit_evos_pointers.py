@@ -113,6 +113,7 @@ PORTED_EVOLUTIONS = [
     ("TURTWIG", "GROTLE"),
     ("PRINPLUP", "EMPOLEON"),
     ("PIPLUP", "PRINPLUP"),
+    ("MONFERNO", "INFERNAPE"),
 ]
 
 
