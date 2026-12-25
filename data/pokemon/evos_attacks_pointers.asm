@@ -287,6 +287,7 @@ EvosAttacksPointers::
 	dw WeavileEvosAttacks
 	dw SneaselHEvosAttacks
 	dw SneaslerEvosAttacks
+	dw CrabrawlerEvosAttacks
 	dw CrabominableEvosAttacks
 	dw DondozoEvosAttacks
 	dw CyclizarEvosAttacks

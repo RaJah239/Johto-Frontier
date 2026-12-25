@@ -593,6 +593,8 @@ INCBIN "gfx/pokemon/sneasel_h/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/sneasel_h/shiny.pal"
 INCBIN "gfx/pokemon/sneasler/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/sneasler/shiny.pal"
+INCBIN "gfx/pokemon/crabrawler/front.gbcpal", middle_colors
+INCLUDE "gfx/pokemon/crabrawler/shiny.pal"
 INCBIN "gfx/pokemon/crabominable/front.gbcpal", middle_colors
 INCLUDE "gfx/pokemon/crabominable/shiny.pal"
 INCBIN "gfx/pokemon/dondozo/front.gbcpal", middle_colors

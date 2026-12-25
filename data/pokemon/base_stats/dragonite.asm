@@ -1,4 +1,4 @@
-	base_species DRAGONITE ; 340
+	base_species DRAGONITE ; 341
 
 	;   hp  atk  def  spd  sat  sdf ; 600 BST
 	db  91, 134,  95,  80, 100, 100

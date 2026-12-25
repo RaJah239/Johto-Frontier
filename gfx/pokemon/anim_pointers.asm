@@ -285,6 +285,7 @@ AnimationPointers:
 	dw WeavileAnimation
 	dw SneaselHAnimation
 	dw SneaslerAnimation
+	dw CrabrawlerAnimation
 	dw CrabominableAnimation
 	dw DondozoAnimation
 	dw CyclizarAnimation

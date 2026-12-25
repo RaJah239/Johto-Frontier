@@ -1439,3 +1439,8 @@ SECTION "Pics Clauncher", ROMX
 ClauncherFrontpic:INCBIN "gfx/pokemon/clauncher/front.animated.2bpp.lz"
 ClauncherBackpic:     INCBIN "gfx/pokemon/clauncher/back.2bpp.lz"
 
+
+SECTION "Pics Crabrawler", ROMX
+CrabrawlerFrontpic:INCBIN "gfx/pokemon/crabrawler/front.animated.2bpp.lz"
+CrabrawlerBackpic:    INCBIN "gfx/pokemon/crabrawler/back.2bpp.lz"
+

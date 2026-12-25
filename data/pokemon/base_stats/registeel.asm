@@ -1,4 +1,4 @@
-	base_species REGISTEEL ; 388
+	base_species REGISTEEL ; 389
 
 	db  80,  75, 150,  50,  75, 150 ; 580 BST
 	evs 0, 0, 2, 0, 0, 1

@@ -552,3 +552,8 @@ ClauncherEggMoves:
 	dw AQUA_JET
 	dw FLASH_CANNON
 	dw -1 ; end
+
+CrabrawlerEggMoves:
+	dw AMNESIA
+	dw STONE_EDGE
+	dw -1 ; end

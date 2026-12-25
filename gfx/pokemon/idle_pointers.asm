@@ -285,6 +285,7 @@ AnimationIdlePointers:
 	dw WeavileAnimationIdle
 	dw SneaselHAnimationIdle
 	dw SneaslerAnimationIdle
+	dw CrabrawlerAnimationIdle
 	dw CrabominableAnimationIdle
 	dw DondozoAnimationIdle
 	dw CyclizarAnimationIdle

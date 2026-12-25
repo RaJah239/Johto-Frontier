@@ -295,6 +295,7 @@ Footprints:
  INCBIN "gfx/footprints/weavile.1bpp" 
  INCBIN "gfx/footprints/sneasel_h.1bpp" ; SNEASEL_H
  INCBIN "gfx/footprints/sneasler.1bpp"
+ INCBIN "gfx/footprints/crabrawler.1bpp" ; CRABRAWLER
  INCBIN "gfx/footprints/crabominable.1bpp" ; CRABOMINABLE
  INCBIN "gfx/footprints/dondozo.1bpp" ; DONDOZO
  INCBIN "gfx/footprints/cyclizar.1bpp" ; CYCLIZAR

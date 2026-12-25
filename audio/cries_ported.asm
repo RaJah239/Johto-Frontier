@@ -1666,3 +1666,24 @@ Cry_Manectric_Ch8:
 	noise_note 12, 7, 13, $4c
 	noise_note 15, 13, 3, $4c
 	sound_ret
+
+Cry_Crabrawler:
+	channel_count 2
+	channel 5, Cry_Crabrawler_Ch5
+	channel 6, Cry_Crabrawler_Ch6
+
+Cry_Crabrawler_Ch5:
+	duty_cycle_pattern 0, 0, 0, 0
+	square_note 1, 15, 1, $0798
+	square_note 7, 15, 4, $072f
+	square_note 7, 0, 0, $0000
+	square_note 16, 15, 4, $07a9
+	sound_ret
+
+Cry_Crabrawler_Ch6:
+	duty_cycle_pattern 0, 0, 0, 0
+	square_note 1, 15, 1, $0796
+	square_note 7, 15, 4, $072d
+	square_note 7, 0, 0, $0000
+	square_note 16, 15, 4, $07a7
+	sound_ret

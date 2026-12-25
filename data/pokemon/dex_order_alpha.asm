@@ -60,6 +60,7 @@ AlphabeticalPokedexOrder:
 	dw CORSOLA
 	dw COTTONEE
 	dw CRABOMINABLE
+	dw CRABRAWLER
 	dw CRADILY
 	dw CROAGUNK
 	dw CROBAT

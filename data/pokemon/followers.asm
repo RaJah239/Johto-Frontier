@@ -285,6 +285,7 @@ FollowerGraphics:
 	dba Follower_weavile
 	dba Follower_sneasel_h
 	dba Follower_sneasler
+	dba Follower_crabrawler
 	dba Follower_crabominable
 	dba Follower_dondozo
 	dba Follower_cyclizar

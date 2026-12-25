@@ -286,6 +286,7 @@ PokedexDataPointerTable:
  	dba WeavilePokedexEntry
 	dba SneaselHPokedexEntry
  	dba SneaslerPokedexEntry
+	dba CrabrawlerPokedexEntry
    	dba CrabominablePokedexEntry
  	dba DondozoPokedexEntry
  	dba CyclizarPokedexEntry

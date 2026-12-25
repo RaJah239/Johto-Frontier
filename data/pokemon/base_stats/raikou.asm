@@ -1,4 +1,4 @@
-	base_species RAIKOU ; 377
+	base_species RAIKOU ; 378
 
 	db  90,  85,  75, 125, 125, 100 ; 600 BST
 	evs  2,   1,   1,   3,   3,   2

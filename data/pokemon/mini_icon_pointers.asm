@@ -297,6 +297,7 @@ MiniIconPointers:
 	mini_gfx WeavileMini
 	mini_gfx SneaselHIcon
 	mini_gfx SneaslerIcon
+	mini_gfx CrabrawlerIcon
 	mini_gfx CrabominableIcon
 	mini_gfx DondozoIcon
 	mini_gfx CyclizarIcon
@@ -701,6 +702,7 @@ MiniMaskPointers:
 	mini_gfx MamoswineMiniMask
 	mini_gfx SneaselMiniMask
 	mini_gfx WeavileMiniMask
+	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

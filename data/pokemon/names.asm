@@ -289,6 +289,7 @@ PokemonNames::
 	db "Weavile@@@"
 	db "Sneasel@@@"
 	db "Sneasler@@"
+	db "CRABRAWLER"
 	db "Crabominal"
 	db "Dondozo@@@"
 	db "Cyclizar@@"

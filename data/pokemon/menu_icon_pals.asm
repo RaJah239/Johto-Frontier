@@ -296,6 +296,7 @@ MonMenuIconPals:
 	icon_pals RED,    PINK   ; WEAVILE
 	icon_pals PURPLE, GRAY   ; SNEASEL_H
 	icon_pals GRAY,   GRAY   ; SNEASLER
+	icon_pals BLUE,   RED    ; CRABRAWLER
 	icon_pals BLUE,   YELLOW ; CRABOMINABLE
 	icon_pals BLUE,   YELLOW ; DONDOZO
 	icon_pals BROWN,  GRAY   ; CYCLIZAR

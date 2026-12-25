@@ -290,6 +290,7 @@ IconPointers:
 	dw WeavileIcon
 	dw SneaselHIcon
 	dw SneaslerIcon
+	dw CrabrawlerIcon
 	dw CrabominableIcon
 	dw DondozoIcon
 	dw CyclizarIcon

@@ -2611,3 +2611,17 @@ ClauncherEvosAttacks:
 	learnset 38, AURA_SPHERE
 	learnset 45, MUDDY_WATER
 	db 0 ; no more level-up moves
+
+CrabrawlerEvosAttacks:
+	evo EVOLVE_ITEM, ICE_STONE, CRABOMINABLE
+	db 0 ; no more evolutions
+	learnset 9, LEER
+	learnset 13, PURSUIT
+	learnset 17, BUBBLEBEAM
+	learnset 22, WORK_UP
+	learnset 22, DIZZY_PUNCH
+	learnset 22, FEINT_ATTACK
+	learnset 25, REVERSAL
+	learnset 37, DYNAMICPUNCH
+	learnset 42, CLOSE_COMBAT
+	db 0 ; no more level-up moves

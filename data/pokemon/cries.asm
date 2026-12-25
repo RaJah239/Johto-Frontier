@@ -291,6 +291,7 @@ PokemonCries::
 	mon_cry CRY_WOOPER,      $073,  $151 ; WEAVILE
 	mon_cry CRY_WOOPER,  $053,  $0af ; SNEASEL_H
     mon_cry CRY_SNEASLER,       0,   256 ; SNEASLER PiaCRT
+	mon_cry CRY_CRABRAWLER, -$349,  $0ab ; CRABRAWLER
 	mon_cry CRY_KRABBY,      -180,   400 ; CRABOMINABLE
 	mon_cry CRY_MANTINE,     -200,   500 ; DONDOZO SourApple
 	mon_cry CRY_DUNSPARCE,    100,   280 ; CYCLIZAR SourApple

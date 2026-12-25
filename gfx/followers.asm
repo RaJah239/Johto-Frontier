@@ -1353,3 +1353,7 @@ Follower_clawitzer:: INCBIN "gfx/followers/clawitzer_masked.2bpp.lz"
 SECTION "Follower clauncher", ROMX
 Follower_clauncher:: INCBIN "gfx/followers/clauncher_masked.2bpp.lz"
 
+
+SECTION "Follower crabrawler", ROMX
+Follower_crabrawler:: INCBIN "gfx/followers/crabrawler_masked.2bpp.lz"
+

@@ -285,6 +285,7 @@ FramesPointers:
 	dw WeavileFrames
 	dw SneaselHFrames
 	dw SneaslerFrames
+	dw CrabrawlerFrames
 	dw CrabominableFrames
 	dw DondozoFrames
 	dw CyclizarFrames
