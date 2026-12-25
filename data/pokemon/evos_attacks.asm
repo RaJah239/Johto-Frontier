@@ -2314,3 +2314,17 @@ KrookodileEvosAttacks:
 	learnset 42, SANDSTORM
 	learnset 48, FOUL_PLAY
 	db 0 ; no more level-up moves
+
+KrokorokEvosAttacks:
+	evo EVOLVE_LEVEL, 40, KROOKODILE
+	db 0 ; no more evolutions
+	learnset 1, LEER
+	learnset 7, BITE
+	learnset 13, SAND_TOMB
+	learnset 25, DIG
+	learnset 28, CRUNCH
+	learnset 32, SWAGGER
+	learnset 40, SANDSTORM
+	learnset 44, FOUL_PLAY
+	learnset 48, EARTHQUAKE
+	db 0 ; no more level-up moves

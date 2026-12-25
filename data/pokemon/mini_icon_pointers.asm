@@ -91,6 +91,7 @@ MiniIconPointers:
 	mini_gfx LudicoloMini
 	mini_gfx DrilburIcon
 	mini_gfx ExcadrillIcon
+	mini_gfx KrokorokMini
 	mini_gfx KrookodileMini
 	mini_gfx OrthwormIcon
 	mini_gfx TeddiursaMini
@@ -477,6 +478,7 @@ MiniMaskPointers:
 	mini_gfx LudicoloMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx KrokorokMiniMask
 	mini_gfx KrookodileMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx TeddiursaMiniMask

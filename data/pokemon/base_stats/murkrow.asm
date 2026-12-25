@@ -1,4 +1,4 @@
-	base_species MURKROW ; 238
+	base_species MURKROW ; 239
 
 	db  60,  85,  52,  91,  85,  52 ; 425 BST
 	evs  0,   0,   0,   1,   0,   0

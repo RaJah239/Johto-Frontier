@@ -80,6 +80,7 @@ PokedexDataPointerTable:
 	dba LudicoloPokedexEntry
  	dba DrilburPokedexEntry
  	dba ExcadrillPokedexEntry
+	dba KrokorokPokedexEntry
 	dba KrookodilePokedexEntry
 	dba OrthwormPokedexEntry
  	dba TeddiursaPokedexEntry

@@ -1,4 +1,4 @@
-	base_species GIGALITH ; 234
+	base_species GIGALITH ; 235
 
 	db  85, 135, 130,  25,  60,  80 ; 515 BST
 	evs 0, 3, 0, 0, 0, 0

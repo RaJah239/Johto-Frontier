@@ -168,6 +168,7 @@ AlphabeticalPokedexOrder:
 	dw KIRLIA
 	dw KLEAVOR
 	dw KOFFING
+	dw KROKOROK
 	dw KROOKODILE
 	dw KYOGRE
 	dw LAIRON

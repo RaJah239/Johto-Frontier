@@ -1273,3 +1273,7 @@ Follower_shinx:: INCBIN "gfx/followers/shinx_masked.2bpp.lz"
 SECTION "Follower krookodile", ROMX
 Follower_krookodile:: INCBIN "gfx/followers/krookodile_masked.2bpp.lz"
 
+
+SECTION "Follower krokorok", ROMX
+Follower_krokorok:: INCBIN "gfx/followers/krokorok_masked.2bpp.lz"
+

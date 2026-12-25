@@ -1,4 +1,4 @@
-	base_species SKIPLOOM ; 246
+	base_species SKIPLOOM ; 247
 
 	db  55,  45,  50,  80,  45,  65 ; 340 BST
 	evs 0, 0, 0, 2, 0, 0

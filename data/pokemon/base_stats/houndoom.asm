@@ -1,4 +1,4 @@
-	base_species HOUNDOOM ; 108
+	base_species HOUNDOOM ; 109
 
 	db  75,  70,  70, 101, 110,  80 ; 506 BST
 	evs  1,   2,   0,   2,   2,   1

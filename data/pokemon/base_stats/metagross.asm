@@ -1,4 +1,4 @@
-	base_species METAGROSS ; 329
+	base_species METAGROSS ; 330
 
 	db  80, 135, 130,  70,  95,  90 ; 600 BST
 	evs  1,   3,   3,   1,   2,   2

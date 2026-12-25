@@ -79,6 +79,7 @@ AnimationIdlePointers:
 	dw LudicoloAnimationIdle
 	dw DrilburAnimationIdle
 	dw ExcadrillAnimationIdle
+	dw KrokorokAnimationIdle
 	dw KrookodileAnimationIdle
 	dw OrthwormAnimationIdle
 	dw TeddiursaAnimationIdle

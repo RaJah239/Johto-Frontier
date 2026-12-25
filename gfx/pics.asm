@@ -1339,3 +1339,8 @@ SECTION "Pics Krookodile", ROMX
 KrookodileFrontpic:INCBIN "gfx/pokemon/krookodile/front.animated.2bpp.lz"
 KrookodileBackpic:    INCBIN "gfx/pokemon/krookodile/back.2bpp.lz"
 
+
+SECTION "Pics Krokorok", ROMX
+KrokorokFrontpic:INCBIN "gfx/pokemon/krokorok/front.animated.2bpp.lz"
+KrokorokBackpic:      INCBIN "gfx/pokemon/krokorok/back.2bpp.lz"
+

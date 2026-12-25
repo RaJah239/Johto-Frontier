@@ -1,4 +1,4 @@
-	base_species ROTOM ; 347
+	base_species ROTOM ; 348
 
 	;   hp  atk  def  spd  sat  sdf
 	db  60,  65, 107,  91, 110, 107 ; 540 BST

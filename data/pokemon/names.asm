@@ -83,6 +83,7 @@ PokemonNames::
 	db "LUDICOLO@@"
 	db "Drilbur@@@"
 	db "Excadrill@"
+	db "KROKOROK@@"
 	db "KROOKODILE"
 	db "Orthworm@@"
 	db "Teddiursa@"
