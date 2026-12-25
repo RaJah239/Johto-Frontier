@@ -105,6 +105,10 @@ WEATHER_FACTORS = [  # data/battle/weather_modifiers.asm
     ("rain, Fire", ("CHARIZARD", "FLAMETHROWER"), "WEATHER_RAIN", 0.5),
     ("sandstorm, Fire", ("CHARIZARD", "FLAMETHROWER"), "WEATHER_SANDSTORM", 1.0),
     ("snow, Water", ("STARMIE", "SURF"), "WEATHER_SNOW", 1.0),
+    # Solar Beam is halved in rain, snow and sandstorm (N2)
+    ("rain, Solar Beam", ("VENUSAUR", "SOLARBEAM"), "WEATHER_RAIN", 0.5),
+    ("snow, Solar Beam", ("VENUSAUR", "SOLARBEAM"), "WEATHER_SNOW", 0.5),
+    ("sandstorm, Solar Beam", ("VENUSAUR", "SOLARBEAM"), "WEATHER_SANDSTORM", 0.5),
 ]
 
 
@@ -128,8 +132,10 @@ def test_weather_damage_factors(lab, side, case):
     from battle_lab import battle_const
     _, (species, move), weather, factor = case
     lab.silence()
-    base = side_hit(lab, mon(species, move), mon("SNORLAX"), side)
-    got = side_hit(lab, mon(species, move), mon("SNORLAX"), side, wBattleWeather=battle_const(weather), wWeatherCount=4)
+    charged = dict(wPlayerSubStatus3=bit("SUBSTATUS_CHARGED")) if move == "SOLARBEAM" else {}  # (no charge turn)
+    base = side_hit(lab, mon(species, move), mon("SNORLAX"), side, **charged)
+    got = side_hit(lab, mon(species, move), mon("SNORLAX"), side, wBattleWeather=battle_const(weather), wWeatherCount=4,
+                   **charged)
     assert base > 20 and close(got, base, factor), (base, got)
 
 
