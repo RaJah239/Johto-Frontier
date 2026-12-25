@@ -120,6 +120,7 @@ MiniIconPointers:
 	mini_gfx MasquerainMini
 	mini_gfx SkorupiIcon
 	mini_gfx DrapionIcon
+	mini_gfx CroagunkMini
 	mini_gfx ToxicroakMini
 	mini_gfx WooperMini
 	mini_gfx QuagsireMini
@@ -511,6 +512,7 @@ MiniMaskPointers:
 	mini_gfx MasquerainMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
+	mini_gfx CroagunkMiniMask
 	mini_gfx ToxicroakMiniMask
 	mini_gfx WooperMiniMask
 	mini_gfx QuagsireMiniMask

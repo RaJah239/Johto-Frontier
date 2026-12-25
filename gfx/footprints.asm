@@ -118,6 +118,7 @@ Footprints:
  INCBIN "gfx/footprints/masquerain.1bpp" ; MASQUERAIN
  INCBIN "gfx/footprints/skorupi_line.1bpp" 
  INCBIN "gfx/footprints/skorupi_line.1bpp" ; DRAPION
+ INCBIN "gfx/footprints/croagunk.1bpp" ; CROAGUNK
  INCBIN "gfx/footprints/toxicroak.1bpp" ; TOXICROAK
  INCBIN "gfx/footprints/wooper.1bpp"  
  INCBIN "gfx/footprints/quagsire.1bpp"  

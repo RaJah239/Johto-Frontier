@@ -226,6 +226,8 @@ PokemonPicPointers::
  	dba SkorupiBackpic
  	dba DrapionFrontpic
  	dba DrapionBackpic
+	dba CroagunkFrontpic
+	dba CroagunkBackpic
 	dba ToxicroakFrontpic
 	dba ToxicroakBackpic
  	dba WooperFrontpic

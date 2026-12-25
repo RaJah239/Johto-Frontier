@@ -1364,3 +1364,8 @@ SECTION "Pics Toxicroak", ROMX
 ToxicroakFrontpic:INCBIN "gfx/pokemon/toxicroak/front.animated.2bpp.lz"
 ToxicroakBackpic:     INCBIN "gfx/pokemon/toxicroak/back.2bpp.lz"
 
+
+SECTION "Pics Croagunk", ROMX
+CroagunkFrontpic:INCBIN "gfx/pokemon/croagunk/front.animated.2bpp.lz"
+CroagunkBackpic:      INCBIN "gfx/pokemon/croagunk/back.2bpp.lz"
+

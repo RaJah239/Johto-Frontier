@@ -1,4 +1,4 @@
-	base_species POPPLIO ; 314
+	base_species POPPLIO ; 315
 	;bst 320
 	db  50,  54,  54,  40,  66,  56 ; 320 BST
 	evs 0,  0,  0,  0,  0,  2

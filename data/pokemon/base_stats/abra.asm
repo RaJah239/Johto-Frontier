@@ -1,4 +1,4 @@
-	base_species ABRA ; 169
+	base_species ABRA ; 170
 
 	db  25,  20,  15,  90, 105,  55 ; 310 BST
 	evs  0,   0,   0,   0,   1,   0

@@ -1,4 +1,4 @@
-	base_species TOXICROAK ; 109
+	base_species TOXICROAK ; 110
 
 	db  83, 106,  65,  85,  86,  65 ; 490 BST
 	evs 0, 2, 0, 0, 0, 0

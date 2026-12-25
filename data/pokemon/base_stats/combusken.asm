@@ -1,4 +1,4 @@
-	base_species COMBUSKEN ; 201
+	base_species COMBUSKEN ; 202
 
 	db  60,  85,  60,  55,  85,  60 ; 405 BST
 	evs  1,   1,   1,   0,   1,   1

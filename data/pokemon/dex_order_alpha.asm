@@ -58,6 +58,7 @@ AlphabeticalPokedexOrder:
 	dw COTTONEE
 	dw CRABOMINABLE
 	dw CRADILY
+	dw CROAGUNK
 	dw CROBAT
 	dw CROCONAW
 	dw CYCLIZAR

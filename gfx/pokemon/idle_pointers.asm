@@ -108,6 +108,7 @@ AnimationIdlePointers:
 	dw MasquerainAnimationIdle
 	dw SkorupiAnimationIdle
 	dw DrapionAnimationIdle
+	dw CroagunkAnimationIdle
 	dw ToxicroakAnimationIdle
 	dw WooperAnimationIdle
 	dw QuagsireAnimationIdle

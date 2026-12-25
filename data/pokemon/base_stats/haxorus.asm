@@ -1,4 +1,4 @@
-	base_species HAXORUS ; 322
+	base_species HAXORUS ; 323
 
 	db  76, 147,  90,  97,  60,  70
 	evs  1,   3,   2,   2,   1,   1

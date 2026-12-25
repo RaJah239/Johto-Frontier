@@ -114,6 +114,7 @@ PokemonCries::
 	mon_cry CRY_KRABBY,  $1b0,  $0c0 ; MASQUERAIN
 	mon_cry CRY_AMPHAROS,    $1c8,  $190 ; SKORUPI AzureKeys
 	mon_cry CRY_CLEFFA,     -$33e,  $200 ; DRAPION AzureKeys
+	mon_cry CRY_DIGLETT, -$133,  $125 ; CROAGUNK
 	mon_cry CRY_SLOWKING,  $002,  $2c6 ; TOXICROAK
 	mon_cry CRY_WOOPER,       147,   175 ; WOOPER
 	mon_cry CRY_WOOPER,      -198,   320 ; QUAGSIRE

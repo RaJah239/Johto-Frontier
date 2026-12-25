@@ -497,3 +497,10 @@ SurskitEggMoves:
 	dw MUD_SHOT
 	dw PSYBEAM
 	dw -1 ; end
+
+CroagunkEggMoves:
+	dw BULLET_PUNCH
+	dw COUNTER
+	dw FAKE_OUT
+	dw MEDITATE
+	dw -1 ; end

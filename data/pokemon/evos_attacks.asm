@@ -2387,3 +2387,22 @@ ToxicroakEvosAttacks:
 	learnset 46, NASTY_PLOT
 	learnset 50, SLUDGE_BOMB
 	db 0 ; no more level-up moves
+
+CroagunkEvosAttacks:
+	evo EVOLVE_LEVEL, 37, TOXICROAK
+	db 0 ; no more evolutions
+	learnset 1, POISON_STING
+	learnset 3, MUD_SLAP
+	learnset 8, ASTONISH
+	learnset 10, TAUNT
+	learnset 15, PURSUIT
+	learnset 17, FEINT_ATTACK
+	learnset 22, REVENGE
+	learnset 24, SWAGGER
+	learnset 29, MUD_BOMB
+	learnset 31, POISON_JAB
+	learnset 36, TOXIC
+	learnset 38, SUCKER_PUNCH
+	learnset 43, NASTY_PLOT
+	learnset 45, SLUDGE_BOMB
+	db 0 ; no more level-up moves

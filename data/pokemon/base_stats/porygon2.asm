@@ -1,4 +1,4 @@
-	base_species PORYGON2 ; 344
+	base_species PORYGON2 ; 345
 
 	db  85,  80,  90,  60, 105,  95 ; 515 BST
 	evs  1,   1,   2,   1,   2,   2

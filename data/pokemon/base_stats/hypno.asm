@@ -1,4 +1,4 @@
-	base_species HYPNO ; 177
+	base_species HYPNO ; 178
 
 	db  85,  90,  80,  67,  68, 115 ; 505 BST
 	evs  1,   2,   1,   1,   1,   2
