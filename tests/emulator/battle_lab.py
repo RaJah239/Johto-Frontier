@@ -79,6 +79,56 @@ def base_battle(rom=None):
         return game.save_state()
 
 
+OAM = 0xFE00
+MENU_TOP = 128  # the battle menu's own icons sit below this row
+
+
+def play_anim(game, move, turn, frames):
+    """Play move's battle animation from the next VBlank interrupt; return each
+    frame's (wBGP, sprites above the menu as (x, y)).
+
+    The battle menu polls the joypad without DelayFrame, so the animation is entered
+    at the VBlank entry ($0040) and returns there. Interrupts are off inside the
+    handler, but the animation waits on VBlank, so it starts through a stub on the
+    stack: ei, jp PlayBattleAnim."""
+    gb, rf = game.gb, game.gb.register_file
+    vblank = (0, 0x0040)
+    bank, address = game.symbol("PlayBattleAnim")
+    hrom = game.symbol("hROMBank")[1]
+    entered = []
+
+    def enter(_):
+        if entered:
+            return
+        entered.append(1)
+        game.write_raw("wFXAnimID", MOVES[move].to_bytes(2, "little"))
+        gb.memory[game.symbol("hBattleTurn")[1]] = turn
+        rf.SP -= 2
+        gb.memory[rf.SP] = vblank[1] & 0xFF
+        gb.memory[rf.SP + 1] = vblank[1] >> 8
+        gb.memory[0x2000] = bank
+        gb.memory[hrom] = bank
+        stub = rf.SP - 8  # below the return address; overwritten once it has run
+        for i, byte in enumerate((0xFB, 0xC3, address & 0xFF, address >> 8)):
+            gb.memory[stub + i] = byte
+        rf.PC = stub
+
+    out = []
+    gb.hook_register(*vblank, enter, None)
+    try:
+        for _ in range(frames):
+            game._tick(1)
+            sprites = [(gb.memory[OAM + i * 4 + 1] - 8, gb.memory[OAM + i * 4] - 16)
+                       for i in range(40)
+                       if 0 < gb.memory[OAM + i * 4] < MENU_TOP
+                       and 0 < gb.memory[OAM + i * 4 + 1] < 168]
+            out.append((game.read("wBGP")[0], sprites))
+    finally:
+        gb.hook_deregister(*vblank)
+    assert entered and any(s for _, s in out), f"{move} drew no sprites"
+    return out
+
+
 class Lab:
     def __init__(self, game, state):
         self.game, self.state = game, state

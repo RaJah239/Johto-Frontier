@@ -5,11 +5,9 @@ the target's side of the screen on either turn, and every sprite is gone and the
 palette restored once the animation ends."""
 import pytest
 
-from battle_lab import MOVES, base_battle
+from battle_lab import base_battle, play_anim
 from harness import Game
 
-OAM = 0xFE00
-MENU_TOP = 128  # the menu's own icons sit below this row
 FRAMES = 300
 
 
@@ -19,47 +17,7 @@ def battle_state():
 
 
 def play(game, turn):
-    """Play Lava Plume from the next VBlank interrupt; return each frame's (wBGP, sprites as (x, y)).
-
-    The overworld does not call DelayFrame, so the animation is entered at the VBlank
-    entry ($0040) and returns there. Interrupts are off inside the handler, but the
-    animation waits on VBlank, so it starts through a stub on the stack: ei, jp PlayBattleAnim."""
-    gb, rf = game.gb, game.gb.register_file
-    vblank = (0, 0x0040)
-    bank, address = game.symbol("PlayBattleAnim")
-    hrom = game.symbol("hROMBank")[1]
-    entered = []
-
-    def enter(_):
-        if entered:
-            return
-        entered.append(1)
-        game.write_raw("wFXAnimID", MOVES["LAVA_PLUME"].to_bytes(2, "little"))
-        gb.memory[game.symbol("hBattleTurn")[1]] = turn
-        rf.SP -= 2
-        gb.memory[rf.SP] = vblank[1] & 0xFF
-        gb.memory[rf.SP + 1] = vblank[1] >> 8
-        gb.memory[0x2000] = bank
-        gb.memory[hrom] = bank
-        stub = rf.SP - 8  # below the return address; overwritten once it has run
-        for i, byte in enumerate((0xFB, 0xC3, address & 0xFF, address >> 8)):
-            gb.memory[stub + i] = byte
-        rf.PC = stub
-
-    frames = []
-    gb.hook_register(*vblank, enter, None)
-    try:
-        for _ in range(FRAMES):
-            game._tick(1)
-            sprites = [(gb.memory[OAM + i * 4 + 1] - 8, gb.memory[OAM + i * 4] - 16)
-                       for i in range(40)
-                       if 0 < gb.memory[OAM + i * 4] < MENU_TOP
-                       and 0 < gb.memory[OAM + i * 4 + 1] < 168]
-            frames.append((game.read("wBGP")[0], sprites))
-    finally:
-        gb.hook_deregister(*vblank)
-    assert entered and any(s for _, s in frames), "Lava Plume drew no sprites"
-    return frames
+    return play_anim(game, "LAVA_PLUME", turn, FRAMES)
 
 
 def check(frames, on_target):
@@ -71,7 +29,7 @@ def check(frames, on_target):
     bgp = [b for b, _ in frames]
     assert 0x1B in bgp, "the screen never darkened"
     # the animation's palettes: from darkening until it restores the normal one
-    # (the overworld it returns to here may change wBGP afterwards)
+    # (the battle menu it returns to here may change wBGP afterwards)
     start = bgp.index(0x1B)
     end = next((i for i in range(start, len(bgp)) if bgp[i] not in (0x1B, 0)), None)
     assert end is not None and bgp[end] == bgp[0], "palette not restored"
