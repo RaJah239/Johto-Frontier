@@ -1798,19 +1798,7 @@ WinTrainerBattle:
 	jr nz, .battle_tower
 
 	call BattleWinSlideInEnemyTrainerFrontpic
-
-	ld a, [wBattleType]
-	cp BATTLETYPE_CANLOSE
-	jr nz, .skip_heal
-	cp BATTLETYPE_INVERSE
-	jr z, .do_heal
-	cp BATTLETYPE_TRICK_ROOM
-	jr nz, .skip_heal
-
-.do_heal
-	predef HealParty
-
-.skip_heal
+	; (no heal here: the Grand Gauntlet and Battle Plaza scripts heal)
 	call PrintWinLossText
 
 ; Don't show money award text if base reward = 0
