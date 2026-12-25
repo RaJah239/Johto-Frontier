@@ -32,16 +32,18 @@ MoveDetailsMenu_SetupScreen:
 
 ChooseMoveToLearn::
 	ld hl, MoveDetailsMenuPartyMonHeader
+	push hl
+	farcall FadeOutToWhite
 	jr MoveDetailsMenu_ChooseMove
 
 ChooseMoveToReplace::
 ; Forgetting a move: the four known moves and the one being learned, all at once.
+; No fade: the time-of-day fade tints the party menu or battle screen.
 	ld hl, MoveDetailsMenuReplaceHeader
+	push hl
 	; fallthrough
 
 MoveDetailsMenu_ChooseMove:
-	push hl
-	farcall FadeOutToWhite
 	farcall BlankScreen
 	pop hl
 	call MoveDetailsMenu_SetupScreen

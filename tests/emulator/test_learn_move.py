@@ -28,7 +28,7 @@ def reach_trying_to_learn(game):
     game.write("wPartyMon1PP", bytes((10, 10, 10, 10)))
     game.write("wOptions5", bytes((game.read("wOptions5")[0] | AUTO_WILD,)))
     start_wild_battle(game, menu_step=3)
-    for name in ("ForgetMove", "ChooseMoveToReplace", "YesNoBox"):
+    for name in ("ForgetMove", "ChooseMoveToReplace", "YesNoBox", "FadeOutToWhite"):
         game.hook(name)
     game.hits.clear()
     game.write("wBattleMonSpeed", b"\xff\xff")
@@ -56,6 +56,26 @@ def test_trying_to_learn_text_opens_the_move_screen_without_a_yes_no(town_state)
         open_move_screen(game)
         assert "YesNoBox" not in game.hits  # no "Delete an older move?" question
         assert moves(game) == FULL
+
+
+def test_one_press_on_the_text_opens_the_move_screen(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        reach_trying_to_learn(game)
+        game.tick(300)  # the whole text prints and scrolls by itself
+        assert "ChooseMoveToReplace" not in game.hits
+        game.press("a", 2, 0)
+        game.tick(30)
+        assert "ChooseMoveToReplace" in game.hits
+
+
+def test_move_screen_opens_without_the_time_of_day_fade(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        reach_trying_to_learn(game)
+        open_move_screen(game)
+        # that fade tinted the battle screen and party menu for a few frames
+        assert "FadeOutToWhite" not in game.hits
 
 
 def test_no_to_stop_learning_reopens_the_move_screen_directly(town_state):
