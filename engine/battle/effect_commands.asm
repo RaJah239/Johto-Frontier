@@ -6700,8 +6700,7 @@ BattleCommand_WeatherBasedHeal:
 	and a
 	jr z, .Heal
 
-; x2 in sun
-; /2 in rain/sandstorm
+; 1/2 normally; 2/3 in sun; 1/3 in rain, sandstorm and snow
 	inc c
 	cp WEATHER_SUN
 	jr z, .Heal
