@@ -163,7 +163,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 
 - N8 (not a battle rule): `PlayBattleMusic` plays the champion theme only for `RIVAL2_2_CHIKORITA` (`jr z` after the
   `cp`): the Indigo Plateau rival with Cyndaquil or Totodile gets the plain rival theme (Crystal: all three).
-  Recommendation: `jr .done`, unless meant.
+  Recommendation: `jr .done`, unless meant. Done as E24 (6cbc5cc064) before this was noticed: revert if the Chikorita-only theme was meant.
 - N10: the inverse type chart (`data/types/type_matchups.asm` `InverseTypeMatchups`) flips all 130 entries of the normal chart,
   plus 3 that the normal chart does not have: Grass vs Ice, Ghost vs Steel and Dark vs Steel are super effective in an inverse
   battle though they are neutral normally (Ghost/Dark vs Steel look like Gen 2 leftovers). Recommendation: drop the 3, so the
