@@ -1,4 +1,4 @@
-	base_species ONIX ; 133
+	base_species ONIX ; 134
 
 	;   hp  atk  def  spd  sat  sdf ; BST 500
 	db  70,  80, 130,  90,  30, 100

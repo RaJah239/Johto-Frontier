@@ -102,6 +102,7 @@ PORTED_EVOLUTIONS = [
     ("WAILMER", "WAILORD"),
     ("VIBRAVA", "FLYGON"),
     ("TRAPINCH", "VIBRAVA"),
+    ("MAKUHITA", "HARIYAMA"),
 ]
 
 

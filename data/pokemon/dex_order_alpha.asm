@@ -205,6 +205,7 @@ AlphabeticalPokedexOrder:
 	dw MAGNEMITE
 	dw MAGNETON
 	dw MAGNEZONE
+	dw MAKUHITA
 	dw MAMOSWINE
 	dw MANECTRIC
 	dw MANKEY

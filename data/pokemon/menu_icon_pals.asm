@@ -136,6 +136,7 @@ MonMenuIconPals:
 	icon_pals GRAY,   GREEN  ; MACHOP
 	icon_pals RED,    BROWN  ; MACHOKE
 	icon_pals RED,    BROWN  ; MACHAMP
+	icon_pals YELLOW, YELLOW ; MAKUHITA
 	icon_pals YELLOW, PINK   ; HARIYAMA
 	icon_pals BLUE,   PINK   ; GIBLE
 	icon_pals BLUE,   BLUE   ; GABITE

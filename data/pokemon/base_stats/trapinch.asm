@@ -1,4 +1,4 @@
-	base_species TRAPINCH ; 130
+	base_species TRAPINCH ; 131
 
 	db  45, 100,  45,  10,  45,  45 ; 290 BST
 	evs 0, 1, 0, 0, 0, 0

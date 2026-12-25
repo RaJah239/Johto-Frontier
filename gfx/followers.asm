@@ -1321,3 +1321,7 @@ Follower_trapinch:: INCBIN "gfx/followers/trapinch_masked.2bpp.lz"
 SECTION "Follower hariyama", ROMX
 Follower_hariyama:: INCBIN "gfx/followers/hariyama_masked.2bpp.lz"
 
+
+SECTION "Follower makuhita", ROMX
+Follower_makuhita:: INCBIN "gfx/followers/makuhita_masked.2bpp.lz"
+

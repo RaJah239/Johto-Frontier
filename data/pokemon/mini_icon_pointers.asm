@@ -137,6 +137,7 @@ MiniIconPointers:
 	mini_gfx MachopMini
 	mini_gfx MachokeMini
 	mini_gfx MachampMini
+	mini_gfx MakuhitaMini
 	mini_gfx HariyamaMini
 	mini_gfx GibleIcon
 	mini_gfx GabiteIcon
@@ -535,6 +536,7 @@ MiniMaskPointers:
 	mini_gfx MachopMiniMask
 	mini_gfx MachokeMiniMask
 	mini_gfx MachampMiniMask
+	mini_gfx MakuhitaMiniMask
 	mini_gfx HariyamaMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask

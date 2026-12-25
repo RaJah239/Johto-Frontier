@@ -2507,3 +2507,18 @@ HariyamaEvosAttacks:
 	learnset 35, SEISMIC_TOSS
 	learnset 49, CLOSE_COMBAT
 	db 0 ; no more level-up moves
+
+MakuhitaEvosAttacks:
+	evo EVOLVE_LEVEL, 24, HARIYAMA
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, FOCUS_ENERGY
+	learnset 11, FAKE_OUT
+	learnset 15, REVENGE
+	learnset 18, WHIRLWIND
+	learnset 22, KNOCK_OFF
+	learnset 29, BELLY_DRUM
+	learnset 32, SEISMIC_TOSS
+	learnset 42, CLOSE_COMBAT
+	learnset 45, REVERSAL
+	db 0 ; no more level-up moves

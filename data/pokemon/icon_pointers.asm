@@ -130,6 +130,7 @@ IconPointers:
 	dw MachopIcon
 	dw MachokeIcon
 	dw MachampIcon
+	dw MakuhitaIcon
 	dw HariyamaIcon
 	dw GibleIcon
 	dw GabiteIcon

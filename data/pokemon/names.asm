@@ -129,6 +129,7 @@ PokemonNames::
 	db "Machop@@@@"
 	db "Machoke@@@"
 	db "Machamp@@@"
+	db "MAKUHITA@@"
 	db "HARIYAMA@@"
 	db "Gible@@@@@"
 	db "Gabite@@@@"

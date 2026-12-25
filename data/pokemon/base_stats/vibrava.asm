@@ -1,4 +1,4 @@
-	base_species VIBRAVA ; 131
+	base_species VIBRAVA ; 132
 
 	db  50,  70,  50,  70,  50,  50 ; 340 BST
 	evs 0, 1, 0, 1, 0, 0

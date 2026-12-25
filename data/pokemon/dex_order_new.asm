@@ -127,6 +127,7 @@ NewPokedexOrder:
 	dw MACHOP
 	dw MACHOKE
 	dw MACHAMP
+	dw MAKUHITA
 	dw HARIYAMA
 	dw GIBLE
 	dw GABITE

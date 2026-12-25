@@ -125,6 +125,7 @@ FramesPointers:
 	dw MachopFrames
 	dw MachokeFrames
 	dw MachampFrames
+	dw MakuhitaFrames
 	dw HariyamaFrames
 	dw GibleFrames
 	dw GabiteFrames

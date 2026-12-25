@@ -523,3 +523,11 @@ TrapinchEggMoves:
 	dw MUD_SHOT
 	dw QUICK_ATTACK
 	dw -1 ; end
+
+MakuhitaEggMoves:
+	dw BULLET_PUNCH
+	dw COUNTER
+	dw FEINT_ATTACK
+	dw FORESIGHT
+	dw REVENGE
+	dw -1 ; end

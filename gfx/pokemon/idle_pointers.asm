@@ -125,6 +125,7 @@ AnimationIdlePointers:
 	dw MachopAnimationIdle
 	dw MachokeAnimationIdle
 	dw MachampAnimationIdle
+	dw MakuhitaAnimationIdle
 	dw HariyamaAnimationIdle
 	dw GibleAnimationIdle
 	dw GabiteAnimationIdle

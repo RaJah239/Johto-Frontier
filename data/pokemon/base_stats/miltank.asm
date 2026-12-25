@@ -1,4 +1,4 @@
-	base_species MILTANK ; 205
+	base_species MILTANK ; 206
 
 	db  95,  90, 105, 100,  40,  70 ; 500 BST
 	evs  2,   2,   2,   2,   0,   1

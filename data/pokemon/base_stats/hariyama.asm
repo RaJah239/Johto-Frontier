@@ -1,4 +1,4 @@
-	base_species HARIYAMA ; 126
+	base_species HARIYAMA ; 127
 
 	db 144, 120,  60,  50,  40,  60 ; 474 BST
 	evs 2, 0, 0, 0, 0, 0

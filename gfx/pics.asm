@@ -1399,3 +1399,8 @@ SECTION "Pics Hariyama", ROMX
 HariyamaFrontpic:INCBIN "gfx/pokemon/hariyama/front.animated.2bpp.lz"
 HariyamaBackpic:      INCBIN "gfx/pokemon/hariyama/back.2bpp.lz"
 
+
+SECTION "Pics Makuhita", ROMX
+MakuhitaFrontpic:INCBIN "gfx/pokemon/makuhita/front.animated.2bpp.lz"
+MakuhitaBackpic:      INCBIN "gfx/pokemon/makuhita/back.2bpp.lz"
+

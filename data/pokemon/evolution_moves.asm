@@ -125,6 +125,7 @@ EvolutionMoves::
    dw NO_MOVE      ; MACHOP
    dw NO_MOVE      ; MACHOKE
    dw NO_MOVE      ; MACHAMP
+   dw NO_MOVE      ; MAKUHITA
    dw NO_MOVE      ; HARIYAMA
    dw NO_MOVE      ; GIBLE
    dw NO_MOVE      ; GABITE

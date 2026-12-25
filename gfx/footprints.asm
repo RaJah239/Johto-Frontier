@@ -135,6 +135,7 @@ Footprints:
  INCBIN "gfx/footprints/machop.1bpp" ; MACHOP
  INCBIN "gfx/footprints/machoke.1bpp" ; MACHOKE
  INCBIN "gfx/footprints/machamp.1bpp" ; MACHAMP
+ INCBIN "gfx/footprints/makuhita.1bpp" ; MAKUHITA
  INCBIN "gfx/footprints/hariyama.1bpp" ; HARIYAMA
  INCBIN "gfx/footprints/gible.1bpp" ; GIBLE
  INCBIN "gfx/footprints/gabite.1bpp"

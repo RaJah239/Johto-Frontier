@@ -127,6 +127,7 @@ EvosAttacksPointers::
 	dw MachopEvosAttacks
 	dw MachokeEvosAttacks
 	dw MachampEvosAttacks
+	dw MakuhitaEvosAttacks
 	dw HariyamaEvosAttacks
 	dw GibleEvosAttacks
 	dw GabiteEvosAttacks

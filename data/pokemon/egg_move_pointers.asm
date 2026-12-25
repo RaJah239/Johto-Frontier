@@ -125,6 +125,7 @@ EggMovePointers::
 	dw MachopEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw MakuhitaEggMoves
 	dw NoEggMoves
 	dw GibleEggMoves
 	dw NoEggMoves

@@ -1,4 +1,4 @@
-	base_species SCYTHER ; 160
+	base_species SCYTHER ; 161
 
 	db  70, 110,  80, 105,  55,  80 ; 500 BST
 	evs  1,   2,   1,   2,   0,   1
