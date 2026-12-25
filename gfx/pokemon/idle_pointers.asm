@@ -195,6 +195,7 @@ AnimationIdlePointers:
 	dw BulbasaurAnimationIdle
 	dw IvysaurAnimationIdle
 	dw VenusaurAnimationIdle
+	dw BonslyAnimationIdle
 	dw SudowoodoAnimationIdle
 	dw KoffingAnimationIdle
 	dw WeezingAnimationIdle

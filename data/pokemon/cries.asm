@@ -201,6 +201,7 @@ PokemonCries::
 	mon_cry CRY_BULBASAUR,   128,  129 ; BULBASAUR
 	mon_cry CRY_BULBASAUR,    -40,   256 ; IVYSAUR Ax6
 	mon_cry CRY_BULBASAUR,   -160,   400 ; VENUSAUR Ax6
+	mon_cry CRY_SLOWPOKE,  $03c,  $15a ; BONSLY
 	mon_cry CRY_CLEFFA,      3904,   384 ; SUDOWOODO
 	mon_cry CRY_GOLEM,        230,   349 ; KOFFING
 	mon_cry CRY_GOLEM,        255,   383 ; WEEZING

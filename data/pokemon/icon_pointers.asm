@@ -200,6 +200,7 @@ IconPointers:
 	dw BulbasaurIcon
 	dw IvysaurIcon
 	dw VenusaurIcon
+	dw BonslyIcon
 	dw SudowoodoIcon
 	dw KoffingIcon
 	dw WeezingIcon

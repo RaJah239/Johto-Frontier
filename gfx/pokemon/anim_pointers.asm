@@ -195,6 +195,7 @@ AnimationPointers:
 	dw BulbasaurAnimation
 	dw IvysaurAnimation
 	dw VenusaurAnimation
+	dw BonslyAnimation
 	dw SudowoodoAnimation
 	dw KoffingAnimation
 	dw WeezingAnimation

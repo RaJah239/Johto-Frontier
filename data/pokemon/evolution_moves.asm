@@ -195,6 +195,7 @@ EvolutionMoves::
    dw NO_MOVE      ; BULBASAUR
    dw NO_MOVE      ; IVYSAUR
    dw NO_MOVE      ; VENUSAUR
+   dw NO_MOVE      ; BONSLY
    dw NO_MOVE      ; SUDOWOODO
    dw NO_MOVE      ; KOFFING
    dw NO_MOVE      ; WEEZING

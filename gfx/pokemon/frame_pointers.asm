@@ -195,6 +195,7 @@ FramesPointers:
 	dw BulbasaurFrames
 	dw IvysaurFrames
 	dw VenusaurFrames
+	dw BonslyFrames
 	dw SudowoodoFrames
 	dw KoffingFrames
 	dw WeezingFrames

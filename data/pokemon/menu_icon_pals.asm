@@ -206,6 +206,7 @@ MonMenuIconPals:
 	icon_pals GREEN,  YELLOW ; BULBASAUR
 	icon_pals GREEN,  YELLOW ; IVYSAUR
 	icon_pals GREEN,  YELLOW ; VENUSAUR
+	icon_pals BROWN,  PINK   ; BONSLY
 	icon_pals GREEN,  RED    ; SUDOWOODO
 	icon_pals PURPLE, BLUE   ; KOFFING
 	icon_pals PURPLE, BLUE   ; WEEZING

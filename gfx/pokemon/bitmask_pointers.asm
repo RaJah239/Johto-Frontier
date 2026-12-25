@@ -195,6 +195,7 @@ BitmasksPointers:
 	dw BulbasaurBitmasks
 	dw IvysaurBitmasks
 	dw VenusaurBitmasks
+	dw BonslyBitmasks
 	dw SudowoodoBitmasks
 	dw KoffingBitmasks
 	dw WeezingBitmasks

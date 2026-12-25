@@ -2547,3 +2547,17 @@ SkittyEvosAttacks:
 	learnset 43, TICKLE
 	learnset 46, PLAY_ROUGH
 	db 0 ; no more level-up moves
+
+BonslyEvosAttacks:
+	evo EVOLVE_HAPPINESS, TR_ANYTIME, SUDOWOODO
+	db 0 ; no more evolutions
+	learnset 1, FLAIL
+	learnset 6, LOW_KICK
+	learnset 10, ROCK_THROW
+	learnset 19, FEINT_ATTACK
+	learnset 24, ROCK_TOMB
+	learnset 28, COUNTER
+	learnset 33, ROCK_SLIDE
+	learnset 37, SUCKER_PUNCH
+	learnset 42, DOUBLE_EDGE
+	db 0 ; no more level-up moves

@@ -400,6 +400,8 @@ PokemonPicPointers::
  	dba IvysaurBackpic
  	dba VenusaurFrontpic
  	dba VenusaurBackpic
+	dba BonslyFrontpic
+	dba BonslyBackpic
  	dba SudowoodoFrontpic
  	dba SudowoodoBackpic
  	dba KoffingFrontpic

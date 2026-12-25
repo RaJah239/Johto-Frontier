@@ -197,6 +197,7 @@ EvosAttacksPointers::
 	dw BulbasaurEvosAttacks
 	dw IvysaurEvosAttacks
 	dw VenusaurEvosAttacks
+	dw BonslyEvosAttacks
 	dw SudowoodoEvosAttacks
 	dw KoffingEvosAttacks
 	dw WeezingEvosAttacks

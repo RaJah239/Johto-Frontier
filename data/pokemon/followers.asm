@@ -195,6 +195,7 @@ FollowerGraphics:
 	dba Follower_bulbasaur
 	dba Follower_ivysaur
 	dba Follower_venusaur
+	dba Follower_bonsly
 	dba Follower_sudowoodo
 	dba Follower_koffing
 	dba Follower_weezing

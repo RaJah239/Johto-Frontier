@@ -1,4 +1,4 @@
-	base_species DUSKNOIR ; 224
+	base_species DUSKNOIR ; 225
 
 	;   hp  atk  def  spd  sat  sdf ; 525 BST
 	db  45, 100, 135,  45,  65, 135

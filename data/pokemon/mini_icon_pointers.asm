@@ -207,6 +207,7 @@ MiniIconPointers:
 	mini_gfx BulbasaurMini
 	mini_gfx IvysaurMini
 	mini_gfx VenusaurMini
+	mini_gfx BonslyMini
 	mini_gfx SudowoodoMini
 	mini_gfx KoffingMini
 	mini_gfx WeezingMini
@@ -608,6 +609,7 @@ MiniMaskPointers:
 	mini_gfx BulbasaurMiniMask
 	mini_gfx IvysaurMiniMask
 	mini_gfx VenusaurMiniMask
+	mini_gfx BonslyMiniMask
 	mini_gfx SudowoodoMiniMask
 	mini_gfx KoffingMiniMask
 	mini_gfx WeezingMiniMask

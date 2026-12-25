@@ -104,6 +104,7 @@ PORTED_EVOLUTIONS = [
     ("TRAPINCH", "VIBRAVA"),
     ("MAKUHITA", "HARIYAMA"),
     ("SKITTY", "DELCATTY"),
+    ("BONSLY", "SUDOWOODO"),
 ]
 
 

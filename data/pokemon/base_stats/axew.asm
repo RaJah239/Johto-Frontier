@@ -1,4 +1,4 @@
-	base_species AXEW ; 330
+	base_species AXEW ; 331
 
 	db  46,  87,  60,  57,  30,  40 ; 320 BST
 	evs 0, 1, 0, 0, 0, 0

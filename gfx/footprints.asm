@@ -205,6 +205,7 @@ Footprints:
  INCBIN "gfx/footprints/bulbasaur.1bpp" ; BULBASAUR
  INCBIN "gfx/footprints/ivysaur.1bpp" ; IVYSAUR
  INCBIN "gfx/footprints/venusaur.1bpp" ; VENUSAUR
+ INCBIN "gfx/footprints/bonsly.1bpp" ; BONSLY
  INCBIN "gfx/footprints/sudowoodo.1bpp"  
  INCBIN "gfx/footprints/blank.1bpp" ; KOFFING
  INCBIN "gfx/footprints/blank.1bpp" ; WEEZING

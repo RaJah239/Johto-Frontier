@@ -195,6 +195,7 @@ EggMovePointers::
 	dw BulbasaurEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw BonslyEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves

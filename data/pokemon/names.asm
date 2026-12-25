@@ -199,6 +199,7 @@ PokemonNames::
 	db "Bulbasaur@"
 	db "Ivysaur@@@"
 	db "Venusaur@@"
+	db "BONSLY@@@@"
 	db "Sudowoodo@"
 	db "Koffing@@@"
 	db "Weezing@@@"

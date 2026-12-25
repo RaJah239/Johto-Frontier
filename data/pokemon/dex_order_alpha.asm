@@ -32,6 +32,7 @@ AlphabeticalPokedexOrder:
 	dw BLAZIKEN
 	dw BLISSEY
 	dw BOLDORE
+	dw BONSLY
 	dw BRELOOM
 	dw BRIONNE
 	dw BRONZONG

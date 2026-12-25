@@ -1,4 +1,4 @@
-	base_species DHELMISE ; 240
+	base_species DHELMISE ; 241
 
 	;   hp  atk  def  spd  sat  sdf ; 517 BST
 	db  70, 131, 100,  40,  86,  90

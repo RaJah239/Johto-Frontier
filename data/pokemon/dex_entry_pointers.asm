@@ -196,6 +196,7 @@ PokedexDataPointerTable:
  	dba BulbasaurPokedexEntry
  	dba IvysaurPokedexEntry
  	dba VenusaurPokedexEntry
+	dba BonslyPokedexEntry
  	dba SudowoodoPokedexEntry
  	dba KoffingPokedexEntry
  	dba WeezingPokedexEntry

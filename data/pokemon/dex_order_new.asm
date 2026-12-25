@@ -197,6 +197,7 @@ NewPokedexOrder:
 	dw BULBASAUR
 	dw IVYSAUR
 	dw VENUSAUR
+	dw BONSLY
 	dw SUDOWOODO
 	dw KOFFING
 	dw WEEZING

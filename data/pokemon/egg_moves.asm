@@ -541,3 +541,9 @@ SkittyEggMoves:
 	dw TICKLE
 	dw ZEN_HEADBUTT
 	dw -1 ; end
+
+BonslyEggMoves:
+	dw HARDEN
+	dw SAND_TOMB
+	dw SELFDESTRUCT
+	dw -1 ; end
