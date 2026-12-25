@@ -143,6 +143,7 @@ AlphabeticalPokedexOrder:
 	dw GOLBAT
 	dw GOLEM_A
 	dw GOODRA
+	dw GOOMY
 	dw GRANBULL
 	dw GRAVELER_A
 	dw GRIMER

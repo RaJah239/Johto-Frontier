@@ -363,6 +363,7 @@ AnimationPointers:
 	dw DeinoAnimation
 	dw ZweilousAnimation
 	dw HydreigonAnimation
+	dw GoomyAnimation
 	dw SliggooAnimation
 	dw GoodraAnimation
 	dw DreepyAnimation

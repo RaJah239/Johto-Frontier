@@ -363,6 +363,7 @@ EggMovePointers::
 	dw DeinoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw GoomyEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
 	dw DreepyEggMoves

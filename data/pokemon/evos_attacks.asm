@@ -2777,3 +2777,19 @@ SliggooEvosAttacks:
 	learnset 43, CURSE
 	learnset 49, BODY_SLAM
 	db 0 ; no more level-up moves
+
+GoomyEvosAttacks:
+	evo EVOLVE_LEVEL, 40, SLIGGOO
+	db 0 ; no more evolutions
+	learnset 1, TACKLE
+	learnset 1, ABSORB
+	learnset 9, DRAGONBREATH
+	learnset 18, PROTECT
+	learnset 23, WATER_PULSE
+	learnset 27, RAIN_DANCE
+	learnset 32, DRAGON_PULSE
+	learnset 36, FLAIL
+	learnset 41, CURSE
+	learnset 45, BODY_SLAM
+	learnset 50, MUDDY_WATER
+	db 0 ; no more level-up moves

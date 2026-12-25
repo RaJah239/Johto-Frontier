@@ -1401,3 +1401,7 @@ Follower_whismur:: INCBIN "gfx/followers/whismur_masked.2bpp.lz"
 SECTION "Follower sliggoo", ROMX
 Follower_sliggoo:: INCBIN "gfx/followers/sliggoo_masked.2bpp.lz"
 
+
+SECTION "Follower goomy", ROMX
+Follower_goomy:: INCBIN "gfx/followers/goomy_masked.2bpp.lz"
+

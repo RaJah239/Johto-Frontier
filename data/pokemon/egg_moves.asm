@@ -587,3 +587,8 @@ WhismurEggMoves:
 	dw HAMMER_ARM
 	dw SMOKESCREEN
 	dw -1 ; end
+
+GoomyEggMoves:
+	dw COUNTER
+	dw OUTRAGE
+	dw -1 ; end

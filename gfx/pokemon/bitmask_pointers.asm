@@ -363,6 +363,7 @@ BitmasksPointers:
 	dw DeinoBitmasks
 	dw ZweilousBitmasks
 	dw HydreigonBitmasks
+	dw GoomyBitmasks
 	dw SliggooBitmasks
 	dw GoodraBitmasks
 	dw DreepyBitmasks

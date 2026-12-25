@@ -92,4 +92,5 @@
 	const CRY_MANECTRIC
 	const CRY_CRABRAWLER
 	const CRY_CHATOT
+	const CRY_GOOMY
 DEF NUM_CRIES EQU const_value

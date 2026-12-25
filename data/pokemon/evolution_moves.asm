@@ -363,6 +363,7 @@ EvolutionMoves::
    dw NO_MOVE      ; DEINO
    dw NO_MOVE      ; ZWEILOUS
    dw NO_MOVE      ; HYDREIGON
+   dw NO_MOVE      ; GOOMY
    dw NO_MOVE      ; SLIGGOO
    dw NO_MOVE      ; GOODRA
    dw NO_MOVE      ; DREEPY

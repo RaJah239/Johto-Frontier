@@ -1712,3 +1712,42 @@ Cry_Chatot_Ch6:
 
 Cry_Chatot_Ch8:
 	sound_ret
+
+Cry_Goomy:
+	channel_count 3
+	channel 5, Cry_Goomy_Ch5
+	channel 6, Cry_Goomy_Ch6
+	channel 8, Cry_Goomy_Ch8
+
+Cry_Goomy_Ch5:
+	duty_cycle_pattern 0, 0, 3, 3
+	square_note 8, 15, 2, $047e
+	square_note 0, 0, 0, $0000
+	square_note 8, 15, 2, $0514
+	square_note 0, 0, 0, $0000
+	square_note 8, 15, 2, $0546
+	square_note 0, 0, 0, $0000
+	duty_cycle_pattern 0, 3, 0, 3
+	square_note 5, 8, 3, $0622
+	sound_ret
+
+Cry_Goomy_Ch6:
+	duty_cycle_pattern 2, 0, 3, 1
+	square_note 9, 5, 7, $0514
+	square_note 0, 0, 7, $012c
+	square_note 9, 5, 7, $05dc
+	square_note 0, 0, 7, $012c
+	square_note 9, 5, 7, $0640
+	square_note 0, 0, 7, $012c
+	square_note 15, 13, 5, $066e
+	square_note 0, 13, 5, $066e
+	duty_cycle_pattern 0, 0, 2, 3
+	square_note 2, 7, 6, $05dc
+	square_note 0, 0, 0, $0000
+	square_note 2, 7, 6, $0578
+	square_note 0, 0, 0, $0000
+	square_note 2, 7, 4, $0514
+	sound_ret
+
+Cry_Goomy_Ch8:
+	noise_note 1, 0, 1, $00

@@ -365,6 +365,7 @@ NewPokedexOrder:
 	dw DEINO
 	dw ZWEILOUS
 	dw HYDREIGON
+	dw GOOMY
 	dw SLIGGOO
 	dw GOODRA
 	dw DREEPY

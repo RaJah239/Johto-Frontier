@@ -368,6 +368,7 @@ IconPointers:
 	dw DeinoIcon
 	dw ZweilousIcon
 	dw HydreigonIcon
+	dw GoomyIcon
 	dw SliggooIcon
 	dw GoodraIcon
 	dw DreepyIcon

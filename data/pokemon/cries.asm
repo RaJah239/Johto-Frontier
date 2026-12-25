@@ -369,6 +369,7 @@ PokemonCries::
 	mon_cry CRY_METAPOD,  $094,  $100 ; DEINO
 	mon_cry CRY_VULPIX, -$0ee,  $090 ; ZWEILOUS
 	mon_cry CRY_GOLEM,       -200,   450 ; HYDREIGON SourApple
+	mon_cry CRY_GOOMY,  $0b4,  $0ea ; GOOMY
 	mon_cry CRY_CHATOT, -$01a,  $2e6 ; SLIGGOO
 	mon_cry CRY_SLOWPOKE,    -150,   420 ; GOODRA
 	mon_cry CRY_NIDORAN_M,  $c00,  $300 ; DREEPY

@@ -363,6 +363,7 @@ FramesPointers:
 	dw DeinoFrames
 	dw ZweilousFrames
 	dw HydreigonFrames
+	dw GoomyFrames
 	dw SliggooFrames
 	dw GoodraFrames
 	dw DreepyFrames

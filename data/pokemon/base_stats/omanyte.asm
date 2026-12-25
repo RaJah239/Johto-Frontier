@@ -1,4 +1,4 @@
-	base_species OMANYTE ; 373
+	base_species OMANYTE ; 374
 
 	db  35,  40, 100,  35,  90,  55 ; 355 BST
 	evs  0,   0,   2,   0,   2,   0

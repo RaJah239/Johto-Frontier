@@ -365,6 +365,7 @@ EvosAttacksPointers::
 	dw DeinoEvosAttacks
 	dw ZweilousEvosAttacks
 	dw HydreigonEvosAttacks
+	dw GoomyEvosAttacks
 	dw SliggooEvosAttacks
 	dw GoodraEvosAttacks
 	dw DreepyEvosAttacks

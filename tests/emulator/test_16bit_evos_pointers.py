@@ -118,6 +118,7 @@ PORTED_EVOLUTIONS = [
     ("LOUDRED", "EXPLOUD"),
     ("WHISMUR", "LOUDRED"),
     ("SLIGGOO", "GOODRA"),
+    ("GOOMY", "SLIGGOO"),
 ]
 
 

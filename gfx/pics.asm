@@ -1499,3 +1499,8 @@ SECTION "Pics Sliggoo", ROMX
 SliggooFrontpic:INCBIN "gfx/pokemon/sliggoo/front.animated.2bpp.lz"
 SliggooBackpic:       INCBIN "gfx/pokemon/sliggoo/back.2bpp.lz"
 
+
+SECTION "Pics Goomy", ROMX
+GoomyFrontpic:INCBIN "gfx/pokemon/goomy/front.animated.2bpp.lz"
+GoomyBackpic:         INCBIN "gfx/pokemon/goomy/back.2bpp.lz"
+
