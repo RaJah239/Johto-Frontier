@@ -620,6 +620,24 @@ def test_simulated_entry_abilities_match_the_engine(lab, field):
     assert out == []
 
 
+@pytest.mark.parametrize("ability", ["Imposter", "Allure", "Imposter, Infiltrator"])
+@pytest.mark.parametrize("field", ["clear", "player's Substitute"])
+def test_simulated_imposter_and_allure_match_the_engine(lab, ability, field):
+    """Imposter (Transform as it comes in: not into a Substitute, D11, unless it has Infiltrator) and Allure
+    (Attract) in the AI's sim as in the engine, against a female and a male mon (Snorlax, DVs $00 / $ff; the
+    candidate male: DVs $ff)."""
+    lab.silence()
+    for name in ability.split(", "):
+        lab.ability(f"{name}Pokemon", "MILOTIC")
+    out = []
+    for dvs in (0x00, 0xFF):
+        fields = {**ENTRY_FIELDS[field], "wPartyMon1DVs": bytes([dvs] * 2), "wBattleMonDVs": bytes([dvs] * 2)}
+        changed = entry_differences(lab, mon("SNORLAX", "TACKLE", "REST"), mon("MILOTIC"), **fields)
+        if changed:
+            out.append((dvs, changed))
+    assert out == []
+
+
 @pytest.mark.parametrize("foe", [None, "Scrappy", "Oblivious", "Contrary", "Resilience"])
 def test_simulated_menace_matches_the_engine(lab, foe):
     """Menace (Attack and Speed -1) in the AI's matchup sim, for its candidates and the player's mons coming in:

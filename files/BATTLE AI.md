@@ -375,7 +375,7 @@ When the AI plays out bringing a Pokémon in (switching, or picking one after a 
 - **Your stats:** Intimidate, Menace, Stifling Aura and Infernal Howl lower them (not through a Substitute, Resilience or your Mist, and Scrappy or Oblivious keeps the Attack; Contrary raises them instead). Fog of War resets all your stat stages when one is raised, so it sends that Pokémon in against a set-up sweeper.
 - **The field:** Light Barrier and Reflect Barrier put up screens, Siegebreaker breaks yours, Clean Sweep clears weather and screens, Chrono Shift sets up Trick Room
 - **Other:** Natural Cure clears its status, Seedfall seeds you, True Sight lets its Normal and Fighting moves hit Ghosts, Disarm knocks off your item (and makes your Unburden Pokémon faster)
-- **Imposter:** it becomes a copy of your Pokémon, boosts and all, so it can mirror a set-up sweeper
+- **Imposter:** it becomes a copy of your Pokémon, boosts and all, so it can mirror a set-up sweeper (not through your Substitute, unless it has Infiltrator)
 - **Allure:** infatuates your Pokémon if it's the opposite gender and not Oblivious
 - **Provocateur:** Taunts your Pokémon, so its healing moves stop working
 - Chaotic Boost's stat is random, so it only counts as a small bonus
