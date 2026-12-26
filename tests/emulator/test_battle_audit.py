@@ -594,6 +594,11 @@ def engine_turn(lab, player, enemy, **fields):
         return None
     lab.run("DetermineMoveOrder", limit=60000)
     order = (PLAYER, ENEMY) if lab.carry() else (ENEMY, PLAYER)
+    # (as Battle_EnemyFirst / Battle_PlayerFirst: Sucker Punch reads it)
+    lab.game.write_raw("wEnemyGoesFirst", bytes([order[0] == ENEMY]))
+    # (as UsedMoveText would, which silence() skips: Counter and Mirror Coat read it)
+    for struct, last in (("wPlayerMoveStruct", "wLastPlayerCounterMove"), ("wEnemyMoveStruct", "wLastEnemyCounterMove")):
+        lab.game.write_raw(last, lab.game.read_raw(struct, 1))
     gb = lab.game.gb
     loop = lab.game.symbol("BattleCommand_EndLoop.double_hit")
     gb.hook_register(*loop, multi_hits, lab)
@@ -665,7 +670,16 @@ KO_TURNS = {
     "sash vs multi-hit": (mon("INFERNAPE", "FURY_STRIKES", hp=0.4), mon("PICHU", "SLUDGE_BOMB", item="FOCUS_SASH"),
                           WEATHER["SNOW"]),
 }
-NO_KO = ("drain then life orb", "immune hit", "two-hit life orb", "enemy two-hit life orb")
+KO_TURNS.update({
+    # (no KO) False Swipe hits Ghosts in the simulation too: it read the move ID the sim never sets (F83)
+    "false swipe on a ghost": (mon("DREEPY", "DRILL_PECK", hp=0.4), mon("DRAPION", "FALSE_SWIPE", hp=0.4), {}),
+    "player false swipe on a ghost": (mon("DRAPION", "FALSE_SWIPE", hp=0.4), mon("DREEPY", "DRILL_PECK", hp=0.4), {}),
+    # and leaves its target at least 1 HP there (F83)
+    "false swipe leaves 1 hp": (mon("PIDGEY", "TACKLE", hp=0.15), mon("MACHAMP", "FALSE_SWIPE"), {}),
+    "player false swipe leaves 1 hp": (mon("MACHAMP", "FALSE_SWIPE"), mon("PIDGEY", "TACKLE", hp=0.15), {}),
+})
+NO_KO = ("drain then life orb", "immune hit", "two-hit life orb", "enemy two-hit life orb", "false swipe on a ghost",
+         "player false swipe on a ghost", "false swipe leaves 1 hp", "player false swipe leaves 1 hp")
 
 
 @pytest.mark.parametrize("case", KO_TURNS)
@@ -680,6 +694,7 @@ def test_simulated_ko_turn_keeps_the_hits_own_effects(lab, case):
     if case not in NO_KO:
         assert 0 in real, real
     assert all(abs(a - b) <= 1 for a, b in zip(real, guess)), (real, guess)
+    assert [hp == 0 for hp in real] == [hp == 0 for hp in guess], (real, guess)  # (1 HP left is not a KO)
 
 
 @pytest.mark.parametrize("side, hits", [(ENEMY, 5), (PLAYER, 2)])

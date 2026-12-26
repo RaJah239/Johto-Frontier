@@ -212,3 +212,216 @@ MSim_StoreChoiceInfo::
 .set_player
 	set MSIM_CH_P, [hl]
 	ret
+
+MSim_PlayerStatusFind::
+; wMSimPStatusPlans = the statuses (MSIM_PSTATUS_*) the player's mon can give
+; the enemy's mon with a status move it has PP for: not Taunted or locked into
+; a move; the enemy's mon has no status, Substitute, Safeguard, Ultimate,
+; Magic Bounce (without Mold Breaker), Serenity or Leaf Guard in the sun; the
+; move's type affects it; not Electric types for paralysis, Fire for a burn,
+; Poison / Steel or Immunity for bad poison. Its Substitute and Safeguard
+; don't stop Infiltrator; powder moves need no Grass type or Overcoat.
+	xor a
+	ld [wMSimPStatusPlans], a
+	ld a, [wEnemyMonSpecies]
+	call IsUltimateSpecies
+	ret c
+	ld a, [wPlayerTauntCount]
+	and a
+	ret nz
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_ENCORED, a
+	ret nz
+	ld a, [wPlayerSubStatus3]
+	and 1 << SUBSTATUS_RAMPAGE | 1 << SUBSTATUS_CHARGED
+	ret nz
+	ld a, [wPlayerSubStatus1]
+	bit SUBSTATUS_ROLLOUT, a
+	ret nz
+	ld a, [wEnemyMonStatus]
+	and a
+	ret nz
+	ld a, [wEnemySubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
+	jr nz, .barrier
+	ld a, [wEnemyScreens]
+	bit SCREENS_SAFEGUARD, a
+	jr z, .no_barrier
+.barrier
+	ldh a, [hBattleTurn]
+	ld b, a
+	xor a ; (the player's mon)
+	ldh [hBattleTurn], a
+	newfarcall InfiltratorBypass
+	ld a, b
+	ldh [hBattleTurn], a
+	ret nc
+.no_barrier
+	ld a, [wEnemyMonSpecies]
+	ld hl, MagicBouncePokemon
+	ld d, BANK(MagicBouncePokemon)
+	call .IsInFarAbilityList
+	jr nc, .no_bounce
+	ld a, [wBattleMonSpecies]
+	ld hl, MoldBreakerPokemon
+	ld d, BANK(MoldBreakerPokemon)
+	call .IsInFarAbilityList
+	ret nc
+.no_bounce
+	ldh a, [hBattleTurn]
+	push af
+	ld a, 1 ; (the enemy's mon)
+	ldh [hBattleTurn], a
+	newfarcall UserHasSerenity
+	jr c, .done
+	newfarcall UserHasLeafGuardInSun
+	jr c, .done
+	ld c, 0
+.loop
+	ld hl, wBattleMonMoves
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr z, .done
+	ld b, a
+	ld hl, wBattleMonPP
+	push bc
+	ld b, 0
+	add hl, bc
+	pop bc
+	ld a, [hl]
+	and PP_MASK
+	jr z, .next
+	ld a, [wDisabledMove]
+	cp b
+	jr z, .next
+	push bc
+	ld a, b
+	ld de, wPlayerMoveStruct
+	newfarcall MSim_LoadMove ; (engine/battle/ai/matchup.asm)
+	pop bc
+	call .Kind
+	jr z, .next
+	ld d, a
+	call .Powder
+	jr c, .next
+	ld a, d
+	; sleep moves work whatever their type
+	cp 1 << MSIM_PSTATUS_SLP_F
+	jr z, .works
+	; the move's type has to affect it, its ability too
+	push bc
+	push af
+	ld a, [wPlayerMoveStruct + MOVE_TYPE]
+	and TYPE_MASK
+	ld b, a
+	farcall AI_IsEnemyImmuneByAbility
+	jr c, .immune
+	xor a
+	ldh [hBattleTurn], a
+	callfar BattleCheckTypeMatchup
+	ld a, 1
+	ldh [hBattleTurn], a
+	pop bc ; b = the kind's bit
+	ld a, [wTypeMatchup]
+	and a
+	ld a, b
+	pop bc
+	jr z, .next
+.works
+	ld hl, wMSimPStatusPlans
+	or [hl]
+	ld [hl], a
+.next
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .loop
+.done
+	pop af
+	ldh [hBattleTurn], a
+	ret
+
+.immune
+	pop af
+	pop bc
+	jr .next
+
+.Powder:
+; Carry if (wPlayerMoveStruct) is a powder move that a Grass type (not Spore)
+; or Overcoat stops. Preserves bc, de.
+	ld a, [wPlayerMoveStruct + MOVE_ANIM]
+	newfarcall IsOvercoatBlockedMove
+	ret nc
+	cpmove SPORE
+	jr z, .not_grass
+	ld a, GRASS
+	call .HasType
+	scf
+	ret z
+.not_grass
+	ld a, [wEnemyMonSpecies]
+	newfarcall IsOvercoatSpecies
+	ret
+
+.Kind:
+; (wPlayerMoveStruct) a = its MSIM_PSTATUS_* bit, or z. Preserves bc.
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	cp EFFECT_PARALYZE
+	jr z, .par
+	cp EFFECT_BURN
+	jr z, .brn
+	cp EFFECT_TOXIC
+	jr z, .tox
+	cp EFFECT_SLEEP
+	jr z, .slp
+.none
+	xor a
+	ret
+.par
+	ld a, ELECTRIC
+	call .HasType
+	jr z, .none
+	ld a, 1 << MSIM_PSTATUS_PAR_F
+	and a
+	ret
+.brn
+	ld a, FIRE
+	call .HasType
+	jr z, .none
+	ld a, 1 << MSIM_PSTATUS_BRN_F
+	and a
+	ret
+.tox
+	ld a, POISON
+	call .HasType
+	jr z, .none
+	ld a, STEEL
+	call .HasType
+	jr z, .none
+	newfarcall UserHasImmunity ; (hBattleTurn = 1)
+	jr c, .none
+	ld a, 1 << MSIM_PSTATUS_TOX_F
+	and a
+	ret
+.slp
+	ld a, 1 << MSIM_PSTATUS_SLP_F
+	and a
+	ret
+
+.HasType:
+; z if the enemy's mon has type a
+	ld hl, wEnemyMonType1
+	cp [hl]
+	ret z
+	inc hl
+	cp [hl]
+	ret
+
+.IsInFarAbilityList:
+; (as MSim_IsInFarAbilityList, engine/battle/ai/matchup.asm)
+	call IsSpeciesSuppressed
+	ccf
+	ret nc
+	jmp IsInFarSpeciesList

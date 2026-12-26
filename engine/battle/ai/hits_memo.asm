@@ -191,8 +191,8 @@ MemoSharedMasks:
 	db $f0
 	dwb wMSimKnock, 1 << MSIM_K_E_PENDING | 1 << MSIM_K_E_HELM
 	db 1 << MSIM_K_P_PENDING | 1 << MSIM_K_P_HELM
-	dwb wMSimChoice, 1 << MSIM_CH_E
-	db 1 << MSIM_CH_P
+	dwb wMSimChoice, 1 << MSIM_CH_E | 1 << MSIM_SWIPE_E
+	db 1 << MSIM_CH_P | 1 << MSIM_SWIPE_P
 
 MemoNextShared:
 ; de = the next shared byte, c = the side's bits in it. Preserves b, hl.

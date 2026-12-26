@@ -997,9 +997,10 @@ BattleCommand_Stab:
 	ld d, b
 	ld e, c
 	pop bc
-	ld a, BATTLE_VARS_MOVE
+	; (by its effect: the AI's simulation loads the move struct, not the move ID)
+	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
-	cpmove FALSE_SWIPE
+	cp EFFECT_FALSE_SWIPE
 	ld c, 0
 	jr nz, .get_type_chart
 	inc c
@@ -1096,9 +1097,9 @@ BattleCheckTypeMatchup:
 	and TYPE_MASK
 	push de
 	push af
-	ld a, BATTLE_VARS_MOVE
+	ld a, BATTLE_VARS_MOVE_EFFECT ; (as above)
 	call GetBattleVar
-	cpmove FALSE_SWIPE
+	cp EFFECT_FALSE_SWIPE
 	ld e, 0
 	jr nz, .move_checked
 	inc e

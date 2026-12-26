@@ -56,7 +56,17 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       Focus Sash / Sturdy save only from the first hit). `--multi 1000 3 4` after F82: 2 gaps, both documented
       approximations (a Life Orb Knock Off takes; a Choice Band Knock Off takes, its boost about 2/3 off). Room for F82:
       cold parts of `ai/matchup.asm` moved to `ai/matchup_far.asm`; `test_near_calls.py` checks no near call or jump
-      crosses banks in engine/battle and engine/abilities (one did, and changed choices). Left: other move effects.
+      crosses banks in engine/battle and engine/abilities (one did, and changed choices). Other move effects
+      (`fuzz_ai_turn.py N seed jobs --effects`: fixed damage, power from a status, HP, item or weight, recharge, trapping,
+      Sucker Punch, Counter / Mirror Coat, Explosion, False Swipe...): `--effects 600 5 4`: 37 gaps. Fixed so far: F83
+      (False Swipe: hits Ghosts, leaves 1 HP). Sorted: Sucker Punch and Counter were harness gaps (`engine_turn`
+      now sets `wEnemyGoesFirst` and the counter moves, which the battle loop and the silenced used-move text set).
+      Open: (a) Super Fang is played as a fixed hit of half the HP at the start of the fight (the engine halves the
+      HP it has then: two Super Fangs never KO); to fix next (F84). (b) Flail / Reversal take their power from the
+      HP at the start of the fight, not when used: needs decision (per-band damage costs speed). (c) Counter, Mirror
+      Coat and Explosion are only played out as the AI's forced first-turn move, so they need a fuzz of
+      AI_SimMoveChoice's moves (the player's Counter / Mirror Coat aren't played out: needs decision). Rerun
+      `--effects` after F84.
    3. No input reading: the same battle state with different player menu choices must give the same AI decision.
    4. Decision scenarios: positions with a clear best action (a KO, a safe switch-in, a safe set-up turn, a coming
       revenge kill); each test asserts the AI's pick.

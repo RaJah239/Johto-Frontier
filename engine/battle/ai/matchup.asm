@@ -197,6 +197,10 @@ DEF MSIM_CH_E      EQU 0
 DEF MSIM_CH_P      EQU 1
 DEF MSIM_CH_E_BEST EQU 2 ; (per turn) the enemy's hit is its strongest move
 DEF MSIM_CH_P_BEST EQU 3
+; and False Swipe (it leaves the target at least 1 HP: MSim_SwipeCap)
+DEF MSIM_SWIPE_E  EQU 4 ; the enemy's strongest move is False Swipe
+DEF MSIM_SWIPE_P  EQU 5
+DEF MSIM_SWIPE_T1 EQU 6 ; AI_SimMoveChoice's forced first-turn attack is False Swipe
 ; wMSimFreeEnemy / wMSimFreePlayer: a side locked into a move by a Choice item: its
 ; strongest hit (a word) and that hit's contact hits without the item and lock,
 ; for when Knock Off takes the item
@@ -2226,6 +2230,13 @@ MSim_EnemyMoveDamage:
 	jr nc, .t1_no_recoil
 	set MSIM_T1_RECOIL_F, [hl]
 .t1_no_recoil
+	ld hl, wMSimChoice
+	res MSIM_SWIPE_T1, [hl]
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_FALSE_SWIPE
+	jr nz, .t1_no_swipe
+	set MSIM_SWIPE_T1, [hl]
+.t1_no_swipe
 	; a recharge move: the enemy loses its second turn
 	ld a, [wEnemyMonSpecies]
 	ld e, a
@@ -2536,6 +2547,7 @@ MSim_ResetPunish:
 	res MSIM_K_E_HELM, [hl]
 	ld hl, wMSimChoice
 	res MSIM_CH_E, [hl]
+	res MSIM_SWIPE_E, [hl]
 	ld hl, wMSimContact
 	jr .clear
 .player
@@ -2548,6 +2560,7 @@ MSim_ResetPunish:
 	res MSIM_K_P_HELM, [hl]
 	ld hl, wMSimChoice
 	res MSIM_CH_P, [hl]
+	res MSIM_SWIPE_P, [hl]
 	ld hl, wMSimContact + 4
 .clear
 	xor a
@@ -2886,7 +2899,7 @@ MSim_IsInFarList_Bank:
 	ld d, BANK(ConstantDamageEffects)
 	jmp IsInFarByteList
 
-MSim_LoadMove:
+MSim_LoadMove::
 ; Copy move a into the move struct at de. Return z to skip it: no power,
 ; Explosion, or Solar Beam with a turn to charge. Sets MSIM_DMG_CONSTANT_F for
 ; fixed-damage moves.
@@ -4057,9 +4070,32 @@ ENDM
 	msim_multi_hit Enemy, Player, E
 	msim_multi_hit Player, Enemy, P
 
+MSim_SwipeCap:
+; hl = HP (big-endian), bc = a False Swipe hit: bc = at most HP - 1. Carry.
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+	dec hl
+	ld a, l
+	sub c
+	ld a, h
+	sbc b
+	jr nc, .fits
+	ld b, h
+	ld c, l
+.fits
+	scf
+	ret
+
 MSim_EnemyEndures:
 ; bc = a hit on the enemy's mon. If Sturdy or a Focus Sash would save it
-; (it's at full HP and the hit would KO it), the hit leaves it at 1 HP.
+; (it's at full HP and the hit would KO it), the hit leaves it at 1 HP; the
+; player's False Swipe leaves it at least 1 HP.
+	ld a, [wMSimChoice]
+	and 1 << MSIM_SWIPE_P | 1 << MSIM_CH_P_BEST
+	cp 1 << MSIM_SWIPE_P | 1 << MSIM_CH_P_BEST
+	ld hl, wMSimEnemyHP
+	jr z, MSim_SwipeCap
 	ld a, [wMSimFlags3]
 	and 1 << MSIM_E_ENDURES_F
 	jr nz, .check
@@ -4081,7 +4117,24 @@ MSim_EnemyEndures:
 	jr MSim_Endures
 
 MSim_PlayerEndures:
-; The same for a hit on the player's mon (also a Focus Band replay: any HP).
+; The same for a hit on the player's mon (also a Focus Band replay: any HP),
+; and the enemy's False Swipe (its strongest move or its forced first-turn one).
+	ld a, [wMSimChoice]
+	bit MSIM_SWIPE_T1, a
+	jr z, .no_t1
+	ld a, [wMSimT1Kind]
+	and $7f
+	cp MSIM_T1_DAMAGE
+	jr z, .swipe
+	ld a, [wMSimChoice]
+.no_t1
+	and 1 << MSIM_SWIPE_E | 1 << MSIM_CH_E_BEST
+	cp 1 << MSIM_SWIPE_E | 1 << MSIM_CH_E_BEST
+	jr nz, .no_swipe
+.swipe
+	ld hl, wMSimPlayerHP
+	jr MSim_SwipeCap
+.no_swipe
 	ld a, [wMSimLuckNext]
 	bit MSIM_LUCK_FOCUS_F, a
 	jr z, .usual
@@ -7830,16 +7883,31 @@ MSim_PerishSongWins:
 
 MSim_StoreBestTraps:
 ; (MSim_KeepBest, a new strongest move for side wMSimSide) Note whether it
-; traps (Wrap, Fire Spin, Whirlpool, Sand Tomb...). Preserves de, hl.
+; traps (Wrap, Fire Spin, Whirlpool, Sand Tomb...), and whether it's False
+; Swipe (MSIM_SWIPE_*). Preserves de, hl.
 	push hl
 	ld a, [wMSimSide]
 	cp MSIM_E_BEST_DRAIN_F
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
-	ld b, 1 << MSIM_E_TRAPS_F
+	lb bc, 1 << MSIM_E_TRAPS_F, 1 << MSIM_SWIPE_E
 	jr z, .got_side
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
-	ld b, 1 << MSIM_P_TRAPS_F
+	lb bc, 1 << MSIM_P_TRAPS_F, 1 << MSIM_SWIPE_P
 .got_side
+	ld hl, wMSimChoice
+	push af
+	ld a, c
+	cpl
+	and [hl]
+	ld [hl], a
+	pop af
+	cp EFFECT_FALSE_SWIPE
+	jr nz, .no_swipe
+	ld a, c
+	or [hl]
+	ld [hl], a
+	ld a, EFFECT_FALSE_SWIPE
+.no_swipe
 	ld hl, wMSimRecoil
 	cp EFFECT_TRAP_TARGET
 	ld a, b

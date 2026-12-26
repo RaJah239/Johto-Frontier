@@ -26,6 +26,16 @@ MULTI_HITS = ["FURY_STRIKES", "ICICLE_SPEAR", "ROCK_BLAST", "SPIKE_CANNON", "DUA
 if "--multi" in sys.argv:  # (multi-hit moves only, as often as the rest)
     sys.argv.remove("--multi")
     MOVES = MOVES + MULTI_HITS * (len(MOVES) // len(MULTI_HITS))
+# Damaging moves whose other effects the simulation plays out as a side's strongest attack (files/BATTLE AI.md): fixed
+# damage, power from a status, HP, item or weight, a recharge turn, trapping damage, Sucker Punch, False Swipe...
+# (Counter, Mirror Coat and Explosion are only played out as the AI's own forced first-turn move: not here.)
+EFFECTS = ["SEISMIC_TOSS", "NIGHT_SHADE", "SUPER_FANG", "DRAGON_RAGE", "FACADE", "HEX", "ACROBATICS",
+           "FLAIL", "REVERSAL", "FOUL_PLAY", "GRASS_KNOT", "HYPER_BEAM", "GIGA_IMPACT", "WRAP", "FIRE_SPIN",
+           "WHIRLPOOL", "SUCKER_PUNCH", "SOLARBEAM", "FALSE_SWIPE", "RAPID_SPIN", "PURSUIT", "RETURN", "FRUSTRATION",
+           "DREAM_EATER", "VENOSHOCK"]
+if "--effects" in sys.argv:  # (these moves only, as often as the rest)
+    sys.argv.remove("--effects")
+    MOVES = MOVES + EFFECTS * max(1, len(MOVES) // len(EFFECTS))
 ITEMS = [None] * 5 + ["LEFTOVERS", "LIFE_ORB", "FOCUS_SASH", "CHOICE_BAND", "CHOICE_SPECS", "EXPERT_BELT",
                       "ROCKY_HELMET", "MUSCLE_BAND"]
 STATUS = [None] * 6 + ["PSN", "BRN", "PAR"]

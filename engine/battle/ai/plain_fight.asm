@@ -138,12 +138,12 @@ MSim_PlainFight::
 	ld a, [wMSimFlags3]
 	and 1 << MSIM_E_ENDURES_F | 1 << MSIM_P_ENDURES_F
 	ret nz
-	; Knock Off, a Choice item's boost, recoil and trapping moves
+	; Knock Off, a Choice item's boost, False Swipe, recoil and trapping moves
 	ld a, [wMSimKnock]
 	and 1 << MSIM_K_E_PENDING | 1 << MSIM_K_P_PENDING
 	ret nz
 	ld a, [wMSimChoice]
-	and 1 << MSIM_CH_E | 1 << MSIM_CH_P
+	and 1 << MSIM_CH_E | 1 << MSIM_CH_P | 1 << MSIM_SWIPE_E | 1 << MSIM_SWIPE_P
 	ret nz
 	ld a, [wMSimRecoil]
 	and 1 << MSIM_E_RECOIL_F | 1 << MSIM_P_RECOIL_F | 1 << MSIM_E_TRAPS_F | 1 << MSIM_P_TRAPS_F
