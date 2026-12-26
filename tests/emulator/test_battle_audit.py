@@ -1344,3 +1344,28 @@ def test_simulated_unburden_after_a_shard_matches_the_engine(lab, item):
     lab.ability("UnburdenPokemon", "MILOTIC")
     assert entry_differences(lab, mon("SNORLAX"), mon("MILOTIC", item=item)) == {}
     assert player_entry_differences(lab, mon("MILOTIC", item=item), mon("SNORLAX")) == {}
+
+
+
+@pytest.mark.parametrize("quick", ["QUICK_CLAW", "Quick Draw"])
+def test_ai_knows_who_moves_first_with_a_quick_item_or_ability(lab, quick):
+    """The Trick Room pairs (docs/battle_audit.md Next): a Quick Claw or Quick Draw mon, either side, in Trick Room
+    or not. The AI counts on neither roll (N15), so with a roll that doesn't land (255: Quick Claw's 1/5 and Quick
+    Draw's 1/3 both miss) it must agree with DetermineMoveOrder."""
+    lab.silence()
+    if quick == "Quick Draw":
+        lab.ability("QuickDrawPokemon", "MACHAMP")
+    item = quick if quick == "QUICK_CLAW" else None
+    seen = set()
+    for side, foe, trick_room in itertools.product((PLAYER, ENEMY), ("SNORLAX", "JOLTEON"), (0, 3)):
+        holder, other = Mon("MACHAMP", "TACKLE", item=item), Mon(foe, "TACKLE")
+        teams = ([holder], [other]) if side == PLAYER else ([other], [holder])
+        lab.setup(*teams, wBattlePlayerAction=0, wCurPlayerMove="TACKLE", wCurEnemyMove="TACKLE",
+                  wTrickRoomCount=trick_room)
+        lab.patch("BattleRandom", b"\x3e\xff\xc9")  # ld a, 255 / ret
+        lab.run("DetermineMoveOrder", limit=60000)
+        player_first = lab.carry()
+        lab.run("DoesAIOutSpeedPlayer", turn=ENEMY)
+        assert lab.carry() != player_first, (side, foe, trick_room)
+        seen.add(player_first)
+    assert seen == {True, False}

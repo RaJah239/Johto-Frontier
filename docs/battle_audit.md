@@ -13,7 +13,7 @@ The working ledger. Read it first, then continue from **Next**. Update it after 
 1. Thinking time: the worst turns are still over the 30-frame goal (see **What the player waits**). What is left is mostly real damage
    calculations (about 160 moves on an offence v offence turn). The AI thinks behind the battle menu and the move list.
 2. F75: fixed (no finding is still suspected).
-3. Turn-order pairs: Quick Claw or Quick Draw with Trick Room, through the engine and the simulation (the engine: both work in Trick Room, `docs/engine_audit.md` N15; the AI counts on neither roll).
+3. Turn-order pairs: done. Quick Claw or Quick Draw with Trick Room: the engine in `test_quick_draw_in_trick_room` (N15), the AI in `test_ai_knows_who_moves_first_with_a_quick_item_or_ability` (either side, in Trick Room or not: when the roll doesn't land, `DoesAIOutSpeedPlayer` agrees with `DetermineMoveOrder`; it counts on neither roll).
 4. The parts of `core.asm` still unread (see Coverage).
 5. The answers to **Needs decision**.
 
@@ -254,8 +254,7 @@ Skipped combinations (status moves): two field states at once, an ability with a
 mon in the air or underground. Attract, Disable, Encore, Spite, Mean Look, Foresight, Roar, Transform and Perish Song were
 compared once by hand (types x field states) without a kept test: only Transform differed (D11).
 
-Skipped elsewhere: two abilities and an item at once; damage with weather, a screen and an item together; turn order
-with Quick Claw under Trick Room; three or more end-of-turn effects on one mon; hazards with a held weather item and an
+Skipped elsewhere: two abilities and an item at once; damage with weather, a screen and an item together; three or more end-of-turn effects on one mon; hazards with a held weather item and an
 entry ability; link battles; inverse battles; Battle Tower rules.
 
 ## Coverage
