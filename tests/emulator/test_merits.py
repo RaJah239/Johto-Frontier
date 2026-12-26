@@ -28,6 +28,7 @@ LIST_ROWS = 4  # merits visible at once
 MERITS = [
     "Defeat Falkner",
     "Defeat Bugsy",
+    "Defeat Whitney",
     "Defeat Morty",
 ]
 NUM_MERITS = len(MERITS)

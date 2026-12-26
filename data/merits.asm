@@ -9,6 +9,7 @@ MeritTable::
 	table_width MERIT_ENTRY_SIZE, MeritTable
 	merit EVENT_BEAT_FALKNER, MeritDefeatFalknerName, MeritDefeatFalknerDesc
 	merit EVENT_BEAT_BUGSY, MeritDefeatBugsyName, MeritDefeatBugsyDesc
+	merit EVENT_BEAT_WHITNEY, MeritDefeatWhitneyName, MeritDefeatWhitneyDesc
 	merit EVENT_BEAT_MORTY,   MeritDefeatMortyName,   MeritDefeatMortyDesc
 	assert_table_length NUM_MERITS
 
@@ -34,6 +35,14 @@ MeritDefeatBugsyName:
 MeritDefeatBugsyDesc:
 	db "Defeat Bugsy, the<LF>"
 	db "Azalea Town<LF>"
+	db "Gym Leader.@"
+
+MeritDefeatWhitneyName:
+	db "Defeat Whitney@"
+
+MeritDefeatWhitneyDesc:
+	db "Defeat Whitney,<LF>"
+	db "the Goldenrod City<LF>"
 	db "Gym Leader.@"
 
 MeritDefeatMortyName:
