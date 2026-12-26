@@ -2,6 +2,7 @@
 (COOLDOWN_FRUIT_TREES), not every 1000 steps."""
 
 import re
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -151,6 +152,72 @@ def test_steps_no_longer_regrow_anything(town):
         assert game.read("wStepCount") == bytes(((count + 1) & 0xFF,))
         assert all(flags(game, FIRST, LAST))
         game.press("up", 2, 40)
+
+
+ROUTE_1 = (15, 3)
+APRICORN_YX = (2 + 4, 12 + 4)  # Route1PinkApricornTree, as stored in wMapObjects
+NUM_OBJECTS, MAPOBJECT_LENGTH = 18, 16
+
+
+def apricorn_struct_id(game):
+    """The Route 1 apricorn's object struct, or 0xFF while it is not shown."""
+    objects = game.read("wMapObjects", NUM_OBJECTS * MAPOBJECT_LENGTH)
+    for i in range(1, NUM_OBJECTS):
+        obj = objects[i * MAPOBJECT_LENGTH:(i + 1) * MAPOBJECT_LENGTH]
+        if (obj[2], obj[3]) == APRICORN_YX:
+            return obj[0]
+    raise AssertionError("no apricorn on this map")
+
+
+def saved_on_route_1_after_a_pick(keep_cooldown):
+    """Save on Route 1 with its apricorn picked; return the cartridge.
+
+    Without keep_cooldown the save looks as it will 24 hours later: the tree flag
+    is still set and the object hidden, but the cooldown is over."""
+    with Game() as game:
+        reach_town(game)
+        game.tick(60)
+        write_table(game, bytes(SLOTS * SIZE))
+        game.call("StartRegrowCooldown")
+        set_flags(game, EVENTS["EVENT_ROUTE_1_APRICORN"], EVENTS["EVENT_ROUTE_1_APRICORN"])
+        game.hook("PlayerEvents")
+        queue_warp(game, *ROUTE_1, 11, 4)
+        game.until(lambda: tuple(game.read("wMapGroup", 2)) == ROUTE_1,
+                   limit=4000, button="a")
+        game.hits.clear()
+        game.until(lambda: "PlayerEvents" in game.hits, limit=4000, button="a")
+        assert apricorn_struct_id(game) == 0xFF
+        if not keep_cooldown:
+            write_table(game, bytes(SLOTS * SIZE))
+        game.hook("SaveBackupChecksum")
+        game.write("wOptions3", bytes((game.read("wOptions3")[0] | 8,)))
+        game.press("start", 60, 100)
+        game.until(lambda: "SaveBackupChecksum" in game.hits, limit=2000, button="a")
+        game.tick(120)
+        return game.export_cartridge()
+
+
+@contextmanager
+def continue_game(ram, rtc):
+    with Game(ram=ram, rtc=rtc) as loaded:
+        for name in ("_TitleScreen", "MainMenuJoypadLoop", "Continue", "PlayerEvents"):
+            loaded.hook(name)
+        loaded.until(lambda: "_TitleScreen" in loaded.hits, limit=4000, button="a")
+        loaded.until(lambda: "MainMenuJoypadLoop" in loaded.hits, limit=2000,
+                     button="start")
+        loaded.until(lambda: "Continue" in loaded.hits, limit=2000, button="a")
+        loaded.until(lambda: "PlayerEvents" in loaded.hits, limit=3000, button="a")
+        yield loaded
+
+
+@pytest.mark.parametrize("keep_cooldown", [False, True])
+def test_continue_shows_items_that_grew_back_while_off(keep_cooldown):
+    with continue_game(*saved_on_route_1_after_a_pick(keep_cooldown)) as game:
+        assert tuple(game.read("wMapGroup", 2)) == ROUTE_1
+        shown = apricorn_struct_id(game) != 0xFF
+        assert shown == (not keep_cooldown)
+        assert flags(game, EVENTS["EVENT_ROUTE_1_APRICORN"],
+                     EVENTS["EVENT_ROUTE_1_APRICORN"]) == [keep_cooldown]
 
 
 def test_sources_use_the_shared_cooldown():

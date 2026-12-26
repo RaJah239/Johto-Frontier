@@ -196,6 +196,7 @@ MapSetupScript_Continue:
 	mapsetup ClearWeather
 	mapsetup GetMapScreenCoords
 	mapsetup HandleContinueMap
+	mapsetup RegrowMapObjects
 	mapsetup SetCurrentWeather
 	mapsetup SelectWeatherObjPalette
 	mapsetup LoadBlockData

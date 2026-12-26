@@ -331,6 +331,52 @@ RegrowItemsScript::
 	ld [wScriptVar], a
 	ret
 
+RegrowMapObjects::
+; Continue keeps the saved objects, so show the trees and mushrooms on this map
+; that grew back while the game was off. Warps and connections reload them anyway.
+	call RegrowItemsIfReady
+	ret c
+	ld a, 1 ; skip the player
+.loop
+	push af
+	call GetMapObject
+	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
+	add hl, bc
+	ld a, [hl]
+	cp -1
+	jr nz, .next ; already shown
+	ld hl, MAPOBJECT_EVENT_FLAG
+	add hl, bc
+	ld a, [hli]
+	sub LOW(FIRST_REGROW_EVENT)
+	ld e, a
+	ld a, [hl]
+	sbc HIGH(FIRST_REGROW_EVENT)
+	jr nz, .next
+	ld a, e
+	cp NUM_REGROW_EVENTS
+	jr nc, .next
+	ld hl, MAPOBJECT_Y_COORD
+	add hl, bc
+	ld a, [wPlayerMapY]
+	cp [hl]
+	jr nz, .show
+	inc hl ; MAPOBJECT_X_COORD
+	ld a, [wPlayerMapX]
+	cp [hl]
+	jr z, .next ; never on top of the player
+.show
+	pop af
+	push af
+	call UnmaskCopyMapObjectStruct
+.next
+	pop af
+	inc a
+	cp NUM_OBJECTS
+	jr nz, .loop
+	ret
+	assert MAPOBJECT_X_COORD == MAPOBJECT_Y_COORD + 1
+
 CooldownRemainingText::
 	text "Cooldown timer:"
 	line "@"
