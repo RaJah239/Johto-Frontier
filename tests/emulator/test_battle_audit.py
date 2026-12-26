@@ -573,7 +573,7 @@ def multi_hits(lab):
         r.A = 2
 
 
-def engine_turn(lab, player, enemy, **fields):
+def engine_turn(lab, player, enemy, player_roll=HIGHEST_ROLL, **fields):
     """(player HP, enemy HP) after one turn in the engine: its move order, each side's first move and residual damage,
     then the end of the turn. As the simulation assumes: the enemy's lowest roll, the player's highest, no crits,
     every move hits. None on a speed tie (the engine flips a coin)."""
@@ -582,7 +582,7 @@ def engine_turn(lab, player, enemy, **fields):
     status_stats(lab)
     turn = lab.game.symbol("hBattleTurn")[1] & 0xFF
     # ldh a, [hBattleTurn] / and a / ld a, HIGHEST_ROLL / ret z / ld a, LOWEST_ROLL / ret
-    lab.patch("BattleRandom", bytes((0xF0, turn, 0xA7, 0x3E, HIGHEST_ROLL, 0xC8, 0x3E, LOWEST_ROLL, 0xC9)))
+    lab.patch("BattleRandom", bytes((0xF0, turn, 0xA7, 0x3E, player_roll, 0xC8, 0x3E, LOWEST_ROLL, 0xC9)))
     crit = lab.game.symbol("wCriticalHit")[1]
     lab.patch("_BattleCommand_Critical", bytes((0xAF, 0xEA, crit & 0xFF, crit >> 8, 0xC9)))
     for side, name in enumerate(("wPlayerSubStatus4", "wEnemySubStatus4")):
@@ -689,6 +689,50 @@ KO_TURNS.update({
     "sucker punch moving second": (mon("PORYGONZ", "MACH_PUNCH"), mon("ROSELIA", "SUCKER_PUNCH"), {}),
     "player sucker punch moving second": (mon("ROSELIA", "SUCKER_PUNCH"), mon("PORYGONZ", "MACH_PUNCH"), {}),
 })
+MSIM_FIELD = {"COUNTER": 0x81, "MIRROR_COAT": 0x82}  # engine/battle/ai/matchup.asm
+
+
+def simulated_t1_turn(lab, player, enemy, **fields):
+    """simulated_turn with the enemy's first move forced (AI_SimMoveChoice): Counter or Mirror Coat."""
+    lab.setup([player], [enemy], **fields)
+    status_stats(lab)
+    lab.game.write_raw("wMSimT1Kind", b"\0")
+    lab.game.write_raw("wMSimInflict", b"\0")
+    lab.run("MSim_SetupActive")
+    lab.run("MSim_SetupSides")
+    lab.game.write_raw("wMSimT1Kind", bytes([MSIM_T1_STATUS]))
+    lab.game.write_raw("wMSimT1Effect", bytes([MSIM_FIELD[enemy.moves[0]]]))
+    lab.game.write_raw("wMSimTurns", bytes([32]))
+    lab.run("MSim_ChooseActions")
+    lab.run("MSim_PlayTurn")
+    return hps(lab, ("wMSimPlayerHP", "wMSimEnemyHP"))
+
+
+# The AI's forced Counter / Mirror Coat against the engine's: twice the damage it took. The simulation counts the
+# player's lowest roll for it (MSim_ApplyT1Field), so the engine plays that roll here. (Coverage, no bug found.)
+T1_TURNS = {
+    "counter": (mon("TAUROS", "BODY_SLAM"), mon("SNORLAX", "COUNTER"), {}),
+    "mirror coat": (mon("ALAKAZAM", "PSYCHIC_M"), mon("SNORLAX", "MIRROR_COAT"), {}),
+    # a Focus Sash leaves it 1 HP: it took (and hits back twice) only the HP it had less 1
+    "counter after a focus sash": (mon("GARCHOMP", "EARTHQUAKE"), mon("PIKACHU", "COUNTER", item="FOCUS_SASH"), {}),
+    "mirror coat after a focus sash": (mon("ALAKAZAM", "PSYCHIC_M"), mon("MACHOP", "MIRROR_COAT", item="FOCUS_SASH"), {}),
+}
+
+
+@pytest.mark.parametrize("case", T1_TURNS)
+def test_simulated_counter_hits_back_what_it_took(lab, case):
+    player, enemy, fields = T1_TURNS[case]
+    lab.silence()
+    real = engine_turn(lab, player, enemy, player_roll=LOWEST_ROLL, **fields)
+    lab.unpatch()
+    lab.silence()
+    guess = simulated_t1_turn(lab, player, enemy, **fields)
+    assert real is not None
+    # (the player's HP: what was hit back; the enemy's took the player's highest roll in the simulation)
+    assert abs(real[0] - guess[0]) <= 2 + max(real[0], guess[0]) // 50, (real, guess)
+    assert [hp == 0 for hp in real] == [hp == 0 for hp in guess]
+
+
 NO_KO = ("drain then life orb", "immune hit", "two-hit life orb", "enemy two-hit life orb", "false swipe on a ghost",
          "player false swipe on a ghost", "false swipe leaves 1 hp", "player false swipe leaves 1 hp",
          "super fang after poison", "enemy super fang after poison", "sucker punch moving second",
