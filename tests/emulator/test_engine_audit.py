@@ -1973,3 +1973,39 @@ def test_ultimate_can_rest(lab, side):
     name = ("wBattleMon", "wEnemyMon")[side]
     assert lab.word(f"{name}HP") == lab.word(f"{name}MaxHP")
     assert lab.game.read_raw(f"{name}Status")[0] & 7  # asleep (SLP_MASK)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("mist", [True, False])
+@pytest.mark.parametrize("effect", ["EFFECT_NORMAL_HIT", "EFFECT_ATTACK_DOWN"])
+def test_mist_stops_intimidate(lab, side, mist, effect):
+    """D12 (docs/battle_audit.md): the foe's Mist always stops Intimidate, whatever move was used last
+    (CheckMist read the stale move effect)."""
+    from battle_lab import constants
+    lab.silence()
+    them = ("Enemy", "Player")[side]
+    who, other = mon("SALAMENCE", "TACKLE"), mon("MACHAMP", "TACKLE")
+    struct = ("wPlayerMoveStructEffect", "wEnemyMoveStructEffect")[side]
+    lab.setup(*(([who], [other]) if side == PLAYER else ([other], [who])), wBattleHasJustStarted=0,
+              wEntryAbilitiesPending=0, wNeutralizingGas=0,
+              **{("wEnemyScreens", "wPlayerScreens")[side]: bit("SCREENS_MIST") if mist else 0})
+    lab.game.write_raw(struct, bytes([constants("move_effect_constants.asm")[effect]]))
+    lab.run("SpikesDamage", turn=side, limit=60000)
+    assert stat_levels(lab, them)[0] == (7 if mist else 6)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("mist", [True, False])
+@pytest.mark.parametrize("effect", ["EFFECT_NORMAL_HIT", "EFFECT_SPEED_DOWN"])
+def test_mist_stops_sticky_web(lab, side, mist, effect):
+    """D12: Mist on the side coming in always stops Sticky Web's Speed drop."""
+    from battle_lab import constants
+    lab.silence()
+    who, foe = mon("SNORLAX", "TACKLE"), mon("MACHAMP", "TACKLE")
+    screens = ("wPlayerScreens", "wEnemyScreens")[side]
+    lab.setup(*(([who], [foe]) if side == PLAYER else ([foe], [who])),
+              **{screens: bit("SCREENS_STICKY_WEB") | (bit("SCREENS_MIST") if mist else 0)})
+    lab.game.write_raw(("wEnemyMoveStructEffect", "wPlayerMoveStructEffect")[side],
+                       bytes([constants("move_effect_constants.asm")[effect]]))
+    lab.run("SpikesDamage.Hazards", turn=side, limit=6000)
+    assert stat_levels(lab, ("Player", "Enemy")[side])[2] == (7 if mist else 6)

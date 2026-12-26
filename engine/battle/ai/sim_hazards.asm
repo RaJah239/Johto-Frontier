@@ -126,6 +126,10 @@ MSim_PlayerHazards::
 	inc [hl]
 	jr .web_done
 .web_lowers
+	; Mist stops it (D12)
+	ld a, [wPlayerScreens]
+	bit SCREENS_MIST, a
+	ret nz
 	ld a, [wBattleMonSpecies]
 	ld hl, ResiliencePokemon_AI
 	ld d, BANK(ResiliencePokemon_AI)

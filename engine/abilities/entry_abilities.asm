@@ -999,7 +999,7 @@ HandleIntimidate:
 	ret c
 	ld de, LEER
 	call PlayEntryAbilityAnim
-	farcall BattleCommand_AttackDown
+	farcall EntryAttackDown
 	farjp BattleCommand_StatDownMessage
 
 .scrappy
@@ -1010,7 +1010,7 @@ HandleIntimidate:
 	; Scrappy is suppressed by Neutralizing Gas: Intimidate works
 	ld de, LEER
 	call PlayEntryAbilityAnim
-	farcall BattleCommand_AttackDown
+	farcall EntryAttackDown
 	farjp BattleCommand_StatDownMessage
 
 IntimidatePopupText: db "Intimidate@"
@@ -1098,7 +1098,7 @@ HandleMenace:
 	newfarcall ObliviousBlocks
 	jr c, .speed
 .attack
-	farcall BattleCommand_AttackDown
+	farcall EntryAttackDown
 	farcall BattleCommand_StatDownMessage
 	; a Substitute, Mist, Resilience or Ultimate (wFailedMessage 1 or 2)
 	; stops the Speed drop too, so its popup shows once; Attack already at
@@ -1116,7 +1116,7 @@ HandleMenace:
 	ld [wEffectFailed], a
 	ld [wAttackMissed], a
 .speed
-	farcall BattleCommand_SpeedDown
+	farcall EntrySpeedDown
 	farjp BattleCommand_StatDownMessage
 
 MenacePopupText: db "Menace@"
@@ -1130,7 +1130,7 @@ HandleStiflingAura:
 	call ShowEntryAbilityPopup
 	ld de, SCARY_FACE
 	call PlayEntryAbilityAnim
-	farcall BattleCommand_SpeedDown
+	farcall EntrySpeedDown
 	farjp BattleCommand_StatDownMessage
 
 StiflingAuraPopupText: db "Stifling Aura@"
@@ -1144,7 +1144,7 @@ HandleInfernalHowl:
 	call ShowEntryAbilityPopup
 	ld de, GROWL
 	call PlayEntryAbilityAnim
-	farcall BattleCommand_SpecialAttackDown
+	farcall EntrySpecialAttackDown
 	farjp BattleCommand_StatDownMessage
 
 InfernalHowlPopupText: db "Infernal Howl@"

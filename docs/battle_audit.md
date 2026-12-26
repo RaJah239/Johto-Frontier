@@ -211,7 +211,7 @@ Decided by the user, 2026-12-26 (the engine ones are done in `docs/engine_audit.
 - D9: change: Unburden doubles Speed, as Agility does (+2 stages).
 - D10: change: fleeing compares the Speeds as the battle has them (stages such as Agility's, weather speed abilities and the other Speed changes), not the plain stats.
 - D11: change: Transform fails against a Substitute; the AI knows it.
-- D12: bug: Mist always stops Intimidate and Sticky Web.
+- D12: bug: Mist always stops Intimidate and Sticky Web. Done: `docs/engine_audit.md` E28 (Menace, Stifling Aura and Infernal Howl too), the sim's entry drops and Sticky Web check Mist.
 
 As they were:
 

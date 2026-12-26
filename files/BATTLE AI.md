@@ -320,7 +320,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 
 **Its other Pokémon** are played out as if they switched in right now:
 - they take Spikes and Stealth Rock damage exactly as the battle would (not with Heavy Boots, Hazard Guard or Spin Guard; Spikes not on Flying types)
-- Sticky Web lowers their Speed (Contrary raises it; not with Resilience)
+- Sticky Web lowers their Speed (Contrary raises it; not with Resilience or behind its side's Mist)
 - Toxic Spikes poison them (not when they ignore hazards or don't touch the ground, are Poison or Steel types, already have a status, or have Safeguard, Leaf Guard in the sun, Serenity or Immunity)
 - **their entry ability goes off** (see [Entry abilities](#entry-abilities))
 - they take your strongest hit as they come in (Sturdy and a Focus Sash save them at full HP). If that hit is your Hyper Beam (when it's worth it, as above), you lose your first turn of the 1-on-1 recharging
@@ -372,7 +372,7 @@ When the AI plays out bringing a Pokémon in (switching, or picking one after a 
   - if that weather is already up, the shard is kept and nothing changes
   - Neutralizing Gas doesn't stop a shard
 - **Its own stats:** Download, Defense Mode, Fortify, Battle Stance, Battle Drive, Fade In (+1 evasion), and Snow Cloak (+1 evasion) when snow is up after its ability and shard
-- **Your stats:** Intimidate, Menace, Stifling Aura and Infernal Howl lower them (not through a Substitute or Resilience, and Scrappy or Oblivious keeps the Attack; Contrary raises them instead). Fog of War resets all your stat stages when one is raised, so it sends that Pokémon in against a set-up sweeper.
+- **Your stats:** Intimidate, Menace, Stifling Aura and Infernal Howl lower them (not through a Substitute, Resilience or your Mist, and Scrappy or Oblivious keeps the Attack; Contrary raises them instead). Fog of War resets all your stat stages when one is raised, so it sends that Pokémon in against a set-up sweeper.
 - **The field:** Light Barrier and Reflect Barrier put up screens, Siegebreaker breaks yours, Clean Sweep clears weather and screens, Chrono Shift sets up Trick Room
 - **Other:** Natural Cure clears its status, Seedfall seeds you, True Sight lets its Normal and Fighting moves hit Ghosts, Disarm knocks off your item (and makes your Unburden Pokémon faster)
 - **Imposter:** it becomes a copy of your Pokémon, boosts and all, so it can mirror a set-up sweeper

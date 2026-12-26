@@ -1524,6 +1524,10 @@ MSim_LoadCandidate:
 	inc [hl]
 	jr .stats
 .web_lowers
+	; Mist stops it (D12)
+	ld a, [wEnemyScreens]
+	bit SCREENS_MIST, a
+	jr nz, .stats
 	ld a, [wEnemyMonSpecies]
 	ld hl, ResiliencePokemon_AI
 	ld d, BANK(ResiliencePokemon_AI)

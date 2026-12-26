@@ -476,7 +476,7 @@ MSim_EntryAbilities:
 
 .lower_player
 ; Lower the player's stat b by c stages (raised if it has Contrary), unless
-; it's behind a Substitute or has Resilience.
+; it's behind a Substitute or has Resilience, or Mist (D12).
 	ld a, [wPlayerSubStatus4]
 	bit SUBSTATUS_SUBSTITUTE, a
 	ret nz
@@ -493,6 +493,9 @@ MSim_EntryAbilities:
 	newfarcall IsContrarySpecies
 	ld hl, wPlayerStatLevels
 	jr c, MSim_RaiseLevel
+	ld a, [wPlayerScreens]
+	bit SCREENS_MIST, a
+	ret nz
 	; fallthrough
 
 MSim_LowerLevel:
@@ -800,7 +803,7 @@ MSim_PlayerEntryAbilities::
 
 .lower_enemy
 ; Lower the enemy's stat b by c stages (raised with Contrary), unless it's
-; behind a Substitute or has Resilience.
+; behind a Substitute or has Resilience, or Mist (D12).
 	ld a, [wEnemySubStatus4]
 	bit SUBSTATUS_SUBSTITUTE, a
 	ret nz
@@ -818,6 +821,9 @@ MSim_PlayerEntryAbilities::
 	newfarcall IsContrarySpecies
 	ld hl, wEnemyStatLevels
 	jmp c, MSim_RaiseLevel
+	ld a, [wEnemyScreens]
+	bit SCREENS_MIST, a
+	ret nz
 	jmp MSim_LowerLevel
 
 MSim_FarAbilityList:

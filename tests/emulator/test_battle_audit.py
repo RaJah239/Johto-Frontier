@@ -1265,3 +1265,18 @@ def test_simulated_ultimate_takes_no_recoil_or_life_orb_cost(lab, side, species,
     before = lab.word(f"wMSim{prefix}HP")
     lab.run(f"MSim_{prefix}{routine}", bc=60)
     assert (lab.word(f"wMSim{prefix}HP") < before) == (not ultimate)
+
+
+@pytest.mark.parametrize("ability", [None, "Intimidate", "Menace", "StiflingAura", "InfernalHowl"])
+def test_simulated_mist_stops_entry_drops(lab, ability):
+    """D12 (docs/battle_audit.md): Mist stops the entry abilities' drops and Sticky Web's, in the AI's sim as in the
+    engine, for its candidates and the player's mons coming in."""
+    lab.silence()
+    if ability:
+        lab.ability(f"{ability}Pokemon", "MILOTIC")
+    mist, web = bit("SCREENS_MIST"), bit("SCREENS_STICKY_WEB")
+    for player_side in (mist, mist | web, 0):
+        for enemy_side in (mist | web, web, mist):
+            fields = dict(wPlayerScreens=player_side, wEnemyScreens=enemy_side)
+            assert entry_differences(lab, mon("SNORLAX", item="LEFTOVERS"), mon("MILOTIC"), **fields) == {}, fields
+            assert player_entry_differences(lab, mon("MILOTIC"), mon("SNORLAX"), **fields) == {}, fields

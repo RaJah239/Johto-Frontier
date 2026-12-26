@@ -4664,6 +4664,37 @@ CheckMist:
 	ret z
 	jmp InfiltratorIgnoresBarrier
 
+; An entry ability's (Intimidate, Menace...) or Sticky Web's drop: Mist stops
+; it whatever move was used last (D12, docs/battle_audit.md). CheckMist reads
+; the user's move effect, so that's a stat-down one for the time being.
+EntryAttackDown:
+	ld a, ATTACK
+	jr EntryStatDown
+
+EntrySpeedDown:
+	ld a, SPEED
+	jr EntryStatDown
+
+EntrySpecialAttackDown:
+	ld a, SP_ATTACK
+	; fallthrough
+
+EntryStatDown:
+; a = the stat, as for BattleCommand_StatDown.
+	ld b, a
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVarAddr
+	ld c, [hl]
+	ld [hl], EFFECT_ATTACK_DOWN
+	push hl
+	push bc
+	ld a, b
+	call BattleCommand_StatDown
+	pop bc
+	pop hl
+	ld [hl], c
+	ret
+
 BattleCommand_StatDownMessage:
 	ld a, [wFailedMessage]
 	and a
