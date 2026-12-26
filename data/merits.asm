@@ -15,6 +15,7 @@ MeritTable::
 	merit EVENT_BEAT_JASMINE, MeritDefeatJasmineName, MeritDefeatJasmineDesc
 	merit EVENT_BEAT_PRYCE, MeritDefeatPryceName, MeritDefeatPryceDesc
 	merit EVENT_BEAT_CLAIR, MeritDefeatClairName, MeritDefeatClairDesc
+	merit EVENT_BEAT_ELITE_4_WILL, MeritDefeatWillName, MeritDefeatWillDesc
 	assert_table_length NUM_MERITS
 
 MeritsList:
@@ -88,3 +89,10 @@ MeritDefeatClairDesc:
 	db "Defeat Clair, the<LF>"
 	db "Blackthorn City<LF>"
 	db "Gym Leader.@"
+
+MeritDefeatWillName:
+	db "Defeat Will@"
+
+MeritDefeatWillDesc:
+	db "Defeat Will of the<LF>"
+	db "Elite Four.@"
