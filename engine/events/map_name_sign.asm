@@ -267,6 +267,21 @@ PlaceMapNameSign::
 	jr nz, .clip_loop
 	ret
 
+WaitForQuestNotify::
+; callasm from a script: show a pending quest/merit banner now and wait until
+; it has slid away. A script that goes on to its next text box or warp without
+; handing control back to the overworld (Lance's room, into the Hall of Fame)
+; would otherwise close or skip the banner.
+	xor a
+	ldh [hBGMapMode], a
+.loop
+	ld a, [wQuestNotifyID]
+	and a
+	ret z
+	call PlaceMapNameSign
+	call DelayFrame
+	jr .loop
+
 LoadMapNameSignGFX:
 ; Load the current map's sign tiles and palette.
 ; Retire the old sign first: its frame tiles live at

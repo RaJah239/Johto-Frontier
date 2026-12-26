@@ -74,6 +74,7 @@ LancesRoomLanceScript:
 	writetext LanceBattleAfterTextTropySenttoBedroomPC
 	waitbutton
 	closetext
+	callasm WaitForQuestNotify ; Defeat Lance merit banner, before the Hall of Fame
 	playsound SFX_ENTER_DOOR
 	changeblock 4, 0, $0a ; open door
 	refreshmap

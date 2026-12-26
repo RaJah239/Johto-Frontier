@@ -2,7 +2,8 @@
 
 import pytest
 
-from harness import Game
+from harness import ROOT, Game
+from test_16bit_placeholders import run_script
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 from test_quests import encode_text, rgb555, set_event_flag, tile_row
 
@@ -187,6 +188,45 @@ def test_earning_a_merit_queues_its_toast_once(town_state, merit):
         game.write("wQuestNotifyID", bytes((0,)))
         call_rom_routine(game, "EventFlagAction", bc=SET_FLAG << 8, de=event)
         assert game.read("wQuestNotifyID")[0] == 0
+
+
+def test_lances_room_waits_for_the_merit_banner():
+    """Regression: Lance's script goes from text boxes straight into the Hall of
+    Fame, so his banner never showed. It now waits for it after the trophy text."""
+    text = (ROOT / "maps/areas/PokemonLeague/asm/LancesRoom.asm").read_text(encoding="utf-8")
+    assert ("\twritetext LanceBattleAfterTextTropySenttoBedroomPC\n"
+            "\twaitbutton\n"
+            "\tclosetext\n"
+            "\tcallasm WaitForQuestNotify") in text
+    assert text.index("setevent EVENT_BEAT_CHAMPION_LANCE") < text.index("callasm WaitForQuestNotify")
+
+
+def test_wait_for_quest_notify_plays_the_banner_inside_a_script(town_state):
+    """Lance's pattern: earn the merit, a text box, wait, more text: the banner
+    shows and slides away before the script goes on."""
+    lance = MERITS.index("Defeat Lance")
+    with Game() as game:
+        game.load_state(town_state)
+        event = merit_event(game, lance)
+        bank, addr = game.symbol("WaitForQuestNotify")
+        game.hook("DrawQuestNotifyBar")
+        run_script(game,
+                   ("setevent", event.to_bytes(2, "little")),
+                   ("opentext", b""), ("closetext", b""),
+                   ("callasm", bytes((bank, addr & 0xFF, addr >> 8))),
+                   ("opentext", b""), ("closetext", b""),
+                   ("end", b""))
+        game.until(lambda: game.read_raw("wMapReentryScriptQueueFlag")[0] == 0, limit=200)
+        game.until(lambda: "DrawQuestNotifyBar" in game.hits, limit=300, step=2)
+        assert game.read_raw("wScriptMode") != b"\x00"  # still inside the script
+        assert encode_text(" MERIT EARNED! ") in tile_row(game, 0)
+        assert encode_text("Defeat Lance") in tile_row(game, 1)
+
+        # the ~5 second hold plays out in full before the script carries on
+        frames = game.until(lambda: game.read_raw("wScriptMode") == b"\x00", limit=1200, step=4)
+        assert frames >= 5 * 60
+        assert game.read("wQuestNotifyID")[0] == 0
+        assert game.read("wLandmarkSignTimer")[0] == 0
 
 
 @pytest.mark.parametrize("merit", range(NUM_MERITS), ids=MERITS)
