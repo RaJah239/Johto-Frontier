@@ -8,6 +8,7 @@ MeritTable::
 ; entries correspond to MERIT_* constants (constants/merit_constants.asm)
 	table_width MERIT_ENTRY_SIZE, MeritTable
 	merit EVENT_BEAT_FALKNER, MeritDefeatFalknerName, MeritDefeatFalknerDesc
+	merit EVENT_BEAT_BUGSY, MeritDefeatBugsyName, MeritDefeatBugsyDesc
 	merit EVENT_BEAT_MORTY,   MeritDefeatMortyName,   MeritDefeatMortyDesc
 	assert_table_length NUM_MERITS
 
@@ -25,6 +26,14 @@ MeritDefeatFalknerName:
 MeritDefeatFalknerDesc:
 	db "Defeat Falkner,<LF>"
 	db "the Violet City<LF>"
+	db "Gym Leader.@"
+
+MeritDefeatBugsyName:
+	db "Defeat Bugsy@"
+
+MeritDefeatBugsyDesc:
+	db "Defeat Bugsy, the<LF>"
+	db "Azalea Town<LF>"
 	db "Gym Leader.@"
 
 MeritDefeatMortyName:
