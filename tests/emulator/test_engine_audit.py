@@ -2192,3 +2192,71 @@ def test_always_crit_abilities(lab, side, label, move, case, crit):
     fields = {"wNeutralizingGas": suppressed(side)} if case == "suppressed" else {}
     used = "TACKLE" if case == "other move" else move
     assert crit_roll(lab, mon("MACHAMP", used), mon("SNORLAX"), side, 0xA9, **fields) == crit
+
+
+# Defensive abilities (defensive_abilities/*.asm), both sides
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("label, attacker, move, immune", [
+    ("FlameWardPokemon", "CHARIZARD", "FLAMETHROWER", True), ("FlameWardPokemon", "BLASTOISE", "SURF", False),
+    ("WaterproofPokemon", "BLASTOISE", "SURF", True), ("WaterproofPokemon", "CHARIZARD", "FLAMETHROWER", False),
+    ("ImmunityPokemon", "GENGAR", "SLUDGE_BOMB", True), ("ImmunityPokemon", "BLASTOISE", "SURF", False)])
+@pytest.mark.parametrize("case", ["listed", "not listed", "suppressed"])
+def test_type_immunity_abilities(lab, side, label, attacker, move, immune, case):
+    """Flame Ward / Waterproof / Immunity: 'unaffected by fire / water / poison attacks' (no damage); other types
+    hit; not under Neutralizing Gas."""
+    lab.silence()
+    if case != "not listed":
+        lab.ability(label, "SNORLAX")
+    fields = {"wNeutralizingGas": suppressed(1 - side)} if case == "suppressed" else {}
+    dealt = hit(lab, mon(attacker, move), mon("SNORLAX"), side, HIGHEST_ROLL, 0, **fields)
+    assert (dealt == 0) == (immune and case == "listed")
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move, contact", [("TACKLE", True), ("EARTHQUAKE", False)])
+@pytest.mark.parametrize("case", ["listed", "not listed", "suppressed"])
+def test_rough_skin(lab, side, move, contact, case):
+    """Rough Skin: 'hurt the foe that hits them with a contact move'; 1/8 of its max HP; not under Neutralizing Gas."""
+    lab.silence()
+    if case != "not listed":
+        lab.ability("RoughSkinPokemon", "SNORLAX")
+    fields = {"wNeutralizingGas": suppressed(1 - side)} if case == "suppressed" else {}
+    dealt, lost = hit_can_miss(lab, mon("MACHAMP", move), mon("SNORLAX"), side, 0, no_variation=True, **fields)
+    max_hp = lab.word(("wBattleMonMaxHP", "wEnemyMonMaxHP")[side])
+    assert dealt > 0
+    assert lost == (max_hp // 8 if contact and case == "listed" else 0)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("hp, case, left", [(10, "listed", 1), (9, "listed", 0), (10, "not listed", 0),
+                                            (10, "suppressed", 0)])
+def test_sturdy(lab, side, hp, case, left):
+    """Sturdy: 'when at full HP, survives one hit with at least 1 HP' (10 max HP, a far bigger hit); not below full
+    HP, not under Neutralizing Gas."""
+    lab.silence()
+    if case != "not listed":
+        lab.ability("SturdyPokemon", "SNORLAX")
+    them = ("wEnemyMon", "wBattleMon")[side]
+    fields = {f"{them}HP": hp.to_bytes(2, "big"), f"{them}MaxHP": (10).to_bytes(2, "big")}
+    if case == "suppressed":
+        fields["wNeutralizingGas"] = suppressed(1 - side)
+    hit(lab, mon("MACHAMP", "CLOSE_COMBAT"), mon("SNORLAX"), side, HIGHEST_ROLL, 0, **fields)
+    assert lab.word(("wEnemyMonHP", "wBattleMonHP")[side]) == left
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case, flinched", [("listed", False), ("not listed", True), ("suppressed", True)])
+def test_unshaken(lab, side, case, flinched):
+    """Unshaken: 'can't be flinched' (Headbutt's 30%, the best roll, before the target moves); not under
+    Neutralizing Gas."""
+    lab.silence()
+    if case != "not listed":
+        lab.ability("UnshakenPokemon", "SNORLAX")
+    fields = {"wEnemyGoesFirst": 1 if side == ENEMY else 0}
+    if case == "suppressed":
+        fields["wNeutralizingGas"] = suppressed(1 - side)
+    dealt, _ = hit_can_miss(lab, mon("MACHAMP", "HEADBUTT"), mon("SNORLAX"), side, 0, no_variation=True, **fields)
+    assert dealt > 0
+    target = ("wEnemySubStatus3", "wPlayerSubStatus3")[side]
+    assert bool(lab.game.read_raw(target)[0] & bit("SUBSTATUS_FLINCHED")) == flinched
