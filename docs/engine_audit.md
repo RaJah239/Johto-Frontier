@@ -30,6 +30,11 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       itself (needs decision: a broad change to the simulation, or only local wins).
    2. Predictions against outcomes: thousands of random seeded battles; each turn, the sim's predicted damage, KOs,
       move order and end-of-turn HP against what the engine did. Every gap is a bug or an unmodelled rule.
+      Damage done (2026-12-26): `tools/fuzz_ai_damage.py 1500 2` (random species and their abilities, 43 plain
+      damaging moves, 13 held items on either side, the 5 weathers): 0 gaps in 1467 cases. Its engine hit loads
+      the move struct first, as choosing the move does (CheckTurn's Taunt / Assault Vest checks read it). Left:
+      KOs, move order and end-of-turn HP in whole turns; species past index 254; multi-hit, recoil and other
+      move effects.
    3. No input reading: the same battle state with different player menu choices must give the same AI decision.
    4. Decision scenarios: positions with a clear best action (a KO, a safe switch-in, a safe set-up turn, a coming
       revenge kill); each test asserts the AI's pick.
