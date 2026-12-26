@@ -2166,7 +2166,7 @@ MSim_EnemyMoveDamage:
 	ld e, a
 	ld a, [wBattleMonStatus]
 	call MSim_CheckDrain
-	ret z ; Dream Eater on an awake target
+	jmp z, .dud ; Dream Eater on an awake target
 	push bc
 	ld a, 1
 	ldh [hBattleTurn], a
@@ -2274,6 +2274,16 @@ MSim_EnemyMoveDamage:
 	ret nc
 	set MSIM_T1_RECHARGE_F, [hl]
 	ret
+.dud
+	; it fails, but at its priority: kept as a 0 hit, so a side with no other
+	; attack moves by it (a Sucker Punch against it, F91)
+	ld a, [wMSimT1Kind]
+	cp MSIM_T1_CAPTURE
+	ret z
+	farcall GetEnemyMovePriority_Far
+	ld hl, wMSimEnemyDmg
+	ld de, MSIM_E_BEST_PRIO_F << 8 | MSIM_E_BEST_DRAIN_F
+	jmp MSim_KeepDud
 .none
 	ret
 
@@ -2300,7 +2310,7 @@ MSim_PlayerMoveDamage:
 	ld e, a
 	ld a, [wEnemyMonStatus]
 	call MSim_CheckDrain
-	ret z ; Dream Eater on an awake target
+	jr z, .dud ; Dream Eater on an awake target
 	push bc
 	xor a
 	ldh [hBattleTurn], a
@@ -2344,6 +2354,24 @@ MSim_PlayerMoveDamage:
 	cp b
 	ld hl, wMSimPlayerDmg
 	lb bc, MSIM_P_BEST_PRIO_F, MSIM_P_BEST_DRAIN_F
+	jmp MSim_KeepBest
+.dud
+	; (as the enemy's)
+	farcall GetPlayerMovePriority_Far
+	ld hl, wMSimPlayerDmg
+	ld de, MSIM_P_BEST_PRIO_F << 8 | MSIM_P_BEST_DRAIN_F
+	; fallthrough
+
+MSim_KeepDud:
+; b = a failing move's priority, hl = the side's best damage, de = its flags
+; (as MSim_KeepBest's bc): keep it as a 0 hit.
+	xor a
+	ld [wCurDamage], a
+	ld [wCurDamage + 1], a
+	ld a, BASE_PRIORITY
+	cp b
+	ld b, d
+	ld c, e
 	jmp MSim_KeepBest
 
 MSim_MoveRecharges:

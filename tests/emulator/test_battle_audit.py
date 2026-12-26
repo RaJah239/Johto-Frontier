@@ -688,6 +688,13 @@ KO_TURNS.update({
     # priority
     "sucker punch moving second": (mon("PORYGONZ", "MACH_PUNCH"), mon("ROSELIA", "SUCKER_PUNCH"), {}),
     "player sucker punch moving second": (mon("ROSELIA", "SUCKER_PUNCH"), mon("PORYGONZ", "MACH_PUNCH"), {}),
+    # a Dream Eater on an awake target fails, but still moves at its priority (as Sucker Punch's): the faster one
+    # first, so the Sucker Punch fails (F91)
+    "player sucker punch vs a failing dream eater": (mon("VENUSAUR", "SUCKER_PUNCH", status="BRN", hp=0.7),
+                                                     mon("SCEPTILE", "DREAM_EATER", item="LIFE_ORB", hp=0.4),
+                                                     WEATHER["SUN"]),
+    "sucker punch vs a failing dream eater": (mon("SCEPTILE", "DREAM_EATER", item="LIFE_ORB", hp=0.4),
+                                              mon("VENUSAUR", "SUCKER_PUNCH", status="BRN", hp=0.7), WEATHER["SUN"]),
     # the player's Counter / Mirror Coat: after the enemy's hit, twice what it took
     "player counter": (mon("SNORLAX", "COUNTER", "TACKLE"), mon("TAUROS", "BODY_SLAM", hp=0.4), {}),
     "player mirror coat": (mon("SNORLAX", "MIRROR_COAT", "TACKLE"), mon("ALAKAZAM", "PSYCHIC_M", hp=0.4), {}),
@@ -750,6 +757,7 @@ NO_KO = ("drain then life orb", "immune hit", "two-hit life orb", "enemy two-hit
          "player false swipe on a ghost", "false swipe leaves 1 hp", "player false swipe leaves 1 hp",
          "super fang after poison", "enemy super fang after poison", "sucker punch moving second",
          "player sucker punch moving second", "player counter on a ghost",
+         "player sucker punch vs a failing dream eater", "sucker punch vs a failing dream eater",
          "player reversal after a hit", "player flail, power x5", "reversal, power changed")
 
 
