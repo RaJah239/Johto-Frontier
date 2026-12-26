@@ -1,7 +1,8 @@
 ; Merits menu: a scrolling checklist with a progress bar (0 extra WRAM/SRAM).
-; Definitions live in ROM (data/merits.asm); earned state is read from
-; existing wEventFlags. Shares the Quests section for Quests_PlaceDecimal
-; and Quests_PageList (Left/Right paging).
+; Definitions live in ROM (data/merits.asm): the table sits with this code,
+; its strings in any bank ("Merit Text" sections). Earned state is read from
+; existing wEventFlags. Shares the Quests section for Quests_PlaceDecimal,
+; Quests_PageList (Left/Right paging) and the far string helpers.
 
 DEF PAL_MERIT_BAR    EQU 1 ; top bar: white text on dark slate
 DEF PAL_MERIT_EARNED EQU 2 ; green: earned names, ticks, progress bar
@@ -235,13 +236,11 @@ Merits_PlaceName:
 	push hl
 	ld a, [wMenuSelection]
 	call Merits_GetEntry
+	inc hl ; skip earn_event -> name (dba)
 	inc hl
-	inc hl
-	ld a, [hli]
-	ld d, [hl]
-	ld e, a
+	call Quests_ReadFarPointer
 	pop hl
-	call PlaceString
+	call FarPlaceString
 	ld a, [wMenuSelection]
 	call Merits_IsEarned
 	ld a, PAL_BG_TEXT
@@ -263,13 +262,11 @@ Merits_UpdateDescription:
 	cp -1
 	jr z, .cancel
 	call Merits_GetEntry
-	ld bc, 4
+	ld bc, 5 ; skip earn_event (2), name (3) -> desc (dba)
 	add hl, bc
-	ld a, [hli]
-	ld d, [hl]
-	ld e, a
+	call Quests_ReadFarPointer
 	hlcoord 1, TEXTBOX_Y + 1
-	call PlaceString
+	call FarPlaceString
 	ld a, [wMenuSelection]
 	call Merits_IsEarned
 	ld de, .LockedString
@@ -309,12 +306,10 @@ Merits_GetEntry:
 ; Input: a = merit ID; output: hl = MeritTable entry; preserves de
 	ld l, a
 	ld h, 0
-	ld b, h
-	ld c, l
 	add hl, hl ; * 2
-	add hl, bc ; * 3
-	add hl, hl ; * 6
-	assert MERIT_ENTRY_SIZE == 6
+	add hl, hl ; * 4
+	add hl, hl ; * 8
+	assert MERIT_ENTRY_SIZE == 8
 	ld bc, MeritTable
 	add hl, bc
 	ret
@@ -363,19 +358,9 @@ Merits_CopyNameToBuffer::
 ; Input: e = merit ID. Copies its name string into wStringBuffer1.
 	ld a, e
 	call Merits_GetEntry
+	inc hl ; skip earn_event -> name (dba)
 	inc hl
-	inc hl
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld de, wStringBuffer1
-.copy
-	ld a, [hli]
-	ld [de], a
-	inc de
-	cp "@"
-	jr nz, .copy
-	ret
+	jmp Quests_CopyFarStringToBuffer
 
 MeritsGFX:
 INCBIN "gfx/merits/merits.2bpp"

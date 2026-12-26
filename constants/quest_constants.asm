@@ -17,4 +17,4 @@ DEF QUEST_UNLOCK_ALWAYS EQU $ffff
 	const QUEST_SORT_CLEARED_FIRST ; 2: cleared quests first, active second
 DEF NUM_QUEST_SORT_MODES EQU const_value
 
-DEF QUEST_ENTRY_SIZE EQU 8 ; unlock_event (2), clear_event (2), name (2), desc (2)
+DEF QUEST_ENTRY_SIZE EQU 10 ; unlock_event (2), clear_event (2), name (dba), desc (dba)

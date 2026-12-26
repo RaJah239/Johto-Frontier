@@ -45,10 +45,36 @@ NUM_MERITS = len(MERITS)
 
 
 def merit_event(game, merit):
-    """A merit's earn_event, read from its MeritTable entry (6 bytes each)."""
+    """A merit's earn_event, read from its MeritTable entry (8 bytes each)."""
     bank, addr = game.symbol("MeritTable")
-    addr += merit * 6
+    addr += merit * 8
     return game.gb.memory[bank, addr] | (game.gb.memory[bank, addr + 1] << 8)
+
+
+def far_string(game, entry_addr, bank):
+    """The string a table's dba at bank:entry_addr points to (through its stored bank)."""
+    mem = game.gb.memory
+    text_bank = mem[bank, entry_addr]
+    addr = mem[bank, entry_addr + 1] | (mem[bank, entry_addr + 2] << 8)
+    out = bytearray()
+    while (c := mem[text_bank, addr]) != 0x50:  # "@"
+        out.append(c)
+        addr += 1
+    return text_bank, bytes(out)
+
+
+def test_merit_table_points_at_far_text():
+    """Names and descriptions live in their own floating sections: each entry
+    stores the bank of each string, not just its address."""
+    with Game() as game:
+        bank, table = game.symbol("MeritTable")
+        for merit, name in enumerate(MERITS):
+            entry = table + merit * 8
+            text_bank, text = far_string(game, entry + 2, bank)
+            assert text == encode_text(name)
+            assert text_bank == game.symbol(f"MeritDefeat{name.split()[-1]}Name")[0]
+            _, desc = far_string(game, entry + 5, bank)
+            assert desc.startswith(encode_text(name))
 
 
 def merit_row(slot):

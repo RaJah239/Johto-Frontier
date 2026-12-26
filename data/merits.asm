@@ -1,7 +1,7 @@
 MACRO merit
-	dw \1 ; earn_event (EVENT_*)
-	dw \2 ; name string pointer (max 14 chars: the checkbox takes 2 columns)
-	dw \3 ; description string pointer (up to 3 lines x 18 chars, separated by <LF>)
+	dw \1  ; earn_event (EVENT_*)
+	dba \2 ; name string (max 14 chars: the checkbox takes 2 columns)
+	dba \3 ; description string (up to 3 lines x 18 chars, separated by <LF>)
 ENDM
 
 MeritTable::
@@ -29,6 +29,11 @@ for x, NUM_MERITS
 	db x
 endr
 	db -1
+
+; The strings can sit in any bank: the table stores each one's bank.
+; When this section no longer fits in a bank, start "Merit Text 2".
+	PUSHS
+	SECTION "Merit Text 1", ROMX
 
 MeritDefeatFalknerName:
 	db "Defeat Falkner@"
@@ -129,3 +134,5 @@ MeritDefeatLanceDesc:
 	db "Defeat Lance, the<LF>"
 	db "Champion of the<LF>"
 	db "#mon League.@"
+
+	POPS

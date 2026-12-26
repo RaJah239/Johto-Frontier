@@ -1,5 +1,6 @@
 ; Option A Quest Log menu (full-width scrolling list, 0 extra WRAM/SRAM).
-; Quest definitions live in ROM (data/quests.asm); unlock/clear state is read
+; Quest definitions live in ROM (data/quests.asm): the table sits with this
+; code, its strings in any bank ("Quest Text" sections). Unlock/clear state is read
 ; from existing wEventFlags. Up to 254 quests are supported.
 
 DEF PAL_QUEST_BAR          EQU 1 ; top bar: white text on dark slate
@@ -317,17 +318,13 @@ Quests_PlaceName:
 	push de
 	ld a, [wMenuSelection]
 	call Quests_GetEntry
-	; Skip unlock_event (2) and clear_event (2) -> name_ptr
-	inc hl
-	inc hl
-	inc hl
-	inc hl
-	ld e, [hl]
-	inc hl
-	ld d, [hl]
+	; Skip unlock_event (2) and clear_event (2) -> name (dba)
+	ld bc, 4
+	add hl, bc
+	call Quests_ReadFarPointer
 	pop hl
 	push hl
-	call PlaceString
+	call FarPlaceString
 	; Tint cleared quest names muted gray; active quest names normal black
 	ld a, [wMenuSelection]
 	call Quests_IsCleared
@@ -380,14 +377,12 @@ Quests_UpdateDescription:
 	cp -1
 	jr z, .cancel
 	call Quests_GetEntry
-	; Skip unlock_event (2), clear_event (2), name_ptr (2) -> desc_ptr
-	ld bc, 6
+	; Skip unlock_event (2), clear_event (2), name (3) -> desc (dba)
+	ld bc, 7
 	add hl, bc
-	ld e, [hl]
-	inc hl
-	ld d, [hl]
+	call Quests_ReadFarPointer
 	hlcoord 1, TEXTBOX_Y + 1
-	call PlaceString
+	call FarPlaceString
 	jmp WaitBGMap2
 
 .cancel
@@ -499,12 +494,16 @@ Quests_BuildList::
 
 Quests_GetEntry:
 ; Input: a = quest ID (0..NUM_QUESTS-1)
-; Output: hl = pointer to QuestTable entry (8 bytes per entry); preserves de
+; Output: hl = pointer to QuestTable entry (10 bytes per entry); preserves de
 	ld l, a
 	ld h, 0
+	ld b, h
+	ld c, l
 	add hl, hl ; * 2
 	add hl, hl ; * 4
-	add hl, hl ; * 8
+	add hl, bc ; * 5
+	add hl, hl ; * 10
+	assert QUEST_ENTRY_SIZE == 10
 	ld bc, QuestTable
 	add hl, bc
 	ret
@@ -611,18 +610,32 @@ Quests_CopyNameToBuffer::
 ; Copies the quest's name string into wStringBuffer1.
 	ld a, e
 	call Quests_GetEntry
-	inc hl
-	inc hl
-	inc hl
-	inc hl
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
+	ld bc, 4 ; skip unlock_event, clear_event -> name (dba)
+	add hl, bc
+	; fallthrough
+
+Quests_CopyFarStringToBuffer:
+; hl = a string's dba in a table: copy the string into wStringBuffer1.
+; Shared with Merits.
+	call Quests_ReadFarPointer
+	ld h, d
+	ld l, e
 	ld de, wStringBuffer1
 .copy
-	ld a, [hli]
+	ld a, b
+	call GetFarByte
+	inc hl
 	ld [de], a
 	inc de
 	cp "@"
 	jr nz, .copy
+	ret
+
+Quests_ReadFarPointer:
+; hl = a dba in a table. Output: b = bank, de = address. Shared with Merits.
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
 	ret
