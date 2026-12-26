@@ -534,8 +534,10 @@ MSim_PlayerCounterTurn::
 MSim_FlailHit::
 ; (MSim_*Acts, about to hit) Side a's strongest move is Flail / Reversal, whose
 ; power comes from its user's HP when used (GetFlailPower): when that's its hit
-; this turn, the hit (worked out with the mon's HP) *= the power at the
-; simulated HP / the power then.
+; this turn and its power band has changed, the hit is the damage worked out
+; again with the simulated HP (exact: no damage roll), if it is still the hit
+; worked out with the mon's HP; else (boosted since) the hit *= the power at
+; the simulated HP / the power then.
 	ld hl, wMSimChoice
 	and a
 	jr nz, .player_best
@@ -546,6 +548,47 @@ MSim_FlailHit::
 	bit MSIM_CH_P_BEST, [hl]
 	ret z
 .best
+	push af ; the side
+	call .Powers
+	ld a, d
+	cp e
+	jr nz, .changed
+	pop af
+	ret
+.changed
+	pop af
+	push hl ; the hit
+	push de ; the powers
+	push af
+	call .Damage ; with the mon's HP
+	pop af
+	pop de
+	pop hl
+	push af
+	; still the hit it was worked out as?
+	ld a, [hli]
+	cp b
+	jr nz, .scale_dec
+	ld a, [hld]
+	cp c
+	jr nz, .scale
+	pop af
+	push hl
+	call .DamageNow
+	pop hl
+	ld [hl], b
+	inc hl
+	ld [hl], c
+	ret
+.scale_dec
+	dec hl
+.scale
+	pop af
+	jmp MSim_ScaleWord
+
+.Powers:
+; a = the side. d = the power at the simulated HP, e = the power then, hl =
+; the side's hit.
 	ld hl, wEnemyMonHP
 	ld bc, wMSimEnemyHP
 	ld de, wMSimEnemyHit
@@ -562,16 +605,7 @@ MSim_FlailHit::
 	pop hl
 	pop bc
 	push af ; the power then
-	; the simulated HP in the mon's place for a moment
-	ld a, [hli]
-	ld d, a
-	ld e, [hl]
-	ld a, [bc]
-	dec hl
-	ld [hli], a
-	inc bc
-	ld a, [bc]
-	ld [hld], a
+	call .SimHPIn
 	push de
 	push hl
 	newfarcall GetFlailPower
@@ -584,4 +618,89 @@ MSim_FlailHit::
 	pop af
 	ld e, a ; then
 	pop hl ; the hit
-	jmp MSim_ScaleWord
+	ret
+
+.SimHPIn:
+; Put the simulated HP at bc in the mon's HP at hl (hl kept); de = its HP.
+	ld a, [hli]
+	ld d, a
+	ld e, [hl]
+	ld a, [bc]
+	dec hl
+	ld [hli], a
+	inc bc
+	ld a, [bc]
+	ld [hld], a
+	ret
+
+.DamageNow:
+; a = the side. bc = its Flail / Reversal damage with the simulated HP.
+	ld hl, wEnemyMonHP
+	ld bc, wMSimEnemyHP
+	and a
+	jr z, .got_now
+	ld hl, wBattleMonHP
+	ld bc, wMSimPlayerHP
+.got_now
+	push af
+	call .SimHPIn
+	pop af
+	push hl
+	push de
+	call .Damage
+	pop de
+	pop hl
+	ld [hl], d
+	inc hl
+	ld [hl], e
+	ret
+
+.Damage:
+; a = the side. bc = its Flail / Reversal damage, as MSim_*MoveDamage works it
+; out (a sure crit; no roll for these). (MSim_Begin saved the move structs and
+; the damage calc's values: MSim_End puts them back.)
+	and a
+	jr nz, .player_damage
+	ld hl, wEnemyMonMoves
+	ld de, wEnemyMoveStruct
+	call .LoadFlail
+	ld a, 1
+	ldh [hBattleTurn], a
+	newfarcall MSim_SureCrit
+	farcall AIDamageCalc
+	jr .got_damage
+.player_damage
+	ld hl, wBattleMonMoves
+	ld de, wPlayerMoveStruct
+	call .LoadFlail
+	xor a
+	ldh [hBattleTurn], a
+	newfarcall MSim_SureCrit
+	farcall AIPlayerDamageCalc
+.got_damage
+	ld a, [wCurDamage]
+	ld b, a
+	ld a, [wCurDamage + 1]
+	ld c, a
+	ret
+
+.LoadFlail:
+; hl = a mon's moves, de = its move struct: load its Flail / Reversal there.
+	ld b, NUM_MOVES
+.load_loop
+	ld a, [hli]
+	push hl
+	push de
+	push bc
+	newfarcall MSim_LoadMove
+	pop bc
+	pop de
+	pop hl
+	inc de ; MOVE_EFFECT
+	ld a, [de]
+	dec de
+	cp EFFECT_FLAIL
+	ret z
+	dec b
+	jr nz, .load_loop
+	ret
