@@ -2009,3 +2009,20 @@ def test_mist_stops_sticky_web(lab, side, mist, effect):
                        bytes([constants("move_effect_constants.asm")[effect]]))
     lab.run("SpikesDamage.Hazards", turn=side, limit=6000)
     assert stat_levels(lab, ("Player", "Enemy")[side])[2] == (7 if mist else 6)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("types", [("STEEL", "POISON"), ("POISON", "STEEL"), ("POISON", "POISON"), ("STEEL", "STEEL")])
+def test_steel_poison_absorbs_toxic_spikes(lab, side, types):
+    """D7 (docs/battle_audit.md): a grounded mon with a Poison type absorbs Toxic Spikes whatever its other type,
+    Steel first too; a Steel type without Poison neither absorbs nor is poisoned by them."""
+    from battle_lab import type_id
+    lab.silence()
+    who, foe = mon("SNORLAX", "TACKLE"), mon("MACHAMP", "TACKLE")
+    screens = ("wPlayerScreens", "wEnemyScreens")[side]
+    lab.setup(*(([who], [foe]) if side == PLAYER else ([foe], [who])), **{screens: bit("SCREENS_TOXIC_SPIKES")})
+    name = ("wBattleMon", "wEnemyMon")[side]
+    lab.game.write_raw(f"{name}Type1", bytes([type_id(types[0]), type_id(types[1])]))
+    lab.run("SpikesDamage.Hazards", turn=side, limit=6000)
+    assert lab.game.read_raw(f"{name}Status")[0] == 0
+    assert bool(lab.game.read_raw(screens)[0] & bit("SCREENS_TOXIC_SPIKES")) == ("POISON" not in types)

@@ -3770,23 +3770,28 @@ SpikesDamage:
 	pop hl
 	ret c
 
-; Toxic Spikes can't poison a Flying-, Steel-, or Poison-type
+; Toxic Spikes can't poison a Flying-, Steel-, or Poison-type; a grounded
+; Poison type absorbs them, whatever its other type (Steel too: D7)
 	ld a, [de]
 	cp FLYING
 	ret z
-	cp STEEL
-	ret z
-	cp POISON
-	jr z, .AbsorbToxicSpikes
 	inc de
 	ld a, [de]
 	dec de
 	cp FLYING
 	ret z
-	cp STEEL
-	ret z
 	cp POISON
 	jr z, .AbsorbToxicSpikes
+	ld a, [de]
+	cp POISON
+	jr z, .AbsorbToxicSpikes
+	cp STEEL
+	ret z
+	inc de
+	ld a, [de]
+	dec de
+	cp STEEL
+	ret z
 
 ; Toxic Spikes can't poison a mon behind its side's Safeguard
 	bit SCREENS_SAFEGUARD, [hl]
@@ -3883,7 +3888,7 @@ SpikesDamage:
 
 	; as the foe's move would: Resilience and Contrary count
 	call SwitchTurnCore
-	farcall BattleCommand_SpeedDown
+	farcall EntrySpeedDown
 	farcall BattleCommand_StatDownMessage
 	call SwitchTurnCore
 	; fallthrough

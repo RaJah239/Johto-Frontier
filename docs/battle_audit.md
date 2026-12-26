@@ -207,7 +207,7 @@ Decided by the user, 2026-12-26 (the engine ones are done in `docs/engine_audit.
 - D1: change: a mon doesn't always have to stay in for one turn after it switched in (AI; after the engine audit).
 - D2, D3, D4, D5, D8: keep.
 - D6: change: Rapid Spin clears the hazards on the user's side only.
-- D7: change: a Steel / Poison mon (either type order) absorbs Toxic Spikes.
+- D7: change: a Steel / Poison mon (either type order) absorbs Toxic Spikes. Done: `docs/engine_audit.md` E29.
 - D9: change: Unburden doubles Speed, as Agility does (+2 stages).
 - D10: change: fleeing compares the Speeds as the battle has them (stages such as Agility's, weather speed abilities and the other Speed changes), not the plain stats.
 - D11: change: Transform fails against a Substitute; the AI knows it.
