@@ -3,6 +3,13 @@
 ; and exchanges offer the previous trainer's original sets, not fainted mons.
 
 BattleFactory_Start::
+; A challenge resumed from a save keeps its saved rentals.
+	ld a, BANK(sNrOfBeatenBattleTowerTrainers)
+	call OpenSRAM
+	ld a, [sNrOfBeatenBattleTowerTrainers]
+	call CloseSRAM
+	and a
+	ret nz
 	call ReanchorMap
 	call FadeToMenu
 	farcall BattleTower_GenerateRandomPlayerParty

@@ -67,8 +67,6 @@ Script_BattleRoomLoop:
 	applymovement BATTLETOWERBATTLEROOM_YOUNGSTER, MovementData_BattleTowerBattleRoomOpponentWalksOut
 	warpsound
 	disappear BATTLETOWERBATTLEROOM_YOUNGSTER
-	readmem wBattleFactoryMode
-	iftrue .factory_exchange
 	applymovement BATTLETOWERBATTLEROOM_RECEPTIONIST, MovementData_BattleTowerBattleRoomReceptionistWalksToPlayer
 	applymovement PLAYER, MovementData_BattleTowerBattleRoomPlayerTurnsToFaceReceptionist
 	opentext
@@ -86,13 +84,10 @@ Script_BattleRoomLoop:
 	writetext Text_NextUpOpponentNo
 	yesorno
 	iffalse Script_DontBattleNextOpponent
-	sjump Script_ContinueAndBattleNextOpponent
-
-.factory_exchange
-	applymovement BATTLETOWERBATTLEROOM_RECEPTIONIST, MovementData_BattleTowerBattleRoomReceptionistWalksToPlayer
-	applymovement PLAYER, MovementData_BattleTowerBattleRoomPlayerTurnsToFaceReceptionist
-	opentext
-	writetext Text_BattleFactoryAdjustParty
+Script_ContinueBattleRoomChallenge:
+	readmem wBattleFactoryMode
+	iffalse Script_ContinueAndBattleNextOpponent
+	writetext Text_BattleFactoryModifyTeam
 	yesorno
 	iffalse Script_ContinueAndBattleNextOpponent
 	closetext
@@ -125,7 +120,7 @@ Script_DontBattleNextOpponent:
 Script_DontSaveAndEndTheSession:
 	writetext Text_CancelYourBattleRoomChallenge
 	yesorno
-	iffalse Script_ContinueAndBattleNextOpponent
+	iffalse Script_ContinueBattleRoomChallenge
 	setval BATTLETOWERACTION_CHALLENGECANCELED
 	special BattleTowerAction
 	closetext
@@ -172,7 +167,7 @@ Script_BeatenAllTrainers2:
 	writetext Text_CongratulationsYouveBeatenAllTheTrainers
 	sjump Script_GivePlayerPointsThenPrize
 
-Text_BattleFactoryAdjustParty:
-	text "Adjust your party"
-	line "before continuing?"
+Text_BattleFactoryModifyTeam:
+	text "Modify your"
+	line "present team?"
 	done
