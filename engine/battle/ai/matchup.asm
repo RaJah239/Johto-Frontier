@@ -165,6 +165,10 @@ DEF MSIM_P_SPECIAL_F      EQU 1
 ; and the player's Counter (it hits back physical hits) / Mirror Coat (special)
 DEF MSIM_P_COUNTER_F      EQU 2
 DEF MSIM_P_MIRROR_COAT_F  EQU 3
+; and whether each side's best move is Flail / Reversal (its power from the
+; user's HP when it's used: MSim_FlailHit)
+DEF MSIM_E_BEST_FLAIL_F   EQU 4
+DEF MSIM_P_BEST_FLAIL_F   EQU 5
 	assert MSIM_E_SPECIAL_F != MSIM_E_DRAIN_KISS_F && MSIM_E_SPECIAL_F != MSIM_P_DRAIN_KISS_F
 	assert MSIM_P_SPECIAL_F != MSIM_E_DRAIN_KISS_F && MSIM_P_SPECIAL_F != MSIM_P_DRAIN_KISS_F
 
@@ -3627,6 +3631,14 @@ MSim_ChooseActions:
 	ret z
 	farjp MSim_PlayerCounterTurn ; (engine/battle/ai/matchup_far.asm)
 
+MSim_EnemyFlail:
+	ld a, MSIM_SIDE_ENEMY
+	jr MSim_FlailFar
+MSim_PlayerFlail:
+	ld a, MSIM_SIDE_PLAYER
+MSim_FlailFar:
+	farjp MSim_FlailHit ; (engine/battle/ai/matchup_far.asm)
+
 MSim_PrioKOs:
 ; Carry if the (nonzero) priority damage at hl >= the HP at de.
 	ld a, [hli]
@@ -3883,6 +3895,10 @@ MSim_\1Acts:
 	jr z, .hit
 	set MSIM_\3_RECHARGING_F, [hl]
 .hit
+	; Flail / Reversal: their power from the HP it has now
+	ld a, [wMSimDrainRates]
+	bit MSIM_\3_BEST_FLAIL_F, a
+	call nz, MSim_\1Flail
 	; a Substitute takes the hit
 	call MSim_\1HitsSubstitute
 	jp c, .residual ; has to be `jp`

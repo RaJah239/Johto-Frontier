@@ -693,6 +693,10 @@ KO_TURNS.update({
     "player mirror coat": (mon("SNORLAX", "MIRROR_COAT", "TACKLE"), mon("ALAKAZAM", "PSYCHIC_M", hp=0.4), {}),
     # (no KO) not against a Ghost / Dark type, which is immune
     "player counter on a ghost": (mon("SNORLAX", "COUNTER", "TACKLE"), mon("GENGAR", "FOCUS_BLAST"), {}),
+    # Flail / Reversal take their power from the user's HP when used: here after a hit took it lower (F88). (The
+    # simulation scales the hit by the power: within rounding, tools/fuzz_ai_turn.py --effects)
+    "flail after a hit": (mon("JOLTEON", "THUNDERBOLT"), mon("SNORLAX", "FLAIL", hp=0.35), {}),
+    "player reversal after a hit": (mon("SNORLAX", "REVERSAL", hp=0.35), mon("JOLTEON", "THUNDERBOLT"), {}),
 })
 MSIM_FIELD = {"COUNTER": 0x81, "MIRROR_COAT": 0x82}  # engine/battle/ai/matchup.asm
 
@@ -741,7 +745,8 @@ def test_simulated_counter_hits_back_what_it_took(lab, case):
 NO_KO = ("drain then life orb", "immune hit", "two-hit life orb", "enemy two-hit life orb", "false swipe on a ghost",
          "player false swipe on a ghost", "false swipe leaves 1 hp", "player false swipe leaves 1 hp",
          "super fang after poison", "enemy super fang after poison", "sucker punch moving second",
-         "player sucker punch moving second", "player counter on a ghost")
+         "player sucker punch moving second", "player counter on a ghost",
+         "player reversal after a hit")
 
 
 @pytest.mark.parametrize("case", KO_TURNS)

@@ -1201,11 +1201,17 @@ MSim_SkipsCharge::
 
 MSim_StoreBestCategory::
 ; (newfarcall, MSim_KeepBest: a new strongest move for side wMSimSide)
-; wMSimDrainRates = whether it's special.
+; wMSimDrainRates = whether it's special, and Flail / Reversal.
 	ld a, [wMSimSide]
 	cp MSIM_E_BEST_DRAIN_F
 	ld hl, wMSimDrainRates
 	jr z, .enemy
+	res MSIM_P_BEST_FLAIL_F, [hl]
+	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	cp EFFECT_FLAIL
+	jr nz, .player_category
+	set MSIM_P_BEST_FLAIL_F, [hl]
+.player_category
 	res MSIM_P_SPECIAL_F, [hl]
 	ld a, [wPlayerMoveStruct + MOVE_TYPE]
 	cp SPECIAL
@@ -1213,6 +1219,12 @@ MSim_StoreBestCategory::
 	set MSIM_P_SPECIAL_F, [hl]
 	ret
 .enemy
+	res MSIM_E_BEST_FLAIL_F, [hl]
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_FLAIL
+	jr nz, .enemy_category
+	set MSIM_E_BEST_FLAIL_F, [hl]
+.enemy_category
 	res MSIM_E_SPECIAL_F, [hl]
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
 	cp SPECIAL

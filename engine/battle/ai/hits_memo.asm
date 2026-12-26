@@ -183,8 +183,8 @@ MemoSharedMasks:
 ; address, the enemy's bits, the player's
 	dwb wMSimFlags, 1 << MSIM_E_BEST_PRIO_F | 1 << MSIM_E_BEST_DRAIN_F
 	db 1 << MSIM_P_BEST_PRIO_F | 1 << MSIM_P_BEST_DRAIN_F
-	dwb wMSimDrainRates, 1 << MSIM_E_DRAIN_KISS_F | 1 << MSIM_E_SPECIAL_F
-	db 1 << MSIM_P_DRAIN_KISS_F | 1 << MSIM_P_SPECIAL_F | 1 << MSIM_P_COUNTER_F | 1 << MSIM_P_MIRROR_COAT_F
+	dwb wMSimDrainRates, 1 << MSIM_E_DRAIN_KISS_F | 1 << MSIM_E_SPECIAL_F | 1 << MSIM_E_BEST_FLAIL_F
+	db 1 << MSIM_P_DRAIN_KISS_F | 1 << MSIM_P_SPECIAL_F | 1 << MSIM_P_COUNTER_F | 1 << MSIM_P_MIRROR_COAT_F | 1 << MSIM_P_BEST_FLAIL_F
 	dwb wMSimRecoil, 1 << MSIM_E_RECOIL_F | 1 << MSIM_E_TRAPS_F
 	db 1 << MSIM_P_RECOIL_F | 1 << MSIM_P_TRAPS_F
 	dwb wMSimPunish, $0f

@@ -169,9 +169,9 @@ MSim_PlainFight::
 	or [hl]
 	and 1 << MSIM_HC_FANG_F
 	ret nz
-	; the player's Counter / Mirror Coat
+	; the player's Counter / Mirror Coat, Flail / Reversal (power from the HP)
 	ld a, [wMSimDrainRates]
-	and 1 << MSIM_P_COUNTER_F | 1 << MSIM_P_MIRROR_COAT_F
+	and 1 << MSIM_P_COUNTER_F | 1 << MSIM_P_MIRROR_COAT_F | 1 << MSIM_E_BEST_FLAIL_F | 1 << MSIM_P_BEST_FLAIL_F
 	ret nz
 .substatus
 	; Leech Seed, Nightmare, Curse

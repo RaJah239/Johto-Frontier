@@ -515,3 +515,58 @@ MSim_PlayerCounterTurn::
 	ld [wMSimPlayerHit], a
 	ld [wMSimPlayerHit + 1], a
 	ret
+
+MSim_FlailHit::
+; (MSim_*Acts, about to hit) Side a's strongest move is Flail / Reversal, whose
+; power comes from its user's HP when used (GetFlailPower): when that's its hit
+; this turn, the hit (worked out with the mon's HP) *= the power at the
+; simulated HP / the power then.
+	ld hl, wMSimChoice
+	and a
+	jr nz, .player_best
+	bit MSIM_CH_E_BEST, [hl]
+	ret z
+	jr .best
+.player_best
+	bit MSIM_CH_P_BEST, [hl]
+	ret z
+.best
+	ld hl, wEnemyMonHP
+	ld bc, wMSimEnemyHP
+	ld de, wMSimEnemyHit
+	and a
+	jr z, .got_side
+	ld hl, wBattleMonHP
+	ld bc, wMSimPlayerHP
+	ld de, wMSimPlayerHit
+.got_side
+	push de
+	push bc
+	push hl
+	newfarcall GetFlailPower ; (hl = HP, then max HP)
+	pop hl
+	pop bc
+	push af ; the power then
+	; the simulated HP in the mon's place for a moment
+	ld a, [hli]
+	ld d, a
+	ld e, [hl]
+	ld a, [bc]
+	dec hl
+	ld [hli], a
+	inc bc
+	ld a, [bc]
+	ld [hld], a
+	push de
+	push hl
+	newfarcall GetFlailPower
+	pop hl
+	pop de
+	ld [hl], d
+	inc hl
+	ld [hl], e
+	ld d, a ; now
+	pop af
+	ld e, a ; then
+	pop hl ; the hit
+	jmp MSim_ScaleWord
