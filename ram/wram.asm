@@ -2515,6 +2515,18 @@ NEXTU
 wUnusedEggHatchFlag:: db
 
 NEXTU
+; Battle Factory exchange screen (its offers are in wOTPartyCount onward)
+wFactoryCursor::   db ; 0-5: your rentals; 6-11: the offers
+wFactoryPending::  db ; slot marked by A, waiting for its partner; -1 if none
+wFactoryMoveSlot:: db ; your rental lifted by Select; -1 if none
+wFactoryNewMask::  db ; bit n: your slot n holds an offer
+wFactoryGaveMask:: db ; bit n: offer slot n holds one of your rentals
+wFactoryMessage::  db ; FACTORYMSG_* shown in the hint line; 0 if none
+wFactoryHintPage:: db ; the hint page last drawn (0 or 1)
+wFactorySwapA::    db ; FactoryMenu_SwapRecord's two record indexes
+wFactorySwapB::    db
+
+NEXTU
 ; enemy party
 wOTPartyData::
 wOTPlayerName:: ds NAME_LENGTH

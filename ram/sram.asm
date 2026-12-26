@@ -65,15 +65,13 @@ SECTION "Battle Factory Rentals", SRAM
 sBattleFactoryTeam:: ds BATTLE_FACTORY_PARTY_DATA_LENGTH
 sBattleFactoryOffers:: ds BATTLE_FACTORY_PARTY_DATA_LENGTH
 sBattleFactoryCheck:: db
-sFactoryPhase:: db
-sFactoryCursor:: db
-sFactoryOutCount:: db
-sFactoryInCount:: db
-sFactoryOutSlots:: ds BATTLE_FACTORY_MAX_EXCHANGES
-sFactoryInSlots:: ds BATTLE_FACTORY_MAX_EXCHANGES
+; This round's exchanges, kept with the saved offers so that reopening the
+; exchange screen keeps them (see wFactoryNewMask); cleared with new offers.
+sFactoryNewMask:: db
+sFactoryGaveMask:: db
+	ds 6 ; unused
 sFactoryOfferKind:: db ; 0: fresh entry offers; 1: defeated opponent
-sFactoryMessage:: db
-sFactoryMoveSlot:: db ; zero-based rental to move; -1 when not rearranging
+	ds 2 ; unused
 
 assert BATTLE_FACTORY_PARTY_DATA_LENGTH == wPartyMonIndexHighEnd - wPartyCount
 

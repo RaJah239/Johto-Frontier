@@ -532,6 +532,19 @@ it for three seeded arrivals. It verifies distinct trainer selection, sprite
 loading timing, and arrival animation timing; it passed three arrivals at 143
 frames each on revision `e45eabdf2`.
 
+## Battle Factory exchange
+
+`tests/emulator/test_battle_factory_exchange.py` (part of `make test`, ~20 s) starts a
+new Factory challenge from a queued map script and drives the exchange screen with the
+real buttons. It checks both teams on one screen (names, the offers' minis as BG tiles
+in palettes 1-6), a swap reaching VRAM within three frames with its "New"/"Gave" tags
+and swap count, the two-offer limit (a swap back still allowed), a species already on
+the team refused, Select reordering with the marks, B's "Finished?" (No stays; Yes saves
+both teams and the masks, which reopening restores), an offer's summary, new offers
+clearing the masks, and masks from another layout lending no swaps. Set
+`FACTORY_SHOTS=<folder>` to save screenshots. Not covered: Unown offers' minis, and the
+Yes path through the real Battle Room script.
+
 ## 4 MB ROM
 
 `tests/emulator/test_mbc30.py` (part of `make test`) checks both ROMs' headers, a far

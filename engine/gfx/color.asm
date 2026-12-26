@@ -583,6 +583,10 @@ LoadMiniPaletteFromPointer:
 	add hl, de
 	ld e, l
 	ld d, h
+	pop hl
+LoadMiniColors:
+; hl = the mon's two colors, de = the palette in wBGPals1 or wOBPals1.
+	push hl
 	ld hl, .White
 	ld bc, PAL_COLOR_SIZE
 	ld a, BANK(wOBPals1)
@@ -598,6 +602,26 @@ LoadMiniPaletteFromPointer:
 
 .White: dw PALRGB_WHITE
 .Black: dw 0
+
+LoadMiniBGPalette::
+; a = species, bc = DV pointer, e = BG palette. Like LoadMiniPalette, but sets
+; that palette in wBGPals1, for a mini drawn as background tiles.
+	push de
+	call GetMonNormalOrShinyPalettePointer
+	pop de
+	ld a, e
+	add a
+	add a
+	add a
+	push hl
+	ld e, a
+	ld d, 0
+	ld hl, wBGPals1
+	add hl, de
+	ld e, l
+	ld d, h
+	pop hl
+	jr LoadMiniColors
 
 SetDexMiniPalette::
 ; a = species, e = OBJ palette. Shiny if bit 0 of wPokedexShinyToggle is set.

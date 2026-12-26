@@ -1,35 +1,52 @@
+; Battle Factory exchange screen: your six rentals (left, sprites) beside the
+; six offers (right, background tiles). A marks a Pokemon and A on one across
+; swaps them at once; at most BATTLE_FACTORY_MAX_EXCHANGES offers may join per
+; round. Select reorders your side, Start shows a summary, B asks "Finished?".
+; BattleFactory_LoadExchange loads both teams; Yes saves them.
+
 BattleFactory_Menu::
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wPartyCount)
 	ldh [rSVBK], a
-	call FactoryMenu_ClearSelections
-	ld a, FACTORY_REVIEW_TEAM
-	ld b, PARTY_LENGTH ; Continue
-	call FactoryMenu_SetPhaseAndCursor
+	ld hl, wOptions
+	ld a, [hl]
+	push af
+	set NO_TEXT_SCROLL, [hl]
+	xor a
+	ld [wFactoryCursor], a
+	ld [wFactoryMessage], a
+	dec a
+	ld [wFactoryPending], a
+	ld [wFactoryMoveSlot], a
 	call FactoryMenu_LoadScreen
 .loop
 	call DelayFrame
 	call GetJoypad
 	farcall PlaySpriteAnimations
+	call FactoryMenu_UpdateHintPage
 	ldh a, [hJoyPressed]
 	call FactoryMenu_HandleInput
 	jr nc, .loop
 	call ClearSprites
 	pop af
+	ld [wOptions], a
+	pop af
 	ldh [rSVBK], a
 	ret
 
-FactoryMenu_HandleInput::
-; Carry only when Continue commits the team and leaves the menu.
+FactoryMenu_HandleInput:
+; Carry only when Yes to "Finished?" saved the teams.
 	bit B_BUTTON_F, a
-	jmp nz, FactoryMenu_Back
+	jmp nz, FactoryMenu_Exit
 	bit START_F, a
 	jmp nz, FactoryMenu_Summary
 	bit SELECT_F, a
-	jmp nz, FactoryMenu_MoveMon
+	jmp nz, FactoryMenu_Select
 	bit A_BUTTON_F, a
 	jr nz, FactoryMenu_AButton
+	ld hl, wFactoryCursor
+	ld c, [hl]
 	bit D_UP_F, a
 	jr nz, .up
 	bit D_DOWN_F, a
@@ -41,352 +58,401 @@ FactoryMenu_HandleInput::
 	and a
 	ret
 .up
-	ld hl, sFactoryCursor
-	newfarcall BattleFactory_ReadByte
+	ld a, c
+	call FactoryMenu_RowAndSide
 	and a
-	jr nz, .decrement
-	call FactoryMenu_GetCursorLimit
-.decrement
-	dec a
-	jr .store
-.down
-	ld hl, sFactoryCursor
-	newfarcall BattleFactory_ReadByte
-	inc a
-	ld b, a
-	call FactoryMenu_GetCursorLimit
-	cp b
-	ld a, b
-	jr nz, .store
-	xor a
-	jr .store
-.left
-	ld hl, sFactoryCursor
-	newfarcall BattleFactory_ReadByte
-	cp PARTY_LENGTH
-	jr c, .stay
+	jr nz, .previous
 	ld a, PARTY_LENGTH
-	jr .store
-.right
-	ld hl, sFactoryPhase
-	newfarcall BattleFactory_ReadByte
-	cp FACTORY_REVIEW_FINAL_TEAM
-	jr z, .stay
-	ld hl, sFactoryCursor
-	newfarcall BattleFactory_ReadByte
+.previous
+	dec a
+	jr .row
+.down
+	ld a, c
+	call FactoryMenu_RowAndSide
+	inc a
 	cp PARTY_LENGTH
+	jr c, .row
+	xor a
+.row
+	add b
+	jr .move
+.left
+	ld a, c
+	sub PARTY_LENGTH
 	jr c, .stay
-	ld a, PARTY_LENGTH + 1
-.store
-	ld hl, sFactoryCursor
-	newfarcall BattleFactory_WriteByte
+	jr .move
+.right
+	ld a, [wFactoryMoveSlot]
+	inc a
+	jr nz, .stay ; a lifted rental stays on your side
+	ld a, c
+	cp PARTY_LENGTH
+	jr nc, .stay
+	add PARTY_LENGTH
+.move
+	ld [wFactoryCursor], a
+	xor a
+	ld [wFactoryMessage], a
 	call FactoryMenu_DrawCursor
-	call ApplyTilemap
+	call FactoryMenu_DrawInfo
+	call FactoryMenu_Apply
 .stay
 	and a
 	ret
 
-FactoryMenu_GetCursorLimit:
-	ld hl, sFactoryPhase
-	newfarcall BattleFactory_ReadByte
-	cp FACTORY_REVIEW_FINAL_TEAM
-	ld a, PARTY_LENGTH + 2
-	ret nz
-	dec a ; only Continue after committing this round's exchanges
+FactoryMenu_RowAndSide:
+; a = slot. Return a = its row and b = its side's first slot (0 or PARTY_LENGTH).
+	ld b, 0
+	cp PARTY_LENGTH
+	ret c
+	sub PARTY_LENGTH
+	ld b, PARTY_LENGTH
 	ret
 
 FactoryMenu_AButton:
-	ld hl, sFactoryCursor
-	newfarcall BattleFactory_ReadByte
-	cp PARTY_LENGTH
-	jmp c, FactoryMenu_MonSelected
-	jr z, FactoryMenu_LeftAction
-	ld hl, sFactoryPhase
-	newfarcall BattleFactory_ReadByte
-	and a
-	jr z, .begin_exchange
-	cp FACTORY_SELECT_OUTGOING
-	jr z, .choose_replacements
-	ld hl, sFactoryOutCount
-	newfarcall BattleFactory_ReadByte
-	ld b, a
-	ld hl, sFactoryInCount
-	newfarcall BattleFactory_ReadByte
-	cp b
-	jr nz, .wrong_count
-	farcall BattleFactory_CommitExchange
-	jr c, .duplicate
-	call FactoryMenu_ClearSelections
-	ld a, FACTORY_REVIEW_FINAL_TEAM
-	ld b, PARTY_LENGTH
-	jr .change_screen
-.begin_exchange
-	call FactoryMenu_ClearSelections
-	ld a, FACTORY_SELECT_OUTGOING
-	ld b, 0
-	jr .change_screen
-.choose_replacements
-	ld hl, sFactoryOutCount
-	newfarcall BattleFactory_ReadByte
-	and a
-	jr z, .wrong_count
-	call FactoryMenu_ClearIncoming
-	farcall BattleFactory_LoadOffers
-	ld a, FACTORY_SELECT_REPLACEMENTS
-	ld b, 0
-.change_screen
-	call FactoryMenu_SetPhaseAndCursor
-	call FactoryMenu_LoadScreen
-	and a
-	ret
-.wrong_count
-	ld a, 2
-	jmp FactoryMenu_Error
-.duplicate
-	ld a, 3
-	jmp FactoryMenu_Error
-
-FactoryMenu_LeftAction:
-	ld hl, sFactoryPhase
-	newfarcall BattleFactory_ReadByte
-	cp FACTORY_REVIEW_FINAL_TEAM
-	jr z, .continue
-	and a
-	jr nz, FactoryMenu_Back
-.continue
-	scf ; Continue without exchanging
-	ret
-
-FactoryMenu_Back:
-	ld hl, sFactoryMoveSlot
-	newfarcall BattleFactory_ReadByte
-	cp -1
-	jr z, .not_moving
-	call FactoryMenu_ClearMoveSlot
-	jr .refresh
-.not_moving
-	ld hl, sFactoryPhase
-	newfarcall BattleFactory_ReadByte
-	and a
-	jr z, .review
-	cp FACTORY_REVIEW_FINAL_TEAM
-	jr z, .review
-	cp FACTORY_SELECT_OUTGOING
-	jr z, .cancel_exchange
-	call FactoryMenu_ClearIncoming
-	farcall BattleFactory_LoadTeam
-	ld a, FACTORY_SELECT_OUTGOING
-	ld b, PARTY_LENGTH + 1
-	jr .redraw
-.cancel_exchange
-	call FactoryMenu_ClearSelections
-	xor a ; FACTORY_REVIEW_TEAM
-	ld b, PARTY_LENGTH + 1
-.redraw
-	call FactoryMenu_SetPhaseAndCursor
-	call FactoryMenu_LoadScreen
-	and a
-	ret
-.review
-	ld a, PARTY_LENGTH ; B focuses Continue; it cannot abandon the challenge.
-	ld hl, sFactoryCursor
-	newfarcall BattleFactory_WriteByte
-	call FactoryMenu_DrawCursor
-	call ApplyTilemap
-	and a
-	ret
-.refresh
-	call FactoryMenu_DrawOverlay
-	farcall ApplyPartyMenuTilemap
-	and a
-	ret
-
-FactoryMenu_MonSelected:
-; a is the selected party row. A inspects in review, marks during exchange.
-	ld c, a
-	ld hl, sFactoryPhase
-	newfarcall BattleFactory_ReadByte
-	and a
-	jr z, .review
-	cp FACTORY_REVIEW_FINAL_TEAM
-	jr z, .review
-	ld hl, sFactoryOutSlots
-	ld de, sFactoryOutCount
-	cp FACTORY_SELECT_OUTGOING
-	jr z, .toggle
-	ld hl, sFactoryInSlots
-	ld de, sFactoryInCount
-.toggle
-	call FactoryMenu_ToggleSlot
-	ld a, 1
-	jmp c, FactoryMenu_Error
+	ld a, [wFactoryMoveSlot]
+	inc a
+	jmp nz, FactoryMenu_Select ; A also drops a lifted rental
 	xor a
-	ld hl, sFactoryMessage
-	newfarcall BattleFactory_WriteByte
-	call FactoryMenu_DrawOverlay
-	farcall ApplyPartyMenuTilemap
-	and a
-	ret
-.review
-	ld hl, sFactoryMoveSlot
-	newfarcall BattleFactory_ReadByte
+	ld [wFactoryMessage], a
+	ld a, [wFactoryCursor]
+	ld c, a
+	ld a, [wFactoryPending]
 	cp -1
-	jmp z, FactoryMenu_Summary
-	; A also confirms the destination while SELECT is moving a rental.
-	jr FactoryMenu_MoveMon
-
-FactoryMenu_MoveMon:
-	ld hl, sFactoryPhase
-	newfarcall BattleFactory_ReadByte
-	and a
-	jr z, .own_team
-	cp FACTORY_REVIEW_FINAL_TEAM
-	jr nz, .done
-.own_team
-	ld hl, sFactoryCursor
-	newfarcall BattleFactory_ReadByte
+	jr z, .mark
+	cp c
+	jr z, .unmark
+	ld b, a
 	cp PARTY_LENGTH
-	jr nc, .done
-	ld b, a
-	ld hl, sFactoryMoveSlot
-	newfarcall BattleFactory_ReadByte
-	cp -1
-	jr nz, .swap
+	sbc a
+	ld d, a
+	ld a, c
+	cp PARTY_LENGTH
+	sbc a
+	cp d
+	jr z, .mark ; another on the same side takes the mark
 	ld a, b
-	newfarcall BattleFactory_WriteByte
-	call FactoryMenu_DrawOverlay
-	farcall ApplyPartyMenuTilemap
-	jr .done
-.swap
-	farcall BattleFactory_SwapRentals
-	call FactoryMenu_ClearMoveSlot
-	call FactoryMenu_LoadScreen
-.done
-	and a
-	ret
-
-FactoryMenu_ClearMoveSlot:
+	cp c
+	jr c, .ordered
+	ld b, c
+	ld c, a
+.ordered
+	; b = your rental, c = the offer's slot
+	ld a, c
+	sub PARTY_LENGTH
+	ld c, a
+	call FactoryMenu_Exchange
+	jr c, .refused
 	ld a, -1
-	ld hl, sFactoryMoveSlot
-	newfarcall BattleFactory_WriteByte
+	ld [wFactoryPending], a
+	ld de, SFX_SWITCH_POKEMON
+	call PlaySFX
+	jr FactoryMenu_Redraw
+
+.refused
+	ld [wFactoryMessage], a
+	ld de, SFX_WRONG
+	call PlaySFX
+	jr FactoryMenu_Redraw
+
+.unmark
+	ld a, -1
+	ld [wFactoryPending], a
+	jr FactoryMenu_Redraw
+
+.mark
+	ld a, c
+	ld [wFactoryPending], a
+	; the cursor crosses to the same row on the other side
+	cp PARTY_LENGTH
+	jr c, .to_offers
+	sub PARTY_LENGTH * 2
+.to_offers
+	add PARTY_LENGTH
+	ld [wFactoryCursor], a
+	; fallthrough
+
+FactoryMenu_Redraw:
+	call FactoryMenu_DrawRows
+	call FactoryMenu_DrawCursor
+	call FactoryMenu_DrawInfo
+	; fallthrough
+
+FactoryMenu_Apply:
+	farcall ApplyPartyMenuTilemap
+	and a
 	ret
 
-FactoryMenu_ToggleSlot::
-; c = row, hl = two selected slots, de = count. Return carry at the limit.
-	ld a, BANK(sFactoryPhase)
-	call OpenSRAM
-	push hl
-	ld a, [de]
-	ld b, a
-	and a
-	jr z, .append
-	ld a, [hl]
-	cp c
-	jr z, .remove_first
+FactoryMenu_Exchange:
+; Swap your rental b with offer c. On refusal return carry and a = FACTORYMSG_*.
 	ld a, b
-	cp BATTLE_FACTORY_MAX_EXCHANGES
-	jr c, .append
-	inc hl
-	ld a, [hl]
-	cp c
-	jr z, .remove_second
-.append
-	pop hl
-	ld a, b
-	cp BATTLE_FACTORY_MAX_EXCHANGES
-	jr nc, .full
-	and a
-	jr z, .write
-	inc hl
-.write
-	ld [hl], c
-	inc b
-	jr .store_count
-.remove_first
-	pop hl
-	inc hl
-	ld a, [hld]
-	ld [hli], a
-	ld [hl], -1
-	dec b
-	jr .store_count
-.remove_second
-	pop hl
-	inc hl
-	ld [hl], -1
-	dec b
-.store_count
-	ld a, b
-	ld [de], a
-	call CloseSRAM
-	and a
-	ret
-.full
-	call CloseSRAM
+	call FactoryMenu_BitMask
+	ld d, a
+	ld a, c
+	call FactoryMenu_BitMask
+	ld e, a
+	; your slot holds an offer afterwards unless your former rental returns
+	ld a, [wFactoryGaveMask]
+	and e
+	ld a, [wFactoryNewMask]
+	jr nz, .rental_returns
+	or d
+	jr .count
+.rental_returns
+	ld h, a
+	ld a, d
+	cpl
+	and h
+.count
+	ld h, a
+	call FactoryMenu_CountBits
+	cp BATTLE_FACTORY_MAX_EXCHANGES + 1
+	jr c, .room
+	ld a, FACTORYMSG_NO_SWAPS_LEFT
 	scf
 	ret
 
-FactoryMenu_Error:
-	ld hl, sFactoryMessage
-	newfarcall BattleFactory_WriteByte
-	ld de, SFX_WRONG
-	call PlaySFX
-	call FactoryMenu_DrawOverlay
-	farcall ApplyPartyMenuTilemap
+.room
+	push hl
+	push de
+	; the team keeps six different species
+	ld hl, wOTPartySpecies
+	ld e, c
+	ld d, 0
+	add hl, de
+	ld d, [hl]
+	ld hl, wPartySpecies
+	ld e, 0
+.species
+	ld a, e
+	cp b
+	jr z, .next
+	ld a, [hl]
+	cp d
+	jr z, .duplicate
+.next
+	inc hl
+	inc e
+	ld a, e
+	cp PARTY_LENGTH
+	jr c, .species
+	pop de
+	pop hl
+	; the offer slot holds your rental afterwards unless an offer leaves
+	ld a, [wFactoryNewMask]
+	and d
+	ld a, [wFactoryGaveMask]
+	jr nz, .offer_leaves
+	or e
+	jr .gave
+.offer_leaves
+	ld l, a
+	ld a, e
+	cpl
+	and l
+.gave
+	ld [wFactoryGaveMask], a
+	ld a, h
+	ld [wFactoryNewMask], a
+	ld a, b
+	ld [wFactorySwapA], a
+	ld a, c
+	ld [wFactorySwapB], a
+	push bc
+	ld de, wOTPartySpecies
+	call FactoryMenu_SwapMons
+	pop bc
+	push bc
+	ld a, c
+	newfarcall FactoryLoadOfferMini
+	pop bc
+	ld a, b
+	newfarcall FactoryReloadMonIcon ; applies both palettes
 	and a
 	ret
 
-FactoryMenu_Summary:
-	ld hl, sFactoryCursor
-	newfarcall BattleFactory_ReadByte
+.duplicate
+	pop de
+	pop hl
+	ld a, FACTORYMSG_ALREADY_ON_TEAM
+	scf
+	ret
+
+FactoryMenu_Select:
+	ld a, [wFactoryCursor]
 	cp PARTY_LENGTH
-	jr nc, .done
+	jr c, .yours
+	ld de, SFX_WRONG ; only your side can be reordered
+	call PlaySFX
+	and a
+	ret
+
+.yours
+	ld c, a
+	ld a, -1
+	ld [wFactoryPending], a
+	xor a
+	ld [wFactoryMessage], a
+	ld a, [wFactoryMoveSlot]
+	cp -1
+	jr z, .lift
+	cp c
+	jr z, .drop
+	ld b, a
+	ld [wFactorySwapA], a
+	ld a, c
+	ld [wFactorySwapB], a
+	push bc
+	ld de, wPartySpecies
+	call FactoryMenu_SwapMons
+	pop bc
+	; the "New" marks move with their Pokemon
+	ld a, b
+	call FactoryMenu_BitMask
+	ld d, a
+	ld a, c
+	call FactoryMenu_BitMask
+	or d
+	ld d, a
+	ld a, [wFactoryNewMask]
+	and d
+	jr z, .marks_done
+	cp d
+	jr z, .marks_done
+	ld a, [wFactoryNewMask]
+	xor d
+	ld [wFactoryNewMask], a
+.marks_done
+	push bc
+	ld a, b
+	newfarcall FactoryReloadMonIcon
+	pop bc
+	ld a, c
+	newfarcall FactoryReloadMonIcon
+	ld de, SFX_SWITCH_POKEMON
+	call PlaySFX
+.drop
+	ld a, -1
+	ld [wFactoryMoveSlot], a
+	jmp FactoryMenu_Redraw
+
+.lift
+	ld a, c
+	ld [wFactoryMoveSlot], a
+	jmp FactoryMenu_Redraw
+
+FactoryMenu_SwapMons:
+; Swap your rental [wFactorySwapA] with Pokemon [wFactorySwapB] of the party
+; whose species list is at de (wPartySpecies or wOTPartySpecies): species,
+; struct, OT and nickname.
+	ld hl, wPartySpecies
+	ld bc, 1
+	push de
+	call FactoryMenu_SwapRecord
+	pop de
+	ld hl, wPartyMons - wPartySpecies
+	add hl, de
+	ld d, h
+	ld e, l
+	push de
+	ld hl, wPartyMons
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call FactoryMenu_SwapRecord
+	pop de
+	ld hl, wPartyMonOTs - wPartyMons
+	add hl, de
+	ld d, h
+	ld e, l
+	push de
+	ld hl, wPartyMonOTs
+	ld bc, NAME_LENGTH
+	call FactoryMenu_SwapRecord
+	pop de
+	ld hl, wPartyMonNicknames - wPartyMonOTs
+	add hl, de
+	ld d, h
+	ld e, l
+	ld hl, wPartyMonNicknames
+	ld bc, MON_NAME_LENGTH
+	; fallthrough
+
+FactoryMenu_SwapRecord:
+; Swap record [wFactorySwapA] of array hl with record [wFactorySwapB] of array
+; de; bc = record length (under 256).
+	push bc
+	push de
+	ld a, [wFactorySwapA]
+	call AddNTimes
+	pop de
+	push hl
+	ld h, d
+	ld l, e
+	ld a, [wFactorySwapB]
+	call AddNTimes
+	ld d, h
+	ld e, l
+	pop hl
+	pop bc
+.loop
+	ld a, [de]
+	ld b, [hl]
+	ld [hli], a
+	ld a, b
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .loop
+	ret
+
+assert wOTPartyMons - wOTPartySpecies == wPartyMons - wPartySpecies
+assert wOTPartyMonOTs - wOTPartySpecies == wPartyMonOTs - wPartySpecies
+assert wOTPartyMonNicknames - wOTPartySpecies == wPartyMonNicknames - wPartySpecies
+
+FactoryMenu_Exit:
+	ld a, -1
+	ld [wFactoryPending], a
+	ld [wFactoryMoveSlot], a
+	xor a
+	ld [wFactoryMessage], a
+	call FactoryMenu_DrawRows
+	call FactoryMenu_DrawCursor
+	call FactoryMenu_ClearInfo
+	hlcoord 1, 15
+	ld de, FactoryMenu_FinishedText
+	call PlaceString
+	call FactoryMenu_Apply
+	lb bc, SCREEN_WIDTH - 6, 13 ; over the right of the info box
+	call PlaceYesNoBox
+	jr c, .no
+	farcall BattleFactory_SaveExchange
+	scf
+	ret
+
+.no
+	call FactoryMenu_DrawInfo
+	jmp FactoryMenu_Apply
+
+FactoryMenu_Summary:
+	ld a, [wFactoryCursor]
+	call FactoryMenu_RowAndSide
 	ld [wCurPartyMon], a
-	xor a ; PARTYMON
+	ld a, b
+	and a
+	jr z, .mon_type ; PARTYMON
+	ld a, OTPARTYMON
+.mon_type
 	ld [wMonType], a
+	push bc
 	call ClearSprites
 	farcall ClearSpriteAnims
 	farcall StatsScreenInit
+	pop bc
+	ld a, [wCurPartyMon] ; the summary can page to another Pokemon
+	add b
+	ld [wFactoryCursor], a
 	call FactoryMenu_LoadScreen
-.done
 	and a
 	ret
-
-FactoryMenu_ClearSelections:
-	ld a, BANK(sFactoryPhase)
-	call OpenSRAM
-	xor a
-	ld [sFactoryOutCount], a
-	ld [sFactoryInCount], a
-	ld hl, sFactoryOutSlots
-	ld bc, BATTLE_FACTORY_MAX_EXCHANGES * 2
-	ld a, -1
-	call ByteFill
-	ld [sFactoryMoveSlot], a
-	jmp CloseSRAM
-
-FactoryMenu_ClearIncoming:
-	ld a, BANK(sFactoryPhase)
-	call OpenSRAM
-	xor a
-	ld [sFactoryInCount], a
-	dec a
-	ld [sFactoryInSlots], a
-	ld [sFactoryInSlots + 1], a
-	jmp CloseSRAM
-
-FactoryMenu_SetPhaseAndCursor:
-; a = phase, b = cursor. Reset only the message, retaining marked slots.
-	push af
-	ld a, BANK(sFactoryPhase)
-	call OpenSRAM
-	pop af
-	ld [sFactoryPhase], a
-	ld a, b
-	ld [sFactoryCursor], a
-	xor a
-	ld [sFactoryMessage], a
-	jmp CloseSRAM
 
 FactoryMenu_LoadScreen:
 	call ClearBGPalettes
@@ -395,223 +461,338 @@ FactoryMenu_LoadScreen:
 	farcall LoadPartyMenuGFX
 	farcall LoadPartyMenuPalsOnly
 	xor a
-	ld [wSwitchMon], a
 	ld [wMenuCursorY], a
-	ld a, PARTYMENUACTION_GIVE_MON ; name, level, gender, status; room for markers
-	ld [wPartyMenuActionText], a
-	farcall InitPartyMenuGFX
-	; Leave column zero free for the cursor. XOFFSET survives the icon's
-	; normal animation function resetting XCOORD every frame.
-	ld hl, wSpriteAnimationStructs + SPRITEANIMSTRUCT_XOFFSET
-	ld de, SPRITEANIMSTRUCT_LENGTH
-	ld b, PARTY_LENGTH
-.offset_icons
-	ld [hl], TILE_WIDTH
-	add hl, de
-	dec b
-	jr nz, .offset_icons
+	newfarcall FactoryInitMonIcons
 	farcall PlaySpriteAnimations
-	farcall WritePartyMenuTilemap
-	xor a
-	ldh [hBGMapMode], a
-	hlcoord 0, 14
-	lb bc, 2, 18
-	call Textbox
-	call FactoryMenu_DrawOverlay
+	call FactoryMenu_DrawScreen
 	call SetDefaultBGPAndOBP
-	farjp ApplyPartyMenuTilemap
+	jmp FactoryMenu_Apply
 
-FactoryMenu_DrawOverlay:
+FactoryMenu_DrawScreen:
 	xor a
 	ldh [hBGMapMode], a
 	hlcoord 0, 0
-	lb bc, 1, SCREEN_WIDTH
-	call ClearBox
-	hlcoord 0, 13 ; remove the ordinary party menu's Cancel row
-	lb bc, 1, SCREEN_WIDTH
-	call ClearBox
-	hlcoord 1, 15
-	lb bc, 2, 18
-	call ClearBox
-	ld hl, sFactoryPhase
-	newfarcall BattleFactory_ReadByte
-	ld de, FactoryMenu_YourTeam
-	cp FACTORY_SELECT_REPLACEMENTS
-	jr nz, .title
+	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
+	ld a, " "
+	call ByteFill
+	hlcoord 0, 0, wAttrmap
+	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
+	xor a
+	call ByteFill
+	hlcoord 1, 0
+	ld de, FactoryMenu_YoursText
+	call PlaceString
 	ld hl, sFactoryOfferKind
 	newfarcall BattleFactory_ReadByte
-	ld de, FactoryMenu_FreshRentals
 	and a
-	jr z, .title
-	ld de, FactoryMenu_DefeatedTeam
-.title
-	hlcoord 3, 0 ; leave the icon column clear
+	ld de, FactoryMenu_RentalsText
+	jr z, .offers_title
+	ld de, FactoryMenu_TheirsText
+.offers_title
+	hlcoord SCREEN_WIDTH / 2 + 1, 0
 	call PlaceString
-	ld hl, sFactoryPhase
-	newfarcall BattleFactory_ReadByte
-	ld de, FactoryMenu_Continue
-	cp FACTORY_REVIEW_FINAL_TEAM
-	jr z, .left_action
-	and a
-	jr z, .left_action
-	ld de, FactoryMenu_BackLabel
-.left_action
-	hlcoord 2, 15
+	; the offers' minis: 2x2 tiles in BG palette slot + 1
+	hlcoord SCREEN_WIDTH / 2 + 1, 1
+	lb bc, FACTORY_BG_MINI_TILE, 1 ; b = tile, c = palette
+	ld de, SCREEN_WIDTH - 2
+	ld a, PARTY_LENGTH
+.minis
+	push af
+	call .pair
+	add hl, de
+	call .pair
+	add hl, de
+	inc c
+	pop af
+	dec a
+	jr nz, .minis
+	hlcoord 0, 13
+	lb bc, 3, SCREEN_WIDTH - 2
+	call Textbox
+	call FactoryMenu_DrawRows
+	call FactoryMenu_DrawCursor
+	jmp FactoryMenu_DrawInfo
+
+.pair
+; Place tiles b and b + 1 from hl onward in palette c.
+	call .tile
+.tile
+	ld [hl], b
+	inc b
+	push hl
+	push de
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld [hl], c
+	pop de
+	pop hl
+	inc hl
+	ret
+
+FactoryMenu_DrawRows:
+	xor a
+.loop
+	push af
+	call FactoryMenu_DrawRow
+	pop af
+	inc a
+	cp PARTY_LENGTH * 2
+	jr c, .loop
+	ret
+
+FactoryMenu_DrawRow:
+; a = slot: its name (7 letters; the info box has it whole) and its tag below.
+	push af
+	call FactoryMenu_SlotTile
+	ld de, 3
+	add hl, de
+	push hl
+	lb bc, 2, 7
+	call ClearBox
+	pop hl
+	pop af
+	push hl
+	push af
+	ld hl, wPartyMonNicknames
+	cp PARTY_LENGTH
+	jr c, .name
+	sub PARTY_LENGTH
+	ld hl, wOTPartyMonNicknames
+.name
+	call GetNickname
+	ld a, "@"
+	ld [wStringBuffer1 + 7], a
+	pop af
+	pop hl
+	push hl
+	push af
 	call PlaceString
-	ld hl, sFactoryPhase
-	newfarcall BattleFactory_ReadByte
-	cp FACTORY_REVIEW_FINAL_TEAM
-	jr z, .summary_hint
-	ld de, FactoryMenu_Exchange
-	cp FACTORY_SELECT_REPLACEMENTS
-	jr nz, .right_action
-	ld de, FactoryMenu_Continue
-.right_action
-	hlcoord 11, 15
-	call PlaceString
-.summary_hint
-	hlcoord 2, 16
-	ld de, FactoryMenu_SummaryHint
-	call PlaceString
-	ld hl, sFactoryMessage
-	newfarcall BattleFactory_ReadByte
-	ld de, FactoryMenu_LimitMessage
-	cp 1
-	jr z, .hint
-	ld de, FactoryMenu_CountMessage
-	cp 2
-	jr z, .hint
-	ld de, FactoryMenu_DuplicateMessage
-	cp 3
-	jr z, .hint
-	ld hl, sFactoryPhase
-	newfarcall BattleFactory_ReadByte
-	ld de, FactoryMenu_ReviewHint
-	and a
-	jr z, .review_hint
-	cp FACTORY_REVIEW_FINAL_TEAM
-	jr z, .review_hint
-	ld de, FactoryMenu_MarkHint
-	cp FACTORY_SELECT_OUTGOING
-	jr z, .hint
-	ld de, FactoryMenu_PickHint
-	jr .hint
-.review_hint
-	ld hl, sFactoryMoveSlot
-	newfarcall BattleFactory_ReadByte
-	cp -1
-	ld de, FactoryMenu_ReviewHint
-	jr z, .hint
-	ld de, FactoryMenu_MoveHint
-.hint
-	hlcoord 1, 13
-	call PlaceString
-	call FactoryMenu_DrawMarkers
-	; fallthrough
+	pop af
+	pop hl
+	call FactoryMenu_GetTag
+	ret z
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	jmp PlaceString
+
+FactoryMenu_GetTag:
+; a = slot. Return de = its tag and nz, or z if it has none.
+	ld b, a
+	ld a, [wFactoryPending]
+	cp b
+	jr nz, .not_marked
+	ld de, FactoryMenu_OutTag
+	ld a, b
+	cp PARTY_LENGTH
+	jr c, .found
+	ld de, FactoryMenu_InTag
+	jr .found
+
+.not_marked
+	ld a, b
+	cp PARTY_LENGTH
+	jr nc, .offer
+	call FactoryMenu_BitMask
+	ld c, a
+	ld a, [wFactoryNewMask]
+	and c
+	ret z
+	ld de, FactoryMenu_NewTag
+	jr .found
+
+.offer
+	sub PARTY_LENGTH
+	call FactoryMenu_BitMask
+	ld c, a
+	ld a, [wFactoryGaveMask]
+	and c
+	ret z
+	ld de, FactoryMenu_GaveTag
+.found
+	or 1
+	ret
+
+FactoryMenu_SlotTile:
+; a = slot. Return hl = its cursor tile. Preserves bc and de.
+	push bc
+	ld c, 0
+	cp PARTY_LENGTH
+	jr c, .yours
+	sub PARTY_LENGTH
+	ld c, SCREEN_WIDTH / 2
+.yours
+	ld b, 0
+	hlcoord 0, 1
+	add hl, bc
+	ld bc, 2 * SCREEN_WIDTH
+	call AddNTimes
+	pop bc
+	ret
 
 FactoryMenu_DrawCursor:
-	; This screen has its own cursor. Keep the ordinary party selection inactive
-	; so a selected icon cannot jump into the title or the Pokemon's name.
-	xor a
-	ld [wMenuCursorY], a
 	hlcoord 0, 1
-	ld b, PARTY_LENGTH
-	ld de, 2 * SCREEN_WIDTH
-.clear
-	ld [hl], " "
-	add hl, de
-	dec b
-	jr nz, .clear
-	hlcoord 1, 15
-	ld [hl], " "
-	hlcoord 10, 15
-	ld [hl], " "
-	ld hl, sFactoryMoveSlot
-	newfarcall BattleFactory_ReadByte
+	lb bc, 2 * PARTY_LENGTH, 1
+	call ClearBox
+	hlcoord SCREEN_WIDTH / 2, 1
+	lb bc, 2 * PARTY_LENGTH, 1
+	call ClearBox
+	ld a, [wFactoryMoveSlot]
 	cp -1
 	jr z, .cursor
-	hlcoord 0, 1
-	ld bc, 2 * SCREEN_WIDTH
-	call AddNTimes
+	call FactoryMenu_SlotTile
 	ld [hl], "▷"
 .cursor
-	ld hl, sFactoryCursor
-	newfarcall BattleFactory_ReadByte
-	cp PARTY_LENGTH
-	jr nc, .footer
-	hlcoord 0, 1
-	ld bc, 2 * SCREEN_WIDTH
-	call AddNTimes
-	jr .place
-.footer
-	hlcoord 1, 15
-	cp PARTY_LENGTH
-	jr z, .place
-	hlcoord 10, 15
-.place
+	ld a, [wFactoryCursor]
+	call FactoryMenu_SlotTile
 	ld [hl], "▶"
 	ret
 
-FactoryMenu_DrawMarkers:
-	ld b, PARTY_LENGTH
-	hlcoord 18, 1
-.clear
-	ld [hl], " "
-	ld de, 2 * SCREEN_WIDTH
+FactoryMenu_ClearInfo:
+	hlcoord 1, 14
+	lb bc, 3, SCREEN_WIDTH - 2
+	jmp ClearBox
+
+FactoryMenu_DrawInfo:
+; The cursor's Pokemon: whole name and types; swaps left; the hint line.
+	call FactoryMenu_ClearInfo
+	ld a, [wFactoryCursor]
+	ld hl, wPartyMonNicknames
+	ld de, wPartySpecies
+	cp PARTY_LENGTH
+	jr c, .got_side
+	sub PARTY_LENGTH
+	ld hl, wOTPartyMonNicknames
+	ld de, wOTPartySpecies
+.got_side
+	push af
+	push de
+	call GetNickname
+	hlcoord 1, 14
+	call PlaceString
+	pop hl
+	pop af
+	ld e, a
+	ld d, 0
 	add hl, de
-	dec b
-	jr nz, .clear
-	ld hl, sFactoryPhase
-	newfarcall BattleFactory_ReadByte
-	and a
-	ret z
-	cp FACTORY_REVIEW_FINAL_TEAM
-	ret z
-	ld hl, sFactoryOutSlots
-	ld de, sFactoryOutCount
-	cp FACTORY_SELECT_OUTGOING
-	jr z, .selected
-	ld hl, sFactoryInSlots
-	ld de, sFactoryInCount
-.selected
-	ld a, BANK(sFactoryPhase)
-	call OpenSRAM
-	ld a, [de]
-	and a
-	jr z, .done
+	ld a, [hl]
+	ld [wCurSpecies], a
+	call GetBaseData
+	hlcoord 1, 15
+	ld a, [wBaseType1]
 	ld b, a
-	ld c, 0
-.loop
-	push bc
-	ld a, [hli]
-	push hl
-	hlcoord 18, 1
-	ld bc, 2 * SCREEN_WIDTH
-	call AddNTimes
-	pop de
-	pop bc
-	ld a, c
-	add "1"
+	newfarcall PrintType
+	ld a, [wBaseType2]
+	ld hl, wBaseType1
+	cp [hl]
+	jr z, .swaps
+	ld h, b
+	ld l, c
+	ld [hl], "/"
+	inc hl
+	ld b, a
+	newfarcall PrintType
+.swaps
+	hlcoord 12, 14
+	ld de, FactoryMenu_SwapsText
+	call PlaceString
+	ld a, [wFactoryNewMask]
+	call FactoryMenu_CountBits
+	cpl
+	add BATTLE_FACTORY_MAX_EXCHANGES + 1 + "0"
+	ldcoord_a 18, 14
+	; fallthrough
+
+FactoryMenu_DrawHint:
+	ldh a, [hVBlankCounter]
+	rlca
+	and 1
+	ld [wFactoryHintPage], a
+	hlcoord 1, 16
+	lb bc, 1, SCREEN_WIDTH - 2
+	call ClearBox
+	ld a, [wFactoryMessage]
+	ld de, FactoryMenu_NoSwapsText
+	dec a
+	jr z, .place
+	ld de, FactoryMenu_OnTeamText
+	dec a
+	jr z, .place
+	ld de, FactoryMenu_DropHint
+	ld a, [wFactoryMoveSlot]
+	inc a
+	jr nz, .place
+	ld de, FactoryMenu_PickHint
+	ld a, [wFactoryPending]
+	inc a
+	jr nz, .place
+	ld de, FactoryMenu_MainHint
+	ld a, [wFactoryHintPage]
+	and a
+	jr z, .place
+	ld de, FactoryMenu_MoreHint
+.place
+	hlcoord 1, 16
+	jmp PlaceString
+
+FactoryMenu_UpdateHintPage:
+; The plain hint line alternates its two pages every 128 frames.
+	ldh a, [hVBlankCounter]
+	rlca
+	and 1
+	ld hl, wFactoryHintPage
+	cp [hl]
+	ret z
 	ld [hl], a
-	ld h, d
-	ld l, e
-	inc c
+	ld a, [wFactoryMessage]
+	and a
+	ret nz
+	ld a, [wFactoryPending]
+	ld hl, wFactoryMoveSlot
+	and [hl]
+	inc a
+	ret nz
+	call FactoryMenu_DrawHint
+	jmp FactoryMenu_Apply
+
+FactoryMenu_BitMask:
+; Return a = 1 << a (a < 8). Preserves bc, de and hl.
+	push bc
+	inc a
+	ld b, a
+	ld a, $80
+.loop
+	rlca
 	dec b
 	jr nz, .loop
-.done
-	jmp CloseSRAM
+	pop bc
+	ret
 
-FactoryMenu_YourTeam:         db "Factory Rentals@"
-FactoryMenu_FreshRentals:     db "New Rentals@"
-FactoryMenu_DefeatedTeam:     db "Defeated Team@"
-FactoryMenu_Continue:         db "Continue@"
-FactoryMenu_Exchange:         db "Exchange@"
-FactoryMenu_BackLabel:        db "Back@"
-FactoryMenu_SummaryHint:      db "Start: Summary@"
-FactoryMenu_ReviewHint:       db "Select: Reorder@"
-FactoryMenu_MoveHint:         db "Move to where?@"
-FactoryMenu_MarkHint:         db "Mark up to two.@"
-FactoryMenu_PickHint:         db "Pick same number.@"
-FactoryMenu_LimitMessage:     db "Only two allowed.@"
-FactoryMenu_CountMessage:     db "Pick same number.@"
-FactoryMenu_DuplicateMessage: db "Duplicate species!@"
+FactoryMenu_CountBits::
+; Return a = the number of bits set in a. Preserves bc, de and hl.
+	push bc
+	ld b, a
+	xor a
+.loop
+	srl b
+	adc 0
+	inc b
+	dec b
+	jr nz, .loop
+	pop bc
+	ret
+
+FactoryMenu_YoursText:    db "Yours@"
+FactoryMenu_RentalsText:  db "Rentals@"
+FactoryMenu_TheirsText:   db "Theirs@"
+FactoryMenu_SwapsText:    db "Swaps:@"
+FactoryMenu_FinishedText: db "Finished?@"
+FactoryMenu_OutTag:       db "Out@"
+FactoryMenu_InTag:        db "In@"
+FactoryMenu_NewTag:       db "New@"
+FactoryMenu_GaveTag:      db "Gave@"
+FactoryMenu_MainHint:     db "A:Swap  B:Exit@"
+FactoryMenu_MoreHint:     db "Sel:Order St:Info@"
+FactoryMenu_PickHint:     db "Swap with?  B:Exit@"
+FactoryMenu_DropHint:     db "Sel:Drop  B:Exit@"
+FactoryMenu_NoSwapsText:  db "No swaps left!@"
+FactoryMenu_OnTeamText:   db "Already on team!@"

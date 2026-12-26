@@ -36,11 +36,14 @@ DEF CUSTOM_TEAM_MONS EQU CUSTOM_TEAM_NAME + NAME_LENGTH
 DEF CUSTOM_TEAM_HIGH_BITS EQU CUSTOM_TEAM_MONS + PARTY_LENGTH * CUSTOM_TEAM_MON_LENGTH
 DEF CUSTOM_TEAM_LENGTH EQU CUSTOM_TEAM_HIGH_BITS + PARTY_LENGTH * 2
 
-	const_def
-	const FACTORY_REVIEW_TEAM
-	const FACTORY_SELECT_OUTGOING
-	const FACTORY_SELECT_REPLACEMENTS
-	const FACTORY_REVIEW_FINAL_TEAM
+; wFactoryMessage values
+	const_def 1
+	const FACTORYMSG_NO_SWAPS_LEFT
+	const FACTORYMSG_ALREADY_ON_TEAM
+
+; The exchange screen's offers: frame 1 of each mini as background tiles
+; (4 per offer, in vTiles2) in BG palettes 1-6
+DEF FACTORY_BG_MINI_TILE EQU $00
 
 ; Challenge pools (see BattleTowerChallengePools)
 	const_def

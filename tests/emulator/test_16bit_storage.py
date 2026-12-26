@@ -228,11 +228,11 @@ def test_battle_factory_rentals(game):
     assert game.read("wPartyMon2", 6) == fake_mon(game)
     assert game.read_raw("wPartySpecies", 4) == bytes((game.mon_id(first), SPECIES_ID, EGG, 0xFF))
 
-    # one offer copied into rental slot 1
-    game.write("wCurPartyMon", b"\x00")
-    game.call("BattleFactory_CopyOfferToParty", C=1)
-    assert game.read("wPartyMon1", 6) == fake_mon(game)
-    assert game.read_raw("wPartySpecies")[0] == SPECIES_ID
+    # the exchange screen holds the offers in the enemy party, as IDs
+    game.call("BattleFactory_LoadExchange")
+    assert game.read("wOTPartyMon2", 6) == fake_mon(game)
+    assert game.read_raw("wOTPartySpecies", 2)[1] == SPECIES_ID
+    assert game.read("wPartyMon2", 6) == fake_mon(game)
 
 
 def rom_patch(game, name, data, offset=0):
@@ -321,7 +321,10 @@ def test_static_storage_sites():
     # Factory rentals: saved through PackPartyImage, loaded through UnpackPartyImage.
     factory = source("engine/events/battle_tower/factory.asm")
     assert "newfarcall PackPartyImage" in factory and "farjp UnpackPartyImage" in factory
-    assert "newfarcall UnpackMonIndexes" in factory
+    # the exchange screen reads the offers whole, through the same loader
+    assert "UnpackMonIndexes" not in factory
+    exchange = factory[factory.index("BattleFactory_LoadExchange::"):]
+    assert exchange.index("call BattleFactory_LoadOffers") < exchange.index("call BattleFactory_LoadTeam")
     # The save version moved past the 8-bit layout (127), so old saves read as missing.
     assert re.search(r"DEF SAVE_CHECK_VALUE_2 EQU (\d+)", source("constants/misc_constants.asm")).group(1) != "127"
     # Odd eggs and the Bad Egg are stored-form images.

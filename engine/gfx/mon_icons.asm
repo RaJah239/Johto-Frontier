@@ -212,6 +212,111 @@ InitPartyMenuIcon:
 	ld [hl], a
 	ret
 
+FactoryInitMonIcons::
+; The Battle Factory exchange screen: your six rentals' minis as still sprites
+; beside rows 1-12 (one tile right of the cursor column), the six offers' as
+; background tiles (FactoryLoadOfferMini).
+	xor a
+	ld [wCurIconTile], a
+	ldh [hObjectStructIndex], a
+	ld c, PARTY_LENGTH
+.loop
+	push bc
+	call InitPartyMenuIcon
+	ld hl, SPRITEANIMSTRUCT_ANIM_SEQ_ID
+	add hl, bc
+	ld [hl], SPRITE_ANIM_FUNC_NULL ; no bounce: wMenuCursorY is the Yes/No menu's
+	ld hl, SPRITEANIMSTRUCT_XOFFSET
+	add hl, bc
+	ld [hl], TILE_WIDTH
+	ld hl, SPRITEANIMSTRUCT_YCOORD
+	add hl, bc
+	ld a, [hl]
+	add TILE_WIDTH / 2 ; level with its row, like the offers' tiles
+	ld [hl], a
+	ldh a, [hObjectStructIndex]
+	call FactoryLoadOfferMini
+	ldh a, [hObjectStructIndex]
+	inc a
+	ldh [hObjectStructIndex], a
+	pop bc
+	dec c
+	jr nz, .loop
+	ret
+
+FactoryLoadOfferMini::
+; a = offer slot: frame 1 of its mini to background tiles FACTORY_BG_MINI_TILE
+; + 4a, its colors to BG palette a + 1 (not applied).
+	ld e, a
+	ld d, 0
+	ld hl, wOTPartySpecies
+	add hl, de
+	ld a, [hl]
+	ld [wCurIcon], a
+	ld a, e
+	ld hl, wOTPartyMon1DVs
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	push hl
+	ld b, h
+	ld c, l
+	push de
+	inc e
+	ld a, [wCurIcon]
+	newfarcall LoadMiniBGPalette
+	pop de
+	ld a, e
+	add a
+	add a
+	add FACTORY_BG_MINI_TILE
+	ld l, a
+	ld h, (vTiles2 - vTiles0) / LEN_2BPP_TILE / $100
+	call GetIconVRAMAddress
+	pop de ; DVs
+	push hl
+	ld a, [wCurIcon]
+	call IsUnown
+	jr z, .unown
+	ld de, MiniIconPointers
+	call GetMiniSpeciesEntry
+	jr .copy
+.unown
+	ld h, d
+	ld l, e
+	call GetUnownMini
+.copy
+	ld c, 4 ; frame 1: top left, top right, bottom left, bottom right
+	pop hl
+	jmp CopyIconGFX
+
+FactoryReloadMonIcon::
+; a = your rental slot: reload its sprite's mini and colors after it changed.
+	ld [wCurPartyMon], a
+	ld c, a
+	add a
+	add a
+	add c
+	add a ; 10 tiles per mini (InitPartyMenuIcon)
+	push af
+	ld a, MON_DVS
+	call GetPartyParamLocation
+	ld b, h
+	ld c, l
+	ld a, [wCurPartyMon]
+	ld e, a
+	ld d, 0
+	ld hl, wPartySpecies
+	add hl, de
+	ld a, [hl]
+	ld [wCurIcon], a
+	inc e
+	inc e ; OBJ palette slot + 2 (InitPartyMenuMonPals)
+	push bc
+	newfarcall SetMiniPalette
+	pop hl
+	pop af
+	jmp GetMiniGFXWithDVs
+
 SetPartyMonIconAnimSpeed:
 	push bc
 	ldh a, [hObjectStructIndex]
