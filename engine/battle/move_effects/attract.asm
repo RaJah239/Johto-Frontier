@@ -25,6 +25,8 @@ BattleCommand_Attract:
 	farjp FailMove
 
 CheckOppositeGender:
+; The player's mon against the enemy's: no carry if they're of opposite genders;
+; else carry, with z if they're of the same gender, nz if one is genderless.
 	ld a, MON_SPECIES
 	call BattlePartyAttr
 	ld a, [hl]
@@ -36,7 +38,7 @@ CheckOppositeGender:
 	ld [wMonType], a
 
 	farcall GetGender
-	jr c, .genderless_samegender
+	jr c, .genderless
 
 	ld b, 1
 	jr nz, .got_gender
@@ -60,7 +62,7 @@ CheckOppositeGender:
 	ld [wMonType], a
 	farcall GetGender
 	pop bc
-	jr c, .genderless_samegender
+	jr c, .genderless
 
 	ld a, 1
 	jr nz, .got_enemy_gender
@@ -68,11 +70,13 @@ CheckOppositeGender:
 
 .got_enemy_gender
 	xor b
-	jr z, .genderless_samegender
+	jr z, .same_gender
 
 	and a
 	ret
 
-.genderless_samegender
+.genderless
+	or 1 ; nz
+.same_gender
 	scf
 	ret

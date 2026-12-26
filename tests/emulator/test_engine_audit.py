@@ -1817,6 +1817,26 @@ def test_intimidate_goes_off_when_the_gas_leaves(lab, side, was_suppressed, stag
 
 # Damage abilities (boosting_abilities.asm: CheckBoostingAbilities scales the damage; the lists' comments)
 
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case, target, user_dvs, target_dvs, gas, factor", [
+    ("both male", "SNORLAX", 0xFF, 0xFF, False, 1.25), ("both female", "SNORLAX", 0x00, 0x00, False, 1.25),
+    ("opposite genders", "SNORLAX", 0xFF, 0x00, False, 0.75), ("genderless target", "STARMIE", 0xFF, 0xFF, False, 1.0),
+    ("both male, suppressed", "SNORLAX", 0xFF, 0xFF, True, 1.0),
+    ("opposite genders, suppressed", "SNORLAX", 0xFF, 0x00, True, 1.0)])
+def test_rivalry(lab, side, case, target, user_dvs, target_dvs, gas, factor):
+    """Rivalry (rivalry_mons.asm): 'attacks do 1.25x on same gender targets and 0.75x on opposite gender' (genders
+    from the DVs, as for Attract: Snorlax is female with an Attack DV under 2); a genderless target neither; nothing
+    under Neutralizing Gas."""
+    lab.silence()
+    player_dvs, enemy_dvs = (user_dvs, target_dvs) if side == PLAYER else (target_dvs, user_dvs)
+    fields = dict(wPartyMon1DVs=bytes([player_dvs] * 2), wBattleMonDVs=bytes([player_dvs] * 2),
+                  wEnemyMonDVs=bytes([enemy_dvs] * 2), wNeutralizingGas=suppressed(side) if gas else 0)
+    base = hit(lab, mon("SNORLAX", "TACKLE"), mon(target, "TACKLE"), side, HIGHEST_ROLL, 0, **fields)
+    lab.ability("RivalryPokemon", "SNORLAX")
+    got = hit(lab, mon("SNORLAX", "TACKLE"), mon(target, "TACKLE"), side, HIGHEST_ROLL, 0, **fields)
+    assert base > 10 and close(got, base, factor), (base, got)
+
+
 # (case, list, attacker, move, defender, the holder, field, the defender's HP, crit, factor): against the same hit
 # without the ability. "last": the attacker moves after the foe (wEnemyGoesFirst); "gas": the holder suppressed.
 DAMAGE_ABILITIES = [

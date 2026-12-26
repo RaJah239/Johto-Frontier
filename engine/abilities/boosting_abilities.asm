@@ -75,8 +75,14 @@ HandleRivalry:
 	ret nc
 
 	farcall CheckOppositeGender
+	jr nc, .opposite
+	ret nz ; a genderless mon: neither
+	ldh a, [hBattleTurn]
+	call IsSideSuppressed
 	ret c
-	jmp z, TwentyFivePercentBoost
+	jmp TwentyFivePercentBoost
+
+.opposite
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ret c
