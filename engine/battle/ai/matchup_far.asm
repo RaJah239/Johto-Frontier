@@ -704,3 +704,72 @@ MSim_FlailHit::
 	dec b
 	jr nz, .load_loop
 	ret
+
+MSim_CandidateTakenShare::
+; (MSim_TryCandidate: the candidate won) a = the share of its max HP (0-254)
+; it lost to the player's mon: its HP lost, less the costs it paid itself
+; (wMSimEnemyOwnCost: Life Orb, recoil), less what its knock-out ability,
+; Chaotic Boost and Magic Bounce are worth.
+	ld a, [wEnemyMonMaxHP]
+	ld d, a
+	ld a, [wEnemyMonMaxHP + 1]
+	ld e, a
+	ld a, [wMSimEnemyHP + 1]
+	ld c, a
+	ld a, e
+	sub c
+	ld c, a
+	ld a, [wMSimEnemyHP]
+	ld b, a
+	ld a, d
+	sbc b
+	ld b, a
+	ld a, [wMSimEnemyOwnCost + 1]
+	ld l, a
+	ld a, c
+	sub l
+	ld c, a
+	ld a, [wMSimEnemyOwnCost]
+	ld l, a
+	ld a, b
+	sbc l
+	ld b, a
+	jr nc, .lost
+	ld bc, 0
+.lost
+	newfarcall MSim_ShareOf
+	cp 255
+	jr nz, .got_share
+	dec a
+.got_share
+	; its knock-out ability goes off when it wins: worth 1/8 of its HP
+	ld b, a
+	ld a, [wEnemyMonSpecies]
+	ld c, 1
+	newfarcall KOAbilityGain_Far
+	ld a, b
+	jr nc, .no_ko_bonus
+	sub 255 / 8
+	jr nc, .no_ko_bonus
+	xor a
+.no_ko_bonus
+	; Chaotic Boost: a random +1 as it comes in, worth a little
+	ld b, a
+	ld a, [wEnemyMonSpecies]
+	newfarcall IsChaoticBoostActive_Far ; engine/abilities/entry_sim.asm
+	ld a, b
+	jr nc, .no_chaotic_bonus
+	sub 255 / 16
+	jr nc, .no_chaotic_bonus
+	xor a
+.no_chaotic_bonus
+	; Magic Bounce against a status move user: worth 1/8 of its HP
+	ld b, a
+	ld a, [wEnemyMonSpecies]
+	newfarcall AI_MagicBounceWelcome ; engine/abilities/magic_bounce.asm
+	ld a, b
+	ret nc
+	sub 255 / 8
+	ret nc
+	xor a
+	ret

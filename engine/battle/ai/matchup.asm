@@ -783,7 +783,7 @@ MSim_TryCandidate:
 	ld c, a
 	call MSim_EnemyEndures
 	call MSim_SubtractEnemyHP
-	jmp c, .loses
+	jr c, .loses
 	; (a contact hit on it: the player's mon takes the recoil, maybe fainting)
 	ld a, [wMSimHitContact + MSIM_HC_P]
 	and MSIM_HC_CONTACT
@@ -812,57 +812,8 @@ MSim_TryCandidate:
 	ret nc
 	push de
 
-	; share of max HP lost = (max HP - HP left) * 255 / max HP
-	ld a, [wEnemyMonMaxHP]
-	ld d, a
-	ld a, [wEnemyMonMaxHP + 1]
-	ld e, a
-	ld a, [wMSimEnemyHP + 1]
-	ld c, a
-	ld a, e
-	sub c
-	ld c, a
-	ld a, [wMSimEnemyHP]
-	ld b, a
-	ld a, d
-	sbc b
-	ld b, a
-	call MSim_ShareOf
-	cp 255
-	jr nz, .got_share
-	dec a
-.got_share
-	; its knock-out ability goes off when it wins: worth 1/8 of its HP
-	ld b, a
-	ld a, [wEnemyMonSpecies]
-	ld c, 1
-	newfarcall KOAbilityGain_Far
-	ld a, b
-	jr nc, .no_ko_bonus
-	sub 255 / 8
-	jr nc, .no_ko_bonus
-	xor a
-.no_ko_bonus
-	; Chaotic Boost: a random +1 as it comes in, worth a little
-	ld b, a
-	ld a, [wEnemyMonSpecies]
-	newfarcall IsChaoticBoostActive_Far ; engine/abilities/entry_sim.asm
-	ld a, b
-	jr nc, .no_chaotic_bonus
-	sub 255 / 16
-	jr nc, .no_chaotic_bonus
-	xor a
-.no_chaotic_bonus
-	; Magic Bounce against a status move user: worth 1/8 of its HP
-	ld b, a
-	ld a, [wEnemyMonSpecies]
-	newfarcall AI_MagicBounceWelcome ; engine/abilities/magic_bounce.asm
-	ld a, b
-	jr nc, .no_bounce_bonus
-	sub 255 / 8
-	jr nc, .no_bounce_bonus
-	xor a
-.no_bounce_bonus
+	; share of max HP the player's mon took off it, less its abilities' worth
+	newfarcall MSim_CandidateTakenShare ; engine/battle/ai/matchup_far.asm
 	; and its team value: a share of HP it may lose more (or less)
 	pop de
 	ld e, a
@@ -1169,10 +1120,7 @@ MSim_TryResetFirst:
 	ld c, NUM_BATTLE_STATS * 2
 	call MSim_FromSaveBank
 	call MSim_ComputeDamages
-	ld hl, wMSimStartHP
-	ld de, wMSimEnemyHP
-	ld bc, 4
-	call CopyBytes
+	call MSim_RestartHP
 	ld a, [wMSimStartRecharge]
 	ld [wMSimRecharge], a
 	and a
@@ -1339,7 +1287,7 @@ MSim_PlayerShare:
 	ld e, a
 	; fallthrough
 
-MSim_ShareOf:
+MSim_ShareOf::
 ; a = bc * 255 / de (bc <= de, de > 0), at most 255.
 .scale
 	ld a, d
@@ -1386,6 +1334,24 @@ MSim_SubtractEnemyHP:
 MSim_SubtractPlayerHP:
 ; wMSimPlayerHP -= bc; carry (and 0) if that leaves nothing.
 	ld hl, wMSimPlayerHP
+	; fallthrough
+
+MSim_SubtractCost:
+; MSim_SubtractHP for a cost a side pays itself (Life Orb, recoil): the
+; enemy's (hl = wMSimEnemyHP) adds up in wMSimEnemyOwnCost, which the switch-in
+; picker doesn't count as damage taken (MSim_CandidateTakenShare).
+	ld a, l
+	cp LOW(wMSimEnemyHP)
+	jr nz, MSim_SubtractHP
+	push hl
+	ld hl, wMSimEnemyOwnCost + 1
+	ld a, [hl]
+	add c
+	ld [hld], a
+	ld a, [hl]
+	adc b
+	ld [hl], a
+	pop hl
 	; fallthrough
 
 MSim_SubtractHP:
@@ -5755,13 +5721,25 @@ MSim_RunBest:
 
 MSim_SaveStart:
 ; wMSimStartHP and wMSimStartRecharge = the HP and recharge state now: where
-; MSim_RunBoost starts each plan from.
+; MSim_RunBoost starts each plan from (no own costs paid yet).
 	ld hl, wMSimEnemyHP
 	ld de, wMSimStartHP
 	ld bc, 4
 	call CopyBytes
 	ld a, [wMSimRecharge]
 	ld [wMSimStartRecharge], a
+	jr MSim_NoOwnCost
+
+MSim_RestartHP:
+; Both sides' HP back to wMSimStartHP, with no own costs paid.
+	ld hl, wMSimStartHP
+	ld de, wMSimEnemyHP
+	ld bc, 4
+	call CopyBytes
+MSim_NoOwnCost:
+	xor a
+	ld [wMSimEnemyOwnCost], a
+	ld [wMSimEnemyOwnCost + 1], a
 	ret
 
 MSim_RunHealBoost:
@@ -5815,10 +5793,7 @@ MSim_RunBoostPlans:
 	callfar CalcEnemyStats
 	call MSim_ComputeHits
 	call MSim_SetupSides
-	ld hl, wMSimStartHP
-	ld de, wMSimEnemyHP
-	ld bc, 4
-	call CopyBytes
+	call MSim_RestartHP
 	ld a, [wMSimStartRecharge]
 	ld [wMSimRecharge], a
 	ld a, MSIM_MAX_TURNS
@@ -5959,7 +5934,7 @@ MSim_BoostCheckpoint:
 ; a = 0: keep the state of the run after a plan's last boost, for the plan with
 ; one more; else go back to it. (Not the plan's own variables:
 ; wMSimBoostsPlanned .. wMSimBoostPlayerLeft.)
-	assert wMSimBoostsPlanned - wMSimEnemyHP + wMSimPlayerBoostPtr - wMSimEnemyGWDmg + wMSimLuckNext + 1 - wMSimPStatusThis + 1 == wMSimSavedCheckpointEnd - wMSimSavedCheckpoint
+	assert wMSimBoostsPlanned - wMSimEnemyHP + wMSimPlayerBoostPtr - wMSimEnemyGWDmg + wMSimLuckNext + 1 - wMSimPStatusThis + 1 + 2 == wMSimSavedCheckpointEnd - wMSimSavedCheckpoint
 	ld de, wMSimSavedCheckpoint
 	ld hl, wMSimEnemyHP
 	ld c, wMSimBoostsPlanned - wMSimEnemyHP
@@ -5972,6 +5947,9 @@ MSim_BoostCheckpoint:
 	call .copy
 	ld hl, wMSimPlayerBoostTurns
 	ld c, 1
+	call .copy
+	ld hl, wMSimEnemyOwnCost
+	ld c, 2
 	; fallthrough
 
 .copy
@@ -6113,10 +6091,7 @@ MSim_RunReset:
 ; Then MSim_Run. Carry if the enemy wins; else a = 1 if it lived to use the
 ; move, 0 if the player's first hit KO'd it.
 	push bc
-	ld hl, wMSimStartHP
-	ld de, wMSimEnemyHP
-	ld bc, 4
-	call CopyBytes
+	call MSim_RestartHP
 	call MSim_ChooseActions
 	ld hl, wMSimRecharge ; (a status move: the player's Sucker Punch fails)
 	set MSIM_E_FIRST_THIS_F, [hl]
@@ -7634,7 +7609,7 @@ MSim_LifeOrb:
 	jr nz, .got
 	inc c
 .got
-	call MSim_SubtractHP
+	call MSim_SubtractCost
 	pop bc
 	ret
 
@@ -7717,7 +7692,7 @@ MSim_MoveRecoil:
 	jr nz, .got
 	inc c
 .got
-	call MSim_SubtractHP
+	call MSim_SubtractCost
 	pop bc
 	ret
 .none

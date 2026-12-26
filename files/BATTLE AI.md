@@ -332,7 +332,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 
 **What it decides:**
 - **Its Pokémon wins:** it stays in.
-- **Its Pokémon loses badly** (you'd keep more than 1/4 of your HP): it switches to the Pokémon that wins **comfortably** (keeps at least 1/4 of its own HP), picking the one that loses the smallest share of its HP.
+- **Its Pokémon loses badly** (you'd keep more than 1/4 of your HP): it switches to the Pokémon that wins **comfortably** (your attacks leave it at least 1/4 of its HP), picking the one that loses the smallest share of its HP to your attacks. What it pays itself (Life Orb, recoil) still decides whether it wins, but isn't counted as damage taken: it's certain, while your damage is a prediction.
 - **Another Pokémon would win almost untouched** (losing at most 1/8 of its HP, like a Fairy type against your Pokémon locked into Outrage): it switches to it even if its Pokémon would only narrowly lose.
 - **It switches to any Pokémon that wins**, even narrowly, when staying in to lose would cost extra:
   - your Pokémon has a knock-out ability that would go off (Moxie, Ignis, Flash Step, Blood Lust below +3; Life Drain when hurt; Renewal with a status): it won't hand you the boost
@@ -466,7 +466,7 @@ Every trainer uses the full AI described here. The only difference: a regular tr
 
 ### Which Pokémon it sends in
 After a knock-out, U-turn, Volt Switch, Teleport, Baton Pass or a smart switch, it plays out the 1-on-1 for each Pokémon it could send in, after entry hazards and its entry ability. It picks:
-1. the one that wins, losing the smallest share of its HP (with the knock-out ability and Chaotic Boost bonuses above)
+1. the one that wins, losing the smallest share of its HP to your attacks (its own Life Orb and recoil costs left out; with the knock-out ability and Chaotic Boost bonuses above)
 2. otherwise, the one that takes the biggest share of your HP off you
 3. if none of them can do anything to you:
    - the first Pokémon with a super-effective move against yours (skipping asleep ones)

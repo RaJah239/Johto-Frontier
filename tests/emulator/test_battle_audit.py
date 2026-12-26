@@ -1687,6 +1687,20 @@ def test_a_passed_substitute_takes_the_hit_as_the_mon_comes_in(lab):
     assert lost(True) == 0
 
 
+@pytest.mark.parametrize("winner", [
+    Mon("ALAKAZAM", "PSYCHIC_M", item="LIFE_ORB"),  # it pays 1/10 for its KO, the Snorlax takes a Tackle
+    Mon("TAUROS", "DOUBLE_EDGE"),  # Double-Edge's recoil, the same
+    Mon("ALAKAZAM", "PSYCHIC_M"),  # (nothing to pay)
+])
+def test_switch_in_ranking_counts_only_the_damage_the_foe_deals(lab, winner):
+    """The switch-in picker ranks winners by the share of HP the player's mon takes off them: what a winner pays
+    itself (Life Orb, recoil) still decides whether it wins, but isn't counted as damage taken (wMSimEnemyOwnCost)."""
+    lab.setup([Mon("MAGIKARP", "TACKLE", level=30)], [PLAIN, winner, Mon("SNORLAX", "BODY_SLAM")])
+    lab.run("AI_MatchupPick", limit=60000)
+    assert lab.game.gb.register_file.B == 1  # the first KO, untouched
+    assert lab.word("wMSimEnemyOwnCost") == 0  # (reset for the next run)
+
+
 @pytest.mark.parametrize("side", [PLAYER, ENEMY])
 @pytest.mark.parametrize("species, ultimate", [("MEWTWO", True), ("ALAKAZAM", False)])
 @pytest.mark.parametrize("routine", ["LifeOrb", "MoveRecoil"])

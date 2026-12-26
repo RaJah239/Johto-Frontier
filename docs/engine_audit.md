@@ -88,8 +88,11 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       KO now costs its user its Life Orb / recoil, as the engine does, and the switch-in pick (`MSim_FindBest`: the
       winner that loses the smallest share of its max HP) then passes over a Life Orb winner for one that wins as
       cleanly without it (battle 197: Dragonite, locked into Outrage, over Gengar for a 54 HP Milotic; with no Life
-      Orb on Gengar this build picks Gengar and wins). The model is right; the ranking is "needs decision" (rank
-      winners by the damage the foe deals only; or keep it). Step 5 done.
+      Orb on Gengar this build picks Gengar and wins). The model is right; the ranking was "needs decision".
+      Tried both (F92): ranking winners by the damage the foe deals (own Life Orb / recoil left out) wins 20 paired
+      battles the old ranking loses and loses 7 (2400 battles), so it's kept; it wins back 3 of F79's 14. Self-play
+      then got 24 more sets (40) and a `smart` player (sure KOs, safe heals / set-up / status, best matchup): the AI
+      wins 69.4% vs greedy, 57.8% vs smart (`400 31 6`, F91), 58.9% vs smart with F92. Step 5 done.
 
 Full suite (the AI plan's end, 2026-12-26, at cd98621331; two halves, 29 and 21 min): 4627 passed, 5 failed. Two were
 `test_battle_menu_thinking.py`'s "odd damage" list screens: F84 (Super Fang played out when it lands) cut that

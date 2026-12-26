@@ -232,10 +232,7 @@ MSim_PlayerSetupRestore:
 	ld c, 4
 	call MSim_FromSaveBank
 	call MSim_SetupSides
-	ld hl, wMSimStartHP
-	ld de, wMSimEnemyHP
-	ld bc, 4
-	call CopyBytes
+	call MSim_RestartHP
 	ld a, [wMSimStartRecharge]
 	ld [wMSimRecharge], a
 	ld a, [wMSimBoostFirstHeal]
