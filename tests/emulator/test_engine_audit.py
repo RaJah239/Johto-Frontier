@@ -2305,3 +2305,113 @@ def test_overcoat_stops_powder_moves(lab, side, move, case, statused):
     fields = {"wNeutralizingGas": suppressed(1 - side)} if case == "suppressed" else {}
     hit_can_miss(lab, mon("VENUSAUR", move), mon("SNORLAX"), side, 1, no_variation=True, **fields)
     assert bool(lab.game.read_raw(("wEnemyMonStatus", "wBattleMonStatus")[side])[0]) == statused
+
+
+
+# Entry abilities against their descriptions (entry_abilities/*.asm; SpikesDamage sends the mon in), both sides.
+# sides: (us, them) = ("Player", "Enemy") or the other way; a case: (list, the field set up as for the player's mon
+# coming in, check(lab, us, them) -> did it happen)
+
+def _screens(lab, who):
+    return lab.game.read_raw(f"w{who}Screens")[0]
+
+
+def _levels(lab, who):
+    return stat_levels(lab, who)
+
+
+def _substatus(lab, who, n):
+    return lab.game.read_raw(f"w{who}SubStatus{n}")[0]
+
+
+def _item(lab, who):
+    return lab.game.read_raw(("wBattleMonItem", "wEnemyMonItem")[who == "Enemy"])[0]
+
+
+ENTRY_CASES = {
+    "BattleDrive": ({}, lambda lab, us, them: _levels(lab, us)[0] == 8),
+    "FadeIn": ({}, lambda lab, us, them: _levels(lab, us)[6] == 8),
+    "InfernalHowl": ({}, lambda lab, us, them: _levels(lab, them)[3] == 6),
+    "StiflingAura": ({}, lambda lab, us, them: _levels(lab, them)[2] == 6),
+    "Caltropper": ({}, lambda lab, us, them: bool(_screens(lab, them) & bit("SCREENS_SPIKES"))),
+    "RockSnare": ({}, lambda lab, us, them: bool(_screens(lab, them) & bit("SCREENS_STEALTH_ROCK"))),
+    "SilkSnare": ({}, lambda lab, us, them: bool(_screens(lab, them) & bit("SCREENS_STICKY_WEB"))),
+    "VenomField": ({}, lambda lab, us, them: bool(_screens(lab, them) & bit("SCREENS_TOXIC_SPIKES"))),
+    "ChronoShift": ({}, lambda lab, us, them: lab.game.read_raw("wTrickRoomCount")[0] > 0),
+    "Sanctuary": ({}, lambda lab, us, them: bool(_screens(lab, us) & bit("SCREENS_SAFEGUARD"))),
+    "Provocateur": ({}, lambda lab, us, them: lab.game.read_raw(f"w{them}TauntCount")[0] > 0),
+    "TrueSight": ({}, lambda lab, us, them: bool(_substatus(lab, them, 1) & bit("SUBSTATUS_IDENTIFIED"))),
+    "Siegebreaker": ({"wEnemyScreens": bit("SCREENS_REFLECT") | bit("SCREENS_LIGHT_SCREEN"), "wEnemyReflectCount": 5,
+                      "wEnemyLightScreenCount": 5},
+                     lambda lab, us, them: not _screens(lab, them) & (bit("SCREENS_REFLECT") | bit("SCREENS_LIGHT_SCREEN"))),
+    "CleanSweep": ({"wEnemyScreens": bit("SCREENS_SPIKES") | bit("SCREENS_REFLECT"), "wEnemyReflectCount": 5},
+                   lambda lab, us, them: _screens(lab, them) & (bit("SCREENS_SPIKES") | bit("SCREENS_REFLECT")) == 0),
+    "FogOfWar": ({"wEnemyStatLevels": bytes([9, 9, 9, 7, 7, 7, 7])},
+                 lambda lab, us, them: _levels(lab, them)[:3] == [7, 7, 7]),
+    "Disarm": ({}, lambda lab, us, them: _item(lab, them) == 0),
+    "Imposter": ({}, lambda lab, us, them: bool(_substatus(lab, us, 5) & bit("SUBSTATUS_TRANSFORMED"))),
+    "SpinGuard": ({"wPlayerScreens": bit("SCREENS_SPIKES") | bit("SCREENS_STEALTH_ROCK")},
+                  lambda lab, us, them: _screens(lab, us) & (bit("SCREENS_SPIKES") | bit("SCREENS_STEALTH_ROCK")) == 0),
+}
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("ability", ENTRY_CASES)
+@pytest.mark.parametrize("foe, works", [("MACHAMP", True), ("GENGAR", False)])
+def test_entry_abilities_do_what_they_say(lab, side, ability, foe, works):
+    """Each entry ability (its list's description) as its mon comes in; against a Neutralizing Gas foe (Gengar)
+    nothing happens. The foe holds Leftovers (for Disarm)."""
+    lab.silence()
+    lab.ability(f"{ability}Pokemon", "MILOTIC")
+    lab.ability("NeutralizingGasPokemon", "GENGAR")
+    fields, check = ENTRY_CASES[ability]
+    us, them = ("Player", "Enemy") if side == PLAYER else ("Enemy", "Player")
+    who, other = mon("MILOTIC", "TACKLE"), mon(foe, "TACKLE", item="LEFTOVERS")
+    lab.setup(*(([who], [other]) if side == PLAYER else ([other], [who])), wBattleHasJustStarted=0,
+              wEntryAbilitiesPending=0, wNeutralizingGas=0, wTrickRoomCount=0,
+              **(fields if side == PLAYER else mirror(fields)))
+    lab.run("SpikesDamage", turn=side, limit=60000)
+    assert bool(check(lab, us, them)) == works
+
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case, foe, foe_dvs, loved", [
+    ("opposite genders", "SNORLAX", 0x00, True), ("same gender", "SNORLAX", 0xFF, False),
+    ("genderless foe", "STARMIE", 0xFF, False), ("Oblivious foe", "SNORLAX", 0x00, False)])
+def test_allure(lab, side, case, foe, foe_dvs, loved):
+    """Allure (allure_mons.asm): 'uses attract's effect on turn 1': a foe of the opposite gender is infatuated as the
+    mon comes in (genders from the DVs: Snorlax with DVs $ff male, $00 female); not the same gender, a genderless
+    foe, nor an Oblivious one."""
+    lab.silence()
+    lab.ability("AllurePokemon", "SNORLAX")
+    if case == "Oblivious foe":
+        lab.ability("ObliviousPokemon", "SNORLAX")  # (both mons are Snorlax: the foe's Oblivious is what counts)
+    ours, theirs = 0xFF, foe_dvs
+    player_dvs, enemy_dvs = (ours, theirs) if side == PLAYER else (theirs, ours)
+    who, other = mon("SNORLAX", "TACKLE"), mon(foe, "TACKLE")
+    lab.setup(*(([who], [other]) if side == PLAYER else ([other], [who])), wBattleHasJustStarted=0,
+              wEntryAbilitiesPending=0, wNeutralizingGas=0, wPartyMon1DVs=bytes([player_dvs] * 2),
+              wBattleMonDVs=bytes([player_dvs] * 2), wEnemyMonDVs=bytes([enemy_dvs] * 2))
+    lab.run("SpikesDamage", turn=side, limit=60000)
+    them = ("Enemy", "Player")[side]
+    assert bool(lab.game.read_raw(f"w{them}SubStatus1")[0] & bit("SUBSTATUS_IN_LOVE")) == loved
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("roll", [0x00, 0x55, 0xAA, 0xFF])
+def test_chaotic_boost(lab, side, roll):
+    """Chaotic Boost (chaotic_boost_mons.asm): 'a random stat boost on turn 1': some stage of its own rises as it
+    comes in, whatever the roll; none of the foe's change."""
+    lab.silence()
+    lab.ability("ChaoticBoostPokemon", "MILOTIC")
+    who, other = mon("MILOTIC", "TACKLE"), mon("MACHAMP", "TACKLE")
+    lab.setup(*(([who], [other]) if side == PLAYER else ([other], [who])), wBattleHasJustStarted=0,
+              wEntryAbilitiesPending=0, wNeutralizingGas=0)
+    lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
+    lab.patch("Random", bytes((0x3E, roll, 0xC9)))
+    lab.run("SpikesDamage", turn=side, limit=60000)
+    us, them = ("Player", "Enemy")[::1 if side == PLAYER else -1]
+    mine = stat_levels(lab, us)
+    assert sum(mine) > 7 * 7 and all(level >= 7 for level in mine), mine
+    assert stat_levels(lab, them) == [7] * 7
