@@ -12,7 +12,7 @@ The working ledger. Read it first, then continue from **Next**. Update it after 
 
 1. Thinking time: the worst turns are still over the 30-frame goal (see **What the player waits**). What is left is mostly real damage
    calculations (about 160 moves on an offence v offence turn). The AI thinks behind the battle menu and the move list.
-2. F75, the only finding still suspected.
+2. F75: fixed (no finding is still suspected).
 3. Turn-order pairs: Quick Claw or Quick Draw with Trick Room, through the engine and the simulation (the engine: both work in Trick Room, `docs/engine_audit.md` N15; the AI counts on neither roll).
 4. The parts of `core.asm` still unread (see Coverage).
 5. The answers to **Needs decision**.
@@ -177,7 +177,7 @@ turns or HP in common fights, L is rare or small. Many abilities have an empty s
 | F58 | `ai/matchup.asm` | Weather running out was a turn off | L | fixed |
 | F59 | `ai/matchup.asm` | Seedfall was credited through a Substitute | L | fixed |
 | F68 | `ai/matchup.asm` `MSim_Endures` | A simulated Focus Sash was never used up: it saved a healed mon again, and Unburden didn't go off | M | fixed |
-| F75 | `core.asm` `UseConfusionHealingItem` | A Bitter Berry (or a Miracleberry that only cures confusion) doesn't go through `ConsumeHeldItem`, so Harvest can't regrow it (latent: no mon has Harvest) | L | suspected |
+| F75 | `core.asm` `UseConfusionHealingItem` | A Bitter Berry (or a Miracleberry that only cures confusion) doesn't go through `ConsumeHeldItem`, so Harvest can't regrow it (latent: no mon has Harvest) | L | fixed: it calls `RecordHarvestBerry` (`test_a_confusion_berry_can_be_harvested`) |
 | F76 | `core.asm` `PassedBattleMonEntrance` | The player's Baton Pass passed the stat stages only; the enemy's also passes Substitute, Focus Energy, Leech Seed, Curse, confusion, Taunt, the bad-poison flag and being trapped (was D13; decided: the player's passes the same) | M | fixed |
 | F77 | `ai/matchup.asm` `MSim_LoadCandidate` | The AI's simulation of its own Baton Pass passed the stat stages only: no Substitute (nor its taking the hit on the way in), Leech Seed or Taunt | M | fixed |
 

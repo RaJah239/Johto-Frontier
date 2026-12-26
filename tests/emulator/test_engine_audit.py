@@ -2860,3 +2860,22 @@ def test_taunt(lab, side, count, move, blocked):
         assert raised == (count == 1)
     else:
         assert dealt > 0
+
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("berry", ["BITTER_BERRY", "MIRACLEBERRY"])
+def test_a_confusion_berry_can_be_harvested(lab, side, berry):
+    """F75 (docs/battle_audit.md): a Bitter Berry or Miracleberry used up curing confusion (UseConfusionHealingItem)
+    is remembered for Harvest (wHarvestBerries: the player's, then the enemy's), as ConsumeHeldItem does for every
+    other Berry."""
+    from battle_lab import item_id
+    lab.silence()
+    holder = ("Player", "Enemy")[side]
+    teams = ([mon("SNORLAX", "TACKLE", item=berry)], [mon("MACHAMP", "TACKLE")])
+    lab.setup(*(teams if side == PLAYER else teams[::-1]), wHarvestBerries=bytes(2),
+              **{f"w{holder}SubStatus3": bit("SUBSTATUS_CONFUSED")})
+    lab.run("UseConfusionHealingItem", turn=1 - side, limit=200000)
+    assert not lab.game.read_raw(f"w{holder}SubStatus3")[0] & bit("SUBSTATUS_CONFUSED")
+    assert lab.game.read_raw(("wBattleMonItem", "wEnemyMonItem")[side])[0] == 0
+    assert lab.game.read_raw("wHarvestBerries", 2)[side] == item_id(berry)

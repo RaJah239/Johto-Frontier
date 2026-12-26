@@ -4339,6 +4339,8 @@ UseConfusionHealingItem:
 .heal_status
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
+	; used up: remember it for Harvest, as ConsumeHeldItem does (F75)
+	newfarcall RecordHarvestBerry ; engine/abilities/turn_end_abilities.asm
 	ld a, BATTLE_VARS_SUBSTATUS3_OPP
 	call GetBattleVarAddr
 	res SUBSTATUS_CONFUSED, [hl]
