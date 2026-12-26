@@ -619,18 +619,24 @@ KO_TURNS = {
     # (no KO: the drain goes before the Life Orb, at full HP it heals nothing)
     "drain then life orb": (mon("ORTHWORM", "DRAIN_PUNCH", item="LIFE_ORB", status="PAR"),
                             mon("SILCOON", "DOUBLE_EDGE", item="CHOICE_BAND", status="BRN"), WEATHER["RAIN"]),
+    # (Knock Off takes the Rocky Helmet before it hurts, a KO too)
+    "knock off": (mon("DODRIO", "KNOCK_OFF", status="PAR"), mon("ABRA", "THUNDERPUNCH", hp=0.4, item="ROCKY_HELMET", status="PAR"), {}),
+    # (no KO: a hit the target is immune to costs nothing, no Rocky Helmet or Life Orb)
+    "immune hit": (mon("SLOWPOKE", "MACH_PUNCH", item="LIFE_ORB", status="PSN"), mon("ROTOM", "CUT", hp=0.7, item="ROCKY_HELMET"), {}),
 }
+NO_KO = ("drain then life orb", "immune hit")
 
 
 @pytest.mark.parametrize("case", KO_TURNS)
 def test_simulated_ko_turn_keeps_the_hits_own_effects(lab, case):
     """tools/fuzz_ai_turn.py: a hit that knocks the target out still drains (by the HP it had left), costs its
-    recoil (the same) and its Life Orb, in the engine's order: drain, recoil, contact recoil, Life Orb."""
+    recoil (the same) and its Life Orb, in the engine's order: drain, recoil, contact recoil, Life Orb. A hit that does
+    nothing costs nothing (F80)."""
     lab.silence()
     player, enemy, fields = KO_TURNS[case]
     real, guess = whole_turn(lab, player, enemy, **fields)
     assert real is not None
-    if case != "drain then life orb":
+    if case not in NO_KO:
         assert 0 in real, real
     assert all(abs(a - b) <= 1 for a, b in zip(real, guess)), (real, guess)
 

@@ -391,6 +391,9 @@ PlainSetup:
 	push af
 	and 1 << MSIM_E_BEST_DRAIN_F | 1 << MSIM_P_BEST_DRAIN_F
 	jr z, .no_drain
+	ld a, b ; (a hit that does nothing drains nothing: MSim_*Acts)
+	or c
+	jr z, .no_drain
 	pop af
 	jmp nz, GetDrainKissHealingAmount
 	jmp GetHalfDrainHealingAmount

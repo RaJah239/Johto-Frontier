@@ -4044,6 +4044,8 @@ MSim_\1Acts:
 	res MSIM_HIT_KO_F, [hl]
 	jr nc, .no_ko
 	set MSIM_HIT_KO_F, [hl]
+	; (a Knock Off still takes the item, before its Rocky Helmet hurts)
+	call MSim_\1KnockOff
 	jr .drain_check
 .no_ko
 	call MSim_\1KnockOff
@@ -4051,7 +4053,11 @@ MSim_\1Acts:
 	call MSim_\1Traps
 .drain_check
 	; (the user's own costs of the hit still happen after a KO, in the
-	; engine's order: drain, recoil move, contact recoil, Life Orb)
+	; engine's order: drain, recoil move, contact recoil, Life Orb; none when
+	; the hit did nothing, as the engine's move fails)
+	ld a, b
+	or c
+	jr z, .costs_paid
 	push bc
 	IF !STRCMP("\1", "Enemy")
 	; A forced first-turn attack uses that move's drain rate.
@@ -4099,6 +4105,7 @@ MSim_\1Acts:
 	; a Life Orb costs this side 1/10 of its max HP
 	call MSim_\1LifeOrb
 	jr c, .user_down
+.costs_paid
 	ld hl, wMSimFlags3
 	bit MSIM_HIT_KO_F, [hl]
 	res MSIM_HIT_KO_F, [hl]
