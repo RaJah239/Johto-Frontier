@@ -1597,6 +1597,52 @@ endr
 .OAMData_CC82LightningExtra:
 	dbsprite  -1,  -1, 4, 4, $02, $0
 
+.OAMData_Mirror2x2:
+; one tile mirrored into each quarter of a 16x16 square
+	dbsprite  -1,  -1, 0, 0, $00, $0
+	dbsprite   0,  -1, 0, 0, $00, X_FLIP
+	dbsprite  -1,   0, 0, 0, $00, Y_FLIP
+	dbsprite   0,   0, 0, 0, $00, X_FLIP | Y_FLIP
+
+.OAMData_Mirror6x6:
+; a 3x3-tile quarter mirrored into each quarter of a 48x48 square
+	dbsprite  -3,  -3, 0, 0, $00, $0
+	dbsprite  -2,  -3, 0, 0, $01, $0
+	dbsprite  -1,  -3, 0, 0, $02, $0
+	dbsprite   0,  -3, 0, 0, $02, X_FLIP
+	dbsprite   1,  -3, 0, 0, $01, X_FLIP
+	dbsprite   2,  -3, 0, 0, $00, X_FLIP
+	dbsprite  -3,  -2, 0, 0, $03, $0
+	dbsprite  -2,  -2, 0, 0, $04, $0
+	dbsprite  -1,  -2, 0, 0, $05, $0
+	dbsprite   0,  -2, 0, 0, $05, X_FLIP
+	dbsprite   1,  -2, 0, 0, $04, X_FLIP
+	dbsprite   2,  -2, 0, 0, $03, X_FLIP
+	dbsprite  -3,  -1, 0, 0, $06, $0
+	dbsprite  -2,  -1, 0, 0, $07, $0
+	dbsprite  -1,  -1, 0, 0, $08, $0
+	dbsprite   0,  -1, 0, 0, $08, X_FLIP
+	dbsprite   1,  -1, 0, 0, $07, X_FLIP
+	dbsprite   2,  -1, 0, 0, $06, X_FLIP
+	dbsprite  -3,   0, 0, 0, $06, Y_FLIP
+	dbsprite  -2,   0, 0, 0, $07, Y_FLIP
+	dbsprite  -1,   0, 0, 0, $08, Y_FLIP
+	dbsprite   0,   0, 0, 0, $08, X_FLIP | Y_FLIP
+	dbsprite   1,   0, 0, 0, $07, X_FLIP | Y_FLIP
+	dbsprite   2,   0, 0, 0, $06, X_FLIP | Y_FLIP
+	dbsprite  -3,   1, 0, 0, $03, Y_FLIP
+	dbsprite  -2,   1, 0, 0, $04, Y_FLIP
+	dbsprite  -1,   1, 0, 0, $05, Y_FLIP
+	dbsprite   0,   1, 0, 0, $05, X_FLIP | Y_FLIP
+	dbsprite   1,   1, 0, 0, $04, X_FLIP | Y_FLIP
+	dbsprite   2,   1, 0, 0, $03, X_FLIP | Y_FLIP
+	dbsprite  -3,   2, 0, 0, $00, Y_FLIP
+	dbsprite  -2,   2, 0, 0, $01, Y_FLIP
+	dbsprite  -1,   2, 0, 0, $02, Y_FLIP
+	dbsprite   0,   2, 0, 0, $02, X_FLIP | Y_FLIP
+	dbsprite   1,   2, 0, 0, $01, X_FLIP | Y_FLIP
+	dbsprite   2,   2, 0, 0, $00, X_FLIP | Y_FLIP
+
 BattleAnimOAMData2:
 ; entries correspond to BATTLE_ANIM_OAMSET2_* constants (data: BattleAnimOAMData's)
 	table_width 4, BattleAnimOAMData2
@@ -1636,4 +1682,9 @@ BattleAnimOAMData2:
 	battleanimoam $09,  6, BattleAnimOAMData.OAMData_bc ; BATTLE_ANIM_OAMSET2_CC_F2
 	battleanimoam $00,  1, BattleAnimOAMData.OAMData_CC82LightningExtra ; BATTLE_ANIM_OAMSET2_CC_82_LIGHTNING_EXTRA
 	battleanimoam $00,  4, BattleAnimOAMData.OAMData_30 ; BATTLE_ANIM_OAMSET2_CC_96_STATUS_EXTRA
+	battleanimoam $00,  4, BattleAnimOAMData.OAMData_03 ; BATTLE_ANIM_OAMSET2_SUPERPOWER_FLAME_1
+	battleanimoam $04,  4, BattleAnimOAMData.OAMData_03 ; BATTLE_ANIM_OAMSET2_SUPERPOWER_FLAME_2
+	battleanimoam $08,  1, BattleAnimOAMData.OAMData_0f ; BATTLE_ANIM_OAMSET2_SUPERPOWER_EMBER
+	battleanimoam $09,  4, BattleAnimOAMData.OAMData_Mirror2x2 ; BATTLE_ANIM_OAMSET2_SUPERPOWER_STAR_SMALL
+	battleanimoam $0a, 36, BattleAnimOAMData.OAMData_Mirror6x6 ; BATTLE_ANIM_OAMSET2_SUPERPOWER_STAR_BIG
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS2

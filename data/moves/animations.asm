@@ -7076,28 +7076,36 @@ BattleAnim_BellyDrum:
 	anim_ret
 
 BattleAnim_Superpower:
-	anim_2gfx BATTLE_ANIM_GFX_HIT, BATTLE_ANIM_GFX_CHARGE
-	anim_bgeffect BATTLE_BG_EFFECT_WHITE_HUES, $0, $8, $0
+	anim_2gfx BATTLE_ANIM_GFX_SUPERPOWER, BATTLE_ANIM_GFX_SPEED
+	anim_bgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING, $0, BG_EFFECT_USER, $40
 	anim_sound 0, 0, SFX_OUTRAGE
-.loop
-	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $0
-	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $20
-	anim_wait 4
-	anim_loop 4, .loop
-	anim_wait 48
-	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $8, $40
-	anim_call BattleAnim_TargetObj_2Row
-	anim_bgeffect BATTLE_BG_EFFECT_TACKLE, $0, $1, $0
-	anim_sound 0, 0, SFX_SPARK
-	anim_wait 8
-	anim_call BattleAnim_ShowMon_0
-	anim_sound 0, 1, SFX_THUNDER
-	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $60, $4, $10
-.loop2
-	anim_obj BATTLE_ANIM_OBJ_HIT_BIG_YFIX, 136, 48, $0
-	anim_wait 20
-	anim_loop 3, .loop2
+.aura
+	anim_obj BATTLE_ANIM_OBJ_SUPERPOWER_FLAME, 26, 100, $0
+	anim_obj BATTLE_ANIM_OBJ_SUPERPOWER_FLAME, 66, 100, $20
+	anim_wait 10
+	anim_obj BATTLE_ANIM_OBJ_SUPERPOWER_FLAME, 46, 88, $10
+	anim_wait 10
+	anim_loop 3, .aura
 	anim_wait 16
+	anim_incbgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING
+	anim_wait 1
+	anim_clearobjs
+	anim_sound 0, 0, SFX_MEGA_PUNCH
+	anim_bgeffect BATTLE_BG_EFFECT_HIDE_MON, $0, BG_EFFECT_USER, $0
+	anim_call BattleAnimSub_SpeedLines
+	anim_clearobjs
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_WHITE, $0, $4, $2
+	anim_sound 0, 1, SFX_THUNDER
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $30, $4, $10
+	anim_obj BATTLE_ANIM_OBJ_SUPERPOWER_STAR, 136, 44, $0
+	anim_wait 36
+	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, BG_EFFECT_USER, $0
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_SUPERPOWER_EMBER, 30, 96, $0
+	anim_obj BATTLE_ANIM_OBJ_SUPERPOWER_EMBER, 62, 92, $20
+	anim_wait 8
+	anim_obj BATTLE_ANIM_OBJ_SUPERPOWER_EMBER, 46, 84, $10
+	anim_wait 24
 	anim_ret
 
 BattleAnim_Overheat:

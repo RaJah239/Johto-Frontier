@@ -86,22 +86,23 @@ AnimObjGFX:
 	anim_obj_gfx  9, AnimObjMidGlowClearGFX
 	anim_obj_gfx 12, AnimObjBerryGFX
 	anim_obj_gfx 16, AnimObjPsystrikeGFX
-	anim_obj_gfx    3, AnimObjLightningExtraGFX
+	anim_obj_gfx  3, AnimObjLightningExtraGFX
 	anim_obj_gfx  1, AnimObjCutExtraGFX
-	anim_obj_gfx    7, AnimObjMiscExtraGFX
-	anim_obj_gfx  11, AnimObjPoisonExtraGFX
+	anim_obj_gfx  7, AnimObjMiscExtraGFX
+	anim_obj_gfx 11, AnimObjPoisonExtraGFX
 	anim_obj_gfx  2, AnimObjHornExtraGFX
 	anim_obj_gfx  8, AnimObjFlowerGFX
 	anim_obj_gfx 56, AnimObjLeafStormGFX
 	anim_obj_gfx 18, AnimObjWoodGFX
 	anim_obj_gfx 18, AnimObjDrillGFX
 	anim_obj_gfx  9, AnimObjIceExtraGFX
-	anim_obj_gfx   6, AnimObjFireExtraGFX
+	anim_obj_gfx  6, AnimObjFireExtraGFX
 	anim_obj_gfx  4, AnimObjNoiseExtraGFX
 	anim_obj_gfx 18, AnimObjMeteorGFX
-	anim_obj_gfx   4, AnimObjHitExtraGFX
+	anim_obj_gfx  4, AnimObjHitExtraGFX
 	anim_obj_gfx 27, AnimObjGrassKnotGFX
 	anim_obj_gfx 12, AnimObjAquaRingGFX
 	anim_obj_gfx  2, AnimObjChargeExtraGFX
-	anim_obj_gfx   2, AnimObjStatusExtraGFX
+	anim_obj_gfx  2, AnimObjStatusExtraGFX
+	anim_obj_gfx 19, AnimObjSuperpowerGFX
 	assert_table_length NUM_BATTLE_ANIM_GFX + 1
