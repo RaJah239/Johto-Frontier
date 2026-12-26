@@ -340,7 +340,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 When comparing Pokémon that win, one whose knock-out ability would go off counts as if it kept 1/8 more of its HP (it snowballs), Chaotic Boost as 1/16 more (its stat is random), and Magic Bounce as 1/8 more against your Pokémon with a status move it would bounce back (status moves, stat drops, hazards; not against Mold Breaker).
 
 Two more rules stop it being exploited:
-- A Pokémon it just switched in always stays for at least one turn, so it won't switch back and forth.
+- On the turn after it switches a Pokémon in, that Pokémon goes out again only for one that wins: not just to do more damage, nor to get ahead of a switch it expects from you, so it won't switch back and forth.
 - After that, it doesn't switch straight back to the Pokémon it just took out while the same Pokémon of yours is still in (it would only give you free turns).
 - It stays in anyway 10% of the time, so it's never fully predictable.
 

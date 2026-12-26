@@ -1151,3 +1151,32 @@ def test_ai_expects_a_healthy_switch_in(battle, hp, found):
     battle.write("hBattleTurn", [1])
     call_rom_routine(battle, "AI_FindSwitchIn")
     assert battle.gb.register_file.E == found
+
+
+@pytest.mark.parametrize("just_switched", [0, 1])
+@pytest.mark.parametrize("why, switches_out", [("loses to a winner", True), ("more damage", False)])
+def test_ai_matchup_switch_right_after_a_switch(battle, just_switched, why, switches_out):
+    """D1 (docs/battle_audit.md): a mon the AI just switched in doesn't always stay a turn. It goes out again when it
+    loses the 1-on-1 and another mon wins (MSim_FindBest's winner, wMSimBestIndex), but not only to do more damage
+    (wMSimDealtIndex: no back-and-forth); a mon that's been in a while switches either way. The mark lasts one call."""
+    give_ot_backup(battle, True)
+    battle.write("wBattleMode", b"\x02")
+    battle.write("wMSimJustSwitched", [just_switched])
+    battle.write("wMSimMoveWinsVs", [0])
+    if why == "loses to a winner":
+        battle.write("wMSimBestIndex", [1])
+        battle.write("wMSimBestTaken", [0])
+    else:
+        battle.write("wMSimBestIndex", [0xFF])
+        battle.write("wMSimDealtIndex", [1])
+        battle.write("wMSimBestDealt", [0xFF])
+    stub(battle, "MSim_SetupActiveCached", "MSim_RunBest", "MSim_PlayerDealtShare", "MSim_PlayerLeftShare",
+         "MSim_SlowPivot", "MSim_FindBest", "MSim_SacrificeForWinner", "MSim_EagerSwitch", "MSim_ActiveRegenerates",
+         "MSim_TeamBalance", "AI_SwitchStayChance", code=(XOR_A, RET))
+    stub(battle, "MSim_AnswerKept", code=(0xA7, RET))  # and a: no carry, the mon to switch to kept
+    call_rom_routine(battle, "AI_MatchupSwitch")
+    switches = switches_out or not just_switched
+    assert bool(carry(battle)) == switches
+    if switches:
+        assert battle.read("wEnemySwitchMonIndex") == b"\x02"
+    assert battle.read("wMSimJustSwitched") == b"\0"

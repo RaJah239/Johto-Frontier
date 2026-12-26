@@ -543,7 +543,7 @@ wMSimWinTurns:: db ; MSim_EvalSlot: wMSimTurns left when the run its key comes f
 wMSimBestTurns:: db ; AI_SimMoveChoice: the quickest win's turns left (0 in the 2nd pass)
 wEnemySwitchSavedTurn:: db
 ; 1-on-1 matchup switching (engine/battle/ai/matchup.asm); share = /255
-wMSimJustSwitched:: db ; the AI just switched this mon in: it stays a turn
+wMSimJustSwitched:: db ; the AI just switched this mon in: it leaves only for a winner
 wMSimBestDealt:: db    ; biggest share of the player's max HP a mon takes off
 wMSimDealtIndex:: db   ; that mon's party index, or $ff
 wMSimActiveDealt:: db  ; the share the mon that's out takes off

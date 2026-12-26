@@ -204,7 +204,7 @@ boost; the strongest move is picked by damage alone.
 
 Decided by the user, 2026-12-26 (the engine ones are done in `docs/engine_audit.md`, the AI ones after it):
 
-- D1: change: a mon doesn't always have to stay in for one turn after it switched in (AI; after the engine audit).
+- D1: change: a mon doesn't always have to stay in for one turn after it switched in. Done: the next turn it goes out again only to a mon that wins the 1-on-1 (not just to do more damage, nor to switch ahead of the player's likely switch-in, so there is no back-and-forth); `AI_MatchupSwitch`, `test_ai_matchup_switch_right_after_a_switch`. Benchmark unchanged (40.1 average, 91.7 worst).
 - D2, D3, D4, D5, D8: keep.
 - D6: change: Rapid Spin clears the hazards on the user's side only. Done: `docs/engine_audit.md` E30, with `AI_HazardRemoval`.
 - D7: change: a Steel / Poison mon (either type order) absorbs Toxic Spikes. Done: `docs/engine_audit.md` E29.

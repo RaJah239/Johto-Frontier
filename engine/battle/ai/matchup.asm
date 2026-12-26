@@ -247,7 +247,9 @@ DEF MSIM_SAVED_SUBSTATUS_LENGTH EQU 6
 AI_MatchupSwitch:
 ; Start-of-turn switch decision (trainer battles; the caller checked that the
 ; enemy isn't trapped). Return carry and wEnemySwitchMonIndex (1-6) to switch.
-; - A mon it just switched in stays for a turn (no back-and-forth).
+; - A mon it just switched in (wMSimJustSwitched, this call only) goes out
+;   again only to a mon that wins: not just to do more damage, nor ahead of
+;   the player's likely switch-in (no back-and-forth; D1).
 ; - It stays if the move choice found a move that wins (AI_SimMoveChoice:
 ;   a status move, Haze / Roar against a boosted player, ...).
 ; - It stays if the mon that's out wins the 1-on-1.
@@ -263,11 +265,6 @@ AI_MatchupSwitch:
 ;   in takes no hit, and wAISlowPivot tells AI_PivotInsteadOfSwitch.
 	xor a
 	ld [wAISlowPivot], a
-	ld hl, wMSimJustSwitched
-	ld a, [hl]
-	ld [hl], 0
-	and a
-	jmp nz, .stay
 	; the move choice found a move that wins (a status move, Haze...):
 	; stay in and use it (if the player's mon is still the same one)
 	ld hl, wMSimMoveWinsVs
@@ -331,6 +328,10 @@ AI_MatchupSwitch:
 	jr .switch
 
 .by_damage
+	; (not for a mon it just switched in)
+	ld a, [wMSimJustSwitched]
+	and a
+	jr nz, .stay
 	; a mon that does clearly more damage than staying
 	ld a, [wMSimDealtIndex]
 	cp $ff
@@ -372,18 +373,25 @@ AI_MatchupSwitch:
 	ld a, b
 	inc a
 	ld [wEnemySwitchMonIndex], a
+	xor a
+	ld [wMSimJustSwitched], a
 	scf
 	ret
 
 .stay_end
 	call MSim_End
 .active_wins
-	; switch ahead of the player's likely switch-in
+	; switch ahead of the player's likely switch-in (not a mon it just
+	; switched in)
+	ld a, [wMSimJustSwitched]
+	and a
+	jr nz, .stay
 	call MSim_DoubleSwitch
 	jr c, .switch
 .stay
 	xor a ; (no carry)
 	ld [wAISlowPivot], a
+	ld [wMSimJustSwitched], a
 	ret
 
 DEF MSIM_BEST_SACRIFICE EQU $fe ; (wMSimBestIndex) MSim_SacrificeForWinner: stay in
