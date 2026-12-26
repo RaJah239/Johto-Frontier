@@ -38,8 +38,11 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       skipped). End of turn done: `tools/fuzz_ai_end_of_turn.py 2000 2` (random species, statuses, held items,
       weather, and Toxic, both Leech Seeds, Curse, Nightmare and Wrap at once): it found F78 (a Leech Seed KO
       didn't heal the seeder in the simulation, fixed); after it, the only gaps were Tenacity's 1/3 roll (the
-      simulation counts the cure on the 3rd turn: Haxorus left out). Left: KOs in whole turns; multi-hit, recoil and other
-      move effects.
+      simulation counts the cure on the 3rd turn: Haxorus left out). Whole turns with KOs: `tools/fuzz_ai_turn.py`
+      (test_battle_audit.whole_turn: the engine's move order, both moves, residual and end of turn against
+      MSim_ChooseActions + MSim_PlayTurn; draining, recoil, Life Orb, Focus Sash, Rocky Helmet, statuses, weather;
+      moves that lower the user's own stats left out, as they aren't played out): it found F79 (a KO hit lost its
+      drain, recoil and Life Orb cost, and drain came after Life Orb; fixed). Left: multi-hit and other move effects.
    3. No input reading: the same battle state with different player menu choices must give the same AI decision.
    4. Decision scenarios: positions with a clear best action (a KO, a safe switch-in, a safe set-up turn, a coming
       revenge kill); each test asserts the AI's pick.

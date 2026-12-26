@@ -550,6 +550,120 @@ def test_simulated_leech_seed_ko_still_heals(lab, seeded):
     assert real == guess
 
 
+# Whole turns
+
+def hps(lab, names=("wBattleMonHP", "wEnemyMonHP")):
+    return tuple(lab.word(name) for name in names)
+
+
+def engine_turn(lab, player, enemy, **fields):
+    """(player HP, enemy HP) after one turn in the engine: its move order, each side's first move and residual damage,
+    then the end of the turn. As the simulation assumes: the enemy's lowest roll, the player's highest, no crits,
+    every move hits. None on a speed tie (the engine flips a coin)."""
+    lab.setup([player], [enemy], **{"wBattlePlayerAction": 0, "wCurPlayerMove": player.moves[0],
+                                    "wCurEnemyMove": enemy.moves[0], **fields})
+    turn = lab.game.symbol("hBattleTurn")[1] & 0xFF
+    # ldh a, [hBattleTurn] / and a / ld a, HIGHEST_ROLL / ret z / ld a, LOWEST_ROLL / ret
+    lab.patch("BattleRandom", bytes((0xF0, turn, 0xA7, 0x3E, HIGHEST_ROLL, 0xC8, 0x3E, LOWEST_ROLL, 0xC9)))
+    crit = lab.game.symbol("wCriticalHit")[1]
+    lab.patch("_BattleCommand_Critical", bytes((0xAF, 0xEA, crit & 0xFF, crit >> 8, 0xC9)))
+    for side, name in enumerate(("wPlayerSubStatus4", "wEnemySubStatus4")):
+        lab.game.write_raw(name, bytes([lab.game.read_raw(name)[0] | bit("SUBSTATUS_X_ACCURACY")]))
+        lab.run("UpdateMoveData", turn=side)
+    lab.run("GetBattleSpeeds")
+    r = lab.game.gb.register_file
+    if r.HL == (r.D << 8 | r.E):
+        return None
+    lab.run("DetermineMoveOrder", limit=60000)
+    for side in (PLAYER, ENEMY) if lab.carry() else (ENEMY, PLAYER):
+        lab.run(("DoPlayerTurn", "DoEnemyTurn")[side], turn=side, limit=3000)
+        if not all(hps(lab)):
+            return hps(lab)
+        lab.run("ResidualDamage", turn=side)
+        if not all(hps(lab)):
+            return hps(lab)
+    try:
+        lab.run("HandleBetweenTurnEffects", limit=600)
+    except AssertionError:  # (a faint there goes on to the send-out)
+        if all(hps(lab)):
+            raise
+    return hps(lab)
+
+
+def simulated_turn(lab, player, enemy, **fields):
+    """The same turn in the simulation (MSim_ChooseActions, MSim_PlayTurn)."""
+    lab.setup([player], [enemy], **fields)
+    lab.game.write_raw("wMSimT1Kind", b"\0")
+    lab.game.write_raw("wMSimInflict", b"\0")
+    lab.run("MSim_SetupActive")
+    lab.run("MSim_SetupSides")
+    lab.game.write_raw("wMSimTurns", bytes([32]))
+    lab.run("MSim_ChooseActions")
+    lab.run("MSim_PlayTurn")
+    return hps(lab, ("wMSimPlayerHP", "wMSimEnemyHP"))
+
+
+def whole_turn(lab, player, enemy, **fields):
+    real = engine_turn(lab, player, enemy, **fields)
+    lab.unpatch()
+    lab.silence()
+    return real, real and simulated_turn(lab, player, enemy, **fields)
+
+
+KO_TURNS = {
+    "drain": (mon("TOGEPI", "GIGA_DRAIN"), mon("STARYU", "BUG_BUZZ", hp=0.15, item="MUSCLE_BAND", status="PSN"), {}),
+    "enemy drain": (mon("CORSOLA", "EARTHQUAKE", hp=0.15), mon("SCYTHER", "GIGA_DRAIN", hp=0.4), WEATHER["SUN"]),
+    "life orb": (mon("WURMPLE", "SEED_BOMB", item="LIFE_ORB"), mon("SWABLU", "THUNDERPUNCH", hp=0.15), {}),
+    "enemy life orb": (mon("OMASTAR", "ENERGY_BALL", hp=0.15), mon("PRIMARINA", "ENERGY_BALL", hp=0.7, item="LIFE_ORB"), {}),
+    "recoil": (mon("TAUROS", "DOUBLE_EDGE"), mon("MILOTIC", "SURF", hp=0.1), {}),
+    # (no KO: the drain goes before the Life Orb, at full HP it heals nothing)
+    "drain then life orb": (mon("ORTHWORM", "DRAIN_PUNCH", item="LIFE_ORB", status="PAR"),
+                            mon("SILCOON", "DOUBLE_EDGE", item="CHOICE_BAND", status="BRN"), WEATHER["RAIN"]),
+}
+
+
+@pytest.mark.parametrize("case", KO_TURNS)
+def test_simulated_ko_turn_keeps_the_hits_own_effects(lab, case):
+    """tools/fuzz_ai_turn.py: a hit that knocks the target out still drains (by the HP it had left), costs its
+    recoil (the same) and its Life Orb, in the engine's order: drain, recoil, contact recoil, Life Orb."""
+    lab.silence()
+    player, enemy, fields = KO_TURNS[case]
+    real, guess = whole_turn(lab, player, enemy, **fields)
+    assert real is not None
+    if case != "drain then life orb":
+        assert 0 in real, real
+    assert all(abs(a - b) <= 1 for a, b in zip(real, guess)), (real, guess)
+
+
+def test_plain_fight_drains_on_a_ko(lab):
+    """MSim_PlainFight's draining KO heals what the full turn does (MSim_*Acts): the HP the target had left."""
+    lab.silence()
+    out = []
+    for player, enemy in ((mon("MILOTIC", "GIGA_DRAIN", hp=0.5), mon("SNORLAX", "SURF", hp=0.1)),
+                          (mon("SNORLAX", "SURF", hp=0.1), mon("MILOTIC", "GIGA_DRAIN", hp=0.5))):
+        used = []
+        where = lab.game.symbol("PlainSetup")
+        for plain in (True, False):
+            lab.unpatch()
+            lab.silence()
+            if plain:
+                lab.game.gb.hook_register(*where, used.append, None)
+            else:
+                lab.patch("MSim_PlainFight", b"\xa7\xc9")  # and a / ret: never plain
+            lab.setup([player], [enemy])
+            lab.game.write_raw("wMSimT1Kind", b"\0")
+            lab.game.write_raw("wMSimInflict", b"\0")
+            lab.run("MSim_SetupActive")
+            lab.run("MSim_SetupSides")
+            lab.run("MSim_Run")
+            out.append((plain, lab.carry(), hps(lab, ("wMSimPlayerHP", "wMSimEnemyHP"))))
+            if plain:
+                lab.game.gb.hook_deregister(*where)
+        assert used, "not a plain fight"
+    lab.unpatch()
+    assert out[0][1:] == out[1][1:] and out[2][1:] == out[3][1:], out
+
+
 # Switch-ins
 
 ENTERED = {"wEnemyMonHP": 2, "wEnemyMonItem": 1, "wEnemyMonStatus": 1, "wEnemyMonAttack": 10, "wEnemyStatLevels": 7,

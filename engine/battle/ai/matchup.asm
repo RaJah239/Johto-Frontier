@@ -82,6 +82,7 @@ DEF MSIM_P_HEALS_F       EQU 3
 DEF MSIM_MOVE_DRAINS_F   EQU 4 ; (per move) the move being scored drains
 DEF MSIM_E_ENDURES_F     EQU 5 ; at full HP it lives a KO with 1 HP (Sturdy, Focus Sash)
 DEF MSIM_P_ENDURES_F     EQU 6
+DEF MSIM_HIT_KO_F        EQU 7 ; (per hit, MSim_*Acts) the hit knocked the target out
 
 ; wMSimFlags4 (the player's bit is always the enemy's + 1)
 DEF MSIM_E_TE_HEAL_F      EQU 0 ; heals 1/16 at the end of each turn
@@ -4022,59 +4023,46 @@ MSim_\1Acts:
 	call MSim_EnemyCritHit
 	ENDC
 	call MSim_\2Endures
+	; (a KO deals only the HP the target had left: the drain and a recoil
+	; move go by that, as the engine's wCurDamage does)
+	ld hl, wMSim\2HP
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+	ld a, l
+	sub c
+	ld a, h
+	sbc b
+	jr nc, .dealt
+	ld b, h
+	ld c, l
+.dealt
 	push bc
 	call MSim_Subtract\2HP
 	pop bc
-	ld a, \4
-	ret c
+	ld hl, wMSimFlags3
+	res MSIM_HIT_KO_F, [hl]
+	jr nc, .no_ko
+	set MSIM_HIT_KO_F, [hl]
+	jr .drain_check
+.no_ko
 	call MSim_\1KnockOff
 	call MSim_\1Stance
 	call MSim_\1Traps
-	; a contact hit on a Rocky Helmet / Rough Skin mon hurts this side
-	ld a, [wMSimHitContact + MSIM_HC_\3]
-	and a
-	jr z, .no_recoil
-	call MSim_\1ContactRecoil
-	IF !STRCMP("\1", "Enemy")
-	ld a, MSIM_PLAYER_WINS
-	ELSE
-	ld a, MSIM_ENEMY_WINS
-	ENDC
-	ret c
-.no_recoil
-	; a recoil move hurts this side
-	call MSim_\1MoveRecoil
-	IF !STRCMP("\1", "Enemy")
-	ld a, MSIM_PLAYER_WINS
-	ELSE
-	ld a, MSIM_ENEMY_WINS
-	ENDC
-	ret c
-	; a Life Orb costs this side 1/10 of its max HP
-	call MSim_\1LifeOrb
-	IF !STRCMP("\1", "Enemy")
-	ld a, MSIM_PLAYER_WINS
-	ELSE
-	ld a, MSIM_ENEMY_WINS
-	ENDC
-	ret c
-	IF !STRCMP("\1", "Enemy")
+.drain_check
+	; (the user's own costs of the hit still happen after a KO, in the
+	; engine's order: drain, recoil move, contact recoil, Life Orb)
 	push bc
-	call MSim_ApplyInflict
-	pop bc
-	and a
-	ret nz
-	ENDC
 	IF !STRCMP("\1", "Enemy")
 	; A forced first-turn attack uses that move's drain rate.
 	ld a, [wMSimT1Kind]
 	and $7f
 	jr z, .best_drain
 	cp MSIM_T1_DAMAGE
-	jr nz, .residual
+	jr nz, .drained
 	ld a, [wMSimT1Effect]
 	and a
-	jr z, .residual
+	jr z, .drained
 	call GetDrainHealingAmount
 	jr .drain_heal
 .best_drain
@@ -4082,12 +4070,12 @@ MSim_\1Acts:
 	; its strongest move drains: heal the move's share of the damage
 	ld a, [wMSimFlags]
 	bit MSIM_\3_BEST_DRAIN_F, a
-	jr z, .residual
+	jr z, .drained
 	; (not if it used a priority move that isn't its strongest)
 	and 1 << MSIM_\3_PRIO_THIS_F | 1 << MSIM_\3_BEST_PRIO_F
 	jr z, .drain
 	cp 1 << MSIM_\3_PRIO_THIS_F | 1 << MSIM_\3_BEST_PRIO_F
-	jr nz, .residual
+	jr nz, .drained
 .drain
 	ld a, [wMSimDrainRates]
 	bit MSIM_\3_DRAIN_KISS_F, a
@@ -4095,8 +4083,49 @@ MSim_\1Acts:
 	call z, GetHalfDrainHealingAmount
 .drain_heal
 	call MSim_Heal\1
+.drained
+	pop bc
+	; a recoil move hurts this side
+	call MSim_\1MoveRecoil
+	jr c, .user_down
+	; a contact hit on a Rocky Helmet / Rough Skin mon hurts this side (and
+	; a KO there leaves no Life Orb cost)
+	ld a, [wMSimHitContact + MSIM_HC_\3]
+	and a
+	jr z, .life_orb
+	call MSim_\1ContactRecoil
+	jr c, .user_down
+.life_orb
+	; a Life Orb costs this side 1/10 of its max HP
+	call MSim_\1LifeOrb
+	jr c, .user_down
+	ld hl, wMSimFlags3
+	bit MSIM_HIT_KO_F, [hl]
+	res MSIM_HIT_KO_F, [hl]
+	ld a, \4
+	ret nz
+	IF !STRCMP("\1", "Enemy")
+	push bc
+	call MSim_ApplyInflict
+	pop bc
+	and a
+	ret nz
+	ENDC
 .residual
 	jmp MSim_\1Residual
+
+.user_down
+	; its own hit's cost KOs it: the other side wins, or both are down (the
+	; player wins: MSim_Run works out a double KO)
+	ld hl, wMSimFlags3
+	bit MSIM_HIT_KO_F, [hl]
+	res MSIM_HIT_KO_F, [hl]
+	ld a, MSIM_PLAYER_WINS
+	ret nz
+	IF !STRCMP("\1", "Player")
+	ld a, MSIM_ENEMY_WINS
+	ENDC
+	ret
 ENDM
 
 	msim_acts Enemy, Player, E, MSIM_ENEMY_WINS
@@ -7352,7 +7381,7 @@ MSim_StoreBestRecoil:
 	ret
 
 MSim_EnemyLifeOrb:
-; bc = the hit the enemy's mon just dealt (it didn't KO). A Life Orb costs it
+; bc = the hit the enemy's mon just dealt (a KO too). A Life Orb costs it
 ; 1/10 of its max HP (at least 1; nothing with Magic Guard or Ultimate). Carry
 ; if that knocks it out. Preserves bc.
 	ld a, [wMSimFlags7]
@@ -7414,7 +7443,7 @@ MSim_LifeOrb:
 	ret
 
 MSim_EnemyMoveRecoil:
-; bc = the hit the enemy's mon just dealt (it didn't KO). A recoil move costs
+; bc = the hit the enemy's mon just dealt (a KO too). A recoil move costs
 ; it 1/3 of that (at least 1; not with Rock Head, Magic Guard or Ultimate). Carry if that
 ; knocks it out. Preserves bc.
 	ld a, [wMSimT1Kind]

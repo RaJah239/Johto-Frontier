@@ -503,20 +503,42 @@ Plain\1Acts:
 	jr .residual
 
 .attack
+	push bc
+	ld hl, wMSim\2HP
+	ld a, [hli]
+	ld b, a
+	ld c, [hl] ; bc = its HP before the hit
 	ld a, [wMSim\1Dmg]
 	ld d, a
 	ld a, [wMSim\1Dmg + 1]
 	ld e, a
-	ld hl, wMSim\2HP + 1
 	call PlainSubtract
-	ld a, \4
-	jr c, .over
+	jr c, .ko
+	pop bc
 	ld hl, wPlain\1Drain
 	ld a, [hli]
 	ld e, a
 	ld d, [hl]
 	or d
 	call nz, PlainHeal\1
+	jr .residual
+.ko
+	; a draining KO heals by the HP the target had left (MSim_\1Acts)
+	ld hl, wPlain\1Drain
+	ld a, [hli]
+	or [hl]
+	jr z, .ko_done
+	ld a, [wMSimDrainRates]
+	bit MSIM_\3_DRAIN_KISS_F, a
+	call nz, GetDrainKissHealingAmount ; (returns nz)
+	call z, GetHalfDrainHealingAmount
+	ld d, b
+	ld e, c
+	call PlainHeal\1
+.ko_done
+	pop bc
+	ld a, \4
+	jr .over
 
 .residual
 	ld a, [wPlain\1Status]

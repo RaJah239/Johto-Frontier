@@ -197,6 +197,7 @@ turns or HP in common fights, L is rare or small. Many abilities have an empty s
 | F76 | `core.asm` `PassedBattleMonEntrance` | The player's Baton Pass passed the stat stages only; the enemy's also passes Substitute, Focus Energy, Leech Seed, Curse, confusion, Taunt, the bad-poison flag and being trapped (was D13; decided: the player's passes the same) | M | fixed |
 | F77 | `ai/matchup.asm` `MSim_LoadCandidate` | The AI's simulation of its own Baton Pass passed the stat stages only: no Substitute (nor its taking the hit on the way in), Leech Seed or Taunt | M | fixed |
 | F78 | `ai/matchup.asm` `msim_residual` | When Leech Seed drained a mon's last HP, the simulation gave the seeder nothing; the engine heals it by the HP drained (what that mon had left). Found by `tools/fuzz_ai_end_of_turn.py` | L | fixed (`test_simulated_leech_seed_ko_still_heals`; benchmark unchanged) |
+| F79 | `ai/matchup.asm` `msim_acts`, `ai/plain_fight.asm` `plain_acts` | A hit that knocked the target out ended the simulated turn at once: no drain heal (the engine heals by the HP the target had left), no recoil and no Life Orb cost (the engine takes both, and they can make it a double KO). A draining hit also healed after the Life Orb cost instead of before it. Found by `tools/fuzz_ai_turn.py` | M | fixed (`test_simulated_ko_turn_keeps_the_hits_own_effects`, `test_plain_fight_drains_on_a_ko`; benchmark: setup v setup 4 switches to Celebi, not Dragonite) |
 
 ### Decisions
 
