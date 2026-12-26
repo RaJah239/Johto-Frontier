@@ -2670,3 +2670,57 @@ def test_snow_cloak(lab, side, case, raised):
         lab.run("SnowCloakCheck", limit=100000)
         assert stat_levels(lab, us)[6] == 7 + raised
         assert stat_levels(lab, them)[6] == 7
+
+
+
+# Pairs: Mold Breaker (Haxorus) against the empty-list abilities it ignores (mold_breaker.asm: 'ignore the target's
+# Levitate, Sturdy, Unaware, Multiscale, Flame Ward, Grounded, Waterproof, Immunity, Thick Fat, Pillow Fort and
+# Chrysalis Hide'; Leaf Guard: leaf_guard.asm), both sides: Haxorus's hit is the same with and without them.
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("label, move", [("FlameWardPokemon", "FLAMETHROWER"), ("WaterproofPokemon", "SURF"),
+                                         ("ImmunityPokemon", "SLUDGE_BOMB"), ("PillowFortPokemon", "TACKLE"),
+                                         ("ChrysalisHidePokemon", "SURF")])
+def test_mold_breaker_ignores_the_empty_list_abilities(lab, side, label, move):
+    lab.silence()
+    plain = hit(lab, mon("HAXORUS", move), mon("SNORLAX"), side, HIGHEST_ROLL, 0)
+    other = hit(lab, mon("MACHAMP", move), mon("SNORLAX"), side, HIGHEST_ROLL, 0)
+    lab.ability(label, "SNORLAX")
+    assert plain > 0
+    assert hit(lab, mon("HAXORUS", move), mon("SNORLAX"), side, HIGHEST_ROLL, 0) == plain
+    assert hit(lab, mon("MACHAMP", move), mon("SNORLAX"), side, HIGHEST_ROLL, 0) < other  # (it works on others)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_mold_breaker_ignores_sturdy(lab, side):
+    """A Sturdy mon at full HP (10) still faints to Haxorus's hit."""
+    lab.silence()
+    lab.ability("SturdyPokemon", "SNORLAX")
+    them = ("wEnemyMon", "wBattleMon")[side]
+    fields = {f"{them}HP": (10).to_bytes(2, "big"), f"{them}MaxHP": (10).to_bytes(2, "big")}
+    hit(lab, mon("HAXORUS", "CLOSE_COMBAT"), mon("SNORLAX"), side, HIGHEST_ROLL, 0, **fields)
+    assert lab.word(f"{them}HP") == 0
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_mold_breaker_ignores_unaware(lab, side):
+    """Haxorus's +6 Attack counts against an Unaware target."""
+    lab.silence()
+    boosted = staged_hit(lab, mon("HAXORUS", "TACKLE"), mon("SNORLAX"), side, "attacker", 0)
+    other = staged_hit(lab, mon("MACHAMP", "TACKLE"), mon("SNORLAX"), side, "attacker", 0)
+    lab.ability("UnawarePokemon", "SNORLAX")
+    assert staged_hit(lab, mon("HAXORUS", "TACKLE"), mon("SNORLAX"), side, "attacker", 0) == boosted
+    assert staged_hit(lab, mon("MACHAMP", "TACKLE"), mon("SNORLAX"), side, "attacker", 0) < other  # (it works on others)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move", ["THUNDER_WAVE", "BODY_SLAM"])
+@pytest.mark.parametrize("attacker, statused", [("HAXORUS", True), ("MACHAMP", False)])
+def test_mold_breaker_ignores_leaf_guard(lab, side, move, attacker, statused):
+    """Leaf Guard 'can't be statused while the sun is out', unless the attacker has Mold Breaker (leaf_guard.asm)."""
+    from battle_lab import battle_const
+    lab.silence()
+    lab.ability("LeafGuardPokemon", "SNORLAX")
+    sun = {"wBattleWeather": battle_const("WEATHER_SUN"), "wWeatherCount": 4}
+    hit_can_miss(lab, mon(attacker, move), mon("SNORLAX"), side, 1, no_variation=True, **sun)
+    assert bool(lab.game.read_raw(("wEnemyMonStatus", "wBattleMonStatus")[side])[0]) == statused
