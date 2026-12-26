@@ -180,6 +180,9 @@ DEF MSIM_C_P_HB   EQU 7
 DEF MSIM_HC_E  EQU 0
 DEF MSIM_HC_P  EQU 1
 DEF MSIM_HC_T1 EQU 2
+; (and in wMSimContact) bits 0-2 the contact hits; bit 3 the hit is Super Fang
+DEF MSIM_HC_FANG_F EQU 3
+DEF MSIM_HC_CONTACT EQU %00000111
 
 ; wMSimKnock: Knock Off as a side's strongest move (it takes the target's item)
 DEF MSIM_K_E_PENDING EQU 0 ; its strongest move is Knock Off and the target's item can be taken
@@ -767,7 +770,7 @@ MSim_TryCandidate:
 	jmp c, .loses
 	; (a contact hit on it: the player's mon takes the recoil, maybe fainting)
 	ld a, [wMSimHitContact + MSIM_HC_P]
-	and $0f
+	and MSIM_HC_CONTACT
 	jr z, .fight
 	call MSim_PlayerContactRecoil
 	jr nc, .fight
@@ -2579,9 +2582,10 @@ MSim_MoveContactHits:
 ; pays for them: the low nibble how many make contact (0 if it doesn't; Rocky
 ; Helmet, Rough Skin), bits 4-6 how many more than one cost a Life Orb, bit 7
 ; set for the player's Multi Hit move (its damage counts 3 hits, else 2:
-; MSim_*MultiHit). Hits paid for: 1, or 2 for a two-hit move, or for Multi Hit
-; the worst case for the one who pays (the enemy's moves 5, the player's 2).
-; Clobbers bc, de, hl.
+; MSim_*MultiHit), bit 3 (MSIM_HC_FANG_F) set for Super Fang (its hit is half
+; the target's HP when it lands: MSim_FangHit). Hits paid for: 1, or 2 for a
+; two-hit move, or for Multi Hit the worst case for the one who pays (the
+; enemy's moves 5, the player's 2). Clobbers bc, de, hl.
 	ld a, e
 	and a
 	jr nz, .player
@@ -2616,6 +2620,11 @@ MSim_MoveContactHits:
 	cp EFFECT_DOUBLE_FLINCH_HIT
 	jr z, .got_hits
 	ld d, 1
+	cp EFFECT_SUPER_FANG
+	jr nz, .got_hits
+	call .got_hits
+	or 1 << MSIM_HC_FANG_F
+	ret
 .got_hits
 	ld a, d
 	and e
@@ -3929,7 +3938,7 @@ MSim_\1Acts:
 	; a contact hit on a Rocky Helmet / Rough Skin mon hurts this side (and
 	; a KO there leaves no Life Orb cost)
 	ld a, [wMSimHitContact + MSIM_HC_\3]
-	and $0f
+	and MSIM_HC_CONTACT
 	jr z, .life_orb
 	call MSim_\1ContactRecoil
 	jr c, .user_down
@@ -4055,7 +4064,7 @@ MSim_\1MultiHit:
 	dec d
 	push de
 	ld a, [wMSimHitContact + MSIM_HC_\3]
-	and $0f
+	and MSIM_HC_CONTACT
 	jr z, .orb
 	ld a, 1
 	call MSim_\1ContactRecoil
@@ -4069,6 +4078,25 @@ ENDM
 
 	msim_multi_hit Enemy, Player, E
 	msim_multi_hit Player, Enemy, P
+
+MSim_FangHit:
+; a = the hit's wMSimHitContact, hl = the target's HP (big-endian), bc = the
+; hit. For Super Fang (not 0: an immune or Ultimate target), bc = half the HP
+; it has now, at least 1 (as BattleCommand_ConstantDamage). Preserves de.
+	bit MSIM_HC_FANG_F, a
+	ret z
+	ld a, b
+	or c
+	ret z
+	ld a, [hli]
+	ld c, [hl]
+	srl a
+	rr c
+	ld b, a
+	or c
+	ret nz
+	inc c
+	ret
 
 MSim_SwipeCap:
 ; hl = HP (big-endian), bc = a False Swipe hit: bc = at most HP - 1. Carry.
@@ -4090,7 +4118,10 @@ MSim_SwipeCap:
 MSim_EnemyEndures:
 ; bc = a hit on the enemy's mon. If Sturdy or a Focus Sash would save it
 ; (it's at full HP and the hit would KO it), the hit leaves it at 1 HP; the
-; player's False Swipe leaves it at least 1 HP.
+; player's False Swipe leaves it at least 1 HP; its Super Fang is half its HP.
+	ld a, [wMSimHitContact + MSIM_HC_P]
+	ld hl, wMSimEnemyHP
+	call MSim_FangHit
 	ld a, [wMSimChoice]
 	and 1 << MSIM_SWIPE_P | 1 << MSIM_CH_P_BEST
 	cp 1 << MSIM_SWIPE_P | 1 << MSIM_CH_P_BEST
@@ -4118,7 +4149,11 @@ MSim_EnemyEndures:
 
 MSim_PlayerEndures:
 ; The same for a hit on the player's mon (also a Focus Band replay: any HP),
-; and the enemy's False Swipe (its strongest move or its forced first-turn one).
+; and the enemy's False Swipe (its strongest move or its forced first-turn one)
+; and Super Fang.
+	ld a, [wMSimHitContact + MSIM_HC_E]
+	ld hl, wMSimPlayerHP
+	call MSim_FangHit
 	ld a, [wMSimChoice]
 	bit MSIM_SWIPE_T1, a
 	jr z, .no_t1

@@ -678,8 +678,14 @@ KO_TURNS.update({
     "false swipe leaves 1 hp": (mon("PIDGEY", "TACKLE", hp=0.15), mon("MACHAMP", "FALSE_SWIPE"), {}),
     "player false swipe leaves 1 hp": (mon("MACHAMP", "FALSE_SWIPE"), mon("PIDGEY", "TACKLE", hp=0.15), {}),
 })
+KO_TURNS.update({
+    # (no KO) Super Fang halves the HP its target has when it lands: here after the target's own poison (F84)
+    "super fang after poison": (mon("POLIWRATH", "SUPER_FANG"), mon("LUGIA", "TACKLE", status="PSN"), {}),
+    "enemy super fang after poison": (mon("LUGIA", "TACKLE", status="PSN"), mon("POLIWRATH", "SUPER_FANG"), {}),
+})
 NO_KO = ("drain then life orb", "immune hit", "two-hit life orb", "enemy two-hit life orb", "false swipe on a ghost",
-         "player false swipe on a ghost", "false swipe leaves 1 hp", "player false swipe leaves 1 hp")
+         "player false swipe on a ghost", "false swipe leaves 1 hp", "player false swipe leaves 1 hp",
+         "super fang after poison", "enemy super fang after poison")
 
 
 @pytest.mark.parametrize("case", KO_TURNS)

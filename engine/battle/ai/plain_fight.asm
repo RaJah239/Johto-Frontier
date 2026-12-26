@@ -150,17 +150,24 @@ MSim_PlainFight::
 	ret nz
 	; Rocky Helmet, Rough Skin
 	ld a, [wMSimContact + MSIM_C_E_BEST]
-	and $0f
+	and MSIM_HC_CONTACT
 	ld a, [wMSimPunish]
 	jr z, .player_contact
 	and $0f
 	ret nz
 .player_contact
 	ld a, [wMSimContact + MSIM_C_P_BEST]
-	and $0f
-	jr z, .substatus
+	and MSIM_HC_CONTACT
+	jr z, .fang
 	ld a, [wMSimPunish]
 	and $f0
+	ret nz
+.fang
+	; Super Fang (half the HP the target has then)
+	ld a, [wMSimContact + MSIM_C_E_BEST]
+	ld hl, wMSimContact + MSIM_C_P_BEST
+	or [hl]
+	and 1 << MSIM_HC_FANG_F
 	ret nz
 .substatus
 	; Leech Seed, Nightmare, Curse
