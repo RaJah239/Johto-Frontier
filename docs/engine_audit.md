@@ -51,11 +51,12 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       a Life Orb that Knock Off takes, whose boost and cost go on in the simulation (documented as not modelled).
       Multi-hit (`fuzz_ai_turn.py N seed jobs --multi`: the engine plays the hits the simulation counts, 2 for the
       AI's 2-5 hit move and 3 for the player's, `test_battle_audit.multi_hits`; their worst-case Life Orb and
-      contact recoil left out): it found F81 (Life Orb once per move, not per hit; fixed). `--multi 1000 3`: 10 gaps;
-      open, to fix next: (a) a hit that KOs ends the move, so the costs of the hits not made (Life Orb, Rocky
-      Helmet) aren't paid (the simulation pays every hit's); (b) a user that faints to Rocky Helmet mid-move deals
-      no more hits; (c) Focus Sash only saves from the first hit (the simulation counts the move as one hit, so it
-      saves). Left after these: other move effects.
+      contact recoil left out): it found F81 (Life Orb once per move, not per hit; fixed). `--multi 1000 3`: 10 gaps,
+      all F82 (fixed: the move is played hit by hit, so a KO ends it, a user Rocky Helmet downs deals no more and
+      Focus Sash / Sturdy save only from the first hit). `--multi 1000 3 4` after F82: 2 gaps, both documented
+      approximations (a Life Orb Knock Off takes; a Choice Band Knock Off takes, its boost about 2/3 off). Room for F82:
+      cold parts of `ai/matchup.asm` moved to `ai/matchup_far.asm`; `test_near_calls.py` checks no near call or jump
+      crosses banks in engine/battle and engine/abilities (one did, and changed choices). Left: other move effects.
    3. No input reading: the same battle state with different player menu choices must give the same AI decision.
    4. Decision scenarios: positions with a clear best action (a KO, a safe switch-in, a safe set-up turn, a coming
       revenge kill); each test asserts the AI's pick.

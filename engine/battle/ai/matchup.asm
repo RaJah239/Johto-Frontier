@@ -1891,7 +1891,7 @@ MSim_ComputeHits:
 ; mon, the priority flags, and who is faster.
 	xor a
 	ld [wCriticalHit], a
-	call MSim_ComputeFreeHits
+	newfarcall MSim_ComputeFreeHits ; (its own bank: engine/battle/ai/matchup_far.asm)
 	call MSim_ComputeEnemyHits
 	call MSim_ComputePlayerHits
 	; fallthrough
@@ -1905,93 +1905,7 @@ MSim_ComputeSpeed:
 	set MSIM_E_FASTER_F, [hl]
 	ret
 
-MSim_ComputeFreeHits:
-; For a side locked into one move by a Choice item: its strongest hit and that
-; hit's contact hits as if it were free to use any move and held no item (what
-; it has once Knock Off takes the item). Fills wMSimFreeEnemy / wMSimFreePlayer
-; (0 if it isn't locked that way).
-	ld hl, wMSimFreeEnemy
-	xor a
-	ld [hli], a
-	ld [hli], a
-	ld [hli], a
-	ld [hli], a
-	ld [hli], a
-	ld [hl], a
-	ld a, [wEnemySubStatus5]
-	bit SUBSTATUS_ENCORED, a
-	jr z, .player
-	ld a, [wEnemyMonItem]
-	call MSim_HoldsChoiceItem
-	jr nc, .player
-	ld a, [wEnemyMonItem]
-	push af
-	ld a, [wEnemySubStatus5]
-	push af
-	xor a
-	ld [wEnemyMonItem], a
-	ld hl, wEnemySubStatus5
-	res SUBSTATUS_ENCORED, [hl]
-	call MSim_ComputeEnemyHits
-	ld a, [wMSimEnemyDmg]
-	ld [wMSimFreeEnemy], a
-	ld a, [wMSimEnemyDmg + 1]
-	ld [wMSimFreeEnemy + 1], a
-	ld a, [wMSimContact + MSIM_C_E_BEST]
-	ld [wMSimFreeEnemy + 2], a
-	pop af
-	ld [wEnemySubStatus5], a
-	pop af
-	ld [wEnemyMonItem], a
-.player
-	ld a, [wPlayerSubStatus5]
-	bit SUBSTATUS_ENCORED, a
-	ret z
-	ld a, [wBattleMonItem]
-	call MSim_HoldsChoiceItem
-	ret nc
-	ld a, [wBattleMonItem]
-	push af
-	ld a, [wPlayerSubStatus5]
-	push af
-	xor a
-	ld [wBattleMonItem], a
-	ld hl, wPlayerSubStatus5
-	res SUBSTATUS_ENCORED, [hl]
-	call MSim_ComputePlayerHits
-	ld a, [wMSimPlayerDmg]
-	ld [wMSimFreePlayer], a
-	ld a, [wMSimPlayerDmg + 1]
-	ld [wMSimFreePlayer + 1], a
-	ld a, [wMSimContact + MSIM_C_P_BEST]
-	ld [wMSimFreePlayer + 2], a
-	pop af
-	ld [wPlayerSubStatus5], a
-	pop af
-	ld [wBattleMonItem], a
-	ret
-
-MSim_HoldsChoiceItem:
-; Carry if item a is a Choice Band, Specs or Scarf. Clobbers bc, de, hl.
-	and a
-	ret z
-	ld [wNamedObjectIndex], a
-	ld b, a
-	callfar GetItemHeldEffect
-	ld a, b
-	cp HELD_CHOICE_BAND
-	jr z, .yes
-	cp HELD_CHOICE_SPECS
-	jr z, .yes
-	cp HELD_CHOICE_SCARF
-	jr z, .yes
-	and a
-	ret
-.yes
-	scf
-	ret
-
-MSim_ComputeEnemyHits:
+MSim_ComputeEnemyHits::
 ; The enemy's side of MSim_ComputeHits: its best hits, priority and drain.
 	xor a ; MSIM_SIDE_ENEMY
 	farjp MSim_MemoHits ; engine/battle/ai/hits_memo.asm
@@ -2082,7 +1996,7 @@ MSim_WorkOutEnemyHits::
 	ld hl, wMSimEnemyDmg
 	jmp MSim_HalveHits
 
-MSim_ComputePlayerHits:
+MSim_ComputePlayerHits::
 ; The player's side of MSim_ComputeHits.
 	ld a, MSIM_SIDE_PLAYER
 	farjp MSim_MemoHits
@@ -2650,9 +2564,11 @@ MSim_ResetPunish:
 MSim_MoveContactHits:
 ; e = 0: the enemy's move struct, 1: the player's. a = its hits as its user
 ; pays for them: the low nibble how many make contact (0 if it doesn't; Rocky
-; Helmet, Rough Skin), the high nibble how many more than one cost a Life Orb.
-; Hits: 1, or 2 for a two-hit move, or for Multi Hit the worst case for the
-; one who pays (the enemy's moves 5, the player's 2). Clobbers bc, de, hl.
+; Helmet, Rough Skin), bits 4-6 how many more than one cost a Life Orb, bit 7
+; set for the player's Multi Hit move (its damage counts 3 hits, else 2:
+; MSim_*MultiHit). Hits paid for: 1, or 2 for a two-hit move, or for Multi Hit
+; the worst case for the one who pays (the enemy's moves 5, the player's 2).
+; Clobbers bc, de, hl.
 	ld a, e
 	and a
 	jr nz, .player
@@ -2680,7 +2596,7 @@ MSim_MoveContactHits:
 .got_contact
 	ld a, [hl]
 	cp EFFECT_MULTI_HIT
-	jr z, .got_hits
+	jr z, .multi
 	ld d, 2
 	cp EFFECT_POISON_MULTI_HIT
 	jr z, .got_hits
@@ -2696,6 +2612,13 @@ MSim_MoveContactHits:
 	dec a
 	swap a
 	or e
+	ret
+.multi
+	ld a, d
+	cp 5
+	jr z, .got_hits
+	call .got_hits
+	or $80
 	ret
 
 MSim_StoreKindContact:
@@ -2727,136 +2650,13 @@ MSim_StoreKindContact:
 	srl a
 	ld e, a
 	push de
-	call MSim_StoreKnockInfo
+	newfarcall MSim_StoreKnockInfo ; (engine/battle/ai/matchup_far.asm)
 	pop de
-	call MSim_StoreChoiceInfo
+	newfarcall MSim_StoreChoiceInfo
 .done
 	pop hl
 	pop de
 	pop bc
-	ret
-
-MSim_StoreKnockInfo:
-; e = 0: the enemy's move struct, 1: the player's. Set that side's
-; MSIM_K_*_PENDING if its (strongest) move is Knock Off and the target's item
-; can be taken (not Mail, no Sticky Hold), and MSIM_K_*_HELM if that item is a
-; Rocky Helmet. Clobbers a, bc, de, hl.
-	ld b, e
-	ld hl, wMSimKnock
-	ld a, b
-	and a
-	jr nz, .player
-	res MSIM_K_E_PENDING, [hl]
-	res MSIM_K_E_HELM, [hl]
-	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
-	ld c, a
-	ld a, [wBattleMonItem]
-	ld d, a
-	ld a, [wBattleMonSpecies]
-	jr .check
-.player
-	res MSIM_K_P_PENDING, [hl]
-	res MSIM_K_P_HELM, [hl]
-	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
-	ld c, a
-	ld a, [wEnemyMonItem]
-	ld d, a
-	ld a, [wEnemyMonSpecies]
-.check
-	ld e, a ; (the target's species)
-	ld a, c
-	cp EFFECT_KNOCK_OFF
-	ret nz
-	ld a, d
-	and a
-	ret z
-	ld [wNamedObjectIndex], a
-	push bc
-	push de
-	farcall ItemIsMail ; (d = the item)
-	pop de
-	pop bc
-	ret c
-	ld a, e
-	push bc
-	push de
-	newfarcall IsStickyHoldSpecies ; engine/abilities/sticky_hold.asm
-	pop de
-	pop bc
-	ret c
-	push bc
-	ld a, d
-	ld [wNamedObjectIndex], a
-	ld b, a
-	callfar GetItemHeldEffect
-	ld a, b
-	pop bc
-	cp HELD_ROCKY_HELMET
-	ld d, 0
-	jr nz, .no_helm
-	inc d
-.no_helm
-	ld hl, wMSimKnock
-	ld a, b
-	and a
-	jr nz, .set_player
-	set MSIM_K_E_PENDING, [hl]
-	bit 0, d
-	ret z
-	set MSIM_K_E_HELM, [hl]
-	ret
-.set_player
-	set MSIM_K_P_PENDING, [hl]
-	bit 0, d
-	ret z
-	set MSIM_K_P_HELM, [hl]
-	ret
-
-MSim_StoreChoiceInfo:
-; e = 0: the enemy's move struct, 1: the player's. Set that side's MSIM_CH_*
-; if it holds a Choice Band and its (strongest) move is physical, or Choice
-; Specs and special. Clobbers a, bc, de, hl.
-	ld a, e
-	and a
-	jr nz, .player
-	ld a, [wEnemyMonItem]
-	ld d, a
-	ld a, [wEnemyMoveStruct + MOVE_TYPE]
-	jr .check
-.player
-	ld a, [wBattleMonItem]
-	ld d, a
-	ld a, [wPlayerMoveStruct + MOVE_TYPE]
-.check
-	and STATUS ; (the category bits)
-	ld c, a
-	ld a, d
-	ld [wNamedObjectIndex], a
-	ld b, a
-	push de
-	push bc
-	callfar GetItemHeldEffect
-	ld a, b
-	pop bc
-	pop de
-	cp HELD_CHOICE_BAND
-	ld b, PHYSICAL
-	jr z, .boosts
-	cp HELD_CHOICE_SPECS
-	ret nz
-	ld b, SPECIAL
-.boosts
-	ld a, b
-	cp c
-	ret nz
-	ld hl, wMSimChoice
-	ld a, e
-	and a
-	jr nz, .set_player
-	set MSIM_CH_E, [hl]
-	ret
-.set_player
-	set MSIM_CH_P, [hl]
 	ret
 
 MSim_TwoThirdsWord:
@@ -4030,6 +3830,17 @@ MSim_\1Acts:
 	ELSE
 	call MSim_EnemyCritHit
 	ENDC
+	; a two-hit or Multi Hit move: hit by hit
+	ld a, [wMSimHitContact + MSIM_HC_\3]
+	and $f0
+	jr z, .one_hit
+	call MSim_\1MultiHit
+	jp c, .user_down ; has to be `jp`
+	ld a, [wMSimFlags3]
+	bit MSIM_HIT_KO_F, a
+	call z, MSim_\1Stance
+	jp .costs_paid ; has to be `jp`
+.one_hit
 	call MSim_\2Endures
 	; (a KO deals only the HP the target had left: the drain and a recoil
 	; move go by that, as the engine's wCurDamage does)
@@ -4110,22 +3921,9 @@ MSim_\1Acts:
 	call MSim_\1ContactRecoil
 	jr c, .user_down
 .life_orb
-	; a Life Orb costs this side 1/10 of its max HP for each hit
-	ld a, [wMSimHitContact + MSIM_HC_\3]
-	swap a
-	and $0f
-	inc a
-.life_orb_hit
-	push af
+	; a Life Orb costs this side 1/10 of its max HP
 	call MSim_\1LifeOrb
-	jr c, .life_orb_down
-	pop af
-	dec a
-	jr nz, .life_orb_hit
-	jr .costs_paid
-.life_orb_down
-	pop af
-	jr .user_down
+	jr c, .user_down
 .costs_paid
 	ld hl, wMSimFlags3
 	bit MSIM_HIT_KO_F, [hl]
@@ -4158,6 +3956,106 @@ ENDM
 
 	msim_acts Enemy, Player, E, MSIM_ENEMY_WINS
 	msim_acts Player, Enemy, P, MSIM_PLAYER_WINS
+
+MACRO msim_multi_hit
+; \1 = this side (Enemy / Player), \2 = the other side, \3 = E / P
+MSim_\1MultiHit:
+; bc = this side's whole hit with a two-hit or Multi Hit move
+; (wMSimHitContact): played hit by hit, as the engine does. Each hit (its
+; damage counted 2 times, 3 for the player's Multi Hit move) can be saved by
+; Sturdy or a Focus Sash (at full HP: the first), ends the move if it KOs
+; (MSIM_HIT_KO_F), and costs its contact recoil and Life Orb while there are
+; hits its user pays for (MSim_MoveContactHits); with no KO, the ones it pays
+; for past those (the AI's worst case) cost too. Carry if a cost KOs this side.
+	ld hl, wMSimFlags3
+	res MSIM_HIT_KO_F, [hl]
+	ld a, [wMSimHitContact + MSIM_HC_\3]
+	ld d, a
+	ld a, b
+	ldh [hDividend + 0], a
+	ld a, c
+	ldh [hDividend + 1], a
+	ld a, 2
+	bit 7, d
+	jr z, .got_hits
+	inc a
+.got_hits
+	ld e, a ; the hits
+	ldh [hDivisor], a
+	ld a, d
+	swap a
+	and 7
+	inc a
+	ld d, a ; the hits it pays for
+	push de
+	ld b, 2
+	call Divide
+	pop de
+	ldh a, [hQuotient + 2]
+	ld b, a
+	ldh a, [hQuotient + 3]
+	ld c, a ; one hit
+.hit
+	push de
+	push bc
+	call MSim_\2Endures
+	; (a KO deals only the HP the target had left)
+	ld hl, wMSim\2HP
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+	ld a, l
+	sub c
+	ld a, h
+	sbc b
+	jr nc, .dealt
+	ld b, h
+	ld c, l
+.dealt
+	call MSim_Subtract\2HP
+	jr nc, .hit_done
+	ld hl, wMSimFlags3
+	set MSIM_HIT_KO_F, [hl]
+.hit_done
+	pop bc
+	pop de
+	call .cost
+	ret c
+	ld a, [wMSimFlags3]
+	bit MSIM_HIT_KO_F, a
+	ret nz ; (no carry)
+	dec e
+	jr nz, .hit
+.extra
+	call .cost
+	ret c
+	ld a, d
+	and a
+	jr nz, .extra
+	ret
+
+.cost
+; d = the hits still to pay for: if any, one more (contact recoil, Life Orb).
+	ld a, d
+	and a
+	ret z
+	dec d
+	push de
+	ld a, [wMSimHitContact + MSIM_HC_\3]
+	and $0f
+	jr z, .orb
+	ld a, 1
+	call MSim_\1ContactRecoil
+	jr c, .cost_done
+.orb
+	call MSim_\1LifeOrb
+.cost_done
+	pop de
+	ret
+ENDM
+
+	msim_multi_hit Enemy, Player, E
+	msim_multi_hit Player, Enemy, P
 
 MSim_EnemyEndures:
 ; bc = a hit on the enemy's mon. If Sturdy or a Focus Sash would save it
@@ -6585,7 +6483,7 @@ MSim_ChoiceLockSlot:
 	jr nz, .usual ; (already locked)
 	push bc
 	ld a, [wEnemyMonItem]
-	call MSim_HoldsChoiceItem
+	newfarcall MSim_HoldsChoiceItem ; (engine/battle/ai/matchup_far.asm)
 	pop bc
 	jr nc, .usual
 	push bc

@@ -204,6 +204,9 @@ INCLUDE "engine/battle/ai/matchup.asm"
 INCLUDE "engine/battle/ai/player_setup_sim.asm"
 INCLUDE "engine/battle/ai/double_switch.asm"
 
+SECTION "AI Matchup Far", ROMX
+INCLUDE "engine/battle/ai/matchup_far.asm"
+
 SECTION "AI Sim Moves", ROMX
 INCLUDE "engine/battle/ai/sim_moves.asm"
 

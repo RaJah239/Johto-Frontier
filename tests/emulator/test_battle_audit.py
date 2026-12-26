@@ -652,6 +652,18 @@ KO_TURNS = {
     # (no KO: a Life Orb costs 1/10 for each hit of a two-hit move, either side; F81)
     "two-hit life orb": (mon("BLISSEY", "DUAL_CHOP", item="LIFE_ORB"), mon("SNORLAX", "TACKLE"), {}),
     "enemy two-hit life orb": (mon("BLISSEY", "TACKLE"), mon("SNORLAX", "IRON_DUKES", item="LIFE_ORB"), {}),
+    # (F82: a multi-hit move is played hit by hit) the first hit KOs: the second, and its Life Orb / Rocky Helmet
+    # cost, never come
+    "two-hit ko": (mon("VIBRAVA", "DUAL_CHOP", item="LIFE_ORB"), mon("LILEEP", "ROCK_BLAST", hp=0.15), {}),
+    "two-hit ko on a helmet": (mon("AZUMARILL", "IRON_DUKES", item="EXPERT_BELT", hp=0.15),
+                               mon("GALLADE", "DRAGON_CLAW", item="ROCKY_HELMET", status="PSN", hp=0.15),
+                               WEATHER["SNOW"]),
+    # its user faints to the Rocky Helmet after the first hit: no second hit
+    "helmet ko mid-move": (mon("SCEPTILE", "FURY_STRIKES", item="ROCKY_HELMET", status="PSN"),
+                           mon("ARCANINE_H", "IRON_DUKES", hp=0.15), WEATHER["SUN"]),
+    # a Focus Sash only saves from the first hit
+    "sash vs multi-hit": (mon("INFERNAPE", "FURY_STRIKES", hp=0.4), mon("PICHU", "SLUDGE_BOMB", item="FOCUS_SASH"),
+                          WEATHER["SNOW"]),
 }
 NO_KO = ("drain then life orb", "immune hit", "two-hit life orb", "enemy two-hit life orb")
 
@@ -660,7 +672,7 @@ NO_KO = ("drain then life orb", "immune hit", "two-hit life orb", "enemy two-hit
 def test_simulated_ko_turn_keeps_the_hits_own_effects(lab, case):
     """tools/fuzz_ai_turn.py: a hit that knocks the target out still drains (by the HP it had left), costs its
     recoil (the same) and its Life Orb, in the engine's order: drain, recoil, contact recoil, Life Orb. A hit that does
-    nothing costs nothing (F80)."""
+    nothing costs nothing (F80). A multi-hit move pays its costs per hit (F81) and is played hit by hit (F82)."""
     lab.silence()
     player, enemy, fields = KO_TURNS[case]
     real, guess = whole_turn(lab, player, enemy, **fields)
