@@ -703,14 +703,17 @@ def test_gust_doubles_against_a_flying_target(lab, side):
     assert base > 5 and close(flying, base, 2.0), (base, flying)
 
 
-def hit_can_miss(lab, attacker, defender, side, roll, **fields):
-    """hit() without X Accuracy: (the defender's HP lost, the attacker's HP lost)."""
+def hit_can_miss(lab, attacker, defender, side, roll, no_variation=False, **fields):
+    """hit() without X Accuracy: (the defender's HP lost, the attacker's HP lost). no_variation: skip the damage roll
+    (BattleCommand_DamageVariation rerolls until the rotated roll is 217 or more, which a fixed roll may never be)."""
     teams = ([attacker], [defender]) if side == PLAYER else ([defender], [attacker])
     name = ("wCurPlayerMove", "wCurEnemyMove")[side]
     lab.setup(*teams, **{**fields, name: attacker.moves[0]})
     lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
     at = lab.game.symbol("wCriticalHit")[1]
     lab.patch("_BattleCommand_Critical", bytes((0x3E, 0, 0xEA, at & 0xFF, at >> 8, 0xC9)))
+    if no_variation:
+        lab.patch("BattleCommand_DamageVariation", b"\xc9")
     user, foe = ("wBattleMon", "wEnemyMon") if side == PLAYER else ("wEnemyMon", "wBattleMon")
     before = lab.word(f"{foe}HP"), lab.word(f"{user}HP")
     lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
@@ -2088,3 +2091,53 @@ def test_fleeing_uses_the_battle_speeds(lab, rain, pointer, fled):
     hl = lab.game.symbol(pointer)[1]
     lab.run("TryWildFleeBattle", hl=hl, de=lab.game.symbol("wEnemyMonSpeed")[1], limit=200000)
     assert lab.carry() == fled
+
+
+# Accuracy abilities (accuracy_abilities/*.asm; _BattleCommand_CheckHit)
+SUREFIRE = [  # list, its move ('whose <move> never misses'), a status move (sleep) or not
+    ("TrueHornPokemon", "MEGAHORN", False), ("StormboundPokemon", "THUNDER", False),
+    ("TrueFlamePokemon", "FIRE_BLAST", False), ("FrostLockPokemon", "BLIZZARD", False),
+    ("HydroAimPokemon", "HYDRO_PUMP", False), ("AstralAimPokemon", "METEOR_MASH", False),
+    ("DreamGazePokemon", "HYPNOSIS", True), ("DreamSongPokemon", "SING", True),
+]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("label, move, sleeps", SUREFIRE, ids=[c[1] for c in SUREFIRE])
+@pytest.mark.parametrize("holder", ["listed", "not listed", "other move", "suppressed"])
+def test_surefire_abilities(lab, side, label, move, sleeps, holder):
+    """Each '<move> never misses' ability (Machamp against Snorlax at +6 evasion, the worst roll): its move lands;
+    without it, or another of the holder's moves (Tackle), or under Neutralizing Gas, they miss."""
+    lab.silence()
+    if holder != "not listed":
+        lab.ability(label, "MACHAMP")
+    fields = EVASIVE if side == PLAYER else mirror(EVASIVE)
+    if holder == "suppressed":
+        fields = {**fields, "wNeutralizingGas": suppressed(side)}
+    used = "TACKLE" if holder == "other move" else move
+    dealt, _ = hit_can_miss(lab, mon("MACHAMP", used), mon("SNORLAX"), side, 0xFF, **fields)
+    lands = holder == "listed"
+    if sleeps and used == move:
+        status = lab.game.read_raw(("wEnemyMonStatus", "wBattleMonStatus")[side])[0]
+        assert bool(status & 7) == lands  # SLP_MASK
+    else:
+        assert (dealt > 0) == lands
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case, fields, roll, plain, keen", [
+    ("85%, roll 230", {}, 230, False, True),             # 216 -> 255 (capped: a sure hit)
+    ("85%, roll 255", {}, 255, False, True),
+    ("+6 evasion, roll 80", EVASIVE, 80, False, True),   # 216/3 = 72 -> 93
+    ("+6 evasion, roll 100", EVASIVE, 100, False, False),
+])
+def test_keen_eye(lab, side, case, fields, roll, plain, keen):
+    """Keen Eye (keen_eye_mons.asm): 'all of their moves have 1.3x accuracy (after the accuracy and evasion stages;
+    capped at 100%)': Mega Punch (85%) from Machamp; not under Neutralizing Gas."""
+    lab.silence()
+    fields = fields if side == PLAYER else mirror(fields)
+    hits = lambda **more: hit_can_miss(lab, mon("MACHAMP", "MEGA_PUNCH"), mon("SNORLAX"), side, roll, no_variation=True, **fields, **more)[0] > 0
+    assert hits() == plain
+    lab.ability("KeenEyePokemon", "MACHAMP")
+    assert hits() == keen
+    assert hits(wNeutralizingGas=suppressed(side)) == plain
