@@ -109,17 +109,18 @@ BattleCommand_Thief:
 	jr nz, .not_choice_item
 
 .handle_choice_item
+; The target's Choice lock ends (Encore count $ff; a real Encore stays, as for
+; Trick)
 	ldh a, [hBattleTurn]
 	and a
-	jr nz, .enemy_stole_player_choice_item
-
-; Player stole enemy's Choice item
 	ld hl, wEnemySubStatus5
-	res SUBSTATUS_ENCORED, [hl]
-	jr .not_choice_item
-
-.enemy_stole_player_choice_item
+	ld a, [wEnemyEncoreCount]
+	jr z, .got_lock
 	ld hl, wPlayerSubStatus5
+	ld a, [wPlayerEncoreCount]
+.got_lock
+	inc a
+	jr nz, .not_choice_item
 	res SUBSTATUS_ENCORED, [hl]
 .not_choice_item
 	call RecalculateBothItemStats

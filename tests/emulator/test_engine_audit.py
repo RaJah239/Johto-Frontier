@@ -2821,3 +2821,18 @@ def test_encore_count(lab, side, roll, count):
     lab.run("BattleCommand_Encore", turn=side, limit=200000)
     assert lab.game.read_raw(f"w{them}SubStatus5")[0] & bit("SUBSTATUS_ENCORED")
     assert lab.game.read_raw(f"w{them}EncoreCount")[0] == count
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move", ["KNOCK_OFF", "COVET"])
+@pytest.mark.parametrize("count, locked_after", [(255, False), (3, True)])
+def test_losing_the_choice_item_ends_the_lock(lab, side, move, count, locked_after):
+    """The Choice lock (Encore's bit with count 255) ends when the item goes: Knock Off, Covet (EFFECT_THIEF); a
+    real Encore (count 3) stays."""
+    lab.silence()
+    them = ("Enemy", "Player")[side]
+    fields = {f"w{them}SubStatus5": bit("SUBSTATUS_ENCORED"), f"w{them}EncoreCount": count}
+    hit_can_miss(lab, mon("MACHAMP", move), mon("SNORLAX", "TACKLE", item="CHOICE_BAND"), side, 1, no_variation=True,
+                 **fields)
+    assert lab.game.read_raw(("wEnemyMonItem", "wBattleMonItem")[side])[0] == 0
+    assert bool(lab.game.read_raw(f"w{them}SubStatus5")[0] & bit("SUBSTATUS_ENCORED")) == locked_after

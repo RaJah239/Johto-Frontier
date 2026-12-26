@@ -81,17 +81,18 @@ BattleCommand_KnockOff:
 	jr nz, .continue
 
 .clear_encore
+; The target's Choice lock ends (Encore count $ff; a real Encore stays, as for
+; Trick)
 	ldh a, [hBattleTurn]
 	and a
-	jr nz, .enemy_removed_player_choice
-
-; Player removed enemy Choice item
 	ld hl, wEnemySubStatus5
-	res SUBSTATUS_ENCORED, [hl]
-	jr .continue
-
-.enemy_removed_player_choice
+	ld a, [wEnemyEncoreCount]
+	jr z, .got_lock
 	ld hl, wPlayerSubStatus5
+	ld a, [wPlayerEncoreCount]
+.got_lock
+	inc a
+	jr nz, .continue
 	res SUBSTATUS_ENCORED, [hl]
 .continue
 	call RecalculateOpponentItemStats
