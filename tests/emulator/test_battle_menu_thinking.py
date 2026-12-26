@@ -290,7 +290,7 @@ WEATHER = [Mon("ZAPDOS", "THUNDER", "HURRICANE", "MIRROR_COAT", "VOLT_SWITCH", e
 # (player, enemy, fields): matchups the AI thinks about long enough to look at every move
 SCREENS = {
     "varied": (VARIED, rotated(WALLS, 5), {}),
-    "odd damage": (ODD, WALLS, {}),
+    "odd damage": (ODD, rotated(WALLS, 2), {}),  # (Super Fang played out when it lands, F84: WALLS was too short)
     "rain": (WEATHER, rotated(WALLS, 2), {"wBattleWeather": 1}),
     "sun": (WEATHER, rotated(WALLS, 2), {"wBattleWeather": 2}),
     "snow at night": (WEATHER, rotated(WALLS, 2), {"wBattleWeather": 4, "wBattleTint": 2}),

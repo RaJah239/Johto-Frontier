@@ -91,6 +91,11 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       Orb on Gengar this build picks Gengar and wins). The model is right; the ranking is "needs decision" (rank
       winners by the damage the foe deals only; or keep it). Step 5 done.
 
+Full suite (the AI plan's end, 2026-12-26, at cd98621331; two halves, 29 and 21 min): 4627 passed, 5 failed. Two were
+`test_battle_menu_thinking.py`'s "odd damage" list screens: F84 (Super Fang played out when it lands) cut that
+matchup's thinking to 5 frames, too short to look at every move; the screen now uses `rotated(WALLS, 2)` (96 frames),
+same moves (115 passed). The other 3 are the ones above (Debug Basics' species, ForgetMove, `.claude/worktrees`).
+
 ## Coverage
 
 Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.md` (with the AI in mind).
