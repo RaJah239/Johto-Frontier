@@ -1,6 +1,7 @@
 ; Merits menu: a scrolling checklist with a progress bar (0 extra WRAM/SRAM).
 ; Definitions live in ROM (data/merits.asm); earned state is read from
-; existing wEventFlags. Shares the Quests section for Quests_PlaceDecimal.
+; existing wEventFlags. Shares the Quests section for Quests_PlaceDecimal
+; and Quests_PageList (Left/Right paging).
 
 DEF PAL_MERIT_BAR    EQU 1 ; top bar: white text on dark slate
 DEF PAL_MERIT_EARNED EQU 2 ; green: earned names, ticks, progress bar
@@ -32,16 +33,19 @@ MeritsMenu::
 
 	call Merits_InitScreen
 
-.menu_loop
-	call WaitBGMap2
+	; once only: it resets wMenuCursorPosition, which paging sets
 	ld hl, MeritsMenuHeader
 	call CopyMenuHeader
+.menu_loop
+	call WaitBGMap2
 	call ScrollingMenu
 	ld a, [wMenuJoypad]
 	cp B_BUTTON
 	jr z, .exit
 	cp START
-	jr nz, .menu_loop
+	jr z, .exit
+	call Quests_PageList
+	jr .menu_loop
 
 .exit
 	call ClearBGPalettes
@@ -56,7 +60,7 @@ MeritsMenuHeader:
 	db 1 ; default option
 
 .MenuData:
-	db SCROLLINGMENU_ENABLE_START | SCROLLINGMENU_ENABLE_FUNCTION3 | SCROLLINGMENU_DISPLAY_ARROWS
+	db SCROLLINGMENU_ENABLE_START | SCROLLINGMENU_ENABLE_FUNCTION3 | SCROLLINGMENU_DISPLAY_ARROWS | SCROLLINGMENU_ENABLE_LEFT | SCROLLINGMENU_ENABLE_RIGHT
 	db 4, 0 ; rows, columns
 	db SCROLLINGMENU_ITEMS_NORMAL
 	dba MeritsList

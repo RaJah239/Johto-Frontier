@@ -201,3 +201,39 @@ def test_quests_cursor_moves_and_a_does_not_select_quest(town_state):
         items = game.read("wMenuItemsList", 16)
         visible = list(items[1:1 + items[0]])
         assert STARTMENUITEM_QUESTS in visible
+
+
+def test_quests_left_right_page_a_one_page_list(town_state):
+    """With every quest on one page, Right/Left jump to the bottom/top row,
+    then wrap to the other end."""
+    with Game() as game:
+        game.load_state(town_state)
+        set_event_flag(game, EVENT_TALKED_TO_FARMER_ABOUT_MOOMOO)
+        open_quests_from_start_menu(game)
+
+        def assert_at(cursor_y, desc):
+            assert game.read("wMenuScrollPosition")[0] == 0
+            assert game.read("wMenuCursorY")[0] == cursor_y
+            assert tile_row(game, 2 * cursor_y)[1] == 0xED
+            assert encode_text(desc) in tile_row(game, 13)
+
+        assert_at(1, "Feed Moomoo at")
+        game.press("right", 2, 20)
+        assert_at(2, "Close Quest Log.")
+        game.press("right", 2, 20)
+        assert_at(1, "Feed Moomoo at")
+        game.press("left", 2, 20)
+        assert_at(2, "Close Quest Log.")
+        game.press("left", 2, 20)
+        assert_at(1, "Feed Moomoo at")
+
+        # SELECT still sorts after paging, and B closes
+        game.press("right", 2, 20)
+        game.press("up", 2, 20)
+        game.press("select", 2, 30)
+        assert encode_text("[ID]") in tile_row(game, 0)
+        assert_at(1, "Feed Moomoo at")
+        game.press("b", 2, 60)
+        items = game.read("wMenuItemsList", 16)
+        visible = list(items[1:1 + items[0]])
+        assert STARTMENUITEM_QUESTS in visible

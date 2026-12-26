@@ -141,6 +141,58 @@ def test_merits_menu_unearned(town_state):
         assert STARTMENUITEM_MERITS in visible_entries(game)
 
 
+def assert_merits_position(game, scroll, cursor_y):
+    assert game.read("wMenuScrollPosition")[0] == scroll
+    assert game.read("wMenuCursorY")[0] == cursor_y
+    assert tile_row(game, merit_row(cursor_y - 1))[1] == CHAR_CURSOR
+    selected = scroll + cursor_y - 1
+    desc = "Close Merits." if selected == NUM_MERITS else MERITS[selected]
+    assert encode_text(desc) in tile_row(game, 13)
+    assert_merit_row(game, 0, scroll, earned=False)
+
+
+def test_merits_menu_left_right_pages(town_state):
+    last = NUM_MERITS + 1 - LIST_ROWS  # last scroll position (Cancel at the bottom)
+    with Game() as game:
+        game.load_state(town_state)
+        open_merits(game)
+
+        # Right: a page down at a time, the cursor keeping its row
+        game.press("down", 2, 20)
+        assert_merits_position(game, 0, 2)
+        game.press("right", 2, 20)
+        assert_merits_position(game, LIST_ROWS, 2)
+        game.press("left", 2, 20)
+        assert_merits_position(game, 0, 2)
+        game.press("up", 2, 20)
+
+        scroll = 0
+        while scroll < last:
+            scroll = min(scroll + LIST_ROWS, last)
+            game.press("right", 2, 20)
+            assert_merits_position(game, scroll, 1)
+        # on the last page: to the bottom row (Cancel), then wrap to the top
+        game.press("right", 2, 20)
+        assert_merits_position(game, last, LIST_ROWS)
+        game.press("right", 2, 20)
+        assert_merits_position(game, 0, 1)
+
+        # Left on the top row of the first page wraps to Cancel
+        game.press("left", 2, 20)
+        assert_merits_position(game, last, LIST_ROWS)
+        while scroll > 0:
+            scroll = max(scroll - LIST_ROWS, 0)
+            game.press("left", 2, 20)
+            assert_merits_position(game, scroll, LIST_ROWS)
+        # on the first page: to the top row
+        game.press("left", 2, 20)
+        assert_merits_position(game, 0, 1)
+
+        # still closes normally
+        game.press("b", 2, 60)
+        assert STARTMENUITEM_MERITS in visible_entries(game)
+
+
 def test_merits_menu_first_earned(town_state):
     with Game() as game:
         game.load_state(town_state)

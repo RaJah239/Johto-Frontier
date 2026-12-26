@@ -25,11 +25,12 @@ QuestsMenu::
 	and a
 	jr z, .empty_loop
 
+	; once only: it resets wMenuCursorPosition, which paging sets
+	ld hl, QuestsMenuHeader
+	call CopyMenuHeader
 .menu_loop
 	call Quests_DrawTopBar
 	call WaitBGMap2
-	ld hl, QuestsMenuHeader
-	call CopyMenuHeader
 	call ScrollingMenu
 	ld a, [wMenuJoypad]
 	cp B_BUTTON
@@ -37,7 +38,11 @@ QuestsMenu::
 	cp START
 	jr z, .exit
 	cp SELECT
-	jr nz, .menu_loop
+	jr z, .sort
+	call Quests_PageList
+	jr .menu_loop
+
+.sort
 
 	; Cycle sort mode: Active First -> ID Order -> Cleared First
 	call PlayClickSFX
@@ -79,13 +84,80 @@ QuestsMenuHeader:
 	db 1 ; default option
 
 .MenuData:
-	db SCROLLINGMENU_ENABLE_SELECT | SCROLLINGMENU_ENABLE_START | SCROLLINGMENU_ENABLE_FUNCTION3 | SCROLLINGMENU_DISPLAY_ARROWS
+	db SCROLLINGMENU_ENABLE_SELECT | SCROLLINGMENU_ENABLE_START | SCROLLINGMENU_ENABLE_FUNCTION3 | SCROLLINGMENU_DISPLAY_ARROWS | SCROLLINGMENU_ENABLE_LEFT | SCROLLINGMENU_ENABLE_RIGHT
 	db 5, 10 ; rows, columns (Function2 receives de at col 12; de - SCREEN_WIDTH = row above)
 	db SCROLLINGMENU_ITEMS_NORMAL
 	dbw 0, wQuestsListCount
 	dba Quests_PlaceName
 	dba Quests_PlaceClearBadge
 	dba Quests_UpdateDescription
+
+Quests_PageList::
+; After ScrollingMenu hands back a = D_LEFT/D_RIGHT (anything else is ignored):
+; scroll the list up/down a page. On the first/last page, move the cursor to
+; the top/bottom row instead; from there, wrap to the other end.
+; Sets wMenuCursorPosition for the next ScrollingMenu call. Shared with Merits.
+	ld b, a
+	; c = last scroll position = max(0, size + 1 (cancel row) - rows)
+	ld a, [wMenuData_ScrollingMenuHeight]
+	ld e, a
+	ld a, [wScrollingMenuListSize]
+	inc a
+	sub e
+	jr nc, .got_last
+	xor a
+.got_last
+	ld c, a
+	ld hl, wMenuScrollPosition
+	ld a, b
+	cp D_LEFT
+	jr z, .left
+	cp D_RIGHT
+	ret nz
+
+	ld a, [hl]
+	cp c
+	jr nc, .last_page
+	add e
+	cp c
+	jr c, .store
+	ld a, c
+	jr .store
+
+.last_page
+	ld a, [w2DMenuNumRows]
+	ld d, a
+	ld a, [wMenuCursorY]
+	cp d
+	ld a, d
+	jr c, .store_cursor
+	xor a
+	ld [hl], a ; wrap to the top
+	inc a
+	jr .store_cursor
+
+.left
+	ld a, [hl]
+	and a
+	jr z, .first_page
+	sub e
+	jr nc, .store
+	xor a
+.store
+	ld [hl], a
+	ld a, [wMenuCursorY]
+	jr .store_cursor
+
+.first_page
+	ld a, [wMenuCursorY]
+	cp 2
+	ld a, 1
+	jr nc, .store_cursor
+	ld [hl], c ; wrap to the bottom
+	ld a, [w2DMenuNumRows]
+.store_cursor
+	ld [wMenuCursorPosition], a
+	ret
 
 Quests_InitScreen:
 	call ClearBGPalettes
