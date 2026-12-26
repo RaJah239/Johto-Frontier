@@ -219,6 +219,7 @@ DEF MSIM_CH_P_BEST EQU 3
 DEF MSIM_SWIPE_E  EQU 4 ; the enemy's strongest move is False Swipe
 DEF MSIM_SWIPE_P  EQU 5
 DEF MSIM_SWIPE_T1 EQU 6 ; AI_SimMoveChoice's forced first-turn attack is False Swipe
+DEF MSIM_T1_SPECIAL_F EQU 7 ; and it's special (the player's Mirror Coat, not Counter)
 ; wMSimFreeEnemy / wMSimFreePlayer: a side locked into a move by a Choice item: its
 ; strongest hit (a word) and that hit's contact hits without the item and lock,
 ; for when Knock Off takes the item
@@ -2252,11 +2253,17 @@ MSim_EnemyMoveDamage:
 .t1_no_recoil
 	ld hl, wMSimChoice
 	res MSIM_SWIPE_T1, [hl]
+	res MSIM_T1_SPECIAL_F, [hl]
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_FALSE_SWIPE
 	jr nz, .t1_no_swipe
 	set MSIM_SWIPE_T1, [hl]
 .t1_no_swipe
+	ld a, [wEnemyMoveStruct + MOVE_TYPE]
+	cp SPECIAL
+	jr c, .t1_physical
+	set MSIM_T1_SPECIAL_F, [hl]
+.t1_physical
 	; a recharge move: the enemy loses its second turn
 	ld a, [wEnemyMonSpecies]
 	ld e, a

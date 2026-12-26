@@ -1212,6 +1212,34 @@ def test_the_players_action_this_turn_never_changes_the_ais_choice(lab, fight):
         assert decision() == before, (action, slot)
 
 
+# What the battle menu leaves in RAM while the AI thinks behind it (core.asm: AI_Think with the menu open), or from the
+# last turn's choice: none of it may change the decision. (wCurMoveNum only counts when the player is locked into a
+# move, Encore or a rampage: not here. The last move it used, wLastPlayerMove and the Counter one, is fair game.)
+MENU_LEFTOVERS = [("wCurPlayerMove", "move"), ("wCurMoveNum", range(4)), ("wBattlePlayerAction", range(3)),
+                  ("wBattleMenuCursorPosition", range(1, 5)), ("wMenuCursorY", range(1, 5)), ("wCurItem", (0, 1, 0x20)),
+                  ("wMenuSelection", (0, 1, 0xff)), ("hJoyPressed", (0, 1, 0x80)), ("hJoyDown", (0, 1, 0x80)),
+                  ("hJoypadDown", (0, 1, 0x80))]
+
+
+@pytest.mark.parametrize("fight", FIGHTS)
+def test_menu_leftovers_never_change_the_ais_choice(lab, fight):
+    lab.silence()
+    game = lab.game
+    player, enemy = FIGHTS[fight]
+    player = player + [mon("SNORLAX", "TACKLE")]
+    rolls = game.symbol("hRandomState")[1]
+    seen = set()
+    for name, values in MENU_LEFTOVERS:
+        if values == "move":
+            values = [0] + [MOVES[m] for m in player[0].moves]
+        for value in values:
+            lab.setup(player, enemy, wEnemyTurnsTaken=3, wPlayerTurnsTaken=3)
+            game.write_raw(name, bytes([value & 0xff]))
+            choice, _ = lab.think()
+            seen.add((choice, bytes(game.gb.memory[rolls:rolls + 4])))
+    assert len(seen) == 1, seen
+
+
 # (what, the player's team, the enemy's, the field, the moves that are right)
 RAIN = {"wBattleWeather": battle_const("WEATHER_RAIN"), "wWeatherCount": 4}
 STRONG = dict(evs=dict(Attack=252))
@@ -1274,6 +1302,11 @@ SCENARIOS = [
      [mon("SNORLAX", "COUNTER", "TACKLE")], {}, "TACKLE"),
     ("a likely win over a sure loss", [mon("MILOTIC", "ICE_BEAM", hp=0.5)], [mon("GARCHOMP", "STONE_EDGE", "TACKLE")], {}, "STONE_EDGE"),
     ("a sure win over a likely one", [mon("MILOTIC", "ICE_BEAM", hp=0.3)], [mon("GARCHOMP", "STONE_EDGE", "TACKLE")], {}, "TACKLE"),
+    # the player's Counter / Mirror Coat on the turn it's deciding (F89): twice its hit back would knock it out
+    ("no physical hit into a lethal Counter", [mon("SNORLAX", "COUNTER", "TACKLE")],
+     [mon("SALAMENCE", "EARTHQUAKE", "FLAMETHROWER", hp=0.3)], {}, "FLAMETHROWER"),
+    ("no special hit into a lethal Mirror Coat", [mon("SNORLAX", "MIRROR_COAT", "TACKLE")],
+     [mon("ALAKAZAM", "PSYCHIC_M", "DRAIN_PUNCH", hp=0.4)], {}, "DRAIN_PUNCH"),
     ("the stronger move first in Trick Room", [mon("JOLTEON", "THUNDERBOLT", hp=0.25)], [mon("SNORLAX", "QUICK_ATTACK", "BODY_SLAM", "EARTHQUAKE")],
      {"wTrickRoomCount": 255}, "EARTHQUAKE"),
 ]

@@ -72,8 +72,13 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       (`test_simulated_counter_hits_back_what_it_took`, a Focus Sash too); Explosion's trade not yet compared. The
       player's Counter / Mirror Coat aren't played out: decided (2026-12-26) to model them: done, F87. Explosion's trade matches the engine (`test_simulated_explosion_trades_as_the_engines`). Step 2 done; next: step 3.
    3. No input reading: the same battle state with different player menu choices must give the same AI decision.
+      Done: `test_the_players_action_this_turn_never_changes_the_ais_choice` (the choice made after it thinks) and
+      `test_menu_leftovers_never_change_the_ais_choice` (what the menu and the last turn's choice leave in RAM while it
+      thinks: cursors, joypad, the last chosen move / action / item). No leak found.
    4. Decision scenarios: positions with a clear best action (a KO, a safe switch-in, a safe set-up turn, a coming
-      revenge kill); each test asserts the AI's pick.
+      revenge kill); each test asserts the AI's pick. `SCENARIOS` (`test_ai_makes_the_clearly_right_choice`): 38
+      before, +2 for the player's Counter / Mirror Coat, which found F89. Still to add: a revenge kill (the switch-in
+      after a faint).
    5. Strength by self-play: the AI against an older build and simple baselines (random, greedy damage) over many
       seeded battles; win rates show whether a change made it stronger.
 

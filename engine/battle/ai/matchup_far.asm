@@ -428,26 +428,41 @@ MSim_PlayerStatusFind::
 
 MSim_PlayerCounterTurn::
 ; (end of MSim_ChooseActions) The player's mon uses Counter / Mirror Coat this
-; turn instead of its hit when it has the one for the kind of the enemy's
-; strongest move, that's the hit the enemy uses (a plain one, from an awake
-; mon not recharging or healing), its mon isn't immune (Ghost / Dark) and the
+; turn instead of its hit when it has the one for the kind of the enemy's hit:
+; its strongest move or its forced first-turn attack (from an awake mon not
+; recharging or healing), its mon isn't immune (Ghost / Dark) and the
 ; player's mon lives it, and twice that beats its own hit. Its hit is then
 ; filled in when the enemy's lands (MSim_PlayerCounterTakes): it goes last.
 	ld a, [wMSimFlags3]
 	and 1 << MSIM_P_HEALS_F | 1 << MSIM_E_HEALS_F
 	ret nz
+	; c = 1 if the enemy's hit is special
+	ld a, [wMSimT1Kind]
+	and $7f
+	jr z, .not_forced
+	cp MSIM_T1_DAMAGE
+	ret nz ; (a forced status move or heal)
+	ld a, [wMSimChoice]
+	ld c, 0
+	bit MSIM_T1_SPECIAL_F, a
+	jr z, .kind
+	inc c
+	jr .kind
+.not_forced
 	ld a, [wMSimChoice]
 	bit MSIM_CH_E_BEST, a
 	ret z
-	ld a, [wMSimT1Kind]
-	and $7f
-	ret nz
 	ld a, [wMSimFlags]
 	bit MSIM_E_PRIO_THIS_F, a
 	jr z, .not_prio
 	bit MSIM_E_BEST_PRIO_F, a
 	ret z ; (a priority hit that isn't its strongest)
 .not_prio
+	ld a, [wMSimDrainRates]
+	and 1 << MSIM_E_SPECIAL_F
+	ld c, a
+	assert MSIM_E_SPECIAL_F == 0
+.kind
 	ld a, [wMSimHitContact + MSIM_HC_E]
 	and MSIM_HC_MULTI | 1 << MSIM_HC_FANG_F
 	ret nz ; (a multi-hit move, Super Fang: not played out)
@@ -460,8 +475,8 @@ MSim_PlayerCounterTurn::
 	; the move for the enemy's kind of hit, and its type matchup
 	ld a, [wMSimDrainRates]
 	ld b, GHOST
-	bit MSIM_E_SPECIAL_F, a
-	jr z, .physical
+	dec c
+	jr nz, .physical
 	bit MSIM_P_MIRROR_COAT_F, a
 	ret z
 	ld b, DARK
