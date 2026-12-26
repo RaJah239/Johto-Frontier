@@ -17,6 +17,7 @@ MeritTable::
 	merit EVENT_BEAT_CLAIR, MeritDefeatClairName, MeritDefeatClairDesc
 	merit EVENT_BEAT_ELITE_4_WILL, MeritDefeatWillName, MeritDefeatWillDesc
 	merit EVENT_BEAT_ELITE_4_KOGA, MeritDefeatKogaName, MeritDefeatKogaDesc
+	merit EVENT_BEAT_ELITE_4_BRUNO, MeritDefeatBrunoName, MeritDefeatBrunoDesc
 	assert_table_length NUM_MERITS
 
 MeritsList:
@@ -104,3 +105,10 @@ MeritDefeatKogaName:
 MeritDefeatKogaDesc:
 	db "Defeat Koga of the<LF>"
 	db "Elite Four.@"
+
+MeritDefeatBrunoName:
+	db "Defeat Bruno@"
+
+MeritDefeatBrunoDesc:
+	db "Defeat Bruno of<LF>"
+	db "the Elite Four.@"

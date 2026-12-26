@@ -36,6 +36,7 @@ MERITS = [
     "Defeat Clair",
     "Defeat Will",
     "Defeat Koga",
+    "Defeat Bruno",
 ]
 NUM_MERITS = len(MERITS)
 
