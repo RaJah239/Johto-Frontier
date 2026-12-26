@@ -33,7 +33,9 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       Damage done (2026-12-26): `tools/fuzz_ai_damage.py 1500 2` (random species and their abilities, 43 plain
       damaging moves, 13 held items on either side, the 5 weathers): 0 gaps in 1467 cases; with every species (past index 254 too), `fuzz_ai_damage.py 2000 5`: 0 gaps in 2000. Its engine hit loads
       the move struct first, as choosing the move does (CheckTurn's Taunt / Assault Vest checks read it). Left:
-      KOs, move order and end-of-turn HP in whole turns; multi-hit, recoil and other
+      Move order done: `tools/fuzz_ai_order.py 2000 2` (random species and their speed abilities, Choice Scarf,
+      Quick Claw with no roll landing, paralysis, Speed stages, weather, Trick Room): 0 gaps in 2000 (12 exact ties
+      skipped). Left: KOs and end-of-turn HP in whole turns; multi-hit, recoil and other
       move effects.
    3. No input reading: the same battle state with different player menu choices must give the same AI decision.
    4. Decision scenarios: positions with a clear best action (a KO, a safe switch-in, a safe set-up turn, a coming
