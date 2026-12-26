@@ -758,10 +758,11 @@ PLAYER_ENTRY = [(None, s) for s in ENTRY_MONS] + [(a, "MILOTIC") for a in (
     "Sanctuary", "FogOfWar", "Siegebreaker", "Provocateur", "Contrary", "Resilience", "MagicGuard", "Levitate", "Serenity", "Immunity")]
 
 
-@pytest.mark.parametrize("field", ["clear", "rain", "screens", "boosted enemy", *HAZARDS])
+@pytest.mark.parametrize("field", ["clear", "rain", "screens", "boosted enemy", "enemy's Substitute", *HAZARDS])
 def test_the_players_simulated_switch_in_matches_the_engine(lab, field):
     fields = {**ENTRY_FIELDS, **{name: {"wPlayerScreens": f["wEnemyScreens"]} for name, f in HAZARDS.items()},
-              "boosted enemy": {"wEnemyStatLevels": bytes([9, 7, 8, 7, 6, 7, 7])}}[field]
+              "boosted enemy": {"wEnemyStatLevels": bytes([9, 7, 8, 7, 6, 7, 7])},
+              "enemy's Substitute": {"wEnemySubStatus4": bit("SUBSTATUS_SUBSTITUTE"), "wEnemySubstituteHP": 40}}[field]
     out = []
     for ability, species in PLAYER_ENTRY:
         for status in (None, "PAR", "BRN"):  # (and a Choice Scarf)
