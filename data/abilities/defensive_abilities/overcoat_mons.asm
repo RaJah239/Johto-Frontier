@@ -1,4 +1,4 @@
-; List of all Pokemon immune to powder moves and to Sandstorm and Snow damage
+; List of all Pokemon immune to powder moves and to Sandstorm damage (snow does none)
 ; (engine/abilities/overcoat.asm)
 
 OvercoatPokemon:

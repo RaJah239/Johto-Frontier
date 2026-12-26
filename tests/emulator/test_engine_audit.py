@@ -2602,3 +2602,71 @@ def test_harvest(lab, side, case, sun, roll, regrown):
     lab.run("TurnEndAbilities", limit=60000)
     held = lab.game.read_raw(("wBattleMonItem", "wEnemyMonItem")[side])[0]
     assert (held == item_id("GOLD_BERRY")) == regrown
+
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case, moves_last", [("listed", True), ("listed, +2 Speed", True), ("not listed", False),
+                                              ("suppressed", False)])
+def test_stall(lab, side, case, moves_last):
+    """Stall: 'Speed is 0 in battle' (ApplyStatusEffectOnStats, as the mon's stats are worked out; again after a
+    stage change: CalcPlayerStats / CalcEnemyStats): a fast Jolteon moves after a Slowbro; not under Neutralizing
+    Gas."""
+    lab.silence()
+    if case != "not listed":
+        lab.ability("StallPokemon", "JOLTEON")
+    teams = ([mon("JOLTEON", "TACKLE")], [mon("SLOWBRO", "TACKLE")])
+    fields = {"wNeutralizingGas": suppressed(side)} if case == "suppressed" else {}
+    lab.setup(*(teams if side == PLAYER else teams[::-1]), wBattlePlayerAction=0, wCurPlayerMove="TACKLE",
+              wCurEnemyMove="TACKLE", **fields)
+    lab.run("ApplyStatusEffectOnPlayerStats")
+    lab.run("ApplyStatusEffectOnEnemyStats")
+    if case == "listed, +2 Speed":
+        us = ("Player", "Enemy")[side]
+        lab.game.write_raw(f"w{us}StatLevels", bytes([7, 7, 9, 7, 7, 7, 7]))
+        lab.run(f"Calc{us}Stats", turn=side)
+    lab.run("DetermineMoveOrder")
+    jolteon_first = lab.carry() == (side == PLAYER)
+    assert jolteon_first != moves_last
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("weather", ["WEATHER_SANDSTORM"])  # (snow does no damage: HandleWeather)
+@pytest.mark.parametrize("case, hurt", [("listed", False), ("not listed", True), ("suppressed", True)])
+def test_overcoat_takes_no_weather_damage(lab, side, weather, case, hurt):
+    """Overcoat: 'immune to Sandstorm damage' (the foe still takes it); not under Neutralizing Gas."""
+    from battle_lab import battle_const
+    lab.silence()
+    if case != "not listed":
+        lab.ability("OvercoatPokemon", "SNORLAX")
+    teams = ([mon("SNORLAX", "TACKLE")], [mon("MACHAMP", "TACKLE")])
+    fields = {"wNeutralizingGas": suppressed(side)} if case == "suppressed" else {}
+    lab.setup(*(teams if side == PLAYER else teams[::-1]), wBattleWeather=battle_const(weather), wWeatherCount=4,
+              **fields)
+    own, other = ("wBattleMon", "wEnemyMon")[::1 if side == PLAYER else -1]
+    before = lab.word(f"{own}HP"), lab.word(f"{other}HP")
+    lab.run("HandleWeather", limit=100000)
+    assert (lab.word(f"{own}HP") < before[0]) == hurt
+    assert lab.word(f"{other}HP") < before[1]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case, raised", [("snow", True), ("no snow", False), ("suppressed", False),
+                                          ("not listed", False)])
+def test_snow_cloak(lab, side, case, raised):
+    """Snow Cloak: 'the first time they're out in snow, increase evasion by 1 stage' (once: checked again, still
+    +1); not under Neutralizing Gas."""
+    from battle_lab import battle_const
+    lab.silence()
+    if case != "not listed":
+        lab.ability("SnowCloakPokemon", "SNORLAX")
+    teams = ([mon("SNORLAX", "TACKLE")], [mon("MACHAMP", "TACKLE")])
+    fields = {} if case == "no snow" else {"wBattleWeather": battle_const("WEATHER_SNOW"), "wWeatherCount": 4}
+    if case == "suppressed":
+        fields["wNeutralizingGas"] = suppressed(side)
+    lab.setup(*(teams if side == PLAYER else teams[::-1]), **fields)
+    us, them = ("Player", "Enemy")[::1 if side == PLAYER else -1]
+    for _ in range(2):
+        lab.run("SnowCloakCheck", limit=100000)
+        assert stat_levels(lab, us)[6] == 7 + raised
+        assert stat_levels(lab, them)[6] == 7
