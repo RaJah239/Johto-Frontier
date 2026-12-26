@@ -10,6 +10,7 @@
 	const MERIT_DEFEAT_PRYCE
 	const MERIT_DEFEAT_CLAIR
 	const MERIT_DEFEAT_WILL
+	const MERIT_DEFEAT_KOGA
 DEF NUM_MERITS EQU const_value
 	assert NUM_MERITS <= 254, "ScrollingMenu supports at most 254 merits"
 
