@@ -456,7 +456,7 @@ def test_select_reorders_your_side_with_its_marks(menu):
     move_to(menu, 0)
     tap(menu, "select")
     assert menu.read_raw("wFactoryMoveSlot")[0] == 0
-    assert rows(menu)[1][0] == "▶" and rows(menu)[16][1:19].strip() == "Sel:Drop  B:Exit"
+    assert rows(menu)[1][0] == "▶" and hint_codes(menu)[:16] == encode("<se><le><ct>:Drop  B:Exit")
     tap(menu, "right")  # a lifted rental stays on your side
     assert cursor(menu) == 0
     tap(menu, "down")

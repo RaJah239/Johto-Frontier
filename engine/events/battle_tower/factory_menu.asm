@@ -1077,6 +1077,6 @@ FactoryMenu_StartButtonGFX:
 	dw `33333300
 	assert @ - FactoryMenu_StartButtonGFX == FACTORY_START_TILES tiles
 FactoryMenu_PickHint:     db "Swap with?  B:Exit@"
-FactoryMenu_DropHint:     db "Sel:Drop  B:Exit@"
+FactoryMenu_DropHint:     db "<se><le><ct>:Drop  B:Exit@"
 FactoryMenu_NoSwapsText:  db "No swaps left!@"
 FactoryMenu_OnTeamText:   db "Already on team!@"
