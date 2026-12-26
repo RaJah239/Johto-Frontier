@@ -2464,3 +2464,141 @@ def test_life_drain_and_renewal_on_a_ko(lab, side, whose_turn):
     lab.ability("RenewalPokemon", "MILOTIC")
     faint_foe(lab, side, turn, **{f"{us}Status": bytes([1 << 3])})  # poisoned
     assert lab.game.read_raw(f"{us}Status")[0] == 0
+
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case, knocked_out, hurt", [("listed", True, True), ("listed", False, False),
+                                                     ("not listed", True, False), ("suppressed", True, False)])
+def test_aftermath(lab, side, case, knocked_out, hurt):
+    """Aftermath: 'hurt the foe that knocks them out with a move' (1/4 of its max HP, aftermath.asm); not a hit
+    that doesn't knock it out; not under Neutralizing Gas."""
+    lab.silence()
+    if case != "not listed":
+        lab.ability("AftermathPokemon", "SNORLAX")
+    fields = {"wNeutralizingGas": suppressed(1 - side)} if case == "suppressed" else {}
+    if knocked_out:
+        fields[("wEnemyMonHP", "wBattleMonHP")[side]] = (1).to_bytes(2, "big")
+    dealt, lost = hit_can_miss(lab, mon("MACHAMP", "TACKLE"), mon("SNORLAX"), side, 0, no_variation=True, **fields)
+    assert dealt > 0
+    assert lost == (lab.word(("wBattleMonMaxHP", "wEnemyMonMaxHP")[side]) // 4 if hurt else 0)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move, case, paid", [("TACKLE", "listed", 2), ("TACKLE", "not listed", 1),
+                                              ("TACKLE", "suppressed", 1), ("SWORDS_DANCE", "listed", 1)])
+def test_pressure(lab, side, move, case, paid):
+    """Pressure: 'moves used on them lose one more PP' (not a move on the user itself: Swords Dance); not under
+    Neutralizing Gas."""
+    lab.silence()
+    if case != "not listed":
+        lab.ability("PressurePokemon", "SNORLAX")
+    attacker, defender = mon("MACHAMP", move), mon("SNORLAX", "TACKLE")
+    fields = {"wNeutralizingGas": suppressed(1 - side)} if case == "suppressed" else {}
+    lab.setup(*(([attacker], [defender]) if side == PLAYER else ([defender], [attacker])),
+              **{**fields, ("wCurPlayerMove", "wCurEnemyMove")[side]: attacker.moves[0]})
+    lab.patch("BattleRandom", bytes((0x3E, 0, 0xC9)))
+    lab.patch("BattleCommand_DamageVariation", b"\xc9")
+    pp = ("wBattleMonPP", "wEnemyMonPP")[side]
+    before = lab.game.read_raw(pp)[0] & 0x3F
+    lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
+    assert before - (lab.game.read_raw(pp)[0] & 0x3F) == paid
+
+
+def staged_hit(lab, attacker, defender, side, owner, stat, **fields):
+    """HP the defender loses to the attacker's first move (no miss, crit or variation) with owner's ("attacker" or
+    "target") stat (0 Attack, 1 Defense) at +6: the stage and the stage-applied stat (4x, up to 999)."""
+    teams = ([attacker], [defender]) if side == PLAYER else ([defender], [attacker])
+    foe, name = ("wEnemyMon", "wCurPlayerMove") if side == PLAYER else ("wBattleMon", "wCurEnemyMove")
+    lab.setup(*teams, **{**fields, name: attacker.moves[0]})
+    lab.patch("BattleRandom", bytes((0x3E, HIGHEST_ROLL, 0xC9)))
+    at = lab.game.symbol("wCriticalHit")[1]
+    lab.patch("_BattleCommand_Critical", bytes((0x3E, 0, 0xEA, at & 0xFF, at >> 8, 0xC9)))
+    owner_side = side if owner == "attacker" else 1 - side
+    who, mon_ = (("Player", "wBattleMon"), ("Enemy", "wEnemyMon"))[owner_side]
+    levels = bytearray([7] * 7)
+    levels[stat] = 13
+    lab.game.write_raw(f"w{who}StatLevels", bytes(levels))
+    plain = lab.game.read_raw(f"w{who}{('Attack', 'Defense')[stat]}", 2)
+    lab.game.write_raw(f"{mon_}{('Attack', 'Defense')[stat]}", min(999, 4 * int.from_bytes(plain, "big")).to_bytes(2, "big"))
+    substatus4 = ("wPlayerSubStatus4", "wEnemySubStatus4")[side]
+    lab.game.write_raw(substatus4, bytes([lab.game.read_raw(substatus4)[0] | bit("SUBSTATUS_X_ACCURACY")]))
+    before = lab.word(f"{foe}HP")
+    lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
+    return before - lab.word(f"{foe}HP")
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("holder", ["target", "attacker"])
+@pytest.mark.parametrize("case", ["listed", "not listed", "suppressed"])
+def test_unaware(lab, side, holder, case):
+    """Unaware: 'ignore the other Pokemon's stat stages when attacking or being attacked': the attacker's +6 Attack
+    (an Unaware target) or the target's +6 Defense (an Unaware attacker) changes nothing; not under Neutralizing
+    Gas."""
+    lab.silence()
+    attacker, defender = mon("MACHAMP", "TACKLE"), mon("SNORLAX", "TACKLE")
+    base = side_hit(lab, attacker, defender, side)
+    if case != "not listed":
+        lab.ability("UnawarePokemon", "SNORLAX" if holder == "target" else "MACHAMP")
+    holder_side = 1 - side if holder == "target" else side
+    gas = {"wNeutralizingGas": suppressed(holder_side)} if case == "suppressed" else {}
+    # the other mon's stage: the attacker's Attack against an Unaware target, the target's Defense for an Unaware one
+    got = staged_hit(lab, attacker, defender, side, "attacker" if holder == "target" else "target",
+                     0 if holder == "target" else 1, **gas)
+    assert (got == base) == (case == "listed"), (base, got)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case, rampage", [("listed", False), ("not listed", True), ("suppressed", True)])
+def test_feral_mind(lab, side, case, rampage):
+    """Feral Mind: 'can freely use rampage moves' (Outrage doesn't lock it in); not under Neutralizing Gas."""
+    lab.silence()
+    if case != "not listed":
+        lab.ability("FeralMindPokemon", "DRAGONITE")
+    fields = {"wNeutralizingGas": suppressed(side)} if case == "suppressed" else {}
+    dealt, _ = hit_can_miss(lab, mon("DRAGONITE", "OUTRAGE"), mon("SNORLAX"), side, 0, no_variation=True, **fields)
+    assert dealt > 0
+    own = ("wPlayerSubStatus3", "wEnemySubStatus3")[side]
+    assert bool(lab.game.read_raw(own)[0] & bit("SUBSTATUS_RAMPAGE")) == rampage
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("label, attacker, move, other", [("KindlePokemon", "CHARIZARD", "FLAMETHROWER", "FIRE_BLAST"),
+                                                          ("SureShockPokemon", "RAICHU", "THUNDERBOLT", "THUNDERPUNCH")])
+@pytest.mark.parametrize("case, statused", [("listed", True), ("not listed", False), ("other move", False),
+                                            ("suppressed", False)])
+def test_sure_status_abilities(lab, side, label, attacker, move, other, case, statused):
+    """Kindle / Sure Shock: '100% burn with flamethrower' / '100% paralysis with thunderbolt' (a roll that misses
+    the 10% chance); not their other moves, not under Neutralizing Gas."""
+    lab.silence()
+    if case != "not listed":
+        lab.ability(label, attacker)
+    fields = {"wNeutralizingGas": suppressed(side)} if case == "suppressed" else {}
+    used = other if case == "other move" else move
+    dealt, _ = hit_can_miss(lab, mon(attacker, used), mon("SNORLAX"), side, 0x80, no_variation=True, **fields)
+    assert dealt > 0
+    assert bool(lab.game.read_raw(("wEnemyMonStatus", "wBattleMonStatus")[side])[0]) == statused
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case, sun, roll, regrown", [
+    ("listed", False, 0x10, True), ("listed", False, 0xF0, False), ("listed", True, 0xF0, True),
+    ("not listed", True, 0x10, False), ("suppressed", True, 0x10, False)])
+def test_harvest(lab, side, case, sun, roll, regrown):
+    """Harvest: 'may regrow the Berry they used at the end of each turn' (50%, always in the sun); not under
+    Neutralizing Gas."""
+    from battle_lab import battle_const, item_id
+    lab.silence()
+    if case != "not listed":
+        lab.ability("HarvestPokemon", "EXEGGUTOR")
+    teams = ([mon("EXEGGUTOR", "TACKLE")], [mon("SNORLAX", "TACKLE")])
+    fields = {"wBattleWeather": battle_const("WEATHER_SUN"), "wWeatherCount": 5} if sun else {}
+    if case == "suppressed":
+        fields["wNeutralizingGas"] = suppressed(side)
+    berries = [0, 0]
+    berries[side] = item_id("GOLD_BERRY")
+    lab.setup(*(teams if side == PLAYER else teams[::-1]), wHarvestBerries=bytes(berries), **fields)
+    lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
+    lab.run("TurnEndAbilities", limit=60000)
+    held = lab.game.read_raw(("wBattleMonItem", "wEnemyMonItem")[side])[0]
+    assert (held == item_id("GOLD_BERRY")) == regrown
