@@ -1976,11 +1976,14 @@ BattleCommand_CheckFaint:
 	cp HELD_LIFE_ORB
 	pop hl
 	jr nz, .noLifeOrb
-	; Magic Guard: no indirect damage
+	; Magic Guard: no indirect damage; Ultimate: no Life Orb cost (N16)
 	push hl
 	call GetCurrentMon
+	call IsUltimateSpecies
+	jr c, .life_orb_guarded
 	ld hl, MagicGuardPokemon
 	call IsInAbilityList
+.life_orb_guarded
 	pop hl
 	jr c, .noLifeOrb
 	farcall GetTenthMaxHP
@@ -5986,7 +5989,7 @@ BattleCommand_Recoil:
 	ret nc ; Rock Head blocked recoil
 
 .finish_rock_head
-	; Magic Guard: no recoil (but Struggle's)
+	; Magic Guard and Ultimate (N16): no recoil (but Struggle's)
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
 	cpmove STRUGGLE
@@ -5995,8 +5998,11 @@ BattleCommand_Recoil:
 	push de
 	push hl
 	call GetCurrentMon
+	call IsUltimateSpecies
+	jr c, .recoil_guarded
 	ld hl, MagicGuardPokemon
 	call IsInAbilityList
+.recoil_guarded
 	pop hl
 	pop de
 	pop bc

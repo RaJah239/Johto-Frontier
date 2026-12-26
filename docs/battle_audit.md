@@ -202,6 +202,19 @@ boost; the strongest move is picked by damage alone.
 
 ## Needs decision
 
+Decided by the user, 2026-12-26 (the engine ones are done in `docs/engine_audit.md`, the AI ones after it):
+
+- D1: change: a mon doesn't always have to stay in for one turn after it switched in (AI; after the engine audit).
+- D2, D3, D4, D5, D8: keep.
+- D6: change: Rapid Spin clears the hazards on the user's side only.
+- D7: change: a Steel / Poison mon (either type order) absorbs Toxic Spikes.
+- D9: change: Unburden doubles Speed, as Agility does (+2 stages).
+- D10: change: fleeing compares the Speeds as the battle has them (stages such as Agility's, weather speed abilities and the other Speed changes), not the plain stats.
+- D11: change: Transform fails against a Substitute; the AI knows it.
+- D12: bug: Mist always stops Intimidate and Sticky Web.
+
+As they were:
+
 - D1: a mon always stays in for one turn after it switched in.
 - D2: other trainers stop after 5 voluntary switches (`AI_NONBOSS_SWITCH_CAP`).
 - D3: 10% of the time the AI stays in anyway.
@@ -226,6 +239,7 @@ Implementation, AI copies and state per rule. Rules are added as their area is w
 | Swift Swim, Chlorophyll, Sand Rush, Slush Rush double Speed | `GetBattleSpeeds` (`move_order.asm`) | the same routine: `DoesAIOutSpeedPlayer`, `AI_WeatherMoveHelps`, the simulation's Speed changes | match for order, Trick Room and Info tab; the simulation's own Speed changes are untested |
 | A status move's failure: type, powder on Grass, status already there, Safeguard, Substitute, Mist, lowest stat, Taunt | the move's effect commands | `AI_StatusMoveFails`: `AI_Basic`, `AI_DismissImmuneMoves`, `MSim_T1Inflict` | match: 21 moves x 9 targets x 13 field states |
 | Abilities that stop one: Serenity, Leaf Guard, Overcoat, Magic Bounce, Oblivious, Resilience, Ultimate, Contrary, Grounded, Immunity, Flame Ward, Levitate, with Neutralizing Gas and Mold Breaker; Infiltrator | the same | the same | match |
+| Ultimate: no recoil from recoil moves (Struggle's still), no Life Orb cost, its own Toxic / Flame Orb doesn't status it (`docs/engine_audit.md` N16) | `BattleCommand_Recoil`, `BattleCommand_CheckFaint`, `HandleFlameOrb`, `HandleToxicOrb` | `MSim_MoveRecoil`, `MSim_*LifeOrb`, `MSim_TurnEndOrbs`, `AI_Smart_RecoilHit` | match (recoil, Life Orb, Orbs at the end of a turn); the recoil penalty untested |
 | The player's status moves on the enemy's mon | as above | `MSim_PlayerStatusFind` | match for sleep, paralysis, burn and Toxic; the rest not modelled |
 | Burn and paralysis on the stats (Guts, Resilience) | `ApplyBrnEffectOnAttack`, `ApplyPrzEffectOnSpeed` | the same routines | match |
 | Stat drops from hits (Icy Wind...) | `BattleCommand_StatDown` | `AI_StatDropFails` | match |

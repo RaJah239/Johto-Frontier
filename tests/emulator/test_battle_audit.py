@@ -1242,3 +1242,26 @@ def test_a_passed_substitute_takes_the_hit_as_the_mon_comes_in(lab):
         return lab.word("wEnemyMonHP") - lab.word("wMSimEnemyHP")
     assert lost(False) > 0
     assert lost(True) == 0
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("species, ultimate", [("MEWTWO", True), ("ALAKAZAM", False)])
+@pytest.mark.parametrize("routine", ["LifeOrb", "MoveRecoil"])
+def test_simulated_ultimate_takes_no_recoil_or_life_orb_cost(lab, side, species, ultimate, routine):
+    """N16 (docs/engine_audit.md), the AI's copy: MSim_*LifeOrb and MSim_*MoveRecoil leave an Ultimate mon's HP alone,
+    as BattleCommand_CheckFaint and BattleCommand_Recoil do."""
+    lab.silence()
+    who, other = mon(species, "DOUBLE_EDGE", item="LIFE_ORB"), mon("SNORLAX")
+    lab.setup(*(([who], [other]) if side == PLAYER else ([other], [who])))
+    lab.game.write_raw("wMSimT1Kind", b"\0")
+    lab.game.write_raw("wMSimInflict", b"\0")
+    lab.run("MSim_SetupActive")
+    lab.run("MSim_SetupSides")
+    prefix = ("Player", "Enemy")[side]
+    if routine == "MoveRecoil":
+        lab.game.write_raw("wMSimRecoil", bytes([1 << (1 if side == PLAYER else 0)]))  # MSIM_P / MSIM_E_RECOIL_F
+        lab.game.write_raw("wMSimRecharge", b"\0")
+        lab.game.write_raw("wMSimFlags", b"\0")
+    before = lab.word(f"wMSim{prefix}HP")
+    lab.run(f"MSim_{prefix}{routine}", bc=60)
+    assert (lab.word(f"wMSim{prefix}HP") < before) == (not ultimate)

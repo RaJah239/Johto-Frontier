@@ -6,9 +6,11 @@
 ; included (wNeutralizingGas: NeutralizingGasBits). Nothing suppresses
 ; Ultimate, and two Ultimate mons each keep their immunities.
 ;
-; The foe can't touch an Ultimate mon with any of these (what it does to
-; itself still works: Rest, Outrage's confusion, Close Combat's drops, a
-; Toxic / Flame Orb, recoil, Life Orb, its own Perish Song and Haze...):
+; It takes no recoil from recoil moves (Struggle's still hurts), no Life Orb
+; cost, and its own Toxic / Flame Orb doesn't status it (docs/engine_audit.md
+; N16). What else it does to itself still works: Rest, Outrage's confusion,
+; Close Combat's drops, Jump Kick's crash, its own Perish Song and Haze...
+; The foe can't touch an Ultimate mon with any of these:
 ; - status, confusion, flinching, infatuation and stat drops, from status
 ;   moves (UltimateMoveCheck) and from damaging moves' side effects
 ;   (UltimateStatusSecondary, BattleCommand_StatDown / ConfuseTarget /

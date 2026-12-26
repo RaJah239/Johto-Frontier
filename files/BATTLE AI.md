@@ -23,7 +23,7 @@ How opposing trainers decide what to do each turn: which move to use, when to sw
 - <a id="ultimate"></a>**Ultimate** (Mewtwo only) is always taken into account, from the start of the battle, for its own Mewtwo and for yours:
   - **Suppression:** Ultimate switches off the other Pokémon's ability like Neutralizing Gas does, and it also beats Neutralizing Gas and Mold Breaker. Two Ultimate Pokémon cancel each other's suppression out, but each keeps its own immunities.
   - **What fails against it:** any status or confusion, flinching, infatuation, Swagger (with no Attack raise), stat drops, Roar and Whirlwind, Counter and Mirror Coat, a Ghost type's Curse, Leech Seed, Disable, Encore, Taunt, Mean Look and Spider Web, Spite, Pain Split, Transform, Trick, Destiny Bond, Seismic Toss and Super Fang (and any fixed damage), and Explosion and Self-Destruct (the user doesn't faint). The opponent's Perish Song and Haze don't touch it.
-  - **What still works:** damaging moves still hit, but their side effects never land (no status, flinch, stat drop or trapping). Knock Off and Thief / Bug Bite can't take its item (and Knock Off gets no damage boost). Entry hazards and sandstorm don't hurt it.
+  - **What still works:** damaging moves still hit, but their side effects never land (no status, flinch, stat drop or trapping). Knock Off and Thief / Bug Bite can't take its item (and Knock Off gets no damage boost). Entry hazards and sandstorm don't hurt it. It takes no recoil from recoil moves (Struggle's still hurts), no Life Orb cost, and its own Toxic Orb or Flame Orb doesn't status it; its own Rest works.
   - **Against your Mewtwo:** the AI never uses a move Ultimate blocks while another move would work (see [Moves that can't hit you](#moves-that-cant-hit-you)). Wild Pokémon skip them the same way. Its attacks' side effects get no tie-break value, its fixed-damage moves count as 0 damage, and it doesn't count trap, poison or sandstorm chip on your Mewtwo. Haze is only used to clear its own lowered stats, and it never uses Perish Song or Destiny Bond against it. Your Mewtwo isn't counted as a hazard victim, so hazards are worth less against a team with it.
   - **With its own Mewtwo:** it knows your status moves, Roar, Whirlwind, Haze, fixed damage, Leech Seed, Explosion, trapping, Perish Song and Destiny Bond can't touch it. So it sets up freely, stays in longer, and picks Mewtwo as a safe switch-in against them (the 1-on-1 plays out your status moves as failing). It ignores hazards and sandstorm coming in, and it attacks into Counter, Mirror Coat and Destiny Bond.
 
@@ -71,7 +71,7 @@ If it's Encored, it sticks with the move it's locked into.
 
 **Knock-out bonus:** a move that would knock you out (strongest roll) gets a bonus. The bonus depends on the move:
 - **biggest:** a 100% accurate move (counting Keen Eye's 1.3x accuracy, unless your Neutralizing Gas switches it off)
-- **smaller:** a recoil move (no recoil penalty with Rock Head or Magic Guard)
+- **smaller:** a recoil move (no recoil penalty with Rock Head, Magic Guard or Ultimate)
 - **smaller still:** a less accurate move
 - **smallest:** Explosion, or any attack when it's at 1/4 HP or less and has a healing move (so it still considers healing)
 
@@ -288,9 +288,9 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 - **Multi-hit moves:** its own 2-5 hit moves (Rock Blast, Fury Strikes) count as 2 hits, yours as 3; two-hit moves (Iron Dukes, Twineedle) as 2 for both.
 - **Trapping moves** (Wrap, Fire Spin, Whirlpool, Sand Tomb): the trapped Pokémon loses 1/8 of its max HP at the end of each turn, for 2 turns when it traps you (the shortest trap) and 5 when you trap it (the longest; Grip Claw 7). Not through a Substitute or with Magic Guard. Traps already in place count too.
 - **Substitutes** already up, on either side, take hits until those add up to their HP (at most 3; not against Infiltrator).
-- **Life Orb** costs its holder 1/10 of its max HP after each hit it deals (not with Magic Guard), which can knock it out. Its 1.3x boost is in the damage already.
-- **Toxic Orb and Flame Orb:** at the end of a turn, a holder with no status gets bad poison or a burn (not Poison or Steel types or Immunity for the Toxic Orb, not Fire types for the Flame Orb, not Serenity or Leaf Guard in the sun). The poison or burn damage follows; Poison Heal heals instead. A burn halves a physical attacker's hits (not with Resilience), and **Guts** makes them 1.5x with either Orb.
-- **Recoil moves** (Double-Edge, Flare Blitz, Wild Charge, Wood Hammer...) cost their user 1/3 of the damage they deal, which can knock it out (not with Rock Head or Magic Guard; Struggle's recoil hurts a Magic Guard Pokémon too).
+- **Life Orb** costs its holder 1/10 of its max HP after each hit it deals (not with Magic Guard or Ultimate), which can knock it out. Its 1.3x boost is in the damage already.
+- **Toxic Orb and Flame Orb:** at the end of a turn, a holder with no status gets bad poison or a burn (not Poison or Steel types or Immunity for the Toxic Orb, not Fire types for the Flame Orb, not Serenity, Leaf Guard in the sun or Ultimate). The poison or burn damage follows; Poison Heal heals instead. A burn halves a physical attacker's hits (not with Resilience), and **Guts** makes them 1.5x with either Orb.
+- **Recoil moves** (Double-Edge, Flare Blitz, Wild Charge, Wood Hammer...) cost their user 1/3 of the damage they deal, which can knock it out (not with Rock Head, Magic Guard or Ultimate; Struggle's recoil hurts a Magic Guard or Ultimate Pokémon too).
 - **Aegislash** leaves Defense Mode with its first attack: its Defense and Sp. Def drop by 2, so hits on it get stronger for the rest of the fight.
 - **Sleep:** a sleeping Pokémon skips its turns until it wakes, using the real sleep counter.
 - **Infatuation** (Attract, Allure): an infatuated Pokémon's hits count for half, since it only attacks half the time.

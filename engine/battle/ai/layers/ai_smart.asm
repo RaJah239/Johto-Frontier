@@ -588,8 +588,11 @@ AI_Smart_CloseCombat:
 	ret
 
 AI_Smart_RecoilHit:
-; At half HP or less, discourage recoil unless Rock Head or Magic Guard prevents it.
+; At half HP or less, discourage recoil unless Rock Head, Magic Guard or Ultimate prevents it.
 	call AICheckEnemyHalfHP
+	ret c
+	ld a, [wEnemyMonSpecies]
+	call IsUltimateSpecies
 	ret c
 	push hl
 	ld a, [wEnemyMonSpecies]

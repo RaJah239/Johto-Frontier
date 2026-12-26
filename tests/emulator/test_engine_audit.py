@@ -1935,3 +1935,41 @@ def test_quick_draw_in_trick_room(lab, side, roll, first):
     lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
     lab.run("DetermineMoveOrder", limit=60000)
     assert lab.carry() == (first if side == PLAYER else not first)
+
+
+# Ultimate (Mewtwo), N16: it takes no Life Orb cost and no recoil from recoil moves, its own Toxic / Flame Orb
+# doesn't status it, and it can Rest.
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("species, ultimate", [("MEWTWO", True), ("ALAKAZAM", False)])
+@pytest.mark.parametrize("case, move, item", [("Life Orb", "PSYCHIC_M", "LIFE_ORB"), ("recoil move", "DOUBLE_EDGE", None)])
+def test_ultimate_takes_no_recoil_or_life_orb_cost(lab, side, species, ultimate, case, move, item):
+    lab.silence()
+    name = ("wBattleMon", "wEnemyMon")[side]
+    hit(lab, mon(species, move, item=item, hp=0.8), mon("SNORLAX", "TACKLE"), side, HIGHEST_ROLL, 0)
+    after, full = lab.word(f"{name}HP"), lab.word(f"{name}MaxHP")
+    assert (after < int(full * 0.8) - 1) == (not ultimate), (after, full)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("species, ultimate", [("MEWTWO", True), ("SNORLAX", False)])
+@pytest.mark.parametrize("item, routine", [("FLAME_ORB", "HandleFlameOrb"), ("TOXIC_ORB", "HandleToxicOrb")])
+def test_ultimate_isnt_statused_by_its_own_orb(lab, side, species, ultimate, item, routine):
+    lab.silence()
+    holder, other = mon(species, "TACKLE", item=item), mon("MACHAMP", "TACKLE")
+    lab.setup(*(([holder], [other]) if side == PLAYER else ([other], [holder])))
+    lab.run(routine, limit=60000)
+    status = lab.game.read_raw(("wBattleMonStatus", "wEnemyMonStatus")[side])[0]
+    assert (status != 0) == (not ultimate), status
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_ultimate_can_rest(lab, side):
+    lab.silence()
+    user, other = mon("MEWTWO", "REST", hp=0.5), mon("MACHAMP", "TACKLE")
+    lab.setup(*(([user], [other]) if side == PLAYER else ([other], [user])),
+              **{("wCurPlayerMove", "wCurEnemyMove")[side]: "REST"})
+    lab.run(("DoPlayerTurn", "DoEnemyTurn")[side], limit=200000)
+    name = ("wBattleMon", "wEnemyMon")[side]
+    assert lab.word(f"{name}HP") == lab.word(f"{name}MaxHP")
+    assert lab.game.read_raw(f"{name}Status")[0] & 7  # asleep (SLP_MASK)

@@ -699,6 +699,8 @@ HandleFlameOrb:
 	ret nz
 	call GetOrbTarget
 	ret nc
+	call IsUltimateSpecies ; (N16: an Ultimate mon's own orb doesn't status it)
+	ret c
 	newfarcall UserHasSerenity ; engine/battle/effect_commands.asm
 	ret c
 	newfarcall UserHasLeafGuardInSun ; Leaf Guard: not in the sun
@@ -731,6 +733,8 @@ HandleToxicOrb:
 	ret nz
 	call GetOrbTarget
 	ret nc
+	call IsUltimateSpecies ; (N16)
+	ret c
 	newfarcall UserHasSerenity ; engine/battle/effect_commands.asm
 	ret c
 	newfarcall UserHasImmunity ; engine/abilities/defensive_abilities.asm

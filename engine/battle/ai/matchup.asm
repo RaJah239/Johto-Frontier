@@ -4831,7 +4831,7 @@ MSim_OrbHit:
 MSim_TurnEndOrbs:
 ; End of turn: a Toxic / Flame Orb gives its holder bad poison / a burn if it
 ; has no status (not Poison / Steel types / Immunity for Toxic, Fire types
-; for Flame; not Serenity or Leaf Guard in the sun). Its physical hits then
+; for Flame; not Serenity, Leaf Guard in the sun or Ultimate). Its physical hits then
 ; drop to half from the burn, or get 1.5x with Guts.
 	ld c, 0
 	call .side
@@ -4897,6 +4897,9 @@ MSim_TurnEndOrbs:
 	newfarcall UserHasSerenity
 	ret c
 	newfarcall UserHasLeafGuardInSun
+	ret c
+	call GetCurrentMon
+	call IsUltimateSpecies ; (not an Ultimate mon: N16, HandleFlameOrb)
 	ret c
 	bit MSIM_E_FLAME_ORB_F, b
 	jr nz, .status
@@ -7321,14 +7324,18 @@ MSim_StoreBestRecoil:
 
 MSim_EnemyLifeOrb:
 ; bc = the hit the enemy's mon just dealt (it didn't KO). A Life Orb costs it
-; 1/10 of its max HP (at least 1; nothing with Magic Guard). Carry if that
-; knocks it out. Preserves bc.
+; 1/10 of its max HP (at least 1; nothing with Magic Guard or Ultimate). Carry
+; if that knocks it out. Preserves bc.
 	ld a, [wMSimFlags7]
 	and 1 << MSIM_E_LIFE_ORB_F
 	ret z
 	ld a, [wMSimFlags2]
 	and 1 << MSIM_E_MAGIC_GUARD_F
 	ret nz
+	ld a, [wEnemyMonSpecies]
+	call IsUltimateSpecies
+	ccf
+	ret nc
 	ld hl, wEnemyMonMaxHP
 	ld de, wMSimEnemyHP
 	jr MSim_LifeOrb
@@ -7341,6 +7348,10 @@ MSim_PlayerLifeOrb:
 	ld a, [wMSimFlags2]
 	and 1 << MSIM_P_MAGIC_GUARD_F
 	ret nz
+	ld a, [wBattleMonSpecies]
+	call IsUltimateSpecies
+	ccf
+	ret nc
 	ld hl, wBattleMonMaxHP
 	ld de, wMSimPlayerHP
 	; fallthrough
@@ -7375,8 +7386,8 @@ MSim_LifeOrb:
 
 MSim_EnemyMoveRecoil:
 ; bc = the hit the enemy's mon just dealt (it didn't KO). A recoil move costs
-; it 1/3 of that (at least 1; not with Rock Head or Magic Guard). Carry if that knocks it
-; out. Preserves bc.
+; it 1/3 of that (at least 1; not with Rock Head, Magic Guard or Ultimate). Carry if that
+; knocks it out. Preserves bc.
 	ld a, [wMSimT1Kind]
 	and $7f
 	jr z, .best
@@ -7430,7 +7441,9 @@ MSim_PlayerMoveRecoil:
 
 MSim_MoveRecoil:
 ; a = species, hl = its HP, bc = the hit: 1/3 of it off the HP (at least 1),
-; unless it has Rock Head. Carry if that leaves nothing. Preserves bc.
+; unless it has Rock Head or Ultimate. Carry if that leaves nothing. Preserves bc.
+	call IsUltimateSpecies
+	jr c, MSim_NoRecoil
 	push bc
 	push hl
 	ld hl, RockHeadPokemon_AI

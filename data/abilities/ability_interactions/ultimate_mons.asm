@@ -10,9 +10,9 @@
 ;   the user's own other abilities remain active.
 ; - Entry abilities of the opponent are queued once the Ultimate mon leaves or faints.
 ; - Blocks all status conditions (Burn, Paralysis, Poison/Toxic, Sleep, Frostbite),
-;   including secondary effects, Flame/Toxic Orb, and the user's own Rest.
-; - Blocks confusion (including Swagger—entire move fails with no Attack boost—and
-;   self-confusion from Outrage/Thrash/Petal Dance fatigue).
+;   including secondary effects, and its own Flame/Toxic Orb. Its own Rest still works.
+; - Blocks confusion from the foe (including Swagger: the entire move fails with no
+;   Attack boost); its own Outrage/Thrash/Petal Dance fatigue still confuses it.
 ; - Blocks flinch (moves and King's Rock), Attract, Taunt, Disable, and Encore.
 ; - Blocks foe stat reductions (self-inflicted drops like Close Combat still apply).
 ; - Blocks force switch-out (Roar, Whirlwind), Counter, Mirror Coat, Ghost Curse,
@@ -23,8 +23,9 @@
 ; - Blocks item theft/removal (Thief, Covet, Trick; Knock Off deals normal damage
 ;   without removing the item).
 ; - Ignores entry hazards (Spikes, Stealth Rock, Toxic Spikes, Sticky Web).
-; - Full Magic Guard passive/recoil immunity (Sandstorm, residual damage, Rocky Helmet,
-;   move recoil, Jump Kick crash, and Life Orb recoil).
+; - No sandstorm damage, no recoil from recoil moves (Struggle's still hurts) and no
+;   Life Orb cost (docs/engine_audit.md N16). Rocky Helmet and Jump Kick's crash still
+;   hurt it.
 ; - Shows the "Ultimate" popup whenever it suppresses an ability or blocks an effect.
 ; - Battle AI plays around blocked moves/immunities and leverages Ultimate's traits.
 ;
