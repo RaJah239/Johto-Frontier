@@ -2141,3 +2141,54 @@ def test_keen_eye(lab, side, case, fields, roll, plain, keen):
     lab.ability("KeenEyePokemon", "MACHAMP")
     assert hits() == keen
     assert hits(wNeutralizingGas=suppressed(side)) == plain
+
+
+# Critical-hit abilities (critical_hit_abilities/*.asm; _BattleCommand_Critical). Rolls: $28 crits at +1 only
+# (40 % 24 = 16; 40 & 7 = 0), $a9 below +3 never (169 % 24 = 1; 169 & 7 = 1; bit 7 set).
+
+def crit_roll(lab, attacker, defender, side, roll, **fields):
+    """The attacker's move with every roll = roll (X Accuracy, no damage variation): 1 if it was a critical hit
+    (CriticialHitLoaded ran: wCriticalHit is cleared by the turn's end)."""
+    teams = ([attacker], [defender]) if side == PLAYER else ([defender], [attacker])
+    lab.setup(*teams, **{**fields, ("wCurPlayerMove", "wCurEnemyMove")[side]: attacker.moves[0]})
+    lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
+    lab.patch("BattleCommand_DamageVariation", b"\xc9")
+    substatus4 = ("wPlayerSubStatus4", "wEnemySubStatus4")[side]
+    lab.game.write_raw(substatus4, bytes([lab.game.read_raw(substatus4)[0] | bit("SUBSTATUS_X_ACCURACY")]))
+    crits = []
+    gb, at = lab.game.gb, lab.game.symbol("CriticialHitLoaded")
+    gb.hook_register(*at, lambda _: crits.append(1), None)
+    try:
+        lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
+    finally:
+        gb.hook_deregister(*at)
+    return int(bool(crits))
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case, roll, crit", [("listed", 0x28, 1), ("listed", 0xA9, 0), ("not listed", 0x28, 0),
+                                              ("suppressed", 0x28, 0)])
+def test_super_luck(lab, side, case, roll, crit):
+    """Super Luck: 'an innate +1 critical hit stage' (1/8); not under Neutralizing Gas."""
+    lab.silence()
+    if case != "not listed":
+        lab.ability("SuperLuckPokemon", "MACHAMP")
+    fields = {"wNeutralizingGas": suppressed(side)} if case == "suppressed" else {}
+    assert crit_roll(lab, mon("MACHAMP", "TACKLE"), mon("SNORLAX"), side, roll, **fields) == crit
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("label, move", [("SlashCritsPokemon", "SLASH"), ("LeafBladeCritsPokemon", "LEAF_BLADE")])
+@pytest.mark.parametrize("case, crit", [("listed", 1), ("not listed", 0), ("other move", 0), ("Crit Guard", 0),
+                                        ("suppressed", 0)])
+def test_always_crit_abilities(lab, side, label, move, case, crit):
+    """Slash Crits / Leaf Blade Crits: 'whose <move> always lands a critical hit' (the never-crit roll); not their
+    other moves, not into Crit Guard, not under Neutralizing Gas."""
+    lab.silence()
+    if case != "not listed":
+        lab.ability(label, "MACHAMP")
+    if case == "Crit Guard":
+        lab.ability("CritGuardPokemon", "SNORLAX")
+    fields = {"wNeutralizingGas": suppressed(side)} if case == "suppressed" else {}
+    used = "TACKLE" if case == "other move" else move
+    assert crit_roll(lab, mon("MACHAMP", used), mon("SNORLAX"), side, 0xA9, **fields) == crit
