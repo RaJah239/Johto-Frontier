@@ -12,7 +12,7 @@ QuestTable::
 	assert_table_length NUM_QUESTS
 
 ; The strings can sit in any bank: the table stores each one's bank.
-; When this section no longer fits in a bank, start "Quest Text 2".
+; When this section fills up, see "Quest Text 2" at the end of this file.
 	PUSHS
 	SECTION "Quest Text 1", ROMX
 
@@ -26,3 +26,22 @@ QuestHealMoomooDesc:
 	db "Berry to heal it.@"
 
 	POPS
+
+; When a text section fills up:
+; "Quest Text 1" must fit in one bank. When it no longer does, rgblink fails
+; to place it. Uncomment this block and move the newest strings into it (or
+; write new ones here). The table needs no change: each entry stores the bank
+; of its strings. Start "Quest Text 3" the same way when this one fills.
+;	PUSHS
+;	SECTION "Quest Text 2", ROMX
+;
+;QuestExampleName:
+;	db "Example Quest@"
+;
+;QuestExampleDesc:
+;	db "Line one,<LF>"
+;	db "line two,<LF>"
+;	db "line three,<LF>"
+;	db "line four.@"
+;
+;	POPS
