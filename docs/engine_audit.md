@@ -97,7 +97,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Mold Breaker (Haxorus) ignores Levitate (Mew) and Grounded (Jolteon) | `mold_breaker.asm` | | list comment | correct (`test_mold_breaker_ignores_immunity_abilities`); the other abilities it ignores have no mons |
 | Neutralizing Gas: the other mon's ability off while the gas mon stands (two cancel, Ultimate beats it); a popup-less one (Swift Swim) simply off, Intimidate doesn't go off on entry; when it leaves, the freed side's entry abilities go off (Intimidate then) | `neutralizing_gas.asm`, `NeutralizingGasBits`, `IsSideSuppressed` | | file comment | correct (`test_neutralizing_gas_*`, `test_intimidate_goes_off_when_the_gas_leaves`) |
 | Turn order: faster first; Trick Room reverses it; Quick Claw puts its holder first either way | `move_order.asm` | | Trick Room, Quick Claw descriptions | correct (`test_turn_order`) |
-| Quick Draw: first when BattleRandom < 85 (1/3), equal priority; not when paralysed, the foe at +2 Speed or more, its own at -2 or less, or suppressed | `DetermineMoveOrder .speed_check` | | list comment, code comments | correct (`test_quick_draw`); under Trick Room: N15 |
+| Quick Draw: first when BattleRandom < 85 (1/3), equal priority; not when paralysed, the foe at +2 Speed or more, its own at -2 or less, or suppressed | `DetermineMoveOrder .speed_check` | | list comment, code comments | correct (`test_quick_draw`); in Trick Room too, as Quick Claw (N15, `test_quick_draw_in_trick_room`) |
 | Entry hazards: Spikes 1/8 (not Flying/Levitate); Stealth Rock 1/16-1/4 by type; Toxic Spikes poison (not Flying/Steel, a grounded Poison type absorbs them); Sticky Web -1 Speed (not Flying/Levitate) | `core.asm` `SpikesDamage .Hazards` | | descriptions | correct (`test_entry_hazards`) |
 | Send-out order mid-battle: entry ability, then hazards, then entry item (Tyranitar: sandstorm, Stealth Rock, then a Rain Shard's rain stays) | `SpikesDamage` | | code comments | correct (`test_send_out_order_ability_hazard_item`) |
 | Intimidate (Salamence) -1 foe's Attack; Menace (Fearow) -1 foe's Attack and Speed (Scrappy / Oblivious keep the Attack); Download (Porygons) +1 Attack or Sp.Atk against the weaker defense; Seedfall (Cradily) seeds a non-Grass foe | `entry_abilities.asm` | | list comments | correct (`test_entry_abilities`) |
@@ -151,7 +151,6 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 
 ## Needs decision
 
-- N15: Quick Draw is never checked under Trick Room (`DetermineMoveOrder` jumps from `.trick_room_check` straight to the Speed compare), while Quick Claw is checked before Trick Room and works in it. Its list comment says '1/3 the chance to go first every turn'. Should Quick Draw work in Trick Room too (as Quick Claw; in the main games it does)? No mon has it today.
 - N16: Ultimate (Mewtwo) has two descriptions that disagree. `ultimate.asm`'s says what Mewtwo does to itself still works: Rest, Outrage's confusion, a Toxic / Flame Orb, recoil, Life Orb; it lists no Rocky Helmet or residual-damage immunity. `ultimate_mons.asm`'s says it blocks the user's own Rest, self-confusion from Outrage, Flame/Toxic Orb, and has 'Full Magic Guard' immunity (residual damage, Rocky Helmet, move recoil, Jump Kick crash, Life Orb). The code does the first (no Ultimate check in Rest, the orbs, `ResidualDamage`, `contact_recoil.asm`, `BattleCommand_Recoil` or Life Orb). Which is meant? Then the other comment is fixed (or the engine and the AI's copy are changed).
 
 Decided 2026-12-25 (the user's answers), all done:
@@ -175,6 +174,7 @@ Decided 2026-12-25 (the user's answers), all done:
 - N13: Metronome can't call King's Shield (43511ef390).
 - Run Away (the user's note): it frees a bound or Mean Looked mon when fleeing (both sides) and in the AI's switch checks
   (`IsEnemyTrapped`, the sim's player-switch check) (63d6ca928e). The Run Away list is empty today.
+- N15 (decided 2026-12-26): Quick Draw works in Trick Room, as Quick Claw: `DetermineMoveOrder` checks it before Trick Room (`.quick_draw_check`). The AI doesn't count on it (a 1/3 roll, like Quick Claw outside the luck replays), so no AI copy changed.
 - N14 (decided: block recoil moves, keep Struggle's): Magic Guard now stops the recoil of recoil moves (Double-Edge, Sky Attack,
   Flare Blitz...; `BattleCommand_Recoil`), not Struggle's. The AI's copy too: the sim (`MSim_EnemyMoveRecoil`,
   `MSim_PlayerMoveRecoil`) and its recoil penalty (`AI_Smart_RecoilHit`). Tests: `test_magic_guard_against_hit_side_damage`.

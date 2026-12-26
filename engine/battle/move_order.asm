@@ -54,16 +54,16 @@ DetermineMoveOrder:
 	jr z, .both_have_quick_claw
 	call BattleRandom
 	cp e
-	jr nc, .trick_room_check
+	jr nc, .quick_draw_check
 	jmp .player_first_due_to_quick_claw
 
 .player_no_quick_claw
 	ld a, b
 	cp HELD_QUICK_CLAW
-	jr nz, .trick_room_check
+	jr nz, .quick_draw_check
 	call BattleRandom
 	cp c
-	jr nc, .trick_room_check
+	jr nc, .quick_draw_check
 	jmp .enemy_first_due_to_quick_claw
 
 .both_have_quick_claw
@@ -76,7 +76,7 @@ DetermineMoveOrder:
 	call BattleRandom
 	cp e
 	jmp c, .player_first_due_to_quick_claw
-	jr .trick_room_check
+	jr .quick_draw_check
 
 .player_2b
 	call BattleRandom
@@ -86,21 +86,8 @@ DetermineMoveOrder:
 	cp c
 	jmp c, .enemy_first_due_to_quick_claw
 
-	; Trick Room
-	; The slower Pokemon attacks first
-.trick_room_check
-	ld a, [wTrickRoomCount]
-	and a
-	jr z, .speed_check
-
-	; if Trick Room is active (from move or battle type: InitBattleTypeTrickRoom)
-	; reverse the turn order
-	call .CompareSpeeds
-	jmp z, .speed_tie
-	jmp nc, .enemy_first
-	jmp .player_first
-
-.speed_check
+.quick_draw_check
+	; Quick Draw first: like Quick Claw, it works in Trick Room too (N15)
 	; check player Pokémon
 	ld a, [wBattleMonSpecies]
 	ld hl, QuickDrawPokemon
@@ -172,6 +159,20 @@ DetermineMoveOrder:
 	jr .player_first
 
 .continue
+	; Trick Room
+	; The slower Pokemon attacks first
+	ld a, [wTrickRoomCount]
+	and a
+	jr z, .speed_check
+
+	; if Trick Room is active (from move or battle type: InitBattleTypeTrickRoom)
+	; reverse the turn order
+	call .CompareSpeeds
+	jr z, .speed_tie
+	jr nc, .enemy_first
+	jr .player_first
+
+.speed_check
 	call .CompareSpeeds
 	jr z, .speed_tie
 	jr nc, .player_first

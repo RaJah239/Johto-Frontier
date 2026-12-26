@@ -1920,3 +1920,18 @@ def test_damage_abilities(lab, side, case):
     lab.ability(label, attacker if holder == "attacker" else defender)
     got = run()
     assert base > 10 and close(got, base, factor), (base, got)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("roll, first", [(0, True), (85, False)])
+def test_quick_draw_in_trick_room(lab, side, roll, first):
+    """N15: Quick Draw works in Trick Room, as Quick Claw does: a fast Quick Draw mon (Jolteon) goes first against
+    Snorlax when its roll lands, and moves last (Trick Room) when it doesn't."""
+    lab.silence()
+    lab.ability("QuickDrawPokemon", "JOLTEON")
+    holder, other = mon("JOLTEON", "TACKLE"), mon("SNORLAX", "TACKLE")
+    lab.setup(*(([holder], [other]) if side == PLAYER else ([other], [holder])), wBattlePlayerAction=0,
+              wCurPlayerMove="TACKLE", wCurEnemyMove="TACKLE", wTrickRoomCount=3)
+    lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
+    lab.run("DetermineMoveOrder", limit=60000)
+    assert lab.carry() == (first if side == PLAYER else not first)

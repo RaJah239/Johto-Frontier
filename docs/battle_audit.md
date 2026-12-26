@@ -13,7 +13,7 @@ The working ledger. Read it first, then continue from **Next**. Update it after 
 1. Thinking time: the worst turns are still over the 30-frame goal (see **What the player waits**). What is left is mostly real damage
    calculations (about 160 moves on an offence v offence turn). The AI thinks behind the battle menu and the move list.
 2. F75, the only finding still suspected.
-3. Turn-order pairs: Quick Claw or Quick Draw with Trick Room, through the engine and the simulation.
+3. Turn-order pairs: Quick Claw or Quick Draw with Trick Room, through the engine and the simulation (the engine: both work in Trick Room, `docs/engine_audit.md` N15; the AI counts on neither roll).
 4. The parts of `core.asm` still unread (see Coverage).
 5. The answers to **Needs decision**.
 
