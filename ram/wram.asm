@@ -2523,9 +2523,12 @@ wFactoryNewMask::  db ; bit n: your slot n holds an offer
 wFactoryGaveMask:: db ; bit n: offer slot n holds one of your rentals
 wFactoryMessage::  db ; FACTORYMSG_* shown in the hint line; 0 if none
 wFactoryHintPage:: db ; the hint page last drawn (0 or 1)
-wFactorySwapA::    db ; FactoryMenu_SwapRecord's two record indexes
-wFactorySwapB::    db
 wFactoryMiniFrame:: db ; the offers' minis' frame shown (0 or 1)
+wFactoryIconsPending:: db ; nonzero: FactoryMenu_ShowTypeIcons has new icons to show
+; per slot, the block of name and item tiles drawn for its Pokemon (they move
+; with it, so a swap draws no text)
+wFactoryBlocks::    ds 2 * PARTY_LENGTH
+wFactoryVarsEnd::
 
 NEXTU
 ; enemy party

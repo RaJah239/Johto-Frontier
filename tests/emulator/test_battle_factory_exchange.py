@@ -163,9 +163,11 @@ def nickname(game, slot):
 def check_names(game, slots=range(12)):
     tilemap = game.read_raw("wTilemap", WIDTH * 18)
     attrmap = game.read_raw("wAttrmap", WIDTH * 18)
+    blocks = game.read_raw("wFactoryBlocks", 12)
+    assert sorted(blocks) == list(range(12))
     for slot in slots:
         cell = (1 + 2 * (slot % 6)) * WIDTH + (13 if slot >= 6 else 3)
-        first = slot * NAME_TILES
+        first = blocks[slot] * NAME_TILES  # the block drawn for its Pokemon
         assert list(tilemap[cell:cell + NAME_TILES]) == list(range(first, first + NAME_TILES))
         assert set(attrmap[cell:cell + NAME_TILES]) == {0x08}  # VRAM bank 1, palette 0
         codes = nickname(game, slot)
@@ -288,6 +290,150 @@ def test_hint_pages_say_select_and_start(menu):
     assert not any(a & 0x08 for a in hint_attrs(menu))  # the Yes/No box has its own palette
     tap(menu, "b", 20)
 
+
+TYPE_ICON_TILE, ITEM_TILE, ITEM_TILES, ITEM_INDENT = 0x80, 0x88, 8, 4  # FACTORY_*
+
+
+def _rom_label(game, name, length):
+    bank, address = game.symbol(name)
+    return bytes(game.gb.memory[bank, address:address + length])
+
+
+def info_row(game):
+    cells = 15 * WIDTH + 1
+    return (list(game.read_raw("wTilemap", WIDTH * 18)[cells:cells + 18]),
+            list(game.read_raw("wAttrmap", WIDTH * 18)[cells:cells + 18]))
+
+
+def bank1_tiles(game, first, count):
+    address = (0x9000 if first < 0x80 else 0x8000) + first * 16
+    return bytes(game.gb.memory[1, address:address + count * 16])
+
+
+def check_info(game):
+    """The cursor's types as icons in BG palette 0's colors 1 and 2, its held
+    item's name after them (nothing if none), all shown on screen."""
+    slot = cursor(game)
+    t1, t2 = game.read_raw("wBaseType1")[0], game.read_raw("wBaseType2")[0]  # DrawInfo's
+    assert game.read_raw("wCurSpecies")[0] == species(game)[slot // 6][slot % 6]
+    tiles, attrs = info_row(game)
+    n = 4 if t1 == t2 else 8
+    # fixed cells; one type leaves the second icon blank
+    assert tiles[:8] == list(range(TYPE_ICON_TILE, TYPE_ICON_TILE + 8)) and attrs[:8] == [0x08] * 8
+    gfx = bank1_tiles(game, TYPE_ICON_TILE, 8)
+    if n == 4:
+        assert not any(gfx[64:])
+    # each icon's graphics in one color only, as the move menu's icons
+    for k in range(n // 4):
+        icon = gfx[k * 64:(k + 1) * 64]
+        low, high = icon[0::2], icon[1::2]
+        assert any(low) != any(high) and (any(low) if k == 0 else any(high))
+    # their colors, sent to the hardware palette with the tiles
+    pal = bytes(game.gb.memory[game.symbol("wBGPals2")[0],
+                               game.symbol("wBGPals2")[1]:game.symbol("wBGPals2")[1] + 8])
+    indices = _rom_label(game, "MoveTypeIconIndices", 0x20)
+    colors = _rom_label(game, "MoveTypeIconPals", 2 * 20)
+    for k, t in enumerate((t1, t2)[:n // 4]):
+        icon = indices[t] if t < len(indices) else 18
+        assert pal[2 + 2 * k:4 + 2 * k] == colors[2 * icon:2 * icon + 2], (k, t)
+    # the held item
+    bank, base = game.symbol("wPartyMon1Item" if slot < 6 else "wOTPartyMon1Item")
+    item = game.gb.memory[bank, base + slot % 6 * 48]
+    rest = tiles[8:16], attrs[8:16]
+    if not item:
+        assert rest == ([CODES[" "]] * 8, [0] * 8)
+        return None
+    block = game.read_raw("wFactoryBlocks", 12)[slot]
+    first_item = ITEM_TILE + block * ITEM_TILES
+    assert rest == (list(range(first_item, first_item + 8)), [0x08] * 8)
+    return item
+
+
+def test_info_box_shows_type_icons_and_held_item(menu):
+    shot(menu, "info")
+    held = [check_info(menu)]
+    for slot in list(range(1, 6)) + list(range(6, 12)):
+        move_to(menu, slot)
+        held.append(check_info(menu))
+    assert any(held), "no rental holds an item"
+    # every item name drawn when the screen opened, in its block, in full
+    names = (ROOT / "data/items/names.asm").read_text(encoding="utf-8")
+    item_names = [n.rstrip("@") for n in re.findall(r'li\s+"([^"]*)"', names)]
+    blocks = menu.read_raw("wFactoryBlocks", 12)
+    for slot in range(12):
+        bank, base = menu.symbol("wPartyMon1Item" if slot < 6 else "wOTPartyMon1Item")
+        item = menu.gb.memory[bank, base + slot % 6 * 48]
+        if item:
+            codes = encode(item_names[item - 1])
+            expected, width = render_vwf(codes, ITEM_TILES, ITEM_INDENT)
+            assert width <= ITEM_TILES * 8 + 1
+            assert bank1_tiles(menu, ITEM_TILE + blocks[slot] * ITEM_TILES, ITEM_TILES) == expected, slot
+
+
+def test_every_item_name_fits(menu):
+    names = (ROOT / "data/items/names.asm").read_text(encoding="utf-8")
+    widths = [render_vwf(encode(n.rstrip("@")), 12, ITEM_INDENT)[1]
+              for n in re.findall(r'li\s+"([^"]*)"', names) if all(t in CODES for t in re.findall(r"<[^>]+>|.", n))]
+    assert len(widths) > 200 and max(widths) <= ITEM_TILES * 8 + 1  # the last pixel is a gap
+
+
+def hardware_type_colors(game):
+    """BG palette 0's colors 1-2 in the hardware palette RAM."""
+    saved = game.gb.memory[0xFF68]
+    colors = []
+    for index in range(2, 6):
+        game.gb.memory[0xFF68] = index
+        colors.append(game.gb.memory[0xFF69])
+    game.gb.memory[0xFF68] = saved
+    return bytes(colors)
+
+
+ICON_LOG = []
+
+
+def watch_icons(game):
+    """Log the scanline at which FactoryMenu_ShowTypeIcons starts sending the
+    icons and the one at which it writes their colors."""
+    if getattr(game, "watching_icons", False):
+        return
+    game.watching_icons = True
+    for step in ("send", "write"):
+        game.gb.hook_register(*game.symbol(f"FactoryMenu_ShowTypeIcons.{step}"),
+                              lambda _, step=step: ICON_LOG.append((step, game.gb.memory[0xFF44])), None)
+
+
+def test_cursor_moves_change_icons_and_colors_in_the_same_frame(menu):
+    """Each move sends the new icons and their colors together, wholly before
+    the beam reaches the info row or after it passes: no frame shows new icons
+    in old colors."""
+    watch_icons(menu)
+    icon_row = 15 * 8
+    bank, address = menu.symbol("wBGPals2")
+    for slot in list(range(1, 6)) + list(range(6, 12)) + [0]:
+        ICON_LOG.clear()
+        move_to(menu, slot)
+        menu.tick(8)
+        steps = [step for step, _ in ICON_LOG]
+        assert steps and steps == ["send", "write"] * (len(steps) // 2), (slot, ICON_LOG)
+        for (_, send), (_, write) in zip(ICON_LOG[::2], ICON_LOG[1::2]):  # each move
+            if send < icon_row:
+                assert send <= write < icon_row, (slot, ICON_LOG)
+            else:
+                assert send >= icon_row + 8 and (write >= send or write < icon_row), (slot, ICON_LOG)
+        # the hardware shows what was buffered
+        assert hardware_type_colors(menu) == bytes(menu.gb.memory[bank, address + 2:address + 6])
+        check_info(menu)
+
+
+def test_cursor_move_reaches_the_info_row_within_three_frames(menu):
+    watch_icons(menu)
+    ICON_LOG.clear()
+    menu.press("down", 1, 0)
+    frames = 1
+    while not any(step == "write" for step, _ in ICON_LOG) and frames < 10:
+        menu.tick(1)
+        frames += 1
+    assert frames <= 3
 
 def test_every_species_name_fits_its_column():
     text = (ROOT / "data/pokemon/names.asm").read_text(encoding="utf-8")

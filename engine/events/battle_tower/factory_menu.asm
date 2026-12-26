@@ -182,8 +182,97 @@ FactoryMenu_Redraw:
 
 FactoryMenu_Apply:
 	farcall ApplyPartyMenuTilemap
+	call FactoryMenu_ShowTypeIcons
 	and a
 	ret
+
+; The info row's scanlines; its type icons change wholly before or after them
+DEF FACTORY_ICON_ROW_LY EQU 15 * TILE_WIDTH
+DEF FACTORY_ICON_SEND_LINES EQU 6 ; 8 tiles at 3 per H-Blank, then the colors
+DEF FACTORY_ICON_SCRATCH EQU 32 tiles ; in wScratchTilemap, past the text's drawing
+
+FactoryMenu_ShowTypeIcons:
+; Send the icons FactoryMenu_LoadTypeIcons drew and their colors so that one
+; frame shows both: before the beam reaches their row, or after it passes.
+; The tilemap copy (just done) lands in that frame too.
+	ld hl, wFactoryIconsPending
+	ld a, [hl]
+	and a
+	ret z
+	ld [hl], 0
+.wait
+	ldh a, [rLY]
+	cp FACTORY_ICON_ROW_LY - FACTORY_ICON_SEND_LINES
+	jr c, .send
+	cp FACTORY_ICON_ROW_LY + TILE_WIDTH
+	jr c, .wait
+.send
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	ld a, 1
+	ldh [rVBK], a
+	ld hl, vTiles4 tile (FACTORY_TYPE_ICON_TILE - $80)
+	ld de, wScratchTilemap + FACTORY_ICON_SCRATCH
+	lb bc, BANK(@), FACTORY_TYPE_ICON_TILES
+	call SafeHDMATransfer
+	xor a
+	ldh [rVBK], a
+	; the colors: to wBGPals2, then the hardware in one H-Blank
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld hl, wBGPals1 palette 0 color 1
+	ld de, wBGPals2 palette 0 color 1
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld b, a
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld c, a
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld e, [hl]
+	ld d, a
+	ld a, e
+	ld [wBGPals2 palette 0 color 2 + 1], a
+	di
+	ldh a, [rLY]
+	cp LY_VBLANK
+	jr nc, .write
+.wait_busy
+	ldh a, [rSTAT]
+	and rSTAT_MODE_2 ; until mode 2-3
+	jr z, .wait_busy
+.wait_free
+	ldh a, [rSTAT]
+	and rSTAT_MODE_2 ; until H-Blank
+	jr nz, .wait_free
+.write
+	ld a, 1 << rBGPI_AUTO_INCREMENT | 1 * PAL_COLOR_SIZE ; palette 0 color 1
+	ldh [rBGPI], a
+	ld a, b
+	ldh [rBGPD], a
+	ld a, c
+	ldh [rBGPD], a
+	ld a, d
+	ldh [rBGPD], a
+	ld a, e
+	ldh [rBGPD], a
+	ei
+	pop af
+	ldh [rSVBK], a
+	ret
+
+; FactoryMenu_SwapRecord's two record indexes
+DEF hFactorySwapA EQUS "hMathBuffer"
+DEF hFactorySwapB EQUS "hMathBuffer + 1"
+
+; the screen's variables share their union with the offers' header
+	assert wFactoryVarsEnd <= wOTPartyCount
 
 FactoryMenu_Exchange:
 ; Swap your rental b with offer c. On refusal return carry and a = FACTORYMSG_*.
@@ -257,9 +346,9 @@ FactoryMenu_Exchange:
 	ld a, h
 	ld [wFactoryNewMask], a
 	ld a, b
-	ld [wFactorySwapA], a
+	ldh [hFactorySwapA], a
 	ld a, c
-	ld [wFactorySwapB], a
+	ldh [hFactorySwapB], a
 	push bc
 	ld de, wOTPartySpecies
 	call FactoryMenu_SwapMons
@@ -272,22 +361,41 @@ FactoryMenu_Exchange:
 	ld a, b
 	newfarcall FactoryReloadMonIcon ; applies both palettes
 	pop bc
-	; your rental b's name and offer c's
-	push bc
-	ld a, b
-	call FactoryMenu_LoadName
-	pop bc
+	; their names and items go with them
 	ld a, c
 	add PARTY_LENGTH
-	call FactoryMenu_LoadName
-	and a
-	ret
+	ld c, a
+	jr FactoryMenu_SwapBlocks
 
 .duplicate
 	pop de
 	pop hl
 	ld a, FACTORYMSG_ALREADY_ON_TEAM
 	scf
+	ret
+
+FactoryMenu_SwapBlocks:
+; Slots b and c trade their blocks of name and item tiles, which follow their
+; Pokemon. Returns nc.
+	ld hl, wFactoryBlocks
+	ld e, b
+	ld d, 0
+	add hl, de
+	ld d, h
+	ld e, l
+	ld hl, wFactoryBlocks
+	ld a, c
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, [de]
+	ld b, [hl]
+	ld [hl], a
+	ld a, b
+	ld [de], a
+	and a
 	ret
 
 FactoryMenu_Select:
@@ -311,9 +419,9 @@ FactoryMenu_Select:
 	cp c
 	jr z, .drop
 	ld b, a
-	ld [wFactorySwapA], a
+	ldh [hFactorySwapA], a
 	ld a, c
-	ld [wFactorySwapB], a
+	ldh [hFactorySwapB], a
 	push bc
 	ld de, wPartySpecies
 	call FactoryMenu_SwapMons
@@ -343,12 +451,7 @@ FactoryMenu_Select:
 	ld a, c
 	newfarcall FactoryReloadMonIcon
 	pop bc
-	push bc
-	ld a, b
-	call FactoryMenu_LoadName
-	pop bc
-	ld a, c
-	call FactoryMenu_LoadName
+	call FactoryMenu_SwapBlocks
 	ld de, SFX_SWITCH_POKEMON
 	call PlaySFX
 .drop
@@ -362,7 +465,7 @@ FactoryMenu_Select:
 	jmp FactoryMenu_Redraw
 
 FactoryMenu_SwapMons:
-; Swap your rental [wFactorySwapA] with Pokemon [wFactorySwapB] of the party
+; Swap your rental [hFactorySwapA] with Pokemon [hFactorySwapB] of the party
 ; whose species list is at de (wPartySpecies or wOTPartySpecies): species,
 ; struct, OT and nickname.
 	ld hl, wPartySpecies
@@ -397,17 +500,17 @@ FactoryMenu_SwapMons:
 	; fallthrough
 
 FactoryMenu_SwapRecord:
-; Swap record [wFactorySwapA] of array hl with record [wFactorySwapB] of array
+; Swap record [hFactorySwapA] of array hl with record [hFactorySwapB] of array
 ; de; bc = record length (under 256).
 	push bc
 	push de
-	ld a, [wFactorySwapA]
+	ldh a, [hFactorySwapA]
 	call AddNTimes
 	pop de
 	push hl
 	ld h, d
 	ld l, e
-	ld a, [wFactorySwapB]
+	ldh a, [hFactorySwapB]
 	call AddNTimes
 	ld d, h
 	ld e, l
@@ -538,24 +641,6 @@ FactoryMenu_DrawScreen:
 	pop af
 	dec a
 	jr nz, .minis
-	; each slot's name tiles, in VRAM bank 1
-	lb bc, FACTORY_NAME_TILE, VRAM_BANK_1
-	xor a
-.names
-	push af
-	call FactoryMenu_SlotTile
-	inc hl
-	inc hl
-	inc hl
-	ld a, FACTORY_NAME_TILES
-.name_tile
-	call .tile
-	dec a
-	jr nz, .name_tile
-	pop af
-	inc a
-	cp 2 * PARTY_LENGTH
-	jr c, .names
 	hlcoord 0, 13
 	lb bc, 3, SCREEN_WIDTH - 2
 	call Textbox
@@ -591,12 +676,30 @@ FactoryMenu_DrawRows:
 	ret
 
 FactoryMenu_DrawRow:
-; a = slot: its tag under its name (the name has its own tiles, which
-; FactoryMenu_LoadName draws), in the tags' own tiles: blue on your side,
-; red on the offers'.
+; a = slot: its name (its block's tiles, which FactoryMenu_LoadNames drew)
+; and the tag under it, in the tags' own tiles: blue on your side, red on
+; the offers'.
+	push af
+	call FactoryMenu_GetBlock
+	ld c, a
+	add a
+	add a
+	add a
+	sub c ; * FACTORY_NAME_TILES
+	assert FACTORY_NAME_TILES == 7
+	add FACTORY_NAME_TILE
+	ld b, a
+	pop af
 	push af
 	call FactoryMenu_SlotTile
-	ld de, SCREEN_WIDTH + 3
+	inc hl
+	inc hl
+	inc hl
+	push hl
+	ld c, FACTORY_NAME_TILES
+	call FactoryMenu_PlaceBank1Tiles
+	pop hl
+	ld de, SCREEN_WIDTH
 	add hl, de
 	push hl
 	lb bc, 1, FACTORY_NAME_TILES
@@ -705,16 +808,75 @@ FactoryMenu_TagGlyphs:
 	db "@"
 	assert @ - FactoryMenu_TagGlyphs == 2 * FACTORY_TAG_TILES + 1
 
+FactoryMenu_GetBlock:
+; a = slot. Return a = its block of name and item tiles. Preserves bc and de.
+	ld hl, wFactoryBlocks
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, [hl]
+	ret
+
 FactoryMenu_LoadNames:
+; Every slot's name and held item, slot n in block n, drawn once: afterwards
+; the blocks follow their Pokemon (FactoryMenu_SwapBlocks).
 	xor a
 .loop
+	ld hl, wFactoryBlocks
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld [hl], a
 	push af
 	call FactoryMenu_LoadName
+	pop af
+	push af
+	call FactoryMenu_LoadItem
 	pop af
 	inc a
 	cp 2 * PARTY_LENGTH
 	jr c, .loop
 	ret
+
+FactoryMenu_GetItem:
+; a = slot. Return a = its Pokemon's held item and z if none.
+	ld hl, wPartyMon1Item
+	cp PARTY_LENGTH
+	jr c, .got_side
+	sub PARTY_LENGTH
+	ld hl, wOTPartyMon1Item
+.got_side
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	ld a, [hl]
+	and a
+	ret
+
+DEF FACTORY_ITEM_INDENT EQU 4 ; pixels clear of the type icons
+
+FactoryMenu_LoadItem:
+; a = slot: its held item's name, if any, to item block a.
+	ld b, a
+	push bc
+	call FactoryMenu_GetItem
+	pop bc
+	ret z
+	ld [wNamedObjectIndex], a
+	push bc
+	call GetItemName
+	pop bc
+	ld a, b
+	add a
+	add a
+	add a ; * FACTORY_ITEM_TILES
+	assert FACTORY_ITEM_TILES == 8
+	add FACTORY_ITEM_TILE
+	ld b, a
+	ld c, FACTORY_ITEM_INDENT
+	ld a, FACTORY_ITEM_TILES
+	jr FactoryMenu_DrawVWFTiles
 
 DEF FACTORY_NAME_DRAW_TILES EQU 11 ; room for the widest glyphs' overflow
 DEF FACTORY_NAME_INDENT EQU 1 ; pixels clear of the icon
@@ -734,7 +896,43 @@ FactoryMenu_LoadStart:
 	ld bc, FACTORY_START_TILES tiles
 	call CopyBytes
 	pop af ; a = tile
-	jr FactoryMenu_DrawVWFTiles.send
+	jmp FactoryMenu_DrawVWFTiles.send
+
+FactoryMenu_LoadTypeIcons:
+; Draw the icons of wBaseType1 (in BG palette 0's color 1) and, unless it is
+; the same, wBaseType2 (color 2; else a blank) for FactoryMenu_ShowTypeIcons,
+; their colors in wBGPals1.
+	ld a, [wBaseType1]
+	ld h, a
+	ld a, [wBaseType2]
+	ld l, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	push hl
+	ld hl, wScratchTilemap + FACTORY_ICON_SCRATCH + FACTORY_TYPE_ICON_TILES / 2 tiles
+	ld bc, FACTORY_TYPE_ICON_TILES / 2 tiles
+	xor a
+	call ByteFill
+	pop hl
+	ld de, wScratchTilemap + FACTORY_ICON_SCRATCH
+	push hl
+	ld a, h
+	ld b, 1
+	newfarcall FactoryLoadTypeIcon
+	pop hl
+	ld a, l
+	cp h
+	jr z, .done
+	ld b, 2
+	newfarcall FactoryLoadTypeIcon
+.done
+	pop af
+	ldh [rSVBK], a
+	ld a, TRUE
+	ld [wFactoryIconsPending], a
+	ret
 
 FactoryMenu_LoadName:
 ; a = slot: its whole name in the variable-width font, straight to its own
@@ -777,7 +975,8 @@ FactoryMenu_DrawVWFTiles:
 	; PlaceVWFString reads the name in the same bank
 	ld hl, wStringBuffer1
 	ld de, wScratchTilemap + FACTORY_NAME_DRAW_TILES tiles
-	ld c, MON_NAME_LENGTH
+	ld c, ITEM_NAME_LENGTH ; the longest name drawn
+	assert ITEM_NAME_LENGTH >= MON_NAME_LENGTH
 .copy
 	ld a, BANK(wStringBuffer1)
 	ldh [rSVBK], a
@@ -806,6 +1005,11 @@ FactoryMenu_DrawVWFTiles:
 	add hl, hl
 	ld de, vTiles5
 	add hl, de
+	bit 7, a ; tiles $80-$ff are in vTiles4
+	jr z, .got_address
+	ld de, vTiles4 - (vTiles5 + $80 tiles)
+	add hl, de
+.got_address
 	pop bc ; b = rSVBK, c = tile count
 	push bc
 	ld de, wScratchTilemap
@@ -891,7 +1095,23 @@ FactoryMenu_DrawCursor:
 	ld [hl], "▶"
 	ret
 
+FactoryMenu_PlaceBank1Tiles:
+; Place c tiles from tile b of VRAM bank 1 (palette 0) from hl onward.
+	ld [hl], b
+	inc b
+	push hl
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld [hl], VRAM_BANK_1
+	pop hl
+	inc hl
+	dec c
+	jr nz, FactoryMenu_PlaceBank1Tiles
+	ret
+
 FactoryMenu_ClearInfo:
+	hlcoord 1, 15, wAttrmap ; the types and item are in VRAM bank 1
+	call FactoryMenu_ClearRowAttrs
 	call FactoryMenu_ClearHintAttrs
 	hlcoord 1, 14
 	lb bc, 3, SCREEN_WIDTH - 2
@@ -922,20 +1142,27 @@ FactoryMenu_DrawInfo:
 	ld a, [hl]
 	ld [wCurSpecies], a
 	call GetBaseData
+	; the type icons, in fixed cells (FactoryMenu_ShowTypeIcons)
+	call FactoryMenu_LoadTypeIcons
+	lb bc, FACTORY_TYPE_ICON_TILE, FACTORY_TYPE_ICON_TILES
 	hlcoord 1, 15
-	ld a, [wBaseType1]
-	ld b, a
-	newfarcall PrintType
-	ld a, [wBaseType2]
-	ld hl, wBaseType1
-	cp [hl]
+	call FactoryMenu_PlaceBank1Tiles
+	; the held item, if any, where a second type's icon ends
+	ld a, [wFactoryCursor]
+	push af
+	call FactoryMenu_GetItem
+	pop bc
 	jr z, .swaps
-	ld h, b
-	ld l, c
-	ld [hl], "/"
-	inc hl
+	ld a, b
+	call FactoryMenu_GetBlock
+	add a
+	add a
+	add a ; * FACTORY_ITEM_TILES
+	add FACTORY_ITEM_TILE
 	ld b, a
-	newfarcall PrintType
+	ld c, FACTORY_ITEM_TILES
+	hlcoord 1 + FACTORY_TYPE_ICON_TILES, 15
+	call FactoryMenu_PlaceBank1Tiles
 .swaps
 	hlcoord 12, 14
 	ld de, FactoryMenu_SwapsText
@@ -1003,6 +1230,7 @@ FactoryMenu_DrawHint:
 FactoryMenu_ClearHintAttrs:
 ; Only the hint line's "START" is in VRAM bank 1.
 	hlcoord 1, 16, wAttrmap
+FactoryMenu_ClearRowAttrs:
 	ld bc, SCREEN_WIDTH - 2
 	xor a
 	jmp ByteFill

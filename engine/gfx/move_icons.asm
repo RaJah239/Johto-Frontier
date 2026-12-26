@@ -1661,6 +1661,76 @@ GetCategoryIconGFX:
 	ld e, l
 	ret
 
+FactoryLoadTypeIcon::
+; a = type, b = color (1 or 2): its 4-tile icon to de as 2bpp drawn in that
+; color alone (in the current WRAM bank), and its color to color b of BG
+; palette 0 in wBGPals1 (free on the Battle Factory exchange screen, whose
+; text only uses colors 0 and 3). Returns de past the tiles.
+	push de
+	push bc
+	cp TYPES_END
+	ld c, TYPE_ICON_UNKNOWN
+	jr nc, .got_icon
+	ld hl, MoveTypeIconIndices
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld c, [hl]
+.got_icon
+	ld hl, MoveTypeIconPals
+	ld a, c
+	add a
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, b
+	add a ; * PAL_COLOR_SIZE
+	ld e, a
+	ld d, 0
+	push hl
+	ld hl, wBGPals1 palette 0
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	push bc
+	ld bc, PAL_COLOR_SIZE
+	ld a, BANK(wBGPals1)
+	call FarCopyWRAM
+	pop bc
+	call GetTypeIconGFX
+	ld h, d
+	ld l, e
+	pop bc ; b = color
+	pop de
+	ld c, 4 * LEN_1BPP_TILE
+.row
+	ld a, [hli]
+	bit 0, b
+	jr z, .color2
+	ld [de], a ; color 1: the low bitplane alone
+	inc de
+	xor a
+	ld [de], a
+	jr .next
+
+.color2
+	inc de ; color 2: the high bitplane alone
+	ld [de], a
+	dec de
+	xor a
+	ld [de], a
+	inc de
+.next
+	inc de
+	dec c
+	jr nz, .row
+	ret
+
 GetTypeIconGFX:
 ; de = type icon c's graphics
 	ld l, c

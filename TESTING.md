@@ -534,7 +534,7 @@ frames each on revision `e45eabdf2`.
 
 ## Battle Factory exchange
 
-`tests/emulator/test_battle_factory_exchange.py` (part of `make test`, ~20 s) starts a
+`tests/emulator/test_battle_factory_exchange.py` (part of `make test`, ~25 s) starts a
 new Factory challenge from a queued map script and drives the exchange screen with the
 real buttons. It checks both teams on one screen (whole names in the variable-width
 font, compared byte for byte in VRAM bank 1 against a Python model of `PlaceNextVWFChar`,
@@ -542,7 +542,13 @@ also after a swap, a reorder and a summary; every species name fitting its 7-til
 column; the hint pages, with the START button in VRAM bank 1 shaped like the font's
 `<se><le><ct>` and no bank-1 cell left under the other hints or "Finished?"; the
 tags in one-color glyph tiles, "Out"/"New" in the text palette's blue and "In"/"Gave"
-in its red, compared with the font's glyphs; the
+in its red, compared with the font's glyphs; the info box's type icons in VRAM bank 1,
+one color each with BG palette 0's colors 1-2 set from `MoveTypeIconPals` and pushed to
+the hardware, a blank second icon for one type, hooks on `FactoryMenu_ShowTypeIcons`
+checking that tiles and colors change before the info row's scanlines or after them,
+within three frames of a move; each held item's name drawn once per block (wFactoryBlocks
+follows swaps and reorders) and compared with the model, every item name fitting 8
+tiles, and nothing written when no item is held; the
 offers' minis as BG tiles
 in palettes 1-6, both frames loaded and alternating in the shown BG map and in
 `wTilemap`, in step with your rentals' sprites on every drawn frame, also after a swap

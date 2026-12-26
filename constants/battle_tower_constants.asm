@@ -57,6 +57,14 @@ DEF FACTORY_START_TILES EQU 3
 DEF FACTORY_TAG_TILE  EQU FACTORY_START_TILE + FACTORY_START_TILES
 DEF FACTORY_TAG_TILES EQU 12
 	assert FACTORY_TAG_TILE + FACTORY_TAG_TILES <= $80
+; The info box's type icons in VRAM bank 1 ($80 on, vTiles4), in fixed cells:
+; FactoryMenu_ShowTypeIcons changes their graphics and colors in one frame
+DEF FACTORY_TYPE_ICON_TILE   EQU $80
+DEF FACTORY_TYPE_ICON_TILES  EQU 8 ; two 4-tile icons
+; ...then each slot's held item in the variable-width font, like the names
+DEF FACTORY_ITEM_TILE  EQU FACTORY_TYPE_ICON_TILE + FACTORY_TYPE_ICON_TILES
+DEF FACTORY_ITEM_TILES EQU 8
+	assert FACTORY_ITEM_TILE + 2 * PARTY_LENGTH * FACTORY_ITEM_TILES <= $100
 
 ; Challenge pools (see BattleTowerChallengePools)
 	const_def
