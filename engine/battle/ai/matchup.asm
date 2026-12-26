@@ -763,7 +763,7 @@ MSim_TryCandidate:
 	jmp c, .loses
 	; (a contact hit on it: the player's mon takes the recoil, maybe fainting)
 	ld a, [wMSimHitContact + MSIM_HC_P]
-	and a
+	and $0f
 	jr z, .fight
 	call MSim_PlayerContactRecoil
 	jr nc, .fight
@@ -2648,10 +2648,11 @@ MSim_ResetPunish:
 	ret
 
 MSim_MoveContactHits:
-; e = 0: the enemy's move struct, 1: the player's. a = how many of that move's
-; hits make contact (0 if it doesn't): 1, or 2 for a two-hit move, or for
-; Multi Hit the worst case for the one who takes the recoil (the enemy's
-; moves 5, the player's 2). Clobbers bc, de, hl.
+; e = 0: the enemy's move struct, 1: the player's. a = its hits as its user
+; pays for them: the low nibble how many make contact (0 if it doesn't; Rocky
+; Helmet, Rough Skin), the high nibble how many more than one cost a Life Orb.
+; Hits: 1, or 2 for a two-hit move, or for Multi Hit the worst case for the
+; one who pays (the enemy's moves 5, the player's 2). Clobbers bc, de, hl.
 	ld a, e
 	and a
 	jr nz, .player
@@ -2673,21 +2674,28 @@ MSim_MoveContactHits:
 	newfarcall ContactMoveCheck ; engine/battle/contact_recoil.asm
 	pop hl
 	pop de
-	ld a, 0
-	ret nc
+	ld e, 0
+	jr nc, .got_contact
+	ld e, $ff ; (contact: all its hits)
+.got_contact
 	ld a, [hl]
 	cp EFFECT_MULTI_HIT
-	ld a, d
-	ret z
-	ld a, [hl]
+	jr z, .got_hits
+	ld d, 2
 	cp EFFECT_POISON_MULTI_HIT
-	jr z, .two
+	jr z, .got_hits
 	cp EFFECT_DOUBLE_FLINCH_HIT
-	jr z, .two
-	ld a, 1
-	ret
-.two
-	ld a, 2
+	jr z, .got_hits
+	ld d, 1
+.got_hits
+	ld a, d
+	and e
+	and $0f
+	ld e, a
+	ld a, d
+	dec a
+	swap a
+	or e
 	ret
 
 MSim_StoreKindContact:
@@ -4097,14 +4105,27 @@ MSim_\1Acts:
 	; a contact hit on a Rocky Helmet / Rough Skin mon hurts this side (and
 	; a KO there leaves no Life Orb cost)
 	ld a, [wMSimHitContact + MSIM_HC_\3]
-	and a
+	and $0f
 	jr z, .life_orb
 	call MSim_\1ContactRecoil
 	jr c, .user_down
 .life_orb
-	; a Life Orb costs this side 1/10 of its max HP
+	; a Life Orb costs this side 1/10 of its max HP for each hit
+	ld a, [wMSimHitContact + MSIM_HC_\3]
+	swap a
+	and $0f
+	inc a
+.life_orb_hit
+	push af
 	call MSim_\1LifeOrb
-	jr c, .user_down
+	jr c, .life_orb_down
+	pop af
+	dec a
+	jr nz, .life_orb_hit
+	jr .costs_paid
+.life_orb_down
+	pop af
+	jr .user_down
 .costs_paid
 	ld hl, wMSimFlags3
 	bit MSIM_HIT_KO_F, [hl]

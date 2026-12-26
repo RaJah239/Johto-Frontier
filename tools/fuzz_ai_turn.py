@@ -6,6 +6,7 @@ simulation assumes: the enemy's lowest roll, the player's highest, no crits, eve
 (the engine flips a coin); so are moves that lower the user's own stats (not played out: files/BATTLE AI.md).
 Prints every gap. usage: python tools/fuzz_ai_turn.py N [seed] [jobs]"""
 import random
+import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -21,19 +22,38 @@ import fuzz_ai_damage  # noqa: E402
 SELF_DROPS = {"CLOSE_COMBAT", "SUPERPOWER", "OVERHEAT", "LEAF_STORM", "DRACO_METEOR", "HAMMER_ARM", "ICE_HAMMER"}
 MOVES = [m for m in fuzz_ai_damage.MOVES if m not in SELF_DROPS] + ["GIGA_DRAIN", "DRAIN_PUNCH", "DOUBLE_EDGE",
                                                                      "FLARE_BLITZ"]
+MULTI_HITS = ["FURY_STRIKES", "ICICLE_SPEAR", "ROCK_BLAST", "SPIKE_CANNON", "DUAL_CHOP", "IRON_DUKES"]
+if "--multi" in sys.argv:  # (multi-hit moves only, as often as the rest)
+    sys.argv.remove("--multi")
+    MOVES = MOVES + MULTI_HITS * (len(MOVES) // len(MULTI_HITS))
 ITEMS = [None] * 5 + ["LEFTOVERS", "LIFE_ORB", "FOCUS_SASH", "CHOICE_BAND", "CHOICE_SPECS", "EXPERT_BELT",
                       "ROCKY_HELMET", "MUSCLE_BAND"]
 STATUS = [None] * 6 + ["PSN", "BRN", "PAR"]
 WEATHER = [{}] * 3 + list(A.WEATHER.values())
 
 
+# A 2-5 hit move's Life Orb and the Rocky Helmet / Rough Skin it meets count the worst case for the AI (5 hits for its
+# own move, 2 for the player's: test_simulated_multi_hit_life_orb_counts_the_worst_case); its damage counts 2 and 3
+# (test_battle_audit.multi_hits). The engine plays one count, so those costs are left out with such a move.
+WORST_CASE = {"FURY_STRIKES", "ICICLE_SPEAR", "ROCK_BLAST", "SPIKE_CANNON"}
+ROUGH_SKIN = set(re.findall(r"^\s*dw\s+(\w+)", (ROOT / "data/abilities/defensive_abilities/rough_skin_mons.asm")
+                            .read_text(encoding="utf-8"), re.M))
+
+
 def cases(n, seed):
     rng = random.Random(seed)
     species = sorted(s for s, i in SPECIES.items()
                      if i > 0 and not s.startswith(("EGG", "UNOWN_")) and s != "HAXORUS")
-    return [(tuple((rng.choice(species), rng.choice(MOVES), rng.choice(ITEMS), rng.choice(STATUS),
-                    rng.choice((1.0, 1.0, 0.7, 0.4, 0.15))) for _side in range(2)), rng.randrange(len(WEATHER)))
-            for _ in range(n)]
+    out = []
+    while len(out) < n:
+        mons = tuple((rng.choice(species), rng.choice(MOVES), rng.choice(ITEMS), rng.choice(STATUS),
+                      rng.choice((1.0, 1.0, 0.7, 0.4, 0.15))) for _side in range(2))
+        w = rng.randrange(len(WEATHER))
+        if any(m[1] in WORST_CASE and (m[2] == "LIFE_ORB" or o[2] == "ROCKY_HELMET" or o[0] in ROUGH_SKIN)
+               for m, o in ((mons[0], mons[1]), (mons[1], mons[0]))):
+            continue
+        out.append((mons, w))
+    return out
 
 
 def run(job):

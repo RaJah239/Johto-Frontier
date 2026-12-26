@@ -4,7 +4,7 @@ import itertools
 
 import pytest
 
-from battle_lab import ENEMY, PLAYER, STATUS, Lab, Mon, base_battle, battle_const, item_id
+from battle_lab import ENEMY, PLAYER, STATUS, Lab, Mon, base_battle, battle_const, constants, item_id
 from harness import MOVES, SPECIES, Game
 
 PLAIN = Mon("MAGIKARP", "TACKLE")
@@ -562,6 +562,17 @@ def status_stats(lab):
     lab.run("CalcEnemyStats", turn=ENEMY)
 
 
+def multi_hits(lab):
+    """(hook at BattleCommand_EndLoop.double_hit, a = hits - 1) The hits the simulation counts: the enemy's multi-hit
+    move 2 (its two-hit moves too), the player's 2-5 hit move 3 (files/BATTLE AI.md)."""
+    r, game = lab.game.gb.register_file, lab.game
+    effect = game.read_raw("wPlayerMoveStruct", 2)[1]  # MOVE_EFFECT
+    if game.read_raw("hBattleTurn")[0]:
+        r.A = 1
+    elif effect == constants("move_effect_constants.asm")["EFFECT_MULTI_HIT"]:
+        r.A = 2
+
+
 def engine_turn(lab, player, enemy, **fields):
     """(player HP, enemy HP) after one turn in the engine: its move order, each side's first move and residual damage,
     then the end of the turn. As the simulation assumes: the enemy's lowest roll, the player's highest, no crits,
@@ -582,13 +593,20 @@ def engine_turn(lab, player, enemy, **fields):
     if r.HL == (r.D << 8 | r.E):
         return None
     lab.run("DetermineMoveOrder", limit=60000)
-    for side in (PLAYER, ENEMY) if lab.carry() else (ENEMY, PLAYER):
-        lab.run(("DoPlayerTurn", "DoEnemyTurn")[side], turn=side, limit=3000)
-        if not all(hps(lab)):
-            return hps(lab)
-        lab.run("ResidualDamage", turn=side)
-        if not all(hps(lab)):
-            return hps(lab)
+    order = (PLAYER, ENEMY) if lab.carry() else (ENEMY, PLAYER)
+    gb = lab.game.gb
+    loop = lab.game.symbol("BattleCommand_EndLoop.double_hit")
+    gb.hook_register(*loop, multi_hits, lab)
+    try:
+        for side in order:
+            lab.run(("DoPlayerTurn", "DoEnemyTurn")[side], turn=side, limit=3000)
+            if not all(hps(lab)):
+                return hps(lab)
+            lab.run("ResidualDamage", turn=side)
+            if not all(hps(lab)):
+                return hps(lab)
+    finally:
+        gb.hook_deregister(*loop)
     try:
         lab.run("HandleBetweenTurnEffects", limit=600)
     except AssertionError:  # (a faint there goes on to the send-out)
@@ -631,8 +649,11 @@ KO_TURNS = {
     "knock off": (mon("DODRIO", "KNOCK_OFF", status="PAR"), mon("ABRA", "THUNDERPUNCH", hp=0.4, item="ROCKY_HELMET", status="PAR"), {}),
     # (no KO: a hit the target is immune to costs nothing, no Rocky Helmet or Life Orb)
     "immune hit": (mon("SLOWPOKE", "MACH_PUNCH", item="LIFE_ORB", status="PSN"), mon("ROTOM", "CUT", hp=0.7, item="ROCKY_HELMET"), {}),
+    # (no KO: a Life Orb costs 1/10 for each hit of a two-hit move, either side; F81)
+    "two-hit life orb": (mon("BLISSEY", "DUAL_CHOP", item="LIFE_ORB"), mon("SNORLAX", "TACKLE"), {}),
+    "enemy two-hit life orb": (mon("BLISSEY", "TACKLE"), mon("SNORLAX", "IRON_DUKES", item="LIFE_ORB"), {}),
 }
-NO_KO = ("drain then life orb", "immune hit")
+NO_KO = ("drain then life orb", "immune hit", "two-hit life orb", "enemy two-hit life orb")
 
 
 @pytest.mark.parametrize("case", KO_TURNS)
@@ -647,6 +668,22 @@ def test_simulated_ko_turn_keeps_the_hits_own_effects(lab, case):
     if case not in NO_KO:
         assert 0 in real, real
     assert all(abs(a - b) <= 1 for a, b in zip(real, guess)), (real, guess)
+
+
+@pytest.mark.parametrize("side, hits", [(ENEMY, 5), (PLAYER, 2)])
+def test_simulated_multi_hit_life_orb_counts_the_worst_case(lab, side, hits):
+    """F81: a 2-5 hit move's Life Orb costs 1/10 for each hit (BattleCommand_CheckFaint runs after every hit), counted
+    as Rocky Helmet is (files/BATTLE AI.md): the worst case for the AI, 5 hits for its own move, 2 for the player's."""
+    lab.silence()
+    who = 1 if side == ENEMY else 0  # (the hitter's place in the (player, enemy) HPs)
+    pair = lambda item: ((mon("BLISSEY", "TACKLE"), mon("SNORLAX", "FURY_STRIKES", item=item)) if side == ENEMY
+                         else (mon("SNORLAX", "FURY_STRIKES", item=item), mon("BLISSEY", "TACKLE")))
+    no_orb = engine_turn(lab, *pair(None))  # the same turn without its cost (the Tackle it takes)
+    lab.unpatch()
+    lab.silence()
+    sim = simulated_turn(lab, *pair("LIFE_ORB"))
+    max_hp = lab.word(("wBattleMonMaxHP", "wEnemyMonMaxHP")[who])
+    assert sim[who] == no_orb[who] - hits * (max_hp // 10), (sim, no_orb, max_hp)
 
 
 def test_plain_fight_drains_on_a_ko(lab):

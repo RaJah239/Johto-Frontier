@@ -150,14 +150,14 @@ MSim_PlainFight::
 	ret nz
 	; Rocky Helmet, Rough Skin
 	ld a, [wMSimContact + MSIM_C_E_BEST]
-	and a
+	and $0f
 	ld a, [wMSimPunish]
 	jr z, .player_contact
 	and $0f
 	ret nz
 .player_contact
 	ld a, [wMSimContact + MSIM_C_P_BEST]
-	and a
+	and $0f
 	jr z, .substatus
 	ld a, [wMSimPunish]
 	and $f0

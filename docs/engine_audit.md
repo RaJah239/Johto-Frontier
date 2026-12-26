@@ -29,7 +29,8 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       `make test-battle`: 96 frames a turn, 42 on average; lower them as the AI gets faster). Speed-up (the user's
       choice: ability flags per decision, fewer bank-switched calls, same choices): the flag cache is done
       (`ability_flags.asm`; `tools/ai_fingerprint.py --compare`: 415 cases, 0 differ; worst 90.8, average 40.5).
-      Left: the far calls (no free room in the AI's banks to move code next to its callers; about 5 frames at most).
+      The far calls are left as they are (no free room in the AI's banks to move code next to its callers; about 5
+      frames at most): the user's decision (2026-12-26), stop here and keep the cache. Step 6.1 is done.
    2. Predictions against outcomes: thousands of random seeded battles; each turn, the sim's predicted damage, KOs,
       move order and end-of-turn HP against what the engine did. Every gap is a bug or an unmodelled rule.
       Damage done (2026-12-26): `tools/fuzz_ai_damage.py 1500 2` (random species and their abilities, 43 plain
@@ -47,8 +48,14 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       drain, recoil and Life Orb cost, and drain came after Life Orb; fixed) and F80 (an immune hit still paid its costs;
       a Knock Off KO no longer took the Rocky Helmet first; fixed). `fuzz_ai_turn.py 2000 2` after F80, with
       the stats a status gives applied first (`status_stats`: the lab sets a burn without halving Attack): 2 gaps, both
-      a Life Orb that Knock Off takes, whose boost and cost go on in the simulation (documented as not modelled). Left: multi-hit
-      and other move effects.
+      a Life Orb that Knock Off takes, whose boost and cost go on in the simulation (documented as not modelled).
+      Multi-hit (`fuzz_ai_turn.py N seed jobs --multi`: the engine plays the hits the simulation counts, 2 for the
+      AI's 2-5 hit move and 3 for the player's, `test_battle_audit.multi_hits`; their worst-case Life Orb and
+      contact recoil left out): it found F81 (Life Orb once per move, not per hit; fixed). `--multi 1000 3`: 10 gaps;
+      open, to fix next: (a) a hit that KOs ends the move, so the costs of the hits not made (Life Orb, Rocky
+      Helmet) aren't paid (the simulation pays every hit's); (b) a user that faints to Rocky Helmet mid-move deals
+      no more hits; (c) Focus Sash only saves from the first hit (the simulation counts the move as one hit, so it
+      saves). Left after these: other move effects.
    3. No input reading: the same battle state with different player menu choices must give the same AI decision.
    4. Decision scenarios: positions with a clear best action (a KO, a safe switch-in, a safe set-up turn, a coming
       revenge kill); each test asserts the AI's pick.
