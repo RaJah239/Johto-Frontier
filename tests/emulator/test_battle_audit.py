@@ -684,10 +684,15 @@ KO_TURNS.update({
     "enemy super fang after poison": (mon("LUGIA", "TACKLE", status="PSN"), mon("POLIWRATH", "SUPER_FANG"), {}),
     # trap damage at the end of the turn hurts the player's mon first, then the enemy's, then they faint (F85)
     "trap damage player first": (mon("PORYGON2", "WHIRLPOOL", status="PAR"), mon("PIPLUP", "WHIRLPOOL", hp=0.15), {}),
+    # (no KO) Sucker Punch does half damage when its target moves first (F86): Mach Punch, faster, or Dream Eater's
+    # priority
+    "sucker punch moving second": (mon("PORYGONZ", "MACH_PUNCH"), mon("ROSELIA", "SUCKER_PUNCH"), {}),
+    "player sucker punch moving second": (mon("ROSELIA", "SUCKER_PUNCH"), mon("PORYGONZ", "MACH_PUNCH"), {}),
 })
 NO_KO = ("drain then life orb", "immune hit", "two-hit life orb", "enemy two-hit life orb", "false swipe on a ghost",
          "player false swipe on a ghost", "false swipe leaves 1 hp", "player false swipe leaves 1 hp",
-         "super fang after poison", "enemy super fang after poison")
+         "super fang after poison", "enemy super fang after poison", "sucker punch moving second",
+         "player sucker punch moving second")
 
 
 @pytest.mark.parametrize("case", KO_TURNS)

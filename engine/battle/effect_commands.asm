@@ -1068,7 +1068,7 @@ CheckStealthRockTypeMatchup:
 	ld hl, wEnemyMonType1
 .get_type
 	ld a, ROCK
-	jmp CheckTypeMatchup
+	jr CheckTypeMatchup
 
 CheckIgnoreGhostImmunity:
 ; Return nz if the target's Ghost immunities (the matchups after -2 in

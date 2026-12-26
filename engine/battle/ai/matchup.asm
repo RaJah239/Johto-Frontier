@@ -53,6 +53,8 @@ DEF MSIM_P_RECHARGING_F     EQU 1
 DEF MSIM_E_RECHARGE_THIS_F  EQU 2 ; (per turn) its hit is its recharge move
 DEF MSIM_P_RECHARGE_THIS_F  EQU 3
 DEF MSIM_T1_RECHARGE_F      EQU 4 ; AI_SimMoveChoice's forced first-turn attack needs a recharge
+DEF MSIM_E_FIRST_THIS_F     EQU 5 ; (per turn) the enemy moves first, or uses a status move
+                                  ; whoever goes first (Sucker Punch fails: MSim_*Sucker)
 
 ; wMSimFlags
 DEF MSIM_E_BEST_PRIO_F  EQU 0 ; the enemy's strongest move has priority
@@ -180,9 +182,13 @@ DEF MSIM_C_P_HB   EQU 7
 DEF MSIM_HC_E  EQU 0
 DEF MSIM_HC_P  EQU 1
 DEF MSIM_HC_T1 EQU 2
-; (and in wMSimContact) bits 0-2 the contact hits; bit 3 the hit is Super Fang
+; (and in wMSimContact) bits 0-2 the contact hits; bit 3 the hit is Super Fang;
+; bits 4-6 the Life Orb hits - 1 (multi-hit moves: not 0); bit 7 with bits 4-6 the
+; player's Multi Hit move, without them Sucker Punch (MSIM_HC_SUCKER)
 DEF MSIM_HC_FANG_F EQU 3
 DEF MSIM_HC_CONTACT EQU %00000111
+DEF MSIM_HC_MULTI   EQU %01110000
+DEF MSIM_HC_SUCKER  EQU %10000000 ; (and bits 4-6 clear)
 
 ; wMSimKnock: Knock Off as a side's strongest move (it takes the target's item)
 DEF MSIM_K_E_PENDING EQU 0 ; its strongest move is Knock Off and the target's item can be taken
@@ -2582,7 +2588,7 @@ MSim_MoveContactHits:
 ; pays for them: the low nibble how many make contact (0 if it doesn't; Rocky
 ; Helmet, Rough Skin), bits 4-6 how many more than one cost a Life Orb, bit 7
 ; set for the player's Multi Hit move (its damage counts 3 hits, else 2:
-; MSim_*MultiHit), bit 3 (MSIM_HC_FANG_F) set for Super Fang (its hit is half
+; MSim_*MultiHit; Sucker Punch: bit 7 alone), bit 3 (MSIM_HC_FANG_F) set for Super Fang (its hit is half
 ; the target's HP when it lands: MSim_FangHit). Hits paid for: 1, or 2 for a
 ; two-hit move, or for Multi Hit the worst case for the one who pays (the
 ; enemy's moves 5, the player's 2). Clobbers bc, de, hl.
@@ -2621,7 +2627,13 @@ MSim_MoveContactHits:
 	jr z, .got_hits
 	ld d, 1
 	cp EFFECT_SUPER_FANG
+	jr z, .fang
+	cp EFFECT_SUCKER_PUNCH
 	jr nz, .got_hits
+	call .got_hits
+	or MSIM_HC_SUCKER
+	ret
+.fang
 	call .got_hits
 	or 1 << MSIM_HC_FANG_F
 	ret
@@ -3379,6 +3391,8 @@ MSim_PlayTurn:
 	bit MSIM_E_FASTER_F, b
 	jr z, .player_first
 .enemy_first
+	ld hl, wMSimRecharge
+	set MSIM_E_FIRST_THIS_F, [hl]
 	call MSim_EnemyActs
 	and a
 	ret nz
@@ -3387,6 +3401,8 @@ MSim_PlayTurn:
 	ret nz
 	jmp MSim_EndOfTurn
 .player_first
+	ld hl, wMSimRecharge
+	res MSIM_E_FIRST_THIS_F, [hl]
 	call MSim_PlayerActs
 	and a
 	ret nz
@@ -3854,7 +3870,7 @@ MSim_\1Acts:
 	ENDC
 	; a two-hit or Multi Hit move: hit by hit
 	ld a, [wMSimHitContact + MSIM_HC_\3]
-	and $f0
+	and MSIM_HC_MULTI
 	jr z, .one_hit
 	call MSim_\1MultiHit
 	jp c, .user_down ; has to be `jp`
@@ -4079,6 +4095,60 @@ ENDM
 	msim_multi_hit Enemy, Player, E
 	msim_multi_hit Player, Enemy, P
 
+MSim_PlayerSucker:
+; bc = the player's hit. Its Sucker Punch fails (half damage, as
+; BattleCommand_SuckerPunch) when the enemy moves first or uses a status
+; move: heals, or its forced first-turn status move. Preserves bc otherwise.
+	ld a, [wMSimHitContact + MSIM_HC_P]
+	and MSIM_HC_SUCKER | MSIM_HC_MULTI
+	cp MSIM_HC_SUCKER
+	ret nz
+	ld a, [wMSimRecharge]
+	bit MSIM_E_FIRST_THIS_F, a
+	jr nz, MSim_HalveHit
+	ld a, [wMSimFlags3]
+	bit MSIM_E_HEALS_F, a
+	jr nz, MSim_HalveHit
+	ld a, [wMSimT1Kind]
+	and $7f
+	cp MSIM_T1_STATUS
+	jr z, MSim_HalveHit
+	cp MSIM_T1_HEAL
+	ret nz
+	; fallthrough
+
+MSim_HalveHit:
+	srl b
+	rr c
+	ret
+
+MSim_EnemySucker:
+; bc = the enemy's hit: the same when the player moves first or uses a status
+; move: heals, sets up or uses its status move (MSim_PlayerSetupTurn,
+; MSim_PlayerStatusTurn: not when its hit KOs).
+	ld a, [wMSimHitContact + MSIM_HC_E]
+	and MSIM_HC_SUCKER | MSIM_HC_MULTI
+	cp MSIM_HC_SUCKER
+	ret nz
+	ld a, [wMSimRecharge]
+	bit MSIM_E_FIRST_THIS_F, a
+	jr z, MSim_HalveHit
+	ld a, [wMSimFlags3]
+	bit MSIM_P_HEALS_F, a
+	jr nz, MSim_HalveHit
+	ld a, [wMSimPlayerBoostTurns]
+	and $0f
+	ld hl, wMSimPStatusThis
+	or [hl]
+	ret z
+	push de
+	ld hl, wMSimPlayerHit
+	ld de, wMSimEnemyHP
+	call MSim_WordGE
+	pop de
+	ret c ; (it attacks)
+	jr MSim_HalveHit
+
 MSim_FangHit:
 ; a = the hit's wMSimHitContact, hl = the target's HP (big-endian), bc = the
 ; hit. For Super Fang (not 0: an immune or Ultimate target), bc = half the HP
@@ -4122,6 +4192,7 @@ MSim_EnemyEndures:
 	ld a, [wMSimHitContact + MSIM_HC_P]
 	ld hl, wMSimEnemyHP
 	call MSim_FangHit
+	call MSim_PlayerSucker
 	ld a, [wMSimChoice]
 	and 1 << MSIM_SWIPE_P | 1 << MSIM_CH_P_BEST
 	cp 1 << MSIM_SWIPE_P | 1 << MSIM_CH_P_BEST
@@ -4154,6 +4225,7 @@ MSim_PlayerEndures:
 	ld a, [wMSimHitContact + MSIM_HC_E]
 	ld hl, wMSimPlayerHP
 	call MSim_FangHit
+	call MSim_EnemySucker
 	ld a, [wMSimChoice]
 	bit MSIM_SWIPE_T1, a
 	jr z, .no_t1
@@ -5698,7 +5770,7 @@ MSim_RunBoostPlans:
 	jr z, .setup_turn
 .turn_result
 	cp MSIM_ENEMY_WINS
-	jr nz, .no ; it went down while setting up
+	jmp nz, .no ; it went down while setting up
 	scf
 	ret
 
@@ -5713,6 +5785,8 @@ MSim_RunBoostPlans:
 	ld [wMSimBoostsPlanned], a
 	jr .fight
 .boost
+	ld hl, wMSimRecharge ; (its boost: the player's Sucker Punch fails)
+	set MSIM_E_FIRST_THIS_F, [hl]
 	; the player hits first (priority, or faster): then the boost
 	ld a, [wMSimFlags]
 	bit MSIM_P_PRIO_THIS_F, a
@@ -5938,6 +6012,8 @@ MSim_RunReset:
 	ld bc, 4
 	call CopyBytes
 	call MSim_ChooseActions
+	ld hl, wMSimRecharge ; (a status move: the player's Sucker Punch fails)
+	set MSIM_E_FIRST_THIS_F, [hl]
 	pop bc
 	ld a, b
 	cp EFFECT_FORCE_SWITCH

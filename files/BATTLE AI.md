@@ -287,6 +287,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 - **Draining moves** give back half the damage they deal. Dream Eater only works on a sleeping target. A hit that knocks the target out still drains, by the HP the target had left.
 - **Multi-hit moves:** its own 2-5 hit moves (Rock Blast, Fury Strikes) count as 2 hits, yours as 3; two-hit moves (Iron Dukes, Twineedle) as 2 for both. They're played hit by hit, as in a battle: a hit that knocks the target out ends the move, a Pokémon knocked out by Rocky Helmet or Rough Skin mid-move deals no more hits, and a Focus Sash or Sturdy only saves from the first hit.
 - **False Swipe** hits Ghost types and always leaves its target at least 1 HP, so it never counts as a knock-out.
+- **Sucker Punch** does half damage when its target moves first or uses a status move (healing, setting up, a status move).
 - **Super Fang** takes half the HP its target has when it lands, so its hits shrink as the fight goes on (it only knocks out a Pokémon at 1 HP).
 - **Trapping moves** (Wrap, Fire Spin, Whirlpool, Sand Tomb): the trapped Pokémon loses 1/8 of its max HP at the end of each turn, for 2 turns when it traps you (the shortest trap) and 5 when you trap it (the longest; Grip Claw 7). Your Pokémon takes its trap damage first, then its Pokémon, as in battle. Not through a Substitute or with Magic Guard. Traps already in place count too.
 - **Substitutes** already up, on either side, take hits until those add up to their HP (at most 3; not against Infiltrator).
