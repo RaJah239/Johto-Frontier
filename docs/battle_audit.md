@@ -196,6 +196,7 @@ turns or HP in common fights, L is rare or small. Many abilities have an empty s
 | F75 | `core.asm` `UseConfusionHealingItem` | A Bitter Berry (or a Miracleberry that only cures confusion) doesn't go through `ConsumeHeldItem`, so Harvest can't regrow it (latent: no mon has Harvest) | L | fixed: it calls `RecordHarvestBerry` (`test_a_confusion_berry_can_be_harvested`) |
 | F76 | `core.asm` `PassedBattleMonEntrance` | The player's Baton Pass passed the stat stages only; the enemy's also passes Substitute, Focus Energy, Leech Seed, Curse, confusion, Taunt, the bad-poison flag and being trapped (was D13; decided: the player's passes the same) | M | fixed |
 | F77 | `ai/matchup.asm` `MSim_LoadCandidate` | The AI's simulation of its own Baton Pass passed the stat stages only: no Substitute (nor its taking the hit on the way in), Leech Seed or Taunt | M | fixed |
+| F78 | `ai/matchup.asm` `msim_residual` | When Leech Seed drained a mon's last HP, the simulation gave the seeder nothing; the engine heals it by the HP drained (what that mon had left). Found by `tools/fuzz_ai_end_of_turn.py` | L | fixed (`test_simulated_leech_seed_ko_still_heals`; benchmark unchanged) |
 
 ### Decisions
 

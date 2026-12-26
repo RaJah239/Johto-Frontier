@@ -537,6 +537,19 @@ def test_simulated_end_of_turn_matches_the_engine(lab, case):
     assert out == []
 
 
+
+@pytest.mark.parametrize("seeded", ["Player", "Enemy"])
+def test_simulated_leech_seed_ko_still_heals(lab, seeded):
+    """tools/fuzz_ai_end_of_turn.py: when Leech Seed drains a mon's last HP, the seeder still gets what was drained
+    (the HP that mon had left), in the engine and in the simulation (msim_residual)."""
+    lab.silence()
+    low, hurt = mon("MILOTIC", hp=0.05), mon("MILOTIC", hp=0.5)
+    player, enemy = (low, hurt) if seeded == "Player" else (hurt, low)
+    real, guess = end_of_turn(lab, player, enemy, 1, **{f"w{seeded}SubStatus4": bit("SUBSTATUS_LEECH_SEED")})
+    assert 0 in real[0], real  # the seeded mon faints
+    assert real == guess
+
+
 # Switch-ins
 
 ENTERED = {"wEnemyMonHP": 2, "wEnemyMonItem": 1, "wEnemyMonStatus": 1, "wEnemyMonAttack": 10, "wEnemyStatLevels": 7,

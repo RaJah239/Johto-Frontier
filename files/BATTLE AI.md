@@ -298,7 +298,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
 - **Out of PP:** a side with no move it can use (no PP left, or only its Disabled move has PP) uses Struggle.
 - **Both go down in the same turn** (sandstorm, say): you win the fight, unless it was your last Pokémon with HP and it has another left: then it wins.
 - **Damage over time:**
-  - after each side moves: poison, burn and frostbite 1/16; bad poison 1/16 more each turn; Leech Seed 1/8, which goes to the other side; Nightmare 1/8; Curse 1/4
+  - after each side moves: poison, burn and frostbite 1/16; bad poison 1/16 more each turn; Leech Seed 1/8, which goes to the other side (when it knocks the seeded Pokémon out, the other side gets what that Pokémon had left); Nightmare 1/8; Curse 1/4
   - **Poison Heal** heals 1/8 from poison instead (with bad poison, the amount it would have lost)
   - at the end of each turn: sandstorm 1/16 while it lasts (not for Rock, Ground and Steel types or Overcoat); snow does no damage in this game; Solar Power loses 1/8 in the sun
   - Magic Guard ignores all of this damage

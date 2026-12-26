@@ -4318,11 +4318,26 @@ MSim_\1Residual:
 .seeded
 	ld a, 3
 	call MSim_\1MaxShare
+	; (a KO drains only the HP it had left: the other side still gets that)
+	ld hl, wMSim\1HP
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+	ld a, l
+	sub c
+	ld a, h
+	sbc b
+	jr nc, .drain
+	ld b, h
+	ld c, l
+.drain
 	push bc
 	call MSim_Subtract\1HP
 	pop bc
-	jr c, .faints
+	push af
 	call MSim_Heal\6
+	pop af
+	jr c, .faints
 .curse
 	ld a, [\51]
 	and 1 << SUBSTATUS_NIGHTMARE | 1 << SUBSTATUS_CURSE
