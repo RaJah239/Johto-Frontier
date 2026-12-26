@@ -53,7 +53,10 @@ DEF FACTORY_NAME_TILES EQU 7
 ; ...and the hint line's START button, like the font's "<se><le><ct>", after them
 DEF FACTORY_START_TILE  EQU FACTORY_NAME_TILE + 2 * PARTY_LENGTH * FACTORY_NAME_TILES
 DEF FACTORY_START_TILES EQU 3
-	assert FACTORY_START_TILE + FACTORY_START_TILES <= $80
+; ...and the tags' letters in one color each (FactoryMenu_TagGlyphs)
+DEF FACTORY_TAG_TILE  EQU FACTORY_START_TILE + FACTORY_START_TILES
+DEF FACTORY_TAG_TILES EQU 12
+	assert FACTORY_TAG_TILE + FACTORY_TAG_TILES <= $80
 
 ; Challenge pools (see BattleTowerChallengePools)
 	const_def

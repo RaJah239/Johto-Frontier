@@ -486,6 +486,7 @@ FactoryMenu_LoadScreen:
 	farcall PlaySpriteAnimations
 	call FactoryMenu_LoadNames
 	call FactoryMenu_LoadStart
+	call FactoryMenu_LoadTags
 	call FactoryMenu_DrawScreen
 	call SetDefaultBGPAndOBP
 	jmp FactoryMenu_Apply
@@ -591,7 +592,8 @@ FactoryMenu_DrawRows:
 
 FactoryMenu_DrawRow:
 ; a = slot: its tag under its name (the name has its own tiles, which
-; FactoryMenu_LoadName draws).
+; FactoryMenu_LoadName draws), in the tags' own tiles: blue on your side,
+; red on the offers'.
 	push af
 	call FactoryMenu_SlotTile
 	ld de, SCREEN_WIDTH + 3
@@ -600,10 +602,108 @@ FactoryMenu_DrawRow:
 	lb bc, 1, FACTORY_NAME_TILES
 	call ClearBox
 	pop hl
+	push hl
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld bc, FACTORY_NAME_TILES
+	xor a
+	call ByteFill
+	pop hl
 	pop af
 	call FactoryMenu_GetTag
 	ret z
-	jmp PlaceString
+	ld b, d
+	ld c, e
+.tile
+	ld [hl], b
+	inc b
+	push hl
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld [hl], VRAM_BANK_1 | PAL_BG_TEXT
+	pop hl
+	inc hl
+	dec c
+	jr nz, .tile
+	ret
+
+; The tags' letters, each in one color of the text palette (_CGB_PartyMenuPals):
+; your side's in blue (color 2), the offers' in red (color 1).
+DEF FACTORY_TAG_OUT  EQU FACTORY_TAG_TILE
+DEF FACTORY_TAG_NEW  EQU FACTORY_TAG_TILE + 3
+DEF FACTORY_TAG_IN   EQU FACTORY_TAG_TILE + 6
+DEF FACTORY_TAG_GAVE EQU FACTORY_TAG_TILE + 8
+
+FactoryMenu_LoadTags:
+	ldh a, [rSVBK]
+	ld d, a
+	ld e, FACTORY_TAG_TILES
+	push de ; d = rSVBK, e = tile count
+	ld b, FACTORY_TAG_TILE
+	push bc
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	ld hl, FactoryMenu_TagGlyphs
+	ld de, wScratchTilemap
+.glyph
+	; the font's 1bpp glyph, after the tiles drawn so far
+	ld a, [hli]
+	push hl
+	push de
+	sub $80
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	ld bc, Font
+	add hl, bc
+	ld de, wScratchTilemap + FACTORY_TAG_TILES tiles
+	ld bc, LEN_1BPP_TILE
+	ld a, BANK(Font)
+	call FarCopyBytes
+	pop de
+	pop hl
+	ld a, [hli] ; its color: 1 or 2
+	push hl
+	ld b, a
+	ld hl, wScratchTilemap + FACTORY_TAG_TILES tiles
+	ld c, LEN_1BPP_TILE
+.row
+	ld a, [hli]
+	bit 0, b
+	jr z, .color2
+	ld [de], a ; color 1: the low bitplane alone
+	inc de
+	xor a
+	ld [de], a
+	jr .next_row
+
+.color2
+	inc de ; color 2: the high bitplane alone
+	ld [de], a
+	dec de
+	xor a
+	ld [de], a
+	inc de
+.next_row
+	inc de
+	dec c
+	jr nz, .row
+	pop hl
+	ld a, [hl]
+	cp "@"
+	jr nz, .glyph
+	pop af ; a = tile
+	jmp FactoryMenu_DrawVWFTiles.send
+
+FactoryMenu_TagGlyphs:
+	db "O", 2, "u", 2, "t", 2 ; FACTORY_TAG_OUT
+	db "N", 2, "e", 2, "w", 2 ; FACTORY_TAG_NEW
+	db "I", 1, "n", 1         ; FACTORY_TAG_IN
+	db "G", 1, "a", 1, "v", 1, "e", 1 ; FACTORY_TAG_GAVE
+	db "@"
+	assert @ - FactoryMenu_TagGlyphs == 2 * FACTORY_TAG_TILES + 1
 
 FactoryMenu_LoadNames:
 	xor a
@@ -720,16 +820,16 @@ FactoryMenu_DrawVWFTiles:
 	ret
 
 FactoryMenu_GetTag:
-; a = slot. Return de = its tag and nz, or z if it has none.
+; a = slot. Return nz with d = its tag's first tile and e = its length, or z
 	ld b, a
 	ld a, [wFactoryPending]
 	cp b
 	jr nz, .not_marked
-	ld de, FactoryMenu_OutTag
+	lb de, FACTORY_TAG_OUT, 3
 	ld a, b
 	cp PARTY_LENGTH
 	jr c, .found
-	ld de, FactoryMenu_InTag
+	lb de, FACTORY_TAG_IN, 2
 	jr .found
 
 .not_marked
@@ -741,7 +841,7 @@ FactoryMenu_GetTag:
 	ld a, [wFactoryNewMask]
 	and c
 	ret z
-	ld de, FactoryMenu_NewTag
+	lb de, FACTORY_TAG_NEW, 3
 	jr .found
 
 .offer
@@ -751,7 +851,7 @@ FactoryMenu_GetTag:
 	ld a, [wFactoryGaveMask]
 	and c
 	ret z
-	ld de, FactoryMenu_GaveTag
+	lb de, FACTORY_TAG_GAVE, 4
 .found
 	or 1
 	ret
@@ -1027,10 +1127,6 @@ FactoryMenu_RentalsText:  db "Rentals@"
 FactoryMenu_TheirsText:   db "Theirs@"
 FactoryMenu_SwapsText:    db "Swaps:@"
 FactoryMenu_FinishedText: db "Finished?@"
-FactoryMenu_OutTag:       db "Out@"
-FactoryMenu_InTag:        db "In@"
-FactoryMenu_NewTag:       db "New@"
-FactoryMenu_GaveTag:      db "Gave@"
 FactoryMenu_MainHint:     db "A:Swap  B:Exit@"
 FactoryMenu_MoreHint:     db "<se><le><ct>:Order @" ; then the START button and ":Info"
 .End:

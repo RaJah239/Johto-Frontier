@@ -178,6 +178,63 @@ def check_names(game, slots=range(12)):
 START_TILE, START_TILES = 12 * NAME_TILES, 3  # FACTORY_START_*
 
 
+TAG_TILE = START_TILE + START_TILES  # FACTORY_TAG_TILE
+TAG_TILES = {"Out": TAG_TILE, "New": TAG_TILE + 3, "In": TAG_TILE + 6, "Gave": TAG_TILE + 8}
+TAG_COLORS = {"Out": 2, "New": 2, "In": 1, "Gave": 1}  # the text palette's blue and red
+
+
+def tag(game, slot):
+    """The tag under a slot's name ("" if none), with its attributes checked."""
+    cell = (2 + 2 * (slot % 6)) * WIDTH + (13 if slot >= 6 else 3)
+    tiles = list(game.read_raw("wTilemap", WIDTH * 18)[cell:cell + NAME_TILES])
+    attrs = list(game.read_raw("wAttrmap", WIDTH * 18)[cell:cell + NAME_TILES])
+    for name, first in TAG_TILES.items():
+        if tiles[0] == first:
+            n = len(name)
+            assert tiles == list(range(first, first + n)) + [CODES[" "]] * (NAME_TILES - n)
+            assert attrs == [0x08 | 7] * n + [0] * (NAME_TILES - n)  # VRAM bank 1, PAL_BG_TEXT
+            return name
+    assert tiles == [CODES[" "]] * NAME_TILES and attrs == [0] * NAME_TILES
+    return ""
+
+
+def test_tags_are_blue_on_your_side_and_red_on_the_offers(menu):
+    font = (ROOT / "gfx/font/font.1bpp").read_bytes()
+    vram = bytes(menu.gb.memory[1, 0x9000 + TAG_TILE * 16:0x9000 + (TAG_TILE + 12) * 16])
+    for name, first in TAG_TILES.items():
+        for k, ch in enumerate(name):
+            glyph = font[(CODES[ch] - 0x80) * 8:(CODES[ch] - 0x80) * 8 + 8]
+            tile = vram[(first - TAG_TILE + k) * 16:(first - TAG_TILE + k + 1) * 16]
+            low, high = tile[0::2], tile[1::2]
+            if TAG_COLORS[name] == 1:
+                assert low == glyph and not any(high), (name, ch)
+            else:
+                assert high == glyph and not any(low), (name, ch)
+    # the text palette's color 1 is red and color 2 blue
+    bank, address = menu.symbol("wBGPals2")
+    pal = bytes(menu.gb.memory[bank, address + 7 * 8:address + 8 * 8])
+    colors = [int.from_bytes(pal[2 * i:2 * i + 2], "little") for i in range(4)]
+    rgb = [(c & 31, c >> 5 & 31, c >> 10 & 31) for c in colors]
+    assert rgb[1][0] > rgb[1][2] and rgb[2][2] > rgb[2][0], rgb
+    # all four tags, each on its side
+    slot = 1
+    move_to(menu, slot)
+    offer = free_offer(menu, slot)
+    tap(menu, "a")
+    assert tag(menu, slot) == "Out"
+    move_to(menu, slot)
+    tap(menu, "a")  # unmark
+    assert tag(menu, slot) == ""
+    move_to(menu, 6 + offer)
+    tap(menu, "a")
+    assert tag(menu, 6 + offer) == "In"
+    move_to(menu, slot)
+    tap(menu, "a")
+    assert tag(menu, slot) == "New" and tag(menu, 6 + offer) == "Gave"
+    assert all(tag(menu, s) == "" for s in range(12) if s not in (slot, 6 + offer))
+    shot(menu, "tags")
+
+
 def hint_codes(game):
     return list(game.read_raw("wTilemap", WIDTH * 18)[16 * WIDTH + 1:16 * WIDTH + 19])
 
@@ -280,7 +337,7 @@ def test_swap_is_immediate(menu):
     tap(menu, "a")
     assert menu.read_raw("wFactoryPending")[0] == slot
     assert cursor(menu) == 6 + slot  # crossed to the offers
-    assert rows(menu)[2 + 2 * slot][3:6] == "Out"
+    assert tag(menu, slot) == "Out"
     move_to(menu, 6 + offer)
     menu.press("a", 2, 0)
     menu.tick(3)  # the data, tilemap and minis all change within a few frames
@@ -288,8 +345,8 @@ def test_swap_is_immediate(menu):
     assert new_yours[slot] == offers[offer] and new_offers[offer] == yours[slot]
     assert masks(menu) == (1 << slot, 1 << offer)
     screen = rows(menu)
-    assert screen[2 + 2 * slot][3:6] == "New"
-    assert screen[2 + 2 * offer][13:17] == "Gave"
+    assert tag(menu, slot) == "New"
+    assert tag(menu, 6 + offer) == "Gave"
     assert "Swaps:1" in screen[14]
     check_names(menu, (slot, 6 + offer))  # both names followed their Pokemon
     shot(menu, "swapped")
@@ -299,7 +356,10 @@ def test_swap_is_immediate(menu):
 
 def frames_until_on_screen(game, x, y, char, limit=10):
     """Frames until tile (x, y) of the shown BG map holds char."""
-    tile = next(k for k, v in CHARS.items() if v == char)
+    return frames_until_tile(game, x, y, next(k for k, v in CHARS.items() if v == char), limit)
+
+
+def frames_until_tile(game, x, y, tile, limit=10):
     for frame in range(limit):
         base = 0x9C00 if game.gb.memory[0xFF40] & 0x08 else 0x9800
         scx, scy = game.gb.memory[0xFF43], game.gb.memory[0xFF42]
@@ -404,7 +464,7 @@ def test_input_reaches_the_screen_within_a_few_frames(menu):
     tap(menu, "a")
     move_to(menu, 6 + offer)
     menu.press("a", 1, 0)
-    assert frames_until_on_screen(menu, 3, 4, "N") <= 3  # "New" under the incoming mon
+    assert frames_until_tile(menu, 3, 4, TAG_TILES["New"]) <= 3  # "New" under the incoming mon
 
 
 def swap(game, slot, offer):
@@ -466,7 +526,7 @@ def test_select_reorders_your_side_with_its_marks(menu):
     after = species(menu)[0]
     assert after[0] == yours[2] and after[2] == yours[0]
     assert masks(menu)[0] == 1 << 2  # "New" moved with it
-    assert rows(menu)[6][3:6] == "New"
+    assert tag(menu, 2) == "New"
     check_names(menu, (0, 2))
     # Select on the offers does nothing
     tap(menu, "right")
