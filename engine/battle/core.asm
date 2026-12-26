@@ -1649,7 +1649,15 @@ FaintYourPokemon:
 	farcall LoadPlayerFaintIcon
 	call WaitBGMap
 
+	; The foe's knock-out ability (also when this mon fainted on its own turn:
+	; recoil, poison, Spikes...)
+	ldh a, [hBattleTurn]
+	push af
+	ld a, 1 ; (the enemy's, whichever side's turn it is)
+	ldh [hBattleTurn], a
 	farcall KOBoost
+	pop af
+	ldh [hBattleTurn], a
 
 	call StopDangerSound
 	call WaitSFX
@@ -1681,7 +1689,15 @@ FaintEnemyPokemon:
 	farcall LoadEnemyFaintIcon
 	call WaitBGMap
 
+	; The foe's knock-out ability (also when this mon fainted on its own turn:
+	; recoil, poison, Spikes...)
+	ldh a, [hBattleTurn]
+	push af
+	xor a ; (the player's, whichever side's turn it is)
+	ldh [hBattleTurn], a
 	farcall KOBoost
+	pop af
+	ldh [hBattleTurn], a
 
 	call WaitSFX
 

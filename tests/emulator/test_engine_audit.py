@@ -2415,3 +2415,52 @@ def test_chaotic_boost(lab, side, roll):
     mine = stat_levels(lab, us)
     assert sum(mine) > 7 * 7 and all(level >= 7 for level in mine), mine
     assert stat_levels(lab, them) == [7] * 7
+
+
+
+# Knock-out abilities (knock_out_abilities/*.asm): 'when knocks out or a foe faints in front of it'. KOBoost runs as
+# the foe's faint is shown (FaintEnemyPokemon / FaintYourPokemon), whichever side's turn it was: its own hit, or the
+# foe fainting on its own turn (recoil, poison...).
+
+KO_BOOSTS = {"MoxiePokemon": 0, "FlashStepPokemon": 2, "IgnisPokemon": 3}
+
+
+def faint_foe(lab, side, turn, **fields):
+    """The foe of side's mon (MILOTIC) faints with hBattleTurn = turn."""
+    who, other = mon("MILOTIC", "TACKLE"), mon("MACHAMP", "TACKLE")
+    foe = ("wEnemyMonHP", "wBattleMonHP")[side]
+    lab.setup(*(([who], [other]) if side == PLAYER else ([other], [who])), **{foe: bytes(2), **fields})
+    lab.run(("FaintEnemyPokemon", "FaintYourPokemon")[side], turn=turn, limit=200000)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("whose_turn", ["its own", "the foe's"])
+@pytest.mark.parametrize("label", KO_BOOSTS)
+@pytest.mark.parametrize("level, raised", [(7, True), (9, True), (10, False)])
+def test_ko_stat_boosts(lab, side, whose_turn, label, level, raised):
+    """Moxie / Flash Step / Ignis: +1 Attack / Speed / Sp. Atk when the foe faints in front of it, up to +3."""
+    lab.silence()
+    lab.ability(label, "MILOTIC")
+    us = ("Player", "Enemy")[side]
+    levels = [7] * 7
+    levels[KO_BOOSTS[label]] = level
+    turn = side if whose_turn == "its own" else 1 - side
+    faint_foe(lab, side, turn, **{f"w{us}StatLevels": bytes(levels)})
+    assert stat_levels(lab, us)[KO_BOOSTS[label]] == level + raised
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("whose_turn", ["its own", "the foe's"])
+def test_life_drain_and_renewal_on_a_ko(lab, side, whose_turn):
+    """Life Drain: 'recover HP by 1/8 of its max hp'; Renewal: 'recovers from status problems' (as the foe faints)."""
+    lab.silence()
+    lab.ability("LifeDrainPokemon", "MILOTIC")
+    us = ("wBattleMon", "wEnemyMon")[side]
+    turn = side if whose_turn == "its own" else 1 - side
+    faint_foe(lab, side, turn, **{f"{us}HP": (10).to_bytes(2, "big")})
+    assert lab.word(f"{us}HP") == 10 + lab.word(f"{us}MaxHP") // 8
+    lab.unpatch()
+    lab.silence()
+    lab.ability("RenewalPokemon", "MILOTIC")
+    faint_foe(lab, side, turn, **{f"{us}Status": bytes([1 << 3])})  # poisoned
+    assert lab.game.read_raw(f"{us}Status")[0] == 0
