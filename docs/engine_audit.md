@@ -62,7 +62,8 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       (False Swipe: hits Ghosts, leaves 1 HP). Sorted: Sucker Punch and Counter were harness gaps (`engine_turn`
       now sets `wEnemyGoesFirst` and the counter moves, which the battle loop and the silenced used-move text set).
       Fixed: F84 (Super Fang was played as a fixed hit of half the HP at the start of the fight; now half the
-      HP the target has when it lands). Open: (b) Flail / Reversal take their power from the
+      HP the target has when it lands) and F85 (the enemy's trap damage came first; `HandleWrap` hurts the player's
+      mon first). `--effects 600 5 4` after F84: 11 gaps, 8 of them Flail / Reversal. Open: (b) Flail / Reversal take their power from the
       HP at the start of the fight, not when used: needs decision (per-band damage costs speed). (c) Counter, Mirror
       Coat and Explosion are only played out as the AI's forced first-turn move, so they need a fuzz of
       AI_SimMoveChoice's moves (the player's Counter / Mirror Coat aren't played out: needs decision). Rerun

@@ -682,6 +682,8 @@ KO_TURNS.update({
     # (no KO) Super Fang halves the HP its target has when it lands: here after the target's own poison (F84)
     "super fang after poison": (mon("POLIWRATH", "SUPER_FANG"), mon("LUGIA", "TACKLE", status="PSN"), {}),
     "enemy super fang after poison": (mon("LUGIA", "TACKLE", status="PSN"), mon("POLIWRATH", "SUPER_FANG"), {}),
+    # trap damage at the end of the turn hurts the player's mon first, then the enemy's, then they faint (F85)
+    "trap damage player first": (mon("PORYGON2", "WHIRLPOOL", status="PAR"), mon("PIPLUP", "WHIRLPOOL", hp=0.15), {}),
 })
 NO_KO = ("drain then life orb", "immune hit", "two-hit life orb", "enemy two-hit life orb", "false swipe on a ghost",
          "player false swipe on a ghost", "false swipe leaves 1 hp", "player false swipe leaves 1 hp",

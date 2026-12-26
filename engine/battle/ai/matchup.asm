@@ -8062,39 +8062,49 @@ MSim_PlayerTraps:
 
 MSim_TrapDamage:
 ; (MSim_EndOfTurn) Trapped mons lose 1/8 of their max HP (not with Magic
-; Guard). a = 0, or the winner.
+; Guard), the player's first, as HandleWrap does. a = 0, or the winner (if
+; both go down, the player wins).
+	call .player
+	jr nc, .enemy_only
+	call .enemy
+	ld a, MSIM_PLAYER_WINS
+	ret c
+	ld a, MSIM_ENEMY_WINS
+	ret
+.enemy_only
+	call .enemy
+	ld a, MSIM_PLAYER_WINS
+	ret c
+	xor a
+	ret
+.enemy
+; carry if it knocks the enemy's mon out
 	ld hl, wMSimTrapTurns
 	ld a, [hl]
 	and MSIM_TRAP_ENEMY_MASK
-	jr z, .player
+	ret z
 	dec [hl]
 	ld a, [wMSimFlags2]
 	bit MSIM_E_MAGIC_GUARD_F, a
-	jr nz, .player
+	ret nz
 	ld a, 3
 	call MSim_EnemyMaxShare
-	call MSim_SubtractEnemyHP
-	ld a, MSIM_PLAYER_WINS
-	ret c
+	jmp MSim_SubtractEnemyHP
 .player
+; carry if it knocks the player's mon out
 	ld hl, wMSimTrapTurns
 	ld a, [hl]
 	and MSIM_TRAP_PLAYER_MASK
-	jr z, .none
+	ret z
 	ld a, [hl]
 	sub 1 << 3
 	ld [hl], a
 	ld a, [wMSimFlags2]
 	bit MSIM_P_MAGIC_GUARD_F, a
-	jr nz, .none
+	ret nz
 	ld a, 3
 	call MSim_PlayerMaxShare
-	call MSim_SubtractPlayerHP
-	ld a, MSIM_ENEMY_WINS
-	ret c
-.none
-	xor a
-	ret
+	jmp MSim_SubtractPlayerHP
 
 MSim_ApplyT1Field:
 ; (MSim_ApplyInflict) The enemy's first-turn effect a (MSIM_FIELD_*) happens.
