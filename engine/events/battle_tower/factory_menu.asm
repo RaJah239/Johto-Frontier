@@ -24,8 +24,8 @@ BattleFactory_Menu::
 .loop
 	call DelayFrame
 	call GetJoypad
+	call FactoryMenu_AnimateOffers ; before the sprites move on: OAM shows this frame now
 	farcall PlaySpriteAnimations
-	call FactoryMenu_AnimateOffers
 	call FactoryMenu_UpdateHintPage
 	ldh a, [hJoyPressed]
 	call FactoryMenu_HandleInput
@@ -493,8 +493,9 @@ FactoryMenu_DrawScreen:
 .offers_title
 	hlcoord SCREEN_WIDTH / 2 + 1, 0
 	call PlaceString
-	; the offers' minis: 2x2 tiles of the shown frame in BG palette slot + 1
-	ld a, [wFactoryMiniFrame]
+	; the offers' minis: 2x2 tiles of the sprites' frame in BG palette slot + 1
+	call FactoryMenu_SpriteFrame
+	ld [wFactoryMiniFrame], a
 	add a
 	add a
 	add FACTORY_BG_MINI_TILE
@@ -744,15 +745,18 @@ FactoryMenu_DrawHint:
 	hlcoord 1, 16
 	jmp PlaceString
 
-FactoryMenu_AnimateOffers:
-; Every 8 frames the offers' minis show their other frame, like your rentals'
-; sprites. Their 24 tile IDs go straight to the shown BG map, two per H-Blank:
-; no whole-map copy, so input never waits on it.
-	ldh a, [hVBlankCounter]
-	rrca
-	rrca
-	rrca
+FactoryMenu_SpriteFrame:
+; Return a = the frame your rentals' sprites show (0 or 1). They start
+; together (FactoryInitMonIcons) at one speed, so the first one speaks for all.
+	ld a, [wSpriteAnimationStructs + SPRITEANIMSTRUCT_FRAME]
 	and 1
+	ret
+
+FactoryMenu_AnimateOffers:
+; The offers' minis show the frame your rentals' sprites show. Their 24 tile
+; IDs go straight to the shown BG map, two per H-Blank: no whole-map copy, so
+; input never waits on it.
+	call FactoryMenu_SpriteFrame
 	ld hl, wFactoryMiniFrame
 	cp [hl]
 	ret z

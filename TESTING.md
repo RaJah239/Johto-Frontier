@@ -538,7 +538,8 @@ frames each on revision `e45eabdf2`.
 new Factory challenge from a queued map script and drives the exchange screen with the
 real buttons. It checks both teams on one screen (names, the offers' minis as BG tiles
 in palettes 1-6, both frames loaded and alternating in the shown BG map and in
-`wTilemap`), a swap reaching VRAM within three frames with its "New"/"Gave" tags
+`wTilemap`, in step with your rentals' sprites on every drawn frame, also after a swap
+and a summary), a swap reaching VRAM within three frames with its "New"/"Gave" tags
 and swap count, the two-offer limit (a swap back still allowed), a species already on
 the team refused, Select reordering with the marks, B's "Finished?" (No stays; Yes saves
 both teams and the masks, which reopening restores), an offer's summary, new offers

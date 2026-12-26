@@ -209,6 +209,44 @@ def test_offers_minis_animate_like_your_sprites(menu):
     assert frames_until_on_screen(menu, 0, 1, "▶") == 0
 
 
+def sprite_frame(game):
+    """The frame your first rental's sprite shows: its top-left tile is 0 or 4."""
+    oam = game.gb.memory[0xFE00:0xFEA0]
+    tiles = [oam[k + 2] for k in range(0, 160, 4) if oam[k] == 24 and oam[k + 1] == 16]
+    assert tiles, "first rental's sprite not found"
+    return tiles[0] >> 2 & 1
+
+
+def drawn_frames(game, count):
+    """(sprites, offers) frames of each drawn frame. A tick stops in VBlank, after
+    the OAM DMA and before the main loop writes the offers' tiles (from line 0,
+    ahead of their rows): frame k shows tick k-1's OAM with tick k's BG map."""
+    game.tick(1)
+    oam = sprite_frame(game)
+    frames = []
+    for _ in range(count):
+        game.tick(1)
+        frames.append((oam, shown_map(game, 11, 1)[0] >> 2 & 1))
+        oam = sprite_frame(game)
+    return frames
+
+
+def test_both_sides_change_frames_together(menu):
+    frames = drawn_frames(menu, 48)
+    assert all(a == b for a, b in frames), frames
+    assert {a for a, _ in frames} == {0, 1}
+    # still together after a swap and after the summary rebuilt the screen
+    offer = free_offer(menu, 0)
+    swap(menu, 0, offer)
+    frames = drawn_frames(menu, 24)
+    assert all(a == b for a, b in frames), frames
+    tap(menu, "start", 60)
+    menu.until(lambda: rows(menu)[0].startswith(" Yours"), limit=600, button="b", step=30)
+    menu.tick(10)
+    frames = drawn_frames(menu, 24)
+    assert all(a == b for a, b in frames), frames
+
+
 def test_input_reaches_the_screen_within_a_few_frames(menu):
     menu.press("down", 1, 0)
     assert frames_until_on_screen(menu, 0, 3, "▶") <= 3
