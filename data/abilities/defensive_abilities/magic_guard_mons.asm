@@ -5,6 +5,7 @@
 ; data/residual_damage/spike_immune_mons.asm
 
 MagicGuardPokemon::
+	dw AFLAG_MagicGuard ; (the AI's cache: engine/battle/ai/ability_flags.asm)
 ;	dw CLEFAIRY
 ;	dw CLEFABLE
     dw -1 ; end

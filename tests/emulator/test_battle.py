@@ -2355,7 +2355,7 @@ def test_ai_disabled_move_outside_moveset_writes_no_score(town_state):
         seen.setdefault("after", game.gb.memory[bank, scores + 4])
 
     trainer_ai_turn(town_state, (TACKLE,), on_choose=on_choose,
-                    hooks=[("AIChooseMove.CheckPP", at_pp)])
+                    hooks=[("ChooseAIMove.CheckPP", at_pp)])
     assert seen["after"] == seen["before"] != 80, seen
 
 

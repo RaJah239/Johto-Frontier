@@ -232,6 +232,9 @@ INCLUDE "engine/battle/ai/hits_memo.asm"
 SECTION "AI Plain Fight", ROMX
 INCLUDE "engine/battle/ai/plain_fight.asm"
 
+SECTION "AI Ability Flags", ROMX
+INCLUDE "engine/battle/ai/ability_flags.asm"
+
 SECTION "Battle Menu", ROMX
 INCLUDE "engine/battle/menu.asm"
 

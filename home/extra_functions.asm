@@ -197,11 +197,10 @@ IsUltimateSpecies::
 ; Carry if species a has Ultimate (engine/abilities/ultimate.asm). Nothing
 ; suppresses it. Preserves a, bc, de, hl.
 	push hl
-	push de
-	push bc
 	ld hl, UltimatePokemon
 	call IsInSpeciesList
-	jmp PopBCDEHL
+	pop hl
+	ret
 
 INCLUDE "data/abilities/ability_interactions/ultimate_mons.asm"
 
@@ -218,25 +217,7 @@ IsInAbilityListNG::
 ; but suppressed, Neutralizing Gas's popup shows (over the other side).
 	call IsSpeciesSuppressed
 	jmp nc, IsInSpeciesList
-	push hl
-	push de
-	push bc
 	call IsInSpeciesList
-	jr nc, .done
+	ret nc
 	; the suppressed mon's side: its popup is swapped for Neutralizing Gas's
-	ld c, a
-	ld a, [wBattleMonSpecies]
-	cp c
-	ld c, 0
-	jr z, .got_side
-	inc c
-.got_side
-	ld b, BANK(NeutralizingGasPopupText)
-	ld de, NeutralizingGasPopupText
-	farcall ShowAbilityPopup
-.done
-	pop bc
-	pop de
-	pop hl
-	and a
-	ret
+	farjp NeutralizedAbilityPopup ; engine/abilities/neutralizing_gas.asm

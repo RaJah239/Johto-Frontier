@@ -375,3 +375,53 @@ DEF NUM_LINK_BATTLE_RECORDS EQU 5
 DEF MSIM_MEMO_KEY     EQU 127 ; everything the hits depend on
 DEF MSIM_MEMO_ENTRY   EQU MSIM_MEMO_KEY + 1 + 6 + 2 * 12 ; and which sides are kept, and their hits
 DEF MSIM_MEMO_ENTRIES EQU 8
+
+; Ability flags (engine/battle/ai/ability_flags.asm). An ability species list that
+; starts with `dw AFLAG_<name>` is answered from the AI's per-decision cache,
+; wAbilityFlags, while the AI decides: one byte per species ID on each of
+; AFLAG_PAGES pages, bit 0 = worked out. The marker's high byte is AFLAG_MARKER +
+; its page (no species index is that high), its low byte the list's bit, shifted
+; down one (IsInSpeciesList tests it after rotating bit 0 out).
+DEF AFLAG_MARKER EQU $f8
+DEF AFLAG_PAGES  EQU 5
+DEF NUM_AFLAGS = 0
+MACRO ability_flag
+	DEF AFLAG_\1 EQU (AFLAG_MARKER + NUM_AFLAGS / 7) << 8 | 1 << (NUM_AFLAGS % 7)
+	DEF NUM_AFLAGS += 1
+ENDM
+	ability_flag MoldBreaker
+	ability_flag Unaware
+	ability_flag GaleWings
+	ability_flag Ultimate
+	ability_flag Scrappy
+	ability_flag Rivalry
+	ability_flag SheerForce
+	ability_flag Analytic
+	ability_flag Multiscale
+	ability_flag TintedLens
+	ability_flag SolidRock
+	ability_flag FurCoat
+	ability_flag CritGuard
+	ability_flag SuperLuck
+	ability_flag Prankster
+	ability_flag Sharpness
+	ability_flag Ballistics
+	ability_flag IronFist
+	ability_flag StrongJaw
+	ability_flag HugePower
+	ability_flag PillowFort
+	ability_flag ChrysalisHide
+	ability_flag Resilience
+	ability_flag TypeSync
+	ability_flag MagicGuard
+	ability_flag Recovery
+	ability_flag PoisonHeal
+	ability_flag SpeedBoost
+	ability_flag Tenacity
+	ability_flag Unburden
+	ability_flag Harvest
+	ability_flag Sturdy
+	ability_flag Grounded
+	ability_flag NoGuard
+	ability_flag RoughSkin
+	assert NUM_AFLAGS <= AFLAG_PAGES * 7, "too many ability flags"

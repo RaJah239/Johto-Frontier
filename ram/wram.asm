@@ -3538,9 +3538,17 @@ NEXTU
 wDexGridIcons:: ds 15 * 4 tiles
 wDexGridLCDPalsNext:: ds DEXGRID_LCD_CELLS * 2 * PAL_COLOR_SIZE ; (staged for wDexGridLCDPals)
 NEXTU
+; the AI's ability flags (engine/battle/ai/ability_flags.asm), kept for one
+; decision only (AbilityCacheOn clears them): past the HDMA staging area and
+; the ability popup's tiles, which the battle menu leaves alone
+	ds $b00
+wAbilityFlags:: ds AFLAG_PAGES * $100 ; [page][species ID]
+NEXTU
 ; unidentified uses
 w6_d000:: ds $1000
 ENDU
+	assert LOW(wAbilityFlags) == 0
+	assert wAbilityFlags >= wAbilityTilesBackup + ABILITY_SLIDE_TILES tiles
 
 
 SECTION "16-bit WRAM tables", WRAMX
@@ -3626,6 +3634,13 @@ wDexGridLCDOBPI:: db ; rOBPI: its color 1, auto-increment
 wDexGridLCDPtr:: dw ; its colors 1-2 in wDexGridLCDPals
 ; colors 1-2 of each cell's mini palette
 wDexGridLCDPals:: ds DEXGRID_LCD_CELLS * 2 * PAL_COLOR_SIZE
+
+
+SECTION "AI Ability Flags Switch", WRAM0
+
+; nonzero while the AI decides: IsInSpeciesList answers the lists with an
+; AFLAG_* marker from wAbilityFlags (engine/battle/ai/ability_flags.asm)
+wAbilityCacheOn:: db
 
 
 SECTION "Pokedex Grid WRAM0", WRAM0

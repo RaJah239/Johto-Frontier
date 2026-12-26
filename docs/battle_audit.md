@@ -35,6 +35,8 @@ Limit: the worst case may rise by 30 frames **in total** over the baseline (176.
 | F73-F74 (Eviolite: item checked first) | 60.3 | 146.9 | stall v setup 6 |
 | F76-F77 (Baton Pass) | 60.3 | 146.9 | stall v setup 6 |
 | Same decisions, less work (below) | 39.8 | 90.7 | offense v offense 3 |
+| F79-F80 (a KO hit's own effects) | 40.3 | 92.2 | offense v offense 3 |
+| Ability flags per decision (below) | 40.5 | 90.8 | offense v offense 3 |
 
 Less work, same result (each step: the 55 cases and 340 random turns gave the same choice, random state, move scores and stats):
 
@@ -42,7 +44,13 @@ Less work, same result (each step: the 55 cases and 340 random turns gave the sa
 - A set-up plan with more boosts goes on from where the shorter one stopped (`MSim_BoostCheckpoint`), not from turn 1.
 - Hits already worked out for the same state are kept for the rest of the decision (`hits_memo.asm`). A new input to the hits must go in its key.
 - Fights with nothing special going on have their own short loop (`plain_fight.asm`). A new rule in the turn loop needs a check in its `.Special`.
-- Faster `_Multiply` and `_Divide`; one index lookup in `GetMovePriority`. (ROM0 has 36 bytes left at its end, from 141.)
+- Faster `_Multiply` and `_Divide`; one index lookup in `GetMovePriority`.
+- The 35 most-checked ability lists start with an `AFLAG_*` marker (`engine/battle/ai/ability_flags.asm`): while
+  `AI_Think` runs, `IsInSpeciesList` answers them from a table of each species' flags, worked out the first time the
+  species is checked that decision (WRAM bank 6, `wAbilityFlags`). On the worst case the list searches fell from 3965
+  to 999, but the worst turn only from 92.2 to 90.8 frames and the average rose 0.2 (working out a species costs 35
+  searches): the far calls around each check stay. A new hot ability list gets a marker, an `ability_flag` and a
+  registry line (`test_16bit_ability_lists.py` checks they agree). ROM0 has 1 byte left.
 
 `tests/emulator/test_ai_shortcuts.py` switches the kept hits and the plain loop off and compares the decisions.
 Stack: 122 of 256 bytes at most, interrupts off; 146 with the menu or move list open (the test allows 160).
@@ -58,9 +66,11 @@ until the next label's hit; 2026-12-26):
 | 4.3% | `GetBattleVarAddr` |
 | about 10% | the arithmetic: `_Multiply`, `_Divide`, `DivideProductBy10` |
 
-Each lookup is already short (about 200 cycles), so a faster routine gains little: the gain is in calling them less
-(each mon's ability flags worked out once per decision, the hot ability checks kept in the AI's bank). Not started:
-it's a broad change to the simulation (needs decision). `tests/emulator/test_ai_budget.py` fails if a turn goes
+Each lookup is already short (about 200 cycles), so a faster routine gains little: the gain is in calling them less.
+The flags are now worked out once per decision (above). What is left of the 20% is the far calls themselves (4480 on
+the worst case, 13464 bank switches): no hot caller shares a bank with its target, and the AI's banks are full
+(bank 41, `AI Matchup`, has 50 bytes free), so cutting them means moving code between banks. All of them together
+are worth about 5 frames of the worst turn. `tests/emulator/test_ai_budget.py` fails if a turn goes
 over 96 frames or the average over 42.
 
 ### What the player waits

@@ -31,6 +31,31 @@ IsNeutralizingGasSpecies::
 	call IsInSpeciesList
 	jmp PopBCDEHL
 
+NeutralizedAbilityPopup::
+; (IsInAbilityListNG, farjp) Species a has its ability, but Neutralizing Gas
+; suppresses it: Neutralizing Gas's popup shows over that mon's side. No carry.
+; Preserves a, bc, de, hl.
+	push hl
+	push de
+	push bc
+	push af
+	ld c, a
+	ld a, [wBattleMonSpecies]
+	cp c
+	ld c, 0
+	jr z, .got_side
+	inc c
+.got_side
+	ld b, BANK(NeutralizingGasPopupText)
+	ld de, NeutralizingGasPopupText
+	farcall ShowAbilityPopup
+	pop af
+	pop bc
+	pop de
+	pop hl
+	and a
+	ret
+
 UpdateNeutralizingGas::
 ; Work out wNeutralizingGas for the mons now out (Ultimate suppresses too:
 ; NeutralizingGasBits). A side that was suppressed and isn't anymore gets its

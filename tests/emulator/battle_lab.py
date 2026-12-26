@@ -358,9 +358,15 @@ class Lab:
 
     def think(self):
         """The AI's whole decision, as BattleTurn makes it: (move, plan, cycles)."""
-        cycles = self.run("AIChooseMove")
-        move = self.game.read_raw("wCurEnemyMoveNum")[0]
-        cycles += self.run("AI_PlanSwitch")
+        chosen = []  # the move AIChooseMove chose (AI_PlanSwitch may change it for a pivot)
+        gb = self.game.gb
+        gb.hook_register(*self.game.symbol("AI_PlanSwitch"),
+                         lambda _: chosen or chosen.append(self.game.read_raw("wCurEnemyMoveNum")[0]), None)
+        try:
+            cycles = self.run("AI_Think")
+        finally:
+            gb.hook_deregister(*self.game.symbol("AI_PlanSwitch"))
+        move = chosen[0]
         plan = self.game.read_raw("wAITeleportPlan")[0]
         name = self.enemy[0].moves[move] if move < len(self.enemy[0].moves) else None
         switch = self.game.read_raw("wEnemySwitchMonIndex")[0]

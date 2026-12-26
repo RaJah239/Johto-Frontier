@@ -230,12 +230,15 @@ endr
 
 AI_Think:
 ; The enemy's whole decision for this turn. It never depends on the player's
-; input: BattleMenu may be open meanwhile.
+; input: BattleMenu may be open meanwhile. Both parts share the ability flags
+; worked out for it (engine/battle/ai/ability_flags.asm).
+	newfarcall AbilityCacheOn
 	farcall AIChooseMove
 	; and whether it switches out, before the player's choice is known
 	farcall AI_PlanSwitch
 	xor a ; (the hits AI_SimMoveChoice kept are for AI_PlanSwitch only)
 	ld [wMSimActiveCached], a
+	ld [wAbilityCacheOn], a
 	ret
 
 WildFled_EnemyFled_LinkBattleCanceled:

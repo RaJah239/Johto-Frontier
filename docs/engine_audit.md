@@ -26,8 +26,10 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
    1. Thinking time: profile the worst turns (`tools/benchmark_ai.py`; worst about 91.6 frames, goal 30), cache more
       (the hits memo), cut options early; then a test that fails if any benchmark turn goes over a set budget.
       Done: the profile (`docs/battle_audit.md` Thinking time) and the budget test (`test_ai_budget.py`, in
-      `make test-battle`: 96 frames a turn, 42 on average; lower them as the AI gets faster). Left: the speed-up
-      itself (needs decision: a broad change to the simulation, or only local wins).
+      `make test-battle`: 96 frames a turn, 42 on average; lower them as the AI gets faster). Speed-up (the user's
+      choice: ability flags per decision, fewer bank-switched calls, same choices): the flag cache is done
+      (`ability_flags.asm`; `tools/ai_fingerprint.py --compare`: 415 cases, 0 differ; worst 90.8, average 40.5).
+      Left: the far calls (no free room in the AI's banks to move code next to its callers; about 5 frames at most).
    2. Predictions against outcomes: thousands of random seeded battles; each turn, the sim's predicted damage, KOs,
       move order and end-of-turn HP against what the engine did. Every gap is a bug or an unmodelled rule.
       Damage done (2026-12-26): `tools/fuzz_ai_damage.py 1500 2` (random species and their abilities, 43 plain

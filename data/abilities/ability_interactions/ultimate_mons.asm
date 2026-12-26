@@ -36,6 +36,7 @@
 ; - Explosion/Selfdestruct and Perish Song fail for both sides.
 ; - Standard direct attacks and self-buffs still work normally.
 
-UltimatePokemon:
+UltimatePokemon::
+	dw AFLAG_Ultimate ; (the AI's cache: engine/battle/ai/ability_flags.asm)
 	dw MEWTWO
 	dw -1 ; end

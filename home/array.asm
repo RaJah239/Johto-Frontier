@@ -29,11 +29,44 @@ IsInArray::
 IsSpeciesInList:: ; (the Phase 2 name)
 IsInSpeciesList::
 ; Carry if species ID a's 16-bit index is in the -1-terminated dw list hl.
-; Preserves a, bc, de, hl.
+; Preserves a, bc, de, hl. While the AI decides (wAbilityCacheOn), a list that
+; starts with an AFLAG_* marker is answered from wAbilityFlags instead
+; (engine/battle/ai/ability_flags.asm).
 	push hl
 	push de
 	push bc
 	push af
+	ld c, a
+	ld a, [wAbilityCacheOn]
+	and a
+	jr z, .search
+	inc hl
+	ld a, [hld]
+	sub AFLAG_MARKER
+	cp AFLAG_PAGES
+	jr nc, .search ; (not marked)
+	add HIGH(wAbilityFlags)
+	ld b, a ; bc = the species' byte on the list's page
+	ld e, [hl] ; its bit, shifted down one
+	ldh a, [rSVBK]
+	ld h, a
+	ld a, BANK(wAbilityFlags)
+	ldh [rSVBK], a
+	ld a, [bc]
+	ld d, a
+	ld a, h
+	ldh [rSVBK], a
+	ld a, d
+	rra ; carry: worked out
+	jr nc, .miss
+	and e
+	add $ff ; carry if its bit is set
+	jr _IsInIndexList.done
+.miss
+	; work out all its flags (c) for this decision; this once, search the list
+	newfarcall WorkOutAbilityFlags
+.search
+	ld a, c
 	call GetPokemonIndexFromID
 	jr _IsInIndexList
 

@@ -2,4 +2,5 @@
 ; without the effect (engine/abilities/sheer_force.asm)
 
 SheerForcePokemon:
+    dw AFLAG_SheerForce ; (the AI's cache: engine/battle/ai/ability_flags.asm)
     dw -1 ; end

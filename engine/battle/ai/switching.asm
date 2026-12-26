@@ -97,6 +97,18 @@ AI_TrySwitch:
 	ret
 
 AI_PlanSwitch::
+; PlanAISwitch, with the ability flags worked out once for it (engine/battle/ai/ability_flags.asm):
+; AI_Think's, or its own when called alone.
+	ld a, [wAbilityCacheOn]
+	and a
+	jr nz, PlanAISwitch
+	newfarcall AbilityCacheOn
+	call PlanAISwitch
+	xor a
+	ld [wAbilityCacheOn], a
+	ret
+
+PlanAISwitch:
 ; Before the player's choice is known (AI_Think, right after AIChooseMove; the
 ; menu may be open already, but nothing here reads it):
 ; decide now whether the enemy's mon switches out this turn, against the
