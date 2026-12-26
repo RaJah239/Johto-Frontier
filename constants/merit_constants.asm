@@ -1,6 +1,7 @@
 ; Merit IDs (indexes into MeritTable in data/merits.asm).
 ; Every merit is listed from the start of the game.
 	const_def
+	const MERIT_DEFEAT_FALKNER
 	const MERIT_DEFEAT_MORTY
 DEF NUM_MERITS EQU const_value
 	assert NUM_MERITS <= 254, "ScrollingMenu supports at most 254 merits"

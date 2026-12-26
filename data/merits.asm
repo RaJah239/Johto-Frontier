@@ -7,7 +7,8 @@ ENDM
 MeritTable::
 ; entries correspond to MERIT_* constants (constants/merit_constants.asm)
 	table_width MERIT_ENTRY_SIZE, MeritTable
-	merit EVENT_BEAT_MORTY, MeritDefeatMortyName, MeritDefeatMortyDesc
+	merit EVENT_BEAT_FALKNER, MeritDefeatFalknerName, MeritDefeatFalknerDesc
+	merit EVENT_BEAT_MORTY,   MeritDefeatMortyName,   MeritDefeatMortyDesc
 	assert_table_length NUM_MERITS
 
 MeritsList:
@@ -17,6 +18,14 @@ for x, NUM_MERITS
 	db x
 endr
 	db -1
+
+MeritDefeatFalknerName:
+	db "Defeat Falkner@"
+
+MeritDefeatFalknerDesc:
+	db "Defeat Falkner,<LF>"
+	db "the Violet City<LF>"
+	db "Gym Leader.@"
 
 MeritDefeatMortyName:
 	db "Defeat Morty@"
