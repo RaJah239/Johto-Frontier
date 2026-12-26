@@ -41,9 +41,11 @@ DEF CUSTOM_TEAM_LENGTH EQU CUSTOM_TEAM_HIGH_BITS + PARTY_LENGTH * 2
 	const FACTORYMSG_NO_SWAPS_LEFT
 	const FACTORYMSG_ALREADY_ON_TEAM
 
-; The exchange screen's offers: frame 1 of each mini as background tiles
-; (4 per offer, in vTiles2) in BG palettes 1-6
+; The exchange screen's offers: each mini's two frames as background tiles
+; (8 per offer, in vTiles2; bit 2 picks the frame) in BG palettes 1-6
 DEF FACTORY_BG_MINI_TILE EQU $00
+	assert FACTORY_BG_MINI_TILE % 8 == 0
+DEF FACTORY_MINI_FRAME_F EQU 2
 
 ; Challenge pools (see BattleTowerChallengePools)
 	const_def

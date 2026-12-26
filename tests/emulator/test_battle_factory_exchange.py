@@ -135,10 +135,11 @@ def test_both_teams_on_one_screen(menu):
     # the offers' minis are background tiles, each in its own palette
     tilemap = menu.read_raw("wTilemap", WIDTH * 18)
     attrmap = menu.read_raw("wAttrmap", WIDTH * 18)
+    frame = menu.read_raw("wFactoryMiniFrame")[0]
     for slot in range(6):
         top = (1 + 2 * slot) * WIDTH + 11
         assert [tilemap[top], tilemap[top + 1], tilemap[top + 20], tilemap[top + 21]] == \
-            [4 * slot + k for k in range(4)]
+            [8 * slot + 4 * frame + k for k in range(4)]
         assert {attrmap[top], attrmap[top + 1], attrmap[top + 20], attrmap[top + 21]} == {slot + 1}
     assert any(menu.gb.memory[0, 0x9000:0x9000 + 6 * 64])  # the minis' tiles are loaded
     assert "Swaps:2" in screen[14]
@@ -180,6 +181,32 @@ def frames_until_on_screen(game, x, y, char, limit=10):
             return frame
         game.tick(1)
     return limit
+
+
+def shown_map(game, x, y, width=1):
+    base = 0x9C00 if game.gb.memory[0xFF40] & 0x08 else 0x9800
+    return list(game.gb.memory[0, base + y * 32 + x:base + y * 32 + x + width])
+
+
+def test_offers_minis_animate_like_your_sprites(menu):
+    # both frames of each offer are loaded, and differ
+    vram = menu.gb.memory[0, 0x9000:0x9000 + 6 * 128]
+    assert any(vram[k * 128:k * 128 + 64] != vram[k * 128 + 64:k * 128 + 128] for k in range(6))
+    seen = set()
+    for _ in range(40):
+        rows_ = [tuple(shown_map(menu, 11, 1 + r, 2)) for r in range(12)]
+        frame = rows_[0][0] >> 2 & 1
+        # every offer shows the same frame, its own tiles, in tilemap and VRAM alike
+        expected = [tuple(8 * (r // 2) + 4 * frame + 2 * (r % 2) + k for k in range(2)) for r in range(12)]
+        if rows_ == expected:
+            seen.add(frame)
+        menu.tick(1)
+    assert seen == {0, 1}
+    tilemap = menu.read_raw("wTilemap", WIDTH * 18)
+    frame = menu.read_raw("wFactoryMiniFrame")[0]
+    assert tilemap[WIDTH + 11] == 4 * frame  # the buffer follows, for later whole-map copies
+    # animating never moves the cursor or the input timing
+    assert frames_until_on_screen(menu, 0, 1, "▶") == 0
 
 
 def test_input_reaches_the_screen_within_a_few_frames(menu):

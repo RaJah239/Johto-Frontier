@@ -16,6 +16,7 @@ BattleFactory_Menu::
 	xor a
 	ld [wFactoryCursor], a
 	ld [wFactoryMessage], a
+	ld [wFactoryMiniFrame], a
 	dec a
 	ld [wFactoryPending], a
 	ld [wFactoryMoveSlot], a
@@ -24,6 +25,7 @@ BattleFactory_Menu::
 	call DelayFrame
 	call GetJoypad
 	farcall PlaySpriteAnimations
+	call FactoryMenu_AnimateOffers
 	call FactoryMenu_UpdateHintPage
 	ldh a, [hJoyPressed]
 	call FactoryMenu_HandleInput
@@ -491,9 +493,14 @@ FactoryMenu_DrawScreen:
 .offers_title
 	hlcoord SCREEN_WIDTH / 2 + 1, 0
 	call PlaceString
-	; the offers' minis: 2x2 tiles in BG palette slot + 1
+	; the offers' minis: 2x2 tiles of the shown frame in BG palette slot + 1
+	ld a, [wFactoryMiniFrame]
+	add a
+	add a
+	add FACTORY_BG_MINI_TILE
+	ld b, a ; tile
+	ld c, 1 ; palette
 	hlcoord SCREEN_WIDTH / 2 + 1, 1
-	lb bc, FACTORY_BG_MINI_TILE, 1 ; b = tile, c = palette
 	ld de, SCREEN_WIDTH - 2
 	ld a, PARTY_LENGTH
 .minis
@@ -502,6 +509,9 @@ FactoryMenu_DrawScreen:
 	add hl, de
 	call .pair
 	add hl, de
+	ld a, b
+	add 4 ; past the other frame
+	ld b, a
 	inc c
 	pop af
 	dec a
@@ -733,6 +743,71 @@ FactoryMenu_DrawHint:
 .place
 	hlcoord 1, 16
 	jmp PlaceString
+
+FactoryMenu_AnimateOffers:
+; Every 8 frames the offers' minis show their other frame, like your rentals'
+; sprites. Their 24 tile IDs go straight to the shown BG map, two per H-Blank:
+; no whole-map copy, so input never waits on it.
+	ldh a, [hVBlankCounter]
+	rrca
+	rrca
+	rrca
+	and 1
+	ld hl, wFactoryMiniFrame
+	cp [hl]
+	ret z
+	ld [hl], a
+	add a
+	add a
+	assert 1 << FACTORY_MINI_FRAME_F == 4
+	ld b, a
+	xor a
+	ldh [rVBK], a
+	ldh a, [hBGMapAddress]
+	add BG_MAP_WIDTH + SCREEN_WIDTH / 2 + 1
+	ld e, a
+	ldh a, [hBGMapAddress + 1]
+	adc 0
+	ld d, a
+	hlcoord SCREEN_WIDTH / 2 + 1, 1
+	ld c, 2 * PARTY_LENGTH ; tile rows
+.row
+	ld a, [hl]
+	res FACTORY_MINI_FRAME_F, a
+	or b
+	ld [hli], a
+	ld a, [hl]
+	res FACTORY_MINI_FRAME_F, a
+	or b
+	ld [hld], a
+	di
+.wait_busy
+	ldh a, [rSTAT]
+	and rSTAT_MODE_2 ; until mode 2-3
+	jr z, .wait_busy
+.wait_free
+	ldh a, [rSTAT]
+	and rSTAT_MODE_2 ; until H-Blank
+	jr nz, .wait_free
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld a, [hl]
+	ld [de], a
+	ei
+	push bc
+	ld bc, SCREEN_WIDTH - 1
+	add hl, bc
+	pop bc
+	ld a, e
+	add BG_MAP_WIDTH - 1
+	ld e, a
+	adc d
+	sub e
+	ld d, a
+	dec c
+	jr nz, .row
+	ret
 
 FactoryMenu_UpdateHintPage:
 ; The plain hint line alternates its two pages every 128 frames.

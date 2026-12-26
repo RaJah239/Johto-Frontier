@@ -2525,6 +2525,7 @@ wFactoryMessage::  db ; FACTORYMSG_* shown in the hint line; 0 if none
 wFactoryHintPage:: db ; the hint page last drawn (0 or 1)
 wFactorySwapA::    db ; FactoryMenu_SwapRecord's two record indexes
 wFactorySwapB::    db
+wFactoryMiniFrame:: db ; the offers' minis' frame shown (0 or 1)
 
 NEXTU
 ; enemy party

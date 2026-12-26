@@ -245,8 +245,8 @@ FactoryInitMonIcons::
 	ret
 
 FactoryLoadOfferMini::
-; a = offer slot: frame 1 of its mini to background tiles FACTORY_BG_MINI_TILE
-; + 4a, its colors to BG palette a + 1 (not applied).
+; a = offer slot: both frames of its mini to background tiles
+; FACTORY_BG_MINI_TILE + 8a, its colors to BG palette a + 1 (not applied).
 	ld e, a
 	ld d, 0
 	ld hl, wOTPartySpecies
@@ -268,6 +268,7 @@ FactoryLoadOfferMini::
 	ld a, e
 	add a
 	add a
+	add a
 	add FACTORY_BG_MINI_TILE
 	ld l, a
 	ld h, (vTiles2 - vTiles0) / LEN_2BPP_TILE / $100
@@ -285,7 +286,7 @@ FactoryLoadOfferMini::
 	ld l, e
 	call GetUnownMini
 .copy
-	ld c, 4 ; frame 1: top left, top right, bottom left, bottom right
+	; frame 1, then frame 2: top left, top right, bottom left, bottom right
 	pop hl
 	jmp CopyIconGFX
 
