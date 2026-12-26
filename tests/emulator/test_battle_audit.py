@@ -1321,6 +1321,30 @@ def test_ai_makes_the_clearly_right_choice(lab, player, enemy, fields, right):
         assert (name if kind == "move" else f"switch {name}") == right
 
 
+# The mon it sends out after a faint (FindForcedReplacementInOTParty): a revenge kill, or a safe switch-in
+REPLACEMENTS = [
+    ("a faster mon finishes it", [mon("MACHAMP", "CLOSE_COMBAT", hp=0.2)],
+     [mon("TYRANITAR", "CRUNCH"), mon("JOLTEON", "THUNDERBOLT")], "JOLTEON"),
+    ("the same in the other order", [mon("MACHAMP", "CLOSE_COMBAT", hp=0.2)],
+     [mon("JOLTEON", "THUNDERBOLT"), mon("TYRANITAR", "CRUNCH")], "JOLTEON"),
+    ("priority finishes it", [mon("JOLTEON", "THUNDERBOLT", hp=0.1)],
+     [mon("GYARADOS", "SURF"), mon("SCIZOR", "BULLET_PUNCH")], "SCIZOR"),
+    ("an immune mon comes in", [mon("ALAKAZAM", "PSYCHIC_M", hp=0.3)],
+     [mon("MACHAMP", "CLOSE_COMBAT"), mon("TYRANITAR", "CRUNCH")], "TYRANITAR"),
+]
+
+
+@pytest.mark.parametrize("player, bench, right", [r[1:] for r in REPLACEMENTS], ids=[r[0] for r in REPLACEMENTS])
+def test_ai_sends_out_the_clearly_right_mon_after_a_faint(lab, player, bench, right):
+    lab.silence()
+    enemy = [mon("PIDGEY", "TACKLE", hp=0)] + bench
+    for n in range(3):
+        lab.setup(player, enemy, wEnemyTurnsTaken=3, wPlayerTurnsTaken=3)
+        lab.seed(17 * n + 5, 41 * n + 9)
+        lab.run("FindForcedReplacementInOTParty", limit=20000)
+        assert enemy[lab.game.gb.register_file.B].species == right
+
+
 # The player's status moves in the 1-on-1 (MSim_PlayerStatusFind)
 PLAYER_STATUS_MOVES = [m for m in ("THUNDER_WAVE", "STUN_SPORE", "SLEEP_POWDER", "SPORE", "HYPNOSIS", "SING", "LOVELY_KISS",
                                    "TOXIC", "WILL_O_WISP") if m in MOVES]

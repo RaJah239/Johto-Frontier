@@ -77,8 +77,9 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       thinks: cursors, joypad, the last chosen move / action / item). No leak found.
    4. Decision scenarios: positions with a clear best action (a KO, a safe switch-in, a safe set-up turn, a coming
       revenge kill); each test asserts the AI's pick. `SCENARIOS` (`test_ai_makes_the_clearly_right_choice`): 38
-      before, +2 for the player's Counter / Mirror Coat, which found F89. Still to add: a revenge kill (the switch-in
-      after a faint).
+      before, +2 for the player's Counter / Mirror Coat, which found F89. The switch-in after a faint:
+      `test_ai_sends_out_the_clearly_right_mon_after_a_faint` (a revenge kill by speed or priority, an immune mon):
+      right. Step 4 done.
    5. Strength by self-play: the AI against an older build and simple baselines (random, greedy damage) over many
       seeded battles; win rates show whether a change made it stronger.
 
