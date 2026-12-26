@@ -536,10 +536,14 @@ frames each on revision `e45eabdf2`.
 
 `tests/emulator/test_battle_factory_exchange.py` (part of `make test`, ~20 s) starts a
 new Factory challenge from a queued map script and drives the exchange screen with the
-real buttons. It checks both teams on one screen (names, the offers' minis as BG tiles
+real buttons. It checks both teams on one screen (whole names in the variable-width
+font, compared byte for byte in VRAM bank 1 against a Python model of `PlaceNextVWFChar`,
+also after a swap, a reorder and a summary; every species name fitting its 7-tile
+column; the offers' minis as BG tiles
 in palettes 1-6, both frames loaded and alternating in the shown BG map and in
 `wTilemap`, in step with your rentals' sprites on every drawn frame, also after a swap
-and a summary), a swap reaching VRAM within three frames with its "New"/"Gave" tags
+and a summary: hooks on `FactoryMenu_AnimateOffers` check that each offer row is
+written before its scanline), a swap reaching VRAM within three frames with its "New"/"Gave" tags
 and swap count, the two-offer limit (a swap back still allowed), a species already on
 the team refused, Select reordering with the marks, B's "Finished?" (No stays; Yes saves
 both teams and the masks, which reopening restores), an offer's summary, new offers

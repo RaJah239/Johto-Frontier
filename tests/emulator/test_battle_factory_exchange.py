@@ -110,6 +110,63 @@ def menu(game):
     return game
 
 
+def _vwf():
+    widths = [int(w) for w in re.findall(r"^\s*db (\d+) ;", (ROOT / "gfx/vwf.asm").read_text(encoding="utf-8"), re.M)]
+    glyphs = (ROOT / "gfx/font/space.1bpp").read_bytes() + (ROOT / "gfx/font/vwf.1bpp").read_bytes()
+    return widths, glyphs
+
+
+VWF_WIDTHS, VWF_GLYPHS = _vwf()
+NAME_TILES = 7
+NAME_INDENT = 1  # FACTORY_NAME_INDENT
+
+
+def render_vwf(codes, tiles=NAME_TILES):
+    """PlaceNextVWFChar's 2bpp tiles for these character codes; returns the end x."""
+    out = bytearray((tiles + 4) * 16)
+    x = NAME_INDENT
+    for code in codes:
+        index = code - 0x7F if 0x7F <= code < 0x7F + len(VWF_WIDTHS) else 0xE8 - 0x7F  # "."
+        for y, row in enumerate(VWF_GLYPHS[index * 8:index * 8 + 8]):
+            pair = row << 8 >> (x & 7)
+            for tile, byte in ((x >> 3, pair >> 8), ((x >> 3) + 1, pair & 0xFF)):
+                out[tile * 16 + y * 2] |= byte
+                out[tile * 16 + y * 2 + 1] |= byte
+        x += VWF_WIDTHS[index]
+    return bytes(out[:tiles * 16]), x
+
+
+def nickname(game, slot):
+    """Slot 0-5: your rental's name codes; 6-11: the offer's."""
+    bank, base = game.symbol("wPartyMonNicknames" if slot < 6 else "wOTPartyMonNicknames")
+    raw = bytes(game.gb.memory[bank, base + slot % 6 * 11:base + slot % 6 * 11 + 11])
+    return raw.split(b"\x50")[0]
+
+
+def check_names(game, slots=range(12)):
+    tilemap = game.read_raw("wTilemap", WIDTH * 18)
+    attrmap = game.read_raw("wAttrmap", WIDTH * 18)
+    for slot in slots:
+        cell = (1 + 2 * (slot % 6)) * WIDTH + (13 if slot >= 6 else 3)
+        first = slot * NAME_TILES
+        assert list(tilemap[cell:cell + NAME_TILES]) == list(range(first, first + NAME_TILES))
+        assert set(attrmap[cell:cell + NAME_TILES]) == {0x08}  # VRAM bank 1, palette 0
+        codes = nickname(game, slot)
+        expected, width = render_vwf(codes)
+        assert width <= NAME_TILES * 8, (slot, codes)  # the whole name fits its column
+        vram = bytes(game.gb.memory[1, 0x9000 + first * 16:0x9000 + (first + NAME_TILES) * 16])
+        assert vram == expected, (slot, codes)
+
+
+def test_every_species_name_fits_its_column():
+    text = (ROOT / "data/pokemon/names.asm").read_text(encoding="utf-8")
+    names = [n.rstrip("@") for n in re.findall(r'(?:rawchar|li|db|dname)\s+"([^"]*)"', text)]
+    assert len(names) > 250
+    codes = {v: k for k, v in CHARS.items()}
+    widest = max(render_vwf([codes[ch] for ch in name])[1] for name in names if name)
+    assert widest <= NAME_TILES * 8
+
+
 def free_offer(game, slot):
     """An offer slot whose species could join in place of your slot."""
     yours, offers = species(game)
@@ -125,13 +182,8 @@ def test_both_teams_on_one_screen(menu):
     assert screen[1][0] == "▶"
     yours, offers = species(menu)
     assert len(set(yours)) == 6 and 0xFF not in offers
-    # every name, cut to seven letters, beside its mini
-    for slot in range(6):
-        for nicknames, x in (("wPartyMonNicknames", 3), ("wOTPartyMonNicknames", 13)):
-            bank, base = menu.symbol(nicknames)
-            raw = menu.gb.memory[bank, base + slot * 11:base + slot * 11 + 11]
-            name = "".join(CHARS.get(t, "#") for t in raw).split("@")[0][:7]
-            assert screen[1 + 2 * slot][x:x + len(name)] == name
+    # every whole name beside its mini, in the variable-width font
+    check_names(menu)
     # the offers' minis are background tiles, each in its own palette
     tilemap = menu.read_raw("wTilemap", WIDTH * 18)
     attrmap = menu.read_raw("wAttrmap", WIDTH * 18)
@@ -165,6 +217,7 @@ def test_swap_is_immediate(menu):
     assert screen[2 + 2 * slot][3:6] == "New"
     assert screen[2 + 2 * offer][13:17] == "Gave"
     assert "Swaps:1" in screen[14]
+    check_names(menu, (slot, 6 + offer))  # both names followed their Pokemon
     shot(menu, "swapped")
     # the mini and its colors followed the incoming Pokemon
     assert menu.read_raw("wCurIcon")[0] == new_yours[slot]
@@ -217,34 +270,57 @@ def sprite_frame(game):
     return tiles[0] >> 2 & 1
 
 
-def drawn_frames(game, count):
-    """(sprites, offers) frames of each drawn frame. A tick stops in VBlank, after
-    the OAM DMA and before the main loop writes the offers' tiles (from line 0,
-    ahead of their rows): frame k shows tick k-1's OAM with tick k's BG map."""
-    game.tick(1)
-    oam = sprite_frame(game)
-    frames = []
-    for _ in range(count):
-        game.tick(1)
-        frames.append((oam, shown_map(game, 11, 1)[0] >> 2 & 1))
-        oam = sprite_frame(game)
-    return frames
+SYNC_LOG = []
+
+
+def watch_offer_frames(game):
+    """Log each FactoryMenu_AnimateOffers call: the frame the hardware OAM shows
+    as it starts (the main loop runs it after VBlank's OAM DMA), the scanline of
+    each offer row it writes, and the offers' frame in the BG map once done."""
+    if getattr(game, "watching_offers", False):
+        return
+    game.watching_offers = True
+
+    def entry(_):
+        if SYNC_LOG:
+            SYNC_LOG[-1]["bg"] = shown_map(game, 11, 1)[0] >> 2 & 1
+        SYNC_LOG.append({"oam": sprite_frame(game), "rows": []})
+
+    def row(_):
+        if SYNC_LOG:
+            SYNC_LOG[-1]["rows"].append(game.gb.memory[0xFF44])
+
+    game.gb.hook_register(*game.symbol("FactoryMenu_AnimateOffers"), entry, None)
+    game.gb.hook_register(*game.symbol("FactoryMenu_AnimateOffers.row"), row, None)
+
+
+def check_drawn_frames(game, frames):
+    """Over these frames, each drawn frame shows the offers in the sprites'
+    frame: every flip writes each offer row before the screen draws it."""
+    SYNC_LOG.clear()
+    game.tick(frames)
+    calls = SYNC_LOG[:-1]  # the last call has not been followed yet
+    assert len(calls) >= frames - 2
+    for call in calls:
+        assert call["oam"] == call["bg"], calls
+        for i, line in enumerate(call["rows"]):  # tile row i + 1 starts at line 8 * (i + 1)
+            assert line >= 144 or line + 1 < 8 * (i + 1), calls
+    return calls
 
 
 def test_both_sides_change_frames_together(menu):
-    frames = drawn_frames(menu, 48)
-    assert all(a == b for a, b in frames), frames
-    assert {a for a, _ in frames} == {0, 1}
-    # still together after a swap and after the summary rebuilt the screen
+    watch_offer_frames(menu)
+    calls = check_drawn_frames(menu, 48)
+    assert {c["oam"] for c in calls} == {0, 1} and any(c["rows"] for c in calls)
+    # still together after a swap (its sound keeps VBlank busy, so the main loop
+    # starts at line 0) and after the summary rebuilt the screen
     offer = free_offer(menu, 0)
     swap(menu, 0, offer)
-    frames = drawn_frames(menu, 24)
-    assert all(a == b for a, b in frames), frames
+    assert any(c["rows"] for c in check_drawn_frames(menu, 24))
     tap(menu, "start", 60)
     menu.until(lambda: rows(menu)[0].startswith(" Yours"), limit=600, button="b", step=30)
     menu.tick(10)
-    frames = drawn_frames(menu, 24)
-    assert all(a == b for a, b in frames), frames
+    assert any(c["rows"] for c in check_drawn_frames(menu, 24))
 
 
 def test_input_reaches_the_screen_within_a_few_frames(menu):
@@ -317,6 +393,7 @@ def test_select_reorders_your_side_with_its_marks(menu):
     assert after[0] == yours[2] and after[2] == yours[0]
     assert masks(menu)[0] == 1 << 2  # "New" moved with it
     assert rows(menu)[6][3:6] == "New"
+    check_names(menu, (0, 2))
     # Select on the offers does nothing
     tap(menu, "right")
     tap(menu, "select")
@@ -366,6 +443,7 @@ def test_summary_of_an_offer_returns_to_the_screen(menu):
     assert masks(menu) == state
     assert cursor(menu) // 6 == 1
     assert rows(menu)[0].startswith(" Yours")
+    check_names(menu)  # the summary's graphics in VRAM bank 1 are gone again
 
 
 def test_new_offers_reset_the_round_budget(game):

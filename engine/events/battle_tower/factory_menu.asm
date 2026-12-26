@@ -268,8 +268,18 @@ FactoryMenu_Exchange:
 	ld a, c
 	newfarcall FactoryLoadOfferMini
 	pop bc
+	push bc
 	ld a, b
 	newfarcall FactoryReloadMonIcon ; applies both palettes
+	pop bc
+	; your rental b's name and offer c's
+	push bc
+	ld a, b
+	call FactoryMenu_LoadName
+	pop bc
+	ld a, c
+	add PARTY_LENGTH
+	call FactoryMenu_LoadName
 	and a
 	ret
 
@@ -329,8 +339,16 @@ FactoryMenu_Select:
 	ld a, b
 	newfarcall FactoryReloadMonIcon
 	pop bc
+	push bc
 	ld a, c
 	newfarcall FactoryReloadMonIcon
+	pop bc
+	push bc
+	ld a, b
+	call FactoryMenu_LoadName
+	pop bc
+	ld a, c
+	call FactoryMenu_LoadName
 	ld de, SFX_SWITCH_POKEMON
 	call PlaySFX
 .drop
@@ -466,6 +484,7 @@ FactoryMenu_LoadScreen:
 	ld [wMenuCursorY], a
 	newfarcall FactoryInitMonIcons
 	farcall PlaySpriteAnimations
+	call FactoryMenu_LoadNames
 	call FactoryMenu_DrawScreen
 	call SetDefaultBGPAndOBP
 	jmp FactoryMenu_Apply
@@ -517,6 +536,24 @@ FactoryMenu_DrawScreen:
 	pop af
 	dec a
 	jr nz, .minis
+	; each slot's name tiles, in VRAM bank 1
+	lb bc, FACTORY_NAME_TILE, VRAM_BANK_1
+	xor a
+.names
+	push af
+	call FactoryMenu_SlotTile
+	inc hl
+	inc hl
+	inc hl
+	ld a, FACTORY_NAME_TILES
+.name_tile
+	call .tile
+	dec a
+	jr nz, .name_tile
+	pop af
+	inc a
+	cp 2 * PARTY_LENGTH
+	jr c, .names
 	hlcoord 0, 13
 	lb bc, 3, SCREEN_WIDTH - 2
 	call Textbox
@@ -552,39 +589,104 @@ FactoryMenu_DrawRows:
 	ret
 
 FactoryMenu_DrawRow:
-; a = slot: its name (7 letters; the info box has it whole) and its tag below.
+; a = slot: its tag under its name (the name has its own tiles, which
+; FactoryMenu_LoadName draws).
 	push af
 	call FactoryMenu_SlotTile
-	ld de, 3
+	ld de, SCREEN_WIDTH + 3
 	add hl, de
 	push hl
-	lb bc, 2, 7
+	lb bc, 1, FACTORY_NAME_TILES
 	call ClearBox
 	pop hl
 	pop af
-	push hl
-	push af
-	ld hl, wPartyMonNicknames
-	cp PARTY_LENGTH
-	jr c, .name
-	sub PARTY_LENGTH
-	ld hl, wOTPartyMonNicknames
-.name
-	call GetNickname
-	ld a, "@"
-	ld [wStringBuffer1 + 7], a
-	pop af
-	pop hl
-	push hl
-	push af
-	call PlaceString
-	pop af
-	pop hl
 	call FactoryMenu_GetTag
 	ret z
-	ld bc, SCREEN_WIDTH
-	add hl, bc
 	jmp PlaceString
+
+FactoryMenu_LoadNames:
+	xor a
+.loop
+	push af
+	call FactoryMenu_LoadName
+	pop af
+	inc a
+	cp 2 * PARTY_LENGTH
+	jr c, .loop
+	ret
+
+DEF FACTORY_NAME_DRAW_TILES EQU 11 ; room for the widest glyphs' overflow
+DEF FACTORY_NAME_INDENT EQU 1 ; pixels clear of the icon
+
+FactoryMenu_LoadName:
+; a = slot: its whole name in the variable-width font, straight to its own
+; tiles (the tilemap never changes). Drawn in wScratchTilemap, which the GDMA
+; reads while rSVBK stays on its bank.
+	ld c, a
+	add a
+	add a
+	add a
+	sub c ; * FACTORY_NAME_TILES
+	assert FACTORY_NAME_TILES == 7
+	add FACTORY_NAME_TILE
+	push af
+	ld a, c
+	ld hl, wPartyMonNicknames
+	cp PARTY_LENGTH
+	jr c, .got_list
+	sub PARTY_LENGTH
+	ld hl, wOTPartyMonNicknames
+.got_list
+	call GetNickname
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	ld hl, wScratchTilemap
+	ld bc, FACTORY_NAME_DRAW_TILES tiles
+	xor a
+	call ByteFill
+	; PlaceVWFString reads the name in the same bank
+	ld hl, wStringBuffer1
+	ld de, wScratchTilemap + FACTORY_NAME_DRAW_TILES tiles
+	ld c, MON_NAME_LENGTH
+.copy
+	ld a, BANK(wStringBuffer1)
+	ldh [rSVBK], a
+	ld b, [hl]
+	inc hl
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	ld a, b
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .copy
+	ld hl, wScratchTilemap
+	ld de, wScratchTilemap + FACTORY_NAME_DRAW_TILES tiles
+	ld c, FACTORY_NAME_INDENT
+	call PlaceVWFString
+	pop bc ; b = rSVBK
+	pop af ; tile
+	push bc
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	ld de, vTiles5
+	add hl, de
+	ld de, wScratchTilemap
+	ld a, 1
+	ldh [rVBK], a
+	lb bc, BANK(@), FACTORY_NAME_TILES
+	call SafeHDMATransfer
+	xor a
+	ldh [rVBK], a
+	pop af
+	ldh [rSVBK], a
+	ret
 
 FactoryMenu_GetTag:
 ; a = slot. Return de = its tag and nz, or z if it has none.

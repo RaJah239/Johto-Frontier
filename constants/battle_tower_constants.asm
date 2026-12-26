@@ -46,6 +46,11 @@ DEF CUSTOM_TEAM_LENGTH EQU CUSTOM_TEAM_HIGH_BITS + PARTY_LENGTH * 2
 DEF FACTORY_BG_MINI_TILE EQU $00
 	assert FACTORY_BG_MINI_TILE % 8 == 0
 DEF FACTORY_MINI_FRAME_F EQU 2
+; ...and each slot's whole name in the variable-width font, in its own tiles
+; (FACTORY_NAME_TILES per slot, your six then the offers) in VRAM bank 1 vTiles5
+DEF FACTORY_NAME_TILE  EQU $00
+DEF FACTORY_NAME_TILES EQU 7
+	assert FACTORY_NAME_TILE + 2 * PARTY_LENGTH * FACTORY_NAME_TILES <= $80
 
 ; Challenge pools (see BattleTowerChallengePools)
 	const_def
