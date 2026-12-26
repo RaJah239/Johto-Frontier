@@ -11,6 +11,7 @@ MeritTable::
 	merit EVENT_BEAT_BUGSY, MeritDefeatBugsyName, MeritDefeatBugsyDesc
 	merit EVENT_BEAT_WHITNEY, MeritDefeatWhitneyName, MeritDefeatWhitneyDesc
 	merit EVENT_BEAT_MORTY,   MeritDefeatMortyName,   MeritDefeatMortyDesc
+	merit EVENT_BEAT_CHUCK, MeritDefeatChuckName, MeritDefeatChuckDesc
 	assert_table_length NUM_MERITS
 
 MeritsList:
@@ -51,4 +52,12 @@ MeritDefeatMortyName:
 MeritDefeatMortyDesc:
 	db "Defeat Morty, the<LF>"
 	db "Ecruteak City<LF>"
+	db "Gym Leader.@"
+
+MeritDefeatChuckName:
+	db "Defeat Chuck@"
+
+MeritDefeatChuckDesc:
+	db "Defeat Chuck, the<LF>"
+	db "Cianwood City<LF>"
 	db "Gym Leader.@"

@@ -5,6 +5,7 @@
 	const MERIT_DEFEAT_BUGSY
 	const MERIT_DEFEAT_WHITNEY
 	const MERIT_DEFEAT_MORTY
+	const MERIT_DEFEAT_CHUCK
 DEF NUM_MERITS EQU const_value
 	assert NUM_MERITS <= 254, "ScrollingMenu supports at most 254 merits"
 
