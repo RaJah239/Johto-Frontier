@@ -261,10 +261,13 @@ their weather for the turn order (Trick Room, paralysis and stages included), th
 `tools/benchmark_ai.py --compare benchmarks/ai_thinking.json` times the AI's whole decision
 (`AIChooseMove` + `AI_PlanSwitch`) over 55 battles and prints each one's choice.
 
-`tools/selfplay_ai.py N [seed] [jobs] --policy random|greedy [--rom old.gbc] [--dump file]` measures the AI's
-strength: whole 3-on-3 trainer battles in the engine (`BattleTurn`, text and animations off) against a player that
-picks a random move or its hardest hit. Each of the N team pairs is played twice, the AI with each team, from a
+`tools/selfplay_ai.py N [seed] [jobs] --policy random|greedy|smart [--sets 16|all] [--rom old.gbc] [--dump file]`
+measures the AI's strength: whole 3-on-3 trainer battles in the engine (`BattleTurn`, text and animations off) between
+teams drawn from 40 sets (`--sets 16`: the first 16). The player picks a random move, its hardest hit, or (`smart`)
+plays like a careful human: it takes a sure KO, heals, sets up or spreads a status when that is safe, else hits
+hardest, and sends in its best matchup. Each of the N team pairs is played twice, the AI with each team, from a
 fixed RNG state, so two ROMs play the same battles; `--dump` writes each battle's result to compare them one by one.
+800 battles take about 3 minutes (6 jobs); the AI won 69.4% vs greedy and 57.8% vs smart (`400 31 6`, F91).
 
 `tools/benchmark_menu.py` plays the same battles in real frames and presses A at 0, 30, 60 and 120 frames after the
 menu opens: how long the player waits for the AI, which thinks behind the menu (`test_battle_menu_thinking.py`).

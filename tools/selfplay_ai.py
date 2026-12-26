@@ -1,11 +1,16 @@
 """Strength by self-play (docs/engine_audit.md step 6.5): whole trainer battles in the engine (BattleTurn), the
-trainer AI against a simple player: "random" (any move with PP) or "greedy" (its hardest hit by power, attack /
-defence, STAB and type). The player only attacks; after a faint it sends out its next mon. Each pair of teams is
-played twice, the AI with each team, so team strength cancels out. Battles are seeded: the same ROM gives the same
-results, and two ROMs (an older build: --rom) can be compared on the same battles.
+trainer AI against a scripted player:
+  random  any move with PP
+  greedy  its hardest hit (power, attack / defence, STAB, type)
+  smart   a KO when it moves first (priority too), a heal when low and safe, a set-up move or status move when the
+          foe can't hurt it much, else its hardest hit by the damage formula (stat stages, items, fixed damage);
+          after a faint, the mon with the best matchup (its hit on the foe against the foe's on it, speed)
+The player never switches by choice. Each pair of teams is played twice, the AI with each team, so team strength
+cancels out. Battles are seeded: the same ROM gives the same results, and two ROMs (an older build: --rom) can be
+compared on the same battles.
 
-usage: python tools/selfplay_ai.py N [seed] [jobs] [--policy random|greedy] [--rom path/to/johtofrontier.gbc]
-       [--dump file] (each battle's result, to compare two ROMs battle by battle)"""
+usage: python tools/selfplay_ai.py N [seed] [jobs] [--policy random|greedy|smart] [--sets 16|all]
+       [--rom path/to/johtofrontier.gbc] [--dump file] (each battle's result, to compare two ROMs battle by battle)"""
 import random
 import re
 import sys
@@ -37,6 +42,32 @@ SETS = [
     ("CELEBI", ("GIGA_DRAIN", "PSYCHIC_M", "LEECH_SEED", "RECOVER"), "LEFTOVERS", BULKY),
     ("METAGROSS", ("METEOR_MASH", "EARTHQUAKE", "BULLET_PUNCH", "ZEN_HEADBUTT"), "LIFE_ORB", FAST),
 ]
+EXTRA_SETS = [  # (--sets all: 40 sets)
+    ("BLISSEY", ("SEISMIC_TOSS", "SOFTBOILED", "TOXIC", "THUNDER_WAVE"), "LEFTOVERS", BULKY),
+    ("CLEFABLE", ("MOONBLAST", "CALM_MIND", "SOFTBOILED", "FLAMETHROWER"), "LEFTOVERS", BULKY),
+    ("HERACROSS", ("CLOSE_COMBAT", "MEGAHORN", "STONE_EDGE", "EARTHQUAKE"), "CHOICE_BAND", FAST),
+    ("ZAPDOS", ("THUNDERBOLT", "HURRICANE", "ROOST", "HEAT_WAVE"), "LEFTOVERS", FAST),
+    ("ARCANINE_H", ("FLARE_BLITZ", "EXTREMESPEED", "WILD_CHARGE", "CLOSE_COMBAT"), "LIFE_ORB", FAST),
+    ("LAPRAS", ("ICE_BEAM", "SURF", "THUNDERBOLT", "REST"), "LEFTOVERS", BULKY),
+    ("ESPEON", ("PSYCHIC_M", "SHADOW_BALL", "CALM_MIND", "RECOVER"), "LIFE_ORB", FAST),
+    ("VAPOREON", ("SURF", "ICE_BEAM", "REST", "TOXIC"), "LEFTOVERS", BULKY),
+    ("RHYDON", ("EARTHQUAKE", "STONE_EDGE", "MEGAHORN", "SWORDS_DANCE"), "LEFTOVERS", FAST),
+    ("KINGDRA", ("SURF", "DRAGON_PULSE", "ICE_BEAM", "DRAGON_DANCE"), "LIFE_ORB", FAST),
+    ("AERODACTYL", ("STONE_EDGE", "EARTHQUAKE", "AERIAL_ACE", "CRUNCH"), "CHOICE_BAND", FAST),
+    ("HOUNDOOM", ("FLAMETHROWER", "DARK_PULSE", "NASTY_PLOT", "SLUDGE_BOMB"), "LIFE_ORB", FAST),
+    ("STEELIX", ("EARTHQUAKE", "IRON_HEAD", "STEALTH_ROCK", "ROAR"), "LEFTOVERS", BULKY),
+    ("POLIWRATH", ("WATERFALL", "CLOSE_COMBAT", "BULK_UP", "ICE_PUNCH"), "LEFTOVERS", FAST),
+    ("AMPHAROS", ("THUNDERBOLT", "FOCUS_BLAST", "THUNDER_WAVE", "DRAGON_PULSE"), "LEFTOVERS", BULKY),
+    ("URSARING", ("BODY_SLAM", "CLOSE_COMBAT", "SWORDS_DANCE", "CRUNCH"), "LIFE_ORB", FAST),
+    ("CROBAT", ("SLUDGE_BOMB", "AERIAL_ACE", "U_TURN", "ROOST"), "LEFTOVERS", FAST),
+    ("SUICUNE", ("SURF", "ICE_BEAM", "CALM_MIND", "REST"), "LEFTOVERS", BULKY),
+    ("ENTEI", ("FLARE_BLITZ", "EXTREMESPEED", "STONE_EDGE", "CRUNCH"), "CHOICE_BAND", FAST),
+    ("RAIKOU", ("THUNDERBOLT", "SHADOW_BALL", "CALM_MIND", "HIDDEN_POWER"), "LEFTOVERS", FAST),
+    ("FERROTHORN", ("SPIKES", "LEECH_SEED", "TOXIC", "IRON_HEAD"), "LEFTOVERS", BULKY),
+    ("BLAZIKEN", ("FLARE_BLITZ", "CLOSE_COMBAT", "SWORDS_DANCE", "STONE_EDGE"), "LIFE_ORB", FAST),
+    ("SALAMENCE", ("OUTRAGE", "EARTHQUAKE", "DRAGON_DANCE", "FLAMETHROWER"), "LIFE_ORB", FAST),
+    ("LUCARIO", ("CLOSE_COMBAT", "EXTREMESPEED", "SWORDS_DANCE", "CRUNCH"), "LIFE_ORB", FAST),
+]
 TEAM_SIZE = 3
 LIMIT = 30000  # frames for a whole battle: past it, a draw
 
@@ -50,10 +81,10 @@ def type_chart():
             for a, d, m in re.findall(r"type_matchup\s+(\w+),\s*(\w+),\s*(\w+)", text)}
 
 
-def teams(n, seed):
+def teams(n, seed, sets=SETS):
     rng = random.Random(seed)
     for _ in range(n):
-        picks = rng.sample(SETS, TEAM_SIZE * 2)
+        picks = rng.sample(sets, TEAM_SIZE * 2)
         yield [[Mon(s, *moves, item=item, evs=evs) for s, moves, item, evs in picks[k:k + TEAM_SIZE]]
                for k in (0, TEAM_SIZE)], rng.randrange(1, 255), rng.randrange(1, 255)
 
@@ -61,11 +92,11 @@ def teams(n, seed):
 class Player:
     """The player's side: hooks on the stubbed move menu and party menu."""
 
-    def __init__(self, lab, team, policy, rng, chart):
-        self.lab, self.policy, self.rng, self.chart = lab, policy, rng, chart
+    def __init__(self, lab, team, policy, rng, chart, foes=()):
+        self.lab, self.team, self.policy, self.rng, self.chart = lab, team, policy, rng, chart
         self.turns, self.result = 0, None
         self.trace = None
-        self.names = {lab.game.move_id(MOVES[m]): m for mon in team for m in mon.moves}
+        self.names = {lab.game.move_id(MOVES[m]): m for mon in list(team) + list(foes) for m in mon.moves}
 
     def raw(self, name, size=1):
         return bytes(self.lab.game.read_raw(name, size))
@@ -86,6 +117,8 @@ class Player:
             slots = [0]
         if self.policy == "greedy":
             slot = max(slots, key=self.hit)
+        elif self.policy == "smart":
+            slot = Smart(self).pick([self.names.get(moves[n]) for n in range(4)], slots)
         else:
             slot = self.rng.choice(slots)
         game.write_raw("wCurMoveNum", bytes([slot]))
@@ -114,16 +147,124 @@ class Player:
         current = self.raw("wCurBattleMon")[0]
         size = self.lab.party_struct
         hps = self.raw("wPartyMon1HP", size * count)
-        for n in range(count):
-            if n != current and (hps[n * size] or hps[n * size + 1]):
-                self.lab.game.write_raw("wCurPartyMon", bytes([n]))
-                return
+        alive = [n for n in range(count) if n != current and (hps[n * size] or hps[n * size + 1])]
+        if alive and self.policy == "smart":
+            alive.sort(key=lambda n: -Smart(self).matchup(self.team[n], int.from_bytes(hps[n * size:n * size + 2], "big")))
+        if alive:
+            self.lab.game.write_raw("wCurPartyMon", bytes([alive[0]]))
 
     def won(self, _):
         self.result = "player"
 
     def lost(self, _):
         self.result = "ai"
+
+
+PRIORITY = {"BULLET_PUNCH", "EXTREMESPEED", "MACH_PUNCH", "SUCKER_PUNCH", "AQUA_JET", "QUICK_ATTACK", "ICE_SHARD",
+            "SHADOW_SNEAK", "VACUUM_WAVE"}
+HEALS = {"RECOVER", "ROOST", "SOFTBOILED", "SLACK_OFF", "MILK_DRINK", "REST"}
+SETUP = {"SWORDS_DANCE": 0, "DRAGON_DANCE": 0, "CURSE": 0, "BULK_UP": 0, "CALM_MIND": 3, "NASTY_PLOT": 3}  # stat
+STATUS_MOVES = {"TOXIC": ("POISON", "STEEL"), "THUNDER_WAVE": ("GROUND", "ELECTRIC"), "HYPNOSIS": ()}
+FIXED = {"SEISMIC_TOSS", "NIGHT_SHADE"}
+ITEM_BOOST = {"LIFE_ORB": (1.3, 1.3), "CHOICE_BAND": (1.5, 1), "CHOICE_SPECS": (1, 1.5)}  # (physical, special)
+
+
+def stage(level):
+    s = level - 7
+    return (2 + s) / 2 if s >= 0 else 2 / (2 - s)
+
+
+class Smart:
+    """The "smart" player's choices, from the battle state (both sides' moves, stats, stages, HP)."""
+
+    def __init__(self, player):
+        self.p, self.lab = player, player.lab
+
+    def side(self, who):
+        """(stats [atk, def, spd, satk, sdef] with stages, types, HP, max HP, item, level, status) of a side's mon."""
+        p = self.p
+        mon, levels = ("wBattleMon", "wPlayerStatLevels") if who == 0 else ("wEnemyMon", "wEnemyStatLevels")
+        raw = p.raw(mon + "Attack", 10)
+        lv = p.raw(levels, 5)
+        stats = [int.from_bytes(raw[2 * k:2 * k + 2], "big") * stage(lv[k]) for k in range(5)]
+        status = p.raw(mon + "Status")[0]
+        if status & 0x40:  # paralysis
+            stats[2] /= 2
+        item = self.item_name(p.raw(mon + "Item")[0])
+        return dict(stats=stats, types=p.raw(mon + "Type", 2), hp=p.word(mon + "HP"), max=p.word(mon + "MaxHP"),
+                    item=item, level=p.raw(mon + "Level")[0], status=status, stages=lv)
+
+    def item_name(self, item):
+        from battle_lab import item_id
+        for name in ITEM_BOOST:
+            try:
+                if item_id(name) == item:
+                    return name
+            except Exception:
+                pass
+        return None
+
+    def damage(self, name, user, target):
+        """The damage formula's middle roll (no crits; burn halves physical)."""
+        if name is None:
+            return 0
+        if name in FIXED:
+            return user["level"]
+        _anim, _effect, power, kind = self.lab.move_data(name)[:4]
+        move_type, category = kind & 0x3F, kind & 0xC0
+        if not power or category == 0xC0:
+            return 0
+        special = category == 0x80
+        attack = user["stats"][3 if special else 0]
+        defence = target["stats"][4 if special else 1]
+        base = (2 * user["level"] // 5 + 2) * power * attack / max(defence, 1) / 50 + 2
+        if move_type in user["types"]:
+            base *= 1.5
+        for t in set(target["types"]):
+            base *= self.p.chart.get((move_type, t), 1)
+        base *= ITEM_BOOST.get(user["item"], (1, 1))[special]
+        if not special and user["status"] & 0x10:  # burn
+            base /= 2
+        return base * 0.925
+
+    def foe_best(self, me, foe):
+        moves = self.p.raw("wEnemyMonMoves", 4)
+        return max([self.damage(self.p.names.get(m), foe, me) for m in moves if m] + [0])
+
+    def pick(self, names, slots):
+        me, foe = self.side(0), self.side(1)
+        faster = me["stats"][2] > foe["stats"][2]
+        hits = {n: self.damage(names[n], me, foe) for n in slots}
+        threat = self.foe_best(me, foe)
+        kos = [n for n in slots if hits[n] * 0.92 >= foe["hp"]]
+        first = [n for n in kos if faster or names[n] in PRIORITY]
+        if first:
+            return max(first, key=lambda n: hits[n])
+        for n in slots:
+            if names[n] in HEALS and me["hp"] * 100 < me["max"] * (35 if names[n] == "REST" else 45) \
+                    and threat < me["max"] * 0.5:
+                return n
+        for n in slots:
+            if names[n] in SETUP and me["stages"][SETUP[names[n]]] < 9 and me["hp"] * 10 >= me["max"] * 6 \
+                    and threat * 2 < me["hp"]:
+                return n
+        if not foe["status"] and threat * 2.5 < me["hp"]:
+            for n in slots:
+                immune = STATUS_MOVES.get(names[n])
+                if immune is not None and not any(type_id(t) in foe["types"] for t in immune):
+                    return n
+        return max(slots, key=lambda n: hits[n])
+
+    def matchup(self, mon, hp):
+        """A bench mon against the foe that's out: its best hit's share of the foe's HP, less the foe's on it, and
+        a little for moving first."""
+        foe = self.side(1)
+        stats = self.lab.stats(mon)
+        me = dict(stats=[stats[s] for s in ("Attack", "Defense", "Speed", "SpclAtk", "SpclDef")],
+                  types=self.lab.types(mon), hp=hp, max=stats["HP"], item=mon.item, level=mon.level, status=0)
+        mine = max(self.damage(m, me, foe) for m in mon.moves) / max(foe["hp"], 1)
+        theirs = self.foe_best(me, foe) / max(hp, 1)
+        return min(mine, 1.5) - min(theirs, 1.5) + (0.25 if me["stats"][2] > foe["stats"][2] else 0)
 
 
 STUBS = {"MoveSelectionScreen": b"\xaf\xc9",  # xor a / ret: the move hook chose
@@ -146,7 +287,7 @@ def battle(lab, player_team, ai_team, policy, add, sub, chart, trace=None):
     ended = game.symbol("wBattleEnded")[1]
     for name in ("WinTrainerBattle", "LostBattle"):  # ld a, 1 / ld [wBattleEnded], a / ret
         lab.patch(name, bytes([0x3E, 1, 0xEA, ended & 0xFF, ended >> 8, 0xC9]))
-    player = Player(lab, player_team, policy, random.Random(add * 256 + sub), chart)
+    player = Player(lab, player_team, policy, random.Random(add * 256 + sub), chart, ai_team)
     player.trace = trace
     hooks = [("MoveSelectionScreen", player.pick_move), ("ForcePickPartyMonInBattle", player.pick_mon),
              ("WinTrainerBattle", player.won), ("LostBattle", player.lost)]
@@ -188,11 +329,14 @@ if __name__ == '__main__':
     dump = None
     if "--dump" in args:
         i = args.index("--dump"); dump = args[i + 1]; del args[i:i + 2]
+    sets = SETS + EXTRA_SETS
+    if "--sets" in args:
+        i = args.index("--sets"); sets = SETS if args[i + 1] == "16" else sets; del args[i:i + 2]
     if "--rom" in args:
         i = args.index("--rom"); rom = Path(args[i + 1]); del args[i:i + 2]
     n = int(args[0]); seed = int(args[1]) if len(args) > 1 else 1
     jobs = int(args[2]) if len(args) > 2 else 4
-    todo = list(teams(n, seed))
+    todo = list(teams(n, seed, sets))
     state = base_battle(rom.resolve())
     with ProcessPoolExecutor(jobs) as pool:
         parts = list(pool.map(run, [(todo[k::jobs], state, policy, rom) for k in range(jobs)]))
@@ -209,5 +353,5 @@ if __name__ == '__main__':
     wins = sum(r == "ai" for r, _ in results)
     draws = sum(r == "draw" for r, _ in results)
     turns = sum(t for _, t in results) / max(len(results), 1)
-    print(f"{len(results)} battles vs {policy}: AI won {wins} ({100 * wins / len(results):.1f}%), "
+    print(f"{len(results)} battles ({len(sets)} sets) vs {policy}: AI won {wins} ({100 * wins / len(results):.1f}%), "
           f"lost {len(results) - wins - draws}, {draws} draws; {turns:.1f} player turns a battle")
