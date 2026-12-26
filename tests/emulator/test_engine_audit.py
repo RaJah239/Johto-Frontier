@@ -1813,3 +1813,90 @@ def test_intimidate_goes_off_when_the_gas_leaves(lab, side, was_suppressed, stag
               wEntryAbilitiesPending=0, wNeutralizingGas=suppressed(side) if was_suppressed else 0)
     lab.run("SpikesDamage", turn=1 - side, limit=60000)   # Machamp's side sends it out
     assert stat_levels(lab, them)[0] == stage
+
+
+# Damage abilities (boosting_abilities.asm: CheckBoostingAbilities scales the damage; the lists' comments)
+
+# (case, list, attacker, move, defender, the holder, field, the defender's HP, crit, factor): against the same hit
+# without the ability. "last": the attacker moves after the foe (wEnemyGoesFirst); "gas": the holder suppressed.
+DAMAGE_ABILITIES = [
+    # Analytic: 'attacks do 1.3x when they move last in a turn'
+    ("Analytic, last", "AnalyticPokemon", "SNORLAX", "TACKLE", "MACHAMP", "attacker", "last", 1, 0, 1.3),
+    ("Analytic, first", "AnalyticPokemon", "SNORLAX", "TACKLE", "MACHAMP", "attacker", None, 1, 0, 1.0),
+    ("Analytic, last, suppressed", "AnalyticPokemon", "SNORLAX", "TACKLE", "MACHAMP", "attacker", "last gas", 1, 0, 1.0),
+    # Iron Arm: 'steel attacks get boosted by 50 percent'; Zen Focus: the same for psychic attacks
+    ("Iron Arm, Steel", "IronArmPokemon", "SNORLAX", "IRON_HEAD", "MACHAMP", "attacker", None, 1, 0, 1.5),
+    ("Iron Arm, Normal", "IronArmPokemon", "SNORLAX", "TACKLE", "MACHAMP", "attacker", None, 1, 0, 1.0),
+    ("Zen Focus, Psychic", "ZenFocusPokemon", "ALAKAZAM", "PSYCHIC_M", "SNORLAX", "attacker", None, 1, 0, 1.5),
+    ("Zen Focus, Ice", "ZenFocusPokemon", "ALAKAZAM", "ICE_BEAM", "SNORLAX", "attacker", None, 1, 0, 1.0),
+    # Technician: 'a move of 60 power or less, boost it by 50%'
+    ("Technician, 40", "TechnicianPokemon", "SNORLAX", "QUICK_ATTACK", "MACHAMP", "attacker", None, 1, 0, 1.5),
+    ("Technician, 60", "TechnicianPokemon", "SNORLAX", "BITE", "MACHAMP", "attacker", None, 1, 0, 1.5),
+    ("Technician, 70", "TechnicianPokemon", "SNORLAX", "HEADBUTT", "MACHAMP", "attacker", None, 1, 0, 1.0),
+    ("Technician, suppressed", "TechnicianPokemon", "SNORLAX", "QUICK_ATTACK", "MACHAMP", "attacker", "gas", 1, 0, 1.0),
+    # Sand Force: 'Ground, Rock and Steel type moves raises by 30% during a sandstorm' (not STAB moves: its code comment)
+    ("Sand Force, Rock", "SandForcePokemon", "MACHAMP", "ROCK_SLIDE", "SNORLAX", "attacker", "sand", 1, 0, 1.3),
+    ("Sand Force, Ground", "SandForcePokemon", "MACHAMP", "EARTHQUAKE", "SNORLAX", "attacker", "sand", 1, 0, 1.3),
+    ("Sand Force, Steel", "SandForcePokemon", "MACHAMP", "IRON_HEAD", "SNORLAX", "attacker", "sand", 1, 0, 1.3),
+    ("Sand Force, Normal", "SandForcePokemon", "MACHAMP", "TACKLE", "SNORLAX", "attacker", "sand", 1, 0, 1.0),
+    ("Sand Force, no sandstorm", "SandForcePokemon", "MACHAMP", "ROCK_SLIDE", "SNORLAX", "attacker", None, 1, 0, 1.0),
+    ("Sand Force, STAB", "SandForcePokemon", "TYRANITAR", "ROCK_SLIDE", "SNORLAX", "attacker", "sand", 1, 0, 1.0),
+    # Rain Surge: 'when in rain gain 50% boost to special attacks'
+    ("Rain Surge, special", "RainSurgePokemon", "ALAKAZAM", "PSYCHIC_M", "SNORLAX", "attacker", "rain", 1, 0, 1.5),
+    ("Rain Surge, physical", "RainSurgePokemon", "MACHAMP", "TACKLE", "SNORLAX", "attacker", "rain", 1, 0, 1.0),
+    ("Rain Surge, sun", "RainSurgePokemon", "ALAKAZAM", "PSYCHIC_M", "SNORLAX", "attacker", "sun", 1, 0, 1.0),
+    # Sharpness, Ballistics, Strong Jaw: 50% on their moves (not STAB moves: HandleMoveEnchancingAbilities' comment)
+    ("Sharpness, Slash", "SharpnessPokemon", "MACHAMP", "SLASH", "SNORLAX", "attacker", None, 1, 0, 1.5),
+    ("Sharpness, X-Scissor", "SharpnessPokemon", "MACHAMP", "X_SCISSOR", "SNORLAX", "attacker", None, 1, 0, 1.5),
+    ("Sharpness, Tackle", "SharpnessPokemon", "MACHAMP", "TACKLE", "SNORLAX", "attacker", None, 1, 0, 1.0),
+    ("Sharpness, STAB", "SharpnessPokemon", "SCIZOR", "X_SCISSOR", "SNORLAX", "attacker", None, 1, 0, 1.0),
+    ("Ballistics, Ice Beam", "BallisticsPokemon", "MACHAMP", "ICE_BEAM", "SNORLAX", "attacker", None, 1, 0, 1.5),
+    ("Ballistics, Flash Cannon", "BallisticsPokemon", "MACHAMP", "FLASH_CANNON", "SNORLAX", "attacker", None, 1, 0, 1.5),
+    ("Ballistics, Tackle", "BallisticsPokemon", "MACHAMP", "TACKLE", "SNORLAX", "attacker", None, 1, 0, 1.0),
+    ("Strong Jaw, Crunch", "StrongJawPokemon", "MACHAMP", "CRUNCH", "SNORLAX", "attacker", None, 1, 0, 1.5),
+    ("Strong Jaw, Bite", "StrongJawPokemon", "MACHAMP", "BITE", "SNORLAX", "attacker", None, 1, 0, 1.5),
+    ("Strong Jaw, Tackle", "StrongJawPokemon", "MACHAMP", "TACKLE", "SNORLAX", "attacker", None, 1, 0, 1.0),
+    # Huge Power: 'double attack in battle' (not special moves: its file comment)
+    ("Huge Power, physical", "HugePowerPokemon", "MACHAMP", "TACKLE", "SNORLAX", "attacker", None, 1, 0, 2.0),
+    ("Huge Power, special", "HugePowerPokemon", "ALAKAZAM", "PSYCHIC_M", "SNORLAX", "attacker", None, 1, 0, 1.0),
+    ("Huge Power, suppressed", "HugePowerPokemon", "MACHAMP", "TACKLE", "SNORLAX", "attacker", "gas", 1, 0, 1.0),
+    # Sniper: 'critical hits do 2.25x' (1.5x more than a plain crit)
+    ("Sniper, crit", "SniperPokemon", "MACHAMP", "TACKLE", "SNORLAX", "attacker", None, 1, 1, 1.5),
+    ("Sniper, no crit", "SniperPokemon", "MACHAMP", "TACKLE", "SNORLAX", "attacker", None, 1, 0, 1.0),
+    # the target's: Thick Fat 'fire and ice type moves deal damage with halve offensive stat'; Multiscale 'at full HP,
+    # damage taken from attacks is halved'; Pillow Fort '75% damage from all physical moves'; Chrysalis Hide '50%
+    # damage from all special attacks'; Mold Breaker (Haxorus) ignores them
+    ("Thick Fat, Fire", "ThickFatPokemon", "CHARIZARD", "FLAMETHROWER", "SNORLAX", "defender", None, 1, 0, 0.5),
+    ("Thick Fat, Ice", "ThickFatPokemon", "WEAVILE", "ICE_BEAM", "SNORLAX", "defender", None, 1, 0, 0.5),
+    ("Thick Fat, Normal", "ThickFatPokemon", "MACHAMP", "TACKLE", "SNORLAX", "defender", None, 1, 0, 1.0),
+    ("Thick Fat, Mold Breaker", "ThickFatPokemon", "HAXORUS", "FLAMETHROWER", "SNORLAX", "defender", None, 1, 0, 1.0),
+    ("Thick Fat, suppressed", "ThickFatPokemon", "CHARIZARD", "FLAMETHROWER", "SNORLAX", "defender", "gas", 1, 0, 1.0),
+    ("Multiscale, full HP", "MultiscalePokemon", "MACHAMP", "TACKLE", "SNORLAX", "defender", None, 1, 0, 0.5),
+    ("Multiscale, hurt", "MultiscalePokemon", "MACHAMP", "TACKLE", "SNORLAX", "defender", None, 0.8, 0, 1.0),
+    ("Multiscale, Mold Breaker", "MultiscalePokemon", "HAXORUS", "TACKLE", "SNORLAX", "defender", None, 1, 0, 1.0),
+    ("Multiscale, suppressed", "MultiscalePokemon", "MACHAMP", "TACKLE", "SNORLAX", "defender", "gas", 1, 0, 1.0),
+    ("Pillow Fort, physical", "PillowFortPokemon", "MACHAMP", "TACKLE", "SNORLAX", "defender", None, 1, 0, 0.75),
+    ("Pillow Fort, special", "PillowFortPokemon", "ALAKAZAM", "PSYCHIC_M", "SNORLAX", "defender", None, 1, 0, 1.0),
+    ("Chrysalis Hide, special", "ChrysalisHidePokemon", "ALAKAZAM", "PSYCHIC_M", "SNORLAX", "defender", None, 1, 0, 0.5),
+    ("Chrysalis Hide, physical", "ChrysalisHidePokemon", "MACHAMP", "TACKLE", "SNORLAX", "defender", None, 1, 0, 1.0),
+    ("Chrysalis Hide, suppressed", "ChrysalisHidePokemon", "ALAKAZAM", "PSYCHIC_M", "SNORLAX", "defender", "gas", 1, 0, 1.0),
+]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case", DAMAGE_ABILITIES, ids=[c[0] for c in DAMAGE_ABILITIES])
+def test_damage_abilities(lab, side, case):
+    """Each damage ability's factor, from its list's comment (side: the attacker's)."""
+    from battle_lab import battle_const
+    _, label, attacker, move, defender, holder, field, hp, crit, factor = case
+    lab.silence()
+    field = field or ""
+    weather = {"sand": "WEATHER_SANDSTORM", "rain": "WEATHER_RAIN", "sun": "WEATHER_SUN"}
+    fields = dict(wBattleWeather=next((battle_const(w) for k, w in weather.items() if k in field), 0), wWeatherCount=4,
+                  wEnemyGoesFirst=int(("last" in field) == (side == PLAYER)),
+                  wNeutralizingGas=suppressed(side if holder == "attacker" else 1 - side) if "gas" in field else 0)
+    run = lambda: hit(lab, mon(attacker, move), mon(defender, "TACKLE", hp=hp), side, HIGHEST_ROLL, crit, **fields)
+    base = run()
+    lab.ability(label, attacker if holder == "attacker" else defender)
+    got = run()
+    assert base > 10 and close(got, base, factor), (base, got)
