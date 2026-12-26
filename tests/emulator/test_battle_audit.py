@@ -670,7 +670,7 @@ def test_simulated_hazards_know_the_candidates_ability(lab, ability):
 
 
 def test_a_sun_shard_doesnt_hide_the_sticky_web(lab):
-    # (Unburden's +1 comes on top of the web's -1)
+    # (Unburden's +2 comes on top of the web's -1)
     lab.silence()
     lab.ability("UnburdenPokemon", "MILOTIC")
     assert entry_differences(lab, mon("SNORLAX"), mon("MILOTIC", item="SUN_SHARD"), **HAZARDS["sticky_web"]) == {}
@@ -1303,3 +1303,13 @@ def test_hazard_removal_spins_even_with_the_players_hazards_up(lab, remover, use
     lab.game.write_raw("wMSimBestDealt", b"\0")
     lab.run("AI_HazardRemoval")
     assert (lab.game.read_raw("wEnemyAIMoveScores")[0] == 1) == used
+
+
+@pytest.mark.parametrize("item", ["SUN_SHARD", "RAIN_SHARD"])
+def test_simulated_unburden_after_a_shard_matches_the_engine(lab, item):
+    """D9 (docs/battle_audit.md): an Unburden mon that uses up its weather shard on the way in gets +2 Speed, in the
+    AI's sim as in the engine: its candidates (MSim_EntryShard) and the player's mons (MSim_PlayerShard)."""
+    lab.silence()
+    lab.ability("UnburdenPokemon", "MILOTIC")
+    assert entry_differences(lab, mon("SNORLAX"), mon("MILOTIC", item=item)) == {}
+    assert player_entry_differences(lab, mon("MILOTIC", item=item), mon("SNORLAX")) == {}

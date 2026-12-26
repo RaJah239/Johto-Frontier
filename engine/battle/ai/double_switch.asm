@@ -192,7 +192,7 @@ MSim_LoadPlayerMon:
 
 MSim_PlayerShard:
 ; (MSim_LoadPlayerMon) A weather shard the player's mon holds sets its weather
-; for 4 turns unless it's already up, and is used up (an Unburden mon gets +1
+; for 4 turns unless it's already up, and is used up (an Unburden mon gets +2
 ; Speed), as MSim_EntryShard does for the enemy's candidates.
 	ld a, [wBattleMonItem]
 	and a
@@ -229,7 +229,13 @@ MSim_PlayerShard:
 	newfarcall IsUnburdenSpecies
 	ret nc
 	ld hl, wPlayerSpdLevel
-	inc [hl]
+	ld a, [hl]
+	add 2
+	cp MAX_STAT_LEVEL + 1
+	jr c, .got_speed
+	ld a, MAX_STAT_LEVEL
+.got_speed
+	ld [hl], a
 	ld a, [wMSimEntryPlayerStats]
 	or %01
 	ld [wMSimEntryPlayerStats], a

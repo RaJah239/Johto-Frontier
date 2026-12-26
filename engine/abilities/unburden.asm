@@ -2,7 +2,8 @@
 ; === Ability: Unburden      ===
 ; ==============================
 ; When an Unburden mon loses its held item (used up, Knocked Off, stolen,
-; Tricked away...), its popup slides in and then its Speed rises 1 stage.
+; Tricked away...), its popup slides in and then its Speed rises 2 stages
+; (doubled, as Agility's: D9, docs/battle_audit.md).
 ; It goes off each time it loses an item it held, and not when a fainted
 ; mon loses one. Neutralizing Gas: its popup shows instead, no boost.
 ;
@@ -104,7 +105,7 @@ CheckUnburdenSide::
 	ld [wAttackMissed], a
 	ld [wEffectFailed], a
 	ld [wFailedMessage], a
-	ld b, SPEED
+	ld b, $10 | SPEED
 	farcall BattleCommand_StatUp
 	farjp BattleCommand_StatUpMessage
 

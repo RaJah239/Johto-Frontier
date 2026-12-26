@@ -107,7 +107,7 @@ DEF MSIM_E_BERRY_F        EQU 0 ; it holds its Berry (MSim_BerryItem)
 DEF MSIM_P_BERRY_F        EQU 1
 DEF MSIM_E_HARVEST_F      EQU 2 ; Harvest regrows it
 DEF MSIM_P_HARVEST_F      EQU 3
-DEF MSIM_E_UNBURDEN_F     EQU 4 ; Unburden: +1 Speed each time it loses its item
+DEF MSIM_E_UNBURDEN_F     EQU 4 ; Unburden: +2 Speed each time it loses its item
 DEF MSIM_P_UNBURDEN_F     EQU 5
 DEF MSIM_E_SASH_F         EQU 6 ; it holds a Focus Sash (not used up yet)
 DEF MSIM_P_SASH_F         EQU 7
@@ -4188,7 +4188,7 @@ MSim_Endures:
 
 MSim_LostItem:
 ; Side a (0: enemy, 1: player) has just lost its held item (a Berry eaten, a
-; Focus Sash used up): Unburden raises its Speed. Preserves bc.
+; Focus Sash used up): Unburden raises its Speed 2 stages. Preserves bc.
 	push bc
 	ld b, 1 << MSIM_E_UNBURDEN_F
 	and a
@@ -4199,6 +4199,8 @@ MSim_LostItem:
 	ld a, [wMSimFlags6]
 	and b
 	jr z, .done
+	ld a, c
+	call MSim_AddSpeedStep
 	ld a, c
 	call MSim_AddSpeedStep
 	call MSim_RecheckSpeed

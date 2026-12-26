@@ -17,7 +17,7 @@
 ; - a weather shard (Rain / Sun / Sand / Frost Shard) it holds: it sets its
 ;   weather for 4 turns unless that weather is already up, as the real entry
 ;   items do after every entry ability (even one Neutralizing Gas switches
-;   off); it's used up (an Unburden mon gets +1 Speed). So the AI values a
+;   off); it's used up (an Unburden mon gets +2 Speed). So the AI values a
 ;   switch-in for the weather it brings;
 ; - Natural Cure: no status;
 ; - Seedfall: Leech Seed on the player's mon;
@@ -72,7 +72,7 @@ MSim_EntrySnowCloak:
 MSim_EntryShard:
 ; If the candidate holds a weather shard and its weather isn't up yet: set it
 ; (4 turns, as StartWeatherItem), use the shard up and give an Unburden mon
-; +1 Speed. Neutralizing Gas doesn't affect items, only Unburden.
+; +2 Speed. Neutralizing Gas doesn't affect items, only Unburden.
 	ld a, [wEnemyMonItem]
 	and a
 	ret z
@@ -109,7 +109,7 @@ MSim_EntryShard:
 	newfarcall IsUnburdenSpecies
 	ret nc
 	ld hl, wEnemyStatLevels
-	lb bc, MSIM_SPD, 1
+	lb bc, MSIM_SPD, 2
 	jmp MSim_RaiseLevel
 
 MSim_EntryAbilities:
@@ -358,7 +358,7 @@ MSim_EntryAbilities:
 	newfarcall IsUnburdenSpecies
 	jr nc, .no_disarm
 	ld hl, wPlayerStatLevels
-	lb bc, MSIM_SPD, 1
+	lb bc, MSIM_SPD, 2
 	call MSim_RaiseLevel
 	ld a, 1
 	ld [wMSimEntryPlayerStats], a

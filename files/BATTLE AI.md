@@ -367,7 +367,7 @@ When the AI plays out bringing a Pokémon in (switching, or picking one after a 
 - **Neutralizing Gas** and **Ultimate:** worked out for that pair (it switches off your ability, or yours switches off theirs). An Ultimate Pokémon ignores the hazards on its way in.
 - **Weather:** Drizzle, Drought, Sand Stream, Snow Warning
 - **Weather shards:** a Rain, Sun, Sand or Frost Shard in the Pokémon's hands sets its weather as it comes in, so the AI counts the extra damage (a Fire move in sun, a Water move in rain), the damage your own moves lose, and the abilities that need the weather (Swift Swim, Chlorophyll, Solar Power, Rain Dish and so on). It works like the real thing:
-  - it lasts 4 turns, and the shard is used up (an Unburden Pokémon gets +1 Speed, unless your Neutralizing Gas switches the ability off)
+  - it lasts 4 turns, and the shard is used up (an Unburden Pokémon gets +2 Speed, unless your Neutralizing Gas switches the ability off)
   - the shard goes after the entry ability, so it replaces the weather an ability just set
   - if that weather is already up, the shard is kept and nothing changes
   - Neutralizing Gas doesn't stop a shard
@@ -492,7 +492,7 @@ Your Pokémon punishes a contact move if it holds a Rocky Helmet or has Rough Sk
 - a Pokémon **locked into one move by a Choice item** is freed when the item goes: it hits with its best move, worked out without the item. The check plays this out for both sides, so it can see that taking the item from a Pokémon stuck on a weak move frees it to hit harder
 - a **Berry** that's taken can't be eaten
 - a **Choice Scarf** holder loses its Speed boost, so the turn order is worked out again without it
-- an **Unburden** Pokémon gets its +1 Speed when its item is taken, and the turn order is worked out again
+- an **Unburden** Pokémon gets its +2 Speed when its item is taken, and the turn order is worked out again
 - this works in both directions, so a Knock Off from your Pokémon also strips the AI's Pokémon
 
 This is why a Knock Off user can win a fight against a Rocky Helmet or Focus Sash holder that other attackers lose, and it's picked as a switch-in for that reason. It's only modelled when Knock Off is that Pokémon's strongest move, and a forced first-turn Knock Off isn't. The move scoring still avoids Knock Off on an Unburden Pokémon, on top of this.

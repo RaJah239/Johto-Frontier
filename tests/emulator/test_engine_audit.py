@@ -2053,3 +2053,18 @@ def test_transform_fails_against_a_substitute(lab, side, sub):
     lab.run("BattleCommand_Transform", turn=side, limit=200000)
     transformed = lab.game.read_raw(("wPlayerSubStatus5", "wEnemySubStatus5")[side])[0] & bit("SUBSTATUS_TRANSFORMED")
     assert bool(transformed) == (not sub)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("unburden, stage", [(True, 9), (False, 7)])
+def test_unburden_doubles_speed(lab, side, unburden, stage):
+    """D9 (docs/battle_audit.md): an Unburden mon that loses its held item gets +2 Speed stages (doubled, as Agility)."""
+    lab.silence()
+    if unburden:
+        lab.ability("UnburdenPokemon", "MILOTIC")
+    who, other = mon("MILOTIC", "TACKLE", item="LEFTOVERS"), mon("SNORLAX", "TACKLE")
+    lab.setup(*(([who], [other]) if side == PLAYER else ([other], [who])), wNeutralizingGas=0)
+    lab.run("UnburdenRecordSide", turn=side)
+    lab.game.write_raw(("wBattleMonItem", "wEnemyMonItem")[side], b"\0")
+    lab.run("CheckUnburdenSide", turn=side, a=side, limit=100000)  # (a = the side)
+    assert stat_levels(lab, ("Player", "Enemy")[side])[2] == stage
