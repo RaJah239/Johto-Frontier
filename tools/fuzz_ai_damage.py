@@ -47,7 +47,7 @@ A.engine_damage = engine_damage
 
 def cases(n, seed):
     rng = random.Random(seed)
-    species = sorted(s for s, i in SPECIES.items() if 0 < i < 0xFE and not s.startswith(("EGG", "UNOWN_")))
+    species = sorted(s for s, i in SPECIES.items() if i > 0 and not s.startswith(("EGG", "UNOWN_")))
     out = []
     for _ in range(n):
         out.append((rng.choice(species), rng.choice(MOVES), rng.choice(ITEMS), rng.choice(species),
