@@ -2724,3 +2724,58 @@ def test_mold_breaker_ignores_leaf_guard(lab, side, move, attacker, statused):
     sun = {"wBattleWeather": battle_const("WEATHER_SUN"), "wWeatherCount": 4}
     hit_can_miss(lab, mon(attacker, move), mon("SNORLAX"), side, 1, no_variation=True, **sun)
     assert bool(lab.game.read_raw(("wEnemyMonStatus", "wBattleMonStatus")[side])[0]) == statused
+
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("target_has_it", [True, False])
+def test_transform_takes_the_targets_stat_ability(lab, side, target_has_it):
+    """Abilities follow the species the engine reads (GetCurrentMon: the copied one, E26): a Ditto that Transforms
+    into a Super Luck Snorlax crits at +1 (the roll that crits only at +1); into a plain one it doesn't."""
+    from harness import MOVES
+    lab.silence()
+    if target_has_it:
+        lab.ability("SuperLuckPokemon", "SNORLAX")
+    teams = ([mon("DITTO", "TRANSFORM")], [mon("SNORLAX", "TACKLE")])
+    lab.setup(*(teams if side == PLAYER else teams[::-1]))
+    g = lab.game
+    us = ("Player", "Enemy")[side]
+    g.write_raw(f"w{us}SubStatus4", bytes([bit("SUBSTATUS_X_ACCURACY")]))
+    g.write(("wCurPlayerMove", "wCurEnemyMove")[side], [MOVES["TRANSFORM"]])
+    lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
+    assert g.read_raw(f"w{us}SubStatus5")[0] & bit("SUBSTATUS_TRANSFORMED")
+    lab.patch("BattleRandom", bytes((0x3E, 0x28, 0xC9)))
+    lab.patch("BattleCommand_DamageVariation", b"\xc9")
+    g.write(("wCurPlayerMove", "wCurEnemyMove")[side], [MOVES["TACKLE"]])
+    crits = []
+    gb, at = g.gb, g.symbol("CriticialHitLoaded")
+    gb.hook_register(*at, lambda _: crits.append(1), None)
+    try:
+        lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
+    finally:
+        gb.hook_deregister(*at)
+    assert bool(crits) == target_has_it
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("label, stat", [("BattleDrivePokemon", 0), ("FadeInPokemon", 6)])
+def test_baton_pass_into_an_entry_stat_ability_stacks(lab, side, label, stat):
+    """Baton Pass passes the stages, then the recipient's entry ability raises its stat once more (+2 passed, +1:
+    Battle Drive's Attack, Fade In's evasion)."""
+    lab.silence()
+    for name in ("SetUpBattlePartyMenu", "ForcePickSwitchMonInBattle", "LoadStandardMenuHeader", "CloseWindow",
+                 "ClearPalettes", "_LoadBattleFontsHPBar", "GetSGBLayout", "SetDefaultBGPAndOBP", "SendOutMonText",
+                 "SendOutPlayerMon", "SlideBattlePicOut", "ShowBattleTextEnemySentOut"):
+        lab.patch(name, b"\xc9")
+    lab.patch("ShowSetEnemyMonAndSendOutAnimation", bytes([0x3E, 1, 0xE0, lab.game.symbol("hBattleTurn")[1] & 0xFF, 0xC9]))
+    lab.ability(label, "MILOTIC")
+    us = ("Player", "Enemy")[side]
+    team = [mon("PIKACHU", "BATON_PASS"), mon("MILOTIC", "TACKLE")]
+    levels = [7] * 7
+    levels[stat] = 9
+    lab.setup(*((team, [mon("MACHAMP", "TACKLE")]) if side == PLAYER else ([mon("MACHAMP", "TACKLE")], team)),
+              wCurPartyMon=1, wBattleHasJustStarted=0, wEntryAbilitiesPending=0, wNeutralizingGas=0,
+              **{f"w{us}StatLevels": bytes(levels)})
+    lab.run("BattleCommand_BatonPass", turn=side, limit=60000)
+    assert lab.game.read_raw(("wCurBattleMon", "wCurOTMon")[side])[0] == 1
+    assert stat_levels(lab, us)[stat] == 10
