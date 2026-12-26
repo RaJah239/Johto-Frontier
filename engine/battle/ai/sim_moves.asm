@@ -1058,7 +1058,7 @@ AI_LastingValue::
 MSim_StatDropValue::
 ; (newfarcall, MSim_TeamValue) The candidate's entry ability lowered the
 ; player's mon's stat as it came in (Intimidate: Attack, Infernal Howl: Sp.
-; Atk, the one it attacks with; Stifling Aura: Speed): +1/16, since the drop
+; Atk, the one it attacks with; Stifling Aura and Menace: Speed): +1/16, since the drop
 ; stays for the next mons it faces, and the candidate can switch out and come
 ; back to do it again. a = the worth (0 if none).
 	ld a, [wMSimEntryPlayerStats]
@@ -1107,6 +1107,8 @@ MSim_StatDropValue::
 	dba InfernalHowlPokemon
 	db 2
 	dba StiflingAuraPokemon
+	db 2
+	dba MenacePokemon
 	db -1
 
 AI_LockedMoveWalled::

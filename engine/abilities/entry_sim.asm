@@ -22,9 +22,9 @@
 ; - Natural Cure: no status;
 ; - Seedfall: Leech Seed on the player's mon;
 ; - stat stages: Defense Mode, Fortify, Battle Stance, Battle Drive,
-;   Download, Fade In (its own); Intimidate, Stifling Aura, Infernal Howl (the
-;   player's: not through a Substitute, Resilience, and not Intimidate on
-;   Scrappy / Oblivious; Contrary turns them around); Fog of War (resets
+;   Download, Fade In (its own); Intimidate, Menace, Stifling Aura, Infernal
+;   Howl (the player's: not through a Substitute, Resilience, and not the
+;   Attack drop on Scrappy / Oblivious; Contrary turns them around); Fog of War (resets
 ;   the player's raised stats);
 ; - Clean Sweep (weather and screens gone), Light / Reflect Barrier, Sanctuary
 ;   (Safeguard: the player's status moves and Toxic Spikes don't land),
@@ -229,6 +229,27 @@ MSim_EntryAbilities:
 .intimidate_blocked
 	pop af
 .no_intimidate
+	; Menace: Attack (not on Scrappy / Oblivious) and Speed
+	ld hl, MenacePokemon
+	call .has
+	jr nc, .no_menace
+	ld a, [wBattleMonSpecies]
+	push af
+	call IsSpeciesSuppressed
+	jr c, .menace_attack
+	newfarcall IsScrappySpecies
+	jr c, .menace_speed
+.menace_attack
+	pop af
+	push af
+	newfarcall IsObliviousSpecies
+	lb bc, MSIM_ATK, 1
+	call nc, .lower_player
+.menace_speed
+	pop af
+	lb bc, MSIM_SPD, 1
+	call .lower_player
+.no_menace
 	ld hl, StiflingAuraPokemon
 	call .has
 	lb bc, MSIM_SPD, 1
@@ -514,7 +535,7 @@ MSim_PlayerEntryAbilities::
 ; its entry ability does that changes a 1-on-1, as MSim_EntryAbilities does
 ; for the enemy's candidates, with the sides swapped: weather, Natural Cure,
 ; Seedfall, its own stat boosts (Defense Mode, Fortify, Battle Stance, Battle
-; Drive, Fade In, Download), Intimidate / Stifling Aura / Infernal Howl and
+; Drive, Fade In, Download), Intimidate / Menace / Stifling Aura / Infernal Howl and
 ; Fog of War on the enemy's mon that's out, Clean Sweep, Light / Reflect
 ; Barrier, Sanctuary, Siegebreaker, Chrono Shift, Provocateur.
 ; wMSimEntryPlayerStats: bit 0 = the player's stages changed, bit 1 = the
@@ -629,6 +650,27 @@ MSim_PlayerEntryAbilities::
 .intimidate_blocked
 	pop af
 .no_intimidate
+	; Menace: Attack (not on Scrappy / Oblivious) and Speed
+	ld hl, MenacePokemon
+	call .has
+	jr nc, .no_menace
+	ld a, [wEnemyMonSpecies]
+	push af
+	call IsSpeciesSuppressed
+	jr c, .menace_attack
+	newfarcall IsScrappySpecies
+	jr c, .menace_speed
+.menace_attack
+	pop af
+	push af
+	newfarcall IsObliviousSpecies
+	lb bc, MSIM_ATK, 1
+	call nc, .lower_enemy
+.menace_speed
+	pop af
+	lb bc, MSIM_SPD, 1
+	call .lower_enemy
+.no_menace
 	ld hl, StiflingAuraPokemon
 	call .has
 	lb bc, MSIM_SPD, 1

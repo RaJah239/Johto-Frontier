@@ -372,7 +372,7 @@ When the AI plays out bringing a Pokémon in (switching, or picking one after a 
   - if that weather is already up, the shard is kept and nothing changes
   - Neutralizing Gas doesn't stop a shard
 - **Its own stats:** Download, Defense Mode, Fortify, Battle Stance, Battle Drive, Fade In (+1 evasion), and Snow Cloak (+1 evasion) when snow is up after its ability and shard
-- **Your stats:** Intimidate, Stifling Aura and Infernal Howl lower them (not through a Substitute, Resilience, Scrappy or Oblivious; Contrary raises them instead). Fog of War resets all your stat stages when one is raised, so it sends that Pokémon in against a set-up sweeper.
+- **Your stats:** Intimidate, Menace, Stifling Aura and Infernal Howl lower them (not through a Substitute or Resilience, and Scrappy or Oblivious keeps the Attack; Contrary raises them instead). Fog of War resets all your stat stages when one is raised, so it sends that Pokémon in against a set-up sweeper.
 - **The field:** Light Barrier and Reflect Barrier put up screens, Siegebreaker breaks yours, Clean Sweep clears weather and screens, Chrono Shift sets up Trick Room
 - **Other:** Natural Cure clears its status, Seedfall seeds you, True Sight lets its Normal and Fighting moves hit Ghosts, Disarm knocks off your item (and makes your Unburden Pokémon faster)
 - **Imposter:** it becomes a copy of your Pokémon, boosts and all, so it can mirror a set-up sweeper
@@ -387,7 +387,7 @@ When the AI plays out bringing a Pokémon in (switching, or picking one after a 
 **Worth later in the battle:** some entry abilities don't change a one-on-one but help the Pokémon that come in after. When it picks a Pokémon, it counts these as a share of HP (as if that Pokémon took that much more off you and lost that much less):
 - **Rock Snare, Caltropper, Venom Field, Silk Snare:** +1/8 when that hazard isn't on your side yet and you have 2 or more other healthy Pokémon.
 - **Spin Guard** (it clears the hazards on its own side as it comes in; your side keeps yours): +1/8 when hazards are on its side and it has another Pokémon left, +1/8+1/16 with two or more kinds of hazard.
-- **Stat drops on entry:** +1/16 when its Intimidate (against a physical attacker), Infernal Howl (against a special attacker) or Stifling Aura lowers your Pokémon's stat as it comes in: the drop stays for its next Pokémon, and it can switch out and come back to do it again.
+- **Stat drops on entry:** +1/16 when its Intimidate (against a physical attacker), Infernal Howl (against a special attacker), Stifling Aura or Menace (its Speed drop) lowers your Pokémon's stat as it comes in: the drop stays for its next Pokémon, and it can switch out and come back to do it again.
 - **Weather wars:** +1/16 when the weather it brings (ability or shard) replaces weather that helps your Pokémon (a weather ability, or Water in rain, Fire in sun, Rock in sand, Ice in snow) with one that doesn't, -1/16 the other way round.
 
 ### Pivoting instead of switching

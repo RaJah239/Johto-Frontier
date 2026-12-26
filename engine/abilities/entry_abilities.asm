@@ -240,6 +240,7 @@ EntryAbilityHandlers:
 	dw HandleDefenseMode
 	dw HandleScrappy
 	dw HandleIntimidate
+	dw HandleMenace
 	dw HandleStiflingAura
 	dw HandleCleanSweep
 	dw HandleLightBarrier
@@ -1017,8 +1018,8 @@ IntimidatePopupText: db "Intimidate@"
 IsBadEntryVsContrary::
 ; For the AI's switch-in choice: carry if OT species a has an entry ability
 ; that lowers a stat which the player's Contrary mon would then raise to its
-; benefit: Stifling Aura (Speed) always, Intimidate (Attack) if the player's
-; mon is physical, Infernal Howl (Sp. Atk) if it is special.
+; benefit: Stifling Aura and Menace (Speed) always, Intimidate (Attack) if
+; the player's mon is physical, Infernal Howl (Sp. Atk) if it is special.
 ; Preserves bc, de, hl.
 	push hl
 	push de
@@ -1030,6 +1031,11 @@ IsBadEntryVsContrary::
 	pop af
 	push af
 	ld hl, StiflingAuraPokemon
+	call IsInAbilityList
+	jr c, .yes
+	pop af
+	push af
+	ld hl, MenacePokemon
 	call IsInAbilityList
 	jr c, .yes
 	pop af
@@ -1069,6 +1075,52 @@ HandleScrappy:
 	farjp ShowScrappyPopupOnSide
 
 INCLUDE "data/abilities/entry_abilities/intimidate_mons.asm"
+
+HandleMenace:
+; -1 to the foe's Attack, then its Speed. Scrappy and Oblivious keep the
+; Attack (their popup shows over the target), not the Speed.
+	ld hl, MenacePokemon
+	call CurMonInList
+	ret nc
+	ld de, MenacePopupText
+	call ShowEntryAbilityPopup
+	ld de, LEER
+	call PlayEntryAbilityAnim
+	newfarcall TargetHasScrappy
+	jr nc, .not_scrappy
+	ldh a, [hBattleTurn]
+	xor 1
+	newfarcall ShowScrappyPopupOnSide
+	jr c, .attack ; (Scrappy is suppressed by Neutralizing Gas)
+	jr .speed
+
+.not_scrappy
+	newfarcall ObliviousBlocks
+	jr c, .speed
+.attack
+	farcall BattleCommand_AttackDown
+	farcall BattleCommand_StatDownMessage
+	; a Substitute, Mist, Resilience or Ultimate (wFailedMessage 1 or 2)
+	; stops the Speed drop too, so its popup shows once; Attack already at
+	; its lowest (3) or a Contrary mon's raise doesn't
+	ld a, [wContraryInverted]
+	and a
+	jr nz, .reset
+	ld a, [wFailedMessage]
+	dec a
+	cp 2
+	ret c
+.reset
+	xor a
+	ld [wFailedMessage], a
+	ld [wEffectFailed], a
+	ld [wAttackMissed], a
+.speed
+	farcall BattleCommand_SpeedDown
+	farjp BattleCommand_StatDownMessage
+
+MenacePopupText: db "Menace@"
+INCLUDE "data/abilities/entry_abilities/menace_mons.asm"
 
 HandleStiflingAura:
 	ld hl, StiflingAuraPokemon

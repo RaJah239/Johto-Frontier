@@ -1257,6 +1257,8 @@ def test_send_out_order_ability_hazard_item(lab, side, item, weather):
 # Entry abilities that mons have, through a real switch-in (SpikesDamage), both sides
 ENTRY_CASES = [  # species, foe, (whose, stat index, stage), foe leech seeded
     ("SALAMENCE", "MACHAMP", ("foe", 0, 6), False),     # Intimidate: foe's Attack -1
+    ("FEAROW", "MACHAMP", ("foe", 0, 6), False),        # Menace: foe's Attack -1
+    ("FEAROW", "MACHAMP", ("foe", 2, 6), False),        # Menace: and its Speed -1
     ("PORYGON2", "SNORLAX", ("own", 0, 8), False),      # Download: Defense < Sp.Def: Attack +1
     ("PORYGON2", "STEELIX", ("own", 3, 8), False),      # Download: else Sp.Atk +1
     ("CRADILY", "MACHAMP", None, True),                 # Seedfall: Leech Seed on entry
@@ -1278,6 +1280,43 @@ def test_entry_abilities(lab, side, species, foe, stage, seeded):
         whose, index, level = stage
         assert stat_levels(lab, us if whose == "own" else them)[index] == level
     assert bool(lab.game.read_raw(f"w{them}SubStatus4")[0] & bit("SUBSTATUS_LEECH_SEED")) == seeded
+
+
+MENACE_CASES = {  # foe's ability, its fields, (its Attack, Speed stages after), popups (Menace's included)
+    "plain": (None, {}, (6, 6), 1),
+    "Scrappy": ("Scrappy", {}, (7, 6), 2),              # keeps its Attack, not its Speed
+    "Oblivious": ("Oblivious", {}, (7, 6), 2),
+    "Attack at its lowest": (None, {"StatLevels": bytes([1, 7, 7, 7, 7, 7, 7])}, (1, 6), 1),
+    "Substitute": (None, {"SubStatus4": bit("SUBSTATUS_SUBSTITUTE"), "SubstituteHP": 40}, (7, 7), 1),
+    "Resilience": ("Resilience", {}, (7, 7), 2),        # its popup shows once
+    "Contrary": ("Contrary", {}, (8, 8), 3),            # both raised: its popup per stat
+}
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case", MENACE_CASES)
+def test_menace(lab, side, case):
+    """Menace (Fearow): the foe's Attack and Speed -1 as it comes in; Scrappy and Oblivious keep the Attack only,
+    a Substitute or Resilience both, and Attack already at -6 doesn't stop the Speed drop."""
+    lab.silence()
+    ability, fields, (attack, speed), popups = MENACE_CASES[case]
+    us, them = ("Player", "Enemy") if side == PLAYER else ("Enemy", "Player")
+    if ability:
+        lab.ability(f"{ability}Pokemon", "MACHAMP")
+    who, other = mon("FEAROW", "TACKLE"), mon("MACHAMP", "TACKLE")
+    lab.setup(*(([who], [other]) if side == PLAYER else ([other], [who])), wBattleHasJustStarted=0,
+              wEntryAbilitiesPending=0, **{f"w{them}{name}": value for name, value in fields.items()})
+    shown = []
+    popup = lab.game.symbol("ShowAbilityPopupCore")
+    lab.game.gb.hook_register(*popup, lambda _: shown.append(1), None)
+    try:
+        lab.run("SpikesDamage", turn=side, limit=20000)
+    finally:
+        lab.game.gb.hook_deregister(*popup)
+    levels = stat_levels(lab, them)
+    assert (levels[0], levels[2]) == (attack, speed)
+    assert stat_levels(lab, us) == [7] * 7
+    assert len(shown) == popups
 
 
 @pytest.mark.parametrize("side", [PLAYER, ENEMY])

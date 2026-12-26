@@ -586,8 +586,8 @@ ENTRY_FIELDS = {
     "Trick Room": {"wTrickRoomCount": 3},
 }
 ENTRY_ABILITIES = ("Drizzle", "Drought", "SandStream", "SnowWarning", "NaturalCure", "Seedfall", "DefenseMode", "Fortify", "BattleStance",
-                   "BattleDrive", "FadeIn", "Download", "Intimidate", "StiflingAura", "InfernalHowl", "CleanSweep", "LightBarrier",
-                   "ReflectBarrier", "ChronoShift", "Sanctuary", "TrueSight", "FogOfWar", "Siegebreaker", "Disarm", "Provocateur",
+                   "BattleDrive", "FadeIn", "Download", "Intimidate", "Menace", "StiflingAura", "InfernalHowl", "CleanSweep",
+                   "LightBarrier", "ReflectBarrier", "ChronoShift", "Sanctuary", "TrueSight", "FogOfWar", "Siegebreaker", "Disarm", "Provocateur",
                    "SnowCloak", "NeutralizingGas", "Contrary", "MagicGuard", "Levitate", "Serenity", "Immunity", "LeafGuard")
 
 
@@ -618,6 +618,40 @@ def test_simulated_entry_abilities_match_the_engine(lab, field):
         if changed:
             out.append((ability, species, player, changed))
     assert out == []
+
+
+@pytest.mark.parametrize("foe", [None, "Scrappy", "Oblivious", "Contrary", "Resilience"])
+def test_simulated_menace_matches_the_engine(lab, foe):
+    """Menace (Attack and Speed -1) in the AI's matchup sim, for its candidates and the player's mons coming in:
+    Scrappy / Oblivious keep the Attack, Contrary raises both, Resilience keeps both."""
+    lab.silence()
+    lab.ability("MenacePokemon", "MILOTIC")
+    if foe:
+        lab.ability(f"{foe}Pokemon", "SNORLAX")
+    for field in ENTRY_FIELDS.values():
+        assert entry_differences(lab, mon("SNORLAX", item="LEFTOVERS"), mon("MILOTIC", status="BRN"), **field) == {}
+    assert player_entry_differences(lab, mon("MILOTIC"), mon("SNORLAX")) == {}
+
+
+@pytest.mark.parametrize("player, worth", [("MACHAMP", 255 // 16), ("ALAKAZAM", 255 // 16), (None, 0)])
+def test_menace_is_worth_its_drops_to_the_ai(lab, player, worth):
+    """MSim_StatDropValue: Menace's Speed drop is worth +1/16 against any attacker (not on a Contrary mon), and
+    the AI doesn't send it in against a Contrary mon (IsBadEntryVsContrary)."""
+    fearow = lab.game.mon_id(SPECIES["FEAROW"])
+    lab.silence()
+    contrary = player is None
+    player = player or "MACHAMP"
+    if contrary:
+        lab.ability("ContraryPokemon", player)
+    moves = {"MACHAMP": "CLOSE_COMBAT", "ALAKAZAM": "PSYCHIC_M"}[player]
+    lab.setup([mon(player, moves)], [PLAIN, mon("FEAROW")], wBattleHasJustStarted=0)
+    lab.run("CalcPlayerStats", turn=PLAYER)
+    lab.run("MSim_SaveField")
+    lab.run("MSim_LoadCandidate", bc=0x100)
+    lab.run("MSim_StatDropValue")
+    assert lab.game.gb.register_file.A == worth
+    lab.run("IsBadEntryVsContrary", a=fearow)
+    assert lab.carry() == contrary
 
 
 @pytest.mark.parametrize("item", ["RAIN_SHARD", "SUN_SHARD", "SAND_SHARD", "FROST_SHARD"])
@@ -702,7 +736,7 @@ def player_entry_differences(lab, player, enemy, **fields):
 
 PLAYER_ENTRY = [(None, s) for s in ENTRY_MONS] + [(a, "MILOTIC") for a in (
     "Drizzle", "Drought", "SandStream", "SnowWarning", "NaturalCure", "Seedfall", "DefenseMode", "Fortify", "BattleStance", "BattleDrive",
-    "FadeIn", "Download", "Intimidate", "StiflingAura", "InfernalHowl", "CleanSweep", "LightBarrier", "ReflectBarrier", "ChronoShift",
+    "FadeIn", "Download", "Intimidate", "Menace", "StiflingAura", "InfernalHowl", "CleanSweep", "LightBarrier", "ReflectBarrier", "ChronoShift",
     "Sanctuary", "FogOfWar", "Siegebreaker", "Provocateur", "Contrary", "Resilience", "MagicGuard", "Levitate", "Serenity", "Immunity")]
 
 
