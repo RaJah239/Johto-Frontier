@@ -35,7 +35,10 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       the move struct first, as choosing the move does (CheckTurn's Taunt / Assault Vest checks read it). Left:
       Move order done: `tools/fuzz_ai_order.py 2000 2` (random species and their speed abilities, Choice Scarf,
       Quick Claw with no roll landing, paralysis, Speed stages, weather, Trick Room): 0 gaps in 2000 (12 exact ties
-      skipped). Left: KOs and end-of-turn HP in whole turns; multi-hit, recoil and other
+      skipped). End of turn done: `tools/fuzz_ai_end_of_turn.py 2000 2` (random species, statuses, held items,
+      weather, and Toxic, both Leech Seeds, Curse, Nightmare and Wrap at once): it found F78 (a Leech Seed KO
+      didn't heal the seeder in the simulation, fixed); after it, the only gaps were Tenacity's 1/3 roll (the
+      simulation counts the cure on the 3rd turn: Haxorus left out). Left: KOs in whole turns; multi-hit, recoil and other
       move effects.
    3. No input reading: the same battle state with different player menu choices must give the same AI decision.
    4. Decision scenarios: positions with a clear best action (a KO, a safe switch-in, a safe set-up turn, a coming
