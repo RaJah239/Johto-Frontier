@@ -2068,3 +2068,23 @@ def test_unburden_doubles_speed(lab, side, unburden, stage):
     lab.game.write_raw(("wBattleMonItem", "wEnemyMonItem")[side], b"\0")
     lab.run("CheckUnburdenSide", turn=side, a=side, limit=100000)  # (a = the side)
     assert stat_levels(lab, ("Player", "Enemy")[side])[2] == stage
+
+
+@pytest.mark.parametrize("rain, pointer, fled", [(True, "wBattleMonSpeed", True), (False, "wBattleMonSpeed", False),
+                                                 (True, "wPartyMon1Speed", False)])
+def test_fleeing_uses_the_battle_speeds(lab, rain, pointer, fled):
+    """D10 (docs/battle_audit.md): running from a wild mon compares the Speeds as the turn order has them (here Swift
+    Swim's doubling in the rain: 120 x2 outruns 200); the lead's plain Speed (no mon out: wPartyMon1Speed) stays
+    plain. The roll is made to fail (BattleRandom $ff), so only outrunning it escapes."""
+    from battle_lab import battle_const
+    lab.silence()
+    lab.ability("SwiftSwimPokemon", "MILOTIC")
+    lab.setup([mon("MILOTIC", "TACKLE")], [mon("SNORLAX", "TACKLE")], wNumFleeAttempts=0, wNeutralizingGas=0,
+              wBattleWeather=battle_const("WEATHER_RAIN") if rain else 0)
+    for name in ("wBattleMonSpeed", "wPartyMon1Speed"):
+        lab.game.write_raw(name, (120).to_bytes(2, "big"))
+    lab.game.write_raw("wEnemyMonSpeed", (200).to_bytes(2, "big"))
+    lab.patch("BattleRandom", bytes((0x3E, 0xFF, 0xC9)))
+    hl = lab.game.symbol(pointer)[1]
+    lab.run("TryWildFleeBattle", hl=hl, de=lab.game.symbol("wEnemyMonSpeed")[1], limit=200000)
+    assert lab.carry() == fled

@@ -6,6 +6,25 @@ TryWildFleeBattle::
 	ld a, [wNumFleeAttempts]
 	inc a
 	ld [wNumFleeAttempts], a
+	; the battle mon: the Speeds the turn order uses (stages, paralysis and
+	; weather speed abilities: D10, docs/battle_audit.md)
+	ld a, l
+	cp LOW(wBattleMonSpeed)
+	jr nz, .plain_speeds
+	ld a, h
+	cp HIGH(wBattleMonSpeed)
+	jr nz, .plain_speeds
+	newfarcall GetBattleSpeeds ; de = the player's, hl = the enemy's
+	ld a, d
+	ldh [hMultiplicand + 1], a
+	ld a, e
+	ldh [hMultiplicand + 2], a
+	ld a, h
+	ldh [hEnemyMonSpeed + 0], a
+	ld a, l
+	ldh [hEnemyMonSpeed + 1], a
+	jr .got_speeds
+.plain_speeds
 	ld a, [hli]
 	ldh [hMultiplicand + 1], a
 	ld a, [hl]
@@ -15,6 +34,7 @@ TryWildFleeBattle::
 	ldh [hEnemyMonSpeed + 0], a
 	ld a, [de]
 	ldh [hEnemyMonSpeed + 1], a
+.got_speeds
 	call SafeLoadTempTilemapToTilemap
 	ld de, hMultiplicand + 1
 	ld hl, hEnemyMonSpeed

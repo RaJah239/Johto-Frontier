@@ -209,7 +209,7 @@ Decided by the user, 2026-12-26 (the engine ones are done in `docs/engine_audit.
 - D6: change: Rapid Spin clears the hazards on the user's side only. Done: `docs/engine_audit.md` E30, with `AI_HazardRemoval`.
 - D7: change: a Steel / Poison mon (either type order) absorbs Toxic Spikes. Done: `docs/engine_audit.md` E29.
 - D9: change: Unburden doubles Speed, as Agility does (+2 stages). Done: `docs/engine_audit.md` E32.
-- D10: change: fleeing compares the Speeds as the battle has them (stages such as Agility's, weather speed abilities and the other Speed changes), not the plain stats.
+- D10 (done: `docs/engine_audit.md` E33): change: fleeing compares the Speeds as the battle has them (stages such as Agility's, weather speed abilities and the other Speed changes), not the plain stats.
 - D11: change: Transform fails against a Substitute; the AI knows it. Done: `docs/engine_audit.md` E31 (the AI already dismissed it).
 - D12: bug: Mist always stops Intimidate and Sticky Web. Done: `docs/engine_audit.md` E28 (Menace, Stifling Aura and Infernal Howl too), the sim's entry drops and Sticky Web check Mist.
 
