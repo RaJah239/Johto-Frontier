@@ -70,7 +70,7 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       at some thinking cost: done, F88 (`--effects` after F88: 3 gaps, 2 Flail / Reversal rounding at large power
       ratios, 1 Sucker Punch vs Dream Eater; all approximations). (c) The AI's forced Counter / Mirror Coat match the engine
       (`test_simulated_counter_hits_back_what_it_took`, a Focus Sash too); Explosion's trade not yet compared. The
-      player's Counter / Mirror Coat aren't played out: decided (2026-12-26) to model them: done, F87. Next: Explosion's trade, then step 3.
+      player's Counter / Mirror Coat aren't played out: decided (2026-12-26) to model them: done, F87. Explosion's trade matches the engine (`test_simulated_explosion_trades_as_the_engines`). Step 2 done; next: step 3.
    3. No input reading: the same battle state with different player menu choices must give the same AI decision.
    4. Decision scenarios: positions with a clear best action (a KO, a safe switch-in, a safe set-up turn, a coming
       revenge kill); each test asserts the AI's pick.

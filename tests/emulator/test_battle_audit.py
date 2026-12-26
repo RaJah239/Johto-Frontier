@@ -809,6 +809,43 @@ def test_plain_fight_drains_on_a_ko(lab):
     assert out[0][1:] == out[1][1:] and out[2][1:] == out[3][1:], out
 
 
+# The AI's forced Explosion (MSim_ExplosionShare) against the engine's turn: 255 for a KO as it goes down, 0 when the
+# player's mon knocks it out first, else the share of the player's max HP it takes off (255ths).
+EXPLOSIONS = {
+    "explosion ko": (mon("PIDGEY", "TACKLE", hp=0.3), mon("AERODACTYL", "EXPLOSION")),
+    "explosion after its ko": (mon("STARMIE", "SURF"), mon("TYRANITAR", "EXPLOSION", hp=0.2)),
+    "explosion share": (mon("SNORLAX", "TACKLE"), mon("AERODACTYL", "EXPLOSION")),
+    "explosion on a ghost": (mon("GENGAR", "SHADOW_BALL"), mon("TYRANITAR", "EXPLOSION")),
+}
+
+
+@pytest.mark.parametrize("case", EXPLOSIONS)
+def test_simulated_explosion_trades_as_the_engines(lab, case):
+    player, enemy = EXPLOSIONS[case]
+    lab.silence()
+    real = engine_turn(lab, player, enemy)
+    assert real is not None
+    lab.unpatch()
+    lab.silence()
+    lab.setup([player], [enemy, mon("PIDGEY", "TACKLE")])
+    status_stats(lab)
+    start, top = lab.word("wBattleMonHP"), lab.word("wBattleMonMaxHP")
+    lab.game.write_raw("wMSimT1Kind", b"\0")
+    lab.game.write_raw("wMSimInflict", b"\0")
+    lab.run("MSim_SetupActive")
+    lab.run("MSim_SetupSides")
+    lab.game.write_raw("wCurEnemyMove", bytes([lab.game.read_raw("wEnemyMonMoves", 1)[0]]))
+    lab.run("UpdateMoveData", turn=ENEMY)
+    lab.run("MSim_ExplosionShare", turn=ENEMY)
+    share = lab.game.gb.register_file.A
+    if real[0] == 0:
+        assert share == 255, (real, share)
+    elif real[0] == start:
+        assert share == 0, (real, share)
+    else:
+        assert abs(share - (start - real[0]) * 255 // top) <= 2, (real, share)
+
+
 PLAIN_RULES = {
     # the player's Counter / Mirror Coat hit back after the enemy's hit
     "player counter": (mon("SNORLAX", "COUNTER", "TACKLE"), mon("TAUROS", "BODY_SLAM")),
