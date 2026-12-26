@@ -47,6 +47,21 @@ Less work, same result (each step: the 55 cases and 340 random turns gave the sa
 `tests/emulator/test_ai_shortcuts.py` switches the kept hits and the plain loop off and compares the decisions.
 Stack: 122 of 256 bytes at most, interrupts off; 146 with the menu or move list open (the test allows 160).
 
+Where the worst case goes (offense v offense 3, 7.29M cycles; every ROM label hooked, each charged the cycles
+until the next label's hit; 2026-12-26):
+
+| Share | What |
+|---|---|
+| about 20% | bank-switched calls: `Bankswitch` 9.3%, `RstBetterFarCall` 4.4%, `FarCall_hl`, `ReturnFarCall`, the rst stubs |
+| about 17% | 16-bit ID to index and list searches: `GetPokemonIndexFromID` 6.7% (2443 calls), `_IsInIndexList` 5.2%, `IsInSpeciesList` 2.6%, `GetMoveIndexFromID` 2.1% (mostly ability checks, a species list searched on every simulated hit) |
+| 5% | `AddNTimes` (table lookups: items, moves) |
+| 4.3% | `GetBattleVarAddr` |
+| about 10% | the arithmetic: `_Multiply`, `_Divide`, `DivideProductBy10` |
+
+Each lookup is already short (about 200 cycles), so a faster routine gains little: the gain is in calling them less
+(each mon's ability flags worked out once per decision, the hot ability checks kept in the AI's bank). Not started:
+it's a broad change to the simulation (needs decision).
+
 ### What the player waits
 
 The AI thinks behind the open battle menu (`BattleMenu`, `AI_Think`, `BattleMenuThinkingJoypad`): VBlank moves the cursor
