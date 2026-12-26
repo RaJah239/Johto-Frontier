@@ -2260,3 +2260,48 @@ def test_unshaken(lab, side, case, flinched):
     assert dealt > 0
     target = ("wEnemySubStatus3", "wPlayerSubStatus3")[side]
     assert bool(lab.game.read_raw(target)[0] & bit("SUBSTATUS_FLINCHED")) == flinched
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move", ["KNOCK_OFF", "COVET", "TRICK"])
+@pytest.mark.parametrize("case, kept", [("listed", True), ("not listed", False), ("suppressed", False)])
+def test_sticky_hold(lab, side, move, case, kept):
+    """Sticky Hold: 'held item can't be taken by the foe's moves' (Knock Off, Covet (EFFECT_THIEF), Trick); not under Neutralizing
+    Gas."""
+    from battle_lab import item_id
+    lab.silence()
+    if case != "not listed":
+        lab.ability("StickyHoldPokemon", "SNORLAX")
+    fields = {"wNeutralizingGas": suppressed(1 - side)} if case == "suppressed" else {}
+    held = "CHOICE_BAND" if move == "TRICK" else None
+    hit_can_miss(lab, mon("MACHAMP", move, item=held), mon("SNORLAX", item="LEFTOVERS"), side, 1, no_variation=True,
+                 **fields)
+    item = lab.game.read_raw(("wEnemyMonItem", "wBattleMonItem")[side])[0]
+    assert (item == item_id("LEFTOVERS")) == kept
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move", ["THUNDER_WAVE", "TOXIC", "WILL_O_WISP", "HYPNOSIS", "BODY_SLAM"])
+@pytest.mark.parametrize("case, statused", [("listed", False), ("not listed", True), ("suppressed", True)])
+def test_serenity(lab, side, move, case, statused):
+    """Serenity: 'immune to all status problems' (status moves, and a hit's added effect: Body Slam's paralysis);
+    not under Neutralizing Gas."""
+    lab.silence()
+    if case != "not listed":
+        lab.ability("SerenityPokemon", "SNORLAX")
+    fields = {"wNeutralizingGas": suppressed(1 - side)} if case == "suppressed" else {}
+    hit_can_miss(lab, mon("GENGAR", move), mon("SNORLAX"), side, 1, no_variation=True, **fields)
+    assert bool(lab.game.read_raw(("wEnemyMonStatus", "wBattleMonStatus")[side])[0]) == statused
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move", ["STUN_SPORE", "SLEEP_POWDER", "SPORE"])
+@pytest.mark.parametrize("case, statused", [("listed", False), ("not listed", True), ("suppressed", True)])
+def test_overcoat_stops_powder_moves(lab, side, move, case, statused):
+    """Overcoat: 'immune to powder moves'; not under Neutralizing Gas."""
+    lab.silence()
+    if case != "not listed":
+        lab.ability("OvercoatPokemon", "SNORLAX")
+    fields = {"wNeutralizingGas": suppressed(1 - side)} if case == "suppressed" else {}
+    hit_can_miss(lab, mon("VENUSAUR", move), mon("SNORLAX"), side, 1, no_variation=True, **fields)
+    assert bool(lab.game.read_raw(("wEnemyMonStatus", "wBattleMonStatus")[side])[0]) == statused
