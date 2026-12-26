@@ -33,8 +33,9 @@
 ;   for an Unburden mon).
 ; - Provocateur (Taunt: the player's heal moves don't count), Allure
 ;   (infatuated: the player's hits count half), Imposter (a copy of the
-;   player's mon: species, moves, types, stats and stat stages; not through
-;   a Substitute, unless it has Infiltrator).
+;   player's mon: species, moves, types, stats and stat stages; not of a
+;   mon that has Transformed or is in Fly / Dig, nor through a Substitute,
+;   unless it has Infiltrator).
 ; - Snow Cloak: +1 evasion if snow is up once its ability and shard have
 ;   gone off (it has only just come in, so its boost is still to come).
 ; Chaotic Boost's stat is random: MSim_TryCandidate counts it as a small
@@ -415,7 +416,14 @@ MSim_EntryAbilities:
 	ret
 
 .imposter
-	; (Transform: not into a Substitute, D11, unless it has Infiltrator)
+	; (Transform: not into a mon that has Transformed already or is out of
+	; reach in Fly / Dig, nor a Substitute, D11, unless it has Infiltrator)
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_TRANSFORMED, a
+	ret nz
+	ld a, [wPlayerSubStatus3]
+	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	ret nz
 	ld a, [wPlayerSubStatus4]
 	bit SUBSTATUS_SUBSTITUTE, a
 	jr z, .copy

@@ -638,6 +638,18 @@ def test_simulated_imposter_and_allure_match_the_engine(lab, ability, field):
     assert out == []
 
 
+@pytest.mark.parametrize("field", [{"wPlayerSubStatus5": bit("SUBSTATUS_TRANSFORMED")},
+                                   {"wPlayerSubStatus3": bit("SUBSTATUS_FLYING")},
+                                   {"wPlayerSubStatus3": bit("SUBSTATUS_UNDERGROUND")}],
+                         ids=["transformed", "flying", "underground"])
+def test_simulated_imposter_fails_as_transform_does(lab, field):
+    """Imposter is Transform as it comes in: it fails against a mon that has Transformed already or is out of reach
+    (Fly / Dig: CheckHiddenOpponent), in the AI's sim as in the engine."""
+    lab.silence()
+    lab.ability("ImposterPokemon", "MILOTIC")
+    assert entry_differences(lab, mon("SNORLAX", "TACKLE", "REST"), mon("MILOTIC"), **field) == {}
+
+
 @pytest.mark.parametrize("foe", [None, "Scrappy", "Oblivious", "Contrary", "Resilience"])
 def test_simulated_menace_matches_the_engine(lab, foe):
     """Menace (Attack and Speed -1) in the AI's matchup sim, for its candidates and the player's mons coming in:
