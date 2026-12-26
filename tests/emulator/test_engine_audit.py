@@ -2779,3 +2779,45 @@ def test_baton_pass_into_an_entry_stat_ability_stacks(lab, side, label, stat):
     lab.run("BattleCommand_BatonPass", turn=side, limit=60000)
     assert lab.game.read_raw(("wCurBattleMon", "wCurOTMon")[side])[0] == 1
     assert stat_levels(lab, us)[stat] == 10
+
+
+
+# Rules table (docs/engine_audit.md "Rules"): the rows that had no test
+
+WEATHER_HEAL = [(None, 2), ("WEATHER_SUN", 1.5), ("WEATHER_RAIN", 3), ("WEATHER_SANDSTORM", 3), ("WEATHER_SNOW", 3)]
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("move", ["HEALING_LIGHT"])  # (EFFECT_WEATHER_HEAL)
+@pytest.mark.parametrize("weather, divisor", WEATHER_HEAL, ids=[w or "clear" for w, _ in WEATHER_HEAL])
+def test_weather_based_heals(lab, side, move, weather, divisor):
+    """BattleCommand_WeatherBasedHeal (Healing Light): 1/2 of max HP; 2/3 in the sun; 1/3 in rain, sandstorm and snow (N1)."""
+    from battle_lab import battle_const
+    lab.silence()
+    us = ("wBattleMon", "wEnemyMon")[side]
+    fields = {f"{us}HP": (1).to_bytes(2, "big")}
+    if weather:
+        fields.update(wBattleWeather=battle_const(weather), wWeatherCount=4)
+    teams = ([mon("VENUSAUR", move)], [mon("SNORLAX", "TACKLE")])
+    lab.setup(*(teams if side == PLAYER else teams[::-1]),
+              **{**fields, ("wCurPlayerMove", "wCurEnemyMove")[side]: teams[0][0].moves[0]})
+    lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
+    max_hp = lab.word(f"{us}MaxHP")
+    assert abs(lab.word(f"{us}HP") - 1 - max_hp / divisor) <= 1, (max_hp, lab.word(f"{us}HP"))
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("roll, count", [(0x00, 3), (0x01, 4), (0x02, 5), (0x03, 6), (0xFF, 6), (0xFC, 3)])
+def test_encore_count(lab, side, roll, count):
+    """Encore: a count of 3-6 (BattleRandom & 3, + 3; 'repeat 2-6 times': a turn of it can pass before the foe
+    moves)."""
+    lab.silence()
+    teams = ([mon("CLEFABLE", "ENCORE")], [mon("SNORLAX", "TACKLE")])
+    them = ("Enemy", "Player")[side]
+    from harness import MOVES
+    lab.setup(*(teams if side == PLAYER else teams[::-1]))
+    lab.game.write(("wLastEnemyMove", "wLastPlayerMove")[side], [MOVES["TACKLE"]])
+    lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
+    lab.run("BattleCommand_Encore", turn=side, limit=200000)
+    assert lab.game.read_raw(f"w{them}SubStatus5")[0] & bit("SUBSTATUS_ENCORED")
+    assert lab.game.read_raw(f"w{them}EncoreCount")[0] == count
