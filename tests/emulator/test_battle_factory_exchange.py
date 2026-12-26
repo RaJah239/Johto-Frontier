@@ -27,6 +27,23 @@ def _charmap():
 CHARS = _charmap()
 
 
+def _codes():
+    codes = {}
+    for line in (ROOT / "constants/charmap.asm").read_text(encoding="utf-8").splitlines():
+        m = re.match(r'\s*charmap "([^"]+)",\s*\$([0-9a-fA-F]{2})', line)
+        if m:
+            codes.setdefault(m.group(1), int(m.group(2), 16))
+    return codes
+
+
+CODES = _codes()
+
+
+def encode(text):
+    """Character codes of text, with <...> names as one character each."""
+    return [CODES[t] for t in re.findall(r"<[^>]+>|.", text)]
+
+
 def rows(game):
     data = game.read_raw("wTilemap", WIDTH * 18)
     return ["".join(CHARS.get(t, "#") for t in data[y * WIDTH:(y + 1) * WIDTH]) for y in range(18)]
@@ -121,10 +138,10 @@ NAME_TILES = 7
 NAME_INDENT = 1  # FACTORY_NAME_INDENT
 
 
-def render_vwf(codes, tiles=NAME_TILES):
+def render_vwf(codes, tiles=NAME_TILES, indent=NAME_INDENT):
     """PlaceNextVWFChar's 2bpp tiles for these character codes; returns the end x."""
     out = bytearray((tiles + 4) * 16)
-    x = NAME_INDENT
+    x = indent
     for code in codes:
         index = code - 0x7F if 0x7F <= code < 0x7F + len(VWF_WIDTHS) else 0xE8 - 0x7F  # "."
         for y, row in enumerate(VWF_GLYPHS[index * 8:index * 8 + 8]):
@@ -156,6 +173,63 @@ def check_names(game, slots=range(12)):
         assert width <= NAME_TILES * 8, (slot, codes)  # the whole name fits its column
         vram = bytes(game.gb.memory[1, 0x9000 + first * 16:0x9000 + (first + NAME_TILES) * 16])
         assert vram == expected, (slot, codes)
+
+
+START_TILE, START_TILES = 12 * NAME_TILES, 3  # FACTORY_START_*
+
+
+def hint_codes(game):
+    return list(game.read_raw("wTilemap", WIDTH * 18)[16 * WIDTH + 1:16 * WIDTH + 19])
+
+
+def hint_attrs(game):
+    return list(game.read_raw("wAttrmap", WIDTH * 18)[16 * WIDTH + 1:16 * WIDTH + 19])
+
+
+def hint_page(game):
+    """0: "A:Swap  B:Exit"; 1: "<se><le><ct>:Order START:Info" (START in VRAM bank 1)."""
+    blank = CODES[" "]
+    main = encode("A:Swap  B:Exit")
+    if hint_codes(game) == main + [blank] * (18 - len(main)):
+        assert hint_attrs(game) == [0] * 18
+        return 0
+    head, tail = encode("<se><le><ct>:Order "), encode(":Info")
+    start = list(range(START_TILE, START_TILE + START_TILES))
+    assert hint_codes(game) == head + start + tail
+    assert hint_attrs(game) == [0] * len(head) + [0x08] * START_TILES + [0] * len(tail)
+    return 1
+
+
+def test_hint_pages_say_select_and_start(menu):
+    # the START button: black (color 3) or white only, in the font's SELECT
+    # button's shape, with letters cut out of it
+    vram = bytes(menu.gb.memory[1, 0x9000 + START_TILE * 16:0x9000 + (START_TILE + START_TILES) * 16])
+    assert all(vram[k] == vram[k + 1] for k in range(0, len(vram), 2))
+    start = [[vram[t * 16 + y * 2] >> (7 - b) & 1 for t in range(3) for b in range(8)] for y in range(8)]
+    font = (ROOT / "gfx/font/font.1bpp").read_bytes()
+    select = [[font[(code - 0x80) * 8 + y] >> (7 - b) & 1 for code in encode("<se><le><ct>") for b in range(8)]
+              for y in range(8)]
+    for y in (0, 6, 7):
+        assert start[y] == select[y], y  # top and bottom edges
+    for y in range(8):
+        assert start[y][:2] == select[y][:2] and start[y][-2:] == select[y][-2:], y  # rounded ends
+    assert sum(row.count(0) for row in start[1:6]) > 30  # the letters
+    pages = set()
+    for _ in range(300):  # the pages alternate every 128 frames
+        menu.tick(4)
+        pages.add(hint_page(menu))
+    assert pages == {0, 1}
+    menu.until(lambda: hint_page(menu) == 1, limit=300, step=4)
+    shot(menu, "hint_start")
+    # the other hints and the "Finished?" prompt leave no cell in VRAM bank 1
+    tap(menu, "a")
+    assert hint_attrs(menu) == [0] * 18 and rows(menu)[16][1:19].strip() == "Swap with?  B:Exit"
+    tap(menu, "a")
+    menu.until(lambda: hint_page(menu) == 1, limit=300, step=4)
+    tap(menu, "b", 20)
+    assert rows(menu)[15][1:10] == "Finished?"
+    assert not any(a & 0x08 for a in hint_attrs(menu))  # the Yes/No box has its own palette
+    tap(menu, "b", 20)
 
 
 def test_every_species_name_fits_its_column():
@@ -195,7 +269,7 @@ def test_both_teams_on_one_screen(menu):
         assert {attrmap[top], attrmap[top + 1], attrmap[top + 20], attrmap[top + 21]} == {slot + 1}
     assert any(menu.gb.memory[0, 0x9000:0x9000 + 6 * 64])  # the minis' tiles are loaded
     assert "Swaps:2" in screen[14]
-    assert screen[16][1:19].strip() in ("A:Swap  B:Exit", "Sel:Order St:Info")
+    assert hint_page(menu) in (0, 1)
 
 
 def test_swap_is_immediate(menu):

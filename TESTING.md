@@ -539,7 +539,9 @@ new Factory challenge from a queued map script and drives the exchange screen wi
 real buttons. It checks both teams on one screen (whole names in the variable-width
 font, compared byte for byte in VRAM bank 1 against a Python model of `PlaceNextVWFChar`,
 also after a swap, a reorder and a summary; every species name fitting its 7-tile
-column; the offers' minis as BG tiles
+column; the hint pages, with the START button in VRAM bank 1 shaped like the font's
+`<se><le><ct>` and no bank-1 cell left under the other hints or "Finished?"; the
+offers' minis as BG tiles
 in palettes 1-6, both frames loaded and alternating in the shown BG map and in
 `wTilemap`, in step with your rentals' sprites on every drawn frame, also after a swap
 and a summary: hooks on `FactoryMenu_AnimateOffers` check that each offer row is

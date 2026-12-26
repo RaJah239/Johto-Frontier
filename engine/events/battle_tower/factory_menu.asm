@@ -485,6 +485,7 @@ FactoryMenu_LoadScreen:
 	newfarcall FactoryInitMonIcons
 	farcall PlaySpriteAnimations
 	call FactoryMenu_LoadNames
+	call FactoryMenu_LoadStart
 	call FactoryMenu_DrawScreen
 	call SetDefaultBGPAndOBP
 	jmp FactoryMenu_Apply
@@ -618,10 +619,26 @@ FactoryMenu_LoadNames:
 DEF FACTORY_NAME_DRAW_TILES EQU 11 ; room for the widest glyphs' overflow
 DEF FACTORY_NAME_INDENT EQU 1 ; pixels clear of the icon
 
+FactoryMenu_LoadStart:
+; The hint line's START button, beside the font's "<se><le><ct>".
+	ldh a, [rSVBK]
+	ld d, a
+	ld e, FACTORY_START_TILES
+	push de ; d = rSVBK, e = tile count
+	ld b, FACTORY_START_TILE
+	push bc
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	ld hl, FactoryMenu_StartButtonGFX
+	ld de, wScratchTilemap
+	ld bc, FACTORY_START_TILES tiles
+	call CopyBytes
+	pop af ; a = tile
+	jr FactoryMenu_DrawVWFTiles.send
+
 FactoryMenu_LoadName:
 ; a = slot: its whole name in the variable-width font, straight to its own
-; tiles (the tilemap never changes). Drawn in wScratchTilemap, which the GDMA
-; reads while rSVBK stays on its bank.
+; tiles (the tilemap never changes).
 	ld c, a
 	add a
 	add a
@@ -629,7 +646,7 @@ FactoryMenu_LoadName:
 	sub c ; * FACTORY_NAME_TILES
 	assert FACTORY_NAME_TILES == 7
 	add FACTORY_NAME_TILE
-	push af
+	ld b, a
 	ld a, c
 	ld hl, wPartyMonNicknames
 	cp PARTY_LENGTH
@@ -637,9 +654,20 @@ FactoryMenu_LoadName:
 	sub PARTY_LENGTH
 	ld hl, wOTPartyMonNicknames
 .got_list
-	call GetNickname
+	call GetNickname ; preserves bc
+	ld c, FACTORY_NAME_INDENT
+	ld a, FACTORY_NAME_TILES
+	; fallthrough
+
+FactoryMenu_DrawVWFTiles:
+; Draw wStringBuffer1 in the variable-width font from x = c into a tiles from
+; tile b of vTiles5 (VRAM bank 1). Drawn in wScratchTilemap, which the GDMA
+; reads while rSVBK stays on its bank.
+	ld e, a
 	ldh a, [rSVBK]
-	push af
+	ld d, a
+	push de ; d = rSVBK, e = tile count
+	push bc ; b = tile, c = x
 	ld a, BANK(wScratchTilemap)
 	ldh [rSVBK], a
 	ld hl, wScratchTilemap
@@ -662,13 +690,14 @@ FactoryMenu_LoadName:
 	inc de
 	dec c
 	jr nz, .copy
+	pop bc
+	push bc
 	ld hl, wScratchTilemap
 	ld de, wScratchTilemap + FACTORY_NAME_DRAW_TILES tiles
-	ld c, FACTORY_NAME_INDENT
-	call PlaceVWFString
-	pop bc ; b = rSVBK
-	pop af ; tile
-	push bc
+	call PlaceVWFString ; from x = c
+	pop af ; a = tile
+.send
+; a = first tile; the stack holds rSVBK and the tile count (as de).
 	ld l, a
 	ld h, 0
 	add hl, hl
@@ -677,10 +706,12 @@ FactoryMenu_LoadName:
 	add hl, hl
 	ld de, vTiles5
 	add hl, de
+	pop bc ; b = rSVBK, c = tile count
+	push bc
 	ld de, wScratchTilemap
 	ld a, 1
 	ldh [rVBK], a
-	lb bc, BANK(@), FACTORY_NAME_TILES
+	ld b, BANK(@)
 	call SafeHDMATransfer
 	xor a
 	ldh [rVBK], a
@@ -761,6 +792,7 @@ FactoryMenu_DrawCursor:
 	ret
 
 FactoryMenu_ClearInfo:
+	call FactoryMenu_ClearHintAttrs
 	hlcoord 1, 14
 	lb bc, 3, SCREEN_WIDTH - 2
 	jmp ClearBox
@@ -820,6 +852,7 @@ FactoryMenu_DrawHint:
 	rlca
 	and 1
 	ld [wFactoryHintPage], a
+	call FactoryMenu_ClearHintAttrs
 	hlcoord 1, 16
 	lb bc, 1, SCREEN_WIDTH - 2
 	call ClearBox
@@ -842,10 +875,37 @@ FactoryMenu_DrawHint:
 	ld a, [wFactoryHintPage]
 	and a
 	jr z, .place
+	hlcoord 1, 16
 	ld de, FactoryMenu_MoreHint
+	call PlaceString
+	; "START" in its own tiles (FactoryMenu_LoadStart), then ":Info"
+	hlcoord 1 + FactoryMenu_MoreHint.End - FactoryMenu_MoreHint - 1, 16
+	lb bc, FACTORY_START_TILE, VRAM_BANK_1
+	ld a, FACTORY_START_TILES
+.start
+	ld [hl], b
+	inc b
+	push hl
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld [hl], c
+	pop hl
+	inc hl
+	dec a
+	jr nz, .start
+	ld de, FactoryMenu_InfoHint
+	jmp PlaceString
+
 .place
 	hlcoord 1, 16
 	jmp PlaceString
+
+FactoryMenu_ClearHintAttrs:
+; Only the hint line's "START" is in VRAM bank 1.
+	hlcoord 1, 16, wAttrmap
+	ld bc, SCREEN_WIDTH - 2
+	xor a
+	jmp ByteFill
 
 FactoryMenu_SpriteFrame:
 ; Return a = the frame your rentals' sprites show (0 or 1). They start
@@ -972,7 +1032,50 @@ FactoryMenu_InTag:        db "In@"
 FactoryMenu_NewTag:       db "New@"
 FactoryMenu_GaveTag:      db "Gave@"
 FactoryMenu_MainHint:     db "A:Swap  B:Exit@"
-FactoryMenu_MoreHint:     db "Sel:Order St:Info@"
+FactoryMenu_MoreHint:     db "<se><le><ct>:Order @" ; then the START button and ":Info"
+.End:
+FactoryMenu_InfoHint:     db ":Info@"
+.End:
+	assert FactoryMenu_MoreHint.End - FactoryMenu_MoreHint - 1 + FACTORY_START_TILES \
+		+ FactoryMenu_InfoHint.End - FactoryMenu_InfoHint - 1 <= SCREEN_WIDTH - 2
+
+FactoryMenu_StartButtonGFX:
+; "START" in the font's "<se><le><ct>" style: 3x5 letters on a rounded button.
+	; ..####################..
+	; .#...#...#...#..##...##.
+	; ##.####.##.#.#.#.##.####
+	; ##...##.##...#..###.####
+	; ####.##.##.#.#.#.##.####
+	; ##...##.##.#.#.#.##.####
+	; .######################.
+	; ..####################..
+	dw `00333333
+	dw `03000300
+	dw `33033330
+	dw `33000330
+	dw `33330330
+	dw `33000330
+	dw `03333333
+	dw `00333333
+
+	dw `33333333
+	dw `03000300
+	dw `33030303
+	dw `33000300
+	dw `33030303
+	dw `33030303
+	dw `33333333
+	dw `33333333
+
+	dw `33333300
+	dw `33000330
+	dw `03303333
+	dw `33303333
+	dw `03303333
+	dw `03303333
+	dw `33333330
+	dw `33333300
+	assert @ - FactoryMenu_StartButtonGFX == FACTORY_START_TILES tiles
 FactoryMenu_PickHint:     db "Swap with?  B:Exit@"
 FactoryMenu_DropHint:     db "Sel:Drop  B:Exit@"
 FactoryMenu_NoSwapsText:  db "No swaps left!@"

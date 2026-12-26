@@ -50,7 +50,10 @@ DEF FACTORY_MINI_FRAME_F EQU 2
 ; (FACTORY_NAME_TILES per slot, your six then the offers) in VRAM bank 1 vTiles5
 DEF FACTORY_NAME_TILE  EQU $00
 DEF FACTORY_NAME_TILES EQU 7
-	assert FACTORY_NAME_TILE + 2 * PARTY_LENGTH * FACTORY_NAME_TILES <= $80
+; ...and the hint line's START button, like the font's "<se><le><ct>", after them
+DEF FACTORY_START_TILE  EQU FACTORY_NAME_TILE + 2 * PARTY_LENGTH * FACTORY_NAME_TILES
+DEF FACTORY_START_TILES EQU 3
+	assert FACTORY_START_TILE + FACTORY_START_TILES <= $80
 
 ; Challenge pools (see BattleTowerChallengePools)
 	const_def
