@@ -56,7 +56,10 @@ DEF FACTORY_START_TILES EQU 3
 ; ...and the tags' letters in one color each (FactoryMenu_TagGlyphs)
 DEF FACTORY_TAG_TILE  EQU FACTORY_START_TILE + FACTORY_START_TILES
 DEF FACTORY_TAG_TILES EQU 12
-	assert FACTORY_TAG_TILE + FACTORY_TAG_TILES <= $80
+; ...the divider left of the offers' cursor: plain, and with "▶"
+DEF FACTORY_DIVIDER_TILE  EQU FACTORY_TAG_TILE + FACTORY_TAG_TILES
+DEF FACTORY_DIVIDER_TILES EQU 2
+	assert FACTORY_DIVIDER_TILE + FACTORY_DIVIDER_TILES <= $80
 ; The info box's type icons in VRAM bank 1 ($80 on, vTiles4), in fixed cells:
 ; FactoryMenu_ShowTypeIcons changes their graphics and colors in one frame
 DEF FACTORY_TYPE_ICON_TILE   EQU $80

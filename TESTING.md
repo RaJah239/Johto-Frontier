@@ -542,7 +542,8 @@ also after a swap, a reorder and a summary; every species name fitting its 7-til
 column; the hint pages, with the START button in VRAM bank 1 shaped like the font's
 `<se><le><ct>` and no bank-1 cell left under the other hints or "Finished?"; the
 tags in one-color glyph tiles, "Out"/"New" in the text palette's blue and "In"/"Gave"
-in its red, compared with the font's glyphs; the info box's type icons in VRAM bank 1,
+in its red, compared with the font's glyphs; the divider down the offers' cursor
+column in VRAM bank 1, its cursor tile the font's `▶` one pixel right; the info box's type icons in VRAM bank 1,
 one color each with BG palette 0's colors 1-2 set from `MoveTypeIconPals` and pushed to
 the hardware, a blank second icon for one type, hooks on `FactoryMenu_ShowTypeIcons`
 checking that tiles and colors change before the info row's scanlines or after them,

@@ -388,6 +388,38 @@ def hardware_type_colors(game):
     return bytes(colors)
 
 
+DIVIDER_TILE = TAG_TILE + 12  # FACTORY_DIVIDER_TILE: plain, then with "▶"
+
+
+def offer_column(game):
+    """The offers' cursor column, rows 1-12: (tile, attr) each, as shown."""
+    base = 0x9C00 if game.gb.memory[0xFF40] & 0x08 else 0x9800
+    return [(game.gb.memory[0, base + 32 * y + 10], game.gb.memory[1, base + 32 * y + 10])
+            for y in range(1, 13)]
+
+
+def test_divider_runs_left_of_the_offers_cursor(menu):
+    """A solid line from under the headers to above the box, the offers'
+    cursor drawn with it one pixel right of the font's."""
+    font = (ROOT / "gfx/font/font.1bpp").read_bytes()
+    gfx = bank1_tiles(menu, DIVIDER_TILE, 2)
+    assert gfx[:16] == b"\x80" * 16
+    for tile, code in ((1, 0xED),):
+        glyph = gfx[tile * 16:tile * 16 + 16]
+        rows = [font[(code - 0x80) * 8 + r] >> 1 | 0x80 for r in range(8)]
+        assert glyph == bytes(b for r in rows for b in (r, r)), code
+    assert offer_column(menu) == [(DIVIDER_TILE, 0x08)] * 12  # cursor on your side
+    move_to(menu, 8)
+    menu.tick(4)
+    column = offer_column(menu)
+    assert column[4] == (DIVIDER_TILE + 1, 0x08)
+    assert column[:4] + column[5:] == [(DIVIDER_TILE, 0x08)] * 11
+    shot(menu, "divider")
+    move_to(menu, 2)
+    menu.tick(4)
+    assert offer_column(menu) == [(DIVIDER_TILE, 0x08)] * 12  # the cursor left it whole
+
+
 ICON_LOG = []
 
 

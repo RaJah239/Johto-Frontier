@@ -589,6 +589,7 @@ FactoryMenu_LoadScreen:
 	farcall PlaySpriteAnimations
 	call FactoryMenu_LoadNames
 	call FactoryMenu_LoadStart
+	call FactoryMenu_LoadDivider
 	call FactoryMenu_LoadTags
 	call FactoryMenu_DrawScreen
 	call SetDefaultBGPAndOBP
@@ -881,19 +882,31 @@ FactoryMenu_LoadItem:
 DEF FACTORY_NAME_DRAW_TILES EQU 11 ; room for the widest glyphs' overflow
 DEF FACTORY_NAME_INDENT EQU 1 ; pixels clear of the icon
 
+FactoryMenu_LoadDivider:
+	ld hl, FactoryMenu_DividerGFX
+	lb bc, FACTORY_DIVIDER_TILE, FACTORY_DIVIDER_TILES
+	jr FactoryMenu_LoadTiles
+
 FactoryMenu_LoadStart:
 ; The hint line's START button, beside the font's "<se><le><ct>".
+	ld hl, FactoryMenu_StartButtonGFX
+	lb bc, FACTORY_START_TILE, FACTORY_START_TILES
+	; fallthrough
+
+FactoryMenu_LoadTiles:
+; Send c (under 16) tiles at hl in this bank to VRAM bank 1 from tile b.
 	ldh a, [rSVBK]
 	ld d, a
-	ld e, FACTORY_START_TILES
+	ld e, c
 	push de ; d = rSVBK, e = tile count
-	ld b, FACTORY_START_TILE
-	push bc
+	push bc ; b = tile
 	ld a, BANK(wScratchTilemap)
 	ldh [rSVBK], a
-	ld hl, FactoryMenu_StartButtonGFX
 	ld de, wScratchTilemap
-	ld bc, FACTORY_START_TILES tiles
+	ld a, c
+	swap a ; tiles
+	ld c, a
+	ld b, 0
 	call CopyBytes
 	pop af ; a = tile
 	jmp FactoryMenu_DrawVWFTiles.send
@@ -1081,18 +1094,40 @@ FactoryMenu_DrawCursor:
 	hlcoord 0, 1
 	lb bc, 2 * PARTY_LENGTH, 1
 	call ClearBox
+	; the offers' cursor column: the divider, in VRAM bank 1
 	hlcoord SCREEN_WIDTH / 2, 1
-	lb bc, 2 * PARTY_LENGTH, 1
-	call ClearBox
+	ld a, FACTORY_DIVIDER_TILE
+	call .column
+	hlcoord SCREEN_WIDTH / 2, 1, wAttrmap
+	ld a, VRAM_BANK_1
+	call .column
 	ld a, [wFactoryMoveSlot]
 	cp -1
 	jr z, .cursor
-	call FactoryMenu_SlotTile
+	call FactoryMenu_SlotTile ; only yours are lifted
 	ld [hl], "▷"
 .cursor
 	ld a, [wFactoryCursor]
+	lb de, "▶", FACTORY_DIVIDER_TILE + 1
+.place
+; a = slot: d on your side, e (with the divider) on the offers'.
+	cp PARTY_LENGTH
+	push af
 	call FactoryMenu_SlotTile
-	ld [hl], "▶"
+	pop af
+	ld [hl], d
+	ret c
+	ld [hl], e
+	ret
+
+.column
+	ld de, SCREEN_WIDTH
+	ld c, 2 * PARTY_LENGTH
+.column_loop
+	ld [hl], a
+	add hl, de
+	dec c
+	jr nz, .column_loop
 	ret
 
 FactoryMenu_PlaceBank1Tiles:
@@ -1400,6 +1435,22 @@ FactoryMenu_StartButtonGFX:
 	dw `33333330
 	dw `33333300
 	assert @ - FactoryMenu_StartButtonGFX == FACTORY_START_TILES tiles
+
+FactoryMenu_DividerGFX:
+; A line down the left edge; the cursor one pixel right of the font's.
+	rept 8
+	dw `30000000
+	endr
+
+	dw `30330000
+	dw `30333000
+	dw `30333300
+	dw `30333330
+	dw `30333300
+	dw `30333000
+	dw `30330000
+	dw `30000000
+	assert @ - FactoryMenu_DividerGFX == FACTORY_DIVIDER_TILES tiles
 FactoryMenu_PickHint:     db "Swap with?  B:Exit@"
 FactoryMenu_DropHint:     db "<se><le><ct>:Drop  B:Exit@"
 FactoryMenu_NoSwapsText:  db "No swaps left!@"
