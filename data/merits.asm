@@ -19,6 +19,7 @@ MeritTable::
 	merit EVENT_BEAT_ELITE_4_KOGA, MeritDefeatKogaName, MeritDefeatKogaDesc
 	merit EVENT_BEAT_ELITE_4_BRUNO, MeritDefeatBrunoName, MeritDefeatBrunoDesc
 	merit EVENT_BEAT_ELITE_4_KAREN, MeritDefeatKarenName, MeritDefeatKarenDesc
+	merit EVENT_BEAT_CHAMPION_LANCE, MeritDefeatLanceName, MeritDefeatLanceDesc
 	assert_table_length NUM_MERITS
 
 MeritsList:
@@ -120,3 +121,11 @@ MeritDefeatKarenName:
 MeritDefeatKarenDesc:
 	db "Defeat Karen of<LF>"
 	db "the Elite Four.@"
+
+MeritDefeatLanceName:
+	db "Defeat Lance@"
+
+MeritDefeatLanceDesc:
+	db "Defeat Lance, the<LF>"
+	db "Champion of the<LF>"
+	db "#mon League.@"
