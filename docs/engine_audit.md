@@ -66,10 +66,10 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       mon first) and F86 (Sucker Punch hit in full when it moved second or met a status move). `--effects 600 5 4`
       after F86: 9 gaps, 8 of them Flail / Reversal; the last a Sucker Punch against a move the simulation doesn't
       play out (Dream Eater on an awake target: its priority isn't counted), left as an approximation. Open: (b) Flail / Reversal take their power from the
-      HP at the start of the fight, not when used: needs decision (per-band damage costs speed). (c) Counter, Mirror
-      Coat and Explosion are only played out as the AI's forced first-turn move, so they need a fuzz of
-      AI_SimMoveChoice's moves (the player's Counter / Mirror Coat aren't played out: needs decision). Rerun
-      `--effects` after F84.
+      HP at the start of the fight, not when used: decided (2026-12-26) to work it out per HP band in the simulation,
+      at some thinking cost. (c) The AI's forced Counter / Mirror Coat match the engine
+      (`test_simulated_counter_hits_back_what_it_took`, a Focus Sash too); Explosion's trade not yet compared. The
+      player's Counter / Mirror Coat aren't played out: decided (2026-12-26) to model them: done, F87. Next: (b).
    3. No input reading: the same battle state with different player menu choices must give the same AI decision.
    4. Decision scenarios: positions with a clear best action (a KO, a safe switch-in, a safe set-up turn, a coming
       revenge kill); each test asserts the AI's pick.

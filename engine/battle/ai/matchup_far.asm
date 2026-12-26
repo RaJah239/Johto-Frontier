@@ -425,3 +425,93 @@ MSim_PlayerStatusFind::
 	ccf
 	ret nc
 	jmp IsInFarSpeciesList
+
+MSim_PlayerCounterTurn::
+; (end of MSim_ChooseActions) The player's mon uses Counter / Mirror Coat this
+; turn instead of its hit when it has the one for the kind of the enemy's
+; strongest move, that's the hit the enemy uses (a plain one, from an awake
+; mon not recharging or healing), its mon isn't immune (Ghost / Dark) and the
+; player's mon lives it, and twice that beats its own hit. Its hit is then
+; filled in when the enemy's lands (MSim_PlayerCounterTakes): it goes last.
+	ld a, [wMSimFlags3]
+	and 1 << MSIM_P_HEALS_F | 1 << MSIM_E_HEALS_F
+	ret nz
+	ld a, [wMSimChoice]
+	bit MSIM_CH_E_BEST, a
+	ret z
+	ld a, [wMSimT1Kind]
+	and $7f
+	ret nz
+	ld a, [wMSimFlags]
+	bit MSIM_E_PRIO_THIS_F, a
+	jr z, .not_prio
+	bit MSIM_E_BEST_PRIO_F, a
+	ret z ; (a priority hit that isn't its strongest)
+.not_prio
+	ld a, [wMSimHitContact + MSIM_HC_E]
+	and MSIM_HC_MULTI | 1 << MSIM_HC_FANG_F
+	ret nz ; (a multi-hit move, Super Fang: not played out)
+	ld a, [wMSimEnemySleep]
+	and a
+	ret nz
+	ld a, [wMSimRecharge]
+	bit MSIM_E_RECHARGING_F, a
+	ret nz
+	; the move for the enemy's kind of hit, and its type matchup
+	ld a, [wMSimDrainRates]
+	ld b, GHOST
+	bit MSIM_E_SPECIAL_F, a
+	jr z, .physical
+	bit MSIM_P_MIRROR_COAT_F, a
+	ret z
+	ld b, DARK
+	jr .kind_ok
+.physical
+	bit MSIM_P_COUNTER_F, a
+	ret z
+.kind_ok
+	ld a, [wEnemyMonType1]
+	cp b
+	ret z
+	ld a, [wEnemyMonType2]
+	cp b
+	ret z
+	; the player's mon lives the hit, and twice it beats its own hit
+	ld hl, wMSimEnemyHit
+	ld a, [hli]
+	ld d, a
+	ld e, [hl]
+	ld a, d
+	or e
+	ret z
+	ld hl, wMSimPlayerHP + 1
+	ld a, e
+	sub [hl]
+	dec hl
+	ld a, d
+	sbc [hl]
+	ret nc ; it would go down
+	ld h, d
+	ld l, e
+	add hl, hl
+	jr c, .counter ; (more than any hit)
+	ld a, [wMSimPlayerHit + 1]
+	sub l
+	ld a, [wMSimPlayerHit]
+	sbc h
+	ret nc ; its own hit does as much
+.counter
+	ld hl, wMSimRecharge
+	set MSIM_P_COUNTERS_THIS_F, [hl]
+	res MSIM_P_RECHARGE_THIS_F, [hl]
+	ld hl, wMSimFlags
+	res MSIM_P_PRIO_THIS_F, [hl]
+	ld hl, wMSimChoice
+	res MSIM_CH_P_BEST, [hl]
+	ld hl, wMSimKnock
+	res MSIM_K_P_THIS, [hl]
+	xor a
+	ld [wMSimHitContact + MSIM_HC_P], a
+	ld [wMSimPlayerHit], a
+	ld [wMSimPlayerHit + 1], a
+	ret

@@ -688,6 +688,11 @@ KO_TURNS.update({
     # priority
     "sucker punch moving second": (mon("PORYGONZ", "MACH_PUNCH"), mon("ROSELIA", "SUCKER_PUNCH"), {}),
     "player sucker punch moving second": (mon("ROSELIA", "SUCKER_PUNCH"), mon("PORYGONZ", "MACH_PUNCH"), {}),
+    # the player's Counter / Mirror Coat: after the enemy's hit, twice what it took
+    "player counter": (mon("SNORLAX", "COUNTER", "TACKLE"), mon("TAUROS", "BODY_SLAM", hp=0.4), {}),
+    "player mirror coat": (mon("SNORLAX", "MIRROR_COAT", "TACKLE"), mon("ALAKAZAM", "PSYCHIC_M", hp=0.4), {}),
+    # (no KO) not against a Ghost / Dark type, which is immune
+    "player counter on a ghost": (mon("SNORLAX", "COUNTER", "TACKLE"), mon("GENGAR", "FOCUS_BLAST"), {}),
 })
 MSIM_FIELD = {"COUNTER": 0x81, "MIRROR_COAT": 0x82}  # engine/battle/ai/matchup.asm
 
@@ -736,7 +741,7 @@ def test_simulated_counter_hits_back_what_it_took(lab, case):
 NO_KO = ("drain then life orb", "immune hit", "two-hit life orb", "enemy two-hit life orb", "false swipe on a ghost",
          "player false swipe on a ghost", "false swipe leaves 1 hp", "player false swipe leaves 1 hp",
          "super fang after poison", "enemy super fang after poison", "sucker punch moving second",
-         "player sucker punch moving second")
+         "player sucker punch moving second", "player counter on a ghost")
 
 
 @pytest.mark.parametrize("case", KO_TURNS)
@@ -797,6 +802,34 @@ def test_plain_fight_drains_on_a_ko(lab):
         assert used, "not a plain fight"
     lab.unpatch()
     assert out[0][1:] == out[1][1:] and out[2][1:] == out[3][1:], out
+
+
+PLAIN_RULES = {
+    # the player's Counter / Mirror Coat hit back after the enemy's hit
+    "player counter": (mon("SNORLAX", "COUNTER", "TACKLE"), mon("TAUROS", "BODY_SLAM")),
+    "player mirror coat": (mon("SNORLAX", "MIRROR_COAT", "TACKLE"), mon("ALAKAZAM", "PSYCHIC_M")),
+}
+
+
+@pytest.mark.parametrize("case", PLAIN_RULES)
+def test_plain_fight_plays_the_full_fights_rules(lab, case):
+    """MSim_PlainFight ends a fight as the turn-by-turn one does (MSim_Run), or refuses it (.Special)."""
+    player, enemy = PLAIN_RULES[case]
+    out = []
+    for plain in (True, False):
+        lab.unpatch()
+        lab.silence()
+        if not plain:
+            lab.patch("MSim_PlainFight", b"\xa7\xc9")  # and a / ret: never plain
+        lab.setup([player], [enemy])
+        lab.game.write_raw("wMSimT1Kind", b"\0")
+        lab.game.write_raw("wMSimInflict", b"\0")
+        lab.run("MSim_SetupActive")
+        lab.run("MSim_SetupSides")
+        lab.run("MSim_Run")
+        out.append((lab.carry(), hps(lab, ("wMSimPlayerHP", "wMSimEnemyHP")), lab.game.read_raw("wMSimTurns", 1)[0]))
+    lab.unpatch()
+    assert out[0] == out[1], out
 
 
 # Switch-ins

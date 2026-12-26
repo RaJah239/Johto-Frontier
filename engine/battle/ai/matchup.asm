@@ -55,6 +55,8 @@ DEF MSIM_P_RECHARGE_THIS_F  EQU 3
 DEF MSIM_T1_RECHARGE_F      EQU 4 ; AI_SimMoveChoice's forced first-turn attack needs a recharge
 DEF MSIM_E_FIRST_THIS_F     EQU 5 ; (per turn) the enemy moves first, or uses a status move
                                   ; whoever goes first (Sucker Punch fails: MSim_*Sucker)
+DEF MSIM_P_COUNTERS_THIS_F  EQU 6 ; (per turn) the player hits back with Counter / Mirror Coat:
+                                  ; after the enemy, twice what its hit took (MSim_PlayerCounter*)
 
 ; wMSimFlags
 DEF MSIM_E_BEST_PRIO_F  EQU 0 ; the enemy's strongest move has priority
@@ -160,6 +162,9 @@ DEF MSIM_P_DRAIN_KISS_F   EQU MSIM_P_BEST_DRAIN_F
 ; and whether each side's best move is special
 DEF MSIM_E_SPECIAL_F      EQU 0
 DEF MSIM_P_SPECIAL_F      EQU 1
+; and the player's Counter (it hits back physical hits) / Mirror Coat (special)
+DEF MSIM_P_COUNTER_F      EQU 2
+DEF MSIM_P_MIRROR_COAT_F  EQU 3
 	assert MSIM_E_SPECIAL_F != MSIM_E_DRAIN_KISS_F && MSIM_E_SPECIAL_F != MSIM_P_DRAIN_KISS_F
 	assert MSIM_P_SPECIAL_F != MSIM_E_DRAIN_KISS_F && MSIM_P_SPECIAL_F != MSIM_P_DRAIN_KISS_F
 
@@ -2029,6 +2034,8 @@ MSim_WorkOutPlayerHits::
 	res MSIM_P_BEST_DRAIN_F, [hl]
 	ld hl, wMSimDrainRates
 	res MSIM_P_DRAIN_KISS_F, [hl]
+	res MSIM_P_COUNTER_F, [hl]
+	res MSIM_P_MIRROR_COAT_F, [hl]
 	ld hl, wMSimRecoil
 	res MSIM_P_RECOIL_F, [hl]
 	res MSIM_P_TRAPS_F, [hl]
@@ -2268,6 +2275,17 @@ MSim_PlayerMoveDamage:
 	pop bc
 	ret z
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
+	ld hl, wMSimDrainRates
+	cp EFFECT_COUNTER
+	jr nz, .not_counter
+	set MSIM_P_COUNTER_F, [hl]
+	ret
+.not_counter
+	cp EFFECT_MIRROR_COAT
+	jr nz, .not_mirror_coat
+	set MSIM_P_MIRROR_COAT_F, [hl]
+	ret
+.not_mirror_coat
 	ld e, a
 	ld a, [wEnemyMonStatus]
 	call MSim_CheckDrain
@@ -3374,6 +3392,10 @@ MSim_PlayTurn:
 	cp MSIM_FIELD_MIRROR_COAT
 	jr z, .player_first
 .order
+	; the player's Counter / Mirror Coat (-5 priority) goes last
+	ld a, [wMSimRecharge]
+	bit MSIM_P_COUNTERS_THIS_F, a
+	jr nz, .enemy_first
 	; order: higher priority first, then speed (ties: the player)
 	ld a, [wMSimFlags]
 	ld b, a
@@ -3427,6 +3449,7 @@ MSim_ChooseActions:
 	ld hl, wMSimRecharge
 	res MSIM_E_RECHARGE_THIS_F, [hl]
 	res MSIM_P_RECHARGE_THIS_F, [hl]
+	res MSIM_P_COUNTERS_THIS_F, [hl]
 	xor a
 	ld [wMSimHitContact + MSIM_HC_E], a
 	ld [wMSimHitContact + MSIM_HC_P], a
@@ -3588,7 +3611,7 @@ MSim_ChooseActions:
 	set MSIM_E_PRIO_THIS_F, [hl]
 .player_heal
 	call MSim_PlayerShouldHeal
-	ret nc
+	jr nc, .player_counter
 	ld hl, wMSimFlags3
 	set MSIM_P_HEALS_F, [hl]
 	ld hl, wMSimFlags
@@ -3598,6 +3621,11 @@ MSim_ChooseActions:
 	ret z
 	set MSIM_P_PRIO_THIS_F, [hl]
 	ret
+.player_counter
+	ld a, [wMSimDrainRates]
+	and 1 << MSIM_P_COUNTER_F | 1 << MSIM_P_MIRROR_COAT_F
+	ret z
+	farjp MSim_PlayerCounterTurn ; (engine/battle/ai/matchup_far.asm)
 
 MSim_PrioKOs:
 ; Carry if the (nonzero) priority damage at hl >= the HP at de.
@@ -3862,10 +3890,15 @@ MSim_\1Acts:
 	ld b, a
 	ld a, [wMSim\1Hit + 1]
 	ld c, a
-	call MSim_\1OrbHit
 	IF !STRCMP("\1", "Player")
+	; (Counter / Mirror Coat: twice the damage taken, nothing else)
+	ld a, [wMSimRecharge]
+	bit MSIM_P_COUNTERS_THIS_F, a
+	jr nz, .one_hit
+	call MSim_\1OrbHit
 	call MSim_PlayerCritHit
 	ELSE
+	call MSim_\1OrbHit
 	call MSim_EnemyCritHit
 	ENDC
 	; a two-hit or Multi Hit move: hit by hit
@@ -3880,6 +3913,9 @@ MSim_\1Acts:
 	jp .costs_paid ; has to be `jp`
 .one_hit
 	call MSim_\2Endures
+	IF !STRCMP("\1", "Enemy")
+	call MSim_PlayerCounterTakes
+	ENDC
 	; (a KO deals only the HP the target had left: the drain and a recoil
 	; move go by that, as the engine's wCurDamage does)
 	ld hl, wMSim\2HP
@@ -4094,6 +4130,25 @@ ENDM
 
 	msim_multi_hit Enemy, Player, E
 	msim_multi_hit Player, Enemy, P
+
+MSim_PlayerCounterTakes:
+; (MSim_EnemyActs) bc = the enemy's hit on the player's mon. When the player
+; counters this turn, its hit = twice that (BattleCommand_Counter: wCurDamage,
+; at most $ffff). Preserves bc.
+	ld a, [wMSimRecharge]
+	bit MSIM_P_COUNTERS_THIS_F, a
+	ret z
+	ld h, b
+	ld l, c
+	add hl, hl
+	jr nc, .got
+	ld hl, $ffff
+.got
+	ld a, h
+	ld [wMSimPlayerHit], a
+	ld a, l
+	ld [wMSimPlayerHit + 1], a
+	ret
 
 MSim_PlayerSucker:
 ; bc = the player's hit. Its Sucker Punch fails (half damage, as
