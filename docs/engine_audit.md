@@ -81,7 +81,15 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       `test_ai_sends_out_the_clearly_right_mon_after_a_faint` (a revenge kill by speed or priority, an immune mon):
       right. Step 4 done.
    5. Strength by self-play: the AI against an older build and simple baselines (random, greedy damage) over many
-      seeded battles; win rates show whether a change made it stronger.
+      seeded battles; win rates show whether a change made it stronger. Tool: `tools/selfplay_ai.py` (TESTING.md).
+      `400 11 6` (800 battles, 16 sets, 3 on 3): vs random 88.5% (the 2026-12-25 build 88.9%), vs greedy 70.0%
+      (71.8%). Battle by battle vs greedy, 774 the same, the old build wins 20 that this one loses and loses 6 that this
+      one wins (vs random 9 and 6). Bisected to F79 (`cbb71829ed` plays as the old build, `b403b4670f` as this one): a
+      KO now costs its user its Life Orb / recoil, as the engine does, and the switch-in pick (`MSim_FindBest`: the
+      winner that loses the smallest share of its max HP) then passes over a Life Orb winner for one that wins as
+      cleanly without it (battle 197: Dragonite, locked into Outrage, over Gengar for a 54 HP Milotic; with no Life
+      Orb on Gengar this build picks Gengar and wins). The model is right; the ranking is "needs decision" (rank
+      winners by the damage the foe deals only; or keep it). Step 5 done.
 
 ## Coverage
 
