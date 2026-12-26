@@ -478,10 +478,11 @@ OnQuestEventFlagSet::
 ; Called from EventFlagAction when event flag de transitions 0 -> 1.
 ; If de matches a quest's unlock_event or an unlocked quest's clear_event,
 ; queue the overworld toast (wQuestNotifyID = quest ID + 1).
+; Otherwise checks merits.
 	xor a ; quest ID = 0
 .loop
 	cp NUM_QUESTS
-	ret nc
+	jmp nc, OnMeritEventFlagSet
 	push af
 	push de
 	call Quests_GetEntry

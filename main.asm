@@ -801,6 +801,8 @@ INCLUDE "engine/menus/mods.asm"
 SECTION "Quests", ROMX
 INCLUDE "data/quests.asm"
 INCLUDE "engine/menus/quests.asm"
+INCLUDE "data/merits.asm"
+INCLUDE "engine/menus/merits.asm"
 
 
 SECTION "Move Icons", ROMX

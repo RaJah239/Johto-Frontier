@@ -81,6 +81,12 @@ def unlock_all(game, with_mods=True):
         game.write("wModsOwned", (1).to_bytes(4, "little"))
 
 
+def nine_entries(game):
+    """Everything but Mods and Pokegear: 9 entries (5 rows, empty bottom-right)."""
+    unlock_all(game, with_mods=False)
+    game.write("wPokegearFlags", bytes((game.read("wPokegearFlags")[0] & 0x7F,)))
+
+
 def start_bug_contest(game):
     now = [game.read("wCurDay")[0]] + [
         game.gb.memory[game.symbol(name)[1]]
@@ -92,20 +98,19 @@ def start_bug_contest(game):
 
 
 @pytest.mark.parametrize("setup, expected_count, expected_rows", [
-    ("minimal", 5, 3),     # Pack, Status, Quests, Save, Option, Exit? -> wait: check below
-    ("all_no_mods", 9, 5),
-    ("all_with_mods", 10, 5),
+    ("minimal", 5, 3),     # Status, Quests, Merits, Option, Exit
+    ("all_no_mods", 10, 5),
+    ("all_with_mods", 11, 6),
 ])
 def test_drawer_dynamic_height_bottom_anchored(town_state, setup, expected_count, expected_rows):
     with Game() as game:
         game.load_state(town_state)
         if setup == "minimal":
-            # Hide Pokedex, Party, Pokegear, Pack (via link mode), Save (via link mode) -> 4 items
+            # Hide Pokedex, Party, Pokegear, Pack (via link mode), Save (via link mode) -> 5 items
             game.write("wStatusFlags", b"\x00")
             game.write("wPartyCount", b"\x00")
             game.write("wPokegearFlags", b"\x00")
             game.write("wLinkMode", b"\x01")
-            expected_count, expected_rows = 4, 2
         elif setup == "all_no_mods":
             unlock_all(game, with_mods=False)
         elif setup == "all_with_mods":
@@ -128,16 +133,18 @@ def test_drawer_dynamic_height_bottom_anchored(town_state, setup, expected_count
         if setup == "all_with_mods":
             # Row 0: col 1 = #mon (x=2), col 2 = Bag (x=11); no overlap!
             assert tile_slice(game, COL2_CURSOR_X + 1, expected_top + 1, 3) == encode_text("Bag")
-            # Row 4 (y=16): col 1 = Options (x=2), col 2 = Exit (x=11)
-            assert tile_slice(game, COL1_CURSOR_X + 1, 16, 7) == encode_text("Options")
-            assert tile_slice(game, COL2_CURSOR_X + 1, 16, 4) == encode_text("Exit")
+            # Row 3 (y=14): col 2 = Merits; row 4 (y=15): Save, Options; row 5 (y=16): Exit
+            assert tile_slice(game, COL2_CURSOR_X + 1, 14, 6) == encode_text("Merits")
+            assert tile_slice(game, COL1_CURSOR_X + 1, 15, 4) == encode_text("Save")
+            assert tile_slice(game, COL2_CURSOR_X + 1, 15, 7) == encode_text("Options")
+            assert tile_slice(game, COL1_CURSOR_X + 1, 16, 4) == encode_text("Exit")
 
 
 def test_four_way_wrap_even_count(town_state):
     """10 entries (5x2 grid): Up/Down wrap in both columns, Left/Right toggle every row."""
     with Game() as game:
         game.load_state(town_state)
-        unlock_all(game, with_mods=True)
+        unlock_all(game, with_mods=False)
         game.press("start", 2, 60)
         assert len(visible_entries(game)) == 10
         assert cursor_pos(game) == 1  # (row 0, col 0)
@@ -171,7 +178,7 @@ def test_four_way_wrap_odd_count(town_state):
     lone bottom-left item stays put on Left and Right."""
     with Game() as game:
         game.load_state(town_state)
-        unlock_all(game, with_mods=False)
+        nine_entries(game)
         game.press("start", 2, 60)
         assert len(visible_entries(game)) == 9
         assert cursor_pos(game) == 1
@@ -205,7 +212,7 @@ def test_four_way_select_reorder_save_and_cancel(town_state):
     in Day/Time box, saves on A/SELECT, and restores on B."""
     with Game() as game:
         game.load_state(town_state)
-        unlock_all(game, with_mods=False)  # 9 entries (odd count)
+        nine_entries(game)  # 9 entries (odd count)
         game.press("start", 2, 60)
         orig = visible_entries(game)
         assert len(orig) == 9

@@ -16,7 +16,7 @@ NUM_ATTACKS = max(MOVES.values())  # the debug ROM has the release ROM's moves, 
 needs_debug_rom = pytest.mark.skipif(not DEBUG_ROM.exists(), reason="debug ROM not built")
 
 STARTMENUITEM_EXIT = 6
-STARTMENUITEM_DEBUG = 13
+STARTMENUITEM_DEBUG = 14
 MOVE_PP, MOVE_LENGTH = 5, 7
 
 

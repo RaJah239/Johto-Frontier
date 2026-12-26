@@ -338,11 +338,20 @@ LoadQuestNotifyGFX:
 	ld hl, vTiles0 tile (MAP_NAME_SIGN_START + 1)
 	lb bc, BANK(Frames), TEXTBOX_FRAME_TILES
 	call Get1bpp
+	call QuestNotify_IsMerit
+	ld hl, .MeritPalette
+	jr nc, ApplyQuestNotifyPal
 	call QuestNotify_IsCleared
 	ld hl, .ClearPalette
 	jr nz, ApplyQuestNotifyPal
 	ld hl, .NewPalette
 	jr ApplyQuestNotifyPal
+
+.MeritPalette:
+	RGB 02, 11, 05
+	RGB 02, 11, 05
+	RGB 31, 25, 04
+	RGB 31, 31, 31
 
 .ClearPalette:
 	RGB 04, 06, 10
@@ -355,6 +364,14 @@ LoadQuestNotifyGFX:
 	RGB 03, 08, 18
 	RGB 31, 25, 04
 	RGB 31, 31, 31
+
+QuestNotify_IsMerit:
+; nc if wQuestNotifyID holds a merit ($ff - ID), with a = the ID
+	ld a, [wQuestNotifyID]
+	cp NUM_QUESTS + 1
+	ret c
+	cpl
+	ret
 
 QuestNotify_IsCleared:
 	ld a, [wQuestNotifyID]
@@ -436,6 +453,8 @@ DrawQuestNotifyBar:
 	ld a, MAP_NAME_SIGN_START + 6
 	ld [hl], a
 
+	call QuestNotify_IsMerit
+	jr nc, .merit
 	call QuestNotify_IsCleared
 	jr z, .new_quest_header
 	hlcoord 3, 0
@@ -450,6 +469,17 @@ DrawQuestNotifyBar:
 	dec a
 	ld e, a
 	farcall Quests_CopyNameToBuffer
+	jr .center_name
+
+.merit
+	push af
+	hlcoord 3, 0
+	ld de, .MeritHeaderString
+	call PlaceString
+	pop af
+	ld e, a
+	farcall Merits_CopyNameToBuffer
+.center_name
 	call PlaceMapNameCenterAlign.GetNameLength
 	ld a, SCREEN_WIDTH - 2
 	sub c
@@ -467,6 +497,9 @@ DrawQuestNotifyBar:
 
 .NewHeaderString:
 	db " NEW QUEST @"
+
+.MeritHeaderString:
+	db " MERIT EARNED! @"
 
 SignPals:
 	table_width 1 palettes, SignPals

@@ -15,6 +15,7 @@ STARTMENUITEM_OPTION = 5
 STARTMENUITEM_EXIT = 6
 STARTMENUITEM_MODS = 11
 STARTMENUITEM_QUESTS = 12
+STARTMENUITEM_MERITS = 13
 MOD_HEALER_CHARM = 0
 MOD_SHINY_CHARM = 1
 MOD_DEX_TRACKER = 2
@@ -35,7 +36,7 @@ START_MENU_COL2_CURSOR_X = 10
 
 
 def every_entry(game):
-    """Pokedex and Pokegear too: with a mod, 10 entries in 5x2 drawer."""
+    """Pokedex and Pokegear too: with a mod, 11 entries in a 6-row drawer."""
     game.write("wStatusFlags", bytes((game.read("wStatusFlags")[0] | 1,)))  # Pokedex
     game.write("wPokegearFlags", bytes((game.read("wPokegearFlags")[0] | 0x80,)))
 
@@ -77,7 +78,7 @@ def test_mods_hidden_until_a_mod_is_owned(town_state):
         every_entry(game)
         open_start_menu(game)
         assert STARTMENUITEM_MODS not in visible_entries(game)
-        assert len(visible_entries(game)) == 9
+        assert len(visible_entries(game)) == 10
 
 
 def test_mods_sits_in_the_drawer_without_scrolling(town_state):
@@ -87,22 +88,22 @@ def test_mods_sits_in_the_drawer_without_scrolling(town_state):
         own_mods(game)
         open_start_menu(game)
         entries = visible_entries(game)
-        assert len(entries) == 10
-        assert entries[-5:] == [
-            STARTMENUITEM_QUESTS, STARTMENUITEM_MODS,
+        assert len(entries) == 11
+        assert entries[-6:] == [
+            STARTMENUITEM_QUESTS, STARTMENUITEM_MODS, STARTMENUITEM_MERITS,
             STARTMENUITEM_SAVE, STARTMENUITEM_OPTION, STARTMENUITEM_EXIT,
         ]
-        assert game.read("wMenuBorderTopCoord")[0] == 11
+        assert game.read("wMenuBorderTopCoord")[0] == 10
         assert game.read("wMenuBorderBottomCoord")[0] == SCREEN_HEIGHT - 1
 
-        # 4-way wrap on even 5x2 grid: down 5 wraps back to row 1, up wraps to row 5
-        for _ in range(5):
+        # 4-way wrap on the 6-row grid: down 6 wraps back to row 1, up wraps to row 6
+        for _ in range(6):
             game.press("down", 2, 12)
         assert game.read("wMenuCursorPosition")[0] == 1
         game.press("up", 2, 12)
-        assert game.read("wMenuCursorPosition")[0] == 9  # Option (bottom-left)
+        assert game.read("wMenuCursorPosition")[0] == 11  # Exit (lone bottom-left)
         game.press("right", 2, 12)
-        assert game.read("wMenuCursorPosition")[0] == 10  # Exit (bottom-right)
+        assert game.read("wMenuCursorPosition")[0] == 11  # no bottom-right entry
 
 
 def test_contest_menu_fits_all_entries_below_top_hud(town_state):
@@ -118,7 +119,7 @@ def test_contest_menu_fits_all_entries_below_top_hud(town_state):
         game.write("wBugContestMinsRemaining", bytes((20, 0)))
         game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] | 0x04,)))
         open_start_menu(game)
-        assert len(visible_entries(game)) == 9
+        assert len(visible_entries(game)) == 10
         assert game.read("wMenuBorderTopCoord")[0] == 11
         assert game.read("wMenuBorderBottomCoord")[0] == SCREEN_HEIGHT - 1
 
@@ -144,7 +145,7 @@ def test_equip_and_remove_the_healer_charm_through_the_menus(town_state):
 
         # back out: the start menu reopens on Mods
         game.press("b", 2, 90)
-        assert len(visible_entries(game)) == 10
+        assert len(visible_entries(game)) == 11
         assert visible_entries(game)[game.read("wMenuCursorPosition")[0] - 1] == STARTMENUITEM_MODS
 
 
@@ -232,8 +233,8 @@ def test_start_menu_cursor_fades_back_in_solid(town_state):
         open_mod_list(game, 0)
         game.press("a", 2, 30)  # Healer Charm
         game.press("a", 2, 90)  # Equip
-        # Mods is index 6 (row 3, col 0 -> x=1, y=11+1+3=15)
-        cx, cy = START_MENU_COL1_CURSOR_X, 15
+        # Mods is index 6 (row 3, col 0 -> x=1, y=10+1+3=14)
+        cx, cy = START_MENU_COL1_CURSOR_X, 14
         game.press("b", 2, 0)  # back to the start menu
         darkness = []
         for _ in range(60):

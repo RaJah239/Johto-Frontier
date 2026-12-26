@@ -1,0 +1,13 @@
+; Merit IDs (indexes into MeritTable in data/merits.asm).
+; Every merit is listed from the start of the game.
+	const_def
+	const MERIT_DEFEAT_MORTY
+DEF NUM_MERITS EQU const_value
+	assert NUM_MERITS <= 254, "ScrollingMenu supports at most 254 merits"
+
+DEF MERIT_ENTRY_SIZE EQU 6 ; earn_event (2), name (2), desc (2)
+
+; The overworld toast shares wQuestNotifyID with quests: quest ID + 1 counts
+; up from 1, merit ID is stored as $ff - ID counting down.
+	assert NUM_QUESTS + NUM_MERITS <= $ff, \
+		"quest and merit notify IDs overlap in wQuestNotifyID"

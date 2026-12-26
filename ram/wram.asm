@@ -144,7 +144,7 @@ wDisableTextAcceleration:: db
 wPrevLandmark:: db
 wCurLandmark:: db
 wLandmarkSignTimer:: db
-wQuestNotifyID:: db ; 0 = none, 1..255 = (quest ID + 1) pending/showing overworld clear bar
+wQuestNotifyID:: db ; 0 = none, quest ID + 1 or $ff - merit ID: pending/showing overworld bar
 
 wLinkMode::
 ; a LINK_* value for the link type

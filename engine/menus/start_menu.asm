@@ -21,8 +21,9 @@ DEF START_MENU_LEFT_ARROW_TILE EQU $c5 ; unused kept font slot for "◀"
 	const STARTMENUITEM_GIVEUP   ; 10
 	const STARTMENUITEM_MODS     ; 11
 	const STARTMENUITEM_QUESTS   ; 12
+	const STARTMENUITEM_MERITS   ; 13
 if DEF(_DEBUG)
-	const STARTMENUITEM_DEBUG    ; 13
+	const STARTMENUITEM_DEBUG    ; 14
 endc
 
 if DEF(_DEBUG)
@@ -411,6 +412,7 @@ StartMenu::
 	dw StartMenu_GiveUp,   .GiveUpString
 	dw StartMenu_Mods,     .ModsString
 	dw StartMenu_Quests,   .QuestsString
+	dw StartMenu_Merits,   .MeritsString
 if DEF(_DEBUG)
 	dw StartMenu_Debug,    .DebugString
 endc
@@ -428,6 +430,7 @@ endc
 .GiveUpString:   db "Give Up@"
 .ModsString:     db "Mods@"
 .QuestsString:   db "Quests@"
+.MeritsString:   db "Merits@"
 if DEF(_DEBUG)
 .DebugString:    db "Debug@"
 endc
@@ -543,6 +546,7 @@ endc
 	dw .SlotStatus
 	dw .SlotQuests
 	dw .SlotMods
+	dw .SlotMerits
 	dw .SlotSave
 	dw .SlotOption
 	dw .SlotExit
@@ -606,6 +610,10 @@ endc
 
 .SlotQuests:
 	ld a, STARTMENUITEM_QUESTS
+	ret
+
+.SlotMerits:
+	ld a, STARTMENUITEM_MERITS
 	ret
 
 if DEF(_DEBUG)
@@ -1194,6 +1202,13 @@ StartMenu_Mods:
 StartMenu_Quests:
 	call StartMenu_FadeToMenu
 	farcall QuestsMenu
+	call CloseSubmenu
+	xor a
+	ret
+
+StartMenu_Merits:
+	call StartMenu_FadeToMenu
+	farcall MeritsMenu
 	call CloseSubmenu
 	xor a
 	ret

@@ -269,7 +269,7 @@ def test_equipping_from_the_start_menu_shows_the_box(town_state):
         # regression: the redraw sized the menu box by the mods menu's WRAM and
         # overran the tilemap into the map's (a crash on the next tile animation)
         assert game.read("wTilesetAnim", 2) == anim
-        assert len(visible_entries(game)) == 10
+        assert len(visible_entries(game)) == 11
 
         # unequipping hides it again
         game.press("a", 2, 90)  # Mods (the cursor stayed on it)

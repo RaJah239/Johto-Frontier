@@ -1,0 +1,27 @@
+MACRO merit
+	dw \1 ; earn_event (EVENT_*)
+	dw \2 ; name string pointer (max 14 chars: the checkbox takes 2 columns)
+	dw \3 ; description string pointer (up to 3 lines x 18 chars, separated by <LF>)
+ENDM
+
+MeritTable::
+; entries correspond to MERIT_* constants (constants/merit_constants.asm)
+	table_width MERIT_ENTRY_SIZE, MeritTable
+	merit EVENT_BEAT_MORTY, MeritDefeatMortyName, MeritDefeatMortyDesc
+	assert_table_length NUM_MERITS
+
+MeritsList:
+; ScrollingMenu items: every merit, in table order
+	db NUM_MERITS
+for x, NUM_MERITS
+	db x
+endr
+	db -1
+
+MeritDefeatMortyName:
+	db "Defeat Morty@"
+
+MeritDefeatMortyDesc:
+	db "Defeat Morty, the<LF>"
+	db "Ecruteak City<LF>"
+	db "Gym Leader.@"

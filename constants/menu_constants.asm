@@ -121,6 +121,7 @@ endc
 	const SMSLOT_STATUS
 	const SMSLOT_QUESTS
 	const SMSLOT_MODS
+	const SMSLOT_MERITS
 	const SMSLOT_SAVE
 	const SMSLOT_OPTION
 	const SMSLOT_EXIT
