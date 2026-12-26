@@ -6,6 +6,7 @@ The working ledger. Read it first, then continue from **Next**. Update it after 
 - Status words for findings: suspected, confirmed, fixed, rejected, intended, needs decision.
 - Status words for rules: match, mismatch, not modelled, untested. **match** only where a test ran and passed.
 - One commit per change. Nothing is pushed.
+- Tests while auditing: the new tests on their own, then `make test-battle` (about 11 minutes) before each commit that changes the engine. The full suite only once, at the end of the audit: it is about the battle system (the user's rule, 2026-12-26).
 
 ## Next
 
