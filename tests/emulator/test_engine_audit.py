@@ -2039,3 +2039,17 @@ def test_rapid_spin_clears_only_the_users_side(lab, side):
     lab.run("BattleCommand_ClearHazards", turn=side)
     assert lab.game.read_raw(own)[0] == bit("SCREENS_REFLECT")
     assert lab.game.read_raw(foe)[0] == hazards
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("sub", [True, False])
+def test_transform_fails_against_a_substitute(lab, side, sub):
+    """D11 (docs/battle_audit.md): Transform fails against a mon behind a Substitute."""
+    lab.silence()
+    user, target = mon("DITTO", "TRANSFORM"), mon("SNORLAX", "TACKLE")
+    them = ("wEnemy", "wPlayer")[side]
+    lab.setup(*(([user], [target]) if side == PLAYER else ([target], [user])),
+              **({f"{them}SubStatus4": bit("SUBSTATUS_SUBSTITUTE"), f"{them}SubstituteHP": 40} if sub else {}))
+    lab.run("BattleCommand_Transform", turn=side, limit=200000)
+    transformed = lab.game.read_raw(("wPlayerSubStatus5", "wEnemySubStatus5")[side])[0] & bit("SUBSTATUS_TRANSFORMED")
+    assert bool(transformed) == (not sub)

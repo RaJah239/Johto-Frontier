@@ -4,6 +4,9 @@ BattleCommand_Transform:
 	call GetBattleVarAddr
 	bit SUBSTATUS_TRANSFORMED, [hl]
 	jr nz, .failed
+	; not into a Substitute (D11, docs/battle_audit.md; Infiltrator gets past it)
+	farcall CheckSubstituteOpp
+	jr nz, .failed
 	farcall CheckHiddenOpponent
 	jr z, .mimic
 .failed

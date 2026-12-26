@@ -864,6 +864,8 @@ SCENARIOS = [
     ("no healing at full HP", [mon("SNORLAX", "TACKLE")], [mon("MILOTIC", "RECOVER", "SURF")], {}, "SURF"),
     ("no status into a Substitute", [mon("MACHAMP", "CLOSE_COMBAT")], [mon("GENGAR", "HYPNOSIS", "WILL_O_WISP", "SHADOW_BALL")],
      {"wPlayerSubStatus4": bit("SUBSTATUS_SUBSTITUTE"), "wPlayerSubstituteHP": 20}, "SHADOW_BALL"),
+    ("no Transform into a Substitute (D11)", [mon("DRAGONITE", "DRAGON_DANCE", "DRAGON_CLAW")], [mon("DITTO", "TRANSFORM", "TACKLE")],
+     {"wPlayerSubStatus4": bit("SUBSTATUS_SUBSTITUTE"), "wPlayerSubstituteHP": 20}, "TACKLE"),
     ("burn a physical attacker", [mon("MACHAMP", "CLOSE_COMBAT", "EARTHQUAKE", **STRONG)], [mon("MILOTIC", "WILL_O_WISP", "SURF", "RECOVER")], {}, "WILL_O_WISP"),
     ("no Sleep Powder on Grass", [mon("VENUSAUR", "GIGA_DRAIN")], [mon("VENUSAUR", "SLEEP_POWDER", "SLUDGE_BOMB")], {}, "SLUDGE_BOMB"),
     ("switch out of a 4x weakness", [mon("JOLTEON", "THUNDERBOLT", "SHADOW_BALL")],
