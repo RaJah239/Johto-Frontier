@@ -391,6 +391,9 @@ SetBattleTowerChallengeState:
 SaveBattleTowerLevelGroup:
 	ld a, BANK(sBTChoiceOfLevelGroup)
 	call OpenSRAM
+	; the game itself was last saved before the mode was chosen
+	ld a, [wBattleFactoryMode]
+	ld [sBTFactoryMode], a
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBTChoiceOfLvlGroup)
@@ -412,6 +415,8 @@ LoadBattleTowerLevelGroup: ; Load level group choice
 	ld [wBTChoiceOfLvlGroup], a
 	pop af
 	ldh [rSVBK], a
+	ld a, [sBTFactoryMode]
+	ld [wBattleFactoryMode], a
 	jmp CloseSRAM
 
 BattleTower_CheckSaveFileExistsAndIsYours:

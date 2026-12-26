@@ -3,13 +3,24 @@
 ; and exchanges offer the previous trainer's original sets, not fainted mons.
 
 BattleFactory_Start::
-; A challenge resumed from a save keeps its saved rentals.
+; wScriptVar = TRUE for a challenge resumed from a save: its rentals and
+; offers are kept, and wStringBuffer3 holds the next opponent's number.
 	ld a, BANK(sNrOfBeatenBattleTowerTrainers)
 	call OpenSRAM
 	ld a, [sNrOfBeatenBattleTowerTrainers]
 	call CloseSRAM
 	and a
-	ret nz
+	ld [wScriptVar], a
+	jr z, .new
+	ld hl, wStringBuffer3
+	add "1"
+	ld [hli], a
+	ld [hl], "@"
+	ld a, TRUE
+	ld [wScriptVar], a
+	ret
+
+.new
 	call ReanchorMap
 	call FadeToMenu
 	farcall BattleTower_GenerateRandomPlayerParty
@@ -24,14 +35,22 @@ BattleFactory_Start::
 	call BattleFactory_WriteByte
 	jr BattleFactory_RunExchange
 
-BattleFactory_ExchangeDefeatedTeam::
-	call ReanchorMap
-	call FadeToMenu
+BattleFactory_SaveDefeatedOffers::
+; After each Factory win: the beaten team becomes the saved offers, so an
+; exchange after resuming a saved challenge still offers it.
+	ld a, [wBattleFactoryMode]
+	and a
+	ret z
 	call BattleFactory_CopyOpponentParty
 	call BattleFactory_SaveOffers
 	ld a, 1
 	ld hl, sFactoryOfferKind
 	call BattleFactory_WriteByte
+	farjp LoadPokemonData
+
+BattleFactory_ExchangeSavedOffers::
+	call ReanchorMap
+	call FadeToMenu
 BattleFactory_RunExchange:
 	call BattleFactory_LoadTeam
 	farcall BattleFactory_Menu

@@ -34,6 +34,15 @@ Script_BattleRoom:
 	readmem wBattleFactoryMode
 	iffalse Script_BattleRoomLoop
 	callasm BattleFactory_Start
+	iffalse Script_BattleRoomLoop
+	; resumed from a save: no heal, straight to the next opponent
+	applymovement BATTLETOWERBATTLEROOM_RECEPTIONIST, MovementData_BattleTowerBattleRoomReceptionistWalksToPlayer
+	applymovement PLAYER, MovementData_BattleTowerBattleRoomPlayerTurnsToFaceReceptionist
+	opentext
+	writetext Text_BattleFactoryNextUpOpponentNo
+	promptbutton
+	sjump Script_ContinueBattleRoomChallenge
+
 ; beat all 3 opponents in a row
 Script_BattleRoomLoop:
 	callasm MarkBattleTowerStreakAtStake
@@ -67,6 +76,7 @@ Script_BattleRoomLoop:
 	applymovement BATTLETOWERBATTLEROOM_YOUNGSTER, MovementData_BattleTowerBattleRoomOpponentWalksOut
 	warpsound
 	disappear BATTLETOWERBATTLEROOM_YOUNGSTER
+	callasm BattleFactory_SaveDefeatedOffers
 	applymovement BATTLETOWERBATTLEROOM_RECEPTIONIST, MovementData_BattleTowerBattleRoomReceptionistWalksToPlayer
 	applymovement PLAYER, MovementData_BattleTowerBattleRoomPlayerTurnsToFaceReceptionist
 	opentext
@@ -91,7 +101,7 @@ Script_ContinueBattleRoomChallenge:
 	yesorno
 	iffalse Script_ContinueAndBattleNextOpponent
 	closetext
-	callasm BattleFactory_ExchangeDefeatedTeam
+	callasm BattleFactory_ExchangeSavedOffers
 	sjump Script_BattleRoomNextOpponent
 
 Script_ContinueAndBattleNextOpponent:
@@ -166,6 +176,13 @@ Script_BeatenAllTrainers2:
 	opentext
 	writetext Text_CongratulationsYouveBeatenAllTheTrainers
 	sjump Script_GivePlayerPointsThenPrize
+
+Text_BattleFactoryNextUpOpponentNo:
+	text "Next up, opponent"
+	line "no.@"
+	text_ram wStringBuffer3
+	text "."
+	done
 
 Text_BattleFactoryModifyTeam:
 	text "Modify your"

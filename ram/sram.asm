@@ -254,6 +254,9 @@ sBTMonOfTrainersEnd::
 ; the checksummed save, so a run abandoned by resetting forfeits that slot.
 sBattleTowerStreakSlot:: db
 
+; wBattleFactoryMode of a challenge saved between battles
+sBTFactoryMode:: db
+
 
 ; sNewBoxMons1 - sNewBoxMons{NUM_POKEDB_BANKS}, one SRAM bank each (see layout.link)
 for n, 1, NUM_POKEDB_BANKS + 1
