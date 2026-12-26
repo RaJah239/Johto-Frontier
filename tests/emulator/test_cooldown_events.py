@@ -129,8 +129,9 @@ def test_event_checks_and_starts_its_slot(slot):
 
 def test_slots_are_unique_and_fit_the_table():
     constants = text("constants/misc_constants.asm")
-    names = re.findall(r"^\tconst (COOLDOWN_[A-Z_]+)$", constants, re.M)
-    assert sorted(names) == sorted(EVENTS)
+    names = re.findall(r"^\tconst (COOLDOWN_[A-Z_]+)\b", constants, re.M)
+    # COOLDOWN_FRUIT_TREES is covered by test_regrow.py
+    assert sorted(names) == sorted([*EVENTS, "COOLDOWN_FRUIT_TREES"])
     assert names[:7] == list(EVENTS)[:7]
     assert len(names) <= SLOTS
     assert "DEF NUM_COOLDOWN_SLOTS EQU COOLDOWN_TABLE1_SLOTS + COOLDOWN_TABLE2_SLOTS + COOLDOWN_TABLE3_SLOTS" in constants

@@ -230,7 +230,7 @@
 	const EVENT_MET_EGG_TUTOR
 ; Unused: next 46 events
 
-; first 1000 step reset item
+; first regrowing item (COOLDOWN_FRUIT_TREES, engine/overworld/cooldown.asm)
 	const EVENT_ILEX_FOREST_TINY_MUSHROOM1
 	const EVENT_ILEX_FOREST_TINY_MUSHROOM2
 	const EVENT_ILEX_FOREST_LARGE_MUSHROOM
@@ -292,7 +292,7 @@
 	const EVENT_ROUTE_20_BERRY_5       ; MINT_BERRY
 	const EVENT_ROUTE_20_APRICORN_1    ; RED_APRICORN
 	const EVENT_ROUTE_20_APRICORN_2    ; BLU_APRICORN
-; last 1000 step reset item
+; last regrowing item
 
 	const EVENT_ROUTE_2_BERRY_TEACHER
 	const EVENT_MET_BATTLE_PLAZA_MOVE_TUTOR

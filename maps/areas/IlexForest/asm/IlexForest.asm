@@ -17,6 +17,9 @@ IlexForest_MapEvents:
 	bg_event 27,  1, BGEVENT_ITEM + SILVER_LEAF, EVENT_ILEX_FOREST_HIDDEN_SILVER_LEAF
 	bg_event 10,  4, BGEVENT_ITEM + GOLD_LEAF, EVENT_ILEX_FOREST_HIDDEN_GOLD_LEAF
 	bg_event 29, 22, BGEVENT_ITEM + GOLD_BERRY, EVENT_ILEX_FOREST_HIDDEN_GOLD_BERRY
+	bg_event  3, 40, BGEVENT_READ, IlexForestNoMushroomScript
+	bg_event  1,  7, BGEVENT_READ, IlexForestNoMushroomScript
+	bg_event 26, 22, BGEVENT_READ, IlexForestNoMushroomScript
 
 	def_object_events
 	chanseyheal_event 10, 4
@@ -930,6 +933,7 @@ IlexForestTinyMushroomScript:
 	iffalse IlexForestNoRoomInBagForMushroom
 IlexForestGiveMushroom:
 	disappear LAST_TALKED
+	callasm StartRegrowCooldown
 	opentext
 	writetext IlexForestFoundMushroomText
 	playsound SFX_ITEM
@@ -954,6 +958,23 @@ IlexForestNoRoomInBagForMushroom:
 	writetext IlexForestFoundMushroomText
 	promptbutton
 	pocketisfull
+	waitendtext
+
+IlexForestNoMushroomScript:
+	opentext
+	callasm RegrowItemsScript
+	iffalse .GrewBack
+	farwritetext _NothingHereText
+	promptbutton
+	farwritetext CooldownRemainingText
+	waitendtext
+
+.GrewBack
+	callasm RegrowFruitTree
+	writethistext
+		text "A mushroom grew"
+		line "back!"
+		done
 	waitendtext
 
 IlexForestFoundMushroomText:

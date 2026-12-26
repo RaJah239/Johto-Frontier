@@ -137,13 +137,18 @@ BerryOrFruitScript:
 	verbosegiveitem ITEM_FROM_MEM
 	iffalse_endtext
 	disappear LAST_TALKED
+	callasm StartRegrowCooldown
 	endtext
 
 NoBerryOrFruitScript:
 	opentext
 	farwritetext _FruitBearingTreeText
 	promptbutton
+	callasm RegrowItemsScript
+	iffalse .GrewBack
 	farwritetext _NothingHereText
+	promptbutton
+	farwritetext CooldownRemainingText
 	waitbutton
 	callasm CanRegrowFruitTree
 	iffalse .Done
@@ -156,6 +161,7 @@ NoBerryOrFruitScript:
 	checkitem MULCH
 	iffalse .NoMulch
 	takeitem MULCH
+.GrewBack
 	callasm RegrowFruitTree
 	writethistext
 		text "The fruit grew"
@@ -180,7 +186,7 @@ CanRegrowFruitTree:
 	ld [wScriptVar], a
 	ret
 
-RegrowFruitTree:
+RegrowFruitTree::
 	call FindFacingFruitTree
 	ret nc
 	call UnmaskCopyMapObjectStruct
@@ -203,6 +209,10 @@ FindFacingFruitTree:
 	push hl
 	ld a, [hli]
 	cp SPRITE_BERRY
+	jr z, .CheckCoords
+	cp SPRITE_S_MUSHROOM
+	jr z, .CheckCoords
+	cp SPRITE_L_MUSHROOM
 	jr z, .CheckCoords
 	cp SPRITE_APRICORN
 	jr nz, .Next

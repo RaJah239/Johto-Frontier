@@ -515,7 +515,6 @@ def test_healer_charm_heals_on_a_real_step(town_state):
         set_party_hp(game, [(10, 100), (10, 100), (10, 100)])
         game.write("wModSlots", bytes((MOD_HEALER_CHARM + 1, 0, 0)))
         game.write("wStepCount", b"\x3f")
-        game.write("wStepCountHi", b"\x00")
         game.press("down", 2, 40)  # one step
         assert game.read("wStepCount") == b"\x40"
         assert party_hp(game) == [(16, 100), (16, 100), (16, 100)]

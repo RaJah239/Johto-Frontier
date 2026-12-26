@@ -284,6 +284,53 @@ ClearCooldownScript::
 	ld [hl], a
 	ret
 
+; Fruit trees and Ilex Forest mushrooms share COOLDOWN_FRUIT_TREES: the first pick
+; starts it, and once it ends every one of them grows back.
+DEF FIRST_REGROW_EVENT EQU EVENT_ILEX_FOREST_TINY_MUSHROOM1
+DEF LAST_REGROW_EVENT  EQU EVENT_ROUTE_20_APRICORN_2
+DEF NUM_REGROW_EVENTS  EQU LAST_REGROW_EVENT - FIRST_REGROW_EVENT + 1
+	assert NUM_REGROW_EVENTS <= 256
+
+StartRegrowCooldown::
+; Start the cooldown unless it is running, so later picks never delay the regrowth.
+	ld a, COOLDOWN_FRUIT_TREES
+	call CheckCooldown
+	ret c
+	ld a, COOLDOWN_FRUIT_TREES
+	jmp StartCooldown
+
+RegrowItemsIfReady::
+; Unless the cooldown is running, clear every tree and mushroom flag.
+; out: carry set while the cooldown is running
+	ld a, COOLDOWN_FRUIT_TREES
+	call CheckCooldown
+	ret c
+	ld de, FIRST_REGROW_EVENT
+	ld c, LOW(NUM_REGROW_EVENTS)
+.loop
+	push bc
+	push de
+	ld b, RESET_FLAG
+	call EventFlagAction
+	pop de
+	pop bc
+	inc de
+	dec c
+	jr nz, .loop
+	and a
+	ret
+
+RegrowItemsScript::
+; out: wScriptVar = TRUE while the cooldown is running (the time left is stored for
+; CooldownRemainingText), FALSE once everything has grown back.
+	call RegrowItemsIfReady
+	ld a, COOLDOWN_FRUIT_TREES
+	ld [wScriptVar], a
+	jr c, CheckCooldownScript
+	xor a
+	ld [wScriptVar], a
+	ret
+
 CooldownRemainingText::
 	text "Cooldown timer:"
 	line "@"

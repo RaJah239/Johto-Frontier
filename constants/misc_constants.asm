@@ -89,3 +89,5 @@ DEF NUM_COOLDOWN_SLOTS EQU COOLDOWN_TABLE1_SLOTS + COOLDOWN_TABLE2_SLOTS + COOLD
 	const COOLDOWN_OTIS
 	const COOLDOWN_PHOTOGRAPH
 	const COOLDOWN_SWARM
+	const COOLDOWN_FRUIT_TREES ; every fruit tree and Ilex Forest mushroom
+	assert const_value <= NUM_COOLDOWN_SLOTS, "too many cooldown slots"

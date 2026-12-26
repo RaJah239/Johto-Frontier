@@ -1,8 +1,5 @@
 SECTION "Events", ROMX
 
-DEF FIRST_RESET_EVENT EQU EVENT_ILEX_FOREST_TINY_MUSHROOM1
-DEF LAST_RESET_EVENT  EQU EVENT_ROUTE_20_APRICORN_2
-
 OverworldLoop::
 	xor a ; MAPSTATUS_START
 	ld [wMapStatus], a
@@ -929,36 +926,8 @@ CountStep:
 	; Count the step for poison and total steps
 	ld hl, wPoisonStepCount
 	inc [hl]
-	
-	; Increment 16-bit step count (wStepCount + wStepCountHi)
 	ld hl, wStepCount
 	inc [hl]
-
-	jr nz, .skip_step_hi
-	ld hl, wStepCountHi
-	inc [hl]
-.skip_step_hi:
-	; Check for 1,000 steps (0x01F4)
-	ld a, [wStepCount]
-	cp $e8
-	jr nz, .skip_resetting_steps_event
-	ld a, [wStepCountHi]
-	cp $03
-	jr nz, .skip_resetting_steps_event
-
-	; Reset step counter to 0
-	xor a
-	ld [wStepCount], a
-	ld [wStepCountHi], a
-
-	; Reset multiple event flags every 1,000 steps
-    ld de, FIRST_RESET_EVENT
-    ld bc, LAST_RESET_EVENT - FIRST_RESET_EVENT + 1
-    call ResetEventRange
-
-.skip_resetting_steps_event:
-	; Original happiness routine
-	ld a, [wStepCount]
 
 	; Every 256 steps, increase the happiness of all your Pokemon.
 	jr nz, .skip_happiness
@@ -1008,27 +977,6 @@ CountStep:
 .hatch
 	ld a, PLAYEREVENT_HATCH
 	scf
-	ret
-
-; ResetEventRange
-; Input:
-;	DE = first event constant
-;	BC = number of events to reset
-; Destroys: AF
-ResetEventRange:
-.loop
-	push bc
-	push de
-	ld b, RESET_FLAG
-	call EventFlagAction
-	pop de
-	pop bc
-
-	inc de
-	dec bc
-	ld a, b
-	or c
-	jr nz, .loop
 	ret
 
 DoRepelStep:

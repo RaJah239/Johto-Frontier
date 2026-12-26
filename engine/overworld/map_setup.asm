@@ -76,6 +76,7 @@ SuspendMapAnims:
 	ret
 
 LoadMapObjects:
+	farcall RegrowItemsIfReady ; before the object masks read the tree flags
 	call HandleAutoBicycle
 	ld a, MAPCALLBACK_OBJECTS
 	call RunMapCallback

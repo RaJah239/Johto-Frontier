@@ -3038,7 +3038,7 @@ wCooldowns:: ds COOLDOWN_TABLE1_SLOTS * COOLDOWN_SIZE
 	ds 21 - COOLDOWN_TABLE1_SLOTS * COOLDOWN_SIZE
 
 wStepCount:: db
-wStepCountHi:: db
+	ds 1
 wPoisonStepCount:: db
 	ds 1
 wHappinessStepCount:: db

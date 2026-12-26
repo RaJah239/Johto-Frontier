@@ -14,7 +14,7 @@ NEXT_CLOCKWISE = {UP: RIGHT, RIGHT: DOWN, DOWN: LEFT, LEFT: UP}
 PLAYER_BIKE = 1
 RATES = ("wMornEncounterRate", "wDayEncounterRate", "wNiteEncounterRate")
 GRASS = (0x14, 0x18)  # COLL_LONG_GRASS, COLL_TALL_GRASS
-STEP_STATE =("wStepCount", "wStepCountHi", "wPoisonStepCount", "wRepelEffect")
+STEP_STATE =("wStepCount", "wPoisonStepCount", "wRepelEffect")
 
 
 def facing(game):
