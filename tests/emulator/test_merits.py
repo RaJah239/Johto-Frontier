@@ -32,6 +32,7 @@ MERITS = [
     "Defeat Morty",
     "Defeat Chuck",
     "Defeat Jasmine",
+    "Defeat Pryce",
 ]
 NUM_MERITS = len(MERITS)
 
