@@ -703,9 +703,11 @@ def test_gust_doubles_against_a_flying_target(lab, side):
     assert base > 5 and close(flying, base, 2.0), (base, flying)
 
 
-def hit_can_miss(lab, attacker, defender, side, roll, no_variation=False, **fields):
+def hit_can_miss(lab, attacker, defender, side, roll, no_variation=False, chosen=False, **fields):
     """hit() without X Accuracy: (the defender's HP lost, the attacker's HP lost). no_variation: skip the damage roll
-    (BattleCommand_DamageVariation rerolls until the rotated roll is 217 or more, which a fixed roll may never be)."""
+    (BattleCommand_DamageVariation rerolls until the rotated roll is 217 or more, which a fixed roll may never be).
+    chosen: the move struct loaded first, as choosing the move does (the move menu, ParseEnemyAction): CheckTurn
+    reads it before DoTurn's UpdateMoveData."""
     teams = ([attacker], [defender]) if side == PLAYER else ([defender], [attacker])
     name = ("wCurPlayerMove", "wCurEnemyMove")[side]
     lab.setup(*teams, **{**fields, name: attacker.moves[0]})
@@ -714,6 +716,8 @@ def hit_can_miss(lab, attacker, defender, side, roll, no_variation=False, **fiel
     lab.patch("_BattleCommand_Critical", bytes((0x3E, 0, 0xEA, at & 0xFF, at >> 8, 0xC9)))
     if no_variation:
         lab.patch("BattleCommand_DamageVariation", b"\xc9")
+    if chosen:
+        lab.run("UpdateMoveData", turn=side)
     user, foe = ("wBattleMon", "wEnemyMon") if side == PLAYER else ("wEnemyMon", "wBattleMon")
     before = lab.word(f"{foe}HP"), lab.word(f"{user}HP")
     lab.run(("DoPlayerTurn", "DoEnemyTurn")[side])
@@ -2836,3 +2840,23 @@ def test_losing_the_choice_item_ends_the_lock(lab, side, move, count, locked_aft
                  **fields)
     assert lab.game.read_raw(("wEnemyMonItem", "wBattleMonItem")[side])[0] == 0
     assert bool(lab.game.read_raw(f"w{them}SubStatus5")[0] & bit("SUBSTATUS_ENCORED")) == locked_after
+
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("count", [3, 1])
+@pytest.mark.parametrize("move, blocked", [("SWORDS_DANCE", True), ("TACKLE", False), ("SEISMIC_TOSS", False)])
+def test_taunt(lab, side, count, move, blocked):
+    """Taunt (CheckPlayerTurn / CheckEnemyTurn): its count goes down each time the mon tries to move, before the
+    move; while it's up, a power-0 move is blocked; damaging moves, variable-power ones too (power 1: Seismic Toss),
+    still go. On its last turn (count 1) it ends first, so the status move goes too."""
+    lab.silence()
+    us = ("Player", "Enemy")[side]
+    dealt, _ = hit_can_miss(lab, mon("MACHAMP", move), mon("SNORLAX"), side, 1, no_variation=True, chosen=True,
+                            **{f"w{us}TauntCount": count})
+    assert lab.game.read_raw(f"w{us}TauntCount")[0] == count - 1
+    if move == "SWORDS_DANCE":
+        raised = stat_levels(lab, us)[0] > 7
+        assert raised == (count == 1)
+    else:
+        assert dealt > 0
