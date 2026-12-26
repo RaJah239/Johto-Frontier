@@ -556,12 +556,19 @@ def hps(lab, names=("wBattleMonHP", "wEnemyMonHP")):
     return tuple(lab.word(name) for name in names)
 
 
+def status_stats(lab):
+    """The stats as a battle has them: a burn halves Attack, paralysis Speed (CalcPlayerStats; lab.setup doesn't)."""
+    lab.run("CalcPlayerStats", turn=PLAYER)
+    lab.run("CalcEnemyStats", turn=ENEMY)
+
+
 def engine_turn(lab, player, enemy, **fields):
     """(player HP, enemy HP) after one turn in the engine: its move order, each side's first move and residual damage,
     then the end of the turn. As the simulation assumes: the enemy's lowest roll, the player's highest, no crits,
     every move hits. None on a speed tie (the engine flips a coin)."""
     lab.setup([player], [enemy], **{"wBattlePlayerAction": 0, "wCurPlayerMove": player.moves[0],
                                     "wCurEnemyMove": enemy.moves[0], **fields})
+    status_stats(lab)
     turn = lab.game.symbol("hBattleTurn")[1] & 0xFF
     # ldh a, [hBattleTurn] / and a / ld a, HIGHEST_ROLL / ret z / ld a, LOWEST_ROLL / ret
     lab.patch("BattleRandom", bytes((0xF0, turn, 0xA7, 0x3E, HIGHEST_ROLL, 0xC8, 0x3E, LOWEST_ROLL, 0xC9)))
@@ -593,6 +600,7 @@ def engine_turn(lab, player, enemy, **fields):
 def simulated_turn(lab, player, enemy, **fields):
     """The same turn in the simulation (MSim_ChooseActions, MSim_PlayTurn)."""
     lab.setup([player], [enemy], **fields)
+    status_stats(lab)
     lab.game.write_raw("wMSimT1Kind", b"\0")
     lab.game.write_raw("wMSimInflict", b"\0")
     lab.run("MSim_SetupActive")

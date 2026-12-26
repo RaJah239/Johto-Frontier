@@ -43,10 +43,9 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       MSim_ChooseActions + MSim_PlayTurn; draining, recoil, Life Orb, Focus Sash, Rocky Helmet, statuses, weather;
       moves that lower the user's own stats left out, as they aren't played out): it found F79 (a KO hit lost its
       drain, recoil and Life Orb cost, and drain came after Life Orb; fixed) and F80 (an immune hit still paid its costs;
-      a Knock Off KO no longer took the Rocky Helmet first; fixed). `fuzz_ai_turn.py 2000 2` after F80: 3 gaps, all
-      after a Knock Off: a Life Orb it takes keeps its boost and cost in the simulation (documented as not modelled),
-      and a burned mon whose stats Knock Off recalculates (the lab sets a burn without halving the Attack stat; the
-      fuzz has to apply it). Left: multi-hit
+      a Knock Off KO no longer took the Rocky Helmet first; fixed). `fuzz_ai_turn.py 2000 2` after F80, with
+      the stats a status gives applied first (`status_stats`: the lab sets a burn without halving Attack): 2 gaps, both
+      a Life Orb that Knock Off takes, whose boost and cost go on in the simulation (documented as not modelled). Left: multi-hit
       and other move effects.
    3. No input reading: the same battle state with different player menu choices must give the same AI decision.
    4. Decision scenarios: positions with a clear best action (a KO, a safe switch-in, a safe set-up turn, a coming
