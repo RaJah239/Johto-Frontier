@@ -423,11 +423,12 @@ AI_EnemyAliveOthers:
 DEF AI_HAZARDS EQU (1 << SCREENS_SPIKES) | (1 << SCREENS_STEALTH_ROCK) | (1 << SCREENS_TOXIC_SPIKES) | (1 << SCREENS_STICKY_WEB)
 
 AI_HazardRemoval:
-; Farcalled by AIChooseMove after AI_FreeLastingMove. Rapid Spin and Defog
-; clear the entry hazards on both sides (Defog also the screens and the
-; weather). Worth it when hazards are on the enemy's side, it has other mons
-; to send in, and the player's side has none or fewer of the player's mons
-; would walk into them (Defog: not while its own screens are up). Then:
+; Farcalled by AIChooseMove after AI_FreeLastingMove. Rapid Spin clears the
+; entry hazards on its own side (D6), Defog those on both sides (and the
+; screens and the weather). Worth it when hazards are on the enemy's side and
+; it has other mons to send in (Defog: not while its own screens are up, and
+; the player's side has none or fewer of the player's mons would walk into
+; them). Then:
 ; - a move wins anyway and a free first turn still wins: clear them first;
 ; - no move wins and its best attack takes off less than AI_SACK_CHIP: clear
 ;   them before it goes down.
@@ -437,14 +438,6 @@ AI_HazardRemoval:
 	call AI_EnemyAliveOthers
 	and a
 	ret z
-	ld b, a
-	ld a, [wPlayerScreens]
-	and AI_HAZARDS
-	jr z, .worth
-	call AI_PlayerHazardVictims
-	cp b
-	ret nc ; (as many of the player's mons would walk into its hazards)
-.worth
 	ld c, 0
 .find
 	call .Remover
@@ -521,6 +514,16 @@ AI_HazardRemoval:
 	ld a, [wEnemyScreens]
 	and (1 << SCREENS_REFLECT) | (1 << SCREENS_LIGHT_SCREEN) | (1 << SCREENS_SAFEGUARD)
 	jr nz, .no
+	; it clears the player's side too: not when as many of the player's mons
+	; would walk into its hazards
+	ld a, [wPlayerScreens]
+	and AI_HAZARDS
+	jr z, .yes
+	call AI_EnemyAliveOthers
+	ld b, a
+	call AI_PlayerHazardVictims
+	cp b
+	jr nc, .no
 	jr .yes
 .spin
 	farcall EnemyMoveSlotHasNoEffect ; (into a Ghost: it clears nothing)

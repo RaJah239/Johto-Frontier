@@ -181,7 +181,8 @@ def test_rapid_spin_says_when_hazards_go(battle, own, foe, texts):
     battle.write("wPlayerWrapCount", b"\0")
     call_rom_routine(battle, "BattleCommand_ClearHazards")
     assert len(shown) == texts
-    assert battle.read("wPlayerScreens", 2) == b"\x10\0"
+    # only the user's side is cleared; the foe's hazards stay (D6, docs/battle_audit.md)
+    assert battle.read("wPlayerScreens", 2) == bytes((0x10, foe))
 
 
 @pytest.mark.parametrize("count, kept", [(3, True), (255, False)])

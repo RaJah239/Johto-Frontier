@@ -1,20 +1,15 @@
 BattleCommand_ClearHazards:
-; clear all hazards
+; clear the hazards on the user's side (only: D6, docs/battle_audit.md)
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [wPlayerScreens]
+	ld hl, wPlayerScreens
 	jr z, .got_screens
-	ld a, [wEnemyScreens]
+	ld hl, wEnemyScreens
 .got_screens
+	ld a, [hl]
 	and 1 << SCREENS_SPIKES | 1 << SCREENS_STEALTH_ROCK | 1 << SCREENS_TOXIC_SPIKES | 1 << SCREENS_STICKY_WEB
 	push af ; nz: hazards on the user's side
-    ld hl, wPlayerScreens
-    res SCREENS_SPIKES, [hl]
-	res SCREENS_STEALTH_ROCK, [hl]
-	res SCREENS_TOXIC_SPIKES, [hl]
-	res SCREENS_STICKY_WEB, [hl]
-    ld hl, wEnemyScreens
-    res SCREENS_SPIKES, [hl]
+	res SCREENS_SPIKES, [hl]
 	res SCREENS_STEALTH_ROCK, [hl]
 	res SCREENS_TOXIC_SPIKES, [hl]
 	res SCREENS_STICKY_WEB, [hl]

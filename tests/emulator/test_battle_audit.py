@@ -873,6 +873,10 @@ SCENARIOS = [
     ("no Ground move into Levitate", [mon("MEW", "PSYCHIC_M")], [mon("GARCHOMP", "EARTHQUAKE", "CRUNCH")], {}, "CRUNCH"),
     ("Rapid Spin for the team behind", [mon("SNORLAX")], [mon("STARMIE", "RAPID_SPIN", "SURF"), mon("CHARIZARD", "FLAMETHROWER"), mon("DRAGONITE", "DRAGON_CLAW")],
      {"wEnemyScreens": bit("SCREENS_STEALTH_ROCK") | bit("SCREENS_SPIKES")}, "RAPID_SPIN"),
+    ("Rapid Spin keeps the player's hazards (D6)", [mon("SNORLAX"), mon("MACHAMP", "TACKLE"), mon("JOLTEON", "TACKLE"), mon("TYRANITAR", "TACKLE")],
+     [mon("STARMIE", "RAPID_SPIN", "SURF"), mon("CHARIZARD", "FLAMETHROWER"), mon("DRAGONITE", "DRAGON_CLAW")],
+     {"wEnemyScreens": bit("SCREENS_STEALTH_ROCK") | bit("SCREENS_SPIKES"),
+      "wPlayerScreens": bit("SCREENS_STEALTH_ROCK") | bit("SCREENS_SPIKES")}, "RAPID_SPIN"),
     ("hazards against a team", [mon("SNORLAX", "TACKLE"), mon("CHARIZARD", "FLAMETHROWER"), mon("DRAGONITE", "DRAGON_CLAW"), mon("JOLTEON", "THUNDERBOLT")],
      [mon("AGGRON", "STEALTH_ROCK", "TACKLE"), mon("SNORLAX", "TACKLE")], {}, "STEALTH_ROCK"),
     ("no Dream Eater on an awake mon", [mon("SNORLAX", "TACKLE")], [mon("GENGAR", "DREAM_EATER", "SHADOW_BALL", "SLUDGE_BOMB")], {}, "SLUDGE_BOMB"),
@@ -1280,3 +1284,20 @@ def test_simulated_mist_stops_entry_drops(lab, ability):
             fields = dict(wPlayerScreens=player_side, wEnemyScreens=enemy_side)
             assert entry_differences(lab, mon("SNORLAX", item="LEFTOVERS"), mon("MILOTIC"), **fields) == {}, fields
             assert player_entry_differences(lab, mon("MILOTIC"), mon("SNORLAX"), **fields) == {}, fields
+
+
+@pytest.mark.parametrize("remover, used", [("RAPID_SPIN", True), ("DEFOG", False)])
+def test_hazard_removal_spins_even_with_the_players_hazards_up(lab, remover, used):
+    """D6 (docs/battle_audit.md): Rapid Spin clears only its user's side, so AI_HazardRemoval uses it (here on a losing
+    1-on-1 with no chip) even when as many of the player's mons would walk into its hazards; Defog, which clears those
+    too, still waits."""
+    lab.silence()
+    hazards = bit("SCREENS_STEALTH_ROCK") | bit("SCREENS_SPIKES")
+    lab.setup([mon("SNORLAX", "TACKLE"), mon("MACHAMP", "TACKLE"), mon("JOLTEON", "TACKLE"), mon("TYRANITAR", "TACKLE")],
+              [mon("STARMIE", remover, "SURF"), mon("CHARIZARD", "FLAMETHROWER"), mon("DRAGONITE", "DRAGON_CLAW")],
+              wEnemyScreens=hazards, wPlayerScreens=hazards, wEnemyTauntCount=0)
+    lab.game.write_raw("wEnemyAIMoveScores", bytes([20] * 4))
+    lab.game.write_raw("wMSimMoveWinsVs", b"\0")
+    lab.game.write_raw("wMSimBestDealt", b"\0")
+    lab.run("AI_HazardRemoval")
+    assert (lab.game.read_raw("wEnemyAIMoveScores")[0] == 1) == used

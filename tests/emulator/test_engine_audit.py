@@ -2026,3 +2026,16 @@ def test_steel_poison_absorbs_toxic_spikes(lab, side, types):
     lab.run("SpikesDamage.Hazards", turn=side, limit=6000)
     assert lab.game.read_raw(f"{name}Status")[0] == 0
     assert bool(lab.game.read_raw(screens)[0] & bit("SCREENS_TOXIC_SPIKES")) == ("POISON" not in types)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_rapid_spin_clears_only_the_users_side(lab, side):
+    """D6 (docs/battle_audit.md): Rapid Spin clears the hazards on its user's side only; the foe's stay."""
+    lab.silence()
+    hazards = bit("SCREENS_SPIKES") | bit("SCREENS_STEALTH_ROCK") | bit("SCREENS_TOXIC_SPIKES") | bit("SCREENS_STICKY_WEB")
+    own, foe = ("wPlayerScreens", "wEnemyScreens")[::1 if side == PLAYER else -1]
+    lab.setup([mon("STARMIE", "RAPID_SPIN")], [mon("STARMIE", "RAPID_SPIN")], wPlayerWrapCount=0, wEnemyWrapCount=0,
+              **{own: hazards | bit("SCREENS_REFLECT"), foe: hazards})
+    lab.run("BattleCommand_ClearHazards", turn=side)
+    assert lab.game.read_raw(own)[0] == bit("SCREENS_REFLECT")
+    assert lab.game.read_raw(foe)[0] == hazards
