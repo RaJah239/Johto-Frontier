@@ -446,6 +446,19 @@ def test_summary_of_an_offer_returns_to_the_screen(menu):
     check_names(menu)  # the summary's graphics in VRAM bank 1 are gone again
 
 
+@pytest.mark.parametrize("slot", (0, 6 + 2), ids=("rental", "offer"))
+def test_summary_animates_and_cries(menu, slot):
+    for name in ("PokeAnim_Cry", "PokeAnim_CryNoWait", "PokeAnim_StereoCry", "PlayMonCry2",
+                 "StatsScreen_PlaceFrontpic.get_animation"):
+        menu.hook(name)
+        menu.hits.discard(name)
+    move_to(menu, slot)
+    tap(menu, "start", 120)
+    assert "StatsScreen_PlaceFrontpic.get_animation" in menu.hits  # the animated frontpic
+    assert menu.hits & {"PokeAnim_Cry", "PokeAnim_CryNoWait", "PokeAnim_StereoCry", "PlayMonCry2"}
+    menu.until(lambda: rows(menu)[0].startswith(" Yours"), limit=600, button="b", step=30)
+
+
 def test_new_offers_reset_the_round_budget(game):
     put(game, "sFactoryNewMask", b"\x03")
     put(game, "sFactoryGaveMask", b"\x05")
