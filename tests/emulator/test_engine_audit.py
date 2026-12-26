@@ -1663,3 +1663,153 @@ def test_magic_guard_against_hit_side_damage(lab, side, guard, case, move, item,
     after, full = lab.word(f"{name}HP"), lab.word(f"{name}MaxHP")
     hurt = after < int(full * 0.8) - 1
     assert hurt == (case == "Struggle" or not guard), (after, full)
+
+
+# Solar Power (solar_power_mons.asm: 'when in sun gain 50% boost to special attacks but loose 1/8 max hp at the end
+# of each turn'; the lists are empty, so via lab.ability)
+
+def suppressed(side):
+    """wNeutralizingGas with side's ability suppressed (bit 0: the player's, bit 1: the enemy's)."""
+    return 1 << side
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case, attacker, weather, gas, factor", [
+    ("special, sun", SPECIAL, "WEATHER_SUN", False, 1.5), ("physical, sun", PHYSICAL, "WEATHER_SUN", False, 1.0),
+    ("special, rain", SPECIAL, "WEATHER_RAIN", False, 1.0), ("special, sun, suppressed", SPECIAL, "WEATHER_SUN", True, 1.0)])
+def test_solar_power_boost(lab, side, case, attacker, weather, gas, factor):
+    """In sun its special moves x1.5, not its physical ones, not in other weather, not under Neutralizing Gas."""
+    from battle_lab import battle_const
+    lab.silence()
+    species, move = attacker
+    fields = dict(wBattleWeather=battle_const(weather), wWeatherCount=4, wNeutralizingGas=suppressed(side) if gas else 0)
+    base = hit(lab, mon(species, move), mon("SNORLAX", "TACKLE"), side, HIGHEST_ROLL, 0, **fields)
+    lab.ability("SolarPowerPokemon", species)
+    got = hit(lab, mon(species, move), mon("SNORLAX", "TACKLE"), side, HIGHEST_ROLL, 0, **fields)
+    assert close(got, base, factor), (base, got)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("weather, gas, loses", [
+    ("WEATHER_SUN", False, True), ("WEATHER_RAIN", False, False), (None, False, False), ("WEATHER_SUN", True, False)])
+def test_solar_power_hp_loss(lab, side, weather, gas, loses):
+    """At the end of a sunny turn the holder loses 1/8 of its max HP (HandleSolarPowerHPLoss), the foe nothing;
+    not in other weather, not under Neutralizing Gas."""
+    from battle_lab import battle_const
+    lab.silence()
+    holder, other = mon("CHARIZARD", "TACKLE", hp=0.8), mon("SNORLAX", "TACKLE", hp=0.8)
+    lab.ability("SolarPowerHPLossPokemon", "CHARIZARD")
+    lab.setup(*(([holder], [other]) if side == PLAYER else ([other], [holder])),
+              wBattleWeather=battle_const(weather) if weather else 0, wWeatherCount=4,
+              wNeutralizingGas=suppressed(side) if gas else 0)
+    name, foe = ("wBattleMon", "wEnemyMon")[::1 if side == PLAYER else -1]
+    before, full, foe_before = lab.word(f"{name}HP"), lab.word(f"{name}MaxHP"), lab.word(f"{foe}HP")
+    lab.run("HandleSolarPowerHPLoss", limit=60000)
+    assert lab.word(f"{name}HP") == (before - full // 8 if loses else before)
+    assert lab.word(f"{foe}HP") == foe_before
+
+
+# Quick Draw (quick_draw_mons.asm: '1/3 the chance to go first every turn'; DetermineMoveOrder: not when
+# paralysed, the foe at +2 Speed or more, or its own Speed at -2 or less; the roll is BattleRandom < 33 percent + 1)
+QUICK_DRAW_CASES = {  # the holder's fields (as for the player's mon), the roll, the holder first
+    "roll 84": ({}, 84, True),
+    "roll 85": ({}, 85, False),
+    "paralysed": (dict(status="PAR"), 0, False),
+    "foe at +2 Speed": (dict(wEnemySpdLevel=9), 0, False),
+    "foe at +1 Speed": (dict(wEnemySpdLevel=8), 0, True),
+    "own Speed -2": (dict(wPlayerSpdLevel=5), 0, False),
+    "own Speed -1": (dict(wPlayerSpdLevel=6), 0, True),
+    "suppressed": (dict(gas=True), 0, False),
+}
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("case", QUICK_DRAW_CASES)
+def test_quick_draw(lab, side, case):
+    """A slow Quick Draw mon (Snorlax) against Jolteon, equal priority: first only when the roll lands."""
+    fields, roll, first = QUICK_DRAW_CASES[case]
+    fields = dict(fields)
+    status, gas = fields.pop("status", None), fields.pop("gas", False)
+    lab.silence()
+    lab.ability("QuickDrawPokemon", "SNORLAX")
+    holder, other = mon("SNORLAX", "TACKLE", status=status), mon("JOLTEON", "TACKLE")
+    lab.setup(*(([holder], [other]) if side == PLAYER else ([other], [holder])), wBattlePlayerAction=0,
+              wCurPlayerMove="TACKLE", wCurEnemyMove="TACKLE", wNeutralizingGas=suppressed(side) if gas else 0,
+              **(fields if side == PLAYER else mirror(fields)))
+    lab.patch("BattleRandom", bytes((0x3E, roll, 0xC9)))
+    lab.run("DetermineMoveOrder", limit=60000)
+    assert lab.carry() == (first if side == PLAYER else not first)
+
+
+# Neutralizing Gas (neutralizing_gas.asm, ultimate.asm NeutralizingGasBits: it suppresses the other mon's ability while
+# it stands; two cancel out; Ultimate beats it; when it leaves, the freed side's entry abilities go off)
+
+@pytest.mark.parametrize("player, enemy, bits", [
+    ("GENGAR", "OMASTAR", 0b10), ("OMASTAR", "GENGAR", 0b01), ("GENGAR", "GENGAR", 0), ("OMASTAR", "SNORLAX", 0),
+    ("MEWTWO", "GENGAR", 0b10), ("GENGAR", "MEWTWO", 0b01)])
+def test_neutralizing_gas_suppresses_the_other_side(lab, player, enemy, bits):
+    lab.silence()
+    lab.ability("NeutralizingGasPokemon", "GENGAR")
+    lab.setup([mon(player, "TACKLE")], [mon(enemy, "TACKLE")], wNeutralizingGas=0, wEntryAbilitiesPending=0)
+    lab.run("UpdateNeutralizingGas", limit=60000)
+    assert lab.game.read_raw("wNeutralizingGas")[0] == bits
+    assert lab.game.read_raw("wEntryAbilitiesPending")[0] == 0
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_neutralizing_gas_leaving_queues_the_freed_sides_entry_abilities(lab, side):
+    lab.silence()
+    lab.ability("NeutralizingGasPokemon", "GENGAR")
+    lab.setup([mon("SNORLAX", "TACKLE")], [mon("OMASTAR", "TACKLE")], wNeutralizingGas=suppressed(side),
+              wEntryAbilitiesPending=0)
+    lab.run("UpdateNeutralizingGas", limit=60000)
+    assert lab.game.read_raw("wNeutralizingGas")[0] == 0
+    flag = side  # ENTRY_ABILITIES_PLAYER_F 0, ENTRY_ABILITIES_ENEMY_F 1 (constants/battle_constants.asm)
+    assert lab.game.read_raw("wEntryAbilitiesPending")[0] == 1 << flag
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("gas, gas_mon_hp, doubled", [(False, True, True), (True, True, False), (True, False, True)])
+def test_neutralizing_gas_turns_off_swift_swim(lab, side, gas, gas_mon_hp, doubled):
+    """A popup-less ability (Swift Swim: Omastar outruns Gyarados in rain) is simply off while the gas mon stands
+    (IsSideSuppressed), and back once it has fainted."""
+    from battle_lab import battle_const
+    lab.silence()
+    teams = ([mon("OMASTAR", "TACKLE")], [mon("GYARADOS", "TACKLE")])
+    lab.setup(*(teams if side == PLAYER else teams[::-1]), wBattlePlayerAction=0, wCurPlayerMove="TACKLE",
+              wCurEnemyMove="TACKLE", wBattleWeather=battle_const("WEATHER_RAIN"), wWeatherCount=4,
+              wNeutralizingGas=suppressed(side) if gas else 0)
+    if not gas_mon_hp:
+        lab.game.write_raw(("wEnemyMonHP", "wBattleMonHP")[side], b"\0\0")
+    lab.run("DetermineMoveOrder", limit=60000)
+    assert lab.carry() == (doubled if side == PLAYER else not doubled)
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("foe, stage", [("MACHAMP", 6), ("GENGAR", 7)])
+def test_neutralizing_gas_stops_intimidate_on_entry(lab, side, foe, stage):
+    """Salamence comes in against a Neutralizing Gas mon: its Intimidate doesn't go off (its own popup is
+    Neutralizing Gas's); against Machamp it does."""
+    lab.silence()
+    lab.ability("NeutralizingGasPokemon", "GENGAR")
+    them = ("Enemy", "Player")[side]
+    who, other = mon("SALAMENCE", "TACKLE"), mon(foe, "TACKLE")
+    lab.setup(*(([who], [other]) if side == PLAYER else ([other], [who])), wBattleHasJustStarted=0,
+              wEntryAbilitiesPending=0, wNeutralizingGas=0)
+    lab.run("SpikesDamage", turn=side, limit=60000)
+    assert stat_levels(lab, them)[0] == stage
+
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("was_suppressed, stage", [(True, 6), (False, 7)])
+def test_intimidate_goes_off_when_the_gas_leaves(lab, side, was_suppressed, stage):
+    """Salamence was out under the gas; the gas mon is replaced by Machamp: Salamence's Intimidate goes off then
+    ('the foe's mon "comes in" again'). Without the gas before, a foe coming in doesn't set it off."""
+    lab.silence()
+    lab.ability("NeutralizingGasPokemon", "GENGAR")
+    us, them = ("Player", "Enemy")[::1 if side == PLAYER else -1]
+    who, other = mon("SALAMENCE", "TACKLE"), mon("MACHAMP", "TACKLE")
+    lab.setup(*(([who], [other]) if side == PLAYER else ([other], [who])), wBattleHasJustStarted=0,
+              wEntryAbilitiesPending=0, wNeutralizingGas=suppressed(side) if was_suppressed else 0)
+    lab.run("SpikesDamage", turn=1 - side, limit=60000)   # Machamp's side sends it out
+    assert stat_levels(lab, them)[0] == stage
