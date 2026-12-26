@@ -14,7 +14,7 @@ The working ledger. Read it first, then continue from **Next**. Update it after 
    calculations (about 160 moves on an offence v offence turn). The AI thinks behind the battle menu and the move list.
 2. F75: fixed (no finding is still suspected).
 3. Turn-order pairs: done. Quick Claw or Quick Draw with Trick Room: the engine in `test_quick_draw_in_trick_room` (N15), the AI in `test_ai_knows_who_moves_first_with_a_quick_item_or_ability` (either side, in Trick Room or not: when the roll doesn't land, `DoesAIOutSpeedPlayer` agrees with `DetermineMoveOrder`; it counts on neither roll).
-4. The parts of `core.asm` still unread (see Coverage).
+4. The parts of `core.asm` still unread: done, read in full by the engine audit (`docs/engine_audit.md` coverage).
 5. The answers to **Needs decision**.
 
 ## Thinking time
@@ -60,7 +60,8 @@ until the next label's hit; 2026-12-26):
 
 Each lookup is already short (about 200 cycles), so a faster routine gains little: the gain is in calling them less
 (each mon's ability flags worked out once per decision, the hot ability checks kept in the AI's bank). Not started:
-it's a broad change to the simulation (needs decision).
+it's a broad change to the simulation (needs decision). `tests/emulator/test_ai_budget.py` fails if a turn goes
+over 96 frames or the average over 42.
 
 ### What the player waits
 
@@ -279,7 +280,7 @@ entry ability; link battles; inverse battles; Battle Tower rules.
 `misc.asm`, `move_order.asm`, `read_trainer_attributes.asm`, `read_trainer_dvs.asm`, `turn_end_effects.asm`,
 `type_chart_scan.asm`.
 
-**Partly read**: `core.asm` (127-1146, 3500-4450, 5512-5745, 6306-6900), `effect_commands.asm` (46-6860), `core2.asm` (560-980, 1500-1850), `read_trainer_party.asm` (1-140).
+**Partly read** here (`core.asm`: read in full by the engine audit): `effect_commands.asm` (46-6860), `core2.asm` (560-980, 1500-1850), `read_trainer_party.asm` (1-140).
 
 **Unread**: `far_command_index.asm`, `move_info.asm`, `start_battle.asm`, `used_move_text.asm`, `wild_flee.asm`,
 `wild_item_drop.asm`, `wild_area_special_moves.asm`, `auto_wild.asm`, `evolve_battle.asm`, `ability_popup.asm`,

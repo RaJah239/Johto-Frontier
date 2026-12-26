@@ -47,8 +47,9 @@ in parallel, the same way as `make test` (`TEST_JOBS` works the same):
 `test_engine_audit.py` (the engine's rules), `test_battle_fixes.py` (a regression
 test for each battle fix), `test_battle.py` (real battles and whole turns),
 `test_battle_audit.py` (the engine's rules against the AI's copies),
-`test_hit_cues.py` and `test_ultimate.py`. The list is `BATTLE_TESTS` in the Makefile.
-About 17 minutes on 4 cores (1508 tests). It runs with `--dist loadgroup`: each file
+`test_hit_cues.py`, `test_ultimate.py` and `test_ai_budget.py` (the AI's thinking-time budget, about 25
+seconds). The list is `BATTLE_TESTS` in the Makefile.
+About 11 minutes on 4 cores (2119 tests). It runs with `--dist loadgroup`: each file
 stays on one worker, except `test_battle.py`, whose tests are spread over all of them
 (about 21 minutes on one worker). `SPLIT` in `tests/emulator/conftest.py` lists the
 files spread this way; their tests must not depend on each other.

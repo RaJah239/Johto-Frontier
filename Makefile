@@ -94,7 +94,7 @@ test: johtofrontier.gbc johtofrontier_debug.gbc
 # the battle engine's tests: run after battle engine edits instead of make test
 # (loadgroup: each file on one worker, but test_battle.py spread over all of
 # them; tests/emulator/conftest.py)
-BATTLE_TESTS = test_engine_audit test_battle_fixes test_battle test_battle_audit test_hit_cues test_ultimate
+BATTLE_TESTS = test_engine_audit test_battle_fixes test_battle test_battle_audit test_hit_cues test_ultimate test_ai_budget
 
 test-battle: johtofrontier.gbc
 	$(TEST_PYTHON) tests/emulator/probe.py
