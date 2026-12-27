@@ -107,15 +107,22 @@ def test_trying_to_learn_text_opens_the_move_screen_without_a_yes_no(town_state)
         assert moves(game) == FULL
 
 
-def test_one_press_on_the_text_opens_the_move_screen(town_state):
+def test_the_text_leads_straight_to_the_move_screen(town_state):
+    """"X is / trying to learn / Y!" then "Choose a move to replace.": each box waits for one press, and the press on
+    the last one opens the move screen, with no YES/NO in between."""
     with Game() as game:
         game.load_state(town_state)
         reach_trying_to_learn(game)
-        game.tick(300)  # the whole text prints and scrolls by itself
-        assert "ChooseMoveToReplace" not in game.hits
-        game.press("a", 2, 0)
-        game.tick(30)
-        assert "ChooseMoveToReplace" in game.hits
+        presses = 0
+        while "ChooseMoveToReplace" not in game.hits:
+            assert presses < 3
+            game.tick(300)  # the box prints, then waits
+            assert "ChooseMoveToReplace" not in game.hits
+            game.press("a", 2, 0)
+            presses += 1
+            game.tick(30)
+        assert presses == 3
+        assert "YesNoBox" not in game.hits
 
 
 def test_move_screen_opens_without_the_time_of_day_fade(town_state):
