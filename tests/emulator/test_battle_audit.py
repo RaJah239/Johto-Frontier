@@ -1701,6 +1701,16 @@ def test_switch_in_ranking_counts_only_the_damage_the_foe_deals(lab, winner):
     assert lab.word("wMSimEnemyOwnCost") == 0  # (reset for the next run)
 
 
+def test_a_player_mon_that_ends_above_its_start_hp_took_nothing(lab):
+    """F93: the share of the player's HP a losing run took off was its HP before less its HP after, with no floor: a
+    player's mon that healed past where it started (here its Leftovers, while the candidate only Splashes) wrapped
+    round to 'all of it' (255), so the candidate looked like the one that does the most damage."""
+    lab.setup([Mon("BLISSEY", "SEISMIC_TOSS", item="LEFTOVERS", hp=0.9)], [PLAIN, Mon("MAGIKARP", "SPLASH")])
+    lab.run("AI_MatchupPick", limit=60000)
+    assert lab.game.read_raw("wMSimBestDealt", 1)[0] == 0
+    assert lab.game.read_raw("wMSimDealtIndex", 1)[0] == 0xFF
+
+
 @pytest.mark.parametrize("side", [PLAYER, ENEMY])
 @pytest.mark.parametrize("species, ultimate", [("MEWTWO", True), ("ALAKAZAM", False)])
 @pytest.mark.parametrize("routine", ["LifeOrb", "MoveRecoil"])

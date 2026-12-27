@@ -1270,6 +1270,8 @@ MSim_PlayerDealtShare:
 	ld a, [wBattleMonHP]
 	sbc b
 	ld b, a
+	jr nc, MSim_PlayerShare
+	ld bc, 0 ; (it healed: none)
 	jr MSim_PlayerShare
 
 MSim_PlayerLeftShare:
