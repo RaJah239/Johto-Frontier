@@ -344,3 +344,205 @@ def test_repel_keeps_weaker_spawns_from_starting_battles(route_state, lead, spaw
         game.write("wRepelEffect", b"\x00")
         out = game.call("WildSpawnBrain.Repelled", B=start >> 8, C=start & 0xFF)
         assert not out["carry"]
+
+
+# respawns and take-aways (WildSpawnStep, RotateWildSpawn)
+SPAWN_EMOTE_POOF = 3 << 5
+SPAWN_EMOTE_SHOWN = 1 << 7
+WILD_SPAWN_RETRY = 1 << 7
+OBJECT_MOVEMENT_TYPE, OBJECT_FLAGS1, OBJECT_SPRITE_Y_OFFSET = 0x03, 0x04, 0x1A
+INVISIBLE = 1 << 0
+NUM_OBJECT_STRUCTS = 13
+
+
+def take_off_screen(game, index):
+    """Delete spawn index's object struct (as when it scrolls out of view)."""
+    game.call("DeleteObjectStruct", A=index)
+    bank, base = game.symbol("wObjectMasks")
+    game.gb.memory[bank, base + index] = 0
+
+
+def make_shiny(game, index):
+    _, (bank, start) = map_object(game, index)
+    game.gb.memory[bank, start + SPECIES + 1] |= 0x80
+
+
+def step(game, count=1):
+    for _ in range(count):
+        game.call("WildSpawnStep")
+    return len(spawns(game))
+
+
+def fill(game):
+    set_player_byte(game, SPAWN_STEPS, 0)
+    for _ in range(16):
+        if step(game, 4) == MAX_WILD_SPAWNS:
+            return
+    raise AssertionError(len(spawns(game)))
+
+
+def object_struct(game, struct_id):
+    bank, base = game.symbol("wObjectStructs")
+    length = game.symbol("wObject1Struct")[1] - base
+    start = base + struct_id * length
+    return bytearray(game.gb.memory[bank, start:start + length])
+
+
+def emote_structs(game):
+    return [s for s in (object_struct(game, i) for i in range(NUM_OBJECT_STRUCTS))
+            if s[0] and s[OBJECT_MOVEMENT_TYPE] == SPRITEMOVEDATA_EMOTE]
+
+
+def test_spawns_come_back_after_all_are_gone(route_state):
+    """Regression: once a map had been full, a new spawn came only every 64
+    steps (192 steps to refill it). Now one comes every 16 steps while there's
+    room, or every 4 after one found no spot."""
+    with Game() as game:
+        game.load_state(route_state)
+        for index, _ in spawns(game):
+            game.call("RemoveWildSpawn", A=index)
+        set_player_byte(game, SPAWN_STEPS, 0)
+        counts = [step(game) for _ in range(64)]
+        assert counts[14] == 0, counts  # none before step 16
+        assert counts[15] == 1 or counts[19] == 1, counts  # step 16, or a retry 4 later
+        for n in range(1, 64):
+            if counts[n] != counts[n - 1]:
+                assert (n + 1) % 4 == 0, counts
+        # full by step 48 (later only after retries); then step 64 takes one away
+        assert MAX_WILD_SPAWNS in counts[:60], str(counts)
+
+
+def test_retry_after_no_spot_comes_four_steps_later(route_state):
+    with Game() as game:
+        game.load_state(route_state)
+        index, _ = spawns(game)[0]
+        game.call("RemoveWildSpawn", A=index)
+        before = len(spawns(game))
+        # a respawn found no spot; 3 steps counted, so the retry is the next step
+        set_player_byte(game, SPAWN_STEPS, WILD_SPAWN_RETRY | 3)
+        assert step(game) in (before, before + 1)
+        if len(spawns(game)) == before:  # no spot again: tried 4 steps later
+            assert player_byte(game, SPAWN_STEPS) & WILD_SPAWN_RETRY
+            assert step(game, 3) == before
+        else:
+            assert not player_byte(game, SPAWN_STEPS) & WILD_SPAWN_RETRY
+        # without the flag, nothing happens off the 16-step mark
+        index, _ = spawns(game)[0]
+        game.call("RemoveWildSpawn", A=index)
+        now = len(spawns(game))
+        set_player_byte(game, SPAWN_STEPS, 3)
+        assert step(game) == now
+
+
+def test_full_map_takes_one_away_every_32_steps(route_state):
+    with Game() as game:
+        game.load_state(route_state)
+        fill(game)
+        for index, _ in spawns(game):
+            take_off_screen(game, index)
+        set_player_byte(game, SPAWN_STEPS, 0)
+        assert step(game, 31) == MAX_WILD_SPAWNS
+        # the 32nd step: one off screen goes (none is on screen for a puff)
+        assert step(game) == MAX_WILD_SPAWNS - 1
+        assert player_byte(game, SPAWN_EMOTE) == 0
+        # a new one comes in at the next respawn, 16 steps on (or a retry)
+        assert step(game, 28) == MAX_WILD_SPAWNS
+
+
+def test_shiny_spawns_are_never_taken_away(route_state):
+    with Game() as game:
+        game.load_state(route_state)
+        fill(game)
+        found = spawns(game)
+        normal, shinies = found[0][0], [i for i, _ in found[1:]]
+        for index in shinies:
+            make_shiny(game, index)
+            _, (bank, start) = map_object(game, index)
+            game.gb.memory[bank, start + MODS] |= OW_SPARKLED  # no sparkle in the way
+        for index, _ in found:
+            take_off_screen(game, index)
+        for _ in range(8):
+            game.call("RotateWildSpawn")
+        left = {i for i, _ in spawns(game)}
+        assert normal not in left
+        assert set(shinies) == left
+        # on screen too: never a puff for a shiny one
+        bring_spawns_on_screen(game)
+        for _ in range(32):
+            set_player_byte(game, SPAWN_EMOTE, 0)
+            game.call("RotateWildSpawn")
+            assert player_byte(game, SPAWN_EMOTE) == 0
+        assert {i for i, _ in spawns(game)} == set(shinies)
+
+
+def test_puff_hides_the_spawn_then_takes_it_away(route_state):
+    with Game() as game:
+        game.load_state(route_state)
+        index, obj = bring_spawns_on_screen(game)[0]
+        struct_id = obj[STRUCT_ID]
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
+        set_player_byte(game, SPAWN_EMOTE, index | SPAWN_EMOTE_POOF)
+        game.until(lambda: player_byte(game, SPAWN_EMOTE) & SPAWN_EMOTE_SHOWN, limit=120)
+        game.tick(2)
+        assert player_byte(game, SPAWN_EMOTE) == index | SPAWN_EMOTE_POOF | SPAWN_EMOTE_SHOWN
+        assert object_struct(game, struct_id)[OBJECT_FLAGS1] & INVISIBLE
+        puffs = emote_structs(game)
+        assert len(puffs) == 1
+        assert not puffs[0][OBJECT_FLAGS1] & INVISIBLE  # shown...
+        assert puffs[0][OBJECT_SPRITE_Y_OFFSET] == 0  # ...over the spawn, not above it
+        # walking into it now starts nothing
+        set_player_byte(game, SPAWN_EVENT, WILDSPAWN_EVENT_TOUCH | index)
+        game.tick(2)
+        assert player_byte(game, SPAWN_EVENT) == 0
+        game.tick(60)
+        obj, _ = map_object(game, index)
+        assert obj[SPRITE] == 0 and obj[TYPE] == OBJECTTYPE_SCRIPT
+        assert player_byte(game, SPAWN_EMOTE) == 0
+        assert emote_structs(game) == []
+        assert game.read("wBattleMode")[0] == 0
+
+
+def test_rotation_can_puff_a_spawn_on_screen(route_state):
+    """With every spawn on screen, a take-away is a puff 1 in 4 times (none
+    goes off screen otherwise)."""
+    with Game() as game:
+        game.load_state(route_state)
+        fill(game)
+        on = {i for i, _ in bring_spawns_on_screen(game)}
+        assert len(on) == MAX_WILD_SPAWNS
+        puffed = 0
+        for _ in range(40):
+            set_player_byte(game, SPAWN_EMOTE, 0)
+            game.call("RotateWildSpawn")
+            emote = player_byte(game, SPAWN_EMOTE)
+            if emote:
+                assert emote & ~0x1F == SPAWN_EMOTE_POOF and emote & 0x1F in on
+                puffed += 1
+        set_player_byte(game, SPAWN_EMOTE, 0)
+        assert len(spawns(game)) == MAX_WILD_SPAWNS
+        assert 2 <= puffed <= 25, puffed
+
+
+def test_pidgeotto_side_walk_frame_is_its_side_frame_lower():
+    """The second side frame was a broken drawing: it's now the side frame one
+    pixel lower (as Pidgey's)."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+
+    def rows(name):
+        data = (root / f"gfx/followers/{name}.2bpp").read_bytes()
+        out = []
+        for tile_row in range(len(data) // 32):
+            for y in range(8):
+                line = []
+                for tile in (tile_row * 2, tile_row * 2 + 1):
+                    lo, hi = data[tile * 16 + y * 2], data[tile * 16 + y * 2 + 1]
+                    line += [(lo >> (7 - x) & 1) | (hi >> (7 - x) & 1) << 1 for x in range(8)]
+                out.append(line)
+        return out
+
+    for name in ("pidgeotto", "pidgeotto_mask"):
+        px = rows(name)
+        side, side2 = px[64:80], px[80:96]
+        assert side2[0] == [0] * 16
+        assert side2[1:] == side[:15], name
