@@ -1458,6 +1458,10 @@ HeadbuttScript:
 	callasm PrepareOverworldMove
 	writetext UseHeadbuttText
 	scall FieldMovePokepicScript
+	sjump AutoHeadbuttScript
+
+QuickHeadbuttScript:
+	reanchormap
 	; fallthrough
 
 AutoHeadbuttScript:
@@ -1550,7 +1554,7 @@ TaurosHeadbuttFromMenuScript:
 
 TaurosHeadbuttScript:
 	ispokepicsonoroff
-	iftrue AutoHeadbuttScript
+	iftrue QuickHeadbuttScript
 	writetext UseTaurosHeadbuttText
 	reanchormap
 	pokepic TAUROS
@@ -1566,7 +1570,7 @@ UseTaurosHeadbuttText:
 
 AskTaurosHeadbuttScript:
 	ispokepicsonoroff
-	iftrue AutoHeadbuttScript
+	iftrue QuickHeadbuttScript
 	opentext
 	writetext AskHeadbuttText
 	yesorno
@@ -1609,7 +1613,7 @@ TryHeadbuttOW::
 
 AskHeadbuttScript:
 	ispokepicsonoroff
-	iftrue AutoHeadbuttScript
+	iftrue QuickHeadbuttScript
 	opentext
 	writetext AskHeadbuttText
 	yesorno
