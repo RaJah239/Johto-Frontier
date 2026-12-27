@@ -1479,6 +1479,8 @@ def test_ai_speed_check_weather_abilities(town_state, player_omastar, trick_room
 def test_ai_counter_mirror_coat_read_last_attack(town_state, routine, last, score):
     def setup(game):
         game.write("wLastPlayerCounterMove", [last])
+        # its first Random (81) clears the 10% roll that leaves the score alone
+        game.write_raw("hRandomState", b"\x12\x34\x56\x78")
     assert ai_layer_score(town_state, routine, setup) == score
 
 
@@ -2435,6 +2437,8 @@ def test_ai_protect_follows_protect_count(town_state, routine, last_move,
         clear_player_guards(game)
         game.write("wCurEnemyMove", [move_id(last_move)])
         game.write("wEnemyProtectCount", bytes((protect_count,)))
+        # the player attacked last: with no last move King's Shield is a 50% gamble
+        game.write("wLastPlayerMove", [move_id("TACKLE")])
         game.write("wEnemySubStatus4", b"\x00")
         game.write("wPlayerSubStatus3", b"\x00")
         game.write("wPlayerSubStatus5", b"\x00")

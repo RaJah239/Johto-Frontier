@@ -1320,7 +1320,8 @@ SCENARIOS = [
      [mon("SALAMENCE", "EARTHQUAKE", "FLAMETHROWER", hp=0.3)], {}, "FLAMETHROWER"),
     ("no special hit into a lethal Mirror Coat", [mon("SNORLAX", "MIRROR_COAT", "TACKLE")],
      [mon("ALAKAZAM", "PSYCHIC_M", "DRAIN_PUNCH", hp=0.4)], {}, "DRAIN_PUNCH"),
-    ("the stronger move first in Trick Room", [mon("JOLTEON", "THUNDERBOLT", hp=0.25)], [mon("SNORLAX", "QUICK_ATTACK", "BODY_SLAM", "EARTHQUAKE")],
+    # (at half HP only Earthquake knocks it out: lower, Body Slam does too and the two winners tie at random)
+    ("the stronger move first in Trick Room", [mon("JOLTEON", "THUNDERBOLT", hp=0.5)], [mon("SNORLAX", "QUICK_ATTACK", "BODY_SLAM", "EARTHQUAKE")],
      {"wTrickRoomCount": 255}, "EARTHQUAKE"),
     # (self-play 150.1, F94) staying in costs the Zapdos and leaves the Espeon at a fifth of its HP, but only after its
     # own Life Orb cost: that isn't damage the Zapdos did, so it loses badly and the Houndoom comes in on the Psychic
@@ -1334,6 +1335,7 @@ SCENARIOS = [
 
 @pytest.mark.parametrize("player, enemy, fields, right", [s[1:] for s in SCENARIOS], ids=[s[0] for s in SCENARIOS])
 def test_ai_makes_the_clearly_right_choice(lab, player, enemy, fields, right):
+    lab.patch("AI_SwitchStayChance", b"\xaf\xc9")  # xor a; ret: no deliberate 10% stay-in roll
     for n in range(5):
         lab.setup(player, enemy, wEnemyTurnsTaken=3, wPlayerTurnsTaken=3, **fields)
         lab.seed(17 * n + 5, 41 * n + 9)

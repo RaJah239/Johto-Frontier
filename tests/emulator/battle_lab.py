@@ -313,9 +313,14 @@ class Lab:
         self.seed(23, 83)
 
     def seed(self, add, sub):
+        """Seed Random: its xorshift state (hRandomAdd / hRandomSub alone are
+        overwritten by the next call), never zero, which would reseed from the
+        divider."""
         mem = self.game.gb.memory
         mem[self.game.symbol("hRandomAdd")[1]] = add
         mem[self.game.symbol("hRandomSub")[1]] = sub
+        state = self.game.symbol("hRandomState")[1]
+        mem[state:state + 4] = [add, sub, add ^ 0x5A, sub | 1]
 
     def word(self, name):
         return int.from_bytes(self.game.read_raw(name, 2), "big")
