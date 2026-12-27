@@ -107,6 +107,11 @@ Full suite (the AI plan's end, 2026-12-26, at cd98621331; two halves, 29 and 21 
 matchup's thinking to 5 frames, too short to look at every move; the screen now uses `rotated(WALLS, 2)` (96 frames),
 same moves (115 passed). The other 3 are the ones above (Debug Basics' species, ForgetMove, `.claude/worktrees`).
 
+Full suite (after F93, F94 and the test fixes, 2026-12-26, at 27fef47dd6; two halves, 19 and 26 min): 4644 passed,
+0 failed. The three old failures are fixed: Debug Basics now gives Gyarados and level 50 mons (the test was stale); the
+storage scan skips hidden folders (other worktrees); learning a fourth move takes a press on each text box (3, then the
+move screen: the old one-press test failed from its own commit) and the prompt's doubled "to" is gone.
+
 ## Coverage
 
 Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.md` (with the AI in mind).
