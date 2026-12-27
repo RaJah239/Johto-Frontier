@@ -250,11 +250,22 @@ DebugMenuScript::
 	iffalse .Freebies
 	ifequal 2, .NoPokemon
 	ifequal 3, .ShinyEgg
+	ifequal 4, .AlreadyShiny
 	writethistext
 		text "@"
 		text_ram wStringBuffer3
 		text " became"
 		line "shiny!"
+		done
+	waitbutton
+	sjump .Freebies
+
+.AlreadyShiny
+	writethistext
+		text "@"
+		text_ram wStringBuffer3
+		text " is"
+		line "already shiny!"
 		done
 	waitbutton
 	sjump .Freebies
@@ -896,7 +907,8 @@ DebugGiveEgg::
 
 DebugMakeShiny::
 ; wScriptVar = 0 if backed out, 1 if made shiny (wStringBuffer3 = its nickname),
-; 2 if the party is empty, 3 if the selected slot is an Egg.
+; 2 if the party is empty, 3 if the selected slot is an Egg, 4 if already shiny
+; (wStringBuffer3 = its nickname).
 	ld a, [wPartyCount]
 	and a
 	jmp z, DebugGive_NoRoom
@@ -904,19 +916,29 @@ DebugMakeShiny::
 	jmp c, DebugGive_BackedOut
 	ld a, [wCurPartySpecies]
 	cp EGG
-	jr nz, .make_shiny
+	jr nz, .check_shiny
 	call ReturnToMapWithSpeechTextbox
 	ld a, 3
 	ld [wScriptVar], a
 	ret
 
-.make_shiny
+.check_shiny
 	ld a, MON_UNOWN_FORM
 	call GetPartyParamLocation
+	bit MON_SHINY_F, [hl]
+	jr nz, .already_shiny
 	set MON_SHINY_F, [hl]
 	call ReturnToMapWithSpeechTextbox
 	call GetCurNickname
 	jmp DebugGive_Given
+
+.already_shiny
+	call ReturnToMapWithSpeechTextbox
+	call GetCurNickname
+	call DebugGive_Given
+	ld a, 4
+	ld [wScriptVar], a
+	ret
 
 DebugGiveMonRows:
 	debug_row .Species, wDebugGiveSpecies,   1,       NUM_POKEMON, DEBUGROW_SPECIES

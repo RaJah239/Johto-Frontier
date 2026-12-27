@@ -354,7 +354,17 @@ def test_make_shiny_sets_shiny_bit_skips_eggs_and_b_cancels():
         assert party_mon(game, 2, "UnownForm")[0] == 0x07
         game.press("a", 2, 60)  # dismiss text -> back to Freebies
 
-        # 2. Pick slot 1 (Egg) -> rejected, shiny bit stays clear
+        # 2. Pick slot 0 again -> already shiny, rejected without rewriting
+        game.hits.discard("PartyMenuSelect")
+        pick(game, FREEBIES_MAKE_SHINY, 0)
+        game.until(lambda: "PartyMenuSelect" in game.hits, limit=300)
+        game.tick(30)
+        game.press("a", 2, 90)
+        assert game.read("wScriptVar")[0] == 4
+        assert party_mon(game, 0, "UnownForm")[0] == (MON_SHINY_MASK | 0x05)
+        game.press("a", 2, 60)  # dismiss text -> back to Freebies
+
+        # 3. Pick slot 1 (Egg) -> rejected, shiny bit stays clear
         game.hits.discard("PartyMenuSelect")
         pick(game, FREEBIES_MAKE_SHINY, 0)
         game.until(lambda: "PartyMenuSelect" in game.hits, limit=300)
