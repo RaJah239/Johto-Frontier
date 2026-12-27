@@ -15,7 +15,7 @@ MiniIconPointers:
 	mini_gfx CyndaquilMini
 	mini_gfx QuilavaMini
 	mini_gfx TyphlosionMini
-	mini_gfx TyphlosionHIcon
+	mini_gfx TyphlosionHMini
 	mini_gfx TotodileMini
 	mini_gfx CroconawMini
 	mini_gfx FeraligatrMini
@@ -25,15 +25,15 @@ MiniIconPointers:
 	mini_gfx TogepiMini
 	mini_gfx TogeticMini
 	mini_gfx TogekissMini
-	mini_gfx PichuIcon
+	mini_gfx PichuMini
 	mini_gfx PikachuMini
 	mini_gfx RaichuMini
 	mini_gfx EeveeMini
 	mini_gfx EspeonMini
 	mini_gfx FlareonMini
-	mini_gfx GlaceonIcon
+	mini_gfx GlaceonMini
 	mini_gfx JolteonMini
-	mini_gfx LeafeonIcon
+	mini_gfx LeafeonMini
 	mini_gfx SylveonMini
 	mini_gfx UmbreonMini
 	mini_gfx VaporeonMini
@@ -79,7 +79,7 @@ MiniIconPointers:
 	mini_gfx ShinxIcon
 	mini_gfx LuxioIcon
 	mini_gfx LuxrayIcon
-	mini_gfx AzurillIcon
+	mini_gfx AzurillMini
 	mini_gfx MarillMini
 	mini_gfx AzumarillMini
 	mini_gfx PoliwagMini
@@ -97,7 +97,7 @@ MiniIconPointers:
 	mini_gfx OrthwormIcon
 	mini_gfx TeddiursaMini
 	mini_gfx UrsaringMini
-	mini_gfx UrsalunaIcon
+	mini_gfx UrsalunaMini
 	mini_gfx UrsalunaBIcon
 	mini_gfx MawileIcon
 	mini_gfx SolosisIcon
@@ -112,8 +112,8 @@ MiniIconPointers:
 	mini_gfx SmeargleMini
 	mini_gfx CottoneeIcon
 	mini_gfx WhimsicottIcon
-	mini_gfx SwabluIcon
-	mini_gfx AltariaIcon
+	mini_gfx SwabluMini
+	mini_gfx AltariaMini
 	mini_gfx YanmaMini
 	mini_gfx YanmegaMini
 	mini_gfx SurskitMini
@@ -139,9 +139,9 @@ MiniIconPointers:
 	mini_gfx MachampMini
 	mini_gfx MakuhitaMini
 	mini_gfx HariyamaMini
-	mini_gfx GibleIcon
-	mini_gfx GabiteIcon
-	mini_gfx GarchompIcon
+	mini_gfx GibleMini
+	mini_gfx GabiteMini
+	mini_gfx GarchompMini
 	mini_gfx TrapinchMini
 	mini_gfx VibravaMini
 	mini_gfx FlygonMini
@@ -153,14 +153,14 @@ MiniIconPointers:
 	mini_gfx DodrioMini
 	mini_gfx PonytaMini
 	mini_gfx RapidashMini
-	mini_gfx PonytaGIcon
-	mini_gfx RapidashGIcon
+	mini_gfx PonytaGMini
+	mini_gfx RapidashGMini
 	mini_gfx SlowpokeMini
 	mini_gfx SlowbroMini
 	mini_gfx SlowkingMini
-	mini_gfx SlowpokeGIcon
-	mini_gfx SlowbroGIcon
-	mini_gfx SlowkingGIcon
+	mini_gfx SlowpokeGMini
+	mini_gfx SlowbroGMini
+	mini_gfx SlowkingGMini
 	mini_gfx ShroomishIcon
 	mini_gfx BreloomIcon
 	mini_gfx TangelaMini
@@ -170,20 +170,20 @@ MiniIconPointers:
 	mini_gfx VenipedeIcon
 	mini_gfx WhirlipedeIcon
 	mini_gfx ScolipedeIcon
-	mini_gfx LarvestaIcon
-	mini_gfx VolcaronaIcon
+	mini_gfx LarvestaMini
+	mini_gfx VolcaronaMini
 	mini_gfx ScytherMini
 	mini_gfx ScizorMini
-	mini_gfx KleavorIcon
+	mini_gfx KleavorMini
 	mini_gfx KarrablastIcon
 	mini_gfx EscavalierIcon
 	mini_gfx ShelmetIcon
 	mini_gfx AccelgorIcon
 	mini_gfx MankeyMini
 	mini_gfx PrimeapeMini
-	mini_gfx AnnihilapeIcon
-	mini_gfx FerroseedIcon
-	mini_gfx FerrothornIcon
+	mini_gfx AnnihilapeMini
+	mini_gfx FerroseedMini
+	mini_gfx FerrothornMini
 	mini_gfx HeracrossMini
 	mini_gfx PinsirMini
 	mini_gfx BudewIcon
@@ -203,8 +203,8 @@ MiniIconPointers:
 	mini_gfx MrMimeMini
 	mini_gfx VulpixMini
 	mini_gfx NinetalesMini
-	mini_gfx VulpixAIcon
-	mini_gfx NinetalesAIcon
+	mini_gfx VulpixAMini
+	mini_gfx NinetalesAMini
 	mini_gfx BulbasaurMini
 	mini_gfx IvysaurMini
 	mini_gfx VenusaurMini
@@ -214,10 +214,10 @@ MiniIconPointers:
 	mini_gfx WeezingMini
 	mini_gfx GrimerMini
 	mini_gfx MukMini
-	mini_gfx MagbyIcon
+	mini_gfx MagbyMini
 	mini_gfx MagmarMini
 	mini_gfx MagmortarMini
-	mini_gfx SableyeIcon
+	mini_gfx SableyeMini
 	mini_gfx CharmanderMini
 	mini_gfx CharmeleonMini
 	mini_gfx CharizardMini
@@ -232,12 +232,12 @@ MiniIconPointers:
 	mini_gfx StaryuMini
 	mini_gfx StarmieMini
 	mini_gfx VikavoltIcon
-	mini_gfx ElekidIcon
+	mini_gfx ElekidMini
 	mini_gfx ElectabuzzMini
-	mini_gfx ElectivireIcon
-	mini_gfx DuskullIcon
-	mini_gfx DusclopsIcon
-	mini_gfx DusknoirIcon
+	mini_gfx ElectivireMini
+	mini_gfx DuskullMini
+	mini_gfx DusclopsMini
+	mini_gfx DusknoirMini
 	mini_gfx MagnemiteMini
 	mini_gfx MagnetonMini
 	mini_gfx MagnezoneMini
@@ -259,7 +259,7 @@ MiniIconPointers:
 	mini_gfx DragalgeIcon
 	mini_gfx ClauncherIcon
 	mini_gfx ClawitzerIcon
-	mini_gfx CleffaIcon
+	mini_gfx CleffaMini
 	mini_gfx ClefairyMini
 	mini_gfx ClefableMini
 	mini_gfx SolrockIcon
@@ -272,8 +272,8 @@ MiniIconPointers:
 	mini_gfx BlastoiseMini
 	mini_gfx MurkrowMini
 	mini_gfx HonchkrowMini
-	mini_gfx NatuIcon
-	mini_gfx XatuIcon
+	mini_gfx NatuMini
+	mini_gfx XatuMini
 	mini_gfx MudkipIcon
 	mini_gfx MarshtompIcon
 	mini_gfx SwampertIcon
@@ -286,18 +286,18 @@ MiniIconPointers:
 	mini_gfx GrovyleIcon
 	mini_gfx SceptileIcon
 	mini_gfx DelibirdMini
-	mini_gfx SmoochumIcon
+	mini_gfx SmoochumMini
 	mini_gfx JynxMini
-	mini_gfx SnoruntIcon
-	mini_gfx GlalieIcon
-	mini_gfx FroslassIcon
+	mini_gfx SnoruntMini
+	mini_gfx GlalieMini
+	mini_gfx FroslassMini
 	mini_gfx SwinubMini
 	mini_gfx PiloswineMini
 	mini_gfx MamoswineMini
 	mini_gfx SneaselMini
 	mini_gfx WeavileMini
-	mini_gfx SneaselHIcon
-	mini_gfx SneaslerIcon
+	mini_gfx SneaselHMini
+	mini_gfx SneaslerMini
 	mini_gfx CrabrawlerIcon
 	mini_gfx CrabominableIcon
 	mini_gfx DondozoIcon
@@ -316,32 +316,32 @@ MiniIconPointers:
 	mini_gfx LampentIcon
 	mini_gfx ChandelureIcon
 	mini_gfx MimikyuIcon
-	mini_gfx DiglettAIcon
-	mini_gfx DugtrioAIcon
-	mini_gfx GeodudeAIcon
-	mini_gfx GravelerAIcon
-	mini_gfx GolemAIcon
-	mini_gfx VoltorbHIcon
-	mini_gfx ElectrodeHIcon
-	mini_gfx GrowlitheHIcon
-	mini_gfx ArcanineHIcon
-	mini_gfx ExeggcuteIcon
-	mini_gfx ExeggutorIcon
-	mini_gfx NidoranFIcon
-	mini_gfx NidorinaIcon
-	mini_gfx NidoqueenIcon
-	mini_gfx NidoranMIcon
-	mini_gfx NidorinoIcon
-	mini_gfx NidokingIcon
-	mini_gfx RioluIcon
-	mini_gfx LucarioIcon
-	mini_gfx AronIcon
-	mini_gfx LaironIcon
-	mini_gfx AggronIcon
+	mini_gfx DiglettAMini
+	mini_gfx DugtrioAMini
+	mini_gfx GeodudeAMini
+	mini_gfx GravelerAMini
+	mini_gfx GolemAMini
+	mini_gfx VoltorbHMini
+	mini_gfx ElectrodeHMini
+	mini_gfx GrowlitheHMini
+	mini_gfx ArcanineHMini
+	mini_gfx ExeggcuteMini
+	mini_gfx ExeggutorMini
+	mini_gfx NidoranFMini
+	mini_gfx NidorinaMini
+	mini_gfx NidoqueenMini
+	mini_gfx NidoranMMini
+	mini_gfx NidorinoMini
+	mini_gfx NidokingMini
+	mini_gfx RioluMini
+	mini_gfx LucarioMini
+	mini_gfx AronMini
+	mini_gfx LaironMini
+	mini_gfx AggronMini
 	mini_gfx AegislashIcon
 	mini_gfx MisdreavusMini
 	mini_gfx MismagiusMini
-	mini_gfx HappinyIcon
+	mini_gfx HappinyMini
 	mini_gfx ChanseyMini
 	mini_gfx BlisseyMini
 	mini_gfx RowletIcon
@@ -356,20 +356,20 @@ MiniIconPointers:
 	mini_gfx WhismurIcon
 	mini_gfx LoudredIcon
 	mini_gfx ExploudIcon
-	mini_gfx MunchlaxIcon
+	mini_gfx MunchlaxMini
 	mini_gfx SnorlaxMini
-	mini_gfx AxewIcon
-	mini_gfx FraxureIcon
-	mini_gfx HaxorusIcon
+	mini_gfx AxewMini
+	mini_gfx FraxureMini
+	mini_gfx HaxorusMini
 	mini_gfx DratiniMini
 	mini_gfx DragonairMini
 	mini_gfx DragoniteMini
 	mini_gfx LarvitarMini
 	mini_gfx PupitarMini
 	mini_gfx TyranitarMini
-	mini_gfx BagonIcon
-	mini_gfx ShelgonIcon
-	mini_gfx SalamenceIcon
+	mini_gfx BagonMini
+	mini_gfx ShelgonMini
+	mini_gfx SalamenceMini
 	mini_gfx BeldumIcon
 	mini_gfx MetangIcon
 	mini_gfx MetagrossIcon
@@ -437,7 +437,7 @@ MiniMaskPointers:
 	mini_gfx CyndaquilMiniMask
 	mini_gfx QuilavaMiniMask
 	mini_gfx TyphlosionMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx TyphlosionHMiniMask
 	mini_gfx TotodileMiniMask
 	mini_gfx CroconawMiniMask
 	mini_gfx FeraligatrMiniMask
@@ -447,15 +447,15 @@ MiniMaskPointers:
 	mini_gfx TogepiMiniMask
 	mini_gfx TogeticMiniMask
 	mini_gfx TogekissMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx PichuMiniMask
 	mini_gfx PikachuMiniMask
 	mini_gfx RaichuMiniMask
 	mini_gfx EeveeMiniMask
 	mini_gfx EspeonMiniMask
 	mini_gfx FlareonMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx GlaceonMiniMask
 	mini_gfx JolteonMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx LeafeonMiniMask
 	mini_gfx SylveonMiniMask
 	mini_gfx UmbreonMiniMask
 	mini_gfx VaporeonMiniMask
@@ -501,7 +501,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx AzurillMiniMask
 	mini_gfx MarillMiniMask
 	mini_gfx AzumarillMiniMask
 	mini_gfx PoliwagMiniMask
@@ -519,7 +519,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx TeddiursaMiniMask
 	mini_gfx UrsaringMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx UrsalunaMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
@@ -534,8 +534,8 @@ MiniMaskPointers:
 	mini_gfx SmeargleMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx SwabluMiniMask
+	mini_gfx AltariaMiniMask
 	mini_gfx YanmaMiniMask
 	mini_gfx YanmegaMiniMask
 	mini_gfx SurskitMiniMask
@@ -561,9 +561,9 @@ MiniMaskPointers:
 	mini_gfx MachampMiniMask
 	mini_gfx MakuhitaMiniMask
 	mini_gfx HariyamaMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx GibleMiniMask
+	mini_gfx GabiteMiniMask
+	mini_gfx GarchompMiniMask
 	mini_gfx TrapinchMiniMask
 	mini_gfx VibravaMiniMask
 	mini_gfx FlygonMiniMask
@@ -575,14 +575,14 @@ MiniMaskPointers:
 	mini_gfx DodrioMiniMask
 	mini_gfx PonytaMiniMask
 	mini_gfx RapidashMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx PonytaGMiniMask
+	mini_gfx RapidashGMiniMask
 	mini_gfx SlowpokeMiniMask
 	mini_gfx SlowbroMiniMask
 	mini_gfx SlowkingMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx SlowpokeGMiniMask
+	mini_gfx SlowbroGMiniMask
+	mini_gfx SlowkingGMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx TangelaMiniMask
@@ -592,20 +592,20 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx LarvestaMiniMask
+	mini_gfx VolcaronaMiniMask
 	mini_gfx ScytherMiniMask
 	mini_gfx ScizorMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx KleavorMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx MankeyMiniMask
 	mini_gfx PrimeapeMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx AnnihilapeMiniMask
+	mini_gfx FerroseedMiniMask
+	mini_gfx FerrothornMiniMask
 	mini_gfx HeracrossMiniMask
 	mini_gfx PinsirMiniMask
 	mini_gfx BlankMiniMask
@@ -625,8 +625,8 @@ MiniMaskPointers:
 	mini_gfx MrMimeMiniMask
 	mini_gfx VulpixMiniMask
 	mini_gfx NinetalesMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx VulpixAMiniMask
+	mini_gfx NinetalesAMiniMask
 	mini_gfx BulbasaurMiniMask
 	mini_gfx IvysaurMiniMask
 	mini_gfx VenusaurMiniMask
@@ -636,10 +636,10 @@ MiniMaskPointers:
 	mini_gfx WeezingMiniMask
 	mini_gfx GrimerMiniMask
 	mini_gfx MukMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx MagbyMiniMask
 	mini_gfx MagmarMiniMask
 	mini_gfx MagmortarMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx SableyeMiniMask
 	mini_gfx CharmanderMiniMask
 	mini_gfx CharmeleonMiniMask
 	mini_gfx CharizardMiniMask
@@ -654,12 +654,12 @@ MiniMaskPointers:
 	mini_gfx StaryuMiniMask
 	mini_gfx StarmieMiniMask
 	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx ElekidMiniMask
 	mini_gfx ElectabuzzMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx ElectivireMiniMask
+	mini_gfx DuskullMiniMask
+	mini_gfx DusclopsMiniMask
+	mini_gfx DusknoirMiniMask
 	mini_gfx MagnemiteMiniMask
 	mini_gfx MagnetonMiniMask
 	mini_gfx MagnezoneMiniMask
@@ -681,7 +681,7 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx CleffaMiniMask
 	mini_gfx ClefairyMiniMask
 	mini_gfx ClefableMiniMask
 	mini_gfx BlankMiniMask
@@ -694,8 +694,8 @@ MiniMaskPointers:
 	mini_gfx BlastoiseMiniMask
 	mini_gfx MurkrowMiniMask
 	mini_gfx HonchkrowMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx NatuMiniMask
+	mini_gfx XatuMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
@@ -708,18 +708,18 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx DelibirdMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx SmoochumMiniMask
 	mini_gfx JynxMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx SnoruntMiniMask
+	mini_gfx GlalieMiniMask
+	mini_gfx FroslassMiniMask
 	mini_gfx SwinubMiniMask
 	mini_gfx PiloswineMiniMask
 	mini_gfx MamoswineMiniMask
 	mini_gfx SneaselMiniMask
 	mini_gfx WeavileMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx SneaselHMiniMask
+	mini_gfx SneaslerMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
@@ -738,32 +738,32 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx DiglettAMiniMask
+	mini_gfx DugtrioAMiniMask
+	mini_gfx GeodudeAMiniMask
+	mini_gfx GravelerAMiniMask
+	mini_gfx GolemAMiniMask
+	mini_gfx VoltorbHMiniMask
+	mini_gfx ElectrodeHMiniMask
+	mini_gfx GrowlitheHMiniMask
+	mini_gfx ArcanineHMiniMask
+	mini_gfx ExeggcuteMiniMask
+	mini_gfx ExeggutorMiniMask
+	mini_gfx NidoranFMiniMask
+	mini_gfx NidorinaMiniMask
+	mini_gfx NidoqueenMiniMask
+	mini_gfx NidoranMMiniMask
+	mini_gfx NidorinoMiniMask
+	mini_gfx NidokingMiniMask
+	mini_gfx RioluMiniMask
+	mini_gfx LucarioMiniMask
+	mini_gfx AronMiniMask
+	mini_gfx LaironMiniMask
+	mini_gfx AggronMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx MisdreavusMiniMask
 	mini_gfx MismagiusMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx HappinyMiniMask
 	mini_gfx ChanseyMiniMask
 	mini_gfx BlisseyMiniMask
 	mini_gfx BlankMiniMask
@@ -778,20 +778,20 @@ MiniMaskPointers:
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx MunchlaxMiniMask
 	mini_gfx SnorlaxMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx AxewMiniMask
+	mini_gfx FraxureMiniMask
+	mini_gfx HaxorusMiniMask
 	mini_gfx DratiniMiniMask
 	mini_gfx DragonairMiniMask
 	mini_gfx DragoniteMiniMask
 	mini_gfx LarvitarMiniMask
 	mini_gfx PupitarMiniMask
 	mini_gfx TyranitarMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
-	mini_gfx BlankMiniMask
+	mini_gfx BagonMiniMask
+	mini_gfx ShelgonMiniMask
+	mini_gfx SalamenceMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
 	mini_gfx BlankMiniMask
