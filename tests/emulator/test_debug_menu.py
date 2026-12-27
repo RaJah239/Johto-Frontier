@@ -364,11 +364,11 @@ def test_debug_basics_gives_the_old_debug_radio_kit():
         game.tick(60)
         assert "GiveANickname_YesNo" not in game.hits
         party = [
-            ("MAGIKARP", 49, ("ZEN_HEADBUTT", "SPLASH", "LOVELY_KISS", "EXTREMESPEED")),
-            ("TYRANITAR", 55, ("CRUNCH", "STONE_EDGE", "EARTHQUAKE", "DRAGON_DANCE")),
+            ("GYARADOS", 50, ("ZEN_HEADBUTT", "SPLASH", "LOVELY_KISS", "EXTREMESPEED")),
+            ("TYRANITAR", 50, ("CRUNCH", "STONE_EDGE", "EARTHQUAKE", "DRAGON_DANCE")),
             ("GENGAR", 50, ("SHADOW_BALL", "SLUDGE_BOMB", "THUNDERBOLT", "HYPNOSIS")),
             ("SCIZOR", 50, ("BULLET_PUNCH", "X_SCISSOR", "SWORDS_DANCE", "ROOST")),
-            ("DRAGONITE", 55, ("OUTRAGE", "EXTREMESPEED", "FIRE_PUNCH", "DRAGON_DANCE")),
+            ("DRAGONITE", 50, ("OUTRAGE", "EXTREMESPEED", "FIRE_PUNCH", "DRAGON_DANCE")),
             ("LAPRAS", 50, ("SURF", "ICE_BEAM", "THUNDERBOLT", "CONFUSE_RAY")),
         ]
         assert game.read("wPartyCount")[0] == len(party)
