@@ -524,3 +524,80 @@ def test_area_level_bonus_and_combined_scaling(game):
         assert regs["A"] == 54
     finally:
         game.gb.memory[bank, addr] = old
+
+
+def move_index(name):
+    idx = 0
+    for line in (ROOT / "constants/move_constants.asm").read_text(encoding="utf-8").splitlines():
+        s = line.split(";")[0].strip()
+        if s.startswith("const_def"):
+            parts = s.split()
+            idx = int(parts[1]) if len(parts) > 1 else 0
+        elif s.startswith("const "):
+            if s.split()[1] == name:
+                return idx
+            idx += 1
+    raise KeyError(name)
+
+
+def test_trainer_limit_status_moves(game):
+    """TrainerLimitStatusMoves keeps at most 1 status move, replacing older ones with earlier attacks."""
+    cyndaquil = species_index("CYNDAQUIL")
+    tackle = move_index("TACKLE")
+    ember = move_index("EMBER")
+    smokescreen = move_index("SMOKESCREEN")
+    quick_attack = move_index("QUICK_ATTACK")
+    defense_curl = move_index("DEFENSE_CURL")
+
+    # Cyndaquil Lv 16 learnset: Tackle(1), Leer(1), Ember(6), Smokescreen(10), Quick Attack(13), Defense Curl(16)
+    # FillMoves yields [Ember, Smokescreen, Quick Attack, Defense Curl] (2 status moves).
+    # TrainerLimitStatusMoves replaces older status move (Smokescreen) with Tackle, keeping Defense Curl.
+    _, moves_addr = game.symbol("wOTPartyMon1Moves")
+    regs = game.call(
+        "TrainerLimitStatusMoves",
+        D=moves_addr >> 8,
+        E=moves_addr & 0xFF,
+        writes={
+            "wCurPartySpecies": [cyndaquil],
+            "wCurPartyLevel": bytes([16]),
+            "wOTPartyMon1Moves": [ember, smokescreen, quick_attack, defense_curl],
+        },
+        reads=[("wOTPartyMon1Moves", 4)],
+    )
+    assert regs["wOTPartyMon1Moves"] == [ember, tackle, quick_attack, defense_curl]
+
+    # Fast path: 1 status move is left untouched
+    regs2 = game.call(
+        "TrainerLimitStatusMoves",
+        D=moves_addr >> 8,
+        E=moves_addr & 0xFF,
+        writes={
+            "wCurPartySpecies": [cyndaquil],
+            "wCurPartyLevel": bytes([16]),
+            "wOTPartyMon1Moves": [ember, tackle, quick_attack, smokescreen],
+        },
+        reads=[("wOTPartyMon1Moves", 4)],
+    )
+    assert regs2["wOTPartyMon1Moves"] == [ember, tackle, quick_attack, smokescreen]
+
+    # Custom TRAINERTYPE_MOVES boss (Falkner1 Skarmory: Stealth Rock, Iron Bash, Toxic, Roost) is untouched
+    cids = class_ids()
+    stealth_rock = move_index("STEALTH_ROCK")
+    iron_bash = move_index("IRON_BASH")
+    toxic = move_index("TOXIC")
+    roost = move_index("ROOST")
+    regs_boss = game.call(
+        "ReadTrainerParty",
+        limit=60,
+        writes={
+            "wOtherTrainerClass": bytes([cids["FALKNER"]]),
+            "wOtherTrainerID": b"\x01",
+            "wInBattleTowerBattle": b"\0",
+            "wLinkMode": b"\0",
+            "wJohtoBadges": b"\x00",
+            "wPartyCount": b"\x01",
+            "wPartyMon1Level": bytes([20]),
+        },
+        reads=[("wOTPartyMon1Moves", 4)],
+    )
+    assert regs_boss["wOTPartyMon1Moves"] == [stealth_rock, iron_bash, toxic, roost]

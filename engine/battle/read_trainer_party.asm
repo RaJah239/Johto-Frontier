@@ -657,7 +657,7 @@ ReadTrainerPartyPieces:
 ; moves?
 	ld a, [wOtherTrainerType]
 	bit TRAINERTYPE_MOVES_F, a
-	jr z, .no_moves
+	jr z, .limit_status_moves
 
 ; If a scaled mon auto-evolved, keep the evolved species' level-up moves
 ; populated by FillMoves and skip the listed moves.
@@ -667,8 +667,18 @@ ReadTrainerPartyPieces:
 	ld a, NUM_MOVES * 2
 	add l
 	ld l, a
-	jr nc, .no_moves
+	jr nc, .limit_status_moves
 	inc h
+.limit_status_moves
+	push hl
+	ld a, [wOTPartyCount]
+	dec a
+	ld hl, wOTPartyMon1Moves
+	call GetPartyLocation
+	ld d, h
+	ld e, l
+	newfarcall TrainerLimitStatusMoves
+	pop hl
 	jr .no_moves
 
 .load_moves
