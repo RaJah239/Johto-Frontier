@@ -1,7 +1,7 @@
 ; Debug ROM only. The start menu's Debug entry (engine/menus/start_menu.asm) runs
 ; DebugMenuScript; B in it reopens the start menu. Freebies and Unlock Flags
 ; open submenus; B in one goes back to the Debug menu, and each pick in one comes
-; back to it. Give #mon and Give Item
+; back to it. Give #mon, Give Egg (a species row only) and Give Item
 ; edit the gift in a full-screen box (DebugGive_Edit): up/down choose a row,
 ; left/right change it by 1 (by 10 with SELECT held; past either end it wraps),
 ; A gives, B backs out. Give Score edits 7 score digits and adds them to wScore.
@@ -191,8 +191,9 @@ DebugMenuScript::
 	verticalmenu
 	closewindow
 	ifequal 1, .GiveMon
-	ifequal 2, .GiveItem
-	ifequal 3, .GiveScore
+	ifequal 2, .GiveEgg
+	ifequal 3, .GiveItem
+	ifequal 4, .GiveScore
 	sjump .menu
 
 .FreebiesMenuHeader:
@@ -203,8 +204,9 @@ DebugMenuScript::
 
 .FreebiesMenuData:
 	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
-	db 3 ; items
+	db 4 ; items
 	db "Give #mon@"
+	db "Give Egg@"
 	db "Give Item@"
 	db "Give Score@"
 
@@ -214,6 +216,19 @@ DebugMenuScript::
 	ifequal 2, .PartyFull
 	writethistext
 		text "Gave @"
+		text_ram wStringBuffer3
+		text "!"
+		done
+	waitbutton
+	sjump .Freebies
+
+.GiveEgg
+	special DebugGiveEgg
+	iffalse .Freebies
+	ifequal 2, .PartyFull
+	writethistext
+		text "Gave an Egg of"
+		line "@"
 		text_ram wStringBuffer3
 		text "!"
 		done
@@ -818,6 +833,33 @@ DebugGiveItem::
 	ld [wNamedObjectIndex], a
 	call GetItemName
 	jr DebugGive_Given
+
+DebugGiveEgg::
+; wScriptVar = 0 if backed out, 1 if given (wStringBuffer3 = its species' name),
+; 2 if the party is full. Any species: GiveEgg gives its Egg at EGG_LEVEL.
+	ld hl, wDebugGiveSpecies
+	xor a
+	ld [hli], a ; species index 1, big-endian
+	inc a
+	ld [hl], a
+	ld hl, DebugGiveMonRows ; only its first row, the species
+	ld b, 1
+	call DebugGive_Edit
+	jr c, DebugGive_BackedOut
+	ld a, [wPartyCount]
+	cp PARTY_LENGTH
+	jr nc, DebugGive_NoRoom
+	call DebugGive_SpeciesID
+	ld [wCurPartySpecies], a
+	ld a, EGG_LEVEL
+	ld [wCurPartyLevel], a
+	xor a ; PARTYMON
+	ld [wMonType], a
+	farcall GiveEgg
+	call DebugGive_SpeciesID
+	ld [wNamedObjectIndex], a
+	call GetPokemonName
+	jmp DebugGive_Given
 
 DebugGiveMonRows:
 	debug_row .Species, wDebugGiveSpecies,   1,       NUM_POKEMON, DEBUGROW_SPECIES

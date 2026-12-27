@@ -59,6 +59,7 @@ def open_debug_menu(game):
 
 
 MENU_FREEBIES, MENU_UNLOCK_FLAGS, MENU_VIEW_ANIMATIONS = 1, 5, 7  # rows below Debug Basics
+FREEBIES_GIVE_EGG, FREEBIES_GIVE_ITEM, FREEBIES_GIVE_SCORE = 1, 2, 3  # rows below Give #mon
 
 
 def pick(game, downs, frames=60):
@@ -239,11 +240,56 @@ def test_give_mon_without_moves_keeps_its_learnset_and_b_gives_nothing():
         assert game.read("wScriptVar")[0] == 0
 
 
+EGG = 0xFE  # the party species list's Egg marker
+
+
+@needs_debug_rom
+def test_give_egg_of_any_species_and_b_gives_nothing():
+    num_pokemon = len(SPECIES)
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        open_editor(game, FREEBIES_GIVE_EGG)
+        assert game.read("wDebugGiveNumRows")[0] == 1
+        step(game, "left")                     # 1 wraps to the last species
+        assert game.read("wDebugGiveSpecies", 2) == num_pokemon.to_bytes(2, "big")
+        step(game, "right", 3)                 # wraps to 1, then 3
+        assert game.read("wDebugGiveSpecies", 2) == b"\x00\x03"
+        game.press("a", 2, 60)  # give
+        assert game.read("wScriptVar")[0] == 1
+        assert game.read("wPartyCount")[0] == 1
+        assert game.read("wPartySpecies", 2) == bytes((EGG, 0xFF))
+        assert party_mon(game, 0, "Species") == [3]
+        assert party_mon(game, 0, "Level")[0] == 1  # EGG_LEVEL
+        assert party_mon(game, 0, "HP", 2) == b"\x00\x00"
+        assert party_mon(game, 0, "Moves")[0] != 0
+
+        game.press("a", 2, 60)  # the text: back to Freebies, cursor on Give #mon
+        game.hits.discard("DebugGive_Draw")
+        game.press("down", 2, 12)
+        game.press("a", 2, 0)   # Give Egg again
+        game.until(lambda: "DebugGive_Draw" in game.hits, limit=300)
+        game.tick(20)
+        game.press("b", 2, 60)
+        assert game.read("wPartyCount")[0] == 1
+        assert game.read("wScriptVar")[0] == 0
+
+
+@needs_debug_rom
+def test_give_egg_with_a_full_party_gives_nothing():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        game.write("wPartyCount", bytes((6,)))  # checked before any party data
+        open_editor(game, FREEBIES_GIVE_EGG)
+        game.press("a", 2, 60)
+        assert game.read("wScriptVar")[0] == 2
+        assert game.read("wPartyCount")[0] == 6
+
+
 @needs_debug_rom
 def test_give_item_with_quantity():
     with Game(DEBUG_ROM) as game:
         new_debug_game(game)
-        open_editor(game, 1)  # Give Item
+        open_editor(game, FREEBIES_GIVE_ITEM)
         assert game.read("wDebugGiveNumRows")[0] == 2
         step(game, "right")                # item 2
         step(game, "down")
@@ -264,7 +310,7 @@ def test_give_item_with_quantity():
 def test_quantity_wraps_and_clamps():
     with Game(DEBUG_ROM) as game:
         new_debug_game(game)
-        open_editor(game, 1)
+        open_editor(game, FREEBIES_GIVE_ITEM)
         step(game, "down")
         step(game, "left")                 # 1 wraps to 99
         assert game.read("wDebugGiveQuantity")[0] == 99
@@ -295,8 +341,8 @@ def test_give_score_adds_points_and_clamps():
         assert read_score(game) == 0
         assert key_items(game) == []
 
-        # Open Freebies -> Give Score (row 2 below Give #mon)
-        open_editor(game, 2, draw_hook="DebugGiveScore_Draw")
+        # Open Freebies -> Give Score
+        open_editor(game, FREEBIES_GIVE_SCORE, draw_hook="DebugGiveScore_Draw")
         assert game.read("wDebugGiveCursor")[0] == 6  # starts on ones digit
         step(game, "up", times=5)          # ones = 5
         step(game, "left", times=3)        # thousands digit (index 3)
