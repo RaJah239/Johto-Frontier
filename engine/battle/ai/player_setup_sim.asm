@@ -40,6 +40,7 @@ MSim_RunVsSetup:
 	ld [wMSimPlayerHP], a
 	ld a, [wBattleMonHP + 1]
 	ld [wMSimPlayerHP + 1], a
+	call MSim_NoOwnCost ; (and nothing paid)
 	ld a, MSIM_PLAYER_WINS
 	and a
 	ret

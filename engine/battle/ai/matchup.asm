@@ -1259,28 +1259,46 @@ MSim_NearWin:
 	ret
 
 MSim_PlayerDealtShare:
-; a = the share of the player's max HP the last run took off (0-255).
-	ld a, [wMSimPlayerHP + 1]
-	ld c, a
+; a = the share of the player's max HP the last run took off (0-255): none if
+; it ends with more than it started with (it healed), and not counting the
+; costs it paid itself (wMSimPlayerOwnCost).
+	call MSim_PlayerHPNoCost
 	ld a, [wBattleMonHP + 1]
 	sub c
 	ld c, a
-	ld a, [wMSimPlayerHP]
-	ld b, a
 	ld a, [wBattleMonHP]
 	sbc b
 	ld b, a
 	jr nc, MSim_PlayerShare
-	ld bc, 0 ; (it healed: none)
+	ld bc, 0
 	jr MSim_PlayerShare
 
 MSim_PlayerLeftShare:
-; a = the share of its max HP the player's mon has left after the last run.
-	ld a, [wMSimPlayerHP]
-	ld b, a
+; a = the share of its max HP the player's mon has left after the last run,
+; with the costs it paid itself (wMSimPlayerOwnCost) given back.
+	call MSim_PlayerHPNoCost
+	jr MSim_PlayerShare
+
+MSim_PlayerHPNoCost:
+; bc = wMSimPlayerHP + wMSimPlayerOwnCost, at most its max HP.
 	ld a, [wMSimPlayerHP + 1]
+	ld hl, wMSimPlayerOwnCost + 1
+	add [hl]
 	ld c, a
-	; fallthrough
+	ld a, [wMSimPlayerHP]
+	dec hl
+	adc [hl]
+	ld b, a
+	ld a, [wBattleMonMaxHP + 1]
+	sub c
+	ld a, [wBattleMonMaxHP]
+	sbc b
+	ret nc
+	ld a, [wBattleMonMaxHP]
+	ld b, a
+	ld a, [wBattleMonMaxHP + 1]
+	ld c, a
+	ret
 
 MSim_PlayerShare:
 	ld a, [wBattleMonMaxHP]
@@ -1336,17 +1354,20 @@ MSim_SubtractEnemyHP:
 MSim_SubtractPlayerHP:
 ; wMSimPlayerHP -= bc; carry (and 0) if that leaves nothing.
 	ld hl, wMSimPlayerHP
-	; fallthrough
+	jr MSim_SubtractHP
 
 MSim_SubtractCost:
-; MSim_SubtractHP for a cost a side pays itself (Life Orb, recoil): the
-; enemy's (hl = wMSimEnemyHP) adds up in wMSimEnemyOwnCost, which the switch-in
-; picker doesn't count as damage taken (MSim_CandidateTakenShare).
+; MSim_SubtractHP for a cost a side pays itself (Life Orb, recoil): it adds up
+; in wMSimEnemyOwnCost (hl = wMSimEnemyHP) or wMSimPlayerOwnCost, which the
+; picks don't count as damage done (MSim_CandidateTakenShare,
+; MSim_PlayerDealtShare, MSim_PlayerLeftShare).
+	push hl
 	ld a, l
 	cp LOW(wMSimEnemyHP)
-	jr nz, MSim_SubtractHP
-	push hl
 	ld hl, wMSimEnemyOwnCost + 1
+	jr z, .add
+	ld hl, wMSimPlayerOwnCost + 1
+.add
 	ld a, [hl]
 	add c
 	ld [hld], a
@@ -1394,7 +1415,7 @@ MSim_SetActiveHP:
 	ld [wMSimPlayerHP], a
 	ld a, [wBattleMonHP + 1]
 	ld [wMSimPlayerHP + 1], a
-	ret
+	jmp MSim_NoOwnCost
 
 MSim_LoadCandidate:
 ; b = OT party index. Load that mon into the wEnemyMon battle struct (and
@@ -5742,6 +5763,8 @@ MSim_NoOwnCost:
 	xor a
 	ld [wMSimEnemyOwnCost], a
 	ld [wMSimEnemyOwnCost + 1], a
+	ld [wMSimPlayerOwnCost], a
+	ld [wMSimPlayerOwnCost + 1], a
 	ret
 
 MSim_RunHealBoost:
@@ -5936,7 +5959,7 @@ MSim_BoostCheckpoint:
 ; a = 0: keep the state of the run after a plan's last boost, for the plan with
 ; one more; else go back to it. (Not the plan's own variables:
 ; wMSimBoostsPlanned .. wMSimBoostPlayerLeft.)
-	assert wMSimBoostsPlanned - wMSimEnemyHP + wMSimPlayerBoostPtr - wMSimEnemyGWDmg + wMSimLuckNext + 1 - wMSimPStatusThis + 1 + 2 == wMSimSavedCheckpointEnd - wMSimSavedCheckpoint
+	assert wMSimBoostsPlanned - wMSimEnemyHP + wMSimPlayerBoostPtr - wMSimEnemyGWDmg + wMSimLuckNext + 1 - wMSimPStatusThis + 1 + 4 == wMSimSavedCheckpointEnd - wMSimSavedCheckpoint
 	ld de, wMSimSavedCheckpoint
 	ld hl, wMSimEnemyHP
 	ld c, wMSimBoostsPlanned - wMSimEnemyHP
@@ -5950,8 +5973,9 @@ MSim_BoostCheckpoint:
 	ld hl, wMSimPlayerBoostTurns
 	ld c, 1
 	call .copy
+	assert wMSimPlayerOwnCost == wMSimEnemyOwnCost + 2
 	ld hl, wMSimEnemyOwnCost
-	ld c, 2
+	ld c, 4
 	; fallthrough
 
 .copy

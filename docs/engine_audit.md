@@ -93,6 +93,14 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       battles the old ranking loses and loses 7 (2400 battles), so it's kept; it wins back 3 of F79's 14. Self-play
       then got 24 more sets (40) and a `smart` player (sure KOs, safe heals / set-up / status, best matchup): the AI
       wins 69.4% vs greedy, 57.8% vs smart (`400 31 6`, F91), 58.9% vs smart with F92. Step 5 done.
+      Two more rounds (2026-12-26, the user's last self-play tuning): (1) the battles the 2026-12-25 build wins and
+      HEAD loses (`400 31 6`: 30 old-only, 17 HEAD-only) traced to F79 (150.1, 201.1: the player's own Life Orb cost
+      counted as the AI's damage), F92's own trade-off (214.0, left) and noise (270.0); F93 (a share that wrapped
+      round) and F94 (F92's mirror for the player's costs) kept: +30 net over 3200 paired battles vs HEAD; vs smart
+      59.1% (`400 31 6`), vs greedy 70.8%. (2) Average damage rolls (236/255 for the player's hits, or for both sides,
+      behind an `AI_ROLLS` build switch; off played as HEAD, fingerprint 0 differ): 1600 paired battles each vs HEAD,
+      player side only net -7 (smart 465, greedy 555), both sides net -22 (464, 541): dropped, not committed. Tuning by
+      self-play stops here.
 
 Full suite (the AI plan's end, 2026-12-26, at cd98621331; two halves, 29 and 21 min): 4627 passed, 5 failed. Two were
 `test_battle_menu_thinking.py`'s "odd damage" list screens: F84 (Super Fang played out when it lands) cut that

@@ -1255,6 +1255,7 @@ def test_menu_leftovers_never_change_the_ais_choice(lab, fight):
 # (what, the player's team, the enemy's, the field, the moves that are right)
 RAIN = {"wBattleWeather": battle_const("WEATHER_RAIN"), "wWeatherCount": 4}
 STRONG = dict(evs=dict(Attack=252))
+SELFPLAY_FAST = {"Speed": 252, "Attack": 252, "SpclAtk": 252}  # (tools/selfplay_ai.py FAST)
 CHOICE_LOCKED = {"wEnemySubStatus5": bit("SUBSTATUS_ENCORED"), "wCurEnemyMove": "TACKLE", "wLastEnemyMove": "TACKLE"}
 SCENARIOS = [
     ("priority finishes a faster mon", [mon("JOLTEON", "THUNDERBOLT", hp=0.08)],
@@ -1321,6 +1322,13 @@ SCENARIOS = [
      [mon("ALAKAZAM", "PSYCHIC_M", "DRAIN_PUNCH", hp=0.4)], {}, "DRAIN_PUNCH"),
     ("the stronger move first in Trick Room", [mon("JOLTEON", "THUNDERBOLT", hp=0.25)], [mon("SNORLAX", "QUICK_ATTACK", "BODY_SLAM", "EARTHQUAKE")],
      {"wTrickRoomCount": 255}, "EARTHQUAKE"),
+    # (self-play 150.1, F94) staying in costs the Zapdos and leaves the Espeon at a fifth of its HP, but only after its
+    # own Life Orb cost: that isn't damage the Zapdos did, so it loses badly and the Houndoom comes in on the Psychic
+    ("switch to an immune winner when staying loses badly", [mon("ESPEON", "PSYCHIC_M", "SHADOW_BALL", "CALM_MIND", "RECOVER",
+                                                                 item="LIFE_ORB", evs=SELFPLAY_FAST)],
+     [mon("ZAPDOS", "THUNDERBOLT", "HURRICANE", "ROOST", "HEAT_WAVE", item="LEFTOVERS", evs=SELFPLAY_FAST, hp=129 / 165),
+      mon("HOUNDOOM", "FLAMETHROWER", "DARK_PULSE", "NASTY_PLOT", "SLUDGE_BOMB", item="LIFE_ORB", evs=SELFPLAY_FAST)],
+     {}, "switch HOUNDOOM"),
 ]
 
 
@@ -1699,6 +1707,21 @@ def test_switch_in_ranking_counts_only_the_damage_the_foe_deals(lab, winner):
     lab.run("AI_MatchupPick", limit=60000)
     assert lab.game.gb.register_file.B == 1  # the first KO, untouched
     assert lab.word("wMSimEnemyOwnCost") == 0  # (reset for the next run)
+
+
+@pytest.mark.parametrize("player", [
+    Mon("ALAKAZAM", "PSYCHIC_M", item="LIFE_ORB"),  # it pays 1/10 for its KO
+    Mon("TAUROS", "DOUBLE_EDGE"),  # Double-Edge's recoil, the same
+    Mon("ALAKAZAM", "PSYCHIC_M"),  # (nothing to pay)
+])
+def test_a_mon_knocked_out_before_it_moves_deals_nothing(lab, player):
+    """F94 (self-play 201.1), the mirror of F92: what the player's mon pays itself for its hit (Life Orb, recoil) isn't
+    damage the AI's mon did. A candidate knocked out before it moves takes 0 off the player's mon, so it isn't the
+    "most damage" pick (wMSimBestDealt), however the player's mon got there."""
+    lab.setup([player], [PLAIN, Mon("MACHAMP", "CLOSE_COMBAT", level=20)])
+    lab.run("AI_MatchupPick", limit=60000)
+    assert lab.game.read_raw("wMSimBestDealt", 1)[0] == 0
+    assert lab.game.read_raw("wMSimDealtIndex", 1)[0] == 0xFF
 
 
 def test_a_player_mon_that_ends_above_its_start_hp_took_nothing(lab):

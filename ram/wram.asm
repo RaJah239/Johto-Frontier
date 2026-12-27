@@ -3715,6 +3715,7 @@ wAITeleportPlan:: db ; AI_TELEPORT_PLAN_*: this turn's switch decision
 SECTION "AI Own Cost", WRAM0
 
 wMSimEnemyOwnCost:: dw ; HP the enemy's mon paid itself in a run: Life Orb, recoil (MSim_SubtractCost)
+wMSimPlayerOwnCost:: dw ; the same for the player's mon
 
 SECTION "AI Switch Count", WRAM0
 
@@ -3772,7 +3773,7 @@ wMSimSavedCheckpoint::
 	ds 35 ; wMSimEnemyGWDmg .. wMSimFieldTurns
 	ds 4 ; wMSimPStatusThis .. wMSimLuckNext
 	ds 1 ; wMSimPlayerBoostTurns
-	ds 2 ; wMSimEnemyOwnCost
+	ds 4 ; wMSimEnemyOwnCost, wMSimPlayerOwnCost
 wMSimSavedCheckpointEnd::
 
 
