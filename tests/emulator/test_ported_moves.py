@@ -113,14 +113,15 @@ def test_belly_drum_pays_half_for_max_attack(town_state, start, works):
         assert game.read("wPlayerAtkLevel")[0] == (13 if works else BASE_STAT_LEVEL)
 
 
-def test_superpower_lowers_its_users_attack_and_defense(town_state):
+def test_superpower_lowers_its_users_defense_and_speed(town_state):
     with Game() as game:
         begin(game, town_state, moves=("SUPERPOWER",))
         foe = hp(game, "wEnemyMonHP")
         take_turn(game)
         assert hp(game, "wEnemyMonHP") < foe
-        assert game.read("wPlayerAtkLevel")[0] == BASE_STAT_LEVEL - 1
         assert game.read("wPlayerDefLevel")[0] == BASE_STAT_LEVEL - 1
+        assert game.read("wPlayerSpdLevel")[0] == BASE_STAT_LEVEL - 1
+        assert game.read("wPlayerAtkLevel")[0] == BASE_STAT_LEVEL
 
 @pytest.mark.parametrize("move", moves_with_effect("EFFECT_SELF_SPATK_DN_2_HIT"))
 def test_self_sp_atk_drop_hits_sharply_lower_their_user(town_state, move):

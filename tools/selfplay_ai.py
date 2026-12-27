@@ -301,7 +301,7 @@ class Smart:
 RECOIL = {"FLARE_BLITZ": 1 / 3, "DOUBLE_EDGE": 1 / 3, "WILD_CHARGE": 1 / 4}
 BOOSTS = {"SWORDS_DANCE": {0: 2}, "DRAGON_DANCE": {0: 1, 2: 1}, "CURSE": {0: 1, 1: 1, 2: -1}, "BULK_UP": {0: 1, 1: 1},
           "CALM_MIND": {3: 1, 4: 1}, "NASTY_PLOT": {3: 2}}  # stat index: stages
-DROPS = {"CLOSE_COMBAT": {1: -1, 4: -1}}  # on the user
+DROPS = {"CLOSE_COMBAT": {1: -1, 4: -1}, "SUPERPOWER": {1: -1, 2: -1}}  # on the user
 SLP, PSN, BRN, PAR = 0x07, 0x08, 0x10, 0x40
 
 

@@ -1147,7 +1147,7 @@ BellyDrumDescription:
 
 SuperpowerDescription:
 	db   "Lowers the user's"
-	line "Attack & Defense.@"
+	line "Defense & Speed.@"
 
 LeafStormDescription:
 DracoMeteorDescription:
