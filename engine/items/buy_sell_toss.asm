@@ -36,7 +36,7 @@ CalculateMaximumQuantity:
 	ret
 
 CalculateMaximumBPQuantity:
-; Limit [wItemQuantity] so that price * [wItemQuantity] <= wScore (1..99).
+; Limit [wItemQuantity] so that price * [wItemQuantity] <= wBattlePoints (1..99).
 ; Uses a binary search in 7 steps (same as CalculateMaximumQuantity, without bulk discount).
 	ld b, 0
 	ld c, MAX_ITEM_STACK + 1

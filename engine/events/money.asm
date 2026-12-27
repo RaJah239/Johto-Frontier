@@ -199,14 +199,14 @@ CheckCoins::
 	jmp CompareFunds
 
 GiveBP::
-; Add 3-byte big-endian amount at bc to 3-byte little-endian wScore.
+; Add 3-byte big-endian amount at bc to 3-byte little-endian wBattlePoints.
 ; Clamped at MAX_BP (9,999,999). Sets carry if clamped.
 	push bc
 	ld h, b
 	ld l, c
 	inc hl
 	inc hl ; hl -> amount low byte
-	ld de, wScore ; de -> wScore low byte
+	ld de, wBattlePoints ; de -> wBattlePoints low byte
 	ld a, [de]
 	add [hl]
 	ld [de], a
@@ -229,7 +229,7 @@ GiveBP::
 	jr z, .not_maxed
 	jr c, .not_maxed
 .clamp
-	ld hl, wScore
+	ld hl, wBattlePoints
 	ld a, LOW(MAX_BP)
 	ld [hli], a
 	ld a, HIGH(MAX_BP)
@@ -246,13 +246,13 @@ MaxBP:
 	dt MAX_BP
 
 TakeBP::
-; Subtract 3-byte big-endian amount at bc from 3-byte little-endian wScore.
+; Subtract 3-byte big-endian amount at bc from 3-byte little-endian wBattlePoints.
 ; Floors at 0 and sets carry on underflow.
 	ld h, b
 	ld l, c
 	inc hl
 	inc hl ; hl -> amount low byte
-	ld de, wScore ; de -> wScore low byte
+	ld de, wBattlePoints ; de -> wBattlePoints low byte
 	ld a, [de]
 	sub [hl]
 	ld [de], a
@@ -269,7 +269,7 @@ TakeBP::
 	jr nc, .okay
 	; leave with 0 BP
 	xor a
-	ld hl, wScore
+	ld hl, wBattlePoints
 	ld [hli], a
 	ld [hli], a
 	ld [hl], a
@@ -281,15 +281,15 @@ TakeBP::
 	ret
 
 CompareBP::
-; Compare 3-byte little-endian wScore with 3-byte big-endian amount at bc.
-; Returns c/nz if wScore < [bc], nc/z if equal, nc/nz if wScore > [bc].
+; Compare 3-byte little-endian wBattlePoints with 3-byte big-endian amount at bc.
+; Returns c/nz if wBattlePoints < [bc], nc/z if equal, nc/nz if wBattlePoints > [bc].
 ; Preserves bc, de, hl.
 	push hl
 	push de
 	push bc
 	ld h, b
 	ld l, c ; hl -> amount high byte
-	ld de, wScore + 2 ; de -> wScore high byte
+	ld de, wBattlePoints + 2 ; de -> wBattlePoints high byte
 	ld a, [de]
 	cp [hl]
 	jr nz, .done

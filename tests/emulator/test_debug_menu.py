@@ -428,7 +428,7 @@ def test_quantity_wraps_and_clamps():
 
 
 def read_score(game):
-    return int.from_bytes(game.read("wScore", 3), "little")
+    return int.from_bytes(game.read("wBattlePoints", 3), "little")
 
 
 def key_items(game):

@@ -4,7 +4,7 @@
 ; back to it. Give #mon, Give Egg (a species row only) and Give Item
 ; edit the gift in a full-screen box (DebugGive_Edit): up/down choose a row,
 ; left/right change it by 1 (by 10 with SELECT held; past either end it wraps),
-; A gives, B backs out. Give Battle Pts edits 7 score digits and adds them to wScore.
+; A gives, B backs out. Give Battle Pts edits 7 score digits and adds them to wBattlePoints.
 
 DebugMenuScript::
 .menu
@@ -1335,7 +1335,7 @@ DebugGive_Draw:
 .None: db "------@"
 
 DebugGiveScore::
-; Edit 7 score digits; A adds them to wScore (clamped at 9,999,999) and
+; Edit 7 score digits; A adds them to wBattlePoints (clamped at 9,999,999) and
 ; stays on the screen. B exits.
 	ld hl, wDebugGiveScoreDigits
 	xor a
@@ -1436,8 +1436,8 @@ DebugGiveScore::
 .give
 	call PlayClickSFX
 	call DebugScore_DigitsTo24Bit
-	; wScore += wDebugGiveScoreValue, clamped at 9,999,999 ($98967F)
-	ld hl, wScore
+	; wBattlePoints += wDebugGiveScoreValue, clamped at 9,999,999 ($98967F)
+	ld hl, wBattlePoints
 	ld de, wDebugGiveScoreValue
 	ld a, [de]
 	add [hl]
@@ -1464,7 +1464,7 @@ DebugGiveScore::
 	cp $7f
 	jr c, .redraw_after_give
 .clamp
-	ld hl, wScore
+	ld hl, wBattlePoints
 	ld a, $7f
 	ld [hli], a
 	ld a, $96
@@ -1485,11 +1485,11 @@ DebugGiveScore_Draw:
 	hlcoord 2, 3
 	ld de, .Current
 	call PlaceString
-	ld a, [wScore + 2]
+	ld a, [wBattlePoints + 2]
 	ldh [hMoneyTemp + 0], a
-	ld a, [wScore + 1]
+	ld a, [wBattlePoints + 1]
 	ldh [hMoneyTemp + 1], a
-	ld a, [wScore + 0]
+	ld a, [wBattlePoints + 0]
 	ldh [hMoneyTemp + 2], a
 	ld de, hMoneyTemp
 	hlcoord 4, 4

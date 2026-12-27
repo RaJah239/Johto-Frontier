@@ -1,4 +1,4 @@
-"""Tests for the Battle Points (wScore) currency system:
+"""Tests for the Battle Points (wBattlePoints) currency system:
 - GiveBP / TakeBP / CompareBP (engine/events/money.asm)
 - Script_givebp / Script_takebp / Script_checkbp (engine/overworld/scripting.asm)
 - PlaceBPTopRight (engine/menus/menu_2.asm)
@@ -59,12 +59,12 @@ def test_give_bp(booted, start, amount, want, want_carry):
             B=amt_addr >> 8,
             C=amt_addr & 0xFF,
             writes={
-                "wScore": start.to_bytes(3, "little"),
+                "wBattlePoints": start.to_bytes(3, "little"),
                 "hMoneyTemp": amount.to_bytes(3, "big"),
             },
-            reads=[("wScore", 3)],
+            reads=[("wBattlePoints", 3)],
         )
-    assert int.from_bytes(regs["wScore"], "little") == want
+    assert int.from_bytes(regs["wBattlePoints"], "little") == want
     assert regs["carry"] == want_carry
 
 
@@ -86,12 +86,12 @@ def test_take_bp(booted, start, amount, want, want_carry):
             B=amt_addr >> 8,
             C=amt_addr & 0xFF,
             writes={
-                "wScore": start.to_bytes(3, "little"),
+                "wBattlePoints": start.to_bytes(3, "little"),
                 "hMoneyTemp": amount.to_bytes(3, "big"),
             },
-            reads=[("wScore", 3)],
+            reads=[("wBattlePoints", 3)],
         )
-    assert int.from_bytes(regs["wScore"], "little") == want
+    assert int.from_bytes(regs["wBattlePoints"], "little") == want
     assert regs["carry"] == want_carry
 
 
@@ -114,7 +114,7 @@ def test_compare_bp(booted, score, amount, want_c, want_z):
             B=amt_addr >> 8,
             C=amt_addr & 0xFF,
             writes={
-                "wScore": score.to_bytes(3, "little"),
+                "wBattlePoints": score.to_bytes(3, "little"),
                 "hMoneyTemp": amount.to_bytes(3, "big"),
             },
         )
@@ -132,20 +132,20 @@ def test_bp_script_commands(booted):
         regs = game.call(
             "Script_givebp",
             writes={
-                "wScore": (100).to_bytes(3, "little"),
+                "wBattlePoints": (100).to_bytes(3, "little"),
                 "wScriptPos": pos,
                 "wStringBuffer1": (1250).to_bytes(3, "big"),
             },
-            reads=[("wScore", 3)],
+            reads=[("wBattlePoints", 3)],
         )
-        assert int.from_bytes(regs["wScore"], "little") == 1350
+        assert int.from_bytes(regs["wBattlePoints"], "little") == 1350
 
         # checkbp: HAVE_MORE, HAVE_AMOUNT, HAVE_LESS
         for target, expected in [(1000, HAVE_MORE), (1350, HAVE_AMOUNT), (1351, HAVE_LESS)]:
             regs = game.call(
                 "Script_checkbp",
                 writes={
-                    "wScore": (1350).to_bytes(3, "little"),
+                    "wBattlePoints": (1350).to_bytes(3, "little"),
                     "wScriptPos": pos,
                     "wStringBuffer1": target.to_bytes(3, "big"),
                 },
@@ -157,13 +157,13 @@ def test_bp_script_commands(booted):
         regs = game.call(
             "Script_takebp",
             writes={
-                "wScore": (1350).to_bytes(3, "little"),
+                "wBattlePoints": (1350).to_bytes(3, "little"),
                 "wScriptPos": pos,
                 "wStringBuffer1": (350).to_bytes(3, "big"),
             },
-            reads=[("wScore", 3)],
+            reads=[("wBattlePoints", 3)],
         )
-        assert int.from_bytes(regs["wScore"], "little") == 1000
+        assert int.from_bytes(regs["wBattlePoints"], "little") == 1000
 
 
 @pytest.mark.parametrize("score,text", [
@@ -177,7 +177,7 @@ def test_place_bp_top_right(booted, score, text):
         regs = game.call(
             "PlaceBPTopRight",
             writes={
-                "wScore": score.to_bytes(3, "little"),
+                "wBattlePoints": score.to_bytes(3, "little"),
                 "wTilemap": bytes([BLANK]) * (SCREEN_WIDTH * 18),
             },
             reads=[("wTilemap", SCREEN_WIDTH * 18)],
@@ -207,7 +207,7 @@ def test_calculate_maximum_bp_quantity(booted, score, price, want_max):
         regs = game.call(
             "CalculateMaximumBPQuantity",
             writes={
-                "wScore": score.to_bytes(3, "little"),
+                "wBattlePoints": score.to_bytes(3, "little"),
                 "wBuySellItemPrice": price.to_bytes(2, "big"),
             },
             reads=[("wItemQuantity", 1)],

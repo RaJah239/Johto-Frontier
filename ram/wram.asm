@@ -2949,7 +2949,7 @@ wGrandGauntletPrevExpMode:: db
 ; Exp. Share on/off from before the run, restored when it ends
 wGrandGauntletPrevExpShare:: db
 
-wScore:: ds 3
+wBattlePoints:: ds 3
 
 ; battle tower points
 wBattleTowerNormalPoints:: db

@@ -119,11 +119,11 @@ PlaceBPTopRight::
 	call MenuBoxCoord2Tile
 	ld de, SCREEN_WIDTH + 1
 	add hl, de
-	ld a, [wScore + 2]
+	ld a, [wBattlePoints + 2]
 	ldh [hMoneyTemp + 0], a
-	ld a, [wScore + 1]
+	ld a, [wBattlePoints + 1]
 	ldh [hMoneyTemp + 1], a
-	ld a, [wScore + 0]
+	ld a, [wBattlePoints + 0]
 	ldh [hMoneyTemp + 2], a
 	ld de, hMoneyTemp
 	lb bc, 3, 7

@@ -221,11 +221,11 @@ TrainerCard_Page1_PrintDexCaught_GameTime:
 	call PrintNum
 
 ; Battle Points, right-aligned to column 17 on the row below its label
-	ld a, [wScore + 2]
+	ld a, [wBattlePoints + 2]
 	ldh [hMoneyTemp + 0], a
-	ld a, [wScore + 1]
+	ld a, [wBattlePoints + 1]
 	ldh [hMoneyTemp + 1], a
-	ld a, [wScore + 0]
+	ld a, [wBattlePoints + 0]
 	ldh [hMoneyTemp + 2], a
 	ld de, hMoneyTemp
 	hlcoord 11, 15

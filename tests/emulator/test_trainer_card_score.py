@@ -1,4 +1,4 @@
-"""Trainer card page 1 shows Battle Points (wScore) under Play Time,
+"""Trainer card page 1 shows Battle Points (wBattlePoints) under Play Time,
 right-aligned to column 17 on row 15."""
 
 import pytest
@@ -51,7 +51,7 @@ def test_trainer_card_page1_layout(booted, score, text):
                 "wPokedexCaught": caught,
                 "wGameTimeHours": (12).to_bytes(2, "big"),
                 "wGameTimeMinutes": bytes([34]),
-                "wScore": score.to_bytes(3, "little"),
+                "wBattlePoints": score.to_bytes(3, "little"),
                 "wTilemap": bytes([BLANK]) * (SCREEN_WIDTH * 18),
             },
             reads=[("wTilemap", SCREEN_WIDTH * 18)],
