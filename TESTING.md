@@ -611,23 +611,34 @@ egg that hatches after one step leaves rows 0-11 blank in palette 0, with the eg
 at (7, 4) and the hatchling at (6, 3). `EVO_SHOTS=<folder>` saves screenshots.
 Not tested: cancelling with B, and a statused (no cry) evolution.
 
-`tests/emulator/test_field_guide.py` (~25 s) covers the Field Guide key item
+`tests/emulator/test_field_guide.py` (~30 s) covers the Field Guide key item
 (`engine/pokedex/field_guide.asm`). Its lists match the wild tables read from
 the ROM for every map with grass, water, Headbutt or Rock Smash Pokémon (no
 swarms, at most 15 species per method). A map without water blocks lists no
-surfing or fishing species, and an indoor map lists nothing. Elm hands it over
-with the Pokédex in normal play (the opening fixture). Opened with Select in New
-Bark, it starts on the first method with species, with the cursor's cell
-highlighted and the BG map matching wTilemap and wAttrmap after every push.
+surfing or fishing species, and an indoor map lists nothing. Every listed
+species' chances match the tables in the morning, at night and in the evening:
+on land by time of day, with the evening 60% day and 40% night as
+GetTimeOfDayNotEve; on each rod given a bite, with TimeFishGroups' day or night
+species; when surfing and in the Headbutt and Rock Smash sets. The times it is
+met match too. Elm hands it over with the Pokédex in normal play (the opening
+fixture). Opened with Select in New Bark, it starts on the first method with
+species, with the cursor's cell highlighted, the grid's VBlank hook and LCD
+interrupt set, and the BG map matching wTilemap and wAttrmap after every push.
 Right moves the cursor and Select goes to the next method; Left on the first
 species goes back. Opening takes under 4 frames, a cursor move under 2 and a
-tab change under 3 (the Field Guide this was ported from took about 27, 1.2 and
-13). A caught species has its own colours, a seen one faded colours, an unseen
-one a gray silhouette, and the top row's palettes are whole OBJ palettes with
-black outlines. With no species anywhere it shows "No wild #mon live here." and
-ignores Select and the D-pad. B closes it from the map or from the Pack, back to
-8x8 sprites and the default LCD interrupt. Not tested: the Pack's icon art,
+tab change under 3.5 (the Field Guide this was ported from took about 27, 1.2
+and 13). Seen and caught species have their own colours, an unseen one a gray
+silhouette, and the top row's palettes are whole OBJ palettes with black
+outlines from the first frame. This is a regression test: a silhouette kept the
+outline colour the map left in OBJ palette 5 until a tab change. The info box
+shows the tab's caught/total, the rods' and times' rows. A plays the cry of a
+seen species only. LCDDexGrid sets its ten palettes in the right rows and
+then idles for both the Field Guide's grid and the grid Pokédex's. With no
+species anywhere it shows "No wild #mon live here.", an empty info box, and
+ignores Select and the D-pad. B closes it from the map or from the Pack, back
+to 8x8 sprites and the default LCD interrupt. Not tested: the Pack's icon art,
 and the handover with minimal dialogue.
+
 `tests/emulator/test_move_dex.py` (part of `make test-regression`) opens the
 Move Dex from the Pokédex option screen and previews a move. The old Move Dex
 item's slot (`\`) is now the Field Guide. Without input, both

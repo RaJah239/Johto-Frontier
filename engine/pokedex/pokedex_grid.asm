@@ -2974,7 +2974,7 @@ DexGrid_StopLCD::
 	set LCD_STAT, [hl]
 	ret
 
-DexGrid_FadeColor::
+DexGrid_FadeColor:
 ; Move the colour at hl halfway to white (each channel c -> (c + 32) / 2);
 ; hl advances to the next colour. Preserves bc.
 	push bc

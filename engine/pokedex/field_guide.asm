@@ -2,15 +2,16 @@
 ; one tab for each way they are met (constants/field_guide_constants.asm).
 ; The grid is the grid Pokedex's (engine/pokedex/pokedex_grid.asm): 5 x 3 minis
 ; as 8x16 sprites from VRAM bank 1, every row in its own colours (LCDDexGrid),
-; faded if only seen, a gray silhouette if never seen. The selected one's name
-; shows above the grid.
+; a gray silhouette if never seen. Below the grid, the selected one's name, the
+; tab's caught/total, its chance now (by rod when fishing) and the times of day
+; it is met. A plays its cry once seen.
 ;
 ; The lists come from the wild tables themselves (no swarms). Surfing and
 ; fishing count only if the map has water.
 ;
 ; The screen is built with the LCD off and shown at once. A tab change reloads
 ; only the minis (hidden for the frame they change in) and the rows that
-; change; a cursor move pushes only its cells and the name. Nothing waits for
+; change; a cursor move pushes only its cells and the info. Nothing waits for
 ; WaitBGMap's four frames.
 
 DEF GUIDE_COLS EQU 5
@@ -20,12 +21,14 @@ DEF GUIDE_ROWS EQU 3
 
 DEF GUIDE_CELL_W  EQU 4 ; tiles
 DEF GUIDE_CELL_H  EQU 3
-DEF GUIDE_GRID_Y  EQU 8 ; the first row of cells; each mini is a tile in
-	assert GUIDE_GRID_Y * TILE_WIDTH == DEXGRID_LCD_FIRST_LINE
+DEF GUIDE_GRID_Y  EQU 4 ; the first row of cells; each mini is a tile in
+	assert GUIDE_GRID_Y * TILE_WIDTH == GUIDE_LCD_FIRST_LINE
 	assert GUIDE_CELL_H * TILE_WIDTH == DEXGRID_LCD_ROW_H
 DEF GUIDE_TAB_Y   EQU 2
-DEF GUIDE_NAME_Y  EQU 5
-DEF GUIDE_EMPTY_Y EQU 11
+DEF GUIDE_INFO_Y  EQU GUIDE_GRID_Y + GUIDE_ROWS * GUIDE_CELL_H + 1 ; name, chance, times
+DEF GUIDE_INFO_ROWS EQU 3
+	assert GUIDE_INFO_Y + GUIDE_INFO_ROWS + 1 == SCREEN_HEIGHT
+DEF GUIDE_EMPTY_Y EQU 7
 
 DEF GUIDE_SCRATCH_PAL EQU 5 ; OBJ palette: each mini's palette is made here
 DEF PALRGB_GUIDE_SILHOUETTE EQU palred 14 + palgreen 14 + palblue 14
@@ -60,6 +63,8 @@ FieldGuide::
 	jr nz, .done
 	bit SELECT_F, a
 	jr nz, .next_method
+	bit A_BUTTON_F, a
+	call nz, Guide_Cry
 	ldh a, [hJoyLast]
 	and D_PAD
 	call nz, Guide_HandleDPad
@@ -103,6 +108,21 @@ Guide_Close:
 	call ByteFill
 	ld de, SFX_READ_TEXT_2
 	jmp PlaySFX
+
+Guide_Cry:
+; the selected species' cry, once seen
+	ld a, [wGuideCursor]
+	call Guide_CellSpecies
+	ld a, d
+	or e
+	ret z
+	call Guide_IndexSeen
+	ret z
+	xor a ; as PlayMonCry2
+	ld [wStereoPanningMask], a
+	ld [wCryTracks], a
+	dec de ; its PokemonCries row
+	jmp PlayCry
 
 ; The lists
 
@@ -455,17 +475,21 @@ Guide_CellSpecies:
 
 Guide_IndexSeen:
 ; nz if species index de is seen. Preserves de.
+	push de
+	ld b, d
+	ld c, e
 	ld hl, wPokedexSeen
+	ld d, CHECK_FLAG
 	jr Guide_IndexFlag
 
 Guide_IndexCaught:
 ; nz if species index de is caught. Preserves de.
-	ld hl, wPokedexCaught
-Guide_IndexFlag:
 	push de
 	ld b, d
 	ld c, e
+	ld hl, wPokedexCaught
 	ld d, CHECK_FLAG
+Guide_IndexFlag:
 	call PokedexFlagAction
 	pop de
 	ret
@@ -558,9 +582,12 @@ Guide_HandleDPad:
 	ld a, [wGuideCursor]
 	ld b, PAL_GUIDE_CURSOR
 	call Guide_SetCellAttr
-	call Guide_DrawName
-	lb de, GUIDE_NAME_Y, 1
-	lb bc, 1, SCREEN_WIDTH - 2
+	; fallthrough
+
+Guide_ShowInfo:
+	call Guide_DrawInfo
+	lb de, GUIDE_INFO_Y, 1
+	lb bc, GUIDE_INFO_ROWS, SCREEN_WIDTH - 2
 	jr Guide_PushRect
 
 Guide_SetCellAttr:
@@ -718,8 +745,8 @@ Guide_InitScreen:
 	hlcoord 0, 0
 	lb bc, GUIDE_TAB_Y, SCREEN_WIDTH - 2
 	call Textbox
-	hlcoord 0, GUIDE_NAME_Y - 1
-	lb bc, 1, SCREEN_WIDTH - 2
+	hlcoord 0, GUIDE_INFO_Y - 1
+	lb bc, GUIDE_INFO_ROWS, SCREEN_WIDTH - 2
 	call Textbox
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
@@ -806,10 +833,10 @@ Guide_ShowMethod:
 	ld b, PAL_GUIDE_CURSOR
 	call Guide_SetCellAttr
 .no_cursor
-	call Guide_DrawName
 	lb de, GUIDE_TAB_Y, 1
-	lb bc, GUIDE_NAME_Y - GUIDE_TAB_Y + 1, SCREEN_WIDTH - 2
+	lb bc, 1, SCREEN_WIDTH - 2
 	call Guide_PushRect
+	call Guide_ShowInfo
 	; fallthrough
 
 Guide_ShowMinis:
@@ -928,21 +955,38 @@ Guide_DrawTab:
 .Tree: db "Headbutt@"
 .Rock: db "Rock Smash@"
 
-Guide_DrawName:
-; the selected species' name ("?????" if never seen) in the box
-	hlcoord 1, GUIDE_NAME_Y
-	ld bc, SCREEN_WIDTH - 2
+Guide_DrawInfo:
+; The box below the grid: the selected species' name ("?????" if never seen)
+; and the tab's caught/total; its chance now (by rod when fishing); the times
+; of day it is met.
+	hlcoord 1, GUIDE_INFO_Y
+	ld c, GUIDE_INFO_ROWS
+.clear
+	ld b, SCREEN_WIDTH - 2
 	ld a, " "
-	call ByteFill
+.clear_tile
+	ld [hli], a
+	dec b
+	jr nz, .clear_tile
+	inc hl
+	inc hl ; the box's sides
+	dec c
+	jr nz, .clear
 	ld a, [wGuideCursor]
 	call Guide_CellSpecies
 	ld a, d
 	or e
 	ret z
+	ld a, e
+	ld [wGuideSpecies], a
+	ld a, d
+	ld [wGuideSpecies + 1], a
+
+	; the name
 	call Guide_IndexSeen
 	jr nz, .seen
 	ld de, .Unseen
-	jr .place
+	jr .place_name
 
 .seen
 	ld h, d
@@ -957,11 +1001,507 @@ Guide_DrawName:
 	ld a, "@"
 	ld [de], a
 	ld de, wGuideName
-.place
-	hlcoord 1, GUIDE_NAME_Y
-	jmp PlaceString
+.place_name
+	hlcoord 1, GUIDE_INFO_Y
+	call PlaceString
 
-.Unseen: db "?????@"
+	; caught/total, as "cc/tt" at the right
+	call Guide_CaughtCount
+	ld [wGuideCaught], a
+	hlcoord SCREEN_WIDTH - 6, GUIDE_INFO_Y
+	ld de, wGuideCaught
+	lb bc, 1, 2
+	call PrintNum
+	ld [hl], "/"
+	inc hl
+	ld a, [wGuideMethod]
+	add LOW(wGuideCounts)
+	ld e, a
+	adc HIGH(wGuideCounts)
+	sub e
+	ld d, a
+	lb bc, PRINTNUM_LEFTALIGN | 1, 2
+	call PrintNum
+
+	; the chances
+	ld a, [wGuideMethod]
+	ld e, a
+	ld d, 0
+	ld hl, .Chances
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	xor a
+	ld [wGuideNow], a
+	ld [wGuideTimes], a
+	call _hl_
+	ld a, [wGuideMethod]
+	cp GUIDE_FISH
+	jr z, .rods
+	hlcoord 1, GUIDE_INFO_Y + 1
+	ld de, .ChanceText
+	call PlaceString
+	hlcoord 8, GUIDE_INFO_Y + 1
+	ld de, wGuideNow
+	call Guide_PrintPercent
+	jr .times
+
+.rods
+	; "O 70% G 30% S  --"
+	hlcoord 1, GUIDE_INFO_Y + 1
+	ld de, wGuideChance
+	ld c, 3
+.rod
+	push bc
+	push hl
+	ld a, c
+	sub 3
+	cpl
+	inc a ; 0, 1, 2
+	push de
+	ld e, a
+	ld d, 0
+	ld hl, .RodLetters
+	add hl, de
+	ld a, [hl]
+	pop de
+	pop hl
+	ld [hli], a
+	call Guide_PrintPercent
+	inc hl ; a space
+	inc de
+	pop bc
+	dec c
+	jr nz, .rod
+
+.times
+	hlcoord 1, GUIDE_INFO_Y + 2
+	ld a, [wGuideTimes]
+	cp MORN | DAY | NITE
+	ld de, .AnyTimeText
+	jmp z, PlaceString
+	bit MORN_F, a
+	jr z, .no_morn
+	ld de, .MornText
+	call .Word
+.no_morn
+	ld a, [wGuideTimes]
+	bit DAY_F, a
+	jr z, .no_day
+	ld de, .DayText
+	call .Word
+.no_day
+	ld a, [wGuideTimes]
+	bit NITE_F, a
+	ret z
+	ld de, .NiteText
+.Word:
+	call PlaceString
+	ld h, b
+	ld l, c
+	inc hl ; a space
+	ret
+
+.Chances:
+; entries correspond to GUIDE_* constants
+	table_width 2, Guide_DrawInfo.Chances
+	dw Guide_GrassChances
+	dw Guide_SurfChances
+	dw Guide_FishChances
+	dw Guide_TreeChances
+	dw Guide_RockChances
+	assert_table_length NUM_GUIDE_METHODS
+
+.Unseen:      db "?????@"
+.ChanceText:  db "Chance@"
+.AnyTimeText: db "Any time@"
+.MornText:    db "Morn@"
+.DayText:     db "Day@"
+.NiteText:    db "Nite@"
+.RodLetters:  db "OGS" ; old, good, super
+
+Guide_PrintPercent:
+; [de] percent at hl as "100%", or "  --" if 0. hl = past it. Preserves de.
+	ld a, [de]
+	and a
+	jr z, .none
+	push de
+	lb bc, 1, 3
+	call PrintNum
+	pop de
+	ld [hl], "<%>"
+	inc hl
+	ret
+
+.none
+	inc hl
+	inc hl
+	ld a, "-"
+	ld [hli], a
+	ld [hli], a
+	ret
+
+Guide_CaughtCount:
+; a = how many of the current method's species are caught
+	ld bc, 0 ; b = caught, c = cell
+.loop
+	call Guide_Count
+	cp c
+	ld a, b
+	ret z
+	ld a, c
+	push bc
+	call Guide_CellSpecies
+	call Guide_IndexCaught
+	pop bc
+	jr z, .next
+	inc b
+.next
+	inc c
+	jr .loop
+
+; The chances of wGuideSpecies. wGuideNow = its % now, wGuideTimes = when
+; (MORN | DAY | NITE: evening is part day, part night, so not shown).
+
+Guide_GrassChances:
+; by morning, day and night; now (the evening: 60% day, 40% night, as
+; GetTimeOfDayNotEve)
+	newfarcall GrassWildmonsForGuide
+	ld de, wGuideBuffer
+	ld bc, GRASS_WILDDATA_LENGTH
+	ld a, BANK(JohtoGrassWildMons)
+	call FarCopyBytes
+	ld hl, wGuideBuffer + 2 + 3 + 1 ; the first slot's species
+	ld de, wGuideChance
+	assert MORN_F == 0 && DAY_F == 1 && NITE_F == 2
+	ld c, 1 << MORN_F
+.time
+	push bc
+	push de
+	ld de, GrassMonProbTable
+	ld b, NUM_GRASSMON
+	call Guide_SlotChance
+	pop de
+	pop bc
+	ld [de], a
+	inc de
+	and a
+	jr z, .not_met
+	ld a, [wGuideTimes]
+	or c
+	ld [wGuideTimes], a
+.not_met
+	sla c
+	bit NITE_F + 1, c
+	jr z, .time
+
+	ld a, [wTimeOfDay]
+	maskbits NUM_DAYTIMES
+	cp EVE_F
+	jr z, .evening
+	ld e, a
+	ld d, 0
+	ld hl, wGuideChance
+	add hl, de
+	ld a, [hl]
+	ld [wGuideNow], a
+	ret
+
+.evening
+	ld a, [wGuideChance + DAY_F]
+	ld c, 60 * $100 / 100 + 1 ; 154
+	call Guide_Multiply
+	push hl
+	ld a, [wGuideChance + NITE_F]
+	ld c, $100 - (60 * $100 / 100 + 1) ; 102
+	call Guide_Multiply
+	pop de
+	add hl, de
+	ld de, $80 ; rounded
+	add hl, de
+	ld a, h
+	ld [wGuideNow], a
+	ret
+
+Guide_SurfChances:
+	newfarcall WaterWildmonsForGuide
+	ld de, wGuideBuffer
+	ld bc, WATER_WILDDATA_LENGTH
+	ld a, BANK(JohtoWaterWildMons)
+	call FarCopyBytes
+	ld hl, wGuideBuffer + 2 + 1 + 1 ; the first slot's species
+	ld de, WaterMonProbTable
+	ld b, NUM_WATERMON
+	call Guide_SlotChance
+	ld [wGuideNow], a
+	; fallthrough
+
+Guide_AnyTime:
+	ld a, MORN | DAY | NITE
+	ld [wGuideTimes], a
+	ret
+
+Guide_TreeChances:
+	ld hl, TreeMonMaps
+	newfarcall GetTreeMonSet
+	newfarcall GetTreeMons
+	jr Guide_SetChances
+
+Guide_RockChances:
+	ld hl, RockMonMaps
+	newfarcall GetTreeMonSet
+	newfarcall GetRockMons
+	; fallthrough
+
+Guide_SetChances:
+; the TreeMons or RockSmashMons set at hl (chance in %, species, level; -1
+; ends it)
+	ld a, BANK(TreeMons)
+	call GetFarByte
+	cp -1
+	jr z, Guide_AnyTime
+	ld c, a
+	inc hl
+	push hl
+	ld a, BANK(TreeMons)
+	call GetFarWord
+	call Guide_IsSpeciesHL
+	pop hl
+	jr nz, .next
+	ld a, [wGuideNow]
+	add c
+	ld [wGuideNow], a
+.next
+	inc hl
+	inc hl
+	inc hl ; the level
+	jr Guide_SetChances
+
+Guide_FishChances:
+; by rod, now, given a bite (Fish: a random byte picks the first slot whose
+; chance is at least it); when it bites on any rod (TimeFishGroups: a day
+; species, else a night one)
+	call GetFishingGroup
+	dec a
+	ld hl, FishGroups + 1 ; past the chance of a bite
+	ld bc, FISHGROUP_DATA_LENGTH
+	call AddNTimes
+	ld de, wGuideChance
+.rod
+	push hl
+	push de
+	ld a, BANK(FishGroups)
+	call GetFarWord
+	xor a
+	ld [wGuideSum], a
+	ld [wGuideSum + 1], a
+	ld c, -1 ; the previous slot's chance
+.slot
+	; chance, species (0: TimeFishGroups), level (or TimeFishGroups index)
+	ld a, BANK(FishGroups)
+	call GetFarByte
+	inc hl
+	ld b, a ; the slot's chance
+	push hl
+	ld a, BANK(FishGroups)
+	call GetFarWord
+	ld a, h
+	or l
+	jr z, .by_time
+	call Guide_IsSpeciesHL
+	pop hl
+	inc hl
+	inc hl
+	jr nz, .next
+	ld a, MORN | DAY | NITE
+	jr .met
+
+.by_time
+	pop hl
+	inc hl
+	inc hl
+	call Guide_TimeFish
+	jr nz, .next
+	xor a ; (Guide_TimeFish added the times)
+.met
+	ld e, a
+	ld a, [wGuideTimes]
+	or e
+	ld [wGuideTimes], a
+	; met now: b - c (256 if 0: one slot of $ff)
+	ld a, b
+	sub c
+	ld e, a
+	ld a, [wGuideSum]
+	add e
+	ld [wGuideSum], a
+	ld a, [wGuideSum + 1]
+	adc 0
+	ld [wGuideSum + 1], a
+	ld a, e
+	and a
+	jr nz, .next
+	ld a, [wGuideSum + 1]
+	inc a
+	ld [wGuideSum + 1], a
+.next
+	inc hl ; the level
+	ld c, b
+	ld a, b
+	cp 100 percent
+	jr c, .slot
+	; % = (sum * 100 + 128) / 256
+	ld a, [wGuideSum + 1]
+	and a
+	ld a, 100
+	jr nz, .got_percent
+	ld a, [wGuideSum]
+	ld c, 100
+	call Guide_Multiply
+	ld de, $80
+	add hl, de
+	ld a, h
+.got_percent
+	pop de
+	ld [de], a
+	inc de
+	pop hl
+	inc hl
+	inc hl
+	ld a, e
+	cp LOW(wGuideChance + 3)
+	jmp nz, .rod
+	ret
+
+Guide_TimeFish:
+; Species 0 at hl - 2 of a fish slot: the TimeFishGroups entry its level byte
+; (at hl) names. Adds to wGuideTimes when wGuideSpecies is either; z if it is
+; the one biting now (night and evening: the night one). Preserves bc, hl.
+	push bc
+	push hl
+	ld a, BANK(FishGroups)
+	call GetFarByte
+	ld hl, TimeFishGroups
+	ld bc, 2 * 3 ; day species, level, night species, level
+	call AddNTimes
+	ld a, [wTimeOfDay]
+	maskbits NUM_DAYTIMES
+	cp NITE_F
+	sbc a ; $ff by day, 0 at night
+	ld c, a
+	ld b, 1 ; nz: not biting now
+	push hl
+	ld a, BANK(TimeFishGroups)
+	call GetFarWord
+	call Guide_IsSpeciesHL
+	jr nz, .not_day
+	ld a, MORN | DAY
+	call .Met
+	ld a, c
+	and a
+	jr z, .not_day
+	ld b, 0
+.not_day
+	pop hl
+	inc hl
+	inc hl
+	inc hl
+	ld a, BANK(TimeFishGroups)
+	call GetFarWord
+	call Guide_IsSpeciesHL
+	jr nz, .done
+	ld a, NITE
+	call .Met
+	ld a, c
+	and a
+	jr nz, .done
+	ld b, 0
+.done
+	ld a, b
+	and a
+	pop hl
+	pop bc
+	ret
+
+.Met:
+	ld hl, wGuideTimes
+	or [hl]
+	ld [hl], a
+	ret
+
+Guide_SlotChance:
+; a = the chance (%) of wGuideSpecies in the b wildmon slots (level, species)
+; from hl (at the first one's species), by the mon_prob table at de (in
+; percent, cumulative). hl = past them.
+	assert BANK(GrassMonProbTable) == BANK(WaterMonProbTable)
+	xor a
+	ld [wGuideSum], a
+	ld c, a ; the previous slot's cumulative chance
+.slot
+	push hl
+	ld h, d
+	ld l, e
+	ld a, BANK(GrassMonProbTable)
+	call GetFarByte
+	pop hl
+	inc de
+	inc de
+	push af
+	push hl
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	call Guide_IsSpeciesHL
+	pop hl
+	jr nz, .next
+	pop af
+	push af
+	sub c
+	ld c, a
+	ld a, [wGuideSum]
+	add c
+	ld [wGuideSum], a
+.next
+	pop af
+	ld c, a
+	inc hl
+	inc hl
+	inc hl
+	dec b
+	jr nz, .slot
+	ld a, [wGuideSum]
+	ret
+
+Guide_IsSpeciesHL:
+; z if species index hl is wGuideSpecies. Preserves bc, de, hl.
+	ld a, [wGuideSpecies]
+	cp l
+	ret nz
+	ld a, [wGuideSpecies + 1]
+	cp h
+	ret
+
+Guide_Multiply:
+; hl = a * c. Preserves b.
+	ld e, a
+	ld d, 0
+	ld h, d
+	ld l, d
+	push bc
+	ld b, 8
+.loop
+	srl c
+	jr nc, .skip
+	add hl, de
+.skip
+	sla e
+	rl d
+	dec b
+	jr nz, .loop
+	pop bc
+	ret
 
 ; The minis
 
@@ -1076,20 +1616,12 @@ Guide_LoadMiniPals:
 	call Guide_CellSpecies
 	call Guide_IndexSeen
 	jr z, .unseen
-	call Guide_IndexCaught
-	push af
 	ld h, d
 	ld l, e
 	ld e, GUIDE_SCRATCH_PAL
 	newfarcall LoadDexMiniPalette
 	ld a, BANK(wOBPals1)
 	ldh [rSVBK], a
-	pop af
-	jr nz, .colors
-	; only seen: faded
-	ld hl, wOBPals1 palette GUIDE_SCRATCH_PAL + PAL_COLOR_SIZE
-	newfarcall DexGrid_FadeColor
-	newfarcall DexGrid_FadeColor
 	jr .colors
 
 .unseen
@@ -1105,6 +1637,11 @@ Guide_LoadMiniPals:
 	ld [hl], HIGH(PALRGB_GUIDE_SILHOUETTE)
 
 .colors
+	; a black outline (else, for a silhouette, whatever the palette held)
+	ld hl, wOBPals1 palette GUIDE_SCRATCH_PAL + 3 * PAL_COLOR_SIZE
+	xor a
+	ld [hli], a
+	ld [hl], a
 	; the top row: the whole palette, in its column's
 	ld a, [wGuideCell]
 	cp GUIDE_COLS
@@ -1155,7 +1692,7 @@ Guide_LoadMiniPals:
 	call Guide_Count
 	cp b
 	ld a, b
-	jmp nz, .loop
+	jr nz, .loop
 	; fallthrough
 
 Guide_ApplyPals:
@@ -1201,9 +1738,9 @@ Guide_StartLCD:
 	ld [wDexGridLCDLine], a
 	ld a, BANK(wPokedexSeen)
 	ldh [rSVBK], a
-	ld a, LOW(DexGrid_VBlankHook)
+	ld a, LOW(FieldGuide_VBlankHook)
 	ldh [hVBlankHookFunction + 1], a
-	ld a, HIGH(DexGrid_VBlankHook)
+	ld a, HIGH(FieldGuide_VBlankHook)
 	ldh [hVBlankHookFunction + 2], a
 	ld a, JP_INSTRUCTION
 	ldh [hVBlankHookFunction], a

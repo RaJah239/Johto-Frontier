@@ -931,12 +931,17 @@ wGuideCursor:: db
 wGuideCell:: db
 wGuideRectH:: db ; Guide_PushRect
 wGuideRectW:: db
+wGuideName:: ds MON_NAME_LENGTH
+wGuideSpecies:: dw ; Guide_DrawInfo: the selected species
+wGuideChance:: ds 3 ; % by time of day (land) or by rod now (fishing)
+wGuideNow:: db ; % now (not fishing)
+wGuideTimes:: db ; MORN | DAY | NITE: when it is met
+wGuideSum:: dw
+wGuideCaught:: db
 UNION
-wGuideBuffer:: ds GRASS_WILDDATA_LENGTH ; a wild table entry, while the lists are made
+wGuideBuffer:: ds GRASS_WILDDATA_LENGTH ; a wild table entry
 NEXTU
 wGuideBlocks:: ds 256 / 8 ; Guide_HasWater: the blocks looked at
-NEXTU
-wGuideName:: ds MON_NAME_LENGTH
 ENDU
 wGuideEntries:: ds NUM_GUIDE_METHODS * GUIDE_CELLS * 2 ; 16-bit species indexes
 

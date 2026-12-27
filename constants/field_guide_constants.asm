@@ -9,3 +9,4 @@
 DEF NUM_GUIDE_METHODS EQU const_value
 
 DEF GUIDE_CELLS EQU 15 ; species per method (the grid's 5 x 3)
+DEF GUIDE_LCD_FIRST_LINE EQU 32 ; 8 lines above its top row of minis (LCDDexGrid)

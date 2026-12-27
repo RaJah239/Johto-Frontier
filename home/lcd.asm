@@ -59,17 +59,19 @@ endr
 	jr nz, .same_row
 	ld a, (1 << rOBPI_AUTO_INCREMENT) | PAL_COLOR_SIZE
 	ld [hld], a
+	; past the bottom row's palettes: idle until VBlank (the grid may start on
+	; any line: DexGrid_VBlankHook, FieldGuide_VBlankHook)
+	ld a, c
+	cp LOW(wDexGridLCDPals + DEXGRID_LCD_CELLS * 2 * PAL_COLOR_SIZE)
+	ld a, DEXGRID_LCD_IDLE_LINE
+	jr z, .store
 	ld a, [hl]
 	add DEXGRID_LCD_ROW_H - (DEXGRID_LCD_COLS - 1)
-	jr .got_line
+	jr .store
 .same_row
 	ld [hld], a
 	ld a, [hl]
 	inc a
-.got_line
-	cp DEXGRID_LCD_FIRST_LINE + DEXGRID_LCD_ROWS * DEXGRID_LCD_ROW_H
-	jr c, .store
-	ld a, DEXGRID_LCD_IDLE_LINE
 .store
 	ld [hli], a
 	inc hl
@@ -84,9 +86,24 @@ endr
 	pop af
 	reti
 
+; The VBlank hooks (hVBlankHookFunction) of the grids, each in a gap of ROM0
+	PUSHS
+SECTION "DexGrid_VBlankHook", ROM0
 DexGrid_VBlankHook::
-; Called at the start of VBlank (hVBlankHookFunction) while the grid Pokedex
-; shows: the top row's mini palettes, then LCDDexGrid goes on from the second.
+; Called at the start of VBlank while the grid Pokedex shows: the top row's
+; mini palettes, then LCDDexGrid goes on from the second.
+	ld e, DEXGRID_LCD_FIRST_LINE + DEXGRID_LCD_ROW_H
+	jmp DexGrid_TopRowPals
+
+SECTION "FieldGuide_VBlankHook", ROM0
+FieldGuide_VBlankHook::
+; The same for the Field Guide's grid (engine/pokedex/field_guide.asm), higher up
+	ld e, GUIDE_LCD_FIRST_LINE + DEXGRID_LCD_ROW_H
+	jmp DexGrid_TopRowPals
+	POPS
+
+DexGrid_TopRowPals::
+; e = the second row's first line
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wDexGridLCDPals)
@@ -106,7 +123,7 @@ endr
 	ld b, a
 	dec d
 	jr nz, .loop
-	ld a, DEXGRID_LCD_FIRST_LINE + DEXGRID_LCD_ROW_H
+	ld a, e
 	ld [wDexGridLCDLine], a
 	ld a, (1 << rOBPI_AUTO_INCREMENT) | PAL_COLOR_SIZE
 	ld [wDexGridLCDOBPI], a

@@ -1,4 +1,5 @@
-"""The Field Guide key item: wild Pokemon lists by method, its screen, its speed."""
+"""The Field Guide key item: wild Pokemon lists by method, their chances, its screen,
+its speed."""
 
 import pytest
 
@@ -17,7 +18,16 @@ GRASS_LENGTH = 2 + 3 + 7 * 3 * 3
 WATER_LENGTH = 2 + 1 + 3 * 3
 SCREEN_WIDTH, SCREEN_HEIGHT = 20, 18
 BG_MAP_WIDTH = 32
-GRID_Y, CELL_W, CELL_H = 8, 4, 3
+GRID_Y, CELL_W, CELL_H = 4, 4, 3
+INFO_Y = 14  # the name and caught/total, the chance, the times
+EMPTY_Y = 7
+MORN_F, DAY_F, NITE_F, EVE_F = range(4)
+MORN, DAY, NITE = 1 << MORN_F, 1 << DAY_F, 1 << NITE_F
+ANY_TIME = MORN | DAY | NITE
+GRID_LINES = (56, 80)  # LCDDexGrid's palettes for the second and third rows
+DEX_GRID_LINES = (88, 112)  # the grid Pokedex's
+IDLE_LINE = 200
+STARTMENUITEM_POKEDEX = 0
 PAL_GUIDE_CURSOR = 1
 VRAM_BANK_1 = 0x08
 LCDC_SPRITE_SIZE = 0x04
@@ -253,6 +263,9 @@ def test_select_opens_it_snappily(guide_state):
         target = game.symbol("LCDDexGrid")[1]
         lo, hi = game.symbol("hFunctionTargetLo")[1], game.symbol("hFunctionTargetHi")[1]
         assert game.gb.memory[lo] | game.gb.memory[hi] << 8 == target
+        hook = game.symbol("hVBlankHookFunction")[1]
+        assert game.gb.memory[hook + 1] | game.gb.memory[hook + 2] << 8 == \
+            game.symbol("FieldGuide_VBlankHook")[1]
         shown_matches_buffers(game)
 
         # the cursor: right along the row (was ~1.2 frames)
@@ -265,7 +278,7 @@ def test_select_opens_it_snappily(guide_state):
 
         # Select: the next method with species (was ~13 frames)
         game.press("select", 2, 6)
-        assert timer.span("Guide_ShowMethod", "FieldGuide.loop") < 3  # one hides the minis
+        assert timer.span("Guide_ShowMethod", "FieldGuide.loop") < 3.5  # one hides the minis
         second = next(m for m in range(first + 1, NUM_METHODS) if counts[m])
         assert game.read("wGuideMethod")[0] == second
         assert game.read("wGuideCursor")[0] == 0
@@ -287,40 +300,257 @@ def test_select_opens_it_snappily(guide_state):
         assert game.read("wMapGroup", 2) == bytes(NEW_BARK)
 
 
-def test_minis_colours(guide_state):
-    # caught: own colours; seen only: faded; never seen: a gray silhouette
+def set_dex(game, seen=(), caught=()):
+    for name, species in (("wPokedexSeen", set(seen) | set(caught)), ("wPokedexCaught", caught)):
+        flags = bytearray(DEX_FLAG_BYTES)
+        for s in species:
+            flags[(s - 1) >> 3] |= 1 << ((s - 1) & 7)
+        game.write_raw(name, bytes(flags))
+
+
+def method_species(game, method):
+    counts = game.call("Guide_BuildLists", reads=[("wGuideCounts", NUM_METHODS)])["wGuideCounts"]
+    entries = game.read_raw("wGuideEntries", NUM_METHODS * CELLS * 2)
+    return [word(entries, 2 * (CELLS * method + i)) for i in range(counts[method])]
+
+
+def open_guide(game, method=None):
+    game.hook("FieldGuide.loop")
+    game.hits.discard("FieldGuide.loop")
+    game.press("select", 2, 0)
+    game.until(lambda: "FieldGuide.loop" in game.hits, limit=120, step=1)
+    game.tick(2)
+    while method is not None and game.read("wGuideMethod")[0] != method:
+        game.press("select", 2, 6)
+
+
+GRAY = (14 | 14 << 5 | 14 << 10).to_bytes(2, "little") * 2
+
+
+def test_minis_colours_from_the_start(guide_state):
+    # regression: an unseen mini's palette kept the outline colour palette 5
+    # held before (the overworld's), so the top row's silhouettes showed
+    # wrong until a tab change
     with Game() as game:
         game.load_state(guide_state)
-        counts = game.call("Guide_BuildLists", reads=[("wGuideCounts", NUM_METHODS)])["wGuideCounts"]
-        entries = game.read_raw("wGuideEntries", NUM_METHODS * CELLS * 2)
-        species = [word(entries, 2 * (CELLS * GUIDE_FISH + i)) for i in range(counts[GUIDE_FISH])]
+        species = method_species(game, GUIDE_FISH)
         assert len(species) >= 3
-        seen = bytearray(DEX_FLAG_BYTES)
-        caught = bytearray(DEX_FLAG_BYTES)
-        # the first species caught, the second seen, the third never seen
-        for s, array in ((species[0], seen), (species[0], caught), (species[1], seen)):
-            array[(s - 1) >> 3] |= 1 << ((s - 1) & 7)
-        game.write_raw("wPokedexSeen", bytes(seen))
-        game.write_raw("wPokedexCaught", bytes(caught))
-
-        game.hook("Guide_ShowMethod")
-        game.press("select", 2, 0)
-        game.until(lambda: "Guide_ShowMethod" in game.hits, limit=120, step=1)
-        game.tick(10)
-        while game.read("wGuideMethod")[0] != GUIDE_FISH:
-            game.press("select", 2, 10)
+        set_dex(game, seen=species[1:2], caught=species[:1])
+        bank, pals = game.symbol("wOBPals1")
+        game.gb.memory[bank, pals + 5 * 8:pals + 6 * 8] = [0x5A] * 8  # left by the map
+        # open straight onto fishing, as the first method with species
+        game.gb.hook_register(
+            *game.symbol("Guide_InitScreen"),
+            lambda _: game.write_raw("wGuideCounts", bytes((0, 0, len(species), 0, 0))), None)
+        open_guide(game)
+        assert game.read("wGuideMethod")[0] == GUIDE_FISH
         lcd = game.read_raw("wDexGridLCDPals", 4 * CELLS)
-        caught_c, seen_c, unseen_c = lcd[0:4], lcd[4:8], lcd[8:12]
-        assert len({caught_c, seen_c, unseen_c}) == 3
-        assert unseen_c == (14 | 14 << 5 | 14 << 10).to_bytes(2, "little") * 2
+        first_c, seen_c, unseen_c = lcd[0:4], lcd[4:8], lcd[8:12]
+        assert unseen_c == GRAY and GRAY not in (first_c, seen_c)
         # the top row's palettes are the whole OBJ palettes 0-4, black outlined
         obpals = game.read_raw("wOBPals2", 8 * 5)
-        assert obpals[2:6] == caught_c and obpals[8 + 2:8 + 6] == seen_c
-        assert all(obpals[8 * i + 6:8 * i + 8] == b"\x00\x00" for i in range(5))
+        assert obpals[2:6] == first_c and obpals[8 + 2:8 + 6] == seen_c
+        assert obpals[16 + 2:16 + 6] == unseen_c
+        assert all(obpals[8 * i + 6:8 * i + 8] == b"\x00\x00" for i in range(len(species[:5])))
         # the silhouette: no pixel in colour 1, so colours 1 and 2 show as one
         tile = bytes(game.gb.memory[1, 0x8000 + 2 * 64:0x8000 + 3 * 64])
         assert any(tile)
         assert all(tile[i] & ~tile[i + 1] & 0xFF == 0 for i in range(0, 64, 2))
+
+
+def test_seen_and_caught_look_the_same(guide_state):
+    colours = []
+    for first_caught in (False, True):
+        with Game() as game:
+            game.load_state(guide_state)
+            species = method_species(game, GUIDE_FISH)
+            if first_caught:
+                set_dex(game, caught=species[:1])
+            else:
+                set_dex(game, seen=species[:1])
+            open_guide(game, GUIDE_FISH)
+            colours.append(game.read_raw("wDexGridLCDPals", 4))
+    assert colours[0] == colours[1] != GRAY
+
+
+def slot_chances(game, table, count):
+    bank, address = game.symbol(table)
+    cumulative = list(rom(game, bank, address, 2 * count)[::2])
+    return [c - p for c, p in zip(cumulative, [0] + cumulative)]
+
+
+def fish_rods(game, group):
+    """Each rod's slots: (chance byte, day species, night species)."""
+    bank, address = game.symbol("FishGroups")
+    entry = rom(game, bank, address + 7 * (group - 1), 7)
+    time_bank, times = game.symbol("TimeFishGroups")
+    rods = []
+    for rod in range(3):
+        pointer, slots = word(entry, 1 + 2 * rod), []
+        while True:
+            slot = rom(game, bank, pointer, 4)
+            species = word(slot, 1)
+            if species:
+                slots.append((slot[0], species, species))
+            else:
+                pair = rom(game, time_bank, times + 6 * slot[3], 6)
+                slots.append((slot[0], word(pair, 0), word(pair, 3)))
+            pointer += 4
+            if slot[0] == 0xFF:
+                break
+        rods.append(slots)
+    return rods
+
+
+def expected_chances(game, method, group, number, species, time):
+    """(chances by time or by rod, chance now, times met)"""
+    if method == GUIDE_GRASS:
+        entry = map_entry(game, "JohtoGrassWildMons", GRASS_LENGTH, group, number)
+        probs = slot_chances(game, "GrassMonProbTable", 7)
+        by_time = [sum(p for s, p in enumerate(probs) if word(entry, 5 + 3 * (7 * t + s) + 1) == species)
+                   for t in range(3)]
+        now = by_time[time] if time != EVE_F else \
+            (by_time[DAY_F] * 154 + by_time[NITE_F] * 102 + 128) >> 8
+        return by_time, now, sum(1 << t for t in range(3) if by_time[t])
+    if method == GUIDE_SURF:
+        entry = map_entry(game, "JohtoWaterWildMons", WATER_LENGTH, group, number)
+        probs = slot_chances(game, "WaterMonProbTable", 3)
+        return None, sum(p for s, p in enumerate(probs) if word(entry, 3 + 3 * s + 1) == species), ANY_TIME
+    if method == GUIDE_FISH:
+        fish = game.call("GetFishingGroup", writes={"wMapGroup": [group], "wMapNumber": [number]})["A"]
+        by_rod, times = [], 0
+        for slots in fish_rods(game, fish):
+            total, previous = 0, -1
+            for chance, day, night in slots:
+                times |= (MORN | DAY if day == species else 0) | (NITE if night == species else 0)
+                if (day if time < NITE_F else night) == species:
+                    total += chance - previous
+                previous = chance
+            by_rod.append(100 if total >= 256 else (total * 100 + 128) >> 8)
+        return by_rod, None, times
+    maps, sets = {GUIDE_TREE: ("TreeMonMaps", "TreeMons"), GUIDE_ROCK: ("RockMonMaps", "RockSmashMons")}[method]
+    bank, address = game.symbol(maps)
+    while (entry := rom(game, bank, address, 3))[:2] != bytes((group, number)):
+        address += 3
+    bank, table = game.symbol(sets)
+    pointer, now = word(rom(game, bank, table + 2 * entry[2], 2), 0), 0
+    while (slot := rom(game, bank, pointer, 4))[0] != 0xFF:
+        now += slot[0] if word(slot, 1) == species else 0
+        pointer += 4
+    return None, now, ANY_TIME
+
+
+CHANCE_ROUTINES = ("Guide_GrassChances", "Guide_SurfChances", "Guide_FishChances",
+                   "Guide_TreeChances", "Guide_RockChances")
+
+
+@pytest.mark.parametrize("time", (MORN_F, NITE_F, EVE_F), ids=("morn", "nite", "eve"))
+def test_chances_match_the_wild_tables(town_state, time):
+    with Game() as game:
+        game.load_state(town_state)
+        checked = 0
+        for group, number in wild_maps(game):
+            lists = built_lists(game, group, number)
+            for method, species_list in enumerate(lists):
+                for species in species_list:
+                    state = {"wMapGroup": [group], "wMapNumber": [number], "wTimeOfDay": [time],
+                             "wGuideNow": [0], "wGuideTimes": [0]}
+                    regs = game.call(CHANCE_ROUTINES[method], writes=state, raw_writes={
+                        "wGuideSpecies": species.to_bytes(2, "little")},
+                        reads=[("wGuideChance", 3), ("wGuideNow", 1), ("wGuideTimes", 1)])
+                    chances, now, times = expected_chances(game, method, group, number, species, time)
+                    where = (group, number, method, species)
+                    assert regs["wGuideTimes"][0] == times, where
+                    if method == GUIDE_FISH:
+                        assert list(regs["wGuideChance"]) == chances, where
+                    else:
+                        assert regs["wGuideNow"][0] == now, where
+                        assert 0 < now <= 100 or method == GUIDE_GRASS, where
+                    if method == GUIDE_GRASS:
+                        assert list(regs["wGuideChance"]) == chances, where
+                    checked += 1
+        assert checked > 300
+
+
+def info_row(game, y):
+    return game.read_raw("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)[y * SCREEN_WIDTH + 1:
+                                                                   (y + 1) * SCREEN_WIDTH - 1]
+
+
+DIGIT_0, SLASH, BLANK = 0xF6, 0xF3, 0x7F
+
+
+def test_info_box_count_and_cry(guide_state):
+    with Game() as game:
+        game.load_state(guide_state)
+        species = method_species(game, GUIDE_FISH)
+        set_dex(game, seen=species[1:2], caught=species[:1])
+        open_guide(game, GUIDE_FISH)
+        first = bytes(info_row(game, INFO_Y))
+        # caught/total at the right of the name row: " 1/n"
+        total = [DIGIT_0 + int(c) for c in str(len(species))]
+        assert first[-5:] == bytes([BLANK, DIGIT_0 + 1, SLASH] + total + [BLANK] * (2 - len(total)))
+        # the rods' row and the times' row are filled in
+        assert set(info_row(game, INFO_Y + 1)) != {0x7F}
+        assert set(info_row(game, INFO_Y + 2)) != {0x7F}
+        shown_matches_buffers(game)
+
+        # A: the cry of a seen species, by its index (the PokemonCries row)
+        cries = []
+        game.gb.hook_register(*game.symbol("PlayCry"),
+                              lambda _: cries.append(game.gb.register_file.D << 8
+                                                     | game.gb.register_file.E), None)
+        game.press("a", 2, 10)
+        assert cries == [species[0] - 1]
+        game.press("right", 2, 6)
+        game.press("a", 2, 10)
+        assert cries == [species[0] - 1, species[1] - 1]
+        # never seen: no cry
+        game.press("right", 2, 6)
+        game.press("a", 2, 10)
+        assert len(cries) == 2
+        assert first != bytes(info_row(game, INFO_Y))  # the name changed
+
+
+def lcd_lines(game, frames=3):
+    """The lines LCDDexGrid sets a palette on in a frame, and the line it ends on."""
+    writes = []
+    game.gb.hook_register(*game.symbol("LCDDexGrid.store"),
+                          lambda _: writes.append((game.gb.memory[0xFF44], game.gb.register_file.A)),
+                          None)
+    game.tick(frames)
+    game.gb.hook_deregister(*game.symbol("LCDDexGrid.store"))
+    frame = writes[-10:]
+    return [line for line, _ in frame], frame[-1][1]
+
+
+def in_rows(lines, firsts):
+    # five palettes a row, each on its line or a few later (DEXGRID_LCD_SLACK)
+    return all(first + i <= line <= first + i + 4
+               for (first, i), line in zip([(y, i) for y in firsts for i in range(5)], lines))
+
+
+def test_lcd_rows_stop_after_the_grid(guide_state):
+    # LCDDexGrid stops at the end of the palettes, wherever the grid starts:
+    # the Field Guide's is higher than the grid Pokedex's
+    with Game() as game:
+        game.load_state(guide_state)
+        species = method_species(game, GUIDE_FISH)
+        assert len(species) > 5
+        open_guide(game, GUIDE_FISH)
+        lines, last = lcd_lines(game)
+        assert len(lines) == 10 and in_rows(lines, GRID_LINES), lines
+        assert last == IDLE_LINE
+
+    from test_dex_options import select_start_menu_item
+    with Game() as game:
+        game.load_state(guide_state)
+        game.press("start", 2, 40)
+        select_start_menu_item(game, STARTMENUITEM_POKEDEX)
+        game.press("a", 2, 120)
+        lines, last = lcd_lines(game)
+        assert len(lines) == 10 and in_rows(lines, DEX_GRID_LINES), lines
+        assert last == IDLE_LINE
 
 
 def test_empty_map(guide_state):
@@ -336,7 +566,8 @@ def test_empty_map(guide_state):
         assert not visible_minis(game)
         assert cursor_attrs(game, 0) == {0}
         tiles = game.read_raw("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)
-        assert set(tiles[11 * SCREEN_WIDTH:12 * SCREEN_WIDTH]) != {0x7F}  # "No wild #mon"
+        assert set(tiles[EMPTY_Y * SCREEN_WIDTH:(EMPTY_Y + 1) * SCREEN_WIDTH]) != {0x7F}  # "No wild #mon"
+        assert set(tiles[INFO_Y * SCREEN_WIDTH + 1:(INFO_Y + 1) * SCREEN_WIDTH - 1]) == {0x7F}
         shown_matches_buffers(game)
         for button in ("select", "right", "left", "down"):
             game.press(button, 2, 6)
