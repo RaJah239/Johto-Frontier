@@ -7,7 +7,7 @@ How opposing trainers decide what to do each turn: which move to use, when to sw
 - **Link battles** use no AI.
 
 ## What the AI knows
-- It can see all of your Pokémon's moves, held items and abilities.
+- It can see the moves, held items and abilities of your Pokémon that's out and of every Pokémon you've sent out this battle. Of the rest of your team it only knows how many are left and how healthy they are (what your party's balls show).
 - It does **not** see what you pick this turn. It decides both its move and whether to switch before your menu opens, against the Pokémon you have out at the start of the turn, so it can't react to a move you pick or a switch you make that turn. It only knows the last move you used.
 - It keeps count of how many times you switch out from the battle menu this battle.
 - You can view the opponent's moves and items in the 'Info' tab during trainer battles.
@@ -30,7 +30,7 @@ How opposing trainers decide what to do each turn: which move to use, when to sw
 ## A turn, step by step
 1. **Pick a move.** Every move is scored (see below), then the most promising moves are played out to see which one actually wins (see [8. Playing out each move](#8-playing-out-each-move)). The AI also decides here whether it *should* switch out because something has gone wrong (see [Smart switching](#smart-switching)).
 2. **Decide whether to switch** (still before your menu opens; the switch itself happens at the start of the turn).
-   - If step 1 found a move that **wins** the fight, it stays in and uses it.
+   - If step 1 found a move that **wins** the fight, it stays in and uses it, unless it expects you to switch to a Pokémon that walls it (see "Switching ahead of you" in [The 1-on-1 check](#the-1-on-1-check)).
    - If step 1 asked for a switch, it switches (unless it's trapped, set up or alone, see [When it won't switch](#when-it-wont-switch)).
    - Otherwise it plays out the 1-on-1 and switches if it's losing and another Pokémon would do better (see [The 1-on-1 check](#the-1-on-1-check)).
    - A Pokémon that knows **Teleport** uses it instead of a plain switch most of the time, since Teleport always goes last (see [Teleport](#teleport)).
@@ -95,7 +95,7 @@ Each kind of move gets its own check. The main ones:
   - Agility only when it's slower
   - it won't boost while you can force it out (Roar, Whirlwind, Haze, Reset Stats) or when you're behind a Substitute
   - it stops boosting once it's at +2, or when it and you could each knock the other out in two hits
-  - past +2 it only keeps going while you're boosting too, and never once its attacking stat is at +6 (Calm Mind and Quiver Dance stop at +6 Sp. Atk, Bulk Up at +6 Attack) or it can already knock you out in two hits
+  - past +2 it only keeps going while you're boosting too (not while it's badly poisoned), and never once its attacking stat is at +6 (Calm Mind and Quiver Dance stop at +6 Sp. Atk, Bulk Up at +6 Attack) or it can already knock you out in two hits
   - it may set up while you're asleep for more turns than you'd need to hit it (one if it's faster, two if you are)
   - when you set up last turn (Swords Dance, Calm Mind, Substitute…) and it can't knock you out in two hits, it usually boosts back
   - never with Contrary
@@ -136,7 +136,7 @@ Each kind of move gets its own check. The main ones:
   - Acrobatics with no held item
   - Brick Break after you set up a screen
   - Body Press at +1 Defense
-  - Earthquake and Magnitude when you're underground
+  - Earthquake and Magnitude when you're underground and it's faster (when it's slower and you used Dig last, half the time it expects you to dig again)
   - Snore while it's fast asleep, and Fake Out on its first turn out (a free hit and a flinch)
   - Gust when you're flying (and it's faster)
 - **Risky moves:**
@@ -144,22 +144,27 @@ Each kind of move gets its own check. The main ones:
   - Explosion is held back while you have Protect, except right after you protected yourself: Protect always fails twice in a row
   - a Ghost type's Curse costs half its max HP: it's avoided at half HP or less (it would faint), never used then by its last Pokémon, never through a Substitute, and favoured against your last Pokémon (it can't switch the curse away)
   - Close Combat, Superpower, Overheat, Leaf Storm and Draco Meteor are less likely above half HP, unless they knock you out
+  - recoil moves (Double-Edge, Flare Blitz…) are slightly avoided at half HP or less, unless Rock Head, Magic Guard or Ultimate stops the recoil
   - Flail is held back until 1/4 HP; its damage estimates use its real power from its HP (up to 200)
   - Super Fang is avoided when you're low
   - Avalanche and Revenge are avoided when it's low, and favoured when it's slower and survives your attack (they double after being hit)
   - Sucker Punch may be avoided after you used a status move
 - **Other:**
-  - Recover and the like: favoured below half HP when you could knock it out before it moves again, and always at 1/4 HP or less; not while badly poisoned or when you could knock it out in two hits from full HP. Rest cures the poison, so only your three hits from full HP (one with Sleep Talk) hold Rest back. Slack Off has priority, so unless you have a priority attack too it counts as healing before you hit
+  - Recover and the like: never at full HP, while it's locked into a move by a Choice item, once bad poison takes 5/16 a turn or more, or when you could knock it out in two hits from full HP (healing can't keep up). Otherwise only below half HP, and then:
+    - when it heals first (it's faster, or Slack Off's priority and you have no priority attack): favoured when you could knock it out now
+    - when you hit first: avoided if your hit knocks it out (the heal never comes), favoured if you could knock it out in two hits
+    - always favoured at 1/4 HP or less, unless you hit first and knock it out
+  - Rest cures the poison, so only your three hits from full HP (one with Sleep Talk) hold it back. Lugia, Ho-Oh and Mewtwo heal whenever they're below half HP, and much more eagerly. At +2 evasion or more any Pokémon heals whenever it's below half HP (unless it's Choice-locked), whatever your hits
   - Sleep Talk only while asleep
   - Heal Bell only if a teammate has a status
   - Baton Pass only with a teammate to pass to
-  - Pursuit is less likely against your last Pokémon, and favoured when you'll likely switch out: you've switched out twice or more this battle, or you're locked (Choice item or Encore) into a status move or a move its Pokémon resists or is immune to
+  - Pursuit is less likely against your last Pokémon, and favoured when you'll likely switch out (see **Your habits** in [9. After playing out](#9-after-playing-out), or you're locked by a Choice item or Encore into a status move or a move its Pokémon resists or is immune to)
   - Mean Look and Spider Web: not on your last Pokémon, when it shouldn't set up (you'd knock it out first) or below half HP; usually used when you're badly poisoned, infatuated, identified, in Rollout or have a Nightmare, otherwise only when none of your attacks hits it better than not very effectively
   - Counter and Mirror Coat are usually favoured right after you used a physical (Counter) or special (Mirror Coat) attack
   - Encore only when faster: favoured when your last move is resisted or does nothing to its Pokémon, never when it's super effective
   - Attract mostly on your Pokémon's first turn, never on Oblivious
   - U-turn, Flip Turn and other pivot moves are favoured when you could knock it out in two hits but it can't do the same to you
-  - Aqua Ring (it heals 1/16 each turn but can't switch out) is avoided when you could knock it out, or when it would rather switch out of a bad matchup
+  - Aqua Ring (it heals 1/16 each turn but can't switch out) is avoided when you could knock it out, or when one of your Pokémon's moves hits it super effectively (it may want to switch out)
 - **Rocky Helmet and Rough Skin:** a damaging move that makes contact against your Pokémon with a Rocky Helmet or Rough Skin is discouraged for each of them (once more when its Pokémon is at or below 1/4 HP). Magic Guard Pokémon and Protect Pads holders aren't discouraged, since they take no recoil. See "Playing around Rocky Helmet and Rough Skin" below.
 - **Flinch moves:** only favoured when it's faster and you're paralyzed, or when it has Blessing (Serene Grace)
 - **Thunderbolt, Flamethrower and similar attacks** aren't avoided just because you can't be paralyzed or burned
@@ -250,6 +255,9 @@ Then:
 - **If none of them wins**, the earlier scores decide, with a small push toward the move that would take the most HP off you and every attack within 1/32 of your max HP of it (so the added effect check below picks between them). An attack that would win if it hits, but loses after a first-turn miss, counts as the chance that it hits every time (at most just short of a win): a 64% win beats a sure loss.
 - **A lucky critical hit:** if nothing wins, an attack that would win if its first hit were a critical hit (a 1/8 chance or better: a high-critical move, Super Luck, Scope Lens, Focus Energy) is picked instead. Its last Pokémon also takes the 1/24 chance of a plain attack. Not when its best attack already knocks you out as it goes down.
 - **Against a set-up sweeper:** if nothing wins, but you're at +2 or more in Attack, Sp. Atk, Speed or evasion and it can live long enough to Haze, Roar or Whirlwind you, it does that rather than throw away a losing attack, so its next Pokémon gets a fair fight. A move that knocks you out as it goes down counts the same.
+- **Near wins:** when no move wins on its weakest rolls (and your strongest), but the move that does the most damage would leave your Pokémon with at most about 7.5% of its max HP, it counts it as a win: on average rolls it would knock you out first. A fight you win by setting up (see "You setting up" above) never counts as a near win.
+- **Critical hits and your luck items:** for each winning attack, it also plays out the fight with your first hit a critical hit (1.5x), and, if you hold one, with your Quick Claw letting you move first on the first turn, your King's Rock making it flinch on the first turn (when you're faster), or your Focus Band letting your Pokémon live its knock-out hit at 1 HP. A win that holds against all of them ranks above one that one of them would turn (still below a 100%-accurate win of either kind, if the move can miss).
+- **Speed ties:** when no move wins and its Pokémon ties yours in Speed (not under Trick Room), it plays out its strongest attack again with its Pokémon moving first. If that wins, it takes the coin flip (ranked below any sure win).
 
 So it picks Toxic, Thunder Wave, Swords Dance, Recover or Haze because they *win the fight*, not just because a rule favours them. A Pokémon that needs three Swords Dances to win will use the first one, then keep boosting on the next turns until attacking wins (it plays the fight out again every turn), rather than settle for one boost and a Hyper Beam.
 
@@ -257,7 +265,7 @@ So it picks Toxic, Thunder Wave, Swords Dance, Recover or Haze because they *win
 A few more checks cover what the 1-on-1 doesn't:
 - **Added effects:** among the moves tied for its best (several winning attacks, say), the ones whose added effect would work now win the tie, the bigger chance first: a status your Pokémon can get (not against Magic Bounce), a flinch when it moves first, or a stat drop (not through a Substitute). Blessing doubles the chance, as in battle.
 - **Last turn:** when no move wins, it moves first but can't survive your next hit (your strongest roll; no Focus Sash or Sturdy, and you have no priority move), and its best attack would take less than a third of your HP, it spends its last move on something that outlasts its Pokémon: Spikes, Stealth Rock, Toxic Spikes or Sticky Web (not up yet, not against Magic Bounce, and you have another Pokémon), Reflect or Light Screen (not up yet), a status move (you have no status, Substitute or Safeguard) or Leech Seed (you aren't seeded or behind a Substitute). Not while Taunted.
-- **Your likely switch-in:** when it has a winning move and you'll likely switch out (see **Your habits** below, or you're locked into a status move or a move its Pokémon resists), it works out which of your healthy benched Pokémon its best moves hit worst (by type). It only counts Pokémon you've sent out this battle: it doesn't know the rest of your team. Among the moves tied for its best, the attacks that would do less damage to that Pokémon (worked out with its real stats, types and ability, as it comes in) lose the tie. So with Thunderbolt and Surf both winning, it uses Surf if your Ground type is waiting, and Waterfall over Surf if your waiting Pokémon has high Sp. Def and low Defense.
+- **Your likely switch-in:** when it has a winning move and you might switch out (you've switched out at least once this battle, or you're locked into a status move or a move its Pokémon resists), it works out which of your healthy benched Pokémon its best moves hit worst (by type). It only counts Pokémon you've sent out this battle: it doesn't know the rest of your team. Among the moves tied for its best, the attacks that would do less damage to that Pokémon (worked out with its real stats, types and ability, as it comes in) lose the tie. So with Thunderbolt and Surf both winning, it uses Surf if your Ground type is waiting, and Waterfall over Surf if your waiting Pokémon has high Sp. Def and low Defense.
 - **Something that lasts, for free:** when a move wins anyway and its Pokémon would still win after spending its first turn doing nothing, it uses that turn on something that outlasts the fight: entry hazards (you have two or more other healthy Pokémon), Reflect or Light Screen (it has another Pokémon to pass them to) or a status move (you'll likely switch out: your Pokémon keeps the status when it comes back). Not against Magic Bounce or while Taunted.
 - **Your Protect habit:** it remembers when your Pokémon protected itself (only a Protect that worked counts; a new Pokémon out starts fresh). If it protected two and four turns ago but not last turn (every other turn), it expects a Protect now: the turn is free, so it puts up entry hazards or a screen that's worth it (as above), whether or not a move wins. Not a status move, which Protect would block.
 - **Moves that outlast the fight:** when no move wins and its best losing attack would take less off you than a lasting move is worth, it uses the lasting move instead. Each is worth, as a share of your Pokémon's HP: Spikes, Stealth Rock or Toxic Spikes (not up yet; not against Magic Bounce) 1/8 for each of your healthy Pokémon still to come in, Sticky Web 1/16; Reflect or Light Screen (not up, the kind you hit with) 1/8 for each of its other Pokémon (at most 2); Rain Dance, Sunny Day, Sandstorm or Snow (not up) 1/8 for each of its other Pokémon the weather helps (Swift Swim, Rain Dish, Hydration, Chlorophyll, Solar Power, Photosynthesis, Sand Rush, Sand Body, Slush Rush, Ice Body; at most 2); Trick Room (not up) 1/8 for each of its other Pokémon slower than yours (at most 2); Icy Wind, Rock Tomb, Bulldoze and other Speed-lowering attacks 1/8 for each of its other Pokémon the -1 Speed lets outspeed yours (at most 2) plus the attack's own damage (not when the drop does nothing: -6 Speed, Substitute, Mist, Resilience, Contrary; nor when you'll likely switch out or Trick Room is up); Toxic, Thunder Wave or a sleep move (when it would work on you) 1/8 for each of its other Pokémon (at most 2), Will-O-Wisp the same against a physical attacker (half against a special one), Poison half, all times the move's hit chance.
@@ -414,21 +422,22 @@ In the wild, Teleport escapes from a higher-level Pokémon, fails against a lowe
 ### Smart switching
 While picking its move, it also decides to switch out at the start of the turn when:
 - it's locked into a move (Choice item or Encore) that:
+  - is a status move
   - does nothing to your Pokémon (type or ability)
   - is not very effective
   - has no PP left
   - your likely switch-in resists or is immune to (by type): you'll likely switch out and have a healthy Pokémon it has seen that walls the move
 
   This applies at any HP.
-- its Accuracy is at -2 or lower
 
 These only apply when it has more than 1/4 of its HP. Otherwise it stays in and takes the hit:
-- its main attacking stat (Attack for physical attackers, Sp. Atk for special ones) is at -2 or lower and neither is boosted: 80% of the time
+- its Accuracy is at -2 or lower
+- its main attacking stat (Attack for physical attackers, Sp. Atk for special ones; not a mixed attacker) is at -2 or lower and neither is boosted: 80% of the time
 - it's cursed
 - it's badly poisoned for 4+ turns: always below half HP, 50% of the time above
 - it's seeded by Leech Seed: 30% each turn
 
-For the last four:
+For these five:
 - It stays in if it can knock you out this turn. It still switches if you just used Protect or Substitute, or have an intact Focus Sash or Sturdy, because the knock-out isn't sure then.
 - It stays in if it's already set up.
 - Magic Guard Pokémon ignore curse, poison and Leech Seed.
@@ -453,11 +462,6 @@ Smart switching also doesn't happen at +2 or more in Attack, Sp. Atk, Defense or
 
 ### Boss and regular trainers
 Every trainer uses the full AI described here. The only difference: a regular trainer (a class without `AI_BOSS_SWITCH` in `data/trainers/attributes.asm`) makes at most 5 voluntary switches per battle; bosses (and the Battle Tower) have no limit. Every trainer stays in anyway 10% of the time instead of a switch the 1-on-1 check wanted.
-
-- **Near wins:** when no move wins on its weakest rolls (and your strongest), but the move that does the most damage would leave your Pokémon with at most about 7.5% of its max HP, it counts it as a win: on average rolls it would knock you out first.
-- **Critical hits and your luck items:** for each winning attack, it also plays out the fight with your first hit a critical hit (1.5x), and, if you hold one, with your Quick Claw letting you move first on the first turn, your King's Rock making it flinch on the first turn (when you're faster), or your Focus Band letting your Pokémon live its knock-out hit at 1 HP. A win that holds against all of them ranks above one that one of them would turn (still below a 100%-accurate win of either kind, if the move can miss).
-- **Speed ties:** when no move wins and its Pokémon ties yours in Speed (not under Trick Room), it plays out its strongest attack again with its Pokémon moving first. If that wins, it takes the coin flip (ranked below any sure win).
-- **You setting up:** a win only counts if it also holds when you set up first (see "You setting up" in [8. Playing out each move](#8-playing-out-each-move)); a fight you win by setting up never counts as a near win.
 
 - The limit covers every switch the AI chooses (the 1-on-1 check, smart switching, and the 10% Teleport switch). After it, a regular trainer stays in and fights, and also won't use a pivot move or Teleport to leave.
 - Pivot moves (U-turn, Volt Switch) and Teleport don't count toward the limit.
@@ -504,7 +508,7 @@ This is why a Knock Off user can win a fight against a Rocky Helmet or Focus Sas
 **What it doesn't model:** other items Knock Off takes (only the ones above count), and the freed Choice hit doesn't replace its priority, Gale Wings or recharge hits.
 
 ## Thinking time
-All of this runs on the Game Boy at the start of the turn, behind the open battle menu: you can move the cursor meanwhile, and it never affects the choice. Fight opens the move list right away, and you can look through your moves there too. If you pick a move or another option before the AI is done, the cursor turns hollow and the game goes on once it is. (With Encore or no usable move, Fight waits as well.) (When your Pokémon is locked into its move there is no menu, so that turn just waits.) `tools/benchmark_ai.py` measures it over 55 fixed battles, chosen to be slow: full teams of six with four usable moves each and long stall matchups. There it takes about 40 frames (0.7 seconds) on average and 91 frames (1.5 seconds) at worst, when no move wins and it plays out set-up plans and every other Pokémon. It is much quicker when a move wins outright: then no switch is played out.
+All of this runs on the Game Boy at the start of the turn, behind the open battle menu: you can move the cursor meanwhile, and it never affects the choice. Fight opens the move list right away, and you can look through your moves there too. If you pick a move or another option before the AI is done, the cursor turns hollow and the game goes on once it is. (With Encore or no usable move, Fight waits as well.) (When your Pokémon is locked into its move there is no menu, so that turn just waits.) `tools/benchmark_ai.py` measures it over 55 fixed battles, chosen to be slow: full teams of six with four usable moves each and long stall matchups. There it takes about 41 frames (0.7 seconds) on average and 92 frames (1.5 seconds) at worst, when no move wins and it plays out set-up plans and every other Pokémon. It is much quicker when a move wins outright: then no switch is played out.
 
 Those figures leave out the music and screen updates; with them the slowest of these turns takes 106 frames (1.8 seconds). `tools/benchmark_menu.py` measures what you wait after picking a move, with Fight pressed as soon as the menu opens: 46 frames on average and 103 at worst if you pick as soon as the list shows, 5 and 43 after one second in the list, and nothing you would notice after two.
 
