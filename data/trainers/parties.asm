@@ -51,6 +51,23 @@
 ;		db CURSE, REST, EARTHQUAKE, BODY_SLAM
 ;	db -1 ; end
 
+;EXAMPLE
+;YoungsterGroup:
+;	; MIKEY (Route 2: AreaBonus +2)
+;	db "Mikey@", TRAINERTYPE_NORMAL
+;	trmon 4, PIDGEY
+;	trmon 5, CYNDAQUIL
+;	db -1 ; end
+;
+;	; ALBERT (with held items, still auto-scales + auto-evolves + smart moves)
+;	db "Albert@", TRAINERTYPE_ITEM
+;	trmon 6, ZUBAT, BERRY
+;	trmon 7, MAREEP, ORAN_BERRY
+;	db -1 ; end
+
+
+; Note: `ExcludedScalingTrainerClasses` has the list of trainers classes that don't auto scale levels 
+
 SECTION "Enemy Trainer Parties 1", ROMX
 
 FalknerGroup:
