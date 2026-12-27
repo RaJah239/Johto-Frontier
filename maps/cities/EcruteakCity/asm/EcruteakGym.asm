@@ -157,7 +157,7 @@ EcruteakGymMortyScript:
 	verbosegiveitem TM_SHADOW_BALL
 	iffalse_endtext
 	setevent EVENT_GOT_ECRUTEAK_GYM_TM
-	jumpthisopenedtext
+	writethistext
 		text "It's Shadow Ball."
 		line "It causes damage"
 		cont "and may reduce"
@@ -166,6 +166,10 @@ EcruteakGymMortyScript:
 		para "Use it if it"
 		line "appeals to you."
 		done
+	promptbutton
+	setval 1
+	callstd ReceiveBPScript
+	endtext
 
 .SpeechAfterTMText
 		text "I see…"
@@ -214,12 +218,17 @@ EcruteakGymMortyScript:
 	clearevent EVENT_BEAT_MEDIUM_MARTHA
 	clearevent EVENT_BEAT_MEDIUM_GRACE
 	appear ECRUTEAKGYM_POKE_BALL
-	showthistext
+	opentext
+	writethistext
 	    text "Morty: Lost again…"
 		line "Maybe you've got"
 		cont "more than just"
 		cont "mere strength."
 		done
+	promptbutton
+	setval 3
+	callstd ReceiveBPScript
+	closetext
 	playsound SFX_WARP_TO
 	special FadeOutPalettes
 	waitsfx

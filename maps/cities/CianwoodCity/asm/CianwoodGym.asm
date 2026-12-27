@@ -143,13 +143,17 @@ CianwoodGymChuckScript:
 	verbosegiveitem TM_DRAIN_PUNCH
 	iffalse_endtext
 	setevent EVENT_GOT_CIANWOOD_GYM_TM
-	jumpthisopenedtext
+	writethistext
 		text "That is Meteor"
 		line "Mash."
 
 		para "It may raise the"
 		line "user's Attack."
 		done
+	promptbutton
+	setval 1
+	callstd ReceiveBPScript
+	endtext
 
 .SpeechAfterTMText
 		text "Wahahah! I enjoyed"
@@ -196,13 +200,18 @@ CianwoodGymChuckScript:
 	clearevent EVENT_BEAT_SAILOR_STEELE
 	clearevent EVENT_BEAT_BLACKBELT_LUNG
 	appear CIANWOODGYM_POKE_BALL
-	showthistext
+	opentext
+	writethistext
 		text "Chuck: You're some-"
 		line "thing special kid!"
 
 		para "No wonder you"
 		line "became champion."
-		done 
+		done
+	promptbutton
+	setval 3
+	callstd ReceiveBPScript
+	closetext
 	playsound SFX_WARP_TO
 	special FadeOutPalettes
 	waitsfx

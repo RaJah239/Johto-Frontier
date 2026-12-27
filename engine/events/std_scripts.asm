@@ -45,6 +45,7 @@ StdScripts::
 	add_stdscript GrandGauntletItemsScript
 	add_stdscript OverworldMonScript
 	add_stdscript ReceiveModScript
+	add_stdscript ReceiveBPScript
 
 OverworldMonScript:
 ; Show the picture of the species in wScriptVar while its cry plays,
@@ -794,6 +795,31 @@ ReceiveModScript:
 	waitsfx
 	promptbutton
 	end
+
+ReceiveBPScript:
+; Give [wScriptVar] BP (1-255), display the top-right BP box, print
+; "<PLAYER> received <N> BP!", and play SFX_ITEM. Expects an open textbox.
+	callasm .GiveBPFromScriptVar
+	special PlaceBPTopRight
+	writethistext
+		text "<PLAYER> received"
+		line "@"
+		text_decimal wScriptVar, 1, 3
+		text " BP!"
+		done
+	playsound SFX_ITEM
+	waitsfx
+	waitbutton
+	end
+
+.GiveBPFromScriptVar:
+	xor a
+	ldh [hMoneyTemp + 0], a
+	ldh [hMoneyTemp + 1], a
+	ld a, [wScriptVar]
+	ldh [hMoneyTemp + 2], a
+	ld bc, hMoneyTemp
+	farjp GiveBP
 
 GameCornerCoinVendorScript:
 	faceplayer

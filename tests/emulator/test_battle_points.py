@@ -265,3 +265,39 @@ def test_battle_plaza_bp_mart_loads(booted):
     assert regs["wCurMartCount"][0] == 16
     assert regs["wMartItem1BCD"][:3] == bytes([0x00, 0x00, 0x15])  # Focus Sash: 15 BP
     assert regs["wMartItem1BCD"][3:6] == bytes([0x00, 0x00, 0x48])  # Leftovers: 48 BP
+
+
+@pytest.mark.parametrize("start,amount,want", [
+    (0, 1, 1),
+    (10, 3, 13),
+    (MAX_BP - 1, 3, MAX_BP),
+])
+def test_receive_bp_from_script_var(booted, start, amount, want):
+    with Game() as game:
+        game.load_state(booted)
+        regs = game.call(
+            "ReceiveBPScript.GiveBPFromScriptVar",
+            writes={
+                "wBattlePoints": start.to_bytes(3, "little"),
+                "wScriptVar": bytes([amount]),
+            },
+            reads=[("wBattlePoints", 3), ("wScriptVar", 1)],
+        )
+    assert int.from_bytes(regs["wBattlePoints"], "little") == want
+    assert regs["wScriptVar"][0] == amount
+
+
+@pytest.mark.parametrize("hard_mode,want_bp", [
+    (False, 1),
+    (True, 3),
+])
+def test_battle_tower_victory_bp_amount(booted, hard_mode, want_bp):
+    with Game() as game:
+        game.load_state(booted)
+        opts2 = (1 << 4) if hard_mode else 0  # HARD_MODE bit in wOptions2
+        regs = game.call(
+            "SetBattleTowerVictoryBP",
+            writes={"wOptions2": bytes([opts2])},
+            reads=[("wScriptVar", 1)],
+        )
+    assert regs["wScriptVar"][0] == want_bp

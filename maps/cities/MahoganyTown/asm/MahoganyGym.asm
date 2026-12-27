@@ -131,7 +131,7 @@ MahoganyGymPryceScript:
 	verbosegiveitem TM_AVALANCHE
 	iffalse_endtext
 	setevent EVENT_GOT_MAHOGANY_GYM_TM
-	jumpthisopenedtext
+	writethistext
 		text "That TM contains"
 		line "Icy Wind."
 
@@ -142,6 +142,10 @@ MahoganyGymPryceScript:
 		line "the harshness of"
 		cont "winter."
 		done
+	promptbutton
+	setval 1
+	callstd ReceiveBPScript
+	endtext
 
 .SpeechAfterTMText
 		text "When the ice and"
@@ -197,7 +201,8 @@ MahoganyGymPryceScript:
 	clearevent EVENT_BEAT_BOARDER_RONALD
 	clearevent EVENT_BEAT_BOARDER_DOUGLAS
 	appear MAHOGANYGYM_POKE_BALL
-	showthistext
+	opentext
+	writethistext
 		text "Pryce: Impressive!"
 		line "Truly impressive!"
 
@@ -205,6 +210,10 @@ MahoganyGymPryceScript:
 		line "Pryce, ackowledge"
 		cont "you <PLAYER>!"
 		done
+	promptbutton
+	setval 3
+	callstd ReceiveBPScript
+	closetext
 	playsound SFX_WARP_TO
 	special FadeOutPalettes
 	waitsfx

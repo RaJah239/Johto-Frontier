@@ -80,6 +80,8 @@ Script_BattleRoomLoop:
 	applymovement BATTLETOWERBATTLEROOM_RECEPTIONIST, MovementData_BattleTowerBattleRoomReceptionistWalksToPlayer
 	applymovement PLAYER, MovementData_BattleTowerBattleRoomPlayerTurnsToFaceReceptionist
 	opentext
+	callasm SetBattleTowerVictoryBP
+	callstd ReceiveBPScript
 	writetext Text_YourMonWillBeHealedToFullHealth
 	waitbutton
 	closetext
@@ -174,8 +176,20 @@ Script_BeatenAllTrainers:
 	warpfacing UP, BATTLE_TOWER_1F, 7, 7
 Script_BeatenAllTrainers2:
 	opentext
+	callasm SetBattleTowerVictoryBP
+	callstd ReceiveBPScript
 	writetext Text_CongratulationsYouveBeatenAllTheTrainers
 	sjump Script_GivePlayerPointsThenPrize
+
+SetBattleTowerVictoryBP:
+	ld a, 1
+	ld hl, wOptions2
+	bit HARD_MODE, [hl]
+	jr z, .store
+	ld a, 3
+.store
+	ld [wScriptVar], a
+	ret
 
 Text_BattleFactoryNextUpOpponentNo:
 	text "Next up, opponent"

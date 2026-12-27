@@ -89,7 +89,7 @@ VioletGymFalknerScript:
 	verbosegiveitem TM_ROOST
 	iffalse_endtext
 	setevent EVENT_GOT_VIOLET_GYM_TM
-	jumpthisopenedtext
+	writethistext
 		text "Technical Machine"
 		line "or TM for short."
 
@@ -108,6 +108,10 @@ VioletGymFalknerScript:
 		cont "many times as one"
 		cont "likes."
 		done
+	promptbutton
+	setval 1
+	callstd ReceiveBPScript
+	endtext
 
 .SpeechAfterTMText
 		text "I'm going to train"
@@ -155,7 +159,8 @@ VioletGymFalknerScript:
 	clearevent EVENT_BEAT_BIRD_KEEPER_ROD
 	clearevent EVENT_BEAT_BIRD_KEEPER_ABE
 	appear VIOLETGYM_POKE_BALL
-	showthistext
+	opentext
+	writethistext
 		text "Falkner: What an"
 		line "intense battle!"
 		
@@ -164,7 +169,11 @@ VioletGymFalknerScript:
 		cont "once again, that"
 		cont "you're as tough as"
 		cont "ever!"
-		done 
+		done
+	promptbutton
+	setval 3
+	callstd ReceiveBPScript
+	closetext
 	playsound SFX_WARP_TO
 	special FadeOutPalettes
 	waitsfx

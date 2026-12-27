@@ -99,7 +99,7 @@ BlackthornGymClairScript:
 	verbosegiveitem TM_OUTRAGE
 	iffalse_endtext
 	setevent EVENT_GOT_BLACKTHORN_GYM_TM
-	jumpthisopenedtext
+	writethistext
 		text "You are free to"
 		line "enter the Dragon"
 		cont "Shrine behind this"
@@ -121,6 +121,10 @@ BlackthornGymClairScript:
 		cont "and come back with"
 		cont "your victory tale."
 		done
+	promptbutton
+	setval 1
+	callstd ReceiveBPScript
+	endtext
 
 .SpeechAfterTMText
 		text "Return as Champion"
@@ -172,13 +176,18 @@ BlackthornGymClairScript:
 	clearevent EVENT_BEAT_COOLTRAINERF_FRAN
 	clearevent EVENT_BEAT_COOLTRAINERF_LOLA
 	appear BLACKTHORNGYM_POKE_BALL
-	showthistext
+	opentext
+	writethistext
 		text "Clair: I wonder…"
 
 		para "…Just how far you"
 		line "can go with your"
 		cont "skill…"
 		done
+	promptbutton
+	setval 3
+	callstd ReceiveBPScript
+	closetext
 	playsound SFX_WARP_TO
 	special FadeOutPalettes
 	waitsfx

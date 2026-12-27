@@ -72,7 +72,9 @@ LancesRoomLanceScript:
 	setevent EVENT_DECO_SILVER_TROPHY
 	waitbutton
 	writetext LanceBattleAfterTextTropySenttoBedroomPC
-	waitbutton
+	promptbutton
+	setval 1
+	callstd ReceiveBPScript
 	closetext
 	callasm WaitForQuestNotify ; Defeat Lance merit banner, before the Hall of Fame
 	playsound SFX_ENTER_DOOR

@@ -111,11 +111,15 @@ OlivineGymJasmineScript:
 	verbosegiveitem TM_IRON_HEAD
 	iffalse_endtext
 	setevent EVENT_GOT_OLIVINE_GYM_TM
-	jumpthisopenedtext
+	writethistext
 		text "…You could use"
 		line "that TM to teach"
 		cont "TODOTEXT."
 		done
+	promptbutton
+	setval 1
+	callstd ReceiveBPScript
+	endtext
 
 .SpeechAfterTMText:
 		text "Um… I don't know"
@@ -147,14 +151,19 @@ OlivineGymJasmineScript:
 	clearevent EVENT_BEAT_HIKER_RUSTY
 	clearevent EVENT_BEAT_TEACHER_RAVEN
 	appear OLIVINEGYM_POKE_BALL
-	showthistext
+	opentext
+	writethistext
 		text "Jasmine: True to"
 		line "your reputation…"
 		
 		para "We'll have to try"
 		line "much harder as"
 		cont "well…"
-		done 
+		done
+	promptbutton
+	setval 3
+	callstd ReceiveBPScript
+	closetext
 	playsound SFX_WARP_TO
 	special FadeOutPalettes
 	waitsfx

@@ -120,7 +120,7 @@ GoldenrodGymWhitneyScript:
 	verbosegiveitem TM_ATTRACT
 	iffalse_endtext
 	setevent EVENT_GOT_GOLDENROD_GYM_TM
-	jumpthisopenedtext
+	writethistext
 		text "It's Attract!"
 		line "It makes full use"
 		cont "of a #mon's"
@@ -129,6 +129,10 @@ GoldenrodGymWhitneyScript:
 		para "Some people consi-"
 		line "der it hax. Hehe."
 		done
+	promptbutton
+	setval 1
+	callstd ReceiveBPScript
+	endtext
 
 .SpeechAfterTMText
 		text "Come for a visit"
@@ -167,7 +171,8 @@ GoldenrodGymWhitneyScript:
 	clearevent EVENT_BEAT_LASS_CARRIE
 	clearevent EVENT_BEAT_LASS_BRIDGET
 	appear GOLDENRODGYM_POKE_BALL
-	showthistext
+	opentext
+	writethistext
 		text "Whitney: You are"
 		line "still very strong."
 
@@ -178,6 +183,10 @@ GoldenrodGymWhitneyScript:
 		para "Let's do this again"
 		line "sometime."
 		done
+	promptbutton
+	setval 3
+	callstd ReceiveBPScript
+	closetext
 	playsound SFX_WARP_TO
 	special FadeOutPalettes
 	waitsfx

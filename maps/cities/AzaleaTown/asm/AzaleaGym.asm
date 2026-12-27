@@ -112,10 +112,14 @@ AzaleaGymBugsyScript:
 	verbosegiveitem TM_U_TURN
 	iffalse_endtext
 	setevent EVENT_GOT_AZALEA_GYM_TM
-	jumpthisopenedtext
+	writethistext
 		text "TODOTEXT"
 		line "about this TM."
 		done
+	promptbutton
+	setval 1
+	callstd ReceiveBPScript
+	endtext
 
 .SpeechAfterTMText
 		text "Bug #mon are"
@@ -170,7 +174,8 @@ AzaleaGymBugsyScript:
 	clearevent EVENT_BEAT_BUG_CATCHER_AL
 	clearevent EVENT_BEAT_BUG_CATCHER_JOSH
 	appear AZALEAGYM_POKE_BALL
-	showthistext
+	opentext
+	writethistext
 		text "Bugsy: Amazing"
 		line "<PLAY_G>!"
 		
@@ -179,6 +184,10 @@ AzaleaGymBugsyScript:
 		cont "more places than"
 		cont "my research!"
 		done
+	promptbutton
+	setval 3
+	callstd ReceiveBPScript
+	closetext
 	playsound SFX_WARP_TO
 	special FadeOutPalettes
 	waitsfx
