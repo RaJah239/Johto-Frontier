@@ -245,6 +245,16 @@ ApplyCleanseTagEffectOnEncounterRate::
 	srl b
 	ret
 
+ChooseWildSpawnMon::
+; ChooseWildEncounter from the map's land table, also while surfing, for a
+; wandering wild Pokémon (engine/overworld/wild_spawns.asm). nz if none.
+	call _GrassWildmonLookup
+	jr nc, ChooseWildEncounter.nowildbattle
+	inc hl
+	inc hl
+	inc hl
+	jr ChooseWildEncounter.grass
+
 ChooseWildEncounter:
 	call LoadWildMonDataPointer
 	jr nc, .nowildbattle
@@ -255,6 +265,7 @@ ChooseWildEncounter:
 	call CheckOnWater
 	ld de, WaterMonProbTable
 	jr z, .watermon
+.grass
 	inc hl
 	inc hl
 	call GetTimeOfDayNotEve

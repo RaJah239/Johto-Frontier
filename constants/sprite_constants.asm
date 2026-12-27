@@ -168,6 +168,13 @@ DEF NUM_POKEMON_SPRITES EQU const_value - SPRITE_POKEMON
 	const_next $e0
 	const SPRITE_DAY_CARE_MON_1 ; e0
 	const SPRITE_DAY_CARE_MON_2 ; e1
+; wandering wild Pokémon (engine/overworld/wild_spawns.asm): the species is in
+; the MAPOBJECT_SPAWN_SPECIES of the map objects using the slot
+	const SPRITE_SPAWN_1 ; e2
+	const SPRITE_SPAWN_2 ; e3
+	const SPRITE_SPAWN_3 ; e4
+DEF NUM_SPAWN_SPRITE_SLOTS EQU const_value - SPRITE_SPAWN_1
+	assert const_value <= $f0
 
 ; wVariableSprites indexes (see wram.asm)
 	const_next $f0

@@ -716,6 +716,9 @@ ENDM
 	ld bc, wObjectStructs ; redundant
 	farcall IsNPCAtCoord
 	jr nc, .no_npc
+	push bc
+	newfarcall WildSpawnBumpCheck
+	pop bc
 	call .CheckStrengthBoulder
 	jr c, .no_bump
 

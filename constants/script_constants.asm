@@ -169,6 +169,7 @@ DEF BGEVENT_ITEM EQU NUM_BGEVENTS
 	const OBJECTTYPE_COMMAND
 	const OBJECTTYPE_5
 	const OBJECTTYPE_6
+	const OBJECTTYPE_WILDSPAWN ; a wandering wild Pokémon (engine/overworld/wild_spawns.asm)
 DEF NUM_OBJECT_TYPES EQU const_value
 
 ; elevfloor macro values

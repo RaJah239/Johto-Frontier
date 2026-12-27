@@ -20,7 +20,7 @@ CopySpritePal::
 	; the slot has the overworld Poke Ball colours instead.
 	ld a, [wNeededPalIndex]
 	cp PAL_OW_FOLLOWER
-	jr nz, .got_index
+	jr nz, .check_spawn
 	ld a, [wFollowerBallTimer]
 	and a
 	ld a, PAL_OW_POKE_BALL
@@ -50,6 +50,16 @@ CopySpritePal::
 	jr .weather_tint
 
 .not_follower
+	sub PAL_OW_SPAWN_1
+	cp NUM_SPAWN_SPRITE_SLOTS
+	jr nc, .not_spawn
+	push hl
+	call LoadSpawnSpeciesColors
+	pop hl
+	jr .weather_tint
+
+.not_spawn
+	ld a, [wNeededPalIndex]
 	; Dynamic object palettes can be reloaded after the map's weather tint.
 	; BG-copy palettes already contain that tint.
 	cp FIRST_COPY_BG_PAL
@@ -69,6 +79,68 @@ CopySpritePal::
 	pop af
 	pop bc
 	pop hl
+	ret
+
+.check_spawn
+; A wild spawn starts from the follower's white too (or the darkness palette).
+	sub PAL_OW_SPAWN_1
+	cp NUM_SPAWN_SPRITE_SLOTS
+	ld a, [wNeededPalIndex]
+	jr nc, .got_index
+	ld a, PAL_OW_FOLLOWER_WHITE
+	jr .got_index
+
+; A wild spawn's sprite (LoadSpawnSprite) is drawn with its species' light
+; and dark colours as colours 1 and 2, and black as colour 3. a = its sprite
+; slot (SPRITE_SPAWN_1 + a), hl = the palette.
+LoadSpawnSpeciesColors:
+	push hl
+	newfarcall GetSpawnSlotSpecies ; hl = 16-bit index, bit 15 for a shiny
+	pop de ; destination
+	ld a, h
+	or l
+	ret z ; no spawn uses the slot
+	ld a, h
+	push af
+	res 7, h ; SPAWN_SHINY_F
+	push de
+	newfarcall GetMonPalettePointerByIndex ; preserves de
+	pop de
+	pop af
+	bit 7, a
+	jr z, .got_colors
+rept 2 * PAL_COLOR_SIZE
+	inc hl
+endr
+.got_colors
+	inc de ; colour 1
+	inc de
+	call GetSpritePalDaytime
+	ld c, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wOBPals1) ; also the bank of a palette override
+	ldh [rSVBK], a
+	push de
+	ld b, 2 * PAL_COLOR_SIZE
+.copy
+	ld a, BANK(PokemonPalettes)
+	call GetFarByte
+	inc hl
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .copy
+	xor a ; black
+	ld [de], a
+	inc de
+	ld [de], a
+	pop hl
+	ld a, c
+	cp NITE_F
+	call z, LoadFollowerSpeciesColors.Nite
+	pop af
+	ldh [rSVBK], a
 	ret
 
 ; a = OW palette index; return its source palette in hl.

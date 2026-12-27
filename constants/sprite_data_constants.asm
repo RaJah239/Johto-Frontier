@@ -64,6 +64,8 @@ DEF NUM_OW_BG_COPY_PALS EQU const_value - NUM_OW_INDIVIDUAL_PALS
 DEF NUM_OW_PALS EQU const_value
 ; Built by CopySpritePal from the party follower's species colours.
 DEF PAL_OW_FOLLOWER EQU NUM_OW_PALS
+; Built by CopySpritePal from the species colours of SPRITE_SPAWN_1 and up.
+DEF PAL_OW_SPAWN_1 EQU PAL_OW_FOLLOWER + 1
 
 ; OBJ palette slots with a regular use. Map objects fill up from slot 0, and
 ; field move effects use slot 7.

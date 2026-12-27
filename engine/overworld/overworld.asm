@@ -181,6 +181,11 @@ GetMonSprite:
 	jr z, .BreedMon2
 	cp SPRITE_VARS
 	jr nc, .Variable
+	cp SPRITE_SPAWN_1
+	jr c, .Icon
+	; a wild spawn: GetUsedSprite loads it (LoadSpawnSprite)
+	cp SPRITE_SPAWN_1 + NUM_SPAWN_SPRITE_SLOTS
+	jr c, .LoadedMon
 	jr .Icon
 
 .Normal:
@@ -273,6 +278,16 @@ _GetSpritePalette::
 	jr z, .is_breedmon
 	cp SPRITE_DAY_CARE_MON_2
 	jr z, .is_breedmon
+	sub SPRITE_SPAWN_1
+	cp NUM_SPAWN_SPRITE_SLOTS
+	jr nc, .not_spawn
+	; a wild spawn: its own palette (CopySpritePal)
+	add PAL_OW_SPAWN_1
+	ld c, a
+	ret
+
+.not_spawn
+	ld a, c
 	call GetMonSprite
 	jr c, .is_pokemon
 
@@ -330,6 +345,13 @@ _GetSpritePalette::
 	ret
 
 GetUsedSprite::
+	ldh a, [hUsedSpriteIndex]
+	sub SPRITE_SPAWN_1
+	cp NUM_SPAWN_SPRITE_SLOTS
+	jr nc, .not_spawn
+	farjp LoadSpawnSprite
+
+.not_spawn
 	ldh a, [hUsedSpriteIndex]
 	call SafeGetSprite
 	ldh a, [hUsedSpriteTile]

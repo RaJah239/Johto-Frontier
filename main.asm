@@ -885,3 +885,9 @@ MBC30Marker:
 SECTION "Trainer Sight", ROMX
 
 INCLUDE "engine/overworld/trainer_sight.asm"
+
+
+SECTION "Wild Spawns", ROMX
+
+INCLUDE "engine/overworld/wild_spawns.asm"
+INCLUDE "data/pokemon/overworld_behaviors.asm"

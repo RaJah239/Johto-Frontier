@@ -107,3 +107,13 @@ MACRO sine_table
 		dw sin(x * 0.5 / (\1))
 	endr
 ENDM
+
+MACRO ow_behavior
+; behavior 1, behavior 2[, modifiers] (data/pokemon/overworld_behaviors.asm)
+	db \1 | (\2 << 4)
+	if _NARG > 2
+		db \3
+	else
+		db 0
+	endc
+ENDM

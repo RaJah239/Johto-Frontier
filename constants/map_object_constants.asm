@@ -34,7 +34,9 @@ DEF OBJECT_1E               rb ; 1e
 DEF OBJECT_JUMP_HEIGHT      rb ; 1f
 DEF OBJECT_RANGE            rb ; 20
 DEF OBJECT_PAL_INDEX        rb ; 21
-                            rb_skip 6
+DEF OBJECT_SPAWN_DX         rb ; 22 WildSpawnBrain: player x - its x (wild spawns only)
+DEF OBJECT_SPAWN_DY         rb ; 23 WildSpawnBrain: player y - its y (wild spawns only)
+                            rb_skip 4
 DEF OBJECT_LENGTH EQU _RS
 DEF NUM_OBJECT_STRUCTS EQU 13 ; see wObjectStructs
 DEF FIRST_VRAM1_OBJECT_STRUCT EQU 10
@@ -118,6 +120,74 @@ DEF MAPOBJECT_LENGTH EQU _RS
 DEF NUM_OBJECTS EQU 18
 DEF PLAYER_OBJECT EQU 0
 
+; OBJECTTYPE_WILDSPAWN objects (engine/overworld/wild_spawns.asm) keep their
+; battle data in fields their type doesn't use
+DEF MAPOBJECT_SPAWN_SPECIES EQU MAPOBJECT_SCRIPT_POINTER ; 16-bit index; bit 15: shiny
+DEF MAPOBJECT_SPAWN_LEVEL   EQU MAPOBJECT_EVENT_FLAG + 2 ; the first padding byte
+DEF MAPOBJECT_SPAWN_STATE   EQU MAPOBJECT_EVENT_FLAG + 3 ; behavior and state (WILDSPAWN_*)
+DEF MAPOBJECT_SPAWN_MODS    EQU MAPOBJECT_SIGHT_RANGE    ; modifiers (OW_SPEEDY...)
+DEF SPAWN_SHINY_F EQU 7 ; in the high byte of MAPOBJECT_SPAWN_SPECIES
+
+; overworld behaviors (data/pokemon/overworld_behaviors.asm)
+	const_def
+	const OW_WANDERER    ; 0 random steps around its spot
+	const OW_SKITTISH    ; 1 flees from the player
+	const OW_AGGRESSIVE  ; 2 sees the player in front of it, then chases
+	const OW_SLEEPY      ; 3 still until the player is next to it
+	const OW_CURIOUS     ; 4 comes over to look, sometimes touches
+	const OW_TERRITORIAL ; 5 chases the player out of its area
+	const OW_PACER       ; 6 back and forth
+	const OW_LAZY        ; 7 mostly lies around
+	const OW_MIMIC       ; 8 copies the player's steps
+	const OW_HIT_AND_RUN ; 9 dashes at the player, then backs off
+	const OW_HIDER       ; a unseen until the player is close
+	const OW_TELEPORTER  ; b teleports away once
+	const OW_BURROWER    ; c burrows away once, comes up nearby
+DEF NUM_OW_BEHAVIORS EQU const_value
+	assert NUM_OW_BEHAVIORS <= 16
+
+; overworld behavior modifiers
+	const_def
+	const OW_NOCTURNAL_F ; Sleepy in the morning and day
+	const OW_DIURNAL_F   ; Sleepy in the evening and at night
+	const OW_SPEEDY_F    ; steps one speed faster
+	const OW_SLUGGISH_F  ; half its steps are pauses
+	const OW_BOLD_F      ; notices from 2 tiles farther; Repel doesn't stop it
+	const OW_TIMID_F     ; notices from 1 tile closer; never starts a battle itself
+DEF OW_NOCTURNAL EQU 1 << OW_NOCTURNAL_F
+DEF OW_DIURNAL   EQU 1 << OW_DIURNAL_F
+DEF OW_SPEEDY    EQU 1 << OW_SPEEDY_F
+DEF OW_SLUGGISH  EQU 1 << OW_SLUGGISH_F
+DEF OW_BOLD      EQU 1 << OW_BOLD_F
+DEF OW_TIMID     EQU 1 << OW_TIMID_F
+; a spawn's modifier byte: bit 6 is set once its shiny sparkle has shown
+DEF OW_SPARKLED_F EQU 6
+
+; MAPOBJECT_SPAWN_STATE
+DEF WILDSPAWN_BEHAVIOR_MASK EQU %1111
+DEF WILDSPAWN_ACTIVE_F EQU 4 ; it reacted to the player (woke, charging, chasing, revealed...)
+DEF WILDSPAWN_ONCE_F   EQU 5 ; its once-a-visit reaction is used ("Zzz", "?", a teleport)
+DEF WILDSPAWN_ALT_F    EQU 6 ; its behavior's second phase (retreating, going home...)
+DEF WILDSPAWN_ALT2_F   EQU 7 ; it hasn't moved since it last decided
+
+; WildSpawnBrain results: a direction (0-3) plus a speed (STEP_* << 2), or a wait
+DEF WILDSPAWN_WAIT_SLOW EQU $80
+DEF WILDSPAWN_WAIT_FAST EQU $81
+DEF WILDSPAWN_NO_DETOUR_F EQU 6 ; with a direction: don't try sideways if it's blocked
+
+; wWildSpawnEvent kinds (bits 5-6), by priority
+DEF WILDSPAWN_EVENT_OBJECT_MASK EQU %11111
+DEF WILDSPAWN_EVENT_MOVE    EQU 1 << 5 ; a teleporter or burrower moves away
+DEF WILDSPAWN_EVENT_SPOTTED EQU 2 << 5 ; its "!"
+DEF WILDSPAWN_EVENT_TOUCH   EQU 3 << 5 ; the battle starts
+DEF WILDSPAWN_EVENT_KIND_MASK EQU %1100000
+	assert NUM_OBJECTS <= WILDSPAWN_EVENT_OBJECT_MASK + 1
+
+; wSpawnEmote
+DEF SPAWN_EMOTE_SHOWN_F EQU 7
+DEF SPAWN_EMOTE_SLEEP    EQU 1 << 5
+DEF SPAWN_EMOTE_QUESTION EQU 2 << 5
+
 DEF MAPOBJECT_TYPE_MASK    EQU %00001111
 
 ; SpriteMovementData struct members (see data/sprites/map_objects.asm)
@@ -172,6 +242,7 @@ DEF MAPOBJECT_SCREEN_HEIGHT EQU (SCREEN_HEIGHT / 2) + 2
 	const SPRITEMOVEDATA_BOULDERDUST          ; 22
 	const SPRITEMOVEDATA_GRASS                ; 23
 	const SPRITEMOVEDATA_SWIM_WANDER          ; 24
+	const SPRITEMOVEDATA_WILDSPAWN            ; 25
 DEF NUM_SPRITEMOVEDATA EQU const_value
 
 ; StepFunction_FromMovement.Pointers indexes (see engine/overworld/map_objects.asm)
@@ -204,6 +275,7 @@ DEF NUM_SPRITEMOVEDATA EQU const_value
 	const SPRITEMOVEFN_SPIN_COUNTERCLOCKWISE ; 19
 	const SPRITEMOVEFN_BOULDERDUST           ; 1a
 	const SPRITEMOVEFN_GRASS                 ; 1b
+	const SPRITEMOVEFN_WILDSPAWN             ; 1c
 DEF NUM_SPRITEMOVEFN EQU const_value
 
 ; StepTypesJumptable indexes (see engine/overworld/map_objects.asm)

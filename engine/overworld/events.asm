@@ -187,6 +187,9 @@ PlayerEvents:
 	call CheckTrainerEvent
 	jr c, .ok
 
+	newfarcall CheckWildSpawnEvent
+	jr c, .ok
+
 	call CheckTileEvent
 	jr c, .ok
 
@@ -508,6 +511,7 @@ ObjectEventTypeArray:
 	dbw OBJECTTYPE_COMMAND, .command
 	dbw OBJECTTYPE_5, .five
 	dbw OBJECTTYPE_6, .six
+	dbw OBJECTTYPE_WILDSPAWN, .wildspawn
 	assert_table_length NUM_OBJECT_TYPES
 	db -1 ; end
 
@@ -562,6 +566,11 @@ endr
 .six
 	xor a
 	ret
+
+.wildspawn
+	ld a, BANK(WildSpawnScript)
+	ld hl, WildSpawnScript
+	jmp CallScript
 
 TryBGEvent:
 	call CheckFacingBGEvent
@@ -951,6 +960,9 @@ CountStep:
 
 	; every HEALER_CHARM_STEPS steps, the Healer Charm mod heals the party a little
 	farcall HealerCharmStep
+
+	; wandering wild Pokémon come in now and then
+	farcall WildSpawnStep
 
 	; Every 4 steps, deal damage to all poisoned Pokemon.
 	ld hl, wPoisonStepCount

@@ -921,7 +921,7 @@ FindMonPalOverrideByIndex:
 	pop bc
 	ret
 
-GetMonPalettePointerByIndex:
+GetMonPalettePointerByIndex::
 ; hl = species index -> hl = its 4-byte normal palette, followed by the shiny
 ; one: its override, else its PokemonPalettes entry. Preserves de.
 	push de
