@@ -472,12 +472,82 @@ def test_chances_match_the_wild_tables(town_state, time):
         assert checked > 300
 
 
-def info_row(game, y):
-    return game.read_raw("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)[y * SCREEN_WIDTH + 1:
-                                                                   (y + 1) * SCREEN_WIDTH - 1]
+INFO_W, INFO_TILES = 18, 54  # the info box: 3 rows of 18 tiles (VRAM bank 1, from $9000)
+INFO_VRAM = 0x9000
+DIGIT_0, SLASH, PERCENT, SPACE, TERMINATOR = 0xF6, 0xF3, 0xC9, 0x7F, 0x50
+ROD_W = 48
 
 
-DIGIT_0, SLASH, BLANK = 0xF6, 0xF3, 0x7F
+def rom_string(game, name):
+    bank, address = game.symbol(name)
+    data = rom(game, bank, address, 16)
+    return data[:data.index(TERMINATOR)]
+
+
+def number(value):
+    return bytes(DIGIT_0 + int(c) for c in str(value))
+
+
+class VWF:
+    """The VWF font from the ROM, drawn as PlaceVWFString does (colour 3, each
+    glyph's 8 columns ORed in, the next one its width on)."""
+
+    def __init__(self, game):
+        bank, widths = game.symbol("VWFWidths")
+        self.widths = rom(game, bank, widths, 0x100 - SPACE)
+        bank, gfx = game.symbol("VWFCharacterGFX")
+        self.gfx = rom(game, bank, gfx, 8 * (0x100 - SPACE))
+
+    def length(self, text):
+        return sum(self.widths[c - SPACE] for c in text)
+
+    def draw(self, canvas, row, x, text):
+        for c in text:
+            for y, bits in enumerate(self.gfx[8 * (c - SPACE):8 * (c - SPACE + 1)]):
+                for col in range(8):
+                    if bits & 0x80 >> col:
+                        tile = row * INFO_W + (x + col) // 8
+                        bit = 0x80 >> (x + col) % 8
+                        canvas[16 * tile + 2 * y] |= bit
+                        canvas[16 * tile + 2 * y + 1] |= bit
+            x += self.widths[c - SPACE]
+
+
+def shown_info(game):
+    return bytes(game.gb.memory[1, INFO_VRAM:INFO_VRAM + 16 * INFO_TILES])
+
+
+def expected_fish_info(game, vwf, name, caught, total):
+    """The info box of the selected fish: name and caught/total; each rod's chance;
+    the times it bites."""
+    canvas = bytearray(16 * INFO_TILES)
+    vwf.draw(canvas, 0, 0, name)
+    count = number(caught) + bytes((SLASH,)) + number(total)
+    vwf.draw(canvas, 0, 8 * INFO_W - vwf.length(count), count)
+    chances = game.read("wGuideChance", 3)
+    for rod, label in enumerate(("OldText", "GoodText", "SuperText")):
+        chance = number(chances[rod]) + bytes((PERCENT,)) if chances[rod] else dashes(game) * 2
+        vwf.draw(canvas, 1, ROD_W * rod, rom_string(game, f"Guide_DrawInfo.{label}") + bytes((SPACE,)) + chance)
+    times = game.read("wGuideTimes")[0]
+    if times == ANY_TIME:
+        when = rom_string(game, "Guide_DrawInfo.AnyTimeText")
+    else:
+        when = bytes((SPACE,)).join(rom_string(game, f"Guide_DrawInfo.{label}")
+                                     for bit, label in ((MORN, "MornText"), (DAY, "DayText"), (NITE, "NiteText"))
+                                     if times & bit)
+    vwf.draw(canvas, 2, 0, when)
+    return bytes(canvas)
+
+
+def dashes(game):
+    bank, address = game.symbol("Guide_PercentText.none")
+    return rom(game, bank, address + 1, 1)  # ld a, "-"
+
+
+def mon_name(game, species):
+    bank, table = game.symbol("PokemonNames")
+    entry = rom(game, bank, table + 10 * (species - 1), 10)
+    return entry.split(bytes((TERMINATOR,)))[0]
 
 
 def test_info_box_count_and_cry(guide_state):
@@ -486,14 +556,18 @@ def test_info_box_count_and_cry(guide_state):
         species = method_species(game, GUIDE_FISH)
         set_dex(game, seen=species[1:2], caught=species[:1])
         open_guide(game, GUIDE_FISH)
-        first = bytes(info_row(game, INFO_Y))
-        # caught/total at the right of the name row: " 1/n"
-        total = [DIGIT_0 + int(c) for c in str(len(species))]
-        assert first[-5:] == bytes([BLANK, DIGIT_0 + 1, SLASH] + total + [BLANK] * (2 - len(total)))
-        # the rods' row and the times' row are filled in
-        assert set(info_row(game, INFO_Y + 1)) != {0x7F}
-        assert set(info_row(game, INFO_Y + 2)) != {0x7F}
+        vwf = VWF(game)
+        # the box's rows: its own tiles, in VRAM bank 1
+        tiles = game.read_raw("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)
+        attrs = game.read_raw("wAttrmap", SCREEN_WIDTH * SCREEN_HEIGHT)
+        for row in range(3):
+            at = (INFO_Y + row) * SCREEN_WIDTH + 1
+            assert list(tiles[at:at + INFO_W]) == list(range(INFO_W * row, INFO_W * (row + 1)))
+            assert all(a & VRAM_BANK_1 for a in attrs[at:at + INFO_W])
         shown_matches_buffers(game)
+        # the name, caught/total at the right, "Old 85%  Good 35%  Super --", the times
+        first = shown_info(game)
+        assert first == expected_fish_info(game, vwf, mon_name(game, species[0]), 1, len(species))
 
         # A: the cry of a seen species, by its index (the PokemonCries row)
         cries = []
@@ -503,13 +577,15 @@ def test_info_box_count_and_cry(guide_state):
         game.press("a", 2, 10)
         assert cries == [species[0] - 1]
         game.press("right", 2, 6)
+        assert shown_info(game) == expected_fish_info(game, vwf, mon_name(game, species[1]), 1, len(species))
         game.press("a", 2, 10)
         assert cries == [species[0] - 1, species[1] - 1]
-        # never seen: no cry
+        # never seen: "?????", and no cry
         game.press("right", 2, 6)
+        assert shown_info(game) == expected_fish_info(
+            game, vwf, rom_string(game, "Guide_DrawInfo.Unseen"), 1, len(species))
         game.press("a", 2, 10)
         assert len(cries) == 2
-        assert first != bytes(info_row(game, INFO_Y))  # the name changed
 
 
 def lcd_lines(game, frames=3):
@@ -553,6 +629,27 @@ def test_lcd_rows_stop_after_the_grid(guide_state):
         assert last == IDLE_LINE
 
 
+# the info box's GDMA (interrupts off for its lines) starts where it delays
+# neither the grid's palettes nor VBlank: before the second row's palettes
+# (34 = 56 - 18 lines - 4 of slack), after the grid's, or in VBlank
+SEND_LINES = ((0, 34), (90, 122), (144, 153))
+
+
+def test_info_sent_between_palette_lines(guide_state):
+    with Game() as game:
+        game.load_state(guide_state)
+        species = method_species(game, GUIDE_FISH)
+        set_dex(game, seen=species)
+        open_guide(game, GUIDE_FISH)
+        lines = []
+        game.gb.hook_register(*game.symbol("Guide_SendInfo.send"),
+                              lambda _: lines.append(game.gb.memory[0xFF44]), None)
+        for button in ("right", "right", "down", "left", "select", "right", "select"):
+            game.press(button, 2, 6)
+        assert len(lines) >= 6
+        assert all(any(lo <= line <= hi for lo, hi in SEND_LINES) for line in lines), lines
+
+
 def test_empty_map(guide_state):
     with Game() as game:
         game.load_state(guide_state)
@@ -567,7 +664,7 @@ def test_empty_map(guide_state):
         assert cursor_attrs(game, 0) == {0}
         tiles = game.read_raw("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)
         assert set(tiles[EMPTY_Y * SCREEN_WIDTH:(EMPTY_Y + 1) * SCREEN_WIDTH]) != {0x7F}  # "No wild #mon"
-        assert set(tiles[INFO_Y * SCREEN_WIDTH + 1:(INFO_Y + 1) * SCREEN_WIDTH - 1]) == {0x7F}
+        assert not any(shown_info(game))  # a blank info box
         shown_matches_buffers(game)
         for button in ("select", "right", "left", "down"):
             game.press(button, 2, 6)

@@ -74,7 +74,7 @@ VWFWidths:
 	db 1 ; $c6 unused
 	db 1 ; $c7 unused
 	db 1 ; $c8 unused
-	db 1 ; $c9 unused
+	db 6 ; $c9 "<%>"
 	db 1 ; $ca unused
 	db 1 ; $cb unused
 	db 1 ; $cc unused

@@ -931,6 +931,8 @@ wGuideCursor:: db
 wGuideCell:: db
 wGuideRectH:: db ; Guide_PushRect
 wGuideRectW:: db
+wGuideRectAttrs:: db
+wGuideCanvasClean:: db ; Guide_ClearCanvas (the info box's canvas is wDexGridIcons)
 wGuideName:: ds MON_NAME_LENGTH
 wGuideSpecies:: dw ; Guide_DrawInfo: the selected species
 wGuideChance:: ds 3 ; % by time of day (land) or by rod now (fishing)
@@ -940,6 +942,9 @@ wGuideSum:: dw
 wGuideCaught:: db
 UNION
 wGuideBuffer:: ds GRASS_WILDDATA_LENGTH ; a wild table entry
+NEXTU
+wGuideText:: ds 16 ; Guide_DrawInfo: a line, after the chances
+wGuideLine:: ds 16 ; Guide_Text: the string drawn
 NEXTU
 wGuideBlocks:: ds 256 / 8 ; Guide_HasWater: the blocks looked at
 ENDU

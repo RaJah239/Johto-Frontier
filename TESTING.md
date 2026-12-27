@@ -631,8 +631,13 @@ and 13). Seen and caught species have their own colours, an unseen one a gray
 silhouette, and the top row's palettes are whole OBJ palettes with black
 outlines from the first frame. This is a regression test: a silhouette kept the
 outline colour the map left in OBJ palette 5 until a tab change. The info box
-shows the tab's caught/total, the rods' and times' rows. A plays the cry of a
-seen species only. LCDDexGrid sets its ten palettes in the right rows and
+is drawn in the VWF font into its own VRAM bank 1 tiles: on the fishing tab,
+for a caught, a seen and an unseen ("?????") species, those tiles match a
+Python render of the font read from the ROM. That render shows the name, the
+tab's caught/total at the right, "Old 85% Good 35% Super --" and the times.
+Its GDMA starts only on lines where it delays neither the grid's palettes nor
+VBlank. A plays the cry of a seen species only. LCDDexGrid sets its ten
+palettes in the right rows and
 then idles for both the Field Guide's grid and the grid Pokédex's. With no
 species anywhere it shows "No wild #mon live here.", an empty info box, and
 ignores Select and the D-pad. B closes it from the map or from the Pack, back

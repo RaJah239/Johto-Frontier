@@ -28,6 +28,22 @@ DEF GUIDE_TAB_Y   EQU 2
 DEF GUIDE_INFO_Y  EQU GUIDE_GRID_Y + GUIDE_ROWS * GUIDE_CELL_H + 1 ; name, chance, times
 DEF GUIDE_INFO_ROWS EQU 3
 	assert GUIDE_INFO_Y + GUIDE_INFO_ROWS + 1 == SCREEN_HEIGHT
+DEF GUIDE_INFO_W EQU SCREEN_WIDTH - 2 ; tiles
+DEF GUIDE_INFO_TILE EQU 0 ; its tiles: vTiles2, VRAM bank 1
+DEF GUIDE_INFO_TILES EQU GUIDE_INFO_ROWS * GUIDE_INFO_W
+DEF GUIDE_INFO_CANVAS EQUS "wDexGridIcons" ; drawn here (WRAMX), then sent by GDMA
+	assert GUIDE_INFO_TILES * LEN_2BPP_TILE <= 15 * 4 tiles
+DEF GUIDE_CHANCE_X EQU 36 ; pixels: the % after "Chance"
+DEF GUIDE_ROD_W    EQU 48 ; pixels: "Old 85%", "Good 35%", "Super 100%"
+; The GDMA keeps interrupts off for a line every 3 tiles: send them when it
+; delays neither LCDDexGrid's palettes nor the VBlank interrupt: after the
+; grid's last palettes and well before VBlank, or from VBlank (its interrupt
+; has run) to well before the second row's palettes
+DEF GUIDE_SEND_LINES EQU (GUIDE_INFO_TILES + 2) / 3
+DEF GUIDE_SEND_FIRST_LINE EQU GUIDE_LCD_FIRST_LINE + (GUIDE_ROWS - 1) * DEXGRID_LCD_ROW_H + GUIDE_COLS + DEXGRID_LCD_SLACK + 1
+DEF GUIDE_SEND_LAST_LINE  EQU SCREEN_HEIGHT_PX - GUIDE_SEND_LINES - 4
+DEF GUIDE_SEND_EARLY_LAST_LINE EQU GUIDE_LCD_FIRST_LINE + DEXGRID_LCD_ROW_H - GUIDE_SEND_LINES - 4
+	assert GUIDE_SEND_EARLY_LAST_LINE > 0
 DEF GUIDE_EMPTY_Y EQU 7
 
 DEF GUIDE_SCRATCH_PAL EQU 5 ; OBJ palette: each mini's palette is made here
@@ -67,7 +83,13 @@ FieldGuide::
 	call nz, Guide_Cry
 	ldh a, [hJoyLast]
 	and D_PAD
-	call nz, Guide_HandleDPad
+	jr nz, .dpad
+	call Guide_ClearCanvas
+	jr .delay
+
+.dpad
+	call Guide_HandleDPad
+.delay
 	call DelayFrame
 	jr .loop
 
@@ -576,6 +598,8 @@ Guide_HandleDPad:
 	ld hl, wGuideCursor
 	ld c, [hl]
 	ld [hl], a
+	; the cursor first (shown in this frame), then the info (sent in the lines
+	; after the grid)
 	ld a, c
 	ld b, 0
 	call Guide_SetCellAttr
@@ -586,9 +610,7 @@ Guide_HandleDPad:
 
 Guide_ShowInfo:
 	call Guide_DrawInfo
-	lb de, GUIDE_INFO_Y, 1
-	lb bc, GUIDE_INFO_ROWS, SCREEN_WIDTH - 2
-	jr Guide_PushRect
+	jmp Guide_SendInfo
 
 Guide_SetCellAttr:
 ; a = cell, b = BG palette: its attributes, pushed to the screen
@@ -609,7 +631,8 @@ endr
 	jr nz, .row
 	pop de
 	lb bc, GUIDE_CELL_H, GUIDE_CELL_W
-	jr Guide_PushRect
+	ld a, TRUE
+	jr Guide_PushRect.attrs_only
 
 Guide_CellCoords:
 ; a = cell -> d = its first tile row, e = its first tile column. Preserves bc.
@@ -653,6 +676,10 @@ Guide_PushRect:
 ; Copy rows d to d + b - 1, columns e to e + c - 1 of wTilemap and wAttrmap to
 ; the BG map at hBGMapAddress. Each write waits for VRAM, so the LCD may be on
 ; (and LCDDexGrid running: interrupts are off only for a write).
+; .attrs_only with a = TRUE: wAttrmap's alone (half the writes).
+	xor a
+.attrs_only
+	ld [wGuideRectAttrs], a
 	ld a, b
 	ld [wGuideRectH], a
 	ld a, c
@@ -678,12 +705,15 @@ endr
 .row
 	push hl
 	push de
-	xor a
-	call .Copy
+	ld a, [wGuideRectAttrs]
+	and a
+	jr nz, .attrs
+	call .Copy ; (a = 0: VRAM bank 0)
 	pop de
 	pop hl
 	push hl
 	push de
+.attrs
 	ld bc, wAttrmap - wTilemap
 	add hl, bc
 	ld a, 1
@@ -753,6 +783,27 @@ Guide_InitScreen:
 	xor a
 	call ByteFill
 
+	; the info box shows its own tiles (VRAM bank 1), drawn in the VWF font
+	hlcoord 1, GUIDE_INFO_Y
+	ld a, GUIDE_INFO_TILE
+	ld c, GUIDE_INFO_ROWS
+.info_row
+	ld b, GUIDE_INFO_W
+.info_tile
+	push hl
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld [hl], VRAM_BANK_1
+	pop hl
+	ld [hli], a
+	inc a
+	dec b
+	jr nz, .info_tile
+	inc hl
+	inc hl ; the box's sides
+	dec c
+	jr nz, .info_row
+
 	; the place's name
 	ld a, [wMapGroup]
 	ld b, a
@@ -788,6 +839,7 @@ Guide_InitScreen:
 .got_method
 	xor a
 	ld [wGuideCursor], a
+	ld [wGuideCanvasClean], a
 	call Guide_ShowMethod
 
 	ldh a, [rLCDC]
@@ -824,6 +876,11 @@ Guide_ShowMethod:
 	ld [wGuideCursor], a
 	call Guide_HideMinis
 	call DelayFrame ; (none with the LCD off)
+	; the info first: its canvas is where the minis are staged, and it is sent
+	; in this frame's lines after the grid
+	call Guide_CaughtCount ; (once a tab: the cursor moves leave it)
+	ld [wGuideCaught], a
+	call Guide_ShowInfo
 	call Guide_LoadMinis
 	call Guide_DrawTab
 	call Guide_Count
@@ -836,7 +893,6 @@ Guide_ShowMethod:
 	lb de, GUIDE_TAB_Y, 1
 	lb bc, 1, SCREEN_WIDTH - 2
 	call Guide_PushRect
-	call Guide_ShowInfo
 	; fallthrough
 
 Guide_ShowMinis:
@@ -956,33 +1012,45 @@ Guide_DrawTab:
 .Rock: db "Rock Smash@"
 
 Guide_DrawInfo:
-; The box below the grid: the selected species' name ("?????" if never seen)
-; and the tab's caught/total; its chance now (by rod when fishing); the times
-; of day it is met.
-	hlcoord 1, GUIDE_INFO_Y
-	ld c, GUIDE_INFO_ROWS
-.clear
-	ld b, SCREEN_WIDTH - 2
-	ld a, " "
-.clear_tile
-	ld [hli], a
-	dec b
-	jr nz, .clear_tile
-	inc hl
-	inc hl ; the box's sides
-	dec c
-	jr nz, .clear
+; The box below the grid, in the VWF font: the selected species' name ("?????"
+; if never seen) and the tab's caught/total; its chance now (by rod when
+; fishing); the times of day it is met.
+	call Guide_ClearCanvas
 	ld a, [wGuideCursor]
 	call Guide_CellSpecies
 	ld a, d
 	or e
 	ret z
+	xor a
+	ld [wGuideCanvasClean], a
 	ld a, e
 	ld [wGuideSpecies], a
 	ld a, d
 	ld [wGuideSpecies + 1], a
 
+	; the chances (in wGuideBuffer, before wGuideText is written)
+	ld a, [wGuideMethod]
+	ld e, a
+	ld d, 0
+	ld hl, .Chances
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	xor a
+	ld [wGuideNow], a
+	ld [wGuideTimes], a
+	call _hl_
+
 	; the name
+	ld de, wGuideSpecies
+	ld a, [de]
+	inc de
+	ld b, a
+	ld a, [de]
+	ld d, a
+	ld e, b
 	call Guide_IndexSeen
 	jr nz, .seen
 	ld de, .Unseen
@@ -1002,15 +1070,13 @@ Guide_DrawInfo:
 	ld [de], a
 	ld de, wGuideName
 .place_name
-	hlcoord 1, GUIDE_INFO_Y
-	call PlaceString
+	lb bc, 0, 0
+	call Guide_Text
 
-	; caught/total, as "cc/tt" at the right
-	call Guide_CaughtCount
-	ld [wGuideCaught], a
-	hlcoord SCREEN_WIDTH - 6, GUIDE_INFO_Y
+	; caught/total, at the right
+	ld hl, wGuideText
 	ld de, wGuideCaught
-	lb bc, 1, 2
+	lb bc, PRINTNUM_LEFTALIGN | 1, 2
 	call PrintNum
 	ld [hl], "/"
 	inc hl
@@ -1022,86 +1088,98 @@ Guide_DrawInfo:
 	ld d, a
 	lb bc, PRINTNUM_LEFTALIGN | 1, 2
 	call PrintNum
+	ld [hl], "@"
+	ld de, wGuideText
+	call GetVWFLength
+	cpl
+	add GUIDE_INFO_W * TILE_WIDTH + 1 ; - the length
+	ld c, a
+	ld b, 0
+	call Guide_Text
 
-	; the chances
-	ld a, [wGuideMethod]
-	ld e, a
-	ld d, 0
-	ld hl, .Chances
-	add hl, de
-	add hl, de
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	xor a
-	ld [wGuideNow], a
-	ld [wGuideTimes], a
-	call _hl_
 	ld a, [wGuideMethod]
 	cp GUIDE_FISH
 	jr z, .rods
-	hlcoord 1, GUIDE_INFO_Y + 1
 	ld de, .ChanceText
-	call PlaceString
-	hlcoord 8, GUIDE_INFO_Y + 1
+	lb bc, 1, 0
+	call Guide_Text
+	ld hl, wGuideText
 	ld de, wGuideNow
-	call Guide_PrintPercent
+	call Guide_PercentText
+	ld de, wGuideText
+	lb bc, 1, GUIDE_CHANCE_X
+	call Guide_Text
 	jr .times
 
 .rods
-	; "O 70% G 30% S  --"
-	hlcoord 1, GUIDE_INFO_Y + 1
-	ld de, wGuideChance
-	ld c, 3
+	; "Old 85%", "Good 35%", "Super --"
+	xor a
 .rod
-	push bc
-	push hl
-	ld a, c
-	sub 3
-	cpl
-	inc a ; 0, 1, 2
-	push de
+	ld [wGuideCell], a ; (free: the minis are loaded)
+	add a
 	ld e, a
 	ld d, 0
-	ld hl, .RodLetters
+	ld hl, .RodNames
 	add hl, de
-	ld a, [hl]
-	pop de
-	pop hl
-	ld [hli], a
-	call Guide_PrintPercent
-	inc hl ; a space
-	inc de
-	pop bc
-	dec c
-	jr nz, .rod
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	ld hl, wGuideText
+	call CopyName2
+	dec hl
+	ld [hl], " "
+	inc hl
+	ld a, [wGuideCell]
+	add LOW(wGuideChance)
+	ld e, a
+	adc HIGH(wGuideChance)
+	sub e
+	ld d, a
+	call Guide_PercentText
+	ld a, [wGuideCell]
+	ld c, a
+	add a
+	add c
+	swap a
+	assert GUIDE_ROD_W == 3 * 16
+	ld c, a
+	ld b, 1
+	ld de, wGuideText
+	call Guide_Text
+	ld a, [wGuideCell]
+	inc a
+	cp 3
+	jr c, .rod
 
 .times
-	hlcoord 1, GUIDE_INFO_Y + 2
 	ld a, [wGuideTimes]
 	cp MORN | DAY | NITE
 	ld de, .AnyTimeText
-	jmp z, PlaceString
+	jr z, .place_times
+	ld hl, wGuideText
 	bit MORN_F, a
-	jr z, .no_morn
 	ld de, .MornText
-	call .Word
-.no_morn
+	call nz, .Word
 	ld a, [wGuideTimes]
 	bit DAY_F, a
-	jr z, .no_day
 	ld de, .DayText
-	call .Word
-.no_day
+	call nz, .Word
 	ld a, [wGuideTimes]
 	bit NITE_F, a
-	ret z
 	ld de, .NiteText
+	call nz, .Word
+	dec hl
+	ld [hl], "@" ; over the last space
+	ld de, wGuideText
+.place_times
+	lb bc, 2, 0
+	jr Guide_Text
+
 .Word:
-	call PlaceString
-	ld h, b
-	ld l, c
-	inc hl ; a space
+	call CopyName2
+	dec hl
+	ld [hl], " "
+	inc hl
 	ret
 
 .Chances:
@@ -1114,33 +1192,105 @@ Guide_DrawInfo:
 	dw Guide_RockChances
 	assert_table_length NUM_GUIDE_METHODS
 
+.RodNames:
+	dw .OldText
+	dw .GoodText
+	dw .SuperText
+
 .Unseen:      db "?????@"
 .ChanceText:  db "Chance@"
 .AnyTimeText: db "Any time@"
 .MornText:    db "Morn@"
 .DayText:     db "Day@"
 .NiteText:    db "Nite@"
-.RodLetters:  db "OGS" ; old, good, super
+.OldText:     db "Old@"
+.GoodText:    db "Good@"
+.SuperText:   db "Super@"
 
-Guide_PrintPercent:
-; [de] percent at hl as "100%", or "  --" if 0. hl = past it. Preserves de.
+Guide_Text:
+; Draw string de in the VWF font in row b of the info box, from pixel c.
+	ld hl, wGuideLine ; (where PlaceVWFStringFast's bank can read it)
+	push bc
+	call CopyName2
+	pop bc
+	ld hl, GUIDE_INFO_CANVAS
+	ld a, b
+	push bc
+	ld bc, GUIDE_INFO_W tiles
+	call AddNTimes
+	pop bc
+	ld de, wGuideLine
+	ld a, BANK(wDexGridIcons)
+	ldh [rSVBK], a
+	newfarcall PlaceVWFStringFast
+	ld a, BANK(wPokedexSeen)
+	ldh [rSVBK], a
+	ret
+
+Guide_PercentText:
+; [de] percent at hl as "85%@", or "--@" if 0
 	ld a, [de]
 	and a
 	jr z, .none
-	push de
-	lb bc, 1, 3
+	lb bc, PRINTNUM_LEFTALIGN | 1, 3
 	call PrintNum
-	pop de
 	ld [hl], "<%>"
 	inc hl
+	ld [hl], "@"
 	ret
 
 .none
-	inc hl
-	inc hl
 	ld a, "-"
 	ld [hli], a
 	ld [hli], a
+	ld [hl], "@"
+	ret
+
+Guide_ClearCanvas:
+; Clear the info box's canvas, if it is not (the main loop does it in a frame
+; with no cursor move, so a move need not)
+	ld a, [wGuideCanvasClean]
+	and a
+	ret nz
+	ld a, TRUE
+	ld [wGuideCanvasClean], a
+	ld a, BANK(wDexGridIcons)
+	ldh [rSVBK], a
+	ld hl, GUIDE_INFO_CANVAS
+	ld bc, GUIDE_INFO_TILES tiles
+	xor a
+	call ByteFill
+	ld a, BANK(wPokedexSeen)
+	ldh [rSVBK], a
+	ret
+
+Guide_SendInfo:
+; The info box's tiles to VRAM bank 1 by GDMA (at once with the LCD off)
+	ldh a, [rLCDC]
+	bit rLCDC_ENABLE, a
+	jr z, .send
+.wait
+	ldh a, [rLY]
+	cp GUIDE_SEND_EARLY_LAST_LINE + 1
+	jr c, .send
+	cp SCREEN_HEIGHT_PX
+	jr nc, .send
+	sub GUIDE_SEND_FIRST_LINE
+	cp GUIDE_SEND_LAST_LINE - GUIDE_SEND_FIRST_LINE + 1
+	jr nc, .wait
+.send
+	ld a, BANK(wDexGridIcons)
+	ldh [rSVBK], a
+	ld a, 1
+	ldh [rVBK], a
+	ld de, GUIDE_INFO_CANVAS
+	ld hl, vTiles2 tile GUIDE_INFO_TILE
+	lb bc, BANK(@), GUIDE_INFO_TILES
+	call SafeHDMATransfer
+	xor a
+	ldh [rVBK], a
+	ld a, BANK(wPokedexSeen)
+	ldh [rSVBK], a
 	ret
 
 Guide_CaughtCount:
@@ -1509,6 +1659,8 @@ Guide_LoadMinis:
 ; The current method's minis: their tiles to VRAM bank 1 (cell n: tiles 4n to
 ; 4n + 3), their palettes to wDexGridLCDPals (for LCDDexGrid) and the top
 ; row's to OBJ palettes 0-4. A gray silhouette for a species never seen.
+	xor a
+	ld [wGuideCanvasClean], a ; (the minis are staged there)
 	call Guide_Count
 	and a
 	jmp z, Guide_ApplyPals

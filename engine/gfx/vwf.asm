@@ -234,4 +234,132 @@ _GetNextVWFLength::
 	or 1
 	ret
 
+PlaceVWFStringFast::
+; Draw string de (in WRAM: this bank reads it) in colour 3 on a canvas of
+; colour 0 at hl (a row of 2bpp tiles), from pixel c. As PlaceVWFString, but
+; one far call for the whole string, and a row loop for each shift in the tile
+; (rrca and fixed masks), so blank rows and empty spills cost next to nothing
+; (the Field Guide's info box).
+.char
+	ld a, [de]
+	inc de
+	cp "@"
+	ret z
+	push de
+	push hl
+	sub FIRST_VWF_CHAR
+	jr nc, .valid
+	ld a, FAILSAFE_VWF_CHAR - FIRST_VWF_CHAR
+.valid
+	ld e, a
+	; b = the next character's pixel
+	add LOW(VWFWidths)
+	ld l, a
+	adc HIGH(VWFWidths)
+	sub l
+	ld h, a
+	ld a, c
+	add [hl]
+	ld b, a
+	pop hl
+	push hl
+	push bc
+	; d = the shift in the tile, hl = the tile pixel c is in
+	ld a, c
+	and %00000111
+	ld d, a
+	xor c
+	ld c, a
+	ld b, 0
+	add hl, bc
+	add hl, bc
+	push hl
+	; bc = the shift's row loop
+	ld a, d
+	add a
+	add LOW(.Shifts)
+	ld l, a
+	adc HIGH(.Shifts)
+	sub l
+	ld h, a
+	ld a, [hli]
+	ld b, [hl]
+	ld c, a
+	; de = the glyph
+	ld l, e
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	ld de, VWFCharacterGFX
+	add hl, de
+	ld d, h
+	ld e, l
+	ld h, b
+	ld l, c
+	pop bc ; the tile
+	call _hl_
+	pop bc
+	ld c, b
+	pop hl
+	pop de
+	jr .char
+
+.Shifts:
+	for s, TILE_WIDTH
+		dw .Shift{d:s}
+	endr
+
+MACRO vwf_shift_rows
+; Glyph de in the tile at bc (and the next), shifted right \1 pixels.
+.Shift\1:
+	ld h, b
+	ld l, c
+	ld c, TILE_WIDTH
+.row\@
+	ld a, [de]
+	inc de
+	and a
+	jr z, .next\@
+	if \1
+		rept \1
+			rrca
+		endr
+		ld b, a
+		and $ff >> \1
+	endc
+	; both bitplanes (colour 3)
+	or [hl]
+	ld [hli], a
+	ld [hld], a
+	if \1
+		ld a, b
+		and LOW(~($ff >> \1))
+		jr z, .next\@
+		; the spill, in the next tile
+		ld b, a
+		push hl
+		ld a, l
+		add LOW(1 tiles)
+		ld l, a
+		jr nc, .no_carry\@
+		inc h
+.no_carry\@
+		ld a, b
+		or [hl]
+		ld [hli], a
+		ld [hl], a
+		pop hl
+	endc
+.next\@
+	inc hl
+	inc hl
+	dec c
+	jr nz, .row\@
+	ret
+ENDM
+
+	for s, TILE_WIDTH
+		vwf_shift_rows {d:s}
+	endr
 INCLUDE "gfx/vwf.asm"
