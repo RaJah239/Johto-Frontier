@@ -115,6 +115,11 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       (165 switches in 200 battles, 35 after the player's 2nd, 5 with a better hedging attack); expecting a switch
       after one (`AI_SWITCHY_PLAYER` 1): net +1 (+1, 0, 0): dropped. (3) "Roar wasted": wrong, it was Stealth Rock +
       Roar (2.0). Nothing kept.
+      `files/BATTLE AI.md` checked against the AI sources (2026-12-27): about a dozen claims fixed (what the AI sees of
+      the player's team, heal scoring, smart switching's Accuracy rule, the switch-in tie-break's trigger, ...). One
+      code bug: Dragon Dance / Mystic Dance kept boosting past +2 into a 2HKO against a physical attacker (F95).
+      Not every sentence was traced through the code: the 1-on-1 details were checked against the routines' header
+      comments, the move scoring against each handler.
 
 Full suite (the AI plan's end, 2026-12-26, at cd98621331; two halves, 29 and 21 min): 4627 passed, 5 failed. Two were
 `test_battle_menu_thinking.py`'s "odd damage" list screens: F84 (Super Fang played out when it lands) cut that

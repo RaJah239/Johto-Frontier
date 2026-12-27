@@ -1445,6 +1445,9 @@ AI_Smart_SetupDance:
 	cp BASE_STAT_LEVEL + 2
 	jmp c, StandardEncourage
 .boosted
+; already 2HKOs: just attack (more boosts only give the player time)
+	call CanAI2HKO
+	jmp c, StandardDiscourage
 ; discourage after boost if afflicted with toxic
 	call IsAIToxified
 	jmp c, StandardDiscourage

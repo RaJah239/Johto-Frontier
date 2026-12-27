@@ -892,6 +892,27 @@ def test_ai_does_not_boost_into_a_single_big_hit(battle, move):
     assert carry(battle)
 
 
+@pytest.mark.parametrize("routine, move", [
+    ("AI_Smart_SwordsDance", "SWORDS_DANCE"), ("AI_Smart_DragonDance", "DRAGON_DANCE"),
+    ("AI_Smart_MysticDance", "MYSTIC_DANCE")])
+def test_ai_past_plus_two_stops_boosting_once_it_2hkos(battle, routine, move):
+    """Past +2 a boost only keeps up with a boosting player, and never once its hits already 2HKO: more boosts
+    only give the player time (Dragon Dance and Mystic Dance too). Against a physical attacker ShouldAIBoost
+    leaves that 2HKO check to the move's own handler."""
+    harmless_player(battle)
+    no_moves_but(battle, PLAYER, "TACKLE")
+    battle.write("wBattleMonAttack", b"\0\x64")
+    battle.write("wBattleMonSpclAtk", b"\0\x0a")
+    set_hp(battle, "wEnemyMon", 999, 999)
+    no_moves_but(battle, ENEMY, move, "SEISMIC_TOSS")
+    for stat in ("wEnemyAtkLevel", "wEnemySAtkLevel", "wPlayerAtkLevel", "wPlayerSAtkLevel"):
+        battle.write(stat, [9])  # +2
+    set_hp(battle, "wBattleMon", 400, 400)
+    assert score(battle, routine, move) < 0x32
+    set_hp(battle, "wBattleMon", 100, 400)
+    assert score(battle, routine, move) > 0x32
+
+
 @pytest.mark.parametrize("move, block, picked", [
     ("AGILITY", None, True), ("AGILITY", "taunt", False), ("AGILITY", "vest", False), ("AGILITY", "contrary", False),
     ("FLAME_CHARGE", None, True), ("FLAME_CHARGE", "taunt", True), ("FLAME_CHARGE", "contrary", False)])
