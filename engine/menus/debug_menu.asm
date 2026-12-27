@@ -1485,14 +1485,16 @@ DebugGiveScore_Draw:
 	hlcoord 2, 3
 	ld de, .Current
 	call PlaceString
-	ld hl, wScore
-	call DebugScore_Split24Bit
-	ld hl, wScoreDigits
-	ld de, wStringBuffer4
-	call DebugScore_FormatDigits
+	ld a, [wScore + 2]
+	ldh [hMoneyTemp + 0], a
+	ld a, [wScore + 1]
+	ldh [hMoneyTemp + 1], a
+	ld a, [wScore + 0]
+	ldh [hMoneyTemp + 2], a
+	ld de, hMoneyTemp
 	hlcoord 4, 4
-	ld de, wStringBuffer4
-	call PlaceString
+	lb bc, PRINTNUM_LEFTALIGN | 3, 7
+	call PrintNum
 	hlcoord 2, 6
 	ld de, .AddPoints
 	call PlaceString
@@ -1587,120 +1589,6 @@ DebugScore_DigitsTo24Bit:
 	inc de
 	dec b
 	jr nz, .digit_loop
-	ret
-
-DebugScore_Split24Bit:
-; Splits 24-bit little-endian value at hl into 7 decimal digits at wScoreDigits.
-	ld de, wScoreValue
-	ld bc, 3
-	call CopyBytes
-	ld de, DebugScore_Places
-	ld hl, wScoreDigits
-	ld b, 7
-.split_loop
-	push bc
-	push hl
-	ld a, [de]
-	inc de
-	ld [wScorePlace], a
-	ld a, [de]
-	inc de
-	ld [wScorePlace + 1], a
-	ld a, [de]
-	inc de
-	ld [wScorePlace + 2], a
-	ld c, 0
-.sub_loop
-	ld a, [wScoreValue + 2]
-	ld hl, wScorePlace + 2
-	cp [hl]
-	jr c, .next_digit
-	jr nz, .subtract
-	ld a, [wScoreValue + 1]
-	ld hl, wScorePlace + 1
-	cp [hl]
-	jr c, .next_digit
-	jr nz, .subtract
-	ld a, [wScoreValue]
-	ld hl, wScorePlace
-	cp [hl]
-	jr c, .next_digit
-.subtract
-	ld a, [wScoreValue]
-	ld hl, wScorePlace
-	sub [hl]
-	ld [wScoreValue], a
-	ld a, [wScoreValue + 1]
-	ld hl, wScorePlace + 1
-	sbc a, [hl]
-	ld [wScoreValue + 1], a
-	ld a, [wScoreValue + 2]
-	ld hl, wScorePlace + 2
-	sbc a, [hl]
-	ld [wScoreValue + 2], a
-	inc c
-	jr .sub_loop
-.next_digit
-	pop hl
-	ld a, c
-	ld [hli], a
-	pop bc
-	dec b
-	jr nz, .split_loop
-	ret
-
-DebugScore_FormatDigits:
-; Formats 7 decimal digits at hl (0-9, MSB first) as a comma-separated,
-; "@"-terminated string at de, skipping leading zeros (e.g. "0", "5,000", "9,999,999").
-	ld c, 0
-.find_first
-	ld a, [hl]
-	and a
-	jr nz, .found
-	inc hl
-	inc c
-	ld a, c
-	cp 7
-	jr c, .find_first
-	ld a, "0"
-	ld [de], a
-	inc de
-	ld a, "@"
-	ld [de], a
-	ret
-
-.found
-	ld a, 7
-	sub c
-	ld b, a
-	ld a, [hli]
-	add "0"
-	ld [de], a
-	inc de
-	dec b
-	jr z, .terminate
-	inc c
-.emit_loop
-	ld a, c
-	cp 1
-	jr z, .comma
-	cp 4
-	jr nz, .no_comma
-.comma
-	ld a, ","
-	ld [de], a
-	inc de
-.no_comma
-	ld a, [hli]
-	add "0"
-	ld [de], a
-	inc de
-	inc c
-	dec b
-	jr nz, .emit_loop
-.terminate
-	ld a, "@"
-	ld [de], a
 	ret
 
 DebugScore_Places:

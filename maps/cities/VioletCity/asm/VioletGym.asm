@@ -71,7 +71,6 @@ VioletGymFalknerScript:
 	reloadmapafterbattle
 	setevent EVENT_BEAT_FALKNER
 	setflag ENGINE_PAGER_ROCK_SMASH ; temporary Gallade Call unlock
-	callasm ScoreAddOne
 	opentext
 	writethistext
 		text "<PLAYER> received"

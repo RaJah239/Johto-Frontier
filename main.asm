@@ -784,9 +784,6 @@ INCLUDE "engine/abilities/knock_out_abilities.asm"
 SECTION "Winning Streaks", ROMX
 INCLUDE "data/events/streaks.asm"
 
-SECTION "Score", ROMX
-INCLUDE "engine/items/score.asm"
-
 
 SECTION "Music Player", ROMX
 INCLUDE "engine/items/music_player.asm"
