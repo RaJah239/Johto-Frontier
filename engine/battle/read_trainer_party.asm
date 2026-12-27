@@ -50,9 +50,14 @@ SkipTrainer:
 	inc hl ; party size
 	inc hl ; random list number
 .mons
-	call GetNextTrainerDataByte ; level, or -1
-	inc a
+	call GetNextTrainerDataByte ; level, TRMON_MIN_BADGES, or -1
+	cp -1
 	jr z, .done
+	cp TRMON_MIN_BADGES
+	jr nz, .skip_mon
+	inc hl ; required badge count
+	inc hl ; gated mon's level
+.skip_mon
 	call SkipTrainerMon
 	jr .mons
 .done
@@ -410,11 +415,26 @@ ReadTrainerPartyPieces:
 .skipdone2
 .not_random
 .loop
-; end?
+; end or min_badges gate?
 	call GetNextTrainerDataByte
 	cp -1
 	jmp z, .shuffle_party
-
+	cp TRMON_MIN_BADGES
+	jr nz, .got_level_byte
+	call GetNextTrainerDataByte ; required badge count
+	ld b, a
+	call GetJohtoBadgeCount
+	cp b
+	jr nc, .badge_ok
+	; Not enough badges: skip this gated mon
+	inc hl ; mon level
+	ld a, [wOtherTrainerType]
+	ld b, a
+	call SkipTrainerMon
+	jr .loop
+.badge_ok
+	call GetNextTrainerDataByte ; gated mon's level byte
+.got_level_byte
 ; level
 	call SetDynamicLevel
 	ld [wCurPartyLevel], a
@@ -2144,8 +2164,26 @@ SetTrainerBattleLevel:
 	cp "@"
 	jr nz, .skip_name
 
-	inc hl ; trainer type
-	call GetNextTrainerDataByte ; first mon's level
+	call GetNextTrainerDataByte ; trainer type
+	ld c, a
+.find_first_mon
+	call GetNextTrainerDataByte ; first mon's level, TRMON_MIN_BADGES, or -1
+	cp -1
+	ret z
+	cp TRMON_MIN_BADGES
+	jr nz, .got_first_level
+	call GetNextTrainerDataByte ; required badge count
+	ld b, a
+	call GetJohtoBadgeCount
+	cp b
+	jr nc, .first_badge_ok
+	inc hl ; mon level
+	ld b, c ; trainer type
+	call SkipTrainerMon
+	jr .find_first_mon
+.first_badge_ok
+	call GetNextTrainerDataByte ; gated mon's level
+.got_first_level
 	call SetDynamicLevel
  	ld [wCurPartyLevel], a
  	ret

@@ -601,3 +601,70 @@ def test_trainer_limit_status_moves(game):
         reads=[("wOTPartyMon1Moves", 4)],
     )
     assert regs_boss["wOTPartyMon1Moves"] == [stealth_rock, iron_bash, toxic, roost]
+
+
+def test_min_badges_party_gating_and_skip(game):
+    """min_badges N gates a trmon on BadgeCount >= N, and SkipTrainer skips gated mons cleanly."""
+    parties = Parties(game)
+    all_parties = parties.all()
+    cids = class_ids()
+    # Pick a trainer with plenty of ROM bytes to patch temporarily (e.g. FALKNER5: 6-mon ITEM_MOVES)
+    cls, tid = cids["FALKNER"], 5
+    gbank, gtable = game.symbol("TrainerGroups")
+    p = gtable + (cls - 1) * 3
+    tb = game.gb.memory[gbank, p]
+    ta = game.gb.memory[gbank, p + 1] | (game.gb.memory[gbank, p + 2] << 8)
+    for _ in range(tid - 1):
+        _, ta = parties.trainer(tb, ta)
+
+    pidgey = species_index("PIDGEY")
+    mareep = species_index("MAREEP")
+    zubat = species_index("ZUBAT")
+    payload = bytes([
+        0x80, 0x50,                     # "A@" (2 bytes)
+        0x00,                           # TRAINERTYPE_NORMAL
+        5, pidgey & 0xFF, pidgey >> 8,  # base mon (0+ badges)
+        0xFE, 4,                        # min_badges 4
+        5, mareep & 0xFF, mareep >> 8,  # joins at 4+ badges
+        0xFE, 8,                        # min_badges 8
+        5, zubat & 0xFF, zubat >> 8,    # joins at 8 badges
+        0xFF,                           # end
+    ])
+    old = [game.gb.memory[tb, ta + i] for i in range(len(payload))]
+    try:
+        for i, b in enumerate(payload):
+            game.gb.memory[tb, ta + i] = b
+
+        for badges_mask, want_count in [
+            (0x00, 1),  # 0 badges
+            (0x07, 1),  # 3 badges
+            (0x0F, 2),  # 4 badges
+            (0x7F, 2),  # 7 badges
+            (0xFF, 3),  # 8 badges
+        ]:
+            regs = game.call(
+                "ReadTrainerParty",
+                limit=60,
+                writes={
+                    "wOtherTrainerClass": bytes([cls]),
+                    "wOtherTrainerID": bytes([tid]),
+                    "wInBattleTowerBattle": b"\0",
+                    "wLinkMode": b"\0",
+                    "wJohtoBadges": bytes([badges_mask]),
+                    "wPartyCount": b"\x01",
+                    "wPartyMon1Level": bytes([20]),
+                },
+                reads=[("wOTPartyCount", 1)],
+            )
+            assert regs["wOTPartyCount"][0] == want_count, (bin(badges_mask), regs["wOTPartyCount"][0])
+
+        # SkipTrainer must land exactly past the patched trainer entry
+        regs_skip = game.call(
+            "SkipTrainer",
+            HL=ta,
+            writes={"wTrainerGroupBank": bytes([tb])},
+        )
+        assert regs_skip["HL"] == ta + len(payload)
+    finally:
+        for i, b in enumerate(old):
+            game.gb.memory[tb, ta + i] = b

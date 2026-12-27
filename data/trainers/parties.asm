@@ -57,6 +57,10 @@
 ;	db "Mikey@", TRAINERTYPE_NORMAL
 ;	trmon 4, PIDGEY
 ;	trmon 5, CYNDAQUIL
+;	min_badges 4
+;	trmon 5, MAREEP      ; joins at 4+ badges
+;	min_badges 8
+;	trmon 5, HERACROSS   ; joins at 8 badges
 ;	db -1 ; end
 ;
 ;	; ALBERT (with held items, still auto-scales + auto-evolves + smart moves)

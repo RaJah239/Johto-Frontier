@@ -57,6 +57,12 @@ MACRO trmon
 	endc
 ENDM
 
+MACRO min_badges
+; Gate the next trmon on having at least \1 Johto badges (1-8).
+	assert 1 <= (\1) && (\1) <= 8, "min_badges expects 1..8"
+	db TRMON_MIN_BADGES, \1
+ENDM
+
 MACRO def_grass_wildmons
 ;\1: map id
 	REDEF CURRENT_GRASS_WILDMONS_MAP EQUS "\1"

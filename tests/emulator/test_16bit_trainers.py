@@ -92,9 +92,14 @@ class Parties:
         if kind & RANDOM:
             t["random"] = (self.byte(bank, a), self.byte(bank, a + 1))
             a += 2
-        while self.byte(bank, a) != 0xFF:
+        while (b := self.byte(bank, a)) != 0xFF:
+            min_badges = 0
+            if b == 0xFE:
+                min_badges = self.byte(bank, a + 1)
+                a += 2
             mon, a = self.mon(bank, a, kind)
-            t["mons"].append(mon)
+            if min_badges == 0:
+                t["mons"].append(mon)
         return t, a + 1
 
     def all(self):
