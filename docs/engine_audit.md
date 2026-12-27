@@ -106,6 +106,15 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       sets) against it: level. With its switches turned off it is no better than smart (the AI wins 58.8%), so what
       the AI loses to is switching. In Elo terms the AI is about +355 over random, +155 over greedy, +65 over smart
       and level with lookahead.
+      Three guesses from traces of battles lost only to lookahead, probed (2026-12-27; keep rule: +10 net over 800
+      paired battles each vs lookahead, smart and greedy, no bot -10). (1) "The 1-on-1 runs out of turns and reads no
+      loss": wrong, it sees the loss (28.0: Snorlax and Scizor really lose to Clefable coming in); the gap is the
+      player's heal timing. One piece of it: "heal only if it is bigger than the hit" leaves Leftovers out (2.0: Recover
+      103 + Leftovers 12 = Aerodactyl's 115). Counting them (heal + Leftovers >= the hit): net +1 (+2, 0, -1;
+      benchmark worst 91.5, average 41.2): dropped. (2) "Switching into resists is free": rare where the AI could know
+      (165 switches in 200 battles, 35 after the player's 2nd, 5 with a better hedging attack); expecting a switch
+      after one (`AI_SWITCHY_PLAYER` 1): net +1 (+1, 0, 0): dropped. (3) "Roar wasted": wrong, it was Stealth Rock +
+      Roar (2.0). Nothing kept.
 
 Full suite (the AI plan's end, 2026-12-26, at cd98621331; two halves, 29 and 21 min): 4627 passed, 5 failed. Two were
 `test_battle_menu_thinking.py`'s "odd damage" list screens: F84 (Super Fang played out when it lands) cut that
