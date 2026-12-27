@@ -305,7 +305,8 @@ def test_static_storage_sites():
                "engine/pc/bills_pc.asm", "engine/pokemon/stored_indexes.asm"}
     for path in ROOT.glob("*/**/*.asm"):
         rel = path.relative_to(ROOT).as_posix()
-        if rel.startswith(("constants/", "ram/", "macros/")) or rel in allowed:
+        # (not other checkouts in hidden folders: .claude/worktrees/...)
+        if rel.startswith((".", "constants/", "ram/", "macros/")) or rel in allowed:
             continue
         text = path.read_text(errors="replace")
         for name in names:
