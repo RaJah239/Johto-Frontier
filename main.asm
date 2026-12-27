@@ -623,6 +623,10 @@ SECTION "Pokedex Grid", ROMX, ALIGN[8]
 INCLUDE "engine/pokedex/pokedex_grid.asm"
 
 
+SECTION "Field Guide", ROMX
+INCLUDE "engine/pokedex/field_guide.asm"
+
+
 SECTION "Custom GFX", ROMX
 INCLUDE "gfx/rangi_gfx.asm"
 

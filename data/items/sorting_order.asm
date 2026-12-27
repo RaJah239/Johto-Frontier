@@ -239,7 +239,7 @@ ItemNameOrder:
 	db ROOT_FOSSIL
 
 ; NEXT POCKET
-; Key Items Pocket - 21 total
+; Key Items Pocket - 22 total
 ; Permanent Key Items
 ; Items that are possibly frequently used
 	db MUSIC_PLAYER
@@ -249,6 +249,7 @@ ItemNameOrder:
 	db ITEMFINDER
 	db BLUE_CARD
 	db POCKET_PC
+	db FIELD_GUIDE
 
 ; Rods
 	db OLD_ROD
@@ -276,7 +277,6 @@ ItemNameOrder:
 	db SQUIRTBOTTLE
 
 ; Placeholders
-	db ITEM_43
 	db ITEM_45
 	db ITEM_5B
 	db ITEM_6A
@@ -294,7 +294,6 @@ ItemAlphaOrder:
 ; data/items/names.asm (case- and accent-insensitive; ties break on item id).
 ; NO_ITEM leads so it sorts to the top, like ItemNameOrder.
 	db NO_ITEM
-	db ITEM_43 ; unused
 	db ITEM_45 ; unused
 	db ITEM_5B ; unused
 	db ITEM_6A ; unused
@@ -348,6 +347,7 @@ ItemAlphaOrder:
 	db EXP_CANDY_XS
 	db EXPERT_BELT
 	db FAST_BALL
+	db FIELD_GUIDE
 	db FIRE_STONE
 	db FLAME_ORB
 	db FLOWER_MAIL

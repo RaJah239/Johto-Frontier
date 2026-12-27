@@ -67,7 +67,7 @@ ItemDescriptions:
 	dw MaxEtherDesc
 	dw ElixerDesc
 	dw PocketPCDesc
-	dw Item43Desc
+	dw FieldGuideDesc
 	dw MareepCallDesc
 	dw Item45Desc
 	dw ClearBellDesc
@@ -547,6 +547,10 @@ ElixerDesc:
 PocketPCDesc:
 	db   "Access the PC"
 	next "right here!@"
+
+FieldGuideDesc:
+	db   "Lists the #mon"
+	next "that live nearby.@"
 
 MareepCallDesc:
 	db   "Calls a FLAAFFY"
@@ -1028,7 +1032,6 @@ GauntletBallDesc:
 	db   "Grand Gauntlet"
 	next "keepsake ball.@"
 
-Item43Desc:
 Item45Desc:
 Item5BDesc:
 Item6ADesc:

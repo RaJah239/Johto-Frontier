@@ -68,7 +68,7 @@ ItemIconPointers::
 	dba EtherIcon ; MAX_ETHER
 	dba EtherIcon ; ELIXER
 	dba PocketPcIcon ; POCKET_PC
-	dba NoItemIcon ; ITEM_43
+	dba FieldGuideIcon ; FIELD_GUIDE
 	dba PokeCallIcon ; MAREEP_CALL
 	dba NoItemIcon ; ITEM_45
 	dba ClearBellIcon ; CLEAR_BELL

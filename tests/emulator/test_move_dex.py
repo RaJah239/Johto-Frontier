@@ -6,7 +6,7 @@ from harness import MOVES, Game
 from test_battle import town_state  # noqa: F401 (fixture)
 from test_dex_options import open_move_dex, open_options
 
-ITEM_43 = 0x43  # placeholder: was the Move Dex item
+FIELD_GUIDE = 0x43  # was the Move Dex item, then a placeholder
 ABSORB, DIG, FLY = MOVES["ABSORB"], MOVES["DIG"], MOVES["FLY"]
 SPACE = 0x7F
 PAL_BATTLE_BG_PLAYER = 0
@@ -22,11 +22,12 @@ def move_list_state(town_state):
         return game.save_state()
 
 
-def test_old_move_dex_item_has_no_effect():
+def test_old_move_dex_item_is_the_field_guide():
+    # the Move Dex is only on the Pokedex option screen now
     with Game() as game:
-        table = game.read("ItemEffects", ITEM_43 * 2)
-        entry = table[(ITEM_43 - 1) * 2:]
-        assert int.from_bytes(entry, "little") == game.symbol("NoEffect")[1]
+        table = game.read("ItemEffects", FIELD_GUIDE * 2)
+        entry = table[(FIELD_GUIDE - 1) * 2:]
+        assert int.from_bytes(entry, "little") == game.symbol("FieldGuideEffect")[1]
 
 
 def count_calls(game, name):

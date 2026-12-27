@@ -95,7 +95,8 @@ DebugMenuScript::
 	setflag ENGINE_POKEDEX
 	givemoney YOUR_MONEY, MAX_MONEY
 	; key items
-;	giveitem MUSIC_PLAYER
+	giveitem FIELD_GUIDE
+	giveitem MUSIC_PLAYER
 	giveitem POCKET_PC
 	giveitem TYPE_CHART
 	giveitem BICYCLE

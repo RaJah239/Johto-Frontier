@@ -611,9 +611,26 @@ egg that hatches after one step leaves rows 0-11 blank in palette 0, with the eg
 at (7, 4) and the hatchling at (6, 3). `EVO_SHOTS=<folder>` saves screenshots.
 Not tested: cancelling with B, and a statused (no cry) evolution.
 
+`tests/emulator/test_field_guide.py` (~25 s) covers the Field Guide key item
+(`engine/pokedex/field_guide.asm`). Its lists match the wild tables read from
+the ROM for every map with grass, water, Headbutt or Rock Smash Pokémon (no
+swarms, at most 15 species per method). A map without water blocks lists no
+surfing or fishing species, and an indoor map lists nothing. Elm hands it over
+with the Pokédex in normal play (the opening fixture). Opened with Select in New
+Bark, it starts on the first method with species, with the cursor's cell
+highlighted and the BG map matching wTilemap and wAttrmap after every push.
+Right moves the cursor and Select goes to the next method; Left on the first
+species goes back. Opening takes under 4 frames, a cursor move under 2 and a
+tab change under 3 (the Field Guide this was ported from took about 27, 1.2 and
+13). A caught species has its own colours, a seen one faded colours, an unseen
+one a gray silhouette, and the top row's palettes are whole OBJ palettes with
+black outlines. With no species anywhere it shows "No wild #mon live here." and
+ignores Select and the D-pad. B closes it from the map or from the Pack, back to
+8x8 sprites and the default LCD interrupt. Not tested: the Pack's icon art,
+and the handover with minimal dialogue.
 `tests/emulator/test_move_dex.py` (part of `make test-regression`) opens the
 Move Dex from the Pokédex option screen and previews a move. The old Move Dex
-item is now the `ITEM_43` placeholder with no effect. Without input, both
+item's slot (`\`) is now the Field Guide. Without input, both
 sides play (both phases for Fly). B mid-animation stops the preview, skips the
 remaining phases and side, clears LCD effects and scroll, and returns to the
 list; a held B does not also close the list. The hidden BG map columns

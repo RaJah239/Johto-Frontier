@@ -80,7 +80,7 @@ ItemEffects:
 	dw RestorePPEffect     ; MAX_ETHER
 	dw RestorePPEffect     ; ELIXER
 	dw PocketPCEffect      ; POCKET_PC
-	dw NoEffect            ; ITEM_43
+	dw FieldGuideEffect    ; FIELD_GUIDE
 	dw NoEffect            ; MAREEP_CALL
 	dw NoEffect            ; ITEM_45
 	dw NoEffect            ; CLEAR_BELL
@@ -3345,3 +3345,6 @@ CheckFieldActions:
 
 PocketPCEffect:
 	jmp PocketPCFunction
+
+FieldGuideEffect:
+	farjp FieldGuide

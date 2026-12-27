@@ -398,6 +398,18 @@ _WaterWildmonLookup:
 	ld bc, WATER_WILDDATA_LENGTH
 	jr _NormalWildmonOK
 
+GrassWildmonsForGuide::
+; The Field Guide: carry and hl = the map's JohtoGrassWildMons entry (no swarm)
+	ld hl, JohtoGrassWildMons
+	ld bc, GRASS_WILDDATA_LENGTH
+	jr _NormalWildmonOK
+
+WaterWildmonsForGuide::
+; The Field Guide: carry and hl = the map's JohtoWaterWildMons entry (no swarm)
+	ld hl, JohtoWaterWildMons
+	ld bc, WATER_WILDDATA_LENGTH
+	jr _NormalWildmonOK
+
 _SwarmWildmonCheck:
 	call CopyCurrMapDE
 	ld a, [wSwarmMapGroup]

@@ -923,6 +923,23 @@ wQuestsClearedCount:: db
 wQuestsSortMode:: db
 wQuestsMenuDataEnd::
 
+NEXTU
+; Field Guide (engine/pokedex/field_guide.asm)
+wGuideCounts:: ds NUM_GUIDE_METHODS ; the species of each GUIDE_* method
+wGuideMethod:: db
+wGuideCursor:: db
+wGuideCell:: db
+wGuideRectH:: db ; Guide_PushRect
+wGuideRectW:: db
+UNION
+wGuideBuffer:: ds GRASS_WILDDATA_LENGTH ; a wild table entry, while the lists are made
+NEXTU
+wGuideBlocks:: ds 256 / 8 ; Guide_HasWater: the blocks looked at
+NEXTU
+wGuideName:: ds MON_NAME_LENGTH
+ENDU
+wGuideEntries:: ds NUM_GUIDE_METHODS * GUIDE_CELLS * 2 ; 16-bit species indexes
+
 ENDU
 
 

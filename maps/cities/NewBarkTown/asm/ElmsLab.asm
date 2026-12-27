@@ -402,8 +402,20 @@ ElmGivesPokedexScript:
 	playsound SFX_ITEM
 	waitsfx
 	setflag ENGINE_POKEDEX
+	verbosegiveitem FIELD_GUIDE
 	isdialogueminimal
 	iftrue .skipthis2
+	writethistext
+		text "And that Field"
+		line "Guide lists the"
+		cont "wild #mon near"
+		cont "you."
+
+		para "Register it, and"
+		line "press Select to"
+		cont "look at it."
+		done
+	promptbutton
 	writethistext
 	text "See? This is the"
 	line "latest version of"
