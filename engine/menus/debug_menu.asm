@@ -4,7 +4,7 @@
 ; back to it. Give #mon, Give Egg (a species row only) and Give Item
 ; edit the gift in a full-screen box (DebugGive_Edit): up/down choose a row,
 ; left/right change it by 1 (by 10 with SELECT held; past either end it wraps),
-; A gives, B backs out. Give Score edits 7 score digits and adds them to wScore.
+; A gives, B backs out. Give Battle Pts edits 7 score digits and adds them to wScore.
 
 DebugMenuScript::
 .menu
@@ -211,7 +211,7 @@ DebugMenuScript::
 	db "Give Egg@"
 	db "Make Shiny@"
 	db "Give Item@"
-	db "Give Score@"
+	db "Give Battle Pts@"
 
 .GiveMon
 	special DebugGiveMon
@@ -1541,7 +1541,7 @@ DebugGiveScore_Draw:
 	call PlaceString
 	jmp ApplyTilemap
 
-.Title:     db "Give Score@"
+.Title:     db "Give Battle Pts@"
 .Current:   db "Current:@"
 .AddPoints: db "Add Points:@"
 .Help1:     db "←→:Digit  ▲▼:0-9@"

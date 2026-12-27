@@ -1,5 +1,5 @@
 """The debug ROM's start menu Debug entry (at the top): Debug Basics, the
-Freebies submenu's Give #mon, Give Item, and Give Score editors
+Freebies submenu's Give #mon, Give Item, and Give Battle Pts editors
 (engine/menus/debug_menu.asm), the Unlock Flags submenu, and B stopping
 View Animations' sweep. The normal ROM has no Debug entry."""
 
@@ -443,15 +443,17 @@ def test_give_score_adds_points_and_clamps():
         assert read_score(game) == 0
         assert key_items(game) == []
 
-        # Open Freebies -> Give Score
+        # Open Freebies -> Give Battle Pts
         open_editor(game, FREEBIES_GIVE_SCORE, draw_hook="DebugGiveScore_Draw")
+        title_row = game.read("wTilemap", 40)[20:40]
+        assert title_row[2:17] == encode_text("Give Battle Pts")
         assert game.read("wDebugGiveCursor")[0] == 6  # starts on ones digit
         step(game, "up", times=5)          # ones = 5
         step(game, "left", times=3)        # thousands digit (index 3)
         assert game.read("wDebugGiveCursor")[0] == 3
         step(game, "up")                   # thousands = 1 -> 1,005
 
-        # A gives points, gives no item, and stays in the Give Score menu
+        # A gives points, gives no item, and stays in the Give Battle Pts menu
         game.hits.discard("DebugGiveScore_Draw")
         game.press("a", 2, 30)
         assert "DebugGiveScore_Draw" in game.hits
