@@ -419,8 +419,23 @@ ReadTrainerPartyPieces:
 	call SetDynamicLevel
 	ld [wCurPartyLevel], a
 
-; species
-	call GetNextTrainerSpecies
+; species (16-bit index in de; auto-evolve regular trainers before allocating ID)
+	call GetNextTrainerDataByte
+	ld e, a
+	call GetNextTrainerDataByte
+	ld d, a
+	call IsTrainerScalingExcluded
+	ld a, FALSE
+	jr c, .got_species
+	newfarcall ScaledTrainerEvolve
+	sbc a ; TRUE ($ff) if it evolved, FALSE (0) if not
+.got_species
+	ld [wScaledMonEvolved], a
+	push hl
+	ld h, d
+	ld l, e
+	call GetPokemonIDFromIndex
+	pop hl
 	ld [wCurPartySpecies], a
 
 ; add to party
@@ -644,6 +659,19 @@ ReadTrainerPartyPieces:
 	bit TRAINERTYPE_MOVES_F, a
 	jr z, .no_moves
 
+; If a scaled mon auto-evolved, keep the evolved species' level-up moves
+; populated by FillMoves and skip the listed moves.
+	ld a, [wScaledMonEvolved]
+	and a
+	jr z, .load_moves
+	ld a, NUM_MOVES * 2
+	add l
+	ld l, a
+	jr nc, .no_moves
+	inc h
+	jr .no_moves
+
+.load_moves
 	push hl
 	ld a, [wOTPartyCount]
 	dec a
@@ -2139,21 +2167,122 @@ SetTeamMaxLevel:
 	ret nz
 	ld a, b
 	ld [wTeamMaxLevel], a
-	; fallthrough
+	ret
 
 SetDynamicLevel:
-	cp MAX_LEVEL + 1
-	ret c
-
-	sub PARTY_LV
+; Compute scaled trainer mon level from raw level byte a:
+; - PARTY_LV (220): use [wTeamMaxLevel] with no offset (capped at MAX_LEVEL)
+; - MAX_LEVEL (100): literal 100 override (never surpassed)
+; - Excluded trainers (Battle Tower, Link, bosses/Gym Leaders): raw level
+; - Regular trainers: BaseLevel + AreaBonus[landmark] + BadgeCount * 2,
+;   clamped to GetLevelCap (50 pre-Lance, 100 post-Lance). Preserves hl.
+	cp PARTY_LV
+	jr z, .party_lv
+	cp MAX_LEVEL
+	ret z
+	push bc
 	ld b, a
-
-	ld a, [wTeamMaxLevel]
+	call IsTrainerScalingExcluded
+	jr c, .excluded
+	call GetJohtoBadgeCount
+	add a ; a = BadgeCount * 2
 	add b
+	jr c, .clamp_cap
+	ld b, a
+	newfarcall GetAreaLevelBonus
+	add b
+	jr c, .clamp_cap
+	ld b, a
+	newfarcall GetLevelCap
+	cp b
+	jr c, .done ; cap < scaled -> return cap (already in a)
+	ld a, b
+.done
+	pop bc
+	ret
+
+.clamp_cap
+	newfarcall GetLevelCap
+	pop bc
+	ret
+
+.excluded
+	ld a, b
+	pop bc
 	cp MAX_LEVEL
 	ret c
-; cap overflow at MAX_LEVEL
 	ld a, MAX_LEVEL
 	ret
+
+.party_lv
+	ld a, [wTeamMaxLevel]
+	cp MAX_LEVEL
+	ret c
+	ld a, MAX_LEVEL
+	ret
+
+GetJohtoBadgeCount:
+; Return popcount of [wJohtoBadges] (0-8) in a. Preserves bc, de, hl.
+	push bc
+	ld a, [wJohtoBadges]
+	ld b, 0
+.loop
+	and a
+	jr z, .done
+	srl a
+	jr nc, .loop
+	inc b
+	jr .loop
+.done
+	ld a, b
+	pop bc
+	ret
+
+IsTrainerScalingExcluded:
+; Return carry if the current trainer bypasses badge level scaling and
+; auto-evolution (Battle Tower, Link, or excluded boss/Gym Leader classes).
+; Preserves bc, de, hl.
+	ld a, [wInBattleTowerBattle]
+	and a
+	jr nz, .excluded
+	ld a, [wLinkMode]
+	and a
+	jr nz, .excluded
+	push hl
+	push bc
+	ld a, [wOtherTrainerClass]
+	ld b, a
+	ld hl, ExcludedScalingTrainerClasses
+.loop
+	ld a, [hli]
+	and a
+	jr z, .not_excluded
+	cp b
+	jr nz, .loop
+	pop bc
+	pop hl
+.excluded
+	scf
+	ret
+.not_excluded
+	pop bc
+	pop hl
+	and a
+	ret
+
+ExcludedScalingTrainerClasses:
+	; Johto Gym Leaders
+	db FALKNER, WHITNEY, BUGSY, MORTY, PRYCE, JASMINE, CHUCK, CLAIR
+	; Kanto Gym Leaders
+	db BROCK, MISTY, LT_SURGE, ERIKA, JANINE, SABRINA, BLAINE
+	; Elite Four & Champion
+	db WILL, BRUNO, KAREN, KOGA, CHAMPION
+	; Rivals
+	db RIVAL1, RIVAL2
+	; Bosses & special trainers
+	db POKEMON_PROF, CAL, CAL_F, RED, BLUE, GREEN, GIOVANNI
+	db PROTON, PETREL, LORELEI, AGATHA, SCARLET, ARIANA, ARCHER
+	db MAXIMA, INSAF, EXECUTIVEM, EXECUTIVEF, LINK_KRIS
+	db 0
 
 INCLUDE "data/trainers/scaled_parties.asm"

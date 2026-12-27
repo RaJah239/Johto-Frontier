@@ -743,18 +743,20 @@ DayCareXPBonus::
 	ret
 
 .DayCareDailyLevelInc
+	newfarcall GetLevelCap
+	ld d, a
 	ld a, e ; The cur level of the Pokémon.
-	cp MAX_LEVEL
-	ret z
+	cp d
+	ret nc
 
 	add b ; We inc the level by the number of days spent without playing - 1.
 	jr c, .cap_level ; The total level exceeded 255.
 	
-	cp MAX_LEVEL
+	cp d
 	jr c, .no_level_overflow
 
 .cap_level
-	ld a, MAX_LEVEL
+	ld a, d
 
 .no_level_overflow
 	ld d, a

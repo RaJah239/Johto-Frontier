@@ -167,6 +167,7 @@ INCLUDE "engine/battle/read_trainer_attributes.asm"
 
 SECTION "Trainer Parties", ROMX
 INCLUDE "engine/battle/read_trainer_party.asm"
+INCLUDE "engine/battle/scaled_trainers.asm"
 
 ;SECTION "Enemy Trainer Parties 1", ROMX
 INCLUDE "data/trainers/parties.asm"

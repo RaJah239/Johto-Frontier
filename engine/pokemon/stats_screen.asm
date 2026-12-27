@@ -643,10 +643,12 @@ LoadPinkPage:
 	ret
 
 .PrintNextLevel:
+	newfarcall GetLevelCap
+	ld b, a
 	ld a, [wTempMonLevel]
 	push af
-	cp MAX_LEVEL
-	jr z, .AtMaxLevel
+	cp b
+	jr nc, .AtMaxLevel
 	inc a
 	ld [wTempMonLevel], a
 .AtMaxLevel:
@@ -656,9 +658,11 @@ LoadPinkPage:
 	ret
 
 .CalcExpToNextLevel:
+	newfarcall GetLevelCap
+	ld b, a
 	ld a, [wTempMonLevel]
-	cp MAX_LEVEL
-	jr z, .AlreadyAtMaxLevel
+	cp b
+	jr nc, .AlreadyAtMaxLevel
 	inc a
 	ld d, a
 	farcall CalcExpAtLevel

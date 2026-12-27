@@ -1421,8 +1421,10 @@ RareCandyEffect:
 	ld a, MON_LEVEL
 	call GetPartyParamLocation
 
+	newfarcall GetLevelCap
+	ld b, a
 	ld a, [hl]
-	cp MAX_LEVEL
+	cp b
 	jmp nc, NoEffectMessage
 
 	inc a
@@ -1503,8 +1505,10 @@ ExpCandyEffect:
 	call RareCandy_StatBooster_GetParameters ; nickname in wStringBuffer1
 	ld a, MON_LEVEL
 	call GetPartyParamLocation
+	newfarcall GetLevelCap
+	ld b, a
 	ld a, [hl]
-	cp MAX_LEVEL
+	cp b
 	jmp nc, NoEffectMessage
 
 	; wStringBuffer2 = this candy's Exp. (big-endian), for the text too
@@ -1520,8 +1524,9 @@ ExpCandyEffect:
 	ld a, [hl]
 	ld [wStringBuffer2 + 1], a
 
-	; wStringBuffer2 + 2 = the Exp. at MAX_LEVEL
-	ld d, MAX_LEVEL
+	; wStringBuffer2 + 2 = the Exp. at the current level cap
+	newfarcall GetLevelCap
+	ld d, a
 	farcall CalcExpAtLevel
 	ldh a, [hProduct + 1]
 	ld [wStringBuffer2 + 2], a

@@ -13,7 +13,7 @@ from harness import Game, ROOT
 
 MOVES, ITEM, NICK, DVS, EVS, RANDOM, RANDOM_ORDER, TRAITS = 1, 2, 4, 8, 16, 32, 64, 128
 MON_LENGTH = 48  # PARTYMON_STRUCT_LENGTH
-PARTY_LV, MAX_LEVEL = 220, 50
+PARTY_LV, MAX_LEVEL = 220, 100
 PLAYER_LEVEL = 20
 
 
@@ -130,9 +130,9 @@ class Parties:
 
 
 def dynamic(level, team_max):
-    if level <= MAX_LEVEL:
-        return level
-    return min(team_max + level - PARTY_LV, MAX_LEVEL)
+    if level == PARTY_LV:
+        return min(team_max, MAX_LEVEL)
+    return min(level, MAX_LEVEL)
 
 
 @pytest.fixture(scope="module")

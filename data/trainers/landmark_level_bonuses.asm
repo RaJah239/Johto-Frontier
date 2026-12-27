@@ -1,0 +1,68 @@
+; Regional level bonuses added to regular trainer Pokemon levels:
+;   ScaledLevel = BaseLevel + AreaBonus[landmark] + (BadgeCount * 2)
+; Clamped to GetLevelCap (50 pre-Lance, 100 post-Lance).
+; Entries correspond to constants/landmark_constants.asm (1 byte each).
+
+LandmarkLevelBonuses::
+	table_width 1, LandmarkLevelBonuses
+	db  0 ; LANDMARK_SPECIAL
+	; Starting / Violet zone
+	db  0 ; LANDMARK_NEW_BARK_TOWN
+	db  0 ; LANDMARK_ROUTE_1
+	db  0 ; LANDMARK_CHERRYGROVE_CITY
+	db  2 ; LANDMARK_ROUTE_2
+	db  6 ; LANDMARK_DARK_CAVE
+	db  3 ; LANDMARK_ROUTE_3
+	db  3 ; LANDMARK_VIOLET_CITY
+	db  3 ; LANDMARK_SPROUT_TOWER
+	db  5 ; LANDMARK_RUINS_OF_ALPH
+	; Azalea / Union Cave zone
+	db  5 ; LANDMARK_ROUTE_4
+	db  6 ; LANDMARK_UNION_CAVE
+	db  6 ; LANDMARK_ROUTE_5
+	db  6 ; LANDMARK_AZALEA_TOWN
+	db  6 ; LANDMARK_SLOWPOKE_WELL
+	db  7 ; LANDMARK_ILEX_FOREST
+	; Goldenrod / National Park zone
+	db  8 ; LANDMARK_ROUTE_6
+	db  8 ; LANDMARK_GOLDENROD_CITY
+	db 14 ; LANDMARK_RADIO_TOWER
+	db  9 ; LANDMARK_ROUTE_7
+	db  9 ; LANDMARK_NATIONAL_PARK
+	db 10 ; LANDMARK_ROUTE_8
+	db 10 ; LANDMARK_ROUTE_9
+	; Ecruteak / Olivine / Cianwood zone
+	db 11 ; LANDMARK_ECRUTEAK_CITY
+	db 18 ; LANDMARK_TIN_TOWER
+	db 12 ; LANDMARK_BURNED_TOWER
+	db 12 ; LANDMARK_ROUTE_10
+	db 30 ; LANDMARK_SILVER_CAVE
+	db 12 ; LANDMARK_ROUTE_11
+	db 12 ; LANDMARK_OLIVINE_CITY
+	db 13 ; LANDMARK_LIGHTHOUSE
+	db 13 ; LANDMARK_ROUTE_12
+	db 16 ; LANDMARK_POWER_PLANT
+	db 16 ; LANDMARK_WHIRL_ISLANDS
+	db 13 ; LANDMARK_ROUTE_13
+	db 14 ; LANDMARK_CIANWOOD_CITY
+	; Mahogany / Lake of Rage / Blackthorn zone
+	db 15 ; LANDMARK_MT_MORTAR
+	db 15 ; LANDMARK_ROUTE_14
+	db 15 ; LANDMARK_MAHOGANY_TOWN
+	db 16 ; LANDMARK_ROUTE_15
+	db 16 ; LANDMARK_LAKE_OF_RAGE
+	db 18 ; LANDMARK_ROUTE_16
+	db 19 ; LANDMARK_ICE_PATH
+	db 20 ; LANDMARK_BLACKTHORN_CITY
+	db 20 ; LANDMARK_DRAGONS_DEN
+	; League / Battle Plaza
+	db 20 ; LANDMARK_ROUTE_17
+	db 20 ; LANDMARK_ROUTE_18
+	db 22 ; LANDMARK_TOHJO_FALLS
+	db 22 ; LANDMARK_ROUTE_19
+	db 22 ; LANDMARK_ROUTE_20
+	db 24 ; LANDMARK_VICTORY_ROAD
+	db 24 ; LANDMARK_ROUTE_21
+	db 24 ; LANDMARK_INDIGO_PLATEAU
+	db  0 ; LANDMARK_BATTLE_PLAZA
+	assert_table_length NUM_LANDMARKS

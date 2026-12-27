@@ -7137,8 +7137,10 @@ GiveExperiencePoints:
 	pop bc
 	ld hl, MON_LEVEL
 	add hl, bc
+	newfarcall GetLevelCap
+	ld d, a
 	ld a, [hl]
-	cp MAX_LEVEL
+	cp d
 	jmp nc, .next_mon
 
 ; "Experience Gain" set to Zero: give nothing and say nothing.
@@ -7363,7 +7365,8 @@ GiveExperiencePoints:
 	ld [wCurSpecies], a
 	call GetBaseData
 	push bc
-	ld d, MAX_LEVEL
+	newfarcall GetLevelCap
+	ld d, a
 	callfar CalcExpAtLevel
 	pop bc
 	ld hl, MON_EXP + 2
@@ -7398,8 +7401,10 @@ GiveExperiencePoints:
 	pop bc
 	ld hl, MON_LEVEL
 	add hl, bc
+	newfarcall GetLevelCap
+	ld e, a
 	ld a, [hl]
-	cp MAX_LEVEL
+	cp e
 	jmp nc, .next_mon
 	cp d
 	jmp z, .next_mon
@@ -7692,8 +7697,10 @@ AnimateExpBar:
 	cp [hl]
 	jmp nz, .finish
 
+	newfarcall GetLevelCap
+	ld b, a
 	ld a, [wBattleMonLevel]
-	cp MAX_LEVEL
+	cp b
 	jmp nc, .finish
 
 	ldh a, [hProduct + 3]
@@ -7730,7 +7737,8 @@ AnimateExpBar:
 	ld [hl], a
 
 .NoOverflow:
-	ld d, MAX_LEVEL
+	newfarcall GetLevelCap
+	ld d, a
 	callfar CalcExpAtLevel
 	ldh a, [hProduct + 1]
 	ld b, a
@@ -7765,9 +7773,11 @@ AnimateExpBar:
 	ld d, a
 
 .LoopLevels:
+	newfarcall GetLevelCap
+	cp e
+	jr z, .FinishExpBar
+	jr c, .FinishExpBar
 	ld a, e
-	cp MAX_LEVEL
-	jr nc, .FinishExpBar
 	cp d
 	jr z, .FinishExpBar
 	inc a

@@ -2600,6 +2600,7 @@ ENDU
 
 wOtherTrainerType:: db
 wTrainerGroupBank:: db
+wScaledMonEvolved:: db
 wRandomTrainerNumPokemon:: db
 wRandomTrainerTotalPokemon:: db
 wRandomTrainerRandomNumbers:: ds 6
