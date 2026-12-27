@@ -889,7 +889,7 @@ Evos_Page:
  	ld hl, hJoyLast
  	ld a, [hl]
  	and D_RIGHT
- 	jr nz, .right_dpad
+ 	jmp nz, .right_dpad
  	ld a, [hl]
  .no_second_page
  	ld hl, hJoyLast
@@ -904,8 +904,19 @@ Evos_Page:
  .up_or_down_pressed
 	call Pokedex_NextOrPreviousDexEntry
 	jr nc, .evopage_loop
- 	ld a, -1
- 	ld [wLastDexMode], a
+	; draw the new mon's page straight away (it redrew the entry screen, then
+	; this page again, with the LCD off)
+	ld a, -2 ; on exit, Pokedex_ReinitDexEntryScreen for the new mon
+	ld [wLastDexMode], a
+	call Pokedex_ScreenOff
+	xor a
+	ld [wStatsScreenFlags], a
+	ld [wCurDamage], a
+	ld [wCurDamage + 1], a
+	hlcoord 0, 0
+	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
+	call ClearBox
+	jmp .nextpage_jump
  .evo_exit
  	call ClearSprites
 	call Pokedex_ScreenOff ; (was a black screen while the entry was redrawn)
@@ -935,8 +946,6 @@ Evos_Page:
  	ld a, d
  	ld [wPokedexEntryPageNum], a
  	ld a, [wLastDexMode]
- 	cp -1
- 	jmp z, Evos_Page
  	cp -2
  	jmp z, Pokedex_ReinitDexEntryScreen
  
@@ -3705,7 +3714,36 @@ Pokedex_ScreenOff:
 ; are copied at once with the LCD off), and Pokedex_ScreenOn shows it whole.
 	xor a
 	ldh [hBGMapMode], a
+	ldh a, [rLCDC]
+	bit rLCDC_ENABLE, a
+	ret z ; already off
+	call Pokedex_StartLCDOffMusic ; (VBlank is off from its wait for LY 145)
 	jmp DisableLCD
+
+DEF LCD_OFF_MUSIC_RATE EQU 68 ; timer ticks (4096 Hz) a frame: 60 Hz
+
+Pokedex_StartLCDOffMusic:
+; No VBlank comes while the LCD is off, so the music would stop: until
+; Pokedex_StopLCDOffMusic (Pokedex_ScreenOn), the timer interrupt plays it
+; at about 60 Hz instead (TimerMusic; the interrupt is on: IE_DEFAULT).
+; Preserves bc, de and hl.
+	ldh a, [rKEY1]
+	rlca ; carry: double speed (the timer runs at 8192 Hz)
+	ld a, -LCD_OFF_MUSIC_RATE
+	jr nc, .got_rate
+	ld a, -LCD_OFF_MUSIC_RATE * 2
+.got_rate
+	ldh [rTMA], a
+	ldh [rTIMA], a
+	ldh a, [rIF]
+	res TIMER, a
+	ldh [rIF], a
+	ret
+
+Pokedex_StopLCDOffMusic:
+	xor a
+	ldh [rTMA], a ; (as Init set it: TimerMusic plays nothing)
+	ret
 
 Pokedex_ColorGenderSymbols:
 ; The gender symbols in blue (male) and red (female): the area page's
@@ -3810,7 +3848,13 @@ Pokedex_ScreenOn:
 	ldh [rWX], a
 	ldh a, [hWY]
 	ldh [rWY], a
-	jmp EnableLCD
+	call EnableLCD
+	; the timer plays the music until the first VBlank, a frame later
+.wait_vblank
+	ldh a, [rLY]
+	cp LY_VBLANK
+	jr c, .wait_vblank
+	jmp Pokedex_StopLCDOffMusic
 
 Pokedex_BlackOutBG:
 	ldh a, [rSVBK]

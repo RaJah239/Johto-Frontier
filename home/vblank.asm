@@ -8,11 +8,12 @@
 
 VBlank::
 	push af
+	ldh a, [hVBlank]
+VBlankMode:: ; a = the mode, af pushed (TimerMusic)
 	push bc
 	push de
 	push hl
 
-	ldh a, [hVBlank]
 	and 7
 
 	ld e, a

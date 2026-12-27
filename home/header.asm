@@ -63,10 +63,22 @@ SECTION "lcd", ROM0[$0048]
 	jr hLCDInterruptFunction
 
 SECTION "timer", ROM0[$0050]
+; The music while the LCD is off (no VBlank comes), at the rate rTMA sets
+; (Pokedex_StartLCDOffMusic): 0, as Init sets it, plays nothing.
+	push af
+	ldh a, [rTMA]
+	and a
+	jr nz, TimerMusic
+	pop af
 	reti
 
 SECTION "serial", ROM0[$0058]
 	jmp Serial
+
+SECTION "timer music", ROM0[$005b]
+TimerMusic:
+	ld a, 2 ; VBlank2: sound only
+	jmp VBlankMode
 
 SECTION "joypad", ROM0[$0060]
 	jmp Joypad
