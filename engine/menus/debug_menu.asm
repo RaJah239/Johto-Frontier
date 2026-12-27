@@ -193,8 +193,9 @@ DebugMenuScript::
 	closewindow
 	ifequal 1, .GiveMon
 	ifequal 2, .GiveEgg
-	ifequal 3, .GiveItem
-	ifequal 4, .GiveScore
+	ifequal 3, .MakeShiny
+	ifequal 4, .GiveItem
+	ifequal 5, .GiveScore
 	sjump .menu
 
 .FreebiesMenuHeader:
@@ -205,9 +206,10 @@ DebugMenuScript::
 
 .FreebiesMenuData:
 	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
-	db 4 ; items
+	db 5 ; items
 	db "Give #mon@"
 	db "Give Egg@"
+	db "Make Shiny@"
 	db "Give Item@"
 	db "Give Score@"
 
@@ -239,6 +241,36 @@ DebugMenuScript::
 .PartyFull
 	writethistext
 		text "The party is full!"
+		done
+	waitbutton
+	sjump .Freebies
+
+.MakeShiny
+	special DebugMakeShiny
+	iffalse .Freebies
+	ifequal 2, .NoPokemon
+	ifequal 3, .ShinyEgg
+	writethistext
+		text "@"
+		text_ram wStringBuffer3
+		text " became"
+		line "shiny!"
+		done
+	waitbutton
+	sjump .Freebies
+
+.NoPokemon
+	writethistext
+		text "You have no"
+		line "#mon!"
+		done
+	waitbutton
+	sjump .Freebies
+
+.ShinyEgg
+	writethistext
+		text "Can't make an"
+		line "Egg shiny!"
 		done
 	waitbutton
 	sjump .Freebies
@@ -860,6 +892,30 @@ DebugGiveEgg::
 	call DebugGive_SpeciesID
 	ld [wNamedObjectIndex], a
 	call GetPokemonName
+	jmp DebugGive_Given
+
+DebugMakeShiny::
+; wScriptVar = 0 if backed out, 1 if made shiny (wStringBuffer3 = its nickname),
+; 2 if the party is empty, 3 if the selected slot is an Egg.
+	ld a, [wPartyCount]
+	and a
+	jmp z, DebugGive_NoRoom
+	farcall SelectMonFromPartyNoMap
+	jmp c, DebugGive_BackedOut
+	ld a, [wCurPartySpecies]
+	cp EGG
+	jr nz, .make_shiny
+	call ReturnToMapWithSpeechTextbox
+	ld a, 3
+	ld [wScriptVar], a
+	ret
+
+.make_shiny
+	ld a, MON_UNOWN_FORM
+	call GetPartyParamLocation
+	set MON_SHINY_F, [hl]
+	call ReturnToMapWithSpeechTextbox
+	call GetCurNickname
 	jmp DebugGive_Given
 
 DebugGiveMonRows:

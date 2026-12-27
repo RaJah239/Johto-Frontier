@@ -59,7 +59,7 @@ def open_debug_menu(game):
 
 
 MENU_FREEBIES, MENU_UNLOCK_FLAGS, MENU_VIEW_ANIMATIONS = 1, 5, 7  # rows below Debug Basics
-FREEBIES_GIVE_EGG, FREEBIES_GIVE_ITEM, FREEBIES_GIVE_SCORE = 1, 2, 3  # rows below Give #mon
+FREEBIES_GIVE_EGG, FREEBIES_MAKE_SHINY, FREEBIES_GIVE_ITEM, FREEBIES_GIVE_SCORE = 1, 2, 3, 4  # rows below Give #mon
 
 
 def pick(game, downs, frames=60):
@@ -283,6 +283,98 @@ def test_give_egg_with_a_full_party_gives_nothing():
         game.press("a", 2, 60)
         assert game.read("wScriptVar")[0] == 2
         assert game.read("wPartyCount")[0] == 6
+
+
+MON_SHINY_MASK = 0x80
+
+
+def set_party_unown_form(game, slot, value):
+    size = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
+    bank, address = game.symbol("wPartyMon1UnownForm")
+    game.gb.memory[bank, address + slot * size] = value
+
+
+@needs_debug_rom
+def test_make_shiny_fails_without_pokemon():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        assert game.read("wPartyCount")[0] == 0
+        open_debug_menu(game)
+        pick(game, MENU_FREEBIES)
+        game.hook("SelectMonFromPartyNoMap")
+        game.hits.discard("SelectMonFromPartyNoMap")
+        pick(game, FREEBIES_MAKE_SHINY)
+        assert "SelectMonFromPartyNoMap" not in game.hits
+        assert game.read("wScriptVar")[0] == 2
+        # A dismisses the text and returns to Freebies
+        game.hook("Script_verticalmenu")
+        game.hits.discard("Script_verticalmenu")
+        game.press("a", 2, 60)
+        assert "Script_verticalmenu" in game.hits
+
+
+@needs_debug_rom
+def test_make_shiny_sets_shiny_bit_skips_eggs_and_b_cancels():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        # Give a normal mon (slot 0), an Egg (slot 1), and a second mon (slot 2)
+        open_editor(game, 0)  # Give #mon
+        game.press("a", 2, 60)
+        game.press("a", 2, 60)  # back to Freebies
+        game.hook("DebugGive_Draw")
+        game.hits.discard("DebugGive_Draw")
+        pick(game, FREEBIES_GIVE_EGG, 0)
+        game.until(lambda: "DebugGive_Draw" in game.hits, limit=300)
+        game.tick(20)
+        game.press("a", 2, 60)
+        game.press("a", 2, 60)  # back to Freebies
+        game.hits.discard("DebugGive_Draw")
+        pick(game, 0, 0)  # Give #mon
+        game.until(lambda: "DebugGive_Draw" in game.hits, limit=300)
+        game.tick(20)
+        game.press("a", 2, 60)
+        game.press("a", 2, 60)  # back to Freebies
+
+        assert game.read("wPartyCount")[0] == 3
+        # Seed known non-shiny form bytes (with low bits to verify preservation)
+        set_party_unown_form(game, 0, 0x05)
+        set_party_unown_form(game, 1, 0x03)
+        set_party_unown_form(game, 2, 0x07)
+
+        # 1. Pick slot 0 -> becomes shiny, low form bits preserved
+        game.hook("PartyMenuSelect")
+        game.hits.discard("PartyMenuSelect")
+        pick(game, FREEBIES_MAKE_SHINY, 0)
+        game.until(lambda: "PartyMenuSelect" in game.hits, limit=300)
+        game.tick(30)
+        game.press("a", 2, 90)
+        assert game.read("wScriptVar")[0] == 1
+        assert party_mon(game, 0, "UnownForm")[0] == (MON_SHINY_MASK | 0x05)
+        assert party_mon(game, 1, "UnownForm")[0] == 0x03
+        assert party_mon(game, 2, "UnownForm")[0] == 0x07
+        game.press("a", 2, 60)  # dismiss text -> back to Freebies
+
+        # 2. Pick slot 1 (Egg) -> rejected, shiny bit stays clear
+        game.hits.discard("PartyMenuSelect")
+        pick(game, FREEBIES_MAKE_SHINY, 0)
+        game.until(lambda: "PartyMenuSelect" in game.hits, limit=300)
+        game.tick(30)
+        game.press("down", 2, 12)
+        game.press("a", 2, 90)
+        assert game.read("wScriptVar")[0] == 3
+        assert party_mon(game, 1, "UnownForm")[0] == 0x03
+        game.press("a", 2, 60)  # dismiss text -> back to Freebies
+
+        # 3. Press B in party menu -> cancels without modifying slot 2
+        game.hits.discard("PartyMenuSelect")
+        pick(game, FREEBIES_MAKE_SHINY, 0)
+        game.until(lambda: "PartyMenuSelect" in game.hits, limit=300)
+        game.tick(30)
+        game.press("down", 2, 12)
+        game.press("down", 2, 12)
+        game.press("b", 2, 90)
+        assert game.read("wScriptVar")[0] == 0
+        assert party_mon(game, 2, "UnownForm")[0] == 0x07
 
 
 @needs_debug_rom
