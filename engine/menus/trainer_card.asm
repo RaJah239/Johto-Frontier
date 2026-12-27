@@ -209,7 +209,7 @@ TrainerCard_Page1_PrintDexCaught_GameTime:
 	hlcoord 2, 10
 	ld de, .Dex_PlayTime
 	call PlaceString
-	hlcoord 11, 16
+	hlcoord 2, 16
 	ld de, .Badges
 	call PlaceString
 	ld hl, wPokedexCaught
@@ -220,8 +220,8 @@ TrainerCard_Page1_PrintDexCaught_GameTime:
 	lb bc, 2, 3
 	call PrintNum
 
-; Score, right-aligned to column 17
-	decoord 18, 14
+; Battle Points, right-aligned to column 17 on the row below its label
+	decoord 18, 15
 	farcall PrintScoreRightAligned
 
 	call TrainerCard_Page1_PrintGameTime
@@ -238,7 +238,7 @@ TrainerCard_Page1_PrintDexCaught_GameTime:
 .Dex_PlayTime:
 	db   "#dex"
 	next "Play Time"
-	next "Score@"
+	next "Battle Points@"
 
 .Badges: db "←Badges→@"
 
