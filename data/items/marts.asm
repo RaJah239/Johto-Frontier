@@ -14,6 +14,7 @@ Marts:
 	dw MartFiveBadges
 	dw MartSevenBadges
 	dw MartEightBadges
+	dw MartBattlePlazaBP
 	assert_table_length NUM_MARTS
 
 MartCianwood:
@@ -196,4 +197,24 @@ DefaultMart:
 	db 2 ; # items
 	db POKE_BALL
 	db POTION
+	db -1 ; end
+
+MartBattlePlazaBP:
+	db 16 ; # items with 20 items maximum
+	dbw FOCUS_SASH,   15
+	dbw LEFTOVERS,    48
+	dbw LIFE_ORB,     48
+	dbw CHOICE_BAND,  48
+	dbw CHOICE_SPECS, 48
+	dbw CHOICE_SCARF, 48
+	dbw ASSAULT_VEST, 48
+	dbw ROCKY_HELMET, 32
+	dbw EXPERT_BELT,  32
+	dbw MUSCLE_BAND,  24
+	dbw WISE_GLASSES, 24
+	dbw FLAME_ORB,    16
+	dbw TOXIC_ORB,    16
+	dbw SCOPE_LENS,   24
+	dbw QUICK_CLAW,   16
+	dbw BRIGHTPOWDER, 16
 	db -1 ; end

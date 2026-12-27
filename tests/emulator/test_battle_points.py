@@ -248,3 +248,20 @@ def test_far_read_priced_mart_and_bp_price_render(booted):
         )
     row5 = regs2["wTilemap"][5 * SCREEN_WIDTH:6 * SCREEN_WIDTH]
     assert row5[11:19] == tiles("    50BP")
+
+
+def test_battle_plaza_bp_mart_loads(booted):
+    with Game() as game:
+        game.load_state(booted)
+        mart_bank, mart_addr = game.symbol("MartBattlePlazaBP")
+        regs = game.call(
+            "FarReadPricedMart",
+            writes={
+                "wMartPointerBank": bytes([mart_bank]),
+                "wMartPointer": mart_addr.to_bytes(2, "little"),
+            },
+            reads=[("wCurMartCount", 1), ("wMartItem1BCD", 6)],
+        )
+    assert regs["wCurMartCount"][0] == 16
+    assert regs["wMartItem1BCD"][:3] == bytes([0x00, 0x00, 0x15])  # Focus Sash: 15 BP
+    assert regs["wMartItem1BCD"][3:6] == bytes([0x00, 0x00, 0x48])  # Leftovers: 48 BP

@@ -13,12 +13,14 @@ BattlePlazaMart_MapEvents:
     object_event 12,  1, SPRITE_GENTLEMAN, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, BattlePlazaMartTMCoinTraderScript, -1
     object_event 13,  1, SPRITE_LINK_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_TEAL, OBJECTTYPE_SCRIPT, 0, BattlePlazaMartTutorScript, -1
     object_event  7,  5, SPRITE_SAGE, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, BattlePlazaMartNatureChangerScript, -1
+    object_event  2,  1, SPRITE_CLERK, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, BattlePlazaMartBPClerkScript, -1
 
     object_const_def
     const BATTLEPLAZAMART_PORYGON_PC
     const BATTLEPLAZAMART_CLERK_ALL_TMS
     const BATTLEPLAZAMART_TUTOR
     const BATTLEPLAZAMART_NATURE_CHANGER
+    const BATTLEPLAZAMART_BP_CLERK
 
 BattlePlazaMart_MapScripts:
     def_scene_scripts
@@ -32,6 +34,11 @@ BattlePlazaMartNatureChangerScript:
     waitclosetext
     turnobject BATTLEPLAZAMART_NATURE_CHANGER, DOWN
     end
+
+BattlePlazaMartBPClerkScript:
+    faceplayeropentext
+    pokemart MARTTYPE_BP, MART_BATTLE_PLAZA_BP
+    endtext
 
 BattlePlazaMartPorygonPCScript:
     faceplayer
