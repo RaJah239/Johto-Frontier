@@ -5,11 +5,14 @@ trainer AI against a scripted player:
   smart   a KO when it moves first (priority too), a heal when low and safe, a set-up move or status move when the
           foe can't hurt it much, else its hardest hit by the damage formula (stat stages, items, fixed damage);
           after a faint, the mon with the best matchup (its hit on the foe against the foe's on it, speed)
-The player never switches by choice. Each pair of teams is played twice, the AI with each team, so team strength
+  lookahead  plays out the next two turns in a model of the two mons that are out (Lookahead) for each move and each
+          switch, against each of the foe's moves, and takes the best worst case; it also switches by choice (the
+          battle menu's patch goes to PlayerSwitch), and after a faint sends out the mon with the best two turns
+The other players never switch by choice. Each pair of teams is played twice, the AI with each team, so team strength
 cancels out. Battles are seeded: the same ROM gives the same results, and two ROMs (an older build: --rom) can be
 compared on the same battles.
 
-usage: python tools/selfplay_ai.py N [seed] [jobs] [--policy random|greedy|smart] [--sets 16|all]
+usage: python tools/selfplay_ai.py N [seed] [jobs] [--policy random|greedy|smart|lookahead] [--sets 16|all]
        [--rom path/to/johtofrontier.gbc] [--dump file] (each battle's result, to compare two ROMs battle by battle)"""
 import random
 import re
@@ -96,6 +99,8 @@ class Player:
         self.lab, self.team, self.policy, self.rng, self.chart = lab, team, policy, rng, chart
         self.turns, self.result = 0, None
         self.trace = None
+        self.planned = None  # (lookahead: the move slot it chose in the battle menu)
+        self.switches = 0
         self.names = {lab.game.move_id(MOVES[m]): m for mon in list(team) + list(foes) for m in mon.moves}
 
     def raw(self, name, size=1):
@@ -119,6 +124,10 @@ class Player:
             slot = max(slots, key=self.hit)
         elif self.policy == "smart":
             slot = Smart(self).pick([self.names.get(moves[n]) for n in range(4)], slots)
+        elif self.policy == "lookahead":
+            slot = self.planned if self.planned is not None else \
+                Lookahead(self).plan([self.names.get(moves[n]) for n in range(4)], slots, False)[0]
+            self.planned = None
         else:
             slot = self.rng.choice(slots)
         game.write_raw("wCurMoveNum", bytes([slot]))
@@ -150,8 +159,30 @@ class Player:
         alive = [n for n in range(count) if n != current and (hps[n * size] or hps[n * size + 1])]
         if alive and self.policy == "smart":
             alive.sort(key=lambda n: -Smart(self).matchup(self.team[n], int.from_bytes(hps[n * size:n * size + 2], "big")))
+        elif alive and self.policy == "lookahead":
+            alive = [Lookahead(self).pick_after_faint(alive)]
         if alive:
             self.lab.game.write_raw("wCurPartyMon", bytes([alive[0]]))
+
+    def battle_menu(self, _):
+        """(lookahead, the AI has thought) A move for the move hook, or a switch: BattleMenu's patch then goes to
+        PlayerSwitch, as TryPlayerSwitch does after the party menu."""
+        self.planned = None
+        moves, pp = self.raw("wBattleMonMoves", 4), self.raw("wBattleMonPP", 4)
+        slots = [n for n in range(4) if moves[n] and pp[n] & 0x3F] or [0]
+        look = Lookahead(self)
+        slot, switch = look.plan([self.names.get(moves[n]) for n in range(4)], slots, look.may_switch())
+        if switch is None:
+            self.planned = slot
+            return
+        game = self.lab.game
+        count = min(255, self.raw("wAIPlayerSwitchCount")[0] + 1)
+        game.write_raw("wAIPlayerSwitchCount", bytes([count]))
+        game.write_raw("wLastPlayerMon", self.raw("wCurBattleMon"))
+        game.write_raw("wCurPartyMon", bytes([switch]))
+        game.write_raw("wCurBattleMon", bytes([switch]))
+        game.write_raw("wBattlePlayerAction", b"\2")
+        self.switches += 1
 
     def won(self, _):
         self.result = "player"
@@ -267,6 +298,271 @@ class Smart:
         return min(mine, 1.5) - min(theirs, 1.5) + (0.25 if me["stats"][2] > foe["stats"][2] else 0)
 
 
+RECOIL = {"FLARE_BLITZ": 1 / 3, "DOUBLE_EDGE": 1 / 3, "WILD_CHARGE": 1 / 4}
+BOOSTS = {"SWORDS_DANCE": {0: 2}, "DRAGON_DANCE": {0: 1, 2: 1}, "CURSE": {0: 1, 1: 1, 2: -1}, "BULK_UP": {0: 1, 1: 1},
+          "CALM_MIND": {3: 1, 4: 1}, "NASTY_PLOT": {3: 2}}  # stat index: stages
+DROPS = {"CLOSE_COMBAT": {1: -1, 4: -1}}  # on the user
+SLP, PSN, BRN, PAR = 0x07, 0x08, 0x10, 0x40
+
+
+class Mind:
+    """One side's mon in the lookahead's model: stats without stages, stages, HP, status and a few volatile flags."""
+    __slots__ = ("stats", "stages", "types", "hp", "max", "item", "level", "status", "toxic", "seeded", "moves", "slot")
+
+    def __init__(self, **kw):
+        for k in self.__slots__:
+            setattr(self, k, kw.get(k))
+
+    def copy(self):
+        m = Mind.__new__(Mind)
+        for k in self.__slots__:
+            setattr(m, k, getattr(self, k))
+        m.stages = list(self.stages)
+        return m
+
+    def view(self):
+        """The dict Smart.damage reads."""
+        stats = [s * stage(self.stages[k]) for k, s in enumerate(self.stats)]
+        if self.status & PAR:
+            stats[2] /= 2
+        return dict(stats=stats, types=self.types, level=self.level, item=self.item, status=self.status)
+
+
+class Lookahead(Smart):
+    """The "lookahead" player: plays out the next two turns in a model of the two mons that are out (damage by the
+    formula, priority and speed, heals, set-up, Toxic / paralysis / sleep, Leech Seed, Protect, recoil, Life Orb,
+    Leftovers) for each of its moves and each switch, against each of the foe's moves, and takes the one with the best
+    worst case (mixed with the average). The value is both teams' HP shares (fainted 0), boosts and status."""
+    WORST = 0.7  # weight of the foe's best reply against its average one
+
+    def mind(self, who):
+        p = self.p
+        mon, levels, sub = ("wBattleMon", "wPlayerStatLevels", "wPlayer") if who == 0 else \
+            ("wEnemyMon", "wEnemyStatLevels", "wEnemy")
+        raw = p.raw(mon + "Attack", 10)
+        status = p.raw(mon + "Status")[0]
+        names = [p.names.get(m) for m in p.raw(mon + "Moves", 4)]
+        if who == 1:  # (a lock: Choice items and Encore set the Encore bit)
+            if p.raw(sub + "SubStatus5")[0] & 0x10:
+                last = p.names.get(p.raw("wLastEnemyMove")[0])
+                if last in names:
+                    names = [last]
+        toxic = p.raw(sub + "ToxicCount")[0] if p.raw(sub + "SubStatus5")[0] & 1 else 0
+        return Mind(stats=[int.from_bytes(raw[2 * k:2 * k + 2], "big") for k in range(5)],
+                    stages=list(p.raw(levels, 5)), types=p.raw(mon + "Type", 2), hp=p.word(mon + "HP"),
+                    max=p.word(mon + "MaxHP"), item=self.item_name(p.raw(mon + "Item")[0]),
+                    level=p.raw(mon + "Level")[0], status=status, toxic=toxic,
+                    seeded=bool(p.raw(sub + "SubStatus4")[0] & 0x80), moves=[n for n in names if n])
+
+    def bench(self, n, hp, status):
+        mon = self.p.team[n]
+        stats = self.lab.stats(mon)
+        return Mind(stats=[stats[s] for s in ("Attack", "Defense", "Speed", "SpclAtk", "SpclDef")], stages=[7] * 5,
+                    types=self.lab.types(mon), hp=hp, max=stats["HP"], item=mon.item, level=mon.level,
+                    status=status, toxic=0, seeded=False, moves=list(mon.moves))
+
+    def accuracy(self, name):
+        if name is None:
+            return 0
+        return self.lab.move_data(name)[4] / 255
+
+    def act(self, user, target, name, protected):
+        """user uses name on target (the model). Returns True if target is protected this turn."""
+        if user.status & SLP:
+            user.status -= 1
+            return False
+        if name == "PROTECT":
+            return True
+
+        if name in HEALS:
+            if name == "REST":
+                user.hp, user.status, user.toxic = user.max, 2, 0
+            else:
+                user.hp = min(user.max, user.hp + user.max // 2)
+            return False
+        if name in BOOSTS:
+            for k, d in BOOSTS[name].items():
+                user.stages[k] = max(1, min(13, user.stages[k] + d))
+            return False
+        if protected:
+            return False
+        if name in STATUS_MOVES:
+            immune = STATUS_MOVES[name]
+            if not target.status and not any(type_id(t) in target.types for t in immune):
+                if name == "TOXIC":
+                    target.status, target.toxic = PSN, 1
+                elif name == "THUNDER_WAVE":
+                    target.status = PAR
+                else:  # (Hypnosis: the chance to hit is in the value, see value)
+                    target.status = 3
+            return False
+        if name == "LEECH_SEED":
+            if type_id("GRASS") not in target.types:
+                target.seeded = True
+            return False
+        dmg = self.damage(name, user.view(), target.view())
+        if dmg <= 0:
+            return False
+        acc = self.accuracy(name)
+        if acc < 0.95:
+            dmg *= acc
+        dmg = min(dmg, target.hp)
+        target.hp -= dmg
+        if name in RECOIL:
+            user.hp = max(0, user.hp - dmg * RECOIL[name])
+        if name == "GIGA_DRAIN":
+            user.hp = min(user.max, user.hp + dmg / 2)
+        if user.item == "LIFE_ORB":
+            user.hp = max(0, user.hp - user.max / 10)
+        for k, d in DROPS.get(name, {}).items():
+            user.stages[k] = max(1, user.stages[k] + d)
+        return False
+
+    @staticmethod
+    def end_of_turn(mon, foe):
+        if mon.hp <= 0:
+            return
+        if mon.item == "LEFTOVERS":
+            mon.hp = min(mon.max, mon.hp + mon.max / 16)
+        if mon.status & PSN:
+            mon.hp -= mon.max * (mon.toxic / 16 if mon.toxic else 1 / 8)
+            if mon.toxic:
+                mon.toxic += 1
+        if mon.status & BRN:
+            mon.hp -= mon.max / 8
+        if mon.seeded and foe.hp > 0:
+            drain = min(mon.hp, mon.max / 8)
+            mon.hp -= drain
+            foe.hp = min(foe.max, foe.hp + drain)
+        mon.hp = max(0, mon.hp)
+
+    def order(self, me, foe, mine, theirs):
+        """True if me moves first."""
+        def prio(name):
+            return 4 if name == "PROTECT" else 2 if name == "EXTREMESPEED" else 1 if name in PRIORITY else 0
+        if prio(mine) != prio(theirs):
+            return prio(mine) > prio(theirs)
+        return me.view()["stats"][2] >= foe.view()["stats"][2]
+
+    def turn(self, me, foe, mine, theirs):
+        me, foe = me.copy(), foe.copy()
+        if mine is None:  # (switched in: only takes the hit)
+            self.act(foe, me, theirs, False)
+        elif self.order(me, foe, mine, theirs):
+            guard = self.act(me, foe, mine, False)
+            if foe.hp > 0:
+                self.act(foe, me, theirs, guard)
+        else:
+            guard = self.act(foe, me, theirs, False)
+            if me.hp > 0:
+                self.act(me, foe, mine, guard)
+        self.end_of_turn(me, foe)
+        self.end_of_turn(foe, me)
+        return me, foe
+
+    def value(self, me, foe, rest):
+        """rest: the other mons' HP shares, (mine, theirs)."""
+        def mon(m):
+            if m.hp <= 0:
+                return 0
+            v = m.hp / m.max
+            v += 0.08 * sum(s - 7 for k, s in enumerate(m.stages) if k != 1 and k != 4 and s > 7)
+            v += 0.04 * sum(s - 7 for k, s in enumerate(m.stages) if k in (1, 4) and s > 7)
+            if m.status & SLP:
+                v -= 0.25
+            elif m.status & (PAR | BRN):
+                v -= 0.15
+            elif m.status & PSN:
+                v -= 0.1 + 0.03 * (m.toxic or 0)
+            if m.seeded:
+                v -= 0.1
+            return max(v, 0.05)
+        return mon(me) + rest[0] - mon(foe) - rest[1]
+
+    def reply(self, me, foe, mine, rest, depth):
+        """The value of my move (None: just switched in) against the foe's replies."""
+        out = []
+        for theirs in foe.moves or [None]:
+            a, b = self.turn(me, foe, mine, theirs)
+            if depth > 1 and a.hp > 0 and b.hp > 0:
+                v = max(self.reply(a, b, m, rest, depth - 1) for m in a.moves)
+            else:
+                v = self.value(a, b, rest)
+            if theirs == "HYPNOSIS" and a.status & SLP and not me.status & SLP:
+                miss = self.turn(me, foe, mine, None)  # (a miss: as if it did nothing)
+                acc = self.accuracy("HYPNOSIS")
+                v = acc * v + (1 - acc) * self.value(*miss, rest)
+            out.append(v)
+        return self.WORST * min(out) + (1 - self.WORST) * sum(out) / len(out)
+
+    def rest(self, skip):
+        """The HP shares of the mons not in the model: mine (all but skip), the foe's (all but the one out)."""
+        p = self.p
+        size = self.lab.party_struct
+        count = p.raw("wPartyCount")[0]
+        hps = p.raw("wPartyMon1HP", size * count)
+        maxes = p.raw("wPartyMon1MaxHP", size * count)
+        mine = sum(int.from_bytes(hps[n * size:n * size + 2], "big") / max(1, int.from_bytes(maxes[n * size:n * size + 2], "big"))
+                   for n in range(count) if n not in skip)
+        count = p.raw("wOTPartyCount")[0]
+        out = p.raw("wCurOTMon")[0]
+        hps = p.raw("wOTPartyMon1HP", size * count)
+        maxes = p.raw("wOTPartyMon1MaxHP", size * count)
+        theirs = sum(int.from_bytes(hps[n * size:n * size + 2], "big") / max(1, int.from_bytes(maxes[n * size:n * size + 2], "big"))
+                     for n in range(count) if n != out)
+        return mine, theirs
+
+    def party(self):
+        p = self.p
+        size = self.lab.party_struct
+        count = p.raw("wPartyCount")[0]
+        hps = p.raw("wPartyMon1HP", size * count)
+        status = p.raw("wPartyMon1Status", size * count)
+        return [(n, int.from_bytes(hps[n * size:n * size + 2], "big"), status[n * size]) for n in range(count)]
+
+    def plan(self, names, slots, may_switch):
+        """(slot, None) for a move or (None, party index) for a switch. (The party's HP for the mon that's out can be
+        stale: its HP comes from the battle mon.)"""
+        me, foe = self.mind(0), self.mind(1)
+        current = self.p.raw("wCurBattleMon")[0]
+        if self.p.raw("wPlayerSubStatus5")[0] & 0x10:  # (locked: Choice items and Encore)
+            last = self.p.names.get(self.p.raw("wLastPlayerMove")[0])
+            if last in names:
+                slots = [names.index(last)]
+        me.moves = [names[n] for n in slots]
+        rest = self.rest({current})
+        best = max(((self.reply(me, foe, names[n], rest, 2), n) for n in slots), key=lambda x: x[0])
+        choice = (best[1], None)
+        if may_switch:
+            for n, hp, status in self.party():
+                if n == current or not hp:
+                    continue
+                them = self.bench(n, hp, status)
+                mine, theirs = self.rest({n, current})
+                rest2 = (mine + me.hp / me.max, theirs)
+                v = self.reply(them, foe, None, rest2, 2) - 0.05  # (a switch gives the foe a free turn)
+                if v > best[0]:
+                    best, choice = (v, n), (None, n)
+        return choice
+
+    def pick_after_faint(self, alive):
+        foe = self.mind(1)
+        party = {n: (hp, status) for n, hp, status in self.party()}
+        current = self.p.raw("wCurBattleMon")[0]
+
+        def score(n):
+            them = self.bench(n, *party[n])
+            rest = self.rest({n, current})
+            return max(self.reply(them, foe, m, rest, 2) for m in them.moves)
+        return max(alive, key=score)
+
+    def may_switch(self):
+        p = self.p
+        return not (p.raw("wPlayerSubStatus3")[0] & 0x02 or p.raw("wPlayerSubStatus4")[0] & 0x20
+                    or p.raw("wPlayerSubStatus5")[0] & 0x02 or p.raw("wPlayerWrapCount")[0]
+                    or p.raw("wEnemySubStatus5")[0] & 0x80)
+
+
 STUBS = {"MoveSelectionScreen": b"\xaf\xc9",  # xor a / ret: the move hook chose
          "ForcePickPartyMonInBattle": b"\xa7\xc9",  # and a / ret: the party hook chose
          "SetUpBattlePartyMenu": b"\xc9", "GiveExperiencePoints": b"\xc9",
@@ -283,7 +579,14 @@ def battle(lab, player_team, ai_team, policy, add, sub, chart, trace=None):
         lab.patch(name, code)
     # BattleMenu: the AI thinks (as behind the open menu), then the player fights
     think = game.symbol("AI_Think")[1]
-    lab.patch("BattleMenu", bytes([0xCD, think & 0xFF, think >> 8, 0xAF, 0xC9]))
+    menu = game.symbol("BattleMenu")
+    if policy == "lookahead":  # (then a switch: ld a, [wBattlePlayerAction] / cp SWITCH / jp z, PlayerSwitch)
+        action, switch = game.symbol("wBattlePlayerAction")[1], game.symbol("PlayerSwitch")
+        assert switch[0] == menu[0] or switch[1] < 0x4000
+        lab.patch("BattleMenu", bytes([0xCD, think & 0xFF, think >> 8, 0xFA, action & 0xFF, action >> 8, 0xFE, 2,
+                                       0xCA, switch[1] & 0xFF, switch[1] >> 8, 0xAF, 0xC9]))
+    else:
+        lab.patch("BattleMenu", bytes([0xCD, think & 0xFF, think >> 8, 0xAF, 0xC9]))
     ended = game.symbol("wBattleEnded")[1]
     for name in ("WinTrainerBattle", "LostBattle"):  # ld a, 1 / ld [wBattleEnded], a / ret
         lab.patch(name, bytes([0x3E, 1, 0xEA, ended & 0xFF, ended >> 8, 0xC9]))
@@ -293,6 +596,8 @@ def battle(lab, player_team, ai_team, policy, add, sub, chart, trace=None):
              ("WinTrainerBattle", player.won), ("LostBattle", player.lost)]
     for name, fn in hooks:
         game.gb.hook_register(*game.symbol(name), fn, None)
+    if policy == "lookahead":  # (after AI_Think's call)
+        game.gb.hook_register(menu[0], menu[1] + 3, player.battle_menu, None)
     lab.seed(add, sub)
     # the RNG's own state (home/random.asm): the same for each battle on any ROM
     state = game.symbol("hRandomState")[1]
@@ -304,6 +609,8 @@ def battle(lab, player_team, ai_team, policy, add, sub, chart, trace=None):
     finally:
         for name, _ in hooks:
             game.gb.hook_deregister(*game.symbol(name))
+        if policy == "lookahead":
+            game.gb.hook_deregister(menu[0], menu[1] + 3)
         lab.unpatch()
     return player.result or "draw", player.turns
 

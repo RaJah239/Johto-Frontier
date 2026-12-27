@@ -101,6 +101,11 @@ Full suite (the audit's end, 2026-12-26, at 27d3619c3e; two halves, 17 and 30 mi
       behind an `AI_ROLLS` build switch; off played as HEAD, fingerprint 0 differ): 1600 paired battles each vs HEAD,
       player side only net -7 (smart 465, greedy 555), both sides net -22 (464, 541): dropped, not committed. Tuning by
       self-play stops here.
+      A stronger yardstick (2026-12-26): `--policy lookahead` plays out two turns in a model of the two mons out,
+      for each move and switch, and switches by choice. The AI wins 50.1% (`400 31 6`) and 50.0% (`400 11 6`, 40
+      sets) against it: level. With its switches turned off it is no better than smart (the AI wins 58.8%), so what
+      the AI loses to is switching. In Elo terms the AI is about +355 over random, +155 over greedy, +65 over smart
+      and level with lookahead.
 
 Full suite (the AI plan's end, 2026-12-26, at cd98621331; two halves, 29 and 21 min): 4627 passed, 5 failed. Two were
 `test_battle_menu_thinking.py`'s "odd damage" list screens: F84 (Super Fang played out when it lands) cut that
