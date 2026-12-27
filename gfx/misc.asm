@@ -44,6 +44,11 @@ UnownFont::
 INCBIN "gfx/font/unown_font.2bpp"
 
 
+SECTION "Evolution Graphics", ROMX
+EvoSpotlightGFX::
+INCBIN "gfx/evo/spotlight.2bpp.lz"
+
+
 SECTION "Pokégear GFX", ROMX
 
 PokegearGFX::

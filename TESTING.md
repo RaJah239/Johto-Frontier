@@ -599,6 +599,18 @@ at once, the trainer slides in 90 frames later and the balls stay through its te
 active foe's HP counts before it reaches its party slot, a tie shows every ball fainted,
 and a wild loss shows none. The link, can-lose and loss-text paths are not tested.
 
+`tests/emulator/test_evo_spotlight.py` (part of `make test-regression`, about 25
+seconds) covers Polished Crystal's evolution spotlight. A Rare Candy evolves a
+Cyndaquil. The scene draws rows 0-11 black ("■"), with the cone's 12 tiles from
+`$62` around the mon's 7x7 box at (7, 2). The attribute map puts palette 1 (the
+spotlight palette) on those rows, X-flips the cone's right side, and gives the box
+palette 0. The light balls load the new bubble tiles. After the evolution, the
+screen is blank, with `PAL_BG_TEXT` attributes. Egg hatching uses the same
+layout (`CGB_EVOLUTION` with c = 2) but keeps Crystal's plain screen. A Day-Care
+egg that hatches after one step leaves rows 0-11 blank in palette 0, with the egg
+at (7, 4) and the hatchling at (6, 3). `EVO_SHOTS=<folder>` saves screenshots.
+Not tested: cancelling with B, and a statused (no cry) evolution.
+
 `tests/emulator/test_move_dex.py` (part of `make test-regression`) opens the
 Move Dex from the Pokédex option screen and previews a move. The old Move Dex
 item is now the `ITEM_43` placeholder with no effect. Without input, both

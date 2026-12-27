@@ -1152,10 +1152,13 @@ GenderIconColors:
 	RGB 04, 17, 31 ; male
 
 _CGB_Evolution:
+; c: FALSE = the mon's palette, TRUE = blacked out, 2 = the mon's palette
+; with no spotlight (egg hatch)
 	ld de, wBGPals1
 	ld a, c
-	and a
-	jr z, .pokemon
+	push af
+	dec a
+	jr nz, .pokemon
 	ld a, PREDEFPAL_BLACKOUT
 	call GetPredefPal
 	call LoadHLPaletteIntoDE
@@ -1179,11 +1182,53 @@ _CGB_Evolution:
 
 .got_palette
 	call WipeAttrmap
+
+	pop af
+	cp 2 ; egg hatch
+	jr z, .done
+
+; the spotlight (DrawEvoSpotlight): palette 1 on rows 0-11, except the mon's
+; 7x7 box at (7, 2); the cone's right side is X-flipped
+	ld hl, SpotlightPalette
+	ld de, wBGPals1 palette 1
+	call LoadHLPaletteIntoDE
+
+	hlcoord 0, 0, wAttrmap
+	lb bc, 12, SCREEN_WIDTH
+	ld a, $1
+	call FillBoxWithByte
+
+	hlcoord 7, 2, wAttrmap
+	lb bc, 7, 7
+	xor a
+	call FillBoxWithByte
+
+	ld a, $1 | X_FLIP
+	ldcoord_a 13, 0, wAttrmap
+	ldcoord_a 13, 1, wAttrmap
+	ldcoord_a 14, 2, wAttrmap
+	ldcoord_a 14, 3, wAttrmap
+	ldcoord_a 14, 4, wAttrmap
+	ldcoord_a 14, 5, wAttrmap
+	ldcoord_a 15, 6, wAttrmap
+	ldcoord_a 15, 7, wAttrmap
+	ldcoord_a 15, 8, wAttrmap
+	ldcoord_a 14, 8, wAttrmap
+	ldcoord_a 11, 9, wAttrmap
+	ldcoord_a 12, 9, wAttrmap
+	ldcoord_a 13, 9, wAttrmap
+	ldcoord_a 14, 9, wAttrmap
+	ldcoord_a 15, 9, wAttrmap
+
+.done
 	call ApplyAttrmap
 	call ApplyPals
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 	ret
+
+SpotlightPalette:
+INCLUDE "gfx/evo/spotlight.pal"
 
 _CGB_UnownPuzzle:
 	ld hl, UnownPuzzlePredefPals

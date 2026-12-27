@@ -790,7 +790,7 @@ EggHatch_AnimationSequence:
 
 Hatch_LoadFrontpicPal:
 	ld [wPlayerHPPal], a
-	lb bc, SCGB_EVOLUTION, $0
+	lb bc, SCGB_EVOLUTION, 2 ; egg hatch: no spotlight
 	jmp GetSGBLayout
 
 EggHatch_CrackShell:

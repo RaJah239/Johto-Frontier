@@ -284,7 +284,9 @@ TryToEvolve:
 	ld c, 40
 	call DelayFrames
 
-	call ClearTilemap
+	call ClearScreen ; also clears the spotlight's attributes
+	ld a, 2 ; BG Map 0 attributes
+	call WaitBGMapInMode
 	call UpdateSpeciesNameIfNotNicknamed
 	call GetBaseData
 
