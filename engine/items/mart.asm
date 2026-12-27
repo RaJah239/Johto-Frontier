@@ -22,6 +22,7 @@ OpenMartDialog::
 	dw BargainShop
 	dw Pharmacist
 	dw RooftopSale
+	dw BPMart
 
 MartDialog:
 	ld a, MARTTYPE_STANDARD
@@ -73,6 +74,15 @@ RooftopSale:
 	ld de, RooftopSaleMart
 	call LoadMartPointer
 	call ReadMart
+	call LoadStandardMenuHeader
+	ld hl, MartWelcomeText
+	call MartTextbox
+	call BuyMenu
+	ld hl, MartComeAgainText
+	jmp MartTextbox
+
+BPMart:
+	call FarReadPricedMart
 	call LoadStandardMenuHeader
 	ld hl, MartWelcomeText
 	call MartTextbox
@@ -320,6 +330,46 @@ ReadMart:
 	ld [wCurMartCount], a
 	ret
 
+FarReadPricedMart:
+; Load a priced mart (db count; dbw item, price; ...; db -1) from wMartPointerBank:wMartPointer.
+	ld hl, wMartPointer
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, [wMartPointerBank]
+	call GetFarByte
+	ld [wCurMartCount], a
+	inc hl
+	ld bc, wMartItem1BCD
+	ld de, wCurMartItems
+.loop
+	ld a, [wMartPointerBank]
+	call GetFarByte
+	inc hl
+	ld [de], a
+	inc de
+	cp -1
+	ret z
+
+	push de
+	ld a, [wMartPointerBank]
+	call GetFarByte
+	inc hl
+	ld e, a
+	ld a, [wMartPointerBank]
+	call GetFarByte
+	inc hl
+	ld d, a
+	push hl
+	ld h, b
+	ld l, c
+	call GetMartPrice
+	ld b, h
+	ld c, l
+	pop hl
+	pop de
+	jr .loop
+
 INCLUDE "data/items/bargain_shop.asm"
 
 BuyMenu:
@@ -368,7 +418,9 @@ MartAskPurchaseQuantity:
 	jmp z, StandardMartAskPurchaseQuantity
 	cp 1
 	jmp z, BargainShopAskPurchaseQuantity
-	jmp RooftopSaleAskPurchaseQuantity
+	cp 2
+	jmp z, RooftopSaleAskPurchaseQuantity
+	jmp BPMartAskPurchaseQuantity
 
 GetMartDialogGroup:
 	ld a, [wMartType]
@@ -386,6 +438,7 @@ GetMartDialogGroup:
 	dwb .BargainShopPointers, 1
 	dwb .PharmacyPointers, 0
 	dwb .StandardMartPointers, 2
+	dwb .BPMartPointers, 3
 
 .StandardMartPointers:
 	dw MartHowManyText
@@ -419,8 +472,23 @@ GetMartDialogGroup:
 	dw PharmacyThanksText
 	dw BuyMenuLoop
 
+.BPMartPointers:
+	dw MartHowManyText
+	dw BPMartFinalPriceText
+	dw BPMartNoBPText
+	dw MartPackFullText
+	dw MartThanksText
+	dw BuyMenuLoop
+
 BuyMenuLoop:
+	ld a, [wMartType]
+	cp MARTTYPE_BP
+	jr z, .bp_box
 	farcall PlaceMoneyTopRight
+	jr .got_box
+.bp_box
+	farcall PlaceBPTopRight
+.got_box
 	call UpdateSprites
 	ld hl, MenuHeader_Buy
 	call CopyMenuHeader
@@ -436,18 +504,24 @@ BuyMenuLoop:
 	call SpeechTextbox
 	ld a, [wMenuJoypad]
 	cp B_BUTTON
-	jr z, .set_carry
+	jmp z, .set_carry
 	cp A_BUTTON
 
 .useless_pointer
 	call MartAskPurchaseQuantity
-	jr c, .cancel
+	jmp c, .cancel
 	call MartConfirmPurchase
-	jr c, .cancel
-	ld de, wMoney
+	jmp c, .cancel
 	ld bc, hMoneyTemp
-	ld a, 3 ; useless load
+	ld a, [wMartType]
+	cp MARTTYPE_BP
+	jr z, .check_bp
+	ld de, wMoney
 	call CompareMoney
+	jr .checked_funds
+.check_bp
+	call CompareBP
+.checked_funds
 	jr c, .insufficient_funds
 	ld hl, wNumItems
 	call ReceiveItem
@@ -459,9 +533,16 @@ BuyMenuLoop:
 	ld hl, wBargainShopFlags
 	call FlagAction
 	call PlayTransactionSound
-	ld de, wMoney
 	ld bc, hMoneyTemp
+	ld a, [wMartType]
+	cp MARTTYPE_BP
+	jr z, .take_bp
+	ld de, wMoney
 	call TakeMoney
+	jr .took_funds
+.take_bp
+	call TakeBP
+.took_funds
 	ld a, MARTTEXT_HERE_YOU_GO
 	call LoadBuyMenuText
 	call JoyWaitAorB
@@ -595,6 +676,43 @@ RooftopSaleAskPurchaseQuantity:
 	ld d, [hl]
 	ret
 
+BPMartAskPurchaseQuantity:
+	ld a, MARTTEXT_HOW_MANY
+	call LoadBuyMenuText
+	call .GetBPPrice
+	farcall BP_SelectQuantityToBuy
+	jmp ExitMenu
+
+.GetBPPrice:
+	ld a, [wMartItemID]
+	ld e, a
+	ld d, 0
+	ld hl, wMartPointer
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	inc hl
+	add hl, de
+	add hl, de
+	add hl, de
+	inc hl
+	ld a, [wMartPointerBank]
+	call GetFarByte
+	ld e, a
+	inc hl
+	ld a, [wMartPointerBank]
+	call GetFarByte
+	ld d, a
+	ret
+
+BPMartFinalPriceText:
+	text_far _BPMartFinalPriceText
+	text_end
+
+BPMartNoBPText:
+	text_far _BPMartNoBPText
+	text_end
+
 MartHowManyText:
 	text_far _MartHowManyText
 	text_end
@@ -630,10 +748,23 @@ MenuHeader_Buy:
 	ld d, h
 	ld e, l
 	pop hl
+	ld a, [wMartType]
+	cp MARTTYPE_BP
+	jr z, .bp_price
 	ld bc, SCREEN_WIDTH - 4 ; the list starts 5 columns further right
 	add hl, bc
 	ld c, PRINTNUM_LEADINGZEROS | PRINTNUM_MONEY | 3
 	jmp PrintBCDNumber
+
+.bp_price
+	ld bc, SCREEN_WIDTH - 5
+	add hl, bc
+	ld c, PRINTNUM_LEADINGZEROS | 3
+	call PrintBCDNumber
+	ld a, "B"
+	ld [hli], a
+	ld [hl], "P"
+	ret
 
 MartPlaceInBagQuantityAndIcon:
 	call MartPlaceInBagQuantity

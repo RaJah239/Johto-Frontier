@@ -197,3 +197,110 @@ CheckCoins::
 	ld a, 2
 	ld de, wCoins
 	jmp CompareFunds
+
+GiveBP::
+; Add 3-byte big-endian amount at bc to 3-byte little-endian wScore.
+; Clamped at MAX_BP (9,999,999). Sets carry if clamped.
+	push bc
+	ld h, b
+	ld l, c
+	inc hl
+	inc hl ; hl -> amount low byte
+	ld de, wScore ; de -> wScore low byte
+	ld a, [de]
+	add [hl]
+	ld [de], a
+	inc de
+	dec hl
+	ld a, [de]
+	adc [hl]
+	ld [de], a
+	inc de
+	dec hl
+	ld a, [de]
+	adc [hl]
+	ld [de], a
+	pop bc
+	jr c, .clamp
+	push bc
+	ld bc, MaxBP
+	call CompareBP
+	pop bc
+	jr z, .not_maxed
+	jr c, .not_maxed
+.clamp
+	ld hl, wScore
+	ld a, LOW(MAX_BP)
+	ld [hli], a
+	ld a, HIGH(MAX_BP)
+	ld [hli], a
+	ld [hl], MAX_BP >> 16
+	scf
+	ret
+
+.not_maxed
+	and a
+	ret
+
+MaxBP:
+	dt MAX_BP
+
+TakeBP::
+; Subtract 3-byte big-endian amount at bc from 3-byte little-endian wScore.
+; Floors at 0 and sets carry on underflow.
+	ld h, b
+	ld l, c
+	inc hl
+	inc hl ; hl -> amount low byte
+	ld de, wScore ; de -> wScore low byte
+	ld a, [de]
+	sub [hl]
+	ld [de], a
+	inc de
+	dec hl
+	ld a, [de]
+	sbc [hl]
+	ld [de], a
+	inc de
+	dec hl
+	ld a, [de]
+	sbc [hl]
+	ld [de], a
+	jr nc, .okay
+	; leave with 0 BP
+	xor a
+	ld hl, wScore
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+	scf
+	ret
+
+.okay
+	and a
+	ret
+
+CompareBP::
+; Compare 3-byte little-endian wScore with 3-byte big-endian amount at bc.
+; Returns c/nz if wScore < [bc], nc/z if equal, nc/nz if wScore > [bc].
+; Preserves bc, de, hl.
+	push hl
+	push de
+	push bc
+	ld h, b
+	ld l, c ; hl -> amount high byte
+	ld de, wScore + 2 ; de -> wScore high byte
+	ld a, [de]
+	cp [hl]
+	jr nz, .done
+	dec de
+	inc hl
+	ld a, [de]
+	cp [hl]
+	jr nz, .done
+	dec de
+	inc hl
+	ld a, [de]
+	cp [hl]
+.done
+	jmp PopBCDEHL

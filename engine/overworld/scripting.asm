@@ -288,6 +288,9 @@ ScriptCommandTable:
 	dw Script_verbosegiveuptothreeitems  ;
 	dw Script_setmonval                  ;
 	dw Script_setmoveval                 ;
+	dw Script_givebp                     ;
+	dw Script_takebp                     ;
+	dw Script_checkbp                    ;
 	assert_table_length NUM_EVENT_COMMANDS
 
 Script_faceplayeropentext:
@@ -2087,6 +2090,19 @@ Script_takecoins:
 Script_checkcoins:
 	call LoadCoinAmountToMem
 	farcall CheckCoins
+	jr CompareMoneyAction
+
+Script_givebp:
+	call LoadMoneyAmountToMem
+	farjp GiveBP
+
+Script_takebp:
+	call LoadMoneyAmountToMem
+	farjp TakeBP
+
+Script_checkbp:
+	call LoadMoneyAmountToMem
+	farcall CompareBP
 	jr CompareMoneyAction
 
 LoadCoinAmountToMem:

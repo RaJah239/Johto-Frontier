@@ -35,6 +35,57 @@ CalculateMaximumQuantity:
 	ld [wItemQuantity], a
 	ret
 
+CalculateMaximumBPQuantity:
+; Limit [wItemQuantity] so that price * [wItemQuantity] <= wScore (1..99).
+; Uses a binary search in 7 steps (same as CalculateMaximumQuantity, without bulk discount).
+	ld b, 0
+	ld c, MAX_ITEM_STACK + 1
+.loop
+	ld a, b
+	add c
+	srl a
+	cp b
+	jr z, .done
+	ld e, a
+	push bc
+	push de
+	xor a
+	ldh [hMultiplicand + 0], a
+	ld a, [wBuySellItemPrice + 0]
+	ldh [hMultiplicand + 1], a
+	ld a, [wBuySellItemPrice + 1]
+	ldh [hMultiplicand + 2], a
+	ld a, e
+	ldh [hMultiplier], a
+	call Multiply
+	ld hl, hMoneyTemp
+	ldh a, [hProduct + 1]
+	ld [hli], a
+	ldh a, [hProduct + 2]
+	ld [hli], a
+	ldh a, [hProduct + 3]
+	ld [hl], a
+	ld bc, hMoneyTemp
+	farcall CompareBP
+	pop de
+	pop bc
+	jr c, .too_much
+	ld b, e
+	jr .loop
+
+.too_much
+	ld c, e
+	jr .loop
+
+.done
+	ld a, b
+	and a
+	jr nz, .got_max
+	inc a ; at least 1
+.got_max
+	ld [wItemQuantity], a
+	ret
+
 GetBulkDiscount:
 ; Return in a the percentage taken off the whole purchase when buying
 ; quantity a (0-100) of one item:
@@ -205,6 +256,16 @@ RooftopSale_SelectQuantityToBuy:
 	call LoadMenuHeader
 	jr Toss_Sell_Loop
 
+BP_SelectQuantityToBuy:
+	ld a, d
+	ld [wBuySellItemPrice + 0], a
+	ld a, e
+	ld [wBuySellItemPrice + 1], a
+	call CalculateMaximumBPQuantity
+	ld hl, BuyBPItem_MenuHeader
+	call LoadMenuHeader
+	jr Toss_Sell_Loop
+
 SelectQuantityToSell:
 	farcall GetItemPrice
 	ld a, d
@@ -347,6 +408,26 @@ DisplaySellingPrice:
 	call Sell_HalvePrice
 	jr BuySell_DisplaySubtotal
 
+DisplayBPPurchasePrice:
+	call BuySell_MultiplyPrice
+	push hl
+	ld hl, hMoneyTemp
+	ldh a, [hProduct + 1]
+	ld [hli], a
+	ldh a, [hProduct + 2]
+	ld [hli], a
+	ldh a, [hProduct + 3]
+	ld [hl], a
+	pop hl
+	inc hl
+	ld de, hMoneyTemp
+	lb bc, 3, 6
+	call PrintNum
+	ld a, "B"
+	ld [hli], a
+	ld [hl], "P"
+	jmp WaitBGMap
+
 BuySell_MultiplyPrice:
 	xor a
 	ldh [hMultiplicand + 0], a
@@ -428,6 +509,12 @@ BuyItem_MenuHeader:
 	db MENU_BACKUP_TILES ; flags
 	menu_coords 7, 15, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1
 	dw DisplayPurchasePrice
+	db -1 ; default option
+
+BuyBPItem_MenuHeader:
+	db MENU_BACKUP_TILES ; flags
+	menu_coords 6, 15, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1
+	dw DisplayBPPurchasePrice
 	db -1 ; default option
 
 SellItem_MenuHeader:

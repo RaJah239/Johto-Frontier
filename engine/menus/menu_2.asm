@@ -112,6 +112,33 @@ MoneyBottomLeftMenuHeader:
 	dw NULL
 	db 1 ; default option
 
+PlaceBPTopRight::
+	ld hl, BPTopRightMenuHeader
+	call CopyMenuHeader
+	call MenuBox
+	call MenuBoxCoord2Tile
+	ld de, SCREEN_WIDTH + 1
+	add hl, de
+	ld a, [wScore + 2]
+	ldh [hMoneyTemp + 0], a
+	ld a, [wScore + 1]
+	ldh [hMoneyTemp + 1], a
+	ld a, [wScore + 0]
+	ldh [hMoneyTemp + 2], a
+	ld de, hMoneyTemp
+	lb bc, 3, 7
+	call PrintNum
+	ld de, BPString
+	jmp PlaceString
+
+BPTopRightMenuHeader:
+	db MENU_BACKUP_TILES ; flags
+	menu_coords 9, 0, SCREEN_WIDTH - 1, 2
+	dw NULL
+	db 1 ; default option
+
+BPString: db "BP@"
+
 DisplayCoinCaseBalance:
 	; Place a text box of size 1x7 at 11, 0.
 	hlcoord 11, 0

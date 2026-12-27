@@ -147,6 +147,7 @@ SpecialsPointers::
 	add_special ChangeMonNature
 	add_special WildAreaSpecialMovesMenu
 	add_special TogglePlayerGender
+	add_special PlaceBPTopRight
 
 if DEF(_DEBUG)
 	add_special SetAllUnownCaught

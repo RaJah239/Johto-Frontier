@@ -348,6 +348,21 @@ _MartFinalPriceText::
 	text "."
 	done
 
+_BPMartFinalPriceText::
+	text_decimal wItemQuantityChange, 1, 2
+	text " @"
+	text_ram wStringBuffer2
+	text "(S)"
+	line "will be @"
+	text_decimal hMoneyTemp, 3, 7
+	text "BP."
+	done
+
+_BPMartNoBPText::
+	text "You don't have"
+	line "enough BP."
+	done
+
 _HerbShopLadyIntroText::
 	text "Hello, dear."
 

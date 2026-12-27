@@ -1259,6 +1259,24 @@ MACRO setmoveval
 	dw \1 ; move
 ENDM
 
+	const givebp_command
+MACRO givebp
+	db givebp_command
+	dt \1 ; battle points
+ENDM
+
+	const takebp_command
+MACRO takebp
+	db takebp_command
+	dt \1 ; battle points
+ENDM
+
+	const checkbp_command
+MACRO checkbp
+	db checkbp_command
+	dt \1 ; battle points
+ENDM
+
 MACRO showdefensiveability
 	ld b, BANK(\1)
 	ld de, \1
