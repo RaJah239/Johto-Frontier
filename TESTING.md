@@ -343,13 +343,19 @@ Cianwood under their landmarks, and each map loads with its tileset and music. `
 fee, 30 balls and 500 steps, the steps running out, the last ball ending the game right after
 the battle (walking, fishing or Headbutt), leaving early or another way,
 Quit from the start menu, the status box, no visible spawns, Bait / Ball / Rock / Run in a
-Safari battle (a caught mon keeps the Safari Ball and gives no Exp.), and Baoba's one Lucky
-Egg. `test_safari_mons.py` checks `data/wild/safari_mons.asm` (each list's chances add up to
-100, which the build also asserts) and calls `ChooseWildEncounter_Safari`,
-`TryWildEncounter_Safari`, `RandomEncounter` and `SweetScentEncounter` in a game: picks come
-from the area's list for the time of day, never while surfing, and run
-`SafariZoneBattleScript`. Route 14 trainers' battles are not tested: like most JA route
-trainers they have no party data yet.
+Safari battle (a caught mon keeps the Safari Ball and gives no Exp.; the time icon's sprites
+leave with the menu), each area's name on its map sign, and Baoba's one Lucky Egg.
+`test_safari_mons.py` checks `data/wild/safari_mons.asm` (each list's chances add up to 100,
+which the build also asserts; Areas 1, 3 and 4 have surf and rod lists; each area fits the
+Field Guide's 15 cells) and calls `ChooseWildEncounter_Safari`, `TryWildEncounter_Safari`,
+`RandomEncounter`, `SweetScentEncounter` and `Fish` in a game: land picks come from the area's
+list for the time of day, surfing and each rod from their own lists (the desert has none, and
+a rod keeps the fish group's bite chance), and run `SafariZoneBattleScript`. It also checks
+that the Field Guide lists and rates each area's Pokemon from those lists, and that holding A
+stops Safari encounters in the debug ROM only (skipped if `johtofrontier_debug.gbc` is not
+built). `test_weather_chain.py` checks the Marshland's constant rain and the Desert's day and
+night weathers. Route 14 trainers' battles are not tested: like most JA route trainers they
+have no party data yet.
 
 ## Idle Spin
 
