@@ -40,6 +40,7 @@ ALLOWED = {
     "wDexTrackerSpecies": "a 16-bit index",
     "wLastKOWildSpecies": "a 16-bit index",
     "wDexGridCellSpecies": "a 16-bit index",
+    "wGuideSpecies": "a 16-bit index (Field Guide)",
     "wEncodedBufferMonAltSpecies": "index high bits and the Egg bit (the saved form)",
     "wTempMailSpecies": "an index low byte (the mail's Nationality holds the high byte)",
     "wLinkPartySpecies": "the link payload's species list: 0 per mon (engine/link/link_indexes.asm)",

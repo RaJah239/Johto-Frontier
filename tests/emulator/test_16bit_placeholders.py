@@ -264,6 +264,12 @@ def test_placeholder_move_is_used(game, slot):
         transformed = 1 << 3  # SUBSTATUS_TRANSFORMED
         game.until(lambda: game.read_raw("wPlayerSubStatus5")[0] & transformed, limit=5000, button="a")
         return
+    if move_effect(index) == "EFFECT_SLEEP_TALK":
+        # a real move took this index over: Sleep Talk clears the last move
+        # (BattleCommand_SleepTalk), so check that it ran and used its PP
+        assert game.read_raw("wLastPlayerMove")[0] == 0
+        assert game.read_raw("wBattleMonPP")[0] & 0x3F == pp - 1
+        return
     assert game.move_index(game.read_raw("wLastPlayerMove")[0]) == index
     assert game.read_raw("wBattleMonPP")[0] & 0x3F == pp - uses_pp
 
