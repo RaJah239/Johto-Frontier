@@ -1,5 +1,10 @@
 DEF MAP_NAME_SIGN_START EQU $c0
 
+; wPrevLandmark values for the Safari Zone areas (each with its rest house),
+; so moving between areas shows the area's sign though they share a landmark
+DEF SAFARI_AREA_SIGN_KEY EQU $f0 ; + area 1-4
+assert SAFARI_AREA_SIGN_KEY > NUM_LANDMARKS && SAFARI_AREA_SIGN_KEY + 4 < $ff
+
 ; number of tiles in each map sign frame (see Signs in gfx/font.asm)
 DEF NUM_SIGN_TILES EQU 8
 
@@ -47,8 +52,9 @@ InitMapNameSign::
 
 	call .CheckMovingWithinLandmark
 	jr z, .dont_do_map_sign
-	ld a, [wCurLandmark]
+	call GetMapSignKey
 	ld [wPrevLandmark], a
+	ld a, [wCurLandmark]
 
 	call .CheckSpecialMap
 	jr z, .dont_do_map_sign
@@ -102,7 +108,7 @@ InitMapNameSign::
 	ret
 
 .dont_do_map_sign
-	ld a, [wCurLandmark]
+	call GetMapSignKey
 	ld [wPrevLandmark], a
 	ld a, $90
 	ldh [rWY], a
@@ -114,7 +120,7 @@ InitMapNameSign::
 	ret
 
 .CheckMovingWithinLandmark:
-	ld a, [wCurLandmark]
+	call GetMapSignKey
 	ld c, a
 	ld a, [wPrevLandmark]
 	cp c
@@ -543,6 +549,21 @@ PlaceMapNameCenterAlign:
 	ld a, [wCurLandmark]
 	ld e, a
 	farcall GetLandmarkName
+	call GetSafariAreaIndex
+	jr z, .got_name
+; a Safari Zone area: its own name in place of "Safari Zone"
+	dec a
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, SafariAreaSignNames
+	add hl, de
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	ld hl, wStringBuffer1
+	call CopyName2
+.got_name
 	call .GetNameLength
 	ld a, SCREEN_WIDTH
 	sub c
@@ -639,3 +660,44 @@ PlaceMapNameFrame:
 	dec c
 	jr nz, .continueloop
 	ret
+
+GetMapSignKey:
+; a = the landmark, or SAFARI_AREA_SIGN_KEY + n in Safari Zone area n
+	call GetSafariAreaIndex
+	jr z, .landmark
+	add SAFARI_AREA_SIGN_KEY
+	ret
+
+.landmark
+	ld a, [wCurLandmark]
+	ret
+
+GetSafariAreaIndex:
+; a = 1-4 in Safari Zone area 1-4 or its rest house, else 0 (z)
+	assert GROUP_SAFARI_REST_HOUSE_AREA_1 == GROUP_SAFARI_ZONE_AREA_1
+	assert MAP_SAFARI_ZONE_AREA_4 == MAP_SAFARI_ZONE_AREA_1 + 3
+	assert MAP_SAFARI_REST_HOUSE_AREA_4 == MAP_SAFARI_REST_HOUSE_AREA_1 + 3
+	ld a, [wMapGroup]
+	cp GROUP_SAFARI_ZONE_AREA_1
+	jr nz, .no
+	ld a, [wMapNumber]
+	sub MAP_SAFARI_ZONE_AREA_1
+	cp 4
+	jr c, .area
+	add MAP_SAFARI_ZONE_AREA_1 - MAP_SAFARI_REST_HOUSE_AREA_1
+	cp 4
+	jr nc, .no
+.area
+	inc a
+	ret
+
+.no
+	xor a
+	ret
+
+SafariAreaSignNames:
+	dw .Area1, .Area2, .Area3, .Area4
+.Area1: db "Area 1 - Plains@"
+.Area2: db "Area 2 - Desert@"
+.Area3: db "Area 3 - Marshland@"
+.Area4: db "Area 4 - Peaks@"

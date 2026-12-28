@@ -21,6 +21,7 @@ from test_quests import CHAR_MAP, encode_text
 from test_safari_zone_maps import CONSTS, ROOT, collision_at, warps
 
 CHAR_MAP.setdefault(":", 0x9C)
+CHAR_MAP.setdefault("-", 0xE3)
 
 SAFARI_GAME_F = 1 << 1  # STATUSFLAGS2_SAFARI_GAME_F
 CAUGHT_SAFARI_BALL = 0x10
@@ -343,3 +344,42 @@ def test_baoba_gives_a_lucky_egg_once(game):
     pocket = game.read_raw("wNumItems", 1 + 2 * 20)
     talk_to_baoba(game)  # only his greeting now
     assert game.read_raw("wNumItems", 1 + 2 * 20) == pocket
+
+
+AREA_SIGNS = {1: "Area 1 - Plains", 2: "Area 2 - Desert", 3: "Area 3 - Marshland", 4: "Area 4 - Peaks"}
+
+
+def signs_on_warp(game, map_name, x, y):
+    """The map sign names shown while warping to map_name."""
+    shown = []
+
+    def placed(_):
+        shown.append(game.read_raw("wStringBuffer1", 20).split(b"\x50")[0])
+
+    game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=1200)
+    bank, address = game.symbol("PlaceMapNameCenterAlign.GetNameLength")
+    game.gb.hook_register(bank, address, placed, None)
+    try:
+        warp_to(game, map_name, x, y)
+        game.tick(120)
+    finally:
+        game.gb.hook_deregister(bank, address)
+    return shown
+
+
+def test_each_area_shows_its_own_sign(game):
+    from test_safari_zone_maps import arrival
+    warp_to(game, "SAFARI_ZONE_ENTRANCE", 3, 3)
+    for area in (1, 2, 3, 4, 1):  # every move between areas, though one landmark
+        name = f"SAFARI_ZONE_AREA_{area}"
+        assert signs_on_warp(game, name, *arrival(name)) == [bytes(encode_text(AREA_SIGNS[area]))]
+
+
+def test_no_sign_back_from_a_rest_house(game):
+    from test_safari_zone_maps import arrival
+    warp_to(game, "SAFARI_ZONE_AREA_2", *arrival("SAFARI_ZONE_AREA_2"))
+    assert signs_on_warp(game, "SAFARI_REST_HOUSE_AREA_2", *arrival("SAFARI_REST_HOUSE_AREA_2")) == []
+    assert signs_on_warp(game, "SAFARI_ZONE_AREA_2", *arrival("SAFARI_ZONE_AREA_2")) == []
+    # the gate outside keeps the plain landmark sign
+    gate = signs_on_warp(game, "SAFARI_ZONE_GATE", 5, 10)
+    assert gate == [bytes(encode_text("Safari Zone"))]
