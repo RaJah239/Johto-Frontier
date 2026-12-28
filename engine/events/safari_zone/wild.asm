@@ -11,6 +11,9 @@ if DEF(_DEBUG)
 	and A_BUTTON
 	jr nz, .no ; holding A ignores encounters, as TryWildEncounter does
 endc
+	; the Nomad Sigil mod prevents them, as in TryWildEncounter
+	farcall CheckNomadSigil
+	jr nz, .no
 	call IsSafariSurfing
 	ld b, SAFARI_SURF_RATE
 	jr z, .got_rate

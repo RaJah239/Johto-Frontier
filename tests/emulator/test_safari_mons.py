@@ -217,6 +217,20 @@ def test_holding_a_does_not_stop_safari_encounters_in_the_normal_rom(game):
                for _ in range(60))
 
 
+MOD_NOMAD_SIGIL = 4
+
+
+@pytest.mark.parametrize("state", [PLAYER_NORMAL, PLAYER_SURF])
+def test_nomad_sigil_stops_safari_encounters(game, state):
+    warp_to(game, "SAFARI_ZONE_AREA_1", *arrival("SAFARI_ZONE_AREA_1"))
+    assert encounters(game, "TryWildEncounter_Safari", 120, state) > 0
+    owned = bytearray(4)
+    owned[MOD_NOMAD_SIGIL // 8] |= 1 << (MOD_NOMAD_SIGIL % 8)
+    game.write("wModsOwned", bytes(owned))
+    game.write("wModSlots", bytes((MOD_NOMAD_SIGIL + 1, 0, 0, 0)))
+    assert encounters(game, "TryWildEncounter_Safari", 120, state) == 0
+
+
 def random_encounter_scripts(game, tries):
     scripts = []
     for _ in range(tries):
