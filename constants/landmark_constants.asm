@@ -38,27 +38,27 @@
 	const LANDMARK_ROUTE_13          ; 22
 	const LANDMARK_CIANWOOD_CITY     ; 23
 	const LANDMARK_ROUTE_14          ; 24
-	const LANDMARK_ROUTE_15          ; 25
-	const LANDMARK_CLIFF_CAVE        ; 26
+	const LANDMARK_CLIFF_CAVE        ; 25
+	const LANDMARK_ROUTE_15          ; 26
 	const LANDMARK_SAFARI_ZONE       ; 27
-	const LANDMARK_MT_MORTAR         ; 24
-	const LANDMARK_ROUTE_16          ; 25
-	const LANDMARK_MAHOGANY_TOWN     ; 26
-	const LANDMARK_ROUTE_17          ; 27
-	const LANDMARK_LAKE_OF_RAGE      ; 28
-	const LANDMARK_ROUTE_18          ; 29
-	const LANDMARK_ICE_PATH          ; 2a
-	const LANDMARK_BLACKTHORN_CITY   ; 2b
-	const LANDMARK_DRAGONS_DEN       ; 2c
-	const LANDMARK_ROUTE_19          ; 2d
-	const LANDMARK_ROUTE_20          ; 2e
-	const LANDMARK_TOHJO_FALLS       ; 2f
-	const LANDMARK_ROUTE_21          ; 30
-	const LANDMARK_ROUTE_22          ; 31
-	const LANDMARK_VICTORY_ROAD      ; 32
-	const LANDMARK_ROUTE_23          ; 33
-	const LANDMARK_INDIGO_PLATEAU    ; 34
-	const LANDMARK_BATTLE_PLAZA      ; 35
+	const LANDMARK_MT_MORTAR         ; 28
+	const LANDMARK_ROUTE_16          ; 29
+	const LANDMARK_MAHOGANY_TOWN     ; 2a
+	const LANDMARK_ROUTE_17          ; 2b
+	const LANDMARK_LAKE_OF_RAGE      ; 2c
+	const LANDMARK_ROUTE_18          ; 2d
+	const LANDMARK_ICE_PATH          ; 2e
+	const LANDMARK_BLACKTHORN_CITY   ; 2f
+	const LANDMARK_DRAGONS_DEN       ; 30
+	const LANDMARK_ROUTE_19          ; 31
+	const LANDMARK_ROUTE_20          ; 32
+	const LANDMARK_TOHJO_FALLS       ; 33
+	const LANDMARK_ROUTE_21          ; 34
+	const LANDMARK_ROUTE_22          ; 35
+	const LANDMARK_VICTORY_ROAD      ; 36
+	const LANDMARK_ROUTE_23          ; 37
+	const LANDMARK_INDIGO_PLATEAU    ; 38
+	const LANDMARK_BATTLE_PLAZA      ; 39
 DEF NUM_LANDMARKS EQU const_value
 
 ; used in CaughtData

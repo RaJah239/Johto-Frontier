@@ -201,6 +201,28 @@ def test_route_14_trainers_have_their_own_ids_and_flags():
     assert len(objects_text) == 6
 
 
+TOWN_MAP_PATH, TOWN_MAP_POI, TOWN_MAP_POI_MTN, TOWN_MAP_CITY = 0x1a, 0x0f, 0x0d, 0x0a
+
+
+def test_johto_map_draws_the_safari_zone_north_of_cianwood():
+    """Pokegear and Pokedex area maps: Route 14, Cliff Cave, Route 15 and the
+    Safari Zone go north from Cianwood, each landmark on its own tile, in
+    landmark order so the cursor steps along them."""
+    landmarks = (ROOT / "data/maps/landmarks.asm").read_text(encoding="utf-8")
+    spots = dict((name, (int(x), int(y))) for x, y, name in
+                 re.findall(r"landmark\s+(-?\d+),\s*(-?\d+),\s*(\w+)Name", landmarks))
+    order = re.findall(r"landmark\s+-?\d+,\s*-?\d+,\s*(\w+)Name", landmarks)
+    chain = ["CianwoodCity", "Route14", "CliffCave", "Route15", "SafariZone"]
+    assert order[order.index("CianwoodCity"):][:5] == chain
+    expected = [TOWN_MAP_CITY, TOWN_MAP_PATH, TOWN_MAP_POI_MTN, TOWN_MAP_PATH, TOWN_MAP_POI]
+    for name in ("johto.bin", "dex_johto.bin"):
+        tiles = (ROOT / "gfx/pokegear" / name).read_bytes()
+        for place, tile in zip(chain, expected):
+            x, y = spots[place]
+            assert tiles[(y // 8) * 20 + x // 8] == tile, (name, place)
+        assert [spots[p] for p in chain] == [(12, 100 - 8 * i) for i in range(5)]
+
+
 def test_fly_spawn_is_outside_the_pokecenter():
     spawns = (ROOT / "data/maps/spawn_points.asm").read_text()
     assert "spawn SAFARI_ZONE_GATE,            5, 10" in spawns

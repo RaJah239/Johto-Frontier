@@ -46,8 +46,8 @@ LandmarkLevelBonuses::
 	db 13 ; LANDMARK_ROUTE_13
 	db 14 ; LANDMARK_CIANWOOD_CITY
 	db 15 ; LANDMARK_ROUTE_14
-	db 15 ; LANDMARK_ROUTE_15
 	db 15 ; LANDMARK_CLIFF_CAVE
+	db 15 ; LANDMARK_ROUTE_15
 	db 15 ; LANDMARK_SAFARI_ZONE
 	; Mahogany / Lake of Rage / Blackthorn zone
 	db 15 ; LANDMARK_MT_MORTAR

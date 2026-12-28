@@ -337,9 +337,11 @@ The AI arms before the "Wild X appeared!" text (`AutoWild_BattleStart`, called f
 Cliff Edge Gate, Cliff Cave, the Safari Zone Gate, its Pokemon Center, the entrance, the four
 areas and their rest houses): layouts fit their size and tileset and never use block `$00`
 (`GetCoordTileCollision` reads it as no tile), warps sit on warp tiles and lead back, objects
-and signs are on open ground, Route 14's trainers have their own IDs and flags, and each map
-loads with its tileset and music. `test_safari_game.py` plays the Safari Game: the officer's
-fee, 30 balls and 500 steps, the steps and balls running out, leaving early or another way,
+and signs are on open ground, Route 14's trainers have their own IDs and flags, the Pokegear
+and Pokedex Johto maps draw Route 14, Cliff Cave, Route 15 and the Safari Zone north of
+Cianwood under their landmarks, and each map loads with its tileset and music. `test_safari_game.py` plays the Safari Game: the officer's
+fee, 30 balls and 500 steps, the steps running out, the last ball ending the game right after
+the battle (walking, fishing or Headbutt), leaving early or another way,
 Quit from the start menu, the status box, no visible spawns, Bait / Ball / Rock / Run in a
 Safari battle (a caught mon keeps the Safari Ball and gives no Exp.), and Baoba's one Lucky
 Egg. `test_safari_mons.py` checks `data/wild/safari_mons.asm` (each list's chances add up to

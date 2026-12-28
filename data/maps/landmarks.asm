@@ -43,9 +43,9 @@ Landmarks:
 	landmark  20,  92, WhirlIslandsName
 	landmark  20, 100, Route13Name
 	landmark  12, 100, CianwoodCityName
-	landmark  12,  88, Route14Name
+	landmark  12,  92, Route14Name
+	landmark  12,  84, CliffCaveName
 	landmark  12,  76, Route15Name
-	landmark   4,  96, CliffCaveName
 	landmark  12,  68, SafariZoneName
 	landmark  76,  44, MtMortarName
 	landmark  84,  44, Route16Name
