@@ -37,7 +37,7 @@ SafariZoneMons:
 	safari_area SAFARI_ZONE_AREA_4, .Area4Morn, .Area4Day, .Area4Nite
 	db -1 ; end
 
-; Area 1: the plains
+; Area 1 - Plains
 .Area1Morn:
 	safari_mon 20, BUNEARY,    19, 19
 	safari_mon 20, SKITTY,     21, 21
@@ -77,7 +77,7 @@ SafariZoneMons:
 	safari_mon  1, CHANSEY,    24, 24
 	end_safari_mons
 
-; Area 2: the rocky hills
+; Area 2 - Desert
 .Area2Morn:
 .Area2Day:
 	safari_mon 20, NIDORAN_M,  19, 19
@@ -105,7 +105,7 @@ SafariZoneMons:
 	safari_mon  1, HOUNDOOM,   24, 24
 	end_safari_mons
 
-; Area 3: the marsh
+; Area 3 - Marshland
 .Area3Morn:
 .Area3Day:
 	safari_mon 20, CROAGUNK,   18, 18
@@ -133,7 +133,7 @@ SafariZoneMons:
 	safari_mon  1, MUK,        25, 25
 	end_safari_mons
 
-; Area 4: the forest
+; Area 4 - Peaks
 .Area4Morn:
 .Area4Day:
 	safari_mon 20, MACHOP,     19, 19
