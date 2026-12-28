@@ -183,6 +183,15 @@ def test_dive_hides_underwater_then_hits(town_state):
         assert hp(game, "wEnemyMonHP") < foe
         assert not game.read("wPlayerSubStatus3")[0] & 1 << 5
 
+@pytest.mark.parametrize("move", ["POWER_WHIP"])
+def test_plain_ported_hits_hit(town_state, move):
+    with Game() as game:
+        begin(game, town_state, moves=(move,))
+        game.write("wPlayerAccLevel", bytes((13,)))  # it can't miss
+        foe = hp(game, "wEnemyMonHP")
+        take_turn(game)
+        assert hp(game, "wEnemyMonHP") < foe
+
 def test_foul_play_hits(town_state):
     with Game() as game:
         begin(game, town_state, moves=("FOUL_PLAY",))
