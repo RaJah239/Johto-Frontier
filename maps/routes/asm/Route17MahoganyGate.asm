@@ -1,7 +1,7 @@
-Route15MahoganyGate_MapEvents:
+Route17MahoganyGate_MapEvents:
 	def_warp_events
-	warp_event  4,  0, ROUTE_15, 1
-	warp_event  5,  0, ROUTE_15, 2
+	warp_event  4,  0, ROUTE_17, 1
+	warp_event  5,  0, ROUTE_17, 2
 	warp_event  4,  7, MAHOGANY_TOWN, 5
 	warp_event  5,  7, MAHOGANY_TOWN, 5
 
@@ -10,17 +10,17 @@ Route15MahoganyGate_MapEvents:
 	def_bg_events
 
 	def_object_events
-	object_event  0,  4, SPRITE_OFFICER, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_COMMAND, jumptextfaceplayer, Route15MahoganyGateOfficerText, -1
+	object_event  0,  4, SPRITE_OFFICER, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_COMMAND, jumptextfaceplayer, Route17MahoganyGateOfficerText, -1
 
 	object_const_def
-	const ROUTE15MAHOGANYGATE_OFFICER
+	const ROUTE17MAHOGANYGATE_OFFICER
 
-Route15MahoganyGate_MapScripts:
+Route17MahoganyGate_MapScripts:
 	def_scene_scripts
 
 	def_callbacks
 
-Route15MahoganyGateOfficerText:
+Route17MahoganyGateOfficerText:
 	text "The areas ahead"
 	line "are in perpetual"
 	cont "rainfall."

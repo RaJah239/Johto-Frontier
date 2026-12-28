@@ -26,15 +26,15 @@ TreeMonMaps::
 	treemon_map CIANWOOD_CITY,             TREEMON_SET_CITY
 	treemon_map LAKE_OF_RAGE,              TREEMON_SET_LAKE
 	treemon_map MAHOGANY_TOWN,             TREEMON_SET_LAKE
-	treemon_map ROUTE_14,                  TREEMON_SET_LAKE
-	treemon_map ROUTE_15,                  TREEMON_SET_LAKE
+	treemon_map ROUTE_16,                  TREEMON_SET_LAKE
+	treemon_map ROUTE_17,                  TREEMON_SET_LAKE
 	treemon_map ROUTE_12,                  TREEMON_SET_CANYON
 	treemon_map ROUTE_13,                  TREEMON_SET_CANYON
-	treemon_map ROUTE_16,                  TREEMON_SET_CANYON
-	treemon_map ROUTE_17,                  TREEMON_SET_HIGHLAND
-	treemon_map ROUTE_18,                  TREEMON_SET_HIGHLAND
+	treemon_map ROUTE_18,                  TREEMON_SET_CANYON
 	treemon_map ROUTE_19,                  TREEMON_SET_HIGHLAND
 	treemon_map ROUTE_20,                  TREEMON_SET_HIGHLAND
+	treemon_map ROUTE_21,                  TREEMON_SET_HIGHLAND
+	treemon_map ROUTE_22,                  TREEMON_SET_HIGHLAND
 	treemon_map BLACKTHORN_CITY,           TREEMON_SET_SUMMIT
 	treemon_map SILVER_CAVE_OUTSIDE,       TREEMON_SET_SUMMIT
 	db -1

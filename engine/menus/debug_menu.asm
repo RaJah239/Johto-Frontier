@@ -55,7 +55,7 @@ DebugMenuScript::
 	callasm DebugGiveTenOfEachTM
 
 	; all fly points
-	setflag ENGINE_FLYPOINT_ROUTE_20
+	setflag ENGINE_FLYPOINT_ROUTE_22
 	setflag ENGINE_FLYPOINT_INDIGO_PLATEAU
 	setflag ENGINE_FLYPOINT_NEW_BARK
 	setflag ENGINE_FLYPOINT_CHERRYGROVE
@@ -104,7 +104,7 @@ DebugMenuScript::
 	clearflag ENGINE_BIKE_SHOP_CALL_ENABLED
 	setevent EVENT_GOT_BICYCLE
 	setmapscene DAY_CARE, SCENE_DAYCARE_NOOP
-	setmapscene ROUTE_19, SCENE_ROUTE19_NOOP
+	setmapscene ROUTE_21, SCENE_ROUTE21_NOOP
 	giveitem COIN_CASE
 	givecoins MAX_COINS
 	; all rods
@@ -176,7 +176,7 @@ DebugMenuScript::
 	addcellnum PHONE_MOM
 	setmapscene PLAYERS_HOUSE_1F, $1
 	setmapscene BATTLE_PLAZA, SCENE_BATTLE_PLAZA_NOOP
-	setmapscene ROUTE_21, SCENE_ROUTE_21_NOOP
+	setmapscene ROUTE_23, SCENE_ROUTE_23_NOOP
 	setmapscene NEW_BARK_TOWN, SCENE_NEWBARKTOWN_NOOP
 	setevent EVENT_PLAYERS_HOUSE_MOM_1
 	clearevent EVENT_PLAYERS_HOUSE_MOM_2

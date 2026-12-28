@@ -9,8 +9,8 @@ Route12_Blocks:
 Route8_Blocks:
 	INCBIN "maps/routes/ablk/Route8.ablk"
 
-Route16_Blocks:
-	INCBIN "maps/routes/ablk/Route16.ablk"
+Route18_Blocks:
+	INCBIN "maps/routes/ablk/Route18.ablk"
 
 ElmsHouse_Blocks:
 	INCBIN "maps/cities/NewBarkTown/ablk/ElmsHouse.ablk"
@@ -24,8 +24,8 @@ Route13_Blocks:
 Route5_Blocks:
 	INCBIN "maps/routes/ablk/Route5.ablk"
 
-Route17_Blocks:
-	INCBIN "maps/routes/ablk/Route17.ablk"
+Route19_Blocks:
+	INCBIN "maps/routes/ablk/Route19.ablk"
 
 Route1_Blocks:
 	INCBIN "maps/routes/ablk/Route1.ablk"
@@ -36,20 +36,20 @@ Route9_Blocks:
 Route2_Blocks:
 	INCBIN "maps/routes/ablk/Route2.ablk"
 
-Route20_Blocks:
-	INCBIN "maps/routes/ablk/Route20.ablk"
+Route22_Blocks:
+	INCBIN "maps/routes/ablk/Route22.ablk"
 
 BattlePlazaMagnetTrainStation_Blocks:
 	INCBIN "maps/areas/BattlePlaza/ablk/BattlePlazaMagnetTrainStation.ablk"
 
-Route14_Blocks:
-	INCBIN "maps/routes/ablk/Route14.ablk"
+Route16_Blocks:
+	INCBIN "maps/routes/ablk/Route16.ablk"
 
 Route6_Blocks:
 	INCBIN "maps/routes/ablk/Route6.ablk"
 
-Route18_Blocks:
-	INCBIN "maps/routes/ablk/Route18.ablk"
+Route20_Blocks:
+	INCBIN "maps/routes/ablk/Route20.ablk"
 
 Route10_Blocks:
 	INCBIN "maps/routes/ablk/Route10.ablk"
@@ -145,36 +145,36 @@ CianwoodPhotoStudio_Blocks:
 CianwoodLugiaSpeechHouse_Blocks:
 PokeSeersHouse_Blocks:
 PlayersNeighborsHouse_Blocks:
-Route20HealHouse_Blocks:
+Route22HealHouse_Blocks:
 DayOfWeekSiblingsHouse_Blocks:
-Route19SandstormHouse_Blocks:
+Route21SandstormHouse_Blocks:
 CherrygroveGymSpeechHouse_Blocks:
 GuideGentsHouse_Blocks:
 CherrygroveEvolutionSpeechHouse_Blocks:
 Route2BerryHouse_Blocks:
 	INCBIN "maps/shared/ablk/House1.ablk"
 
-Route15MahoganyGate_Blocks:
-Route15Gate_Blocks:
+Route17MahoganyGate_Blocks:
+Route17Gate_Blocks:
 Route7GoldenrodGate_Blocks:
 Route8RuinsOfAlphGate_Blocks:
 Route6IlexForestGate_Blocks:
 Route12PowerPlantGate_Blocks:
-Route1Route18Gate_Blocks:
+Route1Route20Gate_Blocks:
 Route11_SilverCaveGate_Blocks:
 	INCBIN "maps/shared/ablk/NorthSouthGate.ablk"
 
 Route3_Blocks:
 	INCBIN "maps/routes/ablk/Route3.ablk"
 
-Route19_Blocks:
-	INCBIN "maps/routes/ablk/Route19.ablk"
+Route21_Blocks:
+	INCBIN "maps/routes/ablk/Route21.ablk"
 
 Route7_Blocks:
 	INCBIN "maps/routes/ablk/Route7.ablk"
 
-Route15_Blocks:
-	INCBIN "maps/routes/ablk/Route15.ablk"
+Route17_Blocks:
+	INCBIN "maps/routes/ablk/Route17.ablk"
 
 Route11_Blocks:
 	INCBIN "maps/routes/ablk/Route11.ablk"
@@ -183,7 +183,7 @@ PlayersHouse1F_Blocks:
 	INCBIN "maps/cities/NewBarkTown/ablk/PlayersHouse1F.ablk"
 
 Route10EcruteakGate_Blocks:
-Route14EcruteakGate_Blocks:
+Route16EcruteakGate_Blocks:
 Route4RuinsOfAlphGate_Blocks:
 IlexForestAzaleaGate_Blocks:
 Route3VioletGate_Blocks:
@@ -622,8 +622,8 @@ Route11Barn_Blocks:
 VictoryRoad_Blocks:
 	INCBIN "maps/areas/VictoryRoad/ablk/VictoryRoad.ablk"
 
-Route21_Blocks:
-	INCBIN "maps/routes/ablk/Route21.ablk"
+Route23_Blocks:
+	INCBIN "maps/routes/ablk/Route23.ablk"
 
 LancesRoom_Blocks:
 	INCBIN "maps/areas/PokemonLeague/ablk/LancesRoom.ablk"

@@ -244,16 +244,16 @@ DEF TM01 EQU const_value
 	add_tm DRAIN_PUNCH  ; chuck
 	add_tm EARTHQUAKE   ; dark cave, blackthorn entrance side
 	add_tm FACADE       ; route 12 trainer on shore - defeat all route 12 trainers - npc says how many they are always
-	add_tm FAIRY_FLASH  ; mahogany town trainer - defeat all route 16 trainers - npc says how many they are always
+	add_tm FAIRY_FLASH  ; mahogany town trainer - defeat all route 18 trainers - npc says how many they are always
 	add_tm FLAMETHROWER ; goldenrod game corner
 	add_tm FLASH_CANNON ; silver cave inside, needs waterfall
-	add_tm FOCUS_BLAST  ; defeat all route 15 trainers
+	add_tm FOCUS_BLAST  ; defeat all route 17 trainers
 	add_tm GIGA_DRAIN   ; goldenrod plant shop - maybe some quest?
-	add_tm GUNK_SHOT    ; defeat all route 19 trainers
+	add_tm GUNK_SHOT    ; defeat all route 21 trainers
 	add_tm HEX          ; burned tower itemball
 	add_tm ICE_BEAM     ; goldenrod game corner
 	add_tm IRON_HEAD    ; jasmine
-	add_tm KNOCK_OFF    ; dark cave, exit to south to Route 18, need brick break
+	add_tm KNOCK_OFF    ; dark cave, exit to south to Route 20, need brick break
 	add_tm LIGHT_SCREEN ; behind violet gym water
 	add_tm NASTY_PLOT   ; ruins of alph, strength needed
 	add_tm OUTRAGE      ; clair
@@ -281,8 +281,8 @@ DEF TM01 EQU const_value
 	add_tm U_TURN       ; bugsy
 	add_tm VENOSHOCK    ; defeat route 10 trainers
 	add_tm WILL_O_WISP  ; defeat route 11 trainers
-	add_tm X_SCISSOR    ; defeat route 17 trainers
-	add_tm ZEN_HEADBUTT ; defeat route 20 trainers
+	add_tm X_SCISSOR    ; defeat route 19 trainers
+	add_tm ZEN_HEADBUTT ; defeat route 22 trainers
 DEF NUM_TMS EQU __tmhm_value__ - 1
 
 MACRO add_hm

@@ -9,7 +9,7 @@ VictoryRoad_MapEvents:
 	warp_event 17, 19, VICTORY_ROAD, 6
 	warp_event  0, 11, VICTORY_ROAD, 9
 	warp_event  0, 27, VICTORY_ROAD, 8
-	warp_event 13,  5, ROUTE_21, 3
+	warp_event 13,  5, ROUTE_23, 3
 
 	def_coord_events
 
@@ -44,7 +44,7 @@ VictoryRoadGSBall:
 	disappear VICTORYROAD_GS_BALL
 	opentext
 	verbosegiveitem GS_BALL
-	setmapscene ROUTE_21, SCENE_ROUTE_21_NOOP
+	setmapscene ROUTE_23, SCENE_ROUTE_23_NOOP
 	endtext
 
 VictoryRoadTMEarthquake:

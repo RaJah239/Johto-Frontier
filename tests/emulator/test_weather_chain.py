@@ -11,7 +11,7 @@ TOWN_MAP = bytes((15, 4))
 CAVE_MAP = bytes((3, 37))  # Union Cave 1F
 CHERRYGROVE = bytes((16, 3))
 AZALEA = bytes((6, 7))  # always rain
-ROUTE_16 = bytes((2, 6))  # rain, sun, clear, snow by day; no sun at night
+ROUTE_18 = bytes((2, 6))  # rain, sun, clear, snow by day; no sun at night
 TRIALS = 40
 
 
@@ -91,12 +91,12 @@ def test_weather_chain_all_weathers():
         # weather the new map can't roll clears
         for prev in (SNOW, SANDSTORM, CHERRY):
             assert outcomes(game, snapshot, prev) == {NONE}
-        # Cherrygrove keeps cherry blossoms; Route 16 keeps snow
+        # Cherrygrove keeps cherry blossoms; Route 18 keeps snow
         assert outcomes(game, snapshot, CHERRY, map_=CHERRYGROVE) == {CHERRY, NONE}
-        assert outcomes(game, snapshot, SNOW, map_=ROUTE_16) == {SNOW, NONE}
+        assert outcomes(game, snapshot, SNOW, map_=ROUTE_18) == {SNOW, NONE}
         # sun can't carry over at night
         assert outcomes(game, snapshot, SUN, time=NITE) == {NONE}
-        assert outcomes(game, snapshot, SUN, map_=ROUTE_16, time=NITE) == {NONE}
+        assert outcomes(game, snapshot, SUN, map_=ROUTE_18, time=NITE) == {NONE}
         # fixed-weather maps ignore the chain
         assert outcomes(game, snapshot, SUN, map_=AZALEA) == {RAIN}
         assert outcomes(game, snapshot, NONE, map_=AZALEA) == {RAIN}
@@ -109,7 +109,7 @@ def test_weather_chain_reroll_and_nightfall():
 
         # the ten-minute reroll stays or clears, never jumps
         assert reroll_outcomes(game, snapshot, RAIN) == {RAIN, NONE}
-        assert reroll_outcomes(game, snapshot, SNOW, map_=ROUTE_16) == {SNOW, NONE}
+        assert reroll_outcomes(game, snapshot, SNOW, map_=ROUTE_18) == {SNOW, NONE}
         assert reroll_outcomes(game, snapshot, SUN, time=NITE) == {NONE}
         # from clear it rolls freely
         assert reroll_outcomes(game, snapshot, NONE) - {NONE}

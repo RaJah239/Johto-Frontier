@@ -421,12 +421,12 @@ FollowerInteractions:
 	dw WhirlIslandsLugiaInteraction
 	follower_interaction LANDMARK_WHIRL_ISLANDS, 0, 0, WATER
 	dw WhirlIslandsWaterMonInteraction
-	follower_interaction LANDMARK_ROUTE_14, 0, 0, ROCK
-	dw Route14Interaction
-	follower_interaction LANDMARK_ROUTE_15, 0, DITTO, 0
-	dw Route15DittoInteraction
-	follower_interaction LANDMARK_ROUTE_18, 0, 0, FLYING
-	dw Route18FlyingInteraction
+	follower_interaction LANDMARK_ROUTE_16, 0, 0, ROCK
+	dw Route16Interaction
+	follower_interaction LANDMARK_ROUTE_17, 0, DITTO, 0
+	dw Route17DittoInteraction
+	follower_interaction LANDMARK_ROUTE_20, 0, 0, FLYING
+	dw Route20FlyingInteraction
 	follower_interaction LANDMARK_LAKE_OF_RAGE, 0, MAGIKARP, 0
 	dw LakeOfRageMagikarpInteraction
 	follower_interaction LANDMARK_LAKE_OF_RAGE, 0, GYARADOS, 0
@@ -1818,7 +1818,7 @@ WhirlIslandsWaterMonInteraction:
 	cont "wet!"
 	done
 
-Route14Interaction:
+Route16Interaction:
 	callasm FollowerGreeting
 	opentext
 	writetext .Text
@@ -1836,7 +1836,7 @@ Route14Interaction:
 	cont "climbing it."
 	done
 
-Route15DittoInteraction:
+Route17DittoInteraction:
 	callasm FollowerGreeting
 	opentext
 	writetext .Text
@@ -1850,7 +1850,7 @@ Route15DittoInteraction:
 	cont "same!"
 	done
 
-Route18FlyingInteraction:
+Route20FlyingInteraction:
 	callasm FollowerGreeting
 	opentext
 	writetext .Text

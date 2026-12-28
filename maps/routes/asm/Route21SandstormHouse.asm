@@ -1,7 +1,7 @@
-Route19SandstormHouse_MapEvents:
+Route21SandstormHouse_MapEvents:
 	def_warp_events
-	warp_event  2,  7, ROUTE_19, 1
-	warp_event  3,  7, ROUTE_19, 1
+	warp_event  2,  7, ROUTE_21, 1
+	warp_event  3,  7, ROUTE_21, 1
 
 	def_coord_events
 
@@ -13,9 +13,9 @@ Route19SandstormHouse_MapEvents:
 	object_event  2,  4, SPRITE_GRANNY, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, SandstormHouseWoman, -1
 
 	object_const_def
-	const ROUTE19SANDSTORMHOUSE_GRANNY
+	const ROUTE21SANDSTORMHOUSE_GRANNY
 
-Route19SandstormHouse_MapScripts:
+Route21SandstormHouse_MapScripts:
 	def_scene_scripts
 
 	def_callbacks

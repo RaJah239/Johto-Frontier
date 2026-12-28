@@ -367,7 +367,7 @@ SwarmGrassWildMons:
 	wildmon 5, MEOWTH
 
 ; Phanpy swarm
-	map_id ROUTE_18
+	map_id ROUTE_20
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
 	wildmon 5, PHANPY
@@ -563,7 +563,7 @@ SwarmGrassWildMons:
 	wildmon 5, SNUBBULL
 
 ; Duosion swarm
-	map_id ROUTE_15
+	map_id ROUTE_17
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
 	wildmon 5, AZUMARILL
@@ -675,7 +675,7 @@ SwarmGrassWildMons:
 	wildmon 5, HOUNDOUR
 
 ; Poliwhirl swarm
-	map_id ROUTE_14
+	map_id ROUTE_16
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
 	wildmon 5, GLIGAR
@@ -703,7 +703,7 @@ SwarmGrassWildMons:
 	wildmon 5, GLIGAR
 
 ; Reuniclus swarm
-	map_id ROUTE_17
+	map_id ROUTE_19
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
 	wildmon 3, DONPHAN

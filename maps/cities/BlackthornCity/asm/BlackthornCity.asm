@@ -232,7 +232,7 @@ BlackthornCooltrainerF2Text:
 	done
 
 BlackthornPokefanText:
-	text "Route 17 and 18"
+	text "Route 19 and 18"
 	line "can sometimes have"
 	cont "sandstorms."
 	done

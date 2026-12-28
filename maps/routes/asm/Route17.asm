@@ -1,304 +1,227 @@
 Route17_MapEvents:
 	def_warp_events
-	warp_event  2,  5, DARK_CAVE_BLACKTHORN_ENTRANCE, 1
+	warp_event  9, 51, ROUTE_17_MAHOGANY_GATE, 1
+	warp_event 10, 51, ROUTE_17_MAHOGANY_GATE, 2
+	warp_event 17, 35, ROUTE_17_GATE, 3
+	warp_event 17, 31, ROUTE_17_GATE, 1
+	warp_event 18, 31, ROUTE_17_GATE, 2
 
 	def_coord_events
 
 	def_bg_events
-	bg_event 10,  4, BGEVENT_JUMPTEXT, Route17SignText
-	bg_event 13, 80, BGEVENT_ITEM + CRYSTAL, EVENT_ROUTE_17_HIDDEN_CRYSTAL
-	bg_event 16, 82, BGEVENT_JUMPSTD, NO_BERRY_OR_FRUIT_SCRIPT
-	bg_event 14, 82, BGEVENT_JUMPSTD, NO_BERRY_OR_FRUIT_SCRIPT
+	bg_event 13,  3, BGEVENT_JUMPTEXT, Route17Sign1Text
+	bg_event 11, 49, BGEVENT_JUMPTEXT, Route17Sign2Text
+	bg_event 16, 38, BGEVENT_JUMPTEXT, Route17TrainerTipsText
+	bg_event  1, 27, BGEVENT_JUMPSTD, NO_BERRY_OR_FRUIT_SCRIPT
+	bg_event  0, 26, BGEVENT_JUMPSTD, NO_BERRY_OR_FRUIT_SCRIPT
 
 	def_object_events
-	object_event 10, 16, SPRITE_POKEFAN_M, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_BROWN, OBJECTTYPE_GENERICTRAINER, 1, TrainerHikerErik, -1
-	object_event 15, 65, SPRITE_POKEFAN_M, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_BROWN, OBJECTTYPE_GENERICTRAINER, 2, TrainerHikerMichael, -1
-	object_event  5, 28, SPRITE_POKEFAN_M, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, -1, PAL_NPC_BROWN, OBJECTTYPE_GENERICTRAINER, 2, TrainerHikerParry, -1
-	object_event  9, 65, SPRITE_POKEFAN_M, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_BROWN, OBJECTTYPE_GENERICTRAINER, 1, TrainerHikerTimothy, -1
-	object_event 11, 50, SPRITE_BLACK_BELT, SPRITEMOVEDATA_SPINRANDOM_FAST, 0, 0, -1, -1, PAL_NPC_BROWN, OBJECTTYPE_GENERICTRAINER, 2, TrainerBlackbeltKenji, -1
-	object_event 17, 18, SPRITE_COOLTRAINER_M, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_GENERICTRAINER, 1, TrainerCooltrainermRyan, -1
-	object_event  5, 36, SPRITE_COOLTRAINER_F, SPRITEMOVEDATA_SPINRANDOM_FAST, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_GENERICTRAINER, 3, TrainerCooltrainerfKelly, -1
-	object_event  4, 70, SPRITE_YOUNGSTER, SPRITEMOVEDATA_SPINRANDOM_SLOW, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_GENERICTRAINER, 3, TrainerCamperQuentin, -1
-	object_event 13, 77, SPRITE_RAIKOU_OW, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Route17StationaryRaikouScript, EVENT_ROUTE_17_RAIKOU
-	object_event  5, 66, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, Route17Revive, EVENT_ROUTE_17_REVIVE
-	object_event  6, 20, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, Route17Elixer, EVENT_ROUTE_17_ELIXER
-	object_event  7, 33, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, Route17MaxPotion, EVENT_ROUTE_17_MAX_POTION
-	object_event 16, 82, SPRITE_BERRY, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_ORANGE, OBJECTTYPE_SCRIPT, 0, Route17BerryTree1, EVENT_ROUTE_17_BERRY_1
-	object_event 14, 82, SPRITE_BERRY, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Route17BerryTree2, EVENT_ROUTE_17_BERRY_2
-	object_event  6, 51, SPRITE_OTIS, SPRITEMOVEDATA_SPINRANDOM_SLOW, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Route17OtisScript, EVENT_MET_OTIS_TODAY
+	object_event 13,  5, SPRITE_SUPER_NERD, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_GENERICTRAINER, 2, TrainerPokemaniacBen, -1
+	object_event 13, 20, SPRITE_SUPER_NERD, SPRITEMOVEDATA_SPINRANDOM_FAST, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_GENERICTRAINER, 3, TrainerPokemaniacBrent, -1
+	object_event 14,  7, SPRITE_SUPER_NERD, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_GENERICTRAINER, 2, TrainerPokemaniacRon, -1
+	object_event  4, 16, SPRITE_FISHER, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_GENERICTRAINER, 4, TrainerFisherMarvin, -1
+	object_event  9, 25, SPRITE_LASS, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_GENERICTRAINER, 2, TrainerPicnickerTiffany, -1
+	object_event 13, 40, SPRITE_YOUNGSTER, SPRITEMOVEDATA_SPINRANDOM_FAST, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_GENERICTRAINER, 3, TrainerCamperSpencer, -1
+	object_event 12, 32, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, Route17MaxEther, EVENT_ROUTE_17_MAX_ETHER
+	object_event  1, 27, SPRITE_BERRY, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_YELLOW, OBJECTTYPE_SCRIPT, 0, Route17BerryTree1, EVENT_ROUTE_17_BERRY_1
+	object_event  0, 26, SPRITE_APRICORN, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_PINK, OBJECTTYPE_SCRIPT, 0, Route17ApricornTree1, EVENT_ROUTE_17_APRICORN_1
 
 	object_const_def
-	const ROUTE17_POKEFAN_M1
-	const ROUTE17_POKEFAN_M2
-	const ROUTE17_POKEFAN_M3
-	const ROUTE17_POKEFAN_M4
-	const ROUTE17_BLACK_BELT
-	const ROUTE17_COOLTRAINER_M
-	const ROUTE17_COOLTRAINER_F
+	const ROUTE17_SUPER_NERD1
+	const ROUTE17_SUPER_NERD2
+	const ROUTE17_SUPER_NERD3
+	const ROUTE17_FISHER
+	const ROUTE17_LASS
 	const ROUTE17_YOUNGSTER
-	const ROUTE17_RAIKOU
-	const ROUTE17_POKE_BALL1
-	const ROUTE17_POKE_BALL2
-	const ROUTE17_POKE_BALL3
+	const ROUTE17_POKE_BALL
 	const ROUTE17_BERRY_TREE1
-	const ROUTE17_BERRY_TREE2
-	const ROUTE17_OTIS
+	const ROUTE17_APRICORN_TREE1
 
 Route17_MapScripts:
 	def_scene_scripts
 
 	def_callbacks
-	callback MAPCALLBACK_OBJECTS, .Otis
 
-.Otis:
-	; 10% chance of otis appearing
-	checkcooldown COOLDOWN_OTIS
-	iftrue .done
-	random 10
-	ifequal 0, .AppearOtis
-.done
-	disappear ROUTE17_OTIS
-	endcallback
-
-.AppearOtis:
-	appear ROUTE17_OTIS
-	endcallback
-
-TrainerBlackbeltKenji:
-	generictrainer BLACKBELT_T, KENJI, EVENT_BEAT_BLACKBELT_KENJI, .SeenText, .BeatenText
+TrainerCamperSpencer:
+	generictrainer CAMPER, SPENCER, EVENT_BEAT_CAMPER_SPENCER, .SeenText, .BeatenText
 
 .AfterText
-	text "Rest is as impor-"
-	line "tant as training."
+	text "I'm planning to"
+	line "camp at the Lake"
+	cont "Of Rage."
 	done
 
 .SeenText
-	text "I was training"
-	line "here alone."
-
-	para "Behold the fruits"
-	line "of my labor!"
+	text "I can do so much"
+	line "with my #mon--"
+	cont "it's super-fun!"
 	done
 
 .BeatenText
-	text "Waaaargh!"
+	text "Losing isn't fun"
+	line "at all…"
 	done
 
-TrainerHikerErik:
-	generictrainer HIKER, ERIK, EVENT_BEAT_HIKER_ERIK, .SeenText, .BeatenText
+TrainerPokemaniacBen:
+	generictrainer POKEMANIAC, BEN, EVENT_BEAT_POKEMANIAC_BEN, .SeenText, .BeatenText
 
 .AfterText
-	text "Learn and grow!"
-	line "That's my motto."
+	text "What else do I"
+	line "like besides"
+	cont "#mon?"
+
+	para "Mary on the radio."
+	line "I bet she's cute!"
 	done
 
 .SeenText
-	text "Be prepared for"
-	line "anything!"
+	text "I love #mon!"
 
-	para "Let me see if your"
-	line "#mon have been"
-	cont "raised properly!"
+	para "That's why I"
+	line "started--and why"
+	cont "I'll keep on col-"
+	cont "lecting #mon!"
 	done
 
 .BeatenText
-	text "Oh, I lost that!"
+	text "How could you do"
+	line "this to me?"
 	done
 
-TrainerHikerMichael:
-	generictrainer HIKER, MICHAEL, EVENT_BEAT_HIKER_MICHAEL, .SeenText, .BeatenText
+TrainerPokemaniacRon:
+	generictrainer POKEMANIAC, RON, EVENT_BEAT_POKEMANIAC_RON, .SeenText, .BeatenText
 
 .AfterText
-	text "Boy, do I love"
-	line "HP Up! Mmmm, yum!"
+	text "It's okay for"
+	line "people to like"
+	cont "different types"
+	cont "of #mon."
 
-	para "I keep drinking my"
-	line "#mon's!"
-
-	para "I can't help it!"
+	para "#mon isn't just"
+	line "about having the"
+	cont "most powerful one."
 	done
 
 .SeenText
-	text "Yo! You're spunky!"
-	line "But you know what?"
-
-	para "When it comes to"
-	line "sheer spunkiness,"
-	cont "I'm the man!"
+	text "TODOTEXT"
 	done
 
 .BeatenText
-	text "My #mon weren't"
-	line "spunky enough!"
+	text "My Rhydon did"
+	line "pretty right on!"
 	done
 
-TrainerHikerParry:
-	generictrainer HIKER, PARRY, EVENT_BEAT_HIKER_PARRY, .SeenText, .BeatenText
+TrainerFisherMarvin:
+	generictrainer FISHER, MARVIN, EVENT_BEAT_FISHER_MARVIN, .SeenText, .BeatenText
 
 .AfterText
-	text "I'm not much good"
-	line "at thinking, see?"
-
-	para "So, I just plow"
-	line "ahead with power!"
-	done
-
-.SeenText
-	text "My #mon are"
-	line "power packed!"
-	done
-
-.BeatenText
-	text "Wahahah! I'm the"
-	line "big loser!"
-	done
-
-TrainerHikerTimothy:
-	generictrainer HIKER, TIMOTHY, EVENT_BEAT_HIKER_TIMOTHY, .SeenText, .BeatenText
-
-.AfterText
-	text "The best thing to"
-	line "ever happen to me"
-	cont "was discovering"
+	text "Kurt's Lure Ball"
+	line "is the best for"
+	cont "catching hooked"
 	cont "#mon."
+
+	para "It's much more"
+	line "effective than a"
+	cont "Ultra Ball."
 	done
 
 .SeenText
-	text "Why do I climb"
-	line "mountains?"
+	text "I'm in a slump."
 
-	para "Because they're"
-	line "there."
+	para "Maybe it's the"
+	line "gear I'm using."
 
-	para "Why do I train"
-	line "#mon?"
-
-	para "Because they're"
-	line "there!"
+	para "Let's battle for a"
+	line "change of pace!"
 	done
 
 .BeatenText
-	text "Losses…"
-	line "They're there too!"
+	text "I lost, but I feel"
+	line "better anyway."
 	done
 
-TrainerCooltrainermRyan:
-	generictrainer COOLTRAINERM, RYAN, EVENT_BEAT_COOLTRAINERM_RYAN, .SeenText, .BeatenText
+TrainerPokemaniacBrent:
+	generictrainer POKEMANIAC, BRENT, EVENT_BEAT_POKEMANIAC_BRENT, .SeenText, .BeatenText
 
 .AfterText
-	text "I see you're rais-"
-	line "ing your #mon"
-	cont "with care."
-
-	para "The bond you build"
-	line "will save you in"
-	cont "tough situations."
+	text "I'd be happy just"
+	line "to own a single"
+	cont "rare #mon."
 	done
 
 .SeenText
-	text "What are your"
-	line "thoughts on rais-"
-	cont "ing #mon?"
+	text "Hey! Do you have"
+	line "any rare #mon?"
 	done
 
 .BeatenText
-	text "You've won my"
-	line "respect."
+	text "Oh, my poor #-"
+	line "mon! Darling!"
 	done
 
-TrainerCooltrainerfKelly:
-	generictrainer COOLTRAINERF, KELLY, EVENT_BEAT_COOLTRAINERF_KELLY, .SeenText, .BeatenText
+TrainerPicnickerTiffany:
+	generictrainer PICNICKER, TIFFANY, EVENT_BEAT_PICNICKER_TIFFANY, .SeenText, .BeatenText
 
 .AfterText
-	text "I'm not in favor"
-	line "of overly power-"
-	cont "ful moves."
-
-	para "I want to win, but"
-	line "I also don't want"
-	cont "to harm #mon."
+	text "Isn't my Clefable"
+	line "just the most"
+	cont "adorable thing?"
+	
+	para "Want to see my"
+	line "Clefable again?"
 	done
 
 .SeenText
-	text "What is your"
-	line "battle strategy?"
+	text "I'm having a picnic"
+	line "with my #mon."
 
-	para "It is foolish to"
-	line "use strong moves"
-	cont "indiscriminately."
+	para "Let's play for a "
+	line "little while!"
 	done
 
 .BeatenText
-	text "Fine. I lost."
+	text "I played too much!"
 	done
 
-TrainerCamperQuentin:
-	generictrainer CAMPER, QUENTIN, EVENT_BEAT_CAMPER_QUENTIN, .SeenText, .BeatenText
+Route17TrainerTipsText:
+	text "Trainer Tips"
 
-.AfterText
-	text "Have you been to"
-	line "the Draft Arena?"
+	para "All #mon have"
+	line "pros and cons"
+	cont "depending on their"
+	cont "types."
 
-	para "I never, ever lose"
-	line "there, but…"
+	para "If their types"
+	line "differ, a higher-"
+	cont "level #mon may"
+	cont "lose in battle."
+
+	para "Learn which types"
+	line "are strong and"
+	cont "weak against your"
+	cont "#mon's type."
 	done
 
-.SeenText
-	text "I'm really, really"
-	line "tough!"
-	done
-
-.BeatenText
-	text "I was tough at the"
-	line "Draft Arena…"
-	done
-
-Route17SignText:
+Route17Sign1Text:
 	text "Route 17"
-	line "Mountain Rd. Ahead"
+
+	para "Lake Of Rage -"
+	line "Mahogany Town"
 	done
 
-Route17StationaryRaikouScript:
-	ispokepicsonoroff
-	iftrue .skipthis
-	reanchormap
-	wildpokepic RAIKOU
-	cry RAIKOU
-	waitbutton
-	closepokepic
-.skipthis
-	showthistext
-		text "Raikou: Rrrr!"
-		done
-	loadvar VAR_BATTLETYPE, BATTLETYPE_SUICUNE
-	loadwildmon RAIKOU, 40
-	startbattle
-	disappear LAST_TALKED
-	reloadmapafterbattle
-	end
+Route17Sign2Text:
+	text "Route 17"
 
-Route17Revive:
-	itemball REVIVE
-Route17Elixer:
-	itemball ELIXER
-Route17MaxPotion:
-	itemball MAX_POTION
+	para "Lake Of Rage -"
+	line "Mahogany Town"
+	done
+
+Route17MaxEther:
+	itemball MAX_ETHER
 
 Route17BerryTree1:
-	setval MIRACLEBERRY
+	setval BITTER_BERRY
 	jumpstd BerryOrFruitScript
-Route17BerryTree2:
-	setval GOLD_BERRY
+Route17ApricornTree1:
+	setval PNK_APRICORN
 	jumpstd BerryOrFruitScript
-
-Route17OtisScript:
-	callstd WanderingOddEggNPCScript
-	playsound SFX_WARP_TO
-	applymovement ROUTE17_OTIS, Route17OtisTeleportAwayMovement
-	disappear LAST_TALKED
-	startcooldown COOLDOWN_OTIS
-	end
-
-Route17OtisTeleportAwayMovement:
-	teleport_from
-	step_end

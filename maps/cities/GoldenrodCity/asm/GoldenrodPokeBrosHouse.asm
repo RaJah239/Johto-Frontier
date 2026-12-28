@@ -115,11 +115,11 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 	ifequal 25, .GligarSwarmTotodile
 	; 26 falls through: random 27 never exceeds 26
 .DonphanSwarmTurtwig:
-	swarm ROUTE_17
+	swarm ROUTE_19
 	jumpthisopenedtext
 		text "There's a swarm of"
 		line "Donphan at"
-		cont "Route 17!"
+		cont "Route 19!"
 		done
 
 ; second swarm in same route example
@@ -245,11 +245,11 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .Phanpy:
-	swarm ROUTE_18
+	swarm ROUTE_20
 	jumpthisopenedtext
 		text "There's a swarm of"
 		line "Phanpy at"
-		cont "Route 18!"
+		cont "Route 20!"
 		done
 
 .PikachuSwarmRalts:
@@ -301,11 +301,11 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .AzumarillSwarmSquirtle:
-	swarm ROUTE_15
+	swarm ROUTE_17
 	jumpthisopenedtext
 		text "There's a swarm of"
 		line "Azumarill at"
-		cont "Route 15!"
+		cont "Route 17!"
 		done
 
 .WooperSwarmTeddiursa:
@@ -333,11 +333,11 @@ SwarmGrampsScript: ; TODOTEXT adjust swarms for the new pokemon added
 		done
 
 .GligarSwarmTotodile:
-	swarm ROUTE_14
+	swarm ROUTE_16
 	jumpthisopenedtext
 		text "There's a swarm of"
 		line "Gligar at"
-		cont "Route 14!"
+		cont "Route 16!"
 		done
 
 .skiprandomswarm

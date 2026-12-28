@@ -2893,7 +2893,7 @@ wBrunosRoomSceneID::                              db
 wKarensRoomSceneID::                              db
 wLancesRoomSceneID::                              db
 wHallOfFameSceneID::                              db
-wRoute19SceneID::                                 db
+wRoute21SceneID::                                 db
 wNewBarkTownSceneID::                             db
 wElmsLabSceneID::                                 db
 wPlayersHouse1FSceneID::                          db
@@ -2906,7 +2906,7 @@ wGoldenrodMagnetTrainStationSceneID::             db
 wEcruteakTinTowerEntranceSceneID::                db
 wWiseTriosRoomSceneID::                           db
 wEcruteakGymSceneID::                             db
-wRoute14SceneID::                                 db
+wRoute16SceneID::                                 db
 wCianwoodCitySceneID::                            db
 wBattleTower1FSceneID::                           db
 wBattleTowerBattleRoomSceneID::                   db
@@ -2929,7 +2929,7 @@ wDayCareSceneID::                                 db
 wRoute30SceneID::                                 db
 wBattlePlazaMagnetTrainStationSceneID::           db
 wOaksLab::                                        db
-wRoute21::                                        db
+wRoute23::                                        db
 wBattlePlaza::                                    db
 wVioletGym::                                      db
 wAzaleaGym::                                      db

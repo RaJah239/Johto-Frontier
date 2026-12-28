@@ -276,11 +276,11 @@ FishGroups_Names::
  Group6_Name:  db " Swarm 1@"
  Group7_Name:  db " Swarm 2@"
  Group8_Name:  db " Gyarados@"
- Group9_Name:  db " Route 17@"
+ Group9_Name:  db " Route 19@"
  Group10_Name: db " Whirl@"
  Group11_Name: db " Feebas@"
  Group12_Name: db " Swarm@"
- Group13_Name: db " Route 15@"
+ Group13_Name: db " Route 17@"
  
  GetFishGroupName:
  ; given fishing group num in 'a'

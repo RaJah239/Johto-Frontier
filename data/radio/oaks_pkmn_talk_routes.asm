@@ -12,11 +12,11 @@ OaksPKMNTalkRoutes:
 	map_id ROUTE_9
 	map_id ROUTE_10
 	map_id ROUTE_11
-	map_id ROUTE_14
-	map_id ROUTE_15
 	map_id ROUTE_16
 	map_id ROUTE_17
 	map_id ROUTE_18
 	map_id ROUTE_19
 	map_id ROUTE_20
+	map_id ROUTE_21
+	map_id ROUTE_22
 .End

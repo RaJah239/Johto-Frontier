@@ -99,7 +99,7 @@ ENDM
 
 	map_attributes NewBarkTown, NEW_BARK_TOWN, $05, WEST | EAST
 	connection west, Route1, ROUTE_1, 0
-	connection east, Route19, ROUTE_19, 0
+	connection east, Route21, ROUTE_21, 0
 
 	map_attributes CherrygroveCity, CHERRYGROVE_CITY, $34, NORTH | EAST
 	connection north, Route2, ROUTE_2, 5
@@ -128,29 +128,29 @@ ENDM
 	map_attributes EcruteakCity, ECRUTEAK_CITY, $05, SOUTH | WEST | EAST
 	connection south, Route9, ROUTE_9, 5
 	connection west, Route10, ROUTE_10, 5
-	connection east, Route14, ROUTE_14, 9
+	connection east, Route16, ROUTE_16, 9
 
 	map_attributes MahoganyTown, MAHOGANY_TOWN, $6f, NORTH | WEST | EAST
-	connection north, Route15, ROUTE_15, 0
-	connection west, Route14, ROUTE_14, 0
-	connection east, Route16, ROUTE_16, 0
+	connection north, Route17, ROUTE_17, 0
+	connection west, Route16, ROUTE_16, 0
+	connection east, Route18, ROUTE_18, 0
 
 	map_attributes LakeOfRage, LAKE_OF_RAGE, $05, SOUTH
-	connection south, Route15, ROUTE_15, 5
+	connection south, Route17, ROUTE_17, 5
 
 	map_attributes BlackthornCity, BLACKTHORN_CITY, $6f, SOUTH | WEST
-	connection south, Route17, ROUTE_17, 0
-	connection west, Route16, ROUTE_16, 9
+	connection south, Route19, ROUTE_19, 0
+	connection west, Route18, ROUTE_18, 9
 
-	map_attributes Route20, ROUTE_20, $05, WEST
-	connection west, Route19, ROUTE_19, 45
+	map_attributes Route22, ROUTE_22, $05, WEST
+	connection west, Route21, ROUTE_21, 45
 
-	map_attributes Route19, ROUTE_19, $34, WEST | EAST
+	map_attributes Route21, ROUTE_21, $34, WEST | EAST
 	connection west, NewBarkTown, NEW_BARK_TOWN, 0
-	connection east, Route20, ROUTE_20, -45
+	connection east, Route22, ROUTE_22, -45
 
 	map_attributes Route1, ROUTE_1, $05, NORTH | WEST | EAST
-	connection north, Route18, ROUTE_18, 10
+	connection north, Route20, ROUTE_20, 10
 	connection west, CherrygroveCity, CHERRYGROVE_CITY, 0
 	connection east, NewBarkTown, NEW_BARK_TOWN, 0
 
@@ -203,27 +203,27 @@ ENDM
 	connection north, Route12, ROUTE_12, 15
 	connection west, CianwoodCity, CIANWOOD_CITY, 0
 
-	map_attributes Route14, ROUTE_14, $05, WEST | EAST
+	map_attributes Route16, ROUTE_16, $05, WEST | EAST
 	connection west, EcruteakCity, ECRUTEAK_CITY, -9
 	connection east, MahoganyTown, MAHOGANY_TOWN, 0
 
-	map_attributes Route15, ROUTE_15, $05, NORTH | SOUTH
+	map_attributes Route17, ROUTE_17, $05, NORTH | SOUTH
 	connection north, LakeOfRage, LAKE_OF_RAGE, -5
 	connection south, MahoganyTown, MAHOGANY_TOWN, 0
 
-	map_attributes Route16, ROUTE_16, $6f, WEST | EAST
+	map_attributes Route18, ROUTE_18, $6f, WEST | EAST
 	connection west, MahoganyTown, MAHOGANY_TOWN, 0
 	connection east, BlackthornCity, BLACKTHORN_CITY, -9
 
-	map_attributes Route17, ROUTE_17, $6f, NORTH | WEST
+	map_attributes Route19, ROUTE_19, $6f, NORTH | WEST
 	connection north, BlackthornCity, BLACKTHORN_CITY, 0
-	connection west, Route18, ROUTE_18, 36
+	connection west, Route20, ROUTE_20, 36
 
-	map_attributes Route18, ROUTE_18, $05, SOUTH | EAST
+	map_attributes Route20, ROUTE_20, $05, SOUTH | EAST
 	connection south, Route1, ROUTE_1, -10
-	connection east, Route17, ROUTE_17, -36
+	connection east, Route19, ROUTE_19, -36
 
-	map_attributes Route21, ROUTE_21, $09, 0
+	map_attributes Route23, ROUTE_23, $09, 0
 	map_attributes SproutTower1F, SPROUT_TOWER_1F, $00, 0
 	map_attributes SproutTower2F, SPROUT_TOWER_2F, $00, 0
 	map_attributes SproutTower3F, SPROUT_TOWER_3F, $00, 0
@@ -321,7 +321,7 @@ ENDM
 	map_attributes MahoganyTradeBackKidHouse, MAHOGANY_TRADE_BACK_KID_HOUSE, $00, 0
 	map_attributes MahoganyGym, MAHOGANY_GYM, $00, 0
 	map_attributes MahoganyPokecenter1F, MAHOGANY_POKECENTER_1F, $00, 0
-	map_attributes Route14EcruteakGate, ROUTE_14_ECRUTEAK_GATE, $00, 0
+	map_attributes Route16EcruteakGate, ROUTE_16_ECRUTEAK_GATE, $00, 0
 	map_attributes VictoryRoad, VICTORY_ROAD, $1a, 0
 	map_attributes SilverCaveLowerMountainSide, SILVER_CAVE_LOWER_MOUNTAINSIDE, $48, 0
 	map_attributes SilverCaveUpperMountainSide, SILVER_CAVE_UPPER_MOUNTAINSIDE, $0c, 0
@@ -347,8 +347,8 @@ ENDM
 	map_attributes AzaleaGym, AZALEA_GYM, $00, 0
 	map_attributes LakeOfRageHiddenPowerHouse, LAKE_OF_RAGE_HIDDEN_POWER_HOUSE, $00, 0
 	map_attributes LakeOfRageMagikarpHouse, LAKE_OF_RAGE_MAGIKARP_HOUSE, $00, 0
-	map_attributes Route15MahoganyGate, ROUTE_15_MAHOGANY_GATE, $00, 0
-	map_attributes Route15Gate, ROUTE_15_GATE, $00, 0
+	map_attributes Route17MahoganyGate, ROUTE_17_MAHOGANY_GATE, $00, 0
+	map_attributes Route17Gate, ROUTE_17_GATE, $00, 0
 	map_attributes VioletMart, VIOLET_MART, $00, 0
 	map_attributes VioletGym, VIOLET_GYM, $00, 0
 	map_attributes EarlsPokemonAcademy, EARLS_POKEMON_ACADEMY, $00, 0
@@ -426,10 +426,10 @@ ENDM
 	map_attributes PlayersHouse2F, PLAYERS_HOUSE_2F, $00, 0
 	map_attributes PlayersNeighborsHouse, PLAYERS_NEIGHBORS_HOUSE, $00, 0
 	map_attributes ElmsHouse, ELMS_HOUSE, $00, 0
-	map_attributes Route20HealHouse, ROUTE_20_HEAL_HOUSE, $00, 0
+	map_attributes Route22HealHouse, ROUTE_22_HEAL_HOUSE, $00, 0
 	map_attributes DayOfWeekSiblingsHouse, DAY_OF_WEEK_SIBLINGS_HOUSE, $00, 0
-	map_attributes Route19SandstormHouse, ROUTE_19_SANDSTORM_HOUSE, $00, 0
-	map_attributes Route1Route18Gate, ROUTE_1_ROUTE_18_GATE, $00, 0
+	map_attributes Route21SandstormHouse, ROUTE_21_SANDSTORM_HOUSE, $00, 0
+	map_attributes Route1Route20Gate, ROUTE_1_ROUTE_20_GATE, $00, 0
 	map_attributes CherrygroveMart, CHERRYGROVE_MART, $00, 0
 	map_attributes CherrygrovePokecenter1F, CHERRYGROVE_POKECENTER_1F, $00, 0
 	map_attributes CherrygroveGymSpeechHouse, CHERRYGROVE_GYM_SPEECH_HOUSE, $00, 0

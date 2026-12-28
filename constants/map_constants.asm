@@ -54,9 +54,9 @@ ENDM
 	map_const MAHOGANY_RED_GYARADOS_SPEECH_HOUSE,           4,  4 ;  1
 	map_const MAHOGANY_GYM,                                 5,  9 ;  2
 	map_const MAHOGANY_POKECENTER_1F,                       5,  4 ;  3
-	map_const ROUTE_14_ECRUTEAK_GATE,                       5,  4 ;  4
-	map_const ROUTE_14,                                    30,  9 ;  5
-	map_const ROUTE_16,                                    30,  9 ;  6
+	map_const ROUTE_16_ECRUTEAK_GATE,                       5,  4 ;  4
+	map_const ROUTE_16,                                    30,  9 ;  5
+	map_const ROUTE_18,                                    30,  9 ;  6
 	map_const MAHOGANY_TOWN,                               10,  9 ;  7
 	map_const MAHOGANY_TRADE_BACK_KID_HOUSE,                4,  4 ;  8
 	endgroup
@@ -171,8 +171,8 @@ ENDM
 	map_const BLACKTHORN_MART,                              6,  4 ;  5
 	map_const BLACKTHORN_POKECENTER_1F,                     5,  4 ;  6
 	map_const TUTOR_HOUSE,                                  4,  4 ;  7
-	map_const ROUTE_17,                                    10, 45 ;  8
-	map_const ROUTE_18,                                    10, 18 ;  9
+	map_const ROUTE_19,                                    10, 45 ;  8
+	map_const ROUTE_20,                                    10, 18 ;  9
 	map_const BLACKTHORN_CITY,                             20, 18 ; 10
 	endgroup
 
@@ -189,9 +189,9 @@ ENDM
 	newgroup LAKE_OF_RAGE
 	map_const LAKE_OF_RAGE_HIDDEN_POWER_HOUSE,              4,  4 ;  1
 	map_const LAKE_OF_RAGE_MAGIKARP_HOUSE,                  4,  4 ;  2
-	map_const ROUTE_15_MAHOGANY_GATE,                       5,  4 ;  3
-	map_const ROUTE_15_GATE,                                5,  4 ;  4
-	map_const ROUTE_15,                                    10, 27 ;  5
+	map_const ROUTE_17_MAHOGANY_GATE,                       5,  4 ;  3
+	map_const ROUTE_17_GATE,                                5,  4 ;  4
+	map_const ROUTE_17,                                    10, 27 ;  5
 	map_const LAKE_OF_RAGE,                                20, 18 ;  6
 	endgroup
 
@@ -256,7 +256,7 @@ ENDM
 	endgroup
 
 	newgroup INDIGO
-	map_const ROUTE_21,                                    10,  9 ;  1
+	map_const ROUTE_23,                                    10,  9 ;  1
 	map_const INDIGO_PLATEAU_POKECENTER_1F,                 9,  7 ;  2
 	map_const WILLS_ROOM,                                   5,  9 ;  3
 	map_const KOGAS_ROOM,                                   5,  9 ;  4
@@ -299,8 +299,8 @@ ENDM
 	endgroup
 
 	newgroup NEW_BARK
-	map_const ROUTE_20,                                    10, 54 ;  1
-	map_const ROUTE_19,                                    40,  9 ;  2
+	map_const ROUTE_22,                                    10, 54 ;  1
+	map_const ROUTE_21,                                    40,  9 ;  2
 	map_const ROUTE_1,                                     30,  9 ;  3
 	map_const NEW_BARK_TOWN,                               10,  9 ;  4
 	map_const ELMS_LAB,                                     5,  6 ;  5
@@ -308,10 +308,10 @@ ENDM
 	map_const PLAYERS_HOUSE_2F,                             4,  3 ;  7
 	map_const PLAYERS_NEIGHBORS_HOUSE,                      4,  4 ;  8
 	map_const ELMS_HOUSE,                                   4,  4 ;  9
-	map_const ROUTE_20_HEAL_HOUSE,                          4,  4 ; 10
+	map_const ROUTE_22_HEAL_HOUSE,                          4,  4 ; 10
 	map_const DAY_OF_WEEK_SIBLINGS_HOUSE,                   4,  4 ; 11
-	map_const ROUTE_19_SANDSTORM_HOUSE,                     4,  4 ; 12
-	map_const ROUTE_1_ROUTE_18_GATE,                        5,  4 ; 13
+	map_const ROUTE_21_SANDSTORM_HOUSE,                     4,  4 ; 12
+	map_const ROUTE_1_ROUTE_20_GATE,                        5,  4 ; 13
 	endgroup
 
 	newgroup CHERRYGROVE

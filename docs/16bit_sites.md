@@ -500,7 +500,7 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 - 416 macro: `follower_interaction LANDMARK_WHIRL_ISLANDS, 0, POLIWRATH, 0`
 - 418 macro: `follower_interaction LANDMARK_WHIRL_ISLANDS, 0, POLITOED, 0`
 - 420 macro: `follower_interaction LANDMARK_WHIRL_ISLANDS, 0, LUGIA, 0`
-- 426 macro: `follower_interaction LANDMARK_ROUTE_15, 0, DITTO, 0`
+- 426 macro: `follower_interaction LANDMARK_ROUTE_17, 0, DITTO, 0`
 - 430 macro: `follower_interaction LANDMARK_LAKE_OF_RAGE, 0, MAGIKARP, 0`
 - 432 macro: `follower_interaction LANDMARK_LAKE_OF_RAGE, 0, GYARADOS, 0`
 - 444 macro: `follower_interaction LANDMARK_VICTORY_ROAD, 0, MEGANIUM, 0`
@@ -1161,7 +1161,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `maps/cities/GoldenrodCity/asm/RadioTower4F.asm` | 3 | `setmonval` 1, `pokepic` 1, `cry` 1 |
 | `maps/cities/OlivineCity/asm/OlivineLighthouse6F.asm` | 3 | `setmonval` 1, `pokepic` 1, `cry` 1 |
 | `maps/routes/asm/Route11.asm` | 3 | `setmonval` 1, `pokepic` 1, `cry` 1 |
-| `maps/routes/asm/Route17.asm` | 3 | `wildpokepic` 1, `cry` 1, `loadwildmon` 1 |
+| `maps/routes/asm/Route19.asm` | 3 | `wildpokepic` 1, `cry` 1, `loadwildmon` 1 |
 | `maps/routes/asm/Route6IlexForestGate.asm` | 3 | `setmonval` 1, `pokepic` 1, `cry` 1 |
 | `data/abilities/accuracy_abilities/no_guard_mons.asm` | 2 | `dw` 2 |
 | `data/abilities/speed_abilities/preempt_zen_headbutt_mons.asm` | 2 | `dw` 2 |

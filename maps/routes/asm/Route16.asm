@@ -1,251 +1,191 @@
 Route16_MapEvents:
 	def_warp_events
-	warp_event 56,  7, ICE_PATH_1F, 1
+	warp_event  0,  8, ROUTE_16_ECRUTEAK_GATE, 3
+	warp_event  0,  9, ROUTE_16_ECRUTEAK_GATE, 4
+	warp_event 10,  5, MOUNT_MORTAR_1F_OUTSIDE, 1
+	warp_event 28,  9, MOUNT_MORTAR_1F_OUTSIDE, 2
+	warp_event 46,  7, MOUNT_MORTAR_1F_OUTSIDE, 3
 
 	def_coord_events
+	coord_event 24, 14, SCENE_ROUTE16_SUICUNE, Route16SuicuneScript
 
 	def_bg_events
-	bg_event 53,  7, BGEVENT_JUMPTEXT, Route16Sign1Text
-	bg_event  6, 10, BGEVENT_JUMPTEXT, Route16Sign2Text
-	bg_event 32,  9, BGEVENT_ITEM + ELIXER, EVENT_ROUTE_16_HIDDEN_ELIXER
-	bg_event  9,  5, BGEVENT_JUMPSTD, NO_BERRY_OR_FRUIT_SCRIPT
-	bg_event 53,  4, BGEVENT_JUMPSTD, NO_BERRY_OR_FRUIT_SCRIPT
-	bg_event  8,  4, BGEVENT_JUMPSTD, NO_BERRY_OR_FRUIT_SCRIPT
+	bg_event  4, 10, BGEVENT_JUMPTEXT, Route16Sign1Text
+	bg_event  7,  5, BGEVENT_JUMPTEXT, MtMortarSign1Text
+	bg_event 45,  9, BGEVENT_JUMPTEXT, MtMortarSign2Text
+	bg_event 54,  8, BGEVENT_JUMPTEXT, Route16Sign2Text
+	bg_event 16, 11, BGEVENT_ITEM + MAX_POTION, EVENT_ROUTE_16_HIDDEN_MAX_POTION
+	bg_event 27, 16, BGEVENT_JUMPSTD, NO_BERRY_OR_FRUIT_SCRIPT
+	bg_event 28, 16, BGEVENT_JUMPSTD, NO_BERRY_OR_FRUIT_SCRIPT
+	bg_event 29, 16, BGEVENT_JUMPSTD, NO_BERRY_OR_FRUIT_SCRIPT
 
 	def_object_events
-	object_event 35,  3, SPRITE_FISHER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_GENERICTRAINER, 1, TrainerFisherWilton, -1
-	object_event 19, 13, SPRITE_FISHER, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_GENERICTRAINER, 1, TrainerFisherEdgar, -1
-	object_event 10,  9, SPRITE_YOUNGSTER, SPRITEMOVEDATA_SPINCLOCKWISE, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_GENERICTRAINER, 3, TrainerPsychicPhil, -1
-	object_event 43,  2, SPRITE_SUPER_NERD, SPRITEMOVEDATA_SPINCLOCKWISE, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_GENERICTRAINER, 3, TrainerPokemaniacZach, -1
-	object_event 51,  5, SPRITE_YOUNGSTER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_GENERICTRAINER, 2, TrainerBirdKeeperVance, -1
-	object_event 41, 15, SPRITE_COOLTRAINER_M, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_GENERICTRAINER, 5, TrainerCooltrainermAllen, -1
-	object_event 31, 14, SPRITE_COOLTRAINER_F, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_GENERICTRAINER, 5, TrainerCooltrainerfCybil, -1
-	object_event 30,  8, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, Route16MaxRevive, EVENT_ROUTE_16_MAX_REVIVE
-	object_event 45,  4, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, Route16UltraBall, EVENT_ROUTE_16_ULTRA_BALL
-	object_event 14,  9, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, Route16MaxRepel, EVENT_ROUTE_16_MAX_REPEL
-	object_event  9,  5, SPRITE_BERRY, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_YELLOW, OBJECTTYPE_SCRIPT, 0, Route16BerryTree1, EVENT_ROUTE_16_BERRY_1
-	object_event 53,  4, SPRITE_BERRY, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Route16BerryTree2, EVENT_ROUTE_16_BERRY_2
-	object_event  8,  4, SPRITE_APRICORN, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_WHITE, OBJECTTYPE_SCRIPT, 0, Route16ApricornTree1, EVENT_ROUTE_16_APRICORN_1
-	
+	object_event 40, 10, SPRITE_FISHER, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_GENERICTRAINER, 1, TrainerFisherTully, -1
+	object_event 51,  9, SPRITE_POKEFAN_M, SPRITEMOVEDATA_SPINRANDOM_FAST, 0, 0, -1, -1, PAL_NPC_BROWN, OBJECTTYPE_GENERICTRAINER, 3, TrainerHikerBenjamin, -1
+	object_event 47,  8, SPRITE_SUPER_NERD, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_GENERICTRAINER, 3, TrainerPokemaniacShane, -1
+	object_event  6,  4, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, Route16UltraBall, EVENT_ROUTE_16_ULTRA_BALL
+	object_event 33,  8, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, Route16SuperPotion, EVENT_ROUTE_16_SUPER_POTION
+	object_event 26, 16, SPRITE_SUICUNE, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, ObjectEvent, EVENT_SAW_SUICUNE_ON_ROUTE_16
+	object_event 27, 16, SPRITE_APRICORN, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_PINK, OBJECTTYPE_SCRIPT, 0, Route16ApricornTree1, EVENT_ROUTE_16_APRICORN_1
+	object_event 28, 16, SPRITE_APRICORN, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Route16ApricornTree2, EVENT_ROUTE_16_APRICORN_2
+	object_event 29, 16, SPRITE_APRICORN, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_YELLOW, OBJECTTYPE_SCRIPT, 0, Route16ApricornTree3, EVENT_ROUTE_16_APRICORN_3
+
 	object_const_def
-	const ROUTE16_FISHER1
-	const ROUTE16_FISHER2
-	const ROUTE16_YOUNGSTER1
+	const ROUTE16_FISHER
+	const ROUTE16_POKEFAN_M
 	const ROUTE16_SUPER_NERD
-	const ROUTE16_YOUNGSTER2
-	const ROUTE16_COOLTRAINER_M
-	const ROUTE16_COOLTRAINER_F
 	const ROUTE16_POKE_BALL1
 	const ROUTE16_POKE_BALL2
-	const ROUTE16_POKE_BALL3
-	const ROUTE16_BERRY_TREE1
-	const ROUTE16_BERRY_TREE2
+	const ROUTE16_SUICUNE
 	const ROUTE16_APRICORN_TREE1
+	const ROUTE16_APRICORN_TREE2
+	const ROUTE16_APRICORN_TREE3
 
 Route16_MapScripts:
 	def_scene_scripts
+	scene_script Route16Noop1Scene, SCENE_ROUTE16_NOOP
+	scene_script Route16Noop2Scene, SCENE_ROUTE16_SUICUNE
 
 	def_callbacks
 
-TrainerBirdKeeperVance:
-	generictrainer BIRD_KEEPER, VANCE, EVENT_BEAT_BIRD_KEEPER_VANCE, .SeenText, .BeatenText
+Route16Noop1Scene:
+Route16Noop2Scene:
+	end
+
+Route16SuicuneScript:
+	showemote EMOTE_SHOCK, PLAYER, 15
+	pause 15
+	playsound SFX_WARP_FROM
+	applymovement ROUTE16_SUICUNE, Route16SuicuneMovement
+	disappear ROUTE16_SUICUNE
+	pause 10
+	setscene SCENE_ROUTE16_NOOP
+	clearevent EVENT_SAW_SUICUNE_ON_ROUTE_8
+	setmapscene ROUTE_8, SCENE_ROUTE8_SUICUNE
+	end
+
+Route16SuicuneMovement:
+	set_sliding
+	fast_jump_step UP
+	fast_jump_step UP
+	fast_jump_step UP
+	fast_jump_step RIGHT
+	fast_jump_step RIGHT
+	fast_jump_step RIGHT
+	remove_sliding
+	step_end
+
+TrainerFisherTully:
+	generictrainer FISHER, TULLY, EVENT_BEAT_FISHER_TULLY, .SeenText, .BeatenText
 
 .AfterText
-	text "Articuno, Zapdos"
-	line "and Moltres are"
-	cont "the three legend-"
-	cont "ary bird #mon."
+	text "I want to become"
+	line "the trainer Champ"
+	cont "using the #mon"
+	cont "I caught."
 
-	para "I heard there are"
-	line "other legendary"
-	cont "birds, though."
+	para "That's the best"
+	line "part of fishing!"
 	done
 
 .SeenText
-	text "Do you know about"
-	line "the legendary bird"
-	cont "#mon?"
+	text "Let me demonstrate"
+	line "the power of the"
+	cont "#mon I caught!"
 	done
 
 .BeatenText
-	text "Whew! You're hot"
-	line "stuff."
+	text "What? That's not"
+	line "right."
 	done
 
-TrainerPsychicPhil:
-	generictrainer PSYCHIC_T, PHIL, EVENT_BEAT_PSYCHIC_PHIL, .SeenText, .BeatenText
+TrainerPokemaniacShane:
+	generictrainer POKEMANIAC, SHANE, EVENT_BEAT_POKEMANIAC_SHANE, .SeenText, .BeatenText
 
 .AfterText
-	text "It's important to"
-	line "have conviction"
-	cont "on your side."
+	text "You're working on"
+	line "a #dex?"
+
+	para "Wow, you must know"
+	line "some pretty rare"
+	cont "#mon!"
+
+	para "May I please see"
+	line "it. Please?"
 	done
 
 .SeenText
-	text "I'm gonna win,"
-	line "for sure!"
+	text "Hey!"
+
+	para "This is my secret"
+	line "place! Get lost,"
+	cont "you outsider!"
 	done
 
 .BeatenText
-	text "Arrgh… That's a"
-	line "shocking loss…"
+	text "I should have used"
+	line "my Moon Stone…"
 	done
 
-TrainerFisherWilton:
-	generictrainer FISHER, WILTON, EVENT_BEAT_FISHER_WILTON, .SeenText, .BeatenText
+TrainerHikerBenjamin:
+	generictrainer HIKER, BENJAMIN, EVENT_BEAT_HIKER_BENJAMIN, .SeenText, .BeatenText
 
 .AfterText
-	text "That #mon that"
-	line "got away…"
-	cont "It was huge."
-
-	para "I swear it must've"
-	line "been 16 feet long!"
+	text "Losing feels in-"
+	line "significant if you"
+	cont "look up at the big"
+	cont "sky!"
 	done
 
 .SeenText
-	text "Aack! You made me"
-	line "lose a #mon!"
-	cont "What are you going"
-	cont "to do about it?"
+	text "Ah, it's good to"
+	line "be outside!"
+	cont "I feel so free!"
 	done
 
 .BeatenText
-	text "Just forget about"
-	line "it."
-	done
-
-TrainerFisherEdgar:
-	generictrainer FISHER, EDGAR, EVENT_BEAT_FISHER_EDGAR, .SeenText, .BeatenText
-
-.AfterText
-	text "That's a lot of"
-	line "losses on my end!"
-
-	para "But I don't mind"
-	line "battling again."
-	done
-
-.SeenText
-	text "I fish until I"
-	line "can't anymore."
-
-	para "I also battle"
-	line "until I drop."
-
-	para "That's my"
-	line "relationship"
-	cont "with my #mon."
-	done
-
-.BeatenText
-	text "Hmmmm… "
-	line "This isn't right."
-	done
-
-TrainerCooltrainerfCybil:
-	generictrainer COOLTRAINERF, CYBIL, EVENT_BEAT_COOLTRAINERF_CYBIL, .SeenText, .BeatenText
-
-.AfterText
-	text "We all get better"
-	line "by experiencing"
-	cont "many battles."
-
-	para "I battled a lot to"
-	line "become what I am"
-	cont "today--an elite."
-	done
-
-.SeenText
-	text "You look strong."
-
-	para "Good trainers seek"
-	line "tough opponents"
-	cont "instinctively."
-	done
-
-.BeatenText
-	text "Nope! This won't"
-	line "do at all."
-	done
-
-TrainerPokemaniacZach:
-	generictrainer POKEMANIAC, ZACH, EVENT_BEAT_POKEMANIAC_ZACH, .SeenText, .BeatenText
-
-.AfterText
-	text "If a #mon has"
-	line "different colors"
-	cont "from usual, it's"
-	cont "more valuable."
-
-	para "What? You mean"
-	line "that's not true?"
-	done
-
-.SeenText
-	text "I'll do anything"
-	line "to get my hands on"
-	cont "rare #mon!"
-	done
-
-.BeatenText
-	text "Oooh, your #mon"
-	line "are so appealing."
-	done
-
-TrainerCooltrainermAllen:
-	generictrainer COOLTRAINERM, ALLEN, EVENT_BEAT_COOLTRAINERM_ALLEN, .SeenText, .BeatenText
-
-.AfterText
-	text "I wonder if"
-	line "Ecruteak Gym's"
-	cont "Morty is still in"
-	cont "training?"
-
-	para "He really hammered"
-	line "me."
-	done
-
-.SeenText
-	text "I can tell you're"
-	line "a good trainer by"
-	cont "looking at you."
-
-	para "I'm good at #-"
-	line "mon, and I can see"
-	cont "that you are too."
-	done
-
-.BeatenText
-	text "Tch! It's a total"
-	line "loss on my part."
+	text "Gahahah!"
 	done
 
 Route16Sign1Text:
 	text "Route 16"
-	line "Ice Path Ahead"
+
+	para "Ecruteak City -"
+	line "Mahogany Town"
+	done
+
+MtMortarSign1Text:
+	text "Mt.Mortar"
+
+	para "Waterfall Cave"
+	line "Inside"
+	done
+
+MtMortarSign2Text:
+	text "Mt.Mortar"
+
+	para "Waterfall Cave"
+	line "Inside"
 	done
 
 Route16Sign2Text:
 	text "Route 16"
 
-	para "Mahogany Town -"
-	line "Blackthorn City"
+	para "Ecruteak City -"
+	line "Mahogany Town"
 	done
 
-Route16MaxRevive:
-	itemball MAX_REVIVE
 Route16UltraBall:
 	itemball ULTRA_BALL
-Route16MaxRepel:
-	itemball MAX_REPEL
+Route16SuperPotion:
+	itemball SUPER_POTION
 
-Route16BerryTree1:
-	setval BURNT_BERRY
-	jumpstd BerryOrFruitScript
-Route16BerryTree2:
-	setval MIRACLEBERRY
-	jumpstd BerryOrFruitScript
 Route16ApricornTree1:
-	setval WHT_APRICORN
+	setval PNK_APRICORN
+	jumpstd BerryOrFruitScript
+Route16ApricornTree2:
+	setval GRN_APRICORN
+	jumpstd BerryOrFruitScript
+Route16ApricornTree3:
+	setval YLW_APRICORN
 	jumpstd BerryOrFruitScript

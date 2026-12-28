@@ -38,21 +38,21 @@
 	const LANDMARK_ROUTE_13          ; 22
 	const LANDMARK_CIANWOOD_CITY     ; 23
 	const LANDMARK_MT_MORTAR         ; 24
-	const LANDMARK_ROUTE_14          ; 25
+	const LANDMARK_ROUTE_16          ; 25
 	const LANDMARK_MAHOGANY_TOWN     ; 26
-	const LANDMARK_ROUTE_15          ; 27
+	const LANDMARK_ROUTE_17          ; 27
 	const LANDMARK_LAKE_OF_RAGE      ; 28
-	const LANDMARK_ROUTE_16          ; 29
+	const LANDMARK_ROUTE_18          ; 29
 	const LANDMARK_ICE_PATH          ; 2a
 	const LANDMARK_BLACKTHORN_CITY   ; 2b
 	const LANDMARK_DRAGONS_DEN       ; 2c
-	const LANDMARK_ROUTE_17          ; 2d
-	const LANDMARK_ROUTE_18          ; 2e
+	const LANDMARK_ROUTE_19          ; 2d
+	const LANDMARK_ROUTE_20          ; 2e
 	const LANDMARK_TOHJO_FALLS       ; 2f
-	const LANDMARK_ROUTE_19          ; 30
-	const LANDMARK_ROUTE_20          ; 31
+	const LANDMARK_ROUTE_21          ; 30
+	const LANDMARK_ROUTE_22          ; 31
 	const LANDMARK_VICTORY_ROAD      ; 32
-	const LANDMARK_ROUTE_21          ; 33
+	const LANDMARK_ROUTE_23          ; 33
 	const LANDMARK_INDIGO_PLATEAU    ; 34
 	const LANDMARK_BATTLE_PLAZA      ; 35
 DEF NUM_LANDMARKS EQU const_value

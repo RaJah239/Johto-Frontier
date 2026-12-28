@@ -35,7 +35,7 @@ def event_numbers():
 
 EVENTS = event_numbers()
 FIRST = EVENTS["EVENT_ILEX_FOREST_TINY_MUSHROOM1"]
-LAST = EVENTS["EVENT_ROUTE_20_APRICORN_2"]
+LAST = EVENTS["EVENT_ROUTE_22_APRICORN_2"]
 
 
 def flags(game, first, last):

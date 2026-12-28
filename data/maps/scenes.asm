@@ -15,7 +15,7 @@ MapScenes::
 	scene_var KARENS_ROOM,                                 wKarensRoomSceneID
 	scene_var LANCES_ROOM,                                 wLancesRoomSceneID
 	scene_var HALL_OF_FAME,                                wHallOfFameSceneID
-	scene_var ROUTE_19,                                    wRoute19SceneID
+	scene_var ROUTE_21,                                    wRoute21SceneID
 	scene_var NEW_BARK_TOWN,                               wNewBarkTownSceneID
 	scene_var ELMS_LAB,                                    wElmsLabSceneID
 	scene_var PLAYERS_HOUSE_1F,                            wPlayersHouse1FSceneID
@@ -28,7 +28,7 @@ MapScenes::
 	scene_var ECRUTEAK_TIN_TOWER_ENTRANCE,                 wEcruteakTinTowerEntranceSceneID
 	scene_var WISE_TRIOS_ROOM,                             wWiseTriosRoomSceneID
 	scene_var ECRUTEAK_GYM,                                wEcruteakGymSceneID
-	scene_var ROUTE_14,                                    wRoute14SceneID
+	scene_var ROUTE_16,                                    wRoute16SceneID
 	scene_var CIANWOOD_CITY,                               wCianwoodCitySceneID
 	scene_var BATTLE_TOWER_1F,                             wBattleTower1FSceneID
 	scene_var BATTLE_TOWER_BATTLE_ROOM,                    wBattleTowerBattleRoomSceneID
@@ -51,7 +51,7 @@ MapScenes::
 	scene_var ROUTE_2,                                     wRoute30SceneID
 	scene_var BATTLE_PLAZA_MAGNET_TRAIN_STATION,           wBattlePlazaMagnetTrainStationSceneID
 	scene_var OAKS_LAB,                                    wOaksLab
-	scene_var ROUTE_21,                                    wRoute21
+	scene_var ROUTE_23,                                    wRoute23
 	scene_var BATTLE_PLAZA,                                wBattlePlaza
 	scene_var VIOLET_GYM,                                  wVioletGym
 	scene_var AZALEA_GYM,                                  wAzaleaGym

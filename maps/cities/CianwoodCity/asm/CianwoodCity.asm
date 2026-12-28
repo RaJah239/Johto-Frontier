@@ -82,8 +82,8 @@ CianwoodCitySuicuneAndEusine:
 	disappear CIANWOODCITY_SUICUNE
 	pause 10
 	setscene SCENE_CIANWOODCITY_NOOP
-	clearevent EVENT_SAW_SUICUNE_ON_ROUTE_14
-	setmapscene ROUTE_14, SCENE_ROUTE14_SUICUNE
+	clearevent EVENT_SAW_SUICUNE_ON_ROUTE_16
+	setmapscene ROUTE_16, SCENE_ROUTE16_SUICUNE
 	end
 
 CianwoodCitySuicuneApproachMovement:

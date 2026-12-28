@@ -1290,7 +1290,7 @@ JohtoGrassWildMons:
 	wildmon 25, CLEFAIRY
 	end_grass_wildmons
 
-	def_grass_wildmons ROUTE_14
+	def_grass_wildmons ROUTE_16
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
 	wildmon 25, GLIGAR
@@ -1318,7 +1318,7 @@ JohtoGrassWildMons:
 	wildmon 5, PERSIAN
 	end_grass_wildmons
 
-	def_grass_wildmons ROUTE_15
+	def_grass_wildmons ROUTE_17
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
 	wildmon 27, AZUMARILL
@@ -1346,7 +1346,7 @@ JohtoGrassWildMons:
 	wildmon 5, WEEPINBELL
 	end_grass_wildmons
 
-	def_grass_wildmons ROUTE_16
+	def_grass_wildmons ROUTE_18
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
 	wildmon 30, VICTREEBEL
@@ -1542,7 +1542,7 @@ JohtoGrassWildMons:
 	wildmon 32, HAXORUS
 	end_grass_wildmons
 
-	def_grass_wildmons ROUTE_17
+	def_grass_wildmons ROUTE_19
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
 	wildmon 33, DONPHAN
@@ -1570,7 +1570,7 @@ JohtoGrassWildMons:
 	wildmon 5, SKARMORY
 	end_grass_wildmons
 
-	def_grass_wildmons ROUTE_18
+	def_grass_wildmons ROUTE_20
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
 	wildmon 5, PHANPY
@@ -1626,7 +1626,7 @@ JohtoGrassWildMons:
 	wildmon 34, CROBAT
 	end_grass_wildmons
 
-	def_grass_wildmons ROUTE_19
+	def_grass_wildmons ROUTE_21
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
 	wildmon 34, YANMEGA
@@ -1654,7 +1654,7 @@ JohtoGrassWildMons:
 	wildmon 34, CHANSEY
 	end_grass_wildmons
 
-	def_grass_wildmons ROUTE_20
+	def_grass_wildmons ROUTE_22
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn
 	wildmon 34, ELECTABUZZ

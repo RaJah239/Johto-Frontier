@@ -45,7 +45,7 @@ EventWildMons::
 	specialencounter CELEBI, 	EVENT_CELEBI_FATEFUL_ENCOUNTER,         ILEX_FOREST, CelebiEvent_Str ; will not normally be seen by player w/o Dex Splash Page, may need new EVENT constant
 	specialencounter LUGIA, 	EVENT_WHIRL_ISLAND_LUGIA_CHAMBER_LUGIA, WHIRL_ISLAND_LUGIA_CHAMBER, LugiaEvent_Str ; will not normally be seen by player w/o Dex Splash Page, may need new EVENT constant
 	specialencounter HO_OH, 	EVENT_TIN_TOWER_ROOF_HO_OH,             TIN_TOWER_ROOF, HoOhEvent_Str ; will not normally be seen by player w/o Dex Splash Page, may need new EVENT constant
-	; specialencounter ARTICUNO,EVENT_CAUGHT_ARTICUNO,                  ROUTE_20, ArticunoEvent_Str ; will not normally be seen by player w/o Dex Splash Page, may need new EVENT constant
+	; specialencounter ARTICUNO,EVENT_CAUGHT_ARTICUNO,                  ROUTE_22, ArticunoEvent_Str ; will not normally be seen by player w/o Dex Splash Page, may need new EVENT constant
 	; specialencounter ZAPDOS, 	EVENT_CAUGHT_ZAPDOS,                    ROUTE_10_NORTH, ZapdosEvent_Str ; will not normally be seen by player w/o Dex Splash Page, may need new EVENT constant
 	; specialencounter MOLTRES, 	EVENT_CAUGHT_MOLTRES,               VICTORY_ROAD, MoltresEvent_Str ; will not normally be seen by player w/o Dex Splash Page, may need new EVENT constant
 	; specialencounter MEWTWO, 	EVENT_CERULEAN_CAVE_B1F_MEWTWO,         SILVER_CAVE_ROOM_3, MewtwoEvent_Str ; will not normally be seen by player w/o Dex Splash Page, may need new EVENT constant

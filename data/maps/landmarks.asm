@@ -44,21 +44,21 @@ Landmarks:
 	landmark  20, 100, Route13Name
 	landmark  12, 100, CianwoodCityName
 	landmark  76,  44, MtMortarName
-	landmark  84,  44, Route14Name
+	landmark  84,  44, Route16Name
 	landmark 100,  44, MahoganyTownName
-	landmark 100,  36, Route15Name
+	landmark 100,  36, Route17Name
 	landmark 100,  28, LakeOfRageName
-	landmark 112,  44, Route16Name
+	landmark 112,  44, Route18Name
 	landmark 124,  36, IcePathName
 	landmark 124,  44, BlackthornCityName
 	landmark 124,  40, DragonsDenName
-	landmark 124,  64, Route17Name
-	landmark 116,  88, Route18Name
+	landmark 124,  64, Route19Name
+	landmark 116,  88, Route20Name
 	landmark 140, 100, TohjoFallsName
-	landmark 148, 100, Route19Name
-	landmark 148,  84, Route20Name
+	landmark 148, 100, Route21Name
+	landmark 148,  84, Route22Name
 	landmark 148,  52, VictoryRoadName
-	landmark 148,  44, Route21Name
+	landmark 148,  44, Route23Name
 	landmark 148,  36, IndigoPlateauName	
 	landmark 160, 160, BattlePlazaName
 	assert_table_length NUM_LANDMARKS
@@ -89,9 +89,9 @@ DragonsDenName:      db "Dragon's<BSP>Den@"
 IcePathName:         db "Ice Path@"
 IndigoPlateauName:   db "Indigo<BSP>Plateau@"
 VictoryRoadName:     db "Victory<BSP>Road@"
+Route23Name:         db "Route 23@"
+Route22Name:         db "Route 22@"
 Route21Name:         db "Route 21@"
-Route20Name:         db "Route 20@"
-Route19Name:         db "Route 19@"
 Route1Name:          db "Route 1@"
 Route2Name:          db "Route 2@"
 Route3Name:          db "Route 3@"
@@ -105,11 +105,11 @@ Route10Name:         db "Route 10@"
 Route11Name:         db "Route 11@"
 Route12Name:         db "Route 12@"
 Route13Name:         db "Route 13@"
-Route14Name:         db "Route 14@"
-Route15Name:         db "Route 15@"
 Route16Name:         db "Route 16@"
 Route17Name:         db "Route 17@"
 Route18Name:         db "Route 18@"
+Route19Name:         db "Route 19@"
+Route20Name:         db "Route 20@"
 DarkCaveName:        db "Dark Cave@"
 IlexForestName:      db "Ilex<BSP>Forest@"
 BurnedTowerName:     db "Burned<BSP>Tower@"

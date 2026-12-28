@@ -72,10 +72,10 @@ EVENTS = {
     "COOLDOWN_OTIS": (
         ["maps/areas/LakeOfRage/asm/LakeOfRage.asm", "maps/routes/asm/Route4.asm",
          "maps/routes/asm/Route7.asm", "maps/routes/asm/Route13.asm",
-         "maps/routes/asm/Route17.asm"],
+         "maps/routes/asm/Route19.asm"],
         ["maps/areas/LakeOfRage/asm/LakeOfRage.asm", "maps/routes/asm/Route4.asm",
          "maps/routes/asm/Route7.asm", "maps/routes/asm/Route13.asm",
-         "maps/routes/asm/Route17.asm"],
+         "maps/routes/asm/Route19.asm"],
         ["ENGINE_MET_OTIS_TODAY"]),
     "COOLDOWN_SWARM": (
         ["engine/overworld/wildmons.asm",

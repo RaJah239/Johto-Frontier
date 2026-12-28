@@ -1,9 +1,9 @@
-Route15Gate_MapEvents:
+Route17Gate_MapEvents:
 	def_warp_events
-	warp_event  4,  0, ROUTE_15, 4
-	warp_event  5,  0, ROUTE_15, 5
-	warp_event  4,  7, ROUTE_15, 3
-	warp_event  5,  7, ROUTE_15, 3
+	warp_event  4,  0, ROUTE_17, 4
+	warp_event  5,  0, ROUTE_17, 5
+	warp_event  4,  7, ROUTE_17, 3
+	warp_event  5,  7, ROUTE_17, 3
 
 	def_coord_events
 
@@ -13,9 +13,9 @@ Route15Gate_MapEvents:
 	object_event  0,  4, SPRITE_OFFICER, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, OfficerScript, -1
 
 	object_const_def
-	const ROUTE15GATE_OFFICER
+	const ROUTE17GATE_OFFICER
 
-Route15Gate_MapScripts:
+Route17Gate_MapScripts:
 	def_scene_scripts
 
 	def_callbacks

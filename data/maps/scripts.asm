@@ -129,10 +129,10 @@ INCLUDE "maps/cities/NewBarkTown/asm/PlayersHouse1F.asm"
 INCLUDE "maps/cities/NewBarkTown/asm/PlayersHouse2F.asm"
 INCLUDE "maps/cities/NewBarkTown/asm/PlayersNeighborsHouse.asm"
 INCLUDE "maps/cities/NewBarkTown/asm/ElmsHouse.asm"
-INCLUDE "maps/routes/asm/Route20HealHouse.asm"
+INCLUDE "maps/routes/asm/Route22HealHouse.asm"
 INCLUDE "maps/cities/NewBarkTown/asm/DayOfWeekSiblingsHouse.asm"
-INCLUDE "maps/routes/asm/Route19SandstormHouse.asm"
-INCLUDE "maps/routes/asm/Route1Route18Gate.asm"
+INCLUDE "maps/routes/asm/Route21SandstormHouse.asm"
+INCLUDE "maps/routes/asm/Route1Route20Gate.asm"
 
 
 SECTION "Map Scripts 10", ROMX
@@ -298,11 +298,11 @@ INCLUDE "maps/cities/MahoganyTown/asm/MahoganyRedGyaradosSpeechHouse.asm"
 INCLUDE "maps/cities/MahoganyTown/asm/MahoganyTradeBackKidHouse.asm"
 INCLUDE "maps/cities/MahoganyTown/asm/MahoganyGym.asm"
 INCLUDE "maps/cities/MahoganyTown/asm/MahoganyPokecenter1F.asm"
-INCLUDE "maps/routes/asm/Route14EcruteakGate.asm"
+INCLUDE "maps/routes/asm/Route16EcruteakGate.asm"
 INCLUDE "maps/areas/LakeOfRage/asm/LakeOfRageHiddenPowerHouse.asm"
 INCLUDE "maps/areas/LakeOfRage/asm/LakeOfRageMagikarpHouse.asm"
-INCLUDE "maps/routes/asm/Route15MahoganyGate.asm"
-INCLUDE "maps/routes/asm/Route15Gate.asm"
+INCLUDE "maps/routes/asm/Route17MahoganyGate.asm"
+INCLUDE "maps/routes/asm/Route17Gate.asm"
 INCLUDE "maps/areas/BattlePlaza/asm/OaksLab.asm"
 
 
@@ -310,15 +310,15 @@ SECTION "Map Scripts 20", ROMX
 
 INCLUDE "maps/cities/CherrygroveCity/asm/CherrygroveCity.asm"
 INCLUDE "maps/routes/asm/Route7.asm"
-INCLUDE "maps/routes/asm/Route15.asm"
-INCLUDE "maps/routes/asm/Route16.asm"
 INCLUDE "maps/routes/asm/Route17.asm"
+INCLUDE "maps/routes/asm/Route18.asm"
+INCLUDE "maps/routes/asm/Route19.asm"
 
 
 SECTION "Map Scripts 21", ROMX
 
 INCLUDE "maps/cities/CianwoodCity/asm/CianwoodCity.asm"
-INCLUDE "maps/routes/asm/Route19.asm"
+INCLUDE "maps/routes/asm/Route21.asm"
 INCLUDE "maps/routes/asm/Route1.asm"
 INCLUDE "maps/routes/asm/Route2.asm"
 INCLUDE "maps/routes/asm/Route10.asm"
@@ -328,7 +328,7 @@ SECTION "Map Scripts 22", ROMX
 
 INCLUDE "maps/cities/EcruteakCity/asm/EcruteakCity.asm"
 INCLUDE "maps/cities/BlackthornCity/asm/BlackthornCity.asm"
-INCLUDE "maps/routes/asm/Route20.asm"
+INCLUDE "maps/routes/asm/Route22.asm"
 INCLUDE "maps/areas/BattlePlaza/asm/BattlePlazaMagnetTrainStation.asm"
 INCLUDE "maps/routes/asm/Route3.asm"
 INCLUDE "maps/routes/asm/Route11.asm"
@@ -342,14 +342,14 @@ INCLUDE "maps/cities/NewBarkTown/asm/NewBarkTown.asm"
 INCLUDE "maps/cities/VioletCity/asm/VioletCity.asm"
 INCLUDE "maps/cities/OlivineCity/asm/OlivineCity.asm"
 INCLUDE "maps/routes/asm/Route9.asm"
-INCLUDE "maps/routes/asm/Route14.asm"
-INCLUDE "maps/routes/asm/Route18.asm"
+INCLUDE "maps/routes/asm/Route16.asm"
+INCLUDE "maps/routes/asm/Route20.asm"
 
 
 SECTION "Map Scripts 24", ROMX
 
 INCLUDE "maps/routes/asm/Route5.asm"
-INCLUDE "maps/routes/asm/Route21.asm"
+INCLUDE "maps/routes/asm/Route23.asm"
 INCLUDE "maps/areas/SilverCave/asm/SilverCavePokecenter1F.asm"
 INCLUDE "maps/routes/asm/Route11_SilverCaveGate.asm"
 INCLUDE "maps/areas/PokemonLeague/asm/NurseJoyTrainingAcademy.asm"

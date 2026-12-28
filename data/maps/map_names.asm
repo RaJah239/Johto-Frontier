@@ -83,9 +83,9 @@ Mahogany_Map_Names: ; newgroup MAHOGANY
 	dw Mahogany_Map_Name1 ; map_const MAHOGANY_RED_GYARADOS_SPEECH_HOUSE
 	dw Mahogany_Map_Name2 ; map_const MAHOGANY_GYM
 	dw Mahogany_Map_Name3 ; map_const MAHOGANY_POKECENTER_1F
-	dw Mahogany_Map_Name4 ; map_const ROUTE_14_ECRUTEAK_GATE
-	dw Mahogany_Map_Name5 ; map_const ROUTE_14
-	dw Mahogany_Map_Name6 ; map_const ROUTE_16
+	dw Mahogany_Map_Name4 ; map_const ROUTE_16_ECRUTEAK_GATE
+	dw Mahogany_Map_Name5 ; map_const ROUTE_16
+	dw Mahogany_Map_Name6 ; map_const ROUTE_18
 	dw Mahogany_Map_Name7 ; map_const MAHOGANY_TOWN
 	dw Mahogany_Map_Name8 ; map_const MAHOGANY_TRADE_BACK_KID_HOUSE
 	assert_table_length NUM_MAHOGANY_MAPS
@@ -93,9 +93,9 @@ Mahogany_Map_Names: ; newgroup MAHOGANY
 Mahogany_Map_Name1: db "Mahogany House@"
 Mahogany_Map_Name2: db "Mahogany Gym@"
 Mahogany_Map_Name3: db "Mahogany Center@"
-Mahogany_Map_Name4: db "Route 14 Gate@"
-Mahogany_Map_Name5: db "Route 14@"
-Mahogany_Map_Name6: db "Route 16@"
+Mahogany_Map_Name4: db "Route 16 Gate@"
+Mahogany_Map_Name5: db "Route 16@"
+Mahogany_Map_Name6: db "Route 18@"
 Mahogany_Map_Name7: db "Mahogany Town@"
 Mahogany_Map_Name8: db "Trade Back House@"
 
@@ -310,8 +310,8 @@ Blackthorn_Map_Names: ; newgroup BLACKTHORN
 	dw Blackthorn_Map_Name5  ; map_const BLACKTHORN_MART
 	dw Blackthorn_Map_Name6  ; map_const BLACKTHORN_POKECENTER_1F
 	dw Blackthorn_Map_Name7  ; map_const TUTOR_HOUSE
-	dw Blackthorn_Map_Name8  ; map_const ROUTE_17
-	dw Blackthorn_Map_Name9  ; map_const ROUTE_18
+	dw Blackthorn_Map_Name8  ; map_const ROUTE_19
+	dw Blackthorn_Map_Name9  ; map_const ROUTE_20
 	dw Blackthorn_Map_Name10 ; map_const BLACKTHORN_CITY
 	assert_table_length NUM_BLACKTHORN_MAPS
 
@@ -322,8 +322,8 @@ Blackthorn_Map_Name4:  db "Emy's House@"
 Blackthorn_Map_Name5:  db "Blackthorn <POKE>mart@"
 Blackthorn_Map_Name6:  db "Blackthorn Center@"
 Blackthorn_Map_Name7:  db "Tutor House@"
-Blackthorn_Map_Name8:  db "Route 17@"
-Blackthorn_Map_Name9:  db "Route 18@"
+Blackthorn_Map_Name8:  db "Route 19@"
+Blackthorn_Map_Name9:  db "Route 20@"
 Blackthorn_Map_Name10: db "Blackthorn City@"
 
 Azalea_Map_Names: ; newgroup AZALEA
@@ -349,17 +349,17 @@ Lake_of_Rage_Map_Names: ; newgroup LAKE_OF_RAGE
 	table_width 2, Lake_of_Rage_Map_Names
 	dw Lake_of_Rage_Map_Name1 ; map_const LAKE_OF_RAGE_HIDDEN_POWER_HOUSE
 	dw Lake_of_Rage_Map_Name2 ; map_const LAKE_OF_RAGE_MAGIKARP_HOUSE
-	dw Lake_of_Rage_Map_Name3 ; map_const ROUTE_15_MAHOGANY_GATE
-	dw Lake_of_Rage_Map_Name4 ; map_const ROUTE_15_GATE
-	dw Lake_of_Rage_Map_Name5 ; map_const ROUTE_15
+	dw Lake_of_Rage_Map_Name3 ; map_const ROUTE_17_MAHOGANY_GATE
+	dw Lake_of_Rage_Map_Name4 ; map_const ROUTE_17_GATE
+	dw Lake_of_Rage_Map_Name5 ; map_const ROUTE_17
 	dw Lake_of_Rage_Map_Name6 ; map_const LAKE_OF_RAGE
 	assert_table_length NUM_LAKE_OF_RAGE_MAPS
 
 Lake_of_Rage_Map_Name1: db "Hidden Power House@"
 Lake_of_Rage_Map_Name2: db "Magikarp House@"
-Lake_of_Rage_Map_Name3: db "Route 15, Gate S.@"
-Lake_of_Rage_Map_Name4: db "Route 15, Gate N.@"
-Lake_of_Rage_Map_Name5: db "Route 15@"
+Lake_of_Rage_Map_Name3: db "Route 17, Gate S.@"
+Lake_of_Rage_Map_Name4: db "Route 17, Gate N.@"
+Lake_of_Rage_Map_Name5: db "Route 17@"
 Lake_of_Rage_Map_Name6: db "Lake Of Rage@"
 
 Violet_Map_Names: ; newgroup VIOLET
@@ -481,7 +481,7 @@ Fast_Ship_Map_Name5: db "Tin Tower Roof@"                                       
 
 Indigo_Map_Names: ; newgroup INDIGO
 	table_width 2, Indigo_Map_Names
-	dw Indigo_Map_Name1  ; map_const ROUTE_21
+	dw Indigo_Map_Name1  ; map_const ROUTE_23
 	dw Indigo_Map_Name2  ; map_const INDIGO_PLATEAU_POKECENTER_1F
 	dw Indigo_Map_Name3  ; map_const WILLS_ROOM
 	dw Indigo_Map_Name4  ; map_const KOGAS_ROOM
@@ -493,7 +493,7 @@ Indigo_Map_Names: ; newgroup INDIGO
 	dw Indigo_Map_Name10 ; map_const VICTORY_ROAD_GATE
 	assert_table_length NUM_INDIGO_MAPS
 
-Indigo_Map_Name1:  db "Route 21@"
+Indigo_Map_Name1:  db "Route 23@"
 Indigo_Map_Name2:  db "Indigo Plateau@"
 Indigo_Map_Name3:  db "E4 Will's Room@"
 Indigo_Map_Name4:  db "E4 Koga's Room@"
@@ -567,8 +567,8 @@ Cianwood_Map_Name15: db "Power Plant@"
 
 New_Bark_Map_Names: ; newgroup NEW_BARK
 	table_width 2, New_Bark_Map_Names
-	dw New_Bark_Map_Name1  ; map_const ROUTE_20
-	dw New_Bark_Map_Name2  ; map_const ROUTE_19
+	dw New_Bark_Map_Name1  ; map_const ROUTE_22
+	dw New_Bark_Map_Name2  ; map_const ROUTE_21
 	dw New_Bark_Map_Name3  ; map_const ROUTE_1
 	dw New_Bark_Map_Name4  ; map_const NEW_BARK_TOWN
 	dw New_Bark_Map_Name5  ; map_const ELMS_LAB
@@ -576,14 +576,14 @@ New_Bark_Map_Names: ; newgroup NEW_BARK
 	dw New_Bark_Map_Name7  ; map_const PLAYERS_HOUSE_2F
 	dw New_Bark_Map_Name8  ; map_const PLAYERS_NEIGHBORS_HOUSE
 	dw New_Bark_Map_Name9  ; map_const ELMS_HOUSE
-	dw New_Bark_Map_Name10 ; map_const ROUTE_20_HEAL_HOUSE
+	dw New_Bark_Map_Name10 ; map_const ROUTE_22_HEAL_HOUSE
 	dw New_Bark_Map_Name11 ; map_const DAY_OF_WEEK_SIBLINGS_HOUSE
-	dw New_Bark_Map_Name12 ; map_const ROUTE_19_SANDSTORM_HOUSE
-	dw New_Bark_Map_Name13 ; map_const ROUTE_1_ROUTE_18_GATE
+	dw New_Bark_Map_Name12 ; map_const ROUTE_21_SANDSTORM_HOUSE
+	dw New_Bark_Map_Name13 ; map_const ROUTE_1_ROUTE_20_GATE
 	assert_table_length NUM_NEW_BARK_MAPS
 
-New_Bark_Map_Name1:  db "Route 20@"
-New_Bark_Map_Name2:  db "Route 19@"
+New_Bark_Map_Name1:  db "Route 22@"
+New_Bark_Map_Name2:  db "Route 21@"
 New_Bark_Map_Name3:  db "Route 1@"
 New_Bark_Map_Name4:  db "New Bark Town@"
 New_Bark_Map_Name5:  db "Elm's Lab@"
@@ -591,9 +591,9 @@ New_Bark_Map_Name6:  db "player's House 1F@"
 New_Bark_Map_Name7:  db "Player's House 2F@"
 New_Bark_Map_Name8:  db "Neighbor's House@"
 New_Bark_Map_Name9:  db "Elm's House@"
-New_Bark_Map_Name10: db "Route 20 House@"
+New_Bark_Map_Name10: db "Route 22 House@"
 New_Bark_Map_Name11: db "Day Siblings House@"
-New_Bark_Map_Name12: db "Route 19 House@"
+New_Bark_Map_Name12: db "Route 21 House@"
 New_Bark_Map_Name13: db "Route 1 Gate@"
 
 Cherrygrove_Map_Names: ; newgroup CHERRYGROVE

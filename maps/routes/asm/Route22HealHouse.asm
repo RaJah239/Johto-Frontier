@@ -1,7 +1,7 @@
-Route20HealHouse_MapEvents:
+Route22HealHouse_MapEvents:
 	def_warp_events
-	warp_event  2,  7, ROUTE_20, 1
-	warp_event  3,  7, ROUTE_20, 1
+	warp_event  2,  7, ROUTE_22, 1
+	warp_event  3,  7, ROUTE_22, 1
 
 	def_coord_events
 
@@ -11,18 +11,18 @@ Route20HealHouse_MapEvents:
 
 	def_object_events
 	porygonpc_event 6, 5, PAL_NPC_RED
-	object_event  2,  4, SPRITE_TEACHER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Route20HealHouseTeacherScript, -1
+	object_event  2,  4, SPRITE_TEACHER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Route22HealHouseTeacherScript, -1
 
 	object_const_def
-	const ROUTE20HEALHOUSE_PORYGON_PC
-	const ROUTE20HEALHOUSE_TEACHER
+	const ROUTE22HEALHOUSE_PORYGON_PC
+	const ROUTE22HEALHOUSE_TEACHER
 
-Route20HealHouse_MapScripts:
+Route22HealHouse_MapScripts:
 	def_scene_scripts
 
 	def_callbacks
 
-Route20HealHouseTeacherScript:
+Route22HealHouseTeacherScript:
 	showthistextfaceplayer
 		text "Your #mon look"
 		line "a little tired."

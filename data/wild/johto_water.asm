@@ -226,14 +226,14 @@ JohtoWaterWildMons:
 	wildmon 30, TENTACRUEL
 	end_water_wildmons
 
-	def_water_wildmons ROUTE_14
+	def_water_wildmons ROUTE_16
 	db 4 percent ; encounter rate
 	wildmon 30, LANTURN
 	wildmon 30, LANTURN
 	wildmon 30, QUAGSIRE
 	end_water_wildmons
 
-	def_water_wildmons ROUTE_15
+	def_water_wildmons ROUTE_17
 	db 4 percent ; encounter rate
 	wildmon 20, AZUMARILL
 	wildmon 30, AZUMARILL
@@ -247,14 +247,14 @@ JohtoWaterWildMons:
 	wildmon 30, MAGIKARP
 	end_water_wildmons
 
-	def_water_wildmons ROUTE_16
+	def_water_wildmons ROUTE_18
 	db 4 percent ; encounter rate
 	wildmon 20, VICTREEBEL
 	wildmon 30, VICTREEBEL
 	wildmon 30, VICTREEBEL
 	end_water_wildmons
 
-	def_water_wildmons ROUTE_17
+	def_water_wildmons ROUTE_19
 	db 4 percent ; encounter rate
 	wildmon 30, GYARADOS
 	wildmon 30, GYARADOS
@@ -282,14 +282,14 @@ JohtoWaterWildMons:
 	wildmon 30, LANTURN
 	end_water_wildmons
 
-	def_water_wildmons ROUTE_19
+	def_water_wildmons ROUTE_21
 	db 4 percent ; encounter rate
 	wildmon 30, SEADRA
 	wildmon 30, SEADRA
 	wildmon 30, QUAGSIRE
 	end_water_wildmons
 
-	def_water_wildmons ROUTE_20
+	def_water_wildmons ROUTE_22
 	db 4 percent ; encounter rate
 	wildmon 20, TENTACOOL
 	wildmon 30, TENTACRUEL
