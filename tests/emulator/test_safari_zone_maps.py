@@ -120,6 +120,13 @@ def test_layout_fits_its_size_and_tileset(map_name):
     assert len(collisions(tileset)) <= 137
 
 
+@pytest.mark.parametrize("map_name", NEW_MAPS)
+def test_layout_never_uses_block_0(map_name):
+    # GetCoordTileCollision reads block $00 as no tile ($ff): the player could
+    # not step onto it or off it
+    assert 0 not in layout(map_name)
+
+
 def test_cave_tilesets_share_one_metatile_list():
     # cave and dark_cave share cave_attributes.bin, so their lists must stay in step
     assert (ROOT / "data/tilesets/cave_metatiles.bin").read_bytes() == \
