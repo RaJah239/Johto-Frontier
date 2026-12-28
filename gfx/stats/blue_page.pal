@@ -1,0 +1,20 @@
+; lower window
+	RGB 17, 31, 31
+	RGB 31, 31, 31
+	RGB 31, 31, 31
+	RGB 00, 00, 00
+; side window
+	RGB 29, 31, 31
+	RGB 17, 31, 31
+	RGB 31, 31, 31
+	RGB 00, 00, 00
+; nature up
+	RGB 29, 31, 31
+	RGB 17, 31, 31
+	RGB 31, 31, 31
+	RGB 23, 07, 03 ; raised stat
+; nature down
+	RGB 29, 31, 31
+	RGB 17, 31, 31
+	RGB 31, 31, 31
+	RGB 03, 15, 29 ; lowered stat

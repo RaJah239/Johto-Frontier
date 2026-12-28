@@ -1,0 +1,41 @@
+; color 3 of palettes 0-5 is replaced by the type icon colors
+; pink page square
+	RGB 31, 31, 31
+	RGB 31, 15, 31
+	RGB 00, 00, 00
+	RGB 00, 00, 00
+; blue page square
+	RGB 31, 31, 31
+	RGB 17, 31, 31
+	RGB 00, 00, 00
+	RGB 00, 00, 00
+; green page square
+	RGB 31, 31, 31
+	RGB 17, 31, 00
+	RGB 00, 00, 00
+	RGB 00, 00, 00
+; orange page square
+	RGB 31, 31, 31
+	RGB 30, 22, 12
+	RGB 00, 00, 00
+	RGB 00, 00, 00
+; green info button
+	RGB 31, 31, 31
+	RGB 16, 24, 10
+	RGB 31, 31, 31
+	RGB 00, 00, 00
+; purple page square
+	RGB 31, 31, 31
+	RGB 20, 14, 31
+	RGB 00, 00, 00
+	RGB 00, 00, 00
+; arrow dark
+	RGB 31, 31, 31
+	RGB 31, 31, 31
+	RGB 31, 10, 06
+	RGB 00, 00, 00
+; arrow light
+	RGB 31, 31, 31
+	RGB 31, 31, 31
+	RGB 31, 20, 20
+	RGB 00, 00, 00

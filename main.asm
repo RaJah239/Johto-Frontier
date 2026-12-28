@@ -857,6 +857,7 @@ INCLUDE "engine/pokemon/caught_ball.asm"
 
 SECTION "Summary Screen", ROMX
 INCLUDE "engine/pokemon/summary_lcd.asm"
+INCLUDE "engine/pokemon/summary_screen.asm"
 
 
 if DEF(_DEBUG)

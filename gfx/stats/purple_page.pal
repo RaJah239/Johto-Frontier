@@ -1,0 +1,10 @@
+; lower window
+	RGB 24, 21, 31
+	RGB 31, 31, 31
+	RGB 31, 31, 31
+	RGB 00, 00, 00
+; side window
+	RGB 30, 29, 31
+	RGB 24, 21, 31
+	RGB 31, 31, 31
+	RGB 00, 00, 00

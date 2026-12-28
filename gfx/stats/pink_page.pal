@@ -1,0 +1,15 @@
+; lower window
+	RGB 31, 19, 31
+	RGB 31, 25, 02 ; hp/exp label
+	RGB 04, 17, 31 ; exp bar
+	RGB 00, 00, 00
+; side window
+	RGB 31, 29, 31
+	RGB 31, 19, 31
+	RGB 31, 31, 31
+	RGB 00, 00, 00
+; shiny/pokerus
+	RGB 31, 29, 31
+	RGB 31, 25, 02 ; shiny
+	RGB 29, 07, 22 ; pokerus
+	RGB 00, 00, 00
