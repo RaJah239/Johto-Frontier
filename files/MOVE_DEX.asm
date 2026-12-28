@@ -337,6 +337,7 @@
 | Psychic  | Calm Mind    | Other    |  ---  | ---  | 20 | Raises user's Sp. Atk and Sp. Def by 1 stage                         |
 | Psychic  | Confusion    | Special  |   50  | 100% | 20 | 10% chance to confuse the target                                     |
 | Psychic  | Dream Eater  | Special  |  110  | 100% | 15 | Priority: User recovers 50% of damage dealt; target must be asleep   |
+| Psychic  | Extrasensory | Special  |   80  | 100% | 20 | 10% chance to make the target flinch                                 |
 | Psychic  | Hypnosis     | Other    |  ---  |  70% | 20 | Puts the target to sleep                                             |
 | Psychic  | Kinesis      | Other    |  ---  |  80% | 15 | Lowers target's Accuracy by 1 stage                                  |
 | Psychic  | Light Screen | Other    |  ---  | ---  | 30 | Reduces special damage for 5 turns                                   |

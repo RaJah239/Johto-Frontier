@@ -80,6 +80,7 @@ MoveNames::
 	li "Encore"
 	li "Energy Ball"
 	li "Explosion"
+	li "Extrasensory"
 	li "ExtremeSpeed"
 	li "Facade"
 	li "Fairy Flash"

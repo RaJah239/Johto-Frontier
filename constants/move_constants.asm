@@ -86,6 +86,7 @@
 	const ENCORE
 	const ENERGY_BALL
 	const EXPLOSION
+	const EXTRASENSORY
 	const EXTREMESPEED
 	const FACADE
 	const FAIRY_FLASH

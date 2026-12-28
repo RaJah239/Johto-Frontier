@@ -82,6 +82,7 @@ BattleAnimations::
 	dba BattleAnim_Encore
 	dba BattleAnim_EnergyBall
 	dba BattleAnim_Explosion
+	dba BattleAnim_Extrasensory
 	dba BattleAnim_Extremespeed
 	dba BattleAnim_Facade
 	dba BattleAnim_FairyFlash

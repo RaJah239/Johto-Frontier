@@ -84,6 +84,7 @@ MoveDescriptions::
 	dw EncoreDescription
 	dw EnergyBallDescription
 	dw ExplosionDescription
+	dw ExtrasensoryDescription
 	dw ExtremespeedDescription
 	dw FacadeDescription
 	dw FairyFlashDescription
@@ -1214,3 +1215,7 @@ DiveDescription:
 PowerWhipDescription:
 	db   "Whips the foe with"
 	line "vines or tendrils."
+
+ExtrasensoryDescription:
+	db   "A peculiar power"
+	line "that may flinch."

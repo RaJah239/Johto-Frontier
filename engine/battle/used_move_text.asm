@@ -94,6 +94,7 @@ MoveTable: ; every move, alphabetically by name
 	dw ENCORE        ; Encore
 	dw ENERGY_BALL   ; Energy Ball
 	dw EXPLOSION     ; Explosion
+	dw EXTRASENSORY  ; Extrasensory
 	dw EXTREMESPEED  ; ExtremeSpeed
 	dw FACADE        ; Facade
 	dw FAIRY_FLASH   ; Fairy Flash
