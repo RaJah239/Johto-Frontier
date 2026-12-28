@@ -1349,7 +1349,7 @@ def test_swift_swim_and_hydration(lab, side, rain):
 
 @pytest.mark.parametrize("side", [PLAYER, ENEMY])
 def test_metronome_uses_the_random_move(lab, side):
-    """'Uses a random move.': the roll picks Flamethrower (index 92), which runs (the foe is hurt, the move in
+    """'Uses a random move.': the roll picks Flamethrower, which runs (the foe is hurt, the move in
     play is Flamethrower); Metronome's own PP goes down by 1."""
     from harness import MOVES
     lab.silence()
@@ -1357,8 +1357,9 @@ def test_metronome_uses_the_random_move(lab, side):
     teams = ([mon("CLEFABLE", "METRONOME")], [mon("SNORLAX", "TACKLE")])
     lab.setup(*(teams if side == PLAYER else teams[::-1]))
     pp = lab.game.read_raw(f"{user}PP")[0] & 0x3F
-    # its roll: call BattleRandom / ld c, a / call BattleRandom / and 1 -> ld a, 92 / ld c, a / ld a, 0 / and 1
-    lab.patch("BattleCommand_Metronome.GetMove", bytes((0x3E, 92, 0x00, 0x4F, 0x3E, 0x00, 0x00, 0xE6, 0x01)))
+    # its roll: call BattleRandom / ld c, a / call BattleRandom / and 1 -> ld a, lo / ld c, a / ld a, hi / and 1
+    move = MOVES["FLAMETHROWER"]
+    lab.patch("BattleCommand_Metronome.GetMove", bytes((0x3E, move & 0xFF, 0x00, 0x4F, 0x3E, move >> 8, 0x00, 0xE6, 0x01)))
     lost = hit(lab, mon("CLEFABLE", "METRONOME"), mon("SNORLAX", "TACKLE"), side, HIGHEST_ROLL, 0)
     assert lost > 0
     excluded = re.findall(r"dw (\w+)", (ROOT / "data/moves/metronome_exception_moves.asm").read_text(encoding="utf-8"))
