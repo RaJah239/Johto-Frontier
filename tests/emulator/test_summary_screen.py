@@ -33,6 +33,9 @@ OAM_ITEM_TITLE, OAM_MOVE_TITLE, OAM_A_INFO, OAM_ARROW = 0x4C, 0x50, 0x40, 0x5C
 ARROW_PALS = (6, 6, 7, 7)
 TILE_UNOWN, UNOWN_RUN_1, TILE_UNOWN_2 = 0x79, 6, 0x51
 CHAR_M, CHAR_LV, CHAR_STAR = 0x8C, 0x6E, 0xCB
+EGG_ID, OAM_EGG_TITLE, SUMMARY_TILE_ARROW = 0xFE, 0x58, 0x3E
+EGG_INTERRUPTS = bytes((22, 1, 23, 0, 31, 1, 39, 0, 43, 1, 51, 0, 59, 1, 67, 0,
+                        71, 1, 79, 0, 83, 1, 91, 0, 111, 2, 123, 2, 0xFF))
 TILES2 = 0x9000  # vTiles2: BG tiles $00-$7f
 SIDE_PAL, NATURE_UP_PAL, HP_BAR_PAL, NATURE_DOWN_PAL = 3, 4, 5, 7
 # rows of Attack, Defense, Speed, Spcl.Atk, Spcl.Def (the nature's stat order)
@@ -476,3 +479,44 @@ def test_met_page_shows_core_trait_and_evs_once_unlocked(town_state):
         assert number(values[1][0:3]) == spe
         assert number(values[1][4:7]) == sat
         assert number(values[1][8:11]) == sdf
+
+def poke(game, name, value, offset=0):
+    bank, addr = game.symbol(name)
+    game.gb.memory[bank, addr + offset] = value
+
+
+def test_egg_page_hides_pages_and_shows_hatch_status(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        poke(game, "wPartySpecies", EGG_ID, 1)
+        poke(game, "wPartySpecies", EGG_ID, 2)
+        poke(game, "wPartyMon2Happiness", 5)    # soon
+        poke(game, "wPartyMon3Happiness", 100)  # a lot more time
+        open_summary(game)
+        game.press("down", 2, 120)
+        assert game.read_raw("wCurPartySpecies")[0] == EGG_ID
+
+        assert tab_title(game) == OAM_EGG_TITLE
+        assert [s[0] for s in oam(game, 0, NUM_PAGES)] == [0] * NUM_PAGES
+        assert tilemap_row(game, 0)[9] == SPACE and tilemap_row(game, 0)[19] == SPACE
+        assert bytes(game.read("wSummaryScreenInterrupts", len(EGG_INTERRUPTS))) == EGG_INTERRUPTS
+        assert window_row(game, 1)[:3] == bytes((0x84, 0xA6, 0xA6))  # "Egg"
+        soon = [tilemap_row(game, r) for r in (13, 15, 17)]
+        assert all(row[1] != SPACE for row in soon)
+
+        # eggs have one page
+        flags = game.read("wStatsScreenFlags")[0] & PAGE_MASK
+        game.press("right", 2, 60)
+        assert game.read("wStatsScreenFlags")[0] & PAGE_MASK == flags
+
+        game.press("down", 2, 120)
+        assert [tilemap_row(game, r) for r in (13, 15, 17)] != soon
+
+        # back to a mon: page squares, arrows and its page return
+        game.press("up", 2, 60)
+        game.press("up", 2, 120)
+        assert game.read("wCurPartyMon")[0] == 0
+        assert tab_title(game) != OAM_EGG_TITLE
+        assert [s[0] for s in oam(game, 0, NUM_PAGES)] == [17] * NUM_PAGES
+        assert tilemap_row(game, 0)[9] == SUMMARY_TILE_ARROW
+        assert tilemap_row(game, 0)[19] == SUMMARY_TILE_ARROW

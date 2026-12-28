@@ -494,9 +494,7 @@ SummaryScreen_LoadPage:
 	call SummaryScreen_SetTabTitleY
 	ld a, [wCurPartySpecies]
 	cp EGG
-	jr z, .frontpic ; no egg page yet
-	call .PageTilemap
-.frontpic
+	call nz, .PageTilemap
 	; BG row 18 (only the purple page has text there)
 	xor a
 	ldh [rVBK], a
@@ -504,9 +502,16 @@ SummaryScreen_LoadPage:
 	ld hl, vBGMap0 + 18 * BG_MAP_WIDTH
 	lb bc, BANK(@), BG_MAP_WIDTH / LEN_2BPP_TILE
 	call Get2bpp
+	ld a, [wCurPartySpecies]
+	cp EGG
+	jr nz, .frontpic
+	call SummaryScreen_EggPage
+	jr .switch
+.frontpic
 	ld hl, wStatsScreenFlags
 	bit SUMMARY_FLAGS_PLACE_FRONTPIC_F, [hl]
 	call nz, SummaryScreen_PlaceFrontpic
+.switch
 	call SummaryScreen_SwitchPage
 	farcall HDMATransferTilemapToWRAMBank3
 	ld a, SUMMARY_WINDOW_X
@@ -581,6 +586,7 @@ INCLUDE "engine/pokemon/summary/blue_page.asm"
 INCLUDE "engine/pokemon/summary/green_page.asm"
 INCLUDE "engine/pokemon/summary/purple_page.asm"
 INCLUDE "engine/pokemon/summary/orange_page.asm"
+INCLUDE "engine/pokemon/summary/egg_page.asm"
 
 ; The semi-precisely timed routine that updates the graphics on a page
 ; change, in H-Blanks over 2 frames (Polished Crystal's notes):
@@ -682,6 +688,10 @@ SummaryScreen_SwitchPage:
 	ld hl, rIE
 	set LCD_STAT, [hl]
 
+	ld hl, .EggInterrupts
+	ld a, [wCurPartySpecies]
+	cp EGG
+	jr z, .got_interrupts
 	ld hl, .InterruptTable
 	ld a, [wStatsScreenFlags]
 	and SUMMARY_FLAGS_PAGE_MASK
@@ -692,6 +702,7 @@ SummaryScreen_SwitchPage:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+.got_interrupts
 	ld de, wSummaryScreenInterrupts
 	ld bc, 16 * 2
 	call CopyBytes
@@ -801,6 +812,23 @@ endr
 	db 10 * 8 - 1, SUMMARY_LCD_SCROLL_BACKGROUND
 	db -1
 	assert SUMMARY_PURPLE_SCROLL == 2 * 4
+.EggInterrupts:
+; as pink, with the bottom panel's three lines closer together
+	db 22,  SUMMARY_LCD_SHOW_WINDOW
+	db 23,  SUMMARY_LCD_HIDE_WINDOW
+	db 31,  SUMMARY_LCD_SHOW_WINDOW
+	db 39,  SUMMARY_LCD_HIDE_WINDOW
+	db 43,  SUMMARY_LCD_SHOW_WINDOW
+	db 51,  SUMMARY_LCD_HIDE_WINDOW
+	db 59,  SUMMARY_LCD_SHOW_WINDOW
+	db 67,  SUMMARY_LCD_HIDE_WINDOW
+	db 71,  SUMMARY_LCD_SHOW_WINDOW
+	db 79,  SUMMARY_LCD_HIDE_WINDOW
+	db 83,  SUMMARY_LCD_SHOW_WINDOW
+	db 91,  SUMMARY_LCD_HIDE_WINDOW
+	db 111, SUMMARY_LCD_SCROLL_BACKGROUND
+	db 123, SUMMARY_LCD_SCROLL_BACKGROUND
+	db -1
 .OrangeInterrupts:
 	db 22,  SUMMARY_LCD_SHOW_WINDOW
 	db 23,  SUMMARY_LCD_HIDE_WINDOW
@@ -1001,6 +1029,10 @@ INCLUDE "gfx/stats/purple_page.pal"
 SummaryScreenOrangePals:
 INCLUDE "gfx/stats/orange_page.pal"
 	assert @ - SummaryScreenOrangePals == 2 palettes
+
+SummaryScreenEggPals:
+INCLUDE "gfx/stats/egg_page.pal"
+	assert @ - SummaryScreenEggPals == 3 palettes
 
 SummaryScreenHPBarPals: ; green, yellow, red (wCurHPPal)
 INCLUDE "gfx/stats/summary_hp_bars.pal"
