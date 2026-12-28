@@ -75,6 +75,9 @@ DEF SUMMARY_TILE_ARROW                      EQU $3e
 DEF SUMMARY_TILE_POKERUS                    EQU $3f
 DEF SUMMARY_TILE_POKERUS_CURED              EQU $40
 DEF SUMMARY_FRAME_TILES                     EQU $41 - SUMMARY_TILE_START
+; in battle, vTiles2 $00-$41 (the enemy's pic and the HUD tiles after it) is
+; kept in SRAM meanwhile; the rest is reloaded on the way back
+DEF BATTLE_SUMMARY_TILES                    EQU $42
 ; vTiles2, loaded by SummaryScreen_LoadFont (and the battle extra font, $60+)
 DEF SUMMARY_TILE_EXP_LEFT                   EQU $41
 DEF SUMMARY_TILE_EXP_RIGHT                  EQU $42

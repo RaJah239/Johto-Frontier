@@ -1,13 +1,14 @@
 """The summary screen (engine/pokemon/summary_screen.asm): its frame, page
-switching, window slide and pages. Nothing opens it yet, so the
-party menu's Stats is redirected to SummaryScreenInit."""
+switching, window slide and pages, and its callers."""
 
 from pathlib import Path
 
 import pytest
 
+from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
 from harness import Game
 from opening import reach_town
+from pc_setup import fill_pc, open_bills_pc
 
 NUM_PAGES = 5
 PINK, BLUE, GREEN, PURPLE, ORANGE = 0, 1, 2, 3, 4
@@ -59,16 +60,7 @@ def open_summary(game):
     """Returns lcd_state() as the screen was entered."""
     entered = []
     bank, addr = game.symbol("SummaryScreenInit")
-    stats_bank, stats_addr = game.symbol("StatsScreenInit")
-    hrom = game.symbol("hROMBank")[1]
-
-    def redirect(_):
-        entered.append(lcd_state(game))
-        game.gb.memory[0x2000] = bank
-        game.gb.memory[hrom] = bank
-        game.gb.register_file.PC = addr
-
-    game.gb.hook_register(stats_bank, stats_addr, redirect, None)
+    game.gb.hook_register(bank, addr, lambda _: entered.append(lcd_state(game)), None)
     game.hook("SummaryScreenLoop")
     game.press("start", 2, 40)  # start menu: Pokémon
     game.press("a", 2, 60)      # party: the first mon
@@ -520,3 +512,62 @@ def test_egg_page_hides_pages_and_shows_hatch_status(town_state):
         assert [s[0] for s in oam(game, 0, NUM_PAGES)] == [17] * NUM_PAGES
         assert tilemap_row(game, 0)[9] == SUMMARY_TILE_ARROW
         assert tilemap_row(game, 0)[19] == SUMMARY_TILE_ARROW
+
+def test_summary_keeps_the_ram_it_shares(town_state):
+    """The screen's RAM is the Overworld Map union's (map blocks, link mail,
+    Bill's PC state): it is kept in SRAM meanwhile, so the map comes back."""
+    with Game() as game:
+        game.load_state(town_state)
+        start = game.symbol("wSummaryScreenWindowBuffer")[1]
+        size = game.symbol("wSummaryScreenEnd")[1] - start
+        before = bytes(game.read("wSummaryScreenWindowBuffer", size))
+        blocks = bytes(game.read("wOverworldMapBlocks", 1300))
+        tilemap = bytes(game.read("wTilemap", 20 * 18))
+        open_summary(game)
+        assert bytes(game.read("wSummaryScreenWindowBuffer", size)) != before
+        for _ in range(4):
+            game.press("b", 2, 120)
+        assert game.gb.memory[0xFF4F] & 1 == 0  # rVBK
+        assert bytes(game.read("wSummaryScreenWindowBuffer", size)) == before
+        assert bytes(game.read("wOverworldMapBlocks", 1300)) == blocks
+        assert bytes(game.read("wTilemap", 20 * 18)) == tilemap
+
+
+def test_battle_summary_restores_the_battle_tiles(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game)
+        game.tick(60)
+        tiles = bytes(game.gb.memory[0, TILES2:TILES2 + 0x80 * 16])
+        bg_map = bytes(game.gb.memory[0, 0x9800:0x9800 + 12 * 32])  # above the menu's cursor
+        game.hook("SummaryScreenLoop")
+        game.press("down", MENU_PRESS_FRAMES, 30)  # PKMN
+        game.press("a", MENU_PRESS_FRAMES, 90)
+        game.press("a", MENU_PRESS_FRAMES, 30)     # the lead's menu: Stats
+        game.press("down", MENU_PRESS_FRAMES, 20)
+        game.press("a", MENU_PRESS_FRAMES, 120)
+        assert "SummaryScreenLoop" in game.hits
+        assert bytes(game.gb.memory[0, TILES2:TILES2 + 0x80 * 16]) != tiles
+        for _ in range(3):
+            game.press("b", 8, 120)
+        assert bytes(game.gb.memory[0, 0x9800:0x9800 + 12 * 32]) == bg_map  # back in battle
+        assert bytes(game.gb.memory[0, TILES2:TILES2 + 0x80 * 16]) == tiles
+
+def test_bills_pc_summary_unscrolls_and_returns(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        fill_pc(game)
+        open_bills_pc(game)
+        game.tick(30)
+        scroll = hram(game, "hSCY")
+        assert scroll  # the PC scrolls its BG
+        game.hook("SummaryScreenLoop")
+        game.hook("BillsPC_RestoreUI")
+        game.press("a", 2, 60)     # the first box mon's menu
+        game.press("down", 2, 20)  # Stats
+        game.press("a", 2, 150)
+        assert "SummaryScreenLoop" in game.hits
+        assert hram(game, "hSCY") == 0 and hram(game, "hSCX") == 0
+        game.press("b", 2, 200)
+        assert "BillsPC_RestoreUI" in game.hits
+        assert hram(game, "hSCY") == scroll

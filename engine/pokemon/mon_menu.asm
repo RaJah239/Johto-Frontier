@@ -746,7 +746,7 @@ _OpenPartyStats:
 	call LoadStandardMenuHeader
 	call ClearSprites
 	call LowVolume
-	predef StatsScreenInit
+	farcall SummaryScreenInit
 	call MaxVolume
 	call Call_ExitMenu
 	ld a, 0

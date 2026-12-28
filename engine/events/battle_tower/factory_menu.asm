@@ -568,7 +568,7 @@ FactoryMenu_Summary:
 	push bc
 	call ClearSprites
 	farcall ClearSpriteAnims
-	farcall StatsScreenInit
+	farcall SummaryScreenInit
 	pop bc
 	ld a, [wCurPartyMon] ; the summary can page to another Pokemon
 	add b

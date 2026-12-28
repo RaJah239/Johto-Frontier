@@ -6,8 +6,9 @@
 ; * Green:  moves on the right, item at the bottom; A shows a move's info
 ; * Purple: dex category on the right; ability text at the bottom
 ; * Orange: Core Trait and EVs (once unlocked) on the right; met info at the bottom
-; It uses the Overworld Map union's RAM (see summary_lcd.asm), so callers
-; outside Bill's PC and link screens must reload the map blocks after it.
+; It uses the Overworld Map union's RAM (see summary_lcd.asm), which it keeps
+; in SRAM meanwhile (SummaryScreen_BackUpRAM): callers keep their map blocks,
+; link mail or Bill's PC state.
 
 SummaryScreenInit::
 ; Show wMonType's wCurPartyMon (or the buffer mon), as StatsScreenInit.
@@ -22,6 +23,11 @@ SummaryScreenInit::
 	ldh a, [hWX]
 	ld b, a
 	ldh a, [hWY]
+	ld c, a
+	push bc
+	ldh a, [hSCX]
+	ld b, a
+	ldh a, [hSCY]
 	ld c, a
 	push bc
 	ldh a, [rLCDC]
@@ -42,6 +48,10 @@ SummaryScreenInit::
 	ld b, a
 	push bc
 
+	call SummaryScreen_BackUpRAM
+	xor a ; Bill's PC scrolls its BG
+	ldh [hSCX], a
+	ldh [hSCY], a
 	call ClearBGPalettes
 	call ClearTilemap
 	call ClearSprites
@@ -95,9 +105,12 @@ SummaryScreenInit::
 	farcall StatsScreen_StopIdleAnim
 	ld hl, rIE
 	res LCD_STAT, [hl]
+	call SummaryScreen_RestoreRAM ; overwrites the LCD code: after LCD_STAT is off
 	call ClearSprites
 	call ClearBGPalettes
 	call ClearTilemap
+	xor a
+	ldh [rVBK], a ; SummaryScreen_SwitchPage leaves it 1
 
 	pop bc
 	ld a, c
@@ -118,6 +131,11 @@ SummaryScreenInit::
 	ldh [rLCDC], a
 	pop bc
 	ld a, b
+	ldh [hSCX], a
+	ld a, c
+	ldh [hSCY], a
+	pop bc
+	ld a, b
 	ldh [hWX], a
 	ld a, c
 	ldh [hWY], a
@@ -128,6 +146,21 @@ SummaryScreenInit::
 	pop af
 	ldh [hMapAnims], a
 	ret
+
+SummaryScreen_BackUpRAM:
+	ld hl, wSummaryScreenWindowBuffer
+	ld de, sSummaryScreenRAMBackup
+	jr SummaryScreen_CopyRAMBackup
+
+SummaryScreen_RestoreRAM:
+	ld hl, sSummaryScreenRAMBackup
+	ld de, wSummaryScreenWindowBuffer
+SummaryScreen_CopyRAMBackup:
+	ld a, BANK(sSummaryScreenRAMBackup)
+	call OpenSRAM
+	ld bc, wSummaryScreenEnd - wSummaryScreenWindowBuffer
+	call CopyBytes
+	jmp CloseSRAM
 
 SummaryScreen_InitTiles:
 ; Load the panel frame tiles (BG) and the page square, tab title and arrow

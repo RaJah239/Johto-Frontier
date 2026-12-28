@@ -5194,40 +5194,33 @@ BattleMenuPKMN_Loop:
 	jmp BattleMenu
 
 Battle_StatsScreen:
+; The summary screen's sprites are in vTiles0, so the BG tiles it replaces
+; are kept in SRAM.
 	call DisableLCD
-
-	ld hl, vTiles2 tile $31
-	ld de, vTiles0
-	ld bc, $11 tiles
-	call CopyBytes
-
 	ld hl, vTiles2
-	ld de, vTiles0 tile $11
-	ld bc, $31 tiles
-	call CopyBytes
-
+	ld de, sBattleSummaryTiles
+	call .CopyTiles
 	call EnableLCD
 
 	call ClearSprites
 	call LowVolume
 	xor a ; PARTYMON
 	ld [wMonType], a
-	farcall StatsScreenInit
+	farcall SummaryScreenInit
 	call MaxVolume
 
 	call DisableLCD
-
-	ld hl, vTiles0
-	ld de, vTiles2 tile $31
-	ld bc, $11 tiles
-	call CopyBytes
-
-	ld hl, vTiles0 tile $11
+	ld hl, sBattleSummaryTiles
 	ld de, vTiles2
-	ld bc, $31 tiles
-	call CopyBytes
-
+	call .CopyTiles
 	jmp EnableLCD
+
+.CopyTiles:
+	ld a, BANK(sBattleSummaryTiles)
+	call OpenSRAM
+	ld bc, BATTLE_SUMMARY_TILES tiles
+	call CopyBytes
+	jmp CloseSRAM
 
 TryPlayerSwitch:
 	ld a, [wCurBattleMon]

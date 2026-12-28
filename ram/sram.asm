@@ -270,3 +270,11 @@ SECTION "GG Bag Stash Save", SRAM
 ; wGGBagStash, written with the rest of the save). Its first byte is
 ; SAVE_CHECK_VALUE_1 only while a bag is stashed.
 sGGBagStash:: ds GG_BAG_STASH_LENGTH
+
+
+SECTION "Summary Screen Backup", SRAM
+
+; Outside the save: what the summary screen's RAM held (see SummaryScreen_BackUpRAM)
+; and, in battle, the BG tiles it replaces (see Battle_StatsScreen).
+sSummaryScreenRAMBackup:: ds wSummaryScreenEnd - wSummaryScreenWindowBuffer
+sBattleSummaryTiles:: ds BATTLE_SUMMARY_TILES tiles

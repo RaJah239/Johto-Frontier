@@ -3,7 +3,7 @@ LinkMonStatsScreen:
 	dec a
 	ld [wCurPartyMon], a
 	call LowVolume
-	predef StatsScreenInit
+	farcall SummaryScreenInit
 	ld a, [wCurPartyMon]
 	inc a
 	ld [wMenuCursorY], a

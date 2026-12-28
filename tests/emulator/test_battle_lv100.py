@@ -1,4 +1,4 @@
-"""Battle HUD, party menu, and stats screen level 100 use the condensed 3-tile
+"""Battle HUD, party menu, and summary screen level 100 use the condensed 3-tile
 ':L100' graphic instead of overwriting '<LV>'."""
 
 from pathlib import Path
@@ -104,15 +104,15 @@ def test_party_menu_and_stats_screen_lv100(town_state):
         game.press("down", MENU_PRESS_FRAMES, 20)
         game.press("a", MENU_PRESS_FRAMES, 90)
 
-        # Header level at (14..16, 0) uses condensed :L100
-        assert _bg_tiles(game, 14, 0, 3) == BATTLE_LV100_TILES
+        # The level under the pic at (1..3, 9) uses condensed :L100
+        assert _bg_tiles(game, 1, 9, 3) == BATTLE_LV100_TILES
         assert bytes(game.gb.memory[0, 0x8DC0:0x8DC0 + 48]) == expected_vram
 
-        # At Lv99, EXP "TO" next level is 100 and also uses condensed :L100
+        # At Lv99, the exp bar's "to" level is 100 and also uses condensed :L100
         game.press("b", MENU_PRESS_FRAMES, 60)
         game.write("wPartyMon1Level", bytes((99,)))
         game.press("a", MENU_PRESS_FRAMES, 30)
         game.press("down", MENU_PRESS_FRAMES, 20)
         game.press("a", MENU_PRESS_FRAMES, 90)
-        assert _bg_tiles(game, 14, 0, 3) == bytes((LV_TILE, DIGIT_9, DIGIT_9))
-        assert _bg_tiles(game, 17, 14, 3) == BATTLE_LV100_TILES
+        assert _bg_tiles(game, 1, 9, 3) == bytes((LV_TILE, DIGIT_9, DIGIT_9))
+        assert _bg_tiles(game, 16, 17, 3) == BATTLE_LV100_TILES

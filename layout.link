@@ -384,6 +384,7 @@ SRAM $01
 	"SRAM Crystal Data"
 	"SRAM Battle Tower"
 	"GG Bag Stash Save"
+	"Summary Screen Backup"
 SRAM $02
 	"PokeDB Bank 1"
 SRAM $03
