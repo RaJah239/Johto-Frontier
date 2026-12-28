@@ -1,6 +1,7 @@
 SummaryScreen_BluePage:
 ; Stats: HP and its bar, then the other stats, on the right; the stat the
-; nature boosts is tinted with one color, the one it lowers with another.
+; nature boosts is tinted with one color and marked ▲, the one it lowers with
+; another and ▼.
 ; Nature and mood at the bottom.
 	ld a, SUMMARY_TILE_OAM_STATS_TITLE
 	call SummaryScreen_UpdateTabTitle
@@ -147,19 +148,30 @@ SummaryScreen_BluePage:
 
 .TintStat:
 ; a = nature stat (atk, def, spe, satk, sdef), c = palette; preserves b
+; ▲ (boosted) or ▼ (lowered) left of its value, tinted with it
 	push bc
 	ld e, a
 	ld d, 0
 	ld hl, .NatureStatRows
 	add hl, de
 	ld a, [hl]
-	ld hl, wSummaryScreenWindowBuffer + 16 + 9
+	ld hl, wSummaryScreenWindowBuffer + 8
 	ld de, BG_MAP_WIDTH
 .row
 	add hl, de
 	dec a
 	jr nz, .row
 	ld a, c
+	cp SUMMARY_PAL_NATURE_UP
+	ld a, "▲"
+	jr z, .got_arrow
+	ld a, "▼"
+.got_arrow
+	ld [hl], a
+	ld de, 16 ; its attributes
+	add hl, de
+	ld a, c
+	ld [hli], a
 	ld [hli], a
 	ld [hli], a
 	ld [hl], a

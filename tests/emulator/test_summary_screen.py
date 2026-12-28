@@ -41,6 +41,7 @@ TILES2 = 0x9000  # vTiles2: BG tiles $00-$7f
 SIDE_PAL, NATURE_UP_PAL, HP_BAR_PAL, NATURE_DOWN_PAL = 3, 4, 5, 7
 # rows of Attack, Defense, Speed, Spcl.Atk, Spcl.Def (the nature's stat order)
 NATURE_STAT_ROWS = (2, 3, 6, 4, 5)
+UP_ARROW, DOWN_ARROW = 0xD8, 0xEE  # "▲", "▼"
 
 
 @pytest.fixture(scope="module")
@@ -248,7 +249,9 @@ def test_stats_page_shows_stats_nature_tints_and_hp_bar(town_state):
             assert boosted != lowered  # these mons' natures change two stats
             for i, row in enumerate(NATURE_STAT_ROWS):
                 pal = NATURE_UP_PAL if i == boosted else NATURE_DOWN_PAL if i == lowered else SIDE_PAL
-                assert window_row(game, row)[16 + 9:16 + 12] == bytes((pal,)) * 3, (nature, row)
+                assert window_row(game, row)[16 + 8:16 + 12] == bytes((pal,)) * 4, (nature, row)
+                arrow = UP_ARROW if i == boosted else DOWN_ARROW if i == lowered else SPACE
+                assert window_row(game, row)[8] == arrow, (nature, row)
 
             # the nature's name, from the same table as the old screen
             ptr = rom(game, "NatureNamePointers", 2, nature * 2)
@@ -261,6 +264,14 @@ def test_stats_page_shows_stats_nature_tints_and_hp_bar(town_state):
             assert bytes(game.read("wSummaryScreenPals", 8 * 8))[HP_BAR_PAL * 8:HP_BAR_PAL * 8 + 8] == \
                 rom(game, "SummaryScreenHPBarPals", 8, hp_pal * 8)
         assert len(natures) == 2
+
+        # a neutral nature: no arrows or tints
+        away = game.read_raw("wPartyMon1Away")[0]
+        game.write("wPartyMon1Away", bytes((away & ~0b00111110 & 0xFF,)))  # Hardy
+        game.press("up", 2, 90)
+        for row in NATURE_STAT_ROWS:
+            assert window_row(game, row)[8] == SPACE
+            assert window_row(game, row)[16 + 8:16 + 12] == bytes((SIDE_PAL,)) * 4
 
 def oam(game, first, count=1):
     raw = game.read("wShadowOAM", 40 * 4)
