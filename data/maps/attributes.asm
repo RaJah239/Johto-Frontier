@@ -323,6 +323,8 @@ ENDM
 	map_attributes MahoganyPokecenter1F, MAHOGANY_POKECENTER_1F, $00, 0
 	map_attributes Route14EcruteakGate, ROUTE_14_ECRUTEAK_GATE, $00, 0
 	map_attributes VictoryRoad, VICTORY_ROAD, $1a, 0
+	map_attributes SilverCaveLowerMountainSide, SILVER_CAVE_LOWER_MOUNTAINSIDE, $48, 0
+	map_attributes SilverCaveUpperMountainSide, SILVER_CAVE_UPPER_MOUNTAINSIDE, $0c, 0
 	map_attributes EcruteakTinTowerEntrance, ECRUTEAK_TIN_TOWER_ENTRANCE, $00, 0
 	map_attributes WiseTriosRoom, WISE_TRIOS_ROOM, $00, 0
 	map_attributes EcruteakPokecenter1F, ECRUTEAK_POKECENTER_1F, $00, 0

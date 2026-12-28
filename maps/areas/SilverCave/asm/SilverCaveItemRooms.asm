@@ -2,6 +2,7 @@ SilverCaveItemRooms_MapEvents:
 	def_warp_events
 	warp_event 13,  3, SILVER_CAVE_ROOM_2, 3
 	warp_event  7, 15, SILVER_CAVE_ROOM_2, 4
+	warp_event  9, 31, SILVER_CAVE_ROOM_2, 5
 
 	def_coord_events
 

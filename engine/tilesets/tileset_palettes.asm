@@ -7,6 +7,13 @@ LoadSpecialMapPalette:
 	jr z, .darkness
 
 .not_dark
+	ld a, [wMapGroup]
+	cp GROUP_SILVER_CAVE_UPPER_MOUNTAINSIDE
+	jr nz, .not_snow
+	ld a, [wMapNumber]
+	cp MAP_SILVER_CAVE_UPPER_MOUNTAINSIDE
+	jr z, .mountainside_snow
+.not_snow
 	ld a, [wMapTileset]
 	cp TILESET_BATTLE_TOWER_INSIDE
 	jr z, .battle_tower_inside
@@ -44,6 +51,11 @@ LoadSpecialMapPalette:
 
 .radio_tower
 	call LoadRadioTowerPalette
+	scf
+	ret
+
+.mountainside_snow
+	call LoadMountainSideSnowPalette
 	scf
 	ret
 
@@ -100,3 +112,18 @@ LoadRadioTowerPalette:
 
 RadioTowerPalette:
 INCLUDE "gfx/tilesets/radio_tower.pal"
+
+LoadMountainSideSnowPalette:
+; Upper Mountainside is always snowy: one set of 8 palettes per time of day.
+	ld hl, MountainSideSnowPalette
+	ld a, [wTimeOfDayPal]
+	maskbits NUM_DAYTIMES
+	ld bc, 8 palettes
+	call AddNTimes
+	ld a, BANK(wBGPals1)
+	ld de, wBGPals1
+	ld bc, 8 palettes
+	jmp FarCopyWRAM
+
+MountainSideSnowPalette:
+INCLUDE "gfx/tilesets/mountainside_snow.pal"

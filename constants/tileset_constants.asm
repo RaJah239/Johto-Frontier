@@ -34,6 +34,7 @@
 	const TILESET_LILEEP_WORD_ROOM     ; 20
 	const TILESET_OMANYTE_WORD_ROOM    ; 21
 	const TILESET_AERODACTYL_WORD_ROOM ; 22
+	const TILESET_MOUNTAINSIDE         ; 23
 DEF NUM_TILESETS EQU const_value - 1
 
 ; wTileset struct size

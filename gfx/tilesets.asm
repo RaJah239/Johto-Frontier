@@ -211,6 +211,12 @@ SECTION "Tileset Data 8", ROMX
 TilesetTraditionalHouseGFX::
 INCBIN "gfx/tilesets/traditional_house.2bpp.lz"
 
+TilesetMountainSideGFX::
+INCBIN "gfx/tilesets/mountainside.2bpp.lz"
+
+TilesetMountainSideColl::
+INCLUDE "data/tilesets/mountainside_collision.asm"
+
 
 SECTION "Tileset Data 9", ROMX
 
@@ -576,3 +582,13 @@ TilesetAerodactylWordRoomAttr::
 	dw TilesetAerodactylWordRoomAttrEnd - TilesetAerodactylWordRoomAttr - 2
 INCBIN "data/tilesets/aerodactyl_word_room_attributes.bin"
 TilesetAerodactylWordRoomAttrEnd::
+
+TilesetMountainSideMeta::
+	dw TilesetMountainSideMetaEnd - TilesetMountainSideMeta - 2
+INCBIN "data/tilesets/mountainside_metatiles.bin"
+TilesetMountainSideMetaEnd::
+
+TilesetMountainSideAttr::
+	dw TilesetMountainSideAttrEnd - TilesetMountainSideAttr - 2
+INCBIN "data/tilesets/mountainside_attributes.bin"
+TilesetMountainSideAttrEnd::

@@ -45,4 +45,5 @@ Tilesets::
 	tileset TilesetLileepWordRoom
 	tileset TilesetOmanyteWordRoom
 	tileset TilesetAerodactylWordRoom
+	tileset TilesetMountainSide
 	assert_table_length NUM_TILESETS + 1

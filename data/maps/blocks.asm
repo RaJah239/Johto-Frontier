@@ -591,6 +591,12 @@ OaksLab_Blocks:
 SilverCaveItemRooms_Blocks:
 	INCBIN "maps/areas/SilverCave/ablk/SilverCaveItemRooms.ablk"
 
+SilverCaveLowerMountainSide_Blocks:
+	INCBIN "maps/areas/SilverCave/ablk/SilverCaveLowerMountainSide.ablk"
+
+SilverCaveUpperMountainSide_Blocks:
+	INCBIN "maps/areas/SilverCave/ablk/SilverCaveUpperMountainSide.ablk"
+
 DayCare_Blocks:
 	INCBIN "maps/areas/DayCare/ablk/DayCare.ablk"
 

@@ -1,6 +1,6 @@
 SilverCaveRoom3_MapEvents:
 	def_warp_events
-	warp_event  9, 33, SILVER_CAVE_ROOM_2, 2
+	warp_event  9, 33, SILVER_CAVE_UPPER_MOUNTAINSIDE, 2
 
 	def_coord_events
 

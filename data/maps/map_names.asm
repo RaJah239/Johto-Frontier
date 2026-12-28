@@ -185,6 +185,8 @@ Dungeons_Map_Names: ; newgroup DUNGEONS
 	dw Dungeons_Map_Name82 ; map_const DRAGON_SHRINE
 	dw Dungeons_Map_Name83 ; map_const TOHJO_FALLS
 	dw Dungeons_Map_Name84 ; map_const VICTORY_ROAD
+	dw Dungeons_Map_Name85 ; map_const SILVER_CAVE_LOWER_MOUNTAINSIDE
+	dw Dungeons_Map_Name86 ; map_const SILVER_CAVE_UPPER_MOUNTAINSIDE
 	assert_table_length NUM_DUNGEONS_MAPS
 
 Dungeons_Map_Name1:  db "Sprout Tower 1F@"
@@ -271,6 +273,8 @@ Dungeons_Map_Name81: db "Dragons Den B1@"
 Dungeons_Map_Name82: db "Dragon Shrine@"
 Dungeons_Map_Name83: db "Tohjo Falls@"
 Dungeons_Map_Name84: db "Victory Road@"
+Dungeons_Map_Name85: db "Lower Mountainside@"
+Dungeons_Map_Name86: db "Upper Mountainside@"
 
 Ecruteak_Map_Names: ; newgroup ECRUTEAK
 	table_width 2, Ecruteak_Map_Names

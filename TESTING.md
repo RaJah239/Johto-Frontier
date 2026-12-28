@@ -611,6 +611,17 @@ egg that hatches after one step leaves rows 0-11 blank in palette 0, with the eg
 at (7, 4) and the hatchling at (6, 3). `EVO_SHOTS=<folder>` saves screenshots.
 Not tested: cancelling with B, and a statused (no cry) evolution.
 
+`tests/emulator/test_silver_cave_maps.py` (about 25 seconds) covers Silver Cave's
+floors and the Lower and Upper Mountainside maps. From the map sources: each layout
+fits its map size and tileset, cave and dark cave keep one shared metatile list,
+every warp sits on a warp tile and leads to a warp that leads back, no object is
+in a wall, the hidden items kept their spots, and the mountainsides have no
+objects. In the emulator, every floor and Lower Mountainside load without the
+snow palette or forced snow, and Upper Mountainside always loads its tileset,
+snow and snow palette. `SILVER_CAVE_SHOTS=<folder>` saves a screenshot of each
+map. Not tested: walking each warp, Room 1's darkness with Flash, and the
+mountainsides' tile animation.
+
 `tests/emulator/test_field_guide.py` (~30 s) covers the Field Guide key item
 (`engine/pokedex/field_guide.asm`). Its lists match the wild tables read from
 the ROM for every map with grass, water, Headbutt or Rock Smash Pokémon (no

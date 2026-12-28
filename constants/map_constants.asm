@@ -135,10 +135,10 @@ ENDM
 	map_const WHIRL_ISLAND_B1F,                            20, 18 ; 71
 	map_const WHIRL_ISLAND_B2F,                            10, 18 ; 72
 	map_const WHIRL_ISLAND_LUGIA_CHAMBER,                  10,  9 ; 73
-	map_const SILVER_CAVE_ROOM_1,                          10, 18 ; 74
-	map_const SILVER_CAVE_ROOM_2,                          15, 18 ; 75
+	map_const SILVER_CAVE_ROOM_1,                          10, 23 ; 74
+	map_const SILVER_CAVE_ROOM_2,                          15, 20 ; 75
 	map_const SILVER_CAVE_ROOM_3,                          10, 18 ; 76
-	map_const SILVER_CAVE_ITEM_ROOMS,                      10,  9 ; 77
+	map_const SILVER_CAVE_ITEM_ROOMS,                      10, 17 ; 77
 	map_const DARK_CAVE_VIOLET_ENTRANCE,                   20, 18 ; 78
 	map_const DARK_CAVE_BLACKTHORN_ENTRANCE,               15, 18 ; 79
 	map_const DRAGONS_DEN_1F,                               5,  9 ; 80
@@ -146,6 +146,8 @@ ENDM
 	map_const DRAGON_SHRINE,                                5,  5 ; 82
 	map_const TOHJO_FALLS,                                 15,  9 ; 83
 	map_const VICTORY_ROAD,                                10, 36 ; 84
+	map_const SILVER_CAVE_LOWER_MOUNTAINSIDE,              15, 20 ; 85
+	map_const SILVER_CAVE_UPPER_MOUNTAINSIDE,              17, 18 ; 86
 	endgroup
 
 	newgroup ECRUTEAK
