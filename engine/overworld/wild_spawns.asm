@@ -42,6 +42,10 @@ DEF WILD_SPAWN_ROTATE_STEPS EQU 32 ; steps between take-aways while the map is f
 DEF WILD_SPAWN_POOF_CHANCE EQU %11 ; Random & this == 0: the take-away is a puff on screen (1 in 4)
 DEF WILD_SPAWN_POOF_FRAMES EQU 24
 DEF WILD_SPAWN_RADIUS EQU $22 ; wander radius: 2 steps each way
+DEF WILD_SPAWN_SWAP_STEPS EQU 36 ; steps since the last battle between swaps (WildSpawnSwapStep)
+; wWildSpawnBattleSteps: steps counted (bits 0-6), then
+DEF WILD_SPAWN_SWAP_ADD_F EQU 7 ; a swap's new spawn waits for room
+	assert WILD_SPAWN_SWAP_STEPS < 1 << WILD_SPAWN_SWAP_ADD_F
 ; wWildSpawnSteps
 DEF WILD_SPAWN_STEPS_MASK EQU %111111
 DEF WILD_SPAWN_ARRIVING_F EQU 6 ; entered by a connection: one spawn per step until full
@@ -760,7 +764,9 @@ WildSpawnStep::
 ; screen every WILD_SPAWN_TOPUP_STEPS steps (every WILD_SPAWN_RETRY_STEPS
 ; steps after one found no spot). While it's full, every
 ; WILD_SPAWN_ROTATE_STEPS steps one is taken away (RotateWildSpawn), so a new
-; one comes in at the next respawn.
+; one comes in at the next respawn. Also swaps one every
+; WILD_SPAWN_SWAP_STEPS steps since the last battle (WildSpawnSwapStep).
+	call WildSpawnSwapStep
 	ld hl, wWildSpawnSteps
 	bit WILD_SPAWN_ARRIVING_F, [hl]
 	jr nz, .arrival
@@ -876,7 +882,7 @@ RotateWildSpawn:
 	push bc
 	call GetMapObject
 	call IsWildSpawn
-	pop de ; e = TRUE: on screen
+	pop de ; e = TRUE: on screen; SPAWN_FIND_ANY: either
 	jr nz, .no
 	ld hl, MAPOBJECT_SPAWN_SPECIES + 1
 	add hl, bc
@@ -889,6 +895,8 @@ RotateWildSpawn:
 	jr z, .off
 	dec e
 	jr z, SpawnStructOnScreen
+	dec e
+	jr z, .yes
 .no
 	and a
 	ret
@@ -896,8 +904,76 @@ RotateWildSpawn:
 .off
 	dec e
 	jr z, .no
+.yes
 	scf
 	ret
+
+DEF SPAWN_FIND_ANY EQU TRUE + 1
+	assert FALSE == 0 && TRUE == 1
+
+WildSpawnSwapStep:
+; Every WILD_SPAWN_SWAP_STEPS steps since the last battle, take a spawn away
+; (SwapOutWildSpawn) and bring a new one in WILD_SPAWN_MIN_DISTANCE steps from
+; the player, as soon as there's room for it (after a puff, once it's gone).
+	ld hl, wWildSpawnBattleSteps
+	inc [hl]
+	ld a, [hl]
+	and ~(1 << WILD_SPAWN_SWAP_ADD_F)
+	cp WILD_SPAWN_SWAP_STEPS
+	jr c, .add
+	ld a, [hl]
+	and 1 << WILD_SPAWN_SWAP_ADD_F
+	ld [hl], a ; count again from 0
+	call CheckWildSpawnsAllowed
+	ret c
+	call SwapOutWildSpawn
+	ld hl, wWildSpawnBattleSteps
+	set WILD_SPAWN_SWAP_ADD_F, [hl]
+.add
+	bit WILD_SPAWN_SWAP_ADD_F, [hl]
+	ret z
+	call CheckWildSpawnsAllowed
+	ret c
+	call CheckWildSpawnRoom
+	ret c ; full (a puff is still up): next step
+	ld e, WILD_SPAWN_MIN_DISTANCE
+	call AddWildSpawn
+	ret c ; no spot: next step
+	ld hl, wWildSpawnBattleSteps
+	res WILD_SPAWN_SWAP_ADD_F, [hl]
+	ret
+
+SwapOutWildSpawn:
+; Take a random spawn away, never a shiny one: with a puff (ShowSpawnPoof) if
+; it's on screen, at once if it's off screen. One that may be in view but
+; can't have a puff (top row, or an emote is up) gives way to one off screen.
+	ld c, SPAWN_FIND_ANY
+	call RotateWildSpawn.Find
+	ret c
+	push af
+	call GetMapObject
+	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
+	add hl, bc
+	ld a, [hl]
+	cp -1
+	jr z, .at_once
+	call SpawnStructOnScreen
+	jr nc, .off_screen
+	ld a, [wSpawnEmote]
+	and a
+	jr nz, .off_screen
+	pop af
+	or SPAWN_EMOTE_POOF
+	ld [wSpawnEmote], a
+	ret
+
+.off_screen
+	pop af
+	jmp RotateWildSpawn.off_screen
+
+.at_once
+	pop af
+	jmp RemoveWildSpawn
 
 SpawnStructOnScreen:
 ; carry if object struct a is visible and on screen, with room above it for

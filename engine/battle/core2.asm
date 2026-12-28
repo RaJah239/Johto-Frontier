@@ -51,6 +51,7 @@ CopyBackpic:
 ExitBattle:
 	xor a
 	ld [wTrainerRematchReduced], a
+	ld [wWildSpawnBattleSteps], a
 	call ReturnLentItems
 	farcall UpdatePartyStats
 	call .HandleEndOfBattle

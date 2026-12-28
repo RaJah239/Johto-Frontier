@@ -3984,6 +3984,10 @@ wPartyItemsLent:: db ; bit n: party slot n's item comes back (RecordPlayerItemLe
 wPartyItemsBefore:: ds PARTY_LENGTH ; each such slot's item to give back
 
 
+SECTION "Wild Spawn Swap", WRAMX, BANK[1]
+wWildSpawnBattleSteps:: db ; steps since the last battle (engine/overworld/wild_spawns.asm)
+
+
 SECTION "Harvest Berries", WRAMX, BANK[1]
 wHarvestBerries:: ds 2
 wNeutralizingGas:: db

@@ -179,6 +179,18 @@ Shininess is not inherited: even two shiny parents can give a normal egg most of
   - Gifts: gifts have no home, except Elm's starters, whose home is New Bark Town.
   - Traded Pokémon: Pokémon with another trainer's ID never count.
 
+## Wandering wild Pokémon
+- Wild Pokémon walk around in the overworld: on routes and in towns they stand on tall grass, and in caves and dungeons they can be on any floor. A map holds up to 3 of them (5 in caves and dungeons).
+- Walking into one, pressing A on it, or being walked into by it starts a single wild battle with that Pokémon.
+- Shiny ones sparkle the first time they're on screen, and stay until you leave the map.
+
+- Coming and going
+  - Top-up: while the map has room, a new one comes in from outside the screen every 16 steps (every 4 if the last try found no spot).
+  - Rotation: while the map is full, one is taken away every 32 steps so a new one can come in.
+  - Swap after 36 steps: every 36 steps since your last battle, one is swapped out. It vanishes at once if it's off screen, or with a puff if it's on screen. A new one then appears at least 3 steps from you, as soon as there's room (after the puff ends).
+  - Any battle, wild or trainer, resets the 36-step count. The count isn't saved.
+  - Shiny ones are never taken away.
+
 ## Randomness (RNG)
 Everything random in a battle comes from one random number generator that is saved with your game: damage rolls, critical hits, accuracy, extra effects, the AI's tie-breaks, its 10% "don't pivot" chance, which Pokémon Roar sends in, wild encounters, shinies and so on. Link battles are the exception: they use a separate generator shared by both Game Boys so the two stay in sync. Weather particles (falling rain, snow and so on) also have their own, but they're only for looks.
 

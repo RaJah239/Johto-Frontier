@@ -31,6 +31,8 @@ SPAWN_STEPS, SPAWN_EVENT, SPAWN_EMOTE = 0x24, 0x25, 0x26
 WILDSPAWN_EVENT_TOUCH = 3 << 5
 WILDSPAWN_EVENT_MOVE = 1 << 5
 OW_TELEPORTER = 0xB
+SWAP_STEPS, SWAP_ADD = 36, 0x80  # WILD_SPAWN_SWAP_STEPS, WILD_SPAWN_SWAP_ADD_F
+SPAWN_EMOTE_POOF = 3 << 5
 MOD_NOMAD_SIGIL = None  # parsed below
 WILD_BATTLE = 1
 USE_DAYTIME_PAL_F = 2
@@ -64,6 +66,7 @@ def route_state():
         queue_warp(game, *ROUTE_1, 27, 2)
         game.tick(300)
         assert game.read("wMapGroup", 2) == bytes(ROUTE_1)
+        game.write("wWildSpawnBattleSteps", b"\x00")  # no 36-step swap in the timer tests
         return game.save_state()
 
 
@@ -109,6 +112,7 @@ def warp_to_route(game, x=27, y=2):
     queue_warp(game, *ROUTE_1, x, y)
     game.tick(300)
     assert game.read("wMapGroup", 2) == bytes(ROUTE_1)
+    game.write("wWildSpawnBattleSteps", b"\x00")
 
 
 def patch_always_shiny(game):
@@ -328,6 +332,86 @@ def test_moving_spawn_reappears_without_trashing_sprites(route_state):
         assert appeared and appeared[0] == index, appeared  # `appear` shows the spawn itself
         obj, _ = map_object(game, index)
         assert obj[TYPE] & 0xF == OBJECTTYPE_WILDSPAWN
+
+
+def spawn_keys(game):
+    return {(i, o[X], o[Y], o[SPECIES], o[SPECIES + 1]) for i, o in spawns(game)}
+
+
+def ready_swap(game):
+    """The next step is the 36th since the last battle; no other timer fires on it."""
+    game.write("wWildSpawnBattleSteps", bytes((SWAP_STEPS - 1,)))
+    set_player_byte(game, SPAWN_STEPS, 1)
+
+
+def test_swap_takes_an_off_screen_spawn_and_brings_one_near(route_state):
+    with Game() as game:
+        game.load_state(route_state)
+        px, py = game.read("wXCoord")[0] + 4, game.read("wYCoord")[0] + 4
+        for index, _ in spawns(game):  # all off screen, no object structs
+            game.call("DeleteObjectStruct", A=index)
+        before = spawn_keys(game)
+        assert before and all(o[STRUCT_ID] == 0xFF for _, o in spawns(game))
+        ready_swap(game)
+        step(game)
+        assert game.read("wWildSpawnBattleSteps")[0] & 0x7F == 0
+        assert len(before - spawn_keys(game)) == 1  # one taken away at once
+        assert player_byte(game, SPAWN_EMOTE) & 0x60 != SPAWN_EMOTE_POOF
+        for _ in range(8):  # the new one, once there's room
+            if not game.read("wWildSpawnBattleSteps")[0] & SWAP_ADD:
+                break
+            step(game)
+        assert not game.read("wWildSpawnBattleSteps")[0] & SWAP_ADD
+        new = spawn_keys(game) - before
+        assert len(new) == 1, new
+        _, x, y, _, _ = new.pop()
+        px, py = game.read("wPlayerMapX")[0], game.read("wPlayerMapY")[0]
+        assert max(abs(x - px), abs(y - py)) >= 3
+
+
+def test_swap_puffs_an_on_screen_spawn(route_state):
+    with Game() as game:
+        game.load_state(route_state)
+        on_screen = {i for i, _ in bring_spawns_on_screen(game)}
+        assert on_screen == {i for i, _ in spawns(game)}
+        set_player_byte(game, SPAWN_EMOTE, 0)
+        ready_swap(game)
+        before = spawn_keys(game)
+        game.call("WildSpawnStep")  # a step's worth, while they stay on screen
+        emote = player_byte(game, SPAWN_EMOTE)
+        assert emote & 0x60 == SPAWN_EMOTE_POOF and emote & 0x1F in on_screen
+        assert spawn_keys(game) == before  # still there under the puff
+        assert game.read("wWildSpawnBattleSteps")[0] & SWAP_ADD  # its replacement waits
+
+
+def test_swap_never_takes_a_shiny(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        patch_always_shiny(game)
+        warp_to_route(game)
+        for index, _ in spawns(game):
+            game.call("DeleteObjectStruct", A=index)
+        before = spawn_keys(game)
+        ready_swap(game)
+        step(game)
+        assert game.read("wWildSpawnBattleSteps")[0] & 0x7F == 0  # the swap ran
+        assert before <= spawn_keys(game)
+
+
+def test_battle_resets_the_swap_count():
+    with Game() as game:
+        reach_town(game)
+        warp_to_route(game)
+        index, _ = spawns(game)[0]
+        game.write("wWildSpawnBattleSteps", bytes((20,)))
+        game.hook("BattleMenu")
+        game.hook("ExitBattle")
+        set_player_byte(game, SPAWN_EVENT, WILDSPAWN_EVENT_TOUCH | index)
+        game.until(lambda: "BattleMenu" in game.hits, limit=3000, button="a")
+        game.write("wEnemyMonHP", b"\x00\x01")
+        game.until(lambda: "ExitBattle" in game.hits, limit=6000, button="a", step=30)
+        game.tick(2)
+        assert game.read("wWildSpawnBattleSteps")[0] == 0
 
 
 def test_removed_spawn_frees_its_slot(route_state):
