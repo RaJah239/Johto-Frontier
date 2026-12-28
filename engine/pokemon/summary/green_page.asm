@@ -89,15 +89,25 @@ SummaryScreen_GreenPage:
 	ld a, BG_MAP_WIDTH * 2
 	ld [wListMovesLineSpacing], a
 	predef ListMovePP
-	; ListMovePP's PP glyph is the old stats screen's: use the battle font's
+	; ListMovePP's PP glyph ($3e twice) is the old stats screen's: use the
+	; 3-tile "PP" (SummaryScreen_LoadFont), before each move's numbers
 	hlbgcoord 4, 1, wSummaryScreenWindowBuffer
-	ld de, BG_MAP_WIDTH * 2
+	ld de, BG_MAP_WIDTH * 2 - 2
 	ld b, NUM_MOVES
 .pp_glyphs
 	ld a, [hl]
 	cp SUMMARY_TILE_ARROW
-	jr nz, .next_pp_glyph
-	ld [hl], SUMMARY_TILE_PP
+	jr nz, .no_pp_glyph
+	ld a, SUMMARY_TILE_PP
+	ld [hli], a
+	ld a, SUMMARY_TILE_PP_2
+	ld [hli], a
+	inc a
+	ld [hl], a
+	jr .next_pp_glyph
+.no_pp_glyph
+	inc hl
+	inc hl
 .next_pp_glyph
 	add hl, de
 	dec b

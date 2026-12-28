@@ -185,10 +185,7 @@ SummaryScreen_LoadFont::
 	ld hl, vTiles2 tile SUMMARY_TILE_SHINY
 	lb bc, BANK(ShinyIconsGFX), 1
 	call Get2bppViaHDMA
-	ld de, StatsScreenPageTilesGFX + ($3e - $31) tiles ; "PP"
-	ld hl, vTiles2 tile SUMMARY_TILE_PP
-	lb bc, BANK(StatsScreenPageTilesGFX), 1
-	call Get2bppViaHDMA
+	call .LoadPP
 	ld a, 1
 	ldh [rVBK], a
 	ld de, MoveTypeIconGFX
@@ -198,6 +195,47 @@ SummaryScreen_LoadFont::
 	xor a
 	ldh [rVBK], a
 	ret
+
+.LoadPP:
+; "PP" over 3 tiles, as Polished Crystal's: two of the font's "<PP>" P's, the
+; first half a tile in. Drawn in wSummaryScreenWindowBuffer, free until the
+; first page.
+	DEF SUMMARY_PP_DRAW EQUS "wSummaryScreenWindowBuffer"
+	ld hl, Font + ("<PP>" - $80) * LEN_1BPP_TILE
+	ld de, SUMMARY_PP_DRAW + LEN_1BPP_TILE
+	ld bc, LEN_1BPP_TILE
+	call CopyBytes
+	ld hl, SUMMARY_PP_DRAW + LEN_1BPP_TILE
+	ld c, LEN_1BPP_TILE
+.pp_row
+	ld a, [hl]
+	swap a ; the middle tile: the first P's right half, the second's left
+	ld [hl], a
+	ld b, a
+	push hl
+	ld de, -LEN_1BPP_TILE
+	add hl, de
+	and $0f ; the first P's left half, on the right
+	ld [hl], a
+	ld de, 2 * LEN_1BPP_TILE
+	add hl, de
+	ld a, b
+	and $f0 ; the second P's right half, on the left
+	ld [hl], a
+	pop hl
+	inc hl
+	dec c
+	jr nz, .pp_row
+	ld de, SUMMARY_PP_DRAW
+	ld hl, vTiles2 tile SUMMARY_TILE_PP
+	lb bc, BANK(@), 1
+	call Get1bpp
+	ld de, SUMMARY_PP_DRAW + LEN_1BPP_TILE
+	ld hl, vTiles2 tile SUMMARY_TILE_PP_2
+	lb bc, BANK(@), 2
+	assert SUMMARY_TILE_PP_3 == SUMMARY_TILE_PP_2 + 1
+	jmp Get1bpp
+	PURGE SUMMARY_PP_DRAW
 
 LoadStatsScreenPageTilesGFX:
 	ld de, StatsScreenPageTilesGFX

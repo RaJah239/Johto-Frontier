@@ -30,7 +30,8 @@ BG_ROW_18 = 0x9800 + 18 * 32
 BLUE_INTERRUPTS = bytes((22, 1, 31, 0, 35, 1, 43, 0, 47, 1, 55, 0, 59, 1, 67, 0,
                          71, 1, 79, 0, 83, 1, 91, 0, 127, 2, 0xFF))
 DIGIT_0 = 0xF6
-TILE_PP, TILE_ITEM, TILE_CATEGORY = 0x4D, 0x44, 0x50
+TILE_PP, TILE_PP_2, TILE_ITEM, TILE_CATEGORY = 0x4D, 0x53, 0x44, 0x50
+FONT_PP = 0xC2  # "<PP>"
 OAM_ITEM_TITLE, OAM_MOVE_TITLE, OAM_A_INFO, OAM_ARROW = 0x4C, 0x50, 0x40, 0x5C
 ARROW_PALS = (6, 6, 7, 7)
 TILE_UNOWN, UNOWN_RUN_1, TILE_UNOWN_2 = 0x79, 6, 0x51
@@ -313,7 +314,8 @@ def test_moves_page_lists_moves_types_and_item(town_state):
             name_row, pp_row = window_row(game, n * 2), window_row(game, n * 2 + 1)
             if n < count:
                 assert name_row[0] != SPACE and name_row[0] != 0xE3, n  # a name, not "-"
-                assert pp_row[4] == TILE_PP
+                assert pp_row[4:7] == bytes((TILE_PP, TILE_PP_2, TILE_PP_2 + 1))
+                assert number(pp_row[7:9]) is not None and pp_row[9] == SLASH
                 sprites = oam(game, 5 + n * 4, 4)
                 icon = 0x04 + types[2 + n] * 4
                 assert [s[2] for s in sprites] == [icon + i for i in range(4)]
@@ -331,10 +333,18 @@ def test_moves_page_lists_moves_types_and_item(town_state):
         assert tilemap_row(game, 13)[1] != SPACE
 
         icon = bytes(game.gb.memory[0, TILES2 + TILE_ITEM * 16:TILES2 + (TILE_ITEM + 9) * 16])
+        pp = [bg_tile(game, 0, tile) for tile in (TILE_PP, TILE_PP_2, TILE_PP_2 + 1)]
 
         # leaving the page puts the level back
         game.press("right", 2, 60)
         assert tilemap_row(game, 8)[2] != TILE_ITEM
+
+        # "PP": two of the font's P's, the first half a tile in
+        font_bank, font = game.symbol("Font")
+        p = bytes(game.gb.memory[font_bank, font + (FONT_PP - 0x80) * 8:font + (FONT_PP - 0x7F) * 8])
+        rows = [(r & 0xF0) >> 4 for r in p], [((r & 0x0F) << 4) | (r >> 4) for r in p], [(r & 0x0F) << 4 for r in p]
+        for tile, expected in zip(pp, rows):
+            assert tile == bytes(b for r in expected for b in (r, r))
 
         # its item's icon, without the Pack's corner pixels (farcall can't pass a)
         game.load_state(town_state)
