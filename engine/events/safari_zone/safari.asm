@@ -15,7 +15,8 @@ GiveSafariBalls:
 
 DoSafariStep::
 ; From CountStep. Returns carry if a script was started: the steps ran out, or
-; the balls did (after a fishing or headbutt battle). Away from the Safari Zone
+; the balls did (a fallback: Script_reloadmapafterbattle ends the game right
+; after the battle that used the last ball). Away from the Safari Zone
 ; (Fly, Teleport, Escape Rope), the game just ends.
 	ld hl, wStatusFlags2
 	bit STATUSFLAGS2_SAFARI_GAME_F, [hl]
@@ -78,9 +79,7 @@ CheckSafariGameMap:
 SafariZoneBattleScript::
 	randomwildmon
 	startbattle
-	reloadmapafterbattle
-	readmem wSafariBallsRemaining
-	iffalse SafariZoneOutOfBallsScript
+	reloadmapafterbattle ; ends the game here if that was the last ball
 	end
 
 SafariZoneTimeUpScript:
@@ -91,7 +90,7 @@ SafariZoneTimeUpScript:
 	closetext
 	farsjump SafariZoneEntrance_GameOverScript
 
-SafariZoneOutOfBallsScript:
+SafariZoneOutOfBallsScript::
 	playsound SFX_ELEVATOR_END
 	opentext
 	writetext SafariZoneOutOfBallsText

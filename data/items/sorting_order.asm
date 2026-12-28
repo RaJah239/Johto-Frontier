@@ -99,7 +99,7 @@ ItemNameOrder:
 	db SURF_MAIL
 
 ; NEXT POCKET
-; Ball Pocket - 15 total
+; Ball Pocket - 16 total
 ; Generic Pokéballs
 	db POKE_BALL
 	db PREMIER_BALL

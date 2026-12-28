@@ -1463,6 +1463,20 @@ Script_reloadmapafterbattle:
 	jr Script_reloadmap
 
 .was_wild
+; In a Safari Game, the last ball ends the game right after any wild battle
+; (walking, fishing, Headbutt, Rock Smash, Sweet Scent).
+	ld hl, wStatusFlags2
+	bit STATUSFLAGS2_SAFARI_GAME_F, [hl]
+	jr z, .not_out_of_safari_balls
+	ld a, [wSafariBallsRemaining]
+	and a
+	jr nz, .not_out_of_safari_balls
+	ld b, BANK(SafariZoneOutOfBallsScript)
+	ld hl, SafariZoneOutOfBallsScript
+	call ScriptJump
+	jr Script_reloadmap
+
+.not_out_of_safari_balls
 	ld a, [wBattleResult]
 	bit BATTLERESULT_BOX_FULL, a
 	jr z, Script_reloadmap

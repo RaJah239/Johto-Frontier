@@ -304,15 +304,17 @@ def test_safari_battle_run_always_escapes(game):
     assert on_map(game, "SAFARI_ZONE_AREA_1") and in_game(game)
 
 
-def test_last_ball_ends_the_battle_then_the_game(game):
+@pytest.mark.parametrize("start_type", [None, "BATTLETYPE_FISH", "BATTLETYPE_TREE"])
+def test_last_ball_ends_the_battle_then_the_game_at_once(game, start_type):
+    # any wild battle script (walking, fishing, Headbutt, ...): no step needed
     start_game_in_area_1(game, balls=1)
-    battle = SafariBattle(game)
+    steps = word(game, "wSafariStepsRemaining")
+    battle = SafariBattle(game, start_type=start_type and battle_type(start_type))
     game.write("wEnemyMonCatchRate", b"\x01")  # a miss, all but surely
     battle.choose(BALL)
     battle.finish()
     assert game.read("wSafariBallsRemaining") == b"\x00"
-    assert on_map(game, "SAFARI_ZONE_AREA_1")
-    step(game, "SAFARI_ZONE_AREA_1")
+    assert word(game, "wSafariStepsRemaining") == steps
     back_at_entrance(game)
 
 
