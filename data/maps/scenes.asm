@@ -22,6 +22,7 @@ MapScenes::
 	scene_var ROUTE_7_NATIONAL_PARK_GATE,                  wRoute7NationalParkGateSceneID
 	scene_var ROUTE_8,                                     wRoute8SceneID
 	scene_var ROUTE_8_NATIONAL_PARK_GATE,                  wRoute8NationalParkGateSceneID
+	scene_var SAFARI_ZONE_ENTRANCE,                        wSafariZoneEntranceSceneID
 	scene_var AZALEA_TOWN,                                 wAzaleaTownSceneID
 	scene_var GOLDENROD_GYM,                               wGoldenrodGymSceneID
 	scene_var GOLDENROD_MAGNET_TRAIN_STATION,              wGoldenrodMagnetTrainStationSceneID

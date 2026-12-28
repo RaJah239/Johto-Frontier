@@ -70,7 +70,7 @@ ItemIconPointers::
 	dba PocketPcIcon ; POCKET_PC
 	dba FieldGuideIcon ; FIELD_GUIDE
 	dba PokeCallIcon ; MAREEP_CALL
-	dba NoItemIcon ; ITEM_45
+	dba GreatBallIcon ; SAFARI_BALL (the Great Ball's shape in its own colors)
 	dba ClearBellIcon ; CLEAR_BELL
 	dba SilverWingIcon ; SILVER_WING
 	dba MoomooMilkIcon ; MOOMOO_MILK

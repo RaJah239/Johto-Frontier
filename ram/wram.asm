@@ -591,7 +591,10 @@ wWildMonPP:: ds NUM_MOVES
 
 wSomeoneIsRampaging:: db
 
-	ds 3
+; Safari Game battles (see SafariBattleTurn)
+wSafariMonAngerCount:: db
+wSafariMonEating:: db
+	ds 1
 
 wBattleEnd::
 
@@ -2937,7 +2940,10 @@ wOlivineGym::                                     db
 wCianwoodGym::                                    db
 wMahoganyGym::                                    db
 
-	ds 142
+wSafariZoneEntranceSceneID:: db
+wSafariStepsRemaining:: dw ; big-endian, during a Safari Game
+
+	ds 139
 
 ; best battle tower points, same order as the 12 points bytes below
 wBattleTowerMaxPoints:: ds 12
@@ -3086,6 +3092,7 @@ wHappinessStepCount:: db
 
 wPhoneList:: ds CONTACT_LIST_SIZE + 1
 
+wSafariBallsRemaining:: ; the Safari Game shares the Bug-Catching Contest's count
 wParkBallsRemaining:: db
 
 wRepelType:: db

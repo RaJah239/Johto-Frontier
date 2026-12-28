@@ -43,6 +43,11 @@ ResumeTrainerBattleMenu:
 	ld [wBattleMenuCursorPosition], a
 	jmp ExitMenu
 
+SafariBattleMenu:
+	ld hl, SafariBattleMenuHeader
+	call LoadMenuHeader
+	jr CommonBattleMenu
+
 ContestBattleMenu:
 	ld hl, ContestBattleMenuHeader
 	call LoadMenuHeader
@@ -119,3 +124,25 @@ ContestBattleMenuHeader:
 	ld de, wParkBallsRemaining
 	lb bc, PRINTNUM_LEADINGZEROS | 1, 2
 	jmp PrintNum
+
+SafariBattleMenuHeader:
+; the cursor positions SafariBattleTurn's BattleMenu reads: 1 Bait, 2 Ball,
+; 3 Rock, 4 Run
+	db MENU_BACKUP_TILES ; flags
+	menu_coords 4, 12, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1
+	dw .MenuData
+	db 1 ; default option
+
+.MenuData:
+	db STATICMENU_CURSOR | STATICMENU_WRAP | STATICMENU_DISABLE_B ; flags
+	dn 2, 2 ; rows, columns
+	db 6 ; spacing
+	dba .Text
+	dba ContestBattleMenuHeader.PrintParkBallsRemaining
+	assert wSafariBallsRemaining == wParkBallsRemaining
+
+.Text:
+	db "Bait@"
+	db "Ball×@"
+	db "Rock@"
+	db "Run@"

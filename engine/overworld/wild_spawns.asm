@@ -154,8 +154,8 @@ CheckWildSpawnsAllowed:
 	bit STATUSFLAGS_NO_WILD_ENCOUNTERS_F, a
 	jr nz, .no
 	ld a, [wStatusFlags2]
-	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, a
-	jr nz, .no ; not during the Bug-Catching Contest
+	and (1 << STATUSFLAGS2_BUG_CONTEST_TIMER_F) | (1 << STATUSFLAGS2_SAFARI_GAME_F)
+	jr nz, .no ; not during the Bug-Catching Contest or the Safari Game
 	newfarcall CheckNomadSigil
 	jr nz, .no ; the Nomad Sigil mod: no wild battles
 	ld a, [wEnvironment]

@@ -68,7 +68,7 @@ ItemNames::
 	li "Pocket PC"
 	li "Field Guide"
 	li "Flaaffy Call"
-	li "?????"
+	li "Safari Ball"
 	li "Clear Bell"
 	li "Silver Wing"
 	li "Moomoo Milk"

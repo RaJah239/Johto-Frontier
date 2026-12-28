@@ -74,7 +74,7 @@
 	const POCKET_PC    ; 42
 	const FIELD_GUIDE  ; 43
 	const MAREEP_CALL  ; 44
-	const ITEM_45      ; 45: placeholder
+	const SAFARI_BALL  ; 45
 	const CLEAR_BELL   ; 46
 	const SILVER_WING  ; 47
 	const MOOMOO_MILK  ; 48

@@ -82,7 +82,7 @@ ItemEffects:
 	dw PocketPCEffect      ; POCKET_PC
 	dw FieldGuideEffect    ; FIELD_GUIDE
 	dw NoEffect            ; MAREEP_CALL
-	dw NoEffect            ; ITEM_45
+	dw PokeBallEffect      ; SAFARI_BALL
 	dw NoEffect            ; CLEAR_BELL
 	dw NoEffect            ; SILVER_WING
 	dw RestoreHPEffect     ; MOOMOO_MILK
@@ -242,7 +242,10 @@ PokeBallEffect:
 	ld [wThrownBallWobbleCount], a
 	ld a, [wBattleType]
  	cp BATTLETYPE_CONTEST
+	jr z, .skip_return_to_battle
+	cp BATTLETYPE_SAFARI
 	call nz, ReturnToBattle_UseBall
+.skip_return_to_battle
 
 	ld hl, wOptions
 	res NO_TEXT_SCROLL, [hl]
@@ -576,6 +579,10 @@ ENDC
 	ld [wBattleTint], a ; BATTLE_TINT_NONE
 	farcall RefreshBattleTint
 
+	; no Exp. for a catch in the Safari Game: no Pokemon of the party is out
+	ld a, [wBattleType]
+	cp BATTLETYPE_SAFARI
+	jr z, .skip_capture_exp
 	ld a, [wTempSpecies]
 	ld l, a
 	ld a, [wCurPartyLevel]
@@ -588,6 +595,7 @@ ENDC
 	ld [wTempSpecies], a
 	ld a, h
 	ld [wCurPartyLevel], a
+.skip_capture_exp
 
 	ld a, [wTempSpecies]
 	call CheckCaughtMon
@@ -817,6 +825,8 @@ ENDC
 	ret z
 	cp BATTLETYPE_CONTEST
 	jr z, .used_park_ball
+	cp BATTLETYPE_SAFARI
+	jr z, .used_park_ball ; wSafariBallsRemaining
 
 	ld a, [wWildMon]
 	and a
@@ -908,6 +918,7 @@ BallMultiplierFunctionTable:
 	dbw MOON_BALL,   MoonBallMultiplier
 	dbw LOVE_BALL,   LoveBallMultiplier
 	dbw PARK_BALL,   ParkBallMultiplier
+	dbw SAFARI_BALL, ParkBallMultiplier
 	dbw SHINY_BALL,  ShinyBallMultiplier
 	db -1 ; end
 

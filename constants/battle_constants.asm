@@ -112,6 +112,7 @@ DEF SPDSPCDV_SHINY EQU $FF
 	const BATTLETYPE_INVERSE
 	const BATTLETYPE_TRICK_ROOM
 	const BATTLETYPE_TYPELESS
+	const BATTLETYPE_SAFARI ; set by StartBattle for wild battles in a Safari Game
 
 ; Ability popups and one-time ability messages shown once each time a mon is
 ; sent out (each side has its own flags: see send_out_popup.asm).

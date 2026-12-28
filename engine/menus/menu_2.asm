@@ -232,6 +232,36 @@ StartMenu_PrintBugContestStatus:
 .NoneString: db "None@"
 .LevelString: db "Level@"
 
+StartMenu_PrintSafariZoneStatus:
+	ld hl, wOptions
+	ld a, [hl]
+	push af
+	set NO_TEXT_SCROLL, [hl]
+	call StartMenu_DrawBugContestStatusBox
+	hlcoord 1, 1
+	ld de, .StepsString
+	call PlaceString
+	hlcoord 8, 1
+	ld de, wSafariStepsRemaining
+	lb bc, 2, 3
+	call PrintNum
+	hlcoord 11, 1
+	ld de, .MaxStepsString
+	call PlaceString
+	hlcoord 1, 2
+	ld de, StartMenu_PrintBugContestStatus.BallsString
+	call PlaceString
+	hlcoord 8, 2
+	ld de, wSafariBallsRemaining
+	lb bc, PRINTNUM_LEFTALIGN | 1, 2
+	call PrintNum
+	pop af
+	ld [wOptions], a
+	ret
+
+.StepsString: db "Steps:@"
+.MaxStepsString: db "/{d:SAFARI_ZONE_STEPS}@"
+
 FindApricornsInBag:
 ; Checks the bag for Apricorns.
 	ld hl, wKurtApricornCount

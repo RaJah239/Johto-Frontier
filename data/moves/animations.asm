@@ -15,6 +15,30 @@ BattleAnim_EatBerry:
 	anim_wait 96
 	anim_jump BattleAnimSub_RecoveryGlimmer
 
+BattleAnim_SafariThrowRock:
+	anim_1gfx BATTLE_ANIM_GFX_ROCKS
+	anim_sound 6, 2, SFX_THROW_BALL
+	anim_wait 16
+	anim_obj BATTLE_ANIM_OBJ_BIG_ROCK, 132, 56, $40
+	anim_wait 6
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_Y, $20, $1, $0
+	anim_sound 0, 1, SFX_PLACE_PUZZLE_PIECE_DOWN
+	anim_wait 40
+	anim_ret
+
+BattleAnim_SafariThrowBait:
+	anim_setobjpal PAL_BATTLE_OB_BROWN, PAL_BTLCUSTOM_BERRY
+	anim_1gfx BATTLE_ANIM_GFX_BERRY
+	anim_sound 6, 2, SFX_THROW_BALL
+	anim_wait 16
+	anim_obj BATTLE_ANIM_OBJ_BERRY, 132, 64, $10
+	anim_wait 32
+	anim_sound 0, 1, SFX_BITE
+	anim_wait 16
+	anim_sound 0, 1, SFX_BITE
+	anim_wait 24
+	anim_ret
+
 BattleAnim_Miss:
 BattleAnim_Dummy:
 	anim_ret

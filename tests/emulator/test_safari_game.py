@@ -1,0 +1,316 @@
+"""The Safari Game in the Johto Safari Zone (engine/events/safari_zone/safari.asm,
+SafariBattleTurn in engine/battle/core.asm, maps/areas/SafariZone/asm/SafariZoneEntrance.asm).
+
+The entrance officer takes the fee and gives 30 Safari Balls and 500 steps.
+Steps count down in the areas and rest houses; at 0, or with no balls left, the
+PA ends the game and the player is back at the entrance. Leaving through the
+entrance asks first. Every wild battle in a game is a Safari battle: no
+Pokemon is sent out, and the menu is Bait / Ball / Rock / Run. A Rock doubles
+the catch rate and angers, Bait halves it and feeds; caught Pokemon keep the
+Safari Ball and give no Exp.
+"""
+
+import re
+
+import pytest
+
+from battle_setup import MENU_PRESS_FRAMES, queue_script, queue_warp
+from harness import SPECIES, Game
+from opening import reach_town
+from test_quests import CHAR_MAP, encode_text
+from test_safari_zone_maps import CONSTS, ROOT, collision_at, warps
+
+CHAR_MAP.setdefault(":", 0x9C)
+
+SAFARI_GAME_F = 1 << 1  # STATUSFLAGS2_SAFARI_GAME_F
+CAUGHT_SAFARI_BALL = 0x10
+CAUGHT_BALL_MASK = 0x1F
+BAIT, BALL, ROCK, RUN = 1, 2, 3, 4  # 2x2 menu: Bait Ball / Rock Run
+WILD = SPECIES["TAUROS"]
+DIRECTIONS = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
+
+
+def battle_type(name):
+    text = (ROOT / "constants/battle_constants.asm").read_text(encoding="utf-8")
+    block = text.split("; battle types (wBattleType values)")[1].split("\n\n")[0]
+    return re.findall(r"\tconst (BATTLETYPE_\w+)", block).index(name)
+
+
+def on_map(game, name):
+    return game.read("wMapGroup", 2) == bytes(CONSTS[name][:2])
+
+
+def idle(game):
+    return game.read_raw("wScriptMode") == b"\x00" and game.read_raw("wMapReentryScriptQueueFlag")[0] == 0
+
+
+def word(game, name):
+    return int.from_bytes(game.read(name, 2), "big")
+
+
+def xy(game):
+    return game.read("wXCoord")[0], game.read("wYCoord")[0]
+
+
+def in_game(game):
+    return bool(game.read("wStatusFlags2")[0] & SAFARI_GAME_F)
+
+
+def run_script(game, *commands):
+    """Queue a script of (command, argument bytes) pairs, run from ROM0's spare header."""
+    bank, table = game.symbol("ScriptCommandTable")
+    dispatch = bytes(game.gb.memory[bank, table:table + 512])
+
+    def opcode(name):
+        pointer = game.symbol("Script_" + name)[1].to_bytes(2, "little")
+        return next(i // 2 for i in range(0, len(dispatch), 2) if dispatch[i:i + 2] == pointer)
+
+    script = b"".join(bytes((opcode(name),)) + args for name, args in commands)
+    game.gb.memory[0, 0x104:0x104 + len(script)] = script
+    game.write_raw("wMapReentryScriptQueueFlag", bytes((1, 1, 4, 1)))
+
+
+@pytest.fixture(scope="module")
+def town():
+    with Game() as game:
+        reach_town(game)
+        game.tick(60)
+        yield game, game.save_state()
+
+
+@pytest.fixture
+def game(town):
+    game, snapshot = town
+    game.load_state(snapshot)
+    return game
+
+
+def warp_to(game, map_name, x, y):
+    group, number = CONSTS[map_name][:2]
+    queue_warp(game, group, number, x, y)
+    game.until(lambda: on_map(game, map_name) and idle(game), limit=4000)
+    game.tick(60)
+
+
+def talk_to_entrance_officer(game, money):
+    game.write("wMoney", money.to_bytes(3, "big"))
+    warp_to(game, "SAFARI_ZONE_ENTRANCE", 3, 3)
+    game.press("up", 2, 20)  # face the officer at the desk
+    game.press("a", 2, 20)
+
+
+def start_game_in_area_1(game, balls=30, steps=500):
+    """A game already running, without the entrance."""
+    game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] | SAFARI_GAME_F,)))
+    game.write("wSafariBallsRemaining", bytes((balls,)))
+    game.write("wSafariStepsRemaining", steps.to_bytes(2, "big"))
+    warp_to(game, "SAFARI_ZONE_AREA_1", 18, 24)
+
+
+def step(game, map_name):
+    """Take one step onto open floor (no grass). Tries each open direction (the
+    follower may stand on one), so the step taken may not be the first."""
+    x, y = xy(game)
+    for button, (dx, dy) in DIRECTIONS.items():
+        if collision_at(map_name, x + dx, y + dy) == 0:
+            game.press(button, 20, 12)
+            if xy(game) != (x, y):
+                assert xy(game) == (x + dx, y + dy)
+                return
+    raise AssertionError(f"no step from {(x, y)} on {map_name}")
+
+
+def back_at_entrance(game):
+    """The game is over and the officer is done with the player."""
+    game.until(lambda: on_map(game, "SAFARI_ZONE_ENTRANCE") and xy(game) == (3, 3) and idle(game),
+               limit=6000, button="a")
+    game.tick(30)
+    assert not in_game(game)
+    assert game.read("wSafariZoneEntranceSceneID") == b"\x00"
+
+
+def test_officer_takes_the_fee_and_gives_balls_and_steps(game):
+    talk_to_entrance_officer(game, 10000)
+    game.until(lambda: on_map(game, "SAFARI_ZONE_AREA_1"), limit=6000, button="a")
+    game.until(lambda: idle(game), limit=600)
+    assert in_game(game)
+    assert game.read("wSafariBallsRemaining") == bytes((30,))
+    assert word(game, "wSafariStepsRemaining") == 500
+    assert int.from_bytes(game.read("wMoney", 3), "big") == 10000 - 500
+    assert xy(game) == warps("SAFARI_ZONE_AREA_1")[0][:2]
+
+
+def test_no_entry_without_the_fee(game):
+    talk_to_entrance_officer(game, 499)
+    game.until(lambda: idle(game), limit=3000, button="a")
+    game.tick(60)
+    assert on_map(game, "SAFARI_ZONE_ENTRANCE")
+    assert not in_game(game)
+    assert int.from_bytes(game.read("wMoney", 3), "big") == 499
+
+
+def test_steps_count_down_and_the_game_ends_at_zero(game):
+    start_game_in_area_1(game, steps=3)
+    step(game, "SAFARI_ZONE_AREA_1")
+    assert word(game, "wSafariStepsRemaining") == 2
+    game.write("wSafariStepsRemaining", (1).to_bytes(2, "big"))
+    step(game, "SAFARI_ZONE_AREA_1")
+    back_at_entrance(game)
+
+
+def test_the_game_ends_with_no_balls_left(game):
+    start_game_in_area_1(game, balls=0)
+    step(game, "SAFARI_ZONE_AREA_1")
+    back_at_entrance(game)
+
+
+def test_leaving_early_asks_first(game):
+    start_game_in_area_1(game)
+    group, number = CONSTS["SAFARI_ZONE_ENTRANCE"][:2]
+    # No (B): back into the Safari Zone, the game still on
+    queue_warp(game, group, number, 3, 0)
+    game.until(lambda: on_map(game, "SAFARI_ZONE_ENTRANCE"), limit=4000)
+    game.until(lambda: on_map(game, "SAFARI_ZONE_AREA_1") and idle(game), limit=6000, button="b")
+    assert in_game(game)
+    # Yes (A): the game is over
+    queue_warp(game, group, number, 3, 0)
+    game.until(lambda: on_map(game, "SAFARI_ZONE_ENTRANCE"), limit=4000)
+    back_at_entrance(game)
+
+
+def test_quit_ends_the_game(game):
+    start_game_in_area_1(game)
+    queue_script(game, "SafariZoneEntrance_GameOverScript")
+    back_at_entrance(game)
+
+
+def test_leaving_the_safari_zone_another_way_ends_the_game(game):
+    # (Fly, Teleport, an Escape Rope): the first step outside ends it
+    start_game_in_area_1(game)
+    warp_to(game, "SAFARI_ZONE_GATE", 5, 10)
+    step(game, "SAFARI_ZONE_GATE")
+    assert not in_game(game)
+    assert word(game, "wSafariStepsRemaining") == 500  # not counted outside
+
+
+def test_start_menu_box_shows_steps_and_balls(game):
+    start_game_in_area_1(game, balls=7, steps=123)
+    game.call("StartMenu_PrintSafariZoneStatus")
+    tilemap = game.read("wTilemap", 20 * 3)
+    assert tilemap[20 + 1:20 + 15] == encode_text("Steps: 123/500")
+    assert tilemap[40 + 1:40 + 9] == encode_text("Balls: 7")
+
+
+def test_no_visible_wild_spawns_in_a_game(game):
+    start_game_in_area_1(game)
+    assert game.call("CheckWildSpawnsAllowed")["carry"]  # no spawns
+
+
+class SafariBattle:
+    """A wild battle in a game, through the real Safari menu."""
+
+    def __init__(self, game, *, start_type=None):
+        self.game = game
+        game.hook("InitBattleMon")
+        game.hits.discard("InitBattleMon")
+        game.gb.hook_register(*game.symbol("SafariBattleTurn"), self._turn, None)
+        game.gb.hook_register(*game.symbol("Get2DMenuSelection"), self._menu, None)
+        game.hits.discard("SafariMenu")
+        if start_type is not None:
+            game.write("wBattleType", bytes((start_type,)))
+        run_script(game, ("loadwildmon", WILD.to_bytes(2, "little") + bytes((2,))),
+                   ("startbattle", b""), ("reloadmapafterbattle", b""), ("end", b""))
+        self.wait_for_menu()
+
+    def _turn(self, _):
+        self.game.write("wEnemyMonSpeed", b"\x00\x00")  # it never flees by chance
+
+    def _menu(self, _):
+        if self.game.read_raw("wBattleMode") != b"\x00":
+            self.game.hits.add("SafariMenu")
+
+    def close(self):
+        for name in ("SafariBattleTurn", "Get2DMenuSelection"):
+            self.game.gb.hook_deregister(*self.game.symbol(name))
+
+    def wait_for_menu(self):
+        # B is ignored by the menu, so it only gets through the text
+        self.game.until(lambda: "SafariMenu" in self.game.hits, limit=6000, button="b")
+        self.game.tick(10)
+
+    def choose(self, option):
+        """Move the open menu's cursor to option and pick it."""
+        row, column = divmod(self.game.read("wBattleMenuCursorPosition")[0] - 1, 2)
+        to_row, to_column = divmod(option - 1, 2)
+        if row != to_row:
+            self.game.press("down", MENU_PRESS_FRAMES, 10)
+        if column != to_column:
+            self.game.press("right", MENU_PRESS_FRAMES, 10)
+        self.game.hits.discard("SafariMenu")
+        self.game.press("a", MENU_PRESS_FRAMES, 10)
+
+    def finish(self):
+        self.game.until(lambda: self.game.read_raw("wBattleMode") == b"\x00" and idle(self.game),
+                        limit=8000, button="b")
+        self.game.tick(30)
+        self.close()
+
+
+def test_safari_battle_options(game):
+    start_game_in_area_1(game)
+    # every wild battle in a game is a Safari battle, a fishing one too
+    battle = SafariBattle(game, start_type=battle_type("BATTLETYPE_FISH"))
+    assert game.read("wBattleType")[0] == battle_type("BATTLETYPE_SAFARI")
+    assert "InitBattleMon" not in game.hits  # no Pokemon was sent out
+    assert game.read("wBattleMenuCursorPosition")[0] == BALL
+    base = game.read("wEnemyMonCatchRate")[0]
+    party_exp = game.read("wPartyMon1Exp", 3)
+
+    # Rock: twice the catch rate, angry (1-5, this turn counted), not eating
+    battle.choose(ROCK)
+    battle.wait_for_menu()
+    anger = game.read("wSafariMonAngerCount")[0]
+    assert anger <= 4 and game.read("wSafariMonEating")[0] == 0
+    assert game.read("wEnemyMonCatchRate")[0] == (min(base * 2, 255) if anger else base)
+    rate = game.read("wEnemyMonCatchRate")[0]
+
+    # Bait: half the catch rate, eating, not angry
+    battle.choose(BAIT)
+    battle.wait_for_menu()
+    assert game.read("wSafariMonEating")[0] <= 4 and game.read("wSafariMonAngerCount")[0] == 0
+    assert game.read("wEnemyMonCatchRate")[0] == max(rate // 2, 1)
+
+    # Ball: caught, in a Safari Ball, with no Exp. for the party
+    count = game.read("wPartyCount")[0]
+    game.write("wEnemyMonCatchRate", b"\xff")
+    game.write("wEnemyMonHP", (1).to_bytes(2, "big"))
+    battle.choose(BALL)
+    battle.finish()
+    assert game.read("wSafariBallsRemaining") == bytes((29,))
+    assert game.read("wPartyCount")[0] == count + 1
+    stride = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
+    caught = game.read("wPartyMon1CaughtBall", stride * count + 1)[-1]
+    assert caught & CAUGHT_BALL_MASK == CAUGHT_SAFARI_BALL
+    assert game.read("wPartyMon1Exp", 3) == party_exp
+    assert in_game(game)  # the game goes on
+
+
+def test_safari_battle_run_always_escapes(game):
+    start_game_in_area_1(game)
+    battle = SafariBattle(game)
+    battle.choose(RUN)
+    battle.finish()
+    assert game.read("wSafariBallsRemaining") == bytes((30,))
+    assert on_map(game, "SAFARI_ZONE_AREA_1") and in_game(game)
+
+
+def test_last_ball_ends_the_battle_then_the_game(game):
+    start_game_in_area_1(game, balls=1)
+    battle = SafariBattle(game)
+    game.write("wEnemyMonCatchRate", b"\x01")  # a miss, all but surely
+    battle.choose(BALL)
+    battle.finish()
+    assert game.read("wSafariBallsRemaining") == b"\x00"
+    assert on_map(game, "SAFARI_ZONE_AREA_1")
+    step(game, "SAFARI_ZONE_AREA_1")
+    back_at_entrance(game)

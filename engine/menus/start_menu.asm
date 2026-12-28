@@ -592,7 +592,7 @@ endc
 	and a
 	jr nz, .locked
 	ld a, [wStatusFlags2]
-	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, a
+	and (1 << STATUSFLAGS2_BUG_CONTEST_TIMER_F) | (1 << STATUSFLAGS2_SAFARI_GAME_F)
 	ld a, STARTMENUITEM_QUIT
 	ret nz
 	ld a, STARTMENUITEM_SAVE
@@ -673,11 +673,11 @@ endc
 	ret
 
 .OffsetContestY:
-; Shift hl down by 4 rows (y=0..3 -> y=4..7) during the Bug-Catching Contest.
-; Preserves af, bc, de.
+; Shift hl down by 4 rows (y=0..3 -> y=4..7) during the Bug-Catching Contest
+; or the Safari Game. Preserves af, bc, de.
 	push af
 	ld a, [wStatusFlags2]
-	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, a
+	and (1 << STATUSFLAGS2_BUG_CONTEST_TIMER_F) | (1 << STATUSFLAGS2_SAFARI_GAME_F)
 	jr z, .no_contest_offset
 	push bc
 	ld bc, 4 * SCREEN_WIDTH
@@ -1082,17 +1082,23 @@ endr
 	jmp Get2bppViaHDMA
 
 .DrawBugContestStatusBox:
-	ld hl, wStatusFlags2
-	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, [hl]
+; (or the Safari Game's)
+	ld a, [wStatusFlags2]
+	and (1 << STATUSFLAGS2_BUG_CONTEST_TIMER_F) | (1 << STATUSFLAGS2_SAFARI_GAME_F)
 	ret z
 	farjp StartMenu_DrawBugContestStatusBox
 
 .DrawBugContestStatus:
 	ld hl, wStatusFlags2
+	bit STATUSFLAGS2_SAFARI_GAME_F, [hl]
+	jr nz, .safari
 	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, [hl]
 	ret z
 .contest
 	farjp StartMenu_PrintBugContestStatus
+
+.safari
+	farjp StartMenu_PrintSafariZoneStatus
 
 StartMenu_ReloadBorrowed::
 ; FinishExitMenu, before the fade-in: a submenu's font and palette reloads
@@ -1232,16 +1238,28 @@ StartMenu_Exit:
 	ret
 
 StartMenu_Quit:
-; Retire from the bug catching contest.
+; Retire from the bug catching contest or the Safari Game.
+	ld a, [wStatusFlags2]
+	bit STATUSFLAGS2_SAFARI_GAME_F, a
+	jr nz, .safari
 
 	ld hl, .StartMenuContestEndText
 	call StartMenuYesNo
 	jr c, .DontEndContest
 	ld a, BANK(BugCatchingContestReturnToGateScript)
 	ld hl, BugCatchingContestReturnToGateScript
+.queue
 	call FarQueueScript
 	ld a, 4
 	ret
+
+.safari
+	ld hl, .StartMenuSafariEndText
+	call StartMenuYesNo
+	jr c, .DontEndContest
+	ld a, BANK(SafariZoneEntrance_GameOverScript)
+	ld hl, SafariZoneEntrance_GameOverScript
+	jr .queue
 
 .DontEndContest:
 	ld a, 0
@@ -1250,6 +1268,12 @@ StartMenu_Quit:
 .StartMenuContestEndText:
 	text_far _StartMenuContestEndText
 	text_end
+
+.StartMenuSafariEndText:
+	text "Would you like to"
+	line "end the Safari"
+	cont "Game?"
+	done
 
 StartMenu_GiveUp:
 ; abandon a grand gauntlet run from the battle room replaces the party

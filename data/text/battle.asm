@@ -172,6 +172,38 @@ WantToBattlePluralText::
 	line "want to battle!"
 	prompt
 
+BattleText_ThrewRock:
+	text "<PLAYER> threw a"
+	line "rock."
+	done
+
+BattleText_ThrewBait:
+	text "<PLAYER> threw"
+	line "some bait."
+	done
+
+BattleText_WildMonIsWatching:
+	text "Wild @"
+	text_ram wEnemyMonNickname
+	text_start
+	line "is watching"
+	cont "carefully."
+	prompt
+
+BattleText_WildMonIsEating:
+	text "Wild @"
+	text_ram wEnemyMonNickname
+	text_start
+	line "is eating!"
+	prompt
+
+BattleText_WildMonIsAngry:
+	text "Wild @"
+	text_ram wEnemyMonNickname
+	text_start
+	line "is angry!"
+	prompt
+
 BattleText_WildFled:
 	text "Wild @"
 	text_ram wEnemyMonNickname

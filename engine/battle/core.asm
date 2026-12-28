@@ -65,6 +65,8 @@ DoBattle:
 	ld a, [wBattleType]
 	cp BATTLETYPE_TUTORIAL
 	jmp z, BattleMenu
+	cp BATTLETYPE_SAFARI
+	jmp z, SafariBattleTurn
 	xor a
 	ld [wCurPartyMon], a
 .loop2
@@ -468,9 +470,14 @@ EnemyTriesToFlee:
 	ret
 
 CheckContestBattleOver:
+; The Bug-Catching Contest or the Safari Game is over when the balls run out.
 	ld a, [wBattleType]
 	cp BATTLETYPE_CONTEST
+	jr z, .check_balls
+	cp BATTLETYPE_SAFARI
 	jr nz, .contest_not_over
+.check_balls
+	assert wSafariBallsRemaining == wParkBallsRemaining
 	ld a, [wParkBallsRemaining]
 	and a
 	jr nz, .contest_not_over
@@ -482,6 +489,145 @@ CheckContestBattleOver:
 	ret
 
 .contest_not_over
+	and a
+	ret
+
+SafariBattleTurn:
+; A Safari Game battle (from DoBattle): no Pokemon is sent out. Each turn the
+; player throws a Ball, Bait or a Rock, or runs; then the wild Pokemon eats, is
+; angry or watches, and may flee (CheckSafariMonRan).
+	xor a
+	ld [wSafariMonAngerCount], a
+	ld [wSafariMonEating], a
+	ld a, 2 ; Ball
+	ld [wBattleMenuCursorPosition], a
+.loop
+	call CheckContestBattleOver
+	ret c
+	call BattleMenu
+	ret c
+	ld a, [wBattleEnded]
+	and a
+	ret nz
+	call HandleSafariAngerEatingStatus
+	call CheckSafariMonRan
+	ld a, [wBattleEnded]
+	and a
+	jr z, .loop
+	ret
+
+HandleSafariAngerEatingStatus:
+; Count down eating, else anger (the catch rate is back to normal when the
+; anger is over), and say which.
+	ld hl, wSafariMonEating
+	ld a, [hl]
+	and a
+	jr z, .angry
+	dec [hl]
+	ld hl, BattleText_WildMonIsEating
+	jr .finish
+
+.angry
+	dec hl
+	assert wSafariMonEating - 1 == wSafariMonAngerCount
+	ld a, [hl]
+	and a
+	ld hl, BattleText_WildMonIsWatching
+	jr z, .finish
+	ld hl, wSafariMonAngerCount
+	dec [hl]
+	ld hl, BattleText_WildMonIsAngry
+	jr nz, .finish
+	push hl
+	ld a, [wEnemyMonSpecies]
+	ld [wCurSpecies], a
+	call GetBaseData
+	ld a, [wBaseCatchRate]
+	ld [wEnemyMonCatchRate], a
+	pop hl
+.finish
+	push hl
+	call SafeLoadTempTilemapToTilemap
+	pop hl
+	jmp StdBattleTextbox
+
+CheckSafariMonRan:
+; The wild Pokemon always flees once the balls are gone. Else as in Gen 1: it
+; flees if a random number is below 2 * its Speed (it always does above 127),
+; a quarter as likely while eating and twice as likely while angry.
+	ld a, [wSafariBallsRemaining]
+	and a
+	jr z, .flee
+	ld a, [wEnemyMonSpeed + 1]
+	add a
+	jr c, .flee
+	ld b, a
+	ld a, [wSafariMonEating]
+	and a
+	jr z, .not_eating
+	srl b
+	srl b
+.not_eating
+	ld a, [wSafariMonAngerCount]
+	and a
+	jr z, .roll
+	sla b
+	jr nc, .roll
+	ld b, $ff
+.roll
+	call BattleRandom
+	cp b
+	ret nc
+.flee
+	jmp WildFled_EnemyFled_LinkBattleCanceled
+
+BattleMenu_Rock:
+; doubles the catch rate, makes the wild Pokemon angry and stops it eating
+	ld hl, BattleText_ThrewRock
+	call StdBattleTextbox
+	ld hl, wEnemyMonCatchRate
+	ld a, [hl]
+	add a
+	jr nc, .got_rate
+	ld a, $ff
+.got_rate
+	ld [hl], a
+	ld de, ANIM_SAFARI_THROW_ROCK
+	call Call_PlayBattleAnim
+	ld hl, wSafariMonAngerCount
+	ld de, wSafariMonEating
+	jr BaitRockCommon
+
+BattleMenu_Bait:
+; halves the catch rate (never to 0), makes the wild Pokemon eat and calms it
+	ld hl, BattleText_ThrewBait
+	call StdBattleTextbox
+	ld hl, wEnemyMonCatchRate
+	srl [hl]
+	jr nz, .got_rate
+	inc [hl]
+.got_rate
+	ld de, ANIM_SAFARI_THROW_BAIT
+	call Call_PlayBattleAnim
+	ld hl, wSafariMonEating
+	ld de, wSafariMonAngerCount
+	; fallthrough
+
+BaitRockCommon:
+; [de] = 0; [hl] += 1-5 (at most $ff)
+	xor a
+	ld [de], a
+.random
+	call BattleRandom
+	and 7
+	cp 5
+	jr nc, .random
+	inc a
+	add [hl]
+	jr nc, .got_count
+	ld a, $ff
+.got_count
+	ld [hl], a
 	and a
 	ret
 
@@ -3231,6 +3377,8 @@ TryToRunAwayFromBattle:
 	ld a, [wBattleType]
 	cp BATTLETYPE_CONTEST
 	jr z, .can_escape
+	cp BATTLETYPE_SAFARI
+	jr z, .can_escape
 
 	ld a, [wLinkMode]
 	and a
@@ -4747,6 +4895,8 @@ BattleMenu:
 	ld a, [wBattleType]
 	cp BATTLETYPE_TUTORIAL
 	jr z, .ok
+	cp BATTLETYPE_SAFARI
+	jr z, .ok
 	call EmptyBattleTextbox
 	call UpdateBattleHuds
 	call EmptyBattleTextbox_LoadTilemapToTempTilemap
@@ -4766,6 +4916,8 @@ BattleMenu:
 
 .loop
 	ld a, [wBattleType]
+	cp BATTLETYPE_SAFARI
+	jr z, .safari
 	cp BATTLETYPE_CONTEST
 	jr nz, .not_contest
 	farcall ContestBattleMenu
@@ -4803,6 +4955,19 @@ BattleMenu:
 	cp $4
 	jmp z, BattleMenu_Run
 	jr .loop
+
+.safari
+	farcall SafariBattleMenu
+	ld a, 1
+	ldh [hBGMapMode], a
+	ld a, [wBattleMenuCursorPosition]
+	dec a
+	jmp z, BattleMenu_Bait
+	dec a
+	jr z, BattleMenu_Pack ; Ball
+	dec a
+	jmp z, BattleMenu_Rock
+	jmp BattleMenu_Run
 
 BattleMenu_ThinkingFight:
 ; The move list is on screen already: MoveSelectionScreen draws the same one
@@ -4850,6 +5015,8 @@ BattleMenu_Pack:
 	jr z, .tutorial
 	cp BATTLETYPE_CONTEST
 	jr z, .contest
+	cp BATTLETYPE_SAFARI
+	jr z, .safari
 
 	ld a, 2
 	ld [wCurrentBattleWindow], a
@@ -4866,10 +5033,15 @@ BattleMenu_Pack:
 	call DoItemEffect
 	jr .UseItem
 
+.safari
+	ld a, SAFARI_BALL
+	jr .throw_ball
+
 .contest
-	call ClearSprites
 	ld a, PARK_BALL
+.throw_ball
 	ld [wCurItem], a
+	call ClearSprites
 	call DoItemEffect
 	jr .UseItem
 
@@ -4928,6 +5100,8 @@ BattleMenu_Pack:
 	call ClearSprites
 	ld a, [wBattleType]
 	cp BATTLETYPE_TUTORIAL
+	jr z, .tutorial2
+	cp BATTLETYPE_SAFARI ; the player's backpic stays
 	call nz, GetBattleMonBackpic
 
 .tutorial2
@@ -4935,7 +5109,9 @@ BattleMenu_Pack:
 	ld a, $1
 	ld [wMenuCursorY], a
 	call ExitMenu
-	call UpdateBattleHUDs
+	ld a, [wBattleType]
+	cp BATTLETYPE_SAFARI
+	call nz, UpdateBattleHUDs
 	call WaitBGMap
 	call LoadTilemapToTempTilemap
 	call ClearWindowData
@@ -8275,6 +8451,16 @@ StartBattle:
 	ld a, [wTimeOfDayPal]
 	push af
 	call BattleIntro
+	; After BattleIntro, which still shows the fishing and headbutt texts.
+	ld a, [wStatusFlags2]
+	bit STATUSFLAGS2_SAFARI_GAME_F, a
+	jr z, .not_safari
+	ld a, [wBattleMode]
+	dec a ; WILD_BATTLE
+	jr nz, .not_safari
+	ld a, BATTLETYPE_SAFARI
+	ld [wBattleType], a
+.not_safari
 	call DoBattle
 	farcall ExitBattle
 	pop af

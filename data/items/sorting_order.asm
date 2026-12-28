@@ -108,6 +108,7 @@ ItemNameOrder:
 	db SHINY_BALL
 	db MASTER_BALL 
 	db PARK_BALL
+	db SAFARI_BALL
 	db GAUNTLET_BALL
 
 ; Kurt's Pokéballs
@@ -277,7 +278,6 @@ ItemNameOrder:
 	db SQUIRTBOTTLE
 
 ; Placeholders
-	db ITEM_45
 	db ITEM_5B
 	db ITEM_6A
 	db ITEM_88
@@ -294,7 +294,6 @@ ItemAlphaOrder:
 ; data/items/names.asm (case- and accent-insensitive; ties break on item id).
 ; NO_ITEM leads so it sorts to the top, like ItemNameOrder.
 	db NO_ITEM
-	db ITEM_45 ; unused
 	db ITEM_5B ; unused
 	db ITEM_6A ; unused
 	db ITEM_88 ; unused
@@ -458,6 +457,7 @@ ItemAlphaOrder:
 	db ROCKY_HELMET
 	db ROOT_FOSSIL
 	db SACRED_ASH
+	db SAFARI_BALL
 	db SAND_SHARD
 	db SCOPE_LENS
 	db SCYTHER_CALL

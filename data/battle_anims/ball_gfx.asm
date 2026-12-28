@@ -29,6 +29,8 @@ BattleBallGFX:
 	dba AnimObjPremierBallGFX
 	db PARK_BALL
 	dba AnimObjParkBallGFX
+	db SAFARI_BALL
+	dba AnimObjGreatBallGFX
 	db SHINY_BALL
 	dba AnimObjShinyBallGFX
 	db GAUNTLET_BALL

@@ -356,6 +356,8 @@ SpecialBattleAnimations::
 	dba BattleAnim_SpinGuard
 	dba BattleAnim_BattleFlinch
 	dba BattleAnim_EatBerry
+	dba BattleAnim_SafariThrowRock
+	dba BattleAnim_SafariThrowBait
 	assert_table_length NUM_BATTLE_ANIMS
 	assert BANK(SpecialBattleAnimations) == BANK(BattleAnimations), \
 		"GetBattleAnimPointer maps BANK(BattleAnimations) for both tables"

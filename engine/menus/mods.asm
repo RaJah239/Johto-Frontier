@@ -798,11 +798,11 @@ DEF DEX_TRACKER_BAR_WIDTH EQU 5 ; 4 px per 5 KOs
 	assert PAL_BG_TEXT == 7 ; the last BG palette
 
 DexTracker_OffsetContestY:
-; Shift hl down by 4 rows (y=0..3 -> y=4..7) during the Bug-Catching Contest.
-; Preserves af, bc, de.
+; Shift hl down by 4 rows (y=0..3 -> y=4..7) during the Bug-Catching Contest
+; or the Safari Game. Preserves af, bc, de.
 	push af
 	ld a, [wStatusFlags2]
-	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, a
+	and (1 << STATUSFLAGS2_BUG_CONTEST_TIMER_F) | (1 << STATUSFLAGS2_SAFARI_GAME_F)
 	jr z, .done
 	push bc
 	ld bc, (DEX_TRACKER_CONTEST_BOX_Y - DEX_TRACKER_BOX_Y) * SCREEN_WIDTH

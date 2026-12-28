@@ -924,6 +924,10 @@ CountStep:
 	call DoRepelStep
 	jr c, .doscript
 
+	; The Safari Game's steps
+	farcall DoSafariStep
+	jr c, .doscript
+
 	; Count down to the follower's next chance to find an item
 	ld hl, wFollowerPickupSteps
 	ld a, [hl]

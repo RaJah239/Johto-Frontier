@@ -70,6 +70,10 @@ SECTION "Whiteout", ROMX
 INCLUDE "engine/events/whiteout.asm"
 
 
+SECTION "Safari Game", ROMX
+INCLUDE "engine/events/safari_zone/safari.asm"
+
+
 SECTION "bank5", ROMX
 INCLUDE "engine/rtc/rtc.asm"
 INCLUDE "engine/overworld/overworld.asm"

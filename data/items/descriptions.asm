@@ -69,7 +69,7 @@ ItemDescriptions:
 	dw PocketPCDesc
 	dw FieldGuideDesc
 	dw MareepCallDesc
-	dw Item45Desc
+	dw SafariBallDesc
 	dw ClearBellDesc
 	dw SilverWingDesc
 	dw MoomooMilkDesc
@@ -971,6 +971,10 @@ ParkBallDesc:
 	db   "The Bug-Catching"
 	next "Contest BALL.@"
 
+SafariBallDesc:
+	db   "Used only in the"
+	next "Safari Zone.@"
+
 PremierBallDesc:
 	db   "A rare, commemor-"
 	next "ative Ball.@"
@@ -1032,7 +1036,6 @@ GauntletBallDesc:
 	db   "Grand Gauntlet"
 	next "keepsake ball.@"
 
-Item45Desc:
 Item5BDesc:
 Item6ADesc:
 Item88Desc:
