@@ -6,6 +6,11 @@ TryWildEncounter_Safari::
 ; From RandomEncounter in a Safari Game. Returns carry with a wild Pokemon from
 ; SafariZoneMons: at SAFARI_SURF_RATE while surfing, else at the Bug-Catching
 ; Contest's rate in tall grass.
+if DEF(_DEBUG)
+	ldh a, [hJoypadDown]
+	and A_BUTTON
+	jr nz, .no ; holding A ignores encounters, as TryWildEncounter does
+endc
 	call IsSafariSurfing
 	ld b, SAFARI_SURF_RATE
 	jr z, .got_rate

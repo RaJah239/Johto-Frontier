@@ -14,6 +14,7 @@ import pytest
 
 from harness import SPECIES, Game
 from opening import reach_town
+from test_debug_menu import DEBUG_ROM, needs_debug_rom, new_debug_game
 from test_safari_game import SAFARI_GAME_F, warp_to
 from test_safari_zone_maps import ROOT, arrival
 
@@ -125,6 +126,7 @@ def test_choose_has_nothing_outside_the_areas(game):
 
 
 PLAYER_NORMAL, PLAYER_SURF = 0, 4
+A_BUTTON, D_UP = 0x01, 0x40
 COLL_TALL_GRASS = 0x18
 
 
@@ -193,6 +195,25 @@ def test_fishing_outside_a_game_uses_the_fish_groups(game):
     warp_to(game, "SAFARI_ZONE_AREA_4", *arrival("SAFARI_ZONE_AREA_4"))
     picks = fish(game, OLD_ROD, 80, safari=False)
     assert picks and {level for _, level in picks} == {10}  # the Pond's Old Rod level
+
+
+@needs_debug_rom
+def test_holding_a_stops_safari_encounters_in_the_debug_rom():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        for area, state in (("SAFARI_ZONE_AREA_1", PLAYER_NORMAL), ("SAFARI_ZONE_AREA_3", PLAYER_SURF)):
+            warp_to(game, area, *arrival(area))
+            for held, found in ((0, True), (A_BUTTON | D_UP, False), (A_BUTTON, False)):
+                hits = sum(bool(game.call("TryWildEncounter_Safari",
+                                          writes=in_grass(state, hJoypadDown=bytes((held,))))["carry"])
+                           for _ in range(60))
+                assert bool(hits) == found, (area, held)
+
+
+def test_holding_a_does_not_stop_safari_encounters_in_the_normal_rom(game):
+    warp_to(game, "SAFARI_ZONE_AREA_1", *arrival("SAFARI_ZONE_AREA_1"))
+    assert sum(bool(game.call("TryWildEncounter_Safari", writes=in_grass(hJoypadDown=bytes((A_BUTTON,))))["carry"])
+               for _ in range(60))
 
 
 def random_encounter_scripts(game, tries):
