@@ -35,6 +35,10 @@ endr
 	jr nc, .no_bite
 
 .bite
+	ld a, [wStatusFlags2]
+	bit STATUSFLAGS2_SAFARI_GAME_F, a
+	jr nz, .safari_game
+
 	; Get encounter data by rod:
 	; 0: Old
 	; 1: Good
@@ -75,6 +79,20 @@ endr
 
 .no_bite
 	ld de, 0
+	ret
+
+.safari_game
+; the rod's list in SafariZoneMons (data/wild/safari_mons.asm)
+	assert SAFARI_LIST_GOOD_ROD == SAFARI_LIST_OLD_ROD + 1 && SAFARI_LIST_SUPER_ROD == SAFARI_LIST_OLD_ROD + 2
+	ld a, b
+	add SAFARI_LIST_OLD_ROD
+	ld e, a
+	farcall ChooseSafariMon
+	jr nc, .no_bite
+	ld a, [wTempWildMonSpecies]
+	ld d, a
+	ld a, [wCurPartyLevel]
+	ld e, a
 	ret
 
 .TimeEncounter:

@@ -1,14 +1,14 @@
-; Wild Pokemon in a Safari Game: RandomEncounter and Sweet Scent pick them
-; from SafariZoneMons (data/wild/safari_mons.asm), apart from the
+; Wild Pokemon in a Safari Game: RandomEncounter, Sweet Scent and the rods
+; pick them from SafariZoneMons (data/wild/safari_mons.asm), apart from the
 ; Bug-Catching Contest's.
 
 TryWildEncounter_Safari::
 ; From RandomEncounter in a Safari Game. Returns carry with a wild Pokemon from
-; SafariZoneMons, at the Bug-Catching Contest's rate in tall grass; never while
-; surfing (the lists are land Pokemon).
-	ld a, [wPlayerState]
-	cp PLAYER_SURF
-	jr z, .no
+; SafariZoneMons: at SAFARI_SURF_RATE while surfing, else at the Bug-Catching
+; Contest's rate in tall grass.
+	call IsSafariSurfing
+	ld b, SAFARI_SURF_RATE
+	jr z, .got_rate
 	ld a, [wPlayerTileCollision]
 	call CheckSuperTallGrassTile
 	ld b, 40 percent
@@ -29,10 +29,35 @@ TryWildEncounter_Safari::
 	and a
 	ret
 
+IsSafariSurfing:
+; z if the player is surfing
+	ld a, [wPlayerState]
+	cp PLAYER_SURF
+	ret z
+	cp PLAYER_SURF_PIKA
+	ret
+
 ChooseWildEncounter_Safari::
 ; Pick a wild Pokemon (wTempWildMonSpecies, wCurPartyLevel) from this map's
-; SafariZoneMons list for the time of day, and return carry; no carry if the
-; map has no list.
+; surf list while surfing, else its list for the time of day, and return
+; carry; no carry if the map has no such list.
+	ld e, SAFARI_LIST_SURF
+	call IsSafariSurfing
+	jr z, ChooseSafariMon
+	; morning, day (and evening), night
+	assert MORN_F == SAFARI_LIST_MORN && DAY_F == SAFARI_LIST_DAY && NITE_F == SAFARI_LIST_NITE && EVE_F == 3
+	ld a, [wTimeOfDay]
+	cp EVE_F
+	jr nz, .got_time
+	ld a, DAY_F
+.got_time
+	ld e, a
+	; fallthrough
+
+ChooseSafariMon::
+; Pick a wild Pokemon (wTempWildMonSpecies, wCurPartyLevel) from list e
+; (SAFARI_LIST_*) of this map's SafariZoneMons entry, and return carry; no
+; carry if the map has no such list.
 	ld hl, SafariZoneMons
 .find_map
 	ld a, [hli]
@@ -48,25 +73,19 @@ ChooseWildEncounter_Safari::
 	cp c
 	jr z, .got_map
 .next_map
-	ld de, 3 * 2
-	add hl, de
+	ld bc, NUM_SAFARI_LISTS * 2
+	add hl, bc
 	jr .find_map
 
 .got_map
-	; morning, day (and evening), night
-	assert MORN_F == 0 && DAY_F == 1 && NITE_F == 2 && EVE_F == 3
-	ld a, [wTimeOfDay]
-	cp EVE_F
-	jr nz, .got_time
-	ld a, DAY_F
-.got_time
-	add a
-	ld e, a
 	ld d, 0
+	add hl, de
 	add hl, de
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	or h
+	ret z ; no list (and no carry)
 
 	push hl
 .random

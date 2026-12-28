@@ -1,9 +1,10 @@
 """The Safari Zone's own wild Pokemon (data/wild/safari_mons.asm, picked by
 engine/events/safari_zone/wild.asm), apart from the Bug-Catching Contest's.
 
-Each area has a list for the morning, the day (and evening) and the night; a
-list's chances add up to 100. In a Safari Game, walking in grass and Sweet
-Scent pick from the area's list, and the battle is a Safari battle.
+Each area has a list for the morning, the day (and evening) and the night,
+and the areas with water one for surfing and one per rod; a list's chances add
+up to 100. In a Safari Game, walking in grass, surfing, Sweet Scent and the
+rods pick from the area's lists, and the battle is a Safari battle.
 """
 
 import re
@@ -19,12 +20,18 @@ from test_safari_zone_maps import ROOT, arrival
 DATA = ROOT / "data/wild/safari_mons.asm"
 MORN, DAY, NITE, EVE = 0, 1, 2, 3
 AREAS = [f"SAFARI_ZONE_AREA_{n}" for n in range(1, 5)]
+WATER_AREAS = [f"SAFARI_ZONE_AREA_{n}" for n in (1, 3, 4)]
+KINDS = ("Morn", "Day", "Nite", "Surf", "OldRod", "GoodRod", "SuperRod")
+OLD_ROD, GOOD_ROD, SUPER_ROD = 0, 1, 2
+FISHGROUP_POND = 4
 
 
 def safari_lists():
-    """{(area, 'Morn'|'Day'|'Nite'): [(chance, species, min, max), ...]}"""
+    """{(area, kind): [(chance, species, min, max), ...]} for each KINDS list
+    an area has (0 for none)"""
     text = DATA.read_text(encoding="utf-8")
-    areas = re.findall(r"\tsafari_area (\w+), \.(\w+), \.(\w+), \.(\w+)", text)
+    areas = [[name.strip() for name in line.split(",")]
+             for line in re.findall(r"\tsafari_area (.+)", text)]
     lists, current, labels = {}, [], []
     for line in text.splitlines():
         label = re.match(r"\.(\w+):", line)
@@ -38,8 +45,9 @@ def safari_lists():
             for name in labels:
                 lists[name] = current
             current, labels = [], []
-    return {(area, time): lists[label] for area, *names in areas
-            for time, label in zip(("Morn", "Day", "Nite"), names)}
+    assert all(len(names) == len(KINDS) for _, *names in areas)
+    return {(area, kind): lists[label[1:]] for area, *names in areas
+            for kind, label in zip(KINDS, names) if label != "0"}
 
 
 LISTS = safari_lists()
@@ -47,7 +55,13 @@ LISTS = safari_lists()
 
 def test_every_area_has_a_list_for_each_time_of_day():
     assert sorted({area for area, _ in LISTS}) == AREAS
-    assert len(LISTS) == 3 * len(AREAS)
+    for kind in KINDS[:3]:
+        assert sorted(area for area, k in LISTS if k == kind) == AREAS
+
+
+def test_areas_with_water_have_surf_and_rod_lists():
+    for kind in KINDS[3:]:
+        assert sorted(area for area, k in LISTS if k == kind) == WATER_AREAS
 
 
 @pytest.mark.parametrize("key", sorted(LISTS), ids=lambda k: f"{k[0][-1]}-{k[1]}")
@@ -125,10 +139,60 @@ def encounters(game, name, tries, state=PLAYER_NORMAL):
     return sum(bool(game.call(name, writes=in_grass(state))["carry"]) for _ in range(tries))
 
 
-def test_no_safari_encounter_while_surfing(game):
-    warp_to(game, "SAFARI_ZONE_AREA_1", 18, 24)
+def allowed_levels(mons):
+    allowed = {}
+    for _, species, low, high in mons:
+        allowed.setdefault(SPECIES[species], set()).update(range(low, high + 1))
+    return allowed
+
+
+@pytest.mark.parametrize("area", WATER_AREAS)
+def test_surfing_picks_from_the_surf_list(game, area):
+    warp_to(game, area, *arrival(area))
+    allowed = allowed_levels(LISTS[(area, "Surf")])
+    seen = set()
+    for _ in range(60):
+        assert game.call("ChooseWildEncounter_Safari", writes=in_grass(PLAYER_SURF))["carry"]
+        species, level = game.read("wTempWildMonSpecies")[0], game.read("wCurPartyLevel")[0]
+        assert level in allowed.get(species, ()), (species, level)
+        seen.add(species)
+    assert len(seen) > 1
+    assert encounters(game, "TryWildEncounter_Safari", 120, PLAYER_SURF) > 0
+
+
+def test_no_surf_encounter_in_the_desert(game):
+    warp_to(game, "SAFARI_ZONE_AREA_2", *arrival("SAFARI_ZONE_AREA_2"))
+    assert not game.call("ChooseWildEncounter_Safari", writes=in_grass(PLAYER_SURF))["carry"]
     assert encounters(game, "TryWildEncounter_Safari", 60, PLAYER_SURF) == 0
     assert encounters(game, "TryWildEncounter_Safari", 60) > 0
+
+
+def fish(game, rod, tries, safari=True):
+    flags = game.read("wStatusFlags2")[0] & ~SAFARI_GAME_F & 0xFF
+    picks = []
+    for _ in range(tries):
+        result = game.call("Fish", D=FISHGROUP_POND, E=rod,
+                           writes={"wStatusFlags2": bytes((flags | (SAFARI_GAME_F if safari else 0),))})
+        if result["D"]:
+            picks.append((game.read("wTempWildMonSpecies")[0], result["E"]))
+    return picks
+
+
+@pytest.mark.parametrize("area", WATER_AREAS)
+@pytest.mark.parametrize("rod, kind", [(OLD_ROD, "OldRod"), (GOOD_ROD, "GoodRod"), (SUPER_ROD, "SuperRod")])
+def test_each_rod_fishes_from_its_own_list(game, area, rod, kind):
+    warp_to(game, area, *arrival(area))
+    allowed = allowed_levels(LISTS[(area, kind)])
+    picks = fish(game, rod, 80)
+    assert 10 < len(picks) < 80  # the fish group's bite chance still applies
+    for species, level in picks:
+        assert level in allowed.get(species, ()), (kind, species, level)
+
+
+def test_fishing_outside_a_game_uses_the_fish_groups(game):
+    warp_to(game, "SAFARI_ZONE_AREA_4", *arrival("SAFARI_ZONE_AREA_4"))
+    picks = fish(game, OLD_ROD, 80, safari=False)
+    assert picks and {level for _, level in picks} == {10}  # the Pond's Old Rod level
 
 
 def random_encounter_scripts(game, tries):
@@ -162,3 +226,12 @@ def test_sweet_scent_in_a_game_picks_a_safari_mon(game):
     assert game.read("wScriptVar")[0] == 1
     species = game.read("wTempWildMonSpecies")[0]
     assert species in {SPECIES[s] for _, s, *_ in LISTS[("SAFARI_ZONE_AREA_4", "Nite")]}
+
+
+def test_sweet_scent_while_surfing_picks_from_the_surf_list(game):
+    warp_to(game, "SAFARI_ZONE_AREA_3", *arrival("SAFARI_ZONE_AREA_3"))
+    game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] | SAFARI_GAME_F,)))
+    game.call("SweetScentEncounter", writes=in_grass(PLAYER_SURF))
+    assert game.read("wScriptVar")[0] == 1
+    species = game.read("wTempWildMonSpecies")[0]
+    assert species in {SPECIES[s] for _, s, *_ in LISTS[("SAFARI_ZONE_AREA_3", "Surf")]}
