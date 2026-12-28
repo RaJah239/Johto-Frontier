@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
-from harness import Game
+from harness import MOVES, Game
 from test_battle import call_rom_routine
 from opening import reach_town
 from pc_setup import fill_pc, open_bills_pc
@@ -32,6 +32,7 @@ BLUE_INTERRUPTS = bytes((22, 1, 31, 0, 35, 1, 43, 0, 47, 1, 55, 0, 59, 1, 67, 0,
 DIGIT_0 = 0xF6
 TILE_PP, TILE_PP_2, TILE_ITEM, TILE_CATEGORY, TILE_CONTACT = 0x4D, 0x53, 0x44, 0x50, 0x52
 FONT_PP = 0xC2  # "<PP>"
+TILE_INNER_CORNER, TILE_PANEL_TOP, DASH, PERCENT = 0x37, 0x38, 0xE3, 0xC9
 OAM_ITEM_TITLE, OAM_MOVE_TITLE, OAM_A_INFO, OAM_ARROW = 0x4C, 0x50, 0x40, 0x5C
 ARROW_PALS = (6, 6, 7, 7)
 TILE_UNOWN, UNOWN_RUN_1, TILE_UNOWN_2 = 0x79, 6, 0x51
@@ -372,6 +373,10 @@ def test_move_info_shows_category_power_and_description(town_state):
         assert row[1:3] == bytes((TILE_CATEGORY, TILE_CATEGORY + 1))
         number(row[8:11])   # power (Tackle has one)
         number(row[15:18])  # accuracy
+        # the Eff tab, set into the panel's top line: Tackle has no chance
+        tab = tilemap_row(game, 12)
+        assert tab[9] == tab[18] == TILE_INNER_CORNER
+        assert tab[10:18] == bytes((0x84, 0xA5, 0xA5, SPACE, DASH, DASH, DASH, SPACE))
         # Tackle: physical colors where the hardware gets them, and contact
         assert bg_pal2(game, 0)[2:6] == rom(game, "MoveCategoryIconPals", 4)
         assert row[3] == TILE_CONTACT
@@ -393,10 +398,20 @@ def test_move_info_shows_category_power_and_description(town_state):
 
         game.press("b", 2, 90)
         assert "SummaryScreenLoop" in game.hits
+        assert tilemap_row(game, 12)[9:19] == bytes((TILE_PANEL_TOP,)) * 10  # the tab gone
         assert page(game) == GREEN
         assert tab_title(game) == OAM_ITEM_TITLE
         assert obj_pal(game, 7) == ball
 
+
+def test_move_info_eff_tab_shows_the_effect_chance(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartyMon1Moves", [MOVES["EMBER"]])  # 10% burn
+        open_green(game)
+        game.press("a", 2, 90)
+        tab = tilemap_row(game, 12)
+        assert number(tab[14:17]) == 10 and tab[17] == PERCENT
 
 def bg_pal2(game, pal):
     bank, addr = game.symbol("wBGPals2")

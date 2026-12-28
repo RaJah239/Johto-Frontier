@@ -206,9 +206,30 @@ SummaryScreen_ShowMove:
 	hlcoord 15, 13
 	call .PlaceDashes
 .description
+	call .Eff
 	hlcoord 1, 15
 	predef PrintMoveDescription
 	jr SummaryScreen_FixDescriptionLine2
+
+.Eff:
+; the effect chance in the Eff tab (SummaryScreen_EffTab)
+	ld de, .EffString
+	hlcoord SUMMARY_EFF_TAB_X + 1, 12
+	call PlaceString
+	ld a, [wCurSpecies]
+	newfarcall MoveData_GetChance
+	and a
+	jr z, .no_chance
+	call ConvertPercentages
+	hlcoord SUMMARY_EFF_TAB_X + 5, 12
+	call .PrintByte
+	ld [hl], "<%>"
+	ret
+.no_chance
+	hlcoord SUMMARY_EFF_TAB_X + 5, 12
+	call .PlaceDashes
+	ldcoord_a " ", SUMMARY_EFF_TAB_X + 8, 12
+	ret
 
 .ArrowY:
 ; a = move: c = its arrow's y
@@ -236,6 +257,7 @@ SummaryScreen_ShowMove:
 .Dashes:    db "---@"
 .PowString: db "Pow@"
 .AccString: db "Acc@"
+.EffString: db "Eff@"
 
 SummaryScreen_FixDescriptionLine2:
 ; Move descriptions break with "<LINE>", to row 16, which the bottom panel
@@ -264,6 +286,7 @@ SummaryScreen_MoveInfoLoop:
 	; OBJ palette 7 holds the arrows' bottom halves (the caught ball's
 	; colors on the pink page)
 	call SummaryScreen_LoadArrowPal
+	call SummaryScreen_EffTab
 	call SummaryScreen_ShowMove
 	call SummaryScreen_UpdateGFX
 .loop
@@ -316,6 +339,7 @@ SummaryScreen_MoveInfoLoop:
 
 .quit
 	pop af ; leave SummaryScreen_MoveInfoLoop
+	call SummaryScreen_ClearEffTab
 	farcall LoadSummaryCaughtBall
 	farcall ApplyPals
 	ld a, TRUE
@@ -411,6 +435,41 @@ SummaryScreen_MoveInfoLoop.SwapBytes:
 	ld a, b
 	ld [de], a
 	ret
+
+DEF SUMMARY_EFF_TAB_X     EQU 9
+DEF SUMMARY_EFF_TAB_WIDTH EQU 10 ; "Eff 100%" between its corners
+
+SummaryScreen_EffTab:
+; The move info's Eff tab, set into the bottom panel's top line as the title's
+; tab is (SummaryScreen_InitLayout). Only that line: the side window covers
+; the top of the row above.
+	hlcoord SUMMARY_EFF_TAB_X + 1, 12
+	ld bc, SUMMARY_EFF_TAB_WIDTH - 2
+	ld a, " "
+	call ByteFill
+	hlcoord SUMMARY_EFF_TAB_X + 1, 12, wAttrmap
+	ld bc, SUMMARY_EFF_TAB_WIDTH - 2
+	xor a ; SUMMARY_PAL_LOWER_WINDOW
+	call ByteFill
+	ld a, SUMMARY_TILE_BOTTOM_WINDOW_INNER_CORNER
+	ldcoord_a SUMMARY_EFF_TAB_X, 12
+	ldcoord_a SUMMARY_EFF_TAB_X + SUMMARY_EFF_TAB_WIDTH - 1, 12
+	ld a, X_FLIP | SUMMARY_PAL_SIDE_WINDOW
+	ldcoord_a SUMMARY_EFF_TAB_X + SUMMARY_EFF_TAB_WIDTH - 1, 12, wAttrmap
+	assert SUMMARY_PAL_SIDE_WINDOW != 0 ; (its left corner's is already)
+	farjp HDMATransferAttrmapToWRAMBank3
+
+SummaryScreen_ClearEffTab:
+; the panel's top line back
+	hlcoord SUMMARY_EFF_TAB_X, 12
+	ld bc, SUMMARY_EFF_TAB_WIDTH
+	ld a, SUMMARY_TILE_BOTTOM_WINDOW_T
+	call ByteFill
+	hlcoord SUMMARY_EFF_TAB_X, 12, wAttrmap
+	ld bc, SUMMARY_EFF_TAB_WIDTH
+	ld a, SUMMARY_PAL_SIDE_WINDOW
+	call ByteFill
+	farjp HDMATransferAttrmapToWRAMBank3
 
 SummaryScreen_LoadArrowPal:
 ; OBJ palette 7 back to the arrows' (and every OBJ palette to the hardware)
