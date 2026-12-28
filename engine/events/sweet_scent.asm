@@ -43,12 +43,19 @@ SweetScentEncounter:
 	ld hl, wStatusFlags2
 	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, [hl]
 	jr nz, .not_in_bug_contest
+	bit STATUSFLAGS2_SAFARI_GAME_F, [hl]
+	jr nz, .safari_game
 	farcall GetMapEncounterRate
 	ld a, b
 	and a
 	jr z, .no_battle
 	farcall ChooseWildEncounter
 	jr nz, .no_battle
+	jr .start_battle
+
+.safari_game
+	farcall ChooseWildEncounter_Safari
+	jr nc, .no_battle
 	jr .start_battle
 
 .not_in_bug_contest

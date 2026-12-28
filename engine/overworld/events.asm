@@ -1331,9 +1331,18 @@ RandomEncounter::
 	ld hl, wStatusFlags2
 	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, [hl]
 	jr nz, .bug_contest
+	bit STATUSFLAGS2_SAFARI_GAME_F, [hl]
+	jr nz, .safari_game
 	farcall TryWildEncounter
 	jr nz, .nope
 	jr .ok
+
+.safari_game
+	farcall TryWildEncounter_Safari
+	jr nc, .nope
+	ld a, BANK(SafariZoneBattleScript)
+	ld hl, SafariZoneBattleScript
+	jr .done
 
 .bug_contest
 	call _TryWildEncounter_BugContest

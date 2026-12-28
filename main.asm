@@ -72,6 +72,7 @@ INCLUDE "engine/events/whiteout.asm"
 
 SECTION "Safari Game", ROMX
 INCLUDE "engine/events/safari_zone/safari.asm"
+INCLUDE "engine/events/safari_zone/wild.asm"
 
 
 SECTION "bank5", ROMX
