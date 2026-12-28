@@ -666,7 +666,44 @@ DEF STATS_BALL_TILE EQU $50 ; 4 tiles, $50-$53, free on the status screen
 DEF STATS_BALL_PAL  EQU 7   ; see _CGB_StatsScreenHPPals
 	assert wPartyMon1CaughtBall - wPartyMon1 == MON_CAUGHTBALL
 
-LoadStatsScreenCaughtBall::
+LoadSummaryCaughtBall::
+; The summary screen's caught ball, drawn with sprites: its 2x2 tiles to
+; vTiles0 at SUMMARY_TILE_OAM_BALL and its colors to OBJ palette
+; SUMMARY_PAL_OAM_BALL in wOBPals1.
+	ld hl, vTiles0 tile SUMMARY_TILE_OAM_BALL
+	call LoadCaughtBallTiles
+	newfarcall CaughtBallNumberToItem
+	call GetItemIconColors
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wOBPals1)
+	ldh [rSVBK], a
+	ld de, wOBPals1 palette SUMMARY_PAL_OAM_BALL
+	ld a, LOW(PALRGB_WHITE)
+	ld [de], a
+	inc de
+	ld a, HIGH(PALRGB_WHITE)
+	ld [de], a
+	inc de
+	ld c, 2 * PAL_COLOR_SIZE
+.color
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .color
+	xor a
+	ld [de], a
+	inc de
+	ld [de], a
+	pop af
+	ldh [rSVBK], a
+	ret
+
+LoadCaughtBallTiles:
+; wTempMonCaughtBall's 4 tiles to hl; returns a = its ball number
+; (CAUGHT_BALL_DEFAULT if it is none or invalid).
+	push hl
 	ld a, [wTempMonCaughtBall]
 	and CAUGHT_BALL_MASK
 	jr z, .default
@@ -689,9 +726,18 @@ LoadStatsScreenCaughtBall::
 	add hl, de
 	ld d, h
 	ld e, l
-	ld hl, vTiles2 tile STATS_BALL_TILE
+	pop af
+	pop hl
+	push af
 	lb bc, BANK(CaughtBallsGFX), 4
 	call Request2bpp
+	pop af
+	ret
+
+LoadStatsScreenCaughtBall::
+	ld hl, vTiles2 tile STATS_BALL_TILE
+	call LoadCaughtBallTiles
+	push af
 	hlcoord 8, 5
 	ld a, STATS_BALL_TILE
 	ld [hli], a

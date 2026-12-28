@@ -1767,6 +1767,43 @@ MoveIcons_WaitHBlank:
 	ret
 
 DEF TYPE_ICON_UNKNOWN EQU 18
+	assert NUM_TYPE_ICONS == TYPE_ICON_UNKNOWN + 1
+
+SummaryScreen_GetTypeIcon::
+; b = type: c = its icon in gfx/battle/types.png, and its color to the
+; OBJ palette color at de (WRAM bank 5).
+	ld a, b
+	cp TYPES_END
+	ld c, TYPE_ICON_UNKNOWN
+	jr nc, .got_icon
+	ld hl, MoveTypeIconIndices
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld c, [hl]
+.got_icon
+	ld hl, MoveTypeIconPals
+	ld a, c
+	add a
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wOBPals1)
+	ldh [rSVBK], a
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld a, [hl]
+	ld [de], a
+	pop af
+	ldh [rSVBK], a
+	ret
 
 MoveTypeIconIndices:
 ; JT type -> icon in gfx/battle/types.png

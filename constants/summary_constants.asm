@@ -8,6 +8,17 @@
 	const SUMMARY_ORANGE_PAGE ; 4: OT, met
 DEF NUM_SUMMARY_PAGES EQU const_value
 
+; wStatsScreenFlags while the summary screen is open
+DEF SUMMARY_FLAGS_PAGE_MASK EQU %00000111
+	assert NUM_SUMMARY_PAGES <= SUMMARY_FLAGS_PAGE_MASK + 1
+DEF SUMMARY_FLAGS_PLACE_FRONTPIC_F EQU 4
+DEF SUMMARY_FLAGS_FINISH_ANIM_F    EQU 5
+DEF SUMMARY_FLAGS_DO_ANIM_F        EQU 6
+
+; window and scroll positions (the right-hand panel is on the window)
+DEF SUMMARY_WINDOW_X EQU 7 + 8 * 8
+DEF SUMMARY_WINDOW_Y EQU 2 * 8
+
 ; H-Blank steps in wSummaryScreenInterrupts (line, step) pairs
 DEF SUMMARY_LCD_HIDE_WINDOW       EQU 0
 DEF SUMMARY_LCD_SHOW_WINDOW       EQU 1
@@ -34,6 +45,7 @@ DEF SUMMARY_TILE_OAM_SWAP_ARROW    EQU $60
 DEF SUMMARY_TILE_OAM_STATS_TITLE   EQU $64
 DEF SUMMARY_SPRITE_TILES           EQU $68 - SUMMARY_TILE_OAM_START
 DEF SUMMARY_TILE_OAM_STATUS        EQU $68
+DEF SUMMARY_TILE_OAM_BALL          EQU $6c ; 2x2 caught ball (LoadSummaryCaughtBall)
 
 ; vTiles2 (gfx/stats/summary.png)
 DEF SUMMARY_TILE_START                      EQU $31
@@ -55,6 +67,16 @@ DEF SUMMARY_TILE_ARROW                      EQU $3e
 DEF SUMMARY_TILE_POKERUS                    EQU $3f
 DEF SUMMARY_TILE_POKERUS_CURED              EQU $40
 DEF SUMMARY_FRAME_TILES                     EQU $41 - SUMMARY_TILE_START
+; vTiles2, loaded by SummaryScreen_LoadFont (and the battle extra font, $60+)
+DEF SUMMARY_TILE_EXP_LEFT                   EQU $41
+DEF SUMMARY_TILE_EXP_RIGHT                  EQU $42
+DEF SUMMARY_TILE_SHINY                      EQU $43
+; STATS_GENDER_TILE ($4e-$4f): male, female
+DEF SUMMARY_TILE_EXP_BAR                    EQU $55 ; 10 tiles
+
+; VRAM bank 1 vTiles0: the type icons (gfx/battle/types.png) for sprites
+DEF SUMMARY_TILE_TYPE_START EQU $04
+DEF NUM_TYPE_ICONS          EQU 19
 
 ; bg palettes
 DEF SUMMARY_PAL_LOWER_WINDOW  EQU 0
@@ -73,3 +95,4 @@ DEF SUMMARY_PAL_A_INFO       EQU 4
 DEF SUMMARY_PAL_PURPLE_PAGE  EQU 5
 DEF SUMMARY_PAL_TOP_ARROW    EQU 6
 DEF SUMMARY_PAL_BOTTOM_ARROW EQU 7
+DEF SUMMARY_PAL_OAM_BALL     EQU 7 ; the pink page has no arrows

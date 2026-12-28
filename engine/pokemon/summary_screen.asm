@@ -1,4 +1,133 @@
-; Summary screen graphics and palettes (ported from Polished Crystal)
+; Summary screen (ported from Polished Crystal's, by Emi). Five colored pages,
+; each with a panel on the right (drawn on the window, see
+; SummaryScreen_SwitchPage) and one at the bottom, beside the mon's pic:
+; * Pink:   dex number, names, types, caught ball and OT; exp at the bottom
+; * Blue:   stats (to be ported)
+; * Green:  moves and item (to be ported)
+; * Purple: ability (to be ported)
+; * Orange: met info (to be ported)
+; It uses the Overworld Map union's RAM (see summary_lcd.asm), so callers
+; outside Bill's PC and link screens must reload the map blocks after it.
+
+SummaryScreenInit::
+; Show wMonType's wCurPartyMon (or the buffer mon), as StatsScreenInit.
+	ldh a, [hMapAnims]
+	push af
+	xor a
+	ldh [hMapAnims], a ; disable overworld tile animations
+	ld a, [wBoxAlignment] ; whether the pic is mirrored
+	push af
+	ld a, [wStatsScreenFlags]
+	push af
+	ldh a, [hWX]
+	ld b, a
+	ldh a, [hWY]
+	ld c, a
+	push bc
+	ldh a, [rLCDC]
+	ld b, a
+	ldh a, [rLYC]
+	ld c, a
+	push bc
+	ldh a, [rIE]
+	ld b, a
+	ldh a, [rSTAT]
+	ld c, a
+	push bc
+	ldh a, [hFunctionInstruction]
+	push af
+	ldh a, [hFunctionTargetLo]
+	ld c, a
+	ldh a, [hFunctionTargetHi]
+	ld b, a
+	push bc
+
+	call ClearBGPalettes
+	call ClearTilemap
+	call ClearSprites
+	farcall WipeAttrmap
+	; Blank BG rows 1-18 too: row 18 shows under the bottom panel, which
+	; SummaryScreen_LCDCode scrolls up (and SummaryScreen_InitMon rows 0-17)
+	ld a, BG_MAP_WIDTH
+	ldh [hBGMapAddress], a
+	farcall HDMATransferTilemapToWRAMBank3
+	farcall HDMATransferAttrmapToWRAMBank3
+	xor a
+	ldh [hBGMapAddress], a
+
+	farcall SummaryScreen_LoadFont
+	call SummaryScreen_InitTiles
+
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wOBPals1)
+	ldh [rSVBK], a
+	ld hl, SummaryScreenObjPals
+	ld de, wOBPals1
+	ld bc, 8 palettes
+	call CopyBytes
+	pop af
+	ldh [rSVBK], a
+
+	; until the first page, one step at the bottom of the screen
+	ld hl, wSummaryScreenInterrupts
+	ld a, LY_VBLANK - 1
+	ld [hli], a
+	ld [hli], a
+	ld bc, 2 * 15
+	ld a, -1
+	call ByteFill
+	call SummaryScreen_InstallLCDCode
+	ld a, JP_INSTRUCTION
+	ldh [hFunctionInstruction], a
+	ld a, 1 << rSTAT_INT_MODE_0
+	ldh [rSTAT], a
+	ld hl, rIE
+	res SERIAL, [hl]
+
+	xor a
+	ld [wStatsScreenFlags], a ; SUMMARY_PINK_PAGE
+	call SummaryScreen_InitMon
+	call DelayFrame
+	call SummaryScreen_LoadPage
+	call SummaryScreenLoop
+
+	farcall StatsScreen_StopIdleAnim
+	ld hl, rIE
+	res LCD_STAT, [hl]
+	call ClearSprites
+	call ClearBGPalettes
+	call ClearTilemap
+
+	pop bc
+	ld a, c
+	ldh [hFunctionTargetLo], a
+	ld a, b
+	ldh [hFunctionTargetHi], a
+	pop af
+	ldh [hFunctionInstruction], a
+	pop bc
+	ld a, c
+	ldh [rSTAT], a
+	ld a, b
+	ldh [rIE], a
+	pop bc
+	ld a, c
+	ldh [rLYC], a
+	ld a, b
+	ldh [rLCDC], a
+	pop bc
+	ld a, b
+	ldh [hWX], a
+	ld a, c
+	ldh [hWY], a
+	pop af
+	ld [wStatsScreenFlags], a
+	pop af
+	ld [wBoxAlignment], a
+	pop af
+	ldh [hMapAnims], a
+	ret
 
 SummaryScreen_InitTiles:
 ; Load the panel frame tiles (BG) and the page square, tab title and arrow
@@ -11,6 +140,791 @@ SummaryScreen_InitTiles:
 	ld hl, vTiles0 tile SUMMARY_TILE_OAM_START
 	lb bc, BANK(SummaryScreenSpritesGFX), SUMMARY_SPRITE_TILES
 	jmp Get2bpp
+
+SummaryScreenLoop:
+	call SummaryScreen_DoAnim
+	call .Joypad
+	jr SummaryScreenLoop
+
+.quit
+	pop af ; return from SummaryScreenLoop
+	ret
+
+.Joypad:
+	ld a, [wStatsScreenFlags]
+	and SUMMARY_FLAGS_PAGE_MASK
+	ld c, a ; page
+	ld a, [wCurPartySpecies]
+	cp EGG
+	ld b, D_PAD | B_BUTTON
+	jr nz, .got_mask
+	ld b, D_DOWN | D_UP | B_BUTTON
+.got_mask
+	call GetJoypad
+	ldh a, [hJoyPressed]
+	and b
+	bit B_BUTTON_F, a
+	jr nz, .quit
+	bit D_LEFT_F, a
+	jr nz, .d_left
+	bit D_RIGHT_F, a
+	jr nz, .d_right
+	bit D_UP_F, a
+	jr nz, .d_up
+	bit D_DOWN_F, a
+	ret z
+	; fallthrough
+
+.d_down
+	ld a, [wMonType]
+	cp BUFFERMON
+	jr z, .next_storage
+	cp BOXMON
+	ret nc
+	and a
+	ld a, [wPartyCount]
+	jr z, .next_mon
+	ld a, [wOTPartyCount]
+.next_mon
+	ld b, a
+	ld a, [wCurPartyMon]
+	inc a
+	cp b
+	ret z
+	jr .set_mon
+
+.d_up
+	ld a, [wMonType]
+	cp BUFFERMON
+	jr z, .prev_storage
+	ld a, [wCurPartyMon]
+	and a
+	ret z
+	dec a
+.set_mon
+	ld [wCurPartyMon], a
+	ld b, a
+	ld a, [wMonType]
+	and a
+	jr nz, .load_mon
+	ld a, b
+	inc a
+	ld [wPartyMenuCursor], a
+	jr .load_mon
+
+.prev_storage
+	newfarcall PrevStorageBoxMon
+	ret z
+	jr .load_storage_mon
+
+.next_storage
+	newfarcall NextStorageBoxMon
+	ret z
+.load_storage_mon
+	ld a, [wBufferMonAltSpecies]
+	ld [wCurPartySpecies], a
+	ld [wCurSpecies], a
+.load_mon
+	call SummaryScreen_InitMon
+	call DelayFrame
+	jmp SummaryScreen_LoadPage
+
+.d_right
+	inc c
+	ld a, NUM_SUMMARY_PAGES - 1
+	cp c
+	jr nc, .set_page
+	ld c, SUMMARY_PINK_PAGE
+	jr .set_page
+
+.d_left
+	ld a, c
+	dec c
+	and a ; SUMMARY_PINK_PAGE?
+	jr nz, .set_page
+	ld c, NUM_SUMMARY_PAGES - 1
+	; fallthrough
+
+.set_page
+	ld hl, wStatsScreenFlags
+	ld a, [hl]
+	and ~SUMMARY_FLAGS_PAGE_MASK
+	or c
+	res SUMMARY_FLAGS_PLACE_FRONTPIC_F, a
+	ld [hl], a
+	jmp SummaryScreen_LoadPage
+
+SummaryScreen_DoAnim:
+	ld hl, wStatsScreenFlags
+	bit SUMMARY_FLAGS_DO_ANIM_F, [hl]
+	jr nz, .try_anim
+	bit SUMMARY_FLAGS_FINISH_ANIM_F, [hl]
+	jr nz, .finish
+	jmp DelayFrame
+
+.try_anim
+	farcall SetUpPokeAnim
+	ld hl, wStatsScreenFlags
+	jr nc, .finish
+	res SUMMARY_FLAGS_DO_ANIM_F, [hl]
+.finish
+	res SUMMARY_FLAGS_FINISH_ANIM_F, [hl]
+	farjp HDMATransferTilemapToWRAMBank3
+
+SummaryScreen_InitMon:
+	farcall StatsScreen_StopIdleAnim
+	ld hl, wStatsScreenFlags
+	res SUMMARY_FLAGS_DO_ANIM_F, [hl]
+
+	; clear the sprites but the page squares
+	ld hl, wShadowOAMSprite{02d:NUM_SUMMARY_PAGES}
+	ld bc, wShadowOAMEnd - wShadowOAMSprite{02d:NUM_SUMMARY_PAGES}
+	xor a
+	call ByteFill
+
+	; clear the pic and the bottom panel
+	hlcoord 0, 1
+	lb bc, 10, 7
+	call ClearBox
+	hlcoord 0, 13
+	lb bc, 5, SCREEN_WIDTH
+	call ClearBox
+	farcall HDMATransferTilemapToWRAMBank3
+
+	; no window or H-Blank steps until SummaryScreen_SwitchPage
+	ld hl, rLCDC
+	res rLCDC_WINDOW_ENABLE, [hl]
+	ld hl, rIE
+	res LCD_STAT, [hl]
+	ld a, LY_VBLANK + 11 ; never
+	ldh [rLYC], a
+
+	farcall StatsScreen_CopyToTempMon
+	call SummaryScreen_InitLayout
+	farcall LoadSummaryCaughtBall
+	farcall SummaryScreen_ApplyMonPals
+
+	ld hl, wStatsScreenFlags
+	set SUMMARY_FLAGS_PLACE_FRONTPIC_F, [hl]
+	ret
+
+SummaryScreen_InitLayout:
+	call .SetHPPal
+
+	ld hl, .PageSprites
+	ld de, wSummaryScreenOAMSprite00
+	ld bc, NUM_SUMMARY_PAGES * OBJ_SIZE
+	call CopyBytes
+	ld hl, .TabTitleSprites
+	ld de, wSummaryScreenOAMSprite36
+	ld bc, 4 * OBJ_SIZE
+	call CopyBytes
+
+	; right panel's frame
+	hlcoord 7, 1
+	ld a, SUMMARY_TILE_SIDE_WINDOW_TL
+	ld [hli], a
+	ld bc, SCREEN_WIDTH - 8
+	ld a, SUMMARY_TILE_SIDE_WINDOW_T
+	call ByteFill
+	hlcoord 7, 2
+	ld a, SUMMARY_TILE_SIDE_WINDOW_L
+	lb bc, 9, 1
+	call FillBoxWithByte
+	hlcoord 7, 11
+	ld a, SUMMARY_TILE_SIDE_WINDOW_BL
+	ld [hli], a
+	ld bc, SCREEN_WIDTH - 8
+	ld a, SUMMARY_TILE_SIDE_WINDOW_B
+	call ByteFill
+
+	; bottom panel's frame, with its title's tab
+	hlcoord 0, 12
+	ld bc, SCREEN_WIDTH
+	ld a, SUMMARY_TILE_BOTTOM_WINDOW_T
+	call ByteFill
+	hlcoord 1, 11
+	ld a, SUMMARY_TILE_BOTTOM_WINDOW_CORNER
+	ld [hli], a
+	ld a, SUMMARY_TILE_BOTTOM_WINDOW_B
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], SUMMARY_TILE_BOTTOM_WINDOW_CORNER
+	hlcoord 1, 12
+	ld a, SUMMARY_TILE_BOTTOM_WINDOW_INNER_CORNER
+	ld [hli], a
+	ld a, " "
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], SUMMARY_TILE_BOTTOM_WINDOW_INNER_CORNER
+
+	; page arrows on either side of the page squares
+	ld a, SUMMARY_TILE_ARROW
+	ldcoord_a 19 - NUM_SUMMARY_PAGES * 2, 0
+	ldcoord_a 19, 0
+
+	; the types' icons, in color 3 of OBJ palettes 0 and 1
+	ld a, [wBaseType1]
+	ld b, a
+	ld de, wOBPals1 palette 0 color 3
+	farcall SummaryScreen_GetTypeIcon
+	ld a, c
+	ld [wSummaryScreenTypes], a
+	ld a, [wBaseType2]
+	ld b, a
+	ld de, wOBPals1 palette 1 color 3
+	farcall SummaryScreen_GetTypeIcon
+	ld a, c
+	ld [wSummaryScreenTypes + 1], a
+	ret
+
+.SetHPPal:
+	ld hl, wTempMonHP
+	ld a, [hli]
+	ld b, a
+	ld c, [hl]
+	ld hl, wTempMonMaxHP
+	ld a, [hli]
+	ld d, a
+	ld e, [hl]
+	farcall ComputeHPBarPixels
+	ld hl, wCurHPPal
+	jmp SetHPPal
+
+.PageSprites:
+; y, x, tile, attributes (each page's square in its color)
+	table_width OBJ_SIZE, SummaryScreen_InitLayout.PageSprites
+	db 17, 88,  SUMMARY_TILE_OAM_PAGE, 0 ; pink
+	db 17, 104, SUMMARY_TILE_OAM_PAGE, 1 ; blue
+	db 17, 120, SUMMARY_TILE_OAM_PAGE, 2 ; green
+	db 17, 136, SUMMARY_TILE_OAM_PAGE, SUMMARY_PAL_PURPLE_PAGE
+	db 17, 152, SUMMARY_TILE_OAM_PAGE, 3 ; orange
+	assert_table_length NUM_SUMMARY_PAGES
+
+.TabTitleSprites:
+	db 108, 20, SUMMARY_TILE_OAM_TITLES + 0, 0
+	db 108, 28, SUMMARY_TILE_OAM_TITLES + 1, 0
+	db 108, 36, SUMMARY_TILE_OAM_TITLES + 2, 0
+	db 108, 44, SUMMARY_TILE_OAM_TITLES + 3, 0
+
+SummaryScreen_LoadPage:
+	xor a
+	ldh [hBGMapMode], a
+	ldh [hCGBPalUpdate], a
+	hlcoord 0, 13
+	lb bc, 5, SCREEN_WIDTH
+	call ClearBox
+	call .PlaceLevelAndGender
+
+	; blank the panel: each row is 16 tiles, then their 16 attributes
+	ld hl, wSummaryScreenWindowBuffer
+	ld e, 10
+.loop
+	ld bc, 16
+	ld a, " "
+	call ByteFill
+	ld bc, 16
+	ld a, SUMMARY_PAL_SIDE_WINDOW
+	call ByteFill
+	dec e
+	jr nz, .loop
+
+	; clear the page's sprites (not the page squares or tab title)
+	ld hl, wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
+	ld bc, wSummaryScreenOAMSprite36 - wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
+	xor a
+	call ByteFill
+
+	ld a, [wCurPartySpecies]
+	cp EGG
+	jr z, .frontpic ; no egg page yet
+	call .PageTilemap
+.frontpic
+	ld hl, wStatsScreenFlags
+	bit SUMMARY_FLAGS_PLACE_FRONTPIC_F, [hl]
+	call nz, SummaryScreen_PlaceFrontpic
+	call SummaryScreen_SwitchPage
+	farcall HDMATransferTilemapToWRAMBank3
+	ld a, SUMMARY_WINDOW_X
+	ldh [hWX], a
+	ld a, SUMMARY_WINDOW_Y
+	ldh [hWY], a
+
+	; keep wBGPals1 as SummaryScreen_SwitchPage left the hardware's
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld hl, wSummaryScreenPals
+	ld de, wBGPals1
+	ld bc, 1 palettes
+	call CopyBytes
+	ld hl, wSummaryScreenPals palette 2
+	ld de, wBGPals1 palette 2
+	ld bc, 6 palettes
+	call CopyBytes
+	pop af
+	ldh [rSVBK], a
+	ret
+
+.PlaceLevelAndGender:
+	hlcoord 2, 8
+	lb bc, 3, 3
+	call ClearBox
+	ld a, [wCurPartySpecies]
+	cp EGG
+	ret z
+	hlcoord 1, 9
+	call PrintCondensedLevel
+	farcall GetGender
+	ret c
+	ld a, STATS_GENDER_TILE
+	jr nz, .got_gender
+	inc a ; female
+.got_gender
+	ldcoord_a 5, 9
+	ret
+
+.PageTilemap:
+	ld a, [wStatsScreenFlags]
+	and SUMMARY_FLAGS_PAGE_MASK
+	ld hl, .Jumptable
+	rst JumpTable
+	ret
+
+.Jumptable:
+	table_width 2, SummaryScreen_LoadPage.Jumptable
+	dw SummaryScreen_PinkPage
+	dw SummaryScreen_BluePage
+	dw SummaryScreen_GreenPage
+	dw SummaryScreen_PurplePage
+	dw SummaryScreen_OrangePage
+	assert_table_length NUM_SUMMARY_PAGES
+
+SummaryScreen_BluePage:
+	ld a, SUMMARY_TILE_OAM_STATS_TITLE
+	ld hl, SummaryScreenBluePals
+	jr SummaryScreen_EmptyPage
+
+SummaryScreen_GreenPage:
+	ld a, SUMMARY_TILE_OAM_ITEM_TITLE
+	ld hl, SummaryScreenGreenPals
+	jr SummaryScreen_EmptyPage
+
+SummaryScreen_PurplePage:
+	ld a, SUMMARY_TILE_OAM_ABILITY_TITLE
+	ld hl, SummaryScreenPurplePals
+	jr SummaryScreen_EmptyPage
+
+SummaryScreen_OrangePage:
+	ld a, SUMMARY_TILE_OAM_MET_TITLE
+	ld hl, SummaryScreenOrangePals
+	; fallthrough
+
+SummaryScreen_EmptyPage:
+; A page still to be ported: its title and panel colors (hl).
+	push hl
+	call SummaryScreen_UpdateTabTitle
+	pop hl
+	; fallthrough
+
+SummaryScreen_LoadPanelPals:
+; hl = a page's lower window, then side window palette
+	ld de, wSummaryScreenPals palette SUMMARY_PAL_LOWER_WINDOW
+	ld bc, 1 palettes
+	call CopyBytes
+	ld de, wSummaryScreenPals palette SUMMARY_PAL_SIDE_WINDOW
+	ld bc, 1 palettes
+	jmp CopyBytes
+
+INCLUDE "engine/pokemon/summary/pink_page.asm"
+
+; The semi-precisely timed routine that updates the graphics on a page
+; change, in H-Blanks over 2 frames (Polished Crystal's notes):
+;
+; From rLY == 84, an HDMA copies 19 blocks of 16 tiles from
+; wSummaryScreenWindowBuffer to the window tilemap over the next 19
+; H-Blanks: 9.5 rows of tiles, of which only the leftmost 12 of 32 are ever
+; visible. By the H-Blank at rLY == 91, the lowest pixels of the window will
+; have been drawn, just before the HDMA copies the tiles there on all pages.
+; It ends around rLY == 102.
+;
+; From around rLY == 103, an HDMA copies the same 19 blocks, from the 16th
+; byte on, to the window attribute map.
+;
+; wSummaryScreenWindowBuffer is staggered: 32 bytes per row, 16 tiles then
+; 16 attributes. Garbage is written to the window's invisible parts:
+; tilemap row:   TTTT_TTTT_TTTT_TTTT_AAAA_AAAA_AAAA_AAAA
+; attribute row: AAAA_AAAA_AAAA_AAAA_TTTT_TTTT_TTTT_TTTT
+;                             ^ last visible one
+;
+; At rLY == 128, the H-Blank steps that show and hide the window and scroll
+; the background are set up (summary_lcd.asm).
+SummaryScreen_SwitchPage:
+	xor a
+	ldh [rVBK], a
+	ld a, HIGH(wSummaryScreenWindowBuffer)
+	ldh [rHDMA1], a
+	ld a, LOW(wSummaryScreenWindowBuffer)
+	ldh [rHDMA2], a
+	ld a, HIGH(vBGMap1)
+	ldh [rHDMA3], a
+	ld a, LOW(vBGMap1)
+	ldh [rHDMA4], a
+
+.lineWait
+	ldh a, [rLY]
+	cp 84
+	jr nz, .lineWait
+	ld a, $80 | 18
+	ldh [rHDMA5], a ; 19 blocks of tiles in H-Blanks
+
+	; the page squares, with this page's selected
+	ld a, SUMMARY_TILE_OAM_PAGE
+	ld hl, wSummaryScreenOAMSprite00TileID
+	ld de, OBJ_SIZE
+	ld b, NUM_SUMMARY_PAGES
+.squares
+	ld [hl], a
+	add hl, de
+	dec b
+	jr nz, .squares
+	ld a, [wStatsScreenFlags]
+	and SUMMARY_FLAGS_PAGE_MASK
+	add a
+	add a
+	ld e, a
+	ld hl, wSummaryScreenOAMSprite00TileID
+	add hl, de
+	ld [hl], SUMMARY_TILE_OAM_SELECTED_PAGE
+	ld hl, wSummaryScreenOAM
+	ld de, wShadowOAM
+	ld bc, wShadowOAMEnd - wShadowOAM
+	call CopyBytes
+
+.copyWait
+	ldh a, [rHDMA5]
+	inc a
+	jr nz, .copyWait
+	inc a ; 1
+	ldh [rVBK], a
+	ld a, HIGH(wSummaryScreenWindowBuffer + $10)
+	ldh [rHDMA1], a
+	ld a, LOW(wSummaryScreenWindowBuffer + $10)
+	ldh [rHDMA2], a
+	ld a, HIGH(vBGMap1)
+	ldh [rHDMA3], a
+	ld a, LOW(vBGMap1)
+	ldh [rHDMA4], a
+	call .WaitUntilHBlank
+	ld a, $80 | 18
+	ldh [rHDMA5], a ; 19 blocks of attributes in H-Blanks
+
+.l128
+	ldh a, [rLY]
+	cp 128
+	jr nz, .l128
+
+	ld a, 10
+	ldh [rLYC], a
+	ld a, 2
+	ld [wSummaryScreenStep], a
+	ld a, LOW(SUMMARY_LCD SummaryScreen_LCDCode.ShowWindow)
+	ldh [hFunctionTargetLo], a
+	ld a, HIGH(SUMMARY_LCD SummaryScreen_LCDCode.ShowWindow)
+	ldh [hFunctionTargetHi], a
+
+	ld hl, rLCDC
+	set rLCDC_WINDOW_ENABLE, [hl]
+	ld hl, rIE
+	set LCD_STAT, [hl]
+
+	ld hl, .InterruptTable
+	ld a, [wStatsScreenFlags]
+	and SUMMARY_FLAGS_PAGE_MASK
+	add a
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld de, wSummaryScreenInterrupts
+	ld bc, 16 * 2
+	call CopyBytes
+
+	xor a
+	ldh [hCGBPalUpdate], a
+
+	; the page's palettes 2-7, then (once those lines are drawn) 0
+	ld c, 6 * 2
+	ld hl, wSummaryScreenPals palette 2
+	call .WaitUntilHBlank
+	ld a, (1 << rBGPI_AUTO_INCREMENT) | (2 palettes)
+	ldh [rBGPI], a
+	call .CopyPalettes
+
+.l60
+	ldh a, [rLY]
+	cp 62
+	jr nc, .l60
+
+	ld c, 1 * 2
+	ld hl, wSummaryScreenPals
+	call .WaitUntilHBlank
+	ld a, 1 << rBGPI_AUTO_INCREMENT
+	ldh [rBGPI], a
+	; fallthrough
+
+.CopyPalettes:
+; c half palettes, in H-Blanks (from one)
+rept 4
+	ld a, [hli]
+	ldh [rBGPD], a
+endr
+	dec c
+	ret z
+	call .WaitUntilHBlank
+	jr .CopyPalettes
+
+.WaitUntilHBlank:
+	ldh a, [rSTAT]
+	and rSTAT_MODE_MASK ; wait until mode 1-3
+	jr z, .WaitUntilHBlank
+.mode0
+	ldh a, [rSTAT]
+	and rSTAT_MODE_MASK ; wait until mode 0
+	ret z
+	jr .mode0
+
+.InterruptTable:
+	table_width 2, SummaryScreen_SwitchPage.InterruptTable
+	dw .PinkInterrupts
+	dw .BlueInterrupts
+	dw .GreenInterrupts
+	dw .PinkInterrupts ; purple: to be its own
+	dw .OrangeInterrupts
+	assert_table_length NUM_SUMMARY_PAGES
+
+; line, step: each window row shows as its own band of lines
+.PinkInterrupts:
+	db 22,  SUMMARY_LCD_SHOW_WINDOW
+	db 23,  SUMMARY_LCD_HIDE_WINDOW
+	db 31,  SUMMARY_LCD_SHOW_WINDOW
+	db 39,  SUMMARY_LCD_HIDE_WINDOW
+	db 43,  SUMMARY_LCD_SHOW_WINDOW
+	db 51,  SUMMARY_LCD_HIDE_WINDOW
+	db 59,  SUMMARY_LCD_SHOW_WINDOW
+	db 67,  SUMMARY_LCD_HIDE_WINDOW
+	db 71,  SUMMARY_LCD_SHOW_WINDOW
+	db 79,  SUMMARY_LCD_HIDE_WINDOW
+	db 83,  SUMMARY_LCD_SHOW_WINDOW
+	db 91,  SUMMARY_LCD_HIDE_WINDOW
+	db 127, SUMMARY_LCD_SCROLL_BACKGROUND
+	db -1
+.BlueInterrupts:
+	db 22,  SUMMARY_LCD_SHOW_WINDOW
+	db 31,  SUMMARY_LCD_HIDE_WINDOW
+	db 35,  SUMMARY_LCD_SHOW_WINDOW
+	db 43,  SUMMARY_LCD_HIDE_WINDOW
+	db 47,  SUMMARY_LCD_SHOW_WINDOW
+	db 55,  SUMMARY_LCD_HIDE_WINDOW
+	db 59,  SUMMARY_LCD_SHOW_WINDOW
+	db 67,  SUMMARY_LCD_HIDE_WINDOW
+	db 71,  SUMMARY_LCD_SHOW_WINDOW
+	db 79,  SUMMARY_LCD_HIDE_WINDOW
+	db 83,  SUMMARY_LCD_SHOW_WINDOW
+	db 91,  SUMMARY_LCD_HIDE_WINDOW
+	db 127, SUMMARY_LCD_SCROLL_BACKGROUND
+	db -1
+.GreenInterrupts:
+	db 22,  SUMMARY_LCD_SHOW_WINDOW
+	db 31,  SUMMARY_LCD_HIDE_WINDOW
+	db 35,  SUMMARY_LCD_SHOW_WINDOW
+	db 51,  SUMMARY_LCD_HIDE_WINDOW
+	db 55,  SUMMARY_LCD_SHOW_WINDOW
+	db 71,  SUMMARY_LCD_HIDE_WINDOW
+	db 75,  SUMMARY_LCD_SHOW_WINDOW
+	db 91,  SUMMARY_LCD_HIDE_WINDOW
+	db 127, SUMMARY_LCD_SCROLL_BACKGROUND
+	db -1
+.OrangeInterrupts:
+	db 22,  SUMMARY_LCD_SHOW_WINDOW
+	db 23,  SUMMARY_LCD_HIDE_WINDOW
+	db 27,  SUMMARY_LCD_SHOW_WINDOW
+	db 35,  SUMMARY_LCD_HIDE_WINDOW
+	db 47,  SUMMARY_LCD_SHOW_WINDOW
+	db 55,  SUMMARY_LCD_HIDE_WINDOW
+	db 59,  SUMMARY_LCD_SHOW_WINDOW
+	db 67,  SUMMARY_LCD_HIDE_WINDOW
+	db 71,  SUMMARY_LCD_SHOW_WINDOW
+	db 79,  SUMMARY_LCD_HIDE_WINDOW
+	db 83,  SUMMARY_LCD_SHOW_WINDOW
+	db 91,  SUMMARY_LCD_HIDE_WINDOW
+	db 127, SUMMARY_LCD_SCROLL_BACKGROUND
+	db -1
+
+; Animated pic (as StatsScreen_PlaceFrontpic, one row lower)
+
+SummaryScreen_PlaceFrontpic:
+	ld hl, wTempMonDVs
+	predef GetUnownLetter
+	call .GetAnimationParam
+	jr c, .egg
+	and a
+	jr z, .no_cry
+	call SetDefaultBGPAndOBP
+	call .AnimateMon
+	ld a, [wCurPartySpecies]
+	jmp PlayMonCry2
+
+.egg
+	call .AnimateEgg
+	jmp SetDefaultBGPAndOBP
+
+.no_cry
+	call .AnimateMon
+	jmp SetDefaultBGPAndOBP
+
+.AnimateMon:
+	ld hl, wStatsScreenFlags
+	set SUMMARY_FLAGS_FINISH_ANIM_F, [hl]
+	ld a, [wCurPartySpecies]
+	call IsUnown
+	jr z, .unown
+	hlcoord 0, 1
+	jmp PrepMonFrontpic
+
+.unown
+	xor a
+	ld [wBoxAlignment], a
+	hlcoord 0, 1
+	jmp _PrepMonFrontpic
+
+.AnimateEgg:
+	ld a, [wCurPartySpecies]
+	call IsUnown
+	ld a, TRUE
+	jr nz, .got_align
+	xor a
+.got_align
+	ld [wBoxAlignment], a
+	ld a, [wCurPartySpecies]
+	call IsAPokemon
+	ret c
+	farcall StatsScreen_LoadTextboxSpaceGFX
+	ld de, vTiles2 tile $00
+	predef GetAnimatedFrontpic
+	hlcoord 0, 1
+	lb de, $0, ANIM_MON_MENU
+	predef LoadMonAnimation
+	ld hl, wStatsScreenFlags
+	set SUMMARY_FLAGS_DO_ANIM_F, [hl]
+	ret
+
+.GetAnimationParam:
+; carry: egg; else a = 0 if it is fainted or asleep (no cry)
+	ld a, [wMonType]
+	cp WILDMON
+	jr z, .wild
+	ld a, [wCurPartySpecies]
+	cp EGG
+	jr z, .is_egg
+	ld bc, wTempMonSpecies
+	ld hl, MON_HP
+	add hl, bc
+	ld a, [hli]
+	or [hl]
+	ret z ; fainted
+	ld hl, MON_STATUS
+	add hl, bc
+	ld a, [hl]
+	and SLP_MASK
+	ld a, 0
+	ret nz ; asleep
+.wild
+	ld a, 1
+	and a
+	ret
+
+.is_egg
+	scf
+	ret
+
+; Other utilities
+
+SummaryScreen_UpdateTabTitle:
+; a = the title's first tile
+	ld [wSummaryScreenOAMSprite36TileID], a
+	inc a
+	ld [wSummaryScreenOAMSprite37TileID], a
+	inc a
+	ld [wSummaryScreenOAMSprite38TileID], a
+	inc a
+	ld [wSummaryScreenOAMSprite39TileID], a
+	ret
+
+SummaryScreen_PlaceTypeOBJ:
+; a = type icon, b = x, c = y, d = attributes, hl = 4 sprites
+	add a
+	add a
+	add SUMMARY_TILE_TYPE_START
+	ld e, a
+rept 4
+	ld a, c
+	ld [hli], a
+	ld a, b
+	ld [hli], a
+	add 8
+	ld b, a
+	ld a, e
+	inc e
+	ld [hli], a
+	ld a, d
+	ld [hli], a
+endr
+	ret
+
+SummaryScreen_PlaceTypeBG:
+; de = destination
+	ld hl, .TypeBG
+	ld bc, 4
+	jmp CopyBytes
+
+.TypeBG:
+	db SUMMARY_TILE_TYPE_BG_LEFT
+	db SUMMARY_TILE_TYPE_BG_MIDDLE
+	db SUMMARY_TILE_TYPE_BG_MIDDLE
+	db SUMMARY_TILE_TYPE_BG_RIGHT
+
+SummaryScreen_CopyNickname:
+; hl = a name: its copy in wStringBuffer1 to de
+	ld de, wStringBuffer1
+	ld bc, MON_NAME_LENGTH
+	push de
+	call CopyBytes
+	pop de
+	ret
+
+SummaryScreen_GetNicknamePointer:
+; hl = a table of name lists by wMonType: hl = the mon's name
+	ld a, [wMonType]
+	add a
+	ld c, a
+	ld b, 0
+	add hl, bc
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, [wMonType]
+	cp BUFFERMON
+	ret z
+	ld a, [wCurPartyMon]
+	jmp SkipNames
+
+; Graphics and palettes
 
 ; Each page's BG palettes: the lower window, the side window, then its own
 SummaryScreenPinkPals:

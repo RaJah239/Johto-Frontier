@@ -190,6 +190,42 @@ LoadStatsScreenShinyIcon::
 	lb bc, BANK(ShinyIconsGFX), 1
 	jmp Get2bppViaHDMA
 
+SummaryScreen_LoadFont::
+; The summary screen's text tiles (its frame and sprites are
+; SummaryScreen_InitTiles'): the battle extra font, level, gender, exp bar,
+; shiny star, and the type icons for its sprites in VRAM bank 1.
+	call _LoadFontsBattleExtra
+	call LoadLv100GFX
+	ld de, GenderIconsGFX + 2 tiles ; male, in color 1
+	ld hl, vTiles2 tile STATS_GENDER_TILE
+	lb bc, BANK(GenderIconsGFX), 1
+	call Get2bppViaHDMA
+	ld de, GenderIconsGFX + 1 tiles ; female, in color 1
+	ld hl, vTiles2 tile (STATS_GENDER_TILE + 1)
+	lb bc, BANK(GenderIconsGFX), 1
+	call Get2bppViaHDMA
+	ld de, ExpBarGFX
+	ld hl, vTiles2 tile SUMMARY_TILE_EXP_BAR
+	lb bc, BANK(ExpBarGFX), 10
+	call Get2bppViaHDMA
+	ld de, StatsScreenPageTilesGFX + 15 tiles ; the exp bar's end caps
+	ld hl, vTiles2 tile SUMMARY_TILE_EXP_LEFT
+	lb bc, BANK(StatsScreenPageTilesGFX), 2
+	call Get2bppViaHDMA
+	ld de, ShinyIconsGFX + SHINY_ICON_COLOR1 tiles
+	ld hl, vTiles2 tile SUMMARY_TILE_SHINY
+	lb bc, BANK(ShinyIconsGFX), 1
+	call Get2bppViaHDMA
+	ld a, 1
+	ldh [rVBK], a
+	ld de, MoveTypeIconGFX
+	ld hl, vTiles0 tile SUMMARY_TILE_TYPE_START
+	lb bc, BANK(MoveTypeIconGFX), NUM_TYPE_ICONS * 4
+	call Get1bpp
+	xor a
+	ldh [rVBK], a
+	ret
+
 LoadStatsScreenPageTilesGFX:
 	ld de, StatsScreenPageTilesGFX
 	ld hl, vTiles2 tile $31

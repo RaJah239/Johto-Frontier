@@ -360,6 +360,65 @@ _CGB_PokegearPals:
 	ldh [hCGBPalUpdate], a
 	ret
 
+SummaryScreen_ApplyMonPals::
+; The summary screen's mon palette, gender marker colors and attrmap
+; (Polished Crystal's SummaryScreen_ApplyHPPals). The pages' own palettes
+; are wSummaryScreenPals, sent in H-Blank by SummaryScreen_SwitchPage.
+	ld de, wBGPals1 palette SUMMARY_PAL_POKEMON
+	ld a, [wCurPartySpecies]
+	ld bc, wTempMonDVs
+	call GetPlayerOrMonPalettePointer
+	call LoadPalette_White_Col1_Col2_Black
+	ld hl, _CGB_StatsScreenHPPals.MaleColor ; then .FemaleColor
+	ld de, wSummaryScreenPals palette SUMMARY_PAL_GENDER_MARKER
+	call LoadPalette_White_Col1_Col2_Black
+	farcall GetGender
+	ld de, wSummaryScreenPals palette SUMMARY_PAL_GENDER_MARKER color 1
+	call nc, _CGB_StatsScreenHPPals.GenderColor
+
+	call WipeAttrmap
+	hlcoord 0, 0, wAttrmap
+	lb bc, 12, 8
+	ld a, SUMMARY_PAL_POKEMON
+	call FillBoxCGB
+	hlcoord 8, 0, wAttrmap
+	lb bc, 1, SCREEN_WIDTH - 8
+	ld a, SUMMARY_PAL_POKEMON
+	call FillBoxCGB
+	hlcoord 7, 1, wAttrmap
+	lb bc, 11, SCREEN_WIDTH - 7
+	ld a, SUMMARY_PAL_SIDE_WINDOW
+	call FillBoxCGB
+	hlcoord 0, 12, wAttrmap
+	ld bc, SCREEN_WIDTH
+	ld a, SUMMARY_PAL_SIDE_WINDOW
+	call ByteFill
+	hlcoord 2, 12, wAttrmap
+	xor a ; SUMMARY_PAL_LOWER_WINDOW
+	assert SUMMARY_PAL_LOWER_WINDOW == 0
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+	hlcoord 1, 11, wAttrmap
+	ld a, SUMMARY_PAL_SIDE_WINDOW
+	ld [hli], a
+	ld a, Y_FLIP | SUMMARY_PAL_LOWER_WINDOW
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld a, X_FLIP | SUMMARY_PAL_SIDE_WINDOW
+	ld [hl], a
+	ldcoord_a 5, 12, wAttrmap
+	ld a, SUMMARY_PAL_GENDER_MARKER
+	ldcoord_a 5, 9, wAttrmap
+	ld a, X_FLIP | SUMMARY_PAL_POKEMON
+	ldcoord_a 19, 0, wAttrmap
+	call ApplyAttrmap
+	call ApplyPals
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
 _CGB_StatsScreenHPPals:
 	ld de, wBGPals1
 	ld a, [wCurHPPal]
