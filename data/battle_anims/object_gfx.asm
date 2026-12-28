@@ -108,4 +108,6 @@ AnimObjGFX:
 	anim_obj_gfx 55, AnimObjGyroBallGFX
 	anim_obj_gfx 18, AnimObjBigWhipGFX
 	anim_obj_gfx 13, AnimObjBigGlowGFX
+	anim_obj_gfx 17, AnimObjSafariRocksGFX
+	anim_obj_gfx  2, AnimObjSafariBaitGFX
 	assert_table_length NUM_BATTLE_ANIM_GFX + 1

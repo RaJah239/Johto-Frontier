@@ -259,6 +259,7 @@ gfx/battle_anims/noise.2bpp: tools/gfx += --remove-whitespace
 gfx/battle_anims/reflect.2bpp: tools/gfx += --remove-whitespace
 gfx/battle_anims/rings.2bpp: tools/gfx += --trim-whitespace
 gfx/battle_anims/rocks.2bpp: tools/gfx += --trim-whitespace
+gfx/battle_anims/safari_rocks.2bpp: tools/gfx += --remove-whitespace
 gfx/battle_anims/skyattack.2bpp: tools/gfx += --remove-whitespace
 gfx/battle_anims/smokepuff.2bpp: tools/gfx += --trim-whitespace
 gfx/battle_anims/stars.2bpp: tools/gfx += --trim-whitespace

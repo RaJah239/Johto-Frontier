@@ -256,6 +256,7 @@ BattleAnimFrameData:
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
 	dw .Frameset_WithdrawShell        ; BATTLE_ANIM_FRAMESET_WITHDRAW_SHELL
 	dw .Frameset_RedStar              ; BATTLE_ANIM_FRAMESET_RED_STAR
+	dw .Frameset_SafariBait           ; BATTLE_ANIM_FRAMESET_SAFARI_BAIT
 	assert_table_length NUM_BATTLE_ANIM_FRAMESETS
 
 .Frameset_Berry:
@@ -1732,6 +1733,10 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET2_HONE_CLAWS_3,  2, OAM_X_FLIP
 	oamframe BATTLE_ANIM_OAMSET2_HONE_CLAWS_4,  1, OAM_X_FLIP
 	oamdelete
+
+.Frameset_SafariBait:
+	oamframe BATTLE_ANIM_OAMSET_15,  8
+	oamend
 
 .Frameset_BigGlow:
 	oamframe BATTLE_ANIM_OAMSET2_BIG_GLOW_2,  1

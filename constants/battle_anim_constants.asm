@@ -370,6 +370,8 @@ DEF BATTLEANIM_BASE_TILE EQU 7 * 7  ; Maximum size of a pokemon picture
 	const BATTLE_ANIM_OBJ_BIG_GLOW
 	const BATTLE_ANIM_OBJ_SHOOTING_STAR
 	const BATTLE_ANIM_OBJ_SONICBOOM_JP
+	const BATTLE_ANIM_OBJ_SAFARI_ROCK
+	const BATTLE_ANIM_OBJ_SAFARI_BAIT
 DEF NUM_BATTLE_ANIM_OBJS EQU const_value
 
 ; DoBattleAnimFrame arguments (see engine/battle_anims/functions.asm)
@@ -729,6 +731,7 @@ DEF FIRST_OAMSET2_FRAMESET EQU const_value
 	const BATTLE_ANIM_FRAMESET_MEDIUM_HORN
 	const BATTLE_ANIM_FRAMESET_WITHDRAW_SHELL
 	const BATTLE_ANIM_FRAMESET_RED_STAR
+	const BATTLE_ANIM_FRAMESET_SAFARI_BAIT
 DEF NUM_BATTLE_ANIM_FRAMESETS EQU const_value
 ; frameset IDs are 16-bit (BATTLEANIMSTRUCT_FRAMESET_ID + _HI); ReinitBattleAnimFrameset
 ; has an entry point per high byte ("page"), so far for pages 0 and 1
@@ -1194,6 +1197,8 @@ DEF NUM_BATTLE_BG_EFFECTS EQU const_value - 1
 	const BATTLE_ANIM_GFX_GYRO_BALL
 	const BATTLE_ANIM_GFX_BIG_WHIP
 	const BATTLE_ANIM_GFX_BIG_GLOW
+	const BATTLE_ANIM_GFX_SAFARI_ROCKS
+	const BATTLE_ANIM_GFX_SAFARI_BAIT
 DEF NUM_BATTLE_ANIM_GFX EQU const_value - 1
 
 ; battle_bg_effect struct members (see macros/ram.asm)
