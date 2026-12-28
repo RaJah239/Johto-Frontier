@@ -250,6 +250,7 @@ BattleAnimFrameData:
 	dw .Frameset_SuperpowerEmber    ; BATTLE_ANIM_FRAMESET_SUPERPOWER_EMBER
 	dw .Frameset_SuperpowerStar     ; BATTLE_ANIM_FRAMESET_SUPERPOWER_STAR
 	dw .Frameset_GyroBall          ; BATTLE_ANIM_FRAMESET_GYRO_BALL
+	dw .Frameset_BigWhip            ; BATTLE_ANIM_FRAMESET_BIG_WHIP
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1709,4 +1710,15 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET2_GYRO_BALL_2,  1, OAM_X_FLIP, OAM_Y_FLIP
 	oamframe BATTLE_ANIM_OAMSET2_GYRO_BALL_3,  1, OAM_X_FLIP, OAM_Y_FLIP
 	oamframe BATTLE_ANIM_OAMSET2_GYRO_BALL_4,  1, OAM_X_FLIP, OAM_Y_FLIP
+	oamrestart
+
+.Frameset_BigWhip:
+	oamframe BATTLE_ANIM_OAMSET2_BIG_WHIP_1,  1, OAM_X_FLIP
+	oamframe BATTLE_ANIM_OAMSET2_BIG_WHIP_2,  1, OAM_X_FLIP
+	oamframe BATTLE_ANIM_OAMSET2_BIG_WHIP_1,  1, OAM_X_FLIP, OAM_Y_FLIP
+	oamframe BATTLE_ANIM_OAMSET2_BIG_WHIP_3,  1, OAM_Y_FLIP
+	oamframe BATTLE_ANIM_OAMSET2_BIG_WHIP_1,  1, OAM_Y_FLIP
+	oamframe BATTLE_ANIM_OAMSET2_BIG_WHIP_2,  1
+	oamframe BATTLE_ANIM_OAMSET2_BIG_WHIP_1,  1
+	oamframe BATTLE_ANIM_OAMSET2_BIG_WHIP_3,  1
 	oamrestart

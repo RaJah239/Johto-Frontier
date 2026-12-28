@@ -1705,6 +1705,31 @@ endr
 	dbsprite  -1,   1, 0, 0, $0b, $0
 	dbsprite   0,   1, 0, 0, $0c, $0
 	dbsprite   1,   1, 0, 0, $0d, $0
+
+.OAMData_BigWhip1:
+	dbsprite   1,  -1, 0, 0, $00, $0
+	dbsprite   0,   0, 0, 0, $01, $0
+	dbsprite   1,   0, 0, 0, $02, $0
+	dbsprite  -1,   1, 0, 0, $03, $0
+	dbsprite   0,   1, 0, 0, $04, $0
+	dbsprite   1,   1, 0, 0, $05, $0
+
+.OAMData_BigWhip2:
+	dbsprite   0,  -2, 0, 0, $00, $0
+	dbsprite   1,  -2, 0, 0, $01, $0
+	dbsprite   1,  -1, 0, 0, $02, $0
+	dbsprite   1,   0, 0, 0, $03, $0
+	dbsprite   0,   1, 0, 0, $04, $0
+	dbsprite   1,   1, 0, 0, $05, $0
+
+.OAMData_BigWhip3:
+	dbsprite  -2,   0, 0, 0, $00, $0
+	dbsprite   1,   0, 0, 0, $01, $0
+	dbsprite  -2,   1, 0, 0, $02, $0
+	dbsprite  -1,   1, 0, 0, $03, $0
+	dbsprite   0,   1, 0, 0, $04, $0
+	dbsprite   1,   1, 0, 0, $05, $0
+
 BattleAnimOAMData2:
 ; entries correspond to BATTLE_ANIM_OAMSET2_* constants (data: BattleAnimOAMData's)
 	table_width 4, BattleAnimOAMData2
@@ -1753,4 +1778,7 @@ BattleAnimOAMData2:
 	battleanimoam $0e, 13, BattleAnimOAMData.OAMData_GyroBall2 ; BATTLE_ANIM_OAMSET2_GYRO_BALL_2
 	battleanimoam $1b, 14, BattleAnimOAMData.OAMData_GyroBall3 ; BATTLE_ANIM_OAMSET2_GYRO_BALL_3
 	battleanimoam $29, 14, BattleAnimOAMData.OAMData_GyroBall4 ; BATTLE_ANIM_OAMSET2_GYRO_BALL_4
+	battleanimoam $0c,  6, BattleAnimOAMData.OAMData_BigWhip1 ; BATTLE_ANIM_OAMSET2_BIG_WHIP_1
+	battleanimoam $00,  6, BattleAnimOAMData.OAMData_BigWhip2 ; BATTLE_ANIM_OAMSET2_BIG_WHIP_2
+	battleanimoam $06,  6, BattleAnimOAMData.OAMData_BigWhip3 ; BATTLE_ANIM_OAMSET2_BIG_WHIP_3
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS2

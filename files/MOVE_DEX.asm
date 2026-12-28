@@ -176,6 +176,7 @@
 | Grass    | Mega Drain   | Special  |   60  | 100% | 20 | User recovers 50% of the damage dealt                                |
 | Grass    | Needle Arm   | Physical |   60  | 100% | 15 | 30% chance to make the target flinch                                 |
 | Grass    | Petal Dance  | Special  |  120  | 100% | 10 | User attacks for 2-3 turns, then becomes confused                    |
+| Grass    | Power Whip   | Physical |  120  |  85% | 10 | No addional effect                                                   |
 | Grass    | Razor Leaf   | Physical |   55  |  95% | 25 | High critical hit ratio                                              |
 | Grass    | Seed Bomb    | Physical |   95  | 100% | 15 | 10% chance to burn the target                                        |
 | Grass    | Sleep Powder | Other    |  ---  |  80% | 15 | Puts the target to sleep                                             |

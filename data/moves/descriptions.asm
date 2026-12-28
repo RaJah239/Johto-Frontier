@@ -205,6 +205,7 @@ MoveDescriptions::
 	dw PounceDescription
 	dw PowderSnowDescription
 	dw PowerGemDescription
+	dw PowerWhipDescription
 	dw ProtectDescription
 	dw PsybeamDescription
 	dw PsyblastDescription
@@ -1209,3 +1210,7 @@ GyroBallDescription:
 DiveDescription:
 	db   "Turn 1: Dive."
 	line "Turn 2: Attack."
+
+PowerWhipDescription:
+	db   "Whips the foe with"
+	line "vines or tendrils."

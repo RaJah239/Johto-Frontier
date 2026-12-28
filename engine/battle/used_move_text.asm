@@ -215,6 +215,7 @@ MoveTable: ; every move, alphabetically by name
 	dw POUNCE        ; Pounce
 	dw POWDER_SNOW   ; Powder Snow
 	dw POWER_GEM     ; Power Gem
+	dw POWER_WHIP    ; Power Whip
 	dw PROTECT       ; Protect
 	dw PSYBEAM       ; Psybeam
 	dw PSYBLAST      ; Psyblast

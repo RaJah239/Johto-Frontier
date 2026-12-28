@@ -203,6 +203,7 @@ BattleAnimations::
 	dba BattleAnim_Pounce
 	dba BattleAnim_PowderSnow
 	dba BattleAnim_PowerGem
+	dba BattleAnim_PowerWhip
 	dba BattleAnim_Protect
 	dba BattleAnim_Psybeam
 	dba BattleAnim_Psyblast

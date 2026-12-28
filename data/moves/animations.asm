@@ -7562,3 +7562,18 @@ BattleAnim_Dive:
 	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 130, 32, $10
 	anim_wait 8
 	anim_ret
+
+BattleAnim_PowerWhip:
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_GREEN
+	anim_2gfx BATTLE_ANIM_GFX_BIG_WHIP, BATTLE_ANIM_GFX_HIT
+	anim_sound 0, 0, SFX_CUT
+	anim_obj BATTLE_ANIM_OBJ_POWER_WHIP, 96, 245, $0c
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_POWER_WHIP, 96, 245, $0c
+	anim_wait 12
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $6, $08
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_Y, $28, $2, $0
+	anim_sound 0, 1, SFX_THUNDER
+	anim_obj BATTLE_ANIM_OBJ_HIT_BIG, 136, 48, $0
+	anim_wait 32
+	anim_ret

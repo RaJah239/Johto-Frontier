@@ -201,6 +201,7 @@ MoveNames::
 	li "Pounce"
 	li "Powder Snow"
 	li "Power Gem"
+	li "Power Whip"
 	li "Protect"
 	li "Psybeam"
 	li "Psyblast"

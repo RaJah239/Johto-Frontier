@@ -218,6 +218,7 @@ Moves::
 	move POUNCE,       EFFECT_SPEED_DOWN_HIT,     60, BUG,           PHYSICAL, 100, 15, 100
 	move POWDER_SNOW,  EFFECT_FREEZE_HIT,         40, ICE,           SPECIAL,  100, 30,  10
 	move POWER_GEM,    EFFECT_SP_DEF_DOWN_HIT,    90, ROCK,          SPECIAL,  100, 15,  10
+	move POWER_WHIP,   EFFECT_NORMAL_HIT,        120, GRASS,         PHYSICAL,  85, 10,   0
 	move PROTECT,      EFFECT_PROTECT,             0, NORMAL,        STATUS,   100, 15,   0
 	move PSYBEAM,      EFFECT_CONFUSE_HIT,        65, PSYCHIC_TYPE,  SPECIAL,  100, 20,  10
 	move PSYBLAST,     EFFECT_PSYSHOCK,          100, PSYCHIC_TYPE,  SPECIAL,  100, 15,   0

@@ -207,6 +207,7 @@
 	const POUNCE
 	const POWDER_SNOW
 	const POWER_GEM
+	const POWER_WHIP
 	const PROTECT
 	const PSYBEAM
 	const PSYBLAST
