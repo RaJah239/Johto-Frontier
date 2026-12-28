@@ -117,7 +117,7 @@ DEF MAPOBJECT_SCRIPT_POINTER   rw ; a
 DEF MAPOBJECT_EVENT_FLAG       rw ; c
                                rb_skip 2
 DEF MAPOBJECT_LENGTH EQU _RS
-DEF NUM_OBJECTS EQU 18
+DEF NUM_OBJECTS EQU 21
 DEF PLAYER_OBJECT EQU 0
 
 ; OBJECTTYPE_WILDSPAWN objects (engine/overworld/wild_spawns.asm) keep their

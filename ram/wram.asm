@@ -2755,7 +2755,7 @@ wNeededPalIndex:: db
 
 wMapObjects::
 wPlayerObject:: map_object wPlayer ; player is map object 0
-; wMap1Object - wMap17Object
+; wMap1Object - wMap20Object
 for n, 1, NUM_OBJECTS
 wMap{d:n}Object:: map_object wMap{d:n}
 endr
@@ -3069,7 +3069,6 @@ wCooldowns2:: ds COOLDOWN_TABLE2_SLOTS * COOLDOWN_SIZE
 	ds 17 - COOLDOWN_TABLE2_SLOTS * COOLDOWN_SIZE
 wBuenasPassword:: db
 wBlueCardBalance:: db
-	ds 12 ; was wDailyRematchFlags, wDailyPhoneItemFlags, wDailyPhoneTimeOfDayFlags (unused)
 wYanmaMapGroup:: db
 wYanmaMapNumber:: db
 wPlayerMonSelection:: ds 3
@@ -3088,8 +3087,6 @@ wHappinessStepCount:: db
 wPhoneList:: ds CONTACT_LIST_SIZE + 1
 
 wParkBallsRemaining:: db
-
-	ds 28
 
 wRepelType:: db
 

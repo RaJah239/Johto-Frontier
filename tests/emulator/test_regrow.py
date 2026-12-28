@@ -156,7 +156,7 @@ def test_steps_no_longer_regrow_anything(town):
 
 ROUTE_1 = (15, 3)
 APRICORN_YX = (2 + 4, 12 + 4)  # Route1PinkApricornTree, as stored in wMapObjects
-NUM_OBJECTS, MAPOBJECT_LENGTH = 18, 16
+NUM_OBJECTS, MAPOBJECT_LENGTH = 21, 16
 
 
 def apricorn_struct_id(game):
