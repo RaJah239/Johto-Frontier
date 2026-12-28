@@ -83,6 +83,15 @@ DEF SUMMARY_TILE_ITEM                       EQU $44 ; 3x3 (LoadSummaryItemIcon)
 DEF SUMMARY_TILE_CATEGORY                   EQU $50 ; 2 (SummaryScreen_LoadCategoryIcon)
 DEF SUMMARY_TILE_PP                         EQU $4d
 ; STATS_GENDER_TILE ($4e-$4f): male, female
+; orange page: the Core Trait's Unown letters (up to 8), the first 6 at
+; SUMMARY_TILE_UNOWN (after the battle extra font, before " "), the rest at
+; SUMMARY_TILE_UNOWN_2 (after SUMMARY_TILE_CATEGORY)
+DEF SUMMARY_TILE_UNOWN   EQU $79
+DEF SUMMARY_UNOWN_TILES_1 EQU 6
+DEF SUMMARY_TILE_UNOWN_2 EQU $51
+DEF SUMMARY_UNOWN_TILES  EQU 8
+assert SUMMARY_TILE_UNOWN + SUMMARY_UNOWN_TILES_1 == " "
+assert SUMMARY_TILE_UNOWN_2 + SUMMARY_UNOWN_TILES - SUMMARY_UNOWN_TILES_1 <= SUMMARY_TILE_EXP_BAR
 DEF SUMMARY_TILE_EXP_BAR                    EQU $55 ; 10 tiles
 
 ; VRAM bank 1 vTiles0: the type icons (gfx/battle/types.png) for sprites

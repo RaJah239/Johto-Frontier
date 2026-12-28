@@ -2,6 +2,8 @@
 switching, window slide and pages. Nothing opens it yet, so the
 party menu's Stats is redirected to SummaryScreenInit."""
 
+from pathlib import Path
+
 import pytest
 
 from harness import Game
@@ -29,6 +31,9 @@ DIGIT_0 = 0xF6
 TILE_PP, TILE_ITEM, TILE_CATEGORY = 0x4D, 0x44, 0x50
 OAM_ITEM_TITLE, OAM_MOVE_TITLE, OAM_A_INFO, OAM_ARROW = 0x4C, 0x50, 0x40, 0x5C
 ARROW_PALS = (6, 6, 7, 7)
+TILE_UNOWN, UNOWN_RUN_1, TILE_UNOWN_2 = 0x79, 6, 0x51
+CHAR_M, CHAR_LV, CHAR_STAR = 0x8C, 0x6E, 0xCB
+TILES2 = 0x9000  # vTiles2: BG tiles $00-$7f
 SIDE_PAL, NATURE_UP_PAL, HP_BAR_PAL, NATURE_DOWN_PAL = 3, 4, 5, 7
 # rows of Attack, Defense, Speed, Spcl.Atk, Spcl.Def (the nature's stat order)
 NATURE_STAT_ROWS = (2, 3, 6, 4, 5)
@@ -383,3 +388,91 @@ def test_move_info_swaps_party_mon_moves(town_state):
 
         game.press("b", 2, 90)
         assert tab_title(game) == OAM_ITEM_TITLE
+
+def event_index(name):
+    """Index of an event flag in constants/event_flags.asm (const / const_next)."""
+    index = 0
+    path = Path(__file__).resolve().parents[2] / "constants/event_flags.asm"
+    for line in path.read_text(encoding="utf-8").splitlines():
+        text = line.split(";")[0].split()
+        if len(text) == 2 and text[0] == "const_next":
+            index = int(text[1])
+        elif len(text) == 2 and text[0] == "const":
+            if text[1] == name:
+                return index
+            index += 1
+    raise KeyError(name)
+
+
+def set_events(game, *names):
+    flags = bytearray(game.read("wEventFlags", 0x100))
+    for name in names:
+        i = event_index(name)
+        flags[i // 8] |= 1 << (i % 8)
+    game.write("wEventFlags", bytes(flags))
+
+
+def bg_tile(game, bank, tile):
+    return bytes(game.gb.memory[bank, TILES2 + tile * 16:TILES2 + tile * 16 + 16])
+
+
+def open_orange(game):
+    open_summary(game)
+    game.press("left", 2, 60)
+    assert page(game) == ORANGE
+
+
+def test_met_page_shows_met_info_and_hides_locked_extras(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        open_orange(game)
+        assert tab_title(game) == 0x54  # Met
+        row = tilemap_row(game, 13)
+        assert row[1] == CHAR_M and row[6] != SPACE  # "Met:" and a landmark
+        level = game.read_raw("wTempMonCaughtLevel")[0]
+        assert level > 1  # caught, not hatched
+        row = tilemap_row(game, 15)
+        assert row[1] == CHAR_LV and number(row[2:5].rstrip(bytes((SPACE,)))) == level
+        assert row[6] != SPACE  # time of day
+        for r in range(6):
+            assert window_row(game, r)[:12] == bytes((SPACE,)) * 12, r
+
+
+def test_met_page_shows_core_trait_and_evs_once_unlocked(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        set_events(game, "EVENT_CAUGHT_ALL_UNOWN", "EVENT_UNLOCK_STAT_SCREEN_EFFORT_VALUES")
+        game.write("wPartyMon1HPEV", bytes((252, 10, 0, 7, 0, 99)))
+        open_summary(game)
+        space = bg_tile(game, 0, SPACE)
+        bank_1 = [bg_tile(game, 1, TILE_UNOWN + i) for i in range(UNOWN_RUN_1)]
+        game.press("left", 2, 60)
+        assert page(game) == ORANGE
+
+        # the Hidden Power type in Unown letters
+        assert window_row(game, 0)[0] != SPACE
+        hp_type = game.read_raw("wTempMonHiddenPowerType")[0]
+        bank, table = game.symbol("TypeNames")
+        ptr = bytes(game.gb.memory[bank, table + hp_type * 2:table + hp_type * 2 + 2])
+        addr = ptr[0] | ptr[1] << 8
+        type_name = name(game.gb.memory[bank, addr:addr + 10])
+        tiles = [TILE_UNOWN + i if i < UNOWN_RUN_1 else TILE_UNOWN_2 + i - UNOWN_RUN_1
+                 for i in range(len(type_name))]
+        assert list(window_row(game, 1)[1:1 + len(type_name)]) == tiles
+        assert window_row(game, 1)[1 + len(type_name)] == SPACE
+        for letter, tile in zip(type_name, tiles):
+            index = (letter - 0x80) & 0x1F  # "A" = $80, "a" = $a0
+            assert bg_tile(game, 0, tile) == rom(game, "UnownFont", 16, index * 16), chr(letter)
+        # " " and VRAM bank 1 (the animated pic's frames) are left alone
+        assert bg_tile(game, 0, SPACE) == space
+        assert [bg_tile(game, 1, TILE_UNOWN + i) for i in range(UNOWN_RUN_1)] == bank_1
+
+        # EVs: HP, Atk, Def / Spe, SpA, SpD; three stars at the max
+        hp, atk, def_, spe, sat, sdf = game.read_raw("wTempMonHPEV", 6)
+        values = window_row(game, 3), window_row(game, 5)
+        assert values[0][0:3] == bytes((CHAR_STAR,)) * 3 and hp == 252
+        assert number(values[0][4:7]) == atk == 10
+        assert number(values[0][8:11]) == def_
+        assert number(values[1][0:3]) == spe
+        assert number(values[1][4:7]) == sat
+        assert number(values[1][8:11]) == sdf

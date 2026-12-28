@@ -5,7 +5,7 @@
 ; * Blue:   HP and stats, nature tints; nature and mood at the bottom
 ; * Green:  moves on the right, item at the bottom; A shows a move's info
 ; * Purple: dex category on the right; ability text at the bottom
-; * Orange: met info (to be ported)
+; * Orange: Core Trait and EVs (once unlocked) on the right; met info at the bottom
 ; It uses the Overworld Map union's RAM (see summary_lcd.asm), so callers
 ; outside Bill's PC and link screens must reload the map blocks after it.
 
@@ -567,18 +567,6 @@ SummaryScreen_LoadPage:
 
 
 
-SummaryScreen_OrangePage:
-	ld a, SUMMARY_TILE_OAM_MET_TITLE
-	ld hl, SummaryScreenOrangePals
-	; fallthrough
-
-SummaryScreen_EmptyPage:
-; A page still to be ported: its title and panel colors (hl).
-	push hl
-	call SummaryScreen_UpdateTabTitle
-	pop hl
-	; fallthrough
-
 SummaryScreen_LoadPanelPals:
 ; hl = a page's lower window, then side window palette
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_LOWER_WINDOW
@@ -592,6 +580,7 @@ INCLUDE "engine/pokemon/summary/pink_page.asm"
 INCLUDE "engine/pokemon/summary/blue_page.asm"
 INCLUDE "engine/pokemon/summary/green_page.asm"
 INCLUDE "engine/pokemon/summary/purple_page.asm"
+INCLUDE "engine/pokemon/summary/orange_page.asm"
 
 ; The semi-precisely timed routine that updates the graphics on a page
 ; change, in H-Blanks over 2 frames (Polished Crystal's notes):
