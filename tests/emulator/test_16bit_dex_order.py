@@ -67,19 +67,12 @@ def test_order_lives_in_bank_3(game):
     assert game.symbol("wPokedexOrder")[0] == 3
 
 
-def test_selected_mon_and_search_result(game):
-    """Pokedex_GetSelectedMon reads an entry; Pokedex_AddSearchResult appends one once."""
+def test_selected_mon(game):
+    """Pokedex_GetSelectedMon reads an entry."""
     order(game, OLD, bytes([0xFF] * SEEN))
     regs = game.call("Pokedex_GetSelectedMon", reads=[("wTempSpecies", 1)],
                      writes={"wDexListingCursor": bytes([3]), "wDexListingScrollOffset": bytes([200, 0])})
     assert regs["wTempSpecies"][0] == 204
-    game.call("Pokedex_AddSearchResult", B=0, C=150, writes={"wDexSearchResultCount": bytes(2)})
-    regs = game.call("Pokedex_AddSearchResult", B=0, C=150, reads=[("wDexSearchResultCount", 2)])
-    assert int.from_bytes(regs["wDexSearchResultCount"], "little") == 1
-    # an index past 255 is told apart from one sharing its low byte
-    regs = game.call("Pokedex_AddSearchResult", B=1, C=150, reads=[("wDexSearchResultCount", 2)])
-    assert int.from_bytes(regs["wDexSearchResultCount"], "little") == 2
-    assert dex_order(game)[:2] == [150, 0x196]
 
 
 def base_types(game):

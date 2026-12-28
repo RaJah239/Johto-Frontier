@@ -104,16 +104,13 @@ def test_init_cursor_finds_an_entry_past_256(game):
     assert listing(regs) == (0, 0)
 
 
-def test_search_count_is_16bit(game):
-    order = order_with({i: i + 1 for i in range(300)})
-    regs = game.call("Pokedex_AddSearchResult", B=0x01, C=0x2C, limit=600,
-                     writes={"wPokedexOrder": order, "wDexSearchResultCount": word(300)},
+@pytest.mark.parametrize("count", [0, 255, 300])
+def test_search_count_is_16bit(game, count):
+    regs = game.call("Pokedex_IncSearchResultCount", HL=0x1234,
+                     writes={"wDexSearchResultCount": word(count)},
                      reads=[("wDexSearchResultCount", 2)])
-    assert int.from_bytes(regs["wDexSearchResultCount"], "little") == 300  # 300 is at 299
-    regs = game.call("Pokedex_AddSearchResult", B=0x01, C=0x40, limit=600,
-                     reads=[("wDexSearchResultCount", 2), ("wPokedexOrder", 2 * 301)])
-    assert int.from_bytes(regs["wDexSearchResultCount"], "little") == 301
-    assert regs["wPokedexOrder"][600:602] == word(0x140)
+    assert int.from_bytes(regs["wDexSearchResultCount"], "little") == count + 1
+    assert regs["HL"] == 0x1234
 
 
 @pytest.mark.parametrize("n", [0, 4, 5, 254, 255, 256, 299, 300, 511, 1000])

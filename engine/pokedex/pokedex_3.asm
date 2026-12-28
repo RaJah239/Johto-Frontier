@@ -44,12 +44,7 @@ DrawPokedexSearchResultsWindow:
 	hlcoord 0, 12
 	lb bc, 5, 11
 	call ClearBox
-	ld a, [wDexConvertedMonType]
-	cp $ff
 	ld de, .ResultsSuffix
-	jr nz, .got_title_suffix
-	ld de, wStringBuffer3
-.got_title_suffix
 	hlcoord 0, 12
 	call PlaceString
 	ld de, .FoundSuffix

@@ -18,9 +18,6 @@
 DEF POKEDEX_SCX EQU 5
 EXPORT POKEDEX_SCX
 
-DEF DEXSEARCH_SOURCE_TYPE         EQU 0
-DEF DEXSEARCH_SOURCE_CURRENT_AREA EQU $ff
-
 Pokedex:
 	ldh a, [hWX]
 	ld l, a
@@ -1363,7 +1360,6 @@ Pokedex_InitSearchScreen:
 	xor a
 	ld [wDexSearchMonType2], a
 	call Pokedex_PlaceSearchScreenTypeStrings
-	ld [wDexConvertedMonType], a
 	call WaitBGMap
 	ld a, SCGB_POKEDEX_SEARCH_OPTION
 	call Pokedex_GetSGBLayout
@@ -1377,7 +1373,7 @@ Pokedex_UpdateSearchScreen:
 	ld hl, hJoyPressed
 	ld a, [hl]
 	and START | B_BUTTON
-	jr nz, .cancel
+	jr nz, .MenuAction_Cancel
 	ld a, [hl]
 	and A_BUTTON
 	ret z
@@ -1388,24 +1384,14 @@ Pokedex_UpdateSearchScreen:
 	call Pokedex_LoadPointer
 	jp hl
 
-.cancel
-	xor a
-	ld [wDexConvertedMonType], a
-	call Pokedex_BlackOutBG
-	ld a, DEXSTATE_MAIN_SCR
-	ld [wJumptableIndex], a
-	ret
-
 .ArrowCursorData:
-	db D_UP | D_DOWN, 5
-	dwcoord 2, 4  ; AREA SEARCH
-	dwcoord 2, 7  ; TYPE 1
-	dwcoord 2, 9  ; TYPE 2
-	dwcoord 2, 12 ; TYPE SEARCH
-	dwcoord 2, 14 ; CANCEL
+	db D_UP | D_DOWN, 4
+	dwcoord 2, 6  ; TYPE 1
+	dwcoord 2, 8  ; TYPE 2
+	dwcoord 2, 11 ; TYPE SEARCH
+	dwcoord 2, 13 ; CANCEL
 
 .MenuActionJumptable:
-	dw .MenuAction_CurrentAreaSearch
 	dw .MenuAction_MonSearchType
 	dw .MenuAction_MonSearchType
 	dw .MenuAction_BeginSearch
@@ -1416,8 +1402,6 @@ Pokedex_UpdateSearchScreen:
 	jmp Pokedex_PlaceSearchScreenTypeStrings
 
 .MenuAction_BeginSearch:
-	ld a, DEXSEARCH_SOURCE_TYPE
-	ld [wDexConvertedMonType], a
 	call Pokedex_SearchForMons
 	ld hl, wDexSearchResultCount
 	ld a, [hli]
@@ -1427,25 +1411,6 @@ Pokedex_UpdateSearchScreen:
 ; No mon with matching types was found.
 	call Pokedex_OrderMonsByMode
 	call Pokedex_DisplayTypeNotFoundMessage
-	xor a
-	ldh [hBGMapMode], a
-	call Pokedex_DrawSearchScreenBG
-	call Pokedex_InitArrowCursor
-	call Pokedex_PlaceSearchScreenTypeStrings
-	jmp WaitBGMap
-
-.MenuAction_CurrentAreaSearch:
-	call Pokedex_SearchCurrentAreaMons
-	ld a, DEXSEARCH_SOURCE_CURRENT_AREA
-	ld [wDexConvertedMonType], a
-	ld hl, wDexSearchResultCount
-	ld a, [hli]
-	or [hl]
-	jr nz, .show_search_results
-
-; No mon in the current area was found.
-	call Pokedex_OrderMonsByMode
-	call Pokedex_DisplayCurrentAreaNotFoundMessage
 	xor a
 	ldh [hBGMapMode], a
 	call Pokedex_DrawSearchScreenBG
@@ -1478,8 +1443,6 @@ Pokedex_UpdateSearchScreen:
 	ret
 
 .MenuAction_Cancel:
-	xor a
-	ld [wDexConvertedMonType], a
 	call Pokedex_BlackOutBG
 	ld a, DEXSTATE_MAIN_SCR
 	ld [wJumptableIndex], a
@@ -1494,7 +1457,6 @@ Pokedex_InitSearchResultsScreen:
 	call ByteFill
 	call Pokedex_SetBGMapMode4
 	call Pokedex_ResetBGMapMode
-	call Pokedex_PrepSearchResultsWindowText
 	farcall DrawPokedexSearchResultsWindow
 	call Pokedex_PlaceSearchResultsTypeStrings
 	ld a, 4
@@ -1511,7 +1473,6 @@ Pokedex_InitSearchResultsScreen:
 	ldh [hWY], a
 	call WaitBGMap
 	call Pokedex_ResetBGMapMode
-	call Pokedex_PrepSearchResultsWindowText
 	farcall DrawPokedexSearchResultsWindow
 	call Pokedex_PlaceSearchResultsTypeStrings
 	call Pokedex_UpdateSearchResultsCursorOAM
@@ -1561,8 +1522,6 @@ Pokedex_UpdateSearchResultsScreen:
 	call Pokedex_BlackOutBG
 	call ClearSprites
 	call Pokedex_OrderMonsByMode
-	xor a
-	ld [wDexConvertedMonType], a
 	ld a, DEXSTATE_SEARCH_SCR
 	ld [wJumptableIndex], a
 	xor a
@@ -2071,22 +2030,19 @@ Pokedex_DrawSearchScreenBG:
 	hlcoord 0, 1
 	ld de, .Title
 	call Pokedex_PlaceString
-	hlcoord 8, 7
+	hlcoord 8, 6
 	ld de, .TypeLeftRightArrows
 	call Pokedex_PlaceString
-	hlcoord 8, 9
+	hlcoord 8, 8
 	ld de, .TypeLeftRightArrows
 	call Pokedex_PlaceString
-	hlcoord 3, 7
+	hlcoord 3, 6
 	ld de, .Types
 	call PlaceString
-	hlcoord 3, 4
-	ld de, .AreaSearch
-	call PlaceString
-	hlcoord 3, 12
+	hlcoord 3, 11
 	ld de, .TypeSearch
 	call PlaceString
-	hlcoord 3, 14
+	hlcoord 3, 13
 	ld de, .Cancel
 	jmp PlaceString
 
@@ -2100,9 +2056,6 @@ Pokedex_DrawSearchScreenBG:
 	db   "Type1"
 	next "Type2"
 	db   "@"
-
-.AreaSearch:
-	db "Area Search@"
 
 .TypeSearch:
 	db "Type Search@"
@@ -2121,28 +2074,6 @@ Pokedex_DrawSearchResultsScreenBG:
 	hlcoord 1, 12
 	ld de, .BottomWindowText
 	call PlaceString
-	ld a, [wDexConvertedMonType]
-	cp DEXSEARCH_SOURCE_CURRENT_AREA
-	jr nz, .print_count
-	call Pokedex_GetLandmark
-	ld a, [wDexCurLocation]
-	ld e, a
-	farcall GetLandmarkName
-	hlcoord 1, 12
-	ld bc, 18
-	ld a, " "
-	call ByteFill
-	hlcoord 1, 12
-	ld de, wStringBuffer1
-	call PlaceString
-	hlcoord 1, 13
-	ld bc, 18
-	ld a, " "
-	call ByteFill
-	hlcoord 1, 14
-	ld de, .AreaTimeLabel
-	call PlaceString
-.print_count
 	ld a, [wDexSearchResultCount + 1]
 	ld [wDexListingNumber], a
 	ld a, [wDexSearchResultCount]
@@ -2171,38 +2102,10 @@ Pokedex_DrawSearchResultsScreenBG:
 	next "    Found"
 	db   "@"
 
-.AreaTimeLabel:
-	db "  Time@"
-
-Pokedex_SearchResultsTime_Morn:
-	db "Morn@"
-
-Pokedex_SearchResultsTime_Day:
-	db "Day@"
-
-Pokedex_SearchResultsTime_Night:
-	db "Night@"
-
 Pokedex_PlaceSearchResultsTypeStrings:
 	hlcoord 0, 14
 	lb bc, 2, 9
 	call ClearBox
-	ld a, [wDexConvertedMonType]
-	cp DEXSEARCH_SOURCE_CURRENT_AREA
-	jr nz, .type_search
-	call Pokedex_SearchCurrentArea_GetGrassTimeOfDayIndex
-	hlcoord 1, 14
-	and a
-	ld de, Pokedex_SearchResultsTime_Morn
-	jr z, .place_area_time
-	cp DAY_F
-	ld de, Pokedex_SearchResultsTime_Day
-	jr z, .place_area_time
-	ld de, Pokedex_SearchResultsTime_Night
-.place_area_time
-	jmp PlaceString
-
-.type_search
 	ld a, [wDexSearchMonType1]
 	hlcoord 0, 14
 	call Pokedex_PlaceTypeString
@@ -2553,23 +2456,10 @@ Pokedex_PlaceCaughtSymbolIfCaught:
 Pokedex_PlaceDefaultStringIfNotSeen:
 	call Pokedex_IndexSeen
 	ret nz
-	ld a, [wDexConvertedMonType]
-	cp DEXSEARCH_SOURCE_CURRENT_AREA
-	jr nz, .not_seen
-	ld a, [wJumptableIndex]
-	cp DEXSTATE_SEARCH_RESULTS_SCR
-	jr z, .allow_name
-	cp DEXSTATE_UPDATE_SEARCH_RESULTS_SCR
-	jr z, .allow_name
-.not_seen
 	inc hl
 	ld de, .NameNotSeen
 	call PlaceString
 	scf
-	ret
-
-.allow_name
-	and a
 	ret
 
 .NameNotSeen:
@@ -2886,9 +2776,7 @@ String_ChangingModesPleaseWait:
 
 Pokedex_UpdateSearchMonType:
 	ld a, [wDexArrowCursorPosIndex]
-	cp 1
-	jr c, .no_change
-	cp 3
+	cp 2 ; TYPE 1 or TYPE 2
 	jr nc, .no_change
 	ld hl, hJoyLast
 	ld a, [hl]
@@ -2903,7 +2791,7 @@ Pokedex_UpdateSearchMonType:
 
 Pokedex_PrevSearchMonType:
 	ld a, [wDexArrowCursorPosIndex]
-	cp 1
+	and a
 	jr nz, .type2
 
 	ld hl, wDexSearchMonType1
@@ -2930,7 +2818,7 @@ Pokedex_PrevSearchMonType:
 
 Pokedex_NextSearchMonType:
 	ld a, [wDexArrowCursorPosIndex]
-	cp 1
+	and a
 	jr nz, .type2
 
 	ld hl, wDexSearchMonType1
@@ -2961,14 +2849,14 @@ Pokedex_PlaceSearchScreenTypeStrings:
 	xor a
 	ldh [hBGMapMode], a
 	hlcoord 9, 6
-	lb bc, 4, 8
+	lb bc, 3, 8
 	ld a, " "
 	call Pokedex_FillBox
 	ld a, [wDexSearchMonType1]
-	hlcoord 9, 7
+	hlcoord 9, 6
 	call Pokedex_PlaceTypeString
 	ld a, [wDexSearchMonType2]
-	hlcoord 9, 9
+	hlcoord 9, 8
 	call Pokedex_PlaceTypeString
 	ld a, $1
 	ldh [hBGMapMode], a
@@ -2988,44 +2876,6 @@ endr
 	jmp PlaceString
 
 INCLUDE "data/types/search_strings.asm"
-
-Pokedex_PrepSearchResultsWindowText:
-	ld a, [wDexConvertedMonType]
-	cp DEXSEARCH_SOURCE_CURRENT_AREA
-	jr z, .area_search
-	ld hl, .ResultsSuffix
-	ld de, wStringBuffer3
-	jr .copy_suffix
-
-.area_search
-	call Pokedex_GetLandmark
-	ld a, [wDexCurLocation]
-	ld e, a
-	farcall GetLandmarkName
-	ld hl, wStringBuffer1
-	ld b, 8
-.skip_visible_prefix
-	ld a, [hli]
-	cp "@"
-	jr z, .empty_suffix
-	dec b
-	jr nz, .skip_visible_prefix
-	ld de, wStringBuffer3
-.copy_suffix
-	ld a, [hli]
-	ld [de], a
-	inc de
-	cp "@"
-	ret z
-	jr .copy_suffix
-
-.empty_suffix
-	ld a, "@"
-	ld [wStringBuffer3], a
-	ret
-
-.ResultsSuffix
-	db "esults@"
 
 Pokedex_SearchForMons:
 	ld a, [wDexSearchMonType2]
@@ -3134,261 +2984,6 @@ Pokedex_IndexHasSearchType:
 .done
 	jmp PopBCDEHL
 
-Pokedex_SearchCurrentAreaMons:
-	xor a
-	ld [wDexSearchResultCount], a
-	ld [wDexSearchResultCount + 1], a
-	call Pokedex_SearchCurrentArea_GetSectionFlags
-	bit 0, a
-	call nz, .AddGrassMons
-	call Pokedex_SearchCurrentArea_GetSectionFlags
-	bit 1, a
-	call nz, .AddSurfMons
-	jr Pokedex_ClearRemainingSearchResults
-
-.AddGrassMons
-	call Pokedex_SearchCurrentArea_GetGrassPointer
-	ret nc
-	ld bc, 5
-	add hl, bc
-	call Pokedex_SearchCurrentArea_GetGrassTimeOfDayIndex
-	and a
-	jr z, .grass_loop
-	ld bc, NUM_GRASSMON * AREA_ENTRY_SIZE_BYTES
-	cp 1
-	jr z, .apply_grass_offset
-	add hl, bc
-.apply_grass_offset
-	add hl, bc
-.grass_loop
-	ld b, NUM_GRASSMON
-.next_grass_mon
-	inc hl ; skip level
-	ld a, BANK(JohtoGrassWildMons)
-	push hl
-	push bc
-	call GetFarWord
-	ld b, h
-	ld c, l
-	call Pokedex_AddSearchResult
-	pop bc
-	pop hl
-	inc hl
-	inc hl
-	dec b
-	jr nz, .next_grass_mon
-	ret
-
-.AddSurfMons
-	call Pokedex_SearchCurrentArea_GetSurfPointer
-	ret nc
-	ld bc, 3
-	add hl, bc
-	ld b, NUM_WATERMON
-.next_surf_mon
-	inc hl ; skip level
-	ld a, BANK(JohtoWaterWildMons)
-	push hl
-	push bc
-	call GetFarWord
-	ld b, h
-	ld c, l
-	call Pokedex_AddSearchResult
-	pop bc
-	pop hl
-	inc hl
-	inc hl
-	dec b
-	jr nz, .next_surf_mon
-	ret
-
-Pokedex_AddSearchResult:
-; Append species index bc to the results unless they already hold it.
-	ld d, b
-	ld e, c
-	push de
-	call Pokedex_GetSearchResultsEnd
-	pop de
-.loop
-	ld a, l
-	cp LOW(wPokedexOrder)
-	jr nz, .check
-	ld a, h
-	cp HIGH(wPokedexOrder)
-	jr z, .append
-.check
-	dec hl
-	dec hl
-	call Pokedex_ReadOrderIndex
-	ld a, c
-	cp e
-	jr nz, .loop
-	ld a, b
-	cp d
-	jr nz, .loop
-	ret
-
-.append
-	push de
-	call Pokedex_GetSearchResultsEnd
-	pop bc
-	call Pokedex_WriteOrderIndex
-	jmp Pokedex_IncSearchResultCount
-
-Pokedex_SearchCurrentArea_GetSectionFlags:
-; bit 0 = grass, bit 1 = surf
-	xor a
-	push af
-	call Pokedex_SearchCurrentArea_GetGrassPointer
-	pop bc
-	ld a, b
-	jr nc, .no_grass
-	or 1
-.no_grass
-	push af
-	call Pokedex_SearchCurrentArea_GetSurfPointer
-	pop bc
-	ld a, b
-	ret nc
-	or 2
-.no_surf
-	ret
-
-Pokedex_SearchCurrentArea_GetGrassTimeOfDayIndex:
-	ld a, [wTimeOfDay]
-	cp EVE_F
-	ret nz
-	ld a, DAY_F
-	ret
-
-Pokedex_SearchCurrentArea_CheckGrassSwarm:
-	ld hl, wSwarmFlags
-	bit SWARMFLAGS_ALT_SWARM_F, [hl]
-	jr nz, .alt_swarm
-	farcall IsSwarmActive
-	jr nc, .not_found
-	ld hl, SwarmGrassWildMons
-	jr .check_map
-
-.alt_swarm
-	ld hl, SwarmGrassWildMonsAlt
-.check_map
-	call Pokedex_SearchCurrentArea_CopyCurrMapDE
-	ld a, [wSwarmMapGroup]
-	cp d
-	jr nz, .not_found
-	ld a, [wSwarmMapNumber]
-	cp e
-	jr z, Pokedex_SearchCurrentArea_LookUpGrassWildmonsForMapDE
-
-.not_found
-	and a
-	ret
-
-Pokedex_SearchCurrentArea_CheckWaterSwarm:
-	ld hl, SwarmWaterWildMons
-	call Pokedex_SearchCurrentArea_CopyCurrMapDE
-	ld a, [wSwarmMapGroup]
-	cp d
-	jr nz, .not_found
-	ld a, [wSwarmMapNumber]
-	cp e
-	jr z, Pokedex_SearchCurrentArea_LookUpWaterWildmonsForMapDE
-
-.not_found
-	and a
-	ret
-
-Pokedex_SearchCurrentArea_CopyCurrMapDE:
-	ld a, [wMapGroup]
-	ld d, a
-	ld a, [wMapNumber]
-	ld e, a
-	ret
-
-Pokedex_SearchCurrentArea_GetGrassPointer:
-	call Pokedex_SearchCurrentArea_CheckGrassSwarm
-	ret c
-
-	ld hl, JohtoGrassWildMons
-	call Pokedex_SearchCurrentArea_CopyCurrMapDE
-	; fallthrough
-
-Pokedex_SearchCurrentArea_LookUpGrassWildmonsForMapDE:
-	ld bc, GRASS_WILDDATA_LENGTH
-
-.loop
-	push hl
-	ld a, BANK(JohtoGrassWildMons)
-	call GetFarByte
-	inc a
-	jr z, .no_match
-	dec a
-	cp d
-	jr nz, .next
-	inc hl
-	ld a, BANK(JohtoGrassWildMons)
-	call GetFarByte
-	cp e
-	jr z, .found
-	; fallthrough
-
-.next
-	pop hl
-	add hl, bc
-	jr .loop
-
-.no_match
-	pop hl
-	and a
-	ret
-
-.found
-	pop hl
-	scf
-	ret
-
-Pokedex_SearchCurrentArea_GetSurfPointer:
-	call Pokedex_SearchCurrentArea_CheckWaterSwarm
-	ret c
-
-	ld hl, JohtoWaterWildMons
-	call Pokedex_SearchCurrentArea_CopyCurrMapDE
-	; fallthrough
-
-Pokedex_SearchCurrentArea_LookUpWaterWildmonsForMapDE:
-	ld bc, WATER_WILDDATA_LENGTH
-
-.loop
-	push hl
-	ld a, BANK(JohtoWaterWildMons)
-	call GetFarByte
-	inc a
-	jr z, .no_match
-	dec a
-	cp d
-	jr nz, .next
-	inc hl
-	ld a, BANK(JohtoWaterWildMons)
-	call GetFarByte
-	cp e
-	jr z, .found
-
-.next
-	pop hl
-	add hl, bc
-	jr .loop
-
-.no_match
-	pop hl
-	and a
-	ret
-
-.found
-	pop hl
-	scf
-	ret
-
 INCLUDE "data/types/search_types.asm"
 
 Pokedex_DisplayTypeNotFoundMessage:
@@ -3408,24 +3003,6 @@ Pokedex_DisplayTypeNotFoundMessage:
 .TypeNotFound:
 	db   "The specified type"
 	next "was not found.@"
-
-Pokedex_DisplayCurrentAreaNotFoundMessage:
-	xor a
-	ldh [hBGMapMode], a
-	hlcoord 0, 12
-	lb bc, 4, 18
-	call Pokedex_PlaceBorder
-	ld de, .CurrentAreaNotFound
-	hlcoord 1, 14
-	call PlaceString
-	ld a, $1
-	ldh [hBGMapMode], a
-	ld c, $80
-	jmp DelayFrames
-
-.CurrentAreaNotFound:
-	db   "No wild encounters"
-	next "are here now.@"
 
 Pokedex_PutOldModeCursorOAM:
 	ld hl, .CursorOAM

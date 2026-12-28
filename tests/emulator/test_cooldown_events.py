@@ -78,7 +78,7 @@ EVENTS = {
          "maps/routes/asm/Route17.asm"],
         ["ENGINE_MET_OTIS_TODAY"]),
     "COOLDOWN_SWARM": (
-        ["engine/overworld/wildmons.asm", "engine/pokedex/pokedex.asm",
+        ["engine/overworld/wildmons.asm",
          "engine/pokegear/pokegear.asm", "maps/cities/GoldenrodCity/asm/GoldenrodPokeBrosHouse.asm"],
         ["engine/events/specials.asm"],
         ["DAILYFLAGS1_SWARM_F", "ENGINE_SWARM"]),
