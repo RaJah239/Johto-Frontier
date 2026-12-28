@@ -296,6 +296,20 @@ def test_safari_battle_options(game):
     assert in_game(game)  # the game goes on
 
 
+@pytest.mark.parametrize("option", [BAIT, ROCK, RUN])
+def test_the_time_icon_leaves_with_the_menu(game, option):
+    # its sprites (OAM 0-3) stayed over "threw a rock" and the like
+    start_game_in_area_1(game)
+    battle = SafariBattle(game)
+    _, oam = game.symbol("wShadowOAMSprite00")
+    assert any(0 < game.read_raw("wShadowOAMSprite00", 16)[i * 4] < 160 for i in range(4))
+    battle.choose(option)
+    game.tick(8)
+    sprites = game.read_raw("wShadowOAMSprite00", 16)
+    assert all(not 0 < sprites[i * 4] < 160 for i in range(4)), sprites.hex()
+    battle.close()
+
+
 def test_safari_battle_run_always_escapes(game):
     start_game_in_area_1(game)
     battle = SafariBattle(game)

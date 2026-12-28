@@ -4958,6 +4958,8 @@ BattleMenu:
 
 .safari
 	farcall SafariBattleMenu
+	; the time/weather icon's sprites would stay over the action's text
+	call ClearSprites
 	ld a, 1
 	ldh [hBGMapMode], a
 	ld a, [wBattleMenuCursorPosition]
