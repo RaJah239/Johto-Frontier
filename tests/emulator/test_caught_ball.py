@@ -6,12 +6,13 @@ from harness import Game
 from opening import reach_town
 from test_battle import call_rom_routine
 
-NUM_CAUGHT_BALLS = 16  # 0 = none, 1..15 = catchable balls
+NUM_CAUGHT_BALLS = 17  # 0 = none, 1..16 = catchable balls
 CAUGHT_BALL_DEFAULT = 1  # CAUGHT_POKE_BALL
 POKE_BALL = 0x05
 MASTER_BALL = 0x01
 GAUNTLET_BALL = 0x7F
-STATS_BALL_TILE = 0x50
+SAFARI_BALL = 0x45
+SUMMARY_BALL_TILE = 0x6C  # SUMMARY_TILE_OAM_BALL, in vTiles0
 
 
 @pytest.fixture(scope="module")
@@ -34,6 +35,7 @@ def test_caught_ball_round_trip_and_register_preservation(town_state):
         assert items[CAUGHT_BALL_DEFAULT] == POKE_BALL
         assert items[4] == MASTER_BALL
         assert items[15] == GAUNTLET_BALL
+        assert items[16] == SAFARI_BALL
         assert len(set(items[1:])) == NUM_CAUGHT_BALLS - 1
 
         for ball_num in range(1, NUM_CAUGHT_BALLS):
@@ -83,11 +85,11 @@ def test_caught_ball_invalid_inputs_fall_back_to_poke_ball(town_state):
             assert game.gb.register_file.A == POKE_BALL
 
 
-def test_stats_screen_caught_ball_loads_matching_tiles_and_ignores_upper_bits(town_state):
+def test_summary_caught_ball_loads_matching_tiles_and_ignores_upper_bits(town_state):
     with Game() as game:
         game.load_state(town_state)
         gfx_bank, gfx_addr = game.symbol("CaughtBallsGFX")
-        vram_addr = 0x9000 + STATS_BALL_TILE * 16
+        vram_addr = 0x8000 + SUMMARY_BALL_TILE * 16
 
         for raw_byte, expected_group in (
             (0, 0),
@@ -95,12 +97,14 @@ def test_stats_screen_caught_ball_loads_matching_tiles_and_ignores_upper_bits(to
             (4, 3),
             (15, 14),
             (15 | 0xE0, 14),
+            (16, 15),
+            (16 | 0xE0, 15),
             (NUM_CAUGHT_BALLS, 0),
             (0xFF, 0),
         ):
             game.gb.memory[0xFF40] = 0  # LCD off so Request2bpp copies synchronously without VBlank
             game.write("wTempMonCaughtBall", bytes((raw_byte,)))
-            call_rom_routine(game, "LoadStatsScreenCaughtBall")
+            call_rom_routine(game, "LoadSummaryCaughtBall")
             expected = bytes(
                 game.gb.memory[gfx_bank, gfx_addr + expected_group * 64:gfx_addr + (expected_group + 1) * 64]
             )
