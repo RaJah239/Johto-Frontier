@@ -8,7 +8,7 @@ from harness import Game
 from opening import reach_town
 
 NUM_PAGES = 5
-PINK, BLUE, ORANGE = 0, 1, 4
+PINK, BLUE, PURPLE, ORANGE = 0, 1, 3, 4
 PAGE_MASK = 0b111
 OAM_PAGE, OAM_SELECTED_PAGE = 0x3C, 0x3D
 TYPE_START = 0x04
@@ -18,7 +18,11 @@ WINDOW_X, WINDOW_Y = 7 + 64, 16
 TERMINATOR, SLASH = 0x50, 0xF3
 PINK_INTERRUPTS = bytes((22, 1, 23, 0, 31, 1, 39, 0, 43, 1, 51, 0, 59, 1, 67, 0,
                          71, 1, 79, 0, 83, 1, 91, 0, 127, 2, 0xFF))
+PURPLE_INTERRUPTS = bytes((22, 1, 23, 0, 31, 1, 39, 0, 63, 2, 79, 2, 0xFF))
 STAT_INT, WINDOW_ON = 1 << 1, 1 << 5
+SPACE, BOTTOM_WINDOW_T = 0x7F, 0x38
+TAB_TITLE_Y, PURPLE_SCROLL = 108, 8
+BG_ROW_18 = 0x9800 + 18 * 32
 
 
 @pytest.fixture(scope="module")
@@ -157,3 +161,34 @@ def test_exit_restores_lcd_state(town_state):
 
         assert "SummaryScreenLoop" not in game.hits
         assert lcd_state(game) == before
+
+def tilemap_row(game, row):
+    return bytes(game.read("wTilemap", 20 * 18))[row * 20:row * 20 + 20]
+
+
+def test_purple_page_shows_six_lines_of_dex_text(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        open_summary(game)
+        game.press("left", 2, 40)
+        game.press("left", 2, 40)
+        assert page(game) == PURPLE
+
+        assert bytes(game.read("wSummaryScreenInterrupts", len(PURPLE_INTERRUPTS))) == PURPLE_INTERRUPTS
+        oam = game.read("wShadowOAM", 40 * 4)
+        assert [oam[i * 4] for i in range(36, 40)] == [TAB_TITLE_Y - PURPLE_SCROLL] * 4
+
+        # the category on the right; lines 1-5 in rows 13-17, line 6 in BG row 18
+        assert window_row(game, 0)[0] != SPACE
+        row_12 = tilemap_row(game, 12)
+        assert row_12[0] == BOTTOM_WINDOW_T and row_12[6:] == bytes((BOTTOM_WINDOW_T,)) * 14
+        for row in range(13, 18):
+            assert tilemap_row(game, row)[1] != SPACE, row
+        assert bytes(game.gb.memory[0, BG_ROW_18 + 1:BG_ROW_18 + 2]) != bytes((SPACE,))
+
+        # the next page blanks BG row 18 and puts the title back
+        game.press("right", 2, 40)
+        assert page(game) == ORANGE
+        assert bytes(game.gb.memory[0, BG_ROW_18:BG_ROW_18 + 20]) == bytes((SPACE,)) * 20
+        oam = game.read("wShadowOAM", 40 * 4)
+        assert [oam[i * 4] for i in range(36, 40)] == [TAB_TITLE_Y] * 4

@@ -4,7 +4,7 @@
 ; * Pink:   dex number, names, types, caught ball and OT; exp at the bottom
 ; * Blue:   stats (to be ported)
 ; * Green:  moves and item (to be ported)
-; * Purple: ability (to be ported)
+; * Purple: dex category on the right; ability text at the bottom
 ; * Orange: met info (to be ported)
 ; It uses the Overworld Map union's RAM (see summary_lcd.asm), so callers
 ; outside Bill's PC and link screens must reload the map blocks after it.
@@ -404,10 +404,10 @@ SummaryScreen_InitLayout:
 	assert_table_length NUM_SUMMARY_PAGES
 
 .TabTitleSprites:
-	db 108, 20, SUMMARY_TILE_OAM_TITLES + 0, 0
-	db 108, 28, SUMMARY_TILE_OAM_TITLES + 1, 0
-	db 108, 36, SUMMARY_TILE_OAM_TITLES + 2, 0
-	db 108, 44, SUMMARY_TILE_OAM_TITLES + 3, 0
+	db SUMMARY_TAB_TITLE_Y, 20, SUMMARY_TILE_OAM_TITLES + 0, 0
+	db SUMMARY_TAB_TITLE_Y, 28, SUMMARY_TILE_OAM_TITLES + 1, 0
+	db SUMMARY_TAB_TITLE_Y, 36, SUMMARY_TILE_OAM_TITLES + 2, 0
+	db SUMMARY_TAB_TITLE_Y, 44, SUMMARY_TILE_OAM_TITLES + 3, 0
 
 SummaryScreen_LoadPage:
 	xor a
@@ -430,6 +430,10 @@ SummaryScreen_LoadPage:
 	call ByteFill
 	dec e
 	jr nz, .loop
+	ld hl, wSummaryScreenWindowBuffer + SUMMARY_ROW_18_BUFFER * BG_MAP_WIDTH
+	ld bc, BG_MAP_WIDTH
+	ld a, " "
+	call ByteFill
 
 	; clear the page's sprites (not the page squares or tab title)
 	ld hl, wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
@@ -437,11 +441,20 @@ SummaryScreen_LoadPage:
 	xor a
 	call ByteFill
 
+	ld a, SUMMARY_TAB_TITLE_Y
+	call SummaryScreen_SetTabTitleY
 	ld a, [wCurPartySpecies]
 	cp EGG
 	jr z, .frontpic ; no egg page yet
 	call .PageTilemap
 .frontpic
+	; BG row 18 (only the purple page has text there)
+	xor a
+	ldh [rVBK], a
+	ld de, wSummaryScreenWindowBuffer + SUMMARY_ROW_18_BUFFER * BG_MAP_WIDTH
+	ld hl, vBGMap0 + 18 * BG_MAP_WIDTH
+	lb bc, BANK(@), BG_MAP_WIDTH / LEN_2BPP_TILE
+	call Get2bpp
 	ld hl, wStatsScreenFlags
 	bit SUMMARY_FLAGS_PLACE_FRONTPIC_F, [hl]
 	call nz, SummaryScreen_PlaceFrontpic
@@ -513,11 +526,6 @@ SummaryScreen_GreenPage:
 	ld hl, SummaryScreenGreenPals
 	jr SummaryScreen_EmptyPage
 
-SummaryScreen_PurplePage:
-	ld a, SUMMARY_TILE_OAM_ABILITY_TITLE
-	ld hl, SummaryScreenPurplePals
-	jr SummaryScreen_EmptyPage
-
 SummaryScreen_OrangePage:
 	ld a, SUMMARY_TILE_OAM_MET_TITLE
 	ld hl, SummaryScreenOrangePals
@@ -540,6 +548,7 @@ SummaryScreen_LoadPanelPals:
 	jmp CopyBytes
 
 INCLUDE "engine/pokemon/summary/pink_page.asm"
+INCLUDE "engine/pokemon/summary/purple_page.asm"
 
 ; The semi-precisely timed routine that updates the graphics on a page
 ; change, in H-Blanks over 2 frames (Polished Crystal's notes):
@@ -704,7 +713,7 @@ endr
 	dw .PinkInterrupts
 	dw .BlueInterrupts
 	dw .GreenInterrupts
-	dw .PinkInterrupts ; purple: to be its own
+	dw .PurpleInterrupts
 	dw .OrangeInterrupts
 	assert_table_length NUM_SUMMARY_PAGES
 
@@ -750,6 +759,16 @@ endr
 	db 91,  SUMMARY_LCD_HIDE_WINDOW
 	db 127, SUMMARY_LCD_SCROLL_BACKGROUND
 	db -1
+.PurpleInterrupts:
+; window rows 0-1, then the BG 4 lines up in rows 8 and 10 each
+	db 22,  SUMMARY_LCD_SHOW_WINDOW
+	db 23,  SUMMARY_LCD_HIDE_WINDOW
+	db 31,  SUMMARY_LCD_SHOW_WINDOW
+	db 39,  SUMMARY_LCD_HIDE_WINDOW
+	db 8 * 8 - 1,  SUMMARY_LCD_SCROLL_BACKGROUND
+	db 10 * 8 - 1, SUMMARY_LCD_SCROLL_BACKGROUND
+	db -1
+	assert SUMMARY_PURPLE_SCROLL == 2 * 4
 .OrangeInterrupts:
 	db 22,  SUMMARY_LCD_SHOW_WINDOW
 	db 23,  SUMMARY_LCD_HIDE_WINDOW
@@ -864,6 +883,14 @@ SummaryScreen_UpdateTabTitle:
 	ld [wSummaryScreenOAMSprite38TileID], a
 	inc a
 	ld [wSummaryScreenOAMSprite39TileID], a
+	ret
+
+SummaryScreen_SetTabTitleY:
+; a = the title sprites' y
+	ld [wSummaryScreenOAMSprite36YCoord], a
+	ld [wSummaryScreenOAMSprite37YCoord], a
+	ld [wSummaryScreenOAMSprite38YCoord], a
+	ld [wSummaryScreenOAMSprite39YCoord], a
 	ret
 
 SummaryScreen_PlaceTypeOBJ:

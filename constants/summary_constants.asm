@@ -18,6 +18,10 @@ DEF SUMMARY_FLAGS_DO_ANIM_F        EQU 6
 ; window and scroll positions (the right-hand panel is on the window)
 DEF SUMMARY_WINDOW_X EQU 7 + 8 * 8
 DEF SUMMARY_WINDOW_Y EQU 2 * 8
+DEF SUMMARY_TAB_TITLE_Y EQU 16 + 92 ; the bottom panel's title sprites
+DEF SUMMARY_PURPLE_SCROLL EQU 2 * 4 ; lines the purple page scrolls the BG up
+; the window buffer row (never shown) holding BG row 18, under the bottom panel
+DEF SUMMARY_ROW_18_BUFFER EQU 9
 
 ; H-Blank steps in wSummaryScreenInterrupts (line, step) pairs
 DEF SUMMARY_LCD_HIDE_WINDOW       EQU 0
