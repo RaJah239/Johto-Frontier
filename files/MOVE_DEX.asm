@@ -36,6 +36,7 @@
 | Dark     | Nasty Plot   | Other    |  ---  | ---  | 20 | Sharply raises user's Sp. Atk by 2 stages                            |
 | Dark     | Night Slash  | Physical |   70  | 100% | 20 | High critical hit ratio                                              |
 | Dark     | Pursuit      | Physical |   50  | 100% | 20 | Damage doubles if target is switching out                            |
+| Dark     | Snarl        | Special  |   55  |  95% | 15 | 100% chance to drop target's Sp. Atk by 1 stage                      |
 | Dark     | Sucker Punch | Physical |   70  | 100% | 10 | Goes first. Idle foes cuts damage                                    |
 | Dark     | Taunt        | Other    |  ---  | ---  | 20 | Target can only use attack moves                                     |
 | Dark     | Throat Chop  | Physical |   80  | 100% | 15 | High critical hit ratio                                              |

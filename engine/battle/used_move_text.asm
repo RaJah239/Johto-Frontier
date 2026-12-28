@@ -272,6 +272,7 @@ MoveTable: ; every move, alphabetically by name
 	dw SLUDGE        ; Sludge
 	dw SLUDGE_BOMB   ; Sludge Bomb
 	dw SMOKESCREEN   ; Smokescreen
+	dw SNARL         ; Snarl
 	dw SNORE         ; Snore
 	dw SNOW          ; Snow
 	dw SOFTBOILED    ; Softboiled

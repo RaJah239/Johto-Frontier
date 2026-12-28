@@ -7634,3 +7634,17 @@ BattleAnim_HoneClaws:
 	anim_wait 5
 	anim_loop 3, .loop
 	anim_ret
+
+BattleAnim_Snarl:
+	anim_1gfx BATTLE_ANIM_GFX_NOISE
+	anim_bgp $1b
+	anim_obp0 $c0
+	anim_cry $1
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $40, $1, $0
+.loop
+	anim_call BattleAnimSub_Sound
+	anim_wait 16
+	anim_loop 3, .loop
+	anim_wait 16
+	anim_bgp $e4
+	anim_ret

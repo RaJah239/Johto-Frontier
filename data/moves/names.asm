@@ -258,6 +258,7 @@ MoveNames::
 	li "Sludge"
 	li "Sludge Bomb"
 	li "Smokescreen"
+	li "Snarl"
 	li "Snore"
 	li "Snow"
 	li "Softboiled"

@@ -262,6 +262,7 @@ MoveDescriptions::
 	dw SludgeDescription
 	dw SludgeBombDescription
 	dw SmokescreenDescription
+	dw SnarlDescription
 	dw SnoreDescription
 	dw SnowDescription
 	dw SoftboiledDescription
@@ -1224,3 +1225,7 @@ ExtrasensoryDescription:
 HoneClawsDescription:
 	db   "Sharpens claws to"
 	line "raise Atk and Acc.@"
+
+SnarlDescription:
+	db   "Yells at the foe"
+	line "to lower Spcl.Atk.@"
