@@ -239,25 +239,6 @@ LoadItemIcon:
 	pop de
 	; fallthrough
 
-LoadSummaryItemIcon::
-; wTempMonItem's icon to vTiles2 SUMMARY_TILE_ITEM, its colors to
-; wSummaryScreenPals palette SUMMARY_PAL_ITEM. (farcall can't pass it in a.)
-	ld a, [wTempMonItem]
-	cp NUM_ITEMS + 1
-	jr c, .got_item
-	xor a ; NO_ITEM
-.got_item
-	push af
-	call GetItemIconGFX
-	ld de, vTiles2 tile SUMMARY_TILE_ITEM
-	call DecompressItemIconNoCorners ; no outline to round off
-	pop af
-	call GetItemIconColors
-	ld d, h
-	ld e, l
-	ld hl, wSummaryScreenPals palette SUMMARY_PAL_ITEM
-	jr LoadItemIconPalette.Copy
-
 LoadItemIconPalette:
 ; hl = icon colors 1 and 2 (in this bank), e = BG palette.
 ; Color 0 is white and color 3 black. Written to both palette buffers
@@ -306,6 +287,25 @@ LoadItemIconPalette:
 	ld [hl], a
 	pop de
 	ret
+
+LoadSummaryItemIcon::
+; wTempMonItem's icon to vTiles2 SUMMARY_TILE_ITEM, its colors to
+; wSummaryScreenPals palette SUMMARY_PAL_ITEM. (farcall can't pass it in a.)
+	ld a, [wTempMonItem]
+	cp NUM_ITEMS + 1
+	jr c, .got_item
+	xor a ; NO_ITEM
+.got_item
+	push af
+	call GetItemIconGFX
+	ld de, vTiles2 tile SUMMARY_TILE_ITEM
+	call DecompressItemIconNoCorners ; no outline to round off
+	pop af
+	call GetItemIconColors
+	ld d, h
+	ld e, l
+	ld hl, wSummaryScreenPals palette SUMMARY_PAL_ITEM
+	jr LoadItemIconPalette.Copy
 
 GetItemIconGFX:
 ; a = item id; returns hl = its icon, b = the icon's bank, c = 9 tiles.

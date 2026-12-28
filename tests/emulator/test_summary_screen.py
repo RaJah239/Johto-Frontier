@@ -431,6 +431,16 @@ def test_healthy_mon_keeps_animating(town_state):
         assert game.read("wStatsScreenFlags")[0] & 0x40  # SUMMARY_FLAGS_DO_ANIM_F
 
 
+def test_pack_item_icon_keeps_its_colors(town_state):
+    # LoadItemIcon falls through to LoadItemIconPalette: its colors go to the
+    # BG palette asked for, not to the summary's
+    with Game() as game:
+        game.load_state(town_state)
+        item = 0x30
+        call_rom_routine(game, "LoadItemIcon", a=item, de=5)
+        colors = rom(game, "ItemIconPalettes", 4, item * 4)
+        assert bg_pal2(game, 5) == b"\xff\x7f" + colors + b"\x00\x00"
+
 def test_move_info_swaps_party_mon_moves(town_state):
     with Game() as game:
         game.load_state(town_state)
