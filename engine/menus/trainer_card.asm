@@ -6,6 +6,11 @@
 	const TRAINERCARDSTATE_PAGE2_JOYPAD  ; 3
 	const TRAINERCARDSTATE_QUIT          ; 4
 
+; CardStarsGFX's object tiles: a star filled with colour 1, one filled with
+; colour 2, and a locked star's outline in colour 2
+DEF TRAINERCARD_STAR_TILE EQU 44 ; after the 44 badge tiles
+DEF TRAINERCARD_STAR_Y EQU 2 * TILE_WIDTH + 16 ; the name's row
+
 TrainerCard:
 	ld a, [wStateFlags]
 	push af
@@ -56,6 +61,13 @@ TrainerCard:
 	ld a, BANK(CardStatusGFX)
 	call FarCopyBytes
 
+	; after the badges' 44 object tiles, which page 2 loads
+	ld hl, CardStarsGFX
+	ld de, vTiles0 tile TRAINERCARD_STAR_TILE
+	ld bc, 3 tiles
+	ld a, BANK(CardStarsGFX)
+	call FarCopyBytes
+
 	call TrainerCard_PrintTopHalfOfCard
 
 	hlcoord 0, 8
@@ -99,6 +111,7 @@ TrainerCard_Quit:
 
 TrainerCard_Page1_LoadGFX:
 	call ClearSprites
+	call TrainerCard_PlaceStars
 	hlcoord 0, 8
 	ld d, 6
 	call TrainerCard_InitBorder
@@ -126,6 +139,7 @@ TrainerCard_Page1_Joypad:
 
 TrainerCard_Page2_LoadGFX:
 	call ClearSprites
+	call TrainerCard_PlaceStars
 	hlcoord 0, 8
 	ld d, 6
 	call TrainerCard_InitBorder
@@ -168,13 +182,13 @@ TrainerCard_PrintTopHalfOfCard:
 	hlcoord 0, 0
 	ld d, 5
 	call TrainerCard_InitBorder
-	hlcoord 2, 2
-	ld de, .Name_Money
+	hlcoord 2, 6
+	ld de, .Money
 	call PlaceString
 	hlcoord 2, 4
 	ld de, .ID_No
 	call TrainerCardSetup_PlaceTilemapString
-	hlcoord 7, 2
+	hlcoord 2, 2
 	ld de, wPlayerName
 	call PlaceString
 	hlcoord 5, 4
@@ -194,10 +208,8 @@ TrainerCard_PrintTopHalfOfCard:
 	ldh [hGraphicStartTile], a
 	predef_jump PlaceGraphic
 
-.Name_Money:
-	db   "Name/"
-	next ""
-	next "Money@"
+.Money:
+	db "Money@"
 
 .ID_No:
 	db $27, $28, -1 ; ID NO
@@ -536,7 +548,8 @@ TrainerCard_JohtoBadgesOAM:
 	db $0c, $20, $24, $20 | (1 << 7)
 
 	; Mineralbadge
-	db $80, $38, 5
+	; shares Zephyrbadge's palette: palette 5 holds the yellow and gold stars
+	db $80, $38, 0
 	db $10, $20, $24, $20 | (1 << 7)
 	db $10, $20, $24, $20 | (1 << 7)
 
@@ -556,7 +569,71 @@ TrainerCard_JohtoBadgesOAM:
 	db $1c,            $20, $24, $20 | (1 << 7)
 	db $1c | (1 << 7), $20, $24, $20 | (1 << 7)
 
+TrainerCard_PlaceStars:
+; The stars after the name (columns 9-13, past its 7 letters), as objects after
+; the badges' 32: each in its colour once its event is set, else a grey outline.
+	ld hl, .Stars
+	ld de, wShadowOAMSprite32
+	ld b, NUM_TRAINER_CARD_STARS
+.loop
+	push bc
+	push de
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a ; the star's event
+	push hl
+	ld b, CHECK_FLAG
+	call EventFlagAction
+	pop hl
+	pop de
+	ld a, TRAINERCARD_STAR_Y
+	ld [de], a
+	inc de
+	ld a, [hli] ; x
+	ld [de], a
+	inc de
+	ld a, c
+	and a
+	jr z, .locked
+	ld a, [hli] ; tile
+	ld [de], a
+	inc de
+	ld a, [hli] ; palette
+	jr .got_palette
+
+.locked
+	inc hl
+	inc hl
+	ld a, TRAINERCARD_STAR_TILE + 2
+	ld [de], a
+	inc de
+	xor a ; Zephyrbadge's palette: colour 2 is grey
+.got_palette
+	ld [de], a
+	inc de
+	pop bc
+	dec b
+	jr nz, .loop
+	ret
+
+.Stars:
+	; event, x, tile, palette (badges.pal)
+	dw EVENT_TRAINER_CARD_RED_STAR
+	db  9 * TILE_WIDTH + 8, TRAINERCARD_STAR_TILE + 0, 1 ; Hivebadge's red
+	dw EVENT_TRAINER_CARD_BLUE_STAR
+	db 10 * TILE_WIDTH + 8, TRAINERCARD_STAR_TILE + 1, 3 ; Fogbadge's blue
+	dw EVENT_TRAINER_CARD_YELLOW_STAR
+	db 11 * TILE_WIDTH + 8, TRAINERCARD_STAR_TILE + 0, 5 ; the stars' yellow
+	dw EVENT_TRAINER_CARD_SILVER_STAR
+	db 12 * TILE_WIDTH + 8, TRAINERCARD_STAR_TILE + 0, 0 ; Zephyrbadge's silver
+	dw EVENT_TRAINER_CARD_GOLD_STAR
+	db 13 * TILE_WIDTH + 8, TRAINERCARD_STAR_TILE + 1, 5 ; the stars' gold
+.StarsEnd
+	assert .StarsEnd - .Stars == NUM_TRAINER_CARD_STARS * 5
+
 CardStatusGFX: INCBIN "gfx/trainer_card/card_status.2bpp"
+CardStarsGFX:  INCBIN "gfx/trainer_card/stars.2bpp"
 LeaderGFX:  INCBIN "gfx/trainer_card/leaders.2bpp"
 BadgeGFX:   INCBIN "gfx/trainer_card/badges.2bpp"
 CardRightCornerGFX: INCBIN "gfx/trainer_card/card_right_corner.2bpp"

@@ -1,5 +1,5 @@
 """The debug ROM's start menu Debug entry (at the top): Debug Basics, the
-Freebies submenu's Give #mon, Give Item, and Give Battle Pts editors
+Freebies submenu's Give #mon, Give Item, Give Battle Pts and Give Stars editors
 (engine/menus/debug_menu.asm), the Unlock Flags submenu, and B stopping
 View Animations' sweep. The normal ROM has no Debug entry."""
 
@@ -485,6 +485,42 @@ def test_give_score_adds_points_and_clamps():
         game.press("b", 2, 30)
         assert "Script_verticalmenu" in game.hits
         assert read_score(game) == 9_999_999
+
+
+FREEBIES_GIVE_STARS = 5
+
+
+def star_set(game):
+    """Which trainer card stars' events are set, red to gold."""
+    bank, address = game.symbol("TrainerCard_PlaceStars.Stars")
+    events = [int.from_bytes(bytes(game.gb.memory[bank, address + i * 5:address + i * 5 + 2]),
+                             "little") for i in range(5)]
+    flags = game.read("wEventFlags", events[-1] // 8 + 1)
+    return [bool(flags[e // 8] & 1 << e % 8) for e in events]
+
+
+@needs_debug_rom
+def test_give_stars_sets_the_chosen_star_event():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        assert star_set(game) == [False] * 5
+        open_editor(game, FREEBIES_GIVE_STARS, draw_hook="DebugGiveStars_Draw")
+        title_row = game.read("wTilemap", 40)[20:40]
+        assert title_row[2:12] == encode_text("Give Stars")
+        assert game.read("wDebugGiveCursor")[0] == 0  # Red
+        step(game, "right", 2)             # Yellow
+        game.press("a", 2, 30)             # A gives and stays
+        assert star_set(game) == [False, False, True, False, False]
+        assert game.read("wTilemap", 20 * 7)[6 * 20 + 4:6 * 20 + 9] == encode_text("Given")
+        step(game, "left", 3)              # wraps from Red to Gold
+        assert game.read("wDebugGiveCursor")[0] == 4
+        game.press("a", 2, 30)
+        assert star_set(game) == [False, False, True, False, True]
+        game.hook("Script_verticalmenu")
+        game.hits.discard("Script_verticalmenu")
+        game.press("b", 2, 30)             # back to Freebies
+        assert "Script_verticalmenu" in game.hits
+        assert star_set(game) == [False, False, True, False, True]
 
 
 UNOWN = SPECIES["UNOWN"]

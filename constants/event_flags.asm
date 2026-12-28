@@ -1004,7 +1004,14 @@
 	const EVENT_RADIO_TOWER_5F_ULTRA_BALL
 	const EVENT_DARK_CAVE_VIOLET_ENTRANCE_RAIN_SHARD
 	const EVENT_LEAGUE_HARD_MODE_LOCKED
-; Unused: next 86 events
+; trainer card stars, left to right (placeholders: no event sets them yet)
+	const EVENT_TRAINER_CARD_RED_STAR
+	const EVENT_TRAINER_CARD_BLUE_STAR
+	const EVENT_TRAINER_CARD_YELLOW_STAR
+	const EVENT_TRAINER_CARD_SILVER_STAR
+	const EVENT_TRAINER_CARD_GOLD_STAR
+DEF NUM_TRAINER_CARD_STARS EQU const_value - EVENT_TRAINER_CARD_RED_STAR
+; Unused: next 81 events
 
 	const_next 2048
 DEF NUM_EVENTS EQU const_value ; 800

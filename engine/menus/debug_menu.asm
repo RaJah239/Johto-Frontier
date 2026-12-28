@@ -5,6 +5,7 @@
 ; edit the gift in a full-screen box (DebugGive_Edit): up/down choose a row,
 ; left/right change it by 1 (by 10 with SELECT held; past either end it wraps),
 ; A gives, B backs out. Give Battle Pts edits 7 score digits and adds them to wBattlePoints.
+; Give Stars picks a trainer card star with left/right; A sets its event.
 
 DebugMenuScript::
 .menu
@@ -196,6 +197,7 @@ DebugMenuScript::
 	ifequal 3, .MakeShiny
 	ifequal 4, .GiveItem
 	ifequal 5, .GiveScore
+	ifequal 6, .GiveStars
 	sjump .menu
 
 .FreebiesMenuHeader:
@@ -206,12 +208,13 @@ DebugMenuScript::
 
 .FreebiesMenuData:
 	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
-	db 5 ; items
+	db 6 ; items
 	db "Give #mon@"
 	db "Give Egg@"
 	db "Make Shiny@"
 	db "Give Item@"
 	db "Give Battle Pts@"
+	db "Give Stars@"
 
 .GiveMon
 	special DebugGiveMon
@@ -308,6 +311,10 @@ DebugMenuScript::
 
 .GiveScore
 	special DebugGiveScore
+	sjump .Freebies
+
+.GiveStars
+	special DebugGiveStars
 	sjump .Freebies
 
 .AllBadges
@@ -1599,3 +1606,132 @@ DebugScore_Places:
 	db $64, $00, $00 ; 100
 	db $0a, $00, $00 ; 10
 	db $01, $00, $00 ; 1
+
+DebugGiveStars::
+; Left/right pick a trainer card star (wrapping); A sets its event and stays on
+; the screen. B exits.
+	xor a
+	ld [wDebugGiveCursor], a
+	ldh a, [hInMenu]
+	push af
+	ld a, TRUE ; held directions repeat
+	ldh [hInMenu], a
+	ld hl, DebugGive_Edit.MenuHeader
+	call LoadMenuHeader
+	xor a
+	ldh [hBGMapMode], a
+	call MenuBox
+	call UpdateSprites
+.redraw
+	call DebugGiveStars_Draw
+.loop
+	call JoyTextDelay
+	ldh a, [hJoyPressed]
+	bit A_BUTTON_F, a
+	jr nz, .give
+	bit B_BUTTON_F, a
+	jr nz, .back
+	ldh a, [hJoyLast]
+	ld hl, wDebugGiveCursor
+	bit D_LEFT_F, a
+	jr nz, .left
+	bit D_RIGHT_F, a
+	jr nz, .right
+	call DelayFrame
+	jr .loop
+
+.left
+	ld a, [hl]
+	and a
+	jr nz, .left_ok
+	ld a, NUM_TRAINER_CARD_STARS
+.left_ok
+	dec a
+	ld [hl], a
+	jr .redraw
+
+.right
+	ld a, [hl]
+	inc a
+	cp NUM_TRAINER_CARD_STARS
+	jr c, .right_ok
+	xor a
+.right_ok
+	ld [hl], a
+	jr .redraw
+
+.give
+	call PlayClickSFX
+	call DebugGiveStars_Event
+	ld b, SET_FLAG
+	call EventFlagAction
+	jr .redraw
+
+.back
+	call CloseWindow
+	pop bc
+	ld a, b
+	ldh [hInMenu], a
+	ret
+
+DebugGiveStars_Event:
+; de = the event of star [wDebugGiveCursor]; the stars' events are in order
+	ld a, [wDebugGiveCursor]
+	add LOW(EVENT_TRAINER_CARD_RED_STAR)
+	ld e, a
+	adc HIGH(EVENT_TRAINER_CARD_RED_STAR)
+	sub e
+	ld d, a
+	ret
+
+DebugGiveStars_Draw:
+	xor a
+	ldh [hBGMapMode], a
+	hlcoord 1, 1
+	lb bc, SCREEN_HEIGHT - 2, SCREEN_WIDTH - 2
+	call ClearBox
+	hlcoord 2, 1
+	ld de, .Title
+	call PlaceString
+	hlcoord 2, 4
+	ld [hl], "←"
+	hlcoord 17, 4
+	ld [hl], "→"
+	ld a, [wDebugGiveCursor]
+	ld hl, .Names
+	call GetNthString
+	ld d, h
+	ld e, l
+	hlcoord 4, 4
+	call PlaceString
+	call DebugGiveStars_Event
+	ld b, CHECK_FLAG
+	call EventFlagAction
+	ld a, c
+	and a
+	ld de, .NotGiven
+	jr z, .got_state
+	ld de, .Given
+.got_state
+	hlcoord 4, 6
+	call PlaceString
+	hlcoord 1, SCREEN_HEIGHT - 3
+	ld de, .Help1
+	call PlaceString
+	hlcoord 1, SCREEN_HEIGHT - 2
+	ld de, DebugGive_Draw.Help2
+	call PlaceString
+	jmp ApplyTilemap
+
+.Title:    db "Give Stars@"
+.Given:    db "Given@"
+.NotGiven: db "Not given@"
+.Help1:    db "←→:Star@"
+
+.Names:
+; in EVENT_TRAINER_CARD_*_STAR order
+	db "Red Star@"
+	db "Blue Star@"
+	db "Yellow Star@"
+	db "Silver Star@"
+	db "Gold Star@"

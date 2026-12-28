@@ -158,5 +158,6 @@ if DEF(_DEBUG)
 	add_special DebugMakeShiny
 	add_special DebugGiveItem
 	add_special DebugGiveScore
+	add_special DebugGiveStars
 	add_special DebugUnlockUnownDex
 endc
