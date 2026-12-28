@@ -33,7 +33,6 @@ PredefPointers::
 	add_predef ListMoves
 	add_predef ListMovePP
 	add_predef GetGender
-	add_predef StatsScreenInit
 	add_predef DrawPlayerHP
 	add_predef PrintTempMonStats
 	add_predef PrintMonTypes

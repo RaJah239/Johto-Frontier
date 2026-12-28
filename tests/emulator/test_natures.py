@@ -32,14 +32,6 @@ UP_ARROW = 0xD8    # "▲"
 DOWN_ARROW = 0xEE  # "▼"
 SCREEN_WIDTH = 20
 
-# Stat tilemap rows on Blue page (col 11)
-ROW_ATK = 8
-ROW_DEF = 10
-ROW_SATK = 12
-ROW_SDEF = 14
-ROW_SPD = 16
-
-
 def _tilemap_at(game, x, y, length=1):
     bank, base = game.symbol("wTilemap")
     addr = base + y * SCREEN_WIDTH + x
@@ -140,55 +132,6 @@ def test_calc_mon_stats_applies_nature_modifiers_and_ignores_away_bit(town_state
         assert spd == (spd0 * 11) // 10
         assert satk == satk0
         assert sdef == sdef0
-
-
-def test_stats_screen_pink_mood_and_blue_nature_arrows(town_state):
-    """Pink page shows Mood/ at (0, 16) and value at (0, 17); Blue page shows
-    Nature/ at (0, 15) and ▲ / ▼ at col 11 on the boosted/lowered stat rows
-    (none for neutral)."""
-    with Game() as game:
-        game.load_state(town_state)
-        game.write("wTempMonSpecies", [GYARADOS])
-        game.write("wCurSpecies", [GYARADOS])
-        game.write("wCurPartySpecies", [GYARADOS])
-        call_rom_routine(game, "GetBaseData")
-        game.write("wTempMonLevel", bytes((50,)))
-        game.write("wTempMonHappiness", bytes((120,)))  # Average
-        game.write("wTempMonHP", b"\x00\x64")
-        game.write("wTempMonMaxHP", b"\x00\x64")
-        game.write("wTempMonAttack", b"\x00\x80")
-        game.write("wTempMonDefense", b"\x00\x70")
-        game.write("wTempMonSpeed", b"\x00\x60")
-        game.write("wTempMonSpclAtk", b"\x00\x50")
-        game.write("wTempMonSpclDef", b"\x00\x58")
-        game.write("wMonType", bytes((0,)))
-
-        # Pink page: Mood/ label at (0, 16) and mood value ("Average") at (0, 17)
-        game.write("wTilemap", b"\x7F" * (20 * 18))
-        call_rom_routine(game, "LoadPinkPage")
-        # "Mood/" = M(8C) o(AE) o(AE) d(A3) /(F3)
-        assert _tilemap_at(game, 0, 16, 5) == bytes((0x8C, 0xAE, 0xAE, 0xA3, 0xF3))
-        # "Average" = A(80) v(B5) e(A4) r(B1) a(A0) g(A6) e(A4)
-        assert _tilemap_at(game, 0, 17, 7) == bytes((0x80, 0xB5, 0xA4, 0xB1, 0xA0, 0xA6, 0xA4))
-
-        # Blue page with Timid (+Spd, -Atk): ▲ at (11, ROW_SPD), ▼ at (11, ROW_ATK)
-        game.write("wTempMonAway", bytes((TIMID << 1,)))
-        game.write("wTilemap", b"\x7F" * (20 * 18))
-        call_rom_routine(game, "LoadBluePage")
-        # "Nature/" = N(8D) a(A0) t(B3) u(B4) r(B1) e(A4) /(F3)
-        assert _tilemap_at(game, 0, 15, 7) == bytes((0x8D, 0xA0, 0xB3, 0xB4, 0xB1, 0xA4, 0xF3))
-        assert _tilemap_at(game, 11, ROW_SPD)[0] == UP_ARROW
-        assert _tilemap_at(game, 11, ROW_ATK)[0] == DOWN_ARROW
-        assert _tilemap_at(game, 11, ROW_DEF)[0] == 0x7F
-        assert _tilemap_at(game, 11, ROW_SATK)[0] == 0x7F
-        assert _tilemap_at(game, 11, ROW_SDEF)[0] == 0x7F
-
-        # Blue page with Hardy (neutral): no arrows
-        game.write("wTempMonAway", bytes((HARDY << 1,)))
-        game.write("wTilemap", b"\x7F" * (20 * 18))
-        call_rom_routine(game, "LoadBluePage")
-        for row in (ROW_ATK, ROW_DEF, ROW_SATK, ROW_SDEF, ROW_SPD):
-            assert _tilemap_at(game, 11, row)[0] == 0x7F
 
 
 def test_battle_tower_compact_mon_explicit_and_random_nature(town_state):

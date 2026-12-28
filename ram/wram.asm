@@ -3002,7 +3002,7 @@ wChartScrollDelay:: db
 
 wMemberCard:: db
 
-wAbilityPageMode:: db
+	ds 1 ; unused
 
 ; low bytes of a mon's stats before a level-up (SaveLevelUpOldStats)
 wLevelUpOldStats:: ds NUM_STATS

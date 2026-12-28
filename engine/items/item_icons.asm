@@ -680,8 +680,6 @@ RestoreTextboxItemIconPal::
 ; the ball as it's thrown in battle (gfx/battle_anims), 2x2 tiles, in the
 ; ball's Bag icon colors
 
-DEF STATS_BALL_TILE EQU $50 ; 4 tiles, $50-$53, free on the status screen
-DEF STATS_BALL_PAL  EQU 7   ; see _CGB_StatsScreenHPPals
 	assert wPartyMon1CaughtBall - wPartyMon1 == MON_CAUGHTBALL
 
 LoadSummaryCaughtBall::
@@ -751,26 +749,6 @@ LoadCaughtBallTiles:
 	call Request2bpp
 	pop af
 	ret
-
-LoadStatsScreenCaughtBall::
-	ld hl, vTiles2 tile STATS_BALL_TILE
-	call LoadCaughtBallTiles
-	push af
-	hlcoord 8, 5
-	ld a, STATS_BALL_TILE
-	ld [hli], a
-	inc a
-	ld [hl], a
-	hlcoord 8, 6
-	inc a
-	ld [hli], a
-	inc a
-	ld [hl], a
-	pop af
-	newfarcall CaughtBallNumberToItem
-	call GetItemIconColors
-	ld e, STATS_BALL_PAL
-	jmp LoadItemIconPalette
 
 CaughtBallsGFX:
 INCBIN "gfx/stats/caught_balls.2bpp"

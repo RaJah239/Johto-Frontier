@@ -1,5 +1,5 @@
 """Caught level >= 64 regression tests: MON_CAUGHTTIME stored in bits 6-7 of MON_AWAY,
-full 8-bit MON_CAUGHTLEVEL, 4th stat page display, Poke Seer, and PC box round-trip."""
+full 8-bit MON_CAUGHTLEVEL, summary Met page display, Poke Seer, and PC box round-trip."""
 
 import pytest
 
@@ -98,9 +98,16 @@ def test_set_caught_data_high_levels_and_preserves_away_and_nature(town_state):
         assert game.read("wPartyMon1Away")[0] == base_away
 
 
-def test_stats_screen_fourth_page_high_caught_levels(town_state):
-    """4th stat page displays caught time and level accurately for levels 64, 65, 100
-    (not blank/unknown, not 'Hatched:', not level mod 64, not corrupted time of day)."""
+def _place_met_info(game):
+    for row in (13, 14, 15):
+        _clear_tilemap_row(game, row)
+    call_rom_routine(game, "SummaryScreen_OrangePage")
+
+
+def test_summary_met_page_high_caught_levels(town_state):
+    """The summary's Met page shows caught time and level accurately for levels
+    64, 65, 100 (not blank/unknown, not 'Hatched', not level mod 64, not
+    corrupted time of day)."""
     with Game() as game:
         game.load_state(town_state)
         game.write("wPartyCount", bytes((1,)))
@@ -113,32 +120,23 @@ def test_stats_screen_fourth_page_high_caught_levels(town_state):
                 call_rom_routine(game, "SetCaughtData")
 
                 # Copy party mon 1 into wTempMon
-                mon_bytes = game.read("wPartyMon1", 48)
-                game.write("wTempMon", mon_bytes)
+                game.write("wTempMon", game.read("wPartyMon1", 48))
+                _place_met_info(game)
 
-                _clear_tilemap_row(game, 8)
-                _clear_tilemap_row(game, 9)
-                call_rom_routine(game, "StatsScreen_placeCaughtTime")
-                call_rom_routine(game, "StatsScreen_placeCaughtLocation")
-                call_rom_routine(game, "StatsScreen_placeCaughtLevel")
-
-                assert _tilemap_at(game, 1, 8, 4) == _encode("Met:")
-                assert _tilemap_at(game, 6, 8, len(short_time)) == _encode(short_time)
-                assert _tilemap_at(game, 11, 8, 1) == bytes((LV_TILE,))
+                assert _tilemap_at(game, 1, 13, 4) == _encode("Met:")
                 lv_str = str(level)
-                assert _tilemap_at(game, 12, 8, len(lv_str)) == _encode(lv_str)
+                assert _tilemap_at(game, 1, 15, 1) == bytes((LV_TILE,))
+                assert _tilemap_at(game, 2, 15, len(lv_str)) == _encode(lv_str)
+                assert _tilemap_at(game, 6, 15, len(short_time)) == _encode(short_time)
 
-        # Hatched egg (level 1) still displays "Hatched:" and time at col 10
+        # Hatched egg (level 1) still displays "Hatched" and time at col 9
         game.write("wCurPartyMon", bytes((0,)))
         game.write("wTimeOfDay", bytes((NITE_F,)))
         call_rom_routine(game, "SetEggMonCaughtData")
         game.write("wTempMon", game.read("wPartyMon1", 48))
-        _clear_tilemap_row(game, 8)
-        call_rom_routine(game, "StatsScreen_placeCaughtTime")
-        call_rom_routine(game, "StatsScreen_placeCaughtLocation")
-        call_rom_routine(game, "StatsScreen_placeCaughtLevel")
-        assert _tilemap_at(game, 1, 8, 8) == _encode("Hatched:")
-        assert _tilemap_at(game, 10, 8, 4) == _encode("Nite")
+        _place_met_info(game)
+        assert _tilemap_at(game, 1, 15, 7) == _encode("Hatched")
+        assert _tilemap_at(game, 9, 15, 4) == _encode("Nite")
 
 
 def test_poke_seer_reads_high_caught_levels_and_time(town_state):

@@ -151,40 +151,9 @@ LoadHPBar:
 	lb bc, BANK(ExpBarGFX), 11
 	jmp Get2bppViaHDMA
 
-StatsScreen_LoadFont:
-	call _LoadFontsBattleExtra
-	call LoadLv100GFX
-	; the gender icons, both in color 1 (male, then female)
-	ld de, GenderIconsGFX + 2 tiles
-	ld hl, vTiles2 tile STATS_GENDER_TILE
-	lb bc, BANK(GenderIconsGFX), 1
-	call Get2bppViaHDMA
-	ld de, GenderIconsGFX + 1 tiles
-	ld hl, vTiles2 tile (STATS_GENDER_TILE + 1)
-	lb bc, BANK(GenderIconsGFX), 1
-	call Get2bppViaHDMA
-	ld de, EnemyHPBarBorderGFX
-	ld hl, vTiles2 tile $6c
-	lb bc, BANK(EnemyHPBarBorderGFX), 4
-	call Get1bppViaHDMA
-	ld de, HPExpBarBorderGFX
-	ld hl, vTiles2 tile $78
-	lb bc, BANK(HPExpBarBorderGFX), 1
-	call Get1bppViaHDMA
-	ld de, HPExpBarBorderGFX + 3 * LEN_1BPP_TILE
-	ld hl, vTiles2 tile $76
-	lb bc, BANK(HPExpBarBorderGFX), 2
-	call Get1bppViaHDMA
-	ld de, ExpBarGFX
-	ld hl, vTiles2 tile $55
-	lb bc, BANK(ExpBarGFX), 10
-	call Get2bppViaHDMA
-	call LoadStatsScreenPageTilesGFX
-	; fallthrough
-
 LoadStatsScreenShinyIcon::
 ; The page tiles' shiny star ("⁂") in color 1 instead
-; (_CGB_StatsScreenHPPals, the naming screen).
+; (the naming screen).
 	ld de, ShinyIconsGFX + SHINY_ICON_COLOR1 tiles
 	ld hl, vTiles2 tile "⁂"
 	lb bc, BANK(ShinyIconsGFX), 1

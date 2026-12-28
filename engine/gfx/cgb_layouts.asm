@@ -32,7 +32,6 @@ CGBLayoutJumptable:
 	dw _CGB_BattleGrayscale
 	dw _CGB_BattleColors
 	dw _CGB_PokegearPals
-	dw _CGB_StatsScreenHPPals
 	dw _CGB_Pokedex
 	dw _CGB_Pokedex_EvoPage
  	dw _CGB_Pokedex_PicsPage
@@ -369,12 +368,12 @@ SummaryScreen_ApplyMonPals::
 	ld bc, wTempMonDVs
 	call GetPlayerOrMonPalettePointer
 	call LoadPalette_White_Col1_Col2_Black
-	ld hl, _CGB_StatsScreenHPPals.MaleColor ; then .FemaleColor
+	ld hl, SummaryScreen_GenderColor.MaleColor ; then .FemaleColor
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_GENDER_MARKER
 	call LoadPalette_White_Col1_Col2_Black
 	farcall GetGender
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_GENDER_MARKER color 1
-	call nc, _CGB_StatsScreenHPPals.GenderColor
+	call nc, SummaryScreen_GenderColor
 
 	call WipeAttrmap
 	hlcoord 0, 0, wAttrmap
@@ -424,99 +423,7 @@ SummaryScreen_ApplyMonPals::
 	ldh [hCGBPalUpdate], a
 	ret
 
-_CGB_StatsScreenHPPals:
-	ld de, wBGPals1
-	ld a, [wCurHPPal]
-	ld l, a
-	ld h, 0
-	add hl, hl
-	add hl, hl
-	ld bc, HPBarPals
-	add hl, bc
-	call LoadPalette_White_Col1_Col2_Black ; hp palette
-	ld a, [wCurPartySpecies]
-	ld bc, wTempMonDVs
-	call GetPlayerOrMonPalettePointer
-	call LoadPalette_White_Col1_Col2_Black ; mon palette
-	ld hl, ExpBarPalette
-	call LoadPalette_White_Col1_Col2_Black ; exp palette
-	ld hl, StatsScreenPagePals
-	ld de, wBGPals1 palette 3
-	ld bc, 4 palettes ; pink, green, blue, and orange page palettes
-	ld a, BANK(wBGPals1)
-	call FarCopyWRAM
-
-	farcall GetGender
-	ld de, wBGPals1 palette 6 color 1
-	call .GenderColor
-	ld a, [wTempMonCaughtGender]
-	and CAUGHT_GENDER_MASK
-	ld de, wBGPals1 palette 2 color 1
-	call .GenderColorNZ
-	; the shiny star (top right) in the blue page palette's color 1, which
-	; its page indicator doesn't use either
-	ld hl, ShinyIconColor
-	ld de, wBGPals1 palette 5 color 1
-	ld bc, PAL_COLOR_SIZE
-	ld a, BANK(wBGPals1)
-	call FarCopyWRAM
-
-	call WipeAttrmap
-
-	hlcoord 0, 0, wAttrmap
-	lb bc, 8, SCREEN_WIDTH
-	ld a, $1 ; mon palette
-	call FillBoxCGB
-
-	hlcoord 10, 16, wAttrmap
-	ld bc, 10
-	ld a, $2 ; exp palette
-	call ByteFill
-	ldcoord_a 9, 13, wAttrmap ; the caught-by gender icon (see below)
-
-	hlcoord 11, 5, wAttrmap
-	lb bc, 2, 2
-	ld a, $3 ; pink page palette
-	call FillBoxCGB
-
-	hlcoord 13, 5, wAttrmap
-	lb bc, 2, 2
-	ld a, $4 ; green page palette
-	call FillBoxCGB
-
-	hlcoord 15, 5, wAttrmap
-	lb bc, 2, 2
-	ld a, $5 ; blue page palette
-	call FillBoxCGB
-
-	hlcoord 17, 5, wAttrmap
-	lb bc, 2, 2
-	ld a, $6 ; orange page palette
-	call FillBoxCGB
-
-	hlcoord 8, 5, wAttrmap
-	lb bc, 2, 2
-	ld a, $7 ; caught ball palette (LoadStatsScreenCaughtBall)
-	call FillBoxCGB
-
-	ld a, $6 ; orange page palette (its color 1: see above)
-	ldcoord_a 18, 0, wAttrmap ; the mon's gender icon
-	ld a, $5 ; blue page palette (its color 1: see above)
-	ldcoord_a 19, 0, wAttrmap ; the shiny star
-
-	call ApplyAttrmap
-	call ApplyPals
-	ld a, TRUE
-	ldh [hCGBPalUpdate], a
-	ret
-
-.GenderColorNZ:
-; Color de = the female colour (red) if nz (a girl caught it), else the male
-; colour (blue).
-	jr nz, .female
-	jr .male
-
-.GenderColor:
+SummaryScreen_GenderColor:
 ; Color de = the female colour (red) if z, else the male colour (blue).
 	jr z, .female
 .male
@@ -572,12 +479,6 @@ _CGB_PCItemStorage:
 
 PCItemUIPals:
 INCLUDE "gfx/pc/pc_item_ui.pal"
-
-StatsScreenPagePals:
-INCLUDE "gfx/stats/pages.pal"
-
-StatsScreenPals:
-INCLUDE "gfx/stats/stats.pal"
 
 DEF PAL_DEXENTRY_BALL EQU 6 ; free on the dex entry screen
 DEF PAL_DEXPICS_BALL  EQU 2 ; free on the pictures page
