@@ -145,6 +145,18 @@ def test_mountainsides_have_no_objects():
         assert events(MAPS[map_name][0])[1] == []
 
 
+def test_mountainside_grass_has_encounters():
+    grass = (ROOT / "data/wild/johto_grass.asm").read_text()
+    tall_grass = collision_values()["TALL_GRASS"]
+    for map_name in ("SILVER_CAVE_LOWER_MOUNTAINSIDE", "SILVER_CAVE_UPPER_MOUNTAINSIDE"):
+        name, tileset = MAPS[map_name]
+        blocks = (AREA / f"ablk/{name}.ablk").read_bytes()
+        assert any(tall_grass in collisions(tileset)[b] for b in blocks)
+        table = re.search(rf"def_grass_wildmons {map_name}\n(.*?)end_grass_wildmons", grass, re.S)
+        assert table, map_name
+        assert len(re.findall(r"wildmon \d+, \w+", table.group(1))) == 21
+
+
 @pytest.fixture(scope="module")
 def town():
     with Game() as game:

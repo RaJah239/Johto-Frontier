@@ -616,7 +616,7 @@ floors and the Lower and Upper Mountainside maps. From the map sources: each lay
 fits its map size and tileset, cave and dark cave keep one shared metatile list,
 every warp sits on a warp tile and leads to a warp that leads back, no object is
 in a wall, the hidden items kept their spots, and the mountainsides have no
-objects. In the emulator, every floor and Lower Mountainside load without the
+objects but do have grass encounter tables. In the emulator, every floor and Lower Mountainside load without the
 snow palette or forced snow, and Upper Mountainside always loads its tileset,
 snow and snow palette. `SILVER_CAVE_SHOTS=<folder>` saves a screenshot of each
 map. Not tested: walking each warp, Room 1's darkness with Flash, and the

@@ -1850,4 +1850,60 @@ JohtoGrassWildMons:
 	wildmon 37, CLEFABLE
 	end_grass_wildmons
 
+	def_grass_wildmons SILVER_CAVE_LOWER_MOUNTAINSIDE
+	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
+	; morn
+	wildmon 37, SNEASLER
+	wildmon 37, SNEASLER
+	wildmon 37, KLEAVOR
+	wildmon 37, URSALUNA
+	wildmon 37, SYLVEON
+	wildmon 37, VOLCARONA
+	wildmon 37, AGGRON
+	; day
+	wildmon 37, SNEASLER
+	wildmon 37, SNEASLER
+	wildmon 37, KLEAVOR
+	wildmon 37, URSALUNA
+	wildmon 37, SYLVEON
+	wildmon 37, VOLCARONA
+	wildmon 37, AGGRON
+	; nite
+	wildmon 37, SNEASLER
+	wildmon 37, HOUNDOOM
+	wildmon 37, KLEAVOR
+	wildmon 37, URSALUNA_B
+	wildmon 37, UMBREON
+	wildmon 37, CHANDELURE
+	wildmon 37, AGGRON
+	end_grass_wildmons
+
+	def_grass_wildmons SILVER_CAVE_UPPER_MOUNTAINSIDE
+	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
+	; morn
+	wildmon 37, WEAVILE
+	wildmon 37, WEAVILE
+	wildmon 37, MAMOSWINE
+	wildmon 37, URSALUNA
+	wildmon 37, GARDEVOIR
+	wildmon 37, GALLADE
+	wildmon 37, CLEFABLE
+	; day
+	wildmon 37, WEAVILE
+	wildmon 37, WEAVILE
+	wildmon 37, MAMOSWINE
+	wildmon 37, URSALUNA
+	wildmon 37, GARDEVOIR
+	wildmon 37, GALLADE
+	wildmon 37, CLEFABLE
+	; nite
+	wildmon 37, WEAVILE
+	wildmon 37, WEAVILE
+	wildmon 37, MAMOSWINE
+	wildmon 37, URSALUNA_B
+	wildmon 37, GARDEVOIR
+	wildmon 37, GALLADE
+	wildmon 37, CLEFABLE
+	end_grass_wildmons
+
 	db -1 ; end
