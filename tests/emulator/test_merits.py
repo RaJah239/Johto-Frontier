@@ -270,10 +270,13 @@ def test_earning_a_merit_queues_its_toast_once(town_state, merit):
 
 def test_lances_room_waits_for_the_merit_banner():
     """Regression: Lance's script goes from text boxes straight into the Hall of
-    Fame, so his banner never showed. It now waits for it after the trophy text."""
+    Fame, so his banner never showed. It now waits for it after the trophy text
+    (and the Battle Points award)."""
     text = (ROOT / "maps/areas/PokemonLeague/asm/LancesRoom.asm").read_text(encoding="utf-8")
     assert ("\twritetext LanceBattleAfterTextTropySenttoBedroomPC\n"
-            "\twaitbutton\n"
+            "\tpromptbutton\n"
+            "\tsetval 1\n"
+            "\tcallstd ReceiveBPScript\n"
             "\tclosetext\n"
             "\tcallasm WaitForQuestNotify") in text
     assert text.index("setevent EVENT_BEAT_CHAMPION_LANCE") < text.index("callasm WaitForQuestNotify")

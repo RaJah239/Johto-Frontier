@@ -6,6 +6,7 @@ from pathlib import Path
 from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
 from harness import Game
 from test_battle import town_state  # noqa: F401 (fixture)
+from test_trainer_scaling import patch_event_flag
 
 LV_TILE = 0x6E
 DIGIT_9 = 0xFF
@@ -82,6 +83,10 @@ def test_battle_hud_lv99_keeps_standard_lv_and_digits(town_state):
 def test_party_menu_and_stats_screen_lv100(town_state):
     with Game() as game:
         game.load_state(town_state)
+        # level 100 is reachable only once the cap is lifted (GetLevelCap: 50
+        # before beating the Elite Four), so Lv99's next level shows :L100
+        bank, address, _, beaten = patch_event_flag(game, True)
+        game.gb.memory[bank, address] = beaten
         game.write("wPartyMon1Level", bytes((100,)))
         start_wild_battle(game)
         game.tick(60)
