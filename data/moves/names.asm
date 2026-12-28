@@ -112,6 +112,7 @@ MoveNames::
 	li "Growth"
 	li "Gunk Shot"
 	li "Gust"
+	li "Gyro Ball"
 	li "Hammer Arm"
 	li "Harden"
 	li "Haze"

@@ -375,6 +375,7 @@
 | Steel    | Bullet Punch | Physical |   40  | 100% | 30 | Priority attack - usually goes first                                 |
 | Steel    | Cut          | Physical |   55  | 100% | 30 | High critical hit ratio                                              |
 | Steel    | Flash Cannon | Special  |   90  | 100% | 15 | 20% chance to drop target's Sp. Def by 1 stage                       |
+| Steel    | Gyro Ball    | Physical |  ---  | 100% |  5 | Stronger the faster the target is than the user (up to 150 power)    |
 | Steel    | Iron Bash    | Physical |   80  | 100% | 10 | Deals damage based on user's Defense instead of Attack stat          |
 | Steel    | Iron Dukes   | Physical |   60  | 100% | 10 | Hits twice and may flinch the target                                 |
 | Steel    | Iron Head    | Physical |   80  | 100% | 15 | 30% chance to make the target flinch                                 |

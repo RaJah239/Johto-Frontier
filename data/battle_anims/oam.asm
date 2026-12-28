@@ -1643,6 +1643,68 @@ endr
 	dbsprite   1,   2, 0, 0, $01, X_FLIP | Y_FLIP
 	dbsprite   2,   2, 0, 0, $00, X_FLIP | Y_FLIP
 
+.OAMData_GyroBall1:
+	dbsprite  -2,  -2, 0, 0, $00, $0
+	dbsprite  -1,  -2, 0, 0, $01, $0
+	dbsprite   0,  -2, 0, 0, $02, $0
+	dbsprite   1,  -2, 0, 0, $03, $0
+	dbsprite  -2,  -1, 0, 0, $04, $0
+	dbsprite  -1,  -1, 0, 0, $05, $0
+	dbsprite   0,  -1, 0, 0, $06, $0
+	dbsprite   1,  -1, 0, 0, $07, $0
+	dbsprite  -1,   0, 0, 0, $08, $0
+	dbsprite   0,   0, 0, 0, $09, $0
+	dbsprite   1,   0, 0, 0, $0a, $0
+	dbsprite  -1,   1, 0, 0, $0b, $0
+	dbsprite   0,   1, 0, 0, $0c, $0
+	dbsprite   1,   1, 0, 0, $0d, $0
+
+.OAMData_GyroBall2:
+	dbsprite   0,  -2, 0, 0, $00, $0
+	dbsprite  -2,  -1, 0, 0, $01, $0
+	dbsprite  -1,  -1, 0, 0, $02, $0
+	dbsprite   0,  -1, 0, 0, $03, $0
+	dbsprite   1,  -1, 0, 0, $04, $0
+	dbsprite  -2,   0, 0, 0, $05, $0
+	dbsprite  -1,   0, 0, 0, $06, $0
+	dbsprite   0,   0, 0, 0, $07, $0
+	dbsprite   1,   0, 0, 0, $08, $0
+	dbsprite  -2,   1, 0, 0, $09, $0
+	dbsprite  -1,   1, 0, 0, $0a, $0
+	dbsprite   0,   1, 0, 0, $0b, $0
+	dbsprite   1,   1, 0, 0, $0c, $0
+
+.OAMData_GyroBall3:
+	dbsprite  -1,  -2, 0, 0, $00, $0
+	dbsprite   0,  -2, 0, 0, $01, $0
+	dbsprite   1,  -2, 0, 0, $02, $0
+	dbsprite  -1,  -1, 0, 0, $03, $0
+	dbsprite   0,  -1, 0, 0, $04, $0
+	dbsprite   1,  -1, 0, 0, $05, $0
+	dbsprite  -2,   0, 0, 0, $06, $0
+	dbsprite  -1,   0, 0, 0, $07, $0
+	dbsprite   0,   0, 0, 0, $08, $0
+	dbsprite   1,   0, 0, 0, $09, $0
+	dbsprite  -2,   1, 0, 0, $0a, $0
+	dbsprite  -1,   1, 0, 0, $0b, $0
+	dbsprite   0,   1, 0, 0, $0c, $0
+	dbsprite   1,   1, 0, 0, $0d, $0
+
+.OAMData_GyroBall4:
+	dbsprite  -2,  -2, 0, 0, $00, $0
+	dbsprite  -1,  -2, 0, 0, $01, $0
+	dbsprite  -2,  -1, 0, 0, $02, $0
+	dbsprite  -1,  -1, 0, 0, $03, $0
+	dbsprite   0,  -1, 0, 0, $04, $0
+	dbsprite   1,  -1, 0, 0, $05, $0
+	dbsprite  -2,   0, 0, 0, $06, $0
+	dbsprite  -1,   0, 0, 0, $07, $0
+	dbsprite   0,   0, 0, 0, $08, $0
+	dbsprite   1,   0, 0, 0, $09, $0
+	dbsprite  -2,   1, 0, 0, $0a, $0
+	dbsprite  -1,   1, 0, 0, $0b, $0
+	dbsprite   0,   1, 0, 0, $0c, $0
+	dbsprite   1,   1, 0, 0, $0d, $0
 BattleAnimOAMData2:
 ; entries correspond to BATTLE_ANIM_OAMSET2_* constants (data: BattleAnimOAMData's)
 	table_width 4, BattleAnimOAMData2
@@ -1687,4 +1749,8 @@ BattleAnimOAMData2:
 	battleanimoam $08,  1, BattleAnimOAMData.OAMData_0f ; BATTLE_ANIM_OAMSET2_SUPERPOWER_EMBER
 	battleanimoam $09,  4, BattleAnimOAMData.OAMData_Mirror2x2 ; BATTLE_ANIM_OAMSET2_SUPERPOWER_STAR_SMALL
 	battleanimoam $0a, 36, BattleAnimOAMData.OAMData_Mirror6x6 ; BATTLE_ANIM_OAMSET2_SUPERPOWER_STAR_BIG
+	battleanimoam $00, 14, BattleAnimOAMData.OAMData_GyroBall1 ; BATTLE_ANIM_OAMSET2_GYRO_BALL_1
+	battleanimoam $0e, 13, BattleAnimOAMData.OAMData_GyroBall2 ; BATTLE_ANIM_OAMSET2_GYRO_BALL_2
+	battleanimoam $1b, 14, BattleAnimOAMData.OAMData_GyroBall3 ; BATTLE_ANIM_OAMSET2_GYRO_BALL_3
+	battleanimoam $29, 14, BattleAnimOAMData.OAMData_GyroBall4 ; BATTLE_ANIM_OAMSET2_GYRO_BALL_4
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS2

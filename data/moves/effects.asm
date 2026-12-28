@@ -2218,3 +2218,21 @@ PayDay:
 	checkfaint
 	kingsrock
 	endmove
+
+GyroBall:
+	usedmovetext
+	doturn
+	critical
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	checkhit
+	moveanim
+	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	checkfaint
+	kingsrock
+	endmove

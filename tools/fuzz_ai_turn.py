@@ -30,7 +30,7 @@ if "--multi" in sys.argv:  # (multi-hit moves only, as often as the rest)
 # damage, power from a status, HP, item or weight, a recharge turn, trapping damage, Sucker Punch, False Swipe...
 # (Counter, Mirror Coat and Explosion are only played out as the AI's own forced first-turn move: not here.)
 EFFECTS = ["SEISMIC_TOSS", "NIGHT_SHADE", "SUPER_FANG", "DRAGON_RAGE", "FACADE", "HEX", "ACROBATICS",
-           "FLAIL", "REVERSAL", "FOUL_PLAY", "GRASS_KNOT", "HYPER_BEAM", "GIGA_IMPACT", "WRAP", "FIRE_SPIN",
+           "FLAIL", "REVERSAL", "FOUL_PLAY", "GRASS_KNOT", "GYRO_BALL", "HYPER_BEAM", "GIGA_IMPACT", "WRAP", "FIRE_SPIN",
            "WHIRLPOOL", "SUCKER_PUNCH", "SOLARBEAM", "FALSE_SWIPE", "RAPID_SPIN", "PURSUIT", "RETURN", "FRUSTRATION",
            "DREAM_EATER", "VENOSHOCK"]
 if "--effects" in sys.argv:  # (these moves only, as often as the rest)

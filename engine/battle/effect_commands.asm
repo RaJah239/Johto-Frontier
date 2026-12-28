@@ -2885,6 +2885,13 @@ BattleCommand_DamageCalc:
 	jr .not_dream_eater
 
 .not_grass_knot
+; Gyro Ball's from the Speeds.
+	cp EFFECT_GYRO_BALL
+	jr nz, .not_gyro_ball
+	newfarcall GyroBallPower
+	jr .not_dream_eater
+
+.not_gyro_ball
 ; Explosion halves defense
 	cp EFFECT_EXPLOSION
 	jr nz, .not_explosion

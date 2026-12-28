@@ -413,6 +413,28 @@ def test_grass_knot_hits_heavier_targets_harder(battle, side):
     assert 0 < 2 * damage[0] < damage[1] < damage[2] and 5 * damage[0] < damage[2]
 
 @pytest.mark.parametrize("side", [PLAYER, ENEMY])
+@pytest.mark.parametrize("user, target, power", [
+    (100, 100, 26), (100, 50, 13), (100, 600, 150), (100, 0, 1), (400, 100, 7), (0, 100, 150), (999, 999, 26)])
+def test_gyro_ball_power_from_speeds(battle, side, user, target, power):
+    own, foe = ("wBattleMon", "wEnemyMon")[::1 if side == PLAYER else -1]
+    battle.write(f"{own}Speed", user.to_bytes(2, "big"))
+    battle.write(f"{foe}Speed", target.to_bytes(2, "big"))
+    battle.write("hBattleTurn", bytes((side,)))
+    call_rom_routine(battle, "GyroBallPower", bc=0x1234, de=0x0056, hl=0x789A)
+    regs = battle.gb.register_file
+    assert (regs.D, regs.E, regs.B << 8 | regs.C, regs.HL) == (power, 0x56, 0x1234, 0x789A)
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
+def test_ai_counts_gyro_ball_by_speed(battle, side):
+    level_fifty(battle)
+    foe = ("wEnemyMonSpeed", "wBattleMonSpeed")[side]
+    damage = []
+    for speed in (50, 200, 800):  # power 13, 51, 150
+        battle.write(foe, speed.to_bytes(2, "big"))
+        damage.append(estimate(battle, side, "GYRO_BALL"))
+    assert 0 < 3 * damage[0] < damage[1] < damage[2]
+
+@pytest.mark.parametrize("side", [PLAYER, ENEMY])
 def test_foul_play_hits_with_its_targets_attack(battle, side):
     level_fifty(battle)
     own, foe = (("wBattleMonAttack", "wEnemyMonAttack"), ("wEnemyMonAttack", "wBattleMonAttack"))[side]

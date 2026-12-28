@@ -157,6 +157,13 @@ def test_grass_knot_hits(town_state):
         take_turn(game)
         assert hp(game, "wEnemyMonHP") < foe
 
+def test_gyro_ball_hits(town_state):
+    with Game() as game:
+        begin(game, town_state, moves=("GYRO_BALL",))
+        foe = hp(game, "wEnemyMonHP")
+        take_turn(game)
+        assert hp(game, "wEnemyMonHP") < foe
+
 def test_foul_play_hits(town_state):
     with Game() as game:
         begin(game, town_state, moves=("FOUL_PLAY",))

@@ -118,6 +118,7 @@
 	const GROWTH
 	const GUNK_SHOT
 	const GUST
+	const GYRO_BALL
 	const HAMMER_ARM
 	const HARDEN
 	const HAZE

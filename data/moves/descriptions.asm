@@ -116,6 +116,7 @@ MoveDescriptions::
 	dw GrowthDescription
 	dw GunkShotDescription
 	dw GustDescription
+	dw GyroBallDescription
 	dw HammerArmDescription
 	dw HardenDescription
 	dw HazeDescription
@@ -1199,3 +1200,7 @@ CrystalBoltDescription:
 PayDayDescription:
 	db   "Scatters coins to"
 	line "pick up after.@"
+
+GyroBallDescription:
+	db   "Stronger if slower"
+	line "than the foe.@"
