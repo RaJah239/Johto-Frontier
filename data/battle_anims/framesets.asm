@@ -210,6 +210,7 @@ BattleAnimFrameData:
 	dw .Frameset_MidGlowShrinking    ; BATTLE_ANIM_FRAMESET_MID_GLOW_SHRINKING
 	dw .Frameset_Berry               ; BATTLE_ANIM_FRAMESET_BERRY
 	dw .Frameset_AerialAce          ; BATTLE_ANIM_FRAMESET_AERIAL_ACE
+	dw .Frameset_SonicboomJP       ; BATTLE_ANIM_FRAMESET_SONICBOOM_JP
 	dw .Frameset_Discharge          ; BATTLE_ANIM_FRAMESET_DISCHARGE
 	dw .Frameset_Clamp              ; BATTLE_ANIM_FRAMESET_CLAMP
 	dw .Frameset_ClampFlipped       ; BATTLE_ANIM_FRAMESET_CLAMP_FLIPPED
@@ -1495,6 +1496,12 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET_52,  2, OAM_X_FLIP, OAM_Y_FLIP
 	oamdelete
 
+.Frameset_SonicboomJP:
+	oamframe BATTLE_ANIM_OAMSET_57,  1, OAM_X_FLIP, OAM_Y_FLIP
+	oamframe BATTLE_ANIM_OAMSET_58,  1, OAM_X_FLIP, OAM_Y_FLIP
+	oamframe BATTLE_ANIM_OAMSET_57,  1
+	oamframe BATTLE_ANIM_OAMSET_58,  1
+	oamrestart
 .Frameset_Discharge:
 	oamframe BATTLE_ANIM_OAMSET2_CC_E5_LIGHTNING_EXTRA, 2
 	oamframe BATTLE_ANIM_OAMSET2_CC_E6_LIGHTNING_EXTRA, 2
