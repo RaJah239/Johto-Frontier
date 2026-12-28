@@ -498,7 +498,10 @@ def test_the_list_is_sent_within_one_vblank(live):
             while turn.thinking():
                 before = turn.mem[counter]
                 turn.tap("down", 1)
-                assert (turn.mem[counter] - before) % 256 == 2
+                # (a tap the thinking ends in reaches the menu's VBlank mode, which
+                # does not count VBlanks; the list is sent only while thinking)
+                if turn.thinking():
+                    assert (turn.mem[counter] - before) % 256 == 2
     finally:
         live.game.gb.hook_deregister(*live.game.symbol("MoveListSend.sent"))
     assert len(lines) > 60 and min(lines) >= 144 and max(lines) <= 151
