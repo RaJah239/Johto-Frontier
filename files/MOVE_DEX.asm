@@ -82,6 +82,7 @@
 | Fairy    | Moonblast    | Special  |   95  | 100% | 15 | 30% chance to drop target's Sp. Atk by 1 stage                       |
 | Fairy    | Mystic Dance | Other    |  ---  | ---  | 20 | Raises user's Special Attack and Speed by 1 stage                    |
 | Fairy    | Play Rough   | Physical |   90  | 100% | 15 | 20% chance to drop target's Attack by 1 stage                        |
+| Fairy    | Spirit Break | Physical |   75  | 100% | 15 | 100% chance to drop target's Sp. Atk by 1 stage                      |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+

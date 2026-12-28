@@ -7648,3 +7648,34 @@ BattleAnim_Snarl:
 	anim_wait 16
 	anim_bgp $e4
 	anim_ret
+
+BattleAnim_SpiritBreak:
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_PINK
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_PINK
+	anim_1gfx BATTLE_ANIM_GFX_SPEED
+	anim_sound 6, 2, SFX_THROW_BALL
+	anim_bgeffect BATTLE_BG_EFFECT_HIDE_MON, $0, BG_EFFECT_USER, $0
+	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 24, 88, $2
+	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 32, 88, $1
+	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 40, 88, $0
+	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 48, 88, $80
+	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 56, 88, $81
+	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 64, 88, $82
+	anim_wait 20
+	anim_2gfx BATTLE_ANIM_GFX_STARS, BATTLE_ANIM_GFX_HIT
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $4, $3
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $28, $2, $0
+	anim_sound 0, 1, SFX_MEGA_PUNCH
+	anim_obj BATTLE_ANIM_OBJ_HIT_BIG_YFIX, 136, 52, $0
+	anim_obj BATTLE_ANIM_OBJ_STAR_BURST, 136, 56, $28
+	anim_obj BATTLE_ANIM_OBJ_STAR_BURST, 136, 56, $5c
+	anim_obj BATTLE_ANIM_OBJ_STAR_BURST, 136, 56, $10
+	anim_obj BATTLE_ANIM_OBJ_STAR_BURST, 136, 56, $e8
+	anim_obj BATTLE_ANIM_OBJ_STAR_BURST, 136, 56, $9c
+	anim_obj BATTLE_ANIM_OBJ_STAR_BURST, 136, 56, $d0
+	anim_wait 8
+	anim_sound 0, 1, SFX_SHINE
+	anim_wait 16
+	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, BG_EFFECT_USER, $0
+	anim_wait 8
+	anim_ret

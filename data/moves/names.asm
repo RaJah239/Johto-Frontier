@@ -267,6 +267,7 @@ MoveNames::
 	li "Spider Web"
 	li "Spike Cannon"
 	li "Spikes"
+	li "Spirit Break"
 	li "Spite"
 	li "Splash"
 	li "Spore"

@@ -273,6 +273,7 @@
 	const SPIDER_WEB
 	const SPIKE_CANNON
 	const SPIKES
+	const SPIRIT_BREAK
 	const SPITE
 	const SPLASH
 	const SPORE

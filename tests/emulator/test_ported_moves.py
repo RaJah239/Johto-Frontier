@@ -201,7 +201,7 @@ def test_plain_ported_hits_hit(town_state, move):
         take_turn(game)
         assert hp(game, "wEnemyMonHP") < foe
 
-@pytest.mark.parametrize("move", ["SNARL"])
+@pytest.mark.parametrize("move", ["SNARL", "SPIRIT_BREAK"])
 def test_sp_atk_drop_hits_always_lower_it(town_state, move):
     with Game() as game:
         begin(game, town_state, moves=(move,))

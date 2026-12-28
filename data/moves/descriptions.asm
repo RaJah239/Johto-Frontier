@@ -271,6 +271,7 @@ MoveDescriptions::
 	dw SpiderWebDescription
 	dw SpikeCannonDescription
 	dw SpikesDescription
+	dw SpiritBreakDescription
 	dw SpiteDescription
 	dw SplashDescription
 	dw SporeDescription
@@ -1228,4 +1229,8 @@ HoneClawsDescription:
 
 SnarlDescription:
 	db   "Yells at the foe"
+	line "to lower Spcl.Atk.@"
+
+SpiritBreakDescription:
+	db   "Breaks the spirit"
 	line "to lower Spcl.Atk.@"

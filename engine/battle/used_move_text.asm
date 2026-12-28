@@ -281,6 +281,7 @@ MoveTable: ; every move, alphabetically by name
 	dw SPIDER_WEB    ; Spider Web
 	dw SPIKE_CANNON  ; Spike Cannon
 	dw SPIKES        ; Spikes
+	dw SPIRIT_BREAK  ; Spirit Break
 	dw SPITE         ; Spite
 	dw SPLASH        ; Splash
 	dw SPORE         ; Spore

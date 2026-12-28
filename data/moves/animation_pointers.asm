@@ -269,6 +269,7 @@ BattleAnimations::
 	dba BattleAnim_SpiderWeb
 	dba BattleAnim_SpikeCannon
 	dba BattleAnim_Spikes
+	dba BattleAnim_SpiritBreak
 	dba BattleAnim_Spite
 	dba BattleAnim_Splash
 	dba BattleAnim_Spore
