@@ -165,6 +165,23 @@ def test_pages_wrap_and_switching_mons_redraws(town_state):
         assert window_row(game, 2) != first
 
 
+def test_switching_mons_keeps_the_page_layout(town_state):
+    # the H-Blank steps (the purple page's BG scrolls) keep running while the
+    # next mon loads; turned off, the frame showed at its own size meanwhile
+    with Game() as game:
+        game.load_state(town_state)
+        open_summary(game)
+        for _ in range(3):
+            game.press("right", 2, 60)
+        assert page(game) == 3
+        game.gb.button_press("down")
+        game._tick(1, False)
+        game.gb.button_release("down")
+        for _ in range(40):
+            game._tick(1, False)
+            assert game.gb.memory[0xFFFF] & 0x02  # LCD_STAT
+        assert game.read("wCurPartyMon")[0] == 1
+
 def test_exit_restores_lcd_state(town_state):
     with Game() as game:
         game.load_state(town_state)

@@ -124,6 +124,13 @@ SummaryScreenInit::
 
 	xor a
 	ld [wStatsScreenFlags], a ; SUMMARY_PINK_PAGE
+	; no window or H-Blank steps until SummaryScreen_SwitchPage
+	ld hl, rLCDC
+	res rLCDC_WINDOW_ENABLE, [hl]
+	ld hl, rIE
+	res LCD_STAT, [hl]
+	ld a, LY_VBLANK + 11 ; never
+	ldh [rLYC], a
 	call SummaryScreen_InitMon
 	call DelayFrame
 	call SummaryScreen_LoadPage
@@ -295,9 +302,7 @@ SummaryScreenLoop:
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
 .load_mon
-	call SummaryScreen_InitMon
-	call DelayFrame
-	jmp SummaryScreen_LoadPage
+	jmp SummaryScreen_SwitchMon
 
 .a_button
 	ld a, c
@@ -352,6 +357,16 @@ SummaryScreen_DoAnim:
 	res SUMMARY_FLAGS_FINISH_ANIM_F, [hl]
 	farjp HDMATransferTilemapToWRAMBank3
 
+SummaryScreen_SwitchMon:
+; The page's layout (its H-Blank steps) stays meanwhile, its panels blank:
+; turning the steps off showed the frame's own for a few frames.
+	call SummaryScreen_BlankWindowBuffer
+	call SummaryScreen_SendRow18
+	call SummaryScreen_SwitchPage
+	call SummaryScreen_InitMon
+	call DelayFrame
+	jmp SummaryScreen_LoadPage
+
 SummaryScreen_InitMon:
 	farcall StatsScreen_StopIdleAnim
 	ld hl, wStatsScreenFlags
@@ -371,14 +386,6 @@ SummaryScreen_InitMon:
 	lb bc, 5, SCREEN_WIDTH
 	call ClearBox
 	farcall HDMATransferTilemapToWRAMBank3
-
-	; no window or H-Blank steps until SummaryScreen_SwitchPage
-	ld hl, rLCDC
-	res rLCDC_WINDOW_ENABLE, [hl]
-	ld hl, rIE
-	res LCD_STAT, [hl]
-	ld a, LY_VBLANK + 11 ; never
-	ldh [rLYC], a
 
 	farcall StatsScreen_CopyToTempMon
 	call SummaryScreen_InitLayout
@@ -536,22 +543,7 @@ SummaryScreen_LoadPage:
 	call ClearBox
 	call .PlaceLevelAndGender
 
-	; blank the panel: each row is 16 tiles, then their 16 attributes
-	ld hl, wSummaryScreenWindowBuffer
-	ld e, 10
-.loop
-	ld bc, 16
-	ld a, " "
-	call ByteFill
-	ld bc, 16
-	ld a, SUMMARY_PAL_SIDE_WINDOW
-	call ByteFill
-	dec e
-	jr nz, .loop
-	ld hl, wSummaryScreenWindowBuffer + SUMMARY_ROW_18_BUFFER * BG_MAP_WIDTH
-	ld bc, BG_MAP_WIDTH
-	ld a, " "
-	call ByteFill
+	call SummaryScreen_BlankWindowBuffer
 
 	; clear the page's sprites (not the page squares or tab title)
 	ld hl, wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
@@ -564,13 +556,6 @@ SummaryScreen_LoadPage:
 	ld a, [wCurPartySpecies]
 	cp EGG
 	call nz, .PageTilemap
-	; BG row 18 (only the purple page has text there)
-	xor a
-	ldh [rVBK], a
-	ld de, wSummaryScreenWindowBuffer + SUMMARY_ROW_18_BUFFER * BG_MAP_WIDTH
-	ld hl, vBGMap0 + 18 * BG_MAP_WIDTH
-	lb bc, BANK(@), BG_MAP_WIDTH / LEN_2BPP_TILE
-	call Get2bpp
 	ld a, [wCurPartySpecies]
 	cp EGG
 	jr nz, .frontpic
@@ -583,6 +568,7 @@ SummaryScreen_LoadPage:
 .switch
 	call SummaryScreen_SwitchPage
 	farcall HDMATransferTilemapToWRAMBank3
+	call SummaryScreen_SendRow18 ; (with the rest of the panel's text)
 	ld a, SUMMARY_WINDOW_X
 	ldh [hWX], a
 	ld a, SUMMARY_WINDOW_Y
@@ -640,6 +626,34 @@ SummaryScreen_LoadPage:
 	assert_table_length NUM_SUMMARY_PAGES
 
 
+
+SummaryScreen_BlankWindowBuffer:
+; blank the panel: each row is 16 tiles, then their 16 attributes; and BG
+; row 18's buffer
+	ld hl, wSummaryScreenWindowBuffer
+	ld e, 10
+.loop
+	ld bc, 16
+	ld a, " "
+	call ByteFill
+	ld bc, 16
+	ld a, SUMMARY_PAL_SIDE_WINDOW
+	call ByteFill
+	dec e
+	jr nz, .loop
+	ld hl, wSummaryScreenWindowBuffer + SUMMARY_ROW_18_BUFFER * BG_MAP_WIDTH
+	ld bc, BG_MAP_WIDTH
+	ld a, " "
+	jmp ByteFill
+
+SummaryScreen_SendRow18:
+; BG row 18 (only the purple page has text there)
+	xor a
+	ldh [rVBK], a
+	ld de, wSummaryScreenWindowBuffer + SUMMARY_ROW_18_BUFFER * BG_MAP_WIDTH
+	ld hl, vBGMap0 + 18 * BG_MAP_WIDTH
+	lb bc, BANK(@), BG_MAP_WIDTH / LEN_2BPP_TILE
+	jmp Get2bpp
 
 SummaryScreen_LoadPanelPals:
 ; hl = a page's lower window, then side window palette
