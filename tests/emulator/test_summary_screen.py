@@ -453,7 +453,11 @@ def test_move_info_swaps_party_mon_moves(town_state):
         game.press("a", 2, 60)  # pick the first move
         assert game.read("wSummaryMoveSwap")[0] == 0
         game.press("down", 2, 60)
+        game.hook("SummaryScreen_GreenPage.PlaceItemText")
+        game.hits.discard("SummaryScreen_GreenPage.PlaceItemText")
         game.press("a", 2, 150)  # swap it with the second
+        # only the moves redrawn: not the page, which flashed the item's
+        assert "SummaryScreen_GreenPage.PlaceItemText" not in game.hits
 
         swapped = bytes((moves[1], moves[0])) + moves[2:]
         assert game.read_raw("wPartyMon1Moves", 4) == swapped

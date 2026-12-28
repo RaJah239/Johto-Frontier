@@ -390,14 +390,34 @@ SummaryScreen_MoveInfoLoop:
 	call GetPartyParamLocation
 	pop bc
 	call .SwapBytes
-	; redraw the moves, their type colors and the window
+	; redraw only the moves, their type colors and the window (reloading the
+	; page would show the item's for a few frames)
 	call SummaryScreen_GetMoveTypes
 	call SummaryScreen_LoadArrowPal
-	ld a, -1
-	ld [wSummaryMoveSwap], a
-	call SummaryScreen_LoadPage
-	ld a, SUMMARY_TILE_OAM_MOVE_TITLE
-	call SummaryScreen_UpdateTabTitle
+	ld hl, wSummaryScreenWindowBuffer
+	ld e, 2 * NUM_MOVES
+.blank_moves
+	ld bc, 16
+	ld a, " "
+	call ByteFill ; the row's tiles
+	ld bc, 16
+	add hl, bc ; (not its attributes)
+	dec e
+	jr nz, .blank_moves
+	call SummaryScreen_GreenPage.PrintMoves
+	; SwitchPage sends palette 0 from wSummaryScreenPals: with the category's
+	; colors (leaving the move info reloads the page's)
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld hl, wBGPals1 + 1 colors
+	ld de, wSummaryScreenPals + 1 colors
+	ld bc, 2 colors
+	call CopyBytes
+	pop af
+	ldh [rSVBK], a
+	call SummaryScreen_SwitchPage
 	ld de, SFX_SWITCH_POKEMON
 	call PlaySFX
 .end_swap
