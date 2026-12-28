@@ -49,7 +49,7 @@ test for each battle fix), `test_battle.py` (real battles and whole turns),
 `test_battle_audit.py` (the engine's rules against the AI's copies),
 `test_hit_cues.py`, `test_ultimate.py` and `test_ai_budget.py` (the AI's thinking-time budget, about 25
 seconds). The list is `BATTLE_TESTS` in the Makefile.
-About 11 minutes on 4 cores (2206 tests). It runs with `--dist loadgroup`: each file
+About 14 minutes on 4 cores (2206 tests). It runs with `--dist loadgroup`: each file
 stays on one worker, except `test_battle.py`, whose tests are spread over all of them
 (about 21 minutes on one worker). `SPLIT` in `tests/emulator/conftest.py` lists the
 files spread this way; their tests must not depend on each other.
@@ -330,6 +330,24 @@ must not be touched. Switching: with a Fire foe and a Growl-only lead, the AI op
 and the second-encounter re-arm are not covered.
 
 The AI arms before the "Wild X appeared!" text (`AutoWild_BattleStart`, called from `BattleIntro`), so that text advances by itself. Any button press, even a one-frame tap, is caught through `hJoypadSum` (cleared at arming) at the next check and hands the battle to the player: tested for all eight buttons, in the menu stream and during battle text. Control also goes to the player for a shiny foe (the intro's shininess check) and when a full-moveset mon must forget a move (`LearnMove`); the level-up stats box advances by itself. The option is Manual / Auto / Run (`wAutoWildRun`, saved as the third byte of `sOptions5`): Run starts the battle menu cursor on RUN and presses A after 5 frames every turn until the battle ends. While the AI's stream plays, the 2D menu loop waits one frame per pass (`AutoWild_MenuFrame`), so stream durations are frames.
+
+## Safari Zone
+
+`tests/emulator/test_safari_zone_maps.py` checks the maps ported from sour (Route 14 and 15,
+Cliff Edge Gate, Cliff Cave, the Safari Zone Gate, its Pokemon Center, the entrance, the four
+areas and their rest houses): layouts fit their size and tileset and never use block `$00`
+(`GetCoordTileCollision` reads it as no tile), warps sit on warp tiles and lead back, objects
+and signs are on open ground, Route 14's trainers have their own IDs and flags, and each map
+loads with its tileset and music. `test_safari_game.py` plays the Safari Game: the officer's
+fee, 30 balls and 500 steps, the steps and balls running out, leaving early or another way,
+Quit from the start menu, the status box, no visible spawns, Bait / Ball / Rock / Run in a
+Safari battle (a caught mon keeps the Safari Ball and gives no Exp.), and Baoba's one Lucky
+Egg. `test_safari_mons.py` checks `data/wild/safari_mons.asm` (each list's chances add up to
+100, which the build also asserts) and calls `ChooseWildEncounter_Safari`,
+`TryWildEncounter_Safari`, `RandomEncounter` and `SweetScentEncounter` in a game: picks come
+from the area's list for the time of day, never while surfing, and run
+`SafariZoneBattleScript`. Route 14 trainers' battles are not tested: like most JA route
+trainers they have no party data yet.
 
 ## Idle Spin
 
