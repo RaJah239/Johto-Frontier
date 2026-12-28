@@ -1049,6 +1049,31 @@ wBillsPC_FadeBackup:: ds 16 palettes + (wBillsPC_PartyList - wBillsPC_PalList)
 
 SECTION UNION "Overworld Map", WRAM0
 
+; summary screen (engine/pokemon/summary_lcd.asm)
+; From Bill's PC, its state up to wBillsPC_ApplyThemePals is kept; the rest
+; (blank tiles, item VWF, fade backup) is rebuilt by BillsPC_RestoreUI.
+; wOverworldMapBlocks is overwritten: reload it before redrawing the map.
+	ds $e0 ; asserted to end at wBillsPC_Blank2bppTiles
+wSummaryScreenWindowBuffer:: ds 32 * 10 ; 16-byte aligned, for HDMA
+wSummaryScreenPals:: ds 8 palettes
+wSummaryScreenOAM::
+for n, NUM_SPRITE_OAM_STRUCTS
+wSummaryScreenOAMSprite{02d:n}:: sprite_oam_struct wSummaryScreenOAMSprite{02d:n}
+endr
+wSummaryScreenOAMEnd::
+wSummaryScreenTypes:: ds 6
+wSummaryScreenStep:: db
+wSummaryScreenInterrupts:: ds 2 * 16
+wSummaryScreenPage:: db
+wSummaryScreenMoveCount:: db
+wSummaryMoveSwap:: db
+wSummaryScreenPPTileBuffer:: ds 3 * LEN_1BPP_TILE
+wSummaryScreenLCDCode:: ds SUMMARY_LCD_CODE_SIZE
+wSummaryScreenEnd::
+
+
+SECTION UNION "Overworld Map", WRAM0
+
 ; Hall of Fame data
 wHallOfFamePokemonList:: hall_of_fame wHallOfFamePokemonList
 

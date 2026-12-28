@@ -855,6 +855,10 @@ SECTION "Caught Ball", ROMX
 INCLUDE "engine/pokemon/caught_ball.asm"
 
 
+SECTION "Summary Screen", ROMX
+INCLUDE "engine/pokemon/summary_lcd.asm"
+
+
 if DEF(_DEBUG)
 SECTION "Debug Menu", ROMX
 INCLUDE "engine/menus/debug_menu.asm"

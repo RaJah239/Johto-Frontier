@@ -1,0 +1,108 @@
+; Summary screen H-Blank handlers (ported from Polished Crystal's home/lcd.asm).
+; They show and hide the window on the lines in wSummaryScreenInterrupts, so
+; the right-hand panel can be drawn on the window, and scroll the background
+; for the bottom panel. ROM0 has no room for them and the LCD interrupt may
+; come with any ROM bank, so SummaryScreen_InstallLCDCode copies them into
+; WRAM0. Jumps between them are relative; the handler addresses they set in
+; hFunctionTarget are those of the copy (SUMMARY_LCD).
+
+	assert wSummaryScreenWindowBuffer == wBillsPC_Blank2bppTiles, \
+		"wSummaryScreenWindowBuffer must start after the kept Bill's PC state"
+	assert LOW(wSummaryScreenWindowBuffer) & $f == 0, \
+		"wSummaryScreenWindowBuffer must be 16-byte aligned for HDMA"
+	assert wSummaryScreenEnd <= wOverworldMapBlocksEnd, \
+		"the summary screen RAM must not grow the Overworld Map union"
+
+DEF SUMMARY_LCD EQUS "wSummaryScreenLCDCode - SummaryScreen_LCDCode +"
+
+SummaryScreen_InstallLCDCode:
+; Copy the handlers to WRAM0 and make the window-hiding one the next.
+	ld hl, SummaryScreen_LCDCode
+	ld de, wSummaryScreenLCDCode
+	ld bc, SummaryScreen_LCDCode.End - SummaryScreen_LCDCode
+	call CopyBytes
+	ld a, LOW(SUMMARY_LCD SummaryScreen_LCDCode.HideWindow)
+	ldh [hFunctionTargetLo], a
+	ld a, HIGH(SUMMARY_LCD SummaryScreen_LCDCode.HideWindow)
+	ldh [hFunctionTargetHi], a
+	ret
+
+SummaryScreen_LCDCode:
+.HideWindow:
+	push af
+	ldh a, [rSTAT]
+	bit rSTAT_LYC_CMP, a
+	jr z, .Done
+	ldh a, [rSTAT]
+	and %11 ; mode
+	jr nz, .Done
+	ld a, 200
+	ldh [rWX], a
+	jr .Progress
+
+.ShowWindow:
+	push af
+	ldh a, [rSTAT]
+	bit rSTAT_LYC_CMP, a
+	jr z, .Done
+	ldh a, [hWX]
+	ldh [rWX], a
+	jr .Progress
+
+.ScrollBackground:
+	push af
+	ldh a, [rSTAT]
+	bit rSTAT_LYC_CMP, a
+	jr z, .Done
+	ldh a, [rSCY]
+	add 4
+	ldh [rSCY], a
+	; fallthrough
+
+.Progress:
+	push hl
+	push bc
+	ld b, 0
+	ld a, [wSummaryScreenStep]
+	ld c, a
+	ld hl, wSummaryScreenInterrupts
+	add hl, bc
+	ld a, [hli]
+	inc a
+	jr nz, .continue
+	; return to start of list
+	ld [wSummaryScreenStep], a
+	ld hl, wSummaryScreenInterrupts
+	ld a, [hli]
+	inc a
+.continue
+	dec a
+	ldh [rLYC], a
+	ld a, [hl]
+	assert SUMMARY_LCD_SHOW_WINDOW == 1
+	dec a
+	ld hl, SUMMARY_LCD .ShowWindow
+	jr z, .setupNext
+	assert SUMMARY_LCD_SCROLL_BACKGROUND == 2
+	dec a
+	ld hl, SUMMARY_LCD .ScrollBackground
+	jr z, .setupNext
+	ld hl, SUMMARY_LCD .HideWindow
+.setupNext
+	ld a, l
+	ldh [hFunctionTargetLo], a
+	ld a, h
+	ldh [hFunctionTargetHi], a
+
+	; proceed to next step
+	ld hl, wSummaryScreenStep
+	inc [hl]
+	inc [hl]
+	pop bc
+	pop hl
+.Done:
+	pop af
+	reti
+.End:
+	assert .End - SummaryScreen_LCDCode == SUMMARY_LCD_CODE_SIZE, \
+		"SUMMARY_LCD_CODE_SIZE must match the handlers' size"
