@@ -107,7 +107,6 @@ BattleAnimFrameData:
 	dw .Frameset_Horn                ; BATTLE_ANIM_FRAMESET_HORN
 	dw .Frameset_Needle              ; BATTLE_ANIM_FRAMESET_NEEDLE
 	dw .Frameset_BarrageBall         ; BATTLE_ANIM_FRAMESET_BARRAGE_BALL
-	dw .Frameset_Heart               ; BATTLE_ANIM_FRAMESET_HEART
 	dw .Frameset_Star                ; BATTLE_ANIM_FRAMESET_STAR
 	dw .Frameset_Sparkle             ; BATTLE_ANIM_FRAMESET_SPARKLE
 	dw .Frameset_SkyAttack           ; BATTLE_ANIM_FRAMESET_SKY_ATTACK
@@ -119,9 +118,7 @@ BattleAnimFrameData:
 	dw .Frameset_SpeedLine3          ; BATTLE_ANIM_FRAMESET_SPEED_LINE_3
 	dw .Frameset_SeismicToss         ; BATTLE_ANIM_FRAMESET_SEISMIC_TOSS
 	dw .Frameset_DefenseCurl         ; BATTLE_ANIM_FRAMESET_DEFENSE_CURL
-	dw .Frameset_MetronomeHand       ; BATTLE_ANIM_FRAMESET_METRONOME_HAND
 	dw .Frameset_Agility             ; BATTLE_ANIM_FRAMESET_AGILITY
-	dw .Frameset_MilkBottle          ; BATTLE_ANIM_FRAMESET_MILK_BOTTLE
 	dw .Frameset_Spike               ; BATTLE_ANIM_FRAMESET_SPIKE
 	dw .Frameset_AngerVein           ; BATTLE_ANIM_FRAMESET_ANGER_VEIN
 	dw .Frameset_HealBell            ; BATTLE_ANIM_FRAMESET_HEAL_BELL
@@ -183,7 +180,6 @@ BattleAnimFrameData:
 	dw .Frameset_FocusBlast          ; BATTLE_ANIM_FRAMESET_FOCUS_BLAST
 	dw .Frameset_BigGlowClear        ; BATTLE_ANIM_FRAMESET_BIG_GLOW_CLEAR
 	dw .Frameset_AquaJet             ; BATTLE_ANIM_FRAMESET_AQUA_JET
-	dw .Frameset_BubbleSplash        ; BATTLE_ANIM_FRAMESET_BUBBLE_SPLASH
 	dw .Frameset_ShrinkingGlow       ; BATTLE_ANIM_FRAMESET_SHRINKING_GLOW
 	dw .Frameset_AgilityWindBg       ; BATTLE_ANIM_FRAMESET_AGILITY_WIND_BG
 	dw .Frameset_GunkShot            ; BATTLE_ANIM_FRAMESET_GUNK_SHOT
@@ -533,7 +529,6 @@ BattleAnimFrameData:
 
 .Frameset_BigRock:
 .Frameset_MusicNote1:
-.Frameset_MetronomeHand:
 	oamframe BATTLE_ANIM_OAMSET_1B,  8
 	oamend
 
@@ -980,7 +975,6 @@ BattleAnimFrameData:
 	oamend
 
 .Frameset_BarrageBall:
-.Frameset_Heart:
 	oamframe BATTLE_ANIM_OAMSET_86,  8
 	oamend
 
@@ -1031,10 +1025,6 @@ BattleAnimFrameData:
 
 .Frameset_Agility:
 	oamframe BATTLE_ANIM_OAMSET_AC,  8
-	oamend
-
-.Frameset_MilkBottle:
-	oamframe BATTLE_ANIM_OAMSET_86,  8
 	oamend
 
 .Frameset_Spike:
@@ -1292,10 +1282,6 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET_AQUA_JET_3,  1
 	oamframe BATTLE_ANIM_OAMSET_AQUA_JET_4,  1
 	oamdelete
-
-.Frameset_BubbleSplash:
-	oamframe BATTLE_ANIM_OAMSET_20,  8
-	oamend
 
 .Frameset_ShrinkingGlow:
 	oamframe BATTLE_ANIM_OAMSET_54,  2
