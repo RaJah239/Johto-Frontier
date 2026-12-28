@@ -147,6 +147,9 @@ SummaryScreen_ShowMove:
 	ld b, SUMMARY_MOVE_ARROW_X
 	call SummaryScreen_PlaceArrow
 
+	; the info, as the battle's: POW, category, type and contact; ACC, EFF;
+	; then the description (the badges' and icons' colors are set in
+	; SummaryScreen_StartMoveInfo)
 	hlcoord 0, 13
 	lb bc, 5, SCREEN_WIDTH
 	call ClearBox
@@ -159,21 +162,34 @@ SummaryScreen_ShowMove:
 	ld [wCurSpecies], a
 	ld b, a
 	farcall SummaryScreen_LoadCategoryIcon
-	hlcoord 1, 13
 	ld a, SUMMARY_TILE_CATEGORY
+	hlcoord 10, 13
 	ld [hli], a
 	inc a
 	ld [hl], a
-	ld de, .PowString
-	hlcoord 4, 13
-	call PlaceString
-	ld de, .AccString
-	hlcoord 12, 13
-	call PlaceString
+	ld a, SUMMARY_TILE_BADGES
+	hlcoord 1, 13
+	call .Badge ; POW
+	hlcoord 1, 14
+	call .Badge ; ACC
+	hlcoord 10, 14
+	call .Badge ; EFF
+	; the type icon: sprites, in the move's colors in the list
+	ld a, [wSummaryScreenPage]
+	ld e, a
+	ld d, 0
+	ld hl, wSummaryScreenTypes + 2
+	add hl, de
+	add VRAM_BANK_1 | 2
+	ld d, a
+	ld a, [hl]
+	lb bc, 8 + 12 * 8, 16 + 13 * 8
+	ld hl, wSummaryScreenOAMSprite29
+	call SummaryScreen_PlaceTypeOBJ
 
 	ld a, [wCurSpecies]
 	newfarcall MoveData_GetPower
-	hlcoord 8, 13
+	hlcoord 5, 13
 	cp 2
 	jr c, .no_power
 	call .PrintByte
@@ -198,37 +214,37 @@ SummaryScreen_ShowMove:
 	ld a, [wCurSpecies]
 	newfarcall MoveData_GetAccuracy
 	call ConvertPercentages
-	hlcoord 15, 13
+	hlcoord 5, 14
 	call .PrintByte
 	ld [hl], "<%>"
-	jr .description
+	jr .effect_chance
 .no_accuracy
-	hlcoord 15, 13
+	hlcoord 5, 14
 	call .PlaceDashes
-.description
-	call .Eff
-	hlcoord 1, 15
-	predef PrintMoveDescription
-	jr SummaryScreen_FixDescriptionLine2
-
-.Eff:
-; the effect chance in the Eff tab (SummaryScreen_EffTab)
-	ld de, .EffString
-	hlcoord SUMMARY_EFF_TAB_X + 1, 12
-	call PlaceString
+.effect_chance
 	ld a, [wCurSpecies]
 	newfarcall MoveData_GetChance
 	and a
 	jr z, .no_chance
 	call ConvertPercentages
-	hlcoord SUMMARY_EFF_TAB_X + 5, 12
+	hlcoord 14, 14
 	call .PrintByte
 	ld [hl], "<%>"
-	ret
+	jr .description
 .no_chance
-	hlcoord SUMMARY_EFF_TAB_X + 5, 12
+	hlcoord 14, 14
 	call .PlaceDashes
-	ldcoord_a " ", SUMMARY_EFF_TAB_X + 8, 12
+.description
+	hlcoord 1, 15
+	predef PrintMoveDescription
+	jr SummaryScreen_FixDescriptionLine2
+
+.Badge:
+; a = its first tile, at hl: a = the next badge's
+rept MOVE_STAT_BADGE_WIDTH
+	ld [hli], a
+	inc a
+endr
 	ret
 
 .ArrowY:
@@ -254,10 +270,7 @@ SummaryScreen_ShowMove:
 	ld de, .Dashes
 	jmp PlaceString
 
-.Dashes:    db "---@"
-.PowString: db "Pow@"
-.AccString: db "Acc@"
-.EffString: db "Eff@"
+.Dashes: db "---@"
 
 SummaryScreen_FixDescriptionLine2:
 ; Move descriptions break with "<LINE>", to row 16, which the bottom panel
@@ -286,7 +299,7 @@ SummaryScreen_MoveInfoLoop:
 	; OBJ palette 7 holds the arrows' bottom halves (the caught ball's
 	; colors on the pink page)
 	call SummaryScreen_LoadArrowPal
-	call SummaryScreen_EffTab
+	call SummaryScreen_StartMoveInfo
 	call SummaryScreen_ShowMove
 	call SummaryScreen_UpdateGFX
 .loop
@@ -339,7 +352,7 @@ SummaryScreen_MoveInfoLoop:
 
 .quit
 	pop af ; leave SummaryScreen_MoveInfoLoop
-	call SummaryScreen_ClearEffTab
+	call SummaryScreen_EndMoveInfo
 	farcall LoadSummaryCaughtBall
 	farcall ApplyPals
 	ld a, TRUE
@@ -405,18 +418,6 @@ SummaryScreen_MoveInfoLoop:
 	dec e
 	jr nz, .blank_moves
 	call SummaryScreen_GreenPage.PrintMoves
-	; SwitchPage sends palette 0 from wSummaryScreenPals: with the category's
-	; colors (leaving the move info reloads the page's)
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wBGPals1)
-	ldh [rSVBK], a
-	ld hl, wBGPals1 + 1 colors
-	ld de, wSummaryScreenPals + 1 colors
-	ld bc, 2 colors
-	call CopyBytes
-	pop af
-	ldh [rSVBK], a
 	call SummaryScreen_SwitchPage
 	ld de, SFX_SWITCH_POKEMON
 	call PlaySFX
@@ -456,38 +457,41 @@ SummaryScreen_MoveInfoLoop.SwapBytes:
 	ld [de], a
 	ret
 
-DEF SUMMARY_EFF_TAB_X     EQU 9
-DEF SUMMARY_EFF_TAB_WIDTH EQU 10 ; "Eff 100%" between its corners
-
-SummaryScreen_EffTab:
-; The move info's Eff tab, set into the bottom panel's top line as the title's
-; tab is (SummaryScreen_InitLayout). Only that line: the side window covers
-; the top of the row above.
-	hlcoord SUMMARY_EFF_TAB_X + 1, 12
-	ld bc, SUMMARY_EFF_TAB_WIDTH - 2
-	ld a, " "
-	call ByteFill
-	hlcoord SUMMARY_EFF_TAB_X + 1, 12, wAttrmap
-	ld bc, SUMMARY_EFF_TAB_WIDTH - 2
-	xor a ; SUMMARY_PAL_LOWER_WINDOW
-	call ByteFill
-	ld a, SUMMARY_TILE_BOTTOM_WINDOW_INNER_CORNER
-	ldcoord_a SUMMARY_EFF_TAB_X, 12
-	ldcoord_a SUMMARY_EFF_TAB_X + SUMMARY_EFF_TAB_WIDTH - 1, 12
-	ld a, X_FLIP | SUMMARY_PAL_SIDE_WINDOW
-	ldcoord_a SUMMARY_EFF_TAB_X + SUMMARY_EFF_TAB_WIDTH - 1, 12, wAttrmap
-	assert SUMMARY_PAL_SIDE_WINDOW != 0 ; (its left corner's is already)
+SummaryScreen_StartMoveInfo:
+; the badges' and contact icon's tiles, and the info's colors
+	farcall SummaryScreen_LoadMoveInfoGFX
+	ld a, SUMMARY_PAL_BADGES
+	hlcoord 1, 13, wAttrmap
+	call .Badge
+	hlcoord 1, 14, wAttrmap
+	call .Badge
+	hlcoord 10, 14, wAttrmap
+	call .Badge
+	ld a, SUMMARY_PAL_MOVE_ICONS
+	hlcoord 10, 13, wAttrmap
+	ld [hli], a
+	ld [hl], a
+	ldcoord_a SUMMARY_CONTACT_X, 13, wAttrmap
 	farjp HDMATransferAttrmapToWRAMBank3
 
-SummaryScreen_ClearEffTab:
-; the panel's top line back
-	hlcoord SUMMARY_EFF_TAB_X, 12
-	ld bc, SUMMARY_EFF_TAB_WIDTH
-	ld a, SUMMARY_TILE_BOTTOM_WINDOW_T
-	call ByteFill
-	hlcoord SUMMARY_EFF_TAB_X, 12, wAttrmap
-	ld bc, SUMMARY_EFF_TAB_WIDTH
-	ld a, SUMMARY_PAL_SIDE_WINDOW
+.Badge:
+rept MOVE_STAT_BADGE_WIDTH - 1
+	ld [hli], a
+endr
+	ld [hl], a
+	ret
+
+SummaryScreen_EndMoveInfo:
+; the exp bar's tiles and the bottom panel's colors back
+	xor a
+	ldh [rVBK], a
+	ld de, ExpBarGFX
+	ld hl, vTiles2 tile SUMMARY_TILE_EXP_BAR
+	lb bc, BANK(ExpBarGFX), 10
+	call Get2bppViaHDMA
+	hlcoord 0, 13, wAttrmap
+	ld bc, 2 * SCREEN_WIDTH
+	xor a ; SUMMARY_PAL_LOWER_WINDOW
 	call ByteFill
 	farjp HDMATransferAttrmapToWRAMBank3
 

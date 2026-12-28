@@ -30,9 +30,10 @@ BG_ROW_18 = 0x9800 + 18 * 32
 BLUE_INTERRUPTS = bytes((22, 1, 31, 0, 35, 1, 43, 0, 47, 1, 55, 0, 59, 1, 67, 0,
                          71, 1, 79, 0, 83, 1, 91, 0, 127, 2, 0xFF))
 DIGIT_0 = 0xF6
-TILE_PP, TILE_PP_2, TILE_ITEM, TILE_CATEGORY, TILE_CONTACT = 0x4D, 0x53, 0x44, 0x50, 0x52
+TILE_PP, TILE_PP_2, TILE_ITEM, TILE_CATEGORY, TILE_CONTACT = 0x4D, 0x53, 0x44, 0x50, 0x5E
 FONT_PP = 0xC2  # "<PP>"
-TILE_INNER_CORNER, TILE_PANEL_TOP, DASH, PERCENT = 0x37, 0x38, 0xE3, 0xC9
+DASH, PERCENT = 0xE3, 0xC9
+TILE_BADGES, PAL_BADGES, PAL_MOVE_ICONS = 0x55, 4, 5
 OAM_ITEM_TITLE, OAM_MOVE_TITLE, OAM_A_INFO, OAM_ARROW = 0x4C, 0x50, 0x40, 0x5C
 ARROW_PALS = (6, 6, 7, 7)
 TILE_UNOWN, UNOWN_RUN_1, TILE_UNOWN_2 = 0x79, 6, 0x51
@@ -191,6 +192,10 @@ def test_exit_restores_lcd_state(town_state):
 
         assert "SummaryScreenLoop" not in game.hits
         assert lcd_state(game) == before
+
+def attr_row(game, row):
+    return bytes(game.gb.memory[1, 0x9800 + row * 32:0x9800 + row * 32 + 20])
+
 
 def tilemap_row(game, row):
     return bytes(game.read("wTilemap", 20 * 18))[row * 20:row * 20 + 20]
@@ -386,17 +391,29 @@ def test_move_info_shows_category_power_and_description(town_state):
         assert obj_pal(game, 7) == rom(game, "SummaryScreenObjPals", 8, 7 * 8)
         first_y = arrow[0][0]
 
-        row = tilemap_row(game, 13)
-        assert row[1:3] == bytes((TILE_CATEGORY, TILE_CATEGORY + 1))
-        number(row[8:11])   # power (Tackle has one)
-        number(row[15:18])  # accuracy
-        # the Eff tab, set into the panel's top line: Tackle has no chance
-        tab = tilemap_row(game, 12)
-        assert tab[9] == tab[18] == TILE_INNER_CORNER
-        assert tab[10:18] == bytes((0x84, 0xA5, 0xA5, SPACE, DASH, DASH, DASH, SPACE))
+        # as the battle's: POW, category, type (sprites) and contact; ACC, EFF
+        row, row_14 = tilemap_row(game, 13), tilemap_row(game, 14)
+        assert row[1:4] == bytes((TILE_BADGES, TILE_BADGES + 1, TILE_BADGES + 2))
+        assert row_14[1:4] == bytes((TILE_BADGES + 3, TILE_BADGES + 4, TILE_BADGES + 5))
+        assert row_14[10:13] == bytes((TILE_BADGES + 6, TILE_BADGES + 7, TILE_BADGES + 8))
+        assert bg_tile(game, 0, TILE_BADGES) == rom(game, "MoveStatBadgeGFX", 16)
+        assert row[10:12] == bytes((TILE_CATEGORY, TILE_CATEGORY + 1))
+        number(row[5:8])    # power (Tackle has one)
+        number(row_14[5:8])  # accuracy
+        assert row_14[8] == PERCENT
+        assert row_14[14:17] == bytes((DASH,)) * 3  # no effect chance
+        attrs, attrs_14 = attr_row(game, 13), attr_row(game, 14)
+        assert attrs[1:4] == attrs_14[1:4] == attrs_14[10:13] == bytes((PAL_BADGES,)) * 3
+        assert attrs[10:12] == bytes((PAL_MOVE_ICONS,)) * 2
+        assert bg_pal2(game, PAL_BADGES)[2:8] == rom(game, "MoveStatBadgePals", 6, 2)
+        type_icon = oam(game, 29, 4)
+        icon = 0x04 + game.read("wSummaryScreenTypes", 3)[2] * 4
+        assert [s[2] for s in type_icon] == [icon + i for i in range(4)]
+        assert {s[3] for s in type_icon} == {0x08 | 2}  # bank 1, the move's list colors
+        assert type_icon[0][:2] == (16 + 13 * 8, 8 + 12 * 8)
         # Tackle: physical colors where the hardware gets them, and contact
-        assert bg_pal2(game, 0)[2:6] == rom(game, "MoveCategoryIconPals", 4)
-        assert row[3] == TILE_CONTACT
+        assert bg_pal2(game, PAL_MOVE_ICONS)[2:6] == rom(game, "MoveCategoryIconPals", 4)
+        assert row[16] == TILE_CONTACT and attrs[16] == PAL_MOVE_ICONS
         assert bg_tile(game, 0, TILE_CONTACT) == rom(game, "ContactIconGFX", 16)
         # the description's second line moved from half-shown row 16 to 17
         assert tilemap_row(game, 15)[1] != SPACE
@@ -406,8 +423,8 @@ def test_move_info_shows_category_power_and_description(town_state):
         game.press("down", 2, 60)
         assert game.read("wSummaryScreenPage")[0] == 1
         # Leer: status colors, no contact
-        assert bg_pal2(game, 0)[2:6] == rom(game, "MoveCategoryIconPals", 4, 2 * 4)
-        assert tilemap_row(game, 13)[3] == SPACE
+        assert bg_pal2(game, PAL_MOVE_ICONS)[2:6] == rom(game, "MoveCategoryIconPals", 4, 2 * 4)
+        assert tilemap_row(game, 13)[16] == SPACE
         assert oam(game, 21)[0][0] == first_y + 20
         game.press("up", 2, 60)
         game.press("up", 2, 60)  # wraps to the last move
@@ -415,20 +432,23 @@ def test_move_info_shows_category_power_and_description(town_state):
 
         game.press("b", 2, 90)
         assert "SummaryScreenLoop" in game.hits
-        assert tilemap_row(game, 12)[9:19] == bytes((TILE_PANEL_TOP,)) * 10  # the tab gone
+        # the exp bar's tiles and the panel's colors back
+        assert bg_tile(game, 0, TILE_BADGES) == rom(game, "ExpBarGFX", 16)
+        assert attr_row(game, 13) == attr_row(game, 14) == bytes(20)
         assert page(game) == GREEN
         assert tab_title(game) == OAM_ITEM_TITLE
         assert obj_pal(game, 7) == ball
 
 
-def test_move_info_eff_tab_shows_the_effect_chance(town_state):
+def test_move_info_shows_the_effect_chance(town_state):
     with Game() as game:
         game.load_state(town_state)
         game.write("wPartyMon1Moves", [MOVES["EMBER"]])  # 10% burn
         open_green(game)
         game.press("a", 2, 90)
-        tab = tilemap_row(game, 12)
-        assert number(tab[14:17]) == 10 and tab[17] == PERCENT
+        row_14 = tilemap_row(game, 14)
+        assert number(row_14[14:17]) == 10 and row_14[17] == PERCENT
+        assert tilemap_row(game, 13)[16] == SPACE  # no contact
 
 def bg_pal2(game, pal):
     bank, addr = game.symbol("wBGPals2")
