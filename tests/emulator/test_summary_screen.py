@@ -1,5 +1,5 @@
 """The summary screen (engine/pokemon/summary_screen.asm): its frame, page
-switching, window slide and Info (pink) page. Nothing opens it yet, so the
+switching, window slide and pages. Nothing opens it yet, so the
 party menu's Stats is redirected to SummaryScreenInit."""
 
 import pytest
@@ -23,6 +23,12 @@ STAT_INT, WINDOW_ON = 1 << 1, 1 << 5
 SPACE, BOTTOM_WINDOW_T = 0x7F, 0x38
 TAB_TITLE_Y, PURPLE_SCROLL = 108, 8
 BG_ROW_18 = 0x9800 + 18 * 32
+BLUE_INTERRUPTS = bytes((22, 1, 31, 0, 35, 1, 43, 0, 47, 1, 55, 0, 59, 1, 67, 0,
+                         71, 1, 79, 0, 83, 1, 91, 0, 127, 2, 0xFF))
+DIGIT_0 = 0xF6
+SIDE_PAL, NATURE_UP_PAL, HP_BAR_PAL, NATURE_DOWN_PAL = 3, 4, 5, 7
+# rows of Attack, Defense, Speed, Spcl.Atk, Spcl.Def (the nature's stat order)
+NATURE_STAT_ROWS = (2, 3, 6, 4, 5)
 
 
 @pytest.fixture(scope="module")
@@ -192,3 +198,63 @@ def test_purple_page_shows_six_lines_of_dex_text(town_state):
         assert bytes(game.gb.memory[0, BG_ROW_18:BG_ROW_18 + 20]) == bytes((SPACE,)) * 20
         oam = game.read("wShadowOAM", 40 * 4)
         assert [oam[i * 4] for i in range(36, 40)] == [TAB_TITLE_Y] * 4
+
+def number(tiles):
+    digits = bytes(tiles).lstrip(bytes((SPACE,)))
+    assert all(DIGIT_0 <= d <= DIGIT_0 + 9 for d in digits), tiles
+    return int("".join(str(d - DIGIT_0) for d in digits))
+
+
+def word(game, name):
+    hi, lo = game.read_raw(name, 2)
+    return hi << 8 | lo
+
+
+def rom(game, name, length, offset=0):
+    bank, addr = game.symbol(name)
+    return bytes(game.gb.memory[bank, addr + offset:addr + offset + length])
+
+
+def test_stats_page_shows_stats_nature_tints_and_hp_bar(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        open_summary(game)
+        game.press("right", 2, 60)
+        assert page(game) == BLUE
+        assert bytes(game.read("wSummaryScreenInterrupts", len(BLUE_INTERRUPTS))) == BLUE_INTERRUPTS
+
+        natures = set()
+        for mon in range(2):
+            if mon:
+                game.press("down", 2, 90)
+                assert page(game) == BLUE
+            hp = window_row(game, 0)
+            assert number(hp[4:7]) == word(game, "wTempMonHP")
+            assert hp[7] == SLASH
+            assert number(hp[8:11]) == word(game, "wTempMonMaxHP")
+            assert window_row(game, 1)[16 + 3:16 + 12] == bytes((HP_BAR_PAL,)) * 9
+
+            stats = ("wTempMonAttack", "wTempMonDefense", "wTempMonSpclAtk",
+                     "wTempMonSpclDef", "wTempMonSpeed")
+            for row, stat in zip(range(2, 7), stats):
+                assert number(window_row(game, row)[9:12]) == word(game, stat), stat
+
+            nature = (game.read_raw("wTempMonAway")[0] & 0b00111110) >> 1
+            natures.add(nature)
+            boosted, lowered = divmod(nature, 5)
+            assert boosted != lowered  # these mons' natures change two stats
+            for i, row in enumerate(NATURE_STAT_ROWS):
+                pal = NATURE_UP_PAL if i == boosted else NATURE_DOWN_PAL if i == lowered else SIDE_PAL
+                assert window_row(game, row)[16 + 9:16 + 12] == bytes((pal,)) * 3, (nature, row)
+
+            # the nature's name, from the same table as the old screen
+            ptr = rom(game, "NatureNamePointers", 2, nature * 2)
+            bank = game.symbol("NatureNamePointers")[0]
+            addr = ptr[0] | ptr[1] << 8
+            expected = name(game.gb.memory[bank, addr:addr + 12])
+            assert tilemap_row(game, 13)[9:].rstrip(bytes((SPACE,))) == expected
+
+            hp_pal = game.read("wCurHPPal")[0]
+            assert bytes(game.read("wSummaryScreenPals", 8 * 8))[HP_BAR_PAL * 8:HP_BAR_PAL * 8 + 8] == \
+                rom(game, "SummaryScreenHPBarPals", 8, hp_pal * 8)
+        assert len(natures) == 2

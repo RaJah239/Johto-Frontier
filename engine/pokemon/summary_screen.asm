@@ -2,7 +2,7 @@
 ; each with a panel on the right (drawn on the window, see
 ; SummaryScreen_SwitchPage) and one at the bottom, beside the mon's pic:
 ; * Pink:   dex number, names, types, caught ball and OT; exp at the bottom
-; * Blue:   stats (to be ported)
+; * Blue:   HP and stats, nature tints; nature and mood at the bottom
 ; * Green:  moves and item (to be ported)
 ; * Purple: dex category on the right; ability text at the bottom
 ; * Orange: met info (to be ported)
@@ -516,10 +516,6 @@ SummaryScreen_LoadPage:
 	dw SummaryScreen_OrangePage
 	assert_table_length NUM_SUMMARY_PAGES
 
-SummaryScreen_BluePage:
-	ld a, SUMMARY_TILE_OAM_STATS_TITLE
-	ld hl, SummaryScreenBluePals
-	jr SummaryScreen_EmptyPage
 
 SummaryScreen_GreenPage:
 	ld a, SUMMARY_TILE_OAM_ITEM_TITLE
@@ -548,6 +544,7 @@ SummaryScreen_LoadPanelPals:
 	jmp CopyBytes
 
 INCLUDE "engine/pokemon/summary/pink_page.asm"
+INCLUDE "engine/pokemon/summary/blue_page.asm"
 INCLUDE "engine/pokemon/summary/purple_page.asm"
 
 ; The semi-precisely timed routine that updates the graphics on a page
