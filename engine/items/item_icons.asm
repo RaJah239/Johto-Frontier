@@ -240,8 +240,9 @@ LoadItemIcon:
 	; fallthrough
 
 LoadSummaryItemIcon::
-; a = item: its icon to vTiles2 SUMMARY_TILE_ITEM, its colors to
-; wSummaryScreenPals palette SUMMARY_PAL_ITEM.
+; wTempMonItem's icon to vTiles2 SUMMARY_TILE_ITEM, its colors to
+; wSummaryScreenPals palette SUMMARY_PAL_ITEM. (farcall can't pass it in a.)
+	ld a, [wTempMonItem]
 	cp NUM_ITEMS + 1
 	jr c, .got_item
 	xor a ; NO_ITEM
@@ -249,7 +250,7 @@ LoadSummaryItemIcon::
 	push af
 	call GetItemIconGFX
 	ld de, vTiles2 tile SUMMARY_TILE_ITEM
-	call DecompressRequest2bpp
+	call DecompressItemIconNoCorners ; no outline to round off
 	pop af
 	call GetItemIconColors
 	ld d, h

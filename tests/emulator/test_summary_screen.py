@@ -7,6 +7,7 @@ import pytest
 
 from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
 from harness import Game
+from test_battle import call_rom_routine
 from opening import reach_town
 from pc_setup import fill_pc, open_bills_pc
 
@@ -329,9 +330,19 @@ def test_moves_page_lists_moves_types_and_item(town_state):
         assert row_8[2:5] == bytes((TILE_ITEM, TILE_ITEM + 1, TILE_ITEM + 2))
         assert tilemap_row(game, 13)[1] != SPACE
 
+        icon = bytes(game.gb.memory[0, TILES2 + TILE_ITEM * 16:TILES2 + (TILE_ITEM + 9) * 16])
+
         # leaving the page puts the level back
         game.press("right", 2, 60)
         assert tilemap_row(game, 8)[2] != TILE_ITEM
+
+        # its item's icon, without the Pack's corner pixels (farcall can't pass a)
+        game.load_state(town_state)
+        call_rom_routine(game, "GetItemIconGFX", a=item)
+        regs = game.gb.register_file
+        call_rom_routine(game, "DecompressItemIconNoCornersToScratch", bc=regs.B << 8 | regs.C, hl=regs.HL)
+        scratch_bank, scratch = game.symbol("sScratch")
+        assert icon == bytes(game.gb.memory[scratch_bank, scratch:scratch + 9 * 16])
 
 
 def test_move_info_shows_category_power_and_description(town_state):

@@ -382,7 +382,8 @@ SummaryScreen_InitMon:
 
 	farcall StatsScreen_CopyToTempMon
 	call SummaryScreen_InitLayout
-	ld a, [wTempMonItem]
+	xor a
+	ldh [rVBK], a ; the tiles below are sent in VBlank, to the bank selected then
 	farcall LoadSummaryItemIcon
 	farcall LoadSummaryCaughtBall
 	farcall SummaryScreen_ApplyMonPals
