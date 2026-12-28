@@ -53,6 +53,15 @@ def hp(game, name):
     return int.from_bytes(game.read(name, 2), "big")
 
 
+def test_every_move_description_ends():
+    # a description without its "@" runs on into the next one
+    text = (ROOT / "data/moves/descriptions.asm").read_text(encoding="utf-8")
+    blocks = re.findall(r"^(\w+Description):\n(?:\w+Description:\n)*((?:\t(?:db|line|next) .*\n)+)", text, re.M)
+    assert len(blocks) > 150
+    for label, block in blocks:
+        assert block.rstrip().endswith('@"'), label
+
+
 def test_every_trapping_move_has_its_trap_text():
     # BattleCommand_TrapTarget looks the move up in .Traps and assumes it's there
     text = (ROOT / "engine/battle/effect_commands.asm").read_text(encoding="utf-8")

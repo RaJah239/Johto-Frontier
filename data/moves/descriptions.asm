@@ -1210,12 +1210,12 @@ GyroBallDescription:
 
 DiveDescription:
 	db   "Turn 1: Dive."
-	line "Turn 2: Attack."
+	line "Turn 2: Attack.@"
 
 PowerWhipDescription:
 	db   "Whips the foe with"
-	line "vines or tendrils."
+	line "vines or tendrils.@"
 
 ExtrasensoryDescription:
 	db   "A peculiar power"
-	line "that may flinch."
+	line "that may flinch.@"
