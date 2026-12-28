@@ -30,7 +30,7 @@ This command builds `johtofrontier.gbc` and its matching `.sym` file,
 checks the actual 4 MiB MBC30 ROM with `tests/emulator/probe.py`, then runs every
 `test_*.py` in `tests/emulator` (the full suite; new test files need no
 registration). pytest-xdist runs it on every core, each test file on one worker
-(about 14 minutes on 4 cores, 47 serially); `make test TEST_JOBS=0` runs it
+(about 24 minutes on 4 cores); `make test TEST_JOBS=0` runs it
 serially, `TEST_JOBS=2` on two workers. A test must not depend on another
 file's tests having run first. After setup, it needs no network access. The probe
 checks the top ROM bank, symbol lookup, a title hook, and save-state support. The tests exercise
@@ -49,7 +49,7 @@ test for each battle fix), `test_battle.py` (real battles and whole turns),
 `test_battle_audit.py` (the engine's rules against the AI's copies),
 `test_hit_cues.py`, `test_ultimate.py` and `test_ai_budget.py` (the AI's thinking-time budget, about 25
 seconds). The list is `BATTLE_TESTS` in the Makefile.
-About 11 minutes on 4 cores (2119 tests). It runs with `--dist loadgroup`: each file
+About 11 minutes on 4 cores (2206 tests). It runs with `--dist loadgroup`: each file
 stays on one worker, except `test_battle.py`, whose tests are spread over all of them
 (about 21 minutes on one worker). `SPLIT` in `tests/emulator/conftest.py` lists the
 files spread this way; their tests must not depend on each other.
