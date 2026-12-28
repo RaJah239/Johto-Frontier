@@ -587,3 +587,15 @@ def test_frame_stays_unseen_until_the_first_page(town_state):
                 assert pals[pal * 8:pal * 8 + 8] == b"\xff" * 8, pal
         attrs = bytes(game.read("wAttrmap", 20))
         assert attrs[9] & 7 == SIDE_PAL and attrs[19] & 7 == SIDE_PAL  # the page arrows
+
+def test_bg_map_past_the_panels_is_blank(town_state):
+    """A late H-Blank step (as when the next mon loads) shows the window's rows
+    past its panel, or BG rows past the bottom panel, for a frame: they must
+    be blank, not the overworld's."""
+    with Game() as game:
+        game.load_state(town_state)
+        open_summary(game)
+        for start, rows in ((0x9800 + 19 * 32, 13), (0x9C00 + 10 * 32, 6)):
+            assert set(game.gb.memory[0, start:start + rows * 32]) == {SPACE}, hex(start)
+        game.press("down", 2, 120)
+        assert set(game.gb.memory[0, 0x9C00 + 10 * 32:0x9C00 + 16 * 32]) == {SPACE}

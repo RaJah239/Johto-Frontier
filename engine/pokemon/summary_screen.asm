@@ -56,14 +56,28 @@ SummaryScreenInit::
 	call ClearTilemap
 	call ClearSprites
 	farcall WipeAttrmap
-	; Blank BG rows 1-18 too: row 18 shows under the bottom panel, which
-	; SummaryScreen_LCDCode scrolls up (and SummaryScreen_InitMon rows 0-17)
-	ld a, BG_MAP_WIDTH
+	; Blank the BG map rows the H-Blank steps can show (SummaryScreen_InitMon
+	; draws rows 0-17): row 18 under the bottom panel, which
+	; SummaryScreen_LCDCode scrolls up, and the rows past the panels, seen for
+	; a frame when a step is late (as when the next mon loads)
+	ld hl, .BlankBGMapRows
+.blank_rows
+	ld a, [hli]
+	and a
+	jr z, .blanked
 	ldh [hBGMapAddress], a
+	ld a, [hli]
+	ldh [hBGMapAddress + 1], a
+	push hl
 	farcall HDMATransferTilemapToWRAMBank3
 	farcall HDMATransferAttrmapToWRAMBank3
-	xor a
+	pop hl
+	jr .blank_rows
+.blanked
+	ld a, LOW(vBGMap0)
 	ldh [hBGMapAddress], a
+	ld a, HIGH(vBGMap0)
+	ldh [hBGMapAddress + 1], a
 
 	; keep the frame unseen until the first page's palettes are set: the
 	; mon's palette goes out with the others (SummaryScreen_ApplyMonPals)
@@ -159,6 +173,14 @@ SummaryScreenInit::
 	pop af
 	ldh [hMapAnims], a
 	ret
+
+.BlankBGMapRows:
+; 18 rows from each (a blank wTilemap and wAttrmap)
+	dw vBGMap0 + 1 * BG_MAP_WIDTH ; rows 1-18
+	dw vBGMap0 + 19 * BG_MAP_WIDTH ; rows 19-31, and the window's 0-4
+	dw vBGMap1 + 10 * BG_MAP_WIDTH ; the window's rows 10-27
+	db 0
+	assert LOW(vBGMap0 + 1 * BG_MAP_WIDTH) && LOW(vBGMap0 + 19 * BG_MAP_WIDTH) && LOW(vBGMap1 + 10 * BG_MAP_WIDTH)
 
 SummaryScreen_BackUpRAM:
 	ld hl, wSummaryScreenWindowBuffer
