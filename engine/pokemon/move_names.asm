@@ -14,7 +14,27 @@ _GetMoveNameByIndex::
 	or c
 	jr z, .old_lookup
 	dec bc
-	call GetNthString16
+	; from the nearest name before it in MoveNameSkips
+	assert MOVE_NAME_SKIP_STRIDE == 64
+	assert BANK(MoveNameSkips) == BANK(@)
+	ld a, c
+	and MOVE_NAME_SKIP_STRIDE - 1
+	push af
+	ld a, c
+	rla
+	rl b
+	rla
+	rl b ; b = bc / 64
+	ld l, b
+	ld h, 0
+	add hl, hl
+	ld bc, MoveNameSkips
+	add hl, bc
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	pop af
+	call GetNthString
 	jr .copy
 
 .old_lookup
@@ -26,16 +46,3 @@ _GetMoveNameByIndex::
 	ld bc, ITEM_NAME_LENGTH
 	jmp CopyBytes
 
-GetNthString16:
-; Like GetNthString, but with a 16-bit count in bc (strings in this bank).
-	inc b
-	jr .handle_loop
-
-.loop
-	xor a
-	call GetNthString.loop
-.handle_loop
-	dec b
-	jr nz, .loop
-	ld a, c
-	jmp GetNthString

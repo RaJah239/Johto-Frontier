@@ -1,3 +1,5 @@
+DEF LIST_SKIP_STRIDE EQU MOVE_NAME_SKIP_STRIDE
+DEF LIST_SKIP_LABEL EQUS "MoveNames_Skip"
 MoveNames::
 	list_start MoveNames
 	li "Absorb"
@@ -327,3 +329,11 @@ MoveNames::
 	li "X-Scissor"
 	li "Zen Headbutt"
 	assert_list_length NUM_ATTACKS
+	PURGE LIST_SKIP_LABEL
+
+MoveNameSkips:
+; every LIST_SKIP_STRIDE-th name, for _GetMoveNameByIndex
+for n, (NUM_ATTACKS + LIST_SKIP_STRIDE - 1) / LIST_SKIP_STRIDE
+	dw MoveNames_Skip{d:n}
+endr
+	PURGE LIST_SKIP_STRIDE

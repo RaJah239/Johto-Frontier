@@ -376,3 +376,6 @@ DEF NUM_BATTLE_ANIMS EQU -const_value - 1 ; special animations only
 	const BATTLEANIM_NONE
 	const BATTLEANIM_ENEMY_DAMAGE
 	const BATTLEANIM_PLAYER_DAMAGE
+
+; MoveNameSkips: a pointer to every 64th move name (_GetMoveNameByIndex)
+DEF MOVE_NAME_SKIP_STRIDE EQU 64

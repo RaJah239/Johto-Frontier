@@ -28,6 +28,14 @@ ENDM
 
 MACRO li
 	assert !STRIN(\1, "@"), STRCAT("String terminator \"@\" in list entry: ", \1)
+	; with LIST_SKIP_LABEL, a label every LIST_SKIP_STRIDE entries (for lookups
+	; that skip ahead in long lists)
+	if DEF(LIST_SKIP_LABEL)
+		if list_index % LIST_SKIP_STRIDE == 0
+		DEF list_skip = list_index / LIST_SKIP_STRIDE
+		{LIST_SKIP_LABEL}{d:list_skip}:
+		endc
+	endc
 	db \1, "@"
 	DEF list_index += 1
 ENDM

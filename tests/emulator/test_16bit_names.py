@@ -1,7 +1,7 @@
 """Mon names, move names and move descriptions found by 16-bit index.
 
 GetPokemonName (fixed 10-byte names), GetMoveName / GetName MOVE_NAME (string list,
-scanned with GetNthString16) and PrintMoveDescription (pointer table), including EGG,
+scanned from the nearest MoveNameSkips entry) and PrintMoveDescription (pointer table), including EGG,
 the reserved IDs and ID 0. As in CSE, index 0, -1 and EGG (-2) read the entries just
 above a table indexed from 1."""
 
@@ -73,12 +73,13 @@ def test_get_name_move_type(game):
         assert text(regs["wStringBuffer1"]) == names[move - 1]
 
 
-@pytest.mark.parametrize("count", [0, 1, 255, 256, 257, 300])
-def test_nth_string16(game, count):
-    bank, table = game.symbol("MoveNames")
-    _, want = strings(game, "MoveNames", count)
-    regs = game.call("GetNthString16", HL=table, B=count >> 8, C=count & 0xFF)
-    assert regs["HL"] == want
+def test_move_name_skips(game):
+    """MoveNameSkips points at every 64th name, where lookups start scanning."""
+    mem = game.gb.memory
+    bank, skips = game.symbol("MoveNameSkips")
+    for n in range((NUM_ATTACKS + 63) // 64):
+        _, want = strings(game, "MoveNames", n * 64)
+        assert mem[bank, skips + 2 * n] | mem[bank, skips + 2 * n + 1] << 8 == want, n
 
 
 def test_move_descriptions(game):
