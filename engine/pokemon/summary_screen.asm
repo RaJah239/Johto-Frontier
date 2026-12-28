@@ -3,7 +3,7 @@
 ; SummaryScreen_SwitchPage) and one at the bottom, beside the mon's pic:
 ; * Pink:   dex number, names, types, caught ball and OT; exp at the bottom
 ; * Blue:   HP and stats, nature tints; nature and mood at the bottom
-; * Green:  moves and item (to be ported)
+; * Green:  moves on the right, item at the bottom; A shows a move's info
 ; * Purple: dex category on the right; ability text at the bottom
 ; * Orange: met info (to be ported)
 ; It uses the Overworld Map union's RAM (see summary_lcd.asm), so callers
@@ -156,7 +156,7 @@ SummaryScreenLoop:
 	ld c, a ; page
 	ld a, [wCurPartySpecies]
 	cp EGG
-	ld b, D_PAD | B_BUTTON
+	ld b, D_PAD | A_BUTTON | B_BUTTON
 	jr nz, .got_mask
 	ld b, D_DOWN | D_UP | B_BUTTON
 .got_mask
@@ -165,6 +165,8 @@ SummaryScreenLoop:
 	and b
 	bit B_BUTTON_F, a
 	jr nz, .quit
+	bit A_BUTTON_F, a
+	jr nz, .a_button
 	bit D_LEFT_F, a
 	jr nz, .d_left
 	bit D_RIGHT_F, a
@@ -228,6 +230,17 @@ SummaryScreenLoop:
 	call SummaryScreen_InitMon
 	call DelayFrame
 	jmp SummaryScreen_LoadPage
+
+.a_button
+	ld a, c
+	cp SUMMARY_GREEN_PAGE
+	ret nz
+	ld a, [wSummaryScreenMoveCount]
+	and a
+	ret z
+	ld de, SFX_READ_TEXT_2
+	call PlaySFX
+	jmp SummaryScreen_MoveInfoLoop
 
 .d_right
 	inc c
@@ -301,6 +314,8 @@ SummaryScreen_InitMon:
 
 	farcall StatsScreen_CopyToTempMon
 	call SummaryScreen_InitLayout
+	ld a, [wTempMonItem]
+	farcall LoadSummaryItemIcon
 	farcall LoadSummaryCaughtBall
 	farcall SummaryScreen_ApplyMonPals
 
@@ -378,7 +393,7 @@ SummaryScreen_InitLayout:
 	farcall SummaryScreen_GetTypeIcon
 	ld a, c
 	ld [wSummaryScreenTypes + 1], a
-	ret
+	jr SummaryScreen_GetMoveTypes
 
 .SetHPPal:
 	ld hl, wTempMonHP
@@ -408,6 +423,40 @@ SummaryScreen_InitLayout:
 	db SUMMARY_TAB_TITLE_Y, 28, SUMMARY_TILE_OAM_TITLES + 1, 0
 	db SUMMARY_TAB_TITLE_Y, 36, SUMMARY_TILE_OAM_TITLES + 2, 0
 	db SUMMARY_TAB_TITLE_Y, 44, SUMMARY_TILE_OAM_TITLES + 3, 0
+
+SummaryScreen_GetMoveTypes:
+; The moves' count and type icons, with their colors in color 3 of OBJ
+; palettes 2-5.
+	xor a
+	ld [wSummaryScreenMoveCount], a
+	ld hl, wTempMonMoves
+	ld de, wOBPals1 palette 2 + 3 colors
+.loop
+	ld a, [hli]
+	and a
+	ret z
+	push hl
+	push de
+	ld b, a
+	farcall SummaryScreen_GetMoveIcon
+	ld hl, wSummaryScreenMoveCount
+	ld a, [hl]
+	inc [hl]
+	ld e, a
+	ld d, 0
+	ld hl, wSummaryScreenTypes + 2
+	add hl, de
+	ld [hl], c
+	pop hl
+	ld de, 1 palettes
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	ld a, [wSummaryScreenMoveCount]
+	cp NUM_MOVES
+	jr c, .loop
+	ret
 
 SummaryScreen_LoadPage:
 	xor a
@@ -517,10 +566,6 @@ SummaryScreen_LoadPage:
 	assert_table_length NUM_SUMMARY_PAGES
 
 
-SummaryScreen_GreenPage:
-	ld a, SUMMARY_TILE_OAM_ITEM_TITLE
-	ld hl, SummaryScreenGreenPals
-	jr SummaryScreen_EmptyPage
 
 SummaryScreen_OrangePage:
 	ld a, SUMMARY_TILE_OAM_MET_TITLE
@@ -545,6 +590,7 @@ SummaryScreen_LoadPanelPals:
 
 INCLUDE "engine/pokemon/summary/pink_page.asm"
 INCLUDE "engine/pokemon/summary/blue_page.asm"
+INCLUDE "engine/pokemon/summary/green_page.asm"
 INCLUDE "engine/pokemon/summary/purple_page.asm"
 
 ; The semi-precisely timed routine that updates the graphics on a page

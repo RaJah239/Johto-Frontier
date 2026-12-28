@@ -19,6 +19,10 @@ DEF SUMMARY_FLAGS_DO_ANIM_F        EQU 6
 DEF SUMMARY_WINDOW_X EQU 7 + 8 * 8
 DEF SUMMARY_WINDOW_Y EQU 2 * 8
 DEF SUMMARY_TAB_TITLE_Y EQU 16 + 92 ; the bottom panel's title sprites
+; green page sprites: move n's type icon at y + n * 20, its arrow at x, y + n * 20
+DEF SUMMARY_MOVE_TYPE_Y EQU 41
+DEF SUMMARY_MOVE_ARROW_X EQU 58
+DEF SUMMARY_MOVE_ARROW_Y EQU 31
 DEF SUMMARY_PURPLE_SCROLL EQU 2 * 4 ; lines the purple page scrolls the BG up
 ; the window buffer row (never shown) holding BG row 18, under the bottom panel
 DEF SUMMARY_ROW_18_BUFFER EQU 9
@@ -75,6 +79,9 @@ DEF SUMMARY_FRAME_TILES                     EQU $41 - SUMMARY_TILE_START
 DEF SUMMARY_TILE_EXP_LEFT                   EQU $41
 DEF SUMMARY_TILE_EXP_RIGHT                  EQU $42
 DEF SUMMARY_TILE_SHINY                      EQU $43
+DEF SUMMARY_TILE_ITEM                       EQU $44 ; 3x3 (LoadSummaryItemIcon)
+DEF SUMMARY_TILE_CATEGORY                   EQU $50 ; 2 (SummaryScreen_LoadCategoryIcon)
+DEF SUMMARY_TILE_PP                         EQU $4d
 ; STATS_GENDER_TILE ($4e-$4f): male, female
 DEF SUMMARY_TILE_EXP_BAR                    EQU $55 ; 10 tiles
 

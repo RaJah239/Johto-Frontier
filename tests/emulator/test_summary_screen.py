@@ -8,7 +8,7 @@ from harness import Game
 from opening import reach_town
 
 NUM_PAGES = 5
-PINK, BLUE, PURPLE, ORANGE = 0, 1, 3, 4
+PINK, BLUE, GREEN, PURPLE, ORANGE = 0, 1, 2, 3, 4
 PAGE_MASK = 0b111
 OAM_PAGE, OAM_SELECTED_PAGE = 0x3C, 0x3D
 TYPE_START = 0x04
@@ -26,6 +26,9 @@ BG_ROW_18 = 0x9800 + 18 * 32
 BLUE_INTERRUPTS = bytes((22, 1, 31, 0, 35, 1, 43, 0, 47, 1, 55, 0, 59, 1, 67, 0,
                          71, 1, 79, 0, 83, 1, 91, 0, 127, 2, 0xFF))
 DIGIT_0 = 0xF6
+TILE_PP, TILE_ITEM, TILE_CATEGORY = 0x4D, 0x44, 0x50
+OAM_ITEM_TITLE, OAM_MOVE_TITLE, OAM_A_INFO, OAM_ARROW = 0x4C, 0x50, 0x40, 0x5C
+ARROW_PALS = (6, 6, 7, 7)
 SIDE_PAL, NATURE_UP_PAL, HP_BAR_PAL, NATURE_DOWN_PAL = 3, 4, 5, 7
 # rows of Attack, Defense, Speed, Spcl.Atk, Spcl.Def (the nature's stat order)
 NATURE_STAT_ROWS = (2, 3, 6, 4, 5)
@@ -258,3 +261,125 @@ def test_stats_page_shows_stats_nature_tints_and_hp_bar(town_state):
             assert bytes(game.read("wSummaryScreenPals", 8 * 8))[HP_BAR_PAL * 8:HP_BAR_PAL * 8 + 8] == \
                 rom(game, "SummaryScreenHPBarPals", 8, hp_pal * 8)
         assert len(natures) == 2
+
+def oam(game, first, count=1):
+    raw = game.read("wShadowOAM", 40 * 4)
+    return [tuple(raw[i * 4:i * 4 + 4]) for i in range(first, first + count)]
+
+
+def tab_title(game):
+    return oam(game, 36)[0][2]
+
+
+def obj_pal(game, pal):
+    return bytes(game.read("wOBPals1", 8 * 8))[pal * 8:pal * 8 + 8]
+
+
+def open_green(game):
+    open_summary(game)
+    game.press("right", 2, 60)
+    game.press("right", 2, 60)
+    assert page(game) == GREEN
+
+
+def move_count(game):
+    return sum(1 for m in game.read_raw("wTempMonMoves", 4) if m)
+
+
+def test_moves_page_lists_moves_types_and_item(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        open_green(game)
+        count = move_count(game)
+        assert count >= 2
+        assert game.read("wSummaryScreenMoveCount")[0] == count
+        assert tab_title(game) == OAM_ITEM_TITLE
+        assert [s[2] for s in oam(game, 21, 4)] == [OAM_A_INFO + i for i in range(4)]
+
+        types = game.read("wSummaryScreenTypes", 6)
+        for n in range(4):
+            name_row, pp_row = window_row(game, n * 2), window_row(game, n * 2 + 1)
+            if n < count:
+                assert name_row[0] != SPACE and name_row[0] != 0xE3, n  # a name, not "-"
+                assert pp_row[4] == TILE_PP
+                sprites = oam(game, 5 + n * 4, 4)
+                icon = 0x04 + types[2 + n] * 4
+                assert [s[2] for s in sprites] == [icon + i for i in range(4)]
+                assert all(s[3] == (VRAM_BANK_1 | (2 + n)) for s in sprites)
+                pal = obj_pal(game, 2 + n)[6:8]
+                assert pal == rom(game, "MoveTypeIconPals", 2, types[2 + n] * 2)
+            else:
+                assert oam(game, 5 + n * 4)[0][0] == 0
+
+        # the held item: its icon over the level, its name at the bottom
+        item = game.read_raw("wTempMonItem")[0]
+        assert item
+        row_8 = tilemap_row(game, 8)
+        assert row_8[2:5] == bytes((TILE_ITEM, TILE_ITEM + 1, TILE_ITEM + 2))
+        assert tilemap_row(game, 13)[1] != SPACE
+
+        # leaving the page puts the level back
+        game.press("right", 2, 60)
+        assert tilemap_row(game, 8)[2] != TILE_ITEM
+
+
+def test_move_info_shows_category_power_and_description(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        open_green(game)
+        ball = obj_pal(game, 7)
+        game.press("a", 2, 90)
+        assert tab_title(game) == OAM_MOVE_TITLE
+        arrow = oam(game, 21, 4)
+        assert [s[2] for s in arrow] == [OAM_ARROW + i for i in range(4)]
+        assert [s[3] for s in arrow] == list(ARROW_PALS)
+        assert obj_pal(game, 7) == rom(game, "SummaryScreenObjPals", 8, 7 * 8)
+        first_y = arrow[0][0]
+
+        row = tilemap_row(game, 13)
+        assert row[1:3] == bytes((TILE_CATEGORY, TILE_CATEGORY + 1))
+        number(row[8:11])   # power (Tackle has one)
+        number(row[15:18])  # accuracy
+        # the description's second line moved from half-shown row 16 to 17
+        assert tilemap_row(game, 15)[1] != SPACE
+        assert tilemap_row(game, 16)[1:19] == bytes((SPACE,)) * 18
+        assert tilemap_row(game, 17)[1] != SPACE
+
+        game.press("down", 2, 60)
+        assert game.read("wSummaryScreenPage")[0] == 1
+        assert oam(game, 21)[0][0] == first_y + 20
+        game.press("up", 2, 60)
+        game.press("up", 2, 60)  # wraps to the last move
+        assert game.read("wSummaryScreenPage")[0] == move_count(game) - 1
+
+        game.press("b", 2, 90)
+        assert "SummaryScreenLoop" in game.hits
+        assert page(game) == GREEN
+        assert tab_title(game) == OAM_ITEM_TITLE
+        assert obj_pal(game, 7) == ball
+
+
+def test_move_info_swaps_party_mon_moves(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        open_green(game)
+        moves = game.read_raw("wPartyMon1Moves", 4)
+        pp = game.read_raw("wPartyMon1PP", 4)
+        row_0, row_2 = window_row(game, 0)[:12], window_row(game, 2)[:12]
+
+        game.press("a", 2, 90)  # move info
+        game.press("a", 2, 60)  # pick the first move
+        assert game.read("wSummaryMoveSwap")[0] == 0
+        game.press("down", 2, 60)
+        game.press("a", 2, 150)  # swap it with the second
+
+        swapped = bytes((moves[1], moves[0])) + moves[2:]
+        assert game.read_raw("wPartyMon1Moves", 4) == swapped
+        assert game.read_raw("wPartyMon1PP", 4) == bytes((pp[1], pp[0])) + pp[2:]
+        assert game.read_raw("wTempMonMoves", 4) == swapped
+        assert game.read("wSummaryMoveSwap")[0] == 0xFF
+        assert (window_row(game, 0)[:12], window_row(game, 2)[:12]) == (row_2, row_0)
+        assert tab_title(game) == OAM_MOVE_TITLE
+
+        game.press("b", 2, 90)
+        assert tab_title(game) == OAM_ITEM_TITLE

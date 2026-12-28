@@ -413,6 +413,11 @@ SummaryScreen_ApplyMonPals::
 	ldcoord_a 5, 9, wAttrmap
 	ld a, X_FLIP | SUMMARY_PAL_POKEMON
 	ldcoord_a 19, 0, wAttrmap
+	; the item icon over the level (green page)
+	hlcoord 2, 8, wAttrmap
+	lb bc, 3, 3
+	ld a, SUMMARY_PAL_ITEM
+	call FillBoxWithByte
 	call ApplyAttrmap
 	call ApplyPals
 	ld a, TRUE

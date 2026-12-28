@@ -1805,6 +1805,44 @@ SummaryScreen_GetTypeIcon::
 	ldh [rSVBK], a
 	ret
 
+SummaryScreen_GetMoveIcon::
+; b = move: c = its type icon (Hidden Power's as in battle), and its color
+; to the OBJ palette color at de (WRAM bank 5).
+	push de
+	call GetMoveIconIndices
+	pop de
+	jr SummaryScreen_GetTypeIcon.got_icon
+
+SummaryScreen_LoadCategoryIcon::
+; b = move: its category's icon to vTiles2 SUMMARY_TILE_CATEGORY, and its
+; colors to colors 1-2 of BG palette 0 (wBGPals1 and the hardware's).
+	call GetMoveIconIndices
+	push de
+	call GetCategoryIconGFX
+	ld hl, vTiles2 tile SUMMARY_TILE_CATEGORY
+	lb bc, BANK(MoveCategoryIconGFX), 2
+	call Request2bpp
+	pop de
+	ld a, e
+	add a
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, MoveCategoryIconPals
+	add hl, de
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld de, wBGPals1 + 1 colors
+	ld bc, 2 colors
+	call CopyBytes
+	pop af
+	ldh [rSVBK], a
+	ld hl, wBGPals1
+	lb bc, 0, LOW(rBGPI)
+	jmp MoveIcons_SendPalette
+
 MoveTypeIconIndices:
 ; JT type -> icon in gfx/battle/types.png
 	table_width 1, MoveTypeIconIndices

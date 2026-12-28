@@ -239,6 +239,24 @@ LoadItemIcon:
 	pop de
 	; fallthrough
 
+LoadSummaryItemIcon::
+; a = item: its icon to vTiles2 SUMMARY_TILE_ITEM, its colors to
+; wSummaryScreenPals palette SUMMARY_PAL_ITEM.
+	cp NUM_ITEMS + 1
+	jr c, .got_item
+	xor a ; NO_ITEM
+.got_item
+	push af
+	call GetItemIconGFX
+	ld de, vTiles2 tile SUMMARY_TILE_ITEM
+	call DecompressRequest2bpp
+	pop af
+	call GetItemIconColors
+	ld d, h
+	ld e, l
+	ld hl, wSummaryScreenPals palette SUMMARY_PAL_ITEM
+	jr LoadItemIconPalette.Copy
+
 LoadItemIconPalette:
 ; hl = icon colors 1 and 2 (in this bank), e = BG palette.
 ; Color 0 is white and color 3 black. Written to both palette buffers

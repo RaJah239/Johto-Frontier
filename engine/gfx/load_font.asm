@@ -216,6 +216,10 @@ SummaryScreen_LoadFont::
 	ld hl, vTiles2 tile SUMMARY_TILE_SHINY
 	lb bc, BANK(ShinyIconsGFX), 1
 	call Get2bppViaHDMA
+	ld de, StatsScreenPageTilesGFX + ($3e - $31) tiles ; "PP"
+	ld hl, vTiles2 tile SUMMARY_TILE_PP
+	lb bc, BANK(StatsScreenPageTilesGFX), 1
+	call Get2bppViaHDMA
 	ld a, 1
 	ldh [rVBK], a
 	ld de, MoveTypeIconGFX
