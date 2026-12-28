@@ -46,4 +46,8 @@ Tilesets::
 	tileset TilesetOmanyteWordRoom
 	tileset TilesetAerodactylWordRoom
 	tileset TilesetMountainSide
+	tileset TilesetSafariRoute
+	tileset TilesetSafari
+	tileset TilesetSafari2
+	tileset TilesetSafariForest
 	assert_table_length NUM_TILESETS + 1

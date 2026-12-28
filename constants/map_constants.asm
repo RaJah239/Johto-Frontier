@@ -394,4 +394,22 @@ ENDM
 	map_const BATTLE_PLAZA_GRAND_GAUNTLET_BATTLE_ROOM_50,   3,  3 ; 14
 	endgroup
 
-DEF NUM_MAP_GROUPS EQU const_value ; 17
+	newgroup SAFARI_ZONE
+	map_const ROUTE_14,                                    39, 19 ;  1
+	map_const ROUTE_15,                                    18, 10 ;  2
+	map_const CLIFF_EDGE_GATE,                             10, 11 ;  3
+	map_const CLIFF_CAVE,                                   7, 20 ;  4
+	map_const SAFARI_ZONE_GATE,                            12, 10 ;  5
+	map_const SAFARI_ZONE_GATE_POKECENTER_1F,               5,  4 ;  6
+	map_const SAFARI_ZONE_ENTRANCE,                         5,  5 ;  7
+	map_const SAFARI_ZONE_AREA_1,                          20, 16 ;  8
+	map_const SAFARI_ZONE_AREA_2,                          22, 19 ;  9
+	map_const SAFARI_ZONE_AREA_3,                          21, 17 ; 10
+	map_const SAFARI_ZONE_AREA_4,                          20, 24 ; 11
+	map_const SAFARI_REST_HOUSE_AREA_1,                     4,  4 ; 12
+	map_const SAFARI_REST_HOUSE_AREA_2,                     4,  4 ; 13
+	map_const SAFARI_REST_HOUSE_AREA_3,                     4,  4 ; 14
+	map_const SAFARI_REST_HOUSE_AREA_4,                     4,  4 ; 15
+	endgroup
+
+DEF NUM_MAP_GROUPS EQU const_value ; 18

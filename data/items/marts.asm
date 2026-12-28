@@ -15,6 +15,8 @@ Marts:
 	dw MartSevenBadges
 	dw MartEightBadges
 	dw MartBattlePlazaBP
+	dw MartSafariGate
+	dw MartSafariGateDrinks
 	assert_table_length NUM_MARTS
 
 MartCianwood:
@@ -217,4 +219,19 @@ MartBattlePlazaBP:
 	dbw SCOPE_LENS,   24
 	dbw QUICK_CLAW,   16
 	dbw BRIGHTPOWDER, 16
+	db -1 ; end
+
+MartSafariGate:
+	db 3 ; # items
+	db POKE_BALL
+	db GREAT_BALL
+	db ULTRA_BALL
+	db -1 ; end
+
+MartSafariGateDrinks:
+	db 4 ; # items
+	db FRESH_WATER
+	db SODA_POP
+	db LEMONADE
+	db MOOMOO_MILK
 	db -1 ; end

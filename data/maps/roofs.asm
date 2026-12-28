@@ -28,7 +28,8 @@ MapGroupRoofs:
 	db ROOF_OLIVINE   ; 14 (Cianwood)
 	db ROOF_NEW_BARK  ; 15 (New Bark)
 	db ROOF_NEW_BARK  ; 16 (Cherrygrove)
-	db ROOF_OLIVINE   ; 17 (Battle Plaza) 
+	db ROOF_OLIVINE   ; 17 (Battle Plaza)
+	db ROOF_OLIVINE   ; 18 (Safari Zone)
 	assert_table_length NUM_MAP_GROUPS + 1
 
 Roofs:

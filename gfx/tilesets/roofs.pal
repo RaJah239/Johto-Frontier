@@ -87,3 +87,8 @@
 	RGB 14,17,31, 07,11,15 ; morn/day
 	RGB 09,09,17, 05,07,13 ; nite
 	RGB 12,13,23, 06,08,11 ; eve
+
+; group 18 (Safari Zone)
+	RGB 15,10,31, 07,05,15 ; morn/day
+	RGB 06,05,17, 02,02,08 ; nite
+	RGB 13,08,23, 06,03,11 ; eve

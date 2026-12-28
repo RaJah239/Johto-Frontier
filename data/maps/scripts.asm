@@ -359,6 +359,24 @@ SECTION "Map Scripts 25", ROMX
 
 INCLUDE "maps/areas/SilverCave/asm/SilverCaveOutside.asm"
 
+SECTION "Safari Zone Map Scripts", ROMX
+
+INCLUDE "maps/routes/asm/Route14.asm"
+INCLUDE "maps/routes/asm/Route15.asm"
+INCLUDE "maps/areas/SafariZone/asm/CliffEdgeGate.asm"
+INCLUDE "maps/areas/SafariZone/asm/CliffCave.asm"
+INCLUDE "maps/areas/SafariZone/asm/SafariZoneGate.asm"
+INCLUDE "maps/areas/SafariZone/asm/SafariZoneGatePokecenter1F.asm"
+INCLUDE "maps/areas/SafariZone/asm/SafariZoneEntrance.asm"
+INCLUDE "maps/areas/SafariZone/asm/SafariZoneArea1.asm"
+INCLUDE "maps/areas/SafariZone/asm/SafariZoneArea2.asm"
+INCLUDE "maps/areas/SafariZone/asm/SafariZoneArea3.asm"
+INCLUDE "maps/areas/SafariZone/asm/SafariZoneArea4.asm"
+INCLUDE "maps/areas/SafariZone/asm/SafariRestHouseArea1.asm"
+INCLUDE "maps/areas/SafariZone/asm/SafariRestHouseArea2.asm"
+INCLUDE "maps/areas/SafariZone/asm/SafariRestHouseArea3.asm"
+INCLUDE "maps/areas/SafariZone/asm/SafariRestHouseArea4.asm"
+
 SECTION "Battle Plaza Map Scripts", ROMX
 INCLUDE "maps/areas/BattlePlaza/asm/BattlePlaza.asm"
 INCLUDE "maps/areas/BattlePlaza/asm/BattlePlazaRaJaHouse.asm"

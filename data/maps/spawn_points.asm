@@ -33,6 +33,7 @@ endc
 	spawn ROUTE_22,                   15, 58
 	spawn ROUTE_23,                    9,  6
 	spawn SILVER_CAVE_OUTSIDE,        25, 20
+	spawn SAFARI_ZONE_GATE,            5, 10
 	spawn N_A,                        -1, -1
 
 	assert_table_length NUM_SPAWNS + 1

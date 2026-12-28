@@ -37,6 +37,10 @@
 	const LANDMARK_WHIRL_ISLANDS     ; 21
 	const LANDMARK_ROUTE_13          ; 22
 	const LANDMARK_CIANWOOD_CITY     ; 23
+	const LANDMARK_ROUTE_14          ; 24
+	const LANDMARK_ROUTE_15          ; 25
+	const LANDMARK_CLIFF_CAVE        ; 26
+	const LANDMARK_SAFARI_ZONE       ; 27
 	const LANDMARK_MT_MORTAR         ; 24
 	const LANDMARK_ROUTE_16          ; 25
 	const LANDMARK_MAHOGANY_TOWN     ; 26

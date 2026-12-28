@@ -43,6 +43,10 @@ Landmarks:
 	landmark  20,  92, WhirlIslandsName
 	landmark  20, 100, Route13Name
 	landmark  12, 100, CianwoodCityName
+	landmark  12,  88, Route14Name
+	landmark  12,  76, Route15Name
+	landmark   4,  96, CliffCaveName
+	landmark  12,  68, SafariZoneName
 	landmark  76,  44, MtMortarName
 	landmark  84,  44, Route16Name
 	landmark 100,  44, MahoganyTownName
@@ -105,6 +109,10 @@ Route10Name:         db "Route 10@"
 Route11Name:         db "Route 11@"
 Route12Name:         db "Route 12@"
 Route13Name:         db "Route 13@"
+Route14Name:         db "Route 14@"
+Route15Name:         db "Route 15@"
+CliffCaveName:       db "Cliff Cave@"
+SafariZoneName:      db "Safari Zone@"
 Route16Name:         db "Route 16@"
 Route17Name:         db "Route 17@"
 Route18Name:         db "Route 18@"

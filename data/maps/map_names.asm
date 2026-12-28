@@ -17,6 +17,7 @@ MapGroupNum_Names::
 	dw New_Bark_Map_Names
 	dw Cherrygrove_Map_Names
 	dw Battle_Plaza_Names
+	dw Safari_Zone_Names
 	assert_table_length NUM_MAP_GROUPS
 
 GetMapGroupNum_Name::
@@ -753,3 +754,38 @@ Battle_Plaza_Name60: db "Battle Room 47@"
 Battle_Plaza_Name61: db "Battle Room 48@"
 Battle_Plaza_Name62: db "Battle Room 49@"
 Battle_Plaza_Name63: db "Battle Room 50@"
+
+Safari_Zone_Names: ; newgroup SAFARI_ZONE
+	table_width 2, Safari_Zone_Names
+	dw Safari_Zone_Name1  ; map_const ROUTE_14
+	dw Safari_Zone_Name2  ; map_const ROUTE_15
+	dw Safari_Zone_Name3  ; map_const CLIFF_EDGE_GATE
+	dw Safari_Zone_Name4  ; map_const CLIFF_CAVE
+	dw Safari_Zone_Name5  ; map_const SAFARI_ZONE_GATE
+	dw Safari_Zone_Name6  ; map_const SAFARI_ZONE_GATE_POKECENTER_1F
+	dw Safari_Zone_Name7  ; map_const SAFARI_ZONE_ENTRANCE
+	dw Safari_Zone_Name8  ; map_const SAFARI_ZONE_AREA_1
+	dw Safari_Zone_Name9  ; map_const SAFARI_ZONE_AREA_2
+	dw Safari_Zone_Name10 ; map_const SAFARI_ZONE_AREA_3
+	dw Safari_Zone_Name11 ; map_const SAFARI_ZONE_AREA_4
+	dw Safari_Zone_Name12 ; map_const SAFARI_REST_HOUSE_AREA_1
+	dw Safari_Zone_Name13 ; map_const SAFARI_REST_HOUSE_AREA_2
+	dw Safari_Zone_Name14 ; map_const SAFARI_REST_HOUSE_AREA_3
+	dw Safari_Zone_Name15 ; map_const SAFARI_REST_HOUSE_AREA_4
+	assert_table_length NUM_SAFARI_ZONE_MAPS
+
+Safari_Zone_Name1:  db "Route 14@"
+Safari_Zone_Name2:  db "Route 15@"
+Safari_Zone_Name3:  db "Cliff Edge Gate@"
+Safari_Zone_Name4:  db "Cliff Cave@"
+Safari_Zone_Name5:  db "Safari Zone Gate@"
+Safari_Zone_Name6:  db "Safari Center@"
+Safari_Zone_Name7:  db "Safari Entrance@"
+Safari_Zone_Name8:  db "Safari Plains@"
+Safari_Zone_Name9:  db "Safari Desert@"
+Safari_Zone_Name10: db "Safari Marsh@"
+Safari_Zone_Name11: db "Safari Peaks@"
+Safari_Zone_Name12: db "Rest House@"
+Safari_Zone_Name13: db "Rest House@"
+Safari_Zone_Name14: db "Rest House@"
+Safari_Zone_Name15: db "Rest House@"

@@ -214,6 +214,7 @@ GoldenrodPokecenter1F_Blocks:
 SilverCavePokecenter1F_Blocks:
 CianwoodPokecenter1F_Blocks:
 CherrygrovePokecenter1F_Blocks:
+SafariZoneGatePokecenter1F_Blocks:
 	INCBIN "maps/shared/ablk/Pokecenter1F.ablk"
 
 EarlsPokemonAcademy_Blocks:
@@ -692,3 +693,41 @@ GoldenrodDeptStoreRoof_Blocks:
 	INCBIN "maps/cities/GoldenrodCity/ablk/GoldenrodDeptStoreRoof.ablk"
 
 ENDSECTION
+
+SECTION "Map Blocks Safari Zone", ROMX
+
+Route14_Blocks:
+	INCBIN "maps/routes/ablk/Route14.ablk"
+
+Route15_Blocks:
+	INCBIN "maps/routes/ablk/Route15.ablk"
+
+CliffEdgeGate_Blocks:
+	INCBIN "maps/areas/SafariZone/ablk/CliffEdgeGate.ablk"
+
+CliffCave_Blocks:
+	INCBIN "maps/areas/SafariZone/ablk/CliffCave.ablk"
+
+SafariZoneGate_Blocks:
+	INCBIN "maps/areas/SafariZone/ablk/SafariZoneGate.ablk"
+
+SafariZoneEntrance_Blocks:
+	INCBIN "maps/areas/SafariZone/ablk/SafariZoneEntrance.ablk"
+
+SafariZoneArea1_Blocks:
+	INCBIN "maps/areas/SafariZone/ablk/SafariZoneArea1.ablk"
+
+SafariZoneArea2_Blocks:
+	INCBIN "maps/areas/SafariZone/ablk/SafariZoneArea2.ablk"
+
+SafariZoneArea3_Blocks:
+	INCBIN "maps/areas/SafariZone/ablk/SafariZoneArea3.ablk"
+
+SafariZoneArea4_Blocks:
+	INCBIN "maps/areas/SafariZone/ablk/SafariZoneArea4.ablk"
+
+SafariRestHouseArea1_Blocks:
+SafariRestHouseArea2_Blocks:
+SafariRestHouseArea3_Blocks:
+SafariRestHouseArea4_Blocks:
+	INCBIN "maps/areas/SafariZone/ablk/SafariRestHouse.ablk"

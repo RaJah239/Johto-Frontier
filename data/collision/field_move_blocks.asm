@@ -6,6 +6,19 @@ CutTreeBlockPointers:
 	dbw TILESET_KANTO,        .kanto
 	dbw TILESET_PARK,         .park
 	dbw TILESET_FOREST,       .forest
+	dbw TILESET_SAFARI_ROUTE, .safari_route
+	dbw TILESET_SAFARI,       .safari
+	db -1 ; end
+
+.safari_route:
+; facing block, replacement block, animation
+	db $02, $01, 1 ; grass
+	db $1a, $11, 0 ; tree
+	db -1 ; end
+
+.safari:
+; facing block, replacement block, animation
+	db $01, $02, 1 ; grass
 	db -1 ; end
 
 .johto:

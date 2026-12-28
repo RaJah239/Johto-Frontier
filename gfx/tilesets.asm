@@ -229,6 +229,29 @@ INCLUDE "data/tilesets/kanto_collision.asm"
 
 SECTION "Tileset Data 12", ROMX
 
+TilesetSafariRouteGFX::
+INCBIN "gfx/tilesets/safari_route.2bpp.lz"
+
+TilesetSafariRouteColl::
+INCLUDE "data/tilesets/safari_route_collision.asm"
+
+TilesetSafariGFX::
+TilesetSafari2GFX::
+INCBIN "gfx/tilesets/safari.2bpp.lz"
+
+TilesetSafariColl::
+INCLUDE "data/tilesets/safari_collision.asm"
+
+TilesetSafari2Coll::
+INCLUDE "data/tilesets/safari_2_collision.asm"
+
+TilesetSafariForestGFX::
+INCBIN "gfx/tilesets/safari_forest.2bpp.lz"
+
+TilesetSafariForestColl::
+INCLUDE "data/tilesets/safari_forest_collision.asm"
+
+
 SECTION "Tileset Tables 1", ROMX
 
 ; The metatile and attribute tables, uncompressed and each prefixed with its
@@ -592,3 +615,46 @@ TilesetMountainSideAttr::
 	dw TilesetMountainSideAttrEnd - TilesetMountainSideAttr - 2
 INCBIN "data/tilesets/mountainside_attributes.bin"
 TilesetMountainSideAttrEnd::
+
+
+SECTION "Tileset Tables 6", ROMX
+
+TilesetSafariRouteMeta::
+	dw TilesetSafariRouteMetaEnd - TilesetSafariRouteMeta - 2
+INCBIN "data/tilesets/safari_route_metatiles.bin"
+TilesetSafariRouteMetaEnd::
+
+TilesetSafariRouteAttr::
+	dw TilesetSafariRouteAttrEnd - TilesetSafariRouteAttr - 2
+INCBIN "data/tilesets/safari_route_attributes.bin"
+TilesetSafariRouteAttrEnd::
+
+TilesetSafariMeta::
+	dw TilesetSafariMetaEnd - TilesetSafariMeta - 2
+INCBIN "data/tilesets/safari_metatiles.bin"
+TilesetSafariMetaEnd::
+
+TilesetSafariAttr::
+	dw TilesetSafariAttrEnd - TilesetSafariAttr - 2
+INCBIN "data/tilesets/safari_attributes.bin"
+TilesetSafariAttrEnd::
+
+TilesetSafari2Meta::
+	dw TilesetSafari2MetaEnd - TilesetSafari2Meta - 2
+INCBIN "data/tilesets/safari_2_metatiles.bin"
+TilesetSafari2MetaEnd::
+
+TilesetSafari2Attr::
+	dw TilesetSafari2AttrEnd - TilesetSafari2Attr - 2
+INCBIN "data/tilesets/safari_2_attributes.bin"
+TilesetSafari2AttrEnd::
+
+TilesetSafariForestMeta::
+	dw TilesetSafariForestMetaEnd - TilesetSafariForestMeta - 2
+INCBIN "data/tilesets/safari_forest_metatiles.bin"
+TilesetSafariForestMetaEnd::
+
+TilesetSafariForestAttr::
+	dw TilesetSafariForestAttrEnd - TilesetSafariForestAttr - 2
+INCBIN "data/tilesets/safari_forest_attributes.bin"
+TilesetSafariForestAttrEnd::

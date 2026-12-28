@@ -1103,19 +1103,8 @@ LoadTilesetGFX::
 	pop af
 	ldh [rSVBK], a
 
-; These tilesets support dynamic per-mapgroup roof tiles.
-	ld a, [wMapTileset]
-	cp TILESET_JOHTO
-	jr z, .load_roof
-	cp TILESET_JOHTO_MODERN
-	jr z, .load_roof
-	cp TILESET_BATTLE_TOWER_OUTSIDE
-	jr nz, .skip_roof
-
-.load_roof
 	farcall LoadMapGroupRoof
 
-.skip_roof
 	xor a
 	ldh [hTileAnimFrame], a
 	ret

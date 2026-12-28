@@ -501,3 +501,26 @@ ENDM
 	map_attributes BattlePlazaGrandGauntletBattleRoom48, BATTLE_PLAZA_GRAND_GAUNTLET_BATTLE_ROOM_48, $00, 0
 	map_attributes BattlePlazaGrandGauntletBattleRoom49, BATTLE_PLAZA_GRAND_GAUNTLET_BATTLE_ROOM_49, $00, 0
 	map_attributes BattlePlazaGrandGauntletBattleRoom50, BATTLE_PLAZA_GRAND_GAUNTLET_BATTLE_ROOM_50, $00, 0
+
+	map_attributes Route14, ROUTE_14, $0e, NORTH
+	connection north, Route15, ROUTE_15, 0
+
+	map_attributes Route15, ROUTE_15, $0e, NORTH | SOUTH
+	connection north, SafariZoneGate, SAFARI_ZONE_GATE, 0
+	connection south, Route14, ROUTE_14, 0
+
+	map_attributes SafariZoneGate, SAFARI_ZONE_GATE, $04, SOUTH
+	connection south, Route15, ROUTE_15, 0
+
+	map_attributes CliffEdgeGate, CLIFF_EDGE_GATE, $08, 0
+	map_attributes CliffCave, CLIFF_CAVE, $08, 0
+	map_attributes SafariZoneGatePokecenter1F, SAFARI_ZONE_GATE_POKECENTER_1F, $00, 0
+	map_attributes SafariZoneEntrance, SAFARI_ZONE_ENTRANCE, $00, 0
+	map_attributes SafariZoneArea1, SAFARI_ZONE_AREA_1, $03, 0
+	map_attributes SafariZoneArea2, SAFARI_ZONE_AREA_2, $03, 0
+	map_attributes SafariZoneArea3, SAFARI_ZONE_AREA_3, $02, 0
+	map_attributes SafariZoneArea4, SAFARI_ZONE_AREA_4, $03, 0
+	map_attributes SafariRestHouseArea1, SAFARI_REST_HOUSE_AREA_1, $00, 0
+	map_attributes SafariRestHouseArea2, SAFARI_REST_HOUSE_AREA_2, $00, 0
+	map_attributes SafariRestHouseArea3, SAFARI_REST_HOUSE_AREA_3, $00, 0
+	map_attributes SafariRestHouseArea4, SAFARI_REST_HOUSE_AREA_4, $00, 0

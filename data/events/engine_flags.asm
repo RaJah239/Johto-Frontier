@@ -92,6 +92,7 @@ EngineFlags:
 	engine_flag wVisitedSpawns, SPAWN_LAKE_OF_RAGE
 	engine_flag wVisitedSpawns, SPAWN_BLACKTHORN
 	engine_flag wVisitedSpawns, SPAWN_MT_SILVER
+	engine_flag wVisitedSpawns, SPAWN_SAFARI_ZONE_GATE
 	engine_flag wVisitedSpawns, NUM_SPAWNS ; unused
 
 	engine_flag wStatusFlags2, STATUSFLAGS2_UNUSED_3_F

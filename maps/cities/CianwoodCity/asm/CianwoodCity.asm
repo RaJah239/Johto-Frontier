@@ -9,6 +9,7 @@ CianwoodCity_MapEvents:
 	warp_event  5, 17, POKE_SEERS_HOUSE, 1
 	warp_event 15, 51, CIANWOOD_PORT_PASSAGE, 1
 	warp_event 16, 51, CIANWOOD_PORT_PASSAGE, 2
+	warp_event  4, 25, CLIFF_EDGE_GATE, 1
 
 	def_coord_events
 	coord_event 11, 16, SCENE_CIANWOODCITY_SUICUNE_AND_EUSINE, CianwoodCitySuicuneAndEusine
@@ -27,7 +28,7 @@ CianwoodCity_MapEvents:
 	def_object_events
 	rocksmash_event  8, 16
 	rocksmash_event  9, 17
-	rocksmash_event  4, 25
+	rocksmash_event  6, 24
 	rocksmash_event  5, 29
 	rocksmash_event 10, 27
 	rocksmash_event  4, 19

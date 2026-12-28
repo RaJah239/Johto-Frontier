@@ -35,6 +35,10 @@
 	const TILESET_OMANYTE_WORD_ROOM    ; 21
 	const TILESET_AERODACTYL_WORD_ROOM ; 22
 	const TILESET_MOUNTAINSIDE         ; 23
+	const TILESET_SAFARI_ROUTE         ; 24
+	const TILESET_SAFARI               ; 25
+	const TILESET_SAFARI_2             ; 26
+	const TILESET_SAFARI_FOREST        ; 27
 DEF NUM_TILESETS EQU const_value - 1
 
 ; wTileset struct size
