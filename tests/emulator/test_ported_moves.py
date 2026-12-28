@@ -164,6 +164,25 @@ def test_gyro_ball_hits(town_state):
         take_turn(game)
         assert hp(game, "wEnemyMonHP") < foe
 
+def test_dive_hides_underwater_then_hits(town_state):
+    with Game() as game:
+        begin(game, town_state, moves=("DIVE",))
+        game.write("wPlayerAccLevel", bytes((13,)))  # it can't miss
+        foe = hp(game, "wEnemyMonHP")
+        seen = set()
+
+        def watch():
+            seen.add((game.read("wPlayerSubStatus3")[0] & 1 << 5, game.read("wPlayerSubStatus2")[0] & 1 << 1))
+            return "BattleMenu" in game.hits
+
+        game.hits.discard("BattleMenu")
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
+        game.press("a", MENU_PRESS_FRAMES, 30)  # Dive: its second turn needs no menu
+        game.until(watch, limit=8000, button="a")
+        assert (1 << 5, 1 << 1) in seen  # SUBSTATUS_UNDERGROUND and SUBSTATUS_UNDERWATER
+        assert hp(game, "wEnemyMonHP") < foe
+        assert not game.read("wPlayerSubStatus3")[0] & 1 << 5
+
 def test_foul_play_hits(town_state):
     with Game() as game:
         begin(game, town_state, moves=("FOUL_PLAY",))

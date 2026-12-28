@@ -70,6 +70,7 @@ MoveTable: ; every move, alphabetically by name
 	dw DISABLE       ; Disable
 	dw DISARM_VOICE  ; Disarm Voice
 	dw DISCHARGE     ; Discharge
+	dw DIVE          ; Dive
 	dw DIVE_BOMB     ; Dive Bomb
 	dw DIZZY_PUNCH   ; Dizzy Punch
 	dw DOUBLE_EDGE   ; Double-Edge
@@ -424,6 +425,8 @@ DisplayUsedMoveText:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	cpmove DIG
+	jr z, .first_phase
+	cpmove DIVE
 	jr z, .first_phase
 	cpmove EXPLOSION
 	jr z, .first_phase

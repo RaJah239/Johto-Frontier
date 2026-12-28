@@ -376,12 +376,9 @@ CantMove:
 
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cpmove FLY
-	jr z, .fly_dig
-	cpmove DIG
+	call IsFlyDigOrDive
 	ret nz
 
-.fly_dig
 	res SUBSTATUS_UNDERGROUND, [hl]
 	res SUBSTATUS_FLYING, [hl]
 	jmp AppearUserRaiseSub
@@ -1519,11 +1516,8 @@ BattleCommand_MoveAnimNoSub:
 
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cpmove FLY
-	jr z, .clear_sprite
-	cpmove DIG
+	call IsFlyDigOrDive
 	ret nz
-.clear_sprite
 	jmp AppearUserLowerSub
 
 .hidden_power
@@ -1606,9 +1600,7 @@ BattleCommand_FailureText:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVarAddr
 
-	cpmove FLY
-	jr z, .fly_dig
-	cpmove DIG
+	call IsFlyDigOrDive
 	jr z, .fly_dig
 
 ; Move effect:
@@ -5853,9 +5845,7 @@ BattleCommand_Charge:
 	call LoadMoveAnim
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	cpmove FLY
-	jr z, .flying
-	cpmove DIG
+	call IsFlyDigOrDive
 	jr z, .flying
 	call BattleCommand_RaiseSub
 	jr .not_flying
@@ -5870,9 +5860,20 @@ BattleCommand_Charge:
 	ld b, a
 	cpmove FLY
 	jr z, .set_flying
+	cpmove DIVE
+	jr z, .set_underwater
 	cpmove DIG
 	jr nz, .dont_set_digging
 	set SUBSTATUS_UNDERGROUND, [hl]
+	assert wPlayerSubStatus2 == wPlayerSubStatus3 - 1 && wEnemySubStatus2 == wEnemySubStatus3 - 1
+	dec hl
+	res SUBSTATUS_UNDERWATER, [hl]
+	jr .dont_set_digging
+
+.set_underwater
+	set SUBSTATUS_UNDERGROUND, [hl] ; (an underwater mon is out of reach as a digger is)
+	dec hl
+	set SUBSTATUS_UNDERWATER, [hl]
 	jr .dont_set_digging
 
 .set_flying
@@ -5907,6 +5908,10 @@ BattleCommand_Charge:
 	ld hl, .BattleFlewText
 	ret z
 
+	cpmove DIVE
+	ld hl, .BattleDoveText
+	ret z
+
 	cpmove DIG
 	ld hl, .BattleDugText
 	ret
@@ -5922,6 +5927,19 @@ BattleCommand_Charge:
 .BattleDugText:
 	text_far _BattleDugText
 	text_end
+
+.BattleDoveText:
+	text_far _BattleDoveText
+	text_end
+
+IsFlyDigOrDive:
+; z if move a leaves the field on its first turn. Preserves all registers but f.
+	cpmove FLY
+	ret z
+	cpmove DIG
+	ret z
+	cpmove DIVE
+	ret
 
 BattleCommand_TrapTarget:
 	ld a, [wAttackMissed]
@@ -6321,10 +6339,13 @@ BattleCommand_DoubleFlyingDamage:
 	jr DoubleDamage
 
 BattleCommand_DoubleUndergroundDamage:
+; (Earthquake and Magnitude against a digger; Surf and Whirlpool against a diver)
 	ld a, BATTLE_VARS_SUBSTATUS3_OPP
 	call GetBattleVar
 	bit SUBSTATUS_UNDERGROUND, a
 	ret z
+	farcall FlyDigMovesMiss
+	ret nz
 	; fallthrough
 
 DoubleDamage:

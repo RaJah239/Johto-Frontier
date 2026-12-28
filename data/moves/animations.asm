@@ -7502,3 +7502,63 @@ BattleAnim_GyroBall:
 	anim_loop 5, .loop
 	anim_wait 62
 	anim_ret
+
+BattleAnim_Dive:
+	anim_setobjpal PAL_BATTLE_OB_BLUE, PAL_BTLCUSTOM_WATER
+	anim_3gfx BATTLE_ANIM_GFX_HIT, BATTLE_ANIM_GFX_BUBBLE, BATTLE_ANIM_GFX_MISC_2
+	anim_if_param_equal $0, .hit
+	anim_if_param_equal $2, .fail
+	anim_call BattleAnim_TargetObj_2Row
+	anim_bgeffect BATTLE_BG_EFFECT_BOUNCE_DOWN, $0, BG_EFFECT_USER, $0
+	anim_sound 0, 0, SFX_WATER_GUN
+	anim_wait 16
+	anim_bgeffect BATTLE_BG_EFFECT_HIDE_MON, $0, BG_EFFECT_USER, $0
+	anim_wait 8
+	anim_incbgeffect BATTLE_BG_EFFECT_BOUNCE_DOWN
+	anim_call .divedroplets
+	anim_call BattleAnim_ShowMon_0
+	anim_wait 40
+	anim_ret
+.hit
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_WATER
+	anim_setobjpal PAL_BATTLE_OB_BLUE, PAL_BTLCUSTOM_BUBBLE
+	anim_call .attack
+	anim_wait 8
+.fail
+	anim_setobjpal PAL_BATTLE_OB_BLUE, PAL_BTLCUSTOM_WATER
+	anim_bgeffect BATTLE_BG_EFFECT_ENTER_MON, $0, BG_EFFECT_USER, $0
+	anim_wait 8
+	anim_call .divedroplets
+	anim_wait 16
+	anim_ret
+
+.divedroplets:
+	anim_obj BATTLE_ANIM_OBJ_DROPLET_L, 44, 92, $24
+	anim_obj BATTLE_ANIM_OBJ_DROPLET_R, 64, 92, $3b
+	anim_ret
+
+.attack
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $14, $2, $0
+	anim_sound 0, 1, SFX_BUBBLEBEAM
+	anim_wait 8
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 134, 64, $0
+	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 138, 64, $d0
+	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 130, 64, $10
+	anim_wait 3
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 134, 56, $0
+	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 138, 56, $d0
+	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 130, 56, $10
+	anim_wait 3
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 134, 48, $0
+	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 138, 48, $d0
+	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 130, 48, $10
+	anim_wait 3
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 134, 40, $0
+	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 138, 40, $d0
+	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 130, 40, $10
+	anim_wait 3
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 134, 32, $0
+	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 138, 32, $d0
+	anim_obj BATTLE_ANIM_OBJ_BUBBLE_SPLASH, 130, 32, $10
+	anim_wait 8
+	anim_ret

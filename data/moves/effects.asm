@@ -10,6 +10,7 @@ NormalHit:
 	damagecalc
 	stab
 	damagevariation
+	doubleundergrounddamage ; (Surf against a diver)
 	checkhit
 	moveanim
 	failuretext
@@ -1011,6 +1012,7 @@ TrapTarget:
 	damagecalc
 	stab
 	damagevariation
+	doubleundergrounddamage ; (Whirlpool against a diver)
 	clearmissdamage
 	moveanim
 	failuretext

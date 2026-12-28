@@ -394,13 +394,20 @@ def test_ai_counts_magnitude_at_its_average_power(battle, side):
     assert quake * 60 // 100 < magnitude < quake * 75 // 100
 
 
-@pytest.mark.parametrize("move, hits", [("EARTHQUAKE", True), ("MAGNITUDE", True), ("SURF", False)])
-def test_quakes_reach_a_digger(battle, move, hits):
+@pytest.mark.parametrize("move, diver, hits", [
+    ("EARTHQUAKE", False, True), ("MAGNITUDE", False, True), ("SURF", False, False),
+    ("SURF", True, True), ("WHIRLPOOL", True, True), ("EARTHQUAKE", True, False), ("MAGNITUDE", True, False)])
+def test_quakes_reach_a_digger(battle, move, diver, hits):
+    # (and Surf and Whirlpool a diver: Dive sets SUBSTATUS_UNDERWATER as well as SUBSTATUS_UNDERGROUND)
     call_rom_routine(battle, "AIGetPlayerMove", a=battle.move_id(move_id(move)))
     battle.write("hBattleTurn", b"\0")
     battle.write("wEnemySubStatus3", [1 << const_value(BATTLE, "SUBSTATUS_UNDERGROUND")])
+    battle.write("wEnemySubStatus2", [diver << const_value(BATTLE, "SUBSTATUS_UNDERWATER")])
     call_rom_routine(battle, "FlyDigMovesMiss")
     assert bool(battle.gb.register_file.F & 0x80) == hits
+    battle.write("wCurDamage", b"\0\x10")
+    call_rom_routine(battle, "BattleCommand_DoubleUndergroundDamage")
+    assert battle.read("wCurDamage", 2) == (b"\0\x20" if hits else b"\0\x10")
 
 @pytest.mark.parametrize("side", [PLAYER, ENEMY])
 def test_grass_knot_hits_heavier_targets_harder(battle, side):

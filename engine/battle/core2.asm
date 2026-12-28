@@ -271,7 +271,7 @@ BlizzardSnow:
 	ret
 
 FlyDigMovesMiss:
-; Check for moves that can hit underground/flying opponents.
+; Check for moves that can hit underground/underwater/flying opponents.
 ; Return z if the current move can hit the opponent.
 	ld a, BATTLE_VARS_SUBSTATUS3_OPP
 	call GetBattleVar
@@ -292,11 +292,22 @@ FlyDigMovesMiss:
 	ret
 
 .DigMoves:
+	ld a, BATTLE_VARS_SUBSTATUS2_OPP
+	call GetBattleVar
+	bit SUBSTATUS_UNDERWATER, a
 	ld a, BATTLE_VARS_MOVE_ANIM
+	jr nz, .DiveMoves
 	call GetBattleVar
 	cpmove EARTHQUAKE
 	ret z
 	cpmove MAGNITUDE
+	ret
+
+.DiveMoves:
+	call GetBattleVar
+	cpmove SURF
+	ret z
+	cpmove WHIRLPOOL
 	ret
 
 HurricaneRain:

@@ -605,6 +605,8 @@ MoveDetailsMenu_PreviewMove:
 	jr z, .first_phase
 	cpmove SOLARBEAM
 	jr z, .first_phase
+	cpmove DIVE
+	jr z, .first_phase
 	cpmove DIG
 	jr nz, .hit
 .first_phase

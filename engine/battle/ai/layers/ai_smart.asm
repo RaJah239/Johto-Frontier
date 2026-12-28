@@ -2499,7 +2499,7 @@ endr
 	ret
 
 AI_Smart_Fly:
-; Fly, Dig
+; Fly, Dig, Dive
 
 ; discourage if player knows protect
 	ld b, EFFECT_PROTECT

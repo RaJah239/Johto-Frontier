@@ -60,6 +60,7 @@ MoveDescriptions::
 	dw DisableDescription
 	dw DisarmVoiceDescription
 	dw DischargeDescription
+	dw DiveDescription
 	dw DiveBombDescription
 	dw DizzyPunchDescription
 	dw DoubleEdgeDescription
@@ -1204,3 +1205,7 @@ PayDayDescription:
 GyroBallDescription:
 	db   "Stronger if slower"
 	line "than the foe.@"
+
+DiveDescription:
+	db   "Turn 1: Dive."
+	line "Turn 2: Attack."
