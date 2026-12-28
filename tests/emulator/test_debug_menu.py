@@ -189,7 +189,7 @@ def test_give_mon_with_chosen_level_item_and_moves():
         step(game, "right", 3)                 # species 1 -> 4
         step(game, "right", select=True)       # +10 -> 14
         step(game, "down")
-        step(game, "left")                     # level 50 -> 49
+        step(game, "left")                     # level 100 (MAX_LEVEL) -> 99
         step(game, "down")
         step(game, "right")                    # held item 1
         step(game, "down")
@@ -197,7 +197,7 @@ def test_give_mon_with_chosen_level_item_and_moves():
         step(game, "down")
         step(game, "left")                     # move 2: wraps to the last move
         assert game.read("wDebugGiveSpecies", 2) == b"\x00\x0e"  # big-endian index
-        assert game.read("wDebugGiveLevel")[0] == 49
+        assert game.read("wDebugGiveLevel")[0] == 99
         assert game.read("wDebugGiveItem")[0] == 1
         moves = give_moves(game)
         assert moves == [2, NUM_ATTACKS, 0, 0]
@@ -212,7 +212,7 @@ def test_give_mon_with_chosen_level_item_and_moves():
         game.press("a", 2, 60)  # give
         assert game.read("wPartyCount")[0] == 1
         assert game.read("wPartySpecies", 2) == bytes((14, 0xFF))
-        assert party_mon(game, 0, "Level")[0] == 49
+        assert party_mon(game, 0, "Level")[0] == 99
         assert party_mon(game, 0, "Item")[0] == 1
         assert party_mon(game, 0, "Moves", 4) == moves
         assert party_mon(game, 0, "PP", 4) == bytes((move_pp(game, moves[0]),
@@ -225,7 +225,7 @@ def test_give_mon_without_moves_keeps_its_learnset_and_b_gives_nothing():
     with Game(DEBUG_ROM) as game:
         new_debug_game(game)
         open_editor(game, 0)
-        game.press("a", 2, 60)  # species 1, level 50, no moves picked
+        game.press("a", 2, 60)  # species 1, level 100, no moves picked
         assert game.read("wPartyCount")[0] == 1
         assert party_mon(game, 0, "Moves")[0] != 0
         assert party_mon(game, 0, "PP")[0] == move_pp(game, party_mon(game, 0, "Moves")[0])
@@ -673,7 +673,7 @@ def test_b_stops_the_animation_sweep():
     with Game(DEBUG_ROM) as game:
         new_debug_game(game)
         open_editor(game, 0)
-        game.press("a", 2, 60)  # a level 50 mon to battle with
+        game.press("a", 2, 60)  # a level 100 mon to battle with
         game.press("a", 2, 60)  # back to #mon & Item
         game.press("b", 2, 60)  # back to the Debug menu
         for _ in range(MENU_VIEW_ANIMATIONS):
