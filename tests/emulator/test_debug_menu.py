@@ -578,6 +578,9 @@ def test_debug_basics_gives_the_old_debug_radio_kit():
         assert game.read("wStatusFlags")[0] & bits(STATUSFLAGS_POKEDEX_F)
         assert game.read("wPokegearFlags")[0] & 0x9F == bits(
             MAP_CARD, RADIO_CARD, PHONE_CARD, PAGER_CARD, START_MENU_WARP, OBTAINED)
+        # every fly point (wVisitedSpawns bits 2-21: Route 22 to the Safari Zone Gate)
+        visited = int.from_bytes(game.read_raw("wVisitedSpawns", 3), "little")
+        assert [bit for bit in range(2, 22) if not visited >> bit & 1] == []
 
 
 @needs_debug_rom

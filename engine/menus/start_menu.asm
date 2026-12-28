@@ -1465,6 +1465,7 @@ Fast_Travel_Warp_Locations:
 	map_id OLIVINE_CITY
 	map_id POWER_PLANT_OUTSIDE
 	map_id CIANWOOD_CITY
+	map_id SAFARI_ZONE_GATE
 	map_id MT_MORTAR_SQUARE
 	map_id MAHOGANY_TOWN
 	map_id LAKE_OF_RAGE
@@ -1490,6 +1491,7 @@ Fast_Travel_Warp_Strings:
 	dba Olivine_Map_Name13
 	dba Cianwood_Map_Name12
 	dba Cianwood_Map_Name3
+	dba Safari_Zone_Name5
 	dba Fast_Ship_Map_Name3
 	dba Mahogany_Map_Name7
 	dba Lake_of_Rage_Map_Name6

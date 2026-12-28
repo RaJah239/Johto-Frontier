@@ -249,6 +249,21 @@ def town():
         yield game, game.save_state()
 
 
+def test_warp_menu_lists_the_safari_zone_gate_after_cianwood(town):
+    game, _ = town
+    mem = game.gb.memory
+    bank, places = game.symbol("Fast_Travel_Warp_Locations")
+    names_bank, names = game.symbol("Fast_Travel_Warp_Strings")
+    count = (names - places) // 2  # the names table follows the maps
+    maps = [tuple(mem[bank, places + 2 * i:places + 2 * i + 2]) for i in range(count)]
+    index = maps.index(tuple(CONSTS["CIANWOOD_CITY"][:2])) + 1
+    assert maps[index] == tuple(CONSTS["SAFARI_ZONE_GATE"][:2])
+    entry = mem[names_bank, names + 3 * index:names + 3 * index + 3]
+    assert (entry[0], entry[1] | entry[2] << 8) == game.symbol("Safari_Zone_Name5")
+    # warp 1, where the menu lands, is the Safari Zone entrance's door
+    assert warps("SAFARI_ZONE_GATE")[0][2] == "SAFARI_ZONE_ENTRANCE"
+
+
 def visit(game, map_name, x, y):
     group, number = CONSTS[map_name][:2]
     queue_warp(game, group, number, x, y)
