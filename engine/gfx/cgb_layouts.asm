@@ -360,10 +360,10 @@ _CGB_PokegearPals:
 	ret
 
 SummaryScreen_ApplyMonPals::
-; The summary screen's mon palette, gender marker colors and attrmap
-; (Polished Crystal's SummaryScreen_ApplyHPPals). The pages' own palettes
-; are wSummaryScreenPals, sent in H-Blank by SummaryScreen_SwitchPage.
-	ld de, wBGPals1 palette SUMMARY_PAL_POKEMON
+; The summary screen's mon palette and gender marker colors (Polished
+; Crystal's SummaryScreen_ApplyHPPals), in wSummaryScreenPals with the pages'
+; own: SummaryScreen_SwitchPage sends them in H-Blank.
+	ld de, wSummaryScreenPals palette SUMMARY_PAL_POKEMON
 	ld a, [wCurPartySpecies]
 	ld bc, wTempMonDVs
 	call GetPlayerOrMonPalettePointer
@@ -373,8 +373,11 @@ SummaryScreen_ApplyMonPals::
 	call LoadPalette_White_Col1_Col2_Black
 	farcall GetGender
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_GENDER_MARKER color 1
-	call nc, SummaryScreen_GenderColor
+	ret c ; genderless
+	jr SummaryScreen_GenderColor ; (z: female)
 
+SummaryScreen_InitAttrmap::
+; The same for every mon: sent once, as the screen opens.
 	call WipeAttrmap
 	hlcoord 0, 0, wAttrmap
 	lb bc, 12, 8
@@ -418,11 +421,7 @@ SummaryScreen_ApplyMonPals::
 	lb bc, 3, 3
 	ld a, SUMMARY_PAL_ITEM
 	call FillBoxWithByte
-	call ApplyAttrmap
-	call ApplyPals
-	ld a, TRUE
-	ldh [hCGBPalUpdate], a
-	ret
+	jmp ApplyAttrmap
 
 SummaryScreen_GenderColor:
 ; Color de = the female colour (red) if z, else the male colour (blue).

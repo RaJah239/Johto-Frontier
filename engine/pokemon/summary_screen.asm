@@ -79,8 +79,8 @@ SummaryScreenInit::
 	ld a, HIGH(vBGMap0)
 	ldh [hBGMapAddress + 1], a
 
-	; keep the frame unseen until the first page's palettes are set: the
-	; mon's palette goes out with the others (SummaryScreen_ApplyMonPals)
+	; keep the frame unseen until the first page's palettes are set (the
+	; mon's goes out with them)
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBGPals1)
@@ -131,20 +131,20 @@ SummaryScreenInit::
 	res LCD_STAT, [hl]
 	ld a, LY_VBLANK + 11 ; never
 	ldh [rLYC], a
+	farcall SummaryScreen_InitAttrmap
 	call SummaryScreen_InitMon
 	call DelayFrame
 	call SummaryScreen_LoadPage
 	call SummaryScreenLoop
 
+	call SummaryScreen_Blank
 	farcall StatsScreen_StopIdleAnim
-	ld hl, rIE
-	res LCD_STAT, [hl]
 	call SummaryScreen_RestoreRAM ; overwrites the LCD code: after LCD_STAT is off
 	call ClearSprites
 	call ClearBGPalettes
 	call ClearTilemap
 	xor a
-	ldh [rVBK], a ; SummaryScreen_SwitchPage leaves it 1
+	ldh [rVBK], a
 
 	pop bc
 	ld a, c
@@ -302,7 +302,7 @@ SummaryScreenLoop:
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
 .load_mon
-	jmp SummaryScreen_SwitchMon
+	jr SummaryScreen_SwitchMon
 
 .a_button
 	ld a, c
@@ -360,33 +360,28 @@ SummaryScreen_DoAnim:
 SummaryScreen_SwitchMon:
 ; The page's layout (its H-Blank steps) stays meanwhile, its panels blank:
 ; turning the steps off showed the frame's own for a few frames.
-	call SummaryScreen_BlankWindowBuffer
-	call SummaryScreen_SendRow18
-	call SummaryScreen_SwitchPage
-	call SummaryScreen_InitMon
-	call DelayFrame
-	jmp SummaryScreen_LoadPage
-
-SummaryScreen_InitMon:
-	farcall StatsScreen_StopIdleAnim
+; At once, the old mon gone: its pic, sprites and bottom panel too. Its
+; animation needs no ending: the next mon's starts afresh.
 	ld hl, wStatsScreenFlags
 	res SUMMARY_FLAGS_DO_ANIM_F, [hl]
-
-	; clear the sprites but the page squares
-	ld hl, wShadowOAMSprite{02d:NUM_SUMMARY_PAGES}
-	ld bc, wShadowOAMEnd - wShadowOAMSprite{02d:NUM_SUMMARY_PAGES}
+	call SummaryScreen_BlankWindowBuffer
+	ld hl, wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
+	ld bc, wSummaryScreenOAMEnd - wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
 	xor a
 	call ByteFill
-
-	; clear the pic and the bottom panel
 	hlcoord 0, 1
 	lb bc, 10, 7
 	call ClearBox
 	hlcoord 0, 13
 	lb bc, 5, SCREEN_WIDTH
 	call ClearBox
-	farcall HDMATransferTilemapToWRAMBank3
+	call SummaryScreen_SwitchPage
+	call SummaryScreen_InitMon
+	jmp SummaryScreen_LoadPage
 
+SummaryScreen_InitMon:
+; (the pic, sprites and bottom panel are blank: SummaryScreenInit,
+; SummaryScreen_SwitchMon)
 	farcall StatsScreen_CopyToTempMon
 	call SummaryScreen_InitLayout
 	xor a
@@ -566,9 +561,7 @@ SummaryScreen_LoadPage:
 	bit SUMMARY_FLAGS_PLACE_FRONTPIC_F, [hl]
 	call nz, SummaryScreen_PlaceFrontpic
 .switch
-	call SummaryScreen_SwitchPage
-	farcall HDMATransferTilemapToWRAMBank3
-	call SummaryScreen_SendRow18 ; (with the rest of the panel's text)
+	call SummaryScreen_SwitchPage ; (with the BG map)
 	ld a, SUMMARY_WINDOW_X
 	ldh [hWX], a
 	ld a, SUMMARY_WINDOW_Y
@@ -581,11 +574,7 @@ SummaryScreen_LoadPage:
 	ldh [rSVBK], a
 	ld hl, wSummaryScreenPals
 	ld de, wBGPals1
-	ld bc, 1 palettes
-	call CopyBytes
-	ld hl, wSummaryScreenPals palette 2
-	ld de, wBGPals1 palette 2
-	ld bc, 6 palettes
+	ld bc, 8 palettes
 	call CopyBytes
 	pop af
 	ldh [rSVBK], a
@@ -627,6 +616,166 @@ SummaryScreen_LoadPage:
 
 
 
+SummaryScreen_StageTilemap:
+; wTilemap's rows, then BG row 18 (the purple page's, from the window buffer),
+; 32 tiles each in wScratchTilemap, and wAttrmap's rows 13-14 (the move info's)
+; in wScratchAttrmap: for SummaryScreen_SendInVBlank
+	DEF SUMMARY_BG_ROWS EQU SCREEN_HEIGHT + 1
+	DEF SUMMARY_ATTR_ROW EQU 13
+	DEF SUMMARY_ATTR_ROWS EQU 2
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	hlcoord 0, 0
+	ld de, wScratchTilemap
+	ld c, SCREEN_HEIGHT
+	call .Rows
+	ld hl, wSummaryScreenWindowBuffer + SUMMARY_ROW_18_BUFFER * BG_MAP_WIDTH
+	ld bc, BG_MAP_WIDTH
+	call CopyBytes
+	hlcoord 0, SUMMARY_ATTR_ROW, wAttrmap
+	ld de, wScratchAttrmap + SUMMARY_ATTR_ROW * BG_MAP_WIDTH
+	ld c, SUMMARY_ATTR_ROWS
+	call .Rows
+	pop af
+	ldh [rSVBK], a
+	ret
+
+.Rows:
+; c rows of 20 from hl to de, 32 apart
+	ld b, SCREEN_WIDTH
+.tile
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .tile
+	ld a, e
+	add BG_MAP_WIDTH - SCREEN_WIDTH ; (columns never shown)
+	ld e, a
+	adc d
+	sub e
+	ld d, a
+	dec c
+	jr nz, .Rows
+	ret
+
+SummaryScreen_WaitVBlank:
+; Return in a VBlank with time left, with interrupts off. They stay on until
+; the screen's last line, past the last H-Blank step.
+	ldh a, [rLY]
+	cp LY_VBLANK - 1
+	jr c, SummaryScreen_WaitVBlank
+	di
+.vblank
+	ldh a, [rLY]
+	cp LY_VBLANK
+	jr c, .vblank
+	cp LY_VBLANK + 2
+	ret c
+	ei ; too late in this one
+.next
+	ldh a, [rLY]
+	cp LY_VBLANK - 1
+	jr nc, .next
+	jr SummaryScreen_WaitVBlank
+
+SummaryScreen_SendInVBlank:
+; In a VBlank, interrupts off (SummaryScreen_WaitVBlank): the staged BG map and
+; attributes (SummaryScreen_StageTilemap), the move info's staged tiles
+; (SUMMARY_STAGED_TILES) and the OBJ palettes, all at once. Leaves rVBK 0 and
+; interrupts on, and cancels a palette update due in VBlank (another frame).
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	xor a
+	ldh [rVBK], a
+	ld de, wScratchTilemap
+	ld hl, vBGMap0
+	ld c, SUMMARY_BG_ROWS * BG_MAP_WIDTH / 16
+	call .GDMA
+	ld a, 1
+	ldh [rVBK], a
+	ld de, wScratchAttrmap + SUMMARY_ATTR_ROW * BG_MAP_WIDTH
+	ld hl, vBGMap0 + SUMMARY_ATTR_ROW * BG_MAP_WIDTH
+	ld c, SUMMARY_ATTR_ROWS * BG_MAP_WIDTH / 16
+	call .GDMA
+	xor a
+	ldh [rVBK], a
+	ld hl, wSummaryScreenStagedTiles
+	ld a, [hl]
+	ld [hl], 0
+	push af
+	bit SUMMARY_STAGED_CATEGORY_F, a
+	ld de, SUMMARY_STAGED_TILES
+	ld hl, vTiles2 tile SUMMARY_TILE_CATEGORY
+	ld c, 2
+	call nz, .GDMA
+	pop af
+	bit SUMMARY_STAGED_BADGES_F, a
+	ld de, SUMMARY_STAGED_TILES + 2 tiles
+	ld hl, vTiles2 tile SUMMARY_TILE_BADGES
+	ld c, MOVE_STAT_BG_TILES
+	call nz, .GDMA
+
+	ld a, BANK(wOBPals1)
+	ldh [rSVBK], a
+	ld a, 1 << rOBPI_AUTO_INCREMENT
+	ldh [rOBPI], a
+	ld hl, wOBPals1
+	lb bc, 8 palettes / 4, LOW(rOBPD)
+.obj_pals
+rept 4
+	ld a, [hli]
+	ldh [c], a
+endr
+	dec b
+	jr nz, .obj_pals
+	pop af
+	ldh [rSVBK], a
+	xor a
+	ldh [hCGBPalUpdate], a
+	reti
+
+.GDMA:
+; c blocks of 16 bytes from de to hl, at once
+	ld a, d
+	ldh [rHDMA1], a
+	ld a, e
+	ldh [rHDMA2], a
+	ld a, h
+	ldh [rHDMA3], a
+	ld a, l
+	ldh [rHDMA4], a
+	ld a, c
+	dec a
+	ldh [rHDMA5], a
+	ret
+
+SummaryScreen_Blank:
+; At once: the screen white, without the window, H-Blank steps or sprites (the
+; clean-up after takes frames).
+	call ClearSprites
+	call SummaryScreen_WaitVBlank
+	ld hl, rIE
+	res LCD_STAT, [hl]
+	ld hl, rLCDC
+	res rLCDC_WINDOW_ENABLE, [hl]
+	ld a, 1 << rBGPI_AUTO_INCREMENT
+	ldh [rBGPI], a
+	ldh [rOBPI], a
+	ld b, 8 palettes
+	ld a, $ff ; white
+.white
+	ldh [rBGPD], a
+	ldh [rOBPD], a
+	dec b
+	jr nz, .white
+	call hTransferShadowOAM
+	reti
+
 SummaryScreen_BlankWindowBuffer:
 ; blank the panel: each row is 16 tiles, then their 16 attributes; and BG
 ; row 18's buffer
@@ -645,15 +794,6 @@ SummaryScreen_BlankWindowBuffer:
 	ld bc, BG_MAP_WIDTH
 	ld a, " "
 	jmp ByteFill
-
-SummaryScreen_SendRow18:
-; BG row 18 (only the purple page has text there)
-	xor a
-	ldh [rVBK], a
-	ld de, wSummaryScreenWindowBuffer + SUMMARY_ROW_18_BUFFER * BG_MAP_WIDTH
-	ld hl, vBGMap0 + 18 * BG_MAP_WIDTH
-	lb bc, BANK(@), BG_MAP_WIDTH / LEN_2BPP_TILE
-	jmp Get2bpp
 
 SummaryScreen_LoadPanelPals:
 ; hl = a page's lower window, then side window palette
@@ -693,6 +833,7 @@ INCLUDE "engine/pokemon/summary/egg_page.asm"
 ; At rLY == 128, the H-Blank steps that show and hide the window and scroll
 ; the background are set up (summary_lcd.asm).
 SummaryScreen_SwitchPage:
+	call SummaryScreen_StageTilemap
 	xor a
 	ldh [rVBK], a
 	ld a, HIGH(wSummaryScreenWindowBuffer)
@@ -793,13 +934,29 @@ SummaryScreen_SwitchPage:
 	xor a
 	ldh [hCGBPalUpdate], a
 
-	; the page's palettes 2-7, then (once those lines are drawn) 0
+	; the page's palettes 2-7 (one half per H-Blank from line 128: more would
+	; run into the VBlank), the mon's 1 in the VBlank, then (once those lines
+	; are drawn) 0
 	ld c, 6 * 2
 	ld hl, wSummaryScreenPals palette 2
 	call .WaitUntilHBlank
 	ld a, (1 << rBGPI_AUTO_INCREMENT) | (2 palettes)
 	ldh [rBGPI], a
 	call .CopyPalettes
+
+	; the BG map, in the VBlank before the frame that shows the new window
+	; and palettes, so the whole page changes at once
+	call SummaryScreen_WaitVBlank
+	ld a, (1 << rBGPI_AUTO_INCREMENT) | (SUMMARY_PAL_POKEMON palettes)
+	ldh [rBGPI], a
+	ld hl, wSummaryScreenPals palette SUMMARY_PAL_POKEMON
+	lb bc, 1 palettes, LOW(rBGPD)
+.mon_pal
+	ld a, [hli]
+	ldh [c], a
+	dec b
+	jr nz, .mon_pal
+	call SummaryScreen_SendInVBlank
 
 .l60
 	ldh a, [rLY]

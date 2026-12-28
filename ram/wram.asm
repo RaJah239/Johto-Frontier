@@ -1066,6 +1066,7 @@ wSummaryScreenInterrupts:: ds 2 * 16
 wSummaryScreenPage:: db
 wSummaryScreenMoveCount:: db
 wSummaryMoveSwap:: db
+wSummaryScreenStagedTiles:: db ; SUMMARY_STAGED_* flags
 wSummaryScreenLCDCode:: ds SUMMARY_LCD_CODE_SIZE
 wSummaryScreenEnd::
 

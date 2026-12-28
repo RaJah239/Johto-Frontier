@@ -180,7 +180,7 @@ SummaryScreen_OrangePage:
 
 .load_letters
 	; c letters: the first SUMMARY_UNOWN_TILES_1 to SUMMARY_TILE_UNOWN, the
-	; rest to SUMMARY_TILE_UNOWN_2 (in VRAM bank 0: SwitchPage leaves 1)
+	; rest to SUMMARY_TILE_UNOWN_2 (in VRAM bank 0)
 	xor a
 	ldh [rVBK], a
 	ld a, c

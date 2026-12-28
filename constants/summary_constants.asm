@@ -33,7 +33,7 @@ DEF SUMMARY_LCD_SHOW_WINDOW       EQU 1
 DEF SUMMARY_LCD_SCROLL_BACKGROUND EQU 2
 
 ; size of the H-Blank handlers copied to wSummaryScreenLCDCode
-DEF SUMMARY_LCD_CODE_SIZE EQU 103
+DEF SUMMARY_LCD_CODE_SIZE EQU 117
 
 ; vTiles0 (gfx/stats/summary_sprites.png, then the status icon)
 DEF SUMMARY_TILE_OAM_START         EQU $3c
@@ -121,6 +121,12 @@ DEF SUMMARY_PAL_NATURE_DOWN   EQU 7
 DEF SUMMARY_PAL_BADGES        EQU 4
 DEF SUMMARY_PAL_MOVE_ICONS    EQU 5
 DEF SUMMARY_CONTACT_X         EQU 16
+; move info tiles staged for SummaryScreen_SendInVBlank (wSummaryScreenStagedTiles):
+; the category's 2, then the badges and contact icon
+DEF SUMMARY_STAGED_TILES EQUS "(wScratchTilemap + (SCREEN_HEIGHT + 1) * BG_MAP_WIDTH)"
+	const_def
+	const SUMMARY_STAGED_CATEGORY_F
+	const SUMMARY_STAGED_BADGES_F
 
 ; obj palettes (gfx/stats/summary_sprites.pal)
 DEF SUMMARY_PAL_A_INFO       EQU 4

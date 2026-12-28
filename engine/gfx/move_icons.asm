@@ -1814,34 +1814,50 @@ SummaryScreen_GetMoveIcon::
 	jr SummaryScreen_GetTypeIcon.got_icon
 
 SummaryScreen_LoadMoveInfoGFX::
-; The move info's POW, ACC and EFF badges and the contact icon after them
-; (over the exp bar's tiles, which the pink page alone shows), and the badges'
-; palette SUMMARY_PAL_BADGES.
+; The move info's POW, ACC and EFF badges and the contact icon after them,
+; staged for SummaryScreen_SendInVBlank (over the exp bar's tiles, which the
+; pink page alone shows), and the badges' palette SUMMARY_PAL_BADGES.
 	assert MoveStatBadgeGFX + MOVE_STAT_BADGE_TILES tiles == ContactIconGFX
 	assert SUMMARY_TILE_CONTACT == SUMMARY_TILE_BADGES + MOVE_STAT_BADGE_TILES
-	xor a
-	ldh [rVBK], a ; (SwitchPage leaves 1)
-	ld de, MoveStatBadgeGFX
-	ld hl, vTiles2 tile SUMMARY_TILE_BADGES
-	lb bc, BANK(MoveStatBadgeGFX), MOVE_STAT_BG_TILES
-	call Get2bppViaHDMA
+	ld hl, MoveStatBadgeGFX
+	ld de, SUMMARY_STAGED_TILES + 2 tiles
+	ld bc, MOVE_STAT_BG_TILES tiles
+	ld a, 1 << SUMMARY_STAGED_BADGES_F
+	call .Stage
 	ld hl, MoveStatBadgePals + 1 colors
 	lb bc, SUMMARY_PAL_BADGES, 3
 	jr SummaryScreen_SetMoveInfoPal
 
+.Stage:
+; bc bytes from hl (this bank) to de (in BANK(wScratchTilemap)); flag a
+	push af
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	call CopyBytes
+	pop af
+	ldh [rSVBK], a
+	pop af
+	ld hl, wSummaryScreenStagedTiles
+	or [hl]
+	ld [hl], a
+	ret
+
 SummaryScreen_LoadCategoryIcon::
-; b = move: its category's icon to vTiles2 SUMMARY_TILE_CATEGORY and its
-; colors to palette SUMMARY_PAL_MOVE_ICONS; if it makes contact, the contact
-; icon at (SUMMARY_CONTACT_X, 13) of wTilemap.
-	xor a
-	ldh [rVBK], a ; (SwitchPage leaves 1)
+; b = move: its category's icon, staged for SummaryScreen_SendInVBlank (to
+; SUMMARY_TILE_CATEGORY), and its colors in palette SUMMARY_PAL_MOVE_ICONS; if
+; it makes contact, the contact icon at (SUMMARY_CONTACT_X, 13) of wTilemap.
 	push bc
 	call GetMoveIconIndices
 	push de
 	call GetCategoryIconGFX
-	ld hl, vTiles2 tile SUMMARY_TILE_CATEGORY
-	lb bc, BANK(MoveCategoryIconGFX), 2
-	call Get2bppViaHDMA
+	ld h, d
+	ld l, e
+	ld de, SUMMARY_STAGED_TILES
+	ld bc, 2 tiles
+	ld a, 1 << SUMMARY_STAGED_CATEGORY_F
+	call SummaryScreen_LoadMoveInfoGFX.Stage
 	pop de
 	pop bc
 	push de
@@ -1862,10 +1878,8 @@ SummaryScreen_LoadCategoryIcon::
 	; fallthrough
 
 SummaryScreen_SetMoveInfoPal:
-; hl = c colors (in this bank): colors 1 on of BG palette b, color 0 the
-; bottom panel's and color 3 black unless given. To wSummaryScreenPals (which
-; SwitchPage sends), wBGPals1, wBGPals2 and straight to the hardware.
-	push bc
+; hl = c colors (in this bank): colors 1 on of wSummaryScreenPals palette b,
+; color 0 the bottom panel's and color 3 black unless given
 	ld a, b
 	add a
 	add a
@@ -1875,7 +1889,6 @@ SummaryScreen_SetMoveInfoPal:
 	adc HIGH(wSummaryScreenPals)
 	sub e
 	ld d, a
-	push de
 	ld a, [wSummaryScreenPals]
 	ld [de], a
 	inc de
@@ -1893,48 +1906,8 @@ SummaryScreen_SetMoveInfoPal:
 	add a
 	ld c, a
 	ld b, 0
-	call CopyBytes
-	pop hl ; the palette
-	pop bc
-	ld a, b
-	add a
-	add a
-	add a
-	ld c, a ; * 1 palettes
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wBGPals1)
-	ldh [rSVBK], a
-	assert BANK(wBGPals1) == BANK(wBGPals2)
-	push bc
-	push hl
-	ld de, wBGPals2
-	call .CopyTo
-	pop hl
-	pop bc
-	push bc
-	ld de, wBGPals1
-	call .CopyTo
-	pop bc
-	pop af
-	ldh [rSVBK], a
-	ld hl, wBGPals1
-	ld b, 0
-	add hl, bc
-	ld b, c
-	ld c, LOW(rBGPI)
-	jmp MoveIcons_SendPalette
-
-.CopyTo:
-; hl = the palette, to de + c
-	ld a, e
-	add c
-	ld e, a
-	adc d
-	sub e
-	ld d, a
-	ld bc, 1 palettes
 	jmp CopyBytes
+
 
 MoveTypeIconIndices:
 ; JT type -> icon in gfx/battle/types.png

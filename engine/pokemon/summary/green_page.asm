@@ -352,12 +352,21 @@ SummaryScreen_MoveInfoLoop:
 
 .quit
 	pop af ; leave SummaryScreen_MoveInfoLoop
-	call SummaryScreen_EndMoveInfo
+	; the bottom panel's colors and the ball's, sent with the page
+	hlcoord 0, 13, wAttrmap
+	ld bc, 2 * SCREEN_WIDTH
+	xor a ; SUMMARY_PAL_LOWER_WINDOW
+	call ByteFill
 	farcall LoadSummaryCaughtBall
-	farcall ApplyPals
-	ld a, TRUE
-	ldh [hCGBPalUpdate], a
-	jmp SummaryScreen_LoadPage
+	farcall ApplyPals ; (for later updates)
+	call SummaryScreen_LoadPage
+	; then the exp bar's tiles, unseen on this page
+	xor a
+	ldh [rVBK], a
+	ld de, ExpBarGFX
+	ld hl, vTiles2 tile SUMMARY_TILE_EXP_BAR
+	lb bc, BANK(ExpBarGFX), 10
+	jmp Request2bpp
 
 .swap
 	ld a, [wBattleMode]
@@ -418,9 +427,13 @@ SummaryScreen_MoveInfoLoop:
 	dec e
 	jr nz, .blank_moves
 	call SummaryScreen_GreenPage.PrintMoves
-	call SummaryScreen_SwitchPage
+	ld a, -1
+	ld [wSummaryMoveSwap], a
+	call SummaryScreen_ShowMove
+	call SummaryScreen_SwitchPage ; (with the info)
 	ld de, SFX_SWITCH_POKEMON
-	call PlaySFX
+	jmp PlaySFX
+
 .end_swap
 	ld a, -1
 	ld [wSummaryMoveSwap], a
@@ -428,11 +441,25 @@ SummaryScreen_MoveInfoLoop:
 	; fallthrough
 
 SummaryScreen_UpdateGFX:
+; the move info's tiles, attributes, colors and sprites, all in one VBlank
+	call SummaryScreen_StageTilemap
 	ld hl, wSummaryScreenOAM
 	ld de, wShadowOAM
 	ld bc, wShadowOAMEnd - wShadowOAM
 	call CopyBytes
-	farjp HDMATransferTilemapToWRAMBank3
+	call SummaryScreen_WaitVBlank
+	assert SUMMARY_PAL_MOVE_ICONS == SUMMARY_PAL_BADGES + 1
+	ld a, (1 << rBGPI_AUTO_INCREMENT) | (SUMMARY_PAL_BADGES palettes)
+	ldh [rBGPI], a
+	ld hl, wSummaryScreenPals palette SUMMARY_PAL_BADGES
+	lb bc, 2 palettes, LOW(rBGPD)
+.pals
+	ld a, [hli]
+	ldh [c], a
+	dec b
+	jr nz, .pals
+	call hTransferShadowOAM
+	jmp SummaryScreen_SendInVBlank
 
 SummaryScreen_MoveInfoLoop.SwapBytes:
 ; swap bytes hl + b and hl + c
@@ -458,7 +485,8 @@ SummaryScreen_MoveInfoLoop.SwapBytes:
 	ret
 
 SummaryScreen_StartMoveInfo:
-; the badges' and contact icon's tiles, and the info's colors
+; the badges' and contact icon's tiles and their colors (sent by
+; SummaryScreen_UpdateGFX)
 	farcall SummaryScreen_LoadMoveInfoGFX
 	ld a, SUMMARY_PAL_BADGES
 	hlcoord 1, 13, wAttrmap
@@ -472,7 +500,7 @@ SummaryScreen_StartMoveInfo:
 	ld [hli], a
 	ld [hl], a
 	ldcoord_a SUMMARY_CONTACT_X, 13, wAttrmap
-	farjp HDMATransferAttrmapToWRAMBank3
+	ret
 
 .Badge:
 rept MOVE_STAT_BADGE_WIDTH - 1
@@ -481,22 +509,8 @@ endr
 	ld [hl], a
 	ret
 
-SummaryScreen_EndMoveInfo:
-; the exp bar's tiles and the bottom panel's colors back
-	xor a
-	ldh [rVBK], a
-	ld de, ExpBarGFX
-	ld hl, vTiles2 tile SUMMARY_TILE_EXP_BAR
-	lb bc, BANK(ExpBarGFX), 10
-	call Get2bppViaHDMA
-	hlcoord 0, 13, wAttrmap
-	ld bc, 2 * SCREEN_WIDTH
-	xor a ; SUMMARY_PAL_LOWER_WINDOW
-	call ByteFill
-	farjp HDMATransferAttrmapToWRAMBank3
-
 SummaryScreen_LoadArrowPal:
-; OBJ palette 7 back to the arrows' (and every OBJ palette to the hardware)
+; OBJ palette 7 back to the arrows'
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wOBPals1)
@@ -507,10 +521,7 @@ SummaryScreen_LoadArrowPal:
 	call CopyBytes
 	pop af
 	ldh [rSVBK], a
-	farcall ApplyPals
-	ld a, TRUE
-	ldh [hCGBPalUpdate], a
-	ret
+	farjp ApplyPals ; (sent by SummaryScreen_UpdateGFX or SwitchPage)
 
 SummaryScreen_ClearSwapArrow:
 	ld hl, wSummaryScreenOAMSprite25

@@ -405,14 +405,14 @@ def test_move_info_shows_category_power_and_description(town_state):
         attrs, attrs_14 = attr_row(game, 13), attr_row(game, 14)
         assert attrs[1:4] == attrs_14[1:4] == attrs_14[10:13] == bytes((PAL_BADGES,)) * 3
         assert attrs[10:12] == bytes((PAL_MOVE_ICONS,)) * 2
-        assert bg_pal2(game, PAL_BADGES)[2:8] == rom(game, "MoveStatBadgePals", 6, 2)
+        assert hw_bg_pal(game, PAL_BADGES)[2:8] == rom(game, "MoveStatBadgePals", 6, 2)
         type_icon = oam(game, 29, 4)
         icon = 0x04 + game.read("wSummaryScreenTypes", 3)[2] * 4
         assert [s[2] for s in type_icon] == [icon + i for i in range(4)]
         assert {s[3] for s in type_icon} == {0x08 | 2}  # bank 1, the move's list colors
         assert type_icon[0][:2] == (16 + 13 * 8, 8 + 12 * 8)
         # Tackle: physical colors where the hardware gets them, and contact
-        assert bg_pal2(game, PAL_MOVE_ICONS)[2:6] == rom(game, "MoveCategoryIconPals", 4)
+        assert hw_bg_pal(game, PAL_MOVE_ICONS)[2:6] == rom(game, "MoveCategoryIconPals", 4)
         assert row[16] == TILE_CONTACT and attrs[16] == PAL_MOVE_ICONS
         assert bg_tile(game, 0, TILE_CONTACT) == rom(game, "ContactIconGFX", 16)
         # the description's second line moved from half-shown row 16 to 17
@@ -423,7 +423,7 @@ def test_move_info_shows_category_power_and_description(town_state):
         game.press("down", 2, 60)
         assert game.read("wSummaryScreenPage")[0] == 1
         # Leer: status colors, no contact
-        assert bg_pal2(game, PAL_MOVE_ICONS)[2:6] == rom(game, "MoveCategoryIconPals", 4, 2 * 4)
+        assert hw_bg_pal(game, PAL_MOVE_ICONS)[2:6] == rom(game, "MoveCategoryIconPals", 4, 2 * 4)
         assert tilemap_row(game, 13)[16] == SPACE
         assert oam(game, 21)[0][0] == first_y + 20
         game.press("up", 2, 60)
@@ -449,6 +449,18 @@ def test_move_info_shows_the_effect_chance(town_state):
         row_14 = tilemap_row(game, 14)
         assert number(row_14[14:17]) == 10 and row_14[17] == PERCENT
         assert tilemap_row(game, 13)[16] == SPACE  # no contact
+
+def hw_bg_pal(game, pal):
+    """The hardware's BG palette (through rBCPS/rBCPD)."""
+    mem = game.gb.memory
+    saved = mem[0xFF68]
+    out = []
+    for i in range(8):
+        mem[0xFF68] = pal * 8 + i
+        out.append(mem[0xFF69])
+    mem[0xFF68] = saved
+    return bytes(out)
+
 
 def bg_pal2(game, pal):
     bank, addr = game.symbol("wBGPals2")
@@ -722,3 +734,94 @@ def test_bg_map_past_the_panels_is_blank(town_state):
             assert set(game.gb.memory[0, start:start + rows * 32]) == {SPACE}, hex(start)
         game.press("down", 2, 120)
         assert set(game.gb.memory[0, 0x9C00 + 10 * 32:0x9C00 + 16 * 32]) == {SPACE}
+
+def test_late_window_step_still_runs(town_state):
+    # A held-up interrupt (as during a busy VBlank) once made a step miss its
+    # line and skip the frame: the window and the bottom panel flickered.
+    with Game() as game:
+        game.load_state(town_state)
+        open_summary(game)
+        game._tick(30, True)
+        game._tick(1, True)
+        normal = game.gb.screen.image.convert("RGB")
+        start = game.symbol("SummaryScreen_LCDCode")[1]
+        show = game.symbol("wSummaryScreenLCDCode")[1] \
+            + game.symbol("SummaryScreen_LCDCode.ShowWindow")[1] - start
+        late = []
+
+        def come_late(_):
+            # a step mid-frame, as its interrupt comes: make it a line late
+            if not late and game.gb.memory[0xFF45] == game.gb.memory[0xFF44] == 43:
+                late.append(game.gb.memory[0xFF44])
+                game.gb.memory[0xFF45] = late[0] - 1
+
+        game.gb.hook_register(0, show, come_late, None)
+        game._tick(1, True)
+        game.gb.hook_deregister(0, show)
+        assert late
+        shown = game.gb.screen.image.convert("RGB")
+        # the same frame but for the line the step came late on (the pic aside)
+        diff = [y for y in range(144) if any(
+            normal.getpixel((x, y)) != shown.getpixel((x, y)) for x in range(56, 160))]
+        assert diff == [] or diff == [late[0]], diff
+
+def regions(game):
+    im = game.gb.screen.image.convert("RGB")
+    side = im.crop((64, 16, 160, 88)).tobytes()  # the window's panel
+    bottom = im.crop((0, 104, 160, 144)).tobytes()  # the BG's bottom panel
+    return side, bottom, im
+
+
+def frames_after(game, button, count=12):
+    shots = []
+    game.gb.button_press(button)
+    for f in range(count):
+        game._tick(1, True)
+        if f == 1:
+            game.gb.button_release(button)
+        shots.append(regions(game))
+    return shots
+
+
+def first_change(shots, start, part):
+    return next(i for i, s in enumerate(shots) if s[part] != start[part])
+
+
+def test_page_switch_shows_in_one_frame(town_state):
+    # The window's panel, the BG's and their palettes change together: the
+    # BG map once came a frame or two after the window.
+    with Game() as game:
+        game.load_state(town_state)
+        open_summary(game)
+        game._tick(30, True)
+        for _ in range(NUM_PAGES):
+            start = regions(game)
+            shots = frames_after(game, "right")
+            side, bottom = first_change(shots, start, 0), first_change(shots, start, 1)
+            assert side == bottom
+            assert shots[bottom][1] == shots[-1][1]  # the bottom panel whole at once
+
+
+def test_move_info_shows_in_one_frame(town_state):
+    # The info's text, badge and category tiles, palettes and sprites go out in
+    # one VBlank: the badges once showed in the panel's colors first.
+    with Game() as game:
+        game.load_state(town_state)
+        open_green(game)
+        game._tick(30, True)
+        for button in ("a", "down", "b"):
+            start = regions(game)
+            shots = frames_after(game, button)
+            bottom = first_change(shots, start, 1)
+            assert shots[bottom][1] == shots[-1][1], button
+            game._tick(20, True)
+
+
+def test_exit_blanks_at_once(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        open_summary(game)
+        game._tick(30, True)
+        shots = frames_after(game, "b", 4)
+        im = shots[2][2]
+        assert im.getcolors() and len(im.getcolors()) == 1  # all white by then

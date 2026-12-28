@@ -28,36 +28,53 @@ SummaryScreen_InstallLCDCode:
 	ret
 
 SummaryScreen_LCDCode:
+; Each step runs in the H-Blank of its line (rLYC), or up to 3 lines late when
+; its interrupt was held up (Polished's skipped it, showing the frame without
+; that step and the steps after it: a flicker).
 .HideWindow:
 	push af
-	ldh a, [rSTAT]
-	bit rSTAT_LYC_CMP, a
-	jr z, .Done
-	ldh a, [rSTAT]
-	and %11 ; mode
-	jr nz, .Done
+	call SUMMARY_LCD .Due
+	jr c, .Done
 	ld a, 200
 	ldh [rWX], a
 	jr .Progress
 
 .ShowWindow:
 	push af
-	ldh a, [rSTAT]
-	bit rSTAT_LYC_CMP, a
-	jr z, .Done
+	call SUMMARY_LCD .Due
+	jr c, .Done
 	ldh a, [hWX]
 	ldh [rWX], a
 	jr .Progress
 
 .ScrollBackground:
 	push af
-	ldh a, [rSTAT]
-	bit rSTAT_LYC_CMP, a
-	jr z, .Done
+	call SUMMARY_LCD .Due
+	jr c, .Done
 	ldh a, [rSCY]
 	add 4
 	ldh [rSCY], a
-	; fallthrough
+	jr .Progress
+
+.Due:
+; nc if this is the step's line (in its H-Blank) or up to 3 lines after it
+	push hl
+	ld hl, rLYC
+	ldh a, [rLY]
+	sub [hl]
+	pop hl
+	jr z, .wait_hblank
+	cp 4
+	ccf
+	ret
+
+.wait_hblank
+; (when the line before's H-Blank came late, into this one: a step acting now
+; would change this line, shifting the window's lines after)
+	ldh a, [rSTAT]
+	and %11 ; mode
+	jr nz, .wait_hblank
+	ret ; nc
 
 .Progress:
 	push hl
