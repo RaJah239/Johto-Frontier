@@ -3,6 +3,7 @@
 from harness import Game
 from opening import reach_town
 from test_battle import call_rom_routine
+from test_safari_zone_maps import CONSTS
 
 NONE, RAIN, SUN, SANDSTORM, SNOW, CHERRY = 0, 1, 2, 3, 4, 0x10
 DOOR, CONNECTION, FLY = 0xF5, 0xF7, 0xFC
@@ -100,6 +101,20 @@ def test_weather_chain_all_weathers():
         # fixed-weather maps ignore the chain
         assert outcomes(game, snapshot, SUN, map_=AZALEA) == {RAIN}
         assert outcomes(game, snapshot, NONE, map_=AZALEA) == {RAIN}
+
+
+def test_safari_zone_weather():
+    with Game() as game:
+        reach_town(game)
+        snapshot = game.save_state()
+        marsh = bytes(CONSTS["SAFARI_ZONE_AREA_3"][:2])
+        desert = bytes(CONSTS["SAFARI_ZONE_AREA_2"][:2])
+        # the Marshland always rains
+        for time in (DAY, NITE):
+            assert outcomes(game, snapshot, NONE, FLY, map_=marsh, time=time) == {RAIN}
+        # the Desert: sandstorm, sun or clear by day; clear, sandstorm or rain at night
+        assert outcomes(game, snapshot, NONE, FLY, map_=desert, time=DAY) == {SANDSTORM, SUN, NONE}
+        assert outcomes(game, snapshot, NONE, FLY, map_=desert, time=NITE) == {NONE, SANDSTORM, RAIN}
 
 
 def test_weather_chain_reroll_and_nightfall():
