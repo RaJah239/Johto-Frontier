@@ -153,11 +153,24 @@ def test_self_speed_drop_hits_lower_their_user(town_state, move):
 def test_magnitude_rolls_its_power(town_state):
     with Game() as game:
         begin(game, town_state, moves=("MAGNITUDE",))
+        # the roll, as BattleCommand_Magnitude reads it: hl = its power, then magnitude
+        # (wTextDecimalByte is a union slot that later text reuses, so read it here)
+        bank, _ = game.symbol("MagnitudePower")
+        rolls = []
+        game.gb.hook_register(*game.symbol("BattleCommand_Magnitude.got_magnitude"), lambda _: rolls.append(
+            tuple(game.gb.memory[bank, game.gb.register_file.HL + i] for i in range(2))), None)
+        text = game.symbol("MagnitudeText")[1]
+        shown = []
+        game.gb.hook_register(*game.symbol("StdBattleTextbox"), lambda _: shown.append(
+            game.read("wTextDecimalByte")[0]) if game.gb.register_file.HL == text else None, None)
         foe = hp(game, "wEnemyMonHP")
         take_turn(game)
         assert hp(game, "wEnemyMonHP") < foe
-        assert game.read("wPlayerMoveStruct", 3)[2] in (10, 30, 50, 70, 90, 110, 150)  # MOVE_POWER
-        assert 4 <= game.read("wTextDecimalByte")[0] <= 10
+        assert len(rolls) == 1
+        power, magnitude = rolls[0]
+        assert (power, magnitude) in {(10, 4), (30, 5), (50, 6), (70, 7), (90, 8), (110, 9), (150, 10)}
+        assert game.read("wPlayerMoveStruct", 3)[2] == power  # MOVE_POWER
+        assert shown == [magnitude]
 
 def test_grass_knot_hits(town_state):
     with Game() as game:
