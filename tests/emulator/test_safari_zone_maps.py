@@ -186,6 +186,21 @@ def test_connections_link_the_routes_to_the_gate():
     assert "map_attributes SafariZoneGate, SAFARI_ZONE_GATE, $04, SOUTH\n\tconnection south, Route15, ROUTE_15, 0" in text
 
 
+def test_route_14_trainers_have_their_own_ids_and_flags():
+    trainers = re.findall(r"generictrainer (\w+), (\w+), (EVENT_\w+),", source("ROUTE_14"))
+    assert len(trainers) == 6
+    consts = (ROOT / "constants/trainer_constants.asm").read_text(encoding="utf-8")
+    flags = (ROOT / "constants/event_flags.asm").read_text(encoding="utf-8")
+    for cls, name, flag in trainers:
+        block = consts.split(f"trainerclass {cls} ")[1].split("trainerclass")[0]
+        assert f"\tconst {name}\n" in block, (cls, name)
+        assert flags.count(f"\tconst {flag}\n") == 1
+    assert len({flag for *_, flag in trainers}) == 6
+    # each sits on open ground, in the map, as a generic trainer object
+    objects_text = re.findall(r"OBJECTTYPE_GENERICTRAINER, \d+, (\w+),", source("ROUTE_14"))
+    assert len(objects_text) == 6
+
+
 def test_fly_spawn_is_outside_the_pokecenter():
     spawns = (ROOT / "data/maps/spawn_points.asm").read_text()
     assert "spawn SAFARI_ZONE_GATE,            5, 10" in spawns

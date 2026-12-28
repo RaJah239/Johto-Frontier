@@ -314,3 +314,30 @@ def test_last_ball_ends_the_battle_then_the_game(game):
     assert on_map(game, "SAFARI_ZONE_AREA_1")
     step(game, "SAFARI_ZONE_AREA_1")
     back_at_entrance(game)
+
+
+def item_id(name):
+    text = (ROOT / "constants/item_constants.asm").read_text(encoding="utf-8")
+    return int(re.search(rf"\tconst {name}\s*; (\w+)", text).group(1), 16)
+
+
+def has_item(game, name):
+    _, items = game.symbol("wNumItems")
+    return game.call("CheckItem", writes={"wCurItem": bytes((item_id(name),))}, HL=items)["carry"]
+
+
+def talk_to_baoba(game):
+    warp_to(game, "SAFARI_ZONE_ENTRANCE", 7, 6)
+    game.press("right", 2, 20)  # face Baoba
+    game.press("a", 2, 30)
+    game.until(lambda: idle(game), limit=3000, button="a")
+    game.tick(30)
+
+
+def test_baoba_gives_a_lucky_egg_once(game):
+    assert not has_item(game, "LUCKY_EGG")
+    talk_to_baoba(game)
+    assert has_item(game, "LUCKY_EGG")
+    pocket = game.read_raw("wNumItems", 1 + 2 * 20)
+    talk_to_baoba(game)  # only his greeting now
+    assert game.read_raw("wNumItems", 1 + 2 * 20) == pocket

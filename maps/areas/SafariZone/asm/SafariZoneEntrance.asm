@@ -11,7 +11,7 @@ SafariZoneEntrance_MapEvents:
 	def_object_events
 	object_event  0,  6, SPRITE_OFFICER, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_COMMAND, jumptextfaceplayer, SafariZoneEntranceOfficerText, -1
 	object_event  3,  2, SPRITE_OFFICER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, SafariZoneEntranceMainOfficerScript, -1
-	object_event  8,  6, SPRITE_GENTLEMAN, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_BROWN, OBJECTTYPE_COMMAND, jumptextfaceplayer, SafariZoneEntranceBaobaText, -1
+	object_event  8,  6, SPRITE_GENTLEMAN, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_BROWN, OBJECTTYPE_SCRIPT, 0, SafariZoneEntranceBaobaScript, -1
 
 	object_const_def
 	const SAFARIZONEENTRANCE_OFFICER
@@ -281,6 +281,30 @@ SafariZoneEntranceNextVisitText:
 
 	para "We look forward to"
 	line "your next visit!"
+	done
+
+SafariZoneEntranceBaobaScript:
+	faceplayer
+	opentext
+	checkevent EVENT_GOT_LUCKY_EGG_FROM_BAOBA
+	iftrue_jumpopenedtext SafariZoneEntranceBaobaText
+	writetext SafariZoneEntranceBaobaText
+	promptbutton
+	writetext SafariZoneEntranceBaobaGiftText
+	promptbutton
+	verbosegiveitem LUCKY_EGG
+	iffalse_endtext
+	setevent EVENT_GOT_LUCKY_EGG_FROM_BAOBA
+	jumpthisopenedtext
+
+	text "It helps a #mon"
+	line "grow faster."
+	done
+
+SafariZoneEntranceBaobaGiftText:
+	text "Here, a little"
+	line "something for my"
+	cont "first visitors!"
 	done
 
 SafariZoneEntranceBaobaText:

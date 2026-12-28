@@ -201,6 +201,7 @@ DEF KRIS EQU __trainer_class__
 	const ALLEN
 	const DARIN
 	const KYLE
+	const THOM
 
 	trainerclass COOLTRAINERF ; 1c
 	const FRAN ; blackthorn gym trainer - these need PARTY_LV
@@ -218,6 +219,7 @@ DEF KRIS EQU __trainer_class__
 	const CYBIL
 	const JENN
 	const CARA
+	const KAE
 
 	trainerclass BEAUTY ; 1d
 	const VICTORIA1 ; goldenrod gym trainer
@@ -378,6 +380,7 @@ DEF KRIS EQU __trainer_class__
 	const TIMOTHY
 	const BAILEY
 	const DANIEL
+	const DEVIN
 
 	trainerclass BIKER ; 2d
 	const JIVES ; unused
@@ -430,6 +433,7 @@ DEF KRIS EQU __trainer_class__
 	const KIM
 	const ERIN
 	const TIFFANY
+	const EDA
 
 	trainerclass CAMPER ; 36
 	const ROLAND
@@ -439,6 +443,8 @@ DEF KRIS EQU __trainer_class__
 	const TED
 	const SPENCER
 	const QUENTIN
+	const GRANT
+	const DUFF
 
 	trainerclass EXECUTIVEF ; 37
 	const EXECUTIVEF_1
