@@ -11,4 +11,5 @@ RainDanceMoves:
 	dw HURRICANE
 	dw SCALD
 	dw AQUA_JET
+	dw DIVE
 	dw -1 ; end
