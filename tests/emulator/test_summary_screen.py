@@ -403,6 +403,19 @@ def bg_pal2(game, pal):
     return bytes(game.gb.memory[bank, addr + pal * 8:addr + pal * 8 + 8])
 
 
+def test_healthy_mon_keeps_animating(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        open_summary(game)
+        game._tick(300, False)  # past the first cry and loop
+        pic = set()
+        for _ in range(60):
+            game._tick(5, False)
+            pic.add(bytes(game.gb.memory[0, 0x9800 + 32:0x9800 + 8 * 32]))
+        assert len(pic) > 1
+        assert game.read("wStatsScreenFlags")[0] & 0x40  # SUMMARY_FLAGS_DO_ANIM_F
+
+
 def test_move_info_swaps_party_mon_moves(town_state):
     with Game() as game:
         game.load_state(town_state)

@@ -920,23 +920,23 @@ SummaryScreen_PlaceFrontpic:
 	ld hl, wTempMonDVs
 	predef GetUnownLetter
 	call .GetAnimationParam
-	jr c, .egg
+	jr c, .animate
 	and a
 	jr z, .no_cry
 	call SetDefaultBGPAndOBP
-	call .AnimateMon
+	call .StillPic
 	ld a, [wCurPartySpecies]
 	jmp PlayMonCry2
 
-.egg
-	call .AnimateEgg
+.animate
+	call .Animate ; (ANIM_MON_MENU: cries, then loops)
 	jmp SetDefaultBGPAndOBP
 
 .no_cry
-	call .AnimateMon
+	call .StillPic
 	jmp SetDefaultBGPAndOBP
 
-.AnimateMon:
+.StillPic:
 	ld hl, wStatsScreenFlags
 	set SUMMARY_FLAGS_FINISH_ANIM_F, [hl]
 	ld a, [wCurPartySpecies]
@@ -951,7 +951,7 @@ SummaryScreen_PlaceFrontpic:
 	hlcoord 0, 1
 	jmp _PrepMonFrontpic
 
-.AnimateEgg:
+.Animate:
 	ld a, [wCurPartySpecies]
 	call IsUnown
 	ld a, TRUE
@@ -973,7 +973,9 @@ SummaryScreen_PlaceFrontpic:
 	ret
 
 .GetAnimationParam:
-; carry: egg; else a = 0 if it is fainted or asleep (no cry)
+; carry: animate it (an egg, or a mon neither fainted nor asleep, as the old
+; stats screen did); else a = 0 if it is fainted or asleep (still, no cry),
+; or 1 if it is wild (still, with a cry)
 	ld a, [wMonType]
 	cp WILDMON
 	jr z, .wild
@@ -992,6 +994,9 @@ SummaryScreen_PlaceFrontpic:
 	and SLP_MASK
 	ld a, 0
 	ret nz ; asleep
+	scf
+	ret
+
 .wild
 	ld a, 1
 	and a

@@ -761,12 +761,12 @@ def test_summary_of_an_offer_returns_to_the_screen(menu):
 @pytest.mark.parametrize("slot", (0, 6 + 2), ids=("rental", "offer"))
 def test_summary_animates_and_cries(menu, slot):
     for name in ("PokeAnim_Cry", "PokeAnim_CryNoWait", "PokeAnim_StereoCry", "PlayMonCry2",
-                 "SummaryScreen_PlaceFrontpic.AnimateMon"):
+                 "SummaryScreen_PlaceFrontpic.Animate"):
         menu.hook(name)
         menu.hits.discard(name)
     move_to(menu, slot)
     tap(menu, "start", 120)
-    assert "SummaryScreen_PlaceFrontpic.AnimateMon" in menu.hits  # the animated frontpic
+    assert "SummaryScreen_PlaceFrontpic.Animate" in menu.hits  # the animated frontpic
     assert menu.hits & {"PokeAnim_Cry", "PokeAnim_CryNoWait", "PokeAnim_StereoCry", "PlayMonCry2"}
     menu.until(lambda: rows(menu)[0].startswith(" Yours"), limit=600, button="b", step=30)
 
