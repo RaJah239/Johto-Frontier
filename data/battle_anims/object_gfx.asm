@@ -107,4 +107,5 @@ AnimObjGFX:
 	anim_obj_gfx 19, AnimObjSuperpowerGFX
 	anim_obj_gfx 55, AnimObjGyroBallGFX
 	anim_obj_gfx 18, AnimObjBigWhipGFX
+	anim_obj_gfx 13, AnimObjBigGlowGFX
 	assert_table_length NUM_BATTLE_ANIM_GFX + 1

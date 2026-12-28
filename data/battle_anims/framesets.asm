@@ -253,6 +253,7 @@ BattleAnimFrameData:
 	dw .Frameset_BigWhip            ; BATTLE_ANIM_FRAMESET_BIG_WHIP
 	dw .Frameset_HoneClawsLeft      ; BATTLE_ANIM_FRAMESET_HONE_CLAWS_LEFT
 	dw .Frameset_HoneClawsRight     ; BATTLE_ANIM_FRAMESET_HONE_CLAWS_RIGHT
+	dw .Frameset_BigGlow            ; BATTLE_ANIM_FRAMESET_BIG_GLOW
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1738,3 +1739,8 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET2_HONE_CLAWS_3,  2, OAM_X_FLIP
 	oamframe BATTLE_ANIM_OAMSET2_HONE_CLAWS_4,  1, OAM_X_FLIP
 	oamdelete
+
+.Frameset_BigGlow:
+	oamframe BATTLE_ANIM_OAMSET2_BIG_GLOW_2,  1
+	oamframe BATTLE_ANIM_OAMSET2_BIG_GLOW_1,  1
+	oamrestart

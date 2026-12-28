@@ -3462,25 +3462,58 @@ BattleAnim_FlashCannon:
 	anim_ret
 
 BattleAnim_MirrorShot:
-	anim_3gfx BATTLE_ANIM_GFX_REFLECT, BATTLE_ANIM_GFX_SPEED, BATTLE_ANIM_GFX_BEAM
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_METALLIC
+	anim_2gfx BATTLE_ANIM_GFX_REFLECT, BATTLE_ANIM_GFX_SPEED
 	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_OBPALS_GRAY_AND_YELLOW, $0, $2, $0
 	anim_sound 0, 0, SFX_FLASH
-	anim_call BattleAnim_LightScreen_Branch
-	anim_wait 24
-	anim_obj BATTLE_ANIM_OBJ_BEAM, 64, 92, $0
+	anim_obj BATTLE_ANIM_OBJ_SCREEN, 72, 80, $0
 	anim_wait 4
-	anim_sound 0, 0, SFX_FLASH
-	anim_obj BATTLE_ANIM_OBJ_BEAM, 80, 84, $0
+.glint
+	anim_obj BATTLE_ANIM_OBJ_SHINY, 72, 80, $0
 	anim_wait 4
-	anim_sound 0, 1, SFX_FLASH
-	anim_obj BATTLE_ANIM_OBJ_BEAM, 96, 76, $0
+	anim_obj BATTLE_ANIM_OBJ_SHINY, 72, 80, $10
 	anim_wait 4
-	anim_sound 0, 1, SFX_FLASH
-	anim_obj BATTLE_ANIM_OBJ_BEAM, 112, 68, $0
-	anim_obj BATTLE_ANIM_OBJ_BEAM_TIP, 126, 62, $0
+	anim_obj BATTLE_ANIM_OBJ_SHINY, 72, 80, $20
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_SHINY, 72, 80, $30
+	anim_wait 4
+	anim_loop 2, .glint
 	anim_wait 16
-	anim_incobj  5
-	anim_wait 64
+	anim_clearobjs
+	anim_wait 2 ; hide the old sprites before their graphics are replaced
+	anim_3gfx BATTLE_ANIM_GFX_GLOW, BATTLE_ANIM_GFX_BIG_GLOW, BATTLE_ANIM_GFX_OBJECTS
+	anim_sound 0, 0, SFX_SHINE
+	anim_obj BATTLE_ANIM_OBJ_SMALL_GLOW, 48, 96, $0
+	anim_wait 16
+	anim_clearobjs
+	anim_obj BATTLE_ANIM_OBJ_BIG_GLOW, 48, 96, $0
+	anim_wait 16
+	anim_clearobjs
+	anim_sound 6, 2, SFX_METRONOME
+.stars
+	anim_obj BATTLE_ANIM_OBJ_SHOOTING_STAR, 64, 88, $4
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_SHOOTING_STAR, 64, 72, $4
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_SHOOTING_STAR, 64, 96, $4
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_SHOOTING_STAR, 64, 80, $4
+	anim_wait 4
+	anim_loop 2, .stars
+	anim_wait 12
+	anim_bgeffect BATTLE_BG_EFFECT_ALTERNATE_HUES, $0, $2, $0
+.burst
+	anim_sound 0, 1, SFX_FORESIGHT
+	anim_obj BATTLE_ANIM_OBJ_SHRINKING_GLOW, 148, 36, $0
+	anim_wait 4
+	anim_sound 0, 1, SFX_FORESIGHT
+	anim_obj BATTLE_ANIM_OBJ_SHRINKING_GLOW, 116, 48, $0
+	anim_wait 4
+	anim_sound 0, 1, SFX_FORESIGHT
+	anim_obj BATTLE_ANIM_OBJ_SHRINKING_GLOW, 132, 60, $0
+	anim_wait 4
+	anim_loop 3, .burst
+	anim_wait 8
 	anim_ret
 
 BattleAnim_Substitute:

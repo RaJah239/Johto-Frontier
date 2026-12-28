@@ -1789,6 +1789,37 @@ endr
 	dbsprite  -3,   2, -5, -5, $01, Y_FLIP
 	dbsprite  -2,   2, -5, -5, $01, X_FLIP | Y_FLIP
 
+.OAMData_BigGlow:
+	dbsprite  -2,  -4,  0,  7, $01, $0
+	dbsprite  -1,  -4,  0,  7, $02, $0
+	dbsprite  -3,  -3,  0,  7, $03, $0
+	dbsprite  -2,  -3,  0,  7, $04, $0
+	dbsprite  -1,  -3,  0,  7, $05, $0
+	dbsprite  -3,  -2,  0,  7, $06, $0
+	dbsprite  -2,  -2,  0,  7, $07, $0
+	dbsprite   1,  -4,  0,  7, $01, X_FLIP
+	dbsprite   0,  -4,  0,  7, $02, X_FLIP
+	dbsprite   2,  -3,  0,  7, $03, X_FLIP
+	dbsprite   1,  -3,  0,  7, $04, X_FLIP
+	dbsprite   0,  -3,  0,  7, $05, X_FLIP
+	dbsprite   2,  -2,  0,  7, $06, X_FLIP
+	dbsprite   1,  -2,  0,  7, $07, X_FLIP
+	dbsprite  -2,   1,  0,  7, $01, Y_FLIP
+	dbsprite  -1,   1,  0,  7, $02, Y_FLIP
+	dbsprite  -3,   0,  0,  7, $03, Y_FLIP
+	dbsprite  -2,   0,  0,  7, $04, Y_FLIP
+	dbsprite  -1,   0,  0,  7, $05, Y_FLIP
+	dbsprite  -3,  -1,  0,  7, $06, Y_FLIP
+	dbsprite  -2,  -1,  0,  7, $07, Y_FLIP
+	dbsprite   1,   1,  0,  7, $01, X_FLIP | Y_FLIP
+	dbsprite   0,   1,  0,  7, $02, X_FLIP | Y_FLIP
+	dbsprite   2,   0,  0,  7, $03, X_FLIP | Y_FLIP
+	dbsprite   1,   0,  0,  7, $04, X_FLIP | Y_FLIP
+	dbsprite   0,   0,  0,  7, $05, X_FLIP | Y_FLIP
+	dbsprite   2,  -1,  0,  7, $06, X_FLIP | Y_FLIP
+	dbsprite   1,  -1,  0,  7, $07, X_FLIP | Y_FLIP
+	dbsprite   0,  -1,  0,  7, $08, X_FLIP | Y_FLIP
+
 BattleAnimOAMData2:
 ; entries correspond to BATTLE_ANIM_OAMSET2_* constants (data: BattleAnimOAMData's)
 	table_width 4, BattleAnimOAMData2
@@ -1844,4 +1875,6 @@ BattleAnimOAMData2:
 	battleanimoam $00, 18, BattleAnimOAMData.OAMData_HoneClaws2 ; BATTLE_ANIM_OAMSET2_HONE_CLAWS_2
 	battleanimoam $00, 21, BattleAnimOAMData.OAMData_HoneClaws3 ; BATTLE_ANIM_OAMSET2_HONE_CLAWS_3
 	battleanimoam $00,  9, BattleAnimOAMData.OAMData_HoneClaws3 ; BATTLE_ANIM_OAMSET2_HONE_CLAWS_4
+	battleanimoam $09, 16, BattleAnimOAMData.OAMData_00 ; BATTLE_ANIM_OAMSET2_BIG_GLOW_1
+	battleanimoam $00, 29, BattleAnimOAMData.OAMData_BigGlow ; BATTLE_ANIM_OAMSET2_BIG_GLOW_2
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS2
