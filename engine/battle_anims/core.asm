@@ -68,7 +68,13 @@ endr
 	xor a
 	ld [hli], a ; BATTLEANIMSTRUCT_JUMPTABLE_INDEX
 	ld [hli], a ; BATTLEANIMSTRUCT_VAR1
-	ld [hl], a  ; BATTLEANIMSTRUCT_VAR2
+	ld [hli], a ; BATTLEANIMSTRUCT_VAR2
+	assert BATTLEANIMSTRUCT_VAR2 + 3 == BATTLEANIMSTRUCT_FRAMESET_HI
+	inc hl
+	inc hl
+	inc de
+	ld a, [de]
+	ld [hl], a  ; BATTLEANIMSTRUCT_FRAMESET_HI
 	ret
 
 DeinitBattleAnimation:
@@ -206,8 +212,13 @@ BattleAnim_SetDynamicTileData:
 ; If the frameset ID is dynamic, VAR3 selects one of 8 directions for the XY flip and tile offset.
 	ld hl, BATTLEANIMSTRUCT_FRAMESET_ID
 	add hl, bc
+	ld e, [hl]
+	ld hl, BATTLEANIMSTRUCT_FRAMESET_HI
+	add hl, bc
+	ld a, e
+	sub LOW(FIRST_DYNAMIC_FRAMESET)
 	ld a, [hl]
-	cp FIRST_DYNAMIC_FRAMESET
+	sbc HIGH(FIRST_DYNAMIC_FRAMESET)
 	ret c
 
 	ld hl, BATTLEANIMSTRUCT_VAR3

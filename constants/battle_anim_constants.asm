@@ -11,7 +11,7 @@ DEF BATTLEANIMSTRUCT_FRAMESET_ID     rb ; 03
 DEF BATTLEANIMSTRUCT_FUNCTION        rb ; 04
 DEF BATTLEANIMSTRUCT_PALETTE         rb ; 05
 DEF BATTLEANIMSTRUCT_TILEID          rb ; 06
-DEF BATTLEANIMOBJ_LENGTH EQU _RS - 1 ; discount BATTLEANIMSTRUCT_INDEX
+DEF BATTLEANIMOBJ_LENGTH EQU _RS - 1 + 1 ; discount BATTLEANIMSTRUCT_INDEX, add the frameset high byte
 DEF BATTLEANIMSTRUCT_XCOORD          rb ; 07
 DEF BATTLEANIMSTRUCT_YCOORD          rb ; 08
 DEF BATTLEANIMSTRUCT_XOFFSET         rb ; 09
@@ -24,7 +24,8 @@ DEF BATTLEANIMSTRUCT_VAR1            rb ; 0f
 DEF BATTLEANIMSTRUCT_VAR2            rb ; 10
 DEF BATTLEANIMSTRUCT_VAR3            rb ; 11
 DEF BATTLEANIMSTRUCT_VAR4            rb ; 12
-                                     rb_skip 5
+DEF BATTLEANIMSTRUCT_FRAMESET_HI     rb ; 13 (high byte of the frameset ID)
+                                     rb_skip 4
 DEF BATTLEANIMSTRUCT_LENGTH EQU _RS
 DEF NUM_BATTLE_ANIM_STRUCTS EQU 10 ; see wActiveAnimObjects
 
@@ -729,8 +730,10 @@ DEF FIRST_OAMSET2_FRAMESET EQU const_value
 	const BATTLE_ANIM_FRAMESET_WITHDRAW_SHELL
 	const BATTLE_ANIM_FRAMESET_RED_STAR
 DEF NUM_BATTLE_ANIM_FRAMESETS EQU const_value
-	assert NUM_BATTLE_ANIM_FRAMESETS <= $100, "battle anim frameset IDs must fit in 8 bits"
-; duplicate framesets share the earlier entry (frameset IDs are 8-bit)
+; frameset IDs are 16-bit (BATTLEANIMSTRUCT_FRAMESET_ID + _HI); ReinitBattleAnimFrameset
+; has an entry point per high byte ("page"), so far for pages 0 and 1
+	assert NUM_BATTLE_ANIM_FRAMESETS <= $200, "add a ReinitBattleAnimFrameset page for frameset IDs past $1ff"
+; duplicate framesets share the earlier entry
 DEF BATTLE_ANIM_FRAMESET_HEART EQU BATTLE_ANIM_FRAMESET_BARRAGE_BALL
 DEF BATTLE_ANIM_FRAMESET_MILK_BOTTLE EQU BATTLE_ANIM_FRAMESET_BARRAGE_BALL
 DEF BATTLE_ANIM_FRAMESET_METRONOME_HAND EQU BATTLE_ANIM_FRAMESET_BIG_ROCK

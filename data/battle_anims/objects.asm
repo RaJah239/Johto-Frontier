@@ -10,10 +10,11 @@ MACRO battleanimobj
 	db \2 ; enemy animation y fix param
 	; if $FF: y = y + 5 tiles
 	; else:   y = -y - (1 tile) * (is_softboiled_animation)
-	db \3 ; video sequence
+	db LOW(\3) ; video sequence (frameset)
 	db \4 ; callback
 	db \5 ; palette
 	db \6 ; tile offset
+	db HIGH(\3) ; frameset high byte
 ENDM
 
 BattleAnimObjects:

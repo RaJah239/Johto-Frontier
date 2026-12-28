@@ -4,6 +4,27 @@ FarDeinitBattleAnimation:
 FarReinitBattleAnimFrameset:
 	farjp ReinitBattleAnimFrameset
 
+FarReinitBattleAnimFramesetPage1:
+	farjp ReinitBattleAnimFramesetPage1
+
+FarReinitBattleAnimFramesetSamePage:
+	farjp ReinitBattleAnimFramesetSamePage
+
+; Calls or jumps to the Reinit entry point for the high byte of frameset \2,
+; with a = the low byte. Framesets \2 to \3 (if given) must share that high byte.
+MACRO frameset_reinit ; call|jmp, frameset[, last frameset]
+	IF _NARG > 2
+		assert HIGH(\2) == HIGH(\3), "\2 and \3 must share a frameset high byte"
+	ENDC
+	IF HIGH(\2) == 0
+		\1 FarReinitBattleAnimFrameset
+	ELIF HIGH(\2) == 1
+		\1 FarReinitBattleAnimFramesetPage1
+	ELSE
+		fail "\2 is past $1ff: add a ReinitBattleAnimFrameset page"
+	ENDC
+ENDM
+
 DoBattleAnimFrame:
 	ld hl, BATTLEANIMSTRUCT_FUNCTION
 	add hl, bc
@@ -333,14 +354,14 @@ BattleAnimFunc_PokeBall:
 	add hl, bc
 	add [hl]
 	ld [hl], a
-	ld a, BATTLE_ANIM_FRAMESET_POKE_BALL_3
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_POKE_BALL_3)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_POKE_BALL_3
 	jmp BattleAnim_IncAnonJumptableIndex
 
 .three
 	call BattleAnim_IncAnonJumptableIndex
-	ld a, BATTLE_ANIM_FRAMESET_POKE_BALL_1
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_POKE_BALL_1)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_POKE_BALL_1
 	ld hl, BATTLEANIMSTRUCT_VAR1
 	add hl, bc
 	ld [hl], $0
@@ -369,13 +390,13 @@ BattleAnimFunc_PokeBall:
 	sub $4
 	ld [hl], a
 	ret nz
-	ld a, BATTLE_ANIM_FRAMESET_POKE_BALL_4
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_POKE_BALL_4)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_POKE_BALL_4
 	jmp BattleAnim_IncAnonJumptableIndex
 
 .six
-	ld a, BATTLE_ANIM_FRAMESET_POKE_BALL_5
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_POKE_BALL_5)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_POKE_BALL_5
 	ld hl, BATTLEANIMSTRUCT_JUMPTABLE_INDEX
 	add hl, bc
 	dec [hl]
@@ -383,8 +404,8 @@ BattleAnimFunc_PokeBall:
 
 .seven
 	call GetBallAnimPal
-	ld a, BATTLE_ANIM_FRAMESET_POKE_BALL_2
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_POKE_BALL_2)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_POKE_BALL_2
 	call BattleAnim_IncAnonJumptableIndex
 	ld hl, BATTLEANIMSTRUCT_VAR2
 	add hl, bc
@@ -412,8 +433,8 @@ BattleAnimFunc_PokeBall:
 
 .twelve
 ; Polished Crystal's midair critical-capture shake, on both ball layers.
-	ld a, BATTLE_ANIM_FRAMESET_POKE_BALL_4
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_POKE_BALL_4)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_POKE_BALL_4
 	ld hl, BATTLEANIMSTRUCT_VAR3
 	add hl, bc
 	ld [hl], $10
@@ -441,8 +462,8 @@ BattleAnimFunc_PokeBall:
 	ld hl, BATTLEANIMSTRUCT_XOFFSET
 	add hl, bc
 	ld [hl], 0
-	ld a, BATTLE_ANIM_FRAMESET_POKE_BALL_1
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_POKE_BALL_1)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_POKE_BALL_1
 	jmp BattleAnim_IncAnonJumptableIndex
 
 BattleAnimFunc_PokeBallBlocked:
@@ -521,8 +542,8 @@ BattleAnimFunc_Ember:
 
 .three
 	call BattleAnim_IncAnonJumptableIndex
-	ld a, BATTLE_ANIM_FRAMESET_FLAMETHROWER
-	jmp FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_FLAMETHROWER)
+	frameset_reinit jmp, BATTLE_ANIM_FRAMESET_FLAMETHROWER
 
 BattleAnimFunc_Drop:
 ; Drops obj. The Obj Param dictates how fast it is (lower value is faster) and how long it stays bouncing (lower value is longer). Example: Rock Slide
@@ -783,8 +804,8 @@ BattleAnimFunc_FireBlast:
 	ld [hl], a
 	cp $7
 	jr z, .seven
-	ld a, BATTLE_ANIM_FRAMESET_FIRE_BLAST_IMPACT
-	jmp FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_FIRE_BLAST_IMPACT)
+	frameset_reinit jmp, BATTLE_ANIM_FRAMESET_FIRE_BLAST_IMPACT
 
 .seven
 	ld hl, BATTLEANIMSTRUCT_XCOORD
@@ -801,8 +822,8 @@ BattleAnimFunc_FireBlast:
 
 .set_up_eight
 	call BattleAnim_IncAnonJumptableIndex
-	ld a, BATTLE_ANIM_FRAMESET_EMBER
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_EMBER)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_EMBER
 .eight
 	ld hl, BATTLEANIMSTRUCT_VAR1
 	add hl, bc
@@ -890,8 +911,8 @@ BattleAnimFunc_RazorLeaf:
 	add hl, bc
 	ld [hli], a
 	ld [hl], a
-	ld a, BATTLE_ANIM_FRAMESET_RAZOR_LEAF_2
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_RAZOR_LEAF_2)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_RAZOR_LEAF_2
 	ld hl, BATTLEANIMSTRUCT_PARAM
 	add hl, bc
 	bit 6, [hl]
@@ -984,8 +1005,8 @@ BattleAnimFunc_RazorLeaf:
 	ret
 
 .three
-	ld a, BATTLE_ANIM_FRAMESET_RAZOR_LEAF_1
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_RAZOR_LEAF_1)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_RAZOR_LEAF_1
 	ld hl, BATTLEANIMSTRUCT_OAMFLAGS
 	add hl, bc
 	res 5, [hl]
@@ -1063,10 +1084,14 @@ BattleAnimFunc_RockSmash:
 	and $40
 	rlca
 	rlca
-	add BATTLE_ANIM_FRAMESET_BIG_ROCK
+	assert HIGH(BATTLE_ANIM_FRAMESET_BIG_ROCK) == HIGH(BATTLE_ANIM_FRAMESET_BIG_ROCK + 1)
+	add LOW(BATTLE_ANIM_FRAMESET_BIG_ROCK)
 	ld hl, BATTLEANIMSTRUCT_FRAMESET_ID
 	add hl, bc
 	ld [hl], a
+	ld hl, BATTLEANIMSTRUCT_FRAMESET_HI
+	add hl, bc
+	ld [hl], HIGH(BATTLE_ANIM_FRAMESET_BIG_ROCK)
 .after_frameset
 	call BattleAnim_IncAnonJumptableIndex
 	ld hl, BATTLEANIMSTRUCT_VAR1
@@ -1139,8 +1164,8 @@ BattleAnimFunc_Bubble:
 	ld hl, BATTLEANIMSTRUCT_VAR1
 	add hl, bc
 	ld [hl], $0
-	ld a, BATTLE_ANIM_FRAMESET_PULSING_BUBBLE
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_PULSING_BUBBLE)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_PULSING_BUBBLE
 .two
 	ld hl, BATTLEANIMSTRUCT_XCOORD
 	add hl, bc
@@ -1291,9 +1316,9 @@ BattleAnimFunc_Sing:
 	call BattleAnim_IncAnonJumptableIndex
 	ld hl, BATTLEANIMSTRUCT_PARAM
 	add hl, bc
-	ld a, BATTLE_ANIM_FRAMESET_MUSIC_NOTE_1
+	ld a, LOW(BATTLE_ANIM_FRAMESET_MUSIC_NOTE_1)
 	add [hl] ; BATTLE_ANIM_FRAMESET_MUSIC_NOTE_2 BATTLE_ANIM_FRAMESET_MUSIC_NOTE_3
-	call FarReinitBattleAnimFrameset
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_MUSIC_NOTE_1, BATTLE_ANIM_FRAMESET_MUSIC_NOTE_3
 
 .one
 	ld hl, BATTLEANIMSTRUCT_XCOORD
@@ -1345,8 +1370,8 @@ BattleAnimFunc_WaterGun:
 
 .run_down
 	call BattleAnim_IncAnonJumptableIndex
-	ld a, BATTLE_ANIM_FRAMESET_WATER_GUN_2
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_WATER_GUN_2)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_WATER_GUN_2
 	ld hl, BATTLEANIMSTRUCT_YOFFSET
 	add hl, bc
 	ld [hl], $0
@@ -1369,8 +1394,8 @@ BattleAnimFunc_WaterGun:
 
 .splash
 	call BattleAnim_IncAnonJumptableIndex
-	ld a, BATTLE_ANIM_FRAMESET_WATER_GUN_3
-	jmp FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_WATER_GUN_3)
+	frameset_reinit jmp, BATTLE_ANIM_FRAMESET_WATER_GUN_3
 
 BattleAnimFunc_Powder:
 ; Obj moves down and disappears at x coord $38
@@ -1477,8 +1502,8 @@ BattleAnimFunc_ThunderWave:
 
 .one
 	call BattleAnim_IncAnonJumptableIndex
-	ld a, BATTLE_ANIM_FRAMESET_THUNDER_WAVE_EXTRA
-	jmp FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_THUNDER_WAVE_EXTRA)
+	frameset_reinit jmp, BATTLE_ANIM_FRAMESET_THUNDER_WAVE_EXTRA
 
 BattleAnimFunc_Clamp_Encore:
 ; Claps two objects together, twice. Also used by Encore
@@ -1539,6 +1564,8 @@ BattleAnimFunc_Clamp_Encore:
 	ld a, [hl]
 	assert BATTLE_ANIM_FRAMESET_CLAMP + 1 == BATTLE_ANIM_FRAMESET_CLAMP_FLIPPED
 	assert BATTLE_ANIM_FRAMESET_ENCORE_HAND + 1 == BATTLE_ANIM_FRAMESET_ENCORE_HAND_FLIPPED
+	assert HIGH(BATTLE_ANIM_FRAMESET_CLAMP) == HIGH(BATTLE_ANIM_FRAMESET_CLAMP_FLIPPED)
+	assert HIGH(BATTLE_ANIM_FRAMESET_ENCORE_HAND) == HIGH(BATTLE_ANIM_FRAMESET_ENCORE_HAND_FLIPPED)
 	inc a ; BATTLE_ANIM_FRAMESET_3B (Clamp Flipped)
 	      ; BATTLE_ANIM_FRAMESET_A1 (Hands Flipped)
 	jr .reinit
@@ -1549,7 +1576,7 @@ BattleAnimFunc_Clamp_Encore:
 	ld a, [hl] ; BATTLE_ANIM_FRAMESET_3A (Clamp)
 	           ; BATTLE_ANIM_FRAMESET_A0 (Hands)
 .reinit
-	call FarReinitBattleAnimFrameset
+	call FarReinitBattleAnimFramesetSamePage
 	ld hl, BATTLEANIMSTRUCT_VAR1
 	add hl, bc
 	inc [hl]
@@ -1612,12 +1639,12 @@ BattleAnimFunc_Bite:
 	add hl, bc
 	ld [hl], a
 	add a, a
-	ld a, BATTLE_ANIM_FRAMESET_BITE_1
+	ld a, LOW(BATTLE_ANIM_FRAMESET_BITE_1)
 	jr c, .got_frameset
-	ld a, BATTLE_ANIM_FRAMESET_BITE_2
+	ld a, LOW(BATTLE_ANIM_FRAMESET_BITE_2)
 
 .got_frameset
-	call FarReinitBattleAnimFrameset
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_BITE_1, BATTLE_ANIM_FRAMESET_BITE_2
 	ld hl, BATTLEANIMSTRUCT_VAR1
 	add hl, bc
 	inc [hl]
@@ -1807,8 +1834,9 @@ BattleAnimFunc_Wrap:
 	ld hl, BATTLEANIMSTRUCT_FRAMESET_ID
 	add hl, bc
 	ld a, [hl]
+	assert HIGH(BATTLE_ANIM_FRAMESET_BIND_1) == HIGH(BATTLE_ANIM_FRAMESET_BIND_1 + 1)
 	inc a ; BATTLE_ANIM_FRAMESET_BIND_2
-	call FarReinitBattleAnimFrameset
+	call FarReinitBattleAnimFramesetSamePage
 	jmp BattleAnim_IncAnonJumptableIndex
 
 BattleAnimFunc_LeechSeed:
@@ -1833,8 +1861,8 @@ BattleAnimFunc_LeechSeed:
 	cp $20
 	jr nc, BattleAnim_StepThrownToTarget
 	ld [hl], $40
-	ld a, BATTLE_ANIM_FRAMESET_LEECH_SEED_2
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_LEECH_SEED_2)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_LEECH_SEED_2
 	jmp BattleAnim_IncAnonJumptableIndex
 
 .two
@@ -1848,8 +1876,8 @@ BattleAnimFunc_LeechSeed:
 
 .flutter
 	call BattleAnim_IncAnonJumptableIndex
-	ld a, BATTLE_ANIM_FRAMESET_LEECH_SEED_3
-	jmp FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_LEECH_SEED_3)
+	frameset_reinit jmp, BATTLE_ANIM_FRAMESET_LEECH_SEED_3
 
 BattleAnim_StepThrownToTarget:
 ; Inches object towards the opponent's side in a parabola arc defined by the lower and upper nybble of Obj Param
@@ -2072,8 +2100,8 @@ BattleAnimFunc_Egg:
 
 .seven
 	; Switches Softboiled frameset to egg wobbling
-	ld a, BATTLE_ANIM_FRAMESET_EGG_WOBBLE ; Egg wobbling
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_EGG_WOBBLE) ; Egg wobbling
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_EGG_WOBBLE
 	jmp BattleAnim_IncAnonJumptableIndex
 
 .eight
@@ -2092,8 +2120,8 @@ BattleAnimFunc_Egg:
 
 .nine
 	; First Softboiled BATTLE_ANIM_OBJ_EGG turns into the bottom half frameset
-	ld a, BATTLE_ANIM_FRAMESET_EGG_CRACKED_BOTTOM ; Cracked egg bottom
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_EGG_CRACKED_BOTTOM) ; Cracked egg bottom
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_EGG_CRACKED_BOTTOM
 	ld hl, BATTLEANIMSTRUCT_YOFFSET
 	add hl, bc
 	ld [hl], $4
@@ -2101,8 +2129,8 @@ BattleAnimFunc_Egg:
 
 .eleven
 	; Second Softboiled BATTLE_ANIM_OBJ_EGG
-	ld a, BATTLE_ANIM_FRAMESET_EGG_CRACKED_TOP ; Cracked egg top
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_EGG_CRACKED_TOP) ; Cracked egg top
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_EGG_CRACKED_TOP
 	call BattleAnim_IncAnonJumptableIndex
 	ld hl, BATTLEANIMSTRUCT_VAR1
 	add hl, bc
@@ -2206,9 +2234,9 @@ BattleAnimFunc_Sound:
 	ld [hl], $8 ; duration
 	ld hl, BATTLEANIMSTRUCT_PARAM
 	add hl, bc
-	ld a, BATTLE_ANIM_FRAMESET_SOUND_1
+	ld a, LOW(BATTLE_ANIM_FRAMESET_SOUND_1)
 	add [hl] ; BATTLE_ANIM_FRAMESET_SOUND_2 BATTLE_ANIM_FRAMESET_SOUND_3
-	jmp FarReinitBattleAnimFrameset
+	frameset_reinit jmp, BATTLE_ANIM_FRAMESET_SOUND_1, BATTLE_ANIM_FRAMESET_SOUND_3
 
 .one
 	ld hl, BATTLEANIMSTRUCT_VAR1
@@ -2274,8 +2302,8 @@ BattleAnimFunc_ConfuseRay:
 	and $80
 	rlca
 	ld [hl], a
-	add BATTLE_ANIM_FRAMESET_CONFUSE_RAY_1 ; BATTLE_ANIM_FRAMESET_CONFUSE_RAY_2
-	jmp FarReinitBattleAnimFrameset
+	add LOW(BATTLE_ANIM_FRAMESET_CONFUSE_RAY_1) ; BATTLE_ANIM_FRAMESET_CONFUSE_RAY_2
+	frameset_reinit jmp, BATTLE_ANIM_FRAMESET_CONFUSE_RAY_1, BATTLE_ANIM_FRAMESET_CONFUSE_RAY_2
 
 .one
 	ld hl, BATTLEANIMSTRUCT_PARAM
@@ -2345,7 +2373,9 @@ BattleAnimFunc_Dizzy:
 	add hl, bc
 	add [hl] ; BATTLE_ANIM_FRAMESET_61 BATTLE_ANIM_FRAMESET_62
 	         ; BATTLE_ANIM_FRAMESET_9C BATTLE_ANIM_FRAMESET_9D
-	call FarReinitBattleAnimFrameset
+	assert HIGH(BATTLE_ANIM_FRAMESET_CHICK_1) == HIGH(BATTLE_ANIM_FRAMESET_CHICK_1 + 1)
+	assert HIGH(BATTLE_ANIM_FRAMESET_IMP) == HIGH(BATTLE_ANIM_FRAMESET_IMP + 1)
+	call FarReinitBattleAnimFramesetSamePage
 	ld hl, BATTLEANIMSTRUCT_PARAM
 	add hl, bc
 	ld a, [hl]
@@ -2391,7 +2421,7 @@ BattleAnimFunc_Dizzy:
 	ld a, [hl] ; BATTLE_ANIM_FRAMESET_61
 	           ; BATTLE_ANIM_FRAMESET_9C
 .got_frameset
-	jmp FarReinitBattleAnimFrameset
+	jmp FarReinitBattleAnimFramesetSamePage
 
 BattleAnimFunc_Amnesia:
 ; Creates 3 objects based on Obj Param
@@ -2408,8 +2438,8 @@ BattleAnimFunc_Amnesia:
 	ld hl, BATTLEANIMSTRUCT_PARAM
 	add hl, bc
 	ld a, [hl]
-	add BATTLE_ANIM_FRAMESET_AMNESIA_1 ; BATTLE_ANIM_FRAMESET_AMNESIA_2 BATTLE_ANIM_FRAMESET_AMNESIA_3
-	call FarReinitBattleAnimFrameset
+	add LOW(BATTLE_ANIM_FRAMESET_AMNESIA_1) ; BATTLE_ANIM_FRAMESET_AMNESIA_2 BATTLE_ANIM_FRAMESET_AMNESIA_3
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_AMNESIA_1, BATTLE_ANIM_FRAMESET_AMNESIA_3
 	ld hl, BATTLEANIMSTRUCT_PARAM
 	add hl, bc
 	ld e, [hl]
@@ -2490,8 +2520,8 @@ BattleAnimFunc_String:
 	add hl, bc
 	set OAM_Y_FLIP, [hl]
 .not_param_zero
-	add BATTLE_ANIM_FRAMESET_STRING_SHOT_1 ; BATTLE_ANIM_FRAMESET_STRING_SHOT_2 BATTLE_ANIM_FRAMESET_STRING_SHOT_3
-	jmp FarReinitBattleAnimFrameset
+	add LOW(BATTLE_ANIM_FRAMESET_STRING_SHOT_1) ; BATTLE_ANIM_FRAMESET_STRING_SHOT_2 BATTLE_ANIM_FRAMESET_STRING_SHOT_3
+	frameset_reinit jmp, BATTLE_ANIM_FRAMESET_STRING_SHOT_1, BATTLE_ANIM_FRAMESET_STRING_SHOT_3
 
 BattleAnimFunc_Paralyzed:
 ; Also used by Disable
@@ -2529,8 +2559,8 @@ BattleAnimFunc_Paralyzed:
 	cpl
 	inc a
 	ld [hl], a
-	ld a, BATTLE_ANIM_FRAMESET_PARALYZED_FLIPPED
-	jmp FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_PARALYZED_FLIPPED)
+	frameset_reinit jmp, BATTLE_ANIM_FRAMESET_PARALYZED_FLIPPED
 
 .one
 	ld hl, BATTLEANIMSTRUCT_VAR1
@@ -3005,8 +3035,8 @@ BattleAnimFunc_SpeedLine:
 	add hl, bc
 	ld a, [hl]
 	and $7f
-	add BATTLE_ANIM_FRAMESET_SPEED_LINE_1 ; BATTLE_ANIM_FRAMESET_SPEED_LINE_2 BATTLE_ANIM_FRAMESET_SPEED_LINE_3
-	call FarReinitBattleAnimFrameset
+	add LOW(BATTLE_ANIM_FRAMESET_SPEED_LINE_1) ; BATTLE_ANIM_FRAMESET_SPEED_LINE_2 BATTLE_ANIM_FRAMESET_SPEED_LINE_3
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_SPEED_LINE_1, BATTLE_ANIM_FRAMESET_SPEED_LINE_3
 .one
 	ld hl, BATTLEANIMSTRUCT_PARAM
 	add hl, bc
@@ -3049,8 +3079,8 @@ BattleAnimFunc_Sludge:
 
 .done
 	call BattleAnim_IncAnonJumptableIndex
-	ld a, BATTLE_ANIM_FRAMESET_SLUDGE_BUBBLE_BURST
-	call FarReinitBattleAnimFrameset
+	ld a, LOW(BATTLE_ANIM_FRAMESET_SLUDGE_BUBBLE_BURST)
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_SLUDGE_BUBBLE_BURST
 .two
 	ld hl, BATTLEANIMSTRUCT_YOFFSET
 	add hl, bc
@@ -3161,9 +3191,9 @@ BattleAnimFunc_HealBellNotes:
 	call BattleAnim_IncAnonJumptableIndex
 	ld hl, BATTLEANIMSTRUCT_PARAM
 	add hl, bc
-	ld a, BATTLE_ANIM_FRAMESET_MUSIC_NOTE_1
+	ld a, LOW(BATTLE_ANIM_FRAMESET_MUSIC_NOTE_1)
 	add [hl] ; BATTLE_ANIM_FRAMESET_MUSIC_NOTE_2 BATTLE_ANIM_FRAMESET_MUSIC_NOTE_3
-	call FarReinitBattleAnimFrameset
+	frameset_reinit call, BATTLE_ANIM_FRAMESET_MUSIC_NOTE_1, BATTLE_ANIM_FRAMESET_MUSIC_NOTE_3
 .one
 	ld hl, BATTLEANIMSTRUCT_YOFFSET
 	add hl, bc

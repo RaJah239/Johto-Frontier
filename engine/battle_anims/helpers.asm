@@ -1,4 +1,20 @@
+ReinitBattleAnimFramesetPage1:
+; a = low byte of a frameset ID $100-$1ff
+	push af
+	ld a, 1
+	jr ReinitBattleAnimFramesetPageA
+
 ReinitBattleAnimFrameset:
+; a = frameset ID $00-$ff
+	push af
+	xor a
+ReinitBattleAnimFramesetPageA:
+	ld hl, BATTLEANIMSTRUCT_FRAMESET_HI
+	add hl, bc
+	ld [hl], a
+	pop af
+ReinitBattleAnimFramesetSamePage:
+; a = low byte of the frameset ID; its high byte stays the object's current one
 	ld hl, BATTLEANIMSTRUCT_FRAMESET_ID
 	add hl, bc
 	ld [hl], a
@@ -75,10 +91,12 @@ GetBattleAnimFrame:
 	jr .loop
 
 .GetPointer:
+	ld hl, BATTLEANIMSTRUCT_FRAMESET_HI
+	add hl, bc
+	ld d, [hl]
 	ld hl, BATTLEANIMSTRUCT_FRAMESET_ID
 	add hl, bc
 	ld e, [hl]
-	ld d, 0
 	ld hl, BattleAnimFrameData
 	add hl, de
 	add hl, de
@@ -95,21 +113,27 @@ GetBattleAnimFrame:
 
 GetBattleAnimOAMPointer:
 ; hl = oamset a's entry; object bc's frameset picks the table
-	ld l, a
-	ld h, 0
-	ld a, BATTLEANIMSTRUCT_FRAMESET_ID
-	add c
-	ld e, a
-	adc b
-	sub e
-	ld d, a
-	ld a, [de]
-	sub FIRST_OAMSET2_FRAMESET
-	cp FIRST_DYNAMIC_FRAMESET - FIRST_OAMSET2_FRAMESET
+	push af
+	ld hl, BATTLEANIMSTRUCT_FRAMESET_HI
+	add hl, bc
+	ld d, [hl]
+	ld hl, BATTLEANIMSTRUCT_FRAMESET_ID
+	add hl, bc
+	ld e, [hl]
+	assert FIRST_OAMSET2_FRAMESET > 0
+	ld hl, -FIRST_OAMSET2_FRAMESET
+	add hl, de
 	ld de, BattleAnimOAMData
-	jr nc, .got_table
+	jr nc, .got_table ; ID < FIRST_OAMSET2_FRAMESET
+	ld de, -(FIRST_DYNAMIC_FRAMESET - FIRST_OAMSET2_FRAMESET)
+	add hl, de
+	ld de, BattleAnimOAMData
+	jr c, .got_table ; ID >= FIRST_DYNAMIC_FRAMESET
 	ld de, BattleAnimOAMData2
 .got_table
+	pop af
+	ld l, a
+	ld h, 0
 	add hl, hl
 	add hl, hl
 	add hl, de

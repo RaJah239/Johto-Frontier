@@ -324,7 +324,9 @@ def frameset_bounds():
 @pytest.mark.parametrize("table", ["BattleAnimOAMData", "BattleAnimOAMData2"])
 def test_framesets_pick_their_oamset_table(town_state, table):
     first, dynamic = frameset_bounds()
-    framesets = {"BattleAnimOAMData": (first - 1, dynamic), "BattleAnimOAMData2": (first, dynamic - 1)}[table]
+    # frameset IDs are 16-bit: $100 + first has a low byte in the second table's range
+    framesets = {"BattleAnimOAMData": (first - 1, dynamic, 0x100 + first, 0x1FF),
+                 "BattleAnimOAMData2": (first, dynamic - 1)}[table]
     if first == dynamic and table == "BattleAnimOAMData2":
         pytest.skip("no framesets use BattleAnimOAMData2 yet")
     with Game() as game:
@@ -332,9 +334,87 @@ def test_framesets_pick_their_oamset_table(town_state, table):
         struct = game.symbol("wActiveAnimObjects")[1]
         bank, base = game.symbol(table)
         for frameset in framesets:
-            game.gb.memory[struct + 3] = frameset  # BATTLEANIMSTRUCT_FRAMESET_ID
-            regs = game.call("GetBattleAnimOAMPointer", A=5, B=struct >> 8, C=struct & 0xFF)
-            assert regs["HL"] == base + 5 * 4, frameset
+            regs = game.call("GetBattleAnimOAMPointer", A=5, B=struct >> 8, C=struct & 0xFF,
+                             wram_bank=ANIM_WRAM_BANK, raw_writes={"wActiveAnimObjects": anim_struct(
+                                 o3=frameset & 0xFF, o13=frameset >> 8)})
+            assert regs["HL"] == base + 5 * 4, hex(frameset)
+            assert regs["A"] == 5
+
+
+FRAMESET_HI = 0x13  # BATTLEANIMSTRUCT_FRAMESET_HI
+ANIM_WRAM_BANK = 5  # wActiveAnimObjects's WRAMX bank
+DURATION, FRAME, VAR3 = 0x0C, 0x0D, 0x11
+
+
+def anim_struct(**fields):
+    """A blank battle_anim_struct with the given byte offsets set ({"o3": 1})."""
+    data = bytearray(0x18)
+    for key, value in fields.items():
+        data[int(key[1:], 16)] = value
+    return bytes(data)
+
+
+def test_reinit_frameset_entry_points_set_the_high_byte(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        struct = game.symbol("wActiveAnimObjects")[1]
+        bc = dict(B=struct >> 8, C=struct & 0xFF)
+        data = anim_struct(o3=0x77, oc=5, od=3)
+        for name, a, hi in (("ReinitBattleAnimFramesetPage1", 0x12, 1),
+                            ("ReinitBattleAnimFramesetSamePage", 0x34, 1),
+                            ("ReinitBattleAnimFrameset", 0x56, 0),
+                            ("ReinitBattleAnimFramesetSamePage", 0x78, 0)):
+            data = game.call(name, A=a, wram_bank=ANIM_WRAM_BANK, raw_writes={"wActiveAnimObjects": data},
+                             reads=(("wActiveAnimObjects", 0x18),), **bc)["wActiveAnimObjects"]
+            assert (data[3], data[FRAMESET_HI]) == (a, hi), name
+            assert (data[DURATION], data[FRAME]) == (0, 0xFF), name
+            data = data[:DURATION] + b"\x05\x03" + data[FRAME + 1:]
+
+
+def test_frame_pointer_uses_the_frameset_high_byte(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        struct = game.symbol("wActiveAnimObjects")[1]
+        bank, table = game.symbol("BattleAnimFrameData")
+        for frameset in (0x02, 0x102):
+            regs = game.call("GetBattleAnimFrame.GetPointer", B=struct >> 8, C=struct & 0xFF, wram_bank=ANIM_WRAM_BANK,
+                             raw_writes={"wActiveAnimObjects": anim_struct(
+                                 o3=frameset & 0xFF, o13=frameset >> 8, od=1)})
+            entry = table + 2 * frameset
+            pointer = game.gb.memory[bank, entry] | game.gb.memory[bank, entry + 1] << 8
+            assert regs["HL"] == pointer + 2, hex(frameset)  # frame 1
+
+
+def test_dynamic_framesets_past_255(town_state):
+    """IDs from FIRST_DYNAMIC_FRAMESET up, 16-bit, take VAR3's tile offset."""
+    first, dynamic = frameset_bounds()
+    with Game() as game:
+        game.load_state(town_state)
+        struct = game.symbol("wActiveAnimObjects")[1]
+        for frameset, offset in ((dynamic - 1, 0), (dynamic, 8), (0x100, 8), (0x100 + first, 8)):
+            regs = game.call("BattleAnim_SetDynamicTileData", B=struct >> 8, C=struct & 0xFF, wram_bank=ANIM_WRAM_BANK,
+                             raw_writes={"wActiveAnimObjects": anim_struct(
+                                 o3=frameset & 0xFF, o13=frameset >> 8, o11=1),  # VAR3 1: NW, +8
+                                 "wBattleAnimTempTileID": b"\x10"},
+                             reads=(("wBattleAnimTempTileID", 1),))
+            assert regs["wBattleAnimTempTileID"] == bytes([0x10 + offset]), hex(frameset)
+
+
+@pytest.mark.parametrize("obj", [1, "last"])
+def test_init_copies_the_frameset_high_byte(town_state, obj):
+    with Game() as game:
+        game.load_state(town_state)
+        struct = game.symbol("wActiveAnimObjects")[1]
+        bank, objects = game.symbol("BattleAnimObjects")
+        count = len(re.findall(r"^\s*battleanimobj ", (ROOT / "data/battle_anims/objects.asm")
+                               .read_text(encoding="utf-8"), re.M))
+        index = count - 1 if obj == "last" else obj
+        data = game.call("InitBattleAnimation", B=struct >> 8, C=struct & 0xFF, D=index >> 8,
+                         wram_bank=ANIM_WRAM_BANK, reads=(("wActiveAnimObjects", 0x18),),
+                         raw_writes={"wActiveAnimObjects": anim_struct(o13=0xFF),
+                                     "wBattleObjectTempID": bytes([index & 0xFF])})["wActiveAnimObjects"]
+        row = bytes(game.gb.memory[bank, objects + 7 * index:objects + 7 * index + 7])
+        assert (data[3], data[FRAMESET_HI]) == (row[2], row[6])
 
 
 def gfx_ids():
