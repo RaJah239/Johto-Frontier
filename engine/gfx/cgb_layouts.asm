@@ -380,9 +380,10 @@ SummaryScreen_ApplyMonPals::
 	lb bc, 12, 8
 	ld a, SUMMARY_PAL_POKEMON
 	call FillBoxCGB
+	; the page arrows, unseen until the page's palettes are set
 	hlcoord 8, 0, wAttrmap
 	lb bc, 1, SCREEN_WIDTH - 8
-	ld a, SUMMARY_PAL_POKEMON
+	ld a, SUMMARY_PAL_SIDE_WINDOW
 	call FillBoxCGB
 	hlcoord 7, 1, wAttrmap
 	lb bc, 11, SCREEN_WIDTH - 7
@@ -410,7 +411,7 @@ SummaryScreen_ApplyMonPals::
 	ldcoord_a 5, 12, wAttrmap
 	ld a, SUMMARY_PAL_GENDER_MARKER
 	ldcoord_a 5, 9, wAttrmap
-	ld a, X_FLIP | SUMMARY_PAL_POKEMON
+	ld a, X_FLIP | SUMMARY_PAL_SIDE_WINDOW
 	ldcoord_a 19, 0, wAttrmap
 	; the item icon over the level (green page)
 	hlcoord 2, 8, wAttrmap

@@ -65,6 +65,19 @@ SummaryScreenInit::
 	xor a
 	ldh [hBGMapAddress], a
 
+	; keep the frame unseen until the first page's palettes are set: the
+	; mon's palette goes out with the others (SummaryScreen_ApplyMonPals)
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld hl, wBGPals1
+	ld bc, 8 palettes
+	ld a, $ff ; white
+	call ByteFill
+	pop af
+	ldh [rSVBK], a
+
 	farcall SummaryScreen_LoadFont
 	call SummaryScreen_InitTiles
 

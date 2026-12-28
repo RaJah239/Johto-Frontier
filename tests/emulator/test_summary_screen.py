@@ -571,3 +571,19 @@ def test_bills_pc_summary_unscrolls_and_returns(town_state):
         game.press("b", 2, 200)
         assert "BillsPC_RestoreUI" in game.hits
         assert hram(game, "hSCY") == scroll
+
+def test_frame_stays_unseen_until_the_first_page(town_state):
+    """Opening, only the mon's palette goes out before the first page sets the
+    panels': the frame and page arrows don't show in stale colors first."""
+    with Game() as game:
+        game.load_state(town_state)
+        seen = []
+        bank, addr = game.symbol("SummaryScreen_LoadPage")
+        game.gb.hook_register(bank, addr, lambda _: seen.append(bytes(game.read("wBGPals2", 64))), None)
+        open_summary(game)
+        pals = seen[0]
+        for pal in range(8):
+            if pal != 1:  # the mon's
+                assert pals[pal * 8:pal * 8 + 8] == b"\xff" * 8, pal
+        attrs = bytes(game.read("wAttrmap", 20))
+        assert attrs[9] & 7 == SIDE_PAL and attrs[19] & 7 == SIDE_PAL  # the page arrows
