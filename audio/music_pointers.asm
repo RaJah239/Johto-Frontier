@@ -103,4 +103,6 @@ Music:
 	dba Music_FinalPokemonBW
 	dba Music_GymLeaderBattlePrism
 	dba Music_Tetris
+	dba Music_Route14
+	dba Music_SafariZoneGate
 	assert_table_length NUM_MUSIC_SONGS

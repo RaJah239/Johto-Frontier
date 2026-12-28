@@ -102,6 +102,8 @@
 	const MUSIC_FINAL_POKEMON_BW
 	const MUSIC_GYM_LEADER_BATTLE_PRISM
 	const MUSIC_TETRIS
+	const MUSIC_ROUTE_14
+	const MUSIC_SAFARI_ZONE_GATE
 DEF NUM_MUSIC_SONGS EQU const_value
 
 ; GetMapMusic picks music for these values (see home/map.asm)

@@ -159,6 +159,11 @@ SECTION "Tetris Music", ROMX
 INCLUDE "audio/music/tetris.asm"
 
 
+SECTION "Safari Zone Music", ROMX
+INCLUDE "audio/music/route14_hgss.asm"
+INCLUDE "audio/music/safari_zone_gate_hgss.asm"
+
+
 SECTION "Sound Effects", ROMX
 
 INCLUDE "audio/sfx.asm"

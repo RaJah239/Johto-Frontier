@@ -139,6 +139,8 @@ MusicPlayerSongs::
 	db MUSIC_ZINNIA_BATTLE_THEME
 	db MUSIC_GYM_LEADER_BATTLE_PRISM
 	db MUSIC_TETRIS
+	db MUSIC_ROUTE_14
+	db MUSIC_SAFARI_ZONE_GATE
 .SongsEnd
 	db -1  ; end
 
@@ -263,6 +265,8 @@ MusicPlayerSongNamePointers::
 	dba .FinalPokemonBW       ; MUSIC_FINAL_POKEMON_BW
 	dba .GymLeaderBattlePrism ; MUSIC_GYM_LEADER_BATTLE_PRISM
 	dba .Tetris               ; MUSIC_TETRIS
+	dba .Route14              ; MUSIC_ROUTE_14
+	dba .SafariZoneGate       ; MUSIC_SAFARI_ZONE_GATE
 
 	assert_table_length NUM_MUSIC_SONGS
 
@@ -366,3 +370,5 @@ MusicPlayerSongNamePointers::
 .FinalPokemonBW:      db " B/W Final #mon@"
 .GymLeaderBattlePrism: db " Gym Leader Prism@"
 .Tetris:               db "  Battle Tetris!@"
+.Route14:              db "    Route 14@"
+.SafariZoneGate:       db "Safari Zone Gate@"

@@ -227,8 +227,28 @@ def arrival(map_name):
     return min(floor, key=lambda p: abs(p[0] - width) + abs(p[1] - height))
 
 
+def music_id(name):
+    text = (ROOT / "constants/music_constants.asm").read_text(encoding="utf-8")
+    return re.findall(r"^\tconst (MUSIC_\w+)", text, re.M).index(name)
+
+
+def expected_music(map_name):
+    if map_name in ("ROUTE_14", "ROUTE_15", "CLIFF_EDGE_GATE", "CLIFF_CAVE"):
+        return "MUSIC_ROUTE_14"
+    if map_name == "SAFARI_ZONE_GATE_POKECENTER_1F":
+        return "MUSIC_POKEMON_CENTER"
+    return "MUSIC_SAFARI_ZONE_GATE"
+
+
+def test_ported_tracks_are_in_the_music_player():
+    songs = (ROOT / "data/music/musicplayer_songs.asm").read_text(encoding="utf-8")
+    for name in ("MUSIC_ROUTE_14", "MUSIC_SAFARI_ZONE_GATE"):
+        assert f"\tdb {name}\n" in songs
+        assert f"; {name}\n" in songs
+
+
 @pytest.mark.parametrize("map_name", NEW_MAPS)
-def test_new_maps_load_with_their_tileset(town, map_name):
+def test_new_maps_load_with_their_tileset_and_music(town, map_name):
     game, snapshot = town
     game.load_state(snapshot)
     x, y = arrival(map_name)
@@ -236,6 +256,8 @@ def test_new_maps_load_with_their_tileset(town, map_name):
     tileset = MAPS[map_name][2]
     if tileset in TILESETS:
         assert game.read("wMapTileset")[0] == TILESETS[tileset]
+    assert game.read("wMapMusic")[0] == music_id(expected_music(map_name))
+    assert game.read("wMusicPlaying")[0]  # the track is running
     # arriving through a door steps the player one tile out of it
     px, py = game.read("wXCoord")[0], game.read("wYCoord")[0]
     assert abs(px - x) + abs(py - y) <= 1, (map_name, (x, y), (px, py))
