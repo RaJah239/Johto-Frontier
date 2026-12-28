@@ -40,6 +40,10 @@ def enter_route1_grass(game):
                            ("left", 90)):
         game.press(button, frames, 30)
     assert game.read("wMapGroup", 2) == bytes((15, 3))  # Route 1
+    # the map's weather is rolled at random on entry: battles start clear
+    # (callers that test weather write wFieldWeather after this)
+    game.write("wGroupWeather", b"\x00")
+    game.write("wFieldWeather", b"\x00")
 
 
 def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
