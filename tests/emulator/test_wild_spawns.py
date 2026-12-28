@@ -29,6 +29,8 @@ SPECIES, EVENT_FLAG, LEVEL, STATE = 0xA, 0xC, 0xE, 0xF
 # the spawns' state bytes, after OBJECT_SPAWN_DX/DY in the player's object struct
 SPAWN_STEPS, SPAWN_EVENT, SPAWN_EMOTE = 0x24, 0x25, 0x26
 WILDSPAWN_EVENT_TOUCH = 3 << 5
+WILDSPAWN_EVENT_MOVE = 1 << 5
+OW_TELEPORTER = 0xB
 MOD_NOMAD_SIGIL = None  # parsed below
 WILD_BATTLE = 1
 USE_DAYTIME_PAL_F = 2
@@ -302,6 +304,30 @@ def test_bumping_a_spawn_queues_its_battle(route_state):
         set_player_byte(game, SPAWN_EVENT, 0)
         game.call("WildSpawnBumpCheck", B=struct >> 8, C=struct & 0xFF)
         assert player_byte(game, SPAWN_EVENT) == WILDSPAWN_EVENT_TOUCH | index
+
+
+def test_moving_spawn_reappears_without_trashing_sprites(route_state):
+    """WildSpawnMoveScript's `appear LAST_TALKED` must show the spawn itself:
+    unresolved, object $FE read sprite 0 and copied 239 junk tiles over the
+    sprites in VRAM bank 1 (the player's walking frames included)."""
+    with Game() as game:
+        game.load_state(route_state)
+        index, _ = bring_spawns_on_screen(game)[0]
+        _, (bank, start) = map_object(game, index)
+        state = game.gb.memory[bank, start + STATE]
+        game.gb.memory[bank, start + STATE] = (state & ~0xF) | OW_TELEPORTER
+        player_tiles = bytes(game.gb.memory[1, 0x8000:0x80C0]) + bytes(game.gb.memory[1, 0x8800:0x88C0])
+        appeared = []
+        game.gb.hook_register(*game.symbol("CopyObjectStruct"),
+                              lambda _: appeared.append(game.read_raw("hMapObjectIndex")[0]), None)
+        game.hook("WildSpawnNewSpot")
+        set_player_byte(game, SPAWN_EVENT, WILDSPAWN_EVENT_MOVE | index)
+        game.until(lambda: "WildSpawnNewSpot" in game.hits, limit=600)
+        game.tick(120)
+        assert bytes(game.gb.memory[1, 0x8000:0x80C0]) + bytes(game.gb.memory[1, 0x8800:0x88C0]) == player_tiles
+        assert appeared and appeared[0] == index, appeared  # `appear` shows the spawn itself
+        obj, _ = map_object(game, index)
+        assert obj[TYPE] & 0xF == OBJECTTYPE_WILDSPAWN
 
 
 def test_removed_spawn_frees_its_slot(route_state):
