@@ -9,6 +9,7 @@ StallMoves:
 	dw COUNTER
 	dw LEECH_SEED
 	dw GROWTH
+	dw HONE_CLAWS
 	dw AGILITY
 	dw SCREECH
 	dw HARDEN

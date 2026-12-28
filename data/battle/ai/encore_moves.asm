@@ -21,6 +21,7 @@ EncoreMoves:
 	dw SUBSTITUTE
 	dw SPIDER_WEB
 	dw BULK_UP
+	dw HONE_CLAWS
 	dw ROOST
 	dw STICKY_WEB
 	dw GROWL

@@ -132,6 +132,7 @@
 	const HI_JUMP_KICK
 	const HIDDEN_FORCE
 	const HIDDEN_POWER
+	const HONE_CLAWS
 	const HORN_ATTACK
 	const HOWL
 	const HURRICANE

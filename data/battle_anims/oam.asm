@@ -1390,7 +1390,6 @@ endr
 	dbsprite   2,  -1, 0, 0, $01, X_FLIP | Y_FLIP
 	dbsprite   3,  -1, 0, 0, $00, X_FLIP | Y_FLIP
 
-
 .OAMData_fb:
 	dbsprite  -2,  -2, 0, 0, $00, $0
 	dbsprite  -1,  -2, 0, 0, $01, $0
@@ -1730,6 +1729,66 @@ endr
 	dbsprite   0,   1, 0, 0, $04, $0
 	dbsprite   1,   1, 0, 0, $05, $0
 
+.OAMData_HoneClaws1:
+	dbsprite   0,   0,  1,  1, $00, $0
+	dbsprite  -1,   0,  1,  1, $01, $0
+	dbsprite   0,   0,  1,  1, $01, X_FLIP
+	dbsprite  -1,   0,  1,  1, $01, Y_FLIP
+	dbsprite  -1,   0,  1,  1, $01, X_FLIP | Y_FLIP
+	dbsprite  -1,  -1,  4,  4, $00, $0
+	dbsprite  -2,  -1,  4,  4, $01, $0
+	dbsprite  -1,  -1,  4,  4, $01, X_FLIP
+	dbsprite  -2,   0,  4,  4, $01, Y_FLIP
+	dbsprite  -1,   0,  4,  4, $01, X_FLIP | Y_FLIP
+	dbsprite  -1,  -1, -1, -1, $00, $0
+	dbsprite  -2,  -1, -1, -1, $01, $0
+	dbsprite  -1,  -1, -1, -1, $01, X_FLIP
+	dbsprite  -2,   0, -1, -1, $01, Y_FLIP
+	dbsprite  -1,   0, -1, -1, $01, X_FLIP | Y_FLIP
+
+.OAMData_HoneClaws2:
+	dbsprite   0,   0,  1,  1, $00, $0
+	dbsprite  -1,   0,  3,  7, $00, $0
+	dbsprite  -2,   0,  3,  7, $01, $0
+	dbsprite  -1,   0,  3,  7, $01, X_FLIP
+	dbsprite  -2,   1,  3,  7, $01, Y_FLIP
+	dbsprite  -1,   1,  3,  7, $01, X_FLIP | Y_FLIP
+	dbsprite  -1,  -1,  4,  4, $00, $0
+	dbsprite  -2,   0,  6,  2, $00, $0
+	dbsprite  -3,   0,  6,  2, $01, $0
+	dbsprite  -2,   0,  6,  2, $01, X_FLIP
+	dbsprite  -3,   1,  6,  2, $01, Y_FLIP
+	dbsprite  -2,   1,  6,  2, $01, X_FLIP | Y_FLIP
+	dbsprite  -1,  -1, -1, -1, $00, $0
+	dbsprite  -2,   0,  1, -3, $00, $0
+	dbsprite  -3,   0,  1, -3, $01, $0
+	dbsprite  -2,   0,  1, -3, $01, X_FLIP
+	dbsprite  -3,   1,  1, -3, $01, Y_FLIP
+	dbsprite  -2,   1,  1, -3, $01, X_FLIP | Y_FLIP
+
+.OAMData_HoneClaws3:
+	dbsprite   0,   0,  1,  1, $00, $0
+	dbsprite  -1,   0,  3,  7, $00, $0
+	dbsprite  -2,   1,  5,  5, $00, $0
+	dbsprite  -1,  -1,  4,  4, $00, $0
+	dbsprite  -2,   0,  6,  2, $00, $0
+	dbsprite  -2,   1,  0,  0, $00, $0
+	dbsprite  -1,  -1, -1, -1, $00, $0
+	dbsprite  -2,   0,  1, -3, $00, $0
+	dbsprite  -2,   1, -5, -5, $00, $0
+	dbsprite  -3,   1,  5,  5, $01, $0
+	dbsprite  -2,   1,  5,  5, $01, X_FLIP
+	dbsprite  -3,   2,  5,  5, $01, Y_FLIP
+	dbsprite  -2,   2,  5,  5, $01, X_FLIP | Y_FLIP
+	dbsprite  -3,   1,  0,  0, $01, $0
+	dbsprite  -2,   1,  0,  0, $01, X_FLIP
+	dbsprite  -3,   2,  0,  0, $01, Y_FLIP
+	dbsprite  -2,   2,  0,  0, $01, X_FLIP | Y_FLIP
+	dbsprite  -3,   1, -5, -5, $01, $0
+	dbsprite  -2,   1, -5, -5, $01, X_FLIP
+	dbsprite  -3,   2, -5, -5, $01, Y_FLIP
+	dbsprite  -2,   2, -5, -5, $01, X_FLIP | Y_FLIP
+
 BattleAnimOAMData2:
 ; entries correspond to BATTLE_ANIM_OAMSET2_* constants (data: BattleAnimOAMData's)
 	table_width 4, BattleAnimOAMData2
@@ -1781,4 +1840,8 @@ BattleAnimOAMData2:
 	battleanimoam $0c,  6, BattleAnimOAMData.OAMData_BigWhip1 ; BATTLE_ANIM_OAMSET2_BIG_WHIP_1
 	battleanimoam $00,  6, BattleAnimOAMData.OAMData_BigWhip2 ; BATTLE_ANIM_OAMSET2_BIG_WHIP_2
 	battleanimoam $06,  6, BattleAnimOAMData.OAMData_BigWhip3 ; BATTLE_ANIM_OAMSET2_BIG_WHIP_3
+	battleanimoam $00, 15, BattleAnimOAMData.OAMData_HoneClaws1 ; BATTLE_ANIM_OAMSET2_HONE_CLAWS_1
+	battleanimoam $00, 18, BattleAnimOAMData.OAMData_HoneClaws2 ; BATTLE_ANIM_OAMSET2_HONE_CLAWS_2
+	battleanimoam $00, 21, BattleAnimOAMData.OAMData_HoneClaws3 ; BATTLE_ANIM_OAMSET2_HONE_CLAWS_3
+	battleanimoam $00,  9, BattleAnimOAMData.OAMData_HoneClaws3 ; BATTLE_ANIM_OAMSET2_HONE_CLAWS_4
 	assert_table_length NUM_BATTLE_ANIM_OAMSETS2

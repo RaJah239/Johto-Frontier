@@ -126,6 +126,7 @@ MoveNames::
 	li "Hi-Jump Kick"
 	li "Hidden Force"
 	li "Hidden Power"
+	li "Hone Claws"
 	li "Horn Attack"
 	li "Howl"
 	li "Hurricane"

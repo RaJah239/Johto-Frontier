@@ -7600,3 +7600,37 @@ BattleAnim_Extrasensory:
 	anim_wait 64
 	anim_incbgeffect BATTLE_BG_EFFECT_TELEPORT
 	anim_jump BattleAnim_ShowMon_1
+
+BattleAnim_HoneClaws:
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_GRAY
+	anim_2gfx BATTLE_ANIM_GFX_CUT, BATTLE_ANIM_GFX_SPEED
+	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_OBPALS_GRAY_AND_YELLOW, $0, $2, $0
+	anim_sound 0, 1, SFX_SCRATCH
+	anim_obj BATTLE_ANIM_OBJ_HONE_CLAWS_RIGHT, 24, 84, $0
+	anim_wait 7
+	anim_sound 0, 1, SFX_SHINE
+	anim_wait 5
+	anim_sound 0, 1, SFX_SCRATCH
+	anim_obj BATTLE_ANIM_OBJ_HONE_CLAWS_LEFT, 72, 84, $0
+	anim_wait 7
+	anim_sound 0, 1, SFX_SHINE
+	anim_wait 5
+.loop
+	anim_sound 0, 1, SFX_SCRATCH
+	anim_obj BATTLE_ANIM_OBJ_HONE_CLAWS_RIGHT, 24, 84, $0
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_PULSING_SPARKLE_YFIX, 20, 72, $0
+	anim_wait 5
+	anim_sound 0, 1, SFX_SHINE
+	anim_obj BATTLE_ANIM_OBJ_PULSING_SPARKLE_YFIX, 28, 104, $0
+	anim_wait 5
+	anim_sound 0, 1, SFX_SCRATCH
+	anim_obj BATTLE_ANIM_OBJ_HONE_CLAWS_LEFT, 72, 84, $0
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_PULSING_SPARKLE_YFIX, 76, 72, $0
+	anim_wait 5
+	anim_sound 0, 1, SFX_SHINE
+	anim_obj BATTLE_ANIM_OBJ_PULSING_SPARKLE_YFIX, 68, 104, $0
+	anim_wait 5
+	anim_loop 3, .loop
+	anim_ret

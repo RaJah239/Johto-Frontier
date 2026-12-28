@@ -140,6 +140,7 @@ MoveTable: ; every move, alphabetically by name
 	dw HI_JUMP_KICK  ; Hi-Jump Kick
 	dw HIDDEN_FORCE  ; Hidden Force
 	dw HIDDEN_POWER  ; Hidden Power
+	dw HONE_CLAWS    ; Hone Claws
 	dw HORN_ATTACK   ; Horn Attack
 	dw HOWL          ; Howl
 	dw HURRICANE     ; Hurricane

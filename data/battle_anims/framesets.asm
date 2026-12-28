@@ -251,6 +251,8 @@ BattleAnimFrameData:
 	dw .Frameset_SuperpowerStar     ; BATTLE_ANIM_FRAMESET_SUPERPOWER_STAR
 	dw .Frameset_GyroBall          ; BATTLE_ANIM_FRAMESET_GYRO_BALL
 	dw .Frameset_BigWhip            ; BATTLE_ANIM_FRAMESET_BIG_WHIP
+	dw .Frameset_HoneClawsLeft      ; BATTLE_ANIM_FRAMESET_HONE_CLAWS_LEFT
+	dw .Frameset_HoneClawsRight     ; BATTLE_ANIM_FRAMESET_HONE_CLAWS_RIGHT
 	dw .Frameset_PoisonJab           ; BATTLE_ANIM_FRAMESET_POISON_JAB
 	dw .Frameset_BugBuzz             ; BATTLE_ANIM_FRAMESET_BUG_BUZZ
 	dw .Frameset_MediumHorn          ; BATTLE_ANIM_FRAMESET_MEDIUM_HORN
@@ -1722,3 +1724,17 @@ BattleAnimFrameData:
 	oamframe BATTLE_ANIM_OAMSET2_BIG_WHIP_1,  1
 	oamframe BATTLE_ANIM_OAMSET2_BIG_WHIP_3,  1
 	oamrestart
+
+.Frameset_HoneClawsLeft:
+	oamframe BATTLE_ANIM_OAMSET2_HONE_CLAWS_1,  1
+	oamframe BATTLE_ANIM_OAMSET2_HONE_CLAWS_2,  1
+	oamframe BATTLE_ANIM_OAMSET2_HONE_CLAWS_3,  2
+	oamframe BATTLE_ANIM_OAMSET2_HONE_CLAWS_4,  1
+	oamdelete
+
+.Frameset_HoneClawsRight:
+	oamframe BATTLE_ANIM_OAMSET2_HONE_CLAWS_1,  1, OAM_X_FLIP
+	oamframe BATTLE_ANIM_OAMSET2_HONE_CLAWS_2,  1, OAM_X_FLIP
+	oamframe BATTLE_ANIM_OAMSET2_HONE_CLAWS_3,  2, OAM_X_FLIP
+	oamframe BATTLE_ANIM_OAMSET2_HONE_CLAWS_4,  1, OAM_X_FLIP
+	oamdelete

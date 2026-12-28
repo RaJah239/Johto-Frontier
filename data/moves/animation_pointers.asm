@@ -128,6 +128,7 @@ BattleAnimations::
 	dba BattleAnim_HiJumpKick
 	dba BattleAnim_HiddenForce
 	dba BattleAnim_HiddenPower
+	dba BattleAnim_HoneClaws
 	dba BattleAnim_HornAttack
 	dba BattleAnim_Howl
 	dba BattleAnim_Hurricane

@@ -178,4 +178,5 @@ MoveEffectsPointers:
 	dw CrystalBolt
 	dw PayDay
 	dw GyroBall
+	dw HoneClaws
 	assert_table_length NUM_MOVE_EFFECTS

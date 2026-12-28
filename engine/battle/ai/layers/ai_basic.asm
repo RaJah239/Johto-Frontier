@@ -338,6 +338,8 @@ AI_IsSelfBoostEffect:
 	jr z, .yes
 	cp EFFECT_WORK_UP
 	jr z, .yes
+	cp EFFECT_HONE_CLAWS
+	jr z, .yes
 	cp EFFECT_MYSTIC_DANCE
 	jr z, .yes
 .no

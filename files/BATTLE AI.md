@@ -89,7 +89,7 @@ Crystal Bolt counts as hitting Ground types for neutral damage, as it does in ba
 
 ### 4. Smart play
 Each kind of move gets its own check. The main ones:
-- **Setting up** (Swords Dance, Nasty Plot, Calm Mind, Bulk Up, Dragon Dance, Quiver Dance, Growth, Work Up, Belly Drum, Agility, Amnesia…):
+- **Setting up** (Swords Dance, Nasty Plot, Calm Mind, Bulk Up, Dragon Dance, Quiver Dance, Growth, Work Up, Hone Claws, Belly Drum, Agility, Amnesia…):
   - Belly Drum never at half HP or less (it fails), nor while you could knock it out in two hits (paying half its HP would make that one)
   - only when you can't knock it out this turn
   - Agility only when it's slower
@@ -244,7 +244,7 @@ Last of all, the AI plays out every move it was seriously considering: any move 
 
 Attacks and healing moves are played out first. **Boosting, status and anti-boost moves are only played out if no attack wins**: when attacking already wins, setting up only gives you time to heal, switch or set up yourself.
 
-**You setting up:** an attack, heal or status move only counts as a win if your Pokémon couldn't turn the fight around by using its boosting move (Swords Dance, Nasty Plot, Dragon Dance, Calm Mind, Bulk Up, Quiver Dance, Agility, Amnesia, Growth, Work Up, Belly Drum (+6 Attack for half its HP), Mystic Dance or Fury Drive) once or twice first and then attacking. On those turns you boost instead of attacking (unless your hit would already knock it out, or you heal, sleep or recharge), and it hits you every turn, before the boost if it moves first. This also covers its own set-up plans: Swords Dance only wins if it still wins when you boost back. Each boost changes your hits, its hits on you and the turn order by the usual stat stage multipliers (worked out from your current stages, up to +6). It isn't checked when your Pokémon:
+**You setting up:** an attack, heal or status move only counts as a win if your Pokémon couldn't turn the fight around by using its boosting move (Swords Dance, Nasty Plot, Dragon Dance, Calm Mind, Bulk Up, Quiver Dance, Agility, Amnesia, Growth, Work Up, Hone Claws, Belly Drum (+6 Attack for half its HP), Mystic Dance or Fury Drive) once or twice first and then attacking. On those turns you boost instead of attacking (unless your hit would already knock it out, or you heal, sleep or recharge), and it hits you every turn, before the boost if it moves first. This also covers its own set-up plans: Swords Dance only wins if it still wins when you boost back. Each boost changes your hits, its hits on you and the turn order by the usual stat stage multipliers (worked out from your current stages, up to +6). It isn't checked when your Pokémon:
 - is Taunted, Encored, locked into a move by a Choice item, in the middle of Outrage, Thrash, Rollout or a charging move, asleep for more than this turn, or recharging
 - has Contrary
 - faces its Pokémon with Unaware, which ignores your boosts
@@ -320,7 +320,7 @@ At the start of every turn, unless it's trapped, the AI plays out a one-on-one b
   - Hydration cures its status in the rain
   - **Tenacity** (a 1/3 chance each turn) counts as curing its status on the third turn
 - **Berries:** an HP Berry (Berry, Gold Berry, Silver Berry…) is eaten at the end of a turn below half HP, a status Berry when the Pokémon has its status. **Harvest** regrows the Berry, also one eaten before this fight: every turn in the sun, otherwise every other turn (it's a 50% chance).
-- **Setting up:** if its Pokémon has a boosting move (Swords Dance, Nasty Plot, Dragon Dance, Calm Mind, Bulk Up, Quiver Dance, Agility, Amnesia, Growth, Work Up, Belly Drum (+6 Attack for half its HP), Mystic Dance or Fury Drive), the AI also tries setting up before attacking (not with Contrary):
+- **Setting up:** if its Pokémon has a boosting move (Swords Dance, Nasty Plot, Dragon Dance, Calm Mind, Bulk Up, Quiver Dance, Agility, Amnesia, Growth, Work Up, Hone Claws, Belly Drum (+6 Attack for half its HP), Mystic Dance or Fury Drive), the AI also tries setting up before attacking (not with Contrary):
   - it plays out boosting 1, 2, 3… times (up to 6) and keeps the fewest boosts that win
   - on each set-up turn after the first it heals instead when the healing rule above says so, and it stops boosting early as soon as its attack would knock you out
   - you get a hit every set-up turn; if you're faster (or use priority) your hit lands before the boost, otherwise after it

@@ -184,6 +184,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_KNOCK_OFF,        AI_Smart_KnockOff
 	dbw EFFECT_GROWTH,           AI_Smart_Growth
 	dbw EFFECT_WORK_UP,          AI_Smart_Growth
+	dbw EFFECT_HONE_CLAWS,       AI_Smart_SwordsDance
 	dbw EFFECT_HIT_AND_SWITCH,   AI_Smart_HitAndSwitch
 	dbw EFFECT_LEVEL_DAMAGE,     AI_Smart_StaticDamage
 	dbw EFFECT_KINGS_SHIELD,     AI_Smart_KingsShield
@@ -777,6 +778,7 @@ endr
 	db EFFECT_BARRIER
 	db EFFECT_GROWTH
 	db EFFECT_WORK_UP
+	db EFFECT_HONE_CLAWS
 	db EFFECT_PARALYZE
 	db EFFECT_BURN
 	db EFFECT_TOXIC

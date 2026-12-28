@@ -218,6 +218,17 @@ def test_work_up_raises_attack_and_sp_atk(town_state, move, weather, stages):
         take_turn(game)
         assert game.read("wPlayerAtkLevel")[0] == game.read("wPlayerSAtkLevel")[0] == BASE_STAT_LEVEL + stages
 
+@pytest.mark.parametrize("atk, acc, rises", [(7, 7, (1, 1)), (13, 7, (0, 1)), (7, 13, (1, 0)), (13, 13, (0, 0))])
+def test_hone_claws_raises_attack_and_accuracy(town_state, atk, acc, rises):
+    # either stat alone at +6 still lets the other rise
+    with Game() as game:
+        begin(game, town_state, moves=("HONE_CLAWS",))
+        game.write("wPlayerAtkLevel", [atk])
+        game.write("wPlayerAccLevel", [acc])
+        take_turn(game)
+        assert game.read("wPlayerAtkLevel")[0] == atk + rises[0]
+        assert game.read("wPlayerAccLevel")[0] == acc + rises[1]
+
 @pytest.mark.parametrize("move, toxic", [("POISON_FANG", True), ("POISON_STING", False)])
 def test_poison_fang_poisons_badly(town_state, move, toxic):
     with Game() as game:

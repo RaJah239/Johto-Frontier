@@ -2238,3 +2238,9 @@ GyroBall:
 	checkfaint
 	kingsrock
 	endmove
+
+HoneClaws:
+	usedmovetext
+	doturn
+	farcommand
+	endmove

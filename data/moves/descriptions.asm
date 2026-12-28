@@ -130,6 +130,7 @@ MoveDescriptions::
 	dw HiJumpKickDescription
 	dw HiddenForceDescription
 	dw HiddenPowerDescription
+	dw HoneClawsDescription
 	dw HornAttackDescription
 	dw HowlDescription
 	dw HurricaneDescription
@@ -1219,3 +1220,7 @@ PowerWhipDescription:
 ExtrasensoryDescription:
 	db   "A peculiar power"
 	line "that may flinch.@"
+
+HoneClawsDescription:
+	db   "Sharpens claws to"
+	line "raise Atk and Acc.@"
