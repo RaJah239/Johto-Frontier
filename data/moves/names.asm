@@ -43,6 +43,7 @@ MoveNames::
 	li "Cotton Spore"
 	li "Counter"
 	li "Covet"
+	li "Cross Poison"
 	li "Crunch"
 	li "Crystal Bolt"
 	li "Curse"

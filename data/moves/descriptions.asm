@@ -47,6 +47,7 @@ MoveDescriptions::
 	dw CottonSporeDescription
 	dw CounterDescription
 	dw CovetDescription
+	dw CrossPoisonDescription
 	dw CrunchDescription
 	dw CrystalBoltDescription
 	dw CurseDescription
@@ -1234,3 +1235,7 @@ SnarlDescription:
 SpiritBreakDescription:
 	db   "Breaks the spirit"
 	line "to lower Spcl.Atk.@"
+
+CrossPoisonDescription:
+	db   "Often lands a crit"
+	line "and may poison.@"

@@ -192,7 +192,7 @@ def test_dive_hides_underwater_then_hits(town_state):
         assert hp(game, "wEnemyMonHP") < foe
         assert not game.read("wPlayerSubStatus3")[0] & 1 << 5
 
-@pytest.mark.parametrize("move", ["POWER_WHIP", "EXTRASENSORY"])
+@pytest.mark.parametrize("move", ["POWER_WHIP", "EXTRASENSORY", "CROSS_POISON"])
 def test_plain_ported_hits_hit(town_state, move):
     with Game() as game:
         begin(game, town_state, moves=(move,))

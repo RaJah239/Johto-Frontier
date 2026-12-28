@@ -1,5 +1,6 @@
 CriticalHitMoves:
 	dw BLAZE_KICK
+	dw CROSS_POISON
 	dw DRILL_RUN
 	dw KARATE_CHOP
 	dw LEAF_BLADE

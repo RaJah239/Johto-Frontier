@@ -57,6 +57,7 @@ MoveTable: ; every move, alphabetically by name
 	dw COTTON_SPORE  ; Cotton Spore
 	dw COUNTER       ; Counter
 	dw COVET         ; Covet
+	dw CROSS_POISON  ; Cross Poison
 	dw CRUNCH        ; Crunch
 	dw CRYSTAL_BOLT  ; Crystal Bolt
 	dw CURSE         ; Curse

@@ -49,6 +49,7 @@
 	const COTTON_SPORE
 	const COUNTER
 	const COVET
+	const CROSS_POISON
 	const CRUNCH
 	const CRYSTAL_BOLT
 	const CURSE

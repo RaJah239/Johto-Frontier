@@ -45,6 +45,7 @@ BattleAnimations::
 	dba BattleAnim_CottonSpore
 	dba BattleAnim_Counter
 	dba BattleAnim_Covet
+	dba BattleAnim_CrossPoison
 	dba BattleAnim_Crunch
 	dba BattleAnim_CrystalBolt
 	dba BattleAnim_Curse

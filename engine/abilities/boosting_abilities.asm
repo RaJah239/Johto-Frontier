@@ -552,6 +552,7 @@ PunchingMoves:
 
 SharpMoves:
 	dw AERIAL_ACE
+	dw CROSS_POISON
 	dw CUT
 	dw DRAGON_CLAW
 	dw LEAF_BLADE

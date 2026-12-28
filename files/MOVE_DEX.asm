@@ -320,6 +320,7 @@
 |   Type   |     Name     | Category | Power | Acc  | PP | Description                                                          |
 +----------+--------------+----------+-------+------+----+----------------------------------------------------------------------+
 | Poison   | Acid         | Special  |   40  | 100% | 30 | 20% chance to burn the target                                        |
+| Poison   | Cross Poison | Physical |   70  | 100% | 20 | High critical hit ratio; 10% chance to poison the target             |
 | Poison   | Gunk Shot    | Physical |  120  |  85% | 10 | 20% chance to poison the target                                      |
 | Poison   | Poison Fang  | Physical |   50  | 100% | 15 | 50% chance to badly poison the target                                |
 | Poison   | Poison Jab   | Physical |   80  | 100% | 15 | 30% chance to poison the target                                      |

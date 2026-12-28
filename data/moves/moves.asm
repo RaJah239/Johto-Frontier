@@ -60,6 +60,7 @@ Moves::
 	move COTTON_SPORE, EFFECT_SPEED_DOWN_2,        0, GRASS,         STATUS,   100, 40,   0
 	move COUNTER,      EFFECT_COUNTER,             1, FIGHTING,      PHYSICAL, 100, 20,   0
 	move COVET,        EFFECT_THIEF,              60, NORMAL,        PHYSICAL, 100, 25, 100
+	move CROSS_POISON, EFFECT_POISON_HIT,         70, POISON,        PHYSICAL, 100, 20,  10
 	move CRUNCH,       EFFECT_DEFENSE_DOWN_HIT,   80, DARK,          PHYSICAL, 100, 15,  20
 	move CRYSTAL_BOLT, EFFECT_CRYSTAL_BOLT,       70, ELECTRIC,      SPECIAL,  100, 20,   0
 	move CURSE,        EFFECT_CURSE,               0, CURSE_TYPE,    STATUS,   100, 10,   0
