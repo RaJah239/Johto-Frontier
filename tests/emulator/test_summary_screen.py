@@ -30,7 +30,7 @@ BG_ROW_18 = 0x9800 + 18 * 32
 BLUE_INTERRUPTS = bytes((22, 1, 31, 0, 35, 1, 43, 0, 47, 1, 55, 0, 59, 1, 67, 0,
                          71, 1, 79, 0, 83, 1, 91, 0, 127, 2, 0xFF))
 DIGIT_0 = 0xF6
-TILE_PP, TILE_PP_2, TILE_ITEM, TILE_CATEGORY = 0x4D, 0x53, 0x44, 0x50
+TILE_PP, TILE_PP_2, TILE_ITEM, TILE_CATEGORY, TILE_CONTACT = 0x4D, 0x53, 0x44, 0x50, 0x52
 FONT_PP = 0xC2  # "<PP>"
 OAM_ITEM_TITLE, OAM_MOVE_TITLE, OAM_A_INFO, OAM_ARROW = 0x4C, 0x50, 0x40, 0x5C
 ARROW_PALS = (6, 6, 7, 7)
@@ -372,6 +372,10 @@ def test_move_info_shows_category_power_and_description(town_state):
         assert row[1:3] == bytes((TILE_CATEGORY, TILE_CATEGORY + 1))
         number(row[8:11])   # power (Tackle has one)
         number(row[15:18])  # accuracy
+        # Tackle: physical colors where the hardware gets them, and contact
+        assert bg_pal2(game, 0)[2:6] == rom(game, "MoveCategoryIconPals", 4)
+        assert row[3] == TILE_CONTACT
+        assert bg_tile(game, 0, TILE_CONTACT) == rom(game, "ContactIconGFX", 16)
         # the description's second line moved from half-shown row 16 to 17
         assert tilemap_row(game, 15)[1] != SPACE
         assert tilemap_row(game, 16)[1:19] == bytes((SPACE,)) * 18
@@ -379,6 +383,9 @@ def test_move_info_shows_category_power_and_description(town_state):
 
         game.press("down", 2, 60)
         assert game.read("wSummaryScreenPage")[0] == 1
+        # Leer: status colors, no contact
+        assert bg_pal2(game, 0)[2:6] == rom(game, "MoveCategoryIconPals", 4, 2 * 4)
+        assert tilemap_row(game, 13)[3] == SPACE
         assert oam(game, 21)[0][0] == first_y + 20
         game.press("up", 2, 60)
         game.press("up", 2, 60)  # wraps to the last move
@@ -389,6 +396,11 @@ def test_move_info_shows_category_power_and_description(town_state):
         assert page(game) == GREEN
         assert tab_title(game) == OAM_ITEM_TITLE
         assert obj_pal(game, 7) == ball
+
+
+def bg_pal2(game, pal):
+    bank, addr = game.symbol("wBGPals2")
+    return bytes(game.gb.memory[bank, addr + pal * 8:addr + pal * 8 + 8])
 
 
 def test_move_info_swaps_party_mon_moves(town_state):

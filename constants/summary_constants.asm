@@ -84,6 +84,7 @@ DEF SUMMARY_TILE_EXP_RIGHT                  EQU $42
 DEF SUMMARY_TILE_SHINY                      EQU $43
 DEF SUMMARY_TILE_ITEM                       EQU $44 ; 3x3 (LoadSummaryItemIcon)
 DEF SUMMARY_TILE_CATEGORY                   EQU $50 ; 2 (SummaryScreen_LoadCategoryIcon)
+DEF SUMMARY_TILE_CONTACT                    EQU $52 ; move info (shares the orange page's Unown)
 DEF SUMMARY_TILE_PP                         EQU $4d ; "PP": its left third
 DEF SUMMARY_TILE_PP_2                       EQU $53 ; and the rest (after the Unown letters)
 DEF SUMMARY_TILE_PP_3                       EQU $54

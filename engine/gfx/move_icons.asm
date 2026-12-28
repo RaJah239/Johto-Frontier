@@ -1815,13 +1815,29 @@ SummaryScreen_GetMoveIcon::
 
 SummaryScreen_LoadCategoryIcon::
 ; b = move: its category's icon to vTiles2 SUMMARY_TILE_CATEGORY, and its
-; colors to colors 1-2 of BG palette 0 (wBGPals1 and the hardware's).
+; colors to colors 1-2 of BG palette 0 (wBGPals1, wBGPals2 and the
+; hardware's); if it makes contact, the contact icon at (3, 13) of wTilemap.
+	xor a
+	ldh [rVBK], a ; the requests below go to the bank selected (SwitchPage leaves 1)
+	push bc
 	call GetMoveIconIndices
 	push de
 	call GetCategoryIconGFX
 	ld hl, vTiles2 tile SUMMARY_TILE_CATEGORY
 	lb bc, BANK(MoveCategoryIconGFX), 2
 	call Request2bpp
+	pop de
+	pop bc
+	push de
+	call MoveIcons_IsContact
+	jr nc, .no_contact
+	ld de, ContactIconGFX ; (in the category's colors, as it shares their palette)
+	ld hl, vTiles2 tile SUMMARY_TILE_CONTACT
+	lb bc, BANK(ContactIconGFX), 1
+	call Request2bpp
+	ld a, SUMMARY_TILE_CONTACT
+	ldcoord_a 3, 13
+.no_contact
 	pop de
 	ld a, e
 	add a
@@ -1834,7 +1850,13 @@ SummaryScreen_LoadCategoryIcon::
 	push af
 	ld a, BANK(wBGPals1)
 	ldh [rSVBK], a
+	push hl
 	ld de, wBGPals1 + 1 colors
+	ld bc, 2 colors
+	call CopyBytes
+	pop hl
+	assert BANK(wBGPals1) == BANK(wBGPals2)
+	ld de, wBGPals2 + 1 colors ; what hCGBPalUpdate uploads
 	ld bc, 2 colors
 	call CopyBytes
 	pop af
