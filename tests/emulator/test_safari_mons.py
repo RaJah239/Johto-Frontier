@@ -15,8 +15,9 @@ import pytest
 from harness import SPECIES, Game
 from opening import reach_town
 from test_debug_menu import DEBUG_ROM, needs_debug_rom, new_debug_game
+from test_field_guide import CELLS, CHANCE_ROUTINES, GUIDE_FISH, GUIDE_GRASS, GUIDE_SURF, built_lists
 from test_safari_game import SAFARI_GAME_F, warp_to
-from test_safari_zone_maps import ROOT, arrival
+from test_safari_zone_maps import CONSTS, ROOT, arrival
 
 DATA = ROOT / "data/wild/safari_mons.asm"
 MORN, DAY, NITE, EVE = 0, 1, 2, 3
@@ -256,3 +257,60 @@ def test_sweet_scent_while_surfing_picks_from_the_surf_list(game):
     assert game.read("wScriptVar")[0] == 1
     species = game.read("wTempWildMonSpecies")[0]
     assert species in {SPECIES[s] for _, s, *_ in LISTS[("SAFARI_ZONE_AREA_3", "Surf")]}
+
+
+GUIDE_KINDS = {GUIDE_GRASS: ("Morn", "Day", "Nite"), GUIDE_SURF: ("Surf",),
+               GUIDE_FISH: ("OldRod", "GoodRod", "SuperRod")}
+ANY_TIME = 1 << MORN | 1 << DAY | 1 << NITE
+
+
+def guide_species(area, method):
+    found = []
+    for kind in GUIDE_KINDS[method]:
+        for _, species, *_ in LISTS.get((area, kind), []):
+            if SPECIES[species] not in found:
+                found.append(SPECIES[species])
+    return found
+
+
+@pytest.mark.parametrize("area", AREAS)
+def test_each_area_fits_the_field_guide(area):
+    for method in GUIDE_KINDS:
+        assert len(guide_species(area, method)) <= CELLS, method
+
+
+@pytest.mark.parametrize("area", AREAS)
+def test_field_guide_lists_every_safari_mon(game, area):
+    group, number = CONSTS[area][:2]
+    lists = built_lists(game, group, number)
+    for method in GUIDE_KINDS:
+        assert lists[method] == guide_species(area, method), method
+
+
+def chance(area, kind, species):
+    return sum(c for c, s, *_ in LISTS.get((area, kind), []) if SPECIES[s] == species)
+
+
+@pytest.mark.parametrize("time", (MORN, NITE, EVE), ids=("morn", "nite", "eve"))
+@pytest.mark.parametrize("area", AREAS)
+def test_field_guide_chances_are_the_safari_lists(game, area, time):
+    group, number = CONSTS[area][:2]
+    for method, kinds in GUIDE_KINDS.items():
+        for species in guide_species(area, method):
+            regs = game.call(CHANCE_ROUTINES[method], writes={
+                "wMapGroup": [group], "wMapNumber": [number], "wTimeOfDay": [time],
+                "wGuideNow": [0], "wGuideTimes": [0]},
+                raw_writes={"wGuideSpecies": species.to_bytes(2, "little")},
+                reads=[("wGuideChance", 3), ("wGuideNow", 1), ("wGuideTimes", 1)])
+            chances = [chance(area, kind, species) for kind in kinds]
+            where = (method, species)
+            if method == GUIDE_SURF:
+                assert regs["wGuideNow"][0] == chances[0] and regs["wGuideTimes"][0] == ANY_TIME, where
+                continue
+            assert list(regs["wGuideChance"]) == chances, where
+            if method == GUIDE_FISH:
+                assert regs["wGuideTimes"][0] == ANY_TIME, where
+                continue
+            times = sum(1 << t for t, c in enumerate(chances) if c)
+            assert regs["wGuideTimes"][0] == times, where
+            assert regs["wGuideNow"][0] == chances[DAY if time == EVE else time], where

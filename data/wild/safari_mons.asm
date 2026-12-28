@@ -8,7 +8,8 @@
 ;	safari_mon chance (%), SPECIES, min level, max level
 ; and ends with end_safari_mons, which checks that its chances add up to 100.
 ; An area that is not listed has no Safari Game encounters. A rod still bites
-; as often as the map's fish group says.
+; as often as the map's fish group says. The Field Guide shows up to
+; GUIDE_CELLS species each for an area's land, surf and rod lists.
 
 MACRO safari_mon
 	db \1 ; chance
@@ -27,19 +28,9 @@ DEF SAFARI_MONS_CHANCE = 0
 DEF SAFARI_MON_LENGTH EQU 5
 DEF SAFARI_SURF_RATE EQU 8 percent ; per step while surfing
 
-; an area's lists, in order
-	const_def
-	const SAFARI_LIST_MORN
-	const SAFARI_LIST_DAY
-	const SAFARI_LIST_NITE
-	const SAFARI_LIST_SURF
-	const SAFARI_LIST_OLD_ROD
-	const SAFARI_LIST_GOOD_ROD
-	const SAFARI_LIST_SUPER_ROD
-DEF NUM_SAFARI_LISTS EQU const_value
-
 MACRO safari_area
-; map, morning, day, night, surf, Old Rod, Good Rod, Super Rod lists
+; map, then its lists in SAFARI_LIST_* order: morning, day, night, surf,
+; Old Rod, Good Rod, Super Rod
 	map_id \1
 	dw \2, \3, \4, \5, \6, \7, \8
 ENDM
@@ -85,7 +76,7 @@ SafariZoneMons:
 	safari_mon 10, MILTANK,    20, 20
 	safari_mon 10, DROWZEE,    23, 23
 	safari_mon 10, CLEFAIRY,   18, 18
-	safari_mon  5, SLOWBRO,    21, 21
+	safari_mon  5, LOPUNNY,    21, 21
 	safari_mon  5, TAUROS,     20, 20
 	safari_mon  4, MR__MIME,   22, 22
 	safari_mon  1, CHANSEY,    24, 24
@@ -170,7 +161,7 @@ SafariZoneMons:
 	safari_mon 10, MISDREAVUS, 20, 20
 	safari_mon  5, QUAGSIRE,   22, 22
 	safari_mon  5, LOMBRE,     23, 23
-	safari_mon  4, HAUNTER,    22, 22
+	safari_mon  4, SURSKIT,    22, 22
 	safari_mon  1, MUK,        25, 25
 	end_safari_mons
 

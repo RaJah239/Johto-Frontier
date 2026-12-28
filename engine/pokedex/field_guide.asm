@@ -155,6 +155,8 @@ Guide_BuildLists:
 	xor a
 	call ByteFill
 
+	call Guide_FindSafariArea
+	jmp c, Guide_AddSafariMons
 	newfarcall GrassWildmonsForGuide
 	jr nc, .no_grass
 	ld de, wGuideBuffer
@@ -303,6 +305,136 @@ Guide_AddFish:
 	pop bc
 	dec c
 	jr nz, .rod
+	ret
+
+Guide_FindSafariArea:
+; carry if the map is a Safari Zone area, with its SafariZoneMons list
+; pointers (SAFARI_LIST_* order) in wGuideBuffer
+	ld hl, SafariZoneMons
+.find
+	ld a, BANK(SafariZoneMons)
+	call GetFarByte
+	cp -1
+	ret z ; (no carry)
+	inc hl
+	ld b, a
+	ld a, BANK(SafariZoneMons)
+	call GetFarByte
+	inc hl
+	ld c, a
+	ld a, [wMapGroup]
+	cp b
+	jr nz, .next
+	ld a, [wMapNumber]
+	cp c
+	jr z, .found
+.next
+	ld de, NUM_SAFARI_LISTS * 2
+	add hl, de
+	jr .find
+
+.found
+	ld de, wGuideBuffer
+	ld bc, NUM_SAFARI_LISTS * 2
+	ld a, BANK(SafariZoneMons)
+	call FarCopyBytes
+	scf
+	ret
+
+Guide_SafariList:
+; hl = the area's list a (SAFARI_LIST_*) from wGuideBuffer; z (and a = 0) if
+; it has none
+	add a
+	add LOW(wGuideBuffer)
+	ld l, a
+	adc HIGH(wGuideBuffer)
+	sub l
+	ld h, a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	or h
+	ret
+
+Guide_AddSafariMons:
+; The species of all the area's lists: its times of day's to GUIDE_GRASS, the
+; surf list's to GUIDE_SURF and the rods' to GUIDE_FISH
+	assert SAFARI_LIST_NITE + 1 == SAFARI_LIST_SURF && SAFARI_LIST_SURF + 1 == SAFARI_LIST_OLD_ROD
+	ld c, 0
+.list
+	ld b, GUIDE_GRASS
+	ld a, c
+	cp SAFARI_LIST_SURF
+	jr c, .got_method
+	ld b, GUIDE_SURF
+	jr z, .got_method
+	ld b, GUIDE_FISH
+.got_method
+	push bc
+	call Guide_SafariList
+	call nz, .AddList
+	pop bc
+	inc c
+	ld a, c
+	cp NUM_SAFARI_LISTS
+	jr c, .list
+	ret
+
+.AddList:
+; the species of list hl (chance, species, min and max level; the chances add
+; up to 100) to method b
+	ld c, 0 ; the chances so far
+.mon
+	ld a, BANK(SafariZoneMons)
+	call GetFarByte
+	add c
+	ld c, a
+	inc hl
+	push hl
+	push bc
+	ld a, BANK(SafariZoneMons)
+	call GetFarWord
+	ld d, h
+	ld e, l
+	call Guide_Add
+	pop bc
+	pop hl
+	ld de, 2 + 2 ; the species and levels
+	add hl, de
+	ld a, c
+	cp 100
+	jr c, .mon
+	ret
+
+Guide_SafariChance:
+; a = the chance (%) of wGuideSpecies in the area's list a (SAFARI_LIST_*;
+; Guide_FindSafariArea first), 0 if it has none
+	call Guide_SafariList
+	ret z
+	lb bc, 0, 0 ; b = its chance, c = the chances so far
+.mon
+	ld a, BANK(SafariZoneMons)
+	call GetFarByte
+	ld e, a
+	add c
+	ld c, a
+	inc hl
+	push hl
+	ld a, BANK(SafariZoneMons)
+	call GetFarWord
+	call Guide_IsSpeciesHL
+	pop hl
+	jr nz, .next
+	ld a, b
+	add e
+	ld b, a
+.next
+	ld de, 2 + 2 ; the species and levels
+	add hl, de
+	ld a, c
+	cp 100
+	jr c, .mon
+	ld a, b
 	ret
 
 Guide_Add:
@@ -1317,7 +1449,9 @@ Guide_CaughtCount:
 
 Guide_GrassChances:
 ; by morning, day and night; now (the evening: 60% day, 40% night, as
-; GetTimeOfDayNotEve)
+; GetTimeOfDayNotEve; a Safari Zone area's day list)
+	call Guide_FindSafariArea
+	jr c, .safari
 	newfarcall GrassWildmonsForGuide
 	ld de, wGuideBuffer
 	ld bc, GRASS_WILDDATA_LENGTH
@@ -1351,6 +1485,7 @@ Guide_GrassChances:
 	maskbits NUM_DAYTIMES
 	cp EVE_F
 	jr z, .evening
+.now
 	ld e, a
 	ld d, 0
 	ld hl, wGuideChance
@@ -1358,6 +1493,38 @@ Guide_GrassChances:
 	ld a, [hl]
 	ld [wGuideNow], a
 	ret
+
+.safari
+	assert SAFARI_LIST_MORN == MORN_F && SAFARI_LIST_DAY == DAY_F && SAFARI_LIST_NITE == NITE_F
+	ld de, wGuideChance
+	ld c, 1 << MORN_F
+	xor a ; SAFARI_LIST_MORN
+.safari_time
+	push af
+	push bc
+	push de
+	call Guide_SafariChance
+	pop de
+	pop bc
+	ld [de], a
+	inc de
+	and a
+	jr z, .safari_not_met
+	ld a, [wGuideTimes]
+	or c
+	ld [wGuideTimes], a
+.safari_not_met
+	sla c
+	pop af
+	inc a
+	cp SAFARI_LIST_NITE + 1
+	jr c, .safari_time
+	ld a, [wTimeOfDay]
+	maskbits NUM_DAYTIMES
+	cp EVE_F
+	jr nz, .now
+	ld a, DAY_F ; as ChooseWildEncounter_Safari
+	jr .now
 
 .evening
 	ld a, [wGuideChance + DAY_F]
@@ -1376,6 +1543,14 @@ Guide_GrassChances:
 	ret
 
 Guide_SurfChances:
+	call Guide_FindSafariArea
+	jr nc, .not_safari
+	ld a, SAFARI_LIST_SURF
+	call Guide_SafariChance
+	ld [wGuideNow], a
+	jr Guide_AnyTime
+
+.not_safari
 	newfarcall WaterWildmonsForGuide
 	ld de, wGuideBuffer
 	ld bc, WATER_WILDDATA_LENGTH
@@ -1432,7 +1607,9 @@ Guide_SetChances:
 Guide_FishChances:
 ; by rod, now, given a bite (Fish: a random byte picks the first slot whose
 ; chance is at least it); when it bites on any rod (TimeFishGroups: a day
-; species, else a night one)
+; species, else a night one). A Safari Zone area's rod lists instead.
+	call Guide_FindSafariArea
+	jmp c, .safari
 	call GetFishingGroup
 	dec a
 	ld hl, FishGroups + 1 ; past the chance of a bite
@@ -1523,6 +1700,28 @@ Guide_FishChances:
 	ld a, e
 	cp LOW(wGuideChance + 3)
 	jmp nz, .rod
+	ret
+
+.safari
+	assert SAFARI_LIST_GOOD_ROD == SAFARI_LIST_OLD_ROD + 1 && SAFARI_LIST_SUPER_ROD == SAFARI_LIST_OLD_ROD + 2
+	ld de, wGuideChance
+	ld a, SAFARI_LIST_OLD_ROD
+.safari_rod
+	push af
+	push de
+	call Guide_SafariChance
+	pop de
+	ld [de], a
+	inc de
+	and a
+	jr z, .safari_next
+	ld a, MORN | DAY | NITE
+	ld [wGuideTimes], a
+.safari_next
+	pop af
+	inc a
+	cp SAFARI_LIST_SUPER_ROD + 1
+	jr c, .safari_rod
 	ret
 
 Guide_TimeFish:

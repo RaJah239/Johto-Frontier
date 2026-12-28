@@ -360,6 +360,17 @@ DEF GRASS_WILDDATA_LENGTH EQU 2 + 3 + NUM_GRASSMON * WILDMON_SIZE * 3
 DEF WATER_WILDDATA_LENGTH EQU 2 + 1 + NUM_WATERMON * WILDMON_SIZE
 DEF FISHGROUP_DATA_LENGTH EQU 1 + 2 * 3
 
+; a Safari Zone area's lists in SafariZoneMons (data/wild/safari_mons.asm)
+	const_def
+	const SAFARI_LIST_MORN
+	const SAFARI_LIST_DAY
+	const SAFARI_LIST_NITE
+	const SAFARI_LIST_SURF
+	const SAFARI_LIST_OLD_ROD
+	const SAFARI_LIST_GOOD_ROD
+	const SAFARI_LIST_SUPER_ROD
+DEF NUM_SAFARI_LISTS EQU const_value
+
 DEF NUM_ROAMMON_MAPS EQU 16 ; RoamMaps table size (see data/wild/roammon_maps.asm)
 DEF NUM_ROAMMONS EQU 2 ; G/S is three, and wram still has 3 roamers
  ; but  Crystal only has 2. please change this if you want to use the 3rd
