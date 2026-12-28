@@ -1066,7 +1066,6 @@ wSummaryScreenInterrupts:: ds 2 * 16
 wSummaryScreenPage:: db
 wSummaryScreenMoveCount:: db
 wSummaryMoveSwap:: db
-wSummaryScreenPPTileBuffer:: ds 3 * LEN_1BPP_TILE
 wSummaryScreenLCDCode:: ds SUMMARY_LCD_CODE_SIZE
 wSummaryScreenEnd::
 
