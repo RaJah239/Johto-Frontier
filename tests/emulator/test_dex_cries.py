@@ -1,5 +1,6 @@
 """Pokédex cries: selecting a mon, and changing mon with up/down on the entry
-screen and the EVO and PICS pages, are silent; START on PICS still cries."""
+screen and the EVO and PICS pages, are silent; opening PICS and START there
+cry."""
 
 import pytest
 
@@ -77,12 +78,15 @@ def test_evo_page_up_down_is_silent(grid_state):
         assert game.read("wJumptableIndex")[0] == DEXSTATE_UPDATE_DEX_ENTRY_SCR
 
 
-def test_pics_page_is_silent_but_start_cries(grid_state):
+def test_pics_page_cries_on_open_and_start_only(grid_state):
     with Game() as game:
         open_entry(game, grid_state)
-        assert not cried(game, lambda: open_tab(game, PICS_TAB, "Pics_Page.spritepage_loop"))
+        assert cried(game, lambda: open_tab(game, PICS_TAB, "Pics_Page.spritepage_loop"))
         assert not cried(game, lambda: (game.press("down", 2, 180)))
         assert game.read_species("wTempSpecies") != SPECIES["CHIKORITA"]
         assert cried(game, lambda: game.press("start", 2, 30))
         assert not cried(game, lambda: game.press("b", 2, 90))
         assert game.read("wJumptableIndex")[0] == DEXSTATE_UPDATE_DEX_ENTRY_SCR
+        # reopening the page for the new mon cries again (the cursor stays on PICS)
+        assert game.read("wDexArrowCursorPosIndex")[0] == PICS_TAB
+        assert cried(game, lambda: game.press("a", 2, 150))

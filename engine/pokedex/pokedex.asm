@@ -1071,6 +1071,10 @@ IF USING_INCREASED_SPRITE_ANIMATION == FALSE
  	farcall Pokedex_place_Mon_Icon
  	callfar PlaySpriteAnimations
 	call Pokedex_ScreenOn ; the whole page at once (the icon too)
+	; cry on opening the page, not on changing mon with up/down (-2)
+	ld a, [wLastDexMode]
+	cp -2
+	call nz, .toCry
 	; the picture animates (silently: START cries) from the loop below, one step per
 	; frame, so B and up/down work right away
 	xor a
