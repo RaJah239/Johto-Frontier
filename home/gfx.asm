@@ -35,6 +35,10 @@ FarCopyBytesDouble_DoubleBankSwitch::
 
 SafeHDMATransfer::
 ; Copy c 2bpp tiles from b:de to hl using GDMA. Assumes $00 < c <= $80.
+; With the LCD on, up to 3 tiles an H-Blank, with interrupts off only from
+; waiting for it to starting the copy: held up for all of it, the summary
+; screen's H-Blank steps were missed for a frame. The addresses are set again
+; each time, in case an interrupt's copy changed them.
 	dec c
 	ldh a, [hBGMapMode]
 	push af
@@ -44,7 +48,10 @@ SafeHDMATransfer::
 	push af
 	ld a, b
 	rst Bankswitch
+	push de
+	push hl
 
+.loop
 	; load the source and target MSB and LSB
 	ld a, d
 	ldh [rHDMA1], a ; source MSB
@@ -58,41 +65,52 @@ SafeHDMATransfer::
 	; if LCD is disabled, just run all of it
 	ldh a, [rLCDC]
 	bit rLCDC_ENABLE, a
-	jr nz, .lcd_enabled
-
 	ld a, c
-	ldh [rHDMA5], a
-	jr .done
+	jr z, .last
 
-.lcd_enabled
-	push de
-	di
-.loop
-	ld a, c
 	cp 3
-	ld d, c
 	jr c, .got_tilecopy
-	ld d, 2
+	ld a, 2
 .got_tilecopy
 	push bc
-	lb bc, %11, LOW(rSTAT)
+	ld b, a
+	ld c, LOW(rSTAT)
+	di
 .wait_hblank1
 	ld a, [c]
-	and b
+	and %11
 	jr z, .wait_hblank1
 .wait_hblank2
 	ld a, [c]
-	and b
+	and %11
 	jr nz, .wait_hblank2
 
-	ld a, d
+	ld a, b
 	ldh [rHDMA5], a
+	ei
 	pop bc
+	ld a, e
+	add 3 tiles
+	ld e, a
+	adc d
+	sub e
+	ld d, a
+	ld a, l
+	add 3 tiles
+	ld l, a
+	adc h
+	sub l
+	ld h, a
 	ld a, c
 	sub 3
 	ld c, a
 	jr nc, .loop
-	ei
+	jr .copied
+
+.last
+	ldh [rHDMA5], a
+.copied
+	pop hl
 	pop de
 .done
 	pop af

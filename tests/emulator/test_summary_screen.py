@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from battle_setup import MENU_PRESS_FRAMES, start_wild_battle
-from harness import MOVES, Game
+from harness import MOVES, SPECIES, Game
 from test_battle import call_rom_routine
 from opening import reach_town
 from pc_setup import fill_pc, open_bills_pc
@@ -764,6 +764,39 @@ def test_late_window_step_still_runs(town_state):
         diff = [y for y in range(144) if any(
             normal.getpixel((x, y)) != shown.getpixel((x, y)) for x in range(56, 160))]
         assert diff == [] or diff == [late[0]], diff
+
+
+def test_switching_to_a_big_pic_keeps_every_step(town_state):
+    # A pic sent in one go (49 tiles or more) kept interrupts off for ~20
+    # lines: a step came too late, was skipped, and the frame showed a black
+    # bar under the window (Tyranitar to Gengar, the Met page)
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartySpecies", [SPECIES["TYRANITAR"], SPECIES["GENGAR"]])
+        game.write("wPartyMon1Species", [SPECIES["TYRANITAR"]])
+        game.write("wPartyMon2Species", [SPECIES["GENGAR"]])
+        open_summary(game)
+        game.press("left", 2, 40)
+        game._tick(30, True)
+        start = game.symbol("SummaryScreen_LCDCode")[1]
+        code = game.symbol("wSummaryScreenLCDCode")[1]
+        late = []
+
+        def step(n):
+            ly, lyc = game.gb.memory[0xFF44], game.gb.memory[0xFF45]
+            # (past the last step, from line 127, the list waits for the next frame's first)
+            if lyc < ly < 127:
+                late.append((n, lyc, ly))
+
+        steps = [code + game.symbol(f"SummaryScreen_LCDCode.{n}")[1] - start
+                 for n in ("HideWindow", "ShowWindow", "ScrollBackground")]
+        for n, addr in enumerate(steps):
+            game.gb.hook_register(0, addr, step, n)
+        game.press("down", 2, 40)
+        for addr in steps:
+            game.gb.hook_deregister(0, addr)
+        assert game.read("wCurPartyMon")[0] == 1
+        assert max((ly - lyc for _, lyc, ly in late), default=0) < 4, late
 
 def regions(game):
     im = game.gb.screen.image.convert("RGB")
