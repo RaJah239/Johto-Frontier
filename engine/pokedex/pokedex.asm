@@ -378,10 +378,7 @@ Pokedex_InitDexEntryScreen:
 	call Pokedex_GetSGBLayout
 	ld a, $a7
 	ldh [hWX], a
-
-	ld a, [wCurPartySpecies]
-	call PlayMonCry2
-	jr Pokedex_IncrementDexPointer
+	jr Pokedex_IncrementDexPointer ; (no cry: selecting a mon is silent)
 
 Pokedex_InitDexEntryScreenFromGrid:
 ; From the grid (engine/pokedex/pokedex_grid.asm): the grid stays up, icons
@@ -453,10 +450,7 @@ Pokedex_InitDexEntryScreenFromGrid:
 	ldh [rLCDC], a
 	ld a, $a7
 	ldh [hWX], a
-
-	ld a, [wCurPartySpecies]
-	call PlayMonCry2
-	jmp Pokedex_IncrementDexPointer
+	jmp Pokedex_IncrementDexPointer ; (no cry: selecting a mon is silent)
 
 Pokedex_UpdateDexEntryScreen:
 	ld de, DexEntryScreen_ArrowCursorData
@@ -667,14 +661,14 @@ Pokedex_ReinitDexEntryScreen:
 	ld a, SCGB_POKEDEX
 	call Pokedex_GetSGBLayout
 	call Pokedex_ScreenOn ; tiles, attributes and palettes at once
-	ld a, [wCurPartySpecies]
-	call PlayMonCry2
 	ld hl, wJumptableIndex
 	dec [hl]
 	ld a, [wLastDexMode]
  	cp -2
-	ret nz
- 
+	jr z, Pokedex_Handle_Reinit_Evo ; mon changed on the EVO/PICS page: no cry
+	ld a, [wCurPartySpecies]
+	jmp PlayMonCry2
+
  Pokedex_Handle_Reinit_Evo:
  	ld a, [wCurDexMode]
  	ld [wLastDexMode], a
@@ -1079,7 +1073,7 @@ IF USING_INCREASED_SPRITE_ANIMATION == FALSE
  	farcall Pokedex_place_Mon_Icon
  	callfar PlaySpriteAnimations
 	call Pokedex_ScreenOn ; the whole page at once (the icon too)
-	; the picture animates (and cries) from the loop below, one step per
+	; the picture animates (silently: START cries) from the loop below, one step per
 	; frame, so B and up/down work right away
 	xor a
 	ld [wPokedexEntryType], a

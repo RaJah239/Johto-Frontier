@@ -34,9 +34,8 @@ PokeAnims:
 .SlowNoCry: pokeanim Setup2, Play
 ; .Menu, but the pic stays on VRAM 1 at the end: the dex pictures page keeps
 ; the backpic and B > BACK in VRAM 0 $00-$27, over the VRAM 0 copy of the
-; frontpic that PokeAnim_Finish would switch to
+; frontpic that PokeAnim_Finish would switch to. No cry (START > CRY plays it).
 .DexPics:
-	db (PokeAnim_CryNoWait_SetupCommand - PokeAnim_SetupCommands) / 2
 	db (PokeAnim_Setup_SetupCommand - PokeAnim_SetupCommands) / 2
 	db (PokeAnim_Play_SetupCommand - PokeAnim_SetupCommands) / 2
 	db (PokeAnim_SetWait_SetupCommand - PokeAnim_SetupCommands) / 2
