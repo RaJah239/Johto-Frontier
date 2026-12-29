@@ -660,14 +660,12 @@ Pokedex_ReinitDexEntryScreen:
 	ld [wCurPartySpecies], a
 	ld a, SCGB_POKEDEX
 	call Pokedex_GetSGBLayout
-	call Pokedex_ScreenOn ; tiles, attributes and palettes at once
+	call Pokedex_ScreenOn ; tiles, attributes and palettes at once (no cry)
 	ld hl, wJumptableIndex
 	dec [hl]
 	ld a, [wLastDexMode]
  	cp -2
-	jr z, Pokedex_Handle_Reinit_Evo ; mon changed on the EVO/PICS page: no cry
-	ld a, [wCurPartySpecies]
-	jmp PlayMonCry2
+	ret nz
 
  Pokedex_Handle_Reinit_Evo:
  	ld a, [wCurDexMode]

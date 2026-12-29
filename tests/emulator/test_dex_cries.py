@@ -1,5 +1,5 @@
-"""Pokédex cries: selecting a mon, and changing mon on the EVO and PICS pages,
-are silent; START on PICS and up/down on the other tabs still cry."""
+"""Pokédex cries: selecting a mon, and changing mon with up/down on the entry
+screen and the EVO and PICS pages, are silent; START on PICS still cries."""
 
 import pytest
 
@@ -57,11 +57,13 @@ def test_selecting_a_mon_is_silent(grid_state):
         open_entry(game, grid_state)
 
 
-def test_info_tab_up_down_still_cries(grid_state):
+def test_entry_screen_up_down_is_silent(grid_state):
     with Game() as game:
         open_entry(game, grid_state)
-        assert cried(game, lambda: game.press("down", 2, 90))
+        assert not cried(game, lambda: game.press("down", 2, 90))
         assert game.read_species("wTempSpecies") != SPECIES["CHIKORITA"]
+        assert not cried(game, lambda: game.press("up", 2, 90))
+        assert game.read_species("wTempSpecies") == SPECIES["CHIKORITA"]
 
 
 def test_evo_page_up_down_is_silent(grid_state):
