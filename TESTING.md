@@ -265,10 +265,11 @@ their weather for the turn order (Trick Room, paralysis and stages included), th
 measures the AI's strength: whole 3-on-3 trainer battles in the engine (`BattleTurn`, text and animations off) between
 teams drawn from 40 sets (`--sets 16`: the first 16). The player picks a random move, its hardest hit, or (`smart`)
 plays like a careful human: it takes a sure KO, heals, sets up or spreads a status when that is safe, else hits
-hardest, and sends in its best matchup; `lookahead` plays out the next two turns in a model of the two mons out,
+hardest, and sends in its best matchup (with no PP left, any of them Struggles); `lookahead` plays out the next two turns in a model of the two mons out,
 for each move and each switch against each of the AI's moves, and also switches by choice. Each of the N team pairs
 is played twice, the AI with each team, from a fixed RNG state, so two ROMs play the same battles; `--dump` writes
-each battle's result to compare them one by one. 800 battles take about 3 minutes (6 jobs; `lookahead` about 13);
+each battle's result to compare them one by one. The average turns count only battles someone won; a draw (a
+stalemate run to the turn limit) is listed apart with its turns. 800 battles take about 3 minutes (6 jobs; `lookahead` about 13);
 the AI won 70.8% vs greedy, 59.1% vs smart and 50.1% vs lookahead (`400 31 6`, F94; `test_selfplay_tool.py`).
 
 `tools/benchmark_menu.py` plays the same battles in real frames and presses A at 0, 30, 60 and 120 frames after the

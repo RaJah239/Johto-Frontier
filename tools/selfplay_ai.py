@@ -102,6 +102,7 @@ class Player:
         self.planned = None  # (lookahead: the move slot it chose in the battle menu)
         self.switches = 0
         self.names = {lab.game.move_id(MOVES[m]): m for mon in list(team) + list(foes) for m in mon.moves}
+        self.struggle = lab.game.move_id(MOVES["STRUGGLE"])
 
     def raw(self, name, size=1):
         return bytes(self.lab.game.read_raw(name, size))
@@ -118,8 +119,12 @@ class Player:
                                self.word("wEnemyMonHP"), self.raw("wCurBattleMon")[0], self.word("wBattleMonHP")))
         moves, pp = self.raw("wBattleMonMoves", 4), self.raw("wBattleMonPP", 4)
         slots = [n for n in range(4) if moves[n] and pp[n] & 0x3F]
-        if not slots:
-            slots = [0]
+        if not slots:  # no PP left: Struggle (as CheckPlayerHasUsableMoves, which the stubbed menu skips)
+            self.planned = None
+            game.write_raw("wCurMoveNum", b"\0")
+            game.write_raw("wCurPlayerMove", bytes([self.struggle]))
+            game.write_raw("wBattlePlayerAction", b"\0")
+            return
         if self.policy == "greedy":
             slot = max(slots, key=self.hit)
         elif self.policy == "smart":
@@ -658,7 +663,11 @@ if __name__ == '__main__':
                 (r1, t1), (r2, t2) = lines[k]
                 f.write(f"{k} {r1} {t1} {r2} {t2}\n")
     wins = sum(r == "ai" for r, _ in results)
-    draws = sum(r == "draw" for r, _ in results)
-    turns = sum(t for _, t in results) / max(len(results), 1)
+    # draws (stalemates run to LIMIT) apart: one would swamp the average
+    draw_turns = sorted(t for r, t in results if r == "draw")
+    draws = len(draw_turns)
+    decided = [t for r, t in results if r != "draw"]
+    turns = sum(decided) / max(len(decided), 1)
     print(f"{len(results)} battles ({len(sets)} sets) vs {policy}: AI won {wins} ({100 * wins / len(results):.1f}%), "
-          f"lost {len(results) - wins - draws}, {draws} draws; {turns:.1f} player turns a battle")
+          f"lost {len(results) - wins - draws}, {draws} draws; {turns:.1f} player turns a decided battle"
+          + (f"; draws' turns {draw_turns}" if draws else ""))
