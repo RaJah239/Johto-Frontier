@@ -28,9 +28,12 @@ SummaryScreen_InstallLCDCode:
 	ret
 
 SummaryScreen_LCDCode:
-; Each step runs in the H-Blank of its line (rLYC), or up to 3 lines late when
-; its interrupt was held up (Polished's skipped it, showing the frame without
-; that step and the steps after it: a flicker).
+; Each step runs in the H-Blank of its line. Its interrupt comes a line early
+; (rLYC is the line before) and waits, so one held up for up to a line is still
+; on time: the window's line count only goes on while it shows, so a step a
+; line out moved the rows after the next gap a line (the rows bounced). One held
+; up longer runs up to 3 lines late (Polished's skipped it, showing the frame
+; without that step and the steps after it: a flicker).
 .HideWindow:
 	push af
 	call SUMMARY_LCD .Due
@@ -57,23 +60,29 @@ SummaryScreen_LCDCode:
 	jr .Progress
 
 .Due:
-; nc if this is the step's line (in its H-Blank) or up to 3 lines after it
+; nc in the H-Blank of the step's line (rLYC + 1), or up to 3 lines after it
 	push hl
 	ld hl, rLYC
 	ldh a, [rLY]
 	sub [hl]
-	pop hl
+	jr z, .next_line
+	dec a
 	jr z, .wait_hblank
+	pop hl
 	cp 4
 	ccf
 	ret
 
+.next_line
+	ldh a, [rLY]
+	cp [hl]
+	jr z, .next_line
 .wait_hblank
-; (when the line before's H-Blank came late, into this one: a step acting now
-; would change this line, shifting the window's lines after)
+	pop hl
+.wait_mode_0
 	ldh a, [rSTAT]
 	and %11 ; mode
-	jr nz, .wait_hblank
+	jr nz, .wait_mode_0
 	ret ; nc
 
 .Progress:
@@ -93,7 +102,7 @@ SummaryScreen_LCDCode:
 	ld a, [hli]
 	inc a
 .continue
-	dec a
+	sub 2 ; the line before the step's
 	ldh [rLYC], a
 	ld a, [hl]
 	assert SUMMARY_LCD_SHOW_WINDOW == 1

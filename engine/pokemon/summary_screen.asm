@@ -898,7 +898,7 @@ SummaryScreen_SwitchPage:
 	cp 128
 	jr nz, .l128
 
-	ld a, 10
+	ld a, 10 - 1 ; (the line before the step's)
 	ldh [rLYC], a
 	ld a, 2
 	ld [wSummaryScreenStep], a

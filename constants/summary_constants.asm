@@ -33,7 +33,7 @@ DEF SUMMARY_LCD_SHOW_WINDOW       EQU 1
 DEF SUMMARY_LCD_SCROLL_BACKGROUND EQU 2
 
 ; size of the H-Blank handlers copied to wSummaryScreenLCDCode
-DEF SUMMARY_LCD_CODE_SIZE EQU 117
+DEF SUMMARY_LCD_CODE_SIZE EQU 127
 
 ; vTiles0 (gfx/stats/summary_sprites.png, then the status icon)
 DEF SUMMARY_TILE_OAM_START         EQU $3c

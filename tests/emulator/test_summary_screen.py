@@ -735,35 +735,51 @@ def test_bg_map_past_the_panels_is_blank(town_state):
         game.press("down", 2, 120)
         assert set(game.gb.memory[0, 0x9C00 + 10 * 32:0x9C00 + 16 * 32]) == {SPACE}
 
-def test_late_window_step_still_runs(town_state):
-    # A held-up interrupt (as during a busy VBlank) once made a step miss its
-    # line and skip the frame: the window and the bottom panel flickered.
+def held_up_frame(town_state, lines):
+    """The pink page's frame as shown normally, then with the step at line 43
+    (a window show) seeing its first `lines` interrupts dropped, as if held up."""
     with Game() as game:
         game.load_state(town_state)
         open_summary(game)
-        game._tick(30, True)
-        game._tick(1, True)
+        game._tick(31, True)
         normal = game.gb.screen.image.convert("RGB")
         start = game.symbol("SummaryScreen_LCDCode")[1]
-        show = game.symbol("wSummaryScreenLCDCode")[1] \
-            + game.symbol("SummaryScreen_LCDCode.ShowWindow")[1] - start
-        late = []
+        code = game.symbol("wSummaryScreenLCDCode")[1]
+        show = code + game.symbol("SummaryScreen_LCDCode.ShowWindow")[1] - start
+        reti = code + game.symbol("SummaryScreen_LCDCode.Done")[1] - start + 1
+        dropped = []
 
-        def come_late(_):
-            # a step mid-frame, as its interrupt comes: make it a line late
-            if not late and game.gb.memory[0xFF45] == game.gb.memory[0xFF44] == 43:
-                late.append(game.gb.memory[0xFF44])
-                game.gb.memory[0xFF45] = late[0] - 1
+        def drop(_):
+            # (its interrupts come from the line before, 42, with rLYC 42)
+            ly, lyc = game.gb.memory[0xFF44], game.gb.memory[0xFF45]
+            if lyc in (42, 43) and lyc <= ly and len(dropped) < lines:
+                dropped.append(ly)
+                game.gb.register_file.PC = reti
 
-        game.gb.hook_register(0, show, come_late, None)
+        game.gb.hook_register(0, show, drop, None)
         game._tick(1, True)
         game.gb.hook_deregister(0, show)
-        assert late
-        shown = game.gb.screen.image.convert("RGB")
-        # the same frame but for the line the step came late on (the pic aside)
-        diff = [y for y in range(144) if any(
-            normal.getpixel((x, y)) != shown.getpixel((x, y)) for x in range(56, 160))]
-        assert diff == [] or diff == [late[0]], diff
+        assert len(dropped) == lines
+        return normal, game.gb.screen.image.convert("RGB")
+
+
+def changed_lines(a, b):
+    return [y for y in range(144) if any(
+        a.getpixel((x, y)) != b.getpixel((x, y)) for x in range(56, 160))]
+
+
+def test_window_step_held_up_a_line_is_on_time(town_state):
+    # The window's line count goes on only while it shows: a step a line late
+    # moved the rows after the next gap a line, and they bounced
+    normal, shown = held_up_frame(town_state, 1)
+    assert changed_lines(normal, shown) == []
+
+
+def test_late_window_step_still_runs(town_state):
+    # Held up longer, the step runs late instead of being skipped with the
+    # frame's later steps (the window and the bottom panel flickered)
+    normal, shown = held_up_frame(town_state, 2)
+    assert all(y < 92 for y in changed_lines(normal, shown))
 
 
 def test_switching_to_a_big_pic_keeps_every_step(town_state):
