@@ -939,6 +939,7 @@ SummaryScreen_SwitchPage:
 	; are drawn) 0
 	ld c, 6 * 2
 	ld hl, wSummaryScreenPals palette 2
+	di ; (see .CopyPalettes)
 	call .WaitUntilHBlank
 	ld a, (1 << rBGPI_AUTO_INCREMENT) | (2 palettes)
 	ldh [rBGPI], a
@@ -965,19 +966,25 @@ SummaryScreen_SwitchPage:
 
 	ld c, 1 * 2
 	ld hl, wSummaryScreenPals
+	di
 	call .WaitUntilHBlank
 	ld a, 1 << rBGPI_AUTO_INCREMENT
 	ldh [rBGPI], a
 	; fallthrough
 
 .CopyPalettes:
-; c half palettes, in H-Blanks (from one)
+; c half palettes, in H-Blanks (from one, interrupts off). Each H-Blank's
+; writes go with interrupts off from its wait: an H-Blank step (one waits up
+; to a line) let in between held them into mode 3, which drops them, and the
+; colours mixed with the last page's.
 rept 4
 	ld a, [hli]
 	ldh [rBGPD], a
 endr
+	ei
 	dec c
 	ret z
+	di
 	call .WaitUntilHBlank
 	jr .CopyPalettes
 

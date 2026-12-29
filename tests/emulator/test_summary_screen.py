@@ -865,6 +865,50 @@ def test_long_sound_update_keeps_every_step(town_state):
         game.gb.hook_deregister(0, progress)
         assert lines == list(PINK_INTERRUPTS[:-1:2]), lines
 
+def test_page_palettes_go_out_in_h_blanks_past_steps(town_state):
+    # SummaryScreen_SwitchPage writes BG palettes in H-Blanks: a step let in
+    # between the H-Blank's wait and the writes (one waits up to a line) held
+    # them into mode 3, which drops them, and the colours mixed with the last
+    # page's. Here steps that each wait a line come every other line among the
+    # palettes' (switching to the stats page, then to the next mon).
+    with Game() as game:
+        game.load_state(town_state)
+        open_summary(game)
+        game._tick(30, True)
+        start = game.symbol("SummaryScreen_LCDCode")[1]
+        code = game.symbol("wSummaryScreenLCDCode")[1]
+        hide = code + game.symbol("SummaryScreen_LCDCode.HideWindow")[1] - start
+        bank, copy = game.symbol("SummaryScreen_SwitchPage.CopyPalettes")
+        modes = []
+
+        def record(_):
+            modes.append((game.gb.memory[0xFF44], game.gb.memory[0xFF41] & 3))
+
+        def inject(_):
+            # (the loop comes back here: only the first, as rLYC is still the
+            # one SummaryScreen_SwitchPage set)
+            ly = game.gb.memory[0xFF44]
+            if not 128 <= ly < 140 or game.gb.memory[0xFF45] != 10 - 1:
+                return
+            # a step at ly + 1, then entry 1 on (entry 0 is the wrap's, never)
+            lines = [ly + 3 + 2 * i for i in range(4)]  # (all before line 141)
+            table = [0, 0] + [b for line in lines for b in (line, 0)] + [0xFF]
+            game.write_raw("wSummaryScreenInterrupts", bytes(table))
+            game.write_raw("wSummaryScreenStep", bytes((2,)))
+            game.gb.memory[0xFF45] = ly  # the first step's: ly + 1
+            game.write_raw("hFunctionTargetLo", bytes((hide & 0xFF, hide >> 8)))
+
+        game.gb.hook_register(bank, copy, inject, None)
+        for offset in (1, 4, 7, 10):  # each ldh [rBGPD], a
+            game.gb.hook_register(bank, copy + offset, record, None)
+        for button in ("right", "down"):
+            game.press(button, 2, 60)
+        game.gb.hook_deregister(bank, copy)
+        for offset in (1, 4, 7, 10):
+            game.gb.hook_deregister(bank, copy + offset)
+        assert len(modes) == 3 * (6 + 1) * 2 * 4  # 3 page loads, palettes 2-7 and 0
+        assert [m for m in modes if m[1] != 0] == []
+
 def regions(game):
     im = game.gb.screen.image.convert("RGB")
     side = im.crop((64, 16, 160, 88)).tobytes()  # the window's panel
