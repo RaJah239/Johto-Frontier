@@ -94,12 +94,12 @@ def _window_at(game, x, y, length):
 
 
 def _place_met_info(game):
-    """The purple page's met info, met in a trade: "Trade" in window row 2,
-    the level (or "Hatched") and time of day in row 3."""
+    """The purple page's met info, met in a trade: "Trade" in window row 0,
+    the level (or "Hatched") and time of day in row 2."""
     location = game.read("wTempMonCaughtLocation")[0]
     game.write("wTempMonCaughtLocation", bytes((location & ~CAUGHT_LOCATION_MASK & 0xFF,)))
     bank, base = game.symbol("wSummaryScreenWindowBuffer")
-    for row in (2, 3, 4):
+    for row in (0, 1, 2):
         for i in range(16):
             game.gb.memory[bank, base + row * WINDOW_ROW + i] = SPACE_TILE
     call_rom_routine(game, "SummaryScreen_PurplePage.PlaceMet")
@@ -124,11 +124,11 @@ def test_summary_met_info_high_caught_levels(town_state):
                 game.write("wTempMon", game.read("wPartyMon1", 48))
                 _place_met_info(game)
 
-                assert _window_at(game, 0, 2, 6) == _encode("Trade ")
+                assert _window_at(game, 0, 0, 6) == _encode("Trade ")
                 lv_str = str(level)
-                assert _window_at(game, 0, 3, 1) == bytes((LV_TILE,))
-                assert _window_at(game, 1, 3, len(lv_str)) == _encode(lv_str)
-                assert _window_at(game, 5, 3, len(short_time)) == _encode(short_time)
+                assert _window_at(game, 0, 2, 1) == bytes((LV_TILE,))
+                assert _window_at(game, 1, 2, len(lv_str)) == _encode(lv_str)
+                assert _window_at(game, 5, 2, len(short_time)) == _encode(short_time)
 
         # Hatched egg (level 1) still displays "Hatched" and time at col 8
         game.write("wCurPartyMon", bytes((0,)))
@@ -136,8 +136,8 @@ def test_summary_met_info_high_caught_levels(town_state):
         call_rom_routine(game, "SetEggMonCaughtData")
         game.write("wTempMon", game.read("wPartyMon1", 48))
         _place_met_info(game)
-        assert _window_at(game, 0, 3, 7) == _encode("Hatched")
-        assert _window_at(game, 8, 3, 4) == _encode("Nite")
+        assert _window_at(game, 0, 2, 7) == _encode("Hatched")
+        assert _window_at(game, 8, 2, 4) == _encode("Nite")
 
 
 def test_poke_seer_reads_high_caught_levels_and_time(town_state):

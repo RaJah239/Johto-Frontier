@@ -2,11 +2,11 @@
 ; each with a panel on the right (drawn on the window, see
 ; SummaryScreen_SwitchPage) and one at the bottom, beside the mon's pic:
 ; * Pink:   dex number, names, types, caught ball and OT; exp at the bottom
-; * Blue:   HP and stats, nature tints (A: EVs instead, B back); nature, mood
-;           and Trait at the bottom
+; * Blue:   HP and stats, nature tints (A: EVs instead, B back); nature and
+;           mood at the bottom
 ; * Green:  (orange) moves on the right, item at the bottom; A shows a move's
 ;           info
-; * Purple: dex category and met info on the right; dex text at the bottom
+; * Purple: met info and Core Trait on the right; dex text at the bottom
 ; It uses the Overworld Map union's RAM (see summary_lcd.asm), which it keeps
 ; in SRAM meanwhile (SummaryScreen_BackUpRAM): callers keep their map blocks,
 ; link mail or Bill's PC state.
@@ -1069,18 +1069,19 @@ endr
 	db 127, SUMMARY_LCD_SCROLL_BACKGROUND
 	db -1
 .PurpleInterrupts:
-; window rows 0-4 (row 4 hidden a line early, before the BG's step), and the
-; BG 4 lines up in rows 8 and 10 each (its frame's bottom then at line 80)
+; window rows 0-4, 8 lines each, 6 apart (5 before row 4, whole by line 78,
+; before the BG's step), and the BG 4 lines up in rows 8 and 10 each (its
+; frame's bottom then at line 80)
 	db 22,  SUMMARY_LCD_SHOW_WINDOW
 	db 23,  SUMMARY_LCD_HIDE_WINDOW
-	db 31,  SUMMARY_LCD_SHOW_WINDOW
-	db 39,  SUMMARY_LCD_HIDE_WINDOW
-	db 47,  SUMMARY_LCD_SHOW_WINDOW
-	db 55,  SUMMARY_LCD_HIDE_WINDOW
-	db 59,  SUMMARY_LCD_SHOW_WINDOW
+	db 29,  SUMMARY_LCD_SHOW_WINDOW
+	db 37,  SUMMARY_LCD_HIDE_WINDOW
+	db 43,  SUMMARY_LCD_SHOW_WINDOW
+	db 51,  SUMMARY_LCD_HIDE_WINDOW
+	db 57,  SUMMARY_LCD_SHOW_WINDOW
 	db 8 * 8 - 1,  SUMMARY_LCD_SCROLL_BACKGROUND
-	db 67,  SUMMARY_LCD_HIDE_WINDOW
-	db 71,  SUMMARY_LCD_SHOW_WINDOW
+	db 65,  SUMMARY_LCD_HIDE_WINDOW
+	db 70,  SUMMARY_LCD_SHOW_WINDOW
 	db 10 * 8 - 2, SUMMARY_LCD_HIDE_WINDOW
 	db 10 * 8 - 1, SUMMARY_LCD_SCROLL_BACKGROUND
 	db -1

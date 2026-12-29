@@ -88,7 +88,7 @@ DEF SUMMARY_TILE_PP                         EQU $4d ; "PP": its left third
 DEF SUMMARY_TILE_PP_2                       EQU $53 ; and the rest (after the Unown letters)
 DEF SUMMARY_TILE_PP_3                       EQU $54
 ; STATS_GENDER_TILE ($4e-$4f): male, female
-; blue page: the Trait's Unown letters (up to 8), the first 6 at
+; purple page: the Core Trait's Unown letters (up to 8), the first 6 at
 ; SUMMARY_TILE_UNOWN (after the battle extra font, before " "), the rest at
 ; SUMMARY_TILE_UNOWN_2 (after SUMMARY_TILE_CATEGORY)
 DEF SUMMARY_TILE_UNOWN   EQU $79

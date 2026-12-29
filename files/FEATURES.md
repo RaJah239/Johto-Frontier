@@ -246,7 +246,7 @@ Shiny Pokémon — especially stationary: A mon's shininess comes from its shiny
 - Removed vanilla Crystal's the 25% failure chance for AI status moves
 - Removed vanilla Crystal's the Gym badges boosts
 - Stat screen Condition added to display levels of happiness
-- Summary screen: A on the Stats page shows effort values per stat (B goes back), with the Trait (Hidden Power type) under Mood once every Unown is caught; the Ability page shows where, at what level and time of day the Pokémon was met
+- Summary screen: A on the Stats page shows effort values per stat (B goes back); the Ability page shows where, at what level and time of day the Pokémon was met, and its Core Trait (Hidden Power type) once every Unown is caught
 - Move Pokémon in party menu with Select button (only outside battles)
 - Reorder the Start menu: press Select on an entry to pick it up, Up/Down to move it, A or Select to drop it, B to cancel (the order is saved; locked entries are skipped)
 - Can swap held items of Pokémon outside of battles
