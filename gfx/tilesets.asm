@@ -4,24 +4,132 @@ MACRO tilecoll
 ENDM
 
 
-SECTION "Tileset Data 1", ROMX
+MACRO tileset_gfx
+; \1, \2: tiles for VRAM banks 0 ($00-$7e) and 1; \3...: labels.
+; A label points at the two tile counts. The tiles follow, uncompressed and
+; 16-byte aligned for GDMA (see LoadTilesetGFX): INCBIN them after this, the
+; first TILESET_BANK0_TILES of the file, then TILESET_BANK1_TILES from $80.
+; Tiles past the last one the tileset's metatiles use are left out.
+	assert 0 < (\1) && (\1) < $80 && (\2) <= $80
+	REDEF TILESET_BANK0_TILES EQU \1
+	REDEF TILESET_BANK1_TILES EQU \2
+	SHIFT 2
+	ds ALIGN[4, 14]
+	REPT _NARG
+\1::
+	SHIFT
+	ENDR
+	db TILESET_BANK0_TILES, TILESET_BANK1_TILES
+ENDM
 
-Tileset0GFX::
-TilesetJohtoGFX::
-INCBIN "gfx/tilesets/johto.2bpp.lz"
+
+SECTION "Tileset GFX 1", ROMX, ALIGN[4]
+	tileset_gfx 96, 84, Tileset0GFX, TilesetJohtoGFX
+	INCBIN "gfx/tilesets/johto.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/johto.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 116, 96, TilesetJohtoModernGFX, TilesetBattleTowerOutsideGFX
+	INCBIN "gfx/tilesets/johto_modern.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/johto_modern.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 121, 11, TilesetKantoGFX
+	INCBIN "gfx/tilesets/kanto.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/kanto.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 96, 0, TilesetHouseGFX
+	INCBIN "gfx/tilesets/house.2bpp", 0, TILESET_BANK0_TILES tiles
+	tileset_gfx 94, 0, TilesetPlayersHouseGFX
+	INCBIN "gfx/tilesets/players_house.2bpp", 0, TILESET_BANK0_TILES tiles
+	tileset_gfx 96, 0, TilesetPokecenterGFX
+	INCBIN "gfx/tilesets/pokecenter.2bpp", 0, TILESET_BANK0_TILES tiles
+	tileset_gfx 108, 0, TilesetGateGFX
+	INCBIN "gfx/tilesets/gate.2bpp", 0, TILESET_BANK0_TILES tiles
+
+
+SECTION "Tileset GFX 2", ROMX, ALIGN[4]
+	tileset_gfx 96, 0, TilesetPortGFX
+	INCBIN "gfx/tilesets/port.2bpp", 0, TILESET_BANK0_TILES tiles
+	tileset_gfx 90, 96, TilesetLabGFX
+	INCBIN "gfx/tilesets/lab.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/lab.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 96, 0, TilesetFacilityGFX
+	INCBIN "gfx/tilesets/facility.2bpp", 0, TILESET_BANK0_TILES tiles
+	tileset_gfx 127, 93, TilesetMartGFX
+	INCBIN "gfx/tilesets/mart.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/mart.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 96, 71, TilesetMansionGFX
+	INCBIN "gfx/tilesets/mansion.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/mansion.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 88, 68, TilesetGameCornerGFX
+	INCBIN "gfx/tilesets/game_corner.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/game_corner.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+
+
+SECTION "Tileset GFX 3", ROMX, ALIGN[4]
+	tileset_gfx 96, 0, TilesetEliteFourRoomGFX
+	INCBIN "gfx/tilesets/elite_four_room.2bpp", 0, TILESET_BANK0_TILES tiles
+	tileset_gfx 96, 0, TilesetTraditionalHouseGFX
+	INCBIN "gfx/tilesets/traditional_house.2bpp", 0, TILESET_BANK0_TILES tiles
+	tileset_gfx 86, 4, TilesetTrainStationGFX
+	INCBIN "gfx/tilesets/train_station.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/train_station.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 96, 95, TilesetChampionsRoomGFX
+	INCBIN "gfx/tilesets/champions_room.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/champions_room.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 96, 7, TilesetLighthouseGFX
+	INCBIN "gfx/tilesets/lighthouse.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/lighthouse.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 96, 0, TilesetPlayersRoomGFX
+	INCBIN "gfx/tilesets/players_room.2bpp", 0, TILESET_BANK0_TILES tiles
+	tileset_gfx 96, 2, TilesetBattleTowerInsideGFX
+	INCBIN "gfx/tilesets/battle_tower_inside.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/battle_tower_inside.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 96, 0, TilesetTowerGFX
+	INCBIN "gfx/tilesets/tower.2bpp", 0, TILESET_BANK0_TILES tiles
+
+
+SECTION "Tileset GFX 4", ROMX, ALIGN[4]
+	tileset_gfx 83, 0, TilesetCaveGFX
+	INCBIN "gfx/tilesets/cave.2bpp", 0, TILESET_BANK0_TILES tiles
+	tileset_gfx 96, 18, TilesetParkGFX
+	INCBIN "gfx/tilesets/park.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/park.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 94, 94, TilesetRuinsOfAlphGFX, TilesetHoOhWordRoomGFX, TilesetLileepWordRoomGFX, TilesetOmanyteWordRoomGFX, TilesetAerodactylWordRoomGFX
+	INCBIN "gfx/tilesets/ruins_of_alph.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/ruins_of_alph.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 96, 32, TilesetRadioTowerGFX
+	INCBIN "gfx/tilesets/radio_tower.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/radio_tower.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 96, 0, TilesetUndergroundGFX
+	INCBIN "gfx/tilesets/underground.2bpp", 0, TILESET_BANK0_TILES tiles
+	tileset_gfx 96, 88, TilesetIcePathGFX
+	INCBIN "gfx/tilesets/ice_path.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/ice_path.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 83, 0, TilesetDarkCaveGFX
+	INCBIN "gfx/tilesets/dark_cave.2bpp", 0, TILESET_BANK0_TILES tiles
+
+
+SECTION "Tileset GFX 5", ROMX, ALIGN[4]
+	tileset_gfx 64, 0, TilesetForestGFX
+	INCBIN "gfx/tilesets/forest.2bpp", 0, TILESET_BANK0_TILES tiles
+	tileset_gfx 96, 0, TilesetMountainSideGFX
+	INCBIN "gfx/tilesets/mountainside.2bpp", 0, TILESET_BANK0_TILES tiles
+	tileset_gfx 96, 95, TilesetSafariRouteGFX
+	INCBIN "gfx/tilesets/safari_route.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/safari_route.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 127, 96, TilesetSafariGFX, TilesetSafari2GFX
+	INCBIN "gfx/tilesets/safari.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/safari.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+	tileset_gfx 119, 84, TilesetSafariForestGFX
+	INCBIN "gfx/tilesets/safari_forest.2bpp", 0, TILESET_BANK0_TILES tiles
+	INCBIN "gfx/tilesets/safari_forest.2bpp", $80 tiles, TILESET_BANK1_TILES tiles
+
+
+SECTION "Tileset Data 1", ROMX
 
 Tileset0Coll::
 TilesetJohtoColl::
 INCLUDE "data/tilesets/johto_collision.asm"
 
-TilesetIcePathGFX::
-INCBIN "gfx/tilesets/ice_path.2bpp.lz"
-
 TilesetIcePathColl::
 INCLUDE "data/tilesets/ice_path_collision.asm"
-
-TilesetPlayersRoomGFX::
-INCBIN "gfx/tilesets/players_room.2bpp.lz"
 
 TilesetPlayersRoomColl::
 INCLUDE "data/tilesets/players_room_collision.asm"
@@ -29,32 +137,17 @@ INCLUDE "data/tilesets/players_room_collision.asm"
 
 SECTION "Tileset Data 2", ROMX
 
-TilesetPokecenterGFX::
-INCBIN "gfx/tilesets/pokecenter.2bpp.lz"
-
 TilesetPokecenterColl::
 INCLUDE "data/tilesets/pokecenter_collision.asm"
-
-TilesetPortGFX::
-INCBIN "gfx/tilesets/port.2bpp.lz"
 
 TilesetPortColl::
 INCLUDE "data/tilesets/port_collision.asm"
 
-TilesetPlayersHouseGFX::
-INCBIN "gfx/tilesets/players_house.2bpp.lz"
-
 TilesetPlayersHouseColl::
 INCLUDE "data/tilesets/players_house_collision.asm"
 
-TilesetMansionGFX::
-INCBIN "gfx/tilesets/mansion.2bpp.lz"
-
 TilesetMansionColl::
 INCLUDE "data/tilesets/mansion_collision.asm"
-
-TilesetCaveGFX::
-INCBIN "gfx/tilesets/cave.2bpp.lz"
 
 TilesetCaveColl::
 INCLUDE "data/tilesets/cave_collision.asm"
@@ -62,34 +155,20 @@ INCLUDE "data/tilesets/cave_collision.asm"
 TilesetDarkCaveColl::
 INCLUDE "data/tilesets/dark_cave_collision.asm"
 
-SECTION "Tileset Data 3", ROMX
 
-TilesetTowerGFX::
-INCBIN "gfx/tilesets/tower.2bpp.lz"
+SECTION "Tileset Data 3", ROMX
 
 TilesetTowerColl::
 INCLUDE "data/tilesets/tower_collision.asm"
 
-TilesetLabGFX::
-INCBIN "gfx/tilesets/lab.2bpp.lz"
-
 TilesetLabColl::
 INCLUDE "data/tilesets/lab_collision.asm"
-
-TilesetMartGFX::
-INCBIN "gfx/tilesets/mart.2bpp.lz"
 
 TilesetMartColl::
 INCLUDE "data/tilesets/mart_collision.asm"
 
-TilesetGameCornerGFX::
-INCBIN "gfx/tilesets/game_corner.2bpp.lz"
-
 TilesetGameCornerColl::
 INCLUDE "data/tilesets/game_corner_collision.asm"
-
-TilesetTrainStationGFX::
-INCBIN "gfx/tilesets/train_station.2bpp.lz"
 
 TilesetTrainStationColl::
 INCLUDE "data/tilesets/train_station_collision.asm"
@@ -97,52 +176,26 @@ INCLUDE "data/tilesets/train_station_collision.asm"
 
 SECTION "Tileset Data 4", ROMX
 
-TilesetEliteFourRoomGFX::
-INCBIN "gfx/tilesets/elite_four_room.2bpp.lz"
-
 TilesetEliteFourRoomColl::
 INCLUDE "data/tilesets/elite_four_room_collision.asm"
-
-TilesetParkGFX::
-INCBIN "gfx/tilesets/park.2bpp.lz"
 
 TilesetParkColl::
 INCLUDE "data/tilesets/park_collision.asm"
 
-TilesetRadioTowerGFX::
-INCBIN "gfx/tilesets/radio_tower.2bpp.lz"
-
 TilesetRadioTowerColl::
 INCLUDE "data/tilesets/radio_tower_collision.asm"
-
-TilesetUndergroundGFX::
-INCBIN "gfx/tilesets/underground.2bpp.lz"
 
 TilesetUndergroundColl::
 INCLUDE "data/tilesets/underground_collision.asm"
 
-TilesetDarkCaveGFX::
-INCBIN "gfx/tilesets/dark_cave.2bpp.lz"
-
 
 SECTION "Tileset Data 5", ROMX
-
-
-TilesetBattleTowerInsideGFX::
-INCBIN "gfx/tilesets/battle_tower_inside.2bpp.lz"
 
 TilesetBattleTowerInsideColl::
 INCLUDE "data/tilesets/battle_tower_inside_collision.asm"
 
-TilesetGateGFX::
-INCBIN "gfx/tilesets/gate.2bpp.lz"
-
 TilesetGateColl::
 INCLUDE "data/tilesets/gate_collision.asm"
-
-TilesetJohtoModernGFX::
-TilesetBattleTowerOutsideGFX::
-INCBIN "gfx/tilesets/johto_modern.2bpp.lz"
 
 TilesetJohtoModernColl::
 INCLUDE "data/tilesets/johto_modern_collision.asm"
@@ -153,32 +206,17 @@ INCLUDE "data/tilesets/traditional_house_collision.asm"
 
 SECTION "Tileset Data 6", ROMX
 
-TilesetForestGFX::
-INCBIN "gfx/tilesets/forest.2bpp.lz"
-
-TilesetChampionsRoomGFX::
-INCBIN "gfx/tilesets/champions_room.2bpp.lz"
-
 TilesetChampionsRoomColl::
 INCLUDE "data/tilesets/champions_room_collision.asm"
 
-TilesetHouseGFX::
-INCBIN "gfx/tilesets/house.2bpp.lz"
-
 TilesetHouseColl::
 INCLUDE "data/tilesets/house_collision.asm"
-
-TilesetLighthouseGFX::
-INCBIN "gfx/tilesets/lighthouse.2bpp.lz"
 
 TilesetLighthouseColl::
 INCLUDE "data/tilesets/lighthouse_collision.asm"
 
 TilesetForestColl::
 INCLUDE "data/tilesets/forest_collision.asm"
-
-TilesetFacilityGFX::
-INCBIN "gfx/tilesets/facility.2bpp.lz"
 
 TilesetFacilityColl::
 INCLUDE "data/tilesets/facility_collision.asm"
@@ -195,24 +233,11 @@ INCLUDE "data/tilesets/word_room_collision.asm"
 
 SECTION "Tileset Data 7", ROMX
 
-TilesetRuinsOfAlphGFX::
-TilesetHoOhWordRoomGFX::
-TilesetLileepWordRoomGFX::
-TilesetOmanyteWordRoomGFX::
-TilesetAerodactylWordRoomGFX::
-INCBIN "gfx/tilesets/ruins_of_alph.2bpp.lz"
-
 TilesetRuinsOfAlphColl::
 INCLUDE "data/tilesets/ruins_of_alph_collision.asm"
 
 
 SECTION "Tileset Data 8", ROMX
-
-TilesetTraditionalHouseGFX::
-INCBIN "gfx/tilesets/traditional_house.2bpp.lz"
-
-TilesetMountainSideGFX::
-INCBIN "gfx/tilesets/mountainside.2bpp.lz"
 
 TilesetMountainSideColl::
 INCLUDE "data/tilesets/mountainside_collision.asm"
@@ -220,33 +245,20 @@ INCLUDE "data/tilesets/mountainside_collision.asm"
 
 SECTION "Tileset Data 9", ROMX
 
-TilesetKantoGFX::
-INCBIN "gfx/tilesets/kanto.2bpp.lz"
-
 TilesetKantoColl::
 INCLUDE "data/tilesets/kanto_collision.asm"
 
 
 SECTION "Tileset Data 12", ROMX
 
-TilesetSafariRouteGFX::
-INCBIN "gfx/tilesets/safari_route.2bpp.lz"
-
 TilesetSafariRouteColl::
 INCLUDE "data/tilesets/safari_route_collision.asm"
-
-TilesetSafariGFX::
-TilesetSafari2GFX::
-INCBIN "gfx/tilesets/safari.2bpp.lz"
 
 TilesetSafariColl::
 INCLUDE "data/tilesets/safari_collision.asm"
 
 TilesetSafari2Coll::
 INCLUDE "data/tilesets/safari_2_collision.asm"
-
-TilesetSafariForestGFX::
-INCBIN "gfx/tilesets/safari_forest.2bpp.lz"
 
 TilesetSafariForestColl::
 INCLUDE "data/tilesets/safari_forest_collision.asm"

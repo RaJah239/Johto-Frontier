@@ -318,7 +318,17 @@ ROMX $7e
 ROMX $7f
 	"Battle Core"
 ; Banks $80-$ff need an MBC30 (see engine/movie/mbc30_check.asm), and hold no
-; farjp or newfarcall targets (see macros/farcall.asm). $80-$fe are free.
+; farjp or newfarcall targets (see macros/farcall.asm). $85-$fe are free.
+ROMX $80
+	"Tileset GFX 1"
+ROMX $81
+	"Tileset GFX 2"
+ROMX $82
+	"Tileset GFX 3"
+ROMX $83
+	"Tileset GFX 4"
+ROMX $84
+	"Tileset GFX 5"
 ROMX $ff
 	"MBC30 Marker"
 WRAM0

@@ -119,6 +119,12 @@ benchmark-pc: johtofrontier.gbc
 	$(TEST_PYTHON) -m pytest -q tests/emulator/test_pc_box_switch.py
 	$(TEST_PYTHON) tools/benchmark_pc.py $(BENCHMARK_ARGS)
 
+.PHONY: benchmark-tileset
+benchmark-tileset: johtofrontier.gbc
+	$(TEST_PYTHON) tests/emulator/probe.py
+	$(TEST_PYTHON) -m pytest -q tests/emulator/test_tileset_gfx.py
+	$(TEST_PYTHON) tools/benchmark_tileset.py $(BENCHMARK_ARGS)
+
 all:
 	tools/free_space.awk BANK=all johtofrontier.map
 

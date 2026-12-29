@@ -868,3 +868,24 @@ garbage collection and frame phase. Baseline: `benchmarks/pc_box_switch.json`
 (empty median 3 frames, lap 48; full median 17.5 frames, lap 265). Before the
 two-pass loop (2026-12-22) the laps took 337 and 391 frames; the identity build
 took 327 for full boxes.
+
+## Tileset graphics load benchmark
+
+```sh
+PIP_NO_INDEX=1 make benchmark-tileset
+PIP_NO_INDEX=1 make benchmark-tileset BENCHMARK_ARGS="--repeats 3 --output benchmarks/tileset_load.json --compare benchmarks/tileset_load_lz.json"
+```
+
+Tileset graphics are stored uncompressed in banks $80-$84 (`tileset_gfx` in
+`gfx/tilesets.asm`) and `LoadTilesetGFX` copies them by GDMA, only up to the last
+tile each VRAM bank's metatiles use. `tests/emulator/tileset_lab.py` boots to the
+player's room, then for each tileset runs `LoadMapTileset` and `LoadTilesetGFX`
+with interrupts and the LCD off, after filling VRAM with a pattern.
+`tests/emulator/test_tileset_gfx.py` (in `make test`) checks that every tile any
+metatile uses reaches VRAM bank 0 or 1, New Bark's roof over tiles $0a-$12 in the
+four roof tilesets, and that every load takes under a quarter of a frame.
+`tools/benchmark_tileset.py` (`--rom`, `--compare`) prints each load in frames:
+CPU cycles, plus GDMA's hardware time (32 T-cycles a 16-byte block), which PyBoy
+does not emulate. Deterministic, no thresholds. Baseline: `benchmarks/tileset_load.json`
+(median 0.072 frames, worst 0.153, Johto Modern); `benchmarks/tileset_load_lz.json`
+is the LZ-compressed build before (median 2.919, worst 3.814, Ruins of Alph).

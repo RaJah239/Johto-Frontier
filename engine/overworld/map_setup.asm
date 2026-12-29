@@ -695,24 +695,3 @@ DecompressMetatiles:
 	pop af
 	ldh [rSVBK], a
 	ret
-
-	ldh a, [rSVBK]
-	push af
-	ld a, c
-	ldh [rSVBK], a
-	ldh a, [hROMBank]
-	push af
-	ld a, b
-	rst Bankswitch
-
-	ld a, [hli]
-	ld c, a
-	ld a, [hli]
-	ld b, a ; bc = the table's length, always a multiple of 16
-	call CopyBytesInBlocksOfEight
-
-	pop af
-	rst Bankswitch
-	pop af
-	ldh [rSVBK], a
-	ret

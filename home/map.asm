@@ -1066,43 +1066,47 @@ UnmaskObject::
 	ret
 
 LoadTilesetGFX::
+; Copy the tileset's uncompressed tiles to VRAM by GDMA: the first count of
+; tiles to vTiles2 (bank 0, up to tile $7e), the second to vTiles5 (bank 1).
+; Both callers turn the LCD off first, so each copy runs at once.
+; (see tileset_gfx in gfx/tilesets.asm)
 	ld hl, wTilesetAddress
 	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld a, [wTilesetBank]
+	ld d, [hl]
 	ld e, a
-
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wDecompressScratch)
-	ldh [rSVBK], a
-
-	ld a, e
-	ld de, wDecompressScratch
-	call FarDecompress
-
-	ld hl, wDecompressScratch
-	ld de, vTiles2
-	ld bc, $7f tiles
-	call CopyBytes
-
+	ld a, [wTilesetBank]
+	ld b, a
+	ld h, d
+	ld l, e
+	call GetFarWord ; l: bank 0 tiles, h: bank 1 tiles
+	inc de
+	inc de
+	push hl
+	ld c, l
+	ld hl, vTiles2
+	call SafeHDMATransfer ; keeps b, de and hl
+	pop hl
+	ld a, h
+	and a
+	jr z, .done
+	ld c, a
+	ld h, 0
+rept 4
+	add hl, hl
+endr
+	add hl, de
+	ld d, h
+	ld e, l
 	ldh a, [rVBK]
 	push af
 	ld a, BANK(vTiles5)
 	ldh [rVBK], a
-
-	ld hl, wDecompressScratch + $80 tiles
-	ld de, vTiles5
-	ld bc, $80 tiles
-	call CopyBytes
-
+	ld hl, vTiles5
+	call SafeHDMATransfer
 	pop af
 	ldh [rVBK], a
 
-	pop af
-	ldh [rSVBK], a
-
+.done
 	farcall LoadMapGroupRoof
 
 	xor a
