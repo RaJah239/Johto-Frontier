@@ -405,7 +405,10 @@ def test_move_info_shows_category_power_and_description(town_state):
         attrs, attrs_14 = attr_row(game, 13), attr_row(game, 14)
         assert attrs[1:4] == attrs_14[1:4] == attrs_14[10:13] == bytes((PAL_BADGES,)) * 3
         assert attrs[10:12] == bytes((PAL_MOVE_ICONS,)) * 2
+        assert attrs[12:16] == bytes((PAL_BADGES,)) * 4  # white behind the type icon
         assert hw_bg_pal(game, PAL_BADGES)[2:8] == rom(game, "MoveStatBadgePals", 6, 2)
+        # the icons on white, plainer than the panel's color
+        assert hw_bg_pal(game, PAL_BADGES)[:2] == hw_bg_pal(game, PAL_MOVE_ICONS)[:2] == bytes((0xFF, 0x7F))
         type_icon = oam(game, 29, 4)
         icon = 0x04 + game.read("wSummaryScreenTypes", 3)[2] * 4
         assert [s[2] for s in type_icon] == [icon + i for i in range(4)]

@@ -495,6 +495,11 @@ SummaryScreen_StartMoveInfo:
 	call .Badge
 	hlcoord 10, 14, wAttrmap
 	call .Badge
+	; white behind the type icon (OBJ) too
+	hlcoord 12, 13, wAttrmap
+rept 4
+	ld [hli], a
+endr
 	ld a, SUMMARY_PAL_MOVE_ICONS
 	hlcoord 10, 13, wAttrmap
 	ld [hli], a

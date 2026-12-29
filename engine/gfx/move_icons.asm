@@ -1879,7 +1879,8 @@ SummaryScreen_LoadCategoryIcon::
 
 SummaryScreen_SetMoveInfoPal:
 ; hl = c colors (in this bank): colors 1 on of wSummaryScreenPals palette b,
-; color 0 the bottom panel's and color 3 black unless given
+; color 0 white (behind the icons, plainer than the panel's) and color 3 black
+; unless given
 	ld a, b
 	add a
 	add a
@@ -1889,10 +1890,10 @@ SummaryScreen_SetMoveInfoPal:
 	adc HIGH(wSummaryScreenPals)
 	sub e
 	ld d, a
-	ld a, [wSummaryScreenPals]
+	ld a, LOW(palred 31 + palgreen 31 + palblue 31)
 	ld [de], a
 	inc de
-	ld a, [wSummaryScreenPals + 1]
+	ld a, HIGH(palred 31 + palgreen 31 + palblue 31)
 	ld [de], a
 	inc de
 	push hl
