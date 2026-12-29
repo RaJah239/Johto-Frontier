@@ -1,5 +1,6 @@
 SummaryScreen_PurplePage:
-; Ability: the dex entry's category on the right, and its text (up to 6
+; Ability: the dex entry's category on the right, where and when the mon was
+; met under it (.PlaceMet), and the dex text (up to 6
 ; lines of 18) in the bottom panel. The page's H-Blank steps scroll the
 ; background up 8 lines in rows 8 and 10 (empty but for the side panel's
 ; border), so the bottom panel shows BG rows 13-18; wTilemap ends at row 17,
@@ -55,8 +56,91 @@ endr
 	ld bc, SCREEN_WIDTH
 	call CopyBytes
 
+	call .PlaceMet
 	ld hl, SummaryScreenPurplePals
 	jmp SummaryScreen_LoadPanelPals
 
-.MonString:
-	db "#mon@"
+.PlaceMet:
+; from row 2: where the mon was met (a row each side of its name's <BSP>),
+; then the level (or hatched) and time of day under it, if known
+	ld de, .TradeString
+	ld a, [wTempMonCaughtLocation]
+	and CAUGHT_LOCATION_MASK
+	jr z, .place_location
+	cp LANDMARK_EVENT
+	jr z, .place_location
+	cp LANDMARK_GIFT
+	jr z, .place_location
+	ld e, a
+	farcall GetLandmarkName
+	ld de, wStringBuffer1
+.place_location
+	hlbgcoord 0, 2, wSummaryScreenWindowBuffer
+	push hl ; the row
+.location_loop
+	ld a, [de]
+	inc de
+	cp "@"
+	jr z, .location_done
+	cp "<BSP>"
+	jr z, .next_row
+	ld [hli], a
+	jr .location_loop
+.next_row
+	pop hl
+	ld bc, BG_MAP_WIDTH
+	add hl, bc
+	push hl
+	jr .location_loop
+.location_done
+	pop hl
+	ld bc, BG_MAP_WIDTH
+	add hl, bc
+
+	ld a, [wTempMonCaughtLevel]
+	and a
+	ret z
+	cp CAUGHT_EGG_LEVEL
+	jr nz, .level
+	push hl
+	ld de, .HatchedString
+	call PlaceString
+	pop hl
+	ld bc, 8
+	add hl, bc
+	jr .time
+.level
+	ld [wTextDecimalByte], a
+	ld [hl], "<LV>"
+	inc hl
+	push hl
+	ld de, wTextDecimalByte
+	lb bc, PRINTNUM_LEFTALIGN | 1, 3
+	call PrintNum
+	pop hl
+	ld bc, 4
+	add hl, bc
+.time
+	push hl
+	ld a, [wTempMonCaughtTime]
+	and CAUGHT_TIME_MASK
+	rlca
+	rlca
+	dec a
+	maskbits NUM_DAYTIMES
+	ld hl, .Times
+	call GetNthString
+	ld d, h
+	ld e, l
+	pop hl
+	jmp PlaceString
+
+.MonString:     db "#mon@"
+.TradeString:   db "Trade@"
+.HatchedString: db "Hatched@"
+
+.Times:
+	db "Morn@"
+	db "Day@"
+	db "Nite@"
+	db "Eve@"

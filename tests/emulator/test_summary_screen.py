@@ -22,7 +22,9 @@ WINDOW_X, WINDOW_Y = 7 + 64, 16
 TERMINATOR, SLASH = 0x50, 0xF3
 PINK_INTERRUPTS = bytes((22, 1, 23, 0, 31, 1, 39, 0, 43, 1, 51, 0, 59, 1, 67, 0,
                          71, 1, 79, 0, 83, 1, 91, 0, 127, 2, 0xFF))
-PURPLE_INTERRUPTS = bytes((22, 1, 23, 0, 31, 1, 39, 0, 63, 2, 79, 2, 0xFF))
+PURPLE_INTERRUPTS = bytes((22, 1, 23, 0, 31, 1, 39, 0, 47, 1, 55, 0, 59, 1, 63, 2, 67, 0,
+                           71, 1, 78, 0, 79, 2, 0xFF))
+CAUGHT_LOCATION_MASK, CAUGHT_EGG_LEVEL, BSP = 0x7F, 1, 0x1F
 STAT_INT, WINDOW_ON = 1 << 1, 1 << 5
 SPACE, BOTTOM_WINDOW_T = 0x7F, 0x38
 TAB_TITLE_Y, PURPLE_SCROLL = 108, 8
@@ -560,26 +562,46 @@ def bg_tile(game, bank, tile):
     return bytes(game.gb.memory[bank, TILES2 + tile * 16:TILES2 + tile * 16 + 16])
 
 
-def open_orange(game):
+def landmark_name(game, landmark):
+    bank, table = game.symbol("Landmarks")
+    ptr = bytes(game.gb.memory[bank, table + landmark * 4 + 2:table + landmark * 4 + 4])
+    addr = ptr[0] | ptr[1] << 8
+    return name(game.gb.memory[bank, addr:addr + 18])
+
+
+def open_purple(game):
     open_summary(game)
     game.press("left", 2, 60)
-    assert page(game) == ORANGE
+    game.press("left", 2, 60)
+    assert page(game) == PURPLE
 
 
-def test_met_page_shows_met_info_and_hides_locked_extras(town_state):
+def test_purple_page_shows_met_info_under_the_category(town_state):
     with Game() as game:
         game.load_state(town_state)
-        open_orange(game)
-        assert tab_title(game) == 0x54  # Met
-        row = tilemap_row(game, 13)
-        assert row[1] == CHAR_M and row[6] != SPACE  # "Met:" and a landmark
+        open_purple(game)
         level = game.read_raw("wTempMonCaughtLevel")[0]
         assert level > 1  # caught, not hatched
-        row = tilemap_row(game, 15)
-        assert row[1] == CHAR_LV and number(row[2:5].rstrip(bytes((SPACE,)))) == level
-        assert row[6] != SPACE  # time of day
-        for r in range(6):
-            assert window_row(game, r)[:12] == bytes((SPACE,)) * 12, r
+        landmark = game.read_raw("wTempMonCaughtLocation")[0] & CAUGHT_LOCATION_MASK
+        lines = landmark_name(game, landmark).split(bytes((BSP,)))
+        assert len(lines) == 2  # New Bark<BSP>Town: a row each
+        for i, line in enumerate(lines):
+            assert window_row(game, 2 + i)[:12] == line.ljust(12, bytes((SPACE,))), i
+        row = window_row(game, 4)
+        assert row[0] == CHAR_LV and number(row[1:4].rstrip(bytes((SPACE,)))) == level
+        assert row[4] == SPACE and row[5] != SPACE  # time of day
+
+        # a name with no <BSP> keeps to one row; hatched
+        away = game.read_raw("wPartyMon1CaughtLocation")[0]
+        game.write("wPartyMon1CaughtLocation", bytes((away & ~CAUGHT_LOCATION_MASK & 0xFF,)))
+        game.write("wPartyMon1CaughtLevel", bytes((CAUGHT_EGG_LEVEL,)))
+        game.press("down", 2, 90)
+        game.press("up", 2, 90)
+        assert page(game) == PURPLE
+        assert window_row(game, 2)[0] != SPACE and window_row(game, 2)[5] == SPACE  # "Trade"
+        row = window_row(game, 3)
+        assert row[0] != SPACE and row[7] == SPACE and row[8] != SPACE  # "Hatched" time
+        assert window_row(game, 4)[:12] == bytes((SPACE,)) * 12
 
 
 def test_stats_page_shows_trait_once_unlocked(town_state):

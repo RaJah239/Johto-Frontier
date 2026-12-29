@@ -1073,12 +1073,19 @@ endr
 	db 127, SUMMARY_LCD_SCROLL_BACKGROUND
 	db -1
 .PurpleInterrupts:
-; window rows 0-1, then the BG 4 lines up in rows 8 and 10 each
+; window rows 0-4 (row 4 hidden a line early, before the BG's step), and the
+; BG 4 lines up in rows 8 and 10 each (its frame's bottom then at line 80)
 	db 22,  SUMMARY_LCD_SHOW_WINDOW
 	db 23,  SUMMARY_LCD_HIDE_WINDOW
 	db 31,  SUMMARY_LCD_SHOW_WINDOW
 	db 39,  SUMMARY_LCD_HIDE_WINDOW
+	db 47,  SUMMARY_LCD_SHOW_WINDOW
+	db 55,  SUMMARY_LCD_HIDE_WINDOW
+	db 59,  SUMMARY_LCD_SHOW_WINDOW
 	db 8 * 8 - 1,  SUMMARY_LCD_SCROLL_BACKGROUND
+	db 67,  SUMMARY_LCD_HIDE_WINDOW
+	db 71,  SUMMARY_LCD_SHOW_WINDOW
+	db 10 * 8 - 2, SUMMARY_LCD_HIDE_WINDOW
 	db 10 * 8 - 1, SUMMARY_LCD_SCROLL_BACKGROUND
 	db -1
 	assert SUMMARY_PURPLE_SCROLL == 2 * 4
