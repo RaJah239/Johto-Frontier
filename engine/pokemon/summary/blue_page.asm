@@ -3,6 +3,7 @@ SummaryScreen_BluePage:
 ; nature boosts is tinted with one color and marked ▲, the one it lowers with
 ; another and ▼.
 ; A shows the EVs instead (SUMMARY_FLAGS_SHOW_EVS_F), no tints; B goes back.
+; "A: EVs" or "B: Back" on the bottom panel's frame.
 ; Nature and mood at the bottom, then the Hidden Power type ("Trait", in Unown
 ; letters) once every Unown is caught.
 	ld a, SUMMARY_TILE_OAM_STATS_TITLE
@@ -158,11 +159,13 @@ SummaryScreen_BluePage:
 	ld bc, 1 palettes
 	call CopyBytes
 
-	; "A: EVs" sprites, not on the EVs
+	; "A: EVs" sprites, or "B: Back" on the EVs
+	ld c, SUMMARY_TILE_OAM_A_EVS
 	ld a, [wStatsScreenFlags]
 	bit SUMMARY_FLAGS_SHOW_EVS_F, a
-	ret nz
-	ld c, SUMMARY_TILE_OAM_A_EVS
+	jr z, .got_button
+	ld c, SUMMARY_TILE_OAM_B_BACK
+.got_button
 	ld de, palred 6 + palgreen 18 + palblue 28
 	jmp SummaryScreen_PlaceAButton
 

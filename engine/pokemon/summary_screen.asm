@@ -1217,8 +1217,12 @@ SummaryScreen_SetTabTitleY:
 	ret
 
 SummaryScreen_PlaceAButton:
-; "A: Info" or "A: EVs" sprites (four from tile c) on the bottom panel's
-; frame, in OBJ palette SUMMARY_PAL_A_INFO with color 1 de (the page's)
+; "A: Info", "A: EVs" or "B: Back" sprites (four from tile c) on the bottom
+; panel's frame, in OBJ palette SUMMARY_PAL_A_INFO with color 1 de (the
+; page's): sprites 21-24, or hl's (SummaryScreen_PlaceButtonAt)
+	ld hl, wSummaryScreenOAMSprite21
+SummaryScreen_PlaceButtonAt:
+	push hl
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wOBPals1)
@@ -1229,7 +1233,7 @@ SummaryScreen_PlaceAButton:
 	ld [hl], d
 	pop af
 	ldh [rSVBK], a
-	ld hl, wSummaryScreenOAMSprite21
+	pop hl
 	ld b, 132
 	ld a, c
 	add 4

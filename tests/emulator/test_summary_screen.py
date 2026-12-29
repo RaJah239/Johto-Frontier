@@ -49,7 +49,7 @@ SIDE_PAL, NATURE_UP_PAL, HP_BAR_PAL, NATURE_DOWN_PAL = 3, 4, 5, 7
 # rows of Attack, Defense, Speed, Spcl.Atk, Spcl.Def (the nature's stat order)
 NATURE_STAT_ROWS = (2, 3, 6, 4, 5)
 UP_ARROW, DOWN_ARROW = 0xD8, 0xEE  # "▲", "▼"
-SHOW_EVS_F, OAM_A_EVS, A_BUTTON_PAL = 3, 0x68, 4
+SHOW_EVS_F, OAM_A_EVS, OAM_B_BACK, A_BUTTON_PAL = 3, 0x68, 0x54, 4
 def rgb(r, g, b):
     return (r | g << 5 | b << 10).to_bytes(2, "little")
 
@@ -412,11 +412,17 @@ def test_move_info_shows_category_power_and_description(town_state):
         ball = obj_pal(game, 7)
         game.press("a", 2, 90)
         assert tab_title(game) == OAM_MOVE_TITLE
-        arrow = oam(game, 21, 4)
+        arrow = oam(game, 20, 4)
         assert [s[2] for s in arrow] == [OAM_ARROW + i for i in range(4)]
         assert [s[3] for s in arrow] == list(ARROW_PALS)
         assert obj_pal(game, 7) == rom(game, "SummaryScreenObjPals", 8, 7 * 8)
         first_y = arrow[0][0]
+        # "B: Back" where "A: Info" was, in the page's orange
+        back = oam(game, 32, 4)
+        assert [(s[2], s[3]) for s in back] == [(OAM_B_BACK + i, A_BUTTON_PAL) for i in range(4)]
+        assert [s[:2] for s in back] == [(TAB_TITLE_Y, 132 + i * 8) for i in range(4)]
+        assert obj_pal(game, A_BUTTON_PAL)[2:4] == rgb(26, 15, 5)
+        assert oam(game, 24)[0][0] == 0  # no swap arrow (nor "A: Info"'s last tile)
 
         # as the battle's: POW, category, type (sprites) and contact; ACC, EFF
         row, row_14 = tilemap_row(game, 13), tilemap_row(game, 14)
@@ -436,7 +442,7 @@ def test_move_info_shows_category_power_and_description(town_state):
         assert hw_bg_pal(game, PAL_BADGES)[2:8] == rom(game, "MoveStatBadgePals", 6, 2)
         # the icons on white, plainer than the panel's color
         assert hw_bg_pal(game, PAL_BADGES)[:2] == hw_bg_pal(game, PAL_MOVE_ICONS)[:2] == bytes((0xFF, 0x7F))
-        type_icon = oam(game, 29, 4)
+        type_icon = oam(game, 28, 4)
         icon = 0x04 + game.read("wSummaryScreenTypes", 3)[2] * 4
         assert [s[2] for s in type_icon] == [icon + i for i in range(4)]
         assert {s[3] for s in type_icon} == {0x08 | 2}  # bank 1, the move's list colors
@@ -455,13 +461,16 @@ def test_move_info_shows_category_power_and_description(town_state):
         # Leer: status colors, no contact
         assert hw_bg_pal(game, PAL_MOVE_ICONS)[2:6] == rom(game, "MoveCategoryIconPals", 4, 2 * 4)
         assert tilemap_row(game, 13)[16] == SPACE
-        assert oam(game, 21)[0][0] == first_y + 20
+        assert oam(game, 20)[0][0] == first_y + 20
         game.press("up", 2, 60)
         game.press("up", 2, 60)  # wraps to the last move
         assert game.read("wSummaryScreenPage")[0] == move_count(game) - 1
 
         game.press("b", 2, 90)
         assert "SummaryScreenLoop" in game.hits
+        # "A: Info" back, "B: Back" gone
+        assert [s[2] for s in oam(game, 21, 4)] == [OAM_A_INFO + i for i in range(4)]
+        assert [s[0] for s in oam(game, 32, 4)] == [0] * 4
         # the exp bar's tiles and the panel's colors back
         assert bg_tile(game, 0, TILE_BADGES) == rom(game, "ExpBarGFX", 16)
         assert attr_row(game, 13) == attr_row(game, 14) == bytes(20)
@@ -689,7 +698,9 @@ def test_stats_page_a_shows_evs_and_b_goes_back(town_state):
         for row in NATURE_STAT_ROWS:  # no nature arrows or tints
             assert window_row(game, row)[8] == SPACE
             assert window_row(game, row)[16 + 8:16 + 12] == bytes((SIDE_PAL,)) * 4
-        assert [s[2] for s in oam(game, 21, 4)] == [0] * 4  # no "A: EVs"
+        # "B: Back" in place of "A: EVs"
+        assert a_evs_sprites(game) == [(OAM_B_BACK + i, A_BUTTON_PAL) for i in range(4)]
+        assert obj_pal(game, A_BUTTON_PAL)[2:4] == BLUE_A_BUTTON
 
         # B: back to the stats, still in the summary
         game.hits.clear()

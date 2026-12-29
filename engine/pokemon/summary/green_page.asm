@@ -1,3 +1,5 @@
+DEF GREEN_PAGE_BUTTON_COLOR EQU palred 26 + palgreen 15 + palblue 5 ; (orange)
+
 SummaryScreen_GreenPage:
 ; Moves and their PP on the right, each with its type icon; the held item's
 ; icon over the level, its name and description at the bottom. A shows a
@@ -10,7 +12,7 @@ SummaryScreen_GreenPage:
 	call .ReplaceLevelGenderWithItemIcon
 	call .PrintMoves
 	ld c, SUMMARY_TILE_OAM_A_INFO
-	ld de, palred 26 + palgreen 15 + palblue 5 ; "A: Info" sprites
+	ld de, GREEN_PAGE_BUTTON_COLOR
 	jmp SummaryScreen_PlaceAButton
 
 .ReplaceLevelGenderWithItemIcon:
@@ -165,7 +167,7 @@ SummaryScreen_ShowMove:
 	ld d, a
 	ld a, [hl]
 	lb bc, 8 + 12 * 8, 16 + 13 * 8
-	ld hl, wSummaryScreenOAMSprite29
+	ld hl, wSummaryScreenOAMSprite28
 	call SummaryScreen_PlaceTypeOBJ
 
 	ld a, [wCurSpecies]
@@ -281,6 +283,12 @@ SummaryScreen_MoveInfoLoop:
 	; colors on the pink page)
 	call SummaryScreen_LoadArrowPal
 	call SummaryScreen_StartMoveInfo
+	; "B: Back" in place of "A: Info" (sprites 21-24: SummaryScreen_ShowMove's
+	; arrows cover them)
+	ld c, SUMMARY_TILE_OAM_B_BACK
+	ld de, GREEN_PAGE_BUTTON_COLOR
+	ld hl, wSummaryScreenOAMSprite32
+	call SummaryScreen_PlaceButtonAt
 	call SummaryScreen_ShowMove
 	call SummaryScreen_UpdateGFX
 .loop
@@ -509,21 +517,23 @@ SummaryScreen_LoadArrowPal:
 	ldh [rSVBK], a
 	farjp ApplyPals ; (sent by SummaryScreen_UpdateGFX or SwitchPage)
 
+; move info sprites: 20-23 the arrow, 24-27 the swap arrow, 28-31 the type
+; icon, 32-35 "B: Back"
 SummaryScreen_ClearSwapArrow:
-	ld hl, wSummaryScreenOAMSprite25
+	ld hl, wSummaryScreenOAMSprite24
 	ld bc, 4 * OBJ_SIZE
 	xor a
 	jmp ByteFill
 
 SummaryScreen_PlaceArrow:
 ; b = x, c = y: the 2x2 arrow, its halves in OBJ palettes 6 and 7
-	ld hl, wSummaryScreenOAMSprite21
+	ld hl, wSummaryScreenOAMSprite20
 	lb de, SUMMARY_TILE_OAM_ARROW, SUMMARY_PAL_TOP_ARROW
 	jr SummaryScreen_Place2x2Arrow
 
 SummaryScreen_PlaceSwapArrow:
 ; b = x, c = y
-	ld hl, wSummaryScreenOAMSprite25
+	ld hl, wSummaryScreenOAMSprite24
 	lb de, SUMMARY_TILE_OAM_SWAP_ARROW, SUMMARY_PAL_BOTTOM_ARROW
 	; fallthrough
 

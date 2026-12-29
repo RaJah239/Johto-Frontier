@@ -11,7 +11,7 @@ VTILES0, VTILES2 = 0x8000, 0x9000
 FRAME_START, FRAME_TILES = 0x31, 16
 OAM_START, SPRITE_TILES = 0x3C, 48
 EXP_TITLE, STATS_TITLE = 0x44, 0x64
-A_INFO, A_EVS = 0x40, 0x68
+A_INFO, A_EVS, B_BACK = 0x40, 0x68, 0x54
 
 
 @pytest.fixture(scope="module")
@@ -56,3 +56,15 @@ def test_a_evs_shares_a_info_s_a_button(game):
     assert tile(A_EVS) == tile(A_INFO)  # "A" and the pill's left end
     assert [tile(A_EVS + i) for i in range(1, 4)] != [tile(A_INFO + i) for i in range(1, 4)]
     assert all(any(tile(A_EVS + i)) for i in range(4))
+
+
+def test_b_back_is_a_button_of_its_own(game):
+    # in the old "Met" title's place
+    sprites = rom_bytes(game, "SummaryScreenSpritesGFX", SPRITE_TILES * TILE)
+
+    def tile(n):
+        return sprites[(n - OAM_START) * TILE:(n - OAM_START + 1) * TILE]
+
+    assert all(any(tile(B_BACK + i)) for i in range(4))
+    assert tile(B_BACK) != tile(A_INFO)  # "B", not "A"
+    assert [tile(B_BACK + i) for i in range(1, 4)] != [tile(A_INFO + i) for i in range(1, 4)]
