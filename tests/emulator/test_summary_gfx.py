@@ -9,8 +9,9 @@ from harness import Game
 TILE = 16
 VTILES0, VTILES2 = 0x8000, 0x9000
 FRAME_START, FRAME_TILES = 0x31, 16
-OAM_START, SPRITE_TILES = 0x3C, 44
+OAM_START, SPRITE_TILES = 0x3C, 48
 EXP_TITLE, STATS_TITLE = 0x44, 0x64
+A_INFO, A_EVS = 0x40, 0x68
 
 
 @pytest.fixture(scope="module")
@@ -44,3 +45,14 @@ def test_stats_title_is_its_own_drawing(game):
     title = sprites[(STATS_TITLE - OAM_START) * TILE:(STATS_TITLE - OAM_START + 4) * TILE]
     exp = sprites[(EXP_TITLE - OAM_START) * TILE:(EXP_TITLE - OAM_START + 4) * TILE]
     assert any(title) and title != exp
+
+
+def test_a_evs_shares_a_info_s_a_button(game):
+    sprites = rom_bytes(game, "SummaryScreenSpritesGFX", SPRITE_TILES * TILE)
+
+    def tile(n):
+        return sprites[(n - OAM_START) * TILE:(n - OAM_START + 1) * TILE]
+
+    assert tile(A_EVS) == tile(A_INFO)  # "A" and the pill's left end
+    assert [tile(A_EVS + i) for i in range(1, 4)] != [tile(A_INFO + i) for i in range(1, 4)]
+    assert all(any(tile(A_EVS + i)) for i in range(4))

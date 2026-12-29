@@ -46,6 +46,8 @@ SIDE_PAL, NATURE_UP_PAL, HP_BAR_PAL, NATURE_DOWN_PAL = 3, 4, 5, 7
 # rows of Attack, Defense, Speed, Spcl.Atk, Spcl.Def (the nature's stat order)
 NATURE_STAT_ROWS = (2, 3, 6, 4, 5)
 UP_ARROW, DOWN_ARROW = 0xD8, 0xEE  # "▲", "▼"
+SHOW_EVS_F, OAM_A_EVS, A_BUTTON_PAL = 3, 0x68, 4
+BLUE_A_BUTTON = (6 | 18 << 5 | 28 << 10).to_bytes(2, "little")  # RGB 6, 18, 28
 
 
 @pytest.fixture(scope="module")
@@ -580,10 +582,10 @@ def test_met_page_shows_met_info_and_hides_locked_extras(town_state):
             assert window_row(game, r)[:12] == bytes((SPACE,)) * 12, r
 
 
-def test_met_page_shows_core_trait_and_evs_once_unlocked(town_state):
+def test_met_page_shows_core_trait_once_unlocked(town_state):
     with Game() as game:
         game.load_state(town_state)
-        set_events(game, "EVENT_CAUGHT_ALL_UNOWN", "EVENT_UNLOCK_STAT_SCREEN_EFFORT_VALUES")
+        set_events(game, "EVENT_CAUGHT_ALL_UNOWN")
         game.write("wPartyMon1HPEV", bytes((252, 10, 0, 7, 0, 99)))
         open_summary(game)
         space = bg_tile(game, 0, SPACE)
@@ -609,15 +611,78 @@ def test_met_page_shows_core_trait_and_evs_once_unlocked(town_state):
         assert bg_tile(game, 0, SPACE) == space
         assert [bg_tile(game, 1, TILE_UNOWN + i) for i in range(UNOWN_RUN_1)] == bank_1
 
-        # EVs: HP, Atk, Def / Spe, SpA, SpD; three stars at the max
-        hp, atk, def_, spe, sat, sdf = game.read_raw("wTempMonHPEV", 6)
-        values = window_row(game, 3), window_row(game, 5)
-        assert values[0][0:3] == bytes((CHAR_STAR,)) * 3 and hp == 252
-        assert number(values[0][4:7]) == atk == 10
-        assert number(values[0][8:11]) == def_
-        assert number(values[1][0:3]) == spe
-        assert number(values[1][4:7]) == sat
-        assert number(values[1][8:11]) == sdf
+        # the EVs moved to the stats page (A)
+        for r in range(2, 6):
+            assert window_row(game, r)[:12] == bytes((SPACE,)) * 12, r
+
+def a_evs_sprites(game):
+    return [(s[2], s[3]) for s in oam(game, 21, 4)]
+
+
+def test_stats_page_a_shows_evs_and_b_goes_back(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        set_nature(game, 1, 1)  # Lonely: +Attack, -Defense
+        # HP, Atk, Def, Spe, SpA, SpD; no unlock needed
+        game.write("wPartyMon1HPEV", bytes((252, 10, 0, 7, 0, 99)))
+        open_summary(game)
+        game.press("right", 2, 60)
+        assert page(game) == BLUE
+        flags = game.read("wStatsScreenFlags")[0]
+        assert not flags & 1 << SHOW_EVS_F
+
+        # "A: EVs", in the page's own blue
+        assert a_evs_sprites(game) == [(OAM_A_EVS + i, A_BUTTON_PAL) for i in range(4)]
+        assert obj_pal(game, A_BUTTON_PAL)[2:4] == BLUE_A_BUTTON
+        stats_rows = [window_row(game, r) for r in range(7)]
+
+        game.press("a", 2, 60)
+        assert game.read("wStatsScreenFlags")[0] & 1 << SHOW_EVS_F
+        assert page(game) == BLUE
+        hp = window_row(game, 0)
+        assert hp[4:9] == bytes((SPACE,)) * 5  # no HP/max HP
+        assert hp[9:12] == bytes((CHAR_STAR,)) * 3  # 252: max
+        assert window_row(game, 1)[3:12] == bytes((SPACE,)) * 9  # no HP bar
+        assert HP_BAR_PAL not in window_row(game, 1)[16 + 3:16 + 12]
+        hp_ev, atk, def_, spe, sat, sdf = game.read_raw("wTempMonHPEV", 6)
+        assert (hp_ev, atk, spe, sdf) == (252, 10, 7, 99)
+        for row, ev in zip(range(2, 7), (atk, def_, sat, sdf, spe)):
+            assert number(window_row(game, row)[9:12]) == ev, row
+            assert window_row(game, row)[:8] == stats_rows[row][:8], row  # its label
+        for row in NATURE_STAT_ROWS:  # no nature arrows or tints
+            assert window_row(game, row)[8] == SPACE
+            assert window_row(game, row)[16 + 8:16 + 12] == bytes((SIDE_PAL,)) * 4
+        assert [s[2] for s in oam(game, 21, 4)] == [0] * 4  # no "A: EVs"
+
+        # B: back to the stats, still in the summary
+        game.hits.clear()
+        game.press("b", 2, 60)
+        assert "SummaryScreenLoop" in game.hits
+        assert page(game) == BLUE
+        assert not game.read("wStatsScreenFlags")[0] & 1 << SHOW_EVS_F
+        assert [window_row(game, r) for r in range(7)] == stats_rows
+        assert a_evs_sprites(game) == [(OAM_A_EVS + i, A_BUTTON_PAL) for i in range(4)]
+
+        # leaving the page or the mon goes back to the stats
+        game.press("a", 2, 60)
+        game.press("right", 2, 60)
+        assert page(game) == GREEN
+        assert not game.read("wStatsScreenFlags")[0] & 1 << SHOW_EVS_F
+        assert obj_pal(game, A_BUTTON_PAL)[2:4] == rom(game, "SummaryScreenObjPals", 2,
+                                                       A_BUTTON_PAL * 8 + 2)
+        game.press("left", 2, 60)
+        assert window_row(game, 0)[7] == SLASH
+        game.press("a", 2, 60)
+        game.press("down", 2, 90)
+        assert page(game) == BLUE
+        assert not game.read("wStatsScreenFlags")[0] & 1 << SHOW_EVS_F
+        assert window_row(game, 0)[7] == SLASH
+
+        # B on the stats quits
+        game.press("b", 2, 60)
+        game.hits.clear()
+        game.tick(10)
+        assert "SummaryScreenLoop" not in game.hits
 
 def poke(game, name, value, offset=0):
     bank, addr = game.symbol(name)

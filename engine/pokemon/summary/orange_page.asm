@@ -1,7 +1,6 @@
 SummaryScreen_OrangePage:
 ; Met: on the right, the Hidden Power type ("Core Trait", in Unown letters)
-; once every Unown is caught, and the EVs once EVENT_UNLOCK_STAT_SCREEN_EFFORT_
-; VALUES is set; where and when the mon was met at the bottom.
+; once every Unown is caught; where and when the mon was met at the bottom.
 	ld a, SUMMARY_TILE_OAM_MET_TITLE
 	call SummaryScreen_UpdateTabTitle
 	ld hl, SummaryScreenOrangePals
@@ -67,55 +66,8 @@ SummaryScreen_OrangePage:
 	call EventFlagAction
 	ld a, c
 	and a
-	call nz, .CoreTrait
-
-	ld de, EVENT_UNLOCK_STAT_SCREEN_EFFORT_VALUES
-	ld b, CHECK_FLAG
-	call EventFlagAction
-	ld a, c
-	and a
 	ret z
 	; fallthrough
-
-.EVs:
-; rows 2-5: three labels, then their values, twice
-	ld de, .EVLabels1
-	hlbgcoord 0, 2, wSummaryScreenWindowBuffer
-	call PlaceString
-	ld de, .EVLabels2
-	hlbgcoord 0, 4, wSummaryScreenWindowBuffer
-	call PlaceString
-	ld a, [wTempMonHPEV]
-	hlbgcoord 0, 3, wSummaryScreenWindowBuffer
-	call .PrintEV
-	ld a, [wTempMonAtkEV]
-	hlbgcoord 4, 3, wSummaryScreenWindowBuffer
-	call .PrintEV
-	ld a, [wTempMonDefEV]
-	hlbgcoord 8, 3, wSummaryScreenWindowBuffer
-	call .PrintEV
-	ld a, [wTempMonSpdEV]
-	hlbgcoord 0, 5, wSummaryScreenWindowBuffer
-	call .PrintEV
-	ld a, [wTempMonSpclAtkEV]
-	hlbgcoord 4, 5, wSummaryScreenWindowBuffer
-	call .PrintEV
-	ld a, [wTempMonSpclDefEV]
-	hlbgcoord 8, 5, wSummaryScreenWindowBuffer
-	; fallthrough
-
-.PrintEV:
-; a at hl, or three stars at MAX_EV
-	cp MAX_EV
-	jr z, .max_ev
-	ld [wTextDecimalByte], a
-	ld de, wTextDecimalByte
-	lb bc, 1, 3
-	jmp PrintNum
-
-.max_ev
-	ld de, .MaxEVString
-	jmp PlaceString
 
 .CoreTrait:
 ; rows 0-1: the Hidden Power type, in Unown letters
@@ -217,9 +169,6 @@ SummaryScreen_OrangePage:
 .TradeString:     db "Trade@"
 .HatchedString:   db "Hatched@"
 .CoreTraitString: db "Core Trait/@"
-.EVLabels1:       db "HP  Atk Def@"
-.EVLabels2:       db "Spe SpA SpD@"
-.MaxEVString:     db "<star><star><star>@"
 
 .Times:
 	db "Morn@"

@@ -2,11 +2,22 @@ SummaryScreen_BluePage:
 ; Stats: HP and its bar, then the other stats, on the right; the stat the
 ; nature boosts is tinted with one color and marked ▲, the one it lowers with
 ; another and ▼.
+; A shows the EVs instead (SUMMARY_FLAGS_SHOW_EVS_F), no tints; B goes back.
 ; Nature and mood at the bottom.
 	ld a, SUMMARY_TILE_OAM_STATS_TITLE
 	call SummaryScreen_UpdateTabTitle
 
-	; HP
+	ld a, [wStatsScreenFlags]
+	bit SUMMARY_FLAGS_SHOW_EVS_F, a
+	jr z, .hp
+	; the HP EV in place of the HP and its bar
+	ld de, .HPString
+	ld bc, wTempMonMaxHP
+	hlbgcoord 0, 0, wSummaryScreenWindowBuffer
+	call .PrintStatRow
+	jr .other_stats
+
+.hp
 	ld de, .HPString
 	hlbgcoord 0, 0, wSummaryScreenWindowBuffer
 	call PlaceString
@@ -42,7 +53,8 @@ SummaryScreen_BluePage:
 	ld a, SUMMARY_PAL_HP_BAR
 	call ByteFill
 
-	; the other stats, a row each
+.other_stats
+	; the other stats (or their EVs), a row each
 	ld de, .AttackString
 	ld bc, wTempMonAttack
 	hlbgcoord 0, 2, wSummaryScreenWindowBuffer
@@ -63,7 +75,10 @@ SummaryScreen_BluePage:
 	ld bc, wTempMonSpeed
 	hlbgcoord 0, 6, wSummaryScreenWindowBuffer
 	call .PrintStatRow
-	; nature: tint the boosted and lowered stats
+	; nature: tint the boosted and lowered stats (not their EVs)
+	ld a, [wStatsScreenFlags]
+	bit SUMMARY_FLAGS_SHOW_EVS_F, a
+	jr nz, .neutral
 	call .GetNature
 	ld b, 0
 .div5
@@ -133,7 +148,15 @@ SummaryScreen_BluePage:
 	add hl, de
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_HP_BAR
 	ld bc, 1 palettes
-	jmp CopyBytes
+	call CopyBytes
+
+	; "A: EVs" sprites, not on the EVs
+	ld a, [wStatsScreenFlags]
+	bit SUMMARY_FLAGS_SHOW_EVS_F, a
+	ret nz
+	ld c, SUMMARY_TILE_OAM_A_EVS
+	ld de, palred 6 + palgreen 18 + palblue 28
+	jmp SummaryScreen_PlaceAButton
 
 .GetNature:
 ; a = wTempMon's nature, 0 if invalid
@@ -182,7 +205,7 @@ SummaryScreen_BluePage:
 	db 2, 3, 6, 4, 5
 
 .PrintStatRow:
-; de = name, bc = stat, hl = row
+; de = name, bc = stat (wTempMonMaxHP for HP), hl = row; its EV on the EVs
 	push bc
 	push hl
 	call PlaceString
@@ -190,8 +213,35 @@ SummaryScreen_BluePage:
 	ld bc, 9
 	add hl, bc
 	pop de
+	ld a, [wStatsScreenFlags]
+	bit SUMMARY_FLAGS_SHOW_EVS_F, a
+	jr nz, .PrintEV
 	lb bc, 2, 3
 	jmp PrintNum
+
+.PrintEV:
+; the EV of the stat at de, at hl, or three stars at MAX_EV
+	; the stats (words) are in the order of their EVs (bytes)
+	assert wTempMonSpclDef - wTempMonMaxHP == 2 * (wTempMonSpclDefEV - wTempMonHPEV)
+	assert wTempMonSpeed - wTempMonMaxHP == 2 * (wTempMonSpdEV - wTempMonHPEV)
+	ld a, e
+	sub LOW(wTempMonMaxHP)
+	srl a
+	add LOW(wTempMonHPEV)
+	ld e, a
+	adc HIGH(wTempMonHPEV)
+	sub e
+	ld d, a
+	ld a, [de]
+	cp MAX_EV
+	jr z, .max_ev
+	lb bc, 1, 3
+	jmp PrintNum
+
+.max_ev
+	ld de, .MaxEVString
+	jmp PlaceString
+
 .Moods:
 ; happiness below, mood (255 is .MaxString)
 	dbw 30,  .PoorString
@@ -214,3 +264,4 @@ SummaryScreen_BluePage:
 .MidString:     db "Average@"
 .LowString:     db "Unhappy@"
 .PoorString:    db "Miserable@"
+.MaxEVString:   db "<star><star><star>@"

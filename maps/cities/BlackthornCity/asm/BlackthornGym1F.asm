@@ -79,7 +79,6 @@ BlackthornGymClairScript:
 	startbattle
 	reloadmapafterbattle
 	setevent EVENT_BEAT_CLAIR
-	setevent EVENT_UNLOCK_STAT_SCREEN_EFFORT_VALUES ; TODOTEXT have clair explain about your effort
 	opentext
 	writethistext
 		text "<PLAYER> received"

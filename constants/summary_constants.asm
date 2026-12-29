@@ -11,6 +11,7 @@ DEF NUM_SUMMARY_PAGES EQU const_value
 ; wStatsScreenFlags while the summary screen is open
 DEF SUMMARY_FLAGS_PAGE_MASK EQU %00000111
 	assert NUM_SUMMARY_PAGES <= SUMMARY_FLAGS_PAGE_MASK + 1
+DEF SUMMARY_FLAGS_SHOW_EVS_F       EQU 3 ; blue page: EVs in place of stats
 DEF SUMMARY_FLAGS_PLACE_FRONTPIC_F EQU 4
 DEF SUMMARY_FLAGS_FINISH_ANIM_F    EQU 5
 DEF SUMMARY_FLAGS_DO_ANIM_F        EQU 6
@@ -35,7 +36,7 @@ DEF SUMMARY_LCD_SCROLL_BACKGROUND EQU 2
 ; size of the H-Blank handlers copied to wSummaryScreenLCDCode
 DEF SUMMARY_LCD_CODE_SIZE EQU 127
 
-; vTiles0 (gfx/stats/summary_sprites.png, then the status icon)
+; vTiles0 (gfx/stats/summary_sprites.png, then the caught ball)
 DEF SUMMARY_TILE_OAM_START         EQU $3c
 DEF SUMMARY_TILE_OAM_PAGE          EQU $3c
 DEF SUMMARY_TILE_OAM_SELECTED_PAGE EQU $3d
@@ -51,8 +52,8 @@ DEF SUMMARY_TILE_OAM_EGG_TITLE     EQU $58
 DEF SUMMARY_TILE_OAM_ARROW         EQU $5c
 DEF SUMMARY_TILE_OAM_SWAP_ARROW    EQU $60
 DEF SUMMARY_TILE_OAM_STATS_TITLE   EQU $64
-DEF SUMMARY_SPRITE_TILES           EQU $68 - SUMMARY_TILE_OAM_START
-DEF SUMMARY_TILE_OAM_STATUS        EQU $68
+DEF SUMMARY_TILE_OAM_A_EVS         EQU $68
+DEF SUMMARY_SPRITE_TILES           EQU $6c - SUMMARY_TILE_OAM_START
 DEF SUMMARY_TILE_OAM_BALL          EQU $6c ; 2x2 caught ball (LoadSummaryCaughtBall)
 
 ; vTiles2 (gfx/stats/summary.png)

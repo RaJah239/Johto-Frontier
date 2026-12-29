@@ -2,10 +2,11 @@
 ; each with a panel on the right (drawn on the window, see
 ; SummaryScreen_SwitchPage) and one at the bottom, beside the mon's pic:
 ; * Pink:   dex number, names, types, caught ball and OT; exp at the bottom
-; * Blue:   HP and stats, nature tints; nature and mood at the bottom
+; * Blue:   HP and stats, nature tints (A: EVs instead, B back); nature and
+;           mood at the bottom
 ; * Green:  moves on the right, item at the bottom; A shows a move's info
 ; * Purple: dex category on the right; ability text at the bottom
-; * Orange: Core Trait and EVs (once unlocked) on the right; met info at the bottom
+; * Orange: Core Trait on the right; met info at the bottom
 ; It uses the Overworld Map union's RAM (see summary_lcd.asm), which it keeps
 ; in SRAM meanwhile (SummaryScreen_BackUpRAM): callers keep their map blocks,
 ; link mail or Bill's PC state.
@@ -221,6 +222,15 @@ SummaryScreenLoop:
 	call .Joypad
 	jr SummaryScreenLoop
 
+.b_button
+	; back from the blue page's EVs, else quit
+	ld hl, wStatsScreenFlags
+	bit SUMMARY_FLAGS_SHOW_EVS_F, [hl]
+	jr z, .quit
+	res SUMMARY_FLAGS_SHOW_EVS_F, [hl]
+	res SUMMARY_FLAGS_PLACE_FRONTPIC_F, [hl]
+	jmp SummaryScreen_LoadPage
+
 .quit
 	pop af ; return from SummaryScreenLoop
 	ret
@@ -239,7 +249,7 @@ SummaryScreenLoop:
 	ldh a, [hJoyPressed]
 	and b
 	bit B_BUTTON_F, a
-	jr nz, .quit
+	jr nz, .b_button
 	bit A_BUTTON_F, a
 	jr nz, .a_button
 	bit D_LEFT_F, a
@@ -306,6 +316,8 @@ SummaryScreenLoop:
 
 .a_button
 	ld a, c
+	cp SUMMARY_BLUE_PAGE
+	jr z, .show_evs
 	cp SUMMARY_GREEN_PAGE
 	ret nz
 	ld a, [wSummaryScreenMoveCount]
@@ -334,10 +346,20 @@ SummaryScreenLoop:
 .set_page
 	ld hl, wStatsScreenFlags
 	ld a, [hl]
-	and ~SUMMARY_FLAGS_PAGE_MASK
+	and ~(SUMMARY_FLAGS_PAGE_MASK | 1 << SUMMARY_FLAGS_SHOW_EVS_F)
 	or c
 	res SUMMARY_FLAGS_PLACE_FRONTPIC_F, a
 	ld [hl], a
+	jmp SummaryScreen_LoadPage
+
+.show_evs
+	ld hl, wStatsScreenFlags
+	bit SUMMARY_FLAGS_SHOW_EVS_F, [hl]
+	ret nz
+	set SUMMARY_FLAGS_SHOW_EVS_F, [hl]
+	res SUMMARY_FLAGS_PLACE_FRONTPIC_F, [hl]
+	ld de, SFX_READ_TEXT_2
+	call PlaySFX
 	jmp SummaryScreen_LoadPage
 
 SummaryScreen_DoAnim:
@@ -364,6 +386,7 @@ SummaryScreen_SwitchMon:
 ; animation needs no ending: the next mon's starts afresh.
 	ld hl, wStatsScreenFlags
 	res SUMMARY_FLAGS_DO_ANIM_F, [hl]
+	res SUMMARY_FLAGS_SHOW_EVS_F, [hl] ; each mon opens on its stats
 	call SummaryScreen_BlankWindowBuffer
 	ld hl, wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
 	ld bc, wSummaryScreenOAMEnd - wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
@@ -1203,6 +1226,41 @@ SummaryScreen_SetTabTitleY:
 	ld [wSummaryScreenOAMSprite37YCoord], a
 	ld [wSummaryScreenOAMSprite38YCoord], a
 	ld [wSummaryScreenOAMSprite39YCoord], a
+	ret
+
+SummaryScreen_PlaceAButton:
+; "A: Info" or "A: EVs" sprites (four from tile c) on the bottom panel's
+; frame, in OBJ palette SUMMARY_PAL_A_INFO with color 1 de (the page's)
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wOBPals1)
+	ldh [rSVBK], a
+	ld hl, wOBPals1 palette SUMMARY_PAL_A_INFO color 1
+	ld a, e
+	ld [hli], a
+	ld [hl], d
+	pop af
+	ldh [rSVBK], a
+	ld hl, wSummaryScreenOAMSprite21
+	ld b, 132
+	ld a, c
+	add 4
+	ld e, a
+.loop
+	ld a, SUMMARY_TAB_TITLE_Y
+	ld [hli], a
+	ld a, b
+	ld [hli], a
+	add 8
+	ld b, a
+	ld a, c
+	ld [hli], a
+	inc c
+	ld a, SUMMARY_PAL_A_INFO
+	ld [hli], a
+	ld a, c
+	cp e
+	jr nz, .loop
 	ret
 
 SummaryScreen_PlaceTypeOBJ:

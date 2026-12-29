@@ -9,28 +9,9 @@ SummaryScreen_GreenPage:
 	call .PlaceItemText
 	call .ReplaceLevelGenderWithItemIcon
 	call .PrintMoves
-	; fallthrough
-
-.PlaceAInfo:
-; "A: Info" sprites on the bottom panel's frame
-	ld hl, wSummaryScreenOAMSprite21
-	lb bc, 132, SUMMARY_TILE_OAM_A_INFO
-.a_info_loop
-	ld a, SUMMARY_TAB_TITLE_Y
-	ld [hli], a
-	ld a, b
-	ld [hli], a
-	add 8
-	ld b, a
-	ld a, c
-	ld [hli], a
-	inc c
-	ld a, SUMMARY_PAL_A_INFO
-	ld [hli], a
-	ld a, c
-	cp SUMMARY_TILE_OAM_A_INFO + 4
-	jr nz, .a_info_loop
-	ret
+	ld c, SUMMARY_TILE_OAM_A_INFO
+	ld de, palred 16 + palgreen 24 + palblue 10 ; "A: Info" sprites
+	jmp SummaryScreen_PlaceAButton
 
 .ReplaceLevelGenderWithItemIcon:
 	ld a, [wTempMonItem]
