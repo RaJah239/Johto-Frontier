@@ -109,7 +109,9 @@ def test_submenu_gets_the_slots_back_and_label_returns(town_state):
         move_to_start_entry(game, STARTMENUITEM_OPTION)
         game.press("a", 2, 150)
         assert [vram_tile(game, t) for t in LABEL] == font_glyphs(game, LABEL)
-        game.press("b", 2, 150)  # back to the start menu
+        # back to the start menu (held past the Options menu's joypad read,
+        # once every 4 frames, so it lands whatever the frame phase)
+        game.press("b", 6, 150)
         assert top_row(game)[LABEL_X:LABEL_X + 2 * HALF] == LABEL
         assert [vram_tile(game, t) for t in LABEL] == drawn
 

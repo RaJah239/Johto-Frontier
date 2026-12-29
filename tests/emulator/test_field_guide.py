@@ -236,6 +236,11 @@ class Timer:
 def guide_state(town_state):
     with Game() as game:
         game.load_state(town_state)
+        # clear weather, as the timings below were measured: town_state's is
+        # random, and rain's sprites can cost a Select a frame
+        game.write("wGroupWeather", b"\x00")
+        game.write("wFieldWeather", b"\x00")
+        game.tick(30)
         for slot, item in enumerate((FIELD_GUIDE, 0, 0, 0), 1):
             game.write(f"wRegisteredItemSlot{slot}", bytes((item,)))
         return game.save_state()

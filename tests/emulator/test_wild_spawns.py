@@ -372,6 +372,7 @@ def test_swap_takes_an_off_screen_spawn_and_brings_one_near(route_state):
 def test_swap_puffs_an_on_screen_spawn(route_state):
     with Game() as game:
         game.load_state(route_state)
+        fill(game)  # no free slot, so the replacement has to wait
         on_screen = {i for i, _ in bring_spawns_on_screen(game)}
         assert on_screen == {i for i, _ in spawns(game)}
         set_player_byte(game, SPAWN_EMOTE, 0)

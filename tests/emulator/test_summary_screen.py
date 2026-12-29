@@ -244,9 +244,18 @@ def rom(game, name, length, offset=0):
     return bytes(game.gb.memory[bank, addr + offset:addr + offset + length])
 
 
+def set_nature(game, mon, nature):
+    name = f"wPartyMon{mon}Away"
+    away = game.read_raw(name)[0]
+    game.write(name, bytes((away & ~0b00111110 & 0xFF | nature << 1,)))
+
+
 def test_stats_page_shows_stats_nature_tints_and_hp_bar(town_state):
     with Game() as game:
         game.load_state(town_state)
+        # two natures that change two stats (the starters' own are random)
+        set_nature(game, 1, 1)   # Lonely: +Attack, -Defense
+        set_nature(game, 2, 17)  # Rash: +Spcl.Atk, -Speed
         open_summary(game)
         game.press("right", 2, 60)
         assert page(game) == BLUE
