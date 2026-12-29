@@ -3,7 +3,8 @@ SummaryScreen_BluePage:
 ; nature boosts is tinted with one color and marked ▲, the one it lowers with
 ; another and ▼.
 ; A shows the EVs instead (SUMMARY_FLAGS_SHOW_EVS_F), no tints; B goes back.
-; Nature and mood at the bottom.
+; Nature and mood at the bottom, then the Hidden Power type ("Trait", in Unown
+; letters) once every Unown is caught.
 	ld a, SUMMARY_TILE_OAM_STATS_TITLE
 	call SummaryScreen_UpdateTabTitle
 
@@ -130,6 +131,13 @@ SummaryScreen_BluePage:
 	hlcoord 9, 15
 	call PlaceString
 
+	ld de, EVENT_CAUGHT_ALL_UNOWN
+	ld b, CHECK_FLAG
+	call EventFlagAction
+	ld a, c
+	and a
+	call nz, .Trait
+
 	ld hl, SummaryScreenBluePals
 	call SummaryScreen_LoadPanelPals
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_NATURE_UP
@@ -157,6 +165,100 @@ SummaryScreen_BluePage:
 	ld c, SUMMARY_TILE_OAM_A_EVS
 	ld de, palred 6 + palgreen 18 + palblue 28
 	jmp SummaryScreen_PlaceAButton
+
+.Trait:
+; under the mood: the Hidden Power type, in Unown letters
+	ld de, .TraitString
+	hlcoord 1, 17
+	call PlaceString
+	ld a, [wTempMonHiddenPowerType]
+	ld [wNamedObjectIndex], a
+	farcall GetTypeName
+	; each letter's tile to sScratch, in the order of SUMMARY_TILE_UNOWN's
+	ld a, BANK(sScratch)
+	call OpenSRAM
+	decoord 9, 17
+	ld hl, wStringBuffer1
+	ld c, 0
+.letter
+	ld a, [hli]
+	cp "@"
+	jr z, .load_letters
+	push hl
+	push de
+	push bc
+	and %11011111 ; uppercase
+	sub "A"
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	ld de, UnownFont
+	add hl, de
+	push hl
+	ld l, c
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	ld de, sScratch
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	ld bc, 1 tiles
+	ld a, BANK(UnownFont)
+	call FarCopyBytes
+	pop bc
+	pop de
+	ld a, c
+	call .UnownTile
+	ld [de], a
+	inc de
+	pop hl
+	inc c
+	ld a, c
+	cp SUMMARY_UNOWN_TILES
+	jr c, .letter
+
+.load_letters
+	; c letters: the first SUMMARY_UNOWN_TILES_1 to SUMMARY_TILE_UNOWN, the
+	; rest to SUMMARY_TILE_UNOWN_2 (in VRAM bank 0)
+	xor a
+	ldh [rVBK], a
+	ld a, c
+	sub SUMMARY_UNOWN_TILES_1
+	push af
+	jr c, .got_count
+	ld c, SUMMARY_UNOWN_TILES_1
+.got_count
+	ld de, sScratch
+	ld hl, vTiles2 tile SUMMARY_TILE_UNOWN
+	ld b, BANK(@) ; from SRAM: any
+	call Request2bpp
+	pop af
+	jr c, .done_letters
+	jr z, .done_letters
+	ld c, a
+	ld de, sScratch + SUMMARY_UNOWN_TILES_1 tiles
+	ld hl, vTiles2 tile SUMMARY_TILE_UNOWN_2
+	ld b, BANK(@)
+	call Request2bpp
+.done_letters
+	jmp CloseSRAM
+
+.UnownTile:
+; a = letter's index: its tile
+	cp SUMMARY_UNOWN_TILES_1
+	jr nc, .second_run
+	add SUMMARY_TILE_UNOWN
+	ret
+.second_run
+	add SUMMARY_TILE_UNOWN_2 - SUMMARY_UNOWN_TILES_1
+	ret
 
 .GetNature:
 ; a = wTempMon's nature, 0 if invalid
@@ -258,6 +360,7 @@ SummaryScreen_BluePage:
 .SpeedString:   db "Speed@"
 .NatureString:  db "Nature@"
 .MoodString:    db "Mood@"
+.TraitString:   db "Trait@"
 .MaxString:     db "Overjoyed@"
 .HighString:    db "Happy@"
 .GoodString:    db "Content@"

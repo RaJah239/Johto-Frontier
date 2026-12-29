@@ -1,6 +1,5 @@
 SummaryScreen_OrangePage:
-; Met: on the right, the Hidden Power type ("Core Trait", in Unown letters)
-; once every Unown is caught; where and when the mon was met at the bottom.
+; Met: where and when the mon was met at the bottom.
 	ld a, SUMMARY_TILE_OAM_MET_TITLE
 	call SummaryScreen_UpdateTabTitle
 	ld hl, SummaryScreenOrangePals
@@ -28,7 +27,7 @@ SummaryScreen_OrangePage:
 	; level (or hatched) and time of day; nothing if unknown
 	ld a, [wTempMonCaughtLevel]
 	and a
-	jr z, .core_trait
+	ret z
 	cp CAUGHT_EGG_LEVEL
 	jr nz, .level
 	ld de, .HatchedString
@@ -58,117 +57,11 @@ SummaryScreen_OrangePage:
 	ld d, h
 	ld e, l
 	pop hl
-	call PlaceString
+	jmp PlaceString
 
-.core_trait
-	ld de, EVENT_CAUGHT_ALL_UNOWN
-	ld b, CHECK_FLAG
-	call EventFlagAction
-	ld a, c
-	and a
-	ret z
-	; fallthrough
-
-.CoreTrait:
-; rows 0-1: the Hidden Power type, in Unown letters
-	ld de, .CoreTraitString
-	hlbgcoord 0, 0, wSummaryScreenWindowBuffer
-	call PlaceString
-	ld a, [wTempMonHiddenPowerType]
-	ld [wNamedObjectIndex], a
-	farcall GetTypeName
-	; each letter's tile to sScratch, in the order of SUMMARY_TILE_UNOWN's
-	ld a, BANK(sScratch)
-	call OpenSRAM
-	ld hl, wStringBuffer1
-	hlbgcoord 1, 1, wSummaryScreenWindowBuffer
-	ld d, h
-	ld e, l
-	ld hl, wStringBuffer1
-	ld c, 0
-.letter
-	ld a, [hli]
-	cp "@"
-	jr z, .load_letters
-	push hl
-	push de
-	push bc
-	and %11011111 ; uppercase
-	sub "A"
-	ld l, a
-	ld h, 0
-	add hl, hl
-	add hl, hl
-	add hl, hl
-	add hl, hl
-	ld de, UnownFont
-	add hl, de
-	push hl
-	ld l, c
-	ld h, 0
-	add hl, hl
-	add hl, hl
-	add hl, hl
-	add hl, hl
-	ld de, sScratch
-	add hl, de
-	ld d, h
-	ld e, l
-	pop hl
-	ld bc, 1 tiles
-	ld a, BANK(UnownFont)
-	call FarCopyBytes
-	pop bc
-	pop de
-	ld a, c
-	call .UnownTile
-	ld [de], a
-	inc de
-	pop hl
-	inc c
-	ld a, c
-	cp SUMMARY_UNOWN_TILES
-	jr c, .letter
-
-.load_letters
-	; c letters: the first SUMMARY_UNOWN_TILES_1 to SUMMARY_TILE_UNOWN, the
-	; rest to SUMMARY_TILE_UNOWN_2 (in VRAM bank 0)
-	xor a
-	ldh [rVBK], a
-	ld a, c
-	sub SUMMARY_UNOWN_TILES_1
-	push af
-	jr c, .got_count
-	ld c, SUMMARY_UNOWN_TILES_1
-.got_count
-	ld de, sScratch
-	ld hl, vTiles2 tile SUMMARY_TILE_UNOWN
-	ld b, BANK(@) ; from SRAM: any
-	call Request2bpp
-	pop af
-	jr c, .done_letters
-	jr z, .done_letters
-	ld c, a
-	ld de, sScratch + SUMMARY_UNOWN_TILES_1 tiles
-	ld hl, vTiles2 tile SUMMARY_TILE_UNOWN_2
-	ld b, BANK(@)
-	call Request2bpp
-.done_letters
-	jmp CloseSRAM
-
-.UnownTile:
-; a = letter's index: its tile
-	cp SUMMARY_UNOWN_TILES_1
-	jr nc, .second_run
-	add SUMMARY_TILE_UNOWN
-	ret
-.second_run
-	add SUMMARY_TILE_UNOWN_2 - SUMMARY_UNOWN_TILES_1
-	ret
 .MetString:       db "Met:@"
 .TradeString:     db "Trade@"
 .HatchedString:   db "Hatched@"
-.CoreTraitString: db "Core Trait/@"
 
 .Times:
 	db "Morn@"

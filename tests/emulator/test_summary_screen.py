@@ -582,19 +582,22 @@ def test_met_page_shows_met_info_and_hides_locked_extras(town_state):
             assert window_row(game, r)[:12] == bytes((SPACE,)) * 12, r
 
 
-def test_met_page_shows_core_trait_once_unlocked(town_state):
+def test_stats_page_shows_trait_once_unlocked(town_state):
     with Game() as game:
         game.load_state(town_state)
-        set_events(game, "EVENT_CAUGHT_ALL_UNOWN")
-        game.write("wPartyMon1HPEV", bytes((252, 10, 0, 7, 0, 99)))
         open_summary(game)
         space = bg_tile(game, 0, SPACE)
         bank_1 = [bg_tile(game, 1, TILE_UNOWN + i) for i in range(UNOWN_RUN_1)]
-        game.press("left", 2, 60)
-        assert page(game) == ORANGE
+        game.press("right", 2, 60)
+        assert page(game) == BLUE
+        assert tilemap_row(game, 17)[1:] == bytes((SPACE,)) * 19  # not caught every Unown
 
-        # the Hidden Power type in Unown letters
-        assert window_row(game, 0)[0] != SPACE
+        set_events(game, "EVENT_CAUGHT_ALL_UNOWN")
+        game.press("left", 2, 60)
+        game.press("right", 2, 60)
+        # "Trait", then the Hidden Power type in Unown letters, under the mood
+        row = tilemap_row(game, 17)
+        assert row[1] != SPACE and row[6:9] == bytes((SPACE,)) * 3
         hp_type = game.read_raw("wTempMonHiddenPowerType")[0]
         bank, table = game.symbol("TypeNames")
         ptr = bytes(game.gb.memory[bank, table + hp_type * 2:table + hp_type * 2 + 2])
@@ -602,17 +605,23 @@ def test_met_page_shows_core_trait_once_unlocked(town_state):
         type_name = name(game.gb.memory[bank, addr:addr + 10])
         tiles = [TILE_UNOWN + i if i < UNOWN_RUN_1 else TILE_UNOWN_2 + i - UNOWN_RUN_1
                  for i in range(len(type_name))]
-        assert list(window_row(game, 1)[1:1 + len(type_name)]) == tiles
-        assert window_row(game, 1)[1 + len(type_name)] == SPACE
+        assert list(row[9:9 + len(type_name)]) == tiles
+        assert row[9 + len(type_name):] == bytes((SPACE,)) * (11 - len(type_name))
         for letter, tile in zip(type_name, tiles):
             index = (letter - 0x80) & 0x1F  # "A" = $80, "a" = $a0
             assert bg_tile(game, 0, tile) == rom(game, "UnownFont", 16, index * 16), chr(letter)
         # " " and VRAM bank 1 (the animated pic's frames) are left alone
         assert bg_tile(game, 0, SPACE) == space
         assert [bg_tile(game, 1, TILE_UNOWN + i) for i in range(UNOWN_RUN_1)] == bank_1
+        # the same on the EVs
+        game.press("a", 2, 60)
+        assert list(tilemap_row(game, 17)[9:9 + len(type_name)]) == tiles
 
-        # the EVs moved to the stats page (A)
-        for r in range(2, 6):
+        # gone from the met page
+        game.press("left", 2, 60)
+        game.press("left", 2, 60)
+        assert page(game) == ORANGE
+        for r in range(6):
             assert window_row(game, r)[:12] == bytes((SPACE,)) * 12, r
 
 def a_evs_sprites(game):

@@ -2,11 +2,11 @@
 ; each with a panel on the right (drawn on the window, see
 ; SummaryScreen_SwitchPage) and one at the bottom, beside the mon's pic:
 ; * Pink:   dex number, names, types, caught ball and OT; exp at the bottom
-; * Blue:   HP and stats, nature tints (A: EVs instead, B back); nature and
-;           mood at the bottom
+; * Blue:   HP and stats, nature tints (A: EVs instead, B back); nature, mood
+;           and Trait at the bottom
 ; * Green:  moves on the right, item at the bottom; A shows a move's info
 ; * Purple: dex category on the right; ability text at the bottom
-; * Orange: Core Trait on the right; met info at the bottom
+; * Orange: met info at the bottom
 ; It uses the Overworld Map union's RAM (see summary_lcd.asm), which it keeps
 ; in SRAM meanwhile (SummaryScreen_BackUpRAM): callers keep their map blocks,
 ; link mail or Bill's PC state.
