@@ -826,6 +826,45 @@ def test_switching_to_a_big_pic_keeps_every_step(town_state):
         assert game.read("wCurPartyMon")[0] == 1
         assert max((ly - lyc for _, lyc, ly in late), default=0) < 4, late
 
+def test_long_sound_update_keeps_every_step(town_state):
+    # The VBlank's sound update (a cry starting, busy music) ran up to ~25 lines
+    # with interrupts off: the frame's first step came too late, was skipped
+    # with every later one, and the panels jumped for a frame. Here it is held
+    # until line 30, past the first step (line 22).
+    with Game() as game:
+        game.load_state(town_state)
+        open_summary(game)
+        game._tick(30, True)
+        no_ei = game.symbol("_UpdateSound.no_ei")
+        stub = game.symbol("wSummaryScreenEnd")[1]  # (free during the summary)
+        start = game.symbol("SummaryScreen_LCDCode")[1]
+        code = game.symbol("wSummaryScreenLCDCode")[1]
+        progress = code + game.symbol("SummaryScreen_LCDCode.Progress")[1] - start
+        # ldh a, [rLY] / cp 30 / jr nz, @-4 / jp _UpdateSound.no_ei
+        loop = bytes((0xF0, 0x44, 0xFE, 30, 0x20, 0xFA, 0xC3, no_ei[1] & 0xFF, no_ei[1] >> 8))
+        for i, byte in enumerate(loop):
+            game.gb.memory[stub + i] = byte
+        state = {"held": 0}
+        lines = []
+
+        def enter(_):
+            state["held"] += 1
+            if state["held"] == 1:
+                game.gb.register_file.PC = stub
+
+        def step(_):
+            # (held 2: back from the stub; 3: the next frame's sound update)
+            if state["held"] in (1, 2):
+                lines.append(game.gb.memory[0xFF44])
+
+        game.gb.hook_register(*no_ei, enter, None)
+        game.gb.hook_register(0, progress, step, None)
+        while state["held"] < 3:
+            game._tick(1, False)
+        game.gb.hook_deregister(*no_ei)
+        game.gb.hook_deregister(0, progress)
+        assert lines == list(PINK_INTERRUPTS[:-1:2]), lines
+
 def regions(game):
     im = game.gb.screen.image.convert("RGB")
     side = im.crop((64, 16, 160, 88)).tobytes()  # the window's panel

@@ -78,6 +78,14 @@ MusicOff:
 
 _UpdateSound::
 ; called once per frame
+	; While the summary screen's H-Blank steps run (its LCD code in WRAM0),
+	; let them in: this can take ~25 lines, past the frame's first step, which
+	; was then skipped with every later one (the panels jumped for a frame).
+	ldh a, [hFunctionTargetHi]
+	cp HIGH(wSummaryScreenLCDCode)
+	jr nz, .no_ei
+	ei
+.no_ei
 	; no use updating audio if it's not playing
 	ld a, [wMusicPlaying]
 	and a

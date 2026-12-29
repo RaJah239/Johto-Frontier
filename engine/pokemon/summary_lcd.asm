@@ -12,6 +12,8 @@
 		"wSummaryScreenWindowBuffer must be 16-byte aligned for HDMA"
 	assert wSummaryScreenEnd <= wOverworldMapBlocksEnd, \
 		"the summary screen RAM must not grow the Overworld Map union"
+	assert HIGH(wSummaryScreenLCDCode) == HIGH(wSummaryScreenLCDCode + SUMMARY_LCD_CODE_SIZE - 1), \
+		"_UpdateSound tells the summary's LCD code by its address's high byte"
 
 DEF SUMMARY_LCD EQUS "wSummaryScreenLCDCode - SummaryScreen_LCDCode +"
 
