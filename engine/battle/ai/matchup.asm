@@ -564,8 +564,7 @@ MSim_EagerSwitch:
 	ret c
 	call MSim_TeamBalance
 	ret c
-	call MSim_ActiveRegenerates
-	ret
+	jr MSim_ActiveRegenerates
 
 MSim_TeamBalance:
 ; carry if the enemy has fewer healthy (not fainted) mons than the
@@ -6497,6 +6496,7 @@ AI_SimMoveChoice:
 	ld [hli], a
 	dec c
 	jr nz, .clear_slots
+	ld [wMSimSlotGamble], a
 	dec a
 	ld [wMSimDealtIndex], a
 	; 1st pass: attacks (and heals); 2nd pass, only if none of those wins:
@@ -6565,6 +6565,7 @@ AI_SimMoveChoice:
 	ld [hl], a
 	jr .eval_next
 .loses
+	call .note_gamble
 	ld hl, wMSimSlotDealt
 	ld b, 0
 	add hl, bc
@@ -6656,8 +6657,7 @@ AI_SimMoveChoice:
 	ld a, [wMSimBestDealt]
 	inc a
 	jr z, .take_it ; 255: it KOs as it goes down, or it resets a sweeper's boosts
-	newfarcall MSim_NudgeNearBest
-	ret
+	farjp MSim_NudgeNearBest
 .take_it
 	ld a, [hl]
 	cp $fe
@@ -6696,6 +6696,22 @@ AI_SimMoveChoice:
 	scf
 	ret z
 	and a
+	ret
+
+.note_gamble
+; c = a losing slot: if it wins unless it misses (MSim_EvalSlot set bit 7),
+; note it for MSim_TieNearBest. A gamble played out inside another slot's run
+; (Baton Pass) may be noted for that slot, or the next loser: that only keeps
+; MSim_TieNearBest from tying. Preserves af, bc.
+	ld hl, wMSimSlotGamble
+	bit 7, [hl]
+	ret z
+	res 7, [hl]
+	push af
+	call .slot_bit
+	or [hl]
+	ld [hl], a
+	pop af
 	ret
 
 .slot_bit
@@ -7156,6 +7172,8 @@ MSim_EvalSlotFree:
 	ld c, a
 	call MSim_GambleWorth
 	ld b, a
+	ld hl, wMSimSlotGamble
+	set 7, [hl]
 	jr .lost
 .result
 	; the turns it had left when it won (AI_SimMoveChoice: a quicker win
@@ -7922,8 +7940,7 @@ MSim_BossCritCheck:
 	ld a, e
 	ld [hld], a
 	ld [hl], d
-	newfarcall MSim_LuckReplays
-	ret
+	farjp MSim_LuckReplays
 
 MSim_BossCritKey:
 ; (MSim_EvalSlot, a win) a = its key (bit 7: 100% accurate; the rest: half the

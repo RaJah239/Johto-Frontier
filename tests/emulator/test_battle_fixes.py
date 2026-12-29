@@ -1230,3 +1230,58 @@ def test_ai_matchup_switch_right_after_a_switch(battle, just_switched, why, swit
     if switches:
         assert battle.read("wEnemySwitchMonIndex") == b"\x02"
     assert battle.read("wMSimJustSwitched") == b"\0"
+
+
+def tie_near_best(battle, scores, near, seed, gambles=0, dealt=(100,) * 4):
+    """MSim_TieNearBest on these scores, with the slots in near (bit 0: slot 0) near the best damage,
+    those in gambles winning if they hit, and each slot's share dealt."""
+    battle.write_raw("wEnemyAIMoveScores", bytes(scores))
+    battle.write_raw("wMSimSlotGamble", bytes((gambles,)))
+    battle.write_raw("wMSimSlotDealt", bytes(dealt))
+    battle.write_raw("wMSimBestDealt", bytes((max(dealt),)))
+    battle.write_raw("hRandomState", seed.to_bytes(4, "little"))
+    call_rom_routine(battle, "MSim_TieNearBest", de=near)
+    assert battle.gb.register_file.E == near
+    return list(battle.read_raw("wEnemyAIMoveScores", 4))
+
+
+def seeds(count):
+    return (n * 0x9E3779B1 & 0xFFFFFFFF for n in range(1, count + 1))
+
+
+def test_near_best_attack_one_point_behind_sometimes_ties(battle):
+    """Among attacks near the best damage, one a point behind the lowest of their scores drops to it
+    about 1 time in 4; the lowest, moves further behind and moves outside the band never change."""
+    nudged = [0, 0]
+    for seed in seeds(200):
+        after = tie_near_best(battle, (3, 4, 4, 4), 0b0111, seed)
+        assert after[0] == 3 and after[3] == 4  # (slot 3 isn't near the best damage)
+        for slot in (1, 2):
+            assert after[slot] in (3, 4)
+            nudged[slot - 1] += after[slot] == 3
+    for count in nudged:
+        assert 25 <= count <= 75, nudged  # 1 in 4 of 200: about 50
+
+
+def test_near_best_tie_skips_wider_gaps_and_only_counts_the_band(battle):
+    for seed in seeds(40):
+        assert tie_near_best(battle, (7, 9, 8, 8), 0b0011, seed) == [7, 9, 8, 8]
+        # the band's lowest is 5 (slot 0's 1 is outside it): only slot 2 can drop
+        after = tie_near_best(battle, (1, 5, 6, 2), 0b0110, seed)
+        assert after[0] == 1 and after[1] == 5 and after[2] in (5, 6) and after[3] == 2
+        # a move that only wins if it hits isn't near-equal damage: no tie
+        assert tie_near_best(battle, (1, 2, 80, 80), 0b0011, seed, gambles=0b0001) == [1, 2, 80, 80]
+        assert tie_near_best(battle, (1, 2, 80, 80), 0b0011, seed, gambles=0b0100) in ([1, 2, 80, 80], [1, 1, 80, 80])
+
+
+def test_near_best_tie_needs_seven_eighths_of_the_most_damage(battle):
+    """Against a mon low on HP a knock-out and a hit that does next to nothing can both be within
+    MSIM_NEAR_DEALT of its max HP: only attacks taking 7/8 of the most off can tie."""
+    ties = 0
+    for seed in seeds(80):
+        assert tie_near_best(battle, (1, 2, 80, 80), 0b0011, seed, dealt=(12, 0, 0, 0)) == [1, 2, 80, 80]
+        assert tie_near_best(battle, (1, 2, 80, 80), 0b0011, seed, dealt=(100, 87, 0, 0)) == [1, 2, 80, 80]
+        after = tie_near_best(battle, (1, 2, 80, 80), 0b0011, seed, dealt=(100, 88, 0, 0))
+        assert after in ([1, 2, 80, 80], [1, 1, 80, 80])
+        ties += after[1] == 1
+    assert 5 <= ties <= 35, ties  # 1 in 4 of 80: about 20

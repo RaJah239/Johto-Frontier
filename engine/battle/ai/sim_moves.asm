@@ -1561,8 +1561,88 @@ MSim_NudgeNearBest:
 	rl e
 	dec c
 	jr nz, .loop
+	call MSim_TieNearBest
 	ld b, 2
 	farjp AI_DemoteOtherMoves ; engine/battle/ai/last_turn.asm
+
+MSim_TieNearBest:
+; (MSim_NudgeNearBest) Among the attacks in e (bit 0: slot 0), each one point
+; behind the lowest of their scores ties with it 1 time in 4, so attacks that
+; do near the same damage aren't fully scripted. Only those that take at least
+; 7/8 of the most off (wMSimBestDealt): against a mon low on HP, MSIM_NEAR_DEALT
+; of its max HP can span a knock-out and a hit that does nothing. Not when one
+; of them only wins if it hits (wMSimSlotGamble): its share is a chance, not
+; damage. Preserves e.
+	ld a, [wMSimSlotGamble]
+	and e
+	ret nz
+	push de
+	; b = 7/8 of the most taken off
+	ld a, [wMSimBestDealt]
+	ld b, a
+	srl a
+	srl a
+	srl a
+	cpl
+	inc a
+	add b
+	ld b, a
+	; e = those of them that take off at least that
+	ld hl, wMSimSlotDealt + NUM_MOVES - 1
+	ld c, NUM_MOVES
+	ld d, 0
+.band
+	ld a, [hld]
+	cp b
+	ccf
+	rl d
+	dec c
+	jr nz, .band
+	ld a, d
+	and e
+	ld e, a
+	call .tie
+	pop de
+	ret
+
+.tie
+	; d = the lowest of their scores
+	ld b, e
+	ld d, $ff
+	ld hl, wEnemyAIMoveScores
+	ld c, NUM_MOVES
+.find_min
+	srl b
+	jr nc, .next_min
+	ld a, [hl]
+	cp d
+	jr nc, .next_min
+	ld d, a
+.next_min
+	inc hl
+	dec c
+	jr nz, .find_min
+
+	; each one at the lowest + 1 drops to the lowest, 1 time in 4
+	inc d
+	ld b, e
+	ld hl, wEnemyAIMoveScores
+	ld c, NUM_MOVES
+.nudge
+	srl b
+	jr nc, .next
+	ld a, [hl]
+	cp d
+	jr nz, .next
+	call Random ; (preserves bc, de, hl)
+	and %11
+	jr nz, .next
+	dec [hl]
+.next
+	inc hl
+	dec c
+	jr nz, .nudge
+	ret
 
 MSim_EnemyCanPayHalf::
 ; Carry if the HP word at de is more than half the enemy mon's max HP.

@@ -3724,6 +3724,13 @@ wAISlowPivot:: db
 ; AI_SimMoveChoice kept the active mon's hits for AI_MatchupSwitch this turn (cleared after AI_PlanSwitch)
 wMSimActiveCached:: db
 
+; (WRAM0 is full: WRAMX bank 1, mapped while the AI thinks)
+SECTION "AI Sim Gamble", WRAMX, BANK[1]
+
+; AI_SimMoveChoice: the losing moves that win when they hit (bit = slot; bit 7:
+; MSim_EvalSlot's last one did; MSim_TieNearBest)
+wMSimSlotGamble:: db
+
 ; (a section of its own: WRAM0 is nearly full, so it fits in a gap)
 SECTION "Battle Tint", WRAM0
 
