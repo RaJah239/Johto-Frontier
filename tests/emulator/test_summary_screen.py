@@ -1088,6 +1088,39 @@ def test_move_info_shows_in_one_frame(town_state):
             game._tick(20, True)
 
 
+def test_move_info_back_after_switching_mons_keeps_the_pic(town_state):
+    # The pic is placed once per mon: back from the move info (after moving to
+    # the moves page by switching mons) placed it again, replaying its cry,
+    # stalling ~8 frames and showing the page's colors on the badges first.
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartySpecies", [SPECIES["GENGAR"], SPECIES["GENGAR"]])
+        game.write("wPartyMon1Species", [SPECIES["GENGAR"]])
+        game.write("wPartyMon2Species", [SPECIES["GENGAR"]])
+        open_green(game)
+        game.press("down", 2, 120)
+        game.press("up", 2, 120)
+        assert game.read("wCurPartyMon")[0] == 0 and page(game) == GREEN
+        game._tick(200, False)
+        game.press("a", 2, 60)
+        for _ in range(3):  # swap moves about
+            game.press("a", 2, 30)
+            game.press("down", 2, 30)
+            game.press("a", 2, 60)
+        for name in ("SummaryScreen_PlaceFrontpic", "_PlayCry"):
+            game.hook(name)
+            game.hits.discard(name)
+        game._tick(20, True)
+        start = regions(game)
+        shots = frames_after(game, "b", 16)
+        assert "SummaryScreen_PlaceFrontpic" not in game.hits
+        assert "_PlayCry" not in game.hits
+        bottom = first_change(shots, start, 1)
+        assert bottom <= 6
+        assert shots[bottom][1] == shots[-1][1]
+        assert tab_title(game) == OAM_ITEM_TITLE
+
+
 def test_exit_blanks_at_once(town_state):
     with Game() as game:
         game.load_state(town_state)

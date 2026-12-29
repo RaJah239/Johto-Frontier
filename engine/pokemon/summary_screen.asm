@@ -228,7 +228,6 @@ SummaryScreenLoop:
 	bit SUMMARY_FLAGS_SHOW_EVS_F, [hl]
 	jr z, .quit
 	res SUMMARY_FLAGS_SHOW_EVS_F, [hl]
-	res SUMMARY_FLAGS_PLACE_FRONTPIC_F, [hl]
 	jmp SummaryScreen_LoadPage
 
 .quit
@@ -348,7 +347,6 @@ SummaryScreenLoop:
 	ld a, [hl]
 	and ~(SUMMARY_FLAGS_PAGE_MASK | 1 << SUMMARY_FLAGS_SHOW_EVS_F)
 	or c
-	res SUMMARY_FLAGS_PLACE_FRONTPIC_F, a
 	ld [hl], a
 	jmp SummaryScreen_LoadPage
 
@@ -357,7 +355,6 @@ SummaryScreenLoop:
 	bit SUMMARY_FLAGS_SHOW_EVS_F, [hl]
 	ret nz
 	set SUMMARY_FLAGS_SHOW_EVS_F, [hl]
-	res SUMMARY_FLAGS_PLACE_FRONTPIC_F, [hl]
 	ld de, SFX_READ_TEXT_2
 	call PlaySFX
 	jmp SummaryScreen_LoadPage
@@ -583,6 +580,10 @@ SummaryScreen_LoadPage:
 	bit SUMMARY_FLAGS_PLACE_FRONTPIC_F, [hl]
 	call nz, SummaryScreen_PlaceFrontpic
 .switch
+	; the pic once per mon: a later load (another page, the EVs, back from the
+	; move info) placed it again, with its cry and a stall
+	ld hl, wStatsScreenFlags
+	res SUMMARY_FLAGS_PLACE_FRONTPIC_F, [hl]
 	call SummaryScreen_SwitchPage ; (with the BG map)
 	ld a, SUMMARY_WINDOW_X
 	ldh [hWX], a
