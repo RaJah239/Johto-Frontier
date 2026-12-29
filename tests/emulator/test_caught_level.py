@@ -1,13 +1,11 @@
 """Caught level >= 64 regression tests: MON_CAUGHTTIME stored in bits 6-7 of MON_AWAY,
-full 8-bit MON_CAUGHTLEVEL, summary Met page display, Poke Seer, and PC box round-trip."""
+full 8-bit MON_CAUGHTLEVEL, summary met info display, Poke Seer, and PC box round-trip."""
 
 import pytest
 
 from harness import Game
 from opening import reach_town
 from test_battle import call_rom_routine
-
-SCREEN_WIDTH = 20
 
 MON_AWAY_F = 0x01
 MON_NATURE_MASK = 0x3E
@@ -50,19 +48,6 @@ def _encode(s: str) -> bytes:
     return bytes(out)
 
 
-def _tilemap_at(game, x, y, length):
-    bank, base = game.symbol("wTilemap")
-    addr = base + y * SCREEN_WIDTH + x
-    return bytes(game.gb.memory[bank, addr + i] for i in range(length))
-
-
-def _clear_tilemap_row(game, y):
-    bank, base = game.symbol("wTilemap")
-    addr = base + y * SCREEN_WIDTH
-    for i in range(SCREEN_WIDTH):
-        game.gb.memory[bank, addr + i] = SPACE_TILE
-
-
 @pytest.fixture(scope="module")
 def town_state():
     with Game() as game:
@@ -98,14 +83,30 @@ def test_set_caught_data_high_levels_and_preserves_away_and_nature(town_state):
         assert game.read("wPartyMon1Away")[0] == base_away
 
 
+CAUGHT_LOCATION_MASK = 0x7F
+WINDOW_ROW = 32  # wSummaryScreenWindowBuffer: 16 tiles, then 16 attributes
+
+
+def _window_at(game, x, y, length):
+    bank, base = game.symbol("wSummaryScreenWindowBuffer")
+    addr = base + y * WINDOW_ROW + x
+    return bytes(game.gb.memory[bank, addr + i] for i in range(length))
+
+
 def _place_met_info(game):
-    for row in (13, 14, 15):
-        _clear_tilemap_row(game, row)
-    call_rom_routine(game, "SummaryScreen_OrangePage")
+    """The purple page's met info, met in a trade: "Trade" in window row 2,
+    the level (or "Hatched") and time of day in row 3."""
+    location = game.read("wTempMonCaughtLocation")[0]
+    game.write("wTempMonCaughtLocation", bytes((location & ~CAUGHT_LOCATION_MASK & 0xFF,)))
+    bank, base = game.symbol("wSummaryScreenWindowBuffer")
+    for row in (2, 3, 4):
+        for i in range(16):
+            game.gb.memory[bank, base + row * WINDOW_ROW + i] = SPACE_TILE
+    call_rom_routine(game, "SummaryScreen_PurplePage.PlaceMet")
 
 
-def test_summary_met_page_high_caught_levels(town_state):
-    """The summary's Met page shows caught time and level accurately for levels
+def test_summary_met_info_high_caught_levels(town_state):
+    """The summary's met info shows caught time and level accurately for levels
     64, 65, 100 (not blank/unknown, not 'Hatched', not level mod 64, not
     corrupted time of day)."""
     with Game() as game:
@@ -123,20 +124,20 @@ def test_summary_met_page_high_caught_levels(town_state):
                 game.write("wTempMon", game.read("wPartyMon1", 48))
                 _place_met_info(game)
 
-                assert _tilemap_at(game, 1, 13, 4) == _encode("Met:")
+                assert _window_at(game, 0, 2, 6) == _encode("Trade ")
                 lv_str = str(level)
-                assert _tilemap_at(game, 1, 15, 1) == bytes((LV_TILE,))
-                assert _tilemap_at(game, 2, 15, len(lv_str)) == _encode(lv_str)
-                assert _tilemap_at(game, 6, 15, len(short_time)) == _encode(short_time)
+                assert _window_at(game, 0, 3, 1) == bytes((LV_TILE,))
+                assert _window_at(game, 1, 3, len(lv_str)) == _encode(lv_str)
+                assert _window_at(game, 5, 3, len(short_time)) == _encode(short_time)
 
-        # Hatched egg (level 1) still displays "Hatched" and time at col 9
+        # Hatched egg (level 1) still displays "Hatched" and time at col 8
         game.write("wCurPartyMon", bytes((0,)))
         game.write("wTimeOfDay", bytes((NITE_F,)))
         call_rom_routine(game, "SetEggMonCaughtData")
         game.write("wTempMon", game.read("wPartyMon1", 48))
         _place_met_info(game)
-        assert _tilemap_at(game, 1, 15, 7) == _encode("Hatched")
-        assert _tilemap_at(game, 9, 15, 4) == _encode("Nite")
+        assert _window_at(game, 0, 3, 7) == _encode("Hatched")
+        assert _window_at(game, 8, 3, 4) == _encode("Nite")
 
 
 def test_poke_seer_reads_high_caught_levels_and_time(town_state):

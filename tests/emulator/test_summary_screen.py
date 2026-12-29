@@ -11,8 +11,9 @@ from test_battle import call_rom_routine
 from opening import reach_town
 from pc_setup import fill_pc, open_bills_pc
 
-NUM_PAGES = 5
-PINK, BLUE, GREEN, PURPLE, ORANGE = 0, 1, 2, 3, 4
+NUM_PAGES = 4
+PINK, BLUE, GREEN, PURPLE = 0, 1, 2, 3
+LEFT_ARROW_COL = 19 - NUM_PAGES * 2
 PAGE_MASK = 0b111
 OAM_PAGE, OAM_SELECTED_PAGE = 0x3C, 0x3D
 TYPE_START = 0x04
@@ -49,7 +50,11 @@ SIDE_PAL, NATURE_UP_PAL, HP_BAR_PAL, NATURE_DOWN_PAL = 3, 4, 5, 7
 NATURE_STAT_ROWS = (2, 3, 6, 4, 5)
 UP_ARROW, DOWN_ARROW = 0xD8, 0xEE  # "▲", "▼"
 SHOW_EVS_F, OAM_A_EVS, A_BUTTON_PAL = 3, 0x68, 4
-BLUE_A_BUTTON = (6 | 18 << 5 | 28 << 10).to_bytes(2, "little")  # RGB 6, 18, 28
+def rgb(r, g, b):
+    return (r | g << 5 | b << 10).to_bytes(2, "little")
+
+
+BLUE_A_BUTTON = rgb(6, 18, 28)
 
 
 @pytest.fixture(scope="module")
@@ -153,12 +158,17 @@ def test_pages_wrap_and_switching_mons_redraws(town_state):
         open_summary(game)
 
         game.press("left", 2, 40)
-        assert page(game) == ORANGE
-        assert page_squares(game)[ORANGE] == OAM_SELECTED_PAGE
+        assert page(game) == PURPLE
+        assert page_squares(game)[PURPLE] == OAM_SELECTED_PAGE
         game.press("right", 2, 40)
         game.press("right", 2, 40)
         assert page(game) == BLUE
-        assert page_squares(game) == [OAM_PAGE, OAM_SELECTED_PAGE] + [OAM_PAGE] * 3
+        assert page_squares(game) == [OAM_PAGE, OAM_SELECTED_PAGE] + [OAM_PAGE] * 2
+        # four squares right of the left arrow (col 11), in their colors
+        squares = oam(game, 0, NUM_PAGES)
+        assert [(s[1], s[3]) for s in squares] == [(104, 0), (120, 1), (136, 2), (152, 5)]
+        assert LEFT_ARROW_COL == 11 and tilemap_row(game, 0)[11] == SUMMARY_TILE_ARROW
+        assert tilemap_row(game, 0)[9] == SPACE
         game.press("left", 2, 40)
         assert page(game) == PINK
 
@@ -210,7 +220,6 @@ def test_purple_page_shows_six_lines_of_dex_text(town_state):
         game.load_state(town_state)
         open_summary(game)
         game.press("left", 2, 40)
-        game.press("left", 2, 40)
         assert page(game) == PURPLE
 
         assert bytes(game.read("wSummaryScreenInterrupts", len(PURPLE_INTERRUPTS))) == PURPLE_INTERRUPTS
@@ -227,7 +236,7 @@ def test_purple_page_shows_six_lines_of_dex_text(town_state):
 
         # the next page blanks BG row 18 and puts the title back
         game.press("right", 2, 40)
-        assert page(game) == ORANGE
+        assert page(game) == PINK
         assert bytes(game.gb.memory[0, BG_ROW_18:BG_ROW_18 + 20]) == bytes((SPACE,)) * 20
         oam = game.read("wShadowOAM", 40 * 4)
         assert [oam[i * 4] for i in range(36, 40)] == [TAB_TITLE_Y] * 4
@@ -344,6 +353,11 @@ def test_moves_page_lists_moves_types_and_item(town_state):
         assert game.read("wSummaryScreenMoveCount")[0] == count
         assert tab_title(game) == OAM_ITEM_TITLE
         assert [s[2] for s in oam(game, 21, 4)] == [OAM_A_INFO + i for i in range(4)]
+        # in the old Met page's orange: panels, page square and "A: Info"
+        pals = bytes(game.read("wSummaryScreenPals", 8 * 8))
+        assert pals[0:2] == rgb(30, 24, 16) and pals[3 * 8 + 2:3 * 8 + 4] == rgb(30, 24, 16)
+        assert obj_pal(game, GREEN)[2:4] == rgb(30, 22, 12)
+        assert obj_pal(game, A_BUTTON_PAL)[2:4] == rgb(26, 15, 5)
 
         types = game.read("wSummaryScreenTypes", 6)
         for n in range(4):
@@ -352,14 +366,14 @@ def test_moves_page_lists_moves_types_and_item(town_state):
                 assert name_row[0] != SPACE and name_row[0] != 0xE3, n  # a name, not "-"
                 assert pp_row[4:7] == bytes((TILE_PP, TILE_PP_2, TILE_PP_2 + 1))
                 assert number(pp_row[7:9]) is not None and pp_row[9] == SLASH
-                sprites = oam(game, 5 + n * 4, 4)
+                sprites = oam(game, NUM_PAGES + n * 4, 4)
                 icon = 0x04 + types[2 + n] * 4
                 assert [s[2] for s in sprites] == [icon + i for i in range(4)]
                 assert all(s[3] == (VRAM_BANK_1 | (2 + n)) for s in sprites)
                 pal = obj_pal(game, 2 + n)[6:8]
                 assert pal == rom(game, "MoveTypeIconPals", 2, types[2 + n] * 2)
             else:
-                assert oam(game, 5 + n * 4)[0][0] == 0
+                assert oam(game, NUM_PAGES + n * 4)[0][0] == 0
 
         # the held item: its icon over the level, its name at the bottom
         item = game.read_raw("wTempMonItem")[0]
@@ -572,7 +586,6 @@ def landmark_name(game, landmark):
 def open_purple(game):
     open_summary(game)
     game.press("left", 2, 60)
-    game.press("left", 2, 60)
     assert page(game) == PURPLE
 
 
@@ -638,13 +651,6 @@ def test_stats_page_shows_trait_once_unlocked(town_state):
         # the same on the EVs
         game.press("a", 2, 60)
         assert list(tilemap_row(game, 17)[9:9 + len(type_name)]) == tiles
-
-        # gone from the met page
-        game.press("left", 2, 60)
-        game.press("left", 2, 60)
-        assert page(game) == ORANGE
-        for r in range(6):
-            assert window_row(game, r)[:12] == bytes((SPACE,)) * 12, r
 
 def a_evs_sprites(game):
     return [(s[2], s[3]) for s in oam(game, 21, 4)]
@@ -733,7 +739,7 @@ def test_egg_page_hides_pages_and_shows_hatch_status(town_state):
 
         assert tab_title(game) == OAM_EGG_TITLE
         assert [s[0] for s in oam(game, 0, NUM_PAGES)] == [0] * NUM_PAGES
-        assert tilemap_row(game, 0)[9] == SPACE and tilemap_row(game, 0)[19] == SPACE
+        assert tilemap_row(game, 0)[LEFT_ARROW_COL] == SPACE and tilemap_row(game, 0)[19] == SPACE
         assert bytes(game.read("wSummaryScreenInterrupts", len(EGG_INTERRUPTS))) == EGG_INTERRUPTS
         assert window_row(game, 1)[:3] == bytes((0x84, 0xA6, 0xA6))  # "Egg"
         soon = [tilemap_row(game, r) for r in (13, 15, 17)]
@@ -753,7 +759,7 @@ def test_egg_page_hides_pages_and_shows_hatch_status(town_state):
         assert game.read("wCurPartyMon")[0] == 0
         assert tab_title(game) != OAM_EGG_TITLE
         assert [s[0] for s in oam(game, 0, NUM_PAGES)] == [17] * NUM_PAGES
-        assert tilemap_row(game, 0)[9] == SUMMARY_TILE_ARROW
+        assert tilemap_row(game, 0)[LEFT_ARROW_COL] == SUMMARY_TILE_ARROW
         assert tilemap_row(game, 0)[19] == SUMMARY_TILE_ARROW
 
 def test_summary_keeps_the_ram_it_shares(town_state):
@@ -890,17 +896,19 @@ def test_late_window_step_still_runs(town_state):
     assert all(y < 92 for y in changed_lines(normal, shown))
 
 
-def test_switching_to_a_big_pic_keeps_every_step(town_state):
+@pytest.mark.parametrize("direction, last_step", [("right", 127), ("left", 79)])
+def test_switching_to_a_big_pic_keeps_every_step(town_state, direction, last_step):
     # A pic sent in one go (49 tiles or more) kept interrupts off for ~20
     # lines: a step came too late, was skipped, and the frame showed a black
-    # bar under the window (Tyranitar to Gengar, the Met page)
+    # bar under the window (Tyranitar to Gengar, on the Met page then). Blue,
+    # and purple with its back-to-back steps at lines 78 and 79.
     with Game() as game:
         game.load_state(town_state)
         game.write("wPartySpecies", [SPECIES["TYRANITAR"], SPECIES["GENGAR"]])
         game.write("wPartyMon1Species", [SPECIES["TYRANITAR"]])
         game.write("wPartyMon2Species", [SPECIES["GENGAR"]])
         open_summary(game)
-        game.press("left", 2, 40)
+        game.press(direction, 2, 40)
         game._tick(30, True)
         start = game.symbol("SummaryScreen_LCDCode")[1]
         code = game.symbol("wSummaryScreenLCDCode")[1]
@@ -908,8 +916,8 @@ def test_switching_to_a_big_pic_keeps_every_step(town_state):
 
         def step(n):
             ly, lyc = game.gb.memory[0xFF44], game.gb.memory[0xFF45]
-            # (past the last step, from line 127, the list waits for the next frame's first)
-            if lyc < ly < 127:
+            # (past the last step, the list waits for the next frame's first)
+            if lyc < ly <= last_step:
                 late.append((n, lyc, ly))
 
         steps = [code + game.symbol(f"SummaryScreen_LCDCode.{n}")[1] - start

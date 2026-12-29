@@ -10,7 +10,7 @@ SummaryScreen_GreenPage:
 	call .ReplaceLevelGenderWithItemIcon
 	call .PrintMoves
 	ld c, SUMMARY_TILE_OAM_A_INFO
-	ld de, palred 16 + palgreen 24 + palblue 10 ; "A: Info" sprites
+	ld de, palred 26 + palgreen 15 + palblue 5 ; "A: Info" sprites
 	jmp SummaryScreen_PlaceAButton
 
 .ReplaceLevelGenderWithItemIcon:

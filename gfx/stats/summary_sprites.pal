@@ -9,19 +9,19 @@
 	RGB 17, 31, 31
 	RGB 00, 00, 00
 	RGB 00, 00, 00
-; green page square
-	RGB 31, 31, 31
-	RGB 17, 31, 00
-	RGB 00, 00, 00
-	RGB 00, 00, 00
-; orange page square
+; green page square (orange)
 	RGB 31, 31, 31
 	RGB 30, 22, 12
 	RGB 00, 00, 00
 	RGB 00, 00, 00
-; green info button
+; no square: only color 3, a move's type icon
 	RGB 31, 31, 31
-	RGB 16, 24, 10
+	RGB 31, 31, 31
+	RGB 00, 00, 00
+	RGB 00, 00, 00
+; "A: Info" button (orange; each page sets color 1)
+	RGB 31, 31, 31
+	RGB 26, 15, 05
 	RGB 31, 31, 31
 	RGB 00, 00, 00
 ; purple page square

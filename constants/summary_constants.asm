@@ -3,9 +3,8 @@
 	const_def
 	const SUMMARY_PINK_PAGE   ; 0: info, exp
 	const SUMMARY_BLUE_PAGE   ; 1: stats, nature
-	const SUMMARY_GREEN_PAGE  ; 2: moves, item
-	const SUMMARY_PURPLE_PAGE ; 3: ability
-	const SUMMARY_ORANGE_PAGE ; 4: OT, met
+	const SUMMARY_GREEN_PAGE  ; 2: moves, item (in orange)
+	const SUMMARY_PURPLE_PAGE ; 3: dex entry, met
 DEF NUM_SUMMARY_PAGES EQU const_value
 
 ; wStatsScreenFlags while the summary screen is open

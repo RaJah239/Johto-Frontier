@@ -1,12 +1,12 @@
-; Summary screen (ported from Polished Crystal's, by Emi). Five colored pages,
+; Summary screen (ported from Polished Crystal's, by Emi). Four colored pages,
 ; each with a panel on the right (drawn on the window, see
 ; SummaryScreen_SwitchPage) and one at the bottom, beside the mon's pic:
 ; * Pink:   dex number, names, types, caught ball and OT; exp at the bottom
 ; * Blue:   HP and stats, nature tints (A: EVs instead, B back); nature, mood
 ;           and Trait at the bottom
-; * Green:  moves on the right, item at the bottom; A shows a move's info
-; * Purple: dex category on the right; ability text at the bottom
-; * Orange: met info at the bottom
+; * Green:  (orange) moves on the right, item at the bottom; A shows a move's
+;           info
+; * Purple: dex category and met info on the right; dex text at the bottom
 ; It uses the Overworld Map union's RAM (see summary_lcd.asm), which it keeps
 ; in SRAM meanwhile (SummaryScreen_BackUpRAM): callers keep their map blocks,
 ; link mail or Bill's PC state.
@@ -505,11 +505,10 @@ SummaryScreen_InitLayout:
 .PageSprites:
 ; y, x, tile, attributes (each page's square in its color)
 	table_width OBJ_SIZE, SummaryScreen_InitLayout.PageSprites
-	db 17, 88,  SUMMARY_TILE_OAM_PAGE, 0 ; pink
-	db 17, 104, SUMMARY_TILE_OAM_PAGE, 1 ; blue
-	db 17, 120, SUMMARY_TILE_OAM_PAGE, 2 ; green
-	db 17, 136, SUMMARY_TILE_OAM_PAGE, SUMMARY_PAL_PURPLE_PAGE
-	db 17, 152, SUMMARY_TILE_OAM_PAGE, 3 ; orange
+	db 17, 104, SUMMARY_TILE_OAM_PAGE, 0 ; pink
+	db 17, 120, SUMMARY_TILE_OAM_PAGE, 1 ; blue
+	db 17, 136, SUMMARY_TILE_OAM_PAGE, 2 ; green (orange)
+	db 17, 152, SUMMARY_TILE_OAM_PAGE, SUMMARY_PAL_PURPLE_PAGE
 	assert_table_length NUM_SUMMARY_PAGES
 
 .TabTitleSprites:
@@ -634,7 +633,6 @@ SummaryScreen_LoadPage:
 	dw SummaryScreen_BluePage
 	dw SummaryScreen_GreenPage
 	dw SummaryScreen_PurplePage
-	dw SummaryScreen_OrangePage
 	assert_table_length NUM_SUMMARY_PAGES
 
 
@@ -831,7 +829,6 @@ INCLUDE "engine/pokemon/summary/pink_page.asm"
 INCLUDE "engine/pokemon/summary/blue_page.asm"
 INCLUDE "engine/pokemon/summary/green_page.asm"
 INCLUDE "engine/pokemon/summary/purple_page.asm"
-INCLUDE "engine/pokemon/summary/orange_page.asm"
 INCLUDE "engine/pokemon/summary/egg_page.asm"
 
 ; The semi-precisely timed routine that updates the graphics on a page
@@ -1027,7 +1024,6 @@ endr
 	dw .BlueInterrupts
 	dw .GreenInterrupts
 	dw .PurpleInterrupts
-	dw .OrangeInterrupts
 	assert_table_length NUM_SUMMARY_PAGES
 
 ; line, step: each window row shows as its own band of lines
@@ -1105,21 +1101,6 @@ endr
 	db 91,  SUMMARY_LCD_HIDE_WINDOW
 	db 111, SUMMARY_LCD_SCROLL_BACKGROUND
 	db 123, SUMMARY_LCD_SCROLL_BACKGROUND
-	db -1
-.OrangeInterrupts:
-	db 22,  SUMMARY_LCD_SHOW_WINDOW
-	db 23,  SUMMARY_LCD_HIDE_WINDOW
-	db 27,  SUMMARY_LCD_SHOW_WINDOW
-	db 35,  SUMMARY_LCD_HIDE_WINDOW
-	db 47,  SUMMARY_LCD_SHOW_WINDOW
-	db 55,  SUMMARY_LCD_HIDE_WINDOW
-	db 59,  SUMMARY_LCD_SHOW_WINDOW
-	db 67,  SUMMARY_LCD_HIDE_WINDOW
-	db 71,  SUMMARY_LCD_SHOW_WINDOW
-	db 79,  SUMMARY_LCD_HIDE_WINDOW
-	db 83,  SUMMARY_LCD_SHOW_WINDOW
-	db 91,  SUMMARY_LCD_HIDE_WINDOW
-	db 127, SUMMARY_LCD_SCROLL_BACKGROUND
 	db -1
 
 ; Animated pic (as StatsScreen_PlaceFrontpic, one row lower)
@@ -1337,15 +1318,12 @@ INCLUDE "gfx/stats/pink_page.pal"
 SummaryScreenBluePals:
 INCLUDE "gfx/stats/blue_page.pal"
 	assert @ - SummaryScreenBluePals == 4 palettes
-SummaryScreenGreenPals:
+SummaryScreenGreenPals: ; (orange)
 INCLUDE "gfx/stats/green_page.pal"
 	assert @ - SummaryScreenGreenPals == 2 palettes
 SummaryScreenPurplePals:
 INCLUDE "gfx/stats/purple_page.pal"
 	assert @ - SummaryScreenPurplePals == 2 palettes
-SummaryScreenOrangePals:
-INCLUDE "gfx/stats/orange_page.pal"
-	assert @ - SummaryScreenOrangePals == 2 palettes
 
 SummaryScreenEggPals:
 INCLUDE "gfx/stats/egg_page.pal"
