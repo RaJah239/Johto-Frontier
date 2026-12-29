@@ -23,8 +23,10 @@ BattleFactory_Menu::
 	call FactoryMenu_LoadScreen
 .loop
 	call DelayFrame
+	; first, before the sprites move on (OAM shows this frame now) and while
+	; the beam is above the offers' first row (a busy VBlank leaves little time)
+	call FactoryMenu_AnimateOffers
 	call GetJoypad
-	call FactoryMenu_AnimateOffers ; before the sprites move on: OAM shows this frame now
 	farcall PlaySpriteAnimations
 	call FactoryMenu_UpdateHintPage
 	ldh a, [hJoyPressed]
@@ -1318,6 +1320,7 @@ FactoryMenu_AnimateOffers:
 	ldh a, [rSTAT]
 	and rSTAT_MODE_2 ; until H-Blank
 	jr nz, .wait_free
+.write
 	ld a, [hli]
 	ld [de], a
 	inc de

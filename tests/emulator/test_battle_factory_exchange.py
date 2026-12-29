@@ -587,8 +587,9 @@ SYNC_LOG = []
 
 def watch_offer_frames(game):
     """Log each FactoryMenu_AnimateOffers call: the frame the hardware OAM shows
-    as it starts (the main loop runs it after VBlank's OAM DMA), the scanline of
-    each offer row it writes, and the offers' frame in the BG map once done."""
+    as it starts (the main loop runs it after VBlank's OAM DMA), the scanline
+    whose H-Blank each offer row is written in, and the offers' frame in the BG
+    map once done."""
     if getattr(game, "watching_offers", False):
         return
     game.watching_offers = True
@@ -603,7 +604,7 @@ def watch_offer_frames(game):
             SYNC_LOG[-1]["rows"].append(game.gb.memory[0xFF44])
 
     game.gb.hook_register(*game.symbol("FactoryMenu_AnimateOffers"), entry, None)
-    game.gb.hook_register(*game.symbol("FactoryMenu_AnimateOffers.row"), row, None)
+    game.gb.hook_register(*game.symbol("FactoryMenu_AnimateOffers.write"), row, None)
 
 
 def check_drawn_frames(game, frames):
@@ -615,8 +616,10 @@ def check_drawn_frames(game, frames):
     assert len(calls) >= frames - 2
     for call in calls:
         assert call["oam"] == call["bg"], calls
-        for i, line in enumerate(call["rows"]):  # tile row i + 1 starts at line 8 * (i + 1)
-            assert line >= 144 or line + 1 < 8 * (i + 1), calls
+        # tile row i + 1 starts at line 8 * (i + 1): written in an H-Blank before it
+        assert len(call["rows"]) in (0, 12), calls
+        for i, line in enumerate(call["rows"]):
+            assert line >= 144 or line < 8 * (i + 1), calls
     return calls
 
 
