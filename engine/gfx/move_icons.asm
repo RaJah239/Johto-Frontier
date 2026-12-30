@@ -548,7 +548,7 @@ endr
 
 MoveStatBadges_LoadTiles:
 	ld de, MoveStatBadgeGFX
-	jr MoveStatBadges_CopyTiles
+	; fallthrough
 
 MoveStatBadges_CopyTiles:
 ; de = aligned source in this ROM bank or the selected WRAM bank.

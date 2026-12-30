@@ -1944,7 +1944,6 @@ Pokedex_DrawDexEntryScreenBG:
  		$31, $7b, $7c, -1 ; PICS
  
  Pokedex_LoadTextboxSpaceGFX:
- 	nop
  	push hl
  	push de
  	push bc

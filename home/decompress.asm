@@ -323,7 +323,6 @@ DEF LZ_LONG_HI   EQU %00000011
 	jr nz, .rvnext
 	dec b
 	jr nz, .rvnext
-	jr .donerw
 
 .donerw
 	pop hl

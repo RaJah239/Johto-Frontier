@@ -1921,7 +1921,6 @@ Script_NotEvenANibble2:
 	iftrue .skip2
 	writetext RodNothingText
 .skip2
-	sjump Script_AskFishAgain
 
 Script_AskFishAgain:
 	writetext RodFishAgainText

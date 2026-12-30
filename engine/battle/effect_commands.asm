@@ -2068,8 +2068,6 @@ BattleCommand_CheckFaint:
 	call BattleCommand_RaiseSub
 
 .finish
-	jr EndMoveEffect
-
 EndMoveEffect:
 	ld a, [wBattleScriptBufferAddress]
 	ld l, a

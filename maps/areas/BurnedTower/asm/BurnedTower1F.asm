@@ -88,7 +88,6 @@ BurnedTowerRivalBattleScript:
 	startbattle
 	dontrestartmapmusic
 	reloadmapafterbattle
-	sjump .returnfrombattle
 
 .returnfrombattle
 	special DeleteSavedMusic

@@ -138,7 +138,6 @@ GoldenrodGameCornerTMVendor_LoopScript:
 	giveitem TM_FLAMETHROWER
 	iffalse GoldenrodGameCornerTMVendor_NoRoomForPrizeScript
 	takecoins GOLDENRODGAMECORNER_TM_COINS
-	sjump GoldenrodGameCornerTMVendor_FinishScript
 
 GoldenrodGameCornerTMVendor_FinishScript:
 	waitsfx

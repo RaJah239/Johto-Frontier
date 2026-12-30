@@ -6740,8 +6740,7 @@ MSim_EvalSlot:
 	and a
 	jr z, MSim_EvalSlotFree
 	dec a
-	jr nz, .locked
-	ret ; a = 0, no carry
+	ret z ; a = 0, no carry
 .locked
 	ld a, [wCurEnemyMoveNum]
 	push af

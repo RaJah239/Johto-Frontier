@@ -1319,8 +1319,7 @@ MACRO surefire_ability
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ENDC
-	jr c, .skip\@
-	ret
+	ret nc
 
 .skip\@
 ENDM

@@ -288,7 +288,6 @@ FlyDigMovesMiss:
 	cpmove THUNDER
 	ret z
 	cpmove HURRICANE
-	ret z
 	ret
 
 .DigMoves:
