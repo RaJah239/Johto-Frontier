@@ -447,9 +447,20 @@ ClearEnemyTypes:
 	ldh a, [hJoyPressed]
 	cp SELECT
 	ret z ; no need to refresh if the button pushed was SELECT
-	xor a
-	ld [wEnemyTypeDisplayActive], a
-	farjp UpdateEnemyHUD
+	ld hl, wEnemyTypeDisplayActive
+	ld a, [hl]
+	ld [hl], 0
+	push af
+	farcall UpdateEnemyHUD
+	pop af
+	and a
+	ret z
+; The type box left the textbox palette in wAttrmap over the HUD: rebuild
+; the battle attributes, or the next ApplyAttrmap (the move menu's) shows it.
+	push bc ; MenuJoypadLoop reads the joypad from b afterwards
+	farcall ResetBattleScreenAttrs
+	pop bc
+	ret
 
 ShowBattleTypeChart:
 ; Open the type chart over the main battle menu, then rebuild
@@ -960,4 +971,8 @@ DisplayEnemyTypes:
 	predef PrintEnemyMonTypes
 	ld a, 1
 	ld [wEnemyTypeDisplayActive], a
-	jmp ApplyTilemap
+	call ApplyTilemap
+; Textbox gave the box the textbox palette in wAttrmap, but ApplyTilemap
+; doesn't send attributes in battle: send them, so the box is white now
+; (ClearEnemyTypes rebuilds them when the box goes away).
+	farjp ApplyAttrmap

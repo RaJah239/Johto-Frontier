@@ -96,6 +96,27 @@ def test_move_info_box_is_not_tinted(town_state):
         assert attr_pal(game, 5, 9) == PAL_PLAYER
 
 
+def test_enemy_type_box_is_not_tinted(town_state):
+    # Select shows the foe's types in a white box over its HUD; once it goes,
+    # the HUD palettes return, also when the move menu sends the attributes
+    PAL_ENEMY_HP, PAL_ENEMY, PAL_TEXT = 2, 1, 7
+    box = {(x, y) for x in range(1, 12) for y in range(4)}
+    with Game() as game:
+        game.load_state(town_state)
+        start_wild_battle(game, enemy_species=SPECIES["TYRANITAR"])  # sandstorm tints the scene
+        game.tick(120)
+        before = {xy: attr_pal(game, *xy) for xy in box}
+        assert before[(5, 2)] == PAL_ENEMY_HP and before[(11, 2)] == PAL_ENEMY
+        game.press("select", MENU_PRESS_FRAMES, 60)
+        assert game.read("wEnemyTypeDisplayActive") == b"\x01"
+        assert all(attr_pal(game, x, y) == PAL_TEXT for x, y in box)
+        game.press("a", MENU_PRESS_FRAMES, 60)  # Fight: the move menu
+        assert game.read("wEnemyTypeDisplayActive") == b"\x00"
+        assert {xy: attr_pal(game, *xy) for xy in box} == before
+        game.press("b", MENU_PRESS_FRAMES, 120)
+        assert {xy: attr_pal(game, *xy) for xy in box} == before
+
+
 def test_forfeit_yes_no_box_is_not_tinted(town_state):
     PAL_PLAYER_HP, PAL_TEXT = 3, 7
     box = {(x, y) for x in range(14, 20) for y in range(7, 12)}

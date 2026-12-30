@@ -228,6 +228,8 @@ RestoreBattleScreenAttrs::
 	ld a, [wBattleMoveBoxPal]
 	and a
 	ret z
+ResetBattleScreenAttrs::
+; Rebuild the battle screen's BG attributes unconditionally.
 	xor a
 	ld [wBattleMoveBoxPal], a
 	jr _CGB_FinishBattleScreenLayout
