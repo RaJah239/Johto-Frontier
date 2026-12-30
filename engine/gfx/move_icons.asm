@@ -1851,15 +1851,9 @@ SummaryScreen_LoadCategoryIcon::
 	push bc
 	call GetMoveIconIndices
 	push de
-	ld hl, SummaryPhysicalIconGFX ; (black-outlined: the panel shows through)
-	assert PHYSICAL >> 6 - 1 == 0
-	ld a, e
-	and a
-	jr z, .got_gfx
 	call GetCategoryIconGFX
 	ld h, d
 	ld l, e
-.got_gfx
 	ld de, SUMMARY_STAGED_TILES
 	ld bc, 2 tiles
 	ld a, 1 << SUMMARY_STAGED_CATEGORY_F
@@ -1956,9 +1950,6 @@ INCLUDE "gfx/battle/types.pal"
 
 MoveCategoryIconGFX:
 INCBIN "gfx/battle/categories.2bpp"
-
-SummaryPhysicalIconGFX:
-INCBIN "gfx/battle/category_physical_outlined.2bpp"
 
 MoveTypeIconGFX:
 INCBIN "gfx/battle/types.1bpp"

@@ -443,12 +443,11 @@ def test_move_info_shows_category_power_and_description(town_state):
         assert attrs[12:16] == bytes((0,)) * 4
         assert hw_bg_pal(game, PAL_BADGES)[2:8] == rom(game, "MoveStatBadgePals", 6, 2)
         assert hw_bg_pal(game, PAL_BADGES)[:2] == bytes((0xFF, 0x7F))  # the lettering
-        # the category icon straight on the panel's color, black for its outline
+        # the category icon straight on the panel's color
         assert hw_bg_pal(game, PAL_MOVE_ICONS)[:2] == hw_bg_pal(game, 0)[:2] == rgb(30, 24, 16)
-        assert hw_bg_pal(game, PAL_MOVE_ICONS)[6:8] == bytes(2)
-        # Tackle: the black-outlined physical burst, not the battle's red plate
+        # Tackle: the physical icon, as in battle
         assert bg_tile(game, 0, TILE_CATEGORY) + bg_tile(game, 0, TILE_CATEGORY + 1) \
-            == rom(game, "SummaryPhysicalIconGFX", 32)
+            == rom(game, "MoveCategoryIconGFX", 32)
         type_icon = oam(game, 28, 4)
         icon = 0x04 + game.read("wSummaryScreenTypes", 3)[2] * 4
         assert [s[2] for s in type_icon] == [icon + i for i in range(4)]
