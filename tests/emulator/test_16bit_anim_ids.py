@@ -35,15 +35,19 @@ def anim_played(game, routine, *, writes=None, **regs):
     def at_anim(_):
         if seen:
             return
+        # drop the routine's frames: find the return address game.call pushed
+        # (its entry: DelayFrame, or the VBlank interrupt at $0040), a byte at a
+        # time: a farcall's return bank leaves it at an odd offset. With none,
+        # this is the game's own animation before the routine started: skip it.
+        sp = rf.SP
+        while (entry := mem[sp] | mem[sp + 1] << 8) not in (delay, VBLANK):
+            sp += 1
+            if sp >= min(rf.SP + 0x100, 0x10000 - 2):
+                return
         lo, hi = game.read("wFXAnimID", 2)
         seen.append(lo | hi << 8)
-        # drop the routine's frames: find the return address game.call pushed
-        sp = rf.SP
-        while mem[sp] | mem[sp + 1] << 8 != delay:
-            sp += 2
-            assert sp < rf.SP + 0x100, "no DelayFrame return address on the stack"
         rf.SP = sp + 2
-        rf.PC = delay  # "return" to the harness's DelayFrame
+        rf.PC = entry  # "return" to the harness's entry
 
     mem[game.symbol("hBattleTurn")[1]] = 0  # the player's turn (HRAM: not a writes entry)
     anim = game.symbol("PlayBattleAnim")
@@ -73,6 +77,7 @@ def call_at(game, symbol, offset, **kw):
         game.symbol = real
 
 
+VBLANK = 0x0040  # the VBlank interrupt's entry, game.call's other return point
 BASE = {"wOptions": b"\x00", "wFXAnimID": b"\x00\xaa"}
 
 
