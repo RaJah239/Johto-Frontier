@@ -362,8 +362,7 @@ MSim_PlayerStatusFind::
 	ret z
 .not_grass
 	ld a, [wEnemyMonSpecies]
-	farcall IsOvercoatSpecies
-	ret
+	farjp IsOvercoatSpecies
 
 .Kind:
 ; (wPlayerMoveStruct) a = its MSIM_PSTATUS_* bit, or z. Preserves bc.

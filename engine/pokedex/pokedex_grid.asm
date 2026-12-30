@@ -481,8 +481,7 @@ DexGrid_GetListSpecies:
 	add hl, hl
 	ld de, wPokedexOrder
 	add hl, de
-	farcall Pokedex_ReadOrderEntry
-	ret
+	farjp Pokedex_ReadOrderEntry
 
 .none
 	xor a

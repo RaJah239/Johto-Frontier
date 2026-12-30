@@ -476,8 +476,7 @@ CheckLastPartyMonShiny:
 	call AddNTimes
 	ld b, h
 	ld c, l
-	farcall CheckShininess
-	ret
+	farjp CheckShininess
 
 EggIconColors:
 	RGB 31, 29, 22

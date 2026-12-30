@@ -1247,8 +1247,7 @@ MoveIcons_IsContact:
 	farcall MoveData_GetType
 	pop bc ; b = move
 	ld c, b
-	farcall ContactMoveCheck ; a = type byte (with the category), c = move
-	ret
+	farjp ContactMoveCheck ; a = type byte (with the category), c = move
 
 BattleMoveIcons_Hide::
 ; when the move menu closes, or its box shows "Disabled!"

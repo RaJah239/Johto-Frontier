@@ -312,8 +312,7 @@ MSim_ExplosionShare::
 	ld d, a
 	ld a, [wBattleMonMaxHP + 1]
 	ld e, a
-	farcall MSim_ShareOf
-	ret
+	farjp MSim_ShareOf
 .bc_ge
 ; carry if bc >= the big-endian word at hl
 	ld a, c

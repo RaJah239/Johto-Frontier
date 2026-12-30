@@ -130,8 +130,7 @@ AI_LastTurn:
 
 .MoveEffect:
 ; a = move: a = its effect. Preserves bc, de, hl.
-	farcall MoveData_GetEffect
-	ret
+	farjp MoveData_GetEffect
 
 .Effects:
 	dbw EFFECT_SPIKES,       .Spikes
