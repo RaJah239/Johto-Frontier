@@ -90,7 +90,6 @@ Init::
 	ldh [rSVBK], a
 	call ClearVRAM
 	call ClearSprites
-	call ClearsScratch
 
 	; Set up LCD interrupt handler
 	ld a, RETI_INSTRUCTION
@@ -200,8 +199,9 @@ ClearWRAM::
 	ret
 
 ClearsScratch::
-; Wipe the first 32 bytes of sScratch
-
+; Start the SRAM access count, then wipe the first 32 bytes of sScratch.
+; GameInit calls this once per boot, after CheckMBC30 (which must not touch SRAM).
+	call SyncSRAMAccessCount
 	ld a, BANK(sScratch)
 	call OpenSRAM
 	ld hl, sScratch

@@ -56,12 +56,14 @@ def number_text(slot):
 
 
 def sram_outside_the_teams(game):
-    """All of SRAM without the book: the save, its backup, the boxes, the Hall of Fame and the rest."""
+    """All of SRAM without the book: the save, its backup, the boxes, the Hall of Fame and the rest.
+    sSRAMAccessCount is left out too: every OpenSRAM adds 1 to it."""
     book, start = game.symbol("sCustomTeamCheck")
     end = game.symbol("sCustomTeamsEnd")[1]
+    count = game.symbol("sSRAMAccessCount")
     mem = game.gb.memory
     return bytes(mem[bank, a] for bank in range(8) for a in range(0xA000, 0xC000)
-                 if bank != book or not start <= a < end)
+                 if (bank != book or not start <= a < end) and (bank, a) != count)
 
 
 def party_field(game, index, name, length):

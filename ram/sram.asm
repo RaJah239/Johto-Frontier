@@ -49,6 +49,7 @@ endr
 
 sRTCStatusFlags:: db
 sFakeRTC:: ds 5 ; hRTCDayHi-hRTCSeconds, kept while "Real Time Clock" is Off
+sSRAMAccessCount:: db ; wSRAMAccessCount - 1 (OpenSRAM)
 	ds 4
 
 

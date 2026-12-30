@@ -113,6 +113,10 @@ SECTION "WRAM", WRAM0
 
 wLZAddress:: dw
 
+; How many times OpenSRAM opened SRAM this session; sSRAMAccessCount keeps the
+; same count, minus 1. They differ only if SRAM was swapped behind the game's
+; back (an emulator that keeps the old SRAM when loading a savestate).
+wSRAMAccessCount:: db
 wTrainerRematchReduced:: db
 
 wBoxAlignment:: db

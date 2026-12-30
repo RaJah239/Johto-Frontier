@@ -918,4 +918,5 @@ theirs.
 $0038, into an $ff byte, and gives VBlank's stack check a stack below or above its page:
 each stops on the crash screen (sound off, LCD on, "Error: N" and the error's name) and
 stays there. A real overflow crashes before the check (VBlank's own returns go bad), still
-on the screen. Not covered: the screen's colours (checked by eye).
+on the screen. It also keeps the SRAM access count in step (each `OpenSRAM`, and after`nEmptyAllSRAMBanks`) and stops on SRAM whose count is off (`ERR_SRAM_MISMATCH`). Not covered:
+the screen's colours (checked by eye).

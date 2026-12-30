@@ -1176,6 +1176,7 @@ CopyrightString:
 
 GameInit::
 	farcall CheckMBC30 ; before anything in banks $80-$ff
+	call ClearsScratch ; after CheckMBC30: SRAM is untouched on an unsupported cart
 	farcall TryLoadSaveData
 	call ClearWindowData
 	call ClearBGPalettes

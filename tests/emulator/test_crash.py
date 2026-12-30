@@ -123,3 +123,41 @@ def test_normal_play_has_no_crash(game):
     """The game keeps running normally: the title screen's VBlanks pass the stack check."""
     game.tick(300)
     assert row(game, 2, 1, 16) != text(game, "  Johto Frontier")
+
+
+def sram_counts(game):
+    return game.read_raw("wSRAMAccessCount")[0], game.read_raw("sSRAMAccessCount")[0]
+
+
+def test_sram_counts_agree(game):
+    """Each OpenSRAM adds 1 to both counts: wSRAMAccessCount = sSRAMAccessCount + 1."""
+    w, s = sram_counts(game)
+    assert w == (s + 1) & 0xFF
+    for _ in range(3):
+        game.call("OpenSRAM", A=1)
+        game.call("CloseSRAM")
+    assert sram_counts(game) == ((w + 3) & 0xFF, (s + 3) & 0xFF)
+
+
+def test_empty_sram_keeps_counts_in_step(game):
+    """Deleting the save empties every SRAM bank, the count too; it is set again."""
+    game.call("EmptyAllSRAMBanks")
+    w, s = sram_counts(game)
+    assert w == (s + 1) & 0xFF
+    game.call("OpenSRAM", A=1)
+    game.call("CloseSRAM")
+    assert sram_counts(game) == ((w + 1) & 0xFF, (s + 1) & 0xFF)
+
+
+def test_swapped_sram_crashes(game):
+    """SRAM that this session didn't write (the count is off) stops the game
+    before it is read or written."""
+    _, s = sram_counts(game)
+    game.write_raw("sSRAMAccessCount", bytes([(s + 5) & 0xFF]))
+
+    def open_sram(rf):
+        rf.A = 1
+        rf.PC = game.symbol("OpenSRAM")[1]
+
+    at_next_delay_frame(game, open_sram)
+    check_screen(game, 4)

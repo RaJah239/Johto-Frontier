@@ -11,4 +11,4 @@ endr
 	ld bc, SIZEOF(SRAM)
 	xor a
 	rst ByteFill
-	jmp CloseSRAM
+	jmp SyncSRAMAccessCount ; and close SRAM: bank 0's count was emptied too
